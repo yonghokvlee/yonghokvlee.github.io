@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Icono, T } from './src/base';
+import { Intro } from './src/Intro';
 import { Consulta } from './src/Consulta';
 import { useDatos, usePrefs } from './src/datos';
 import { preguntarMovimiento } from './src/movimiento';
@@ -25,6 +26,7 @@ export default function App() {
   useEffect(() => { if (listo) SplashScreen.hideAsync().catch(() => {}); }, [listo]);
   if (!listo) return null;
   const t = TEXTOS[p.idioma];
+  if (!p.visto) return <SafeAreaProvider><Intro d={d} p={p} t={t} cambiar={cambiar} /></SafeAreaProvider>;
   return <SafeAreaProvider><SafeAreaView testID="listo" style={{ flex: 1, backgroundColor: C.papel }}>
     <StatusBar style="dark" />
     <ScrollView contentContainerStyle={s.cuerpo}>

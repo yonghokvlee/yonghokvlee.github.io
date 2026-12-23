@@ -13,3 +13,9 @@ export function servir(dir) {
     }).listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}/`, cerrar: () => s.close() }));
   });
 }
+/** Espera a que la app abra y, si es la primera vez, salta las láminas del principio. */
+export const entrar = async (p) => {
+  await p.locator('[data-testid=listo],[data-testid=intro]').first().waitFor();
+  if (await p.getByTestId('intro').count()) await p.getByTestId('intro-saltar').click();
+  await p.getByTestId('listo').waitFor();
+};

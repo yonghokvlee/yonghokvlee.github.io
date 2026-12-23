@@ -2,7 +2,7 @@
 // Usa precios reales de la capital 2022-2026 (tests/historial.json). Uso: node scripts/dificil.mjs [semilla] [cuántos]
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { servir } from './servidor.mjs';
+import { entrar, servir } from './servidor.mjs';
 import { veredicto } from '../src/logica.ts';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const hoy = JSON.parse(readFileSync('datos/precios.json', 'utf8')), hist = JSON.parse(readFileSync('tests/historial.json', 'utf8')), fechas = Object.keys(hist).sort();
@@ -43,7 +43,7 @@ async function uno(g) {
   const L = { dep: g.dep, mun: g.mun }, tope = veredicto(verdad, L, g.comb, g.serv, 30), precio = Math.round((Math.max(tope.justo, tope.promedio) + g.extra) * 100) / 100, cierto = veredicto(verdad, L, g.comb, g.serv, precio).nivel;
   const c = await nav.newContext({ reducedMotion: 'reduce', locale: g.idioma === 'ko' ? 'ko-KR' : 'es-GT', viewport: { width: g.vp[0], height: g.vp[1] } }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
   await c.addInitScript((d) => { if (!localStorage.getItem('galon:datos')) localStorage.setItem('galon:datos', d); }, JSON.stringify({ ...pub, actualizado: '2098-' + pub.actualizado.slice(5) }));
-  const p = await c.newPage(); p.setDefaultTimeout(4000); await p.clock.setFixedTime(new Date(`${g.dia}T10:00:00-06:00`)); await p.goto(srv.url); await p.getByTestId('listo').waitFor(); await p.waitForTimeout(60); await p.evaluate(agranda, g.letra); await p.waitForTimeout(40);
+  const p = await c.newPage(); p.setDefaultTimeout(4000); await p.clock.setFixedTime(new Date(`${g.dia}T10:00:00-06:00`)); await p.goto(srv.url); await entrar(p); await p.waitForTimeout(60); await p.evaluate(agranda, g.letra); await p.waitForTimeout(40);
   const id = (x) => p.locator(`[data-testid="${x}"]`), hay = async (x) => (await id(x).count()) > 0; let toques = 0; const causas = [];
   const tocar = async (x) => { await id(x).scrollIntoViewIfNeeded(); const b = await id(x).boundingBox(), [, gx, gy] = suerte(); toques++; await p.mouse.click(b.x + b.width / 2 + gx * g.dedo, b.y + b.height / 2 + gy * g.dedo); await p.waitForTimeout(25); };
   const poner = async () => { if (!(await hay('buscar'))) return; await id('buscar').fill(g.mun.slice(0, 6)); await id(`mun-${g.dep}-${g.mun}`).click(); toques += 2; };
@@ -85,7 +85,7 @@ async function uno(g) {
   // Vuelve a cargar días después con los datos de ese día: ¿hay algo nuevo que ver y la respuesta sale con cuatro toques?
   const noticia = async () => { for (const x of ['otro', 'corregir']) if (await hay(x)) await id(x).click(); while (await hay('visor')) await id('t-borrar').click(); return (await id('semana').textContent()) + (await id('semana-fecha').textContent()); }, antes = (await hay('primera')) ? '' : await noticia(), diaV = mas(g.dia, g.vuelve), pubV = datos(null, mas(diaV, -(new Date(diaV).getUTCDay() === 1 ? 1 : 0)));
   await p.evaluate((d) => localStorage.setItem('galon:datos', d), JSON.stringify({ ...pubV, actualizado: '2099-' + pubV.actualizado.slice(5) }));
-  await p.clock.setFixedTime(new Date(`${diaV}T10:00:00-06:00`)); await p.goto(srv.url); await p.getByTestId('listo').waitFor(); await p.waitForTimeout(60); await p.evaluate(agranda, g.letra); await p.waitForTimeout(40);
+  await p.clock.setFixedTime(new Date(`${diaV}T10:00:00-06:00`)); await p.goto(srv.url); await entrar(p); await p.waitForTimeout(60); await p.evaluate(agranda, g.letra); await p.waitForTimeout(40);
   const novedad = (await noticia()) !== antes, plataV = monto(await id('semana-cambio').textContent()) >= 5, cabe = await p.evaluate(() => { const b = document.querySelector('[data-testid=t-0]')?.getBoundingClientRect(); return !!b && b.bottom <= innerHeight + 1; });
   let nV = 0; for (const x of tx) { await id(`t-${x}`).click(); nV++; } const directa = nV === 4 && ((await hay('respuesta')) || (await hay('raro')) || (await hay('sin-datos')));
   // Atractivo 30: cifra propia al abrir 10, 40 palabras o menos 10, todo a la vista 10. Tiempo 30: primera respuesta en 30 s 10, al volver en 10 s 10, algo nuevo al volver 10. Momento ajá 40: al abrir 15, en total 25

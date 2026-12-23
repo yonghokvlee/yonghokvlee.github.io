@@ -1,7 +1,7 @@
 // Cada persona simulada usa la app de verdad: configura, marca un precio y vuelve otro día. Uso: npm run build:web && npm run simular
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
-import { servir } from './servidor.mjs';
+import { entrar, servir } from './servidor.mjs';
 import { PERFILES as TITULARES, control } from './perfiles.mjs';
 const PERFILES = process.argv[2] === 'control' ? control(JSON.parse(readFileSync('datos/precios.json', 'utf8'))) : TITULARES;
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -14,13 +14,15 @@ const agranda = (k) => { if (k === 1) return; const f = () => document.querySele
 const uno = async (x, n) => {
   const c = await nav.newContext({ reducedMotion: 'reduce', locale: { es: 'es-GT', en: 'en-US', ko: 'ko-KR' }[x.idioma], viewport: { width: x.an, height: x.al } }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
   const p = await c.newPage(), errores = []; let toques = 0; p.on('pageerror', (e) => errores.push(e.message));
-  const abrir = async () => { await p.clock.setFixedTime(AHORA); await p.goto(srv.url); await p.getByTestId('listo').waitFor(); await p.evaluate(agranda, x.letra); await p.waitForTimeout(60); };
+  const abrir = async () => { await p.clock.setFixedTime(AHORA); await p.goto(srv.url); await entrar(p); await p.evaluate(agranda, x.letra); await p.waitForTimeout(60); };
   const id = (s) => p.locator(`[data-testid="${s}"]`), tocar = async (s) => { await id(s).click({ timeout: 4000 }); toques++; };
   const entera = async (s) => { const b = await id(s).boundingBox(); return !!b && b.y >= 0 && b.y + b.height <= x.al + 1; };
   const cortados = () => p.evaluate(() => [...document.querySelectorAll('[dir=auto]')].filter((t) => t.getBoundingClientRect().width && (t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 3) && getComputedStyle(t).overflowX !== 'visible').map((t) => t.textContent));
   const marcar = async () => { for (const k of x.precio.toFixed(2).replace('.', '')) await tocar(`t-${k}`); };
   // Primera vez: lugar, combustible y servicio
-  await abrir(); const corta = await cortados();
+  await p.clock.setFixedTime(AHORA); await p.goto(srv.url); await id('intro').waitFor(); await p.evaluate(agranda, x.letra); await p.waitForTimeout(60);
+  const laminas = await cortados(); for (let i = 0; i < 2; i++) { if (!(await entera('intro-sigue'))) laminas.push(`lámina ${i + 1}: botón fuera`); if (PERFILES === TITULARES) await p.screenshot({ path: `pruebas/${String(n + 1).padStart(2, '0')}-lamina${i + 1}.png` }); await id('intro-sigue').click(); await p.waitForTimeout(40); if (!i) laminas.push(...await cortados()); }
+  await abrir(); const corta = [...laminas, ...await cortados()];
   const pregunta = !!(await id('donde').count()) && await entera('donde') && await entera('semana-cambio');
   if (x.dep !== 'Guatemala' || x.mun !== 'Guatemala') { await tocar('abrir-lugar'); await id('buscar').fill(x.busca ?? x.mun.slice(0, 5).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()); toques += 1; await tocar(`mun-${x.dep}-${x.mun}`); }
   if (x.comb) await tocar(`comb-${x.comb}`); await marcar(); await tocar(`primera-${x.servicio}`); const primera = toques;
@@ -35,7 +37,7 @@ const uno = async (x, n) => {
   if (PERFILES === TITULARES) await p.screenshot({ path: `pruebas/${String(n + 1).padStart(2, '0')}-respuesta.png` });
   // La frase no puede contradecir al veredicto, ni llamar oficial a un número estimado
   const frase = await p.evaluate(() => document.querySelector('[data-testid=tanque]')?.textContent ?? ''), cuerpo = await p.evaluate(() => document.body.innerText);
-  const contradice = (nivel === 'bueno' && /de más|extra|더 내요/.test(frase)) || (/caro|algo/.test(nivel ?? '') && !/de más|extra|더 내요/.test(frase)) || /Referencia oficial|Official reference|공식 기준 가격/.test(cuerpo);
+  const contradice = (nivel === 'bueno' && /de más|extra|더 내요/.test(frase)) || (/caro|algo/.test(nivel ?? '') && !/de más|extra|더 내요/.test(frase)) || /Precio oficial de referencia|Official reference|공식 기준 가격/.test(cuerpo);
   const ancho = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   await c.close();
   // 100 puntos: acierto 30 (15 el veredicto, 15 que no se contradiga), rapidez 25 (10 de ellos por preguntar dónde carga la primera vez), sin deslizar 25, se lee completo 20

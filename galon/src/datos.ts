@@ -8,8 +8,8 @@ import { leerDatos, type Comb, type Datos, type Idioma, type Lugar, type Servici
 const URL_DATOS = 'https://yonghokvlee.github.io/galon/datos/precios.json';
 export const URL_PRIVACIDAD = 'https://yonghokvlee.github.io/galon/tienda/privacidad.html';
 const K_DATOS = 'galon:datos', K_PREFS = 'galon:prefs';
-export type Prefs = Lugar & { idioma: Idioma; comb: Comb; servicio: Servicio; tanque: number; elegido: boolean };
-const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, elegido: false };
+export type Prefs = Lugar & { idioma: Idioma; comb: Comb; servicio: Servicio; tanque: number; elegido: boolean; visto: boolean };
+const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, elegido: false, visto: false };
 export const TANQUE = { min: 1, max: 60 };
 /** Tamaños aproximados para empezar; se ajustan galón por galón en la pantalla del lugar. */
 export const AUTOS = [['moto', 3], ['carro', 12], ['pickup', 18]] as const;
@@ -45,7 +45,7 @@ export function usePrefs() {
         idioma: ['es', 'en', 'ko'].includes(x?.idioma) ? x.idioma : delTelefono(),
         dep: hay ? x.dep : INICIAL.dep, mun: hay ? x.mun : INICIAL.mun,
         comb: [0, 1, 2].includes(x?.comb) ? x.comb : INICIAL.comb,
-        elegido: x?.elegido === true,
+        elegido: x?.elegido === true, visto: x?.visto === true || x?.elegido === true,
         servicio: x?.servicio === 'c' ? 'c' : 'a',
         tanque: x?.tanque >= TANQUE.min && x?.tanque <= TANQUE.max ? x.tanque : INICIAL.tanque,
       });
