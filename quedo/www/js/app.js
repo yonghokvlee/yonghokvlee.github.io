@@ -31,7 +31,7 @@ const casa = (p = 'hoy') => { V = { p }; pintar(); };
 function volver() {
   if (V.p === 'flujo' && V.i > 0) { V.i--; return pintar(), true; }
   if (V.vuelve) { V = V.vuelve; return pintar(), true; }
-  if (V.p !== 'hoy') { casa(); return true; } return false;
+  if (V.p !== 'hoy' && !V.primero) { casa(); return true; } return false;
 }
 let tAviso;
 function aviso(x, boton, f) {
@@ -41,7 +41,7 @@ function aviso(x, boton, f) {
 
 // ---- piezas de pantalla ----
 const nav = p => `<nav>${['hoy', 'semana', 'moto'].map(x => `<button data-a="tab" data-v="${x}"${x === p ? ' aria-current="page"' : ''}>${t(x)}</button>`).join('')}</nav>`;
-const cabeza = (x, { atras = true } = {}) => `<div class="cab" style="${atras ? 'padding-left:6px' : ''}">${atras ? `<button class="bic" data-a="volver" aria-label="${t('atras')}">${I.atras}</button>` : ''}<b>${esc(x)}</b></div>`;
+const cabeza = (x, { atras = true, paso = '' } = {}) => `<div class="cab" style="${atras ? 'padding-left:6px' : ''}">${atras ? `<button class="bic" data-a="volver" aria-label="${t('atras')}">${I.atras}</button>` : ''}<b>${esc(x)}</b>${paso ? `<span class="paso">${paso}</span>` : ''}</div>`;
 const teclas = (texto, listo = true) => `<div class="teclas">${['1', '2', '3', 'x', '4', '5', '6', '+', '7', '8', '9', '.', '0'].map(k => `<button data-a="tecla" data-v="${k}"${k === 'x' ? ` aria-label="${t('borrarNum')}"` : ''}>${k === 'x' ? I.borrar : k}</button>`).join('')}<button class="pri" data-a="${listo === true ? 'sig' : listo}">${esc(texto)}</button></div>`;
 const cifra = (x, unidad) => { const n = C.sumar(x), s = unidad ? km(n) + ' ' + unidad : dinero(n, { ver: true, dec: true }); return `<div class="cifra"><small>${x.includes('+') ? esc(x.replaceAll('+', ' + ')) : ''}</small><output class="n${largo(s)}${x ? '' : ' cero'}">${s}</output></div>`; };
 
@@ -67,12 +67,7 @@ function ruta() {
 // ---- primera vez: la cuenta de un día de ejemplo, contada sola ----
 const EJ = [['gas', 45], ['motoC', 14], ['fijoC', 25]];
 const ejemplo = () => { const f = C.MONEDAS[S.moneda].f, r = n => { const e = 10 ** Math.max(0, Math.floor(Math.log10(n * f)) - 1); return Math.max(1, Math.round(n * f / e) * e); }; const ent = r(390), G = EJ.map(([k, n]) => [k, r(n)]); return { ent, G }; };
-function inicio() {
-  const { ent, G } = ejemplo(), x = dinero(ent);
-  return `<div class="vista ini hora-${cielo(horaYa())}"><div class="cab"><b>Me Quedó</b><div class="len" role="group" aria-label="${t('idioma')}">${Object.entries(IDIOMAS).map(([k, n]) => `<button data-a="idioma" data-v="${k}" lang="${k}" aria-pressed="${k === S.idioma}">${n}</button>`).join('')}</div></div>
-  <div class="cielo"><p class="frase">${t('primera')}</p><p class="ejl"><span id="ejl">${t('ejEntra')}</span> <small>${t('ejemploD')}</small></p><output class="n gran${largo(x)}" id="ej">${x}</output>${horizonte()}</div>
-  <div class="camino"><div class="ejs">${G.map(([k, n]) => `<div class="franja ej"><span>${t(k)}</span><span class="n">−${dinero(n)}</span></div>`).join('')}</div><div class="acc"><button class="pri" data-a="apuntar">${t('empezar')}</button><button class="lk" data-a="traer">${t('yaTengo')}</button><input type="file" id="arch" accept=".json,application/json" hidden></div></div></div>`;
-}
+const lenguas = () => `<div class="len" role="group" aria-label="${t('idioma')}">${Object.entries(IDIOMAS).map(([k, n]) => `<button data-a="idioma" data-v="${k}" lang="${k}" aria-pressed="${k === S.idioma}">${n}</button>`).join('')}</div>`;
 let relojes = [];
 function contarEjemplo() {
   relojes.forEach(clearTimeout); relojes = []; const o = $('#ej'); if (!o) return;
@@ -88,7 +83,6 @@ const corto = n => new Intl.NumberFormat(S.idioma === 'ko' ? 'en' : S.idioma, Ma
 // ---- pantallas ----
 const P = {
   hoy() {
-    if (!S.dias.length && !S.turno) return inicio();
     const f = hoy(), L = C.todos(S), d = L.find(x => x.f === f);
     const cab = `<div class="cab"><b>Me Quedó</b>${S.dias.length ? `<button class="bic" data-a="ojo" aria-label="${t(S.oculto ? 'ver1' : 'ocultar')}">${S.oculto ? I.ojoNo : I.ojo}</button>` : ''}<button class="bic" data-a="ajustes" aria-label="${t('ajustes')}">${I.ajustes}</button></div>`;
     if (S.turno) {
@@ -101,8 +95,15 @@ const P = {
     return `<div class="vista hora-${cielo(horaYa())}">${cab}<div class="cielo">${w.n ? `<h1>${t('estaSemana')}</h1><output class="n gran${largo(g)}">${g}</output><p>${m}</p>` : `<p class="frase">${t('sinSemana')}</p>`}${px && px.dias <= 5 ? `<p><button class="lk" data-a="tab" data-v="moto">${px.dias ? t('prox', { p: t(px.p.id), n: px.dias }) : t('proxToca', { p: t(px.p.id) })}</button></p>` : ''}${horizonte()}</div>
     <div class="camino"><div class="acc"><button class="pri" data-a="salgo">${t('salgo')}</button><button class="lk" data-a="apuntar">${t('apuntarHoy')}</button></div></div></div>${nav('hoy')}`;
   },
+  ejemplo() {
+    const { ent, G } = ejemplo(), x = dinero(ent);
+    return `<div class="vista ini hora-${cielo(horaYa())}">${cabeza(t('ejemploD'))}
+    <div class="cielo"><p class="frase">${t('primera')}</p><p class="ejl" id="ejl">${t('ejEntra')}</p><output class="n gran${largo(x)}" id="ej">${x}</output>${horizonte()}</div>
+    <div class="camino"><div class="ejs">${G.map(([k, n]) => `<div class="franja ej"><span>${t(k)}</span><span class="n">−${dinero(n)}</span></div>`).join('')}</div><div class="acc"><button class="pri" data-a="volver">${t('miDia')}</button></div></div></div>`;
+  },
   flujo() {
-    const x = V.x, paso = V.pasos[V.i], sk = `flujo hora-${cielo(x.fin)}`, va = `<div class="suelo va">${R.paisaje(R.lugar(C.kmTotal(S, C.mas(x.f, -1))).aqui[2])}<div style="left:${[2, 30, 58, 58][V.i]}%">${svgMoto()}</div></div>`, cab = cabeza(x.f === hoy() ? t('hoy') : fechaT(C.aFecha(x.f)));
+    const x = V.x, paso = V.pasos[V.i], sk = `flujo hora-${cielo(x.fin)}`, va = `<div class="suelo va">${R.paisaje(R.lugar(C.kmTotal(S, C.mas(x.f, -1))).aqui[2])}<div style="left:${[2, 30, 58, 58][V.i]}%">${svgMoto()}</div></div>`, cab = cabeza(x.f === hoy() ? t('hoy') : fechaT(C.aFecha(x.f)), { paso: V.i < 3 && `${V.i + 1} / 3` });
+    if (paso === 'ent' && V.primero) return `<div class="${sk} primero"><div class="cab"><b>Me Quedó</b>${lenguas()}</div><div class="preg"><h1>${t('qEnt1')}</h1><p>${t(x.entT ? 'qEntA' : 'qEnt1A')}</p><div class="lks"><button class="lk" data-a="ejemplo">${t('verEj')}</button><button class="lk" data-a="traer">${t('yaTengo')}</button><input type="file" id="arch" accept=".json,application/json" hidden></div>${cifra(x.entT)}</div>${va}${teclas(t('sig'))}</div>`;
     if (paso === 'ent') return `<div class="${sk}">${cab}<div class="preg"><h1>${t('qEnt')}</h1><p>${t('qEntA')}</p>${cifra(x.entT)}</div>${va}${teclas(t('sig'))}</div>`;
     if (paso === 'gas') {
       const n = C.sumar(x.echT), q = V.junta ? 0 : C.quedaGas(S, x.f), sug = x.dura || C.sugerirDura(S, n, x.f);
@@ -110,7 +111,7 @@ const P = {
     }
     if (paso === 'otro' || paso === 'km') return `<div class="${sk}">${cab}<div class="preg"><h1>${t(paso === 'km' ? 'qKm' : 'qOtro')}</h1>${paso === 'otro' ? `<p>${t('qOtroA')}</p>` : ''}${cifra(paso === 'km' ? x.kmT : x.otroT, paso === 'km' && 'km')}</div>${va}${teclas(t('listo'), 'subpaso')}</div>`;
     const K = [['poco', .6], ['normal', 1], ['mucho', 1.5]].map(([k, z]) => [k, Math.round(S.km * z / 5) * 5]), o = C.sumar(x.otroT);
-    return `<div class="${sk}">${cab}<div class="preg"><h1>${t('qJor')}</h1><div class="lab">${t('horas')}</div><div class="cont"><button data-a="hora" data-v="-30" aria-label="${t('menos')}">−</button><output class="n">${h1(x.min / 60)} h</output><button data-a="hora" data-v="30" aria-label="${t('mas')}">+</button></div>
+    return `<div class="${sk}">${cab}<div class="preg"><h1>${t('qJor')}</h1><div class="lab">${t('horas')}</div><div class="cont"><button data-a="hora" data-v="-30" aria-label="${t('menos')}">−</button><output class="n">${t('horasN', { n: h1(x.min / 60) })}</output><button data-a="hora" data-v="30" aria-label="${t('mas')}">+</button></div>
     <div class="lab">${t('rodo')}</div><div class="op igual">${K.map(([k, n]) => `<button data-a="km" data-v="${n}" aria-pressed="${n === x.km}">${t(k)}<small>${n} km</small></button>`).join('')}</div><div class="lks"><button class="lk" data-a="kmexacto">${K.some(k => k[1] === x.km) ? t('exacto') : km(x.km) + ' km'}</button><button class="lk" data-a="otro">${o ? t('otroC') + ': ' + dinero(o, { ver: true }) : t('otroG')}</button></div></div>${va}<div class="pie asf"><button class="pri" data-a="cerrar">${t('ver')}</button></div></div>`;
   },
   res() {
@@ -166,17 +167,19 @@ const P = {
 };
 const cap = x => x[0].toUpperCase() + x.slice(1);
 function pintar() {
+  if (V.p === 'hoy' && !S.dias.length && !S.turno) V = { ...flujoDe(hoy()), primero: true }; // sin nada apuntado, la app abre en la primera pregunta
   const y = V.y || 0; app.innerHTML = P[V.p](); const s = app.querySelector('.pag'); if (s) s.scrollTop = y;
   contarEjemplo();
-  const c = V.p === 'hoy' || V.p === 'res' || V.p === 'dia' ? getComputedStyle($('.vista')).getPropertyValue('--cielo').trim() : '#FFFFFF'; $('meta[name=theme-color]')?.setAttribute('content', c);
+  const c = V.p === 'hoy' || V.p === 'res' || V.p === 'dia' || V.p === 'ejemplo' ? getComputedStyle($('.vista')).getPropertyValue('--cielo').trim() : '#FFFFFF'; $('meta[name=theme-color]')?.setAttribute('content', c);
 }
 
 // ---- apuntar un día ----
-function empezar(f, { junta = false } = {}) {
+function empezar(f, { junta = false } = {}) { ir({ ...flujoDe(f, junta), vuelve: { ...V } }); }
+function flujoDe(f, junta) {
   const v = S.dias.find(d => d.f === f), e = v && !junta, ini = S.turno && new Date(S.turno.ini), pasado = ini && (ahora() - ini) / 6e4;
   const x = { f, entT: e ? String(v.ent) : '', echT: e && v.ech ? String(v.ech) : '', dura: e && v.ech ? v.dura : 0, otroT: e && v.otro ? String(v.otro) : '', kmT: '', km: e ? v.km : Math.round(S.km / 5) * 5,
     min: e ? v.min : pasado && pasado < 18 * 60 ? Math.max(30, Math.round(pasado / 30) * 30) : S.horas * 60, fin: e ? v.fin : f === hoy() || pasado && pasado < 18 * 60 ? ahora().getHours() : C.horaFin(S) ?? 18 };
-  ir({ p: 'flujo', i: 0, pasos: ['ent', 'gas', 'jor'], x, junta, vuelve: { ...V } });
+  return { p: 'flujo', i: 0, pasos: ['ent', 'gas', 'jor'], x, junta };
 }
 function cerrarDia() {
   const x = V.x, junta = V.junta, ech = C.sumar(x.echT); if (!junta) S.dias = S.dias.filter(d => d.f !== x.f || (x.t = d.t, false));
@@ -216,7 +219,7 @@ const A = {
   salgo() { S.turno = { ini: Date.now() }; guardar(); if (S.aviso) Tel.avisar(new Date(Date.now() + (S.horas + 1) * 36e5)); pintar(); },
   nosali() { const v = S.turno; S.turno = null; Tel.avisar(null); guardar(); pintar(); aviso(t('borrado'), t('deshacer'), () => { S.turno = v; guardar(); pintar(); }); },
   termine() { const f = C.fecha(new Date(S.turno.ini)); empezar(f, { junta: S.dias.some(d => d.f === f) }); },
-  apuntar() { empezar(hoy()); }, otra() { empezar(hoy(), { junta: true }); }, nuevo(v) { empezar(v); }, corregir() { empezar(V.f); },
+  ejemplo() { ir({ p: 'ejemplo', vuelve: { ...V } }); }, apuntar() { empezar(hoy()); }, otra() { empezar(hoy(), { junta: true }); }, nuevo(v) { empezar(v); }, corregir() { empezar(V.f); },
   tecla(k) {
     const campo = V.p === 'num' ? [V, 'txt'] : [V.x, { ent: 'entT', gas: 'echT', otro: 'otroT', km: 'kmT' }[V.pasos[V.i]]], [o, c] = campo; let x = o[c];
     if (k === 'x') x = o.limpio ? '' : x.slice(0, -1); else {
@@ -266,10 +269,10 @@ app.addEventListener('change', async e => {
 });
 document.addEventListener('keydown', e => { if (V.p !== 'num' && V.p !== 'flujo' || e.ctrlKey) return; const k = e.key === 'Backspace' ? 'x' : e.key; if (/^[0-9+.x]$/.test(k) && app.querySelector('.teclas')) { e.preventDefault(); A.tecla(k); } });
 addEventListener('popstate', () => volver());
-Tel.alAtras(() => { if (V.p === 'hoy') Tel.minimizar(); else if (V.p === 'semana' || V.p === 'moto' || V.p === 'res') casa(); else volver(); });
+Tel.alAtras(() => { if (V.p === 'hoy' || V.primero && !V.i) Tel.minimizar(); else if (V.p === 'semana' || V.p === 'moto' || V.p === 'res') casa(); else volver(); });
 // Al volver después de un rato, se empieza en Hoy; lo que estaba escribiendo no se pierde
 let ultimo = Date.now(); document.addEventListener('pointerdown', () => ultimo = Date.now());
-document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (V.p === 'hoy') pintar(); else if (Date.now() - ultimo > 6e5 && !['flujo', 'num'].includes(V.p)) casa(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (V.p === 'hoy') pintar(); else if (V.primero && !V.i && (!V.x.entT || V.x.f !== hoy())) casa(); else if (Date.now() - ultimo > 6e5 && !['flujo', 'num'].includes(V.p)) casa(); });
 
 const loc = (navigator.language || 'es-GT').split('-'), I0 = { ko: 'ko', en: 'en' }[loc[0]] || 'es';
 S = await Tel.leer() || C.nuevo(I0, C.monedaDe(loc[1], Intl.DateTimeFormat().resolvedOptions().timeZone)); poner(S.idioma); pintar();
