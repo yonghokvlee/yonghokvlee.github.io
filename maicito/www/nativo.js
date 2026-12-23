@@ -16,12 +16,12 @@ export function botonAtras(f) { if (nativo) plugin("App").addListener("backButto
 export async function compartirTexto(text) {
   try { if (nativo) return void await plugin("Share").share({ text }); if (navigator.share) return void await navigator.share({ text }); await navigator.clipboard.writeText(text); return "copiado"; } catch {}
 }
-export async function compartirImagen(lienzo, text) {
-  const url = lienzo.toDataURL("image/png");
+/** Manda un archivo (dato en base64) por WhatsApp o lo que la persona escoja. */
+export async function compartir(url, nombre, text) {
   try {
-    if (nativo) { const { uri } = await plugin("Filesystem").writeFile({ path: "carton-maicito.png", data: url.split(",")[1], directory: "CACHE" }); return void await plugin("Share").share({ text, files: [uri] }); }
-    const f = new File([await (await fetch(url)).blob()], "carton-maicito.png", { type: "image/png" });
+    if (nativo) { const { uri } = await plugin("Filesystem").writeFile({ path: nombre, data: url.split(",")[1], directory: "CACHE" }); return void await plugin("Share").share({ text, files: [uri] }); }
+    const f = new File([await (await fetch(url)).blob()], nombre, { type: nombre.endsWith("pdf") ? "application/pdf" : "image/png" });
     if (navigator.canShare?.({ files: [f] })) return void await navigator.share({ files: [f], text });
-    const a = document.createElement("a"); a.href = url; a.download = f.name; a.click();
+    const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = nombre; a.click();
   } catch {}
 }

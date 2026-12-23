@@ -155,7 +155,7 @@ async function correr() {
     if (x !== "ok") { f.fase = "sinsonido"; M.parar(); return hoja(`<h2>${T.sinTit}</h2><p>${T.sinSub}</p><button class="btn" data-a="sigueFeria">${T.sinBtn}</button>`); }
     f.oida = true;
     const g = J.vecinosOyen(f.m, f.i); vecinos();
-    if (g) { await esperar(1500); if (vivo()) acaba(g); return; }
+    if (g) { await esperar(J.falta(f.m.mano, f.puestas).n ? 1500 : 4000); /* si usted ya completó, el vecino es cortés y espera */ if (vivo()) acaba(g); return; }
     await esperar(850);
   }
 }
@@ -172,7 +172,7 @@ function acaba(g) {
   const habla = g && !yo ? g : [...F.m.vecinos].sort((a, b) => J.falta(F.m.mano, a.puestas).n - J.falta(F.m.mano, b.puestas).n)[0]; // si gana usted, contesta el que iba más cerca
   V.efecto(yo ? "gana" : "pierde"); if (yo) { V.decir(["loteria"]); lluvia(); }
   if (F.k === 3) cobrar();
-  hoja(`<h2>${yo ? T.ganoUd : g ? T.ganoOtro(T.nombres[g.id]) : T.finFeria(0)}</h2>${yo || !falta ? "" : `<p>${T.faltaban(falta)}</p>`}${platica(habla, g && !yo ? 1 : 2)}<div class="granos">${[0, 1, 2].map(i => `<i class="maiz${F.manos[i] ? "" : " no"}"></i>`).join("")}</div><button class="btn" data-a="${F.k < 3 ? "sigMano" : "premio"}">${F.k < 3 ? T.siguiente : T.verPremio}</button>`, 500);
+  hoja(`<h2>${yo ? T.ganoUd : g ? T.ganoOtro(T.nombres[g.id]) : T.finFeria(0)}</h2>${yo || !falta ? "" : `<p>${T.faltaban(falta)}</p>`}${platica(habla, g && !yo ? 1 : 2)}<div class="granos">${[0, 1, 2].map(i => `<i class="maiz${F.manos[i] ? "" : " no"}"></i>`).join("")}</div><button class="btn" data-a="${F.k < 3 ? "sigMano" : "premio"}">${F.k < 3 ? T.siguiente : T.verPremio}</button>`, 900);
 }
 function cobrar() { // se guarda antes de mostrar: si la app se cierra aquí, no se pierde nada
   const h = hoy(); F.gano = F.manos.filter(Boolean).length; F.nuevas = J.premio(S.album, F.deHoy ? 1 + F.gano : 1, F.rnd); for (const n of F.nuevas) S.album[n] = (S.album[n] || 0) + 1;
@@ -180,7 +180,7 @@ function cobrar() { // se guarda antes de mostrar: si la app se cierra aquí, no
 }
 function premio() {
   vista = "premio"; N.despierta(false); quitarHoja(); V.efecto("carta"); const faltan = 54 - Object.keys(S.album).length, r = J.rachaViva(S, hoy());
-  pintar(`${barra("equis", "finFeria", T.cerrar)}<div class="medio"><h2>${T.finFeria(F.gano)}</h2><p>${F.maices} ${T.maices}${F.record ? `. ${T.record}` : ""}${r > 1 ? `. <span class="racha">${T.racha(r)}</span>` : ""}</p><div class="premios">${F.nuevas.map((n, i) => `<div style="--papel:${PAPEL[POR_N[n].id]};animation-delay:${i * .14}s">${img(POR_N[n].id)}<span${osc(POR_N[n].id) ? ' style="color:var(--hueso)"' : ""}>${tra(POR_N[n]) || POR_N[n].nombre}</span></div>`).join("")}</div><p>${T.nuevas(F.nuevas.length)}${F.deHoy && faltan ? `. ${T.manana(faltan)}` : faltan ? `. ${T.mananaFalta(faltan)}` : ""}</p></div><div class="pie"><button class="btn" data-a="otraFeria">${T.otra}</button><div class="fila"><button class="btn b2" data-a="compartir">${I.comparte}${T.compartir}</button><button class="btn b2" data-a="finFeria">${T.inicio}</button></div></div>`);
+  pintar(`${barra("equis", "finFeria", T.cerrar)}<div class="medio"><h2>${T.finFeria(F.gano)}</h2><p>${F.maices} ${T.maices}${F.record ? `. ${T.record}` : ""}${r > 1 ? `. <span class="racha">${T.racha(r)}</span>` : ""}</p><div class="premios">${F.nuevas.map((n, i) => `<div style="--papel:${PAPEL[POR_N[n].id]};animation-delay:${i * .14}s">${img(POR_N[n].id)}<span${osc(POR_N[n].id) ? ' style="color:var(--hueso)"' : ""}>${tra(POR_N[n]) || POR_N[n].nombre}</span></div>`).join("")}</div><p>${T.nuevas(F.nuevas.length)}${faltan ? `. ${T.manana(faltan)}` : ""}</p></div><div class="pie"><button class="btn" data-a="otraFeria">${T.otra}</button><div class="fila"><button class="btn b2" data-a="compartir">${I.comparte}${T.compartir}</button><button class="btn b2" data-a="finFeria">${T.inicio}</button></div></div>`);
 }
 
 /* ---------- Cartones ---------- */
@@ -207,9 +207,14 @@ async function lienzo(c) { // el cartón como imagen, para WhatsApp o para impri
   })); x.fillStyle = tinta; x.font = "30px Abril"; x.fillText("Maicito", W / 2, H - 24); return l;
 }
 
-async function hoja4() { // cuatro cartones distintos en una hoja, para recortar
-  const ls = await Promise.all([C.c, ...[1, 2, 3].map(() => repartirCarton(C.c.length))].map(lienzo)), w = ls[0].width, h = ls[0].height, l = document.createElement("canvas"); l.width = w * 2; l.height = h * 2; const x = l.getContext("2d");
-  ls.forEach((q, i) => x.drawImage(q, (i % 2) * w, (i >> 1) * h)); x.strokeStyle = "#1D191688"; x.lineWidth = 2; x.setLineDash([14, 12]); x.beginPath(); x.moveTo(w, 0); x.lineTo(w, h * 2); x.moveTo(0, h); x.lineTo(w * 2, h); x.stroke(); return l;
+const libreria = () => window.jspdf ? Promise.resolve() : new Promise((ok, mal) => { const e = document.createElement("script"); e.src = "terceros/jspdf.js"; e.onload = ok; e.onerror = mal; document.head.append(e); }); // pesa 400 KB: solo se carga al imprimir
+async function impresos() { // ocho cartones distintos en dos hojas tamaño carta, con guía para recortar
+  await libreria(); const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "letter" }), W = 215.9, H = 279.4, todos = [C.c]; while (todos.length < 8) todos.push(repartirCarton(C.c.length));
+  for (const [i, c] of todos.entries()) {
+    if (i && i % 4 === 0) pdf.addPage(); const l = await lienzo(c), k = Math.min((W / 2 - 14) / l.width, (H / 2 - 14) / l.height), w = l.width * k, h = l.height * k;
+    pdf.addImage(l.toDataURL("image/jpeg", .86), "JPEG", (i % 2 + .5) * W / 2 - w / 2, ((i % 4 >> 1) + .5) * H / 2 - h / 2, w, h);
+    if (i % 4 === 0) { pdf.setDrawColor(150); pdf.setLineDashPattern([2, 2], 0); pdf.line(W / 2, 6, W / 2, H - 6); pdf.line(6, H / 2, W - 6, H / 2); }
+  } return pdf.output("datauristring");
 }
 
 /* ---------- Álbum y ajustes ---------- */
@@ -244,7 +249,8 @@ const A = {
   dejar: () => { if (F.fase === "va") { F.fase = "pausa"; F.turno++; V.callar(); M.parar(); } hoja(`<h2>${T.salirSeguro}</h2><div class="fila"><button class="btn b2" data-a="siDejar">${T.salir}</button><button class="btn" data-a="noDejar">${T.seguir}</button></div>`); },
   siDejar: () => { M.parar(); quitarHoja(); F.turno++; F = null; inicio(); }, noDejar: () => { quitarHoja(); if (F.fase === "pausa") { F.fase = "va"; F.oida = false; correr(); } },
   compartir: async () => { const r = await N.compartirTexto(T.share(F.manos.map(x => x ? "🌽" : "▫️").join(""), F.maices, J.rachaViva(S, hoy()))); if (r) avisar("OK"); },
-  tam: e => { C = { c: repartirCarton(+e.dataset.v) }; cartones(false); }, otroCarton: () => cartones(true), usar, mandar: () => hoja(`<h2>${T.mandar}</h2><button class="btn" data-a="mandar1">${T.uno}</button><button class="btn" data-a="mandar4">${T.cuatro}</button><button class="btn b2" data-a="cerrarHoja">${T.atras}</button>`), mandar1: async () => { await N.compartirImagen(await lienzo(C.c), T.mandarTxt); quitarHoja(); }, mandar4: async () => { await N.compartirImagen(await hoja4(), T.mandarTxt); quitarHoja(); },
+  tam: e => { C = { c: repartirCarton(+e.dataset.v) }; cartones(false); }, otroCarton: () => cartones(true), usar, mandar: () => hoja(`<h2>${T.mandar}</h2><button class="btn" data-a="mandar1">${T.uno}</button><button class="btn" data-a="mandarPdf">${T.ocho}</button><button class="btn b2" data-a="cerrarHoja">${T.atras}</button>`), mandar1: async () => { await N.compartir((await lienzo(C.c)).toDataURL("image/png"), "carton-maicito.png", T.mandarTxt); quitarHoja(); },
+  mandarPdf: async e => { e.disabled = true; e.textContent = T.preparando; try { await N.compartir(await impresos(), "cartones-maicito.pdf", T.mandarTxt); } catch { avisar(T.noPdf); } quitarHoja(); },
   grano: e => { const g = e.querySelector(".grano"); if (g) g.remove(); else { e.insertAdjacentHTML("beforeend", '<span class="grano"></span>'); V.efecto("maiz"); } if (app.querySelectorAll(".grano").length === C.c.length) { V.efecto("gana"); lluvia(); avisar(T.ganaste); } }, limpiar: () => app.querySelectorAll(".grano").forEach(g => g.remove()),
   musica: e => { S.musica = S.musica === false; e.setAttribute("aria-checked", S.musica); guardar(); },
   idioma: e => { idioma(e.dataset.v); guardar(); inicio(); }, borrar: () => hoja(`<h2>${T.seguro}</h2><div class="fila"><button class="btn b2" data-a="siBorrar">${T.si}</button><button class="btn" data-a="cerrarHoja">${T.no}</button></div>`),

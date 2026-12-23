@@ -18,5 +18,5 @@ if (parte === "foto") { console.log(JSON.stringify(await K())); process.exit(0);
 if (parte === "vuelve") { const v = JSON.parse(readFileSync("pruebas/antes.json", "utf8")), k = await K(); ok(k.mazo.join() === v.mazo.join(), "misma partida"); ok(k.i >= v.i && k.i <= v.i + 4, `no se adelantó sola: ${v.i} y ${k.i}`); ok(await espera(`maicito.K.estado==="cantando"&&maicito.K.i>${k.i}`, 30), "siguió sola al volver"); }
 if (parte === "retoma") { const m = await ev("maicito.S.canto.mazo.join()"), i = await ev("maicito.S.canto.i"); await a("retomar"); const k = await K(); ok(k.mazo.join() === m && k.i === i, `retoma en la carta ${i + 1}`); ok(await espera(`maicito.K.i>${i}`, 30), "y sigue"); await a("cerrarCanto"); }
 if (parte === "feria") { await a("feria"); await a("escoge"); ok(await espera("maicito.F.i>=2", 30), "la feria canta"); await wait(500); }
-if (parte === "manda") { await a("dejar"); await a("siDejar"); await a("cartones"); await a("mandar"); await a("mandar4"); await wait(5000); ok(true, "hoja de cartones enviada a compartir"); }
+if (parte === "manda") { await a("dejar"); await a("siDejar"); await a("cartones"); await a("mandar"); await a("mandarPdf"); await wait(9000); ok(true, "hoja de cartones enviada a compartir"); }
 console.log(bad ? "FALLÓ" : "TODO BIEN"); process.exit(bad ? 1 : 0);
