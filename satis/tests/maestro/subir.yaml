@@ -20,6 +20,9 @@ appId: com.yonghokvlee.satis
       - tapOn: { id: "seguir", retryTapIfNoChange: false }
 - extendedWaitUntil: { visible: { id: "subio" }, timeout: 20000 }
 - takeScreenshot: 3-resumen
+# El recordatorio tiene que quedar programado también con el código reducido (lo revisa emulador.sh).
+- scrollUntilVisible: { element: { id: "avisar" }, direction: DOWN }
+- tapOn: { id: "avisar" }
 - tapOn: { id: "listo" }
 - extendedWaitUntil: { visible: { id: "extra" }, timeout: 20000 }
 - takeScreenshot: 4-inicio

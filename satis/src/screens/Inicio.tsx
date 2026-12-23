@@ -40,7 +40,7 @@ export function Inicio({ datos, dia, ir, premio }: { datos: Datos; dia: number; 
         <T testID="altura" style={{ fontFamily: F.g, fontSize: 64, lineHeight: 68, marginTop: 10, color: C.nube }}>{miles(h)} m</T>
         <T style={{ fontSize: 17, lineHeight: 23, color: '#DCE8E6' }}>{tr('de {n} m · {v}', { n: miles(mat.metros), v: mat.volcan })}{espera ? `\n${espera <= h ? tr('Algo te espera en la próxima subida') : tr('Algo te espera a los {n} m', { n: miles(espera) })}` : ''}{sem ? `\n${tr('Faltan unas {n} semanas para tu prueba', { n: sem })}` : ''}</T>
       </View></View>
-      <View style={{ flex: 1, minHeight: alto, justifyContent: 'flex-end', alignItems: 'center', backgroundColor: C.noche, overflow: 'hidden' }}><Volcan color={mat.color} v={h / mat.metros} ancho={Math.max(width, 360)} alto={alto} /></View>
+      <View style={{ flex: 1, minHeight: alto, justifyContent: 'flex-end', alignItems: 'center', backgroundColor: C.noche, overflow: 'hidden' }}><Volcan mat={m} v={h / mat.metros} ancho={Math.max(width, 360)} alto={alto} /></View>
       <View style={{ backgroundColor: C.pino, paddingHorizontal: 20, paddingTop: 4, paddingBottom: Math.max(marco.bottom, 14) + 4, alignItems: 'center' }}><View style={[e.ancho, { gap: 10 }]}>
         {aviso ? <T testID="hecho" style={{ color: C.nube, textAlign: 'center' }}>{aviso}</T> : null}
         <Boton testID={sigue} texto={grande[0]} detalle={grande[1]} onPress={() => ir(sigue)} />

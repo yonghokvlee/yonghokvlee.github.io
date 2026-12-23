@@ -61,6 +61,15 @@
     "plugins": [
       "expo-font",
       [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
+      ],
+      [
         "expo-audio",
         {
           "microphonePermission": false,

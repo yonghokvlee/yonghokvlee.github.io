@@ -13,6 +13,7 @@ trap 'e=$?; [ $e = 0 ] || contar; exit $e' EXIT
 adb shell settings put global hide_error_dialogs 1
 adb install android/app/build/outputs/apk/release/app-release.apk
 maestro test tests/maestro/subir.yaml --test-output-dir pruebas
+adb shell dumpsys alarm > pruebas/alarmas.txt; grep -q com.yonghokvlee.satis pruebas/alarmas.txt
 # Otra vez desde cero con la letra grande del teléfono: todo se tiene que poder tocar igual.
 adb shell settings put system font_scale 1.3
 # El cambio reinicia las pantallas abiertas del sistema: se espera a que termine y se mide el arranque en frío.
