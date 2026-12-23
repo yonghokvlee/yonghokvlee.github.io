@@ -1,5 +1,5 @@
 const es = {
-  app: "¿Con qué letra?", hoy: "Hoy", jugar: "Jugar", seguir: "Seguir", listo: "Listo", letrasHoy: "Las tres letras de hoy", lema: "Una palabra por categoría, con la letra que toque. A ver si terminás antes que la seño.",
+  app: "¿Con qué letra?", hoy: "Hoy", jugar: "Jugar", seguir: "Seguir", listo: "Listo", letrasHoy: "Las tres letras de hoy", lema: "Cinco categorías, 90 segundos. ¿Terminás antes que la seño?", retoYa: (c, l) => `¿${c} con ${l}?`,
   semana: "El abecedario de esta semana", racha: n => n === 1 ? "1 día seguido" : `${n} días seguidos`, rachaPerdon: "Ayer descansaste y tu racha sigue.",
   relampago: "Relámpago", relDesc: "Un minuto", relDe: (c, l) => `${c} con ${l}`, cuaderno: "Mi cuaderno", cuaDesc: (a, b) => `${a} de ${b}`, otraLetra: "Otra letra",
   con: l => `Con ${l}`, basta: "¡Basta!",
@@ -18,7 +18,7 @@ const es = {
   pl: { nombre: "nombres", apellido: "apellidos", animal: "animales", lugar: "lugares", comida: "comidas", fruta: "frutas y verduras", cosa: "cosas", ropa: "ropa", oficio: "oficios", cuerpo: "partes del cuerpo", color: "colores", deporte: "deportes y juegos", verbo: "verbos", adjetivo: "adjetivos", planta: "plantas", cocina: "cosas de cocina" },
 };
 const en = { ...es, app: "What letter?",
-  hoy: "Today", jugar: "Play", seguir: "Continue", listo: "Done", letrasHoy: "Today's three letters", lema: "One word per category, all with the same letter. Try to finish before the teacher.",
+  hoy: "Today", jugar: "Play", seguir: "Continue", listo: "Done", letrasHoy: "Today's three letters", lema: "Five categories, 90 seconds. Can you finish before the teacher?", retoYa: (c, l) => `${c} with ${l}?`,
   semana: "This week's alphabet", racha: n => n === 1 ? "1 day in a row" : `${n} days in a row`, rachaPerdon: "You rested yesterday and your streak is safe.",
   relampago: "Lightning", relDesc: "One minute", relDe: (c, l) => `${c} with ${l}`, cuaderno: "My notebook", cuaDesc: (a, b) => `${a} of ${b}`, otraLetra: "Another letter",
   con: l => `With ${l}`, casi: w => `Spelled ${w}`, letra: (w, l) => `${w} starts with ${l}`, letraNo: l => `Doesn't start with ${l}`, vacia: "Could be", corta: "Too short", alfa: "Write it in Korean",
@@ -35,9 +35,9 @@ const en = { ...es, app: "What letter?",
   pl: { nombre: "first names", apellido: "last names", animal: "animals", lugar: "places", comida: "foods", fruta: "fruits and vegetables", cosa: "things", ropa: "clothing", oficio: "jobs", cuerpo: "body parts", color: "colors", deporte: "sports and games", verbo: "verbs", adjetivo: "adjectives", planta: "plants", cocina: "kitchen things" },
 };
 const ko = { ...es, app: "무슨 글자?",
-  hoy: "오늘", jugar: "시작하기", seguir: "이어서 하기", listo: "완료", letrasHoy: "오늘의 글자 세 개", lema: "나온 글자로 분류마다 단어를 하나씩 쓰세요. 선생님보다 먼저 끝내 보세요.",
+  hoy: "오늘", jugar: "시작하기", seguir: "이어서 하기", listo: "완료", letrasHoy: "오늘의 글자 세 개", lema: "분류 다섯 개, 90초. 선생님보다 먼저 끝낼 수 있어요?", retoYa: (c, l) => `${l}${l === "ㄹ" ? "로" : "으로"} 시작하는 ${c}?`,
   semana: "이번 주 글자", racha: n => `${n}일 연속`, rachaPerdon: "어제 쉬었지만 연속 기록은 그대로예요.",
-  relampago: "번개 게임", relDesc: "1분", relDe: (c, l) => `${l}로 시작하는 ${c}`, cuaderno: "내 공책", cuaDesc: (a, b) => `${a}/${b}칸`, otraLetra: "다른 글자",
+  relampago: "번개 게임", relDesc: "1분", relDe: (c, l) => `${l}으로 시작하는 ${c}`, cuaderno: "내 공책", cuaDesc: (a, b) => `${a}/${b}칸`, otraLetra: "다른 글자",
   con: l => `첫 글자 ${l}`, basta: "그만!", casi: w => `바른 철자: ${w}`, letra: (w, l) => `${w}: 첫 글자가 ${l}`, letraNo: l => `첫 글자가 ${l} 아님`, vacia: "예를 들면", corta: "너무 짧아요", alfa: "한글로 써 주세요",
   duda: c => `${c} 목록에 없어요. 인정할까요?`, dudaEn: (en, c) => `${c}보다 ${en}에 있는 말이에요. 인정할까요?`, dudaRara: "단어가 아닌 것 같아요", si: "인정", no: "아니요", contada: "인정하고 기억해 둘게요", chapina: "과테말라 말!",
   llena: "한 페이지 완성!", pts: "점", sig: l => `다음 글자 ${l}`, verTotal: "오늘 결과 보기", finDia: "오늘 결과", nuevas: n => `공책에 새로 채운 칸 ${n}개`, manana: ls => `내일의 글자: ${ls}`, retar: "친구에게 도전장 보내기",

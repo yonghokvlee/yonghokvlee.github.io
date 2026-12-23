@@ -30,10 +30,11 @@ const suena = k => { if (S.mudo || !son[k] || ac.state !== "running") return; co
 // ---------- Pantallas
 const P = {
   inicio() {
-    const j = hoy(), d = L().dias[j] || [], ls = R.letrasDe(j), n = d.length, fin = n >= 3, r = R.rachaViva(S, j), pend = fin ? R.pendientes(L(), j, S.primero) : null, sem = R.hechasSemana(L(), j), nuevo = !n && !Object.keys(L().cua).length;
+    const j = hoy(), d = L().dias[j] || [], ls = R.letrasDe(j), n = d.length, fin = n >= 3, r = R.rachaViva(S, j), pend = fin ? R.pendientes(L(), j, S.primero) : null, sem = R.hechasSemana(L(), j), nuevo = !n && !Object.keys(L().cua).length, estado = S.racha?.uso === j ? t("rachaPerdon") : r ? t("racha", r) : t("letrasHoy");
     return `<main class="hoja"><div class="arriba"><h1>${e(t("app"))}</h1>${ico("ajustes", "ajustes", t("ajustes"))}</div>
-    <section class="hoy"><p class="suave">${S.racha?.uso === j ? t("rachaPerdon") : r ? t("racha", r) : t("letrasHoy")}${tanteo() ? `<span>${tanteo()}</span>` : ""}</p><div class="tres">${ls.map((l, i) => `<div>${letra(l, i < n ? "hecha quieta" : "")}<small>${i < n ? d[i].p : ""}</small></div>`).join("")}</div>${nuevo ? `<p>${t("lema")}</p>` : ""}</section>${nuevo ? idiomas("lang", S.lang) : ""}
-    ${nuevo ? '<div class="fin">' : ""}${pend ? `<button class="btn" data-a="recuperar:${pend.j}">${t("recuperar", juntas(pend.ls))}</button>` : `<button class="btn" data-a="${fin ? "verdia" : "jugar"}">${fin ? t("verTotal") : n ? t("seguir") : t("jugar")}</button>`}${nuevo ? "</div>" : ""}
+    <section class="hoy">${fin ? `<p class="suave">${estado}${tanteo() ? `<span>${tanteo()}</span>` : ""}</p><div class="tres">${ls.map((l, i) => `<div>${letra(l, "hecha quieta")}<small>${d[i].p}</small></div>`).join("")}</div>`
+      : `<p class="suave">${estado}<span class="hoyl">${ls.map((l, i) => `<i class="${i < n ? "ya" : ""}">${M(l)}</i>`).join("")}</span></p><button class="gran" data-a="jugar" tabindex="-1" aria-hidden="true"></button>${nuevo ? `<p class="lema">${t("lema")}</p>` : tanteo() ? `<p class="lema suave">${tanteo()}</p>` : ""}`}</section>
+    ${nuevo ? '<div class="fin">' : ""}${pend ? `<button class="btn" data-a="recuperar:${pend.j}">${t("recuperar", juntas(pend.ls))}</button>` : `<button class="btn" data-a="${fin ? "verdia" : "jugar"}">${fin ? t("verTotal") : n ? t("seguir") : t("jugar")}</button>`}${nuevo ? idiomas("lang", S.lang) + "</div>" : ""}
     ${nuevo ? "" : `<nav class="lineas">${linRel()}<button data-a="cuaderno"><b>${t("cuaderno")}</b><span>${t("cuaDesc", R.llenas(L()), R.casillas().length)}</span></button></nav>
     <section class="fin"><p class="suave">${t("semana")}</p><div class="abc">${R.letras().map(l => `<i class="${sem.has(l) ? "si" : ls.includes(l) ? "hoy" : ""}">${M(l)}</i>`).join("")}</div></section>`}</main>`;
   },
@@ -108,12 +109,29 @@ function fila(x, i) {
   ${x.r === "duda" && x.ok === undefined && !x.rara ? `<div class="sino"><button class="si" data-a="vale:${i}">${t("si")}</button><button data-a="novale:${i}">${t("no")}</button></div>` : ""}</div>`;
 }
 // Tiza: Rough Notation (MIT). Cada trazo sale distinto, como a mano.
-const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, raya = (q, x) => app.querySelectorAll(q).forEach((n, i) => annotate(n, { animate: !quieto && !ui.visto && !n.matches(".quieta"), iterations: 1, ...x, animationDuration: 420, ...(x.d ? { animationDelay: i * x.d } : {}) }).show());
+const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, raya = (q, x) => app.querySelectorAll(q).forEach((n, i) => annotate(n, { animate: !quieto && !ui.visto && !n.matches(".quieta"), iterations: 1, animationDuration: 420, ...x, ...(x.d ? { animationDelay: i * x.d } : {}) }).show());
 const rayar = () => {
   raya(".letra:not(.hecha)", { type: "circle", color: "#F4F1E7", strokeWidth: 2.2, padding: ui.p === "ronda" || ui.p === "rel" || ui.l && ui.p === "cuaderno" ? 0 : 5, iterations: 2 }); raya(".letra.hecha", { type: "circle", color: "#5D676B", strokeWidth: 2, padding: 5 });
   raya(".pal.no > span", { type: "strike-through", color: "#F0998D", strokeWidth: 2 }); raya(".marca", { type: "underline", color: "#F5D478", strokeWidth: 2, padding: 1, multiline: true });
 };
-const draw = () => { document.documentElement.lang = S.lang; app.innerHTML = P[ui.p](); rayar(); if (ui.p === "res") ui.visto = 1; };
+// La portada juega sola: una letra enorme, una pregunta, un momento para pensarla y la seño escribe su respuesta.
+// Las preguntas nunca son de las categorías de hoy, para no regalar palabras.
+let turno = 0;
+function portada() {
+  const g = app.querySelector(".gran"), mio = ++turno; if (!g) return;
+  const j = hoy(), n = (L().dias[j] || []).length, ls = R.letrasDe(j), hoyRel = R.relampagoDe(j), vistas = new Set(), espera = ms => new Promise(r => setTimeout(r, ms));
+  const pregunta = l => { const cs = ["animal", "fruta", "comida", "ropa", "cocina", "oficio", "deporte", "planta", "cuerpo", "color", "cosa", "lugar"].filter(c => !R.catsDe(j, l).includes(c) && !(hoyRel.l === l && hoyRel.c === c) && !vistas.has(l + c)); for (const c of cs) { const w = R.ejemplos(c, l, [], Math.random, 4).find(x => x.length < 12 && (vistas.size || !R.esChapina(x))); if (w) { vistas.add(l + c); return { c, w }; } } };
+  (async () => {
+    for (let k = 0, antes; k < 9 && turno === mio; k++) {
+      const i = n + k % (3 - n), l = ls[i], q = pregunta(l); if (!q) continue;
+      if (antes !== l) { g.innerHTML = `${letra(l, "enorme")}<span class="preg"></span><span class="resp mano"></span>`; antes = l; app.querySelectorAll(".hoyl i").forEach((x, y) => x.classList.toggle("va", y === i)); raya(".enorme", { type: "circle", color: "#F5D478", strokeWidth: 4, padding: 2, iterations: 2, animationDuration: 700 }); }
+      g.querySelector(".preg").textContent = t("retoYa", cat(q.c), M(l)); const r = g.querySelector(".resp"); r.innerHTML = quieto ? `<b class="ya">${e(q.w)}</b>` : "<b></b>"; if (quieto) return;
+      await espera(k ? 2300 : 2800); if (turno !== mio) return; r.innerHTML = `<b class="escribe" style="--n:${q.w.length}">${e(q.w)}</b>`;
+      await espera(2600); if (turno !== mio) return; if (k < 8) { r.firstChild.className = "borra"; await espera(350); }
+    }
+  })();
+}
+const draw = () => { document.documentElement.lang = S.lang; app.innerHTML = P[ui.p](); rayar(); portada(); if (ui.p === "res") ui.visto = 1; };
 
 // ---------- Juego
 function ronda(l, cats, x) {
