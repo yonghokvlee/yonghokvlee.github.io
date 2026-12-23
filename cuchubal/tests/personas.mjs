@@ -1,0 +1,17 @@
+// 50 organizadores inventados. Los números son supuestos, no datos de personas reales.
+// n personas, frecuencia, ancho, idioma, quien recibe pone, visitas por turno, olvido, cancela compartir,
+// pac = toques que aguanta al inicio, mem = se acuerda solo del día de cobro (0-1), gusto = qué valora más
+const F = "n freq width lang self visits forget cancel pac mem gusto".split(" ");
+export const GUSTOS = ["rapidez", "orgullo", "confianza", "claridad"];
+export const PERSONAS = Object.entries({
+  oficina: [10, "q", 380, "es", 1, 3, .1, 0, 22, .7, 0], mercado: [20, "s", 360, "es", 1, 3, .1, 0, 16, .8, 0], iglesia: [12, "m", 360, "es", 1, 3, .2, .1, 26, .5, 2], familia: [5, "m", 412, "es", 0, 2, 0, 0, 20, .5, 1], maquila: [25, "q", 360, "es", 1, 3, .15, .1, 18, .8, 2],
+  vecinas: [8, "q", 320, "es", 1, 2, .1, 0, 20, .6, 1], maestras: [12, "m", 380, "es", 1, 2, 0, 0, 28, .7, 3], pareja: [2, "s", 360, "es", 0, 1, 0, 0, 14, .4, 0], "grupo grande": [40, "s", 360, "es", 1, 2, .1, 0, 30, .8, 2], "máximo": [60, "s", 412, "es", 1, 1, .1, 0, 34, .8, 0],
+  migrantes: [10, "m", 412, "en", 1, 2, 0, 0, 24, .5, 2], "fábrica coreana": [15, "q", 412, "ko", 1, 2, .1, 0, 24, .7, 3], olvidadizo: [10, "q", 360, "es", 1, 1, .5, .3, 14, .2, 0], desconfiado: [10, "m", 360, "es", 1, 4, 0, 0, 16, .7, 2], mayor: [6, "m", 320, "es", 1, 2, .2, .2, 12, .5, 3],
+  universitarios: [7, "s", 380, "es", 0, 2, .3, 0, 14, .3, 1], gimnasio: [12, "s", 380, "es", 1, 1, .1, 0, 16, .4, 1], taxistas: [15, "s", 320, "es", 1, 3, .2, 0, 16, .6, 0], "salón": [9, "q", 360, "es", 0, 3, 0, .1, 20, .6, 1], apurada: [11, "q", 380, "es", 1, 1, 0, 0, 12, .6, 0],
+  enfermeras: [14, "m", 380, "es", 1, 2, .1, 0, 18, .5, 0], "call center": [16, "q", 412, "es", 1, 2, .2, 0, 18, .5, 1], "tortillería": [6, "s", 320, "es", 1, 2, .1, .1, 14, .7, 3], primos: [9, "m", 380, "es", 0, 2, .3, 0, 16, .3, 1], "banco comunal": [24, "m", 360, "es", 1, 3, 0, 0, 30, .9, 2],
+  costureras: [18, "q", 360, "es", 1, 2, .1, 0, 18, .7, 2], "guardias": [10, "q", 360, "es", 1, 1, .2, 0, 16, .5, 0], "papás del colegio": [20, "m", 412, "es", 1, 2, .2, .1, 22, .5, 3], "fútbol": [11, "s", 380, "es", 1, 1, .2, 0, 14, .3, 1], comadres: [7, "q", 360, "es", 1, 3, 0, 0, 22, .7, 1],
+  "tienda y clientes": [13, "s", 360, "es", 1, 3, .1, 0, 18, .8, 0], "contadora": [12, "q", 412, "es", 1, 2, 0, 0, 30, .9, 2], albañiles: [8, "s", 320, "es", 1, 1, .3, .1, 12, .5, 0], "cocineras": [10, "q", 360, "es", 1, 2, .1, 0, 16, .6, 3], "cuchubal de útiles": [15, "m", 360, "es", 1, 2, .1, 0, 20, .5, 2],
+  "navideño": [12, "m", 380, "es", 1, 1, .1, 0, 18, .4, 1], ruteros: [9, "s", 360, "es", 1, 2, .2, 0, 14, .5, 0], "hermanas en EE. UU.": [4, "m", 412, "en", 0, 1, 0, 0, 20, .4, 1], "gerente coreano": [8, "m", 412, "ko", 1, 1, 0, 0, 22, .6, 3], "abuela": [5, "m", 320, "es", 1, 2, .1, .3, 10, .6, 3],
+  "ventas por catálogo": [17, "q", 380, "es", 1, 3, .1, 0, 20, .7, 0], "dos números": [20, "q", 360, "es", 1, 2, .1, 0, 22, .7, 2], "primer cuchubal": [6, "m", 380, "es", 1, 2, .2, .1, 14, .3, 3], "mala experiencia": [10, "q", 360, "es", 1, 4, .1, 0, 18, .8, 2], agencia: [30, "q", 412, "es", 1, 2, .1, 0, 26, .8, 0],
+  "seguros": [12, "m", 412, "es", 1, 1, 0, 0, 20, .5, 1], bomberos: [14, "q", 360, "es", 1, 2, .2, 0, 18, .5, 1], "pueblo sin señal": [10, "m", 320, "es", 1, 2, .2, .1, 16, .6, 2], "artesanas": [9, "s", 360, "es", 1, 2, .1, 0, 16, .7, 1], diaria: [10, "s", 380, "es", 1, 5, .1, 0, 20, .9, 3],
+}).map(([who, v]) => ({ who, ...Object.fromEntries(F.map((k, i) => [k, v[i]])) }));
