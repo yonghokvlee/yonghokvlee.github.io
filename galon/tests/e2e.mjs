@@ -6,14 +6,14 @@ import { servir } from '../scripts/servidor.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const base = JSON.parse(readFileSync('datos/precios.json', 'utf8')), srv = await servir('dist'), nav = await chromium.launch();
 const abrir = async (cuerpo, cuando = '2026-12-23T11:00:00-06:00') => {
-  const c = await nav.newContext({ viewport: { width: 360, height: 740 } }), p = await c.newPage();
+  const c = await nav.newContext({ locale: 'es-GT', viewport: { width: 360, height: 740 } }), p = await c.newPage();
   await c.route((u) => u.hostname !== '127.0.0.1', (r) => (cuerpo === null ? r.abort() : r.fulfill({ body: cuerpo, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } })));
   await p.clock.setFixedTime(new Date(cuando)); await p.goto(srv.url); await p.getByTestId('listo').waitFor(); await p.waitForTimeout(150);
   return { c, p, texto: (s) => p.getByTestId(s).textContent(), marcar: async (n) => { for (const k of n) await p.getByTestId(`t-${k}`).click(); } };
 };
 const nuevo = structuredClone(base); nuevo.actualizado = '2099-01-01T00:00-06:00'; nuevo.capital['2026-12-28'] = [30.49, 27.5, 34];
 let a = await abrir(JSON.stringify(nuevo), '2026-12-28T12:00:00-06:00');
-assert.match(await a.texto('semana-cambio'), /▲ Q24\.00 más/); assert.match(await a.texto('semana-fecha'), /28 dic/); assert.match(await a.texto('semana-tanque'), /semana pasada.*\+Q2\.00/);
+assert.match(await a.texto('semana-cambio'), /^Q24\.00 más/); assert.match(await a.texto('semana-fecha'), /28 dic/); assert.match(await a.texto('semana-tanque'), /semana pasada.*\+Q2\.00/);
 await a.c.close();
 for (const roto of [null, '<html>', '{"version":1}']) { a = await abrir(roto); assert.match(await a.texto('semana-precio'), /^Q\d\d\.\d\d$/); await a.c.close(); }
 a = await abrir(null, '2027-02-01T12:00:00-06:00'); assert.match(await a.texto('semana-tanque'), /hace \d+ días/); assert.match(await a.texto('semana-cambio'), /Sin precio nuevo/); await a.marcar('2850'); await a.p.getByTestId('primera-a').click(); await a.p.getByTestId('sin-datos').waitFor(); await a.c.close();
@@ -22,7 +22,7 @@ await a.marcar('8240'); await a.p.getByTestId('raro').waitFor(); await a.p.getBy
 await a.marcar('284'); await a.p.getByTestId('t-borrar').click(); await a.marcar('99'); await a.p.getByTestId('primera-a').click(); await a.p.getByTestId('respuesta').waitFor(); assert.equal(await a.texto('visor'), 'Q28.99');
 await a.p.getByTestId('otro').click(); assert.equal(await a.texto('visor'), 'Q--.--');
 await a.p.getByTestId('abrir-lugar').click(); await a.p.getByTestId('mas').click(); await a.p.getByTestId('buscar').fill('xela'); await a.p.getByTestId('mun-Quetzaltenango-Quetzaltenango').click();
-await a.p.getByTestId('idioma-ko').click(); await a.p.reload(); await a.p.getByTestId('listo').waitFor();
+await a.p.getByTestId('abrir-lugar').click(); await a.p.getByTestId('idioma-ko').click(); await a.p.getByTestId('cerrar').click(); await a.p.reload(); await a.p.getByTestId('listo').waitFor();
 const cuerpo = await a.p.evaluate(() => document.body.innerText); assert.match(cuerpo, /Quetzaltenango/); assert.match(cuerpo, /13갤런/); assert.equal(await a.p.getByTestId('donde').count(), 0);
 await a.marcar('285'); await a.p.getByTestId('t-ok').click(); assert.equal(await a.texto('visor'), 'Q28.50'); assert.equal(await a.p.getByTestId('aviso').count(), 0); await a.c.close();
 a = await abrir(null, '2026-12-28T09:00:00-06:00'); await a.marcar('2850'); await a.p.getByTestId('primera-a').click(); assert.match(await a.texto('aviso'), /aproximado/);

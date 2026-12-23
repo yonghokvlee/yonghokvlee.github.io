@@ -35,13 +35,13 @@ const N = Number(process.argv[3] ?? 240), gente = Array.from({ length: N }, (_, 
 });
 mkdirSync('pruebas', { recursive: true });
 const srv = await servir(process.env.DIST ?? 'dist'), nav = await chromium.launch(), out = [];
-const agranda = (k) => { if (!k) return; const f = () => document.querySelectorAll('[dir=auto]').forEach((x) => { if (x.dataset.k || x.closest('[data-testid=visor],[data-testid=semana-cambio],[data-testid=semana-precio],[data-testid^="t-"],[data-testid^="idioma-"]') || x.textContent === 'Galón Justo') return; x.dataset.k = 1; const c = getComputedStyle(x); x.style.fontSize = parseFloat(c.fontSize) * k + 'px'; x.style.lineHeight = parseFloat(c.lineHeight) * k + 'px'; }); f(); new MutationObserver(f).observe(document.body, { childList: true, subtree: true }); };
+const agranda = (k) => { if (!k) return; const f = () => document.querySelectorAll('[dir=auto]').forEach((x) => { if (x.dataset.k || x.closest('[data-testid=visor],[data-testid=semana-cambio],[data-testid=respuesta],[data-testid^="t-"],[data-testid^="idioma-"]') || x.textContent === 'Galón Justo') return; x.dataset.k = 1; const c = getComputedStyle(x); x.style.fontSize = parseFloat(c.fontSize) * k + 'px'; x.style.lineHeight = parseFloat(c.lineHeight) * k + 'px'; }); f(); new MutationObserver(f).observe(document.body, { childList: true, subtree: true }); };
 const ORDEN = ['bueno', 'normal', 'algo', 'caro'];
 async function uno(g) {
   let k = 0; const suerte = () => g.az[k++ % 60];
   const pub = datos(null, g.sabido), verdad = datos(g.dia, g.dia); verdad.capital[g.dia] = real(g.dia);
   const L = { dep: g.dep, mun: g.mun }, tope = veredicto(verdad, L, g.comb, g.serv, 30), precio = Math.round((Math.max(tope.justo, tope.promedio) + g.extra) * 100) / 100, cierto = veredicto(verdad, L, g.comb, g.serv, precio).nivel;
-  const c = await nav.newContext({ viewport: { width: g.vp[0], height: g.vp[1] } }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
+  const c = await nav.newContext({ locale: g.idioma === 'ko' ? 'ko-KR' : 'es-GT', viewport: { width: g.vp[0], height: g.vp[1] } }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
   await c.addInitScript((d) => { if (!localStorage.getItem('galon:datos')) localStorage.setItem('galon:datos', d); }, JSON.stringify({ ...pub, actualizado: '2098-' + pub.actualizado.slice(5) }));
   const p = await c.newPage(); p.setDefaultTimeout(4000); await p.clock.setFixedTime(new Date(`${g.dia}T10:00:00-06:00`)); await p.goto(srv.url); await p.getByTestId('listo').waitFor(); await p.waitForTimeout(60); await p.evaluate(agranda, g.letra); await p.waitForTimeout(40);
   const id = (x) => p.locator(`[data-testid="${x}"]`), hay = async (x) => (await id(x).count()) > 0; let toques = 0; const causas = [];

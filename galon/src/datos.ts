@@ -12,6 +12,8 @@ const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb:
 export const TANQUE = { min: 1, max: 60 };
 /** Tamaños aproximados para empezar; se ajustan galón por galón en la pantalla del lugar. */
 export const AUTOS = [['moto', 3], ['carro', 12], ['pickup', 18]] as const;
+/** La primera vez usa el idioma del teléfono; se cambia en la pantalla del lugar. */
+const delTelefono = (): Idioma => { try { const l = Intl.DateTimeFormat().resolvedOptions().locale.slice(0, 2); return l === 'ko' || l === 'en' ? l : 'es'; } catch { return 'es'; } };
 const base = leerDatos(incluidos)!;
 const json = async (k: string) => { try { return JSON.parse((await AsyncStorage.getItem(k)) ?? 'null'); } catch { return null; } };
 
@@ -39,7 +41,7 @@ export function usePrefs() {
     json(K_PREFS).then((x) => {
       const hay = base.referencia.municipios[x?.dep]?.some((m) => m[0] === x.mun);
       setPrefs({
-        idioma: ['es', 'en', 'ko'].includes(x?.idioma) ? x.idioma : INICIAL.idioma,
+        idioma: ['es', 'en', 'ko'].includes(x?.idioma) ? x.idioma : delTelefono(),
         dep: hay ? x.dep : INICIAL.dep, mun: hay ? x.mun : INICIAL.mun,
         comb: [0, 1, 2].includes(x?.comb) ? x.comb : INICIAL.comb,
         elegido: x?.elegido === true,

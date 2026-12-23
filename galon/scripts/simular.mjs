@@ -10,19 +10,18 @@ const datos = JSON.parse(readFileSync('datos/precios.json', 'utf8'));
 for (const x of PERFILES) if (!datos.referencia.municipios[x.dep]?.some((m) => m[0] === x.mun)) throw Error(`no existe ${x.mun}, ${x.dep}`);
 const srv = await servir('dist'), nav = await chromium.launch(), filas = [];
 const AHORA = new Date('2026-12-23T11:00:00-06:00');
-const agranda = (k) => { if (k === 1) return; const f = () => document.querySelectorAll('[dir=auto]').forEach((x) => { if (x.dataset.k || x.closest('[data-testid=visor],[data-testid=semana-cambio],[data-testid=semana-precio],[data-testid^="t-"],[data-testid^="idioma-"]') || x.textContent === 'Galón Justo') return; x.dataset.k = 1; const s = getComputedStyle(x); x.style.fontSize = parseFloat(s.fontSize) * k + 'px'; x.style.lineHeight = parseFloat(s.lineHeight) * k + 'px'; }); f(); new MutationObserver(f).observe(document.body, { childList: true, subtree: true }); };
+const agranda = (k) => { if (k === 1) return; const f = () => document.querySelectorAll('[dir=auto]').forEach((x) => { if (x.dataset.k || x.closest('[data-testid=visor],[data-testid=semana-cambio],[data-testid=respuesta],[data-testid^="t-"],[data-testid^="idioma-"]') || x.textContent === 'Galón Justo') return; x.dataset.k = 1; const s = getComputedStyle(x); x.style.fontSize = parseFloat(s.fontSize) * k + 'px'; x.style.lineHeight = parseFloat(s.lineHeight) * k + 'px'; }); f(); new MutationObserver(f).observe(document.body, { childList: true, subtree: true }); };
 const uno = async (x, n) => {
-  const c = await nav.newContext({ viewport: { width: x.an, height: x.al } }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
+  const c = await nav.newContext({ locale: { es: 'es-GT', en: 'en-US', ko: 'ko-KR' }[x.idioma], viewport: { width: x.an, height: x.al } }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
   const p = await c.newPage(), errores = []; let toques = 0; p.on('pageerror', (e) => errores.push(e.message));
   const abrir = async () => { await p.clock.setFixedTime(AHORA); await p.goto(srv.url); await p.getByTestId('listo').waitFor(); await p.evaluate(agranda, x.letra); await p.waitForTimeout(60); };
   const id = (s) => p.locator(`[data-testid="${s}"]`), tocar = async (s) => { await id(s).click({ timeout: 4000 }); toques++; };
   const entera = async (s) => { const b = await id(s).boundingBox(); return !!b && b.y >= 0 && b.y + b.height <= x.al + 1; };
   const cortados = () => p.evaluate(() => [...document.querySelectorAll('[dir=auto]')].filter((t) => t.getBoundingClientRect().width && (t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 3) && getComputedStyle(t).overflowX !== 'visible').map((t) => t.textContent));
   const marcar = async () => { for (const k of x.precio.toFixed(2).replace('.', '')) await tocar(`t-${k}`); };
-  // Primera vez: idioma, lugar, combustible y servicio
+  // Primera vez: lugar, combustible y servicio
   await abrir(); const corta = await cortados();
   const pregunta = !!(await id('donde').count()) && await entera('donde') && await entera('semana-cambio');
-  if (x.idioma !== 'es') await tocar(`idioma-${x.idioma}`);
   if (x.dep !== 'Guatemala' || x.mun !== 'Guatemala') { await tocar('abrir-lugar'); await id('buscar').fill(x.busca ?? x.mun.slice(0, 5).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()); toques += 1; await tocar(`mun-${x.dep}-${x.mun}`); }
   if (x.comb) await tocar(`comb-${x.comb}`); await marcar(); await tocar(`primera-${x.servicio}`); const primera = toques;
   // Vuelve otro día: ya no configura nada

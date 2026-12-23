@@ -11,7 +11,7 @@ adb shell am start -W -n "$P/.MainActivity"
 sleep 15; ver inicio
 grep -q 'resource-id="semana-cambio"' pruebas/inicio.xml
 # Marca el promedio que la misma app muestra, así la prueba sirve con cualquier precio
-P4=$(grep -o 'text="Q[0-9][0-9]\.[0-9][0-9]"' pruebas/inicio.xml | head -1 | tr -dc 0-9); echo "precio: $P4"; [ ${#P4} -eq 4 ]
+P4=$(grep -o '<node[^>]*resource-id="semana-fecha"' pruebas/inicio.xml | grep -o 'Q[0-9][0-9]\.[0-9][0-9]' | head -1 | tr -dc 0-9); echo "precio: $P4"; [ ${#P4} -eq 4 ]
 for t in $(echo "$P4" | grep -o .); do tocar "t-$t" inicio; done
 ver primera
 tocar primera-a primera
