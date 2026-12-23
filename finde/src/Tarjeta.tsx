@@ -11,8 +11,8 @@ import { fechaCorta, nombreDia, type Textos } from './textos';
 
 const ORDEN: Razon[] = ['techo', 'tuZona', 'cerca'];
 /** Un plan. El primero va grande sobre añil; los demás son renglones con la hora al margen, como en una cartelera. */
-export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, fuimos, alIr, justo }: {
-  plan: Plan; numero?: number; fecha: string; hoy: string; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; fuimos: boolean; alIr: () => void; justo?: boolean;
+export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, fuimos, alIr, alVer, justo }: {
+  plan: Plan; numero?: number; fecha: string; hoy: string; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; fuimos: boolean; alIr: () => void; /** Ver la figura recién bordada. */ alVer: () => void; justo?: boolean;
 }) {
   const { width, height, fontScale } = useWindowDimensions(), corto = justo || height < 700 || fontScale > 1.15, mini = width < 340;
   const [abierta, setAbierta] = useState(false), { evento: e, periodo: p } = plan, hero = numero === 1, claro = hero;
@@ -20,10 +20,12 @@ export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, f
   const hora = p.de ? (p.a ? `${p.de}–${p.a}` : p.de) : t.sinHora;
   const precio = e.precio === null ? t.consultar : e.precio === 0 ? t.gratis : `Q${e.precio}`;
   const vieja = sinRevisar(e, hoy), razon = ORDEN.find((r) => plan.razones.includes(r)), unico = (['soloHoy', 'ultimo'] as const).find((r) => plan.razones.includes(r));
-  const donde = [vieja ? t.confirma : e.publicado ? `${t.viejaFuente} ${e.publicado.slice(0, 4)}` : null, razon ? t.r[razon] : null, abierta || (!unico && razon !== 'tuZona' && razon !== 'cerca') ? (plan.lejos && !abierta ? `≈${plan.lejos} km` : e.zona) : null, abierta ? e.lugar : e.lugar.split(',')[0]].filter(Boolean).join(' · ');
+  // El nombre del lugar no se repite si ya está en el título.
+  const lugar = e.lugar.split(',')[0], repite = !abierta && e.titulo[i].includes(lugar.replace(/^Parque /, '')), cerca = razon === 'tuZona' || razon === 'cerca';
+  const donde = [vieja ? t.confirma : e.publicado ? `${t.viejaFuente} ${e.publicado.slice(0, 4)}` : null, razon ? t.r[razon] : null, abierta || repite || (!unico && !cerca) ? (plan.lejos && !abierta && !cerca ? `≈${plan.lejos} km` : e.zona) : null, abierta ? e.lugar : repite ? null : lugar].filter(Boolean).join(' · ');
   const mensaje = `${e.titulo[i]}\n${nombreDia(fecha, i)}, ${fechaCorta(fecha, i)}, ${hora}\n${e.lugar}, ${e.zona}\n${precio}\n${e.fuente.url}\n${t.visto}`;
   const datos = [e.edad ? `${e.edad[0]}–${e.edad[1]} ${t.anios}` : t.edadNo, `${t.fuente}: ${e.fuente.nombre}`, `${t.revisado} ${fechaCorta(e.verificado, i)}`];
-  const reloj = <View style={hero ? s.horaHero : [s.margen, mini && { width: 52 }]}>
+  const reloj = <View style={hero ? s.horaHero : [s.margen, mini && { width: 60 }]}>
     {p.de ? <><T maxFontSizeMultiplier={1.15} style={hero ? s.deHero : s.de}>{p.de}</T>{p.a ? <T maxFontSizeMultiplier={1.15} style={{ fontSize: 14, lineHeight: 17, color: suave }}>{t.a} {p.a}</T> : null}</> : <T style={{ fontSize: 14, lineHeight: 17, color: suave }}>{t.sinHora}</T>}
   </View>;
   return <View style={hero ? s.hero : s.renglon} testID={`${numero ? 'pick' : 'evento'}-${e.id}`}>
@@ -37,18 +39,19 @@ export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, f
     </Pressable>
     {hero ? <View style={s.figura}><Figura cual={dibujoDe(e)} lado={chica ? 40 : 72} color={C.blanco} /></View> : null}
     {!hero ? <View style={s.figuraR}><Figura cual={dibujoDe(e)} lado={38} color={C.grana} /></View> : null}
-    <View style={[s.acciones, hero ? { marginTop: 6 } : { marginLeft: mini ? 52 : 66 }]}>
+    <View style={[s.acciones, hero ? { marginTop: 6 } : { marginLeft: mini ? 60 : 66 }]}>
       {e.instagram ? <Boton claro={claro} testID={`insta-${e.id}`} fuerte={hero} texto="Instagram" etiqueta={`Instagram: ${e.lugar}`} onPress={() => abrir(e.instagram!)} /> : null}
       <Boton claro={claro} testID={`fuente-${e.id}`} fuerte={hero && !e.instagram} texto={e.instagram ? t.fuente : t.original} etiqueta={`${t.original}: ${e.fuente.nombre}`} onPress={() => abrir(e.fuente.url)} />
       <View style={{ flex: 1, marginLeft: -18 }} />
       <View style={s.iconos}><Icono cual="mandar" testID={`compartir-${e.id}`} etiqueta={`${t.compartir}: ${e.titulo[i]}`} color={hero ? C.blanco : C.anil} onPress={() => abrir(`https://wa.me/?text=${encodeURIComponent(mensaje)}`)} />
       <Icono cual="guardar" testID={`guardar-${e.id}`} etiqueta={`${guardado ? t.quitar : t.guardar}: ${e.titulo[i]}`} color={hero ? C.blanco : C.anil} lleno={guardado} onPress={alGuardar} /></View>
     </View>
-    {abierta ? <View style={[s.detalle, !hero && { marginLeft: mini ? 52 : 66 }]}>
+    {abierta ? <View style={[s.detalle, !hero && { marginLeft: mini ? 60 : 66 }]}>
       {vieja ? <T testID={`viejo-${e.id}`} style={{ fontFamily: F.medio, fontSize: 16, color: acento }}>{t.viejo}</T> : null}
       {e.nota ? <T style={{ fontSize: 16, lineHeight: 22, color: tinta }}>{e.nota[i]}</T> : null}
       <T style={{ fontSize: 14, lineHeight: 20, color: suave }}>{datos.join('. ')}.{!e.fijo && p.desde !== p.hasta && p.hasta !== fecha ? ` ${t.hasta} ${fechaCorta(p.hasta, i)}.` : ''}</T>
       <View style={[s.acciones, { flexWrap: 'wrap' }]}>
+        {fuimos ? <Boton claro={claro} testID={`ver-tela-${e.id}`} fuerte texto={t.verTela} onPress={alVer} /> : null}
         {fecha === hoy || fuimos ? <Boton claro={claro} testID={`fuimos-${e.id}`} fuerte={!fuimos} texto={fuimos ? t.yaFuimos : t.fuimos} onPress={alIr} /> : null}
         {e.reserva ? <Boton claro={claro} texto={t.reservar} onPress={() => abrir(e.reserva!)} /> : null}
         <Boton claro={claro} texto={t.mapa} onPress={() => abrir(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.lugar}, ${e.zona}, Guatemala`)}`)} />

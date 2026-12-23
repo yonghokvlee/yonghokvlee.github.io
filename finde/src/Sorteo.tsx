@@ -1,3 +1,4 @@
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +14,7 @@ export function Sorteo({ planes, visible, cerrar, i, t }: { planes: Plan[]; visi
   const m = useSafeAreaInsets(), [toco, setToco] = useState<number | null>(null), plan = toco === null ? null : planes[toco];
   const salir = () => { setToco(null); cerrar(); };
   return <Modal visible={visible} animationType="slide" onRequestClose={salir}>
+    <StatusBar style="light" />
     <View testID="sorteo" style={[s.todo, { paddingTop: m.top + 12, paddingBottom: m.bottom + 12 }]}>
       <View style={{ alignItems: 'flex-end' }}><Boton claro testID="cerrar-sorteo" texto={t.cerrar} onPress={salir} /></View>
       {plan ? <View style={s.centro}>

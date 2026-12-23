@@ -23,6 +23,7 @@ export function Ajustes({ visible, cerrar, prefs, cambiar, t }: { visible: boole
         <T style={s.h}>{t.siesta}</T>
         <View style={s.f}><Ficha texto={t.noSiesta} activa={!prefs.siesta} onPress={() => cambiar({ siesta: null })} />{SIESTAS.map((x) => <Ficha key={x} testID={`siesta-${x}`} texto={textoSiesta(x)} activa={prefs.siesta === x} onPress={() => cambiar({ siesta: x })} />)}</View>
         <T style={{ color: C.gris, fontSize: 14, marginTop: 14 }}>{t.privado}</T>
+        <T style={{ color: C.gris, fontSize: 14, marginTop: 8 }}>{t.creditos}</T>
       </ScrollView>
       <Boton testID="cerrar-ajustes" fuerte texto={t.listo} onPress={cerrar} />
     </View>

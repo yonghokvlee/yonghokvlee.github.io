@@ -2,7 +2,7 @@ import '@expo/metro-runtime';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { Fragment, useEffect, useMemo, useState } from 'react';
-import { AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AppState, BackHandler, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Figura, Tejido } from './src/Adornos';
 import { Ajustes, IDIOMAS, textoEdad } from './src/Ajustes';
@@ -51,13 +51,21 @@ function Inicio() {
     const ya = prefs.vistos[hoy] ?? [], faltan = tres.map((x) => x.evento.id).filter((id) => !ya.includes(id));
     if (faltan.length) cambiar({ vistos: { ...Object.fromEntries(Object.entries(prefs.vistos).filter(([d]) => d >= sumar(hoy, -3))), [hoy]: [...ya, ...faltan] } });
   }, [tres, fecha, hoy, prefs]);
+  // «Atrás» en Android regresa a los planes de hoy antes de cerrar la app.
+  useEffect(() => {
+    if (vista === 'hoy' && fecha === hoy) return;
+    const a = BackHandler.addEventListener('hardwareBackPress', () => { setVista('hoy'); setElegida(null); return true; });
+    return () => a.remove();
+  }, [vista, fecha, hoy]);
   if (!prefs) return <View style={{ flex: 1, backgroundColor: C.blanco }} />;
   const i = prefs.idioma, t = TEXTOS[i];
   const hecho = prefs.hechos.includes(hoy) ? prefs.hechos : [...prefs.hechos, hoy];
+  const ir = (v: Vista) => { setVista(v); setAbierto(''); setNueva(false); };
   const tarjeta = (plan: Plan, f: string, numero?: number) => {
     const id = plan.evento.id, si = prefs.guardados.includes(id);
-    return <Tarjeta key={id} justo={prefs.paso < 3} plan={plan} numero={numero} fecha={f} hoy={hoy} i={i} t={t} guardado={si} alGuardar={() => cambiar({ guardados: si ? prefs.guardados.filter((x) => x !== id) : [...prefs.guardados, id] })} fuimos={prefs.sellos.includes(id)} alIr={() => cambiar(prefs.sellos.includes(id) ? { sellos: prefs.sellos.filter((x) => x !== id), tejido: prefs.tejido.filter((x) => !x.startsWith(`${id}|`)) } : { sellos: [...prefs.sellos, id], hechos: hecho, tejido: [...prefs.tejido, `${id}|${dibujoDe(plan.evento)}`] })} />;
+    return <Tarjeta key={id} justo={prefs.paso < 3} plan={plan} numero={numero} fecha={f} hoy={hoy} i={i} t={t} guardado={si} alGuardar={() => cambiar({ guardados: si ? prefs.guardados.filter((x) => x !== id) : [...prefs.guardados, id] })} fuimos={prefs.sellos.includes(id)} alVer={() => { ir('casa'); setNueva(true); }} alIr={() => cambiar(prefs.sellos.includes(id) ? { sellos: prefs.sellos.filter((x) => x !== id), tejido: prefs.tejido.filter((x) => !x.startsWith(`${id}|`)) } : { sellos: [...prefs.sellos, id], hechos: hecho, tejido: [...prefs.tejido, `${id}|${dibujoDe(plan.evento)}`] })} />;
   };
+  const juego = <Reto hoy={hoy} edad={prefs.edad} hechos={prefs.hechos} tejido={prefs.tejido} alHacer={() => cambiar({ hechos: hecho })} alElegir={(d) => { setNueva(true); cambiar({ tejido: [...prefs.tejido, `${hoy}|${d}`] }); }} i={i} t={t} />;
   const perfil = [prefs.edad !== null && textoEdad(prefs.edad, t), prefs.zona?.replace('Zona ', 'Z').replace('Carretera a', 'Carr.'), prefs.siesta && t.r.siesta].filter(Boolean).join(' · ');
   const guard = agenda.eventos.filter((e) => prefs.guardados.includes(e.id)).flatMap((e) => { const f = proxima(e, hoy); return f ? [{ e, f }] : []; }).sort((a, b) => a.f.localeCompare(b.f));
   const dias = semana(agenda.eventos, { ...prefs, fecha: hoy, hoy, ahora, lluvia: false });
@@ -66,7 +74,6 @@ function Inicio() {
   const verMas = abierto === `mas ${fecha}`, verSemana = abierto === `semana ${hoy}` && fecha === hoy;
   const [ad1, ad2] = anunciosDe(agenda, hoy, 2);
   const cuando = fecha === hoy ? '' : ` ${i === 'es' ? nombreDia(fecha, i).toLowerCase() : nombreDia(fecha, i)}`;
-  const ir = (v: Vista) => { setVista(v); setAbierto(''); setNueva(false); };
   return <View style={{ flex: 1, backgroundColor: C.blanco }} testID="listo">
     <StatusBar style="dark" />
     <View testID="cabeza" style={[s.cabeza, { paddingTop: m.top }]}><View style={[s.ancho, s.fila]}>
@@ -85,7 +92,7 @@ function Inicio() {
         </View> : null}
       </View> : vista === 'casa' ? <View>
         <T role="heading" style={s.titulo}>{t.reto}</T>
-        <Reto hoy={hoy} edad={prefs.edad} hechos={prefs.hechos} tejido={prefs.tejido} alHacer={() => cambiar({ hechos: hecho })} alElegir={(d) => { setNueva(true); cambiar({ tejido: [...prefs.tejido, `${hoy}|${d}`] }); }} i={i} t={t} />
+        {juego}
         <Tela tejido={prefs.tejido} nueva={nueva} t={t} />
         <Trivia hoy={hoy} edad={prefs.edad} dada={prefs.trivia} aciertos={prefs.aciertos} alResponder={(op, bien) => cambiar({ trivia: { dia: hoy, op }, aciertos: prefs.aciertos + +bien })} i={i} t={t} />
       </View> : <View>
@@ -104,13 +111,14 @@ function Inicio() {
         <T role="heading" testID="titulo-dia" style={s.h}>{tres.length === 3 ? (cuando ? t.tresDia + cuando : prefs.edad === null ? t.tres : prefs.edad ? t.para(textoEdad(prefs.edad, t)) : t.paraBebe) : cuando ? t.pocosDia + cuando : tres.length && prefs.edad !== null ? t.hayPara(tres.length, prefs.edad ? textoEdad(prefs.edad, t) : null) : t.pocos}</T>
         {tres.map((x, n) => tarjeta(x, fecha, n + 1))}
         {!tres.length ? <T style={{ fontSize: 16, lineHeight: 25, paddingVertical: 12 }} testID="vacio">{cuando ? t.nada : t.nadaHoy}</T> : null}
+        {tres.length < 2 && fecha === hoy ? juego : null}
         {otro ? <View style={{ flexDirection: 'row', marginTop: 12 }}><Boton testID="otro-dia" fuerte texto={`${t.mejor}: ${nombreDia(otro, i)}, ${fechaCorta(otro, i)}`} onPress={() => setElegida(otro)} /></View> : null}
         {tres.length < 3 && prefs.gratis && !pagados ? <Boton testID="sin-gratis" texto={t.sinGratis} onPress={() => cambiar({ gratis: false })} /> : null}
         {tres.length > 1 ? <Pressable testID="que-elija" accessibilityRole="button" onPress={() => setSorteo(true)} style={({ pressed }) => [s.elija, pressed && { backgroundColor: C.linea }]}>
           {tres.map((x) => <Figura key={x.evento.id} cual={dibujoDe(x.evento)} lado={30} color={C.grana} />)}<T style={{ fontFamily: F.medio, flex: 1, marginLeft: 6 }}>{t.queElija}</T></Pressable> : null}
         {tres.length ? <Espacio p={ad1} i={i} t={t} lugar="tres" /> : null}
         {fecha === hoy && manana ? <Pressable testID="manana" accessibilityRole="button" onPress={() => setElegida(sumar(hoy, 1))} style={s.manana}><T style={s.margen}>{t.manana1}</T><View style={{ flex: 1 }}><T style={{ fontFamily: F.medio }}>{manana.evento.titulo[i]}</T></View></Pressable> : null}
-        {fecha === hoy ? <Pressable testID="ir-casa" accessibilityRole="button" onPress={() => ir('casa')} style={s.manana}><T style={s.margen}>{t.enCasa}</T><View style={{ flex: 1 }}><T style={{ fontFamily: F.medio }}>{retoDe(hoy, prefs.edad).titulo[i]}</T></View></Pressable> : null}
+        {fecha === hoy && tres.length > 1 ? <Pressable testID="ir-casa" accessibilityRole="button" onPress={() => ir('casa')} style={s.manana}><T style={s.margen}>{t.enCasa}</T><View style={{ flex: 1 }}><T style={{ fontFamily: F.medio }}>{retoDe(hoy, prefs.edad).titulo[i]}</T></View></Pressable> : null}
         <View style={{ flexDirection: 'row', gap: 24, marginTop: 6 }}>
           {mas.length && !verMas ? <Boton testID="ver-mas" texto={`${t.verMas} (${mas.length})`} onPress={() => setAbierto(`mas ${fecha}`)} /> : null}
           {fecha === hoy && dias.length > 2 && !verSemana ? <Boton testID="ver-semana" texto={t.semanaVer} onPress={() => setAbierto(`semana ${fecha}`)} /> : null}
