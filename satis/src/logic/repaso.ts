@@ -81,7 +81,10 @@ export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas
     const resto = [...toca.filter((i) => !ya.has(i.id)), ...ITEMS.filter((i) => mats.includes(i.m) && m[i.id] && m[i.id].v > hoy && !ya.has(i.id)).sort((a, b) => +!!b.calc - +!!a.calc || m[a.id].v - m[b.id].v)];
     elegidas.push(...resto.slice(0, cuantas - elegidas.length));
   }
-  return mezclar(elegidas, r).sort((a, b) => a.d - b.d || (vio ? 0 : +!!b.facil - +!!a.facil)).map((i) => i.id);
+  const orden = mezclar(elegidas, r).sort((a, b) => a.d - b.d || (vio ? 0 : +!!b.facil - +!!a.facil));
+  // Nunca más de dos seguidas del mismo tema si hay otra que poner: se sentía repetitivo (ronda 31).
+  for (let k = 2; k < orden.length; k++) if (clave(orden[k]) === clave(orden[k - 1]) && clave(orden[k]) === clave(orden[k - 2])) { const j = orden.findIndex((x, n) => n > k && clave(x) !== clave(orden[k])); if (j > 0) orden.splice(k, 0, ...orden.splice(j, 1)); }
+  return orden.map((i) => i.id);
 }
 
 /** Un solo tema, cuando la persona lo escoge: lo que toca repasar, luego lo nuevo de lo más fácil a lo más difícil, y al final lo que vence más pronto (ronda 27). */

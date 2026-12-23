@@ -102,8 +102,8 @@ const subir = async (nombre, foto) => {
 };
 
 await paso('bienvenida', async () => {
-  await id('carrera-Medicina').waitFor(); await p.waitForTimeout(200); await revisar('01-bienvenida'); { const otro = idioma === 'ko' ? 'en' : 'ko', h = () => p.locator('[role=heading]').first().innerText(), a = await h(); await toque(`idioma-${otro}`); await p.waitForTimeout(60); exige('D5', (await h()) !== a, 'el idioma no cambia en la primera pantalla'); await toque(`idioma-${idioma}`); await p.waitForTimeout(60); exige('D5', (await h()) === a, 'el idioma no vuelve'); }
-  await toque('otra-carrera'); await id('mat-fis').waitFor(); await revisar('01b-otra'); await toque('otra-carrera'); await toque('carrera-Medicina'); await id('pregunta').waitFor(); await revisar('03-pregunta');
+  await id('maya-7').waitFor(); await p.waitForTimeout(200); await revisar('01-bienvenida'); await toque('maya-3'); exige('D5', await id('a-carrera').count() === 0, 'la portada deja pasar con una falla'); { const otro = idioma === 'ko' ? 'en' : 'ko', h = () => p.locator('[role=heading]').first().innerText(), a = await h(); await toque(`idioma-${otro}`); await p.waitForTimeout(60); exige('D5', (await h()) !== a, 'el idioma no cambia en la primera pantalla'); await toque(`idioma-${idioma}`); await p.waitForTimeout(60); exige('D5', (await h()) === a, 'el idioma no vuelve'); }
+  await toque('maya-7'); await id('a-carrera').waitFor(); await p.waitForTimeout(100); await revisar('01-portada-bien'); await toque('a-carrera'); await id('carrera-Medicina').waitFor(); await revisar('02-carreras'); await toque('otra-carrera'); await id('mat-fis').waitFor(); await revisar('01b-otra'); await toque('otra-carrera'); await toque('carrera-Medicina'); await id('pregunta').waitFor(); await revisar('03-pregunta');
 });
 await paso('primera', async () => {
   const a = await canche(); await contestar(); await p.waitForTimeout(60); const b = await canche(); exige('F1', b > a + 8, `Canche no avanza al acertar: ${a} → ${b}`); await toque('seguir'); await contestar(); await toque('seguir'); await p.reload(); await id('subida').waitFor(); await revisar('04-a-medias');
@@ -135,7 +135,7 @@ await paso('otras', async () => {
 });
 // Con movimiento encendido, lo que entra aparece de a poco.
 await paso('movimiento', async () => {
-  const c2 = await nav.newContext({ viewport: { width: W, height: H } }), q = await c2.newPage(); await q.goto(srv.url); await q.getByTestId('carrera-Medicina').waitFor(); await q.waitForTimeout(400);
+  const c2 = await nav.newContext({ viewport: { width: W, height: H } }), q = await c2.newPage(); await q.goto(srv.url); await q.getByTestId('maya-7').click(); await q.getByTestId('a-carrera').click(); await q.getByTestId('carrera-Medicina').waitFor(); await q.waitForTimeout(400);
   const v = await q.evaluate(async () => { document.querySelector('[data-testid="carrera-Medicina"]').click(); const l = []; for (let i = 0; i < 40; i++) { await new Promise(requestAnimationFrame); const x = document.querySelector('[data-testid="sendero"]') && document.querySelectorAll('[data-testid="entra"]'); if (x?.length) l.push(+getComputedStyle(x[0]).opacity); } return l; });
   exige('P1', v.some((o) => o < 0.9) && v.at(-1) === 1, `opacidad ${v.slice(0, 5)} … ${v.at(-1)}`); await c2.close();
 });

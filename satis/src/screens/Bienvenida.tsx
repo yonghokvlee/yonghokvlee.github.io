@@ -1,8 +1,11 @@
-import { useState } from 'react';
-import { Pressable, useWindowDimensions, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CARRERAS, MATERIAS, ORDEN } from '../data/materias.ts';
 import type { Materia } from '../data/tipos.ts';
 import { IDIOMAS, tr, type Idioma } from '../idioma.ts';
+import { andar } from '../movimiento.tsx';
+import { sonar } from '../sonido.ts';
 import { C, F } from '../tema.ts';
 import { Boton, e, Ficha, H, I, Icono, Pantalla, T } from '../ui.tsx';
 import { Volcan } from '../Volcan.tsx';
@@ -19,11 +22,29 @@ export function Escoger({ carrera, mats, onCambio }: { carrera: string; mats: Ma
     <Boton testID="otra-carrera" tono="texto" style={{ marginTop: 10 }} texto={tr(otra ? 'Ver las carreras' : carrera ? 'Cambiar de carrera' : 'Otra carrera')} onPress={() => { if (carrera) onCambio('', []); else setOtra(!otra); }} />
   </View>;
 }
-/** Un solo toque: al escoger la carrera ya empieza la primera subida. Las pruebas se ven y se cambian en Ajustes. */
+const Idiomas = ({ idioma, poner }: { idioma: Idioma; poner: (i: Idioma) => void }) => <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'center' }}>{(Object.keys(IDIOMAS) as Idioma[]).map((i) => <Pressable key={i} testID={`idioma-${i}`} accessibilityRole="button" accessibilityLabel={IDIOMAS[i]} accessibilityState={{ selected: i === idioma }} onPress={() => poner(i)} style={{ minHeight: 44, minWidth: 84, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderColor: i === idioma ? C.maiz : 'transparent' }}><T style={{ fontFamily: F.m, fontSize: 17, lineHeight: 22, color: C.nube }}>{IDIOMAS[i]}</T></Pressable>)}</View>;
+/** Siete en números mayas: dos puntos sobre una barra. */
+const Siete = () => <View accessible accessibilityRole="image" accessibilityLabel={tr('Dos puntos sobre una barra')} style={{ alignItems: 'center', gap: 7 }}><View style={{ flexDirection: 'row', gap: 16 }}>{[0, 1].map((k) => <View key={k} style={{ width: 17, height: 17, borderRadius: 9, backgroundColor: C.nube }} />)}</View><View style={{ width: 88, height: 15, borderRadius: 5, backgroundColor: C.nube }} /></View>;
+/** Primera pantalla: se juega antes de configurar nada. Un número maya se entiende sin leer, viene en la prueba y es de aquí (ronda 32). */
+function Portada({ idioma, ponerIdioma, seguir }: { idioma: Idioma; ponerIdioma: (i: Idioma) => void; seguir: () => void }) {
+  const { width, height } = useWindowDimensions(), m = useSafeAreaInsets(), [v, setV] = useState(0), [r, setR] = useState(-1), bien = r === 7, desde = useRef(0);
+  // Canche entra caminando y, con el acierto, sube.
+  const meta = bien ? 0.62 : 0.14; useEffect(() => andar(desde.current, meta, bien ? 1300 : 900, (x) => { desde.current = x; setV(x); }), [meta]);
+  const alto = Math.max(190, height * (height > 760 ? 0.52 : 0.44)), elegir = (n: number) => { setR(n); sonar(n === 7 ? 'cabal' : 'paso'); };
+  return <View style={{ flex: 1, backgroundColor: C.noche }}><ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+    <View style={{ paddingTop: m.top + 6, paddingHorizontal: 20, alignItems: 'center' }}><Idiomas idioma={idioma} poner={ponerIdioma} /><View style={e.ancho}><H style={{ color: C.nube, fontSize: width < 390 ? 40 : 44, lineHeight: width < 390 ? 43 : 47, marginTop: 16 }}>{tr('La prueba de la USAC,\n5 minutos al día')}</H></View></View>
+    <View style={{ flex: 1, minHeight: alto * 0.72, justifyContent: 'flex-end', alignItems: 'center', overflow: 'hidden' }}><Volcan color={MATERIAS.mat.color} v={v} ancho={Math.max(width, 360)} alto={alto} /></View>
+    <View style={{ backgroundColor: C.pino, marginTop: -1, paddingHorizontal: 20, paddingTop: 2, paddingBottom: Math.max(m.bottom, 14) + 6, alignItems: 'center' }}><View style={[e.ancho, { gap: 14 }]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20, minHeight: 56 }}><Siete /><T testID="pregunta-maya" accessibilityRole="header" style={{ flex: 1, fontFamily: F.m, fontSize: 21, lineHeight: 27, color: C.nube }}>{tr(bien ? '¡Cabal! La barra vale 5 y cada punto, 1.' : r >= 0 ? 'La barra vale 5 y cada punto, 1. Probá otra vez.' : '¿Qué número maya es?')}</T></View>
+      {bien ? <Boton testID="a-carrera" texto={tr('Escoger mi carrera')} onPress={seguir} /> : <View style={{ flexDirection: 'row', gap: 10 }}>{[3, 7, 11].map((n) => <Boton key={n} testID={`maya-${n}`} style={{ flex: 1, opacity: r === n ? 0.45 : 1 }} texto={String(n)} onPress={() => elegir(n)} />)}</View>}
+    </View></View>
+  </ScrollView></View>;
+}
+/** Al escoger la carrera ya empieza la primera subida. Las pruebas se ven y se cambian en Ajustes. */
 export function Bienvenida({ empezar, idioma, ponerIdioma }: { idioma: Idioma; ponerIdioma: (i: Idioma) => void; empezar: (carrera: string, mats: Materia[]) => void }) {
-  const [c, setC] = useState(''), [m, setM] = useState<Materia[]>([]), { width } = useWindowDimensions();
-  return <Pantalla banda={<View style={{ marginHorizontal: -20, marginBottom: -22, alignItems: 'center' }}><View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'center', backgroundColor: C.noche }}>{(Object.keys(IDIOMAS) as Idioma[]).map((i) => <Pressable key={i} testID={`idioma-${i}`} accessibilityRole="button" accessibilityLabel={IDIOMAS[i]} accessibilityState={{ selected: i === idioma }} onPress={() => ponerIdioma(i)} style={{ minHeight: 44, minWidth: 84, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderColor: i === idioma ? C.maiz : 'transparent' }}><T style={{ fontFamily: F.m, fontSize: 17, lineHeight: 22, color: C.nube }}>{IDIOMAS[i]}</T></Pressable>)}</View><Volcan color={MATERIAS[m[0] ?? 'len'].color} v={0.3} ancho={Math.min(width, 560)} alto={178} /></View>} pie={!c && m.length ? <Boton testID="empezar" texto={tr('Empezar')} detalle={tr('{n} preguntas, unos {m} minutos', { n: 12, m: 5 })} onPress={() => empezar(c, m)} /> : null}>
-    <H style={{ marginTop: 14, marginBottom: 14 }}>{tr('¿Qué querés estudiar en la USAC?')}</H>
+  const [c, setC] = useState(''), [m, setM] = useState<Materia[]>([]), [portada, setPortada] = useState(true);
+  if (portada) return <Portada idioma={idioma} ponerIdioma={ponerIdioma} seguir={() => setPortada(false)} />;
+  return <Pantalla salir={() => setPortada(true)} titulo=" " banda={<H style={{ color: C.nube, fontSize: 36, lineHeight: 40 }}>{tr('¿Qué querés estudiar en la USAC?')}</H>} pie={!c && m.length ? <Boton testID="empezar" texto={tr('Empezar')} detalle={tr('{n} preguntas, unos {m} minutos', { n: 12, m: 5 })} onPress={() => empezar(c, m)} /> : null}>
     <Escoger carrera={c} mats={m} onCambio={(a, b) => { if (a && !c) { empezar(a, b); return; } setC(a); setM(b); }} />
   </Pantalla>;
 }

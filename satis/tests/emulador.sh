@@ -9,6 +9,8 @@ contar() {
   echo "== cierres"; adb logcat -d -b crash | tail -60; echo "== arranque"; adb logcat -d -s ActivityManager:W ActivityTaskManager:I | grep -i "satis\|anr" | tail -20; echo "== app"; adb logcat -d -s ReactNativeJS:V ReactNative:W AndroidRuntime:E unknown:E ExpoModulesCore:W | tail -60
 }
 trap 'e=$?; [ $e = 0 ] || contar; exit $e' EXIT
+# Un cartel del sistema («Pixel Launcher isn't responding») tapaba la app: se esconden esos carteles, y al final se revisa que la nuestra no se haya trabado.
+adb shell settings put global hide_error_dialogs 1
 adb install android/app/build/outputs/apk/release/app-release.apk
 maestro test tests/maestro/subir.yaml --test-output-dir pruebas
 # Otra vez desde cero con la letra grande del teléfono: todo se tiene que poder tocar igual.
@@ -17,3 +19,4 @@ adb shell settings put system font_scale 1.3
 adb shell am force-stop com.yonghokvlee.satis; sleep 20; adb shell am start -W -n com.yonghokvlee.satis/.MainActivity; adb shell am force-stop com.yonghokvlee.satis
 maestro test tests/maestro/subir.yaml --test-output-dir pruebas/letra-grande
 adb logcat -d -b crash > pruebas/fallas.txt; test ! -s pruebas/fallas.txt
+if adb logcat -d -b events -s am_anr | grep com.yonghokvlee.satis; then exit 1; fi

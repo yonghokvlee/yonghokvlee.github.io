@@ -1,8 +1,12 @@
 appId: com.yonghokvlee.satis
 ---
 - launchApp: { clearState: true }
-- extendedWaitUntil: { visible: { id: "carrera-Agronomía" }, timeout: 60000 }
-- takeScreenshot: 1-bienvenida
+- extendedWaitUntil: { visible: { id: "maya-7" }, timeout: 60000 }
+- takeScreenshot: 1-portada
+- tapOn: { id: "maya-7" }
+- tapOn: { id: "a-carrera" }
+- extendedWaitUntil: { visible: { id: "carrera-Agronomía" }, timeout: 20000 }
+- takeScreenshot: 1-carreras
 - scrollUntilVisible: { element: { id: "carrera-Derecho" }, direction: DOWN }
 - tapOn: { id: "carrera-Derecho" }
 - extendedWaitUntil: { visible: { id: "pregunta" }, timeout: 20000 }

@@ -11,6 +11,12 @@ AccessibilityInfo.addEventListener('reduceMotionChanged', (v) => { quieto = v; }
 const nativo = Platform.OS !== 'web';
 export const mover = (v: Animated.Value, a: number, ms: number) => { if (quieto) { v.setValue(a); return; } Animated.timing(v, { toValue: a, duration: ms, easing: Easing.out(Easing.cubic), useNativeDriver: nativo }).start(); };
 
+/** Lleva un número de un lugar a otro, cuadro por cuadro, para dibujos que no se pueden animar de otra forma. */
+export function andar(de: number, a: number, ms: number, pone: (x: number) => void): () => void {
+  if (quieto) { pone(a); return () => {}; }
+  let id = 0; const t0 = Date.now(), paso = () => { const t = Math.min(1, (Date.now() - t0) / ms); pone(de + (a - de) * (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2)); if (t < 1) id = requestAnimationFrame(paso); };
+  id = requestAnimationFrame(paso); return () => cancelAnimationFrame(id);
+}
 /** Lo que entra se acomoda desde un poco más abajo (o desde la derecha), en vez de aparecer de golpe. */
 export function Entra({ children, lado, style, ms = 200 }: { children: ReactNode; lado?: boolean; style?: StyleProp<ViewStyle>; ms?: number }) {
   const [v] = useState(() => new Animated.Value(quieto ? 1 : 0)); useEffect(() => { mover(v, 1, ms); }, []);
