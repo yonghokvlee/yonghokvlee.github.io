@@ -8,15 +8,12 @@ export const TONOS = [
   { base: '#46BDF0', claro: '#AEE6FF', oscuro: '#0D6690' }, // celeste
   { base: '#FF7A17', claro: '#FFBE85', oscuro: '#963C00' }, // naranja
   { base: '#9C6BE6', claro: '#D2B6FF', oscuro: '#4E2894' }, // morado
+  { base: '#93A0B5', claro: '#D5DCE8', oscuro: '#4C586D' }, // color escondido
 ];
 export const tono = (c) => TONOS[c];
 export const GROSOR = 13;
 
-/** Telas: cambia cada perchero. liso = sarga de mezclilla, pana = canales verticales. */
-export const TELAS = [
-  { base: [31, 52, 88] }, { base: [42, 44, 51] }, { base: [84, 30, 42], pana: 1 }, { base: [47, 60, 44] }, { base: [26, 68, 78] }, { base: [80, 54, 38], pana: 1 }, { base: [52, 42, 78] },
-];
-export function mezclilla(lado = 256, { base, pana } = TELAS[0]) {
+export function mezclilla(lado = 256, { base, pana } = { base: [31, 52, 88] }) {
   const c = document.createElement('canvas'); c.width = c.height = lado;
   const g = c.getContext('2d'), im = g.createImageData(lado, lado), d = im.data;
   let a = 7; const az = () => (a = (a * 16807) % 2147483647) / 2147483647;
@@ -59,7 +56,7 @@ export function hebra(g, pts, a, b, t, w = GROSOR, { sombra = [1.5, 3], tope = '
   if (brillo > 0) { camino(g, pts, a, b); g.globalAlpha = brillo; g.strokeStyle = '#fff'; g.lineWidth = w + 1; g.stroke(); g.globalAlpha = 1; }
 }
 
-const HOYOS = [[[-1, -1], [1, -1], [1, 1], [-1, 1]], [[-1, 0], [1, 0]], [[0, -1.15], [1, 0.7], [-1, 0.7]], [[0, 0]], [[0, -1.2], [1.2, 0], [0, 1.2], [-1.2, 0], [0, 0]], [[0, -1], [0, 1]], [[-1.2, 0], [0, 0], [1.2, 0]], [[-1, -1], [1, 1]]];
+const HOYOS = [[[-1, -1], [1, -1], [1, 1], [-1, 1]], [[-1, 0], [1, 0]], [[0, -1.15], [1, 0.7], [-1, 0.7]], [[0, 0]], [[0, -1.2], [1.2, 0], [0, 1.2], [-1.2, 0], [0, 0]], [[0, -1], [0, 1]], [[-1.2, 0], [0, 0], [1.2, 0]], [[-1, -1], [1, 1]], [[-1, 0], [1, 0]]];
 /** Botón: cada color tiene su propio patrón de hoyos, para no depender solo del color. */
 export function boton(g, x, y, r, c) {
   const t = tono(c);

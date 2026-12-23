@@ -70,3 +70,12 @@ a.op{color:inherit;text-decoration:none}
 .ropa [aria-pressed=true]{border-color:var(--naranja);background:#fff}
 .fondo>*{transition:opacity .3s}.fondo.tarda>*{opacity:0;pointer-events:none}
 .cual{position:absolute;left:0;right:0;top:calc(var(--sa,0px) + 18px);text-align:center;font-weight:700;font-size:25px}
+.num small{display:block;font-size:14px;font-weight:500;color:#ffd19b;line-height:1}
+.cajita{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:2px}.cajita canvas{width:44px;height:44px}
+.cajita i{width:20px;height:20px;border-radius:50%;border:2px dashed rgba(243,238,226,.55)}.cajita .si{background:#f6be33;border:2px solid #f6be33}
+.regalo{text-align:center}.regalo canvas{display:block;margin:0 auto;cursor:pointer}.regalo h3{font-size:30px;line-height:1.15}.regalo p{font-size:18px;margin-top:4px}
+.conMapa{padding-bottom:0}.conMapa .cuerpo{max-width:none;padding:0}
+.mapa{position:relative;margin:0 auto}.mapa canvas{display:block;width:100%}.mapa #ged{position:absolute;width:80px;height:100px;pointer-events:none}
+.pie{position:sticky;bottom:0;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;padding:12px 10px calc(var(--sb) + 16px);background:linear-gradient(transparent,rgba(19,33,59,.55))}
+.album{margin:18px 0}.album div{display:flex;gap:6px}.album figure{flex:1;text-align:center;max-width:110px}.album figure{min-width:0}.album canvas{width:100%;max-width:72px}.album figcaption{font-size:14px;line-height:1.15}
+.hoja h2{line-height:1.1;text-align:center;text-wrap:balance}

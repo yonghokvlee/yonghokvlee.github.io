@@ -1,0 +1,47 @@
+Marta, costurera      nudos 58   min 33.3   ajá 10s    seg/nudo 27    atascos/nudo 0.00  cadena≥2 98%  toque fallido 5%  sin ganas (0.1 min sin nada nuevo)  
+Kevin, estudiante     nudos 107  min 43.7   ajá 8s     seg/nudo 18    atascos/nudo 0.01  cadena≥2 92%  toque fallido 3%  sin ganas (0.1 min sin nada nuevo)  
+Doña Tere, abuela     nudos 31   min 24.9   ajá 17s    seg/nudo 37    atascos/nudo 0.00  cadena≥2 77%  toque fallido 9%  sin ganas (0.1 min sin nada nuevo)  
+Luis, chofer          nudos 72   min 35.1   ajá 9s     seg/nudo 22    atascos/nudo 0.04  cadena≥2 92%  toque fallido 6%  sin ganas (0.7 min sin nada nuevo)  
+Andrea, oficina       nudos 89   min 42.1   ajá 8s     seg/nudo 22    atascos/nudo 0.00  cadena≥2 98%  toque fallido 5%  sin ganas (0.1 min sin nada nuevo)  
+Sofi, 9 años          nudos 81   min 38.3   ajá 7s     seg/nudo 20    atascos/nudo 0.06  cadena≥2 91%  toque fallido 8%  sin ganas (0.5 min sin nada nuevo)  
+Mynor, operario       nudos 76   min 36.1   ajá 8s     seg/nudo 21    atascos/nudo 0.05  cadena≥2 93%  toque fallido 5%  sin ganas (1.2 min sin nada nuevo)  
+Karla, mamá           nudos 72   min 36.5   ajá 9s     seg/nudo 23    atascos/nudo 0.01  cadena≥2 92%  toque fallido 2%  sin ganas (0.1 min sin nada nuevo)  
+Don Beto, tendero     nudos 39   min 27.3   ajá 12s    seg/nudo 32    atascos/nudo 0.03  cadena≥2 85%  toque fallido 12%  sin ganas (1.1 min sin nada nuevo)  
+Paola, diseñadora     nudos 94   min 42.5   ajá 7s     seg/nudo 20    atascos/nudo 0.00  cadena≥2 99%  toque fallido 4%  sin ganas (1.0 min sin nada nuevo)  
+Josué, repartidor     nudos 102  min 42.0   ajá 7s     seg/nudo 19    atascos/nudo 0.03  cadena≥2 97%  toque fallido 5%  sin ganas (0.1 min sin nada nuevo)  
+Lucía, maestra        nudos 66   min 36.0   ajá 9s     seg/nudo 25    atascos/nudo 0.00  cadena≥2 100%  toque fallido 5%  sin ganas (0.1 min sin nada nuevo)  
+Ana, enfermera        nudos 81   min 38.8   ajá 9s     seg/nudo 22    atascos/nudo 0.00  cadena≥2 99%  toque fallido 5%  sin ganas (1.2 min sin nada nuevo)  
+Diego, gamer          nudos 115  min 45.6   ajá 6s     seg/nudo 16    atascos/nudo 0.00  cadena≥2 100%  toque fallido 4%  tiempo  
+Rosa, vendedora       nudos 48   min 30.0   ajá 11s    seg/nudo 28    atascos/nudo 0.08  cadena≥2 88%  toque fallido 5%  sin ganas (1.5 min sin nada nuevo)  
+Emilio, 12 años       nudos 93   min 40.6   ajá 7s     seg/nudo 19    atascos/nudo 0.01  cadena≥2 92%  toque fallido 4%  sin ganas (0.5 min sin nada nuevo)  
+Glenda, contadora     nudos 75   min 38.6   ajá 9s     seg/nudo 24    atascos/nudo 0.00  cadena≥2 100%  toque fallido 4%  sin ganas (0.1 min sin nada nuevo)  
+Wilson, guardia       nudos 56   min 31.3   ajá 10s    seg/nudo 25    atascos/nudo 0.04  cadena≥2 86%  toque fallido 5%  sin ganas (2.1 min sin nada nuevo)  
+Nati, univer.         nudos 89   min 39.3   ajá 7s     seg/nudo 18    atascos/nudo 0.03  cadena≥2 90%  toque fallido 3%  sin ganas (0.1 min sin nada nuevo)  
+Óscar, jubilado       nudos 39   min 28.0   ajá 14s    seg/nudo 33    atascos/nudo 0.00  cadena≥2 100%  toque fallido 1%  sin ganas (1.0 min sin nada nuevo)  
+Ingrid, cocinera      nudos 66   min 33.8   ajá 8s     seg/nudo 22    atascos/nudo 0.12  cadena≥2 91%  toque fallido 5%  sin ganas (2.3 min sin nada nuevo)  
+Rudy, mecánico        nudos 85   min 39.1   ajá 7s     seg/nudo 20    atascos/nudo 0.02  cadena≥2 89%  toque fallido 5%  sin ganas (1.8 min sin nada nuevo)  
+Mirna, ama de casa    nudos 47   min 28.9   ajá 15s    seg/nudo 27    atascos/nudo 0.06  cadena≥2 83%  toque fallido 7%  sin ganas (0.1 min sin nada nuevo)  
+Fer, impaciente       nudos 128  min 45.2   ajá 6s     seg/nudo 14    atascos/nudo 0.02  cadena≥2 97%  toque fallido 5%  tiempo  
+Pedro, daltónico      nudos 67   min 33.1   ajá 8s     seg/nudo 22    atascos/nudo 0.06  cadena≥2 88%  toque fallido 3%  sin ganas (0.1 min sin nada nuevo)  
+Vilma, lentes         nudos 36   min 25.4   ajá 14s    seg/nudo 33    atascos/nudo 0.06  cadena≥2 83%  toque fallido 9%  sin ganas (0.1 min sin nada nuevo)  
+Grace, nurse          nudos 66   min 33.2   ajá 8s     seg/nudo 22    atascos/nudo 0.08  cadena≥2 92%  toque fallido 4%  sin ganas (1.3 min sin nada nuevo)  
+Tyler, student        nudos 105  min 42.4   ajá 6s     seg/nudo 17    atascos/nudo 0.04  cadena≥2 93%  toque fallido 3%  sin ganas (0.5 min sin nada nuevo)  
+Mary, retired         nudos 35   min 26.7   ajá 15s    seg/nudo 35    atascos/nudo 0.00  cadena≥2 94%  toque fallido 6%  sin ganas (1.0 min sin nada nuevo)  
+Sam, puzzle fan       nudos 89   min 43.2   ajá 7s     seg/nudo 21    atascos/nudo 0.00  cadena≥2 100%  toque fallido 5%  sin ganas (0.1 min sin nada nuevo)  
+Jess, commuter        nudos 83   min 37.2   ajá 7s     seg/nudo 19    atascos/nudo 0.05  cadena≥2 93%  toque fallido 4%  sin ganas (1.0 min sin nada nuevo)  
+김지은, 회사원              nudos 88   min 41.2   ajá 7s     seg/nudo 20    atascos/nudo 0.00  cadena≥2 100%  toque fallido 4%  sin ganas (0.6 min sin nada nuevo)  
+박서준, 대학생              nudos 111  min 45.1   ajá 6s     seg/nudo 18    atascos/nudo 0.01  cadena≥2 97%  toque fallido 5%  tiempo  
+이영자, 할머니              nudos 36   min 26.5   ajá 15s    seg/nudo 34    atascos/nudo 0.00  cadena≥2 81%  toque fallido 5%  sin ganas (0.1 min sin nada nuevo)  
+최민호, 공장 관리            nudos 66   min 35.5   ajá 9s     seg/nudo 24    atascos/nudo 0.00  cadena≥2 97%  toque fallido 3%  sin ganas (0.1 min sin nada nuevo)  
+정하늘, 10살              nudos 77   min 34.8   ajá 7s     seg/nudo 20    atascos/nudo 0.18  cadena≥2 94%  toque fallido 8%  sin ganas (0.6 min sin nada nuevo)  
+
+Tiempo de juego sumado: 21.69 h (espera real 0.7 min)
+15 minutos o más por gusto (modelo supuesto): 36 de 36; mediana 36.5 min
+Rato más largo sin nada nuevo en los primeros 15 min: mediana 1.7 min
+Se van hartos: 0 de 36
+Ajá mediano: 8s
+Nudos con atasco: 3%  con cadena: 94%
+Ronda loca, hilos por ronda: de 56 a 355, mediana 159 (134 rondas)
+Toques fallidos: 4.8%
+Por nudo (personas, segundos, atascos medios, abandonos):
+1: 36p 6s 0.0a 0x | 2: 36p 11s 0.0a 0x | 3: 36p 14s 0.0a 0x | 4: 36p 14s 0.0a 0x | 5: 36p 14s 0.0a 0x | 6: 36p 14s 0.0a 0x | 7: 36p 15s 0.1a 0x | 8: 36p 16s 0.0a 0x | 9: 36p 16s 0.0a 0x | 10: 36p 21s 0.0a 0x | 11: 36p 16s 0.0a 0x | 12: 36p 20s 0.0a 0x | 13: 36p 20s 0.0a 0x | 14: 36p 21s 0.0a 0x | 15: 36p 21s 0.0a 0x | 16: 36p 22s 0.1a 0x | 17: 36p 21s 0.0a 0x | 18: 36p 21s 0.0a 0x | 19: 36p 24s 0.0a 0x | 20: 36p 21s 0.0a 0x | 21: 36p 20s 0.0a 0x | 22: 36p 20s 0.0a 0x | 23: 36p 23s 0.0a 0x | 24: 36p 20s 0.0a 0x | 25: 36p 23s 0.0a 0x | 26: 36p 24s 0.0a 0x | 27: 36p 23s 0.0a 0x | 28: 36p 25s 0.2a 0x | 29: 36p 25s 0.2a 0x | 30: 36p 24s 0.0a 0x | 31: 36p 23s 0.0a 0x | 32: 35p 22s 0.0a 0x | 33: 35p 22s 0.0a 0x | 34: 35p 23s 0.0a 0x | 35: 35p 22s 0.0a 0x | 36: 34p 25s 0.0a 0x | 37: 32p 20s 0.0a 0x | 38: 32p 25s 0.0a 0x | 39: 32p 25s 0.0a 0x | 40: 30p 23s 0.0a 0x | 41: 30p 19s 0.0a 0x | 42: 30p 19s 0.0a 0x | 43: 30p 23s 0.0a 0x | 44: 30p 20s 0.0a 0x | 45: 30p 25s 0.2a 0x | 46: 30p 23s 0.0a 0x | 47: 30p 23s 0.0a 0x | 48: 29p 27s 0.4a 0x | 49: 28p 27s 0.3a 0x | 50: 28p 23s 0.0a 0x | 51: 28p 23s 0.0a 0x | 52: 28p 22s 0.1a 0x | 53: 28p 23s 0.0a 0x | 54: 28p 23s 0.0a 0x | 55: 28p 23s 0.1a 0x | 56: 28p 26s 0.1a 0x | 57: 27p 23s 0.0a 0x | 58: 27p 24s 0.0a 0x | 59: 26p 27s 0.0a 0x | 60: 26p 24s 0.2a 0x | 61: 26p 22s 0.0a 0x | 62: 26p 22s 0.0a 0x | 63: 26p 23s 0.0a 0x | 64: 26p 22s 0.0a 0x | 65: 26p 23s 0.0a 0x | 66: 26p 30s 0.2a 0x | 67: 22p 21s 0.0a 0x | 68: 21p 26s 0.0a 0x | 69: 21p 27s 0.0a 0x | 70: 21p 25s 0.1a 0x | 71: 21p 20s 0.0a 0x | 72: 21p 23s 0.0a 0x | 73: 19p 26s 0.0a 0x | 74: 19p 21s 0.0a 0x | 75: 19p 26s 0.0a 0x | 76: 18p 25s 0.0a 0x | 77: 17p 24s 0.0a 0x | 78: 16p 25s 0.1a 0x | 79: 16p 27s 0.2a 0x | 80: 16p 24s 0.0a 0x | 81: 16p 21s 0.0a 0x | 82: 14p 25s 0.0a 0x | 83: 14p 22s 0.0a 0x | 84: 13p 23s 0.0a 0x | 85: 13p 24s 0.0a 0x | 86: 12p 24s 0.0a 0x | 87: 12p 24s 0.0a 0x | 88: 12p 23s 0.0a 0x | 89: 11p 29s 0.0a 0x | 90: 8p 22s 0.0a 0x | 91: 8p 22s 0.0a 0x | 92: 8p 22s 0.0a 0x | 93: 8p 21s 0.0a 0x | 94: 7p 21s 0.0a 0x | 95: 6p 21s 0.0a 0x | 96: 6p 26s 0.2a 0x | 97: 6p 21s 0.0a 0x | 98: 6p 26s 0.2a 0x | 99: 6p 25s 0.0a 0x | 100: 6p 20s 0.0a 0x | 101: 6p 19s 0.0a 0x | 102: 6p 20s 0.0a 0x | 103: 5p 21s 0.0a 0x | 104: 5p 21s 0.0a 0x | 105: 5p 23s 0.0a 0x | 106: 4p 22s 0.0a 0x | 107: 4p 19s 0.0a 0x | 108: 3p 21s 0.0a 0x | 109: 3p 24s 0.0a 0x | 110: 3p 20s 0.0a 0x | 111: 3p 20s 0.0a 0x | 112: 2p 17s 0.0a 0x | 113: 2p 21s 0.0a 0x | 114: 2p 17s 0.0a 0x | 115: 2p 22s 0.0a 0x | 116: 1p 19s 0.0a 0x | 117: 1p 18s 0.0a 0x | 118: 1p 19s 0.0a 0x | 119: 1p 30s 1.0a 0x | 120: 1p 15s 0.0a 0x | 121: 1p 14s 0.0a 0x | 122: 1p 18s 0.0a 0x | 123: 1p 19s 0.0a 0x | 124: 1p 20s 0.0a 0x | 125: 1p 20s 0.0a 0x | 126: 1p 22s 0.0a 0x | 127: 1p 19s 0.0a 0x | 128: 1p 20s 0.0a 0x

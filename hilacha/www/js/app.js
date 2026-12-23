@@ -1,7 +1,9 @@
 import { ANCHO, ALTO, PASO, HOLGURA, FRENO, curva, preparar, reposo, ocupados, puedeJalar, salidos, FRENO_GATO, traba, listo, estudiar, pista } from './nucleo.js';
 import { CAMPANA, DIARIOS } from './niveles.js';
-import { TONOS, tono, GROSOR, mezclilla, TELAS, hebra, encima, boton, alfiler, gata, carrete, pespunte, remache } from './pintura.js';
-import { PRENDAS, pintarPrenda } from './prendas.js';
+import { TONOS, tono, GROSOR, mezclilla, hebra, encima, boton, alfiler, gata, carrete, pespunte, remache } from './pintura.js';
+import { pintarPrenda } from './prendas.js';
+import { CAPS, capDe, capNum, prendaDe, recuerdoDe, fieltro, altoCap, sitio, pintarCap, nivelEn } from './mundo.js';
+import { ocultosDe, doradoDe, tapado, LLENO, PARCHES, parcheNuevo, pintarParche, pintarCaja } from './sorpresas.js';
 import { gataVestida, poner, quitar } from './vestida.js';
 import { nudoSinFin } from './sinfin.js';
 import { ICONOS } from './iconos.js';
@@ -14,7 +16,7 @@ const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- Lo guardado ---------- */
 const CLAVE = 'hebra1';
-const VACIO = { niv: 0, limpios: {}, dias: {}, sonido: true, musica: true, vibra: true, sinfin: null, cuantos: {}, locaMax: 0, loca: false, lang: null, vistos: {}, curso: null, puesta: {} };
+const VACIO = { niv: 0, limpios: {}, dias: {}, sonido: true, musica: true, vibra: true, sinfin: null, cuantos: {}, locaMax: 0, loca: false, lang: null, vistos: {}, curso: null, puesta: {}, estilo: 'alegre', regalo: 0, parches: {}, finCap: null };
 let D; try { D = { ...VACIO, ...JSON.parse(localStorage.getItem(CLAVE) || '{}') }; } catch { D = { ...VACIO }; }
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(D)); } catch { /* sin espacio */ } };
 const idiomaTel = () => { const l = (navigator.language || 'es').slice(0, 2); return T[l] ? l : 'es'; };
@@ -32,7 +34,7 @@ const numDia = (d = new Date()) => Math.round((Date.UTC(d.getFullYear(), d.getMo
 function racha() { let n = 0; const d = new Date(); if (!D.dias[hoyClave(d)]) d.setDate(d.getDate() - 1); while (D.dias[hoyClave(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
 
 /* ---------- Medidas ---------- */
-let W, H, dpr, esc, ox, oy, yMuelle, hMuelle, fondo;
+let W, H, dpr, esc, ox, oy, yMuelle, hMuelle, fondo, fondoJ; // fondoJ: la misma tela con los dibujos del lugar
 let sa = 0, sb = 0, lento = !!D.lento, tardes = 0, cuadros = 0;
 function medir() {
   const css = getComputedStyle(document.documentElement); const m = document.createElement('div'); m.style.cssText = 'position:fixed;top:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)'; document.body.append(m);
@@ -42,10 +44,12 @@ function medir() {
   hMuelle = Math.max(104, Math.min(140, H * 0.155)) + sb; yMuelle = H - hMuelle;
   const arriba = sa + 52 + prendaT() + 10, libre = yMuelle - arriba - 8;
   esc = Math.min((W - 8) / ANCHO, libre / ALTO, 1.6); ox = (W - ANCHO * esc) / 2; oy = arriba + (libre - ALTO * esc) / 2;
-  const tile = mezclilla(256, TELAS[J && J.idx !== null ? Math.floor(J.idx / 10) % TELAS.length : 0]); fondo = document.createElement('canvas'); fondo.width = tela.width; fondo.height = tela.height;
+  const lugar = J && J.idx !== null ? capDe(J.idx) : null, tile = mezclilla(256, (lugar || CAPS[0]).tela); fondo = document.createElement('canvas'); fondo.width = tela.width; fondo.height = tela.height;
   const f = fondo.getContext('2d'); f.fillStyle = f.createPattern(tile, 'repeat'); f.scale(dpr / 2, dpr / 2); f.fillRect(0, 0, W * 2, H * 2); f.setTransform(dpr, 0, 0, dpr, 0, 0);
   const luz = f.createRadialGradient(W * 0.4, H * 0.42, 0, W * 0.4, H * 0.42, Math.max(W, H) * 0.75); luz.addColorStop(0, 'rgba(150,185,235,.20)'); luz.addColorStop(0.5, 'rgba(80,120,180,.04)'); luz.addColorStop(1, 'rgba(6,12,28,.42)');
   f.fillStyle = luz; f.fillRect(0, 0, W, H);
+  // Dos dibujos del lugar a los lados de la prenda.
+  fondoJ = fondo; if (lugar) { fondoJ = document.createElement('canvas'); fondoJ.width = fondo.width; fondoJ.height = fondo.height; const f = fondoJ.getContext('2d'); f.drawImage(fondo, 0, 0); f.scale(dpr, dpr); const q = J.idx - lugar.ini, m = lugar.dib.length, a = prendaT(), l = Math.min(a * 0.72, W * 0.2), dx = Math.min(W * 0.32, 190); fieltro(f, lugar.dib[q % m], W / 2 - dx, sa + 56 + a / 2, l); fieltro(f, lugar.dib[(q + 1) % m], W / 2 + dx, sa + 56 + a / 2, l); }
   sucio = true;
 }
 const prendaT = () => Math.max(74, Math.min(128, innerHeight * 0.135));
@@ -53,7 +57,6 @@ const prendaT = () => Math.max(74, Math.min(128, innerHeight * 0.135));
 /* ---------- Partida ---------- */
 let J = null, escena = 'inicio', sucio = true, ultimo = 0;
 const PALETAS = [[5, 1, 0, 2, 3, 6, 4, 7], [0, 2, 5, 1, 7, 3, 4, 6], [1, 4, 3, 5, 2, 0, 7, 6], [6, 5, 2, 7, 1, 3, 0, 4], [3, 2, 0, 1, 5, 4, 6, 7], [2, 0, 1, 5, 3, 7, 6, 4], [4, 3, 1, 2, 5, 0, 7, 6], [7, 1, 3, 2, 0, 5, 6, 4]];
-const prendaDe = (i) => PRENDAS[(i * 5 + Math.floor(i / 12)) % 12];
 const paletaDe = (i) => PALETAS[(i * 3 + Math.floor(i / 8)) % 8];
 
 function nuevo(nivel, { idx = null, dia = null, jalados = [], limpio = true, entrada = true, loca = null } = {}) {
@@ -61,12 +64,18 @@ function nuevo(nivel, { idx = null, dia = null, jalados = [], limpio = true, ent
   const pos = reposo(n, jalados);
   J = { n, idx, dia, loca, gata: nivel.g ? { t: 0, ida: salidos(n, reposo(n, jalados)) >= nivel.g[2] ? 9 : 0 } : null, est: estudiar(n), jal: [...jalados], pos, vis: [...pos], vel: n.hilos.map(() => 0), pal, prenda: prendaDe(sem), ranuras: Array(n.carretes).fill(null), limpio, golpes: 0,
     marcas: {}, corre: {}, vuelos: [], cosido: {}, chispas: [], textos: [], cadena: 0, mejorCadena: 0, fin: 0, entrada: entrada && !quieto ? 0 : null, puntos: n.hilos.map((h) => h.pts), giro: {}, brillo: {}, sugerido: null, toques: 0, atascos: 0 };
+  J.oculto = {}; if (idx !== null) for (const i of ocultosDe(n, idx)) if (!jalados.includes(i) && tapado(n, i, pos)) J.oculto[i] = true;
+  J.oro = idx !== null && !jalados.length ? doradoDe(n, idx, J.est) : null;
+  S.ambiente(D.estilo, ambienteDe(idx !== null ? idx : D.niv));
   for (const c of n.colores) J.cosido[c] = listo(n, pos, c) ? 1 : 0;
   const oc = ocupados(n, J.jal, pos); oc.forEach((c, i) => { J.ranuras[i] = c; });
   if (J.entrada !== null) J.vis = n.hilos.map((h) => (pos[h.id] ? pos[h.id] : h.largo));
   paso = null; escena = 'juego'; clearTimeout(avisoT); capa.innerHTML = ''; medir(); pintarHud(); sucio = true;
 }
 const C = (c) => J.pal[c];
+const CH = (h) => (J.oculto[h.id] ? 8 : C(h.color)); // 8: color todavía escondido
+function ambienteDe(i) { const c = capDe(i); return { id: c.id, ...c.mus }; }
+function destaparColor(i) { delete J.oculto[i]; J.brillo[i] = 1; S.dorado(); vibra(14); const h = J.n.hilos[i], p = punto(h, J.vis[i]); J.chispas.push({ x: p[0], y: p[1], c: C(h.color), t: 0 }); }
 const guion = () => J.idx !== null && J.idx < 3;
 
 function xRanura(i, k = J.n.carretes) { return W / 2 + (i - (k - 1) / 2) * Math.min(92, (W - (J.loca ? 40 : 170)) / k); }
@@ -86,6 +95,7 @@ function jalar(i) {
 function guardarCurso() { if (J.loca) return; D.curso = J.fin ? null : { v: 2, idx: J.idx, dia: J.dia, jal: J.jal, limpio: J.limpio }; guardar(); }
 
 function regresar(jal) {
+  if (J.oro !== null && !jal.includes(J.oro)) J.oroRoto = J.oroOk = false; // deshacer da otra oportunidad
   J.jal = jal; J.pos = reposo(J.n, jal); J.limpio = false; J.rebobina = true; J.sugerido = null; J.plan = null; J.marcas = {}; J.corre = {}; J.brillo = {}; J.atascado = false;
   for (const c of J.n.colores) if (!listo(J.n, J.pos, c)) J.cosido[c] = 0;
   J.vuelos = J.vuelos.filter((v) => listo(J.n, J.pos, v.c));
@@ -151,6 +161,8 @@ function avanzar(dt) {
       if (J.vis[i] >= h.largo) alSalir(h);
     } else if (tr && !J.marcas[i]) { J.marcas[i] = { t: 0, tr }; J.vel[i] = 0; if (J.pos[i] <= J.vis[i] + 1) alTrabar(h, tr); vivo = true; }
   }
+  for (const k of Object.keys(J.oculto)) if (J.jal.includes(+k) || !tapado(n, +k, J.vis)) { destaparColor(+k); vivo = true; }
+  if (J.oro !== null && !J.oroOk && !J.oroRoto && !quieto) vivo = true;
   S.roce(corriendo, av);
   for (const k in J.marcas) if (J.marcas[k].t < 0.6) { J.marcas[k].t += dt; vivo = true; }
   for (const k in J.brillo) { J.brillo[k] -= dt * 1.5; if (J.brillo[k] <= 0) delete J.brillo[k]; vivo = true; }
@@ -177,6 +189,7 @@ function atascado() {
   return !J.n.hilos.some((h) => oc.includes(h.color) && !J.jal.includes(h.id));
 }
 function alTrabar(h, tr) {
+  if (h.id === J.oro) J.oroRoto = true;
   S.traba(); vibra(18);
   if (tr.por !== undefined) J.brillo[tr.por] = 1;
   if (J.idx !== null && !guion() && J.idx < 8 && !D.vistos.trab) { D.vistos.trab = 1; avisar(t('trab'), 4200); }
@@ -184,6 +197,7 @@ function alTrabar(h, tr) {
   if (tr.alfiler !== undefined && !D.vistos.alf) { D.vistos.alf = 1; avisar(t('alf'), 4200); }
 }
 function alSalir(h) {
+  if (h.id === J.oro && !J.oroRoto) { J.oroOk = true; S.dorado(); const p = h.pts.at(-1); J.textos.push({ x: p[0], y: p[1], t: 0, s: '★' }); }
   if (J.loca) { J.loca.puntos += 1 + J.cadena; pintarReloj(); }
   const k = J.n.hilos.filter((o) => J.vis[o.id] >= o.largo).length; S.suelta(k - 1); vibra(12);
   const f = h.pts.at(-1); J.chispas.push({ x: f[0], y: f[1], c: C(h.color), t: 0 });
@@ -213,14 +227,14 @@ function cajaDe(h, a, b, m = 24) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
 function pintarZona(c, z) {
   const { n } = J, dentro = (p, m = 0) => !z || (p[0] > z[0] - m && p[0] < z[2] + m && p[1] > z[1] - m && p[1] < z[3] + m);
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
-  if (z) { const x = Math.floor((ox + z[0] * esc) * dpr), y = Math.floor((oy + z[1] * esc) * dpr), w = Math.ceil((z[2] - z[0]) * esc * dpr) + 2, h = Math.ceil((z[3] - z[1]) * esc * dpr) + 2; c.beginPath(); c.rect(x, y, w, h); c.clip(); const X = Math.max(0, x), Y = Math.max(0, y), A = Math.min(fondo.width - X, w), B = Math.min(fondo.height - Y, h); if (A > 0 && B > 0) c.drawImage(fondo, X, Y, A, B, X, Y, A, B); }
-  else c.drawImage(fondo, 0, 0);
+  if (z) { const x = Math.floor((ox + z[0] * esc) * dpr), y = Math.floor((oy + z[1] * esc) * dpr), w = Math.ceil((z[2] - z[0]) * esc * dpr) + 2, h = Math.ceil((z[3] - z[1]) * esc * dpr) + 2; c.beginPath(); c.rect(x, y, w, h); c.clip(); const X = Math.max(0, x), Y = Math.max(0, y), A = Math.min(fondoJ.width - X, w), B = Math.min(fondoJ.height - Y, h); if (A > 0 && B > 0) c.drawImage(fondoJ, X, Y, A, B, X, Y, A, B); }
+  else c.drawImage(fondoJ, 0, 0);
   c.setTransform(dpr * esc, 0, 0, dpr * esc, ox * dpr, oy * dpr);
   const tramos = (h) => { const a = J.vis[h.id] / PASO, N = h.pts.length - 1; if (!z) return [[a, N]]; const t = []; let ini = null; for (let i = Math.floor(a); i <= N; i++) { const d = dentro(h.pts[i], 26); if (d && ini === null) ini = Math.max(a, i); if (!d && ini !== null) { t.push([ini, i]); ini = null; } } if (ini !== null) t.push([ini, N]); return t; };
   for (const h of n.hilos) if (J.vis[h.id] < h.largo && dentro(h.pts.at(-1), 30)) { const f = h.pts.at(-1); c.fillStyle = 'rgba(5,11,26,.28)'; c.beginPath(); c.arc(f[0], f[1] + 2, 13, 0, 7); c.fill(); }
-  for (const h of n.hilos) if (J.vis[h.id] < h.largo) { const e = enCosa(h); c.save(); if (e) c.translate(e, e * 0.4); for (const [a, b] of tramos(h)) hebra(c, h.pts, a, b, tono(C(h.color)), GROSOR, { brillo: brilloDe(h) }); c.restore(); }
-  for (const [a, sa, b, sb] of n.nivel.x) if (J.vis[a] <= sa + 12 && J.vis[b] < sb + 12 && dentro(punto(n.hilos[a], sa), 30)) encima(c, n.hilos[a].pts, sa / PASO, 4, J.vis[a] / PASO, tono(C(n.hilos[a].color)), GROSOR, brilloDe(n.hilos[a]));
-  for (const h of n.hilos) if (J.vis[h.id] < h.largo && dentro(h.pts.at(-1), 30)) { const f = h.pts.at(-1); boton(c, f[0], f[1], 11.5, C(h.color)); }
+  for (const h of n.hilos) if (J.vis[h.id] < h.largo) { const e = enCosa(h); c.save(); if (e) c.translate(e, e * 0.4); for (const [a, b] of tramos(h)) hebra(c, h.pts, a, b, tono(CH(h)), GROSOR, { brillo: brilloDe(h) }); c.restore(); }
+  for (const [a, sa, b, sb] of n.nivel.x) if (J.vis[a] <= sa + 12 && J.vis[b] < sb + 12 && dentro(punto(n.hilos[a], sa), 30)) encima(c, n.hilos[a].pts, sa / PASO, 4, J.vis[a] / PASO, tono(CH(n.hilos[a])), GROSOR, brilloDe(n.hilos[a]));
+  for (const h of n.hilos) if (J.vis[h.id] < h.largo && dentro(h.pts.at(-1), 30)) { const f = h.pts.at(-1); boton(c, f[0], f[1], 11.5, CH(h)); }
   for (const [i, s, k] of n.nivel.p || []) if (J.vis[i] < s && !(J.cosido[k] > 0)) { const p = punto(n.hilos[i], s); if (dentro(p, 40)) alfiler(c, p[0], p[1], C(k)); }
   c.restore();
 }
@@ -228,13 +242,21 @@ function repararCapa() {
   const { n } = J, clave = (n.nivel.p || []).map((p) => +(J.cosido[p[2]] > 0)).join() + '|' + W + 'x' + H;
   if (!capaT || capaT.width !== tela.width || capaT.height !== tela.height) { capaT = document.createElement('canvas'); capaT.width = tela.width; capaT.height = tela.height; visto = null; }
   const c = capaT.getContext('2d', { alpha: false });
-  if (!visto || visto.J !== J || clave !== dibujados || visto.fondo !== fondo || J.entrada !== null || n.hilos.some((h) => J.vis[h.id] < visto.vis[h.id] - 0.01)) pintarZona(c, null);
+  if (!visto || visto.J !== J || clave !== dibujados || visto.fondoJ !== fondoJ || J.entrada !== null || n.hilos.some((h) => J.vis[h.id] < visto.vis[h.id] - 0.01)) pintarZona(c, null);
   else for (const h of n.hilos) {
     const i = h.id, vivo = enCosa(h) || brilloDe(h) ? 1 : 0;
     if (vivo || visto.vivo[i]) pintarZona(c, cajaDe(h, J.vis[i], h.largo));
     if (J.vis[i] > visto.vis[i]) pintarZona(c, cajaDe(h, visto.vis[i] - 8, J.vis[i] + 12));
   }
-  dibujados = clave; visto = { J, fondo, vis: [...J.vis], vivo: n.hilos.map((h) => (enCosa(h) || brilloDe(h) ? 1 : 0)) };
+  dibujados = clave; visto = { J, fondoJ, vis: [...J.vis], vivo: n.hilos.map((h) => (enCosa(h) || brilloDe(h) ? 1 : 0)) };
+}
+/** Signos de interrogación sobre los colores escondidos y estrellas que corren por el hilo dorado. */
+function pintarSorpresas() {
+  if (J.entrada !== null) return; const { n } = J; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const k in J.oculto) { const h = n.hilos[k], p = punto(h, (J.vis[k] + h.largo) / 2); g.fillStyle = 'rgba(5,11,26,.45)'; g.beginPath(); g.arc(p[0] + 1, p[1] + 3, 14, 0, 7); g.fill(); g.fillStyle = '#4C586D'; g.beginPath(); g.arc(p[0], p[1], 13.5, 0, 7); g.fill(); g.strokeStyle = '#F3EEE2'; g.lineWidth = 1.6; g.setLineDash([3, 2.4]); g.beginPath(); g.arc(p[0], p[1], 10.5, 0, 7); g.stroke(); g.setLineDash([]); g.fillStyle = '#fff'; g.font = '700 18px Zilla'; g.fillText('?', p[0], p[1] + 1); }
+  g.textBaseline = 'alphabetic';
+  const o = J.oro; if (o === null || J.oroRoto || J.vis[o] >= n.hilos[o].largo) return;
+  const h = n.hilos[o]; for (let s = h.largo - 26, k = 0; s > J.vis[o] + 12; s -= 44, k++) { const p = punto(h, s), r = 7.5 + (quieto ? 0 : Math.sin(reloj * 4 + k * 1.3) * 2); g.beginPath(); for (let q = 0; q < 8; q++) { const a = (q * Math.PI) / 4, R = q % 2 ? r * 0.38 : r; g[q ? 'lineTo' : 'moveTo'](p[0] + Math.sin(a) * R, p[1] - Math.cos(a) * R); } g.closePath(); g.strokeStyle = '#5a3a00'; g.lineWidth = 2.6; g.lineJoin = 'round'; g.stroke(); g.fillStyle = '#FFE27A'; g.fill(); }
 }
 function pintarNudo() {
   const { n } = J;
@@ -245,6 +267,7 @@ function pintarNudo() {
     if (!G.ida) { gata(g, p[0], p[1], { e: 0.92, t: reloj }); const f = Math.max(1, N - salidos(n, J.vis)); g.fillStyle = '#13213b'; g.beginPath(); g.arc(p[0] + 25, p[1] - 19, 12, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#fff'; g.font = '700 16px Zilla'; g.textAlign = 'center'; g.fillText(f, p[0] + 25, p[1] - 13.5); }
     else { const d = p[0] > ANCHO / 2 ? 1 : -1; gata(g, p[0] + d * q * 330, p[1] - Math.abs(Math.sin(q * 9)) * 34, { e: 0.92, t: reloj, sueno: 0, mira: -d }); }
   }
+  pintarSorpresas();
   if (J.sugerido !== null && J.plan) sitios(n, J.plan).reverse().forEach((p, r) => { const k = J.plan.length - r; g.fillStyle = 'rgba(5,11,26,.45)'; g.beginPath(); g.arc(p[0] + 1, p[1] + 3, 15, 0, 7); g.fill(); g.fillStyle = k === 1 ? '#fff' : '#c9d2e0'; g.beginPath(); g.arc(p[0], p[1], 14, 0, 7); g.fill(); g.fillStyle = '#13213b'; g.font = '700 19px Zilla'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(k, p[0], p[1] + 1); g.textBaseline = 'alphabetic'; });
   for (const c of J.chispas) { g.strokeStyle = tono(c.c).claro; g.lineCap = 'round'; g.globalAlpha = 1 - c.t; g.lineWidth = 3; for (let k = 0; k < 7; k++) { const a = k * 0.9 + 0.3, r0 = 10 + c.t * 20, r1 = r0 + 9 * (1 - c.t); g.beginPath(); g.moveTo(c.x + Math.cos(a) * r0, c.y + Math.sin(a) * r0); g.lineTo(c.x + Math.cos(a) * r1, c.y + Math.sin(a) * r1); g.stroke(); } g.globalAlpha = 1; }
   g.restore();
@@ -254,7 +277,7 @@ function pintarNudo() {
 }
 function puntaSuelta(h, s, b) {
   // La punta se levanta de la tela con una vuelta corta y las fibras abiertas.
-  const p = punto(h, s), q = punto(h, Math.min(h.largo, s + 8)), a = Math.atan2(p[1] - q[1], p[0] - q[0]), tn = tono(C(h.color));
+  const p = punto(h, s), q = punto(h, Math.min(h.largo, s + 8)), a = Math.atan2(p[1] - q[1], p[0] - q[0]), tn = tono(CH(h));
   const late = J.jal.includes(h.id) ? 0 : Math.sin(reloj * 3 + h.id) * 0.12;
   const pts = [[p[0], p[1]]]; let x = p[0], y = p[1], r = a; for (let i = 0; i < 5; i++) { r += 0.2 + late; x += Math.cos(r) * 3; y += Math.sin(r) * 3; pts.push([x, y]); }
   hebra(g, pts, 0, 5, tn, GROSOR, { sombra: [3, 6], brillo: b });
@@ -443,10 +466,10 @@ function pintarInicio() {
   escena = 'inicio'; J = null; armarTitulo(); medir();
   const nuevoJ = D.niv === 0 && !D.curso, hecho = D.dias[hoyClave()];
   capa.innerHTML = `<div class="barra"><button class="ico" id="idi" aria-label="${t('idioma')}" style="width:auto;padding:0 12px;font-weight:700">${lang.toUpperCase()}</button><button class="ico" id="aj" aria-label="${t('ajustes')}">${ico('ajustes')}</button></div>
-  ${nuevoJ ? `<div class="tira" style="position:absolute;left:24px;top:${H * 0.36 + (W < 340 ? 68 : 90)}px">${t('tira')}<small>${t('intro')}</small></div>` : ''}<div class="fondo">${nuevoJ ? `<span></span>` : `<div class="fila" id="sem"></div><div class="fila">${hecho ? '' : `<button class="eti chica" id="hoy">${t('hoy')}</button>`}</div><div class="fila">${D.loca ? `<button class="liso" id="loc">${t('loca').split(':')[0]}</button>` : ''}${D.niv ? `<button class="liso" id="ves">${t('vestir')}</button>` : ''}</div>`}</div>`;
+  ${nuevoJ ? `<div class="tira" style="position:absolute;left:24px;top:${H * 0.36 + (W < 340 ? 68 : 90)}px">${t('tira')}<small>${t('intro')}</small></div>` : ''}<div class="fondo">${nuevoJ ? `<span></span>` : `<div class="fila" id="sem"></div><div class="fila">${hecho ? '' : `<button class="eti chica" id="hoy">${t('hoy')}</button>`}</div><div class="fila">${D.loca ? `<button class="liso" id="loc">${t('loca').split(':')[0]}</button>` : ''}${D.niv ? `<button class="liso" id="ves">${t('vestir')}</button>` : ''}<button class="liso" id="map">${t('mapa')}</button></div>`}</div>`;
   if (!nuevoJ) { $('.fondo').insertAdjacentHTML('afterbegin', `<button class="eti" id="ti">${t('seguir')} · ${t('nudo', { n: D.niv + 1 })}</button>`); on('#ti', jalarTitulo); if (Object.keys(D.dias).length) $('#sem').innerHTML = semana(); }
   on('#aj', abrirAjustes); on('#idi', () => { const k = Object.keys(T); lang = D.lang = k[(k.indexOf(lang) + 1) % 3]; guardar(); document.documentElement.lang = lang; pintarInicio(); });
-  on('#hoy', jugarDia); on('#loc', rondaLoca); on('#ves', abrirVestidor); sucio = true;
+  on('#hoy', jugarDia); on('#loc', rondaLoca); on('#ves', abrirVestidor); on('#map', () => abrirMapa()); S.ambiente(D.estilo, ambienteDe(D.niv)); sucio = true;
 }
 function semana() { const d = new Date(), h = d.getDay(); d.setDate(d.getDate() - h); let s = ''; for (let i = 0; i < 7; i++) { s += `<span class="${D.dias[hoyClave(d)] ? 'si' : ''} ${i === h ? 'hoy' : ''}">${T[lang].dias[i]}</span>`; d.setDate(d.getDate() + 1); } return `<div class="semana">${s}</div>`; }
 
@@ -457,7 +480,7 @@ function pintarHud() {
   <div class="lado" style="left:4px;top:${y - 36}px"><button class="ico" id="des" aria-label="${t('deshacer')}" ${J.jal.length ? '' : 'disabled'}>${ico('deshacer')}</button><span>${t('deshacer')}</span></div>
   <div class="lado" style="right:4px;top:${y - 36}px"><button class="ico" id="pis" aria-label="${t('pista')}">${ico('pista')}</button><span>${t('pista')}</span></div>${hayAviso}`;
   if (J.loca) { capa.querySelectorAll('.lado, #otra').forEach((e) => { e.style.visibility = 'hidden'; }); on('#ini', () => { S.roce(0, 0); pintarInicio(); }); pintarReloj(); return; }
-  $('.num').textContent = J.idx !== null ? `${t('nudo', { n: J.idx + 1 })}` : t('hoy');
+  $('.num').innerHTML = J.idx !== null ? `${t('nudo', { n: J.idx + 1 })}<small>${T[lang].caps[capDe(J.idx).id]}</small>` : t('hoy');
   $('.num').style.cssText += ';position:absolute;left:52px;width:auto;text-align:left';
   on('#ini', () => { S.roce(0, 0); pintarInicio(); }); on('#des', deshacer); on('#pis', darPista); on('#otra', () => J.jal.length && regresar([])); conectarAviso();
 }
@@ -473,20 +496,23 @@ function avisoAtasco() {
 function alEntrar() {
   sucio = true; if (!J.jal.length) {
     if (guion()) return; // lo cuenta mano()
-    if (J.n.nivel.p && !D.vistos.alf0) { D.vistos.alf0 = 1; guardar(); avisar(t('alf'), 4600); } else if (J.idx === 3 || J.dia !== null) avisar(`<i class="sale" style="font-style:normal">${t('sale')}</i>`, 2600);
+    if (Object.keys(J.oculto).length && !D.vistos.oculto) { D.vistos.oculto = 1; guardar(); avisar(t('oculto'), 5200); } else if (J.oro !== null && (D.vistos.oro || 0) < 2) { D.vistos.oro = (D.vistos.oro || 0) + 1; guardar(); avisar(t('oro'), 5200); }
+    else if (J.n.nivel.p && !D.vistos.alf0) { D.vistos.alf0 = 1; guardar(); avisar(t('alf'), 4600); } else if (J.idx === 3 || J.dia !== null) avisar(`<i class="sale" style="font-style:normal">${t('sale')}</i>`, 2600);
   }
 }
 function ganar() {
   const dia = J.dia !== null; quitarAviso(); S.triunfo(); vibra([20, 40, 20, 40, 60]);
+  const nuevoN = dia ? !D.dias[hoyClave()] : J.idx >= D.niv, cap = dia ? null : capDe(J.idx), acaba = nuevoN && !dia && J.idx === cap.ini + cap.n - 1;
+  if (nuevoN) { D.regalo += J.oroOk ? 2 : 1; if (acaba) D.finCap = cap.k; }
   if (dia) { D.dias[hoyClave()] = J.limpio ? 2 : 1; } else { if (J.limpio) D.limpios[J.idx] = 1; D.niv = Math.max(D.niv, J.idx + 1); if (J.idx >= CAMPANA.length) D.cuantos[J.idx] = J.n.colores.length; prepararSiguiente(J.idx + 1); }
   D.curso = null; D.puesta = poner(D.puesta, { id: J.prenda.id, c: J.n.colores.map(C) }); J.estrena = true; guardar();
-  const det = [J.limpio && J.idx !== 0 ? t('limpio') : '', J.mejorCadena > 1 ? t('cadena', { n: J.mejorCadena }) : ''].filter(Boolean).join(' · ');
+  const det = [J.oroOk ? t('oroOk') : '', J.limpio && J.idx !== 0 ? t('limpio') : '', J.mejorCadena > 1 ? t('cadena', { n: J.mejorCadena }) : ''].filter(Boolean).slice(0, J.oroOk ? 1 : 2).join(' · ');
   const T1 = tamFin(), n = racha(), loca = !dia && J.idx % 10 === 4; if (loca) { D.loca = true; guardar(); }
   capa.innerHTML = `<div class="gana" style="top:${H * 0.2 + T1 + 14}px"><h1>${T[lang].pr[J.prenda.id]}</h1><p>${dia ? (n > 1 ? t('racha', { n }) : t('racha1')) : det || t('listo')}</p>${dia ? `<div style="margin-top:12px">${semana()}</div>` : ''}</div>
-  ${dia ? '' : `<div class="cual">${t('nudo', { n: J.idx + 1 })}</div>`}
-  <div class="fondo tarda"><button class="eti" id="sig" disabled>${dia ? t('seguir') : t('siguiente')}</button><div class="fila"><button class="liso" id="ves" disabled>${t('vestir')}</button>${loca ? `<button class="liso" id="lok" disabled>${t('loca')}</button>` : `<button class="liso" id="com" disabled>${t('compartir')}</button>`}</div></div>`;
-  J.tapado = true; const lleno = !dia && J.idx % 10 === 9;
-  on('#lok', rondaLoca); on('#sig', () => { if (lleno) festejar(Math.floor(J.idx / 10)); else seguirJugando(); }); on('#ves', abrirVestidor); on('#com', compartir);
+  <div class="cual">${dia ? t('hoy') : t('nudo', { n: J.idx + 1 })}${nuevoN && !acaba ? `<div class="cajita"><canvas id="caj"></canvas>${Array.from({ length: LLENO }, (_, i) => `<i class="${i < D.regalo ? 'si' : ''}"></i>`).join('')}</div>` : ''}</div>
+  <div class="fondo tarda"><button class="eti" id="sig" disabled>${D.regalo >= LLENO || acaba ? t('abrirRegalo') : dia ? t('seguir') : t('siguiente')}</button><div class="fila"><button class="liso" id="ves" disabled>${t('vestir')}</button>${loca ? `<button class="liso" id="lok" disabled>${t('loca')}</button>` : `<button class="liso" id="com" disabled>${t('compartir')}</button>`}</div></div>`;
+  J.tapado = true; const k = $('#caj'); if (k) { k.width = k.height = 44 * dpr; const q = k.getContext('2d'); q.scale(dpr, dpr); pintarCaja(q, 22, 21, 42); }
+  on('#lok', rondaLoca); on('#sig', () => { pasoSiguiente(); }); on('#ves', abrirVestidor); on('#com', compartir);
 }
 /* ---------- Ronda loca: 30 segundos sin límite de carretes ---------- */
 function tableroLoco() { const i = 14 + Math.floor(Math.random() * 90), nv = CAMPANA[i], c = new Set(nv.t.map((q) => q[0])).size; return c > 6 || nv.g || nv.p ? tableroLoco() : { ...nv, k: c }; }
@@ -498,15 +524,56 @@ function finLoca() {
   capa.innerHTML = `<div class="gana" style="top:${H * 0.2 + tamFin() + 8}px"><h1>${t('hilos', { n: L.puntos })}</h1><p>${rec ? t('record') : t('mejor', { n: D.locaMax })}</p></div><div class="fondo tarda"><button class="eti" id="otraL" disabled>${t('otraVez')}</button><div class="fila"><button class="liso" id="sigL" disabled>${t('seguir')} · ${t('nudo', { n: D.niv + 1 })}</button></div></div>`;
   J.tapado = true; on('#otraL', rondaLoca); on('#sigL', seguirJugando); sucio = true;
 }
-/** Cada diez nudos se llena un perchero: se ven las diez prendas juntas. */
-function festejar(p) {
-  abrirHoja(t('lleno10'), `<section class="perchero"><canvas></canvas></section><div class="fila"><button class="eti" id="sig2">${t('siguiente')}</button></div>`);
-  pintarPerchero($('canvas', hoja), p); S.triunfo(); $('#sig2', hoja).onclick = () => { cerrarHoja(); seguirJugando(); };
+/** Después de ganar: primero el recuerdo del capítulo, luego el regalo si ya se llenó, y a seguir. */
+function pasoSiguiente() {
+  if (D.finCap !== null) { const k = D.finCap; abrirRegalo(recuerdoDe(k), t('finCap', { l: T[lang].caps[CAPS[k % CAPS.length].id] }), () => { D.finCap = null; guardar(); abrirMapa(k); }); }
+  else if (D.regalo >= LLENO) abrirRegalo(parcheNuevo(D.parches, D.niv), t('regalo'), () => { D.regalo -= LLENO; }, true);
+  else { cerrarHoja(); seguirJugando(); }
+}
+function abrirRegalo(id, tit, despues, sigue = false) {
+  abrirHoja(tit, `<div class="regalo"><canvas id="cre" aria-label="${t('abrirRegalo')}"></canvas><h3 id="nre">${t('tocaCaja')}</h3><p id="cua">&nbsp;</p></div><div class="fila"><button class="eti" id="sig2">${t('abrirRegalo')}</button></div>`);
+  const c = $('#cre', hoja), L = Math.min(330, H * 0.46, W - 40), k = c.getContext('2d'); c.width = c.height = L * dpr; c.style.cssText = `width:${L}px;height:${L}px`; let u = 0, abierta = false, listo = false, t0 = 0;
+  const pinta = () => {
+    k.setTransform(dpr, 0, 0, dpr, 0, 0); k.clearRect(0, 0, L, L); const s = Math.max(0, Math.min(1, (u - 0.25) / 0.75)), e = 1 + 2.7 * (s - 1) ** 3 + 1.7 * (s - 1) ** 2;
+    if (u < 1) pintarCaja(k, L / 2 + (abierta && u < 0.25 ? Math.sin(u * 90) * 4 : 0), L * 0.56, L * 0.66, Math.max(0, (u - 0.2) / 0.8));
+    if (s > 0) { k.strokeStyle = 'rgba(232,147,58,.75)'; k.lineWidth = 4; k.lineCap = 'round'; for (let q = 0; q < 14; q++) { const a = (q * Math.PI) / 7, r = L * (0.3 + 0.14 * s); k.beginPath(); k.moveTo(L / 2 + Math.cos(a) * r, L * 0.46 + Math.sin(a) * r); k.lineTo(L / 2 + Math.cos(a) * (r + 14 * s), L * 0.46 + Math.sin(a) * (r + 14 * s)); k.stroke(); } pintarParche(k, id, L / 2, L * 0.46, Math.max(1, L * 0.56 * e), D.parches[id] || 1); }
+  };
+  const abrir = () => {
+    if (abierta) return; abierta = true; D.parches[id] = Math.min(2, (D.parches[id] || 0) + 1); if (sigue) despues(); guardar(); S.despertar(); S.regalo(); vibra([12, 40, 12, 40, 30]);
+    const fin = () => { listo = true; if (!hoja) return; $('#nre', hoja).textContent = T[lang].dib[id]; $('#cua', hoja).textContent = D.parches[id] > 1 ? t('conOro') : t('parches', { n: Object.keys(D.parches).length, m: PARCHES.length }); $('#sig2', hoja).textContent = sigue ? t('siguiente') : t('alMapa'); };
+    if (window.hebra.mano || quieto) { u = 1; pinta(); fin(); return; }
+    const paso = (ms) => { t0 ||= ms; u = Math.min(1, (ms - t0) / 900); pinta(); if (u < 1) requestAnimationFrame(paso); else fin(); }; requestAnimationFrame(paso);
+  };
+  pinta(); c.onclick = abrir; $('#sig2', hoja).onclick = () => { if (!abierta) { abrir(); return; } if (!listo) return; if (sigue) pasoSiguiente(); else despues(); };
+  $('#cer', hoja).onclick = () => { if (!abierta) { abrir(); return; } if (!sigue) { D.finCap = null; guardar(); } cerrarHoja(); if (J?.fin) pintarInicio(); };
+}
+/* ---------- Mapa ---------- */
+/** El viaje completo, de abajo hacia arriba. Con llega = capítulo recién terminado, Dedal camina al siguiente. */
+function abrirMapa(llega = null) {
+  const kA = capDe(D.niv).k, tope = Math.max(CAPS.length - 1, kA + 1), A = Math.min(W, 520); let h = ''; for (let k = tope; k >= 0; k--) h += `<canvas data-c="${k}" style="height:${altoCap(capNum(k))}px" aria-label="${T[lang].caps[capNum(k).id]}"></canvas>`;
+  abrirHoja(t('mapa'), `<div class="mapa" style="width:${A}px">${h}<canvas id="ged"></canvas></div><div class="pie"><button class="eti" id="sig2">${llega !== null ? t('vamos', { l: T[lang].caps[capNum(llega + 1).id] }) : t('jugar', { n: D.niv + 1 })}</button>${llega !== null ? '' : `<button class="eti chica" id="par">${t('parchesT')}</button>`}</div>`);
+  hoja.classList.add('conMapa'); const caja = $('.mapa', hoja), lienzo = (k) => $(`[data-c="${k}"]`, hoja);
+  const pinta = (c) => { const q = capNum(+c.dataset.c), e = Math.min(2, dpr); c.width = A * e; c.height = altoCap(q) * e; const k = c.getContext('2d'); k.scale(e, e); pintarCap(k, q, A, D.niv, { nombre: T[lang].caps[q.id], num: t('capitulo', { n: q.k + 1 }) }); };
+  // Solo existen los pedazos que se ven; los demás sueltan su memoria.
+  const ve = new IntersectionObserver((l) => { for (const e of l) { if (e.isIntersecting) { if (e.target.dataset.v) continue; e.target.dataset.v = 1; pinta(e.target); } else if (e.target.dataset.v) { delete e.target.dataset.v; e.target.width = e.target.height = 0; } } }, { root: hoja, rootMargin: '500px' });
+  for (const c of hoja.querySelectorAll('[data-c]')) { ve.observe(c); c.onclick = (e) => { const b = c.getBoundingClientRect(), i = nivelEn(capNum(+c.dataset.c), A, e.clientX - b.left, e.clientY - b.top); if (i === null) return; if (i > D.niv || !nudoDe(i)) { S.nones(); return; } S.toque(); cerrarHoja(); if (i === D.niv) seguirJugando(); else nuevo(nudoDe(i), { idx: i }); }; }
+  const ged = $('#ged', hoja), al = 92; ged.width = 80 * dpr; ged.height = 100 * dpr; { const k = ged.getContext('2d'); k.scale(dpr, dpr); gataVestida(k, 40, 97, al, D.puesta, tono, { feliz: llega !== null }); }
+  const lugar = (i) => { const q = capDe(i), [x, y] = sitio(q, i, A); return [x, lienzo(q.k).offsetTop + y]; };
+  const poner1 = (p) => { ged.style.left = p[0] - 40 + 'px'; ged.style.top = p[1] - 112 + 'px'; }, centro = (p) => p[1] - hoja.clientHeight * 0.55;
+  const B = lugar(D.niv), Z = llega !== null ? lugar(D.niv - 1) : B; poner1(Z); hoja.scrollTop = centro(Z);
+  if (llega !== null) { if (quieto || window.hebra.mano) { poner1(B); hoja.scrollTop = centro(B); } else setTimeout(() => { if (!ged.isConnected) return; S.miau(); const n = 34; ged.animate(Array.from({ length: n + 1 }, (_, i) => { const u = i / n; return { left: Z[0] + (B[0] - Z[0]) * u - 40 + 'px', top: Z[1] + (B[1] - Z[1]) * u - 112 - Math.abs(Math.sin(u * Math.PI * 4)) * 16 + 'px' }; }), { duration: 1700 }); poner1(B); hoja.scrollTo({ top: centro(B), behavior: 'smooth' }); }, 650); }
+  $('#sig2', hoja).onclick = () => { cerrarHoja(); seguirJugando(); }; if (llega === null) $('#par', hoja).onclick = abrirParches; else $('#cer', hoja).onclick = () => { cerrarHoja(); pintarInicio(); };
+}
+function abrirParches() {
+  const n = Object.keys(D.parches).length;
+  abrirHoja(t('parchesT'), `<p>${t('parches', { n, m: PARCHES.length })} · ${t('comoRegalo')}</p>` + CAPS.map((c) => `<section class="album"><h3>${T[lang].caps[c.id]}</h3><div>${c.dib.map((d) => `<figure><canvas data-d="${d}"></canvas><figcaption>${D.parches[d] ? T[lang].dib[d] : '?'}</figcaption></figure>`).join('')}</div></section>`).join(''));
+  for (const c of hoja.querySelectorAll('[data-d]')) { const a = 72; c.width = c.height = a * dpr; const k = c.getContext('2d'), d = c.dataset.d; k.scale(dpr, dpr); if (D.parches[d]) pintarParche(k, d, a / 2, a / 2, a * 0.92, D.parches[d]); else { k.strokeStyle = '#7f8fa8'; k.lineWidth = 2; k.setLineDash([5, 4]); k.beginPath(); k.arc(a / 2, a / 2, a * 0.44, 0, 7); k.stroke(); } }
+  $('#cer', hoja).onclick = () => abrirMapa();
 }
 /** Postal de 1080x1350 con la prenda terminada. */
 function postal() {
   const c = document.createElement('canvas'), A = 1080, B = 1350; c.width = A; c.height = B; const k = c.getContext('2d');
-  k.fillStyle = k.createPattern(mezclilla(256, TELAS[J && J.idx !== null ? Math.floor(J.idx / 10) % TELAS.length : 0]), 'repeat'); k.save(); k.scale(1.5, 1.5); k.fillRect(0, 0, A, B); k.restore();
+  k.fillStyle = k.createPattern(mezclilla(256, (J && J.idx !== null ? capDe(J.idx) : CAPS[0]).tela), 'repeat'); k.save(); k.scale(1.5, 1.5); k.fillRect(0, 0, A, B); k.restore();
   const luz = k.createRadialGradient(A / 2, 560, 0, A / 2, 560, 900); luz.addColorStop(0, 'rgba(170,200,240,.28)'); luz.addColorStop(1, 'rgba(6,12,28,.45)'); k.fillStyle = luz; k.fillRect(0, 0, A, B);
   for (const y of [40, 56]) { pespunte(k, 40, y, A - 40, y, 5); pespunte(k, 40, B - y, A - 40, B - y, 5); }
   gataVestida(k, A / 2, 838, 730, D.puesta, tono);
@@ -572,10 +639,11 @@ function pintarPerchero(c, p) {
 }
 function abrirAjustes() {
   const sino = (k) => `<span class="sel"><button data-k="${k}" aria-pressed="${D[k]}">${D[k] ? 'ON' : 'OFF'}</button></span>`;
-  abrirHoja(t('ajustes'), `<div class="op"><b>${t('sonido')}</b>${sino('sonido')}</div><div class="op"><b>${t('musica')}</b>${sino('musica')}</div><div class="op"><b>${t('vibra')}</b>${sino('vibra')}</div><div class="op"><b>${t('idioma')}</b><span class="sel">${Object.keys(T).map((l) => `<button data-l="${l}" aria-pressed="${l === lang}">${T[l].lang}</button>`).join('')}</span></div><h3 style="margin-top:26px">${t('como')}</h3><ol class="reglas"><li>${t('r1')}</li><li>${t('r2')}</li><li>${t('r3')}</li></ol><button class="op" id="borra">${t('borrar')}</button>${window.OBRERO ? '' : `<a class="op" href="privacidad.html#${lang}">${t('privacidad')}</a><a class="op" href="licencias.html">${t('licencias')}</a>`}<p class="nota">${t('creditos')}</p>`);
-  hoja.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { D[b.dataset.k] = !D[b.dataset.k]; guardar(); S.sonar(D.sonido); S.musica(D.musica); abrirAjustes(); }; });
+  abrirHoja(t('ajustes'), `<div class="op"><b>${t('sonido')}</b>${sino('sonido')}</div><div class="op"><b>${t('musica')}</b><span class="sel">${['alegre', 'calma', 'no'].map((m) => `<button data-m="${m}" aria-pressed="${(D.musica ? D.estilo : 'no') === m}">${m === 'no' ? 'OFF' : t(m)}</button>`).join('')}</span></div><div class="op"><b>${t('vibra')}</b>${sino('vibra')}</div><div class="op"><b>${t('idioma')}</b><span class="sel">${Object.keys(T).map((l) => `<button data-l="${l}" aria-pressed="${l === lang}">${T[l].lang}</button>`).join('')}</span></div><h3 style="margin-top:26px">${t('como')}</h3><ol class="reglas"><li>${t('r1')}</li><li>${t('r2')}</li><li>${t('r3')}</li></ol><button class="op" id="borra">${t('borrar')}</button>${window.OBRERO ? '' : `<a class="op" href="privacidad.html#${lang}">${t('privacidad')}</a><a class="op" href="licencias.html">${t('licencias')}</a>`}<p class="nota">${t('creditos')}</p>`);
+  hoja.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { D[b.dataset.k] = !D[b.dataset.k]; guardar(); S.sonar(D.sonido); abrirAjustes(); }; });
+  hoja.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => { const m = b.dataset.m; D.musica = m !== 'no'; if (D.musica) D.estilo = m; guardar(); S.despertar(); S.musica(D.musica); S.ambiente(D.estilo); abrirAjustes(); }; });
   hoja.querySelectorAll('[data-l]').forEach((b) => { b.onclick = () => { lang = D.lang = b.dataset.l; document.documentElement.lang = lang; guardar(); abrirAjustes(); }; });
-  let s = 0; $('#borra', hoja).onclick = (e) => { if (!s++) { e.currentTarget.textContent = t('seguro'); return; } D = { ...VACIO, limpios: {}, dias: {}, vistos: {}, puesta: {}, lang }; guardar(); cerrarHoja(); pintarInicio(); };
+  let s = 0; $('#borra', hoja).onclick = (e) => { if (!s++) { e.currentTarget.textContent = t('seguro'); return; } D = { ...VACIO, limpios: {}, dias: {}, vistos: {}, puesta: {}, parches: {}, lang }; guardar(); cerrarHoja(); pintarInicio(); };
 }
 
 /** Botón Atrás de Android: cierra la hoja, luego vuelve al inicio, luego sale. */
@@ -584,7 +652,7 @@ if (CAP) { const A = CAP.registerPlugin('App'); A.addListener('backButton', () =
 
 addEventListener('resize', () => { medir(); if (titulo) titulo.extra = null; if (escena === 'juego' && !J.fin) pintarHud(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { S.roce(0, 0); S.dormir(); } });
-window.hebra = { vestir: () => abrirVestidor(), mano: false, punta: () => titulo.punta, aPantalla: (i, s) => aTela(punto(J.n.hilos[i], s)), get J() { return J; }, get D() { return D; }, jalar, deshacer, darPista, tic, ir: (i) => nuevo(nudoDe(i), { idx: i, entrada: false }), postal, sinFin: nudoSinFin, dia: jugarDia, loca: rondaLoca, get escena() { return escena; } };
+window.hebra = { mapa: abrirMapa, parches: abrirParches, vestir: () => abrirVestidor(), mano: false, punta: () => titulo.punta, aPantalla: (i, s) => aTela(punto(J.n.hilos[i], s)), get J() { return J; }, get D() { return D; }, jalar, deshacer, darPista, tic, ir: (i) => nuevo(nudoDe(i), { idx: i, entrada: false }), postal, sinFin: nudoSinFin, dia: jugarDia, loca: rondaLoca, get escena() { return escena; } };
 document.documentElement.lang = lang;
 document.fonts?.ready.then(() => { sucio = true; });
 pintarInicio(); requestAnimationFrame(cuadro);
