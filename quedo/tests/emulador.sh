@@ -15,6 +15,8 @@ adb shell dumpsys alarm | grep -c "$P" | tee pruebas/alarmas.txt || true
 adb shell am force-stop $P; abrir 9; paso volver 4-despues
 adb shell input keyevent 4; sleep 2; paso atras 5-atras
 paso compartir 6-compartir; sleep 3; foto 7-hoja-compartir
-adb logcat -d | grep -E "FATAL EXCEPTION|Uncaught" | tee pruebas/errores.txt || true
+# Cuentan los errores de la app y los que ella le cause al sistema, no los de otros programas del teléfono
+U=$(adb shell pm list packages -U $P | tr -d '\r' | sed -n "s/^package:$P uid://p"); test -n "$U"; echo "uid de la app: $U"
+{ adb logcat -d --uid="$U" | grep -E "FATAL EXCEPTION|Uncaught"; adb logcat -d | grep -E "Uncaught.*UID $U\b"; } | tee pruebas/errores.txt || true
 test ! -s pruebas/errores.txt
 test "$(grep -c 'TODO BIEN' pruebas/resultado.txt)" = 5
