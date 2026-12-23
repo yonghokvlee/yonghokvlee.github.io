@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, View } from 'react-native';
 import { useHayPremio, verPorPremio } from '../anuncios';
 import { pedirAvisos } from '../avisos';
+import { Papelitos } from '../Adornos';
 import { Chepe } from '../Chepe';
 import { DEPTOS } from '../data/deptos';
 import { Postal } from '../Postal';
@@ -57,5 +58,5 @@ export function Fiesta({ cola, datos, cambiar, seguir }: { cola: Festejo[]; dato
       {k ? <Calco id={k.id} lado={48} ganada /> : <Chepe cara="feliz" lado={48} />}
       <View style={{ flex: 1 }}><T testID="fiesta-otro" style={{ color: C.sol, fontFamily: F.fuerte, fontSize: 20, lineHeight: 27 }}>{k ? tr(k.nombre) : racha}</T>{k ? <T style={{ color: C.blanco, fontSize: 17, lineHeight: 23 }}>{tr('¡Calcomanía nueva!')}</T> : null}</View>
     </View>; })}</View> : null}
-  </Pantalla></View>;
+  </Pantalla><Papelitos /></View>;
 }

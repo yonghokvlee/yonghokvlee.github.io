@@ -12,6 +12,7 @@ import { conSemilla, numeroDe, semanaDe } from '../logic/reto';
 import type { Juego } from '../logic/juego';
 import { cargaHecha, retoHecho } from '../logic/hoy';
 import type { Destino } from './Inicio';
+import { pideCalma } from '../quieto';
 import { sonar } from '../sonido';
 import { C, F, RUTAS, TIENDA } from '../tema';
 import { Boton, Pantalla, T } from '../ui';
@@ -86,6 +87,11 @@ function Salta({ children }: { children: React.ReactNode }) {
   return <Animated.View style={{ backgroundColor: C.vino, borderRadius: 8, paddingHorizontal: 18, paddingVertical: 8, transform: [{ scale: x }] }}>{children}</Animated.View>;
 }
 
+/** Un cuadro que se vacía: la fila se recoge de un lado al otro, no se apaga de golpe. */
+function Vacia({ x, turno }: { x: Animated.Value; turno: number }) {
+  return <Animated.View style={{ flex: 1, backgroundColor: C.sol, transform: [{ scale: x.interpolate({ inputRange: [0, 0.35 + turno * 0.4, 0.6 + turno * 0.4, 1.01], outputRange: [1, 1, 0, 0] }) }] }} />;
+}
+
 function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, premiar }: { premio: boolean; premiar: (v: Viaje) => void; v: Viaje; modo: Modo; record: number; repartir: (g: number[], n: number) => number[] | null; guardar: (v: Viaje) => void; terminar: (v: Viaje) => void; salir: () => void }) {
   const m = useSafeAreaInsets(), { width, height } = useWindowDimensions();
   const lado = Math.floor(Math.min(width - 36, 460, height - m.top - m.bottom - 330) / LADO), chico = Math.min(26, Math.floor((Math.min(width, 496) - 40) / 3 / 5));
@@ -107,6 +113,7 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
     const gano = await verPorPremio(); setViendo(false);
     if (gano) { sonar('cabal'); premiar(cambiarBultos({ ...v, cambios: 1 })); }
   };
+  const [vacio] = useState(() => new Animated.Value(0));
   const ocupado = useRef(false), p = parada(v.pts), sig = PARADAS[p + 1], est = estrellasCarga(v.pts);
 
   const poner = (i: number, x: number, y: number) => {
@@ -121,8 +128,9 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
     if (!r.filas && !acabado(r.v)) return;
     // Un respiro para ver lo que se vació, o que ya no cabe nada.
     ocupado.current = true;
+    if (r.filas) { vacio.setValue(0); if (!pideCalma()) Animated.timing(vacio, { toValue: 1, duration: 420, useNativeDriver: true }).start(); }
     if (r.filas) setBrillo({ g: r.lleno, van: new Set(r.van), gana: r.gana, grito: grito(r.filas, r.v.combo, !r.v.g.some(Boolean)) });
-    setTimeout(seguir, r.filas ? (acabado(r.v) ? 900 : 380) : 700);
+    setTimeout(seguir, r.filas ? (acabado(r.v) ? 900 : 440) : 700);
   };
   /** El lugar libre más cercano, a menos de cuadro y medio. */
   const cerca = (pieza: number, fx: number, fy: number, tope: number) => {
@@ -181,8 +189,8 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
         <View ref={tablero} testID="tablero" accessible accessibilityLabel={tr('Parrilla de la camioneta')} onStartShouldSetResponder={() => elegido !== null} onResponderRelease={(x) => tocar(x.nativeEvent.pageX - origen.current.x, x.nativeEvent.pageY - origen.current.y)}
           onLayout={() => tablero.current?.measureInWindow((x, y) => { origen.current = { x, y }; })}
           style={{ width: lado * LADO, height: lado * LADO, flexDirection: 'row', flexWrap: 'wrap', backgroundColor: C.crema, borderRadius: 8, outlineWidth: 4, outlineColor: elegido !== null ? C.sol : C.hondo, outlineStyle: 'solid', marginVertical: 6 }}>
-          {g.map((c, i) => <View key={i} testID={iba.has(i) ? 'por-vaciar' : c ? 'lleno' : undefined} style={{ width: lado, height: lado, borderWidth: 0.5, borderColor: '#D8C394', backgroundColor: brillo?.van.has(i) || iba.has(i) ? C.sol : (Math.floor(i / LADO / 2) + Math.floor((i % LADO) / 2)) % 2 ? '#F7E9C6' : C.crema }}>
-            {c && !brillo?.van.has(i) ? <Cuadro color={c} lado={lado - 1} claro={iba.has(i)} /> : bajo.has(i) && forma !== null ? <Cuadro color={BULTOS[forma].color} lado={lado - 1} claro /> : null}
+          {g.map((c, i) => <View key={i} testID={iba.has(i) ? 'por-vaciar' : c ? 'lleno' : undefined} style={{ width: lado, height: lado, borderWidth: 0.5, borderColor: '#D8C394', backgroundColor: iba.has(i) ? C.sol : (Math.floor(i / LADO / 2) + Math.floor((i % LADO) / 2)) % 2 ? '#F7E9C6' : C.crema }}>
+            {brillo?.van.has(i) ? <Vacia x={vacio} turno={((i % LADO) + Math.floor(i / LADO)) / (LADO * 2 - 2)} /> : c ? <Cuadro color={c} lado={lado - 1} claro={iba.has(i)} /> : bajo.has(i) && forma !== null ? <Cuadro color={BULTOS[forma].color} lado={lado - 1} claro /> : null}
           </View>)}
           {brillo ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
             <Salta><T testID="gana" style={{ fontFamily: F.grande, fontSize: 28, lineHeight: 38, color: C.sol }}>{`${brillo.grito}+${brillo.gana}`}</T></Salta>

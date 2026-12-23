@@ -22,7 +22,7 @@ const exige = (k, ok, msg) => { if (!ok) fallos[k].push(msg); };
 
 const srv = await servir('dist');
 const nav = await chromium.launch();
-const ctx = await nav.newContext({ locale: 'es-GT', viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+const ctx = await nav.newContext({ locale: 'es-GT', viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, reducedMotion: 'reduce' });
 const p = await ctx.newPage();
 p.setDefaultTimeout(8000);
 const errores = [], externas = [];

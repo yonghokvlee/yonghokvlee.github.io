@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Camioneta } from '../Camioneta';
 import type { Datos } from '../guardado';
+import { Faja } from '../Adornos';
 import { Chepe } from '../Chepe';
 import { DEPTOS, POR_DEPTO, VIAJES } from '../data/deptos';
 import { tr } from '../idioma';
@@ -25,7 +26,7 @@ export function Inicio({ ir, datos }: { ir: (r: Destino) => void; datos: Datos }
   const { width, height } = useWindowDimensions();
   const m = useSafeAreaInsets();
   const bajo = height - m.top - m.bottom < 700, caja = Math.min(width - 32, 460);
-  const ancho = Math.min((caja - 12) / 2, (height - m.top - m.bottom - 440) / 2 / 0.43);
+  const ancho = Math.min((caja - 12) / 2, (height - m.top - m.bottom - 460) / 2 / 0.43);
   const [x] = useState(() => [0, 1, 2, 3].map(() => new Animated.Value(0)));
   const saliendo = useRef(false), quieto = useRef(false);
   useEffect(() => { let vivo = true; AccessibilityInfo.isReduceMotionEnabled().catch(() => false).then((r) => { if (vivo && r) quieto.current = true; }); return () => { vivo = false; }; }, []);
@@ -44,7 +45,7 @@ export function Inicio({ ir, datos }: { ir: (r: Destino) => void; datos: Datos }
   const toca = tareas.find((y) => !y.listo)?.id;
 
   return <View style={{ flex: 1, backgroundColor: C.sol }}>
-    <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: m.top + 6, paddingBottom: m.bottom + 14, alignItems: 'center' }}>
+    <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: m.top + 6, alignItems: 'center' }}>
       <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingLeft: 18, paddingRight: 8, minHeight: 48 }}>
         <T testID="racha-inicio" style={{ fontFamily: F.fuerte, fontSize: 19, lineHeight: 26 }}>{racha ? tr('Racha: {n}', { n: racha }) : ' '}</T>
         <Pressable accessibilityRole="button" accessibilityLabel={tr('Más')} testID="ayuda" onPress={() => { sonar('tic'); ir('ayuda'); }} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
@@ -79,6 +80,7 @@ export function Inicio({ ir, datos }: { ir: (r: Destino) => void; datos: Datos }
           </Pressable>;
         })}
       </View>
+      <View style={{ alignSelf: 'stretch', marginTop: 14, paddingBottom: m.bottom, backgroundColor: C.vino }}><Faja /></View>
     </ScrollView>
   </View>;
 }
