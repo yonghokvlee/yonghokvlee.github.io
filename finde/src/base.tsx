@@ -9,15 +9,15 @@ export function T({ style, ...p }: TextProps) {
   const e = StyleSheet.flatten([s.t, style])!;
   return <Text maxFontSizeMultiplier={1.4} {...p} style={HANGUL.test(plano(p.children)) ? { ...e, fontFamily: undefined, fontWeight: PESO[e.fontFamily ?? F.texto] } : e} />;
 }
-export function Ficha({ texto, activa, onPress, testID, ancho, claro }: { /** Sobre el color del día. */ claro?: boolean; texto: string; activa: boolean; onPress: () => void; testID?: string; /** Ancho mínimo, para que una cuadrícula quede pareja. */ ancho?: number }) {
-  return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ selected: activa }} aria-pressed={activa} onPress={onPress} style={({ pressed }) => [s.ficha, ancho ? { minWidth: ancho, paddingHorizontal: 8 } : null, activa && s.si, claro && s.fichaClara, claro && activa && { backgroundColor: C.blanco }, pressed && { opacity: 0.7 }]}>
+export function Ficha({ texto, activa, onPress, testID, ancho, claro, llama }: { /** En amarillo: es lo que hay que tocar. */ llama?: boolean; /** Sobre el color del día. */ claro?: boolean; texto: string; activa: boolean; onPress: () => void; testID?: string; /** Ancho mínimo, para que una cuadrícula quede pareja. */ ancho?: number }) {
+  return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ selected: activa }} aria-pressed={activa} onPress={onPress} style={({ pressed }) => [s.ficha, ancho ? { minWidth: ancho, paddingHorizontal: 8 } : null, activa && s.si, claro && s.fichaClara, llama && { backgroundColor: C.amarillo, borderColor: C.amarillo }, claro && activa && { backgroundColor: C.blanco }, pressed && { opacity: 0.7 }]}>
     <T numberOfLines={1} style={[s.fichaT, activa !== !!claro && { color: C.blanco }]}>{texto}</T>
   </Pressable>;
 }
 /** `fuerte`: la acción principal. `claro`: sobre el color del día. Sin ninguno: un enlace de texto. */
-export function Boton({ texto, onPress, fuerte, claro, testID, etiqueta }: { texto: string; onPress: () => void; fuerte?: boolean; claro?: boolean; testID?: string; etiqueta?: string }) {
+export function Boton({ texto, onPress, fuerte, claro, blanco, testID, etiqueta }: { /** Enlace sobre el color del día. */ blanco?: boolean; texto: string; onPress: () => void; fuerte?: boolean; claro?: boolean; testID?: string; etiqueta?: string }) {
   return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={etiqueta ?? texto} onPress={onPress} style={({ pressed }) => [s.boton, fuerte && { backgroundColor: claro ? C.amarillo : C.tinta, paddingHorizontal: 16, alignItems: 'center' }, pressed && { opacity: 0.7 }]}>
-    <T numberOfLines={1} style={[s.botonT, { color: !!fuerte === !!claro ? C.tinta : C.blanco }, !fuerte && s.enlace]}>{texto}</T>
+    <T numberOfLines={1} style={[s.botonT, { color: blanco ? C.blanco : !!fuerte === !!claro ? C.tinta : C.blanco }, !fuerte && s.enlace]}>{texto}</T>
   </Pressable>;
 }
 const TRAZO = { mandar: 'M4 20 l1.4 -4.2 A8.5 8.5 0 1 1 8.6 18.7 Z', guardar: 'M6 4 h12 v16 l-6 -4.5 L6 20 Z' };

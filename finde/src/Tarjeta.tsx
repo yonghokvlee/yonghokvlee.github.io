@@ -41,8 +41,8 @@ export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, f
     </Pressable>
     <View pointerEvents="none" style={hero ? [s.barrilete, chica && { right: -34, top: -16 }] : s.chico}>{hero ? <Vuelo clave={`${e.id}${fecha}`}><Barrilete semilla={e.id} cual={dibujoDe(e)} lado={chica ? 132 : 178} evitar={fondoDe(fecha)} /></Vuelo> : <Barrilete semilla={e.id} cual={dibujoDe(e)} lado={mini ? 48 : 56} />}</View>
     <View style={[s.acciones, hero ? { marginTop: 4 } : [s.pegadas, { marginLeft: margen }]]}>
-      {e.instagram ? <Boton claro={claro} testID={`insta-${e.id}`} fuerte={hero} texto="Instagram" etiqueta={`Instagram: ${e.lugar}`} onPress={() => abrir(e.instagram!)} /> : null}
-      <Boton claro={claro} testID={`fuente-${e.id}`} fuerte={hero && !e.instagram} texto={e.instagram ? t.fuente : t.original} etiqueta={`${t.original}: ${e.fuente.nombre}`} onPress={() => abrir(e.fuente.url)} />
+      {e.instagram ? <Boton claro={claro} testID={`insta-${e.id}`} fuerte={hero && !justo} texto={hero ? t.enInstagram : 'Instagram'} etiqueta={`Instagram: ${e.lugar}`} onPress={() => abrir(e.instagram!)} /> : null}
+      <Boton claro={claro} testID={`fuente-${e.id}`} fuerte={hero && !justo && !e.instagram} texto={e.instagram ? t.fuente : t.original} etiqueta={`${t.original}: ${e.fuente.nombre}`} onPress={() => abrir(e.fuente.url)} />
       <View style={{ flex: 1, marginLeft: -18 }} />
       <View style={s.iconos}><Icono cual="mandar" testID={`compartir-${e.id}`} etiqueta={`${t.compartir}: ${e.titulo[i]}`} color={tinta} onPress={() => abrir(`https://wa.me/?text=${encodeURIComponent(mensaje)}`)} />
       <Icono cual="guardar" testID={`guardar-${e.id}`} etiqueta={`${guardado ? t.quitar : t.guardar}: ${e.titulo[i]}`} color={hero ? C.blanco : C.tinta} lleno={guardado} onPress={alGuardar} /></View>

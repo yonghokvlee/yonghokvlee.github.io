@@ -5,9 +5,11 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { AppState, BackHandler, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Barrilete } from './src/Barrilete';
-import { Ajustes, IDIOMAS, textoEdad } from './src/Ajustes';
+import { Ajustes, textoEdad } from './src/Ajustes';
 import { Boton, Ficha, T } from './src/base';
 import { useAgenda, usePrefs } from './src/datos';
+import { Idiomas } from './src/Idiomas';
+import { Intro } from './src/Intro';
 import { Inicio3, Reto, Trivia } from './src/Diario';
 import { elegir, evaluar, MEMORIA, otroDia, semana, sorpresaDe, type Contexto, type Plan } from './src/elegir';
 import { anunciosDe, hoyGuate, periodoEn, proxima, sumar, type Evento } from './src/logica';
@@ -61,6 +63,7 @@ function Inicio() {
   }, [vista, fecha, base]);
   if (!prefs) return <View style={{ flex: 1, backgroundColor: C.blanco }} />;
   const i = prefs.idioma, t = TEXTOS[i], fondo = fondoDe(fecha);
+  if (prefs.paso < 0) return <View style={{ flex: 1 }} testID="listo"><StatusBar style="light" /><Intro paso={prefs.paso} ir={(paso) => cambiar({ paso })} fondo={fondo} i={i} alIdioma={(idioma) => cambiar({ idioma })} t={t} /></View>;
   const hecho = prefs.hechos.includes(hoy) ? prefs.hechos : [...prefs.hechos, hoy];
   const ir = (v: Vista) => { setVista(v); setAbierto(''); setNueva(false); };
   const fueron = (e: Evento) => cambiar({ sellos: [...prefs.sellos, e.id], hechos: hecho, tejido: [...prefs.tejido, `${e.id}|${dibujoDe(e)}`] });
@@ -84,7 +87,7 @@ function Inicio() {
     <StatusBar style="light" />
     <View testID="cabeza" style={[s.cabeza, { paddingTop: m.top, backgroundColor: fondo }]}><View style={[s.ancho, s.fila, { flexWrap: 'wrap' }]}>
       <T role="heading" numberOfLines={1} maxFontSizeMultiplier={1} style={s.marca}>Finde Peque</T>
-      <View style={{ flexDirection: 'row' }}>{(['es', 'en', 'ko'] as const).map((x) => <Pressable key={x} testID={`idioma-${x}`} accessibilityRole="button" accessibilityLabel={IDIOMAS[x]} accessibilityState={{ selected: x === i }} aria-pressed={x === i} onPress={() => cambiar({ idioma: x })} style={s.idioma}><T maxFontSizeMultiplier={1.3} style={{ fontSize: 14, color: C.blanco, textDecorationLine: x === i ? 'underline' : 'none', fontFamily: x === i ? F.fuerte : F.texto }}>{IDIOMAS[x]}</T></Pressable>)}</View>
+      <Idiomas i={i} alElegir={(idioma) => cambiar({ idioma })} />
     </View></View>
     <ScrollView key={vista} contentContainerStyle={{ paddingBottom: 28, alignItems: 'center' }}><View style={[s.ancho, { paddingHorizontal: 16 }]}>
       {vista === 'guardados' ? <View>
@@ -102,11 +105,11 @@ function Inicio() {
         <Trivia hoy={hoy} edad={prefs.edad} dada={prefs.trivia} aciertos={prefs.aciertos} alResponder={(op, bien) => cambiar({ trivia: { dia: hoy, op }, aciertos: prefs.aciertos + +bien })} i={i} t={t} />
       </View> : <View>
         <View testID="campo" style={[s.campo, { backgroundColor: fondo }]}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.dias}>
+        {prefs.paso < 3 ? <T role="heading" testID="lema" style={s.lema}>{t.lema}</T> : <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.dias}>
           {Array.from({ length: 10 }, (_, n) => sumar(hoy, n)).map((f, n) => { const si = f === fecha; return <Pressable key={f} testID={`dia-${f}`} accessibilityRole="button" accessibilityLabel={`${nombreDia(f, i)}, ${fechaCorta(f, i)}`} accessibilityState={{ selected: si }} aria-pressed={si} onPress={() => setElegida(f)} style={[s.dia, si && { borderBottomColor: C.amarillo }]}>
             <T style={s.diaT}>{n === 0 ? t.hoy : inicial(f, i)}</T><T style={[s.diaN, si && { color: C.blanco }]}>{+f.slice(8)}</T>
           </Pressable>; })}
-        </ScrollView>
+        </ScrollView>}
         {prefs.paso > 2 ? <View style={[s.fila, { gap: 6 }]}>
           <Pressable testID="perfil" accessibilityRole="button" accessibilityLabel={t.personalizar} onPress={() => setAjustes(true)} style={s.perfil}><T numberOfLines={2} style={{ fontFamily: F.medio, fontSize: 14, lineHeight: 18, color: C.blanco, textDecorationLine: 'underline' }}>{perfil || t.tuPeque}</T></Pressable>
           <Ficha claro testID="gratis" texto={t.gratis} activa={prefs.gratis} onPress={() => cambiar({ gratis: !prefs.gratis })} />
@@ -160,8 +163,8 @@ const s = StyleSheet.create({
   cabeza: { paddingHorizontal: 16, alignItems: 'center' },
   fila: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   marca: { fontFamily: F.fuerte, fontSize: 20, lineHeight: 44, letterSpacing: -0.4, color: C.blanco },
-  idioma: { minHeight: 44, minWidth: 44, marginLeft: 10, alignItems: 'center', justifyContent: 'center' },
   campo: { marginHorizontal: -16, paddingHorizontal: 16, overflow: 'hidden' },
+  lema: { fontFamily: F.fuerte, fontSize: 20, lineHeight: 26, letterSpacing: -0.4, color: C.blanco, marginTop: 6, marginBottom: 10 },
   sobre: { fontFamily: F.medio, fontSize: 16, lineHeight: 22, color: C.blanco, marginTop: 4 },
   dias: { gap: 4, paddingTop: 0, paddingBottom: 6 },
   dia: { width: 46, height: 48, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'transparent' },

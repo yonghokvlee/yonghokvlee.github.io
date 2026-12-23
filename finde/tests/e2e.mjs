@@ -6,7 +6,7 @@ import { servir } from '../scripts/servidor.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 mkdirSync('pruebas', { recursive: true });
 const srv = await servir('dist'), nav = await chromium.launch(), agenda = JSON.parse(readFileSync('datos/eventos.json', 'utf8'));
-const abrir = async ({ fecha = '2026-12-26T09:00:00-06:00', remoto = null, escala = 1, prefs, reloj = false } = {}) => {
+const abrir = async ({ fecha = '2026-12-26T09:00:00-06:00', remoto = null, escala = 1, prefs = { paso: 0 }, reloj = false } = {}) => {
   const c = await nav.newContext({ reducedMotion: 'reduce', viewport: { width: 360, height: 740 }, deviceScaleFactor: escala }), errores = [], salio = [];
   await c.route((u) => u.hostname !== '127.0.0.1', (r) => {
     const u = r.request().url();
@@ -38,9 +38,9 @@ const casos = {
     await p.getByTestId('cerrar-ajustes').click(); await p.reload(); await p.getByTestId('listo').waitFor(); assert.match(await p.getByTestId('perfil').innerText(), /3 años · Z10/);
   },
   async 'guardar un plan y verlo en guardados'() { const { p } = await abrir(); const id = (await picks(p))[0]; await p.getByTestId(`guardar-${id}`).click(); await p.reload(); await p.getByTestId('guardados').click(); assert.equal(await p.getByTestId(`evento-${id}`).count(), 1); },
-  async 'cambiar de día cambia los planes'() { const { p } = await abrir(); const a = await picks(p); await p.getByTestId('dia-2026-12-27').click(); const b = await picks(p); assert.notDeepEqual(a, b); assert.ok(b.includes('cayaland-galletas-1227')); },
+  async 'cambiar de día cambia los planes'() { const { p } = await abrir({ prefs: { idioma: 'es', edad: 4, zona: 'Zona 10', paso: 3 } }); const a = await picks(p); await p.getByTestId('dia-2026-12-27').click(); const b = await picks(p); assert.notDeepEqual(a, b); assert.ok(b.includes('cayaland-galletas-1227')); },
   async 'de noche muestra el plan de mañana, y a la mañana siguiente es el mismo'() {
-    const { p } = await abrir({ fecha: '2026-12-27T20:00:00-06:00' }), ids = () => p.locator('[data-testid^="pick-"]').evaluateAll((x) => x.map((y) => y.dataset.testid));
+    const { p } = await abrir({ fecha: '2026-12-27T20:00:00-06:00', prefs: { idioma: 'es', edad: 4, zona: 'Zona 10', paso: 3 } }), ids = () => p.locator('[data-testid^="pick-"]').evaluateAll((x) => x.map((y) => y.dataset.testid));
     assert.equal(await p.getByTestId('dia-2026-12-28').getAttribute('aria-pressed'), 'true'); const noche = await ids(); assert.equal(noche.length, 3); assert.equal(await p.getByTestId('manana').count(), 0);
     await p.waitForTimeout(300); await p.clock.setFixedTime(new Date('2026-12-28T08:00:00-06:00')); await p.reload(); await p.getByTestId('listo').waitFor(); assert.deepEqual(await ids(), noche);
   },
@@ -63,6 +63,14 @@ const casos = {
     const [n] = await Promise.all([c.waitForEvent('page'), p.getByTestId(`fuente-${ids[0]}`).click()]); await n.waitForLoadState(); assert.ok(salio.includes(agenda.eventos.find((e) => e.id === ids[0]).fuente.url));
   },
   async 'la semana se abre solo si la persona lo pide'() { const { p } = await abrir({ escala: 2 }); assert.equal(await p.locator('[data-testid^="semana-"]').count(), 0); await p.getByTestId('ver-semana').click(); await p.getByTestId('compartir-semana').scrollIntoViewIfNeeded(); assert.ok(await p.locator('[data-testid^="semana-"]').count() >= 5); await p.screenshot({ path: 'pruebas/semana.png' }); },
+  async 'al abrir por primera vez dice para qué es y pide una sola cosa'() { const { p } = await abrir({ escala: 2 }); assert.match(await p.getByTestId('lema').innerText(), /dónde llevar a tu peque/); assert.equal(await p.locator('[data-testid^="dia-"]').count(), 0); await p.screenshot({ path: 'pruebas/primera.png' }); await p.getByTestId('omitir').click(); assert.equal(await p.getByTestId('lema').count(), 0); assert.ok(await p.locator('[data-testid^="dia-"]').count()); },
+  async 'la primera vez se presenta en dos pantallas y no vuelve a salir'() {
+    const { p, errores } = await abrir({ prefs: null, escala: 2 }); await p.getByTestId('intro').waitFor(); assert.equal((await picks(p)).length, 0); await p.screenshot({ path: 'pruebas/intro-1.png' });
+    await p.getByTestId('intro-sigue').click(); await p.screenshot({ path: 'pruebas/intro-2.png' }); await p.getByTestId('intro-sigue').click(); assert.equal(await p.getByTestId('intro').count(), 0); await p.getByTestId('p-edad-3').waitFor();
+    await p.reload(); await p.getByTestId('listo').waitFor(); assert.equal(await p.getByTestId('intro').count(), 0); assert.deepEqual(errores, []);
+  },
+  async 'la presentación se puede saltar'() { const { p } = await abrir({ prefs: null }); await p.getByTestId('intro-saltar').click(); assert.equal((await picks(p)).length, 3); },
+  async 'las licencias completas se leen sin salir de la app'() { const { p, salio } = await abrir({ prefs: { idioma: 'es', edad: 4, zona: 'Zona 10', paso: 3 } }); await p.getByTestId('perfil').click(); await p.getByTestId('licencias').click(); await p.getByText('SIL OPEN FONT LICENSE').first().waitFor({ state: 'attached' }); await p.getByTestId('volver-licencias').click(); await p.getByTestId('cerrar-ajustes').click(); assert.deepEqual(salio, []); },
   async 'los ajustes enlazan la política de privacidad'() { const { p, salio } = await abrir({ prefs: { idioma: 'es', edad: 4, zona: 'Zona 10', paso: 3 } }); await p.getByTestId('perfil').click(); const [q] = await Promise.all([p.context().waitForEvent('page'), p.getByTestId('privacidad').click()]); await q.waitForLoadState(); assert.ok(salio.some((u) => u.endsWith('/finde/privacidad.html'))); },
   async 'al lanzar no hay ningún anuncio'() { const { p } = await abrir(); assert.equal(await p.locator('[data-testid^="anuncio-"]').count(), 0); assert.ok(!/Anuncio/.test(await p.getByTestId('listo').innerText())); },
   async 'el juego del día suma a la racha y se guarda'() { const { p } = await abrir({ escala: 2 }); await p.getByTestId('ver-casa').click(); assert.equal(await p.getByTestId('racha').count(), 0); await p.getByTestId('hacer-reto').click(); await p.reload(); await p.getByTestId('ir-casa').click(); await p.getByTestId('reto-hecho').waitFor(); assert.match(await p.getByTestId('racha').innerText(), /^1 día seguido$/); await p.getByTestId('reto').scrollIntoViewIfNeeded(); await p.screenshot({ path: 'pruebas/reto.png' }); },

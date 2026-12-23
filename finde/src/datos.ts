@@ -8,7 +8,7 @@ import { leerAgenda, type Agenda, type Idioma } from './logica';
 
 const K_AGENDA = 'finde:agenda', K_PREFS = 'finde:prefs';
 export type Prefs = Perfil & { idioma: Idioma; guardados: string[]; vistos: Record<string, string[]>; /** Días con el juego de casa hecho o un paseo. */ hechos: string[]; /** Lugares visitados. */ sellos: string[]; /** Figuras del tejido de la familia, en orden: «día o lugar|dibujo». */ tejido: string[]; /** Preguntas iniciales ya contestadas: 0 edad, 1 zona, 2 siesta, 3 listo. */ paso: number; /** Última pregunta del día contestada: fecha y opción. */ trivia: { dia: string; op: number } | null; /** Cuántas llevan bien. */ aciertos: number };
-const INICIAL: Prefs = { idioma: 'es', edad: null, zona: null, siesta: null, gratis: false, guardados: [], vistos: {}, hechos: [], sellos: [], tejido: [], paso: 0, trivia: null, aciertos: 0 };
+const INICIAL: Prefs = { idioma: 'es', edad: null, zona: null, siesta: null, gratis: false, guardados: [], vistos: {}, hechos: [], sellos: [], tejido: [], paso: -2, trivia: null, aciertos: 0 };
 const lista = (x: unknown): string[] => (Array.isArray(x) ? x.filter((g): g is string => typeof g === 'string') : []);
 const base = leerAgenda(incluida)!;
 const json = async (k: string) => { try { return JSON.parse((await AsyncStorage.getItem(k)) ?? 'null'); } catch { return null; } };
@@ -45,7 +45,7 @@ export function usePrefs() {
       gratis: x?.gratis === true,
       vistos: x?.vistos && typeof x.vistos === 'object' ? Object.fromEntries(Object.entries(x.vistos).filter((v): v is [string, string[]] => Array.isArray(v[1]))) : {},
       guardados: lista(x?.guardados), hechos: lista(x?.hechos), sellos: lista(x?.sellos), tejido: lista(x?.tejido),
-      paso: typeof x?.paso === 'number' ? x.paso : typeof x?.edad === 'number' || x?.zona ? 3 : 0,
+      paso: typeof x?.paso === 'number' ? x.paso : typeof x?.edad === 'number' || x?.zona ? 3 : INICIAL.paso,
       trivia: typeof x?.trivia?.dia === 'string' && typeof x.trivia.op === 'number' ? x.trivia : null, aciertos: typeof x?.aciertos === 'number' ? x.aciertos : 0,
     }));
   }, []);

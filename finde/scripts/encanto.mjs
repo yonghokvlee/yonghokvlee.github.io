@@ -56,6 +56,7 @@ const uno = async (p, n) => {
     const f = new Date(Date.parse(p.dia) + d * 864e5).toISOString().slice(0, 10), finde = [0, 6].includes(new Date(f).getUTCDay());
     await g.clock.setFixedTime(new Date(`${f}T${process.env.HORA ?? '09:00'}:00-06:00`)); await g.goto(srv.url); await g.getByTestId('listo').waitFor(); await g.waitForTimeout(120);
     gastado += reloj; reloj = 0; const antes = leido.size, hizo = [];
+    if (await hay('intro')) for (let k = 0; k < 2; k++) { await leer('[data-testid="intro"]'); await tocar('intro-sigue'); }
     const guiado = d === 0 && await hay(`p-edad-${p.edad}`);
     if (guiado) { // la app pregunta de entrada: contesta y mira los planes
       await leer('[data-testid="inicio3"]'); await tocar(`p-edad-${p.edad}`); await leer('[data-testid="inicio3"]'); await tocar(`p-zona-${p.zona}`);
