@@ -3,9 +3,9 @@ import * as E from "../www/engine.js";
 import { CORE, randomFamily } from "./personas.mjs";
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // 모두 추정값입니다. b0는 "일반 앱"의 4주차 주 4일 이상 비율이 EDL 앱 연구의 24%(25명 중 6명)에 가깝도록 맞춥니다.
-export const TH = { b0: .4, habit: 1.5, use: 1.6, ease: .8, quit: .012, crisis: .012, remind: .7, remindDecay: 7, anchor: .55, chaos: 1.6, noise: .8, gain: .075, sign: .045, refuse: .06, bored: .05, habUp: .13, habDown: .9, micro: .5, other: .2, matFail: .04 };
-export const APP = { engine: true, anchor: true, micro: true, signs: true, why: true, audio: true, rounds: true, proof: true, check: true, chain: true, share: true, back: true, tryFirst: true };
-export const GENERIC = { engine: false, anchor: false, micro: false, signs: false, why: false, audio: false, rounds: false, proof: false, check: false, chain: false, share: false, back: false, tryFirst: false };
+export const TH = { b0: .4, habit: 1.5, use: 1.6, ease: .8, quit: .012, crisis: .012, remind: .7, remindDecay: 7, anchor: .55, chaos: 1.6, noise: .8, gain: .075, sign: .045, refuse: .06, bored: .05, habUp: .13, habDown: .9, micro: .5, other: .2, matFail: .04, appeal: .8, novel: .035, dull: .05, lead: .12 };
+export const APP = { engine: true, anchor: true, micro: true, signs: true, why: true, audio: true, rounds: true, proof: true, check: true, chain: true, share: true, back: true, tryFirst: true, reward: true, short: true };
+export const GENERIC = { engine: false, anchor: false, micro: false, signs: false, why: false, audio: false, rounds: false, proof: false, check: false, chain: false, share: false, back: false, tryFirst: false, reward: false, short: false };
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sig = x => 1 / (1 + Math.exp(-x));
 // La primera vez la app solo pregunta edad, meta y seguridad. FULL = el inicio largo de antes, para comparar.
 export const FULL = p => ({ ageM: p.ageM, cond: p.cond, start: { ...p.said, sen: Math.max(1, Math.round((p.said.len + p.said.aba) / 2)) }, prio: p.prio, flags: p.flags, mats: p.mats, min: p.min, likes: [] });
@@ -23,7 +23,7 @@ const observe = (p, k, R) => R() < .7 ? p.truth[k] : Math.max(1, Math.min(3, p.t
 export function simulate(p, seed, { app = APP, W = E.W, th = TH, days = 28, ad = AD.fin, setup = child } = {}) {
   const Q = rng(seed ^ 0x5bd1); let pen = 0, ads = 0;
   const R = rng(seed), G = () => Math.sqrt(-2 * Math.log(R() + 1e-9)) * Math.cos(6.283 * R()), c = setup(p), log = [], T0 = 20000;
-  let out = 0, gone = false, H = .1, U = cl(.5 - p.skeptic * .3 + G() * .07), Z = cl(.55 - (1 - p.lit) * .3 + G() * .07);
+  let out = 0, gone = false, H = .1, U = cl(.5 - p.skeptic * .3 + G() * .07), Z = cl(.55 - (1 - p.lit) * .3 + G() * .07), L = cl(.5 - p.skeptic * .12 + G() * .07), L7 = null;
   const act = Array(days).fill(0), opened = Array(days).fill(0), mins = [], mains = []; let aha = null;
   if (app.tryFirst && R() < .7) { const resp = R() < .8; U = cl(U + (resp ? .17 : .02)); Z = cl(Z + .12); }
   for (let d = 0; d < days; d++) {
@@ -31,9 +31,10 @@ export function simulate(p, seed, { app = APP, W = E.W, th = TH, days = 28, ad =
     if (d > 0 && R() < th.quit * (1.8 - 1.2 * U) * (.6 + p.chaos)) gone = true;
     if (d > 0 && R() < th.crisis * (.5 + p.chaos)) out = 3 + Math.floor(R() * 5);
     pen *= .7;
+    if (d === 7) L7 = L;
     if (gone) { H *= th.habDown; continue; }
     if (out > 0) { out--; if (app.share && R() < th.other) { act[d] = 1; opened[d] = 1; mins.push(p.min * .8 + 1); mains.push({ d }); } else H *= th.habDown; continue; }
-    const x = th.b0 + th.habit * H + th.use * (U - .5) + th.ease * (Z - .5) + th.remind * Math.exp(-d / th.remindDecay) + (app.anchor ? th.anchor : 0) - pen - th.chaos * (p.chaos - .4) + G() * th.noise + (app.back && d > 3 && !act[d - 1] && !act[d - 2] && !act[d - 3] ? .4 : 0);
+    const x = th.b0 + th.habit * H + th.use * (U - .5) + th.ease * (Z - .5) + th.appeal * (L - .5) + th.remind * Math.exp(-d / th.remindDecay) + (app.anchor ? th.anchor : 0) - pen - th.chaos * (p.chaos - .4) + G() * th.noise + (app.back && d > 3 && !act[d - 1] && !act[d - 2] && !act[d - 3] ? .4 : 0);
     if (d > 0 && R() > sig(x)) { H *= th.habDown; continue; }
     opened[d] = 1;
     const on = Q() < ONLINE, show = n => { ads += n; pen += n * ad.cost; };
@@ -45,33 +46,35 @@ export function simulate(p, seed, { app = APP, W = E.W, th = TH, days = 28, ad =
     const time = p.min * Math.exp(G() * .35 - p.chaos * .25), lacks = a.mats.some(m => (!E.BASIC.includes(m) && !p.mats.includes(m)) || R() < th.matFail), late = a.min > time * 1.25;
     let r = null, micro = false;
     if (!lacks && !late && E.safe(a, c) && R() < .95) r = outcome(p, a, R);
-    else if (app.micro && R() < th.micro + (app.back ? .12 : 0) + .3 * U) { r = Math.max(1, outcome(p, a, R)); micro = true; }
-    if (r == null) { H *= .96; U = cl(U - .03); Z = cl(Z - .05); if (d === 0) aha = [Z, U]; continue; }
+    else if (app.micro && R() < th.micro + (app.back ? .12 : 0) + (app.short && E.shortDay(log, T0 + d) ? th.lead : 0) + .3 * U) { r = Math.max(1, outcome(p, a, R)); micro = true; }
+    if (r == null) { H *= .96; U = cl(U - .03); Z = cl(Z - .05); L = cl(L - .04); if (d === 0) aha = [Z, U]; continue; }
     act[d] = 1; H = cl(H + th.habUp * (1 - H));
     const signs = r === 0 ? 0 : R() < (r === 1 ? .55 : .85) ? 1 : 0, rep = log.filter(e => e.id === a.id && e.d > T0 + d - 7).length;
     U = cl(U + (r >= 2 ? th.gain : r === 1 ? th.gain * .35 : -th.refuse) * (r > 0 ? 1 - U * .6 : 1) + (app.signs && signs ? th.sign : 0) + (app.why && d < 7 ? .02 : 0) - (rep > 1 ? th.bored : 0));
     Z = cl(Z + (r >= 2 ? .06 : r === 1 ? .015 : -.03) + (a.mats.length ? 0 : .02) + (app.audio && p.lit < .6 ? .04 : 0));
+    // 매력: 새 놀이, 아이가 즐긴 날, 눈에 보이는 보상이 올리고 반복이 내린다(모두 가정).
+    L = cl(L + ((rep ? -th.dull * rep : th.novel) + (r >= 2 ? .04 : r === 1 ? .01 : -.05) + (app.reward && !micro ? .015 + ([3, 7, 14, 21].includes(log.length + 1) ? .05 : 0) : 0)) * (1 - L * .55));
     if (d === 0) { if (app.proof) U = cl(U + .06 + .14 * p.skeptic * (r === 0 ? .4 : 1)); U = cl(U + (app.why ? .08 : 0) + (r >= 2 ? .08 : 0)); Z = cl(Z + .08 + (a.min <= 5 ? .05 : 0) + (r >= 2 ? .06 : 0)); aha = [Z, U]; }
     // 체류시간: 읽기 + 함께 노는 시간(타이머) + 기록 + 그날의 팁
     if (app.proof && (d === 10 || d === 17 || d === 24)) U = cl(U + .03);
-    const round = app.rounds && !micro && r >= 1 && time > a.min * 1.3 && R() < .3 + .4 * U, play = micro ? 2 : a.min * (.75 + R() * .5) * (round ? 1.6 : 1), read = (micro ? .5 : 1.6) / Math.max(.5, p.lit), extra = !micro && r > 0 && time > play + (app.chain ? 2 : 5) && R() < (app.chain ? .4 : .25) + .4 * U ? 5 : 0;
+    const round = app.rounds && !micro && r >= 1 && time > a.min * 1.3 && R() < .15 + .2 * U, play = micro ? 2 : a.min * (.75 + R() * .5) * (round ? 1.6 : 1), read = (micro ? .5 : 1.6) / Math.max(.5, p.lit), extra = !micro && r > 0 && time > play + (app.chain ? 2 : 5) && R() < (app.chain ? .4 : .25) + .4 * U ? 5 : 0;
     if (on && ad?.at === "cada") show(1 + (extra ? 1 : 0));
     if (on && ad?.at === "fin" && r > 0 && !micro && act.slice(0, d + 1).reduce((x, y) => x + y, 0) >= 3) show(1);
     mins.push(play + read + 1.1 + (R() < .4 ? .5 : 0) + extra);
-    log.push({ d: T0 + d, id: a.id, r, main: true, min: play });
+    log.push({ d: T0 + d, id: a.id, r, main: true, min: Math.round(play), ...(micro ? { micro: 1 } : {}) });
     if (app.check && app.engine) { const k = E.checkDue(c, log, T0 + d); if (k && R() < .8) log.push({ d: T0 + d, chk: k, lv: observe(p, k, R) }); }
-    if (app.engine && extra) { const e = E.planDay(c, log.slice(0, -1), T0 + d, W).extra[0]; if (e) log.push({ d: T0 + d, id: e, r: outcome(p, E.BY[e], R) }); }
+    if (app.engine && extra) { const e = E.planDay(c, log.slice(0, -1), T0 + d, W).extra[0]; if (e) log.push({ d: T0 + d, id: e, r: outcome(p, E.BY[e], R), min: E.BY[e].min }); }
   }
   const rate = v => cl(Math.round(1 + 4 * (v * 1.12) + G() * .35), 1, 5);
   const w4 = act.slice(21, 28).reduce((x, y) => x + y, 0), op = opened.reduce((x, y) => x + y, 0), ac = act.reduce((x, y) => x + y, 0);
   mins.sort((x, y) => x - y);
-  return { ads, w4, op, ac, ease: rate(aha[0]), use: rate(aha[1]), med: mins.length ? mins[mins.length >> 1] : 0, log, mains, steps: E.steps(c, log, W), H, U, Z };
+  return { ads, w4, op, ac, ease: rate(aha[0]), use: rate(aha[1]), like: rate(L7 ?? L), med: mins.length ? mins[mins.length >> 1] : 0, log, mains, steps: E.steps(c, log, W), H, U, Z };
 }
 const pct1 = x => (x * 100).toFixed(1) + "%";
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 export function summary(rs) {
   const m = rs.map(r => r.med).filter(Boolean).sort((a, b) => a - b);
-  return { ads: mean(rs.map(r => r.ads)), w4: mean(rs.map(r => r.w4 >= 4)), days: mean(rs.map(r => r.ac)), done: rs.reduce((n, r) => n + r.ac, 0) / rs.reduce((n, r) => n + r.op, 0), ease: mean(rs.map(r => r.ease >= 4)), use: mean(rs.map(r => r.use >= 4)), both: mean(rs.map(r => r.ease >= 4 && r.use >= 4)), min: m[m.length >> 1] };
+  return { ads: mean(rs.map(r => r.ads)), w4: mean(rs.map(r => r.w4 >= 4)), days: mean(rs.map(r => r.ac)), done: rs.reduce((n, r) => n + r.ac, 0) / rs.reduce((n, r) => n + r.op, 0), ease: mean(rs.map(r => r.ease >= 4)), use: mean(rs.map(r => r.use >= 4)), like: mean(rs.map(r => r.like >= 4)), both: mean(rs.map(r => r.ease >= 4 && r.use >= 4)), min: m[m.length >> 1] };
 }
 export const run = (ps, reps, o = {}, s0 = 1) => { const out = []; ps.forEach((p, i) => { for (let k = 0; k < reps; k++) out.push(simulate(p, s0 + i * 7919 + k * 104729, o)); }); return out; };
 export const population = (n, seed) => { const R = rng(seed); return Array.from({ length: n }, (_, i) => randomFamily(R, i)); };
@@ -104,7 +107,7 @@ export function engineCheck(ps, { W = E.W, days = 28, seeds = 5, setup = child }
 if (process.argv[1]?.endsWith("sim.mjs")) {
   if (process.argv[2] === "inicio") { for (const [n, s] of [["inicio largo", FULL], ["tres preguntas", child]]) { console.log(n, JSON.stringify(summary(run(CORE, 200, { setup: s })))); console.log(JSON.stringify(engineCheck(CORE, { seeds: 20, setup: s }))); } process.exit(); }
   const f = s => Object.entries(s).map(([k, v]) => `${k} ${typeof v === "number" ? +v.toFixed(2) : JSON.stringify(v)}`).join("  "), pop = population(1000, 42);
-  console.log("일반 앱   ", f(summary(run(pop, 3, { app: GENERIC })))); console.log("Pasito    ", f(summary(run(pop, 3)))); console.log("핵심 20명 ", f(summary(run(CORE, 200))));
+  console.log("일반 앱   ", f(summary(run(pop, 3, { app: GENERIC })))); console.log("Pasito    ", f(summary(run(pop, 3)))); console.log("핵심 32명 ", f(summary(run(CORE, 200))));
   for (const k of Object.keys(APP)) if (process.argv[2] === "quitar") console.log("빼면", k.padEnd(9), f(summary(run(pop, 2, { app: { ...APP, [k]: false } }))));
   console.log("엔진 핵심 ", f(engineCheck(CORE, { seeds: 20 }))); console.log("엔진 2000 ", f({ ...engineCheck(population(2000, 7), { seeds: 1 }), bad: 0 }));
   if (process.argv[2] === "anuncios") for (const k of [1, 2, 4]) for (const [n, a] of [["없음", null], ["마칠 때 1회", AD.fin], ["활동마다", AD.cada], ["열 때", AD.antes]]) { const x = summary(run(pop, 3, { ad: a && { ...a, cost: a.cost * k } })); console.log(`비용×${k}`, n.padEnd(8), `W4 ${pct1(x.w4)}  28일 활동일 ${x.days.toFixed(1)}  가족당 광고 ${x.ads.toFixed(1)}회/28일`); }

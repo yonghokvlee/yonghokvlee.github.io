@@ -61,3 +61,6 @@ a{color:var(--aba)}.tel{display:inline-flex;align-items:center;min-height:44px;f
 .still .pop{animation:none!important}
 @media (prefers-reduced-motion:no-preference){.pop{animation:p .35s cubic-bezier(.2,.8,.3,1)}@keyframes p{from{transform:translateY(10px);opacity:0}}}
 .hero .facts{margin-bottom:16px}.alt .e{margin-right:10px}
+
+@keyframes tejer{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@media (prefers-reduced-motion:no-preference){.grow .weave{animation:tejer .9s ease-out both}}

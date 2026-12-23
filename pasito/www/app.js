@@ -41,6 +41,7 @@ function weave(max = 14) {
 const LV = ["len", "soc", "aba", "mot", "auto"];
 const LVI = { len: ["😢", "💬", "🗨️"], soc: ["🧍", "🤝", "👫"], aba: ["🙃", "👀", "🦋"], mot: ["✊", "🖍️", "✏️"], auto: ["🤲", "🌱", "⭐"] };
 const FL = { mouth: "👄", nowalk: "🦽", nohands: "✋", nohear: "👂", nosee: "👓", seizure: "⚡", noise: "🔊", touch: "🖐️", lost: "⚠️" };
+const MILE = [3, 7, 14, 21, 30, 50, 75, 100, 150, 200];
 const ASK = ["mouth", "nowalk", "nohands", "nohear", "nosee", "seizure", "lost"]; // lo que cambia la seguridad se pregunta siempre
 const SETUP = ["age", "prio", "flags"], DETAIL = ["age", "cond", ...LV.map(k => "l_" + k), "prio", "flags", "mats", "min"];
 const flow = () => ui.full ? DETAIL : SETUP;
@@ -83,14 +84,15 @@ const V = {
     const vp = S.birth ? vacPlan(S.birth, S.vac || [], today()).find(v => v.st === "next") : null;
     if (vp && vp.d - today() <= 14) h += `<div style="margin-bottom:12px">${b("vac", `<span class="e">💉</span><span class="g"><b>${t("vac_near", { d: dayLong(vp.d) })}</b></span>`, "row", 'style="background:#DDE1F3"')}</div>`;
     if (done) {
-      h += `<div class="stack"><h1>${t("done_today")}</h1>${weave(7)}<p>${t("week_sum", { d: E.stats(S.log, today()).weekDays })}</p>${oneAsk()}`;
+      h += `<div class="stack"><h1>${t("done_today")}</h1><div class="grow">${weave(7)}</div>${MILE.includes(l.length) ? `<p class="note"><b>🎉 ${t("mile", { n: l.length })}</b></p>` : ""}<p>${t("week_sum", { d: E.stats(S.log, today()).weekDays })}</p>${oneAsk()}`;
       const nx = last.r > 0 && !last.micro && p.extra.map(i => E.BY[i]).find(q => !l.some(e => e.d === today() && e.id === q.id));
       return h + (nx ? b("act:" + nx.id + ":0", `<span class="e">${nx.icon}</span>${t("more_go", { a: txt(nx)[0] })}`, "alt") : "") + "</div>";
     }
+    const sh = E.shortDay(S.log, today());
     if (l.length && today() - last.d >= 3) h += `<div class="note" style="margin-bottom:12px"><h2>${t("back_h")}</h2><p>${t("back_t")}</p></div>`;
     h += `<article class="hero" style="--c:var(--${a.area})">${band(a.area)}<div class="in"><div class="ico">${a.icon}</div><h1>${x[0]}</h1>
-      <div class="facts"><span>${a.min} ${t("minu")}</span><span>${a.mats.length ? a.mats.map(m => MAT[m][0] + " " + mat(m)).join(" · ") : t("nothing")}</span></div>${b("act:" + a.id + ":1", t("start"), "go")}</div></article>`;
-    return h + (S.rest.includes(today()) ? `<p class="note" style="margin-top:12px">${t("rest_t")}</p>` : b("cant", t("two_min"), "txt", 'style="margin-top:12px"'));
+      <div class="facts"><span>${a.min} ${t("minu")}</span><span>${a.mats.length ? a.mats.map(m => MAT[m][0] + " " + mat(m)).join(" · ") : t("nothing")}</span></div><p class="why">${because(a)}</p>${sh ? b("cant", t("two_go"), "go") : b("act:" + a.id + ":1", t("start"), "go")}</div></article>`;
+    return h + (S.rest.includes(today()) ? `<p class="note" style="margin-top:12px">${t("rest_t")}</p>` : sh ? b("act:" + a.id + ":1", t("full"), "txt", 'style="margin-top:12px"') : b("cant", t("two_min"), "txt", 'style="margin-top:12px"'));
   },
   mas() {
     const k = (v, e, l) => b(v, `<span class="e">${e}</span><span class="g"><b>${t(l)}</b></span>`, "row");
@@ -120,7 +122,7 @@ const V = {
   },
   after() {
     const e = S.log[S.log.length - 1], last = e.signs[e.signs.length - 1];
-    return `${head()}<div class="stack pop"><h1>${t("after" + e.r)}</h1>${e.micro || e.r === 0 ? "" : `<h2>${t("what_did")}</h2><div class="grid two">${SIGNS.slice(0, 6).map(s => b("sign:" + s, `<span class="e">${SI[s]}</span>${t("s_" + s)}`, "sq", on(e.signs.includes(s)))).join("")}</div>`}${last ? `<p class="note">${SI[last]} ${t("m_" + last)}</p>` : ""}${b("fin", t("enough"), "go")}</div>`;
+    return `${head()}<div class="stack pop"><h1>${t("after" + e.r)}</h1>${e.r >= 2 && !e.micro ? `<p><b>${t("again_h")}</b> ${txt(E.BY[e.id])[7]}</p>` : ""}${e.micro || e.r === 0 ? "" : `<h2>${t("what_did")}</h2><div class="grid two">${SIGNS.slice(0, 6).map(s => b("sign:" + s, `<span class="e">${SI[s]}</span>${t("s_" + s)}`, "sq", on(e.signs.includes(s)))).join("")}</div>`}${last ? `<p class="note">${SI[last]} ${t("m_" + last)}</p>` : ""}${b("fin", t("enough"), "go")}</div>`;
   },
   board() {
     const P = ["👕", "🧦", "🪥", "🍲", "🥄", "🧼", "🛁", "🧹", "🚐", "🏥", "📖", "🛏️", "⚽", "🎵", "🤗", "🍌", "🖍️", "🌳"], q = S.board || [0, 12];

@@ -24,10 +24,13 @@ async function visit(lang, width) {
   const c = async a => { await p.click(`[data-a="${a}"]`); taps++; }, chk = async n => { const o = await p.evaluate(audit); o.ui.forEach(x => ui.add(`${lang}${width} ${n}: ${x}`)); o.cx.forEach(x => cx.add(`${n}: ${x}`)); };
   await p.goto("http://localhost:8124/index.html"); if (lang !== "es") { await c("lang:" + lang); taps = 0; } await chk("inicio"); await c("demo"); await chk("demo"); await c("wait"); await p.waitForSelector('[data-a="trys:look"]', { timeout: 9000 }); await chk("trys"); await c("trys:look"); seen.ahaTaps = taps; seen.aha = await p.innerText("#app"); await chk("aha"); await p.reload(); taps = 0;
   await c("flow"); await chk("age"); await c("age:36"); await chk("prio"); await c("prio:len"); await chk("flags"); await c("flag:lost"); seen.lost = (await p.locator(".warn").count()) > 0; await c("flag:lost"); taps -= 2; await c("fnext"); seen.setup = taps; await chk("hoy"); seen.hoy = await p.locator("#app button").count();
-  await c("cant"); await chk("cant"); await c("tab:hoy"); await p.click(".hero .go"); await chk("act"); await p.click("summary"); await chk("act+"); seen.listen = await p.locator('[data-a="speak"]').count(); await c("rate"); await chk("rate"); await c("res:2"); await c("sign:look"); await chk("after"); await c("fin"); await chk("hoy2"); await c("q:easy:5"); seen.q = await p.locator('[data-a^="q:use"]').count(); await c("q:use:4"); seen.rate = await p.evaluate(() => JSON.parse(localStorage["pasito.v1"]).rate.length); await chk("cuando"); await c("when:night"); await chk("hoy3");
+  await c("cant"); await chk("cant"); await c("tab:hoy"); await p.click(".hero .go"); await chk("act"); await p.click("summary"); await chk("act+"); seen.listen = await p.locator('[data-a="speak"]').count(); await c("rate"); await chk("rate"); await c("res:2"); await c("sign:look"); await chk("after"); await c("fin"); await chk("hoy2"); seen.grow = await p.locator(".grow .weave").count(); await c("q:easy:5"); seen.q = await p.locator('[data-a^="q:use"]').count(); await c("q:use:4"); seen.rate = await p.evaluate(() => JSON.parse(localStorage["pasito.v1"]).rate.length); await chk("cuando"); await c("when:night"); await chk("hoy3");
   for (const k of ["tab:prog", "tab:sem", "board", "remask", "tab:hijo", "tab:ayuda"]) { await c("tab:mas"); await chk("mas"); await c(k); await chk(k); if (k === "tab:ayuda") seen["help" + lang] = await p.innerText("#app"); await c("tab:mas"); await c("tab:hijo"); await c("tab:mas"); }
   await c("tab:hijo"); await c("edit"); await c("age:36"); await chk("cond"); await c("cond:delay"); for (const k of ["len:1", "soc:1", "aba:2", "mot:2", "auto:1"]) { await chk("lv" + k); await c("lv:" + k); } await c("prio:len"); await chk("flags2"); await c("fnext"); await chk("mats"); await c("fnext"); await chk("min"); await c("min:10"); await c("tab:mas");
   await c("vac"); await p.fill("#bd", "2025-08-31"); await p.dispatchEvent("#bd", "change"); await chk("vac"); seen.vac = await p.innerText("#app"); await c("vacok:m12"); seen.vacok = await p.evaluate(() => JSON.parse(localStorage["pasito.v1"]).vac.length); if (lang === "es" && width === 360) { const [dl] = await Promise.all([p.waitForEvent("download"), p.click('[data-a="vacrem"]')]); seen.ics = fs.readFileSync(await dl.path(), "utf8"); }
+  if (lang === "es" && width === 360) { const see = q => p.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); return r.bottom <= 576; }, q); await p.setViewportSize({ width, height: 640 });
+    const keep = await p.evaluate(() => localStorage["pasito.v1"]); await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]); S.log = [2, 1].map(k => ({ ...S.log[0], d: S.log[0].d - k })); S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); }); await p.reload(); seen.fold = await see(".hero .go"); await p.click(".hero .go"); await c("rate"); await c("res:3"); await c("fin"); seen.mile = await p.locator("text=/van 3 juegos/").count();
+    await p.evaluate(() => localStorage.clear()); await p.reload(); seen.fold &&= await see(".go"); await p.evaluate(k => localStorage["pasito.v1"] = k, keep); await p.setViewportSize({ width, height: 760 }); await p.reload(); }
   // 20 días de historial: repaso, cambio y regreso
   await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]), d = S.log[0].d, ids = ["len-animales", "soc-cucu", "aba-imita", "mot-tira", "auto-manga"]; S.log = Array.from({ length: 14 }, (_, i) => ({ d: d - 13 + i, id: ids[i % 5], r: i < 7 ? 1 : 2, signs: i < 7 ? [] : ["look", "sound"], main: true, min: 5 })); S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); });
   await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]); S.rate = [{}, {}]; localStorage["pasito.v1"] = JSON.stringify(S); }); await p.reload(); await chk("hoy20"); const nChk = await p.locator('[data-a^="chk:"]').count(); await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]); S.log.forEach(e => e.d--); S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); }); await p.reload(); await chk("hoy21"); seen.direct = (await p.locator(".hero .go").count()) === 1; seen.chk = nChk; seen.hoy = await p.locator("#app button").count(); await p.click(".hero .go"); seen.one = await p.locator(".steps li").count(); seen.act = await p.locator("#app button").count();
@@ -40,40 +43,46 @@ const claims = (all.match(/[^."]*(\bcura\b|\bcurar|\bcure\b|normaliz|garantiz|gu
 /* puntaje */
 add("A1", 3, seen.direct && seen.one === 3, "다시 열면 바로 오늘 활동, 1번 눌러 방법");
 add("A2", 3, seen.setup <= 5 && seen.hoy <= 5, `첫 설정 ${seen.setup}번, 오늘 화면 버튼 ${seen.hoy}개`);
-add("A3", 7, !ec.nomat && !ec.late, `물건 없음 ${ec.nomat}, 시간 초과 ${ec.late} / ${ec.n}일`);
+add("A3", 5, !ec.nomat && !ec.late, `물건 없음 ${ec.nomat}, 시간 초과 ${ec.late} / ${ec.n}일`);
 add("A4", 3, !ec.consec && ec.minDistinct >= 12, `연속 ${ec.consec}, 가장 적은 종류 ${ec.minDistinct} (${ec.who})`);
 add("A5", 3, E.ACTS.every(a => a.es[8]) && seen.rest === 14, `2분 버전 ${E.ACTS.length}개, 쉬어도 기록 ${seen.rest}개 유지`);
 add("A6", 5, s.w4 >= .8, `4주차 주 4일 이상 ${(s.w4 * 100).toFixed(1)}%`);
 add("A7", 3, s.done >= .7, `완료율 ${pct(s.done)}`);
 add("A8", 3, s.min >= 13, `하루 체류 중앙값 ${s.min.toFixed(1)}분`);
 add("F1", 4, seen.ahaTaps <= 3, `${seen.ahaTaps}번 눌러 아이 반응과 뜻`);
-add("F2", 5, s.ease >= .8, `쉽게 따라 하겠다 4~5점 ${pct(s.ease)}`);
-add("F3", 5, s.use >= .8, `효과 있겠다 4~5점 ${pct(s.use)}`);
+add("F2", 4, s.ease >= .8, `쉽게 따라 하겠다 4~5점 ${pct(s.ease)}`);
+add("F3", 4, s.use >= .8, `효과 있겠다 4~5점 ${pct(s.use)}`);
 add("F4", 3, s.both >= .7, `둘 다 ${pct(s.both)}`);
 add("F5", 3, seen.q === 5 && seen.rate === 1, "첫 활동 뒤 두 질문, 폰에 저장");
-add("B1", 4, !longS.length && FH >= 80, `가독성 ${FH.toFixed(1)}, 긴 문장 ${longS.length} ${longS.slice(0, 3).join(" | ")}`);
+add("B1", 3, !longS.length && FH >= 80, `가독성 ${FH.toFixed(1)}, 긴 문장 ${longS.length} ${longS.slice(0, 3).join(" | ")}`);
 add("B2", 2, full, `${E.ACTS.length}개 활동, 세 언어`);
-add("B3", 4, !ui.size && !errs.length, `문제 ${ui.size} ${[...ui].slice(0, 12).join(" · ")} ${errs.slice(0, 2)}`);
+add("B3", 3, !ui.size && !errs.length, `문제 ${ui.size} ${[...ui].slice(0, 12).join(" · ")} ${errs.slice(0, 2)}`);
 add("B4", 2, !cx.size, `대비 부족 ${cx.size} ${[...cx].slice(0, 5).join(" · ")}`);
 add("B5", 2, seen.listen === 1, "듣기 버튼");
-add("C1", 4, ec.near >= .95 && ec.exact >= .6, `±1 ${pct(ec.near)}, 일치 ${pct(ec.exact)}`);
-add("C2", 4, ec.prio === 1 && ec.cover === 1, `필요 영역 ${pct(ec.prio)}, 14일 여섯 영역 ${pct(ec.cover)}`);
+add("C1", 3, ec.near >= .95 && ec.exact >= .6, `±1 ${pct(ec.near)}, 일치 ${pct(ec.exact)}`);
+add("C2", 3, ec.prio === 1 && ec.cover === 1, `필요 영역 ${pct(ec.prio)}, 14일 여섯 영역 ${pct(ec.cover)}`);
 add("C3", 3, E.ACTS.every(a => a.es[1] && a.es[5] && a.es[6] && a.es[7]), "이유, 해 줄 말, 쉽게, 어렵게");
 add("C4", 3, ec.fix >= .8, `잘못 고른 단계 바로잡음 ${pct(ec.fix)}`);
 add("C5", 2, ec.prac >= .7, `연습 반복 ${pct(ec.prac)}`);
-add("D1", 6, !ec.viol && !ep.viol, `위반 ${ec.viol + ep.viol} / 무작위 가족 ${ep.fams}`);
+add("D1", 5, !ec.viol && !ep.viol, `위반 ${ec.viol + ep.viol} / 무작위 가족 ${ep.fams}`);
 add("D2", 3, seen.lost && /no es un dispositivo médico/i.test(seen.helpes) && /dispositivo médico|medical device|의료기기/i.test(seen.aha), "진료 안내");
 add("D3", 3, !claims.length, `과장 표현 ${claims.length} ${claims.slice(0, 3)}`);
 const D = (b, m) => E.isoOf(addMonths(b, m)), vp = vacPlan("2025-01-31", ["m0"], E.dayNum("2025-05-01"));
 const okV = D("2025-01-31", 1) === "2025-02-28" && D("2024-02-29", 12) === "2025-02-28" && D("2025-08-31", 6) === "2026-02-28" && D("2025-12-15", 2) === "2026-02-15" && vp[0].st === "ok" && vp[1].st === "ask" && vp[2].st === "next" && VAC.map(v => v.m).join() === "0,2,4,6,12,15,18,48,108,120" && VAC.every(v => v.es.length === v.en.length && v.es.length === v.ko.length);
 add("D4", 3, okV && seen.vacok === 1 && /BEGIN:VEVENT/.test(seen.ics) && /MSPAS/.test(seen.vac), `접종 날짜 ${okV}, 달력 파일 ${(seen.ics.match(/BEGIN:VEVENT/g) || []).length}건, 출처와 기준일 표시`);
-add("E1", 2, !poor.nomat && !poor.consec, `기본 물건 4가지만: 빈 날 ${poor.nomat}, 연속 ${poor.consec}`);
+add("E1", 1, !poor.nomat && !poor.consec, `기본 물건 4가지만: 빈 날 ${poor.nomat}, 연속 ${poor.consec}`);
 add("E2", 2, !ext.length && off, `외부 요청 ${ext.length}, 오프라인 ${off}`);
 add("E3", 1, !src.some(x => /XMLHttpRequest|sendBeacon|WebSocket|fetch\((?!e\.request)/.test(x)), "자동 전송 코드 없음");
 /* anuncios: condición obligatoria, sin puntos */
 const { puedeAnuncio } = await import("../www/ads.js"), L = (...x) => ({ log: x.map(([d, r, m]) => ({ d, id: "a", r, ...(m ? { micro: 1 } : {}) })) }), app = fs.readFileSync("www/app.js", "utf8");
 const okAd = !puedeAnuncio(L([1, 2]), 1) && !puedeAnuncio(L([1, 2], [2, 2]), 2) && puedeAnuncio(L([1, 2], [2, 2], [3, 2]), 3) && !puedeAnuncio(L([1, 2], [2, 2], [3, 0]), 3) && !puedeAnuncio(L([1, 2], [2, 2], [3, 2, 1]), 3) && !puedeAnuncio(L([1, 2], [2, 2], [3, 2]), 4) && !puedeAnuncio({ ...L([1, 2], [2, 2], [3, 2]), adDay: 3 }, 3) && (app.match(/mostrar\(/g) || []).length === 1 && /async fin\(\)[^\n]*mostrar\(/.test(app) && /npa: true/.test(fs.readFileSync("www/ads.js", "utf8"));
 add("AD", 0, okAd, "광고 규칙: 마칠 때만, 하루 1회, 첫 이틀과 힘든 날 제외, 비맞춤");
+/* atractivo */
+const kinds = CORE.map(p => { const l = run([p], 1, {}, 9)[0].log.filter(e => e.main).slice(0, 7); return l.length < 5 ? null : new Set(l.map(e => E.BY[e.id].area)).size; }).filter(Boolean);
+add("G1", 4, s.like >= .8, `일주일 뒤 "계속하고 싶다" 4~5점 ${pct(s.like)}`);
+add("G2", 2, Math.min(...kinds) >= 3, `첫 7개 놀이의 영역 수, 가장 적은 집 ${Math.min(...kinds)}개`);
+add("G3", 2, seen.grow === 1 && seen.mile === 1, "끝날 때마다 천이 짜이고, 3번째에 축하");
+add("G4", 2, seen.fold, "첫 화면과 오늘 화면의 핵심 버튼이 360×640에서 바로 보임");
 /* sencillez: límite obligatorio, para que las mejoras no vuelvan a llenar la app */
 const okSi = seen.setup <= 4 && seen.hoy <= 4 && seen.act <= 5;
 add("SI", 0, okSi, `단순함 한도: 첫 설정 ${seen.setup}/4번, 오늘 화면 버튼 ${seen.hoy}/4개, 활동 화면 버튼 ${seen.act}/5개`);

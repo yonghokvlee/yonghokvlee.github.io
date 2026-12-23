@@ -88,6 +88,12 @@ export function checkDue(c, log, today) {
   return ks.sort((a, b) => when(a) - when(b) || (b === c.prio) - (a === c.prio))[0];
 }
 
+// Días difíciles: tras dos días sin abrir, o dos de las últimas cinco en versión corta, la de 2 minutos pasa a ser la principal.
+export function shortDay(log, today) {
+  const l = log.filter(e => e.r != null && e.d < today); if (!l.length) return false;
+  return today - l[l.length - 1].d >= 3 || l.slice(-5).filter(e => e.micro).length >= 2;
+}
+
 function rank(area, c, log, today, st, ban, w, salt) {
   const list = ACTS.filter(a => a.area === area && !ban.has(a.id) && safe(a, c) && hasMats(a, c) && a.min <= Math.max(5, c.min));
   const first = log.filter(e => e.r != null).length < 3;

@@ -5,6 +5,8 @@ const T = {
   hello_go: ["Empezar", "Start", "시작하기"], demo_go: ["Probar primero 1 minuto", "Try it first for 1 minute", "먼저 1분만 해 보기"],
   hello_doc: ["No reemplaza al médico.", "It does not replace a doctor.", "의사 진료를 대신하지 않습니다."],
   streak: ["{n} días seguidos", "{n} days in a row", "{n}일째 이어 가는 중"],
+  mile: ["¡Ya van {n} juegos juntos!", "{n} games together already!", "벌써 함께한 놀이가 {n}개예요!"], again_h: ["¿Una vez más?", "One more time?", "한 번 더 해 볼까요?"],
+  two_go: ["Hoy, la de 2 minutos", "Today, the 2-minute one", "오늘은 2분만 하기"], full: ["Ver la actividad completa", "See the full activity", "전체 활동 보기"],
   tab_mas: ["Más", "More", "더 보기"], did_it: ["Ya lo hicimos", "We did it", "해 봤어요"], no_mat: ["No tengo eso, deme otra", "I don't have that, give me another", "그 물건이 없어요. 다른 걸로"], more_help: ["Más ayuda", "More help", "도움말 더 보기"],
   when_h: ["¿Cuándo le recordamos?", "When should we remind you?", "언제 알려 드릴까요?"],
   try_h: ["Pruebe esto. Toma un minuto.", "Try this. It takes one minute.", "지금 1분만 해 보세요."],

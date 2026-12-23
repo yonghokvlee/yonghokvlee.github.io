@@ -1,4 +1,4 @@
-// 핵심 가상 부모 20명. truth = 아이의 실제 단계, said = 부모가 처음 고른 단계(틀릴 수 있음).
+// 핵심 가상 부모 32명. truth = 아이의 실제 단계, said = 부모가 처음 고른 단계(틀릴 수 있음).
 const P = (n, who, ageM, cond, truth, said, prio, mats, min, flags, x) => {
   const k = ["len", "soc", "aba", "mot", "auto"], o = a => Object.fromEntries(k.map((q, i) => [q, a[i]]));
   return { n, who, ageM, cond: cond.split(","), truth: o(truth), said: o(said), prio, mats: mats.split(" ").filter(Boolean), min, flags: Object.fromEntries((flags || "").split(" ").filter(Boolean).map(f => [f, true])), lit: 1, chaos: .3, skeptic: .3, ...x };
@@ -25,6 +25,18 @@ export const CORE = [
   P("Marisol", "30세 엄마, 말을 잃은 2세 반", 30, "delay", [1, 1, 1, 2, 1], [1, 1, 1, 2, 1], "len", COMMON, 10, "lost mouth", { skeptic: .4 }),
   P("Wendy", "26세 엄마, 손 쓰기가 어려운 뇌성마비 3세", 42, "dd", [1, 2, 2, 1, 1], [1, 2, 2, 1, 1], "len", COMMON, 10, "nowalk nohands mouth", {}),
   P("Jorge", "37세 아빠, 미국에서 일하다 귀국. ADHD 5세", 60, "adhd", [3, 2, 1, 3, 2], [3, 2, 2, 2, 2], "sen", COMMON + " tapitas", 10, "", { skeptic: .5, chaos: .4 }),
+  P("Don Chepe", "66세 할아버지, 할라파. 손주 둘을 봄, 글씨가 잘 안 보임", 58, "delay", [2, 2, 1, 2, 2], [2, 2, 2, 2, 2], "aba", "olla silla almohada fruta masa", 10, "", { lit: .45, chaos: .3 }),
+  P("Ixchel", "24세 엄마, 솔롤라. 집에서는 카크치켈어를 씀. 2세 반", 31, "delay", [1, 1, 1, 1, 2], [1, 2, 1, 1, 2], "len", "olla masa palangana fruta calcetin", 5, "mouth", { lit: .4, chaos: .4 }),
+  P("Brenda", "32세 엄마, 쌍둥이 4세 중 한 명이 자폐", 52, "autism", [1, 1, 2, 2, 2], [1, 2, 2, 2, 2], "soc", COMMON, 5, "noise", { chaos: .7 }),
+  P("Kevin", "20세 형, 어머니가 일할 때 ADHD 동생 7세를 봄", 86, "adhd", [3, 2, 2, 3, 3], [3, 2, 1, 3, 3], "mot", COMMON + " tapitas", 10, "", { chaos: .55, skeptic: .5 }),
+  P("Mirna", "39세 엄마, 가정부로 주 6일 근무. 다운증후군 6세", 72, "dd", [2, 2, 2, 1, 2], [2, 2, 2, 2, 2], "auto", COMMON, 5, "", { chaos: .75 }),
+  P("Fernando", "34세 아빠, 개발자. 앱을 많이 써 봐서 금방 질림. 3세", 37, "delay", [1, 2, 2, 2, 2], [1, 2, 2, 2, 2], "len", COMMON + " tapitas ganchos", 15, "", { skeptic: .7, chaos: .35 }),
+  P("Paola", "29세 엄마, 다른 치료 앱을 쓰다 지움. 자폐 4세", 47, "autism", [2, 1, 1, 2, 1], [2, 1, 2, 2, 1], "aba", COMMON, 10, "touch", { skeptic: .75 }),
+  P("Seño Lety", "50세 어린이집 교사, 우에우에테낭고. 반 아이에게 씀. 5세", 63, "delay", [2, 2, 2, 2, 2], [2, 2, 2, 2, 2], "soc", COMMON + " tapitas ganchos", 15, "", { chaos: .2, skeptic: .2 }),
+  P("Yesenia", "23세 엄마, 이사바르. 폰 한 대를 남편과 같이 씀. 2세", 27, "delay", [1, 1, 1, 1, 1], [1, 1, 1, 1, 1], "sen", "palangana fruta calcetin", 5, "mouth", { lit: .6, chaos: .65 }),
+  P("Estuardo", "45세 아빠, 주말에만 아이를 만남. ADHD 8세", 100, "adhd", [3, 3, 2, 3, 3], [3, 3, 3, 3, 3], "aba", COMMON, 15, "", { chaos: .8, skeptic: .45 }),
+  P("Claudia", "41세 엄마, 우울감으로 기운이 없음. 발달지연 3세", 44, "delay", [2, 1, 2, 2, 1], [1, 1, 1, 2, 1], "soc", COMMON, 5, "", { chaos: .6, skeptic: .55 }),
+  P("Madre Inés", "55세 보호시설 돌봄이. 병력을 잘 모르는 9세, 보행 어려움", 108, "dd", [2, 1, 2, 1, 2], [2, 2, 2, 1, 1], "mot", "caja papel crayon almohada silla palangana", 10, "nowalk", { chaos: .4 }),
 ];
 export function randomFamily(R, i) {
   const pick = a => a[Math.floor(R() * a.length)], ageM = 18 + Math.floor(R() * 91), top = ageM < 30 ? 1.5 : ageM < 54 ? 2.3 : 3;
