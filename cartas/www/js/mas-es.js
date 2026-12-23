@@ -381,7 +381,7 @@ L Su gran éxito | "No era para tanto" | "Cumbia del recibo" | "Se fue la luz (e
 // carta eje(+/-) | pregunta | opción + | opción - | lectura + | lectura -
 export const dias = `
 volcan D | Te sirven la comida fría en un restaurante. | Lo digo | Me la como | Decís lo que hace falta y seguís con tu día. Eso ahorra muchos dolores de panza. | Preferís la paz a la sopa caliente. Que no te pase también con lo importante.
-sol B | Viernes en la noche y sin planes. | Escribo a alguien | ¡Por fin! | La gente te carga la batería. Hoy alguien se va a alegrar de tu mensaje. | Tu descanso no necesita testigos. Disfrutalo sin explicar nada.
+fogata B | Viernes en la noche y sin planes. | Escribo a alguien | ¡Por fin! | La gente te carga la batería. Hoy alguien se va a alegrar de tu mensaje. | Tu descanso no necesita testigos. Disfrutalo sin explicar nada.
 mapa C | Mañana tenés libre. ¿Hacés plan? | Con horario | A ver qué sale | Un día libre con plan rinde el doble. Dejale un hueco a la sorpresa. | Tu mejor día suele ser el que no estaba escrito.
 olla A | Se te quema el arroz y hay visitas. | Les cuento y nos reímos | Pido comida ya | Para vos, la gente importa más que el menú. | Resolvés primero y sentís después. Las visitas comieron, ¿no?
 espejo D | Un amigo estrena un corte feo y pregunta. | "Está raro" | "Te ves bien" | Con vos la verdad viene sin envoltorio. Quien te pregunta, lo sabe. | Escogiste cuidarle el ánimo. El pelo crece solo.
@@ -396,7 +396,7 @@ loro D | Sabés un secreto buenísimo. | Casi se me sale | De aquí no sale | Tu
 marimba B | Suena música en plena calle. | Bailo | Sonrío y sigo | No necesitás pista. Con ritmo alcanza. | Bailás por dentro. También cuenta.
 mochila C | Salís de viaje mañana. La maleta... | Ya está lista | La hago al rato | Dormís bien porque ya resolviste. | Algo se te va a olvidar, y vas a estar bien.
 anillo A | Guardás regalos viejos por... | Lo que significan | Si sirven | Tenés un museo de cariño en una caja de zapatos. | Lo que no se usa ocupa lugar. El recuerdo no pesa.
-gallo D | Alguien habla durante la película. | Le pido silencio | Me aguanto | Media sala te lo agradece en secreto. | Escogés tus batallas. Esta no era.
+semaforo D | Alguien habla durante la película. | Le pido silencio | Me aguanto | Media sala te lo agradece en secreto. | Escogés tus batallas. Esta no era.
 pinata B | ¿Tu cumpleaños ideal? | Con todos | Con tres personas | Querés ver a tu gente junta, aunque sea una vez al año. | Pocos platos, buenas pláticas.
 aguja C | Algo pequeño está torcido en la pared. | Lo enderezo | Ni lo vi | Ves los detalles que sostienen todo. | Ves el cuarto entero. Los detalles, otro día.
 cobija A | Un día malo se arregla con... | Alguien al lado | Una solución | Lo que se comparte pesa la mitad. | Preferís quitar la piedra del zapato que platicar del pie.
@@ -411,7 +411,7 @@ puente A | Dos amigos pelean. ¿De qué lado? | Del que está más triste | Del 
 hielo D | Te hacen un comentario pesado. | Contesto ahí | Hago como que no oí | Marcás el límite en el momento. | No todo merece tu respuesta.
 trompo B | ¿Karaoke? | ¡Dame el micrófono! | Yo aplaudo | Cantar bien es opcional. Cantar fuerte, no. | Todo cantante necesita su público.
 fantasma C | El examen es el lunes. | Estudio desde el martes | Domingo, 9 de la noche | Vas sin sudar. Eso también se entrena. | La presión te despierta. Dormí algo.
-luna A | ¿Mirás la luna y pensás en alguien? | Sí | Miro la luna | Alguien acaba de pasar por tu cabeza. | A veces la luna es solo la luna, y está bien bonita.
+luciernaga A | ¿Oís llover y pensás en alguien? | Sí | Oigo llover | Alguien acaba de pasar por tu cabeza. | A veces la lluvia es solo lluvia, y suena bien bonito.
 lupa D | Ves un error en el trabajo de otro. | Se lo digo | Lo arreglo callado | Decirlo a tiempo es un favor. | Ayudás sin pedir aplauso. Que sepan, de vez en cuando.
 tamal B | En las fiestas te encuentran... | En la pista | Junto a la comida | Tu zapato conoce todas las salas. | Las mejores pláticas pasan ahí.
 escoba C | Visitas en veinte minutos. | Limpio con método | Todo al ropero | Veinte minutos bien usados son una casa nueva. | Nadie abre el ropero. Nadie.
@@ -429,7 +429,7 @@ globo B | Ganás un viaje para dos. | Armo una rifa de amigos | Ya sé con quié
 cafe C | El café de la mañana... | Misma taza, misma hora | Donde caiga | Tu día empieza con un rito, y se nota. | Cada mañana empieza en un lugar distinto.
 moneda A | Te toca escoger entre dos cosas buenas. | La que me emociona | La que conviene | Un año después, te vas a acordar de lo que sentiste. | Un año después, vas a agradecer haber pensado.
 volcan D | Alguien te toma una foto y salís con los ojos cerrados. La publica. | "Borrala" | Ya qué | Tu cara, tus reglas. Pedirlo a tiempo evita que llegue a la abuela. | Dejás pasar lo que mañana nadie recuerda. Esa foto sí la van a recordar.
-sol B | Se va la luz en toda la cuadra. | Salgo a ver quién anda | Vela y silencio | Un apagón es una fiesta sin invitación. | Por fin nadie te puede escribir.
+fogata B | Se va la luz en toda la cuadra. | Salgo a ver quién anda | Vela y silencio | Un apagón es una fiesta sin invitación. | Por fin nadie te puede escribir.
 mapa C | Ciudad nueva. ¿Cómo la conocés? | Con lista | Caminando sin rumbo | Volvés con todo visto y los pies vivos. | Volvés con historias que no salen en ninguna guía.
 olla A | Sobró sopa. ¿Qué hacés? | Le llevo a la vecina | La congelo con fecha | Tu cariño viaja en bote de plástico. | El miércoles te vas a dar las gracias.
 espejo D | Tu amiga canta mal, pero feliz. | Le digo, con risa | Le hago segunda voz | Se ríen los dos, y mañana lo repiten. | Dos desafinados suenan a coro.
@@ -444,7 +444,7 @@ loro D | Te preguntan tu edad. | La digo | "Adiviná" | Cada año te costó lo s
 marimba B | Una boda donde conocés a dos personas. | Salgo conociendo a veinte | Con esas dos | A medianoche ya te invitaron a otra boda. | Dos buenas personas llenan una mesa.
 mochila C | ¿Qué llevás en la bolsa? | De todo, por si acaso | Llaves y suerte | Quien anda con vos nunca se queda sin curita. | Viajás ligero. A veces, demasiado.
 anillo A | Aniversario de algo. ¿Regalo? | Una carta | Algo que necesite | Tu letra fea vale más que un envoltorio bonito. | Un regalo útil dice "te pongo atención".
-gallo D | Alguien cuenta tu chiste como si fuera suyo. | "¡Ese es mío!" | Me río igual | Los derechos de autor también son para los chistes. | Vos sabés de quién es. Con eso basta.
+semaforo D | Alguien cuenta tu chiste como si fuera suyo. | "¡Ese es mío!" | Me río igual | Los derechos de autor también son para los chistes. | Vos sabés de quién es. Con eso basta.
 pinata B | Te cantan "feliz cumpleaños" en un restaurante. | Canto con ellos | Me escondo en la servilleta | Si hay pastel y público, estás en tu salsa. | Tu cara de ese momento merece un marco.
 aguja C | Un libro o una serie a medias. | Lo termino | Empiezo otro | Las cosas tienen final, y vos querés verlo. | La vida es corta para capítulos aburridos.
 cobija A | Un amigo te cuenta un problema a medianoche. | Me quedo hasta que duerma | Le propongo un plan | Tu compañía no tiene horario. | Mañana va a despertar con tres pasos claros.
@@ -459,7 +459,7 @@ puente A | Tu hermano se equivocó feo. | Lo acompaño | Le explico en qué fall
 hielo D | Alguien te deja en visto dos días. | "¿Todo bien?" | Yo también sé callar | Una pregunta corta ahorra diez teorías. | Dos témpanos, un chat. A ver quién se derrite.
 trompo B | Te piden bailar al centro de la rueda. | ¡Voy! | Empujo a otro | El centro ya te conocía. | Hiciste famoso a alguien más. Es un servicio.
 fantasma C | Hay que entregar algo el viernes. | El miércoles está | El viernes está | Tu jueves es de otro planeta: tranquilo. | Entregaste a tiempo. Nadie preguntó cómo.
-luna A | Ves una estrella fugaz. | Pido un deseo | Pienso: es una roca | No se cuenta, pero ojalá se cumpla. | Una roca ardiendo a toda velocidad. También es bonito.
+luciernaga A | Ves una estrella fugaz. | Pido un deseo | Pienso: es una roca | No se cuenta, pero ojalá se cumpla. | Una roca ardiendo a toda velocidad. También es bonito.
 lupa D | Un amigo tiene algo entre los dientes. | Se lo digo | Le hago señas raras | Eso es amistad de verdad. | Creyó que tenías un tic. Pero lo intentaste.
 tamal B | Reunión en tu casa. ¿Cuánta gente? | La que quepa y más | Cuatro sillas, cuatro personas | En tu casa siempre aparece otra silla. | Así todos alcanzan a platicar.
 escoba C | Tu escritorio, ahora mismo. | Se ve la mesa | Hay una mesa ahí abajo | Orden afuera, y adentro también un poco. | Vos sabés dónde está todo. Nadie lo toque.

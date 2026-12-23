@@ -379,7 +379,7 @@ L Your big hit | "It Wasn't That Bad" | "Electricity Bill Cumbia" | "Power Cut (
 `;
 export const dias = `
 volcan D | Your food arrives cold at a restaurant. | I say so | I eat it | You say what needs saying and carry on. That saves a lot of stomach aches. | You prefer peace to hot soup. Don't do that with the important things.
-sol B | Friday night, no plans. | I text someone | At last! | People charge your battery. Someone will be glad to hear from you today. | Your rest needs no witnesses. Enjoy it, no explanations.
+fogata B | Friday night, no plans. | I text someone | At last! | People charge your battery. Someone will be glad to hear from you today. | Your rest needs no witnesses. Enjoy it, no explanations.
 mapa C | Tomorrow's free. Do you make a plan? | With times | Let's see | A free day with a plan is worth two. Leave a gap for surprise. | Your best day is usually the one that wasn't written down.
 olla A | You burn the rice and guests are here. | I tell them and we laugh | I order food, now | People matter more to you than the menu. | You solve first and feel later. They ate, didn't they?
 espejo D | A friend shows you a bad haircut and asks. | "It's odd" | "Looks good" | Your truth comes unwrapped. Whoever asks you knows it. | You looked after their mood. Hair grows back.
@@ -394,7 +394,7 @@ loro D | You know a brilliant secret. | It nearly slips out | It's going nowhere
 marimba B | Music starts in the street. | I dance | I smile and walk on | You need no dance floor. Rhythm will do. | You dance on the inside. It counts.
 mochila C | You travel tomorrow. Your bag... | Is ready | Later, later | You sleep well because it's done. | You'll forget something, and you'll be fine.
 anillo A | You keep old gifts because of... | What they mean | Whether they're useful | You have a museum of affection in a shoebox. | What isn't used takes space. Memories weigh nothing.
-gallo D | Someone talks during the film. | I ask for silence | I put up with it | Half the room secretly thanks you. | You pick your battles. This wasn't one.
+semaforo D | Someone talks during the film. | I ask for silence | I put up with it | Half the room secretly thanks you. | You pick your battles. This wasn't one.
 pinata B | Your ideal birthday? | With everyone | With three people | You want your people together, at least once a year. | Few plates, good talks.
 aguja C | A picture hangs crooked. | I straighten it | Didn't notice | You see the details that hold everything up. | You see the whole room. Details, another day.
 cobija A | A bad day is fixed by... | Someone beside me | A solution | What's shared weighs half. | You'd rather remove the stone than talk about the foot.
@@ -409,7 +409,7 @@ puente A | Two friends fight. Whose side? | Whoever is sadder | Whoever is right
 hielo D | Someone makes a nasty comment. | I answer right there | I pretend I didn't hear | You set the limit on the spot. | Not everything deserves your answer.
 trompo B | Karaoke? | Give me the mic! | I'll clap | Singing well is optional. Singing loud isn't. | Every singer needs an audience.
 fantasma C | The exam is on Monday. | Studying since Tuesday | Sunday, 9 p.m. | You walk in calm. That takes training too. | Pressure wakes you up. Do sleep a little.
-luna A | Do you look at the moon and think of someone? | Yes | I look at the moon | Someone just crossed your mind. | Sometimes the moon is just the moon, and it's lovely.
+luciernaga A | Do you hear the rain and think of someone? | Yes | I hear the rain | Someone just crossed your mind. | Sometimes rain is just rain, and it sounds lovely.
 lupa D | You spot a mistake in someone's work. | I tell them | I quietly fix it | Saying it in time is a favour. | You help without applause. Let them know now and then.
 tamal B | At parties, you're found... | On the dance floor | Near the food | Your shoes know every living room. | The best talks happen there.
 escoba C | Guests in twenty minutes. | I clean with a method | Everything in the wardrobe | Twenty minutes well used make a new house. | Nobody opens the wardrobe. Nobody.
@@ -427,7 +427,7 @@ globo B | You win a trip for two. | I hold a raffle for friends | I know who's c
 cafe C | Morning coffee... | Same cup, same time | Wherever it lands | Your day begins with a ritual, and it shows. | Every morning starts somewhere new.
 moneda A | You must choose between two good things. | The exciting one | The sensible one | A year from now you'll remember how it felt. | A year from now you'll be glad you thought it over.
 volcan D | Someone posts a photo of you with your eyes shut. | "Delete it" | Too late now | Your face, your rules. Asking in time keeps it from grandma. | You let go of what nobody remembers tomorrow. That photo, though, they will.
-sol B | The power goes out on your whole street. | I go see who's outside | A candle and silence | A blackout is a party without invitations. | At last, nobody can text you.
+fogata B | The power goes out on your whole street. | I go see who's outside | A candle and silence | A blackout is a party without invitations. | At last, nobody can text you.
 mapa C | A new city. How do you explore it? | With a list | Wandering | You come home having seen it all. | You come home with stories no guidebook has.
 olla A | There's leftover soup. | I take some to my neighbour | I freeze it, dated | Your affection travels in plastic tubs. | On Wednesday you'll thank yourself.
 espejo D | Your friend sings badly, but happily. | I tell them, laughing | I sing along | You both laugh, and tomorrow you do it again. | Two people off key sound like a choir.
@@ -442,7 +442,7 @@ loro D | Someone asks your age. | I say it | "Guess" | You earned every year. Le
 marimba B | A wedding where you know two people. | I leave knowing twenty | I stay with those two | By midnight you're invited to another wedding. | Two good people fill a table.
 mochila C | What's in your bag? | Everything, just in case | Keys and luck | Nobody near you ever lacks a plaster. | You travel light. Sometimes too light.
 anillo A | An anniversary. The gift? | A letter | Something they need | Your messy handwriting beats pretty wrapping. | A useful gift says "I pay attention to you".
-gallo D | Someone tells your joke as if it were theirs. | "That one's mine!" | I laugh anyway | Jokes deserve copyright too. | You know whose it is. That's enough.
+semaforo D | Someone tells your joke as if it were theirs. | "That one's mine!" | I laugh anyway | Jokes deserve copyright too. | You know whose it is. That's enough.
 pinata B | They sing "happy birthday" to you in a restaurant. | I sing along | I hide in the napkin | Cake and an audience: you're at home. | Your face at that moment deserves a frame.
 aguja C | A half-finished book or series. | I finish it | I start another | Things have an ending and you want to see it. | Life's too short for boring chapters.
 cobija A | A friend tells you a problem at midnight. | I stay until they sleep | I suggest a plan | Your company has no closing time. | They'll wake up with three clear steps.
@@ -457,7 +457,7 @@ puente A | Your sibling messed up badly. | I stand by them | I explain what went
 hielo D | Someone leaves you on read for two days. | "All good?" | I can be quiet too | One short question saves ten theories. | Two icebergs, one chat. Let's see who melts.
 trompo B | They call you to the middle of the dance circle. | Coming! | I push someone else in | The middle already knew you. | You made someone else famous. A public service.
 fantasma C | Something's due on Friday. | It's done Wednesday | It's done Friday | Your Thursday is from another planet: calm. | You delivered on time. Nobody asked how.
-luna A | You see a shooting star. | I make a wish | I think: it's a rock | Don't tell, but may it come true. | A burning rock at full speed. Also lovely.
+luciernaga A | You see a shooting star. | I make a wish | I think: it's a rock | Don't tell, but may it come true. | A burning rock at full speed. Also lovely.
 lupa D | Your friend has something in their teeth. | I tell them | I make odd signs | That is true friendship. | They thought you had a twitch. But you tried.
 tamal B | People over at yours. How many? | All that fit, plus more | Four chairs, four people | Another chair always turns up at yours. | That way everyone gets to talk.
 escoba C | Your desk, right now. | You can see the wood | There's a desk under there | Tidy outside, and a bit inside too. | You know where everything is. Nobody touch it.

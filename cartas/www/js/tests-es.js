@@ -314,7 +314,7 @@ Q Tus amigos te buscan cuando...
 - No pueden dormir
 - Están aburridos
 - Tienen que tomar una decisión
-R Sale {n} y a todos se les quita el frío | Querés en grande y en público. Donde hay alguien solo en una esquina, vas y lo jalás. | Hacés que la gente se sienta importante. | Hasta el sol se pone. Descansá sin sentir culpa.
+R Se enciende {n} y a todos se les quita el frío | Querés en grande y en público. Donde hay alguien solo en una esquina, vas y lo jalás. | Hacés que la gente se sienta importante. | Hasta el fuego descansa. Descansá sin sentir culpa.
 R {n} no hace ruido, abriga | Sos la llamada de las once de la noche. No das discursos: te quedás. | Con vos se puede llorar sin explicar. | Decí también cuándo tenés frío vos.
 R Con {n} hasta la espera es un juego | Retos, apodos, apuestas de quién lava los platos. Tu cariño viene disfrazado de broma. | Nadie se aburre a tu lado. | A veces tu amigo necesita que hablés en serio dos minutos.
 R {n} habla poco y ve en lo oscuro | Escuchás hasta el final y luego decís una frase que se queda una semana en la cabeza. | Tus consejos funcionan. | Tus amigos también quieren saber de vos, no solo que los escuchés.
@@ -462,7 +462,7 @@ P Sienten igual lo que oyen, pero uno lo suelta y el otro lo guarda.
 P A uno se le sale y al otro no se le saca. Cuéntense las cosas en ese orden.
 
 ## familia A D
-T ¿Qué papel tenés en tu familia? | La gallina, el puente, el gallo o la llave.
+T ¿Qué papel tenés en tu familia? | La gallina, el puente, el semáforo o la llave.
 Q Almuerzo de domingo. Vos...
 - Sirvo a todos y regaño al que no come
 - Me siento entre los dos que no se hablan
@@ -500,7 +500,7 @@ Q Si faltaras un mes...
 - Se descompondría todo a la vez
 R Bajo las alas de {n} cabe la familia entera | Cuidás con comida, con regaños y con "avisame cuando llegués". Todo en voz alta. | Nadie se siente solo en tu casa. | Los pollitos crecen. Dejá que alguno se moje un poco.
 R {n} une las dos orillas | Traducís lo que uno quiso decir para que el otro no se ofenda. Gracias a vos, siguen almorzando juntos. | Sos la paz de tu casa, aunque nadie lo diga. | Todos pasan encima del puente. Decí cuándo te pesa.
-R Canta {n} y la casa se ordena | Alguien tiene que decidir, y ese alguien sos vos. Fechas, cuentas, turnos: todo claro. | En una emergencia, todos te voltean a ver. | A veces no quieren solución: quieren que te sentés un rato.
+R Con {n} cada quien sabe cuándo le toca | Alguien tiene que decidir, y ese alguien sos vos. Fechas, cuentas, turnos: todo claro. | En una emergencia, todos te voltean a ver. | A veces no quieren solución: quieren que te sentés un rato.
 R {n} abre lo que nadie pudo abrir | No das discursos: arreglás. El recibo, el foco, el trámite. Tu cariño se nota en lo que funciona. | Sos la persona más confiable de la familia. | Decí "te quiero" con palabras una vez. Se van a asustar bonito.
 P Tienen el mismo papel. O se reparten el trabajo o se pelean por la cocina.
 P Quieren desde el mismo lugar, pero uno lo dice fuerte y el otro lo hace callado.

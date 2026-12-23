@@ -5,9 +5,9 @@ export const DIA = 864e5;
 export const EJES = 'ABCD';
 // Test -> sus cuatro cartas, en el orden ++ +- -+ --
 export const DE = Object.fromEntries('grupo enojo amor quincena viaje equipo amistad decidir fiesta secreto familia domingo'.split(' ').map((t, i) => [t, [
-  ['bocina', 'pinata', 'machete', 'fantasma'], ['volcan', 'olla', 'tijera', 'hielo'], ['anillo', 'cohete', 'lupa', 'luna'], ['pastel', 'alcancia', 'globo', 'caja'],
-  ['mapa', 'mochila', 'camioneta', 'hamaca'], ['silbato', 'aguja', 'rayo', 'cafe'], ['sol', 'cobija', 'dado', 'buho'], ['vela', 'mariposa', 'balanza', 'moneda'],
-  ['marimba', 'trompo', 'reloj', 'tamal'], ['loro', 'espejo', 'almohada', 'cofre'], ['gallina', 'puente', 'gallo', 'llave'], ['pelota', 'barrilete', 'escoba', 'gato']][i]]));
+  ['bocina', 'pinata', 'machete', 'fantasma'], ['volcan', 'olla', 'tijera', 'hielo'], ['anillo', 'cohete', 'lupa', 'luciernaga'], ['pastel', 'alcancia', 'globo', 'caja'],
+  ['mapa', 'mochila', 'camioneta', 'hamaca'], ['silbato', 'aguja', 'rayo', 'cafe'], ['fogata', 'cobija', 'dado', 'buho'], ['vela', 'mariposa', 'balanza', 'moneda'],
+  ['marimba', 'trompo', 'reloj', 'tamal'], ['loro', 'espejo', 'almohada', 'cofre'], ['gallina', 'puente', 'semaforo', 'llave'], ['pelota', 'barrilete', 'escoba', 'gato']][i]]));
 export const TESTS = Object.keys(DE);
 export const TABLAS = ['chapin', 'tia', 'telefono', 'sueno', 'despiste', 'codo', 'mama', 'intenso', 'adulto', 'chisme', 'lagrima', 'comida', 'oficina', 'mayor', 'trafico', 'pila'];
 export const AZAR = ['vida', 'cabeza', 'poder', 'manual', 'novela', 'isla', 'duelo', 'apodo', 'excusa', 'negocio', 'villano', 'banda'];

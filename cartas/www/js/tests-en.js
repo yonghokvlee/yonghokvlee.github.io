@@ -312,7 +312,7 @@ Q Your friends look for you when...
 - They can't sleep
 - They're bored
 - They have to make a decision
-R You come out and nobody's cold | You love big and in public. If someone's alone in a corner, you go and get them. | You make people feel important. | Even the sun sets. Rest without guilt.
+R You come out and nobody's cold | You love big and in public. If someone's alone in a corner, you go and get them. | You make people feel important. | Even a fire burns low. Rest without guilt.
 R You make no noise, you keep people warm | You're the eleven o'clock call. No speeches: you stay. | People can cry with you without explaining. | Say when you're cold, too.
 R With you, even waiting is a game | Dares, nicknames, bets on who does the dishes. Your love comes dressed as a joke. | Nobody gets bored beside you. | Sometimes your friend needs two serious minutes.
 R You say little and see in the dark | You listen to the end, then say one sentence that stays for a week. | Your advice works. | Your friends want to hear about you too.
@@ -460,7 +460,7 @@ P You feel what you hear the same way, but one lets it go and the other keeps it
 P It slips out of one and nothing gets it out of the other. Tell each other things in that order.
 
 ## familia A D
-T What's your role in the family? | The hen, the bridge, the rooster or the key.
+T What's your role in the family? | The hen, the bridge, the traffic light or the key.
 Q Sunday lunch. You...
 - Serve everyone and scold whoever isn't eating
 - Sit between the two who aren't talking
@@ -498,7 +498,7 @@ Q If you were away for a month...
 - Everything would break at once
 R The whole family fits under your wings | You care with food, scolding and "text me when you get there". All out loud. | Nobody feels alone in your house. | Chicks grow up. Let one get a little wet.
 R You join the two shores | You translate what one meant so the other isn't hurt. Thanks to you they still have lunch together. | You're the peace of the house, even if nobody says it. | Everyone walks over the bridge. Say when it's heavy.
-R You crow and the house falls in line | Someone has to decide, and that's you. Dates, bills, turns: all clear. | In an emergency, everyone looks at you. | Sometimes they don't want a solution: they want you to sit down.
+R With you, everyone knows whose turn it is | Someone has to decide, and that's you. Dates, bills, turns: all clear. | In an emergency, everyone looks at you. | Sometimes they don't want a solution: they want you to sit down.
 R You open what nobody could | No speeches: you fix things. The bill, the bulb, the paperwork. Your love shows in what works. | You're the most reliable person in the family. | Say "I love you" in words once. It'll be a lovely shock.
 P You have the same role. Either you share the work or you fight over the kitchen.
 P You love from the same place, but one says it loud and the other does it quietly.
