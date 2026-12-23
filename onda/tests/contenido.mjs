@@ -1,6 +1,6 @@
 // Simula 300 personas durante 90 días y califica las lecturas (100 puntos). Uso: node tests/contenido.mjs [semilla]
-import * as S from "../www/saju.js"; import * as L from "../www/lectura.js"; import { tutear, vosea } from "../www/tu.js"; import PRIV from "../www/privacidad.js"; import { pagina } from "../herramientas/privacidad.mjs"; import fs from "node:fs"; import MAS from "../www/txt-mas.js"; import BOL from "../www/bolsitas.js"; import { SUENOS } from "../www/suenos.js";
-const T = {}; for (const l of ["es", "en", "ko"]) { T[l] = (await import(`../www/txt-${l}.js`)).default; T[l].mas = MAS[l]; }
+import * as S from "../www/saju.js"; import * as L from "../www/lectura.js"; import { tutear, vosea } from "../www/tu.js"; import PRIV from "../www/privacidad.js"; import { pagina } from "../herramientas/privacidad.mjs"; import fs from "node:fs"; import MAS from "../www/txt-mas.js"; import YUT from "../www/txt-yut.js"; import BOL from "../www/bolsitas.js"; import { SUENOS } from "../www/suenos.js";
+const T = {}; for (const l of ["es", "en", "ko"]) { T[l] = (await import(`../www/txt-${l}.js`)).default; T[l].mas = MAS[l]; T[l].yut = YUT[l]; }
 let z = +(process.argv[2] || 1); const R = () => (z = (z * 48271) % 2147483647) / 2147483647, ri = (a, b) => a + Math.floor(R() * (b - a + 1));
 const j0 = S.jdn(2027, 1, 1), N = 300, D = 90;
 const gente = Array.from({ length: N }, () => { const j = S.jdn(ri(1965, 2012), ri(1, 12), ri(1, 28)), [y, m, d] = S.fecha(j); return S.pilares({ y, m, d }); });
@@ -31,7 +31,7 @@ for (const l in T) { for (const [k, s] of plano(T[l])) { if (MIEDO[l].test(s)) f
   for (const [k, s] of plano(T[l].dia)) if ([...s].length > (l === "ko" ? 26 : 50)) fallas.push(`${l}/dia${k} largo ${[...s].length}: ${s}`);
   for (const [k, s] of plano(T[l].area)) if ([...s].length > (l === "ko" ? 26 : 52)) fallas.push(`${l}/area${k} largo ${[...s].length}: ${s}`); }
 // La versión de tú: sin restos de vos, y del mismo largo.
-const SIN = /^(quizá|sé|sí|mamá|más|ahí|está|estás|aquí|así|qué|después|atrás|además|demás|revés|café|bebé|expliqué|soñé|jamás|quizás|contarás|país)$/;
+const SIN = /^(quizá|sé|sí|mamá|más|ahí|está|estás|aquí|así|qué|después|atrás|además|demás|revés|café|bebé|expliqué|soñé|jamás|quizás|contarás|país|gané|guardé|llegué|mí|dormí|dejé)$/;
 const tu = tutear(T.es), otros = [PRIV.es, BOL.es, SUENOS.map(x => [x.es[0], x.es[2], x.es[3]])].map(tutear);
 for (const [k, s] of [tu, ...otros].flatMap(x => plano(x))) for (const w of s.toLowerCase().match(/\p{L}+/gu) || []) if (/^(vos|sos)$/.test(w) || /[áéí]s?$/.test(w) && !SIN.test(w)) fallas.push(`tú${k} quedó de vos (${w}): ${s}`);
 for (const [k, s] of [...plano(tu.dia), ...plano(tu.area)]) if ([...s].length > 52) fallas.push(`tú${k} largo: ${s}`);

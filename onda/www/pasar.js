@@ -1,5 +1,5 @@
 // Guarda y recupera los datos con un código de texto, para cambiar de teléfono sin cuenta ni servidor.
-const CAMPOS = ["b", "zona", "nom", "lang", "gente", "album", "sabe", "racha", "primero", "hecho"];
+const CAMPOS = ["b", "zona", "nom", "lang", "gente", "album", "sabe", "racha", "primero", "hecho", "yut"];
 const suma = s => { let x = 7; for (let i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) % 46656; return x.toString(36).padStart(3, "0"); };
 export function empacar(D) {
   const s = JSON.stringify(Object.fromEntries(CAMPOS.filter(k => D[k] !== undefined).map(k => [k, D[k]]))), c = btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -18,5 +18,5 @@ export function desempacar(t) {
   const album = {}; for (const [k, n] of Object.entries(x.album || {})) if (ent(+k, 0, 59) && ent(n, 1, 9999)) album[+k] = n;
   const hecho = {}; for (const k of Object.keys(x.hecho || {})) if (ent(+k, 2e6, 3e6)) hecho[+k] = 1;
   const r = x.racha || {};
-  return { b, zona, nom: corto(x.nom), ...(/^(es|en|ko)$/.test(x.lang) ? { lang: x.lang } : {}), gente, album, hecho, sabe: [...new Set((Array.isArray(x.sabe) ? x.sabe : []).filter(i => ent(i, 0, 59)))], racha: { n: ent(r.n, 0, 99999) ? r.n : 0, ult: ent(r.ult, 0, 3e6) ? r.ult : 0, com: ent(r.com, 0, 2) ? r.com : 1 }, soy: 1, ...(ent(x.primero, 2e6, 3e6) ? { primero: x.primero } : {}) };
+  return { b, zona, nom: corto(x.nom), ...(/^(es|en|ko)$/.test(x.lang) ? { lang: x.lang } : {}), gente, album, hecho, sabe: [...new Set((Array.isArray(x.sabe) ? x.sabe : []).filter(i => ent(i, 0, 59)))], racha: { n: ent(r.n, 0, 99999) ? r.n : 0, ult: ent(r.ult, 0, 3e6) ? r.ult : 0, com: ent(r.com, 0, 2) ? r.com : 1 }, yut: { gan: [...new Set((Array.isArray(x.yut?.gan) ? x.yut.gan : []).filter(i => ent(i, 0, 11)))] }, soy: 1, ...(ent(x.primero, 2e6, 3e6) ? { primero: x.primero } : {}) };
 }

@@ -1,7 +1,7 @@
 // Las pantallas de "Más": días buenos, el mes, la carta, la mano, la cara; el ranking del grupo y pasar los datos a otro teléfono.
 import { PARA, bueno, calendario, mes, grupo, cartas } from "./mas.js"; import { arcano, dorso, forma } from "./dibujos.js"; import { empacar, desempacar } from "./pasar.js";
 export default x => {
-  const { S, L, T, t, b, ic, esc, wa, WEB, animal, barra, error, mio, deEl, hoy, idiomas, go, draw, save } = x;
+  const { S, L, T, t, b, ic, esc, wa, WEB, animal, barra, error, mio, deEl, hoy, idiomas, go, draw, save, seguir } = x;
   const M = () => T().mas, m = (k, v = {}) => M()[k].replace(/\{(\w+)\}/g, (_, y) => v[y] ?? "");
   const manda = s => `<a class="lk" target="_blank" rel="noopener" href="${wa(s)}">${t("mandar_dia")}</a>`;
   const volver = v => `<section class="fin">${b("tab:" + v, t("volver"), "sec")}</section>`;
@@ -13,29 +13,29 @@ export default x => {
     const r = elegidas(c), Q = M()[c + "_q"], n = r.length;
     if (n < 3) return `<main class="flu"><div class="av">${`<button data-a="tab:mas" class="eq" aria-label="${t("volver")}">${ic("x")}</button>`}<span class="bar"><i style="width:${n * 33}%"></i></span></div><section class="forma"><h1>${Q[n][0]}</h1>${Q[n][1].map((o, i) => b(`parece:${i}`, forma(c, n, i) + `<span>${o}</span>`)).join("")}</section></main>`;
     const fr = r.map((i, q) => Q[q][2][i]);
-    return `<main class="e2"><header class="top"><h1>${m(c + "_h")}</h1><div class="tresf">${r.map((i, q) => forma(c, q, i)).join("")}</div></header><section class="cres dice">${fr.map(f => `<p>${f}</p>`).join("")}</section><section class="fin">${b("tab:mas", t("listo"), "go")}${manda(m("m_msg", { h: m(c + "_h"), t: fr.join("\n"), u: WEB }))}${b("otravez", m("otra"), "lk")}<p class="mini">${m("nota")}</p></section>${barra()}</main>`;
+    return `<main class="e2"><header class="top"><h1>${m(c + "_h")}</h1><div class="tresf">${r.map((i, q) => forma(c, q, i)).join("")}</div></header><section class="cres dice">${fr.map(f => `<p>${f}</p>`).join("")}</section><section class="fin">${b("tab:mas", t("listo"), "go")}${manda(m("m_msg", { h: m(c + "_h"), t: fr.join("\n"), u: WEB }))}${b("otravez", m("otra"), "lk")}<p class="mini">${m("nota")}</p></section>${seguir()}${barra()}</main>`;
   };
   const V = {
     mas() {
       const f = (v, d) => b(v, `${d}<span class="g"><b>${v === "anio" ? t("anio_h", { y: x.ui.y0 }) : m(v)}</b>${v === "anio" ? "" : `<small>${m(v + "_p")}</small>`}</span>${ic("sigue")}`, "per"), [y, mm] = S.fecha(hoy()); x.ui.y0 = mm === 12 ? y + 1 : y;
-      return `<main><header class="tit"><h1>${m("h")}</h1></header><section class="cer mas">${f("dias", arcano(19))}${f("mes", arcano(18))}${f("anio", arcano(10))}${f("carta", arcano(17))}${f("mano", forma("mano", 1, 0))}${f("cara", forma("cara", 1, 0))}</section>${barra()}</main>`;
+      return `<main><header class="tit"><h1>${m("h")}</h1></header><section class="cer mas">${x.menu()}${f("dias", arcano(19))}${f("mes", arcano(18))}${f("anio", arcano(10))}${f("carta", arcano(17))}${f("mano", forma("mano", 1, 0))}${f("cara", forma("cara", 1, 0))}</section>${barra()}</main>`;
     },
     dias() {
       const yo = mio(), j0 = hoy(), para = x.ui.para || "amor", lun = x.D.lang === "es", c = calendario(yo, j0, para, lun), si = c.filter(d => d.por !== null), sel = si.some(d => d.j === x.ui.j) ? x.ui.j : si[0]?.j;
       return `<main><header class="tit"><h1>${m("dias")}</h1></header><section class="dias"><div class="tip">${PARA.map(k => b("para:" + k, M().para[k], k === para ? "on" : "")).join("")}</div>
         <p class="mid">${m("hallo", { n: si.length })}</p><div class="cal">${Array.from({ length: 7 }, (_, i) => `<small>${T().dias[(i + (lun ? 1 : 0)) % 7].slice(0, x.D.lang === "ko" ? 1 : 2)}</small>`).join("")}${c.map(d => { const [, mm, n] = S.fecha(d.j), tx = n === 1 ? `<em>${x.D.lang === "ko" ? mm + "월" : T().meses[mm - 1].slice(0, 3)}</em>` : ""; return d.por !== null ? `<button data-a="dia:${d.j}" class="si ${d.j === sel ? "on" : ""}" aria-label="${corta(d.j)}">${tx}${n}</button>` : `<span class="${d.fuera ? "fu" : ""}">${tx}${n}</span>`; }).join("")}</div>
-        ${sel ? `<div class="porq" aria-live="polite"><b>${corta(sel)}</b><p>${razon(bueno(yo, sel, para))}</p></div>` : ""}</section>${volver("mas")}${barra()}</main>`;
+        ${sel ? `<div class="porq" aria-live="polite"><b>${corta(sel)}</b><p>${razon(bueno(yo, sel, para))}</p></div>` : ""}</section>${volver("mas")}${seguir()}${barra()}</main>`;
     },
     mes() {
       let [y, mm] = S.fecha(hoy()); if (x.ui.sig) { mm++; if (mm > 12) { mm = 1; y++; } }
       const q = mes(mio(), y, mm, hoy()), [h, tx] = M().mesRel[q.rel], d = n => x.D.lang === "ko" ? n + "일" : n;
-      return `<main class="ini soy anio e${S.elemT(q.p % 10)}"><header class="top"><p>${T().meses[mm - 1]}</p>${animal(q.p % 12)}<h1>${h}</h1><p class="tx">${tx}</p></header><section class="cres"><p>${M().mesRama[q.rama]}</p><div><h2>${m("mejores")}</h2><p class="gd">${q.buenos.map(d).join(", ")}</p></div><div><h2>${m("calma")}</h2><p class="gd">${d(q.calma)}</p></div></section><section class="fin">${b("sigmes", m(x.ui.sig ? "este" : "otro"), "sec")}${b("tab:mas", t("listo"), "go")}</section></main>`;
+      return `<main class="ini soy anio e${S.elemT(q.p % 10)}"><header class="top"><p>${T().meses[mm - 1]}</p>${animal(q.p % 12)}<h1>${h}</h1><p class="tx">${tx}</p></header><section class="cres"><p>${M().mesRama[q.rama]}</p><div><h2>${m("mejores")}</h2><p class="gd">${q.buenos.map(d).join(", ")}</p></div><div><h2>${m("calma")}</h2><p class="gd">${d(q.calma)}</p></div></section><section class="fin">${b("sigmes", m(x.ui.sig ? "este" : "otro"), "sec")}${b("tab:mas", t("listo"), "go")}</section>${seguir()}</main>`;
     },
     carta() {
       const j = hoy(), c = x.D.carta?.j === j ? x.D.carta.c : null;
       if (c === null) return `<main class="flu"><div class="av">${`<button data-a="tab:mas" class="eq" aria-label="${t("volver")}">${ic("x")}</button>`}</div><section class="mazo"><h1>${m("c_esc")}</h1><div>${[0, 1, 2].map(i => `<button data-a="saca:${i}" aria-label="${i + 1}">${dorso()}</button>`).join("")}</div></section></main>`;
       const [n, l, q] = M().arcanos[c];
-      return `<main class="flu sue e4"><section class="sale"><span class="naipe">${arcano(c)}<b>${n}</b></span><h1>${l}</h1><div class="preg"><span>${m("c_preg")}</span><p>${q}</p></div></section><section class="fin">${b("tab:mas", t("listo"), "go cla")}${manda(m("c_msg", { c: n, t: l, u: WEB }))}<p class="ov">${m("c_man")}</p></section></main>`;
+      return `<main class="flu sue e4"><section class="sale"><span class="naipe">${arcano(c)}<b>${n}</b></span><h1>${l}</h1><div class="preg"><span>${m("c_preg")}</span><p>${q}</p></div></section><section class="fin">${b("tab:mas", t("listo"), "go cla")}${manda(m("c_msg", { c: n, t: l, u: WEB }))}<p class="ov">${m("c_man")}</p></section>${seguir()}</main>`;
     },
     mano: () => lector("mano"), cara: () => lector("cara"),
     grupo() {
@@ -60,5 +60,6 @@ export default x => {
     async copiar() { const e = document.getElementById("cod"), z = document.querySelector('[data-a="copiar"]'); try { await navigator.clipboard.writeText(e.value); } catch { e.select(); document.execCommand("copy"); } z.textContent = "✓ " + m("copiado"); },
     traer() { const v = document.getElementById("cod").value, d = desempacar(v); if (!d) { x.ui.cod = v; x.avisa(m("malo")); return draw(1); } x.D = { lang: x.D.lang, ...d }; save(); x.tras(); go("hoy"); },
   };
-  return { V, A };
+  const dibujo = k => ({ carta: () => arcano(17), suenos: () => arcano(18), mano: () => forma("mano", 1, 0), cara: () => forma("cara", 1, 0), dias: () => arcano(19), mes: () => arcano(18), quien: () => animal(3) })[k]();
+  return { V, A, dibujo };
 };
