@@ -1,1 +1,20 @@
-{ "extends": "expo/tsconfig.base", "compilerOptions": { "strict": true, "allowImportingTsExtensions": true, "noUnusedLocals": true }, "include": ["index.ts", "App.tsx", "src"] }
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "allowImportingTsExtensions": true,
+    "noUnusedLocals": true
+  },
+  "include": [
+    "index.ts",
+    "App.tsx",
+    "src"
+  ],
+  "exclude": [
+    "node_modules",
+    "extras",
+    "android",
+    "dist",
+    "dist-android"
+  ]
+}

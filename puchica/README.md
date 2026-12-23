@@ -1,6 +1,6 @@
 # ¡Púchica! 🚌
 
-과테말라 사람들이 모였을 때 폰 한 대로 하는 파티게임. 안드로이드·iOS 겸용 Expo(React Native) 앱이고, 서버와 계정 없이 오프라인으로 돌아갑니다. 수익은 판과 판 사이의 AdMob 광고입니다(`src/anuncios/`, 지금은 구글 테스트 광고).
+과테말라 사람들이 모였을 때 폰 한 대로 하는 파티게임. 안드로이드·iOS 겸용 Expo(React Native) 앱이고, 서버와 계정 없이 오프라인으로 돌아갑니다. 첫 출시에는 광고가 없고, 사용자가 많아지면 `node scripts/anuncios.mjs encender`로 켭니다(코드는 `src/anuncios/`와 `extras/admob/`).
 
 | 게임 | 내용 |
 |---|---|
@@ -29,12 +29,12 @@ node scripts/textos.mjs       # Play에 붙여넣을 문구 출력
 ## Google Play 출시 순서
 
 1. [Play Console](https://play.google.com/console/signup) 가입 (1회 US$25, 본인 확인 필요).
-2. 수익 창출 질문에는 **예**(광고). [AdMob](https://admob.google.com) 계정은 소유자가 직접 만들고, 전면 광고와 보상형 광고 단위 번호를 `src/anuncios/ids.ts`에, 앱 번호를 `app.json`의 `androidAppId`에 넣습니다. 개발 중에는 자기 광고를 누르면 안 됩니다.
+2. 첫 출시에는 광고도 결제도 없습니다. 광고를 켤 때 수익 창출 답을 **예**로 바꿉니다. 그때 [AdMob](https://admob.google.com) 계정은 소유자가 직접 만들고, 전면 광고와 보상형 광고 단위 번호를 `extras/admob/ids.ts`에, 앱 번호를 `scripts/anuncios.mjs`에 넣고 켭니다. 개인정보처리방침은 `extras/admob/privacidad.html`로 바꿉니다. 개발 중에는 자기 광고를 누르면 안 됩니다.
 3. **앱 만들기**: 이름 `¡Púchica! Juegos Chapines`, 언어 스페인어(라틴아메리카), 유형 **게임**, **무료**. 카테고리는 단어(Word).
    무료로 낸 앱은 유료로 못 바꿉니다. 유료판을 내려면 별도 앱이어야 합니다.
 4. **비공개 테스트** 트랙에 서명된 `.aab` 업로드.
 5. 스토어 등록정보: 문구는 `store/ficha.json`, 이미지는 `store/play/`.
-6. 앱 콘텐츠: 광고 있음, 데이터 보안(AdMob이 쓰는 기기 ID·대략적 위치·앱 상호작용), 광고 ID 사용 신고, 콘텐츠 등급 설문, 타겟 연령 13세 이상, 개인정보처리방침 주소.
+6. 앱 콘텐츠: 첫 출시는 광고 없음·수집 데이터 없음. 광고를 켜는 업데이트에서는 광고 있음, 데이터 보안(기기 ID·대략적 위치·앱 상호작용·진단), 광고 ID 사용으로 바꿉니다. 콘텐츠 등급 설문, 타겟 연령 13세 이상, 개인정보처리방침 주소.
 7. 국가 과테말라.
 8. 2023-11-13 이후 만든 **개인 계정**은 [테스터 12명이 14일 연속 참여](https://support.google.com/googleplay/android-developer/answer/14151465)한 뒤에야 정식 출시를 신청할 수 있습니다.
 

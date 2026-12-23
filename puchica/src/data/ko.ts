@@ -44,7 +44,7 @@ export const KO: Record<string, string> = {
   'Todos ven la misma palabra, menos el impostor. Cada quien dice una pista corta. Al final, señalen a quien creen que miente.': '임포스터만 빼고 모두 같은 단어를 봐요. 한 사람씩 짧은 힌트를 말하고, 마지막에 거짓말하는 것 같은 사람을 가리키세요.',
   'Ponete el teléfono en la frente. Los demás te dan pistas sin decir la palabra. Incliná hacia abajo si le atinaste y hacia arriba si la pasás.': '휴대폰을 이마에 대세요. 다른 사람들이 단어를 말하지 않고 힌트를 줘요. 맞혔으면 아래로, 넘기려면 위로 기울이세요.',
   'Diez preguntas de Guate, 20 segundos cada una. Compartí tu resultado y retá a la familia.': '과테말라에 관한 열 문제, 문제마다 20초예요. 결과를 공유하고 가족에게 도전해 보세요.',
-  'Tu información': '내 정보', 'Se juega sin internet y sin cuenta. Los nombres se quedan en este teléfono. Los anuncios salen solo después de un resultado.': '인터넷과 계정 없이 놀 수 있어요. 이름은 이 휴대폰에만 남아요. 광고는 결과가 나온 뒤에만 나와요.', 'Ver política de privacidad': '개인정보처리방침 보기',
+  'Tu información': '내 정보', 'Se juega sin internet y sin cuenta. Los nombres se quedan en este teléfono.': '인터넷과 계정 없이 놀 수 있어요. 이름은 이 휴대폰에만 남아요.', 'Ver política de privacidad': '개인정보처리방침 보기',
   'Pasen el teléfono. Todos ven la misma palabra, menos el impostor.': '휴대폰을 돌려 보세요. 임포스터만 빼고 모두 같은 단어를 봐요.',
   'Por turnos, cada quien dice una palabra que tenga que ver.': '돌아가며 관련된 단어를 하나씩 말하세요.',
   'Al final, señalen a quien creen que miente.': '마지막에 거짓말하는 것 같은 사람을 가리키세요.',

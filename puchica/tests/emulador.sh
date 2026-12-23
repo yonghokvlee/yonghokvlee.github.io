@@ -22,5 +22,3 @@ maestro test tests/maestro/inclinar-2.yaml --test-output-dir pruebas
 maestro test tests/maestro/avisos.yaml --test-output-dir pruebas
 adb shell dumpsys alarm > pruebas/alarmas.txt; test "$(grep -cE 'Alarm\{.*com.yonghokvlee.puchica' pruebas/alarmas.txt)" -ge 7
 adb logcat -d -b crash > pruebas/fallas.txt; test ! -s pruebas/fallas.txt
-# Constancia de que el servicio de anuncios arrancó (con los de prueba de Google).
-adb logcat -d | grep -E " Ads +:" | tail -15 | tee pruebas/anuncios.txt || true

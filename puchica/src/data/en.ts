@@ -44,7 +44,7 @@ export const EN: Record<string, string> = {
   'Todos ven la misma palabra, menos el impostor. Cada quien dice una pista corta. Al final, señalen a quien creen que miente.': 'Everyone sees the same word except the impostor. Each person gives a short clue. At the end, point at whoever you think is lying.',
   'Ponete el teléfono en la frente. Los demás te dan pistas sin decir la palabra. Incliná hacia abajo si le atinaste y hacia arriba si la pasás.': 'Put the phone on your forehead. The others give clues without saying the word. Tilt down if you got it, tilt up to pass.',
   'Diez preguntas de Guate, 20 segundos cada una. Compartí tu resultado y retá a la familia.': 'Ten questions about Guatemala, 20 seconds each. Share your result and challenge the family.',
-  'Tu información': 'Your information', 'Se juega sin internet y sin cuenta. Los nombres se quedan en este teléfono. Los anuncios salen solo después de un resultado.': 'Works offline, with no account. Names stay on this phone. Ads only show after a result.', 'Ver política de privacidad': 'See privacy policy',
+  'Tu información': 'Your information', 'Se juega sin internet y sin cuenta. Los nombres se quedan en este teléfono.': 'Works offline, with no account. Names stay on this phone.', 'Ver política de privacidad': 'See privacy policy',
   'Pasen el teléfono. Todos ven la misma palabra, menos el impostor.': 'Pass the phone around. Everyone sees the same word, except the impostor.',
   'Por turnos, cada quien dice una palabra que tenga que ver.': 'Take turns saying one word related to it.',
   'Al final, señalen a quien creen que miente.': 'At the end, point at who you think is lying.',
