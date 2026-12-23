@@ -1,6 +1,6 @@
 import { MONEDAS, plata, crudo, leeMonto, leeCant, cant, importe, totales, letras, leeLista, memoria, busca, recibido, vacia, normal } from './core.js';
 import { UI, HOJA, OFICIOS, plazo, impuesto, fecha, fechaCorta, mesAnio } from './textos.js';
-import { TINTAS, acomodar, cargar, lienzo, pdf, tramoSvg, queToco } from './hoja.js';
+import { cuadra, TINTAS, acomodar, cargar, lienzo, pdf, tramoSvg, queToco } from './hoja.js';
 import { ico } from './iconos.js';
 import SignaturePad from '../vendor/signature_pad.min.js';
 import { leer, guardar, compartir, leerFoto, guardarFoto, borrarFoto } from './telefono.js';
@@ -152,7 +152,7 @@ function editar() {
   const d = doc(); if (d.tipo === 'rec') return editarRec(d); const T = totales(d);
   return barra() + `<div class="papel" ${tinta()}>${cabeza(d)}${quien(d, t.para)}
   <label class="campo"><span>${t.trabajo}</span><textarea class="gr" id="trabajo" data-d="trabajo" rows="1" placeholder="${t.trabajoP}" autocapitalize="sentences" maxlength="120">${h(d.trabajo)}</textarea></label>
-  <div class="reng">${d.lineas.map((l, i) => `<button class="r" data-a="renglon" data-i="${i}"><span>${h(l.d)}${(l.c ?? 1) !== 1 && l.p != null ? `<small>${cant(l.c)} × ${$$(l.p, d.mon)}</small>` : ''}</span><span class="v">${l.p == null ? `<span class="g">${t.incluido}</span>` : $$(importe(l), d.mon)}</span></button>`).join('')}
+  <div class="reng">${d.lineas.map((l, i) => `<button class="r" data-a="renglon" data-i="${i}"><span>${h(l.d)}${(l.c ?? 1) !== 1 ? `<small>${cant(l.c)}${l.p == null ? '' : ` × ${$$(l.p, d.mon)}`}</small>` : ''}</span><span class="v">${l.p == null ? `<span class="g">${t.incluido}</span>` : $$(importe(l), d.mon)}</span></button>`).join('')}
   <button class="mas" data-a="renglon" data-i="-1">${ico('mas')}${t.agregar}${d.lineas.length ? '' : `<small>${t.agregarP}</small>`}</button></div>
   ${T.desc ? `<button class="r" data-a="cond" data-i="desc"><span>${t.descuento}</span><span class="v">${$$(-T.desc, d.mon)}</span></button>` : ''}<div class="tot"><span>${t.total}</span><b>${$$(T.total, d.mon)}</b></div>
   <button class="mas plega" data-a="masc" aria-expanded="${!!E.masc}">${ico(E.masc ? 'atras' : 'mas')}${E.masc ? t.menosC : t.masC}<small>${E.masc ? '' : resumen(d)}</small></button>${E.masc ? `<div class="cond">${['ant', 'ent', 'val', 'gar', 'imp'].map(k => `<button data-a="cond" data-i="${k}"><span>${t[k] || impuesto(d.mon, E.idioma)}</span>${valor(d, k)}</button>`).join('')}<label class="fecha"><span>${t.fecha}</span><span>${fecha(d.fecha, E.idioma)}<input type="date" data-f="1" value="${d.fecha}" aria-label="${t.fecha}"></span></label>${T.desc ? '' : `<button data-a="cond" data-i="desc"><span>${t.descuento}</span><span class="no">+</span></button>`}<button data-a="foto1"><span>${t.fotos}</span><span class="no">+</span></button></div>${d.fotos?.length ? `<div class="fotos">${d.fotos.map(k => `<button data-a="quitafoto" data-i="${k}" aria-label="${t.quitarL}"><img data-foto="${k}" src="${F[k]?.src || ''}" alt="${t.fotos}"></button>`).join('')}</div>` : ''}
@@ -177,9 +177,9 @@ function tocar(d) { d.mod = Date.now(); d.ed = 1; if (d.env) d.tocado = 1; if (d
 
 // ---- Renglón
 let R = null;
-function renglon(i) {
+function renglon(i, pide = '') {
   const d = doc(), l = d.lineas[i]; R = { i, d: l?.d || '', c: l?.c ?? 1, p: l?.p ?? null };
-  abrir(`<label class="campo" style="padding-top:0"><span>${t.desc}</span><textarea id="rd" rows="1" maxlength="300" autocapitalize="sentences" placeholder="${t.agregarP}">${h(R.d)}</textarea></label><div class="sug" id="sug"></div>
+  abrir(`${pide && `<p class="pide" role="alert">${h(pide)}</p>`}<label class="campo" style="padding-top:0"><span>${t.desc}</span><textarea id="rd" rows="1" maxlength="300" autocapitalize="sentences" placeholder="${t.agregarP}">${h(R.d)}</textarea></label><div class="sug" id="sug"></div>
   <div class="dos"><label class="campo"><span>${t.cant}</span><input id="rc" inputmode="decimal" value="${cant(R.c).replace(/,/g, '')}" maxlength="10" autocomplete="off"></label><label class="campo" style="flex:1.6"><span id="etp">${R.c === 1 ? t.precio : t.precioU}</span><input id="rp" inputmode="decimal" value="${crudo(R.p)}" placeholder="${MONEDAS[d.mon].s.trim()}" maxlength="15" autocomplete="off" enterkeyhint="done"></label></div>
   <div class="imp"><span id="rn">${t.sinPrecio}</span><b id="ri"></b></div>
   <div class="bots">${i < 0 ? `<button class="bot" data-a="rotro">${t.otro}</button>` : `<button class="bot" data-a="rquita">${t.quitar}</button>`}<button class="bot lleno" data-a="rlisto">${t.listo}</button></div>`, meter);
@@ -195,6 +195,9 @@ function sumar() { const p = leeMonto($('#rp').value), c = leeCant($('#rc').valu
 function meter() { const r = leerR(); if (r) poner(r); R = null; }
 function leerR() { const x = $('#rd'); return x && R ? { i: R.i, d: x.value.replace(/\s+/g, ' ').trim(), c: leeCant($('#rc').value) || 1, p: leeMonto($('#rp').value) } : null; }
 function poner(r) { const d = doc(); if (!d) return; if (!r.d && r.p == null) return; const l = { d: r.d || d.trabajo || HOJA[d.idioma].trabajo, c: r.c, p: r.p }; if (r.i < 0) d.lineas.push(l); else { const a = d.lineas[r.i]; if (a.d === l.d && a.c === l.c && a.p === l.p) return; d.lineas[r.i] = l; } tocar(d); }
+
+// Cantidad sin precio: casi siempre es un olvido. Se pregunta una vez; si lo deja así, sale como incluido
+function sinPrecio(d) { const i = d.tipo === 'cot' ? d.lineas.findIndex(l => l.p == null && (l.c ?? 1) !== 1 && !l.ok) : -1; if (i < 0) return false; d.lineas[i].ok = 1; salvar(); renglon(i, t.faltaPrecio(d.lineas[i].d)); $('#rp').focus(); return true; }
 
 // ---- Condiciones
 const PLAZOS = { ent: ['1d', '3d', '5d', '8d', '15d', '1m'], val: ['8d', '15d', '1m'], gar: ['1m', '3m', '6m', '1a'], imp: ['1i', '0i'] };
@@ -242,7 +245,7 @@ function vista() {
 async function cargarFotos(d) { for (const k of d?.fotos || []) if (!F[k]) try { F[k] = JSON.parse(await leerFoto(k)); } catch { } return (d?.fotos || []).map(k => F[k]).filter(Boolean); }
 function preparar(d) {
   const k = clave(d); if (hechaClave === k) return hecha; hechaClave = k;
-  return hecha = (async () => { await cargar(JSON.stringify([d, E.neg.nombre, E.neg.giro, E.neg.dir, E.neg.cuenta]) + (d.idioma === 'ko' ? '가' : '')); const a = acomodar({ ...d, fotosV: await cargarFotos(d) }, E.neg, E.papel); return { a, pdf: null }; })();
+  return hecha = (async () => { await cargar(JSON.stringify([d, E.neg.nombre, E.neg.giro, E.neg.dir, E.neg.cuenta]) + (d.idioma === 'ko' ? '가' : '')); const a = acomodar({ ...d, fotosV: await cargarFotos(d) }, E.neg, E.papel); if (!cuadra(a, d)) throw new Error('cuadra'); return { a, pdf: null }; })();
 }
 async function mostrar() {
   const d = doc(), yo = ++turno;
@@ -250,7 +253,7 @@ async function mostrar() {
     const p = await preparar(d), an = Math.min(1600, Math.max(900, innerWidth * devicePixelRatio)), cs = []; for (let i = 0; i < p.a.pags.length; i++) cs.push(await lienzo(p.a, i, an));
     if (yo !== turno || V.p !== 'hoja') return; const et = `${HOJA[d.idioma][d.tipo]} ${d.num}, ${d.cli.n}, ${$$(d.tipo === 'rec' ? d.monto || 0 : totales(d).total, d.mon)}`; cs.forEach(c => { c.setAttribute('role', 'img'); c.setAttribute('aria-label', et); }); $('#vista').replaceChildren(...cs);
     p.pdf ||= pdf(p.a, d, E.neg); p.pdf.catch(() => { hechaClave = ''; });
-  } catch (e) { hechaClave = ''; console.warn(e); if (yo === turno) aviso(t.noPdf); }
+  } catch (e) { hechaClave = ''; console.warn(e); if (yo === turno) aviso(e.message === 'cuadra' ? t.noCuadra : t.noPdf); }
 }
 const archivo = d => [HOJA[d.idioma][d.tipo], d.num, d.cli.n].filter(Boolean).join(' ').normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60);
 let ocupado = false;
@@ -263,7 +266,7 @@ async function mandar(foto) {
     const T = $$(d.tipo === 'rec' ? d.monto : totales(d).total, d.mon), L = HOJA[d.idioma], m = d.tipo === 'rec' ? L.msjRec(d.cli.n, '', T) : L.msjCot(d.cli.n, d.trabajo, T);
     const r = await compartir(blob, `${archivo(d)}.${ext}`, m);
     if (r !== 'no') { d.env = d.env || Date.now(); E.sig[d.tipo] = Math.max(E.sig[d.tipo], d.num + 1); await ya(); if (capa.innerHTML) cierra(); if (V.p === 'hoja' && V.id === d.id) { navigator.vibrate?.(18); pintar(true); $('#vista').classList.add('sale'); } aviso({ descargado: t.descargado, vista: t.soloVista }[r] || t.yaPuesta); }
-  } catch (e) { console.warn(e); hechaClave = ''; aviso(t.noPdf); } finally { ocupado = false; if (b?.isConnected) { b.disabled = false; b.innerHTML = s; } }
+  } catch (e) { console.warn(e); hechaClave = ''; aviso(e.message === 'cuadra' ? t.noCuadra : t.noPdf); } finally { ocupado = false; if (b?.isConnected) { b.disabled = false; b.innerHTML = s; } }
 }
 
 // ---- Membrete y ajustes
@@ -313,7 +316,7 @@ async function ponFoto(f) {
     const id = 'f' + Date.now().toString(36), v = { src: c.toDataURL('image/jpeg', .74), w: c.width, h: c.height }; await guardarFoto(id, JSON.stringify(v)); F[id] = v; (d.fotos ||= []).push(id); tocar(d); pintar(true);
   } catch (e) { console.warn(e); aviso(t.noGuardo); }
 }
-async function sacar() { const s = { ...E, copia: Date.now(), membrete: 1, fotos: {} }; for (const d of E.docs) for (const k of d.fotos || []) { const v = F[k] || JSON.parse(await leerFoto(k) || 'null'); if (v) s.fotos[k] = v; } try { const r = await compartir(new Blob([JSON.stringify(s)], { type: 'application/json' }), `Membrete-${hoy()}.json`, `Membrete ${hoy()}`); if (r === 'vista') aviso(t.soloVista); else if (r !== 'no') { E.copia = s.copia; await ya(); pintar(true); if (r === 'descargado') aviso(t.descargado); } } catch { aviso(t.noGuardo); } }
+async function sacar() { const s = { ...E, copia: Date.now(), membrete: 1, fotos: {} }; for (const d of E.docs) for (const k of d.fotos || []) { const v = F[k] || JSON.parse(await leerFoto(k) || 'null'); if (v) s.fotos[k] = v; } try { const r = await compartir(new Blob([JSON.stringify(s)], { type: 'application/json' }), `Hoja-Firmada-${hoy()}.json`, `Hoja Firmada ${hoy()}`); if (r === 'vista') aviso(t.soloVista); else if (r !== 'no') { E.copia = s.copia; await ya(); pintar(true); if (r === 'descargado') aviso(t.descargado); } } catch { aviso(t.noGuardo); } }
 const sana = d => d && typeof d.id === 'string' && /^\w+$/.test(d.id) && ['cot', 'rec'].includes(d.tipo) && Number.isInteger(d.num) && /^\d{4}-\d\d-\d\d$/.test(d.fecha) && d.cli && typeof d.cli.n === 'string' && Array.isArray(d.lineas) && d.lineas.every(l => typeof l.d === 'string') && d.c && HOJA[d.idioma] && MONEDAS[d.mon];
 async function traer(f) {
   try {
@@ -341,9 +344,9 @@ const A = {
   ponc: (i, b) => { const d = doc(), k = b.dataset.k; if (!i) delete d.c[k]; else d.c[k] = k === 'ant' ? +i : { n: parseInt(i), u: i.at(-1) }; tocar(d); cierra(); },
   descp: i => { const d = doc(); d.desc = Math.round(totales({ ...d, desc: 0 }).sub * i / 100); tocar(d); cierra(); },
   monto: i => { const d = doc(); d.monto = +i; conc(d); tocar(d); capa.innerHTML ? cierra() : pintar(true); }, forma: i => { const d = doc(); d.forma = d.forma === i ? null : i; tocar(d); capa.innerHTML ? cierra() : pintar(true); },
-  ver: () => { const d = doc(); if (d.tipo === 'cot' && !d.lineas.length) { renglon(-1); return aviso(t.faltaReng); } if (d.tipo === 'rec' && !d.monto) { $('#monto').focus(); return aviso(t.faltaMonto); } version(d); ya(); ir({ p: 'hoja', id: d.id }, 1); },
+  ver: () => { const d = doc(); if (d.tipo === 'cot' && !d.lineas.length) return renglon(-1, t.faltaReng); if (d.tipo === 'rec' && !d.monto) { $('#monto').focus(); return aviso(t.faltaMonto); } if (sinPrecio(d)) return; version(d); ya(); ir({ p: 'hoja', id: d.id }, 1); },
   hojai: i => { const d = doc(); d.idioma = i; E.hojaIdioma = i; hechaClave = ''; salvar(); pintar(true); },
-  mandar: () => abrir(`<h2>${t.mandarT}</h2><p class="gris">${t.mandarP}</p><div class="bots col"><button class="bot lleno" data-a="enviar">${ico('enviar')}${t.enviar}</button><button class="bot" data-a="foto">${ico('foto')}${t.comoFoto}</button></div>`),
+  mandar: () => sinPrecio(doc()) || abrir(`<h2>${t.mandarT}</h2><p class="gris">${t.mandarP}</p><div class="bots col"><button class="bot lleno" data-a="enviar">${ico('enviar')}${t.enviar}</button><button class="bot" data-a="foto">${ico('foto')}${t.comoFoto}</button></div>`),
   enviar: () => mandar(false), foto: () => mandar(true),
   cobrar: () => { const c = doc(), T = totales(c), antes = recibido(E.docs, c); const r = crear('rec', { de: c.id, cli: { ...c.cli }, idioma: c.idioma, mon: c.mon, tot: T.total, antes, ant: T.anticipo, base: c.trabajo || c.lineas[0]?.d || HOJA[c.idioma].ref(c.num) }); r.monto = !antes && r.ant ? r.ant : r.tot - antes; conc(r); ir({ p: 'editar', id: r.id }); },
   duplicar: () => { const o = doc(), { id, num, fecha, mod, env, rev, tocado, ed, suyo, acepta, fotos, ...x } = structuredClone(o); const d = crear(o.tipo, { ...x, ...(o.tipo === 'rec' ? { de: undefined, tot: undefined, antes: undefined, ant: undefined } : { cli: { n: '' } }) }); ir({ p: 'editar', id: d.id }); },
@@ -373,7 +376,8 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('paste', e => { if (e.target.id !== 'rd') return; const s = e.clipboardData.getData('text'); const ls = leeLista(s); if (ls.length < 2) return; e.preventDefault(); const d = doc(); d.lineas.push(...ls); R = null; tocar(d); cierra(); aviso(t.pegadas(ls.length)); });
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; const i = e.target.id; if (i === 'nombre' && V.p === 'bienvenida') return A.aoficio(); if (i === 'rd') { e.preventDefault(); $('#rc').focus(); $('#rc').select(); } else if (i === 'trabajo' || i === 'concepto') { e.preventDefault(); e.target.closest('#capa') ? cierra() : e.target.blur(); } else if (i === 'rc') $('#rp').focus(); else if (i === 'rp') { e.preventDefault(); A.rlisto(); } else if (e.target.tagName === 'INPUT') e.target.closest('#capa') ? cierra() : e.target.blur(); });
-document.addEventListener('focusin', e => { if (e.target.id === 'rc') setTimeout(() => e.target.select?.()); });
+// Al entrar a la cantidad se selecciona todo, en el mismo toque. Con un temporizador, en un teléfono lento la selección llegaba tarde y el precio caía en la cantidad
+let entro = null; document.addEventListener('focusin', e => { entro = e.target; }); document.addEventListener('click', e => { if (e.target.id === 'rc' && entro === e.target) e.target.select(); entro = null; });
 
 (async () => {
   try { const s = await leer('membrete'); if (s) { const x = JSON.parse(s); Object.assign(E, x, { neg: { ...E.neg, ...x.neg } }); } } catch (e) { console.warn(e); }

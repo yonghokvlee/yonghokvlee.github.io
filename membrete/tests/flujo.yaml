@@ -1,4 +1,4 @@
-appId: com.yonghokvlee.membrete
+appId: com.yonghokvlee.hojafirmada
 ---
 - launchApp: {clearState: true}
 - extendedWaitUntil: {visible: "Español", timeout: 60000}

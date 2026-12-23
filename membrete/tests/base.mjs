@@ -6,6 +6,8 @@ export const srv = http.createServer((q, r) => { const f = path.join(raiz, q.url
 export const U = `http://localhost:${srv.address().port}/`;
 export async function abrir(b, o = {}) {
   const c = await b.newContext({ viewport: { width: o.w || 360, height: o.h || 720 }, locale: o.l || 'es-GT', timezoneId: 'America/Guatemala', deviceScaleFactor: o.d || 1, hasTouch: true, reducedMotion: 'reduce', acceptDownloads: true }), p = await c.newPage(); p.fallas = [];
+  // Como en un teléfono lento: lo que se deja «para el próximo instante» llega tarde
+  await p.addInitScript(() => { const o = window.setTimeout; window.setTimeout = (f, ms, ...a) => o(f, ms || Math.random() * 50, ...a); });
   p.on('pageerror', e => p.fallas.push('error: ' + e.message)); p.on('console', m => ['error', 'warning'].includes(m.type()) && p.fallas.push(m.text()));
   await p.goto(U); await p.waitForSelector('.barra'); return p;
 }

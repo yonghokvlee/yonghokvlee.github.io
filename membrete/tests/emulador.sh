@@ -1,6 +1,6 @@
 #!/bin/bash
 # Usa el APK de verdad: hace y comparte un PDF, lo revisa, y comprueba que las hojas vuelven tras desinstalar.
-set -ex; export PATH="$PATH:$HOME/.maestro/bin"; mkdir -p pruebas; APP=com.yonghokvlee.membrete; APK=android/app/build/outputs/apk/debug/app-debug.apk
+set -ex; export PATH="$PATH:$HOME/.maestro/bin"; mkdir -p pruebas; APP=com.yonghokvlee.hojafirmada; APK=android/app/build/outputs/apk/debug/app-debug.apk
 falla() { adb exec-out screencap -p > pruebas/falla.png || true; adb logcat -d | grep -E "$APP|Capacitor|chromium|FATAL|BackupManager" | tail -60 | cut -c1-260; exit 1; }
 adb install -r $APK; adb logcat -c || true
 ( cd pruebas && maestro test ../tests/flujo.yaml ) || falla

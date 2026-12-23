@@ -1,12 +1,12 @@
 # Ficha de Google Play
 
-Nombre provisional. Falta revisar la marca. No prometer «sin anuncios»: más adelante puede llevar.
+Antes se llamaba «Membrete». No se encontró otra app con este nombre en Play ni en App Store, ni registro en EE. UU. (revisión del 23 de diciembre de 2026); falta el registro de Guatemala. El nombre puede sonar a firma electrónica: la primera línea debe decir siempre que es para cotizaciones y recibos. No prometer «sin anuncios»: más adelante puede llevar.
 
 ## Español
-**Nombre:** Membrete: cotización y recibo
+**Nombre:** Hoja Firmada: cotizaciones PDF
 **Descripción corta:** Haga cotizaciones y recibos en PDF y envíelos por WhatsApp.
 **Descripción:**
-Para carpinteros, electricistas, plomeros, talleres y negocios pequeños.
+Hoja Firmada es una app para hacer cotizaciones y recibos en PDF. Está pensada para carpinteros, electricistas, plomeros, talleres y negocios pequeños.
 
 Escriba el trabajo y el precio, revise cómo queda y envíelo por WhatsApp. ¿Algo no le gustó? Toque esa parte del documento y cámbiela.
 
@@ -17,13 +17,13 @@ Escriba el trabajo y el precio, revise cómo queda y envíelo por WhatsApp. ¿Al
 - Documentos en español, inglés o coreano
 - Sin crear cuenta y sin límite de documentos
 
-Los documentos de Membrete no son facturas. Si su cliente necesita factura, emítala por aparte.
+Los documentos de Hoja Firmada no son facturas. Si su cliente necesita factura, emítala por aparte. La firma se dibuja con el dedo sobre el documento; no es una firma electrónica certificada.
 
 ## English
-**Name:** Membrete: Quotes & Receipts
+**Name:** Hoja Firmada: Quote & Receipt
 **Short description:** Make PDF quotes and receipts and send them on WhatsApp.
 **Description:**
-For carpenters, electricians, plumbers, repair shops and small businesses.
+Hoja Firmada is an app for making PDF quotes and receipts. It’s built for carpenters, electricians, plumbers, repair shops and small businesses.
 
 Enter the job and the price, check how it looks and send it on WhatsApp. Something not right? Tap that part of the document and change it.
 
@@ -34,13 +34,13 @@ Enter the job and the price, check how it looks and send it on WhatsApp. Somethi
 - Documents in English, Spanish or Korean
 - No account and no document limit
 
-Membrete documents are not tax invoices. If your client needs one, issue it separately.
+Hoja Firmada documents are not tax invoices. If your client needs one, issue it separately. Signatures are drawn with a finger on the document; they are not certified electronic signatures.
 
 ## 한국어
-**이름:** Membrete: 견적서와 영수증
+**이름:** Hoja Firmada: 견적서와 영수증
 **짧은 설명:** 견적서와 영수증을 PDF로 만들어 WhatsApp으로 보내세요.
 **설명:**
-목공, 전기, 배관, 수리점, 작은 가게를 위한 앱입니다.
+Hoja Firmada는 견적서와 영수증을 PDF로 만드는 앱입니다. 목공, 전기, 배관, 수리점, 작은 가게에서 쓰기 좋습니다.
 
 할 일과 금액을 적고, 완성된 문서를 확인한 뒤 WhatsApp으로 보내세요. 고칠 곳이 있으면 문서에서 그 부분을 누르면 됩니다.
 
@@ -51,4 +51,4 @@ Membrete documents are not tax invoices. If your client needs one, issue it sepa
 - 한국어, 스페인어, 영어 문서
 - 가입 없음, 문서 수 제한 없음
 
-Membrete 문서는 세금계산서가 아닙니다. 세금계산서가 필요한 고객에게는 따로 발행해 주세요.
+Hoja Firmada 문서는 세금계산서가 아닙니다. 세금계산서가 필요한 고객에게는 따로 발행해 주세요. 서명은 손가락으로 문서에 그리는 것이며, 공인 전자서명이 아닙니다.

@@ -1,6 +1,6 @@
 // Dibuja la hoja. acomodar() decide dónde va cada cosa y devuelve páginas con trazos simples;
 // lienzo() las pinta en pantalla y pdf() las escribe en el archivo. Por eso lo que se ve es lo que llega.
-import { plata, cant, importe, totales, letras } from './core.js';
+import { plata, cant, importe, totales, letras, leeMonto } from './core.js';
 import { HOJA, plazo, impuesto, fecha } from './textos.js';
 import { COBERTURA } from './cobertura.js';
 export const TINTAS = { negro: '#15171C', azul: '#1B3C8C', verde: '#1D5740', vino: '#7B1E33', cobre: '#8F4A1E' };
@@ -75,7 +75,7 @@ export function acomodar(d, neg, papel = 'carta') {
       if (y + altoF(f) + (i === filas.length - 1 ? fin : 0) > tope && y > M + 60) { zn = ''; nueva(); y += 10; cab(); }
       zn = 'r' + i;
       let q = y + 17; f.t.forEach((s, k) => tx(M, q + k * 13.5, s, 'R', 10));
-      if (!uno && f.l.p != null) { tx(xc, q, cant(f.l.c ?? 1), 'R', 10, TX, 'r'); tx(xp, q, $(f.l.p), 'R', 10, TX, 'r'); }
+      if (!uno && (f.l.p != null || (f.l.c ?? 1) !== 1)) tx(xc, q, cant(f.l.c ?? 1), 'R', 10, TX, 'r'); if (!uno && f.l.p != null) { tx(xp, q, $(f.l.p), 'R', 10, TX, 'r'); }
       tx(X, q, f.l.p == null ? L.incluido : $(importe(f.l)), 'R', 10, f.l.p == null ? GRIS : TX, 'r');
       y += altoF(f); ln(M, y, X);
     });
@@ -162,7 +162,7 @@ const bytes = {}; let libs;
 export async function pdf(h, d, neg) {
   if (!window.PDFLib) await (libs ||= Promise.all([libreria('vendor/pdf-lib.min.js'), libreria('vendor/fontkit.umd.min.js')]).catch(e => { libs = null; throw e; }));
   const { PDFDocument, rgb, degrees, LineCapStyle } = window.PDFLib, doc = await PDFDocument.create(); doc.registerFontkit(window.fontkit);
-  const L = HOJA[d.idioma]; doc.setTitle(`${L[d.tipo]} ${d.num}${d.cli.n ? ' - ' + d.cli.n : ''}`); doc.setAuthor(neg.nombre || ''); doc.setLanguage(d.idioma); doc.setCreator('Membrete'); doc.setProducer('Membrete');
+  const L = HOJA[d.idioma]; doc.setTitle(`${L[d.tipo]} ${d.num}${d.cli.n ? ' - ' + d.cli.n : ''}`); doc.setAuthor(neg.nombre || ''); doc.setLanguage(d.idioma); doc.setCreator('Hoja Firmada'); doc.setProducer('Hoja Firmada');
   const col = c => rgb(...[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255)), F = {};
   for (const f of new Set(h.pags.flat().flatMap(o => o.t === 'x' ? tramos(o.s, o.f) : o.t === 's' ? [...tramos(o.s, 'T3'), ...tramos(o.f, 'R')] : []).map(t => t.f))) { bytes[f] ||= await (await fetch(`fonts/${f}.ttf`)).arrayBuffer(); F[f] = await doc.embedFont(bytes[f], { subset: true, features: { liga: false, calt: false } }); }
   for (const ops of h.pags) {
@@ -186,4 +186,20 @@ export async function pdf(h, d, neg) {
     }
   }
   return doc.save();
+}
+
+// Segunda cuenta, aparte de totales(): suma lo que quedó escrito en la hoja, renglón por renglón, y lo compara con el total impreso.
+// Si no coincide, la hoja no se muestra ni se manda.
+export function cuadra(a, d) {
+  const x = a.pags.flat().filter(o => o.t === 'x'), lee = s => (/^[−-]/.test(s) ? -1 : 1) * (leeMonto(s) ?? NaN), grande = x.filter(o => o.f === 'TN');
+  if (d.tipo === 'rec') return grande.some(o => lee(o.s) === (d.monto || 0));
+  let suma = 0;
+  for (let i = 0; i < d.lineas.length; i++) {
+    const l = d.lineas[i], v = x.filter(o => o.q === 'r' + i).at(-1); if (!v) return false;
+    if (l.p == null) { if (/\d/.test(v.s)) return false; continue; }
+    // cantidad × precio con enteros: milésimas por centavos
+    const m = Number(BigInt(Math.round((l.c ?? 1) * 1000)) * BigInt(l.p)) / 1000; if (!(Math.abs(lee(v.s) - m) <= 0.51)) return false; suma += lee(v.s);
+  }
+  const de = x.filter(o => o.q === 'desc' && /^[−-]/.test(o.s)); if (d.desc && suma && de.length !== 1) return false; if (de.length) suma += lee(de[0].s);
+  return grande.length === 1 && lee(grande[0].s) === suma;
 }

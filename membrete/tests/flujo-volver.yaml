@@ -1,4 +1,4 @@
-appId: com.yonghokvlee.membrete
+appId: com.yonghokvlee.hojafirmada
 ---
 - launchApp
 - extendedWaitUntil: {visible: ".*Marta Estrada.*", timeout: 60000}

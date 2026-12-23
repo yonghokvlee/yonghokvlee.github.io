@@ -20,7 +20,7 @@ async function una(P, i) {
   const EXTRA = { es: ', incluye materiales de primera, herrajes, transporte y limpieza final del área de trabajo', en: ', including first-quality materials, hardware, transport and final cleanup of the work area', ko: ', 고급 자재와 부속, 운송, 작업 구역 마무리 청소까지 모두 포함한 금액입니다' }[P.hoja || l];
   const pr = () => mon === 'CRC' || mon === 'COP' ? Math.round(ent(5, 400) * K) * 100 : Math.round(ent(25, 4500) * K * (az(1) < .2 ? 1.005 : 1) * 4) / 4;
   const otro = async () => { await p.evaluate(() => { document.querySelector('#rd').viejo = 1; }); await toca('[data-a=rotro]'); await p.waitForFunction(() => { const x = document.querySelector('#rd'); return x && !x.viejo; }); };
-  const espera = []; // lo que debe decir la hoja, calculado aquí aparte
+  let olvidos = 0; const espera = []; // lo que debe decir la hoja, calculado aquí aparte
   async function renglones(n, nuevo) {
     let sub = 0; if (P.pega && nuevo) { const it = [[2, 'puertas de cedro', 850], [1, 'Barniz', 120], [3, 'galones de pintura', 95]]; await toca('[data-a=renglon][data-i="-1"]'); await p.evaluate(x => { const d = new DataTransfer(); d.setData('text', x); document.querySelector('#rd').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, it.map(x => `- ${x[0]} ${x[1]} ${x[2]}`).join('\n')); seg += 5; await p.waitForTimeout(60); return it.reduce((a, x) => a + x[0] * x[2] * 100, 0); }
     await toca('[data-a=renglon][data-i="-1"]');
@@ -28,12 +28,12 @@ async function una(P, i) {
       const s = p.locator('#sug button'), hay = await s.count(); let d;
       if (hay && (P.v === 3 || az(1) < .6)) { const b = s.nth(Math.min(k % 4, hay - 1)); d = (await b.evaluate(x => x.dataset.i)); const pp = await b.evaluate(x => x.dataset.p); toques++; seg += TT + .8; await b.click(); if (pp && az(1) < .8) { const c = 1; sub += +pp; espera.push(d.split(' ')[0]); if (k < n - 1) await otro(); else await toca('[data-a=rlisto]'); continue; } }
       else { d = OFICIOS[P.of][P.hoja || l][1 + ent(0, 4)] + ' ' + (k + 1) + (P.largo ? EXTRA : ''); await escribe('#rd', d); }
-      const c = az(1) < .35 ? ent(2, 24) : 1, x = k && az(1) < .1 ? null : pr(); if (x == null) await p.fill('#rp', ''); if (c !== 1) await escribe('#rc', c); if (x != null) { await escribe('#rp', x); sub += Math.round(Math.round(x * 100) * c); } espera.push(d.split(' ')[0]);
+      const c = az(1) < .35 ? ent(2, 24) : 1, x = k && az(1) < .1 ? null : pr(); if (x == null) { await p.fill('#rp', ''); if (c !== 1) olvidos++; } if (c !== 1) await escribe('#rc', c); if (x != null) { await escribe('#rp', x); sub += Math.round(Math.round(x * 100) * c); } espera.push(d.split(' ')[0]);
       if (k < n - 1) await otro(); else if (P.volver && k === n - 1) { await p.goBack(); seg += TT; await p.waitForTimeout(60); } else await toca('[data-a=rlisto]');
     } await p.waitForTimeout(60); return sub;
   }
   async function cotizar(vez) {
-    const t0 = seg; espera.length = 0; await toca('[data-a=nuevo][data-i=cot]'); const cli = NOM[ent(0, 3)], tra = TRA[ent(0, 3)]; seg += 1.5;
+    const t0 = seg; olvidos = 0; espera.length = 0; await toca('[data-a=nuevo][data-i=cot]'); const cli = NOM[ent(0, 3)], tra = TRA[ent(0, 3)]; seg += 1.5;
     if (vez && az(1) < .5) { const u = await p.evaluate(() => JSON.parse(localStorage.membrete).docs[0].cli.n); await escribe('#cli', u.slice(0, 3)); if (u.length < 4) ; else if (await p.locator('#sugcli button').count()) await toca('#sugcli button'); else mal('no recordó al cliente ' + u); espera.push(u.split(' ')[0]); } else { await escribe('#cli', cli); espera.push(cli.split(' ')[0]); }
     await escribe('#trabajo', tra); espera.push(tra.split(' ')[0]);
     const sub = await renglones(P.muchos ? ent(12, 34) : ent(1, 5), !vez); let desc = 0; if (!await p.locator('[data-a=cond]').count() && !vez && (P.desc || P.fotos || P.largo || az(1) < .7)) await toca('[data-a=masc]'); const hayC = await p.locator('[data-a=cond][data-i=ent]').count();
@@ -45,7 +45,7 @@ async function una(P, i) {
     if (P.fotos && !vez) for (let k = 0; k < P.fotos; k++) { const [f] = await Promise.all([p.waitForEvent('filechooser'), toca('[data-a=foto1]')]); await f.setFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG }); await p.waitForFunction(n => document.querySelectorAll('.fotos img').length === n, k + 1, { timeout: 4000 }); seg += 6; }
     if (P.recarga && !vez) { await p.waitForTimeout(260); await p.reload(); await p.waitForSelector('.fila'); await toca('.fila'); }
     const tot = await p.textContent('.tot b'); if (tot !== plata(sub - desc, mon)) mal(`total ${tot}, debía ser ${plata(sub - desc, mon)}`);
-    await toca('[data-a=ver]'); await p.waitForSelector('#vista canvas'); seg += 3; if (!vez) hitos.aja = seg;
+    let pidio = 0; await toca('[data-a=ver]'); while (await p.locator('#rp').count() && pidio < 40) { pidio++; seg += 1; await toca('[data-a=rlisto]'); await toca('[data-a=ver]'); } if (pidio !== olvidos) mal(`preguntó ${pidio} veces por el precio, debían ser ${olvidos}`); await p.waitForSelector('#vista canvas'); seg += 3; if (!vez) hitos.aja = seg;
     if (P.hoja && !vez) { await toca(`[data-a=hojai][data-i=${P.hoja}]`); await p.waitForTimeout(250); }
     if (P.foto) { const f = await bajar('[data-a=foto]', 'foto.png'); if (fs.statSync(f).size < 20000) mal('foto vacía'); }
     if (P.firmacli && !vez) { await toca('[data-a=firmacli]'); await garabato(); await p.waitForTimeout(250); }
