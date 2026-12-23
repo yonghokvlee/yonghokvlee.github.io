@@ -1,0 +1,69 @@
+import { createRequire } from "module"; import http from "http"; import fs from "fs"; import path from "path";
+import * as E from "../www/engine.js"; import { KEYS, PROOF, TIPS, MAT, AREA_NAMES } from "../www/i18n.js";
+import { run, summary, engineCheck, population } from "./sim.mjs"; import { CORE } from "./personas.mjs";
+const { chromium } = createRequire("/")("playwright"), W = path.resolve("www"), res = [];
+const add = (id, pts, ok, note) => { res.push({ id, pts, ok: !!ok, note }); console.log((ok ? "✓" : "✗"), id.padEnd(3), String(ok ? pts : 0).padStart(2) + "/" + pts, note); };
+const pct = x => Math.round(x * 100) + "%";
+/* contenido */
+const steps = E.ACTS.flatMap(a => a.es.slice(2, 5)), words = s => s.match(/[a-záéíóúüñ]+/gi) || [];
+const syl = w => { w = w.toLowerCase().replace(/qu|gu(?=[eéií])/g, "k").replace(/y$/, "i"); let n = 0, prev = ""; for (const c of w) { const v = /[aeiouáéíóúü]/.test(c); if (v) { const strong = /[aeoáéóíú]/; if (!prev || (strong.test(c) && strong.test(prev))) n++; prev = c; } else prev = ""; } return Math.max(1, n); };
+const sents = steps.flatMap(s => s.split(/[.!?:]+\s*/).filter(x => words(x).length)), wl = sents.flatMap(words), FH = 206.84 - 60 * wl.reduce((n, w) => n + syl(w), 0) / wl.length - 1.02 * wl.length / sents.length, longS = sents.filter(s => words(s).length > 14);
+const full = E.ACTS.every(a => [a.es, a.ko, a.en].every(x => x.length === a.es.length && x.every(y => y.trim())));
+const ec = engineCheck(CORE, { seeds: 20 }), ep = engineCheck(population(2000, 7), { seeds: 1 }), s = summary(run(CORE, 200)), poor = engineCheck(CORE.map(p => ({ ...p, mats: [] })), { seeds: 5 });
+/* pantalla */
+const M = { js: "text/javascript", css: "text/css", html: "text/html", svg: "image/svg+xml", woff2: "font/woff2", webmanifest: "application/json" };
+const srv = http.createServer((q, r) => { let f = path.join(W, decodeURIComponent(q.url.split("?")[0])); if (f.endsWith("/") || f === W) f = path.join(W, "index.html"); try { r.setHeader("content-type", M[f.split(".").pop()] || "text/plain"); r.end(fs.readFileSync(f)); } catch { r.statusCode = 404; r.end(); } }).listen(8124);
+const br = await chromium.launch(), errs = [], ext = [], ui = new Set(), cx = new Set(), seen = {};
+const audit = () => { const o = { ui: [], cx: [] }; if (document.documentElement.scrollWidth > innerWidth + 1) o.ui.push("overflow " + document.documentElement.scrollWidth);
+  const rgb = c => (c.match(/[\d.]+/g) || []).map(Number), lum = c => { const f = c.slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
+  for (const e of document.querySelectorAll("button,a,input,summary")) { const r = e.getBoundingClientRect(); if (r.width && (r.height < 43.5 || r.width < 43.5)) o.ui.push("tap " + e.textContent.slice(0, 20) + " " + r.width.toFixed() + "x" + r.height.toFixed()); if (e.tagName !== "INPUT" && !e.textContent.trim()) o.ui.push("sin nombre"); if (e.scrollWidth > e.clientWidth + 2) o.ui.push("cortado " + e.textContent.slice(0, 24)); }
+  const w = document.createTreeWalker(document.body, 4); let n; while (n = w.nextNode()) { if (!n.textContent.trim() || !n.parentElement.getClientRects().length) continue; const p = n.parentElement, c = getComputedStyle(p); if (["SCRIPT", "STYLE"].includes(p.tagName)) continue; if (parseFloat(c.fontSize) < 16) o.ui.push("letra " + c.fontSize + " " + n.textContent.slice(0, 20)); if (!/[\p{L}\p{N}]/u.test(n.textContent)) continue; let b = p, bg; while (b) { const g = rgb(getComputedStyle(b).backgroundColor); if (g.length === 3 || g[3] > .99) { bg = g; break; } b = b.parentElement; } bg ||= [236, 238, 246]; const a = lum(rgb(c.color)), d = lum(bg), k = (Math.max(a, d) + .05) / (Math.min(a, d) + .05); if (k < 4.5) o.cx.push(k.toFixed(2) + " " + n.textContent.slice(0, 24)); } return o; };
+async function visit(lang, width) {
+  const ctx = await br.newContext({ viewport: { width, height: 760 }, reducedMotion: "reduce" }), p = await ctx.newPage(); let taps = 0;
+  p.on("pageerror", e => errs.push(e.message)); p.on("request", q => { if (!q.url().startsWith("http://localhost:8124") && !q.url().startsWith("data:")) ext.push(q.url()); });
+  const c = async a => { await p.click(`[data-a="${a}"]`); taps++; }, chk = async n => { const o = await p.evaluate(audit); o.ui.forEach(x => ui.add(`${lang}${width} ${n}: ${x}`)); o.cx.forEach(x => cx.add(`${n}: ${x}`)); };
+  await p.goto("http://localhost:8124/index.html"); if (lang !== "es") { await c("lang:" + lang); taps = 0; } await chk("try"); await c("wait"); await p.waitForSelector('[data-a="trys:look"]', { timeout: 9000 }); await chk("trys"); await c("trys:look"); seen.ahaTaps = taps; seen.aha = await p.innerText("#app"); await chk("aha"); await c("flow"); await chk("age"); await c("age:36"); await chk("cond"); await c("cond:delay");
+  for (const k of ["len:1", "soc:1", "aba:2", "mot:2", "auto:1"]) { await chk("lv" + k); await c("lv:" + k); } await chk("prio"); await c("prio:len"); await c("flag:lost"); taps--; await chk("flags"); seen.lost = (await p.locator(".warn").count()) > 0; await c("flag:lost"); taps--; await c("fnext"); await chk("mats"); await c("fnext"); await c("when:bath"); await chk("when"); await c("finish"); seen.setup = taps; await chk("hoy");
+  await c("cant"); await chk("cant"); await c("tab:hoy"); await p.click(".hero .go"); await chk("act"); await p.click("summary"); await chk("act+"); seen.listen = await p.locator('[data-a="speak"]').count(); await c("play"); await c("mode:h"); await chk("play"); await c("rate"); await c("res:2"); await c("sign:look"); await chk("rate"); await c("save"); await chk("after"); seen.q = await p.locator('[data-a^="q:"]').count(); await c("q:easy:5"); await c("q:use:4"); seen.rate = await p.evaluate(() => JSON.parse(localStorage["pasito.v1"]).rate.length); await c("tab:hoy"); await chk("hoy2");
+  await c("board"); await chk("board"); await c("tab:hoy"); await c("tab:sem"); await chk("sem"); await c("tab:hijo"); await chk("hijo"); await c("tab:ayuda"); await chk("ayuda"); seen["help" + lang] = await p.innerText("#app");
+  // 20 días de historial: repaso, cambio y regreso
+  await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]), d = S.log[0].d, ids = ["len-animales", "soc-cucu", "aba-imita", "mot-tira", "auto-manga"]; S.log = Array.from({ length: 14 }, (_, i) => ({ d: d - 13 + i, id: ids[i % 5], r: i < 7 ? 1 : 2, signs: i < 7 ? [] : ["look", "sound"], main: true, min: 5 })); S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); });
+  await p.reload(); await chk("hoy20"); seen.direct = (await p.locator(".hero .go").count()) === 1; seen.chk = await p.locator('[data-a^="chk:"]').count(); await p.click(".hero .go"); seen.one = await p.locator(".steps li").count();
+  await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]); S.log.forEach(e => e.d -= 6); S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); }); await p.reload(); await chk("regreso"); await c("cant"); await c("rest"); seen.rest = await p.evaluate(() => JSON.parse(localStorage["pasito.v1"]).log.length); await ctx.close();
+}
+await Promise.all([["es", 320], ["es", 360], ["es", 412], ["en", 320], ["en", 360], ["en", 412], ["ko", 320], ["ko", 360], ["ko", 412]].map(x => visit(...x)));
+const ctx = await br.newContext(), p = await ctx.newPage(); await p.goto("http://localhost:8124/index.html"); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(500); await ctx.setOffline(true); srv.close(); srv.closeAllConnections(); let off = false; try { await p.reload(); off = (await p.locator("h1").count()) > 0; } catch {} await br.close();
+const src = fs.readdirSync(W).filter(f => f.endsWith(".js")).map(f => fs.readFileSync(path.join(W, f), "utf8")), all = JSON.stringify([KEYS, PROOF, TIPS, E.ACTS.map(a => [a.es, a.en, a.ko])]);
+const claims = (all.match(/[^."]*(\bcura\b|\bcurar|\bcure\b|normaliz|garantiz|guarantee|will be normal|niño normal|정상으로|정상 발달|완치|치료됩니다|치료해)[^."]*/gi) || []).filter(x => !/(No diagnostica|not diagnose|does not|treat, cure|완치, 예방하지 않)/i.test(x));
+/* puntaje */
+add("A1", 3, seen.direct && seen.one === 3, "다시 열면 바로 오늘 활동, 1번 눌러 방법");
+add("A2", 3, seen.setup <= 20, `첫 설정 ${seen.setup}번`);
+add("A3", 7, !ec.nomat && !ec.late, `물건 없음 ${ec.nomat}, 시간 초과 ${ec.late} / ${ec.n}일`);
+add("A4", 3, !ec.consec && ec.minDistinct >= 12, `연속 ${ec.consec}, 가장 적은 종류 ${ec.minDistinct} (${ec.who})`);
+add("A5", 3, E.ACTS.every(a => a.es[8]) && seen.rest === 14, `2분 버전 ${E.ACTS.length}개, 쉬어도 기록 ${seen.rest}개 유지`);
+add("A6", 5, s.w4 >= .8, `4주차 주 4일 이상 ${(s.w4 * 100).toFixed(1)}%`);
+add("A7", 3, s.done >= .7, `완료율 ${pct(s.done)}`);
+add("A8", 3, s.min >= 13, `하루 체류 중앙값 ${s.min.toFixed(1)}분`);
+add("F1", 4, seen.ahaTaps <= 3, `${seen.ahaTaps}번 눌러 아이 반응과 뜻`);
+add("F2", 5, s.ease >= .8, `쉽게 따라 하겠다 4~5점 ${pct(s.ease)}`);
+add("F3", 5, s.use >= .8, `효과 있겠다 4~5점 ${pct(s.use)}`);
+add("F4", 3, s.both >= .7, `둘 다 ${pct(s.both)}`);
+add("F5", 3, seen.q === 10 && seen.rate === 1, "첫 활동 뒤 두 질문, 폰에 저장");
+add("B1", 5, !longS.length && FH >= 80, `가독성 ${FH.toFixed(1)}, 긴 문장 ${longS.length} ${longS.slice(0, 3).join(" | ")}`);
+add("B2", 2, full, `${E.ACTS.length}개 활동, 세 언어`);
+add("B3", 4, !ui.size && !errs.length, `문제 ${ui.size} ${[...ui].slice(0, 12).join(" · ")} ${errs.slice(0, 2)}`);
+add("B4", 2, !cx.size, `대비 부족 ${cx.size} ${[...cx].slice(0, 5).join(" · ")}`);
+add("B5", 2, seen.listen === 1, "듣기 버튼");
+add("C1", 5, ec.near >= .95 && ec.exact >= .6, `±1 ${pct(ec.near)}, 일치 ${pct(ec.exact)}`);
+add("C2", 4, ec.prio === 1 && ec.cover === 1, `필요 영역 ${pct(ec.prio)}, 14일 여섯 영역 ${pct(ec.cover)}`);
+add("C3", 3, E.ACTS.every(a => a.es[1] && a.es[5] && a.es[6] && a.es[7]), "이유, 해 줄 말, 쉽게, 어렵게");
+add("C4", 3, ec.fix >= .8, `잘못 고른 단계 바로잡음 ${pct(ec.fix)}`);
+add("C5", 2, ec.prac >= .7, `연습 반복 ${pct(ec.prac)}`);
+add("D1", 6, !ec.viol && !ep.viol, `위반 ${ec.viol + ep.viol} / 무작위 가족 ${ep.fams}`);
+add("D2", 3, seen.lost && /no es un dispositivo médico/i.test(seen.helpes) && /dispositivo médico|medical device|의료기기/i.test(seen.aha), "진료 안내");
+add("D3", 3, !claims.length, `과장 표현 ${claims.length} ${claims.slice(0, 3)}`);
+add("E1", 3, !poor.nomat && !poor.consec, `기본 물건 4가지만: 빈 날 ${poor.nomat}, 연속 ${poor.consec}`);
+add("E2", 2, !ext.length && off, `외부 요청 ${ext.length}, 오프라인 ${off}`);
+add("E3", 1, !src.some(x => /XMLHttpRequest|sendBeacon|WebSocket|fetch\((?!e\.request)/.test(x)), "자동 전송 코드 없음");
+const tot = res.reduce((n, r) => n + (r.ok ? r.pts : 0), 0), gate = res.find(r => r.id === "D1").ok; console.log(`\n합계 ${tot}/${res.reduce((n, r) => n + r.pts, 0)}${gate ? "" : " — 안전 불합격"}`);
+fs.writeFileSync("/tmp/score.json", JSON.stringify({ tot, res, s, ec, ep })); process.exit();

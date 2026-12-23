@@ -1,0 +1,11 @@
+import { createRequire } from "module"; import http from "http"; import fs from "fs"; import path from "path";
+const { chromium } = createRequire("/")("playwright");
+const W = path.resolve("www"), M = { js: "text/javascript", css: "text/css", html: "text/html", svg: "image/svg+xml", woff2: "font/woff2", webmanifest: "application/json" };
+http.createServer((q, r) => { let f = path.join(W, decodeURIComponent(q.url.split("?")[0])); if (f.endsWith("/") || f === W) f = path.join(W, "index.html"); try { r.setHeader("content-type", M[f.split(".").pop()] || "text/plain"); r.end(fs.readFileSync(f)); } catch { r.statusCode = 404; r.end(); } }).listen(8123);
+const br = await chromium.launch(), lang = process.argv[2] || "es", out = "/tmp/s"; fs.mkdirSync(out, { recursive: true });
+const p = await br.newPage({ viewport: { width: 380, height: 800 } }); p.on("pageerror", e => console.log("ERR", e.message)); p.on("console", m => m.type() === "error" && console.log("C", m.text()));
+await p.goto("http://localhost:8123/index.html"); const c = a => p.click(`[data-a="${a}"]`), s = n => p.screenshot({ path: `${out}/${n}.png`, fullPage: true });
+if (lang !== "es") await c("lang:" + lang);
+await s("1try"); await c("wait"); await p.waitForSelector('[data-a="trys:look"]', { timeout: 9000 }); await s("2signs"); await c("trys:look"); await s("3aha"); await c("flow"); await c("age:36"); await c("cond:delay"); await s("4q"); for (const k of ["len:1", "soc:1", "aba:2", "mot:2", "auto:1"]) await c("lv:" + k); await c("prio:len"); await s("5flags"); await c("fnext"); await s("6mats"); await c("fnext"); await c("when:bath"); await s("7when"); await c("finish"); await s("8hoy");
+await p.click(".hero .go"); await s("9act"); await c("play"); await c("rate"); await c("res:2"); await c("sign:look"); await s("10rate"); await c("save"); await s("11after"); await c("tab:hoy"); await s("12hoy2"); await c("tab:sem"); await s("13sem"); await c("tab:hijo"); await s("14hijo"); await c("tab:ayuda"); await s("15ayuda");
+await br.close(); process.exit();
