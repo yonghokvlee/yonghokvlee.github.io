@@ -1,6 +1,7 @@
 // Juega en la app de verdad, con el reloj simulado, toques imprecisos y memoria limitada. Uso: node tests/pantalla.mjs [días] [semilla]
 import { chromium } from 'playwright'; import http from 'http'; import fs from 'fs'; import path from 'path';
-import { PERSONAS } from '../scripts/personas.mjs'; import { azar, actual, suma, MONEDAS, sirven, trabado } from '../www/js/juegos.js';
+import { PERSONAS as TODAS } from '../scripts/personas.mjs'; import { azar, actual, suma, MONEDAS, sirven, trabado } from '../www/js/juegos.js';
+const PERSONAS = TODAS.slice(0, +(process.env.CUANTAS || TODAS.length)); // CUANTAS=6 para probar muchos días con pocas
 const DIAS = +(process.argv[2] || 3), SEM = +(process.argv[3] || 1), W = new URL('../www/', import.meta.url).pathname;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webmanifest': 'application/json', '.png': 'image/png' };
 const srv = http.createServer((q, r) => { const f = path.join(W, q.url.split('?')[0] === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': MIME[path.extname(f)] || 'text/plain' }); r.end(b); }); }).listen(0);

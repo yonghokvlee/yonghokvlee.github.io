@@ -35,6 +35,8 @@ const barrilete = () => [f('r', 'M0 0L-18 -20L0 -20z', 45), f('a', 'M0 0L18 -20L
 const globo = () => [f('p', 'M0 6Q-24 -14 -20 -34Q-14 -50 0 -50z', 90, 9), f('a', 'M0 6Q24 -14 20 -34Q14 -50 0 -50z', 90, 9), f('r', 'M0 6Q-9 -18 -8 -36Q-5 -50 0 -50Q5 -50 8 -36Q9 -18 0 6z', 0), l('n', 'M-6 5L-5 14M6 5L5 14', 1.4), f('A', 'M-7 14H7L5 24H-5z', 0)];
 const farol = () => [l('k', 'M0 0V-60M-7 0H7M-10 -48H10', 3.200), f('a', 'M-8 -62L-6 -80H6L8 -62z', 0), f('k', 'M-9 -80Q0 -92 9 -80z', 90), n('k', 1.8, 0, -90), l('k', 'M-8 -62H8M0 -80V-62', 1.5)];
 const buzon = () => [f('n', caja(-3, -30, 6, 30), 90, 9), f('r', 'M-15 -30V-46Q-14 -58 0 -58Q14 -58 15 -46V-30z', 0, 11), l('b', 'M-8 -45H8', 2.4), f('b', caja(-9, -67, 16, 10), 0), l('c', 'M-9 -67L-1 -61L7 -67', 1.4), ...hojas('v', [-10, -4, -20, 7], [10, -4, 200, 7])];
+// la silla blanca de plástico que hay en todas partes
+const silla = () => [f('b', 'M-15 -44Q0 -51 15 -44L13 -20H-13z', 0), l('g', 'M-7 -42L-6 -25M0 -44V-25M7 -42L6 -25', 2), f('b', 'M-19 -22H19L17 -15H-17z', 90), l('b', 'M-15 -15L-19 0M15 -15L19 0M-8 -15L-9 -3M8 -15L9 -3', 3.6), l('b', 'M-14 -34Q-22 -34 -21 -21M14 -34Q22 -34 21 -21', 3.4), l('g', 'M-17 -15H17', 1.4)];
 const banca = () => [l('k', 'M-24 0V-14M24 0V-14M-24 -14V-34M24 -14V-34', 3), f('v', caja(-29, -17, 58, 5), 90), f('v', caja(-29, -28, 58, 4.500), 90), f('v', caja(-29, -36, 58, 4.500), 90), f('p', 'M4 -17L6 -29H18L16 -17z', 0)];
 const carreta = () => [f('c', 'M-30 -30H22L18 -12H-26z', 0, 11), l('b', 'M-26 -21H18', 2), l('n', 'M20 -26L38 -34', 3), f('r', ov(-18, -34, 6), 30), f('v', ov(-6, -36, 7), 30), f('a', ov(7, -34, 6), 30), f('r', ov(16, -33, 5), 30), l('n', `${ov(-14, -9, 9)}M-14 -18V0M-23 -9H-5${ov(9, -9, 9)}M9 -18V0M0 -9H18`, 2.2)];
 const bici = () => [l('k', `${ov(-19, -13, 13)}${ov(20, -13, 13)}`, 2.2), l('C', 'M-19 -13L-9 -33H13L1 -13zM-9 -33L1 -13M20 -13L12 -40', 2.8), l('n', 'M-14 -36H-3M12 -40Q18 -44 22 -38', 3.200), f('A', 'M13 -35H29L26 -23H16z', 0), ...flor('r', 17, -39, 5.500), ...flor('p', 26, -39, 5)];
@@ -62,7 +64,7 @@ const corazon = () => [f('r', 'M0 0Q-30 -20 -27 -38Q-20 -52 0 -36Q20 -52 27 -38Q
 export const DIBUJOS = {
   casaCielo: casa('c', 'r', 'n', 'b'), casaMaiz: casa('a', 'R', 'V', 'b'), casaRosa: casa('p', 'C', 'b', 'b', 54, 60), iglesia: iglesia(), panaderia: panaderia(), tienda: tienda(),
   volcan: volcan(), milpa: milpa(), naranjo: arbol('v', 'l', 'A'), cerezo: arbol('p', 'P', 'b'), cipres: cipres(), limonero: arbol('l', 'v', 'a'), sol: sol(), luna: luna(), nube: nube(), pajaros: pajaros(),
-  barrilete: barrilete(), globo: globo(), farol: farol(), buzon: buzon(), banca: banca(), carreta: carreta(), gato: gato(), perro: perro(), gallina: gallina(), pato: pato(), geranio: maceta('r', 'C'), margaritas: maceta('b', 'R'),
+  barrilete: barrilete(), globo: globo(), farol: farol(), buzon: buzon(), banca: banca(), silla: silla(), carreta: carreta(), gato: gato(), perro: perro(), gallina: gallina(), pato: pato(), geranio: maceta('r', 'C'), margaritas: maceta('b', 'R'),
   girasoles: girasoles(), tulipanes: tulipanes(), bici: bici(), regadera: regadera(), pozo: pozo(), fuente: fuente(), mariposa: mariposa(), abeja: abeja(), ropa: ropa(), banderitas: banderitas(), loro: loro(), colibri: colibri(), senora: senora(), senor: senor(),
   // los últimos solo salen en la novela
   sobre: sobre(), zapato: zapato(), taza: taza(), pez: pez(), olla: olla(), corazon: corazon(),
@@ -71,9 +73,9 @@ export const DIBUJOS = {
 export const ANCHO = 360, ALTO = 430;
 const L = (x, y, e, z, a, b) => ({ x, y, e, z, op: [a, b] });
 export const LUGARES = [
-  L(74, 256, 1.16, 3, 'casaCielo', 'casaMaiz'), L(116, 344, 1.1, 8, 'gato', 'perro'), L(292, 62, 1, 1, 'sol', 'luna'), L(154, 260, 1, 4, 'naranjo', 'cerezo'), L(222, 256, 1.08, 3, 'panaderia', 'tienda'),
+  L(74, 256, 1.16, 3, 'casaCielo', 'casaMaiz'), L(116, 344, 1.1, 8, 'gato', 'perro'), L(292, 62, 1, 1, 'sol', 'luna'), L(154, 260, 1, 4, 'naranjo', 'cerezo'), L(222, 256, 1.08, 3, 'tienda', 'panaderia'),
   L(240, 350, 1.14, 8, 'senora', 'senor'), L(46, 344, 1.04, 7, 'geranio', 'margaritas'), L(192, 162, 1.22, 0, 'volcan', 'milpa'), L(196, 66, .95, 1, 'barrilete', 'globo'), L(302, 256, .92, 3, 'iglesia', 'casaRosa'),
-  L(180, 344, 1, 7, 'gallina', 'pato'), L(84, 64, 1.05, 1, 'nube', 'pajaros'), L(300, 344, .98, 7, 'banca', 'carreta'), L(74, 412, 1.08, 9, 'bici', 'regadera'), L(266, 266, .92, 5, 'farol', 'buzon'),
+  L(180, 344, 1, 7, 'gallina', 'pato'), L(84, 64, 1.05, 1, 'nube', 'pajaros'), L(300, 344, .98, 7, 'silla', 'carreta'), L(74, 412, 1.08, 9, 'bici', 'regadera'), L(266, 266, .92, 5, 'farol', 'buzon'),
   L(312, 414, .74, 10, 'girasoles', 'tulipanes'), L(166, 410, .9, 9, 'pozo', 'fuente'), L(132, 112, 1, 2, 'ropa', 'banderitas'), L(236, 396, .95, 9, 'mariposa', 'abeja'), L(60, 140, .84, 2, 'loro', 'colibri'),
 ];
 export const HILOS = { r: '#D2452A', R: '#97331F', a: '#F0B02B', A: '#D07F1F', b: '#FFFDF5', v: '#33804D', V: '#1E5A41', l: '#8DB045', c: '#4A98C7', C: '#24568F', p: '#E3638A', P: '#F8D3DA', n: '#74432B', k: '#38241F', g: '#A7A9AC', piel: '#C98A5E' };

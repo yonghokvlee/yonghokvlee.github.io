@@ -5,7 +5,7 @@ import { suena } from './sonido.js';
 import { NOVELA, ESTAMPAS } from './novela.js';
 import { dibujo } from './objetos.js';
 import { LUGARES, TELAS } from './cuadra.js';
-import { mantel, muestra, tela, ANCHO, ALTO, POR_MANTEL, ORILLA } from './bordado.js';
+import { mantel, muestra, tela, listas, espera, prepara, ANCHO, ALTO, POR_MANTEL, ORILLA } from './bordado.js';
 import { JUEGOS, MONEDAS, nuevoJuego, actual, toca, avanza, ajusta, suma, tresDeHoy, gancho, sirven, trabado } from './juegos.js';
 import * as tel from './telefono.js';
 
@@ -163,19 +163,23 @@ function pinta(nueva = true) {
 const VITRINA = [5, 1, 10, 8, 15, 18, 13];
 function borda(c, m, ancho, lista, dura, k = 0) {
   if (k >= lista.length) { delete c.dataset.anima; return; }
-  const cual = lista[k], t0 = performance.now(), puestos = m.puestos.map((x, i) => lista.indexOf(i) > k ? null : x), paso = t => { const f = Math.min(1, Math.max(0, (t - t0) / dura)); mantel(c, { ...m, puestos }, ancho, { cual, progreso: f }); cuadro = requestAnimationFrame(f < 1 ? paso : () => borda(c, m, ancho, lista, dura, k + 1)); }; paso(t0);
+  const cual = lista[k], puestos = m.puestos.map((x, i) => lista.indexOf(i) > k ? null : x), turno = cuadro = -1 - Math.random(); // por hacer: a lápiz
+  mantel(c, { ...m, puestos: puestos.map((x, i) => i === cual ? null : x) }, ancho);
+  prepara(m.puestos[cual]).then(() => { if (cuadro !== turno || !c.isConnected) return; const t0 = performance.now(), paso = t => { const f = Math.min(1, Math.max(0, (t - t0) / dura)); mantel(c, { ...m, puestos }, ancho, { cual, progreso: f }); cuadro = requestAnimationFrame(f < 1 ? paso : () => borda(c, m, ancho, lista, dura, k + 1)); }; paso(t0); });
 }
-function lienzos() {
-  cancelAnimationFrame(cuadro); const c = document.getElementById('mantel');
-  if (c) {
-    const caja = c.parentElement, e = getComputedStyle(caja), ancho = Math.floor(Math.min(caja.clientWidth, (caja.clientHeight - parseFloat(e.paddingTop) - parseFloat(e.paddingBottom)) * ANCHO / ALTO, 560)), vitrina = pantalla === 'inicio' && !bordados() && !S.sesion, m = cose(), a = c.dataset.anima;
+function lienzos(sobra) { // sobra: solo hace falta si cambió el espacio
+  const c = document.getElementById('mantel'), usa = !c ? [] : pantalla === 'inicio' && !bordados() && !S.sesion ? LUGARES.map(q => q.op[0]) : cose().puestos;
+  if (sobra === true && c?.caja === c?.parentElement.clientHeight) return; cancelAnimationFrame(cuadro);
+  if (!listas(usa)) espera(usa).then(() => c === document.getElementById('mantel') && lienzos()); // primero se ven el texto y el botón
+  else if (c) {
+    const caja = c.parentElement; c.caja = caja.clientHeight; const e = getComputedStyle(caja), ancho = Math.floor(Math.min(caja.clientWidth, (caja.clientHeight - parseFloat(e.paddingTop) - parseFloat(e.paddingBottom)) * ANCHO / ALTO, 560)), vitrina = pantalla === 'inicio' && !bordados() && !S.sesion, m = cose(), a = c.dataset.anima;
     if (vitrina) {  const v = { tela: 0, puestos: LUGARES.map(q => q.op[0]), orilla: ORILLA }; mueve.matches ? mantel(c, v, ancho) : borda(c, v, ancho, VITRINA, 2400); }
     else if (!a || mueve.matches) mantel(c, m, ancho, { siguiente: pantalla === 'inicio' && S.hecho !== hoy() });
     else if (a === 'dibujo') borda(c, m, ancho, [m.puestos.length - 1], 3000);
     else { const t0 = performance.now(), paso = t => { const f = Math.min(1, Math.max(0, (t - t0) / 900)); mantel(c, m, ancho, { progOrilla: f }); if (f < 1) cuadro = requestAnimationFrame(paso); else delete c.dataset.anima; }; paso(t0); }
   }
   document.querySelectorAll('.muestra').forEach(c => { const p = c.parentElement, est = c.closest('.estampa'), op = c.closest('.opciones'), w = est ? 130 : op ? p.clientWidth : Math.min(150, innerHeight * .19); muestra(c, c.dataset.k, w, est ? p.clientHeight - 14 : op ? p.clientHeight : w, null); });
-  document.querySelectorAll('.guardado').forEach(c => mantel(c, S.manteles[+c.dataset.i], Math.min(480, c.parentElement.clientWidth)));
+  document.querySelectorAll('.guardado').forEach(c => { const m = S.manteles[+c.dataset.i]; espera(m.puestos).then(() => c.isConnected && mantel(c, m, Math.min(480, c.parentElement.clientWidth))); });
 }
 const ve = p => { pantalla = p; dicho = ''; pinta(); };
 const programa = () => tel.avisar(S.aviso, X().avisoTitulo, X().avisoCuerpo, S.hecho === hoy());
@@ -204,7 +208,7 @@ const A = {
   async aviso(v) { if (v === '') S.aviso = null; else if (await tel.permiso()) S.aviso = +v; S.preguntado = true; programa(); guarda(); pinta(false); },
   oir() { tel.decir(enVoz(), S.idioma); },
   async compartir() {
-    const c = document.createElement('canvas'), f = document.createElement('canvas'), T = TELAS[cose().tela % TELAS.length]; mantel(c, cose(), 1080 / Math.min(3, devicePixelRatio || 1));
+    const c = document.createElement('canvas'), f = document.createElement('canvas'), T = TELAS[cose().tela % TELAS.length]; await espera(cose().puestos); mantel(c, cose(), 1080 / Math.min(2, devicePixelRatio || 1));
     f.width = c.width; f.height = Math.round(c.height + c.width * .12); const g = f.getContext('2d'); tela(g, f.width, f.height, T, c.width / ANCHO); g.drawImage(c, 0, 0);
     g.fillStyle = '#38241F'; g.textAlign = 'center'; g.font = `800 ${Math.round(c.width * .07)}px Alegreya`; g.fillText(X().nombre, f.width / 2, c.height + c.width * .07);
     tel.compartir(f.toDataURL('image/png'), X().mensaje(bordados()) + ' https://yonghokvlee.github.io/mantelito/www/').catch(() => { });
@@ -222,6 +226,6 @@ const valida = s => s && s.v === 2 && Array.isArray(s.manteles) && s.manteles.le
 (async () => {
   let s = null; try { s = JSON.parse(localStorage[CLAVE] || 'null'); } catch { } if (!valida(s)) s = await tel.leer();
   S = valida(s) ? { ...inicial(), ...s } : inicial(); if (S.sesion?.fase === 'orilla') S.sesion = null;
-  pinta(); document.fonts?.ready.then(() => pantalla === 'inicio' && lienzos()); programa();
+  pinta(); document.fonts?.ready.then(() => pantalla === 'inicio' && lienzos(true)); programa();
   if (!tel.nativo && 'serviceWorker' in navigator && location.protocol === 'https:' && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => { });
 })();

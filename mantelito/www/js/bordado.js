@@ -1,5 +1,6 @@
 // Pinta la tela y borda en un canvas: punto satín, cordoncillo y nudos, hebra por hebra.
 import { DIBUJOS, LUGARES, HILOS, TELAS, ANCHO, ALTO } from './cuadra.js';
+import { ESTAMPAS as BORDES } from './estampas.js';
 export { ANCHO, ALTO };
 export const POR_MANTEL = LUGARES.length, ORILLA = 12;
 const azar = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
@@ -11,7 +12,7 @@ function puntos(d, cada) { // un tramo por cada "M"
   return d.split(/(?=M)/).map(s => { trazo.setAttribute('d', s); const L = trazo.getTotalLength(), n = Math.max(2, Math.ceil(L / cada)); return Array.from({ length: n + 1 }, (_, i) => { const p = trazo.getPointAtLength(L * i / n); return [p.x, p.y]; }); });
 }
 function relleno({ c, d, ang, largo }) {
-  const a = ang * Math.PI / 180, co = Math.cos(a), se = Math.sin(a), p = puntos(d, 1.2)[0].map(([x, y]) => [x * co + y * se, y * co - x * se]);
+  const a = ang * Math.PI / 180, co = Math.cos(a), se = Math.sin(a), p = puntos(d, 2)[0].map(([x, y]) => [x * co + y * se, y * co - x * se]);
   const ys = p.map(q => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys), h = [];
   for (let y = y0 + PASO * .4, f = 0; y < y1; y += PASO, f++) {
     const xs = []; for (let i = 1; i < p.length; i++) { const [ax, ay] = p[i - 1], [bx, by] = p[i]; if ((ay <= y) !== (by <= y)) xs.push(ax + (y - ay) / (by - ay) * (bx - ax)); }
@@ -27,7 +28,9 @@ function relleno({ c, d, ang, largo }) {
 function cordon({ c, d, w }) { return puntos(d, w * 1.5).flatMap(s => s.slice(1).map(([x, y], i) => { const [a, b] = s[i], dx = (x - a) * .25, dy = (y - b) * .25, g = Math.hypot(x - a, y - b) || 1, nx = -(y - b) / g * w * .16, ny = (x - a) / g * w * .16; return [a - dx + nx, b - dy + ny, x + dx - nx, y + dy - ny, c, w, (i % 2) * .1 - .02]; })); }
 function nudos({ c, r, p }) { const h = []; for (let i = 0; i < p.length; i += 2) h.push([p[i] - .1, p[i + 1], p[i] + .1, p[i + 1], c, r * 2, .02]); return h; }
 const hechos = {};
-export const hebras = k => hechos[k] ||= DIBUJOS[k].flatMap(q => q.t === 'f' ? relleno(q) : q.t === 'l' ? cordon(q) : nudos(q));
+const cosido = q => q.t === 'f' ? relleno(q) : q.t === 'l' ? cordon(q) : nudos(q);
+export const hebras = k => hechos[k] ||= DIBUJOS[k].flatMap(cosido);
+export async function prepara(k) { if (hechos[k]) return; const h = []; for (const q of DIBUJOS[k]) { h.push(...cosido(q)); await new Promise(z => setTimeout(z)); } hechos[k] = h; } // de a poquito, para que la pantalla siempre responda
 
 function cose(g, [x0, y0, x1, y1, c, w, t]) {
   const col = HILOS[c]; g.lineWidth = w; g.strokeStyle = tono(col, t - .1); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
@@ -55,34 +58,39 @@ const LADOS = [[9, 9, 1, 0, 0, 1, 19, ANCHO - 18], [ANCHO - 9, 9, 0, 1, -1, 0, 2
 const ONDAS = LADOS.flatMap(([x, y, dx, dy, nx, ny, n, L]) => Array.from({ length: n }, (_, i) => { const r = L / n, a = [x + dx * r * i, y + dy * r * i], en = u => [a[0] + dx * r * u + nx * 7 * Math.sin(u * Math.PI), a[1] + dy * r * u + ny * 7 * Math.sin(u * Math.PI)]; return [...Array.from({ length: 7 }, (_, j) => [...en(j / 7), ...en((j + 1) / 7), 'V', 2.6, j % 2 * .1]), [a[0], a[1], a[0] + .1, a[1], i % 2 ? 'a' : 'r', 5.2, .02]]; }));
 const pedazo = i => ONDAS.slice(i * 7, i * 7 + 7).flat(); // la orilla son 84 ondas en doce tramos
 const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
-const listos = new Map(); // cada dibujo terminado se borda una sola vez y luego se estampa
-function sello(k, e) {
-  const clave = k + e; if (!listos.has(clave)) { const [a, b, c, d] = medidas(k), [cv, g] = lienzo(Math.ceil((c - a + 12) * e), Math.ceil((d - b + 12) * e)); g.scale(e, e); dibujo(g, k, 6 - a, 6 - b, 1); if (listos.size > 90) listos.clear(); listos.set(clave, [cv, a - 6, b - 6]); }
-  return listos.get(clave);
-}
+// Los dibujos ya terminados vienen bordados de antemano (scripts/estampas.mjs): calcular cada hebra al abrir tardaba segundos en teléfonos lentos.
+const fotos = {};
+const foto = k => { if (!fotos[k]) { const i = fotos[k] = new Image(); i.src = globalThis.MANTELITO_FOTOS?.[k] || `estampas/${k}.webp`; i.lista = i.decode().then(() => { i.ya = true; }, () => { delete fotos[k]; }); } return fotos[k]; };
+export const listas = l => l.every(k => foto(k).ya), espera = l => Promise.all(l.map(k => foto(k).lista));
 const ORDEN = LUGARES.map((q, i) => i).sort((a, b) => LUGARES[a].z - LUGARES[b].z || a - b);
 // m: { tela, puestos: ['gato', ...], orilla }. Un lugar vacío queda a lápiz.
 // cual y progreso (0 a 1) dicen qué dibujo se está bordando; progOrilla anima el último tramo de la orilla.
 export function mantel(cv, m, ancho, { cual = -1, progreso = 1, progOrilla = 1, siguiente = false } = {}) {
-  const dpr = Math.min(3, globalThis.devicePixelRatio || 1), e = ancho * dpr / ANCHO, w = Math.round(ANCHO * e), h = Math.round(ALTO * e), g = cv.getContext('2d');
+  const dpr = Math.min(2, globalThis.devicePixelRatio || 1), e = ancho * dpr / ANCHO, w = Math.round(ANCHO * e), h = Math.round(ALTO * e), g = cv.getContext('2d');
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; cv.style.width = w / dpr + 'px'; cv.style.height = h / dpr + 'px'; }
-  const clave = JSON.stringify([m, w, cual]), donde = ORDEN.indexOf(cual);
-  const capa = (g, lista) => { for (const i of lista) { const q = LUGARES[i], k = m.puestos[i]; if (k) { const [c, a, b] = sello(k, q.e * e); g.drawImage(c, (q.x + a * q.e) * e, (q.y + b * q.e) * e); } else { g.save(); g.scale(e, e); lapiz(g, q.op[0], q.x, q.y, q.e); g.restore(); } } };
-  if (cv.clave !== clave) { // lo que no se mueve se pinta una vez: atrás y adelante de lo que se borda
+  const clave = JSON.stringify([m, w, cual, m.puestos.filter(k => k && !foto(k).ya)]), donde = ORDEN.indexOf(cual), q = LUGARES[cual], k = m.puestos[cual], nueva = cv.clave !== clave;
+  const capa = (g, lista) => { for (const i of lista) { const q = LUGARES[i], k = m.puestos[i]; if (k) { const [a, b, an, al] = BORDES[k]; if (foto(k).ya) g.drawImage(foto(k), (q.x + a * q.e) * e, (q.y + b * q.e) * e, an * q.e * e, al * q.e * e); } else { g.save(); g.scale(e, e); lapiz(g, q.op[0], q.x, q.y, q.e); g.restore(); } } };
+  if (nueva) { // lo que no se mueve se pinta una vez: atrás y adelante de lo que se borda
     cv.clave = clave; const [f, k] = lienzo(w, h); tela(k, w, h, TELAS[m.tela % TELAS.length], e); k.save(); k.scale(e, e); k.lineCap = 'round'; for (let i = 0; i < m.orilla - (progOrilla < 1 ? 1 : 0); i++) for (const s of pedazo(i)) cose(k, s); k.restore();
-    capa(k, donde < 0 ? ORDEN : ORDEN.slice(0, donde)); cv.fondo = f; cv.frente = null; if (donde >= 0) { const [d, r] = lienzo(w, h); capa(r, ORDEN.slice(donde + 1)); cv.frente = d; }
+    capa(k, donde < 0 ? ORDEN : ORDEN.slice(0, donde)); cv.fondo = f; cv.frente = cv.obra = null; if (donde >= 0) { const [d, r] = lienzo(w, h); capa(r, ORDEN.slice(donde + 1)); cv.frente = d; }
   }
-  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cv.fondo, 0, 0); g.scale(e, e); g.lineCap = 'round';
-  if (progOrilla <= 1 && m.orilla) { const p = pedazo(m.orilla - 1); p.slice(0, Math.ceil(p.length * progOrilla)).forEach(s => cose(g, s)); }
-  if (donde >= 0) {
-    const q = LUGARES[cual], k = m.puestos[cual], hs = hebras(k), fin = dibujo(g, k, q.x, q.y, q.e, progreso); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cv.frente, 0, 0); g.scale(e, e);
-    if (progreso < 1) aguja(g, ...fin, HILOS[hs[Math.min(hs.length - 1, Math.floor(hs.length * progreso))][4]]);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  if (donde < 0) g.drawImage(cv.fondo, 0, 0);
+  else { // solo se repinta el pedazo donde anda la aguja, y cada hebra se cose una vez
+    const [a, b, an, al] = BORDES[k], E = q.e * e, x = Math.floor((q.x + a * q.e) * e), y = Math.floor((q.y + b * q.e) * e), hs = hebras(k), n = Math.ceil(hs.length * progreso);
+    if (!cv.obra || cv.obra.n > n) cv.obra = { n: 0, capas: [0, 1].map(i => { const [c, r] = lienzo(Math.ceil(an * E) + 1, Math.ceil(al * E) + 1); r.setTransform(E, 0, 0, E, q.x * e - x, q.y * e - y); r.lineCap = 'round'; if (!i) { r.translate(.9, 1.5); r.strokeStyle = 'rgb(70,30,20)'; r.lineWidth = 2; } return [c, r]; }) };
+    const [[sombra, gs], [hilo, gh]] = cv.obra.capas; if (cv.obra.n < n) { gs.beginPath(); for (let i = cv.obra.n; i < n; i++) { gs.moveTo(hs[i][0], hs[i][1]); gs.lineTo(hs[i][2], hs[i][3]); cose(gh, hs[i]); } gs.stroke(); cv.obra.n = n; }
+    const M = 70 * e, X = nueva ? 0 : Math.max(0, Math.floor(x - M)), Y = nueva ? 0 : Math.max(0, Math.floor(y - M)), W = nueva ? w : Math.min(w - X, Math.ceil(an * E + 2 * M)), H = nueva ? h : Math.min(h - Y, Math.ceil(al * E + 2 * M));
+    g.drawImage(cv.fondo, X, Y, W, H, X, Y, W, H); g.globalAlpha = .2; g.drawImage(sombra, x, y); g.globalAlpha = 1; g.drawImage(hilo, x, y); g.drawImage(cv.frente, X, Y, W, H, X, Y, W, H);
+    if (progreso < 1) { const u = hs[Math.max(0, n - 1)]; g.scale(e, e); aguja(g, q.x + u[2] * q.e, q.y + u[3] * q.e, HILOS[u[4]]); g.setTransform(1, 0, 0, 1, 0, 0); }
   }
+  g.scale(e, e); g.lineCap = 'round';
+  if (progOrilla < 1 && m.orilla) { const p = pedazo(m.orilla - 1); p.slice(0, Math.ceil(p.length * progOrilla)).forEach(s => cose(g, s)); }
   const falta = m.puestos.length; if (siguiente && falta < POR_MANTEL) { const q = LUGARES[falta], s = hebras(q.op[0])[0]; g.setLineDash([]); lapiz(g, q.op[0], q.x, q.y, q.e, 1); aguja(g, q.x + s[0] * q.e, q.y + s[1] * q.e, HILOS[s[4]]); }
 }
 export function medidas(k) { const h = hebras(k); let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const s of h) { a = Math.min(a, s[0], s[2]); c = Math.max(c, s[0], s[2]); b = Math.min(b, s[1], s[3]); d = Math.max(d, s[1], s[3]); } return [a, b, c, d]; }
 // Un dibujo solo, centrado en su canvas. Sin fondo si t es null.
 export function muestra(cv, k, w, h, t) {
-  const d = Math.min(3, devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px'; const g = cv.getContext('2d'), [a, b, c, e] = medidas(k), m = Math.min(w, h) * .09 + 3, s = Math.min((w - 2 * m) / (c - a), (h - 2 * m) / (e - b), 2.6);
+  const d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px'; const g = cv.getContext('2d'), [a, b, c, e] = medidas(k), m = Math.min(w, h) * .09 + 3, s = Math.min((w - 2 * m) / (c - a), (h - 2 * m) / (e - b), 2.6);
   if (t) tela(g, cv.width, cv.height, t, d); g.scale(d, d); dibujo(g, k, w / 2 - (a + c) / 2 * s, h / 2 - (b + e) / 2 * s, s);
 }

@@ -1,4 +1,5 @@
 // Todo lo que se lee en pantalla. En español se trata de usted.
+const an = c => (/^(A|8)$/.test(c) ? 'an ' : 'a ') + c;
 export const TEXTOS = {
 es: {
   nombre: 'Mantelito', ajustes: 'Ajustes', volver: 'Volver', escuchar: 'Escuchar',
@@ -39,7 +40,7 @@ en: {
   alacena: { mira: 'Notice where each thing is.', listo: 'Close the doors', donde: (x, pl) => pl ? `Where are ${x}?` : `Where is ${x}?`, casi: (x, pl) => pl ? `${x} are in there.` : `${x} is in there.`, nada: 'The cat got in there!' },
   cambio: { mira: 'Take a good look at the table.', listo: "I've seen it", busca: 'Something changed. What is new?', casi: 'That was already there. Look again.', ver: 'See the table from before' },
   vuelto: { ayuda: 'Put down the exact amount.', cuenta: 'The bill', lleva: 'So far', pasa: x => `That's ${x} too much.`, quitar: 'Take back' },
-  cartas: { ayuda: (a, b) => `Tap a ${a} or a ${b}.`, saque: 'None here. Draw from the deck.', casi: "That one isn't next in line.", trabado: 'No more moves.', baraja: 'Shuffle and go on', quitar: 'Undo', mazo: n => `Deck: ${n} left`, fin: 'Table cleared!' },
+  cartas: { ayuda: (a, b) => `Tap ${an(a)} or ${an(b)}.`, saque: 'None here. Draw from the deck.', casi: "That one isn't next in line.", trabado: 'No more moves.', baraja: 'Shuffle and go on', quitar: 'Undo', mazo: n => `Deck: ${n} left`, fin: 'Table cleared!' },
   cosas: { tomate: ['Tomato', 'the tomato'], huevos: ['Eggs', 'the eggs', 1], pan: ['Bread', 'the bread'], leche: ['Milk', 'the milk'], queso: ['Cheese', 'the cheese'], cebolla: ['Onion', 'the onion'], zanahoria: ['Carrot', 'the carrot'], banano: ['Banana', 'the banana'], aguacate: ['Avocado', 'the avocado'], limon: ['Lime', 'the lime'], elote: ['Corn', 'the corn'], cafe: ['Coffee', 'the coffee'], jabon: ['Soap', 'the soap'], candela: ['Candle', 'the candle'], pescado: ['Fish', 'the fish'], pinia: ['Pineapple', 'the pineapple'], uvas: ['Grapes', 'the grapes', 1], sandia: ['Watermelon', 'the watermelon'], manzana: ['Apple', 'the apple'], chile: ['Chili', 'the chili'], llaves: ['Keys', 'the keys', 1], lentes: ['Glasses', 'the glasses', 1], reloj: ['Watch', 'the watch'], taza: ['Cup', 'the cup'], libro: ['Book', 'the book'], tijeras: ['Scissors', 'the scissors', 1], sombrero: ['Hat', 'the hat'], carta: ['Letter', 'the letter'], paraguas: ['Umbrella', 'the umbrella'], hilo: ['Thread', 'the thread'], radio: ['Radio', 'the radio'], plancha: ['Iron', 'the iron'], peine: ['Comb', 'the comb'], olla: ['Pot', 'the pot'], boton: ['Button', 'the button'], guitarra: ['Guitar', 'the guitar'], gato: ['Biscuit', 'Biscuit'], gallina: ['Hen', 'the hen'], zapato: ['Shoe', 'the shoe'] },
 },
 ko: {
