@@ -60,7 +60,7 @@ export function Parrilla({ datos, cambiar, salir, terminada, festejar, ir, modoI
   const terminar = (m: Modo, v: Viaje) => {
     const antes = m === 'dia' ? datos.recordCarga : datos.recordViaje, { marca, ...semana } = marcaCarga(v.pts, datos.recordCarga, datos, semanaDe(hoy));
     cambiar({ ...(m === 'libre' ? { viaje: '', recordViaje: Math.max(antes, v.pts) } : { cargaFin: true, cargas: datos.cargas + 1, recordCarga: Math.max(antes, v.pts), carga: JSON.stringify(v), ...semana }), filas: datos.filas + v.filas });
-    sonar('fin'); terminada('parrilla'); setModo(null); setFin({ modo: m, v, antes, semana: m === 'dia' && marca === 'semana' });
+    sonar(antes && v.pts > antes ? 'marimba' : 'fin'); terminada('parrilla'); setModo(null); setFin({ modo: m, v, antes, semana: m === 'dia' && marca === 'semana' });
   };
 
   const v = modo === 'dia' ? carga : modo === 'libre' ? pendiente : null;

@@ -192,7 +192,7 @@ test('B2 La Parrilla: reparto justo, misma carga para todos y guardado sano', ()
   assert.deepEqual(cargaDelDia(semilla(9)), cargaDelDia(semilla(9))); assert.notDeepEqual(cargaDelDia(semilla(9)), cargaDelDia(semilla(10)));
   assert.equal(cargaDelDia(semilla(1)).manos.length, TANDAS_DIA);
   for (const malo of ['', 'null', '{}', '[]', '{"g":[1],"mano":[0,0,0],"pts":0,"filas":0,"combo":0,"tandas":1,"cambios":1}', JSON.stringify({ ...nuevoViaje([0, 0, 99]) }), JSON.stringify({ ...nuevoViaje([0, 0, 0]), pts: -5 })]) assert.equal(leerViaje(malo), null, malo);
-  assert.deepEqual([0, 369, 370, 739, 740, 999].map(estrellasCarga), [1, 1, 2, 2, 3, 3]);
+  assert.deepEqual([0, 419, 420, 799, 800, 1999].map(estrellasCarga), [1, 1, 2, 2, 3, 3]);
   assert.equal(parada(0), 0); assert.equal(parada(59), 0); assert.equal(parada(60), 1); assert.equal(parada(1e9), PARADAS.length - 1);
   PARADAS.forEach((p, i) => i && assert.ok(p.pts > PARADAS[i - 1].pts));
 });

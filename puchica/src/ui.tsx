@@ -127,21 +127,21 @@ export function useAtras(activo: boolean, fn: () => void) {
   }, [activo]);
 }
 const mismas = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
-/** Lo que casi nadie cambia queda guardado; a la vista solo si juegan niños. */
+/** Lo que casi nadie cambia queda guardado; a la vista solo las palabras fáciles. */
 export function Opciones({ elegidas, normales, onCambio, children }: { elegidas: string[]; normales: string[]; onCambio: (x: string[]) => void; children: ReactNode }) {
-  const [ver, setVer] = useState(false), ninos = mismas(NINOS, elegidas);
+  const [ver, setVer] = useState(false), faciles = mismas(FACILES, elegidas);
   if (ver) return <>{children}</>;
   return <View style={[e.filas, { marginTop: 18 }]}>
-    <Ficha testID="con-ninos" texto={tr('Con niños')} activa={ninos} onPress={() => onCambio(ninos ? normales : NINOS)} />
+    <Ficha testID="faciles" texto={tr('Palabras fáciles')} activa={faciles} onPress={() => onCambio(faciles ? normales : FACILES)} />
     <Ficha testID="opciones" texto={tr('Más opciones')} activa={false} onPress={() => setVer(true)} />
   </View>;
 }
 
-export const NINOS = ['animales', 'mimica', 'casa', 'navidad', 'oficios'];
+export const FACILES = ['animales', 'mimica', 'casa', 'navidad', 'oficios'];
 export function Categorias({ elegidas, onCambio }: { elegidas: string[]; onCambio: (x: string[]) => void }) {
   const son = (x: string[]) => mismas(x, elegidas), todas = CATEGORIAS.map((c) => c.id);
   return <View style={e.filas}>
-    <Ficha testID="cat-ninos" texto={tr('Con niños')} activa={son(NINOS)} onPress={() => onCambio(NINOS)} />
+    <Ficha testID="cat-faciles" texto={tr('Palabras fáciles')} activa={son(FACILES)} onPress={() => onCambio(FACILES)} />
     <Ficha testID="cat-todas" texto={tr('Todas')} activa={son(todas)} onPress={() => onCambio(todas)} />
     <View style={{ width: '100%', height: 0 }} />
     {CATEGORIAS.map((c) => {

@@ -9,7 +9,7 @@ permissions:
   contents: read
 concurrency:
   group: puchica-android-${{ github.ref }}
-  cancel-in-progress: false # la corrida que ya va termina; de las que esperan solo queda la última
+  cancel-in-progress: true # solo importa el código más nuevo; las corridas viejas ocupaban la fila
 # Dos trabajos en paralelo: el paquete para Play (todas las arquitecturas) y la prueba en emulador (solo x86_64).
 jobs:
   paquete:
@@ -29,6 +29,13 @@ jobs:
       - run: npm ci
       - run: npx expo prebuild -p android --no-install
       - run: cd android && ./gradlew --no-daemon bundleRelease
+      - name: Medir lo que baja un teléfono, con y sin quitar los recursos que nadie usa
+        run: |
+          curl -fsSL -o /tmp/bundletool.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          B=android/app/build/outputs/bundle/release/app-release.aab
+          medir() { java -jar /tmp/bundletool.jar build-apks --bundle=$1 --output=/tmp/$2.apks && echo "::notice title=Descarga $2::$(java -jar /tmp/bundletool.jar get-size total --apks=/tmp/$2.apks --dimensions=ABI | tr '\n' ' ')"; }
+          cp $B /tmp/entero.aab && medir /tmp/entero.aab entero
+          (cd android && ./gradlew --no-daemon bundleRelease -Pandroid.enableShrinkResourcesInReleaseBuilds=true) && medir $B reducido; cp /tmp/entero.aab $B
       - uses: actions/upload-artifact@v4
         with: { name: puchica-aab, path: puchica/android/app/build/outputs/bundle/release/app-release.aab }
   emulador:

@@ -9,7 +9,7 @@
 | Bowlby One, Barlow Semi Condensed | Google Fonts | OFL 1.1 | Letras |
 | Noto Sans KR | Google | OFL 1.1 (`assets/fuentes/OFL-NotoSansKR.txt`) | Letras en coreano |
 
-Los dibujos (camioneta, Chepe, calcomanías, postales, ícono) y los demás sonidos son propios.
+Los dibujos (camioneta, Chepe, calcomanías, postales, ícono) y los demás sonidos (también la marimba del récord) son propios.
 
 ## Licencia MIT
 

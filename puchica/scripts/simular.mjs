@@ -32,7 +32,7 @@ function sacarViejo(ids, vistos, n) {
 // Los temas de fábrica se leen del código para que no se desfasen.
 const temas = (k) => [...readFileSync('src/guardado.ts', 'utf8').match(new RegExp(`${k}: \\[([^\\]]+)\\],`))[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
 const INICIAL = { catsImpostor: temas('catsImpostor'), catsFrente: temas('catsFrente') };
-const NINOS = ['animales', 'mimica', 'casa', 'navidad', 'oficios'];
+const FACILES = ['animales', 'mimica', 'casa', 'navidad', 'oficios'];
 const ANTES = { nombre: 'ANTES', meta: 10, dos: false, turno: false, sacar: sacarViejo, reserva: false, imp: ['navidad', 'comida', 'calle'], fre: ['mimica', 'navidad', 'animales'] };
 const AHORA = { nombre: 'AHORA', meta: META, dos: true, turno: true, sacar: (i, v, n) => sacar(i, v, n, rng), reserva: true, imp: INICIAL.catsImpostor, fre: INICIAL.catsFrente };
 const DE = new Map(CATEGORIAS.flatMap((c) => c.palabras.map((p) => [p.t, { cat: c.id, glosa: !!p.g }])));
@@ -103,6 +103,6 @@ for (const V of process.argv[3] === 'ahora' ? [AHORA] : [ANTES, AHORA]) {
     console.log(`${nom.padEnd(8)} | ${String(med(S.rondas)).padStart(6)}         | ${med(S.mins).toFixed(0).padStart(5)}   | ${pct(S.otra / S.n).padStart(5)}  | ${pct(S.rep / S.cartas).padStart(8)}                | ${pct(S.escapa / S.imp).padStart(8)}         | ${med(S.minPartida).toFixed(0).padStart(6)}          | ${Object.entries(w).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c, v]) => `${c} ${pct(v / t)}`).join(', ')}`); };
   GRUPOS.forEach(([nom, ed], g) => { const S = nuevo(); correr(V, ed, cuotas[g], S); fila(nom, S); for (const c of ['n', 'otra', 'cartas', 'rep', 'imp', 'escapa', 'nosabe', 'partidas']) total[c] += S[c]; for (const c of ['minPartida', 'rondas', 'mins']) total[c].push(...S[c]); total.porque[nom] = Object.values(S.porque).reduce((a, e) => { for (const [c, v] of Object.entries(e)) a[c] = (a[c] ?? 0) + v; return a; }, {});
     if (nom === 'familia') { const t = Object.values(S.primero).reduce((a, b) => a + b, 0); total.fam = Object.entries(S.primero).sort((a, b) => b[1] - a[1]).map(([e, v]) => `${e} ${pct(v / t)}`).join(', '); } });
-  if (V.reserva) { const S = nuevo(); correr({ ...V, imp: NINOS, fre: NINOS }, ['8-12'], 1667, S); fila('8-12 con botón «Con niños» (aparte)', S); }
+  if (V.reserva) { const S = nuevo(); correr({ ...V, imp: FACILES, fre: FACILES }, ['8-12'], 1667, S); fila('8-12 con «Palabras fáciles» (aparte)', S); }
   fila('TOTAL', total); console.log(`En familia, quién se aburre primero: ${total.fam}`);
 }

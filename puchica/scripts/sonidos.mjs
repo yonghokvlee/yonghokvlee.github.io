@@ -22,3 +22,7 @@ wav('cabal', 0.5, (t) => tecla(659, t) + tecla(988, t - 0.09));
 wav('paso', 0.4, (t) => tecla(330, t) + tecla(262, t - 0.1));
 wav('tic', 0.12, (t) => tecla(880, t) * 0.6);
 wav('fin', 1.3, (t) => [523, 659, 784, 1047, 784, 1047].reduce((a, f, i) => a + tecla(f, t - i * 0.13), 0) * 0.9);
+// Récord: una frase corta de marimba en seis por ocho, a dos voces y con el bajo marcando.
+const larga = (f, t) => env(t, 0.003, 0.3) * (0.55 * s(f, t) + 0.2 * s(4 * f, t) * Math.exp(-t / 0.05) + 0.05 * s(10 * f, t) * Math.exp(-t / 0.015));
+const FRASE = [[0, 784, 659], [1, 880, 698], [2, 988, 784], [3, 1047, 880], [5, 988, 784], [6, 1047, 659]], BAJO = [[0, 262], [3, 196], [6, 262]];
+wav('marimba', 1.9, (t) => 0.58 * (FRASE.reduce((a, [k, f, g]) => a + larga(f, t - k * 0.14) + 0.6 * larga(g, t - k * 0.14), 0) + BAJO.reduce((a, [k, f]) => a + 0.9 * larga(f, t - k * 0.14), 0)));

@@ -42,7 +42,7 @@ export function Frente({ datos, cambiar, salir, terminada, festejar }: { datos: 
   if (mazo && !res) return <Jugar practica={!datos.sabe.includes('frente')} mazo={mazo} segundos={datos.segundos} salir={() => setMazo(null)} fin={(r) => {
     const ok = r.filter((x) => x.ok).length;
     setAntes(datos.mejorFrente);
-    setRes(r); setNoche([...noche, ok]); terminada('frente'); sonar('fin');
+    setRes(r); setNoche([...noche, ok]); terminada('frente'); sonar(datos.mejorFrente && ok > datos.mejorFrente ? 'marimba' : 'fin');
     cambiar({ cabales: datos.cabales + ok, mejorFrente: Math.max(ok, datos.mejorFrente), vistos: marcar(datos.vistos, r.map((x) => x.t)) });
   }} />;
   if (res) {

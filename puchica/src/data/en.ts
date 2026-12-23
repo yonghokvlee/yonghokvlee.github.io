@@ -11,7 +11,7 @@ export const EN: Record<string, string> = {
   'Reto del día': 'Daily quiz',
   // Botones y títulos comunes
   'Regresar': 'Back', '¡Dale, dale!': 'Let’s go!', 'Siguiente': 'Next', 'Compartir': 'Share', 'Jugar otra vez': 'Play again', 'A jugar': 'Let’s play', 
-  'Con niños': 'With kids', 'Todas': 'All',
+  'Palabras fáciles': 'Easy words', 'Todas': 'All',
   'Comida chapina': 'Guatemalan food', 'Lugares de Guate': 'Places in Guate', 'Chapinismos': 'Guatemalan slang', 'Tradiciones': 'Traditions', 'Navidad chapina': 'Guatemalan Christmas', 'En la calle': 'On the street', 'Casa de la abuela': 'Grandma’s house', 'Animales': 'Animals', 'Oficios y chambas': 'Jobs', 'Pura mímica': 'Acting only',
   // El Impostor
   'Jugador {n}': 'Player {n}', '¿Quiénes juegan?': 'Who’s playing?', 'Nombre del jugador {n}': 'Name of player {n}', 'Quitar a {n}': 'Remove {n}', 'Agregar jugador': 'Add player',

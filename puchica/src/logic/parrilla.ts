@@ -1,7 +1,7 @@
 // La Parrilla: acomodar bultos en el techo de la camioneta. Fila o columna llena, se vacía.
 import { barajar, type Rng } from './mazo.ts';
 
-export const LADO = 8, MANO = 3, TANDAS_DIA = 20;
+export const LADO = 8, MANO = 3, TANDAS_DIA = 24;
 /** Cada bulto: sus cuadros [x, y], qué tan seguido sale y su color (1 a 6). */
 export type Bulto = { c: readonly (readonly [number, number])[]; peso: number; color: number };
 const b = (dibujo: string, peso: number, color: number): Bulto => ({ c: dibujo.split('/').flatMap((f, y) => [...f].flatMap((k, x) => (k === '#' ? [[x, y] as const] : []))), peso, color });
@@ -80,8 +80,8 @@ export function cargaDelDia(rng: Rng) {
   return { v: { ...nuevoViaje(manos[0]), g } as Viaje, manos };
 }
 
-/** Estrellas de la carga del día: dos es lo de alguien torpe, tres lo de alguien con maña en la mitad de los días (medido con jugadores de prueba en 60 cargas). */
-export const ESTRELLAS_CARGA = [0, 370, 740];
+/** Estrellas de la carga del día: dos es lo de alguien torpe, tres sale cuatro de cada diez días a alguien normal y casi siempre a alguien con maña (medido con las 36 personas de prueba en 24 cargas). */
+export const ESTRELLAS_CARGA = [0, 420, 800];
 export const estrellasCarga = (pts: number) => ESTRELLAS_CARGA.filter((x) => pts >= x).length;
 
 /**
