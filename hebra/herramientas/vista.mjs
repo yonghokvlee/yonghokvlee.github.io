@@ -1,0 +1,9 @@
+// Junta la app en un solo HTML para probarla sin instalar. Uso: node herramientas/vista.mjs salida.html
+import { build } from 'esbuild'; import { readFileSync, writeFileSync } from 'node:fs';
+const W = new URL('../www/', import.meta.url), lee = (f) => readFileSync(new URL(f, W), 'utf8');
+const js = (await build({ entryPoints: [new URL('js/app.js', W).pathname], bundle: true, minify: true, format: 'iife', write: false })).outputFiles[0].text;
+const css = lee('app.css').replace(/url\((fonts\/[^)]+)\)/g, (_, f) => `url(data:font/woff2;base64,${readFileSync(new URL(f, W)).toString('base64')})`);
+const html = lee('index.html').replace(/<link rel="icon"[^>]*>\n/, '').replace(/<link rel="stylesheet"[^>]*>/, () => `<style>${css}</style>`).replace(/<script type="module"[^>]*><\/script>/, () => `<script>${js.replace(/<\/script/g, '<\\/script')}</script>`);
+const meta = '<meta name="claude:search" content="Hebra es un juego de rompecabezas con hilos de colores enredados sobre mezclilla. Se levanta cada hilo hasta un carrete, en el orden correcto, para coser una prenda. En español, inglés y coreano. Thread untangling puzzle game.">';
+const final = html.replace('</title>', '</title>\n' + meta);
+writeFileSync(process.argv[2], final); console.log(Math.round(html.length / 1024) + ' KB');

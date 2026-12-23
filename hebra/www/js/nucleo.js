@@ -1,0 +1,129 @@
+// Reglas del juego. Sin pantalla: lo usan la app, el generador y las pruebas.
+//
+// Un hilo se levanta desde su punta suelta y se detiene en el primer cruce donde
+// tiene otro hilo encima. El carrete guarda la tensión: cuando el de encima se va,
+// el hilo sigue solo. Por eso la posición final depende únicamente de qué hilos se
+// han jalado, no del orden, y se puede comprobar cada nudo de forma exacta.
+
+export const ANCHO = 360, ALTO = 440, PASO = 4;
+
+/** Curva suave por los puntos de control, con muestras cada PASO unidades. */
+export function curva(q) {
+  const n = q.length / 2, P = (i) => { i = Math.max(0, Math.min(n - 1, i)); return [q[2 * i], q[2 * i + 1]]; };
+  const fino = [];
+  for (let i = 0; i < n - 1; i++) {
+    const [a, b, c, d] = [P(i - 1), P(i), P(i + 1), P(i + 2)];
+    for (let k = 0; k < 16; k++) {
+      const t = k / 16, t2 = t * t, t3 = t2 * t;
+      fino.push([0, 1].map((m) => 0.5 * (2 * b[m] + (c[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t2 + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t3)));
+    }
+  }
+  fino.push(P(n - 1));
+  const sal = [fino[0]];
+  let resto = PASO;
+  for (let i = 1; i < fino.length; i++) {
+    let [x0, y0] = fino[i - 1]; const [x1, y1] = fino[i];
+    let d = Math.sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2);
+    while (d >= resto) {
+      x0 += (x1 - x0) * resto / d; y0 += (y1 - y0) * resto / d; d -= resto; resto = PASO;
+      sal.push([x0, y0]);
+    }
+    resto -= d;
+  }
+  return sal;
+}
+
+/** Prepara un nivel guardado: curvas, largos y lista de trabas por hilo. */
+export function preparar(nivel) {
+  const hilos = nivel.t.map(([color, q], id) => {
+    const pts = curva(q);
+    return { id, color, pts, largo: (pts.length - 1) * PASO, trabas: [] };
+  });
+  // x: [encima, dónde, debajo, dónde]
+  for (const [a, sa, b, sb] of nivel.x) if (a !== b) hilos[b].trabas.push({ s: sb, por: a, sPor: sa });
+  // p: [hilo, dónde, color que suelta el alfiler]
+  for (const [i, s, c] of nivel.p || []) hilos[i].trabas.push({ s, alfiler: c });
+  for (const h of hilos) h.trabas.sort((a, b) => a.s - b.s);
+  const colores = [...new Set(hilos.map((h) => h.color))].sort((a, b) => a - b);
+  return { nivel, hilos, colores, carretes: nivel.k };
+}
+
+export const listo = (n, pos, color) => n.hilos.every((h) => h.color !== color || pos[h.id] >= h.largo);
+
+/** Primera traba que todavía sujeta al hilo desde `desde`, o null. */
+export function traba(n, h, pos, desde = pos[h.id]) {
+  for (const t of h.trabas) {
+    if (t.s < desde) continue;
+    if (t.alfiler !== undefined ? !listo(n, pos, t.alfiler) : pos[t.por] < t.sPor + HOLGURA) return t;
+  }
+  return null;
+}
+export const HOLGURA = 8; // lo que el hilo de encima debe pasar del cruce para soltarlo
+export const FRENO = 12;  // el hilo se detiene un poco antes del cruce
+
+/** Posición de reposo de cada hilo si se han jalado los hilos de `jalados`. */
+export function reposo(n, jalados) {
+  const pos = n.hilos.map(() => 0);
+  for (let cambio = true; cambio;) {
+    cambio = false;
+    for (const i of jalados) {
+      const h = n.hilos[i];
+      if (pos[i] >= h.largo) continue;
+      const t = traba(n, h, pos), meta = t ? Math.max(pos[i], t.s - FRENO) : h.largo;
+      if (meta > pos[i]) { pos[i] = meta; cambio = true; }
+    }
+  }
+  return pos;
+}
+
+/** Colores que ocupan carrete: empezados y sin terminar. */
+export function ocupados(n, jalados, pos = reposo(n, jalados)) {
+  return [...new Set([...jalados].map((i) => n.hilos[i].color))].filter((c) => !listo(n, pos, c));
+}
+
+export function puedeJalar(n, jalados, i) {
+  if (jalados.includes(i)) return false;
+  const oc = ocupados(n, jalados);
+  return oc.includes(n.hilos[i].color) || oc.length < n.carretes;
+}
+
+/**
+ * Estudio exacto. El estado es el conjunto de colores abiertos (a lo más 2^colores).
+ * azar = probabilidad de terminar eligiendo colores al azar, sin deshacer.
+ */
+export function estudiar(n) {
+  const C = n.colores, memo = new Map(), lleno = (1 << C.length) - 1;
+  const deColor = C.map((c) => n.hilos.filter((h) => h.color === c).map((h) => h.id));
+  function ver(m) {
+    if (memo.has(m)) return memo.get(m);
+    const jal = C.flatMap((_, k) => (m >> k & 1 ? deColor[k] : []));
+    const pos = reposo(n, jal);
+    const oc = C.filter((c, k) => m >> k & 1 && !listo(n, pos, c)).length;
+    let r;
+    if (m === lleno) r = { gana: oc === 0, azar: oc === 0 ? 1 : 0, sig: [] };
+    else if (oc >= n.carretes) r = { gana: false, azar: 0, sig: [] };
+    else {
+      const sig = C.map((_, k) => k).filter((k) => !(m >> k & 1));
+      const rs = sig.map((k) => ver(m | 1 << k));
+      r = { gana: rs.some((x) => x.gana), azar: rs.reduce((a, x) => a + x.azar, 0) / rs.length, sig: sig.filter((_, j) => rs[j].gana) };
+    }
+    r.ocupados = oc;
+    memo.set(m, r);
+    return r;
+  }
+  const r = ver(0);
+  return { ...r, ver, mascara: (jal) => C.reduce((m, c, k) => (jal.some((i) => n.hilos[i].color === c) ? m | 1 << k : m), 0) };
+}
+
+/** Siguiente hilo que conviene jalar, o null si desde aquí ya no se puede. */
+export function pista(n, est, jalados) {
+  const pos = reposo(n, jalados), oc = ocupados(n, jalados, pos);
+  const r = est.ver(est.mascara(jalados));
+  if (!r.gana) return null;
+  const libre = (h) => { const j = [...jalados, h.id]; return reposo(n, j)[h.id]; };
+  const pend = n.hilos.filter((h) => oc.includes(h.color) && !jalados.includes(h.id));
+  if (pend.length) return pend.sort((a, b) => libre(b) / b.largo - libre(a) / a.largo)[0].id;
+  if (!r.sig.length) return null;
+  const c = r.sig.map((k) => n.colores[k]);
+  return n.hilos.filter((h) => c.includes(h.color)).sort((a, b) => libre(b) / b.largo - libre(a) / a.largo)[0].id;
+}
