@@ -21,3 +21,7 @@ export async function compartirImagen(url) { const i = document.createElement('i
 cambia('js/app.js', [[/history(?=\.(back|replaceState|state|length)|\[reemplaza)/g, 'H'], ["addEventListener('popstate', e =>", 'H.vuelve(e =>'], ['idioma: idiomaInicial()', "idioma: 'ko'"], [/\n  if \('serviceWorker' in navigator.*/, ''],
   ['// ---- navegación', `// ---- navegación
 const H = { p: [], f: null, get state() { return this.p.at(-1); }, get length() { return this.p.length; }, pushState(v) { this.p.push(v); }, replaceState(v) { this.p.splice(-1, 1, v); }, back() { if (this.p.length > 1) this.p.pop(); this.f({ state: this.p.at(-1) }); }, vuelve(f) { this.f = f; } };`]]);
+// En la copia de prueba las piezas van juntas en un archivo, para no subir más de cien.
+const pz = {}; for (const f of fs.readdirSync(`${sal}/js/piezas`)) pz[f.slice(0, -3)] = (await import(`../www/js/piezas/${f}`)).default;
+fs.writeFileSync(`${sal}/js/piezas.js`, `export default ${JSON.stringify(pz)};\n`); fs.rmSync(`${sal}/js/piezas`, { recursive: true });
+cambia('js/gente.js', [['import(`./piezas/${n}.js`).then(m => P[n] = m.default,', "import('./piezas.js').then(m => P[n] = m.default[n],"]]);
