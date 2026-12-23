@@ -39,7 +39,7 @@ export function Rafaga({ datos, salir, acabar, fin }: { datos: Datos; salir: () 
   </Pantalla>;
 }
 
-export function Reto({ datos, dia, salir, guardar, compartir, rafaga }: { datos: Datos; rafaga: (() => void) | null; dia: number; salir: () => void; guardar: (r: boolean[]) => void; compartir: (r: boolean[]) => void }) {
+export function Reto({ datos, dia, salir, responde, guardar, compartir, rafaga }: { datos: Datos; rafaga: (() => void) | null; dia: number; salir: () => void; responde: (id: string, bien: boolean) => void; guardar: (r: boolean[]) => void; compartir: (r: boolean[]) => void }) {
   const ids = useMemo(() => retoDe(dia, datos.mats, conSemilla), [dia]), [res, setRes] = useState<boolean[]>(datos.reto.dia === dia ? datos.reto.res : []), [elegida, setE] = useState(-1); useAtras(salir);
   if (res.length >= 5 && elegida < 0) return <Pantalla titulo={tr('Reto de hoy')} salir={salir} fondo={C.cielo} pie={<><Boton testID="compartir" texto={tr('Retar a alguien')} onPress={() => compartir(res)} /><View style={{ flexDirection: 'row' }}>{rafaga ? <Boton testID="a-rafaga" tono="texto" style={{ flex: 1.4 }} texto={tr('Ahora la ráfaga')} onPress={rafaga} /> : null}<Boton testID="listo" tono="texto" style={{ flex: 1 }} texto={tr('Listo')} onPress={salir} /></View></>}>
     <T testID="puntos" style={{ fontFamily: F.g, fontSize: 64, lineHeight: 72 }}>{res.filter(Boolean).length}/5</T><T>{tr('Quien lleva tus mismas pruebas tiene hoy estas mismas cinco. Mañana cambian.')}</T>
@@ -48,7 +48,7 @@ export function Reto({ datos, dia, salir, guardar, compartir, rafaga }: { datos:
   const k = elegida >= 0 ? res.length - 1 : res.length, p = abrir(ids[k], dia), bien = elegida >= 0 && p.op[elegida] === p.ok;
   return <Pantalla salir={salir} vista={elegida >= 0 ? 'fin' : `${k}`} cabeza={<View style={{ flexDirection: 'row', gap: 6 }} accessible accessibilityLabel={tr('{a} de {b}', { a: k + 1, b: 5 })}>{ids.map((x, i) => <View key={x} style={{ flex: 1, height: 14, borderRadius: 7, backgroundColor: res[i] === undefined ? C.linea : res[i] ? C.bien : C.mal }} />)}</View>}
     pie={elegida >= 0 ? <><View testID="explica" accessibilityLiveRegion="polite"><T style={{ fontFamily: F.g, color: bien ? C.bien : C.mal }}>{tr(bien ? '¡Cabal!' : 'Esta no era')}</T><T style={{ fontSize: 17, lineHeight: 23 }}>{p.x}</T></View><Boton testID="seguir" texto={tr('Seguir')} onPress={() => setE(-1)} /></> : null}>
-    <Hoja key={k} p={p} elegida={elegida} onElegir={(i) => { const r = [...res, p.op[i] === p.ok]; setE(i); setRes(r); guardar(r); sonar(p.op[i] === p.ok ? 'cabal' : 'paso'); }} sello={tr('Reto')} />
+    <Hoja key={k} p={p} elegida={elegida} onElegir={(i) => { const r = [...res, p.op[i] === p.ok]; setE(i); setRes(r); guardar(r); responde(ids[k], p.op[i] === p.ok); sonar(p.op[i] === p.ok ? 'cabal' : 'paso'); }} sello={tr('Reto')} />
   </Pantalla>;
 }
 
