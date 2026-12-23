@@ -85,7 +85,9 @@ export default function App() {
     cambiar({ calcomanias: [...datos.calcomanias, ...cola.filter((l) => l.startsWith('calco-')).map((l) => l.slice(6))] });
     setFiesta({ cola, luego });
   };
-  const p = { festejar, datos, cambiar, salir: inicio, terminada, ir: setDonde };
+  /** Entre un nivel y el siguiente no se festeja nada: eso espera a que se vaya al inicio. Solo va el anuncio, si toca. */
+  const seguido = (seguir: () => void) => { if (!corte.current) return seguir(); corte.current = false; entreJuegos(datos.partidas, seguir); };
+  const p = { festejar, seguido, datos, cambiar, salir: inicio, terminada, ir: setDonde };
   const probando = !datos.probado;
   return <SafeAreaProvider initialMetrics={initialWindowMetrics}>
     <StatusBar style={donde === 'inicio' && !probando ? 'dark' : 'light'} />

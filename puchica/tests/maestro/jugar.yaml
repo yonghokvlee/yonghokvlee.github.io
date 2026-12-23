@@ -5,20 +5,7 @@ appId: com.yonghokvlee.puchica
 - extendedWaitUntil: { visible: { id: "subirse" }, timeout: 60000 }
 - takeScreenshot: 0-portada
 - tapOn: { id: "subirse" }
-- extendedWaitUntil: { visible: { id: "empezar" }, timeout: 10000 }
-- takeScreenshot: 0-presentacion
-- tapOn: { id: "empezar" }
-- extendedWaitUntil: { visible: { id: "op-0" }, timeout: 10000 }
-- takeScreenshot: 0-prueba
-- tapOn: { id: "op-0" }
-- tapOn: { id: "siguiente" }
-- assertVisible: { id: "bienvenida" }
-- takeScreenshot: 0-bienvenida
-- tapOn: { id: "atras" }
-- assertVisible: { id: "ruta-impostor" }
-- takeScreenshot: 1-inicio
-- tapOn: { id: "ruta-subir" }
-- assertVisible: { id: "tablero" }
+- extendedWaitUntil: { visible: { id: "tablero" }, timeout: 10000 }
 - tapOn: { id: "llamar-0" }
 - extendedWaitUntil: { visible: { id: "reiniciar" }, timeout: 5000 }
 - takeScreenshot: 1b-suban
@@ -27,6 +14,10 @@ appId: com.yonghokvlee.puchica
 - extendedWaitUntil: { visible: { id: "logrado" }, timeout: 15000 }
 - takeScreenshot: 1c-suban
 - tapOn: { id: "atras" }
+- extendedWaitUntil: { visible: { id: "seguir-fiesta" }, timeout: 10000 }
+- tapOn: { id: "seguir-fiesta" }
+- extendedWaitUntil: { visible: { id: "ruta-impostor" }, timeout: 10000 }
+- takeScreenshot: 1-inicio
 - tapOn: { id: "ruta-impostor" }
 - tapOn: { id: "arrancar" }
 - assertVisible: { id: "turno" }

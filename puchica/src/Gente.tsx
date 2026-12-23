@@ -15,18 +15,20 @@ const PEINADO = [
   <G key={4}><Path d="M-12 1 Q-13 -13 0 -13 Q13 -13 12 1 Q7 -8 0 -8 Q-7 -8 -12 1 Z" fill={TINTA} /><Path d="M-12 0 Q-17 9 -12 17 M12 0 Q17 9 12 17" stroke={TINTA} strokeWidth={5} fill="none" strokeLinecap="round" /><Path d="M-14 15 h5 M9 15 h5" stroke={ROPA[4]} strokeWidth={4} /></G>,
   <G key={5}><Path d="M-12 -2 Q-11 -17 0 -17 Q11 -17 12 -2 Z" fill={ROPA[5]} /><Path d="M-12 -3 H12" stroke={C.crema} strokeWidth={4} /><Circle cy={-18} r={4} fill={C.crema} /></G>,
 ];
-const Cabeza = ({ c }: { c: number }) => <>
+const Cabeza = ({ c, duerme }: { c: number; duerme?: boolean }) => <>
   <Circle r={11} fill={PIEL[c]} />{PEINADO[c]}
-  <Circle cx={-4} cy={2} r={1.7} fill={TINTA} /><Circle cx={4} cy={2} r={1.7} fill={TINTA} /><Path d="M-3.5 6 Q0 9 3.5 6" stroke={TINTA} strokeWidth={1.6} fill="none" strokeLinecap="round" />
+  {duerme ? <><Path d="M-6 2 q2 2.4 4 0 M2 2 q2 2.4 4 0" stroke={TINTA} strokeWidth={1.6} fill="none" strokeLinecap="round" /><Circle cy={7} r={1.8} fill={TINTA} /></>
+    : <><Circle cx={-4} cy={2} r={1.7} fill={TINTA} /><Circle cx={4} cy={2} r={1.7} fill={TINTA} /><Path d="M-3.5 6 Q0 9 3.5 6" stroke={TINTA} strokeWidth={1.6} fill="none" strokeLinecap="round" /></>}
 </>;
 /** Una persona de pie, de `alto` puntos. Con `tapado` va debajo de una sombrilla y no se sabe quién es. */
-export const Persona = memo(function Persona({ c, alto, tapado }: { c: number; alto: number; tapado?: boolean }) {
+export const Persona = memo(function Persona({ c, alto, tapado, sueno = 0 }: { c: number; alto: number; tapado?: boolean; /** Cuántas bocinas faltan para que se despierte: una zeta por cada una. */ sueno?: number }) {
   return <Svg width={(alto * 42) / 60} height={alto} viewBox="-21 -28 42 60">
     <Ellipse cy={29} rx={15} ry={3} fill="#000000" fillOpacity={0.25} />
     <Path d="M-6 20 V27 M6 20 V27" stroke={tapado ? C.cafe : '#2A2030'} strokeWidth={7} strokeLinecap="round" />
     <Path d="M-15 21 Q-16 5 0 5 Q16 5 15 21 Q0 26 -15 21 Z" fill={tapado ? C.cafe : ROPA[c]} />
     {tapado ? <><Path d="M0 -22 V16" stroke={C.crema} strokeWidth={2.5} /><Path d="M-20 0 Q-18 -22 0 -22 Q18 -22 20 0 Q13 -5 7 0 Q0 -5 -7 0 Q-13 -5 -20 0 Z" fill={C.raya} /><Path d="M-7 0 Q-6 -16 0 -22 Q6 -16 7 0" stroke={C.cafe} strokeWidth={1.5} fill="none" /></>
-      : <><Path d="M-15 17 Q0 22 15 17" stroke={C.crema} strokeOpacity={0.6} strokeWidth={2.5} fill="none" /><G transform="translate(0 -5)"><Cabeza c={c} /></G></>}
+      : <><Path d="M-15 17 Q0 22 15 17" stroke={C.crema} strokeOpacity={0.6} strokeWidth={2.5} fill="none" /><G transform="translate(0 -5)"><Cabeza c={c} duerme={sueno > 0} /></G></>}
+    {Array.from({ length: Math.min(4, sueno) }, (_, k) => <Path key={k} d={`M${1 + k * 5} ${-13 - k * 4} h5.5 l-5.5 5.5 h5.5`} stroke={C.blanco} strokeWidth={2.6} fill="none" strokeLinecap="round" strokeLinejoin="round" />)}
   </Svg>;
 });
 /** Canasto de mercado: ocupa lugar y no se mueve. */
@@ -36,19 +38,27 @@ export const Canasto = memo(function Canasto({ lado }: { lado: number }) {
     <Path d="M5 20 H43 L38 42 Q37 44 34 44 H14 Q11 44 10 42 Z" fill="#B98242" /><Path d="M7 28 H41 M9 36 H39 M17 20 L19 44 M31 20 L29 44" stroke="#8A5A26" strokeWidth={2} /><Rect x={3} y={17} width={42} height={6} rx={3} fill="#D7A765" />
   </Svg>;
 });
+/** La tranca del camino: se abre cuando ya sonaron las bocinas que dice. */
+export const Tranca = memo(function Tranca({ ancho, faltan }: { ancho: number; faltan: number }) {
+  return <View style={{ width: ancho, height: 34 }}><Svg width={ancho} height={34} viewBox={`0 0 ${ancho} 34`}>
+    <Rect x={2} y={4} width={12} height={28} rx={3} fill={TINTA} /><Rect x={ancho - 14} y={4} width={12} height={28} rx={3} fill={TINTA} /><Rect x={4} y={9} width={ancho - 8} height={16} rx={4} fill={C.crema} />
+    {Array.from({ length: Math.floor((ancho - 30) / 34) }, (_, k) => <Path key={k} d={`M${16 + k * 34} 25 L${26 + k * 34} 9 H${42 + k * 34} L${32 + k * 34} 25 Z`} fill={C.rojo} />)}
+    <Rect x={ancho / 2 - 21} y={0} width={42} height={34} rx={8} fill={C.sol} stroke={TINTA} strokeWidth={2} />
+  </Svg><T style={{ position: 'absolute', left: ancho / 2 - 21, width: 42, top: 3, textAlign: 'center', fontFamily: F.fuerte, fontSize: 21, lineHeight: 28 }}>{faltan}</T></View>;
+});
 export const BUS = { w: 92, h: 92 };
 /** La camioneta vista de frente. El número dice cuántos faltan; la carita, a quiénes espera. */
-export const Bus = memo(function Bus({ c, faltan, ancho }: { c: number; faltan: number; ancho: number }) {
-  const o = ROPA_OSCURA[c];
+export const Bus = memo(function Bus({ c, faltan, ancho, oculta }: { c: number; faltan: number; ancho: number; /** Todavía no se sabe de qué color es. */ oculta?: boolean }) {
+  const o = oculta ? TINTA : ROPA_OSCURA[c];
   return <View style={{ width: ancho, height: (ancho * BUS.h) / BUS.w }}><Svg width={ancho} height={(ancho * BUS.h) / BUS.w} viewBox={`0 0 ${BUS.w} ${BUS.h}`}>
     <Rect x={12} y={78} width={15} height={13} rx={4} fill={TINTA} /><Rect x={65} y={78} width={15} height={13} rx={4} fill={TINTA} />
     <Path d="M16 10 H76 M24 5 V12 M68 5 V12" stroke={TINTA} strokeWidth={3} /><Rect x={27} y={1} width={17} height={9} rx={2} fill="#A9713A" /><Rect x={47} y={3} width={19} height={7} rx={3.5} fill="#2C8C99" />
-    <Path d="M8 28 Q8 12 24 12 H68 Q84 12 84 28 V76 Q84 82 78 82 H14 Q8 82 8 76 Z" fill={ROPA[c]} /><Path d="M8 58 H84" stroke={C.crema} strokeWidth={3} /><Path d="M8 78 H84" stroke={o} strokeWidth={7} />
+    <Path d="M8 28 Q8 12 24 12 H68 Q84 12 84 28 V76 Q84 82 78 82 H14 Q8 82 8 76 Z" fill={oculta ? C.cafe : ROPA[c]} /><Path d="M8 58 H84" stroke={C.crema} strokeWidth={3} /><Path d="M8 78 H84" stroke={o} strokeWidth={7} />
     <Path d="M3 34 V48 M89 34 V48" stroke={TINTA} strokeWidth={5} strokeLinecap="round" />
-    <Rect x={15} y={20} width={62} height={34} rx={7} fill="#DFF3FA" /><G transform="translate(30 41) scale(0.92)"><Cabeza c={c} /></G>
+    <Rect x={15} y={20} width={62} height={34} rx={7} fill="#DFF3FA" />{oculta ? null : <G transform="translate(30 41) scale(0.92)"><Cabeza c={c} /></G>}
     <Rect x={33} y={63} width={26} height={11} rx={3} fill={o} /><Path d="M38 66 V71 M43 66 V71 M49 66 V71 M54 66 V71" stroke={C.crema} strokeOpacity={0.7} strokeWidth={1.6} />
     <Circle cx={21} cy={68} r={6} fill="#FFF3B0" stroke={o} strokeWidth={2} /><Circle cx={71} cy={68} r={6} fill="#FFF3B0" stroke={o} strokeWidth={2} />
-  </Svg><T style={{ position: 'absolute', left: ancho * 0.44, width: ancho * 0.44, top: ancho * 0.4 - 15, fontFamily: F.fuerte, fontSize: Math.max(17, Math.min(28, ancho * 0.29)), lineHeight: 30, textAlign: 'center', color: TINTA }}>{faltan}</T></View>;
+  </Svg><T style={{ position: 'absolute', left: ancho * (oculta ? 0.28 : 0.44), width: ancho * 0.44, top: ancho * 0.4 - 15, fontFamily: F.fuerte, fontSize: Math.max(17, Math.min(28, ancho * 0.29)), lineHeight: 30, textAlign: 'center', color: TINTA }}>{oculta ? '?' : faltan}</T></View>;
 });
 /** Un tejido de ocho por siete puntadas, con su orilla. */
 export const Tejido = memo(function Tejido({ figura, lado }: { figura: Figura; lado: number }) {

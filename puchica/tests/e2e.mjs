@@ -8,7 +8,7 @@ import { CATEGORIAS } from '../src/data/palabras.ts';
 import { PREGUNTAS } from '../src/data/trivia.ts';
 import { EN } from '../src/data/en.ts';
 import { conSemilla } from '../src/logic/reto.ts';
-import { atorado, empezar, gano, llamar, nivelDe, repetir, solucion } from '../src/logic/subir.ts';
+import { atorado, empezar, gano, llamar, nivelDe, remate, repetir, solucion } from '../src/logic/subir.ts';
 import { GLOSAS_EN } from '../src/data/palabrasEn.ts';
 import { KO } from '../src/data/ko.ts';
 import { GLOSAS_KO } from '../src/data/palabrasKo.ts';
@@ -104,7 +104,7 @@ async function auditar(nombre, intento = 0) {
 }
 const paso = async (k, f) => { try { await f(); } catch (x) { fallos[k].push(String(x.message ?? x).split('\n')[0]); await p.screenshot({ path: `${dir}/ERROR-${k}.png` }); } };
 const toque = async (x) => { await id(x).click(); };
-const limpio = async () => { await p.evaluate(() => localStorage.clear()); await p.reload(); await toque('subirse'); await toque('saltar'); await id('ruta-impostor').waitFor(); };
+const limpio = async () => { await p.evaluate(() => localStorage.clear()); await p.reload(); await toque('subirse'); await id('tablero').waitFor(); await toque('atras'); await id('ruta-impostor').waitFor(); };
 // Sale de un resultado pasando por los festejos; devuelve los títulos que salieron.
 const salirDe = async (x, foto) => { await toque(x); const t = []; while (await id('fiesta').count()) { t.push(await id('fiesta-titulo').innerText(), ...await id('fiesta-otro').allInnerTexts()); await p.clock.runFor(500); if (foto) await revisar(foto); await toque('seguir-fiesta'); } return t; };
 const votar = async (i) => { await toque(`voto-${i}`); await toque('acusar'); };
@@ -118,20 +118,11 @@ await paso('F1', async () => {
   exige('D5', await aLaVista('subirse'), 'el botón de la portada no se ve');
   // Desde la primera pantalla se cambia de idioma sin buscar nada.
   for (const [cod, hay] of [['ko', /[가-힣]/], ['en', /trivia and games/], ['es', /chapines/]]) { await toque(`idioma-${cod}`); await p.waitForTimeout(80); exige('J4', hay.test((await id('portada').innerText()).replace('한국어', '')), `primera pantalla sin cambiar a ${cod}`); }
-  await toque('subirse'); await id('presentacion').waitFor();
-  exige('D5', await aLaVista('empezar'), 'el botón de la presentación no se ve'); await p.waitForTimeout(300); await revisar('00a-presentacion'); await toque('empezar');
-  await id('pregunta').waitFor(); await p.waitForTimeout(300); await revisar('00-prueba');
-  exige('D5', (await p.locator('[data-testid^=op-]').count()) === 4, 'la app no abre con algo que tocar');
-  for (let i = 0; i < 1; i++) {
-    const q = await id('pregunta').innerText(), ok = PREGUNTAS.find((x) => x.q === q).ok;
-    const ops = await p.locator('[data-testid^=op-]').evaluateAll((x) => x.map((y) => y.getAttribute('aria-label')));
-    if (i === 0) { await p.clock.fastForward(60000); exige('F4', (await id('explica').count()) === 0, 'la prueba apura con reloj'); }
-    await toque(`op-${ops.findIndex((o) => o === ok)}`); await toque('siguiente');
-  }
-  await id('bienvenida').waitFor(); await revisar('00b-bienvenida');
-  await toque('con-gente'); await id('reglas').waitFor(); await revisar('00c-primera-mesa');
+  // De la portada, directo al primer nivel: sin preguntas ni explicaciones antes.
+  await toque('subirse'); await id('tablero').waitFor(); await p.waitForTimeout(300); await revisar('00-primer-nivel');
+  exige('D5', await aLaVista('llamar-0') && await aLaVista('consejo'), 'la app no abre con algo que tocar'); await toque('atras');
+  await toque('ruta-impostor'); await id('reglas').waitFor(); await revisar('00c-primera-mesa');
   for (const x of ['reglas', 'arrancar', 'jugador-0']) exige('F1', await aLaVista(x), `impostor: ${x} no se ve sin bajar`);
-  exige('C3', (await p.evaluate(() => JSON.parse(localStorage.getItem('puchica:v1')))).calcomanias.includes('llanta'), 'la prueba no dio calcomanía');
   await limpio();
   for (const [j, ve] of [['frente', ['reglas', 'arrancar']], ['trivia', ['viaje', 'rapido']], ['subir', ['tablero', 'consejo']]]) { await toque(`ruta-${j}`); for (const x of ve) { await id(x).waitFor(); exige('F1', await aLaVista(x), `${j}: ${x} no se ve sin bajar`); } await toque('atras'); }
 });
@@ -159,7 +150,7 @@ const mirar = async (n, captura) => {
   return vio;
 };
 await paso('C1', async () => {
-  let toques = 1; // saltar la prueba
+  let toques = 1; // salir del primer nivel
   await toque('ruta-impostor'); toques++;
   await id('arrancar').waitFor(); await revisar('03-mesa');
   await toque('arrancar'); toques++;
@@ -361,7 +352,7 @@ const hoyN = () => p.evaluate(() => { const f = new Date(); return Math.round((D
 const llama = async (f) => { await id(`llamar-${f}`).click(); for (let k = 0; k < 6; k++) await p.clock.runFor(400); };
 /** Una forma de llenar la parada sin que nadie más pueda subir. */
 const trabar = (n) => { const r = conSemilla(5); for (let z = 0; z < 5000; z++) { let e = empezar(n); const t = []; while (!atorado(n, e) && !gano(e)) { const l = n.filas.flatMap((_, f) => (llamar(n, e, f) ? [f] : [])), f = l[Math.floor(r() * l.length)]; t.push(f); e = llamar(n, e, f).e; } if (!gano(e)) return t; } throw new Error('este nivel no se traba'); };
-const pasar = async (clave, desde = []) => { const n = nivelDe(clave), { e } = repetir(n, { k: clave, t: desde, u: 0, s: 0 }); for (const f of solucion(n, e)) await llama(f); for (let k = 0; k < 6; k++) await p.clock.runFor(400); };
+const pasar = async (clave, desde = []) => { const n = nivelDe(clave), { e } = repetir(n, { k: clave, t: desde, u: 0, s: 0 }); let x = e; for (const f of solucion(n, e)) { await llama(f); x = llamar(n, x, f).e; if (clave !== 'n0' && remate(n, x)) break; } for (let k = 0; k < 14; k++) await p.clock.runFor(400); };
 await paso('C3', async () => {
   await limpio(); await toque('ruta-subir'); await id('tablero').waitFor(); await revisar('26-primer-nivel');
   await llama(0); exige('C3', JSON.parse((await guardado()).partida).t.length === 1, 'no guardó el toque');
@@ -471,8 +462,7 @@ for (const [cod, TEXTOS, GLOSAS] of [['en', EN, GLOSAS_EN], ['ko', KO, GLOSAS_KO
   await dejar({ racha: 0, rachaUltimo: -1 }); await inicio(); await toque('reto'); for (let i = 0; i < 5; i++) { await toque('op-1'); await toque('siguiente'); }
   await id('reto-total').waitFor(); await p.clock.runFor(4500); await ver('reto');
   await toque('atras'); await id('avisar').waitFor(); await p.clock.runFor(500); await ver('fiesta'); await toque('avisar'); await p.waitForTimeout(100); await ver('fiesta-aviso'); await toque('seguir-fiesta'); await id('hoy').waitFor(); exige('C4', (await p.locator('body').innerText()).includes(cumplido), 'no guardó el idioma');
-  await p.evaluate((c) => localStorage.setItem('puchica:v1', JSON.stringify({ idioma: c })), cod); await p.reload(); await id('portada').waitFor(); await ver('portada'); await toque('subirse'); await id('presentacion').waitFor(); await ver('presentacion'); await toque('empezar'); await id('pregunta').waitFor(); await ver('prueba');
-  await toque('op-0'); await toque('siguiente'); await ver('bienvenida'); await toque('a-solas'); await id('tablero').waitFor(); await ver('primer-viaje'); await toque('atras');
+  await p.evaluate((c) => localStorage.setItem('puchica:v1', JSON.stringify({ idioma: c })), cod); await p.reload(); await id('portada').waitFor(); await ver('portada'); await toque('subirse'); await id('tablero').waitFor(); await ver('primer-viaje'); await toque('atras');
   await dejar({ nivel: 7, partida: '' }); await inicio(); await toque('ruta-subir'); await id('tablero').waitFor(); await ver('nivel'); for (const i of trabar(nivelDe('n7'))) await llama(i); await p.clock.runFor(4000); await ver('lleno'); await inicio(); await toque('diario'); await id('tablero').waitFor(); await ver('dia'); await pasar(`d${await hoyN()}`); await id('total').waitFor(); await ver('dia-fin'); await inicio(); await toque('reto'); await id('pregunta').waitFor();
   for (let i = 0; i < 5; i++) { await toque('op-1'); await toque('siguiente'); }
   await inicio(); exige('C4', (await p.locator('body').innerText()).includes(TEXTOS['¡Día redondo! Mañana hay más.']), 'el idioma se perdió al reabrir');
