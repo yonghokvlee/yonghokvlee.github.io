@@ -13,10 +13,10 @@ import { pregunta, tr } from '../idioma';
 import { reservadas } from '../logic/reservadas';
 import type { Juego } from '../logic/juego';
 import { sonar } from '../sonido';
-import { C, F, RUTAS, TIENDA } from '../tema';
-import { Boton, Pantalla, T } from '../ui';
+import { C, F, TIENDA } from '../tema';
+import { Boleto, Boton, Pantalla, T } from '../ui';
 
-const COLOR = RUTAS.trivia.color, TOTAL = 10, SEG = 20;
+const COLOR = C.vino, TOTAL = 10, SEG = 20;
 
 export function Trivia({ datos, cambiar, salir, terminada, festejar }: { datos: Datos; cambiar: Cambiar; salir: () => void; terminada: (j: Juego) => void; festejar: (luego: () => void) => void }) {
   const nueva = (): Turno[] => {
@@ -53,19 +53,19 @@ export function Pregunta({ t, n, total = TOTAL, sinReloj, titulo, parte, seguida
   const ok = elegida === t.correcta;
   return <Pantalla color={COLOR} titulo={titulo ?? tr('{a} de {b}', { a: n + 1, b: total })} parte={parte} salir={salir}
     pie={elegida === null ? dice ? <Boton tono="borde" texto={tr('Saltar')} testID="saltar" onPress={salir} /> : sinReloj ? <View style={{ minHeight: 58 }} /> : <View style={{ minHeight: 58, justifyContent: 'center' }}>
-      <View style={{ height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.25)' }}><View style={{ height: 10, borderRadius: 5, backgroundColor: C.sol, width: `${(s / SEG) * 100}%` }} /></View>
+      <View style={{ height: 4, borderRadius: 2, backgroundColor: C.hondo }}><View style={{ height: 4, borderRadius: 2, backgroundColor: C.sol, width: `${(s / SEG) * 100}%` }} /></View>
       <T style={{ color: C.blanco, textAlign: 'center', marginTop: 6 }}>{tr('{n} segundos', { n: s })}</T>
     </View> : <Boton texto={!sinReloj && n + 1 === total ? tr('Ver resultado') : tr('Siguiente')} testID="siguiente" onPress={() => seguir(ok)} />}>
     {dice && elegida === null ? <View style={{ marginTop: 8 }}><Dice cara="grita" texto={dice} /></View> : null}
-    <T testID="pregunta" style={{ color: C.blanco, fontFamily: F.grande, fontSize: 24, lineHeight: 35, marginTop: 10, marginBottom: 18 }}>{t.q}</T>
-    <View style={{ gap: 10 }}>{t.opciones.map((o, k) => {
+    <T testID="pregunta" style={{ color: C.blanco, fontFamily: F.fuerte, fontSize: 26, lineHeight: 35, marginTop: 14, marginBottom: 24 }}>{t.q}</T>
+    <Boleto>{t.opciones.map((o, k) => {
       const buena = elegida !== null && k === t.correcta, mala = elegida === k && !ok;
       return <Pressable key={o} testID={`op-${k}`} accessibilityRole="button" accessibilityLabel={o} disabled={elegida !== null} onPress={() => elegir(k)}
-        style={{ minHeight: 56, borderRadius: 14, paddingHorizontal: 18, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, backgroundColor: buena ? C.sol : mala ? C.rojo : C.crema }}>
-        <T style={{ flex: 1, fontFamily: F.medio, fontSize: 20, lineHeight: 27, color: mala ? C.blanco : C.tinta }}>{o}</T>
-        {buena || mala ? <T style={{ fontFamily: F.fuerte, color: mala ? C.blanco : C.tinta }}>{buena ? tr('Cabal') : tr('Nel')}</T> : null}
+        style={{ minHeight: 62, paddingHorizontal: 18, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, backgroundColor: buena ? C.sol : C.crema }}>
+        <T style={{ flex: 1, fontFamily: F.medio, fontSize: 20, lineHeight: 27, color: mala ? C.rojo : C.tinta, textDecorationLine: mala ? 'line-through' : 'none' }}>{o}</T>
+        {buena || mala ? <T style={{ fontFamily: F.fuerte, color: mala ? C.rojo : C.tinta }}>{buena ? tr('Cabal') : tr('Nel')}</T> : null}
       </Pressable>;
-    })}</View>
+    })}</Boleto>
     {elegida !== null ? <View style={{ marginTop: 16 }}><Dice testID="explica" cara={ok ? 'feliz' : 'ay'} texto={`${elegida === -1 ? tr('Se acabó el tiempo. ') : ok && seguidas >= 2 ? `${tr('¡{n} seguidas!', { n: seguidas + 1 })} ` : ''}${t.x}`} /></View> : null}
   </Pantalla>;
 }
@@ -87,13 +87,13 @@ function Resultado({ datos, bien, otra, salir }: { datos: Datos; bien: number; o
   };
   return <Pantalla color={COLOR} titulo={tr('Tu resultado')} salir={salir} centrado
     pie={<><Boton texto={tr('Jugar otra vez')} testID="otra" onPress={otra} /><Boton tono="borde" texto={tr('Compartir')} testID="compartir" onPress={compartir} /></>}>
-    <View ref={carta} collapsable={false} style={{ backgroundColor: C.sol, borderRadius: 22, padding: 20, alignItems: 'center' }}>
+    <View ref={carta} collapsable={false} style={{ backgroundColor: C.sol, borderRadius: 8, padding: 20, alignItems: 'center' }}>
       <T style={{ fontFamily: F.medio, fontSize: 19 }}>{tr('¿Qué tan chapín?')}</T>
-      <T testID="total" style={{ fontFamily: F.grande, fontSize: 58, lineHeight: 78, color: C.rojo }}>{tr('{a} de {b}', { a: bien, b: 10 })}</T>
-      <T style={{ fontFamily: F.grande, fontSize: 25, lineHeight: 35, textAlign: 'center' }}>{tr(r.t)}</T>
+      <T testID="total" style={{ fontFamily: F.grande, fontSize: 58, lineHeight: 78, color: C.vino }}>{tr('{a} de {b}', { a: bien, b: 10 })}</T>
+      <T style={{ fontFamily: F.fuerte, fontSize: 25, lineHeight: 35, textAlign: 'center' }}>{tr(r.t)}</T>
       <T style={{ fontSize: 19, lineHeight: 26, textAlign: 'center', marginTop: 4, marginBottom: 12 }}>{tr(r.d)}</T>
       <Camioneta color={C.rojo} ancho={250} />
-      <T style={{ fontFamily: F.grande, fontSize: 20, lineHeight: 28, marginTop: 8 }}>¡Púchica!</T>
+      <T style={{ fontFamily: F.grande, fontSize: 20, lineHeight: 28, marginTop: 8, color: C.vino }}>¡Púchica!</T>
     </View>
     {datos.mejor > bien ? <T style={{ color: C.blanco, fontSize: 19, textAlign: 'center', marginTop: 12 }}>{tr('Tu mejor resultado: {n} de 10', { n: datos.mejor })}</T> : null}
     {aviso ? <T style={{ color: C.blanco, textAlign: 'center', marginTop: 12 }}>{aviso}</T> : null}

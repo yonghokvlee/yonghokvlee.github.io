@@ -8,7 +8,7 @@ import { marcar } from '../logic/mazo';
 import { numeroDe, seguirRacha } from '../logic/reto';
 import { armar } from '../logic/trivia';
 import { sonar } from '../sonido';
-import { C, F, RUTAS } from '../tema';
+import { C, F } from '../tema';
 import { Boton, Pantalla, T } from '../ui';
 import type { Destino } from './Inicio';
 import { Pregunta } from './Trivia';
@@ -26,12 +26,12 @@ export function Prueba({ datos, cambiar, ir }: { datos: Datos; cambiar: Cambiar;
   };
   const a = (d: Destino | 'inicio') => { cambiar({ probado: true }); ir(d); };
   if (i < FACILES.length) return <Pregunta key={i} n={i} total={FACILES.length} t={turnos[i]} sinReloj titulo="¡Púchica!" parte={i / FACILES.length} dice={tr('Soy Chepe, el brocha de esta camioneta. Va una fácil: me estás viendo.')} salir={() => a('inicio')} seguir={seguir} />;
-  return <Pantalla color={RUTAS.trivia.color} salir={() => a('inicio')} centrado
+  return <Pantalla color={C.vino} salir={() => a('inicio')} centrado
     pie={<><Boton texto={tr('Estoy solo')} testID="a-solas" onPress={() => a('parrilla')} /><Boton tono="borde" texto={tr('Estoy con gente')} testID="con-gente" onPress={() => a('impostor')} /></>}>
     <View testID="bienvenida" style={{ alignItems: 'center' }}>
       <Calco id="llanta" lado={150} ganada />
       <T style={{ color: C.blanco, fontSize: 20, marginTop: 14 }}>{tr('Tu primera calcomanía')}</T>
-      <T style={{ color: C.sol, fontFamily: F.grande, fontSize: 32, lineHeight: 44, textAlign: 'center' }}>{tr('Primer viaje')}</T>
+      <T style={{ color: C.sol, fontFamily: F.fuerte, fontSize: 32, lineHeight: 44, textAlign: 'center' }}>{tr('Primer viaje')}</T>
       <T style={{ color: C.blanco, fontSize: 20, lineHeight: 28, textAlign: 'center', marginTop: 8 }}>{tr('Y tu primer día de racha. ¿Seguimos?')}</T>
     </View>
   </Pantalla>;

@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { Children, useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Line, Path } from 'react-native-svg';
 import { CATEGORIAS } from './data/palabras';
 import { tr } from './idioma';
 import { REGLAS } from './reglas';
@@ -26,29 +26,36 @@ function letraCoreana(style: StyleProp<TextStyle>): TextStyle {
   return { ...s, fontFamily: COREANA[s.fontFamily ?? ''] ?? s.fontFamily };
 }
 
-/** Letrero negro de ruta, como el que va sobre el vidrio de la camioneta. */
+/** El nombre de la pantalla, o el de una persona en grande. */
 export function Letrero({ children, chico }: { children: ReactNode; chico?: boolean }) {
-  return <View style={[e.letrero, chico && { paddingVertical: 4, paddingHorizontal: 12 }]}>
-    <T accessibilityRole="header" style={{ fontFamily: F.grande, color: C.sol, fontSize: chico ? 17 : 28, lineHeight: chico ? 24 : 38, textAlign: 'center' }}>{children}</T>
-  </View>;
+  return <T accessibilityRole="header" style={{ fontFamily: F.fuerte, color: chico ? C.crema : C.sol, fontSize: chico ? 19 : 34, lineHeight: chico ? 26 : 44, textAlign: 'center' }}>{children}</T>;
 }
 
 export function Boton({ texto, onPress, tono = 'sol', style, testID, disabled }: {
   texto: string; onPress: () => void; tono?: 'sol' | 'crema' | 'borde'; style?: StyleProp<ViewStyle>; testID?: string; disabled?: boolean;
 }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={texto} testID={testID} onPress={onPress} disabled={disabled}
-    style={({ pressed }) => [e.boton, tono === 'crema' && { backgroundColor: C.crema }, tono === 'borde' && e.borde, pressed && { transform: [{ scale: 0.97 }] }, disabled && { backgroundColor: C.arena }, style]}>
-    <T style={[e.botonT, tono === 'borde' && { color: C.blanco, fontFamily: F.fuerte, fontSize: 18 }]}>{texto}</T>
+    style={({ pressed }) => [e.boton, tono === 'crema' && { backgroundColor: C.crema }, tono === 'borde' && e.borde, pressed && { transform: [{ scale: 0.97 }] }, disabled && { backgroundColor: C.hondo }, style]}>
+    <T style={[e.botonT, disabled && { color: C.crema }, tono === 'borde' && { color: C.crema, fontFamily: F.medio, fontSize: 18 }]}>{texto}</T>
   </Pressable>;
 }
 
 export function Atras({ onPress, etiqueta = tr('Regresar') }: { onPress: () => void; etiqueta?: string }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={etiqueta} testID="atras" onPress={onPress} style={e.atras}>
-    <Svg width={24} height={24} viewBox="0 0 24 24"><Path d="M15 4 L7 12 L15 20" stroke={C.blanco} strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
+    <Svg width={24} height={24} viewBox="0 0 24 24"><Path d="M15 4 L7 12 L15 20" stroke={C.blanco} strokeWidth={2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
   </Pressable>;
 }
 
-/** Pantalla a todo color con franjas pintadas arriba y botón fijo abajo. */
+/** Línea cortada, como la del boleto que da el brocha. */
+export function Raya({ color = C.raya }: { color?: string }) {
+  return <Svg width="100%" height={2}><Line x1={0} y1={1} x2="100%" y2={1} stroke={color} strokeWidth={2} strokeDasharray="2 6" strokeLinecap="round" /></Svg>;
+}
+/** Un solo boleto con renglones, en vez de una tarjeta por cada cosa. */
+export function Boleto({ children, style }: { children: ReactNode[]; style?: StyleProp<ViewStyle> }) {
+  return <View style={[{ backgroundColor: C.crema, borderRadius: 8, overflow: 'hidden' }, style]}>{Children.toArray(children).map((x, i) => <View key={i}>{i ? <View style={{ paddingHorizontal: 18, marginTop: -1, marginBottom: -1, zIndex: 1 }}><Raya /></View> : null}{x}</View>)}</View>;
+}
+
+/** Pantalla de adentro: nombre arriba, contenido y botón fijo abajo. */
 export function Pantalla({ color, titulo, salir, pie, children, centrado, parte, lista, fijo }: {
   color: string; titulo?: string; salir?: () => void; pie?: ReactNode; children: ReactNode; centrado?: boolean; parte?: number; fijo?: boolean; lista?: Ref<ScrollViewInstance>;
 }) {
@@ -59,8 +66,7 @@ export function Pantalla({ color, titulo, salir, pie, children, centrado, parte,
       <View style={{ flex: 1, alignItems: 'center' }}>{titulo ? <Letrero chico>{titulo}</Letrero> : null}</View>
       <View style={{ width: 44 }} />
     </View>
-    {/* La franja amarilla también es la barra de avance. */}
-    <View style={{ height: parte === undefined ? 5 : 12, backgroundColor: parte === undefined ? C.sol : 'rgba(0,0,0,0.35)', marginTop: 10 }}>{parte === undefined ? null : <View testID="parte" style={{ height: 12, width: `${Math.max(0.04, parte) * 100}%`, backgroundColor: C.sol }} />}</View><View style={{ height: 3, backgroundColor: C.crema, marginTop: 4 }} />
+    {parte === undefined ? null : <View style={{ height: 4, backgroundColor: C.hondo, marginTop: 6 }}><View testID="parte" style={{ height: 4, width: `${Math.max(0.04, parte) * 100}%`, backgroundColor: C.sol }} /></View>}
     {fijo ? <View style={[e.cuerpo, { flex: 1, paddingBottom: 0 }]}><View style={e.ancho}>{children}</View></View> : <ScrollView ref={lista} style={{ flex: 1 }} contentContainerStyle={[e.cuerpo, centrado && { flexGrow: 1, justifyContent: 'center' }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <View style={e.ancho}>{children}</View>
     </ScrollView>}
@@ -128,14 +134,13 @@ export function Categorias({ elegidas, onCambio }: { elegidas: string[]; onCambi
 
 export const e = StyleSheet.create({
   t: { fontFamily: F.texto, fontSize: 18, lineHeight: 25, color: C.tinta },
-  letrero: { backgroundColor: C.letrero, borderRadius: 8, paddingVertical: 10, paddingHorizontal: 18, borderWidth: 2, borderColor: C.sol, alignSelf: 'center' },
-  boton: { minHeight: 58, borderRadius: 16, backgroundColor: C.sol, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 10, alignSelf: 'stretch' },
-  borde: { backgroundColor: 'transparent', borderWidth: 2, borderColor: C.blanco, minHeight: 52 },
-  botonT: { fontFamily: F.grande, fontSize: 20, lineHeight: 28, color: C.tinta, textAlign: 'center' },
+  boton: { minHeight: 58, borderRadius: 8, backgroundColor: C.sol, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 10, alignSelf: 'stretch' },
+  borde: { backgroundColor: 'transparent', minHeight: 50 },
+  botonT: { fontFamily: F.fuerte, fontSize: 20, lineHeight: 28, color: C.tinta, textAlign: 'center' },
   atras: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   cuerpo: { paddingHorizontal: 20, paddingBottom: 24, paddingTop: 12, alignItems: 'center' },
   ancho: { width: '100%', maxWidth: 520 },
   filas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  ficha: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 10, borderWidth: 2, borderColor: C.blanco },
-  tarjeta: { backgroundColor: C.crema, borderRadius: 20, padding: 22 },
+  ficha: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(255,246,224,0.45)' },
+  tarjeta: { backgroundColor: C.crema, borderRadius: 8, padding: 22 },
 });

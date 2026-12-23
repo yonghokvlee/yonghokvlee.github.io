@@ -13,7 +13,7 @@ import { Boton, Categorias, e, Ficha, letraPara, Letrero, Opciones, Pantalla, Re
 
 type Ronda = { palabra: string; cat: string; impostores: number[]; empieza: number; evento: Evento | null };
 type Fase = { f: 'mesa' } | { f: 'ver'; i: number } | { f: 'hablar' } | { f: 'votar' } | { f: 'adivina'; j: number } | { f: 'fin'; final: Final };
-const COLOR = RUTAS.impostor.color;
+const COLOR = C.vino;
 const DISCUSION = 180;
 /** Los nombres de fábrica se guardan en español y se enseñan en el idioma elegido. */
 const mostrar = (n: string) => n.replace(/^Jugador (\d+)$/, (_, k) => tr('Jugador {n}', { n: k }));
@@ -60,7 +60,7 @@ export function Impostor({ datos, cambiar, salir, terminada, festejar }: { datos
 
   if (fase.f === 'mesa' || !ronda) return <Mesa datos={datos} cambiar={cambiar} salir={salir} arrancar={arrancar} nImp={nImp} />;
   if (saliendo) return <Pantalla color={COLOR} centrado pie={<><Boton texto={tr('Seguir jugando')} testID="seguir" onPress={() => setSaliendo(false)} /><Boton tono="borde" texto={tr('Dejar la ronda')} testID="dejar" onPress={() => { setSaliendo(false); aMesa(); }} /></>}>
-    <T style={{ color: C.blanco, fontFamily: F.grande, fontSize: 28, lineHeight: 40, textAlign: 'center' }}>{tr('¿Dejan esta ronda?')}</T>
+    <T style={{ color: C.blanco, fontFamily: F.fuerte, fontSize: 28, lineHeight: 40, textAlign: 'center' }}>{tr('¿Dejan esta ronda?')}</T>
     <T style={{ color: C.blanco, fontSize: 20, lineHeight: 28, textAlign: 'center', marginTop: 12 }}>{tr('Los puntos se quedan, pero la palabra se pierde.')}</T>
   </Pantalla>;
   if (fase.f === 'ver') return <Ver key={fase.i} nombre={nombres[fase.i]} ronda={ronda} soyImpostor={ronda.impostores.includes(fase.i)} pista={datos.pista} ultimo={fase.i === n - 1} salir={preguntar}
@@ -83,11 +83,11 @@ export function Impostor({ datos, cambiar, salir, terminada, festejar }: { datos
   const msg = { escapo: imps.length > 1 ? tr('Se escaparon') : tr('Se escapó'), adivino: tr('Lo agarraron, pero adivinó'), atrapado: tr('¡Lo agarraron!') }[fase.final];
   return <Pantalla color={COLOR} titulo={tr('Resultado')} salir={() => festejar(aMesa)}
     pie={<><Boton texto={gana.length ? tr('¡Revancha!') : tr('Otra ronda')} testID="otra" onPress={() => festejar(arrancar)} /><Boton tono="borde" texto={tr('Cambiar jugadores')} testID="a-mesa" onPress={() => festejar(aMesa)} /></>}>
-    <T testID="desenlace" style={{ color: C.sol, fontFamily: F.grande, fontSize: 28, lineHeight: 40, textAlign: 'center', marginTop: 10 }}>{msg}</T>
+    <T testID="desenlace" style={{ color: C.sol, fontFamily: F.fuerte, fontSize: 28, lineHeight: 40, textAlign: 'center', marginTop: 10 }}>{msg}</T>
     {gana.length ? <View testID="ganador" style={{ marginTop: 14 }}><T style={{ color: C.blanco, textAlign: 'center', fontSize: 20, lineHeight: 28 }}>{tr('Llegó a la terminal')}</T><Letrero>{gana.join(tr(' y '))}</Letrero></View> : null}
     <View style={[e.tarjeta, { marginTop: 14, alignItems: 'center' }]}>
       <T style={{ color: C.cafe }}>{tr('La palabra era')}</T>
-      <T testID="palabra-final" style={{ fontFamily: F.grande, fontSize: 28, lineHeight: 38, textAlign: 'center' }}>{ronda.palabra}</T>
+      <T testID="palabra-final" style={{ fontFamily: F.fuerte, fontSize: 28, lineHeight: 38, textAlign: 'center' }}>{ronda.palabra}</T>
       {glosa(ronda.palabra) ? <T style={{ textAlign: 'center' }}>{glosa(ronda.palabra)}</T> : null}
       <T style={{ color: C.cafe, marginTop: 10 }}>{imps.length > 1 ? tr('Los impostores eran') : tr('El impostor era')}</T>
       <T style={{ fontFamily: F.fuerte, fontSize: 24, lineHeight: 32, color: C.rojo, textAlign: 'center' }}>{imps.join(tr(' y '))}</T>
@@ -95,7 +95,7 @@ export function Impostor({ datos, cambiar, salir, terminada, festejar }: { datos
     <T testID="porque" style={{ color: C.blanco, fontSize: 19, lineHeight: 26, textAlign: 'center', marginTop: 14 }}>{tr({ escapo: 'Acusaron a quien no era. Impostor: +{n}.', adivino: 'Adivinó la palabra. Impostor: +{n}.', atrapado: 'Todos menos el impostor: +{n}.' }[fase.final], { n: Math.max(...puntos(n, ronda.impostores, fase.final)) * (ronda.evento?.factor ?? 1) })}</T>
     <Titulo>{tr('Puntos (gana quien llegue a {n})', { n: META })}</Titulo>
     {orden.map((o) => <View key={o.i} testID="fila-puntos" style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.35)' }}>
-      <T style={{ color: C.blanco, fontFamily: F.medio, fontSize: 20, flex: 1 }}>{o.x}</T><T style={{ color: C.blanco, fontFamily: F.grande, fontSize: 20 }}>{o.p}</T>
+      <T style={{ color: C.blanco, fontFamily: F.medio, fontSize: 20, flex: 1 }}>{o.x}</T><T style={{ color: C.blanco, fontFamily: F.fuerte, fontSize: 20 }}>{o.p}</T>
     </View>)}
     <Avance datos={datos} />
   </Pantalla>;
@@ -124,10 +124,10 @@ function Mesa({ datos, cambiar, salir, arrancar, nImp }: { datos: Datos; cambiar
       {js.map((nombre, i) => <View key={i} style={{ flexDirection: 'row', gap: 8 }}>
         <TextInput testID={`jugador-${i}`} accessibilityLabel={tr('Nombre del jugador {n}', { n: i + 1 })} value={mostrar(nombre)} maxLength={16} selectTextOnFocus autoCorrect={false} returnKeyType="done"
           onChangeText={(t) => poner(js.map((x, k) => (k === i ? t : x)), datos.puntos)} maxFontSizeMultiplier={1.3}
-          style={{ flex: 1, minWidth: 0, minHeight: 48, borderRadius: 10, backgroundColor: C.crema, paddingHorizontal: 14, fontFamily: letraPara(mostrar(nombre), F.medio), fontSize: 19, color: C.tinta }} />
+          style={{ flex: 1, minWidth: 0, minHeight: 48, borderRadius: 8, backgroundColor: C.crema, paddingHorizontal: 14, fontFamily: letraPara(mostrar(nombre), F.medio), fontSize: 19, color: C.tinta }} />
         {js.length > MIN_JUGADORES ? <Pressable accessibilityRole="button" accessibilityLabel={tr('Quitar a {n}', { n: mostrar(nombre) })} testID={`quitar-${i}`}
           onPress={() => poner(js.filter((_, k) => k !== i), datos.puntos.filter((_, k) => k !== i))}
-          style={{ width: 48, minHeight: 48, borderRadius: 10, borderWidth: 2, borderColor: C.blanco, alignItems: 'center', justifyContent: 'center' }}>
+          style={{ width: 48, minHeight: 48, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(255,246,224,0.45)', alignItems: 'center', justifyContent: 'center' }}>
           <View style={{ width: 16, height: 3, backgroundColor: C.blanco }} />
         </Pressable> : null}
       </View>)}
@@ -155,17 +155,17 @@ function Ver({ nombre, ronda, soyImpostor, pista, ultimo, seguir, salir }: { nom
   return <Pantalla color={COLOR} titulo={tr('Pasá el teléfono')} salir={salir} centrado
     pie={<Boton texto={ultimo ? tr('Listo, a hablar') : tr('Ya la vi, siguiente')} testID="siguiente" disabled={!vista || abierta} onPress={seguir} />}>
     <T style={{ color: C.blanco, fontSize: 20, textAlign: 'center' }}>{tr('Solo para los ojos de')}</T>
-    <T testID="turno" style={{ color: C.blanco, fontFamily: F.grande, fontSize: 32, lineHeight: 44, textAlign: 'center', marginBottom: 16 }}>{nombre}</T>
+    <T testID="turno" style={{ color: C.blanco, fontFamily: F.fuerte, fontSize: 32, lineHeight: 44, textAlign: 'center', marginBottom: 16 }}>{nombre}</T>
     <Pressable testID="carta" accessibilityRole="button" accessibilityLabel={tr('Mantené presionado para ver tu palabra')} onPressIn={abrir} onPressOut={() => setAbierta(false)} onAccessibilityTap={() => (abierta ? setAbierta(false) : abrir())}
-      style={{ minHeight: 260, borderRadius: 22, backgroundColor: abierta ? C.crema : C.letrero, alignItems: 'center', justifyContent: 'center', padding: 22 }}>
+      style={{ minHeight: 260, borderRadius: 8, backgroundColor: abierta ? C.crema : C.hondo, alignItems: 'center', justifyContent: 'center', padding: 22 }}>
       {abierta ? <View testID="secreto" accessibilityLiveRegion="assertive" style={{ alignItems: 'center' }}>
         {soyImpostor
-          ? <><T style={{ fontFamily: F.grande, fontSize: 32, lineHeight: 42, color: C.rojo, textAlign: 'center' }}>{tr('Sos el impostor')}</T>
+          ? <><T style={{ fontFamily: F.fuerte, fontSize: 32, lineHeight: 42, color: C.rojo, textAlign: 'center' }}>{tr('Sos el impostor')}</T>
             <T style={{ textAlign: 'center', marginTop: 10, fontSize: 20, lineHeight: 28 }}>{pista ? tr('Tema: {t}. Hacete el loco y disimulá.', { t: tr(ronda.cat) }) : tr('Hacete el loco y disimulá.')}</T></>
-          : <><T style={{ color: C.cafe }}>{tr(ronda.cat)}</T><T style={{ fontFamily: F.grande, fontSize: 32, lineHeight: 42, textAlign: 'center' }}>{ronda.palabra}</T>
+          : <><T style={{ color: C.cafe }}>{tr(ronda.cat)}</T><T style={{ fontFamily: F.fuerte, fontSize: 32, lineHeight: 42, textAlign: 'center' }}>{ronda.palabra}</T>
             {glosa(ronda.palabra) ? <T style={{ textAlign: 'center', marginTop: 6, fontSize: 20, lineHeight: 28 }}>{glosa(ronda.palabra)}</T> : null}
             <T style={{ textAlign: 'center', marginTop: 12, color: C.cafe }}>{tr('A alguien no le salió. No la digás en voz alta.')}</T></>}
-      </View> : <T style={{ color: C.sol, fontFamily: F.grande, fontSize: 23, lineHeight: 34, textAlign: 'center' }}>{tr('Mantené presionado\npara ver')}</T>}
+      </View> : <T style={{ color: C.sol, fontFamily: F.fuerte, fontSize: 23, lineHeight: 34, textAlign: 'center' }}>{tr('Mantené presionado\npara ver')}</T>}
     </Pressable>
     <T style={{ color: C.blanco, textAlign: 'center', marginTop: 14 }}>{tr('Al soltar, se esconde.')}</T>
   </Pantalla>;
@@ -180,10 +180,10 @@ function Hablar({ fin, empieza, evento, seguir, salir }: { fin: number; empieza:
   }, [fin]);
   useEffect(() => { if (s === 0) sonar('fin'); }, [s]);
   return <Pantalla color={COLOR} titulo={evento?.muda ? tr('Sin hablar') : tr('A hablar')} salir={salir} centrado pie={<Boton texto={tr('Ya, a votar')} testID="a-votar" onPress={seguir} />}>
-    {evento ? <View testID="evento" style={{ backgroundColor: C.sol, borderRadius: 16, padding: 14, marginBottom: 16 }}>
-      <T style={{ fontFamily: F.grande, fontSize: 24, lineHeight: 34, textAlign: 'center' }}>{tr(evento.t)}</T><T style={{ fontSize: 19, textAlign: 'center' }}>{tr(evento.d)}</T></View> : null}
+    {evento ? <View testID="evento" style={{ backgroundColor: C.sol, borderRadius: 8, padding: 14, marginBottom: 16 }}>
+      <T style={{ fontFamily: F.fuerte, fontSize: 24, lineHeight: 34, textAlign: 'center' }}>{tr(evento.t)}</T><T style={{ fontSize: 19, textAlign: 'center' }}>{tr(evento.d)}</T></View> : null}
     <T style={{ color: C.blanco, fontSize: 22, textAlign: 'center' }}>{tr('Empieza')}</T>
-    <T style={{ color: C.blanco, fontFamily: F.grande, fontSize: 32, lineHeight: 44, textAlign: 'center' }}>{empieza}</T>
+    <T style={{ color: C.blanco, fontFamily: F.fuerte, fontSize: 32, lineHeight: 44, textAlign: 'center' }}>{empieza}</T>
     <T style={{ color: C.sol, fontFamily: F.grande, fontSize: 76, lineHeight: 104, textAlign: 'center', marginVertical: 12 }}>{`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`}</T>
     <T style={{ color: C.blanco, fontSize: 20, lineHeight: 28, textAlign: 'center' }}>{s === 0 ? tr('Se acabó el tiempo. ¡A votar!') : evento?.muda ? tr('Cada quien hace un solo gesto que tenga que ver. Ni muy obvio, ni muy raro.') : tr('Cada quien dice una sola palabra que tenga que ver. Ni muy obvia, ni muy rara.')}</T>
   </Pantalla>;

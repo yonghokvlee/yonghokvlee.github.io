@@ -25,12 +25,12 @@ const ver = async (p, quiero) => {
   }
 };
 const escenas = [
-  ['¿Quién está mintiendo?', '#C8201A', async (p) => { await t(p, 'ruta-impostor'); await t(p, 'arrancar'); return ver(p, true); }],
-  ['Cuatro juegos, un solo teléfono', '#005A3F', (p) => p.screenshot()],
-  ['Solo también: ¡todo cabe!', '#7A3B12', async (p) => { await t(p, 'ruta-parrilla'); await t(p, 'bulto-0'); const b = await p.getByTestId('tablero').boundingBox(); await p.mouse.click(b.x + b.width * 4.5 / 8, b.y + b.height * 7 / 8); await p.getByTestId('gana').waitFor(); return p.screenshot(); }],
-  ['Palabras de aquí', '#17479E', async (p) => { await t(p, 'ruta-impostor'); await t(p, 'arrancar'); return ver(p, false); }],
-  ['A la frente, y que actúen', '#C8201A', async (p) => { await t(p, 'ruta-frente'); await t(p, 'arrancar'); for (let i = 0; i < 3; i++) await p.clock.runFor(1050); await p.getByTestId('cabal').waitFor(); return p.screenshot(); }],
-  ['¿Qué tan chapín sos?', '#005A3F', async (p) => {
+  ['¿Quién está mintiendo?', async (p) => { await t(p, 'ruta-impostor'); await t(p, 'arrancar'); return ver(p, true); }],
+  ['Cuatro juegos, un solo teléfono', (p) => p.screenshot()],
+  ['Solo también: ¡todo cabe!', async (p) => { await t(p, 'ruta-parrilla'); await t(p, 'bulto-0'); const b = await p.getByTestId('tablero').boundingBox(); await p.mouse.click(b.x + b.width * 4.5 / 8, b.y + b.height * 7 / 8); await p.getByTestId('gana').waitFor(); return p.screenshot(); }],
+  ['Palabras de aquí', async (p) => { await t(p, 'ruta-impostor'); await t(p, 'arrancar'); return ver(p, false); }],
+  ['A la frente, y que actúen', async (p) => { await t(p, 'ruta-frente'); await t(p, 'arrancar'); for (let i = 0; i < 3; i++) await p.clock.runFor(1050); await p.getByTestId('cabal').waitFor(); return p.screenshot(); }],
+  ['¿Qué tan chapín sos?', async (p) => {
     await t(p, 'ruta-trivia'); await t(p, 'rapido');
     for (let i = 0; i < 10; i++) {
       const q = await p.getByTestId('pregunta').innerText(), ok = PREGUNTAS.find((x) => x.q === q).ok;
@@ -39,12 +39,12 @@ const escenas = [
     }
     await p.getByTestId('total').waitFor(); return p.screenshot();
   }],
-  ['Todo sin internet', '#17479E', async (p) => { await t(p, 'ruta-trivia'); await t(p, 'rapido'); const q = await p.getByTestId('pregunta').innerText(); const ok = PREGUNTAS.find((x) => x.q === q).ok; await p.getByRole('button', { name: ok, exact: true }).click(); return p.screenshot(); }],
+  ['Todo sin internet', async (p) => { await t(p, 'ruta-trivia'); await t(p, 'rapido'); const q = await p.getByTestId('pregunta').innerText(); const ok = PREGUNTAS.find((x) => x.q === q).ok; await p.getByRole('button', { name: ok, exact: true }).click(); return p.screenshot(); }],
 ];
 const fuente = readFileSync('node_modules/@expo-google-fonts/bowlby-one/400Regular/BowlbyOne_400Regular.ttf').toString('base64');
-await Promise.all(escenas.map(async ([frase, color, f], i) => {
+await Promise.all(escenas.map(async ([frase, f], i) => {
   const p = await abrir(), img = (await f(p)).toString('base64');
-  const fondo = i === 1 ? '#C8201A' : '#FFC61A', tinta = i === 1 ? '#FFC61A' : color;
+  const fondo = i % 2 ? '#57111B' : '#FFC61A', tinta = i % 2 ? '#FFC61A' : '#57111B';
   // Play no acepta capturas de más de 2:1, por eso lleva su propio tamaño.
   for (const [W, H, alto, k, salida] of [[440, 956, 188, 1, 'store/capturas/' + (i + 1)], [360, 640, 112, 0.7, 'store/play/captura-' + (i + 1)]]) {
   const m = await nav.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 3 });
@@ -59,7 +59,7 @@ await Promise.all(escenas.map(async ([frase, color, f], i) => {
 // Gráfico de funciones de Play, 1024 x 500.
 const g = await nav.newPage({ viewport: { width: 1024, height: 500 } });
 const icono = readFileSync('assets/splash.png').toString('base64');
-await g.setContent(`<style>@font-face{font-family:B;src:url(data:font/ttf;base64,${fuente})}body{margin:0;width:1024px;height:500px;background:#FFC61A;position:relative;overflow:hidden;font-family:B}i{position:absolute;left:0;right:0;bottom:0;height:62px;background:#005A3F}img{position:absolute;right:36px;bottom:20px;width:440px}b{position:absolute;left:52px;top:120px;font:400 88px/1.1 B;color:#C8201A}p{position:absolute;left:56px;top:228px;margin:0;font:400 31px/1.35 B;color:#1C1512;width:480px}</style><i></i><img src="data:image/png;base64,${icono}"><b>¡Púchica!</b><p>Tres juegos chapines, un solo teléfono</p>`);
+await g.setContent(`<style>@font-face{font-family:B;src:url(data:font/ttf;base64,${fuente})}body{margin:0;width:1024px;height:500px;background:#FFC61A;position:relative;overflow:hidden;font-family:B}i{position:absolute;left:0;right:0;bottom:0;height:62px;background:#57111B}img{position:absolute;right:36px;bottom:20px;width:440px}b{position:absolute;left:52px;top:120px;font:400 88px/1.1 B;color:#57111B}p{position:absolute;left:56px;top:228px;margin:0;font:400 31px/1.35 B;color:#1C1512;width:480px}</style><i></i><img src="data:image/png;base64,${icono}"><b>¡Púchica!</b><p>Cuatro juegos chapines, un solo teléfono</p>`);
 await g.evaluate(() => document.fonts.ready); await g.waitForTimeout(200);
 await sharp(await g.screenshot()).removeAlpha().png().toFile('store/play/grafico-1024x500.png');
 await nav.close(); srv.cerrar();

@@ -8,7 +8,7 @@ import { Boton, Pantalla, T } from '../ui';
 
 export function Calcomanias({ datos, salir }: { datos: Datos; salir: () => void }) {
   const n = ganadas(datos).length;
-  return <Pantalla color={C.azul} titulo={tr('Calcomanías')} salir={salir} pie={<Boton texto={tr('A jugar')} testID="a-jugar" onPress={salir} />}>
+  return <Pantalla color={C.vino} titulo={tr('Calcomanías')} salir={salir} pie={<Boton texto={tr('A jugar')} testID="a-jugar" onPress={salir} />}>
     <T style={{ color: C.blanco, fontSize: 20, lineHeight: 28, textAlign: 'center', marginTop: 8, marginBottom: 14 }}>{n === CALCOMANIAS.length ? tr('¡La camioneta más adornada de Guate!') : tr('Tenés {a} de {b} para tu camioneta', { a: n, b: CALCOMANIAS.length })}</T>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 18 }}>
       {CALCOMANIAS.map((c) => { const ya = ganada(c, datos); return <View key={c.id} testID={ya ? 'calco-si' : 'calco-no'} style={{ width: '33.33%', alignItems: 'center', paddingHorizontal: 4 }}>

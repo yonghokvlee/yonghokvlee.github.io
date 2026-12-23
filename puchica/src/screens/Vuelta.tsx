@@ -18,7 +18,7 @@ import { Estrella } from '../Calco';
 import type { Festejo } from './Fiesta';
 import { Pregunta, Trivia } from './Trivia';
 
-const COLOR = RUTAS.trivia.color;
+const COLOR = C.vino;
 type P = { datos: Datos; cambiar: Cambiar; salir: () => void; terminada: (j: Juego, mas?: Festejo[]) => void; festejar: (luego: () => void) => void };
 
 /** El bus azul: la vuelta a Guate, o diez preguntas rápidas con reloj. */
@@ -50,7 +50,7 @@ function Vuelta({ datos, cambiar, salir, terminada, festejar, rapido }: P & { ra
       pie={<><Boton texto={tr('Siguiente viaje')} testID="otra" onPress={() => festejar(() => arrancar(Math.max(datos.vuelta, cual + 1)))} /><Boton tono="borde" texto={tr('Ver el mapa')} testID="a-mapa" onPress={() => festejar(() => setPasos(null))} /></>}>
       <View style={{ alignItems: 'center', marginTop: 6 }}><Chepe cara={e === 3 ? 'grita' : 'feliz'} lado={130} /></View>
       <Estrellas n={e} lado={54} />
-      <T testID="viaje-fin" style={{ color: C.sol, fontFamily: F.grande, fontSize: 30, lineHeight: 42, textAlign: 'center' }}>{e === 3 ? tr('¡Sin un solo error!') : tr('¡Llegaste!')}</T>
+      <T testID="viaje-fin" style={{ color: C.sol, fontFamily: F.fuerte, fontSize: 30, lineHeight: 42, textAlign: 'center' }}>{e === 3 ? tr('¡Sin un solo error!') : tr('¡Llegaste!')}</T>
       <T style={{ color: C.blanco, fontSize: 21, lineHeight: 29, textAlign: 'center', marginTop: 6 }}>{deja ? deja === 1 ? tr('Te falta 1 viaje para la postal de {d}.', { d: dep }) : tr('Te faltan {n} viajes para la postal de {d}.', { n: deja, d: dep }) : tr('Ganaste la postal de {d}.', { d: dep })}</T>
       <Avance datos={datos} />
     </Pantalla>;
@@ -66,18 +66,18 @@ const ALTO = 104;
 function Mapa({ datos, salir, viajar, rapido }: { datos: Datos; salir: () => void; viajar: (v?: number) => void; rapido: () => void }) {
   const v = datos.vuelta % VIAJES, aqui = Math.floor(v / POR_DEPTO), dio = datos.vuelta >= VIAJES;
   const lista = useRef<ScrollViewInstance>(null);
-  useEffect(() => { const t = setTimeout(() => lista.current?.scrollTo({ y: Math.max(0, aqui * ALTO - 60), animated: false }), 50); return () => clearTimeout(t); }, [aqui]);
+  useEffect(() => { const t = setTimeout(() => lista.current?.scrollTo({ y: Math.max(0, aqui * ALTO - ALTO), animated: false }), 50); return () => clearTimeout(t); }, [aqui]);
   return <Pantalla color={COLOR} titulo={tr(RUTAS.trivia.nombre)} salir={salir} lista={lista}
     pie={<><Boton texto={tr('{d}: viaje {n}', { d: DEPTOS[aqui].n, n: (v % POR_DEPTO) + 1 })} testID="viaje" onPress={() => viajar()} /><Boton tono="borde" texto={tr('10 preguntas con reloj')} testID="rapido" onPress={rapido} /></>}>
     <View style={{ marginTop: 14 }}>
-      <View style={{ position: 'absolute', left: 25, top: 30, bottom: 60, width: 6, backgroundColor: C.sol }} />
+      <View style={{ position: 'absolute', left: 27, top: 52, bottom: 52, width: 2, backgroundColor: C.sol }} />
       {DEPTOS.map((d, i) => {
         const hecho = dio || i < aqui, es = i === aqui, mias = [0, 1, 2].map((k) => datos.estrellas[i * POR_DEPTO + k] ?? 0);
         return <View key={d.n} testID={es ? 'depto-aqui' : hecho ? 'depto-hecho' : 'depto'} style={{ height: ALTO, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ width: 56, alignItems: 'center' }}>{es ? <Camioneta color={C.rojo} ancho={56} /> : <View style={{ width: 30, height: 30, borderRadius: 15, borderWidth: 4, borderColor: C.sol, backgroundColor: hecho ? C.sol : COLOR }} />}</View>
-          <View style={{ flex: 1, minHeight: 84, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 8, justifyContent: 'center', backgroundColor: hecho || es ? C.crema : 'rgba(0,0,0,0.25)' }}>
-            <T style={{ fontFamily: F.fuerte, fontSize: 20, lineHeight: 26, color: hecho || es ? C.tinta : C.blanco }}>{d.n}</T>
-            {hecho ? <T style={{ fontSize: 17, lineHeight: 22 }}>{tr('Postal: {l}', { l: d.lugar })}</T> : es ? <T style={{ fontSize: 17, lineHeight: 22 }}>{tr('{a} de {b} viajes', { a: v % POR_DEPTO, b: POR_DEPTO })}</T> : null}
+          <View style={{ width: 56, alignItems: 'center' }}>{es ? <Camioneta color={C.rojo} ancho={56} /> : <View style={{ width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: C.sol, backgroundColor: hecho ? C.sol : COLOR }} />}</View>
+          <View style={{ flex: 1, minHeight: 84, justifyContent: 'center' }}>
+            <T style={{ fontFamily: F.fuerte, fontSize: 20, lineHeight: 26, color: es ? C.sol : C.crema, opacity: hecho || es ? 1 : 0.7 }}>{d.n}</T>
+            {hecho ? <T style={{ fontSize: 17, lineHeight: 22, color: C.crema }}>{tr('Postal: {l}', { l: d.lugar })}</T> : es ? <T style={{ fontSize: 17, lineHeight: 22, color: C.crema }}>{tr('{a} de {b} viajes', { a: v % POR_DEPTO, b: POR_DEPTO })}</T> : null}
             {hecho || (es && v % POR_DEPTO) ? <View style={{ flexDirection: 'row', gap: 6, marginTop: 2 }}>{mias.map((n, k) => {
               const w = i * POR_DEPTO + k, ya = dio || w < v;
               return ya ? <Pressable key={k} accessibilityRole="button" accessibilityLabel={tr('Repetir viaje {n} de {d}', { n: k + 1, d: d.n })} testID={`repetir-${w}`} onPress={() => viajar(w)} style={{ minWidth: 56, minHeight: 44, justifyContent: 'center' }}><Estrellas n={n} lado={18} /></Pressable> : null;
@@ -119,13 +119,13 @@ function Pares({ pares, parte, salir, seguir }: { pares: [string, string][]; par
     if (k === izq) { sonar('cabal'); setListos([...listos, k]); setIzq(null); } else { sonar('paso'); fallos.current++; setMal(k); }
   };
   const ficha = (texto: string, id: string, listo: boolean, fondo: string, tinta: string, onPress: () => void) => <Pressable key={id} testID={id} accessibilityRole="button" accessibilityLabel={texto} accessibilityState={{ disabled: listo }} disabled={listo} onPress={onPress}
-    style={{ minHeight: 72, borderRadius: 14, padding: 10, justifyContent: 'center', backgroundColor: fondo }}><T style={{ fontFamily: F.medio, fontSize: 18, lineHeight: 23, textAlign: 'center', color: tinta }}>{texto}</T></Pressable>;
+    style={{ minHeight: 72, borderRadius: 8, padding: 10, justifyContent: 'center', backgroundColor: fondo }}><T style={{ fontFamily: F.medio, fontSize: 18, lineHeight: 23, textAlign: 'center', color: tinta }}>{texto}</T></Pressable>;
   const todo = listos.length === pares.length;
   return <Pantalla color={COLOR} titulo={tr('Juntá los pares')} salir={salir} parte={parte} pie={todo ? <Boton texto={tr('Siguiente')} testID="siguiente" onPress={() => seguir(fallos.current <= 1)} /> : <View style={{ minHeight: 58 }} />}>
     <T testID="pares" style={{ color: C.blanco, fontSize: 20, lineHeight: 28, marginTop: 10, marginBottom: 16 }}>{tr('Tocá una palabra y después lo que quiere decir.')}</T>
     <View style={{ flexDirection: 'row', gap: 12 }}>
-      <View style={{ flex: 1, gap: 10 }}>{pares.map(([a], i) => { const l = listos.includes(i); return ficha(a, `izq-${i}`, l, l ? 'rgba(0,0,0,0.25)' : izq === i ? C.sol : C.crema, l ? C.blanco : C.tinta, () => setIzq(i)); })}</View>
-      <View style={{ flex: 1, gap: 10 }}>{derecha.map((i) => { const l = listos.includes(i); return ficha(pares[i][1], `der-${i}`, l, l ? 'rgba(0,0,0,0.25)' : mal === i ? C.rojo : C.crema, l || mal === i ? C.blanco : C.tinta, () => juntar(i)); })}</View>
+      <View style={{ flex: 1, gap: 10 }}>{pares.map(([a], i) => { const l = listos.includes(i); return ficha(a, `izq-${i}`, l, l ? C.hondo : izq === i ? C.sol : C.crema, l ? C.blanco : C.tinta, () => setIzq(i)); })}</View>
+      <View style={{ flex: 1, gap: 10 }}>{derecha.map((i) => { const l = listos.includes(i); return ficha(pares[i][1], `der-${i}`, l, l ? C.hondo : mal === i ? C.rojo : C.crema, l || mal === i ? C.blanco : C.tinta, () => juntar(i)); })}</View>
     </View>
   </Pantalla>;
 }

@@ -13,7 +13,7 @@ import { sonar } from '../sonido';
 import { C, F, RUTAS } from '../tema';
 import { Atras, Boton, Categorias, e, Ficha, Opciones, Pantalla, Reglas, T, Titulo, useAtras } from '../ui';
 
-const COLOR = RUTAS.frente.color;
+const COLOR = C.vino;
 type Res = { t: string; ok: boolean };
 // En coreano la explicación es lo que se lee de lejos, por eso va más grande.
 const chica = { fontSize: 20, lineHeight: 26 }, GLOSA = { es: chica, en: chica, ko: { fontSize: 30, lineHeight: 40, fontFamily: F.fuerte } };
@@ -33,9 +33,9 @@ export function Frente({ datos, cambiar, salir, terminada, festejar }: { datos: 
   };
   // Entre un turno y otro hay que darle tiempo al teléfono de cambiar de manos.
   if (pasar) return <Pantalla color={COLOR} salir={() => { setPasar(false); setMazo(null); setRes(null); }} centrado pie={<Boton texto={tr('Listo')} testID="listo" onPress={() => { setPasar(false); arrancar(); }} />}>
-    <T style={{ color: C.blanco, fontFamily: F.grande, fontSize: 30, lineHeight: 42, textAlign: 'center' }}>{tr('Pasá el teléfono')}</T>
+    <T style={{ color: C.blanco, fontFamily: F.fuerte, fontSize: 30, lineHeight: 42, textAlign: 'center' }}>{tr('Pasá el teléfono')}</T>
     <T style={{ color: C.blanco, fontSize: 21, lineHeight: 29, textAlign: 'center', marginTop: 12 }}>{tr('Tocá Listo y ponételo en la frente.')}</T>
-    {Math.max(0, ...noche) ? <T testID="superar" style={{ color: C.sol, fontFamily: F.grande, fontSize: 26, lineHeight: 36, textAlign: 'center', marginTop: 22 }}>{tr('A superar: {n}', { n: Math.max(...noche) })}</T> : null}
+    {Math.max(0, ...noche) ? <T testID="superar" style={{ color: C.sol, fontFamily: F.fuerte, fontSize: 26, lineHeight: 36, textAlign: 'center', marginTop: 22 }}>{tr('A superar: {n}', { n: Math.max(...noche) })}</T> : null}
   </Pantalla>;
   if (mazo && !res) return <Jugar practica={!datos.sabe.includes('frente')} mazo={mazo} segundos={datos.segundos} salir={() => setMazo(null)} fin={(r) => {
     const ok = r.filter((x) => x.ok).length;
@@ -168,7 +168,7 @@ function Jugar({ practica, mazo, segundos, fin, salir }: { practica: boolean; ma
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         {ensayo && !flash ? <>
           <T testID="ensayo" style={{ fontFamily: F.fuerte, color: C.sol, fontSize: 22, lineHeight: 30 }}>{tr('Practicá una vez')}</T>
-          <T style={{ fontFamily: F.grande, color: C.blanco, fontSize: 34, lineHeight: 48, textAlign: 'center' }}>{ensayo === 'cabal' ? tr('Poné la pantalla hacia el suelo') : tr('Ahora, hacia el cielo')}</T>
+          <T style={{ fontFamily: F.fuerte, color: C.blanco, fontSize: 34, lineHeight: 48, textAlign: 'center' }}>{ensayo === 'cabal' ? tr('Poné la pantalla hacia el suelo') : tr('Ahora, hacia el cielo')}</T>
           <T style={{ color: C.blanco, fontSize: 21, lineHeight: 29, textAlign: 'center' }}>{ensayo === 'cabal' ? tr('Así decís que le atinaste.') : tr('Así pasás a otra palabra.')}</T>
         </> : <><T testID="palabra" style={{ fontFamily: F.grande, fontSize: cuenta && !flash ? 90 : 46, lineHeight: cuenta && !flash ? 120 : 62, color: tinta, textAlign: 'center' }}>
           {flash === 'cabal' ? tr('¡Cabal!') : flash === 'paso' ? tr('Paso') : cuenta ? cuenta : mazo[i]}

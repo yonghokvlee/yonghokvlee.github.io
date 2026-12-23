@@ -33,9 +33,8 @@ export function Chepe({ cara = 'feliz', lado }: { cara?: Cara; lado: number }) {
 
 /** Chepe con lo que está diciendo. */
 export function Dice({ texto, cara = 'feliz', testID, lado = 72 }: { texto: string; cara?: Cara; testID?: string; lado?: number }) {
-  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
     <Chepe cara={cara} lado={lado} />
-    <View style={{ width: 0, height: 0, borderTopWidth: 8, borderBottomWidth: 8, borderRightWidth: 12, borderTopColor: 'transparent', borderBottomColor: 'transparent', borderRightColor: C.crema }} />
-    <View style={{ flex: 1, backgroundColor: C.crema, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, marginLeft: -5 }}><T testID={testID} style={{ fontFamily: F.medio, fontSize: 18, lineHeight: 24 }}>{texto}</T></View>
+    <View style={{ flex: 1 }}><T testID={testID} style={{ fontFamily: F.medio, fontSize: 19, lineHeight: 26, color: C.crema }}>{texto}</T></View>
   </View>;
 }

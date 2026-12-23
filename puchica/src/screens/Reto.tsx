@@ -40,11 +40,11 @@ export function Reto({ datos, cambiar, salir, terminada, festejar, ir }: { ir: (
       if (Platform.OS === 'web') { await navigator.clipboard.writeText(texto); setAviso(tr('Copiado. Pegalo en el grupo de la familia.')); } else await Share.share({ message: texto });
     } catch { setAviso(tr('No se pudo compartir. Probá con una captura de pantalla.')); }
   };
-  return <Pantalla color={C.letrero} titulo={tr('Reto {n}', { n: hoy })} salir={() => festejar(salir)} centrado pie={cargaHecha(datos, hoy) ? <><Boton texto={tr('Seguir en La Parrilla')} testID="a-parrilla" onPress={() => festejar(() => ir('parrilla'))} /><Boton tono="borde" texto={tr('Retar al grupo')} testID="compartir" onPress={compartir} /></>
+  return <Pantalla color={C.vino} titulo={tr('Reto {n}', { n: hoy })} salir={() => festejar(salir)} centrado pie={cargaHecha(datos, hoy) ? <><Boton texto={tr('Seguir en La Parrilla')} testID="a-parrilla" onPress={() => festejar(() => ir('parrilla'))} /><Boton tono="borde" texto={tr('Retar al grupo')} testID="compartir" onPress={compartir} /></>
     : <><Boton texto={tr('Falta la carga de hoy')} testID="a-carga" onPress={() => festejar(() => ir('carga'))} /><Boton tono="borde" texto={tr('Retar al grupo')} testID="compartir" onPress={compartir} /></>}>
     <T testID="reto-total" style={{ fontFamily: F.grande, color: C.sol, fontSize: 56, lineHeight: 78, textAlign: 'center' }}>{tr('{a} de {b}', { a: bien, b: POR_DIA })}</T>
     <View accessible accessibilityLabel={tr('{a} correctas de {b}', { a: bien, b: POR_DIA })} style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, marginVertical: 16 }}>
-      {[...res].map((c, i) => <View key={i} testID="cuadro" style={{ width: 46, height: 46, borderRadius: 9, backgroundColor: c === '1' ? C.sol : C.rojo }} />)}
+      {[...res].map((c, i) => <View key={i} testID="cuadro" style={{ width: 46, height: 46, borderRadius: 9, backgroundColor: c === '1' ? C.sol : C.hondo }} />)}
     </View>
     <T testID="racha" style={{ color: C.blanco, fontFamily: F.fuerte, fontSize: 24, lineHeight: 33, textAlign: 'center' }}>{racha}</T>
     <T style={{ color: C.blanco, fontSize: 19, lineHeight: 27, textAlign: 'center', marginTop: 8 }}>{tr('Mañana hay otro, igual para todos.')}</T>

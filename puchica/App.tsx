@@ -35,7 +35,6 @@ export default function App() {
     Barlow: require('@expo-google-fonts/barlow-semi-condensed/500Medium/BarlowSemiCondensed_500Medium.ttf'),
     BarlowSemi: require('@expo-google-fonts/barlow-semi-condensed/600SemiBold/BarlowSemiCondensed_600SemiBold.ttf'),
     BarlowBold: require('@expo-google-fonts/barlow-semi-condensed/800ExtraBold/BarlowSemiCondensed_800ExtraBold.ttf'),
-    CoreanoGrande: require('./assets/fuentes/BlackHanSans.ttf'),
     CoreanoTexto: require('./assets/fuentes/NotoSansKR-Medium.ttf'),
     CoreanoFuerte: require('./assets/fuentes/NotoSansKR-Bold.ttf'),
   });

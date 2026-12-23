@@ -1,5 +1,4 @@
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
-import { C } from './tema';
 
 const R = '#C8201A', A = '#17479E', V = '#005A3F', S = '#FFC61A', K = '#1C1512', B = '#FFF6E0', P = '#E94F8A', N = '#F0600A';
 const DIBUJO: Record<string, React.ReactNode> = {
@@ -29,14 +28,14 @@ const DIBUJO: Record<string, React.ReactNode> = {
   pais: <><Path d="M22 5 H36 V20 L43 24 L30 42 L14 40 L6 31 L12 22 H20 L15 14 H22 Z" fill={V} stroke={K} strokeWidth={2} strokeLinejoin="round" /><Path d="M24 21 L26 26 L31 26 L27 29 L29 34 L24 31 L19 34 L21 29 L17 26 L22 26 Z" fill={S} /></>,
 };
 
-/** Calcomanía redonda. Sin ganar se ve solo la silueta del lugar que le toca. */
+/** Calcomanía redonda. Sin ganar se ve apagada, para saber qué falta. */
 export function Calco({ id, lado, ganada }: { id: string; lado: number; ganada: boolean }) {
   return <Svg width={lado} height={lado} viewBox="-6 -6 60 60">
-    <Circle cx={24} cy={24} r={28} fill={ganada ? B : 'rgba(255,255,255,0.12)'} stroke={ganada ? S : 'rgba(255,255,255,0.6)'} strokeWidth={ganada ? 4 : 2} strokeDasharray={ganada ? undefined : '5 5'} />
-    {ganada ? DIBUJO[id] : <Path d="M18 23 V19 A6 6 0 0 1 30 19 V23 M15 23 H33 V35 H15 Z" fill="none" stroke={C.blanco} strokeWidth={2.5} strokeLinejoin="round" />}
+    <Circle cx={24} cy={24} r={28} fill={ganada ? B : 'rgba(255,246,224,0.14)'} stroke={S} strokeWidth={ganada ? 3 : 0} />
+    <G opacity={ganada ? 1 : 0.28}>{DIBUJO[id]}</G>
   </Svg>;
 }
 
 export function Estrella({ lado, llena }: { lado: number; llena: boolean }) {
-  return <Svg width={lado} height={lado} viewBox="0 0 24 24"><Path d="M12 2 L15 9 L22.5 9.6 L16.8 14.5 L18.6 22 L12 18 L5.4 22 L7.2 14.5 L1.5 9.6 L9 9 Z" fill={llena ? S : 'rgba(0,0,0,0.12)'} stroke={llena ? K : 'rgba(0,0,0,0.45)'} strokeWidth={1.6} strokeLinejoin="round" /></Svg>;
+  return <Svg width={lado} height={lado} viewBox="0 0 24 24"><Path d="M12 2 L15 9 L22.5 9.6 L16.8 14.5 L18.6 22 L12 18 L5.4 22 L7.2 14.5 L1.5 9.6 L9 9 Z" fill={llena ? S : 'none'} stroke={S} strokeOpacity={llena ? 1 : 0.5} strokeWidth={1.2} strokeLinejoin="round" /></Svg>;
 }

@@ -1,9 +1,9 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, PanResponder, Platform, Share, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useHayPremio, verPorPremio } from '../anuncios';
 import { Avance } from '../Avance';
+import { Camioneta } from '../Camioneta';
 import { Chepe } from '../Chepe';
 import type { Cambiar, Datos } from '../guardado';
 import { tr } from '../idioma';
@@ -18,12 +18,13 @@ import { Boton, Pantalla, T } from '../ui';
 import type { Festejo } from './Fiesta';
 import { Estrellas } from './Vuelta';
 
-const COLOR = RUTAS.parrilla.color, LEVANTA = 64;
-const TELA = ['', '#C8201A', '#17479E', '#E94F8A', '#1F8A5B', '#D9730D', '#7A3FA0'];
+const COLOR = C.vino, LEVANTA = 64;
+// Hilos de huipil: apagados para que el amarillo del premio sea lo que brilla.
+const TELA = ['', '#B3261E', '#24427C', '#D4577F', '#2F7D55', '#DD8A22', '#2C8C99'];
 
 /** Un cuadro de bulto: tela de colores amarrada con lazo. */
 const Cuadro = memo(function Cuadro({ color, lado, claro }: { color: number; lado: number; claro?: boolean }) {
-  return <View style={{ width: lado, height: lado, padding: 1 }}><View style={{ flex: 1, borderRadius: lado * 0.18, backgroundColor: TELA[color], opacity: claro ? 0.45 : 1, overflow: 'hidden', justifyContent: 'center' }}>
+  return <View style={{ width: lado, height: lado, padding: 1 }}><View style={{ flex: 1, borderRadius: lado * 0.08, backgroundColor: TELA[color], opacity: claro ? 0.45 : 1, overflow: 'hidden', justifyContent: 'center' }}>
     <View style={{ height: lado * 0.2, backgroundColor: 'rgba(255,255,255,0.38)' }} />
     <View style={{ position: 'absolute', left: '42%', top: 0, bottom: 0, width: lado * 0.12, backgroundColor: 'rgba(28,21,18,0.28)' }} />
   </View></View>;
@@ -82,7 +83,7 @@ const grito = (filas: number, combo: number) => (filas > 1 ? '¡Púchica! ' : GR
 function Salta({ children }: { children: React.ReactNode }) {
   const [x] = useState(() => new Animated.Value(1));
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().catch(() => true).then((quieto) => { if (quieto) return; x.setValue(0.6); Animated.spring(x, { toValue: 1, speed: 40, bounciness: 14, useNativeDriver: true }).start(); }); }, []);
-  return <Animated.View style={{ backgroundColor: C.letrero, borderRadius: 14, paddingHorizontal: 18, paddingVertical: 8, transform: [{ scale: x }] }}>{children}</Animated.View>;
+  return <Animated.View style={{ backgroundColor: C.vino, borderRadius: 8, paddingHorizontal: 18, paddingVertical: 8, transform: [{ scale: x }] }}>{children}</Animated.View>;
 }
 
 function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, premiar }: { premio: boolean; premiar: (v: Viaje) => void; v: Viaje; modo: Modo; record: number; repartir: (g: number[], n: number) => number[] | null; guardar: (v: Viaje) => void; terminar: (v: Viaje) => void; salir: () => void }) {
@@ -177,7 +178,7 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
         </View>
         <View ref={tablero} testID="tablero" accessible accessibilityLabel={tr('Parrilla de la camioneta')} onStartShouldSetResponder={() => elegido !== null} onResponderRelease={(x) => tocar(x.nativeEvent.pageX - origen.current.x, x.nativeEvent.pageY - origen.current.y)}
           onLayout={() => tablero.current?.measureInWindow((x, y) => { origen.current = { x, y }; })}
-          style={{ width: lado * LADO, height: lado * LADO, flexDirection: 'row', flexWrap: 'wrap', backgroundColor: C.crema, borderRadius: 8, outlineWidth: 4, outlineColor: elegido !== null ? C.sol : C.letrero, outlineStyle: 'solid', marginVertical: 6 }}>
+          style={{ width: lado * LADO, height: lado * LADO, flexDirection: 'row', flexWrap: 'wrap', backgroundColor: C.crema, borderRadius: 8, outlineWidth: 4, outlineColor: elegido !== null ? C.sol : C.hondo, outlineStyle: 'solid', marginVertical: 6 }}>
           {g.map((c, i) => <View key={i} testID={c ? 'lleno' : undefined} style={{ width: lado, height: lado, borderWidth: 0.5, borderColor: '#D8C394', backgroundColor: brillo?.van.has(i) ? C.sol : (Math.floor(i / LADO / 2) + Math.floor((i % LADO) / 2)) % 2 ? '#F7E9C6' : C.crema }}>
             {c && !brillo?.van.has(i) ? <Cuadro color={c} lado={lado - 1} /> : bajo.has(i) && forma !== null ? <Cuadro color={BULTOS[forma].color} lado={lado - 1} claro /> : null}
           </View>)}
@@ -195,7 +196,7 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
             const w = q >= 0 ? medida(q) : { w: 1, h: 1 }, no = q >= 0 && !hayLugar(v.g, q);
             return <View key={i} testID={`bulto-${i}`} accessible={q >= 0} accessibilityRole={q >= 0 ? 'button' : undefined} accessibilityState={{ selected: elegido === i, disabled: no }}
               accessibilityLabel={q >= 0 ? tr('Bulto {n}: {a} de ancho y {b} de alto', { n: i + 1, a: w.w, b: w.h }) : undefined} {...manos[i].panHandlers}
-              style={{ flex: 1, height: chico * 5 + 8, margin: 3, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: elegido === i ? C.sol : 'transparent', backgroundColor: 'rgba(0,0,0,0.22)', ...(Platform.OS === 'web' ? { touchAction: 'none', cursor: 'pointer', userSelect: 'none' } as object : null) }}>
+              style={{ flex: 1, height: chico * 5 + 8, margin: 3, borderRadius: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: elegido === i ? C.sol : 'transparent', backgroundColor: C.hondo, ...(Platform.OS === 'web' ? { touchAction: 'none', cursor: 'pointer', userSelect: 'none' } as object : null) }}>
               {q >= 0 && lleva !== i ? <View pointerEvents="none" style={{ width: w.w * chico, height: w.h * chico, opacity: no ? 0.35 : 1 }}><Dibujo p={q} lado={chico} /></View> : null}
             </View>;
           })}
@@ -211,7 +212,7 @@ const dato = { fontSize: 17, lineHeight: 23, color: C.blanco } as const;
 function Llegada({ modo, v, antes, hoy, datos, otra, salir, aReto }: { aReto?: () => void; modo: Modo; v: Viaje; antes: number; hoy: number; datos: Datos; otra: () => void; salir: () => void }) {
   const [aviso, setAviso] = useState(''), p = parada(v.pts), sig = PARADAS[p + 1], est = estrellasCarga(v.pts), nuevo = antes > 0 && v.pts > antes;
   const compartir = async () => {
-    const texto = `${modo === 'dia' ? tr('¡Púchica! Carga {n}: {p} puntos', { n: hoy, p: v.pts }) : tr('¡Púchica! Llegué hasta {t} con {p} puntos', { t: PARADAS[p].t, p: v.pts })}\n${modo === 'dia' ? '⭐'.repeat(est) : '🧺'.repeat(Math.min(10, p + 1))}🚌\n${tr('¿Y vos hasta dónde llegás?')}\n${TIENDA}`;
+    const texto = `${modo === 'dia' ? tr('¡Púchica! Carga {n}: {p} puntos', { n: hoy, p: v.pts }) : tr('¡Púchica! Llegué hasta {t} con {p} puntos', { t: PARADAS[p].t, p: v.pts })}\n${modo === 'dia' ? `${'★'.repeat(est)}${'☆'.repeat(3 - est)}\n` : ''}${tr('¿Y vos hasta dónde llegás?')}\n${TIENDA}`;
     try {
       if (Platform.OS === 'web') { await navigator.clipboard.writeText(texto); setAviso(tr('Copiado. Pegalo en el grupo de la familia.')); } else await Share.share({ message: texto });
     } catch { setAviso(tr('No se pudo compartir. Probá con una captura de pantalla.')); }
@@ -221,11 +222,11 @@ function Llegada({ modo, v, antes, hoy, datos, otra, salir, aReto }: { aReto?: (
     {modo === 'dia' && aReto ? <Boton texto={tr('Falta el reto de hoy')} testID="a-reto" onPress={aReto} /> : <Boton texto={modo === 'dia' ? tr('Seguir en viaje libre') : tr('Otro viaje')} testID="otra" onPress={otra} />}
     <Boton tono="borde" texto={tr('Retar al grupo')} testID="compartir" onPress={compartir} /></>}>
     <View style={{ alignItems: 'center' }}>
-      <Svg width={92} height={64} viewBox="0 0 92 64"><Path d="M46 4 Q66 4 66 22 Q66 36 46 54 Q26 36 26 22 Q26 4 46 4 Z" fill={C.rojo} stroke={C.crema} strokeWidth={3} /><Circle cx={46} cy={22} r={8} fill={C.crema} /><Rect x={16} y={56} width={60} height={5} rx={2.5} fill={C.sol} /></Svg>
+      <View style={{ marginBottom: 18 }}><Camioneta color={RUTAS.parrilla.color} ancho={210} /></View>
       {modo === 'dia' ? <Estrellas n={est} lado={48} /> : null}
       {nuevo ? <T testID="record" style={{ fontFamily: F.fuerte, fontSize: 24, lineHeight: 32, color: C.sol }}>{modo === 'dia' ? tr('¡Tu mejor carga!') : tr('¡Récord nuevo!')}</T> : null}
       <T testID="total" style={{ fontFamily: F.grande, fontSize: 56, lineHeight: 76, color: C.sol }}>{v.pts}</T>
-      {modo === 'libre' ? <T style={{ fontFamily: F.grande, fontSize: 24, lineHeight: 34, color: C.blanco, textAlign: 'center' }}>{tr('Llegaste a {t}', { t: PARADAS[p].t })}</T> : null}
+      {modo === 'libre' ? <T style={{ fontFamily: F.fuerte, fontSize: 24, lineHeight: 34, color: C.blanco, textAlign: 'center' }}>{tr('Llegaste a {t}', { t: PARADAS[p].t })}</T> : null}
       {falta ? <T testID="falta-poco" style={{ fontSize: 20, lineHeight: 28, color: C.blanco, textAlign: 'center', marginTop: 6 }}>{falta}</T> : null}
     </View>
     {aviso ? <T style={{ color: C.sol, textAlign: 'center', marginTop: 12 }}>{aviso}</T> : null}

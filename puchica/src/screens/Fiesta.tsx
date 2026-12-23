@@ -42,18 +42,18 @@ export function Fiesta({ cola, datos, cambiar, seguir }: { cola: Festejo[]; dato
     : que === 'redondo' ? [tr('¡Día redondo!'), tr('Chepe te regala un cambio de bultos para La Parrilla.')]
     : dep ? [dep.lugar, tr(dep.d)]
     : [tr(c?.nombre ?? ''), tr('¡Calcomanía nueva!')];
-  return <View testID="fiesta" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}><Pantalla color={C.letrero} centrado pie={avisar && !rota ? <><Boton texto={tr('Chepe, avisame mañana')} testID="avisar" onPress={aceptar} /><Boton tono="borde" texto={tr('Ahora no')} testID="seguir-fiesta" onPress={seguir} /></>
+  return <View testID="fiesta" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}><Pantalla color={C.vino} centrado pie={avisar && !rota ? <><Boton texto={tr('Chepe, avisame mañana')} testID="avisar" onPress={aceptar} /><Boton tono="borde" texto={tr('Ahora no')} testID="seguir-fiesta" onPress={seguir} /></>
     : <><Boton texto={tr('Seguir')} testID="seguir-fiesta" onPress={seguir} />{rota ? <Boton tono="borde" texto={tr('Ver un anuncio y recuperar mis {n} días', { n: rota })} testID="recuperar" onPress={recuperar} /> : null}</>}>
     <Animated.View style={{ alignItems: 'center', transform: [{ scale: x }] }}>
       {c ? <Calco id={c.id} lado={170} ganada /> : null}
       {dep ? <Postal i={DEPTOS.indexOf(dep)} /> : null}
       {!c && !dep ? <Chepe cara="grita" lado={130} /> : null}
       {que === 'racha' ? <><T style={{ fontFamily: F.grande, fontSize: 80, lineHeight: 108, color: C.sol }}>{datos.racha}</T>
-        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>{[1, 2, 3, 4, 5, 6, 7].map((k) => <View key={k} style={{ width: 30, height: 30, borderRadius: 15, borderWidth: 3, borderColor: C.sol, backgroundColor: k <= dias ? C.sol : 'transparent' }} />)}</View></> : null}
-      <T testID="fiesta-titulo" style={{ fontFamily: F.grande, fontSize: 30, lineHeight: 42, color: C.sol, textAlign: 'center', marginTop: 10 }}>{titulo}</T>
+        <View style={{ flexDirection: 'row', gap: 12, marginBottom: 20 }}>{[1, 2, 3, 4, 5, 6, 7].map((k) => <View key={k} style={{ width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: C.sol, backgroundColor: k <= dias ? C.sol : 'transparent' }} />)}</View></> : null}
+      <T testID="fiesta-titulo" style={{ fontFamily: F.fuerte, fontSize: 30, lineHeight: 42, color: C.sol, textAlign: 'center', marginTop: 10 }}>{titulo}</T>
       <T style={{ fontSize: 21, lineHeight: 29, color: C.blanco, textAlign: 'center', marginTop: 8 }}>{respuesta || texto}</T>
     </Animated.View>
-    {otros.length ? <View style={{ marginTop: 26, gap: 10 }}>{otros.map((l) => { const k = calco(l); return <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 6, backgroundColor: 'rgba(255,255,255,0.12)' }}>
+    {otros.length ? <View style={{ marginTop: 26, gap: 10 }}>{otros.map((l) => { const k = calco(l); return <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 6, backgroundColor: C.hondo }}>
       {k ? <Calco id={k.id} lado={48} ganada /> : <Chepe cara="feliz" lado={48} />}
       <View style={{ flex: 1 }}><T testID="fiesta-otro" style={{ color: C.sol, fontFamily: F.fuerte, fontSize: 20, lineHeight: 27 }}>{k ? tr(k.nombre) : racha}</T>{k ? <T style={{ color: C.blanco, fontSize: 17, lineHeight: 23 }}>{tr('¡Calcomanía nueva!')}</T> : null}</View>
     </View>; })}</View> : null}
