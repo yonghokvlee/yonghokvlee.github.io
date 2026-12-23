@@ -17,11 +17,11 @@ export const QUIMICA: Fila[][] = [
   [ // Materia y propiedades
     [1, '¿Cuál es un cambio químico?', 'Quemar papel', 'Derretir hielo', 'Romper un vaso', 'Disolver azúcar', 'Al quemarse, el papel se vuelve otras sustancias.'],
     [1, 'Pasar de sólido a líquido se llama…', 'fusión', 'evaporación', 'condensación', 'sublimación', 'El hielo se funde a 0 °C.'],
-    [2, 'Pasar directamente de sólido a gas se llama…', 'sublimación', 'fusión', 'condensación', 'solidificación', 'Pasa con el hielo seco.'],
-    [1, '¿Cuál es una mezcla homogénea?', 'Agua con sal disuelta', 'Agua con aceite', 'Una ensalada', 'Arena con piedras', 'Homogénea: se ve de una sola fase.'],
+    [2, 'Pasar directamente de sólido a gas se llama…', 'sublimación', 'fusión', 'condensación', 'solidificación', 'Es lo que le pasa al hielo seco.'],
+    [1, '¿Cuál es una mezcla homogénea?', 'Agua con sal disuelta', 'Agua con aceite', 'Una ensalada', 'Arena con piedras', 'Es homogénea porque se ve igual en todas partes.'],
     [2, '¿Cuál es un compuesto?', 'El agua (H₂O)', 'El oxígeno (O₂)', 'El aire', 'El oro (Au)', 'Un compuesto une elementos distintos. El aire es una mezcla.'],
     [2, '¿Qué método separa el alcohol del agua?', 'La destilación', 'El tamizado', 'El imán', 'La decantación', 'Aprovecha que hierven a temperaturas distintas.'],
-    [2, '¿Cuál es una propiedad química?', 'La inflamabilidad', 'El color', 'La densidad', 'El punto de fusión', 'Solo se nota cuando la sustancia se transforma.'],
+    [2, '¿Cuál es una propiedad química?', 'La inflamabilidad', 'El color', 'La densidad', 'El punto de fusión', 'Solo se conoce cuando la sustancia se transforma en otra.'],
     [1, '¿Qué estado tiene volumen fijo pero toma la forma del recipiente?', 'Líquido', 'Sólido', 'Gas', 'Plasma', 'El gas no tiene ni forma ni volumen fijos.'],
   ],
   [ // Teoría atómica y tabla periódica
@@ -54,7 +54,7 @@ export const QUIMICA: Fila[][] = [
   ],
   [ // Ecuaciones y ácido-base
     [1, 'En una ecuación química, ¿dónde van los reactivos?', 'A la izquierda de la flecha', 'A la derecha de la flecha', 'Encima de la flecha', 'No se escriben', 'Los productos van a la derecha.'],
-    [1, '¿Por qué se balancea una ecuación?', 'La materia no se crea ni se destruye', 'Para que quede más corta', 'Para cambiar los productos', 'Porque los gases pesan menos', 'Debe haber los mismos átomos en ambos lados.'],
+    [1, '¿Por qué se balancea una ecuación?', 'Porque la materia no se crea ni se destruye', 'Para que quede más corta', 'Para cambiar los productos', 'Porque los gases pesan menos', 'Debe haber los mismos átomos en ambos lados.'],
     [1, 'Una sustancia con pH 2 es…', 'ácida', 'básica', 'neutra', 'salina', 'Menor que 7 es ácida; mayor que 7, básica.'],
     [2, 'Según Arrhenius, un ácido en agua libera iones…', 'H⁺', 'OH⁻', 'Na⁺', 'Cl⁻', 'Las bases liberan OH⁻.'],
     [2, 'Según Brønsted-Lowry, una base es una especie que…', 'acepta protones', 'dona protones', 'dona electrones siempre', 'libera oxígeno', 'El ácido dona el protón (H⁺) y la base lo acepta.'],
@@ -65,7 +65,7 @@ export const QUIMICA: Fila[][] = [
 export const ELEMENTOS: [string, string][] = [['Sodio', 'Na'], ['Potasio', 'K'], ['Hierro', 'Fe'], ['Cobre', 'Cu'], ['Plata', 'Ag'], ['Oro', 'Au'], ['Plomo', 'Pb'], ['Mercurio', 'Hg'], ['Calcio', 'Ca'], ['Magnesio', 'Mg'], ['Fósforo', 'P'], ['Azufre', 'S'], ['Cloro', 'Cl'], ['Estaño', 'Sn'], ['Zinc', 'Zn'], ['Manganeso', 'Mn'], ['Nitrógeno', 'N'], ['Aluminio', 'Al']];
 /** fórmula, nombre, 3 nombres incorrectos, por qué */
 export const COMPUESTOS: [string, string, string, string, string, string][] = [
-  ['NaCl', 'Cloruro de sodio', 'Clorato de sodio', 'Cloruro de potasio', 'Óxido de sodio', 'Un metal con un no metal, sin oxígeno, termina en «uro».'],
+  ['NaCl', 'Cloruro de sodio', 'Clorato de sodio', 'Cloruro de potasio', 'Óxido de sodio', 'Cuando un metal se une con un no metal, sin oxígeno, el nombre lleva «uro».'],
   ['Fe₂O₃', 'Óxido de hierro (III)', 'Óxido de hierro (II)', 'Hidróxido de hierro (III)', 'Sulfuro de hierro (III)', 'Tres O²⁻ suman −6; dos hierros deben sumar +6: cada uno es 3+.'],
   ['FeO', 'Óxido de hierro (II)', 'Óxido de hierro (III)', 'Hidróxido de hierro (II)', 'Peróxido de hierro (III)', 'El oxígeno es 2−, así que el hierro es 2+. También se llama óxido ferroso.'],
   ['NaOH', 'Hidróxido de sodio', 'Óxido de sodio', 'Hidruro de sodio', 'Nitrato de sodio', 'El grupo OH⁻ indica hidróxido.'],
@@ -73,7 +73,7 @@ export const COMPUESTOS: [string, string, string, string, string, string][] = [
   ['H₂SO₄', 'Ácido sulfúrico', 'Ácido sulfuroso', 'Ácido sulfhídrico', 'Ácido fosfórico', 'Con cuatro oxígenos termina en «ico»; H₂SO₃ es sulfuroso.'],
   ['HCl (en agua)', 'Ácido clorhídrico', 'Ácido clórico', 'Ácido cloroso', 'Ácido perclórico', 'Los ácidos sin oxígeno terminan en «hídrico».'],
   ['HNO₃', 'Ácido nítrico', 'Ácido nitroso', 'Amoníaco', 'Ácido carbónico', 'HNO₂ es nitroso; HNO₃ es nítrico.'],
-  ['CaCO₃', 'Carbonato de calcio', 'Carburo de calcio', 'Óxido de calcio', 'Cloruro de calcio', 'CO₃²⁻ es el ion carbonato. Es la caliza y el gis natural.'],
+  ['CaCO₃', 'Carbonato de calcio', 'Carburo de calcio', 'Óxido de calcio', 'Cloruro de calcio', 'CO₃²⁻ es el ion carbonato. Está en la piedra caliza y en las conchas.'],
   ['CO₂', 'Dióxido de carbono', 'Monóxido de carbono', 'Carbonato', 'Trióxido de carbono', 'El prefijo di- indica dos oxígenos.'],
   ['NH₃', 'Amoníaco', 'Ácido nítrico', 'Nitrato', 'Ion amonio', 'El amonio es NH₄⁺, con un hidrógeno más y carga.'],
   ['CuSO₄', 'Sulfato de cobre (II)', 'Sulfuro de cobre (II)', 'Sulfito de cobre (II)', 'Sulfato de cobre (I)', 'SO₄²⁻ es sulfato; SO₃²⁻, sulfito; S²⁻, sulfuro.'],

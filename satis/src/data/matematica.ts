@@ -22,7 +22,7 @@ export const MATEMATICA: Fila[][] = [
     [2, '¿Cuál fracción equivale a 0.75?', '3/4', '7/5', '4/3', '5/7', '75/100 se simplifica a 3/4.'],
   ],
   [ // Razones y proporciones
-    [2, 'Más trabajadores hacen la obra en menos días. ¿Qué variación es?', 'Inversa', 'Directa', 'Constante', 'Nula', 'Si una sube, la otra baja en la misma proporción.'],
+    [2, 'Con más trabajadores, la obra se termina en menos días. ¿Qué tipo de variación es?', 'Inversa', 'Directa', 'Constante', 'Nula', 'Si una sube, la otra baja en la misma proporción.'],
     [1, '¿Cuántos centímetros hay en 2.5 metros?', '250', '25', '2,500', '0.25', '1 m = 100 cm.'],
   ],
   [ // Terminología algebraica

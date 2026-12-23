@@ -1,14 +1,14 @@
 /** Un aviso al día a las 7 de la noche, siete días. Si nadie abre la app, se acaban solos. Habla Canche, el chucho que acompaña la subida. */
 export const FRASES: [string, string][] = [
   ['Canche ya está en el sendero', 'Una subida corta y bajan juntos.'],
-  ['¿Cinco minutos?', 'Lo que tarda en calentar el café.'],
-  ['Hoy tocan repasos', 'Son justo las que estabas por olvidar.'],
+  ['¿Tenés cinco minutos?', 'Lo que tarda en calentarse el café.'],
+  ['Hoy toca repasar', 'Son justo las que ya se te iban a olvidar.'],
   ['Te falta la subida de hoy', 'Son unos cinco minutos.'],
   ['Canche te guardó el lugar', 'Trae agua y preguntas nuevas.'],
   ['Hay reto nuevo', 'Cinco preguntas de tus pruebas.'],
   ['Antes de dormir', 'Lo que repasás hoy se te queda mejor mañana.'],
 ];
-export const RACHA: [string, string] = ['Llevás {n} días subiendo', 'Hoy sería el {m}. Son cinco minutos.'];
+export const RACHA: [string, string] = ['Llevás {n} días seguidos', 'Con cinco minutos llegás a {m}.'];
 const DIA = 86400000;
 export type Aviso = { cuando: Date; t: string; d: string; v: { n: number; m: number } };
 export function proximos(ahora: Date, racha: number, hoyHecho: boolean): Aviso[] {

@@ -26,7 +26,7 @@ export const FISICA: Fila[][] = [
     [2, 'En una gráfica de velocidad contra tiempo, la pendiente es…', 'la aceleración', 'la distancia', 'la fuerza', 'la posición', 'El área bajo la curva es el desplazamiento.'],
   ],
   [ // Caída libre
-    [1, 'Sin aire, se sueltan juntas una pluma y una piedra. ¿Cuál llega primero?', 'Llegan al mismo tiempo', 'La piedra', 'La pluma', 'Depende de su tamaño', 'Sin aire, todas caen con la misma aceleración.'],
+    [1, 'En un tubo sin aire soltás a la vez una pluma y una piedra. ¿Cuál llega primero?', 'Llegan al mismo tiempo', 'La piedra', 'La pluma', 'Depende de su tamaño', 'Sin aire, todo cae con la misma aceleración.'],
     [2, 'Lanzás una pelota hacia arriba. En el punto más alto, su aceleración es…', '9.8 m/s² hacia abajo', 'cero', '9.8 m/s² hacia arriba', 'igual a su velocidad', 'La velocidad es cero ahí, pero la gravedad nunca se apaga.'],
     [2, 'Sin aire, una pelota lanzada hacia arriba a 12 m/s vuelve a tu mano a…', '12 m/s', '6 m/s', '24 m/s', '0 m/s', 'El movimiento es simétrico: regresa con la misma rapidez.'],
   ],
@@ -42,13 +42,13 @@ export const FISICA: Fila[][] = [
   ],
   [ // Trabajo y energía
     [1, '¿Qué unidad mide la energía en el Sistema Internacional?', 'El joule', 'El newton', 'El watt', 'El pascal', 'El watt mide potencia y el newton, fuerza.'],
-    [2, 'Cargás una caja y caminás en horizontal. El trabajo de tu fuerza vertical es…', 'cero', 'máximo', 'negativo', 'igual al peso', 'La fuerza es perpendicular al desplazamiento.'],
+    [2, 'Caminás en terreno plano con una caja en brazos. El trabajo de la fuerza que la sostiene es…', 'cero', 'máximo', 'negativo', 'igual al peso', 'La fuerza es perpendicular al desplazamiento.'],
     [2, 'Si la velocidad se duplica, la energía cinética…', 'se cuadruplica', 'se duplica', 'no cambia', 'se reduce a la mitad', 'Depende de v²: 2² = 4.'],
     [2, 'Sin fricción, una pelota cae. Su energía mecánica total…', 'se conserva', 'aumenta', 'disminuye', 'se vuelve cero', 'La potencial se convierte en cinética.'],
     [1, 'Un resorte comprimido guarda energía…', 'potencial elástica', 'cinética', 'potencial gravitacional', 'térmica', 'Al soltarlo se convierte en movimiento.'],
   ],
   [ // Cantidad de movimiento e impulso
-    [1, 'La cantidad de movimiento se calcula como…', 'masa por velocidad', 'masa por aceleración', 'fuerza por distancia', 'fuerza entre área', 'Se escribe p = m·v. Cuanto más masa o más velocidad, mayor es.'],
+    [1, 'La cantidad de movimiento se calcula como…', 'masa por velocidad', 'masa por aceleración', 'fuerza por distancia', 'fuerza entre área', 'Se escribe p = m·v: a más masa o más velocidad, mayor es.'],
     [2, 'El impulso es igual a…', 'el cambio en la cantidad de movimiento', 'la energía cinética', 'el trabajo realizado', 'la masa del objeto', 'La fuerza por el tiempo da el cambio: F·Δt = Δp.'],
     [2, '¿Por qué una bolsa de aire reduce la fuerza del golpe?', 'Alarga el tiempo del choque', 'Reduce tu masa', 'Aumenta la velocidad', 'Elimina el impulso', 'Mismo impulso en más tiempo significa menos fuerza.'],
     [2, 'La cantidad de movimiento de un sistema se conserva si…', 'la fuerza externa neta es cero', 'los objetos son iguales', 'no hay movimiento', 'el choque es elástico únicamente', 'Se conserva en todo choque sin fuerza externa neta.'],
@@ -57,7 +57,7 @@ export const FISICA: Fila[][] = [
     [1, 'En un choque perfectamente inelástico, los objetos…', 'quedan unidos', 'rebotan con igual rapidez', 'se detienen siempre', 'no se tocan', 'Se mueven juntos después del choque.'],
     [2, '¿Qué se conserva en un choque elástico?', 'La energía cinética y la cantidad de movimiento', 'Solo la energía cinética', 'Solo la cantidad de movimiento', 'Ninguna de las dos', 'En el inelástico solo se conserva la cantidad de movimiento.'],
     [2, 'En un choque inelástico, parte de la energía cinética…', 'se vuelve calor y deformación', 'desaparece sin más', 'se vuelve masa', 'se duplica', 'La energía no se destruye: se transforma.'],
-    [2, 'Dos bolas iguales chocan de frente y elásticamente; una estaba quieta. ¿Qué pasa?', 'Intercambian velocidades', 'Se quedan pegadas', 'Las dos se detienen', 'Las dos rebotan hacia atrás', 'La que venía se detiene y la otra sale con esa velocidad.'],
+    [2, 'Una bola choca de frente con otra igual que está quieta. El choque es elástico. ¿Qué pasa?', 'Intercambian velocidades', 'Se quedan pegadas', 'Las dos se detienen', 'Las dos rebotan hacia atrás', 'La que venía se detiene y la otra sale con esa velocidad.'],
     [1, '¿Cuál se parece más a un choque elástico?', 'Dos bolas de billar', 'Dos bolas de plastilina', 'Un carro contra un muro', 'Un huevo en el piso', 'Las bolas de billar casi no pierden energía.'],
   ],
 ];

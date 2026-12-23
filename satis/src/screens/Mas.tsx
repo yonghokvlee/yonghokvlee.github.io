@@ -17,16 +17,16 @@ import { Escoger } from './Bienvenida.tsx';
 
 export type Tema = { m: Materia; t: number };
 export function Hallado({ datos, salir }: { datos: Datos; salir: () => void }) {
-  useAtras(salir); return <Pantalla titulo={tr('Lo que encontraste')} salir={salir}>{[...datos.morral.ids].reverse().map((x) => { const h = PORTADAS.get(x); return h ? <Encontro key={x} h={h} /> : null; })}</Pantalla>;
+  useAtras(salir); return <Pantalla titulo={tr('Tus hallazgos')} salir={salir}>{[...datos.morral.ids].reverse().map((x) => { const h = PORTADAS.get(x); return h ? <Encontro key={x} h={h} /> : null; })}</Pantalla>;
 }
 export function Avance({ datos, salir, tema, morral }: { morral: () => void; datos: Datos; salir: () => void; tema: (x: Tema) => void }) {
   useAtras(salir); const vistas = Object.keys(datos.mem).length, firmes = Object.values(datos.mem).filter((f) => f.c >= 3).length;
   return <Pantalla titulo={tr('Mi avance')} salir={salir}>
-    <View style={{ flexDirection: 'row', gap: 16, marginBottom: 6 }}>{([[vistas, 'vistas'], [firmes, 'firmes'], [datos.racha.mejor, 'mejor racha']] as const).map(([n, t]) => <View key={t} style={{ flex: 1 }}><T style={{ fontFamily: F.g, fontSize: 30, lineHeight: 36 }}>{n}</T><T style={{ fontSize: 16, lineHeight: 21 }}>{tr(t)}</T></View>)}</View>
-    <T style={{ fontSize: 17, lineHeight: 23 }}>{tr('Carpas: {n}. Cada una cubre un día sin subir.', { n: datos.racha.carpas })}</T>
-    {datos.morral.ids.length ? <Boton testID="morral" tono="claro" style={{ marginTop: 12 }} texto={tr('Lo que encontraste')} detalle={tr('{a} de {b}', { a: datos.morral.ids.filter((x) => datos.mats.includes(x.slice(0, 3) as Materia)).length, b: datos.mats.length * HALLAZGOS.len.length })} onPress={morral} /> : null}
+    <View style={{ flexDirection: 'row', gap: 16, marginBottom: 6 }}>{([[vistas, 'vistas'], [firmes, 'te sabés'], [datos.racha.mejor, 'mejor racha']] as const).map(([n, t]) => <View key={t} style={{ flex: 1 }}><T style={{ fontFamily: F.g, fontSize: 30, lineHeight: 36 }}>{n}</T><T style={{ fontSize: 16, lineHeight: 21 }}>{tr(t)}</T></View>)}</View>
+    <T style={{ fontSize: 17, lineHeight: 23 }}>{tr('Carpas: {n}. Cada una te cubre un día sin subir.', { n: datos.racha.carpas })}</T>
+    {datos.morral.ids.length ? <Boton testID="morral" tono="claro" style={{ marginTop: 12 }} texto={tr('Tus hallazgos')} detalle={tr('{a} de {b}', { a: datos.morral.ids.filter((x) => datos.mats.includes(x.slice(0, 3) as Materia)).length, b: datos.mats.length * HALLAZGOS.len.length })} onPress={morral} /> : null}
     <T style={{ fontSize: 17, lineHeight: 23, marginTop: 14 }}>{tr('Tocá un tema para practicarlo.')}</T>
-    {datos.mats.map((m) => { const u = datos.notas.filter((x) => x.m === m).slice(-1)[0]; return <View key={m} style={{ marginTop: 22 }}><H style={{ fontSize: 22, lineHeight: 28 }}>{tr(MATERIAS[m].nombre)}</H><T style={{ fontSize: 17, lineHeight: 23, marginBottom: 6 }}>{tr('{a} de {b} m', { a: miles(altura(datos.mem, m)), b: miles(MATERIAS[m].metros) })}{u ? `\n${tr(u.n >= 61 ? 'Último simulacro: {n}/100. Ya pasás de 60.' : 'Último simulacro: {n}/100. Te faltan {m} para 61.', { n: u.n, m: 61 - u.n })}` : ''}</T>
+    {datos.mats.map((m) => { const u = datos.notas.filter((x) => x.m === m).slice(-1)[0]; return <View key={m} style={{ marginTop: 22 }}><H style={{ fontSize: 22, lineHeight: 28 }}>{tr(MATERIAS[m].nombre)}</H><T style={{ fontSize: 17, lineHeight: 23, marginBottom: 6 }}>{tr('{a} de {b} m', { a: miles(altura(datos.mem, m)), b: miles(MATERIAS[m].metros) })}{u ? `\n${tr(u.n >= 61 ? 'Último simulacro: {n}/100. Ya llegaste a 61.' : 'Último simulacro: {n}/100. Te faltan {m} para llegar a 61.', { n: u.n, m: 61 - u.n })}` : ''}</T>
       {MATERIAS[m].temas.map((t, k) => <Renglon key={t} id={`${m}-${k}`} nombre={tr(t)} v={dominio(datos.mem, m, k)} color={MATERIAS[m].color} tocar={() => tema({ m, t: k })} />)}</View>; })}
   </Pantalla>;
 }
@@ -47,7 +47,7 @@ const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'ag
 export function Ajustes({ datos, cambiar, idioma, salir, avisos }: { datos: Datos; cambiar: Cambiar; idioma: Idioma; salir: () => void; avisos: (v: boolean) => void }) {
   const [sel, setSel] = useState({ carrera: datos.carrera, mats: datos.mats }); useAtras(salir); const S = ({ children }: { children: string }) => <H style={{ fontSize: 21, lineHeight: 27, marginTop: 26, marginBottom: 10 }}>{children}</H>;
   return <Pantalla titulo={tr('Ajustes')} salir={salir}>
-    <H style={{ fontSize: 21, lineHeight: 27, marginBottom: 10 }}>{tr('Idioma')}</H><View style={e.filas}>{(Object.keys(IDIOMAS) as Idioma[]).map((i) => <Ficha key={i} testID={`idioma-${i}`} texto={IDIOMAS[i]} activa={idioma === i} onPress={() => cambiar({ idioma: i })} />)}</View><T style={{ fontSize: 16, lineHeight: 22, color: C.gris, marginTop: 8 }}>{tr('Las preguntas siempre van en español, como en la prueba.')}</T>
+    <H style={{ fontSize: 21, lineHeight: 27, marginBottom: 10 }}>{tr('Idioma')}</H><View style={e.filas}>{(Object.keys(IDIOMAS) as Idioma[]).map((i) => <Ficha key={i} testID={`idioma-${i}`} texto={IDIOMAS[i]} activa={idioma === i} onPress={() => cambiar({ idioma: i })} />)}</View><T style={{ fontSize: 16, lineHeight: 22, color: C.gris, marginTop: 8 }}>{tr('Las preguntas siempre salen en español, como en la prueba.')}</T>
     <S>{tr('Tu carrera')}</S><Escoger carrera={sel.carrera} mats={sel.mats} onCambio={(carrera, mats) => { setSel({ carrera, mats }); if (mats.length) cambiar({ carrera, mats, curso: null, reto: { dia: 0, res: [] } }); }} />
     <S>{tr('¿En qué mes es tu prueba?')}</S><View style={e.filas}><Ficha testID="mes-no" texto={tr('Todavía no sé')} activa={!datos.prueba} onPress={() => cambiar({ prueba: '' })} />{meses(new Date()).map(({ k, t }) => <Ficha key={k} testID={`mes-${k}`} texto={tr(MES[t.getMonth()])} activa={datos.prueba === k} onPress={() => cambiar({ prueba: k })} />)}</View>
     {HAY_AVISOS ? <><S>{tr('Recordatorio diario, 7 p. m.')}</S><View style={e.filas}><Ficha testID="aviso-si" texto={tr('Sí')} activa={datos.avisos} onPress={() => avisos(true)} /><Ficha testID="aviso-no" texto={tr('No')} activa={!datos.avisos} onPress={() => avisos(false)} /></View></> : null}
@@ -55,6 +55,6 @@ export function Ajustes({ datos, cambiar, idioma, salir, avisos }: { datos: Dato
     <S>{tr('Sobre Satis')}</S>
     <T>{tr('Satis es una app independiente. No es de la USAC ni del SUN, y no garantiza ningún resultado. Las {n} preguntas son originales y siguen los temas de las guías que publica el SUN.', { n: ITEMS.length })}</T>
     <T style={{ fontSize: 16, lineHeight: 22, color: C.gris, marginTop: 10 }}>{tr('Íconos: Phosphor Icons, © 2023, licencia MIT. Letra: Barlow, licencia OFL. Curvas de nivel: d3-contour, licencia ISC.')}</T>
-    <Boton testID="sun" tono="claro" style={{ marginTop: 12 }} texto={tr('Ver la información oficial del SUN')} onPress={() => { Linking.openURL('https://sun.usac.edu.gt').catch(() => {}); }} /><Boton testID="reportar" tono="texto" style={{ marginTop: 6 }} texto={tr('Avisar de un error en una pregunta')} onPress={() => { Linking.openURL('https://github.com/yonghokvlee/yonghokvlee.github.io/issues').catch(() => {}); }} />
+    <Boton testID="sun" tono="claro" style={{ marginTop: 12 }} texto={tr('Ir a la página oficial del SUN')} onPress={() => { Linking.openURL('https://sun.usac.edu.gt').catch(() => {}); }} /><Boton testID="reportar" tono="texto" style={{ marginTop: 6 }} texto={tr('Reportar un error en una pregunta')} onPress={() => { Linking.openURL('https://github.com/yonghokvlee/yonghokvlee.github.io/issues').catch(() => {}); }} />
   </Pantalla>;
 }

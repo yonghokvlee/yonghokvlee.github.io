@@ -54,7 +54,6 @@ len-2-d9kl2n Sobresdrújula
 len-2-186l3g5 Ahí
 len-3-r5zs6s rebatir
 len-2-ids941 Había
-len-2-1coefla aplicar
 len-2-zk2arl Quiero
 len-0-1qpzyld La_aplicación_de_mensajes
 bio-4-1hkzi9f El_cerebelo
@@ -71,7 +70,6 @@ len-3-1po0j3a insuficiente
 qui-3-c6ety8 El_de_Bohr
 mat-7-1iv4klg En_4
 bio-5-11km1bo Entrena_las_defensas_del_cuerpo
-bio-6-186my6y 25_%
 bio-1-11oavpm Aceleran_reacciones_químicas
 len-1-1w5601o Formal
 mat-2-s84hok −4
@@ -84,7 +82,6 @@ bio-8-jg73ft parasitismo
 qui-0-yesetd La_química_orgánica
 len-5-ksbro4 En_tercera_persona
 len-5-3of926 metáfora
-bio-6-6nmvee 50_%
 mat-6-1iehe6m (x_+_2)(x²_−_2x_+_4)
 len-2-ge2q8f Esdrújula
 len-5-1d6ve8j Cómo_llegan_las_flores
@@ -108,7 +105,6 @@ mat-4-15f6i86 a²_−_b²
 fis-5-1ydt4ao El_peso_depende_de_la_gravedad
 len-4-w6s9fx ensayo
 bio-4-1hdxbsz El_hígado
-fis-6-o4sjzf cero
 mat-1-1j6a39q ∧
 fis-7-dk9kxr Alarga_el_tiempo_del_choque
 len-3-2xcoqh estudio
@@ -137,7 +133,6 @@ len-5-1xfuku2 Llegar_el_jueves_a_las_10
 len-5-wdlyrg antítesis
 fis-3-1vd8req se_mantiene_constante
 len-3-1ex7w7g dividido
-qui-7-60zxpl La_materia_no_se_crea_ni_se_destruye
 fis-2-hg9mok en_contra_de_su_movimiento
 fis-5-3m2y45 igual_al_peso
 len-4-stwjqm debate
@@ -168,7 +163,6 @@ bio-6-1s1nba4 Todos_Aa
 mat-4-170zpnh 1/x²
 qui-1-1rslg1o La_precisión_de_una_medida
 fis-1-6va7n9 8
-fis-8-hhct4d Intercambian_velocidades
 bio-0-vvi4wl Para_comparar
 len-4-1yd5y22 autobiografía
 mat-9-dxs531 adyacente_/_hipotenusa
@@ -274,7 +268,6 @@ mat-6-yrnung x_+_2
 bio-3-1hm9lbw El_estambre
 len-2-19es3ur Grave
 mat-3-osun8i 250
-mat-3-svh3gd Inversa
 len-3-1kcx6pe un_regalo
 len-2-1gjybqv Él
 fis-4-15bti5l 12_m/s
@@ -412,7 +405,6 @@ len-2-8rxsnv Es_grave_y_termina_en_n
 len-3-87qsnz adjetivo
 qui-1-16m4ivd El_kilogramo
 len-2-15otq9h sé
-fis-4-1kt5ipj Llegan_al_mismo_tiempo
 mat-0-fpr1dp 20
 mat-10-p1a7kv muestra
 len-0-1dbtcoh Petición_de_principio
@@ -676,9 +668,7 @@ len-5-1lc1m1y Porque_llovía
 len-0-vr4kgb Ana
 qui-1-nxb441 Con_un_termómetro
 qui-3-18mnn9a Oxígeno
-len-4-1fqhcuw El_punto
 bio-3-8w6ahb Un_pino
-len-3-178x9t9 correr
 qui-0-1m1nibb H₂O
 len-2-19sahtn Con_mayúscula
 bio-4-1mxv8rt Con_los_pulmones
@@ -708,19 +698,15 @@ len-3-1bk0xbx situación
 len-3-2ghn1o que_se_entiende_sin_decirlo
 len-2-9fol4l Aún_no_ha_llegado
 fis-5-khpl94 30_N
-fis-4-1ax5v1e Cuatro_veces
 len-5-tfygby La_forma_de_medir_la_lectura
-fis-6-vjcf9p Cero
 mat-7-fv62yd 3
 fis-3-108tp5 solo_horizontal
 fis-6-jkmnrc La_potencia
 mat-3-sj3h8r 3_días
 fis-5-8chtkt la_Tierra
-mat-10-s8nohm 10
 len-5-hl915j Desconfianza
 mat-5-v3tovo x_<_−3
 fis-0-1wz2z0r kg·m/s²
-fis-3-dqrsoz 45°
 fis-0-i3vgt0 2_cifras
 len-3-ynlreg que_no_se_puede_evitar
 len-4-1eapxo6 sin_embargo
@@ -746,7 +732,6 @@ len-5-15s6b38 No_se_sabe_si_Luis_ganó
 len-5-se44u8 masa
 len-3-24pya4 aptitud
 mat-10-pfwy29 La_media_sube_5_y_el_rango_no_cambia
-fis-7-jvgbov La_fuerza_se_reparte_en_más_tiempo
 len-3-17f96wi Llegué_y_me_dormí
 len-5-1974gvi Que_también_es_una_forma_de_escritura
 mat-9-2lyfjv 4/5
@@ -754,8 +739,6 @@ mat-4-pmopwx x³_+_8
 len-3-1o2koig Una_acción_al_mismo_tiempo
 fis-2-rgj1cv el_desplazamiento
 len-3-r71ld9 ratificar
-fis-4-yrj6xy 9.8_m/s²_hacia_abajo
-fis-1-bbec1g 9
 mat-5-nryxhb 0
 mat-1-1u4e139 p_es_falsa
 len-3-8aznd7 Había_muchas_personas
@@ -766,7 +749,6 @@ len-5-19l2wvg Cada_52_años
 len-3-19ji0ju Modifica_a_«libro»,_como_un_adjetivo
 fis-1-if99h9 5
 len-4-ggbiix 2,_3,_1
-fis-6-1175xjk se_multiplica_por_4
 len-5-1xhs3l1 Facilitar_lo_correcto_puede_servir_más_que_castigar
 len-3-x9jh8h desembocar
 len-5-16yxpdn poema
@@ -795,16 +777,25 @@ mat-8-1hq1p30 Se_multiplica_por_8
 len-3-1etg6k9 prescribió
 len-3-1zj276 que_dice_la_verdad
 len-3-1sz5u4x terco
-fis-5-1jjlr37 menos_que_tu_peso
 len-2-x7mjsl Compré_pan,_leche_y_café.
 len-3-z1uzkm breve_y_preciso
 len-3-fguesv que_sabe_mucho
 len-5-1vg796b Presentar_la_idea_como_posible
-mat-2-5pyp5a −1
 len-2-i1a6sg Dijo_que_si,_con_una_sonrisa
 len-3-143inwn Estoy_seguro_de_que_vendrá
 len-5-9j8zwb Comparar_dos_casos
-fis-4-1wewm1l 4_veces_la_distancia
 len-3-13xfxh2 mesa
 len-2-3yvli7 aplicar
 len-4-9hkre ¿_?
+mat-10-1s64iza 10
+bio-6-y5n63d 50_%
+fis-4-n17g4r 4_veces_la_distancia
+fis-7-1er5fz3 La_fuerza_se_reparte_en_más_tiempo
+fis-6-ty1uf8 cero
+mat-3-drqjjp Inversa
+fis-4-l36kt1 Llegan_al_mismo_tiempo
+qui-7-wbu7od Porque_la_materia_no_se_crea_ni_se_destruye
+fis-5-i0xji0 menos_que_tu_peso
+fis-1-ko8csp 9
+fis-8-287gzx Intercambian_velocidades
+bio-6-slsvm5 25_%

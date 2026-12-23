@@ -1,8 +1,8 @@
 {
   "idioma": "es-419",
   "nombre": "Satis: Pruebas básicas, 5 min",
-  "descripcionCorta": "Practicá para las pruebas básicas de la U, 5 minutos al día y sin internet.",
-  "descripcion": "App independiente de práctica. No es oficial ni representa a la USAC, al SUN ni al gobierno.\n\nCada prueba básica es un volcán. Subís un poco cada día, cinco minutos, y Canche, tu chucho de montaña, sube con vos.\n\nESCOGÉ TU CARRERA\nSatis te muestra qué pruebas básicas pide y arma tu subida del día. Primero repasás lo que estás por olvidar y luego ves temas nuevos.\n\nFALLAR SIRVE\nLo que no sabías vuelve en la misma subida, con su explicación corta, hasta que te sale.\n\nLO QUE TRAE\n• 936 preguntas originales de Lenguaje, Matemática, Física, Química y Biología\n• 43 temas, los mismos de las guías que publica el SUN\n• Lo básico de cada tema en tres renglones, y práctica del tema que escojás\n• Curiosidades que aparecen en el camino mientras subís\n• Reto diario: cinco preguntas de tus pruebas, para picar a tus amigos\n• Ráfaga de 60 segundos\n• Simulacro de 20 preguntas con nota sobre 100\n• Funciona sin internet y sin crear cuenta\n\nNO ES UNA APP OFICIAL\nSatis es independiente. No representa a la Universidad de San Carlos de Guatemala, al SUN ni a ninguna entidad de gobierno, y no garantiza ningún resultado. Las pruebas de cada carrera y las fechas pueden cambiar: confirmalas siempre en la página oficial, https://sun.usac.edu.gt",
+  "descripcionCorta": "Prepará las pruebas básicas de la U en 5 minutos al día, sin internet.",
+  "descripcion": "App independiente para practicar. No es oficial ni representa a la USAC, al SUN ni al gobierno.\n\nCada prueba básica es un volcán. Subís un poco cada día, en cinco minutos, y Canche, tu chucho de montaña, sube con vos.\n\nESCOGÉ TU CARRERA\nSatis te dice qué pruebas básicas pide y te prepara la subida del día. Primero repasás lo que ya se te está olvidando y después ves temas nuevos.\n\nFALLAR SIRVE\nLo que no sabías te vuelve a salir en la misma subida, con una explicación corta, hasta que lo dominás.\n\nLO QUE TRAE\n• 936 preguntas originales de Lenguaje, Matemática, Física, Química y Biología\n• 43 temas, los mismos de las guías que publica el SUN\n• Lo básico de cada tema en tres renglones, y podés practicar el tema que querás\n• Curiosidades que vas encontrando en el camino\n• Reto diario: cinco preguntas de tus pruebas, para competir con tus amigos\n• Ráfaga de 60 segundos\n• Simulacro de 20 preguntas con nota sobre 100\n• Sin internet y sin crear cuenta\n\nNO ES UNA APP OFICIAL\nSatis es independiente. No representa a la Universidad de San Carlos de Guatemala, al SUN ni a ninguna entidad de gobierno, y no garantiza ningún resultado. Las pruebas de cada carrera y las fechas pueden cambiar: confirmalas siempre en la página oficial, https://sun.usac.edu.gt",
   "categoria": "Education",
   "edad": "13+",
   "precioUSD": 0,
@@ -12,5 +12,17 @@
   "privacidad": "https://yonghokvlee.github.io/satis/store/privacidad.html",
   "soporte": "https://yonghokvlee.github.io/satis/store/soporte.html",
   "datosRecopilados": "Ninguno",
-  "contieneAnuncios": false
+  "contieneAnuncios": false,
+  "otrosIdiomas": {
+    "en-US": {
+      "nombre": "Satis: Admission Test Prep",
+      "descripcionCorta": "Get ready for Guatemala’s university admission tests in 5 minutes a day.",
+      "descripcion": "Independent practice app. It is not official and does not represent USAC, SUN or any government body.\n\nEvery test is a volcano. Climb a little each day, in five minutes, with Canche, your mountain dog.\n\nPICK YOUR MAJOR\nSatis tells you which tests it requires and sets up your climb for the day: first what you’re about to forget, then something new.\n\nMISTAKES HELP\nWhat you missed comes back in the same climb, with a short explanation, until you’ve got it.\n\nWHAT’S INSIDE\n• 936 original questions on Language, Math, Physics, Chemistry and Biology, always in Spanish like the real test\n• 43 topics from the guides SUN publishes\n• A daily five-question challenge to share with friends\n• A 60-second sprint\n• 20-question practice tests scored out of 100\n• No internet and no account needed\n\nTests and dates can change. Always check the official site: https://sun.usac.edu.gt"
+    },
+    "ko-KR": {
+      "nombre": "Satis: 하루 5분 입학시험 연습",
+      "descripcionCorta": "과테말라 대학 입학 기초시험을 하루 5분씩, 인터넷 없이 준비해요.",
+      "descripcion": "개인이 만든 연습용 앱이에요. USAC, SUN, 정부의 공식 앱이 아니에요.\n\n시험 과목마다 화산이 하나씩 있어요. 매일 5분, 강아지 칸체와 함께 조금씩 올라가요.\n\n전공을 고르면 끝\n어떤 시험이 필요한지 알려 주고, 오늘 풀 문제를 골라 줘요. 잊어버릴 때가 된 문제를 먼저 복습하고 새 단원으로 넘어가요.\n\n틀려도 괜찮아요\n틀린 문제는 짧은 해설과 함께 맞힐 때까지 다시 나와요.\n\n들어 있는 것\n• 언어(스페인어), 수학, 물리, 화학, 생물 문제 936개. 실제 시험처럼 스페인어로 나와요\n• SUN이 공개한 출제 범위에 맞춘 43개 단원\n• 친구와 겨루는 오늘의 도전 다섯 문제\n• 60초 스피드\n• 100점 만점으로 채점하는 20문제 모의시험\n• 인터넷도 회원 가입도 필요 없어요\n\n시험 과목과 날짜는 바뀔 수 있어요. 공식 사이트에서 꼭 확인하세요: https://sun.usac.edu.gt"
+    }
+  }
 }
