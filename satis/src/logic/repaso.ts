@@ -1,0 +1,75 @@
+import { FIJAS, ITEMS, POR_ID, type Item } from '../data/banco.ts';
+import { MATERIAS } from '../data/materias.ts';
+import type { Materia } from '../data/tipos.ts';
+import { mezclar, type Azar } from './azar.ts';
+
+/** c: caja 0-5, v: día en que toca repasar, n: veces vista. */
+export type Ficha = { c: number; v: number; n: number };
+export type Memoria = Record<string, Ficha>;
+/** Días hasta el repaso según la caja: cada acierto aleja más la pregunta. */
+export const ESPERA = [1, 1, 3, 7, 16, 35];
+export const POR_SUBIDA = 8;
+
+export function responder(m: Memoria, id: string, bien: boolean, hoy: number): Memoria {
+  const f = m[id] ?? { c: 0, v: 0, n: 0 };
+  // Acertar algo por primera vez cuenta como que ya lo sabía a medias; fallar baja una caja, nunca todo el avance.
+  const c = bien ? Math.min(5, f.n ? f.c + 1 : 2) : Math.max(0, f.c - 1);
+  return { ...m, [id]: { c, v: hoy + ESPERA[c], n: f.n + 1 } };
+}
+const VALE = [0, 0.3, 0.55, 0.8, 1, 1];
+/** Preguntas dominadas que hacen falta para dar por subido un tema. */
+export const META = 8;
+export function dominio(m: Memoria, mat: Materia, t: number): number {
+  let s = 0, n = 0;
+  for (const i of ITEMS) if (i.m === mat && i.t === t) { n++; const f = m[i.id]; if (f) s += VALE[f.c]; }
+  return Math.min(1, s / Math.min(META, n));
+}
+/** Metros subidos: cada tema pesa lo que pesa en la guía oficial. */
+export function altura(m: Memoria, mat: Materia): number {
+  const { pesos, metros } = MATERIAS[mat], total = pesos.reduce((a, b) => a + b, 0);
+  return Math.round(metros * pesos.reduce((a, p, t) => a + (p / total) * dominio(m, mat, t), 0));
+}
+
+/** Las preguntas de hoy: primero lo que toca repasar y luego lo nuevo, empezando por los temas más flojos. */
+export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas = POR_SUBIDA): string[] {
+  const toca = mezclar(ITEMS.filter((i) => mats.includes(i.m) && m[i.id] && m[i.id].v <= hoy), r).sort((a, b) => m[a.id].c - m[b.id].c);
+  const elegidas: Item[] = toca.slice(0, Math.floor(cuantas / 2));
+  const veces: Record<string, number> = {}, deMat: Record<string, number> = {};
+  const clave = (i: Item) => `${i.m}-${i.t}`;
+  const sumar = (i: Item) => { veces[clave(i)] = (veces[clave(i)] ?? 0) + 1; deMat[i.m] = (deMat[i.m] ?? 0) + 1; };
+  elegidas.forEach(sumar);
+  const dom = new Map<string, number>(), nuevas = mezclar(ITEMS.filter((i) => mats.includes(i.m) && !m[i.id]), r);
+  const peso = (i: Item) => {
+    const k = clave(i); if (!dom.has(k)) dom.set(k, dominio(m, i.m, i.t));
+    const { pesos } = MATERIAS[i.m], d = dom.get(k)!, prom = pesos.reduce((a, b) => a + b, 0) / pesos.length;
+    // Tema flojo e importante primero; se castiga repetir tema o materia en la misma subida y lo muy difícil si apenas empieza.
+    return (1.15 - d) * Math.sqrt(pesos[i.t] / prom) - 0.9 * (veces[k] ?? 0) - 0.35 * (deMat[i.m] ?? 0) - 0.4 * Math.max(0, i.d - 1 - 2 * d);
+  };
+  while (elegidas.length < cuantas && nuevas.length) {
+    let b = 0, mejor = -Infinity;
+    nuevas.forEach((i, k) => { const p = peso(i); if (p > mejor) { mejor = p; b = k; } });
+    const [i] = nuevas.splice(b, 1); elegidas.push(i); sumar(i);
+  }
+  // Si ya no hay nuevas, siguen los repasos pendientes y después lo que vence más pronto.
+  if (elegidas.length < cuantas) {
+    const ya = new Set(elegidas.map((i) => i.id));
+    const resto = [...toca.filter((i) => !ya.has(i.id)), ...ITEMS.filter((i) => mats.includes(i.m) && m[i.id] && m[i.id].v > hoy && !ya.has(i.id)).sort((a, b) => m[a.id].v - m[b.id].v)];
+    elegidas.push(...resto.slice(0, cuantas - elegidas.length));
+  }
+  return mezclar(elegidas, r).sort((a, b) => a.d - b.d).map((i) => i.id);
+}
+
+/** Cinco preguntas iguales para todos los que abren la app el mismo día: una de cada materia. */
+export function retoDe(dia: number, azar: (s: number) => Azar): string[] {
+  return (Object.keys(MATERIAS) as Materia[]).map((mat) => { const l = FIJAS.filter((p) => p.m === mat && !p.l && p.d < 3), orden = mezclar(l, azar(77)); return orden[dia % orden.length].id; });
+}
+/** Simulacro: cada tema con el peso de la guía, sin repetir. */
+export function simulacro(mat: Materia, r: Azar, cuantas = 20): string[] {
+  const { pesos } = MATERIAS[mat], total = pesos.reduce((a, b) => a + b, 0), cupo = pesos.map((p) => Math.floor((p / total) * cuantas));
+  const falta = pesos.map((p, t) => ({ t, r: (p / total) * cuantas - cupo[t] })).sort((a, b) => b.r - a.r);
+  for (let i = 0; cupo.reduce((a, b) => a + b, 0) < cuantas; i++) cupo[falta[i].t]++;
+  return cupo.flatMap((n, t) => mezclar(ITEMS.filter((i) => i.m === mat && i.t === t), r).slice(0, n).map((i) => i.id));
+}
+/** Cortas, para la ráfaga: se leen de un vistazo. */
+export const CORTAS = FIJAS.filter((p) => !p.l && p.q.length <= 75 && [p.ok, ...p.no].every((o) => o.length <= 24)).map((p) => p.id);
+export const existe = (id: string) => POR_ID.has(id);

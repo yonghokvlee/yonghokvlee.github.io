@@ -1,0 +1,24 @@
+import { conSemilla, mezclar } from '../logic/azar.ts';
+import { BIOLOGIA } from './biologia.ts';
+import { CALCULOS, type Calculo } from './calculo.ts';
+import { FISICA } from './fisica.ts';
+import { LENGUAJE } from './lenguaje.ts';
+import { MATEMATICA } from './matematica.ts';
+import { QUIMICA } from './quimica.ts';
+import type { Fila, Materia, Pregunta } from './tipos.ts';
+
+const FILAS: Record<Materia, Fila[][]> = { len: LENGUAJE, mat: MATEMATICA, fis: FISICA, qui: QUIMICA, bio: BIOLOGIA };
+/** La llave sale del texto: así se pueden agregar preguntas sin revolver el avance ya guardado. */
+export const llave = (s: string) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0)!, 16777619); return (h >>> 0).toString(36); };
+export const FIJAS: Pregunta[] = (Object.keys(FILAS) as Materia[]).flatMap((m) => FILAS[m].flatMap((ts, t) => ts.map(([d, q, ok, a, b, c, x, l]) => ({ id: `${m}-${t}-${llave(q + ok)}`, m, t, d, q, ok, no: [a, b, c] as [string, string, string], x, l }))));
+export type Item = { id: string; m: Materia; t: number; d: 1 | 2 | 3; calc?: Calculo; fija?: Pregunta };
+export const ITEMS: Item[] = [...FIJAS.map((p) => ({ id: p.id, m: p.m, t: p.t, d: p.d, fija: p })), ...CALCULOS.map((c) => ({ id: c.id, m: c.m, t: c.t, d: c.d, calc: c }))];
+export const POR_ID = new Map(ITEMS.map((i) => [i.id, i]));
+export type Vista = Pregunta & { op: string[] };
+/** La pregunta lista para mostrar, con sus opciones revueltas. La misma semilla da siempre la misma. */
+export function abrir(id: string, semilla: number): Vista {
+  const i = POR_ID.get(id)!, r = conSemilla(semilla ^ parseInt(llave(id), 36));
+  let p = i.fija;
+  if (i.calc) { const h = i.calc.hacer(r); p = { id, m: i.m, t: i.t, d: i.d, q: h.q, ok: h.ok, no: h.no as [string, string, string], x: h.x }; }
+  return { ...p!, op: mezclar([p!.ok, ...p!.no], r) };
+}
