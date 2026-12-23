@@ -25,12 +25,17 @@
     const caer = (msg) => { for (const p of espera.values()) p.no(new Error(msg)); espera.clear(); obrero && obrero.terminate(); obrero = null; };
     obrero.onerror = (e) => { e.preventDefault(); caer(e.message || "worker"); };
     obrero.onmessage = ({ data: m }) => {
-      if (m.t === "bajando") alBajar(m.n / m.de); else if (m.t === "listo") { alBajar(1); try { localStorage.setItem("fe.lector", "1"); } catch { /* 저장이 막힌 기기 */ } } else if (m.t === "leyendo") alLeer(m.p); else if (m.t === "cajas" || m.t === "leidas" || m.t === "giro") alVer(m); else if (m.t === "coreano") alLeer(-1);
+      if (m.t === "bajando") { alBajar(m.n / m.de); lector(m.n / m.de); } else if (m.t === "listo") { alBajar(1); lector(1); try { localStorage.setItem("fe.lector", "1"); } catch { /* 저장이 막힌 기기 */ } } else if (m.t === "leyendo") alLeer(m.p); else if (m.t === "cajas" || m.t === "leidas" || m.t === "giro") alVer(m); else if (m.t === "coreano") alLeer(-1);
       else if (m.t === "leido") { espera.get(m.id)?.ok(m.cajas); espera.delete(m.id); }
       else if (m.t === "error") { if (m.id === undefined) return; espera.get(m.id)?.no(new Error(m.msg)); espera.delete(m.id); }
     };
     return obrero;
   }
+  // 첫 화면에서 읽기 도구를 받는 중이면 얼마나 받았는지 보여 준다. 아직 안 받았으면 크기를 미리 알린다
+  let recibido = 0; const MB = 31;
+  function lector(p) { recibido = p; const e = $("lector"); if (!e) return; let antes = false; try { antes = !!localStorage.getItem("fe.lector"); } catch { /* 저장이 막힌 기기 */ } if (p >= 1 && !e.hidden && e.firstChild.textContent) e.classList.add("fin"); else e.hidden = p >= 1 || antes; if (e.classList.contains("fin")) return; e.firstChild.textContent = p ? t("preparando", { n: Math.min(99, Math.floor(p * 100)) }) : t("pesa", { n: MB }); e.lastChild.hidden = !p; e.lastChild.firstChild.style.width = p * 100 + "%"; }
+  // 데이터 요금이 들지 않을 때(와이파이나 컴퓨터)만 첫 화면 뒤에 스스로 받는다
+  const gratis = () => { const c = navigator.connection || {}; if (c.saveData) return false; return /^(wifi|ethernet)$/.test(c.type || "") || (c.type !== "cellular" && matchMedia("(pointer:fine)").matches); };
   const pedir = (m) => new Promise((ok, no) => { m.id = ++turno; espera.set(m.id, { ok, no }); trabajador().postMessage(m); });
   const preparar = () => { try { trabajador().postMessage({ t: "preparar" }); } catch { /* 읽을 때 다시 알린다 */ } };
   const imagenDe = (c) => { const d = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, c.width, c.height); return { data: d.data, width: d.width, height: d.height }; };
@@ -50,11 +55,11 @@
     el("tbody", {}, el("tr", { class: "tit" }, el("th", { textContent: desde > 2 ? "" : "1" }), titulos.map((x) => el("td", { textContent: x }))), filas.map((f, k) => el("tr", {}, el("th", { textContent: desde + k }), f.map((v) => el("td", { class: /^[\d.,-]+$/.test(v) ? "n" : "", textContent: v })))))));
   const EJEMPLO = { es: ["Cantidad", "Descripción", "Precio", "Total"], en: ["Qty", "Item", "Price", "Total"], ko: ["수량", "품명", "단가", "금액"] };
   // 첫 화면 그림: 종이 위로 형광펜이 한 줄씩 지나가면, 그 줄이 아래 엑셀에 적힌다
-  const FILAS = { es: ["Mercería El Carrete", "Factura B-0418", [["12", "Hilo blanco 40/2", "8.50", "102.00"], ["5", "Agujas No. 11", "14.00", "70.00"], ["3", "Cinta métrica", "12.50", "37.50"]], "209.50"], en: ["Reel & Thread Supply", "Invoice B-0418", [["12", "White thread 40/2", "8.50", "102.00"], ["5", "Needles No. 11", "14.00", "70.00"], ["3", "Tape measure", "12.50", "37.50"]], "209.50"], ko: ["실과바늘 상회", "거래명세서 0418", [["12", "흰 실 40/2", "8,500", "102,000"], ["5", "바늘 11호", "14,000", "70,000"], ["3", "줄자", "12,500", "37,500"]], "209,500"] };
+  const FILAS = { es: ["Mercería El Carrete", "Factura B-0418", [["12", "Hilo blanco 40/2", "Q 8.50", "Q 102.00"], ["5", "Agujas No. 11", "Q 14.00", "Q 70.00"], ["3", "Cinta métrica", "Q 12.50", "Q 37.50"]], "Q 209.50"], en: ["Reel & Thread Supply", "Invoice B-0418", [["12", "White thread 40/2", "8.50", "102.00"], ["5", "Needles No. 11", "14.00", "70.00"], ["3", "Tape measure", "12.50", "37.50"]], "209.50"], ko: ["실과바늘 상회", "거래명세서 0418", [["12", "흰 실 40/2", "8,500", "102,000"], ["5", "바늘 11호", "14,000", "70,000"], ["3", "줄자", "12,500", "37,500"]], "209,500"] };
   function dibujo() {
     const [tienda, doc, filas, total] = FILAS[S.lang], f = el("figure", { class: "figura", "aria-hidden": "true" },
       el("div", { class: "papel" }, el("div", { class: "cab" }, el("b", { textContent: tienda }), el("span", { textContent: doc })), filas.map((r, i) => el("div", { class: "ren", style: `--i:${i}` }, r.map((x) => el("span", { textContent: x })))), el("div", { class: "ren tot", style: "--i:3" }, el("span"), el("span", { textContent: "TOTAL" }), el("span"), el("span", { textContent: total }))),
-      hojita(EJEMPLO[S.lang], [...filas, ["", "", "", total]], 2));
+      hojita(EJEMPLO[S.lang], [...filas, ["", "", "", total]].map((f) => f.map((x) => x.replace(/^Q /, ""))), 2));
     f.querySelectorAll(".hoja tbody tr:not(.tit)").forEach((r, i) => r.style.setProperty("--i", i)); return f;
   }
   // 아이콘: Iconoir (MIT). 출처는 docs/출처.md
@@ -68,13 +73,13 @@
     S.donde = inicio; atras(null); pieCon(); const caja = el("div", { class: "ancho" });
     const lema = el("h1"), [antes, clave, luego] = t("lema").split("*"); lema.append(antes, rayar(el("span", { class: "raya", textContent: clave })), luego); caja.append(lema,
       el("button", { id: "b-destino", class: "destino", onclick: destinos }, el("small", { textContent: t("destino") }), el("b", { textContent: nombreDestino(S.destino) + (S.destino ? ", " + S.destino.hoja : "") }), icono("ir")),
-      el("button", { id: "b-foto", class: "gran", onclick: () => { preparar(); $("camara").click(); } }, icono("camara"), t("foto")),
+      el("button", { id: "b-foto", class: "gran", onclick: () => { preparar(); $("camara").click(); } }, icono("camara"), t("foto")), el("div", { id: "lector", class: "ayuda" }, el("span"), el("div", { class: "avance" }, el("i"))),
       el("div", { class: "dos" }, el("button", { id: "b-galeria", class: "plano", textContent: t("elegir"), onclick: () => { preparar(); $("galeria").click(); } }), el("button", { id: "b-muestra", class: "plano", textContent: t("muestra"), onclick: muestra })),
       el("p", { class: "ayuda", textContent: t("privado") }));
     const abajo = el("div", { class: "ancho" });
     if (S.borrador) abajo.append(el("div", { class: "nota" }, el("b", { textContent: t("borrador") }), el("div", { class: "fichas" }, el("button", { id: "b-seguir", textContent: t("continuar"), onclick: retomar }), el("button", { class: "si", textContent: t("descartar"), onclick: () => { S.borrador = null; G.quitar("borrador"); inicio(); } }))));
     if (S.hist.length) abajo.append(el("h2", { textContent: t("recientes") }), S.total.filas ? el("p", { class: "ayuda", textContent: t("total", { n: num(S.total.filas), m: num(minutos(S.total.celdas)) }) }) : "", el("ul", { class: "lista" }, S.hist.slice(0, 5).map(filaHist)));
-    poner(el("section", { class: "portada" }, dibujo(), caja), abajo.children.length ? abajo : null);
+    poner(el("section", { class: "portada" }, dibujo(), caja), abajo.children.length ? abajo : null); lector(recibido);
   }
   function filaHist(h) {
     const j = h.trabajo && S.trabajos.find((x) => x.id === h.trabajo), d = S.destinos.find((x) => x.id === h.destino);
@@ -320,8 +325,8 @@
     let l; try { l = localStorage.getItem("fe.idioma"); } catch { /* 저장이 막힌 기기 */ } idioma(TEXTOS.T[l] ? l : TEXTOS.T[(navigator.language || "es").slice(0, 2)] ? navigator.language.slice(0, 2) : "es");
     inicio(); const [ds, sel, hist, total] = await Promise.all([G.leer("destinos"), G.leer("elegido"), G.leer("hist"), G.leer("total")]); S.total = total || S.total; S.destinos = ds || []; S.elegido = sel || ""; S.destino = S.destinos.find((d) => d.id === sel) || null; S.hist = hist || []; await leerBorrador(); if (S.donde === inicio) inicio();
     const pc = await PC.escritorio(); if (pc) return PC.iniciar(pc, { el, poner, t: (...a) => t(...a), aviso, motivo, elegirHoja, atras, pieCon, S }); nube();
-    // 읽기 도구를 이미 받아 둔 기기면 사진을 찍는 동안 미리 켜 둔다. 처음이면 데이터 요금이 들 수 있어 단추를 누를 때까지 받지 않는다
-    try { if (localStorage.getItem("fe.lector")) setTimeout(preparar, 300); } catch { /* 저장이 막힌 기기 */ }
+    // 읽기 도구를 이미 받아 둔 기기면 사진을 찍는 동안 미리 켜 둔다. 처음이면 데이터 요금이 들지 않는 연결에서만 화면이 다 그려진 뒤에 받는다
+    let ya = false; try { ya = !!localStorage.getItem("fe.lector"); } catch { /* 저장이 막힌 기기 */ } if (ya || gratis()) setTimeout(preparar, ya ? 300 : 1500);
   })();
   window.FOTOEXCEL = { S, faltan, guardar, procesar, preparar }; // 시험용
 }

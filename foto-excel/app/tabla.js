@@ -16,7 +16,7 @@
   const CONCEPT = [
     ["extra", /\bextras?\b|overtime|잔업|연장/], ["hours", /\bhoras?\b|\bhrs?\b|\bhours?\b|시간|ordinari/],
     ["price", /\bprecio (?:unit|x|por)|\bp unit|unit price|\bunit cost|단가|\bcosto\b|valor unit|\bpu\b|\bp u\b|\bprecio\b(?!.*total)|\bprice\b(?!.*total)|\bunitario\b/],
-    ["debit", /\bdebitos?\b|\bcargos?\b|\bretiros?\b|\bdebit\b|\bwithdrawals?\b|출금|찾으신/], ["credit", /\bcreditos?\b|\babonos?\b|\bdepositos?\b|\bcredit\b|\bdeposits?\b|입금|맡기신/], ["tax", /\biva\b|\bvat\b|\btax\b|부가세|세액/], ["disc", /descuento|discount|할인/],
+    ["debit", /\bdebitos?\b|(?<!\ba )\bcargos?\b|\bretiros?\b|\bdebit\b|\bwithdrawals?\b|출금|찾으신/], ["credit", /\bcreditos?\b|\babonos?\b|\bdepositos?\b|\bcredit\b|\bdeposits?\b|입금|맡기신/], ["tax", /\biva\b|\bvat\b|\btax\b|부가세|세액/], ["disc", /descuento|discount|할인/],
     ["cartons", /\bcartons?\b|\bcajas?\b|\bctns?\b|박스|\bbultos?\b/], ["weight", /\bkgs?\b|\bpeso\b|weight|중량|\blbs?\b/],
     ["initial", /\binicial\b|opening|기초|전일/], ["in", /\bentradas?\b|\bingresos?\b|입고 ?수량|^입고$|received/], ["out", /\bsalidas?\b|출고|\bissued\b|shipped/], ["final", /\bfinal\b|existencia|\bsaldo\b|\bstock\b|재고|기말|balance/],
     ["po", /\bp ?o\b|\borden\b|\bpedido\b|\border\b|오더|발주/], ["style", /\bstyle\b|\bestilo\b|스타일|\bmodelo\b/], ["color", /\bcolou?r\b|색상|컬러/], ["size", /\bsizes?\b|\btallas?\b|사이즈|\bmedida\b|규격/],
@@ -75,6 +75,8 @@
 
   // ---------- 숫자 ----------
   // 읽은 글자를 숫자로. 기존 열이 정수만 쓰면 점도 천 단위로 본다
+  // "K7", "B2" 같은 기호는 숫자가 아니다. Q는 돈 표시일 수 있어 뺀다
+  const CODIGO = /^(?:[A-PR-Z]\d{1,3}\s*)+$/;
   function readNumber(t, col) {
     let s = String(t).replace(/([.,]\d\d)\s?(?:SR|ZRL?|[SZTEGA])$/, "$1").replace(/\s+/g, "").replace(/^[^\d(.,-]{0,4}(?=[\d(.,-])/, "").replace(/[^\d%).,]+$/, ""), fixed = false;
     const g = s.replace(/[oOQD]/g, "0").replace(/[lI|]/g, "1").replace(/[Ss]/g, "5").replace(/B/g, "8").replace(/[;:'·]/g, ".");
@@ -86,7 +88,7 @@
     if (/^\d{1,3}([.,]\d{3})+[.,]\d{1,2}$/.test(s)) { const i = Math.max(s.lastIndexOf("."), s.lastIndexOf(",")); return { v: +(s.slice(0, i).replace(/[.,]/g, "") + "." + s.slice(i + 1)), odd: s[i] === "," && !/\./.test(s.slice(0, i)), fixed }; }
     if (/^\d{1,3}([.,]\d{3}){2,}$/.test(s)) return { v: +s.replace(/[.,]/g, ""), fixed };
     const p = XL.parseNumber(s); if (!p) return null;
-    return { v: p.v, odd: p.odd && !(col && col.dec >= 1 && /,\d{1,2}$/.test(s)), fixed, pct: p.pct };
+    return { v: p.v, odd: p.odd && !(col && col.dec >= 1 && /,\d{1,2}$/.test(s)), fixed: fixed || CODIGO.test(String(t).trim()), pct: p.pct };
   }
 
   // ---------- 기울기 펴기 ----------
@@ -188,13 +190,14 @@
     if (pr && dobles) { const suma = dobles.rows.reduce((a, f) => a + (f[3] ? readNumber(f[3].text, null)?.v || 0 : 0), 0); if (texto(pr) > texto(dobles) || dobles.rows.length !== pr.n || !(pr.totals[0] && Math.abs(suma - pr.totals[0].v) < .0051)) dobles = null; }
     const tk = !pr && !dobles && ((hd && leerTicket(rows, hd.i, hh)) || leerTicket(hd ? rows.slice(0, hd.i) : rows, -1, hh)), ficha = !tk && !(pr && pr.n > 1) && leerFicha(rows, hh);
     if (ficha && (!hd || (hd.i >= ficha.a && hd.i <= ficha.b))) { hd = null; out.ficha = ficha.pares; for (const x of ficha.pares) x.valor.b.par = x.nombre.b; }
-    else if (dobles) table = dobles; else if (pr && !buena) table = pr; else if (tk) table = tk; else if (hd) table = hdt; else table = readLoose(rows, hh);
+    else if (dobles) table = dobles; else if (pr && !buena) table = pr; else if (tk) table = tk; else { const bq = leerBloques(rows, hh); if (bq && (!hdt || hdt.rows.length < bq.rows.length || llenas(bq) >= .88 * llenas(hdt))) table = bq; else table = hd ? hdt : readLoose(rows, hh); }
     rows = (hdt && table === hdt ? copia : rows).concat(kt > 0 ? todas.slice(kt) : []);
     if (!table && !out.ficha) table = leerPares(rows);
     if (!table && !out.ficha) { // "Nombre: María López"가 줄마다 이어지는 서류
       const f = []; for (const r of rows) for (const c of r.cells) { const m = /^([^\d:：]{2,28}?)\s*[:：]\s*(\S.*)$/.exec(c.text); if (m) { const at = c.b.text.indexOf(m[2], m[1].length), a = part(c, 0, m[1].length), b = part(c, at, 999); if (a && b) f.push({ nombre: a, valor: b }); } }
       if (f.length >= 3) out.ficha = f;
     }
+    if (table) rellena(table);
     const inTable = new Set(table ? table.used : []), free = [];
     for (const r of rows) for (const c of r.cells) if (!inTable.has(c.b)) for (const k of parts(c)) free.push({ ...k, row: r });
     // 2. 표의 열을 엑셀 열에 맞추기
@@ -212,12 +215,13 @@
     const once = {};
     for (const c of cols) if (!assign.has(c.c)) { const v = findField(c, free, rows, hh, mem); if (v) once[c.c] = v; }
     // 4. 행 만들기
-    const R = table ? table.rows : [null];
+    const R = table ? table.rows : [null], mano = !!table && aMano(table);
     R.forEach((row) => {
       const o = {}; let any = false;
       for (const c of cols) {
         const cell = assign.has(c.c) ? row[assign.get(c.c)] : once[c.c];
         if (!cell) { o[c.c] = { text: "", flags: assign.has(c.c) ? ["empty"] : [], none: !assign.has(c.c) }; continue; }
+        if (assign.has(c.c) && mano && c.type !== "number") { const v = o[c.c] = value(c, cell, mem); any = true; if (concept(c.name) === "size" && !TALLA.test(v.text)) { v.text = v.text.replace(/X[I1l]$/, "XL"); if (!v.flags.length) v.flags.push("low"); } else if (cell.b.conf < .985 && !v.flags.length) v.flags.push("low"); continue; }
         o[c.c] = assign.has(c.c) ? value(c, cell, mem) : { ...value(c, cell, mem), shared: true }; any = true;
       }
       if (any) out.rows.push(o);
@@ -226,7 +230,7 @@
     // 어떤 행에도 없던 빈칸은 원래 빈칸일 수 있다: 절반 넘게 비면 표시하지 않는다
     // 입금과 출금처럼 둘 중 하나만 적는 열은 짝이 차 있으면 빈칸이 맞다
     const deb = cols.find((c) => concept(c.name) === "debit"), cre = cols.find((c) => concept(c.name) === "credit"); if (deb && cre) for (const o of out.rows) for (const [x, y] of [[deb, cre], [cre, deb]]) if (!o[x.c].text && o[y.c].text) o[x.c].flags = o[x.c].flags.filter((f) => f !== "empty");
-    for (const c of cols) if (assign.has(c.c)) { const e = out.rows.filter((r) => r[c.c].flags.includes("empty")).length; if (e === out.rows.length && !(c.type === "number" && /^(qty|price|amount)$/.test(concept(c.name) || ""))) out.rows.forEach((r) => (r[c.c].flags = r[c.c].flags.filter((f) => f !== "empty"))); }
+    for (const c of cols) if (assign.has(c.c)) { const e = out.rows.filter((r) => r[c.c].flags.includes("empty")).length; if ((e === out.rows.length || (e >= 5 && e >= out.rows.length * .7)) && !(c.type === "number" && /^(qty|price|amount)$/.test(concept(c.name) || ""))) out.rows.forEach((r) => (r[c.c].flags = r[c.c].flags.filter((f) => f !== "empty"))); }
     for (const c of cols) if (assign.has(c.c) && c.type !== "number" && c.type !== "date") {
       const v = out.rows.map((r) => r[c.c]).filter((x) => x.text), al = v.filter((x) => /\p{L}/u.test(x.text));
       if (v.length > 2 && al.length >= v.length * .6) { for (const x of v) if (/^[015]+$/.test(x.text)) { x.flags.push("low"); x.text = x.text.replace(/5/g, "S").replace(/0/g, "O").replace(/1/g, "L"); } }
@@ -242,6 +246,56 @@
     out.free = free.map((c) => c.text); out.table = table;
     check(out, desc, cols);
     return out;
+  }
+  // 한 칸에 글이 여러 줄인 표: 줄 간격이 좁은 묶음과 묶음 사이의 넓은 틈으로 행을, 글의 왼쪽 끝으로 열을 나눈다
+  const llenas = (t) => t.rows.reduce((s, r) => s + r.filter((c) => c && !c.unida).length, 0);
+  function leerBloques(rows, hh) {
+    if (rows.length < 12) return null; const gaps = rows.slice(1).map((r, i) => r.Y - rows[i].Y), s = gaps.slice().sort((a, b) => a - b), g0 = s[Math.floor(s.length * .3)], corte = 1.75 * g0, G = [[rows[0]]]; gaps.forEach((g, i) => (g > corte ? G.push([rows[i + 1]]) : G[G.length - 1].push(rows[i + 1])));
+    // 제목: 숫자가 거의 없는 칸이 5개 넘게 있고, 바로 아래에 묶음이 이어지는 줄
+    let hi = -1; rows.some((r, i) => { if (r.cells.length >= 5 && r.cells.filter((c) => !/\d/.test(c.text) && c.text.length < 26).length >= r.cells.length * .8 && r.cells.every((c) => c.R - c.L < 16 * hh)) { hi = i; return true; } return false; }); if (hi < 0) return null;
+    let H = rows[hi].cells, bl = G.map((g) => g.filter((r) => rows.indexOf(r) > hi)).filter((g) => g.length); if (bl.length < 4 || bl.filter((g) => g.length >= 2).length < bl.length * .7) return null;
+    // 제목 둘째 줄이 첫 묶음에 붙은 경우: 칸이 하나뿐인 앞줄을 뗀다
+    const extra = []; while (bl[0].length > 1 && bl[0][0].cells.length < Math.max(2, H.length * .25)) extra.push(...bl[0].shift().cells);
+    const lefts = bl.flatMap((g, i) => g.flatMap((r) => r.cells.map((c) => ({ x: c.L, i }))));
+    // 제목 글자를 읽지 못한 열: 묶음마다 같은 자리에서 시작하는 글이 있는데 그 위에 제목이 없다. 이름 없는 열로 둔다
+    { const nue = []; for (const p of lefts) { const v = lefts.filter((q) => Math.abs(q.x - p.x) < .45 * hh); if (new Set(v.map((q) => q.i)).size < bl.length * .7) continue; const x = median(v.map((q) => q.x)); if (!nue.some((n) => Math.abs(n.x - x) < 1.5 * hh)) nue.push({ x, R: median(bl.flatMap((g) => g.flatMap((r) => r.cells.filter((c) => Math.abs(c.L - x) < .6 * hh).map((c) => c.R)))) }); }
+      nue.sort((a, b) => a.x - b.x); const add = nue.filter((n, i) => n.x > H[0].R && !H.some((h) => h.R > n.x && h.L < (nue[i + 1]?.x ?? 1e9))); if (add.length && nue.length >= 4) H = H.concat(add.map((n) => ({ L: n.x, R: n.R, text: "", qs: [], b: null }))).sort((a, b) => a.L - b.L); }
+    const cen = H.map((c) => (c.L + c.R) / 2);
+    // 옆 칸과 한 상자로 붙은 열은 상자 안의 낱말 시작 자리로 찾는다
+    const dentro = bl.flatMap((g, i) => g.flatMap((r) => r.cells.flatMap((c) => c.b.chars.map((h, j, a) => (j && h.ch.trim() && (!a[j - 1].ch.trim() || /[가-힣]/.test(a[j - 1].ch) !== /[가-힣]/.test(h.ch)) ? { x: c.L + h.x * (c.R - c.L), i } : null)).filter(Boolean))));
+    const busca = (k, lefts) => {
+      const lo = k ? cen[k - 1] : -1e9, hiX = cen[k]; let best = null; for (const p of lefts) { if (p.x <= lo || p.x > hiX + hh * .3) continue; const cerca = lefts.filter((q) => Math.abs(q.x - p.x) < .45 * hh), n = new Set(cerca.map((q) => q.i)).size; if (!best || n > best.n) best = { x: median(cerca.map((q) => q.x)), n }; }
+      return best && best.n >= Math.max(2, bl.length * .3) ? best.x : null; }, borde = H.map((c, k) => { const x = busca(k, lefts); return x === null && k ? busca(k, dentro.concat(lefts).filter((p) => p.x > c.L - 2.5 * hh)) : x; });
+    borde.forEach((b, k) => { if (b === null) borde[k] = k ? Math.min(H[k].L, cen[k]) : -1e9; }); borde[0] = -1e9; if (borde.some((b, k) => k && b <= borde[k - 1])) return null;
+    const col = (x) => { let k = 0; while (k + 1 < borde.length && borde[k + 1] <= x + .7 * hh) k++; return k; };
+    const parte = (c) => { // 두 칸이 한 상자로 붙었으면 열 경계에서 가장 가까운 빈칸이나 글자 사이에서 자른다
+      const k = col(c.L), b = borde[k + 1]; if (b === undefined || c.R < b + .8 * hh || c.b.chars.length < 3) return [c]; const xs = c.b.chars, u = (b - c.L) / (c.R - c.L); let bi = -1, bd = 1e9;
+      for (let i = 1; i < xs.length; i++) { const esp = !xs[i - 1].ch.trim(), d = Math.abs(((xs[i].x + xs[i - 1].x) / 2 - u) * (c.R - c.L)) - (esp ? 1.2 * hh : 0) - (xs[i].x - xs[i - 1].x) * (c.R - c.L) * .5; if (d < bd) { bd = d; bi = i; } }
+      const x = part(c, 0, bi), y = part(c, bi, 999); return x && y ? [{ ...x, corte: true }, ...parte({ ...y, L: Math.max(y.L, b), corte: true })] : [c]; };
+    const used = H.concat(extra).map((c) => c.b).filter(Boolean), filas = bl.map((g) => { const f = H.map(() => []); for (const r of g) for (const c of r.cells) { used.push(c.b); for (const q of parte(c)) f[col(q.L)].push(q); } const out = f.map((a) => (a.length ? { ...join(a), cortada: a.some((q) => q.corte) } : null)); out.full = g[0]; return out; }).filter((f) => f.filter(Boolean).length >= Math.max(2, H.length * .3)); if (filas.length < 3) return null;
+    const lab = H.map((c) => c.text); for (const c of extra) { const k = H.map((h, i) => [Math.abs((c.L + c.R) / 2 - cen[i]), i]).sort((a, b) => a[0] - b[0])[0][1]; lab[k] += " " + c.text; }
+    return { cols: H.map((c, k) => { const v = filas.map((f) => f[k]).filter(Boolean); return { label: lab[k], L: borde[k], R: borde[k + 1] ?? c.R, n: v.length, num: 0, sample: v.slice(0, 2).map((x) => x.text) }; }), rows: filas, totals: [], used, bloques: true };
+  }
+  // 합쳐진 칸과 "위와 같음" 표시를 채운다
+  const IGUAL = /^(?:[VvㄴᄂLJ✓✔√〃"”']|\s|\.)+$/;
+  function rellena(t) {
+    const Y = t.rows.map((r) => r.full?.Y), R = t.rows.length; if (R < 3 || Y.some((y) => y === undefined)) return;
+    const pos = (y) => { let i = 0; while (i < R - 2 && Y[i + 1] < y) i++; return i + (y - Y[i]) / (Y[i + 1] - Y[i] || 1); };
+    t.cols.forEach((h, k) => {
+      const c = concept(h.label), num = /^(qty|price|amount|debit|credit|seq|tax|disc)$/.test(c || ""); if (num) return;
+      // 합쳐진 칸: 값이 자기 묶음의 한가운데에 있다. 첫 줄부터 끝 줄까지 묶음이 빈틈없이 이어질 때만 채운다
+      const V = t.rows.map((r) => r[k] && { cell: r[k], p: pos(r[k].Y) }).filter(Boolean).concat((t.sueltas || []).filter((x) => x.k === k).map((x) => ({ cell: x.cell, p: pos(x.Y) }))).sort((a, b) => a.p - b.p);
+      if (V.length >= 2 && V.length < R && V.some((v) => Math.abs(v.p - Math.floor(v.p) - .5) < .25)) {
+        let a = 0; const g = []; for (const v of V) { const f = 2 * v.p - a, b = Math.round(f); if (b < a || Math.abs(f - b) > .6) break; g.push([a, b, v.cell]); a = b + 1; }
+        if (g.length === V.length && a === R) { for (const [x, y, cell] of g) for (let i = x; i <= y; i++) t.rows[i][k] = { ...cell, unida: y > x }; h.n = R; return; }
+      }
+      // 체크 표시(손글씨에서는 V로 읽힌다)나 따옴표: 위 칸과 같다는 뜻이다
+      if (c === "size") return; const D = t.rows.map((r) => !!r[k] && IGUAL.test(r[k].text)); let n = D.filter(Boolean).length;
+      // 표시가 흐려 하나도 못 읽었을 때: 첫 줄에만 품명이나 색이 있고 아래가 모두 비었으면 같은 값으로 짐작하고 확인하게 한다
+      if (/^(desc|color)$/.test(c || "") && R >= 3 && t.rows[0][k] && t.rows.slice(1).every((r) => !r[k] || r[k].text.trim().length < 2)) { n = R; t.rows.slice(1).forEach((r, i) => { if (r[k]) D[i + 1] = true; }); }
+      if (n < 2 || D[0] || !t.rows[0][k] || !/\p{L}{3}/u.test(t.rows[0][k].text)) return;
+      let u = null; t.rows.forEach((r, i) => { if (r[k] && !D[i]) { u = r[k]; return; } if (u && (D[i] || n >= R * .5)) r[k] = { ...u, qs: r[k]?.qs || u.qs, guess: true }; }); h.n = t.rows.filter((r) => r[k]).length;
+    });
   }
   // 빈칸으로 남은 자리를 짐작해 그 부분만 다시 읽게 한다
   function wants(t, assign, boxes) {
@@ -260,7 +314,7 @@
     const used = [], H = rows[hi].cells.map((c) => ({ L: c.L, R: c.R, label: c.text, hL: c.L, hR: c.R, cells: [c] })); H.forEach((h) => used.push(h.cells[0].b));
     // 제목 상자 하나에 두 제목이 붙어 있으면 나눈다
     for (let i = 0; i < H.length; i++) {
-      const h = H[i], w = h.label.split(/\s+/); if (w.length < 2 || cols.some((c) => labelScore(h.label, c, mem) >= 1)) continue;
+      const h = H[i], w = h.label.split(/\s+/); if (w.length < 2 || /\ba cargo\b/i.test(h.label) || cols.some((c) => labelScore(h.label, c, mem) >= 1)) continue;
       for (let k = 1; k < w.length; k++) { const a = w.slice(0, k).join(" "), b = w.slice(k).join(" "), ca = concept(a), cb = concept(b); if (ca && cb && ca !== cb && !/^(unit|gross|net|no|p)$/.test(norm(a)) && !/^(unit|unitario|total|no|con|sin|incl|incluye|with|de|del)\b/.test(norm(b)) && !/\b(con|sin|incl|incluye|with|de|del)$/.test(norm(a))) { const at = h.cells[0].b.text.indexOf(b), x = part(h.cells[0], 0, at), y = part(h.cells[0], at, 999); if (x && y) { H.splice(i, 1, ...[x, y].map((c) => ({ L: c.L, R: c.R, hL: c.L, hR: c.R, label: c.text, cells: [c] }))); break; } } }
     }
     // 제목이 두 줄이면 아랫줄을 붙인다
@@ -289,7 +343,7 @@
     let junta = -1; // 한 줄에서라도 나뉘었으면 같은 표의 다른 줄도 같은 열에서 나눈다
     for (const again of [false, true]) for (const r of body) r.cells = r.cells.flatMap((c) => {
       const m = /^(\d[\d.,]*)\s+(?=\p{L})/u.exec(c.text) || /^((?:Q|\$|₩)?\s?\d[\d.,]*[.,]\d\d)\s*(?=\p{L}{3})/u.exec(c.text); if (!m) return [c]; const dinero = /[.,]\d\d$/.test(m[1]);
-      const i = H.findIndex((h, i) => H[i + 1] && (dinero ? /^(price|amount|tax|disc)$/ : /^(qty|seq|cartons|code)$/).test(concept(h.label) || "") && !/^(qty|price|amount|cartons|seq)$/.test(concept(H[i + 1].label) || "") && c.L < h.hR + (again && i === junta ? 2.5 * hh : 0) && c.R > H[i + 1].hL); if (i < 0 || (again && i !== junta)) return [c];
+      const i = H.findIndex((h, i) => H[i + 1] && (dinero ? /^(price|amount|tax|disc)$/ : /^(qty|seq|cartons|code)$/).test(concept(h.label) || "") && !/^(qty|price|amount|cartons|seq)$/.test(concept(H[i + 1].label) || "") && c.L < h.hR + (again && i === junta ? 2.5 * hh : 0) && (c.R > H[i + 1].hL || (concept(h.label) === "qty" && concept(H[i + 1].label) === "desc" && c.R > h.hR + hh))); if (i < 0 || (again && i !== junta)) return [c];
       if (r.cells.some((o) => o !== c && Math.min(o.R, H[i].hR) - Math.max(o.L, H[i].hL) > 0)) return [c];
       const at = c.b.text.indexOf(m[1].trim()) + m[1].trim().length, x = part(c, 0, at), y = part(c, at, 999); if (x && y) { junta = i; x.corte = true; } return x && y ? [x, y] : [c];
     });
@@ -299,21 +353,35 @@
       asg = body.map((r) => assignRow(pass ? splitWide(r.cells, H) : r.cells, H, hh, pass));
       H.forEach((h, i) => { const c = asg.map((a) => a[i]).filter(Boolean).flat(); if (c.length < 2) return; const L = c.map((x) => x.L), R = c.map((x) => x.R), sp = (a) => { const m = median(a); return median(a.map((v) => Math.abs(v - m))); }; h.al = sp(L) <= sp(R) ? "l" : "r"; h.L = h.al === "l" ? median(L) : Math.min(...R.map((x) => x)) - median(R.map((x, j) => x - L[j])); h.R = h.al === "r" ? median(R) : median(L) + median(R.map((x, j) => x - L[j])); h.wide = [Math.min(...L), Math.max(...R)]; h.ok = true; });
     }
-    const out = [];
+    // 사이즈 칸 여러 개에 걸쳐 쓴 메모("PENDIENTE")는 글이 시작되는 칸에 둔다
+    asg.forEach((a) => { for (let k = 1; k < a.length; k++) while (a[k]?.length === 1 && k > 0 && !a[k - 1] && TALLA.test(H[k].label) && TALLA.test(H[k - 1].label) && a[k][0].L < (H[k - 1].hR ?? H[k - 1].R)) { a[k - 1] = a[k]; a[k] = null; k--; } });
+    // 제목 하나 아래에 값이 여러 칸인 경우("TURNO A CARGO" 아래 K1, K2, K3): 어느 열에도 못 들어간 칸이 여러 줄에 나란히 있으면 왼쪽 열에 함께 넣는다. 말없이 버리지 않는다
+    const fuera = asg.flatMap((a, i) => { const d = new Set(a.flat().filter(Boolean).map((c) => c.b)); return (body[i].cells.some((c) => d.has(c.b)) ? body[i].cells : []).filter((c) => !d.has(c.b) && /[\p{L}\d]{2}/u.test(c.text) && c.b.conf > .8).map((c) => ({ c, i })); });
+    for (const { c, i } of fuera) { if (new Set(fuera.filter((o) => Math.abs((o.c.L + o.c.R - c.L - c.R) / 2) < 1.5 * hh).map((o) => o.i)).size < 2) continue; let k = -1; H.forEach((h, j) => { if (h.L < c.L) k = j; }); if (k < 0 || /^(qty|price|amount|seq|debit|credit|disc|tax|final|in|out)$/.test(concept(H[k].label) || "")) continue; const g = asg[i][k]; if (g && g[g.length - 1].R > c.L) continue; asg[i][k] = (g || []).concat(c).sort((x, y) => x.L - y.L); }
+    // 옆 열과 모양이 같은 기호("K7")가 앞 열에 붙었거나 남았으면 옆 열의 첫 값이다
+    for (let k = 0; k + 1 < H.length; k++) {
+      const v = asg.flatMap((a) => a[k + 1] || []); if (v.length < 3 || v.filter((c) => CODIGO.test(c.text.trim())).length < v.length * .8) continue;
+      asg.forEach((a, i) => { const mio = a[k] || [], ult = mio[mio.length - 1], d = new Set(a.flat().filter(Boolean).map((c) => c.b)); let m = null;
+        if (mio.length > 1 && CODIGO.test(ult.text.trim()) && ult.L - mio[mio.length - 2].R > hh) { m = ult; a[k] = mio.slice(0, -1); } else m = body[i].cells.find((c) => !d.has(c.b) && CODIGO.test(c.text.trim()) && (!ult || c.L > ult.R) && c.R < (a[k + 1]?.[0].L ?? H[k + 1].R));
+        if (m) a[k + 1] = [m, ...(a[k + 1] || [])]; });
+    }
+    const out = [], sueltas = [];
     asg.forEach((a, i) => {
       // 수량 칸이 비었는데 옆 칸이 "64 32"처럼 두 값이면 나눈다
       for (let k = 0; k + 1 < a.length; k++) if (!a[k] && a[k + 1]?.length === 1 && concept(H[k].label) === "qty") { const c = a[k + 1][0], m = /^(\d[\d.,]*)\s+(?=\S{1,6}$)/.exec(c.text); if (m && c.b.text === c.text) { const x = part(c, 0, m[1].length), y = part(c, m[1].length, 999); if (x && y) { a[k] = [x]; a[k + 1] = [y]; } } }
+      // "250 m | Hilo"에서 단위를 품명 칸에 적은 경우: 수량 칸에는 숫자만 둔다
+      for (let k = 0; k + 1 < a.length; k++) if (a[k]?.length > 1 && concept(H[k].label) === "qty" && concept(H[k + 1].label) === "desc" && /^\d[\d.,]*$/.test(a[k][0].text)) { const u = a[k].slice(1); if (u.every((c) => c.L > H[k].hR && !/\d/.test(c.text))) { a[k + 1] = u.concat(a[k + 1] || []); a[k] = [a[k][0]]; } }
       const n = a.filter(Boolean).length; if (!n) return;
       body[i].src.forEach((b) => used.push(b));
       const cells = a.map((g) => g && join(g));
       // 설명이 다음 줄로 넘어간 경우: 앞 행에 붙인다
       if (n === 1 && out.length && H.length > 2) { const k = a.findIndex(Boolean), p = out[out.length - 1]; if (p[k] && !/^\d/.test(cells[k].text) && p.filter(Boolean).length > 1 && body[i].Y - body[i - 1].Y < 1.35 * hh) { p[k] = join([p[k], cells[k]]); return; } }
-      if (n === 1 && H.length > 3) return; // 표 아래의 서명, 인사말 등
+      if (n === 1 && H.length > 3) { const k = a.findIndex(Boolean); sueltas.push({ k, cell: cells[k], Y: body[i].Y }); return; } // 표 아래의 서명, 인사말 등
       cells.full = body[i]; out.push(cells);
     });
     const tt = []; for (const r of totals) { if (r.cells.some((c) => NETO.test(c.text))) { r.cells.forEach((c) => used.push(c.b)); continue; } const a = assignRow(r.cells.filter((c) => /\d/.test(c.text)), H, hh, 3); r.cells.forEach((c) => used.push(c.b)); a.forEach((g, i) => { if (g) { const cell = join(g), v = readNumber(cell.text, null); if (v) tt.push({ i, v: v.v, cell }); } }); }
-    H.forEach((h, i) => { const c = out.map((r) => r[i]).filter(Boolean); h.n = c.length; h.num = c.length ? c.filter((x) => readNumber(x.text) && !/[a-z가-힣]{2}/i.test(x.text)).length / c.length : 0; h.sample = c.slice(0, 2).map((x) => x.text); });
-    return { cols: H, rows: out, totals: tt, used };
+    H.forEach((h, i) => { const c = out.map((r) => r[i]).filter(Boolean); h.n = c.length; h.dig = c.length ? c.filter((x) => /\d/.test(x.text)).length / c.length : 1; h.num = c.length ? c.filter((x) => readNumber(x.text) && !CODIGO.test(x.text.trim()) && !/[a-z가-힣]{2}/i.test(x.text)).length / c.length : 0; h.sample = c.slice(0, 2).map((x) => x.text); });
+    return { cols: H, rows: out, totals: tt, used, sueltas };
   }
   function splitWide(cells, H) {
     const out = [];
@@ -491,10 +559,12 @@
 
   // 표 밖에서 값 찾기: "Fecha: 15/09/2026", "FACTURA No. A-1" 등
   const EMPRESA = /\b(?:s\.?\s?a\.?|ltda?\.?|cia\.?|inc\.?|llc|corp\.?|co\.?(?:,?\s*ltd\.?)?|sdn\.?\s*bhd\.?|gmbh|trading|enterprise|restaurante?|supermercado|tienda|farmacia|ferreter[ií]a|librer[ií]a|importadora|distribuidora|industrias?|textiles?)(?=\W|$)|주식회사|㈜|\(주\)|상사|상회|마트|식당/iu, DIRECCION = /\b(?:zona|calle|avenida|av\.|calz|km\.?|lote|local|colonia|jalan|jln|street|st\.|road|rd\.|taman|lot)\b|^\W*(?:no\.?|#)?\s*\d+[-\s,]|\d{5}|^\(.*\)$|\b(?:tel|fax|reg)\b/i;
+  // 양식 자체의 날짜("Versión 3 / Actualizado: 15-08-2025")는 서류 날짜가 아니다
+  const FORMATO = /\b(?:actualizad[oa]|versi[oó]n|vigencia|revisi[oó]n|rev\.|updated|printed form)\b/i;
   function findField(col, free, rows, hh, mem) {
     const k = concept(col.name), order = mem.dateOrder;
     if (col.type === "date" || k === "date") {
-      const c = free.map((x) => (CORTADA.test(x.text) ? below(x, free, hh, col) : x)).map((x) => ({ x, d: findDate(x.text, order) })).filter((x) => x.d); if (!c.length) return null;
+      const c = free.filter((x) => !FORMATO.test(x.text)).map((x) => (CORTADA.test(x.text) ? below(x, free, hh, col) : x)).map((x) => ({ x, d: findDate(x.text, order) })).filter((x) => x.d); if (!c.length) return null;
       const lab = c.find(({ x }) => labelScore(x.text.replace(/[\d/.:-]+.*/, ""), col, mem) > .7) || c.find(({ x }) => /fecha|date|일자|날짜/i.test(x.text)) || c[0];
       return cut(lab.x, lab.x.text.search(/\d|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d/i));
     }
@@ -532,7 +602,7 @@
   const T = { num: .93, txt: .8 }, minP = (ch) => Math.min(1, ...ch.filter((c) => /[가-힣]/.test(c.ch)).map((c) => c.p));
   function value(col, cell, mem) {
     const raw = clean(cell.text, col), ch = cell.b.chars.filter((c) => c.ch.trim()), minD = Math.min(1, ...ch.filter((c) => /\d/.test(c.ch) || /\d/.test(c.alt || "")).map((c) => c.p)), o = { raw, text: raw, flags: [], qs: cell.qs, conf: cell.b.conf, chars: ch };
-    if (cell.guess) o.flags.push("guess");
+    if (cell.guess) o.flags.push("guess"); if (cell.cortada && !o.flags.includes("low")) o.flags.push("low");
     if (cell.b.gap || (cell.parts || []).some((x) => x.gap)) o.flags.push("gap");
     if (cell.b.again) o.flags.push("low");
     if (col.type === "date") { const d = findDate(raw, mem.dateOrder); if (!d) { o.flags.push("not_date"); return o; } o.text = d.iso; if (d.amb) o.flags.push("date_order"); if (minD < T.num) o.flags.push("low"); return o; }
@@ -556,6 +626,9 @@
     return o;
   }
   const clean = (t, col) => { t = t.normalize("NFKC").replace(/[×✕]/g, "x").replace(/[“”″]/g, '"').replace(/[‘’`´]/g, "'").replace(/[–—]/g, "-").trim(); return /^(docno|po|code|nit)$/.test(concept(col.name) || "") ? t.replace(/\s*-\s*/g, "-") : t; };
+  // 손글씨로 보이는 서류(글자 자신감의 가운데 값이 낮음)는 완벽하게 자신 있는 칸이 아니면 모두 확인하게 한다
+  const aMano = (t) => { const v = t.rows.flatMap((r) => r.filter((c) => c && !c.guess && /\p{L}{2}/u.test(c.text)).map((c) => c.b.conf)); return v.length >= 3 && median(v) < .975; };
+  const TALLA = /^(?:\d{0,2}X{0,4}[SL]|M|\d{1,3}(?:[.,\/]\d{1,2})?|[XSML]{1,4}[-\/][XSML]{1,4}|\d{1,2}T|OS|UN(?:ICA)?|[ÚU]NICA)$/i;
   const fmt = (v) => String(+(+v).toPrecision(14));
 
   // ---------- 검산 ----------
@@ -623,7 +696,7 @@
     const m = map(cajas, { columns: [], relations: [] }, {}), tab = m.table || (m.ficha && { cols: m.ficha.map((x) => ({ label: x.nombre.text, num: /^\s*(?:Q|\$|₩)\s*\d|^\d[\d,]*\.\d\d$/.test(x.valor.text) ? 1 : 0 })) }); if (!tab) return { columns: [], relations: [], keys: [] };
     const txt = cajas.map((b) => b.text).join(" "), L = /[가-힣]{2}/.test(txt) ? "ko" : /\b(invoice|date|quantity|description)\b/i.test(txt) && !/\b(fecha|cantidad|factura)\b/i.test(txt) ? "en" : "es";
     const extra = { es: ["Fecha", "No. documento", "Proveedor", "Orden"], en: ["Date", "Document No.", "Supplier", "PO No."], ko: ["날짜", "번호", "거래처", "오더번호"] }[L];
-    const heads = tab.cols.map((c, i) => ({ name: arregla(c.label).replace(/\s+/g, " ").replace(/[\s:：]+$/, "").trim() || sinNombre + " " + (i + 1), type: concept(c.label) === "date" ? "date" : (c.num >= .7 || /^(debit|credit|amount|price)$/.test(concept(c.label) || "")) && !/^(code|po|docno|size|nit|style)$/.test(concept(c.label) || "") ? "number" : "text", ti: i, lab: c.label })), usados = new Set(heads.map((h) => concept(h.name)));
+    const heads = tab.cols.map((c, i) => ({ name: arregla(c.label).replace(/\s+/g, " ").replace(/[\s:：]+$/, "").trim() || sinNombre + " " + (i + 1), type: concept(c.label) === "date" ? "date" : (c.num >= .7 || ((c.dig ?? 1) >= .3 && /^(debit|credit|amount|price)$/.test(concept(c.label) || ""))) && !/^(code|po|docno|size|nit|style)$/.test(concept(c.label) || "") ? "number" : "text", ti: i, lab: c.label })), usados = new Set(heads.map((h) => concept(h.name)));
     const fijos = [["date", "date"], ["docno", "text"], ["party", "text"], ["po", "text"]].map(([k, type], i) => ({ name: extra[i], type, k })).filter((x) => !usados.has(x.k));
     const nombres = new Set(), todo = fijos.concat(heads).map((x) => { let n = x.name, i = 2; while (nombres.has(n.toLowerCase())) n = x.name + " " + i++; nombres.add(n.toLowerCase()); return { ...x, name: n }; });
     const arma = (a) => ({ sheet: "Datos", headerRow: 1, columns: a.map((x, i) => ({ c: i + 1, name: x.name, type: x.type, ti: x.ti, lab: x.lab })), relations: [], keys: [], count: 0, nuevo: true });
