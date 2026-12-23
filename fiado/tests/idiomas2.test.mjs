@@ -177,6 +177,11 @@ en|mary 2 waters 15 kettles|Mary|1500|fio
 en|mary 2 waters 15:50|Mary|1550|fio
 en|mary paid $20.00|Mary|2000|pago
 en|mary paid 20 quid sales|Mary|2000|pago
+es|Kevin total cuetro cincuenta|Kevin|450|fio
+es|Kevin vino a pagr 20|Kevin|2000|pago
+es|Kevin abno 30 con 50|Kevin|3050|pago
+es|Kevin cuatro huevos total sis quetzales|Kevin|600|fio
+es|Kevin pavo 50|Kevin|5000|fio
 es|Kevin cuatro aguas y dos tortrix veintiséis quetzales|Kevin|2600|fio
 es|Don Chepe 3 cocas 21 y pagó 20|Don Chepe|100|fio
 es|Kevin pan 12 y dejó 20|Kevin|800|pago

@@ -60,3 +60,9 @@ test('frase del cierre: siempre un hecho cierto', () => {
   m('b', 'pago', 2000, 0); assert.equal(K.frase(db, t)[0], 'frMas');
   m('a', 'pago', 1000, 0); assert.deepEqual(K.frase(db, t), ['frCero', { n: 'Marta' }]);
 });
+
+test('apellido mal oído con dos clientes del mismo nombre: pregunta', () => {
+  const C = [{ id: 'a', nombre: 'Ana' }, { id: 'b', nombre: 'Ana Choc' }];
+  const r = entender('ana chic cubeta de huevos 95', C); assert.equal(r.cliente, null); assert.equal(r.opciones.length, 2);
+  assert.equal(entender('ana huevos 95', C).cliente.id, 'a'); assert.equal(entender('ana choc huevos 95', C).cliente.id, 'b');
+});
