@@ -49,11 +49,12 @@ const uni = (a, b) => { const l = dist(a, b) || 1; return [(b[0] - a[0]) / l, (b
 export function lineaDeCorte(lados) {
   const s = area(contorno(lados)) > 0 ? 1 : -1, nor = d => [d[1] * s, -d[0] * s];
   const off = lados.map(l => {
-    const P = l.p, n = P.length;
+    const P = l.p, n = P.length, U = l.m0 ? largo(P) * l.hasta : 0; let u = 0; // `m0`: margen más ancho al empezar, que baja hasta `m`
     return P.map((q, i) => {
+      if (i) u += dist(P[i - 1], q); const M = U && u < U ? l.m0 + (l.m - l.m0) * u / U : l.m;
       const d1 = i > 0 ? uni(P[i - 1], q) : uni(q, P[1]), d2 = i < n - 1 ? uni(q, P[i + 1]) : d1;
       const a = nor(d1), b = nor(d2); const m = [a[0] + b[0], a[1] + b[1]], c = 1 + a[0] * b[0] + a[1] * b[1];
-      return [q[0] + m[0] / c * l.m, q[1] + m[1] / c * l.m];
+      return [q[0] + m[0] / c * M, q[1] + m[1] / c * M];
     });
   });
   const res = off.map(o => [...o]);
@@ -82,7 +83,7 @@ export function lineaDeCorte(lados) {
     }
     if (hecho) continue;
     const c = cruceRectas(pa, da, pb, db);
-    if (c && dist(c, esq) < 3 * Math.max(A.m, B.m, 1) && (c[0] - pa[0]) * da[0] + (c[1] - pa[1]) * da[1] >= -0.01) { a[a.length - 1] = c; b[0] = c; }
+    if (c && dist(c, esq) < 3 * Math.max(A.m, B.m, B.m0 || 0, 1) && (c[0] - pa[0]) * da[0] + (c[1] - pa[1]) * da[1] >= -0.01) { a[a.length - 1] = c; b[0] = c; }
   }
   return sinRizos(contorno(res.map((p, i) => ({ p: [...p, ...extra[i]] }))));
 }

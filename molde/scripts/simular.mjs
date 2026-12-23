@@ -75,6 +75,7 @@ async function persona(b, P, R) {
     const conPiezas = await g.locator('[data-a=irImprimir]').count();
     if (conPiezas && P.imp) {
       await tocar('[data-a=irImprimir]'); if (est.papel !== P.papel) await tocar(`[data-a=papel][data-v=${P.papel}]`); await revisar('impresión');
+      if (await g.locator('[data-a=medirOtra].opcion').count()) await tocar('[data-a=medirOtra]'); // la línea de 10 cm no le midió bien
       if (await g.locator('[data-a=impPrueba]').count()) {
         const d = g.waitForEvent('download'); await tocar('[data-a=impPrueba]'); await d; await tocar('[data-a=aMedirPrueba]'); await revisar('medir prueba'); const un = P.un === 'in' ? 'in' : 'cm';
         for (const i of [0, 1]) { // lee la cinta con ±0.5 mm

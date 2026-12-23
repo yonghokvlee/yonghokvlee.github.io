@@ -13,7 +13,7 @@ const poli = (p, capa, cerrada) => [0, 'POLYLINE', 8, capa, 66, 1, 70, cerrada ?
 const texto = (s, x, y, capa = 15, h = 8) => [0, 'TEXT', 8, capa, 10, f(x), 20, f(-y), 30, '0.0', 40, h, 1, plano(s)];
 const punto = (q, capa) => [0, 'POINT', 8, capa, 10, f(q[0]), 20, f(-q[1]), 30, '0.0'];
 // tallas: [{ talla, r }]; nombre(id) da el nombre de la pieza en letras simples
-export function dxf(tallas, nombre, estilo) {
+export function dxf(tallas, nombre, estilo, base = tallas[0].talla) {
   const bloques = [], sitio = []; let y0 = 0;
   for (const { talla, r } of tallas) {
     let x0 = 0, alto = 0;
@@ -30,6 +30,6 @@ export function dxf(tallas, nombre, estilo) {
   }
   const capas = [['0', 7], ['1', 7], ['4', 3], ['7', 5], ['8', 6], ['13', 2], ['14', 1], ['15', 8]];
   const g = [0, 'SECTION', 2, 'HEADER', 9, '$ACADVER', 1, 'AC1009', 0, 'ENDSEC', 0, 'SECTION', 2, 'TABLES', 0, 'TABLE', 2, 'LTYPE', 70, 1, 0, 'LTYPE', 2, 'CONTINUOUS', 70, 0, 3, 'Solid line', 72, 65, 73, 0, 40, '0.0', 0, 'ENDTAB', 0, 'TABLE', 2, 'LAYER', 70, capas.length, ...capas.flatMap(([n, c]) => [0, 'LAYER', 2, n, 70, 0, 62, c, 6, 'CONTINUOUS']), 0, 'ENDTAB', 0, 'ENDSEC', 0, 'SECTION', 2, 'BLOCKS', ...bloques.flat(), 0, 'ENDSEC', 0, 'SECTION', 2, 'ENTITIES', ...sitio.flat(),
-    ...['ASTM/D6673', 'Units: METRIC', `Style Name: ${estilo}`, `Sample Size: ${tallas[0].talla}`].flatMap((s, i) => texto(s, 0, -30 - i * 14, 1, 10)), 0, 'ENDSEC', 0, 'EOF'];
+    ...['ASTM/D6673', 'Units: METRIC', `Style Name: ${estilo}`, `Sample Size: ${base}`].flatMap((s, i) => texto(s, 0, -30 - i * 14, 1, 10)), 0, 'ENDSEC', 0, 'EOF'];
   const L = []; for (let i = 0; i < g.length; i += 2) L.push(String(g[i]).padStart(3), String(g[i + 1])); return new TextEncoder().encode(L.join('\r\n') + '\r\n');
 }

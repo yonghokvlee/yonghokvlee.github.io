@@ -250,7 +250,7 @@ export const PRENDAS = {
         let pin = Math.min(pmax, dif - s - inc); if (pin < 8) pin = 0;
         const x = resolver(v => Math.hypot(v - s, sb) - pin - meta, s + meta * 0.6, q + 60), W = [x, -sb], K = [q, D * 0.6], P = [q + c, D + baja];
         const tiroC = [W, ...curva(K, [q + (K[0] - W[0]) * 0.22, D * 0.6 + (D * 0.4 + baja) * 0.62], [q + c * 0.35, D + baja], P)], ent = entre(P, [t + h, l]);
-        const p = pieza(id, [L(recta([s, 0], W), MC, 'cintura'), L(tiroC, MC, 'tiro'), L(ent, MC, 'entrepierna'), L(recta([t + h, l], [t, l]), 40, 'ruedo', true), L(inverso(cost), MC, 'costado')], { copias: 2, hilo: [[t + h * 0.26, D * 0.75], [t + h * 0.26, l - 60]], piquetes: [K], cinturaNeta: Math.hypot(x - s, sb) - pin });
+        const p = pieza(id, [L(recta([s, 0], W), MC, 'cintura'), { ...L(tiroC, MC, 'tiro'), ...(id === 'trasero' && !nino && MC ? { m0: MC + 20, hasta: 0.45 } : {}) }, L(ent, MC, 'entrepierna'), L(recta([t + h, l], [t, l]), 40, 'ruedo', true), L(inverso(cost), MC, 'costado')], { copias: 2, hilo: [[t + h * 0.26, D * 0.75], [t + h * 0.26, l - 60]], piquetes: [K], cinturaNeta: Math.hypot(x - s, sb) - pin });
         const en = z => [s + (x - s) * z, -sb * z], ray = t + h / 2;
         if (pin) { const L0 = Math.hypot(x - s, sb), k = id === 'delantero' ? Math.min(0.62, Math.max(0.4, (ray - s) / (x - s))) : 0.5, a = en(k - pin / 2 / L0), b = en(k + pin / 2 / L0), pr = (id === 'delantero' ? 0.4 : 0.62) * m.tiro * (nino ? 0.8 : 1) * 0.8; p.marcas.push({ t: 'pinza', p: [a, [(a[0] + b[0]) / 2 + (id === 'delantero' ? 0 : -sb * 0.12), (a[1] + b[1]) / 2 + pr], b], v: pin }); }
         p.marcas.push({ t: 'raya', p: [[ray, D * 0.75 + 40], [ray, l]] });
@@ -275,11 +275,15 @@ export const PRENDAS = {
       const pin = B.marcas.find(k => k.t === 'pinza'), BW = B.lados[0].p, u = [(BW[1][0] - BW[0][0]) / dist(...BW), (BW[1][1] - BW[0][1]) / dist(...BW)], aw = nino ? 90 : 135, baja = pin ? Math.max(...pin.p.map(q => q[1])) : m.tiro * 0.32, c0 = pin ? pin.p[1] : [(BW[0][0] + BW[1][0]) / 2, baja], pt = (x, y) => [c0[0] + u[0] * x - u[1] * y, c0[1] + u[1] * x + u[0] * y];
       B.marcas.push({ t: 'bolsa', p: [pt(-aw / 2, 0), pt(aw / 2, 0), pt(aw / 2, 12), pt(-aw / 2, 12)] }, { t: 'corteVivo', p: [pt(-aw / 2, 6), pt(aw / 2, 6)] });
       for (const p of [F, B]) for (const n of ['costado', 'entrepierna']) { const c = p.lados.find(z => z.n === n).p; p.piquetes.push(xl(c, yr)); }
-      B.piquetes.push(xl(B.lados[4].p, by)); atras.piquetes.push(Q, [bx, 0]);
+      B.piquetes.push(xl(B.lados[4].p, by)); atras.piquetes.push(Q, [bx, 0]); vista.piquetes.push(Q, [bx, 0]);
+      const medio = [(Q[0] + bx) / 2, Q[1] / 2]; F.piquetes.push(medio); adel.piquetes.push(medio); // para montar la bolsa en su lugar
+      for (const p of [vista, atras, adel, brag]) p.sobre = 'delantero';
       const piezas = [F, B, vista, atras, adel, brag], largoP = 2 * (F0.cinturaNeta + B.cinturaNeta);
-      if (o.forro === 'rodilla') { const yk = yr + 50, fc = corta(cost, yk, false), fe = corta(entF.p, yk, false); piezas.push(pieza('forroDelantero', [L(recta([s, 0], W), MC, 'cintura'), tir, L(fe, MC, 'entrepierna'), L([fe[fe.length - 1], fc[fc.length - 1]], 0, 'ruedo'), L(inverso(fc), MC, 'costado')], { copias: 2, hilo: [[F0.hilo[0][0], D * 0.5], [F0.hilo[0][0], yk - 40]] })); }
+      if (o.forro === 'rodilla') { const yk = yr + 50, fc = corta(cost, yk, false), fe = corta(entF.p, yk, false); piezas.push(pieza('forroDelantero', [L(recta([s, 0], W), MC, 'cintura'), tir, L(fe, MC, 'entrepierna'), L([fe[fe.length - 1], fc[fc.length - 1]], 0, 'ruedo'), L(inverso(fc), MC, 'costado')], { copias: 2, hilo: [[F0.hilo[0][0], D * 0.5], [F0.hilo[0][0], yk - 40]] })); piezas[piezas.length - 1].sobre = 'delantero'; }
       const tb = nino ? 5 : 7;
-      return { piezas, rects: [{ ...rect('pretina', largoP + 40 + 2 * MC, 2 * (nino ? 30 : 38) + 2 * MC, 1), sigue: ['cintura', 2], doblada: true, cruces: [F0.cinturaNeta, F0.cinturaNeta + B.cinturaNeta, F0.cinturaNeta + 2 * B.cinturaNeta, largoP] }, rect('tapaBragueta', 2 * zw + 2 * MC, zip + 30, 1), rect('vivo', aw + 40, 60, 4), rect('bolsaTrasera', aw + 40, 2 * (nino ? 120 : 165) + 2 * MC, 2), rect('trabas', tb * (nino ? 65 : 85), 30, 1)], extra: [{ t: 'cierre', v: zip }, { t: 'boton1', v: 1 }, { t: 'entretela', v: 0 }, { t: 'forroTela', v: 0 }], enCadera: 2 * (Fq + Bq), esquina: [...inverso(sup), [bx, 0]], largoSup, linea: { s, bx, by, zip, tb } };
+      return { piezas, rects: [nino ? { ...rect('pretina', largoP + 40 + 2 * MC, 60 + 2 * MC, 1), sigue: ['cintura', 2], doblada: true, cruces: [0, F0.cinturaNeta, F0.cinturaNeta + B.cinturaNeta, F0.cinturaNeta + 2 * B.cinturaNeta, largoP], letras: ['cAdelante', 'cCostado', 'cAtras', 'cCostado', 'cAdelante'] }
+        // de adulto va en dos mitades: la costura de atrás se puede soltar si la persona engorda
+        : { ...rect('pretina', largoP / 2 + 40 + 2 * MC + 20, 76 + 2 * MC, 2), sigue: ['cintura', 1], doblada: true, cruces: [40, 40 + F0.cinturaNeta, 40 + largoP / 2], letras: ['cAdelante', 'cCostado', 'cAtras'] }, rect('tapaBragueta', 2 * zw + 2 * MC, zip + 30, 1), rect('vivo', aw + 40, 60, 4), rect('bolsaTrasera', aw + 40, 2 * (nino ? 120 : 165) + 2 * MC, 2), rect('trabas', tb * (nino ? 65 : 85), 30, 1)], extra: [{ t: 'cierre', v: zip }, { t: 'boton1', v: 1 }, { t: 'entretela', v: 0 }, { t: 'forroTela', v: 0 }], enCadera: 2 * (Fq + Bq), esquina: [...inverso(sup), [bx, 0]], largoSup, linea: { s, bx, by, zip, tb } };
     },
   },
   paletones: {
@@ -381,6 +385,12 @@ export const conRegla = q => !EN_HOJA.includes(q.id);
 export function rectPieza(q, mc) {
   const m = Math.min(mc, q.h / 4, q.w / 4), a = [m, m], b = [q.w - m, m], c = [q.w - m, q.h - m], d = [m, q.h - m];
   const p = pieza(q.id, [L([a, b], m, 'arriba'), L([b, c], m, 'orilla'), L([c, d], m, 'abajo'), L([d, a], m, 'orilla')], { copias: q.copias, hilo: q.w > q.h ? [[q.w * 0.3, q.h / 2], [q.w * 0.7, q.h / 2]] : [[q.w / 2, q.h * 0.25], [q.w / 2, q.h * 0.75]] });
-  p.piquetes = (q.cruces || []).map(x => [m + x, m]); if (q.doblada) p.marcas.push({ t: 'raya', p: [[m, q.h / 2], [q.w - m, q.h / 2]] }); return p;
+  p.piquetes = (q.cruces || []).map(x => [m + x, m]); p.letras = (q.letras || []).map((t, i) => ({ q: [m + q.cruces[i], m], t })); if (q.doblada) p.marcas.push({ t: 'raya', p: [[m, q.h / 2], [q.w - m, q.h / 2]] }); return p;
 }
-export const enPapel = (r, todas) => !r.piezas.length ? [] : [...r.piezas, ...r.rects.filter(q => todas ? q.id !== 'telaPaletones' : !conRegla(q)).map(q => rectPieza(q, r.mc || 10))];
+// Regla de papel para marcar los paletones: se corre sobre la tela de uno en uno
+function guiaPaletones({ vis, fondo, paso }) {
+  const k = Math.max(1, Math.floor(236 / paso)), w = k * paso, h = 150, p = pieza('guiaPaletones', [L([[0, 0], [w, 0]], 0, 'arriba'), L([[w, 0], [w, h]], 0, 'orilla'), L([[w, h], [0, h]], 0, 'abajo'), L([[0, h], [0, 0]], 0, 'orilla')], { copias: 1, hilo: [[vis * 0.5, 42], [vis * 0.5, h - 14]] });
+  for (let i = 1; i <= k; i++) { const d = i * paso, a = d - 2 * fondo; if (i < k) p.marcas.push({ t: 'doble', p: [[d, 0], [d, h]] }); p.marcas.push({ t: 'hasta', p: [[a, 0], [a, h]] }, { t: 'flecha', p: [[d - 3, h * 0.55], [a + 3, h * 0.55]] }); }
+  p.letras = Array.from({ length: k }, (_, i) => [{ q: [i * paso + vis + 2 * fondo * 0.5, h * 0.55 - 17], t: 'palDoble' }, { q: [i * paso + vis + 2 * fondo * 0.5, h * 0.55], t: 'palHasta' }]).flat(); return p;
+}
+export const enPapel = (r, todas) => r.pal ? [guiaPaletones(r.pal)] : !r.piezas.length ? [] : [...r.piezas, ...r.rects.filter(q => todas ? q.id !== 'telaPaletones' : !conRegla(q)).map(q => rectPieza(q, r.mc || 10))];

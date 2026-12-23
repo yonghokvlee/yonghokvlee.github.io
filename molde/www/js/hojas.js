@@ -64,8 +64,9 @@ export function juntar(tallas) {
 export function leyenda(D, tallas, x, y) { tallas.forEach((s, i) => { D.linea([[x + i * 42, y], [x + i * 42 + 20, y]], { g: 0.8, tr: TRAZOS[i] }); D.texto(s, x + i * 42 + 22, y + 1.6, 4.5, { negrita: true }); }); }
 // El punto del contorno más cercano a `q`, con la dirección hacia adentro
 function orilla(P, q) { let m = null; const s = area(P) > 0 ? 1 : -1; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], d = [b[0] - a[0], b[1] - a[1]], l = d[0] ** 2 + d[1] ** 2; if (l < 1e-6) continue; const k = Math.max(0, Math.min(1, ((q[0] - a[0]) * d[0] + (q[1] - a[1]) * d[1]) / l)), e = [a[0] + d[0] * k, a[1] + d[1] * k], D = Math.hypot(e[0] - q[0], e[1] - q[1]); if (!m || D < m.D) m = { D, e, n: [-d[1] * s / Math.sqrt(l), d[0] * s / Math.sqrt(l)] }; } return [...m.e, m.n]; }
-function dibujarPieza(D, l, T, info) {
+function dibujarPieza(D, l, T, info, cel) {
   const mv = mover(l), p = l.p, M = a => a.map(mv);
+  const fle = (a, b) => { const an = Math.atan2(b[1] - a[1], b[0] - a[0]); for (const k of [2.7, -2.7]) D.linea([b, [b[0] + 5 * Math.cos(an + k), b[1] + 5 * Math.sin(an + k)]], { g: 0.5 }); };
   if (p.capas) p.capas.forEach((c, i) => {
     D.linea(M(c.corte), { g: 0.8, tr: TRAZOS[i], cerrar: true });
     const e = c.corte.reduce((a, q) => q[0] * 0.6 + q[1] > a[0] * 0.6 + a[1] ? q : a), [x, y] = mv([e[0] - 14, e[1] - 2.5]); D.texto(c.talla, x, y, 4.5, { negrita: true, centro: true });
@@ -73,21 +74,24 @@ function dibujarPieza(D, l, T, info) {
   else { D.linea(M(p.corte), { g: 0.9, cerrar: true }); D.linea(M(p.costura), { g: 0.35, tr: [4, 2.5], gris: 0.35, cerrar: true }); }
   for (const k of p.capas ? p.capas.flatMap((c, i) => c.marcas.filter(k => !i || k.t !== 'raya').map(k => ({ ...k, i }))) : p.marcas) {
     if (k.t === 'boton') { const [q] = M(k.p); D.circulo(q[0], q[1], 3).linea([[q[0] - 3, q[1]], [q[0] + 3, q[1]]], { g: 0.3 }).linea([[q[0], q[1] - 3], [q[0], q[1] + 3]], { g: 0.3 }); }
-    else D.linea(M(k.p), { g: 0.4, tr: k.i !== undefined ? TRAZOS[k.i] : k.t === 'pinza' ? null : [2, 2], cerrar: k.t === 'bolsa' });
+    else if (k.t === 'flecha') { const [a, b] = M(k.p); D.linea([a, b], { g: 0.7 }); fle(a, b); }
+    else D.linea(M(k.p), { g: k.t === 'doble' ? 0.9 : 0.4, tr: k.t === 'doble' ? null : k.i !== undefined ? TRAZOS[k.i] : k.t === 'pinza' ? null : [2, 2], cerrar: k.t === 'bolsa' });
   }
   // piquete: rayita en la línea de corte, frente a su cruz en la de coser
   for (const c of p.capas || [p]) for (const q of c.piquetes) {
     const [x, y] = mv(q); if (!p.capas) D.linea([[x - 3, y], [x + 3, y]], { g: 0.5 }).linea([[x, y - 3], [x, y + 3]], { g: 0.5 });
     const e = orilla(c.corte, q), d = Math.hypot(e[0] - q[0], e[1] - q[1]); if (d < 45) { const n = d > 1 ? [(q[0] - e[0]) / d, (q[1] - e[1]) / d] : e[2]; D.linea(M([e.slice(0, 2), [e[0] + n[0] * 6, e[1] + n[1] * 6]]), { g: 1 }); }
   }
-  const fle = (a, b) => { const an = Math.atan2(b[1] - a[1], b[0] - a[0]); for (const k of [2.7, -2.7]) D.linea([b, [b[0] + 5 * Math.cos(an + k), b[1] + 5 * Math.sin(an + k)]], { g: 0.5 }); };
+  for (const { q, t } of p.letras || []) { const [x, y] = mv([q[0], q[1] + 9]), s = T.t(t); D.texto(s, x, y, 3.6, { centro: true, ang: l.g ? Math.PI / 2 : 0 }); }
   const [h0, h1] = M(p.hilo); D.linea([h0, h1], { g: 0.5 }); fle(h0, h1); fle(h1, h0);
   // Rótulo junto al hilo, siempre dentro de la pieza
   let an = Math.atan2(h1[1] - h0[1], h1[0] - h0[0]); if (Math.abs(an) > Math.PI / 2 + 0.01) an += Math.PI;
   const len = Math.hypot(h1[0] - h0[0], h1[1] - h0[1]);
-  const lin = [T.pieza(p.id), `${T.t('cortar')} ${p.copias}${p.doblez ? ' · ' + T.t('enDoblez') : ''}`, info].filter(Boolean);
+  const lin = [T.pieza(p.id), `${T.t('cortar')} ${p.copias}${p.doblez ? ' · ' + T.t('enDoblez') : ''}`, info].filter(Boolean); if (Math.min(p.caja.w, p.caja.h) < 45) { lin.splice(0, lin.length, lin.slice(0, 2).join(' · ')); tam = Math.min(tam, 3.4); } // en una tira angosta, todo en un renglón
   let tam = Math.min(7, len / 6); for (const s of lin) tam = Math.min(tam, tam * Math.max(len, 60) * 0.94 / Math.max(D.d.ancho(s, tam, true), 1)); tam = Math.max(2.6, tam);
-  const m = [(h0[0] + h1[0]) / 2, (h0[1] + h1[1]) / 2], n = [-Math.sin(an), Math.cos(an)];
+  // el rótulo se corre a lo largo del hilo para caer completo en una sola hoja
+  const n = [-Math.sin(an), Math.cos(an)], lg = Math.max(...lin.map((s, i) => D.d.ancho(s, i ? tam * 0.8 : tam, !i))) / 2 + 2, en = k => [h0[0] + (h1[0] - h0[0]) * k, h0[1] + (h1[1] - h0[1]) * k], junto = q => { const e = [-lg, lg].flatMap(a => [-tam * 1.5, tam * 3].map(b => [q[0] + Math.cos(an) * a + n[0] * b, q[1] + Math.sin(an) * a + n[1] * b])); return [0, 1].every(j => { const v = e.map(z => Math.floor(z[j] / cel[j])); return v.every(x => x === v[0]); }); };
+  let m = en(0.5); if (cel) for (const d of [0, 0.06, -0.06, 0.12, -0.12, 0.18, -0.18, 0.24, -0.24, 0.3, -0.3]) if (junto(en(0.5 + d))) { m = en(0.5 + d); break; }
   lin.forEach((s, i) => { const k = i === 0 ? -tam * 0.45 : tam * (0.55 + i * 0.95); D.texto(s, m[0] + n[0] * k, m[1] + n[1] * k, i ? tam * 0.8 : tam, { negrita: !i, centro: true, ang: an }); });
   if (p.doblez) {
     const d = p.lados.find(k => k.n === 'doblez').p, a = mv(d[0]), b = mv(d[d.length - 1]), A = Math.atan2(b[1] - a[1], b[0] - a[0]), c = caja(M(p.corte)), cen = [(c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2];
@@ -123,7 +127,7 @@ export function pdfMolde(r, papel, s, T, datos, letras) {
       y += 3; const k = Math.min(1 / 4, A * 0.55 / R.w, 88 / R.h), x0 = MARGEN; const tope = y;
       for (const c of R.hojas) { const X = x0 + c[1] * R.tw * k, Y = y + c[0] * R.th * k; D.linea([[X, Y], [X + R.tw * k, Y], [X + R.tw * k, Y + R.th * k], [X, Y + R.th * k]], { g: 0.4, gris: 0.45, cerrar: true }); }
       for (const l of R.lugares) D.linea(l.p.corte.map(mover(l)).map(q => [x0 + q[0] * k, y + q[1] * k]), { g: 0.8, cerrar: true });
-      for (const c of R.hojas) D.texto(nombreHoja(c), x0 + (c[1] + 0.5) * R.tw * k, y + (c[0] + 0.5) * R.th * k + 2, Math.min(6, R.tw * k * 0.3), { negrita: true, centro: true });
+      for (const c of R.hojas) { const X = x0 + (c[1] + 0.5) * R.tw * k, Y = y + (c[0] + 0.5) * R.th * k, t = Math.min(6, R.tw * k * 0.3), a = t * 0.85, b = t * 0.62; D.linea([[X - a, Y - b], [X + a, Y - b], [X + a, Y + b], [X - a, Y + b]], { g: 0, relleno: 1 }); D.texto(nombreHoja(c), X, Y + t * 0.35, t, { negrita: true, centro: true }); }
       let yy = y + 4; const xt = x0 + R.C * R.tw * k + 8;
       for (const t of [T.t('pegar1'), T.t('pegar2'), T.t('pegar3')]) { for (const l of partir(doc, t, 4, MARGEN + A - xt)) { D.texto(l, xt, yy, 4); yy += 5.6; } yy += 2; }
       // comprobación de 10 cm ya corregida
@@ -133,7 +137,7 @@ export function pdfMolde(r, papel, s, T, datos, letras) {
     } else y += 5;
     // la letra se achica lo necesario para que quepan todos los pasos
     const alto = z => datos.bloques.reduce((h, [, ls]) => h + z * 2.7 + ls.reduce((q, x) => q + partir(doc, x, z, A - 5).length * z * 1.4, 0), 0);
-    const z = [4, 3.7, 3.4, 3.1, 2.8].find(z => y + alto(z) <= g.H - MARGEN) || 2.6;
+    const z = [4.6, 4.3, 4, 3.7, 3.4, 3.1, 2.8].find(z => y + alto(z) <= g.H - MARGEN) || 2.6;
     for (const [tit, ls] of datos.bloques) {
       D.texto(tit, MARGEN, y, z * 1.25, { negrita: true }); y += z * 1.7;
       for (const x of ls) { D.texto('-', MARGEN, y, z); for (const l of partir(doc, x, z, A - 5)) { D.texto(l, MARGEN + 4, y, z); y += z * 1.4; } } y += z;
@@ -141,7 +145,7 @@ export function pdfMolde(r, papel, s, T, datos, letras) {
     cerrar(doc, g, []);
   }
   if (n) {
-    const F = doc.dibujo(); R.lugares.forEach(l => dibujarPieza(F, l, T, datos.info));
+    const F = doc.dibujo(); R.lugares.forEach(l => dibujarPieza(F, l, T, datos.info, [R.tw, R.th]));
     const X = doc.forma(F, -5, -5, R.w + 5, R.h + 5);
     R.hojas.forEach((c, i) => {
       const g = nuevaPagina(doc, papel), D = g.D, ex = 1 / s[0], ey = 1 / s[1], hay = (f, k) => R.hojas.some(q => q[0] === f && q[1] === k);
