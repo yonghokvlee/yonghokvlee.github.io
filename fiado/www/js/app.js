@@ -51,7 +51,6 @@ const IC = {
 const cuando = x => { const d = Math.round((K.hoy0() - K.hoy0(new Date(x))) / K.DIA); return d <= 0 ? t('hoy') : d === 1 ? t('ayer') : t('dias', { n: d }); };
 function pintar() {
   document.documentElement.lang = db.idioma;
-  if (!db.listo) return inicio();
   const r = K.resumen(db), S = K.saldos(db), toca = K.tocaHoy(db);
   const ult = {}; for (const m of db.movs) if (!m.anulado) ult[m.cid] = Math.max(ult[m.cid] || 0, m.t);
   $('#app').innerHTML = `<header><div class="cab"><span>${e(db.tienda || '¡Apúntemelo!')}</span>
@@ -89,10 +88,6 @@ function lista(S, ult) {
   caja.innerHTML = `<h2 class="rot">${et('clientes')}</h2>` + (L.length ? `<ul class="hoja">${L.slice(0, topeLista).map(c => { const s = S[c.id] || 0; return `<li><button data-a="cli" data-i="${e(c.id)}"><span><span class="nom">${e(c.nombre)}</span><span class="sub">${ult[c.id] ? e(cuando(ult[c.id])) : ''}</span></span><span class="mon rot ${s > 0 ? 'rojo' : 'verde'}">${s === 0 ? et('alDia') : s > 0 ? Q(s) : `${Q(-s)} ${et('aFavor')}`}</span></button></li>`; }).join('')}</ul>${L.length > topeLista ? `<button class="bt g" style="margin-top:10px" data-a="mas">${et('ver')}</button>` : ''}` : `<p>${et('nada')}</p>`);
 }
 
-function inicio() {
-  $('#app').innerHTML = `<form class="ini" id="ini"><img src="icono.svg" alt=""><h1 class="rot">¡Apúntemelo!</h1><p>${et('bienvenida')}</p><label class="campo">${et('tienda')}<input id="tn" autocomplete="off" maxlength="40" placeholder="Tienda Rosita" value="${e(db.tienda)}"></label><button class="bt m">${et('empezar')}</button><div class="fich leng">${idiomas()}</div></form>`;
-  $('#ini').onsubmit = ev => { ev.preventDefault(); db.tienda = $('#tn').value.trim(); db.listo = true; guardar(); pintar(); };
-}
 const idiomas = () => Object.entries(IDIOMAS).map(([k, v]) => `<button type="button" class="${k === db.idioma ? 'si' : ''}" data-a="idioma" data-i="${k}">${v}</button>`).join('');
 
 // ---------- apuntar ----------
@@ -129,12 +124,13 @@ function confirmar(r) {
 function crear(nombre, x = {}) { const c = { id: K.id(), nombre: nombre.trim().slice(0, 60), tel: '', paga: 'quincena', ...x }; db.clientes.push(c); return c; }
 function apuntar(c, tipo, centavos, nota, nuevoCli) {
   const m = { id: K.id(), cid: c.id, tipo, c: centavos, nota: (nota || '').slice(0, 80), t: Date.now() };
+  const tras = tipo === 'pago' && c.aviso && Date.now() - c.aviso < 10 * K.DIA; if (tras) m.tras = true;
   db.movs.push(m);
   const antes = { promesa: c.promesa, avisos: c.avisos };
   if (tipo === 'pago') { c.avisos = 0; delete c.promesa; }
   guardar(); filtro = ''; navigator.vibrate?.(30); cerrarTodo(); pintar();
   const s = K.saldo(db, c.id);
-  decir(`<b>${e(c.nombre)}</b>: ${tipo === 'fio' ? et('fio') : et('pagoB')} ${K.dinero(centavos)}. ${s > 0 ? et('quedan', { q: K.dinero(s) }) : et('enCero')}`, [
+  decir(`<b>${e(c.nombre)}</b>: ${tipo === 'fio' ? et('fio') : et('pagoB')} ${K.dinero(centavos)}. ${s > 0 ? et('quedan', { q: K.dinero(s) }) : et('enCero')}${tras ? `<br><b class="tras">${et('tras')}</b>` : ''}`, [
     [t('deshacer'), () => { db.movs = db.movs.filter(x => x !== m); Object.assign(c, antes); if (nuevoCli && !db.movs.some(x => x.cid === c.id)) db.clientes = db.clientes.filter(x => x !== c); guardar(); pintar(); decir(et('deshecho')); }],
     ...(tipo === 'pago' ? [[t('recibo'), () => abrir({ v: 'msj', i: c.id, cual: 'recibo' })]] : [])], 7000);
 }
@@ -187,7 +183,7 @@ const V = {
     const c = cl(P.i); P.txt ??= K.mensaje(db, c, P.cual); const tono = P.cual ?? Math.min(c.avisos || 0, 2);
     return cab(e(c.nombre)) + (typeof tono === 'number' ? `<div class="fich">${[0, 1, 2].map(n => `<button data-a="tono" data-i="${n}" class="${n === tono ? 'si' : ''}">${et('tono' + n)}</button>`).join('')}</div>` : '')
       + `<textarea class="msj" id="mt" lang="es" aria-label="WhatsApp">${e(P.txt)}</textarea>` + (K.telefono(c.tel) ? '' : `<label class="campo">${et('faltaTel')}<input id="mn" type="tel" inputmode="tel" placeholder="5555 1234" autocomplete="off"></label>`)
-      + `<button class="bt v" style="margin-top:12px" data-a="mandar">${IC.wa}${et('abrirW')}</button><p class="sub" style="white-space:normal">${et('nota')}</p>`;
+      + (db.tienda ? '' : `<label class="campo">${et('faltaTienda')}<input id="mti" autocomplete="off" maxlength="40" placeholder="Tienda Rosita"></label>`) + `<button class="bt v" style="margin-top:12px" data-a="mandar">${IC.wa}${et('abrirW')}</button><p class="sub" style="white-space:normal">${et('nota')}</p>`;
   },
   pasar() {
     return cab(et('pasar')) + (P.foto ? `<img class="foto" src="${e(P.foto)}" alt="">` : `<p style="margin:0 0 10px">${et('pasarS')}</p>`)
@@ -203,7 +199,7 @@ const V = {
   cierre() {
     const r = K.resumen(db), m = K.tocaHoy(db, Date.now() + K.DIA).length;
     const ra = (Math.round((K.hoy0() - K.hoy0(new Date(db.cerrado || 0))) / K.DIA) <= 2 ? db.racha || 0 : 0) + ((db.cerrado || 0) < K.hoy0() ? 1 : 0);
-    return cab(et('hoyT')) + `<div class="racha"><b class="rot">${ra}</b><span>${ra > 1 ? et('racha', { n: ra }) : et('racha1')}</span></div><ul class="hoja cuenta">${[[t('fiado'), Q(r.fio), 'rojo'], [t('cobrado'), Q(r.cobro), 'verde'], [t('leDeben'), Q(r.total), '']].map(([a, b, c]) => `<li><span>${e(a)}</span><span class="mon rot ${c}">${b}</span></li>`).join('')}</ul>${m ? `<p><b>${et('manana', { n: m })}</b></p>` : ''}
+    return cab(et('hoyT')) + `<div class="racha"><b class="rot">${ra}</b><span>${ra > 1 ? et('racha', { n: ra }) : et('racha1')}</span></div><ul class="hoja cuenta">${[[t('fiado'), Q(r.fio), 'rojo'], [t('cobrado'), Q(r.cobro), 'verde'], ...(K.trasMensaje(db) ? [[t('trasMes'), Q(K.trasMensaje(db)), 'verde']] : []), [t('leDeben'), Q(r.total), '']].map(([a, b, c]) => `<li><span>${e(a)}</span><span class="mon rot ${c}">${b}</span></li>`).join('')}</ul>${m ? `<p><b>${et('manana', { n: m })}</b></p>` : ''}
     <button class="bt v" style="margin-top:12px" data-a="cierreSi">${IC.ok}${et('listo')}</button>`;
   },
   mes() {
@@ -249,7 +245,7 @@ async function respaldo() {
 const A = {
   ocultar() { db.oculto = !db.oculto; guardar(); pintar(); }, mic: hablar, cerrar: () => { cerrarTodo(); pintar(); }, mas() { topeLista += 200; pintar(); },
   ajustes: () => abrir({ v: 'ajustes' }), pasar: () => abrir({ v: 'pasar', L: [{ n: '', q: '' }] }), respaldo, fotoCuad,
-  idioma(i) { if ($('#tn')) db.tienda = $('#tn').value; db.idioma = i; guardar(); pintar(); if (P) pliego(); },
+  idioma(i) { db.idioma = i; guardar(); pintar(); if (P) pliego(); },
   cli: i => abrir({ v: 'cli', i, cif: '', que: '' }), datos: () => abrir({ v: 'datos', i: P.i }), borrar: () => abrir({ v: 'borrar', i: P.i }), cuenta: () => abrir({ v: 'msj', i: P.i, cual: 'cuenta' }),
   recordar: i => abrir({ v: 'msj', i }), tono(i) { P.cual = +i; P.txt = null; pliego(); },
   elige(i) { const r = { ...P.r, cliente: cl(i), opciones: [] }, c = r.cliente, a = norm(r.nombre); if (a && a !== norm(c.nombre)) { for (const o of db.clientes) if (o.alias) o.alias = o.alias.filter(z => z !== a); (c.alias ??= []).push(a); c.alias = c.alias.slice(-5); } r.nombre = c.nombre; if (r.centavos) apuntar(c, r.tipo, r.centavos, r.concepto); else confirmar(r); }, otro() { abrir({ v: 'conf', r: { ...P.r, cliente: null, opciones: [] }, cif: P.r.centavos ? String(P.r.centavos / 100) : '', editar: true }); },
@@ -261,7 +257,7 @@ const A = {
   anular(i) { abrir({ v: 'anular', m: i }); }, anularSi() { const m = db.movs.find(x => x.id === P.m); m.anulado = Date.now(); guardar(); cerrarTodo(); pintar(); decir(et('deshecho'), [[t('deshacer'), () => { delete m.anulado; guardar(); pintar(); }]], 7000); },
   borrarSi() { const c = cl(P.i); db.clientes = db.clientes.filter(x => x !== c); db.movs = db.movs.filter(m => m.cid !== c.id); guardar(); cerrarTodo(); pintar(); },
   paga(i) { P.paga = i; document.querySelectorAll('[data-a=paga]').forEach(b => b.classList.toggle('si', b.dataset.i === i)); },
-  mandar() { const c = cl(P.i), P0 = P.cual; if ($('#mn')) { if (!K.telefono($('#mn').value)) return $('#mn').focus(); c.tel = $('#mn').value.trim(); } const txt = $('#mt').value; if (P.cual === undefined || typeof P.cual === 'number') { c.aviso = Date.now(); c.avisos = (c.avisos || 0) + 1; if (c.promesa && c.promesa <= Date.now()) delete c.promesa; } guardar(); const u = K.enlace(c.tel, txt); cerrarTodo(); pintar(); window.open(u, '_blank'); if (typeof P0 !== 'string') { const s = K.tocaHoy(db)[0]; if (s) decir('', [[t('seguir', { n: s.c.nombre }), () => abrir({ v: 'msj', i: s.c.id })]], 60000); else decir(et('yaTodos')); } },
+  mandar() { const c = cl(P.i), P0 = P.cual; if ($('#mn')) { if (!K.telefono($('#mn').value)) return $('#mn').focus(); c.tel = $('#mn').value.trim(); } if ($('#mti')?.value.trim()) db.tienda = $('#mti').value.trim(); const txt = $('#mt').value; if (P.cual === undefined || typeof P.cual === 'number') { c.aviso = Date.now(); c.avisos = (c.avisos || 0) + 1; if (c.promesa && c.promesa <= Date.now()) delete c.promesa; } guardar(); const u = K.enlace(c.tel, txt); cerrarTodo(); pintar(); window.open(u, '_blank'); if (typeof P0 !== 'string') { const s = K.tocaHoy(db)[0]; if (s) decir('', [[t('seguir', { n: s.c.nombre }), () => abrir({ v: 'msj', i: s.c.id })]], 60000); else decir(et('yaTodos')); } },
   cierre() { AD.preparar(db); abrir({ v: 'cierre' }); },
   // Pausa natural: el día ya se cerró y no hay nada a medias. Solo aquí puede salir un anuncio de pantalla completa.
   async cierreSi() { const primera = db.avisos === undefined; K.cerrar(db); guardar(); cerrarTodo(); pintar(); if (primera) await pedirAvisos(true); if (await AD.pausa(db)) guardar(); },
@@ -270,12 +266,12 @@ const A = {
   quitaL(i) { P.L.splice(+i, 1); if (!P.L.length) P.L.push({ n: '', q: '' }); pliego(); },
   agregar() { const L = P.L.filter(vale); if (!L.length) return; for (const l of L) { const c = exacto(l.n) || crear(l.n); db.movs.push({ id: K.id(), cid: c.id, tipo: 'fio', c: cent(l.q), nota: 'Saldo del cuaderno', inicial: true, t: Date.now() }); } guardar(); cerrarTodo(); pintar(); },
   async restaurar() { const f = await archivo('.json,application/json'); if (!f) return; try { abrir({ v: 'restaurar', d: K.leerRespaldo(await f.text()) }); } catch { decir(et('malCopia')); } },
-  restaurarSi() { db = { ...P.d, listo: true, respaldo: Date.now() }; guardar(); cerrarTodo(); pintar(); decir(et('recuperado')); }
+  restaurarSi() { db = { ...P.d, respaldo: Date.now() }; guardar(); cerrarTodo(); pintar(); decir(et('recuperado')); }
 };
 const sacudir = () => { $('#cif')?.animate?.([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], 180); };
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (b) { ev.preventDefault(); A[b.dataset.a](b.dataset.i); } else if (ev.target.classList.contains('velo')) A.cerrar(); });
 document.addEventListener('submit', ev => { if (ev.target.id !== 'fd') return; ev.preventDefault(); const c = cl(P.i); const n = $('#dn').value.trim(); if (n) c.nombre = n; c.tel = $('#dt').value.trim(); if (P.paga) c.paga = P.paga; const d = $('#dp').value; if (d) { const [y, m, x] = d.split('-').map(Number); c.promesa = new Date(y, m - 1, x).getTime(); } else delete c.promesa; const l = cent($('#dl').value.replace(/[^\d.]/g, '')); if (l) c.limite = l; else delete c.limite; guardar(); pintar(); abrir({ v: 'cli', i: c.id, cif: '', que: '' }); });
-document.addEventListener('input', ev => { const l = ev.target.dataset?.l; if (l !== undefined) { P.L[l][ev.target.dataset.c] = ev.target.value.replace(ev.target.dataset.c === 'q' ? /[^\d.]/g : /$^/, ''); ev.target.classList.remove('mal'); if (+l === P.L.length - 1) { P.L.push({ n: '', q: '' }); $('#ls').insertAdjacentHTML('beforeend', linea(P.L.at(-1), P.L.length - 1)); } $('[data-a=agregar]').textContent = t('agregar', { n: P.L.filter(vale).length }); } if (ev.target.id === 'av') pedirAvisos(ev.target.checked).then(() => { if ($('#av')) $('#av').checked = db.avisos; }); if (ev.target.id === 'mt') P.txt = ev.target.value; if (ev.target.id === 'at') { db.tienda = ev.target.value.trim(); guardar(); } });
+document.addEventListener('input', ev => { const l = ev.target.dataset?.l; if (l !== undefined) { P.L[l][ev.target.dataset.c] = ev.target.value.replace(ev.target.dataset.c === 'q' ? /[^\d.]/g : /$^/, ''); ev.target.classList.remove('mal'); if (+l === P.L.length - 1) { P.L.push({ n: '', q: '' }); $('#ls').insertAdjacentHTML('beforeend', linea(P.L.at(-1), P.L.length - 1)); } $('[data-a=agregar]').textContent = t('agregar', { n: P.L.filter(vale).length }); } if (ev.target.id === 'av') pedirAvisos(ev.target.checked).then(() => { if ($('#av')) $('#av').checked = db.avisos; }); if (ev.target.id === 'mti') { const v = ev.target.value.trim(); const mt = $('#mt'); const viejo = P.firma || 'la tienda'; P.firma = v || 'la tienda'; mt.value = mt.value.replace(`Le saludo de ${viejo}.`, `Le saludo de ${P.firma}.`); P.txt = mt.value; } if (ev.target.id === 'mt') P.txt = ev.target.value; if (ev.target.id === 'at') { db.tienda = ev.target.value.trim(); guardar(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && db && !P && !oyendo && document.activeElement?.id !== 'q') pintar(); });
 
 await cargar(); db.desde ??= Date.now(); pintar(); programar(); AD.iniciar(db);

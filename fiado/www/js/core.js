@@ -1,7 +1,7 @@
 // Cuentas, fechas de pago y mensajes. Sin pantalla: se prueba con node.
 export const DIA = 864e5;
 export const hoy0 = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-export const nuevo = () => ({ v: 1, tienda: '', dueno: '', idioma: 'es', oculto: false, clientes: [], movs: [], respaldo: 0, listo: false });
+export const nuevo = () => ({ v: 1, tienda: '', dueno: '', idioma: 'es', oculto: false, clientes: [], movs: [], respaldo: 0 });
 export const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 export const dinero = c => { const n = Math.abs(c), q = Math.floor(n / 100).toString().replace(/\B(?=(\d{3})+$)/g, ','); return (c < 0 ? '-' : '') + 'Q' + q + (n % 100 ? '.' + String(n % 100).padStart(2, '0') : ''); };
 export const movsDe = (db, cid) => db.movs.filter(m => m.cid === cid && !m.anulado).sort((a, b) => a.t - b.t);
@@ -28,6 +28,8 @@ export function pagos(paga, ahora = Date.now()) {
   F.sort((a, b) => a - b);
   return { antes: F.filter(f => f <= h).at(-1) ?? null, sigue: F.find(f => f > h) ?? null };
 }
+// Lo que pagaron este mes en los 10 días siguientes a un mensaje
+export const trasMensaje = (db, ahora = Date.now()) => { const d = new Date(ahora), a = new Date(d.getFullYear(), d.getMonth(), 1).getTime(); return db.movs.reduce((s, m) => m.tras && !m.anulado && m.t >= a ? s + m.c : s, 0); };
 const VENTANA = 3; // el día de pago y los 3 siguientes
 // A quién conviene cobrarle hoy y por qué.
 export function tocaHoy(db, ahora = Date.now()) {
@@ -40,7 +42,9 @@ export function tocaHoy(db, ahora = Date.now()) {
     if (p !== null && h - p <= VENTANA * DIA && aviso < p && desde < p) out.push({ c, s: S[c.id], por: 'pago', dias });
     else if (dias >= 30 && ahora - aviso > 14 * DIA) out.push({ c, s: S[c.id], por: 'viejo', dias });
   }
-  const orden = { promesa: 0, pago: 1, viejo: 2 };
+  // Recién pasó su cuaderno: que pueda cobrar desde el primer día, empezando por las tres cuentas más grandes.
+  if (!out.length) for (const c of db.clientes.filter(c => S[c.id] > 0 && !c.aviso && !c.promesa && db.movs.some(m => m.cid === c.id && m.inicial && !m.anulado && ahora - m.t < 7 * DIA)).sort((a, b) => S[b.id] - S[a.id]).slice(0, Math.max(0, 3 - db.clientes.filter(c => (c.aviso || 0) >= h).length))) out.push({ c, s: S[c.id], por: 'cuaderno', dias: 0 });
+  const orden = { promesa: 0, pago: 1, viejo: 2, cuaderno: 3 };
   return out.sort((a, b) => orden[a.por] - orden[b.por] || b.s - a.s);
 }
 export function resumen(db, ahora = Date.now()) {

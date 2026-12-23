@@ -6,6 +6,8 @@ if (!s.includes('RECOGNIZE_SPEECH')) s = s.replace('</manifest>', '    <queries>
 // Los avisos no necesitan hora exacta
 if (!s.includes('xmlns:tools')) s = s.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ');
 if (!s.includes('EXACT_ALARM')) s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove"/>\n</manifest>');
+// La app dibuja todo en WebView. Sin esto, androidx pide fuentes de emoji a Google Play Services y Android cierra la app cuando ese servicio se reinicia.
+if (!s.includes('EmojiCompatInitializer')) s = s.replace('</application>', '    <provider android:name="androidx.startup.InitializationProvider" android:authorities="${applicationId}.androidx-startup" android:exported="false" tools:node="merge"><meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" tools:node="remove"/></provider>\n    </application>');
 if (!s.includes('allowBackup="false"')) throw new Error('allowBackup'); fs.writeFileSync(m, s);
 // Icono de aviso: silueta blanca
 fs.mkdirSync('android/app/src/main/res/drawable', { recursive: true });

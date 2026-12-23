@@ -9,7 +9,7 @@ async function sesion(o = {}) {
   p.on('pageerror', e => fallas.push('error: ' + e.message)); p.on('console', m => m.type() === 'error' && fallas.push('consola: ' + m.text()));
   await p.clock.install({ time: new Date(o.t || '2026-12-15T10:00:00-06:00') });
   if (o.nativo) { await p.addInitScript(o.nativo); await p.route('**/capacitor.js', r => r.fulfill({ contentType: 'text/javascript', body: '' })); }
-  await p.goto(U); await p.waitForSelector('#tn'); if (o.i) await p.click(`[data-i=${o.i}]`); await p.fill('#tn', 'Tienda Rosita'); await p.click('.ini .bt.m'); return p;
+  await p.goto(U); await p.waitForSelector('#q'); if (!o.nuevo) { await p.click('[data-a=ajustes]'); if (o.i) await p.click(`[data-i=${o.i}]`); await p.fill('#at', 'Tienda Rosita'); await p.click('[data-a=cerrar]'); await p.waitForTimeout(60); } return p;
 }
 const di = async (p, x) => { await p.fill('#q', x); await p.press('#q', 'Enter'); };
 const pausa = p => p.waitForTimeout(60);
@@ -43,6 +43,10 @@ p = await sesion({ t: '2026-12-10T10:00:00-06:00' }); await p.evaluate(() => { w
 for (const x of ['Doña Marta frijol 45', 'Don Chepe huevos 38']) { await di(p, x); await p.click('[data-a=apuntar]'); await pausa(p); } assert.equal(await p.locator('.cobro').count(), 0); await revisar(p, '11-antes');
 await p.clock.setFixedTime(new Date('2026-12-15T10:00:00-06:00')); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await revisar(p, '12-quincena'); assert.equal(await p.locator('.wa').count(), 2);
 await p.click('.wa'); await p.fill('#mn', '5555 1234'); await revisar(p, '13-mensaje'); await p.click('[data-a=mandar]'); await pausa(p); assert.match(await p.evaluate(() => abiertos[0]), /wa\.me\/50255551234\?text=.*Q45/); assert.equal(await p.locator('.wa').count(), 1); await revisar(p, '14-seguir');
+// pagó después del mensaje
+await di(p, 'Doña Marta pagó 45'); await p.click('[data-a=apuntar]'); await pausa(p); assert.match(await p.textContent('#aviso'), /después de su mensaje/); await revisar(p, '14b-tras');
+// Persona nueva: sin registro; pasa su cuaderno y el mismo día puede cobrar; el nombre de la tienda se pide en el mensaje
+{ const p = await sesion({ nuevo: true, t: '2026-12-05T10:00:00-06:00' }); await p.evaluate(() => { window.abiertos = []; window.open = u => abiertos.push(u); }); await p.click('[data-a=pasar]'); for (const [i, n, q] of [[0, 'Doña Marta', '45'], [1, 'Don Chepe', '120'], [2, 'Beto', '15'], [3, 'Lupita', '60']]) { await p.fill(`[data-l="${i}"][data-c=n]`, n); await p.fill(`[data-l="${i}"][data-c=q]`, q); } await p.click('[data-a=agregar]'); await pausa(p); await revisar(p, '25-primer-dia'); assert.equal(await p.locator('.wa').count(), 3); await p.click('.wa'); await p.fill('#mn', '55551234'); await p.fill('#mti', 'Tienda Lupita'); await revisar(p, '26-primer-mensaje'); assert.match(await p.inputValue('#mt'), /Le saludo de Tienda Lupita\./); await p.click('[data-a=mandar]'); await pausa(p); assert.match(decodeURIComponent(await p.evaluate(() => abiertos[0])), /Don Chepe.*Tienda Lupita.*Q120/); assert.equal(await p.locator('.wa').count(), 2); }
 // 3. Cierre del día en la tarde
 await p.clock.setFixedTime(new Date('2026-12-15T18:30:00-06:00')); await di(p, 'Don Beto pan 5'); await p.click('[data-a=apuntar]'); await pausa(p); await p.click('[data-a=cierre]'); await revisar(p, '15-cierre'); await p.click('[data-a=cerrar]'); await pausa(p); await p.click('[data-a=ajustes]'); await p.click('[data-a=mes]'); await pausa(p); await revisar(p, '16-mes'); await p.click('[data-a=cerrar]'); await pausa(p);
 // 4. Pantalla chica, letra grande, coreano

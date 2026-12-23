@@ -1,11 +1,12 @@
 appId: com.yonghokvlee.apuntemelo
 ---
 - launchApp: {clearState: true}
-- extendedWaitUntil: {visible: "Español", timeout: 60000}
+- extendedWaitUntil: {visible: "Le deben|Owed to you", timeout: 60000}
+- tapOn: "Ajustes|Settings"
 - tapOn: "Español"
-- takeScreenshot: 1-inicio
-- tapOn: "Empezar"
+- tapOn: "Cerrar"
 - extendedWaitUntil: {visible: "Aquí van sus clientes", timeout: 15000}
+- takeScreenshot: 1-inicio
 - tapOn: {id: "q"}
 - inputText: "Beto pan 15"
 - pressKey: Enter
