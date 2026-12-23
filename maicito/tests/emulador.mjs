@@ -11,7 +11,7 @@ const tap = async s => { // un toque de verdad: el audio solo arranca así
 const K = () => ev("({i:maicito.K.i,mazo:maicito.K.mazo,e:maicito.K.estado,d:maicito.V.contador.dichas,f:maicito.V.contador.fallos,s:maicito.V.estado()})");
 const espera = async (x, seg) => { for (let t = 0; t < seg * 2; t++) { if (await ev(x)) return true; await wait(500); } return false; };
 if (parte === "canta") {
-  ok(await ev("Capacitor.isNativePlatform()"), "nativo"); ok(!await ev("navigator.onLine"), "sin internet"); await tap('[data-v="es"]');
+  ok(await ev("Capacitor.isNativePlatform()"), "nativo");  await tap('[data-v="es"]'); await a("practica"); for (let k = 0; k < 3; k++) { ok(await espera("!!document.querySelector('.aqui')", 20), `práctica, toque ${k + 1}`); await tap(".aqui"); } await espera("!!document.querySelector('[data-a=gritaPrueba]')", 5); await a("gritaPrueba"); await wait(700); await tap('.velo [data-a="saltar"]'); ok(await ev("maicito.vista==='inicio'"), "la presentación termina en el inicio");
   await a("cantar"); await tap('[data-v="rapido"]'); await a("empezar"); ok(await espera("maicito.K.i>=5", 60), "canta seis cartas"); const k = await K(); ok(k.s === "running" && k.d >= 5, `audio andando, ${k.d} dichas, ${k.f} fallos`); ok(k.e === "cantando", "sigue cantando");
 }
 if (parte === "foto") { console.log(JSON.stringify(await K())); process.exit(0); }

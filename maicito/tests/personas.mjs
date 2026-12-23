@@ -1,7 +1,7 @@
 // Cada persona usa la app de verdad, con sonido y a velocidad normal. Uso: node personas.mjs [cuántas a la vez] [ronda]
 import { writeFile, mkdir } from "fs/promises"; import { GENTE } from "./gente.mjs"; import { servidor, abrir, oido } from "./util.mjs"; import * as J from "../www/juego.js";
 const LINEAS = [...[0, 1, 2, 3, 4].flatMap(a => [[0, 1, 2, 3, 4].map(b => a * 5 + b), [0, 1, 2, 3, 4].map(b => b * 5 + a)]), [0, 6, 12, 18, 24], [4, 8, 12, 16, 20]];
-const S = await servidor(), B = await abrir(), A = +process.argv[2] || 8, ronda = process.argv[3] || "x", filtro = process.argv[4], dormir = ms => new Promise(r => setTimeout(r, ms));
+const S = await servidor(), B = await abrir(), A = +process.argv[2] || 8, ronda = process.argv[3] || "x", filtro = process.argv[4], VECES = +process.argv[5] || 1, dormir = ms => new Promise(r => setTimeout(r, ms));
 const MIN = 380; // ms de voz para dar por oída una carta (el nombre más corto dura ~700)
 
 async function problemas(p) { // cosas que estorban en la pantalla actual
@@ -15,12 +15,17 @@ async function una(g) {
   p.on("pageerror", e => err.push(e.message)); let toques = 0; const t0 = Date.now(), seg = () => (Date.now() - t0) / 1000, nota = {};
   const toca = async a => { await dormir(g.ms * .4); await p.locator(/^[a-zA-Z0-9]+$/.test(a) ? `[data-a="${a}"]` : a).first().click({ timeout: 6000 }); toques++; };
   const mira = async () => { await dormir(300); for (const x of await problemas(p)) prob.add(x); };
-  await p.goto(S.url); await p.waitForSelector('[data-a="cantar"]'); await mira(); await dormir(Math.min(4000, g.ms * 1.6)); // lee la pantalla
+  await p.goto(S.url); await p.waitForSelector('[data-a="saltar"]'); await mira(); await dormir(Math.min(4000, g.ms * 1.6));
+  if (g.ms > 900 || g.usa === "feria") { // casi todos hacen la práctica; los apurados la saltan
+    await p.click('[data-a="practica"]'); for (let k = 0; k < 3; k++) { await p.waitForSelector(".aqui", { timeout: 15000 }); await mira(); await dormir(g.ms); await p.click(".aqui"); }
+    await p.waitForSelector('[data-a="gritaPrueba"]'); await mira(); await dormir(g.ms); await p.click('[data-a="gritaPrueba"]'); await dormir(600 + g.ms); await mira(); nota.practica = seg();
+  } await p.locator('[data-a="saltar"]').last().click(); await p.evaluate(() => { __oido.cartas.length = 0; });
+  await p.waitForSelector('[data-a="cantar"]'); await mira(); await dormir(Math.min(4000, g.ms * 1.6)); // lee la pantalla
   const vio = async () => p.evaluate(() => document.body.innerText);
   try {
     if (g.usa === "canta") {
       await toca(g.juego ? "bingo" : "cantar"); if (g.juego === "b90") await toca('[data-v="b90"]'); await mira(); if (g.ritmo) await toca(`.seg [data-v="${g.ritmo}"]`); await toca("empezar"); const tq = Date.now(); nota.toques = toques - (g.ritmo ? 1 : 0) - (g.juego === "b90" ? 1 : 0);
-      await p.waitForFunction(() => __oido.cartas[0]?.ms > 300, null, { timeout: 15000 }); nota.primera = (Date.now() - tq) / 1000; await p.waitForFunction(() => maicito.K.oida, null, { timeout: 15000 }); nota.aja = seg(); await mira();
+      await p.waitForFunction(() => __oido.cartas[0]?.ms > 300, null, { timeout: 15000 }); nota.primera = (Date.now() - tq) / 1000; await p.waitForFunction(() => maicito.K.oida, null, { timeout: 15000 }); nota.aja = seg() - (nota.practica || 0); await mira();
       const cart = Array.from({ length: g.jugadores }, () => g.juego ? J.cartonBingo(Math.random) : J.carton(g.casillas, Math.random)), falta = (c, s) => g.juego ? Math.min(...LINEAS.map(l => l.filter(k => c[k] && !s.has(c[k])).length)) : c.filter(n => !s.has(n)).length, colores = new Set(); let hecho = false;
       for (;;) {
         await dormir(250); const e = await p.evaluate(() => ({ i: maicito.K.i, c: maicito.K.cantadas, e: maicito.K.estado, col: document.body.style.background, o: maicito.K.oida })); colores.add(e.col);
@@ -39,7 +44,7 @@ async function una(g) {
       nota.dur = seg(); const txt = await vio(); nota.razones = [/Mañana|omorrow|내일/.test(txt), await p.locator(".premios > div").count() > 0, /faltan \d+|\d+ to go|앞으로 \d+장/.test(txt)]; await toca("finFeria"); nota.razones.push(await p.locator(".sello").count() > 0);
     } else {
       await toca("cartones"); if (g.casillas === 16) await toca('[data-v="16"]'); await mira(); nota.primera = seg(); const des = p.waitForEvent("download", { timeout: 12000 }).then(async d => (await (await import("fs/promises")).stat(await d.path())).size).catch(() => 0); await toca("mandar"); await mira(); await toca("mandar1"); nota.imagen = await des; await dormir(300); const pdf = p.waitForEvent("download", { timeout: 25000 }).then(async d => (await (await import("fs/promises")).readFile(await d.path()))).catch(() => Buffer.alloc(0)); await toca("mandar"); await toca("mandarPdf"); nota.pdf = await pdf; nota.hojas = nota.pdf.toString("latin1").split("/Type /Page\n").length - 1; nota.pdf = nota.pdf.length;
-      await dormir(400); await toca("usar"); await mira(); nota.toques = toques; for (let i = 0; i < g.casillas; i++) { await p.locator(".cas").nth(i).click(); if (!i) nota.aja = seg(); await dormir(g.ms * .4); } nota.lleno = await p.locator(".grano").count(); nota.dur = seg(); await p.locator(".ico").first().click(); await toca(".ico");
+      await dormir(400); await toca("usar"); await mira(); nota.toques = toques; for (let i = 0; i < g.casillas; i++) { await p.locator(".cas").nth(i).click(); if (!i) nota.aja = seg() - (nota.practica || 0); await dormir(g.ms * .4); } nota.lleno = await p.locator(".grano").count(); nota.dur = seg(); await p.locator(".ico").first().click(); await toca(".ico");
     }
   } catch (e) { err.push(String(e.message).split("\n")[0]); await p.screenshot({ path: `/tmp/fallo-${g.nombre.split(" ")[0]}.png` }).catch(() => {}); }
   nota.sordas = await p.evaluate(() => __oido.cartas.filter(c => !c.gano && c.ms < 380).map(c => `${c.id}:${c.ms | 0}`)).catch(() => []); const oy = await p.evaluate(() => __oido.cartas.filter(c => !c.gano).map(c => c.ms | 0)).catch(() => []); nota.oidas = (nota.oidasAntes || []).concat(oy); await ctx.close().catch(() => {}); return calificar(g, nota, err, [...prob]);
@@ -65,7 +70,7 @@ async function feria(p, g, toca, mira, nota, seg) {
       if (g.pasa && !hecho && k === 1 && e.i >= 3) { hecho = true; if (g.pasa === "apaga") { await p.evaluate(() => { for (const c of __oido.vivos.keys()) if (c.state !== "closed") c.close(); }); } else await pasa(p, g, toca, mira, nota); seco = Date.now(); continue; }
       if (e.libre) { await dormir(g.ms * .7); const k = await p.evaluate(() => { const c = [...document.querySelectorAll('.cas')], m = c.findIndex(x => x.matches('.meta')); return m >= 0 ? m : c.findIndex(x => !x.querySelector('.grano')); }); if (k >= 0) await p.locator('.cas').nth(k).click({ timeout: 800 }).catch(() => {}); nota.gratis = (nota.gratis || 0) + 1; }
       if (e.i !== vista) { vista = e.i; const q = e.c.indexOf(e.m[e.i]); if (q >= 0 || !seco) seco = Date.now(); D.hueco = Math.max(D.hueco, (Date.now() - seco) / 1000); if (q >= 0) cola.push([q, Date.now() + (Math.random() < g.pierde ? g.ms + 3500 : g.ms * (.8 + Math.random() * .4))]); }
-      for (const x of [...cola]) if (Date.now() >= x[1]) { cola.splice(cola.indexOf(x), 1); await p.locator(".cas").nth(x[0]).click({ timeout: 800 }).catch(() => {}); if (await p.locator(".cas").nth(x[0]).locator(".grano").count().catch(() => 0)) { nota.aja ??= seg(); if (/solo!|Quick|빨라/.test(await p.locator("#aviso").innerText().catch(() => ""))) volada++; } }
+      for (const x of [...cola]) if (Date.now() >= x[1]) { cola.splice(cola.indexOf(x), 1); await p.locator(".cas").nth(x[0]).click({ timeout: 800 }).catch(() => {}); if (await p.locator(".cas").nth(x[0]).locator(".grano").count().catch(() => 0)) { nota.aja ??= seg() - (nota.practica || 0); if (/rápido!|fast!|빨라/.test(await p.locator("#aviso").innerText().catch(() => ""))) volada++; } }
     }
     await p.waitForSelector(".velo"); await mira(); D.frases.push(await p.locator(".velo .dice p").innerText()); if (/undefined|NaN|\[object/.test(await p.evaluate(() => document.body.innerText))) D.undef++; if (await p.evaluate(() => maicito.F.manos.at(-1))) ganadas++; else if (aqui) casi++;
     await dormir(g.ms); await toca(k < 2 ? "sigMano" : "premio");
@@ -88,7 +93,8 @@ function calificar(g, n, err, prob) {
   if (err.length) por.push("ERROR " + err[0].slice(0, 140));
   return { nombre: g.nombre, usa: g.usa, idioma: g.idioma, total: err.length ? 0 : Math.round(Object.values(P).reduce((a, b) => a + b)), P, n, por };
 }
-const lista = GENTE.filter(g => !filtro || g.usa === filtro || g.nombre.includes(filtro)), res = [], ini = Date.now(); const cola = [...lista];
+const lista = GENTE.filter(g => !filtro || g.usa === filtro || filtro.split(",").some(f => g.nombre.includes(f))).flatMap(g => Array.from({ length: VECES }, () => g)), res = [], ini = Date.now(); const cola = [...lista].sort((a, b) => b.ms - a.ms); // primero los más lentos: son los que más tardan
+
 await Promise.all(Array.from({ length: A }, async (_, k) => { await dormir(k * 350); for (let g; (g = cola.shift());) { const r = await una(g); res.push(r); console.log(`${String(r.total).padStart(3)} ${r.nombre} [${r.usa}${r.n.pasa || ""}] ${r.n.dur?.toFixed(0) ?? "-"} s${r.por.length ? " | " + r.por.join("; ") : ""}`); } }));
 await B.close(); S.cerrar(); const tot = res.map(r => r.total), sum = k => (res.reduce((a, r) => a + r.P[k], 0) / res.length).toFixed(1), feriaR = res.filter(r => r.usa === "feria"), cartas = res.reduce((a, r) => a + r.n.oidas.length, 0), sordas = res.reduce((a, r) => a + r.n.oidas.filter(x => x < MIN).length, 0);
 const resumen = `Ronda ${ronda}: ${res.length} personas, ${((Date.now() - ini) / 60000).toFixed(0)} min de reloj, ${(res.reduce((a, r) => a + (r.n.dur || 0), 0) / 60).toFixed(0)} min de uso | promedio ${(tot.reduce((a, b) => a + b) / tot.length).toFixed(1)}, mínimo ${Math.min(...tot)}\nsonido ${sum("sonido")}/20, fácil ${sum("facil")}/10, ajá ${sum("aja")}/10, atractivo ${sum("atractivo")}/10, tiempo ${sum("tiempo")}/10, volver ${sum("volver")}/10, divertido ${sum("divertido")}/20, acabado ${sum("acabado")}/10\ncartas ${cartas}, no oídas ${sordas}${feriaR.length ? ` | feria: ${(feriaR.reduce((a, r) => a + (r.n.dur || 0), 0) / feriaR.length).toFixed(0)} s por persona, sin ganar nada ${feriaR.filter(r => !r.n.ganoT).length} de ${feriaR.length}` : ""}`;

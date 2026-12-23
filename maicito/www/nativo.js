@@ -11,6 +11,8 @@ export async function despierta(si) {
     if (!si && candado) { const c = candado; candado = null; await c.release(); }
   } catch {}
 }
+/** Un toque corto en la mano. Solo en lo que uno hace o gana: el teléfono que canta está sobre la mesa y ahí vibrar haría ruido. */
+export function vibra(fuerte = false) { try { if (nativo) plugin("Haptics")[fuerte ? "notification" : "impact"](fuerte ? { type: "SUCCESS" } : { style: "LIGHT" }).catch(() => {}); else navigator.vibrate?.(fuerte ? [40, 60, 40] : 12); } catch {} }
 export function alVolver(sale, vuelve) { document.addEventListener("visibilitychange", () => document.hidden ? sale() : vuelve()); }
 export function botonAtras(f) { if (nativo) plugin("App").addListener("backButton", () => { if (!f()) plugin("App").exitApp(); }); else addEventListener("keydown", e => { if (e.key === "Escape") f(); }); }
 export async function compartirTexto(text) {

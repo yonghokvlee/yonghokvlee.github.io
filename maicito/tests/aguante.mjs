@@ -11,7 +11,7 @@ const ESTORBOS = {
 };
 const T = TIPOS.map(t => ({ ...t, partidas: 0, cartas: 0, sordas: [], paros: 0, estorbos: 0, atorado: 0, errores: [], ram: [] }));
 async function una(t) {
-  const c = await B.newContext({ viewport: { width: 360, height: 740 }, locale: "es-GT" }), p = await c.newPage(); p.on("pageerror", e => t.errores.push(e.message)); await p.addInitScript(oido); await p.goto(S.url);
+  const c = await B.newContext({ viewport: { width: 360, height: 740 }, locale: "es-GT" }), p = await c.newPage(); p.on("pageerror", e => t.errores.push(e.message)); await p.addInitScript(oido); await p.goto(S.url); await p.click('[data-a="saltar"]');
   while (Date.now() < fin) {
     await p.click(`[data-a="${t.a}"]`); if (t.b) await p.click(`[data-v="${t.b}"]`); await p.click(`[data-v="${t.r}"]`); await p.evaluate(() => { __oido.cartas.length = 0; }); await p.click('[data-a="empezar"]');
     let ult = -1, desde = Date.now(), sig = Date.now() + 25e3;

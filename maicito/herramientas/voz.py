@@ -29,7 +29,7 @@ def decir(txt, lento):
 
 cartas = re.findall(r'\[(\d+), "\w+", "([^"]+)", "([^"]+)"', open(os.path.join(WWW, "cartas.js"), encoding="utf8").read())
 frases = [(f"n{n}", f"¡{SE_DICE.get(a, a)}!", 1.15) for n, a, _ in cartas] + [(f"d{n}", d + ".", 1.0) for n, _, d in cartas]
-frases += [("inicio", "¡Listos los maicitos!", 1.05), ("loteria", "¡Lotería!", 1.15), ("fin", "Ya salieron todas las cartas.", 1.0)]
+frases += [("inicio", "¡Alisten sus maicitos!", 1.05), ("loteria", "¡Lotería!", 1.15), ("fin", "Ya salieron todas las cartas.", 1.0)]
 U = "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve".split()
 D = "treinta cuarenta cincuenta sesenta setenta ochenta noventa".split()
 numero = lambda n: U[n] if n < 30 else D[n // 10 - 3] + (f" y {U[n % 10]}" if n % 10 else "")
