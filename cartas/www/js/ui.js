@@ -1,5 +1,6 @@
 // Textos de la interfaz. El español se escribe con "vos"; trato.js lo pasa a "tú".
 const es = `
+ronda Otra ronda
 otro Otro: {t}
 quien ¿Quién lo dijo?
 quiensub El reto de hoy: 5 frases
@@ -20,7 +21,7 @@ manabre Mañana se abren {n} más
 hechos Ya los hiciste
 atras Volver
 ver Ver mi resultado
-marcadas {n} de 16
+marcadas {n} de 12
 porque Se nota porque dijiste
 bien Lo bueno
 ojo Ojo con esto
@@ -76,7 +77,7 @@ privado Tus respuestas se quedan en este teléfono. Los enlaces que mandás llev
 juego Es solo para divertirse. No es una evaluación psicológica.
 azar Sale al azar según el nombre. El mismo nombre da siempre lo mismo.
 wres Me salió {c} en "{t}". {f} ¿Y a vos?
-wtab Saqué {k} de 16 en "{t}": {c}. ¿Y vos?
+wtab Saqué {k} de 12 en "{t}": {c}. ¿Y vos?
 wazar {t}
 wdia La carta de hoy es {c}. {q}\\nYo dije: {x}. ¿Y vos?
 wpar {a} y {b} en "{t}": {c} con {d}. {x}
@@ -106,6 +107,7 @@ rD1 Escogés cuándo hablar claro.
 rD2 Envolvés la verdad con cuidado.
 `;
 const en = `
+ronda Another round
 otro Next: {t}
 quien Who said it?
 quiensub Today's challenge: 5 lines
@@ -126,7 +128,7 @@ manabre {n} more open tomorrow
 hechos Already done
 atras Back
 ver See my result
-marcadas {n} of 16
+marcadas {n} of 12
 porque It shows, because you said
 bien The good part
 ojo Watch out
@@ -182,7 +184,7 @@ privado Your answers stay on this phone. Links you send carry your name and your
 juego Just for fun. This is not a psychological assessment.
 azar Picked at random from the name. The same name always gives the same result.
 wres I got {c} in "{t}". {f} What about you?
-wtab I scored {k} out of 16 in "{t}": {c}. And you?
+wtab I scored {k} out of 12 in "{t}": {c}. And you?
 wazar {t}
 wdia Today's card is {c}. {q}\\nI said: {x}. And you?
 wpar {a} and {b} in "{t}": {c} with {d}. {x}
@@ -212,6 +214,7 @@ rD1 You choose when to be blunt.
 rD2 You wrap the truth with care.
 `;
 const ko = `
+ronda 한 판 더
 otro 다음: {t}
 quien 누가 한 말일까?
 quiensub 오늘의 도전, 5문제
@@ -232,7 +235,7 @@ manabre 내일 {n}개 더 열려요
 hechos 이미 한 테스트
 atras 뒤로
 ver 결과 보기
-marcadas 16개 중 {n}개
+marcadas 12개 중 {n}개
 porque 이렇게 답했으니까요
 bien 좋은 점
 ojo 조심할 점
@@ -288,7 +291,7 @@ privado 답은 이 폰에만 저장돼요. 보내는 링크에는 내 이름과 
 juego 재미로 하는 테스트예요. 심리 검사가 아니에요.
 azar 이름에 따라 무작위로 나와요. 같은 이름이면 늘 같은 결과예요.
 wres "{t}" 내 결과는 {c}! {f} 너는?
-wtab "{t}" 16개 중 {k}개: {c}. 너는?
+wtab "{t}" 12개 중 {k}개: {c}. 너는?
 wazar {t}
 wdia 오늘의 카드는 {c}. {q}\\n나는 "{x}". 너는?
 wpar "{t}" {a} + {b}: {c} 그리고 {d}. {x}

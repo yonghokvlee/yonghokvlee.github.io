@@ -1,4 +1,4 @@
-// 24 personas inventadas. Rasgos de -1 a 1: A corazón/cabeza, B gente/cueva, C plan/improvisa, D directo/suave.
+// 36 personas inventadas. Rasgos de -1 a 1: A corazón/cabeza, B gente/cueva, C plan/improvisa, D directo/suave.
 // ppm: palabras por minuto; min: minutos que aguanta por visita; ig: idioma; px: pantalla; manda: a cuánta gente le escribe.
 const P = (n, edad, lugar, A, B, C, D, ppm, min, manda, px, ig = 'es-GT', nota = '') => ({ n, edad, lugar, r: { A, B, C, D }, ppm, min, manda, px, ig, nota });
 export const personas = [
@@ -26,4 +26,16 @@ export const personas = [
   P('Ingrid', 38, 'Retalhuleu', .4, -.2, .4, -.9, 170, 5, 3, [360, 720], 'es-GT', 'no quiere que nadie vea sus respuestas'),
   P('Diego', 19, 'zona 7', -.6, -.9, -.2, .9, 250, 9, 1, [412, 892], 'es-GT', 'hace todos los tests seguidos'),
   P('Abuela Tere', 66, 'Sololá', .9, .4, .3, -.3, 100, 5, 2, [360, 720], 'es-GT', 'letra muy grande'),
+  P('Fátima', 23, 'Santa Lucía Cotzumalguapa', .8, .2, .6, -.5, 190, 6, 4, [360, 780], 'es-GT', 'lo abre porque se lo mandó su hermana'),
+  P('Chepe', 45, 'Zacapa', -.2, .8, -.4, .9, 150, 4, 5, [360, 720], 'es-GT', 'chistoso del grupo de compadres'),
+  P('Yulissa', 18, 'zona 6', .5, .6, -.8, -.2, 210, 9, 8, [360, 800], 'es-GT', 'compara con TikTok: si no es bonito, lo borra'),
+  P('Rodrigo', 30, 'Cayalá', -.7, -.3, .6, .8, 250, 3, 2, [430, 932], 'es-GT', 'exigente con el diseño'),
+  P('Maritza', 48, 'Totonicapán', .6, -.4, .8, -.8, 120, 5, 2, [360, 640], 'es-GT', 'letra grande, español como segundo idioma'),
+  P('Kimberly', 20, 'Izabal', .9, .7, -.3, .4, 220, 7, 6, [360, 760], 'es-GT', 'acaba de terminar con su novio'),
+  P('Alejandra', 26, 'Tegucigalpa', .3, .5, .2, .5, 220, 6, 5, [393, 852], 'es-HN', ''),
+  P('Bryan', 24, 'San Miguel Petapa', -.6, .4, -.6, -.4, 190, 4, 3, [360, 740], 'es-GT', 'juega en ratos muertos'),
+  P('Lucía', 22, 'Guadalajara', .7, -.6, .5, .3, 240, 8, 3, [390, 844], 'es-MX', 'no usa vos'),
+  P('Emily', 25, 'Los Ángeles', -.3, .6, -.5, .6, 240, 6, 5, [393, 852], 'en-US', ''),
+  P('Hyejin', 34, 'zona 15', .5, -.4, .3, -.7, 260, 5, 4, [390, 844], 'ko-KR', 'hacía tests de este tipo en KakaoTalk'),
+  P('Don Rolando', 58, 'Mazatenango', .3, .6, .7, .3, 120, 4, 4, [360, 720], 'es-GT', 'letra grande, solo usa WhatsApp'),
 ];

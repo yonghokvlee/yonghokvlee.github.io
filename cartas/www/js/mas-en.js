@@ -4,18 +4,14 @@ T How Guatemalan are you? | Mark everything you've done.
 - Said "ahorita" and took an hour
 - Bought bread at five in the afternoon
 - Put lime on something that had no lime
-- Rode a chicken bus standing up
 - Started bad news with "fíjate que"
 - Flew a kite in November
 - Ate a tamal on a Saturday
 - Said "buen provecho" to strangers
 - Own a bag full of bags
-- Danced marimba without knowing how
-- Had coffee and bread on a hot day
 - Pointed at something with my lips
 - Said "púchica" in front of grandma
 - Argued about the best chuchito
-- Drank atol that burned my fingers
 - Said "almost there" before showering
 N Tourist with a hat | You still ask what's in the tamal. Stay, you'll like it.
 N Getting the hang of it | You say "ahorita" and it almost sounds natural.
@@ -27,16 +23,12 @@ T How much of an auntie are you? | It isn't about age. It's an attitude.
 - I ask "have you eaten?" before hello
 - I save wrapping paper
 - I carry a sweater "in case it cools down"
-- I say "in my day"
 - I sit down and make a noise
 - I send good-morning pictures
 - I own one cream that cures everything
-- I turn the music down to park
 - I scold anyone who's barefoot
 - I keep food in ice cream tubs
-- I end texts with a full stop
 - I leave parties with a plate
-- I fall asleep during films
 - I say "I told you so"
 - A new pot makes me happy
 - I check the stove twice
@@ -54,11 +46,7 @@ T Who's in charge, you or your phone? | No cheating.
 - I looked for my phone with my phone in hand
 - I've dropped it on my face
 - I text someone in the same house
-- I have over 5,000 photos
-- Half are screenshots
-- I watched a recipe and had cereal
 - I said "five minutes" and lost an hour
-- I know my battery percentage right now
 - I picked a table for the socket
 - I know other people's Wi-Fi by heart
 - I closed it and opened it again at once
@@ -73,7 +61,6 @@ T How's your relationship with your bed? | A board to fill in lying down.
 - I set five alarms
 - I switch off alarms in my sleep
 - I calculate how long I'd sleep "if I slept now"
-- I slept on the bus and missed my stop
 - I woke up not knowing what day it was
 - I have a side of the bed and defend it
 - I said "I'll just close my eyes"
@@ -81,9 +68,6 @@ T How's your relationship with your bed? | A board to fill in lying down.
 - I had a nap longer than the night
 - I went to bed in street clothes
 - The chair is my wardrobe
-- I had breakfast at lunchtime
-- I fall asleep before the ending
-- I answered a call asleep
 - I have a blanket nobody may touch
 - I yawned reading this
 N Five a.m. rooster | You wake up on your own. People are suspicious.
@@ -95,19 +79,15 @@ N You and the bed are family | You should invite it to Christmas dinner.
 T Where's your head? | Mark what's happened to you. If you remember.
 - Walked into a room and forgot why
 - Looked for the glasses I was wearing
-- Greeted a stranger like an old friend
 - Pushed a door that said "pull"
 - Made coffee and found it the next day
 - Put my phone in the fridge
 - Forgot a name in three seconds
 - Said "you too" to the waiter
-- Got off at the wrong stop
 - Answered a message only in my mind
-- Arrived a day early, or a day late
 - Bought something I already had
 - Lost my keys inside the house
 - Went out in different shoes
-- Washed the same clothes twice
 - Left the shopping at the shop
 N A diary with legs | You know where everything is, even other people's things.
 N One loose screw | Something slips now and then. Nothing serious.
@@ -118,19 +98,15 @@ N You've lost your head | Try the fridge, next to the phone.
 T How stingy are you? | Saving is a virtue. This is something else.
 - I add water to the shampoo
 - I cut the toothpaste tube open
-- I order just water
 - I keep fast-food sauces
 - I sneak food into the cinema
 - "How about we go to your place?"
 - I split the bill to the last cent
 - I re-gifted a gift
 - I walk twenty blocks to avoid parking fees
-- I ask for a discount on everything
 - I use the same bag until it breaks
 - I go to the shop for the free samples
-- I wait for the sale on the sale
 - My clothes are older than my cousins
-- "I can make that at home"
 - I took containers to a wedding
 N Open hand | Money sees you and waves goodbye.
 N Saving with style | You look after your money and nobody suffers.
@@ -143,17 +119,13 @@ T Have you become your mum yet? | It happens slowly. Then all at once.
 - Turned off lights saying "is electricity free?"
 - Got angry about the good towel
 - Said "if I go and I find it..."
-- Cleaned before the cleaner came
 - Called someone by three wrong names
 - Folded bags into little triangles
 - Said "wear a sweater, I'm cold"
 - Asked "who are you going with?"
-- Sang loudly while sweeping
 - Said "there's food at home"
 - Put a cloth on top of a cloth
 - Counted to three
-- Kept a jar "because it's a good one"
-- Talked on the phone walking all over the house
 - She read this and said "so what?"
 N Still the kid | You left the wet towel on the bed, didn't you?
 N First symptoms | Yesterday you turned off someone else's light. It's normal.
@@ -164,7 +136,6 @@ N You're her | Call and tell her. She'll say she knew.
 T How intense are you in love? | From one to "I've named the kids".
 - I checked when they were last online
 - I heard a song and it was "our song"
-- I looked at photos from six years ago
 - I typed, deleted, typed, deleted
 - I compared a "haha" with a "hahaha"
 - I passed by their street "by chance"
@@ -172,11 +143,8 @@ T How intense are you in love? | From one to "I've named the kids".
 - I dreamed of them and told them
 - I sent a song with a hidden message
 - I rehearsed a chat in the shower
-- I kept a napkin
 - I tried their surname with my name
-- I became an expert in their hobby
 - I cried at an advert
-- I consulted five friends
 - I still don't know if they like me
 N Cool water | Total calm. Are you sure you like them?
 N Friendly spark | A few butterflies, nothing lunch can't cure.
@@ -188,17 +156,13 @@ T How much of an adult are you? | Nobody really knows how it's done. Mark what's
 - A new sponge made me happy
 - I have a folder of receipts
 - My back hurts from sleeping wrong
-- I say "that shop isn't what it was"
 - I bought plants and they're alive
 - I know the price of tomatoes
 - I went to bed at nine on purpose
 - I have a drawer just for cables
-- I booked a doctor's visit by myself
 - I read all the instructions
-- I drank coffee out of need
 - I kept the box it came in
 - I got excited about detergent on sale
-- I made a copy of the copy
 - I said "not today, I work tomorrow"
 - I have spare batteries at home
 N Still at recess | You had cereal for dinner, standing, no regrets.
@@ -211,18 +175,14 @@ T How gossipy is your heart? | No judging here. Just marking.
 - I lowered the volume to hear the neighbours
 - I said "I'm not one to tell, but..."
 - I asked "and what did she say?"
-- I read the comments before the news
 - I know the lives of people I don't know
 - I changed seats to hear better
 - I said "leave me out of it" and got in
 - I sent a screenshot to the wrong person
 - I have a group just to discuss another group
 - I pretended to sleep to listen
-- I recognised a car parked where it shouldn't be
 - I started a story with "no names"
 - I said the name
-- I guessed a break-up from the photos
-- I arrived early so I'd miss nothing
 - I already know who to send this to
 N Clueless | You hear about weddings after the divorce.
 N Decent ears | You listen if it passes by, but don't chase it.
@@ -235,14 +195,10 @@ T How easily do you cry? | Bring napkins, just in case.
 - I cried at a supermarket advert
 - I cried over onions and continued for other reasons
 - I cried laughing until my belly hurt
-- I cried on the bus looking out of the window
-- I cried at a wedding of people I barely know
 - I cried at a happy song
 - My voice broke during the anthem
-- I cried saying goodbye to a car
 - I cried because someone else was crying
 - I cried from hunger as an adult
-- I cried at the end of a cartoon
 - I said "it's allergies"
 - I cried at a message from my mum
 - I cried from anger and got angrier
@@ -259,16 +215,12 @@ T Do you live to eat? | Mark with clean hands.
 - I chose friends for their mum's cooking
 - I photographed a plate before eating
 - I have a favourite stall and defend it
-- I went to an event just for the snacks
-- I hid something tasty so nobody would find it
 - I ate standing at the open fridge
 - I ordered dessert before the meal
 - I cleaned the plate with a tortilla
-- I dreamed about food
 - I got angry when they tried my food
 - I had seconds "to be polite"
 - I have a cookie in my bag right now
-- I had two dinners because of two invitations
 - Reading this made me hungry
 N Eats to live | You forget lunch. People look at you in fear.
 N Good appetite | You enjoy it without planning the day around it.
@@ -278,20 +230,16 @@ N Stomach on legs | Your map of the city is a menu.
 ## oficina
 T How long have you been at that job? | Or that school. It shows.
 - I say "happy Monday" without meaning it
-- I know which chair to avoid
 - I have a mug nobody touches
 - I wrote "as per my last email"
 - I went to a meeting that was a message
 - I hid in the bathroom for five minutes
 - I know the boss by their footsteps
-- I celebrated a birthday without knowing the name
 - I said "I'll check" and didn't
 - I answered "perfect!" angrily
-- I know the day by the lunch
 - I keep food in a drawer
 - I pretended the call was breaking up
 - I turned off the camera to eat
-- I counted the days to the holiday
 - I'm doing this during working hours
 N First day | You still think someone reads the suggestion box.
 N You know where the coffee is | And that's enough to survive.
@@ -304,14 +252,10 @@ T Do you have an older sibling's soul? | Even if you're the youngest.
 - I split food into equal parts
 - I look after everybody's bag
 - I got blamed for something I didn't do
-- I lied to cover for someone
 - I carry a charger to lend
 - I say "I'll pay, we'll sort it later"
 - I wake up if someone isn't home yet
-- I read other people's contracts
 - I say "leave it to me"
-- I know everyone's allergies
-- I take the uncomfortable seat
 - I scold, then hand out a sweet
 - People older than me ask my permission
 - Nobody asked if I've eaten
@@ -326,17 +270,13 @@ T Who are you in traffic? | By car, by bus or on foot.
 - I talk to the other cars
 - I said "this shortcut never fails" and it did
 - I sang a whole concert
-- I did my make-up, hair or outfit in there
 - I had breakfast at a traffic light
 - I waved at someone and it wasn't them
 - I know every pothole by name
 - I said "on my way" without moving
-- I bought something through the window
-- I invented lives for the people next to me
 - I slept and woke up in the same place
 - I picked the lane that stopped moving
 - I argued with the map's voice
-- I left an hour early and arrived late
 - I thought about moving to an island
 - I arrived and forgot why
 N Lives nearby | You walk there. Don't say it out loud.
@@ -350,15 +290,11 @@ T How much social battery is left? | Mark what you did this year.
 - I prayed for a plan to be cancelled
 - It was cancelled and I danced
 - I rehearsed a phone call
-- I watched the phone ring
 - I left without saying goodbye
 - I said "leaving now" in pyjamas
 - I crossed the street to avoid a hello
-- I wore headphones with no music
 - I needed a day off from a day off
-- I pretended to check my phone in the lift
 - I said "we must meet up!" with no date
-- I used the app to avoid talking
 - I befriended the host's dog
 - I checked the time ten minutes in
 - I love my people, from afar
@@ -448,7 +384,7 @@ mapa C | Tomorrow's free. Do you make a plan? | With times | Let's see | A free 
 olla A | You burn the rice and guests are here. | I tell them and we laugh | I order food, now | People matter more to you than the menu. | You solve first and feel later. They ate, didn't they?
 espejo D | A friend shows you a bad haircut and asks. | "It's odd" | "Looks good" | Your truth comes unwrapped. Whoever asks you knows it. | You looked after their mood. Hair grows back.
 gato B | A message: "are you home?" | "Yes, come over!" | I read it in fear | Your door has its light on. | Your home is your cave, by appointment.
-alcancia C | You find a hundred quetzales in old trousers. | I save it | I spend it today | Your future says thank you. | It was a gift from you, and you opened it.
+alcancia C | You find a banknote in old trousers. | I save it | I spend it today | Your future says thank you. | It was a gift from you, and you opened it.
 mariposa A | Do you believe in love at first sight? | Yes | That's hunger | You go by what you feel. Sometimes it beats any list. | You ask even butterflies for proof. Very sensible.
 silbato D | The group can't decide where to eat. | I decide | Wherever you say | Someone had to. They thank you by chewing. | Your peace is worth more than one particular pizza.
 camioneta B | A stranger chats to you on the bus. | I chat back | Headphones | You collect other people's stories. Today you have a new one. | Your ride is also your time alone. Fair enough.

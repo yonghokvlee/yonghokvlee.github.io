@@ -10,6 +10,9 @@ let S, X, C, L, hoy; // estado, interfaz, contenido, idioma, fecha
 let V = { v: 'hoy' };
 
 // ---- estado
+const pais = (navigator.language || '').split('-')[1]?.toUpperCase();
+// Fuera de Guatemala, la tabla sobre Guatemala va al final.
+const orden = () => pais && pais !== 'GT' && L === 'es' ? [...M.ORDEN.filter(x => x !== 'chapin'), 'chapin'] : M.ORDEN;
 const guardar = () => { try { localStorage.cartas = JSON.stringify(S); } catch { } tel.guardar(S); };
 function idiomaInicial() { const n = (navigator.language || 'es').toLowerCase(); return n.startsWith('ko') ? 'ko' : n.startsWith('en') ? 'en' : 'es'; }
 function tratoInicial() { const r = (navigator.language || '').split('-')[1]?.toUpperCase(); return r && !VOSEO.includes(r) && idiomaInicial() === 'es' ? 'tu' : 'vos'; }
@@ -46,12 +49,12 @@ function volver() { if (history.state?.v && history.length > 1 && V.v !== 'hoy' 
 // ---- pantallas
 const P = {
   hoy() {
-    const i = M.cartaDe(hoy), d = C.dias[i], ya = S.dias[hoy], k = M.racha(S, hoy), ab = M.ORDEN.slice(0, M.abiertos(S.usos.length));
+    const i = M.cartaDe(hoy), d = C.dias[i], ya = S.dias[hoy], k = M.racha(S, hoy), ab = orden().slice(0, M.abiertos(S.usos.length));
     const vuelve = M.regresan(S, hoy), pend = ab.filter(x => !S.tests[x] || (C.T[x].diario && S.tests[x].f !== hoy)), hechos = M.ORDEN.filter(x => S.tests[x] && !pend.includes(x) && !vuelve.includes(x)), faltan = Math.min(M.ABRE.pordia, M.ORDEN.length - ab.length);
-    const orden = M.mezclar([0, 1], M.rng('o' + hoy));
+    const op = M.mezclar([0, 1], M.rng('o' + hoy));
     return `<div style="${fondo(d.carta)}"><div class="barra"><div class="t">${h(X.app)}</div>${k ? `<span class="racha" aria-label="${h(k === 1 ? X.racha1 : T('racha', { n: k }))}">${dibujo('barrilete')}${k}</span>` : ''}<button class="ico" data-a="ajustes" aria-label="${h(X.ajustes)}">${ico('g')}</button></div>
     <div class="dia">${ya ? `<div class="sal">${carta(d.carta, S.recien ? 'cae' : '')}<div><p class="yo">${h(d.o[ya.r])}</p><p>${h(d.r[ya.r])}</p></div></div>${S.nota ? `<p class="nota">${h(S.nota)}</p>` : ''}<div style="margin-top:14px">${bwa('wdia')}</div>`
-      : `<h1>${h(d.q)}</h1><div class="dos">${orden.map(o => `<button class="op" data-a="dia" data-i="${o}">${h(d.o[o])}</button>`).join('')}</div>`}</div></div>
+      : `<h1>${h(d.q)}</h1><div class="dos">${op.map(o => `<button class="op" data-a="dia" data-i="${o}">${h(d.o[o])}</button>`).join('')}</div>`}</div></div>
     <div style="height:16px"></div><div class="lista">${hechos.length && S.juego[hoy] == null ? filaJuego() : ''}${pend.map(fila).join('')}${vuelve.map(filaVuelve).join('')}${filaConoce()}${S.juego[hoy] != null ? filaJuego() : ''}</div>
     ${faltan ? `<p class="cand">${ico('c')}${h(T('manabre', { n: faltan }))}</p>` : ''}
     ${hechos.length ? `<h2 class="sec">${h(X.hechos)}</h2><div class="lista" style="padding-bottom:20px">${hechos.map(fila).join('')}</div>` : ''}${pie('hoy')}`;
@@ -62,7 +65,7 @@ const P = {
     <div class="q"><h2>${h(q.q)}</h2><div class="ops">${or.map(o => `<button class="op" data-a="resp" data-i="${o}">${h(q.o[o])}</button>`).join('')}</div></div>`;
   },
   juego() {
-    const J = M.juego(hoy), n = V.r.length;
+    const J = M.juego(V.f, V.ronda), n = V.r.length;
     if (n >= 5) { const k = V.r.filter((x, i) => x === J[i].o).length; return resBaseJ(k, V.r.map((x, i) => x === J[i].o ? '●' : '○').join(' ')); }
     const j = J[n], t = C.T[j.id]; return `${arriba('', `<div class="prog"><i style="width:${100 * (n + .5) / 5}%"></i></div>`)}<div class="q"><p style="font-weight:600;font-size:18px">${h(t.q[j.q].q)}</p><h2 style="margin-top:6px">${h(t.q[j.q].o[j.o])}</h2><div class="cua">${j.orden.map(o => `<button class="fic" data-a="jug" data-i="${o}">${carta(M.DE[j.id][o])}</button>`).join('')}</div></div>`;
   },
@@ -76,7 +79,7 @@ const P = {
   },
   res() {
     const t = C.T[V.id], z = S.tests[V.id]; if (!z) return P.hoy();
-    if (t.tipo === 'tabla') { const n = t.n[M.nivel(z.m.length)], c = NIVEL[M.nivel(z.m.length)]; return resBase(PORTADA[t.id], `<div class="t" style="font-size:88px;line-height:.9">${z.m.length}<span style="font-size:34px"> / 16</span></div><h1>${h(n.n)}</h1><p style="margin-top:10px;font-size:18px">${h(n.x)}</p>`, ''); }
+    if (t.tipo === 'tabla') { const n = t.n[M.nivel(z.m.length)], c = NIVEL[M.nivel(z.m.length)]; return resBase(PORTADA[t.id], `<div class="t" style="font-size:88px;line-height:.9">${z.m.length}<span style="font-size:34px"> / 12</span></div><h1>${h(n.n)}</h1><p style="margin-top:10px;font-size:18px">${h(n.x)}</p>`, ''); }
     if (t.tipo === 'azar') { const r = M.sorteo(t, z.n, z.f); return resBase(PORTADA[t.id], `<h1>${h(z.n.join(' + '))}</h1><p style="margin:4px 0 12px">${h(t.t)}</p>${r.map(x => x.p != null ? `<div class="fila"><span>${h(x.x)}</span><div class="bar"><i style="width:${x.p}%"></i></div><b>${x.p}%</b></div>` : `<div class="fila"><b>${h(x.n)}</b><span>${h(x.x)}</span></div>`).join('')}`, `<p class="pq">${h(X.azar)}</p>`); }
     const r = t.r[z.r], c = M.DE[t.id][z.r], vec = M.vecina(z.p), pr = M.pruebas(z.resp);
     return resBase(c, `${carta(c, V.nuevo ? 'cae' : '')}<h1>${h(frase(r.frase, c))}</h1>${z.antes != null ? `<p style="margin-top:8px;font-weight:600">${h(z.antes === z.r ? T('igual1', { c: nom(c) }) : T('antes1', { c: nom(M.DE[t.id][z.antes]) }))}</p>` : ''}`, `<p style="font-size:18px">${h(r.texto)}</p>
@@ -111,18 +114,18 @@ const P = {
     <div class="maz">${ids.map((c, i) => S.mazo[c] ? `<button class="fic" data-a="ver" data-i="${c}">${carta(c)}</button>` : `<button class="fic" data-a="ver" data-i="${c}" aria-label="${i + 1}"><div class="carta sin"><div class="d">${i + 1}</div><div class="t">&nbsp;</div></div></button>`).join('')}</div>${pie('mazo')}`;
   },
 };
-const resBaseJ = (k, m) => `<div class="res"><div style="${fondo('dado')}">${arriba()}<div class="cab"><div style="width:130px;margin:0 auto">${dibujo('dado')}</div><div class="t" style="font-size:60px;margin-top:8px">${h(T('acerto', { k }))}</div><p style="font-size:30px;letter-spacing:4px">${m}</p></div></div><div class="cue">${bwa('wquien')}${btSeguir()}</div></div>`;
+const resBaseJ = (k, m) => `<div class="res"><div style="${fondo('dado')}">${arriba()}<div class="cab"><div style="width:130px;margin:0 auto">${dibujo('dado')}</div><div class="t" style="font-size:60px;margin-top:8px">${h(T('acerto', { k }))}</div><p style="font-size:30px;letter-spacing:4px">${m}</p></div></div><div class="cue">${bwa('wquien')}${siguiente() ? btSeguir() : bt('ronda', h(X.ronda), 'cl')}</div></div>`;
 const pie = k => `<nav class="pie">${[['hoy', X.tests], ['mazo', X.mazo]].map(([v, t]) => `<button data-a="tab" data-i="${v}" ${v === k ? 'aria-current="page"' : ''}>${h(t)}</button>`).join('')}</nav>`;
 function fila(id) {
   const t = C.T[id], z = S.tests[id]; let c = PORTADA[id], s = '';
-  if (z) { if (t.tipo === 'test') { c = M.DE[id][z.r]; s = nom(c); } else if (t.tipo === 'tabla') s = `${z.m.length} / 16. ${t.n[M.nivel(z.m.length)].n}`; else s = z.n.join(' + '); }
+  if (z) { if (t.tipo === 'test') { c = M.DE[id][z.r]; s = nom(c); } else if (t.tipo === 'tabla') s = `${z.m.length} / 12. ${t.n[M.nivel(z.m.length)].n}`; else s = z.n.join(' + '); }
   return `<button data-a="${z && !(t.diario && z.f !== hoy) ? 'abrirRes' : 'hacer'}" data-i="${id}"><div class="d" style="${fondo(c)}">${dibujo(c)}</div><div class="t">${h(t.t)}${s ? `<small>${h(s)}</small>` : ''}</div></button>`;
 }
 const filaJuego = () => { const k = S.juego[hoy]; return `<button data-a="juego"><div class="d" style="${fondo('dado')}">${dibujo('dado')}</div><div class="t">${h(X.quien)}<small>${h(k == null ? X.quiensub : T('quienya', { k }))}</small></div></button>`; };
 const filaVuelve = id => { const c = M.DE[id][S.tests[id].r]; return `<button data-a="hacer" data-i="${id}"><div class="d" style="${fondo(c)}">${dibujo(c)}</div><div class="t">${h(T('sigues', { c: nom(c) }))}<small>${h(C.T[id].t)}</small></div></button>`; };
 const filaConoce = () => `<button data-a="conoce"><div class="d" style="${fondo('espejo')}">${dibujo('espejo')}</div><div class="t">${h(X.conoce)}</div></button>`;
 const firma = () => S.nombre ? '' : `<input id="fi" maxlength="18" autocomplete="given-name" aria-label="${h(X.firma)}" placeholder="${h(X.firma)}">`;
-const siguiente = () => M.ORDEN.slice(0, M.abiertos(S.usos.length)).find(x => !S.tests[x] && x !== V.id);
+const siguiente = () => orden().slice(0, M.abiertos(S.usos.length)).find(x => !S.tests[x] && x !== V.id);
 const btSeguir = () => { const n = siguiente(); return n ? bt('hacer', `${h(T('otro', { t: C.T[n].t }))}`, 'cl', `data-i="${n}"`) : bt('seguir', h(X.seguir), 'cl'); };
 const resBase = (c, cab, cue) => `<div class="res"><div style="${fondo(c)}">${arriba()}<div class="cab">${cab}</div></div><div class="cue">${bwa('wres')}${btSeguir()}${cue}<div><button class="en" data-a="imagen">${h(X.imagen)}</button> <button class="en" data-a="otravez">${h(X.denuevo)}</button></div></div></div>`;
 function pintar() { $.innerHTML = (P[V.v] || P.hoy)(); }
@@ -132,10 +135,14 @@ function hoja(html) { const v = document.createElement('div'); v.className = 've
 const enlace = a => URLBASE + '?v=' + M.codificar(a);
 const tomarNombre = () => { const i = document.getElementById('fi'); if (i && M.limpio(i.value)) { S.nombre = M.limpio(i.value); guardar(); } return S.nombre; };
 const wa = t => tel.whatsapp(t);
-function empezar(id, extra = {}) { const t = C.T[id]; if (V.v === 'res' || V.v === 'juego') M.pausaVale(S, V.v === 'juego' ? 'juego' : 'resultado', Date.now()); ir(t.tipo === 'test' ? { v: 'test', id, resp: [], ...extra } : t.tipo === 'tabla' ? { v: 'tabla', id, m: [] } : { v: 'azar', id }); }
+function empezar(id, extra = {}) {
+  const t = C.T[id], sigue = ['res', 'juego', 'pareja', 'reto'].includes(V.v); if (V.v === 'res' || V.v === 'juego') M.pausaVale(S, V.v === 'juego' ? 'juego' : 'resultado', Date.now());
+  const resp = S.medio?.id === id ? S.medio.resp : [];
+  ir(t.tipo === 'test' ? { v: 'test', id, resp, ...extra } : t.tipo === 'tabla' ? { v: 'tabla', id, m: [] } : { v: 'azar', id }, sigue);
+}
 function terminar(id, z, reto) {
   const v = S.tests[id]; S.tests[id] = { ...z, f: hoy, ...(v ? { otra: 1, antes: v.r } : {}) }; S.n = (S.n || 0) + 1;
-  if (z.r != null) { const c = M.DE[id][z.r]; M.darCarta(S, c, hoy); }
+  delete S.medio; if (z.r != null) { const c = M.DE[id][z.r]; M.darCarta(S, c, hoy); }
   if (reto) M.darCarta(S, M.DE[id][reto.r], hoy);
   guardar(); reto ? ir({ v: 'pareja', l: { ...reto, r2: z.r }, mio: true }, true) : ir({ v: 'res', id, nuevo: true }, true);
 }
@@ -149,11 +156,12 @@ const A = {
     if (tel.nativo && !S.aviso && S.usos.length === 2) A.ajustes();
   },
   hacer(i) { empezar(i); }, abrirRes(i) { ir({ v: 'res', id: i }); }, otravez() { empezar(V.id); },
-  resp(i, b) { b.classList.add('si'); if (V.oc) return; V.oc = 1; setTimeout(() => { delete V.oc; V.resp.push(+i); if (V.resp.length < 7) { history.replaceState(V, ''); pintar(); scrollTo(0, 0); } else { const p = M.puntos(V.resp); terminar(V.id, { p, r: M.tipo(p), resp: V.resp }, V.reto); } }, 160); },
-  juego() { ir({ v: 'juego', r: S.juego[hoy] != null && S.jr ? S.jr : [] }); },
-  jug(i, b) { if (V.oc) return; V.oc = 1; const j = M.juego(hoy)[V.r.length], bien = +i === j.o; document.querySelectorAll('.cua .fic').forEach(x => { x.classList.add(+x.dataset.i === j.o ? 'bien' : 'mal'); }); if (!bien) b.classList.add('err');
-    setTimeout(() => { delete V.oc; V.r.push(+i); if (V.r.length === 5) { S.juego = { ...S.juego, [hoy]: V.r.filter((x, k) => x === M.juego(hoy)[k].o).length }; S.jr = V.r; guardar(); } history.replaceState(V, ''); pintar(); scrollTo(0, 0); }, bien ? 650 : 1200); },
-  wquien() { const J = M.juego(hoy), k = S.juego[hoy]; wa(T('wquien', { k, m: V.r.map((x, i) => x === J[i].o ? '🟢' : '⚪').join('') }) + '\n' + URLBASE); },
+  resp(i, b) { b.classList.add('si'); if (V.oc) return; V.oc = 1; setTimeout(() => { delete V.oc; V.resp.push(+i); if (!M.seguro(V.resp)) { S.medio = { id: V.id, resp: V.resp }; guardar(); history.replaceState(V, ''); pintar(); scrollTo(0, 0); } else { const p = M.puntos(V.resp); terminar(V.id, { p, r: M.tipo(p), resp: V.resp }, V.reto); } }, 160); },
+  juego() { ir({ v: 'juego', f: hoy, ronda: 0, r: S.juego[hoy] != null && S.jr ? S.jr : [] }); },
+  ronda() { ir({ v: 'juego', f: hoy, ronda: V.ronda + 1, r: [] }, true); },
+  jug(i, b) { if (V.oc) return; V.oc = 1; const J = M.juego(V.f, V.ronda), j = J[V.r.length], bien = +i === j.o; document.querySelectorAll('.cua .fic').forEach(x => { x.classList.add(+x.dataset.i === j.o ? 'bien' : 'mal'); }); if (!bien) b.classList.add('err');
+    setTimeout(() => { delete V.oc; V.r.push(+i); if (V.r.length === 5 && !V.ronda && S.juego[V.f] == null) { S.juego[V.f] = V.r.filter((x, k) => x === J[k].o).length; S.jr = V.r; guardar(); } history.replaceState(V, ''); pintar(); scrollTo(0, 0); }, bien ? 650 : 1200); },
+  wquien() { const J = M.juego(V.f, V.ronda), k = V.r.filter((x, i) => x === J[i].o).length; wa(T('wquien', { k, m: V.r.map((x, i) => x === J[i].o ? '🟢' : '⚪').join('') }) + '\n' + URLBASE); },
   casilla(i, b) { i = +i; V.m = V.m.includes(i) ? V.m.filter(x => x !== i) : [...V.m, i]; b.setAttribute('aria-pressed', V.m.includes(i)); document.getElementById('cu').textContent = `(${V.m.length})`; history.replaceState(V, ''); },
   vertabla() { terminar(V.id, { m: V.m }); },
   aceptar() { const z = S.tests[V.l.id]; if (z) { M.darCarta(S, M.DE[V.l.id][V.l.r], hoy); guardar(); ir({ v: 'pareja', l: { ...V.l, r2: z.r }, mio: true }, true); } else empezar(V.l.id, { reto: V.l }); },
@@ -197,7 +205,7 @@ async function lamina() {
   const im = new Image(); im.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(dibujo(c).replace('<svg ', '<svg width="600" height="600" ')); await im.decode();
   if (t.tipo === 'azar') { let y = texto(z.n.join(' + '), 130, 96, 960, tinta); y = texto(t.t, y - 14, 44, 960, tinta, 600, 'Albert, "Noto Sans KR"'); g.drawImage(im, 420, y - 20, 240, 240); y += 240;
     for (const x of M.sorteo(t, z.n, z.f)) { const alto = t.b ? 140 : 190; caja(70, y, 940, alto, 28, '#fff'); if (x.p == null) texto(x.n, y + 58, 36, 880, '#5B5B78', 600, 'Albert, "Noto Sans KR"'); texto(x.p != null ? `${x.p}% ${x.x}` : x.x, y + (x.p != null ? 90 : 124), 50, 880, color.k, 800, 'Albert, "Noto Sans KR"'); y += alto + 22; } }
-  else { caja(230, 80, 620, 780, 40, '#fff'); caja(264, 114, 552, 590, 24, color[f]); g.drawImage(im, 310, 179, 460, 460); texto(t.tipo === 'test' ? nom(c) : `${z.m.length} / 16`, 812, 112, 560, color.k);
+  else { caja(230, 80, 620, 780, 40, '#fff'); caja(264, 114, 552, 590, 24, color[f]); g.drawImage(im, 310, 179, 460, 460); texto(t.tipo === 'test' ? nom(c) : `${z.m.length} / 12`, 812, 112, 560, color.k);
     const y = texto(t.tipo === 'test' ? frase(t.r[z.r].frase, c) : t.n[M.nivel(z.m.length)].n, 985, 92, 960, tinta); texto(t.t, y + 14, 46, 960, tinta, 600, 'Albert, "Noto Sans KR"'); }
   texto(X.app, 1300, 52, 960, tinta); return k.toDataURL('image/png');
 }

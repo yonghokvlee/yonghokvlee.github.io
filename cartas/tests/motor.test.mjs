@@ -16,3 +16,5 @@ test('enlaces: ida y vuelta, y basura no rompe', () => {
 });
 test('el mismo nombre da lo mismo, sin importar mayúsculas', () => { const t = { id: 'x', l: [{ n: 'a', o: [...'abcdefghij'] }, { n: 'b', o: [...'abcdefghij'] }] }; assert.deepEqual(M.sorteo(t, ['Ana']), M.sorteo(t, [' ana '])); const v = new Set([...Array(200)].map((_, i) => M.sorteo(t, ['n' + i]).map(x => x.x).join())); assert.ok(v.size > 80); });
 test('la primera versión no muestra anuncios', () => { const S = M.nuevo('2027-01-01'); S.usos = Array(30).fill('x'); assert.equal(M.pausaVale(S, 'resultado', Date.now()), false); const R = { ...M.PAUSAS, activas: true }; assert.equal(M.pausaVale(S, 'resultado', Date.now(), R), true); assert.equal(M.pausaVale(S, 'pregunta', Date.now(), R), false); });
+
+test('terminar antes nunca cambia la carta', () => { let antes = 0; for (let k = 0; k < 4 ** 7; k++) { const r = [...Array(7)].map((_, i) => Math.floor(k / 4 ** i) % 4), n = r.findIndex((_, i) => M.seguro(r.slice(0, i + 1))) + 1; assert.ok(n >= 4 && n <= 7); if (n < 7) antes++; assert.equal(M.tipo(M.puntos(r.slice(0, n))), M.tipo(M.puntos(r))); } assert.ok(antes > 0); });

@@ -12,7 +12,7 @@ export const TESTS = Object.keys(DE);
 export const TABLAS = ['chapin', 'tia', 'telefono', 'sueno', 'despiste', 'codo', 'mama', 'intenso', 'adulto', 'chisme', 'lagrima', 'comida', 'oficina', 'mayor', 'trafico', 'pila'];
 export const AZAR = ['vida', 'cabeza', 'poder', 'manual', 'novela', 'isla', 'duelo', 'apodo', 'excusa', 'negocio', 'villano', 'banda'];
 // Orden en que se abren: se alternan los tres formatos. El primer día hay ABRE.inicio y cada día de uso suma ABRE.pordia.
-export const ORDEN = 'grupo tia duelo enojo chapin cabeza mama amor pila excusa quincena vida telefono chisme isla amistad intenso manual fiesta codo apodo secreto adulto novela familia sueno poder trafico lagrima banda domingo despiste negocio comida viaje oficina decidir villano equipo mayor'.split(' ');
+export const ORDEN = 'amistad tia duelo enojo chapin cabeza mama amor pila excusa quincena vida telefono chisme isla grupo intenso manual fiesta codo apodo secreto adulto novela familia sueno poder trafico lagrima banda domingo despiste negocio comida viaje oficina decidir villano equipo mayor'.split(' ');
 export const ABRE = { inicio: 8, pordia: 2 };
 export const abiertos = usos => Math.min(ORDEN.length, ABRE.inicio + ABRE.pordia * Math.max(0, usos - 1));
 
@@ -43,10 +43,12 @@ export function mezclar(a, r) { a = [...a]; for (let i = a.length - 1; i > 0; i-
 const SX = [1, 1, -1, -1], SY = [1, -1, 1, -1];
 export function puntos(resp) { let x = 0, y = 0; for (const o of resp) { x += SX[o]; y += SY[o]; } return [x, y]; }
 export const tipo = ([x, y]) => (x > 0 ? 0 : 2) + (y > 0 ? 0 : 1); // con 7 preguntas nunca hay empate
+// Si las preguntas que faltan ya no pueden cambiar la carta, el test termina antes. El resultado es el mismo.
+export function seguro(resp) { const [x, y] = puntos(resp), faltan = 7 - resp.length; return Math.min(Math.abs(x), Math.abs(y)) > faltan; }
 export function vecina([x, y]) { const t = tipo([x, y]); if (Math.min(Math.abs(x), Math.abs(y)) > 1) return null; return Math.abs(x) <= Math.abs(y) ? (t + 2) % 4 : t ^ 1; }
 export function pruebas(resp) { const t = tipo(puntos(resp)); return resp.map((o, i) => [o === t ? 0 : 1, i]).filter(x => !x[0]).map(x => x[1]).slice(0, 2); }
 export const pareja = (a, b) => (a >> 1 === b >> 1 ? 0 : 2) + ((a & 1) === (b & 1) ? 0 : 1);
-export const nivel = n => n <= 4 ? 0 : n <= 8 ? 1 : n <= 12 ? 2 : 3;
+export const nivel = n => n <= 3 ? 0 : n <= 6 ? 1 : n <= 9 ? 2 : 3;
 
 export function sorteo(t, nombres, f = '') {
   const r = rng(t.id + '|' + (t.diario ? f + '|' : '') + nombres.map(n => n.trim().toLowerCase().normalize('NFC')).join('|'));
@@ -84,11 +86,12 @@ export function darCarta(S, c, f) { const n = !S.mazo[c]; if (n) S.mazo[c] = f; 
 export const RONDAS = 5;
 // 336 frases en un orden fijo: pasan 67 días antes de que una se repita. En un mismo día no se repite test.
 const FRASES = (() => { const col = TESTS.map((id, i) => mezclar([...Array(28).keys()], rng('j' + i)).map(x => ({ id, q: x >> 2, o: x % 4 }))); const a = []; for (let k = 0; k < 28; k++) for (let t = 0; t < 12; t++) a.push(col[t][k]); return a; })();
-export function juego(f) { const n = ((num(f) % 67) + 67) % 67, r = rng('juego|' + f); return FRASES.slice(n * RONDAS, n * RONDAS + RONDAS).map(x => ({ ...x, orden: mezclar([0, 1, 2, 3], r) })); }
+// La ronda 0 es el reto del día, igual para todos. Las demás son para seguir jugando y salen de días lejanos.
+export function juego(f, ronda = 0) { const n = (((num(f) + ronda * 29) % 67) + 67) % 67, r = rng('juego|' + f + ronda); return FRASES.slice(n * RONDAS, n * RONDAS + RONDAS).map(x => ({ ...x, orden: mezclar([0, 1, 2, 3], r) })); }
 
 // ---- volver a preguntar: a los VUELVE días un test hecho regresa, y se compara con lo que salió antes
 export const VUELVE = 21;
-export function regresan(S, f, max = 1) { const hoy = Object.values(S.tests).filter(t => t.f === f && t.otra).length; return ORDEN.filter(id => S.tests[id] && DE[id] && num(f) - num(S.tests[id].f) >= VUELVE).sort((a, b) => num(S.tests[a].f) - num(S.tests[b].f)).slice(0, Math.max(0, max - hoy)); }
+export function regresan(S, f, max = 2) { const hoy = Object.values(S.tests).filter(t => t.f === f && t.otra).length; return ORDEN.filter(id => S.tests[id] && DE[id] && num(f) - num(S.tests[id].f) >= VUELVE).sort((a, b) => num(S.tests[a].f) - num(S.tests[b].f)).slice(0, Math.max(0, max - hoy)); }
 
 // ---- retrato: suma de las respuestas diarias y de los tests
 export function ejes(S, dias, desde = 0, hasta = 1e9) {

@@ -5,18 +5,14 @@ T ¿Qué tan de Guate sos? | Marcá todo lo que ya hiciste.
 - Dije "ahorita" y tardé una hora
 - Compré pan a las cinco de la tarde
 - Le puse limón a algo que no llevaba limón
-- Fui parado en la camioneta
 - Dije "⟨fijate que⟩" para dar una mala noticia
 - Volé un barrilete en noviembre
 - Comí tamal un sábado
 - Saludé con "buen provecho" a desconocidos
 - Tengo una bolsa llena de bolsas
-- Bailé marimba sin saber bailar
-- Tomé café con pan aunque hacía calor
 - Señalé algo con la boca
 - Dije "púchica" frente a mi abuela
 - Discutí cuál es el mejor chuchito
-- Tomé atol en vaso que quemaba
 - Dije "ya mero llego" sin haberme bañado
 N Turista con sombrero | Todavía preguntás qué lleva el tamal. Quedate, te va a gustar.
 N Ya agarraste el modo | Decís "ahorita" y casi suena natural.
@@ -28,16 +24,12 @@ T ¿Qué tan tía sos? | No importa la edad. Es una actitud.
 - Pregunto "¿ya comieron?" antes de saludar
 - Guardo el papel de regalo
 - Llevo suéter "por si refresca"
-- Digo "en mis tiempos"
 - Me siento y hago un sonido
 - Mando imágenes de buenos días
 - Tengo una crema que cura todo
-- Bajo la música para estacionarme
 - Regaño a quien anda descalzo
 - Guardo comida en botes de helado
-- Escribo mensajes con punto final
 - Me voy de la fiesta con un platito
-- Me duermo viendo una película
 - Digo "te lo dije"
 - Me emociona una olla nueva
 - Reviso si apagué la estufa dos veces
@@ -55,11 +47,7 @@ T ¿Quién manda, vos o el teléfono? | Marcá sin hacer trampa.
 - Busqué el teléfono con el teléfono en la mano
 - Me lo dejé caer en la cara
 - Escribo a alguien que está en la misma casa
-- Tengo más de 5,000 fotos
-- La mitad son capturas de pantalla
-- Vi un video de recetas y cené cereal
 - Dije "cinco minutos" y pasó una hora
-- Sé qué porcentaje de batería tengo
 - ⟨Elegí⟩ mesa por el tomacorriente
 - Me sé el wifi de casas ajenas
 - Lo cerré y lo volví a abrir en el acto
@@ -74,7 +62,6 @@ T ¿Qué tan buena es tu relación con la cama? | Una tabla para marcar acostado
 - Pongo cinco alarmas
 - Apago la alarma sin despertarme
 - Calculo cuánto puedo dormir "si me duermo ya"
-- Me dormí en el bus y me pasé
 - Desperté sin saber qué día era
 - Tengo un lado de la cama y lo defiendo
 - Dije "solo voy a cerrar los ojos"
@@ -82,9 +69,6 @@ T ¿Qué tan buena es tu relación con la cama? | Una tabla para marcar acostado
 - Tuve una siesta más larga que la noche
 - Me acosté con la ropa de la calle
 - La silla del cuarto es mi ropero
-- Desayuné a la hora del almuerzo
-- Me duermo antes del final
-- Contesté una llamada dormido
 - Tengo una cobija que nadie toca
 - Bostecé leyendo esto
 N Gallo de las cinco | Te levantás solo. La gente te mira con sospecha.
@@ -96,19 +80,15 @@ N Vos y la cama ya son familia | Deberían invitarla a las cenas de Navidad.
 T ¿Dónde tenés la cabeza? | Marcá lo que te haya pasado. Si te acordás.
 - Entré a un cuarto y olvidé para qué
 - Busqué los lentes que llevaba puestos
-- Saludé a un desconocido con mucha confianza
 - Empujé una puerta que decía "jale"
 - Dejé el café servido y lo encontré al otro día
 - Metí el teléfono en el refri
 - Olvidé un nombre a los tres segundos
 - Dije "igualmente" al mesero
-- Me salí en la parada equivocada
 - Contesté un mensaje solo en mi mente
-- Llegué un día antes, o un día después
 - Compré algo que ya tenía
 - Perdí las llaves dentro de la casa
 - Salí con zapatos distintos
-- Lavé la ropa dos veces por olvidarla
 - Olvidé la bolsa del súper en el súper
 N Agenda con patas | Sabés dónde está todo, hasta lo de los demás.
 N Un tornillo flojo | Se te va una que otra cosa, nada grave.
@@ -119,19 +99,15 @@ N Perdiste la cabeza | Buscala en el refri, junto al teléfono.
 T ¿Qué tan codo sos? | Ahorrar es una virtud. Esto es otra cosa.
 - Le echo agua al bote del champú
 - Corto el tubo de pasta de dientes
-- Pido agua y ya
 - Guardo las salsitas de la comida rápida
 - Llevo comida escondida al cine
 - "¿Y si mejor vamos a tu casa?"
 - Divido la cuenta hasta el último centavo
 - Regalé algo que me habían regalado
 - Camino veinte cuadras para no pagar parqueo
-- Pregunto si hay descuento en todo
 - Uso la misma bolsa hasta que se rompe
 - Voy al súper por las pruebitas
-- Espero la rebaja de la rebaja
 - Tengo ropa más vieja que mis primos
-- "Eso lo hago yo en la casa"
 - Llevé botecitos a una boda
 N Mano abierta | El dinero te ve y se despide.
 N Ahorro con estilo | Cuidás lo tuyo sin que nadie sufra.
@@ -144,17 +120,13 @@ T ¿Ya te convertiste en tu mamá? | Pasa poco a poco. Luego pasa de golpe.
 - Apagué luces diciendo "¿están regalando la luz?"
 - Me enojé porque tocaron la toalla buena
 - Dije "si voy yo y lo encuentro..."
-- Limpié antes de que llegara quien limpia
 - Llamé a alguien con tres nombres equivocados
 - Doblé bolsas en triangulitos
 - Dije "ponete suéter, tengo frío"
 - Pregunté "¿con quién vas?"
-- Canté fuerte mientras barría
 - Dije "hay comida en la casa"
 - Puse un trapo sobre otro trapo
 - Conté hasta tres
-- Guardé un bote "porque está bueno"
-- Hablé por teléfono caminando por toda la casa
 - Ella leyó esto y dijo "¿y qué tiene?"
 N Todavía sos la criatura | Dejaste la toalla mojada en la cama, ¿verdad?
 N Primeros síntomas | Ayer apagaste una luz ajena. Es normal.
@@ -165,7 +137,6 @@ N Sos ella | Llamala y contale. Va a decir que ya sabía.
 T ¿Qué tan intenso es tu amor? | De uno a "ya le puse nombre a los hijos".
 - Vi su última conexión
 - Escuché una canción y era "nuestra canción"
-- Revisé fotos de hace seis años
 - Escribí, borré, escribí, borré
 - Analicé un "jaja" contra un "jajaja"
 - Pasé "de casualidad" por su calle
@@ -173,11 +144,8 @@ T ¿Qué tan intenso es tu amor? | De uno a "ya le puse nombre a los hijos".
 - Soñé con esa persona y se lo conté
 - Le mandé una canción con mensaje oculto
 - Practiqué una conversación en la ducha
-- Guardé una servilleta
 - Combiné su apellido con mi nombre
-- Me hice experto en algo que le gusta
 - Lloré con un comercial
-- Les pedí opinión a cinco amigos
 - Sigo sin saber si le gusto
 N Agua fresca | Tranquilidad total. ¿Seguro que te gusta?
 N Chispa simpática | Un poco de mariposas, nada que no cure el almuerzo.
@@ -189,17 +157,13 @@ T ¿Qué tan persona adulta sos? | Nadie sabe bien cómo se hace. Marcá lo que 
 - Me alegró una esponja nueva
 - Tengo una carpeta con recibos
 - Me duele la espalda por dormir mal
-- Digo "esa tienda ya no es lo que era"
 - Compré plantas y siguen vivas
 - Sé cuánto cuesta la libra de tomate
 - Me acosté a las nueve por gusto
 - Tengo un cajón solo para cables
-- Hice una cita médica sin ayuda
 - Leí las instrucciones completas
-- Tomé café por necesidad
 - Guardé la caja del aparato
 - Me emocionó una oferta de detergente
-- Saqué copia de la copia
 - Dije "hoy no, mañana trabajo"
 - Tengo pila de repuesto en casa
 N Todavía en recreo | Cenaste cereal de pie y no te arrepentís.
@@ -212,18 +176,14 @@ T ¿Qué tan chismoso es tu corazón? | Aquí no se juzga. Se marca.
 - Bajé el volumen para oír a los vecinos
 - Dije "yo no soy de contar, pero..."
 - Pregunté "¿y ella qué dijo?"
-- Leí los comentarios antes que la noticia
 - Conozco la vida de gente que no conozco
 - Me cambié de asiento para oír mejor
 - Dije "no me metás en eso" y me metí
 - Mandé una captura a la persona equivocada
 - Tengo un grupo solo para comentar otro grupo
 - Me hice el dormido para escuchar
-- Reconocí un carro estacionado donde no debía
 - Conté algo empezando con "sin nombres"
 - Dije el nombre
-- Acerté una ruptura por las fotos
-- Llegué temprano para no perderme nada
 - Ya sé a quién mandarle esta tabla
 N Ni enterado | Te cuentan las bodas cuando ya hay divorcio.
 N Oído decente | Escuchás si pasa cerca, pero no lo perseguís.
@@ -236,14 +196,10 @@ T ¿Qué tan fácil llorás? | Traé servilletas, por si acaso.
 - Lloré con un comercial de supermercado
 - Lloré cortando cebolla y ⟨seguí⟩ por otra cosa
 - Lloré de risa hasta que me dolió la panza
-- Lloré en el bus viendo por la ventana
-- Lloré en una boda de gente que casi no conozco
 - Lloré con una canción alegre
 - Se me quebró la voz cantando el himno
-- Lloré al despedirme de un carro
 - Lloré porque alguien más lloraba
 - Lloré de hambre siendo mayor de edad
-- Lloré con el final de una caricatura
 - Dije "es alergia"
 - Lloré con un mensaje de mi mamá
 - Lloré de enojo y me enojé más
@@ -260,16 +216,12 @@ T ¿Vivís para comer? | Marcá con las manos limpias.
 - Escogí amigos por cómo cocina su mamá
 - Le tomé foto a un plato antes de comer
 - Tengo un puesto favorito y lo defiendo
-- Fui a una actividad solo por la refacción
-- Escondí algo rico para que no lo encontraran
 - Comí parado frente al refri abierto
 - Pedí postre antes que comida
 - Limpié el plato con tortilla
-- Soñé con comida
 - Me enojé porque probaron de mi plato
 - Repetí "para no despreciar"
 - Llevo una galleta en la bolsa ahora
-- Cené dos veces porque hubo dos invitaciones
 - Me dio hambre leyendo esto
 N Come para vivir | Se te olvida almorzar. La gente te mira con miedo.
 N Buen diente | Disfrutás sin planear el día alrededor del plato.
@@ -279,20 +231,16 @@ N Estómago con piernas | Tu mapa de la ciudad es un menú.
 ## oficina
 T ¿Cuánto llevás en ese trabajo? | O en ese colegio. Se nota.
 - Digo "feliz inicio de semana" sin sentirlo
-- Sé qué silla no hay que usar
 - Tengo una taza que nadie toca
 - Escribí "según mi correo anterior"
 - Fui a una reunión que era un mensaje
 - Me escondí en el baño cinco minutos
 - Conozco los pasos del jefe por el sonido
-- Celebré el cumpleaños de alguien sin saber su nombre
 - Dije "lo reviso" y no lo revisé
 - Contesté "¡perfecto!" con enojo
-- Sé qué día es por el almuerzo
 - Tengo comida en una gaveta
 - Fingí que se cortaba la llamada
 - Apagué la cámara para comer
-- Conté los días para el asueto
 - Estoy marcando esto en horario de trabajo
 N Primer día | Todavía creés que el buzón de ideas se lee.
 N Ya sabés dónde está el café | Y con eso se sobrevive.
@@ -305,14 +253,10 @@ T ¿Tenés alma de hermano mayor? | Aunque seás el más pequeño.
 - Reparto la comida en partes iguales
 - Cuido la bolsa de todos
 - Me echaron la culpa de algo que no hice
-- Mentí para cubrir a alguien
 - Llevo cargador para prestar
 - Digo "yo lo pago y después vemos"
 - Me despierto si alguien no ha llegado
-- Leo el contrato de los demás
 - Digo "dejame a mí"
-- Me sé la alergia de cada quien
-- Escojo el asiento incómodo
 - Regaño y luego doy un dulce
 - Me piden permiso personas mayores que yo
 - Nadie me preguntó si yo ya comí
@@ -327,17 +271,13 @@ T ¿Quién sos en el tráfico? | Con carro, en bus o a pie.
 - Hablo solo con los otros carros
 - Dije "este atajo no falla" y falló
 - Canté un concierto completo
-- Me maquillé, peiné o cambié ahí adentro
 - Desayuné en un semáforo
 - Saludé a alguien y no era
 - Conozco cada hoyo por su nombre
 - Dije "ya voy en camino" sin moverme
-- Compré algo por la ventana
-- Inventé la vida de la gente de al lado
 - Me dormí y desperté en el mismo lugar
 - Escogí el carril que dejó de avanzar
 - Discutí con la voz del mapa
-- Salí una hora antes y llegué tarde
 - Pensé en mudarme a una isla
 - Llegué y no recordaba para qué iba
 N Vive cerca | Llegás a pie. No lo digás en voz alta.
@@ -351,15 +291,11 @@ T ¿Cuánta pila social te queda? | Marcá lo que hiciste este año.
 - Recé para que cancelaran el plan
 - Cancelaron y bailé
 - Ensayé una llamada antes de hacerla
-- Dejé sonar el teléfono viéndolo
 - Me fui sin despedirme
 - Dije "ya casi salgo" en pijama
 - Crucé la calle para no saludar
-- Me puse audífonos sin música
 - Necesité un día para descansar de un día
-- Fingí ver el teléfono en el ascensor
 - Contesté "¡tenemos que vernos!" sin fecha
-- Pedí comida por la aplicación para no hablar
 - Me hice amigo del perro de la casa
 - Vi la hora a los diez minutos de llegar
 - Quiero mucho a mi gente, de lejos
@@ -450,7 +386,7 @@ mapa C | Mañana tenés libre. ¿Hacés plan? | Con horario | A ver qué sale | 
 olla A | Se te quema el arroz y hay visitas. | Les cuento y nos reímos | Pido comida ya | Para vos, la gente importa más que el menú. | Resolvés primero y sentís después. Las visitas comieron, ¿no?
 espejo D | Un amigo estrena un corte feo y pregunta. | "Está raro" | "Te ves bien" | Con vos la verdad viene sin envoltorio. Quien te pregunta, lo sabe. | Escogiste cuidarle el ánimo. El pelo crece solo.
 gato B | Llega un mensaje: "¿estás en tu casa?" | "¡Sí, venite!" | Lo leo con miedo | Tu puerta tiene la luz encendida. | Tu casa es tu cueva, y se entra con cita.
-alcancia C | Encontrás cien quetzales en un pantalón. | Los guardo | Los gasto hoy | El futuro te manda las gracias. | Fue un regalo tuyo, y lo abriste.
+alcancia C | Encontrás un billete en un pantalón viejo. | Los guardo | Los gasto hoy | El futuro te manda las gracias. | Fue un regalo tuyo, y lo abriste.
 mariposa A | ¿Creés en el amor a primera vista? | Sí | Es hambre | Te guiás por lo que se siente. A veces acierta más que cualquier lista. | Pedís pruebas hasta para las mariposas. Muy sensato.
 silbato D | El grupo no decide dónde comer. | Decido yo | Donde digan | Alguien tenía que hacerlo. El grupo te lo agradece masticando. | Tu paz vale más que una pizza en particular.
 camioneta B | Un desconocido te platica en el bus. | Platico | Audífonos | Coleccionás historias ajenas. Hoy tenés una nueva. | Tu viaje también es tu rato a solas. Se respeta.
