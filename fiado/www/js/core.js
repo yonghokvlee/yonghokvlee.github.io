@@ -80,7 +80,7 @@ export function avisos(db, ahora = Date.now()) {
 const saludo = d => d.getHours() < 12 ? 'Buenos días' : d.getHours() < 19 ? 'Buenas tardes' : 'Buenas noches';
 // En el mensaje va el nombre, no el apodo del cuaderno: "Juan el del taller" -> "Juan"; "La de la esquina" -> sin nombre.
 export const trato = n => /^(la|el)\s/i.test(n) ? '' : n.replace(/\s+(la|el)\s+.*$/i, '').trim();
-const firma = db => db.tienda ? `Le saludo de ${db.tienda}.` : 'Le saludo de la tienda.';
+const firma = db => db.tienda ? `Le saludamos de ${db.tienda}.` : 'Le saludamos de la tienda.';
 // Tono según cuántas veces ya se le escribió desde su último pago.
 export function mensaje(db, c, cual, ahora = Date.now()) {
   const d = new Date(ahora), Q = dinero(saldo(db, c.id)), i = `${saludo(d)}${trato(c.nombre) ? ', ' + trato(c.nombre) : ''}. ${firma(db)}`;
