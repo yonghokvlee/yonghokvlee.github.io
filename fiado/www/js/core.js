@@ -84,10 +84,10 @@ const firma = db => db.tienda ? `Le saludamos de ${db.tienda}.` : 'Le saludamos 
 // Tono según cuántas veces ya se le escribió desde su último pago.
 export function mensaje(db, c, cual, ahora = Date.now()) {
   const d = new Date(ahora), Q = dinero(saldo(db, c.id)), i = `${saludo(d)}${trato(c.nombre) ? ', ' + trato(c.nombre) : ''}. ${firma(db)}`;
-  if (cual === 'recibo') { const p = movsDe(db, c.id).filter(m => m.tipo === 'pago').at(-1), s = saldo(db, c.id); return `${i} Recibí su pago de ${dinero(p ? p.c : 0)}. ${s > 0 ? `Le quedan ${Q}.` : 'Su cuenta queda en cero.'} ¡Muchas gracias!`; }
+  if (cual === 'recibo') { const p = movsDe(db, c.id).filter(m => m.tipo === 'pago').at(-1), s = saldo(db, c.id); return `${i} Recibí su pago de ${dinero(p ? p.c : 0)}. ${s > 0 ? `Le quedan pendientes ${Q}.` : 'Su cuenta queda en cero.'} ¡Muchas gracias!`; }
   if (cual === 'cuenta') { const M = movsDe(db, c.id).slice(-8); return `${i} Le comparto su cuenta:\n${M.map(m => `${fechaCorta(m.t)}  ${m.tipo === 'fio' ? (m.nota || 'Fiado') : 'Su pago'}  ${m.tipo === 'fio' ? '' : '-'}${dinero(m.c)}`).join('\n')}\nTotal: ${Q}`; }
   const n = cual ?? Math.min(c.avisos || 0, 2);
-  if (n === 0) return `${i} Fíjese que tiene ${Q} pendientes en su cuenta. Cuando tenga un tiempito de pasar, aquí le esperamos. ¡Muchas gracias!`;
+  if (n === 0) return `${i} Fíjese que tiene ${Q} pendientes en su cuenta. Cuando tenga un tiempito, aquí le esperamos. ¡Muchas gracias!`;
   if (n === 1) return `${i} Con mucha pena le molesto por su cuenta de ${Q}. ¿Será que me puede ayudar esta semana, aunque sea con un abono? Se lo voy a agradecer mucho.`;
   return `${i} Le escribo por su cuenta de ${Q}. Necesito surtir la tienda y su pago me ayudaría bastante. ¿Qué día le quedaría bien pasar? Gracias por su comprensión.`;
 }

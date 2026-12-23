@@ -3,7 +3,7 @@ appId: com.yonghokvlee.apuntemelo
 - launchApp: {clearState: true}
 - extendedWaitUntil: {visible: "¡Apúntemelo!", timeout: 60000}
 - tapOn: "Español"
-- extendedWaitUntil: {visible: "Dígalo y queda apuntado", timeout: 15000}
+- extendedWaitUntil: {visible: "Apunte sus fiados con solo hablar", timeout: 15000}
 - takeScreenshot: 1-inicio
 - tapOn: {id: "q"}
 - inputText: "Beto pan 15"
