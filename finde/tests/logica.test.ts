@@ -78,6 +78,9 @@ test('la app no se queda vacía si pasan meses sin actualizar, y un lugar fijo n
   for (const f of ['2027-02-02', '2027-03-10', '2027-07-07']) assert.equal(elegir(evs, ctx({ fecha: f, hoy: f, ahora: 540 })).length, 3, f);
   for (const e of evs.filter((x) => x.fijo)) { const f = e.cuando.map((p) => p.hasta).sort().at(-1)!; assert.ok(!evaluar(e, ctx({ fecha: f, hoy: f, ahora: 540 }))?.razones.includes('ultimo')); }
 });
+test('la edad cambia los planes y a un bebé no le toca un parque de trampolines', () => {
+  for (let d = 0; d < 14; d++) { const f = new Date(Date.parse('2026-12-26') + d * 864e5).toISOString().slice(0, 10), v = (edad: number) => elegir(evs, ctx({ fecha: f, hoy: f, ahora: 540, edad, lluvia: d % 2 === 0 })).map((x) => x.evento.id); assert.ok(!v(0).some((id) => id === 'air-square' || id.startsWith('skyzone'))); }
+});
 test('la semana no repite planes', () => { const s = semana(evs, ctx({ hoy: '2026-12-26', fecha: '2026-12-26' })), v = s.map((x) => x.plan.evento.id); assert.ok(v.length >= 5); assert.equal(new Set(v).size, v.length); });
 test('una descarga dañada no rompe la agenda', () => {
   assert.equal(leerAgenda(null), null);

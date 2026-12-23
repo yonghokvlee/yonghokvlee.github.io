@@ -30,7 +30,11 @@
       "puntual": true,
       "peques": true,
       "techo": null,
-      "instagram": "https://www.instagram.com/parquelasamericas/"
+      "instagram": "https://www.instagram.com/parquelasamericas/",
+      "ideal": [
+        4,
+        10
+      ]
     },
     {
       "id": "pla-santa-1226",
@@ -60,7 +64,11 @@
       "verificado": "2026-12-23",
       "peques": true,
       "techo": null,
-      "instagram": "https://www.instagram.com/parquelasamericas/"
+      "instagram": "https://www.instagram.com/parquelasamericas/",
+      "ideal": [
+        0,
+        7
+      ]
     },
     {
       "id": "cayaland-galletas-1227",
@@ -90,7 +98,11 @@
       "puntual": true,
       "peques": true,
       "techo": null,
-      "instagram": "https://www.instagram.com/ciudadcayala/"
+      "instagram": "https://www.instagram.com/ciudadcayala/",
+      "ideal": [
+        3,
+        9
+      ]
     },
     {
       "id": "museo-ninos-fin-2026",
@@ -143,7 +155,11 @@
       },
       "peques": true,
       "techo": true,
-      "instagram": "https://www.instagram.com/museodelosninos.gt/"
+      "instagram": "https://www.instagram.com/museodelosninos.gt/",
+      "ideal": [
+        3,
+        10
+      ]
     },
     {
       "id": "miraflores-nahual-1227",
@@ -178,7 +194,11 @@
       "puntual": true,
       "peques": false,
       "techo": true,
-      "instagram": "https://www.instagram.com/museomiraflores/"
+      "instagram": "https://www.instagram.com/museomiraflores/",
+      "ideal": [
+        6,
+        10
+      ]
     },
     {
       "id": "historia-nacimiento-2026",
@@ -230,7 +250,11 @@
         "ko": "일요일은 13~14시에 문을 닫아요."
       },
       "peques": false,
-      "techo": true
+      "techo": true,
+      "ideal": [
+        4,
+        10
+      ]
     },
     {
       "id": "zoo-noches-luna-2027",
@@ -266,7 +290,11 @@
       "reserva": "https://www.aurorazoo.org.gt",
       "peques": true,
       "techo": false,
-      "instagram": "https://www.instagram.com/zoolaaurora/"
+      "instagram": "https://www.instagram.com/zoolaaurora/",
+      "ideal": [
+        3,
+        10
+      ]
     },
     {
       "id": "arbol-gallo-2026",
@@ -293,7 +321,11 @@
       },
       "verificado": "2026-12-23",
       "peques": false,
-      "techo": false
+      "techo": false,
+      "ideal": [
+        0,
+        10
+      ]
     },
     {
       "id": "eegsa-berlin-2026",
@@ -323,7 +355,11 @@
       "verificado": "2026-12-23",
       "peques": false,
       "techo": false,
-      "instagram": "https://www.instagram.com/eegsagt/"
+      "instagram": "https://www.instagram.com/eegsagt/",
+      "ideal": [
+        0,
+        10
+      ]
     },
     {
       "id": "cayala-bazar-2026",
@@ -462,7 +498,11 @@
         "en": "Bring your ID to enter. Parking is free.",
         "ko": "들어갈 때 신분증(DPI)이 필요해요. 주차는 무료예요."
       },
-      "fijo": true
+      "fijo": true,
+      "ideal": [
+        2,
+        9
+      ]
     },
     {
       "id": "zoo-aurora",
@@ -524,7 +564,11 @@
         "ko": "2025년 어린이 요금은 화~목 Q25, 금~일 Q30이었어요. 지금 가격은 확인하세요."
       },
       "instagram": "https://www.instagram.com/zoolaaurora/",
-      "fijo": true
+      "fijo": true,
+      "ideal": [
+        1,
+        10
+      ]
     },
     {
       "id": "miraflores-museo",
@@ -578,7 +622,11 @@
         "ko": "아이 Q25, 어른 Q35."
       },
       "instagram": "https://www.instagram.com/museomiraflores/",
-      "fijo": true
+      "fijo": true,
+      "ideal": [
+        6,
+        10
+      ]
     },
     {
       "id": "munae",
@@ -650,7 +698,11 @@
       "verificado": "2026-12-23",
       "peques": false,
       "techo": true,
-      "fijo": true
+      "fijo": true,
+      "ideal": [
+        7,
+        10
+      ]
     },
     {
       "id": "historia-museo",
@@ -724,7 +776,11 @@
       "verificado": "2026-12-23",
       "peques": false,
       "techo": true,
-      "fijo": true
+      "fijo": true,
+      "ideal": [
+        4,
+        10
+      ]
     },
     {
       "id": "sexta-luces",
@@ -753,7 +809,11 @@
       "verificado": "2026-12-23",
       "peques": false,
       "techo": false,
-      "instagram": "https://www.instagram.com/muniguate/"
+      "instagram": "https://www.instagram.com/muniguate/",
+      "ideal": [
+        0,
+        10
+      ]
     },
     {
       "id": "mixco-hielo",
@@ -786,7 +846,11 @@
         "en": "In past years the minimum age was 4. Ask before going with younger kids.",
         "ko": "예전에는 4세부터 탈 수 있었어요. 더 어리면 가기 전에 물어보세요."
       },
-      "desdeAntes": 4
+      "desdeAntes": 4,
+      "ideal": [
+        5,
+        10
+      ]
     },
     {
       "id": "eco-cayala",
@@ -848,7 +912,11 @@
         "en": "Q15 children, Q20 adults per the 2025 article.",
         "ko": "2025년 기사 기준 아이 Q15, 어른 Q20."
       },
-      "fijo": true
+      "fijo": true,
+      "ideal": [
+        3,
+        10
+      ]
     },
     {
       "id": "erick-barrondo",
@@ -897,7 +965,11 @@
       "peques": false,
       "techo": false,
       "publicado": "2025-05-26",
-      "fijo": true
+      "fijo": true,
+      "ideal": [
+        3,
+        10
+      ]
     },
     {
       "precio": null,
@@ -1038,7 +1110,11 @@
         "ko": "2022년에는 3세부터 받았어요. 방학에는 시간이 바뀔 수 있으니 인스타그램에서 확인하세요."
       },
       "desdeAntes": 3,
-      "fijo": true
+      "fijo": true,
+      "ideal": [
+        5,
+        10
+      ]
     },
     {
       "precio": null,
@@ -1179,7 +1255,11 @@
         "ko": "2022년에는 3세부터 받았어요. 방학에는 시간이 바뀔 수 있으니 인스타그램에서 확인하세요."
       },
       "desdeAntes": 3,
-      "fijo": true
+      "fijo": true,
+      "ideal": [
+        5,
+        10
+      ]
     },
     {
       "precio": null,
@@ -1320,7 +1400,11 @@
         "ko": "2022년에는 3세부터 받았어요. 방학에는 시간이 바뀔 수 있으니 인스타그램에서 확인하세요."
       },
       "desdeAntes": 3,
-      "fijo": true
+      "fijo": true,
+      "ideal": [
+        5,
+        10
+      ]
     },
     {
       "precio": null,
@@ -1380,7 +1464,11 @@
         "en": "In March 2026 the train ride cost Q75, free up to age 4.",
         "ko": "2026년 3월 기준 기관차 타기는 Q75, 4세까지 무료였어요."
       },
-      "fijo": true
+      "fijo": true,
+      "ideal": [
+        3,
+        9
+      ]
     },
     {
       "id": "kanajuyu",
@@ -1434,7 +1522,11 @@
         "en": "The article does not say which days it opens. Confirm before going.",
         "ko": "기사에 여는 요일이 없어요. 가기 전에 확인하세요."
       },
-      "fijo": true
+      "fijo": true,
+      "ideal": [
+        0,
+        6
+      ]
     },
     {
       "edad": null,
@@ -1495,7 +1587,11 @@
         "en": "Open Monday to Friday. Call ahead over the holidays: 2232-2443.",
         "ko": "월~금에 열어요. 연말에는 미리 전화하세요: 2232-2443."
       },
-      "fijo": true
+      "fijo": true,
+      "ideal": [
+        2,
+        9
+      ]
     },
     {
       "edad": null,
@@ -1574,7 +1670,11 @@
         "ko": "어린이 공간이 있어요. 1월에는 문을 열었는지 확인하세요."
       },
       "instagram": "https://www.instagram.com/cceguatemala/",
-      "fijo": true
+      "fijo": true,
+      "ideal": [
+        2,
+        8
+      ]
     },
     {
       "edad": null,
@@ -1685,7 +1785,11 @@
         "en": "Q129 for one hour of jumping. The site does not give a minimum age.",
         "ko": "점프 1시간에 Q129. 최소 나이는 공식 사이트에 없어요."
       },
-      "fijo": true
+      "fijo": true,
+      "ideal": [
+        5,
+        10
+      ]
     },
     {
       "id": "pradera-trencito",
@@ -1773,7 +1877,11 @@
       "peques": true,
       "techo": true,
       "instagram": "https://www.instagram.com/pradera_concepcion/",
-      "fijo": true
+      "fijo": true,
+      "ideal": [
+        1,
+        6
+      ]
     },
     {
       "id": "feria-libro-55",
@@ -1812,7 +1920,11 @@
       "verificado": "2026-12-23",
       "peques": false,
       "techo": null,
-      "instagram": "https://www.instagram.com/muniguate/"
+      "instagram": "https://www.instagram.com/muniguate/",
+      "ideal": [
+        4,
+        10
+      ]
     },
     {
       "id": "magic-forest",
@@ -1867,7 +1979,11 @@
       "techo": null,
       "fijo": true,
       "publicado": "2025-11-26",
-      "instagram": "https://www.instagram.com/parquelasamericas/"
+      "instagram": "https://www.instagram.com/parquelasamericas/",
+      "ideal": [
+        1,
+        7
+      ]
     },
     {
       "id": "mapa-relieve",
@@ -1928,7 +2044,11 @@
       "verificado": "2026-12-23",
       "peques": false,
       "techo": false,
-      "fijo": true
+      "fijo": true,
+      "ideal": [
+        5,
+        10
+      ]
     },
     {
       "id": "museo-ixchel",
@@ -2018,7 +2138,11 @@
       "peques": false,
       "techo": true,
       "fijo": true,
-      "instagram": "https://www.instagram.com/museo.ixchel/"
+      "instagram": "https://www.instagram.com/museo.ixchel/",
+      "ideal": [
+        7,
+        10
+      ]
     },
     {
       "id": "sky-city",
@@ -2106,7 +2230,73 @@
       "peques": true,
       "techo": null,
       "fijo": true,
-      "publicado": "2025-11-25"
+      "publicado": "2025-11-25",
+      "ideal": [
+        2,
+        8
+      ]
+    },
+    {
+      "id": "pasos-pedales",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Bici y patines en la calle",
+        "en": "Car-free street for bikes",
+        "ko": "차 없는 거리 자전거"
+      },
+      "lugar": "Pasos y Pedales, avenida Las Américas",
+      "zona": "Zona 14",
+      "cuando": [
+        {
+          "desde": "2027-01-10",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "14:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "nota": {
+        "es": "Todos los domingos según la Municipalidad en mayo de 2025. A veces lo suspenden: confirmá antes de ir.",
+        "en": "Every Sunday, per the city in May 2025. It is sometimes suspended: confirm before going.",
+        "ko": "2025년 5월 시청 안내 기준 매주 일요일이에요. 쉬는 날도 있으니 확인하세요."
+      },
+      "fuente": {
+        "nombre": "Municipalidad de Guatemala",
+        "url": "https://muniguatealfrente.com/pasos-y-pedales-domingos/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": false,
+      "fijo": true,
+      "publicado": "2025-05-16",
+      "instagram": "https://www.instagram.com/muniguate/",
+      "ideal": [
+        2,
+        10
+      ]
     }
   ]
 }

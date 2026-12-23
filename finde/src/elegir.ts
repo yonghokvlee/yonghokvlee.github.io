@@ -44,13 +44,14 @@ export function evaluar(e: Evento, c: Contexto): Plan | null {
   if (c.lluvia) { n += e.techo ? 3 : e.techo === false ? -8 : -1; if (e.techo) r.push('techo'); }
   if (e.peques) { n += 3; r.push('peques'); }
   if (c.siesta && p.de) r.push('siesta');
+  if (c.edad !== null && e.ideal) n += c.edad >= e.ideal[0] && c.edad <= e.ideal[1] ? 1 : -4;
   if (e.precio === 0) n += 1.5;
   n += p.de ? 1 : -3;
   if (e.publicado) n -= 2;
   return { evento: e, periodo: p, razones: r, puntos: n };
 }
-/** Solo recomendamos lo que tiene hora publicada y, si llueve, lo que no está al aire libre. Lo demás va en la lista de abajo. */
-const recomendable = (x: Plan, c: Contexto) => !!x.periodo.de && !(c.lluvia && x.evento.techo === false) && !(c.edad !== null && c.edad < (x.evento.desdeAntes ?? 0));
+/** Solo recomendamos lo que tiene hora publicada, no le queda muy grande al peque y, si llueve, no está al aire libre. Lo demás va en la lista de abajo. */
+const recomendable = (x: Plan, c: Contexto) => !!x.periodo.de && !(c.lluvia && x.evento.techo === false) && !(c.edad !== null && c.edad < Math.max(x.evento.desdeAntes ?? 0, (x.evento.ideal?.[0] ?? 0) - 2));
 /** Lo que salió ayer baja más que lo de hace tres días. El mismo día no cuenta: los tres no cambian al reabrir. */
 const CANSANCIO = [4, 2.5, 1.5];
 const repetido = (x: Plan, c: Contexto) => (x.razones.includes('soloHoy') ? 0 : CANSANCIO.find((_, n) => c.vistos?.[sumar(c.hoy, -n - 1)]?.includes(x.evento.id)) ?? 0);
