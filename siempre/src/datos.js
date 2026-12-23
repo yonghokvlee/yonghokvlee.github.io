@@ -35,7 +35,19 @@ export const PISTAS = {
 export const DIAS = {
   normal: {}, lluvia: { mas: ['cafe', 'pan'], juntos: 1 }, partido: { mas: ['boquitas', 'agua'] }, quincena: { doble: 1 },
   apagon: { mas: ['vela', 'fosforos'], oscuro: 1 }, escuela: { mas: ['banano', 'boquitas'], ninos: 1 }, calor: { mas: ['agua', 'choco'] },
+  domingo: { mas: ['pan', 'cafe', 'huevo'] }, nochebuena: { mas: ['fosforos', 'pan', 'azucar', 'vela'], juntos: 1 }, navidad: { mas: ['pelota', 'choco', 'pan'], ninos: 1 }, anio: { mas: ['boquitas', 'agua', 'fosforos'], juntos: 1 },
+  carino: { mas: ['choco'] }, santa: { mas: ['pan', 'azucar', 'agua'] }, mama: { mas: ['cafe', 'pan', 'azucar'] }, patria: { mas: ['agua', 'fosforos'], ninos: 1 }, difuntos: { mas: ['vela', 'fosforos', 'pelota'] },
 };
+// El primer turno de cada fecha usa el calendario de verdad.
+export function diaReal(f) {
+  const m = f.getMonth() + 1, d = f.getDate(), w = f.getDay(), a = f.getFullYear(), k = m * 100 + d;
+  const fijo = { 1224: 'nochebuena', 1225: 'navidad', 1231: 'anio', 101: 'anio', 214: 'carino', 510: 'mama', 915: 'patria', 1101: 'difuntos' }[k]; if (fijo) return fijo;
+  const g = a % 19, c = a / 100 | 0, h = (c - (c / 4 | 0) - ((8 * c + 13) / 25 | 0) + 19 * g + 15) % 30, i = h - (h / 28 | 0) * (1 - (29 / (h + 1) | 0) * ((21 - g) / 11 | 0)), j = (a + (a / 4 | 0) + i + 2 - c + (c / 4 | 0)) % 7, l = i - j, pm = 3 + ((l + 40) / 44 | 0), pd = l + 28 - 31 * (pm / 4 | 0);
+  const dif = (new Date(a, pm - 1, pd) - new Date(a, m - 1, d)) / 864e5; if (dif >= 0 && dif <= 3.1) return 'santa';
+  if (d === 15 || d === new Date(a, m, 0).getDate()) return 'quincena';
+  return ['domingo', 'escuela', 'calor', 'partido', 'lluvia', 'escuela', 'partido'][w];
+}
+export const RECUERDOS = { mirna: 'taza', kevin: 'trompo', chente: 'mazorca', lupita: 'barrilete', tono: 'moto', seno: 'manzana', chejo: 'cubeta', yoli: 'maceta', meches: 'canasto', tere: 'campana', lic: 'llave', dj: 'disco', beto: 'tuerca', abuelo: 'carta', nina: 'tortuga', profe: 'medalla' };
 export const MEJORAS = [
-  { id: 'gato', q: 45 }, { id: 'fila3', q: 95 }, { id: 'banca', q: 130 }, { id: 'radio', q: 180 }, { id: 'fila4', q: 260 }, { id: 'toldo', q: 340 }, { id: 'pintura', q: 450 },
+  { id: 'gato', q: 45 }, { id: 'fila3', q: 95 }, { id: 'banca', q: 130 }, { id: 'radio', q: 180 }, { id: 'fila4', q: 260 }, { id: 'toldo', q: 340 }, { id: 'lago', q: 700 }, { id: 'puerto', q: 1300 }, { id: 'arco', q: 2200 },
 ];

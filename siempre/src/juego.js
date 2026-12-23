@@ -1,6 +1,6 @@
-import { T } from './textos.js';
-import { COSAS, FILAS, VECINOS, MEJORAS } from './datos.js';
-import { Turno, partidaNueva, enVenta, costoSurtir, surtir, siguientes, comprar, tipoDia } from './motor.js';
+import { T, CUENTOS, MAS_CUENTOS } from './textos.js';
+import { COSAS, FILAS, VECINOS, MEJORAS, RECUERDOS, diaReal } from './datos.js';
+import { Turno, partidaNueva, enVenta, costoSurtir, surtir, siguientes, comprar, tipoDia, gusto, estrellas, esPrimero, clave, giroDia, retoDia } from './motor.js';
 import * as S from './sonido.js';
 const $ = s => document.querySelector(s), img = n => window.ARTE?.[n] || `arte/${n}.webp`, url = n => `url("${img(n)}")`;
 const LLAVE = 'siempre.v1', lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, guarda = () => { try { localStorage.setItem(LLAVE, JSON.stringify(p)); } catch {} };
@@ -8,13 +8,13 @@ let p = lee(LLAVE) || partidaNueva(Date.now() % 1e6), idi = lee('siempre.idioma'
 const vib = n => { try { navigator.vibrate?.(n); } catch {} };
 const calma = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-$('#fondo').style.backgroundImage = url('calle'); $('#rejas').style.backgroundImage = url('reja'); $('#mos').style.backgroundImage = url('mostrador'); $('#per').style.backgroundImage = url('persiana');
+$('#rejas').style.backgroundImage = url('reja'); $('#mos').style.backgroundImage = url('mostrador'); $('#per').style.backgroundImage = url('persiana');
 $('#mar').innerHTML = '<i></i>'.repeat(12);
 
 // ---------- estantes ----------
-function estantes() {
+function estantes(orden) {
   const e = $('#est'); e.innerHTML = '';
-  for (const c of enVenta(p)) { const b = document.createElement('button'); b.className = 'cel'; b.dataset.c = c; b.style.backgroundImage = url('casilla'); b.setAttribute('aria-label', c); b.innerHTML = '<div class="pr"></div><span class="n"></span>'; e.append(b); pinta(c); }
+  for (const c of orden || enVenta(p)) { const b = document.createElement('button'); b.className = 'cel'; b.dataset.c = c; b.style.backgroundImage = url('casilla'); b.setAttribute('aria-label', c); b.innerHTML = '<div class="pr"></div><span class="n"></span>'; e.append(b); pinta(c); }
   if (p.filas < 4) { const m = MEJORAS.find(m => m.id === 'fila' + (p.filas + 1)), d = document.createElement('div'); d.className = 'vacio'; d.style.backgroundImage = url('casilla'); d.innerHTML = `<b>${t.mejoras[m.id][0]} · Q${m.q}</b>`; e.append(d); }
   e.style.gridTemplateRows = `repeat(${Math.min(4, p.filas)},1fr)` + (p.filas < 4 ? ' .5fr' : '');
 }
@@ -31,6 +31,8 @@ const puntos = n => `<div class="pt">${'<i></i>'.repeat(n)}</div>`;
 function globo(c) {
   let h; const s = x => `<div class="t rot">${x}</div>`;
   if (c.modo === 'pista') h = s(t.pistas[c.pista]);
+  else if (c.tapado && !c.vio) h = s('…') + puntos(c.dado.length + turno.falta(c));
+  else if (c.modo === 'nuevo') h = s(t.nuevo) + iconos(c.falta);
   else if (c.modo === 'cambio' || c.modo === 'muestra') h = (c.modo === 'cambio' && !c.cambia ? s(t.cambio) : '') + iconos(c.falta);
   else if (c.vio) h = iconos(c.falta);
   else if (c.modo === 'siempre') h = s(t.siempre) + puntos(c.n);
@@ -38,9 +40,10 @@ function globo(c) {
   else h = s(t[c.modo]) + `<div class="i ${c.modo}">${icono(c.cosa, 1)}</div>`;
   return h + '<div class="pa"><i></i></div>';
 }
-function ponGlobo(c) { const n = nodos.get(c.id); if (!n) return; n.querySelector('.glo')?.remove(); const g = document.createElement('button'); g.className = 'glo'; g.innerHTML = globo(c); g.onpointerdown = () => turno?.mirar(c); n.append(g); }
+const marca = (c, g) => { if (!c.vio && (c.tapado || c.modo === 'siempre')) g.querySelectorAll('.pt i').forEach((x, i) => i < c.dado.length && x.classList.add('ok')); };
+function ponGlobo(c) { const n = nodos.get(c.id); if (!n) return; n.querySelector('.glo')?.remove(); const g = document.createElement('button'); g.className = 'glo'; g.innerHTML = globo(c); marca(c, g); g.onpointerdown = () => turno?.mirar(c); n.append(g); }
 const cara = (n, v, e) => { n.querySelector('.f').src = img(`g-${v}-${e}`); };
-function flota(n, txt, col) { const d = document.createElement('div'); d.className = 'dice rot'; d.textContent = txt; if (col) d.style.color = col; n.append(d); d.animate([{ transform: 'translateX(-50%) scale(.4)', opacity: 0 }, { transform: 'translateX(-50%) translateY(-14px) scale(1.08)', opacity: 1, offset: .2 }, { transform: 'translateX(-50%) translateY(-22px)', opacity: 1, offset: .75 }, { transform: 'translateX(-50%) translateY(-46px)', opacity: 0 }], 1100).onfinish = () => d.remove(); }
+function flota(n, txt, col, bajo) { n.querySelectorAll('.dice').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'dice rot' + (bajo ? ' bajo' : ''); d.textContent = txt; if (col) d.style.color = col; n.append(d); { const r = $('#calle').getBoundingClientRect(), c = n.parentNode.getBoundingClientRect().left + parseFloat(n.style.left) / 100 * r.width, w = d.offsetWidth / 2 + 6; d.style.marginLeft = Math.max(0, r.left + w - c) - Math.max(0, c + w - r.right) + 'px'; } d.animate([{ transform: 'translateX(-50%) scale(.4)', opacity: 0 }, { transform: 'translateX(-50%) translateY(-14px) scale(1.08)', opacity: 1, offset: .2 }, { transform: 'translateX(-50%) translateY(-22px)', opacity: 1, offset: .75 }, { transform: 'translateX(-50%) translateY(-46px)', opacity: 0 }], 1100).onfinish = () => d.remove(); }
 function sale(c, n) { nodos.delete(c.id); n.querySelector('.glo')?.remove(); const d = c.lugar === 0 ? -1 : 1; n.style.zIndex = 0; n.animate([{ transform: 'none' }, { transform: `translateX(${d * 100}cqw)` }], { duration: calma ? 1 : 900, delay: 420, easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'forwards' }).onfinish = () => n.remove(); document.querySelectorAll(`#dados img[data-i="${c.id}"]`).forEach(x => x.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-26px) scale(.5)' }], { duration: 240, delay: 300, fill: 'forwards' }).onfinish = () => x.remove()); }
 function vuela(cosa, c) {
   const a = celda(cosa).getBoundingClientRect(), z = $('#dados'), r = z.getBoundingClientRect(), k = c.dado.length - 1, i = document.createElement('img'); i.src = img('c-' + cosa); i.dataset.i = c.id; z.append(i);
@@ -54,15 +57,16 @@ function aviso(x) { const d = document.createElement('div'); d.className = 'pist
 
 const oir = {
   entra(c) { const n = document.createElement('div'); n.className = 'cli'; n.style.left = X[c.lugar] + '%'; n.innerHTML = `<div class="cu"><img class="f" style="width:100%" src="${img(`g-${c.v}-normal`)}" alt="${t.n[c.v]}"></div>`; $('#gente').append(n); nodos.set(c.id, n); const d = c.lugar === 0 ? -1 : 1; n.animate([{ transform: `translateX(${d * 90}cqw)` }, { transform: 'none' }], { duration: calma ? 1 : 420, easing: 'cubic-bezier(.2,.9,.3,1)' }); ponGlobo(c); S.toc(); hud(); guia(); },
-  bien(c, cosa) { const r = turno.racha; S.nota(r - 1, p.mejoras.includes('radio')); vib(9); pinta(cosa); vuela(cosa, c); const n = nodos.get(c.id), g = n?.querySelector('.glo'); if (g) { if (c.modo === 'siempre' && !c.vio) g.querySelectorAll('.pt i')[c.dado.length - 1]?.classList.add('ok'); else { const s = g.querySelector(`.i:not(.mas):not(.sin) [data-c="${cosa}"]`); if (s) { const q = c.falta[cosa] || 0, b = s.querySelector('b'); if (!q) { s.classList.add('ok'); b?.remove(); } else if (b) q > 1 ? b.textContent = q : b.remove(); } } n.classList.remove('si'); void n.offsetWidth; n.classList.add('si'); }
+  bien(c, cosa) { const r = turno.racha; S.nota(r - 1, p.mejoras.includes('radio')); vib(9); pinta(cosa); vuela(cosa, c); const n = nodos.get(c.id), g = n?.querySelector('.glo'); if (g) { if (!c.vio && (c.tapado || c.modo === 'siempre')) g.querySelectorAll('.pt i')[c.dado.length - 1]?.classList.add('ok'); else { const s = g.querySelector(`.i:not(.mas):not(.sin) [data-c="${cosa}"]`); if (s) { const q = c.falta[cosa] || 0, b = s.querySelector('b'); if (!q) { s.classList.add('ok'); b?.remove(); } else if (b) q > 1 ? b.textContent = q : b.remove(); } } n.classList.remove('si'); void n.offsetWidth; n.classList.add('si'); }
     const m = [...$('#mar').children], k = (r - 1) % 12; m.forEach((x, i) => x.classList.toggle('ok', i <= k)); if (k === 11) { $('#mar').classList.add('todo'); S.adornar(); setTimeout(() => { $('#mar').classList.remove('todo'); m.forEach(x => x.classList.remove('ok')); }, 520); }
     const luz = celda(cosa); luz.classList.add('luz'); setTimeout(() => luz.classList.remove('luz'), 700); $('#q').animate([{ transform: 'scale(1.18)' }, { transform: 'none' }], 160); hud(); guia(); },
   error(c) { S.mal(); vib([18, 30, 18]); [...$('#mar').children].forEach(x => x.classList.remove('ok')); const n = nodos.get(c.id); n.classList.remove('no'); void n.offsetWidth; n.classList.add('no'); },
-  nohay(c, cosa) { S.mal(); const n = nodos.get(c.id); flota(n, t.nohay, '#ffb3a8'); if (turno.v.includes(c)) ponGlobo(c); },
-  listo(c) { const n = nodos.get(c.id); cara(n, c.v, c.nohubo ? 'normal' : 'feliz'); if (c.memoria) { flota(n, t.acordo, '#ffd23f'); S.adornar(); } else if (c.propina) flota(n, '+Q' + c.propina, '#ffd23f'); else flota(n, t.adios[c.id % 4]); S.moneda(); sale(c, n); guia(); },
-  mira(c) { ponGlobo(c); }, cambia(c) { document.querySelectorAll(`#dados img[data-i="${c.id}"]`).forEach(x => x.remove()); ponGlobo(c); },
+  nohay(c, cosa) { S.mal(); const n = nodos.get(c.id); flota(n, t.nohay, '#ffb3a8', true); if (turno.v.includes(c)) ponGlobo(c); },
+  listo(c) { const n = nodos.get(c.id); cara(n, c.v, c.nohubo ? 'normal' : 'feliz'); if (c.estrella) { flota(n, '★'.repeat(c.estrella), '#ffd23f'); S.adornar(); colgar(); } else if (c.memoria) { flota(n, t.acordo, '#ffd23f'); S.adornar(); } else if (c.propina) flota(n, '+Q' + c.propina, '#ffd23f'); else flota(n, t.adios[c.id % 4]); S.moneda(); sale(c, n); guia(); },
+  mira(c) { ponGlobo(c); }, tapa(c) { ponGlobo(c); }, cambia(c) { document.querySelectorAll(`#dados img[data-i="${c.id}"]`).forEach(x => x.remove()); ponGlobo(c); },
   apuro(c) { const n = nodos.get(c.id); cara(n, c.v, 'apuro'); n.classList.add('apuro'); },
   sefue(c) { const n = nodos.get(c.id); flota(n, t.ido); S.mal(); [...$('#mar').children].forEach(x => x.classList.remove('ok')); sale(c, n); },
+  calma(c) { const n = nodos.get(c.id); cara(n, c.v, 'normal'); n.classList.remove('apuro'); },
   gato(c, espantado) { document.querySelectorAll('.gato').forEach(x => x.remove()); if (espantado) { S.miau(); vib(12); return; } if (c) { const d = document.createElement('div'); d.className = 'gato'; d.innerHTML = `<img src="${img('gato')}" alt="">`; celda(c).append(d); } },
   cierra(r) { guarda(); setTimeout(() => cierre(r), 1300); },
 };
@@ -88,24 +92,29 @@ per.addEventListener('pointerup', e => { if (y0 == null) return; const d = y0 - 
 function limpia() { $('#gente').innerHTML = ''; $('#dados').innerHTML = ''; nodos.clear(); $('.pista')?.remove(); document.querySelectorAll('.gato,.guia').forEach(x => x.classList.contains('gato') ? x.remove() : x.classList.remove('guia')); }
 function empezar() {
   limpia(); modo = 'venta'; $('#hud').style.opacity = 1; [...$('#mar').children].forEach(x => x.classList.remove('ok'));
-  turno = new Turno(p, (k, ...a) => oir[k]?.(...a)); $('#fondo').className = turno.tipo; $('#gotas').className = turno.tipo === 'lluvia' ? 'si' : ''; $('#est').classList.toggle('oscuro', !!turno.oscuro);
+  turno = new Turno(p, (k, ...a) => oir[k]?.(...a), new Date()); $('#fondo').className = ['lluvia', 'apagon'].includes(turno.tipo) ? turno.tipo : ''; $('#gotas').className = turno.tipo === 'lluvia' ? 'si' : ''; $('#est').classList.toggle('oscuro', !!turno.oscuro); if (turno.orden) estantes(turno.orden);
   p.enCurso = null; hud(); ult = performance.now(); requestAnimationFrame(paso);
 }
 function paso(a) { if (!turno) return; const dt = Math.min(.1, (a - ult) / 1000) * vel; ult = a; turno.tic(dt); for (const c of turno.v) if (c) { const b = nodos.get(c.id)?.querySelector('.pa i'); if (b) b.style.transform = `scaleX(${Math.max(0, c.queda / c.max)})`; } if (!turno.fin) requestAnimationFrame(paso); }
 async function cierre(r) {
   turno = null; modo = 'cierre'; $('#est').classList.remove('oscuro'); $('#hud').style.opacity = 0; $('.pista')?.remove();
-  const sab = Object.keys(p.vecinos).filter(v => p.vecinos[v].memoria);
-  per.innerHTML = `<h2 class="rot">${r.idos === 0 && r.errores === 0 ? t.gracias : t.cerrado}</h2><div class="num"><div><b class="rot" data-n="${r.ventas + r.propinas}">Q0</b>${t.ventas}</div><div><b class="rot">${r.deMemoria}</b>${t.memoria}</div><div><b class="rot">${r.mejorRacha}</b>${t.racha}</div></div>${sab.length ? `<div class="sello">${sab.slice(-7).map(v => `<span class="c"><img src="${img(`g-${v}-feliz`)}" alt=""></span>`).join('')}</div>` : ''}<div class="bts"><button class="bt rot">${t.seguir}</button></div>`;
-  await baja(); limpia(); $('#fondo').className = ''; $('#gotas').className = '';
+  const e = r.estrellas.find(x => x[1] === 1) || r.estrellas.find(x => x[1] !== 4), li = ['es', 'en', 'ko'].indexOf(idi), cu = e && { 1: () => CUENTOS[e[0]][li][0], 2: () => MAS_CUENTOS[e[0]][li][0], 3: () => CUENTOS[e[0]][li][1], 5: () => MAS_CUENTOS[e[0]][li][1] }[e[1]](), man = new Date(Date.now() + 864e5), otras = r.estrellas.filter(x => x !== e);
+  per.innerHTML = `<h2 class="rot">${r.idos === 0 && r.errores === 0 ? t.gracias : t.cerrado}</h2><div class="num"><div><b class="rot" data-n="${r.ventas + r.propinas}">Q0</b>${t.ventas}</div><div><b class="rot">${r.deMemoria}</b>${t.memoria}</div><div><b class="rot">${r.mejorRacha}</b>${t.racha}</div></div>${r.reto?.ok ? `<p><span class="dob ok">${t.logrado} +Q${r.reto.pr}</span></p>` : ''}`
+    + (e ? `<div class="cto"><span class="c"><img src="${img(`g-${e[0]}-feliz`)}" alt=""></span><p><b>${t.n[e[0]]}</b> <i class="est">${'★'.repeat(e[1])}</i><br>${cu}</p>${e[1] === 1 ? `<img class="reg" src="${img('r-' + RECUERDOS[e[0]])}" alt="${t.regalo}">` : ''}</div>` : '')
+    + (!e && otras.length ? `<div class="sello">${otras.slice(0, 6).map(([v, n]) => `<span class="c"><img src="${img(`g-${v}-feliz`)}" alt="${t.n[v]} ${n}"></span>`).join('')}</div>` : '')
+    + (r.primero && p.dia > 2 ? `${semana()}<p style="font-size:17px">${t.manana}: ${t.dias[diaReal(man)]}</p>` : '') + `<div class="bts"><button class="bt rot">${t.seguir}</button></div>`;
+  await baja(); limpia(); estantes(); $('#fondo').className = ''; $('#gotas').className = '';
   const b = per.querySelector('[data-n]'), N = +b.dataset.n, t0 = performance.now(); (function sube(a) { const k = Math.min(1, (a - t0) / 700); b.textContent = 'Q' + Math.round(N * k); if (k < 1) requestAnimationFrame(sube); else S.moneda(); })(t0);
   per.querySelector('.bt').onclick = () => { S.moneda(); manana(); };
 }
+function semana() { const h = new Date(), l = [...Array(7)].map((_, i) => new Date(h.getFullYear(), h.getMonth(), h.getDate() - h.getDay() + i)); return `<div class="sem">${l.map((d, i) => `<span class="${p.abiertos?.includes(clave(d)) ? 'si' : ''} ${clave(d) === clave(h) ? 'hoy' : ''}">${t.semana[i]}</span>`).join('')}<b>${p.seguidos}${idi === 'ko' ? '' : ' '}${p.seguidos > 1 ? t.seg : t.seg1}</b></div>`; }
+function colgar() { const g = $('#cuelga'), l = Object.keys(RECUERDOS).filter(v => estrellas(p.vecinos[v]) > 0); g.innerHTML = l.map((v, i) => { const x = (i + 0.5) / Math.max(6, l.length); return `<img src="${img('r-' + RECUERDOS[v])}" alt="" style="left:${x * 100}%;top:${Math.sin(x * Math.PI) * 26}%;animation-delay:-${i * .6}s">`; }).join(''); }
 function manana() {
-  modo = 'manana'; per.hidden = false; per.style.height = '100%'; $('#hud').style.opacity = 1; hud(); $('#quedan').textContent = ''; const tipo = tipoDia(p), cs = costoSurtir(p), sg = siguientes(p);
-  per.innerHTML = `<h2 class="rot">${idi === 'ko' ? p.dia + t.dia : t.dia + ' ' + p.dia}</h2><p>${t.dias[tipo]}</p>${sg.length ? `<div class="mejs">${sg.map(m => `<button class="mej ${p.dinero >= m.q ? 'si' : 'no'}" data-m="${m.id}"><b class="rot">${t.mejoras[m.id][0]}</b>${t.mejoras[m.id][1]}<br><em>Q${m.q}</em></button>`).join('')}</div>` : ''}<div class="bts"><button class="bt s rot" data-a="surtir" ${cs ? '' : 'disabled'}>${cs ? `${t.surtir} Q${Math.min(cs, p.dinero)}` : t.lleno}</button><button class="bt rot" data-a="abrir">${t.abrir}</button></div><button data-a="cua" style="margin-top:13px;font-size:18px;text-decoration:underline;text-underline-offset:3px">${t.repasar}</button>`;
+  modo = 'manana'; per.hidden = false; per.style.height = '100%'; $('#hud').style.opacity = 1; hud(); $('#quedan').textContent = ''; const hoy = new Date(), tipo = tipoDia(p, hoy), giro = giroDia(p), rt = retoDia(p), pri = p.dia > 2 && esPrimero(p, hoy), cs = costoSurtir(p), sg = siguientes(p);
+  per.innerHTML = `<h2 class="rot">${idi === 'ko' ? p.dia + t.dia : t.dia + ' ' + p.dia}</h2><p>${t.dias[tipo]}${giro ? `<br>${t.giros[giro]}` : ''}${pri ? `<br><span class="dob">${t.doble}</span>` : ''}</p>${rt ? `<p class="rto">${t.reto}: ${t.retos[rt.k].replace('#', rt.n)}${rt.c ? `<img src="${img('c-' + rt.c)}" alt="">` : ''} <b>+Q${rt.pr}</b></p>` : ''}${sg.length ? `<div class="mejs">${sg.map(m => `<button class="mej ${p.dinero >= m.q ? 'si' : 'no'}" data-m="${m.id}"><b class="rot">${t.mejoras[m.id][0]}</b>${t.mejoras[m.id][1]}<br><em>Q${m.q}</em></button>`).join('')}</div>` : ''}<div class="bts"><button class="bt s rot" data-a="surtir" ${cs ? '' : 'disabled'}>${cs ? `${t.surtir} Q${Math.min(cs, p.dinero)}` : t.lleno}</button><button class="bt rot" data-a="abrir">${t.abrir}</button></div><button data-a="cua" style="margin-top:13px;font-size:18px;text-decoration:underline;text-underline-offset:3px">${t.repasar}</button>`;
   per.onclick = e => { const m = e.target.closest('.mej'), b = e.target.closest('[data-a]'); if (modo !== 'manana') return; if (m && comprar(p, m.dataset.m)) { S.adornar(); vib(20); estantes(); tienda(); guarda(); manana(); } if (!b) return; if (b.dataset.a === 'surtir') { if (surtir(p)) { S.moneda(); enVenta(p).forEach(pinta); guarda(); manana(); } } else if (b.dataset.a === 'abrir') { guarda(); abrir(); } else cuaderno(); };
 }
-function cuaderno() { modo = 'cuaderno'; per.innerHTML = `<p class="rot" style="font-size:25px">${t.cuaderno}</p><div class="cua">${Object.keys(p.vecinos).map(v => `<div><span class="c"><img src="${img(`g-${v}-normal`)}" alt=""></span><span class="p">${Object.entries(VECINOS[v].siempre).map(([c, n]) => `<img src="${img('c-' + c)}" alt="">`.repeat(n)).join('')}</span></div>`).join('')}</div><div class="bts"><button class="bt rot">${t.volver}</button></div>`; per.querySelector('.bt').onclick = e => { e.stopPropagation(); manana(); }; }
-function tienda() { $('#app').dataset.pintura = p.mejoras.includes('pintura') ? 1 : 0; }
-window.__j = { get p() { return p; }, get turno() { return turno; }, vel: v => vel = v, manana, abrir, cierre, set: x => { p = x; estantes(); } };
+function cuaderno() { modo = 'cuaderno'; per.innerHTML = `<p class="rot" style="font-size:25px">${t.cuaderno}</p><div class="cua">${Object.keys(p.vecinos).map(v => `<div><span class="c"><img src="${img(`g-${v}-normal`)}" alt=""></span><span class="p"><i class="est">${'★'.repeat(estrellas(p.vecinos[v]))}</i>${Object.entries(gusto(p, v)).map(([c, n]) => `<img src="${img('c-' + c)}" alt="">`.repeat(n)).join('')}</span></div>`).join('')}</div><div class="bts"><button class="bt rot">${t.volver}</button></div>`; per.querySelector('.bt').onclick = e => { e.stopPropagation(); manana(); }; }
+function tienda() { $('#fondo').style.backgroundImage = url('calle' + (p.lugar ? '-' + p.lugar : '')); per.style.backgroundColor = { lago: '#e0427f', puerto: '#f0642a', arco: '#1f9a6a' }[p.lugar] || ''; colgar(); }
+window.__j = { get p() { return p; }, get turno() { return turno; }, vel: v => vel = v, manana, abrir, cierre, set: x => { p = x; estantes(); tienda(); } };
 document.documentElement.lang = idi; estantes(); tienda(); inicio();
