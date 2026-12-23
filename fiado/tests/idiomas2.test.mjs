@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { entender } from '../www/js/parse.js';
-// Tres listas en coreano e inglés escritas después de hacer el lector. Primer intento: 14/24, 15/20 y 14/20.
+// Seis listas en coreano e inglés escritas después de hacer el lector. Primer intento: 14/24, 15/20, 14/20, 25/30, 13/20 y 24/30 (esta con español).
 const L = [[['호세','마리아','김 사장님','옆집 아주머니','Mary','Mr. Carlos','Big John'], `ko|호세가 콜라 하나 가져갔어 7케찰|호세|700|fio
 ko|마리아 외상 25케찰|마리아|2500|fio
 ko|마리아한테 30케찰 받았어|마리아|3000|pago
@@ -63,5 +63,85 @@ en|Sandra owes nine for beans|Sandra|900|fio
 en|add 7 to Diego|Diego|700|fio
 en|Mr. Kim cleared his tab|Mr. Kim|0|pago
 en|Sandra three hundred and ten quetzales|Sandra|31000|fio
-en|Diego water 7, bread 5|Diego|1200|fio`]];
+en|Diego water 7, bread 5|Diego|1200|fio`],
+[['파블로','카르멘','이 부장','앞집 할머니','Rosa','Luis','Mrs. Perez','Tony'], `ko|파블로 음료수 두 개 14케찰 외상|파블로|1400|fio
+ko|카르멘이 방금 25케찰 입금했어|카르멘|2500|pago
+ko|이부장님 소주 한 병이랑 안주 해서 95케찰|이 부장|9500|fio
+ko|앞집 할머니 계란 열 개 십팔 케찰|앞집 할머니|1800|fio
+ko|앞집 할머니께서 40케찰 주고 가셨어|앞집 할머니|4000|pago
+ko|파블로 오늘도 외상 12케찰|파블로|1200|fio
+ko|카르멘 설탕 1킬로 9케찰 50센타보|카르멘|950|fio
+ko|파블로 앞으로 30케찰 달아놔|파블로|3000|fio
+ko|이 부장 담배값 28케찰 냈습니다|이 부장|2800|pago
+ko|카르멘 전액 갚음|카르멘|0|pago
+ko|파블로 충전 카드 50|파블로|5000|fio
+ko|카르멘한테 이십오 케찰 빌려줬어|카르멘|2500|fio
+ko|파블로 절반만 갚았어 35케찰|파블로|3500|pago
+ko|카르멘 쌀 콩 기름 다 해서 63케찰|카르멘|6300|fio
+ko|이 부장 백오십 케찰 갚았습니다|이 부장|15000|pago
+en|Rosa gave 30|Rosa|3000|pago
+en|Rosa three pounds of sugar fifteen quetzales|Rosa|1500|fio
+en|Luis owes me 45 for beer|Luis|4500|fio
+en|Mrs. Perez paid everything she owed|Mrs. Perez|0|pago
+en|Tony just paid 60 bucks|Tony|6000|pago
+en|Tony cigarettes twenty five|Tony|2500|fio
+en|put 18 on Luis's tab|Luis|1800|fio
+en|Luis is taking two waters for 10|Luis|1000|fio
+en|Rosa bread 5, cheese 18 and cream 8|Rosa|3100|fio
+en|Mrs. Perez a hundred and twenty for gas|Mrs. Perez|12000|fio
+en|Tony gave me fifty towards his debt|Tony|5000|pago
+en|Rosa phone credit 25|Rosa|2500|fio
+en|Luis paid 20 of the 50 he owes|Luis|2000|pago
+en|Tony tortillas 3.75|Tony|375|fio
+en|collect 40 from Rosa, she paid|Rosa|4000|pago`],
+[['안드레아','루벤','정 과장','꽃집 언니','Andrea','Ruben','Miss Lopez','Steve'], `ko|안드레아 물티슈 하나 11케찰이요|안드레아|1100|fio
+ko|루벤 이번 주 외상값 85케찰 받음|루벤|8500|pago
+ko|정과장 라면이랑 김치 42케찰 외상 추가|정 과장|4200|fio
+ko|꽃집 언니 사이다 세 캔 이십일 케찰|꽃집 언니|2100|fio
+ko|꽃집 언니가 10케찰 먼저 줬어요|꽃집 언니|1000|pago
+ko|루벤 맥주 두 병에 24케찰|루벤|2400|fio
+ko|안드레아가 15케찰 덜 냈어|안드레아|1500|fio
+ko|정 과장 오늘 다 정산했어|정 과장|0|pago
+ko|루벤 외상 빵 6케찰 치즈 14케찰|루벤|2000|fio
+ko|안드레아 남은 돈 35케찰 다 줬어|안드레아|3500|pago
+en|Andrea wants a soda, seven quetzales|Andrea|700|fio
+en|Ruben came by and paid 35|Ruben|3500|pago
+en|Miss Lopez two bags of rice at 9 each|Miss Lopez|1800|fio
+en|Steve will pay Friday, 22 for beer|Steve|2200|fio
+en|Andrea's tab, add 16|Andrea|1600|fio
+en|Steve paid in full|Steve|0|pago
+en|Ruben diapers eighty five|Ruben|8500|fio
+en|Miss Lopez still has to pay 40|Miss Lopez|4000|fio
+en|Steve handed over 100|Steve|10000|pago
+en|Ruben one coffee 5.50 one bread 2|Ruben|750|fio`],
+[['Doña Irma','Don Tono','Seño Vicky','Walter','Doña Chayo','El Canche','마르코','엘레나','윤 대리','Emma','George','Mrs. Ruiz'], `es|Doña Irma 2 libras de frijol 14 1 aceite 22|Doña Irma|3600|fio
+es|Don Tono un litro de leche 12 y media libra de queso 16|Don Tono|2800|fio
+es|Seño Vicky llevó 3 gaseosas a 6 cada una|Seño Vicky|1800|fio
+es|Walter cigarros 5 fósforos 2 dulces 3|Walter|1000|fio
+es|Doña Chayo me trajo veinticinco quetzales|Doña Chayo|2500|pago
+es|El Canche se llevó una libra de carne, treinta y cinco|El Canche|3500|fio
+es|Doña Irma sopas maruchan 4 a 5 quetzales|Doña Irma|2000|fio
+es|Walter canceló todo lo que debía|Walter|0|pago
+es|Don Tono jabón 7.50 cloro 9.50|Don Tono|1700|fio
+es|Seño Vicky pasó dejando 15|Seño Vicky|1500|pago
+es|El Canche cincuenta de gasolina|El Canche|5000|fio
+es|Doña Chayo aguacates cuatro por diez|Doña Chayo|1000|fio
+ko|마르코 과자 세 봉지 십오 케찰|마르코|1500|fio
+ko|엘레나 샴푸 28 비누 7|엘레나|3500|fio
+ko|윤대리님 저녁에 50케찰 갚으심|윤 대리|5000|pago
+ko|마르코 물 4케찰 빵 6케찰 우유 10케찰|마르코|2000|fio
+ko|엘레나 외상 갚으러 와서 45케찰 냈어|엘레나|4500|pago
+ko|윤 대리 치킨 백이십 케찰 달아줘|윤 대리|12000|fio
+ko|마르코 콜라 큰 거 16케찰|마르코|1600|fio
+ko|엘레나가 전부 계산했어요|엘레나|0|pago
+en|Emma shampoo 28, soap 7|Emma|3500|fio
+en|George ran up 65 in beer|George|6500|fio
+en|Mrs. Ruiz sent 80 with her son|Mrs. Ruiz|8000|pago
+en|Emma has paid 25|Emma|2500|pago
+en|George four eggs six quetzales|George|600|fio
+en|Mrs. Ruiz corn flour thirteen fifty|Mrs. Ruiz|1350|fio
+en|Emma chicken 32 rice 9|Emma|4100|fio
+en|George owes nothing now, he paid 90|George|9000|pago
+en|Mrs. Ruiz a bag of charcoal twenty|Mrs. Ruiz|2000|fio
+en|Emma three sodas at 6 each|Emma|1800|fio`]];
 for (const [N, F] of L) { const C = N.map((nombre, i) => ({ id: '' + i, nombre })); for (const l of F.split('\n')) { const [i, t, n, c, tipo] = l.split('|'); test(t, () => { const r = entender(t, C, i); assert.deepEqual([r.cliente?.nombre, r.tipo, +c ? r.centavos : r.todo], [n, tipo, +c || true]); }); } }
