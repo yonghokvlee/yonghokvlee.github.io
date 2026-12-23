@@ -10,6 +10,7 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.util.Log;
 import android.widget.RemoteViews;
 import java.text.SimpleDateFormat;
@@ -44,37 +45,47 @@ public class HoyWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.w_frase, x.getString("frase"));
             v.setTextColor(R.id.w_num, tinta);
             v.setTextColor(R.id.w_frase, tinta);
-            v.setImageViewBitmap(R.id.w_animal, cielo(d.getJSONArray("animales").getJSONObject(x.getInt("animal")), Color.parseColor(x.getString("linea")), Color.parseColor(x.getString("brillo"))));
+            v.setImageViewBitmap(R.id.w_animal, silueta(d.getJSONArray("animales").getJSONObject(x.getInt("animal")), Color.parseColor(x.getString("linea")), Color.parseColor(x.getString("brillo")), Color.parseColor(x.getString("fondo"))));
         } catch (Exception e) {
             Log.e("OndaWidget", "no se pudo dibujar", e);
         }
         return v;
     }
 
-    /** Las mismas líneas y estrellas que dibuja la app, en un cuadro de 0 a 100. */
-    private static Bitmap cielo(JSONObject f, int linea, int brillo) throws Exception {
-        float k = 2.4f, m = 6f;
+    /** La misma silueta que dibuja la app, en un cuadro de 0 a 100. */
+    private static Bitmap silueta(JSONObject f, int tinta, int brillo, int fondo) throws Exception {
         Bitmap b = Bitmap.createBitmap(252, 252, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
+        c.translate(6f, 6f);
+        c.scale(2.4f, 2.4f);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setColor(tinta);
         p.setStrokeWidth(4f);
-        p.setColor(linea);
         JSONArray l = f.getJSONArray("l");
         for (int i = 0; i < l.length(); i++) {
-            JSONArray q = l.getJSONArray(i);
-            for (int j = 1; j < q.length(); j++) {
-                JSONArray a = q.getJSONArray(j - 1), z = q.getJSONArray(j);
-                c.drawLine(m + k * (float) a.getDouble(0), m + k * (float) a.getDouble(1), m + k * (float) z.getDouble(0), m + k * (float) z.getDouble(1), p);
-            }
+            p.setStyle(i < f.getInt("n") ? Paint.Style.FILL_AND_STROKE : Paint.Style.STROKE);
+            c.drawPath(trazo(l.getJSONArray(i)), p);
         }
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(1.8f);
+        p.setColor(fondo);
+        JSONArray q = f.getJSONArray("p");
+        for (int i = 0; i < q.length(); i++) c.drawPath(trazo(q.getJSONArray(i)), p);
         p.setStyle(Paint.Style.FILL);
-        JSONArray s = f.getJSONArray("s");
-        for (int i = 0; i < s.length(); i++) {
-            JSONArray e = s.getJSONArray(i);
-            p.setColor(e.getInt(3) == 1 ? brillo : linea);
-            c.drawCircle(m + k * (float) e.getDouble(0), m + k * (float) e.getDouble(1), 1.3f * k * (float) e.getDouble(2), p);
-        }
+        p.setColor(brillo);
+        JSONArray o = f.getJSONArray("o");
+        for (int i = 0; i < o.length(); i++) c.drawCircle((float) o.getJSONArray(i).getDouble(0), (float) o.getJSONArray(i).getDouble(1), 3.2f, p);
         return b;
+    }
+
+    private static Path trazo(JSONArray q) throws Exception {
+        Path t = new Path();
+        for (int j = 0; j < q.length(); j++) {
+            float x = (float) q.getJSONArray(j).getDouble(0), y = (float) q.getJSONArray(j).getDouble(1);
+            if (j == 0) t.moveTo(x, y); else t.lineTo(x, y);
+        }
+        return t;
     }
 }

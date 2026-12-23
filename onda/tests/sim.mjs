@@ -18,10 +18,10 @@ async function persona(q) {
   await p.clock.install({ time: t0 }); await p.goto(s.url); await p.waitForSelector("h1"); await zoom();
   m.ini = await mide(); const botonVe = () => p.evaluate(() => document.querySelector(".go").getBoundingClientRect().bottom <= innerHeight); m.iniBoton = await botonVe();
   // La portada es una sola pantalla con un dibujo y un botón; la fecha viene después.
-  m.portada = await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.querySelectorAll(".go").length === 1 && !!document.querySelector(".cielo svg.an") && !document.querySelector("input"));
-  if (q.lang !== "en") { await p.click('[data-a="como"]'); await zoom(); m.como = await mide(); } await p.click('[data-a="fecha"]'); await zoom(); m.fecha = await mide(); m.iniBoton &&= m.portada && await botonVe();
+  m.portada = await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.querySelectorAll(".go").length === 1 && /hor[óo]sco|운세/i.test(document.querySelector("h1").textContent) && document.querySelectorAll("input,select").length === 3);
+  m.fecha = m.ini; m.iniBoton &&= m.portada;
   const [y, mo, d] = q.b; await p.fill("#bd", "" + d); await p.selectOption("#bm", "" + mo); await p.fill("#by", "" + y); await p.click('[data-a="entrar"]'); await p.waitForSelector("main:not(:has(#bd))"); await zoom();
-  m.primera = await p.evaluate(() => ({ yo: !!document.querySelector('[data-aha="yo"]'), dibujo: !!document.querySelector("main .top svg.an"), ve: document.querySelector(".go")?.getBoundingClientRect().bottom <= innerHeight })); if (m.primera.yo) await p.click('[data-a="soyok"]'); await p.waitForSelector(".num");
+  m.primera = await p.evaluate(() => ({ yo: !!document.querySelector('[data-aha="yo"]'), dibujo: !!document.querySelector("main .top svg.an"), ve: document.querySelector(".lee")?.getBoundingClientRect().bottom <= innerHeight })); await p.waitForSelector(".num");
   await p.evaluate(g => { const D = JSON.parse(localStorage["onda.v1"]); D.gente = g.map((x, i) => ({ id: i + 1, ...x })); localStorage["onda.v1"] = JSON.stringify(D); }, q.gente);
   m.colores = new Set(); m.sorpresas = 0; m.anim = 0; m.aha = new Set(); m.dia1 = 0;
   // La primera vez: ¿la persona se reconoce antes de tener que buscar?
@@ -29,7 +29,7 @@ async function persona(q) {
   for (let i = 0; i < DIAS; i++) {
     if (q.falta.includes(i)) continue;
     await p.clock.setFixedTime(t0 + i * 864e5); await p.goto(s.url); await p.waitForSelector(".num"); await zoom(); const x = await mide(); m.hoy = x; if (!x.arriba) m.corte.push(i);
-    m.titulos.push(await p.textContent("h1")); m.colores.add(await p.evaluate(() => getComputedStyle(document.querySelector('.top')).backgroundColor)); m.frases.push(await p.$$eval(".ar p,.hz b", l => l.map(e => e.textContent))); m.amor.push(await p.textContent(".ar p"));
+    m.titulos.push(await p.textContent(".lee")); m.colores.add(await p.evaluate(() => getComputedStyle(document.querySelector('.top')).backgroundColor)); m.frases.push(await p.$$eval(".ar p,.hz b", l => l.map(e => e.textContent))); m.amor.push(await p.textContent(".ar p"));
     m.esencial = palabras(await p.$$eval("h1,.ar", l => l.map(e => e.innerText).join(" ")));
     // Hace todo lo que la pantalla ofrece: juego, estampa, "le atinó".
     let tq = 0; const toca = async sel => { const e = p.locator(sel).first(); if (await e.count() && await e.isVisible()) { await e.click(); tq++; await p.clock.runFor(1500); return true; } };
@@ -49,7 +49,7 @@ async function persona(q) {
   if (!q.gente.length) { await p.click('[data-a="tab:quien"]'); await p.click('[data-a="nuevo"]'); await p.fill("#qn", "Alex"); await p.fill("#qd", "5"); await p.selectOption("#qm", "4"); await p.fill("#qy", "2001"); await p.click('[data-a="guardar"]'); m.wa = 2; }
   else { m.wa = 1; await p.goto(s.url); await p.waitForSelector(".num"); await p.click('[data-a="tab:quien"]'); m.genteHoy = await p.locator(".per").count(); await p.locator(".per").first().click(); }
   m.dos = await p.$$eval("[data-risa] .fila", l => l.map(e => [...e.children].map(x => x.textContent))); await p.click('[data-a="otras"]'); m.dosOtras = await p.textContent("[data-risa] .fila"); await zoom(); m.comp = await mide(); if (await p.locator('.duo .num').count()) m.aha.add('pareja'); m.enlace = decodeURIComponent(await p.getAttribute("a.wa", "href")); m.waArriba = await p.evaluate(() => document.querySelector("a.wa").getBoundingClientRect().bottom <= innerHeight - 60);
-  await p.click('[data-a="tab:quien"]'); await zoom(); m.lista = await mide(); await p.click('[data-a="tab:yo"]'); await zoom(); m.yo = await mide(); m.yoTodo = await p.textContent('main');
+  await p.click('[data-a="tab:quien"]'); await zoom(); m.lista = await mide(); await p.click('nav [data-a="tab:yo"]'); await zoom(); m.yo = await mide(); m.yoTodo = await p.textContent('main');
   await p.click('[data-a="todo"]'); await p.click('[data-a="todo"]'); m.borrado = await p.evaluate(() => !JSON.parse(localStorage["onda.v1"]).b);
   const u = m.enlace.match(/\?c=\S+/)?.[0]; await p.goto(s.url + u); await p.waitForSelector("#bd"); m.recCampos = await p.locator("input,select").count(); await p.fill("#bd", "9"); await p.selectOption("#bm", "9"); await p.fill("#by", "1999"); await p.click('[data-a="entrar"]'); m.rec = await p.locator(".duo .num").count();
   await c.close(); return m;

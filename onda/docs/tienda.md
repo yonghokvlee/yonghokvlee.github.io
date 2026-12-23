@@ -80,7 +80,7 @@ Qué Onda Hoy is just for fun. It doesn't predict the future or give medical, le
 이가 빠지는 꿈, 쫓기는 꿈, 똥 꿈까지. 꾼 꿈을 검색해 보세요.
 
 이런 것도 있어요
-• 하루에 하나씩 모으는 별자리 60개
+• 하루에 하나씩 모으는 동물 60마리
 • 매일 두 개씩 배우는 스페인어 단어
 • 마야 달력으로 보는 나의 나왈
 • 앱을 열지 않아도 보이는 홈 화면 위젯
