@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { anual, buscar, dias, frescura, leerDatos, noticia, raro, semana, veredicto, type Datos } from '../src/logica.ts';
+import { anual, avisoDe, buscar, dias, frescura, leerDatos, noticia, raro, resumen, semana, serie, veredicto, type Datos } from '../src/logica.ts';
 
 const real: Datos = JSON.parse(readFileSync(new URL('../datos/precios.json', import.meta.url), 'utf8'));
 const copia = (): any => structuredClone(real);
@@ -56,7 +56,7 @@ test('búsqueda sin tildes, por apodo y por departamento', () => {
 test('los días se cuentan con la hora de Guatemala', () => assert.equal(dias('2026-12-21', Date.parse('2026-12-23T03:00:00Z')), 1));
 
 test('la cifra del tanque: la semana si se nota; si no, el mes', () => {
-  const w = (cambio: number, mes: number) => ({ precio: 28, cambio, mes, fecha: '2026-12-21' });
+  const w = (cambio: number, mes: number) => ({ precio: 28, cambio, mes, fecha: '2026-12-21', est: false });
   assert.deepEqual(noticia(w(1, 3), 12), { de: 'semana', monto: 12 });
   assert.deepEqual(noticia(w(1, 3), 3), { de: 'mes', monto: 9 });
   assert.deepEqual(noticia(w(0.1, -2), 12), { de: 'mes', monto: -24 });
@@ -68,4 +68,26 @@ test('cuando cambia el impuesto no responde hasta tener el primer precio nuevo',
   const d = fijo(); d.cambia = '2026-01-15'; const en = (f: string) => frescura(d, Date.parse(`${f}T12:00:00-06:00`));
   assert.deepEqual([en('2026-01-14').estado, en('2026-01-15').estado], ['nuevo', 'viejo']);
   d.capital['2026-01-19'] = [36, 34, 42]; assert.deepEqual(en('2026-01-20'), { estado: 'nuevo', dias: 1, ley: false });
+});
+
+test('los huecos de un departamento se llenan con la capital más su diferencia', () => {
+  const d = fijo(); for (const k of Object.keys(d.departamentos['2026-01-12'])) d.departamentos['2026-01-12'][k] = { a: [k === 'Petén' ? 30 : 28.5, 26.5, 34] };
+  d.capital['2026-01-19'] = [27.5, 26, 33];
+  assert.deepEqual(serie(d, 'Petén', 0), [{ f: '2026-01-05', v: 30.5, est: true }, { f: '2026-01-12', v: 30, est: false }, { f: '2026-01-19', v: 29, est: true }]);
+  assert.equal(semana(d, 'Petén', 0).est, true); assert.equal(semana(d, 'Guatemala', 0).est, false);
+});
+test('la lista de estaciones rota se quita sin perder los precios', () => {
+  assert.equal(leerDatos(real)!.baratas!.a.length, 15);
+  const d = copia(); d.baratas.a[0][4] = 'Q28'; const x = leerDatos(d); assert.ok(x); assert.equal(x.baratas, undefined);
+});
+test('aviso: una vez por informe y solo si el precio se movió', () => {
+  const t = { comb: ['Súper', 'Regular', 'Diésel'], avisoT: (c: string, x: string, s: boolean) => `${c} ${s ? '+' : '-'}${x}`, avisoC: (n: number, x: string, s: boolean, l: string, p: string) => `${n} ${x} ${s} ${l} ${p}` };
+  const d = fijo(), p = { ...capital, comb: 0 as const, tanque: 10 };
+  assert.deepEqual(avisoDe(d, p, '2026-01-05', t), { fecha: '2026-01-12', titulo: 'Súper -Q0.50', cuerpo: '10 Q5.00 false Guatemala Q28.50' });
+  assert.equal(avisoDe(d, p, '2026-01-12', t), null);
+  d.capital['2026-01-19'] = [28.5, 26, 33]; assert.deepEqual(avisoDe(d, p, '2026-01-12', t), { fecha: '2026-01-19' });
+});
+test('resumen del mes', () => {
+  const c = (f: string, precio: number, gal: number, justo: number) => ({ id: 1, f, comb: 0 as const, mun: 'Mixco', precio, gal, justo });
+  assert.deepEqual(resumen([c('2026-12-02', 30, 10, 29), c('2026-12-20', 28, 5, 29), c('2026-11-30', 40, 10, 29)], '2026-12-23'), { n: 2, total: 440, gal: 15, dif: 5 });
 });

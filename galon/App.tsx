@@ -3,13 +3,17 @@ import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { Icono, T } from './src/base';
+import { Enlace, Icono, T } from './src/base';
+import { Barra, type Seccion } from './src/Barra';
+import { Calcular } from './src/Calcular';
+import { MisCargas } from './src/Cargas';
+import { Precios } from './src/Precios';
 import { Intro } from './src/Intro';
 import { Consulta } from './src/Consulta';
-import { useDatos, usePrefs } from './src/datos';
+import { useCargas, useDatos, usePrefs } from './src/datos';
 import { preguntarMovimiento } from './src/movimiento';
 import { IDIOMAS, Lugar } from './src/Lugar';
 import { C, F, M } from './src/tema';
@@ -20,7 +24,8 @@ const FUENTE = 'https://mem.gob.gt/que-hacemos/hidrocarburos/comercializacion-do
 
 export default function App() {
   const [letra, error] = useFonts({ [F.medio]: BarlowCondensed_500Medium, [F.fuerte]: BarlowCondensed_700Bold, [F.bomba]: require('./assets/letra/DSEG7Classic-Bold.ttf') });
-  const { datos: d, leidos } = useDatos(), { prefs: p, cambiar } = usePrefs(), [lugar, setLugar] = useState(false), [mira, setMira] = useState(false);
+  const { datos: d, leidos } = useDatos(), { prefs: p, cambiar } = usePrefs(), [lugar, setLugar] = useState(false), [mira, setMira] = useState(false), [sec, setSec] = useState<Seccion>('revisar'), cargas = useCargas();
+  const rollo = useRef<ScrollViewInstance>(null);
   useEffect(() => { preguntarMovimiento().then(() => setMira(true)); }, []);
   const listo = (letra || !!error) && !!p && mira && leidos;
   useEffect(() => { if (listo) SplashScreen.hideAsync().catch(() => {}); }, [listo]);
@@ -29,16 +34,20 @@ export default function App() {
   if (!p.visto) return <SafeAreaProvider><Intro d={d} p={p} t={t} cambiar={cambiar} /></SafeAreaProvider>;
   return <SafeAreaProvider><SafeAreaView testID="listo" style={{ flex: 1, backgroundColor: C.papel }}>
     <StatusBar style="dark" />
-    <ScrollView contentContainerStyle={s.cuerpo}>
+    <ScrollView ref={rollo} keyboardShouldPersistTaps="handled" contentContainerStyle={s.cuerpo}>
       <View style={[s.cabeza, !p.elegido && { backgroundColor: C.ambar }]}>
         <Pressable testID="abrir-lugar" accessibilityRole="button" accessibilityLabel={`${p.mun}, ${t.tanque(p.tanque)}. ${t.cambiar}`} onPress={() => setLugar(true)} style={s.lugar}>
           {!p.elegido && <T testID="donde">{t.donde}</T>}<T style={s.mun}>{p.mun}</T><Icono de="abajo" tam={20} />
         </Pressable>
         <Pressable testID="abrir-idioma" accessibilityRole="button" accessibilityLabel="Español, English, 한국어" onPress={() => setLugar(true)} style={s.idioma}><T style={s.idiomaT}>{IDIOMAS.find((x) => x.k === p.idioma)!.texto}</T></Pressable>
       </View>
-      <Consulta d={d} p={p} t={t} cambiar={cambiar} elegirLugar={() => setLugar(true)} />
-      <Pressable testID="fuente" accessibilityRole="link" onPress={() => { Linking.openURL(FUENTE).catch(() => {}); }} style={s.pie}><T style={s.pieT}>{t.manejo} {t.fuente} <T style={[s.pieT, { textDecorationLine: 'underline' }]}>{t.verFuente}</T></T></Pressable>
+      {sec === 'revisar' ? <Consulta d={d} p={p} t={t} cambiar={cambiar} elegirLugar={() => setLugar(true)} cargas={cargas} ir={setSec} />
+        : sec === 'precios' ? <Precios d={d} p={p} t={t} cambiar={cambiar} />
+        : sec === 'calcular' ? <Calcular d={d} p={p} t={t} cambiar={cambiar} />
+        : <MisCargas p={p} t={t} cargas={cargas} ir={setSec} />}
+      <Enlace testID="fuente" url={FUENTE} style={s.pie}><T style={s.pieT}>{t.manejo} {t.fuente} <T style={[s.pieT, { textDecorationLine: 'underline' }]}>{t.verFuente}</T></T></Enlace>
     </ScrollView>
+    <Barra t={t} activa={sec} ir={(x) => { setSec(x); rollo.current?.scrollTo({ y: 0, animated: false }); }} />
     {lugar && <Lugar d={d} p={p} t={t} cambiar={cambiar} cerrar={() => setLugar(false)} />}
   </SafeAreaView></SafeAreaProvider>;
 }

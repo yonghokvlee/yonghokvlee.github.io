@@ -4,19 +4,21 @@
 Uso: python3 scripts/actualizar.py [--desde AAAA-MM-DD]
 Necesita pdftotext (poppler-utils). Si un archivo no existe o no cuadra, se conserva lo anterior.
 """
-import datetime as dt, json, re, subprocess, sys, unicodedata, urllib.error, urllib.request
+import datetime as dt, html, json, re, subprocess, sys, unicodedata, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 BASE = 'https://mem.gob.gt/wp-content/uploads/'
 SALIDA = Path(__file__).parent.parent / 'datos' / 'precios.json'
-SEMANAS = 10
+DIAS = 371  # un año de gráfica y una semana de margen
 DOCS = {
     'ejecutivo': 'INFORME-EJECUTIVO-DE-PRECIOS-DE-LOS-COMBUSTIBLES-{}.pdf',
     'departamentos': 'Informe-de-precios-de-combustible-a-nivel-nacional-{}.pdf',
     'referencia': 'Precios-de-referencia-en-los-departamentos-{}.pdf',
+    'baratas': 'Precios-mas-bajos-de-combustibles-modalidad-autoservicio-y-servicio-completo-{}.pdf',
 }
 DEPTOS = ['Alta Verapaz', 'Baja Verapaz', 'Chimaltenango', 'Chiquimula', 'El Progreso', 'Escuintla', 'Guatemala', 'Huehuetenango', 'Izabal', 'Jalapa', 'Jutiapa', 'Petén', 'Quetzaltenango', 'Quiché', 'Retalhuleu', 'Sacatepéquez', 'San Marcos', 'Santa Rosa', 'Sololá', 'Suchitepéquez', 'Totonicapán', 'Zacapa']
+METRO = ['Guatemala', 'Santa Catarina Pinula', 'San José Pinula', 'San José del Golfo', 'Palencia', 'Chinautla', 'San Pedro Ayampuc', 'Mixco', 'San Pedro Sacatepéquez', 'San Juan Sacatepéquez', 'San Raymundo', 'Chuarrancho', 'Fraijanes', 'Amatitlán', 'Villa Nueva', 'Villa Canales', 'San Miguel Petapa']
 Q = r'(-?Q\s?\d+\.\d+|N/D|--)'
 
 
@@ -30,10 +32,10 @@ def simple(s):
 
 
 def titulo(s):
-    if not s.isupper():
+    if sum(c.islower() for c in s) > sum(c.isupper() for c in s):
         return s
-    menores = {'de', 'del', 'la', 'las', 'los', 'el', 'y'}
-    return ' '.join(p if i and p in menores else p.capitalize() for i, p in enumerate(s.lower().split()))
+    menores = {'de', 'del', 'la', 'las', 'los', 'el', 'y', 'a', 'al'}
+    return ' '.join(p if i and p in menores else p.upper() if re.fullmatch(r'[ivx]{2,},?|ca-\d+', p) else p.capitalize() for i, p in enumerate(s.lower().split()))
 
 
 def valido(v):
@@ -83,7 +85,47 @@ def leer_referencia(t):
     return r
 
 
-LEER = {'ejecutivo': leer_ejecutivo, 'departamentos': leer_departamentos, 'referencia': leer_referencia}
+def leer_baratas(t):
+    """Las 15 estaciones más baratas de la capital y alrededores en cada servicio: {'a': [[marca, nombre, dirección, municipio, súper, regular, diésel], ...], 'c': [...]}.
+
+    Lee la salida de `pdftotext -bbox`: con la posición de cada palabra se separan columnas que en el texto corrido quedan pegadas."""
+    ps = [(float(m[1]), float(m[2]), html.unescape(m[4])) for m in re.finditer(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)"[^>]*>([^<]*)</word>', t)]
+    fines = {(float(m[1]), float(m[2])): float(m[3]) for m in re.finditer(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)"', t)}
+    corte = [y for _, y, p in ps if p == 'MODALIDAD:']
+    assert len(corte) == 2, 'faltan modalidades'
+    r = {}
+    for k, y0, y1 in (('a', corte[0], corte[1]), ('c', corte[1], 1e9)):
+        tabla = [p for p in ps if y0 < p[1] < y1]
+        filas = {y: [] for _, y, p in tabla if re.fullmatch(r'ES-\d+', p)}
+        assert 10 <= len(filas) <= 20, f'{len(filas)} estaciones'
+        paso = min(b - a for a, b in zip(sorted(filas), sorted(filas)[1:]))
+        # Las columnas van alineadas a la izquierda y el título, centrado: empiezan en la x más repetida antes de él
+        xs = [round(x) for x, y, _ in tabla if y > min(filas) - paso and not any(0 <= x - fines[a, b] < 5 for a, b, _ in tabla if abs(b - y) < 1 and a < x)]
+        def columna(titulo_):
+            tope = next(x for x, _, p in tabla if p == titulo_)
+            return max(x for x in set(xs) if x <= tope and xs.count(x) >= 6) - 1
+        nom, dir_, pre = columna('NOMBRE'), columna('DIRECCIÓN'), min(x for x, y, p in tabla if y in filas and re.fullmatch(r'Q?\d\d\.\d\d', p)) - 1
+        for x, y, p in tabla:
+            cerca = min(filas, key=lambda f: abs(f - y))
+            if abs(cerca - y) < paso * 0.7:
+                filas[cerca].append((x, y, p))
+        lista = []
+        for y, ws in sorted(filas.items()):
+            une = lambda a, b, solo=False: ' '.join(p for x, yy, p in sorted(ws, key=lambda w: (round(w[1]), w[0])) if a <= x < b and (not solo or abs(yy - y) < 2.5))
+            lic = next(x for x, _, p in ws if p.startswith('ES-'))
+            mun = next((m for m in sorted(METRO, key=len, reverse=True) if simple(une(dir_, pre, True)).endswith(simple(m))), None)
+            assert mun, une(dir_, pre, True)
+            # El municipio es lo último del renglón; el resto de la columna es la dirección
+            fin = sorted((x for x, yy, _ in ws if dir_ <= x < pre and abs(yy - y) < 2.5))[-len(mun.split())]
+            precios = re.findall(r'\d+\.\d+|--|N/?[VD]', une(pre - 25, 1e9, True))
+            assert len(precios) == 3, precios
+            lista.append([titulo(une(lic + 1, nom)), titulo(une(nom, dir_).strip('" ')), titulo(une(dir_, fin)), mun, *map(num, precios)])
+        assert all(all(x[:4]) and any(x[4:]) and all(v is None or valido(v) for v in x[4:]) for x in lista), 'estación incompleta'
+        r[k] = lista
+    return r
+
+
+LEER = {'ejecutivo': leer_ejecutivo, 'departamentos': leer_departamentos, 'referencia': leer_referencia, 'baratas': leer_baratas}
 
 
 def revisar(doc, x, d):
@@ -113,7 +155,7 @@ def bajar(doc, fecha):
             if e.code == 404:
                 continue
             raise
-        return subprocess.run(['pdftotext', '-layout', '-', '-'], input=pdf, capture_output=True, check=True).stdout.decode()
+        return subprocess.run(['pdftotext', '-bbox' if doc == 'baratas' else '-layout', '-', '-'], input=pdf, capture_output=True, check=True).stdout.decode()
     return None
 
 
@@ -123,7 +165,7 @@ def main():
     ahora = dt.datetime.now(dt.timezone(dt.timedelta(hours=-6)))
     hoy = ahora.date()
     tope = dt.date.fromisoformat(sys.argv[sys.argv.index('--desde') + 1]) if '--desde' in sys.argv else hoy - dt.timedelta(days=16)
-    ultimo = {'ejecutivo': max(d['capital'], default=''), 'departamentos': max(d['departamentos'], default=''), 'referencia': d['referencia']['fecha']}
+    ultimo = {'ejecutivo': max(d['capital'], default=''), 'departamentos': max(d['departamentos'], default=''), 'referencia': d['referencia']['fecha'], 'baratas': d.get('baratas', {}).get('fecha', '')}
     fallas = 0
     faltan = [(doc, tope + dt.timedelta(days=i)) for doc in DOCS for i in range((hoy - tope).days + 1) if (tope + dt.timedelta(days=i)).isoformat() > ultimo[doc]]
     with ThreadPoolExecutor(4) as hilos:
@@ -133,11 +175,19 @@ def main():
             t = tarea.result()
             if not t:
                 continue
+            if doc != 'ejecutivo' and len(re.sub(r'<[^>]*>|\s', '', t)) < 200:  # a veces suben el informe escaneado: se sigue con el anterior más lo que se movió la capital
+                print('::warning::', doc, f, 'viene como imagen, sin texto')
+                continue
             x = revisar(doc, LEER[doc](t), d)
             if doc == 'ejecutivo':
                 d['capital'].update(x)
             elif doc == 'departamentos':
                 d['departamentos'][f] = x
+                # Trae también el promedio de la capital: sirve si el informe de la capital faltó o vino escaneado
+                if not any(abs((dt.date.fromisoformat(f) - dt.date.fromisoformat(y)).days) <= 2 for y in d['capital']):
+                    d['capital'][f] = x['Guatemala']['a']
+            elif doc == 'baratas':
+                d['baratas'] = {'fecha': f, **x}
             else:
                 d['referencia'] = {'fecha': f, 'municipios': x}
             print('nuevo:', doc, f)
@@ -145,7 +195,10 @@ def main():
             fallas += 1
             print('::warning::', doc, f, type(e).__name__, e)
     for k in ('capital', 'departamentos'):
-        d[k] = dict(sorted(d[k].items())[-SEMANAS:])
+        d[k] = {f: x for f, x in sorted(d[k].items()) if f >= (hoy - dt.timedelta(days=DIAS)).isoformat()}
+    for f in list(d['departamentos'])[:-1]:  # del pasado solo se usa el autoservicio, para la gráfica
+        for x in d['departamentos'][f].values():
+            x.pop('c', None)
     if json.dumps(d, sort_keys=True) != antes:
         d['actualizado'] = ahora.isoformat(timespec='minutes')
         SALIDA.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')) + '\n')

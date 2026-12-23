@@ -23,4 +23,12 @@ tocar primera-a primera
 ver respuesta
 adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS" | tail -30 > pruebas/registro.txt || true
 ! grep -q "FATAL EXCEPTION" pruebas/registro.txt
-grep -q 'resource-id="respuesta"' pruebas/respuesta.xml && echo "responde al precio"
+grep -q 'resource-id="respuesta"' pruebas/respuesta.xml
+# Las otras secciones abren, y los avisos piden permiso y quedan encendidos
+for k in precios calcular cargas; do tocar "ir-$k" respuesta; ver "$k"; grep -q "resource-id=\"$k\"" "pruebas/$k.xml"; done
+tocar ir-precios respuesta; ver precios; tocar avisos precios; sleep 2; ver permiso
+if grep -q permission_allow_button pruebas/permiso.xml; then tocar 'com.android.permissioncontroller:id/permission_allow_button' permiso; sleep 2; fi
+ver avisos; grep -q 'resource-id="ajustes"' pruebas/avisos.xml && exit 1
+adb shell dumpsys jobscheduler | grep -q "$P" && echo "revisión en segundo plano programada"
+adb logcat -d | grep -q "FATAL EXCEPTION" && exit 1
+echo "responde al precio"

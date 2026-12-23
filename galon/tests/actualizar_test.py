@@ -35,6 +35,16 @@ class Lectura(unittest.TestCase):
         with self.assertRaises(AssertionError):
             a.leer_referencia(t.replace('Q34.31', 'Q3.43', 1))
 
+    def test_baratas(self):
+        # Informe del 21 de diciembre de 2026 con la posición de cada palabra; trae nombres partidos en dos renglones y columnas pegadas
+        t = (Path(__file__).parent / 'baratas.html').read_text()
+        r = a.leer_baratas(t)
+        self.assertEqual((len(r['a']), len(r['c'])), (15, 15))
+        self.assertEqual(r['a'][5], ['Uno', 'Estacion de Servicio Vistas de Santa Elisa', '23 Avenida 31-01 Zona 12, Colonia Santa Elisa', 'Guatemala', 28.47, 25.97, 32.97])
+        self.assertEqual(r['a'][14][1:3], ['Estacion de Servicio Nueva Mariscal', 'Calzada Raul Aguilar Batres 21-50 Zona 11'])
+        with self.assertRaises(AssertionError):
+            a.leer_baratas(t.replace('SERVICIO', 'OTRO').replace('MODALIDAD:', 'OTRA', 1))
+
     def test_no_se_pierde_ni_se_repite_un_municipio(self):
         d = {'referencia': {'municipios': {'Petén': [['Flores', 28, 26, 34], ['Dolores', 28, 26, 34]]}}, 'capital': {}}
         with self.assertRaises(AssertionError):

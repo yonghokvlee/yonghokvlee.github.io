@@ -8,3 +8,4 @@ const chico = await sharp(svg(false)).resize(700).png().toBuffer();
 await sharp({ create: { width: 1024, height: 1024, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite([{ input: chico, left: 162, top: 162 }]).png().toFile('assets/icon-adaptable.png');
 await sharp(svg(false)).resize(600).png().toFile('assets/splash.png');
 await sharp(svg(true)).resize(64).png().toFile('assets/favicon.png');
+await sharp(Buffer.from(svg(false).toString().replace(/#F6F7F4|#FFB81C/g, '#FFFFFF'))).trim().resize(80, 80, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).extend({ top: 8, bottom: 8, left: 8, right: 8, background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile('assets/notificacion.png');

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { FlatList, Linking, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Boton, Icono, Opciones, T } from './base';
+import { Boton, Enlace, Icono, Opciones, T } from './base';
 import { buscar, type Datos, type Idioma } from './logica';
 import { TANQUE, URL_PRIVACIDAD, type Prefs } from './datos';
 import { C, F, M } from './tema';
@@ -26,7 +26,7 @@ export function Lugar({ d, p, t, cambiar, cerrar }: { d: Datos; p: Prefs; t: Tex
       <TextInput testID="buscar" value={b} onChangeText={setB} placeholder={t.buscar} accessibilityLabel={t.buscar} placeholderTextColor={C.gris} autoCorrect={false} style={s.buscar} />
       <FlatList data={lista} keyExtractor={(x) => `${x.dep}/${x.mun}`} keyboardShouldPersistTaps="handled" style={{ flex: 1 }} ListEmptyComponent={<T style={{ paddingVertical: 14 }}>{t.nada}</T>}
         ListFooterComponent={<View style={{ paddingVertical: 8 }}>
-          <Pressable testID="privacidad" accessibilityRole="link" onPress={() => { Linking.openURL(URL_PRIVACIDAD).catch(() => {}); }} style={{ minHeight: 44, justifyContent: 'center' }}><T style={[s.dep, { textDecorationLine: 'underline' }]}>{t.privacidad}</T></Pressable>
+          <Enlace testID="privacidad" url={URL_PRIVACIDAD} style={{ minHeight: 44, justifyContent: 'center' }}><T style={[s.dep, { textDecorationLine: 'underline' }]}>{t.privacidad}</T></Enlace>
           <T testID="creditos" style={s.dep}>{t.creditos}</T>
         </View>}
         renderItem={({ item }) => { const si = item.dep === p.dep && item.mun === p.mun; return <Pressable testID={`mun-${item.dep}-${item.mun}`} accessibilityRole="button" accessibilityState={{ selected: si }} onPress={() => { cambiar(item); cerrar(); }} style={s.mun}><T style={[{ flexShrink: 1 }, si && { fontFamily: F.fuerte }]}>{item.mun}</T><T style={s.dep}>{item.dep}</T></Pressable>; }} />

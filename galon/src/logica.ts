@@ -3,7 +3,10 @@ export type Trio = [number, number, number];
 export type Servicio = 'a' | 'c';
 /** Índice en cada trío: 0 súper, 1 regular, 2 diésel. */
 export type Comb = 0 | 1 | 2;
-type DatosDepto = { a: Trio; c: (number | null)[] };
+/** `c` solo viene en el informe más reciente. */
+type DatosDepto = { a: Trio; c?: (number | null)[] };
+/** [marca, nombre, dirección, municipio, súper, regular, diésel] */
+export type Estacion = [string, string, string, string, number | null, number | null, number | null];
 export type Datos = {
   version: 1;
   actualizado: string;
@@ -11,6 +14,7 @@ export type Datos = {
   cambia?: string;
   capital: Record<string, Trio>;
   departamentos: Record<string, Record<string, DatosDepto>>;
+  baratas?: { fecha: string; a: Estacion[]; c: Estacion[] };
   referencia: { fecha: string; municipios: Record<string, [string, number, number, number][]> };
 };
 export type Lugar = { dep: string; mun: string };
@@ -29,6 +33,9 @@ export function leerDatos(x: any): Datos | null {
     const deps = Object.keys(x.referencia.municipios);
     if (deps.length !== 22 || !deps.every((d) => x.referencia.municipios[d].length && x.referencia.municipios[d].every((m: any) => typeof m[0] === 'string' && trio(m.slice(1))))) return null;
     if (!Object.keys(x.departamentos).length || !Object.values(x.departamentos).every((s: any) => deps.every((d) => trio(s[d]?.a)))) return null;
+    // La lista de estaciones es un extra: si viene rota se quita, sin perder los precios
+    const est = (l: any) => Array.isArray(l) && l.length > 0 && l.every((e) => Array.isArray(e) && e.length === 7 && e.slice(0, 4).every((t) => typeof t === 'string') && e.slice(4).every((n) => n === null || (typeof n === 'number' && n > 10 && n < 80)));
+    if (x.baratas && !(typeof x.baratas.fecha === 'string' && est(x.baratas.a) && est(x.baratas.c))) { const { baratas, ...y } = x; return y; }
     return x;
   } catch { return null; }
 }
@@ -39,17 +46,40 @@ function movido(d: Datos, desde: string, c: Comb) {
   return base ? d.capital[ultima(d.capital)][c] - d.capital[base][c] : 0;
 }
 
-export type Semana = { precio: number; cambio: number; mes: number; fecha: string };
-/** Promedios de autoservicio en orden: los de la capital para Guatemala, los del informe nacional para el resto. */
-export const serie = (d: Datos, dep: string, c: Comb) => (dep === 'Guatemala'
-  ? Object.keys(d.capital).sort().map((f) => ({ f, v: d.capital[f][c] }))
-  : Object.keys(d.departamentos).sort().map((f) => ({ f, v: d.departamentos[f][dep].a[c] })));
-/** Promedio más reciente en autoservicio y su cambio contra el informe anterior y contra cuatro semanas antes. Menos de 5 centavos no se nota al pagar: cuenta como igual. */
+export type Punto = { f: string; v: number; est: boolean };
+/** Promedios de autoservicio en orden. Los de la capital salen cada semana; los de cada departamento, días después y a veces nunca. Los huecos se llenan con la capital más la diferencia habitual con el departamento, y quedan marcados como estimados: así el error medio baja de Q1.28 a Q0.46 por galón. */
+export function serie(d: Datos, dep: string, c: Comb): Punto[] {
+  const cap = Object.keys(d.capital).sort().map((f) => ({ f, v: d.capital[f][c], est: false }));
+  if (dep === 'Guatemala') return cap;
+  const dia = (f: string) => Date.parse(f) / 864e5, base = (f: string) => cap.filter((x) => x.f <= f).at(-1) ?? cap[0];
+  const inf = Object.keys(d.departamentos).sort().map((f) => ({ f, v: d.departamentos[f][dep].a[c], dif: d.departamentos[f][dep].a[c] - base(f).v }));
+  const medio = inf.map((x) => x.dif).sort((a, b) => a - b)[inf.length >> 1], ok = inf.filter((x) => Math.abs(x.dif - medio) <= 2.5);
+  if (!ok.length) return cap.map((x) => ({ ...x, est: true }));
+  return cap.map((x) => {
+    const justo = ok.find((o) => Math.abs(dia(o.f) - dia(x.f)) <= 2);
+    if (justo) return { f: x.f, v: justo.v, est: false };
+    const a = ok.filter((o) => o.f < x.f).at(-1), b = ok.find((o) => o.f > x.f), k = a && b ? (dia(x.f) - dia(a.f)) / (dia(b.f) - dia(a.f)) : 0;
+    return { f: x.f, v: r2(x.v + (a ? a.dif + (b ? (b.dif - a.dif) * k : 0) : b!.dif)), est: true };
+  });
+}
+export type Semana = { precio: number; cambio: number; mes: number; fecha: string; est: boolean };
+/** Promedio más reciente en autoservicio y su cambio contra la semana anterior y contra cuatro semanas antes. Menos de 5 centavos no se nota al pagar: cuenta como igual. */
 export function semana(d: Datos, dep: string, c: Comb): Semana {
   const l = serie(d, dep, c), u = l.at(-1)!, cambio = r2(u.v - (l.at(-2) ?? u).v);
   const hace = Date.parse(u.f) - 28 * 864e5, m = l.filter((x) => Math.abs(Date.parse(x.f) - hace) <= 4 * 864e5).at(-1), mes = m ? r2(u.v - m.v) : 0;
-  return { precio: u.v, cambio: Math.abs(cambio) < 0.05 ? 0 : cambio, mes: Math.abs(mes) < 0.05 ? 0 : mes, fecha: u.f };
+  return { precio: u.v, cambio: Math.abs(cambio) < 0.05 ? 0 : cambio, mes: Math.abs(mes) < 0.05 ? 0 : mes, fecha: u.f, est: u.est };
 }
+
+/** Una carga de combustible anotada por la persona. `justo` es la referencia de ese día, para saber si pagó de más. */
+export type Carga = { id: number; f: string; comb: Comb; mun: string; precio: number; gal: number; justo: number };
+export const pagado = (x: Carga) => r2(x.precio * x.gal);
+/** Lo gastado en el mes de `hoy` (AAAA-MM-DD) y cuánto fue contra la referencia. */
+export function resumen(l: Carga[], hoy: string) {
+  const m = l.filter((x) => x.f.slice(0, 7) === hoy.slice(0, 7));
+  return { n: m.length, total: r2(m.reduce((a, x) => a + pagado(x), 0)), gal: r2(m.reduce((a, x) => a + x.gal, 0)), dif: r2(m.reduce((a, x) => a + (x.precio - x.justo) * x.gal, 0)) };
+}
+/** Fecha de hoy en Guatemala. */
+export const hoyEs = (ahora: number) => new Date(ahora - 6 * 36e5).toISOString().slice(0, 10);
 
 /** Qué cifra mostrar para el tanque de la persona: la de la semana, o la del mes si la semana casi no se nota (menos de Q5) y el mes dice más. En una moto pasa seguido. */
 export function noticia(w: Semana, tanque: number): { de: 'semana' | 'mes' | 'nada'; monto: number } {
@@ -66,7 +96,7 @@ export function veredicto(d: Datos, l: Lugar, c: Comb, s: Servicio, precio: numb
   const mov = movido(d, d.referencia.fecha, c);
   const justo = r2((m[c + 1] as number) + mov + (s === 'c' ? EXTRA_COMPLETO : 0));
   const f = ultima(d.departamentos), x = d.departamentos[f][l.dep];
-  const promedio = r2((s === 'c' ? x.c[c] ?? x.a[c] + EXTRA_COMPLETO : x.a[c]) + movido(d, f, c));
+  const promedio = r2((s === 'c' ? x.c?.[c] ?? x.a[c] + EXTRA_COMPLETO : x.a[c]) + movido(d, f, c));
   const techo = Math.max(justo, promedio);
   const nivel: Nivel = precio <= justo + 0.1 ? 'bueno' : precio <= techo + 0.2 ? 'normal' : precio <= techo + 1 ? 'algo' : 'caro';
   return { nivel, justo, promedio, dif: r2(precio - justo), estimado: ultima(d.capital) > d.referencia.fecha, fecha: d.referencia.fecha };
@@ -84,9 +114,9 @@ export const q = (n: number) => `Q${Math.abs(n).toFixed(2)}`;
 /** Monto de un año llenando una vez por semana, redondeado: es una idea del tamaño, no una cuenta exacta. */
 export const anual = (porTanque: number) => `Q${(Math.round((Math.abs(porTanque) * 52) / 10) * 10).toLocaleString('en-US')}`;
 const MES = { es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
-export function fecha(f: string, i: Idioma) {
-  const [, m, d] = f.split('-').map(Number);
-  return i === 'ko' ? `${m}월 ${d}일` : i === 'en' ? `${MES.en[m - 1]} ${d}` : `${d} ${MES.es[m - 1]}`;
+export function fecha(f: string, i: Idioma, conAno = false) {
+  const [a, m, d] = f.split('-').map(Number);
+  return i === 'ko' ? `${conAno ? `${a}년 ` : ''}${m}월 ${d}일` : i === 'en' ? `${MES.en[m - 1]} ${d}${conAno ? `, ${a}` : ''}` : `${d} ${MES.es[m - 1]}${conAno ? ` ${a}` : ''}`;
 }
 /** Días entre la fecha del dato y hoy en Guatemala. */
 export const dias = (f: string, ahora: number) => Math.floor((ahora - 6 * 36e5 - Date.parse(f + 'T00:00:00Z')) / 864e5);
@@ -114,4 +144,14 @@ export function buscar(d: Datos, texto: string): Lugar[] {
   const todos = Object.entries(d.referencia.municipios).flatMap(([dep, ms]) => ms.map((m) => ({ dep, mun: m[0] })));
   const puntos = (x: Lugar) => (sinTilde(x.mun).startsWith(k) ? 0 : (APODOS[`${x.dep}/${x.mun}`] ?? '').includes(k) ? 1 : sinTilde(`${x.mun} ${x.dep}`).includes(k) ? 2 : 3);
   return todos.map((x) => ({ x, n: k ? puntos(x) : 0 })).filter((y) => y.n < 3).sort((a, b) => a.n - b.n).map((y) => y.x);
+}
+
+type TextoAviso = { comb: string[]; avisoT: (c: string, x: string, s: boolean) => string; avisoC: (n: number, x: string, s: boolean, l: string, p: string) => string };
+/** Qué avisar cuando llega un informe más nuevo que el último avisado. Si el precio no se movió, solo devuelve la fecha para no volver a revisarlo. */
+export function avisoDe(d: Datos, p: Lugar & { comb: Comb; tanque: number }, avisado: string, t: TextoAviso): { fecha: string; titulo?: string; cuerpo?: string } | null {
+  const w = semana(d, p.dep, p.comb);
+  if (w.fecha <= avisado) return null;
+  if (!w.cambio) return { fecha: w.fecha };
+  const sube = w.cambio > 0;
+  return { fecha: w.fecha, titulo: t.avisoT(t.comb[p.comb], q(w.cambio), sube), cuerpo: t.avisoC(p.tanque, q(w.cambio * p.tanque), sube, p.dep, q(w.precio)) };
 }

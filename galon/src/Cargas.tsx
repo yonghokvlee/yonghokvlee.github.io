@@ -1,0 +1,53 @@
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import type { Seccion } from './Barra';
+import { Boton, Icono, T } from './base';
+import type { Cargas, Prefs } from './datos';
+import { fecha, hoyEs, pagado, q, resumen, type Carga } from './logica';
+import { C, F, M } from './tema';
+import type { Textos } from './textos';
+
+const plata = (n: number) => `Q${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+/** Lo gastado en el mes y cada carga. Tocar una la abre para corregir los galones o borrarla. */
+export function MisCargas({ p, t, cargas, ir }: { p: Prefs; t: Textos; cargas: Cargas; ir: (x: Seccion) => void }) {
+  const [abierta, setAbierta] = useState(0), [borrada, setBorrada] = useState<Carga | null>(null), { lista } = cargas, m = resumen(lista, hoyEs(Date.now())), alto = m.dif > 1, bajo = m.dif < -1;
+  const deshacer = borrada && <View style={s.fila}><T style={{ flex: 1 }}>{t.borrada}</T><Pressable testID="deshacer" accessibilityRole="button" onPress={() => { cargas.devolver(borrada); setBorrada(null); }} style={s.enlace}><T style={s.enlaceT}>{t.deshacer}</T></Pressable></View>;
+  if (!lista.length) return <View testID="cargas" style={[s.cuerpo, { flexGrow: 1, paddingTop: 24, gap: 12 }]}>
+    <T accessibilityRole="header" style={s.titulo}>{t.sinCargas}</T><T>{t.sinCargasSub}</T><View style={{ flexDirection: 'row' }}><Boton testID="ir-a-revisar" fuerte texto={t.revisar} onPress={() => ir('revisar')} /></View>{deshacer}
+  </View>;
+  return <View testID="cargas" style={{ flexGrow: 1 }}>
+    <View style={s.pantalla}>
+      <T style={{ color: C.tenue }}>{t.esteMes}</T>
+      <T testID="mes-total" maxFontSizeMultiplier={1.1} style={s.total}>{plata(m.total)}</T>
+      <T style={{ color: C.blanco }}>{t.gastado(m.n, String(m.gal))}</T>
+      {m.n > 0 && <><T testID="mes-dif" style={[s.dif, { color: alto ? C.altoClaro : bajo ? C.bajoClaro : C.blanco }]}>{alto ? t.deMas(plata(m.dif)) : bajo ? t.ahorrado(plata(-m.dif)) : t.justoMes}</T><T style={{ color: C.tenue, fontSize: 16, lineHeight: 21 }}>{t.contraRef}</T></>}
+    </View>
+    <View style={s.cuerpo}>{deshacer}{lista.map((x, i) => <View key={x.id} style={s.carga}>
+      <Pressable testID={`carga-${i}`} accessibilityRole="button" accessibilityState={{ expanded: abierta === x.id }} aria-expanded={abierta === x.id} onPress={() => setAbierta(abierta === x.id ? 0 : x.id)} style={s.fila}>
+        <View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{fecha(x.f, p.idioma)}, {x.mun}</T><T style={s.gris}>{t.comb[x.comb]} {q(x.precio)}, {x.gal} {t.gal}</T></View><T style={s.pagado}>{plata(pagado(x))}</T>
+      </Pressable>
+      {abierta === x.id && <View style={s.fila}>
+        <T style={{ flex: 1 }}>{t.galones}</T>
+        <Pressable testID="gal-menos" accessibilityRole="button" accessibilityLabel={`${t.galones} -0.5`} onPress={() => cargas.cambiarGal(x.id, x.gal - 0.5)} style={s.paso}><Icono de="menos" /></Pressable>
+        <T testID="gal" style={s.gal}>{x.gal}</T>
+        <Pressable testID="gal-mas" accessibilityRole="button" accessibilityLabel={`${t.galones} +0.5`} onPress={() => cargas.cambiarGal(x.id, x.gal + 0.5)} style={s.paso}><Icono de="mas" /></Pressable>
+        <Pressable testID="quitar" accessibilityRole="button" onPress={() => { cargas.quitar(x.id); setBorrada(x); setAbierta(0); }} style={s.enlace}><T style={s.enlaceT}>{t.quitar}</T></Pressable>
+      </View>}
+    </View>)}</View>
+  </View>;
+}
+const s = StyleSheet.create({
+  pantalla: { backgroundColor: C.noche, paddingHorizontal: M, paddingVertical: 16 },
+  total: { fontFamily: F.fuerte, fontSize: 48, lineHeight: 54, color: C.ambar },
+  dif: { fontFamily: F.fuerte, fontSize: 24, lineHeight: 30, marginTop: 10 },
+  cuerpo: { paddingHorizontal: M },
+  titulo: { fontFamily: F.fuerte, fontSize: 26, lineHeight: 32 },
+  carga: { borderBottomWidth: 1, borderColor: C.linea },
+  fila: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 },
+  gris: { fontSize: 16, lineHeight: 21, color: C.gris },
+  pagado: { fontFamily: F.fuerte, fontSize: 21, lineHeight: 26 },
+  paso: { width: 46, height: 48, alignItems: 'center', justifyContent: 'center' },
+  gal: { fontFamily: F.fuerte, fontSize: 22, lineHeight: 28, minWidth: 40, textAlign: 'center' },
+  enlace: { minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'flex-end' },
+  enlaceT: { fontFamily: F.fuerte, textDecorationLine: 'underline' },
+});
