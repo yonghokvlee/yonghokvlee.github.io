@@ -112,30 +112,18 @@
     try {
       const c = await lienzo(blob); if (!sigue()) return; S.foto = c; caja.append(mini(c));
       const img = imagenDe(c), luz = brillo(img); let cajas = await pedir({ t: "leer", img }); if (!sigue()) return; que.textContent = t("casi");
-      const d = op.muestra ? null : S.destino, desc = d ? descDe(d) : nuevoDesc(cajas), mem = (d && await G.leer("mem." + d.id)) || {};
+      const d = op.muestra ? null : S.destino, desc = d ? descDe(d) : TABLA.nuevo(cajas, t("columnas")), mem = (d && await G.leer("mem." + d.id)) || {};
       let m = TABLA.map(cajas, desc, mem); if (m.want && m.want.length) { cajas = cajas.concat(await pedir({ t: "releer", quads: m.want })); if (!sigue()) return; m = TABLA.map(cajas, desc, mem); }
       if (!m.rows.length || !desc.columns.length || !m.rows.some((r) => Object.values(r).some((x) => x.text))) return nada();
       const hs = cajas.map((b) => Math.hypot(b.q[3][0] - b.q[0][0], b.q[3][1] - b.q[0][1])).sort((a, b) => a - b), med = hs[hs.length >> 1], conf = cajas.reduce((s, b) => s + b.conf, 0) / cajas.length;
-      S.r = nuevaRevision({ m, desc, cajas, mem, destino: d, muestra: !!op.muestra, pega: luz < 55 ? "oscura" : med < 15 ? "lejos" : conf < .8 ? "borrosa" : "" });
+      const otro = d && m.table ? m.header.filter((h) => h.col).length < Math.min(m.header.filter((h) => h.label).length, editables(desc).length) * .5 : false;
+      S.r = nuevaRevision({ otro, m, desc, cajas, mem, destino: d, muestra: !!op.muestra, pega: luz < 55 ? "oscura" : med < 15 ? "lejos" : conf < .8 ? "borrosa" : "" });
       S.blob = blob; guardarBorrador(); revisar();
     } catch (e) { if (sigue()) { console.error(e); nada(motivo(e)); } }
   }
   const mini = (c) => { const k = Math.min(1, 900 / Math.max(c.width, c.height)), o = document.createElement("canvas"); o.width = c.width * k; o.height = c.height * k; o.getContext("2d").drawImage(c, 0, 0, o.width, o.height); return o; };
   const brillo = (g) => { let s = 0, n = 0; for (let i = 0; i < g.data.length; i += 4 * 997) { s += g.data[i] * .3 + g.data[i + 1] * .6 + g.data[i + 2] * .1; n++; } return s / n; };
   function nada(detalle) { atras(inicio); poner(el("div", { class: "ancho" }, el("h2", { textContent: t("nada") }), el("p", { textContent: detalle || t("nadaSub") }), el("button", { class: "gran", textContent: t("otra"), onclick: () => $("camara").click() }), el("button", { class: "seg", textContent: t("elegir"), onclick: () => $("galeria").click() }))); }
-
-  // 새 엑셀: 서류의 제목으로 열을 만든다
-  function nuevoDesc(cajas) {
-    const m = TABLA.map(cajas, { columns: [], relations: [] }, {}), tab = m.table; if (!tab) return { columns: [], relations: [], keys: [] };
-    const txt = cajas.map((b) => b.text).join(" "), L = /[가-힣]{2}/.test(txt) ? "ko" : /\b(invoice|date|quantity|description)\b/i.test(txt) && !/\b(fecha|cantidad|factura)\b/i.test(txt) ? "en" : "es";
-    const extra = { es: ["Fecha", "No. documento", "Proveedor"], en: ["Date", "Document No.", "Supplier"], ko: ["날짜", "번호", "거래처"] }[L];
-    const heads = tab.cols.map((c, i) => ({ name: c.label.replace(/\s+/g, " ").trim() || t("columnas") + " " + (i + 1), type: TABLA.concept(c.label) === "date" ? "date" : c.num >= .7 && !/^(code|po|docno|size|nit|style)$/.test(TABLA.concept(c.label) || "") ? "number" : "text" })), usados = new Set(heads.map((h) => TABLA.concept(h.name)));
-    const fijos = [["date", "date"], ["docno", "text"], ["party", "text"]].map(([k, type], i) => ({ name: extra[i], type, k })).filter((x) => !usados.has(x.k));
-    const nombres = new Set(), todo = fijos.concat(heads).map((x) => { let n = x.name, i = 2; while (nombres.has(n.toLowerCase())) n = x.name + " " + i++; nombres.add(n.toLowerCase()); return { ...x, name: n }; });
-    const arma = (a) => ({ sheet: "Datos", headerRow: 1, columns: a.map((x, i) => ({ c: i + 1, name: x.name, type: x.type })), relations: [], keys: [], count: 0, nuevo: true });
-    const p = TABLA.map(cajas, arma(todo), {}); const quedan = todo.filter((x, i) => !x.k || p.rows.some((r) => r[i + 1] && !r[i + 1].none));
-    return arma(quedan);
-  }
 
   // ---------- 확인 ----------
   const editables = (desc) => desc.columns.filter((c) => c.type !== "formula" && !c.seq);
@@ -224,6 +212,7 @@
       ? r.cols.map((c) => el("div", { class: "mapa" }, el("span", { class: "ayuda", textContent: filasDe(r)[0]?.[c.c]?.text || "" }), el("input", { "aria-label": t("nombreCol"), value: c.name, onchange: (e) => { c.name = e.target.value.trim() || c.name; pintaTodo(r); } }), el("button", { class: "plano ayuda", textContent: t("quitarCol"), onclick: () => { if (r.cols.length < 2) return; r.desc.columns = r.desc.columns.filter((x) => x !== c); r.cols = editables(r.desc); pintaTodo(r); } })))
       : [el("p", { class: "ayuda", textContent: t("mapaSub") }), ...filas.filter((h) => h.label).map((h) => el("div", { class: "mapa" }, el("span", { textContent: h.label }), el("select", { "aria-label": h.label, onchange: (e) => cambiar(h, e.target.value) }, el("option", { value: "", textContent: t("noPoner") }), r.cols.map((c) => el("option", { value: c.c, textContent: c.name, selected: c.c === h.col })))))]));
   }
+  function aNuevo(r) { const desc = TABLA.nuevo(r.cajas, t("columnas")), m = TABLA.map(r.cajas, desc, {}); if (!m.rows.length) return; elegirDestino(null); S.r = nuevaRevision({ m, desc, cajas: r.cajas, mem: {}, destino: null, muestra: false, pega: r.pega }); guardarBorrador(); revisar(); }
   function rehacer(r) { const m = TABLA.map(r.cajas, r.desc, r.mem); if (!m.rows.length) return; const n = nuevaRevision({ m, desc: r.desc, cajas: r.cajas, mem: r.mem, destino: r.destino, muestra: r.muestra, pega: r.pega }); S.r = n; aviso(t("cambioMapa")); guardarBorrador(); revisar(); }
   function pintaTodo(r) { const y = scrollY; revisar(); scrollTo(0, y); }
   function revisar() {
@@ -231,6 +220,7 @@
     const vacias = r.cols.filter((c) => esVacia(r, c));
     poner(el("div", { class: "ancho amplio" }, el("div", {}, el("h2", { textContent: t("revisar") }), el("p", { class: "ayuda", textContent: t("revisarSub") + " " + nombreDestino(r.destino) })),
       r.pega ? el("div", { class: "nota" }, el("b", { textContent: t(r.pega) }), el("div", { class: "fichas" }, el("button", { textContent: t("otra"), onclick: () => $("camara").click() }), el("button", { class: "si", textContent: t("seguir"), onclick: () => { r.pega = ""; pintaTodo(r); } }))) : null,
+      r.otro ? el("div", { class: "nota" }, el("b", { textContent: t("otroTipo", { f: nombreDestino(r.destino) }) }), el("div", { class: "fichas" }, el("button", { id: "b-otro", textContent: t("otroNuevo"), onclick: () => aNuevo(r) }), el("button", { class: "si", textContent: t("seguir"), onclick: () => { r.otro = false; pintaTodo(r); } }))) : null,
       avisos(r), el("div", { class: "filas" }, tarjetaComun(r), filasDe(r).map((f, i) => tarjetaFila(r, i))),
       el("div", { class: "fichas", style: "display:flex;gap:8px;flex-wrap:wrap" }, el("button", { class: "seg", textContent: t("agregar"), onclick: () => agregarFila(r) }), r.quitadas.length ? el("button", { class: "seg", textContent: t("deshacer"), onclick: () => { const [i, f, k, o] = r.quitadas.pop(); r.m.rows.splice(i, 0, f); r.ok.splice(i, 0, k); r.original.splice(i, 0, o); revisa(r); pintaTodo(r); } }) : null, el("button", { class: "seg", textContent: t("verFoto"), onclick: () => verFoto() })),
       vacias.length ? el("details", {}, el("summary", { textContent: t("vacias") + ": " + vacias.map((c) => c.name).join(", ") }), el("div", { class: "celdas" }, vacias.map((c) => celda(r, c, filasDe(r), () => { if (filasDe(r)[0][c.c].text) { filasDe(r).forEach((f) => { f[c.c].comun = true; }); pintaTodo(r); } })))) : null,

@@ -145,7 +145,8 @@
     let hd = null;
     rows.forEach((r, i) => {
       if (r.cells.length < 2) return; let s = 0, n = 0; const used = new Set();
-      for (const c of r.cells) { const best = Math.max(0, ...cols.map((k) => labelScore(c.text, k, mem))), known = concept(c.text); if (/\d{3,}/.test(c.text) || c.text.length > 40) { s -= .8; continue; } if (best >= .72 || known) { s += Math.max(best, .6); n++; used.add(known || c.text); } else s -= .15; }
+      for (const c of r.cells) { const best = Math.max(0, ...cols.map((k) => labelScore(c.text, k, mem))), known = concept(c.text); if (/\d{3,}/.test(c.text) || c.text.length > 40) { s -= .8; continue; } if (/[:：]\s*(?:\S|$)/.test(c.text)) { s -= .3; continue; } if (best >= .72 || known) { s += Math.max(best, .6); n++; used.add(known || c.text); } else s -= .15; }
+      for (const q of [1, 2]) if (rows[i + q] && rows[i + q].cells.length >= Math.max(2, r.cells.length * .6) && rows[i + q].cells.some((c) => /^\D{0,3}\d[\d.,]*$/.test(c.text))) s += .4; // 아래에 숫자 줄이 이어지면 표의 제목이다
       if (n >= 2 && used.size >= 2 && (!hd || s > hd.s + .3)) hd = { s, i };
     });
     let table = null;
@@ -178,8 +179,13 @@
     for (const c of cols) if (assign.has(c.c)) { const e = out.rows.filter((r) => r[c.c].flags.includes("empty")).length; if (e === out.rows.length) out.rows.forEach((r) => (r[c.c].flags = r[c.c].flags.filter((f) => f !== "empty"))); }
     for (const c of cols) if (assign.has(c.c) && c.type !== "number" && c.type !== "date") {
       const v = out.rows.map((r) => r[c.c]).filter((x) => x.text), al = v.filter((x) => /\p{L}/u.test(x.text));
-      if (v.length > 2 && al.length >= v.length * .6) for (const x of v) if (/^[015]+$/.test(x.text)) { x.flags.push("low"); x.text = x.text.replace(/5/g, "S").replace(/0/g, "O").replace(/1/g, "L"); }
-      else if (al.length > 1 && concept(c.name) === "size") for (const x of v) if (/^[0158]$/.test(x.text) && !x.flags.includes("low")) x.flags.push("low");
+      if (v.length > 2 && al.length >= v.length * .6) { for (const x of v) if (/^[015]+$/.test(x.text)) { x.flags.push("low"); x.text = x.text.replace(/5/g, "S").replace(/0/g, "O").replace(/1/g, "L"); } }
+      else if (al.length > 1 && concept(c.name) === "size") { for (const x of v) if (/^[0158]$/.test(x.text)) { if (!x.flags.includes("low")) x.flags.push("low"); if (x.text === "5") x.hint = "S"; } }
+    }
+    // 기준이 없는 새 열: 소수 줄이 하나도 없고 "2.258"만 있으면 쉼표를 점으로 읽은 것이다
+    for (const c of cols) if (assign.has(c.c) && c.type === "number" && c.dec === undefined && (!/^(price|weight|amount|hours|extra)$/.test(concept(c.name) || "") || /단가|금액|합계/.test(c.name))) {
+      const v = out.rows.map((r) => r[c.c]).filter((x) => x.num !== undefined), raw = (x) => x.raw.replace(/[^\d.,]/g, ""), A = v.filter((x) => /^\d{1,3}\.\d{3}$/.test(raw(x))); if (!A.length || v.some((x) => /[.,]\d{1,2}$/.test(raw(x)))) continue;
+      const seguro = v.some((x) => /^\d{1,3}(,\d{3})+$/.test(raw(x))); for (const x of A) { x.num = +raw(x).replace(".", ""); x.text = String(x.num); x.flags = x.flags.filter((f) => f !== "sep"); if (!seguro) x.flags.push("sep"); }
     }
     if (table) out.want = wants(table, assign, boxes);
     if (table) for (const t of table.totals) { const c = [...assign].find(([, ti]) => ti === t.i)?.[0]; out.totals.push({ c: c ?? null, i: t.i, v: t.v, cell: t.cell }); }
@@ -222,11 +228,12 @@
       r.src = r.cells.map((c) => c.b); body.push(r); gaps.push(g); prev = r.Y;
     }
     // "11 Papel para trazo"처럼 수량과 품명이 한 상자로 붙은 경우를 먼저 나눈다
-    for (const r of body) r.cells = r.cells.flatMap((c) => {
+    let junta = -1; // 한 줄에서라도 나뉘었으면 같은 표의 다른 줄도 같은 열에서 나눈다
+    for (const again of [false, true]) for (const r of body) r.cells = r.cells.flatMap((c) => {
       const m = /^(\d[\d.,]*)\s+(?=\p{L})/u.exec(c.text); if (!m) return [c];
-      const i = H.findIndex((h, i) => H[i + 1] && /^(qty|seq|cartons|code)$/.test(concept(h.label) || "") && !/^(qty|price|amount|cartons|seq)$/.test(concept(H[i + 1].label) || "") && c.L < h.hR && c.R > H[i + 1].hL); if (i < 0) return [c];
+      const i = H.findIndex((h, i) => H[i + 1] && /^(qty|seq|cartons|code)$/.test(concept(h.label) || "") && !/^(qty|price|amount|cartons|seq)$/.test(concept(H[i + 1].label) || "") && c.L < h.hR + (again && i === junta ? 2.5 * hh : 0) && c.R > H[i + 1].hL); if (i < 0 || (again && i !== junta)) return [c];
       if (r.cells.some((o) => o !== c && Math.min(o.R, H[i].hR) - Math.max(o.L, H[i].hL) > 0)) return [c];
-      const at = c.b.text.indexOf(m[1]) + m[1].length, x = part(c, 0, at), y = part(c, at, 999); return x && y ? [x, y] : [c];
+      const at = c.b.text.indexOf(m[1]) + m[1].length, x = part(c, 0, at), y = part(c, at, 999); if (x && y) junta = i; return x && y ? [x, y] : [c];
     });
     // 열의 좌우 범위를 데이터로 다듬으며 셀을 배정한다
     let asg;
@@ -360,7 +367,8 @@
       if (/\d/.test(raw) && /\p{L}/u.test(raw) && col.lex.length > 3 && !col.lex.some((l) => /\d/.test(l))) { o.flags.push("low"); o.hint = raw.replace(/0/g, "o").replace(/1/g, "l").replace(/5/g, "s"); }
       if (b.s >= .7 && b.s < 1 && dg(b.l) !== dg(raw) && dg(b.l).length === dg(raw).length - 1) { o.flags.push("low"); o.hint = String(b.l); }
     }
-    if (cell.b.conf < T.txt || minD < T.num) o.flags.push("low");
+    // 한글은 모양이 비슷한 글자(닐/널, 줄/출)를 자신 있게 틀리기도 해서 더 엄하게 본다
+    if (cell.b.conf < T.txt || minD < T.num || ch.some((c) => /[가-힣]/.test(c.ch) && c.p < .7)) o.flags.push("low");
     return o;
   }
   const clean = (t, col) => { t = t.normalize("NFKC").replace(/[×✕]/g, "x").replace(/[“”″]/g, '"').replace(/[‘’`´]/g, "'").replace(/[–—]/g, "-").trim(); return /^(docno|po|code|nit)$/.test(concept(col.name) || "") ? t.replace(/\s*-\s*/g, "-") : t; };
@@ -408,6 +416,19 @@
     if (dateOrder) m.dateOrder = dateOrder;
     return m;
   }
-  const api = { map, check, learn, findDate, readNumber, concept, labelScore, sim, tight, norm, straighten, toRows };
+  // 새 엑셀: 서류의 제목으로 열을 만든다
+  function nuevo(cajas, sinNombre) {
+    const m = map(cajas, { columns: [], relations: [] }, {}), tab = m.table; if (!tab) return { columns: [], relations: [], keys: [] };
+    const txt = cajas.map((b) => b.text).join(" "), L = /[가-힣]{2}/.test(txt) ? "ko" : /\b(invoice|date|quantity|description)\b/i.test(txt) && !/\b(fecha|cantidad|factura)\b/i.test(txt) ? "en" : "es";
+    const extra = { es: ["Fecha", "No. documento", "Proveedor"], en: ["Date", "Document No.", "Supplier"], ko: ["날짜", "번호", "거래처"] }[L];
+    const heads = tab.cols.map((c, i) => ({ name: c.label.replace(/\s+/g, " ").replace(/[\s:：]+$/, "").trim() || sinNombre + " " + (i + 1), type: concept(c.label) === "date" ? "date" : c.num >= .7 && !/^(code|po|docno|size|nit|style)$/.test(concept(c.label) || "") ? "number" : "text" })), usados = new Set(heads.map((h) => concept(h.name)));
+    const fijos = [["date", "date"], ["docno", "text"], ["party", "text"]].map(([k, type], i) => ({ name: extra[i], type, k })).filter((x) => !usados.has(x.k));
+    const nombres = new Set(), todo = fijos.concat(heads).map((x) => { let n = x.name, i = 2; while (nombres.has(n.toLowerCase())) n = x.name + " " + i++; nombres.add(n.toLowerCase()); return { ...x, name: n }; });
+    const arma = (a) => ({ sheet: "Datos", headerRow: 1, columns: a.map((x, i) => ({ c: i + 1, name: x.name, type: x.type })), relations: [], keys: [], count: 0, nuevo: true });
+    const p = map(cajas, arma(todo), {}); const quedan = todo.filter((x, i) => !x.k || p.rows.some((r) => r[i + 1] && !r[i + 1].none));
+    return arma(quedan);
+  }
+
+  const api = { map, nuevo, check, learn, findDate, readNumber, concept, labelScore, sim, tight, norm, straighten, toRows };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.TABLA = api;
 })(typeof self !== "undefined" ? self : globalThis);

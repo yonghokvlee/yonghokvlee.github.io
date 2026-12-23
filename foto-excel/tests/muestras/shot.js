@@ -1,0 +1,2 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const dir=process.argv[2];const b=await chromium.launch();const p=await b.newPage({viewport:{width:1100,height:600},deviceScaleFactor:2});
+for(const f of fs.readdirSync(dir).filter(x=>x.endsWith('.html'))){await p.goto('file://'+dir+'/'+f);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:dir+'/'+f.replace('.html','.png'),fullPage:true})}await b.close()})()
