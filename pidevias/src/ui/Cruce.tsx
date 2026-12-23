@@ -42,7 +42,7 @@ const Brazos = React.memo(function Brazos({ e }: { e: Escena }) {
           </>}
         </G>
       ))}
-      {e.glorieta && <><Circle cx="180" cy="180" r="80" fill={C.asfalto} /><Circle cx="180" cy="180" r="31" fill={C.acera} /><Circle cx="180" cy="180" r="26" fill="#8FB07C" /><Arbol x={176} y={176} r={12} /><Arbol x={190} y={188} r={8} /><Circle cx="180" cy="180" r="78" fill="none" stroke={C.pintura} strokeWidth="1.500" strokeDasharray="7 7" opacity=".55" /></>}
+      {e.glorieta && <><Circle cx="180" cy="180" r="80" fill={C.asfalto} /><Circle cx="180" cy="180" r="31" fill={C.acera} /><Circle cx="180" cy="180" r="26" fill="#8FB07C" /><Arbol x={176} y={176} r={12} /><Arbol x={190} y={188} r={8} /><Circle cx="180" cy="180" r="78" fill="none" stroke={C.pintura} strokeWidth="1.500" strokeDasharray="7 7" opacity="0.55" /></>}
     </>
   );
 });
@@ -67,7 +67,7 @@ export function CruceVivo({ e, orden, lado, ancho = lado, idioma, estado, toque,
   return (
     <View style={{ width: ancho, height: lado, overflow: 'hidden', backgroundColor: C.acera }}><View style={{ width: lado, height: lado, marginLeft: (ancho - lado) / 2 }}>
       <Svg width={ancho} height={lado} viewBox={`${(LADO - ancho / k) / 2} 0 ${ancho / k} ${LADO}`} style={{ position: 'absolute', left: (lado - ancho) / 2 }}><Manzanas /><Brazos e={e} /></Svg>
-      {e.agente && <View style={{ position: 'absolute', left: 160 * k, top: 160 * k }}><Svg width={40 * k} height={40 * k} viewBox="0 0 40 40"><Circle cx="20" cy="20" r="19" fill="#fff" opacity=".9" /><Path d="M20 20L31 33" stroke="#C4D82E" strokeWidth="5" strokeLinecap="round" /><Path d="M20 20L7 20" stroke="#C4D82E" strokeWidth="5" strokeLinecap="round" /><Rect x="11" y="15" width="18" height="11" rx="5" fill="#C4D82E" /><Path d="M12 19H28" stroke="#fff" strokeWidth="2" /><Circle cx="20" cy="19" r="6" fill="#1B2A44" /><Path d="M14 22.500a6.500 4 0 0 0 12 0" fill="#0E1728" /></Svg></View>}
+      {e.agente && <View style={{ position: 'absolute', left: 160 * k, top: 160 * k }}><Svg width={40 * k} height={40 * k} viewBox="0 0 40 40"><Circle cx="20" cy="20" r="19" fill="#fff" opacity="0.9" /><Path d="M20 20L31 33" stroke="#C4D82E" strokeWidth="5" strokeLinecap="round" /><Path d="M20 20L7 20" stroke="#C4D82E" strokeWidth="5" strokeLinecap="round" /><Rect x="11" y="15" width="18" height="11" rx="5" fill="#C4D82E" /><Path d="M12 19H28" stroke="#fff" strokeWidth="2" /><Circle cx="20" cy="19" r="6" fill="#1B2A44" /><Path d="M14 22.500a6.500 4 0 0 0 12 0" fill="#0E1728" /></Svg></View>}
       {e.autos.map((v, i) => {
         const r = rutas[i], [, h] = TALLA[v.k], pasos = r.map((_, j) => j / (r.length - 1)), x = avance[i];
         const giro = (['S', 'O', 'N', 'E'].indexOf(v.a) - ['S', 'O', 'N', 'E'].indexOf(v.de) + 4) % 4, pide = v.k === 'peaton' || v.k === 'bici' || e.glorieta ? undefined : giro === 1 ? 'izq' : giro === 3 ? 'der' : undefined;

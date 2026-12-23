@@ -29,7 +29,7 @@ export function CalleViva({ lugares, ancho, elegido, marcado, alTocar }: { lugar
         <Rect width={W} height="118" fill={C.acera} /><Rect width={W} height="46" fill="#C98B6B" />{Array.from({ length: 40 }, (_, i) => <Line key={i} x1={i * 9} y1="0" x2={i * 9} y2="46" stroke="rgba(0,0,0,.1)" strokeWidth="1.500" />)}
         <Rect y="46" width={W} height="5" fill="rgba(20,30,25,.16)" /><Path d="M0 84H360" stroke="#C2C4BC" strokeWidth="1" />
         <Rect y="118" width={W} height="140" fill={C.asfalto} /><Rect y="114" width={W} height="4" fill="#B4B6AE" /><Rect y="258" width={W} height="42" fill={C.acera} /><Rect y="256" width={W} height="4" fill="#B4B6AE" />
-        <Path d="M0 226H360" stroke={C.pintura} strokeWidth="2" opacity=".0" />
+        <Path d="M0 226H360" stroke={C.pintura} strokeWidth="2" opacity="0.0" />
         {lugares.map((l, i) => <Cosa key={i} l={l} x={X0 + i * (CAJON - 3)} />)}
       </Svg>
       {lugares.map((l, i) => {

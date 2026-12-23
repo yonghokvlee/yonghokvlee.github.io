@@ -1,5 +1,5 @@
 import type { ClaseAuto, Idioma } from './data/tipos.ts';
-/** El viaje por Guatemala: cada acierto y cada turno de agente suman kilómetros, y en cada parada espera un vehículo. Distancias por carretera desde la capital, redondeadas (ver docs). */
+/** El viaje por Guatemala: cada acierto y cada manejada suman kilómetros, y en cada parada espera un vehículo. Distancias por carretera desde la capital, redondeadas (ver docs). */
 export type Auto = { id: string; k: ClaseAuto; color: string; n: Record<Idioma, string> };
 export type Parada = { id: string; km: number; n: string; que: Record<Idioma, string>; auto: Auto };
 export const PRIMERO: Auto = { id: 'rojo', k: 'carro', color: '#C8322B', n: { es: 'Carro rojo', en: 'Red car', ko: '빨간 승용차' } };
@@ -23,5 +23,5 @@ export const misAutos = (km: number): Auto[] => [PRIMERO, ...PARADAS.filter((p) 
 export const miAuto = (id: string): Auto => [PRIMERO, ...PARADAS.map((p) => p.auto)].find((a) => a.id === id) ?? PRIMERO;
 /** Qué parte del tramo entre la parada anterior y la siguiente ya se recorrió, de 0 a 1. */
 export const tramo = (km: number) => { const s = siguiente(km); if (!s) return 1; const a = [...PARADAS].reverse().find((p) => p.km <= km)?.km ?? 0; return (km - a) / (s.km - a); };
-/** Kilómetros por un turno de agente: 8 por estrella nueva; si ya la tenía, 4 por ganar otra vez. */
-export const kmTurno = (antes: number, ahora: number) => (ahora > antes ? (ahora - antes) * 8 : ahora ? 4 : 0);
+/** Kilómetros del viaje por una manejada: uno por cada 40 metros. */
+export const kmManejada = (metros: number) => Math.floor(metros / 40);

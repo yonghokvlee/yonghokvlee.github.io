@@ -4,7 +4,16 @@ appId: com.yonghokvlee.pidevias
 - extendedWaitUntil: { visible: { id: "empezar" }, timeout: 60000 }
 - takeScreenshot: 1-portada
 - tapOn: { id: "empezar" }
-- tapOn: { id: "siguiente" }
+- extendedWaitUntil: { visible: { id: "manejar" }, timeout: 15000 }
+# Se maneja apretando sin soltar hasta que se acaba.
+- repeat:
+    times: 12
+    while: { notVisible: { id: "volante-fin" } }
+    commands:
+      - swipe: { start: "50%, 70%", end: "52%, 70%", duration: 5000 }
+- assertVisible: { id: "volante-fin" }
+- takeScreenshot: 1b-manejar
+- tapOn: { id: "a-practicar" }
 - tapOn: { id: "lic-C" }
 - extendedWaitUntil: { visible: { id: "auto-B" }, timeout: 15000 }
 - tapOn: { id: "auto-B" }

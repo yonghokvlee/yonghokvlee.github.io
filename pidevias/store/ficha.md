@@ -7,7 +7,7 @@ Falta: correo público de contacto (lo tiene que escoger el dueño). La polític
 **Descripción corta (80):** Practicá el examen teórico de Guatemala tocando la calle. 3 minutos al día.
 
 **Descripción**
-¿Quién pasa primero? Tocá la camioneta o la moto y mirá si le atinaste.
+¿Cuánto manejás sin que te multen? Apretá para avanzar, soltá para frenar y deslizá para cambiar de carril. Si te pasás un ALTO, te llega la boleta con lo que cuesta de verdad.
 
 Con Pidevías te preparás para el examen teórico de la licencia de conducir de Guatemala. Aquí no solo leés preguntas: decidís quién pasa en un cruce, ponés el límite en un velocímetro y buscás el único lugar donde sí te podés parquear.
 

@@ -30,7 +30,7 @@ export function Avance({ w, n, de, prende, auto, alSalir }: { auto: string; w: n
 /** La flecha del pidevías: parpadea cuando acertás. */
 const Pide = ({ prende }: { prende: boolean }) => <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: prende ? C.ambar : '#0A4A30', alignItems: 'center', justifyContent: 'center' }}><Icono n="arrow-right" s={21} c={prende ? '#3A2600' : '#4D7D67'} g={3.4} /></View>;
 
-export function Vuelta({ e, items, w, h, prende, hoy, cambiar, alSalir, otra, alAgente }: { alAgente: () => void; e: Estado; items: Item[]; w: number; h: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; otra: () => void }) {
+export function Vuelta({ e, items, w, h, prende, hoy, cambiar, alSalir, otra, alVolante }: { alVolante: () => void; e: Estado; items: Item[]; w: number; h: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; otra: () => void }) {
   const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v);
   const [cola, setCola] = useState(items), [n, setN] = useState(0), [dicho, setDicho] = useState<Dicho>(null), [bien, setBien] = useState(false), [quiere, setQuiere] = useState(false), [fin, setFin] = useState(false), [primera] = useState(!Object.keys(e.mem).length);
   const antes = useRef(Object.keys(e.mem).length ? notaEstimada(e.mem, e.lic, hoy) : 28), fallos = useRef<string[]>([]), kmAntes = useRef(e.km), seguidos = useRef(0), [gano, setGano] = useState(0), sube = useRef(new Animated.Value(0)).current;
@@ -46,7 +46,7 @@ export function Vuelta({ e, items, w, h, prende, hoy, cambiar, alSalir, otra, al
     sube.setValue(0); Animated.timing(sube, { toValue: 1, duration: 280, delay: it.f === 'cruce' || it.f === 'calle' ? 350 : 60, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVO }).start();
   };
   const seguir = () => { if (n + 1 < cola.length) { setN(n + 1); setDicho(null); return; } cambiar((x) => ({ ...x, racha: sumarDia(x.racha, hoy) })); sonar('fin'); setFin(true); };
-  if (fin) return <Fin kmAntes={kmAntes.current} alAgente={alAgente} e={e} items={items} fallos={fallos.current} antes={antes.current} w={w} h={h} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={alSalir} otra={otra} />;
+  if (fin) return <Fin kmAntes={kmAntes.current} alVolante={alVolante} e={e} items={items} fallos={fallos.current} antes={antes.current} w={w} h={h} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={alSalir} otra={otra} />;
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
       <Avance w={w} n={n + (dicho !== null ? 1 : 0)} de={cola.length} prende={prende} auto={e.auto} alSalir={() => (n === 0 && dicho === null ? alSalir() : setQuiere(true))} />
@@ -63,7 +63,7 @@ export function Vuelta({ e, items, w, h, prende, hoy, cambiar, alSalir, otra, al
     </View>
   );
 }
-function Fin({ kmAntes, alAgente, e, items, fallos, antes, w, h, prende, hoy, cambiar, alSalir, otra }: { kmAntes: number; alAgente: () => void; e: Estado; items: Item[]; fallos: string[]; antes: number; w: number; h: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; otra: () => void }) {
+function Fin({ kmAntes, alVolante, e, items, fallos, antes, w, h, prende, hoy, cambiar, alSalir, otra }: { kmAntes: number; alVolante: () => void; e: Estado; items: Item[]; fallos: string[]; antes: number; w: number; h: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; otra: () => void }) {
   const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), nota = notaEstimada(e.mem, e.lic, hoy), meta = NOTA_MINIMA[e.lic], a = items.length - fallos.length;
   // Se celebra una sola vez, al cruzar la meta con respuestas suficientes para que la estimación valga algo.
   const [cruzo] = useState(!e.cruzo && nota >= meta && Object.keys(e.mem).length >= 24);
@@ -82,7 +82,7 @@ function Fin({ kmAntes, alAgente, e, items, fallos, antes, w, h, prende, hoy, ca
           {fallos.length > 0 && <View style={{ marginTop: 22 }}><Tx t={18} p="g" style={{ marginBottom: 2 }}>{t('yaSabes')}</Tx>{fallos.slice(0, 4).map((id) => { const x = items.find((y) => y.id === id)!; return <View key={id} style={s.leccion}><Tx t={15} c={C.gris}>{enunciado(x, i)}</Tx><Tx t={16.5} p="m">{porque(x, i)}</Tx></View>; })}</View>}
         </View>
       </ScrollView>
-      <View style={s.pie}><Boton id="otra" t={t('otra')} sub={llegadas(e.kmVisto, e.km)[0] ? t('llegaste', { p: llegadas(e.kmVisto, e.km)[0].n }) : siguiente(e.km) ? t('faltanKm', { n: siguiente(e.km)!.km - e.km, p: siguiente(e.km)!.n }) : undefined} icono="arrow-right" alTocar={otra} /><View style={{ flexDirection: 'row' }}><Pressable testID="a-agente" accessibilityRole="button" onPress={alAgente} style={s.enlace}><Tx t={16.5} p="m" c={C.verde} centro>{t('aAgente')}</Tx></Pressable><Pressable testID="listo" accessibilityRole="button" onPress={alSalir} style={s.enlace}><Tx t={16.5} p="m" c={C.verde} centro>{t('aInicio')}</Tx></Pressable></View></View>
+      <View style={s.pie}><Boton id="otra" t={t('otra')} sub={llegadas(e.kmVisto, e.km)[0] ? t('llegaste', { p: llegadas(e.kmVisto, e.km)[0].n }) : siguiente(e.km) ? t('faltanKm', { n: siguiente(e.km)!.km - e.km, p: siguiente(e.km)!.n }) : undefined} icono="arrow-right" alTocar={otra} /><View style={{ flexDirection: 'row' }}><Pressable testID="a-volante" accessibilityRole="button" onPress={alVolante} style={s.enlace}><Tx t={16.5} p="m" c={C.verde} centro>{t('manejar')}</Tx></Pressable><Pressable testID="listo" accessibilityRole="button" onPress={alSalir} style={s.enlace}><Tx t={16.5} p="m" c={C.verde} centro>{t('aInicio')}</Tx></Pressable></View></View>
     </View>
   );
 }

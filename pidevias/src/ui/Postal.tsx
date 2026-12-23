@@ -14,5 +14,5 @@ const DIBUJO: Record<string, React.ReactNode> = {
 };
 export function Postal({ id, w, h = Math.round((w * 9) / 16), r = 10, apagada }: { id: string; w: number; h?: number; r?: number; apagada?: boolean }) {
   const c = `p-${id}-${Math.round(w)}`;
-  return <Svg width={w} height={h} viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><Defs><ClipPath id={c}><Rect width="320" height="180" rx={(r * 320) / w} /></ClipPath></Defs><G clipPath={`url(#${c})`}>{DIBUJO[id]}{apagada && <Rect width="320" height="180" fill="#DDE3DE" opacity=".8" />}</G></Svg>;
+  return <Svg width={w} height={h} viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><Defs><ClipPath id={c}><Rect width="320" height="180" rx={(r * 320) / w} /></ClipPath></Defs><G clipPath={`url(#${c})`}>{DIBUJO[id]}{apagada && <Rect width="320" height="180" fill="#DDE3DE" opacity="0.8" />}</G></Svg>;
 }

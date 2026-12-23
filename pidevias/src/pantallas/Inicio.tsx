@@ -1,6 +1,5 @@
 import { memo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import type { Licencia } from '../data/tipos.ts';
 import type { Estado } from '../guardado.ts';
 import { NOTA_MINIMA, notaEstimada, rachaViva } from '../motor.ts';
 import { C } from '../tema.ts';
@@ -13,23 +12,23 @@ import { PARADAS, siguiente } from '../viaje.ts';
 import { Camino } from '../ui/Camino.tsx';
 import { diasPara, vueltasPorDia } from '../plan.ts';
 import { Portada } from './Portada.tsx';
-export type Ir = 'examen' | 'pico' | 'temas' | 'guantera' | 'ajustes' | 'dia' | 'agente' | 'viaje';
-export function Inicio({ e, w, h, arriba, prende, hoy, alArrancar, alEscoger, ir }: { e: Estado; w: number; h: number; arriba: number; prende: boolean; hoy: number; alArrancar: () => void; alEscoger: (lic: Licencia) => void; ir: (a: Ir) => void }) {
-  const i = e.idioma, nuevo = !e.eligioLic && !Object.keys(e.mem).length, [sale, setSale] = useState(false), t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v);
+export type Ir = 'examen' | 'pico' | 'temas' | 'guantera' | 'ajustes' | 'dia' | 'viaje';
+export function Inicio({ e, w, h, arriba, prende, hoy, alArrancar, practicar, ir }: { practicar: () => void; e: Estado; w: number; h: number; arriba: number; prende: boolean; hoy: number; alArrancar: () => void; ir: (a: Ir) => void }) {
+  const i = e.idioma, nuevo = !e.vio && !e.eligioLic && !Object.keys(e.mem).length, [sale, setSale] = useState(false), t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v);
   const ajustes = <Pressable testID="ajustes" accessibilityRole="button" accessibilityLabel={t('ajustes')} onPress={() => ir('ajustes')} style={{ position: 'absolute', right: 12, top: arriba + 10, width: 48, height: 48, borderRadius: 24, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}><Icono n="settings" s={24} /></Pressable>;
-  if (nuevo) return <View style={{ flex: 1 }}><Portada e={e} w={w} h={h} arriba={arriba} prende={prende} alEscoger={alEscoger} />{ajustes}</View>;
+  if (nuevo) return <View style={{ flex: 1 }}><Portada e={e} w={w} h={h} arriba={arriba} prende={prende} alEmpezar={alArrancar} />{ajustes}</View>;
   const sig = siguiente(e.km), ficha = (w - 52) / 2;
-  const nota = Object.keys(e.mem).length ? notaEstimada(e.mem, e.lic, hoy) : null, meta = NOTA_MINIMA[e.lic], alto = Math.max(330, h * 0.56), racha = rachaViva(e.racha, hoy), d = diasPara(e.examen, hoy), n = vueltasPorDia(e, hoy);
+  const nota = Object.keys(e.mem).length >= 8 ? notaEstimada(e.mem, e.lic, hoy) : null, meta = NOTA_MINIMA[e.lic], alto = Math.max(330, h * 0.56), racha = rachaViva(e.racha, hoy), d = diasPara(e.examen, hoy), n = vueltasPorDia(e, hoy);
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }} bounces={false}>
-        <Camino w={w} h={alto} nota={nota} meta={meta} idioma={i} prende={prende} arranca={sale} rotulo={t('pasa', { n: meta })} auto={e.auto} />
-        <View pointerEvents="none" style={{ position: 'absolute', left: 14, top: arriba + 12, height: 44, justifyContent: 'center', backgroundColor: C.verde, borderRadius: 8, padding: 3 }}><View style={{ flex: 1, justifyContent: 'center', borderWidth: 1.5, borderColor: '#fff', borderRadius: 6, paddingHorizontal: 11 }}><Tx t={16} p="g" c="#fff" maxFontSizeMultiplier={1.1} style={{ paddingTop: 2, lineHeight: 21 }}>{t('queEs')}</Tx></View></View>
+        <Camino w={w} h={alto} nota={nota} meta={meta} idioma={i} prende={prende} arranca={sale} rotulo={nota === null ? t('queEs') : t('pasa', { n: meta })} auto={e.auto} cifra={nota === null && e.metros ? { t: t('recCorto'), n: `${e.metros} m` } : undefined} />
+        {nota !== null && <View pointerEvents="none" style={{ position: 'absolute', left: 14, top: arriba + 12, height: 44, justifyContent: 'center', backgroundColor: C.verde, borderRadius: 8, padding: 3 }}><View style={{ flex: 1, justifyContent: 'center', borderWidth: 1.5, borderColor: '#fff', borderRadius: 6, paddingHorizontal: 11 }}><Tx t={16} p="g" c="#fff" maxFontSizeMultiplier={1.1} style={{ paddingTop: 2, lineHeight: 21 }}>{t('queEs')}</Tx></View></View>}
         <View style={{ backgroundColor: '#fff', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20 }}>
-          <View style={{ marginTop: -46 }}><Boton grande id="arrancar" t={t('arrancar')} sub={t('arrancarSub')} icono="arrow-right" alTocar={() => { if (sale) return; setSale(true); setTimeout(() => alArrancar(), 480); }} /></View>
+          <View style={{ marginTop: -46 }}><Boton grande id="arrancar" t={t('manejar')} sub={e.metros ? t('manejarRec', { n: e.metros }) : t('manejarSub')} icono="arrow-right" alTocar={() => { if (sale) return; setSale(true); setTimeout(() => alArrancar(), 480); }} /></View>
           <Pressable testID="ir-dia" accessibilityRole="button" onPress={() => ir('dia')} style={{ minHeight: 48, justifyContent: 'center', paddingVertical: 6 }}><Tx t={15} c={C.gris} centro>{nota === null ? t('sinNota') : d === null || d < 0 ? `${racha > 1 ? `${t('diasSeg', { n: racha })}. ` : ''}${t('fecha')}` : d === 0 ? t('examenHoy') : `${t('examenEn', { n: d })}. ${n > 1 ? t('plan', { n: t('vueltas', { n }) }) : t('planSolo')}`}</Tx></Pressable>
           <View style={{ flexDirection: 'row', gap: 12, marginTop: 10, marginBottom: 6 }}>
-            <Ficha id="ir-agente" t={t('agenteT')} sub={t('turnoN', { n: Math.max(0, ...Object.entries(e.turnos).filter(([, x]) => x > 0).map(([x]) => +x)) + 1 })} w={ficha} alTocar={() => ir('agente')}><MiniCruce w={ficha - 4} h={96} /></Ficha>
+            <Ficha id="practicar" t={t('preguntasT')} sub={nota === null ? t('arrancarSub') : t('hoyNota', { n: nota })} w={ficha} alTocar={practicar}><MiniCruce w={ficha - 4} h={96} /></Ficha>
             <Ficha id="ir-viaje" t={t('viaje')} sub={sig ? t('faltanKm', { n: sig.km - e.km, p: sig.n }) : t('viajeCompleto')} w={ficha} alTocar={() => ir('viaje')}><Postal id={(sig ?? PARADAS[PARADAS.length - 1]).id} w={ficha - 4} h={96} r={0} /></Ficha>
           </View>
           <Fila id="ir-examen" icono="steering-wheel" t={t('examen')} sub={e.notas.length ? `${t('tuNota')}: ${e.notas.at(-1)!.n}` : t('examenSub')} alTocar={() => ir('examen')} />
