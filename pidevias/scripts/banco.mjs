@@ -2,12 +2,13 @@
 import { readFileSync } from 'node:fs';
 import { P1 } from '../src/data/preguntas1.ts';
 import { P2 } from '../src/data/preguntas2.ts';
+import { P3 } from '../src/data/preguntas3.ts';
 import { CALLES, CRUCES, VELOS } from '../src/data/cruces.ts';
 import { SENALES } from '../src/data/senales.ts';
 import { MULTAS } from '../src/data/multas.ts';
 import { TELEFONOS } from '../src/textos.ts';
 import { ITEMS, PRIMERA } from '../src/motor.ts';
-const malo = [], L = ['es', 'en', 'ko'], P = [...P1, ...P2], dibujos = readFileSync('src/ui/Senal.tsx', 'utf8'), ids = ITEMS.map((i) => i.id);
+const malo = [], L = ['es', 'en', 'ko'], P = [...P1, ...P2, ...P3], dibujos = readFileSync('src/ui/Senal.tsx', 'utf8'), ids = ITEMS.map((i) => i.id);
 const no = (c, m) => { if (c) malo.push(m); };
 no(new Set(ids).size !== ids.length, 'ids repetidos'); PRIMERA.forEach((x) => no(!ids.includes(x), `primera: ${x}`));
 for (const i of ITEMS) no(!/^[RLM]\d+$/.test(i.a), `${i.id}: fuente ${i.a}`);

@@ -7,7 +7,7 @@ const PESO = { n: F.n, m: F.m, g: F.g }, GRUESO = { n: '400', m: '600', g: '800'
 /** Overpass no trae letras coreanas: esos textos usan la letra del teléfono con su grosor. */
 const coreano = (x: React.ReactNode): boolean => (Array.isArray(x) ? x.some(coreano) : typeof x === 'string' && /[\u3130-\uD7A3]/.test(x));
 export const Tx = ({ t = 17, p = 'n', c = C.tinta, centro, style, children, ...r }: { t?: number; p?: 'n' | 'm' | 'g'; c?: string; centro?: boolean; style?: StyleProp<TextStyle>; children: React.ReactNode } & React.ComponentProps<typeof Text>) => (
-  <Text {...r} style={[coreano(children) ? { fontWeight: GRUESO[p] } : { fontFamily: PESO[p] }, { fontSize: t, lineHeight: Math.round(t * (t > 28 ? 1.12 : 1.36)), color: c, textAlign: centro ? 'center' : 'left' }, style]}>{children}</Text>
+  <Text maxFontSizeMultiplier={t > 28 ? 1 : 1.3} {...r} style={[coreano(children) ? { fontWeight: GRUESO[p] } : { fontFamily: PESO[p] }, { fontSize: t, lineHeight: Math.round(t * (t > 28 ? 1.12 : 1.36)), color: c, textAlign: centro ? 'center' : 'left' }, style]}>{children}</Text>
 );
 export const Icono = ({ n, s = 24, c = C.tinta, g = 2 }: { n: NombreIcono; s?: number; c?: string; g?: number }) => (
   <Svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={g} strokeLinecap="round" strokeLinejoin="round">{TRAZO[n].map((d, i) => <Path key={i} d={d} />)}</Svg>

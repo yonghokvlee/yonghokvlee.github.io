@@ -27,7 +27,7 @@ export const VELOS: Velo[] = [
   lim('k2', 'R112', 40, 'Vía local, en la ciudad', 'Local street, in town', '시내 동네 길', ['Es la mayoría de calles y avenidas de tu colonia.', 'Most of the streets in your neighbourhood.', '우리 동네 길 대부분이 여기에 들어요.']),
   lim('k3', 'R112', 50, 'Arteria secundaria, en la ciudad', 'Secondary arterial, in town', '시내 보조 간선도로', ['La que lleva el tránsito de las colonias a las arterias principales.', 'It carries traffic from neighbourhoods to the main arterials.', '동네와 주 간선도로를 이어 주는 길이에요.']),
   lim('k4', 'R112', 60, 'Arteria principal, en la ciudad', 'Main arterial, in town', '시내 주 간선도로', ['Diez más que la secundaria.', 'Ten more than a secondary one.', '보조 간선도로보다 10 높아요.']),
-  lim('k5', 'R112', 80, 'Vía rápida, en la ciudad', 'Expressway, in town', '시내 자동차 전용 간선도로', ['Y tampoco se puede ir a menos de 60.', 'And you may not go below 60.', '60보다 느리게 가도 안 돼요.']),
+  lim('k5', 'R112', 80, 'Vía rápida, en la ciudad', 'Expressway, in town', '시내 고속화도로', ['Y tampoco se puede ir a menos de 60.', 'And you may not go below 60.', '60보다 느리게 가도 안 돼요.']),
   lim('k6', 'R112', 90, 'Autopista, en la ciudad', 'Motorway, in town', '시내 고속도로', ['Fuera de la ciudad sube a 100.', 'Outside town it goes up to 100.', '시외에서는 100으로 올라가요.']),
   lim('k7', 'R113', 100, 'Autopista, fuera de la ciudad', 'Motorway, outside town', '시외 고속도로', ['Es el límite más alto de Guatemala.', 'The highest limit in Guatemala.', '과테말라에서 가장 높은 제한속도예요.']),
   lim('k8', 'R113', 80, 'Carretera principal, fuera de la ciudad', 'Main highway, outside town', '시외 주요 국도', ['Para un camión o con remolque, 60.', 'For a truck or with a trailer, 60.', '트럭이나 트레일러는 60이에요.']),

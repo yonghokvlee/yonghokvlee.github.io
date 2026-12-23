@@ -1,6 +1,7 @@
 import { type Card, createEmptyCard, fsrs, Rating, State } from 'ts-fsrs';
 import { P1 } from './data/preguntas1.ts';
 import { P2 } from './data/preguntas2.ts';
+import { P3 } from './data/preguntas3.ts';
 import { CALLES, CRUCES, VELOS } from './data/cruces.ts';
 import { SENALES } from './data/senales.ts';
 import type { Item, Licencia, Tema } from './data/tipos.ts';
@@ -11,7 +12,7 @@ export const ITEMS: Item[] = [
   ...CRUCES.map((c): Item => ({ id: c.id, t: c.t, a: c.a, f: 'cruce', c })),
   ...VELOS.map((v): Item => ({ id: v.id, t: v.t, a: v.a, f: 'velo', v })),
   ...CALLES.map((k): Item => ({ id: k.id, t: k.t, a: k.a, f: 'calle', k })),
-  ...[...P1, ...P2].map((p): Item => ({ id: p.id, t: p.t, a: p.a, lic: p.lic, f: 'texto', img: p.img, txt: { es: p.es, en: p.en, ko: p.ko } })),
+  ...[...P1, ...P2, ...P3].map((p): Item => ({ id: p.id, t: p.t, a: p.a, lic: p.lic, f: 'texto', img: p.img, txt: { es: p.es, en: p.en, ko: p.ko } })),
 ];
 const POR_ID = new Map(ITEMS.map((i) => [i.id, i]));
 export const item = (id: string) => POR_ID.get(id)!;

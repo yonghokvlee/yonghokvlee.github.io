@@ -7,7 +7,7 @@ export const P1: Escrita[] = [
     ko: ['제한속도 안이지만 안개가 짙어요. 어떻게 할까요?', ['보이는 거리 안에서 멈출 수 있게 속도를 줄인다', '제한속도 안이니 그대로 간다', '안개를 빨리 벗어나려고 속도를 낸다'], '제한속도는 최고치일 뿐이에요. 언제나 눈에 보이는 거리 안에서 멈출 수 있어야 해요.'] },
   { id: 'v2', t: 'velocidad', a: 'R114', es: ['¿Cuál es la velocidad mínima en autopistas y vías rápidas?', ['60 km/h', '40 km/h', '80 km/h'], 'Ir a menos de 60 ahí estorba y es peligroso, salvo que el tránsito no deje ir más rápido.'],
     en: ['What is the minimum speed on motorways and expressways?', ['60 km/h', '40 km/h', '80 km/h'], 'Under 60 you become an obstacle there, unless traffic will not let you go faster.'],
-    ko: ['고속도로와 자동차 전용 간선도로의 최저 속도는?', ['60 km/h', '40 km/h', '80 km/h'], '그보다 느리면 위험한 장애물이 돼요. 길이 막혀 빨리 갈 수 없을 때는 예외예요.'] },
+    ko: ['고속도로와 고속화도로의 최저 속도는?', ['60 km/h', '40 km/h', '80 km/h'], '그보다 느리면 위험한 장애물이 돼요. 길이 막혀 빨리 갈 수 없을 때는 예외예요.'] },
   { id: 'v3', t: 'velocidad', a: 'R112', es: ['En la ciudad, ¿cuánto se le resta al límite si manejás un vehículo pesado o llevás remolque?', ['10 km/h', '5 km/h', 'Nada, es el mismo límite'], 'En área urbana se bajan 10 km/h a cada límite. Fuera de la ciudad la resta llega a 20.'],
     en: ['In town, how much lower is the limit for a heavy vehicle or one with a trailer?', ['10 km/h', '5 km/h', 'Nothing, same limit'], 'In urban areas every limit drops by 10 km/h. Outside town the cut reaches 20.'],
     ko: ['시내에서 대형 차량이나 트레일러를 단 차량의 제한속도는 얼마나 낮아질까요?', ['10 km/h', '5 km/h', '낮아지지 않는다'], '시내에서는 모든 제한속도에서 10 km/h를 빼요. 시외에서는 최대 20까지 빼요.'] },

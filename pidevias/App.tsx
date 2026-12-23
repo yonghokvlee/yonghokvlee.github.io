@@ -21,9 +21,10 @@ import { Guantera, type Hoja } from './src/pantallas/Guantera.tsx';
 import { HoraPico } from './src/pantallas/HoraPico.tsx';
 import { Inicio } from './src/pantallas/Inicio.tsx';
 import { Senales } from './src/pantallas/Senales.tsx';
+import { Temas } from './src/pantallas/Temas.tsx';
 import { Vuelta } from './src/pantallas/Vuelta.tsx';
 SplashScreen.preventAutoHideAsync().catch(() => {});
-type Donde = { p: 'inicio' | 'contra' | 'pico' | 'senales' | 'ajustes' } | { p: 'vuelta'; items: Item[]; primera?: string; tema?: Tema; k: number } | { p: 'examen'; items: Item[] } | { p: 'guantera'; hoja: Hoja };
+type Donde = { p: 'inicio' | 'contra' | 'pico' | 'temas' | 'senales' | 'ajustes' } | { p: 'vuelta'; items: Item[]; primera?: string; tema?: Tema; k: number } | { p: 'examen'; items: Item[] } | { p: 'guantera'; hoja: Hoja; directo?: boolean };
 
 function Adentro() {
   const v = useWindowDimensions(), m = useSafeAreaInsets(), w = Math.min(ANCHO, v.width), h = v.height - m.bottom;
@@ -36,7 +37,7 @@ function Adentro() {
   // Los avisos se vuelven a programar cuando cambia algo que los mueve.
   const ultimo = e?.racha.ultimo;
   useEffect(() => { if (e) programar(e, ultimo === hoy); }, [e?.avisos, e?.vence, e?.examen, e?.idioma, ultimo, hoy]);
-  const atras = useCallback(() => { if (d.p === 'guantera' && d.hoja !== 'guantera') setD({ p: 'guantera', hoja: 'guantera' }); else if (d.p === 'contra') setD({ p: 'senales' }); else inicio(); }, [d, inicio]);
+  const atras = useCallback(() => { if (d.p === 'guantera' && d.hoja !== 'guantera' && !d.directo) setD({ p: 'guantera', hoja: 'guantera' }); else if (d.p === 'contra') setD({ p: 'senales' }); else if (d.p === 'senales') setD({ p: 'temas' }); else inicio(); }, [d, inicio]);
   useEffect(() => { const s = BackHandler.addEventListener('hardwareBackPress', () => { if (d.p === 'inicio') return false; atras(); return true; }); return () => s.remove(); }, [d, atras]);
   if (!e || !letras) return <View style={{ flex: 1, backgroundColor: C.verde }} />;
   const vuelta = (tema?: Tema, primera?: string) => setD({ p: 'vuelta', items: armarVuelta(e.mem, e.lic, hoy, azar(Date.now()), tema, diasPara(e.examen, hoy)), tema, primera, k: Date.now() });
@@ -45,12 +46,13 @@ function Adentro() {
     <View style={{ flex: 1, backgroundColor: oscuro ? C.asfalto : '#fff', alignItems: 'center' }}>
       <StatusBar style={oscuro || lleno ? 'light' : 'dark'} />
       <View style={{ width: w, flex: 1, paddingTop: lleno ? 0 : m.top, paddingBottom: m.bottom }}>
-        {d.p === 'inicio' && <Inicio e={e} w={w} h={h} arriba={m.top} prende={prende} hoy={hoy} alArrancar={(x) => vuelta(undefined, x)} ir={(a) => (a === 'examen' ? setD({ p: 'examen', items: armarExamen(e.lic, azar(Date.now())) }) : a === 'guantera' ? setD({ p: 'guantera', hoja: 'guantera' }) : setD({ p: a }))} />}
+        {d.p === 'inicio' && <Inicio e={e} w={w} h={h} arriba={m.top} prende={prende} hoy={hoy} alArrancar={(x) => vuelta(undefined, x)} ir={(a) => (a === 'examen' ? setD({ p: 'examen', items: armarExamen(e.lic, azar(Date.now())) }) : a === 'guantera' || a === 'dia' ? setD({ p: 'guantera', hoja: a, directo: a === 'dia' }) : setD({ p: a }))} />}
         {d.p === 'vuelta' && <Vuelta key={d.k} e={e} items={d.items} primera={d.primera} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} otra={() => vuelta(d.tema)} />}
         {d.p === 'examen' && <Examen e={e} items={d.items} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} repasar={(items) => setD({ p: 'vuelta', items, k: Date.now() })} />}
         {d.p === 'contra' && <Contrarreloj e={e} w={w} h={alto} cambiar={cambiar} alSalir={atras} />}
         {d.p === 'pico' && <HoraPico e={e} w={w} h={alto} prende={prende} cambiar={cambiar} alSalir={inicio} />}
-        {d.p === 'senales' && <Senales i={e.idioma} w={w} alSalir={inicio} practicar={() => vuelta('senales')} contra={() => setD({ p: 'contra' })} />}
+        {d.p === 'temas' && <Temas e={e} hoy={hoy} alSalir={inicio} alEscoger={(t) => (t === 'senales' ? setD({ p: 'senales' }) : vuelta(t))} />}
+        {d.p === 'senales' && <Senales i={e.idioma} w={w} alSalir={atras} practicar={() => vuelta('senales')} contra={() => setD({ p: 'contra' })} />}
         {d.p === 'guantera' && <Guantera e={e} hoja={d.hoja} ir={(hoja) => setD({ p: 'guantera', hoja })} hoy={hoy} cambiar={cambiar} alSalir={atras} />}
         {d.p === 'ajustes' && <Ajustes e={e} cambiar={cambiar} alSalir={inicio} />}
       </View>

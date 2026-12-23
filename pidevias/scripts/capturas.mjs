@@ -13,7 +13,8 @@ await Promise.all([
   toma('3-velocimetro', null, async (t, p) => { await t('auto-B').click(); for (const x of ['op-0', 'auto-A']) { await t('seguir').click(); await p.waitForTimeout(500); await t(x).click(); } await t('seguir').click(); await p.waitForTimeout(500); }),
   toma('4-inicio', usado, async (t, p) => p.waitForTimeout(1900)),
   toma('5-hora-pico', usado, async (t, p) => { await t('ir-pico').click(); await p.waitForTimeout(900); }),
-  toma('6-senales', usado, async (t, p) => { await t('ir-senales').click(); await p.waitForTimeout(300); }),
+  toma('6-senales', usado, async (t, p) => { await t('ir-temas').click(); await t('tema-senales').click(); await p.waitForTimeout(300); }),
+  toma('8-temas', usado, async (t, p) => { await t('ir-temas').click(); await p.waitForTimeout(300); }),
   toma('7-multas', usado, async (t, p) => { await t('ir-guantera').click(); await t('hoja-multas').click(); await p.waitForTimeout(300); }),
 ]);
 await nav.close(); srv.cerrar();

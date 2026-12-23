@@ -51,7 +51,7 @@ export function Vuelta({ e, items, w, h, prende, hoy, primera, cambiar, alSalir,
       <View style={{ flex: 1 }}><Pregunta key={`${it.id}-${n}`} it={it} vez={vez} idioma={i} w={w} h={h} prende={prende} dicho={dicho} alDecir={decir} /></View>
       {dicho !== null && <Animated.View style={[s.panel, { backgroundColor: bien ? C.verde : '#fff', borderTopColor: bien ? C.verde : C.rojo, transform: [{ translateY: sube.interpolate({ inputRange: [0, 1], outputRange: [320, 0] }) }] }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 6 }}>{bien && <Pide prende={prende} />}<Tx t={23} p="g" c={bien ? '#fff' : C.rojo} style={{ paddingTop: 3, flexShrink: 1 }}>{bien ? t('cabal') : t('casi')}</Tx></View>
-        {(it.f === 'cruce' || (!bien && it.f === 'velo')) && <Tx t={16.5} p="m" c={bien ? '#fff' : C.tinta}>{correcta(it, i)}</Tx>}
+        {(it.f === 'cruce' || (!bien && it.f !== 'calle')) && <Tx t={16.5} p="m" c={bien ? '#fff' : C.tinta}>{correcta(it, i)}</Tx>}
         <Tx t={16} c={bien ? '#EAF5EF' : C.tinta}>{porque(it, i)}</Tx>
         <Tx t={13} c={bien ? '#B7D6C6' : C.gris} style={{ marginTop: 5, marginBottom: 13 }}>{fuente(i, it.a)}</Tx>
         <Boton id="seguir" t={t('seguir')} tono={bien ? 'claro' : 'verde'} alTocar={seguir} />
@@ -62,13 +62,16 @@ export function Vuelta({ e, items, w, h, prende, hoy, primera, cambiar, alSalir,
 }
 function Fin({ e, items, fallos, antes, w, h, prende, hoy, cambiar, alSalir, otra }: { e: Estado; items: Item[]; fallos: string[]; antes: number; w: number; h: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; otra: () => void }) {
   const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), nota = notaEstimada(e.mem, e.lic, hoy), meta = NOTA_MINIMA[e.lic], a = items.length - fallos.length;
+  // Se celebra al cruzar la meta, con respuestas suficientes para que la estimación valga algo.
+  const cruzo = antes < meta && nota >= meta && Object.keys(e.mem).length >= 24;
   const manana = Object.values(e.mem).filter((m) => m.v <= hoy + 1).length, [pide] = useState(!e.eligioLic);
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
         <Camino w={w} h={Math.max(280, h * 0.42)} nota={nota} antes={antes} meta={meta} idioma={i} prende={prende} rotulo={t('pasa', { n: meta })} />
         <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
-          <Tx t={27} p="g" testID="fin">{fallos.length ? t('finBien', { a, n: items.length }) : t('perfecta')}</Tx>
+          {cruzo && <><Tx t={34} p="g" c={C.verde} testID="cruzaste">{t('cruzaste', { n: meta })}</Tx><Tx t={17} style={{ marginBottom: 16 }}>{t('cruzasteSub')}</Tx></>}
+          <Tx t={cruzo ? 20 : 27} p="g" testID="fin">{fallos.length ? t('finBien', { a, n: items.length }) : t('perfecta')}</Tx>
           <Tx t={16.5} c={C.gris}>{[nota > antes && antes > 28 ? `${t('sube', { n: nota - antes })}.` : '', e.racha.n > 1 ? `${t('diasSeg', { n: e.racha.n })}.` : '', manana ? t('manana', { n: Math.min(8, manana) }) : ''].filter(Boolean).join(' ')}</Tx>
           {pide && <View style={{ marginTop: 20, gap: 10 }}><Tx t={18} p="g">{t('licTitulo')}</Tx><Elige<Licencia> id="lic" v={e.eligioLic ? e.lic : null} ops={[['C', t('licC')], ['M', t('licM')], ['B', t('licB')]]} alElegir={(lic) => cambiar((x) => ({ ...x, lic, eligioLic: true }))} /></View>}
           {fallos.length > 0 && <View style={{ marginTop: 22 }}><Tx t={18} p="g" style={{ marginBottom: 2 }}>{t('yaSabes')}</Tx>{fallos.slice(0, 4).map((id) => { const x = items.find((y) => y.id === id)!; return <View key={id} style={s.leccion}><Tx t={15} c={C.gris}>{enunciado(x, i)}</Tx><Tx t={16.5} p="m">{porque(x, i)}</Tx></View>; })}</View>}

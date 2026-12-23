@@ -26,13 +26,13 @@ export function Camino({ w, h, nota, antes, meta, idioma, prende, arranca, rotul
         <Rect x={x0} y={ym - 3} width={cw} height="6" fill={C.pintura} opacity=".95" />
       </Svg>
       {nota !== null && <View pointerEvents="none" style={{ position: 'absolute', left: x0, width: cw * 0.63, bottom: 20, alignItems: 'center' }}>
-        <Tx t={17} p="g" c={C.pintura} centro style={{ transform: [{ scaleY: 1.25 }], marginBottom: h < 380 ? 14 : 20 }}>{tx(idioma, 'hoy')}</Tx>
+        <Tx t={17} p="g" c={C.pintura} centro numberOfLines={1} maxFontSizeMultiplier={1} style={{ transform: [{ scaleY: 1.25 }], marginBottom: h < 380 ? 14 : 20 }}>{tx(idioma, 'hoy')}</Tx>
         <Tx testID="nota" t={h < 380 ? 74 : 92} p="g" c={C.pintura} style={{ lineHeight: h < 380 ? 80 : 100, letterSpacing: -3, transform: [{ scaleY: 1.4 }], marginBottom: 12 }}>{nota}</Tx>
       </View>}
       <Animated.View pointerEvents="none" style={{ position: 'absolute', left: sep, width: x0 + cw - sep - 4, top: -42, height: 84, alignItems: 'center', justifyContent: 'center', transform: [{ translateY: pos }] }}><Vehiculo k="carro" color={PINTURA.A} escala={1.3} pide="izq" prende={prende} /></Animated.View>
       <View pointerEvents="none" style={{ position: 'absolute', left: x0 - 9, width: cw + 18, top: ym - 21, height: 42, flexDirection: 'row', alignItems: 'center' }}>
         <View style={{ position: 'absolute', left: 0, right: 0, height: 7, top: 21, backgroundColor: '#8A9490' }} /><View style={{ position: 'absolute', left: -3, width: 12, height: 12, borderRadius: 6, top: 18, backgroundColor: '#6D7773' }} /><View style={{ position: 'absolute', right: -3, width: 12, height: 12, borderRadius: 6, top: 18, backgroundColor: '#6D7773' }} />
-        <View style={{ marginLeft: 20, backgroundColor: C.verde, padding: 3, borderRadius: 7 }}><View style={{ borderWidth: 1.5, borderColor: '#fff', borderRadius: 5, paddingHorizontal: 11, paddingTop: 5, paddingBottom: 2 }}><Tx t={15.5} p="g" c="#fff" style={{ lineHeight: 20 }}>{rotulo}</Tx></View></View>
+        <View style={{ marginLeft: 20, backgroundColor: C.verde, padding: 3, borderRadius: 7 }}><View style={{ borderWidth: 1.5, borderColor: '#fff', borderRadius: 5, paddingHorizontal: 11, paddingTop: 5, paddingBottom: 2 }}><Tx t={15.5} p="g" c="#fff" maxFontSizeMultiplier={1.1} style={{ lineHeight: 20 }}>{rotulo}</Tx></View></View>
       </View>
     </View>
   );

@@ -37,7 +37,7 @@ export function CalleViva({ lugares, ancho, elegido, marcado, alTocar }: { lugar
         return (
           <Pressable key={i} testID={`lugar-${i}`} accessibilityRole="button" accessibilityLabel={`${i + 1}`} disabled={hecho} onPress={() => alTocar(i)} style={{ position: 'absolute', left: (X0 + i * (CAJON - 3) + 4) * k, top: 60 * k, width: (CAJON - 11) * k, height: 126 * k, justifyContent: 'flex-end', alignItems: 'center' }}>
             <View style={{ width: '100%', height: 58 * k, borderWidth: ok || mal ? 3 : 2, borderStyle: hecho ? 'solid' : 'dashed', borderColor: ok ? '#35C27F' : mal ? '#FF5A5F' : l === 'bus' ? 'transparent' : '#fff', borderRadius: 5 }} />
-            {!ok && <View style={{ position: 'absolute', bottom: -13, width: 28, height: 28, borderRadius: 14, backgroundColor: mal ? C.rojo : puesto ? C.tinta : '#fff', borderWidth: 1.5, borderColor: mal || puesto ? '#fff' : C.tinta, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: F.g, fontSize: 14, lineHeight: 18, color: mal || puesto ? '#fff' : C.tinta }}>{'ABC'[i]}</Text></View>}
+            {!ok && <View style={{ position: 'absolute', bottom: -13, width: 28, height: 28, borderRadius: 14, backgroundColor: mal ? C.rojo : puesto ? C.tinta : '#fff', borderWidth: 1.5, borderColor: mal || puesto ? '#fff' : C.tinta, alignItems: 'center', justifyContent: 'center' }}><Text allowFontScaling={false} style={{ fontFamily: F.g, fontSize: 14, lineHeight: 18, color: mal || puesto ? '#fff' : C.tinta }}>{'ABC'[i]}</Text></View>}
           </Pressable>
         );
       })}
