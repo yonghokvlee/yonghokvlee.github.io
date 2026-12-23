@@ -13,7 +13,7 @@ test('el juego no repite frase en 43 días ni test en un día', () => { const n 
 test('los dilemas no se repiten en diez días', () => { const n = M.num('2027-01-01'), v = new Set(); for (let i = 0; i < 10; i++) for (const x of M.tanda(M.defecha(n + i))) v.add(x); assert.equal(v.size, 60); assert.deepEqual(M.tanda('2027-01-01', 1), M.tanda('2027-01-02')); });
 test('enlaces: ida y vuelta, y basura no rompe', () => {
   assert.deepEqual(M.decodificar(M.codificar(['c', 3, 2, 'Ñoño 지원'])), { k: 'c', id: M.TESTS[3], r: 2, n: 'Ñoño 지원' }); assert.deepEqual(M.decodificar(M.codificar(['q', 'Ana', '1-0.2-1.3-0.4-1.57-0'])).l[4], [57, 0]);
-  for (const s of ['', 'x', '%%%', M.codificar(['c', 99, 0, 'a']), M.codificar(['c', 1, 7, 'a']), M.codificar(['q', 'a', '1-0']), M.codificar(['q', 'a', '1-0.2-1.3-0.4-1.60-0']), M.codificar(['t', 999]), M.codificar(['t', 'constructor'])]) assert.equal(M.decodificar(s), null, s);
+  for (const s of ['', 'x', '%%%', M.codificar(['c', 99, 0, 'a']), M.codificar(['c', 1, 7, 'a']), M.codificar(['c', M.TODOS.indexOf('zombi'), 4, 'a']), M.codificar(['q', 'a', '1-0']), M.codificar(['q', 'a', '1-0.2-1.3-0.4-1.60-0']), M.codificar(['t', 999]), M.codificar(['t', 'constructor'])]) assert.equal(M.decodificar(s), null, s);
   assert.ok(!/[<>]/.test(M.decodificar(M.codificar(['c', 1, 1, '<img src=x>'])).n));
 });
 test('el mismo nombre da lo mismo, sin importar mayúsculas', () => { const t = { id: 'x', l: [{ n: 'a', o: [...'abcdefghij'] }, { n: 'b', o: [...'abcdefghij'] }] }; assert.deepEqual(M.sorteo(t, ['Ana']), M.sorteo(t, [' ana '])); const v = new Set([...Array(200)].map((_, i) => M.sorteo(t, ['n' + i]).map(x => x.x).join())); assert.ok(v.size > 80); });

@@ -114,6 +114,9 @@ export const gente = {
   conoce: ['PointingFingerWB CornRowsFilled Cheeky', [-16,23,1300,2646]],
   juego: ['PointingUp MediumShade Suspicious GlassRound', [31,14,872,1143]],
 };
+// Los tests a fondo toman figuras de este mismo elenco.
+const COMO = { zombi: 'boda4 vida1 familia3 espantos3', persona: 'pisto0 vida3 familia5 tarde4 amor4 toxico1 tarde3 amor5', casa: 'pisto1 familia4 espantos2 tarde5', mesa: 'toxico5 boda2 toxico2 vida4', bosque: 'buenagente3 amor3 familia1 dicen0' };
+for (const id in COMO) COMO[id].split(' ').forEach((k, i) => { gente[id + i] = gente[k]; });
 const nombres = k => { const [b, h, f, a, v] = gente[k][0].split(' '); return ['b_' + b, 'h_' + h, 'f_' + f, v && 'v_' + v, a && a !== '-' && 'a_' + a].filter(Boolean); };
 export const lista = k => nombres(k).every(n => P[n]);
 export const leer = k => Promise.all(nombres(k).map(n => P[n] || (leyendo[n] ||= import(`./piezas/${n}.js`).then(m => P[n] = m.default, e => { delete leyendo[n]; throw e; }))));

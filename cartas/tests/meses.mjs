@@ -16,6 +16,7 @@ async function vida(p) {
     for (let n = 0; n < 30 && s < p.min * 60; n++) {
       const e = await v();
       if (e.v === 'hoy') { await pregunta(); const abre = await g.evaluate(() => { const S = JSON.parse(localStorage.cartas), hoy = S.usos.at(-1), x = [...document.querySelectorAll('.gran .bt,.ficha,.lista button'), ...document.querySelectorAll('.doble')].find(b => b.dataset.a === 'hacer' || (b.dataset.a === 'juego' && S.juego[hoy] == null) || (b.dataset.a === 'prefiere' && S.pref?.f !== hoy)); return x && (x.dataset.a !== 'hacer' ? `[data-a=${x.dataset.a}]` : `[data-a=hacer][data-i="${x.dataset.i}"]`); }); if (!abre) break; await toca(abre); }
+      else if (e.v === 'previa') { await leer(); await toca('[data-a=comenzar]'); continue; }
       else if (e.v === 'test') { const T = C.T[e.id]; while (await hay('.ops .op')) { await leer(); const q = (await v()).resp.length; await toca(`.ops .op[data-i="${escoge(p, T, q, r)}"]`); } hizo++; tests++; const S = JSON.parse(await g.evaluate(() => localStorage.cartas)); clavo += S.tests[e.id].r === suyo(p, e.id); s += 3.2; if (!aha1) aha1 = s; }
       else if (e.v === 'tabla') { await leer(); for (let i = 0; i < 12; i++) if (r() < .4) await toca(`.cas[data-i="${i}"]`); await toca('[data-a=vertabla]'); hizo++; }
       else if (e.v === 'azar') { await leer(); if (!await g.inputValue('#n1')) await g.fill('#n1', p.n); if (await hay('#n2')) await g.fill('#n2', 'Ana'); s += 6; await toca('form .bt'); hizo++; }

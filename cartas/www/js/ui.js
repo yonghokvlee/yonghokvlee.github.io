@@ -1,7 +1,22 @@
 // Textos de la interfaz. El español se escribe con "vos"; trato.js lo pasa a "tú".
 const es = `
+inicio Inicio
+nq {n} preguntas
+nq1 1 sola pregunta
+minu {n} minutos
+segu 20 segundos
+nr {n} resultados
+lmide {x}. Preguntas: {n}.
+senal Lo que se te notó
+caras Dos versiones de vos
+fuera Lo que ven los demás
+dentro Lo que casi nadie sabe
+fuerte Lo que te sale bien
+flojo Lo que te mete en clavos
+manual Instrucciones para tratarte
+pares Con quién sí y con quién no
 i1 Tus amigos ya saben cómo sos. ¿Y vos?
-i1s Son 22 tests cortos, solo para reírse.
+i1s Son 27 tests cortos, solo para reírse.
 i1g Yo ya sabía
 i2 Siete preguntas y te cachamos
 i2s Escogé sin pensarlo mucho. No hay respuestas malas.
@@ -123,8 +138,23 @@ wacerto Acerté {k} de 5 sobre {n}. ¿Y vos?
 errorenlace Ese enlace no abre nada. Pero aquí hay de sobra:
 `;
 const en = `
+inicio Home
+nq {n} questions
+nq1 Just 1 question
+minu {n} min
+segu 20 seconds
+nr {n} results
+lmide {x}. Questions: {n}.
+senal What gave you away
+caras Two versions of you
+fuera What people see
+dentro What almost nobody knows
+fuerte What you're good at
+flojo What gets you in trouble
+manual How to handle you
+pares Who to keep close, who to avoid
 i1 Your friends know the real you. Do you?
-i1s 22 short tests, just for laughs.
+i1s 27 short tests, just for laughs.
 i1g I knew it
 i2 Seven questions and you're caught
 i2s Go with your gut. There are no wrong answers.
@@ -246,8 +276,23 @@ wacerto I got {k} out of 5 on {n}. Can you beat that?
 errorenlace That link doesn't open anything. But there's plenty here:
 `;
 const ko = `
+inicio 처음 화면
+nq 질문 {n}개
+nq1 질문 딱 1개
+minu {n}분
+segu 20초
+nr 결과 {n}가지
+lmide {x} · 질문 {n}개
+senal 네 답에서 보인 것
+caras 너의 두 얼굴
+fuera 남들이 보는 너
+dentro 아무도 모르는 너
+fuerte 이건 진짜 잘해
+flojo 이게 발목을 잡아
+manual 너를 다루는 법
+pares 잘 맞는 사람, 부딪히는 사람
 i1 친구들은 다 아는데 너만 모르는 너
-i1s 웃자고 하는 짧은 심리테스트 22개.
+i1s 웃자고 하는 짧은 심리테스트 27개.
 i1g 난 알고 있었어
 i2 질문 일곱 개면 딱 걸린다
 i2s 고민하지 말고 바로 골라. 틀린 답은 없어.

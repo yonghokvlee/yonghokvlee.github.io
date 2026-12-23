@@ -3,12 +3,14 @@ import { aTu } from './trato.js';
 
 export const DIA = 864e5;
 export const TESTS = 'tarde familia toxico amor vida espantos boda pisto buenagente dicen ex senora'.split(' ');
-export const LETRAS = 'abcdef';
+// Tests a fondo: presentación, señales sacadas de las respuestas y resultado largo. RES dice cuántos resultados tiene cada uno.
+export const HONDOS = ['zombi', 'persona', 'casa', 'mesa', 'bosque'], TODOS = [...TESTS, ...HONDOS], RES = { zombi: 4, persona: 8, casa: 4, mesa: 4, bosque: 4 };
+export const LETRAS = 'abcdefgh';
 export const TABLAS = ['chapin', 'telefono', 'mama', 'codo', 'chisme', 'pila'];
 export const AZAR = ['duelo', 'cabeza', 'novela', 'excusa'];
 // Orden en que se abren. El primer día hay ABRE.inicio y cada día de uso suma ABRE.pordia.
-export const ORDEN = 'tarde familia toxico duelo senora telefono boda dicen amor mama pisto cabeza espantos chisme buenagente codo ex novela chapin vida excusa pila'.split(' ');
-export const ABRE = { inicio: 8, pordia: 1 };
+export const ORDEN = 'zombi persona casa tarde mesa bosque familia toxico duelo senora telefono boda dicen amor mama pisto cabeza espantos chisme buenagente codo ex novela chapin vida excusa pila'.split(' ');
+export const ABRE = { inicio: 13, pordia: 1 };
 export const abiertos = usos => Math.min(ORDEN.length, ABRE.inicio + ABRE.pordia * Math.max(0, usos - 1));
 
 const partes = s => s.split(' | ').map(x => x.trim());
@@ -26,6 +28,19 @@ export function leer(tests, mas, idioma, trato = 'vos') {
     for (const l of L) { const k = l[0], v = l.slice(2); if (k === 'T') [t.t, t.sub] = partes(v); else if (k === '-') t.c.push(v); else { const [n, x] = partes(v); t.n.push({ n, x }); } } }
   for (const [id, ...L] of bloques(mas.azar)) { const t = T[id] = { id, tipo: 'azar', l: [] };
     for (const l of L) { const k = l[0], v = l.slice(2); if (k === 'T') [t.t, t.sub] = partes(v); else if (k === 'D') t.duo = true; else if (k === 'H') t.diario = true; else if (k === 'W') t.w = partes(v.replace(/^\| /, '')); else if (k === 'B') t.b = partes(v.replace(/^\| /, '')); else { const [n, ...o] = partes(v); t.l.push({ n, o }); } } }
+  for (const [id, ...L] of bloques(mas.hondo || '')) {
+    const t = T[id] = { id, tipo: 'test', hondo: true, q: [], r: [] }, i = x => LETRAS.indexOf(x);
+    for (const l of L) { const k = l.split(' ')[0], v = l.slice(k.length + 1), p = partes(v), R = t.r.at(-1), Q = t.q.at(-1);
+      if (k === 'T') [t.t, t.sub, t.mide] = p; else if (k === 'I') t.intro = v; else if (k === 'E') (t.ejes ||= []).push(p);
+      else if (/^Q\d?$/.test(k)) t.q.push({ q: v, o: [], v: [], nota: [], ...(k[1] ? { eje: +k[1] } : {}) });
+      else if (/^[+-]\d$/.test(k)) { Q.v.push(+k); Q.o.push(p[0]); Q.nota.push(p[1]); }
+      else if (k === '-') { Q.v.push(i(v[0])); const [o, n] = partes(v.slice(2)); Q.o.push(o); Q.nota.push(n); }
+      else if (k === 'R') t.r.push({ n: p[1], dice: p[2] }); else if (k === 'D') R.d = v; else if (k === 'M') R.manual = v;
+      else if (k === 'F') [R.fuera, R.dentro] = p; else if (k === 'S') R.bien = p; else if (k === 'W') R.mal = p; else if (k === 'B') R.dato = p;
+      else if (k === 'A') { R.amor = i(p[0]); R.amorx = p[1]; } else if (k === 'C') { R.caos = i(p[0]); R.caosx = p[1]; } }
+    for (const R of t.r) R.h = [R.dentro, ...(R.mal || []), ...(R.bien || [])];
+  }
+  if (mas.presenta) for (const l of f(mas.presenta).trim().split('\n')) { const [id, mide, intro] = partes(l); if (T[id]) Object.assign(T[id], { mide, intro }); }
   const dias = f(mas.dias).trim().split('\n').map(l => { const [q, x, y, rx, ry] = partes(l); return { q, o: [x, y], r: [rx, ry] }; });
   const pref = f(mas.pref).trim().split('\n').map(l => { const [a, b, ra, rb] = partes(l); return { o: [a, b], r: [ra, rb] }; });
   return { T, dias, pref };
@@ -36,8 +51,16 @@ export function semilla(s) { let h = 2166136261; for (const c of String(s)) { h 
 export function rng(s) { let a = semilla(s); return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 export function mezclar(a, r) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+// Suma de cada eje. Si queda en cero, decide la última respuesta de ese eje.
+export const ejes = (t, resp) => t.ejes.map((_, e) => { let s = 0, u = 0; resp.forEach((o, i) => { if (t.q[i].eje === e) s += u = t.q[i].v[o]; }); return s || Math.sign(u) * .5; });
+// Las respuestas que más pesaron en el resultado, con lo que dicen de uno.
+export function senales(t, resp, r, max = 3) {
+  const e = t.ejes && ejes(t, resp), l = resp.map((o, i) => ({ i, o, nota: t.q[i].nota?.[o], peso: e ? t.q[i].v[o] * Math.sign(e[t.q[i].eje]) : +(t.q[i].v[o] === r) })).filter(x => x.nota && (!e || x.peso > 0));
+  return l.sort((a, b) => b.peso - a.peso || a.i - b.i).slice(0, max).sort((a, b) => a.i - b.i);
+}
 // ---- resultado de un test: gana la letra con más respuestas. Si empatan, la que se escogió más tarde.
 export function resultado(t, resp) {
+  if (t.ejes) return ejes(t, resp).reduce((a, x) => a * 2 + (x < 0), 0);
   const n = Array(t.r.length).fill(0), ult = Array(t.r.length).fill(-1);
   resp.forEach((o, i) => { const k = t.q[i].v[o]; n[k]++; ult[k] = i; });
   return n.reduce((g, x, i) => x > n[g] || (x === n[g] && ult[i] > ult[g]) ? i : g, 0);
@@ -98,7 +121,7 @@ export const tanda = (f, n = 0) => { const i = ((((num(f) + n) * TANDA) % PREF) 
 
 // ---- volver a preguntar: a los VUELVE días un test hecho regresa, y se compara con lo que salió antes
 export const VUELVE = 21;
-export function regresan(S, f, max = 1) { const hoy = Object.values(S.tests).filter(t => t.f === f && t.otra).length; return ORDEN.filter(id => S.tests[id] && TESTS.includes(id) && num(f) - num(S.tests[id].f) >= VUELVE).sort((a, b) => num(S.tests[a].f) - num(S.tests[b].f)).slice(0, Math.max(0, max - hoy)); }
+export function regresan(S, f, max = 1) { const hoy = Object.values(S.tests).filter(t => t.f === f && t.otra).length; return ORDEN.filter(id => S.tests[id] && TODOS.includes(id) && num(f) - num(S.tests[id].f) >= VUELVE).sort((a, b) => num(S.tests[a].f) - num(S.tests[b].f)).slice(0, Math.max(0, max - hoy)); }
 
 // ---- enlaces: todo viaja dentro del enlace, sin servidor
 const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -108,8 +131,9 @@ export const codificar = a => b64(a.map(x => String(x).replace(/\|/g, '')).join(
 export function decodificar(s) {
   try {
     const a = de64(s).split('|'), ok = (x, m) => /^\d+$/.test(x) && +x < m;
-    if (a[0] === 'c' && ok(a[1], 12) && ok(a[2], 6)) return { k: 'c', id: TESTS[+a[1]], r: +a[2], n: limpio(a[3]) };
-    if (a[0] === 'p' && ok(a[1], 12) && ok(a[2], 6) && ok(a[4], 6)) return { k: 'p', id: TESTS[+a[1]], r: +a[2], n: limpio(a[3]), r2: +a[4], n2: limpio(a[5]) };
+    const cab = i => RES[TODOS[+i]] || 6;
+    if (a[0] === 'c' && ok(a[1], TODOS.length) && ok(a[2], cab(a[1]))) return { k: 'c', id: TODOS[+a[1]], r: +a[2], n: limpio(a[3]) };
+    if (a[0] === 'p' && ok(a[1], TODOS.length) && ok(a[2], cab(a[1])) && ok(a[4], cab(a[1]))) return { k: 'p', id: TODOS[+a[1]], r: +a[2], n: limpio(a[3]), r2: +a[4], n2: limpio(a[5]) };
     if (a[0] === 'q') { const L = (a[2] || '').split('.').map(x => x.split('-')); if (L.length === 5 && L.every(x => x.length === 2 && ok(x[0], DIAS) && ok(x[1], 2))) return { k: 'q', n: limpio(a[1]), l: L.map(x => x.map(Number)) }; }
     if (a[0] === 't') { const id = ORDEN[+a[1]]; if (id) return { k: 't', id }; }
   } catch { } return null;
