@@ -7,7 +7,7 @@ const p = await (await B.newContext({ viewport: { width: 360, height: 740 }, loc
 const hay = x => p.locator(x).count(), P = {};
 await p.goto(s.url); P.idiomas = await p.evaluate(() => [...document.querySelectorAll(".len button")].map(b => b.textContent).join()) === "Español,English,한국어";
 let toques = 0; const toca = async x => { await p.locator(`[data-a^="${x}"]`).first().click(); toques++; };
-await p.fill("#bd", "17"); await p.selectOption("#bm", "5"); await p.fill("#by", "1998"); P.sinCuenta = !await hay("input[type=email],input[type=password],input[type=tel]"); await toca("entrar"); await toca("soyok"); P.diario = await hay(".num") > 0 && toques <= 2;
+await toca("fecha"); await p.fill("#bd", "17"); await p.selectOption("#bm", "5"); await p.fill("#by", "1998"); P.sinCuenta = !await hay("input[type=email],input[type=password],input[type=tel]"); await toca("entrar"); await toca("soyok"); P.diario = await hay(".num") > 0 && toques <= 3;
 await toca("paso"); await toca("bol:"); await toca("bsig"); while (await hay('[data-a^="pal:"]')) { await toca("pal:"); await toca("palsig"); } await toca("listo"); await toca("cerrar"); P.racha = await hay("[data-racha]") > 0;
 await toca("tab:suenos"); P.suenos = await hay('[data-a^="sueno:"]') >= 8;
 await toca("tab:quien"); await toca("nuevo"); await p.fill("#qd", "3"); await p.selectOption("#qm", "11"); await p.fill("#qy", "1996"); await toca("guardar"); P.compat = await hay(".duo .num") > 0; const enlace = await p.getAttribute("a.wa", "href");

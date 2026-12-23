@@ -7,7 +7,7 @@ const ok = (c, m) => { console.log(c ? "✓" : "✗", m); mal ||= !c; };
 const minuto = async () => { await tap("paso"); await tap("bol:1"); await tap("bsig"); while (await hay("pal:")) { await tap("pal:"); await tap("palsig"); } await tap("listo"); };
 const llenar = "(()=>{bd.value=17;bm.value=5;by.value=1998;nom.value='Andrea'})()";
 ok(await ev("Capacitor.isNativePlatform()"), "app nativa"); await wait(500);
-await ev(llenar); await tap("entrar"); ok(await ev("!!document.querySelector('[data-aha]')"), "primero dice quién soy"); await tap("soyok"); ok(await ev("!!document.querySelector('.num')"), "lectura de hoy tras un toque");
+await ev("document.querySelector('[data-a=fecha]').click()"); await wait(300); await ev(llenar); await tap("entrar"); ok(await ev("!!document.querySelector('[data-aha]')"), "primero dice quién soy"); await tap("soyok"); ok(await ev("!!document.querySelector('.num')"), "lectura de hoy tras un toque");
 if (process.argv[2] !== "anuncio") {
   ok(!(await ev("Capacitor.isPluginAvailable('AdMob')")), "sin AdMob en el primer lanzamiento");
   await minuto(); ok(await ev("JSON.parse(localStorage['onda.v1']).racha.n") === 1, "racha empieza"); await tap("cerrar");

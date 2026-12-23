@@ -16,7 +16,10 @@ async function persona(q) {
     return { arriba: ve(document.querySelector("h1")) && [...document.querySelectorAll(".ar")].every(ve), ancho: document.documentElement.scrollWidth <= innerWidth, cortado: vis.filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== "visible").map(e => e.textContent.slice(0, 20)), dedo: [...document.querySelectorAll("button,a,summary,input,select")].filter(e => e.offsetParent && e.getBoundingClientRect().height < 43.9).map(e => e.textContent.slice(0, 20)), min: Math.min(...vis.map(e => parseFloat(getComputedStyle(e).fontSize))), texto: document.querySelector("main").innerText };
   });
   await p.clock.install({ time: t0 }); await p.goto(s.url); await p.waitForSelector("h1"); await zoom();
-  m.ini = await mide(); m.iniBoton = await p.evaluate(() => document.querySelector('[data-a="entrar"]').getBoundingClientRect().bottom <= innerHeight);
+  m.ini = await mide(); const botonVe = () => p.evaluate(() => document.querySelector(".go").getBoundingClientRect().bottom <= innerHeight); m.iniBoton = await botonVe();
+  // La portada es una sola pantalla con un dibujo y un botón; la fecha viene después.
+  m.portada = await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.querySelectorAll(".go").length === 1 && !!document.querySelector(".cielo svg.an") && !document.querySelector("input"));
+  await p.click('[data-a="fecha"]'); await zoom(); m.fecha = await mide(); m.iniBoton &&= m.portada && await botonVe();
   const [y, mo, d] = q.b; await p.fill("#bd", "" + d); await p.selectOption("#bm", "" + mo); await p.fill("#by", "" + y); await p.click('[data-a="entrar"]'); await p.waitForSelector("main:not(:has(#bd))"); await zoom();
   m.primera = await p.evaluate(() => ({ yo: !!document.querySelector('[data-aha="yo"]'), dibujo: !!document.querySelector("main .top svg.an"), ve: document.querySelector(".go")?.getBoundingClientRect().bottom <= innerHeight })); if (m.primera.yo) await p.click('[data-a="soyok"]'); await p.waitForSelector(".num");
   await p.evaluate(g => { const D = JSON.parse(localStorage["onda.v1"]); D.gente = g.map((x, i) => ({ id: i + 1, ...x })); localStorage["onda.v1"] = JSON.stringify(D); }, q.gente);
@@ -53,7 +56,7 @@ async function persona(q) {
 }
 const PAREJA = { es: /su espacio|le fue\b|reclamar|juntos|lo que los|acercan?\b|se entienden|entre los dos|compartan|recuerden|tema viejo|si algo molesta/i, en: /give them space|how it went|a walk together|made you both|no phones|brings you closer|they see you|old topic|complaints/i, ko: /서로|함께 걸으면|같이 웃었던|전화기 없이|가깝게|서운한|옛날 이야기/ };
 const FE = /destino|dios|esp[íi]ritu|magia|hechiz|adivin|suerte|predic(e|ción) tu/i;
-const pantallas = m => [m.ini, m.hoy, m.comp, m.lista, m.yo, m.sueLista, m.sueLee, ...(m.paso ? [m.paso] : [])];
+const pantallas = m => [m.ini, m.fecha, m.hoy, m.comp, m.lista, m.yo, m.sueLista, m.sueLee, ...(m.paso ? [m.paso] : [])];
 const MIEDO = /muerte segura|desgracia|enfermedad|maldici|lotería|curse|illness|lottery|복권|저주|흉몽/i;
 const RARO = /pilares|saju|nawal|elemento|cholq/i;
 // Aha: reconocerse sin buscar (50), y el primer día llegar a estampa, palabra y compatibilidad en 2 toques o menos (50).
@@ -67,7 +70,7 @@ const OK = {
   sueno: m => m.sueHalla && !m.sueNo && m.sueBoton && palabras(m.sueLee.texto) <= 60 && !MIEDO.test(m.sueLee.texto),
   aha: m => aha(m) >= 75, atractivo: m => atr(m) >= 75,
   simple: m => palabras(m.hoy.texto) <= 85 && m.toques.every(n => n <= 11) && !RARO.test(m.hoy.texto + m.comp.texto + m.lista.texto),
-  rapido: m => !m.corte.length && !m.pasoCorte, nuevo: m => new Set(m.titulos).size === m.titulos.length, tactil: m => pantallas(m).every(x => !x.dedo.length), entrada: m => m.iniBoton && m.ini.ancho,
+  rapido: m => !m.corte.length && !m.pasoCorte, nuevo: m => new Set(m.titulos).size === m.titulos.length, tactil: m => pantallas(m).every(x => !x.dedo.length), entrada: m => m.iniBoton && m.ini.ancho && m.fecha.ancho,
   nuevo2: m => m.frases.slice(1).every((f, i) => f.filter(x => m.frases[i].includes(x)).length <= 1), manana: m => m.motivo > 0, coleccion: m => m.album > 0, jugar: m => m.juego,
   racha: (m, q) => m.racha.at(-1) >= (q.falta.length > 1 ? 4 : DIAS - 2), estancia: m => media(m.leer) >= 75, corto: m => m.esencial / 3.3 <= 25, coreano: m => m.coreano,
   soltera: (m, q) => !m.amor.some(x => PAREJA[q.lang].test(x)), fe: (m, q) => (q.lang !== "es" || (!FE.test(m.hoy.texto) && /divert/.test(m.ini.texto) && !/nawal/i.test(m.hoy.texto))), porque: m => m.pq > 0, nawal: m => /ajq'ij/.test(m.yoTodo) && /cholq'ij|촐킥/.test(m.yoTodo),

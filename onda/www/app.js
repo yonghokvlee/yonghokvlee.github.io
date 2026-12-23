@@ -1,4 +1,4 @@
-import * as S from "./saju.js"; import * as L from "./lectura.js"; import * as Ads from "./ads.js"; import { animal, bolsa, franja, FILAS } from "./animales.js"; import { ic } from "./iconos.js"; import { SUENOS, COMUNES, buscar } from "./suenos.js";
+import * as S from "./saju.js"; import * as L from "./lectura.js"; import * as Ads from "./ads.js"; import { animal, bolsa, franja, FIGURAS } from "./animales.js"; import { ic } from "./iconos.js"; import { SUENOS, COMUNES, buscar } from "./suenos.js";
 import PAL from "./palabras.js"; import BOL from "./bolsitas.js"; import es from "./txt-es.js"; import en from "./txt-en.js"; import ko from "./txt-ko.js";
 const TX = { es, en, ko }, CLAVE = "onda.v1", WEB = "https://yonghokvlee.github.io/onda/www/";
 const TIPOS = ["pareja", "crush", "amistad", "familia", "chamba"];
@@ -83,9 +83,12 @@ function minuto(j) {
 
 /* ---------- pantallas ---------- */
 const V = {
+  // Portada: un animal, una pregunta, un botón. La fecha se pide después, sola; nombre y hora son opcionales.
   inicio() {
-    return `<main class="ini e0"><header class="top">${idiomas()}<div class="tres">${animal(2)}</div><h1>${t("hola")}</h1><p>${t("hola2")}</p></header>
-    <section class="form"><h2>${t("nacio")}</h2>${camposFecha("b", D.b)}<div class="dos"><label>${t("nombre")}<input id="nom" maxlength="20" autocomplete="given-name" placeholder="${t("nombre_ph")}" value="${esc(D.nom || "")}"></label><label>${t("hora")}<select id="bh"><option value="">${t("hora_no")}</option>${Array.from({ length: 24 }, (_, i) => `<option value="${i}" ${D.b?.h === i ? "selected" : ""}>${i}:00</option>`).join("")}</select></label></div>${error()}${b("entrar", t("ver"), "go")}<p class="mini">${t("priv")} ${t("juego")}</p></section></main>`;
+    if (!ui.f && !D.b) return `<main class="cielo e4">${idiomas()}<div class="esc" data-a="otro">${animal(ui.an ?? 2)}</div><h1>${t("hola")}</h1><p>${t("hola2")}</p>${b("fecha", t("ver_a"), "go cla")}<p class="mini">${t("juego")}</p></main>`;
+    const mas = `<div class="dos"><label>${t("nombre")}<input id="nom" maxlength="20" autocomplete="given-name" placeholder="${t("nombre_ph")}" value="${esc(D.nom || "")}"></label><label>${t("hora")}<select id="bh"><option value="">${t("hora_no")}</option>${Array.from({ length: 24 }, (_, i) => `<option value="${i}" ${D.b?.h === i ? "selected" : ""}>${i}:00</option>`).join("")}</select></label></div>`;
+    return `<main class="ini fec e4"><header class="top">${idiomas()}<h1>${t("nacio")}</h1><p>${t("nacio_p")}</p></header>
+    <section class="form">${camposFecha("b", D.b)}${mas}${error()}${b("entrar", t("ver_a"), "go")}<p class="mini">${t("priv")} ${t("juego")}</p></section></main>`;
   },
   invita() {
     return `<main class="ini e1"><header class="top">${idiomas()}<div class="tres">${animal(invitado.p.d % 12)}<b class="q">+</b><span class="an vac">?</span></div><h1>${t("invita", { a: esc(invitado.n) || "…" })}</h1><p>${t("invita_p")}</p></header>
@@ -113,7 +116,7 @@ const V = {
   // Primera vez: antes del día, quién soy según Corea.
   soy() {
     const p = mio(), [ti, tx] = T().yo[p.d % 10];
-    return `<main class="ini soy e${S.elemT(p.d % 10)}"><header class="top" data-aha="yo"><p>${t("eres")}</p><h1>${ti}</h1>${animal(p.d % 12)}<p class="tx">${tx}</p></header>${franja()}<section>${b("soyok", t("ver"), "go")}</section></main>`;
+    return `<main class="ini soy e${S.elemT(p.d % 10)}"><header class="top" data-aha="yo"><p>${t("eres")}</p><h1>${nomEst(p.d)}</h1>${animal(p.d % 12)}<p class="tx"><b>${ti}</b>${tx}</p></header>${franja()}<section>${b("soyok", t("ver"), "go")}</section></main>`;
   },
   repaso() {
     const R = ui.r, fin = R.k >= R.n;
@@ -177,17 +180,17 @@ $.addEventListener("input", e => { if (e.target.id !== "sq") return; ui.q0 = e.t
 function draw(keep) {
   document.documentElement.lang = D.lang; $.innerHTML = V[ui.v](); if (!keep) { scrollTo(0, 0); $.firstChild.classList.add("entra"); }
   // La barra del teléfono toma el color del encabezado.
-  const top = $.querySelector(".top,.sue") || $.firstChild, c = getComputedStyle(top).backgroundColor, fondo = /, 0\)$/.test(c) ? "rgb(247, 247, 244)" : c, luz = fondo.match(/\d+/g).slice(0, 3).reduce((a, n) => a + +n, 0) > 450;
+  const top = $.querySelector(".top,.sue,.cielo") || $.firstChild, c = getComputedStyle(top).backgroundColor, fondo = /, 0\)$/.test(c) ? "rgb(245, 246, 243)" : c, luz = fondo.match(/\d+/g).slice(0, 3).reduce((a, n) => a + +n, 0) > 450;
   document.querySelector('[name="theme-color"]').content = fondo; plug("SystemBars")?.setStyle({ style: luz ? "LIGHT" : "DARK", bar: "StatusBar" });
   if (ads() && /hoy|comp|paso|sueno$/.test(ui.v) && Ads.puede(D, hoy())) Ads.preparar(ads());
   ajustar();
 }
 // Con letra grande o pantalla baja, el encabezado se encoge para que las tres áreas se vean sin deslizar.
-function ajustar() { const m = $.querySelector("main"); if (/inicio|invita|soy/.test(ui.v)) return m.classList.toggle("bajo", innerHeight < 620 || (m.classList.remove("bajo"), $.querySelector(".go").getBoundingClientRect().bottom + scrollY > innerHeight)); if (ui.v !== "hoy") return; m.classList.remove("j0", "j1", "j2", "j3"); const nv = innerHeight - $.querySelector("nav").offsetHeight; if ($.querySelector(".alb")?.getBoundingClientRect().bottom + scrollY > nv + 16) m.classList.add("j0"); for (const c of ["j1", "j2", "j3"]) if ($.querySelector(".ar:last-child").getBoundingClientRect().bottom + scrollY > innerHeight - $.querySelector("nav").offsetHeight) m.classList.add(c); }
+function ajustar() { const m = $.querySelector("main"); if ($.querySelector(".cielo")) return; if (/inicio|invita|soy/.test(ui.v)) return m.classList.toggle("bajo", innerHeight < 620 || (m.classList.remove("bajo"), $.querySelector(".go").getBoundingClientRect().bottom + scrollY > innerHeight)); if (ui.v !== "hoy") return; m.classList.remove("j0", "j1", "j2", "j3"); const nv = innerHeight - $.querySelector("nav").offsetHeight; if ($.querySelector(".alb")?.getBoundingClientRect().bottom + scrollY > nv + 16) m.classList.add("j0"); for (const c of ["j1", "j2", "j3"]) if ($.querySelector(".ar:last-child").getBoundingClientRect().bottom + scrollY > innerHeight - $.querySelector("nav").offsetHeight) m.classList.add(c); }
 addEventListener("resize", ajustar); document.fonts?.addEventListener("loadingdone", ajustar);
 const SUB = /comp|nuevo|paso|album|repaso|sueno$|anio/;
-const go = (v, x = {}) => { aviso = ""; if (v === "hoy" && !D.soy) v = "soy"; const antes = ui.v; ui = { v, ...x }; if (SUB.test(v) && !SUB.test(antes)) history.pushState(1, ""); draw(); };
-addEventListener("popstate", () => { if (SUB.test(ui.v)) { aviso = ""; ui = ui.v === "sueno" ? { v: "suenos", mas: ui.mas } : { v: /comp|nuevo/.test(ui.v) ? "quien" : "hoy" }; draw(); } });
+const go = (v, x = {}) => { aviso = ""; if (v === "hoy" && !D.soy) v = "soy"; const antes = ui.v; ui = { v, ...x }; if ((SUB.test(v) && !SUB.test(antes)) || (v === "inicio" && x.f)) history.pushState(1, ""); draw(); };
+addEventListener("popstate", () => { if (ui.v === "inicio" && ui.f) { aviso = ""; ui = { v: D.b ? "yo" : "inicio" }; return draw(); } if (SUB.test(ui.v)) { aviso = ""; ui = ui.v === "sueno" ? { v: "suenos", mas: ui.mas } : { v: /comp|nuevo/.test(ui.v) ? "quien" : "hoy" }; draw(); } });
 // Un anuncio solo al cerrar algo que ya se leyó.
 async function pausa() { const j = hoy(); if (Ads.puede(D, j) && await Ads.mostrar(ads())) { Ads.anotar(D, j); save(); } }
 
@@ -202,13 +205,14 @@ async function programar() {
   await N.cancel({ notifications: ns.map(n => ({ id: n.id })) }); await N.schedule({ notifications: ns.filter(n => n.schedule.at > new Date()) });
 }
 // El widget recibe 30 lecturas ya escritas: número, frase y animal. Nunca la fecha de nacimiento.
-const TINTES = [["#1C2A5E", "#F4F5F9", "#F4F5F9", "#E0525C"], ["#A61E2B", "#FBF6F2", "#FBF6F2", "#1C2A5E"], ["#E9E4DA", "#171C33", "#1C2A5E", "#A61E2B"], ["#D5DBE8", "#171C33", "#1C2A5E", "#A61E2B"], ["#0E1533", "#F4F5F9", "#F4F5F9", "#E0525C"]];
+const TINTES = [["#A9CDBD", "#16181A", "#16181A", "#B0420F"], ["#E8925F", "#16181A", "#16181A", "#FFF6E6"], ["#E6D29C", "#16181A", "#16181A", "#B0420F"], ["#D7DBD9", "#16181A", "#16181A", "#B0420F"], ["#16181A", "#F2F1EA", "#F2F1EA", "#F59A62"]];
 function widget() {
-  const O = plug("Onda"); if (!O) return; const p = mio(), d = { animales: FILAS };
-  if (p && D.soy) for (let i = 0; i < 30; i++) { const j = hoy() + i, x = L.lectura(p, j), [fondo, tinta, hilo1, hilo2] = TINTES[S.elemT(x.hoy % 10)]; d[S.fecha(j).map(n => String(n).padStart(2, "0")).join("-")] = { num: "" + x.punt, frase: T().dia[x.dia[0]][x.dia[1]], animal: x.hoy % 12, fondo, tinta, hilo1, hilo2 }; }
+  const O = plug("Onda"); if (!O) return; const p = mio(), d = { animales: FIGURAS };
+  if (p && D.soy) for (let i = 0; i < 30; i++) { const j = hoy() + i, x = L.lectura(p, j), [fondo, tinta, linea, brillo] = TINTES[S.elemT(x.hoy % 10)]; d[S.fecha(j).map(n => String(n).padStart(2, "0")).join("-")] = { num: "" + x.punt, frase: T().dia[x.dia[0]][x.dia[1]], animal: x.hoy % 12, fondo, tinta, linea, brillo }; }
   O.widget({ datos: JSON.stringify(d) });
 }
 const A = {
+  fecha() { go("inicio", { f: 1 }); }, otro() { ui.an = ((ui.an ?? 2) + 5) % 12; $.querySelector(".esc").innerHTML = animal(ui.an); },
   anio() { go("anio", { y: anioDe(hoy()) || S.fecha(hoy())[0] }); }, async fijar() { if (!(await plug("Onda").fijar()).ok) { aviso = t("widget_no"); draw(1); } },
   lang(l) { D.lang = l; save(); programar(); widget(); draw(1); },
   entrar() {
@@ -241,12 +245,14 @@ const A = {
   pal(x) { if (ui.r) { const R = ui.r; if (R.r !== null) return; R.r = +x; if (+x === R.qs[R.k].i) R.a++; return draw(1); } if (D.pal.r !== null) return; D.pal.r = +x; const { i } = preguntas(D.pal.j)[D.pal.k]; if (+x === i && !D.sabe.includes(i)) D.nuevas = [...(D.nuevas || []), i]; save(); draw(1); },
   palsig() { if (ui.r) { ui.r.k++; ui.r.r = null; return draw(1); } D.pal.k++; D.pal.r = null; if (D.pal.k >= D.pal.n) { D.sabe.push(...(D.nuevas || [])); D.nuevas = []; } save(); draw(1); },
   async manana() { const r = await Ads.premio(ads()); if (r === "no") return; go("hoy", { man: 1 }); if (r === "sin") { aviso = t("sin_m"); draw(1); } },
-  hoyv() { go("hoy"); }, avisar, cambiar() { go("inicio"); },
+  hoyv() { go("hoy"); }, avisar, cambiar() { go("inicio", { f: 1 }); },
   todo() { if (!ui.q) { ui.q = 1; return draw(1); } plug("LocalNotifications")?.cancel({ notifications: Array.from({ length: 14 }, (_, i) => ({ id: i + 1 })) }); const lang = D.lang; D = { lang, soy: 0, gente: [], hecho: {}, album: {}, sabe: [], racha: { n: 0, ult: 0, com: 1 } }; save(); widget(); go("inicio"); },
 };
 $.addEventListener("click", e => { const x = e.target.closest("[data-a]"); if (!x) return; const [k, ...r] = x.dataset.a.split(":"); A[k](r.join(":")); });
 // Al volver otro día con la app abierta, la lectura cambia sola.
 let visto = hoy(); document.addEventListener("visibilitychange", () => { if (!document.hidden && visto !== hoy()) { visto = hoy(); if (D.b) go("hoy"); } });
 if (D.b && !D.primero) { D.primero = hoy(); save(); }
+// En la portada pasan los doce animales, uno por uno.
+setInterval(() => { if (ui.v === "inicio" && !document.hidden && $.querySelector(".cielo") && !matchMedia("(prefers-reduced-motion:reduce)").matches) A.otro(); }, 4200);
 draw(); programar(); widget();
 if ("serviceWorker" in navigator && !globalThis.Capacitor?.isNativePlatform?.() && location.protocol === "https:") navigator.serviceWorker.register("sw.js");

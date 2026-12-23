@@ -18,7 +18,7 @@ import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** La lectura de hoy en la pantalla de inicio: número, animal tejido y frase. */
+/** La lectura de hoy en la pantalla de inicio: número, constelación y frase. */
 public class HoyWidget extends AppWidgetProvider {
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
@@ -44,25 +44,36 @@ public class HoyWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.w_frase, x.getString("frase"));
             v.setTextColor(R.id.w_num, tinta);
             v.setTextColor(R.id.w_frase, tinta);
-            v.setImageViewBitmap(R.id.w_animal, tejer(d.getJSONArray("animales").getJSONArray(x.getInt("animal")), Color.parseColor(x.getString("hilo1")), Color.parseColor(x.getString("hilo2"))));
+            v.setImageViewBitmap(R.id.w_animal, cielo(d.getJSONArray("animales").getJSONObject(x.getInt("animal")), Color.parseColor(x.getString("linea")), Color.parseColor(x.getString("brillo"))));
         } catch (Exception e) {
             Log.e("OndaWidget", "no se pudo dibujar", e);
         }
         return v;
     }
 
-    private static Bitmap tejer(JSONArray filas, int hilo1, int hilo2) throws Exception {
-        int k = 12;
-        Bitmap b = Bitmap.createBitmap(17 * k, 17 * k, Bitmap.Config.ARGB_8888);
+    /** Las mismas líneas y estrellas que dibuja la app, en un cuadro de 0 a 100. */
+    private static Bitmap cielo(JSONObject f, int linea, int brillo) throws Exception {
+        float k = 2.4f, m = 6f;
+        Bitmap b = Bitmap.createBitmap(252, 252, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
-        Paint p = new Paint();
-        for (int y = 0; y < filas.length(); y++) {
-            String f = filas.getString(y);
-            for (int x = 0; x < f.length(); x++) {
-                if (f.charAt(x) == '.') continue;
-                p.setColor(f.charAt(x) == '#' ? hilo1 : hilo2);
-                c.drawRect(x * k, y * k, (x + 1) * k, y * k + k * .78f, p);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(4f);
+        p.setColor(linea);
+        JSONArray l = f.getJSONArray("l");
+        for (int i = 0; i < l.length(); i++) {
+            JSONArray q = l.getJSONArray(i);
+            for (int j = 1; j < q.length(); j++) {
+                JSONArray a = q.getJSONArray(j - 1), z = q.getJSONArray(j);
+                c.drawLine(m + k * (float) a.getDouble(0), m + k * (float) a.getDouble(1), m + k * (float) z.getDouble(0), m + k * (float) z.getDouble(1), p);
             }
+        }
+        p.setStyle(Paint.Style.FILL);
+        JSONArray s = f.getJSONArray("s");
+        for (int i = 0; i < s.length(); i++) {
+            JSONArray e = s.getJSONArray(i);
+            p.setColor(e.getInt(3) == 1 ? brillo : linea);
+            c.drawCircle(m + k * (float) e.getDouble(0), m + k * (float) e.getDouble(1), 1.3f * k * (float) e.getDouble(2), p);
         }
         return b;
     }

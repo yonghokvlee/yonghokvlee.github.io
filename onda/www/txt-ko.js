@@ -1,10 +1,10 @@
 export default {
 ui: {
-  credito: "글꼴 함렛(OFL), 아이콘 Phosphor, 움직임 Open Props(MIT).",
+  credito: "글꼴 함렛(OFL), 동물 그림은 Noto Emoji(OFL)를 바탕으로, 아이콘 Phosphor, 움직임 Open Props(MIT).",
   dos_h: "둘 중 누가?", dos_o: "다른 세 가지", contar: "꿈 이야기 보내기", msg_s: "내가 꾼 꿈: {s}. {c}\n너는 무슨 꿈 꿨어? {u}",
   anio_h: "나의 {y}년", anio_b: "순풍이 부는 달", anio_c: "천천히 갈 달", msg_a: "나의 {y}년: {t}\n너는? {u}", widget: "홈 화면에 놓기", widget_no: "홈 화면을 길게 누르고 위젯을 찾아 주세요.",
   t_suenos: "꿈", su_h: "무슨 꿈을 꿨나요?", su_ph: "강아지, 떨어지는 꿈…", su_q: "생각해 보기", su_no: "아직 없는 꿈이에요. 비슷한 것이 있나요?", su_mas: "모든 꿈 보기", su_f: "예부터 전해 온 풀이예요. 예언이 아니라 풍습으로 읽어 주세요.",
-  app: "Qué Onda Hoy", sub: "한국 사주로 보는 오늘", hola: "오늘은 어떤 날일까요?", hola2: "태어난 날로 오늘을 읽어요.",
+  app: "Qué Onda Hoy", sub: "한국 사주로 보는 오늘", ver_a: "내 동물 보기", nacio_p: "날짜만 있으면 돼요. 나머지는 안 적어도 돼요.", hola: "나는 어떤 동물을 타고났을까?", hola2: "오늘 운세, 궁합, 꿈 해몽을 한국식으로 봐요.",
   nombre: "이름", nombre_ph: "불리는 이름", nacio: "언제 태어났나요?", dia: "일", mes: "월", anio: "년", hora: "태어난 시각", hora_no: "모름", ver: "오늘 보기",
   juego: "재미로 보는 앱이에요. 미래를 예언하지 않아요.", priv: "생년월일은 이 폰에만 저장돼요.", falta: "연, 월, 일을 모두 넣어 주세요.", malfecha: "없는 날짜예요. 일을 확인해 주세요.",
   t_hoy: "오늘", t_quien: "궁합", t_yo: "나", amor: "애정", trabajo: "일과 공부", animo: "기분", haz: "하면 좋은 일", evita: "피할 일",
@@ -13,7 +13,7 @@ ui: {
   pareja: "연인", crush: "썸", amistad: "친구", familia: "가족", chamba: "동료", fluye: "잘 맞는 점", choca: "부딪히는 점", tip: "더 잘 지내려면", mandar: "WhatsApp으로 보내기", borrar: "삭제", borrar_ok: "한 번 더 누르면 삭제", volver: "뒤로", mandar_dia: "공유하기",
   msg_c: "{a}, {b} 궁합 {n}점. {t}\n{q}\n너랑 나는? {u}", msg_d: "오늘 나는 {n}점. {t}\n너는? {u}", invita: "{a}님이 궁합을 궁금해해요", invita_p: "생년월일을 넣으면 바로 나와요.", copiado: "복사했습니다. 원하는 곳에 붙여 넣으세요.",
   soy: "나의 상징", elem: "내 사주 보기", elem_p: "생년월일에 담긴 오행과 사주입니다.", p_a: "년", p_m: "월", p_d: "일", p_h: "시", nawal: "나의 나왈", nawal_p: "마야 촐킥 달력으로는 {n} {s} 날에 태어났어요. {t}", nawal_f: "뜻풀이 출처: 케찰테낭고 수닐의 날짜 지킴이들, 스미스소니언 게재. 제대로 알고 싶다면 아흐킥(ajq'ij)에게 물어보세요.",
-  aviso: "아침 7시에 알려 주기", aviso_on: "매일 아침 7시에 알려 드려요", aviso_no: "폰 설정에서 알림을 허용해 주세요.", aviso_web: "알림은 설치한 앱에서 돼요.", idioma: "언어", cambiar: "내 정보 바꾸기", borrar_todo: "모두 지우기", sobre: "한국 달력 계산에 이 앱을 위해 쓴 글을 더해 만들어요.", sobre_ad: "앱에 광고가 나옵니다.", racha1: "1일째", rachan: "{n}일 연속", bol: "주머니를 고르세요", bol_o: "나에게", seguir: "이어 하기", seg_p: "{x}", seg_h: "오늘의 직물", salir: "닫기", fin_h: "내 것이 됐어요", de100: "100점 만점", eres: "나는", dor0: "금실: 오늘은 내 동물의 날", dor1: "금실: 내 동물과 오늘의 동물이 짝", rep: "단어 복습", rep_fin: "{n}개 중 {a}개", pegar: "앨범에 넣기", album: "내 앨범", album_p: "하루에 하나, 모두 예순 장이에요. 놓친 것은 60일 뒤에 돌아와요.", va: "60장 중 {n}장", est: "{e}의 {a}", man_e: "내일: {x}", comod: "쉬어 가기 {n}번. 하루 빠져도 연속 기록이 이어집니다.", pal: "오늘의 스페인어", pal_q: "무슨 뜻일까요?", pal_ok: "맞아요", pal_no: "정답: {x}", pal_sig: "다음", pal_fin: "60개 중 {n}개를 알아요.", ver_al: "앨범 보기",
+  aviso: "아침 7시에 알려 주기", aviso_on: "매일 아침 7시에 알려 드려요", aviso_no: "폰 설정에서 알림을 허용해 주세요.", aviso_web: "알림은 설치한 앱에서 돼요.", idioma: "언어", cambiar: "내 정보 바꾸기", borrar_todo: "모두 지우기", sobre: "한국 달력 계산에 이 앱을 위해 쓴 글을 더해 만들어요.", sobre_ad: "앱에 광고가 나옵니다.", racha1: "1일째", rachan: "{n}일 연속", bol: "주머니를 고르세요", bol_o: "나에게", seguir: "이어 하기", seg_p: "{x}", seg_h: "오늘의 별자리", salir: "닫기", fin_h: "내 것이 됐어요", de100: "100점 만점", eres: "나는", dor0: "금빛 별: 오늘은 내 동물의 날", dor1: "금빛 별: 내 동물과 오늘의 동물이 짝", rep: "단어 복습", rep_fin: "{n}개 중 {a}개", pegar: "앨범에 넣기", album: "내 앨범", album_p: "하루에 하나, 모두 예순 개예요. 놓친 것은 60일 뒤에 돌아와요.", va: "60장 중 {n}장", est: "{e}의 {a}", man_e: "내일: {x}", comod: "쉬어 가기 {n}번. 하루 빠져도 연속 기록이 이어집니다.", pal: "오늘의 스페인어", pal_q: "무슨 뜻일까요?", pal_ok: "맞아요", pal_no: "정답: {x}", pal_sig: "다음", pal_fin: "60개 중 {n}개를 알아요.", ver_al: "앨범 보기",
   not_t: "오늘 기운 {n}점", sin_m: "광고가 준비되지 않아 그냥 보여 드립니다.",
 },
 meses: ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"],

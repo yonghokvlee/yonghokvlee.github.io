@@ -17,7 +17,7 @@ fi
 npx cap add android
 R=android/app/src/main/res
 for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do cp android-extra/res/ic-$d.png $R/mipmap-$d/ic_launcher.png; cp android-extra/res/ic-$d.png $R/mipmap-$d/ic_launcher_round.png; cp android-extra/res/fg-$d.png $R/mipmap-$d/ic_launcher_foreground.png; done
-sed -i 's/#FFFFFF/#1C2A5E/I' $R/values/ic_launcher_background.xml
+sed -i 's/#FFFFFF/#16181A/I' $R/values/ic_launcher_background.xml
 # Pantalla de arranque y avisos propios, en lugar del logo de Capacitor.
 rm -f $R/drawable*/splash.png; cp android-extra/widget/splash.xml $R/drawable/
 for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p $R/drawable-$d; cp android-extra/res/av-$d.png $R/drawable-$d/ic_aviso.png; done
@@ -26,7 +26,7 @@ import sys
 p = sys.argv[1]; s = open(p).read(); a = '<item name="android:background">@drawable/splash</item>'
 assert a in s
 s = s.replace(a, a + """
-        <item name="windowSplashScreenBackground">#1C2A5E</item>
+        <item name="windowSplashScreenBackground">#16181A</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>""")
 open(p, "w").write(s)
