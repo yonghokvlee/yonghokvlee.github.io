@@ -1,0 +1,14 @@
+{
+  "idioma": "es-419",
+  "nombre": "Galón Justo: precio gasolina",
+  "descripcionCorta": "Mirá si el precio del galón está caro. App independiente, no es del gobierno.",
+  "descripcion": "Galón Justo es una app independiente. No es del gobierno de Guatemala ni representa a ninguna entidad pública.\n\nFuente de los precios: Ministerio de Energía y Minas de Guatemala\nhttps://mem.gob.gt/que-hacemos/hidrocarburos/comercializacion-downstream/precios-combustible-nacionales/\n\n¿ESTÁ CARO EL GALÓN?\nMarcá el precio que ves en la gasolinera y la app te dice si es buen precio, normal o caro para tu municipio. También te dice cuánto pagás de más o cuánto ahorrás al llenar tu tanque.\n\n¿SUBIÓ O BAJÓ?\nAl abrirla ves el promedio de tu zona y cuánto cambió llenar tu tanque.\n\n• Súper, regular y diésel\n• Autoservicio y servicio completo\n• Los 22 departamentos\n• Sin cuenta y sin pedir tu ubicación\n• Funciona sin internet con los últimos precios descargados\n• En español, inglés y coreano\n\nLos precios oficiales salen cada semana y cada gasolinera fija el suyo. Cuando el dato oficial de tu municipio todavía no sale, la app lo estima y te lo avisa. No muestra el precio de cada gasolinera.\n\nUsala con el carro parado.",
+  "categoria": "Auto y vehículos",
+  "privacidad": "https://yonghokvlee.github.io/galon/tienda/privacidad.html",
+  "fuente": "https://mem.gob.gt/que-hacemos/hidrocarburos/comercializacion-downstream/precios-combustible-nacionales/",
+  "seguridadDeDatos": "La app no recopila ni comparte datos del usuario. Descarga un archivo de precios por HTTPS desde GitHub Pages, que puede registrar la dirección IP; revisar cómo declararlo antes de enviar el formulario.",
+  "pendiente": [
+    "nombre final",
+    "contacto público"
+  ]
+}

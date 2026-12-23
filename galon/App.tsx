@@ -19,9 +19,9 @@ const FUENTE = 'https://mem.gob.gt/que-hacemos/hidrocarburos/comercializacion-do
 
 export default function App() {
   const [letra, error] = useFonts({ [F.medio]: BarlowCondensed_500Medium, [F.fuerte]: BarlowCondensed_700Bold, [F.bomba]: require('./assets/letra/DSEG7Classic-Bold.ttf') });
-  const d = useDatos(), { prefs: p, cambiar } = usePrefs(), [lugar, setLugar] = useState(false), [mira, setMira] = useState(false);
+  const { datos: d, leidos } = useDatos(), { prefs: p, cambiar } = usePrefs(), [lugar, setLugar] = useState(false), [mira, setMira] = useState(false);
   useEffect(() => { preguntarMovimiento().then(() => setMira(true)); }, []);
-  const listo = (letra || !!error) && !!p && mira;
+  const listo = (letra || !!error) && !!p && mira && leidos;
   useEffect(() => { if (listo) SplashScreen.hideAsync().catch(() => {}); }, [listo]);
   if (!listo) return null;
   const t = TEXTOS[p.idioma];

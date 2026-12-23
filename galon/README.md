@@ -44,4 +44,5 @@ La primera versión no lleva anuncios ni SDK de anuncios. Cuando haya usuarios, 
 ## Antes de publicar
 
 - Unir a `main`: sin eso no hay actualización automática ni datos en línea.
+- Texto de la tienda y privacidad: `tienda/`. La página de privacidad funciona al unir a `main`.
 - Definir nombre final y contacto público, y firmar con la clave de subida; el workflow usa la de prueba.

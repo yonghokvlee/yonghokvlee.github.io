@@ -6,6 +6,7 @@ import { leerDatos, type Comb, type Datos, type Idioma, type Lugar, type Servici
 
 /** Se publica con el sitio: los precios cambian sin subir otra versión a Play. */
 const URL_DATOS = 'https://yonghokvlee.github.io/galon/datos/precios.json';
+export const URL_PRIVACIDAD = 'https://yonghokvlee.github.io/galon/tienda/privacidad.html';
 const K_DATOS = 'galon:datos', K_PREFS = 'galon:prefs';
 export type Prefs = Lugar & { idioma: Idioma; comb: Comb; servicio: Servicio; tanque: number; elegido: boolean };
 const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, elegido: false };
@@ -17,9 +18,9 @@ const delTelefono = (): Idioma => { try { const l = Intl.DateTimeFormat().resolv
 const base = leerDatos(incluidos)!;
 const json = async (k: string) => { try { return JSON.parse((await AsyncStorage.getItem(k)) ?? 'null'); } catch { return null; } };
 
-/** Empieza con los datos incluidos, sigue con la copia guardada y descarga lo último al abrir o volver a la app. */
-export function useDatos(): Datos {
-  const [datos, setDatos] = useState(base);
+/** Muestra de una vez la copia guardada, o la incluida si no hay, y descarga lo último al abrir o volver a la app. `leidos` avisa que la copia ya se leyó, para no enseñar primero un precio viejo. */
+export function useDatos(): { datos: Datos; leidos: boolean } {
+  const [datos, setDatos] = useState(base), [leidos, setLeidos] = useState(false);
   const usar = useCallback((d: Datos | null) => { if (d) setDatos((x) => (d.actualizado > x.actualizado ? d : x)); }, []);
   useEffect(() => {
     const bajar = async () => {
@@ -29,11 +30,11 @@ export function useDatos(): Datos {
         if (d) { usar(d); await AsyncStorage.setItem(K_DATOS, JSON.stringify(d)); }
       } catch { /* sin internet: quedan los últimos datos buenos */ }
     };
-    json(K_DATOS).then((x) => usar(leerDatos(x))).then(bajar);
+    json(K_DATOS).then((x) => { usar(leerDatos(x)); setLeidos(true); }).then(bajar);
     const s = AppState.addEventListener('change', (e) => { if (e === 'active') bajar(); });
     return () => s.remove();
   }, [usar]);
-  return datos;
+  return { datos, leidos };
 }
 export function usePrefs() {
   const [prefs, setPrefs] = useState<Prefs | null>(null);
