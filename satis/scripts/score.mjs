@@ -29,7 +29,7 @@ nota('B5', 3, /^ok \d+ - B5 /m.test(logica.s) && !d('D5').length && !d('ADS').le
 for (const [id, p] of [['C1', 6], ['C2', 5], ['C3', 4]]) nota(id, p, !s.f[id].length, s.f[id]);
 for (const [id, p] of [['D1', 4], ['D2', 4], ['D3', 4], ['D4', 2], ['D5', 6]]) nota(id, p, !d(id).length && (id !== 'D3' || (textos.s.trim() === '[]' && cabe.ok)), [...new Set(d(id)), ...(id === 'D3' && !cabe.ok ? [cabe.s] : [])].join(' | '));
 // Atractivo, tiempo dentro de la app y «ajá» (pedido el 23/12). Medido con las 34 personas y con la app real.
-const lento = Math.min(...GENTE.map((g) => g.ppm)), vis = e2e[0].medidas ?? {}, palabras = vis['01-bienvenida']?.[0] ?? 999, seg = (palabras / lento) * 60 + 2;
+const lento = Math.min(...GENTE.map((g) => g.ppm)), vis = e2e[0].medidas ?? {}, palabras = (vis['01-bienvenida']?.[0] ?? 999) + (vis['01-juego']?.[0] ?? 999), seg = (palabras / lento) * 60 + 2;
 nota('M1', 4, seg <= 30, `${seg.toFixed(0)} s para quien lee ${lento} palabras por minuto`);
 for (const [id, p] of [['M2', 3], ['M3', 3], ['T1', 4], ['T2', 3]]) nota(id, p, !s.f[id].length, s.f[id]);
 nota('T3', 3, !d('T3').length, d('T3')); for (const [id, p] of [['H1', 4], ['H2', 4]]) nota(id, p, !s.f[id].length, s.f[id]); nota('H3', 2, !d('H3').length, d('H3'));

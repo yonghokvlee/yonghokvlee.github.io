@@ -1,7 +1,10 @@
 appId: com.yonghokvlee.satis
 ---
 - launchApp: { clearState: true }
-- extendedWaitUntil: { visible: { id: "maya-7" }, timeout: 60000 }
+- extendedWaitUntil: { visible: { id: "ver-como" }, timeout: 60000 }
+- takeScreenshot: 0-presentacion
+- tapOn: { id: "ver-como" }
+- extendedWaitUntil: { visible: { id: "maya-7" }, timeout: 20000 }
 - takeScreenshot: 1-portada
 - tapOn: { id: "maya-7" }
 - tapOn: { id: "a-carrera" }

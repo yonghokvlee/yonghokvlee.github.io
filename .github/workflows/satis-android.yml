@@ -7,7 +7,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 concurrency:
   group: satis-android-${{ github.ref }}
   cancel-in-progress: true
@@ -38,14 +37,6 @@ jobs:
           java -jar /tmp/bt.jar get-size total --apks=/tmp/s.apks --dimensions=ABI
       - uses: actions/upload-artifact@v4
         with: { name: satis-aab, path: satis/android/app/build/outputs/bundle/release/app-release.aab }
-      # Comparación de una sola vez con el paquete anterior, sin código reducido.
-      - name: Medir el paquete anterior
-        continue-on-error: true
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          gh run download 51406716838 -n satis-aab -D /tmp/antes
-          java -jar /tmp/bt.jar build-apks --bundle=/tmp/antes/app-release.aab --output=/tmp/a.apks
-          java -jar /tmp/bt.jar get-size total --apks=/tmp/a.apks --dimensions=ABI
   emulador:
     runs-on: ubuntu-latest
     timeout-minutes: 60
