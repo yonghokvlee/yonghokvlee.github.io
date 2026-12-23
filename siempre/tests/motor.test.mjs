@@ -3,7 +3,7 @@ import * as M from '../src/motor.js'; import { T, CUENTOS } from '../src/textos.
 import { jugarDia } from '../scripts/simular.mjs'; import { PERSONAS } from '../scripts/personas.mjs';
 const claves = (o, p = '') => Object.entries(o).flatMap(([k, v]) => v && typeof v === 'object' && !Array.isArray(v) ? claves(v, p + k + '.') : [p + k]).sort();
 test('los tres idiomas tienen los mismos textos', () => { assert.deepEqual(claves(T.en), claves(T.es)); assert.deepEqual(claves(T.ko), claves(T.es)); for (const d in DIAS) assert.ok(T.es.dias[d], d); for (const m of MEJORAS) assert.ok(T.es.mejoras[m.id], m.id); for (const k in PISTAS) assert.ok(T.es.pistas[k], k); });
-test('cada vecino tiene cuento, recuerdo y nombre', () => { for (const v in VECINOS) { assert.equal(CUENTOS[v].length, 3); CUENTOS[v].forEach(c => assert.equal(c.length, 2)); assert.ok(RECUERDOS[v]); assert.ok(T.ko.n[v]); } });
+test('cada vecino tiene cuento, recuerdo y nombre', () => { for (const v in VECINOS) { for (const l of ['es', 'en', 'ko']) assert.equal(CUENTOS[v][l].length, 4); assert.ok(RECUERDOS[v]); assert.ok(T.ko.n[v]); } });
 test('fechas de verdad', () => { const f = (...a) => diaReal(new Date(...a)); assert.equal(f(2026, 11, 24), 'nochebuena'); assert.equal(f(2027, 2, 26), 'santa'); assert.equal(f(2027, 2, 28), 'santa'); assert.notEqual(f(2027, 2, 29), 'santa'); assert.equal(f(2027, 1, 28), 'quincena'); });
 test('los días seguidos perdonan uno por semana', () => { const p = M.partidaNueva(1), d = n => M.marcarFecha(p, new Date(2027, 0, n)); d(1); d(2); d(4); assert.equal(p.seguidos, 3); d(6); assert.equal(p.seguidos, 1); });
 test('60 turnos con las 36 personas: termina, sin números raros y solo piden lo que se vende', () => {

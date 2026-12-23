@@ -1,7 +1,7 @@
 // Arma dist/index.html: un solo archivo con todo adentro (dibujos, letras y código).
 import fs from 'node:fs'; import esbuild from 'esbuild'; import { execFileSync } from 'node:child_process';
 const D = new URL('../', import.meta.url).pathname, b64 = f => fs.readFileSync(f).toString('base64'); fs.mkdirSync(D + 'dist', { recursive: true });
-const { T } = await import(D + 'src/textos.js'); const ko = [...new Set(JSON.stringify(T.ko) + '늘먹던걸로한일째0123456789Q+/ '+JSON.stringify((await import(D + 'src/textos.js')).CUENTOS)+JSON.stringify((await import(D + 'src/textos.js')).MAS_CUENTOS))].join('');
+const { T, CUENTOS } = await import(D + 'src/textos.js'); const ko = [...new Set(JSON.stringify(T.ko) + '늘먹던걸로한일째0123456789Q+/ ' + JSON.stringify(CUENTOS))].join('');
 const fnt = (pk, f) => D + `node_modules/@fontsource/${pk}/files/${f}.woff2`;
 fs.writeFileSync(D + 'dist/ko.txt', ko); execFileSync('pyftsubset', [fnt('do-hyeon', 'do-hyeon-korean-400-normal'), '--text-file=' + D + 'dist/ko.txt', '--flavor=woff2', '--output-file=' + D + 'dist/ko.woff2']);
 // dist/ = para la app: solo lo que se ve primero carga primero. dist-uno/ = todo en un archivo, para compartir.

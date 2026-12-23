@@ -1,4 +1,4 @@
-import { T, CUENTOS, MAS_CUENTOS } from './textos.js';
+import { T, CUENTOS } from './textos.js';
 import { COSAS, FILAS, VECINOS, MEJORAS, RECUERDOS, diaReal } from './datos.js';
 import { Turno, partidaNueva, enVenta, costoSurtir, surtir, siguientes, comprar, tipoDia, gusto, estrellas, esPrimero, clave, giroDia, retoDia } from './motor.js';
 import * as S from './sonido.js';
@@ -98,7 +98,7 @@ function empezar() {
 function paso(a) { if (!turno) return; const dt = Math.min(.1, (a - ult) / 1000) * vel; ult = a; turno.tic(dt); for (const c of turno.v) if (c) { const b = nodos.get(c.id)?.querySelector('.pa i'); if (b) b.style.transform = `scaleX(${Math.max(0, c.queda / c.max)})`; } if (!turno.fin) requestAnimationFrame(paso); }
 async function cierre(r) {
   turno = null; modo = 'cierre'; $('#est').classList.remove('oscuro'); $('#hud').style.opacity = 0; $('.pista')?.remove();
-  const e = r.estrellas.find(x => x[1] === 1) || r.estrellas.find(x => x[1] !== 4), li = ['es', 'en', 'ko'].indexOf(idi), cu = e && { 1: () => CUENTOS[e[0]][li][0], 2: () => MAS_CUENTOS[e[0]][li][0], 3: () => CUENTOS[e[0]][li][1], 5: () => MAS_CUENTOS[e[0]][li][1] }[e[1]](), man = new Date(Date.now() + 864e5), otras = r.estrellas.filter(x => x !== e);
+  const e = r.estrellas.find(x => x[1] === 1) || r.estrellas.find(x => x[1] !== 4), cu = e && CUENTOS[e[0]][idi][[1, 2, 3, 5].indexOf(e[1])], man = new Date(Date.now() + 864e5), otras = r.estrellas.filter(x => x !== e);
   per.innerHTML = `<h2 class="rot">${r.idos === 0 && r.errores === 0 ? t.gracias : t.cerrado}</h2><div class="num"><div><b class="rot" data-n="${r.ventas + r.propinas}">Q0</b>${t.ventas}</div><div><b class="rot">${r.deMemoria}</b>${t.memoria}</div><div><b class="rot">${r.mejorRacha}</b>${t.racha}</div></div>${r.reto?.ok ? `<p><span class="dob ok">${t.logrado} +Q${r.reto.pr}</span></p>` : ''}`
     + (e ? `<div class="cto"><span class="c"><img src="${img(`g-${e[0]}-feliz`)}" alt=""></span><p><b>${t.n[e[0]]}</b> <i class="est">${'★'.repeat(e[1])}</i><br>${cu}</p>${e[1] === 1 ? `<img class="reg" src="${img('r-' + RECUERDOS[e[0]])}" alt="${t.regalo}">` : ''}</div>` : '')
     + (!e && otras.length ? `<div class="sello">${otras.slice(0, 6).map(([v, n]) => `<span class="c"><img src="${img(`g-${v}-feliz`)}" alt="${t.n[v]} ${n}"></span>`).join('')}</div>` : '')
