@@ -1,0 +1,19 @@
+{
+  "name": "leo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/contenido.mjs && node tests/motor.mjs",
+    "sim": "node tests/sim.mjs",
+    "ui": "node tests/pantalla.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/local-notifications": "9.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}

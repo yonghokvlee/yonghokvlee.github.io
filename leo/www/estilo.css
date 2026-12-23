@@ -1,0 +1,58 @@
+/* Ya Leo es una cartilla impresa a dos tintas: añil (#22317A) y maíz (#F4B71E) sobre papel.
+   La segunda tinta marca lo que importa: la sílaba par, lo que se toca, lo ya leído. Sin sombras ni degradados. */
+@font-face { font-family: Leer; src: url(fonts/abeezee-latin-400-normal.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: Menu; src: url(fonts/gabarito-latin-wght-normal.woff2) format("woff2"); font-weight: 400 900; font-display: block; }
+:root { --papel: #F7F8F3; --anil: #22317A; --maiz: #F4B71E; --claro: #FCE9B4; --linea: #C9CEDF; --suave: #55608F; }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html { background: var(--papel); color: var(--anil); font: 500 18px/1.35 Menu, system-ui, sans-serif; -webkit-text-size-adjust: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+#app { max-width: 480px; margin: 0 auto; }
+main { min-height: 100dvh; padding: calc(14px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 0; }
+button:focus-visible { outline: 3px solid var(--maiz); outline-offset: 3px; }
+h1 { font-size: 28px; line-height: 1.1; font-weight: 700; } h2 { font-size: 18px; font-weight: 700; }
+[lang=es] b, .palabra, .oracion, .letras, .renglon span, .hoyleyo span, .ficha { font-family: Leer, sans-serif; font-weight: 400; }
+.dib { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+/* sílabas: la par lleva la tinta maíz detrás, como marcada con crayón */
+.c0, .c1 { padding: 0 .03em; } .c1 { background: linear-gradient(var(--maiz), var(--maiz)) 0 58% / 100% 62% no-repeat; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; }
+.icono { width: 48px; height: 48px; flex: none; display: grid; place-items: center; position: relative; } header > .icono:first-child { margin-left: -10px; } header > .icono:last-child { margin-right: -10px; }
+.icono svg { width: 30px; } .icono .dib { width: 42px; height: 42px; }
+.icono i { position: absolute; right: -2px; top: 0; min-width: 22px; padding: 0 5px; background: var(--maiz); font: 700 14px/21px Menu, sans-serif; text-align: center; }
+.gran { min-height: 64px; background: var(--anil); color: var(--papel); font-size: 23px; font-weight: 700; padding: 8px 22px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; border: 3px solid var(--anil); }
+.gran:active { background: var(--maiz); color: var(--anil); } .gran:disabled { background: none; border-color: var(--linea); color: var(--suave); } .gran svg { width: 28px; }
+.gran.hueco { background: none; color: var(--anil); } .gran.hueco:active { background: var(--maiz); }
+.pie { margin-top: auto; display: flex; flex-direction: column; gap: 12px; } .lema { color: var(--suave); text-wrap: balance; }
+.chip { min-height: 48px; padding: 6px 14px; border: 2px solid var(--linea); font-weight: 600; font-size: 16px; } .chip.si { background: var(--anil); border-color: var(--anil); color: var(--papel); }
+.idiomas { display: flex; gap: 22px; } .idiomas .chip { border: 0; padding: 0; min-width: 44px; color: var(--suave); } .idiomas .chip.si { background: linear-gradient(var(--maiz), var(--maiz)) 0 78% / 100% 5px no-repeat; color: var(--anil); }
+.marca { margin: auto 0; } .marca .pollo { width: 168px; height: 168px; margin-left: -14px; } .marca h1 { font: 400 clamp(76px, 26vw, 116px)/1.05 Leer, sans-serif; letter-spacing: -.02em; margin-left: -4px; } .marca h1 b + b { margin-left: .22em; } .marca .lema { font-size: 20px; margin-top: 6px; } .inicio h2 { font-size: 21px; }
+.semana { flex: 1; min-width: 0; display: flex; justify-content: center; gap: 2px; } .semana span { flex: 0 1 30px; min-width: 0; height: 30px; display: grid; place-items: center; font: 600 14px/1 Menu, sans-serif; color: var(--suave); } .semana .si { background: var(--maiz); color: var(--anil); } .semana .hoy { border-bottom: 3px solid var(--anil); color: var(--anil); }
+.hoy > .dib { width: 46%; height: auto; aspect-ratio: 1; } section.hoy { display: flex; align-items: center; justify-content: space-between; min-height: 230px; border-bottom: 3px solid var(--anil); }
+.letrota { text-align: center; } .letrota b { font-size: clamp(130px, 46vw, 210px); line-height: 1; display: block; } .hoy .letrota { flex: 1; margin-top: -18px; }
+.hoy .letrota b { font-size: clamp(96px, 37vw, 172px); }
+.pasos { display: flex; gap: 6px; } .pasos span { flex: 1; height: 8px; background: var(--linea); } .pasos .si { background: var(--anil); } .pasos .aqui { background: var(--maiz); }
+.leer { min-height: 76px; font-size: 29px; } .sub { color: var(--suave); font-size: 16px; font-weight: 600; margin-top: 10px; }
+.letras { display: grid; grid-template-columns: repeat(6, 1fr); border: solid var(--linea); border-width: 2px 0 0 2px; } .letras button { height: 54px; font-size: 25px; border: solid var(--linea); border-width: 0 2px 2px 0; } .letras .si { background: var(--claro); } .letras .aqui { background: var(--maiz); }
+.barra { flex: 1; height: 10px; background: var(--linea); } .barra span { display: block; height: 100%; background: var(--anil); transition: width .3s; }
+.lec .pide { font-size: 21px; font-weight: 700; } .zona { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 14px; }
+.conoce .letrota b { font-size: clamp(110px, 38vw, 170px); }
+.fichas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; } .n4.fichas { max-width: 260px; } .conoce .fichas { max-width: 340px; }
+.ficha { min-width: 100px; height: 92px; padding: 0 12px 6px; border: 3px solid var(--anil); font-size: 46px; } .ficha:active, .ficha.ya { background: var(--maiz); } .ficha:disabled { opacity: .22; }
+.arma .ficha { min-width: 84px; height: 78px; font-size: 38px; }
+.altavoz { width: 148px; height: 148px; background: var(--anil); color: var(--papel); display: grid; place-items: center; border-radius: 50%; } .altavoz:active { background: var(--maiz); color: var(--anil); } .altavoz svg { width: 78px; }
+.foto { width: 158px; height: 158px; padding: 14px; border: 3px solid var(--anil); } .foto:active { background: var(--claro); } .foto.no { opacity: .22; }
+.arma .zona > .foto { border: 0; padding: 0; } .fotos { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; } .fotos.n3 { width: 100%; flex-wrap: nowrap; } .fotos.n3 .foto { flex: 1 1 0; min-width: 0; max-width: 130px; height: auto; aspect-ratio: .9; padding: 8px; } .fotos.n4 .foto { width: 134px; height: 134px; }
+.huecos { display: flex; gap: 8px; } .huecos span { min-width: 72px; height: 72px; border-bottom: 4px solid var(--linea); font-size: 46px; line-height: 64px; text-align: center; } .huecos .aqui { border-color: var(--maiz); } .huecos .si { border-color: var(--anil); } .huecos b { display: inline-block; line-height: 1.25; }
+.palabra { width: 100%; padding: 8px 0; display: flex; justify-content: center; font-size: clamp(50px, 18vw, 84px); line-height: 1.3; } .palabra button { font-family: Leer, sans-serif; min-width: 44px; padding: 0 .02em; } .palabra.larga { font-size: clamp(36px, 12.500vw, 60px); } .ayuda { color: var(--suave); font-size: 16px; margin-top: -8px; }
+.oracion { width: 100%; font-size: clamp(32px, 10vw, 44px); line-height: 1.4; text-wrap: balance; text-align: center; } .oirf { width: 56px; height: 56px; display: grid; place-items: center; margin-top: -8px; } .oirf svg { width: 34px; }
+.trazo { width: min(100%, 48vh); touch-action: none; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; } .trazo .r1 { stroke: var(--anil); stroke-width: .8; } .trazo .r2 { stroke: var(--linea); stroke-width: .7; stroke-dasharray: 2.500 2.500; stroke-linecap: butt; } .trazo .molde { stroke: #E1E4ED; stroke-width: 13; } .trazo .guia { stroke: var(--maiz); stroke-width: 1.4; stroke-dasharray: .1 4; } .trazo .tinta { stroke: var(--anil); stroke-width: 11; } .trazo .punto { fill: var(--maiz); stroke: var(--anil); stroke-width: 1.2; } .trazo .num { fill: var(--anil); font: 700 7.500px Menu; text-anchor: middle; pointer-events: none; } .trazo.lista { animation: brinca .4s; }
+.bien .palabra, .bien .oracion, .bien .huecos, .bien .fichas { animation: brinca .4s; } .mal { animation: tiembla .35s; }
+@keyframes brinca { 40% { transform: scale(1.05); } } @keyframes tiembla { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.fin .pollo { width: 150px; height: 150px; margin: 12px 0 0 -12px; } .fin h1 { font-size: 38px; }
+.hoyleyo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 10px; } .hoyleyo button { min-width: 0; } .hoyleyo .dib { height: 74px; } .hoyleyo span { font-size: clamp(16px, 5.300vw, 24px); line-height: 1.3; display: block; margin-top: 6px; }
+.manana, .ofrece { border-top: 3px solid var(--anil); padding-top: 14px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-weight: 700; } .manana b { font-size: 50px; line-height: 1; } .manana .dib { width: 62px; height: 62px; } .tapado { filter: brightness(0) opacity(.16); } .ofrece p { width: 100%; }
+.libro section { display: flex; flex-direction: column; gap: 12px; padding: 14px 0 10px; border-top: 3px solid var(--anil); } .libro section h2 b { font-size: 44px; line-height: 1; } .renglon { display: flex; align-items: center; gap: 14px; text-align: left; min-height: 60px; border-top: 2px solid var(--linea); padding-top: 10px; font-size: 22px; } .renglon .dib { width: 46px; height: 46px; flex: none; } .vacio { margin: auto; color: var(--suave); font-size: 20px; max-width: 280px; }
+.libro header, .adulto header { justify-content: flex-start; } .ficheta .letrota { margin: auto 0; } .ficheta .gran b { font-size: 32px; line-height: 1; }
+dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; } dl div { border-top: 3px solid var(--anil); padding-top: 8px; } dt { font-size: 34px; font-weight: 700; line-height: 1.1; } dd { margin: 4px 0 0; font-size: 15px; line-height: 1.2; color: var(--suave); }
+.adulto h2 { margin-top: 12px; } .adulto ul { padding: 0; list-style: none; display: grid; gap: 8px; } .adulto li { padding-left: 16px; background: linear-gradient(var(--maiz), var(--maiz)) 0 .2em / 5px 1em no-repeat; } .fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .fila p { width: 100%; } .fila.centro { flex-wrap: nowrap; } .chip.letra { font: 400 26px Leer, sans-serif; min-width: 54px; } .adulto .idiomas { display: flex; } .aparte { margin-top: 14px; padding-top: 18px; border-top: 2px solid var(--linea); } .cara { width: 58px; height: 58px; padding: 6px; border-bottom: 4px solid transparent; } .cara.si { border-color: var(--anil); } .nota { color: var(--suave); font-size: 15px; }
+@media (max-height: 680px) { main { gap: 12px; } section.hoy { min-height: 180px; } .hoy .letrota b, .letrota b, .conoce .letrota b { font-size: 104px; } .altavoz { width: 108px; height: 108px; } .altavoz svg { width: 58px; } .foto { width: 124px; height: 124px; } .fotos.n4 .foto { width: 116px; height: 116px; } .ficha { height: 78px; } .arma .ficha { height: 66px; } .marca .pollo { width: 104px; height: 104px; } .oracion { font-size: 30px; } .zona { gap: 8px; } .trazo { width: min(100%, 44vh); } .huecos span { height: 60px; font-size: 38px; line-height: 54px; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

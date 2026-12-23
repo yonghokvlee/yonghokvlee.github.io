@@ -1,0 +1,115 @@
+import { UNIDADES, PRESENTA, VOZ, TRAZA } from "./datos.js"; import * as M from "./motor.js"; import { T } from "./i18n.js"; import { di, calla, tono } from "./voz.js"; import { montar } from "./trazos.js"; import * as avisos from "./avisos.js";
+const $ = s => document.querySelector(s), app = $("#app"), CL = "leo.v1";
+const cp = e => [...e].map(c => c.codePointAt(0).toString(16)).join("-");
+const dib = (e, c = "") => `<img class="dib ${c}" src="${globalThis.LEO_IMG ? "data:image/webp;base64," + globalThis.LEO_IMG[cp(e)] : `img/${cp(e)}.webp`}" alt="" draggable="false">`;
+const CARAS = ["🐥", "🐱", "🦊", "🐰", "🐸", "🦁"];
+const f = t => "f:" + t, hoy = () => M.hoyN(globalThis.LEO_AHORA?.() ?? Date.now());
+const col = ss => ss.map((s, i) => `<b class="c${i % 2}">${s}</b>`).join("");
+
+let D = leer(); function leer() { try { const d = JSON.parse(localStorage[CL]); if (d?.ninos?.length) return d; } catch { /* primera vez o dato roto */ } const l = (navigator.language || "es").slice(0, 2); return { idioma: T[l] ? l : "es", quien: 0, ninos: [], aviso: null, ofrecido: false }; }
+const guarda = () => { try { localStorage[CL] = JSON.stringify(D); } catch { /* memoria llena */ } };
+const S = () => D.ninos[D.quien]?.s, t = k => T[D.idioma][k];
+let P = { v: D.ninos.length ? "casa" : "inicio" }, L = null;
+const ir = (v, x = {}) => { calla(); P = { v, ...x }; pinta(); scrollTo(0, 0); };
+
+const V = {
+  inicio: () => `<main class="inicio"><div class="idiomas">${idiomas()}</div>
+    <div class="marca">${dib("🐥", "pollo")}<h1 lang="es">${col(["ya", "leo"])}</h1><p class="lema">${t("lema")}</p></div>
+    <div class="pie"><h2>${t("saber")}</h2><button class="gran" data-a="empieza">${t("cero")}</button><button class="gran hueco" data-a="sondeo">${t("algunas")}</button></div></main>`,
+  casa: () => { const s = S(), fin = M.termino(s), U = UNIDADES[Math.min(s.u, UNIDADES.length - 1)], sem = M.semana(s, hoy()), n = M.lecciones(Math.min(s.u, UNIDADES.length - 1));
+    return `<main class="casa"><header><button class="icono" data-a="adulto" aria-label="${t("adulto")}">${D.ninos.length > 1 ? dib(CARAS[D.ninos[D.quien].c]) : AJUSTES}</button><div class="semana" aria-label="${s.dias.length} ${t("dias")}">${sem.map((d, i) => `<span class="${d.si ? "si" : ""} ${d.hoy ? "hoy" : ""}">${t("lunes")[i]}</span>`).join("")}</div><button class="icono" data-a="libro" aria-label="${t("libro")}">${LIBRO}${s.leidas.length ? `<i>${s.leidas.length}</i>` : ""}</button></header>
+    <section class="hoy">${dib(muestra(U, s.l).e)}<div class="letrota" lang="es"><b>${fin ? "a–z" : U.muestra}</b></div></section>
+    ${fin ? `<p class="lema">${t("completo")}</p>` : `<div class="pasos">${Array.from({ length: n }, (_, i) => `<span class="${i < s.l ? "si" : i === s.l ? "aqui" : ""}"></span>`).join("")}</div>`}
+    <button class="gran leer" data-a="leer">${t("leer")}</button>
+    <h2 class="sub">${t("todas")}</h2><div class="letras" lang="es">${UNIDADES.map((u, i) => `<button data-a="ver:${i}" class="${i < s.u ? "si" : i === s.u ? "aqui" : ""}">${u.muestra}</button>`).join("")}</div></main>`; },
+  letra: () => { const U = UNIDADES[P.i]; return `<main class="ficheta">${cab("")}<div class="letrota" lang="es"><b>${U.muestra}</b></div><div class="hoyleyo" lang="es">${[0, 1, 2].map(i => tarjeta(muestra(U, i))).join("")}</div><div class="pie"><button class="gran" data-a="letra:${P.i}">${t("leer")}</button><div class="fila centro" lang="es">${[...new Set(TRAZA[U.id])].map(l => `<button class="gran hueco" data-a="escribe:${l}">${LAPIZ}<b>${l}</b></button>`).join("")}</div></div></main>`; },
+  leccion: () => { const e = L.ej[L.i]; return `<main class="lec ${e.tipo}"><header><button class="icono" data-a="cerrar" aria-label="${t("volver")}">${EQUIS}</button><div class="barra"><span style="width:${100 * L.i / L.ej.length}%"></span></div></header><p class="pide">${t(e.tipo)}</p><div class="zona" lang="es">${EJ[e.tipo](e)}</div></main>`; },
+  fin: () => { const s = S(), n = L.nuevas, sig = !M.termino(s) && UNIDADES[s.u], p = sig && sig.palabras[(s.l * 2 + 1) % sig.palabras.length];
+    return `<main class="fin"><div class="fiesta">${dib("🐥", "pollo")}</div><h1>${n.length ? t("leiste") : t("listo")}</h1>${n.length ? `<div class="hoyleyo" lang="es">${n.slice(0, 6).map(tarjeta).join("")}</div>` : ""}
+    ${!D.ofrecido && avisos.puede() ? `<div class="ofrece"><p>${t("avisoP")}</p><button class="chip si" data-a="aviso:18">${t("avisoSi")}</button><button class="chip" data-a="aviso:no">${t("avisoNo")}</button></div>` : sig && !L.libre ? `<div class="manana"><span>${L.res === "repite" ? t("repite") : t("manana")}</span><span lang="es"><b>${sig.muestra}</b></span>${dib(p.e, "tapado")}</div>` : ""}
+    <div class="pie"><button class="gran" data-a="casa">${t("listo")}</button><button class="gran hueco" data-a="otra">${t("otra")}</button></div></main>`; },
+  libro: () => { const s = S(), tiene = new Set(s.leidas), pag = UNIDADES.map(u => ({ u, w: u.palabras.filter(p => tiene.has(p.t)), fr: u.frases.filter(x => tiene.has(x.t)) })).filter(x => x.w.length || x.fr.length).reverse();
+    return `<main class="libro">${cab(t("libro"))}${pag.length ? pag.map(x => `<section lang="es"><h2><b>${x.u.muestra}</b></h2><div class="hoyleyo">${x.w.map(tarjeta).join("")}</div>${x.fr.map(q => `<button class="renglon" data-a="dice:f:${q.t}">${dib(q.e)}<span>${q.t}</span></button>`).join("")}</section>`).join("") : `<p class="vacio">${t("vacio")}</p>`}</main>`; },
+  adulto: () => { const s = S(), fl = UNIDADES.slice(0, s.u + 1).map(u => ({ u, n: u.palabras.filter(p => s.m["w:" + p.t]?.f === 0).length })).filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 3);
+    return `<main class="adulto">${cab(t("adulto"))}
+    <dl><div><dt>${s.leidas.filter(x => !x.includes(" ")).length}</dt><dd>${t("palabras")}</dd></div><div><dt>${Math.min(s.u, UNIDADES.length)}/${UNIDADES.length}</dt><dd>${t("letras")}</dd></div><div><dt>${s.dias.length}</dt><dd>${t("dias")}</dd></div></dl>
+    ${fl.length ? `<h2>${t("flojas")}</h2><div class="fila" lang="es">${fl.map(x => `<button class="chip letra" data-a="letra:${M.IDX[x.u.id]}">${x.u.muestra}</button>`).join("")}</div>` : ""}
+    <h2>${t("consejo")}</h2><ul>${t("consejos").map(c => `<li>${c}</li>`).join("")}</ul>
+    ${avisos.puede() ? `<h2>${t("aviso")}</h2><div class="fila">${[null, 7, 15, 18, 20].map(h => `<button class="chip ${D.aviso === h ? "si" : ""}" data-a="aviso:${h ?? "off"}">${h === null ? t("apagado") : `${h}:00`}</button>`).join("")}</div>` : ""}
+    <h2>${t("ninos")}</h2><div class="fila">${D.ninos.map((n, i) => `<button class="cara ${i === D.quien ? "si" : ""}" data-a="quien:${i}" aria-label="${i + 1}">${dib(CARAS[n.c])}</button>`).join("")}${D.ninos.length < CARAS.length ? `<button class="chip" data-a="nino">${t("otro")}</button>` : ""}</div>
+    <h2>${t("idioma")}</h2><div class="fila idiomas">${idiomas()}</div>
+    <div class="fila aparte">${P.borra ? `<p>${t("seguro")}</p><button class="chip" data-a="borrar:si">${t("si")}</button><button class="chip si" data-a="adulto">${t("no")}</button>` : `<button class="chip" data-a="sondeo">${t("ubicar")}</button><button class="chip" data-a="borrar">${t("borrar")}</button>`}</div>
+    <p class="nota">${t("orden")} ${t("privado")}</p></main>`; }
+};
+const idiomas = () => Object.entries({ es: "Español", en: "English", ko: "한국어" }).map(([k, n]) => `<button data-a="idioma:${k}" class="chip ${D.idioma === k ? "si" : ""}">${n}</button>`).join("");
+// Primero las palabras que empiezan con la letra de la unidad.
+const muestra = (U, i) => { const l = [...U.palabras].sort((a, b) => b.t.startsWith(U.muestra) - a.t.startsWith(U.muestra)); return l[i % l.length]; };
+const tarjeta = p => `<button data-a="dice:w:${p.t}">${dib(p.e)}<span>${col(p.s)}</span></button>`;
+const cab = x => `<header><button class="icono" data-a="casa" aria-label="${t("volver")}">${ATRAS}</button><h1>${x}</h1></header>`;
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square">${d}</svg>`;
+const EQUIS = svg('<path d="M6 6l12 12M18 6L6 18"/>'), ATRAS = svg('<path d="M14.500 5l-7 7 7 7"/>'), LAPIZ = svg('<path d="M5 19l1-4L16 5l3 3L9 18z"/>'), LIBRO = svg('<path d="M12 6.500v13M12 6.500C10 5 7 4.500 3.500 4.500v13C7 17.500 10 18 12 19.500c2-1.500 5-2 8.500-2v-13C17 4.500 14 5 12 6.500z"/>'), AJUSTES = svg('<path d="M4 7.500h8M18 7.500h2M4 16.500h2M12 16.500h8"/><path d="M12.500 5h5v5h-5zM6.500 14h5v5h-5z"/>'), OIR = svg('<path d="M4 9.500v5h3.500L12 18.500V5.500L7.500 9.500z" fill="currentColor"/><path d="M15.500 9.200a4.500 4.500 0 0 1 0 5.600M18.300 6.500a8 8 0 0 1 0 11"/>');
+
+const EJ = {
+  conoce: e => `<div class="letrota"><b>${UNIDADES[M.IDX[e.u]].muestra}</b></div><div class="fichas">${e.sil.map((s, i) => `<button class="ficha ${L.oidas.has(s) ? "ya" : ""}" data-a="sil:${s}"><b>${s}</b></button>`).join("")}</div><button class="gran" data-a="sigue" ${L.oidas.size >= Math.min(3, e.sil.length) ? "" : "disabled"}>${t("sigue")}</button>`,
+  oye: e => `<button class="altavoz" data-a="repite" aria-label="${t("oye")}">${OIR}</button><div class="fichas n${e.op.length}">${e.op.map(o => `<button class="ficha ${L.malas.has(o) ? "no" : ""}" data-a="op:${o}" ${L.malas.has(o) ? "disabled" : ""}><b>${o}</b></button>`).join("")}</div>`,
+  arma: e => `<button class="foto" data-a="repite">${dib(e.p.e)}</button><div class="huecos">${e.p.s.map((s, i) => `<span class="${i < L.puestas.length ? "si" : i === L.puestas.length ? "aqui" : ""}">${i < L.puestas.length ? `<b class="c${i % 2}">${s}</b>` : ""}</span>`).join("")}</div><div class="fichas n${e.op.length}">${e.op.map((o, i) => `<button class="ficha" data-a="pon:${i}" ${L.usadas.has(i) ? "disabled" : ""}><b>${o}</b></button>`).join("")}</div>`,
+  traza: () => `<svg class="trazo" aria-label="${t("traza")}"></svg>`,
+  lee: e => `<div class="palabra ${e.p.t.length > 8 ? "larga" : ""}">${e.p.s.map((s, i) => `<button data-a="sil:${s}" class="c${i % 2}">${s}</button>`).join("")}</div><p class="ayuda">${t("ayuda")}</p><div class="fotos n${e.op.length}">${fotos(e)}</div>`,
+  frase: e => `<div class="oracion">${e.f.t}</div><button class="oirf" data-a="ayudaf" aria-label="${t("conoce")}">${OIR}</button><div class="fotos n${e.op.length}">${fotos(e)}</div>`
+};
+const fotos = e => e.op.map((o, i) => `<button class="foto ${L.malas.has(o) ? "no" : ""}" data-a="foto:${i}" ${L.malas.has(o) ? "disabled" : ""}>${dib(o)}</button>`).join("");
+
+function pinta() { document.documentElement.lang = D.idioma; app.innerHTML = V[P.v](); if (P.v === "leccion" && L.ej[L.i].tipo === "traza") { const e = L.ej[L.i], x = L; montar(app.querySelector(".trazo"), e.r, async () => { tono(true); await di(500); if (L === x && L.ej[L.i] === e) siguiente(); }); } }
+function empieza(pos) { L = { ...(pos?.escribe ? M.escribe(pos.escribe) : M.leccion(S(), hoy(), pos)), i: 0, buenas: 0, preg: 0, nuevas: [], ini: Date.now() }; prepara(); P = { v: "leccion", de: P.i }; pinta(); scrollTo(0, 0); presenta(L.i === 0); }
+function prepara() { Object.assign(L, { malas: new Set(), usadas: new Set(), puestas: [], oidas: new Set(), fallo: false, ayuda: false, cerrado: false }); }
+function presenta(primera) {
+  const e = L.ej[L.i], k = L.ej[L.i - 1]?.tipo === e.tipo ? [] : null; // la consigna solo se dice cuando cambia
+  if (e.tipo === "conoce") return di(...(primera && !S().n ? [f(VOZ.hola)] : []), f(PRESENTA[e.u]), f(VOZ.toca));
+  if (e.tipo === "traza") return di(f(VOZ.traza));
+  if (e.tipo === "oye") return di(...(k || [f(VOZ.oye)]), "s:" + e.r);
+  if (e.tipo === "arma") return di(...(k || [f(VOZ.arma)]), "w:" + e.p.t);
+  if (!k) di(f(e.tipo === "lee" ? VOZ.lee : VOZ.frase));
+}
+let bravo = 0;
+async function acierta(e) {
+  if (L.cerrado) return; L.cerrado = true; const bien = !L.fallo, s = S(), lec = L;
+  if (!e.otra) { L.preg++; if (bien) L.buenas++; M.anota(s, e, bien, hoy(), L.ayuda); if (!bien && L.ej.length < 24) L.ej.push({ ...e, otra: true, op: [...e.op].reverse() }); } // lo que costó vuelve al final
+  if (e.tipo === "lee" && bien && !L.ayuda && !L.nuevas.some(x => x.t === e.p.t)) L.nuevas.push(e.p);
+  guarda(); tono(true); app.querySelector(".zona").classList.add("bien");
+  const dice = e.tipo === "oye" ? ["s:" + e.r] : e.p ? ["w:" + e.p.t] : [f(e.f.t)], primeraVez = e.tipo === "lee" && bien && !L.ayuda && s.leidas.length === 1;
+  const premio = primeraVez ? [f(VOZ.tu)] : bien && ++bravo % 4 === 0 ? [f([VOZ.bien1, VOZ.bien2, VOZ.bien3][bravo / 4 % 3])] : [];
+  await di(80, ...dice, ...premio, 250); if (L !== lec || P.v !== "leccion") return; siguiente();
+}
+function falla(e, dicho) { L.fallo = true; tono(false); pinta(); app.querySelector(".zona").classList.add("mal"); di(150, ...dicho); }
+function siguiente() {
+  if (++L.i < L.ej.length) { prepara(); pinta(); presenta(); return; }
+  if (L.solo) return ir("letra", { i: P.de ?? 0 });
+  L.res = M.cierra(S(), L, L.buenas, L.preg, hoy()); guarda(); avisos.programa(D, t, siguienteLetra()); ir("fin"); di(f(VOZ.fin));
+}
+const siguienteLetra = () => M.termino(S()) ? "⭐" : UNIDADES[S().u].muestra;
+function sondear(i) { const x = M.sondeo(i); L = { sondeo: i, ej: [x.ej], i: 0, buenas: 0, preg: 0, nuevas: [] }; prepara(); P = { v: "leccion" }; pinta(); if (!i) di(f(VOZ.lee)); }
+const niño = () => ({ c: [0, 1, 2, 3, 4, 5].find(c => !D.ninos.some(n => n.c === c)) ?? 0, s: M.nuevo() });
+
+const A = {
+  idioma: k => { D.idioma = k; if (D.ninos.length) guarda(); pinta(); }, casa: () => ir("casa"), libro: () => ir("libro"), adulto: () => ir("adulto"),
+  empieza: () => { if (!D.ninos.length) D.ninos.push(niño()); guarda(); empieza(); }, leer: () => empieza(), ver: i => { ir("letra", { i: +i }); di(f(PRESENTA[UNIDADES[i].id])); }, letra: i => empieza({ u: +i, l: 0 }), escribe: l => empieza({ escribe: l }), otra: () => empieza(L?.libre ? { u: L.u, l: (L.l + 1) % M.lecciones(L.u) } : undefined),
+  sondeo: () => { if (!D.ninos.length) D.ninos.push(niño()); sondear(0); },
+  cerrar: () => { if (L.sondeo == null && L.i) M.deja(S()); L = null; guarda(); ir("casa"); },
+  sil: s => { const e = L.ej[L.i]; if (e.tipo === "conoce") { L.oidas.add(s); pinta(); } else if (!L.cerrado) L.ayuda = true; if (!L.cerrado) di("s:" + s); },
+  ayudaf: () => { if (L.cerrado) return; L.ayuda = true; di(f(L.ej[L.i].f.t)); },
+  sigue: () => siguiente(), repite: () => { const e = L.ej[L.i]; if (!L.cerrado) di(e.tipo === "oye" ? "s:" + e.r : "w:" + e.p.t); },
+  op: o => { const e = L.ej[L.i]; if (L.cerrado) return; if (o === e.r) return acierta(e); L.malas.add(o); falla(e, ["s:" + o, 350, "s:" + e.r]); },
+  pon: i => { const e = L.ej[L.i], o = e.op[i]; if (L.cerrado || L.usadas.has(+i)) return; if (M.sinTilde(o) === M.sinTilde(e.p.s[L.puestas.length])) { L.puestas.push(o); L.usadas.add(+i); pinta(); if (L.puestas.length === e.p.s.length) return acierta(e); di("s:" + o); } else falla(e, ["s:" + o, 350, "w:" + e.p.t]); },
+  foto: i => { const e = L.ej[L.i], o = e.op[i]; if (L.cerrado) return;
+    if (L.sondeo != null) { const n = L.sondeo; if (o === e.r && n + 1 < M.SONDEO.length) { tono(true); return sondear(n + 1); } M.ubica(S(), o === e.r ? n + 1 : n); guarda(); return ir("casa"); }
+    if (o === e.r) return acierta(e); L.malas.add(o); falla(e, e.tipo === "lee" ? [...e.p.s.flatMap(s => ["s:" + s, 60])] : [f(VOZ.casi)]); },
+  dice: k => di(k), quien: i => { D.quien = +i; guarda(); ir("casa"); }, nino: () => { D.ninos.push(niño()); D.quien = D.ninos.length - 1; guarda(); ir("casa"); },
+  borrar: x => { if (x !== "si") { P.borra = true; pinta(); return; } D.ninos[D.quien].s = M.nuevo(); guarda(); ir("casa"); },
+  aviso: async h => { D.ofrecido = true; D.aviso = h === "no" || h === "off" ? null : +h; if (D.aviso !== null && !await avisos.permiso()) D.aviso = null; guarda(); avisos.programa(D, t, siguienteLetra()); pinta(); }
+};
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-a]"); if (!b || b.disabled) return; const [a, ...r] = b.dataset.a.split(":"); A[a]?.(r.join(":")); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) calla(); });
+avisos.atras(() => { if (P.v === "casa" || P.v === "inicio") return false; P.v === "leccion" ? A.cerrar() : ir("casa"); return true; });
+if ("serviceWorker" in navigator && !globalThis.LEO_IMG && !globalThis.Capacitor?.isNativePlatform?.()) navigator.serviceWorker.register("sw.js").catch(() => {});
+pinta();
+globalThis.LEO = { get D() { return D; }, get L() { return L; }, get P() { return P; } };
