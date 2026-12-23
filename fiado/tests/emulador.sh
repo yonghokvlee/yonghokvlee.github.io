@@ -10,12 +10,22 @@ diagnostico() {
 # El iniciador del emulador a veces no responde y su aviso tapa la app; los fallos de la app se buscan en el log
 adb shell settings put global hide_error_dialogs 1
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk; adb logcat -b all -c || true
-for i in 1 2 3 4 5 6; do
+# Google Play Services se actualiza y reinicia solo después de arrancar el emulador, y Android cierra con él a toda app
+# conectada a su proveedor de fuentes (WebView lo usa). No es una falla de la app: se espera a que se calme y, si aun así
+# el log dice exactamente ese motivo, se cuenta y se repite. Cualquier otro cierre hace fallar la prueba.
+v=""; quieto=0
+for k in $(seq 1 40); do n=$(adb shell pidof com.google.android.gms.persistent || true); [ -n "$n" ] && [ "$n" = "$v" ] && quieto=$((quieto+1)) || quieto=0; v="$n"; [ $quieto -ge 9 ] && break; sleep 5; done
+echo "servicios de Google estables: $quieto"
+por_google() { adb logcat -d -b events | grep am_kill | grep "$APP" | tail -1 | grep -q "FontsProvider in dying proc com.google.android.gms"; }
+i=1; cierres=0
+while [ $i -le 6 ]; do
   adb shell am start -W -n $APP/.MainActivity | grep -E "Status|TotalTime|LaunchState" | tr '\n' ' '; sleep 6
-  if adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q $APP; then echo "abierta $i"; else echo "SE CERRÓ $i"; diagnostico; exit 1; fi
+  if adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q $APP; then echo "abierta $i"; i=$((i+1))
+  elif por_google && [ $cierres -lt 2 ]; then cierres=$((cierres+1)); echo "CERRADA POR GOOGLE PLAY SERVICES ($cierres)"
+  else echo "SE CERRÓ $i"; diagnostico; exit 1; fi
   adb shell am force-stop $APP; sleep 1
 done
-( cd pruebas && maestro test ../tests/flujo.yaml ) || { diagnostico; exit 1; }
+( cd pruebas && maestro test ../tests/flujo.yaml ) || { por_google && echo "CERRADA POR GOOGLE PLAY SERVICES, se repite" && ( cd pruebas && maestro test ../tests/flujo.yaml ); } || { diagnostico; exit 1; }
 adb root; sleep 3; adb wait-for-device; adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone America/Guatemala; adb shell "date $(TZ=America/Guatemala date -d '+5 days' +%m%d)1800$(date +%Y).00"; sleep 5
 ( cd pruebas && maestro test ../tests/flujo-cierre.yaml ) || { diagnostico; exit 1; }
 ( cd pruebas && maestro test ../tests/flujo-copia.yaml ) || { diagnostico; exit 1; }
