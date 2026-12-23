@@ -31,7 +31,7 @@ function useAhora() {
 
 function Inicio() {
   const m = useSafeAreaInsets(), { hoy, ahora } = useAhora(), agenda = useAgenda(), { prefs, cambiar } = usePrefs();
-  const [elegida, setElegida] = useState<string | null>(null), [guardados, setGuardados] = useState(false), [lluvia, setLluvia] = useState(false), [ajustes, setAjustes] = useState(false), [semanaDe, setSemanaDe] = useState('');
+  const [elegida, setElegida] = useState<string | null>(null), [guardados, setGuardados] = useState(false), [lluvia, setLluvia] = useState(false), [ajustes, setAjustes] = useState(false), [abierto, setAbierto] = useState(''); // qué se desplegó, y de qué día
   const fecha = elegida && elegida >= hoy ? elegida : hoy;
   const { tres, mas, otro, pagados } = useMemo(() => {
     if (!prefs) return { tres: [], mas: [], otro: null, pagados: false };
@@ -57,6 +57,7 @@ function Inicio() {
   const perfil = [prefs.edad !== null && textoEdad(prefs.edad, t), prefs.zona?.replace('Zona ', 'Z')].filter(Boolean).join(' · ');
   const guard = agenda.eventos.filter((e) => prefs.guardados.includes(e.id)).flatMap((e) => { const f = proxima(e, hoy); return f ? [{ e, f }] : []; }).sort((a, b) => a.f.localeCompare(b.f));
   const dias = semana(agenda.eventos, { ...prefs, fecha: hoy, hoy, ahora, lluvia: false });
+  const verMas = abierto === `mas ${fecha}`, verSemana = abierto === `semana ${hoy}` && fecha === hoy;
   const [ad1, ad2] = anunciosDe(agenda, hoy, 2);
   const cuando = fecha === hoy ? '' : ` ${i === 'es' ? nombreDia(fecha, i).toLowerCase() : nombreDia(fecha, i)}`;
   return <View style={{ flex: 1, backgroundColor: C.cielo }} testID="listo">
@@ -80,7 +81,7 @@ function Inicio() {
         <Pressable testID="perfil" accessibilityRole="button" accessibilityLabel={t.personalizar} onPress={() => setAjustes(true)} style={[s.perfil, !perfil && { backgroundColor: C.sol, borderStyle: 'solid' }]}><T numberOfLines={1} style={{ fontFamily: F.medio, fontSize: 15 }}>{perfil || `+ ${t.tuPeque}`}</T></Pressable>
         <Ficha testID="gratis" texto={t.gratis} activa={prefs.gratis} onPress={() => cambiar({ gratis: !prefs.gratis })} />
         <Ficha testID="lluvia" texto={t.llueve} activa={lluvia} onPress={() => setLluvia(!lluvia)} />
-        <Ficha testID="guardados" texto={`♥ ${prefs.guardados.length}`} activa={guardados} onPress={() => setGuardados(!guardados)} />
+        {guardados || prefs.guardados.length || prefs.sellos.length ? <Ficha testID="guardados" texto={`♥ ${prefs.guardados.length}`} activa={guardados} onPress={() => setGuardados(!guardados)} /> : null}
       </View>
       {guardados ? <View>
         {guard.map(({ e, f }) => <View key={e.id}><T style={s.h}>{nombreDia(f, i)}, {fechaCorta(f, i)}</T>{tarjeta({ evento: e, periodo: periodoEn(e, f)!, razones: [], puntos: 0 }, f)}</View>)}
@@ -95,9 +96,13 @@ function Inicio() {
         {!tres.length ? <T style={s.vacio} testID="vacio">{t.nada}</T> : null}
         {otro ? <Boton testID="otro-dia" fuerte texto={`${t.mejor}: ${nombreDia(otro, i)}, ${fechaCorta(otro, i)}`} onPress={() => setElegida(otro)} /> : null}
         {tres.length < 3 && prefs.gratis && !pagados ? <View style={{ marginTop: 8 }}><Boton testID="sin-gratis" texto={t.sinGratis} onPress={() => cambiar({ gratis: false })} /></View> : null}
-        {fecha === hoy ? <Semana dias={dias} abierta={semanaDe === hoy} alAbrir={() => setSemanaDe(hoy)} alElegir={setElegida} i={i} t={t} /> : null}
-        {mas.length ? <T role="heading" style={[s.h, { marginTop: 12 }]}>{t.mas}</T> : null}
-        {mas.map((x, n) => <Fragment key={x.evento.id}>{n === 6 ? <Espacio p={ad2} i={i} t={t} lugar="mas" /> : null}{tarjeta(x, fecha)}</Fragment>)}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4, marginBottom: 8 }}>
+          {mas.length && !verMas ? <Boton testID="ver-mas" texto={`${t.verMas} (${mas.length})`} onPress={() => setAbierto(`mas ${fecha}`)} /> : null}
+          {fecha === hoy && dias.length > 2 && !verSemana ? <Boton testID="ver-semana" texto={t.semanaVer} onPress={() => setAbierto(`semana ${fecha}`)} /> : null}
+        </View>
+        {verSemana ? <Semana dias={dias} alElegir={setElegida} i={i} t={t} /> : null}
+        {mas.length && verMas ? <T role="heading" style={[s.h, { marginTop: 12 }]}>{t.mas}</T> : null}
+        {verMas && mas.map((x, n) => <Fragment key={x.evento.id}>{n === 6 ? <Espacio p={ad2} i={i} t={t} lugar="mas" /> : null}{tarjeta(x, fecha)}</Fragment>)}
       </View>}
       <T style={s.aviso}>{t.actualizada} {fechaCorta(agenda.actualizado, i)}. {t.aviso}</T>
     </View></ScrollView>

@@ -8,7 +8,7 @@ import { diaSemana, sinRevisar, type Idioma } from './logica';
 import { C, CAT, F } from './tema';
 import { fechaCorta, nombreDia, type Textos } from './textos';
 
-const ORDEN: Razon[] = ['tuZona', 'cerca', 'techo', 'soloHoy', 'ultimo', 'peques', 'siesta'];
+const ORDEN: Razon[] = ['tuZona', 'cerca', 'techo', 'soloHoy', 'ultimo', 'siesta'];
 /** Un plan. Los tres elegidos llevan número y testID "pick-"; el resto, "evento-". */
 export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, fuimos, alIr }: {
   plan: Plan; numero?: number; fecha: string; hoy: string; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; fuimos: boolean; alIr: () => void;

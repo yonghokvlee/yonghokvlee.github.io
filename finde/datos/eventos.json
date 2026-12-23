@@ -2297,6 +2297,1039 @@
         2,
         10
       ]
+    },
+    {
+      "id": "iv-barro-1223",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Pintá un nacimiento de barro",
+        "en": "Paint a clay nativity",
+        "ko": "점토 성탄 인형 칠하기"
+      },
+      "lugar": "Interplaza Villalobos, plaza de eventos",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-23"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        4,
+        10
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "nota": {
+        "es": "Con factura de Q50 o más. El sitio no dice la hora.",
+        "en": "With a receipt of Q50 or more. The site gives no time.",
+        "ko": "Q50 이상 영수증 필요. 시간은 사이트에 없어요."
+      }
+    },
+    {
+      "id": "iv-duendes",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Los duendes de Santa",
+        "en": "Santa’s elves",
+        "ko": "산타의 요정들"
+      },
+      "lugar": "Interplaza Villalobos, plaza de eventos",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2026-12-25",
+          "hasta": "2026-12-27",
+          "de": "14:00",
+          "a": "19:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        1,
+        8
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "nota": {
+        "es": "El 25 puede cambiar: confirmá antes de ir.",
+        "en": "Christmas Day may change: confirm first.",
+        "ko": "25일은 바뀔 수 있으니 확인하세요."
+      }
+    },
+    {
+      "id": "iv-santa",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Foto con Santa",
+        "en": "Photo with Santa",
+        "ko": "산타와 사진 찍기"
+      },
+      "lugar": "Interplaza Villalobos, plaza de eventos",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-27",
+          "de": "16:00",
+          "a": "18:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        0,
+        8
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/"
+    },
+    {
+      "id": "iv-rincon-juego",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Rincón del juego",
+        "en": "Play corner",
+        "ko": "놀이 코너"
+      },
+      "lugar": "Interplaza Villalobos, rincón del juego",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-27",
+          "de": "11:00",
+          "a": "19:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        1,
+        8
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/"
+    },
+    {
+      "id": "iv-esfera",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Hacé tu esfera navideña",
+        "en": "Make a Christmas ornament",
+        "ko": "크리스마스 장식 만들기"
+      },
+      "lugar": "Interplaza Villalobos, rincón del arte",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-27",
+          "de": "11:00",
+          "a": "19:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        3,
+        10
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "nota": {
+        "es": "Necesitás una factura de compra de Q50 o más.",
+        "en": "You need a purchase receipt of Q50 or more.",
+        "ko": "Q50 이상 구매 영수증이 필요해요."
+      }
+    },
+    {
+      "id": "iv-circo-1226",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Show de circo navideño",
+        "en": "Christmas circus show",
+        "ko": "크리스마스 서커스"
+      },
+      "lugar": "Interplaza Villalobos, plaza de eventos",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-26",
+          "de": "16:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        2,
+        10
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "puntual": true
+    },
+    {
+      "id": "iv-pinatas-1227",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Decoración de piñatas",
+        "en": "Decorate a piñata",
+        "ko": "피냐타 꾸미기"
+      },
+      "lugar": "Interplaza Villalobos, rincón del arte",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-27",
+          "de": "16:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        3,
+        10
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "puntual": true,
+      "nota": {
+        "es": "Necesitás una factura de compra de Q50 o más.",
+        "en": "You need a purchase receipt of Q50 or more.",
+        "ko": "Q50 이상 구매 영수증이 필요해요."
+      }
+    },
+    {
+      "id": "iv-dulcero-1230",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Taller dulcero",
+        "en": "Candy box workshop",
+        "ko": "사탕 상자 만들기"
+      },
+      "lugar": "Interplaza Villalobos, plaza de eventos",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2026-12-30",
+          "hasta": "2026-12-30",
+          "de": "16:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        4,
+        10
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "puntual": true,
+      "nota": {
+        "es": "Con factura de Q50 o más. Cupo limitado.",
+        "en": "With a receipt of Q50 or more. Limited spots.",
+        "ko": "Q50 이상 영수증 필요. 자리가 한정돼요."
+      }
+    },
+    {
+      "id": "iv-slime-0102",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Slime con brillos",
+        "en": "Glitter slime",
+        "ko": "반짝이 슬라임 만들기"
+      },
+      "lugar": "Interplaza Villalobos, rincón del arte",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-01-02",
+          "de": "16:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        4,
+        10
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "puntual": true,
+      "nota": {
+        "es": "Con factura de Q50 o más. Cupo limitado.",
+        "en": "With a receipt of Q50 or more. Limited spots.",
+        "ko": "Q50 이상 영수증 필요. 자리가 한정돼요."
+      }
+    },
+    {
+      "id": "iv-reyes-0102",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Show de Reyes Magos",
+        "en": "Three Kings show",
+        "ko": "동방박사 공연"
+      },
+      "lugar": "Interplaza Villalobos, plaza de eventos",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-01-02",
+          "de": "16:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        2,
+        10
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "puntual": true,
+      "nota": {
+        "es": "El sitio la pone el 2 de enero, pero en el texto dice 2 de febrero. Confirmá la fecha.",
+        "en": "The site lists January 2, but its text says February 2. Confirm the date.",
+        "ko": "사이트 목록은 1월 2일, 본문은 2월 2일이라 날짜를 꼭 확인하세요."
+      }
+    },
+    {
+      "id": "nm-toyland",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Piscina de pelotas Toy Land",
+        "en": "Toy Land ball pit",
+        "ko": "토이랜드 볼풀"
+      },
+      "lugar": "Naranjo Mall, nivel 1",
+      "zona": "Mixco",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25"
+          ]
+        }
+      ],
+      "precio": 30,
+      "edad": null,
+      "fuente": {
+        "nombre": "Naranjo Mall",
+        "url": "https://naranjomall.com.gt/publico/eventos/toy-land",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        1,
+        7
+      ],
+      "instagram": "https://www.instagram.com/naranjomallgt/",
+      "fijo": true,
+      "nota": {
+        "es": "El sitio no publica el horario ni el último día. Preguntá en Instagram.",
+        "en": "The site gives no hours or last day. Ask on Instagram.",
+        "ko": "운영 시간과 마지막 날이 사이트에 없어요. 인스타로 물어보세요."
+      }
+    },
+    {
+      "id": "nm-dream",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Llamada de Santa",
+        "en": "A call from Santa",
+        "ko": "산타의 전화"
+      },
+      "lugar": "Naranjo Mall, nivel 1",
+      "zona": "Mixco",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25"
+          ]
+        }
+      ],
+      "precio": 20,
+      "edad": null,
+      "fuente": {
+        "nombre": "Naranjo Mall",
+        "url": "https://naranjomall.com.gt/publico/eventos/dream-factory-llamada-del-polo-norte",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        3,
+        8
+      ],
+      "instagram": "https://www.instagram.com/naranjomallgt/",
+      "fijo": true,
+      "nota": {
+        "es": "El sitio no publica el horario ni el último día. Preguntá en Instagram.",
+        "en": "The site gives no hours or last day. Ask on Instagram.",
+        "ko": "운영 시간과 마지막 날이 사이트에 없어요. 인스타로 물어보세요."
+      }
+    },
+    {
+      "id": "nm-magic",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Armá tu peluche",
+        "en": "Build a stuffed toy",
+        "ko": "인형 만들기"
+      },
+      "lugar": "Naranjo Mall, nivel 1",
+      "zona": "Mixco",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Naranjo Mall",
+        "url": "https://naranjomall.com.gt/publico/eventos/magic-factory",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        3,
+        10
+      ],
+      "instagram": "https://www.instagram.com/naranjomallgt/",
+      "fijo": true,
+      "nota": {
+        "es": "El sitio no publica el horario ni el último día. Preguntá en Instagram.",
+        "en": "The site gives no hours or last day. Ask on Instagram.",
+        "ko": "운영 시간과 마지막 날이 사이트에 없어요. 인스타로 물어보세요."
+      }
+    },
+    {
+      "id": "nm-sweet",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Postres en Sweet Factory",
+        "en": "Desserts at Sweet Factory",
+        "ko": "스위트 팩토리 디저트"
+      },
+      "lugar": "Naranjo Mall, nivel 1",
+      "zona": "Mixco",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25"
+          ]
+        }
+      ],
+      "precio": 90,
+      "edad": null,
+      "fuente": {
+        "nombre": "Naranjo Mall",
+        "url": "https://naranjomall.com.gt/publico/eventos/sweet-factory-tu-postre-favorito-esta-listo",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        4,
+        10
+      ],
+      "instagram": "https://www.instagram.com/naranjomallgt/",
+      "fijo": true,
+      "nota": {
+        "es": "El sitio no publica el horario ni el último día. Preguntá en Instagram.",
+        "en": "The site gives no hours or last day. Ask on Instagram.",
+        "ko": "운영 시간과 마지막 날이 사이트에 없어요. 인스타로 물어보세요."
+      }
+    },
+    {
+      "id": "po-station",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Piscina de pelotas Central Station",
+        "en": "Central Station ball pit",
+        "ko": "센트럴 스테이션 볼풀"
+      },
+      "lugar": "Portales, nivel 3",
+      "zona": "Zona 17",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Portales",
+        "url": "https://portales.com.gt/publico/eventos/central-station-navidad-2026",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        1,
+        6
+      ],
+      "instagram": "https://www.instagram.com/portalesgt/",
+      "fijo": true,
+      "nota": {
+        "es": "El sitio no publica el horario ni el último día. Preguntá en Instagram.",
+        "en": "The site gives no hours or last day. Ask on Instagram.",
+        "ko": "운영 시간과 마지막 날이 사이트에 없어요. 인스타로 물어보세요."
+      }
+    },
+    {
+      "id": "po-olis",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Armá tu peluche en Oli’s",
+        "en": "Build a stuffed toy at Oli’s",
+        "ko": "올리스 인형 만들기"
+      },
+      "lugar": "Portales, nivel 2",
+      "zona": "Zona 17",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Portales",
+        "url": "https://portales.com.gt/publico/eventos/olis-shop-navidad-2026",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        3,
+        10
+      ],
+      "instagram": "https://www.instagram.com/portalesgt/",
+      "fijo": true,
+      "nota": {
+        "es": "El sitio no publica el horario ni el último día. Preguntá en Instagram.",
+        "en": "The site gives no hours or last day. Ask on Instagram.",
+        "ko": "운영 시간과 마지막 날이 사이트에 없어요. 인스타로 물어보세요."
+      }
+    },
+    {
+      "id": "miraflores-sharks",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Exposición de tiburones",
+        "en": "Shark exhibition",
+        "ko": "상어 전시"
+      },
+      "lugar": "Museo Miraflores, 7a. calle 21-55",
+      "zona": "Zona 11",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-30",
+          "de": "09:00",
+          "a": "18:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25"
+          ]
+        }
+      ],
+      "precio": 100,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/sharks-museo-miraflores-presenta-una-exposicion-sobre-la-fascinante-historia-evolutiva-de-los-tiburones/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": true,
+      "ideal": [
+        4,
+        10
+      ],
+      "instagram": "https://www.instagram.com/museomiraflores/",
+      "nota": {
+        "es": "Q100 por persona. De 0 a 3 años entran gratis.",
+        "en": "Q100 per person. Ages 0 to 3 are free.",
+        "ko": "1인 Q100, 0~3세 무료."
+      }
+    },
+    {
+      "id": "tikal-villancicos-1224",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Villancicos navideños",
+        "en": "Christmas carols",
+        "ko": "크리스마스 캐럴"
+      },
+      "lugar": "Tikal Futura, primer nivel",
+      "zona": "Zona 11",
+      "cuando": [
+        {
+          "desde": "2026-12-24",
+          "hasta": "2026-12-24",
+          "de": "14:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Tikal Futura",
+        "url": "https://tikalfutura.com/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": true,
+      "ideal": [
+        0,
+        10
+      ],
+      "instagram": "https://www.instagram.com/cctikalfutura/",
+      "puntual": true
+    },
+    {
+      "id": "ok-toyland",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Piscina de pelotas Toyland",
+        "en": "Toyland ball pit",
+        "ko": "토이랜드 볼풀"
+      },
+      "lugar": "Oakland Place, nivel 2",
+      "zona": "Zona 10",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31"
+          ]
+        }
+      ],
+      "precio": 25,
+      "edad": null,
+      "fuente": {
+        "nombre": "Oakland Place",
+        "url": "https://oaklandplace.com.gt/publico/blog/178",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": true,
+      "ideal": [
+        1,
+        7
+      ],
+      "fijo": true,
+      "instagram": "https://www.instagram.com/oaklandplace.gt/",
+      "nota": {
+        "es": "El sitio no dice el último día. Confirmá antes de ir.",
+        "en": "The site does not give the last day. Confirm first.",
+        "ko": "마지막 날이 사이트에 없으니 확인하고 가세요."
+      }
+    },
+    {
+      "id": "ok-jengibre",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Casita de jengibre",
+        "en": "Gingerbread house",
+        "ko": "진저브레드 하우스 만들기"
+      },
+      "lugar": "Oakland Place, nivel 2",
+      "zona": "Zona 10",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31"
+          ]
+        }
+      ],
+      "precio": 55,
+      "edad": null,
+      "fuente": {
+        "nombre": "Oakland Place",
+        "url": "https://oaklandplace.com.gt/publico/blog/178",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": true,
+      "ideal": [
+        4,
+        10
+      ],
+      "fijo": true,
+      "instagram": "https://www.instagram.com/oaklandplace.gt/",
+      "nota": {
+        "es": "El sitio no dice el último día. Confirmá antes de ir.",
+        "en": "The site does not give the last day. Confirm first.",
+        "ko": "마지막 날이 사이트에 없으니 확인하고 가세요."
+      }
+    },
+    {
+      "id": "ok-slime",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Slime Bakery",
+        "en": "Slime Bakery",
+        "ko": "슬라임 만들기"
+      },
+      "lugar": "Oakland Place, nivel 1",
+      "zona": "Zona 10",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31"
+          ]
+        }
+      ],
+      "precio": 75,
+      "edad": null,
+      "fuente": {
+        "nombre": "Oakland Place",
+        "url": "https://oaklandplace.com.gt/publico/blog/178",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": true,
+      "ideal": [
+        4,
+        10
+      ],
+      "fijo": true,
+      "instagram": "https://www.instagram.com/oaklandplace.gt/",
+      "nota": {
+        "es": "El sitio no dice el último día. Confirmá antes de ir.",
+        "en": "The site does not give the last day. Confirm first.",
+        "ko": "마지막 날이 사이트에 없으니 확인하고 가세요."
+      }
+    },
+    {
+      "id": "ok-osito",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Armá tu osito",
+        "en": "Build a teddy bear",
+        "ko": "곰인형 만들기"
+      },
+      "lugar": "Oakland Place, nivel 1",
+      "zona": "Zona 10",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31"
+          ]
+        }
+      ],
+      "precio": 350,
+      "edad": null,
+      "fuente": {
+        "nombre": "Oakland Place",
+        "url": "https://oaklandplace.com.gt/publico/blog/178",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": true,
+      "ideal": [
+        3,
+        10
+      ],
+      "fijo": true,
+      "instagram": "https://www.instagram.com/oaklandplace.gt/",
+      "nota": {
+        "es": "El sitio no dice el último día. Confirmá antes de ir.",
+        "en": "The site does not give the last day. Confirm first.",
+        "ko": "마지막 날이 사이트에 없으니 확인하고 가세요."
+      }
+    },
+    {
+      "id": "cuentos-0108",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Cuentacuentos con Delmy Felipe",
+        "en": "Storytime with Delmy Felipe",
+        "ko": "델미 펠리페의 동화 시간"
+      },
+      "lugar": "De Museo, Pradera Concepción, nivel 2",
+      "zona": "Carretera a El Salvador",
+      "cuando": [
+        {
+          "desde": "2027-01-08",
+          "hasta": "2027-01-08",
+          "de": "16:00",
+          "a": "17:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "De Museo",
+        "url": "https://demuseo.com/event/presentacion-de-cuentacuentos-cuentos-y-aventuras-de-la-escuela-con-delmy-felipe/",
+        "tipo": "organizador"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": true,
+      "ideal": [
+        3,
+        9
+      ],
+      "puntual": true,
+      "instagram": "https://www.instagram.com/demuseogram/"
+    },
+    {
+      "id": "cuentos-0122",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Cuentacuentos con Delmy Felipe",
+        "en": "Storytime with Delmy Felipe",
+        "ko": "델미 펠리페의 동화 시간"
+      },
+      "lugar": "De Museo, Parque Las Américas, nivel 2",
+      "zona": "Zona 14",
+      "cuando": [
+        {
+          "desde": "2027-01-22",
+          "hasta": "2027-01-22",
+          "de": "15:30",
+          "a": "16:30"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "De Museo",
+        "url": "https://demuseo.com/event/presentacion-de-cuentacuentos-cuentos-y-aventuras-de-la-escuela-con-delmy-felipe-2/",
+        "tipo": "organizador"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": true,
+      "ideal": [
+        3,
+        9
+      ],
+      "puntual": true,
+      "instagram": "https://www.instagram.com/demuseogram/"
+    },
+    {
+      "id": "epic-zone",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Epic Zone, juegos y saltos",
+        "en": "Epic Zone play park",
+        "ko": "에픽존 놀이공간"
+      },
+      "lugar": "Pradera Concepción",
+      "zona": "Carretera a El Salvador",
+      "cuando": [
+        {
+          "desde": "2027-01-16",
+          "hasta": "2027-12-31",
+          "de": "12:00",
+          "a": "20:00",
+          "dias": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "desde": "2027-01-16",
+          "hasta": "2027-12-31",
+          "de": "12:00",
+          "a": "21:00",
+          "dias": [
+            5
+          ]
+        },
+        {
+          "desde": "2027-01-16",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "21:00",
+          "dias": [
+            6
+          ]
+        },
+        {
+          "desde": "2027-01-16",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "dias": [
+            0
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Pradera Concepción",
+        "url": "https://www.praderaconcepcion.com/entretenimiento/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fijo": true,
+      "instagram": "https://www.instagram.com/pradera_concepcion/",
+      "nota": {
+        "es": "Piden calcetines especiales.",
+        "en": "Special socks required.",
+        "ko": "전용 양말이 필요해요."
+      }
     }
   ]
 }
