@@ -3,8 +3,13 @@ import { VECINOS, vecino } from './gente.js';
 import { COSAS } from './cosas.js';
 import { REGALOS } from './recuerdos.js';
 import * as L from './lugar.js';
-window.lista = () => ({ gente: Object.keys(VECINOS), cosas: Object.keys(COSAS), regalos: Object.keys(REGALOS) });
+import { CAPAS, TINAS, ESTACION, DINERO, pieza } from './comida.js';
+window.lista = () => ({ dinero: Object.keys(DINERO), capas: Object.keys(CAPAS), tinas: Object.keys(TINAS), estacion: Object.keys(ESTACION), gente: Object.keys(VECINOS), cosas: Object.keys(COSAS), regalos: Object.keys(REGALOS) });
 window.hacer = {
+  capa: (k, w = 300) => foto(pieza(CAPAS, k), w, w * 0.62 | 0, { alto: 1.72, y: 0.2, picado: 0.86, sombra: 2 }),
+  tina: (k, w = 220) => foto(pieza(TINAS, k), w, w, { alto: 2.1, y: 0.06, picado: 0.5, sombra: 2.4 }),
+  plata: (k, w = 180) => /m\d\d/.test(k) ? foto(pieza(DINERO, k), w * 1.3 | 0, w * 0.7 | 0, { alto: 1.12, picado: 0.05 }) : foto(pieza(DINERO, k), w, w, { alto: 1.85, picado: 0.05 }),
+  estacion: (k, w = 640) => k === 'tabla' ? foto(pieza(ESTACION, k), w, w * 0.66 | 0, { alto: 2.3, picado: 0.95 }) : foto(pieza(ESTACION, k), w * 1.4 | 0, w * 0.56 | 0, { alto: 1.86, picado: 0.95, sombra: 4 }),
   gente: (id, e, w = 460) => foto(vecino(id, e), w, w * 1.18 | 0, { alto: 2.75, y: 0.62, picado: 0.05 }),
   cosa: (id, w = 256) => foto(COSAS[id](), w, w, { alto: 2.05, picado: 0.2 }),
   regalo: (id, w = 200) => foto(REGALOS[id](), w, w, { alto: 2, picado: 0.2 }),

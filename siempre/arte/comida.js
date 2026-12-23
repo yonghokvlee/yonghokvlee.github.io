@@ -1,0 +1,61 @@
+// Lo que se cocina. Cada capa se dibuja con la misma cámara para poder ponerla encima de la otra.
+import { THREE, pintura, G, malla, grupo } from './taller.js';
+const P = Math.PI; let n = 7; const az = () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
+const zigzag = (c, dz = 0, w = 0.92, v = 7, y = 0.44, a = 0.17) => malla(G.tubo([...Array(v * 2 + 1)].map((_, i) => { const t = i / (v * 2); return [-w + t * w * 2, y - Math.abs(t - 0.5) ** 2 * 0.25, dz + (i % 2 ? a : -a)]; }), 0.052), pintura(c, { liso: 1, r: 0.2, c: 1 }));
+const espiral = (c, y = 0.24, dr = 0) => malla(G.tubo([...Array(15)].map((_, i) => { const t = i / 14; return [-0.62 + t * 1.24, y, (i % 2 ? 1 : -1) * 0.62 * Math.sqrt(Math.max(0.03, 1 - (t * 2 - 1) ** 2)) + dr]; }), 0.05), pintura(c, { liso: 1, r: 0.2, c: 1 }));
+const regado = (k, f, largo) => { n = 11 + k; return [...Array(k)].map((_, i) => { let x, z; if (largo) { x = (az() * 2 - 1) * 0.9; z = (az() * 2 - 1) * 0.2; } else { const r = Math.sqrt(az()) * 0.66, a = az() * 7; x = Math.cos(a) * r; z = Math.sin(a) * r; } return f(x, z, i); }); };
+const hebra = (c, x, y, z) => malla(G.capsula(0.028, 0.2 + az() * 0.14), c, [x, y, z], [az() * 0.5, az() * 6.3, P / 2 + (az() - .5) * 0.9]);
+const maiz = e => { const c = { cruda: ['#f7e9a6', '#f2dd8c'], lista: ['#ffc928', '#f5b21c'], quemada: ['#3a2a20', '#2a1d17'] }[e], h = [malla(G.capsula(0.26, 1.5), c[1], [0, 0.2, 0], [0, 0, P / 2])]; for (let f = 0; f < 12; f++) for (let i = 0; i < 17; i++) { const a = f / 12 * P * 2, t = i / 16 * 2 - 1, r = 0.27 * Math.sqrt(1 - Math.max(0, Math.abs(t) - 0.6) ** 2 * 4); const q = e === 'lista' && (i * 7 + f * 5) % 11 === 0; h.push(malla(G.esfera(0.062, 10), q ? '#a8601c' : c[(i + f) % 2], [t * 0.94, 0.2 + Math.sin(a) * r, Math.cos(a) * r])); } h.push(malla(G.cil(0.045, 0.035, 0.6, 12), '#e0b884', [1.25, 0.2, 0], [0, 0, P / 2])); return h; };
+const salchicha = e => { const c = { cruda: '#ef9a86', lista: '#b8432a', quemada: '#2e211d' }[e]; return [malla(G.capsula(0.17, 1.62), pintura(c, { liso: 1, r: 0.22, c: 1 }), [0, 0.24, 0], [0, 0, P / 2]), e === 'lista' && [-3, -2, -1, 0, 1, 2, 3].map(i => malla(G.toro(0.169, 0.017, P * 0.8), '#6b2415', [i * 0.23, 0.24, 0], [0.4, P / 2 + 0.35, 0]))]; };
+const huevo = e => { const b = { cruda: pintura('#f6efdf', { a: 0.62, liso: 1, r: 0.1, c: 1 }), lista: '#fffaf0', quemada: '#4a372c' }[e], y = { cruda: '#f3a51f', lista: '#ffb11f', quemada: '#2b1d16' }[e]; return [-0.44, 0.44].map(x => [malla(G.torno([[0, 0.05], [0.3, 0.05], [0.42, 0.02], [0.45, -0.03], [0, -0.05]]), b, [x, 0.26, 0], [0, x, 0], [1.05, 1, 0.8]), malla(G.casco(0.18, P / 2), pintura(y, { liso: 1, r: 0.15, c: 1 }), [x, 0.28, 0], [0, 0, 0], [1, 0.75, 1])]); };
+export const CAPAS = {
+  // sobre pan o elote
+  'l-pan': () => [malla(G.capsula(0.3, 1.5), '#d9923f', [0, 0.02, 0.27], [0, 0, P / 2], [1, 1, 1.05]), malla(G.capsula(0.3, 1.5), '#d9923f', [0, 0.04, -0.27], [0, 0, P / 2], [1, 1, 1.05]), malla(G.capsula(0.2, 1.55), '#fbe3b4', [0, 0.13, 0], [0, 0, P / 2], [0.75, 1, 1.35])],
+  'l-salchicha': () => salchicha('lista'), 'l-huevo': () => huevo('lista'), 'l-elote': () => maiz('lista'),
+  'l-guacamol': () => regado(26, (x, z, i) => malla(G.esfera(0.13 + az() * 0.05, 20), i % 6 ? '#7fae3c' : '#a5c95a', [x, 0.36, z * 0.7], [0, 0, 0], [1.2, 0.55, 1]), 1),
+  'l-repollo': () => regado(46, (x, z, i) => hebra(['#f4f8dc', '#dcecb0', '#c4df8a'][i % 3], x * 0.95, 0.42 + az() * 0.08, z), 1),
+  'l-frijol': () => [regado(24, (x, z) => malla(G.esfera(0.15, 20), '#4c261c', [x, 0.25, z * 0.7], [0, 0, 0], [1.2, 0.5, 1]), 1), regado(10, (x, z) => malla(G.esfera(0.055, 14), '#6b3527', [x, 0.34, z]), 1)],
+  'l-queso': () => regado(60, (x, z) => malla(G.caja(0.09, 0.07, 0.08, 0.02), '#fffbea', [x, 0.46 + az() * 0.05, z], [az(), az() * 3, az()]), 1),
+  'l-salsa': () => regado(40, (x, z, i) => malla(G.esfera(0.07, 14), i % 5 ? pintura('#dc3a26', { liso: 1, r: 0.2, c: 1 }) : i % 2 ? '#4f9a3d' : '#fff3e0', [x, 0.44, z], [0, 0, 0], [1.1, 0.7, 1]), 1),
+  'l-mostaza': () => zigzag('#f7bd17', 0.03), 'l-ketchup': () => zigzag('#d92a1c', -0.04, 0.88, 6, 0.46), 'l-mayonesa': () => zigzag('#fff8e6', 0, 0.9, 5, 0.47, 0.19),
+  // sobre tostada
+  'r-tostada': () => { n = 5; return [malla(G.torno([[0, 0.05], [0.5, 0.05], [0.8, 0.09], [0.84, 0.05], [0.8, 0], [0, 0]]), '#eab04c'), regado(22, (x, z) => malla(G.esfera(0.04, 10), '#c98528', [x * 1.05, 0.05, z * 1.05], [0, 0, 0], [1.3, 0.4, 1]))]; },
+  'r-frijol': () => [malla(G.torno([[0, 0.17], [0.4, 0.16], [0.62, 0.11], [0.66, 0.04], [0, 0.04]]), '#4c261c'), regado(16, (x, z) => malla(G.esfera(0.055, 12), '#6b3527', [x * 0.8, 0.16, z * 0.8]))],
+  'r-guacamol': () => regado(34, (x, z, i) => malla(G.esfera(0.14, 18), i % 6 ? '#7fae3c' : '#a5c95a', [x * 0.82, 0.2, z * 0.82], [0, 0, 0], [1.2, 0.5, 1])),
+  'r-salsa': () => regado(46, (x, z, i) => malla(G.esfera(0.075, 14), i % 5 ? pintura('#dc3a26', { liso: 1, r: 0.2, c: 1 }) : i % 2 ? '#4f9a3d' : '#fff3e0', [x * 0.75, 0.29, z * 0.75], [0, 0, 0], [1.1, 0.6, 1])),
+  'r-queso': () => regado(64, (x, z) => malla(G.caja(0.09, 0.07, 0.08, 0.02), '#fffbea', [x * 0.75, 0.36, z * 0.75], [az(), az() * 3, az()])),
+  'r-repollo': () => regado(44, (x, z, i) => hebra(['#f4f8dc', '#dcecb0', '#c4df8a'][i % 3], x * 0.72, 0.33 + az() * 0.08, z * 0.72)),
+  // en la plancha
+  ...Object.fromEntries(['cruda', 'lista', 'quemada'].flatMap(e => [['p-salchicha-' + e, () => salchicha(e)], ['p-huevo-' + e, () => huevo(e)], ['p-elote-' + e, () => maiz(e)]])),
+};
+const tina = c => [malla(G.caja(1.9, 0.5, 1.5, 0.12), pintura('#dfe5e8', { liso: 1, m: 0.6, r: 0.3 }), [0, 0, 0]), malla(G.caja(1.66, 0.1, 1.26, 0.05), c, [0, 0.24, 0])];
+const monton = (k, f) => { n = 23 + k; return [...Array(k)].map((_, i) => { const r = Math.sqrt(az()), a = az() * 7, x = Math.cos(a) * r * 0.72, z = Math.sin(a) * r * 0.52; return f(x, 0.28 + (1 - r) * 0.34, z, i); }); };
+const bote = c => { const g = grupo(malla(G.torno([[0, -0.75], [0.36, -0.75], [0.4, -0.66], [0.4, 0.2], [0.34, 0.36], [0.2, 0.42]]), pintura(c, { liso: 1, r: 0.25, c: 1 })), malla(G.torno([[0.22, 0.4], [0.2, 0.52], [0.07, 0.72], [0.045, 0.98], [0, 0.99]]), pintura(c, { liso: 1, r: 0.25, c: 1 })), [-0.5, -0.05].map(y => malla(G.toro(0.402, 0.022), '#ffffff', [0, y, 0], [P / 2, 0, 0]))); g.rotation.z = -0.14; return g; };
+export const TINAS = {
+  guacamol: () => [tina('#7fae3c'), monton(40, (x, y, z, i) => malla(G.esfera(0.17, 18), i % 7 ? '#7fae3c' : '#a5c95a', [x, y, z], [0, 0, 0], [1.1, 0.8, 1]))],
+  repollo: () => [tina('#dcecb0'), monton(110, (x, y, z, i) => hebra(['#f4f8dc', '#dcecb0', '#c4df8a'][i % 3], x, y, z))],
+  frijol: () => [tina('#4c261c'), monton(40, (x, y, z, i) => malla(G.esfera(i % 3 ? 0.17 : 0.09, 18), i % 3 ? '#4c261c' : '#6b3527', [x, y + (i % 3 ? 0 : 0.08), z], [0, 0, 0], [1.1, 0.8, 1]))],
+  queso: () => [tina('#fffbea'), monton(130, (x, y, z) => malla(G.caja(0.15, 0.12, 0.13, 0.03), '#fffbea', [x, y, z], [az() * 2, az() * 3, az()]))],
+  salsa: () => [tina('#c9301f'), monton(90, (x, y, z, i) => malla(G.esfera(0.11, 14), i % 5 ? pintura('#dc3a26', { liso: 1, r: 0.2, c: 1 }) : i % 2 ? '#4f9a3d' : '#fff3e0', [x, y, z]))],
+  mostaza: () => bote('#f7bd17'), ketchup: () => bote('#d92a1c'), mayonesa: () => bote('#fff3da'),
+  pan: () => [[-0.3, 0.05, 0.1], [0.32, -0.02, 0], [0.02, 0.5, -0.05]].map(([x, y, z], i) => grupo(malla(G.capsula(0.3, 0.75), '#d9923f', [0, 0, 0], [0, 0, P / 2], [1, 1, 1.15]), malla(G.capsula(0.035, 0.8), '#b87428', [0, 0.27, 0.1], [0, 0, P / 2])).translateX(x).translateY(y - 0.2).translateZ(z).rotateY(0.3 - i * 0.25)),
+  salchicha: () => [0, 1, 2, 3].map(i => malla(G.capsula(0.17, 1.15), pintura('#ef9a86', { liso: 1, r: 0.22, c: 1 }), [0, (i > 2 ? 0.3 : 0) - 0.1, (i > 2 ? 0 : i - 1) * 0.36], [0, 0.25, P / 2])),
+  huevo: () => [[-0.4, -0.1, 0.1], [0.38, -0.12, 0.1], [0, 0.3, -0.1]].map(([x, y, z], i) => malla(G.torno([[0, 0.5], [0.2, 0.44], [0.36, 0.16], [0.4, -0.1], [0.3, -0.38], [0, -0.48]]), ['#fff3df', '#d99a62', '#f1c79a'][i], [x, y, z], [0, 0, 0.2 - i * 0.2])),
+  tostada: () => [0, 1, 2, 3, 4, 5].map(i => malla(G.cil(0.8, 0.78, 0.09), i % 2 ? '#eab04c' : '#dd9f3a', [Math.sin(i * 2) * 0.05, -0.4 + i * 0.13, Math.cos(i * 2) * 0.04])),
+  elote: () => [-0.28, 0.28].map((z, i) => grupo(maiz('cruda')).translateZ(z).translateY(i ? -0.2 : 0.05).rotateY(0.3)).map(g => { g.scale.setScalar(0.72); return g; }),
+  cafe: () => [malla(G.torno([[0, -0.5], [0.42, -0.5], [0.5, -0.4], [0.58, 0.4], [0.54, 0.42]]), pintura('#2f73d9', { liso: 1, r: 0.25, c: 1 })), malla(G.cil(0.53, 0.53, 0.03), '#4a2414', [0, 0.36, 0]), malla(G.toro(0.24, 0.07), pintura('#2f73d9', { liso: 1, r: 0.25, c: 1 }), [0.6, -0.05, 0]), [...Array(16)].map((_, i) => malla(G.esfera(0.035, 8), '#ffffff', [Math.cos(i * 1.3) * 0.51, -0.25 + (i % 4) * 0.14, Math.abs(Math.sin(i * 1.3)) * 0.5]))],
+};
+export const ESTACION = {
+  parrilla: () => { const h = [malla(G.caja(6, 0.4, 2.3, 0.1), '#3a3434', [0, -0.25, 0]), malla(new THREE.BoxGeometry(5.8, 0.05, 2.05), new THREE.MeshStandardMaterial({ color: '#8a2410', emissive: '#c4330c', emissiveIntensity: 0.35 }), [0, -0.03, 0])]; n = 3; for (let i = 0; i < 520; i++) h.push(malla(G.esfera(0.1 + az() * 0.08, 10), ['#2b2321', '#b8401c', '#3a2a26', '#e0662a', '#4a332c'][i % 5], [(az() * 2 - 1) * 2.8, -0.02, (az() * 2 - 1) * 0.95], [0, 0, 0], [1.2, 0.6, 1])); for (let i = -16; i <= 16; i++) h.push(malla(G.cil(0.032, 0.032, 2.2, 8), pintura('#b9bec2', { liso: 1, m: 0.7, r: 0.35 }), [i * 0.18, 0.13, 0], [P / 2, 0, 0])); for (const z of [-1.08, 1.08]) h.push(malla(G.caja(6, 0.16, 0.14, 0.05), pintura('#8e9499', { liso: 1, m: 0.6, r: 0.4 }), [0, 0.12, z])); return h; },
+  tabla: () => [malla(G.caja(3.4, 0.24, 2.3, 0.14), pintura('#d9a05c', { b: 2.6 }), [0, 0, 0]), malla(G.caja(3.1, 0.02, 2.0, 0.01), pintura('#e6b473', { b: 2.6 }), [0, 0.125, 0])],
+};
+// Lo que va más arriba se corre hacia el frente para que siga centrado visto desde la cámara.
+const ALTO = { guacamol: 0.14, repollo: 0.24, queso: 0.28, salsa: 0.24, mostaza: 0.22, ketchup: 0.26, mayonesa: 0.24, frijol: 0.05, huevo: 0.06 };
+export const pieza = (t, k) => { const g = grupo(t[k]()); if (t === CAPAS) g.position.z = ALTO[k.slice(2)] || 0; if (/elote/.test(k) && t === CAPAS) g.position.x = -0.12; return grupo(g); };
+import { textura, conTextura } from './taller.js';
+const cara = (t, c, c2) => conTextura(textura(256, 256, (g, w) => { g.fillStyle = c; g.fillRect(0, 0, w, w); g.strokeStyle = c2; g.lineWidth = 12; g.beginPath(); g.arc(w / 2, w / 2, 104, 0, 7); g.stroke(); g.fillStyle = c2; g.font = '150px Chicle'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, w / 2, w / 2 + 8); }), { r: 0.3 });
+export const DINERO = {
+  moneda: () => { const m = pintura('#f2b01e', { liso: 1, m: 0.35, r: 0.25, c: 1 }), g = grupo(malla(G.cil(0.8, 0.8, 0.2, 64), [m, cara('Q', '#ffc93a', '#b56d08'), m], [0, 0, 0], [P / 2, P / 2, 0]), malla(G.toro(0.78, 0.07), m, [0, 0, 0.1])); g.rotation.set(-0.1, -0.35, 0); return g; },
+  ...Object.fromEntries([[1, '#e0a050', '#7a4412'], [5, '#ffc93a', '#b56d08']].map(([n, a, b]) => ['m' + n, () => { const m = pintura(a, { liso: 1, m: 0.35, r: 0.25, c: 1 }); return grupo(malla(G.cil(0.8, 0.8, 0.2, 64), [m, cara(String(n), a, b), m], [0, 0, 0], [P / 2, P / 2, 0]), malla(G.toro(0.78, 0.07), m, [0, 0, 0.1])); }])),
+  ...Object.fromEntries([[10, '#f08a7a', '#8f2718'], [20, '#7fb7e6', '#1d4c80'], [50, '#f5b04a', '#8a4a08'], [100, '#c9a27c', '#5f3715']].map(([n, a, b]) => ['m' + n, () => { const t = textura(640, 320, (g, w, h) => { g.fillStyle = a; g.fillRect(0, 0, w, h); g.strokeStyle = b; g.lineWidth = 10; g.strokeRect(22, 22, w - 44, h - 44); g.globalAlpha = .28; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(w / 2, h / 2, 30 + i * 13, 0, 7); g.stroke(); } g.globalAlpha = 1; g.fillStyle = a; g.beginPath(); g.arc(w / 2, h / 2, 92, 0, 7); g.fill(); g.fillStyle = b; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '190px Chicle'; g.fillText(n, w / 2, h / 2 + 10); }); const geo = new THREE.PlaneGeometry(1.95, 1, 30, 4), q = geo.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, Math.sin(q.getX(i) * 2.4) * 0.07); geo.computeVertexNormals(); const m = malla(geo, conTextura(t)); m.material.side = 2; return grupo(m); }])),
+};

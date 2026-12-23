@@ -1,42 +1,26 @@
-// Productos y vecinos. Precios en quetzales, redondeados para el juego.
-export const COSAS = {
-  pan: { v: 2, c: 1 }, huevo: { v: 2, c: 1 }, agua: { v: 5, c: 3 }, boquitas: { v: 3, c: 2 },
-  cafe: { v: 8, c: 5 }, frijol: { v: 7, c: 4 }, jabon: { v: 5, c: 3 }, banano: { v: 2, c: 1 },
-  leche: { v: 9, c: 6 }, vela: { v: 4, c: 2 }, choco: { v: 4, c: 2 }, tomate: { v: 3, c: 2 },
-  azucar: { v: 6, c: 4 }, papel: { v: 5, c: 3 }, fosforos: { v: 2, c: 1 }, pelota: { v: 15, c: 9 },
+// Lo que se cocina y quién viene. Precios en quetzales, redondeados para el juego.
+export const HORAS = ['manana', 'mediodia', 'tarde', 'noche'];
+export const COCIDOS = ['huevo', 'salchicha', 'elote'];
+export const BASES = { pan: 8, tostada: 7, elote: 12 };
+export const PRECIO = { huevo: 4, salchicha: 5, guacamol: 2, repollo: 1, frijol: 2, queso: 2, salsa: 2, mostaza: 1, ketchup: 1, mayonesa: 1, cafe: 6, agua: 5, banano: 3, boquitas: 4, choco: 5 };
+export const SUELTOS = ['cafe', 'agua', 'banano', 'boquitas', 'choco'];
+// Botones de cada hora. nuevo: lo que se agrega en la jornada 2 y en la 3.
+export const MENU = {
+  manana: { base: ['pan', 'huevo', 'frijol', 'cafe'], nuevo: [['queso', 'banano'], ['salsa', 'agua']] },
+  mediodia: { base: ['pan', 'salchicha', 'guacamol', 'ketchup', 'agua'], nuevo: [['repollo'], ['mostaza', 'boquitas']] },
+  tarde: { base: ['tostada', 'frijol', 'queso', 'salsa', 'agua'], nuevo: [['guacamol'], ['repollo', 'choco']] },
+  noche: { base: ['elote', 'mayonesa', 'queso', 'agua'], nuevo: [['ketchup'], ['pan', 'salchicha', 'guacamol']] },
 };
-export const FILAS = [['pan', 'huevo', 'agua', 'boquitas'], ['cafe', 'frijol', 'jabon', 'banano'], ['leche', 'vela', 'choco', 'tomate'], ['azucar', 'papel', 'fosforos', 'pelota']];
-
-// siempre: lo que cada quien compra. fila: cuántas filas de estante hacen falta para que venga.
+// hora: cuándo pasa cada vecino. desde: jornada en que aparece.
 export const VECINOS = {
-  mirna: { fila: 2, dia: 1, siempre: { pan: 2, cafe: 1 } },
-  kevin: { fila: 2, dia: 1, siempre: { boquitas: 1, agua: 1 }, nino: 1 },
-  chente: { fila: 2, dia: 1, siempre: { huevo: 2, frijol: 1 } },
-  lupita: { fila: 2, dia: 1, siempre: { banano: 2 }, nino: 1 },
-  tono: { fila: 2, dia: 1, siempre: { agua: 1, boquitas: 2 } },
-  seno: { fila: 2, dia: 2, siempre: { cafe: 1, banano: 1 } },
-  chejo: { fila: 2, dia: 2, siempre: { pan: 1, huevo: 1, agua: 1 } },
-  yoli: { fila: 2, dia: 3, siempre: { jabon: 2, huevo: 1 } },
-  meches: { fila: 3, dia: 3, siempre: { vela: 1, frijol: 1, tomate: 1 } },
-  tere: { fila: 3, dia: 3, siempre: { banano: 1, leche: 1 } },
-  lic: { fila: 3, dia: 4, siempre: { leche: 1, cafe: 1, pan: 1 } },
-  dj: { fila: 3, dia: 4, siempre: { agua: 2, choco: 1 } },
-  beto: { fila: 3, dia: 5, siempre: { jabon: 1, agua: 1, choco: 1 } },
-  abuelo: { fila: 4, dia: 5, siempre: { azucar: 1, pan: 2 } },
-  nina: { fila: 4, dia: 5, siempre: { choco: 1, pelota: 1 }, nino: 1 },
-  profe: { fila: 4, dia: 5, siempre: { huevo: 3, papel: 1 } },
+  mirna: { hora: 0, desde: 1 }, chente: { hora: 0, desde: 1 }, kevin: { hora: 0, desde: 1, nino: 1 }, tono: { hora: 1, desde: 1 }, chejo: { hora: 1, desde: 1 }, seno: { hora: 1, desde: 1 },
+  lupita: { hora: 2, desde: 1, nino: 1 }, yoli: { hora: 2, desde: 1 }, meches: { hora: 2, desde: 1 }, dj: { hora: 3, desde: 1 }, tere: { hora: 3, desde: 1 }, beto: { hora: 3, desde: 1 },
+  lic: { hora: 1, desde: 2 }, abuelo: { hora: 0, desde: 3 }, nina: { hora: 2, desde: 4, nino: 1 }, profe: { hora: 3, desde: 5 },
 };
-// Pedidos que hay que entender: sirve cualquiera de la lista.
-export const PISTAS = {
-  frio: ['agua', 'choco'], desayuno: ['huevo', 'pan', 'cafe', 'leche', 'banano'], luz: ['vela', 'fosforos'],
-  mancha: ['jabon'], bano: ['papel'], visitas: ['boquitas', 'agua', 'pan'], mono: ['banano'], insomnio: ['cafe'], salsa: ['tomate'],
-};
-// Días especiales. mas: productos que se piden más.
+// Días especiales. doble: gastan más. juntos: llegan en grupo. extra: piden más bebidas y golosinas.
 export const DIAS = {
-  normal: {}, lluvia: { mas: ['cafe', 'pan'], juntos: 1 }, partido: { mas: ['boquitas', 'agua'] }, quincena: { doble: 1 },
-  apagon: { mas: ['vela', 'fosforos'], oscuro: 1 }, escuela: { mas: ['banano', 'boquitas'], ninos: 1 }, calor: { mas: ['agua', 'choco'] },
-  domingo: { mas: ['pan', 'cafe', 'huevo'] }, nochebuena: { mas: ['fosforos', 'pan', 'azucar', 'vela'], juntos: 1 }, navidad: { mas: ['pelota', 'choco', 'pan'], ninos: 1 }, anio: { mas: ['boquitas', 'agua', 'fosforos'], juntos: 1 },
-  carino: { mas: ['choco'] }, santa: { mas: ['pan', 'azucar', 'agua'] }, mama: { mas: ['cafe', 'pan', 'azucar'] }, patria: { mas: ['agua', 'fosforos'], ninos: 1 }, difuntos: { mas: ['vela', 'fosforos', 'pelota'] },
+  normal: {}, lluvia: { juntos: 1 }, partido: { extra: 1 }, quincena: { doble: 1 }, escuela: { ninos: 1 }, calor: { extra: 1 }, domingo: {}, nochebuena: { doble: 1, juntos: 1 }, navidad: { ninos: 1, doble: 1 }, anio: { extra: 1, doble: 1 },
+  carino: {}, santa: {}, mama: { doble: 1 }, patria: { ninos: 1, extra: 1 }, difuntos: {},
 };
 // El primer turno de cada fecha usa el calendario de verdad.
 export function diaReal(f) {
@@ -49,5 +33,5 @@ export function diaReal(f) {
 }
 export const RECUERDOS = { mirna: 'taza', kevin: 'trompo', chente: 'mazorca', lupita: 'barrilete', tono: 'moto', seno: 'manzana', chejo: 'cubeta', yoli: 'maceta', meches: 'canasto', tere: 'campana', lic: 'llave', dj: 'disco', beto: 'tuerca', abuelo: 'carta', nina: 'tortuga', profe: 'medalla' };
 export const MEJORAS = [
-  { id: 'gato', q: 45 }, { id: 'fila3', q: 95 }, { id: 'banca', q: 130 }, { id: 'radio', q: 180 }, { id: 'fila4', q: 260 }, { id: 'toldo', q: 340 }, { id: 'lago', q: 700 }, { id: 'puerto', q: 1300 }, { id: 'arco', q: 2200 },
+  { id: 'gato', q: 90 }, { id: 'parrilla', q: 220 }, { id: 'mesa', q: 480 }, { id: 'banca', q: 800 }, { id: 'ayudante', q: 1300 }, { id: 'radio', q: 1900 }, { id: 'toldo', q: 2600 }, { id: 'lago', q: 5000 }, { id: 'puerto', q: 9000 }, { id: 'arco', q: 14000 },
 ];
