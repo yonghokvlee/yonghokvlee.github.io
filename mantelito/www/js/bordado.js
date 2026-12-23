@@ -94,3 +94,14 @@ export function muestra(cv, k, w, h, t) {
   const d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.width = w + 'px'; cv.style.height = h + 'px'; const g = cv.getContext('2d'), [a, b, c, e] = medidas(k), m = Math.min(w, h) * .09 + 3, s = Math.min((w - 2 * m) / (c - a), (h - 2 * m) / (e - b), 2.6);
   if (t) tela(g, cv.width, cv.height, t, d); g.scale(d, d); dibujo(g, k, w / 2 - (a + c) / 2 * s, h / 2 - (b + e) / 2 * s, s);
 }
+
+// Servilleta: un dibujo que avanza con cada juego. Se cose encima solo lo nuevo, sin volver a pintar lo demás.
+export function servilleta(cv, k, lado, t, desde, hasta, dura) {
+  const d = Math.min(2, devicePixelRatio || 1); cv.width = cv.height = Math.round(lado * d); cv.style.width = cv.style.height = lado + 'px';
+  const g = cv.getContext('2d'), [a, b, c, e] = medidas(k), m = lado * .17, s = Math.min((lado - 2 * m) / (c - a), (lado - 2 * m) / (e - b), 3.4), x = lado / 2 - (a + c) / 2 * s, y = lado / 2 - (b + e) / 2 * s, hs = hebras(k);
+  tela(g, cv.width, cv.height, t, d); g.scale(d, d); g.lineCap = 'round'; const L = lado - 16, n = Math.round(L / 13), r = L / n;
+  for (const [ox, oy, dx, dy] of [[8, 8, 1, 0], [8 + L, 8, 0, 1], [8 + L, 8 + L, -1, 0], [8, 8 + L, 0, -1]]) for (let i = 0; i < n; i++) cose(g, [ox + dx * r * (i + .2), oy + dy * r * (i + .2), ox + dx * r * (i + .8), oy + dy * r * (i + .8), i % 2 ? 'b' : 'r', 3, 0]);
+  if (hasta < 1) lapiz(g, k, x, y, s, 0); let van = Math.ceil(hs.length * desde); if (van) dibujo(g, k, x, y, s, desde);
+  g.translate(x, y); g.scale(s, s); const t0 = performance.now();
+  return function paso(ahora) { const f = dura ? Math.min(1, Math.max(0, (ahora - t0) / dura)) : 1, n = Math.ceil(hs.length * (desde + (hasta - desde) * f)); for (; van < n; van++) cose(g, hs[van]); return f < 1; };
+}
