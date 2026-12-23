@@ -14,12 +14,26 @@ const PRINCIPAL = { "ort.wasm": 1, "buscar.onnx": 1, "leer.onnx": 1 }, TOTAL = O
 const texto = async (name) => (await (await fetch(new URL("./modelos/" + name, import.meta.url))).text()).replace(/\n$/, "").split("\n");
 const sesion = async (bytes) => { const s = await ort.InferenceSession.create(bytes, { executionProviders: ["wasm"], graphOptimizationLevel: "all" }); return async (x, dims) => { const r = await s.run({ [s.inputNames[0]]: new ort.Tensor("float32", x, dims) }); return r[s.outputNames[0]]; }; };
 
+// 코어와 메모리가 넉넉한 기기에서만 두 번째 작업자를 쓴다. 안 되면 혼자 한다
+function compa(wasm, modelo) {
+  const c = { listo: false }; if ((navigator.hardwareConcurrency || 1) < 4 || (navigator.deviceMemory || 4) < 4 || typeof Worker === "undefined") return c;
+  try {
+    const w = new Worker(new URL("./lector.js", import.meta.url), { type: "module", name: "ayudante" }), esp = new Map(); let n = 0;
+    w.onerror = (e) => { e.preventDefault(); c.listo = false; for (const p of esp.values()) p.no(new Error("ayudante")); esp.clear(); };
+    w.onmessage = ({ data: m }) => { if (m.t === "ayudaLista") c.listo = true; else if (m.t === "dato") { esp.get(m.n)?.ok({ data: m.data, dims: m.dims }); esp.delete(m.n); } else if (m.t === "error") { c.listo = false; esp.get(m.n)?.no(new Error(m.msg)); esp.delete(m.n); } };
+    w.postMessage({ t: "ayudar", wasm: wasm.slice(), modelo: modelo.slice() }); c.pide = (x, dims) => new Promise((ok, no) => { const k = ++n; esp.set(k, { ok, no }); w.postMessage({ t: "tanda", n: k, x, dims }); });
+  } catch { /* 혼자 한다 */ }
+  return c;
+}
+let ayudante = null;
 let motor = null;
 function listo() {
   return (motor = motor || (async () => {
     const [w, d, r, dict] = await Promise.all([bajar("ort.wasm", 1), bajar("buscar.onnx", 1), bajar("leer.onnx", 1), texto("letras.txt")]);
     ort.env.wasm.wasmBinary = w.buffer; ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1; ort.env.logLevel = "error";
-    const det = await sesion(d), rec = await sesion(r); let ko = null;
+    const ayuda = compa(w, r); // 두 번째 일꾼은 뒤에서 준비되고, 준비되면 글자 읽기를 나눠 맡는다
+    const det = await sesion(d), propio = await sesion(r); let ko = null;
+    const rec = (x, dims, puesto) => (puesto && ayuda.listo ? ayuda.pide(x, dims) : propio(x, dims)); Object.defineProperty(rec, "par", { get: () => (ayuda.listo ? 2 : 1) });
     postMessage({ t: "listo" });
     return { det: async (x, s) => (await det(x, s)).data, rec, dict, ko: () => (ko = ko || (async () => { postMessage({ t: "coreano" }); const [b, k] = await Promise.all([bajar("leer-ko.onnx"), texto("letras-ko.txt")]); return { rec: await sesion(b), dict: k }; })()) };
   })().catch((e) => { motor = null; throw e; }));
@@ -27,9 +41,11 @@ function listo() {
 let img = null;
 onmessage = async ({ data: m }) => {
   try {
+    if (m.t === "ayudar") { ort.env.wasm.wasmBinary = m.wasm.buffer; ort.env.wasm.numThreads = 1; ort.env.logLevel = "error"; ayudante = await sesion(m.modelo); postMessage({ t: "ayudaLista" }); return; }
+    if (m.t === "tanda") { const r = await ayudante(m.x, m.dims); postMessage({ t: "dato", n: m.n, data: r.data, dims: r.dims }); return; }
     if (m.t === "preparar") { await listo(); return; }
     const e = await listo();
-    if (m.t === "leer") { img = m.img; const cajas = await self.OCR.run(img, e, { progress: (p) => postMessage({ t: "leyendo", id: m.id, p }) }); postMessage({ t: "leido", id: m.id, cajas }); }
+    if (m.t === "leer") { img = m.img; const cajas = await self.OCR.run(img, e, { boxes: (q) => postMessage({ t: "cajas", id: m.id, q }), done: (i) => postMessage({ t: "leidas", id: m.id, i }), progress: (p) => postMessage({ t: "leyendo", id: m.id, p }) }); postMessage({ t: "leido", id: m.id, cajas }); }
     if (m.t === "releer") { if (m.img) img = m.img; postMessage({ t: "leido", id: m.id, cajas: await self.OCR.readAt(img, m.quads, e) }); }
-  } catch (err) { postMessage({ t: "error", id: m.id, msg: String(err && err.message || err) }); }
+  } catch (err) { postMessage({ t: "error", id: m.id, n: m.n, msg: String(err && err.message || err) }); }
 };

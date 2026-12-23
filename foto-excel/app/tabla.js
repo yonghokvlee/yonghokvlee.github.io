@@ -176,7 +176,7 @@
       if (any) out.rows.push(o);
     });
     // 어떤 행에도 없던 빈칸은 원래 빈칸일 수 있다: 절반 넘게 비면 표시하지 않는다
-    for (const c of cols) if (assign.has(c.c)) { const e = out.rows.filter((r) => r[c.c].flags.includes("empty")).length; if (e === out.rows.length) out.rows.forEach((r) => (r[c.c].flags = r[c.c].flags.filter((f) => f !== "empty"))); }
+    for (const c of cols) if (assign.has(c.c)) { const e = out.rows.filter((r) => r[c.c].flags.includes("empty")).length; if (e === out.rows.length && !(c.type === "number" && /^(qty|price|amount)$/.test(concept(c.name) || ""))) out.rows.forEach((r) => (r[c.c].flags = r[c.c].flags.filter((f) => f !== "empty"))); }
     for (const c of cols) if (assign.has(c.c) && c.type !== "number" && c.type !== "date") {
       const v = out.rows.map((r) => r[c.c]).filter((x) => x.text), al = v.filter((x) => /\p{L}/u.test(x.text));
       if (v.length > 2 && al.length >= v.length * .6) { for (const x of v) if (/^[015]+$/.test(x.text)) { x.flags.push("low"); x.text = x.text.replace(/5/g, "S").replace(/0/g, "O").replace(/1/g, "L"); } }
@@ -230,10 +230,10 @@
     // "11 Papel para trazo"처럼 수량과 품명이 한 상자로 붙은 경우를 먼저 나눈다
     let junta = -1; // 한 줄에서라도 나뉘었으면 같은 표의 다른 줄도 같은 열에서 나눈다
     for (const again of [false, true]) for (const r of body) r.cells = r.cells.flatMap((c) => {
-      const m = /^(\d[\d.,]*)\s+(?=\p{L})/u.exec(c.text); if (!m) return [c];
-      const i = H.findIndex((h, i) => H[i + 1] && /^(qty|seq|cartons|code)$/.test(concept(h.label) || "") && !/^(qty|price|amount|cartons|seq)$/.test(concept(H[i + 1].label) || "") && c.L < h.hR + (again && i === junta ? 2.5 * hh : 0) && c.R > H[i + 1].hL); if (i < 0 || (again && i !== junta)) return [c];
+      const m = /^(\d[\d.,]*)\s+(?=\p{L})/u.exec(c.text) || /^((?:Q|\$|₩)?\s?\d[\d.,]*[.,]\d\d)\s*(?=\p{L}{3})/u.exec(c.text); if (!m) return [c]; const dinero = /[.,]\d\d$/.test(m[1]);
+      const i = H.findIndex((h, i) => H[i + 1] && (dinero ? /^(price|amount|tax|disc)$/ : /^(qty|seq|cartons|code)$/).test(concept(h.label) || "") && !/^(qty|price|amount|cartons|seq)$/.test(concept(H[i + 1].label) || "") && c.L < h.hR + (again && i === junta ? 2.5 * hh : 0) && c.R > H[i + 1].hL); if (i < 0 || (again && i !== junta)) return [c];
       if (r.cells.some((o) => o !== c && Math.min(o.R, H[i].hR) - Math.max(o.L, H[i].hL) > 0)) return [c];
-      const at = c.b.text.indexOf(m[1]) + m[1].length, x = part(c, 0, at), y = part(c, at, 999); if (x && y) junta = i; return x && y ? [x, y] : [c];
+      const at = c.b.text.indexOf(m[1].trim()) + m[1].trim().length, x = part(c, 0, at), y = part(c, at, 999); if (x && y) junta = i; return x && y ? [x, y] : [c];
     });
     // 열의 좌우 범위를 데이터로 다듬으며 셀을 배정한다
     let asg;
@@ -243,6 +243,8 @@
     }
     const out = [];
     asg.forEach((a, i) => {
+      // 수량 칸이 비었는데 옆 칸이 "64 32"처럼 두 값이면 나눈다
+      for (let k = 0; k + 1 < a.length; k++) if (!a[k] && a[k + 1]?.length === 1 && concept(H[k].label) === "qty") { const c = a[k + 1][0], m = /^(\d[\d.,]*)\s+(?=\S{1,6}$)/.exec(c.text); if (m && c.b.text === c.text) { const x = part(c, 0, m[1].length), y = part(c, m[1].length, 999); if (x && y) { a[k] = [x]; a[k + 1] = [y]; } } }
       const n = a.filter(Boolean).length; if (!n) return;
       body[i].src.forEach((b) => used.push(b));
       const cells = a.map((g) => g && join(g));
@@ -339,7 +341,7 @@
   function below(v, free, hh, col) {
     const esFecha = col.type === "date" || concept(col.name) === "date";
     if (!(esFecha ? CORTADA : /[-/]$/).test(v.text) || !/^(docno|po|nit|date)$/.test(concept(col.name) || (col.type === "date" ? "date" : ""))) return v;
-    const d = free.filter((c) => c.Y > v.Y + .5 * hh && c.Y < v.Y + 1.9 * hh && c.L < v.R && c.L > v.L - 14 * hh && (esFecha ? /^(?:del?\s+)?(?:\d|[a-z]{3,10}\s+(?:del?\s+)?20\d\d)/i : /^\d/).test(c.text)).sort((a, b) => Math.abs(a.L - v.L) - Math.abs(b.L - v.L))[0]; if (!d) return v;
+    const d = free.filter((c) => c.Y > v.Y + .5 * hh && c.Y < v.Y + 1.9 * hh && c.L < v.R && c.L > v.L - 14 * hh && (esFecha ? /^(?:del?\s+)?(?:\d|[a-z]{3,10}[\s.\/-]+(?:del?\s+)?20\d\d)/i : /^\d/).test(c.text)).sort((a, b) => Math.abs(a.L - v.L) - Math.abs(b.L - v.L))[0]; if (!d) return v;
     const j = join([v, d]); j.text = v.text + (/[-/.]$/.test(v.text) ? "" : " ") + d.text; j.again = true; j.b = { ...j.b, again: true }; return j;
   }
   function cut(x, at, re) { let c = part(x, Math.max(0, at), 999) || x; if (re) { const m = re.exec(c.text); if (m && m[0].length < c.text.length) c = part(c, 0, m[0].length) || c; } return join([c]); }

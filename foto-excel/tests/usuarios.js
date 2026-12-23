@@ -1,4 +1,4 @@
-/* 가상 사용자 20명. 실제 사람이 아니다. 각자 다른 서류, 언어, 넣을 곳, 전화기, 급한 정도를 가진다.
+/* 가상 사용자 32명. 실제 사람이 아니다. 각자 다른 서류, 언어, 넣을 곳, 전화기, 급한 정도를 가진다.
  * doc: [서류 종류, 몇 번째], destino: nuevo(새 엑셀) | tel(폰의 엑셀) | pc(PC의 엑셀), lento: 컴퓨터 대비 전화기가 느린 배수(가정) */
 module.exports = [
   { n: "Marta, 봉제공장 원단 입고 담당", lang: "es", doc: "packing", destino: "pc", lento: 3, paciencia: 120 },
@@ -21,4 +21,16 @@ module.exports = [
   { n: "Kevin, 대학생 아르바이트", lang: "es", doc: "mixB", destino: "nuevo", lento: 3, paciencia: 60 },
   { n: "한 실장, 염색 공장", lang: "ko", doc: "ko", destino: "tel", lento: 2, paciencia: 120 },
   { n: "Claudia, 급여 담당", lang: "es", doc: "mano-horas", destino: "pc", lento: 3, paciencia: 150 },
+  { n: "오 사장, 과테말라 소규모 봉제 하청", lang: "ko", doc: "mano-horas", destino: "tel", lento: 3, paciencia: 120 },
+  { n: "Brenda, 봉제공장 출하 담당", lang: "es", doc: "packing", destino: "tel", lento: 3, paciencia: 150 },
+  { n: "Mario, 자동차 부품 가게", lang: "es", doc: "mixB", destino: "nuevo", lento: 4, paciencia: 90 },
+  { n: "신 과장, 부자재 무역", lang: "ko", doc: "mixC", destino: "pc", lento: 2, paciencia: 120 },
+  { n: "Ingrid, 병원 구매과", lang: "es", doc: "inventario", destino: "tel", lento: 3, paciencia: 180 },
+  { n: "Óscar, 건설 현장 자재 담당", lang: "es", doc: "ticket", destino: "nuevo", lento: 5, paciencia: 80 },
+  { n: "Jessica, 온라인 옷가게", lang: "es", doc: "mixA", destino: "tel", lento: 3, paciencia: 90 },
+  { n: "윤 대리, 한국 본사 수입팀", lang: "ko", doc: "ko-mano", destino: "tel", lento: 2, paciencia: 120 },
+  { n: "Walter, 커피 농장 관리인", lang: "es", doc: "mano-horas", destino: "nuevo", lento: 5, paciencia: 150 },
+  { n: "Daniel, 미국 회사 회계 파트", lang: "en", doc: "factura", destino: "tel", lento: 2, paciencia: 90 },
+  { n: "Silvia, 학교 행정실", lang: "es", doc: "mixA", destino: "pc", lento: 3, paciencia: 120 },
+  { n: "문 이사, 자수 공장", lang: "ko", doc: "ko", destino: "nuevo", lento: 2, paciencia: 120 },
 ];

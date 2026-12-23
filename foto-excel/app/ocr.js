@@ -104,17 +104,20 @@
     return chars;
   }
   async function read(img, boxes, rec, dict, opt) {
-    const L = boxes.map((b, i) => ({ i, im: b.im || (b.im = crop(img, b.q, 48)) })).sort((a, b) => a.im.width - b.im.width), res = [], B = opt.batch || 6;
-    for (let s = 0; s < L.length; s += B) {
-      const g = L.slice(s, s + B), w = Math.min(3200, Math.max(160, Math.ceil(Math.max(...g.map((x) => x.im.width)) / 8) * 8)), n = 48 * w, x = new Float32Array(g.length * 3 * n);
+    const L = boxes.map((b, i) => ({ i, im: b.im || (b.im = crop(img, b.q, 48)) })).sort((a, b) => b.im.width - a.im.width), res = [], B = opt.batch || 6;
+    const par = rec.par || 1; let sig = 0, hechos = 0; // par: 동시에 돌릴 수 있는 묶음 수
+    const tanda = async (puesto) => { while (sig < L.length) {
+      if (par > 1) await new Promise((r) => setTimeout(r)); // 옆 작업자의 답을 받을 틈
+      if (sig >= L.length) break; const g = L.slice(sig, (sig += B)), w = Math.min(3200, Math.max(160, Math.ceil(Math.max(...g.map((x) => x.im.width)) / 8) * 8)), n = 48 * w, x = new Float32Array(g.length * 3 * n);
       g.forEach((e, bi) => {
         const im = e.im.width > w ? resize(e.im, w, 48) : e.im; e.used = im.width;
         for (let y = 0; y < 48; y++) for (let X = 0; X < im.width; X++) { const p = (y * im.width + X) * 4, o = bi * 3 * n + y * w + X; x[o] = im.data[p + 2] / 127.5 - 1; x[o + n] = im.data[p + 1] / 127.5 - 1; x[o + 2 * n] = im.data[p] / 127.5 - 1; }
       });
-      const { data, dims } = await rec(x, [g.length, 3, 48, w]), [, T, C] = dims;
+      const { data, dims } = await rec(x, [g.length, 3, 48, w], puesto), [, T, C] = dims;
       g.forEach((e, bi) => { res[e.i] = decode(data, bi * T * C, T, C, dict, T * e.used / w); });
-      opt.progress && opt.progress(Math.min(1, (s + B) / L.length));
-    }
+      opt.done && opt.done(g.map((e) => e.i)); hechos += g.length; opt.progress && opt.progress(hechos / L.length);
+    } };
+    await Promise.all(Array.from({ length: par }, (_, i) => tanda(par - 1 - i)));
     return res;
   }
   const avg = (c) => (c.length ? c.reduce((s, x) => s + x.p, 0) / c.length : 0);
@@ -136,7 +139,7 @@
 
   // engine: {det, rec, dict, ko?:{rec, dict}}
   async function run(img, engine, opt = {}) {
-    const boxes = await detect(img, engine.det, opt); opt.progress && opt.progress(0);
+    const boxes = await detect(img, engine.det, opt); opt.boxes && opt.boxes(boxes.map((b) => b.q)); opt.progress && opt.progress(0);
     let res = await read(img, boxes, engine.rec, engine.dict, opt);
     if (engine.ko) {
       // 한국어 서류인지 본다: 기본 모델이 한자 모양으로 읽거나 자신 없어 하는 줄만 한국어 모델로 다시 읽는다

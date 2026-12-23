@@ -1,4 +1,4 @@
-/* node tests/simular.js <자료 폴더 A> <자료 폴더 B> [번호,번호]  : 가상 사용자 20명이 실제 화면을 눌러 서류 2장씩 처리하고, 저장된 엑셀을 정답과 비교해 채점한다.
+/* node tests/simular.js <자료 폴더 A> <자료 폴더 B> [번호,번호]  : 가상 사용자 32명이 실제 화면을 눌러 서류 2장씩 처리하고, 저장된 엑셀을 정답과 비교해 채점한다.
  * 자료는 muestras/의 생성기로 만든다. 사용자는 표시된 칸은 모두 고치고, 표시 없이 틀린 칸은 10번 중 7번만 알아챈다고 가정한다. */
 const { chromium } = require("playwright"), fs = require("fs"), os = require("os"), path = require("path"), http = require("http");
 const APP = path.join(__dirname, "../app"), XL = require(APP + "/xlsx.js"), TABLA = require(APP + "/tabla.js"), U = require("./usuarios.js");
@@ -27,13 +27,16 @@ async function usuario(nav, url, u, i) {
   const V = docs[0].cols.map((c, j) => { const v = NOM[c] || [c]; return v[(i * 7 + j * 3) % v.length]; }), dir = fs.mkdtempSync(os.tmpdir() + "/fe-"), ruta = dir + "/Registro.xlsx"; if (u.destino !== "nuevo") fs.writeFileSync(ruta, XL.create("Datos", V, hist.rows.map((r) => r.map(String)), docs[0].types));
   const nube = { docs: {}, todos: () => {} }, ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: { es: "es-GT", en: "en-US", ko: "ko-KR" }[u.lang] }); ctx.setDefaultTimeout(15000); await falsoClaude(ctx, nube, false); const av1 = nube.avisar; nube.todos = av1;
   let cpc = null, ppc = null; if (u.destino === "pc") { cpc = await nav.newContext({ viewport: { width: 900, height: 700 } }); await falsoClaude(cpc, nube, true); const av2 = nube.avisar; nube.todos = () => { av1(); av2(); }; ppc = await cpc.newPage(); ppc.on("pageerror", (e) => R.fallos.push("PC " + e.message)); await ppc.goto(url); await ppc.click("summary"); await ppc.fill("#pc-ruta", ruta); await ppc.click("details .seg"); await ppc.click("#b-usar"); await ppc.waitForSelector(".lista li"); }
-  const p = await ctx.newPage(); p.on("pageerror", (e) => R.fallos.push(e.message)); await p.goto(url); let toques = 0; const toca = async (s) => { await p.click(s); toques++; };
+  const p = await ctx.newPage(); p.on("pageerror", (e) => R.fallos.push(e.message)); const abre = Date.now(); await p.goto(url); await p.waitForSelector("#b-foto");
+  // 매력: 첫 화면이 글 몇 줄로, 스크롤 없이, 자기 말로 무엇을 하는 앱인지 보여 주는가
+  R.cara = await p.evaluate((l) => { const b = document.querySelector("#b-foto").getBoundingClientRect(), v = document.querySelector("#vista"), palabras = v.innerText.trim().split(/\s+/).length; return { boton: b.bottom <= 640, palabras, idioma: document.documentElement.lang === l, dibujo: !!v.querySelector("svg"), miedo: /no sale|never leaves|나가지/.test(v.innerText), ancho: document.documentElement.scrollWidth <= innerWidth }; }, u.lang); let toques = 0; const toca = async (s) => { await p.click(s); toques++; };
   if (u.destino === "tel") { await toca("#b-destino"); await p.setInputFiles("#archivo", ruta); await toca("#b-usar"); }
   if (u.destino === "pc") { await toca("#b-destino"); await p.waitForSelector(".opcion:has-text('Registro')"); await toca(".opcion:has-text('Registro')"); }
   R.preparar = toques;
   for (let q = 0; q < 2; q++) {
     const t = docs[q], D = { id: t.foto.split("/").slice(-2).join("/"), celdas: 0, mal: 0, callado: 0, cambios: 0, filas: t.rows.length }; toques = 1; const t0 = Date.now();
     await p.setInputFiles("#galeria", t.foto); await p.waitForFunction(() => document.querySelector("#b-guardar") || (document.querySelector("main .gran") && !document.querySelector("#b-foto") && !document.querySelector(".leer")), null, { timeout: 60000 }); D.lectura = (Date.now() - t0) / 1000;
+    if (q === 0) { const dl = 8 + ((Date.now() - t0) / 1000) * u.lento + R.preparar * 1.5 + 4; R.aha = { s: dl }; }
     if (!(await p.$("#b-guardar"))) { D.nada = true; D.celdas = t.rows.length * t.cols.length; D.mal = D.celdas; R.docs.push(D); continue; }
     if (await p.$("#b-otro")) { await toca("#b-otro"); D.otro = true; }
     const M = async () => p.evaluate(() => { const r = FOTOEXCEL.S.r; return { cols: r.cols.map((c) => ({ c: c.c, name: c.name, type: c.type })), filas: r.m.rows.map((f) => Object.fromEntries(r.cols.map((c) => { const x = f[c.c]; return [c.c, { t: x.text, f: (x.flags || []).length > 0 && !x.seguro, com: !!(x.shared || x.comun), no: !!x.none }]; }))) }; });
@@ -52,29 +55,32 @@ async function usuario(nav, url, u, i) {
     // 확인 단추를 누른다. 다 누르기 전에는 저장 단추가 막혀 있어야 한다
     if (!(await p.isDisabled("#b-guardar"))) R.fallos.push("확인 전에 저장이 열림"); await p.evaluate(() => FOTOEXCEL.guardar(FOTOEXCEL.S.r)); if (!(await p.$("#b-guardar"))) R.fallos.push("확인 없이 저장됨");
     for (let g = 0; g < 90; g++) { const s = ["[data-duda] .fichas button.si", "[data-duda] .fichas button", "#avisos .fichas button", ".fila .ok"]; let h = false; for (const z of s) if (await p.$(z)) { await toca(z); h = true; break; } if (!h) break; await p.waitForTimeout(20); }
-    D.toques = toques + 1; try { await p.click("#b-guardar"); if (u.destino === "pc") await p.waitForFunction(() => /[0-9]/.test(document.querySelector("#estado")?.textContent || ""), null, { timeout: 9000 }); else await p.waitForSelector("#b-bajar"); } catch (e) { R.fallos.push("저장 안 됨: " + (await p.textContent("#aviso"))); break; }
+    if (q === 0) R.aha.bien = 1 - D.mal / D.celdas; D.toques = toques + 1; try { await p.click("#b-guardar"); if (u.destino === "pc") await p.waitForFunction(() => /[0-9]/.test(document.querySelector("#estado")?.textContent || ""), null, { timeout: 9000 }); else await p.waitForSelector("#b-bajar"); } catch (e) { R.fallos.push("저장 안 됨: " + (await p.textContent("#aviso"))); break; }
     // 저장된 파일을 연다
     let bytes; if (u.destino === "pc") bytes = fs.readFileSync(ruta); else { await p.evaluate(() => { window.__bajado = null; }); await toca("#b-bajar"); await p.waitForFunction(() => window.__bajado); bytes = Buffer.from(await p.evaluate(() => window.__bajado.b), "base64"); D.toques++; }
     const book = XL.open(new Uint8Array(bytes)), sh = XL._.parseSheet(book, "Datos"), base = (u.destino === "nuevo" ? 0 : hist.rows.length) + (q && !D.otro ? docs[0].rows.length : 0) + 2; D.final = 0;
     t.rows.forEach((r, f) => r.forEach((v, j) => { if (!de[j]) { D.final++; return; } let x = XL._.valueOf(book, sh.byR.get(base + f)?.cells.get(de[j])); if (t.types[j] === "date" && typeof x === "number") x = XL.serialToIso(x).slice(0, 10); if (!igual(t.types[j], v, x === null || x === undefined ? "" : String(x))) { D.final++; (D.malo = D.malo || []).push(`${t.cols[j]}${base + f}: ${v} / ${x}`); } }));
     D.segundos = 8 + D.lectura * u.lento + D.celdas * .8 + D.cambios * 7 + D.toques * 1.1; D.aMano = t.rows.length * t.cols.length * 3.5 + 10; R.docs.push(D);
-    if (q === 0) { await toca("#b-siguiente"); const d = await p.textContent("#b-destino b").catch(() => ""); if (u.destino !== "nuevo" && !/Registro/.test(d)) R.fallos.push("두 번째 서류에서 파일을 잊음"); }
+    if (q === 0) { R.fin = /\d+ ?(min|분)/.test(await p.textContent("#vista")); await toca("#b-siguiente"); const d = await p.textContent("#b-destino b").catch(() => ""); if (u.destino !== "nuevo" && !/Registro/.test(d)) R.fallos.push("두 번째 서류에서 파일을 잊음"); }
   }
   await ctx.close(); if (cpc) await cpc.close(); fs.rmSync(dir, { recursive: true, force: true }); return R;
 }
 function nota(R, u) {
   const D = R.docs, s = (k) => D.reduce((a, d) => a + (d[k] || 0), 0), cel = s("celdas") || 1, filas = s("filas"), N = {};
-  N.exacto = R.fallos.length || D.length < 2 ? 0 : 30 * Math.max(0, 1 - s("final") / cel * 10);        // 저장된 엑셀이 정답과 같은가
-  N.aviso = 20 * Math.max(0, 1 - s("callado") / cel * 50);                                                // 틀리면 알려 주는가
-  N.rapido = 20 * Math.max(0, Math.min(1, (1 - s("segundos") / s("aMano")) / .5));                         // 손으로 칠 때의 절반 이하면 만점
-  const extra = (s("toques") - filas) / (2 * D.length || 1), paso = Math.max(...D.map((d) => d.segundos || 999)) > u.paciencia ? .5 : 1; N.simple = 15 * paso * Math.max(0, Math.min(1, 1 - (extra - 3) / 8)); // 줄마다 한 번 확인 말고 더 누르는 횟수
-  N.vuelve = D.length < 2 ? 0 : 15 * (R.fallos.length ? 0 : 1) * Math.max(0, 1 - (D[1].cambios || 0) / Math.max(4, D[1].filas));     // 두 번째 서류는 고칠 것이 거의 없는가
+  const largo = D.filter((d) => (d.segundos || 999) > u.paciencia).length;
+  N.exacto = R.fallos.length || D.length < 2 ? 0 : 25 * Math.max(0, 1 - s("final") / cel * 10);        // 저장된 엑셀이 정답과 같은가
+  N.aviso = 15 * Math.max(0, 1 - s("callado") / cel * 50);                                                // 틀리면 알려 주는가
+  N.rapido = 15 * Math.max(0, Math.min(1, (1 - s("segundos") / s("aMano")) / .5));                         // 손으로 칠 때의 절반 이하면 만점
+  const extra = (s("toques") - filas) / (2 * D.length || 1); N.simple = 10 * Math.max(0, Math.min(1, 1 - (extra - 3) / 8)); // 줄마다 한 번 확인 말고 더 누르는 횟수
+  const a = R.aha || { s: 999, bien: 0 }; N.aha = 15 * Math.max(0, Math.min(1, (90 - a.s) / 60)) * Math.max(0, 1 - (1 - (a.bien || 0)) * 5); // 처음 열어서 내 서류가 맞는 칸에 들어간 화면을 보기까지: 30초면 만점, 90초면 0
+  const c = R.cara || {}; N.encanto = 2 * (!!c.boton + !!c.idioma + !!c.dibujo * .5 + !!c.miedo * .5 + !!R.fin) + 2 * Math.max(0, Math.min(1, (60 - (c.palabras || 99)) / 25)) ; // 매력: 버튼이 바로 보임, 자기 언어, 그림, 걱정에 답함, 끝에 아낀 시간, 글이 짧음
+  N.vuelve = D.length < 2 || R.fallos.length ? 0 : 10 * (1 - largo / 2 * .6) * Math.max(0, 1 - (D[1].cambios || 0) / Math.max(4, D[1].filas));     // 끝까지 마치고 두 번째 서류도 막힘없이 하는가
   N.total = Object.values(N).reduce((a, b) => a + b, 0); return N;
 }
 (async () => {
   const { url, s } = await servir(), nav = await chromium.launch(), idx = U.map((_, i) => i).filter((i) => !solo || solo.split(",").includes(String(i + 1))), out = []; let sig = 0;
   await Promise.all([1, 2, 3, 4].map(async () => { while (sig < idx.length) { const i = idx[sig++]; try { out[i] = await usuario(nav, url, U[i], i); } catch (e) { out[i] = { n: U[i].n, doc: U[i].doc, destino: U[i].destino, docs: [], fallos: [e.message.slice(0, 300)] }; } out[i].nota = nota(out[i], U[i]); } }));
   await nav.close(); s.close(); const f1 = (x) => (x ?? 0).toFixed(1);
-  for (const i of idx) { const R = out[i], N = R.nota, g = (k) => R.docs.reduce((a, d) => a + (d[k] || 0), 0); console.log(`${String(i + 1).padStart(2)} ${f1(N.total).padStart(5)}점 ${R.n} [${R.doc}, ${R.destino}] 정확 ${f1(N.exacto)} 경고 ${f1(N.aviso)} 속도 ${f1(N.rapido)} 단순 ${f1(N.simple)} 재방문 ${f1(N.vuelve)} | 줄 ${g("filas")} 누름 ${g("toques")} 고침 ${g("cambios")} 몰래 ${g("callado")} 최종틀림 ${g("final")} 읽기 ${R.docs.map((d) => f1(d.lectura)).join("/")}초 전체 ${R.docs.map((d) => Math.round(d.segundos || 0)).join("/")}초 손 ${R.docs.map((d) => Math.round(d.aMano || 0)).join("/")}초`); for (const d of R.docs) if (d.que || d.malo || d.sinCol || d.nada) console.log("     ", d.id, d.nada ? "표를 못 읽음" : "", d.sinCol ? "없는 열 " + d.sinCol : "", (d.que || []).slice(0, 5).join(" ; "), d.malo ? "최종: " + d.malo.slice(0, 4).join(" ; ") : ""); for (const x of R.fallos) console.log("      실패:", x); }
-  const T = idx.map((i) => out[i].nota), m = (k) => T.reduce((a, n) => a + n[k], 0) / T.length; console.log(`평균 ${f1(m("total"))}점 | 정확 ${f1(m("exacto"))}/30 경고 ${f1(m("aviso"))}/20 속도 ${f1(m("rapido"))}/20 단순 ${f1(m("simple"))}/15 재방문 ${f1(m("vuelve"))}/15 | 최저 ${f1(Math.min(...T.map((n) => n.total)))}`);
+  for (const i of idx) { const R = out[i], N = R.nota, g = (k) => R.docs.reduce((a, d) => a + (d[k] || 0), 0); console.log(`${String(i + 1).padStart(2)} ${f1(N.total).padStart(5)}점 ${R.n} [${R.doc}, ${R.destino}] 정확 ${f1(N.exacto)} 경고 ${f1(N.aviso)} 속도 ${f1(N.rapido)} 단순 ${f1(N.simple)} 아하 ${f1(N.aha)}(${Math.round(R.aha?.s || 0)}초) 매력 ${f1(N.encanto)}(${R.cara?.palabras}낱말) 완주 ${f1(N.vuelve)} | 줄 ${g("filas")} 누름 ${g("toques")} 고침 ${g("cambios")} 몰래 ${g("callado")} 최종틀림 ${g("final")} 읽기 ${R.docs.map((d) => f1(d.lectura)).join("/")}초 전체 ${R.docs.map((d) => Math.round(d.segundos || 0)).join("/")}초 손 ${R.docs.map((d) => Math.round(d.aMano || 0)).join("/")}초`); for (const d of R.docs) if (d.que || d.malo || d.sinCol || d.nada) console.log("     ", d.id, d.nada ? "표를 못 읽음" : "", d.sinCol ? "없는 열 " + d.sinCol : "", (d.que || []).slice(0, 5).join(" ; "), d.malo ? "최종: " + d.malo.slice(0, 4).join(" ; ") : ""); for (const x of R.fallos) console.log("      실패:", x); }
+  const T = idx.map((i) => out[i].nota), m = (k) => T.reduce((a, n) => a + n[k], 0) / T.length; console.log(`평균 ${f1(m("total"))}점 | 정확 ${f1(m("exacto"))}/25 경고 ${f1(m("aviso"))}/15 속도 ${f1(m("rapido"))}/15 단순 ${f1(m("simple"))}/10 아하 ${f1(m("aha"))}/15 매력 ${f1(m("encanto"))}/10 완주 ${f1(m("vuelve"))}/10 | 최저 ${f1(Math.min(...T.map((n) => n.total)))}`);
 })();

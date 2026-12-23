@@ -3,7 +3,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id), G = GUARDADO, vista = $("vista"), pie = $("pie");
   const el = (tag, p, ...h) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(p || {})) if (v !== undefined && v !== null && v !== false) { if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (k === "class") e.className = v; else if (k in e && k !== "list") e[k] = v; else e.setAttribute(k, v); } e.append(...h.flat().filter((x) => x !== null && x !== undefined && x !== false)); return e; };
-  const S = { lang: "es", destinos: [], destino: null, cola: [], r: null, hist: [], enlaces: [], trabajos: [], error: "" };
+  const S = { lang: "es", destinos: [], destino: null, cola: [], r: null, hist: [], total: { filas: 0, celdas: 0 }, enlaces: [], trabajos: [], error: "" };
   let t = TEXTOS.de("es");
   const poner = (...x) => { vista.replaceChildren(...x.flat().filter(Boolean)); window.scrollTo(0, 0); };
   const pieCon = (...x) => { pie.hidden = !x.length; pie.replaceChildren(el("div", { class: "ancho" }, ...x)); if (!x.length) pie.replaceChildren(); };
@@ -18,14 +18,14 @@
   for (const [k, v] of Object.entries(TEXTOS.NOMBRES)) $("idioma").append(el("option", { value: k, textContent: v }));
 
   // ---------- 글자 읽는 작업자 ----------
-  let obrero = null, turno = 0; const espera = new Map(); let alBajar = () => {}, alLeer = () => {};
+  let obrero = null, turno = 0; const espera = new Map(); let alBajar = () => {}, alLeer = () => {}, alVer = () => {};
   function trabajador() {
     if (obrero) return obrero;
     obrero = new Worker("lector.js", { type: "module" });
     const caer = (msg) => { for (const p of espera.values()) p.no(new Error(msg)); espera.clear(); obrero && obrero.terminate(); obrero = null; };
     obrero.onerror = (e) => { e.preventDefault(); caer(e.message || "worker"); };
     obrero.onmessage = ({ data: m }) => {
-      if (m.t === "bajando") alBajar(m.n / m.de); else if (m.t === "listo") alBajar(1); else if (m.t === "leyendo") alLeer(m.p); else if (m.t === "coreano") alLeer(-1);
+      if (m.t === "bajando") alBajar(m.n / m.de); else if (m.t === "listo") alBajar(1); else if (m.t === "leyendo") alLeer(m.p); else if (m.t === "cajas" || m.t === "leidas") alVer(m); else if (m.t === "coreano") alLeer(-1);
       else if (m.t === "leido") { espera.get(m.id)?.ok(m.cajas); espera.delete(m.id); }
       else if (m.t === "error") { if (m.id === undefined) return; espera.get(m.id)?.no(new Error(m.msg)); espera.delete(m.id); }
     };
@@ -42,6 +42,7 @@
   const guardarDestinos = () => G.poner("destinos", S.destinos.filter((d) => d.tipo !== "pc"));
   const elegirDestino = (d) => { S.destino = d; G.poner("elegido", d ? d.id : ""); };
 
+  const minutos = (celdas) => Math.max(1, Math.round(celdas * 3.5 / 60)); // 칸 하나를 손으로 치는 데 3.5초로 본 추정
   // ---------- 첫 화면 ----------
   const DIBUJO = `<svg viewBox="0 0 400 230" aria-hidden="true"><g transform="rotate(-7 95 118)"><rect x="28" y="20" width="136" height="188" rx="3" fill="#fff"/><rect x="42" y="36" width="62" height="9" fill="#10211e"/><rect x="42" y="51" width="88" height="5" fill="#a9b8b2"/><path d="M42 72h108" stroke="#10211e" stroke-width="2"/>${[0, 1, 2, 3].map((i) => `<rect x="42" y="${84 + i * 22}" width="14" height="7" fill="#53645f"/><rect x="64" y="${84 + i * 22}" width="${[42, 34, 48, 38][i]}" height="7" fill="#53645f"/><rect x="${122 + (i % 2) * 4}" y="${84 + i * 22}" width="${28 - (i % 2) * 4}" height="7" fill="#ff6f59"/>`).join("")}<path d="M96 176h54" stroke="#10211e" stroke-width="2"/><rect x="112" y="184" width="38" height="9" fill="#10211e"/></g><g>${[0, 1, 2, 3].map((i) => `<path d="M166 ${[92, 112, 133, 154][i]}C190 ${[88, 108, 130, 152][i]} 196 ${[82, 108, 134, 160][i]} 218 ${[82, 108, 134, 160][i]}" fill="none" stroke="#ff6f59" stroke-width="2.5"/><circle cx="218" cy="${82 + i * 26}" r="4" fill="#ff6f59"/>`).join("")}</g><g transform="translate(222 30)"><rect width="160" height="170" rx="6" fill="#e6f5c8"/><path d="M0 6a6 6 0 0 1 6-6h148a6 6 0 0 1 6 6v20H0z" fill="#b9d98a"/>${[0, 1, 2, 3, 4].map((i) => `<path d="M0 ${39 + i * 26}h160" stroke="#9cbc74"/>`).join("")}<path d="M34 0v170M104 0v170" stroke="#9cbc74"/>${[0, 1, 2, 3].map((i) => `<rect x="10" y="${49 + i * 26}" width="14" height="7" fill="#00463c"/><rect x="44" y="${49 + i * 26}" width="${[42, 34, 48, 38][i]}" height="7" fill="#00463c"/><rect x="${118 + (i % 2) * 4}" y="${49 + i * 26}" width="${28 - (i % 2) * 4}" height="7" fill="#00463c"/>`).join("")}<rect x="10" y="9" width="14" height="8" fill="#00463c"/><rect x="44" y="9" width="40" height="8" fill="#00463c"/><rect x="118" y="9" width="28" height="8" fill="#00463c"/></g></svg>`;
   function inicio() {
@@ -53,7 +54,7 @@
       el("p", { class: "ayuda", textContent: t("privado") }));
     const abajo = el("div", { class: "ancho" });
     if (S.borrador) abajo.append(el("div", { class: "nota" }, el("b", { textContent: t("borrador") }), el("div", { class: "fichas" }, el("button", { id: "b-seguir", textContent: t("continuar"), onclick: retomar }), el("button", { class: "si", textContent: t("descartar"), onclick: () => { S.borrador = null; G.quitar("borrador"); inicio(); } }))));
-    if (S.hist.length) abajo.append(el("h2", { textContent: t("recientes") }), el("ul", { class: "lista" }, S.hist.slice(0, 5).map(filaHist)));
+    if (S.hist.length) abajo.append(el("h2", { textContent: t("recientes") }), S.total.filas ? el("p", { class: "ayuda", textContent: t("total", { n: num(S.total.filas), m: num(minutos(S.total.celdas)) }) }) : "", el("ul", { class: "lista" }, S.hist.slice(0, 5).map(filaHist)));
     poner(el("section", { class: "portada" }, caja), abajo.children.length ? abajo : null);
   }
   function filaHist(h) {
@@ -110,9 +111,12 @@
     alBajar = (p) => { if (!sigue()) return; if (p < 1) { que.textContent = t("bajando"); barra.style.width = p * 100 + "%"; } else { que.textContent = t("leyendo"); barra.style.width = "4%"; } };
     alLeer = (p) => { if (!sigue()) return; if (p < 0) que.textContent = t("coreano"); else { que.textContent = t("leyendo"); barra.style.width = 12 + p * 80 + "%"; } };
     try {
-      const c = await lienzo(blob); if (!sigue()) return; S.foto = c; caja.append(mini(c));
+      const c = await lienzo(blob); if (!sigue()) return; S.foto = c; const vis = mini(c), lz = vis.getContext("2d"), kv = vis.width / c.width; let qs = []; caja.append(vis);
+      // 찾은 글자 줄을 표시하고, 읽은 줄은 불을 켠다
+      const marca = (q, lleno) => { lz.beginPath(); q.forEach(([x, y], i) => (i ? lz.lineTo(x * kv, y * kv) : lz.moveTo(x * kv, y * kv))); lz.closePath(); if (lleno) { lz.fillStyle = "#b9e36055"; lz.fill(); } lz.strokeStyle = lleno ? "#00463c" : "#ff6f59"; lz.lineWidth = 1.5; lz.stroke(); };
+      alVer = (m) => { if (!sigue()) return; if (m.t === "cajas") { qs = m.q; qs.forEach((q) => marca(q)); } else m.i.forEach((i) => qs[i] && marca(qs[i], true)); };
       const img = imagenDe(c), luz = brillo(img); let cajas = await pedir({ t: "leer", img }); if (!sigue()) return; que.textContent = t("casi");
-      const d = op.muestra ? null : S.destino, desc = d ? descDe(d) : TABLA.nuevo(cajas, t("columnas")), mem = (d && await G.leer("mem." + d.id)) || {};
+      const d = op.muestra ? null : S.destino, desc = d ? descDe(d) : TABLA.nuevo(cajas, t("columnas")), mem = (d && await G.leer("mem." + d.id)) || {}; mem.dateOrder = mem.dateOrder || await G.leer("fechas");
       let m = TABLA.map(cajas, desc, mem); if (m.want && m.want.length) { cajas = cajas.concat(await pedir({ t: "releer", quads: m.want })); if (!sigue()) return; m = TABLA.map(cajas, desc, mem); }
       if (!m.rows.length || !desc.columns.length || !m.rows.some((r) => Object.values(r).some((x) => x.text))) return nada();
       const hs = cajas.map((b) => Math.hypot(b.q[3][0] - b.q[0][0], b.q[3][1] - b.q[0][1])).sort((a, b) => a - b), med = hs[hs.length >> 1], conf = cajas.reduce((s, b) => s + b.conf, 0) / cajas.length;
@@ -249,8 +253,8 @@
       } else {
         const antes = d.bytes, book = XL.open(antes); res = XL.append(book, d.hoja, d.fila, filas); const despues = XL.save(book); XL.verify(antes, despues, d.hoja, res); d.bytes = despues;
       }
-      if (!r.muestra) { await guardarDestinos(); const links = r.m.header.filter((h) => h.label && r.mem.aliases && TABLA.tight(h.label) in r.mem.aliases).map((h) => ({ label: h.label, col: h.col })); await G.poner("mem." + d.id, TABLA.learn(r.mem, r.desc, r.original, filasDe(r).map((f) => Object.fromEntries(r.cols.map((c) => [c.c, f[c.c].text]))), r.desc.nuevo ? [] : links, r.mem.dateOrder)); S.hist.unshift({ at: Date.now(), nombre: d.nombre, hoja: d.hoja, a: res.start, b: res.end, n: filas.length, destino: d.id, trabajo: res.trabajo }); S.hist = S.hist.slice(0, 20); G.poner("hist", S.hist); ANUNCIOS.contar(); clearTimeout(borradorT); S.r = null; S.borrador = null; await G.quitar("borrador"); }
-      hecho(d, res, filas.length);
+      if (!r.muestra) { await guardarDestinos(); const links = r.m.header.filter((h) => h.label && r.mem.aliases && TABLA.tight(h.label) in r.mem.aliases).map((h) => ({ label: h.label, col: h.col })); await G.poner("mem." + d.id, TABLA.learn(r.mem, r.desc, r.original, filasDe(r).map((f) => Object.fromEntries(r.cols.map((c) => [c.c, f[c.c].text]))), r.desc.nuevo ? [] : links, r.mem.dateOrder)); S.hist.unshift({ at: Date.now(), nombre: d.nombre, hoja: d.hoja, a: res.start, b: res.end, n: filas.length, destino: d.id, trabajo: res.trabajo }); S.hist = S.hist.slice(0, 20); G.poner("hist", S.hist); S.total = { filas: S.total.filas + filas.length, celdas: S.total.celdas + filas.length * r.cols.length }; G.poner("total", S.total); if (r.mem.dateOrder) G.poner("fechas", r.mem.dateOrder); ANUNCIOS.contar(); clearTimeout(borradorT); S.r = null; S.borrador = null; await G.quitar("borrador"); }
+      hecho(d, res, filas.length, filas.length * r.cols.length);
     } catch (e) { console.error(e); aviso(motivo(e)); cuentaPie(r); } finally { guardando = false; }
   }
   function nombreNuevo() { const d = new Date(), base = "Documentos " + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); let n = base + ".xlsx", i = 2; while (S.destinos.some((x) => x.nombre === n)) n = base + " (" + i++ + ").xlsx"; return n; }
@@ -261,10 +265,10 @@
       aviso(t("descargado"));
     } catch (e) { if (!/declin|cancel|denied/i.test(String(e && (e.code || e.message)))) aviso(motivo(e)); }
   }
-  function hecho(d, res, n) {
-    S.donde = () => hecho(d, res, n); atras(inicio); pieCon(); const j = res.trabajo && S.trabajos.find((x) => x.id === res.trabajo);
+  function hecho(d, res, n, celdas) {
+    S.donde = () => hecho(d, res, n, celdas); atras(inicio); pieCon(); const j = res.trabajo && S.trabajos.find((x) => x.id === res.trabajo);
     const sig = async () => { await ANUNCIOS.despuesDeGuardar(); if (S.cola.length) { const f = S.cola.shift(); procesar(f, {}); } else { inicio(); $("camara").click(); } };
-    poner(el("section", { class: "portada" }, el("div", { class: "ancho", style: "grid-template-columns:minmax(0,1fr)" }, el("h1", { textContent: res.trabajo && !(j && j.estado === "listo") ? t("enviado") : t("listo", { n }) }), el("p", { id: "estado", textContent: res.trabajo ? (j ? estadoTrabajo(j) : t("enviadoSub")) : t("donde", { f: d.nombre, h: d.hoja, a: res.start, b: res.end }) }), !res.trabajo ? el("button", { id: "b-bajar", class: "gran", textContent: t("bajar"), onclick: () => descargar(d) }) : null, !res.trabajo && !d.propio ? el("p", { class: "ayuda", textContent: t("bajarSub") }) : null, el("button", { id: "b-siguiente", class: res.trabajo ? "gran" : "seg", textContent: S.cola.length ? t("siguienteN", { n: S.cola.length }) : t("siguiente"), onclick: sig }))));
+    poner(el("section", { class: "portada" }, el("div", { class: "ancho", style: "grid-template-columns:minmax(0,1fr)" }, el("h1", { textContent: res.trabajo && !(j && j.estado === "listo") ? t("enviado") : t("listo", { n }) }), el("p", { id: "estado", textContent: res.trabajo ? (j ? estadoTrabajo(j) : t("enviadoSub")) : t("donde", { f: d.nombre, h: d.hoja, a: res.start, b: res.end }) }), !res.trabajo ? el("button", { id: "b-bajar", class: "gran", textContent: t("bajar"), onclick: () => descargar(d) }) : null, el("p", { textContent: t("ahorro", { m: minutos(celdas) }) }), !res.trabajo && !d.propio ? el("p", { class: "ayuda", textContent: t("bajarSub") }) : null, el("button", { id: "b-siguiente", class: res.trabajo ? "gran" : "seg", textContent: S.cola.length ? t("siguienteN", { n: S.cola.length }) : t("siguiente"), onclick: sig }))));
   }
 
   // ---------- 시작 ----------
@@ -282,7 +286,7 @@
   }
   (async () => {
     let l; try { l = localStorage.getItem("fe.idioma"); } catch { /* 저장이 막힌 기기 */ } idioma(TEXTOS.T[l] ? l : TEXTOS.T[(navigator.language || "es").slice(0, 2)] ? navigator.language.slice(0, 2) : "es");
-    inicio(); const [ds, sel, hist] = await Promise.all([G.leer("destinos"), G.leer("elegido"), G.leer("hist")]); S.destinos = ds || []; S.elegido = sel || ""; S.destino = S.destinos.find((d) => d.id === sel) || null; S.hist = hist || []; await leerBorrador(); if (S.donde === inicio) inicio();
+    inicio(); const [ds, sel, hist, total] = await Promise.all([G.leer("destinos"), G.leer("elegido"), G.leer("hist"), G.leer("total")]); S.total = total || S.total; S.destinos = ds || []; S.elegido = sel || ""; S.destino = S.destinos.find((d) => d.id === sel) || null; S.hist = hist || []; await leerBorrador(); if (S.donde === inicio) inicio();
     const pc = await PC.escritorio(); if (pc) return PC.iniciar(pc, { el, poner, t: (...a) => t(...a), aviso, motivo, elegirHoja, atras, pieCon, S }); nube();
   })();
   window.FOTOEXCEL = { S, faltan, guardar, procesar }; // 시험용
