@@ -2,6 +2,7 @@ import * as L from "./logic.js";
 import { LANGS } from "./i18n.js";
 import { drawCard, feat } from "./card.js";
 import { atBreak, preload } from "./ads.js";
+import { Wheel } from "./vendor/spin-wheel.js";
 const KEY = "cuchubal.v1", $ = document.getElementById("app");
 const load = () => { try { const s = JSON.parse(localStorage[KEY]); if (Array.isArray(s.groups)) return s; } catch {} return { groups: [], ads: {}, names: true }; };
 const S = load(), save = () => { localStorage[KEY] = JSON.stringify(S); clearTimeout(alarmT); alarmT = setTimeout(alarms, 400); };
@@ -34,7 +35,7 @@ const example = () => { const d = new Date(), g = { id: "ex", name: t.ex.name, a
 
 const pages = {
   home() {
-    if (!S.groups.length) return `${head(t.app)}<main>${langs()}<p class="lead">${t.tag}</p><canvas id="cv" role="img" aria-label="${t.sample}"></canvas>${btn("new", t.make, "go")}${btn("example", t.tryit, "link")}<p class="note">${t.nomoney}</p>${btn("restore", t.restore, "link small")}</main>`;
+    if (!S.groups.length) return `<section class="intro"><div class="top"><h1>${t.app}</h1>${langs()}</div><p class="lead">${t.lead}</p><button type="button" class="demo" data-a="demo" aria-label="${t.sample}"></button>${btn("new", t.make, "go")}${btn("example", t.tryit, "link")}</section><main><p class="cap">${t.sample}</p><canvas id="cv" role="img" aria-label="${t.sample}"></canvas><p class="note">${t.nomoney}</p>${btn("restore", t.restore, "link small")}</main>`;
     return `${head(t.mine)}<main>${langs()}<div class="list">${S.groups.map(g => { const f = L.finished(g), n = L.payers(g).length, p = f ? n : L.paidList(g).length; return `<button type="button" class="gcard" data-a="open:${g.id}">${wheel(n, p)}<span><b>${esc(g.name)}</b>${f ? t.end : `${esc(L.receiver(g).name)}, ${rel(L.daysLeft(g))}<br>${p === n ? t.all : t.paidn(p, n)}`}</span></button>`; }).join("")}</div>${btn("new", t.neu, "go")}</main>`;
   },
   new1() {
@@ -75,7 +76,9 @@ const pages = {
 const streakText = g => { const n = L.streak(g); return n > 1 ? t.run(n) : ""; };
 const fresh = g => !g.sent && !L.started(g); // recién creado: lo primero que el grupo necesita es el orden
 const paint = (cv, g) => drawCard(cv, g, t, { names: S.names, start: fresh(g) });
-function show(keep) { const y = scrollY; document.documentElement.lang = S.lang; document.title = t.app; $.innerHTML = pages[view.p](); const cv = document.getElementById("cv"); if (cv) paint(cv, view.p === "home" ? example() : grp()); if (!keep) scrollTo(0, 0); else scrollTo(0, y); }
+function show(keep) { const y = scrollY; $.classList.remove("enter"); document.documentElement.lang = S.lang; document.title = t.app; $.innerHTML = pages[view.p](); const cv = document.getElementById("cv"); if (cv) paint(cv, view.p === "home" ? example() : grp()); bars(!!document.querySelector(".intro")); clearTimeout(demoT); if (document.querySelector(".demo")) { demoP = 5; demoN = 0; drawDemo(); } if (!keep) scrollTo(0, 0); else scrollTo(0, y); }
+/** Hora y batería del teléfono: claras sobre la portada grana, oscuras sobre blanco. */
+const bars = dark => { document.querySelector("meta[name=theme-color]").content = dark ? "#7A1730" : "#FFFFFF"; if (native()) plug("SystemBars").setStyle?.({ style: dark ? "DARK" : "LIGHT" })?.catch(() => {}); };
 const go = (p, x = {}) => { view = { p, g: view.g, ...x }; history.state?.p === "in" || p === "home" || history.pushState({ p: "in" }, ""); show(); $.classList.remove("enter"); void $.offsetWidth; $.classList.add("enter"); };
 function ask(text, yes, cls = "go", no = view.p === "group" ? t.no : t.cancel, tag = "") { return new Promise(r => { const d = document.createElement("dialog"); if (tag) d.setAttribute(tag, ""); d.innerHTML = `<p>${esc(text)}</p><button type="button" class="${cls}" value="1">${yes}</button><button type="button" class="link">${no}</button>`; const end = v => { d.close(); d.remove(); r(v); }; d.addEventListener("cancel", e => { e.preventDefault(); end(false); }); d.querySelectorAll("button").forEach(b => { b.onclick = () => end(!!b.value); }); document.body.append(d); d.showModal(); }); }
 async function setAlarm(on) { S.alarm = on && (await plug("LocalNotifications").requestPermissions()).display === "granted"; save(); show(true); if (on && !S.alarm) toast(t.alarmno); }
@@ -87,16 +90,32 @@ async function alarms() {
     if (S.alarm) await N.schedule({ notifications: L.reminders(S.groups).map(({ g, i, before, at }, k) => { const [title, body] = t[before ? "n1" : "n0"](g.name, g.members[i].name); return { id: k + 1, title, body, isExactNotification: false, schedule: { at } }; }) });
   } catch { if (S.alarm) { S.alarm = false; save(); if (view.p === "opts") show(true); toast(t.alarmno); } }
 }
+/** Portada: un cuchubal que se llena solo. Da dos turnos y descansa; un toque lo adelanta. */
+let demoT, demoP = 5, demoR = 2, demoN = 0;
+function drawDemo(just) {
+  const el = document.querySelector(".demo"); if (!el) return; const w = t.ex.who, n = w.length, full = demoP === n;
+  el.classList.toggle("full", full); el.innerHTML = `<div class="now">${wheel(n, demoP, just ? demoP - 1 : -1)}<div><span>${t.gets}</span><h2>${w[demoR % n]}</h2><b>${L.money(500 * n)}</b></div></div><p class="${just ? "just" : ""}">${full ? t.all : demoP ? I.tick + t.did(w[demoP - 1]) : t.paidn(0, n)}</p>`;
+  clearTimeout(demoT); if (matchMedia("(prefers-reduced-motion: reduce)").matches || (full && demoN > n)) return;
+  demoT = setTimeout(stepDemo, full ? 2200 : 1100);
+}
+function stepDemo() { const n = t.ex.who.length; demoN++; if (demoP === n) { demoP = 0; demoR++; drawDemo(); } else { demoP++; drawDemo(true); } }
 /** Al terminar algo: un aviso corto. La pantalla de "Listo" solo existe para dar paso al anuncio cuando estén encendidos. */
 function finish(h, s, img) { if (L.AD.ON) return go("done", { h, s, img }); go("group"); toast(s); }
-/** El sorteo es el momento más esperado: los nombres salen uno por uno. Cada vez más despacio, como una rueda que se detiene. Un toque lo salta. */
-function drawScene(ms) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+/** El sorteo es el momento más esperado: una rueda con los nombres que gira y se detiene sola (spin-wheel, MIT). El orden ya está decidido antes de girar. Un toque la salta. */
+function drawScene(from, to) {
+  const order = to.slice(1); if (order.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   return new Promise(done => {
-    const d = document.createElement("dialog"), step = Math.max(110, Math.min(750, 4200 / ms.length)); let i = 0, tm; d.className = "scene";
-    const end = () => { clearTimeout(tm); d.close(); d.remove(); done(); };
-    const next = () => { if (i >= ms.length) { tm = setTimeout(end, 700); return; } d.innerHTML = `<div class="now">${wheel(ms.length, i + 1, i)}<div><span>${t.turn(i + 1, ms.length)}</span><h2${ms[i].name.length > 14 ? ' class="long"' : ""}>${esc(ms[i].name)}</h2></div></div><p>${t.skip}</p>`; i++; navigator.vibrate?.(8); tm = setTimeout(next, step * (.55 + .9 * i / ms.length)); };
-    d.addEventListener("click", end); d.addEventListener("cancel", e => { e.preventDefault(); end(); }); document.body.append(d); d.showModal(); next();
+    const d = document.createElement("dialog"); d.className = "scene"; d.innerHTML = `<div class="spin"><i></i><div></div></div><h2></h2><p>${t.skip}</p>`; document.body.append(d); d.showModal();
+    const items = from.slice(1), cols = ["#FFFFFF", "#F1DFE3", "#E3C3CB"], h = d.querySelector("h2"), max = Math.min(order.length, 4); let k = 0, tm, over = false;
+    h.textContent = t.turn(2, to.length);
+    const wh = new Wheel(d.querySelector(".spin div"), {
+      items: items.map((m, i) => ({ label: m.name.length > 14 ? m.name.slice(0, 13) + "…" : m.name, backgroundColor: cols[i % (items.length % 3 === 1 && i === items.length - 1 ? 2 : 3)] })),
+      isInteractive: false, radius: .98, borderWidth: 0, lineWidth: 2, lineColor: "#7A1730", itemLabelFont: '"Alegreya Sans","Noto Sans KR",sans-serif', itemLabelColors: ["#221A1D"], itemLabelFontSizeMax: 26, itemLabelRadius: .92, itemLabelRadiusMax: .3,
+      onRest: () => { if (over) return; const m = order[k], i = items.indexOf(m); h.textContent = `${k + 2}. ${m.name}`; h.className = ""; void h.offsetWidth; h.className = "hit"; wh.items[i].backgroundColor = "#934058"; wh.items[i].labelColor = "#E3C3CB"; navigator.vibrate?.(20); tm = setTimeout(++k < max ? turn : end, k === 1 ? 900 : 450); },
+    });
+    const end = () => { if (over) return; over = true; clearTimeout(tm); wh.remove(); d.close(); d.remove(); done(); };
+    const turn = () => wh.spinToItem(items.indexOf(order[k]), k ? 700 : 2600, true, k ? 1 : 4, 1, x => 1 - (1 - x) ** 4);
+    d.addEventListener("click", end); d.addEventListener("cancel", e => { e.preventDefault(); end(); }); turn();
   });
 }
 function toast(s, undo) { document.querySelector(".toast")?.remove(); const d = document.createElement("div"); d.className = "toast"; d.role = "status"; d.textContent = s; if (undo) { const b = document.createElement("button"); b.type = "button"; b.textContent = t.undoit; b.onclick = () => { d.remove(); undo(); }; d.append(b); } document.body.append(d); setTimeout(() => d.remove(), undo ? 6000 : 3500); }
@@ -118,14 +137,14 @@ const move = (i, j) => { const a = draft.members; [a[i], a[j]] = [a[j], a[i]]; s
 
 const acts = {
   lang(k) { if (view.p === "new1") readForm(); S.lang = k; t = LANGS[k]; save(); show(true); },
-  home() { draft = null; go("home"); }, group: () => go("group"), turns: () => go("turns"), opts: () => go("opts"), open(id) { view.g = id; go("group"); preload(); },
+  demo() { stepDemo(); }, home() { draft = null; go("home"); }, group: () => go("group"), turns: () => go("turns"), opts: () => go("opts"), open(id) { view.g = id; go("group"); preload(); },
   new() { draft = blank(); go("new1"); }, back1: () => go("new1"), freq(f) { readForm(); draft.freq = f; show(true); },
   example() { const g = example(); g.id = L.newId(); S.groups.push(g); save(); view.g = g.id; go("group"); },
   async lic() { go("lic", { txt: await (await fetch("licencias.txt")).text() }); },
   who(id) { go("who", { m: id }); },
   swap(d) { const g = grp(); if (L.swapTurn(g, g.members.findIndex(m => m.id === view.m), +d)) { save(); show(true); toast(t.changed); } },
   acct() { const g = grp(), i = g.members.findIndex(m => m.id === view.m), m = g.members[i]; window.open(L.waLink(m.phone, t.acctmsg(m.name, g.name, L.account(g, m.id).map(x => `${dlong(g, x.r)}: ${L.money(g.amount)}, ${stamp(x.at).toLowerCase()}`).join("\n"), (i < g.round ? t.got2 : t.gets2)(dlong(g, i)))), "_blank", "noopener"); },
-  up: i => move(+i, +i - 1), dn: i => move(+i, +i + 1), async raffle() { draft.members = L.raffle(draft.members, true); await drawScene(draft.members); show(true); },
+  up: i => move(+i, +i - 1), dn: i => move(+i, +i + 1), async raffle() { const old = draft.members; draft.members = L.raffle(old, true); await drawScene(old, draft.members); show(true); },
   create() { const g = { id: L.newId(), name: draft.name.trim() || t.nameph, amount: draft.value, freq: draft.freq, start: draft.start, selfPays: draft.self, members: draft.members.map((m, i) => ({ ...m, id: "m" + i })), round: 0, paid: {} }; S.groups.push(g); save(); draft = null; view.g = g.id; go("group"); preload(); if (native() && !S.alarm && !S.asked) { S.asked = 1; save(); ask(t.ask, t.askyes, "go", t.askno, "data-aviso").then(y => y && setAlarm(true)); } },
   pay(id) { const g = grp(); L.togglePaid(g, id); save(); if (L.isPaid(g, id)) { view.just = id; navigator.vibrate?.(L.pendingList(g).length ? 12 : [12, 60, 30]); } show(true); view.just = null; },
   payall() { const g = grp(), old = { ...g.paid[g.round] }; L.payAll(g); save(); show(true); toast(t.all, () => { g.paid[g.round] = old; save(); show(true); }); },

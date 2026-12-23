@@ -1,5 +1,5 @@
 const es = {
-  app: "Mi Cuchubal", tag: "Anote quién ya pagó y avísele al grupo con una sola imagen.", sample: "Así se ve en el grupo de WhatsApp", make: "Crear mi cuchubal", tryit: "Ver un ejemplo", nomoney: "Aquí solo se lleva la cuenta. La app nunca recibe ni guarda dinero.",
+  app: "Mi Cuchubal", lead: "¿Quién ya pagó?\n¿A quién le toca?", did: n => `${n} ya pagó`, sample: "Así se ve en el grupo de WhatsApp", make: "Crear mi cuchubal", tryit: "Ver un ejemplo", nomoney: "Aquí solo se lleva la cuenta. La app nunca recibe ni guarda dinero.",
   mine: "Mis cuchubales", neu: "Nuevo cuchubal", name: "¿Cómo se llama?", nameph: "Cuchubal de la oficina", amount: "¿Cuánto pone cada persona?", freq: "¿Cada cuánto?", s: "Semana", q: "Quincena", m: "Mes", start: "Fecha del primer turno", qnote: "Se cobra el 15 y el último día del mes.",
   who: "¿Quiénes participan?", whoph: "Ana 5555 1234\nLuis\nMarta", whohint: "Un nombre por línea. Puede pegar la lista del grupo.", self: "El que recibe también pone su parte", next: "Continuar", back: "Atrás",
   order: "¿Quién recibe primero?", orderhint: "Cambie el orden con las flechas o haga un sorteo.", raffle: "Sortear del 2 en adelante", more: "Más opciones", create: "Empezar el cuchubal", people: "personas",
@@ -13,7 +13,7 @@ const es = {
   cap: (g, a, b, n) => `${g}: ${a} de ${b} ya pagaron. Le toca a ${n}.`, adtest: "Anuncio de prueba", adclose: "Cerrar", loc: "es-GT", ex: { name: "Cuchubal de la oficina", who: ["Ana", "Luis", "Marta", "Don Beto", "Sofía", "Carlos", "Lupita", "Óscar"] },
 };
 const en = {
-  app: "Mi Cuchubal", tag: "Note who has paid and tell the group with a single image.", sample: "This is how it looks in the WhatsApp group", make: "Create my cuchubal", tryit: "Try an example", nomoney: "This only keeps the record. The app never receives or holds money.",
+  app: "Mi Cuchubal", lead: "Who has paid?\nWhose turn is it?", did: n => `${n} has paid`, sample: "This is how it looks in the WhatsApp group", make: "Create my cuchubal", tryit: "Try an example", nomoney: "This only keeps the record. The app never receives or holds money.",
   mine: "My cuchubales", neu: "New cuchubal", name: "What is it called?", nameph: "Office cuchubal", amount: "How much does each person put in?", freq: "How often?", s: "Week", q: "Half month", m: "Month", start: "Date of the first turn", qnote: "Collected on the 15th and the last day of the month.",
   who: "Who is in?", whoph: "Ana 5555 1234\nLuis\nMarta", whohint: "One name per line. You can paste your group's list.", self: "The person who receives also pays their share", next: "Continue", back: "Back",
   order: "Who receives first?", orderhint: "Change the order with the arrows or hold a draw.", raffle: "Draw from number 2 on", more: "More options", create: "Start the cuchubal", people: "people",
@@ -27,7 +27,7 @@ const en = {
   cap: (g, a, b, n) => `${g}: ${a} of ${b} have paid. This turn goes to ${n}.`, adtest: "Test ad", adclose: "Close", loc: "en-US", ex: { ...es.ex, name: "Office cuchubal" },
 };
 const ko = {
-  app: "Mi Cuchubal", tag: "누가 냈는지 적고, 그림 한 장으로 단체방에 알리세요.", sample: "WhatsApp 단체방에서는 이렇게 보입니다", make: "내 쿠추발 만들기", tryit: "예시 보기", nomoney: "이 앱은 기록만 합니다. 돈을 받거나 맡거나 보내지 않습니다.",
+  app: "Mi Cuchubal", lead: "누가 냈지?\n이번엔 누구 차례?", did: n => `${n} 냈어요`, sample: "WhatsApp 단체방에서는 이렇게 보입니다", make: "내 쿠추발 만들기", tryit: "예시 보기", nomoney: "이 앱은 기록만 합니다. 돈을 받거나 맡거나 보내지 않습니다.",
   mine: "내 쿠추발", neu: "새 쿠추발", name: "모임 이름이 무엇인가요?", nameph: "사무실 쿠추발", amount: "한 사람이 얼마씩 내나요?", freq: "얼마나 자주 모으나요?", s: "매주", q: "보름마다", m: "매달", start: "첫 순번 날짜", qnote: "15일과 매달 마지막 날에 걷습니다.",
   who: "누가 참여하나요?", whoph: "Ana 5555 1234\nLuis\nMarta", whohint: "한 줄에 한 명씩. 단체방 명단을 붙여 넣어도 됩니다.", self: "받는 사람도 자기 몫을 냅니다", next: "계속", back: "뒤로",
   order: "누가 먼저 받나요?", orderhint: "화살표로 순서를 바꾸거나 추첨하세요.", raffle: "2번부터 추첨하기", more: "추가 설정", create: "쿠추발 시작", people: "명",

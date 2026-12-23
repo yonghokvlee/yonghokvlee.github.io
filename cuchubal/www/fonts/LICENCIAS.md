@@ -5,7 +5,7 @@
 | Alegreya Sans | Toda la letra | https://github.com/huertatipografica/Alegreya-Sans | OFL 1.1 (`OFL.txt`). Se cambiaron las cifras por defecto |
 | Phosphor Icons, bold | Íconos en `app.js` | https://github.com/phosphor-icons/core | MIT, © Phosphor Icons |
 | Open Props | Curvas de movimiento en `style.css` | https://github.com/argyleink/open-props | MIT, © Adam Argyle |
+| spin-wheel 5.0.2 | Rueda del sorteo, `vendor/spin-wheel.js` sin cambios | https://github.com/CrazyTim/spin-wheel | MIT, © CrazyTim |
 | Capacitor | Puente con Android | https://github.com/ionic-team/capacitor | MIT |
 
-Solo como idea, sin copiar código ni imágenes: https://github.com/CrazyTim/spin-wheel (MIT), la rueda que se va frenando en el sorteo.
 Los textos completos salen en la app, en Opciones, y están en `licencias.txt`.

@@ -53,6 +53,7 @@ async function run(p, seed) {
         if (lastv) { await a("close"); await tap(`dialog button[value="1"]`); await later(3e4); await finish(); }
         perVisit.push(taps - t0);
       }
+      if (r === 0) await pg.emulateMedia({ reducedMotion: "reduce" }); // el movimiento ya se midió en el primer turno; después solo hace esperar a la prueba
       s = await st(); if (s.groups[0].round !== r + 1) bad(`turno ${s.groups[0].round}, debía ser ${r + 1}`);
       if (r === 1) { await a("turns"); await check("turnos");
         { // corregir un nombre, cambiar un turno y mandar la cuenta: no suma toques, para comparar con versiones anteriores
