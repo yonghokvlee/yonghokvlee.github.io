@@ -49,7 +49,7 @@ const foto = id => `<img src="${IMG(FOTO(id))}" alt="" width="56" height="56">`;
 function pintarIntro() {
   const j = C.NUEVO.pared(), m = C.calcular(j).m, trio = ['b14', 'cemento', 'arena'].map(id => `<li>${foto(id)}<span>${nom(id)}</span><p><b>${cantidad(id, C.comprar(id, m[id]))}</b> ${unidad(id, C.comprar(id, m[id]))}</p></li>`).join('');
   app.innerHTML = `<div class="lang" role="group" aria-label="${t('idioma')}">${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([v, n]) => `<button data-a="langi" data-v="${v}" aria-pressed="${v === S.lang}">${n}</button>`).join('')}</div>
-  <div class="hojas"><section><div class="vista"><img class="casa" src="${IMG('casa')}" alt="" width="1080" height="939"></div><h1>${t('i1')}</h1><p>${t('i1b')}</p></section>
+  <div class="hojas" tabindex="0"><section><div class="vista"><img class="casa" src="${IMG('casa')}" alt="" width="1080" height="939"></div><h1>${t('i1')}</h1><p>${t('i1b')}</p></section>
   <section><div class="vista dos"><canvas></canvas><ul>${trio}</ul></div><h1>${t('i2')}</h1><p>${t('i2b')}</p></section>
   <section><div class="vista tres"><img src="${IMG('cemento')}" alt="" width="224" height="224"><img src="${IMG('lamina')}" alt="" width="224" height="224"><img src="${IMG('b14')}" alt="" width="224" height="224"><img src="${IMG('v3')}" alt="" width="224" height="224"><img src="${IMG('arena')}" alt="" width="224" height="224"><img src="${IMG('piedrin')}" alt="" width="224" height="224"></div><h1>${t('i3')}</h1><p>${t('i3b')}</p></section></div>
   <div class="pie"><div class="puntos" aria-hidden="true"><i></i><i></i><i></i></div><button class="pri" data-a="sigue"></button><button class="enl" data-a="salta">${t('saltar')}</button></div>`;

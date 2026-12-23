@@ -30,11 +30,19 @@ appId: com.yonghokvlee.alhilo
 - extendedWaitUntil: {visible: "Enviar lista", timeout: 10000}
 - back
 - extendedWaitUntil: {visible: "¿Qué va a hacer.*", timeout: 10000}
+- tapOn: "Ajustes"
+- waitForAnimationToEnd
+- takeScreenshot: 4-ajustes
+- back
+- extendedWaitUntil: {visible: "¿Qué va a hacer.*", timeout: 10000}
 - tapOn: "Hacer la mezcla"
 - extendedWaitUntil: {visible: "Sacos de cemento.*", timeout: 10000}
 - takeScreenshot: 5-mezcla
 - back
 - extendedWaitUntil: {visible: "¿Qué va a hacer.*", timeout: 10000}
+- back
+- extendedWaitUntil: {notVisible: "¿Qué va a hacer.*", timeout: 10000}
+- takeScreenshot: 5-afuera
 - stopApp
 - launchApp
 - extendedWaitUntil: {visible: "¿Qué va a hacer.*", timeout: 60000}
