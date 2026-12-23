@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { barajar, sacar } from '../src/logic/mazo.ts';
-import { repartir, puntos, maxImpostores } from '../src/logic/impostor.ts';
+import { delDia, numeroDe, POR_DIA, seguirRacha, cuadros } from '../src/logic/reto.ts';
+import { CALCOMANIAS, ganadas } from '../src/logic/calcomanias.ts';
+import { EVENTOS, ganadores, repartir, puntos, maxImpostores, sortearEvento } from '../src/logic/impostor.ts';
 import { inclinar } from '../src/logic/frente.ts';
 import { armar, titulo } from '../src/logic/trivia.ts';
 import { PREGUNTAS } from '../src/data/trivia.ts';
@@ -82,4 +84,46 @@ test('B5 trivia sin repetir y opciones bien mezcladas', () => {
   }
   assert.ok(chi2(pos, 2000) < 16.27, String(pos));
   assert.notEqual(titulo(0).t, titulo(10).t);
+});
+
+test('B3 meta, empates y rondas sorpresa', () => {
+  assert.deepEqual(ganadores([9, 3, 0]), []);
+  assert.deepEqual(ganadores([10, 3, 12]), [2]);
+  assert.deepEqual(ganadores([11, 11, 2]), [0, 1]);
+  const rng = semilla(4), veces: Record<string, number> = {};
+  for (let i = 0; i < 5000; i++) assert.equal(sortearEvento(0, rng), null);
+  let con = 0;
+  for (let i = 0; i < 10000; i++) { const e = sortearEvento(1, rng); if (e) { con++; veces[e.id] = (veces[e.id] ?? 0) + 1; } }
+  assert.ok(con > 3800 && con < 4200, String(con));
+  assert.equal(Object.keys(veces).length, EVENTOS.length);
+});
+
+test('B5 reto del día igual para todos y sin repetir en la vuelta', () => {
+  const ids = PREGUNTAS.map((p) => p.q), dias = Math.floor(ids.length / POR_DIA);
+  assert.deepEqual(delDia(ids, 3), delDia(ids, 3));
+  const vuelta = Array.from({ length: dias }, (_, i) => delDia(ids, i)).flat();
+  assert.equal(new Set(vuelta).size, dias * POR_DIA);
+  for (let n = 0; n < 800; n++) assert.equal(new Set(delDia(ids, n)).size, POR_DIA);
+  assert.notDeepEqual(delDia(ids, 0), delDia(ids, dias));
+  assert.equal(numeroDe(new Date(2026, 11, 23, 0, 1)), 1);
+  assert.equal(numeroDe(new Date(2026, 11, 23, 23, 59)), 1);
+  assert.equal(numeroDe(new Date(2027, 0, 1, 12)), 10);
+  assert.equal(cuadros('101'), '🟨🟥🟨');
+});
+
+test('B5 racha: sigue, perdona un día y se corta', () => {
+  assert.equal(seguirRacha(0, -1, 5), 1);
+  assert.equal(seguirRacha(3, 5, 6), 4);
+  assert.equal(seguirRacha(3, 5, 7), 4);
+  assert.equal(seguirRacha(3, 5, 8), 1);
+  assert.equal(seguirRacha(3, 5, 5), 3);
+  assert.equal(seguirRacha(3, 5, 2), 3, 'atrasar el reloj no suma');
+});
+
+test('B3 calcomanías: ninguna al empezar y todas alcanzables', () => {
+  const cero = { partidas: 0, escapes: 0, atrapados: 0, viajes: 0, locas: 0, mejorFrente: 0, cabales: 0, mejor: 0, retos: 0, rachaMax: 0 } as never;
+  assert.equal(ganadas(cero).length, 0);
+  const tope = { partidas: 1, escapes: 1, atrapados: 3, viajes: 1, locas: 3, mejorFrente: 8, cabales: 50, mejor: 10, retos: 1, rachaMax: 10 } as never;
+  assert.equal(ganadas(tope).length, CALCOMANIAS.length);
+  assert.equal(new Set(CALCOMANIAS.map((c) => c.id)).size, 12);
 });

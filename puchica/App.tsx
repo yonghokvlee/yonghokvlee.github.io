@@ -3,16 +3,21 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as StoreReview from 'expo-store-review';
 import { useEffect, useState } from 'react';
-import { BackHandler, Platform, View } from 'react-native';
+import { BackHandler, Platform, Pressable, View } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 import { useDatos } from './src/guardado';
+import { CALCOMANIAS, ganadas } from './src/logic/calcomanias';
+import { Calco } from './src/Calco';
 import { Ayuda } from './src/screens/Ayuda';
+import { Calcomanias } from './src/screens/Calcomanias';
 import { Frente } from './src/screens/Frente';
 import { Impostor } from './src/screens/Impostor';
-import { Inicio } from './src/screens/Inicio';
+import { Inicio, type Destino } from './src/screens/Inicio';
+import { Reto } from './src/screens/Reto';
 import { Trivia } from './src/screens/Trivia';
-import { activarSonido } from './src/sonido';
-import { C, type Ruta } from './src/tema';
+import { activarSonido, sonar } from './src/sonido';
+import { C, F } from './src/tema';
+import { T } from './src/ui';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -24,11 +29,25 @@ export default function App() {
     BarlowBold: require('@expo-google-fonts/barlow-semi-condensed/800ExtraBold/BarlowSemiCondensed_800ExtraBold.ttf'),
   });
   const { datos, cambiar } = useDatos();
-  const [donde, setDonde] = useState<Ruta | 'ayuda' | 'inicio'>('inicio');
+  const [donde, setDonde] = useState<Destino | 'inicio'>('inicio');
+  const [nueva, setNueva] = useState<string | null>(null);
   const listo = (letras || !!error) && !!datos;
   const inicio = () => setDonde('inicio');
 
   useEffect(() => { if (listo) SplashScreen.hideAsync().catch(() => {}); }, [listo]);
+  // Avisa una sola vez por calcomanía; si caen varias juntas, salen en fila.
+  useEffect(() => {
+    if (!datos || nueva) return;
+    const c = ganadas(datos).find((x) => !datos.calcomanias.includes(x.id));
+    if (!c) return;
+    const t = setTimeout(() => { sonar('cabal'); setNueva(c.id); cambiar({ calcomanias: [...datos.calcomanias, c.id] }); }, 700);
+    return () => clearTimeout(t);
+  }, [datos, nueva]);
+  useEffect(() => {
+    if (!nueva) return;
+    const t = setTimeout(() => setNueva(null), 3200);
+    return () => clearTimeout(t);
+  }, [nueva]);
   useEffect(() => { activarSonido(datos?.sonido ?? true); }, [datos?.sonido]);
   useEffect(() => {
     const s = BackHandler.addEventListener('hardwareBackPress', () => { if (donde === 'inicio') return false; inicio(); return true; });
@@ -45,9 +64,18 @@ export default function App() {
   const p = { datos, cambiar, salir: inicio, terminada };
   return <SafeAreaProvider initialMetrics={initialWindowMetrics}>
     <StatusBar style={donde === 'inicio' ? 'dark' : 'light'} />
-    {donde === 'inicio' ? <Inicio ir={setDonde} sonido={datos.sonido} cambiarSonido={() => cambiar({ sonido: !datos.sonido })} />
+    {donde === 'inicio' ? <Inicio ir={setDonde} datos={datos} cambiarSonido={() => cambiar({ sonido: !datos.sonido })} />
       : donde === 'ayuda' ? <Ayuda salir={inicio} />
+      : donde === 'reto' ? <Reto {...p} />
+      : donde === 'calcomanias' ? <Calcomanias datos={datos} salir={inicio} />
       : donde === 'impostor' ? <Impostor {...p} />
       : donde === 'frente' ? <Frente {...p} /> : <Trivia {...p} />}
+    {nueva ? <View pointerEvents="box-none" style={{ position: 'absolute', top: (initialWindowMetrics?.insets.top ?? 0) + 8, left: 12, right: 12, alignItems: 'center' }}>
+      <Pressable testID="aviso-calco" accessibilityRole="button" accessibilityLabel="Cerrar aviso de calcomanía nueva" onPress={() => setNueva(null)}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.crema, borderRadius: 18, borderWidth: 3, borderColor: C.letrero, paddingVertical: 8, paddingHorizontal: 14, maxWidth: 420 }}>
+        <Calco id={nueva} lado={56} ganada />
+        <View style={{ flexShrink: 1 }}><T style={{ fontSize: 16, lineHeight: 21 }}>¡Calcomanía nueva!</T><T style={{ fontFamily: F.grande, fontSize: 19, lineHeight: 27 }}>{CALCOMANIAS.find((c) => c.id === nueva)?.nombre}</T></View>
+      </Pressable>
+    </View> : null}
   </SafeAreaProvider>;
 }

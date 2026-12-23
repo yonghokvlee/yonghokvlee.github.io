@@ -42,7 +42,7 @@ const prohibidas = /\b(gallo beer|cerveza|cusha|aguardiente|ron|tequila|bolo|gom
 const malas = [...pal.map((p) => `${p.t} ${p.g ?? ''}`), ...PREGUNTAS.flatMap((p) => [p.q, p.ok, ...p.no, p.x])].filter((x) => prohibidas.test(norm(x)));
 nota('A6', 3, malas.length === 0, malas);
 // B
-for (const [id, pts] of [['B1', 5], ['B2', 4], ['B3', 4], ['B4', 3], ['B5', 4]]) nota(id, pts, new RegExp(`^ok \\d+ - ${id} `, 'm').test(logica.s));
+for (const [id, pts] of [['B1', 5], ['B2', 4], ['B3', 4], ['B4', 3], ['B5', 4]]) nota(id, pts, new RegExp(`^ok \\d+ - ${id} `, 'm').test(logica.s) && !new RegExp(`^not ok \\d+ - ${id} `, 'm').test(logica.s));
 // C y D
 for (const [id, pts] of [['C1', 8], ['C2', 6], ['C3', 6], ['C4', 3], ['C5', 2], ['D1', 4], ['D2', 4], ['D3', 3], ['D4', 2], ['D5', 2]]) {
   const f = e2e.flatMap((r, i) => (r.roto ? [`${TAM[i]}: ${r.roto}`] : r[id].map((x) => `${TAM[i]}: ${x}`)));

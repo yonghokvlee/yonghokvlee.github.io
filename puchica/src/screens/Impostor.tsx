@@ -2,13 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { CATEGORIAS } from '../data/palabras';
 import type { Cambiar, Datos } from '../guardado';
-import { MAX_JUGADORES, MIN_JUGADORES, maxImpostores, puntos, repartir, type Final } from '../logic/impostor';
+import { ganadores, MAX_JUGADORES, META, MIN_JUGADORES, maxImpostores, puntos, repartir, sortearEvento, type Evento, type Final } from '../logic/impostor';
 import { sacar } from '../logic/mazo';
 import { sonar } from '../sonido';
 import { C, F, RUTAS } from '../tema';
 import { Boton, Categorias, e, Ficha, Letrero, Pantalla, T, Titulo } from '../ui';
 
-type Ronda = { palabra: string; glosa?: string; cat: string; impostores: number[]; empieza: number };
+type Ronda = { palabra: string; glosa?: string; cat: string; impostores: number[]; empieza: number; evento: Evento | null };
 type Fase = { f: 'mesa' } | { f: 'ver'; i: number } | { f: 'hablar' } | { f: 'votar' } | { f: 'adivina'; j: number } | { f: 'fin'; final: Final };
 const COLOR = RUTAS.impostor.color;
 const DISCUSION = 180;
@@ -16,6 +16,7 @@ const DISCUSION = 180;
 export function Impostor({ datos, cambiar, salir, terminada }: { datos: Datos; cambiar: Cambiar; salir: () => void; terminada: () => void }) {
   const [fase, setFase] = useState<Fase>({ f: 'mesa' });
   const [ronda, setRonda] = useState<Ronda | null>(null);
+  const [jugadas, setJugadas] = useState(0);
   const nombres = datos.jugadores.map((n, i) => n.trim() || `Jugador ${i + 1}`);
   const n = nombres.length;
   const nImp = Math.min(datos.impostores, maxImpostores(n));
@@ -24,14 +25,20 @@ export function Impostor({ datos, cambiar, salir, terminada }: { datos: Datos; c
     const mazo = CATEGORIAS.filter((c) => datos.catsImpostor.includes(c.id)).flatMap((c) => c.palabras.map((p) => ({ ...p, cat: c.nombre })));
     const { cartas, vistos } = sacar(mazo.map((p) => p.t), datos.vistos, 1);
     const p = mazo.find((x) => x.t === cartas[0])!;
-    setRonda({ palabra: p.t, glosa: p.g, cat: p.cat, ...repartir(n, nImp) });
-    cambiar({ vistos, jugadores: nombres });
+    setRonda({ palabra: p.t, glosa: p.g, cat: p.cat, evento: sortearEvento(jugadas), ...repartir(n, nImp) });
+    setJugadas(jugadas + 1);
+    // Si ya hubo ganador, la siguiente ronda es la revancha y empieza de cero.
+    cambiar({ vistos, jugadores: nombres, ...(ganadores(datos.puntos).length ? { puntos: nombres.map(() => 0) } : {}) });
     sonar('bocina');
     setFase({ f: 'ver', i: 0 });
   };
   const terminar = (final: Final) => {
     const g = puntos(n, ronda!.impostores, final);
-    cambiar({ puntos: datos.puntos.map((p, i) => p + g[i]) });
+    const total = datos.puntos.map((p, i) => p + g[i] * (ronda!.evento?.factor ?? 1));
+    cambiar({
+      puntos: total, viajes: datos.viajes + (ganadores(total).length ? 1 : 0), locas: datos.locas + (ronda!.evento ? 1 : 0),
+      escapes: datos.escapes + (final === 'escapo' ? 1 : 0), atrapados: datos.atrapados + (final === 'escapo' ? 0 : 1),
+    });
     sonar(final === 'escapo' ? 'paso' : 'fin');
     terminada();
     setFase({ f: 'fin', final });
@@ -41,7 +48,7 @@ export function Impostor({ datos, cambiar, salir, terminada }: { datos: Datos; c
   if (fase.f === 'mesa' || !ronda) return <Mesa datos={datos} cambiar={cambiar} salir={salir} arrancar={arrancar} nImp={nImp} />;
   if (fase.f === 'ver') return <Ver key={fase.i} nombre={nombres[fase.i]} ronda={ronda} soyImpostor={ronda.impostores.includes(fase.i)} pista={datos.pista} ultimo={fase.i === n - 1} salir={aMesa}
     seguir={() => setFase(fase.i === n - 1 ? { f: 'hablar' } : { f: 'ver', i: fase.i + 1 })} />;
-  if (fase.f === 'hablar') return <Hablar empieza={nombres[ronda.empieza]} salir={aMesa} seguir={() => setFase({ f: 'votar' })} />;
+  if (fase.f === 'hablar') return <Hablar evento={ronda.evento} empieza={nombres[ronda.empieza]} salir={aMesa} seguir={() => setFase({ f: 'votar' })} />;
   if (fase.f === 'votar') return <Pantalla color={COLOR} titulo="A votar" salir={aMesa}>
     <T style={{ color: C.blanco, fontSize: 20, lineHeight: 28, textAlign: 'center', marginVertical: 14 }}>A la cuenta de tres, todos señalan. ¿A quién acusó la mayoría?</T>
     <View style={{ gap: 10 }}>{nombres.map((x, i) => <Boton key={i} tono="crema" texto={x} testID={`voto-${i}`}
@@ -55,9 +62,11 @@ export function Impostor({ datos, cambiar, salir, terminada }: { datos: Datos; c
 
   const imps = ronda.impostores.map((i) => nombres[i]);
   const orden = nombres.map((x, i) => ({ x, i, p: datos.puntos[i] ?? 0 })).sort((a, b) => b.p - a.p || a.i - b.i);
+  const gana = ganadores(datos.puntos).map((i) => nombres[i]);
   const msg = { escapo: imps.length > 1 ? 'Se escaparon' : 'Se escapó', adivino: 'Lo agarraron, pero adivinó', atrapado: '¡Lo agarraron!' }[fase.final];
   return <Pantalla color={COLOR} titulo={msg} salir={aMesa}
-    pie={<><Boton texto="Otra ronda" testID="otra" onPress={arrancar} /><Boton tono="borde" texto="Cambiar jugadores" testID="a-mesa" onPress={aMesa} /></>}>
+    pie={<><Boton texto={gana.length ? '¡Revancha!' : 'Otra ronda'} testID="otra" onPress={arrancar} /><Boton tono="borde" texto="Cambiar jugadores" testID="a-mesa" onPress={aMesa} /></>}>
+    {gana.length ? <View testID="ganador" style={{ marginTop: 14 }}><T style={{ color: C.blanco, textAlign: 'center', fontSize: 20, lineHeight: 28 }}>Llegó a la terminal</T><Letrero>{gana.join(' y ')}</Letrero></View> : null}
     <View style={[e.tarjeta, { marginTop: 14, alignItems: 'center' }]}>
       <T style={{ color: C.cafe }}>La palabra era</T>
       <T testID="palabra-final" style={{ fontFamily: F.grande, fontSize: 28, lineHeight: 38, textAlign: 'center' }}>{ronda.palabra}</T>
@@ -65,7 +74,7 @@ export function Impostor({ datos, cambiar, salir, terminada }: { datos: Datos; c
       <T style={{ color: C.cafe, marginTop: 10 }}>{imps.length > 1 ? 'Los impostores eran' : 'El impostor era'}</T>
       <T style={{ fontFamily: F.fuerte, fontSize: 24, lineHeight: 32, color: C.rojo, textAlign: 'center' }}>{imps.join(' y ')}</T>
     </View>
-    <Titulo>Puntos</Titulo>
+    <Titulo>{`Puntos (gana quien llegue a ${META})`}</Titulo>
     {orden.map((o) => <View key={o.i} testID="fila-puntos" style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.35)' }}>
       <T style={{ color: C.blanco, fontFamily: F.medio, fontSize: 20, flex: 1 }}>{o.x}</T><T style={{ color: C.blanco, fontFamily: F.grande, fontSize: 20 }}>{o.p}</T>
     </View>)}
@@ -125,15 +134,18 @@ function Ver({ nombre, ronda, soyImpostor, pista, ultimo, seguir, salir }: { nom
   </Pantalla>;
 }
 
-function Hablar({ empieza, seguir, salir }: { empieza: string; seguir: () => void; salir: () => void }) {
-  const fin = useMemo(() => Date.now() + DISCUSION * 1000, []);
-  const [s, setS] = useState(DISCUSION);
+function Hablar({ empieza, evento, seguir, salir }: { empieza: string; evento: Evento | null; seguir: () => void; salir: () => void }) {
+  const dura = evento?.segundos ?? DISCUSION;
+  const fin = useMemo(() => Date.now() + dura * 1000, [dura]);
+  const [s, setS] = useState(dura);
   useEffect(() => {
     const id = setInterval(() => setS(Math.max(0, Math.ceil((fin - Date.now()) / 1000))), 250);
     return () => clearInterval(id);
   }, [fin]);
   useEffect(() => { if (s === 0) sonar('fin'); }, [s]);
   return <Pantalla color={COLOR} titulo="A hablar" salir={salir} centrado pie={<Boton texto="Ya, a votar" testID="a-votar" onPress={seguir} />}>
+    {evento ? <View testID="evento" style={{ backgroundColor: C.sol, borderRadius: 16, padding: 14, marginBottom: 16 }}>
+      <T style={{ fontFamily: F.grande, fontSize: 24, lineHeight: 34, textAlign: 'center' }}>{evento.t}</T><T style={{ fontSize: 19, textAlign: 'center' }}>{evento.d}</T></View> : null}
     <T style={{ color: C.blanco, fontSize: 22, textAlign: 'center' }}>Empieza</T>
     <T style={{ color: C.blanco, fontFamily: F.grande, fontSize: 32, lineHeight: 44, textAlign: 'center' }}>{empieza}</T>
     <T style={{ color: C.sol, fontFamily: F.grande, fontSize: 76, lineHeight: 104, textAlign: 'center', marginVertical: 12 }}>{`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`}</T>

@@ -36,7 +36,7 @@ export function Trivia({ datos, cambiar, salir, terminada }: { datos: Datos; cam
   }} />;
 }
 
-function Pregunta({ t, n, seguir, salir }: { t: Turno; n: number; seguir: (ok: boolean) => void; salir: () => void }) {
+export function Pregunta({ t, n, total = TOTAL, seguir, salir }: { t: Turno; n: number; total?: number; seguir: (ok: boolean) => void; salir: () => void }) {
   const [elegida, setElegida] = useState<number | null>(null); // -1: se acabó el tiempo
   const [s, setS] = useState(SEG);
   const hasta = useMemo(() => Date.now() + SEG * 1000, []);
@@ -48,11 +48,11 @@ function Pregunta({ t, n, seguir, salir }: { t: Turno; n: number; seguir: (ok: b
     return () => clearInterval(id);
   }, [elegida, hasta]);
   const ok = elegida === t.correcta;
-  return <Pantalla color={COLOR} titulo={`${n + 1} de ${TOTAL}`} salir={salir}
+  return <Pantalla color={COLOR} titulo={`${n + 1} de ${total}`} salir={salir}
     pie={elegida === null ? <View style={{ minHeight: 58, justifyContent: 'center' }}>
       <View style={{ height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.25)' }}><View style={{ height: 10, borderRadius: 5, backgroundColor: C.sol, width: `${(s / SEG) * 100}%` }} /></View>
       <T style={{ color: C.blanco, textAlign: 'center', marginTop: 6 }}>{`${s} segundos`}</T>
-    </View> : <Boton texto={n + 1 === TOTAL ? 'Ver resultado' : 'Siguiente'} testID="siguiente" onPress={() => seguir(ok)} />}>
+    </View> : <Boton texto={n + 1 === total ? 'Ver resultado' : 'Siguiente'} testID="siguiente" onPress={() => seguir(ok)} />}>
     <T testID="pregunta" style={{ color: C.blanco, fontFamily: F.grande, fontSize: 24, lineHeight: 35, marginTop: 10, marginBottom: 18 }}>{t.q}</T>
     <View style={{ gap: 10 }}>{t.opciones.map((o, k) => {
       const buena = elegida !== null && k === t.correcta, mala = elegida === k && !ok;

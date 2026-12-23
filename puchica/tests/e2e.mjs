@@ -36,7 +36,8 @@ async function revisar(nombre) {
   const bajar = (v) => p.evaluate((v) => { let s = false; for (const x of document.querySelectorAll('div')) if (/auto|scroll/.test(getComputedStyle(x).overflowY) && x.scrollHeight > x.clientHeight + 2) { x.scrollTop = v; s = true; } return s; }, v);
   if (await bajar(99999)) { await auditar(`${nombre} (abajo)`); await p.screenshot({ path: `${dir}/${nombre}-abajo.png` }); await bajar(0); }
 }
-async function auditar(nombre) {
+async function auditar(nombre, intento = 0) {
+  const aviso = () => p.getByTestId('aviso-calco').count(), antes = await aviso();
   const r = await p.evaluate(() => {
     const W = innerWidth, out = { botones: [], textos: [], ancho: document.documentElement.scrollWidth > W };
     for (const b of document.querySelectorAll('[role=button],button,a,input')) {
@@ -53,6 +54,9 @@ async function auditar(nombre) {
       // Lo tapado por el borde del scroll se revisa en la otra posición.
       let s = el; while (s && !/auto|scroll/.test(getComputedStyle(s).overflowY)) s = s.parentElement;
       if (s && s.clientHeight) { const v = s.getBoundingClientRect(); if (q.top < v.top - 1 || q.bottom > v.bottom + 1) continue; }
+      // Texto tapado por el aviso flotante: no se lee, no se mide.
+      const enc = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2);
+      if (enc && !enc.contains(el) && !el.contains(enc) && enc.closest('[data-testid=aviso-calco]')) continue;
       let rota = false;
       for (const m of n.data.matchAll(/\S+/g)) { g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); if (new Set([...g.getClientRects()].map((x) => Math.round(x.top) + '|' + Math.round(x.left))).size > 1) rota = m[0]; }
       out.textos.push({ t: n.data.slice(0, 40), x: q.x, y: q.y, w: q.width, h: q.height, color: c.color, px: parseFloat(c.fontSize), rota,
@@ -60,16 +64,19 @@ async function auditar(nombre) {
     }
     return out;
   });
+  // Contraste contra los píxeles reales del fondo, con el texto escondido.
+  const estilo = await p.addStyleTag({ content: '*{color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:transparent!important}' });
+  const foto = await p.screenshot(), despues = await aviso();
+  // Si el aviso apareció o se fue entre medir y fotografiar, la medición no sirve: se repite.
+  if (antes !== despues && intento < 4) { await estilo.evaluate((n) => n.remove()); return auditar(nombre, intento + 1); }
+  const { data, info } = await sharp(foto).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  await estilo.evaluate((n) => n.remove());
   for (const b of r.botones) {
     exige('D1', b.w >= 43.5 && b.h >= 43.5, `${nombre}: ${b.n} ${b.w.toFixed(0)}x${b.h.toFixed(0)}`);
     exige('D4', b.n.length > 0, `${nombre}: botón sin nombre`);
   }
   exige('D3', !r.ancho, `${nombre}: desborde horizontal`);
   for (const t of r.textos) exige('D3', !t.corta && !t.fuera && !t.rota, `${nombre}: "${t.t}" ${t.rota ? `parte "${t.rota}"` : t.corta ? 'cortado' : 'fuera'}`);
-  // Contraste contra los píxeles reales del fondo, con el texto escondido.
-  const estilo = await p.addStyleTag({ content: '*{color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:transparent!important}' });
-  const { data, info } = await sharp(await p.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  await estilo.evaluate((n) => n.remove());
   for (const t of r.textos) {
     const m = t.color.match(/[\d.]+/g).map(Number);
     let peor = 99;
@@ -132,15 +139,28 @@ await paso('C1', async () => {
   exige('C1', (await pts()) === '3,0,0,0', `puntos ronda 1: ${await pts()}`);
   await toque('otra');
   vio = await mirar(4); const imp2 = vio.findIndex((v) => v.includes('impostor'));
+  // La segunda ronda puede traer sorpresa; los puntos dobles cambian la cuenta.
+  const doble = (await id('evento').count()) && (await id('evento').innerText()).includes('dobles') ? 2 : 1;
+  if (await id('evento').count()) await revisar('05b-evento');
   await toque('a-votar'); await toque(`voto-${imp2}`); await id('adivino-no').waitFor(); await revisar('08-adivina');
   await toque('adivino-no'); await id('palabra-final').waitFor();
-  const esperado = [0, 0, 0, 0]; esperado[imp[0]] += 3; esperado.forEach((_, i) => { if (i !== imp2) esperado[i]++; });
+  const esperado = [0, 0, 0, 0]; esperado[imp[0]] += 3; esperado.forEach((_, i) => { if (i !== imp2) esperado[i] += doble; });
   exige('C1', (await pts()) === esperado.sort((a, b) => b - a).join(), `puntos ronda 2: ${await pts()}`);
   // Seis jugadores, dos impostores, un nombre largo.
   await toque('a-mesa'); await toque('agregar'); await toque('agregar');
   await id('jugador-0').fill('María Alejandra M'); await toque('imp-2'); await revisar('09-mesa-seis');
   await toque('arrancar'); vio = await mirar(6);
   exige('C1', vio.filter((v) => v.includes('impostor')).length === 2, 'no hubo dos impostores');
+  // Se juega hasta que alguien llega a 10; la revancha arranca de cero.
+  for (let r = 0; r < 12 && !(await id('ganador').count()); r++) {
+    if (r) { await toque('otra'); vio = await mirar(6); }
+    await toque('a-votar'); await toque(`voto-${vio.findIndex((v) => !v.includes('impostor'))}`); await id('palabra-final').waitFor();
+  }
+  exige('C1', (await id('ganador').count()) === 1, 'nadie llegó a la meta'); await revisar('09b-ganador');
+  await toque('otra'); await mirar(6); await toque('a-votar'); await toque('voto-0');
+  if (await id('adivino-no').count()) await toque('adivino-no');
+  await id('palabra-final').waitFor();
+  exige('C1', Math.max(...(await pts()).split(',').map(Number)) <= 6, `la revancha no empezó de cero: ${await pts()}`);
 });
 await paso('C4', async () => {
   await inicio(); await entrar('impostor');
@@ -207,6 +227,37 @@ await paso('C3', async () => {
   exige('C3', vistas.size === 10, 'preguntas repetidas');
   await id('total').waitFor(); await revisar('20-tu-resultado');
   exige('C3', (await id('total').innerText()) === '7 de 10', `total ${await id('total').innerText()}`);
+});
+// --- Reto del día, racha y calcomanías
+await paso('C3', async () => {
+  await inicio(); await toque('reto');
+  const primera = await id('pregunta').innerText();
+  const responder = async (bien) => {
+    const ok = PREGUNTAS.find((x) => x.q === q).ok;
+    const ops = await p.locator('[data-testid^=op-]').evaluateAll((x) => x.map((y) => y.getAttribute('aria-label')));
+    await toque(`op-${ops.findIndex((o) => bien === (o === ok))}`); await toque('siguiente');
+  };
+  let q = primera; await responder(true);
+  q = await id('pregunta').innerText(); await responder(false);
+  await inicio(); await toque('reto'); // salir a medias no deja repetir
+  exige('C3', (await p.locator('body').innerText()).includes('3 de 5'), 'el reto no siguió donde iba');
+  for (let i = 0; i < 3; i++) { q = await id('pregunta').innerText(); exige('C3', q !== primera, 'pregunta repetida'); await responder(true); }
+  await id('reto-total').waitFor(); await p.clock.runFor(4500); await p.waitForTimeout(200);
+  await revisar('21-reto');
+  exige('C3', (await id('reto-total').innerText()) === '4 de 5' && (await id('cuadro').count()) === 5, 'resultado del reto');
+  exige('C3', (await id('racha').innerText()) === 'Racha de 1 día', 'racha inicial');
+  await toque('otra-cosa'); await id('reto').waitFor(); await revisar('22-inicio-reto');
+  await toque('reto'); exige('C3', (await id('reto-total').count()) === 1, 'dejó repetir el reto');
+  await p.clock.fastForward(24 * 3600e3); await inicio(); await toque('reto');
+  exige('C3', (await id('pregunta').innerText()) !== primera, 'mañana salió la misma pregunta');
+  for (let i = 0; i < 5; i++) { q = await id('pregunta').innerText(); await responder(true); }
+  exige('C3', (await id('racha').innerText()) === 'Racha de 2 días', `racha: ${await id('racha').innerText()}`);
+  await toque('otra-cosa'); await toque('calcomanias'); await id('a-jugar').waitFor(); await p.clock.runFor(4000); await revisar('23-calcomanias');
+  const n = await id('calco-si').count(); exige('C3', n >= 4 && n < 12, `calcomanías: ${n}`);
+  // El aviso de calcomanía nueva, en un teléfono limpio.
+  await p.evaluate(() => localStorage.clear()); await inicio(); await toque('reto');
+  for (let i = 0; i < 5; i++) { q = await id('pregunta').innerText(); await responder(true); }
+  await id('aviso-calco').waitFor(); await revisar('24-aviso');
 });
 exige('C5', externas.length === 0, `externas: ${externas}`);
 exige('C5', errores.length === 0, `errores: ${[...new Set(errores)].slice(0, 4)}`);

@@ -6,11 +6,17 @@ export type Datos = {
   jugadores: string[]; puntos: number[]; catsImpostor: string[]; catsFrente: string[];
   impostores: number; pista: boolean; segundos: number; vistos: string[]; vistasTrivia: string[];
   mejor: number; partidas: number; sonido: boolean;
+  // Reto del día y racha
+  retoDia: number; retoRes: string; retos: number; racha: number; rachaMax: number; rachaUltimo: number;
+  // Lo que cuenta para las calcomanías
+  escapes: number; atrapados: number; cabales: number; mejorFrente: number; viajes: number; locas: number; calcomanias: string[];
 };
 export const INICIAL: Datos = {
   jugadores: ['Jugador 1', 'Jugador 2', 'Jugador 3', 'Jugador 4'], puntos: [0, 0, 0, 0],
   catsImpostor: ['navidad', 'comida', 'calle'], catsFrente: ['mimica', 'navidad', 'animales'],
   impostores: 1, pista: true, segundos: 60, vistos: [], vistasTrivia: [], mejor: 0, partidas: 0, sonido: true,
+  retoDia: -1, retoRes: '', retos: 0, racha: 0, rachaMax: 0, rachaUltimo: -1,
+  escapes: 0, atrapados: 0, cabales: 0, mejorFrente: 0, viajes: 0, locas: 0, calcomanias: [],
 };
 
 /** Descarta cualquier campo guardado con forma inesperada para no trabar la app. */

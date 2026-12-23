@@ -16,6 +16,7 @@ type Res = { t: string; ok: boolean };
 export function Frente({ datos, cambiar, salir, terminada }: { datos: Datos; cambiar: Cambiar; salir: () => void; terminada: () => void }) {
   const [mazo, setMazo] = useState<string[] | null>(null);
   const [res, setRes] = useState<Res[] | null>(null);
+  const [record, setRecord] = useState(false);
   const arrancar = () => {
     const ids = CATEGORIAS.filter((c) => datos.catsFrente.includes(c.id)).flatMap((c) => c.palabras.map((p) => p.t));
     // Solo se marcan como vistas las que salieron, al terminar.
@@ -24,8 +25,10 @@ export function Frente({ datos, cambiar, salir, terminada }: { datos: Datos; cam
     setRes(null);
   };
   if (mazo && !res) return <Jugar mazo={mazo} segundos={datos.segundos} salir={() => setMazo(null)} fin={(r) => {
+    const ok = r.filter((x) => x.ok).length;
+    setRecord(ok > datos.mejorFrente && datos.mejorFrente > 0);
     setRes(r); terminada(); sonar('fin');
-    cambiar({ vistos: [...new Set([...datos.vistos, ...r.map((x) => x.t)])] });
+    cambiar({ cabales: datos.cabales + ok, mejorFrente: Math.max(ok, datos.mejorFrente), vistos: [...new Set([...datos.vistos, ...r.map((x) => x.t)])] });
   }} />;
   if (res) {
     const ok = res.filter((r) => r.ok).length;
@@ -33,6 +36,7 @@ export function Frente({ datos, cambiar, salir, terminada }: { datos: Datos; cam
       pie={<Boton texto="Le toca a otro" testID="otra" onPress={arrancar} />}>
       <T testID="total" style={{ fontFamily: F.grande, color: C.sol, fontSize: 80, lineHeight: 108, textAlign: 'center' }}>{ok}</T>
       <T style={{ color: C.blanco, fontSize: 22, lineHeight: 30, textAlign: 'center', marginBottom: 14 }}>{ok === 1 ? 'palabra adivinada' : 'palabras adivinadas'}</T>
+      <T style={{ color: C.sol, fontFamily: F.fuerte, fontSize: 21, lineHeight: 29, textAlign: 'center', marginBottom: 14 }}>{record ? '¡Nuevo récord de este teléfono!' : `Récord de este teléfono: ${datos.mejorFrente}`}</T>
       {res.length ? <View style={e.tarjeta}>{res.map((r, i) => <View key={i} testID={r.ok ? 'res-ok' : 'res-paso'} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 6 }}>
         <T style={{ flex: 1, fontFamily: r.ok ? F.fuerte : F.texto, fontSize: 19 }}>{r.t}</T><T style={{ color: r.ok ? C.verde : C.cafe, fontFamily: F.medio }}>{r.ok ? 'Cabal' : 'Paso'}</T>
       </View>)}</View> : null}
