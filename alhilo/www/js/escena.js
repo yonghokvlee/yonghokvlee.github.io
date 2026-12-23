@@ -1,8 +1,8 @@
 // El dibujo de cada trabajo, a escala. Todo es trazo propio en canvas.
-import { colocar } from './calculo.js';
-const CIELO = '#B7D2DA', TINTA = '#1D2022', HILO = '#FF4A1C', JUNTA = '#DDDFDB', MADERA = '#B08A5B', MADERA2 = '#8E6C42', TIERRA = '#8A7763';
+import { colocar, laminas, LAMINAS, PIE } from './calculo.js';
+const CIELO = '#E9EBE6', TINTA = '#1D2022', HILO = '#FF4A1C', JUNTA = '#D3D6D1', MADERA = '#B08A5B', MADERA2 = '#8E6C42', TIERRA = '#A8573A';
 const ruido = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-const gris = (n, k = 0) => { const c = 150 + Math.round(n * 26) + k; return `rgb(${c},${c + 3},${c - 1})`; };
+const gris = (n, k = 0) => { const c = 138 + Math.round(n * 30) + k; return `rgb(${c},${c + 3},${c - 1})`; };
 let grano;
 function patron(ctx) {
   if (!grano) {
@@ -19,7 +19,7 @@ export function encuadre(t, W, H) {
     const e = Math.min((W - 76) / t.largo, (H - 66) / t.alto, 120);
     return { e, x0: Math.max(34, (W - t.largo * e) / 2 - 8), y0: H - 32 };
   }
-  if (t.tipo === 'piso' || t.tipo === 'ceramica') {
+  if (t.tipo === 'piso' || t.tipo === 'ceramica' || t.tipo === 'techo') {
     const cx = 0.866, cy = 0.5, e = Math.min((W - 76) / ((t.largo + t.ancho) * cx), (H - 84) / ((t.largo + t.ancho) * cy), 90);
     const w = (t.largo + t.ancho) * cx * e, h = (t.largo + t.ancho) * cy * e;
     return { e, x0: (W - w) / 2 + t.ancho * cx * e, y0: (H - h) / 2 + 4 };
@@ -27,11 +27,11 @@ export function encuadre(t, W, H) {
   return { e: 1, x0: 0, y0: 0 };
 }
 export const asa = (t, q) => t.tipo === 'pared' || t.tipo === 'repello' ? [q.x0 + t.largo * q.e, q.y0 - t.alto * q.e]
-  : t.tipo === 'columna' ? null : [q.x0 + t.largo * 0.866 * q.e, q.y0 + t.largo * 0.5 * q.e];
+  : t.tipo === 'columna' ? null : [q.x0 + t.largo * 0.866 * q.e, q.y0 + t.largo * 0.5 * q.e - (t.tipo === 'techo' ? Math.min(0.22 * t.ancho * q.e, 26) : 0)];
 
 export function dibujar(c, W, H, t, q, s) {
   mudo = !!s.mudo; c.fillStyle = CIELO; c.fillRect(0, 0, W, H); c.lineJoin = c.lineCap = 'round';
-  ({ pared, repello: pared, piso, ceramica: piso, columna })[t.tipo](c, W, H, t, q, s);
+  ({ pared, repello: pared, piso, ceramica: piso, columna, techo })[t.tipo](c, W, H, t, q, s);
 }
 const cuerda = (c, x1, y1, x2, y2, s) => {
   const v = s.vibra ? Math.sin(s.vibra * 42) * 7 * Math.exp(-s.vibra * 5) : 0;
@@ -40,7 +40,7 @@ const cuerda = (c, x1, y1, x2, y2, s) => {
 let mudo = false;
 const cota = (c, txt, x, y, ang = 0) => {
   if (mudo) return;
-  c.save(); c.translate(x, y); c.rotate(ang); c.font = '700 15px "Sofia Sans",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.save(); c.translate(x, y); c.rotate(ang); c.font = '700 15px "Hanken Grotesk",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
   const w = c.measureText(txt).width + 12; c.fillStyle = CIELO; c.fillRect(-w / 2, -10, w, 20); c.fillStyle = TINTA; c.fillText(txt, 0, 1); c.restore();
 };
 const mt = n => (+n).toFixed(2) + ' m';
@@ -114,6 +114,21 @@ function piso(c, W, H, t, { e, x0, y0 }, s) {
   }
   const alto = g + 6 / e; cuerda(c, ...P(0, 0, alto), ...P(L, 0, alto), s); cuerda(c, ...P(L, 0, alto), ...P(L, A, alto), s);
   const a = P(L / 2, 0, alto), b = P(L, A / 2, alto); cota(c, mt(L), a[0] + 14, a[1] - 15, Math.PI / 6); cota(c, mt(A), b[0] + 15, b[1] + 15, -Math.PI / 6);
+}
+// Láminas sobre costaneras, con la caída hacia el frente
+function techo(c, W, H, t, { e, x0, y0 }, s) {
+  const L = t.largo, A = t.ancho, sube = Math.min(0.22 * A, 26 / e), P = (x, y, z = 0) => [x0 + (x - y) * 0.866 * e, y0 + (x + y) * 0.5 * e - (z + sube * (1 - y / A)) * e];
+  const u = LAMINAS[t.lamina].util, n = Math.ceil(L / u - 1e-6), k = s.prog * (n + 3), sep = t.cada / 100;
+  c.strokeStyle = MADERA2; c.lineWidth = Math.max(3, 0.08 * e); for (let i = 0, m = Math.ceil(A / sep - 1e-6); i <= m; i++) { const y = A * i / m; c.beginPath(); c.moveTo(...P(-0.1, y, -0.05)); c.lineTo(...P(L + 0.1, y, -0.05)); c.stroke(); }
+  for (let i = 0; i < n; i++) {
+    const q = suave(lim(k - i)); if (!q) continue; const a = i * u, b = Math.min(L, a + u), z = (1 - q) * 0.5, m = ruido(i, 2) * 12 | 0; c.globalAlpha = q;
+    poli(c, [P(a, 0, z), P(b, 0, z), P(b, A, z), P(a, A, z)], `rgb(${186 + m},${194 + m},${196 + m})`);
+    c.lineWidth = 1; for (let x = a, j = 0; x < b; x += u / 7, j++) { c.strokeStyle = j % 2 ? 'rgba(255,255,255,.75)' : 'rgba(29,32,34,.28)'; c.beginPath(); c.moveTo(...P(x, 0, z)); c.lineTo(...P(x, A, z)); c.stroke(); }
+    c.strokeStyle = 'rgba(29,32,34,.6)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(...P(a, 0, z)); c.lineTo(...P(a, A, z)); c.stroke();
+    let y = 0; for (const p of laminas(A).slice(0, -1)) { y += p * PIE - 0.2; c.beginPath(); c.moveTo(...P(a, Math.min(A, y), z)); c.lineTo(...P(b, Math.min(A, y), z)); c.stroke(); }
+  }
+  c.globalAlpha = 1; cuerda(c, ...P(0, 0, 0.05), ...P(L, 0, 0.05), s); cuerda(c, ...P(L, 0, 0.05), ...P(L, A, 0.05), s);
+  const a = P(L / 2, 0), b = P(L, A / 2); cota(c, mt(L), a[0] + 14, a[1] - 17, Math.PI / 6); cota(c, mt(A), b[0] + 17, b[1] + 15, -0.45);
 }
 function columna(c, W, H, t, q, s) {
   // Un tramo de 1.10 m: colado a la izquierda, armado a la vista a la derecha

@@ -7,7 +7,7 @@ const minutos = +(process.argv[2] || 0), W = new URL('../www/', import.meta.url)
 const azar = () => (semilla = semilla * 16807 % 2147483647) / 2147483647;
 const TIPO = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2', webmanifest: 'application/json' };
 const srv = http.createServer((q, r) => { let f = path.join(W, q.url.split('?')[0]); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TIPO[f.split('.').pop()] || 'x' }); r.end(d); }); }); await new Promise(r => srv.listen(0, r));
-const URLB = `http://localhost:${srv.address().port}/`, nav = await pw.chromium.launch();
+const URLB = `http://localhost:${srv.address().port}/`, abrirNav = () => pw.chromium.launch(); let nav = await abrirNav();
 
 // Cuenta aparte, a mano, sin usar calculo.js
 const BL = 12.5, esperado = j => {
@@ -15,6 +15,7 @@ const BL = 12.5, esperado = j => {
   if (j.tipo === 'piso') return { v: j.largo * j.ancho * j.grueso / 100 * 1.05 * 8.4, tol: 1.05 };
   if (j.tipo === 'columna') return { v: j.a * j.b / 1e4 * j.largo * j.piezas * 1.05 * 9.8, tol: 1.05 };
   if (j.tipo === 'repello') return { v: j.largo * j.alto * j.caras * 0.015 * 1.1 * 8.565, tol: 1.05 };
+  if (j.tipo === 'techo') return null;
   return { v: j.largo * j.ancho * 1.1, tol: 0.11 };
 };
 async function sesion(p) {
@@ -46,8 +47,14 @@ async function sesion(p) {
       if (j.tipo === 'pared') await tocar(`[data-k=block][data-v=${j.block || 'b14'}]`);
       if (r.aha === null) { seg += 1.2 * lento; r.aha = seg; }
       for (let i = 0; i < (j.puertas || 0); i++) await tocar('[data-a=vano][data-v=puerta]'); for (let i = 0; i < (j.ventanas || 0); i++) await tocar('[data-a=vano][data-v=ventana]');
+      if (j.lamina) await tocar(`[data-k=lamina][data-v=${j.lamina}]`);
       if (j.varilla) { await tocar(`[data-k=varilla][data-v=${j.varilla}]`); if (j.varillas) await escribir('varillas', j.varillas); if (j.estribo) await tocar(`[data-k=estribo][data-v=${j.estribo}]`); await escribir('cada', j.cada); }
-      const e = esperado(j), c = await cifra(); if (Math.abs(c - e.v) > e.tol + 0.5) falla(`${j.tipo} ${j.largo}×${j.alto || j.ancho}: salió ${c}, a mano ${e.v.toFixed(1)} ± ${e.tol.toFixed(1)}`);
+      const e = esperado(j), c = await cifra();
+      if (!e) { // Techo: lo que se compra tiene que cubrir el ancho y la caída con 20 cm de traslape
+        const util = j.lamina === 'aca' ? 0.76 : 0.7, col = Math.ceil(j.largo / util - 1e-6), pie = s => { const n = s.match(/(\d+)(?: pies| ft|피트)/); return n ? +n[1] : 0; };
+        let pies = pie(await g.locator('.cifra span').innerText()) * c; for (const d of await g.locator('.resto div').all()) { const p = pie(await d.locator('span').innerText()); if (p) pies += p * +(await d.locator('b').innerText()).replace(/,/g, ''); }
+        const m = pies * 0.3048 / col, n = Math.max(1, Math.ceil((j.ancho - 0.2) / (16 * 0.3048 - 0.2) - 1e-6)), nec = j.ancho + (n - 1) * 0.2; if (m < nec - 0.01 || m > nec + 0.62) falla(`techo ${j.largo}×${j.ancho}: ${m.toFixed(2)} m por fila, hacen falta ${nec.toFixed(2)}`);
+      } else if (Math.abs(c - e.v) > e.tol + 0.5) falla(`${j.tipo} ${j.largo}×${j.alto || j.ancho}: salió ${c}, a mano ${e.v.toFixed(1)} ± ${e.tol.toFixed(1)}`);
       await revisar(j.tipo);
       seg += 2.5 * lento; await tocar('[data-a=agregar]');
     }
@@ -62,11 +69,12 @@ async function sesion(p) {
     for (let i = 0; i < 14; i++) { const n = await g.locator('button:visible').count(); if (!n) { falla('sin botones'); break; } const b = g.locator('button:visible').nth(Math.floor(azar() * n)); await b.click({ timeout: 700, force: true }).catch(() => {}); }
     const tx = await g.locator('body').innerText(); if (/NaN|undefined|Infinity/.test(tx)) falla('texto roto tras toques al azar');
   } catch (e) { falla('se trabó: ' + e.message.split('\n')[0]); }
-  await ctx.close(); return r;
+  await ctx.close().catch(() => {}); return r;
 }
 const fin = Date.now() + minutos * 6e4, t0 = Date.now(), tot = { rondas: 0, sesiones: 0, uso: 0, fallos: {} }; let ult;
 do {
   const cola = [...PERSONAS], out = []; await Promise.all([1, 2, 3].map(async () => { while (cola.length) out.push(await sesion(cola.shift())); }));
+  if (tot.rondas % 20 === 19) { await nav.close().catch(() => {}); nav = await abrirNav(); }
   tot.rondas++; tot.sesiones += out.length; ult = out; for (const r of out) { tot.uso += r.total; for (const f of r.fallos) { const k = `${r.nombre}: ${f}`; tot.fallos[k] = (tot.fallos[k] || 0) + 1; } }
   const med = k => { const a = out.map(r => r[k]).filter(x => x).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
   console.log(JSON.stringify({ ronda: tot.rondas, min: +((Date.now() - t0) / 6e4).toFixed(1), sinFallo: out.filter(r => !r.fallos.length).length, de: out.length, ahaMediana: +med('aha').toFixed(1), ahaPeor: +Math.max(...out.map(r => r.aha || 0)).toFixed(1), listaMediana: +med('total').toFixed(1), toques: med('toques'), usoHoras: +(tot.uso / 3600).toFixed(2) }));

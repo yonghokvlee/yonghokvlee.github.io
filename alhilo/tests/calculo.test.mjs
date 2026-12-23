@@ -53,3 +53,14 @@ test('nada sale negativo ni infinito', () => {
     const t = { ...C.NUEVO[k](), largo: n }; for (const v of Object.values(C.calcular(t).m)) assert.ok(v >= 0 && Number.isFinite(v));
   }
 });
+test('las láminas cubren la caída con traslape sin desperdiciar un largo entero', () => {
+  for (let c = 0.5; c <= 20; c += 0.13) {
+    const l = C.laminas(c), cubre = l.reduce((a, p) => a + p * C.PIE, 0) - (l.length - 1) * C.TRASLAPE;
+    assert.ok(cubre >= c - 1e-6 && l.every(p => C.PIES.includes(p)), `${c}: ${l}`); if (c > 1.9) assert.ok(cubre - c < 0.62, `${c}: ${l} sobra ${cubre - c}`);
+  }
+  const { m, d } = C.calcular(C.NUEVO.techo()); assert.equal(m.l12, 8); assert.equal(d.apoyos, 5);
+});
+test('todos los textos están en tres idiomas y con los mismos huecos', async () => {
+  globalThis.document = { documentElement: {} }; const { textos } = await import('../www/js/i18n.js');
+  for (const [k, v] of Object.entries(textos)) { assert.equal(v.length, 3, k); const h = v.map(x => (x.match(/\{\d\}/g) || []).sort().join()); assert.ok(h.every(x => x === h[0]), k); }
+});

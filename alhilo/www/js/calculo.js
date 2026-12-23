@@ -27,7 +27,21 @@ export const MEZCLAS = {
 };
 
 export const HIERRO = { v2: 0.249, v3: 0.560, v4: 0.994, v5: 1.552, v6: 2.235 }; // kg por metro
-export const MERMA = { block: 5, concreto: 5, repello: 10, hierro: 7, ceramica: 10 };
+export const MERMA = { block: 5, concreto: 5, repello: 10, hierro: 7, ceramica: 10, techo: 5 };
+
+// Lámina: ancho útil, tornillos por costanera y lámina, y largos de fábrica en pies
+export const PIE = 0.3048, TRASLAPE = 0.20, PIES = [6, 7, 8, 9, 10, 12, 14, 16];
+export const LAMINAS = { ond: { util: 0.70, tornillos: 5 }, aca: { util: 0.76, tornillos: 4 } };
+// Con qué largos se cubre la caída sobrando lo menos posible
+export function laminas(caida) {
+  for (let n = 1; ; n++) {
+    const pies = (caida + (n - 1) * TRASLAPE) / PIE; if (pies > 16 * n + 1e-6) continue;
+    if (n === 1) return [PIES.find(p => p >= pies - 1e-6)];
+    let mejor = null;
+    for (const a of PIES) for (const b of PIES) { const s = a + b * (n - 1); if (s >= pies - 1e-6 && (!mejor || s < mejor.s || (s === mejor.s && a === b))) mejor = { s, r: [...Array(n - 1).fill(b), a] }; }
+    return mejor.r;
+  }
+}
 
 const techo = (x, paso = 1) => Math.ceil(x / paso - 1e-6) * paso;
 
@@ -107,6 +121,11 @@ export function calcular(t) {
   } else if (t.tipo === 'repello') {
     d.area = Math.max(0, t.largo * t.alto - (t.sinRepello || 0)) * t.caras; d.volumen = d.area * t.grueso / 100;
     mezclar(m, t.mezcla, d.volumen * extra('repello'));
+  } else if (t.tipo === 'techo') {
+    const l = LAMINAS[t.lamina], filas = Math.ceil(t.largo / l.util - 1e-6), corte = laminas(t.ancho);
+    d.area = t.largo * t.ancho; d.filas = filas;
+    for (const p of corte) sumar(m, 'l' + p, filas);
+    d.apoyos = Math.ceil(t.ancho * 100 / t.cada - 1e-6) + 1; sumar(m, 'tornillo', filas * l.tornillos * d.apoyos * extra('techo'));
   } else if (t.tipo === 'ceramica') {
     d.area = t.largo * t.ancho;
     sumar(m, 'ceramica', d.area * extra('ceramica'));
@@ -120,7 +139,7 @@ function hierro(m, id, metros) { sumar(m, id, metros / VARILLA_M); sumar(m, 'ala
 export const comprar = (id, n) => techo(n, id === 'arena' || id === 'piedrin' ? 0.5 : id === 'ceramica' ? 0.1 : 1);
 export const quintales = m => Object.keys(HIERRO).reduce((s, v) => s + comprar(v, m[v] || 0) * VARILLA_M * HIERRO[v], 0) / QUINTAL_KG;
 
-export const ORDEN = ['b14', 'b14m', 'b19', 'b19m', 'b9', 'b9m', 'cemento', 'arena', 'piedrin', 'v2', 'v3', 'v4', 'v5', 'v6', 'alambre', 'ceramica', 'pegamento'];
+export const ORDEN = ['b14', 'b14m', 'b19', 'b19m', 'b9', 'b9m', 'cemento', 'arena', 'piedrin', 'v2', 'v3', 'v4', 'v5', 'v6', 'alambre', ...PIES.map(p => 'l' + p), 'tornillo', 'ceramica', 'pegamento'];
 export function juntar(trabajos) {
   const s = {};
   for (const t of trabajos) for (const [id, n] of Object.entries(calcular(t).m)) s[id] = (s[id] || 0) + n * (t.veces || 1);
@@ -140,6 +159,7 @@ export const NUEVO = {
   pared: () => ({ tipo: 'pared', largo: 4, alto: 2.4, block: 'b14', mezcla: 'm13', vanos: [], medios: false }),
   piso: () => ({ tipo: 'piso', largo: 4, ancho: 3, grueso: 8, mezcla: 'c123', varilla: '', cada: 0 }),
   columna: () => ({ tipo: 'columna', a: 15, b: 20, largo: 3, piezas: 4, mezcla: 'c122', varilla: '', varillas: 0, estribo: '', cada: 0 }),
+  techo: () => ({ tipo: 'techo', largo: 5, ancho: 3.5, lamina: 'ond', cada: 100 }),
   repello: () => ({ tipo: 'repello', largo: 4, alto: 2.4, caras: 2, grueso: 1.5, mezcla: 'm14' }),
   ceramica: () => ({ tipo: 'ceramica', largo: 4, ancho: 3, pieza: 45 }),
 };

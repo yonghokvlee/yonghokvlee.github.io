@@ -23,15 +23,16 @@ const miles = n => { const [e, d] = String(n).split('.'); return e.replace(/\B(?
 const medio = n => (n % 1 ? (n > 1 ? Math.floor(n) : '') + '½' : miles(n));
 const cuarto = n => { const r = Math.round(n * 4) / 4, e = Math.floor(r), f = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[r - e] || ''; return (e || !f ? e : '') + f; };
 
+const esLam = id => /^l\d/.test(id), nom = id => (esLam(id) ? t('lam', id.slice(1)) : t(id));
 const esBlock = id => id[0] === 'b', base = id => id.replace('m', ''), esVar = id => /^v\d$/.test(id);
 function unidad(id, n) {
   if (esBlock(id)) return t('u_block');
   if (id === 'arena' || id === 'piedrin') return t('u_m3');
   if (id === 'ceramica') return t('u_m2');
-  const k = 'u_' + (esVar(id) ? 'varilla' : id); return t(n === 1 ? k + '1' : k);
+  const k = 'u_' + (esVar(id) ? 'varilla' : esLam(id) ? 'lam' : id); return t(n === 1 ? k + '1' : k);
 }
 const cantidad = (id, n) => (id === 'arena' || id === 'piedrin' ? medio(n) : miles(+n.toFixed(1)));
-const detalle = id => (esBlock(id) ? t('d_block', id.endsWith('m') ? C.BLOCKS[base(id)].medida.replace('39', '19') : C.BLOCKS[id].medida) : id === 'cemento' ? t('d_cemento') : esVar(id) ? t('d_varilla') : id === 'pegamento' ? t('d_pegamento') : '');
+const detalle = id => (esBlock(id) ? t('d_block', id.endsWith('m') ? C.BLOCKS[base(id)].medida.replace('39', '19') : C.BLOCKS[id].medida) : id === 'cemento' ? t('d_cemento') : esVar(id) ? t('d_varilla') : id === 'pegamento' || id === 'tornillo' ? t('d_' + id) : '');
 
 // ---------- Calcular ----------
 function pintarCalcular() {
@@ -64,23 +65,25 @@ function campos() {
   } else if (S.activo === 'columna') {
     h.push(`<p class="nota">${t('ejemplo')}</p><div class="par">${campo('a', j.a, 'cm', 1, t('ancho'))}${campo('b', j.b, 'cm', 1, t('alto'))}</div><div class="par">${m('largo')}${campo('piezas', j.piezas, '', 1)}</div>`, mezclas(['c122', 'c123']),
       `<fieldset><legend>${t('hierrop')}</legend><p class="nota">${t('hierrot')}</p>${varillas('varilla', 1)}${j.varilla ? campo('varillas', j.varillas || '', '', 1, t('cuantas')) : ''}</fieldset><fieldset><legend>${t('estribo')}</legend>${varillas('estribo').replace(/<button[^>]*data-v="v[456]"[\s\S]*?<\/button>/g, '')}${j.estribo ? campo('cada', j.cada || '', 'cm', 1) : ''}</fieldset>`);
+  } else if (S.activo === 'techo') {
+    h.push(`<div class="par">${m('largo')}${campo('ancho', j.ancho.toFixed(2), 'm', 0.1, t('caida'))}</div><p class="nota">${t('techonota')}</p><fieldset><legend>${t('lamina')}</legend>${opciones('lamina', ['ond', 'aca'].map(l => [l, t(l), t('util', C.LAMINAS[l].util * 100)]), j.lamina)}</fieldset>${campo('cada', j.cada, 'cm', 5, t('costanera'))}`);
   } else if (S.activo === 'repello') {
     h.push(`<div class="par">${m('largo')}${m('alto')}</div><fieldset><legend>${t('caras')}</legend>${opciones('caras', [[1, t('uno')], [2, t('dos')]], j.caras)}</fieldset><div class="par">${campo('grueso', num(j.grueso), 'cm', 0.5)}${campo('sinRepello', num(j.sinRepello || 0), 'm²', 0.5, t('sinrepello'))}</div>`, mezclas(['m14', 'm13', 'm15']));
   } else h.push(`<div class="par">${m('largo')}${m('ancho')}</div><fieldset><legend>${t('pieza')}</legend>${opciones('pieza', [30, 45, 60].map(p => [p, `${p} × ${p}`, 'cm']), j.pieza)}</fieldset>`);
   h.push(`<button class="enl" data-a="como">${t('como')}</button>`);
   app.querySelector('.campos').innerHTML = h.join('');
 }
-function principal(m) { return S.activo === 'pared' ? j0(m, T().block) : S.activo === 'ceramica' ? 'ceramica' : 'cemento'; }
+function principal(m) { return S.activo === 'pared' ? j0(m, T().block) : S.activo === 'ceramica' ? 'ceramica' : S.activo === 'techo' ? C.ORDEN.find(id => esLam(id) && m[id]) : 'cemento'; }
 const j0 = (m, b) => (m[b] ? b : b + 'm');
 function resultado() {
   const j = T(), { m, d } = C.calcular(j), p = principal(m), cif = app.querySelector('.cifra'); if (!cif) return;
   const medios = S.activo === 'pared' && j.medios && m[j.block + 'm'] ? ' + ' + t('mediosn', C.comprar(j.block + 'm', m[j.block + 'm'])) : '';
   const n = C.comprar(p, m[p] || 0);
-  const sub = S.activo === 'pared' ? t('hiladas', d.hiladas, num(d.area, 1)) : d.volumen ? (S.activo === 'repello' ? `${num(d.area, 1)} m²` : `${num(d.volumen)} m³`) : `${num(d.area, 1)} m²`;
-  cif.innerHTML = `<strong>${cantidad(p, n)}</strong><span>${S.activo === 'pared' ? t('u_block') + medios : `${unidad(p, n)} · ${t(p)}`}<small>${sub}</small></span>`;
+  const sub = S.activo === 'techo' ? t('filas', d.filas, num(d.area, 1)) : S.activo === 'pared' ? t('hiladas', d.hiladas, num(d.area, 1)) : d.volumen ? (S.activo === 'repello' ? `${num(d.area, 1)} m²` : `${num(d.volumen)} m³`) : `${num(d.area, 1)} m²`;
+  cif.innerHTML = `<strong>${cantidad(p, n)}</strong><span>${S.activo === 'pared' ? t('u_block') + medios : esLam(p) ? t('lams', p.slice(1)) : `${unidad(p, n)} · ${t(p)}`}<small>${sub}</small></span>`;
   contar(cif.querySelector('strong'), p, n);
   app.querySelector('.resto').innerHTML = C.ORDEN.filter(id => m[id] && id !== p && !(medios && id === j.block + 'm')).map(id => {
-    const q = C.comprar(id, m[id]); return `<div><span>${t(id)}</span><p><b>${cantidad(id, q)}</b> ${unidad(id, q)}</p>${id !== 'alambre' && q - m[id] > 0.2 * q ? `<small>${t('usa', num(m[id], m[id] < 1 ? 2 : 1))}</small>` : ''}</div>`;
+    const q = C.comprar(id, m[id]); return `<div><span>${nom(id)}</span><p><b>${cantidad(id, q)}</b> ${unidad(id, q)}</p>${id !== 'alambre' && q - m[id] > 0.2 * q ? `<small>${t('usa', num(m[id], m[id] < 1 ? 2 : 1))}</small>` : ''}</div>`;
   }).join('');
   const nc = $('#n-corte'); if (nc) nc.textContent = d.cortado ? t('corte', (Math.floor(j.alto / 0.2 + 1e-6) * 0.2).toFixed(2), (Math.ceil(j.alto / 0.2 - 1e-6) * 0.2).toFixed(2)) : '';
   const en = app.querySelector('[data-a=solera]'); if (en) en.textContent = t('ponersolera', j.largo.toFixed(2));
@@ -146,7 +149,7 @@ function hojaVano(i) {
   abrir(`<div class="par">${f('ancho', v.ancho, 0.1, t('ancho'))}${f('alto', v.alto, 0.1, t('alto'))}</div><div class="fila"><button data-a="sinvano" data-v="${i}">${icono('borrar')}${t('quitar')}</button><button class="pri" data-a="cerrar">${t('listo')}</button></div>`, t(v.y > 0 ? 'ventana' : 'puerta'));
 }
 function hojaComo() {
-  const k = { pared: 'block', piso: 'concreto', columna: 'concreto', repello: 'repello', ceramica: 'ceramica' }[S.activo], g = LENGUAS.indexOf(S.lang), v = T().merma ?? C.MERMA[k];
+  const k = { pared: 'block', piso: 'concreto', columna: 'concreto', repello: 'repello', ceramica: 'ceramica', techo: 'techo' }[S.activo], g = LENGUAS.indexOf(S.lang), v = T().merma ?? C.MERMA[k];
   abrir(`<p class="seguro">${t('seguro')}</p><ul class="fuentes">${USA[S.activo].map(f => F[f]).map(f => `<li>${f.v[g]}<br>${f.est ? `<em>${t('estimado')}</em>` : `<a href="${f.url}" target="_blank" rel="noopener">${f.de}</a>`}</li>`).join('')}</ul><fieldset><legend>${t('merma')}</legend><div class="ops tres">${[0, 3, 5, 7, 10, 15].map(n => `<button data-a="merma" data-v="${n}" aria-pressed="${n === v}"><b>${n}%</b></button>`).join('')}</div></fieldset>`, t('como'));
 }
 function hojaAjustes() { abrir(`<fieldset><legend>${t('idioma')}</legend><div class="ops">${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([v, n]) => `<button data-a="lang" data-v="${v}" aria-pressed="${v === S.lang}"><b>${n}</b></button>`).join('')}</div></fieldset><p class="seguro">${t('seguro')}</p><p class="nota">${t('licencias')}</p>`, t('ajustes')); }
@@ -174,14 +177,14 @@ function pintarLista() {
   const m = C.juntar(trabajos()), ids = C.ORDEN.filter(id => m[id]); let total = 0, sin = 0;
   const filas = ids.map(id => {
     const n = C.comprar(id, m[id]), ya = S.comprado[id] || 0, hecho = ya >= n - 1e-6, p = S.precio[id]; if (p) total += p * n; else sin++;
-    return `<li class="${hecho ? 'hecho' : ''}"><button class="chq" role="checkbox" aria-checked="${hecho}" data-a="tengo" data-v="${id}" data-n="${n}" aria-label="${t('comprado')}: ${t(id)}">${icono('visto')}</button><div class="mat"><span>${t(id)}</span><small>${detalle(id)}${ya && !hecho ? ` <mark>${t('faltan', cantidad(id, n - ya))}</mark>` : ''}</small></div><div class="cant"><b>${cantidad(id, n)}</b><i>${unidad(id, n)}</i></div><button class="pre" data-a="precio" data-v="${id}" aria-label="${t('preciode', t(id), unidad(id, 1))}">${p ? 'Q' + miles((p * n).toFixed(2)) : t('precio')}</button></li>`;
+    return `<li class="${hecho ? 'hecho' : ''}"><button class="chq" role="checkbox" aria-checked="${hecho}" data-a="tengo" data-v="${id}" data-n="${n}" aria-label="${t('comprado')}: ${nom(id)}">${icono('visto')}</button><div class="mat"><span>${nom(id)}</span><small>${detalle(id)}${ya && !hecho ? ` <mark>${t('faltan', cantidad(id, n - ya))}</mark>` : ''}</small></div><div class="cant"><b>${cantidad(id, n)}</b><i>${unidad(id, n)}</i></div><button class="pre" data-a="precio" data-v="${id}" aria-label="${t('preciode', nom(id), unidad(id, 1))}">${p ? 'Q' + miles((p * n).toFixed(2)) : t('precio')}</button></li>`;
   }).join('');
   const q = C.quintales(m);
   app.innerHTML = `${cab}<ul class="mats">${filas}</ul>${total ? `<p class="total"><span>${t('total')}${sin ? `<small>${t('sinprecio', sin)}</small>` : ''}</span><b>Q${miles(total.toFixed(2))}</b></p>` : ''}${q ? `<p class="nota">${t('quintales', num(q, 1))}</p>` : ''}
   <h2 class="sub">${t('trabajos')}</h2><ul class="trab">${S.lista.map(x => `<li><button data-a="editar" data-v="${x.id}">${nombre(x)}</button><div class="num chico"><button data-a="veces" data-v="${x.id}" data-n="-1" aria-label="${t('menos')}: ${nombre(x)}">${icono(x.n > 1 ? 'menos' : 'borrar')}</button><span>${x.n}</span><button data-a="veces" data-v="${x.id}" data-n="1" aria-label="${t('mas')}: ${nombre(x)}">${icono('mas')}</button></div></li>`).join('')}</ul>
   <button class="enl" data-a="borrar">${t('borrar')}</button><div class="accion"><button class="pri" data-a="enviar">${icono('enviar')}${t('enviar')}</button></div>`;
 }
-function textoLista() { const m = C.juntar(trabajos()); return `*${t('s_titulo')}*\n${C.ORDEN.filter(id => m[id] && (S.comprado[id] || 0) < C.comprar(id, m[id]) - 1e-6).map(id => { const n = C.comprar(id, m[id]) - (S.comprado[id] || 0); return `${cantidad(id, n)} ${unidad(id, n)} · ${t(id)} ${detalle(id)}`.trim(); }).join('\n')}\n\n${t('s_fin')}`; }
+function textoLista() { const m = C.juntar(trabajos()); return `*${t('s_titulo')}*\n${C.ORDEN.filter(id => m[id] && (S.comprado[id] || 0) < C.comprar(id, m[id]) - 1e-6).map(id => { const n = C.comprar(id, m[id]) - (S.comprado[id] || 0); return `${cantidad(id, n)} ${unidad(id, n)} · ${nom(id)} ${detalle(id)}`.trim(); }).join('\n')}\n\n${t('s_fin')}`; }
 async function enviar() {
   const text = textoLista(), cap = window.Capacitor;
   try {
@@ -190,7 +193,7 @@ async function enviar() {
     await navigator.clipboard.writeText(text); aviso(t('copiado'));
   } catch (e) { if (!/abort|cancel/i.test(e?.name + e?.message)) try { await navigator.clipboard.writeText(text); aviso(t('copiado')); } catch { /* sin portapapeles */ } }
 }
-function hojaPrecio(id) { abrir(`<p class="nota">${t('preciode', t(id), unidad(id, 1))}</p><div class="caja sola"><i>Q</i><input id="c-precio" data-p="${id}" inputmode="decimal" value="${S.precio[id] || ''}"></div><button class="pri" data-a="cerrar">${t('listo')}</button>`, t('precio')); $('#c-precio').focus(); }
+function hojaPrecio(id) { abrir(`<p class="nota">${t('preciode', nom(id), unidad(id, 1))}</p><div class="caja sola"><i>Q</i><input id="c-precio" data-p="${id}" inputmode="decimal" value="${S.precio[id] || ''}"></div><button class="pri" data-a="cerrar">${t('listo')}</button>`, t('precio')); $('#c-precio').focus(); }
 
 // ---------- Navegación y toques ----------
 function pintar() { ({ calcular: pintarCalcular, mezcla: pintarMezcla, lista: pintarLista })[vista](); app.dataset.v = vista; nav(); }
@@ -201,7 +204,7 @@ const A = {
   ir: v => ir(v), ajustes: hojaAjustes, cerrar, como: hojaComo, enviar,
   tipo: v => { S.activo = v; editando = null; guardar(); pintarCalcular(); app.querySelector(`[data-v=${v}]`).scrollIntoView({ inline: 'center', block: 'nearest' }); },
   pon: (v, b) => { const k = b.dataset.k, j = T(); j[k] = typeof j[k] === 'number' ? +v : v; if (k === 'varilla' && v && !j.cada && S.activo === 'piso') j.cada = 0; campos(); cambio(); app.querySelector(`[data-a=pon][data-k=${k}][data-v="${v}"]`)?.focus({ preventScroll: true }); },
-  paso: (v, b) => { const k = b.dataset.k, n = b.dataset.n, o = n !== undefined ? T().vanos[n] : T(); let x = +(((o[k] || 0) + +v)).toFixed(2); const min = { sinRepello: 0, varillas: 0, cada: 0, piezas: 1, grueso: 0.5, a: 5, b: 5 }[k]; x = n !== undefined ? Math.max(0.3, x) : min !== undefined ? Math.max(min, x) : acotar(k, x); fijar(o, k, x); },
+  paso: (v, b) => { const k = b.dataset.k, n = b.dataset.n, o = n !== undefined ? T().vanos[n] : T(); let x = +(((o[k] || 0) + +v)).toFixed(2); const min = { sinRepello: 0, varillas: 0, cada: 0, piezas: 1, grueso: 0.5, a: 5, b: 5 }[k]; if (k === 'cada' && S.activo === 'techo') x = Math.max(20, x); x = n !== undefined ? Math.max(0.3, x) : min !== undefined ? Math.max(min, x) : acotar(k, x); fijar(o, k, x); },
   vano: v => { const j = T(), d = v === 'puerta' ? { y: 0, ancho: 0.9, alto: 2.1 } : { y: 1, ancho: 1.2, alto: 1 }; d.ancho = Math.min(d.ancho, j.largo); let x = null; for (let q = 0.4; q + d.ancho <= j.largo + 1e-6; q += 0.2) if (j.vanos.every(o => q + d.ancho <= o.x - 0.15 || q >= o.x + o.ancho + 0.15)) { x = q; break; } j.vanos.push({ x: +(x ?? Math.max(0, (j.largo - d.ancho) / 2)).toFixed(2), ...d }); prog = 1; cambio(); app.querySelector('.obra').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
   sinvano: v => { T().vanos.splice(+v, 1); app.querySelector('.vanos').innerHTML = ''; cerrar(); cambio(); },
   solera: () => { const l = T().largo; S.t.columna.largo = l; S.t.columna.piezas = 1; A.tipo('columna'); scrollTo(0, 0); },
@@ -223,11 +226,11 @@ document.addEventListener('focusin', e => { if (e.target.matches?.('input[inputm
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('input[inputmode]')) e.target.blur(); if (e.key === 'Escape' && hoja.className) cerrar(); });
 document.addEventListener('input', e => {
   const i = e.target; if (i.dataset.p) { const r = leer(i.value, ''); if (r && r.v > 0) S.precio[i.dataset.p] = r.v; else delete S.precio[i.dataset.p]; guardar(); if (vista === 'lista') { const y = scrollY; pintarLista(); scrollTo(0, y); } return; }
-  const k = i.dataset.k; if (!k) return; const r = leer(i.value, k); if (!r || !r.v) return; const o = i.dataset.n !== undefined ? T().vanos[i.dataset.n] : T(); o[k] = LIM[k] ? Math.min(LIM[k][1], Math.max(0.05, r.v)) : ['piezas', 'varillas'].includes(k) ? Math.min(999, Math.round(r.v)) : Math.min(500, r.v); prog = 1; cambio();
+  const k = i.dataset.k; if (!k) return; const r = leer(i.value, k); if (!r || !r.v) return; const o = i.dataset.n !== undefined ? T().vanos[i.dataset.n] : T(); o[k] = LIM[k] ? Math.min(LIM[k][1], Math.max(0.05, r.v)) : ['piezas', 'varillas'].includes(k) ? Math.min(999, Math.round(r.v)) : Math.min(500, r.v); if (S.activo === 'techo') T().cada = Math.max(20, T().cada); prog = 1; cambio();
 });
 document.addEventListener('change', e => {
   const i = e.target; if (i.dataset.c) { T()[i.dataset.c] = i.checked; cambio(false); return; }
-  const k = i.dataset.k; if (!k) return; const r = leer(i.value, k), o = i.dataset.n !== undefined ? T().vanos[i.dataset.n] : T(), cero = ['cada', 'varillas', 'sinRepello'].includes(k);
+  const k = i.dataset.k; if (!k) return; const r = leer(i.value, k), o = i.dataset.n !== undefined ? T().vanos[i.dataset.n] : T(), cero = ['cada', 'varillas', 'sinRepello'].includes(k) && S.activo !== 'techo';
   fijar(o, k, r && (r.v || cero) ? LIM[k] ? +acotar(k, r.v).toFixed(2) : cero && !r.v ? 0 : o[k] : o[k]); if (r?.cm) aviso(t('cm', o[k].toFixed(2)));
 });
 new ResizeObserver(() => { if (vista === 'calcular' && cuadro?.isConnected) { medir(); trazar(); } }).observe(document.body);
