@@ -31,7 +31,9 @@ type Donde = { p: 'inicio' | 'contra' | 'pico' | 'temas' | 'senales' | 'ajustes'
 function Adentro() {
   const v = useWindowDimensions(), m = useSafeAreaInsets(), w = Math.min(ANCHO, v.width), h = v.height - m.bottom;
   const [e, setE] = useState<Estado | null>(null), [d, setD] = useState<Donde>({ p: 'inicio' }), [prende, setPrende] = useState(true), [hoy, setHoy] = useState(() => numDia(new Date()));
-  const [letras] = useFonts({ Overpass_400Regular, Overpass_600SemiBold, Overpass_800ExtraBold });
+  const [cargadas, falla] = useFonts({ Overpass_400Regular, Overpass_600SemiBold, Overpass_800ExtraBold });
+  // Si la letra no carga, la app abre igual con la del teléfono.
+  const letras = cargadas || !!falla;
   useEffect(() => { leer().then(setE); const id = setInterval(() => { setPrende((x) => !x); setHoy(numDia(new Date())); }, 430); return () => clearInterval(id); }, []);
   useEffect(() => { if (e && letras) SplashScreen.hideAsync().catch(() => {}); }, [e, letras]);
   useEffect(() => { if (e) { activarSonido(e.sonido); guardar(e); } }, [e]);

@@ -4,8 +4,15 @@ set -euxo pipefail
 export PATH="$HOME/.maestro/bin:$PATH" MAESTRO_CLI_NO_ANALYTICS=1
 mkdir -p pruebas
 adb install android/app/build/outputs/apk/release/app-release.apk
-trap 'adb logcat -d > pruebas/registro.txt; adb logcat -d -b crash > pruebas/fallas.txt' EXIT
-maestro test tests/maestro/recorrer.yaml --test-output-dir pruebas
+# Al terminar deja en el registro del trabajo lo que hace falta para entender una falla: errores, lo que se ve y una foto chica.
+al_salir() {
+  set +ex; adb logcat -d > pruebas/registro.txt; adb logcat -d -b crash > pruebas/fallas.txt
+  echo "=== errores"; head -60 pruebas/fallas.txt; grep -E "ReactNativeJS|AndroidRuntime|SoLoader|ANR in|unknown:React" pruebas/registro.txt | tail -60
+  echo "=== pantalla"; adb shell uiautomator dump /sdcard/v.xml > /dev/null; adb shell cat /sdcard/v.xml | grep -oE '(resource-id|text)="[^"]+"' | head -60
+  echo "=== foto"; adb exec-out screencap -p > pruebas/final.png; convert pruebas/final.png -resize 270x -quality 60 jpg:- | base64 -w 0; echo; echo "=== fin"
+}
+trap al_salir EXIT
+sleep 5; maestro test tests/maestro/recorrer.yaml --test-output-dir pruebas
 for _ in 1 2 3 4 5; do adb shell am start -S -W com.yonghokvlee.pidevias/.MainActivity | grep TotalTime; sleep 3; done | tee pruebas/arranque.txt
 # Letra del teléfono al 130 %
 adb shell settings put system font_scale 1.3; adb shell am force-stop com.yonghokvlee.pidevias; adb shell monkey -p com.yonghokvlee.pidevias -c android.intent.category.LAUNCHER 1; sleep 7
