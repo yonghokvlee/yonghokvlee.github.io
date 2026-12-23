@@ -1,7 +1,7 @@
 import { ORDEN, PRENDAS, TIPOS, TALLAS, crear, medidasIniciales, avisos, tela, puntos, RANGO, COSTURAS } from './moldes.js';
 import { caja } from './geom.js';
 import { repartir, pdfMolde, pdfPrueba, pdfPliego, escalaDe, escalaValida, PRUEBA } from './hojas.js';
-import { t, T, pasos, poner, idioma, IDIOMAS } from './i18n.js';
+import { t, T, pasos, poner, unidades, idioma, IDIOMAS } from './i18n.js';
 import { vista } from './prenda.js';
 import { TELAS, COLORES, DEFECTO, patron } from './telas.js';
 import { ic } from './iconos.js';
@@ -14,8 +14,8 @@ const CLAVE = 'moldecabal';
 const region = (navigator.language || '').split('-')[1] || '';
 let G = { idioma: { ko: 'ko', en: 'en' }[(navigator.language || 'es').slice(0, 2)] || 'es', un: region === 'US' ? 'in' : 'cm', papel: /^(KR|ES|AR|UY|PY|BR|PE|EC|BO|DE|FR|GB|IT)$/.test(region) ? 'a4' : 'carta', costura: 10, esc: {}, moldes: [], ult: { tipo: 'nino', v: 110 } };
 try { G = { ...G, ...JSON.parse(localStorage.getItem(CLAVE) || '{}') }; } catch { /* datos dañados: empezar limpio */ }
-const guardarG = () => { try { localStorage.setItem(CLAVE, JSON.stringify(G)); } catch { /* sin espacio */ } };
-poner(G.idioma);
+const guardarG = () => { unidades(G.un); try { localStorage.setItem(CLAVE, JSON.stringify(G)); } catch { /* sin espacio */ } };
+poner(G.idioma); unidades(G.un);
 
 // ---- números ----
 const frac = v => { let e = Math.floor(v), o = Math.round((v - e) * 8); if (o === 8) { e++; o = 0; } const F = ['', '⅛', '¼', '⅜', '½', '⅝', '¾', '⅞'][o]; return (e || !F ? e : '') + F; };
