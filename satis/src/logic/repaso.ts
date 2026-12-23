@@ -8,7 +8,7 @@ export type Ficha = { c: number; v: number; n: number };
 export type Memoria = Record<string, Ficha>;
 /** Días hasta el repaso según la caja: cada acierto aleja más la pregunta. */
 export const ESPERA = [1, 1, 3, 7, 16, 35];
-export const POR_SUBIDA = 8;
+export const POR_SUBIDA = 12;
 
 export function responder(m: Memoria, id: string, bien: boolean, hoy: number): Memoria {
   const f = m[id] ?? { c: 0, v: 0, n: 0 };
@@ -18,16 +18,23 @@ export function responder(m: Memoria, id: string, bien: boolean, hoy: number): M
 }
 const VALE = [0, 0.3, 0.55, 0.8, 1, 1];
 /** Preguntas dominadas que hacen falta para dar por subido un tema. */
-export const META = 8;
+export const META = 14;
 export function dominio(m: Memoria, mat: Materia, t: number): number {
   let s = 0, n = 0;
   for (const i of ITEMS) if (i.m === mat && i.t === t) { n++; const f = m[i.id]; if (f) s += VALE[f.c]; }
-  return Math.min(1, s / Math.min(META, n));
+  return Math.min(1, s / Math.min(n, Math.max(META, 0.45 * n)));
 }
 /** Metros subidos: cada tema pesa lo que pesa en la guía oficial. */
 export function altura(m: Memoria, mat: Materia): number {
   const { pesos, metros } = MATERIAS[mat], total = pesos.reduce((a, b) => a + b, 0);
   return Math.round(metros * pesos.reduce((a, p, t) => a + (p / total) * dominio(m, mat, t), 0));
+}
+
+/** Qué tan firme está un tema según lo respondido: 0.4 mientras no se sabe nada, y se mueve con cada respuesta. */
+function nivel(m: Memoria, mat: Materia, t: number): { visto: number; nivel: number } {
+  let n = 0, s = 0;
+  for (const i of ITEMS) if (i.m === mat && i.t === t) { const f = m[i.id]; if (f) { n++; s += f.c >= 2 ? 1 : 0; } }
+  return { visto: n, nivel: (s + 0.8) / (n + 2) };
 }
 
 /** Las preguntas de hoy: primero lo que toca repasar y luego lo nuevo, empezando por los temas más flojos. */
@@ -38,12 +45,12 @@ export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas
   const clave = (i: Item) => `${i.m}-${i.t}`;
   const sumar = (i: Item) => { veces[clave(i)] = (veces[clave(i)] ?? 0) + 1; deMat[i.m] = (deMat[i.m] ?? 0) + 1; };
   elegidas.forEach(sumar);
-  const dom = new Map<string, number>(), nuevas = mezclar(ITEMS.filter((i) => mats.includes(i.m) && !m[i.id]), r);
+  const nuevas = mezclar(ITEMS.filter((i) => mats.includes(i.m) && !m[i.id]), r), temas = new Map<string, { visto: number; nivel: number; peso: number }>();
+  for (const mat of mats) { const { pesos } = MATERIAS[mat], prom = pesos.reduce((a, b) => a + b, 0) / pesos.length; pesos.forEach((p, t) => temas.set(`${mat}-${t}`, { ...nivel(m, mat, t), peso: p / prom })); }
   const peso = (i: Item) => {
-    const k = clave(i); if (!dom.has(k)) dom.set(k, dominio(m, i.m, i.t));
-    const { pesos } = MATERIAS[i.m], d = dom.get(k)!, prom = pesos.reduce((a, b) => a + b, 0) / pesos.length;
-    // Tema flojo e importante primero; se castiga repetir tema o materia en la misma subida y lo muy difícil si apenas empieza.
-    return (1.15 - d) * Math.sqrt(pesos[i.t] / prom) - 0.9 * (veces[k] ?? 0) - 0.35 * (deMat[i.m] ?? 0) - 0.4 * Math.max(0, i.d - 1 - 2 * d);
+    const k = clave(i), { visto, nivel: n, peso: p } = temas.get(k)!, ya = veces[k] ?? 0;
+    // 1) Un tema que nunca se ha visto va primero. 2) Luego los flojos que más pesan. 3) La dificultad sigue a la persona: ni regalado ni imposible.
+    return (visto + ya === 0 ? 3 : 0) + 1.6 * (1 - n) * Math.sqrt(p) - 0.7 * ya - 0.25 * (deMat[i.m] ?? 0) - 0.6 * Math.abs(i.d - (1 + 2 * n));
   };
   while (elegidas.length < cuantas && nuevas.length) {
     let b = 0, mejor = -Infinity;

@@ -5,7 +5,7 @@ import { abrir, ITEMS, POR_ID } from '../src/data/banco.ts';
 import { MATERIAS } from '../src/data/materias.ts';
 import { conSemilla } from '../src/logic/azar.ts';
 import { marcarDia, SIN_RACHA } from '../src/logic/dias.ts';
-import { altura, armar, dominio, responder } from '../src/logic/repaso.ts';
+import { altura, armar, dominio, POR_SUBIDA, responder } from '../src/logic/repaso.ts';
 
 // Reparto según datos: aspirantes 2024 (n = 407): 65.6 % mujeres, 50.1 % privado, 46.9 % público, 3 % cooperativa, edades 15-52 con más gente de 19-22.
 // base: qué tanto sabe (−1 flojo, 1 fuerte). va: chance de tener un rato cualquier día. min: minutos que tiene. ppm: palabras por minuto. SUPUESTOS.
@@ -41,7 +41,7 @@ function vivir(g, k, modo, ds) {
   for (let d = 0; d < DIAS; d++) {
     const abre = dado() < g.va || d === 0; if (d === 30) s.nota30 = nota(30); if (d === 14) s.temas14 = g.mats.flatMap((m) => MATERIAS[m].temas.map((_, t) => ITEMS.some((i) => i.m === m && i.t === t && mem[i.id]))).filter((x) => !x).length;
     if (!abre) continue;
-    const pool = ITEMS.filter((i) => g.mats.includes(i.m)), ids = modo === 'azar' ? Array.from({ length: 8 }, () => pool[Math.floor(azar() * pool.length)].id) : armar(mem, g.mats, d, azar);
+    const pool = ITEMS.filter((i) => g.mats.includes(i.m)), ids = modo === 'azar' ? Array.from({ length: POR_SUBIDA }, () => pool[Math.floor(azar() * pool.length)].id) : armar(mem, g.mats, d, azar);
     s.antes += ids.filter((i) => mem[i] && mem[i].v > d).length; if (!ids.some((i) => !mem[i] || mem[i].v <= d)) s.vacias++;
     let seg = 0; const fallas = []; let seguidas = 0;
     const antesM = g.mats.reduce((a, m) => a + altura(mem, m), 0);
@@ -69,13 +69,13 @@ export function simular(vueltas = 5) {
     const v = Array.from({ length: vueltas }, (_, i) => vivir(g, k, 'app', i)), z = Array.from({ length: vueltas }, (_, i) => vivir(g, k, 'azar', i)), pro = (f, l = v) => l.reduce((a, x) => a + f(x), 0) / l.length;
     const f = { n: g.n, nota: g.nota, min: pro((x) => med(x.min)), max: pro((x) => Math.max(...x.min)), acierto: pro((x) => x.bien / x.vistas), antes: pro((x) => x.antes), vacias: pro((x) => x.vacias), quedan: pro((x) => x.quedan), aja: pro((x) => +x.aja), falta14: pro((x) => x.temas14), dias: pro((x) => x.dias), racha: pro((x) => x.rachaMax), n0: pro((x) => x.nota0), n30: pro((x) => x.nota30), azar30: pro((x) => x.nota30, z), alto7: pro((x) => x.alto7), sinMetros: pro((x) => x.metros.filter((m) => m <= 0).length / x.metros.length), final: pro((x) => Math.min(...x.final)), limite: g.min };
     // Qué tan contenta queda cada persona, de 0 a 100, con cosas medidas (20 puntos cada una).
-    f.puntos = { tiempo: 20 * lim(1 - Math.max(0, f.min - g.min) / 3), novedad: 20 * lim(1 - f.antes / (f.dias * 8) * 4) , reto: 20 * lim(1 - Math.max(0, 0.62 - f.acierto, f.acierto - 0.88) / 0.2), avance: 20 * lim(1 - f.sinMetros * 2), aprende: 20 * lim((f.n30 - f.n0) / 12) };
+    f.puntos = { tiempo: 20 * lim(1 - Math.max(0, f.min - g.min) / 3), novedad: 20 * lim(1 - f.antes / (f.dias * POR_SUBIDA) * 4) , reto: 20 * lim(1 - Math.max(0, 0.62 - f.acierto, f.acierto - 0.88) / 0.2), avance: 20 * lim(1 - f.sinMetros * 2), aprende: 20 * lim((f.n30 - f.n0) / 12) };
     f.total = Object.values(f.puntos).reduce((a, b) => a + b, 0);
     return f;
   });
   const f = { B1: [], B2: [], B3: [], C1: [], C2: [], C3: [] }, pro = (k) => filas.reduce((a, x) => a + x[k], 0) / filas.length;
   const mm = med(filas.map((x) => x.min)); if (mm < 3 || mm > 6) f.B1.push(`mediana ${mm.toFixed(1)} min`); for (const x of filas) if (x.min > 8) f.B1.push(`${x.n}: ${x.min.toFixed(1)} min`);
-  for (const x of filas) { if (x.antes > 0) f.B2.push(`${x.n}: ${x.antes.toFixed(0)} repetidas antes de tiempo`); if (x.quedan < 8) f.B2.push(`${x.n}: al día 60 le quedan ${x.quedan.toFixed(1)} de 8`); if (x.acierto < 0.55 || x.acierto > 0.9) f.B3.push(`${x.n}: acierta ${(100 * x.acierto).toFixed(0)} %`); if (x.falta14 > 0) f.C2.push(`${x.n}: ${x.falta14.toFixed(1)} temas sin ver a los 14 días`); }
+  for (const x of filas) { if (x.antes > 0) f.B2.push(`${x.n}: ${x.antes.toFixed(0)} repetidas antes de tiempo`); if (x.quedan < POR_SUBIDA) f.B2.push(`${x.n}: al día 60 le quedan ${x.quedan.toFixed(1)} de ${POR_SUBIDA}`); if (x.acierto < 0.55 || x.acierto > 0.9) f.B3.push(`${x.n}: acierta ${(100 * x.acierto).toFixed(0)} %`); if (x.falta14 > 0) f.C2.push(`${x.n}: ${x.falta14.toFixed(1)} temas sin ver a los 14 días`); }
   const gana = filas.filter((x) => x.n30 > x.azar30).length; if (gana < 20 || pro('n30') <= pro('azar30')) f.C1.push(`gana en ${gana} de 24`); const aj = filas.filter((x) => x.aja >= 0.5).length; if (aj < 20) f.C3.push(`${aj} de 24 lo viven el primer día`);
   return { f, filas, resumen: { contentos: pro('total'), min: mm, acierto: pro('acierto'), n0: pro('n0'), n30: pro('n30'), azar30: pro('azar30'), gana, aja: aj, antes: pro('antes'), quedan: pro('quedan') } };
 }

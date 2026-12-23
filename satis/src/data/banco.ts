@@ -3,11 +3,13 @@ import { BIOLOGIA } from './biologia.ts';
 import { CALCULOS, type Calculo } from './calculo.ts';
 import { FISICA } from './fisica.ts';
 import { LENGUAJE } from './lenguaje.ts';
+import { LENGUAJE_TABLAS } from './lenguaje2.ts';
 import { MATEMATICA } from './matematica.ts';
+import { MATEMATICA_MAS } from './matematica2.ts';
 import { QUIMICA } from './quimica.ts';
 import type { Fila, Materia, Pregunta } from './tipos.ts';
 
-const FILAS: Record<Materia, Fila[][]> = { len: LENGUAJE, mat: MATEMATICA, fis: FISICA, qui: QUIMICA, bio: BIOLOGIA };
+const FILAS: Record<Materia, Fila[][]> = { len: LENGUAJE.map((f, t) => [...f, ...LENGUAJE_TABLAS[t]]), mat: MATEMATICA.map((f, t) => [...f, ...MATEMATICA_MAS[t]]), fis: FISICA, qui: QUIMICA, bio: BIOLOGIA };
 /** La llave sale del texto: así se pueden agregar preguntas sin revolver el avance ya guardado. */
 export const llave = (s: string) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0)!, 16777619); return (h >>> 0).toString(36); };
 export const FIJAS: Pregunta[] = (Object.keys(FILAS) as Materia[]).flatMap((m) => FILAS[m].flatMap((ts, t) => ts.map(([d, q, ok, a, b, c, x, l]) => ({ id: `${m}-${t}-${llave(q + ok)}`, m, t, d, q, ok, no: [a, b, c] as [string, string, string], x, l }))));
