@@ -1,4 +1,6 @@
 # Fuentes y licencias
+Los textos completos están en `licencias/` y dentro de la app, en Ajustes (`node scripts/licencias.mjs` los vuelve a copiar).
+
 | Qué | De dónde | Licencia |
 |---|---|---|
 | Letra Overpass | [RedHatOfficial/Overpass](https://github.com/RedHatOfficial/Overpass), por `@expo-google-fonts/overpass`. 라틴 글자만 남긴 파일이 `assets/letras/`에 있음(fonttools로 줄임) | SIL OFL 1.1 |

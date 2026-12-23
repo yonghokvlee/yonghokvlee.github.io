@@ -1,8 +1,12 @@
 appId: com.yonghokvlee.pidevias
 ---
 - launchApp: { clearState: true }
-- extendedWaitUntil: { visible: { id: "arrancar" }, timeout: 60000 }
+- extendedWaitUntil: { visible: { id: "empezar" }, timeout: 60000 }
 - takeScreenshot: 1-portada
+- tapOn: { id: "empezar" }
+- tapOn: { id: "siguiente" }
+- tapOn: { id: "lic-C" }
+- extendedWaitUntil: { visible: { id: "auto-B" }, timeout: 15000 }
 - tapOn: { id: "auto-B" }
 - extendedWaitUntil: { visible: { id: "seguir" }, timeout: 15000 }
 - waitForAnimationToEnd: { timeout: 6000 }
@@ -19,7 +23,6 @@ appId: com.yonghokvlee.pidevias
 - assertVisible: { id: "fin" }
 - waitForAnimationToEnd: { timeout: 4000 }
 - takeScreenshot: 3-fin-de-vuelta
-- tapOn: { id: "lic-C" }
 - tapOn: { id: "listo" }
 - extendedWaitUntil: { visible: { id: "ir-pico" }, timeout: 15000 }
 - waitForAnimationToEnd: { timeout: 5000 }

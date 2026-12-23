@@ -1,34 +1,19 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
+import type { Licencia } from '../data/tipos.ts';
 import type { Estado } from '../guardado.ts';
-import { item, NOTA_MINIMA, notaEstimada, PRIMERA, rachaViva } from '../motor.ts';
+import { NOTA_MINIMA, notaEstimada, rachaViva } from '../motor.ts';
 import { C } from '../tema.ts';
 import { tx } from '../textos.ts';
 import { Boton, Fila, Icono, Tx } from '../ui/Base.tsx';
 import { Camino } from '../ui/Camino.tsx';
-import { CruceVivo } from '../ui/Cruce.tsx';
 import { diasPara, vueltasPorDia } from '../plan.ts';
+import { Portada } from './Portada.tsx';
 export type Ir = 'examen' | 'pico' | 'temas' | 'guantera' | 'ajustes' | 'dia';
-export function Inicio({ e, w, h, arriba, prende, hoy, alArrancar, ir }: { e: Estado; w: number; h: number; arriba: number; prende: boolean; hoy: number; alArrancar: (primera?: string) => void; ir: (a: Ir) => void }) {
+export function Inicio({ e, w, h, arriba, prende, hoy, alArrancar, alEscoger, ir }: { e: Estado; w: number; h: number; arriba: number; prende: boolean; hoy: number; alArrancar: () => void; alEscoger: (lic: Licencia) => void; ir: (a: Ir) => void }) {
   const i = e.idioma, nuevo = !Object.keys(e.mem).length, [sale, setSale] = useState(false), t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v);
   const ajustes = <Pressable testID="ajustes" accessibilityRole="button" accessibilityLabel={t('ajustes')} onPress={() => ir('ajustes')} style={{ position: 'absolute', right: 12, top: arriba + 10, width: 48, height: 48, borderRadius: 24, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}><Icono n="settings" s={24} /></Pressable>;
-  if (nuevo) {
-    // Quien abre por primera vez ya está jugando: la portada es la primera pregunta.
-    const x = item(PRIMERA[0]); if (x.f !== 'cruce') return null;
-    const lado = Math.min(w, h - arriba - 330);
-    return (
-      <View style={{ flex: 1, backgroundColor: C.verde }}>
-        <View style={{ flex: 1, minHeight: 190, paddingTop: arriba + 14, paddingHorizontal: 20, paddingBottom: 18 }}>
-          <Tx t={18} p="g" c="#fff">Pidevías</Tx><View style={{ flex: 1 }} />
-          <Tx t={i === 'es' ? 39 : 37} p="g" c="#fff" style={{ marginTop: 8, letterSpacing: -0.6 }}>{t('gancho')}</Tx>
-          <Tx t={17} c="#E3F1E9" style={{ marginTop: 6 }}>{t('ganchoSub')}</Tx>
-        </View>
-        <View style={{ alignItems: 'center', backgroundColor: C.acera }}><CruceVivo e={x.c.escena} orden={x.c.orden} lado={lado} ancho={w} idioma={i} prende={prende} llama estado="espera" toque={null} alTocar={(id) => alArrancar(id)} /></View>
-        <View style={{ backgroundColor: '#fff', paddingHorizontal: 20, paddingTop: 14, paddingBottom: 18, gap: 12 }}><Tx t={18} p="m" centro>{t('tocaCarro')}</Tx><Boton grande id="arrancar" t={t('arrancar')} sub={t('arrancarSub')} icono="arrow-right" alTocar={() => alArrancar()} /></View>
-        {ajustes}
-      </View>
-    );
-  }
+  if (nuevo) return <View style={{ flex: 1 }}><Portada e={e} w={w} h={h} arriba={arriba} prende={prende} alEscoger={alEscoger} />{ajustes}</View>;
   const nota = notaEstimada(e.mem, e.lic, hoy), meta = NOTA_MINIMA[e.lic], alto = Math.max(330, h * 0.56), racha = rachaViva(e.racha, hoy), d = diasPara(e.examen, hoy), n = vueltasPorDia(e, hoy);
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>

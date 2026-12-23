@@ -37,19 +37,19 @@ const Pasan = memo(function Pasan({ x, h }: { x: number; h: number }) {
   return <Animated.View pointerEvents="none" style={{ position: 'absolute', left: x - 30, width: 60, top: 0, alignItems: 'center', gap: 34, transform: [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [-250, h + 20] }) }] }}><View style={{ transform: [{ rotate: '180deg' }] }}><Vehiculo k="moto" color={PINTURA.B} escala={1.3} /></View><View style={{ transform: [{ rotate: '180deg' }] }}><Vehiculo k="bus" color={PINTURA.A} escala={1.3} /></View></Animated.View>;
 });
 /** La calle de la nota: el carro va por donde va la nota y pasa bajo el rótulo al llegar a la mínima. */
-export function Camino({ w, h, nota, antes, meta, idioma, prende, arranca, rotulo }: { w: number; h: number; nota: number | null; antes?: number; meta: number; idioma: Idioma; prende: boolean; arranca?: boolean; rotulo: string }) {
+export function Camino({ w, h, nota, antes, meta, idioma, prende, arranca, rotulo, portada }: { w: number; h: number; nota: number | null; antes?: number; meta: number; idioma: Idioma; prende: boolean; arranca?: boolean; rotulo: string; portada?: boolean }) {
   const { cw, x0, sep } = medidas(w), y = (n: number) => h - 46 - ((Math.max(DE, Math.min(A, n)) - DE) / (A - DE)) * (h - 92);
   const pos = useRef(new Animated.Value(y(antes ?? nota ?? DE))).current, destino = arranca ? -140 : y(nota ?? DE), ym = y(meta);
   useEffect(() => { Animated.timing(pos, { toValue: destino, duration: arranca ? 520 : 1300, delay: arranca ? 0 : 350, easing: arranca ? Easing.in(Easing.quad) : Easing.inOut(Easing.cubic), useNativeDriver: NATIVO }).start(); }, [destino, arranca, pos]);
-  const noche = esNoche();
+  const noche = !portada && esNoche();
   return (
     <View style={{ width: w, height: h, overflow: 'hidden', backgroundColor: '#C2CDB2' }}>
-      <Calzada w={w} h={h} flecha={nota === null} ym={ym} noche={noche} />
+      <Calzada w={w} h={h} flecha={nota === null && !portada} ym={ym} noche={noche} />
       {nota !== null && <View pointerEvents="none" style={{ position: 'absolute', left: x0, width: cw * 0.63, bottom: 20, alignItems: 'center' }}>
         <Tx t={17} p="g" c={C.pintura} centro numberOfLines={1} maxFontSizeMultiplier={1} style={{ transform: [{ scaleY: 1.25 }], marginBottom: h < 380 ? 14 : 20 }}>{tx(idioma, 'hoy')}</Tx>
         <Tx testID="nota" t={h < 380 ? 74 : 92} p="g" c={C.pintura} style={{ lineHeight: h < 380 ? 80 : 100, letterSpacing: -3, transform: [{ scaleY: 1.4 }], marginBottom: 12 }}>{nota}</Tx>
       </View>}
-      {antes === undefined && nota !== null && <Pasan x={x0 + cw * 0.32} h={h} />}
+      {antes === undefined && (portada || nota !== null) && <Pasan x={x0 + cw * 0.32} h={h} />}
       <Animated.View pointerEvents="none" style={{ position: 'absolute', left: sep, width: x0 + cw - sep - 4, top: -42, height: 84, alignItems: 'center', justifyContent: 'center', transform: [{ translateY: pos }] }}>
         {noche && <Svg width={110} height={130} style={{ position: 'absolute', bottom: 62 }}><Defs><LinearGradient id="faros" x1="0" x2="0" y1="1" y2="0"><Stop offset="0" stopColor="#FFF4D2" stopOpacity=".62" /><Stop offset="1" stopColor="#FFF4D2" stopOpacity="0" /></LinearGradient></Defs><Path d="M46 130L22 0H62L52 130ZM58 130L48 0H88L64 130Z" fill="url(#faros)" /></Svg>}
         <Vehiculo k="carro" color={PINTURA.A} escala={1.3} pide="izq" prende={prende} /></Animated.View>

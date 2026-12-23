@@ -30,9 +30,9 @@ async function vida(p, k) {
   for (let d = 0; d < dias; d++) {
     if (d && r() < 0.12 + 0.2 * (1 - p.aguante)) continue;
     if (d) { await g.clock.pauseAt(INICIO + d * DIA); await g.reload(); await g.clock.resume(); }
-    await t('arrancar').waitFor(); await g.clock.runFor(1500); const cuantas = d ? Math.max(1, Math.min(MAX_VUELTAS, Math.floor(p.min / 2.7))) : 1, hoy = new Set();
+    await t(d ? 'arrancar' : 'empezar').waitFor(); await g.clock.runFor(1500); const cuantas = d ? Math.max(1, Math.min(MAX_VUELTAS, Math.floor(p.min / 2.7))) : 1, hoy = new Set();
     for (let v = 0; v < cuantas; v++) {
-      const antes = await guardado(); if (d || v) await t(v ? 'otra' : 'arrancar').click(); else { const b = await t('auto-B').boundingBox(); await g.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }
+      const antes = await guardado(); if (d || v) await t(v ? 'otra' : 'arrancar').click(); else { await t('empezar').click(); await t('siguiente').click(); await g.clock.runFor(200); await t(`lic-${p.lic}`).click(); }
       await g.clock.runFor(900); await t('salir').waitFor();
       for (let n = 0; n < 24; n++) {
         await g.clock.runFor(350); if (await t('fin').count()) break;
@@ -40,7 +40,6 @@ async function vida(p, k) {
         await g.clock.runFor(700); await t('seguir').click();
       }
       await t('fin').waitFor(); await g.clock.runFor(1800); vueltas++; if (await t('cruzaste').count()) cruces++;
-      if (!d && !v) await t(`lic-${p.lic}`).click();
       const x = await guardado(); if (!v) { racha = ultimo === d - 1 ? racha + 1 : 1; ultimo = d; } if (x.racha.n !== racha) malo.push(`día ${d}: dice ${x.racha.n} días seguidos y son ${racha}`);
       const nota = notaEstimada(x.mem, x.lic, numDia(new Date(INICIO + d * DIA))); if (previa !== null && Math.abs(nota - previa) > 14) malo.push(`día ${d}: la nota saltó de ${previa} a ${nota}`); previa = nota; void antes;
     }

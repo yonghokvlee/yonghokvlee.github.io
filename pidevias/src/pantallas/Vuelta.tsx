@@ -28,9 +28,9 @@ export function Avance({ w, n, de, prende, alSalir }: { w: number; n: number; de
 /** La flecha del pidevías: parpadea cuando acertás. */
 const Pide = ({ prende }: { prende: boolean }) => <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: prende ? C.ambar : '#0A4A30', alignItems: 'center', justifyContent: 'center' }}><Icono n="arrow-right" s={21} c={prende ? '#3A2600' : '#4D7D67'} g={3.4} /></View>;
 
-export function Vuelta({ e, items, w, h, prende, hoy, primera, cambiar, alSalir, otra }: { e: Estado; items: Item[]; w: number; h: number; prende: boolean; hoy: number; primera?: string; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; otra: () => void }) {
+export function Vuelta({ e, items, w, h, prende, hoy, cambiar, alSalir, otra }: { e: Estado; items: Item[]; w: number; h: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; otra: () => void }) {
   const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v);
-  const [cola, setCola] = useState(items), [n, setN] = useState(0), [dicho, setDicho] = useState<Dicho>(null), [bien, setBien] = useState(false), [quiere, setQuiere] = useState(false), [fin, setFin] = useState(false);
+  const [cola, setCola] = useState(items), [n, setN] = useState(0), [dicho, setDicho] = useState<Dicho>(null), [bien, setBien] = useState(false), [quiere, setQuiere] = useState(false), [fin, setFin] = useState(false), [primera] = useState(!Object.keys(e.mem).length);
   const antes = useRef(Object.keys(e.mem).length ? notaEstimada(e.mem, e.lic, hoy) : 28), fallos = useRef<string[]>([]), sube = useRef(new Animated.Value(0)).current;
   const it = cola[n], vez = useMemo(() => (e.mem[it.id]?.n ?? 0) + (n >= items.length ? 1 : 0), [it.id, n]);
   const decir = (d: Dicho, ok: boolean) => {
@@ -41,13 +41,12 @@ export function Vuelta({ e, items, w, h, prende, hoy, primera, cambiar, alSalir,
     if (n < items.length) cambiar((x) => ({ ...x, mem: anotar(x.mem, it.id, ok, hoy) }));
     sube.setValue(0); Animated.timing(sube, { toValue: 1, duration: 280, delay: it.f === 'cruce' || it.f === 'calle' ? 350 : 60, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVO }).start();
   };
-  const ya = useRef(false);
-  useEffect(() => { if (primera && !ya.current) { ya.current = true; const x = items[0]; if (x.f === 'cruce') decir(primera, x.c.orden[0] === primera); } });
   const seguir = () => { if (n + 1 < cola.length) { setN(n + 1); setDicho(null); return; } cambiar((x) => ({ ...x, racha: sumarDia(x.racha, hoy) })); sonar('fin'); setFin(true); };
   if (fin) return <Fin e={e} items={items} fallos={fallos.current} antes={antes.current} w={w} h={h} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={alSalir} otra={otra} />;
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
       <Avance w={w} n={n + (dicho !== null ? 1 : 0)} de={cola.length} prende={prende} alSalir={() => (n === 0 && dicho === null ? alSalir() : setQuiere(true))} />
+      {primera && n === 0 && <Tx t={15} p="m" c={C.verde} style={{ paddingHorizontal: 20, paddingTop: 4 }}>{t('calienta')}</Tx>}
       <View style={{ flex: 1 }}><Pregunta key={`${it.id}-${n}`} it={it} vez={vez} idioma={i} w={w} h={h} prende={prende} dicho={dicho} alDecir={decir} /></View>
       {dicho !== null && <Animated.View style={[s.panel, { backgroundColor: bien ? C.verde : '#fff', borderTopColor: bien ? C.verde : C.rojo, transform: [{ translateY: sube.interpolate({ inputRange: [0, 1], outputRange: [320, 0] }) }] }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 6 }}>{bien && <Pide prende={prende} />}<Tx t={23} p="g" c={bien ? '#fff' : C.rojo} style={{ paddingTop: 3, flexShrink: 1 }}>{bien ? t('cabal') : t('casi')}</Tx></View>

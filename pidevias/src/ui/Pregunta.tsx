@@ -40,7 +40,7 @@ export function Pregunta({ it, vez, idioma, w, h, prende, dicho, examen, alDecir
   if (it.f === 'cruce') { const bien = it.c.orden[0]; return (
     <View>
       <View style={[e.pre, listo && h < 740 && { display: 'none' }]}><Dos es={it.c.es[0]} otro={ex && it.c[ex][0]} t={ex ? 19 : 21} /></View>
-      <View style={{ alignItems: 'center', backgroundColor: C.acera }}><CruceVivo key={`${it.id}${vez}`} e={escena!} orden={it.c.orden} lado={lado} ancho={w} idioma={idioma} prende={prende} estado={!listo ? 'espera' : dicho === bien ? 'bien' : 'mal'} toque={dicho as string | null} alTocar={(id) => alDecir(id, id === bien)} /></View>
+      <View style={{ alignItems: 'center', backgroundColor: C.acera }}><CruceVivo key={`${it.id}${vez}`} e={escena!} orden={it.c.orden} lado={lado} ancho={w} idioma={idioma} prende={prende} llama={!listo && vez === 0 && it.id === 'x1'} estado={!listo ? 'espera' : dicho === bien ? 'bien' : 'mal'} toque={dicho as string | null} alTocar={(id) => alDecir(id, id === bien)} /></View>
       {!listo && <Tx t={15} c={C.gris} centro style={{ paddingTop: 12 }}>{tx(idioma, 'tocaCarro')}</Tx>}
     </View>); }
   if (it.f === 'calle') { const bien = it.k.lugares.indexOf('libre'); return (
