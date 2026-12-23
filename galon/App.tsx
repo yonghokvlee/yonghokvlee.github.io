@@ -13,7 +13,7 @@ import { MisCargas } from './src/Cargas';
 import { Precios } from './src/Precios';
 import { Intro } from './src/Intro';
 import { Consulta } from './src/Consulta';
-import { useCargas, useDatos, usePrefs } from './src/datos';
+import { useAdivina, useCargas, useDatos, usePrefs } from './src/datos';
 import { preguntarMovimiento } from './src/movimiento';
 import { IDIOMAS, Lugar } from './src/Lugar';
 import { C, F, M } from './src/tema';
@@ -24,7 +24,7 @@ const FUENTE = 'https://mem.gob.gt/que-hacemos/hidrocarburos/comercializacion-do
 
 export default function App() {
   const [letra, error] = useFonts({ [F.medio]: BarlowCondensed_500Medium, [F.fuerte]: BarlowCondensed_700Bold, [F.bomba]: require('./assets/letra/DSEG7Classic-Bold.ttf') });
-  const { datos: d, leidos } = useDatos(), { prefs: p, cambiar } = usePrefs(), [lugar, setLugar] = useState(false), [mira, setMira] = useState(false), [sec, setSec] = useState<Seccion>('revisar'), cargas = useCargas();
+  const { datos: d, leidos } = useDatos(), { prefs: p, cambiar } = usePrefs(), [lugar, setLugar] = useState(false), [mira, setMira] = useState(false), [sec, setSec] = useState<Seccion>('revisar'), cargas = useCargas(), adivinas = useAdivina(d);
   const rollo = useRef<ScrollViewInstance>(null);
   useEffect(() => { preguntarMovimiento().then(() => setMira(true)); }, []);
   const listo = (letra || !!error) && !!p && mira && leidos;
@@ -42,12 +42,12 @@ export default function App() {
         <Pressable testID="abrir-idioma" accessibilityRole="button" accessibilityLabel="Español, English, 한국어" onPress={() => setLugar(true)} style={s.idioma}><T style={s.idiomaT}>{IDIOMAS.find((x) => x.k === p.idioma)!.texto}</T></Pressable>
       </View>
       {sec === 'revisar' ? <Consulta d={d} p={p} t={t} cambiar={cambiar} elegirLugar={() => setLugar(true)} cargas={cargas} ir={setSec} />
-        : sec === 'precios' ? <Precios d={d} p={p} t={t} cambiar={cambiar} />
+        : sec === 'precios' ? <Precios d={d} p={p} t={t} cambiar={cambiar} adivinas={adivinas} />
         : sec === 'calcular' ? <Calcular d={d} p={p} t={t} cambiar={cambiar} />
         : <MisCargas p={p} t={t} cargas={cargas} ir={setSec} />}
       <Enlace testID="fuente" url={FUENTE} style={s.pie}><T style={s.pieT}>{t.manejo} {t.fuente} <T style={[s.pieT, { textDecorationLine: 'underline' }]}>{t.verFuente}</T></T></Enlace>
     </ScrollView>
-    <Barra t={t} activa={sec} ir={(x) => { setSec(x); rollo.current?.scrollTo({ y: 0, animated: false }); }} />
+    <Barra t={t} nuevo={adivinas.lista.some((x) => x.fue && !x.vista)} activa={sec} ir={(x) => { setSec(x); rollo.current?.scrollTo({ y: 0, animated: false }); }} />
     {lugar && <Lugar d={d} p={p} t={t} cambiar={cambiar} cerrar={() => setLugar(false)} />}
   </SafeAreaView></SafeAreaProvider>;
 }

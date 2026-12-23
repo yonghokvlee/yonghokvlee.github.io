@@ -63,6 +63,7 @@ export function Consulta({ d, p, t, cambiar, elegirLugar, cargas, ir }: { d: Dat
             <Boton testID="otro" fuerte texto={t.otro} onPress={() => { setN(''); setAnotado(''); }} />
           </View>
           <T style={s.nota}>{v.estimado ? t.justoEst : t.justo} <T testID="justo" style={[s.nota, { fontFamily: F.fuerte, color: C.tinta }]}>{q(v.justo)}</T>, {v.estimado ? t.estimado(fecha(v.fecha, p.idioma)) : t.ref(fecha(v.fecha, p.idioma))}</T>
+          <Pressable testID="a-adivinar" accessibilityRole="button" onPress={() => ir('precios')} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}><T style={s.enlace}>{t.adivinaCorta}</T></Pressable>
           <Pressable testID="compartir" accessibilityRole="button" onPress={() => { Share.share({ message: t.mensaje(t.comb[p.comb], q(precio), p.mun, t.nivel[v.nivel].toLowerCase(), q(v.justo)) }).catch(() => {}); }} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', alignSelf: 'flex-start' }}><T style={s.enlace}>{t.compartir}</T></Pressable>
         </View>
       </View>}

@@ -155,3 +155,41 @@ export function avisoDe(d: Datos, p: Lugar & { comb: Comb; tanque: number }, avi
   const sube = w.cambio > 0;
   return { fecha: w.fecha, titulo: t.avisoT(t.comb[p.comb], q(w.cambio), sube), cuerpo: t.avisoC(p.tanque, q(w.cambio * p.tanque), sube, p.dep, q(w.precio)) };
 }
+
+export type Rumbo = 'sube' | 'igual' | 'baja';
+export const rumbo = (n: number): Rumbo => (Math.abs(n) < 0.05 ? 'igual' : n > 0 ? 'sube' : 'baja');
+/** Qué pasó la semana siguiente, desde 2022, cuando el promedio de la capital se movió Q0.30 o más: [subió, siguió igual, bajó], por combustible y según hubiera subido o bajado. Sale de tests/historial.json. */
+const DESPUES: Record<Comb, { sube: [number, number, number]; baja: [number, number, number] }> = { 0: { sube: [39, 15, 18], baja: [15, 9, 55] }, 1: { sube: [43, 14, 18], baja: [17, 8, 54] }, 2: { sube: [42, 16, 17], baja: [15, 9, 65] } };
+/** Hacia dónde suele ir la próxima semana y en cuántas de cada diez veces. Con un cambio chico el historial no dice nada útil y devuelve null. */
+export function suele(d: Datos, c: Comb): { va: Rumbo; de10: number; veces: number; vino: 'sube' | 'baja' } | null {
+  const f = Object.keys(d.capital).sort(), x = d.capital[f.at(-1)!][c] - d.capital[f.at(-2)!][c];
+  if (Math.abs(x) < 0.295) return null;
+  const vino = x > 0 ? 'sube' : 'baja', t = DESPUES[c][vino], veces = t[0] + t[1] + t[2], n = vino === 'sube' ? t[0] : t[2];
+  return { va: vino, de10: Math.round((n / veces) * 10), veces, vino };
+}
+/** Una apuesta sin dinero sobre el próximo informe de la capital. `app` es lo que decía el historial ese día. */
+export type Adivina = { base: string; comb: Comb; va: Rumbo; app: Rumbo | null; fue?: Rumbo; cambio?: number; vista?: boolean };
+/** Resuelve las que ya tienen informe nuevo. Devuelve la misma lista si no hay nada que resolver. */
+export function resolver(l: Adivina[], d: Datos): Adivina[] {
+  const f = Object.keys(d.capital).sort();
+  let cambia = false;
+  const n = l.map((x) => {
+    const sig = x.fue || !d.capital[x.base] ? undefined : f.find((y) => Date.parse(y) - Date.parse(x.base) >= 4 * 864e5);
+    if (!sig) return x;
+    cambia = true;
+    const cambio = r2(d.capital[sig][x.comb] - d.capital[x.base][x.comb]);
+    return { ...x, fue: rumbo(cambio), cambio };
+  });
+  return cambia ? n : l;
+}
+/** Aciertos de la persona y del historial, y cuántas lleva seguidas. La lista va de la más nueva a la más vieja. */
+export function marcador(l: Adivina[]) {
+  const h = l.filter((x) => x.fue), falla = h.findIndex((x) => x.va !== x.fue), a = h.filter((x) => x.app);
+  return { total: h.length, bien: h.filter((x) => x.va === x.fue).length, seguidas: falla < 0 ? h.length : falla, app: a.filter((x) => x.app === x.fue).length, appTotal: a.length };
+}
+/** Lo gastado en cada uno de los últimos seis meses, del más viejo al actual. */
+export function porMes(l: Carga[], hoy: string): { mes: number; total: number }[] {
+  const [a, m] = hoy.split('-').map(Number);
+  return Array.from({ length: 6 }, (_, i) => { const f = new Date(Date.UTC(a, m - 6 + i, 1)).toISOString().slice(0, 7); return { mes: Number(f.slice(5)), total: r2(l.filter((x) => x.f.startsWith(f)).reduce((s, x) => s + pagado(x), 0)) }; });
+}
+export const nombreMes = (m: number, i: Idioma) => (i === 'ko' ? `${m}월` : MES[i][m - 1]);

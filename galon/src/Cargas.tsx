@@ -3,14 +3,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { Seccion } from './Barra';
 import { Boton, Icono, T } from './base';
 import type { Cargas, Prefs } from './datos';
-import { fecha, hoyEs, pagado, q, resumen, type Carga } from './logica';
+import { fecha, hoyEs, nombreMes, pagado, porMes, q, resumen, type Carga } from './logica';
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
 
 const plata = (n: number) => `Q${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 /** Lo gastado en el mes y cada carga. Tocar una la abre para corregir los galones o borrarla. */
 export function MisCargas({ p, t, cargas, ir }: { p: Prefs; t: Textos; cargas: Cargas; ir: (x: Seccion) => void }) {
-  const [abierta, setAbierta] = useState(0), [borrada, setBorrada] = useState<Carga | null>(null), { lista } = cargas, m = resumen(lista, hoyEs(Date.now())), alto = m.dif > 1, bajo = m.dif < -1;
+  const [abierta, setAbierta] = useState(0), [borrada, setBorrada] = useState<Carga | null>(null), { lista } = cargas, m = resumen(lista, hoyEs(Date.now())), meses = porMes(lista, hoyEs(Date.now())), tope = Math.max(1, ...meses.map((x) => x.total)), alto = m.dif > 1, bajo = m.dif < -1;
   const deshacer = borrada && <View style={s.fila}><T style={{ flex: 1 }}>{t.borrada}</T><Pressable testID="deshacer" accessibilityRole="button" onPress={() => { cargas.devolver(borrada); setBorrada(null); }} style={s.enlace}><T style={s.enlaceT}>{t.deshacer}</T></Pressable></View>;
   if (!lista.length) return <View testID="cargas" style={[s.cuerpo, { flexGrow: 1, paddingTop: 24, gap: 12 }]}>
     <T accessibilityRole="header" style={s.titulo}>{t.sinCargas}</T><T>{t.sinCargasSub}</T><View style={{ flexDirection: 'row' }}><Boton testID="ir-a-revisar" fuerte texto={t.revisar} onPress={() => ir('revisar')} /></View>{deshacer}
@@ -22,6 +22,9 @@ export function MisCargas({ p, t, cargas, ir }: { p: Prefs; t: Textos; cargas: C
       <T style={{ color: C.blanco }}>{t.gastado(m.n, String(m.gal))}</T>
       {m.n > 0 && <><T testID="mes-dif" style={[s.dif, { color: alto ? C.altoClaro : bajo ? C.bajoClaro : C.blanco }]}>{alto ? t.deMas(plata(m.dif)) : bajo ? t.ahorrado(plata(-m.dif)) : t.justoMes}</T><T style={{ color: C.tenue, fontSize: 16, lineHeight: 21 }}>{t.contraRef}</T></>}
     </View>
+    {meses.filter((x) => x.total).length > 1 && <View testID="meses" style={[s.cuerpo, { paddingTop: 16 }]}><T accessibilityRole="header" style={{ fontFamily: F.fuerte }}>{t.seisMeses}</T><View style={s.barras}>{meses.map((x, i) => <View key={i} accessible accessibilityLabel={`${nombreMes(x.mes, p.idioma)}, ${plata(x.total)}`} style={s.columna}>
+      <T maxFontSizeMultiplier={1} style={s.gris}>{x.total ? Math.round(x.total) : ''}</T><View style={{ width: '70%', height: Math.max(2, (x.total / tope) * 84), backgroundColor: i === 5 ? C.ambar : C.tinta }} /><T maxFontSizeMultiplier={1} style={[s.gris, i === 5 && { color: C.tinta, fontFamily: F.fuerte }]}>{nombreMes(x.mes, p.idioma)}</T>
+    </View>)}</View></View>}
     <View style={s.cuerpo}>{deshacer}{lista.map((x, i) => <View key={x.id} style={s.carga}>
       <Pressable testID={`carga-${i}`} accessibilityRole="button" accessibilityState={{ expanded: abierta === x.id }} aria-expanded={abierta === x.id} onPress={() => setAbierta(abierta === x.id ? 0 : x.id)} style={s.fila}>
         <View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{fecha(x.f, p.idioma)}, {x.mun}</T><T style={s.gris}>{t.comb[x.comb]} {q(x.precio)}, {x.gal} {t.gal}</T></View><T style={s.pagado}>{plata(pagado(x))}</T>
@@ -41,6 +44,8 @@ const s = StyleSheet.create({
   total: { fontFamily: F.fuerte, fontSize: 48, lineHeight: 54, color: C.ambar },
   dif: { fontFamily: F.fuerte, fontSize: 24, lineHeight: 30, marginTop: 10 },
   cuerpo: { paddingHorizontal: M },
+  barras: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 8, marginBottom: 6 },
+  columna: { flex: 1, alignItems: 'center', gap: 3 },
   titulo: { fontFamily: F.fuerte, fontSize: 26, lineHeight: 32 },
   carga: { borderBottomWidth: 1, borderColor: C.linea },
   fila: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 },

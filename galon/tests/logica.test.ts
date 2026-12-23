@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { anual, avisoDe, buscar, dias, frescura, leerDatos, noticia, raro, resumen, semana, serie, veredicto, type Datos } from '../src/logica.ts';
+import { anual, avisoDe, buscar, dias, frescura, leerDatos, marcador, noticia, porMes, raro, resolver, resumen, semana, serie, suele, veredicto, type Datos } from '../src/logica.ts';
 
 const real: Datos = JSON.parse(readFileSync(new URL('../datos/precios.json', import.meta.url), 'utf8'));
 const copia = (): any => structuredClone(real);
@@ -90,4 +90,17 @@ test('aviso: una vez por informe y solo si el precio se movió', () => {
 test('resumen del mes', () => {
   const c = (f: string, precio: number, gal: number, justo: number) => ({ id: 1, f, comb: 0 as const, mun: 'Mixco', precio, gal, justo });
   assert.deepEqual(resumen([c('2026-12-02', 30, 10, 29), c('2026-12-20', 28, 5, 29), c('2026-11-30', 40, 10, 29)], '2026-12-23'), { n: 2, total: 440, gal: 15, dif: 5 });
+});
+test('adivinar la próxima semana: se resuelve con el informe siguiente y lleva la cuenta', () => {
+  const d = fijo(), x = { base: '2026-01-12', comb: 0 as const, va: 'baja' as const, app: 'baja' as const };
+  assert.equal(suele(d, 0)!.va, 'baja'); assert.ok(suele(d, 0)!.de10 >= 6);
+  const l = [x]; assert.equal(resolver(l, d), l);
+  d.capital['2026-01-14'] = [30, 27, 34]; assert.equal(resolver(l, d), l); // un informe extra a los dos días no cuenta
+  d.capital['2026-01-19'] = [28.1, 26.5, 34]; const r = resolver(l, d); assert.equal(r[0].fue, 'baja'); assert.equal(r[0].cambio, -0.4);
+  assert.deepEqual(marcador([x, { ...x, fue: 'baja' }, { ...x, fue: 'baja' }, { ...x, app: null, fue: 'sube' }, { ...x, fue: 'baja' }]), { total: 4, bien: 3, seguidas: 2, app: 3, appTotal: 3 });
+  d.capital['2026-01-26'] = [28.2, 26.5, 34]; assert.equal(suele(d, 0), null);
+});
+test('gasto de los últimos seis meses, también al cruzar el año', () => {
+  const c = (f: string) => ({ id: 1, f, comb: 0 as const, mun: 'Mixco', precio: 30, gal: 10, justo: 29 });
+  assert.deepEqual(porMes([c('2026-12-02'), c('2027-01-20'), c('2027-01-21')], '2027-01-23').map((x) => [x.mes, x.total]), [[8, 0], [9, 0], [10, 0], [11, 0], [12, 300], [1, 600]]);
 });

@@ -3,8 +3,9 @@ import { Linking, Pressable, StyleSheet, Switch, useWindowDimensions, View } fro
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { activarAvisos, HAY_AVISOS } from './aviso';
 import { Boton, Enlace, Opciones, T } from './base';
-import type { Prefs } from './datos';
+import type { Adivinas, Prefs } from './datos';
 import { fecha, q, serie, type Comb, type Datos, type Estacion, type Servicio } from './logica';
+import { Proxima, Resultados } from './Proxima';
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
 
@@ -58,14 +59,16 @@ function Baratas({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
     <View style={{ flexDirection: 'row', marginTop: 12 }}><Boton testID="ver-todas" texto={todas ? t.verMenos : t.verTodas(l.length)} onPress={() => setTodas(!todas)} /></View>
   </View>;
 }
-export function Precios({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void }) {
+export function Precios({ d, p, t, cambiar, adivinas }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; adivinas: Adivinas }) {
   const [no, setNo] = useState(false);
   const avisos = async (si: boolean) => { const bien = await activarAvisos(si, t.canal, d); setNo(si && !bien); cambiar({ avisos: si && bien }); };
   return <View testID="precios" style={{ flexGrow: 1 }}>
+    <Resultados t={t} adivinas={adivinas} />
     <View style={s.pantalla}>
       <Opciones<Comb> oscuro activa={p.comb} elegir={(comb) => cambiar({ comb })} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `comb-${c}`, texto: t.comb[c] }))} />
       <Grafica d={d} p={p} t={t} />
     </View>
+    <Proxima d={d} p={p} t={t} adivinas={adivinas} />
     {HAY_AVISOS && <View style={[s.bloque, s.raya]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{t.avisar}</T><T style={s.gris}>{t.avisarSub}</T></View><Switch testID="avisos" accessibilityLabel={t.avisar} value={p.avisos} onValueChange={avisos} trackColor={{ true: C.bajo, false: C.gris }} thumbColor={C.blanco} style={{ minHeight: 44 }} /></View>
       {no && <Pressable testID="ajustes" accessibilityRole="button" onPress={() => { Linking.openSettings().catch(() => {}); }} style={{ minHeight: 44, justifyContent: 'center' }}><T>{t.avisarNo} <T style={{ fontFamily: F.fuerte, textDecorationLine: 'underline' }}>{t.ajustes}</T></T></Pressable>}

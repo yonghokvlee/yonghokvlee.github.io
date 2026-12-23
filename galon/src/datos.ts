@@ -2,12 +2,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import incluidos from '../datos/precios.json';
-import { hoyEs, leerDatos, type Carga, type Comb, type Datos, type Idioma, type Lugar, type Servicio } from './logica';
+import { hoyEs, leerDatos, resolver, type Adivina, type Carga, type Comb, type Datos, type Idioma, type Lugar, type Servicio } from './logica';
 
 /** Se publica con el sitio: los precios cambian sin subir otra versión a Play. */
 const URL_DATOS = 'https://yonghokvlee.github.io/galon/datos/precios.json';
 export const URL_PRIVACIDAD = 'https://yonghokvlee.github.io/galon/tienda/privacidad.html';
-const K_DATOS = 'galon:datos', K_PREFS = 'galon:prefs', K_CARGAS = 'galon:cargas';
+const K_DATOS = 'galon:datos', K_PREFS = 'galon:prefs', K_CARGAS = 'galon:cargas', K_ADIVINA = 'galon:adivina';
 export type Prefs = Lugar & { idioma: Idioma; comb: Comb; servicio: Servicio; tanque: number; elegido: boolean; visto: boolean; rinde: number; avisos: boolean };
 const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, elegido: false, visto: false, rinde: 0, avisos: false };
 export const TANQUE = { min: 1, max: 60 };
@@ -77,3 +77,17 @@ export function useCargas() {
   };
 }
 export type Cargas = ReturnType<typeof useCargas>;
+/** Las apuestas sin dinero sobre la próxima semana. Se resuelven solas cuando llega el informe. */
+export function useAdivina(d: Datos) {
+  const [lista, setLista] = useState<Adivina[]>([]), [leida, setLeida] = useState(false);
+  const guardar = (l: Adivina[]) => { AsyncStorage.setItem(K_ADIVINA, JSON.stringify(l)).catch(() => {}); return l; };
+  useEffect(() => { json(K_ADIVINA).then((x) => { if (Array.isArray(x)) setLista(x.filter((y) => typeof y?.base === 'string' && [0, 1, 2].includes(y?.comb) && ['sube', 'igual', 'baja'].includes(y?.va))); setLeida(true); }); }, []);
+  useEffect(() => { if (leida) setLista((l) => { const n = resolver(l, d); return n === l ? l : guardar(n); }); }, [d, leida]);
+  const base = Object.keys(d.capital).sort().at(-1)!;
+  return {
+    lista, base,
+    elegir: (x: Omit<Adivina, 'base'>) => setLista((l) => guardar([{ ...x, base }, ...l.filter((y) => y.fue || y.base !== base || y.comb !== x.comb)].slice(0, 200))),
+    ver: () => setLista((l) => (l.some((x) => x.fue && !x.vista) ? guardar(l.map((x) => (x.fue ? { ...x, vista: true } : x))) : l)),
+  };
+}
+export type Adivinas = ReturnType<typeof useAdivina>;
