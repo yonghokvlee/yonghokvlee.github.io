@@ -10,4 +10,4 @@ JavaScript sin empaquetador en `www/`, Canvas 2D, y Capacitor para Android.
 - `herramientas/fuentes.sh`: recorta las letras. Hay que correrlo cada vez que cambian los textos en coreano.
 - `android-extra/preparar.sh`: crea la carpeta `android/`.
 
-Más: [metas y criterios](docs/criterios.md), [mejoras por ronda](docs/mejoras.md), [competencia](docs/competencia.md), [licencias](LICENCIAS.md), [textos de tienda](docs/tienda.md).
+Más: [criterios, rondas y competencia (en coreano)](docs/기준과-기록.md), [licencias](LICENCIAS.md), [textos de tienda](docs/tienda.md).
