@@ -128,3 +128,9 @@ export function novedad(S, f) {
   if (S.meta && w.neto >= S.meta && w.neto - d.neto < S.meta) return { k: 'cumplida', m: S.meta };
   const c = comparar(S, f); return c === null ? null : { k: 'comp', c, base: Math.abs(d.hora - c) };
 }
+
+// Esta semana frente a la pasada, contando solo hasta el mismo día para que sea parejo
+export function contraPasada(S, ini, hasta) {
+  const corte = mas(ini, 6) < hasta ? mas(ini, 6) : hasta, L = todos(S), t = (a, b) => juntar(L.filter(d => d.f >= a && d.f <= b)), v = t(mas(ini, -7), mas(corte, -7)), w = t(ini, corte);
+  return v.n >= 2 && w.n ? w.neto - v.neto : null;
+}
