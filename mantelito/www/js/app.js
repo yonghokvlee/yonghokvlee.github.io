@@ -4,15 +4,15 @@ import { PASOS } from './pasos.js';
 import { suena } from './sonido.js';
 import { NOVELA, ESTAMPAS } from './novela.js';
 import { dibujo } from './objetos.js';
-import { NOMBRES, TELAS } from './motivos.js';
-import { mantel, motivo, tela, POR_MANTEL, ORILLA } from './tela.js';
-import { JUEGOS, MONEDAS, nuevoJuego, actual, toca, avanza, ajusta, suma, tresDeHoy, azar, baraja } from './juegos.js';
+import { LUGARES, TELAS } from './cuadra.js';
+import { mantel, muestra, tela, ANCHO, ALTO, POR_MANTEL, ORILLA } from './bordado.js';
+import { JUEGOS, MONEDAS, nuevoJuego, actual, toca, avanza, ajusta, suma, tresDeHoy, gancho, sirven, trabado } from './juegos.js';
 import * as tel from './telefono.js';
 
 const CLAVE = 'mantelito', app = document.getElementById('app');
 const lengua = () => { const l = (navigator.language || 'es').slice(0, 2); return TEXTOS[l] ? l : 'es'; };
 const plata = () => { const l = navigator.language || ''; return l.startsWith('ko') ? 'KRW' : l === 'es-MX' ? 'MXN' : l.startsWith('en') ? 'USD' : 'GTQ'; };
-const inicial = () => ({ v: 1, idioma: lengua(), moneda: plata(), letra: 1, nivel: {}, recientes: {}, manteles: [{ tela: 0, puestos: [], orilla: 0 }], hecho: null, dias: 0, extras: 0, sesion: null, aviso: null, preguntado: false, sonido: true, capitulo: 0, corazonada: null });
+const inicial = () => ({ v: 2, idioma: lengua(), moneda: plata(), letra: 1, nivel: {}, recientes: {}, manteles: [{ tela: 0, puestos: [], orilla: 0 }], hecho: null, dias: 0, extras: 0, sesion: null, aviso: null, preguntado: false, sonido: true, capitulo: 0, corazonada: null });
 let recien = null; // lo último que se tocó, para animar solo eso
 let S, pantalla = 'inicio', dicho = '', listoDesde = 0;
 
@@ -31,7 +31,7 @@ const hora = h => new Date(2026, 0, 1, h).toLocaleTimeString({ es: 'es-US', en: 
 function abre(tipo, juegos) { S.sesion = { dia: hoy(), tipo, juegos, k: 0, fase: 'juego', juego: null }; pon(); }
 function pon() {
   const s = S.sesion, j = s.juegos[s.k], cl = j + S.idioma;
-  s.juego = nuevoJuego(j, S.nivel[j] || 1, Math.floor(Math.random() * 2 ** 31), S.idioma, S.moneda, S.recientes[cl] ||= []);
+  s.juego = nuevoJuego(j, S.nivel[j] || 1, Math.floor(Math.random() * 2 ** 31), S.idioma, S.moneda, S.recientes[cl] ||= [], !S.dias && s.tipo === 'hoy' && j === 'refran' ? gancho(S.idioma) : undefined);
   s.fase = 'juego';
 }
 function terminaJuego() {
@@ -40,22 +40,31 @@ function terminaJuego() {
   else if (s.k + 1 < s.juegos.length) { s.fase = 'entre'; }
   else {
     if (cose().puestos.length >= POR_MANTEL) S.manteles.push({ tela: S.manteles.length % TELAS.length, puestos: [], orilla: 0 });
-    s.opciones = baraja(NOMBRES.filter(k => !cose().puestos.includes(k)), azar(Date.now())).slice(0, 2); s.fase = 'escoge';
+    s.opciones = LUGARES[cose().puestos.length].op; s.fase = 'escoge';
   }
 }
-const otroExtra = () => { const orden = ['refran', 'cambio', 'vuelto', 'alacena', 'pasos', 'mandado']; abre('extra', [orden[S.extras % orden.length]]); };
+const otroExtra = () => { const orden = ['cartas', 'refran', 'cambio', 'vuelto', 'alacena', 'pasos', 'mandado']; abre('extra', [orden[S.extras % orden.length]]); };
 
 const hayCapitulo = () => S.capitulo < NOVELA[S.idioma].length;
 // ---------- pantallas ----------
 const cabeza = (centro = '', voz = false, abajo = '') => `<header class="cab"><div class="tira"><button class="txt" data-a="inicio">${X().volver}</button><span>${esc(centro)}</span>${voz && tel.hayVoz() ? `<button class="txt" data-a="oir">${X().escuchar}</button>` : '<i></i>'}</div>${abajo}</header>`;
-const cruces = (van, n, nueva) => `<div class="cruces" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<svg viewBox="0 0 20 20" class="${i < van ? 'si' : ''} ${nueva && i === van - 1 ? 'nueva' : ''}"><path d="M4 4l12 12M16 4L4 16"/></svg>`).join('')}</div>`;
+const florcita = si => `<svg viewBox="0 0 24 24" class="${si}">${[0, 72, 144, 216, 288].map(g => `<ellipse cx="12" cy="6.2" rx="3.7" ry="5" transform="rotate(${g} 12 12)"/>`).join('')}<circle cx="12" cy="12" r="2.8"/></svg>`;
+const cruces = (van, n, nueva) => `<div class="cruces" aria-hidden="true">${Array.from({ length: n }, (_, i) => florcita(`${i < van ? 'si' : ''} ${nueva && i === van - 1 ? 'nueva' : ''}`)).join('')}</div>`;
+
+// Lo primero que se lee es algo a medias: un dicho el primer día; después, la pregunta que dejó la novela.
+function gana(hecho, media) {
+  const cap = NOVELA[S.idioma][S.capitulo - 1], espera = cap && S.corazonada != null && hayCapitulo();
+  if (!S.dias && !media) return `<p class="antes">${X().refran.ayuda}</p><h1>${esc(REFRANES[S.idioma][gancho(S.idioma)][0])}…</h1>`;
+  if (espera) return `<p class="antes">${hecho ? X().mananaSe : X().hoySe}: ${esc(cap.titulo)}</p><h1>${esc(cap.pregunta)}</h1><p class="lead">${esc(hecho ? (cose().orilla < ORILLA ? X().orillaMas : X().hechoHoy) : X().tresYCap(S.capitulo + 1))}</p>`;
+  return `<h1>${esc(hecho ? X().hechoHoy : bordados() ? X().van(bordados()) : X().hoyTres)}</h1>${bordados() ? `<p class="lead">${esc(hecho ? (cose().orilla < ORILLA ? X().orillaMas : X().manana) : X().hoyTres)}</p>` : ''}`;
+}
 
 const P = {
   inicio() {
     const s = S.sesion, hecho = S.hecho === hoy(), media = s && s.fase !== 'visto';
     return `<main class="inicio"><div class="pano"><nav><span>${Object.entries(IDIOMAS).map(([k, n]) => `<button lang="${k}" data-a="idioma" data-v="${k}" aria-pressed="${k === S.idioma}">${n}</button>`).join('')}</span><button data-a="ajustes">${X().ajustes}</button></nav><canvas id="mantel" role="img" aria-label="${esc(X().van(bordados()))}"></canvas></div>
-    <section class="abajo"><p class="lead">${esc(hecho ? X().hechoHoy + ' ' + (cose().orilla < ORILLA ? X().orillaMas : X().manana) : bordados() ? X().van(bordados()) + ' ' + X().hoyTres : X().saluda)}</p>
-    ${media ? boton('seguir', X().seguir, 'pri') : hecho ? boton('otra', X().otra, 'pri') + `<div class="dos">${boton('compartir', X().compartir)}${boton('lista', X().escoger)}</div>` : boton('empezar', X().empezar, 'pri')}</section></main>`;
+    <section class="abajo">${gana(hecho, media)}
+    ${media ? boton('seguir', X().seguir, 'pri') : hecho ? boton('otra', X().otra, 'pri') + `${tel.puedeMandar ? `<div class="dos">${boton('compartir', X().compartir)}${boton('lista', X().escoger)}</div>` : boton('lista', X().escoger)}` : boton('empezar', S.dias ? X().empezar : X().yoSe, 'pri')}${!S.dias && !media ? `<p class="lead">${esc(X().saluda)}</p>` : ''}</section></main>`;
   },
   juego() {
     const s = S.sesion;
@@ -65,7 +74,7 @@ const P = {
       const lleno = s.fase === 'bordando' && cose().puestos.length === POR_MANTEL, extra = s.fase === 'orilla';
       return `<main class="inicio fin"><div class="pano"><canvas id="mantel" data-anima="${extra ? (s.orilla ? 'orilla' : '') : 'dibujo'}"></canvas></div><section class="abajo"><h1>${lleno ? X().completo : extra ? X().bien[S.extras % 5] : X().bordado}</h1>
       <p class="lead">${esc(lleno ? X().completoSub : extra ? (cose().orilla < ORILLA ? X().orillaMas : X().orillaLista) : X().van(bordados()))}</p>
-      ${extra ? boton('otra', X().otra, 'pri') + boton('inicio', X().listoHoy) : boton('novela', X().siguiente, 'pri') + boton('compartir', X().compartir)}</section></main>`;
+      ${extra ? boton('otra', X().otra, 'pri') + boton('inicio', X().listoHoy) : boton('novela', X().siguiente, 'pri') + (tel.puedeMandar ? boton('compartir', X().compartir) : '')}</section></main>`;
     }
     if (s.fase === 'novela') {
       const c = NOVELA[S.idioma][s.cap], h = Math.min(20, Math.max(8, new Date().getHours())), ya = s.corazonada != null, preg = ya && tel.nativo && !S.preguntado && S.aviso == null;
@@ -74,15 +83,15 @@ const P = {
       <footer class="pie ${ya ? '' : 'vacio'}">${ya ? `<p class="lead">${esc(preg ? X().aviso(hora(h)) : X().manana2)}</p>${preg ? boton('avisoSi', X().avisoSi, 'pri', `data-v="${h}"`) + boton('avisoNo', X().avisoNo) : boton('inicio', X().listoHoy, 'pri')}` : ''}</footer>`;
     }
     const e = s.juego, q = actual(e), v = V[e.j](e, q), t = s.tipo === 'extra' ? X().juegos[e.j] : X().juegoDe(s.k + 1, s.juegos.length);
-    return `${cabeza(t, true, cruces(e.i + (q.hecho ? 1 : 0), e.rondas.length, q.hecho))}<main class="juego ${e.j}"><h1 id="pregunta">${esc(v.p)}</h1>${e.j === 'refran' ? '' : `<p class="dicho" aria-live="assertive">${esc(q.hecho ? '' : dicho)}</p>`}${v.h}</main>
+    return `${cabeza(t, true, cruces(e.i + (q.hecho ? 1 : 0), e.rondas.length, q.hecho))}<main class="juego ${e.j}">${v.p ? `<h1>${esc(v.p)}</h1>` : ''}${e.j === 'refran' ? '' : `<p class="dicho" aria-live="assertive">${esc(q.hecho ? '' : dicho)}</p>`}${v.h}</main>
     <footer class="pie ${q.hecho ? 'ok' : ''}">${q.hecho ? `<strong>${X().bien[(e.i + S.dias) % 5]}</strong>${boton('ronda', X().siguiente, 'pri')}` : v.pie || ''}</footer>`;
   },
-  lista: () => `${cabeza(X().escoger)}<main class="filas">${JUEGOS.map(j => `<button data-a="uno" data-v="${j}">${X().juegos[j]}<i aria-hidden="true">${Array.from({ length: 8 }, (_, i) => `<svg viewBox="0 0 20 20" class="${i < Math.floor(S.nivel[j] || 1) ? 'si' : ''}"><path d="M4 4l12 12M16 4L4 16"/></svg>`).join('')}</i></button>`).join('')}</main>`,
+  lista: () => `${cabeza(X().escoger)}<main class="filas">${JUEGOS.map(j => `<button data-a="uno" data-v="${j}">${X().juegos[j]}<i aria-hidden="true">${Array.from({ length: 8 }, (_, i) => florcita(i < Math.floor(S.nivel[j] || 1) ? 'si' : '')).join('')}</i></button>`).join('')}</main>`,
   manteles: () => `${cabeza(X().guardados)}<main class="galeria">${S.manteles.map((m, i) => `<figure><canvas class="guardado" data-i="${i}"></canvas><figcaption>${X().guardado(i + 1)}</figcaption></figure>`).reverse().join('')}</main>`,
   ajustes() {
-    const grupo = (t, a, ops, val) => `<fieldset><legend>${t}</legend>${ops.map(([k, n]) => `<button data-a="${a}" data-v="${k}" aria-pressed="${String(k) === String(val)}">${esc(n)}</button>`).join('')}</fieldset>`;
+    const grupo = (t, a, ops, val) => `<fieldset class="${ops.length === 3 ? 'tres' : ''}"><legend>${t}</legend>${ops.map(([k, n]) => `<button data-a="${a}" data-v="${k}" aria-pressed="${String(k) === String(val)}">${esc(n)}</button>`).join('')}</fieldset>`;
     return `${cabeza(X().ajustes)}<main class="ajustes">${grupo(X().idioma, 'idioma', Object.entries(IDIOMAS), S.idioma)}${grupo(X().letra, 'letra', [[1, X().grande], [1.18, X().masGrande]], S.letra)}${grupo(X().sonido, 'sonido', [[true, X().si], [false, X().no]], S.sonido)}${grupo(X().dinero, 'moneda', Object.entries(MONEDAS).map(([k, m]) => [k, m.nombre]), S.moneda)}
-    ${tel.nativo ? grupo(X().recordar, 'aviso', [['', X().no], ...[9, 12, 15, 18].map(h => [h, hora(h)])], S.aviso ?? '') : ''}${boton('manteles', X().guardados)}<p class="nota">${X().privacidad}</p><p class="nota">${X().letras}: Atkinson Hyperlegible, Alegreya, Gowun Batang, IBM Plex Sans KR, İlmek (SIL OFL 1.1).</p></main>`;
+    ${tel.nativo ? grupo(X().recordar, 'aviso', [['', X().no], ...[9, 12, 15, 18].map(h => [h, hora(h)])], S.aviso ?? '') : ''}${boton('manteles', X().guardados)}<p class="nota">${X().privacidad}</p><p class="nota">${X().letras}: Atkinson Hyperlegible, Alegreya, Gowun Batang, IBM Plex Sans KR (SIL OFL 1.1).</p></main>`;
   },
 };
 
@@ -91,11 +100,20 @@ const ficha = (k, cl = '', a = 'toca') => `<button class="cosa ${cl} ${recien ==
 const hueco = (n, c) => '<div class="cosa"></div>'.repeat((c - n % c) % c);
 const quieta = k => `<div class="cosa">${dibujo(k)}<b>${esc(cosa(k)[0])}</b></div>`;
 const col = n => n <= 4 ? 2 : 3;
+const FIGURA = ['A', 2, 3, 4, 5, 6, 7, 8, 9, 10, 'J', 'Q', 'K'], figura = c => FIGURA[(c + 13) % 13];
+const PALO = ['M12 21C2 13 3 5 8 5q3 0 4 3q1-3 4-3c5 0 6 8-4 16z', 'M12 2l8 10-8 10-8-10z', 'M12 2C16 8 21 10 21 15q-1 5-7 3l2 4H8l2-4q-6 2-7-3C3 10 8 8 12 2z', 'M12 2a4.5 4.5 0 0 1 4 7a4.5 4.5 0 1 1-2.5 8l2 5h-7l2-5A4.5 4.5 0 1 1 8 9a4.5 4.5 0 0 1 4-7z'];
+const naipe = (c, cl = '', a = '') => `<${a ? 'button' : 'div'} class="naipe ${c % 52 < 26 ? 'rojo' : ''} ${cl}" ${a}><b>${figura(c)}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PALO[Math.floor(c / 13)]}"/></svg></${a ? 'button' : 'div'}>`;
 const V = {
+  cartas(e, q) {
+    const t = X().cartas, u = q.pila.at(-1), s = sirven(q), n = Math.floor(S.nivel.cartas || 1), traba = trabado(q);
+    return { p: q.hecho ? t.fin : traba ? t.trabado : s.length || !q.mazo.length ? t.ayuda(figura(u % 13 + 12), figura(u % 13 + 1)) : t.saque, h: `<div class="mesaCartas">${q.cols.map((c, i) => `<div>${c.map((x, k) => k < c.length - 1 ? naipe(x) : naipe(x, n < 4 && s.includes(i) ? 'sirve' : '', `data-a="toca" data-v="${i}"`)).join('')}</div>`).join('')}</div>
+      <div class="monton">${q.mazo.length ? `<button class="naipe dorso" data-a="toca" data-v="fase" aria-label="${esc(t.mazo(q.mazo.length))}"><b>${q.mazo.length}</b></button>` : '<div class="naipe vacia"></div>'}${naipe(u, 'tope ' + (recien != null && recien !== 'quitar' ? 'recien' : ''))}</div>`,
+      pie: traba ? boton('toca', t.baraja, 'pri', 'data-v="baraja"') : boton('toca', t.quitar, '', `data-v="quitar" ${q.hist.length ? '' : 'aria-disabled="true"'}`) };
+  },
   refran(e, q) {
     const L = REFRANES[e.idioma];
     const falla = !q.hecho && dicho && q.mal.length ? q.mal.at(-1) : null, fin = q.hecho ? q.i : falla;
-    return { p: X().refran.ayuda, h: `<blockquote class="${falla != null ? 'falla' : ''}"><p>${esc(L[q.i][0])}${fin == null ? '…' : ` <em>${esc(L[fin][1])}</em>`}</p>${falla != null ? `<small aria-live="assertive">${esc(dicho)}</small>` : ''}</blockquote>${q.hecho ? '' : `<div class="renglones">${q.op.map(k => `<button data-a="toca" data-v="${k}" class="${q.mal.includes(k) ? 'no' : ''}" ${q.mal.includes(k) ? 'aria-disabled="true"' : ''}>${esc(L[k][1])}</button>`).join('')}</div>`}` };
+    return { p: q.hecho ? '' : X().refran.ayuda, h: `<blockquote class="${falla != null ? 'falla' : q.hecho ? 'lleno' : ''}"><p>${esc(L[q.i][0])}${fin == null ? '…' : ` <em>${esc(L[fin][1])}</em>`}</p>${falla != null ? `<small aria-live="assertive">${esc(dicho)}</small>` : ''}${q.hecho ? `<canvas class="muestra" data-k="${LUGARES[q.i % POR_MANTEL].op[q.i >> 5 & 1]}" aria-hidden="true"></canvas>` : ''}</blockquote>${q.hecho ? '' : `<div class="renglones">${q.op.map(k => `<button data-a="toca" data-v="${k}" class="${q.mal.includes(k) ? 'no' : ''}" ${q.mal.includes(k) ? 'aria-disabled="true"' : ''}>${esc(L[k][1])}</button>`).join('')}</div>`}` };
   },
   pasos(e, q) {
     const L = PASOS[e.idioma][q.i], hechos = q.orden.slice(0, q.van);
@@ -136,19 +154,27 @@ const enVoz = () => { if (S.sesion.fase === 'novela') { const c = NOVELA[S.idiom
 let cuadro = 0, mueve = matchMedia('(prefers-reduced-motion: reduce)');
 function pinta(nueva = true) {
   cancelAnimationFrame(cuadro); document.documentElement.lang = S.idioma; document.documentElement.style.setProperty('--z', S.letra); document.body.classList.toggle('quieto', !nueva);
-  document.documentElement.style.setProperty('--tela', TELAS[cose().tela].fondo);
+  document.documentElement.style.setProperty('--tela', TELAS[cose().tela % TELAS.length].fondo);
   app.innerHTML = P[pantalla](); document.title = X().nombre;
   if (nueva) { scrollTo(0, 0); listoDesde = performance.now() + 350; } // un toque doble no se salta la pantalla siguiente
   lienzos();
 }
+// La primera vez se ve una cuadra casi terminada y la aguja borda lo que falta.
+const VITRINA = [5, 1, 10, 8, 15, 18, 13];
+function borda(c, m, ancho, lista, dura, k = 0) {
+  if (k >= lista.length) { delete c.dataset.anima; return; }
+  const cual = lista[k], t0 = performance.now(), puestos = m.puestos.map((x, i) => lista.indexOf(i) > k ? null : x), paso = t => { const f = Math.min(1, Math.max(0, (t - t0) / dura)); mantel(c, { ...m, puestos }, ancho, { cual, progreso: f }); cuadro = requestAnimationFrame(f < 1 ? paso : () => borda(c, m, ancho, lista, dura, k + 1)); }; paso(t0);
+}
 function lienzos() {
-  const c = document.getElementById('mantel');
+  cancelAnimationFrame(cuadro); const c = document.getElementById('mantel');
   if (c) {
-    const caja = c.parentElement, e = getComputedStyle(caja), ancho = Math.min(caja.clientWidth, (caja.clientHeight - parseFloat(e.paddingTop) - 6) * 74 / 91, 560), muestra = pantalla === 'inicio' && !bordados() && !S.sesion, m = muestra ? { tela: 0, puestos: NOMBRES.slice(4), orilla: ORILLA } : cose(), a = c.dataset.anima, sig = !muestra && pantalla === 'inicio' && S.hecho !== hoy() && m.puestos.length < POR_MANTEL;
-    if (!a || mueve.matches) mantel(c, m, ancho, { siguiente: sig });
-    else { const t0 = performance.now(), dura = a === 'dibujo' ? 2600 : 900; const paso = t => { const f = Math.min(1, Math.max(0, (t - t0) / dura)); mantel(c, m, ancho, a === 'dibujo' ? { progreso: f } : { progOrilla: f }); if (f < 1) cuadro = requestAnimationFrame(paso); else delete c.dataset.anima; }; paso(t0); }
+    const caja = c.parentElement, e = getComputedStyle(caja), ancho = Math.floor(Math.min(caja.clientWidth, (caja.clientHeight - parseFloat(e.paddingTop) - parseFloat(e.paddingBottom)) * ANCHO / ALTO, 560)), vitrina = pantalla === 'inicio' && !bordados() && !S.sesion, m = cose(), a = c.dataset.anima;
+    if (vitrina) {  const v = { tela: 0, puestos: LUGARES.map(q => q.op[0]), orilla: ORILLA }; mueve.matches ? mantel(c, v, ancho) : borda(c, v, ancho, VITRINA, 2400); }
+    else if (!a || mueve.matches) mantel(c, m, ancho, { siguiente: pantalla === 'inicio' && S.hecho !== hoy() });
+    else if (a === 'dibujo') borda(c, m, ancho, [m.puestos.length - 1], 3000);
+    else { const t0 = performance.now(), paso = t => { const f = Math.min(1, Math.max(0, (t - t0) / 900)); mantel(c, m, ancho, { progOrilla: f }); if (f < 1) cuadro = requestAnimationFrame(paso); else delete c.dataset.anima; }; paso(t0); }
   }
-  document.querySelectorAll('.muestra').forEach(c => { const d = devicePixelRatio || 1, l = c.closest('.estampa') ? c.parentElement.clientHeight : c.parentElement.clientWidth, p = Math.floor(l * d / 19), T = TELAS[cose().tela]; c.width = c.height = Math.round(l * d); c.style.width = l + 'px'; const g = c.getContext('2d'), o = Math.round((c.width - 15 * p) / 2); tela(g, c.width, c.height, T, p); motivo(g, c.dataset.k, o, o, p, T); });
+  document.querySelectorAll('.muestra').forEach(c => { const p = c.parentElement, est = c.closest('.estampa'), op = c.closest('.opciones'), w = est ? 130 : op ? p.clientWidth : Math.min(150, innerHeight * .19); muestra(c, c.dataset.k, w, est ? p.clientHeight - 14 : op ? p.clientHeight : w, null); });
   document.querySelectorAll('.guardado').forEach(c => mantel(c, S.manteles[+c.dataset.i], Math.min(480, c.parentElement.clientWidth)));
 }
 const ve = p => { pantalla = p; dicho = ''; pinta(); };
@@ -178,9 +204,9 @@ const A = {
   async aviso(v) { if (v === '') S.aviso = null; else if (await tel.permiso()) S.aviso = +v; S.preguntado = true; programa(); guarda(); pinta(false); },
   oir() { tel.decir(enVoz(), S.idioma); },
   async compartir() {
-    const c = document.createElement('canvas'), f = document.createElement('canvas'), T = TELAS[cose().tela]; mantel(c, cose(), 1080 / Math.min(3, devicePixelRatio || 1));
-    f.width = c.width; f.height = Math.round(c.height + c.width * .13); const g = f.getContext('2d'); tela(g, f.width, f.height, T, c.width / 74); g.drawImage(c, 0, 0);
-    try { await document.fonts.load('700 40px Ilmek'); } catch { } g.fillStyle = T.b; g.textAlign = 'center'; g.font = `700 ${Math.round(c.width * .075)}px Ilmek`; g.fillText(`${X().nombre} · ${bordados()}`, f.width / 2, c.height + c.width * .075);
+    const c = document.createElement('canvas'), f = document.createElement('canvas'), T = TELAS[cose().tela % TELAS.length]; mantel(c, cose(), 1080 / Math.min(3, devicePixelRatio || 1));
+    f.width = c.width; f.height = Math.round(c.height + c.width * .12); const g = f.getContext('2d'); tela(g, f.width, f.height, T, c.width / ANCHO); g.drawImage(c, 0, 0);
+    g.fillStyle = '#38241F'; g.textAlign = 'center'; g.font = `800 ${Math.round(c.width * .07)}px Alegreya`; g.fillText(X().nombre, f.width / 2, c.height + c.width * .07);
     tel.compartir(f.toDataURL('image/png'), X().mensaje(bordados()) + ' https://yonghokvlee.github.io/mantelito/www/').catch(() => { });
   },
 };
@@ -192,7 +218,7 @@ tel.atras(() => pantalla === 'inicio' ? tel.cerrar() : pantalla === 'manteles' ?
 let ancho = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - ancho) > 8 || pantalla === 'inicio') { ancho = innerWidth; if (S) lienzos(); } });
 document.addEventListener('visibilitychange', () => { if (!S) return; if (document.hidden) { tel.callar(); guarda(); } else if (pantalla === 'inicio') pinta(); });
 
-const valida = s => s && s.v === 1 && Array.isArray(s.manteles) && s.manteles.length && TEXTOS[s.idioma] && MONEDAS[s.moneda] && (!s.sesion || JUEGOS.includes(s.sesion.juegos?.[s.sesion.k]));
+const valida = s => s && s.v === 2 && Array.isArray(s.manteles) && s.manteles.length && TEXTOS[s.idioma] && MONEDAS[s.moneda] && (!s.sesion || JUEGOS.includes(s.sesion.juegos?.[s.sesion.k]));
 (async () => {
   let s = null; try { s = JSON.parse(localStorage[CLAVE] || 'null'); } catch { } if (!valida(s)) s = await tel.leer();
   S = valida(s) ? { ...inicial(), ...s } : inicial(); if (S.sesion?.fase === 'orilla') S.sesion = null;

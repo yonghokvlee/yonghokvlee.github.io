@@ -1,1 +1,1 @@
-{"appId":"com.yonghokvlee.mantelito","appName":"Mantelito","webDir":"www","backgroundColor":"#1E2A4C","android":{"allowMixedContent":false},"plugins":{"SystemBars":{"initialViewportFitValueHint":"cover","style":"DARK"},"LocalNotifications":{"iconColor":"#B4232C"}}}
+{"appId":"com.yonghokvlee.mantelito","appName":"Mantelito","webDir":"www","backgroundColor":"#F3BDB0","android":{"allowMixedContent":false},"plugins":{"SystemBars":{"initialViewportFitValueHint":"cover","style":"LIGHT"},"LocalNotifications":{"iconColor":"#B4232C"}}}

@@ -1,6 +1,6 @@
 // Juega en la app de verdad, con el reloj simulado, toques imprecisos y memoria limitada. Uso: node tests/pantalla.mjs [días] [semilla]
 import { chromium } from 'playwright'; import http from 'http'; import fs from 'fs'; import path from 'path';
-import { PERSONAS } from '../scripts/personas.mjs'; import { azar, actual, suma, MONEDAS } from '../www/js/juegos.js';
+import { PERSONAS } from '../scripts/personas.mjs'; import { azar, actual, suma, MONEDAS, sirven, trabado } from '../www/js/juegos.js';
 const DIAS = +(process.argv[2] || 3), SEM = +(process.argv[3] || 1), W = new URL('../www/', import.meta.url).pathname;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webmanifest': 'application/json', '.png': 'image/png' };
 const srv = http.createServer((q, r) => { const f = path.join(W, q.url.split('?')[0] === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': MIME[path.extname(f)] || 'text/plain' }); r.end(b); }); }).listen(0);
@@ -8,8 +8,8 @@ const URLB = `http://127.0.0.1:${srv.address().port}/`, nav = await chromium.lau
 
 async function vive(p, n) {
   const r = azar(SEM * 1000 + n), gauss = () => (r() + r() + r() + r() - 2) * 1.2;
-  const ctx = await nav.newContext({ viewport: { width: p.pantalla[0], height: p.pantalla[1] }, locale: { es: 'es-GT', en: 'en-US', ko: 'ko-KR' }[p.idioma], hasTouch: true });
-  const pg = await ctx.newPage(), R = { nombre: p.nombre, dias: [], toques: 0, fuera: 0, ajenos: 0, mal: 0, errores: [], chicos: new Set(), cortado: new Set(), largo: {}, vistos: {} };
+  const ctx = await nav.newContext({ viewport: { width: p.pantalla[0], height: p.pantalla[1] }, locale: { es: 'es-GT', en: 'en-US', ko: 'ko-KR' }[p.idioma], hasTouch: true, reducedMotion: n % 6 ? 'reduce' : 'no-preference' }); // las animaciones se prueban en una de cada seis personas
+  const pg = await ctx.newPage(), R = { nombre: p.nombre, dias: [], toques: 0, fuera: 0, ajenos: 0, mal: 0, errores: [], chicos: new Set(), cortado: new Set(), largo: {}, vistos: {}, juegos: [], sorpresas: 0 };
   pg.on('pageerror', e => R.errores.push(e.message)); pg.on('console', m => m.type() === 'error' && R.errores.push(m.text()));
   await pg.clock.install({ time: new Date('2027-01-04T15:00:00') }); await pg.goto(URLB); await pg.waitForSelector('.btn');
   const S = () => pg.evaluate(() => JSON.parse(localStorage.mantelito)), pasa = ms => pg.clock.runFor(Math.round(ms));
@@ -43,21 +43,22 @@ async function vive(p, n) {
 
   async function juego() {
     let s = await S(), tope = 0, seguidos = 0;
-    while (s.sesion?.fase === 'juego' && tope++ < 120) {
-      const e = s.sesion.juego, q = actual(e), f0 = e.fallos; if (tope === 1) { await leer(); (R.vistos[e.j] ||= []).push(e.rondas.map(z => z.i)); }
+    while (s.sesion?.fase === 'juego' && tope++ < 300) {
+      const e = s.sesion.juego, q = actual(e), f0 = e.fallos; if (tope === 1) { await leer(); (R.vistos[e.j] ||= []).push(e.rondas.map(z => z.i)); R.juegos.push({ d: s.dias, tipo: s.sesion.tipo, j: e.j, nivel: s.nivel[e.j] || 1, n: e.rondas.length, fallos: 0 }); }
       await revisa();
-      if (q.hecho) await toque('[data-a=ronda]', 1.2);
+      if (q.hecho) { if (['gato', 'gallina', 'zapato'].includes(q.nuevo)) R.sorpresas++; await toque('[data-a=ronda]', 1.2); }
       else if (e.j === 'refran') { const sabe = r() < .93 - (p.tino < .4 ? .08 : 0), l = q.op.filter(k => !q.mal.includes(k)); await toque(`.renglones [data-v="${sabe || q.mal.length ? q.i : l[Math.floor(r() * l.length)]}"]`, 22 / p.lee * 60 * .6 + 1); }
       else if (e.j === 'pasos') { const quedan = q.op.filter(k => q.orden.indexOf(k) >= q.van); await toque(`.renglones [data-v="${r() < .92 ? q.orden[q.van] : quedan[Math.floor(r() * quedan.length)]}"]`, 3 + 12 / p.lee * 60 * .5); }
       else if (q.fase === 'mira') { await toque('[data-a=fase]', 2.2 * (q.lista || q.puertas || q.antes).length); await revisa(); q.sabe = null; }
       else if (e.j === 'mandado') { const falta = q.lista.filter(k => !q.tiene.includes(k)), otros = q.puesto.filter(k => !q.lista.includes(k) && !q.mal.includes(k)); if (e.fallos - f0 > 1 || seguidos >= 2 && r() < .6) { await toque('[data-a=fase]', 2); seguidos = 0; } else await toque(`.mesa [data-v="${recuerda(q.lista.length) || !otros.length ? falta[0] : otros[Math.floor(r() * otros.length)]}"]`, 3); }
       else if (e.j === 'alacena') { const k = q.puertas.indexOf(q.pide[q.van]), l = q.puertas.map((_, i) => i).filter(i => !q.vistas.includes(i) && i !== q.mal); await toque(`.puerta[data-v="${recuerda(q.puertas.filter(Boolean).length) && k !== q.mal ? k : l[Math.floor(r() * l.length)]}"]`, 3.5); }
       else if (e.j === 'cambio') { const l = q.despues.filter(k => !q.mal.includes(k)); await toque(`.mesa [data-v="${recuerda(q.antes.length) ? q.nuevo : l[Math.floor(r() * l.length)]}"]`, 4); }
+      else if (e.j === 'cartas') { const v = sirven(q); await toque(trabado(q) ? '[data-v=baraja]' : v.length && (r() < .93 || !q.mazo.length) ? `.mesaCartas [data-v="${v[Math.floor(r() * v.length)]}"]` : '[data-v=fase]', 1.8); }
       else { const falta = q.total - suma(q); if (falta < 0) await toque('[data-a=quitar]', 2); else { const m = MONEDAS[e.moneda].piezas.filter(x => x <= falta), g = m.at(-1); await toque(`.pieza[data-v="${r() < .05 ? MONEDAS[e.moneda].piezas[Math.floor(r() * 5)] : g}"]`, 2.5); } }
-      const n = await S(), nf = n.sesion?.juego?.fallos ?? 0; if (nf > f0) { R.mal += nf - f0; seguidos++; } else seguidos = 0; s = n;
+      const n = await S(), nf = n.sesion?.juego?.fallos ?? 0; if (nf > f0) { R.mal += nf - f0; seguidos++; R.juegos.at(-1).fallos += nf - f0; const z = n.sesion.juego.rondas[n.sesion.juego.i]; if (e.j === 'refran' || e.j === 'alacena' && !z.puertas[z.mal]) R.sorpresas++; } else seguidos = 0; s = n;
       if (seguidos > p.paciencia) { R.harto = (R.harto || 0) + 1; seguidos = 0; }
     }
-    if (tope >= 120) throw new Error('juego sin fin ' + s.sesion?.juego?.j);
+    if (tope >= 300) throw new Error('juego sin fin ' + s.sesion?.juego?.j);
   }
   try {
     for (let d = 0; d < DIAS; d++) {

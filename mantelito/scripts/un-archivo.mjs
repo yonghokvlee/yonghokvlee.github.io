@@ -1,0 +1,6 @@
+// Junta la app en un solo HTML para probarla sin instalar. Uso: node scripts/un-archivo.mjs salida.html <ruta a esbuild>
+import fs from 'fs'; import path from 'path'; import { createRequire } from 'module';
+const esbuild = createRequire(import.meta.url)(path.resolve(process.argv[3])), b64 = f => fs.readFileSync(f).toString('base64');
+const js = (await esbuild.build({ entryPoints: ['www/js/app.js'], bundle: true, minify: true, write: false, format: 'iife', charset: 'utf8' })).outputFiles[0].text.replace(/<\/script/g, '<\\/script');
+const css = fs.readFileSync('www/app.css', 'utf8').replace(/url\(fonts\/([\w-]+\.woff2)\)/g, (_, f) => `url(data:font/woff2;base64,${b64('www/fonts/' + f)})`);
+fs.writeFileSync(process.argv[2], `<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mantelito</title><meta name="claude:search" content="Mantelito, a calm daily game for older people in Spanish, English and Korean. Three short games (sayings, shopping list, cupboard, counting money) embroider one more piece of a village street on a tablecloth and open a chapter of a street story. Pink cloth, satin stitch, large type."><style>${css}</style></head><body><div id="app"></div><script>window.SIN_MANDAR=1;${js}</script></body></html>`);

@@ -1,8 +1,8 @@
 // Novela por entregas, original. Una entrega por día: título, texto, pregunta y dos corazonadas.
 const lista = t => t.trim().split('\n').map(l => { const [titulo, texto, pregunta, ...op] = l.split('|').map(x => x.trim()); return { titulo, texto, pregunta, op }; });
 // El bordado que acompaña cada capítulo.
-export const ESTAMPAS = ['flor', 'jarron', 'taza', 'pez', 'gato', 'gato', 'mariposa', 'olla', 'gallo', 'gato', 'hoja', 'casa', 'pino', 'sol', 'jarron', 'estrella', 'luna', 'taza', 'tulipan', 'corazon',
-  'zapato', 'estrella', 'zapato', 'gato', 'mariposa', 'zapato', 'quetzal', 'hilo', 'zapato', 'estrella', 'sobre', 'sobre', 'luna', 'pez', 'zapato', 'casa', 'taza', 'zapato', 'olla', 'gato'];
+export const ESTAMPAS = ['margaritas', 'geranio', 'taza', 'pez', 'gato', 'gato', 'mariposa', 'olla', 'gallina', 'gato', 'limonero', 'casaMaiz', 'cipres', 'sol', 'geranio', 'sol', 'luna', 'taza', 'tulipanes', 'corazon',
+  'zapato', 'sol', 'zapato', 'gato', 'mariposa', 'zapato', 'loro', 'ropa', 'zapato', 'sol', 'sobre', 'sobre', 'luna', 'pez', 'zapato', 'casaMaiz', 'taza', 'zapato', 'olla', 'gato'];
 export const NOVELA = {
 es: lista(`
 Flores en la puerta|Doña Meche abrió la puerta para barrer y encontró un ramo de margaritas. Sin tarjeta. Miró a la izquierda, miró a la derecha. Solo estaba Canelo, su gato, con cara de saberlo todo.|¿Quién las dejó?|Un enamorado|Se equivocaron de casa

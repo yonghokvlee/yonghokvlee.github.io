@@ -1,14 +1,15 @@
 // Habla con el WebView por el puerto de depuración.
-import assert from 'node:assert/strict'; const paso = process.argv[2];
+import assert from 'node:assert/strict'; import { sirven, trabado } from '../www/js/juegos.js'; const paso = process.argv[2];
 const t = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(x => x.type === 'page'), w = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => w.onopen = r); let n = 0;
 const js = e => new Promise((ok, no) => { const id = ++n, f = m => { const d = JSON.parse(m.data); if (d.id !== id) return; w.removeEventListener('message', f); d.result.exceptionDetails ? no(new Error(JSON.stringify(d.result.exceptionDetails).slice(0, 500))) : ok(d.result.result.value); }; w.addEventListener('message', f); w.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: e, awaitPromise: true, returnByValue: true } })); });
 const zz = ms => new Promise(r => setTimeout(r, ms)), toca = async s => { assert.ok(await js(`(()=>{const x=document.querySelector(${JSON.stringify(s)});x?.click();return !!x})()`), 'no está ' + s); await zz(400); };
 const S = async () => JSON.parse(await js('localStorage.mantelito'));
 async function juego(rondas = 99) {
-  for (let t = 0; t < 120; t++) {
+  for (let t = 0; t < 400; t++) {
     const s = await S(), e = s.sesion.juego; if (s.sesion.fase !== 'juego' || e.i >= rondas) return; const q = e.rondas[e.i];
     if (q.hecho) await toca('[data-a=ronda]'); else if (q.fase === 'mira') await toca('[data-a=fase]');
     else if (e.j === 'vuelto') { const f = q.total - q.puso.reduce((a, b) => a + b, 0), m = await js("[...document.querySelectorAll('.pieza')].map(x=>+x.dataset.v)"); await toca(`.pieza[data-v="${m.filter(x => x <= f).at(-1)}"]`); }
+    else if (e.j === 'cartas') { const v = sirven(q); await toca(v.length ? `.mesaCartas [data-v="${v[0]}"]` : trabado(q) ? '[data-v=baraja]' : '[data-v=fase]'); }
     else await toca(`main [data-v="${{ refran: q.i, pasos: q.orden?.[q.van], mandado: q.lista?.find(k => !q.tiene.includes(k)), alacena: q.puertas?.indexOf(q.pide?.[q.van]), cambio: q.nuevo }[e.j]}"]`);
   }
 }

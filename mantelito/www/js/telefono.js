@@ -1,6 +1,7 @@
 // Lo que depende del teléfono: copia de respaldo, voz, aviso diario, compartir y botón atrás.
 const K = window.Capacitor, Q = K?.Plugins || {};
 export const nativo = !!K?.isNativePlatform?.();
+export const puedeMandar = !window.SIN_MANDAR; // la copia de prueba en un solo archivo no puede compartir
 export const guardar = t => { if (nativo) Q.Preferences?.set({ key: 'mantelito', value: t }).catch(() => { }); };
 export async function leer() { if (!nativo) return null; try { return JSON.parse((await Q.Preferences.get({ key: 'mantelito' })).value || 'null'); } catch { return null; } }
 const VOZ = { es: 'es-US', en: 'en-US', ko: 'ko-KR' };
