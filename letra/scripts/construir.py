@@ -101,9 +101,11 @@ cat = {norm(w) for c in CATS for k in sal[c] for w in k.split('|')}
 otras = sorted({norm(w) for w in todos} - cat - {''})
 sal['otras'] = '|'.join(w for w in otras if len(w) > 2)
 CAB = '// Generado por scripts/construir.py. Fuentes y licencias: datos/FUENTES.md\nexport default '
-def guardar(i, sal, cuenta):
-    t = CAB + json.dumps(sal, ensure_ascii=False, separators=(',', ':')) + ';\n'
-    (AQUI/f'www/datos-{i}.js').write_text(t); print(i, len(t.encode())//1024, 'KB', cuenta)
+def guardar(i, sal, cuenta): # datos: lo común, para abrir rápido. resto: lo demás, que se lee al empezar a jugar
+    com = {c: v[:1] for c, v in sal.items() if c != 'otras'}; resto = {c: (v[1:] if c != 'otras' else v) for c, v in sal.items()}
+    for n, x in (('datos', com), ('resto', resto)):
+        t = CAB + json.dumps(x, ensure_ascii=False, separators=(',', ':')) + ';\n'; (AQUI/f'www/{n}-{i}.js').write_text(t); print(n, i, len(t.encode())//1024, 'KB')
+    print(cuenta)
 guardar('es', sal, cuenta)
 
 # --- Inglés: WordNet directo

@@ -1,5 +1,6 @@
-import { TX, CREDITOS } from "./textos.js"; import { usar, juzgar, norm, calentar } from "./juez.js"; import * as R from "./reglas.js"; import { annotate } from "./rough-notation.js";
+import { TX, CREDITOS } from "./textos.js"; import { usar, juzgar, norm, calentar, completo, lleno } from "./juez.js"; import * as R from "./reglas.js"; import { adaptar, juego, pais } from "./region.js"; import { annotate } from "./rough-notation.js";
 const CLAVE = "letra.v1", WEB = "https://yonghokvlee.github.io/letra/www/", app = document.getElementById("app");
+const PAIS = pais(Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.language); adaptar(TX.es, PAIS);
 const IDI = { es: "Español", en: "English", ko: "한국어" };
 const plug = n => globalThis.Capacitor?.isNativePlatform?.() ? globalThis.capacitorExports.registerPlugin(n) : null;
 let S = {}; try { S = JSON.parse(localStorage[CLAVE] || "{}") || {}; } catch {} const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {}; S = obj(S);
@@ -33,7 +34,7 @@ const P = {
     const j = hoy(), d = L().dias[j] || [], ls = R.letrasDe(j), n = d.length, fin = n >= 3, r = R.rachaViva(S, j), pend = fin ? R.pendientes(L(), j, S.primero) : null, sem = R.hechasSemana(L(), j), nuevo = !n && !Object.keys(L().cua).length, estado = S.racha?.uso === j ? t("rachaPerdon") : r ? t("racha", r) : t("letrasHoy");
     return `<main class="hoja"><div class="arriba"><h1>${e(t("app"))}</h1>${ico("ajustes", "ajustes", t("ajustes"))}</div>
     <section class="hoy">${fin ? `<p class="suave">${estado}${tanteo() ? `<span>${tanteo()}</span>` : ""}</p><div class="tres">${ls.map((l, i) => `<div>${letra(l, "hecha quieta")}<small>${d[i].p}</small></div>`).join("")}</div>`
-      : `<p class="suave">${estado}<span class="hoyl">${ls.map((l, i) => `<i class="${i < n ? "ya" : ""}">${M(l)}</i>`).join("")}</span></p><button class="gran" data-a="jugar" tabindex="-1" aria-hidden="true"></button>${nuevo ? `<p class="lema">${t("lema")}</p>` : tanteo() ? `<p class="lema suave">${tanteo()}</p>` : ""}`}</section>
+      : `<p class="suave">${estado}<span class="hoyl">${ls.map((l, i) => `<i class="${i < n ? "ya" : ""}">${M(l)}</i>`).join("")}</span></p><button class="gran" data-a="jugar" tabindex="-1" aria-hidden="true"></button>${nuevo ? `<p class="lema">${t("lema", juego(PAIS))}</p>` : tanteo() ? `<p class="lema suave">${tanteo()}</p>` : ""}`}</section>
     ${nuevo ? '<div class="fin">' : ""}${pend ? `<button class="btn" data-a="recuperar:${pend.j}">${t("recuperar", juntas(pend.ls))}</button>` : `<button class="btn" data-a="${fin ? "verdia" : "jugar"}">${fin ? t("verTotal") : n ? t("seguir") : t("jugar")}</button>`}${nuevo ? idiomas("lang", S.lang) + "</div>" : ""}
     ${nuevo ? "" : `<nav class="lineas">${linRel()}<button data-a="cuaderno"><b>${t("cuaderno")}</b><span>${t("cuaDesc", R.llenas(L()), R.casillas().length)}</span></button></nav>
     <section class="fin"><p class="suave">${t("semana")}</p><div class="abc">${R.letras().map(l => `<i class="${sem.has(l) ? "si" : ls.includes(l) ? "hoy" : ""}">${M(l)}</i>`).join("")}</div></section>`}</main>`;
@@ -62,7 +63,7 @@ const P = {
     <div class="fin">${q ? `<button class="btn" data-a="rel">${t("relampago")}: ${t("relDe", cat(q.c), M(q.l))}</button><button class="txt" data-a="retar">${t("retar")}</button>` : j === hoy() ? `<button class="btn" data-a="retar">${t("retar")}</button>` : ""}<nav class="lineas">${pend ? `<button data-a="recuperar:${pend.j}"><b>${t("recuperar", juntas(pend.ls))}</b></button>` : ""}${c ? `<button data-a="practica:${c[0]}"><b>${t("practicar", M(c[0]))}</b><span>${t("faltan", c[1])}</span></button>` : ""}${q ? "" : linRel()}</nav></div></main>`;
   },
   reto() {
-    return `<main class="hoja"><div class="arriba"><h1>${e(t("reto", duelo.nom))}</h1></div><div class="tres">${R.letrasDe(duelo.j).map(l => `<div>${letra(l)}</div>`).join("")}</div><p>${t("retoDesc", juntas(R.letrasDe(duelo.j)))}</p><p class="suave">${t("lema")}</p><div class="fin"><button class="btn" data-a="aceptar">${t("jugar")}</button><button class="txt" data-a="noreto">${t("salir")}</button></div></main>`;
+    return `<main class="hoja"><div class="arriba"><h1>${e(t("reto", duelo.nom))}</h1></div><div class="tres">${R.letrasDe(duelo.j).map(l => `<div>${letra(l)}</div>`).join("")}</div><p>${t("retoDesc", juntas(R.letrasDe(duelo.j)))}</p><p class="suave">${t("lema", juego(PAIS))}</p><div class="fin"><button class="btn" data-a="aceptar">${t("jugar")}</button><button class="txt" data-a="noreto">${t("salir")}</button></div></main>`;
   },
   duelo() {
     const ls = R.letrasDe(duelo.j), yo = ui.mio, otro = duelo.rs.map((f, i) => { const cs = R.catsDe(duelo.j, ls[i]); return f.map((w, k) => { const x = { t: w, ...juzgar(cs[k], ls[i], w) }; if (x.r === "duda" && !x.rara) x.ok = true; return x; }); }); // se vuelve a juzgar: el enlace no trae puntos
@@ -147,8 +148,8 @@ function acompanar(r) {
   r.sn.forEach((x, i) => setTimeout(() => { if (ui !== r) return; app.querySelectorAll(".seno u")[i]?.classList.add("si"); if (x.w) suena("lapiz"); if (i < r.sn.length - 1 || r.sn.some(y => !y.w) || !R.TIEMPO[S.ritmo]) return; const q = R.TIEMPO[S.ritmo] - (performance.now() - ui.ini) / 1000; const n = app.querySelector(".seno"); n.textContent = t("senoBasta"); n.classList.add("ya"); suena("basta"); if (q > R.GRACIA) { ui.ini -= (q - R.GRACIA) * 1000; ui.apuro = 1; } }, x.en * 1000));
 }
 const guardarPal = (l, x) => R.vale(x) && x.t ? R.apuntar(L(), l, x.c, x.w || x.t) : null;
-function basta() {
-  if (ui.p !== "ronda") return; const ms = mias(); if (ui.sn) L().paso = R.pasoNuevo(L().paso, (performance.now() - ui.t0) / 1000);
+function basta(ya) {
+  if (ui.p !== "ronda") return; if (!completo && ya !== 1) { const r = ui; clearInterval(reloj); return lleno().catch(() => {}).then(() => ui === r && basta(1)); } const ms = mias(); if (ui.sn) L().paso = R.pasoNuevo(L().paso, (performance.now() - ui.t0) / 1000);
   const f = ui.cats.map((c, i) => { const tx = document.getElementById("f" + i).value.trim(); const x = { c, t: tx, ...juzgar(c, ui.l, tx, ms) }; if (!R.vale(x)) x.ej = R.ejemplos(c, ui.l, [tx]); if (ui.sn) x.s = ui.sn.find(y => y.c === c).w || ""; return x; }); marcarIguales(f);
   let nv = 0; for (const x of f) if (guardarPal(ui.l, x) === "casilla") nv++;
   document.activeElement?.blur(); const x = { l: ui.l, i: ui.i, ls: ui.ls, modo: ui.modo, j: ui.j, f, nv, mio: ui.mio, sn: ui.sn };
@@ -173,7 +174,7 @@ function cerrarDia(X, j) { // una sola vez por día: gana o pierde contra la se�
 }
 function empezarDia(j) { const d = duelo ? [] : L().dias[j] || [], ls = R.letrasDe(j), i = d.length; ronda(ls[i], R.catsDe(j, ls[i]), { modo: "dia", i, ls, j, mio: [] }); }
 function enviarRel(inp) {
-  const tx = inp.value.trim(); if (!tx) return; const x = { c: ui.c, t: tx, ...juzgar(ui.c, ui.l, tx, mias()) }, n = norm(x.w || tx), av = app.querySelector(".aviso"); let m = "", ok = false;
+  const tx = inp.value.trim(); if (!tx) return; if (!completo) return calentar(); const x = { c: ui.c, t: tx, ...juzgar(ui.c, ui.l, tx, mias()) }, n = norm(x.w || tx), av = app.querySelector(".aviso"); let m = "", ok = false;
   inp.value = "";
   if (ui.lista.some(y => norm(y.w || y.t) === n || norm(y.t) === norm(tx))) m = t("repetida");
   else if (x.r === "letra") m = x.w ? t("letra", x.w, M(R.inicialDe(x.w))) : t("letraNo", M(ui.l)); else if (x.r === "corta") m = t(x.alfa ? "alfa" : "corta");
@@ -199,7 +200,7 @@ const A = {
     globalThis.__reto = txt; draw(); const C = S.lang === "ko" && (plug("Share") || (navigator.share && { share: x => navigator.share(x) })); // en Corea casi nadie usa WhatsApp: se abre el menú de compartir
     C ? C.share({ text: txt }).catch(() => {}) : open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
   },
-  async pon(k, v) { if (k !== "ritmo") await usar(v); S[k] = v; if (k === "lang") S.pal = v; if (ui.p !== "ajustes" && ui.p !== "inicio") ui = { p: "inicio" }; save(); programar(); draw(); },
+  async pon(k, v) { if (k !== "ritmo") await usar(v, 1); S[k] = v; if (k === "lang") S.pal = v; if (ui.p !== "ajustes" && ui.p !== "inicio") ui = { p: "inicio" }; save(); programar(); draw(); },
   sonido: () => { S.mudo = S.mudo ? 0 : 1; save(); draw(); },
   quitar: i => { L().mias.splice(i, 1); save(); draw(); },
   borrar() { if (!ui.q) { ui.q = 1; return draw(); } plug("LocalNotifications")?.cancel({ notifications: IDS }); S = { lang: S.lang, pal: S.pal, ritmo: S.ritmo, l: {}, primero: hoy() }; save(); ir("inicio"); },
@@ -227,5 +228,5 @@ plug("App")?.addListener("backButton", () => { if (ui.p === "inicio") plug("App"
 const medir = () => document.documentElement.style.setProperty("--alto", (visualViewport?.height || innerHeight) + "px"); visualViewport?.addEventListener("resize", medir); addEventListener("resize", medir); medir();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && ui.p === "inicio") draw(); });
 const rh = location.hash.match(/^#r=([\w-]+)$/)?.[1], ri = rh && R.idiomaReto(rh);
-if (ri) { S.pal = ri; await usar(ri); duelo = R.abrir(rh); } await usar(S.pal); save(); ir(duelo ? "reto" : "inicio"); programar();
+if (ri) { S.pal = ri; await usar(ri, 1); duelo = R.abrir(rh); } await usar(S.pal, 1); save(); ir(duelo ? "reto" : "inicio"); programar();
 if ("serviceWorker" in navigator && !globalThis.Capacitor?.isNativePlatform?.() && location.protocol === "https:") navigator.serviceWorker.register("sw.js");

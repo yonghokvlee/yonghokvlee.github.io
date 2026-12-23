@@ -4,7 +4,7 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.boundsPen import BoundsPen
 R = os.path.join(os.path.dirname(__file__), "..")
-f = TTFont(R + "/www/fonts/cabin-sketch-latin-700-normal.woff2"); gs = f.getGlyphSet(); g = gs[f.getBestCmap()[65]]
+f = TTFont(R + "/www/fonts/letra-tiza.woff2"); gs = f.getGlyphSet(); g = gs[f.getBestCmap()[65]]
 p = SVGPathPen(gs, ntos=lambda x: str(round(x))); g.draw(p); b = BoundsPen(gs); g.draw(b); x0, y0, x1, y1 = b.bounds
 A = lambda cx, cy, w: f'<path transform="translate({cx} {cy}) scale({w/(x1-x0):.4f} {-w/(x1-x0):.4f}) translate({-(x0+x1)/2:.0f} {-(y0+y1)/2:.0f})" fill="#F4F1E7" d="{p.getCommands()}"/>'
 ARO = "M56 5C26 3 6 22 6 50c0 27 17 45 44 45 28 0 46-18 45-45C94 24 78 8 52 7c-6 0-11 1-15 3"

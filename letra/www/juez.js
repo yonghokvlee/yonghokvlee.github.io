@@ -4,11 +4,19 @@
 //   letra  no empieza con la letra de la ronda
 //   duda   no la conoce en esa categoría; la persona decide si vale
 //   vacia / corta
-// Cada idioma trae su lista (datos-XX.js) y sus reglas de escritura.
+// Cada idioma trae su lista (datos-XX.js y resto-XX.js) y sus reglas de escritura.
 export const CATS = ["nombre", "apellido", "animal", "lugar", "comida", "fruta", "cosa", "ropa", "oficio", "cuerpo", "color", "deporte", "verbo", "adjetivo", "planta", "cocina"];
 const PROPIO = c => c === "nombre" || c === "apellido"; // los nombres se escriben de mil formas: no se corrigen
 let D, I, otras, COM, silabas; export let idioma = null;
-export async function usar(i) { if (idioma === i) return; D = (await import(`./datos-${i}.js`)).default; idioma = i; I = {}; COM = {}; otras = null; silabas = null; }
+// Para abrir rápido basta con las palabras comunes (datos-XX.js). El resto llega al empezar a jugar: lleno() avisa cuando está.
+let espera = null; export let completo = false;
+export async function usar(i, aprisa) {
+  if (idioma !== i) { const d = (await import(`./datos-${i}.js`)).default; D = { ...d }; idioma = i; I = {}; COM = {}; otras = silabas = espera = null; completo = false; }
+  if (!aprisa) await lleno();
+}
+export function lleno() {
+  const i = idioma; return espera ||= import(`./resto-${i}.js`).then(m => { if (idioma !== i) return; for (const c of CATS) D[c] = [...D[c], ...m.default[c]]; D.otras = m.default.otras; I = {}; otras = silabas = null; completo = true; }).catch(e => { if (idioma === i) espera = null; throw e; });
+}
 
 const lat = s => s.toLowerCase().replace(/ñ/g, "\u0001").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u0001/g, "ñ").replace(/['’]/g, "").replace(/[^a-zñ ]/g, " ").replace(/\s+/g, " ").trim();
 // Coreano: sin espacios, y se compara por letras (jamo), no por sílabas.
@@ -31,8 +39,8 @@ function cargar(c) {
   D[c].forEach(l => { for (const w of l.split("|")) { if (!w) continue; const n = norm(w); if (n && !m.has(n)) { m.set(n, w); const s = su(n); if (!son.has(s)) son.set(s, n); (por[inicial(n)] ||= []).push(n); } } });
   return I[c] = { m, son, por };
 }
-export const calentar = () => { for (const c of CATS) cargar(c); general(); };
-const general = () => otras ||= new Set(D.otras.split("|"));
+export const calentar = () => lleno().then(() => { if (!completo) return; for (const c of CATS) cargar(c); general(); }).catch(() => {});
+const general = () => otras ||= new Set((D.otras || "").split("|"));
 export const comunes = (c, l) => (COM[c] ||= D[c][0].split("|").reduce((a, w) => ((a[inicial(norm(w))] ||= []).push(w), a), {}))[l] || [];
 
 function distancia(a, b, max) { // Damerau-Levenshtein con corte

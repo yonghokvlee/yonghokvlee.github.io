@@ -19,3 +19,10 @@ const f = R.catsDe(j, R.letrasDe(j)[0]).map(c => { const w = R.ejemplos(c, R.let
 for (const i of ["es", "ko"]) { await usar(i); const ls = R.letrasDe(j), rs = ls.map(l => ({ f: R.catsDe(j, l).map(c => ({ r: "bien", t: R.ejemplos(c, l, [], Math.random, 1)[0] })) })), k = R.empacar(j, "Ñoño <b>", rs), v = R.abrir(k); assert.equal(R.idiomaReto(k), i); assert.equal(v.j, j); assert.equal(v.nom, "Ñoño <b>"); assert.deepEqual(v.rs, rs.map(r => r.f.map(x => x.t))); }
 for (const mal of ["", "abc", "W10", btoa('["xx",1,"a",[]]'), btoa('["es","x",5,7]'), btoa('["es",1,"a",[[1]]]')]) assert(!R.idiomaReto(mal) || !R.abrir(mal), mal);
 console.log("reglas: TODO BIEN");
+{ // nombre del juego y trato según el país
+  const { pais, juego, adaptar } = await import("../www/region.js"), { TX } = await import("../www/textos.js"), ver = p => adaptar({ ...TX.es }, p);
+  assert.equal(pais("America/Guatemala", "es-US"), "GT"); assert.equal(pais("America/Argentina/Cordoba", "es-419"), "AR"); assert.equal(pais("Asia/Seoul", "ko-KR"), "KR"); assert.equal(pais("", "es"), "GT"); assert.equal(juego("CO"), "stop"); assert.equal(juego("GT"), "basta");
+  assert.equal(ver("GT").senoBasta, "¡Basta!, dijo la seño"); assert.equal(ver("CO").basta, "¡Stop!"); assert.equal(ver("MX").semSeno(1, 2), "Esta semana: tú 1, la profe 2"); assert.equal(ver("MX").cuaAyuda.includes("Toca una"), true);
+  for (const p of ["MX", "ES"]) for (const [k, v] of Object.entries(ver(p))) { const s = typeof v === "function" ? v(1, 2, 3) : v; if (typeof s === "string") assert.ok(!/(^|[^\p{L}])([Vv]os|\p{L}+(ás|í) (una|los|y)|seño|ganás|Terminás|Escribila)(?!\p{L})/u.test(s) || /Así/.test(s), k + ": " + s); }
+}
+console.log("región: TODO BIEN");
