@@ -53,8 +53,9 @@ export function evaluar(e: Evento, c: Contexto): Plan | null {
 }
 /** Solo recomendamos lo que tiene hora publicada, no le queda muy grande al peque y, si llueve, no está al aire libre. Lo demás va en la lista de abajo. */
 const recomendable = (x: Plan, c: Contexto) => !!x.periodo.de && !(c.lluvia && x.evento.techo === false) && !(c.edad !== null && c.edad < Math.max(x.evento.desdeAntes ?? 0, (x.evento.ideal?.[0] ?? 0) - 2));
-/** Lo que salió ayer baja más que lo de hace tres días. El mismo día no cuenta: los tres no cambian al reabrir. */
-const CANSANCIO = [4, 2.5, 1.5];
+/** Lo que salió ayer baja más que lo de hace tres días, y lo del último mes un poco menos que lo nunca visto. El mismo día no cuenta: los tres no cambian al reabrir. */
+export const MEMORIA = 28;
+const CANSANCIO = [4, 2.5, 2, ...Array<number>(MEMORIA - 3).fill(2)];
 const repetido = (x: Plan, c: Contexto) => (x.razones.includes('soloHoy') ? 0 : CANSANCIO.find((_, n) => c.vistos?.[sumar(c.fecha, -n - 1)]?.includes(x.evento.id)) ?? 0);
 /** Un empujón de 0 a 2 que cambia cada día, para que no salgan siempre los mismos entre lugares parecidos. */
 const turno = (id: string, fecha: string) => ([...`${id}${fecha}`].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261) >>> 7) % 201 / 100;
@@ -71,7 +72,7 @@ export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
 }
 /** Un lugar que no salió hoy ni en los últimos días, para el barrilete sorpresa. Es el mismo durante todo el día. */
 export function sorpresaDe(eventos: Evento[], c: Contexto, van: Plan[]): Plan | null {
-  const ya = new Set([...van.map((x) => x.evento.id), ...Object.values(c.vistos ?? {}).flat()]), lugares = new Set(van.map((x) => lugar(x.evento)));
+  const ya = new Set([...van.map((x) => x.evento.id), ...Object.entries(c.vistos ?? {}).filter(([d]) => d >= sumar(c.fecha, -3)).flatMap(([, x]) => x)]), lugares = new Set(van.map((x) => lugar(x.evento)));
   const quedan = eventos.map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && recomendable(x, c) && !ya.has(x.evento.id) && !lugares.has(lugar(x.evento))).sort((a, b) => b.puntos - a.puntos || a.evento.id.localeCompare(b.evento.id)).slice(0, 8);
   return quedan.length ? quedan[Math.floor(Date.parse(c.fecha) / 864e5) % quedan.length] : null;
 }

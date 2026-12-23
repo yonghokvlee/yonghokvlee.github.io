@@ -156,14 +156,64 @@
           "hasta": "2027-01-03",
           "de": "09:00",
           "a": "17:00"
+        },
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "08:30",
+          "a": "16:30",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            6
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
         }
       ],
       "precio": 50,
       "edad": null,
       "fuente": {
-        "nombre": "Prensa Libre",
-        "url": "https://www.prensalibre.com/vida/escenario/museos-que-puede-visitar-durante-el-descanso-de-fin-de-ano/",
-        "tipo": "prensa"
+        "nombre": "Museo de los Niños",
+        "url": "https://museodelosninos.gt/",
+        "tipo": "oficial"
       },
       "verificado": "2026-12-23",
       "nota": {
@@ -183,7 +233,8 @@
         "en": "Learn by touching and playing",
         "ko": "만지고 놀며 배우기"
       },
-      "figura": "mano"
+      "figura": "mano",
+      "fijo": true
     },
     {
       "id": "miraflores-nahual-1227",
@@ -313,9 +364,9 @@
       "precio": 75,
       "edad": null,
       "fuente": {
-        "nombre": "Prensa Libre",
-        "url": "https://www.prensalibre.com/vida/escenario/noches-de-luna-2027-estas-son-las-actividades-que-tendra-el-zoologico-la-aurora-el-1-de-enero/",
-        "tipo": "prensa"
+        "nombre": "Zoológico La Aurora",
+        "url": "https://www.aurorazoo.org.gt/tienda",
+        "tipo": "oficial"
       },
       "verificado": "2026-12-23",
       "nota": {
@@ -563,17 +614,17 @@
       "precio": 0,
       "edad": null,
       "fuente": {
-        "nombre": "Publinews",
-        "url": "https://www.publinews.gt/turismo/2026/10/17/parque-ecologico-lomas-de-pamplona-un-rincon-escondido/",
-        "tipo": "prensa"
+        "nombre": "Municipalidad de Guatemala",
+        "url": "https://muniguatealfrente.com/parques-ecologicos-que-transforman/",
+        "tipo": "oficial"
       },
       "verificado": "2026-12-23",
       "peques": true,
       "techo": false,
       "nota": {
-        "es": "Llevá tu DPI para entrar. El parqueo es gratis.",
-        "en": "Bring your ID to enter. Parking is free.",
-        "ko": "들어갈 때 신분증(DPI)이 필요해요. 주차는 무료예요."
+        "es": "Llevá tu DPI vigente para entrar.",
+        "en": "Bring your DPI (national ID) to get in.",
+        "ko": "들어갈 때 신분증(DPI)이 필요해요."
       },
       "fijo": true,
       "ideal": [
@@ -585,7 +636,8 @@
         "en": "Playground among the trees",
         "ko": "나무 사이 놀이터"
       },
-      "figura": "arbol"
+      "figura": "arbol",
+      "publicado": "2025-06-19"
     },
     {
       "id": "zoo-aurora",
@@ -692,6 +744,14 @@
             "2027-12-24",
             "2027-12-25",
             "2027-12-31"
+          ],
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
           ]
         }
       ],
@@ -1608,7 +1668,7 @@
       "figura": "trampolin"
     },
     {
-      "precio": null,
+      "precio": 2,
       "edad": null,
       "verificado": "2026-12-23",
       "peques": false,
@@ -1629,7 +1689,6 @@
           "de": "09:00",
           "a": "16:00",
           "dias": [
-            0,
             2,
             3,
             4,
@@ -1653,17 +1712,45 @@
             "2027-12-25",
             "2027-12-31"
           ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "16:00",
+          "dias": [
+            0,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
         }
       ],
       "fuente": {
-        "nombre": "Agencia Guatemalteca de Noticias",
-        "url": "https://agn.gt/reabren-al-publico-el-museo-del-ferrocarril/",
-        "tipo": "prensa"
+        "nombre": "Ministerio de Cultura y Deportes",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/museo-del-ferrocarril/",
+        "tipo": "oficial"
       },
       "nota": {
-        "es": "En marzo de 2026 el paseo en locomotora costaba Q75 y era gratis hasta los 4 años.",
-        "en": "In March 2026 the train ride cost Q75, free up to age 4.",
-        "ko": "2026년 3월 기준 기관차 타기는 Q75, 4세까지 무료였어요."
+        "es": "Q1 niños, Q2 adultos. El paseo en locomotora se paga aparte: en marzo de 2026 costaba Q75.",
+        "en": "Q1 kids, Q2 adults. The train ride is extra: it was Q75 in March 2026.",
+        "ko": "어린이 Q1, 어른 Q2. 기관차 타기는 따로 내요. 2026년 3월에는 Q75였어요."
       },
       "fijo": true,
       "ideal": [
@@ -3804,14 +3891,14 @@
       "precio": 0,
       "edad": null,
       "nota": {
-        "es": "Gratis para guatemaltecos con DPI. Extranjeros: Q40.",
-        "en": "Free for Guatemalans with ID. Foreigners: Q40.",
-        "ko": "과테말라 신분증(DPI)이 있으면 무료, 외국인은 Q40."
+        "es": "Con guía a las 9:30, 10, 11, 12, 14, 15 y 16 h. Gratis con DPI; extranjeros, Q40.",
+        "en": "Guided at 9:30, 10, 11, 12, 2, 3 and 4. Free with DPI; foreigners Q40.",
+        "ko": "9:30, 10, 11, 12, 14, 15, 16시에 안내와 함께 봐요. DPI가 있으면 무료, 외국인은 Q40."
       },
       "fuente": {
-        "nombre": "Agencia Ocote",
-        "url": "https://www.agenciaocote.com/blog/2026/03/28/que-museos-puedes-visitar-en-guatemala/",
-        "tipo": "prensa"
+        "nombre": "Ministerio de Cultura y Deportes",
+        "url": "https://culturaguate.gob.gt/palacio-nacional-de-la-cultura/",
+        "tipo": "oficial"
       },
       "verificado": "2026-12-23",
       "peques": false,
@@ -5002,7 +5089,7 @@
           "desde": "2026-12-23",
           "hasta": "2027-12-31",
           "de": "06:00",
-          "a": "16:00",
+          "a": "17:00",
           "salvo": [
             "2026-12-24",
             "2026-12-25",
@@ -5032,16 +5119,16 @@
         10
       ],
       "fuente": {
-        "nombre": "Publinews",
-        "url": "https://www.publinews.gt/turismo/2026/07/24/cinco-parques-ecologicos-para-visitar-este-fin-de-semana-en-guatemala/",
-        "tipo": "prensa"
+        "nombre": "Municipalidad de Guatemala",
+        "url": "https://muniguatealfrente.com/parques-ecologicos-que-transforman/",
+        "tipo": "oficial"
       },
       "figura": "subibaja",
-      "publicado": "2026-07-24",
+      "publicado": "2025-06-19",
       "nota": {
-        "es": "Publinews dice que cierra a las 17:00 y Guatemala.com a las 16:00. Pusimos la hora más temprana.",
-        "en": "Publinews says it closes at 5 pm and Guatemala.com at 4 pm. We show the earlier time.",
-        "ko": "Publinews는 17시, Guatemala.com은 16시에 닫는다고 해요. 이른 시간으로 적었어요."
+        "es": "Llevá tu DPI vigente para entrar.",
+        "en": "Bring your DPI (national ID) to get in.",
+        "ko": "들어갈 때 신분증(DPI)이 필요해요."
       }
     },
     {
@@ -5719,6 +5806,129 @@
       },
       "figura": "medalla",
       "instagram": "https://www.instagram.com/banguat/"
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "pinares-norte",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Pinares del Norte",
+        "en": "Pinares del Norte park",
+        "ko": "피나레스 델 노르테 공원"
+      },
+      "gancho": {
+        "es": "Caminar bajo los pinos",
+        "en": "Walk under the pines",
+        "ko": "소나무 아래 걷기"
+      },
+      "lugar": "Parque Ecológico Pinares del Norte, 6a. calle 64-68",
+      "zona": "Zona 18",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "06:00",
+          "a": "18:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "Municipalidad de Guatemala",
+        "url": "https://muniguatealfrente.com/parques-ecologicos-que-transforman/",
+        "tipo": "oficial"
+      },
+      "figura": "pino",
+      "publicado": "2025-06-19",
+      "nota": {
+        "es": "Llevá tu DPI vigente para entrar.",
+        "en": "Bring your DPI (national ID) to get in.",
+        "ko": "들어갈 때 신분증(DPI)이 필요해요."
+      }
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "sakerty",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque Sakerty",
+        "en": "Sakerty park",
+        "ko": "사케르티 공원"
+      },
+      "gancho": {
+        "es": "Juegos de madera y lazos",
+        "en": "Wooden games and ropes",
+        "ko": "나무 놀이터와 밧줄"
+      },
+      "lugar": "Parque Ecológico Sakerty II, 35 calle C",
+      "zona": "Zona 7",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "06:00",
+          "a": "18:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "Municipalidad de Guatemala",
+        "url": "https://muniguatealfrente.com/parques-ecologicos-que-transforman/",
+        "tipo": "oficial"
+      },
+      "figura": "picnic",
+      "publicado": "2025-06-19"
     }
   ]
 }

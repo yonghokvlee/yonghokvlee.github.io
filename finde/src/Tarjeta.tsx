@@ -28,7 +28,7 @@ export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, f
   const mensaje = `${e.titulo[i]}\n${nombreDia(fecha, i)}, ${fechaCorta(fecha, i)}, ${hora}\n${e.lugar}, ${e.zona}\n${precio}\n${e.fuente.url}\n${t.visto}`;
   const datos = [e.edad ? `${e.edad[0]}–${e.edad[1]} ${t.anios}` : t.edadNo, `${t.fuente}: ${e.fuente.nombre}`, `${t.revisado} ${fechaCorta(e.verificado, i)}`];
   const reloj = <View style={s.hora}>
-    {p.de ? <><T maxFontSizeMultiplier={1.15} style={hero ? s.deHero : s.de}>{p.de}</T>{p.a ? <T maxFontSizeMultiplier={1.15} style={{ fontSize: 14, lineHeight: 18, color: suave }}>{t.a} {p.a}</T> : null}</> : <T style={{ fontSize: 14, lineHeight: 18, color: suave }}>{t.sinHora}</T>}
+    {p.de ? <><T maxFontSizeMultiplier={1.15} style={hero ? s.deHero : s.de}>{p.de}</T>{p.a ? <T maxFontSizeMultiplier={1.3} style={{ fontSize: 14, lineHeight: 18, color: suave }}>{t.a} {p.a}</T> : null}</> : <T style={{ fontSize: 14, lineHeight: 18, color: suave }}>{t.sinHora}</T>}
   </View>;
   return <View style={hero ? s.hero : s.renglon} testID={`${numero ? 'pick' : 'evento'}-${e.id}`}>
     <Pressable testID={`abrir-${e.id}`} accessibilityRole="button" aria-expanded={abierta} accessibilityState={{ expanded: abierta }} onPress={() => setAbierta(!abierta)} style={[{ flexDirection: 'column-reverse' }, hero ? { paddingRight: mini ? 100 : chica ? 88 : 122, minHeight: chica ? 0 : 142, justifyContent: 'flex-end' } : { marginLeft: margen }]}>

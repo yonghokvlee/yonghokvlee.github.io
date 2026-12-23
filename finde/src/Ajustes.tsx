@@ -1,6 +1,7 @@
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Boton, Ficha, T } from './base';
+import { abrir, Boton, Ficha, T } from './base';
+import { PRIVACIDAD_URL } from './config';
 import type { Prefs } from './datos';
 import { ZONAS } from './elegir';
 import { C, F } from './tema';
@@ -24,6 +25,7 @@ export function Ajustes({ visible, cerrar, prefs, cambiar, t }: { visible: boole
         <View style={s.f}><Ficha texto={t.noSiesta} activa={!prefs.siesta} onPress={() => cambiar({ siesta: null })} />{SIESTAS.map((x) => <Ficha key={x} testID={`siesta-${x}`} texto={textoSiesta(x)} activa={prefs.siesta === x} onPress={() => cambiar({ siesta: x })} />)}</View>
         <T style={{ color: C.gris, fontSize: 14, marginTop: 14 }}>{t.privado}</T>
         <T style={{ color: C.gris, fontSize: 14, marginTop: 8 }}>{t.creditos}</T>
+        <Boton testID="privacidad" texto={t.privacidad} onPress={() => abrir(PRIVACIDAD_URL)} />
       </ScrollView>
       <Boton testID="cerrar-ajustes" fuerte texto={t.listo} onPress={cerrar} />
     </View>

@@ -9,7 +9,7 @@ import { Ajustes, IDIOMAS, textoEdad } from './src/Ajustes';
 import { Boton, Ficha, T } from './src/base';
 import { useAgenda, usePrefs } from './src/datos';
 import { Inicio3, Reto, Trivia } from './src/Diario';
-import { elegir, evaluar, otroDia, semana, sorpresaDe, type Contexto, type Plan } from './src/elegir';
+import { elegir, evaluar, MEMORIA, otroDia, semana, sorpresaDe, type Contexto, type Plan } from './src/elegir';
 import { anunciosDe, hoyGuate, periodoEn, proxima, sumar } from './src/logica';
 import { Espacio } from './src/Patrocinio';
 import { Semana } from './src/Semana';
@@ -47,11 +47,11 @@ function Inicio() {
     const mas = agenda.eventos.map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && !van.has(x.evento.id)).sort((a, b) => b.puntos - a.puntos);
     return { tres, mas, sorpresa: sorpresaDe(agenda.eventos, pagados ? { ...c, gratis: false } : c, tres), otro: tres.length < 3 ? otroDia(agenda.eventos, c) : null, pagados: pagados && tres.length > 0 };
   }, [prefs, agenda, fecha, hoy, ahora, lluvia]);
-  // Anota lo que salió hoy, y guarda tres días, para que mañana aparezca algo distinto.
+  // Anota lo que salió hoy, y lo guarda un mes, para que mañana aparezca algo distinto.
   useEffect(() => {
     if (!prefs || fecha !== base) return;
     const ya = prefs.vistos[fecha] ?? [], faltan = tres.map((x) => x.evento.id).filter((id) => !ya.includes(id));
-    if (faltan.length) cambiar({ vistos: { ...Object.fromEntries(Object.entries(prefs.vistos).filter(([d]) => d >= sumar(hoy, -3))), [fecha]: [...ya, ...faltan] } });
+    if (faltan.length) cambiar({ vistos: { ...Object.fromEntries(Object.entries(prefs.vistos).filter(([d]) => d >= sumar(hoy, -MEMORIA))), [fecha]: [...ya, ...faltan] } });
   }, [tres, fecha, base, hoy, prefs]);
   // «Atrás» en Android regresa a los planes de hoy antes de cerrar la app.
   useEffect(() => {
@@ -79,9 +79,9 @@ function Inicio() {
   const cuando = fecha === hoy ? '' : ` ${i === 'es' ? nombreDia(fecha, i).toLowerCase() : nombreDia(fecha, i)}`;
   return <View style={{ flex: 1, backgroundColor: C.blanco }} testID="listo">
     <StatusBar style="light" />
-    <View testID="cabeza" style={[s.cabeza, { paddingTop: m.top, backgroundColor: fondo }]}><View style={[s.ancho, s.fila]}>
+    <View testID="cabeza" style={[s.cabeza, { paddingTop: m.top, backgroundColor: fondo }]}><View style={[s.ancho, s.fila, { flexWrap: 'wrap' }]}>
       <T role="heading" numberOfLines={1} maxFontSizeMultiplier={1} style={s.marca}>Finde Peque</T>
-      <View style={{ flexDirection: 'row' }}>{(['es', 'en', 'ko'] as const).map((x) => <Pressable key={x} testID={`idioma-${x}`} accessibilityRole="button" accessibilityLabel={IDIOMAS[x]} accessibilityState={{ selected: x === i }} aria-pressed={x === i} onPress={() => cambiar({ idioma: x })} style={s.idioma}><T maxFontSizeMultiplier={1} style={{ fontSize: 14, color: C.blanco, textDecorationLine: x === i ? 'underline' : 'none', fontFamily: x === i ? F.fuerte : F.texto }}>{IDIOMAS[x]}</T></Pressable>)}</View>
+      <View style={{ flexDirection: 'row' }}>{(['es', 'en', 'ko'] as const).map((x) => <Pressable key={x} testID={`idioma-${x}`} accessibilityRole="button" accessibilityLabel={IDIOMAS[x]} accessibilityState={{ selected: x === i }} aria-pressed={x === i} onPress={() => cambiar({ idioma: x })} style={s.idioma}><T maxFontSizeMultiplier={1.3} style={{ fontSize: 14, color: C.blanco, textDecorationLine: x === i ? 'underline' : 'none', fontFamily: x === i ? F.fuerte : F.texto }}>{IDIOMAS[x]}</T></Pressable>)}</View>
     </View></View>
     <ScrollView key={vista} contentContainerStyle={{ paddingBottom: 28, alignItems: 'center' }}><View style={[s.ancho, { paddingHorizontal: 16 }]}>
       {vista === 'guardados' ? <View>
@@ -135,7 +135,7 @@ function Inicio() {
       </View>}
     </View></ScrollView>
     <View testID="barra" style={[s.barra, { paddingBottom: m.bottom }]}>
-      {([['hoy', t.hoy], ['casa', t.enCasa], ['guardados', t.guardados]] as [Vista, string][]).map(([v, n]) => <Pressable key={v} testID={v === 'guardados' ? v : `ver-${v}`} accessibilityRole="tab" accessibilityState={{ selected: v === vista }} aria-selected={v === vista} onPress={() => ir(v)} style={[s.pestana, v === vista && { borderTopColor: C.rosa }]}><T numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ fontSize: 16, fontFamily: v === vista ? F.fuerte : F.texto, color: v === vista ? C.tinta : C.gris }}>{n}</T></Pressable>)}
+      {([['hoy', t.hoy], ['casa', t.enCasa], ['guardados', t.guardados]] as [Vista, string][]).map(([v, n]) => <Pressable key={v} testID={v === 'guardados' ? v : `ver-${v}`} accessibilityRole="tab" accessibilityState={{ selected: v === vista }} aria-selected={v === vista} onPress={() => ir(v)} style={[s.pestana, v === vista && { borderTopColor: C.rosa }]}><T numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontSize: 16, fontFamily: v === vista ? F.fuerte : F.texto, color: v === vista ? C.tinta : C.gris }}>{n}</T></Pressable>)}
     </View>
     <Sorteo fondo={fondo} sorpresa={sorpresa} planes={tres} visible={sorteo} cerrar={() => setSorteo(false)} i={i} t={t} />
     <Ajustes visible={ajustes} cerrar={() => setAjustes(false)} prefs={prefs} cambiar={cambiar} t={t} />
