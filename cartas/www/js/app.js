@@ -33,7 +33,7 @@ const fotos = new Map();
 const foto = (k, alto = 0) => { const c = k + '|' + alto; if (!fotos.has(c)) fotos.set(c, URL.createObjectURL(new Blob([figura(k, alto)], { type: 'image/svg+xml' }))); return fotos.get(c); };
 const dib = (k, alto = 0, cl = '') => { const [, [, , w, a]] = gente[k]; return `<img class="${cl}" src="${foto(k, alto)}" alt="" draggable="false" ${alto ? `width="100" height="${100 * alto}"` : `width="${w}" height="${a}"`}>`; };
 // Cada test tiene su color plano, y lo lleva de la portada a la imagen que se manda.
-const COLORES = ['#FFC02E', '#8FC1FF', '#FF7A59', '#6CCB9F'], color = id => COLORES[(id === 'chapin' ? 18 : M.ORDEN.indexOf(id)) % 4], pinta = id => `style="--c:${color(id)}"`;
+const COLORES = ['#FF7A59', '#8FC1FF', '#FFC02E', '#6CCB9F'], color = id => COLORES[(id === 'chapin' ? 18 : M.ORDEN.indexOf(id)) % 4], pinta = id => `style="--c:${color(id)}"`;
 const PORTADA = { tarde: 'tarde0', familia: 'familia3', toxico: 'toxico0', amor: 'amor0', vida: 'vida3', espantos: 'espantos4', boda: 'boda5', pisto: 'pisto4', buenagente: 'buenagente5', dicen: 'dicen3', ex: 'ex0', senora: 'senora0' };
 const DELDIA = Object.keys(gente).filter(k => /^\D+[0-5]$/.test(k) && M.TESTS.includes(k.slice(0, -1)));
 const elDe = s => DELDIA[M.semilla(s) % DELDIA.length];
@@ -230,13 +230,16 @@ async function lamina() {
   g.fillStyle = color(t.id); g.fillRect(0, 0, W, H); g.fillStyle = g.strokeStyle = TINTA; g.textAlign = 'center'; g.lineCap = 'round';
   const texto = (s, y, tam, ancho, peso, fam, max = 3) => { let l; for (; ; tam -= 4) { g.font = `${peso} ${tam}px ${fam}`; l = []; let a = ''; for (const p of s.split(' ')) { if (a && g.measureText(a + ' ' + p).width > ancho) { l.push(a); a = p; } else a = a ? a + ' ' + p : p; } l.push(a); if ((l.length <= max && l.every(x => g.measureText(x).width <= ancho)) || tam < 30) break; } const w = Math.max(...l.map(x => g.measureText(x).width)); l.forEach((x, i) => g.fillText(x, W / 2, y + (i + .8) * tam * 1.08)); return { y: y + l.length * tam * 1.08, w, tam, n: l.length }; };
   const n = t.tipo === 'tabla' ? M.nivel(z.m.length) : 0, quien = t.tipo === 'test' ? t.id + z.r : t.tipo === 'tabla' ? t.id + n : portada(t.id);
-  const im = new Image(); im.src = foto(quien); await im.decode(); const [, [, , iw, ih]] = gente[quien], az = t.tipo === 'azar', alto = az ? 330 : 600, e = Math.min(alto / ih, 820 / iw);
+  const im = new Image(); im.src = foto(quien); await im.decode(); const [, [, , iw, ih]] = gente[quien], az = t.tipo === 'azar', alto = az ? 330 : 560, e = Math.min(alto / ih, 820 / iw);
   let y = texto(t.t, 56, 44, 940, 600, fb, 2).y + 20; g.drawImage(im, W / 2 - iw * e / 2, y + alto - ih * e, iw * e, ih * e); y += alto;
   g.lineWidth = 7; g.beginPath(); g.moveTo(90, y); g.quadraticCurveTo(W / 2, y + 8, W - 90, y - 3); g.stroke(); y += 50;
   if (az) { y = texto(z.n.join(' + '), y, 84, 940, ko ? 400 : 700, ff, 1).y + 26; for (const x of M.sorteo(t, z.n, z.f)) { if (x.p == null) y = texto(x.n, y, 32, 940, 600, fb, 1).y; y = texto(x.p != null ? `${x.p}%  ${x.x}` : x.x, y, 48, 960, 800, fb, 2).y + 24; } }
-  else { const a = texto(t.tipo === 'test' ? t.r[z.r].n : t.n[n].n, y + 24, 104, 800, ko ? 400 : 700, ff, 2), cy = (y + 24 + a.y) / 2 + 4, rx = Math.min(505, a.w / 2 + 62), ry = (a.y - y - 24) / 2 + 34;
-    g.lineWidth = 8; g.beginPath(); for (let i = 0; i <= 74; i++) { const q = -2.2 + i * .185, d = 1 + (r() - .5) * .012 + i * .0009, X0 = W / 2 + Math.cos(q) * rx * Math.min(d, 1.03), Y0 = cy + Math.sin(q) * ry * d; i ? g.lineTo(X0, Y0) : g.moveTo(X0, Y0); } g.lineJoin = 'round'; g.stroke();
-    const d = texto(t.tipo === 'test' ? `“${sinq(t.r[z.r].dice)}”` : t.n[n].x, a.y + 60, 46, 900, 600, fb, 3); if (t.tipo === 'test' && d.y < 1130) texto(t.r[z.r].h[0], d.y + 14, 40, 880, 400, fb, 2); }
+  else { const a = texto(t.tipo === 'test' ? t.r[z.r].n : t.n[n].n, y + 24, 104, 800, ko ? 400 : 700, ff, 2), cy = (y + 24 + a.y) / 2 + 4, rx = Math.min(505, a.w * .6 + 34), ry = (a.y - y - 24) * .72 + 8;
+    g.lineWidth = 8; g.lineJoin = 'round'; g.beginPath();
+    if (a.n > 1) { g.moveTo(W / 2 - a.w / 2, a.y + 14); g.quadraticCurveTo(W / 2, a.y + 4, W / 2 + a.w / 2, a.y + 10); g.quadraticCurveTo(W / 2 + 40, a.y + 20, W / 2 - a.w / 3, a.y + 30); }
+    else for (let i = 0; i <= 150; i++) { const q = -2.2 + i * .0925, d = 1 + Math.sin(q * 1.5) * .012 + i * .0004, X0 = W / 2 + Math.cos(q) * rx * d, Y0 = cy + Math.sin(q) * ry * d; i ? g.lineTo(X0, Y0) : g.moveTo(X0, Y0); }
+    g.stroke();
+    const d = texto(t.tipo === 'test' ? `“${sinq(t.r[z.r].dice)}”` : t.n[n].x, a.y + 60, 46, 900, 600, fb, 3); if (t.tipo === 'test' && d.y < 1170) texto(t.r[z.r].h[0], d.y + 14, 40, 880, 400, fb, 2); }
   texto(X.app, 1262, 46, 900, ko ? 400 : 700, ff, 1); return k.toDataURL('image/png');
 }
 $.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && A[b.dataset.a]) A[b.dataset.a](b.dataset.i, b); });
