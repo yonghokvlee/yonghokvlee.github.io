@@ -29,11 +29,11 @@ const uno = async (x, n) => {
   await p.evaluate((g) => { const k = 'galon:prefs', v = JSON.parse(localStorage.getItem(k) ?? '{}'); localStorage.setItem(k, JSON.stringify({ ...v, tanque: g })); }, x.tanque);
   await abrir(); corta.push(...await cortados());
   const sobra = await p.evaluate(() => { const b = document.querySelector("[data-testid=t-0]").getBoundingClientRect(); return Math.round(b.bottom - innerHeight); }); const teclado = await entera('t-0'), cambio = await entera('semana-cambio') && await entera('semana-tanque');
-  if (n < 24) await p.screenshot({ path: `pruebas/${String(n + 1).padStart(2, '0')}-inicio.png` });
+  if (PERFILES === TITULARES) await p.screenshot({ path: `pruebas/${String(n + 1).padStart(2, '0')}-inicio.png` });
   toques = 0; await marcar(); const vuelta = toques; await p.waitForTimeout(50);
   const nivel = await p.evaluate(() => document.querySelector('[data-testid^="nivel-"],[data-testid=raro]')?.dataset.testid.replace('nivel-', ''));
   const respuesta = await entera('respuesta') && await entera('tanque'), justo = await entera('justo'), otro = await entera('otro'); corta.push(...await cortados());
-  if (n < 24) await p.screenshot({ path: `pruebas/${String(n + 1).padStart(2, '0')}-respuesta.png` });
+  if (PERFILES === TITULARES) await p.screenshot({ path: `pruebas/${String(n + 1).padStart(2, '0')}-respuesta.png` });
   // La frase no puede contradecir al veredicto, ni llamar oficial a un número estimado
   const frase = await p.evaluate(() => document.querySelector('[data-testid=tanque]')?.textContent ?? ''), cuerpo = await p.evaluate(() => document.body.innerText);
   const contradice = (nivel === 'bueno' && /de más|extra|더 내요/.test(frase)) || (/caro|algo/.test(nivel ?? '') && !/de más|extra|더 내요/.test(frase)) || /Referencia oficial|Official reference|공식 기준 가격/.test(cuerpo);

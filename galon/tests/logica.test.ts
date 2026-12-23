@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { buscar, dias, leerDatos, raro, semana, veredicto, type Datos } from '../src/logica.ts';
+import { anual, buscar, dias, leerDatos, raro, semana, veredicto, type Datos } from '../src/logica.ts';
 
 const real: Datos = JSON.parse(readFileSync(new URL('../datos/precios.json', import.meta.url), 'utf8'));
 const copia = (): any => structuredClone(real);
@@ -37,6 +37,11 @@ test('cambio semanal; menos de cinco centavos cuenta como igual', () => {
   const d = fijo(); assert.equal(semana(d, 'Guatemala', 0).cambio, -0.5);
   d.capital['2026-01-19'] = [28.46, 26.5, 34]; assert.equal(semana(d, 'Guatemala', 0).cambio, 0);
   assert.equal(semana(d, 'Petén', 0).cambio, 0); // un solo informe: no inventa un cambio
+});
+test('cambio de un mes y monto del año', () => {
+  const d = fijo(); assert.equal(semana(d, 'Guatemala', 0).mes, 0); // sin dato de hace cuatro semanas no dice nada
+  d.capital['2025-12-15'] = [30, 27, 35]; assert.equal(semana(d, 'Guatemala', 0).mes, -1.5);
+  assert.equal(anual(-13.32), 'Q690'); assert.equal(anual(50), 'Q2,600');
 });
 test('servicio completo sin promedio publicado', () => {
   const d = fijo(); d.departamentos['2026-01-12'].Guatemala.c = [null, null, null];

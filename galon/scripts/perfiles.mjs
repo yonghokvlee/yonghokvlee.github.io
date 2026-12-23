@@ -1,4 +1,4 @@
-// 24 personas simuladas. Precio = lo que ven en la bomba; espera = lo que una persona informada concluiría.
+// 36 personas simuladas. Precio = lo que ven en la bomba; espera = lo que una persona informada concluiría.
 // [quién, idioma, depto, municipio, combustible, servicio, tanque, precio, espera, ancho, alto, letra]
 const P = [
   ['Taxista, capital', 'es', 'Guatemala', 'Guatemala', 1, 'a', 11, 25.99, ['bueno', 'normal'], 360, 740, 1],
@@ -25,6 +25,18 @@ const P = [
   ['Gerente coreano', 'ko', 'Guatemala', 'Villa Nueva', 0, 'c', 15, 29.5, ['bueno', 'normal'], 390, 844, 1],
   ['Técnica coreana', 'ko', 'Sacatepéquez', 'San Lucas Sacatepéquez', 2, 'c', 18, 36.5, ['caro'], 360, 740, 1.3],
   ['Familia coreana', 'ko', 'Escuintla', 'San José', 1, 'a', 14, 26.0, ['bueno', 'normal'], 360, 640, 1, 'puerto san jose'],
+  ['Pescador con lancha', 'es', 'Izabal', 'Livingston', 0, 'c', 6, 31.9, ['caro'], 360, 640, 1],
+  ['Chofer de bus', 'es', 'Quetzaltenango', 'Coatepeque', 2, 'a', 50, 33.3, ['bueno', 'normal'], 360, 740, 1],
+  ['Mujer que recién maneja', 'es', 'Guatemala', 'Mixco', 0, 'c', 11, 29.51, ['bueno', 'normal'], 390, 844, 1],
+  ['Albañil en moto', 'es', 'Chimaltenango', 'Tecpán Guatemala', 1, 'a', 3, 27.5, ['caro'], 320, 640, 1],
+  ['Pastor evangélico', 'es', 'Jalapa', 'Jalapa', 1, 'c', 13, 27.0, ['bueno', 'normal'], 360, 740, 1.3],
+  ['Dueña de tortillería', 'es', 'Retalhuleu', 'Retalhuleu', 0, 'a', 10, 28.6, ['bueno', 'normal'], 360, 640, 1, 'reu'],
+  ['Mensajero en moto', 'es', 'Guatemala', 'Guatemala', 0, 'a', 3, 28.84, ['algo', 'normal'], 360, 640, 1],
+  ['Agricultor de melón', 'es', 'Zacapa', 'Estanzuela', 2, 'a', 22, 38.9, ['caro'], 412, 915, 1],
+  ['Recién llegado a la app, poca vista', 'es', 'San Marcos', 'Malacatán', 1, 'a', 12, 29.4, ['caro'], 360, 740, 1.3],
+  ['Repartidora de comida', 'es', 'Guatemala', 'Villa Nueva', 1, 'a', 3, 25.99, ['bueno', 'normal'], 360, 740, 1],
+  ['Turista en carro rentado', 'en', 'Petén', 'San Benito', 0, 'c', 13, 32.5, ['caro'], 390, 844, 1],
+  ['Supervisor coreano de planta', 'ko', 'Guatemala', 'Amatitlán', 2, 'c', 18, 34.2, ['bueno', 'normal'], 412, 915, 1],
 ];
 export const PERFILES = P.map(([quien, idioma, dep, mun, comb, servicio, tanque, precio, espera, an, al, letra, busca]) => ({ quien, idioma, dep, mun, comb, servicio, tanque, precio, espera, an, al, letra, busca }));
 

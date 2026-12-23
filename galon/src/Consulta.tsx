@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Pressable, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Boton, Ficha, T } from './base';
-import { conOtroServicio, fecha, frescura, movida, q, raro, veredicto, type Datos } from './logica';
-import type { Prefs } from './datos';
+import { anual, conOtroServicio, fecha, frescura, movida, q, raro, veredicto, type Datos } from './logica';
+import { AUTOS, type Prefs } from './datos';
 import { C, F, NIVEL } from './tema';
 import type { Textos } from './textos';
 
@@ -35,6 +35,7 @@ export function Consulta({ d, p, t, cambiar, elegirLugar }: { d: Datos; p: Prefs
       : !p.elegido ? <View testID="primera" style={{ gap: 10 }}>
         <T style={{ fontFamily: F.fuerte }}>{t.primera}</T>
         <Pressable testID="confirmar-lugar" accessibilityRole="button" onPress={elegirLugar} style={s.lugar}><T style={s.lugarT}>{p.mun}</T><T style={{ color: C.verde, fontFamily: F.fuerte, textDecorationLine: 'underline' }}>{t.otroLugar}</T></Pressable>
+        <View style={s.fila}>{AUTOS.map(([k, gal]) => <Ficha key={k} testID={`auto-${k}`} texto={t.autos[k]} activa={p.tanque === gal} onPress={() => cambiar({ tanque: gal })} />)}</View>
         <View style={s.fila}>
           <Boton testID="primera-a" fuerte texto={t.auto} onPress={() => cambiar({ servicio: 'a', elegido: true })} />
           <Boton testID="primera-c" fuerte texto={t.completo} onPress={() => cambiar({ servicio: 'c', elegido: true })} />
@@ -50,6 +51,7 @@ export function Consulta({ d, p, t, cambiar, elegirLugar }: { d: Datos; p: Prefs
           <View style={{ flex: 1 }}>
             <T testID="respuesta" style={[s.nivel, { color: NIVEL[v.nivel].texto }]}>{t.nivel[v.nivel]}</T>
             <T testID="tanque" style={{ color: NIVEL[v.nivel].texto }}>{v.nivel === 'normal' ? t.parecido : v.dif > 0.1 ? t.mas(q(v.dif * p.tanque)) : v.dif > -0.1 ? t.igual : t.menos(q(v.dif * p.tanque))}</T>
+            {v.nivel !== 'normal' && Math.abs(v.dif) > 0.1 && <T testID="anual" style={{ fontSize: 16, lineHeight: 20, color: NIVEL[v.nivel].texto }}>{t.anual(anual(v.dif * p.tanque))}</T>}
           </View>
         </View>
         {otro && <Pressable testID="otra-forma" accessibilityRole="button" onPress={() => cambiar({ servicio: p.servicio === 'a' ? 'c' : 'a' })} style={s.otra}><T style={s.otraT}>{p.servicio === 'a' ? t.siAtienden(t.nivel[otro]) : t.siSolo(t.nivel[otro])}</T></Pressable>}

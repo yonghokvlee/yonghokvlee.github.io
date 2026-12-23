@@ -13,7 +13,7 @@ export function Semana({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
       <T testID="semana-cambio" style={s.cambio}>{viejo ? t.sinNuevo : !x ? t.sigue : `${x > 0 ? '▲' : '▼'} ${x > 0 ? t.sube : t.baja} ${q(x)}`}</T>
       <T testID="semana-precio" style={s.precio}>{q(w.precio)}</T>
     </View>
-    <T testID="semana-tanque" style={s.linea}>{viejo ? t.viejoAviso(n) : !x ? t.llenoIgual : t.lleno(q(x * p.tanque), x > 0)}</T>
+    <T testID="semana-tanque" style={s.linea}>{viejo ? t.viejoAviso(n) : !x ? (w.mes ? t.mes(q(w.mes * p.tanque), w.mes > 0) : t.llenoIgual) : t.lleno(q(x * p.tanque), x > 0)}</T>
     <T testID="semana-fecha" style={s.linea}>{t.promedio(p.dep)}, {fecha(w.fecha, p.idioma)}</T>
   </View>;
 }

@@ -37,14 +37,15 @@ function movido(d: Datos, desde: string, c: Comb) {
   return base ? d.capital[ultima(d.capital)][c] - d.capital[base][c] : 0;
 }
 
-export type Semana = { precio: number; cambio: number; fecha: string };
-/** Promedio más reciente en autoservicio y su cambio contra el informe anterior. Menos de 5 centavos no se nota al pagar: cuenta como igual. */
+export type Semana = { precio: number; cambio: number; mes: number; fecha: string };
+/** Promedio más reciente en autoservicio y su cambio contra el informe anterior y contra cuatro semanas antes. Menos de 5 centavos no se nota al pagar: cuenta como igual. */
 export function semana(d: Datos, dep: string, c: Comb): Semana {
   const serie = dep === 'Guatemala'
     ? Object.keys(d.capital).sort().map((f) => ({ f, v: d.capital[f][c] }))
     : Object.keys(d.departamentos).sort().map((f) => ({ f, v: d.departamentos[f][dep].a[c] }));
   const u = serie.at(-1)!, cambio = r2(u.v - (serie.at(-2) ?? u).v);
-  return { precio: u.v, cambio: Math.abs(cambio) < 0.05 ? 0 : cambio, fecha: u.f };
+  const hace = Date.parse(u.f) - 28 * 864e5, m = serie.filter((x) => Math.abs(Date.parse(x.f) - hace) <= 4 * 864e5).at(-1), mes = m ? r2(u.v - m.v) : 0;
+  return { precio: u.v, cambio: Math.abs(cambio) < 0.05 ? 0 : cambio, mes: Math.abs(mes) < 0.05 ? 0 : mes, fecha: u.f };
 }
 
 export type Nivel = 'bueno' | 'normal' | 'algo' | 'caro';
@@ -70,6 +71,8 @@ export function conOtroServicio(d: Datos, l: Lugar, c: Comb, s: Servicio, precio
 export const raro = (v: Veredicto, precio: number) => Math.abs(precio / v.justo - 1) > 0.35;
 
 export const q = (n: number) => `Q${Math.abs(n).toFixed(2)}`;
+/** Monto de un año llenando una vez por semana, redondeado: es una idea del tamaño, no una cuenta exacta. */
+export const anual = (porTanque: number) => `Q${(Math.round((Math.abs(porTanque) * 52) / 10) * 10).toLocaleString('en-US')}`;
 const MES = { es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
 export function fecha(f: string, i: Idioma) {
   const [, m, d] = f.split('-').map(Number);

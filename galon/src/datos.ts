@@ -10,6 +10,8 @@ const K_DATOS = 'galon:datos', K_PREFS = 'galon:prefs';
 export type Prefs = Lugar & { idioma: Idioma; comb: Comb; servicio: Servicio; tanque: number; elegido: boolean };
 const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, elegido: false };
 export const TANQUE = { min: 1, max: 60 };
+/** Tamaños aproximados para empezar; se ajustan galón por galón en la pantalla del lugar. */
+export const AUTOS = [['moto', 3], ['carro', 12], ['pickup', 18]] as const;
 const base = leerDatos(incluidos)!;
 const json = async (k: string) => { try { return JSON.parse((await AsyncStorage.getItem(k)) ?? 'null'); } catch { return null; } };
 

@@ -47,6 +47,7 @@ async function uno(g) {
   const id = (x) => p.locator(`[data-testid="${x}"]`), hay = async (x) => (await id(x).count()) > 0; let toques = 0; const causas = [];
   const tocar = async (x) => { await id(x).scrollIntoViewIfNeeded(); const b = await id(x).boundingBox(), [, gx, gy] = suerte(); toques++; await p.mouse.click(b.x + b.width / 2 + gx * g.dedo, b.y + b.height / 2 + gy * g.dedo); await p.waitForTimeout(25); };
   const poner = async () => { if (!(await hay('buscar'))) return; await id('buscar').fill(g.mun.slice(0, 6)); await id(`mun-${g.dep}-${g.mun}`).click(); toques += 2; };
+  const monto = (x) => Number((x ?? '').match(/Q([\d.]+)/)?.[1] ?? 0), inicio = monto(await id('semana-tanque').textContent()), palabras = () => p.evaluate(() => document.querySelector('[data-testid=listo]').innerText.split(/\s+/).filter((w) => /[a-záéíóúñ가-힣]{2}/i.test(w)).length), leidas = Math.min(40, await palabras());
   let lugarBien = !g.prov && g.mun === 'Guatemala', servBien = g.serv === 'a';
   if (!lugarBien && suerte()[0] < g.lugar) { await tocar('abrir-lugar'); await poner(); }
   if (g.comb) for (let n = 0; n < 3 && (await id(`comb-${g.comb}`).getAttribute('aria-pressed')) !== 'true'; n++) await tocar(`comb-${g.comb}`);
@@ -60,6 +61,7 @@ async function uno(g) {
     if (await hay('primera')) {
       const lugarYa = (await p.evaluate(() => JSON.parse(localStorage.getItem('galon:prefs') ?? '{}').dep ?? 'Guatemala')) === g.dep;
       if (!lugarYa && suerte()[0] > (1 - g.lugar) * 0.3) { await tocar('confirmar-lugar'); await poner(); }
+      const vid = g.tanque <= 5 ? 'moto' : g.tanque >= 17 ? 'pickup' : 'carro'; if (await hay(`auto-${vid}`) && suerte()[0] < 0.6 + 0.4 * g.lugar) await tocar(`auto-${vid}`);
       const yerra = suerte()[0] < (1 - g.servicio) * 0.3; for (let n = 0; n < 3 && (await hay('primera')); n++) await tocar(`primera-${(g.serv === 'c') !== yerra ? 'c' : 'a'}`);
     }
     const v = (await hay('visor')) ? (await id('visor').textContent()).replace(/[Q.\-–]/g, '') : '', bien = v === tx;
@@ -74,15 +76,19 @@ async function uno(g) {
   }
   const pr = await p.evaluate(() => JSON.parse(localStorage.getItem('galon:prefs') ?? '{}'));
   if ((pr.dep ?? 'Guatemala') !== g.dep) causas.push('otro departamento'); if ((pr.servicio ?? 'a') !== g.serv) causas.push('servicio equivocado'); if ((pr.comb ?? 0) !== g.comb) causas.push('otro combustible');
+  const razon = (pr.tanque ?? 12) / g.tanque, tanqueMal = razon > 1.5 || razon < 0.66;
   const aviso = await hay('aviso'), dist = fin === 'no se' ? 5 : fin ? Math.abs(ORDEN.indexOf(fin) - ORDEN.indexOf(cierto)) : 9; if (dist > 1 && fin && !causas.length) causas.push(g.atraso ? `sin internet ${g.atraso} días` : 'el dato nuevo no había salido'); if (!fin) causas.push(corto ? 'marcó tres cifras y no pasó nada' : 'sin respuesta');
   if (dist > 1 && process.env.FOTOS) await p.screenshot({ path: `pruebas/dificil-${g.i}.png` });
-  await c.close(); return { ...g, az: 0, precio, cierto, fin, dist, aviso, toques, causas };
+  // Tiempo estimado: 1.3 s por toque y 4 palabras por segundo. Momento ajá: una cifra propia (su tanque, bien configurado) de Q5 o más, o el total del año
+  const final = fin && fin !== 'no se' ? await p.evaluate(() => [document.querySelector('[data-testid=tanque]')?.textContent, document.querySelector('[data-testid=anual]')?.textContent].join(' ')) : '';
+  const segundos = toques * 1.3 + leidas / 4 + 3, segundosVuelta = 4 * 1.3 + 3, aja = !tanqueMal && dist <= 1 && Math.max(inicio, ...[...final.matchAll(/Q([\d.,]+)/g)].map((m) => Number(m[1].replace(',', '')))) >= 5;
+  await c.close(); return { segundos, aja, ajaInicio: inicio >= 5, ...g, az: 0, precio, cierto, fin, dist, aviso, toques, tanqueMal, causas };
 }
 let i = 0; await Promise.all(Array.from({ length: 6 }, async () => { while (i < gente.length) { const g = gente[i++]; out.push(await uno(g).catch((e) => ({ ...g, az: 0, dist: 9, causas: ['error: ' + e.message.split('\n')[0]] }))); } }));
 await nav.close(); srv.cerrar();
 // 100 = todos terminan con una conclusión correcta (a lo sumo un nivel de diferencia). Un error con aviso visible, o reconocer que no se sabe, cuenta la mitad.
 const vale = (o) => (o.dist <= 1 ? 1 : o.fin === 'no se' || (o.fin && o.aviso) ? 0.5 : 0), pct = (a) => (100 * a.reduce((x, o) => x + vale(o), 0) / a.length).toFixed(1);
-console.log(`DIFÍCIL ${pct(out)} / 100 (${N} personas, semilla ${process.argv[2] ?? 7}) | nivel exacto ${(100 * out.filter((o) => o.dist === 0).length / N).toFixed(0)}% | error dicho con seguridad ${(100 * out.filter((o) => o.dist > 1 && o.fin && o.fin !== 'no se' && !o.aviso).length / N).toFixed(1)}% | toques medianos ${out.map((o) => o.toques ?? 99).sort((a, b) => a - b)[N >> 1]}`);
+console.log(`DIFÍCIL ${pct(out)} / 100 (${N} personas, semilla ${process.argv[2] ?? 7}) | nivel exacto ${(100 * out.filter((o) => o.dist === 0).length / N).toFixed(0)}% | error dicho con seguridad ${(100 * out.filter((o) => o.dist > 1 && o.fin && o.fin !== 'no se' && !o.aviso).length / N).toFixed(1)}% | monto del tanque muy errado ${(100 * out.filter((o) => o.tanqueMal).length / N).toFixed(0)}% | ajá al abrir ${(100 * out.filter((o) => o.ajaInicio).length / N).toFixed(0)}%, ajá total ${(100 * out.filter((o) => o.aja).length / N).toFixed(0)}% | primera respuesta ${out.map((o) => o.segundos ?? 99).sort((a, b) => a - b)[N >> 1].toFixed(0)} s | toques medianos ${out.map((o) => o.toques ?? 99).sort((a, b) => a - b)[N >> 1]}`);
 for (const t of Object.keys(TIPOS)) { const a = out.filter((o) => o.tipo === t); console.log(`  ${t}: ${pct(a)} (${a.length})`); }
 const cs = {}; for (const o of out.filter((o) => vale(o) < 1)) for (const c of o.causas) cs[c] = (cs[c] ?? 0) + 1; console.log('causas de error:', cs);
 writeFileSync('pruebas/dificil.json', JSON.stringify(out));
