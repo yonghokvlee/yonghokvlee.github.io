@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, PanResponder, Platform, Share, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Animated, PanResponder, Platform, Share, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useHayPremio, verPorPremio } from '../anuncios';
@@ -75,6 +75,16 @@ export function Parrilla({ datos, cambiar, salir, terminada, festejar, ir, modoI
   return <View style={{ flex: 1, backgroundColor: COLOR }} />;
 }
 
+/** Lo que grita Chepe al vaciar: entre más larga la cadena, más se emociona. Son palabras de aquí y no se traducen. */
+const GRITOS = ['', '¡Chilero! ', '¡Nítido! ', '¡Qué chispudo! ', '¡A todo mecate! '];
+const grito = (filas: number, combo: number) => (filas > 1 ? '¡Púchica! ' : GRITOS[Math.min(combo, GRITOS.length) - 1] ?? '');
+/** El letrero del premio, que aparece con un saltito. */
+function Salta({ children }: { children: React.ReactNode }) {
+  const [x] = useState(() => new Animated.Value(1));
+  useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().catch(() => true).then((quieto) => { if (quieto) return; x.setValue(0.6); Animated.spring(x, { toValue: 1, speed: 40, bounciness: 14, useNativeDriver: true }).start(); }); }, []);
+  return <Animated.View style={{ backgroundColor: C.letrero, borderRadius: 14, paddingHorizontal: 18, paddingVertical: 8, transform: [{ scale: x }] }}>{children}</Animated.View>;
+}
+
 function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, premiar }: { premio: boolean; premiar: (v: Viaje) => void; v: Viaje; modo: Modo; record: number; repartir: (g: number[], n: number) => number[] | null; guardar: (v: Viaje) => void; terminar: (v: Viaje) => void; salir: () => void }) {
   const m = useSafeAreaInsets(), { width, height } = useWindowDimensions();
   const lado = Math.floor(Math.min(width - 36, 460, height - m.top - m.bottom - 330) / LADO), chico = Math.min(26, Math.floor((Math.min(width, 496) - 40) / 3 / 5));
@@ -83,7 +93,7 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
   const [lleva, setLleva] = useState<number | null>(null);   // el bulto que va en el dedo
   const [elegido, setElegido] = useState<number | null>(null); // o el que se tocó, para ponerlo con otro toque
   const [sombra, setSombra] = useState<{ x: number; y: number } | null>(null);
-  const [brillo, setBrillo] = useState<{ g: number[]; van: Set<number>; gana: number; filas: number } | null>(null);
+  const [brillo, setBrillo] = useState<{ g: number[]; van: Set<number>; gana: number; grito: string } | null>(null);
   // Atorado, pero Chepe todavía puede cambiar los bultos.
   const atorado = !brillo && acabado(v) && v.cambios > 0;
   // Si la app se cerró justo al perder, al volver se va directo al resultado.
@@ -104,13 +114,13 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
     setElegido(null); setSombra(null);
     if (!r) return;
     guardar(r.v);
-    sonar(r.filas ? 'cabal' : 'tic');
+    sonar(r.filas ? 'cabal' : 'tic', r.v.combo - 1);
     if (parada(r.v.pts) > p) sonar('bocina');
     const seguir = () => { ocupado.current = false; setBrillo(null); if (acabado(r.v) && !r.v.cambios && !puede.current) terminar(r.v); else if (acabado(r.v)) { setPide(!r.v.cambios); sonar('bocina'); } };
     if (!r.filas && !acabado(r.v)) return;
     // Un respiro para ver lo que se vació, o que ya no cabe nada.
     ocupado.current = true;
-    if (r.filas) setBrillo({ g: r.lleno, van: new Set(r.van), gana: r.gana, filas: r.filas });
+    if (r.filas) setBrillo({ g: r.lleno, van: new Set(r.van), gana: r.gana, grito: grito(r.filas, r.v.combo) });
     setTimeout(seguir, r.filas ? (acabado(r.v) ? 900 : 380) : 700);
   };
   /** El lugar libre más cercano, a menos de cuadro y medio. */
@@ -172,7 +182,7 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
             {c && !brillo?.van.has(i) ? <Cuadro color={c} lado={lado - 1} /> : bajo.has(i) && forma !== null ? <Cuadro color={BULTOS[forma].color} lado={lado - 1} claro /> : null}
           </View>)}
           {brillo ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
-            <View style={{ backgroundColor: C.letrero, borderRadius: 14, paddingHorizontal: 18, paddingVertical: 8 }}><T testID="gana" style={{ fontFamily: F.grande, fontSize: 28, lineHeight: 38, color: C.sol }}>{`${brillo.filas > 1 ? '¡Púchica! ' : ''}+${brillo.gana}`}</T></View>
+            <Salta><T testID="gana" style={{ fontFamily: F.grande, fontSize: 28, lineHeight: 38, color: C.sol }}>{`${brillo.grito}+${brillo.gana}`}</T></Salta>
           </View> : null}
         </View>
         {empuje ? <View testID="empuje" style={{ width: '100%', maxWidth: 456, minHeight: chico * 5 + 22, gap: 8 }}>

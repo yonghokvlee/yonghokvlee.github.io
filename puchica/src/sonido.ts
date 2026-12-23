@@ -11,8 +11,8 @@ const listos: Partial<Record<Sonido, AudioPlayer>> = {};
 let activo = true;
 export const activarSonido = (v: boolean) => { activo = v; };
 
-/** El sonido es un adorno: si falla, el juego sigue. */
-export function sonar(s: Sonido) {
+/** El sonido es un adorno: si falla, el juego sigue. `sube` lo toca más agudo: así se oye crecer una cadena. */
+export function sonar(s: Sonido, sube = 0) {
   if (Platform.OS !== 'web') {
     const h = s === 'cabal' || s === 'fin' ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
       : s === 'paso' ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
@@ -22,6 +22,7 @@ export function sonar(s: Sonido) {
   if (!activo) return;
   try {
     const p = (listos[s] ??= createAudioPlayer(FUENTES[s]));
+    if (s === 'cabal') { p.shouldCorrectPitch = false; p.setPlaybackRate(1 + 0.12 * Math.min(6, sube)); }
     Promise.resolve(p.seekTo(0)).catch(() => {});
     p.play();
   } catch { /* sin audio */ }
