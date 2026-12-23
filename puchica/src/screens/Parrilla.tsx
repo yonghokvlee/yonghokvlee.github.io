@@ -7,7 +7,7 @@ import { Avance } from '../Avance';
 import { Chepe } from '../Chepe';
 import type { Cambiar, Datos } from '../guardado';
 import { tr } from '../idioma';
-import { acabado, BULTOS, cabe, cambiar as cambiarBultos, hayLugar, jugar, LADO, leerViaje, MANO, nuevoViaje, parada, PARADAS, tanda, tandaDelDia, TANDAS_DIA, type Viaje } from '../logic/parrilla';
+import { acabado, BULTOS, cabe, cambiar as cambiarBultos, ESTRELLAS_CARGA, estrellasCarga, hayLugar, jugar, LADO, leerViaje, MANO, nuevoViaje, parada, PARADAS, tanda, tandaDelDia, TANDAS_DIA, type Viaje } from '../logic/parrilla';
 import { conSemilla, numeroDe } from '../logic/reto';
 import type { Juego } from '../logic/ruta';
 import { cargaHecha, retoHecho } from '../logic/hoy';
@@ -16,6 +16,7 @@ import { sonar } from '../sonido';
 import { C, F, RUTAS, TIENDA } from '../tema';
 import { Boton, Pantalla, Reglas, T } from '../ui';
 import type { Festejo } from './Fiesta';
+import { Estrellas } from './Vuelta';
 
 const COLOR = RUTAS.parrilla.color, LEVANTA = 64;
 const TELA = ['', '#C8201A', '#17479E', '#E94F8A', '#1F8A5B', '#D9730D', '#7A3FA0'];
@@ -214,19 +215,20 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
 const dato = { fontSize: 17, lineHeight: 23, color: C.blanco } as const;
 
 function Llegada({ modo, v, antes, hoy, datos, otra, salir, aReto }: { aReto?: () => void; modo: Modo; v: Viaje; antes: number; hoy: number; datos: Datos; otra: () => void; salir: () => void }) {
-  const [aviso, setAviso] = useState(''), p = parada(v.pts), sig = PARADAS[p + 1], nuevo = modo === 'libre' && antes > 0 && v.pts > antes;
+  const [aviso, setAviso] = useState(''), p = parada(v.pts), sig = PARADAS[p + 1], est = estrellasCarga(v.pts), nuevo = modo === 'libre' && antes > 0 && v.pts > antes;
   const compartir = async () => {
-    const texto = `${modo === 'dia' ? tr('¡Púchica! Carga {n}: {p} puntos', { n: hoy, p: v.pts }) : tr('¡Púchica! Llegué hasta {t} con {p} puntos', { t: PARADAS[p].t, p: v.pts })}\n${'🧺'.repeat(Math.min(10, p + 1))}🚌\n${tr('¿Y vos hasta dónde llegás?')}\n${TIENDA}`;
+    const texto = `${modo === 'dia' ? tr('¡Púchica! Carga {n}: {p} puntos', { n: hoy, p: v.pts }) : tr('¡Púchica! Llegué hasta {t} con {p} puntos', { t: PARADAS[p].t, p: v.pts })}\n${modo === 'dia' ? '⭐'.repeat(est) : '🧺'.repeat(Math.min(10, p + 1))}🚌\n${tr('¿Y vos hasta dónde llegás?')}\n${TIENDA}`;
     try {
       if (Platform.OS === 'web') { await navigator.clipboard.writeText(texto); setAviso(tr('Copiado. Pegalo en el grupo de la familia.')); } else await Share.share({ message: texto });
     } catch { setAviso(tr('No se pudo compartir. Probá con una captura de pantalla.')); }
   };
-  const falta = modo === 'dia' ? tr('Mañana hay otra carga, igual para todos.') : nuevo ? tr('Le ganaste a tu récord por {n}.', { n: v.pts - antes }) : antes - v.pts > 0 ? tr('Te faltaron {n} para tu récord.', { n: antes - v.pts }) : sig ? tr('Te faltaron {n} para llegar a {t}.', { n: sig.pts - v.pts, t: sig.t }) : '';
+  const falta = modo === 'dia' ? est < 3 ? tr('Te faltaron {n} para otra estrella. Mañana hay carga nueva.', { n: ESTRELLAS_CARGA[est] - v.pts }) : tr('Mañana hay otra carga, igual para todos.') : nuevo ? tr('Le ganaste a tu récord por {n}.', { n: v.pts - antes }) : antes - v.pts > 0 ? tr('Te faltaron {n} para tu récord.', { n: antes - v.pts }) : sig ? tr('Te faltaron {n} para llegar a {t}.', { n: sig.pts - v.pts, t: sig.t }) : '';
   return <Pantalla color={COLOR} titulo={modo === 'dia' ? tr('Carga de hoy') : tr('Fin del viaje')} salir={salir} centrado pie={<>
     {modo === 'dia' && aReto ? <Boton texto={tr('Falta el reto de hoy')} testID="a-reto" onPress={aReto} /> : <Boton texto={modo === 'dia' ? tr('Seguir en viaje libre') : tr('Otro viaje')} testID="otra" onPress={otra} />}
     <Boton tono="borde" texto={tr('Retar al grupo')} testID="compartir" onPress={compartir} /></>}>
     <View style={{ alignItems: 'center' }}>
       <Svg width={92} height={64} viewBox="0 0 92 64"><Path d="M46 4 Q66 4 66 22 Q66 36 46 54 Q26 36 26 22 Q26 4 46 4 Z" fill={C.rojo} stroke={C.crema} strokeWidth={3} /><Circle cx={46} cy={22} r={8} fill={C.crema} /><Rect x={16} y={56} width={60} height={5} rx={2.5} fill={C.sol} /></Svg>
+      {modo === 'dia' ? <Estrellas n={est} lado={48} /> : null}
       {nuevo ? <T testID="record" style={{ fontFamily: F.fuerte, fontSize: 24, lineHeight: 32, color: C.sol }}>{tr('¡Récord nuevo!')}</T> : null}
       <T testID="total" style={{ fontFamily: F.grande, fontSize: 56, lineHeight: 76, color: C.sol }}>{v.pts}</T>
       <T style={{ fontFamily: F.grande, fontSize: 24, lineHeight: 34, color: C.blanco, textAlign: 'center' }}>{tr('Llegaste a {t}', { t: PARADAS[p].t })}</T>

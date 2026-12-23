@@ -31,7 +31,7 @@ export function Fiesta({ que, datos, cambiar, seguir }: { que: Festejo; datos: D
   const c = que.startsWith('calco-') ? CALCOMANIAS.find((k) => `calco-${k.id}` === que) : undefined;
   const dep = que.startsWith('postal-') ? DEPTOS[Number(que.slice(7))] : undefined;
   const [avisar, setAvisar] = useState(false), [respuesta, setRespuesta] = useState('');
-  useEffect(() => { setAvisar(que === 'racha' && !datos.avisos); }, []);
+  useEffect(() => { setAvisar((que === 'racha' || que === 'redondo') && !datos.avisos); }, []);
   // La racha rota se recupera viendo un anuncio, si la persona quiere.
   const hay = useHayPremio(), rota = que === 'racha' && datos.racha === 1 && hay ? datos.rachaPerdida : 0;
   const recuperar = async () => { if (await verPorPremio()) { const r = datos.rachaPerdida + 1; cambiar({ racha: r, rachaMax: Math.max(r, datos.rachaMax), rachaPerdida: 0 }); sonar('cabal'); } };

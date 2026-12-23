@@ -194,6 +194,7 @@ export const KO: Record<string, string> = {
   'Ver un anuncio y seguir': '광고 보고 이어 하기',
   'Terminar el viaje': '여행 끝내기',
   'Ver un anuncio y recuperar mis {n} días': '광고 보고 {n}일 기록 되찾기',
+  'Te faltaron {n} para otra estrella. Mañana hay carga nueva.': '{n}점만 더 있으면 별 하나 더예요. 내일 새 짐이 와요.',
   'Hoy completás {m}. Chepe ya anda cobrando.': '오늘 하면 {m}일째예요. 체페가 벌써 요금을 걷고 있어요.',
   '¡Último llamado para tu racha!': '연속 기록 마지막 안내입니다!',
   '{n} días seguidos. Un viaje corto y la salvás.': '{n}일 연속 기록, 짧은 여행 한 번이면 지킬 수 있어요.',

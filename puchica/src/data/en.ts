@@ -190,6 +190,7 @@ export const EN: Record<string, string> = {
   'Ver un anuncio y seguir': 'Watch an ad and go on',
   'Terminar el viaje': 'End the trip',
   'Ver un anuncio y recuperar mis {n} días': 'Watch an ad and get my {n} days back',
+  'Te faltaron {n} para otra estrella. Mañana hay carga nueva.': '{n} more for another star. New load tomorrow.',
   'Hoy completás {m}. Chepe ya anda cobrando.': 'Today makes {m}. Chepe is collecting fares.',
   '¡Último llamado para tu racha!': 'Last call for your streak!',
   '{n} días seguidos. Un viaje corto y la salvás.': '{n} days in a row. One short trip saves it.',

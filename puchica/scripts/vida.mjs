@@ -20,16 +20,16 @@ export const METAS = { d1: [0.11, 0.229, 0.30, 25], d7: [0.015, 0.039, 0.065, 25
 export const indice = (r) => Object.entries(METAS).reduce((a, [k, [cero, m, t, p]]) => a + p * Math.max(0, Math.min(1, r[k] < m ? 0.5 * (r[k] - cero) / (m - cero) : 0.5 + 0.5 * (r[k] - m) / (t - m))), 0);
 
 /** Duración de un viaje en La Parrilla, con un jugador torpe sobre las reglas reales. SUPUESTO: 3 segundos por bulto. */
-export function minutosDeViaje(r) {
+export function minutosDeViaje(r, ruido = 14, seg = 3) {
   const feo = (g) => { let t = 0; for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) { const f = !!g[y * LADO + x]; if (f) t += 0.8; if (x < LADO - 1 && f !== !!g[y * LADO + x + 1]) t++; if (y < LADO - 1 && f !== !!g[(y + 1) * LADO + x]) t++; } return t; };
   let v = nuevoViaje(tanda([], r)), n = 0;
   while (n < 500) {
     if (acabado(v)) { if (!v.cambios) break; v = cambiar(v, r); continue; }
     let mejor, b = Infinity;
-    v.mano.forEach((p, i) => { if (p >= 0) for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) if (cabe(v.g, p, x, y)) { const s = feo(acomodar(v.g, p, x, y).g) - 14 * Math.log(1 - r()); if (s < b) { b = s; mejor = [i, x, y]; } } });
+    v.mano.forEach((p, i) => { if (p >= 0) for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) if (cabe(v.g, p, x, y)) { const s = feo(acomodar(v.g, p, x, y).g) - ruido * Math.log(1 - r()); if (s < b) { b = s; mejor = [i, x, y]; } } });
     v = jugar(v, ...mejor, (g, t) => tanda(g, r, t)).v; n++;
   }
-  return (n * 3) / 60;
+  return (n * seg) / 60;
 }
 
 // Lo que cambia entre versiones. sinFin: hay juego para uno que no se agota. preguntas: tamaño del banco. avisos: parte que los activa. diario: algo nuevo e igual para todos.
@@ -39,10 +39,10 @@ export const REF = { grupo: false, preguntas: 0, sinFin: true, avisos: 0, diario
 // instalaciones) tiene 130 mil activos al mes y 112 mil instalaciones nuevas al mes (AppGoblin): casi nadie vuelve. Por eso se olvida rápido.
 export const BASE = { k: 0, caida: 0, disp: 0, m0: 6, recuerda: 0.35, olvido: 1, racha: 1.15, aviso: 1.3, gancho: 1.08, molesta: 0.03 };
 
-export function vida(V, S, n, semilla, viaje = 7) {
+export function vida(V, S, n, semilla, viaje = 7, gente = GENTE) {
   const r = conSemilla(semilla), cuenta = Array(DIAS + 1).fill(0); let anuncios = 0, premiados = 0, mins = 0, ses = 0, abre = 0, solos = 0, mesas = 0;
   for (let u = 0; u < n; u++) {
-    let q = r(), g = GENTE[0]; for (const x of GENTE) { g = x; if ((q -= x.peso) < 0) break; }
+    let q = r(), g = gente[0]; for (const x of gente) { g = x; if ((q -= x.peso) < 0) break; }
     const f = Math.exp(S.disp * normal(r)), avisa = r() < V.avisos; let ayer = true, vistas = 0, faltas = 0, harto = 0;
     for (let d = 0; d <= DIAS; d++) {
       const frescas = Math.max(0, V.preguntas - vistas), retoNuevo = V.preguntas && d * POR_DIA < V.preguntas;

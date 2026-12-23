@@ -18,7 +18,7 @@ import { KO } from '../src/data/ko.ts';
 import { glosa, ponerIdioma, pregunta, tr } from '../src/idioma.ts';
 import { REGLAS } from '../src/reglas.ts';
 import { FACILES } from '../src/data/faciles.ts';
-import { acabado, acomodar, BULTOS, cabe, cambiar, hayLugar, jugar, LADO, leerViaje, nuevoViaje, parada, PARADAS, tanda, tandaDelDia, TANDAS_DIA, vale } from '../src/logic/parrilla.ts';
+import { acabado, acomodar, BULTOS, cabe, cambiar, estrellasCarga, hayLugar, jugar, LADO, leerViaje, nuevoViaje, parada, PARADAS, tanda, tandaDelDia, TANDAS_DIA, vale } from '../src/logic/parrilla.ts';
 import { armarViaje, choca, CON_GLOSA, estrellas, PASOS } from '../src/logic/viaje.ts';
 import { DEPTOS, POR_DEPTO, VIAJES } from '../src/data/deptos.ts';
 import { preguntasDe } from '../src/logic/lugares.ts';
@@ -200,6 +200,7 @@ test('B2 La Parrilla: reparto justo, misma carga para todos y guardado sano', ()
   assert.deepEqual(tandaDelDia(semilla(9)), tandaDelDia(semilla(9))); assert.notDeepEqual(tandaDelDia(semilla(9)), tandaDelDia(semilla(10)));
   assert.equal(tandaDelDia(semilla(1)).length, TANDAS_DIA);
   for (const malo of ['', 'null', '{}', '[]', '{"g":[1],"mano":[0,0,0],"pts":0,"filas":0,"combo":0,"tandas":1,"cambios":1}', JSON.stringify({ ...nuevoViaje([0, 0, 99]) }), JSON.stringify({ ...nuevoViaje([0, 0, 0]), pts: -5 })]) assert.equal(leerViaje(malo), null, malo);
+  assert.deepEqual([0, 179, 180, 299, 300, 999].map(estrellasCarga), [1, 1, 2, 2, 3, 3]);
   assert.equal(parada(0), 0); assert.equal(parada(59), 0); assert.equal(parada(60), 1); assert.equal(parada(1e9), PARADAS.length - 1);
   PARADAS.forEach((p, i) => i && assert.ok(p.pts > PARADAS[i - 1].pts));
 });
