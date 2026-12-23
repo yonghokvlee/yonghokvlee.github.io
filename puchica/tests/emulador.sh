@@ -3,6 +3,8 @@
 set -euxo pipefail
 export PATH="$HOME/.maestro/bin:$PATH" MAESTRO_CLI_NO_ANALYTICS=1
 mkdir -p pruebas
+# Si algo falla, que el registro diga por qué: cierres de la app y qué había en pantalla.
+trap 'echo "--- cierres"; adb logcat -d -b crash | tail -40; echo "--- app"; adb logcat -d | grep -E "ReactNativeJS|ANR in|ActivityManager: Process com.yonghokvlee" | tail -30; adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp"' ERR
 adb install android/app/build/outputs/apk/release/app-release.apk
 maestro test tests/maestro/jugar.yaml --test-output-dir pruebas
 maestro test tests/maestro/coreano.yaml --test-output-dir pruebas

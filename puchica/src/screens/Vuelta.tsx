@@ -4,13 +4,13 @@ import { Avance } from '../Avance';
 import { Chepe } from '../Chepe';
 import { Camioneta } from '../Camioneta';
 import { DEPTOS, POR_DEPTO, VIAJES } from '../data/deptos';
-import { PREGUNTAS } from '../data/trivia';
 import type { Cambiar, Datos } from '../guardado';
 import { tr } from '../idioma';
 import { marcar, sacar } from '../logic/mazo';
+import { preguntasDe } from '../logic/lugares';
 import { reservadas } from '../logic/reservadas';
 import type { Juego } from '../logic/ruta';
-import { armarViaje, CON_GLOSA, estrellas, PALABRAS_POR_VIAJE, PREGUNTAS_POR_VIAJE, type Paso } from '../logic/viaje';
+import { armarViaje, CON_GLOSA, estrellas, PALABRAS_POR_VIAJE, type Paso } from '../logic/viaje';
 import { sonar } from '../sonido';
 import { C, F, RUTAS } from '../tema';
 import { Boton, Ficha, Pantalla, Pasos, T } from '../ui';
@@ -34,9 +34,9 @@ function Vuelta({ datos, cambiar, salir, terminada, festejar, rapido }: P & { ra
   const [cual, setCual] = useState(0);
   const arrancar = (v = datos.vuelta) => {
     const r = reservadas();
-    const q = sacar(PREGUNTAS.map((p) => p.q).filter((x) => !r.has(x)), datos.vistasTrivia, PREGUNTAS_POR_VIAJE).cartas, w = sacar(CON_GLOSA, datos.vistasPalabras, PALABRAS_POR_VIAJE).cartas;
+    const dep = Math.floor((v % VIAJES) / POR_DEPTO), q = preguntasDe(dep, v % POR_DEPTO, r, datos.vistasTrivia), w = sacar(CON_GLOSA, datos.vistasPalabras, PALABRAS_POR_VIAJE).cartas;
     cambiar({ vistasTrivia: marcar(datos.vistasTrivia, q), vistasPalabras: marcar(datos.vistasPalabras, w) });
-    setCual(v); setFin(null); setPasos(armarViaje(q, w));
+    setCual(v); setFin(null); setPasos(armarViaje(q, w, Math.random, dep));
   };
   if (pasos && fin === null) return <Viaje pasos={pasos} salir={() => setPasos(null)} fin={(errores) => {
     const e = estrellas(errores), i = cual % VIAJES, lista = [...datos.estrellas];

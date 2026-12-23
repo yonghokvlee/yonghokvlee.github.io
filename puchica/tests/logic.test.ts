@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { barajar, sacar } from '../src/logic/mazo.ts';
+import { barajar, marcar, sacar } from '../src/logic/mazo.ts';
 import { delDia, numeroDe, POR_DIA, seguirRacha, cuadros } from '../src/logic/reto.ts';
 import { CALCOMANIAS, ganadas, proxima } from '../src/logic/calcomanias.ts';
 import { EVENTOS, ganadores, META, repartir, puntos, maxImpostores, sortearEvento } from '../src/logic/impostor.ts';
@@ -20,7 +20,8 @@ import { REGLAS } from '../src/reglas.ts';
 import { FACILES } from '../src/data/faciles.ts';
 import { acabado, acomodar, BULTOS, cabe, cambiar, hayLugar, jugar, LADO, leerViaje, nuevoViaje, parada, PARADAS, tanda, tandaDelDia, TANDAS_DIA, vale } from '../src/logic/parrilla.ts';
 import { armarViaje, choca, CON_GLOSA, estrellas, PASOS } from '../src/logic/viaje.ts';
-import { DEPTOS } from '../src/data/deptos.ts';
+import { DEPTOS, POR_DEPTO, VIAJES } from '../src/data/deptos.ts';
+import { preguntasDe } from '../src/logic/lugares.ts';
 import { GRUPO, proximos, RACHA, SOLO, ULTIMO } from '../src/logic/avisos.ts';
 import { KM_META, nivel, NIVELES, sumarKm } from '../src/logic/ruta.ts';
 
@@ -262,7 +263,9 @@ test('B5 viaje: siempre ocho pasos, una sola respuesta buena y nada ambiguo', ()
   assert.equal(DEPTOS.length, 22); assert.equal(new Set(DEPTOS.map((d) => d.n)).size, 22);
   let ciertas = 0, dudas = 0;
   for (const idioma of ['es', 'en', 'ko'] as const) { ponerIdioma(idioma); for (let k = 0; k < 1500; k++) {
-    const rng = semilla(k + 1), qs = barajar(PREGUNTAS.map((p) => p.q), rng).slice(0, 5), ps = barajar(CON_GLOSA, rng).slice(0, 6), v = armarViaje(qs, ps, rng);
+    const rng = semilla(k + 1), qs = barajar(PREGUNTAS.map((p) => p.q), rng).slice(0, 3), ps = barajar(CON_GLOSA, rng).slice(0, 6), v = armarViaje(qs, ps, rng, k % 22);
+    // Todo lo que se marca como visto de verdad sale en pantalla.
+    for (const x of qs) assert.ok(v.some((p) => 't' in p && p.t.q.startsWith(pregunta(x).q)), x);
     assert.equal(v.length, PASOS);
     for (const p of v) {
       if ('pares' in p) {
@@ -277,6 +280,24 @@ test('B5 viaje: siempre ocho pasos, una sola respuesta buena y nada ambiguo', ()
   ponerIdioma('es');
   assert.ok(Math.abs(ciertas / dudas - 0.5) < 0.04, `cierto sale ${ciertas / dudas}`);
   assert.deepEqual([0, 1, 2, 3, 9].map(estrellas), [3, 2, 2, 1, 1]);
+});
+
+test('B5 la vuelta: cada viaje pregunta algo de su departamento y casi nada se repite en la semana', () => {
+  for (let d = 0; d < DEPTOS.length; d++) assert.ok(PREGUNTAS.filter((p) => p.dep === d).length >= 2, DEPTOS[d].n);
+  const t = PREGUNTAS.map((p) => p.q);
+  let vistas: string[] = [], total = 0, pronto = 0, local = 0;
+  const salio = new Map<string, number>();
+  // Treinta días de alguien que hace el reto y dos viajes diarios.
+  for (let dia = 0; dia < 30; dia++) {
+    const apartadas = new Set([0, 1, 2, 3, 4, 5, 6].flatMap((k) => delDia(t, dia + k))), ve = (qs: string[]) => { for (const q of qs) { total++; if (dia - (salio.get(q) ?? -99) < 7) pronto++; salio.set(q, dia); } vistas = marcar(vistas, qs); };
+    ve(delDia(t, dia));
+    for (let j = 0; j < 2; j++) {
+      const v = (dia * 2 + j) % VIAJES, dep = Math.floor(v / POR_DEPTO), q = preguntasDe(dep, v % POR_DEPTO, apartadas, vistas);
+      assert.equal(new Set(q).size, 3); ve(q);
+      if (PREGUNTAS.find((p) => p.q === q[0])!.dep === dep) local++;
+    }
+  }
+  assert.ok(local >= 57, `${local} de 60 viajes`); assert.ok(pronto / total < 0.1, `${pronto} de ${total}`);
 });
 
 test('B5 avisos: uno por día, siete días, todos distintos y a buena hora', () => {

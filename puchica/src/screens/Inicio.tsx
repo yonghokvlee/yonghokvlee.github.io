@@ -12,6 +12,7 @@ import { Calco } from '../Calco';
 import { leerViaje } from '../logic/parrilla';
 import { CALCOMANIAS, ganadas } from '../logic/calcomanias';
 import { KM_META, nivel, NIVELES } from '../logic/ruta';
+import { retoHecho } from '../logic/hoy';
 import { numeroDe, POR_DIA } from '../logic/reto';
 import { sonar } from '../sonido';
 import { C, F, RUTAS, type Ruta } from '../tema';
@@ -22,7 +23,7 @@ export type Destino = Ruta | 'ayuda' | 'reto' | 'calcomanias' | 'idioma' | 'carg
 export function Inicio({ ir, datos, cambiarSonido }: { ir: (r: Destino) => void; datos: Datos; cambiarSonido: () => void }) {
   const sonido = datos.sonido;
   const hoy = numeroDe(new Date());
-  const hecho = datos.retoDia === hoy && datos.retoRes.length >= POR_DIA;
+  const hecho = retoHecho(datos, hoy);
   const carga = datos.cargaDia === hoy && datos.cargaFin ? leerViaje(datos.carga) : null;
   // La racha solo se enseña mientras sigue viva.
   const racha = hoy - datos.rachaUltimo <= 2 ? datos.racha : 0;
@@ -78,7 +79,7 @@ export function Inicio({ ir, datos, cambiarSonido }: { ir: (r: Destino) => void;
       </View>
       <View testID="ruta-diaria" style={{ paddingHorizontal: 18, marginTop: 8, width: '100%', maxWidth: 500, gap: 3 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-          <T style={kmT}>{kmHoy >= KM_META ? tr('¡Ruta de hoy cumplida!') : !kmHoy ? tr('Jugá para avanzar: {b} km hoy', { b: KM_META }) : tr('Ruta de hoy: {a} de {b} km', { a: kmHoy, b: KM_META })}</T><T testID="racha-inicio" style={{ ...kmT, fontFamily: F.fuerte }}>{racha ? tr('Racha: {n}', { n: racha }) : tr(NIVELES[nv].t)}</T>
+          <T style={kmT}>{hecho && carga ? tr('¡Día redondo! Mañana hay más.') : kmHoy >= KM_META ? tr('¡Ruta de hoy cumplida!') : !kmHoy ? tr('Jugá para avanzar: {b} km hoy', { b: KM_META }) : tr('Ruta de hoy: {a} de {b} km', { a: kmHoy, b: KM_META })}</T><T testID="racha-inicio" style={{ ...kmT, fontFamily: F.fuerte }}>{racha ? tr('Racha: {n}', { n: racha }) : tr(NIVELES[nv].t)}</T>
         </View>
         <Barra parte={kmHoy / KM_META} fondo={C.crema} alto={8} />
       </View>

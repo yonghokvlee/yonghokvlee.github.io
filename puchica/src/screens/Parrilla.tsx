@@ -9,6 +9,8 @@ import { tr } from '../idioma';
 import { acabado, BULTOS, cabe, cambiar as cambiarBultos, hayLugar, jugar, LADO, leerViaje, MANO, nuevoViaje, parada, PARADAS, tanda, tandaDelDia, TANDAS_DIA, type Viaje } from '../logic/parrilla';
 import { conSemilla, numeroDe } from '../logic/reto';
 import type { Juego } from '../logic/ruta';
+import { cargaHecha, retoHecho } from '../logic/hoy';
+import type { Destino } from './Inicio';
 import { sonar } from '../sonido';
 import { C, F, RUTAS, TIENDA } from '../tema';
 import { Boton, Pantalla, Reglas, T } from '../ui';
@@ -30,23 +32,23 @@ function Dibujo({ p, lado }: { p: number; lado: number }) {
 const medida = (p: number) => ({ w: Math.max(...BULTOS[p].c.map(([x]) => x)) + 1, h: Math.max(...BULTOS[p].c.map(([, y]) => y)) + 1 });
 
 type Modo = 'libre' | 'dia';
-type P = { datos: Datos; cambiar: Cambiar; salir: () => void; terminada: (j: Juego, mas?: Festejo[], aMedias?: boolean) => void; festejar: (luego: () => void) => void };
+type P = { datos: Datos; cambiar: Cambiar; salir: () => void; terminada: (j: Juego, mas?: Festejo[], aMedias?: boolean) => void; festejar: (luego: () => void) => void; ir: (d: Destino) => void };
 
 /** Con estos puntos en una sentada el día ya cuenta, aunque el viaje quede a medias: son unas diez jugadas. */
 export const CUENTA = 60;
 
-export function Parrilla({ datos, cambiar, salir, terminada, festejar, directo }: P & { directo?: boolean }) {
+export function Parrilla({ datos, cambiar, salir, terminada, festejar, ir, directo }: P & { directo?: boolean }) {
   const [hoy] = useState(() => numeroDe(new Date()));
   const delDia = useMemo(() => tandaDelDia(conSemilla(hoy * 97 + 13)), [hoy]);
   const [modo, setModo] = useState<Modo | null>(null);
   const [fin, setFin] = useState<{ modo: Modo; v: Viaje; antes: number } | null>(null);
-  const pendiente = leerViaje(datos.viaje), cargaHoy = datos.cargaDia === hoy, carga = cargaHoy ? leerViaje(datos.carga) : null, cargaLista = cargaHoy && datos.cargaFin;
+  const pendiente = leerViaje(datos.viaje), cargaHoy = datos.cargaDia === hoy, carga = cargaHoy ? leerViaje(datos.carga) : null, cargaLista = cargaHecha(datos, hoy);
 
   const desde = useRef(0);
   const arrancar = (m: Modo) => {
     desde.current = m === 'libre' ? pendiente?.pts ?? 0 : carga?.pts ?? 0;
     // Un viaje a medias se sigue donde quedó; el del día solo se hace una vez.
-    if (m === 'libre' && !pendiente) cambiar({ viaje: JSON.stringify(nuevoViaje(tanda([]))) });
+    if (m === 'libre' && !pendiente) cambiar({ viaje: JSON.stringify(nuevoViaje(tanda([]), datos.regalos)), regalos: 0 });
     if (m === 'dia' && !carga) cambiar({ cargaDia: hoy, cargaFin: false, carga: JSON.stringify({ ...nuevoViaje(delDia[0]), cambios: 0 }) });
     setFin(null); setModo(m);
   };
@@ -65,7 +67,7 @@ export function Parrilla({ datos, cambiar, salir, terminada, festejar, directo }
       cambiar(modo === 'dia' ? { carga: JSON.stringify(x) } : { viaje: JSON.stringify(x) });
       if (datos.rachaUltimo < hoy && x.pts - desde.current >= CUENTA && !acabado(x)) terminada('parrilla', [], true);
     }} terminar={(x) => terminar(modo, x)} />;
-  if (fin) return <Llegada {...fin} hoy={hoy} datos={datos} otra={() => festejar(() => arrancar('libre'))} salir={() => festejar(salir)} />;
+  if (fin) return <Llegada {...fin} hoy={hoy} datos={datos} otra={() => festejar(() => arrancar('libre'))} salir={() => festejar(salir)} aReto={retoHecho(datos, hoy) ? undefined : () => festejar(() => ir('reto'))} />;
 
   return <Pantalla color={COLOR} titulo={tr(RUTAS.parrilla.nombre)} salir={() => festejar(salir)} centrado pie={<>
     <Boton texto={pendiente ? tr('Seguir el viaje') : tr('¡Dale, dale!')} testID="arrancar" onPress={() => arrancar('libre')} />
@@ -73,6 +75,7 @@ export function Parrilla({ datos, cambiar, salir, terminada, festejar, directo }
   </>}>
     <Ejemplo />
     <Reglas juego="parrilla" sabe={datos.sabe} />
+    {datos.regalos && !pendiente ? <T testID="regalos" style={{ color: C.blanco, fontFamily: F.fuerte, fontSize: 19, lineHeight: 26, textAlign: 'center', marginTop: 18 }}>{tr('Cambios de bultos para este viaje: {n}', { n: datos.regalos + 1 })}</T> : null}
     {datos.recordViaje ? <T style={{ color: C.sol, fontFamily: F.fuerte, fontSize: 21, lineHeight: 28, textAlign: 'center', marginTop: 18 }}>{tr('Tu récord: {n} puntos, hasta {t}', { n: datos.recordViaje, t: PARADAS[parada(datos.recordViaje)].t })}</T> : null}
   </Pantalla>;
 }
@@ -178,7 +181,7 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir }: { v: V
           </View> : null}
         </View>
         {atorado ? <View testID="atorado" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, width: '100%', maxWidth: 456, height: chico * 5 + 22 }}>
-          <Chepe cara="grita" lado={84} /><View style={{ flex: 1, gap: 6 }}><T style={{ ...dato, fontFamily: F.fuerte }}>{tr('Ya no cabe nada. Te cambio los bultos, pero solo una vez.')}</T><Boton texto={tr('¡Cambialos!')} testID="cambiar" onPress={() => { sonar('cabal'); guardar(cambiarBultos(v)); }} /></View>
+          <Chepe cara="grita" lado={84} /><View style={{ flex: 1, gap: 6 }}><T style={{ ...dato, fontFamily: F.fuerte }}>{v.cambios > 1 ? tr('Ya no cabe nada. Tenés {n} cambios de bultos.', { n: v.cambios }) : tr('Ya no cabe nada. Te cambio los bultos, pero solo una vez.')}</T><Boton texto={tr('¡Cambialos!')} testID="cambiar" onPress={() => { sonar('cabal'); guardar(cambiarBultos(v)); }} /></View>
         </View> : <View style={{ flexDirection: 'row', width: '100%', maxWidth: 456, marginTop: 8 }}>
           {v.mano.map((q, i) => {
             const w = q >= 0 ? medida(q) : { w: 1, h: 1 }, no = q >= 0 && !hayLugar(v.g, q);
@@ -197,7 +200,7 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir }: { v: V
 }
 const dato = { fontSize: 17, lineHeight: 23, color: C.blanco } as const;
 
-function Llegada({ modo, v, antes, hoy, datos, otra, salir }: { modo: Modo; v: Viaje; antes: number; hoy: number; datos: Datos; otra: () => void; salir: () => void }) {
+function Llegada({ modo, v, antes, hoy, datos, otra, salir, aReto }: { aReto?: () => void; modo: Modo; v: Viaje; antes: number; hoy: number; datos: Datos; otra: () => void; salir: () => void }) {
   const [aviso, setAviso] = useState(''), p = parada(v.pts), sig = PARADAS[p + 1], nuevo = modo === 'libre' && antes > 0 && v.pts > antes;
   const compartir = async () => {
     const texto = `${modo === 'dia' ? tr('¡Púchica! Carga {n}: {p} puntos', { n: hoy, p: v.pts }) : tr('¡Púchica! Llegué hasta {t} con {p} puntos', { t: PARADAS[p].t, p: v.pts })}\n${'🧺'.repeat(Math.min(10, p + 1))}🚌\n${tr('¿Y vos hasta dónde llegás?')}\n${TIENDA}`;
@@ -207,7 +210,7 @@ function Llegada({ modo, v, antes, hoy, datos, otra, salir }: { modo: Modo; v: V
   };
   const falta = modo === 'dia' ? tr('Mañana hay otra carga, igual para todos.') : nuevo ? tr('Le ganaste a tu récord por {n}.', { n: v.pts - antes }) : antes - v.pts > 0 ? tr('Te faltaron {n} para tu récord.', { n: antes - v.pts }) : sig ? tr('Te faltaron {n} para llegar a {t}.', { n: sig.pts - v.pts, t: sig.t }) : '';
   return <Pantalla color={COLOR} titulo={modo === 'dia' ? tr('Carga de hoy') : tr('Fin del viaje')} salir={salir} centrado pie={<>
-    <Boton texto={modo === 'dia' ? tr('Seguir en viaje libre') : tr('Otro viaje')} testID="otra" onPress={otra} />
+    {modo === 'dia' && aReto ? <Boton texto={tr('Falta el reto de hoy')} testID="a-reto" onPress={aReto} /> : <Boton texto={modo === 'dia' ? tr('Seguir en viaje libre') : tr('Otro viaje')} testID="otra" onPress={otra} />}
     <Boton tono="borde" texto={tr('Retar al grupo')} testID="compartir" onPress={compartir} /></>}>
     <View style={{ alignItems: 'center' }}>
       <Svg width={92} height={64} viewBox="0 0 92 64"><Path d="M46 4 Q66 4 66 22 Q66 36 46 54 Q26 36 26 22 Q26 4 46 4 Z" fill={C.rojo} stroke={C.crema} strokeWidth={3} /><Circle cx={46} cy={22} r={8} fill={C.crema} /><Rect x={16} y={56} width={60} height={5} rx={2.5} fill={C.sol} /></Svg>

@@ -9,12 +9,14 @@ import { pedirAvisos } from '../avisos';
 import { pregunta, tr } from '../idioma';
 import { marcar } from '../logic/mazo';
 import type { Juego } from '../logic/ruta';
+import { cargaHecha } from '../logic/hoy';
+import type { Destino } from './Inicio';
 import { sonar } from '../sonido';
 import { C, F, TIENDA } from '../tema';
 import { Boton, Pantalla, T } from '../ui';
 import { Pregunta } from './Trivia';
 
-export function Reto({ datos, cambiar, salir, terminada, festejar }: { datos: Datos; cambiar: Cambiar; salir: () => void; terminada: (j: Juego) => void; festejar: (luego: () => void) => void }) {
+export function Reto({ datos, cambiar, salir, terminada, festejar, ir }: { ir: (d: Destino) => void; datos: Datos; cambiar: Cambiar; salir: () => void; terminada: (j: Juego) => void; festejar: (luego: () => void) => void }) {
   const [hoy] = useState(() => numeroDe(new Date()));
   const turnos = useMemo(() => {
     const r = conSemilla(hoy * 31 + 5);
@@ -45,7 +47,8 @@ export function Reto({ datos, cambiar, salir, terminada, festejar }: { datos: Da
       if (Platform.OS === 'web') { await navigator.clipboard.writeText(texto); setAviso(tr('Copiado. Pegalo en el grupo de la familia.')); } else await Share.share({ message: texto });
     } catch { setAviso(tr('No se pudo compartir. Probá con una captura de pantalla.')); }
   };
-  return <Pantalla color={C.letrero} titulo={tr('Reto {n}', { n: hoy })} salir={() => festejar(salir)} centrado pie={<><Boton texto={tr('Retar al grupo')} testID="compartir" onPress={compartir} /><Boton tono="borde" texto={tr('Jugar otra cosa')} testID="otra-cosa" onPress={() => festejar(salir)} /></>}>
+  return <Pantalla color={C.letrero} titulo={tr('Reto {n}', { n: hoy })} salir={() => festejar(salir)} centrado pie={cargaHecha(datos, hoy) ? <><Boton texto={tr('Retar al grupo')} testID="compartir" onPress={compartir} /><Boton tono="borde" texto={tr('Jugar otra cosa')} testID="otra-cosa" onPress={() => festejar(salir)} /></>
+    : <><Boton texto={tr('Falta la carga de hoy')} testID="a-carga" onPress={() => festejar(() => ir('carga'))} /><Boton tono="borde" texto={tr('Retar al grupo')} testID="compartir" onPress={compartir} /></>}>
     <T testID="reto-total" style={{ fontFamily: F.grande, color: C.sol, fontSize: 56, lineHeight: 78, textAlign: 'center' }}>{tr('{a} de {b}', { a: bien, b: POR_DIA })}</T>
     <View accessible accessibilityLabel={tr('{a} correctas de {b}', { a: bien, b: POR_DIA })} style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, marginVertical: 16 }}>
       {[...res].map((c, i) => <View key={i} testID="cuadro" style={{ width: 46, height: 46, borderRadius: 9, backgroundColor: c === '1' ? C.sol : C.rojo }} />)}

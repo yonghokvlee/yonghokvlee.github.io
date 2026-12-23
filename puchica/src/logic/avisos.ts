@@ -18,7 +18,7 @@ export const GRUPO: [string, string][] = [
   ['¿Quién se hace el loco mejor que nadie?', 'Todos están pensando en el mismo tío.'],
   ['Apaguen la tele un rato', 'Lo que va a pasar en esa mesa está mejor.'],
 ];
-export const RACHA: [string, string] = ['Llevás {n} días seguidos', 'Hoy toca el {m}. Chepe ya anda cobrando.'];
+export const RACHA: [string, string] = ['Llevás {n} días seguidos', 'Hoy completás {m}. Chepe ya anda cobrando.'];
 export const ULTIMO: [string, string] = ['¡Último llamado para tu racha!', '{n} días seguidos. Un viaje corto y la salvás.'];
 
 const DIA = 86400000, num = (f: Date) => Math.round(Date.UTC(f.getFullYear(), f.getMonth(), f.getDate()) / DIA);

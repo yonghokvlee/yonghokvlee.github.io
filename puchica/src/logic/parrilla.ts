@@ -59,7 +59,7 @@ export function tanda(g: readonly number[], rng: Rng = Math.random, tandas = 0):
 /** Los del día no miran la parrilla: a todos les tocan los mismos, en el mismo orden. */
 export const tandaDelDia = (rng: Rng) => Array.from({ length: TANDAS_DIA }, () => Array.from({ length: MANO }, () => uno(rng)));
 
-export const nuevoViaje = (mano: number[]): Viaje => ({ g: Array(LADO * LADO).fill(0), mano, pts: 0, filas: 0, combo: 0, tandas: 1, cambios: 1 });
+export const nuevoViaje = (mano: number[], regalos = 0): Viaje => ({ g: Array(LADO * LADO).fill(0), mano, pts: 0, filas: 0, combo: 0, tandas: 1, cambios: 1 + regalos });
 export const acabado = (v: Viaje) => v.mano.every((p) => p < 0) || v.mano.every((p) => p < 0 || !hayLugar(v.g, p));
 
 /** Una jugada completa. `repartir` da los tres que siguen, o null si ya no hay más. */

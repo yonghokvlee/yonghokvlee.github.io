@@ -13,7 +13,7 @@ import { sonar } from '../sonido';
 import { C, F } from '../tema';
 import { Boton, Pantalla, T, useAtras } from '../ui';
 
-export type Festejo = 'racha' | 'ruta' | 'nivel' | `calco-${string}` | `postal-${number}`;
+export type Festejo = 'racha' | 'ruta' | 'nivel' | 'redondo' | `calco-${string}` | `postal-${number}`;
 
 /** Un logro por pantalla, entre partida y partida. Si algún día hay anuncios, este es el único lugar donde van. */
 export function Fiesta({ que, datos, cambiar, seguir }: { que: Festejo; datos: Datos; cambiar: Cambiar; seguir: () => void }) {
@@ -34,6 +34,7 @@ export function Fiesta({ que, datos, cambiar, seguir }: { que: Festejo; datos: D
   const n = nivel(datos.km), dias = ((datos.racha - 1) % 7) + 1;
   const [titulo, texto] = que === 'racha' ? [datos.racha === 1 ? tr('Racha de 1 día') : tr('Racha de {n} días', { n: datos.racha }), tr('Jugá mañana y sigue creciendo. Si un día no podés, te guardamos el asiento.')]
     : que === 'ruta' ? [tr('¡Ruta de hoy cumplida!'), tr('{n} km en un día. Lo que juguen ahora es ganancia.', { n: KM_META })]
+    : que === 'redondo' ? [tr('¡Día redondo!'), tr('Reto y carga, listos. Chepe te regala un cambio de bultos para tu próximo viaje en La Parrilla.')]
     : que === 'nivel' ? [tr(NIVELES[n].t), tr('¡Subiste al nivel {n}!', { n: n + 1 })]
     : dep ? [dep.lugar, tr(dep.d)]
     : [tr(c?.nombre ?? ''), tr('¡Calcomanía nueva!')];
