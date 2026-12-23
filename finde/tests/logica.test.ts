@@ -51,6 +51,11 @@ test('la zona acerca los planes', () => {
   assert.equal(km('Zona 1', 'Zona 1'), 0); assert.equal(km('Zona 1', 'Marte'), null);
   assert.ok(evaluar(de('miraflores-museo'), ctx({ zona: 'Zona 11' }))!.puntos > evaluar(de('miraflores-museo'), ctx({ zona: 'Zona 18' }))!.puntos);
 });
+test('mañana aparece algo distinto, pero lo de un solo día no se castiga', () => {
+  const hoy = '2027-01-12', c = ctx({ hoy, fecha: hoy, ahora: 480 }), a = ids(c), b = ids({ ...c, vistos: { '2027-01-11': a } });
+  assert.notDeepEqual(b, a); assert.deepEqual(ids({ ...c, vistos: { [hoy]: a } }), a);
+  const d = ctx({ hoy: '2026-12-27', fecha: '2026-12-27' }); assert.ok(ids({ ...d, vistos: { '2026-12-26': ['cayaland-galletas-1227'] } }).includes('cayaland-galletas-1227'));
+});
 test('si el día está flojo propone otro', () => assert.equal(otroDia(evs, ctx({ fecha: '2026-12-25' })), '2026-12-26'));
 test('avisa cuando pasó más de una semana sin revisar', () => {
   assert.equal(sinRevisar(evs[0], '2026-12-30'), false);

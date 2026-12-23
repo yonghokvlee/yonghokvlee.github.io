@@ -30,12 +30,20 @@ function Inicio() {
   const m = useSafeAreaInsets(), { hoy, ahora } = useAhora(), agenda = useAgenda(), { prefs, cambiar } = usePrefs();
   const [elegida, setElegida] = useState<string | null>(null), [guardados, setGuardados] = useState(false), [lluvia, setLluvia] = useState(false), [ajustes, setAjustes] = useState(false);
   const fecha = elegida && elegida >= hoy ? elegida : hoy;
-  const { tres, mas, otro } = useMemo(() => {
-    if (!prefs) return { tres: [], mas: [], otro: null };
-    const c: Contexto = { ...prefs, fecha, hoy, ahora, lluvia }, tres = elegir(agenda.eventos, c), van = new Set(tres.map((x) => x.evento.id));
+  const { tres, mas, otro, pagados } = useMemo(() => {
+    if (!prefs) return { tres: [], mas: [], otro: null, pagados: false };
+    const c: Contexto = { ...prefs, fecha, hoy, ahora, lluvia }, gratis = elegir(agenda.eventos, c), pagados = c.gratis && !gratis.length,
+      // Si nada gratis sirve ese día, mejor mostrar lo que cuesta (y decirlo) que una pantalla vacía.
+      tres = pagados ? elegir(agenda.eventos, { ...c, gratis: false }) : gratis, van = new Set(tres.map((x) => x.evento.id));
     const mas = agenda.eventos.map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && !van.has(x.evento.id)).sort((a, b) => b.puntos - a.puntos);
-    return { tres, mas, otro: tres.length < 3 ? otroDia(agenda.eventos, c) : null };
+    return { tres, mas, otro: tres.length < 3 ? otroDia(agenda.eventos, c) : null, pagados: pagados && tres.length > 0 };
   }, [prefs, agenda, fecha, hoy, ahora, lluvia]);
+  // Anota lo que salió hoy, y guarda tres días, para que mañana aparezca algo distinto.
+  useEffect(() => {
+    if (!prefs || fecha !== hoy) return;
+    const ya = prefs.vistos[hoy] ?? [], faltan = tres.map((x) => x.evento.id).filter((id) => !ya.includes(id));
+    if (faltan.length) cambiar({ vistos: { ...Object.fromEntries(Object.entries(prefs.vistos).filter(([d]) => d >= sumar(hoy, -3))), [hoy]: [...ya, ...faltan] } });
+  }, [tres, fecha, hoy, prefs]);
   if (!prefs) return <View style={{ flex: 1, backgroundColor: C.azul }} />;
   const i = prefs.idioma, t = TEXTOS[i];
   const tarjeta = (plan: Plan, f: string, numero?: number) => {
@@ -72,11 +80,12 @@ function Inicio() {
         {guard.map(({ e, f }) => <View key={e.id}><T style={s.h}>{nombreDia(f, i)}, {fechaCorta(f, i)}</T>{tarjeta({ evento: e, periodo: periodoEn(e, f)!, razones: [], puntos: 0 }, f)}</View>)}
         {!guard.length ? <T style={s.vacio}>{t.vacioG}</T> : null}
       </View> : <View>
+        {pagados ? <T testID="pagados" style={{ marginBottom: 4 }}>{t.sinGratisHay}</T> : null}
         <T role="heading" style={s.h}>{tres.length === 3 ? (cuando ? t.tresDia + cuando : t.tres) : cuando ? t.pocosDia + cuando : t.pocos}</T>
         {tres.map((x, n) => tarjeta(x, fecha, n + 1))}
         {!tres.length ? <T style={s.vacio} testID="vacio">{t.nada}</T> : null}
         {otro ? <Boton testID="otro-dia" fuerte texto={`${t.mejor}: ${nombreDia(otro, i)}, ${fechaCorta(otro, i)}`} onPress={() => setElegida(otro)} /> : null}
-        {tres.length < 3 && prefs.gratis ? <View style={{ marginTop: 8 }}><Boton testID="sin-gratis" texto={t.sinGratis} onPress={() => cambiar({ gratis: false })} /></View> : null}
+        {tres.length < 3 && prefs.gratis && !pagados ? <View style={{ marginTop: 8 }}><Boton testID="sin-gratis" texto={t.sinGratis} onPress={() => cambiar({ gratis: false })} /></View> : null}
         {mas.length ? <T role="heading" style={[s.h, { marginTop: 12 }]}>{t.mas}</T> : null}
         {mas.map((x) => tarjeta(x, fecha))}
       </View>}
@@ -106,7 +115,7 @@ const s = StyleSheet.create({
   diaSi: { backgroundColor: C.sol },
   diaT: { fontSize: 13, lineHeight: 17, fontFamily: F.medio, color: C.gris },
   diaN: { fontSize: 19, lineHeight: 23, fontFamily: F.fuerte },
-  perfil: { flex: 1, minHeight: 44, borderRadius: 12, borderWidth: 1.5, borderColor: C.azul, borderStyle: 'dashed', backgroundColor: C.blanco, paddingHorizontal: 13, justifyContent: 'center' },
+  perfil: { flex: 1, minHeight: 44, borderRadius: 12, borderWidth: 1.5, borderColor: C.azul, borderStyle: 'dashed', backgroundColor: C.blanco, paddingHorizontal: 10, justifyContent: 'center' },
   h: { fontFamily: F.fuerte, fontSize: 21, lineHeight: 28, marginBottom: 4, marginTop: 2 },
   vacio: { textAlign: 'center', paddingVertical: 36, fontSize: 18 },
   aviso: { fontSize: 13, lineHeight: 19, color: C.gris, marginTop: 18 },

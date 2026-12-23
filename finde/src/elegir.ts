@@ -13,7 +13,7 @@ export function km(a: string, b: string): number | null {
   return x && y ? Math.hypot((x[0] - y[0]) * 110.6, (x[1] - y[1]) * 107.7) : null;
 }
 export type Perfil = { edad: number | null; zona: string | null; siesta: string | null; gratis: boolean };
-export type Contexto = Perfil & { fecha: string; hoy: string; /** Minutos desde medianoche. */ ahora: number; lluvia: boolean };
+export type Contexto = Perfil & { fecha: string; hoy: string; /** Minutos desde medianoche. */ ahora: number; lluvia: boolean; /** Qué salió entre los tres cada día. */ vistos?: Record<string, string[]> };
 export type Razon = 'tuZona' | 'cerca' | 'techo' | 'siesta' | 'ultimo' | 'soloHoy' | 'peques';
 export type Plan = { evento: Evento; periodo: Periodo; razones: Razon[]; puntos: number };
 
@@ -51,12 +51,15 @@ export function evaluar(e: Evento, c: Contexto): Plan | null {
 }
 /** Solo recomendamos lo que tiene hora publicada y, si llueve, lo que no está al aire libre. Lo demás va en la lista de abajo. */
 const recomendable = (x: Plan, c: Contexto) => !!x.periodo.de && !(c.lluvia && x.evento.techo === false) && !(c.edad !== null && c.edad < (x.evento.desdeAntes ?? 0));
+/** Lo que salió ayer baja más que lo de hace tres días. El mismo día no cuenta: los tres no cambian al reabrir. */
+const CANSANCIO = [4, 2.5, 1.5];
+const repetido = (x: Plan, c: Contexto) => (x.razones.includes('soloHoy') ? 0 : CANSANCIO.find((_, n) => c.vistos?.[sumar(c.hoy, -n - 1)]?.includes(x.evento.id)) ?? 0);
 const lugar = (e: Evento) => e.lugar.split(',')[0];
 /** Tres planes distintos entre sí: no repite lugar y prefiere variar el tipo. */
 export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
   const quedan = eventos.map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && recomendable(x, c)), van: Plan[] = [];
   while (van.length < cuantos && quedan.length) {
-    const nota = (x: Plan) => x.puntos - (van.some((v) => lugar(v.evento) === lugar(x.evento)) ? 5 : 0) - 2 * van.filter((v) => v.evento.categoria === x.evento.categoria).length;
+    const nota = (x: Plan) => x.puntos - repetido(x, c) - (van.some((v) => lugar(v.evento) === lugar(x.evento)) ? 5 : 0) - 2 * van.filter((v) => v.evento.categoria === x.evento.categoria).length;
     quedan.sort((a, b) => nota(b) - nota(a) || a.evento.id.localeCompare(b.evento.id));
     van.push(quedan.shift()!);
   }

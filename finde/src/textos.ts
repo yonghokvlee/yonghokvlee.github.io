@@ -1,10 +1,10 @@
 import type { Idioma } from './logica';
 const es = {
   lema: '¿A dónde llevamos a los peques?', hoy: 'Hoy', manana: 'Mañana', guardados: 'Guardados', tres: '3 planes para hoy', tresDia: '3 planes para el', pocos: 'Lo que hay para hoy', pocosDia: 'Lo que hay para el',
-  mas: 'Más planes ese día', mejor: 'Mejor día', sinGratis: 'Ver también los que cuestan', llueve: 'Lluvia', personalizar: 'Tu peque, tu zona y su siesta', tuPeque: 'Tu peque', listo: 'Listo', edadPeque: '¿Cuántos años tiene tu peque?', zona: '¿Dónde viven?', siesta: '¿A qué hora duerme la siesta?', noSiesta: 'No duerme siesta', cualquiera: 'Cualquiera', privado: 'Esto se queda en tu teléfono. No usamos tu ubicación.', aniosUno: 'año', bebe: 'Bebé', sinZona: 'Prefiero no decir',
+  mas: 'Más planes ese día', mejor: 'Mejor día', sinGratisHay: 'No encontramos nada gratis para ese día. Estos planes cuestan:', sinGratis: 'Ver también los que cuestan', llueve: 'Lluvia', personalizar: 'Tu peque, tu zona y su siesta', tuPeque: 'Tu peque', listo: 'Listo', edadPeque: '¿Cuántos años tiene tu peque?', zona: '¿Dónde viven?', siesta: '¿A qué hora duerme la siesta?', noSiesta: 'No duerme siesta', cualquiera: 'Cualquiera', privado: 'Esto se queda en tu teléfono. No usamos tu ubicación.', aniosUno: 'año', bebe: 'Bebé', sinZona: 'Prefiero no decir',
   r: { tuZona: 'En tu zona', cerca: 'Cerca', techo: 'Bajo techo', siesta: 'Sin tocar la siesta', ultimo: 'Último día', soloHoy: 'Solo ese día', peques: 'Para niños' }, viejaFuente: 'Dato de', nada: 'Ese día no encontramos planes confirmados.',
-  gratis: 'Gratis', edad: 'Edad', todas: 'Todas', anios: 'años', consultar: 'Precio no publicado', edadNo: 'Edad no publicada',
-  sinHora: 'Hora no publicada', hasta: 'hasta el', fuente: 'Fuente', original: 'Ver original', mapa: 'Cómo llegar',
+  gratis: 'Gratis', edad: 'Edad', todas: 'Todas', anios: 'años', consultar: 'Consultar precio', edadNo: 'Edad no publicada',
+  sinHora: 'Consultar hora', hasta: 'hasta el', fuente: 'Fuente', original: 'Ver original', mapa: 'Cómo llegar',
   compartir: 'Mandar por WhatsApp', reservar: 'Reservar', guardar: 'Guardar', quitar: 'Quitar de guardados', revisado: 'Revisado el',
   confirma: 'Confirmá antes de ir', viejo: 'Hace más de una semana que no lo revisamos. Confirmá antes de salir.', reportar: '¿Algo está mal? Avisanos',
   vacio: 'No encontramos planes con estos filtros.', vacioG: 'Guardá un plan con el corazón y lo vas a ver aquí.', limpiar: 'Quitar filtros',
@@ -14,10 +14,10 @@ const es = {
 export type Textos = typeof es;
 const en: Textos = {
   lema: 'Where do we take the kids?', hoy: 'Today', manana: 'Tomorrow', guardados: 'Saved', tres: '3 plans for today', tresDia: '3 plans for', pocos: 'What is on today', pocosDia: 'What is on',
-  mas: 'More plans that day', mejor: 'Better day', sinGratis: 'Include paid plans', llueve: 'Rain', personalizar: 'Your kid, your area, nap time', tuPeque: 'Your kid', listo: 'Done', edadPeque: 'How old is your kid?', zona: 'Where do you live?', siesta: 'When is nap time?', noSiesta: 'No nap', cualquiera: 'Any', privado: 'This stays on your phone. We do not use your location.', aniosUno: 'yr', bebe: 'Baby', sinZona: 'Rather not say',
+  mas: 'More plans that day', mejor: 'Better day', sinGratisHay: 'We found nothing free that day. These plans cost money:', sinGratis: 'Include paid plans', llueve: 'Rain', personalizar: 'Your kid, your area, nap time', tuPeque: 'Your kid', listo: 'Done', edadPeque: 'How old is your kid?', zona: 'Where do you live?', siesta: 'When is nap time?', noSiesta: 'No nap', cualquiera: 'Any', privado: 'This stays on your phone. We do not use your location.', aniosUno: 'yr', bebe: 'Baby', sinZona: 'Rather not say',
   r: { tuZona: 'In your area', cerca: 'Nearby', techo: 'Indoors', siesta: 'Fits nap time', ultimo: 'Last day', soloHoy: 'That day only', peques: 'For kids' }, viejaFuente: 'Info from', nada: 'We found no confirmed plans for that day.',
-  gratis: 'Free', edad: 'Age', todas: 'All', anios: 'yrs', consultar: 'Price not published', edadNo: 'Age not published',
-  sinHora: 'Time not published', hasta: 'until', fuente: 'Source', original: 'See original', mapa: 'Directions',
+  gratis: 'Free', edad: 'Age', todas: 'All', anios: 'yrs', consultar: 'Ask price', edadNo: 'Age not published',
+  sinHora: 'Ask time', hasta: 'until', fuente: 'Source', original: 'See original', mapa: 'Directions',
   compartir: 'Send on WhatsApp', reservar: 'Book', guardar: 'Save', quitar: 'Remove from saved', revisado: 'Checked on',
   confirma: 'Confirm before going', viejo: 'We have not checked this in over a week. Confirm before you go.', reportar: 'Something wrong? Tell us',
   vacio: 'No plans match these filters.', vacioG: 'Tap the heart on a plan to keep it here.', limpiar: 'Clear filters',
@@ -26,10 +26,10 @@ const en: Textos = {
 };
 const ko: Textos = {
   lema: '아이랑 어디 갈까?', hoy: '오늘', manana: '내일', guardados: '저장', tres: '오늘 갈 곳 3개', tresDia: '갈 곳 3개,', pocos: '오늘 갈 수 있는 곳', pocosDia: '갈 수 있는 곳,',
-  mas: '그날의 다른 곳', mejor: '더 좋은 날', sinGratis: '유료도 보기', llueve: '비', personalizar: '아이 나이, 동네, 낮잠 시간', tuPeque: '우리 아이', listo: '완료', edadPeque: '아이가 몇 살인가요?', zona: '어디에 사세요?', siesta: '낮잠은 언제 자나요?', noSiesta: '안 자요', cualquiera: '상관없음', privado: '이 정보는 휴대폰에만 남아요. 위치는 쓰지 않아요.', aniosUno: '세', bebe: '아기', sinZona: '말하지 않을래요',
+  mas: '그날의 다른 곳', mejor: '더 좋은 날', sinGratisHay: '그날은 무료인 곳이 없어요. 돈이 드는 곳이에요:', sinGratis: '유료도 보기', llueve: '비', personalizar: '아이 나이, 동네, 낮잠 시간', tuPeque: '우리 아이', listo: '완료', edadPeque: '아이가 몇 살인가요?', zona: '어디에 사세요?', siesta: '낮잠은 언제 자나요?', noSiesta: '안 자요', cualquiera: '상관없음', privado: '이 정보는 휴대폰에만 남아요. 위치는 쓰지 않아요.', aniosUno: '세', bebe: '아기', sinZona: '말하지 않을래요',
   r: { tuZona: '우리 동네', cerca: '가까움', techo: '실내', siesta: '낮잠과 안 겹침', ultimo: '마지막 날', soloHoy: '그날만', peques: '어린이용' }, viejaFuente: '정보 기준', nada: '그날은 확인된 곳이 없어요.',
-  gratis: '무료', edad: '나이', todas: '전체', anios: '세', consultar: '가격 미공개', edadNo: '나이 미공개',
-  sinHora: '시간 미공개', hasta: '마지막 날', fuente: '출처', original: '원래 글 보기', mapa: '길 찾기',
+  gratis: '무료', edad: '나이', todas: '전체', anios: '세', consultar: '가격 문의', edadNo: '나이 미공개',
+  sinHora: '시간 문의', hasta: '마지막 날', fuente: '출처', original: '원래 글 보기', mapa: '길 찾기',
   compartir: 'WhatsApp으로 보내기', reservar: '예약', guardar: '저장하기', quitar: '저장 취소', revisado: '확인한 날',
   confirma: '가기 전 확인', viejo: '확인한 지 일주일이 넘었어요. 가기 전에 꼭 확인하세요.', reportar: '틀린 내용이 있나요? 알려 주세요',
   vacio: '조건에 맞는 행사가 없어요.', vacioG: '하트를 누르면 여기에 모여요.', limpiar: '조건 지우기',

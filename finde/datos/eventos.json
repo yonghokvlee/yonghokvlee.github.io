@@ -186,7 +186,7 @@
         "en": "Nativity scene",
         "ko": "성탄 구유 전시"
       },
-      "lugar": "Museo Nacional de Historia, 9a. calle 9-70",
+      "lugar": "Museo de Historia, 9a. calle 9-70",
       "zona": "Zona 1",
       "cuando": [
         {
@@ -543,7 +543,7 @@
         "en": "Maya pieces",
         "ko": "고고학 박물관"
       },
-      "lugar": "Museo Nacional de Arqueología y Etnología",
+      "lugar": "Museo de Arqueología, finca La Aurora",
       "zona": "Zona 13",
       "cuando": [
         {
@@ -600,7 +600,7 @@
         "en": "History Museum",
         "ko": "역사박물관"
       },
-      "lugar": "Museo Nacional de Historia, 9a. calle 9-70",
+      "lugar": "Museo de Historia, 9a. calle 9-70",
       "zona": "Zona 1",
       "cuando": [
         {
@@ -673,7 +673,7 @@
         "en": "Ice rink",
         "ko": "아이스링크"
       },
-      "lugar": "Parque Central de Mixco",
+      "lugar": "Parque Central, Mixco",
       "zona": "Mixco",
       "cuando": [
         {
@@ -706,7 +706,7 @@
         "en": "Hanging bridges",
         "ko": "출렁다리와 숲길"
       },
-      "lugar": "Parque Ecológico Cayalá, Diagonal 29 02-00",
+      "lugar": "Parque Ecológico, Diagonal 29 02-00, Cayalá",
       "zona": "Zona 16",
       "cuando": [
         {
@@ -755,7 +755,7 @@
         "en": "Bikes and open air",
         "ko": "자전거와 산책"
       },
-      "lugar": "Centro Recreativo Erick Barrondo, 28a. avenida 14-02",
+      "lugar": "Parque Erick Barrondo, 28a. avenida 14-02",
       "zona": "Zona 7",
       "cuando": [
         {
@@ -1114,7 +1114,7 @@
         "en": "Picnic by the pond",
         "ko": "연못 옆 소풍"
       },
-      "lugar": "Parque Ecológico Kanajuyú, 17 calle y 4a. avenida",
+      "lugar": "Parque Kanajuyú, 17 calle y 4a. avenida",
       "zona": "Zona 16",
       "cuando": [
         {
@@ -1145,6 +1145,169 @@
         "es": "La nota no dice qué días abre. Confirmá antes de ir.",
         "en": "The article does not say which days it opens. Confirm before going.",
         "ko": "기사에 여는 요일이 없어요. 가기 전에 확인하세요."
+      }
+    },
+    {
+      "edad": null,
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": true,
+      "id": "biblio-nacional",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Cuentos en la Sala Infantil",
+        "en": "Children's reading room",
+        "ko": "국립도서관 어린이실"
+      },
+      "lugar": "Biblioteca Nacional, 5a. avenida 7-26",
+      "zona": "Zona 1",
+      "precio": 0,
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2026-12-30"
+          ]
+        }
+      ],
+      "fuente": {
+        "nombre": "Biblioteca Nacional",
+        "url": "https://biblionacionalgt.blogspot.com/p/visita.html",
+        "tipo": "oficial"
+      },
+      "nota": {
+        "es": "Abre de lunes a viernes. A fin de año llamá antes: 2232-2443.",
+        "en": "Open Monday to Friday. Call ahead over the holidays: 2232-2443.",
+        "ko": "월~금에 열어요. 연말에는 미리 전화하세요: 2232-2443."
+      }
+    },
+    {
+      "edad": null,
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": true,
+      "id": "cce-biblioteca",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Biblioteca para peques",
+        "en": "Kids' library",
+        "ko": "어린이 도서 공간"
+      },
+      "lugar": "Centro Cultural de España, 6a. avenida 11-02, segundo nivel",
+      "zona": "Zona 1",
+      "precio": 0,
+      "cuando": [
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-01-31",
+          "de": "10:00",
+          "a": "19:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-01-31",
+          "de": "10:00",
+          "a": "18:00",
+          "dias": [
+            6
+          ]
+        }
+      ],
+      "fuente": {
+        "nombre": "Centro Cultural de España",
+        "url": "https://cceguatemala.org/archivos/servicios/biblioteca",
+        "tipo": "oficial"
+      },
+      "nota": {
+        "es": "Tiene un área para niños. En enero confirmá que ya abrieron.",
+        "en": "It has a children's area. In January, confirm they have reopened.",
+        "ko": "어린이 공간이 있어요. 1월에는 문을 열었는지 확인하세요."
+      }
+    },
+    {
+      "edad": null,
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": true,
+      "id": "air-square",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Juegos en Air Square",
+        "en": "Games at Air Square",
+        "ko": "에어스퀘어 실내 놀이"
+      },
+      "lugar": "Oakland Place, cuarto nivel",
+      "zona": "Zona 10",
+      "precio": null,
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "12:00",
+          "a": "20:00",
+          "dias": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "10:00",
+          "a": "21:00",
+          "dias": [
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "10:00",
+          "a": "20:00",
+          "dias": [
+            0
+          ]
+        }
+      ],
+      "fuente": {
+        "nombre": "Click on Guate",
+        "url": "https://clickonguate.com/ninos/air-square-en-oakland-place-crece/",
+        "tipo": "prensa"
       }
     }
   ]

@@ -6,8 +6,8 @@ import { ZONAS, type Perfil } from './elegir';
 import { leerAgenda, type Agenda, type Idioma } from './logica';
 
 const K_AGENDA = 'finde:agenda', K_PREFS = 'finde:prefs';
-export type Prefs = Perfil & { idioma: Idioma; guardados: string[] };
-const INICIAL: Prefs = { idioma: 'es', edad: null, zona: null, siesta: null, gratis: false, guardados: [] };
+export type Prefs = Perfil & { idioma: Idioma; guardados: string[]; vistos: Record<string, string[]> };
+const INICIAL: Prefs = { idioma: 'es', edad: null, zona: null, siesta: null, gratis: false, guardados: [], vistos: {} };
 const base = leerAgenda(incluida)!;
 const json = async (k: string) => { try { return JSON.parse((await AsyncStorage.getItem(k)) ?? 'null'); } catch { return null; } };
 
@@ -38,6 +38,7 @@ export function usePrefs() {
       zona: typeof x?.zona === 'string' && x.zona in ZONAS ? x.zona : null,
       siesta: /^\d\d-\d\d$/.test(x?.siesta ?? '') ? x.siesta : null,
       gratis: x?.gratis === true,
+      vistos: x?.vistos && typeof x.vistos === 'object' ? Object.fromEntries(Object.entries(x.vistos).filter((v): v is [string, string[]] => Array.isArray(v[1]))) : {},
       guardados: Array.isArray(x?.guardados) ? x.guardados.filter((g: unknown) => typeof g === 'string') : [],
     }));
   }, []);
