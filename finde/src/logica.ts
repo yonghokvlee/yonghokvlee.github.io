@@ -1,0 +1,82 @@
+export type Idioma = 'es' | 'en' | 'ko';
+export type Texto = Record<Idioma, string>;
+export const CATEGORIAS = ['taller', 'navidad', 'museo', 'luces', 'aire', 'bazar', 'parque'] as const;
+export type Categoria = (typeof CATEGORIAS)[number];
+export type Periodo = { desde: string; hasta: string; de?: string; a?: string; /** 0 = domingo; sin lista = todos los días. */ dias?: number[]; /** Fechas en que cierra o no se sabe. */ salvo?: string[] };
+export type Evento = {
+  id: string; categoria: Categoria; titulo: Texto; lugar: string; zona: string; cuando: Periodo[];
+  /** Quetzales por niño. 0 = gratis; null = la fuente no lo publica. */
+  precio: number | null;
+  /** Edades que publica la fuente; null = no lo publica. */
+  edad: [number, number] | null;
+  nota?: Texto; reserva?: string;
+  /** La fuente dice que es para niños. */ peques: boolean;
+  /** Bajo techo; null = no se sabe. */ techo: boolean | null;
+  /** Empieza a una hora fija: hay que llegar puntual. */ puntual?: boolean;
+  /** Perfil oficial, enlazado desde el sitio del lugar. */ instagram?: string;
+  /** Edad mínima que pedían en años anteriores: sirve para no recomendar, no para afirmar. */ desdeAntes?: number;
+  /** Fecha de la fuente cuando es de un año anterior. */ publicado?: string;
+  fuente: { nombre: string; url: string; tipo: 'oficial' | 'prensa' | 'organizador' };
+  verificado: string;
+};
+export type Agenda = { version: 1; actualizado: string; eventos: Evento[] };
+
+const DIA = 86_400_000;
+/** Guatemala usa UTC-6 todo el año, sin horario de verano. */
+export const hoyGuate = (ahora = Date.now()) => new Date(ahora - 6 * 3_600_000).toISOString().slice(0, 10);
+export const sumar = (f: string, n: number) => new Date(Date.parse(f) + n * DIA).toISOString().slice(0, 10);
+export const diaSemana = (f: string) => new Date(f).getUTCDay();
+export const diasEntre = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / DIA);
+
+export const abre = (p: Periodo, f: string) => p.desde <= f && f <= p.hasta && (!p.dias || p.dias.includes(diaSemana(f))) && !p.salvo?.includes(f);
+export const periodoEn = (e: Evento, f: string) => e.cuando.find((p) => abre(p, f));
+export function proxima(e: Evento, hoy: string): string | null {
+  const fin = e.cuando.reduce((m, p) => (p.hasta > m ? p.hasta : m), '');
+  for (let f = hoy; f <= fin; f = sumar(f, 1)) if (periodoEn(e, f)) return f;
+  return null;
+}
+
+export const DIAS_VIGENTE = 7;
+export const sinRevisar = (e: Evento, hoy: string) => diasEntre(e.verificado, hoy) > DIAS_VIGENTE;
+
+const FECHA = /^\d{4}-\d{2}-\d{2}$/, HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+const fechaOk = (f: unknown) => typeof f === 'string' && FECHA.test(f) && !Number.isNaN(Date.parse(f)) && new Date(f).toISOString().startsWith(f);
+const textoOk = (t: any) => !!t && ['es', 'en', 'ko'].every((k) => typeof t[k] === 'string' && t[k].trim());
+const RED_SOCIAL = /(^|\.)(instagram|facebook|fb|tiktok)\.com$/;
+export function errores(e: any): string[] {
+  const m: string[] = [], https = (u: unknown) => { try { return new URL(String(u)).protocol === 'https:'; } catch { return false; } };
+  if (!e || typeof e !== 'object') return ['no es un objeto'];
+  if (typeof e.id !== 'string' || !e.id) m.push('falta id');
+  if (!CATEGORIAS.includes(e.categoria)) m.push('categoría desconocida');
+  if (!textoOk(e.titulo)) m.push('falta título en es, en o ko');
+  if (e.nota !== undefined && !textoOk(e.nota)) m.push('nota incompleta');
+  if (typeof e.lugar !== 'string' || !e.lugar || typeof e.zona !== 'string' || !e.zona) m.push('falta lugar o zona');
+  if (typeof e.peques !== 'boolean' || ![true, false, null].includes(e.techo)) m.push('falta peques o techo');
+  if (e.instagram !== undefined && !/^https:\/\/www\.instagram\.com\/[\w.]+\/$/.test(e.instagram)) m.push('instagram debe ser un perfil');
+  if (e.publicado !== undefined && !fechaOk(e.publicado)) m.push('publicado inválido');
+  if (e.desdeAntes !== undefined && typeof e.desdeAntes !== 'number') m.push('desdeAntes inválido');
+  if (!Array.isArray(e.cuando) || !e.cuando.length) m.push('faltan fechas');
+  else for (const p of e.cuando) {
+    if (!fechaOk(p?.desde) || !fechaOk(p?.hasta) || p.desde > p.hasta) m.push('fecha inválida');
+    else if (p.dias !== undefined && !(Array.isArray(p.dias) && p.dias.every((n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < 7))) m.push('días inválidos');
+    else if (p.salvo !== undefined && !(Array.isArray(p.salvo) && p.salvo.every(fechaOk))) m.push('excepciones inválidas');
+    else if ([p.de, p.a].some((h) => h !== undefined && !HORA.test(h))) m.push('hora inválida');
+  }
+  if (e.precio !== null && !(typeof e.precio === 'number' && e.precio >= 0)) m.push('precio inválido');
+  if (e.edad !== null && !(Array.isArray(e.edad) && e.edad.length === 2 && e.edad.every((n: unknown) => typeof n === 'number') && e.edad[0] <= e.edad[1])) m.push('edad inválida');
+  if (!fechaOk(e.verificado)) m.push('falta fecha de verificación');
+  if (e.reserva !== undefined && !https(e.reserva)) m.push('reserva sin https');
+  if (!e.fuente?.nombre || !https(e.fuente?.url)) m.push('falta fuente con enlace https');
+  else {
+    if (!['oficial', 'prensa', 'organizador'].includes(e.fuente.tipo)) m.push('tipo de fuente desconocido');
+    // Regla del proyecto: un enlace a redes solo entra si el organizador nos mandó el evento.
+    if (RED_SOCIAL.test(new URL(e.fuente.url).hostname) && e.fuente.tipo !== 'organizador') m.push('red social sin envío del organizador');
+  }
+  return m;
+}
+/** Lee una agenda descargada y descarta lo que venga mal; null si no sirve. */
+export function leerAgenda(x: any): Agenda | null {
+  if (x?.version !== 1 || !fechaOk(x.actualizado) || !Array.isArray(x.eventos)) return null;
+  const eventos = x.eventos.filter((e: unknown) => !errores(e).length);
+  return eventos.length ? { version: 1, actualizado: x.actualizado, eventos } : null;
+}

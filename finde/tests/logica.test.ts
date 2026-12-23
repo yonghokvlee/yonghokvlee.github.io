@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { elegir, evaluar, km, otroDia, type Contexto } from '../src/elegir.ts';
+import { errores, hoyGuate, leerAgenda, periodoEn, proxima, sinRevisar, type Evento } from '../src/logica.ts';
+const agenda = JSON.parse(readFileSync(new URL('../datos/eventos.json', import.meta.url), 'utf8'));
+const evs: Evento[] = agenda.eventos, de = (id: string) => evs.find((e) => e.id === id)!;
+const ctx = (p: Partial<Contexto> = {}): Contexto => ({ edad: null, zona: null, siesta: null, gratis: false, lluvia: false, hoy: '2026-12-23', fecha: '2026-12-26', ahora: 600, ...p });
+const ids = (c: Contexto) => elegir(evs, c).map((x) => x.evento.id);
+
+test('la fecha es la de Guatemala, no la UTC', () => {
+  assert.equal(hoyGuate(Date.parse('2026-12-27T05:59:00Z')), '2026-12-26');
+  assert.equal(hoyGuate(Date.parse('2026-12-27T06:00:00Z')), '2026-12-27');
+});
+test('agenda incluida sin errores ni ids repetidos', () => {
+  for (const e of evs) assert.deepEqual(errores(e), [], e.id);
+  assert.equal(new Set(evs.map((e) => e.id)).size, evs.length);
+});
+test('"solo ese día" y "último día" solo cuando es cierto', () => {
+  const r = (id: string, fecha: string) => evaluar(de(id), ctx({ fecha }))!.razones;
+  assert.ok(r('cayaland-galletas-1227', '2026-12-27').includes('soloHoy'));
+  assert.ok(!r('historia-nacimiento-2026', '2026-12-26').includes('soloHoy'));
+  assert.ok(!r('historia-nacimiento-2026', '2026-12-27').includes('ultimo') && r('historia-nacimiento-2026', '2026-12-29').includes('ultimo'));
+});
+test('respeta días de la semana, cierres y fin', () => {
+  assert.equal(periodoEn(de('zoo-aurora'), '2026-12-28'), undefined); // lunes
+  assert.equal(periodoEn(de('zoo-aurora'), '2027-01-01'), undefined);
+  assert.equal(proxima(de('zoo-aurora'), '2026-12-28'), '2026-12-29');
+  assert.equal(proxima(de('cayaland-galletas-1227'), '2026-12-28'), null);
+});
+test('tres planes distintos, sin repetir lugar', () => {
+  const r = elegir(evs, ctx()); assert.equal(r.length, 3);
+  assert.equal(new Set(r.map((x) => x.evento.lugar.split(',')[0])).size, 3);
+});
+test('la siesta quita lo que empieza en ese rato, pero no lo que abre todo el día', () => {
+  assert.equal(evaluar(de('pla-chocolateria-1226'), ctx({ siesta: '14-16' })), null);
+  assert.ok(evaluar(de('museo-ninos-fin-2026'), ctx({ siesta: '13-15' })));
+});
+test('hoy no ofrece lo que ya empezó o está por cerrar', () => {
+  assert.equal(evaluar(de('pla-chocolateria-1226'), ctx({ hoy: '2026-12-26', ahora: 16 * 60 })), null);
+  assert.equal(evaluar(de('zoo-aurora'), ctx({ hoy: '2026-12-26', ahora: 15 * 60 + 30 })), null);
+  assert.ok(evaluar(de('zoo-aurora'), ctx({ ahora: 15 * 60 + 30 })), 'mañana sí');
+});
+test('gratis exige precio 0; la edad no oculta lo que no se sabe', () => {
+  assert.ok(ids(ctx({ gratis: true })).every((id) => de(id).precio === 0));
+  assert.equal(evaluar({ ...de('zoo-aurora'), edad: [6, 12] }, ctx({ edad: 4 })), null);
+  assert.ok(evaluar(de('zoo-aurora'), ctx({ edad: 4 })));
+});
+test('con lluvia no manda al aire libre si hay techo', () => assert.ok(ids(ctx({ lluvia: true })).every((id) => de(id).techo !== false)));
+test('la zona acerca los planes', () => {
+  assert.equal(km('Zona 1', 'Zona 1'), 0); assert.equal(km('Zona 1', 'Marte'), null);
+  assert.ok(evaluar(de('miraflores-museo'), ctx({ zona: 'Zona 11' }))!.puntos > evaluar(de('miraflores-museo'), ctx({ zona: 'Zona 18' }))!.puntos);
+});
+test('si el día está flojo propone otro', () => assert.equal(otroDia(evs, ctx({ fecha: '2026-12-25' })), '2026-12-26'));
+test('avisa cuando pasó más de una semana sin revisar', () => {
+  assert.equal(sinRevisar(evs[0], '2026-12-30'), false);
+  assert.equal(sinRevisar(evs[0], '2026-12-31'), true);
+});
+test('redes sociales solo si lo mandó el organizador; enlaces solo https', () => {
+  const con = (url: string, tipo: string) => errores({ ...evs[0], fuente: { nombre: 'x', url, tipo } });
+  assert.equal(con('https://www.instagram.com/p/abc/', 'oficial').length, 1);
+  assert.equal(con('https://www.instagram.com/p/abc/', 'organizador').length, 0);
+  assert.equal(con('javascript:alert(1)', 'oficial').length, 1);
+});
+test('una descarga dañada no rompe la agenda', () => {
+  assert.equal(leerAgenda(null), null);
+  assert.equal(leerAgenda({ version: 2 }), null);
+  assert.equal(leerAgenda({ ...agenda, eventos: [evs[0], { id: 'malo' }, null] })!.eventos.length, 1);
+});

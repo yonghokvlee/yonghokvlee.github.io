@@ -1,0 +1,50 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect, useState } from 'react';
+import incluida from '../datos/eventos.json';
+import { AGENDA_URL } from './config';
+import { ZONAS, type Perfil } from './elegir';
+import { leerAgenda, type Agenda, type Idioma } from './logica';
+
+const K_AGENDA = 'finde:agenda', K_PREFS = 'finde:prefs';
+export type Prefs = Perfil & { idioma: Idioma; guardados: string[] };
+const INICIAL: Prefs = { idioma: 'es', edad: null, zona: null, siesta: null, gratis: false, guardados: [] };
+const base = leerAgenda(incluida)!;
+const json = async (k: string) => { try { return JSON.parse((await AsyncStorage.getItem(k)) ?? 'null'); } catch { return null; } };
+
+/** Empieza con la agenda incluida, usa la copia guardada si es más nueva y luego intenta descargar. */
+export function useAgenda(): Agenda {
+  const [agenda, setAgenda] = useState(base);
+  useEffect(() => {
+    let vivo = true;
+    const usar = (a: Agenda | null) => { if (vivo && a) setAgenda((x) => (a.actualizado >= x.actualizado ? a : x)); };
+    (async () => {
+      usar(leerAgenda(await json(K_AGENDA)));
+      try {
+        const r = await fetch(AGENDA_URL, { cache: 'no-cache' });
+        const a = r.ok ? leerAgenda(await r.json()) : null;
+        if (a) { usar(a); await AsyncStorage.setItem(K_AGENDA, JSON.stringify(a)); }
+      } catch { /* sin internet: queda la última agenda buena */ }
+    })();
+    return () => { vivo = false; };
+  }, []);
+  return agenda;
+}
+export function usePrefs() {
+  const [prefs, setPrefs] = useState<Prefs | null>(null);
+  useEffect(() => {
+    json(K_PREFS).then((x) => setPrefs({
+      idioma: ['es', 'en', 'ko'].includes(x?.idioma) ? x.idioma : INICIAL.idioma,
+      edad: typeof x?.edad === 'number' ? x.edad : null,
+      zona: typeof x?.zona === 'string' && x.zona in ZONAS ? x.zona : null,
+      siesta: /^\d\d-\d\d$/.test(x?.siesta ?? '') ? x.siesta : null,
+      gratis: x?.gratis === true,
+      guardados: Array.isArray(x?.guardados) ? x.guardados.filter((g: unknown) => typeof g === 'string') : [],
+    }));
+  }, []);
+  const cambiar = (p: Partial<Prefs>) => setPrefs((x) => {
+    const n = { ...(x ?? INICIAL), ...p };
+    AsyncStorage.setItem(K_PREFS, JSON.stringify(n)).catch(() => {});
+    return n;
+  });
+  return { prefs, cambiar };
+}

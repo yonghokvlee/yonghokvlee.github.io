@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Finde Peque",
+    "slug": "finde-peque",
+    "version": "0.1.0",
+    "scheme": "findepeque",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "platforms": ["android", "web"],
+    "android": {
+      "package": "com.yonghokvlee.findepeque",
+      "versionCode": 1,
+      "allowBackup": false,
+      "adaptiveIcon": { "foregroundImage": "./assets/icon-adaptable.png", "backgroundColor": "#1746A2" },
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.VIBRATE"
+      ]
+    },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "expo-font",
+      ["expo-splash-screen", { "image": "./assets/splash.png", "imageWidth": 200, "backgroundColor": "#1746A2" }]
+    ]
+  }
+}

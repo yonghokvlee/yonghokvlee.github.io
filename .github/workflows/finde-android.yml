@@ -1,0 +1,41 @@
+name: finde-android
+# Revisa Finde Peque y compila un APK de prueba (firma de depuración, no sirve para Play).
+on:
+  pull_request:
+    paths: ["finde/**", ".github/workflows/finde-android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: finde-android-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: finde
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: finde/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run validar
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: finde/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npx expo prebuild -p android --no-install
+      - run: cd android && ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=arm64-v8a
+      - uses: actions/upload-artifact@v4
+        with: { name: finde-apk, path: finde/android/app/build/outputs/apk/release/app-release.apk }

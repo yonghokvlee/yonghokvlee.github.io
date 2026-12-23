@@ -1,0 +1,51 @@
+// Recorrido real en el navegador: lo que una persona toca y lo que debe pasar.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { servir } from '../scripts/servidor.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+mkdirSync('pruebas', { recursive: true });
+const srv = await servir('dist'), nav = await chromium.launch(), agenda = JSON.parse(readFileSync('datos/eventos.json', 'utf8'));
+const abrir = async ({ fecha = '2026-12-26T09:00:00-06:00', remoto = null, escala = 1, prefs } = {}) => {
+  const c = await nav.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: escala }), errores = [], salio = [];
+  await c.route((u) => u.hostname !== '127.0.0.1', (r) => {
+    const u = r.request().url();
+    if (u.endsWith('eventos.json')) return remoto ? r.fulfill({ json: remoto, headers: { 'access-control-allow-origin': '*' } }) : r.abort();
+    salio.push(u); return r.fulfill({ body: 'ok', contentType: 'text/html' });
+  });
+  if (prefs) await c.addInitScript((d) => { if (!localStorage.getItem('finde:prefs')) localStorage.setItem('finde:prefs', JSON.stringify(d)); }, prefs);
+  const p = await c.newPage(); p.on('pageerror', (e) => errores.push(e.message));
+  await p.clock.setFixedTime(new Date(fecha)); await p.goto(srv.url); await p.getByTestId('listo').waitFor();
+  return { p, c, errores, salio };
+};
+const picks = (p) => p.locator('[data-testid^="pick-"]').evaluateAll((x) => x.map((y) => y.dataset.testid.slice(5)));
+const casos = {
+  async 'sin configurar nada ya hay tres planes'() { const { p, errores } = await abrir({ escala: 2 }); assert.equal((await picks(p)).length, 3); assert.deepEqual(errores, []); await p.screenshot({ path: 'pruebas/inicio.png' }); },
+  async 'Instagram y la publicación original abren a un toque'() {
+    const { p, c, salio } = await abrir(); const id = (await picks(p))[0];
+    for (const b of ['insta', 'fuente']) { const [n] = await Promise.all([c.waitForEvent('page'), p.getByTestId(`${b}-${id}`).click()]); await n.waitForLoadState(); }
+    const e = agenda.eventos.find((x) => x.id === id); assert.ok(salio.includes(e.instagram) && salio.includes(e.fuente.url), salio.join());
+  },
+  async 'WhatsApp lleva título, fecha, lugar y fuente'() {
+    const { p, c, salio } = await abrir(); const id = (await picks(p))[0], e = agenda.eventos.find((x) => x.id === id);
+    const [n] = await Promise.all([c.waitForEvent('page'), p.getByTestId(`compartir-${id}`).click()]); await n.waitForLoadState();
+    const t = new URL(salio.find((u) => u.startsWith('https://wa.me/'))).searchParams.get('text'); for (const x of [e.titulo.es, '26 de diciembre', e.lugar, e.fuente.url]) assert.ok(t.includes(x), x);
+  },
+  async 'la lluvia cambia los planes a bajo techo'() { const { p } = await abrir(); await p.getByTestId('lluvia').click(); const r = await picks(p); assert.ok(r.length && r.every((id) => agenda.eventos.find((e) => e.id === id).techo !== false)); await p.screenshot({ path: 'pruebas/lluvia.png' }); },
+  async 'edad, zona y siesta se guardan al reabrir'() {
+    const { p } = await abrir(); await p.getByTestId('perfil').click(); await p.getByTestId('edad-3').click(); await p.getByTestId('zona-Zona 10').click(); await p.getByTestId('siesta-13-15').click(); await p.waitForTimeout(400); await p.screenshot({ path: 'pruebas/ajustes.png' });
+    await p.getByTestId('cerrar-ajustes').click(); await p.reload(); await p.getByTestId('listo').waitFor(); assert.match(await p.getByTestId('perfil').innerText(), /3 años · Z10/);
+  },
+  async 'guardar con el corazón y verlo en guardados'() { const { p } = await abrir(); const id = (await picks(p))[0]; await p.getByTestId(`guardar-${id}`).click(); await p.reload(); await p.getByTestId('guardados').click(); assert.equal(await p.getByTestId(`evento-${id}`).count(), 1); },
+  async 'cambiar de día cambia los planes'() { const { p } = await abrir(); const a = await picks(p); await p.getByTestId('dia-2026-12-27').click(); const b = await picks(p); assert.notDeepEqual(a, b); assert.ok(b.includes('cayaland-galletas-1227')); },
+  async 'día flojo ofrece otro día'() { const { p } = await abrir({ fecha: '2026-12-25T10:00:00-06:00' }); await p.screenshot({ path: 'pruebas/navidad.png' }); await p.getByTestId('otro-dia').click(); assert.equal((await picks(p)).length, 3); },
+  async 'la agenda nueva llega sin actualizar la app'() {
+    const e = { ...agenda.eventos[0], id: 'nuevo', titulo: { es: 'Plan nuevo', en: 'New', ko: '새 행사' }, zona: 'Zona 9', lugar: 'Otro lugar' };
+    const { p } = await abrir({ remoto: { ...agenda, actualizado: '2026-12-26', eventos: [e, ...agenda.eventos] } }); await p.getByText('Plan nuevo').waitFor({ timeout: 5000 });
+  },
+  async 'una agenda dañada se ignora'() { const { p, errores } = await abrir({ remoto: { version: 9 } }); await p.waitForTimeout(300); assert.equal((await picks(p)).length, 3); assert.deepEqual(errores, []); },
+  async 'inglés y coreano completos'() { for (const i of ['en', 'ko']) { const { p, errores } = await abrir({ escala: 2 }); await p.getByTestId(`idioma-${i}`).click(); await p.waitForTimeout(150); const t = await p.getByTestId('listo').innerText(); assert.ok(!/undefined|Gratis\b/.test(t)); assert.deepEqual(errores, []); await p.screenshot({ path: `pruebas/idioma-${i}.png` }); } },
+};
+let mal = 0;
+await Promise.all(Object.entries(casos).map(async ([n, f]) => { try { await f(); console.log('ok  ', n); } catch (e) { mal++; console.log('MAL ', n, '\n   ', e.message.split('\n').slice(0, 4).join('\n    ')); } }));
+await nav.close(); srv.cerrar(); process.exit(mal ? 1 : 0);

@@ -1,0 +1,1151 @@
+{
+  "version": 1,
+  "actualizado": "2026-12-23",
+  "eventos": [
+    {
+      "id": "pla-chocolateria-1226",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Taller de chocolate",
+        "en": "Chocolate workshop",
+        "ko": "초콜릿 만들기"
+      },
+      "lugar": "Parque Las Américas, Plaza Faroles",
+      "zona": "Zona 14",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-26",
+          "de": "15:30"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Parque Las Américas",
+        "url": "https://parquelasamericas.com.gt/agenda",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "puntual": true,
+      "peques": true,
+      "techo": null,
+      "instagram": "https://www.instagram.com/parquelasamericas/"
+    },
+    {
+      "id": "pla-santa-1226",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Fotos con Santa",
+        "en": "Photos with Santa",
+        "ko": "산타와 사진"
+      },
+      "lugar": "Parque Las Américas, Plaza Principal",
+      "zona": "Zona 14",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-27",
+          "de": "16:00",
+          "a": "17:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Parque Las Américas",
+        "url": "https://parquelasamericas.com.gt/agenda",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "instagram": "https://www.instagram.com/parquelasamericas/"
+    },
+    {
+      "id": "cayaland-galletas-1227",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Taller de galletas",
+        "en": "Cookie workshop",
+        "ko": "쿠키 만들기"
+      },
+      "lugar": "Ciudad Cayalá, Cayaland",
+      "zona": "Zona 16",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-27",
+          "de": "16:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Ciudad Cayalá",
+        "url": "https://cayala.com/actividades/cayaland-fines-de-semana-diciembre",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "puntual": true,
+      "peques": true,
+      "techo": null,
+      "instagram": "https://www.instagram.com/ciudadcayala/"
+    },
+    {
+      "id": "museo-ninos-fin-2026",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Museo de los Niños",
+        "en": "Children's Museum",
+        "ko": "어린이 박물관"
+      },
+      "lugar": "Museo de los Niños, 5a. calle 10-00",
+      "zona": "Zona 13",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-23",
+          "de": "08:30",
+          "a": "16:30"
+        },
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-27",
+          "de": "09:00",
+          "a": "17:00"
+        },
+        {
+          "desde": "2026-12-29",
+          "hasta": "2026-12-30",
+          "de": "08:30",
+          "a": "16:30"
+        },
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-01-03",
+          "de": "09:00",
+          "a": "17:00"
+        }
+      ],
+      "precio": 50,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/museos-que-puede-visitar-durante-el-descanso-de-fin-de-ano/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "nota": {
+        "es": "Q50 de 2 a 12 años y adultos. Q40 adultos mayores.",
+        "en": "Q50 ages 2 to 12 and adults. Q40 seniors.",
+        "ko": "2~12세와 어른 Q50, 노인 Q40."
+      },
+      "peques": true,
+      "techo": true
+    },
+    {
+      "id": "miraflores-nahual-1227",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Descubrí tu nahual",
+        "en": "Discover your nahual",
+        "ko": "나의 나우알 알아보기"
+      },
+      "lugar": "Museo Miraflores, 7a. calle 21-55",
+      "zona": "Zona 11",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-27",
+          "de": "16:00"
+        }
+      ],
+      "precio": 25,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/museos-que-puede-visitar-durante-el-descanso-de-fin-de-ano/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "nota": {
+        "es": "Entrada al museo: Q25 niños, Q35 adultos. La nota no aclara si el taller se paga aparte.",
+        "en": "Museum entry: Q25 children, Q35 adults. The article does not say if the workshop costs extra.",
+        "ko": "박물관 입장료는 아이 Q25, 어른 Q35. 워크숍 비용이 따로 있는지는 기사에 없어요."
+      },
+      "puntual": true,
+      "peques": false,
+      "techo": true
+    },
+    {
+      "id": "historia-nacimiento-2026",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Nacimiento navideño",
+        "en": "Nativity scene",
+        "ko": "성탄 구유 전시"
+      },
+      "lugar": "Museo Nacional de Historia, 9a. calle 9-70",
+      "zona": "Zona 1",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-23",
+          "de": "09:00",
+          "a": "17:00"
+        },
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-26",
+          "de": "10:00",
+          "a": "16:00"
+        },
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-27",
+          "de": "10:00",
+          "a": "16:00"
+        },
+        {
+          "desde": "2026-12-29",
+          "hasta": "2026-12-29",
+          "de": "09:00",
+          "a": "17:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/museos-que-puede-visitar-durante-el-descanso-de-fin-de-ano/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "nota": {
+        "es": "El domingo cierra de 13:00 a 14:00.",
+        "en": "Closed 1 to 2 pm on Sunday.",
+        "ko": "일요일은 13~14시에 문을 닫아요."
+      },
+      "peques": false,
+      "techo": true
+    },
+    {
+      "id": "zoo-noches-luna-2027",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Noches de Luna",
+        "en": "Night at the zoo",
+        "ko": "동물원 야간 개장"
+      },
+      "lugar": "Zoológico La Aurora",
+      "zona": "Zona 13",
+      "cuando": [
+        {
+          "desde": "2027-01-01",
+          "hasta": "2027-01-01",
+          "de": "18:00",
+          "a": "22:00"
+        }
+      ],
+      "precio": 75,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/noches-de-luna-2027-estas-son-las-actividades-que-tendra-el-zoologico-la-aurora-el-1-de-enero/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "nota": {
+        "es": "Llevá ropa abrigada y una linterna cubierta con celofán rojo.",
+        "en": "Bring warm clothes and a flashlight covered with red cellophane.",
+        "ko": "따뜻한 옷과 빨간 셀로판을 씌운 손전등을 챙기세요."
+      },
+      "reserva": "https://www.aurorazoo.org.gt",
+      "peques": true,
+      "techo": false
+    },
+    {
+      "id": "arbol-gallo-2026",
+      "categoria": "luces",
+      "titulo": {
+        "es": "Árbol Gallo",
+        "en": "Gallo Christmas tree",
+        "ko": "가요 대형 트리"
+      },
+      "lugar": "Plaza del Obelisco",
+      "zona": "Zona 10",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-06"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/festival-arbol-gallo-2026-fechas-horarios-y-lugares-donde-se-inauguraran-los-arboles-navidenos-en-guatemala/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": false
+    },
+    {
+      "id": "eegsa-berlin-2026",
+      "categoria": "luces",
+      "titulo": {
+        "es": "Luces en Plaza Berlín",
+        "en": "Plaza Berlín lights",
+        "ko": "베를린 광장 조명"
+      },
+      "lugar": "Plaza Berlín",
+      "zona": "Zona 13",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-10",
+          "de": "17:30",
+          "a": "22:30"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/economia/vida-empresarial/la-plaza-berlin-se-transforma-en-un-recorrido-por-las-tradiciones-navidenas/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": false
+    },
+    {
+      "id": "cayala-bazar-2026",
+      "categoria": "bazar",
+      "titulo": {
+        "es": "Bazar navideño",
+        "en": "Christmas market",
+        "ko": "크리스마스 바자"
+      },
+      "lugar": "Ciudad Cayalá, Plaza Bandera",
+      "zona": "Zona 16",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-03"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Ciudad Cayalá",
+        "url": "https://cayala.com/actividades/bazar-navideno-de-emprendedores",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": null,
+      "instagram": "https://www.instagram.com/ciudadcayala/"
+    },
+    {
+      "id": "condado-school-0117",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Taller School Style",
+        "en": "School Style workshop",
+        "ko": "스쿨 스타일 만들기"
+      },
+      "lugar": "Condado Concepción, Plaza 2",
+      "zona": "Carretera a El Salvador",
+      "cuando": [
+        {
+          "desde": "2027-01-17",
+          "hasta": "2027-01-17",
+          "de": "15:00"
+        }
+      ],
+      "precio": 25,
+      "edad": null,
+      "fuente": {
+        "nombre": "Condado Concepción",
+        "url": "https://www.condadoconcepcion.com/entretenimiento",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "puntual": true,
+      "peques": true,
+      "techo": null,
+      "instagram": "https://www.instagram.com/condadoconcepcion/"
+    },
+    {
+      "id": "condado-doggy-0124",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Doggy Sunday",
+        "en": "Doggy Sunday",
+        "ko": "강아지와 일요일"
+      },
+      "lugar": "Condado Concepción, Parque Ecológico",
+      "zona": "Carretera a El Salvador",
+      "cuando": [
+        {
+          "desde": "2027-01-24",
+          "hasta": "2027-01-24",
+          "de": "10:00"
+        }
+      ],
+      "precio": 45,
+      "edad": null,
+      "fuente": {
+        "nombre": "Condado Concepción",
+        "url": "https://www.condadoconcepcion.com/entretenimiento",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "puntual": true,
+      "peques": false,
+      "techo": false,
+      "instagram": "https://www.instagram.com/condadoconcepcion/"
+    },
+    {
+      "id": "lomas-pamplona",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Juegos y senderos",
+        "en": "Playground and trails",
+        "ko": "놀이터와 산책길"
+      },
+      "lugar": "Lomas de Pamplona, parque ecológico",
+      "zona": "Zona 13",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "06:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-25",
+            "2027-01-01"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Publinews",
+        "url": "https://www.publinews.gt/turismo/2026/10/17/parque-ecologico-lomas-de-pamplona-un-rincon-escondido/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": false,
+      "nota": {
+        "es": "Llevá tu DPI para entrar. El parqueo es gratis.",
+        "en": "Bring your ID to enter. Parking is free.",
+        "ko": "들어갈 때 신분증(DPI)이 필요해요. 주차는 무료예요."
+      }
+    },
+    {
+      "id": "zoo-aurora",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Animales del zoológico",
+        "en": "Zoo animals",
+        "ko": "동물원"
+      },
+      "lugar": "Zoológico La Aurora",
+      "zona": "Zona 13",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "09:00",
+          "a": "16:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Zoológico La Aurora",
+        "url": "https://www.aurorazoo.org.gt",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": false,
+      "nota": {
+        "es": "En 2025 los niños pagaban Q25 de martes a jueves y Q30 de viernes a domingo. Confirmá el precio actual.",
+        "en": "In 2025 children paid Q25 Tuesday to Thursday and Q30 Friday to Sunday. Confirm the current price.",
+        "ko": "2025년 어린이 요금은 화~목 Q25, 금~일 Q30이었어요. 지금 가격은 확인하세요."
+      }
+    },
+    {
+      "id": "miraflores-museo",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Historia maya",
+        "en": "Maya history",
+        "ko": "마야 역사 박물관"
+      },
+      "lugar": "Museo Miraflores, 7a. calle 21-55",
+      "zona": "Zona 11",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "09:00",
+          "a": "19:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        }
+      ],
+      "precio": 25,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/museos-que-puede-visitar-durante-el-descanso-de-fin-de-ano/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": true,
+      "nota": {
+        "es": "Q25 niños, Q35 adultos.",
+        "en": "Q25 children, Q35 adults.",
+        "ko": "아이 Q25, 어른 Q35."
+      }
+    },
+    {
+      "id": "munae",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Piezas mayas",
+        "en": "Maya pieces",
+        "ko": "고고학 박물관"
+      },
+      "lugar": "Museo Nacional de Arqueología y Etnología",
+      "zona": "Zona 13",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-29",
+          "de": "09:00",
+          "a": "16:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-01-31",
+          "de": "09:00",
+          "a": "16:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/museos-que-puede-visitar-durante-el-descanso-de-fin-de-ano/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": true
+    },
+    {
+      "id": "historia-museo",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Museo de Historia",
+        "en": "History Museum",
+        "ko": "역사박물관"
+      },
+      "lugar": "Museo Nacional de Historia, 9a. calle 9-70",
+      "zona": "Zona 1",
+      "cuando": [
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-01-31",
+          "de": "10:00",
+          "a": "16:00",
+          "dias": [
+            0,
+            6
+          ]
+        },
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-01-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/museos-que-puede-visitar-durante-el-descanso-de-fin-de-ano/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": true
+    },
+    {
+      "id": "sexta-luces",
+      "categoria": "luces",
+      "titulo": {
+        "es": "Luces en la Sexta",
+        "en": "Lights on La Sexta",
+        "ko": "6번가 불빛"
+      },
+      "lugar": "Paseo de la Sexta, 6a. avenida y 8a. calle",
+      "zona": "Zona 1",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-06",
+          "de": "18:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Municipalidad de Guatemala",
+        "url": "https://gis.muniguate.com/navidad/actividades/ilumina-tu-ciudad/b1201938-4a8e-405d-b9bb-99a97ae8351d/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": false
+    },
+    {
+      "id": "mixco-hielo",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Pista de hielo",
+        "en": "Ice rink",
+        "ko": "아이스링크"
+      },
+      "lugar": "Parque Central de Mixco",
+      "zona": "Mixco",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-06"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "La Hora",
+        "url": "https://lahora.gt/nacionales/kmonzon/2026/12/06/mixco-inauguro-por-decimo-ano-consecutivo-su-pista-de-hielo-estara-abierta-gratis-hasta-el-6-de-enero/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "nota": {
+        "es": "En años anteriores pedían 4 años cumplidos. Preguntá antes de ir con más pequeños.",
+        "en": "In past years the minimum age was 4. Ask before going with younger kids.",
+        "ko": "예전에는 4세부터 탈 수 있었어요. 더 어리면 가기 전에 물어보세요."
+      },
+      "desdeAntes": 4
+    },
+    {
+      "id": "eco-cayala",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Puentes colgantes",
+        "en": "Hanging bridges",
+        "ko": "출렁다리와 숲길"
+      },
+      "lugar": "Parque Ecológico Cayalá, Diagonal 29 02-00",
+      "zona": "Zona 16",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "08:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        }
+      ],
+      "precio": 15,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/salud-y-familia/vacaciones-de-medio-ano-en-guatemala-2025-destinos-turisticos-y-actividades-para-disfrutar-sin-salir-de-la-capital/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": false,
+      "publicado": "2025-05-26",
+      "nota": {
+        "es": "Q15 niños, Q20 adultos según la nota de 2025.",
+        "en": "Q15 children, Q20 adults per the 2025 article.",
+        "ko": "2025년 기사 기준 아이 Q15, 어른 Q20."
+      }
+    },
+    {
+      "id": "erick-barrondo",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Bici y aire libre",
+        "en": "Bikes and open air",
+        "ko": "자전거와 산책"
+      },
+      "lugar": "Centro Recreativo Erick Barrondo, 28a. avenida 14-02",
+      "zona": "Zona 7",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "09:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/salud-y-familia/vacaciones-de-medio-ano-en-guatemala-2025-destinos-turisticos-y-actividades-para-disfrutar-sin-salir-de-la-capital/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": false,
+      "publicado": "2025-05-26"
+    },
+    {
+      "precio": null,
+      "edad": null,
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": true,
+      "id": "skyzone-majadas",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Trampolines",
+        "en": "Trampolines",
+        "ko": "트램펄린"
+      },
+      "lugar": "Sky Zone, Las Majadas",
+      "zona": "Zona 11",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "12:00",
+          "a": "19:00",
+          "dias": [
+            2,
+            3,
+            4
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "12:00",
+          "a": "21:00",
+          "dias": [
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "10:00",
+          "a": "21:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "10:00",
+          "a": "19:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        }
+      ],
+      "fuente": {
+        "nombre": "Sky Zone Guatemala",
+        "url": "https://skyzone.gt/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/skyzonegt/",
+      "nota": {
+        "es": "En 2022 aceptaban niños desde 3 años. En vacaciones el horario puede cambiar: confirmá en su Instagram.",
+        "en": "In 2022 they took kids from age 3. Holiday hours may change: confirm on their Instagram.",
+        "ko": "2022년에는 3세부터 받았어요. 방학에는 시간이 바뀔 수 있으니 인스타그램에서 확인하세요."
+      },
+      "desdeAntes": 3
+    },
+    {
+      "precio": null,
+      "edad": null,
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": true,
+      "id": "skyzone-cayala",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Trampolines",
+        "en": "Trampolines",
+        "ko": "트램펄린"
+      },
+      "lugar": "Sky Zone, Cardales de Cayalá",
+      "zona": "Zona 16",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "12:00",
+          "a": "19:00",
+          "dias": [
+            2,
+            3,
+            4
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "12:00",
+          "a": "21:00",
+          "dias": [
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "10:00",
+          "a": "21:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "10:00",
+          "a": "19:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        }
+      ],
+      "fuente": {
+        "nombre": "Sky Zone Guatemala",
+        "url": "https://skyzone.gt/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/skyzonegt/",
+      "nota": {
+        "es": "En 2022 aceptaban niños desde 3 años. En vacaciones el horario puede cambiar: confirmá en su Instagram.",
+        "en": "In 2022 they took kids from age 3. Holiday hours may change: confirm on their Instagram.",
+        "ko": "2022년에는 3세부터 받았어요. 방학에는 시간이 바뀔 수 있으니 인스타그램에서 확인하세요."
+      },
+      "desdeAntes": 3
+    },
+    {
+      "precio": null,
+      "edad": null,
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": true,
+      "id": "skyzone-tiffany",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Trampolines",
+        "en": "Trampolines",
+        "ko": "트램펄린"
+      },
+      "lugar": "Sky Zone, Galerías Tiffany",
+      "zona": "Zona 14",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "12:00",
+          "a": "19:00",
+          "dias": [
+            2,
+            3,
+            4
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "12:00",
+          "a": "21:00",
+          "dias": [
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "10:00",
+          "a": "21:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "10:00",
+          "a": "19:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        }
+      ],
+      "fuente": {
+        "nombre": "Sky Zone Guatemala",
+        "url": "https://skyzone.gt/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/skyzonegt/",
+      "nota": {
+        "es": "En 2022 aceptaban niños desde 3 años. En vacaciones el horario puede cambiar: confirmá en su Instagram.",
+        "en": "In 2022 they took kids from age 3. Holiday hours may change: confirm on their Instagram.",
+        "ko": "2022년에는 3세부터 받았어요. 방학에는 시간이 바뀔 수 있으니 인스타그램에서 확인하세요."
+      },
+      "desdeAntes": 3
+    },
+    {
+      "precio": null,
+      "edad": null,
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": true,
+      "id": "ferrocarril",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Trenes de verdad",
+        "en": "Real trains",
+        "ko": "진짜 기차 구경"
+      },
+      "lugar": "Museo del Ferrocarril, 9a. avenida A 18-03",
+      "zona": "Zona 1",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "09:00",
+          "a": "16:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        }
+      ],
+      "fuente": {
+        "nombre": "Agencia Guatemalteca de Noticias",
+        "url": "https://agn.gt/reabren-al-publico-el-museo-del-ferrocarril/",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "En marzo de 2026 el paseo en locomotora costaba Q75 y era gratis hasta los 4 años.",
+        "en": "In March 2026 the train ride cost Q75, free up to age 4.",
+        "ko": "2026년 3월 기준 기관차 타기는 Q75, 4세까지 무료였어요."
+      }
+    },
+    {
+      "id": "kanajuyu",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Picnic junto al laguito",
+        "en": "Picnic by the pond",
+        "ko": "연못 옆 소풍"
+      },
+      "lugar": "Parque Ecológico Kanajuyú, 17 calle y 4a. avenida",
+      "zona": "Zona 16",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-31",
+          "de": "08:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "peques": false,
+      "techo": false,
+      "verificado": "2026-12-23",
+      "publicado": "2025-04-17",
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/semana-santa-en-la-ciudad-de-guatemala-destinos-turisticos-y-actividades-para-disfrutar-sin-salir-de-la-capital/",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "La nota no dice qué días abre. Confirmá antes de ir.",
+        "en": "The article does not say which days it opens. Confirm before going.",
+        "ko": "기사에 여는 요일이 없어요. 가기 전에 확인하세요."
+      }
+    }
+  ]
+}

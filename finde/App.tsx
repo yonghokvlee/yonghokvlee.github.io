@@ -1,0 +1,113 @@
+import '@expo/metro-runtime';
+import { useFonts } from 'expo-font';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useMemo, useState } from 'react';
+import { AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Tejido } from './src/Adornos';
+import { Ajustes, textoEdad } from './src/Ajustes';
+import { Boton, Ficha, T } from './src/base';
+import { useAgenda, usePrefs } from './src/datos';
+import { elegir, evaluar, otroDia, type Contexto, type Plan } from './src/elegir';
+import { hoyGuate, periodoEn, proxima, sumar } from './src/logica';
+import { inicial, Tarjeta } from './src/Tarjeta';
+import { C, F } from './src/tema';
+import { fechaCorta, nombreDia, TEXTOS } from './src/textos';
+
+const minutoGuate = () => { const d = new Date(Date.now() - 6 * 3_600_000); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+/** Fecha y hora de Guatemala, al día aunque la app quede abierta de noche. */
+function useAhora() {
+  const leer = () => ({ hoy: hoyGuate(), ahora: minutoGuate() });
+  const [v, setV] = useState(leer);
+  useEffect(() => {
+    const ver = () => setV(leer()), t = setInterval(ver, 60_000), a = AppState.addEventListener('change', ver);
+    return () => { clearInterval(t); a.remove(); };
+  }, []);
+  return v;
+}
+
+function Inicio() {
+  const m = useSafeAreaInsets(), { hoy, ahora } = useAhora(), agenda = useAgenda(), { prefs, cambiar } = usePrefs();
+  const [elegida, setElegida] = useState<string | null>(null), [guardados, setGuardados] = useState(false), [lluvia, setLluvia] = useState(false), [ajustes, setAjustes] = useState(false);
+  const fecha = elegida && elegida >= hoy ? elegida : hoy;
+  const { tres, mas, otro } = useMemo(() => {
+    if (!prefs) return { tres: [], mas: [], otro: null };
+    const c: Contexto = { ...prefs, fecha, hoy, ahora, lluvia }, tres = elegir(agenda.eventos, c), van = new Set(tres.map((x) => x.evento.id));
+    const mas = agenda.eventos.map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && !van.has(x.evento.id)).sort((a, b) => b.puntos - a.puntos);
+    return { tres, mas, otro: tres.length < 3 ? otroDia(agenda.eventos, c) : null };
+  }, [prefs, agenda, fecha, hoy, ahora, lluvia]);
+  if (!prefs) return <View style={{ flex: 1, backgroundColor: C.azul }} />;
+  const i = prefs.idioma, t = TEXTOS[i];
+  const tarjeta = (plan: Plan, f: string, numero?: number) => {
+    const id = plan.evento.id, si = prefs.guardados.includes(id);
+    return <Tarjeta key={id} plan={plan} numero={numero} fecha={f} hoy={hoy} i={i} t={t} guardado={si} alGuardar={() => cambiar({ guardados: si ? prefs.guardados.filter((x) => x !== id) : [...prefs.guardados, id] })} />;
+  };
+  const perfil = [prefs.edad !== null && textoEdad(prefs.edad, t), prefs.zona?.replace('Zona ', 'Z')].filter(Boolean).join(' · ');
+  const guard = agenda.eventos.filter((e) => prefs.guardados.includes(e.id)).flatMap((e) => { const f = proxima(e, hoy); return f ? [{ e, f }] : []; }).sort((a, b) => a.f.localeCompare(b.f));
+  const cuando = fecha === hoy ? '' : ` ${i === 'es' ? nombreDia(fecha, i).toLowerCase() : nombreDia(fecha, i)}`;
+  return <View style={{ flex: 1, backgroundColor: C.cielo }} testID="listo">
+    <StatusBar style="light" />
+    <View style={[s.cabeza, { paddingTop: m.top + 4 }]}><View style={[s.ancho, s.fila]}>
+      <T role="heading" style={s.marca}>Finde Peque</T>
+      <View style={{ flexDirection: 'row' }}>
+        {(['es', 'en', 'ko'] as const).map((x) => <Pressable key={x} testID={`idioma-${x}`} accessibilityRole="button" accessibilityLabel={{ es: 'Español', en: 'English', ko: '한국어' }[x]} accessibilityState={{ selected: x === i }} onPress={() => cambiar({ idioma: x })} style={s.idioma}>
+          <T style={{ color: x === i ? C.sol : C.blanco, fontFamily: x === i ? F.fuerte : F.texto }}>{{ es: 'ES', en: 'EN', ko: '한' }[x]}</T>
+        </Pressable>)}
+      </View>
+    </View></View>
+    <Tejido alto={14} />
+    <ScrollView contentContainerStyle={{ paddingBottom: m.bottom + 32, alignItems: 'center' }}><View style={[s.ancho, { paddingHorizontal: 10 }]}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.dias}>
+        {Array.from({ length: 10 }, (_, n) => sumar(hoy, n)).map((f, n) => { const si = f === fecha && !guardados; return <Pressable key={f} testID={`dia-${f}`} accessibilityRole="button" accessibilityLabel={`${nombreDia(f, i)}, ${fechaCorta(f, i)}`} accessibilityState={{ selected: si }} aria-pressed={si} onPress={() => { setElegida(f); setGuardados(false); }} style={[s.dia, si && s.diaSi]}>
+          <T style={[s.diaT, si && { color: C.tinta }]}>{n === 0 ? t.hoy : inicial(f, i)}</T><T style={[s.diaN, si && { color: C.tinta }]}>{+f.slice(8)}</T>
+        </Pressable>; })}
+      </ScrollView>
+      <View style={[s.fila, { gap: 6, marginBottom: 6 }]}>
+        <Pressable testID="perfil" accessibilityRole="button" accessibilityLabel={t.personalizar} onPress={() => setAjustes(true)} style={[s.perfil, !perfil && { backgroundColor: C.sol, borderStyle: 'solid' }]}><T numberOfLines={1} style={{ fontFamily: F.medio, fontSize: 15 }}>{perfil || `+ ${t.tuPeque}`}</T></Pressable>
+        <Ficha testID="gratis" texto={t.gratis} activa={prefs.gratis} onPress={() => cambiar({ gratis: !prefs.gratis })} />
+        <Ficha testID="lluvia" texto={t.llueve} activa={lluvia} onPress={() => setLluvia(!lluvia)} />
+        <Ficha testID="guardados" texto={`♥ ${prefs.guardados.length}`} activa={guardados} onPress={() => setGuardados(!guardados)} />
+      </View>
+      {guardados ? <View>
+        {guard.map(({ e, f }) => <View key={e.id}><T style={s.h}>{nombreDia(f, i)}, {fechaCorta(f, i)}</T>{tarjeta({ evento: e, periodo: periodoEn(e, f)!, razones: [], puntos: 0 }, f)}</View>)}
+        {!guard.length ? <T style={s.vacio}>{t.vacioG}</T> : null}
+      </View> : <View>
+        <T role="heading" style={s.h}>{tres.length === 3 ? (cuando ? t.tresDia + cuando : t.tres) : cuando ? t.pocosDia + cuando : t.pocos}</T>
+        {tres.map((x, n) => tarjeta(x, fecha, n + 1))}
+        {!tres.length ? <T style={s.vacio} testID="vacio">{t.nada}</T> : null}
+        {otro ? <Boton testID="otro-dia" fuerte texto={`${t.mejor}: ${nombreDia(otro, i)}, ${fechaCorta(otro, i)}`} onPress={() => setElegida(otro)} /> : null}
+        {tres.length < 3 && prefs.gratis ? <View style={{ marginTop: 8 }}><Boton testID="sin-gratis" texto={t.sinGratis} onPress={() => cambiar({ gratis: false })} /></View> : null}
+        {mas.length ? <T role="heading" style={[s.h, { marginTop: 12 }]}>{t.mas}</T> : null}
+        {mas.map((x) => tarjeta(x, fecha))}
+      </View>}
+      <T style={s.aviso}>{t.actualizada} {fechaCorta(agenda.actualizado, i)}. {t.aviso}</T>
+    </View></ScrollView>
+    <Ajustes visible={ajustes} cerrar={() => setAjustes(false)} prefs={prefs} cambiar={cambiar} t={t} />
+  </View>;
+}
+
+export default function App() {
+  const [listas] = useFonts({
+    [F.texto]: require('@expo-google-fonts/baloo-2/400Regular/Baloo2_400Regular.ttf'),
+    [F.medio]: require('@expo-google-fonts/baloo-2/600SemiBold/Baloo2_600SemiBold.ttf'),
+    [F.fuerte]: require('@expo-google-fonts/baloo-2/700Bold/Baloo2_700Bold.ttf'),
+  });
+  return <SafeAreaProvider>{listas ? <Inicio /> : <View style={{ flex: 1, backgroundColor: C.azul }} />}</SafeAreaProvider>;
+}
+
+const s = StyleSheet.create({
+  ancho: { width: '100%', maxWidth: 560 },
+  cabeza: { backgroundColor: C.azul, paddingHorizontal: 12, paddingBottom: 2, alignItems: 'center' },
+  fila: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  marca: { fontFamily: F.fuerte, fontSize: 25, lineHeight: 34, color: C.blanco },
+  idioma: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  dias: { gap: 6, paddingVertical: 8 },
+  dia: { width: 50, height: 50, borderRadius: 13, backgroundColor: C.blanco, alignItems: 'center', justifyContent: 'center' },
+  diaSi: { backgroundColor: C.sol },
+  diaT: { fontSize: 13, lineHeight: 17, fontFamily: F.medio, color: C.gris },
+  diaN: { fontSize: 19, lineHeight: 23, fontFamily: F.fuerte },
+  perfil: { flex: 1, minHeight: 44, borderRadius: 12, borderWidth: 1.5, borderColor: C.azul, borderStyle: 'dashed', backgroundColor: C.blanco, paddingHorizontal: 13, justifyContent: 'center' },
+  h: { fontFamily: F.fuerte, fontSize: 21, lineHeight: 28, marginBottom: 4, marginTop: 2 },
+  vacio: { textAlign: 'center', paddingVertical: 36, fontSize: 18 },
+  aviso: { fontSize: 13, lineHeight: 19, color: C.gris, marginTop: 18 },
+});
