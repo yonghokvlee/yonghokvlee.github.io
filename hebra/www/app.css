@@ -33,6 +33,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .fondo{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 26px);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:0 20px}
 .fila{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .eti.chica{min-height:48px;font-size:17px;padding:8px 20px}
+.tira small{display:block;font-size:17px;font-weight:500;margin-top:2px;max-width:250px;line-height:1.3}
+a.op{color:inherit;text-decoration:none}
 .tira{font-size:26px;font-weight:700;animation:sube .5s .5s both}
 @keyframes sube{from{opacity:0;transform:translateY(10px)}}
 .gana{position:absolute;left:0;right:0;text-align:center;padding:0 20px;animation:sube .35s both}
