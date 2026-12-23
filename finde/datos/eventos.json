@@ -941,14 +941,38 @@
       "cuando": [
         {
           "desde": "2026-12-23",
-          "hasta": "2027-01-06"
+          "hasta": "2027-01-05",
+          "de": "08:00",
+          "a": "22:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "desde": "2026-12-24",
+          "hasta": "2026-12-24"
+        },
+        {
+          "desde": "2026-12-25",
+          "hasta": "2026-12-25"
+        },
+        {
+          "desde": "2026-12-31",
+          "hasta": "2026-12-31"
+        },
+        {
+          "desde": "2027-01-01",
+          "hasta": "2027-01-01"
         }
       ],
       "precio": 0,
       "edad": null,
       "fuente": {
-        "nombre": "La Hora",
-        "url": "https://lahora.gt/nacionales/kmonzon/2026/12/06/mixco-inauguro-por-decimo-ano-consecutivo-su-pista-de-hielo-estara-abierta-gratis-hasta-el-6-de-enero/",
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/eventos/eventos-familiares/pista-hielo-mixco-2026",
         "tipo": "prensa"
       },
       "verificado": "2026-12-23",
@@ -5633,6 +5657,68 @@
         "en": "Phone 5691-1365. This is from 2025, so call before you go.",
         "ko": "전화 5691-1365. 2025년 정보라 가기 전에 전화해 보세요."
       }
+    },
+    {
+      "id": "numismatico",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Museo de las monedas",
+        "en": "Coin museum",
+        "ko": "동전 박물관"
+      },
+      "lugar": "Museo Numismático, Banco de Guatemala, 7a. avenida 22-01",
+      "zona": "Zona 1",
+      "cuando": [
+        {
+          "desde": "2027-01-04",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "16:00",
+          "dias": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Banco de Guatemala",
+        "url": "https://banguat.gob.gt/page/museo-numismatico-de-guatemala",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": true,
+      "ideal": [
+        6,
+        10
+      ],
+      "fijo": true,
+      "gancho": {
+        "es": "Monedas y billetes de antes",
+        "en": "Coins and notes from long ago",
+        "ko": "옛날 동전과 지폐 구경하기"
+      },
+      "figura": "medalla",
+      "instagram": "https://www.instagram.com/banguat/"
     }
   ]
 }
