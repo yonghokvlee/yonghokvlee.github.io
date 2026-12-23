@@ -404,7 +404,6 @@ len-3-6fbszn enjambre
 fis-7-1vjgy0o el_cambio_en_la_cantidad_de_movimiento
 len-1-qt5f8i Técnico-científico
 fis-7-su9ax7 la_fuerza_externa_neta_es_cero
-len-2-sa7ogk a_ver
 len-2-koqhgr Aguda
 bio-8-mv9ha3 El_viento
 len-4-1ghh línea_de_tiempo
@@ -527,3 +526,4 @@ len-4-1secnxd topografía
 len-2-1qwh7zh porque
 len-5-1go4zji Hacer_notable_el_cambio
 bio-8-uoi7p0 mutualismo
+len-2-tjs63d A_ver

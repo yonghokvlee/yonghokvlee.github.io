@@ -27,6 +27,8 @@ export const GENTE = [
   P('Valeria', 17, 'M', 'privado, Zona 14', ['len', 'mat', 'qui', 'fis', 'bio'], 0.4, 0.65, 7, 210, 'Veterinaria, quiere ver avance'), P('Fernanda', 19, 'M', 'público, Puerto Barrios', ['len'], 0.1, 0.7, 5, 180, 'Historia, le gusta competir'),
   P('Estuardo', 18, 'H', 'privado, Zacapa', ['len', 'fis'], -0.2, 0.6, 5, 170, 'Física, se frustra si falla'), P('Claudia', 25, 'M', 'privado, Zona 1', ['len', 'mat'], 0, 0.55, 5, 190, 'Zootecnia, trabaja turnos'),
 ];
+// Supuestos que se pueden mover para ver si las conclusiones aguantan: olvido (cuánto dura lo aprendido), aprende, ganas (abrir la app) y lento (tiempo por pregunta).
+const S = { olvido: 1, aprende: 1, ganas: 1, lento: 1, ...JSON.parse(process.env.SUPUESTOS ?? '{}') };
 const DIAS = 60, sig = (x) => 1 / (1 + Math.exp(-x)), med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)] ?? 0;
 
 function vivir(g, k, modo, ds0) {
@@ -35,14 +37,14 @@ function vivir(g, k, modo, ds0) {
   const hab = (m, t) => (saber[`${m}${t}`] ??= g.base + 0.5 * (r() * 2 - 1));
   for (const m of g.mats) MATERIAS[m].temas.forEach((_, t) => hab(m, t));
   const sin = (i) => 0.25 + 0.75 * sig(1.4 * (hab(i.m, i.t) - (i.d - 2) * 0.8 - 0.45));
-  const sabe = (i, d) => { const x = rec[i.id]; return x ? 1 - (1 - 2 ** (-(d - x.d) / x.h)) * (1 - sin(i)) : sin(i); };
+  const sabe = (i, d) => { const x = rec[i.id]; return x ? 1 - (1 - 2 ** (-(d - x.d) / (x.h * S.olvido))) * (1 - sin(i)) : sin(i); };
   let ritmo = RITMO_INICIAL, mem = {}, ra = SIN_RACHA; const s = { min: [], bien: 0, vistas: 0, antes: 0, vacias: 0, aja: false, temas14: 0, dias: 0, metros: [], alto7: 0, nota0: 0, nota30: 0, falta: 0, rachaMax: 0, seguidas: 0, largos: 0, duros: 0, tropiezos: 0, cortes: 0, conCorte: 0 };
   // Nota esperada en un examen con los pesos de la guía, sobre todo el banco (visto o no).
   const nota = (d) => 100 * g.mats.reduce((a, m) => { const { pesos } = MATERIAS[m], tot = pesos.reduce((x, y) => x + y, 0); return a + pesos.reduce((x, p, t) => { const l = ITEMS.filter((i) => i.m === m && i.t === t); return x + (p / tot) * l.reduce((y, i) => y + sabe(i, d), 0) / l.length; }, 0) / g.mats.length; }, 0);
   s.nota0 = nota(0);
   const dado = conSemilla(9000 + k);
   for (let d = 0; d < DIAS; d++) {
-    const abre = dado() < g.va || d === 0; if (d === 30) s.nota30 = nota(30); if (d === 14) s.temas14 = g.mats.flatMap((m) => MATERIAS[m].temas.map((_, t) => ITEMS.some((i) => i.m === m && i.t === t && mem[i.id]))).filter((x) => !x).length;
+    const abre = dado() < Math.min(0.97, g.va * S.ganas) || d === 0; if (d === 30) s.nota30 = nota(30); if (d === 14) s.temas14 = g.mats.flatMap((m) => MATERIAS[m].temas.map((_, t) => ITEMS.some((i) => i.m === m && i.t === t && mem[i.id]))).filter((x) => !x).length;
     if (!abre) continue;
     const pool = ITEMS.filter((i) => g.mats.includes(i.m)), ids = modo === 'azar' ? Array.from({ length: cuantasCaben(ritmo) }, () => pool[Math.floor(azar() * pool.length)].id) : armar(mem, g.mats, d, azar, cuantasCaben(ritmo));
     s.antes += ids.filter((i) => mem[i] && mem[i].v > d).length; if (!ids.some((i) => !mem[i] || mem[i].v <= d)) s.vacias++;
@@ -51,10 +53,10 @@ function vivir(g, k, modo, ds0) {
     const una = (id, repite) => {
       const i = POR_ID.get(id), v = abrir(id, d * 31 + k), pal = (v.q + ' ' + v.op.join(' ') + ' ' + (v.l && !repite ? v.l : '')).split(/\s+/).length;
       const bien = r() < (repite ? 0.93 : sabe(i, d));
-      seg += (pal / g.ppm) * 60 * (repite ? 0.5 : 1) + (repite ? 2 : 4) + (i.calc ? i.d * (repite ? 6 : 12) : i.d * 1.5) + (bien ? 2 : 3 + (v.x.split(' ').length / g.ppm) * 60);
+      seg += S.lento * ((pal / g.ppm) * 60 * (repite ? 0.5 : 1) + (repite ? 2 : 4) + (i.calc ? i.d * (repite ? 6 : 12) : i.d * 1.5) + (bien ? 2 : 3 + (v.x.split(' ').length / g.ppm) * 60));
       const x = rec[id], salto = x ? d - x.d : 0;
       rec[id] = { d, h: !x ? (bien ? 4 : 2) : repite || !salto ? x.h : bien ? x.h * (1 + 1.4 * Math.min(1, salto / x.h)) : Math.max(1.5, x.h * 0.6) };
-      if (!repite) { saber[`${i.m}${i.t}`] += 0.03; s.vistas++; if (bien) s.bien++; mem = responder(mem, id, bien, d); seguidas = bien ? 0 : seguidas + 1; s.seguidas = Math.max(s.seguidas, seguidas); peorHoy = Math.max(peorHoy, seguidas); if (!bien) fallas.push(id); }
+      if (!repite) { saber[`${i.m}${i.t}`] += 0.03 * S.aprende; s.vistas++; if (bien) s.bien++; mem = responder(mem, id, bien, d); seguidas = bien ? 0 : seguidas + 1; s.seguidas = Math.max(s.seguidas, seguidas); peorHoy = Math.max(peorHoy, seguidas); if (!bien) fallas.push(id); }
       else if (bien && d === 0) s.aja = true;
       return bien;
     };

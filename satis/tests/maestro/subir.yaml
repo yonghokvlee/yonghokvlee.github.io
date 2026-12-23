@@ -1,0 +1,25 @@
+appId: com.yonghokvlee.satis
+---
+- launchApp: { clearState: true }
+- extendedWaitUntil: { visible: { id: "carrera-Derecho" }, timeout: 60000 }
+- takeScreenshot: 1-bienvenida
+- tapOn: { id: "carrera-Derecho" }
+- tapOn: { id: "empezar" }
+- extendedWaitUntil: { visible: { id: "pregunta" }, timeout: 20000 }
+- takeScreenshot: 2-pregunta
+# Toca siempre la primera opción; lo fallado vuelve hasta acertarlo (las opciones cambian de lugar).
+- repeat:
+    times: 90
+    while: { visible: { id: "pregunta" } }
+    commands:
+      - tapOn: { id: "op-0", retryTapIfNoChange: false }
+      - tapOn: { id: "seguir", retryTapIfNoChange: false }
+- extendedWaitUntil: { visible: { id: "subio" }, timeout: 20000 }
+- takeScreenshot: 3-resumen
+- tapOn: { id: "listo" }
+- assertVisible: { id: "extra" }
+- takeScreenshot: 4-inicio
+# Cerrar y abrir: el avance sigue ahí.
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: { id: "extra" }, timeout: 60000 }

@@ -44,7 +44,7 @@ export function Resumen({ curso, datos, gano, racha, manana, aviso, compartir, l
       {curso.rescatadas.slice(0, 3).map((x, i) => { const q = abrir(x, curso.semilla); return <View key={x} style={{ marginTop: i ? 12 : 10 }}><T style={{ fontSize: 17, lineHeight: 23, color: C.gris }}>{q.l ? `${q.q}` : q.q}</T><T style={{ fontFamily: F.m }}>{q.ok}</T><T style={{ fontSize: 17, lineHeight: 23 }}>{q.x}</T></View>; })}
     </View> : null}
     <View style={{ marginTop: 18, gap: 12 }}>{filas.map(({ m, antes, ahora }) => <View key={m}><View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}><T style={{ fontFamily: F.m, fontSize: 17 }}>{MATERIAS[m].nombre}</T><T style={{ fontSize: 17 }}>{miles(antes + (ahora - antes) * n)} m</T></View><Barra v={(antes + (ahora - antes) * n) / MATERIAS[m].metros} color={MATERIAS[m].color} /></View>)}</View>
-    <T testID="manana" style={{ marginTop: 18 }}>{tr(manana ? 'Mañana te tocan {n} repasos: justo antes de que se te olviden.' : 'Mañana hay preguntas nuevas.', { n: manana })}</T>
+    <T testID="manana" style={{ marginTop: 18 }}>{tr(manana ? 'Repasos para mañana: {n}. Justo antes de que se te olviden.' : 'Mañana hay preguntas nuevas.', { n: manana })}</T>
     {aviso ? <Boton testID="avisar" tono="claro" style={{ marginTop: 14 }} texto={tr('Recordarme mañana a las 7 p. m.')} onPress={aviso} /> : null}
   </Pantalla>;
 }

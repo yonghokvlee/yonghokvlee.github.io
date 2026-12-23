@@ -22,5 +22,6 @@ export function abrir(id: string, semilla: number): Vista {
   const i = POR_ID.get(id)!, r = conSemilla(semilla ^ parseInt(llave(id), 36));
   let p = i.fija;
   if (i.calc) { const h = i.calc.hacer(r); p = { id, m: i.m, t: i.t, d: i.d, q: h.q, ok: h.ok, no: h.no as [string, string, string], x: h.x }; }
-  return { ...p!, op: mezclar([p!.ok, ...p!.no], r) };
+  // Espacio duro en las operaciones: «13 − 6» no se parte entre dos renglones.
+  return { ...p!, x: p!.x.replace(/ ([−+×÷]) /g, '\u00a0$1\u00a0'), op: mezclar([p!.ok, ...p!.no], r) };
 }

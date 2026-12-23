@@ -42,7 +42,9 @@ function nivel(m: Memoria, mat: Materia, t: number): { visto: number; nivel: num
 /** Las preguntas de hoy: primero lo que toca repasar y luego lo nuevo, empezando por los temas más flojos. */
 export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas = POR_SUBIDA): string[] {
   const toca = mezclar(ITEMS.filter((i) => mats.includes(i.m) && m[i.id] && m[i.id].v <= hoy), r).sort((a, b) => m[a.id].c - m[b.id].c);
-  const elegidas: Item[] = toca.slice(0, Math.floor(cuantas * REPASOS));
+  // Mientras haya temas sin ver, los repasos dejan más lugar: con cinco pruebas o pocos días por semana, si no, tardaban más de 14 días en salir todos (ronda 9).
+  const faltan = mats.some((x) => MATERIAS[x].temas.some((_, t) => !ITEMS.some((i) => i.m === x && i.t === t && m[i.id])));
+  const elegidas: Item[] = toca.slice(0, Math.floor(cuantas * (faltan ? 0.4 : REPASOS)));
   const veces: Record<string, number> = {}, deMat: Record<string, number> = {};
   const clave = (i: Item) => `${i.m}-${i.t}`;
   const sumar = (i: Item) => { veces[clave(i)] = (veces[clave(i)] ?? 0) + 1; deMat[i.m] = (deMat[i.m] ?? 0) + 1; };
