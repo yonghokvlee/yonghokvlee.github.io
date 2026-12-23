@@ -1,6 +1,8 @@
 // Las personas viven con la app de verdad durante semanas: contestan según su carácter y paran cuando se les acaba la paciencia.
 // Mide en pantalla lo que simular.mjs calcula solo con los textos. Uso: node tests/meses.mjs días semilla desde hasta
-import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import * as M from '../www/js/motor.js'; import { personas } from '../scripts/personas.mjs';
+import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import * as M from '../www/js/motor.js'; import { personas as todas } from '../scripts/personas.mjs';
+// IDIOMA=en-US cambia el idioma de todos; PESIMISTA=1 les quita la mitad de la paciencia y abren dos de cada tres días.
+const PES = !!process.env.PESIMISTA, personas = todas.map(p => ({ ...p, ig: process.env.IDIOMA || p.ig, min: PES ? p.min / 2 : p.min }));
 const { chromium } = createRequire('/')('playwright'), raiz = new URL('../www/', import.meta.url).pathname, tp = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => { const u = q.url.split('?')[0], f = path.join(raiz, u === '/' ? 'index.html' : u); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': tp[path.extname(f)] || 'x/y' }); r.end(d); }); }).listen(0), U = `http://localhost:${srv.address().port}/`;
 const [dias = 21, sem = 'm', desde = 0, hasta = personas.length] = process.argv.slice(2), b = await chromium.launch(), malas = new Set(), SX = [1, 1, -1, -1], SY = [1, -1, 1, -1], out = [];
@@ -15,11 +17,11 @@ async function vida(p) {
   const leer = async () => { const T = await g.evaluate(() => [...document.querySelectorAll('#app *')].filter(x => !x.closest('svg')).flatMap(x => [...x.childNodes].filter(n => n.nodeType === 3 && n.data.trim()).map(n => n.data.trim()))); let w = 0; for (const x of T) if (!leidas.has(x)) { leidas.add(x); w += l === 'ko' ? x.replace(/\s/g, '').length / 2.6 : x.split(/\s+/).length; } s += w / p.ppm * 60; };
   const toca = async q => { await g.locator(q).first().click(); tq++; s += 1.15; await g.clock.runFor(1300); }, hay = q => g.locator(q).count(), v = () => g.evaluate(() => history.state);
   for (let d = 0; d < dias; d++) {
-    if (d) { t += 864e5; if (r() < .12) continue; await g.clock.setFixedTime(t); } s = 0; tq = 0; leidas.clear(); await g.goto(U); await g.waitForSelector('.lista'); await leer(); let hizo = 0, wa = 0;
+    if (d) { t += 864e5; if (r() < (PES ? .35 : .12)) continue; await g.clock.setFixedTime(t); } s = 0; tq = 0; leidas.clear(); await g.goto(U); await g.waitForSelector('.lista'); await leer(); let hizo = 0, wa = 0;
     if (await hay('[data-a=dia]')) { const i = M.cartaDe(M.fecha(new Date(t))), o = p.r[C.dias[i].eje] * 1.6 + gum(r) - gum(r) > 0 ? 0 : 1; await toca(`[data-a=dia][data-i="${o}"]`); await leer(); hizo++; } else malas.add(p.n + ': un día sin pregunta');
     for (let n = 0; n < 30 && s < p.min * 60; n++) {
       const e = await v();
-      if (e.v === 'hoy') { const abre = await hay('.lista [data-a=juego]') && !(await g.evaluate(() => { const S = JSON.parse(localStorage.cartas), f = Object.keys(S.juego).sort().at(-1); return f === S.usos.at(-1); })) ? '.lista [data-a=juego]' : '.lista [data-a=hacer]'; if (!await hay(abre)) break; await toca(abre); }
+      if (e.v === 'hoy') { const abre = await g.evaluate(() => { const S = JSON.parse(localStorage.cartas), hoy = S.usos.at(-1), x = [...document.querySelectorAll('.lista button')].find(b => b.dataset.a === 'hacer' || (b.dataset.a === 'juego' && S.juego[hoy] == null)); return x && (x.dataset.a === 'juego' ? '.lista [data-a=juego]' : `.lista [data-a=hacer][data-i="${x.dataset.i}"]`); }); if (!abre) break; await toca(abre); }
       else if (e.v === 'test') { const T = C.T[e.id]; while (await hay('.ops .op')) { await leer(); let m = -9, k = 0; for (let i = 0; i < 4; i++) { const u = 1.5 * (SX[i] * p.r[T.ejes[0]] + SY[i] * p.r[T.ejes[1]]) + gum(r); if (u > m) { m = u; k = i; } } await toca(`.ops .op[data-i="${k}"]`); } hizo++; }
       else if (e.v === 'tabla') { await leer(); for (let i = 0; i < 12; i++) if (r() < .4) await toca(`.cas[data-i="${i}"]`); await toca('[data-a=vertabla]'); hizo++; }
       else if (e.v === 'azar') { await leer(); if (!await g.inputValue('#n1')) await g.fill('#n1', p.n); if (await hay('#n2')) await g.fill('#n2', 'Ana'); s += 6; await toca('form .bt'); hizo++; }

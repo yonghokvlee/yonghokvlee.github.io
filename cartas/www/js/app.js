@@ -55,7 +55,7 @@ const P = {
     return `<div style="${fondo(d.carta)}"><div class="barra"><div class="t">${h(X.app)}</div>${k ? `<span class="racha" aria-label="${h(k === 1 ? X.racha1 : T('racha', { n: k }))}">${dibujo('barrilete')}${k}</span>` : ''}<button class="ico" data-a="ajustes" aria-label="${h(X.ajustes)}">${ico('g')}</button></div>
     <div class="dia">${ya ? `<div class="sal">${carta(d.carta, S.recien ? 'cae' : '')}<div><p class="yo">${h(d.o[ya.r])}</p><p>${h(d.r[ya.r])}</p></div></div>${S.nota ? `<p class="nota">${h(S.nota)}</p>` : ''}<div style="margin-top:14px">${bwa('wdia')}</div>`
       : `<h1>${h(d.q)}</h1><div class="dos">${op.map(o => `<button class="op" data-a="dia" data-i="${o}">${h(d.o[o])}</button>`).join('')}</div>`}</div></div>
-    <div style="height:16px"></div><div class="lista">${hechos.length && S.juego[hoy] == null ? filaJuego() : ''}${pend.map(fila).join('')}${vuelve.map(filaVuelve).join('')}${filaConoce()}${S.juego[hoy] != null ? filaJuego() : ''}</div>
+    <div style="height:16px"></div><div class="lista">${/* primero algo nuevo, después el reto: quien tiene poco tiempo también avanza */ pend.slice(0, 1).map(fila).join('')}${hechos.length && S.juego[hoy] == null ? filaJuego() : ''}${pend.slice(1).map(fila).join('')}${vuelve.map(filaVuelve).join('')}${filaConoce()}${S.juego[hoy] != null ? filaJuego() : ''}</div>
     ${faltan ? `<p class="cand">${ico('c')}${h(T('manabre', { n: faltan }))}</p>` : ''}
     ${hechos.length ? `<h2 class="sec">${h(X.hechos)}</h2><div class="lista" style="padding-bottom:20px">${hechos.map(fila).join('')}</div>` : ''}${pie('hoy')}`;
   },
