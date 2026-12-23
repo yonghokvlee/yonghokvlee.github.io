@@ -103,10 +103,16 @@ function Tablero({ clave, modo, inicial, listo, sillas, figura, guardar, rehacer
   const filaX = (f: number) => W / 2 + (f - (n.filas.length - 1) / 2) * (grande + 10) - grande / 2, filaY = pisoY + calle + 10;
   const [vivas, setVivas] = useState<Viva[]>(() => e0.p.flatMap((x, h) => (x ? [{ ...x, h }] : [])));
   const [corren, setCorren] = useState<Record<number, { en: number; pts: Punto[]; bus: number }>>({}), [idos, setIdos] = useState<Record<number, boolean>>(() => Object.fromEntries(e0.g.flatMap((c, i) => (c < 0 ? [[i, true]] : []))));
-  const [grito, setGrito] = useState(0), [g] = useState(() => new Animated.Value(0)), [tiembla] = useState(() => new Animated.Value(0)), vivo = useRef(true), libre = useRef(0), relojes = useRef<ReturnType<typeof setTimeout>[]>([]), van = useRef<Record<number, number>>({});
-  const luego = (f: () => void, ms: number) => { relojes.current.push(setTimeout(() => { if (vivo.current) f(); }, pideCalma() ? Math.min(ms, 30) : ms)); };
+  const [grito, setGrito] = useState(0), [g] = useState(() => new Animated.Value(0)), [tiembla] = useState(() => new Animated.Value(0)), gritando = useRef<Animated.CompositeAnimation | null>(null), vivo = useRef(true), libre = useRef(0), relojes = useRef<ReturnType<typeof setTimeout>[]>([]), van = useRef<Record<number, number>>({});
+  const luego = (f: () => void, ms: number) => { relojes.current.push(setTimeout(() => { if (vivo.current) f(); }, ms)); };
   useEffect(() => { vivo.current = true; if (gano(e0) && !listo) terminar(p0); return () => { vivo.current = false; relojes.current.forEach(clearTimeout); }; }, []);
   const sacudir = (cuanto: number) => { if (pideCalma()) return; tiembla.setValue(0); Animated.timing(tiembla, { toValue: cuanto, duration: 240, easing: Easing.linear, useNativeDriver: true }).start(() => tiembla.setValue(0)); };
+  const gritar = () => {
+    gritando.current?.stop(); g.setValue(pideCalma() ? 1 : 0);
+    if (pideCalma()) { luego(() => setGrito(0), 900); return; }
+    gritando.current = Animated.sequence([Animated.timing(g, { toValue: 1, duration: 170, easing: Easing.out(Easing.back(2.2)), useNativeDriver: true }), Animated.delay(620), Animated.timing(g, { toValue: 0, duration: 160, useNativeDriver: true })]);
+    gritando.current.start(({ finished }) => { if (finished) setGrito(0); });
+  };
   const llamarA = (f: number) => {
     if (listo || atorado(n, e.current) || !(e.current.k[f] < n.filas[f].length)) return;
     if (!puede(n, e.current, f)) { sonar('paso'); setDice(tr('La calle está llena. Primero se tiene que ir una.')); return; }
@@ -121,7 +127,7 @@ function Tablero({ clave, modo, inicial, listo, sillas, figura, guardar, rehacer
       if (q.q === 'sube') { const pts: Punto[] = [...q.camino.map(casa), [bahia(q.h) + bus / 2, busY + bus * 0.35]]; en[q.i] = { en: cuando, pts, bus: ids[q.h] }; let d = 0; for (let k = 1; k < pts.length; k++) d += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); ultimo[q.h] = Math.max(ultimo[q.h] ?? 0, cuando + Math.min(560, 130 + d * 0.85)); final = Math.max(final, ultimo[q.h]); }
       else {
         const quienSale = ids[q.h], t = Math.max(ultimo[q.h] + 70, (ultimo[-1] ?? 0) + 230); ultimo[-1] = t; final = Math.max(final, t + 120);
-        luego(() => { sonar('bocina', q.cadena - 1); setVivas((l) => l.map((v) => (v.id === quienSale ? { ...v, sale: true } : v))); if (q.cadena > 1) { sonar('cabal', q.cadena); setGrito(q.cadena); sacudir(q.cadena); g.setValue(0); Animated.sequence([Animated.timing(g, { toValue: 1, duration: 170, easing: Easing.out(Easing.back(2.2)), useNativeDriver: true }), Animated.delay(620), Animated.timing(g, { toValue: 0, duration: 160, useNativeDriver: true })]).start(({ finished }) => { if (finished) setGrito(0); }); } }, t);
+        luego(() => { sonar('bocina', q.cadena - 1); setVivas((l) => l.map((v) => (v.id === quienSale ? { ...v, sale: true } : v))); if (q.cadena > 1) { sonar('cabal', q.cadena); setGrito(q.cadena); sacudir(q.cadena); gritar(); } }, t);
       }
     }
     libre.current = ahora + final; setCorren((c) => ({ ...c, ...en })); setToques((k) => k + 1);
