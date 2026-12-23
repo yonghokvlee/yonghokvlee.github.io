@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, View } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { FIGURAS, type Dibujo } from './figuras';
@@ -37,7 +37,7 @@ export function Vuelo({ children, clave, corto }: { children: React.ReactNode; c
   return <Animated.View style={{ transform: [{ translateY: sube.interpolate({ inputRange: [0, 1], outputRange: [corto ? 24 : 70, 0] }) }, { rotate: sube.interpolate({ inputRange: [0, 1], outputRange: ['-24deg', '0deg'] }) }, { rotate: mece.interpolate({ inputRange: [-1, 1], outputRange: ['-5deg', '5deg'] }) }] }}>{children}</Animated.View>;
 }
 /** Un barrilete redondo de papel de china, como los de Sumpango. El patrón sale del nombre del plan: cada lugar tiene el suyo. */
-export function Barrilete({ semilla, cual, lado, evitar }: { semilla: string; /** Sin dibujo lleva un signo de pregunta. */ cual?: Dibujo; lado: number; /** Color del fondo: no se usa en el papel. */ evitar?: string }) {
+export const Barrilete = memo(function Barrilete({ semilla, cual, lado, evitar }: { semilla: string; /** Sin dibujo lleva un signo de pregunta. */ cual?: Dibujo; lado: number; /** Color del fondo: no se usa en el papel. */ evitar?: string }) {
   const h = huella(semilla), n = [8, 10, 12, 16][h % 4], papel = PAPEL.filter((x) => x !== evitar), c = (k: number) => papel[(h + k) % papel.length], chico = lado < 90;
   const [a1, a2] = anillo(n, (a, b) => gajo(44, 84, a, b)), [b1, b2] = anillo(n, CORTES[(h >>> 3) % CORTES.length]), [v, d] = cual ? FIGURAS[cual] : [1, ''], w = chico ? 66 : 54;
   return <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Svg width={lado} height={lado} viewBox="-100 -100 200 200">
@@ -46,7 +46,7 @@ export function Barrilete({ semilla, cual, lado, evitar }: { semilla: string; /*
     <Circle r={chico ? 56 : 46} fill={C.blanco} />
     {cual ? <G transform={`translate(${-w / 2} ${-w / 2}) scale(${w / v})`}><Path d={d} fill={C.tinta} /></G> : <><Path d="M-13 -12a13 13 0 1 1 18 12c-4 2 -5 4 -5 9" stroke={C.tinta} strokeWidth={8} strokeLinecap="round" fill="none" /><Circle cy={24} r={5} fill={C.tinta} /></>}
   </Svg></View>;
-}
+});
 /** El barrilete de la familia: doce gajos, uno por juego o paseo. */
 export function Gajos({ dibujos, lado, nuevo }: { dibujos: (Dibujo | undefined)[]; lado: number; nuevo?: number }) {
   const N = 12, [crece, setCrece] = useState(1), paso = (2 * Math.PI) / N;

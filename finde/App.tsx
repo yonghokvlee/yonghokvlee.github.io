@@ -32,10 +32,11 @@ function useAhora() {
   return v;
 }
 
+const TANDA = 10; // cuántos planes más se dibujan por vez: en teléfonos lentos, sesenta de golpe se traban
 type Vista = 'hoy' | 'casa' | 'guardados';
 function Inicio() {
   const m = useSafeAreaInsets(), { hoy, ahora } = useAhora(), agenda = useAgenda(), { prefs, cambiar } = usePrefs();
-  const [elegida, setElegida] = useState<string | null>(null), [vista, setVista] = useState<Vista>('hoy'), [lluvia, setLluvia] = useState(false), [ajustes, setAjustes] = useState(false), [sorteo, setSorteo] = useState(false), [nueva, setNueva] = useState(false), [abierto, setAbierto] = useState(''); // qué se desplegó, y de qué día
+  const [elegida, setElegida] = useState<string | null>(null), [vista, setVista] = useState<Vista>('hoy'), [lluvia, setLluvia] = useState(false), [ajustes, setAjustes] = useState(false), [sorteo, setSorteo] = useState(false), [nueva, setNueva] = useState(false), [abierto, setAbierto] = useState(''), [hasta, setHasta] = useState(TANDA); // qué se desplegó, y de qué día
   const fecha = elegida && elegida >= hoy ? elegida : hoy;
   const { tres, mas, otro, pagados, sorpresa } = useMemo(() => {
     if (!prefs) return { tres: [], mas: [], otro: null, pagados: false, sorpresa: null };
@@ -122,12 +123,13 @@ function Inicio() {
         {fecha === hoy && manana ? <Pressable testID="manana" accessibilityRole="button" onPress={() => setElegida(sumar(hoy, 1))} style={s.manana}><T style={s.margen}>{t.manana1}</T><View style={{ flex: 1 }}><T style={{ fontFamily: F.medio }}>{manana.evento.titulo[i]}</T></View></Pressable> : null}
         {fecha === hoy && tres.length > 1 ? <Pressable testID="ir-casa" accessibilityRole="button" onPress={() => ir('casa')} style={s.manana}><T style={s.margen}>{t.enCasa}</T><View style={{ flex: 1 }}><T style={{ fontFamily: F.medio }}>{retoDe(hoy, prefs.edad).titulo[i]}</T></View></Pressable> : null}
         <View style={{ flexDirection: 'row', gap: 24, marginTop: 6 }}>
-          {mas.length && !verMas ? <Boton testID="ver-mas" texto={`${t.verMas} (${mas.length})`} onPress={() => setAbierto(`mas ${fecha}`)} /> : null}
+          {mas.length && !verMas ? <Boton testID="ver-mas" texto={`${t.verMas} (${mas.length})`} onPress={() => { setHasta(TANDA); setAbierto(`mas ${fecha}`); }} /> : null}
           {fecha === hoy && dias.length > 2 && !verSemana ? <Boton testID="ver-semana" texto={t.semanaVer} onPress={() => setAbierto(`semana ${fecha}`)} /> : null}
         </View>
         {verSemana ? <Semana dias={dias} alElegir={setElegida} i={i} t={t} /> : null}
         {mas.length && verMas ? <T role="heading" style={[s.h, { marginTop: 16 }]}>{t.mas}</T> : null}
-        {verMas && mas.map((x, n) => <Fragment key={x.evento.id}>{n === 6 ? <Espacio p={ad2} i={i} t={t} lugar="mas" /> : null}{tarjeta(x, fecha)}</Fragment>)}
+        {verMas && mas.slice(0, hasta).map((x, n) => <Fragment key={x.evento.id}>{n === 6 ? <Espacio p={ad2} i={i} t={t} lugar="mas" /> : null}{tarjeta(x, fecha)}</Fragment>)}
+        {verMas && mas.length > hasta ? <Boton testID="otra-tanda" texto={`${t.verMas} (${mas.length - hasta})`} onPress={() => setHasta(hasta + TANDA)} /> : null}
         <T style={s.aviso}>{t.actualizada} {fechaCorta(agenda.actualizado, i)}. {t.aviso}</T>
       </View>}
     </View></ScrollView>
