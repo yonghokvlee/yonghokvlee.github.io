@@ -246,3 +246,5 @@ dl + .gris { margin-top: 12px; } .cuerpo > p + dl { margin-top: 14px; }
 .charla p:last-child { background: #26314F; color: #fff; align-self: flex-end; max-width: 90%; transform: rotate(-1.5deg); animation-name: vuelve; animation-delay: .9s; }
 @keyframes llega { from { transform: translateX(-100%); } } @keyframes vuelve { from { transform: translateX(100%); } }
 @media (max-height: 600px) { .charla { gap: 10px; } .charla p { font-size: 15px; padding: 10px 20px; } }
+.comida { position: absolute; left: var(--l); right: 0; background: #ECEAEB; padding: 7px 12px; font-size: 14px; color: var(--gris); }
+.chip svg { width: 16px; height: 16px; margin-left: 6px; }

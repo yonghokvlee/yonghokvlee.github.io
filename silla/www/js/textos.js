@@ -1,5 +1,5 @@
 // Palabras de la app y de los mensajes. "Hueco" no se usa: en Guatemala es un insulto.
-import { cliente, servicio, diaSem, entre } from './core.js';
+import { PAISES, cliente, servicio, entre } from './core.js';
 
 export const T = {
   es: {
@@ -35,13 +35,13 @@ export const T = {
     nCita: (h, n) => `${h}: ${n}`, nNoche: n => n === 1 ? 'Mañana tiene 1 cita' : `Mañana tiene ${n} citas`, nNocheFalta: n => `La primera: ${n}`,
     copiaTexto: 'Copia de Silla Llena', atras: 'Anterior', sigue: 'Siguiente', irHoy: 'Ir a hoy',
     intro: [['Agenda de citas<br>para su salón', 'Apunte cada cita y su día se va pintando. Lo que queda sin pintar es lo que tiene libre.'], ['Le preguntan<br>«¿tiene espacio?»', 'La app escribe sus horas libres. Usted solo las manda por WhatsApp.'], ['¿Cómo se llama<br>su salón?', 'Si quiere, puede dejarlo en blanco.']], pregunta: '¿Tiene espacio esta semana?', saltar: 'Saltar', primera: 'Apuntar la primera cita', letrero: 'Nombre de su salón', privacidad: 'Privacidad',
-    noCabe: 'A esa hora ya tiene otra cita', sinGuardar: 'No se guardó la cita', seguir: 'Seguir', fuentes: 'Licencias',
+    comida: 'Almuerzo', diasNo: 'Días que no va a atender', agregarDia: 'Agregar un día', cerrarDia: 'No atiendo en todo el día', reabrir: 'Sí voy a atender', cerradoOk: d => `Cerrado: ${d}`, cerradoCon: (d, n) => `Cerrado: ${d}. Ya tenía ${n === 1 ? '1 cita' : n + ' citas'} ese día`, anticipo: 'Anticipo', anticipoPh: 'Si ya le dejaron algo', dejo: (a, r) => `Dejó ${a} de anticipo${r ? `, faltan ${r}` : ''}`, precios: 'Mandar precios', faltanPrecios: 'Primero póngale precio a sus servicios', noCabe: 'A esa hora ya tiene otra cita', sinGuardar: 'No se guardó la cita', seguir: 'Seguir', fuentes: 'Licencias',
     equipo: 'Quiénes atienden', equipoSub: 'Si atienden dos o más, cada quien tiene su columna.', agregarEq: 'Agregar persona', atiende: 'Quién atiende', cualquiera: 'Quien esté libre',
     listoHoy: 'Listo por hoy. ', pasar: 'Pasar mi cuaderno', pasarSub: 'Así la app le dice a quién ya le toca volver.', haceCuanto: '¿Hace cuánto vino?', semanas: n => n === 1 ? '1 semana' : n === 6 ? '6 o más' : `${n} semanas`, pasaOk: 'Agregar y seguir', pasadas: n => n === 1 ? '1 persona agregada' : `${n} personas agregadas`, deContactos: 'Elegir de mis contactos',
     srv: { gel: 'Gel', acrilico: 'Acrílico', retoque: 'Retoque', mani: 'Manicure', pedi: 'Pedicure', corte: 'Corte', tinte: 'Tinte', secado: 'Secado', trata: 'Tratamiento', corteh: 'Corte', barba: 'Barba', corteb: 'Corte y barba', ext: 'Extensiones', retoquep: 'Retoque de pestañas', cejas: 'Cejas', lifting: 'Lifting' },
   },
   en: {
-    hoy: 'Today', dia: 'Schedule', clientela: 'Clients', nueva: 'New appointment', ajustes: 'Settings', cerrar: 'Close', volver: 'Back',
+    hoy: 'Today', dia: 'Schedule', clientela: 'Clients', nueva: 'New booking', ajustes: 'Settings', cerrar: 'Close', volver: 'Back',
     oficio: 'What services do you offer?', oficioSub: 'Pick everything you do. You can change services and times later.', empezar: 'Start booking',
     unas: 'Nails', cabello: 'Hair', barberia: 'Barbering', pestanas: 'Lashes, brows',
     libre: 'open', toque: 'Tap an open time to book it', cerrado: 'You’re off today', cerradoOtro: 'You’re off this day', abrirDia: 'Book anyway',
@@ -56,7 +56,7 @@ export const T = {
     falto1: n => n === 1 ? '1 no-show' : `${n} no-shows`, sinLugar: 'No room for this service that day', cierraDia: 'You’re off that day',
     apuntada: 'Appointment saved', confirmar: 'Send confirmation', quitada: 'Appointment deleted', deshacer: 'Undo', movida: 'Changes saved',
     recordar: 'Send reminder', avisarCambio: 'Text the new time', yaAvise: 'Reminded', confirmo: 'Confirmed', falto: 'No-show', cambiar: 'Edit', quitar: 'Delete appointment', proxima: 'Book the next visit', llamar: 'Call',
-    sinAvisar: 'Not reminded yet', estado: 'Status', vino: 'Showed up',
+    sinAvisar: 'Not reminded', estado: 'Status', vino: 'Showed up',
     manana: 'Tomorrow’s appointments', avisarDe: d => `Remind: ${d}`, avisarSub: 'You check and send every message. The app never sends anything on its own.', nadieManana: 'No appointments that day.', listos: 'Everyone reminded',
     mensaje: 'Message', idiomaMsj: 'Language', trato: 'Tone',
     buscar: 'Search by name or phone', toca: 'Due for a visit', todos: 'All clients', sinClientela: 'Clients show up here once you book them.', nadie: 'No client by that name',
@@ -73,7 +73,7 @@ export const T = {
     nCita: (h, n) => `${h}: ${n}`, nNoche: n => n === 1 ? 'You have 1 appointment tomorrow' : `You have ${n} appointments tomorrow`, nNocheFalta: n => `First: ${n}`,
     copiaTexto: 'Silla Llena backup', atras: 'Previous', sigue: 'Next', irHoy: 'Today',
     intro: [['Appointment book<br>for your salon', 'Add an appointment and it paints that part of your day. Whatever’s left is open.'], ['“Do you have<br>any openings?”', 'The app writes out your open times. You just send them on WhatsApp.'], ['What’s your<br>salon called?', 'You can leave this blank.']], pregunta: 'Hi! Any openings this week?', saltar: 'Skip', primera: 'Add your first client', letrero: 'Your salon’s name', privacidad: 'Privacy',
-    noCabe: 'You already have someone then', sinGuardar: 'Appointment not saved', seguir: 'Keep going', fuentes: 'Licenses',
+    comida: 'Lunch', diasNo: 'Days off', agregarDia: 'Add a day', cerrarDia: 'Take the whole day off', reabrir: 'I’m working after all', cerradoOk: d => `Day off: ${d}`, cerradoCon: (d, n) => `Day off: ${d}. You still have ${n === 1 ? '1 appointment' : n + ' appointments'} that day`, anticipo: 'Deposit', anticipoPh: 'If they already paid some', dejo: (a, r) => `${a} deposit paid${r ? `, ${r} left` : ''}`, precios: 'Send prices', faltanPrecios: 'Add prices to your services first', noCabe: 'You already have someone then', sinGuardar: 'Appointment not saved', seguir: 'Keep going', fuentes: 'Licenses',
     equipo: 'Team', equipoSub: 'With two or more people, everyone gets their own column.', agregarEq: 'Add person', atiende: 'With', cualquiera: 'Whoever’s free',
     listoHoy: 'All done for today. ', pasar: 'Move over my notebook', pasarSub: 'So the app can tell you who’s due for a visit.', haceCuanto: 'When was their last visit?', semanas: n => n === 1 ? '1 week ago' : n === 6 ? '6+ weeks ago' : `${n} weeks ago`, pasaOk: 'Add and continue', pasadas: n => n === 1 ? '1 client added' : `${n} clients added`, deContactos: 'Pick from my contacts',
     srv: { gel: 'Gel', acrilico: 'Acrylics', retoque: 'Fill', mani: 'Manicure', pedi: 'Pedicure', corte: 'Haircut', tinte: 'Color', secado: 'Blowout', trata: 'Treatment', corteh: 'Haircut', barba: 'Beard trim', corteb: 'Cut and beard', ext: 'Lash extensions', retoquep: 'Lash fill', cejas: 'Brows', lifting: 'Lash lift' },
@@ -111,7 +111,7 @@ export const T = {
     nCita: (h, n) => `${h} ${n}`, nNoche: n => `내일 예약이 ${n}건 있어요`, nNocheFalta: n => `첫 손님 ${n}`,
     copiaTexto: 'Silla Llena 백업', atras: '이전', sigue: '다음', irHoy: '오늘로 가기',
     intro: [['네일·미용실<br>예약 장부', '예약을 적으면 그 시간이 색으로 칠해져요. 안 칠해진 곳이 빈 시간이에요.'], ['“언제 돼요?”<br>물어보면', '빈 시간을 앱이 메시지로 써 드려요. WhatsApp으로 보내기만 하세요.'], ['가게 이름이<br>어떻게 되세요?', '비워 두셔도 돼요.']], pregunta: '이번 주에 언제 돼요?', saltar: '건너뛰기', primera: '첫 예약 적어 보기', letrero: '우리 가게 이름', privacidad: '개인정보처리방침',
-    noCabe: '그 시간에는 다른 예약이 있어요', sinGuardar: '예약이 저장되지 않았어요', seguir: '이어서 쓰기', fuentes: '출처와 라이선스',
+    comida: '점심시간', diasNo: '쉬는 날', agregarDia: '날짜 추가', cerrarDia: '이날 하루 쉬기', reabrir: '다시 영업하기', cerradoOk: d => `${d} 휴무로 바꿨어요`, cerradoCon: (d, n) => `${d} 휴무로 바꿨어요. 이미 잡힌 예약이 ${n}건 있어요`, anticipo: '예약금', anticipoPh: '미리 받았다면', dejo: (a, r) => `예약금 ${a} 받음${r ? `, 남은 금액 ${r}` : ''}`, precios: '가격표 보내기', faltanPrecios: '시술 가격을 먼저 적어 주세요', noCabe: '그 시간에는 다른 예약이 있어요', sinGuardar: '예약이 저장되지 않았어요', seguir: '이어서 쓰기', fuentes: '출처와 라이선스',
     equipo: '함께 일하는 분', equipoSub: '두 분 이상이면 한 사람씩 칸이 나뉘어요.', agregarEq: '추가', atiende: '담당', cualquiera: '가능한 분',
     listoHoy: '오늘 예약 끝. ', pasar: '쓰던 장부 옮기기', pasarSub: '옮겨 두면 오실 때가 된 손님을 알려 드려요.', haceCuanto: '마지막으로 언제 오셨나요?', semanas: n => n === 6 ? '6주 이상' : `${n}주 전`, pasaOk: '추가하고 계속', pasadas: n => `${n}명 추가했어요`, deContactos: '연락처에서 고르기',
     srv: { gel: '젤네일', acrilico: '아크릴', retoque: '보수', mani: '손 케어', pedi: '발 케어', corte: '커트', tinte: '염색', secado: '드라이', trata: '클리닉', corteh: '커트', barba: '수염 정리', corteb: '커트, 수염 정리', ext: '속눈썹 연장', retoquep: '속눈썹 리터치', cejas: '눈썹 정리', lifting: '속눈썹 펌' },
@@ -161,6 +161,11 @@ export function mensaje(s, tipo, { cit, cli = cit && cliente(s, cit.cli), hoy, d
     const li = dias.map(([d, h]) => `${l === 'es' ? May(fLarga(l, d)) : fLarga(l, d)}: ${fHoras(l, h)}`).join('\n');
     return { es: `Tengo estos espacios:\n${li}\n¿Cuál ${cu(t, 'le', 'te', 'te')} aparto?`, en: `Here’s what I have open:\n${li}\nWhich one works for you?`, ko: `예약 가능한 시간 보내 드려요.\n${li}\n언제가 편하세요?` }[l];
   }
+  const mon = v => fMon((PAISES[s.cfg.pais] || PAISES.GT)[0], v);
+  if (tipo === 'precios') {
+    const li = s.srv.filter(q => !q.off && q.q).map(q => `${q.n}: ${mon(q.q)}`).join('\n');
+    return { es: `Estos son mis precios:\n${li}\n¿Quiere que ${cu(t, 'le', 'te', 'te')} aparte una cita?`.replace('¿Quiere', cu(t, '¿Quiere', '¿Quieres', '¿Querés')), en: `Here are my prices:\n${li}\nWant me to book you in?`, ko: `가격 안내드려요.\n${li}\n예약 잡아 드릴까요?` }[l];
+  }
   if (tipo === 'toca') {
     const alas = h => `a la${h % 720 >= 60 && h % 720 < 120 ? '' : 's'} `;
     const dd = (dias || []).map(([d, [h]]) => fLarga(l, d) + ({ es: ' ' + alas(h), en: ' at ', ko: ' ' })[l] + dicha(l, h));
@@ -179,10 +184,10 @@ export function mensaje(s, tipo, { cit, cli = cit && cliente(s, cit.cli), hoy, d
     en: `${hola}Just a reminder about your appointment ${cuando}${de}. Can you let me know you’ll make it?`,
     ko: `${hola}${cuando}${de} 예약 안내드려요. 오실 수 있는지 답장 부탁드려요.`,
   }[l];
-  const cambio = tipo === 'cambio';
+  const cambio = tipo === 'cambio', ant = cit.ant ? { es: ` Ya recibí ${cu(t, 'su', 'tu', 'tu')} anticipo de ${mon(cit.ant)}.`, en: ` I got your ${mon(cit.ant)} deposit.`, ko: ` 예약금 ${mon(cit.ant)} 잘 받았습니다.` }[l] : '';
   return {
-    es: `${hola}${cu(t, 'Su', 'Tu', 'Tu')} cita ${cambio ? 'cambió para' : 'quedó para'} ${cuando}${de}. ¡${cu(t, 'Le', 'Te', 'Te')} espero!`,
-    en: `${hola}${cambio ? 'Your appointment is now ' + cuando : 'You’re all set for ' + cuando.replace(/^on /, '')}${de}. See you then!`,
-    ko: `${hola}${cuando}${de} 예약${cambio ? '으로 변경됐어요' : '이 확정됐어요'}. 그때 뵐게요!`,
+    es: `${hola}${cu(t, 'Su', 'Tu', 'Tu')} cita ${cambio ? 'cambió para' : 'quedó para'} ${cuando}${de}.${ant} ¡${cu(t, 'Le', 'Te', 'Te')} espero!`,
+    en: `${hola}${cambio ? 'Your appointment is now ' + cuando : 'You’re all set for ' + cuando.replace(/^on /, '')}${de}.${ant} See you then!`,
+    ko: `${hola}${cuando}${de} 예약${cambio ? '으로 변경됐어요' : '이 확정됐어요'}.${ant} 그때 뵐게요!`,
   }[l];
 }

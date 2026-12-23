@@ -55,11 +55,16 @@ export const equipo = s => { const l = (s.eq || []).filter(q => !q.off); return 
 /** ¿Esta cita ocupa a `q`? Lo que no tiene persona (un bloqueo general) ocupa a todos. */
 const ocupa = (s, c, q) => !q || !c.eq || c.eq === q || !equipo(s).some(e => e.id === c.eq);
 
+/** Horario de ese día; null si no se atiende, por ser día de descanso o por una fecha cerrada (feriado, viaje). */
+export const jornada = (s, d) => s.cfg.no?.includes(d) ? null : s.cfg.horas[diaSem(d)];
+/** Lo que ocupa tiempo ese día: citas, ratos bloqueados y el almuerzo de siempre. */
+const ocupado = (s, d) => { const a = s.cfg.comida, l = delDia(s, d); return a && jornada(s, d) ? [...l, { id: 'comida', com: 1, d, h: a[0], dur: a[1] - a[0] }].sort((x, y) => x.h - y.h) : l; };
+
 /** Tramos libres dentro del horario. `desde` corta lo que ya pasó. */
 export function libres(s, d, { desde = 0, min = 15, sin, eq } = {}) {
-  const j = s.cfg.horas[diaSem(d)]; if (!j) return [];
+  const j = jornada(s, d); if (!j) return [];
   const r = []; let p = Math.max(j[0], desde);
-  for (const c of delDia(s, d)) {
+  for (const c of ocupado(s, d)) {
     if (c.id === sin || !ocupa(s, c, eq)) continue;
     if (c.h - p >= min && Math.min(c.h, j[1]) - p >= min) r.push([p, Math.min(c.h, j[1])]);
     p = Math.max(p, c.h + c.dur);
@@ -92,7 +97,7 @@ export function diasConLugar(s, hoy, dur, n = 3, max = 21) {
   return r;
 }
 
-export const choca = (s, c) => delDia(s, c.d).filter(x => x.id !== c.id && (!x.eq || !c.eq || x.eq === c.eq || !equipo(s).length) && x.h < c.h + c.dur && c.h < x.h + x.dur);
+export const choca = (s, c) => ocupado(s, c.d).filter(x => x.id !== c.id && (!x.eq || !c.eq || x.eq === c.eq || !equipo(s).length) && x.h < c.h + c.dur && c.h < x.h + x.dur);
 
 /** A quién le queda libre esa hora. */
 export const quienPuede = (s, c) => equipo(s).find(q => !choca(s, { ...c, eq: q.id }).length)?.id || '';
@@ -112,7 +117,7 @@ export function carriles(l) {
 
 /** Parte del horario ocupada, de 0 a 1. null si no se trabaja. */
 export function lleno(s, d) {
-  const j = s.cfg.horas[diaSem(d)]; if (!j) return delDia(s, d).some(c => c.cli) ? 1 : null;
+  const j = jornada(s, d); if (!j) return delDia(s, d).some(c => c.cli) ? 1 : null;
   const g = equipo(s), uno = eq => 1 - libres(s, d, { min: 1, eq }).reduce((t, [a, b]) => t + b - a, 0) / (j[1] - j[0]);
   return g.length ? g.reduce((t, q) => t + uno(q.id), 0) / g.length : uno();
 }
