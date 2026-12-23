@@ -33,7 +33,7 @@ async function vida_(q, semilla, dame) {
   };
   const toca = async (a, v) => { toques++; seg += (a === 'tecla' ? .42 : .75) * lento; await p.locator(`[data-a="${a}"]${v !== undefined ? `[data-v="${v}"]` : ''}`).first().click({ timeout: 2500 }); };
   const teclea = async s => { for (const k of String(s)) { if (R() < q.torpe) { await toca('tecla', '5'); await toca('tecla', 'x'); } await toca('tecla', k); } };
-  const estado = () => p.evaluate(() => JSON.parse(localStorage.mequedo || 'null')), hay = s => p.locator(s).count();
+  const estado = () => p.evaluate(() => JSON.parse(localStorage.mequedo || '{"dias":[],"turno":null}')), hay = s => p.locator(s).count();
   const f = q.zona === 'Asia/Seoul' ? 1 : 1, dia0 = new Date(2026, 10, 2), cuando = (d, h) => { const x = new Date(dia0); x.setDate(x.getDate() + d); return `${x.getFullYear()}-${n2(x.getMonth() + 1)}-${n2(x.getDate())}T${n2(Math.floor(h))}:${n2(Math.floor(h % 1 * 60))}:00${{ 'Asia/Seoul': '+09:00', 'America/New_York': '-05:00', 'America/Santo_Domingo': '-04:00', 'America/Bogota': '-05:00', 'America/Lima': '-05:00' }[q.zona] || '-06:00'}`; };
   await p.clock.install({ time: new Date(cuando(0, 7)) }); await p.goto(URL0); await p.waitForSelector('[data-a=intro2]');
   const libres = new Set(); while (libres.size < q.libres) libres.add(Math.floor(R() * 7));
