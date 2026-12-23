@@ -1,0 +1,17 @@
+// Dibuja todas las piezas y las guarda en www/arte. Uso: node scripts/arte.mjs [filtro]
+import { createRequire } from 'node:module'; import fs from 'node:fs'; import esbuild from 'esbuild'; import sharp from 'sharp';
+const require = createRequire(import.meta.url); const { chromium } = require('playwright');
+const filtro = process.argv[2] || ''; const D = new URL('../', import.meta.url).pathname; const out = D + 'www/arte/'; fs.mkdirSync(out, { recursive: true });
+const js = (await esbuild.build({ entryPoints: [D + 'arte/entrada.js'], bundle: true, write: false, format: 'iife', minify: true })).outputFiles[0].text;
+const f = fs.readFileSync(D + 'node_modules/@fontsource/chicle/files/chicle-latin-400-normal.woff2').toString('base64');
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+async function obrero(tareas) {
+  const p = await b.newPage(); p.on('pageerror', e => console.log('ERROR', e.message));
+  await p.setContent(`<style>@font-face{font-family:Chicle;src:url(data:font/woff2;base64,${f})}</style><p style="font-family:Chicle">a</p>`);
+  await p.evaluate(() => document.fonts.load('40px Chicle')); await p.addScriptTag({ content: js });
+  for (let t; (t = tareas.shift());) { const [n, tipo, ...a] = t; const u = await p.evaluate(([k, a]) => window.hacer[k](...a), [tipo, a]);
+    await sharp(Buffer.from(u.split(',')[1], 'base64')).webp({ quality: tipo === 'calle' ? 80 : 84, alphaQuality: 90, effort: 5 }).toFile(out + n + '.webp'); }
+}
+const p0 = await b.newPage(); await p0.addScriptTag({ content: js }); const l = await p0.evaluate(() => window.lista()); await p0.close();
+const T = [['calle', 'calle'], ['reja', 'reja'], ['mostrador', 'mostrador'], ['casilla', 'casilla'], ['gato', 'gato'], ['persiana', 'persiana'], ...l.cosas.map(c => ['c-' + c, 'cosa', c]), ...l.gente.flatMap(g => ['normal', 'feliz', 'apuro'].map(e => [`g-${g}-${e}`, 'gente', g, e]))].filter(t => t[0].includes(filtro));
+console.log(T.length, 'piezas'); await Promise.all([obrero(T), obrero(T), obrero(T)]); await b.close();
