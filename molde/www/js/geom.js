@@ -1,0 +1,106 @@
+// Geometría de los moldes. Todo en milímetros; x a la derecha, y hacia abajo.
+export const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+export const largo = p => { let s = 0; for (let i = 1; i < p.length; i++) s += dist(p[i - 1], p[i]); return s; };
+export const inverso = p => [...p].reverse();
+export const recta = (a, b) => [a, b];
+export function curva(a, b, c, d, n = 24) {
+  const r = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, u = 1 - t, k = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+    r.push([0, 1].map(j => k[0] * a[j] + k[1] * b[j] + k[2] * c[j] + k[3] * d[j]));
+  }
+  return r;
+}
+export function arco(cx, cy, r, a0, a1, n = 36) {
+  const p = [];
+  for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  return p;
+}
+// Busca x en [a,b] donde f(x)=0. f debe cambiar de signo.
+export function resolver(f, a, b) {
+  let fa = f(a); const fb = f(b);
+  if (fa * fb > 0) return Math.abs(fa) < Math.abs(fb) ? a : b;
+  for (let i = 0; i < 60; i++) { const m = (a + b) / 2, fm = f(m); if (fa * fm <= 0) b = m; else { a = m; fa = fm; } }
+  return (a + b) / 2;
+}
+export const caja = ps => {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const [x, y] of ps) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
+};
+export const area = p => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; };
+export const contorno = lados => { const r = []; for (const l of lados) for (const q of l.p) if (!r.length || dist(r[r.length - 1], q) > 0.01) r.push(q); if (dist(r[0], r[r.length - 1]) < 0.01) r.pop(); return r; };
+
+const cruceRectas = (p, d, q, e) => { const k = d[0] * e[1] - d[1] * e[0]; if (Math.abs(k) < 1e-6) return null; const t = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / k; return [p[0] + d[0] * t, p[1] + d[1] * t]; };
+const cruceTramos = (a, b, c, d) => {
+  const r = [b[0] - a[0], b[1] - a[1]], s = [d[0] - c[0], d[1] - c[1]], k = r[0] * s[1] - r[1] * s[0]; if (Math.abs(k) < 1e-9) return null;
+  const t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / k, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / k;
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? [a[0] + r[0] * t, a[1] + r[1] * t] : null;
+};
+export const seCruza = p => {
+  const n = p.length;
+  for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) { if (i === 0 && j === n - 1) continue; if (cruceTramos(p[i], p[i + 1], p[j], p[(j + 1) % n])) return true; }
+  return false;
+};
+const uni = (a, b) => { const l = dist(a, b) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+
+// Línea de corte: cada lado se separa su propio margen `m`.
+// `espejo`: el margen se dobla hacia adentro (ruedo, jareta, vista), así que sus puntas se cortan en espejo.
+export function lineaDeCorte(lados) {
+  const s = area(contorno(lados)) > 0 ? 1 : -1, nor = d => [d[1] * s, -d[0] * s];
+  const off = lados.map(l => {
+    const P = l.p, n = P.length;
+    return P.map((q, i) => {
+      const d1 = i > 0 ? uni(P[i - 1], q) : uni(q, P[1]), d2 = i < n - 1 ? uni(q, P[i + 1]) : d1;
+      const a = nor(d1), b = nor(d2); const m = [a[0] + b[0], a[1] + b[1]], c = 1 + a[0] * b[0] + a[1] * b[1];
+      return [q[0] + m[0] / c * l.m, q[1] + m[1] / c * l.m];
+    });
+  });
+  const res = off.map(o => [...o]);
+  const n = lados.length, extra = Array.from({ length: n }, () => []);
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, A = lados[i], B = lados[j], a = res[i], b = res[j], esq = A.p[A.p.length - 1];
+    const pa = off[i][off[i].length - 1], da = uni(off[i][off[i].length - 2], pa), pb = off[j][0], db = uni(pb, off[j][1]);
+    if (B.espejo !== A.espejo && (A.espejo ? B.m : A.m) >= 0) {
+      // recta de doblez y recta de corte vecina
+      const [pd, dd, pv, dv, ML] = A.espejo ? [esq, uni(A.p[A.p.length - 2], esq), pb, [-db[0], -db[1]], A.m] : [esq, uni(esq, B.p[1]), pa, da, B.m];
+      const P = cruceRectas(pv, dv, pd, dd);
+      if (P) {
+        const N = nor(A.espejo ? dd : dd), nn = dv[0] * N[0] + dv[1] * N[1];
+        if (nn > 0.2) {
+          const r = [-dv[0] + 2 * nn * N[0], -dv[1] + 2 * nn * N[1]], Q = [P[0] + r[0] * ML / nn, P[1] + r[1] * ML / nn];
+          if (A.espejo) { a[a.length - 1] = Q; extra[i] = [P]; b[0] = P; } else { a[a.length - 1] = P; b[0] = Q; }
+          continue;
+        }
+      }
+    }
+    // esquina hacia adentro: recortar donde se cruzan
+    let hecho = false;
+    for (let u = a.length - 1; u > 0 && !hecho; u--) for (let v = 1; v < b.length; v++) {
+      const c = cruceTramos(a[u - 1], a[u], b[v - 1], b[v]);
+      if (c) { a.splice(u, a.length - u, c); b.splice(0, v, c); hecho = true; break; }
+    }
+    if (hecho) continue;
+    const c = cruceRectas(pa, da, pb, db);
+    if (c && dist(c, esq) < 3 * Math.max(A.m, B.m, 1) && (c[0] - pa[0]) * da[0] + (c[1] - pa[1]) * da[1] >= -0.01) { a[a.length - 1] = c; b[0] = c; }
+  }
+  return sinRizos(contorno(res.map((p, i) => ({ p: [...p, ...extra[i]] }))));
+}
+// En una curva muy cerrada el margen se enrolla sobre sí mismo: se quita el rizo.
+function sinRizos(p) {
+  for (let v = 0; v < 8; v++) {
+    const n = p.length; let q = null;
+    for (let i = 0; i < n && !q; i++) for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue; const c = cruceTramos(p[i], p[i + 1], p[j], p[(j + 1) % n]); if (!c) continue;
+      const a = p.slice(i + 1, j + 1), b = [...p.slice(j + 1), ...p.slice(0, i + 1)]; q = Math.abs(area(a)) < Math.abs(area(b)) ? [c, ...b] : [c, ...a]; break;
+    }
+    if (!q) break; p = q;
+  }
+  return p;
+}
+// Puntos necesarios para que la línea quebrada no se aparte más de `tol` de la curva
+export function simplificar(p, tol) {
+  if (p.length < 3) return p; const [a, b] = [p[0], p[p.length - 1]], l = dist(a, b) || 1; let k = 0, m = 0;
+  for (let i = 1; i < p.length - 1; i++) { const d = dist(a, b) < 1e-6 ? dist(a, p[i]) : Math.abs((b[0] - a[0]) * (a[1] - p[i][1]) - (a[0] - p[i][0]) * (b[1] - a[1])) / l; if (d > m) { m = d; k = i; } }
+  return m <= tol ? [a, b] : [...simplificar(p.slice(0, k + 1), tol).slice(0, -1), ...simplificar(p.slice(k), tol)];
+}

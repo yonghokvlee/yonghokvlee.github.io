@@ -1,0 +1,38 @@
+appId: com.yonghokvlee.moldecabal
+---
+- launchApp: {clearState: true}
+- extendedWaitUntil: {visible: "¿Qué va a coser.*|What are you sewing.*", timeout: 60000}
+- tapOn: "Ajustes|Settings"
+- tapOn: "Español"
+- tapOn: "Listo"
+- takeScreenshot: 1-inicio
+- tapOn: "Camisa escolar.*"
+- extendedWaitUntil: {visible: "Sacar el molde", timeout: 15000}
+- takeScreenshot: 2-camisa
+- tapOn: "Guardar"
+- tapOn: "Nombre de la persona"
+- inputText: "Sofia"
+- pressKey: Enter
+- extendedWaitUntil: {visible: ".*Sofia.*", timeout: 10000}
+- waitForAnimationToEnd
+- tapOn: "Sacar el molde"
+- tapOn: "Imprimir en hojas.*"
+- extendedWaitUntil: {visible: "1. Imprima una hoja.*", timeout: 10000}
+- tapOn: {text: "Imprimir", index: 0}
+- extendedWaitUntil: {visible: ".*(Save as PDF|Select a printer|Paper size|Copies).*", timeout: 30000}
+- takeScreenshot: 3-dialogo-impresion
+- back
+- extendedWaitUntil: {visible: "1. Imprima una hoja.*", timeout: 15000}
+- tapOn: "Sí, mide 15.0 cm"
+- scrollUntilVisible: {element: "Sí, mide 20.0 cm"}
+- tapOn: "Sí, mide 20.0 cm"
+- extendedWaitUntil: {visible: ".*Cabal.*", timeout: 10000}
+- scrollUntilVisible: {element: "Enviar", direction: DOWN}
+- takeScreenshot: 4-medida
+- tapOn: {text: "Enviar", index: -1}
+- waitForAnimationToEnd
+- takeScreenshot: 5-enviar
+- stopApp
+- launchApp
+- extendedWaitUntil: {visible: ".*Sofia.*", timeout: 60000}
+- takeScreenshot: 6-guardado
