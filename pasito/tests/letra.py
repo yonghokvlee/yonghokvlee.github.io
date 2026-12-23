@@ -3,7 +3,7 @@ Correr otra vez al cambiar textos en coreano. Necesita: pip install fonttools br
 import glob, re, sys
 from fontTools import subset
 from fontTools.ttLib import TTFont
-txt = "".join(open(f, encoding="utf8").read() for f in glob.glob("www/*.js"))
+txt = "".join(open(f, encoding="utf8").read() for f in glob.glob("www/*.js") + ["www/privacidad.html"])
 han = sorted(set(re.findall(r"[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]", txt + "월화수목금토일년요년월일")))
 for w, n in (("Regular", 400), ("Bold", 700)):
     f = TTFont(f"{sys.argv[1]}/Pretendard-{w}.otf")

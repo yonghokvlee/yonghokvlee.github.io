@@ -86,7 +86,7 @@ const V = {
     return h + (S.rest.includes(today()) ? `<p class="note" style="margin-top:12px">${t("rest_t")}</p>` : sh ? b("act:" + a.id + ":1", t("full"), "txt", 'style="margin-top:12px"') : b("cant", t("two_min"), "txt", 'style="margin-top:12px"'));
   },
   mas() {
-    return `<div class="top"><b>${t("tab_mas")}</b>${langs()}</div>${[["tab:prog", "weave"], ["tab:sem", "week_h"], ["vac", "vac"], ["tab:hijo", "tab_hijo"], ["board", "board"], ["remask", "remind"], ["tab:ayuda", "tab_ayuda"]].map(([v, l]) => b(v, t(l), "row")).join("")}`;
+    return `<div class="top"><b>${t("tab_mas")}</b>${langs()}</div>${[["tab:prog", "weave"], ["tab:sem", "week_h"], ["vac", "vac"], ["tab:hijo", "tab_hijo"], ["board", "board"], ["remask", "remind"], ...(web() && !puesta() ? [["instalar", "inst_go"]] : []), ["tab:ayuda", "tab_ayuda"]].map(([v, l]) => b(v, t(l), "row")).join("")}`;
   },
   prog() {
     const nw = E.firsts(S.log, today()), cg = E.change(S.log, today());
@@ -142,11 +142,14 @@ const V = {
     }
     return h + `<p>${t("vac_warn")}</p><p class="mid sm">${t("vac_src")} <a class="tel" href="${VAC_SRC.url}" target="_blank" rel="noopener">${t("vac_see")}</a></p></div>`;
   },
+  instalar() {
+    return `${head("", "tab:mas")}<div class="stack"><h1>${t("inst_h")}</h1><p>${t("inst_t")}</p><ol class="steps">${[1, 2, 3].map(n => `<li>${t((ios() ? "ios_" : "and_") + n)}</li>`).join("")}</ol></div>`;
+  },
   ayuda() {
     return `${head("", "tab:mas")}<div class="warn"><h2>${t("red_h")}</h2><ul class="l">${KEYS.red[li()].map(x => `<li>${x}</li>`).join("")}</ul></div>
       <section class="sec"><h2>${t("doc_h")}</h2><p>${t("doc_t")}</p></section>
       <section class="sec"><h2>${t("free_h")}</h2><p class="mid" style="margin-bottom:10px">${t("free_t")}</p>${CENTERS.map(c => `<div class="nivel"><span class="g"><b>${c[0]}</b><span class="sm">${c[1]}, ${c[2]}${un("yrs")}</span></span><a class="tel" href="tel:+502${c[3]}">${c[3].slice(0, 4)}-${c[3].slice(4)}</a></div>`).join("")}<div class="nivel"><span class="g"><b>Retalhuleu, Chiquimula, Alta Verapaz, Petén</b><span class="sm">${t("sosep")}</span></span></div></section>
-      <section class="sec"><h2>${t("ev_h")}</h2><ul class="l">${KEYS.ev[li()].map(x => `<li>${x}</li>`).join("")}</ul></section><section class="sec"><h2>${t("priv_h")}</h2><p>${t(plug("AdMob") ? "priv_ad" : "priv_t")}</p></section><p class="mid sm pie">${t("cred")}</p>`;
+      <section class="sec"><h2>${t("ev_h")}</h2><ul class="l">${KEYS.ev[li()].map(x => `<li>${x}</li>`).join("")}</ul></section><section class="sec"><h2>${t("priv_h")}</h2><p>${t(plug("AdMob") ? "priv_ad" : "priv_t")}</p>${web() ? `<p><a class="tel" href="privacidad.html#${S.lang}">${t("priv_l")}</a></p>` : ""}</section><p class="mid sm pie">${t("cred")}</p>`;
   },
 };
 
@@ -167,16 +170,21 @@ function pregunta(h, p, btns) {
 
 /* ---------- ayudas ---------- */
 // Después de terminar, como mucho una pregunta: opinión, hora del recordatorio o repaso.
-const askWhen = () => `<h2>${ui.rem || t("when_h")}</h2>${ui.rem ? "" : `<div>${["am", "noon", "bath", "night"].map(w => b("when:" + w, t("w_" + w), "opt", on(S.child.when === w))).join("")}</div>`}`;
+const askWhen = () => `<h2>${ui.rem || t("when_h")}</h2>${ui.rem ? (ui.cal ? b("caldia", t("rem_cal"), "alt") : "") : `<div>${["am", "noon", "bath", "night"].map(w => b("when:" + w, t("w_" + w), "opt", on(S.child.when === w))).join("")}</div>`}`;
 function oneAsk() {
   const n = S.log.filter(e => e.r != null).length;
-  if (ui.rem) return `<p class="note">${ui.rem}</p>`;
+  if (ui.rem) return `<p class="note">${ui.rem}</p>${ui.cal ? b("caldia", t("rem_cal"), "alt") : ""}`;
   if (S.rate.length === 0 || (n >= 7 && S.rate.length < 2)) { const q = ui.easy ? "use" : "easy"; return `<h2>${t("rate_" + q)}</h2><div class="score">${[1, 2, 3, 4, 5].map(k => b(`q:${q}:${k}`, k, "sq")).join("")}</div><div class="ends"><span>${t("rate_lo")}</span><span>${t("rate_hi")}</span></div>`; }
   if (!S.child.when) return askWhen();
+  if (web() && !puesta() && !S.noInst && n >= (ios() ? 1 : 2)) return `<h2>${t("inst_h")}</h2><p>${t("inst_t")}</p>${b("instalar", t("inst_go"), "alt")}${b("noinst", t("inst_no"), "txt")}`;
   const ck = E.checkDue(S.child, S.log, today());
   return ck ? `<h2>${t("qs_" + ck)}</h2>${[1, 2, 3].map(k => b(`chk:${ck}:${k}`, t("a_" + ck + k), "opt")).join("")}` : "";
 }
 const native = () => !!window.Capacitor?.isNativePlatform?.();
+const web = () => !native() && !globalThis.PASITO_DEMO, puesta = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const ios = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let instala = null; // Android ofrece el botón de instalar; en iPhone solo se puede explicar cómo.
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); instala = e; });
 const plug = n => native() && window.Capacitor.isPluginAvailable(n) ? window.capacitorExports.registerPlugin(n) : null;
 const isoOf = E.isoOf, isoY = y => isoOf(today() + Math.round(y * 365.25));
 const LOC = () => ({ es: "es-GT", en: "en-US", ko: "ko-KR" }[S.lang]);
@@ -191,8 +199,13 @@ async function vacRemind() {
     S.vacRem = true; save(); ui.vr = t("vac_set"); return draw(1);
   }
   if (globalThis.PASITO_DEMO) { ui.vr = t("copied"); return share(pl.map(v => `${dayLong(v.d)}: ${v[S.lang].join(" · ")}`).join("\n") + "\n\n" + t("vac_warn")); }
-  const f = d => isoOf(d).replaceAll("-", ""), ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Pasito//ES", ...pl.flatMap(v => ["BEGIN:VEVENT", `UID:pasito-${v.id}-${f(v.d)}`, `DTSTAMP:${f(today())}T000000Z`, `DTSTART;VALUE=DATE:${f(v.d)}`, `SUMMARY:${t("vac")}: ${v[S.lang].join(" / ").replace(/,/g, "\\,")}`, "BEGIN:VALARM", "TRIGGER:-P7D", "ACTION:DISPLAY", `DESCRIPTION:${t("vac")}`, "END:VALARM", "END:VEVENT"]), "END:VCALENDAR"].join("\r\n");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "vacunas.ics"; a.click();
+  const f = d => isoOf(d).replaceAll("-", ""); baja("vacunas.ics", ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Pasito//ES", ...pl.flatMap(v => ["BEGIN:VEVENT", `UID:pasito-${v.id}-${f(v.d)}`, `DTSTAMP:${f(today())}T000000Z`, `DTSTART;VALUE=DATE:${f(v.d)}`, `SUMMARY:${t("vac")}: ${v[S.lang].join(" / ").replace(/,/g, "\\,")}`, "BEGIN:VALARM", "TRIGGER:-P7D", "ACTION:DISPLAY", `DESCRIPTION:${t("vac")}`, "END:VALARM", "END:VEVENT"]), "END:VCALENDAR"]);
+}
+function baja(nombre, l) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([l.join("\r\n")], { type: "text/calendar" })); a.download = nombre; a.click(); }
+// En la web no hay avisos propios: un evento que se repite cada día en el calendario del teléfono.
+function calDia() {
+  const h = String(HORA[S.child.when] || 18).padStart(2, "0"), d = isoOf(today() + 1).replaceAll("-", ""), u = location.href.split("#")[0];
+  baja("pasito.ics", ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Pasito//ES", "BEGIN:VEVENT", "UID:pasito-diario", `DTSTAMP:${d}T000000Z`, `DTSTART:${d}T${h}0000`, "DURATION:PT5M", "RRULE:FREQ=DAILY", `SUMMARY:${t("cal_t")}`, `DESCRIPTION:${u}`, `URL:${u}`, "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", `DESCRIPTION:${t("cal_t")}`, "END:VALARM", "END:VEVENT", "END:VCALENDAR"]);
 }
 const dayName = d => new Intl.DateTimeFormat(LOC(), { weekday: "long", day: "numeric", timeZone: "UTC" }).format(new Date(d * 864e5));
 function plan() {
@@ -228,11 +241,12 @@ function speak() {
   if (TT) TT.speak({ text: said, lang, rate: .9 }).then(end, end); else { const u = new SpeechSynthesisUtterance(said); u.lang = lang; u.rate = .9; u.onend = end; sy.speak(u); }
   ui.sp = 1; draw(1);
 }
+const HORA = { am: 8, noon: 13, bath: 18, night: 19 };
 async function remind() {
   const N = plug("LocalNotifications");
-  if (!N) { ui.rem = t("remind_no"); return draw(1); }
+  if (!N) { ui.rem = t(web() ? "rem_web" : "remind_no"); ui.cal = web(); return draw(1); }
   const p = await N.requestPermissions(); if (p.display !== "granted") return;
-  const hour = { am: 8, noon: 13, bath: 18, night: 19 }[S.child.when] || 18, w = week();
+  const hour = HORA[S.child.when] || 18, w = week();
   await N.cancel({ notifications: w.map((_, i) => ({ id: i + 1 })) });
   await N.schedule({ notifications: w.map((d, i) => { const at = new Date(); at.setDate(at.getDate() + i); at.setHours(hour, 0, 0, 0); const a = E.BY[d.main]; return { id: i + 1, title: txt(a)[0], body: `${t("w_" + S.child.when)} · ${txt(a)[8]}`, isExactNotification: false, schedule: { at, allowWhileIdle: true } }; }).filter(n => n.schedule.at > new Date()) });
   S.remind = true; save(); ui.rem = t("remind_on"); draw(1);
@@ -263,7 +277,9 @@ const ACT = {
   age(m) { D.ageM = +m; nextQ(); }, cond(c) { D.cond = c === "both" ? ["autism", "adhd"] : [c]; nextQ(); }, lv(a, n) { D.start[a] = +n; nextQ(); }, prio(a) { D.prio = a; nextQ(); },
   flag(f) { D.flags[f] = !D.flags[f]; draw(1); }, mat(m) { D.mats = D.mats.includes(m) ? D.mats.filter(x => x !== m) : [...D.mats, m]; draw(1); },
   when(w) { S.child.when = w; save(); remind(); }, min(m) { D.min = +m; nextQ(); },
-  finish() { D.start = { ...E.startChild(D.ageM, D.prio, D.flags).start, ...D.start }; D.start.sen = Math.max(1, Math.round((D.start.len + D.start.aba) / 2)); if (D.nuevo) { delete D.nuevo; (S.otros ||= []).push(saca()); pone(); D.n = S.otros.length + 1; } S.child = D; S.plans = {}; save(); go("hoy"); },
+  finish() { D.start = { ...E.startChild(D.ageM, D.prio, D.flags).start, ...D.start }; D.start.sen = Math.max(1, Math.round((D.start.len + D.start.aba) / 2)); if (D.nuevo) { delete D.nuevo; (S.otros ||= []).push(saca()); pone(); D.n = S.otros.length + 1; } S.child = D; S.plans = {}; save(); if (web()) navigator.storage?.persist?.().catch(() => {}); go("hoy"); },
+  caldia() { calDia(); ui.rem = t("rem_ok"); ui.cal = 0; draw(1); }, noinst() { S.noInst = 1; save(); draw(1); },
+  async instalar() { if (!instala) return go("instalar"); instala.prompt(); const r = await instala.userChoice; instala = null; if (r.outcome === "accepted") { S.noInst = 1; save(); } draw(1); },
   // "No tengo eso": se quita de la casa para siempre y sale otra actividad con lo que sí hay.
   nomat(id) { const x = E.extraMats(E.BY[id]); S.child.mats = S.child.mats.filter(m => !x.includes(m)); S.plans = {}; save(); go("act", { id: plan().main, main: 1, t0: Date.now() }); },
   tab(v) { go(v); }, act(id, m) { go("act", { id, main: +m, t0: Date.now() }); }, cant() { go("cant"); }, board() { go("board"); },
