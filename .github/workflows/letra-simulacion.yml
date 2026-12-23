@@ -1,0 +1,28 @@
+name: letra-simulacion
+# 36 personas ficticias juegan la app de verdad durante más de dos horas, y al lado una prueba de toques al azar.
+# Se lanza cambiando letra/tests/larga.txt.
+on:
+  push:
+    branches: ["claude/project-thread-hto9bc"]
+    paths: ["letra/tests/larga.txt", ".github/workflows/letra-simulacion.yml"]
+permissions:
+  contents: read
+jobs:
+  larga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    defaults: { run: { working-directory: letra } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Dos horas y diez minutos
+        run: |
+          INI=$(date +%s); FIN=$((INI + 7800)); S=100; mkdir -p sal
+          while [ $(date +%s) -lt $FIN ]; do S=$((S+1)); D=$((S % 3 == 0 ? 14 : 7))
+            echo "##### semilla $S, $D días, minuto $((($(date +%s)-INI)/60))"; timeout 1500 node tests/sim.mjs $D $S --detalle 2>&1 | tee -a sal/sim.txt || true
+            timeout 200 node tests/dura.mjs 60 $S 2>&1 | tee -a sal/dura.txt || true
+          done; echo "TOTAL minutos: $((($(date +%s)-INI)/60))"
+          echo "REGISTRO pasos al azar:"; awk '/pasos/{p+=$1;f+=$4}END{print p" pasos, "f" fallas"}' sal/dura.txt
+          grep -E '^(NOTA|DIVERSI)' sal/sim.txt

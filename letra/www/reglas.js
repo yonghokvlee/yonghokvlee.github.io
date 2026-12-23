@@ -90,4 +90,4 @@ export function seno(cats, l, nivel, paso, r = Math.random) { // paso: lo que su
 }
 export const puntosSeno = f => f.reduce((a, x) => a + (x.s ? x.ig ? PTS.mia : PTS.bien : 0), 0) + (f.every(x => x.s) ? PTS.llena : 0);
 export const pasoNuevo = (p, seg) => Math.min(100, Math.max(12, (p ?? PASO) * .5 + seg * .5));
-export const ajusta = (n, dif) => Math.min(1, Math.max(0, n + Math.max(-.2, Math.min(.2, dif / 150)))); // sube si le ganan, baja si gana
+export const ajusta = (n, dif) => Math.min(1, Math.max(0, n + Math.max(-.2, Math.min(.2, (dif - 15) / 150)))); // sube si le ganan, baja si gana; deja a la persona un poco arriba
