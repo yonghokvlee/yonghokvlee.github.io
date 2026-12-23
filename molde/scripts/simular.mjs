@@ -26,7 +26,7 @@ async function persona(b, P, R) {
     if (P.id === 'ko') { const m = await g.evaluate(() => [...document.querySelectorAll('h1,h2,h3,p,small,button,li')].map(e => e.innerText).filter(t => /[a-z]{4,}/i.test(t.replace(/PDF|Letter|Oficio|Molde Cabal|Español|English/g, '')) && !/[가-힣]/.test(t))); if (m.length) k.err.push(`${d}: sin traducir ${m[0]}`); }
   };
   const tocar = async s => { await (typeof s === 'string' ? g.locator(s).first() : s).click(); k.toques++; k.seg += toque; await leer(); };
-  await g.goto(URLB); await leer(); await revisar('inicio');
+  await g.goto(URLB); await leer(); for (let i = 0; i < 3; i++) { await revisar('intro ' + i); await tocar(i < 2 ? '[data-a=introSig]' : '[data-a=introFin]'); } await revisar('inicio');
   let primera = true;
   for (const quiere of P.quiere) {
     const z = { quiere, t0: k.seg }; k.prendas.push(z);

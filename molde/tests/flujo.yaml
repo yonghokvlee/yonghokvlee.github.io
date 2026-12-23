@@ -1,7 +1,10 @@
 appId: com.yonghokvlee.moldecabal
 ---
 - launchApp: {clearState: true}
-- extendedWaitUntil: {visible: "Sacar este molde|Get this pattern", timeout: 60000}
+- extendedWaitUntil: {visible: "Saltar|Skip", timeout: 60000}
+- takeScreenshot: 0-intro
+- tapOn: "Saltar|Skip"
+- extendedWaitUntil: {visible: "Sacar este molde|Get this pattern", timeout: 15000}
 - tapOn: "Ajustes|Settings"
 - tapOn: "Español"
 - tapOn: "Listo"

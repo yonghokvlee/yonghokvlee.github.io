@@ -145,6 +145,25 @@ function completar() {
   const b = [...document.querySelectorAll('.prendas button')].find(x => !muestra[x.dataset.v]); if (!b) return;
   setTimeout(() => { if (b.isConnected) { mini(b.dataset.v); b.querySelector('svg').outerHTML = muestra[b.dataset.v]; completar(); } }, 16);
 }
+// Solo la primera vez: qué es la app y cómo se usa, en tres dibujos
+let intro = G.visto || G.moldes.length ? -1 : 0;
+const dibIntro = [
+  () => `<div class="mide">${figura('pecho', 'nino', 'vestido')}<b>${med(61)}</b></div>`,
+  () => { // una pieza de verdad repartida en hojas que se juntan
+    const p = prendaHeroe(), r = crear(p.prenda, p.m, p.o, p, 10), q = r.piezas.find(x => x.id === 'delantero'), c = q.caja, W = 216, H = 279, mx = (c.x0 + c.x1) / 2, my = (c.y0 + c.y1) / 2, d = a => 'M' + a.map(z => z.map(n => n.toFixed(0)).join(' ')).join('L') + 'Z', k = Math.min(1.7 * W / (c.x1 - c.x0), 1.75 * H / (c.y1 - c.y0));
+    const pieza = `<g transform="scale(${k.toFixed(2)}) translate(${-mx} ${-my})"><path class="corta" d="${d(q.corte)}"/><path class="cose" d="${d(q.costura)}"/></g>`;
+    return `<svg class="hojas" viewBox="-290 -350 580 700" aria-hidden="true">${[[-1, -1], [0, -1], [-1, 0], [0, 0]].map(([x, y], i) => `<g class="hj" style="--x:${x ? -50 : 50}px;--y:${y ? -50 : 50}px;--g:${[-7, 5, 6, -8][i]}deg"><clipPath id="hj${i}"><rect x="${x * W}" y="${y * H}" width="${W}" height="${H}"/></clipPath><rect class="pl" x="${x * W}" y="${y * H}" width="${W}" height="${H}"/><g clip-path="url(#hj${i})">${pieza}</g></g>`).join('')}<path class="cinta-pega" d="M0 -190v70M0 110v70M-150 0h70M80 0h70"/></svg>`;
+  },
+  () => grande(prendaHeroe()),
+];
+function verIntro() {
+  app.className = 'intro';
+  app.innerHTML = `<div class="heroe"><header class="portada"><h1>Molde Cabal</h1>${intro < 2 ? `<button class="lk" data-a="introFin">${t('saltar')}</button>` : ''}</header>
+  ${intro ? '' : `<nav class="idiomas" aria-label="${t('idioma')}">${IDIOMAS.map(x => `<button data-a="idiomaYa" data-v="${x}" lang="${x}" aria-pressed="${x === idioma()}">${NOMID[x]}</button>`).join('')}</nav>`}
+  <div class="dib">${dibIntro[intro]()}</div><p class="lema">${t(intro ? 'in' + intro : 'lema')}</p><p class="lema2">${t(`in${intro}b`)}</p></div>
+  <div class="sigue"><p class="van" role="img" aria-label="${intro + 1} / 3">${[0, 1, 2].map(i => `<i${i <= intro ? ' class="ya"' : ''}></i>`).join('')}</p><button class="pri" data-a="${intro < 2 ? 'introSig' : 'introFin'}">${t(intro < 2 ? 'seguir' : 'empezar')}</button></div>`;
+  if (intro === 2) armar($('.dib .viva'));
+}
 function inicio() {
   const g = G.moldes, u = g[0], p = u || prendaHeroe();
   app.className = 'inicio';
@@ -286,7 +305,7 @@ function hojaFin() {
 async function reducir(f, n) { const b = await createImageBitmap(f), l = Math.min(b.width, b.height), c = document.createElement('canvas'); c.width = c.height = n; c.getContext('2d').drawImage(b, (b.width - l) / 2, (b.height - l) / 2, l, l, 0, 0, n, n); return c.toDataURL('image/jpeg', 0.72); }
 document.addEventListener('change', async e => { const k = e.target.dataset?.foto, f = e.target.files?.[0]; if (!f || !P) return; try { const u = await reducir(f, k === 'fin' ? 480 : 360); if (k === 'tela') { P.foto = u; P.molde = false; recalcular(); prenda(); } else { P.fotoFin = u; recalcular(); hojaFin(); } } catch { decir(t('noFoto')); } });
 let tAv; function decir(s, deshacer) { const a = $('#aviso'); a.innerHTML = `<span>${esc(s)}</span>${deshacer ? `<button data-a="deshacer">${t('deshacer')}</button>` : ''}`; a.className = 'ab'; clearTimeout(tAv); tAv = setTimeout(() => { a.className = ''; }, deshacer ? 6000 : 2600); }
-function hojaAjustes() { abrirHoja(`<h2>${t('idioma')}</h2>${chips('idioma', IDIOMAS, idioma(), x => NOMID[x])}<h2>${t('unidad')}</h2>${chips('unidad', ['cm', 'in'], G.un, x => t(x))}<h2>${t('papel')}</h2>${chips('papel', ['carta', 'a4', 'oficio'], G.papel, x => t(x))}<div class="pie"><button class="lk" data-a="privacidad">${t('privacidad')}</button><button class="lk" data-a="creditos">${t('creditos')}</button></div><button class="pri" data-a="cerrar">${t('listo')}</button>`); }
+function hojaAjustes() { abrirHoja(`<h2>${t('idioma')}</h2>${chips('idioma', IDIOMAS, idioma(), x => NOMID[x])}<h2>${t('unidad')}</h2>${chips('unidad', ['cm', 'in'], G.un, x => t(x))}<h2>${t('papel')}</h2>${chips('papel', ['carta', 'a4', 'oficio'], G.papel, x => t(x))}<div class="pie"><button class="lk" data-a="verIntro">${t('comoFunciona')}</button><button class="lk" data-a="privacidad">${t('privacidad')}</button><button class="lk" data-a="creditos">${t('creditos')}</button></div><button class="pri" data-a="cerrar">${t('listo')}</button>`); }
 const MIT = 'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.';
 // Proyectos ajenos: qué, nombre, licencia y dirección (sin enlace: la app no usa internet)
 const CREDITOS = [['crIconos', 'Phosphor Icons', 'MIT, © 2023 Phosphor Icons', 'github.com/phosphor-icons/core'], ['crLetra', 'Barlow', 'SIL OFL 1.1, © The Barlow Project Authors', 'github.com/jpt/barlow'], ['crTelas', 'Textures.js', 'MIT, © Riccardo Scalco', 'github.com/riccardoscalco/textures'], ['crMoldes', 'FreeSewing', 'MIT, © Joost De Cock', 'codeberg.org/freesewing/freesewing']];
@@ -295,10 +314,13 @@ function hojaCreditos() { abrirHoja(`<h2>${t('creditos')}</h2><p>${t('creditosNo
 
 let borrado = null;
 const PANT = { prenda, medidas, salida, impresion, trazo, pasos: verPasos };
-function pintar() { alMover = {}; if (!P) inicio(); else PANT[P.pant](); document.documentElement.lang = idioma(); }
+function pintar() { alMover = {}; if (intro >= 0) verIntro(); else if (!P) inicio(); else PANT[P.pant](); document.documentElement.lang = idioma(); }
 const ir = p => { P.pant = p; pintar(); scrollTo(0, 0); history.pushState({ p }, ''); };
-function atras() { if (saltar) { saltar--; return; } if (hoja.className) return cerrarHoja(true); if (!P) return; const de = P.pant; if (de === 'impresion' && P.paso === 2) { P.paso = 1; impresion(); history.pushState({ p: de }, ''); return; } P.medir = false; if (de === 'prenda') P = null; else if (de === 'medidas') P.pant = 'prenda'; else if (de === 'salida' || quePedir()) P.pant = 'medidas'; else P.pant = 'salida'; pintar(); scrollTo(0, 0); }
+function atras() { if (saltar) { saltar--; return; } if (hoja.className) return cerrarHoja(true); if (intro > 0) { intro--; return pintar(); } if (!P) return; const de = P.pant; if (de === 'impresion' && P.paso === 2) { P.paso = 1; impresion(); history.pushState({ p: de }, ''); return; } P.medir = false; if (de === 'prenda') P = null; else if (de === 'medidas') P.pant = 'prenda'; else if (de === 'salida' || quePedir()) P.pant = 'medidas'; else P.pant = 'salida'; pintar(); scrollTo(0, 0); }
 const acc = {
+  introSig: () => { intro++; pintar(); scrollTo(0, 0); history.pushState({ intro }, ''); },
+  introFin: () => { const n = intro; intro = -1; heroe.visto = true; G.visto = 1; guardarG(); if (n) { saltar++; history.go(-n); } pintar(); scrollTo(0, 0); },
+  verIntro: () => { cerrarHoja(); intro = 0; pintar(); scrollTo(0, 0); },
   otraTela: () => { heroe.tela = (heroe.tela + 1) % HEROE.length; $('.escena').innerHTML = grande(prendaHeroe()); armar($('.escena .viva')); },
   hacer: () => { G.ult = { tipo: 'nino', v: heroe.v }; abrir('vestido'); P.o.mangas = 'corta'; P.tela = { ...HEROE[heroe.tela] }; P.colores = true; recalcular(); pintar(); scrollTo(0, 0); },
   prenda: v => { abrir(v); scrollTo(0, 0); }, abrirG: v => { const g = G.moldes.find(x => x.id === v); abrir(g.prenda, g); scrollTo(0, 0); }, atras: () => history.back(), cerrar: () => cerrarHoja(), ajustes: hojaAjustes, creditos: hojaCreditos, privacidad: hojaPrivacidad,
