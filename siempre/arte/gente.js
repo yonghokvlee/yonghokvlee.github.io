@@ -90,6 +90,14 @@ export const VECINOS = {
   abuelo: { p: 'a', c: ['#a9763f', { cuello: '#7b5129', botones: '#f5e5c8' }], pelo: ['calvo', '#f3efe8'], ex: [['lentes', '#4a4036'], ['barba', '#f3efe8']] },
   nina: { p: 'd', c: ['#49b9e6', { rayas: [[-0.2, '#ffffff'], [0.05, '#ffffff']] }], pelo: ['colochos', '#1c1311'], ex: [['diadema', '#ffcf3f']] },
   profe: { p: 'c', c: ['#ffffff', { rayas: [[-0.1, '#2aa36b', 0.06]], cuello: '#2aa36b' }], pelo: ['corto', '#3b2b25'], ex: [['visera', '#2aa36b'], ['barba', '#3b2b25']] },
+  paco: { p: 'a', c: ['#ffffff', { delantal: '#7fb7e6' }], pelo: ['corto', '#8a8178'], ex: [['panuelo', '#ffffff'], ['bigote', '#8a8178']] },
+  chusita: { p: 'c', c: ['#5b7fe8', { cuello: '#fff4e0', botones: '#fff4e0' }], pelo: ['chongo', '#f3efe8'], ex: [['lentes', '#c23b6b'], ['flor', '#ffd23f']] },
+  rolo: { p: 'd', c: ['#ffd23f', { cuello: '#2b2b33', botones: '#2b2b33' }], pelo: ['corto', '#1c1311'], ex: [['gorra', '#2b2b33', '#ffd23f']] },
+  walter: { p: 'b', c: ['#2c3a57', { rayas: [[-0.1, '#f7d23c', 0.05], [-0.35, '#e8ecee', 0.03]] }], pelo: ['corto', '#231815'], ex: [['constructor', '#e8392c'], ['bigote', '#231815']] },
+  pili: { p: 'c', c: ['#7bc043', { rayas: [[-0.05, '#ffffff', 0.05]], cuello: '#ffffff' }], pelo: ['trenzas', '#2b1a14'], ex: [] },
+  iris: { p: 'b', c: ['#f2884b', { overol: '#3aa6a0' }], pelo: ['largo', '#d2452d'], ex: [['aretes', '#3aa6a0']] },
+  gladis: { p: 'd', c: ['#58c1c9', { cuello: '#ffffff' }], pelo: ['raya', '#1c1311'], ex: [['diadema', '#ffffff'], ['aretes', '#ffffff']] },
+  nacho: { p: 'a', c: ['#a33b52', { botones: '#f2c14e', cuello: '#2b2b33' }], pelo: ['largo', '#2a1d18'], ex: [['sombrero', '#2b2b33', '#f2c14e'], ['barba', '#2a1d18']] },
 };
 export function vecino(id, expr = 'normal') {
   const d = VECINOS[id], piel = PIEL[d.p];

@@ -91,3 +91,4 @@ export function arco() { // calle con arco amarillo
     casa(-3.9, 3.3, 2.75, '#c9442f', -2.3, { zoc: B, teja: 1, puertas: [[0.75, '#5a3a24', 0.8]], ventanas: [[-0.5, 1.5]] }), casa(3.9, 3.3, 2.75, '#3f7fc0', -2.3, { zoc: B, teja: 1, puertas: [[-0.75, '#5a3a24', 0.8]], ventanas: [[0.45, 1.5]] }),
     piso('#cdbba6', ['#bfae98', '#b5a48f', '#c8b7a1']), arbusto(-2.3, 2.5, -1.4, 0.55), arbusto(2.5, 2.4, -1.4, 0.5, '#f0a02c'));
 }
+export const toldo = (a, b) => { const n = 16, w = 4.7 / n, h = []; for (let i = 0; i < n; i++) { const x = -2.35 + w * (i + 0.5), c = i % 2 ? a : b; h.push(malla(G.caja(w, 0.62, 0.05, 0.004), pintura(c), [x, 1.98, 0], [-0.35, 0, 0]), malla(G.cil(w / 2, w / 2, 0.05), pintura(c), [x, 1.62, 0.12], [Math.PI / 2, 0, 0]), malla(G.caja(w, 0.12, 0.05, 0.004), pintura(c), [x, 1.68, 0.12])); } return grupo(h); };
