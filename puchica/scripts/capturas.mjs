@@ -8,7 +8,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 mkdirSync('store/capturas', { recursive: true }); mkdirSync('store/play', { recursive: true });
 const srv = await servir('dist'), nav = await chromium.launch();
 const nombres = ['Abuelita', 'Tío Beto', 'Lupita', 'Diego', 'Mamá'];
-const base = { jugadores: nombres, puntos: [6, 2, 4, 3, 1], catsImpostor: ['navidad'], catsFrente: ['mimica'] };
+const base = { probado: true, sabe: ['impostor', 'frente', 'trivia'], jugadores: nombres, puntos: [6, 2, 4, 3, 1], catsImpostor: ['navidad'], catsFrente: ['mimica'] };
 const abrir = async () => {
   const c = await nav.newContext({ locale: 'es-GT', viewport: { width: 380, height: 700 }, deviceScaleFactor: 3 });
   await c.addInitScript((d) => localStorage.setItem('puchica:v1', JSON.stringify(d)), base);

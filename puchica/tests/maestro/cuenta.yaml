@@ -1,0 +1,3 @@
+appId: com.yonghokvlee.puchica
+---
+- extendedWaitUntil: { visible: { id: "cabal" }, timeout: 20000 }

@@ -65,12 +65,12 @@ export function Inicio({ ir, datos, cambiarSonido, cambiarIdioma }: { ir: (r: De
       <T accessibilityRole="header" style={{ fontFamily: F.grande, fontSize: Math.min(54, width * 0.135), lineHeight: Math.min(70, width * 0.175), color: C.rojo, marginTop: -14 }}>¡Púchica!</T>
       {bajo ? null : <T style={{ fontFamily: F.medio, fontSize: 19, color: C.tinta }}>{tr('Subite, que ya nos vamos')}</T>}
       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginTop: 8, width: '100%', maxWidth: 500 }}>
-        <Placa testID="reto" t={hecho ? tr('Reto cumplido') : tr('Reto de hoy')} d={racha ? tr('Racha: {n}', { n: racha }) : tr('El mismo para todos')} onPress={() => { sonar('tic'); ir('reto'); }} />
+        <Placa testID="reto" t={hecho ? tr('Reto cumplido') : tr('Reto de hoy')} d={hecho ? tr('{a} de {b}', { a: [...datos.retoRes].filter((c) => c === '1').length, b: POR_DIA }) : tr('5 preguntas')} onPress={() => { sonar('tic'); ir('reto'); }} />
         <Placa testID="calcomanias" t={tr('Calcomanías')} d={tr('{a} de {b}', { a: ganadas(datos).length, b: CALCOMANIAS.length })} onPress={() => { sonar('tic'); ir('calcomanias'); }} />
       </View>
       <View testID="ruta-diaria" style={{ paddingHorizontal: 18, marginTop: 8, width: '100%', maxWidth: 500, gap: 3 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-          <T style={kmT}>{kmHoy >= KM_META ? tr('¡Ruta de hoy cumplida!') : tr('Ruta de hoy: {a} de {b} km', { a: kmHoy, b: KM_META })}</T><T style={kmT}>{tr(NIVELES[nv].t)}</T>
+          <T style={kmT}>{kmHoy >= KM_META ? tr('¡Ruta de hoy cumplida!') : !kmHoy ? tr('Jugá para avanzar: {b} km hoy', { b: KM_META }) : tr('Ruta de hoy: {a} de {b} km', { a: kmHoy, b: KM_META })}</T><T testID="racha-inicio" style={{ ...kmT, fontFamily: F.fuerte }}>{racha ? tr('Racha: {n}', { n: racha }) : tr(NIVELES[nv].t)}</T>
         </View>
         <Barra parte={kmHoy / KM_META} fondo={C.crema} alto={8} />
       </View>
@@ -80,11 +80,11 @@ export function Inicio({ ir, datos, cambiarSonido, cambiarIdioma }: { ir: (r: De
           return <Pressable key={r} accessibilityRole="button" accessibilityLabel={`${tr(d.nombre)}. ${tr(d.lema)}`} testID={`ruta-${r}`} onPress={() => subir(r, i)}>
             <Animated.View style={{ transform: [{ translateX: x[i] }] }}>
               <Camioneta color={d.color} ancho={ancho} />
-              <View style={{ position: 'absolute', left: 101 * k, width: 165 * k, top: 80 * k, height: 30 * k, justifyContent: 'center' }}>
+              <View style={{ position: 'absolute', left: 101 * k, width: 165 * k, top: 80 * k, height: 30 * k, justifyContent: 'center' }} testID="rotulo">
                 <T numberOfLines={1} style={{ fontFamily: F.grande, fontSize: 15 * k, lineHeight: 26 * k, color: C.blanco, textAlign: 'center' }}>{tr(d.nombre)}</T>
               </View>
             </Animated.View>
-            <T style={{ fontFamily: F.medio, fontSize: 16, lineHeight: 20, textAlign: 'center', color: C.tinta }}>{tr(d.lema)}</T>
+            <T style={{ fontSize: 17, lineHeight: 21, textAlign: 'center' }}><T style={{ fontFamily: F.fuerte, fontSize: 17, lineHeight: 21 }}>{`${tr(d.nombre)}  `}</T>{tr(d.lema)}</T>
           </Pressable>;
         })}
       </View>
@@ -95,8 +95,8 @@ function Placa({ t, d, onPress, testID }: { t: string; d: string; onPress: () =>
   return <Pressable accessibilityRole="button" accessibilityLabel={`${t}. ${d}`} testID={testID} onPress={onPress}
     style={({ pressed }) => ({ flex: 1, minHeight: 58, borderRadius: 12, backgroundColor: C.letrero, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 6, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
     <T style={{ fontFamily: F.grande, fontSize: 16, lineHeight: 23, color: C.sol, textAlign: 'center' }}>{t}</T>
-    <T style={{ fontFamily: F.medio, fontSize: 15, lineHeight: 20, color: C.blanco, textAlign: 'center' }}>{d}</T>
+    <T style={{ fontFamily: F.medio, fontSize: 16, lineHeight: 21, color: C.blanco, textAlign: 'center' }}>{d}</T>
   </Pressable>;
 }
-const kmT = { fontFamily: F.medio, fontSize: 15, lineHeight: 20, color: C.tinta } as const;
+const kmT = { fontFamily: F.medio, fontSize: 16, lineHeight: 21, color: C.tinta } as const;
 const ico = { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' } as const;

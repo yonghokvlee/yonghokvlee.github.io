@@ -2,26 +2,26 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as StoreReview from 'expo-store-review';
-import { useEffect, useState } from 'react';
-import { BackHandler, Platform, Pressable, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { BackHandler, Platform, View } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 import { programarAvisos } from './src/avisos';
 import { useDatos } from './src/guardado';
-import { ponerIdioma, tr } from './src/idioma';
-import { numeroDe, POR_DIA } from './src/logic/reto';
-import { sumarKm, type Juego } from './src/logic/ruta';
-import { CALCOMANIAS, ganadas } from './src/logic/calcomanias';
-import { Calco } from './src/Calco';
+import { ponerIdioma } from './src/idioma';
+import { numeroDe, POR_DIA, seguirRacha } from './src/logic/reto';
+import { KM_META, nivel, sumarKm, type Juego } from './src/logic/ruta';
+import { ganadas } from './src/logic/calcomanias';
 import { Ayuda } from './src/screens/Ayuda';
 import { Calcomanias } from './src/screens/Calcomanias';
+import { Fiesta, type Festejo } from './src/screens/Fiesta';
 import { Frente } from './src/screens/Frente';
 import { Impostor } from './src/screens/Impostor';
 import { Inicio, type Destino } from './src/screens/Inicio';
+import { Prueba } from './src/screens/Prueba';
 import { Reto } from './src/screens/Reto';
 import { Trivia } from './src/screens/Trivia';
-import { activarSonido, sonar } from './src/sonido';
-import { C, F } from './src/tema';
-import { T } from './src/ui';
+import { activarSonido } from './src/sonido';
+import { C } from './src/tema';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -35,24 +35,13 @@ export default function App() {
   const { datos, cambiar } = useDatos();
   if (datos) ponerIdioma(datos.idioma);
   const [donde, setDonde] = useState<Destino | 'inicio'>('inicio');
-  const [nueva, setNueva] = useState<string | null>(null);
+  // Logros por enseñar, y lo que sigue cuando se terminen de ver.
+  const logros = useRef<Festejo[]>([]);
+  const [fiesta, setFiesta] = useState<{ cola: Festejo[]; luego: () => void } | null>(null);
   const listo = (letras || !!error) && !!datos;
   const inicio = () => setDonde('inicio');
 
   useEffect(() => { if (listo) SplashScreen.hideAsync().catch(() => {}); }, [listo]);
-  // Avisa una sola vez por calcomanía; si caen varias juntas, salen en fila.
-  useEffect(() => {
-    if (!datos || nueva) return;
-    const c = ganadas(datos).find((x) => !datos.calcomanias.includes(x.id));
-    if (!c) return;
-    const t = setTimeout(() => { sonar('cabal'); setNueva(c.id); cambiar({ calcomanias: [...datos.calcomanias, c.id] }); }, 700);
-    return () => clearTimeout(t);
-  }, [datos, nueva]);
-  useEffect(() => {
-    if (!nueva) return;
-    const t = setTimeout(() => setNueva(null), 3200);
-    return () => clearTimeout(t);
-  }, [nueva]);
   useEffect(() => { activarSonido(datos?.sonido ?? true); }, [datos?.sonido]);
   useEffect(() => {
     const s = BackHandler.addEventListener('hardwareBackPress', () => { if (donde === 'inicio') return false; inicio(); return true; });
@@ -64,27 +53,39 @@ export default function App() {
   useEffect(() => { if (datos) programarAvisos(datos.avisos, retoHecho); }, [!datos, datos?.avisos, datos?.idioma, retoHecho]);
 
   if (!listo || !datos) return <View style={{ flex: 1, backgroundColor: C.sol }} />;
-  // Después de la tercera partida terminada se pide reseña una vez, con el diálogo oficial del sistema.
+  // Después de la tercera partida de verdad (la prueba cuenta como una) se pide reseña una vez, con el diálogo oficial del sistema.
   const terminada = (juego: Juego) => {
-    const partidas = datos.partidas + 1;
-    cambiar({ partidas, ...sumarKm(datos, juego, numeroDe(new Date())) });
-    if (partidas === 3 && Platform.OS !== 'web') setTimeout(() => { StoreReview.requestReview().catch(() => {}); }, 1500);
+    const partidas = datos.partidas + 1, hoy = numeroDe(new Date()), ruta = sumarKm(datos, juego, hoy), racha = seguirRacha(datos.racha, datos.rachaUltimo, hoy);
+    if (hoy > datos.rachaUltimo) logros.current.push('racha');
+    if (ruta.kmHoy >= KM_META && (datos.kmDia !== hoy || datos.kmHoy < KM_META)) logros.current.push('ruta');
+    if (nivel(ruta.km) > nivel(datos.km)) logros.current.push('nivel');
+    cambiar({ partidas, sabe: [...new Set([...datos.sabe, juego])], ...ruta, racha, rachaUltimo: Math.max(hoy, datos.rachaUltimo), rachaMax: Math.max(racha, datos.rachaMax) });
+    if (partidas === 4 && Platform.OS !== 'web') setTimeout(() => { StoreReview.requestReview().catch(() => {}); }, 1500);
   };
-  const p = { datos, cambiar, salir: inicio, terminada };
+  /** Al salir de un resultado: primero los logros, dos como mucho, y luego lo que se pidió. Los demás esperan a la próxima. */
+  const festejar = (luego: () => void) => {
+    const cola = [...logros.current, ...ganadas(datos).filter((c) => !datos.calcomanias.includes(c.id)).map((c): Festejo => `calco-${c.id}`)].slice(0, 2);
+    if (!cola.length) return luego();
+    logros.current = logros.current.filter((l) => !cola.includes(l));
+    cambiar({ calcomanias: [...datos.calcomanias, ...cola.filter((l) => l.startsWith('calco-')).map((l) => l.slice(6))] });
+    setFiesta({ cola, luego });
+  };
+  const siguiente = () => {
+    if (!fiesta) return;
+    if (fiesta.cola.length > 1) return setFiesta({ ...fiesta, cola: fiesta.cola.slice(1) });
+    setFiesta(null); fiesta.luego();
+  };
+  const p = { festejar, datos, cambiar, salir: inicio, terminada };
+  const probando = !datos.probado;
   return <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-    <StatusBar style={donde === 'inicio' ? 'dark' : 'light'} />
-    {donde === 'inicio' ? <Inicio ir={setDonde} datos={datos} cambiarSonido={() => cambiar({ sonido: !datos.sonido })} cambiarIdioma={() => cambiar({ idioma: datos.idioma === 'es' ? 'en' : 'es' })} />
+    <StatusBar style={donde === 'inicio' && !probando ? 'dark' : 'light'} />
+    {probando ? <Prueba datos={datos} cambiar={cambiar} ir={setDonde} />
+      : donde === 'inicio' ? <Inicio ir={setDonde} datos={datos} cambiarSonido={() => cambiar({ sonido: !datos.sonido })} cambiarIdioma={() => cambiar({ idioma: datos.idioma === 'es' ? 'en' : 'es' })} />
       : donde === 'ayuda' ? <Ayuda salir={inicio} avisos={datos.avisos} quitarAvisos={() => cambiar({ avisos: false })} />
       : donde === 'reto' ? <Reto {...p} />
       : donde === 'calcomanias' ? <Calcomanias datos={datos} salir={inicio} />
       : donde === 'impostor' ? <Impostor {...p} />
       : donde === 'frente' ? <Frente {...p} /> : <Trivia {...p} />}
-    {nueva ? <View pointerEvents="box-none" style={{ position: 'absolute', top: (initialWindowMetrics?.insets.top ?? 0) + 8, left: 12, right: 12, alignItems: 'center' }}>
-      <Pressable testID="aviso-calco" accessibilityRole="button" accessibilityLabel={tr('Cerrar aviso de calcomanía nueva')} onPress={() => setNueva(null)}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.crema, borderRadius: 18, borderWidth: 3, borderColor: C.letrero, paddingVertical: 8, paddingHorizontal: 14, maxWidth: 420 }}>
-        <Calco id={nueva} lado={56} ganada />
-        <View style={{ flexShrink: 1 }}><T style={{ fontSize: 16, lineHeight: 21 }}>{tr('¡Calcomanía nueva!')}</T><T style={{ fontFamily: F.grande, fontSize: 19, lineHeight: 27 }}>{tr(CALCOMANIAS.find((c) => c.id === nueva)?.nombre ?? '')}</T></View>
-      </Pressable>
-    </View> : null}
+    {fiesta ? <Fiesta key={fiesta.cola[0]} que={fiesta.cola[0]} datos={datos} seguir={siguiente} /> : null}
   </SafeAreaProvider>;
 }

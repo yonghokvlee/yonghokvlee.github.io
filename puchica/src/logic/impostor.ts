@@ -24,11 +24,11 @@ export function ganadores(pts: readonly number[]): number[] {
   return m >= META ? pts.flatMap((p, i) => (p === m ? [i] : [])) : [];
 }
 
-export type Evento = { id: string; t: string; d: string; factor?: number; segundos?: number };
+export type Evento = { id: string; t: string; d: string; factor?: number; segundos?: number; muda?: boolean };
 export const EVENTOS: Evento[] = [
   { id: 'doble', t: 'Puntos dobles', d: 'En esta ronda todo vale el doble.', factor: 2 },
   { id: 'relampago', t: 'Ronda relámpago', d: 'Solo tienen un minuto para hablar.', segundos: 60 },
-  { id: 'mimica', t: 'Ronda muda', d: 'Las pistas se dan con gestos, sin hablar.' },
+  { id: 'mimica', t: 'Ronda muda', d: 'Las pistas se dan con gestos, sin hablar.', muda: true },
   { id: 'cantada', t: 'Ronda cantada', d: 'Las pistas se dicen cantando.' },
   { id: 'susurro', t: 'Ronda de chisme', d: 'Las pistas se dicen como contando un chisme.' },
 ];

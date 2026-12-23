@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { CATEGORIAS } from '../data/palabras';
-import type { Cambiar, Datos } from '../guardado';
+import { INICIAL, type Cambiar, type Datos } from '../guardado';
 import { ganadores, MAX_JUGADORES, META, MIN_JUGADORES, maxImpostores, puntos, repartir, sortearEvento, type Evento, type Final } from '../logic/impostor';
 import { sacar } from '../logic/mazo';
 import { Avance } from '../Avance';
@@ -9,7 +9,7 @@ import { glosa, tr } from '../idioma';
 import type { Juego } from '../logic/ruta';
 import { sonar } from '../sonido';
 import { C, F, RUTAS } from '../tema';
-import { Boton, Categorias, e, Ficha, Letrero, Pantalla, T, Titulo } from '../ui';
+import { Boton, Categorias, e, Ficha, Letrero, Opciones, Pantalla, Reglas, T, Titulo, useAtras } from '../ui';
 
 type Ronda = { palabra: string; cat: string; impostores: number[]; empieza: number; evento: Evento | null };
 type Fase = { f: 'mesa' } | { f: 'ver'; i: number } | { f: 'hablar' } | { f: 'votar' } | { f: 'adivina'; j: number } | { f: 'fin'; final: Final };
@@ -18,13 +18,14 @@ const DISCUSION = 180;
 /** Los nombres de fábrica se guardan en español y se enseñan en el idioma elegido. */
 const mostrar = (n: string) => n.replace(/^Jugador (\d+)$/, (_, k) => tr('Jugador {n}', { n: k }));
 
-export function Impostor({ datos, cambiar, salir, terminada }: { datos: Datos; cambiar: Cambiar; salir: () => void; terminada: (j: Juego) => void }) {
+export function Impostor({ datos, cambiar, salir, terminada, festejar }: { datos: Datos; cambiar: Cambiar; salir: () => void; terminada: (j: Juego) => void; festejar: (luego: () => void) => void }) {
   const [fase, setFase] = useState<Fase>({ f: 'mesa' });
   const [ronda, setRonda] = useState<Ronda | null>(null);
   const [jugadas, setJugadas] = useState(0);
   const crudos = datos.jugadores.map((n, i) => n.trim() || `Jugador ${i + 1}`), nombres = crudos.map(mostrar);
   // Rondas que lleva cada quien sin ser impostor, para que a nadie lo dejen fuera toda la noche.
   const espera = useRef<Record<string, number>>({});
+  const reloj = useRef(0); // a qué hora se acaba la plática; sigue corriendo aunque vuelvan de votar
   const n = nombres.length;
   const nImp = Math.min(datos.impostores, maxImpostores(n));
 
@@ -53,17 +54,24 @@ export function Impostor({ datos, cambiar, salir, terminada }: { datos: Datos; c
     setFase({ f: 'fin', final });
   };
   const aMesa = () => { setRonda(null); setFase({ f: 'mesa' }); };
+  const [saliendo, setSaliendo] = useState(false);
+  const preguntar = () => setSaliendo(true);
+  useAtras(!!ronda, () => (fase.f === 'fin' ? festejar(aMesa) : fase.f === 'votar' ? setFase({ f: 'hablar' }) : setSaliendo(!saliendo)));
 
   if (fase.f === 'mesa' || !ronda) return <Mesa datos={datos} cambiar={cambiar} salir={salir} arrancar={arrancar} nImp={nImp} />;
-  if (fase.f === 'ver') return <Ver key={fase.i} nombre={nombres[fase.i]} ronda={ronda} soyImpostor={ronda.impostores.includes(fase.i)} pista={datos.pista} ultimo={fase.i === n - 1} salir={aMesa}
-    seguir={() => setFase(fase.i === n - 1 ? { f: 'hablar' } : { f: 'ver', i: fase.i + 1 })} />;
-  if (fase.f === 'hablar') return <Hablar evento={ronda.evento} empieza={nombres[ronda.empieza]} salir={aMesa} seguir={() => setFase({ f: 'votar' })} />;
-  if (fase.f === 'votar') return <Pantalla color={COLOR} titulo={tr('A votar')} salir={aMesa}>
-    <T style={{ color: C.blanco, fontSize: 20, lineHeight: 28, textAlign: 'center', marginVertical: 14 }}>{tr('A la cuenta de tres, todos señalan. ¿A quién acusó la mayoría?')}</T>
-    <View style={{ gap: 10 }}>{nombres.map((x, i) => <Boton key={i} tono="crema" texto={x} testID={`voto-${i}`}
-      onPress={() => (ronda.impostores.includes(i) ? (sonar('cabal'), setFase({ f: 'adivina', j: i })) : terminar('escapo'))} />)}</View>
+  if (saliendo) return <Pantalla color={COLOR} centrado pie={<><Boton texto={tr('Seguir jugando')} testID="seguir" onPress={() => setSaliendo(false)} /><Boton tono="borde" texto={tr('Dejar la ronda')} testID="dejar" onPress={() => { setSaliendo(false); aMesa(); }} /></>}>
+    <T style={{ color: C.blanco, fontFamily: F.grande, fontSize: 28, lineHeight: 40, textAlign: 'center' }}>{tr('¿Dejan esta ronda?')}</T>
+    <T style={{ color: C.blanco, fontSize: 20, lineHeight: 28, textAlign: 'center', marginTop: 12 }}>{tr('Los puntos se quedan, pero la palabra se pierde.')}</T>
   </Pantalla>;
-  if (fase.f === 'adivina') return <Pantalla color={COLOR} titulo={tr('¡Lo agarraron!')} salir={aMesa} centrado
+  if (fase.f === 'ver') return <Ver key={fase.i} nombre={nombres[fase.i]} ronda={ronda} soyImpostor={ronda.impostores.includes(fase.i)} pista={datos.pista} ultimo={fase.i === n - 1} salir={preguntar}
+    seguir={() => {
+      if (fase.i < n - 1) return setFase({ f: 'ver', i: fase.i + 1 });
+      reloj.current = Date.now() + (ronda.evento?.segundos ?? DISCUSION) * 1000;
+      setFase({ f: 'hablar' });
+    }} />;
+  if (fase.f === 'hablar') return <Hablar fin={reloj.current} evento={ronda.evento} empieza={nombres[ronda.empieza]} salir={preguntar} seguir={() => setFase({ f: 'votar' })} />;
+  if (fase.f === 'votar') return <Votar nombres={nombres} salir={() => setFase({ f: 'hablar' })} elegir={(i) => (ronda.impostores.includes(i) ? (sonar('cabal'), setFase({ f: 'adivina', j: i })) : terminar('escapo'))} />;
+  if (fase.f === 'adivina') return <Pantalla color={COLOR} titulo={tr('¡Lo agarraron!')} salir={preguntar} centrado
     pie={<><Boton texto={tr('Sí, la adivinó')} testID="adivino-si" onPress={() => terminar('adivino')} /><Boton tono="borde" texto={tr('No le atinó')} testID="adivino-no" onPress={() => terminar('atrapado')} /></>}>
     <Letrero>{nombres[fase.j]}</Letrero>
     <T style={{ color: C.blanco, fontSize: 22, lineHeight: 31, textAlign: 'center', marginTop: 20 }}>{tr('es impostor. Le queda una oportunidad: que diga cuál cree que es la palabra secreta.')}</T>
@@ -73,8 +81,9 @@ export function Impostor({ datos, cambiar, salir, terminada }: { datos: Datos; c
   const orden = nombres.map((x, i) => ({ x, i, p: datos.puntos[i] ?? 0 })).sort((a, b) => b.p - a.p || a.i - b.i);
   const gana = ganadores(datos.puntos).map((i) => nombres[i]);
   const msg = { escapo: imps.length > 1 ? tr('Se escaparon') : tr('Se escapó'), adivino: tr('Lo agarraron, pero adivinó'), atrapado: tr('¡Lo agarraron!') }[fase.final];
-  return <Pantalla color={COLOR} titulo={msg} salir={aMesa}
-    pie={<><Boton texto={gana.length ? tr('¡Revancha!') : tr('Otra ronda')} testID="otra" onPress={arrancar} /><Boton tono="borde" texto={tr('Cambiar jugadores')} testID="a-mesa" onPress={aMesa} /></>}>
+  return <Pantalla color={COLOR} titulo={tr('Resultado')} salir={() => festejar(aMesa)}
+    pie={<><Boton texto={gana.length ? tr('¡Revancha!') : tr('Otra ronda')} testID="otra" onPress={() => festejar(arrancar)} /><Boton tono="borde" texto={tr('Cambiar jugadores')} testID="a-mesa" onPress={() => festejar(aMesa)} /></>}>
+    <T testID="desenlace" style={{ color: C.sol, fontFamily: F.grande, fontSize: 28, lineHeight: 40, textAlign: 'center', marginTop: 10 }}>{msg}</T>
     {gana.length ? <View testID="ganador" style={{ marginTop: 14 }}><T style={{ color: C.blanco, textAlign: 'center', fontSize: 20, lineHeight: 28 }}>{tr('Llegó a la terminal')}</T><Letrero>{gana.join(tr(' y '))}</Letrero></View> : null}
     <View style={[e.tarjeta, { marginTop: 14, alignItems: 'center' }]}>
       <T style={{ color: C.cafe }}>{tr('La palabra era')}</T>
@@ -83,6 +92,7 @@ export function Impostor({ datos, cambiar, salir, terminada }: { datos: Datos; c
       <T style={{ color: C.cafe, marginTop: 10 }}>{imps.length > 1 ? tr('Los impostores eran') : tr('El impostor era')}</T>
       <T style={{ fontFamily: F.fuerte, fontSize: 24, lineHeight: 32, color: C.rojo, textAlign: 'center' }}>{imps.join(tr(' y '))}</T>
     </View>
+    <T testID="porque" style={{ color: C.blanco, fontSize: 19, lineHeight: 26, textAlign: 'center', marginTop: 14 }}>{tr({ escapo: 'Acusaron a quien no era. Impostor: +{n}.', adivino: 'Adivinó la palabra. Impostor: +{n}.', atrapado: 'Todos menos el impostor: +{n}.' }[fase.final], { n: Math.max(...puntos(n, ronda.impostores, fase.final)) * (ronda.evento?.factor ?? 1) })}</T>
     <Titulo>{tr('Puntos (gana quien llegue a {n})', { n: META })}</Titulo>
     {orden.map((o) => <View key={o.i} testID="fila-puntos" style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.35)' }}>
       <T style={{ color: C.blanco, fontFamily: F.medio, fontSize: 20, flex: 1 }}>{o.x}</T><T style={{ color: C.blanco, fontFamily: F.grande, fontSize: 20 }}>{o.p}</T>
@@ -91,10 +101,24 @@ export function Impostor({ datos, cambiar, salir, terminada }: { datos: Datos; c
   </Pantalla>;
 }
 
+/** Se escoge y después se confirma: un toque de más no puede revelar la palabra. */
+function Votar({ nombres, elegir, salir }: { nombres: string[]; elegir: (i: number) => void; salir: () => void }) {
+  const [v, setV] = useState<number | null>(null);
+  return <Pantalla color={COLOR} titulo={tr('A votar')} salir={salir}
+    pie={<Boton texto={v === null ? tr('Toquen un nombre') : tr('Acusar a {n}', { n: nombres[v] })} testID="acusar" disabled={v === null} onPress={() => v !== null && elegir(v)} />}>
+    <T style={{ color: C.blanco, fontSize: 20, lineHeight: 28, textAlign: 'center', marginTop: 14 }}>{tr('A la cuenta de tres, todos señalan. ¿A quién acusó la mayoría?')}</T>
+    <T style={{ color: C.blanco, fontSize: 18, textAlign: 'center', marginTop: 4, marginBottom: 14 }}>{tr('Si hay empate, vuelvan a señalar.')}</T>
+    <View style={{ gap: 10 }}>{nombres.map((x, i) => <Pressable key={i} accessibilityRole="button" accessibilityLabel={x} accessibilityState={{ selected: v === i }} testID={`voto-${i}`} onPress={() => setV(i)}
+      style={[e.boton, { backgroundColor: C.crema, borderWidth: 4, borderColor: v === i ? C.tinta : C.crema }]}><T style={e.botonT}>{x}</T></Pressable>)}</View>
+  </Pantalla>;
+}
+
 function Mesa({ datos, cambiar, salir, arrancar, nImp }: { datos: Datos; cambiar: Cambiar; salir: () => void; arrancar: () => void; nImp: number }) {
   const js = datos.jugadores;
+  const [borrar, setBorrar] = useState(false);
   const poner = (jugadores: string[], puntosN: number[]) => cambiar({ jugadores, puntos: puntosN });
   return <Pantalla color={COLOR} titulo={tr(RUTAS.impostor.nombre)} salir={salir} pie={<Boton texto={tr('¡Dale, dale!')} testID="arrancar" onPress={arrancar} />}>
+    <Reglas juego="impostor" sabe={datos.sabe} />
     <Titulo>{tr('¿Quiénes juegan?')}</Titulo>
     <View style={{ gap: 8 }}>
       {js.map((nombre, i) => <View key={i} style={{ flexDirection: 'row', gap: 8 }}>
@@ -112,13 +136,15 @@ function Mesa({ datos, cambiar, salir, arrancar, nImp }: { datos: Datos; cambiar
         poner([...js, `Jugador ${k}`], [...datos.puntos, 0]);
       }} /> : null}
     </View>
+    <Opciones elegidas={datos.catsImpostor} normales={INICIAL.catsImpostor} onCambio={(catsImpostor) => cambiar({ catsImpostor })}>
     <Titulo>{tr('¿De qué hablamos?')}</Titulo>
     <Categorias elegidas={datos.catsImpostor} onCambio={(catsImpostor) => cambiar({ catsImpostor })} />
     {maxImpostores(js.length) > 1 ? <><Titulo>{tr('¿Cuántos impostores?')}</Titulo><View style={e.filas}>
       {[1, 2].map((k) => <Ficha key={k} testID={`imp-${k}`} texto={k === 1 ? tr('Uno') : tr('Dos')} activa={nImp === k} onPress={() => cambiar({ impostores: k })} />)}</View></> : null}
     <Titulo>{tr('¿El impostor sabe el tema?')}</Titulo>
     <View style={e.filas}><Ficha testID="pista-si" texto={tr('Sí, dale pista')} activa={datos.pista} onPress={() => cambiar({ pista: true })} /><Ficha testID="pista-no" texto={tr('No, que sufra')} activa={!datos.pista} onPress={() => cambiar({ pista: false })} /></View>
-    {datos.puntos.some((p) => p > 0) ? <View style={{ marginTop: 20 }}><Boton tono="borde" texto={tr('Borrar puntos')} testID="borrar" onPress={() => cambiar({ puntos: js.map(() => 0) })} /></View> : null}
+    </Opciones>
+    {datos.puntos.some((p) => p > 0) ? <View style={{ marginTop: 20 }}><Boton tono="borde" texto={borrar ? tr('¿Seguro? Tocá otra vez') : tr('Borrar puntos')} testID="borrar" onPress={() => { if (borrar) cambiar({ puntos: js.map(() => 0) }); setBorrar(!borrar); }} /></View> : null}
   </Pantalla>;
 }
 
@@ -137,28 +163,28 @@ function Ver({ nombre, ronda, soyImpostor, pista, ultimo, seguir, salir }: { nom
           ? <><T style={{ fontFamily: F.grande, fontSize: 32, lineHeight: 42, color: C.rojo, textAlign: 'center' }}>{tr('Sos el impostor')}</T>
             <T style={{ textAlign: 'center', marginTop: 10, fontSize: 20, lineHeight: 28 }}>{pista ? tr('Tema: {t}. Hacete el loco y disimulá.', { t: tr(ronda.cat) }) : tr('Hacete el loco y disimulá.')}</T></>
           : <><T style={{ color: C.cafe }}>{tr(ronda.cat)}</T><T style={{ fontFamily: F.grande, fontSize: 32, lineHeight: 42, textAlign: 'center' }}>{ronda.palabra}</T>
-            {glosa(ronda.palabra) ? <T style={{ textAlign: 'center', marginTop: 6, fontSize: 20, lineHeight: 28 }}>{glosa(ronda.palabra)}</T> : null}</>}
+            {glosa(ronda.palabra) ? <T style={{ textAlign: 'center', marginTop: 6, fontSize: 20, lineHeight: 28 }}>{glosa(ronda.palabra)}</T> : null}
+            <T style={{ textAlign: 'center', marginTop: 12, color: C.cafe }}>{tr('A alguien no le salió. No la digás en voz alta.')}</T></>}
       </View> : <T style={{ color: C.sol, fontFamily: F.grande, fontSize: 23, lineHeight: 34, textAlign: 'center' }}>{tr('Mantené presionado\npara ver')}</T>}
     </Pressable>
     <T style={{ color: C.blanco, textAlign: 'center', marginTop: 14 }}>{tr('Al soltar, se esconde.')}</T>
   </Pantalla>;
 }
 
-function Hablar({ empieza, evento, seguir, salir }: { empieza: string; evento: Evento | null; seguir: () => void; salir: () => void }) {
-  const dura = evento?.segundos ?? DISCUSION;
-  const fin = useMemo(() => Date.now() + dura * 1000, [dura]);
-  const [s, setS] = useState(dura);
+function Hablar({ fin, empieza, evento, seguir, salir }: { fin: number; empieza: string; evento: Evento | null; seguir: () => void; salir: () => void }) {
+  const falta = () => Math.max(0, Math.ceil((fin - Date.now()) / 1000));
+  const [s, setS] = useState(falta);
   useEffect(() => {
-    const id = setInterval(() => setS(Math.max(0, Math.ceil((fin - Date.now()) / 1000))), 250);
+    const id = setInterval(() => setS(falta()), 250);
     return () => clearInterval(id);
   }, [fin]);
   useEffect(() => { if (s === 0) sonar('fin'); }, [s]);
-  return <Pantalla color={COLOR} titulo={tr('A hablar')} salir={salir} centrado pie={<Boton texto={tr('Ya, a votar')} testID="a-votar" onPress={seguir} />}>
+  return <Pantalla color={COLOR} titulo={evento?.muda ? tr('Sin hablar') : tr('A hablar')} salir={salir} centrado pie={<Boton texto={tr('Ya, a votar')} testID="a-votar" onPress={seguir} />}>
     {evento ? <View testID="evento" style={{ backgroundColor: C.sol, borderRadius: 16, padding: 14, marginBottom: 16 }}>
       <T style={{ fontFamily: F.grande, fontSize: 24, lineHeight: 34, textAlign: 'center' }}>{tr(evento.t)}</T><T style={{ fontSize: 19, textAlign: 'center' }}>{tr(evento.d)}</T></View> : null}
     <T style={{ color: C.blanco, fontSize: 22, textAlign: 'center' }}>{tr('Empieza')}</T>
     <T style={{ color: C.blanco, fontFamily: F.grande, fontSize: 32, lineHeight: 44, textAlign: 'center' }}>{empieza}</T>
     <T style={{ color: C.sol, fontFamily: F.grande, fontSize: 76, lineHeight: 104, textAlign: 'center', marginVertical: 12 }}>{`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`}</T>
-    <T style={{ color: C.blanco, fontSize: 20, lineHeight: 28, textAlign: 'center' }}>{tr('Cada quien dice una sola palabra que tenga que ver. Ni muy obvia, ni muy rara.')}</T>
+    <T style={{ color: C.blanco, fontSize: 20, lineHeight: 28, textAlign: 'center' }}>{s === 0 ? tr('Se acabó el tiempo. ¡A votar!') : evento?.muda ? tr('Cada quien hace un solo gesto que tenga que ver. Ni muy obvio, ni muy raro.') : tr('Cada quien dice una sola palabra que tenga que ver. Ni muy obvia, ni muy rara.')}</T>
   </Pantalla>;
 }

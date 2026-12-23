@@ -2,7 +2,17 @@ appId: com.yonghokvlee.puchica
 ---
 - launchApp:
     clearState: true
-- extendedWaitUntil: { visible: { id: "ruta-impostor" }, timeout: 60000 }
+- extendedWaitUntil: { visible: { id: "op-0" }, timeout: 60000 }
+- takeScreenshot: 0-prueba
+- repeat:
+    times: 3
+    commands:
+      - tapOn: { id: "op-0" }
+      - tapOn: { id: "siguiente" }
+- assertVisible: { id: "bienvenida" }
+- takeScreenshot: 0-bienvenida
+- tapOn: { id: "atras" }
+- assertVisible: { id: "ruta-impostor" }
 - takeScreenshot: 1-inicio
 - tapOn: { id: "ruta-impostor" }
 - tapOn: { id: "arrancar" }
@@ -12,9 +22,14 @@ appId: com.yonghokvlee.puchica
 - tapOn: { id: "siguiente" }
 - assertVisible: "(Jugador|Player) 2"
 - tapOn: { id: "atras" }
+- tapOn: { id: "dejar" }
 - tapOn: { id: "atras" }
 - tapOn: { id: "ruta-frente" }
 - tapOn: { id: "arrancar" }
+- tapOn: { id: "cabal" }
+- extendedWaitUntil: { visible: "(Ahora, hacia el cielo|Now, at the sky)", timeout: 5000 }
+- tapOn: { id: "paso" }
+- extendedWaitUntil: { visible: { id: "gestos" }, timeout: 5000 }
 - extendedWaitUntil: { visible: { id: "cabal" }, timeout: 20000 }
 - takeScreenshot: 3-frente
 - tapOn: { id: "atras" }

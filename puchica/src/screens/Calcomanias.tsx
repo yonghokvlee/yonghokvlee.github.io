@@ -14,7 +14,7 @@ export function Calcomanias({ datos, salir }: { datos: Datos; salir: () => void 
       {CALCOMANIAS.map((c) => { const ya = ganada(c, datos); return <View key={c.id} testID={ya ? 'calco-si' : 'calco-no'} style={{ width: '33.33%', alignItems: 'center', paddingHorizontal: 4 }}>
         <Calco id={c.id} lado={84} ganada={ya} />
         <T style={{ color: ya ? C.sol : C.blanco, fontFamily: F.fuerte, fontSize: 16, lineHeight: 21, textAlign: 'center', marginTop: 5 }}>{tr(c.nombre)}</T>
-        <T style={{ color: C.blanco, fontSize: 15, lineHeight: 19, textAlign: 'center' }}>{tr(c.como, { n: c.meta })}</T>
+        <T style={{ color: C.blanco, fontSize: 16, lineHeight: 20, textAlign: 'center' }}>{tr(c.como, { n: c.meta })}</T>
       </View>; })}
     </View>
   </Pantalla>;

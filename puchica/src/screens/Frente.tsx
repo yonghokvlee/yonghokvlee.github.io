@@ -3,7 +3,7 @@ import { Accelerometer } from 'expo-sensors';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, useWindowDimensions, View } from 'react-native';
 import { CATEGORIAS } from '../data/palabras';
-import type { Cambiar, Datos } from '../guardado';
+import { INICIAL, type Cambiar, type Datos } from '../guardado';
 import { inclinar } from '../logic/frente';
 import { marcar, sacar } from '../logic/mazo';
 import { Avance } from '../Avance';
@@ -11,52 +11,68 @@ import { glosa, tr } from '../idioma';
 import type { Juego } from '../logic/ruta';
 import { sonar } from '../sonido';
 import { C, F, RUTAS } from '../tema';
-import { Atras, Boton, Categorias, e, Ficha, Pantalla, T, Titulo } from '../ui';
+import { Atras, Boton, Categorias, e, Ficha, Opciones, Pantalla, Reglas, T, Titulo, useAtras } from '../ui';
 
 const COLOR = RUTAS.frente.color;
 type Res = { t: string; ok: boolean };
 
-export function Frente({ datos, cambiar, salir, terminada }: { datos: Datos; cambiar: Cambiar; salir: () => void; terminada: (j: Juego) => void }) {
+export function Frente({ datos, cambiar, salir, terminada, festejar }: { datos: Datos; cambiar: Cambiar; salir: () => void; terminada: (j: Juego) => void; festejar: (luego: () => void) => void }) {
   const [mazo, setMazo] = useState<string[] | null>(null);
   const [res, setRes] = useState<Res[] | null>(null);
-  const [record, setRecord] = useState(false);
+  const [antes, setAntes] = useState(0); // récord de antes de este turno
+  const [pasar, setPasar] = useState(false);
   const [noche, setNoche] = useState<number[]>([]);
+  useAtras(!!mazo, () => { setMazo(null); setRes(null); });
   const arrancar = () => {
     const ids = CATEGORIAS.filter((c) => datos.catsFrente.includes(c.id)).flatMap((c) => c.palabras.map((p) => p.t));
     // Solo se marcan como vistas las que salieron, al terminar.
     setMazo(sacar(ids, datos.vistos, Math.min(ids.length, 40)).cartas);
     setRes(null);
   };
-  if (mazo && !res) return <Jugar mazo={mazo} superar={Math.max(0, ...noche)} segundos={datos.segundos} salir={() => setMazo(null)} fin={(r) => {
+  // Entre un turno y otro hay que darle tiempo al teléfono de cambiar de manos.
+  if (pasar) return <Pantalla color={COLOR} salir={() => { setPasar(false); setMazo(null); setRes(null); }} centrado pie={<Boton texto={tr('Listo')} testID="listo" onPress={() => { setPasar(false); arrancar(); }} />}>
+    <T style={{ color: C.blanco, fontFamily: F.grande, fontSize: 30, lineHeight: 42, textAlign: 'center' }}>{tr('Pasá el teléfono')}</T>
+    <T style={{ color: C.blanco, fontSize: 21, lineHeight: 29, textAlign: 'center', marginTop: 12 }}>{tr('Tocá Listo y ponételo en la frente.')}</T>
+    {Math.max(0, ...noche) ? <T testID="superar" style={{ color: C.sol, fontFamily: F.grande, fontSize: 26, lineHeight: 36, textAlign: 'center', marginTop: 22 }}>{tr('A superar: {n}', { n: Math.max(...noche) })}</T> : null}
+  </Pantalla>;
+  if (mazo && !res) return <Jugar practica={!datos.sabe.includes('frente')} mazo={mazo} segundos={datos.segundos} salir={() => setMazo(null)} fin={(r) => {
     const ok = r.filter((x) => x.ok).length;
-    setRecord(ok > datos.mejorFrente && datos.mejorFrente > 0);
+    setAntes(datos.mejorFrente);
     setRes(r); setNoche([...noche, ok]); terminada('frente'); sonar('fin');
     cambiar({ cabales: datos.cabales + ok, mejorFrente: Math.max(ok, datos.mejorFrente), vistos: marcar(datos.vistos, r.map((x) => x.t)) });
   }} />;
   if (res) {
-    const ok = res.filter((r) => r.ok).length;
-    return <Pantalla color={COLOR} titulo={tr('Se acabó el tiempo')} salir={() => { setMazo(null); setRes(null); }}
-      pie={<Boton texto={tr('Le toca a otro')} testID="otra" onPress={arrancar} />}>
+    const ok = res.filter((r) => r.ok).length, record = ok > antes && antes > 0;
+    const corregir = (k: number) => {
+      const r = res.map((x, i) => (i === k ? { ...x, ok: !x.ok } : x)), nuevo = r.filter((x) => x.ok).length;
+      setRes(r); setNoche([...noche.slice(0, -1), nuevo]);
+      cambiar({ cabales: datos.cabales + nuevo - ok, mejorFrente: Math.max(antes, nuevo) });
+    };
+    return <Pantalla color={COLOR} titulo={tr('Se acabó el tiempo')} salir={() => festejar(() => { setMazo(null); setRes(null); })}
+      pie={<Boton texto={tr('Le toca a otro')} testID="otra" onPress={() => festejar(() => setPasar(true))} />}>
       <T testID="total" style={{ fontFamily: F.grande, color: C.sol, fontSize: 80, lineHeight: 108, textAlign: 'center' }}>{ok}</T>
       <T style={{ color: C.blanco, fontSize: 22, lineHeight: 30, textAlign: 'center', marginBottom: 14 }}>{ok === 1 ? tr('palabra adivinada') : tr('palabras adivinadas')}</T>
       <T style={{ color: C.sol, fontFamily: F.fuerte, fontSize: 21, lineHeight: 29, textAlign: 'center', marginBottom: 14 }}>{record ? tr('¡Nuevo récord de este teléfono!') : tr('Récord de este teléfono: {n}', { n: datos.mejorFrente })}</T>
       {noche.length > 1 ? <T testID="noche" style={{ color: C.blanco, fontFamily: F.medio, fontSize: 19, textAlign: 'center', marginBottom: 14 }}>{tr('Turnos de hoy: {n}', { n: noche.slice(-8).join(', ') })}</T> : null}
-      {res.length ? <View style={e.tarjeta}>{res.map((r, i) => <View key={i} testID={r.ok ? 'res-ok' : 'res-paso'} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 6 }}>
+      {res.length ? <View style={e.tarjeta}>{res.map((r, i) => <Pressable key={i} accessibilityRole="button" accessibilityLabel={`${r.t}. ${r.ok ? tr('Cabal') : tr('Paso')}`} onPress={() => corregir(i)} testID={r.ok ? 'res-ok' : 'res-paso'} style={{ minHeight: 44, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
         <T style={{ flex: 1, fontFamily: r.ok ? F.fuerte : F.texto, fontSize: 19 }}>{r.t}</T><T style={{ color: r.ok ? C.verde : C.cafe, fontFamily: F.medio }}>{r.ok ? tr('Cabal') : tr('Paso')}</T>
-      </View>)}</View> : null}
+      </Pressable>)}
+        <T style={{ color: C.cafe, marginTop: 8 }}>{tr('¿Un error? Tocá la palabra para cambiarla.')}</T></View> : null}
       <Avance datos={datos} juego="frente" />
     </Pantalla>;
   }
   return <Pantalla color={COLOR} titulo={tr(RUTAS.frente.nombre)} salir={salir} pie={<Boton texto={tr('¡Dale, dale!')} testID="arrancar" onPress={arrancar} />}>
-    <T style={{ color: C.blanco, fontSize: 20, lineHeight: 28, marginTop: 10 }}>{tr('Ponete el teléfono acostado en la frente. Los demás te dan pistas o te lo actúan.')}</T>
+    <Reglas juego="frente" sabe={datos.sabe} />
+    <Opciones elegidas={datos.catsFrente} normales={INICIAL.catsFrente} onCambio={(catsFrente) => cambiar({ catsFrente })}>
     <Titulo>{tr('¿De qué jugamos?')}</Titulo>
     <Categorias elegidas={datos.catsFrente} onCambio={(catsFrente) => cambiar({ catsFrente })} />
     <Titulo>{tr('¿Cuánto tiempo?')}</Titulo>
     <View style={e.filas}>{[60, 90, 120].map((s) => <Ficha key={s} testID={`seg-${s}`} texto={tr('{n} segundos', { n: s })} activa={datos.segundos === s} onPress={() => cambiar({ segundos: s })} />)}</View>
+    </Opciones>
   </Pantalla>;
 }
 
-function Jugar({ mazo, superar, segundos, fin, salir }: { mazo: string[]; superar: number; segundos: number; fin: (r: Res[]) => void; salir: () => void }) {
+function Jugar({ practica, mazo, segundos, fin, salir }: { practica: boolean; mazo: string[]; segundos: number; fin: (r: Res[]) => void; salir: () => void }) {
   useEffect(() => {
     // En la web el navegador apaga esto solo; soltarlo antes de tiempo da error.
     if (Platform.OS === 'web') return;
@@ -64,7 +80,9 @@ function Jugar({ mazo, superar, segundos, fin, salir }: { mazo: string[]; supera
     return () => { deactivateKeepAwake('frente').catch(() => {}); };
   }, []);
   const { width, height } = useWindowDimensions();
-  const [cuenta, setCuenta] = useState(3);
+  // La primera vez se practican los dos gestos mirando la pantalla, antes del 3, 2, 1.
+  const [ensayo, setEnsayo] = useState<null | 'cabal' | 'paso'>(practica ? 'cabal' : null);
+  const [cuenta, setCuenta] = useState(practica ? 5 : 3);
   const [s, setS] = useState(segundos);
   const [i, setI] = useState(0);
   const [flash, setFlash] = useState<null | 'cabal' | 'paso'>(null);
@@ -73,6 +91,11 @@ function Jugar({ mazo, superar, segundos, fin, salir }: { mazo: string[]; supera
   const acabado = useRef(false);
 
   const responder = (ok: boolean) => {
+    if (ensayo) {
+      if (flash || ok !== (ensayo === 'cabal')) return;
+      sonar(ensayo); setFlash(ensayo);
+      return;
+    }
     if (bloqueado.current || acabado.current) return;
     bloqueado.current = true;
     res.current.push({ t: mazo[res.current.length], ok });
@@ -85,11 +108,12 @@ function Jugar({ mazo, superar, segundos, fin, salir }: { mazo: string[]; supera
 
   // 3, 2, 1
   useEffect(() => {
+    if (ensayo) return;
     if (cuenta === 0) { bloqueado.current = false; return; }
     sonar('tic');
     const t = setTimeout(() => setCuenta(cuenta - 1), 1000);
     return () => clearTimeout(t);
-  }, [cuenta]);
+  }, [cuenta, ensayo]);
   // Reloj con hora real: no se atrasa si la app pasa a segundo plano.
   useEffect(() => {
     if (cuenta !== 0) return;
@@ -106,6 +130,7 @@ function Jugar({ mazo, superar, segundos, fin, salir }: { mazo: string[]; supera
     if (!flash) return;
     const t = setTimeout(() => {
       setFlash(null);
+      if (ensayo) return setEnsayo(ensayo === 'cabal' ? 'paso' : null);
       if (res.current.length >= mazo.length) return acabar();
       setI(res.current.length); bloqueado.current = false;
     }, 450);
@@ -139,13 +164,18 @@ function Jugar({ mazo, superar, segundos, fin, salir }: { mazo: string[]; supera
         <View style={{ width: 44 }} />
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <T testID="palabra" style={{ fontFamily: F.grande, fontSize: cuenta ? 90 : 46, lineHeight: cuenta ? 120 : 62, color: tinta, textAlign: 'center' }}>
-          {cuenta ? cuenta : flash === 'cabal' ? tr('¡Cabal!') : flash === 'paso' ? tr('Paso') : mazo[i]}
+        {ensayo && !flash ? <>
+          <T testID="ensayo" style={{ fontFamily: F.fuerte, color: C.sol, fontSize: 22, lineHeight: 30 }}>{tr('Practicá una vez')}</T>
+          <T style={{ fontFamily: F.grande, color: C.blanco, fontSize: 34, lineHeight: 48, textAlign: 'center' }}>{ensayo === 'cabal' ? tr('Poné la pantalla hacia el suelo') : tr('Ahora, hacia el cielo')}</T>
+          <T style={{ color: C.blanco, fontSize: 21, lineHeight: 29, textAlign: 'center' }}>{ensayo === 'cabal' ? tr('Así decís que le atinaste.') : tr('Así pasás a otra palabra.')}</T>
+        </> : <><T testID="palabra" style={{ fontFamily: F.grande, fontSize: cuenta && !flash ? 90 : 46, lineHeight: cuenta && !flash ? 120 : 62, color: tinta, textAlign: 'center' }}>
+          {flash === 'cabal' ? tr('¡Cabal!') : flash === 'paso' ? tr('Paso') : cuenta ? cuenta : mazo[i]}
         </T>
-        {cuenta ? <T style={{ color: C.blanco, fontSize: 22, lineHeight: 30 }}>{superar ? tr('A superar: {n}', { n: superar }) : tr('Teléfono a la frente')}</T>
-          : !flash && glosa(mazo[i]) ? <T testID="glosa" style={{ color: C.blanco, fontSize: 20, lineHeight: 26, textAlign: 'center' }}>{glosa(mazo[i])}</T> : null}
+        {cuenta && !flash ? <><T style={{ color: C.blanco, fontSize: 22, lineHeight: 30 }}>{tr('Teléfono a la frente')}</T>
+          <T testID="gestos" style={{ color: C.sol, fontFamily: F.fuerte, fontSize: 20, lineHeight: 28 }}>{tr('Suelo: le atinaste. Cielo: paso.')}</T></>
+          : !flash && !cuenta && glosa(mazo[i]) ? <T testID="glosa" style={{ color: C.blanco, fontSize: 20, lineHeight: 26, textAlign: 'center' }}>{glosa(mazo[i])}</T> : null}</>}
       </View>
-      {cuenta ? null : <View style={{ flexDirection: 'row', gap: 16 }}>
+      {cuenta && !ensayo ? null : <View style={{ flexDirection: 'row', gap: 16 }}>
         <Pressable accessibilityRole="button" accessibilityLabel={tr('Paso')} testID="paso" onPress={() => responder(false)} style={[e.boton, e.borde, { flex: 1, borderColor: tinta }]}><T style={{ color: tinta, fontFamily: F.fuerte, fontSize: 20 }}>{tr('Paso')}</T></Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={tr('¡Cabal!')} testID="cabal" onPress={() => responder(true)} style={[e.boton, { flex: 1, backgroundColor: C.crema }]}><T style={e.botonT}>{tr('¡Cabal!')}</T></Pressable>
       </View>}

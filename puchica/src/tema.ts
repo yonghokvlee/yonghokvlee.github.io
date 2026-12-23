@@ -9,3 +9,6 @@ export const RUTAS: Record<Ruta, { color: string; nombre: string; destino: strin
   frente: { color: C.verde, nombre: 'En la Frente', destino: 'Pura mímica', lema: '2 o más jugadores' },
   trivia: { color: C.azul, nombre: '¿Qué tan chapín?', destino: 'A ver, pues', lema: 'Solo o en grupo' },
 };
+
+/** Va en lo que se comparte, para que quien lo recibe pueda bajar la app. */
+export const TIENDA = 'https://play.google.com/store/apps/details?id=com.yonghokvlee.puchica';

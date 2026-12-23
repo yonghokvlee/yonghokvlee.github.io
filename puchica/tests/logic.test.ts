@@ -13,6 +13,8 @@ import { GLOSAS_EN } from '../src/data/palabrasEn.ts';
 import { CATEGORIAS } from '../src/data/palabras.ts';
 import { EN } from '../src/data/en.ts';
 import { glosa, ponerIdioma, pregunta, tr } from '../src/idioma.ts';
+import { REGLAS } from '../src/reglas.ts';
+import { FACILES } from '../src/data/faciles.ts';
 import { KM_META, nivel, NIVELES, sumarKm } from '../src/logic/ruta.ts';
 
 // Generador con semilla: los resultados son reproducibles.
@@ -160,7 +162,7 @@ test('B5 inglés completo: nada se queda en español', () => {
   const archivos = ['App.tsx', 'src/ui.tsx', 'src/Avance.tsx', 'src/avisos.ts', ...readdirSync('src/screens').map((f) => `src/screens/${f}`)];
   const usados = archivos.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/tr\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\n/g, '\n')));
   assert.ok(usados.length > 80, String(usados.length));
-  const datos = [...CATEGORIAS.map((c) => c.nombre), ...EVENTOS.flatMap((x) => [x.t, x.d]), ...CALCOMANIAS.flatMap((c) => [c.nombre, c.como]), ...NIVELES.map((n) => n.t), ...Array.from({ length: 11 }, (_, i) => titulo(i)).flatMap((x) => [x.t, x.d])];
+  const datos = [...CATEGORIAS.map((c) => c.nombre), ...EVENTOS.flatMap((x) => [x.t, x.d]), ...CALCOMANIAS.flatMap((c) => [c.nombre, c.como]), ...NIVELES.map((n) => n.t), ...Object.values(REGLAS).flat(), ...Array.from({ length: 11 }, (_, i) => titulo(i)).flatMap((x) => [x.t, x.d])];
   assert.deepEqual([...new Set([...usados, ...datos])].filter((s) => !(s in EN)), []);
   for (const [es, en] of Object.entries(EN)) assert.deepEqual((en.match(/\{\w+\}/g) ?? []).sort(), (es.match(/\{\w+\}/g) ?? []).sort(), es);
   for (const c of CATEGORIAS) assert.equal(GLOSAS_EN[c.id].length, c.palabras.length, c.id);
@@ -174,4 +176,17 @@ test('B5 inglés completo: nada se queda en español', () => {
   assert.equal(tr('{a} de {b}', { a: 3, b: 5 }), '3 of 5'); assert.equal(glosa('Shute'), 'Nosy');
   ponerIdioma('es');
   assert.equal(tr('{a} de {b}', { a: 3, b: 5 }), '3 de 5'); assert.equal(glosa('Shute'), 'Metido, entrometido'); assert.equal(glosa('Burro'), undefined);
+});
+
+test('F2 reglas cortas y fáciles de leer', () => {
+  const silabas = (p: string) => Math.max(1, (p.toLowerCase().replace(/qu|gu(?=[eiéí])/g, 'k').match(/[aeoáéó]?[iuü]?[aeoáéó][iuüy]?(?![a-záéíóúñ]*$)|[aeiouáéíóúü]+/g) ?? []).length);
+  for (const [j, pasos] of Object.entries(REGLAS)) {
+    assert.ok(pasos.length <= 3, j);
+    const frases = pasos.join(' ').split(/(?<=[.?])\s+/).filter((x) => /\p{L}/u.test(x)), palabras = pasos.join(' ').match(/\p{L}+/gu)!;
+    for (const f of frases) assert.ok(f.match(/[\p{L}\d]+/gu)!.length <= 14, f);
+    // Fernández Huerta: 206.84 - 60 sílabas por palabra - 1.02 palabras por frase. 80 o más es fácil.
+    const l = 206.84 - (60 * palabras.reduce((a, x) => a + silabas(x), 0)) / palabras.length - (1.02 * palabras.length) / frases.length;
+    assert.ok(l >= 80, `${j}: ${l.toFixed(0)}`);
+  }
+  for (const q of FACILES) assert.ok(PREGUNTAS.some((p) => p.q === q), q);
 });

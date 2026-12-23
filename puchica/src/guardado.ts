@@ -13,6 +13,8 @@ export type Datos = {
   escapes: number; atrapados: number; cabales: number; mejorFrente: number; viajes: number; locas: number; calcomanias: string[];
   // Ruta diaria, idioma y avisos
   km: number; kmHoy: number; kmDia: number; idioma: Idioma; avisos: boolean;
+  // Juegos que ya se jugaron una vez: ahí las reglas salen cerradas
+  sabe: string[]; probado: boolean;
 };
 export const INICIAL: Datos = {
   jugadores: ['Jugador 1', 'Jugador 2', 'Jugador 3', 'Jugador 4'], puntos: [0, 0, 0, 0],
@@ -21,7 +23,7 @@ export const INICIAL: Datos = {
   pista: true, segundos: 60, vistos: [], vistasTrivia: [], mejor: 0, partidas: 0, sonido: true,
   retoDia: -1, retoRes: '', retos: 0, racha: 0, rachaMax: 0, rachaUltimo: -1,
   escapes: 0, atrapados: 0, cabales: 0, mejorFrente: 0, viajes: 0, locas: 0, calcomanias: [],
-  km: 0, kmHoy: 0, kmDia: -1, idioma: idiomaDelTelefono(), avisos: false,
+  km: 0, kmHoy: 0, kmDia: -1, idioma: idiomaDelTelefono(), avisos: false, sabe: [], probado: false,
 };
 
 /** Descarta cualquier campo guardado con forma inesperada para no trabar la app. */
@@ -35,6 +37,7 @@ function sanear(x: unknown): Datos {
   const r = d as Datos;
   if (r.jugadores.length < 3 || r.jugadores.length > 12) r.jugadores = INICIAL.jugadores;
   if (r.idioma !== 'es' && r.idioma !== 'en') r.idioma = INICIAL.idioma;
+  if (r.partidas > 0) r.probado = true; // quien ya jugaba no pasa por la bienvenida
   if (r.puntos.length !== r.jugadores.length) r.puntos = r.jugadores.map(() => 0);
   return r;
 }
