@@ -29,7 +29,9 @@ done
 adb root; sleep 3; adb wait-for-device; adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone America/Guatemala; adb shell "date $(TZ=America/Guatemala date -d '+5 days' +%m%d)1800$(date +%Y).00"; sleep 5
 ( cd pruebas && maestro test ../tests/flujo-cierre.yaml ) || { diagnostico; exit 1; }
 ( cd pruebas && maestro test ../tests/flujo-copia.yaml ) || { diagnostico; exit 1; }
-sleep 3; adb shell bmgr enable true; adb shell bmgr transport com.android.localtransport/.LocalTransport; adb shell am force-stop $APP; adb shell bmgr backupnow $APP
+sleep 3; adb shell bmgr enable true; adb shell bmgr transport com.android.localtransport/.LocalTransport; adb shell input keyevent KEYCODE_HOME; sleep 2
+# (con force-stop Android la marca como detenida y no la copia)
+adb shell bmgr backupnow $APP | tee pruebas/copia.txt; grep -q "$APP with result: Success" pruebas/copia.txt || { adb shell dumpsys package $APP | grep -iE "flags=|stopped"; exit 1; }
 adb uninstall $APP; adb install android/app/build/outputs/apk/debug/app-debug.apk; sleep 3
 ( cd pruebas && maestro test ../tests/flujo-vuelve.yaml ) || { diagnostico; exit 1; }
 echo "copia recuperada"; sleep 3; echo "== avisos programados"; adb shell dumpsys alarm | grep -c apuntemelo || true
