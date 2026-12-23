@@ -1,25 +1,37 @@
 // Cambios a mano sobre las líneas de coser. Se guardan como desplazamientos en mm, así sobreviven a un cambio de talla.
-// Asas: 'eN' es la esquina donde empieza el lado N; 'cN', el centro del lado N (para curvarlo).
+// Asas: 'eN' es la esquina donde empieza el lado N; 'cN', el centro del lado N (para curvarlo);
+// 'pN@u', un punto que la persona agregó en el lado N, a la fracción `u` de su largo.
 import { largo, dist, contorno, lineaDeCorte, caja, seCruza, resolver } from './geom.js';
 export const TOPE = 150;
 const esDoblez = l => l.n === 'doblez';
 const mitad = p => { const L = largo(p); let s = 0; for (let i = 1; i < p.length; i++) { const d = dist(p[i - 1], p[i]); if (s + d >= L / 2) { const k = (L / 2 - s) / (d || 1); return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k]; } s += d; } return p[p.length - 1]; };
-export function asas(p) {
+const deP = k => { const [i, u] = k.slice(1).split('@').map(Number); return { i, u }; };
+const fracciones = l => { if (l.u) return l.u; const L = largo(l.p) || 1; let s = 0; return l.p.map((z, j) => { if (j) s += dist(l.p[j - 1], z); return s / L; }); };
+export const enLado = (l, u) => { const U = fracciones(l); let j = 1; while (j < U.length - 1 && U[j] < u) j++; const k = Math.max(0, Math.min(1, (u - U[j - 1]) / (U[j] - U[j - 1] || 1))); return [0, 1].map(x => l.p[j - 1][x] + (l.p[j][x] - l.p[j - 1][x]) * k); };
+export const libre = l => !l.quieto && !esDoblez(l);
+// El lugar del contorno más cercano a un toque
+export function cerca(p, x, y, sirve = () => true) {
+  let m = null; p.lados.forEach((l, i) => { if (!sirve(l)) return; const U = fracciones(l); for (let j = 1; j < l.p.length; j++) { const a = l.p[j - 1], b = l.p[j], d = [b[0] - a[0], b[1] - a[1]], k = Math.max(0, Math.min(1, ((x - a[0]) * d[0] + (y - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2 || 1))), q = [a[0] + d[0] * k, a[1] + d[1] * k], D = Math.hypot(q[0] - x, q[1] - y); if (!m || D < m.d) m = { d: D, i, u: U[j - 1] + (U[j] - U[j - 1]) * k, q }; } }); return m;
+}
+export function asas(p, aj = {}) {
   const n = p.lados.length, r = [];
   p.lados.forEach((l, i) => {
     const a = p.lados[(i + n - 1) % n]; // las puntas de una pinza no se mueven: las dos bocas dejarían de medir igual
     if (!l.quieto && !a.quieto) r.push({ id: 'e' + i, q: l.p[0], fijoX: esDoblez(l) || esDoblez(a), lados: [(i + n - 1) % n, i] });
     if (!l.quieto && !l.espejo && !esDoblez(l) && largo(l.p) > 60) r.push({ id: 'c' + i, q: mitad(l.p), lados: [i] });
   });
+  for (const k in aj) if (k[0] === 'p') { const { i, u } = deP(k); if (p.lados[i] && libre(p.lados[i])) r.push({ id: k, q: enLado(p.lados[i], u), lados: [i] }); }
   return r;
 }
 const mover = (p, aj) => {
   const n = p.lados.length, en = k => aj[k] || [0, 0];
+  const mas = i => Object.keys(aj).filter(k => k[0] === 'p' && deP(k).i === i).map(k => [deP(k).u, aj[k]]).sort((x, y) => x[0] - y[0]);
   const lados = p.lados.map((l, i) => {
-    const a = en('e' + i), b = en('e' + (i + 1) % n), c = en('c' + i); if (![...a, ...b, ...c].some(Boolean)) return l;
-    let q = l.p; if (q.length < 8 && (c[0] || c[1])) { const f = []; for (let k = 1; k < q.length; k++) for (let j = 0; j < 12; j++) f.push([q[k - 1][0] + (q[k][0] - q[k - 1][0]) * j / 12, q[k - 1][1] + (q[k][1] - q[k - 1][1]) * j / 12]); q = [...f, q[q.length - 1]]; }
-    const L = largo(q) || 1; let s = 0;
-    return { ...l, p: q.map((z, j) => { if (j) s += dist(q[j - 1], z); const u = s / L, w = Math.sin(Math.PI * u); return [0, 1].map(k => z[k] + a[k] * (1 - u) + b[k] * u + c[k] * w); }) };
+    const N = mas(i), nudos = [[0, [0, 0]], ...N, [1, [0, 0]]], local = u => { let j = 1; while (j < nudos.length - 1 && nudos[j][0] < u) j++; const [u0, d0] = nudos[j - 1], [u1, d1] = nudos[j], k = (1 - Math.cos(Math.PI * Math.max(0, Math.min(1, (u - u0) / (u1 - u0 || 1))))) / 2; return [0, 1].map(x => d0[x] + (d1[x] - d0[x]) * k); };
+    const a = en('e' + i), b = en('e' + (i + 1) % n), c = en('c' + i); if (![...a, ...b, ...c, ...N.flatMap(z => z[1])].some(Boolean)) return l;
+    let q = l.p; if (q.length < 8 && (c[0] || c[1] || N.length)) { const f = []; for (let k = 1; k < q.length; k++) for (let j = 0; j < 12; j++) f.push([q[k - 1][0] + (q[k][0] - q[k - 1][0]) * j / 12, q[k - 1][1] + (q[k][1] - q[k - 1][1]) * j / 12]); q = [...f, q[q.length - 1]]; }
+    const L = largo(q) || 1, U = []; let s = 0;
+    return { ...l, u: U, p: q.map((z, j) => { if (j) s += dist(q[j - 1], z); const u = s / L, w = Math.sin(Math.PI * u), e = N.length ? local(u) : [0, 0]; U.push(u); return [0, 1].map(k => z[k] + a[k] * (1 - u) + b[k] * u + c[k] * w + e[k]); }) };
   });
   const costura = contorno(lados), corte = lineaDeCorte(lados);
   return { ...p, lados, costura, corte, caja: caja(corte) };
@@ -54,3 +66,24 @@ export function emparejar(r, aj, u, tocada) {
   const x = resolver(medir, -TOPE, TOPE), nuevo = con(x); return Math.abs(medir(x)) < 1 && cabe(r, nuevo, pid) ? nuevo : aj;
 }
 const descuadreDe = (r, aj, u) => { const P = id => r.piezas.find(p => p.id === id), d = L => L.reduce((s, [id, l, k = 1]) => s + k * (medida(aj[id] ? mover(P(id), aj[id]) : P(id), l) - medida(P(id), l)), 0); return d(u.a) - d(u.b); };
+
+// ---- partir una pieza en dos ----
+// Un corte une dos lugares del contorno, guardados como [lado, fracción]; así sirve también en otra talla.
+const dentro = (q, P) => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > q[1]) !== (P[j][1] > q[1]) && q[0] < (P[j][0] - P[i][0]) * (q[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) r = !r; return r; };
+export function mitades(p, c, mc) {
+  const n = p.lados.length, orden = ([i, u]) => i + u, [A, B] = orden(c.a) <= orden(c.b) ? [c.a, c.b] : [c.b, c.a], a = enLado(p.lados[A[0]], A[1]), b = enLado(p.lados[B[0]], B[1]); if (dist(a, b) < 30) return null;
+  const trozo = (l, u0, u1) => { const U = fracciones(l), q = [enLado(l, u0), ...l.p.filter((_, j) => U[j] > u0 + 1e-4 && U[j] < u1 - 1e-4), enLado(l, u1)]; return largo(q) > 0.5 ? [{ ...l, p: q, u: undefined }] : []; };
+  const camino = (X, Y) => { const r = []; let [i, u] = X; const fin = Y[0] + (Y[0] < i || (Y[0] === i && Y[1] < u) ? n : 0); for (let k = i; k <= fin; k++) r.push(...trozo(p.lados[k % n], k === i ? u : 0, k === fin ? Y[1] : 1)); return r; };
+  const linea = (x, y) => ({ p: [x, y], m: mc, n: 'corte', espejo: false, quieto: true }), dos = [[camino(A, B), linea(b, a)], [camino(B, A), linea(a, b)]].map(([l, z]) => [...l, z]);
+  const r = dos.map((lados, k) => {
+    if (lados.length < 3) return null; const costura = contorno(lados), corte = lineaDeCorte(lados), g = caja(costura), dob = p.doblez && lados.some(esDoblez), x = (g.x0 + g.x1) / 2, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], toca = q => costura.some((z, i) => { const w = costura[(i + 1) % costura.length], d = [w[0] - z[0], w[1] - z[1]], t = Math.max(0, Math.min(1, ((q[0] - z[0]) * d[0] + (q[1] - z[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2 || 1))); return Math.hypot(z[0] + d[0] * t - q[0], z[1] + d[1] * t - q[1]) < 0.5; });
+    const cen = lados.slice(0, -1).flatMap(l => l.p).reduce((s, q) => s + (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]), 0);
+    return { ...p, id: `${p.id}-${k + 1}`, de: p.id, signo: Math.sign(cen), linea: [a, b], lados, costura, corte, caja: caja(corte), doblez: dob, copias: p.doblez && !dob ? p.copias * 2 : p.copias, hilo: [[x, g.y0 + g.h * 0.25], [x, g.y1 - g.h * 0.2]], marcas: p.marcas.filter(z => z.p.every(q => dentro(q, costura))), piquetes: [...p.piquetes.filter(toca), m] };
+  });
+  return r.every(q => q && buena(q) && Math.abs(q.caja.w * q.caja.h) > 900) ? r : null;
+}
+export function partir(r, cortes) {
+  if (!cortes?.length) return r; let algo = false;
+  const piezas = r.piezas.flatMap(p => { const c = cortes.find(x => x.id === p.id), d = c && mitades(p, c, r.mc ?? 10); if (d) algo = true; return d || [p]; });
+  return algo ? { ...r, piezas, entero: r } : r;
+}

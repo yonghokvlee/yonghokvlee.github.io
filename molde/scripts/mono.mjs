@@ -3,7 +3,7 @@ import http from 'http'; import fs from 'fs'; import path from 'path'; import { 
 const { chromium } = createRequire('/')('playwright'), raiz = new URL('../www/', import.meta.url).pathname, sem = +(process.argv[2] || 1), N = +(process.argv[3] || 250);
 const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2' };
 const srv = http.createServer((q, s) => fs.readFile(path.join(raiz, q.url.replace(/\/$/, '/index.html')), (e, b) => { s.writeHead(e ? 404 : 200, { 'content-type': MIME[q.url.split('.').pop()] || 'text/html' }); s.end(b); })).listen(0); await new Promise(r => srv.on('listening', r));
-const b = await chromium.launch(); let mal = 0;
+const b = await chromium.launch({ args: ['--disable-3d-apis'] }) /* sin 3D: aquí se prueba el camino, y el probador dibujado por la CPU lo haría lentísimo */; let mal = 0;
 await Promise.all(['es-GT', 'en-US', 'ko-KR'].map(async (locale, z) => {
   const R = azar(sem * 31 + z), c = await b.newContext({ viewport: { width: 360, height: 700 }, locale }), g = await c.newPage(), rastro = [], err = [];
   g.on('pageerror', e => err.push(e.message)); g.on('console', m => m.type() === 'error' && err.push(m.text())); await g.goto(`http://127.0.0.1:${srv.address().port}/`);

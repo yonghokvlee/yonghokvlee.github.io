@@ -53,8 +53,8 @@ export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {
       F.push({ d: pol([...esp(a).reverse(), ...a, ...[...dentro].reverse(), ...esp(dentro)]), g: 0, som: 1 });
     }
   } else if (prenda === 'pantalonVestir') {
-    const f = P('delantero'), q = Math.max(...de(f, 'cintura').map(p => p[0])), tr = de(f, 'tiro'), yp = tr[tr.length - 1][1], c = f.costura.map(([x, y]) => [Math.max(q + 3 - x, y > yp ? 2 + (y - yp) * 0.05 : 0), y]), w = q + 3 - de(f, 'cintura')[0][0], ray = f.marcas.find(k => k.t === 'raya').p, y1 = Math.max(...c.map(a => a[1]));
-    for (const s of [1, -1]) { const a = c.map(([x, y]) => [s * x, y]); F.push({ d: pol(a), g: 0 }); pts.push(...a); C.push(lin([[s * (q + 3 - ray[0][0]), yp * 0.55], [s * (q + 3 - ray[1][0]), y1]]), lin([[s * (w + 2), 34], [s * (w - 26), 26]])); }
+    const f = P('delantero'), q = Math.max(...de(f, 'cintura').map(p => p[0])), tr = de(f, 'tiro'), yp = tr[tr.length - 1][1], c = f.lados.flatMap(l => l.n === 'bocaBolsa' ? r.esquina : l.p).map(([x, y]) => [Math.max(q + 3 - x, y > yp ? 2 + (y - yp) * 0.05 : 0), y]), w = q + 3 - r.linea.s, ray = f.marcas.find(k => k.t === 'raya').p, y1 = Math.max(...c.map(a => a[1]));
+    for (const s of [1, -1]) { const a = c.map(([x, y]) => [s * x, y]); F.push({ d: pol(a), g: 0 }); pts.push(...a); C.push(lin([[s * (q + 3 - ray[0][0]), yp * 0.55], [s * (q + 3 - ray[1][0]), y1]]), lin([[s * (q + 3 - r.linea.bx), 0], [s * (q + 3 - de(f, 'bocaBolsa')[0][0]), r.linea.by]])); }
     F.push({ d: pol([[-w, -34], [w, -34], [w, 0], [-w, 0]]), g: 0, som: 1 }); pts.push([0, -34]);
     for (const k of [-0.62, 0.62]) F.push({ d: pol([[w * k - 7, -38], [w * k + 7, -38], [w * k + 7, 5], [w * k - 7, 5]]), g: 0 });
     C.push(lin([[0, -34], [0, 0]]), 'M6 -17a5 5 0 1 0 10 0a5 5 0 1 0-10 0'); S.push(lin([[30, 2], [30, yp * 0.42], [24, yp * 0.54], [2, yp * 0.62]]));

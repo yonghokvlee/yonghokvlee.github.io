@@ -5,13 +5,15 @@ appId: com.yonghokvlee.moldecabal
 - takeScreenshot: 0-intro
 - tapOn: "Saltar|Skip"
 - extendedWaitUntil: {visible: "Sacar este molde|Get this pattern", timeout: 15000}
-- tapOn: "Ajustes|Settings"
 - tapOn: "Español"
+- extendedWaitUntil: {visible: "Sacar este molde", timeout: 10000}
+- tapOn: "Ajustes"
+- tapOn: "Centímetros"
 - tapOn: "Listo"
 - takeScreenshot: 1-inicio
 - scrollUntilVisible: {element: "Camisa escolar.*", direction: DOWN}
 - tapOn: "Camisa escolar.*"
-- extendedWaitUntil: {visible: "Sacar el molde", timeout: 15000}
+- extendedWaitUntil: {visible: "Seguir", timeout: 20000}
 - takeScreenshot: 2-camisa
 - tapOn: "Guardar"
 - tapOn: "Nombre de la persona"

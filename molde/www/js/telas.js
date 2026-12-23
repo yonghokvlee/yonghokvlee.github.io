@@ -20,3 +20,9 @@ export function patron(id, tela, k = 1) {
   if (tela.foto) return `<pattern id="${id}" width="${200 * k}" height="${200 * k}" patternUnits="userSpaceOnUse"><image href="${tela.foto}" width="${200 * k}" height="${200 * k}" preserveAspectRatio="xMidYMid slice"/></pattern>`;
   const [n, f] = (D[tela.d] || D.lisa)(); return `<pattern id="${id}" width="${n}" height="${n}" patternUnits="userSpaceOnUse" patternTransform="scale(${k})">${f(tela.c === 6 && tela.d !== 'lisa' ? '#9A9484' : colorDe(tela.c))}</pattern>`;
 }
+// Un retazo suelto como imagen, para vestir el probador 3D. `n`: cuántos milímetros mide de lado.
+export function muestraTela(tela) {
+  if (tela.foto) return { n: 200, svg: tela.foto };
+  const [n, f] = (D[tela.d] || D.lisa)(), px = Math.round(n * Math.max(4, 320 / n));
+  return { n, svg: 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${n} ${n}">${f(tela.c === 6 && tela.d !== 'lisa' ? '#9A9484' : colorDe(tela.c))}</svg>`) };
+}

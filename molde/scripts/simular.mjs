@@ -116,7 +116,7 @@ async function persona(b, P, R) {
   k.acabado = Math.max(0, 100 - 25 * k.err.length); // cada defecto visible resta 25
   k.total = Math.round(0.15 * k.atractivo + 0.15 * k.aha + 0.15 * k.termina + 0.25 * k.confia + 0.15 * k.gusto + 0.15 * k.acabado); return k;
 }
-const b = await chromium.launch(), fin = Date.now() + min * 60000; let vuelta = 0, todos = [];
+const b = await chromium.launch({ args: ['--disable-3d-apis'] }) /* sin 3D: aquí se prueba el camino, y el probador dibujado por la CPU lo haría lentísimo */, fin = Date.now() + min * 60000; let vuelta = 0, todos = [];
 do {
   const R0 = semilla * 1000 + vuelta, cola = [...PERS.entries()], res = [];
   await Promise.all([0, 1, 2].map(async () => { while (cola.length) { const [i, P] = cola.shift(); try { if (process.env.SOLO && !P.n.startsWith(process.env.SOLO)) continue; res.push(await persona(b, P, azar(R0 * 97 + i))); } catch (e) { res.push({ n: P.n, err: ['CAÍDA ' + e.message.split('\n')[0]], prendas: [], total: 0, aha: 0, termina: 0, confia: 0, atractivo: 0, gusto: 0, acabado: 0 }); } } }));

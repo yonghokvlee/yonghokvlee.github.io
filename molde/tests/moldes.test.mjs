@@ -48,7 +48,8 @@ export function revisar(g, m, o, ctx, r = crear(g, m, o, ctx)) {
     assert.ok(r.escote * 1.25 >= Math.min(585, 485 + (e10('pecho') - 510) * 0.2) - 1, id + ' no pasa la cabeza'); assert.ok(2 * lado(C, 'orilla') > 520 && 2 * lado(C, 'orilla') < 760, id + ' abertura ' + 2 * lado(C, 'orilla'));
   }
   if (g === 'pantalonVestir') {
-    const F = pz(r, 'delantero'), B = pz(r, 'trasero'); cerca(lado(F, 'costado'), lado(B, 'costado'), 0.5, id + ' costado'); cerca(lado(F, 'entrepierna'), lado(B, 'entrepierna'), 1, id + ' entrepierna');
+    const F = pz(r, 'delantero'), B = pz(r, 'trasero'), V = pz(r, 'vistaBolsa'), A = pz(r, 'bolsaAtras'), D = pz(r, 'bolsaAdelante'), J = pz(r, 'vistaBragueta'); cerca(lado(F, 'costado') + r.largoSup, lado(B, 'costado'), 0.5, id + ' costado'); cerca(lado(F, 'entrepierna'), lado(B, 'entrepierna'), 1, id + ' entrepierna');
+    cerca(lado(F, 'bocaBolsa'), lado(D, 'bocaBolsa'), 0.1, id + ' boca'); cerca(lado(A, 'costado') - lado(D, 'costado'), r.largoSup, 1, id + ' bolsa en costado'); assert.ok(V && J && lado(J, 'tiro') >= r.linea.zip, id + ' bragueta');
     cerca(2 * (F.cinturaNeta + B.cinturaNeta), e10('cintura') + 20, 1.5, id + ' cintura'); assert.ok(r.enCadera >= e10('cadera') + 50, id + ' cadera');
     const T = lado(F, 'tiro') + lado(B, 'tiro'); if (ctx.tipo !== 'nino') assert.ok(T >= (2 * e10('tiro') + 0.2 * e10('cadera')) * 0.97, `${id} tiro corto ${T.toFixed(0)}`);
   }

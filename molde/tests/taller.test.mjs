@@ -1,8 +1,8 @@
 // Cambios a mano, varias tallas y DXF: nada se cruza, lo que se une vuelve a medir igual y el archivo conserva los milímetros.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { ORDEN, PRENDAS, TALLAS, crear, medidasIniciales } from '../www/js/moldes.js';
-import { aplicar, asas, cabe, descuadres, emparejar } from '../www/js/ajuste.js'; import { juntar, pdfMolde, pdfPliego } from '../www/js/hojas.js'; import { dxf, abrir } from '../www/js/dxf.js';
-import { seCruza, area, caja } from '../www/js/geom.js'; import { azar } from './util.mjs';
+import { aplicar, asas, cabe, descuadres, emparejar, mitades, partir } from '../www/js/ajuste.js'; import { juntar, pdfMolde, pdfPliego } from '../www/js/hojas.js'; import { dxf, abrir } from '../www/js/dxf.js';
+import { seCruza, area, caja, largo } from '../www/js/geom.js'; import { azar } from './util.mjs';
 const deTalla = (g, tipo, v, o = {}) => crear(g, medidasIniciales(g, tipo, v, o), o, { tipo, v });
 test('mover puntos al azar', () => {
   const R = azar(3); let n = 0, fuera = 0, dis = 0, bien = 0;
@@ -20,7 +20,7 @@ const T = { t: k => k, pieza: k => k }, datos = { titulo: 'x', sub: '', info: ''
 test('varias tallas: caben en el papel y crecen en orden', () => {
   for (const g of ORDEN) for (const tipo of PRENDAS[g].tipos) {
     const ts = (tipo === 'nino' ? [90, 110, 130] : ['S', 'L', 'XXL']).map(v => ({ talla: String(v), r: deTalla(g, tipo, v) })); if (!ts[0].r.piezas.length) continue;
-    const j = juntar(ts); for (const p of j) { const A = p.capas.map(c => Math.abs(area(c.corte))); assert.ok(A[0] <= A[1] + 1 && A[1] <= A[2] + 1, `${g} ${tipo} ${p.id} ${A}`); const b = caja(p.capas.flatMap(c => c.corte)); assert.ok(b.x0 >= p.caja.x0 - 0.01 && b.y1 <= p.caja.y1 + 0.01); }
+    const j = juntar(ts); for (const p of j) { const A = p.capas.map(c => Math.abs(area(c.corte))); /* bolsas y bragueta tienen ancho fijo: su área casi no cambia con la talla */ const hol = /^(vistaBolsa|bolsaAtras|bolsaAdelante|vistaBragueta)$/.test(p.id) ? A[0] * 0.02 : 1; assert.ok(A[0] <= A[1] + hol && A[1] <= A[2] + hol, `${g} ${tipo} ${p.id} ${A}`); const b = caja(p.capas.flatMap(c => c.corte)); assert.ok(b.x0 >= p.caja.x0 - 0.01 && b.y1 <= p.caja.y1 + 0.01); }
     assert.ok(pdfMolde({ ...ts[0].r, piezas: j }, 'carta', [1, 1], T, datos).hojas > 0); assert.ok(pdfPliego({ piezas: j }, T, datos, null, 2000).bytes.length > 1000);
   }
 });
@@ -31,4 +31,22 @@ test('DXF: medidas exactas, piezas abiertas y pares completos', () => {
     const corte = pol.filter(x => x.capa === '1'); assert.equal(corte.length, r.piezas.length + r.rects.length);
     r.piezas.forEach((p, i) => { const b = caja(corte[i].p); assert.ok(Math.abs(b.h - p.caja.h) < 0.01 && Math.abs(b.w - (p.doblez ? 2 * p.caja.x1 : p.caja.w)) < 0.1, `${g} ${p.id} ${b.w} ${p.caja.w}`); if (p.doblez) assert.ok(Math.abs(Math.abs(area(abrir(p.corte))) - 2 * Math.abs(area(p.corte))) < 5, g + p.id); });
   }
+});
+
+test('puntos nuevos y piezas partidas: nada se pierde ni se cruza', () => {
+  const R = azar(77); let partidas = 0, total = 0;
+  for (const g of ORDEN) for (const tipo of PRENDAS[g].tipos) {
+    const v = tipo === 'nino' ? 120 : 'M', o = Object.fromEntries(Object.entries(PRENDAS[g].opciones).map(([k, a]) => [k, a[0]])), m = medidasIniciales(g, tipo, v, o), r = crear(g, m, o, { tipo, v }, 10);
+    for (const p of r.piezas) {
+      const i = p.lados.findIndex(l => !l.quieto && l.n !== 'doblez' && largo(l.p) > 60);
+      if (i >= 0) { const k = `p${i}@0.5`, q = asas(p, { [k]: [0, 0] }).find(a => a.id === k).q, z = aplicar(r, { [p.id]: { [k]: [6, 4] } }).piezas.find(x => x.id === p.id), w = asas(z, { [k]: [6, 4] }).find(a => a.id === k)?.q; if (z !== p) assert.ok(Math.hypot(w[0] - q[0] - 6, w[1] - q[1] - 4) < 1.5, `${g} ${p.id} punto ${w} ${q}`); }
+      for (let n = 0; n < 4; n++) {
+        const c = { id: p.id, a: [Math.floor(R() * p.lados.length), R()], b: [Math.floor(R() * p.lados.length), R()] }, d = mitades(p, c, 10); total++; if (!d) continue; partidas++;
+        const A = d.map(q => Math.abs(area(q.costura))); assert.ok(Math.abs(A[0] + A[1] - Math.abs(area(p.costura))) < 3, `${g} ${p.id} área ${A} ${area(p.costura)}`);
+        for (const q of d) assert.ok(!seCruza(q.corte) && Math.abs(area(q.corte)) > Math.abs(area(q.costura)) && q.id.startsWith(p.id), g + q.id);
+        const x = partir(r, [c]); assert.equal(x.piezas.length, r.piezas.length + 1); assert.equal(x.entero, r);
+      }
+    }
+  }
+  assert.ok(partidas > total * 0.4, `${partidas} de ${total}`);
 });
