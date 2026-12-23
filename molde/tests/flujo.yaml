@@ -1,11 +1,12 @@
 appId: com.yonghokvlee.moldecabal
 ---
 - launchApp: {clearState: true}
-- extendedWaitUntil: {visible: "¿Qué va a coser.*|What are you sewing.*", timeout: 60000}
+- extendedWaitUntil: {visible: "Hacer este vestido|Make this dress", timeout: 60000}
 - tapOn: "Ajustes|Settings"
 - tapOn: "Español"
 - tapOn: "Listo"
 - takeScreenshot: 1-inicio
+- scrollUntilVisible: {element: "Camisa escolar.*", direction: DOWN}
 - tapOn: "Camisa escolar.*"
 - extendedWaitUntil: {visible: "Sacar el molde", timeout: 15000}
 - takeScreenshot: 2-camisa

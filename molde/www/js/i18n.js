@@ -1,6 +1,7 @@
 // Cada texto: [español, inglés, coreano]
 const X = {
-  lema: ['Moldes a su medida, tamaño real', 'Sewing patterns in your size, true to scale', '내 치수에 맞는 실물 크기 옷본'],
+  lema: ['Su medida. Su molde.', 'Your size. Your pattern.', '내 치수, 내 옷본'],
+  hacerVestido: ['Hacer este vestido', 'Make this dress', '이 원피스 만들기'], seguirMolde: ['Seguir con este molde', 'Continue this pattern', '이 옷본 이어 하기'],
   queCoser: ['¿Qué va a coser?', 'What are you sewing?', '무엇을 만들까요?'],
   misMoldes: ['Mis moldes', 'My patterns', '내 옷본'],
   nivel1: ['Para empezar', 'Beginner', '처음이라면'], nivel2: ['Fácil', 'Easy', '쉬움'], nivel3: ['Con paciencia', 'Takes patience', '조금 어려움'],
