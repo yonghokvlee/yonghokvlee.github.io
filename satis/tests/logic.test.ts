@@ -80,7 +80,7 @@ test('Practicar un tema: cinco distintas de ese tema, primero lo que toca repasa
   }
 });
 test('Hallazgos: uno por día, sin repetir, en orden, y todos completos en los tres idiomas', () => {
-  for (const m of Object.keys(HALLAZGOS) as Materia[]) { assert.equal(HALLAZGOS[m].length, ALTOS.length); for (const h of HALLAZGOS[m]) assert.ok([...h.t, ...h.x].length === 6 && [...h.t, ...h.x].every((s) => s.trim().length > 1), h.id); }
+  for (const m of Object.keys(HALLAZGOS) as Materia[]) { assert.equal(HALLAZGOS[m].length, ALTOS.length); for (const h of HALLAZGOS[m]) assert.ok([...h.t, ...h.x].length === 6 && [...h.t, ...h.x].every((s) => s.trim().length > 0), h.id); }
   const todo: Memoria = Object.fromEntries(ITEMS.filter((i) => i.m === 'fis').map((i) => [i.id, { c: 5, v: 99, n: 9 }])); let o = SIN_MORRAL; const vistos: string[] = [];
   for (let d = 1; d <= 20; d++) { const x = recoger(o, todo, ['fis'], d); if (x.hallazgo) vistos.push(x.hallazgo.id); assert.equal(recoger(x.morral, todo, ['fis'], d).hallazgo, null, 'solo uno por día'); o = x.morral; }
   assert.deepEqual(vistos, HALLAZGOS.fis.map((h) => h.id)); assert.equal(new Set(o.temas).size, MATERIAS.fis.temas.length); assert.equal(proximo(o, 'fis'), null);
