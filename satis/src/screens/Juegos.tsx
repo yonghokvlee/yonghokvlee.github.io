@@ -46,7 +46,7 @@ export function Reto({ datos, dia, salir, guardar, compartir, rafaga }: { datos:
     <View style={{ gap: 10, marginTop: 18 }}>{ids.map((x, i) => { const p = abrir(x, dia); return <View key={x} style={[e.caja, { flexDirection: 'row', gap: 10, padding: 12 }]}><Icono d={res[i] ? I.si : I.x} color={res[i] ? C.bien : C.mal} /><View style={{ flex: 1 }}><T style={{ fontSize: 17, lineHeight: 23, color: C.gris }}>{p.q}</T><T style={{ fontFamily: F.m }}>{p.ok}</T></View></View>; })}</View>
   </Pantalla>;
   const k = elegida >= 0 ? res.length - 1 : res.length, p = abrir(ids[k], dia), bien = elegida >= 0 && p.op[elegida] === p.ok;
-  return <Pantalla salir={salir} cabeza={<View style={{ flexDirection: 'row', gap: 6 }} accessible accessibilityLabel={tr('{a} de {b}', { a: k + 1, b: 5 })}>{ids.map((x, i) => <View key={x} style={{ flex: 1, height: 14, borderRadius: 7, backgroundColor: res[i] === undefined ? C.linea : res[i] ? C.bien : C.mal }} />)}</View>}
+  return <Pantalla salir={salir} vista={elegida >= 0 ? 'fin' : `${k}`} cabeza={<View style={{ flexDirection: 'row', gap: 6 }} accessible accessibilityLabel={tr('{a} de {b}', { a: k + 1, b: 5 })}>{ids.map((x, i) => <View key={x} style={{ flex: 1, height: 14, borderRadius: 7, backgroundColor: res[i] === undefined ? C.linea : res[i] ? C.bien : C.mal }} />)}</View>}
     pie={elegida >= 0 ? <><View testID="explica" accessibilityLiveRegion="polite"><T style={{ fontFamily: F.g, color: bien ? C.bien : C.mal }}>{tr(bien ? '¡Cabal!' : 'Esta no era')}</T><T style={{ fontSize: 17, lineHeight: 23 }}>{p.x}</T></View><Boton testID="seguir" texto={tr('Seguir')} onPress={() => setE(-1)} /></> : null}>
     <Hoja key={k} p={p} elegida={elegida} onElegir={(i) => { const r = [...res, p.op[i] === p.ok]; setE(i); setRes(r); guardar(r); sonar(p.op[i] === p.ok ? 'cabal' : 'paso'); }} sello={tr('Reto')} />
   </Pantalla>;
@@ -67,7 +67,7 @@ export function Simulacro({ datos, salir, acabar, fin }: { datos: Datos; salir: 
   }
   if (seguro) return <Pantalla titulo={tr('Simulacro')} salir={() => setS(false)} pie={<><Boton testID="quedarme" texto={tr('Seguir el simulacro')} onPress={() => setS(false)} /><Boton testID="dejar" tono="texto" texto={tr('Dejarlo')} onPress={salir} /></>}><H>{tr('¿Dejás el simulacro?')}</H><T style={{ marginTop: 8 }}>{tr('No se guarda la nota.')}</T></Pantalla>;
   const ultima = i === ps.length - 1;
-  return <Pantalla salir={pedir} cabeza={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1 }}><Barra v={(i + 1) / ps.length} alto={14} /></View><T testID="reloj" style={{ fontFamily: F.g, fontSize: 20, width: 62, textAlign: 'right' }}>{reloj(q)}</T></View>}
+  return <Pantalla salir={pedir} vista={`${i}`} cabeza={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1 }}><Barra v={(i + 1) / ps.length} alto={14} /></View><T testID="reloj" style={{ fontFamily: F.g, fontSize: 20, width: 62, textAlign: 'right' }}>{reloj(q)}</T></View>}
     pie={<View style={{ flexDirection: 'row', gap: 8 }}>{i ? <Boton testID="antes" tono="claro" style={{ flex: 1 }} texto={tr('Anterior')} onPress={() => setI(i - 1)} /> : null}<Boton testID="seguir" style={{ flex: 2 }} tono={ultima ? 'lava' : 'claro'} texto={tr(ultima ? 'Entregar' : r[i] === undefined ? 'Saltar' : 'Siguiente')} onPress={() => (ultima ? cerrar() : setI(i + 1))} /></View>}>
     <Hoja key={i} p={ps[i]} elegida={r[i] ?? -1} onElegir={(k) => { const n = [...r]; n[i] = k; setR(n); }} muda sello={`${i + 1}/${ps.length}`} />
   </Pantalla>;

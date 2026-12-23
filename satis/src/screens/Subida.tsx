@@ -24,7 +24,7 @@ export function Subida({ curso, guardar, responde, salir, terminar }: { curso: N
     else c = { ...curso, seg, i: curso.i + 1, bien: curso.bien + (bien ? 1 : 0), fallas: bien ? curso.fallas : [...curso.fallas, id] };
     setE(-1); guardar(c); if (c.i >= c.ids.length && !c.fallas.length) terminar(c);
   };
-  return <Pantalla salir={salir} cabeza={<View accessible accessibilityLabel={tr('{a} de {b}', { a: Math.min(curso.i + 1, curso.ids.length), b: curso.ids.length })}><Barra v={curso.i / total} alto={14} /></View>}
+  return <Pantalla salir={salir} vista={elegida >= 0 ? 'fin' : `${curso.i}-${vuelta.current}`} cabeza={<View accessible accessibilityLabel={tr('{a} de {b}', { a: Math.min(curso.i + 1, curso.ids.length), b: curso.ids.length })}><Barra v={curso.i / total} alto={14} /></View>}
     pie={elegida >= 0 ? <><View testID="explica" accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 10 }}><Icono d={bien ? I.si : I.x} color={bien ? C.bien : C.mal} /><View style={{ flex: 1 }}><T style={{ fontFamily: F.g, color: bien ? C.bien : C.mal }}>{tr(bien ? (repaso ? '¡Ahora sí!' : '¡Cabal!') : 'Todavía no. Vuelve al final.')}</T><T style={{ fontSize: 17, lineHeight: 23 }}>{p.x}</T></View></View><Boton testID="seguir" texto={tr('Seguir')} onPress={seguir} /></> : null}>
     <Hoja key={`${id}-${curso.i}-${vuelta.current}`} p={p} elegida={elegida} onElegir={elegir} sello={repaso ? tr('Otra oportunidad') : undefined} />
   </Pantalla>;

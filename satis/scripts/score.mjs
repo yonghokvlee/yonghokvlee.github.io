@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 import sharp from 'sharp';
 import { ITEMS } from '../src/data/banco.ts';
 const env = { ...process.env, EXPO_OFFLINE: '1', CI: '1', NODE_NO_WARNINGS: '1' };
-const correr = (c, a) => promisify(execFile)(c, a, { env, timeout: 280000, maxBuffer: 1e8 }).then((r) => ({ ok: true, s: r.stdout + r.stderr }), (e) => ({ ok: false, s: `${e.stdout ?? ''}${e.stderr ?? ''}${e.message}` }));
+const correr = (c, a, mas = {}) => promisify(execFile)(c, a, { env: { ...env, ...mas }, timeout: 280000, maxBuffer: 1e8 }).then((r) => ({ ok: true, s: r.stdout + r.stderr }), (e) => ({ ok: false, s: `${e.stdout ?? ''}${e.stderr ?? ''}${e.message}` }));
 const leer = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? leer(`${d}/${f.name}`) : [`${d}/${f.name}`]));
 mkdirSync('.cache', { recursive: true });
 const filas = [], nota = (id, pts, ok, detalle = '') => filas.push({ id, pts, ok: !!ok, detalle: String(detalle).slice(0, 400) });
@@ -14,8 +14,9 @@ const [web, android, tipos, logica, banco, segundo, ciego, sim, textos, config, 
   correr('node', ['--test', '--test-reporter=tap', 'tests/logic.test.ts']), correr('node', ['scripts/banco.mjs']), correr('node', ['scripts/recalcular.mjs']), correr('node', ['scripts/ciego.mjs', 'comparar']), correr('node', ['scripts/simular.mjs', '--json']), correr('node', ['scripts/textos.mjs']), correr('npx', ['expo', 'config', '--type', 'introspect', '--json']), correr('node', ['scripts/cabe.mjs']),
 ]);
 if (!web.ok) console.error(web.s.slice(-1500));
-const TAM = [['360x640', 'es'], ['393x852', 'ko'], ['440x956', 'en']];
-const [cap, ...e2e] = await Promise.all([correr('node', ['scripts/capturas.mjs']), ...TAM.map(async ([t, i]) => { const r = await correr('node', ['tests/e2e.mjs', t, i]); return r.ok ? JSON.parse(readFileSync(`.cache/e2e-${t}-${i}.json`, 'utf8')) : { roto: r.s.slice(-300) }; })]);
+// El cuarto imita la letra grande del teléfono (1.3).
+const TAM = [['360x640', 'es'], ['393x852', 'ko'], ['440x956', 'en'], ['360x640', 'es', '1.3']];
+const [cap, ...e2e] = await Promise.all([correr('node', ['scripts/capturas.mjs']), ...TAM.map(async ([t, i, g]) => { const r = await correr('node', ['tests/e2e.mjs', t, i], g ? { LETRA: g } : {}); return r.ok ? JSON.parse(readFileSync(`.cache/e2e-${t}-${i}${g ? '-grande' : ''}.json`, 'utf8')) : { roto: r.s.slice(-300) }; })]);
 const b = JSON.parse(banco.s.slice(banco.s.indexOf('{'), banco.s.lastIndexOf('}') + 1)), f = b.fallos ?? b.f ?? b;
 nota('A1', 5, !f.A1.length, f.A1); nota('A2', 4, !f.A2.length, f.A2); nota('A3', 3, !f.A3.length, f.A3);
 nota('A4', 6, !f.A4.length && segundo.ok, segundo.s.trim()); nota('A5', 7, ciego.s.trim() === '[]', ciego.s);

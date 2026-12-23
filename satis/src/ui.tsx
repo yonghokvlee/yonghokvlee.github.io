@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { BackHandler, Platform, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { tr } from './idioma.ts';
@@ -27,14 +27,17 @@ export const I = {
 export function Redondo({ d, onPress, nombre, testID }: { d: string; onPress: () => void; nombre: string; testID: string }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={nombre} testID={testID} onPress={onPress} hitSlop={4} style={e.redondo}><Icono d={d} /></Pressable>;
 }
-export function Pantalla({ children, titulo, salir, pie, fondo = C.hoja, cabeza }: { children: ReactNode; titulo?: string; salir?: () => void; pie?: ReactNode; fondo?: string; cabeza?: ReactNode }) {
-  const m = useSafeAreaInsets();
+export function Pantalla({ children, titulo, salir, pie, fondo = C.hoja, cabeza, vista }: { children: ReactNode; titulo?: string; salir?: () => void; pie?: ReactNode; fondo?: string; cabeza?: ReactNode; vista?: string }) {
+  const m = useSafeAreaInsets(), rollo = useRef<ScrollViewInstance>(null);
+  // `vista`: 'fin' baja hasta las opciones cuando sale la explicación, que las tapaba en pantallas chicas o con letra grande; otro valor vuelve arriba.
+  const acomodar = () => { if (vista === 'fin') rollo.current?.scrollToEnd({ animated: true }); };
+  useEffect(() => { if (vista === 'fin') acomodar(); else if (vista) rollo.current?.scrollTo({ y: 0, animated: false }); }, [vista]);
   return <View style={{ flex: 1, backgroundColor: fondo }}>
     <View style={{ paddingTop: m.top + 8, paddingHorizontal: 12, paddingBottom: 6, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       {salir ? <Redondo d={cabeza ? I.x : I.atras} onPress={salir} nombre={tr(cabeza ? 'Salir' : 'Regresar')} testID="atras" /> : null}
       <View style={{ flex: 1 }}>{cabeza ?? (titulo ? <T accessibilityRole="header" style={{ fontFamily: F.g, fontSize: 22, lineHeight: 28 }}>{titulo}</T> : null)}</View>
     </View>
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 8, paddingBottom: 24, alignItems: 'center' }}><View style={e.ancho}>{children}</View></ScrollView>
+    <ScrollView ref={rollo} onLayout={acomodar} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 8, paddingBottom: 24, alignItems: 'center' }}><View style={e.ancho}>{children}</View></ScrollView>
     {pie ? <View style={{ paddingHorizontal: 18, paddingTop: 10, paddingBottom: Math.max(m.bottom, 12) + 4, alignItems: 'center' }}><View style={[e.ancho, { gap: 8 }]}>{pie}</View></View> : null}
   </View>;
 }

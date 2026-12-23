@@ -29,7 +29,7 @@ export const GENTE = [
 ];
 // Supuestos que se pueden mover para ver si las conclusiones aguantan: olvido (cuánto dura lo aprendido), aprende, ganas (abrir la app) y lento (tiempo por pregunta).
 const S = { olvido: 1, aprende: 1, ganas: 1, lento: 1, ...JSON.parse(process.env.SUPUESTOS ?? '{}') };
-const DIAS = 60, sig = (x) => 1 / (1 + Math.exp(-x)), med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)] ?? 0;
+const NOTA = Number(process.env.NOTA ?? 30), DIAS = Number(process.env.DIAS ?? 60), sig = (x) => 1 / (1 + Math.exp(-x)), med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)] ?? 0;
 
 function vivir(g, k, modo, ds0) {
   const ds = ds0 + Number(process.env.SEMILLA ?? 0);
@@ -44,7 +44,7 @@ function vivir(g, k, modo, ds0) {
   s.nota0 = nota(0);
   const dado = conSemilla(9000 + k);
   for (let d = 0; d < DIAS; d++) {
-    const abre = dado() < Math.min(0.97, g.va * S.ganas) || d === 0; if (d === 30) s.nota30 = nota(30); if (d === 14) s.temas14 = g.mats.flatMap((m) => MATERIAS[m].temas.map((_, t) => ITEMS.some((i) => i.m === m && i.t === t && mem[i.id]))).filter((x) => !x).length;
+    const abre = dado() < Math.min(0.97, g.va * S.ganas) || d === 0; if (d === NOTA) s.nota30 = nota(NOTA); if (d === 14) s.temas14 = g.mats.flatMap((m) => MATERIAS[m].temas.map((_, t) => ITEMS.some((i) => i.m === m && i.t === t && mem[i.id]))).filter((x) => !x).length;
     if (!abre) continue;
     const pool = ITEMS.filter((i) => g.mats.includes(i.m)), ids = modo === 'azar' ? Array.from({ length: cuantasCaben(ritmo) }, () => pool[Math.floor(azar() * pool.length)].id) : armar(mem, g.mats, d, azar, cuantasCaben(ritmo));
     s.antes += ids.filter((i) => mem[i] && mem[i].v > d).length; if (!ids.some((i) => !mem[i] || mem[i].v <= d)) s.vacias++;
@@ -82,7 +82,7 @@ export function simular(vueltas = 5) {
   });
   const f = { B1: [], B2: [], B3: [], C1: [], C2: [], C3: [] }, pro = (k) => filas.reduce((a, x) => a + x[k], 0) / filas.length;
   const mm = med(filas.map((x) => x.min)); if (mm < 3 || mm > 6) f.B1.push(`mediana ${mm.toFixed(1)} min`); for (const x of filas) if (x.min > 8) f.B1.push(`${x.n}: ${x.min.toFixed(1)} min`);
-  for (const x of filas) { if (x.antes > 0) f.B2.push(`${x.n}: ${x.antes.toFixed(0)} repetidas antes de tiempo`); if (x.quedan < POR_SUBIDA) f.B2.push(`${x.n}: al día 60 le quedan ${x.quedan.toFixed(1)} de ${POR_SUBIDA}`); if (x.acierto < 0.55 || x.acierto > 0.9) f.B3.push(`${x.n}: acierta ${(100 * x.acierto).toFixed(0)} %`); if (x.falta14 > 0) f.C2.push(`${x.n}: ${x.falta14.toFixed(1)} temas sin ver a los 14 días`); }
+  for (const x of filas) { if (x.antes > 0) f.B2.push(`${x.n}: ${x.antes.toFixed(0)} repetidas antes de tiempo`); if (x.quedan < POR_SUBIDA) f.B2.push(`${x.n}: al día ${DIAS} le quedan ${x.quedan.toFixed(1)} de ${POR_SUBIDA}`); if (x.acierto < 0.55 || x.acierto > 0.9) f.B3.push(`${x.n}: acierta ${(100 * x.acierto).toFixed(0)} %`); if (x.falta14 > 0) f.C2.push(`${x.n}: ${x.falta14.toFixed(1)} temas sin ver a los 14 días`); }
   const gana = filas.filter((x) => x.n30 > x.azar30).length; if (gana < 20 || pro('n30') <= pro('azar30')) f.C1.push(`gana en ${gana} de 24`); const aj = filas.filter((x) => x.aja >= 0.5).length; if (aj < 20) f.C3.push(`${aj} de 24 lo viven el primer día`);
   return { f, filas, resumen: { contentos: pro('total'), min: mm, acierto: pro('acierto'), n0: pro('n0'), n30: pro('n30'), azar30: pro('azar30'), gana, aja: aj, antes: pro('antes'), quedan: pro('quedan'), largos: pro('largos'), duros: pro('duros'), tropiezos: pro('tropiezos'), sinMetros: pro('sinMetros'), cortes: pro('cortes') } };
 }

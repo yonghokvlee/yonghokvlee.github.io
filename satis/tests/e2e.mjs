@@ -6,13 +6,15 @@ import { servir } from '../scripts/servidor.mjs';
 import { FIJAS } from '../src/data/banco.ts';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const tam = process.argv[2] ?? '393x852', idioma = process.argv[3] ?? 'es', [W, H] = tam.split('x').map(Number), dir = `.cache/pantallas/${tam}-${idioma}`;
+const tam = process.argv[2] ?? '393x852', idioma = process.argv[3] ?? 'es', [W, H] = tam.split('x').map(Number), dir = `.cache/pantallas/${tam}-${idioma}${process.env.LETRA ? '-grande' : ''}`;
 mkdirSync(dir, { recursive: true });
 const fallos = { D1: [], D2: [], D3: [], D4: [], D5: [], ADS: [] };
 const medidas = {}; // palabras y botones de cada pantalla, para que no engorden
 const exige = (k, ok, msg) => { if (!ok) fallos[k].push(msg); };
 const srv = await servir('dist'), nav = await chromium.launch();
 const ctx = await nav.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, locale: { es: 'es-GT', en: 'en-US', ko: 'ko-KR' }[idioma], timezoneId: 'America/Guatemala' });
+// LETRA=1.3 imita la letra grande del teléfono: agranda cada texto, no los íconos ni los espacios.
+if (process.env.LETRA) await ctx.addInitScript((z) => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = `div[dir="auto"]{zoom:${z}}`; document.head.append(s); }), process.env.LETRA);
 const p = await ctx.newPage(); p.setDefaultTimeout(8000);
 const errores = [], externas = [];
 p.on('pageerror', (x) => errores.push(String(x))); p.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
@@ -84,9 +86,17 @@ const contestar = async (quiere = true) => {
   const q = await id('pregunta').innerText(), ops = (await p.locator('[data-testid^=op-]').evaluateAll((x) => x.map((y) => y.getAttribute('aria-label')))).map((s) => s.slice(3));
   let k = ops.findIndex((o) => buenaDe.has(`${q}|${o}`)); if (!quiere && k >= 0) k = (k + 1) % 4; await toque(`op-${Math.max(0, k)}`); return k >= 0;
 };
+// Al contestar, la correcta tiene que quedar a la vista sin que la persona mueva la pantalla.
+const correctaALaVista = async (donde) => {
+  const ve = () => p.evaluate(() => { const o = [...document.querySelectorAll('[data-testid^=op-]')].find((x) => /\. (Correcta|Correct|정답)$/.test(x.getAttribute('aria-label'))), q = o?.getBoundingClientRect(), z = o?.closest('[style*="flex"]') && [...document.querySelectorAll('div')].find((x) => /auto|scroll/.test(getComputedStyle(x).overflowY) && x.contains(o))?.getBoundingClientRect(); return q && z ? q.top >= z.top - 4 && q.bottom <= z.bottom + 4 : null; });
+  let v; for (let i = 0; i < 30 && !(v = await ve()); i++) await p.waitForTimeout(40);
+  // Medir solo cuando la pantalla dejó de moverse.
+  const donde0 = () => p.evaluate(() => [...document.querySelectorAll('div')].reduce((a, x) => a + x.scrollTop, 0)); for (let a = -1, b = await donde0(), i = 0; a !== b && i < 15; i++) { a = b; await p.waitForTimeout(90); b = await donde0(); }
+  if (!v) await p.screenshot({ path: `${dir}/tapada-${donde}.png` }); exige('D3', v, `${donde}: la respuesta correcta queda ${v === null ? 'sin marcar' : 'tapada'}`);
+};
 const cortes = () => p.evaluate(() => globalThis.cortesVistos ?? 0);
 const subir = async (nombre, foto) => {
-  let n = 0; while (!(await id('listo').count()) && n < 60) { await contestar(n !== 2); await id('explica').waitFor(); if (foto && (n < 4 || n === 12)) await revisar(`${nombre}-${n}`); await toque('seguir'); n++; await p.waitForTimeout(20); }
+  let n = 0; while (!(await id('listo').count()) && n < 60) { await contestar(n !== 2); await id('explica').waitFor(); await correctaALaVista(`${nombre}-${n}`); if (foto && (n < 4 || n === 12)) await revisar(`${nombre}-${n}`); await toque('seguir'); n++; await p.waitForTimeout(20); }
   await p.clock.runFor(1500); return n;
 };
 
@@ -124,5 +134,5 @@ await paso('otras', async () => {
 });
 exige('D5', !errores.length, `errores: ${[...new Set(errores)].slice(0, 3)}`); exige('D5', !externas.length, `pedidos afuera: ${externas.slice(0, 3)}`);
 for (const k in fallos) fallos[k] = [...new Set(fallos[k])];
-writeFileSync(`.cache/e2e-${tam}-${idioma}.json`, JSON.stringify(fallos, null, 1)); if (process.argv[4]) console.log(JSON.stringify(medidas)); console.log(tam, idioma, JSON.stringify(fallos, null, 1));
+writeFileSync(`.cache/e2e-${tam}-${idioma}${process.env.LETRA ? '-grande' : ''}.json`, JSON.stringify(fallos, null, 1)); if (process.argv[4]) console.log(JSON.stringify(medidas)); console.log(tam, idioma, JSON.stringify(fallos, null, 1));
 await nav.close(); srv.cerrar();

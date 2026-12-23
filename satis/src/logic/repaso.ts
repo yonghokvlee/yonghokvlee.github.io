@@ -54,10 +54,12 @@ export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas
   // Si en general se falla mucho, lo nuevo sale más suave hasta agarrar confianza (ronda 11).
   let vio = 0, sabe = 0; for (const i of ITEMS) if (mats.includes(i.m) && m[i.id]) { vio++; if (m[i.id].c >= 2) sabe++; }
   const suave = vio >= 12 ? Math.max(0, SUAVE - sabe / vio) * FUERZA : 0;
+  // Y quien ya domina casi todo después de semanas recibe lo más difícil: si no, a los cuatro meses acertaba más de 9 de cada 10 y se aburría (ronda 13).
+  const reta = vio >= 150 && sabe / vio > 0.85 ? 3 : 0;
   const peso = (i: Item) => {
     const k = clave(i), { visto, nivel: n, peso: p } = temas.get(k)!, ya = veces[k] ?? 0;
     // 1) Un tema que nunca se ha visto va primero. 2) Luego los flojos que más pesan. 3) La dificultad sigue a la persona: ni regalado ni imposible.
-    return (visto + ya === 0 ? 3 : 0) + 3 * (1 - n) * p - 0.7 * ya - 0.25 * (deMat[i.m] ?? 0) - 0.6 * Math.abs(i.d - (0.3 + 2.2 * n - suave));
+    return (visto + ya === 0 ? 3 : 0) + 3 * (1 - n) * p - 0.7 * ya - 0.25 * (deMat[i.m] ?? 0) - 0.6 * Math.abs(i.d - (0.3 + 2.2 * n + reta * Math.max(0, n - 0.8) - suave));
   };
   while (elegidas.length < cuantas && nuevas.length) {
     let b = 0, mejor = -Infinity;
