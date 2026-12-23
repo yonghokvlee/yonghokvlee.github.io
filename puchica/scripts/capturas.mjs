@@ -37,9 +37,9 @@ const escenas = [
       const o = await p.locator('[data-testid^=op-]').evaluateAll((x) => x.map((y) => y.getAttribute('aria-label')));
       await t(p, `op-${o.findIndex((x) => (i !== 4) === (x === ok))}`); await t(p, 'siguiente');
     }
-    await p.getByTestId('total').waitFor(); return p.screenshot();
+    await p.getByTestId('total').waitFor(); await p.clock.runFor(800); return p.screenshot();
   }],
-  ['Todo sin internet', async (p) => { await t(p, 'ruta-trivia'); await t(p, 'rapido'); const q = await p.getByTestId('pregunta').innerText(); const ok = PREGUNTAS.find((x) => x.q === q).ok; await p.getByRole('button', { name: ok, exact: true }).click(); return p.screenshot(); }],
+  ['Todo sin internet', async (p) => { await t(p, 'ruta-trivia'); await t(p, 'rapido'); const q = await p.getByTestId('pregunta').innerText(); const ok = PREGUNTAS.find((x) => x.q === q).ok; await p.getByRole('button', { name: ok, exact: true }).click(); await p.clock.runFor(800); return p.screenshot(); }],
 ];
 const fuente = readFileSync('node_modules/@expo-google-fonts/bowlby-one/400Regular/BowlbyOne_400Regular.ttf').toString('base64');
 await Promise.all(escenas.map(async ([frase, f], i) => {

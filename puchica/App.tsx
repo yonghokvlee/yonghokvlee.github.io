@@ -1,4 +1,4 @@
-import { useFonts } from 'expo-font';
+import { loadAsync, useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as StoreReview from 'expo-store-review';
@@ -35,10 +35,13 @@ export default function App() {
     Barlow: require('@expo-google-fonts/barlow-semi-condensed/500Medium/BarlowSemiCondensed_500Medium.ttf'),
     BarlowSemi: require('@expo-google-fonts/barlow-semi-condensed/600SemiBold/BarlowSemiCondensed_600SemiBold.ttf'),
     BarlowBold: require('@expo-google-fonts/barlow-semi-condensed/800ExtraBold/BarlowSemiCondensed_800ExtraBold.ttf'),
-    CoreanoTexto: require('./assets/fuentes/NotoSansKR-Medium.ttf'),
-    CoreanoFuerte: require('./assets/fuentes/NotoSansKR-Bold.ttf'),
   });
   const { datos, cambiar } = useDatos();
+  // Las letras coreanas pesan más que todas las demás juntas: solo se cargan si hacen falta.
+  const [coreanas, setCoreanas] = useState(false), enCoreano = datos?.idioma === 'ko';
+  useEffect(() => {
+    if (enCoreano) loadAsync({ CoreanoTexto: require('./assets/fuentes/NotoSansKR-Medium.ttf'), CoreanoFuerte: require('./assets/fuentes/NotoSansKR-Bold.ttf') }).catch(() => {}).then(() => setCoreanas(true));
+  }, [enCoreano]);
   if (datos) ponerIdioma(datos.idioma);
   const [donde, setDonde] = useState<Destino | 'inicio'>('inicio');
   // Logros por enseñar, y lo que sigue cuando se terminen de ver.
@@ -46,7 +49,7 @@ export default function App() {
   const [fiesta, setFiesta] = useState<{ cola: Festejo[]; luego: () => void } | null>(null);
   // Hay un resultado sin despedir: al salir de él puede ir un anuncio.
   const corte = useRef(false);
-  const listo = (letras || !!error) && !!datos;
+  const listo = (letras || !!error) && !!datos && (!enCoreano || coreanas);
   const inicio = () => setDonde('inicio');
 
   useEffect(() => { if (listo) SplashScreen.hideAsync().catch(() => {}); }, [listo]);
