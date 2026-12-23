@@ -1,6 +1,6 @@
 // Imprime de mentira: convierte el PDF en imagen, lo encoge como una impresora y mide sobre el papel.
 import test from 'node:test'; import assert from 'node:assert/strict'; 
-import { crear, medidasIniciales } from '../www/js/moldes.js'; 
+import { crear, medidasIniciales, enPapel, ORDEN, PRENDAS } from '../www/js/moldes.js'; 
 import { pdfMolde, pdfPrueba, pdfPliego, escalaDe, MARGEN, PAPEL, PRUEBA } from '../www/js/hojas.js';
 import { T } from '../www/js/i18n.js';
 import { paginas, medirMolde, MM } from './medir.mjs';
@@ -23,3 +23,5 @@ test('sin corregir, una impresora al 94 % sí arruina el molde', () => {
   const r = crear('camisa', medidasIniciales('camisa', 'nino', 110), {}, { tipo: 'nino', v: 110 }), m = medir(r, 'carta', [1, 1], [0.94, 0.94]); assert.ok(m.faltan > m.vistos * 0.3, `${m.faltan}/${m.vistos}`);
 });
 test('el pliego trae una regla de 10 cm y cabe todo', () => { for (const g of ['camisa', 'pantalon', 'circular']) { const o = pdfPliego(crear(g, medidasIniciales(g, 'mujer', 'M'), {}, { tipo: 'mujer', v: 'M' }), T, datos, null); assert.ok(o && o.H < 2500, g); assert.equal(paginas(o.bytes).length, 1); } });
+
+test('los dos archivos salen para todas las prendas, con sus piezas chicas', () => { for (const g of ORDEN) for (const tipo of PRENDAS[g].tipos) { const v = tipo === 'nino' ? 110 : 'M', o = Object.fromEntries(Object.entries(PRENDAS[g].opciones).map(([k, a]) => [k, a.at(-1)])), r = crear(g, medidasIniciales(g, tipo, v, o), o, { tipo, v }); for (const todas of [false, true]) { const piezas = enPapel(r, todas); if (!piezas.length) continue; assert.ok(pdfMolde({ ...r, piezas }, 'carta', [1, 1], T, datos).bytes.length > 1000, g); let a = 900, p; while (!(p = pdfPliego({ ...r, piezas }, T, datos, null, a)) && a < 2000) a += 100; assert.ok(p, g); } } });

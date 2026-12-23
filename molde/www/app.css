@@ -104,3 +104,5 @@ table thead td{border:0}
 .tablero #mesa:has(.nums){height:auto;min-height:clamp(300px,48vh,470px);align-content:space-between}.tablero #mesa:has(.nums) .mesa{height:clamp(230px,36vh,360px)}
 .foto span{font-size:13px;line-height:1;display:grid;justify-items:center;gap:3px}.foto .icono{width:24px;height:24px}.telas .foto{flex:0 0 72px}.foto.si img{position:absolute;inset:0}.foto.si span{position:relative;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}.foto.si .icono{filter:drop-shadow(0 0 2px #000)}
 .mando{background:#000}.gp.raya{stroke-dasharray:3 3}
+.mapah{display:block;width:100%;max-height:300px;margin:4px 0 16px}.mapah rect{fill:#fff;stroke:var(--linea);stroke-width:1;vector-effect:non-scaling-stroke}.mapah path{fill:#FFC62940;stroke:var(--tinta);stroke-width:1.4;vector-effect:non-scaling-stroke}.mapah text{font-family:C,sans-serif;font-weight:600;fill:var(--suave)}
+.comparte{position:absolute;right:4px;top:4px;color:#fff}.tomas{-webkit-mask:linear-gradient(90deg,#000 90%,#0003);mask:linear-gradient(90deg,#000 90%,#0003)}#app.proy:has(.mando.fuera) .mapa{display:none}

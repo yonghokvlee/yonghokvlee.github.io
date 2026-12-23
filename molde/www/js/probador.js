@@ -54,7 +54,7 @@ function torso(C, t) {
   };
   const punto = (x, y, atras, fuera = 0) => { // x: distancia sobre la pieza desde el centro
     const r = an(y); let g;
-    if (y < t.yU) { g = lim(x / r.Q) * PI / 2; g = angulo(r, lim(x / r.Q) * r.H / 2); if (atras) g = PI - g; }
+    if (y < t.yU && r.Q) { g = lim(x / r.Q) * PI / 2; g = angulo(r, lim(x / r.Q) * r.H / 2); if (atras) g = PI - g; }
     else { const F = t.wf(y), A = t.wb(y); g = angulo(r, (atras ? F + A - x : x) / (F + A) * r.H); }
     const rec = y < t.yU ? 1 - suave(y, t.drop, t.drop + (t.yU - t.drop) * 0.6) : 0; let e = 1 + (r.e ? r.e * (Math.cos(r.n * g) + 0.3 * Math.cos(r.n * 0.62 * g + 1)) : 0);
     let X = r.a * Math.sin(g) * e, Z = r.b * Math.cos(g) * e;

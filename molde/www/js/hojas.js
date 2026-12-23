@@ -34,12 +34,13 @@ function celdas(lugares, tw, th) {
 }
 function estantes(piezas, ancho, giros) {
   const it = piezas.map((p, i) => ({ p, g: giros >> i & 1 })).map(o => ({ ...o, w: o.g ? o.p.caja.h : o.p.caja.w, h: o.g ? o.p.caja.w : o.p.caja.h }));
+  const A = 3; ancho -= A; // la línea de corte no cae sobre la orilla de la hoja
   if (it.some(o => o.w > ancho)) return null;
   it.sort((a, b) => b.h - a.h); const fil = []; let y = 0;
   for (const o of it) {
     let f = fil.find(f => f.x + o.w <= ancho && o.h <= f.h);
     if (!f) { f = { x: 0, y, h: o.h }; fil.push(f); y += o.h + 4; }
-    o.x = f.x; o.y = f.y; f.x += o.w + 4;
+    o.x = f.x + A; o.y = f.y + A; f.x += o.w + 4;
   }
   return it;
 }
@@ -51,6 +52,11 @@ export function repartir(piezas, papel, s = [1, 1]) {
   return { ...mejor, tw, th, uw, uh };
 }
 const LETRA = i => String.fromCharCode(65 + i);
+// Dibujo de cómo quedan las hojas, para verlo antes de imprimir
+export function mapa(R) {
+  const d = a => 'M' + a.map(q => q.map(n => n.toFixed(0)).join(' ')).join('L') + 'Z', f = R.tw * 0.24;
+  return `<svg class="mapah" viewBox="-6 -6 ${(R.C * R.tw + 12).toFixed(0)} ${(R.F * R.th + 12).toFixed(0)}" aria-hidden="true">${R.hojas.map(([y, x]) => `<rect x="${(x * R.tw).toFixed(0)}" y="${(y * R.th).toFixed(0)}" width="${R.tw.toFixed(0)}" height="${R.th.toFixed(0)}"/>`).join('')}${R.lugares.map(l => `<path d="${d(l.p.corte.map(mover(l)))}"/>`).join('')}${R.hojas.map(c => `<text x="${((c[1] + 0.06) * R.tw).toFixed(0)}" y="${(c[0] * R.th + f).toFixed(0)}" font-size="${f.toFixed(0)}">${nombreHoja(c)}</text>`).join('')}</svg>`;
+}
 export const nombreHoja = ([f, c]) => LETRA(f) + (c + 1);
 
 // Varias tallas en una pieza: una línea distinta por talla, todas alineadas en el mismo origen
@@ -87,8 +93,9 @@ function dibujarPieza(D, l, T, info, cel) {
   // Rótulo junto al hilo, siempre dentro de la pieza
   let an = Math.atan2(h1[1] - h0[1], h1[0] - h0[0]); if (Math.abs(an) > Math.PI / 2 + 0.01) an += Math.PI;
   const len = Math.hypot(h1[0] - h0[0], h1[1] - h0[1]);
-  const lin = [T.pieza(p.id), `${T.t('cortar')} ${p.copias}${p.doblez ? ' · ' + T.t('enDoblez') : ''}`, info].filter(Boolean); if (Math.min(p.caja.w, p.caja.h) < 45) { lin.splice(0, lin.length, lin.slice(0, 2).join(' · ')); tam = Math.min(tam, 3.4); } // en una tira angosta, todo en un renglón
-  let tam = Math.min(7, len / 6); for (const s of lin) tam = Math.min(tam, tam * Math.max(len, 60) * 0.94 / Math.max(D.d.ancho(s, tam, true), 1)); tam = Math.max(2.6, tam);
+  const lin = [T.pieza(p.id), `${T.t('cortar')} ${p.copias}${p.doblez ? ' · ' + T.t('enDoblez') : ''}`, info].filter(Boolean);
+  const tira = Math.min(p.caja.w, p.caja.h) < 45; if (tira) lin.splice(0, lin.length, lin.slice(0, 2).join(' · ')); // en una tira angosta, todo en un renglón
+  let tam = Math.min(tira ? 3.4 : 7, len / 6); for (const s of lin) tam = Math.min(tam, tam * Math.max(len, 60) * 0.94 / Math.max(D.d.ancho(s, tam, true), 1)); tam = Math.max(2.6, tam);
   // el rótulo se corre a lo largo del hilo para caer completo en una sola hoja
   const n = [-Math.sin(an), Math.cos(an)], lg = Math.max(...lin.map((s, i) => D.d.ancho(s, i ? tam * 0.8 : tam, !i))) / 2 + 2, en = k => [h0[0] + (h1[0] - h0[0]) * k, h0[1] + (h1[1] - h0[1]) * k], junto = q => { const e = [-lg, lg].flatMap(a => [-tam * 1.5, tam * 3].map(b => [q[0] + Math.cos(an) * a + n[0] * b, q[1] + Math.sin(an) * a + n[1] * b])); return [0, 1].every(j => { const v = e.map(z => Math.floor(z[j] / cel[j])); return v.every(x => x === v[0]); }); };
   let m = en(0.5); if (cel) for (const d of [0, 0.06, -0.06, 0.12, -0.12, 0.18, -0.18, 0.24, -0.24, 0.3, -0.3]) if (junto(en(0.5 + d))) { m = en(0.5 + d); break; }

@@ -30,6 +30,9 @@ appId: com.yonghokvlee.moldecabal
 - extendedWaitUntil: {visible: "Sacar el molde", timeout: 10000}
 - tapOn: "Sacar el molde"
 - tapOn: "Imprimir en hojas.*"
+- extendedWaitUntil: {visible: ".*hojas del molde.*", timeout: 10000}
+- takeScreenshot: 3-hojas
+- tapOn: ".*La línea no midió eso.*"
 - extendedWaitUntil: {visible: "1. Imprima una hoja.*", timeout: 10000}
 - tapOn: {text: "Imprimir", index: 0}
 - extendedWaitUntil: {visible: ".*(Save as PDF|Select a printer|Paper size|Copies).*", timeout: 30000}

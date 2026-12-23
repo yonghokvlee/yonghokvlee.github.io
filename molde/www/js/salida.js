@@ -5,10 +5,11 @@ export async function imprimir(bytes, nombre, papel) {
   const n = nativo(); if (n) return n.imprimir({ datos: b64(bytes), nombre, papel });
   return enviar(bytes, nombre);
 }
+export const enNativo = () => !!nativo();
 export const enviarDxf = (bytes, nombre) => enviar(bytes, nombre, '', 'dxf');
 export async function enviar(bytes, nombre, papel, tipo = 'pdf') {
   const n = nativo(); if (n) return n.enviar({ datos: b64(bytes), nombre, tipo });
-  const f = new File([bytes], `${nombre}.${tipo}`, { type: tipo === 'pdf' ? 'application/pdf' : 'application/dxf' });
+  const f = new File([bytes], `${nombre}.${tipo}`, { type: tipo === 'jpg' ? 'image/jpeg' : `application/${tipo}` });
   if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) { try { return await navigator.share({ files: [f] }); } catch (e) { if (e.name === 'AbortError') throw e; } }
   const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000);
 }
