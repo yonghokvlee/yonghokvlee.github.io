@@ -3,7 +3,7 @@ name: puchica-ios
 on:
   push:
     branches: ["claude/ecstatic-noether-7iz7s7"]
-    paths: ["puchica/**", ".github/workflows/puchica-ios.yml"]
+    paths: ["puchica/src/**", "puchica/assets/**", "puchica/tests/maestro/**", "puchica/App.tsx", "puchica/index.ts", "puchica/app.json", "puchica/package*.json", ".github/workflows/puchica-ios.yml"]
   workflow_dispatch:
 permissions:
   contents: read
