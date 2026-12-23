@@ -7,8 +7,10 @@ import { anotarCorte, MAX_DIA, tocaCorte } from '../src/logic/cortes.ts';
 import { marcarDia, MAX_CARPAS, numDia, SIN_RACHA, verRacha } from '../src/logic/dias.ts';
 import { metasDe, SIN_METAS } from '../src/logic/metas.ts';
 import { ITEMS } from '../src/data/banco.ts';
+import { CLAVES } from '../src/data/claves.ts';
+import { MATERIAS } from '../src/data/materias.ts';
 import type { Materia } from '../src/data/tipos.ts';
-import { armar, type Memoria, responder, retoDe, simulacro } from '../src/logic/repaso.ts';
+import { armar, deTema, type Memoria, responder, retoDe, simulacro } from '../src/logic/repaso.ts';
 import { cuantasCaben, MAX_PREG, MIN_PREG, nuevoRitmo, RITMO_INICIAL } from '../src/logic/ritmo.ts';
 
 const subir = (dias: number[]) => dias.reduce((r, d) => marcarDia(r, d), SIN_RACHA as ReturnType<typeof marcarDia> | typeof SIN_RACHA);
@@ -63,5 +65,15 @@ test('El reto solo trae pruebas que la persona lleva y es igual para quien lleva
     const vistas = new Set<string>();
     for (let d = 0; d < 14; d++) { const l = retoDe(d, mats, conSemilla); assert.equal(new Set(l).size, 5); assert.deepEqual(l, retoDe(d, [...mats].reverse(), conSemilla)); for (const id of l) { assert.ok(mats.includes(ITEMS.find((i) => i.id === id)!.m)); vistas.add(id); } }
     assert.equal(vistas.size, 70, 'dos semanas sin repetir');
+  }
+});
+test('Practicar un tema: cinco distintas de ese tema, primero lo que toca repasar; y cada tema tiene lo básico', () => {
+  for (const mat of Object.keys(MATERIAS) as Materia[]) {
+    assert.equal(CLAVES[mat].length, MATERIAS[mat].temas.length);
+    MATERIAS[mat].temas.forEach((_, t) => {
+      let m: Memoria = {}; const l = deTema(m, mat, t, 0, conSemilla(1)); assert.equal(new Set(l).size, 5); assert.ok(l.every((id) => { const i = ITEMS.find((x) => x.id === id)!; return i.m === mat && i.t === t; }));
+      for (const id of l) m = responder(m, id, false, 0); assert.deepEqual(new Set(deTema(m, mat, t, 1, conSemilla(2))), new Set(l), 'lo fallado vuelve primero');
+      for (const id of l) m = responder(m, id, true, 1); assert.ok(deTema(m, mat, t, 1, conSemilla(2)).filter((id) => l.includes(id)).length < 5, 'lo ya resuelto deja lugar a lo nuevo');
+    });
   }
 });

@@ -9,6 +9,7 @@ import { CORTAS, retoDe, simulacro } from '../logic/repaso.ts';
 import { abrir, Hoja } from '../Pregunta.tsx';
 import { sonar } from '../sonido.ts';
 import { C, F } from '../tema.ts';
+import { Renglon, type Tema } from './Mas.tsx';
 import { Barra, Boton, e, H, I, Icono, Pantalla, T, useAtras } from '../ui.tsx';
 import { POR_ID } from '../data/banco.ts';
 
@@ -53,16 +54,16 @@ export function Reto({ datos, dia, salir, responde, guardar, compartir, rafaga }
 }
 
 const MIN = 25;
-export function Simulacro({ datos, salir, acabar, fin }: { datos: Datos; salir: () => void; acabar: () => void; fin: (m: Materia, nota: number, res: { id: string; bien: boolean }[]) => void }) {
+export function Simulacro({ datos, salir, acabar, fin, tema }: { tema: (x: Tema) => void; datos: Datos; salir: () => void; acabar: () => void; fin: (m: Materia, nota: number, res: { id: string; bien: boolean }[]) => void }) {
   const [m, setM] = useState<Materia | null>(null), [i, setI] = useState(0), [r, setR] = useState<number[]>([]), [nota, setNota] = useState(-1), [seguro, setS] = useState(false);
   const base = useMemo(() => Date.now() % 1e6, [m]), ids = useMemo(() => (m ? simulacro(m, conSemilla(base)) : []), [m, base]), ps = useMemo(() => ids.map((x, k) => abrir(x, base + k)), [ids, base]);
   const cerrar = () => { if (!m || nota >= 0) return; const b = ps.map((p, k) => ({ id: p.id, bien: p.op[r[k] ?? -1] === p.ok })), n = Math.round((100 * b.filter((x) => x.bien).length) / ps.length); setNota(n); sonar('fin'); fin(m, n, b); };
   const q = useReloj(MIN * 60, !!m && nota < 0, cerrar), pedir = () => { if (m && nota < 0 && !seguro) setS(true); else salir(); }; useAtras(pedir);
   if (!m) return <Pantalla titulo={tr('Simulacro')} salir={salir}><H>{tr('20 preguntas, {n} minutos, sin pistas', { n: MIN })}</H><T style={{ marginTop: 8, marginBottom: 16 }}>{tr('Al final ves tu nota. En la prueba real, 61 o más es satisfactorio. El SUN no publica cuántas preguntas trae ni cuánto dura, así que esto es solo práctica.')}</T><View style={{ gap: 9 }}>{datos.mats.map((x) => { const u = datos.notas.filter((y) => y.m === x).slice(-1)[0]; return <Boton key={x} testID={`sim-${x}`} tono="claro" texto={tr(MATERIAS[x].nombre)} detalle={u ? tr('Última nota: {n}', { n: u.n }) : undefined} onPress={() => setM(x)} />; })}</View></Pantalla>;
   if (nota >= 0) {
-    const temas = MATERIAS[m].temas.map((t, k) => { const l = ps.map((p, j) => ({ p, j })).filter((x) => x.p.t === k); return { t, n: l.length, b: l.filter((x) => x.p.op[r[x.j] ?? -1] === x.p.ok).length }; }).filter((x) => x.n).sort((a, b) => a.b / a.n - b.b / b.n), pasa = nota >= 61;
+    const temas = MATERIAS[m].temas.map((t, k) => { const l = ps.map((p, j) => ({ p, j })).filter((x) => x.p.t === k); return { t, k, n: l.length, b: l.filter((x) => x.p.op[r[x.j] ?? -1] === x.p.ok).length }; }).filter((x) => x.n).sort((a, b) => a.b / a.n - b.b / b.n), pasa = nota >= 61;
     return <Pantalla titulo={tr(MATERIAS[m].nombre)} salir={salir} pie={<Boton testID="listo" texto={tr('Listo')} onPress={acabar} />} banda={<><T testID="nota" style={{ fontFamily: F.g, fontSize: 88, lineHeight: 92, color: C.nube }}>{nota}</T><T style={{ fontFamily: F.m, color: pasa ? C.maiz : C.nube, fontSize: 20 }}>{tr(pasa ? 'Satisfactorio en este simulacro' : 'Todavía no llega a 61')}</T></>}><T style={{ marginTop: 10 }}>{tr('Lo que fallaste entra a tus próximas subidas.')}</T>
-      <View style={{ marginTop: 18, gap: 14 }}>{temas.map((x) => <View key={x.t}><View style={{ flexDirection: 'row', gap: 8 }}><T style={{ flex: 1, fontSize: 17, lineHeight: 23 }}>{tr(x.t)}</T><T style={{ fontFamily: F.m, fontSize: 17 }}>{x.b}/{x.n}</T></View><Barra v={x.b / x.n} color={MATERIAS[m].color} /></View>)}</View>
+      <View style={{ marginTop: 14 }}>{temas.map((x) => <Renglon key={x.t} id={`${m}-${x.k}`} nombre={tr(x.t)} v={x.b / x.n} color={MATERIAS[m].color} dato={`${x.b}/${x.n}`} tocar={() => tema({ m, t: x.k })} />)}</View>
       <Repaso fallas={ps.map((p, k) => ({ id: p.id, s: base + k, mal: p.op[r[k] ?? -1] !== p.ok })).filter((x) => x.mal)} titulo={tr('Las respuestas que faltaron')} /></Pantalla>;
   }
   if (seguro) return <Pantalla titulo={tr('Simulacro')} salir={() => setS(false)} pie={<><Boton testID="quedarme" texto={tr('Seguir el simulacro')} onPress={() => setS(false)} /><Boton testID="dejar" tono="texto" texto={tr('Dejarlo')} onPress={salir} /></>}><H>{tr('¿Dejás el simulacro?')}</H><T style={{ marginTop: 8 }}>{tr('No se guarda la nota.')}</T></Pantalla>;

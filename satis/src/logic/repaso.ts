@@ -84,6 +84,12 @@ export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas
   return mezclar(elegidas, r).sort((a, b) => a.d - b.d || (vio ? 0 : +!!b.facil - +!!a.facil)).map((i) => i.id);
 }
 
+/** Un solo tema, cuando la persona lo escoge: lo que toca repasar, luego lo nuevo de lo más fácil a lo más difícil, y al final lo que vence más pronto (ronda 27). */
+export const POR_TEMA = 5;
+export function deTema(m: Memoria, mat: Materia, t: number, hoy: number, r: Azar): string[] {
+  const l = mezclar(ITEMS.filter((i) => i.m === mat && i.t === t), r), va = (i: Item) => (!m[i.id] ? 10 + i.d : m[i.id].v <= hoy ? m[i.id].c : 100 + m[i.id].v - hoy);
+  return l.sort((a, b) => va(a) - va(b)).slice(0, POR_TEMA).sort((a, b) => a.d - b.d).map((i) => i.id);
+}
 /** Cinco preguntas del día, solo de las pruebas que lleva la persona. Quienes llevan las mismas pruebas ven las mismas cinco. */
 export function retoDe(dia: number, mats: Materia[], azar: (s: number) => Azar): string[] {
   const orden = (Object.keys(MATERIAS) as Materia[]).filter((m) => mats.includes(m)), listas = orden.map((m) => mezclar(FIJAS.filter((p) => p.m === m && !p.l && p.d < 3), azar(77)));

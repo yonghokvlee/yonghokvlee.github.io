@@ -3,7 +3,7 @@ import type { Fila, Materia } from './tipos.ts';
 /** Quinta tanda (ronda 21): preguntas más difíciles de Lenguaje, Matemática y Física para quien practica todos los días durante meses. */
 type R5 = [string, string, string, string, string];
 const LECTURAS: [string, [1 | 2 | 3, string, string, string, string, string, string][]][] = [
-  ['Se dice que el joven de hoy no lee. Los datos de las bibliotecas públicas cuentan otra cosa: los préstamos bajaron, pero las visitas subieron. Los jóvenes van, se sientan, usan el internet y leen en pantalla. Quizá no dejaron de leer: dejamos de contar bien.', [
+  ['Se dice que el joven de hoy no lee. Los datos de una biblioteca de barrio cuentan otra cosa: los préstamos bajaron, pero las visitas subieron. Los jóvenes van, se sientan, usan el internet y leen en pantalla. Quizá no dejaron de leer: dejamos de contar bien.', [
     [3, '¿Qué critica el autor?', 'La forma de medir la lectura', 'A los jóvenes por no leer', 'A las bibliotecas por cerrar', 'El uso de internet', 'La última oración señala que se cuenta mal.'],
     [2, '¿Qué dato usa contra la idea de que los jóvenes no leen?', 'Las visitas subieron', 'Los préstamos bajaron', 'Hay más libros', 'Cerraron las librerías', 'Las visitas muestran que siguen yendo a leer.'],
     [2, '¿Qué función tiene «Quizá» en la última oración?', 'Presentar la idea como posible', 'Negar lo anterior', 'Dar una orden', 'Indicar tiempo', 'Expresa duda: el autor propone, no asegura.']]],

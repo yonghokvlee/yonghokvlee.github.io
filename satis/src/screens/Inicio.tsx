@@ -7,6 +7,7 @@ import type { Datos } from '../guardado.ts';
 import { miles, tr } from '../idioma.ts';
 import { verRacha } from '../logic/dias.ts';
 import { altura } from '../logic/repaso.ts';
+import { proximo } from '../logic/hallazgos.ts';
 import { metasDe } from '../logic/metas.ts';
 import { cuantasCaben, EXTRA_SEG, minutos } from '../logic/ritmo.ts';
 import { C, F } from '../tema.ts';
@@ -19,7 +20,7 @@ export function Inicio({ datos, dia, ir, premio }: { datos: Datos; dia: number; 
   const { width, height } = useWindowDimensions(), marco = useSafeAreaInsets(), r = verRacha(datos.racha, dia);
   // Al abrir se ve el volcán donde va más abajo: es el que más conviene subir.
   const [m, setM] = useState<Materia>(() => [...datos.mats].sort((a, b) => altura(datos.mem, a) / MATERIAS[a].metros - altura(datos.mem, b) / MATERIAS[b].metros)[0]);
-  const [juegos, setJuegos] = useState(false), hoy = metasDe(datos, dia), lista = { reto: hoy.reto, rafaga: hoy.rafaga, simulacro: false, extra: false }, caben = cuantasCaben(datos.ritmo, r.hoyHecho ? EXTRA_SEG : datos.largo), mat = MATERIAS[m], h = altura(datos.mem, m), alto = Math.max(200, Math.min(400, (height - 400) * 0.85)), sem = semanasPara(datos.prueba, new Date()), reto = datos.reto.dia === dia && datos.reto.res.length === 5;
+  const [juegos, setJuegos] = useState(false), hoy = metasDe(datos, dia), lista = { reto: hoy.reto, rafaga: hoy.rafaga, simulacro: false, extra: false }, caben = cuantasCaben(datos.ritmo, r.hoyHecho ? EXTRA_SEG : datos.largo), mat = MATERIAS[m], h = altura(datos.mem, m), alto = Math.max(200, Math.min(400, (height - 400) * 0.85)), espera = proximo(datos.morral, m), sem = semanasPara(datos.prueba, new Date()), reto = datos.reto.dia === dia && datos.reto.res.length === 5;
   // Un solo renglón, y solo cuando dice algo útil.
   const aviso = r.usadas ? tr('Una carpa cuidó tu racha.') : hoy.n === 3 ? tr('¡Todo lo de hoy, listo!') : '';
   // El botón grande siempre es lo siguiente de hoy: subida, reto, ráfaga y, al final, otra subida corta (ronda 23). Lo demás queda abajo.
@@ -29,7 +30,7 @@ export function Inicio({ datos, dia, ir, premio }: { datos: Datos; dia: number; 
   return <View style={{ flex: 1, backgroundColor: C.noche }}>
     <View style={{ paddingTop: marco.top + 6, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center' }}>
       <View testID="racha" accessible accessibilityLabel={tr('Días seguidos: {n}', { n: r.viva })} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, flex: 1 }}>
-        <Icono d={I.llama} lleno color={r.viva ? C.maiz : C.alba} /><T style={{ fontFamily: F.g, fontSize: 24, color: C.nube }}>{r.viva}</T>
+        <Icono d={I.llama} color={r.viva ? C.maiz : C.alba} /><T style={{ fontFamily: F.g, fontSize: 24, color: C.nube }}>{r.viva}</T>
       </View>
       <Redondo d={I.lista} nombre={tr('Mi avance')} testID="avance" color={C.nube} onPress={() => ir('avance')} /><Redondo d={I.ajustes} nombre={tr('Ajustes')} testID="ajustes" color={C.nube} onPress={() => ir('ajustes')} />
     </View>
@@ -37,7 +38,7 @@ export function Inicio({ datos, dia, ir, premio }: { datos: Datos; dia: number; 
       <View style={{ paddingHorizontal: 20, alignItems: 'center' }}><View style={e.ancho}>
         {datos.mats.length > 1 ? <View accessibilityRole="tablist" style={[e.filas, { marginTop: 4, gap: 0, marginHorizontal: -6 }]}>{datos.mats.map((x) => <Pressable key={x} testID={`volcan-${x}`} accessibilityRole="button" accessibilityState={{ selected: x === m }} accessibilityLabel={tr(MATERIAS[x].nombre)} onPress={() => setM(x)} style={{ minHeight: 44, minWidth: 52, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderBottomWidth: 3, borderColor: x === m ? C.maiz : 'transparent' }}><T style={{ fontFamily: F.m, fontSize: 15, color: x === m ? C.nube : '#C3D6D5' }}>{tr(MATERIAS[x].nombre)}</T></Pressable>)}</View> : null}
         <T testID="altura" style={{ fontFamily: F.g, fontSize: 64, lineHeight: 68, marginTop: 10, color: C.nube }}>{miles(h)} m</T>
-        <T style={{ fontSize: 17, lineHeight: 23, color: '#DCE8E6' }}>{tr('de {n} m · {v}', { n: miles(mat.metros), v: mat.volcan })}{sem ? `\n${tr('Faltan unas {n} semanas para tu prueba', { n: sem })}` : ''}</T>
+        <T style={{ fontSize: 17, lineHeight: 23, color: '#DCE8E6' }}>{tr('de {n} m · {v}', { n: miles(mat.metros), v: mat.volcan })}{espera ? `\n${espera <= h ? tr('Algo te espera en la próxima subida') : tr('Algo te espera a los {n} m', { n: miles(espera) })}` : ''}{sem ? `\n${tr('Faltan unas {n} semanas para tu prueba', { n: sem })}` : ''}</T>
       </View></View>
       <View style={{ flex: 1, minHeight: alto, justifyContent: 'flex-end', alignItems: 'center', backgroundColor: C.noche, overflow: 'hidden' }}><Volcan color={mat.color} v={h / mat.metros} ancho={Math.max(width, 360)} alto={alto} /></View>
       <View style={{ backgroundColor: C.pino, paddingHorizontal: 20, paddingTop: 4, paddingBottom: Math.max(marco.bottom, 14) + 4, alignItems: 'center' }}><View style={[e.ancho, { gap: 10 }]}>

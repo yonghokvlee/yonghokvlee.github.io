@@ -33,6 +33,10 @@ const lento = Math.min(...GENTE.map((g) => g.ppm)), vis = e2e[0].medidas ?? {}, 
 nota('M1', 4, seg <= 30, `${seg.toFixed(0)} s para quien lee ${lento} palabras por minuto`);
 for (const [id, p] of [['M2', 3], ['M3', 3], ['T1', 4], ['T2', 3]]) nota(id, p, !s.f[id].length, s.f[id]);
 nota('T3', 3, !d('T3').length, d('T3')); for (const [id, p] of [['H1', 4], ['H2', 4]]) nota(id, p, !s.f[id].length, s.f[id]); nota('H3', 2, !d('H3').length, d('H3'));
+// Gusto y acabado (pedido el 23/12, ronda 28).
+nota('F1', 3, !d('F1').length, d('F1')); for (const [id, p] of [['F2', 4], ['F3', 3]]) nota(id, p, !s.f[id].length, s.f[id]); nota('P1', 2, !d('P1').length, d('P1'));
+{ const usados = leer('src').filter((x) => /\.tsx$/.test(x)).map((x) => readFileSync(x, 'utf8')).join('\n'), lic = readFileSync('LICENCIAS.md', 'utf8'), { DIBUJOS } = await import('../src/iconos.ts'), { HALLAZGOS } = await import('../src/data/hallazgos.ts'), sin = Object.values(HALLAZGOS).flat().filter((h) => !DIBUJOS[h.d]).map((h) => h.id); nota('P2', 2, !/<Icono d="/.test(usados) && !sin.length && ['Phosphor', 'd3-contour', 'Barlow'].every((x) => lic.includes(x)), sin); }
+nota('P3', 2, !d('P3').length, d('P3'));
 let cfg = {}; try { cfg = JSON.parse(config.s.slice(config.s.indexOf('{'), config.s.lastIndexOf('}') + 1)); } catch { /* inválida */ }
 const deps = Object.keys(JSON.parse(readFileSync('package.json', 'utf8')).dependencies), rastreo = deps.filter((x) => /analytic|firebase|ads|admob|segment|amplitude|mixpanel|facebook|fbsdk|appsflyer|adjust|sentry/i.test(x));
 const permisos = (cfg._internal?.modResults?.android?.manifest?.manifest?.['uses-permission'] ?? []).filter((x) => x.$['tools:node'] !== 'remove').map((x) => x.$['android:name'].split('.').pop());

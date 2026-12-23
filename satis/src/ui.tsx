@@ -2,7 +2,10 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { BackHandler, Platform, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
+import { CURVAS } from './curvas.ts';
+import { I } from './iconos.ts';
 import { idiomaActual, tr } from './idioma.ts';
+import { Entra } from './movimiento.tsx';
 import { C, F } from './tema.ts';
 
 const COREANO = Platform.OS === 'web' ? ({ wordBreak: 'keep-all', overflowWrap: 'break-word' } as unknown as TextStyle) : null;
@@ -20,16 +23,15 @@ export function Boton({ texto, detalle, onPress, tono = 'lava', testID, style, c
     {detalle ? <T style={{ fontSize: 16, lineHeight: 21, textAlign: 'center' }}>{detalle}</T> : null}
   </Pressable>;
 }
-export function Icono({ d, color = C.tinta, tam = 24, lleno }: { d: string; color?: string; tam?: number; lleno?: boolean }) {
-  return <Svg width={tam} height={tam} viewBox="0 0 24 24"><Path d={d} stroke={lleno ? 'none' : color} fill={lleno ? color : 'none'} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>;
+export function Icono({ d, color = C.tinta, tam = 24 }: { d: string; color?: string; tam?: number }) {
+  return <Svg width={tam} height={tam} viewBox="0 0 256 256"><Path d={d} fill={color} /></Svg>;
 }
-export const I = {
-  sigue: 'M9 5 L16 12 L9 19', atras: 'M15 4 L7 12 L15 20', x: 'M5 5 L19 19 M19 5 L5 19', si: 'M4 13 L10 19 L20 6', llama: 'M12 2 C13 7 18 9 18 15 A6 6 0 0 1 6 15 C6 12 8 11 8.5 8 C10 9 10.5 10 10.8 11 C12 9 12.5 6 12 2 Z', carpa: 'M12 4 L22 20 H15 L12 13 L9 20 H2 Z',
-  ajustes: 'M4 7 H12 M18 7 H20 M4 17 H6 M12 17 H20 M15 4 V10 M9 14 V20', rayo: 'M13 2 L5 14 H11 L10 22 L19 9 H13 Z', gente: 'M8 11 A3.5 3.5 0 1 0 8 4 A3.5 3.5 0 0 0 8 11 M2 20 C2 15 14 15 14 20 M16 11 A3 3 0 1 0 16 5 M17 15 C20 15 22 17 22 20', hoja: 'M6 3 H18 V21 H6 Z M9 8 H15 M9 12 H15 M9 16 H12', lista: 'M4 20 L9 12 L13 16 L20 4',
-};
+export { I };
 export function Redondo({ d, onPress, nombre, testID, color }: { color?: string; d: string; onPress: () => void; nombre: string; testID: string }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={nombre} testID={testID} onPress={onPress} hitSlop={4} style={e.redondo}><Icono d={d} color={color} /></Pressable>;
 }
+/** Curvas de nivel, como en el mapa de un sendero. */
+export const Curvas = () => <View pointerEvents="none" style={StyleSheet.absoluteFill}><Svg width="100%" height="100%" viewBox="0 0 360 240" preserveAspectRatio="xMaxYMin slice"><Path d={CURVAS} stroke="#1D535E" strokeWidth={1.1} fill="none" /></Svg></View>;
 export function Pantalla({ children, titulo, salir, pie, fondo = C.hoja, cabeza, vista, banda }: { /** Franja oscura de lado a lado, para el resultado. */ banda?: ReactNode; children: ReactNode; titulo?: string; salir?: () => void; pie?: ReactNode; fondo?: string; cabeza?: ReactNode; vista?: string }) {
   const m = useSafeAreaInsets(), rollo = useRef<ScrollViewInstance>(null);
   // `vista`: 'fin' baja hasta las opciones cuando sale la explicación, que las tapaba en pantallas chicas o con letra grande; otro valor vuelve arriba.
@@ -40,7 +42,7 @@ export function Pantalla({ children, titulo, salir, pie, fondo = C.hoja, cabeza,
       {salir ? <Redondo d={cabeza ? I.x : I.atras} onPress={salir} nombre={tr(cabeza ? 'Salir' : 'Regresar')} testID="atras" color={banda ? C.nube : C.tinta} /> : null}
       <View style={{ flex: 1 }}>{cabeza ?? (titulo ? <T accessibilityRole="header" style={{ fontFamily: F.g, fontSize: 24, lineHeight: 29, color: banda ? C.nube : C.tinta }}>{titulo}</T> : null)}</View>
     </View>
-    <ScrollView ref={rollo} onLayout={acomodar} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: banda ? 0 : 8, paddingBottom: 24, alignItems: 'center' }}>{banda ? <View style={{ alignSelf: 'stretch', marginHorizontal: -20, paddingHorizontal: 20, paddingBottom: 22, marginBottom: 6, backgroundColor: C.noche, alignItems: 'center' }}><View style={e.ancho}>{banda}</View></View> : null}<View style={e.ancho}>{children}</View></ScrollView>
+    <ScrollView ref={rollo} onLayout={acomodar} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: banda ? 0 : 8, paddingBottom: 24, alignItems: 'center' }}>{banda ? <View style={{ alignSelf: 'stretch', marginHorizontal: -20, paddingHorizontal: 20, paddingBottom: 22, marginBottom: 6, backgroundColor: C.noche, alignItems: 'center', overflow: 'hidden' }}><Curvas /><Entra style={e.ancho}>{banda}</Entra></View> : null}<Entra style={e.ancho} ms={banda ? 320 : 200}>{children}</Entra></ScrollView>
     {pie ? <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: Math.max(m.bottom, 12) + 4, alignItems: 'center' }}><View style={[e.ancho, { gap: 8 }]}>{pie}</View></View> : null}
   </View>;
 }

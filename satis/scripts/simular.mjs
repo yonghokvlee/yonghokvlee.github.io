@@ -3,6 +3,7 @@
 // Uso: node scripts/simular.mjs [--json]
 import { abrir, ITEMS, POR_ID } from '../src/data/banco.ts';
 import { CARRERAS, MATERIAS } from '../src/data/materias.ts';
+import { recoger, SIN_MORRAL } from '../src/logic/hallazgos.ts';
 import { conSemilla } from '../src/logic/azar.ts';
 import { anotarCorte, tocaCorte } from '../src/logic/cortes.ts';
 import { cuantasCaben, EXTRA_SEG, META_SEG, nuevoLargo, nuevoRitmo, RITMO_INICIAL } from '../src/logic/ritmo.ts';
@@ -45,7 +46,7 @@ function vivir(g, k, modo, ds0) {
   for (const m of g.mats) MATERIAS[m].temas.forEach((_, t) => hab(m, t));
   const sin = (i) => 0.25 + 0.75 * sig(1.4 * (hab(i.m, i.t) - ((i.facil ? 0.5 : i.d) - 2) * 0.8 - 0.45));
   const sabe = (i, d) => { const x = rec[i.id]; return x ? 1 - (1 - 2 ** (-(d - x.d) / (x.h * S.olvido))) * (1 - sin(i)) : sin(i); };
-  let largo = META_SEG, ritmo = RITMO_INICIAL, mem = {}, ra = SIN_RACHA; const s = { porDia: [], min: [], estancia: [], pasados: 0, tres: false, ajaSeg: Infinity, conquistas: 0, min0: 0, bien: 0, vistas: 0, antes: 0, vacias: 0, aja: false, temas14: 0, dias: 0, metros: [], alto7: 0, nota0: 0, nota30: 0, falta: 0, rachaMax: 0, seguidas: 0, largos: 0, duros: 0, tropiezos: 0, cortes: 0, conCorte: 0 };
+  let largo = META_SEG, ritmo = RITMO_INICIAL, mem = {}, ra = SIN_RACHA, morral = SIN_MORRAL; const s = { porDia: [], min: [], estancia: [], pasados: 0, tres: false, ajaSeg: Infinity, conquistas: 0, min0: 0, bien: 0, vistas: 0, antes: 0, vacias: 0, aja: false, temas14: 0, dias: 0, metros: [], alto7: 0, nota0: 0, nota30: 0, falta: 0, rachaMax: 0, seguidas: 0, largos: 0, duros: 0, tropiezos: 0, cortes: 0, conCorte: 0, dias30: 0, nuevos: 0, monotonos: 0 };
   // Nota esperada en un examen con los pesos de la guía, sobre todo el banco (visto o no).
   const nota = (d) => 100 * g.mats.reduce((a, m) => { const { pesos } = MATERIAS[m], tot = pesos.reduce((x, y) => x + y, 0); return a + pesos.reduce((x, p, t) => { const l = ITEMS.filter((i) => i.m === m && i.t === t); return x + (p / tot) * l.reduce((y, i) => y + sabe(i, d), 0) / l.length; }, 0) / g.mats.length; }, 0);
   s.nota0 = nota(0);
@@ -69,8 +70,9 @@ function vivir(g, k, modo, ds0) {
       return bien;
     };
     // Como en la app: cada CADA preguntas, y al final, vuelven las falladas hasta acertarlas.
+    { let l = 1, max = 1; ids.forEach((x, n) => { if (!n) return; const a = POR_ID.get(ids[n - 1]), b = POR_ID.get(x); l = a.m === b.m && a.t === b.t ? l + 1 : 1; max = Math.max(max, l); }); if (max > 3) s.monotonos++; }
     let hechas = 0; const rescatar = () => { for (; hechas < fallas.length; hechas++) { let n = 0; while (!una(fallas[hechas], true) && n++ < 3); } };
-    ids.forEach((i, n) => { if (n && n % CADA === 0) rescatar(); una(i, false); }); rescatar();
+    ids.forEach((i, n) => { if (n && n % CADA === 0) rescatar(); una(i, false); }); rescatar(); const memSubida = mem;
     ritmo = nuevoRitmo(ritmo, seg, ids.length); s.min.push(seg / 60); s.dias++; s.porDia.push([d, 1 - fallas.length / ids.length]); if (seg / 60 > g.min) s.largos++; if (fallas.length > ids.length / 2) s.duros++; if (peorHoy >= 4) s.tropiezos++;
     if (conquista) s.conquistas++; if (seg / 60 > g.min + 1) s.pasados++;
     largo = nuevoLargo(largo, false);
@@ -82,6 +84,7 @@ function vivir(g, k, modo, ds0) {
       s.estancia.push(seg / 60); seg = subida; }
     // Anuncios con la regla real: al salir de la subida y, algunos días, de una ráfaga dos minutos después.
     { let c = { dia: -1, n: 0, hora: 0 }, t = 0; for (const espera of [0, ...(r() < 0.35 ? [4] : [])]) { t += espera * 60000; if (tocaCorte(c, d, t, s.dias)) { c = anotarCorte(c, d, t); s.cortes++; } } if (c.n) s.conCorte++; } ra = marcarDia(ra, d + 1); s.rachaMax = ra.mejor; s.metros.push(g.mats.reduce((a, m) => a + altura(mem, m), 0) - antesM);
+    if (d < 30) { s.dias30++; const x = recoger(morral, memSubida, g.mats, d); morral = x.morral; if (ra.gano || x.hallazgo || x.tema) s.nuevos++; }
     if (d <= 7) s.alto7 = Math.max(...g.mats.map((m) => altura(mem, m) / MATERIAS[m].metros));
   }
   s.quedan = armar(mem, g.mats, DIAS, azar).filter((i) => !mem[i] || mem[i].v <= DIAS).length;
@@ -92,13 +95,13 @@ const lim = (x) => Math.max(0, Math.min(1, x));
 export function simular(vueltas = 5) {
   const filas = GENTE.map((g, k) => {
     const v = Array.from({ length: vueltas }, (_, i) => vivir(g, k, 'app', i)), z = Array.from({ length: vueltas }, (_, i) => vivir(g, k, 'azar', i)), pro = (f, l = v) => l.reduce((a, x) => a + f(x), 0) / l.length;
-    const prom = (l) => l.reduce((a, y) => a + y[1], 0) / Math.max(1, l.length), f = { n: g.n, antesP: pro((x) => prom(x.porDia.filter(([d]) => d < PAUSA).slice(-3))), despuesP: pro((x) => prom(x.porDia.filter(([d]) => d >= PAUSA).slice(0, 3))), nota: g.nota, min: pro((x) => med(x.min)), max: pro((x) => Math.max(...x.min)), acierto: pro((x) => x.bien / x.vistas), antes: pro((x) => x.antes), vacias: pro((x) => x.vacias), quedan: pro((x) => x.quedan), aja: pro((x) => +x.aja), falta14: pro((x) => x.temas14), dias: pro((x) => x.dias), racha: pro((x) => x.rachaMax), n0: pro((x) => x.nota0), n30: pro((x) => x.nota30), azar30: pro((x) => x.nota30, z), alto7: pro((x) => x.alto7), sinMetros: pro((x) => x.metros.filter((m) => m <= 0).length / x.metros.length), final: pro((x) => Math.min(...x.final)), largos: pro((x) => x.largos / x.dias), duros: pro((x) => x.duros / x.dias), tropiezos: pro((x) => x.tropiezos / x.dias), cortes: pro((x) => x.cortes / x.dias), limite: g.min, estancia: pro((x) => med(x.estancia)), pasados: pro((x) => x.pasados / x.dias), uso: pro((x) => x.estancia.reduce((a, y) => a + Math.min(1, y / g.min), 0) / x.estancia.length), tres: pro((x) => +x.tres), ajaMin: pro((x) => Math.min(60, x.ajaSeg / 60)), rapida: pro((x) => +(x.ajaSeg <= 180)), conquistas: pro((x) => x.conquistas / Math.max(1, x.dias - 1)) };
+    const prom = (l) => l.reduce((a, y) => a + y[1], 0) / Math.max(1, l.length), f = { n: g.n, antesP: pro((x) => prom(x.porDia.filter(([d]) => d < PAUSA).slice(-3))), despuesP: pro((x) => prom(x.porDia.filter(([d]) => d >= PAUSA).slice(0, 3))), nota: g.nota, min: pro((x) => med(x.min)), max: pro((x) => Math.max(...x.min)), acierto: pro((x) => x.bien / x.vistas), antes: pro((x) => x.antes), vacias: pro((x) => x.vacias), quedan: pro((x) => x.quedan), aja: pro((x) => +x.aja), falta14: pro((x) => x.temas14), dias: pro((x) => x.dias), racha: pro((x) => x.rachaMax), n0: pro((x) => x.nota0), n30: pro((x) => x.nota30), azar30: pro((x) => x.nota30, z), alto7: pro((x) => x.alto7), sinMetros: pro((x) => x.metros.filter((m) => m <= 0).length / x.metros.length), final: pro((x) => Math.min(...x.final)), largos: pro((x) => x.largos / x.dias), duros: pro((x) => x.duros / x.dias), tropiezos: pro((x) => x.tropiezos / x.dias), cortes: pro((x) => x.cortes / x.dias), limite: g.min, estancia: pro((x) => med(x.estancia)), pasados: pro((x) => x.pasados / x.dias), uso: pro((x) => x.estancia.reduce((a, y) => a + Math.min(1, y / g.min), 0) / x.estancia.length), tres: pro((x) => +x.tres), ajaMin: pro((x) => Math.min(60, x.ajaSeg / 60)), rapida: pro((x) => +(x.ajaSeg <= 180)), conquistas: pro((x) => x.conquistas / Math.max(1, x.dias - 1)), nuevos: pro((x) => x.nuevos / x.dias30), monotonos: pro((x) => x.monotonos / x.dias) };
     // Qué tan contenta queda cada persona, de 0 a 100, con cosas medidas (20 puntos cada una).
     f.puntos = { tiempo: 20 * lim(1 - Math.max(0, f.min - g.min) / 3), novedad: 20 * lim(1 - f.antes / (f.dias * POR_SUBIDA) * 4) , reto: 20 * lim(1 - Math.max(0, 0.62 - f.acierto, f.acierto - 0.88) / 0.2), avance: 20 * lim(1 - f.sinMetros * 2), aprende: 20 * lim((f.n30 - f.n0) / 12) };
     f.total = Object.values(f.puntos).reduce((a, b) => a + b, 0);
     return f;
   });
-  const f = { B1: [], B2: [], B3: [], C1: [], C2: [], C3: [], M2: [], M3: [], T1: [], T2: [], H1: [], H2: [] }, pro = (k) => filas.reduce((a, x) => a + x[k], 0) / filas.length;
+  const f = { B1: [], B2: [], B3: [], C1: [], C2: [], C3: [], M2: [], M3: [], T1: [], T2: [], H1: [], H2: [], F2: [], F3: [] }, pro = (k) => filas.reduce((a, x) => a + x[k], 0) / filas.length;
   const mm = med(filas.map((x) => x.min)); if (mm < 3 || mm > 6) f.B1.push(`mediana ${mm.toFixed(1)} min`); for (const x of filas) if (x.min > 8) f.B1.push(`${x.n}: ${x.min.toFixed(1)} min`);
   for (const x of filas) { if (x.antes > 0) f.B2.push(`${x.n}: ${x.antes.toFixed(0)} repetidas antes de tiempo`); if (x.quedan < POR_SUBIDA) f.B2.push(`${x.n}: al día ${DIAS} le quedan ${x.quedan.toFixed(1)} de ${POR_SUBIDA}`); if (x.acierto < 0.55 || x.acierto > 0.9) f.B3.push(`${x.n}: acierta ${(100 * x.acierto).toFixed(0)} %`); if (x.falta14 > 0) f.C2.push(`${x.n}: ${x.falta14.toFixed(1)} temas sin ver a los 14 días`); }
   const gana = filas.filter((x) => x.n30 > x.azar30).length; if (gana < PARTE(0.83) || pro('n30') <= pro('azar30')) f.C1.push(`gana en ${gana} de ${GENTE.length}`); const aj = filas.filter((x) => x.aja >= 0.5).length; if (aj < PARTE(0.83)) f.C3.push(`${aj} de ${GENTE.length} lo viven el primer día`);
@@ -108,6 +111,7 @@ export function simular(vueltas = 5) {
   const n90 = PARTE(0.9), tres = filas.filter((x) => x.tres >= 0.5).length, rap = filas.filter((x) => x.rapida >= 0.5).length, est = med(filas.map((x) => x.estancia));
   if (tres < n90) f.M3.push(`${tres} de ${GENTE.length}: les cuesta a ${filas.filter((x) => x.tres < 0.5).map((x) => x.n).join(', ')}`); 
   for (const x of filas) { if (x.uso < 0.75) f.T1.push(`${x.n}: usa ${(100 * x.uso).toFixed(0)} % de sus ${x.limite} min`); if (x.pasados > 0.15) f.T2.push(`${x.n}: se pasa ${(100 * x.pasados).toFixed(0)} % de los días`); if (x.conquistas < 0.5) f.H2.push(`${x.n}: ${(100 * x.conquistas).toFixed(0)} % de los días`); }
+  for (const x of filas) { if (x.nuevos < 1 / 3) f.F2.push(`${x.n}: ${(100 * x.nuevos).toFixed(0)} % de los días`); if (x.monotonos > 0.1) f.F3.push(`${x.n}: ${(100 * x.monotonos).toFixed(0)} % de los días`); }
   if (rap < n90) f.H1.push(`${rap} de ${GENTE.length} en 3 min; mediana ${med(filas.map((x) => x.ajaMin)).toFixed(1)} min`);
   return { f, filas, resumen: { estancia: est, tres, ajaMin: med(filas.map((x) => x.ajaMin)), rapida: rap, conquistas: pro('conquistas'), pasados: pro('pasados'), contentos: pro('total'), min: mm, acierto: pro('acierto'), n0: pro('n0'), n30: pro('n30'), azar30: pro('azar30'), gana, aja: aj, antes: pro('antes'), quedan: pro('quedan'), largos: pro('largos'), duros: pro('duros'), tropiezos: pro('tropiezos'), sinMetros: pro('sinMetros'), cortes: pro('cortes') } };
 }

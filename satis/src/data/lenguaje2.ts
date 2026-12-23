@@ -25,7 +25,7 @@ const LECTURAS: [string, [1 | 2 | 3, string, string, string, string, string, str
     [2, '¿Por qué los nietos dejaron de reírse?', 'El abuelo casi siempre acertaba', 'El abuelo se enojó', 'Ya no les gustaba la lluvia', 'Se fueron de la casa', 'Se deduce: cada vez que lo decía, llovía.'],
     [1, '¿Quién cuenta la historia?', 'Un nieto', 'El abuelo', 'Un vecino', 'Un meteorólogo', 'Dice «mi abuelo» y «nosotros».'],
     [3, '¿Cuál es el tema del texto?', 'El saber que da la experiencia', 'Los peligros de la lluvia', 'La importancia de leer', 'El miedo a los abuelos', 'Contrasta no saber leer con saber mucho del cielo.']]],
-  ['Un estudio siguió a 200 estudiantes. Los que repasaron un poco cada día recordaron más, un mes después, que los que estudiaron todo la noche anterior. Los dos grupos estudiaron la misma cantidad de horas.', [
+  ['En un colegio compararon a 200 estudiantes. Los que repasaron un poco cada día recordaron más, un mes después, que los que estudiaron todo la noche anterior. Los dos grupos estudiaron la misma cantidad de horas.', [
     [2, '¿Qué fue diferente entre los grupos?', 'Cómo repartieron el tiempo', 'Cuántas horas estudiaron', 'El tema que estudiaron', 'La edad de los estudiantes', 'Las horas fueron iguales; cambió el reparto.'],
     [2, '¿Cuál conclusión permite el texto?', 'Conviene repartir el estudio', 'Hay que estudiar más horas', 'Estudiar de noche es inútil', 'La memoria no se entrena', 'Con las mismas horas, repartirlas dio mejor resultado.'],
     [1, '¿Cuántos estudiantes participaron?', '200', '2', '100', '30', 'Está en la primera oración.']]],
