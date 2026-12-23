@@ -4,9 +4,9 @@
 |---|---|---|
 | [Phosphor Icons](https://github.com/phosphor-icons/core) | 아이콘(`www/js/iconos.js`) | MIT, Copyright (c) 2023 Phosphor Icons |
 | [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) | 글꼴(`www/fonts/schibsted.woff2`) | OFL 1.1 (`www/fonts/OFL.txt`) |
-| [Vaul](https://github.com/emilkowalski/vaul) | 시트가 올라오고 끌어내려 닫히는 움직임을 참고. 코드는 새로 씀 | MIT |
+| [Vaul](https://github.com/emilkowalski/vaul) | 창이 올라오는 움직임과 끌어내려 닫는 규칙(어디서나 끌기, 높이의 4분의 1이나 빠른 손짓에 닫힘, 위로는 버팀)을 참고. 코드는 새로 씀 | MIT |
 | [TOAST UI Calendar](https://github.com/nhn/tui.calendar) | 시간표에서 겹친 일정을 나란히 놓는 방식을 참고. 코드는 새로 씀 | MIT |
-| [vkurko/calendar](https://github.com/vkurko/calendar) | 직원별 칸, 예약을 끌어서 옮기는 방식을 참고. 코드는 새로 씀 | MIT |
+| [vkurko/calendar](https://github.com/vkurko/calendar) | 직원별 칸, 예약을 끌어서 옮기고 아래쪽 끝으로 늘리는 방식, 가장자리에서 저절로 넘어가는 방식을 참고. 코드는 새로 씀 | MIT |
 | [Capacitor](https://github.com/ionic-team/capacitor) | 안드로이드 포장 | MIT |
 
 ## MIT License (Phosphor Icons)

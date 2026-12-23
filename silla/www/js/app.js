@@ -79,7 +79,7 @@ function tramo(l, j, t) {
   }
   const pon = (l, X, W) => C.carriles(l).forEach(([c, k, n]) => {
     const alto = Math.max(c.dur * PX, 22) - 2, [f, tx] = c.cli ? color(c) : ['#ECEAEB', '#1B181A'], nom = c.cli ? quien(c) : c.txt || x.bloqueo, corto = alto < 44;
-    r += `<button class="cita ${c.id === recien ? 'pinta' : ''} ${corto ? 'corta' : ''} ${c.e === 'falto' ? 'falto' : ''} ${c.cli ? '' : 'bloq'}" data-a="cita" data-c="${c.id}" style="top:${y(c.h)}px;height:${alto}px;--f:${f};--t:${tx};--x:${X + W * k / n};--w:${W / n}${dia === t.d && t.h > c.h && t.h < c.h + c.dur ? `;--va:${(t.h - c.h) * PX}px` : ''}"><b>${e(nom)}</b><span>${[fHora(L, c.h), c.cli && nomSrv(s, c)].filter(Boolean).map(e).join(' · ')}</span>${c.e === 'falto' ? `<em>${x.falto}</em>` : c.e === 'ok' ? `<em aria-label="${x.confirmo}">${I.okok}</em>` : c.e === 'aviso' ? `<em aria-label="${x.yaAvise}">${I.ok}</em>` : ''}</button>`;
+    r += `<button class="cita ${c.id === recien ? 'pinta' : ''} ${corto ? 'corta' : ''} ${c.e === 'falto' ? 'falto' : ''} ${c.cli ? '' : 'bloq'}" data-a="cita" data-c="${c.id}" style="top:${y(c.h)}px;height:${alto}px;--f:${f};--t:${tx};--x:${X + W * k / n};--w:${W / n}${dia === t.d && t.h > c.h && t.h < c.h + c.dur ? `;--va:${(t.h - c.h) * PX}px` : ''}"><b>${e(nom)}</b><span>${[fHora(L, c.h), c.cli && nomSrv(s, c)].filter(Boolean).map(e).join(' · ')}</span>${c.e === 'falto' ? `<em>${x.falto}</em>` : c.e === 'ok' ? `<em aria-label="${x.confirmo}">${I.okok}</em>` : c.e === 'aviso' ? `<em aria-label="${x.yaAvise}">${I.ok}</em>` : ''}${corto || c.e === 'falto' ? '' : '<i></i>'}</button>`;
   });
   if (N1 === 1) pon(l, 0, 1); else { g.forEach((q, k) => pon(l.filter(c => c.eq === q.id), k / N1, 1 / N1)); pon(l.filter(c => !g.some(q => q.id === c.eq)), 0, 1); }
   if (dia === t.d && t.h >= ini && t.h <= fin) r += `<div class="ahora" id="ahora" style="top:${y(t.h)}px"></div>`;
@@ -224,6 +224,8 @@ function cuandoHTML(h) {
 let antesFoco = null;
 function abre(k, d = {}) { if (!hoja) antesFoco = document.activeElement; hoja = { k, ...d }; pintaHoja(true); }
 function cierra() { if (!hoja) return; hoja = null; const v = $('#hoja .papel'); if (v) { v.parentElement.classList.add('baja'); v.style.transform = ''; setTimeout(() => { if (!hoja) { $('#hoja').innerHTML = ''; $('#hoja').className = ''; } }, 230); } document.body.classList.remove('con-hoja'); $('#app').inert = false; antesFoco?.isConnected && antesFoco.focus?.(); }
+// Cerrar a medias una cita nueva no bota lo escrito: se puede seguir
+function deja() { const h = hoja; cierra(); if (h?.k === 'nueva' && !h.c.id && (h.n || h.c.cli)) avisa(x.sinGuardar, [x.seguir, () => { antesFoco = document.activeElement; hoja = h; pintaHoja(true); }], 8000); }
 function pintaHoja(nueva) {
   if (!hoja) return; const r = H[hoja.k](hoja), v = $('#hoja .cuerpo'), y = v?.scrollTop || 0, dx = $('#hoja .dias')?.scrollLeft;
   $('#hoja').className = ''; $('#hoja').innerHTML = `<div class="velo ${nueva ? 'sube' : ''}" data-a="${r.sinX ? '' : 'cerrar'}"></div><div class="papel ${nueva ? 'sube' : ''} h-${hoja.k}" role="dialog" aria-modal="true" aria-labelledby="ht">
@@ -293,7 +295,7 @@ const camb = (m, n) => C.mas(m + '-15', n * 30).slice(0, 7);
 const Q = {
   dia: d => ve(d.d), irDia: d => { cierra(); ve(d.d); }, mes: () => abre('mes', { m: dia.slice(0, 7) }), mesA: d => { hoja.m = camb(hoja.m, +d.v); pintaHoja(); },
   hoy: () => ve(C.ahora().d), clientela: () => { vista = 'gente'; filtro = ''; pintaGente(); }, agenda: () => ve(dia),
-  ajustes: () => abre('ajustes'), cerrar: cierra, hoja: d => { if (d.v === 'avisos') revisaAvisos(); if (d.v === 'copia') A.miraCopia().then(() => hoja?.k === 'copia' && pintaHoja()); abre(d.v); },
+  ajustes: () => abre('ajustes'), cerrar: deja, hoja: d => { if (d.v === 'avisos') revisaAvisos(); if (d.v === 'copia') A.miraCopia().then(() => hoja?.k === 'copia' && pintaHoja()); abre(d.v); },
   numeros: () => abre('numeros', { m: dia.slice(0, 7) }), numA: d => { hoja.m = camb(hoja.m, +d.v); pintaHoja(); },
   nueva: d => { abre('nueva', borrador({ d: d.d })); },
   libre: (d, ev) => { const a = +d.h, b = +d.b, r = ev.target.closest('.libre').getBoundingClientRect(); let h = ev.detail ? a + (ev.clientY - r.top) / PX : a; h = h - a < 30 ? a : Math.floor(h / 15) * 15; const t = C.ahora(); if (dia === t.d && h < t.h && b > t.h && t.h - h < 15) h = Math.floor(t.h / 5) * 5; abre('nueva', borrador({ d: dia, h, dur: b - h, eq: d.q })); },
@@ -360,37 +362,63 @@ document.addEventListener('input', ev => {
   const [a, b] = m.split('.'), o = a === 'cfg' ? s.cfg : b ? hoja[a] : hoja; o[b || a] = b === 'tel' ? i.value.replace(/[^\d+ -]/g, '') : i.type === 'number' ? Math.max(0, +i.value || 0) : i.value;
 });
 document.addEventListener('change', ev => { const m = ev.target.dataset?.m; if (m === 'hora') pintaHoja(); if (/^(p|cfg)\./.test(m || '')) { if (m === 'p.n' && !hoja.p.n.trim()) hoja.p.n = ev.target.defaultValue; if (hoja.p) { hoja.p.n = hoja.p.n.trim(); hoja.p.tel = hoja.p.tel.replace(/\D/g, ''); } guarda(); pinta(); if (m !== 'p.nota') pintaHoja(); } });
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && hoja) cierra(); if (ev.key === 'Enter' && ev.target.id === 'nom') { ev.preventDefault(); ev.target.blur(); } });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && hoja) deja(); if (ev.key === 'Enter' && ev.target.id === 'nom') { ev.preventDefault(); ev.target.blur(); } });
 
-/* Mantener apretada una cita la levanta para moverla de hora o de persona */
-let arr = null; const suelta = () => { clearTimeout(arr?.r); arr?.b.classList.remove('alzada'); $('#rueda')?.classList.remove('moviendo'); arr = null; };
+/* Mantener apretada una cita la levanta para moverla de hora o de persona; desde el borde de abajo, la alarga o la acorta */
+let arr = null; const suelta = () => { clearTimeout(arr?.r); arr?.b.classList.remove('alzada', 'estira'); $('#rueda')?.classList.remove('moviendo'); arr = null; };
 document.addEventListener('touchstart', ev => {
   const b = ev.target.closest('.cita'), c = b && s.cit.find(q => q.id === b.dataset.c); if (!c || hoja || ev.touches.length > 1 || c.e === 'falto') return suelta();
-  const t = ev.touches[0]; arr = { b, c, x: t.clientX, y: t.clientY, s0: $('#rueda').scrollTop, r: setTimeout(() => { if (!arr) return; arr.va = true; tx = null; b.classList.add('alzada'); $('#rueda').classList.add('moviendo'); N.toque(); }, 380) };
+  const t = ev.touches[0], alto = b.offsetHeight, abajo = b.getBoundingClientRect().bottom - t.clientY;
+  arr = { b, c, alto, x: t.clientX, y: t.clientY, fx: t.clientX, fy: t.clientY, s0: $('#rueda').scrollTop, estira: abajo < Math.min(28, alto * .36), r: setTimeout(() => { if (!arr) return; arr.va = true; tx = null; b.classList.add('alzada'); b.classList.toggle('estira', arr.estira); $('#rueda').classList.add('moviendo'); N.toque(); corre(); }, 380) };
 }, { passive: true });
 document.addEventListener('touchmove', ev => {
   if (!arr) return; const t = ev.touches[0]; if (!arr.va) { if (Math.hypot(t.clientX - arr.x, t.clientY - arr.y) > 9) suelta(); return; }
-  ev.preventDefault(); const { b, c } = arr, rd = $('#rueda'), rr = rd.getBoundingClientRect(), g = C.equipo(s);
-  if (t.clientY > rr.bottom - 50) rd.scrollTop += 9; else if (t.clientY < rr.top + 50) rd.scrollTop -= 9;
-  const dy = t.clientY - arr.y + rd.scrollTop - arr.s0, h = Math.min(1440 - c.dur, Math.max(0, Math.round((c.h + dy / PX) / 15) * 15));
-  if (g.length && c.eq) { const w = rr.width - 58, k = Math.min(g.length - 1, Math.max(0, Math.floor((t.clientX - rr.left - 58) / w * g.length))); arr.eq = g[k].id; b.style.setProperty('--x', k / g.length); b.style.setProperty('--w', 1 / g.length); }
-  if (h !== arr.h) { arr.h = h; b.style.transform = `translateY(${(h - c.h) * PX}px)`; b.querySelector('span').textContent = fHora(L, h); b.classList.toggle('mal', C.choca(s, { ...c, h, eq: arr.eq || c.eq }).length > 0); }
+  ev.preventDefault(); arr.fx = t.clientX; arr.fy = t.clientY; lleva();
 }, { passive: false });
+// Cerca del borde la lista corre sola, más rápido cuanto más cerca está el dedo (como dragScroll de vkurko/calendar)
+function corre() {
+  if (!arr?.va) return; const rd = $('#rueda'), q = rd.getBoundingClientRect(), a = q.top + 50 - arr.fy, z = arr.fy - q.bottom + 50, v = a > 0 ? -Math.min(10, a / 3) : z > 0 ? Math.min(10, z / 3) : 0;
+  if (v && Math.abs(arr.fy - arr.y) > 9) { const s0 = rd.scrollTop; rd.scrollTop += v; if (rd.scrollTop !== s0) lleva(); }
+  requestAnimationFrame(corre);
+}
+const encima = (c, m) => C.choca(s, { ...c, ...m }).length > 0;
+function lleva() {
+  const { b, c } = arr, rd = $('#rueda'), rr = rd.getBoundingClientRect(), g = C.equipo(s), dy = arr.fy - arr.y + rd.scrollTop - arr.s0;
+  if (arr.estira) {
+    const dur = Math.max(15, Math.min(1440, Math.round((c.h + c.dur + dy / PX) / 15) * 15) - c.h); if (dur === arr.dur) return;
+    arr.dur = dur; b.style.height = Math.max(dur * PX, 22) - 2 + 'px'; b.querySelector('span').textContent = `${fHora(L, c.h)} – ${fHora(L, c.h + dur)}`; b.classList.toggle('mal', dur > c.dur && encima(c, { dur })); return;
+  }
+  const h = Math.min(1440 - c.dur, Math.max(0, Math.round((c.h + dy / PX) / 15) * 15));
+  if (g.length && c.eq) { const w = rr.width - 58, k = Math.min(g.length - 1, Math.max(0, Math.floor((arr.fx - rr.left - 58) / w * g.length))); arr.eq = g[k].id; b.style.setProperty('--x', k / g.length); b.style.setProperty('--w', 1 / g.length); }
+  if (h !== arr.h) { arr.h = h; b.style.transform = `translateY(${(h - c.h) * PX}px)`; b.querySelector('span').textContent = fHora(L, h); }
+  b.classList.toggle('mal', encima(c, { h, eq: arr.eq || c.eq }));
+}
 document.addEventListener('touchend', ev => {
-  const a = arr; if (!a) return; suelta(); if (!a.va) return; ev.preventDefault(); const c = a.c, h = a.h ?? c.h, eq = a.eq || c.eq;
-  if (h === c.h && eq === c.eq) return pinta();
-  if (C.choca(s, { ...c, h, eq }).length) { pinta(); return avisa(x.noCabe); }
-  const antes = { ...c }, n = { ...c, h, ...(eq && { eq }) }; C.guardaCita(s, n); guarda(); N.toque(); pinta();
-  avisa(`${quien(n)}: ${fHora(L, h)}`, h !== antes.h && C.fechaLocal(n.d, h) > new Date() && n.cli ? [x.avisarCambio, () => abre('msj', { tipo: 'cambio', cit: n, cli: n.cli })] : [x.deshacer, () => { C.guardaCita(s, antes); guarda(); pinta(); }], 8000);
+  const a = arr; if (!a) return; suelta(); if (!a.va) return; ev.preventDefault(); const c = a.c, h = a.h ?? c.h, eq = a.eq || c.eq, dur = a.dur ?? c.dur;
+  if (h === c.h && eq === c.eq && dur === c.dur) return pinta();
+  if (!(a.estira && dur < c.dur) && encima(c, { h, eq, dur })) { pinta(); return avisa(x.noCabe); }
+  const antes = { ...c }, n = { ...c, h, dur, ...(eq && { eq }) }; C.guardaCita(s, n); guarda(); N.toque(); pinta();
+  avisa(`${n.cli ? quien(n) : n.txt || x.bloqueo}: ${a.estira ? fDur(L, dur) : fHora(L, h)}`, h !== antes.h && C.fechaLocal(n.d, h) > new Date() && n.cli ? [x.avisarCambio, () => abre('msj', { tipo: 'cambio', cit: n, cli: n.cli })] : [x.deshacer, () => { C.guardaCita(s, antes); guarda(); pinta(); }], 8000);
 }, { passive: false });
 document.addEventListener('touchcancel', () => { if (arr) { suelta(); pinta(); } });
 document.addEventListener('contextmenu', ev => { if (ev.target.closest('.cita')) ev.preventDefault(); });
 
-/* Bajar una hoja con el dedo la cierra */
+/* Bajar una hoja con el dedo la cierra. Reglas de Vaul: vale desde cualquier parte si el contenido está arriba del todo, cierra al pasar un cuarto de su alto o con un tirón, el fondo se aclara con el dedo y hacia arriba opone resistencia. */
 let ty = null; const HJ = $('#hoja');
-HJ.addEventListener('touchstart', ev => { const c = ev.target.closest('.cabeza'); ty = c && hoja ? { y: ev.touches[0].clientY, t: ev.timeStamp, v: c.parentElement, d: 0 } : null; if (ty) ty.v.style.transition = 'none'; }, { passive: true });
-HJ.addEventListener('touchmove', ev => { if (!ty) return; ty.d = Math.max(0, ev.touches[0].clientY - ty.y); ty.v.style.transform = `translateY(${ty.d}px)`; }, { passive: true });
-HJ.addEventListener('touchend', ev => { if (!ty) return; const { v, d, t } = ty; ty = null; v.style.transition = ''; if (d > 110 || (d > 30 && d / (ev.timeStamp - t) > .5)) { v.style.setProperty('--d', d + 'px'); cierra(); } else v.style.transform = ''; });
+HJ.addEventListener('touchstart', ev => {
+  ty = null; const v = ev.target.closest('.papel'); if (!v || !hoja || ev.touches.length > 1 || ev.target.closest('input, textarea, select')) return;
+  ty = { v, y: ev.touches[0].clientY, x: ev.touches[0].clientX, t: ev.timeStamp, d: 0, cab: !!ev.target.closest('.cabeza'), libre: v.querySelector('.cuerpo').scrollTop <= 0 };
+}, { passive: true });
+HJ.addEventListener('touchmove', ev => {
+  if (!ty) return; const { v } = ty, d = ev.touches[0].clientY - ty.y;
+  if (!ty.va) { const dx = Math.abs(ev.touches[0].clientX - ty.x); if (Math.max(Math.abs(d), dx) < 6) return; if (dx > Math.abs(d) || !ty.cab && (d < 0 || !ty.libre)) { ty = null; return; } ty.va = true; v.style.transition = 'none'; v.classList.remove('sube'); }
+  if (ev.cancelable) ev.preventDefault(); ty.d = d; v.style.transform = `translateY(${d > 0 ? d : Math.min(0, -8 * (Math.log(1 - d) - 2))}px)`; v.previousElementSibling.style.opacity = 1 - Math.max(0, d) / v.offsetHeight;
+}, { passive: false });
+const sueltaHoja = ev => {
+  if (!ty?.va) { ty = null; return; } const { v, d, t } = ty, ve0 = v.previousElementSibling; ty = null; v.style.transition = '';
+  if (ev.type === 'touchend' && (d > v.offsetHeight / 4 || d > 24 && d / (ev.timeStamp - t) > .4)) { v.style.setProperty('--d', d + 'px'); ve0.style.setProperty('--o', ve0.style.opacity); deja(); } else { v.style.transform = ''; ve0.style.opacity = ''; }
+};
+HJ.addEventListener('touchend', sueltaHoja); HJ.addEventListener('touchcancel', sueltaHoja);
 
 /* Deslizar cambia de día */
 let tx = null; document.addEventListener('touchstart', ev => { tx = !hoja && vista === 'dia' && ev.touches.length === 1 ? [ev.touches[0].clientX, ev.touches[0].clientY, !!ev.target.closest('.semana')] : null; }, { passive: true });

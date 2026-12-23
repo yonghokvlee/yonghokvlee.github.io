@@ -10,7 +10,7 @@ async function abre({ l = 'es', w = 360, h = 720, equipo, vacia } = {}) {
   p.dedo = async (tipo, x, y) => { const c = p.cdp ||= await cx.newCDPSession(p); await c.send('Input.dispatchTouchEvent', { type: tipo, touchPoints: tipo === 'touchEnd' ? [] : [{ x, y }] }); };
   return p;
 }
-const caso = async (n, f) => { try { await f(); bien++; console.log('bien:', n); } catch (e) { ERR.push(n + ': ' + e.message.split('\n').slice(0, 6).join(' ')); } };
+const caso = async (n, f) => { if (process.env.SOLO && !n.includes(process.env.SOLO)) return; try { await f(); bien++; console.log('bien:', n); } catch (e) { ERR.push(n + ': ' + e.message.split('\n').slice(0, 6).join(' ')); } };
 const centro = async (p, q) => { const r = await p.locator(q).first().boundingBox(); return [r.x + r.width / 2, r.y + Math.min(20, r.height / 2)]; };
 
 await Promise.all([
@@ -27,6 +27,18 @@ await Promise.all([
   caso('con equipo, arrastrar cambia de persona', async () => {
     const p = await abre({ equipo: true }), c = (await p.lee()).cit.find(z => z.d === HOY && z.h === 960), q = `.cita[data-c="${c.id}"]`; await p.locator(q).scrollIntoViewIfNeeded(); const [x, y] = await centro(p, q), a = c.eq === 'a';
     await p.dedo('touchStart', x, y); await p.clock.runFor(450); await p.dedo('touchMove', a ? x + 130 : x - 130, y); await p.dedo('touchEnd'); await p.waitForTimeout(100); assert.equal((await p.lee()).cit.find(z => z.id === c.id).eq, a ? 'b' : 'a');
+  }),
+  caso('desde el borde de abajo se alarga y se acorta; encima de otra no', async () => {
+    const p = await abre(), c = (await p.lee()).cit.find(q => q.d === HOY && q.srv[0] === 'pedi'), q = `.cita[data-c="${c.id}"]`, dur = async () => (await p.lee()).cit.find(z => z.id === c.id).dur; await p.locator(q).evaluate(b => b.scrollIntoView({ block: 'center' }));
+    const tira = async d => { const r = await p.locator(q).boundingBox(), x = r.x + 80, y = r.y + r.height - 8; await p.dedo('touchStart', x, y); await p.clock.runFor(450); for (const k of [.3, .7, 1]) await p.dedo('touchMove', x, y + d * k); await p.dedo('touchEnd'); await p.waitForTimeout(80); };
+    await tira(46); assert.equal(await dur(), c.dur + 30); assert.match(await p.innerText('#aviso'), /1 h 30 min/); await p.click('[data-a=aviso]'); await p.waitForTimeout(50); assert.equal(await dur(), c.dur);
+    await tira(-23); assert.equal(await dur(), c.dur - 15); await tira(300); assert.equal(await dur(), c.dur - 15); assert.match(await p.innerText('#aviso'), /otra cita/); assert.equal((await p.lee()).cit.find(z => z.id === c.id).h, c.h);
+  }),
+  caso('una hoja se baja desde cualquier parte y lo escrito no se pierde', async () => {
+    const p = await abre(); await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Nueva Persona'); await p.click('[data-a=srv]'); await p.clock.runFor(500);
+    const baja = async d => { const r = await p.locator('.cuerpo h3').first().boundingBox(), x = r.x + 30, y = r.y + 5; await p.dedo('touchStart', x, y); for (const k of [.2, .6, 1]) { await p.waitForTimeout(60); await p.dedo('touchMove', x, y + d * k); } await p.waitForTimeout(400); await p.dedo('touchEnd'); };
+    await baja(50); await p.clock.runFor(500); assert.ok(await p.isVisible('.papel')); assert.equal(await p.locator('.papel').evaluate(v => v.style.transform), ''); await baja(260); await p.clock.runFor(500); assert.equal(await p.locator('.papel').count(), 0);
+    assert.match(await p.innerText('#aviso'), /no se guardó/); await p.click('[data-a=aviso]'); assert.equal(await p.inputValue('#nom'), 'Nueva Persona'); assert.ok(await p.locator('[data-a=srv].si, [data-a=srv][aria-pressed=true]').count());
   }),
   caso('copia: sale, se pierde todo, se recupera; un archivo roto no reemplaza nada', async () => {
     const p = await abre(), s = await p.lee(); await p.click('[data-a=ajustes]'); await p.click('[data-v=copia]'); const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-a=mandaCopia]')]); fs.mkdirSync('pruebas', { recursive: true }); await d.saveAs('pruebas/copia-prueba.json');
