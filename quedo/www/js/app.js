@@ -141,7 +141,7 @@ const P = {
 const cap = x => x[0].toUpperCase() + x.slice(1);
 function pintar() {
   const y = V.y || 0; app.innerHTML = P[V.p](); const s = app.querySelector('.pag'); if (s) s.scrollTop = y;
-  const c = V.p === 'hoy' || V.p === 'res' || V.p === 'dia' ? getComputedStyle($('.vista')).getPropertyValue('--cielo').trim() : '#FFFFFF'; $('meta[name=theme-color]').content = c;
+  const c = V.p === 'hoy' || V.p === 'res' || V.p === 'dia' ? getComputedStyle($('.vista')).getPropertyValue('--cielo').trim() : '#FFFFFF'; $('meta[name=theme-color]')?.setAttribute('content', c);
 }
 
 // ---- apuntar un día ----

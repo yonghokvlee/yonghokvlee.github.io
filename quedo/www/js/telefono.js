@@ -4,7 +4,7 @@ const K = window.Capacitor, nativo = !!K?.isNativePlatform?.(), P = n => K.regis
 const Pref = nativo && P('Preferences'), Avisos = nativo && P('LocalNotifications'), Arch = nativo && P('Filesystem'), Comp = nativo && P('Share'), App = nativo && P('App');
 const CLAVE = 'mequedo';
 export async function leer() {
-  const L = [localStorage.getItem(CLAVE)]; if (nativo) try { L.unshift((await Pref.get({ key: CLAVE })).value); } catch { }
+  const L = []; try { L.push(localStorage.getItem(CLAVE)); } catch { } if (nativo) try { L.unshift((await Pref.get({ key: CLAVE })).value); } catch { }
   for (const x of L) try { const S = JSON.parse(x); if (S?.v) return S; } catch { }
   return null;
 }
