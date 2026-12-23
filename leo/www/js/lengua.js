@@ -23,3 +23,15 @@ export function requisitos(w) {
   }
   return r;
 }
+
+// Separa en sílabas. La usan las pruebas para revisar cada división escrita a mano en datos.js.
+export function silabas(w) {
+  const F = "aeoáéíóú", g = []; let i = 0;
+  const vocal = c => c && V.includes(c), cons = [];
+  while (i < w.length) { const s = w.slice(i), d = /^(ch|ll|rr|qu|gu(?=[eiéí])|[pbcgf][rl]|[td]r)/.exec(s)?.[0] || s[0]; cons.push(d); i += d.length; }
+  const nuc = x => x.length === 1 && vocal(x) || false; let act = "", res = [];
+  for (let k = 0; k < cons.length; k++) { const x = cons[k];
+    if (nuc(x)) { const ant = act.slice(-1); if (act && vocal(ant) && F.includes(ant) && F.includes(x)) { res.push(act); act = x; } else act += x; }
+    else { const sig = cons[k + 1]; if (!act) act = x; else if (![...act].some(vocal)) act += x; else if (sig && (nuc(sig) || (x !== "y" && false))) { res.push(act); act = x; } else if (sig && !nuc(sig) && !vocal(cons[k + 1])) act += x; else act += x; } }
+  if (act) res.push(act); return res;
+}

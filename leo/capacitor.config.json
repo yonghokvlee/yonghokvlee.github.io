@@ -1,0 +1,8 @@
+{
+  "appId": "com.yonghokvlee.yaleo",
+  "appName": "Ya Leo",
+  "webDir": "dist",
+  "backgroundColor": "#F7F8F3",
+  "android": { "allowMixedContent": false },
+  "plugins": { "LocalNotifications": { "iconColor": "#22317A" } }
+}

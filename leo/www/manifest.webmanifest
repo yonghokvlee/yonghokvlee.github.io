@@ -1,1 +1,1 @@
-{"name":"Ya Leo","short_name":"Ya Leo","start_url":"./index.html","display":"standalone","background_color":"#F7F8F3","theme_color":"#F7F8F3","lang":"es","icons":[{"src":"icono.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{"name":"Ya Leo","short_name":"Ya Leo","start_url":"./index.html","display":"standalone","background_color":"#F7F8F3","theme_color":"#F7F8F3","lang":"es","icons":[{"src":"icono.png","sizes":"192x192","type":"image/png","purpose":"any maskable"}]}

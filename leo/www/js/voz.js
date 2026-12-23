@@ -12,6 +12,12 @@ export async function di(...ks) {
     if (t !== turno) return false; }
   return true;
 }
+// Ruidos cómicos para las escenas, hechos al vuelo.
+export function ruido(m) {
+  try { ctx ||= new (globalThis.AudioContext || globalThis.webkitAudioContext)(); ctx.resume?.(); const t = ctx.currentTime, toca = (tipo, a, b, ini, dur, v = .14) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(a, t + ini); o.frequency.exponentialRampToValueAtTime(b, t + ini + dur); g.gain.setValueAtTime(v, t + ini); g.gain.exponentialRampToValueAtTime(.0001, t + ini + dur); o.connect(g).connect(ctx.destination); o.start(t + ini); o.stop(t + ini + dur); };
+    if (m === "pop") toca("sine", 320, 760, 0, .09); else if (m === "brinca") [0, .38, .7].forEach((x, i) => toca("sine", 180, 520 - i * 90, x, .26)); else if (m === "rueda") for (let i = 0; i < 9; i++) toca("sawtooth", 95 + i * 9, 70, i * .12, .1, .05); else if (m === "moja") { toca("sine", 900, 160, .3, .3); for (let i = 0; i < 5; i++) toca("sine", 500 + i * 130, 900 + i * 120, .55 + i * .09, .07, .08); } else if (m === "come") [.1, .4, .7].forEach(x => toca("square", 160, 60, x, .12, .07));
+  } catch { /* sin sonido */ }
+}
 export function tono(bien) {
   try { ctx ||= new (globalThis.AudioContext || globalThis.webkitAudioContext)(); ctx.resume?.(); const t = ctx.currentTime;
     (bien ? [523, 784] : [220]).forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + i * .09); g.gain.exponentialRampToValueAtTime(.16, t + i * .09 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + i * .09 + .22); o.connect(g).connect(ctx.destination); o.start(t + i * .09); o.stop(t + i * .09 + .24); });

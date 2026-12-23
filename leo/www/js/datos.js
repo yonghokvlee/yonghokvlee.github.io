@@ -131,10 +131,121 @@ export const UNIDADES = [
 
 // Cómo presenta la voz cada unidad.
 export const PRESENTA = { m: "Esta es la eme.", l: "Esta es la ele.", s: "Esta es la ese.", r: "Esta es la erre.", p: "Esta es la pe.", t: "Esta es la te.", n: "Esta es la ene.", al: "Ahora la vocal va primero.", c: "Esta es la ce.", q: "Esta es la cu. Siempre va con la u.", d: "Esta es la de.", b: "Esta es la be.", ie: "Dos vocales se leen juntas.", j: "Esta es la jota.", f: "Esta es la efe.", v: "Esta es la uve.", ñ: "Esta es la eñe.", g: "Esta es la ge.", h: "Esta es la hache. No suena.", z: "Esta es la zeta.", ll: "Dos eles juntas: elle.", ch: "La ce y la hache juntas: che.", y: "Esta es la ye.", x: "La equis, la ka y la doble u.", tr: "Dos letras con la erre.", bl: "Dos letras con la ele." };
-export const VOZ = { hola: "¡Hola! Vamos a leer.", oye: "Toca lo que oyes.", traza: "Ahora escríbela con el dedo.", arma: "Arma la palabra.", lee: "Ahora lee tú.", frase: "Lee todo, y toca el dibujo.", casi: "Casi. Mira otra vez.", bien1: "¡Muy bien!", bien2: "¡Eso es!", bien3: "¡Excelente!", tu: "¡Lo leíste tú!", fin: "¡Terminaste! Nos vemos mañana.", toca: "Toca y escucha." };
+export const VOZ = { hola: "¡Hola! Vamos a leer.", oye: "Toca lo que oyes.", haz: "Lee, y haz lo que dice.", cuento: "Ahora, un cuento.", traza: "Ahora escríbela con el dedo.", arma: "Arma la palabra.", lee: "Ahora lee tú.", frase: "Lee todo, y toca el dibujo.", casi: "Casi. Mira otra vez.", bien1: "¡Muy bien!", bien2: "¡Eso es!", bien3: "¡Excelente!", tu: "¡Lo leíste tú!", fin: "¡Terminaste! Nos vemos mañana.", toca: "Toca y escucha." };
 // Nombre de archivo de cada audio.
 export const clave = t => t.toLowerCase().normalize("NFC").replace(/[^a-zñáéíóúü0-9 ]/g, "").trim().replace(/ /g, "-").replace(/[^a-z0-9-]/g, c => "_" + c.codePointAt(0).toString(16));
-export const AUDIOS = () => [...new Set([...UNIDADES.flatMap(u => [...u.sil.map(s => "s:" + s), ...u.palabras.flatMap(p => [...p.s.map(s => "s:" + s), "w:" + p.t]), ...u.frases.map(f => "f:" + f.t)]), ...Object.values(PRESENTA).map(t => "f:" + t), ...Object.values(VOZ).map(t => "f:" + t)])];
+export const AUDIOS = () => [...new Set([...UNIDADES.flatMap(u => [...u.sil.map(s => "s:" + s), ...u.palabras.flatMap(p => [...p.s.map(s => "s:" + s), "w:" + p.t]), ...u.frases.map(f => "f:" + f.t), ...CUENTOS[u.id].map(x => "f:" + x.t)]), ...Object.values(PRESENTA).map(t => "f:" + t), ...Object.values(VOZ).map(t => "f:" + t)])];
 
 // Letras que se escriben con el dedo en cada lección de la unidad.
 export const TRAZA = { m: ["m", "a", "i"], l: ["l", "e"], s: ["s", "o"], r: ["r", "u"], p: ["p"], t: ["t"], n: ["n"], al: ["a", "l"], c: ["c"], q: ["q"], d: ["d"], b: ["b"], ie: ["e", "u"], j: ["j"], f: ["f"], v: ["v"], ñ: ["ñ"], g: ["g"], h: ["h"], z: ["z"], ll: ["l"], ch: ["c", "h"], y: ["y"], x: ["x", "k", "w"], tr: ["t", "r"], bl: ["b", "l"] };
+// Un cuento corto al terminar cada unidad, solo con letras ya aprendidas. "dibujo renglón"
+const C = t => t.trim().split("\n").map(x => { const [e, ...r] = x.trim().split(" "); return { e, t: r.join(" ") }; });
+export const CUENTOS = {
+  m: C(`👩 Mi mamá me mima.
+    ❤️ Amo a mi mamá.
+    🤗 Mimo a mi mamá.`),
+  l: C(`🫏 La mula Lola.
+    ⛰️ Lola ama la loma.
+    🌊 Lola lame la ola.
+    😈 ¡Ola mala!`),
+  s: C(`🐻 Ese oso se asoma.
+    ⛪ Sale a la misa.
+    🛋️ Se asoma a la sala.
+    👩 ¡Oso, esa es mi sala!`),
+  r: C(`🦜 Lalo es mi loro.
+    🌹 Lalo mira la rosa.
+    😂 Lalo se ríe solo.
+    🌹 ¡La rosa es mía, Lalo!`),
+  p: C(`🐸 Pepe es un sapo.
+    🍲 Pepe se asoma a la sopa.
+    👨 Papá pasa la sopa.
+    😂 ¡Papá, la sopa se ríe!`),
+  t: C(`🦆 Tito es un pato.
+    🏍️ Tito ama su moto.
+    🍅 Se topa a un tomate.
+    🍲 ¡Tito, el tomate es sopa!`),
+  n: C(`🐒 Nino es un mono.
+    🌙 Nino mira la luna.
+    ✋ Nino le pone la mano.
+    😂 ¡La luna se ríe!`),
+  al: C(`🐭 Un ratón sale al sol.
+    🍞 El ratón mira un pan.
+    🦁 El león mira al ratón.
+    🤗 ¡El león le pasa el pan!`),
+  c: C(`🐌 Coco es un caracol.
+    🏠 Camina con su casa.
+    🥥 Se topa con un coco.
+    😂 ¡Coco con coco!`),
+  q: C(`🐭 Quico es un ratón.
+    🧀 Quico saca un queso.
+    🦟 Un mosquito mira el queso.
+    🧀 ¡Toma un poquito, mosquito!`),
+  d: C(`🐟 Dino es un pescado.
+    🪙 Dino nada con una moneda.
+    💵 Todos le piden dinero.
+    😂 ¡Dino da todo y nada!`),
+  b: C(`🐺 Beto es un lobo bonito.
+    👶 Un bebé le da un beso.
+    🥾 Beto le da una bota.
+    😂 ¡El bebé se come la bota!`),
+  ie: C(`🦕 El dinosaurio no puede dormir.
+    🦷 Le duele un diente.
+    👩 Su tía le canta bonito.
+    🌙 ¡Duerme bien, dinosaurio!`),
+  j: C(`🐰 Julia es una coneja.
+    👂 Tiene una oreja sucia.
+    🐝 La abeja la mira de lejos.
+    🧼 ¡Julia, usa jabón!`),
+  f: C(`🐘 Felipe es un elefante.
+    🐬 El delfín saca una foto.
+    🦭 La foca sale en la foto.
+    📷 ¡Felipe tapa toda la foto!`),
+  v: C(`🐄 La vaca Eva va de viaje.
+    ✈️ Viaja en un avión.
+    🌋 Ve un volcán por la ventana.
+    ☁️ ¡Adiós, vaca viajera!`),
+  ñ: C(`🕷️ La araña Toña teje un moño.
+    🏔️ Se cae de la montaña.
+    👧 Una niña le da la mano.
+    🎀 ¡Toña le da el moño!`),
+  g: C(`🐱 El gato Gustavo pesca.
+    💧 Le cae una gota de agua.
+    🐢 La tortuga le da su gorra.
+    🧢 ¡Qué amiga tan buena!`),
+  h: C(`🐜 La hormiga Hilda tiene hilo.
+    🍄 Ata el hilo a un hongo.
+    🦉 Ahora el búho tiene hamaca.
+    🍦 ¡Y le da un helado a Hilda!`),
+  z: C(`🦊 El zorro busca un zapato.
+    👃 Lo busca con la nariz.
+    👞 El zapato huele a comida.
+    🥕 ¡Tiene una zanahoria!`),
+  ll: C(`🐥 Al pollito le cae la lluvia.
+    🪑 Se mete bajo la silla.
+    🐔 La gallina lo llama.
+    🐴 ¡El caballo también se metió!`),
+  ch: C(`🦃 El chompipe tiene mucho sueño.
+    🎒 Hace su cama en una mochila.
+    🌃 La luna ilumina la noche.
+    🍫 ¡La mochila tiene chocolate!`),
+  y: C(`🤴 El rey juega con su yoyo.
+    🤡 El payaso lo ayuda.
+    ⚡ Cae un rayo muy cerca.
+    🎃 ¡Y ya se cocinó el ayote!`),
+  x: C(`🐨 El koala llama un taxi.
+    🚕 El taxi no llega.
+    🥝 El koala espera y come kiwi.
+    🎷 ¡El taxista toca el saxofón!`),
+  tr: C(`🐯 El tigre Bruno viaja en tren.
+    📖 En el tren abre un libro.
+    🐐 La cabra le pregunta qué dice.
+    ⭐ Bruno lee para todo el tren.`),
+  bl: C(`🎈 Clara suelta un globo.
+    ☁️ El globo flota en las nubes.
+    🚲 Clara lo sigue en bicicleta.
+    📖 Y tú ya leíste el cuento completo.`)
+};
+// "Haz lo que dice": quién y dónde. Salen cientos de escenas disparatadas con palabras ya aprendidas.
+// "artículo palabra modo": rueda = cruza la pantalla, brinca = rebota encima, moja = se hunde y salpica, come = se lo come.
+export const QUIEN = "la mamá,la mula,el oso,el loro,el papá,el sapo,el perro,el pato,la rata,el toro,el mono,la rana,la sirena,el león,el ratón,el caracol,el mosquito,el pescado,el bebé,el lobo,el burro,el robot,la serpiente,el dinosaurio,la abeja,el conejo,la foca,el elefante,el delfín,la vaca,la oveja,el venado,el niño,la niña,la araña,el muñeco,el gato,la tortuga,el gusano,el canguro,la gorila,el pingüino,la hormiga,el búho,el zorro,el pez,la gallina,el caballo,la ardilla,el pollito,el camello,el chompipe,el payaso,el rey,el koala,el tigre,el dragón,la cabra,el cangrejo,la cebra".replace("la gorila", "el gorila").split(",").map(x => { const [a, t] = x.split(" "); return { a, t }; });
+export const DONDE = "la ola moja,la sala brinca,el museo brinca,el río moja,la sopa moja,la moto rueda,la maleta brinca,la arena brinca,la isla brinca,el mar moja,el pastel come,la cama brinca,la casa brinca,la canasta brinca,el tuctuc rueda,el taco come,el queso come,el nido brinca,la bota brinca,el barco rueda,la nube brinca,el árbol brinca,el piano brinca,el auto rueda,el camión rueda,la escuela brinca,la caja brinca,el reloj brinca,el sofá brinca,el avión rueda,la ventana brinca,el volcán brinca,el baño moja,la montaña brinca,la gorra brinca,el helado come,el hongo brinca,el hotel brinca,el zapato brinca,el arroz come,la silla brinca,la mochila brinca,el chocolate come,el taxi rueda,el tren rueda,el globo rueda,la bicicleta rueda,el sombrero brinca,el plato come".split(",").map(x => { const [a, t, m] = x.split(" "); return { a, t, m }; });

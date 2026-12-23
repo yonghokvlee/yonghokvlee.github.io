@@ -11,4 +11,5 @@ export async function programa(D, t, letra) {
     await N.schedule({ notifications: l });
   } catch { /* sin permiso */ }
 }
-export function atras(fn) { document.addEventListener("backbutton", e => { if (fn()) e.preventDefault(); }); globalThis.LEO_ATRAS = fn; }
+// Botón atrás de Android: fn() dice si la app lo resolvió; si no, se cierra.
+export function atras(fn) { const A = plug("App"); A?.addListener("backButton", () => { if (!fn()) A.exitApp(); }); }
