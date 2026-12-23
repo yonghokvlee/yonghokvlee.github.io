@@ -1,5 +1,5 @@
 // Simula 300 personas durante 90 días y califica las lecturas (100 puntos). Uso: node tests/contenido.mjs [semilla]
-import * as S from "../www/saju.js"; import * as L from "../www/lectura.js"; import { tutear, vosea } from "../www/tu.js"; import BOL from "../www/bolsitas.js"; import { SUENOS } from "../www/suenos.js";
+import * as S from "../www/saju.js"; import * as L from "../www/lectura.js"; import { tutear, vosea } from "../www/tu.js"; import PRIV from "../www/privacidad.js"; import { pagina } from "../herramientas/privacidad.mjs"; import fs from "node:fs"; import BOL from "../www/bolsitas.js"; import { SUENOS } from "../www/suenos.js";
 const T = {}; for (const l of ["es", "en", "ko"]) T[l] = (await import(`../www/txt-${l}.js`)).default;
 let z = +(process.argv[2] || 1); const R = () => (z = (z * 48271) % 2147483647) / 2147483647, ri = (a, b) => a + Math.floor(R() * (b - a + 1));
 const j0 = S.jdn(2027, 1, 1), N = 300, D = 90;
@@ -32,10 +32,11 @@ for (const l in T) { for (const [k, s] of plano(T[l])) { if (MIEDO[l].test(s)) f
   for (const [k, s] of plano(T[l].area)) if ([...s].length > (l === "ko" ? 26 : 52)) fallas.push(`${l}/area${k} largo ${[...s].length}: ${s}`); }
 // La versión de tú: sin restos de vos, y del mismo largo.
 const SIN = /^(sé|sí|mamá|más|ahí|está|estás|aquí|así|qué|después|atrás|además|demás|revés|café|bebé|expliqué|soñé|jamás|quizás|contarás|país)$/;
-const tu = tutear(T.es), otros = [BOL.es, SUENOS.map(x => [x.es[0], x.es[2], x.es[3]])].map(tutear);
+const tu = tutear(T.es), otros = [PRIV.es, BOL.es, SUENOS.map(x => [x.es[0], x.es[2], x.es[3]])].map(tutear);
 for (const [k, s] of [tu, ...otros].flatMap(x => plano(x))) for (const w of s.toLowerCase().match(/\p{L}+/gu) || []) if (/^(vos|sos)$/.test(w) || /[áéí]s?$/.test(w) && !SIN.test(w)) fallas.push(`tú${k} quedó de vos (${w}): ${s}`);
 for (const [k, s] of [...plano(tu.dia), ...plano(tu.area)]) if ([...s].length > 52) fallas.push(`tú${k} largo: ${s}`);
 for (const [l, z, v] of [["es-GT", "America/Guatemala", 1], ["es-MX", "America/Guatemala", 1], ["es-US", "America/Guatemala", 1], ["es-GT", "America/New_York", 1], ["es-MX", "America/Mexico_City", 0], ["es-US", "America/Los_Angeles", 0], ["es", "Europe/Madrid", 0]]) if (vosea(l, z) !== !!v) fallas.push(`vos o tú equivocado: ${l} ${z}`);
+if (fs.readFileSync(new URL("../www/privacidad.html", import.meta.url), "utf8") !== pagina) fallas.push("privacidad.html no coincide con privacidad.js: correr herramientas/privacidad.mjs");
 const m = { titularRepetido30d: pct(c.tit / c.dias), fraseRepetida14d: pct(c.area / c.areaN), hazRepetido14d: pct(c.haz / c.dias), diaDistinto: pct(c.salto / (c.dias - N)), nivelesIguales: pct(c.plano / (c.dias - N)), contradiccion: pct(c.choque / c.dias), rachaMala: pct(c.malas / N), puntaje: [q(0), q(.1), q(.5), q(.9), q(1)], compat: banda, textosMalos: fallas.length };
 const nota = 20 * (1 - Math.min(1, m.titularRepetido30d / 20)) + 20 * (1 - Math.min(1, m.fraseRepetida14d / 40)) + 5 * (1 - Math.min(1, m.hazRepetido14d / 20)) + 15 * Math.min(1, m.diaDistinto / 70) + 5 * (1 - Math.min(1, m.nivelesIguales / 20)) + 10 * (1 - Math.min(1, m.contradiccion / 10)) + 10 * (1 - Math.min(1, m.rachaMala / 60)) + 5 * (banda[0] >= 10 && banda[0] <= 30 && banda[2] >= 20 && banda[2] <= 45 ? 1 : 0) + 10 * (1 - Math.min(1, fallas.length / 20));
 console.log(JSON.stringify(m)); if (process.argv[3]) console.log(fallas.join("\n")); console.log("NOTA A:", nota.toFixed(1)); console.log(new Date().toISOString());

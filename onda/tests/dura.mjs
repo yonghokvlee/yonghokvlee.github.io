@@ -4,8 +4,15 @@ const s = await servir(), B = await chromium.launch(), mal = []; let n = 0; cons
 const abre = async (w, h, o = {}) => { const c = await B.newContext({ viewport: { width: w, height: h }, locale: "es-GT", timezoneId: "America/Guatemala", ...o }), p = await c.newPage(); p.on("pageerror", e => mal.push("error: " + e.message)); return p; };
 const bien = p => p.evaluate(() => { const nav = document.querySelector("nav")?.getBoundingClientRect().top ?? innerHeight, u = document.querySelector(".ar:last-child")?.getBoundingClientRect().bottom ?? 0; return { ancho: document.documentElement.scrollWidth <= innerWidth, areas: u <= nav + 1 }; });
 await Promise.all([
+  // La presentación cabe entera, se puede saltar, vuelve con el botón atrás y no sale la segunda vez.
+  ...["es", "en", "ko"].map(async l => { for (const [w, h] of [[320, 480], [320, 568], [360, 640], [412, 915]]) {
+    const p = await abre(w, h), cabe = () => p.evaluate(() => { const m = document.querySelector("main"); return m.scrollHeight <= m.clientHeight + 1 && document.documentElement.scrollWidth <= innerWidth; });
+    await p.goto(s.url); await p.click(`[data-a="lang:${l}"]`); ok(await cabe(), `portada ${l} ${w}x${h}`); await p.click('[data-a="como"]'); ok(await cabe(), `presentación ${l} ${w}x${h}`); ok(await p.evaluate(() => { const r = [...document.querySelectorAll(".como li, .como .go, .como h1")].map(e => e.getBoundingClientRect()).sort((a, b) => a.top - b.top); return r.every((x, i) => !i || x.top >= r[i - 1].bottom - 1); }), `presentación encimada ${l} ${w}x${h}`);
+    await p.click('[data-a="fecha"]'); await p.goBack(); ok(await p.locator('.como').count() === 1, `atrás a la presentación ${l}`); await p.goBack(); ok(await p.locator('[data-a="como"]').count() === 1, `atrás a la portada ${l}`);
+    await p.click('[data-a="fecha"]'); ok(await p.locator("#bd").count() === 1, `saltar ${l}`); await p.click('[data-a="priv"]'); ok(await p.locator(".ley h2").count() === 10 && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `privacidad ${l} ${w}`); await p.click('[data-a="atras"]'); await p.waitForSelector("#bd");
+    await sembrar(p, l); await p.goto(s.url); ok(await p.locator(".cielo").count() === 0, `segunda vez ${l}`); await p.context().close(); } }),
   // Fuera de Guatemala se habla de tú, y ni en español ni en inglés se lee la letra coreana completa.
-  ...[["es-GT", "America/Guatemala", "Sos"], ["es-MX", "America/Mexico_City", "Eres"], ["en-US", "America/New_York", "You are"]].map(async ([locale, timezoneId, voz]) => {
+  ...[["es-GT", "America/Guatemala", "Sos"], ["es-MX", "America/Mexico_City", "Eres"], ["en-US", "America/New_York", "You are the"]].map(async ([locale, timezoneId, voz]) => {
     const p = await abre(360, 640, { locale, timezoneId, serviceWorkers: "block" }); let kr = 0; p.on("request", r => { if (/coreano\.woff2/.test(r.url())) kr++; });
     await p.goto(s.url); await p.click('[data-a="fecha"]'); await p.fill("#bd", "15"); await p.selectOption("#bm", "5"); await p.fill("#by", "1995"); await p.click('[data-a="entrar"]');
     ok((await p.innerText(".top p")).trim() === voz, `voz ${locale}`); await p.click('[data-a="soyok"]'); ok((await bien(p)).ancho, `ancho hoy ${locale}`);

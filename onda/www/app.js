@@ -1,5 +1,5 @@
 import * as S from "./saju.js"; import * as L from "./lectura.js"; import * as Ads from "./ads.js"; import { animal, bolsa, franja, FIGURAS } from "./animales.js"; import { ic } from "./iconos.js"; import { SUENOS, COMUNES, buscar } from "./suenos.js";
-import PAL from "./palabras.js"; import BOL from "./bolsitas.js"; import es from "./txt-es.js"; import en from "./txt-en.js"; import ko from "./txt-ko.js"; import { vosea, tutear } from "./tu.js";
+import PAL from "./palabras.js"; import BOL from "./bolsitas.js"; import es from "./txt-es.js"; import en from "./txt-en.js"; import ko from "./txt-ko.js"; import { vosea, tutear } from "./tu.js"; import PRIV, { CORREO, FECHA } from "./privacidad.js";
 const TX = { es, en, ko }, CLAVE = "onda.v1", WEB = "https://yonghokvlee.github.io/onda/www/";
 const TIPOS = ["pareja", "crush", "amistad", "familia", "chamba"];
 
@@ -13,7 +13,7 @@ const plug = n => globalThis.Capacitor?.isNativePlatform?.() ? globalThis.capaci
 const hoy = () => S.hoyJ(globalThis.ONDA_HOY ? new Date(globalThis.ONDA_HOY) : new Date());
 const ads = () => Ads.ENCENDIDO ? plug("AdMob") : null;
 const zona = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Guatemala";
-if (!vosea(navigator.language, D.zona || zona())) { TX.es = tutear(es); BOL.es = tutear(BOL.es); for (const s of SUENOS) s.es = tutear(s.es); }
+if (!vosea(navigator.language, D.zona || zona())) { TX.es = tutear(es); PRIV.es = tutear(PRIV.es); BOL.es = tutear(BOL.es); for (const s of SUENOS) s.es = tutear(s.es); }
 const mio = () => D.b ? S.pilares(D.b, D.zona) : null;
 const deEl = p => p.p || S.pilares(p.b, D.zona || zona());
 const invitado = L.leerCodigo(new URLSearchParams(location.search).get("c"));
@@ -48,7 +48,7 @@ const barra = () => `<nav>${["hoy", "quien", "suenos", "yo"].map(k => b("tab:" +
 
 // La racha sigue viva si los días perdidos caben en los comodines.
 const racha = j => { const r = D.racha, g = j - r.ult; return !r.n || g - 1 > r.com ? 0 : r.n; };
-const nomEst = k => t("est", { a: T().animales[k % 12], e: T().elementos[S.elemT(k % 10)].toLowerCase() }).replace(/^./, c => c.toUpperCase());
+const nomEst = k => t("est", { a: T().animales[k % 12], e: T().colores[S.elemT(k % 10)].toLowerCase() }).replace(/^./, c => c.toUpperCase());
 // Dorada cuando el animal del día es el mío o su pareja de armonía: dos de cada doce días.
 const oro = k => { const r = S.ramas(mio().d % 12, k % 12); return r < 2 ? "dor" + r : ""; };
 const estampa = (k, c = "") => `<span class="est e${S.elemT(k % 10)} ${c} ${oro(k) && !/falta/.test(c) ? "oro" : ""}">${animal(k % 12)}</span>`;
@@ -79,21 +79,26 @@ function avance(j) { empezar(j); const tot = D.pal.n + 2, a = (D.bol?.j === j &&
 function minuto(j) {
   const k = S.pilarDia(j), hecho = D.hecho[j];
   return `<section class="alb" data-album><div class="esq">${estampa(k, (hecho ? "ya" : "falta") + " chica")}<div><b>${hecho ? t("va", { n: nAlbum() }) : t("seg_h")}</b><span${hecho ? " data-manana" : ""}>${hecho ? t("man_e", { x: nomEst((k + 1) % 60) }) : t("seg_p", { x: nomEst(k) })}</span></div>${hecho ? estampa((k + 1) % 60, "falta chica") : ""}</div>
-    ${hecho ? `<div class="${D.sabe.length > 2 ? "dos" : ""}">${b("album", t("ver_al"), "sec")}${D.sabe.length > 2 ? b("repaso", t("rep"), "sec") : ""}</div>` : b("paso", t("seguir"), "go")}</section>`;
+    ${hecho ? `<div class="${D.sabe.length > 2 ? "dos" : ""}">${b("album", t("ver_al"), "sec")}${D.sabe.length > 2 ? b("repaso", t("rep"), "sec") : ""}</div>` : b("paso", t("ganar"), "go")}</section>`;
 }
 
 /* ---------- pantallas ---------- */
 const V = {
+  // Solo la primera vez: qué se hace aquí, en tres dibujos.
+  como() {
+    const onda = `<svg viewBox="0 0 106 100"><text x="53" y="58">82</text><path d="M8 82C24 82 24 70 40 70S56 88 72 88 84 74 98 74"/><circle cx="72" cy="88" r="4"/></svg>`;
+    return `<main class="cielo como e4">${idiomas()}<h1>${t("como")}</h1><ol>${[animal(2), onda, `<span class="par">${animal(6)}${animal(0)}</span>`].map((x, i) => `<li><span class="dib">${x}</span><p>${t("como" + (i + 1))}</p></li>`).join("")}</ol>${b("fecha", t("como_b"), "go cla")}<p class="mini">${t("juego")}</p></main>`;
+  },
   // Portada: un animal, una pregunta, un botón. La fecha se pide después, sola; nombre y hora son opcionales.
   inicio() {
-    if (!ui.f && !D.b) return `<main class="cielo e4">${idiomas()}<div class="esc" data-a="otro">${animal(ui.an ?? 2)}</div><h1>${t("hola")}</h1><p>${t("hola2")}</p>${b("fecha", t("ver_a"), "go cla")}<p class="mini">${t("juego")}</p></main>`;
+    if (!ui.f && !D.b) return `<main class="cielo e4">${idiomas()}<div class="esc" data-a="otro">${animal(ui.an ?? 2)}</div><h1>${t("hola")}</h1><p>${t("hola2")}</p>${b("como", t("ver_a"), "go cla")}${b("fecha", t("saltar"), "lk")}</main>`;
     const mas = `<div class="dos"><label>${t("nombre")}<input id="nom" maxlength="20" autocomplete="given-name" placeholder="${t("nombre_ph")}" value="${esc(D.nom || "")}"></label><label>${t("hora")}<select id="bh"><option value="">${t("hora_no")}</option>${Array.from({ length: 24 }, (_, i) => `<option value="${i}" ${D.b?.h === i ? "selected" : ""}>${i}:00</option>`).join("")}</select></label></div>`;
     return `<main class="ini fec e4"><header class="top">${idiomas()}<h1>${t("nacio")}</h1><p>${t("nacio_p")}</p></header>
-    <section class="form">${camposFecha("b", D.b)}${mas}${error()}${b("entrar", t("ver_a"), "go")}<p class="mini">${t("priv")} ${t("juego")}</p></section></main>`;
+    <section class="form">${camposFecha("b", D.b)}${mas}${error()}${b("entrar", t("ver_a"), "go")}<p class="mini">${t("priv")} ${t("juego")}</p>${b("priv", t("priv_v"), "lk")}</section></main>`;
   },
   invita() {
     return `<main class="ini e1"><header class="top">${idiomas()}<div class="tres">${animal(invitado.p.d % 12)}<b class="q">+</b><span class="an vac">?</span></div><h1>${t("invita", { a: esc(invitado.n) || "…" })}</h1><p>${t("invita_p")}</p></header>
-    <section class="form"><h2>${t("nacio")}</h2>${camposFecha("b")}<label>${t("nombre")}<input id="nom" maxlength="20" placeholder="${t("nombre_ph")}"></label>${error()}${b("entrar", t("ver_c"), "go")}<p class="mini">${t("priv")} ${t("juego")}</p></section></main>`;
+    <section class="form"><h2>${t("nacio")}</h2>${camposFecha("b")}<label>${t("nombre")}<input id="nom" maxlength="20" placeholder="${t("nombre_ph")}"></label>${error()}${b("entrar", t("ver_c"), "go")}<p class="mini">${t("priv")} ${t("juego")}</p>${b("priv", t("priv_v"), "lk")}</section></main>`;
   },
   hoy() {
     const p = mio(), j = hoy() + (ui.man ? 1 : 0), x = L.lectura(p, j), e = S.elemT(x.hoy % 10), T1 = T();
@@ -145,6 +150,10 @@ const V = {
     const [n, , cor, preg] = SUENOS.find(s => s.id === ui.id)[D.lang];
     return `<main class="flu sue e4"><section data-sueno><p class="ov">${n}</p><h1>${cor}</h1><div class="preg"><span>${t("su_q")}</span><p>${preg}</p></div></section><section class="fin">${b("cerrars", t("listo"), "go cla")}<a class="lk" target="_blank" rel="noopener" href="${wa(t("msg_s", { s: n, c: cor, u: WEB }))}">${t("contar")}</a></section></main>`;
   },
+  priv() {
+    const x = PRIV[D.lang];
+    return `<main><header class="tit"><h1>${x.t}</h1><p>${FECHA}</p></header><section class="ley">${x.s.map(([h, y]) => `<h2>${h}</h2><p>${y}</p>`).join("")}<p>${x.c} ${CORREO ? `<a href="mailto:${CORREO}">${CORREO}</a>` : x.falta}</p></section><section class="fin">${b("atras", t("volver"), "sec")}</section></main>`;
+  },
   comp() {
     const p = mio(), q = ui.tmp || D.gente.find(g => g.id === ui.id), z = deEl(q), c = L.compat(p, z), T1 = T(), yo = D.nom || T1.animales[p.d % 12], dos = L.quien(p, z, ui.w || 0, T1.dos.length).map(x => [T1.dos[x.i], x.yo ? yo : q.n]);
     const tit = T1.vin[c.v][0], msg = t("msg_c", { a: yo, b: q.n, n: c.punt, t: tit, q: dos.map(x => `${x[0]}: ${x[1]}`).join("\n"), u: WEB + "?c=" + encodeURIComponent(L.codigo(D.nom || "", p)) });
@@ -159,7 +168,7 @@ const V = {
     <details><summary>${t("elem")}${ic("abajo")}</summary><p class="mid">${t("elem_p")}</p><div class="bal">${bal.map((n, i) => `<div><span class="e${i}" style="height:${6 + n * 14}px"></span><b>${n}</b><small>${T1.elementos[i]}</small></div>`).join("")}</div>
     <div class="pil">${[["p_h", p.h], ["p_d", p.d], ["p_m", p.m], ["p_a", p.a]].filter(x => x[1] !== null).map(([k, n]) => `<div><small>${t(k)}</small><b>${S.TRONCOS[n % 10]}<br>${S.RAMAS[n % 12]}</b><small>${S.TR_KO[n % 10]}${S.RA_KO[n % 12]} · ${T1.animales[n % 12]}</small></div>`).join("")}</div></details>
     <details><summary>${t("nawal")}${ic("abajo")}</summary><p>${t("nawal_p", { n: nw.n, s: S.NAWALES[nw.s], t: T1.nawal[nw.s] })}</p><p class="mini">${t("nawal_f")}</p></details>
-    <section class="aj">${b("album", t("ver_al") + ic("sigue"), "sec")}${b("anio", t("anio_h", { y: anioDe(hoy()) || S.fecha(hoy())[0] }) + ic("sigue"), "sec")}${plug("Onda") ? b("fijar", t("widget"), "sec") : ""}${b("avisar", (D.avisa ? "✓ " : "") + t(D.avisa ? "aviso_on" : "aviso"), "sec")}${error()}${b("cambiar", t("cambiar") + ic("sigue"), "sec")}<p class="mini">${t("priv")} ${t("juego")} ${t("sobre")} ${Ads.ENCENDIDO ? t("sobre_ad") : ""} ${t("credito")}</p>${b("todo", ui.q ? t("borrar_ok") : t("borrar_todo"), "lk")}</section>${barra()}</main>`;
+    <section class="aj">${b("album", t("ver_al") + ic("sigue"), "sec")}${b("anio", t("anio_h", { y: anioDe(hoy()) || S.fecha(hoy())[0] }) + ic("sigue"), "sec")}${plug("Onda") ? b("fijar", t("widget"), "sec") : ""}${b("avisar", (D.avisa ? "✓ " : "") + t(D.avisa ? "aviso_on" : "aviso"), "sec")}${error()}${b("cambiar", t("cambiar") + ic("sigue"), "sec")}<p class="mini">${t("priv")} ${t("juego")} ${t("sobre")} ${Ads.ENCENDIDO ? t("sobre_ad") : ""} ${t("credito")}</p>${b("priv", t("priv_v"), "lk")}${b("todo", ui.q ? t("borrar_ok") : t("borrar_todo"), "lk")}</section>${barra()}</main>`;
   },
 };
 const t0 = (k, v) => T()[k].replace(/\{(\w+)\}/g, (_, x) => v[x]);
@@ -189,9 +198,9 @@ function draw(keep) {
 // Con letra grande o pantalla baja, el encabezado se encoge para que las tres áreas se vean sin deslizar.
 function ajustar() { const m = $.querySelector("main"); if ($.querySelector(".cielo")) return; if (/inicio|invita|soy/.test(ui.v)) return m.classList.toggle("bajo", innerHeight < 620 || (m.classList.remove("bajo"), $.querySelector(".go").getBoundingClientRect().bottom + scrollY > innerHeight)); if (ui.v !== "hoy") return; m.classList.remove("j0", "j1", "j2", "j3"); const nv = innerHeight - $.querySelector("nav").offsetHeight; if ($.querySelector(".alb")?.getBoundingClientRect().bottom + scrollY > nv + 16) m.classList.add("j0"); for (const c of ["j1", "j2", "j3"]) if ($.querySelector(".ar:last-child").getBoundingClientRect().bottom + scrollY > innerHeight - $.querySelector("nav").offsetHeight) m.classList.add(c); }
 addEventListener("resize", ajustar); document.fonts?.addEventListener("loadingdone", ajustar);
-const SUB = /comp|nuevo|paso|album|repaso|sueno$|anio/;
+const SUB = /como|priv|comp|nuevo|paso|album|repaso|sueno$|anio/;
 const go = (v, x = {}) => { aviso = ""; if (v === "hoy" && !D.soy) v = "soy"; const antes = ui.v; ui = { v, ...x }; if ((SUB.test(v) && !SUB.test(antes)) || (v === "inicio" && x.f)) history.pushState(1, ""); draw(); };
-addEventListener("popstate", () => { if (ui.v === "inicio" && ui.f) { aviso = ""; ui = { v: D.b ? "yo" : "inicio" }; return draw(); } if (SUB.test(ui.v)) { aviso = ""; ui = ui.v === "sueno" ? { v: "suenos", mas: ui.mas } : { v: /comp|nuevo/.test(ui.v) ? "quien" : "hoy" }; draw(); } });
+addEventListener("popstate", () => { if (ui.v === "inicio" && ui.f) { aviso = ""; ui = { v: D.b ? "yo" : ui.c ? "como" : "inicio" }; return draw(); } if (ui.v === "como") { ui = { v: "inicio" }; return draw(); } if (ui.v === "priv") { aviso = ""; ui = ui.de; return draw(); } if (SUB.test(ui.v)) { aviso = ""; ui = ui.v === "sueno" ? { v: "suenos", mas: ui.mas } : { v: /comp|nuevo/.test(ui.v) ? "quien" : "hoy" }; draw(); } });
 // Un anuncio solo al cerrar algo que ya se leyó.
 async function pausa() { const j = hoy(); if (Ads.puede(D, j) && await Ads.mostrar(ads())) { Ads.anotar(D, j); save(); } }
 
@@ -213,7 +222,7 @@ function widget() {
   O.widget({ datos: JSON.stringify(d) });
 }
 const A = {
-  fecha() { go("inicio", { f: 1 }); }, otro() { ui.an = ((ui.an ?? 2) + 5) % 12; $.querySelector(".esc").innerHTML = animal(ui.an); },
+  como() { go("como"); }, fecha() { go("inicio", { f: 1, c: ui.v === "como" }); }, otro() { ui.an = ((ui.an ?? 2) + 5) % 12; $.querySelector(".esc").innerHTML = animal(ui.an); },
   anio() { go("anio", { y: anioDe(hoy()) || S.fecha(hoy())[0] }); }, async fijar() { if (!(await plug("Onda").fijar()).ok) { aviso = t("widget_no"); draw(1); } },
   lang(l) { D.lang = l; save(); programar(); widget(); draw(1); },
   entrar() {
@@ -222,6 +231,7 @@ const A = {
     if (ui.v === "invita") { const q = { id: Date.now(), n: invitado.n || "?", t: "amistad", p: invitado.p }; D.gente.push(q); save(); return go("comp", { id: q.id }); }
     save(); programar(); widget(); go("hoy");
   },
+  priv() { const de = { ...ui }; go("priv", { de }); }, atras() { history.back(); },
   soyok() { D.soy = 1; save(); widget(); go("hoy"); },
   repaso() { const l = [...D.sabe].sort(() => Math.random() - .5).slice(0, 5); go("repaso", { r: { k: 0, r: null, a: 0, n: l.length, qs: l.map((i, k) => opciones(i, hoy() + k)) } }); },
   tab(v) { go(v); }, nuevo() { go("nuevo"); },
