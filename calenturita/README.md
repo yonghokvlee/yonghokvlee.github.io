@@ -9,3 +9,7 @@
 - `node tests/corregir.mjs` 고치기, 메모, 언어 · `node tests/pantallas.mjs es 폴더` 화면 캡처와 넘침·작은 버튼 검사(뒤에 `300 650`은 130%, `195 422`는 200% 확대) · `node tests/unico.mjs 파일.html` 한 파일로 합치기
 
 `www/`를 고치면 `www/sw.js`의 버전 번호를 올린다. 문서: [기준](docs/기준.md), [출처](docs/fuentes.md), [개선기록](docs/개선기록.md)
+
+## 공개 전에 할 일
+- 소아과 의사가 `docs/fuentes.md`를 검토
+- 개인정보처리방침의 연락 이메일 넣기(`www/i18n.js`의 `privP` 마지막 항목). 방침 주소는 `www/#privacidad`
