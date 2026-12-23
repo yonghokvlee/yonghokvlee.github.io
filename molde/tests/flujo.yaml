@@ -15,6 +15,13 @@ appId: com.yonghokvlee.moldecabal
 - pressKey: Enter
 - extendedWaitUntil: {visible: ".*Sofia.*", timeout: 10000}
 - waitForAnimationToEnd
+- tapOn: "Seguir"
+- tapOn: "Medir una por una"
+- waitForAnimationToEnd
+- takeScreenshot: 2b-medida
+- tapOn: "Siguiente: hombro a hombro"
+- back
+- extendedWaitUntil: {visible: "Sacar el molde", timeout: 10000}
 - tapOn: "Sacar el molde"
 - tapOn: "Imprimir en hojas.*"
 - extendedWaitUntil: {visible: "1. Imprima una hoja.*", timeout: 10000}
@@ -23,13 +30,13 @@ appId: com.yonghokvlee.moldecabal
 - takeScreenshot: 3-dialogo-impresion
 - back
 - extendedWaitUntil: {visible: "1. Imprima una hoja.*", timeout: 15000}
+- tapOn: "Ya la tengo impresa"
 - tapOn: "Sí, mide 15.0 cm"
-- scrollUntilVisible: {element: "Sí, mide 20.0 cm"}
 - tapOn: "Sí, mide 20.0 cm"
 - extendedWaitUntil: {visible: ".*Cabal.*", timeout: 10000}
-- scrollUntilVisible: {element: "Enviar", direction: DOWN}
 - takeScreenshot: 4-medida
-- tapOn: {text: "Enviar", index: -1}
+- tapOn: "Seguir"
+- tapOn: "Enviar"
 - waitForAnimationToEnd
 - takeScreenshot: 5-enviar
 - stopApp

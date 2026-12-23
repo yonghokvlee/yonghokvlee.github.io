@@ -1,0 +1,27 @@
+// Convierte el PDF en imagen y comprueba que la línea de corte caiga en su lugar físico.
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { MARGEN } from '../www/js/hojas.js';
+export const DPI = 150, MM = 25.4 / DPI;
+export function paginas(bytes) {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'molde-')); fs.writeFileSync(d + '/a.pdf', bytes);
+  execFileSync('pdftoppm', ['-r', String(DPI), '-gray', d + '/a.pdf', d + '/p'], { stdio: ['ignore', 'ignore', 'inherit'] });
+  const r = fs.readdirSync(d).filter(f => f.endsWith('.pgm')).sort().map(f => { const b = fs.readFileSync(d + '/' + f), h = b.subarray(0, 40).toString('latin1').match(/^P5\s+(\d+)\s+(\d+)\s+255\s/); return { w: +h[1], h: +h[2], px: b.subarray(h[0].length) }; });
+  fs.rmSync(d, { recursive: true }); return r;
+}
+// Para puntos de la línea de corte: ¿hay tinta en el lugar físico correcto? Devuelve el peor error en mm.
+export function medirMolde(bytes, R, real) {
+  const pg = paginas(bytes).slice(1); let vistos = 0, faltan = 0;
+  if (pg.length !== R.hojas.length) throw new Error(`hojas ${pg.length} y ${R.hojas.length}`);
+  for (const l of R.lugares) {
+    const c = l.p.corte, pos = q => l.g ? [l.p.caja.y1 - q[1] + l.x, q[0] - l.p.caja.x0 + l.y] : [q[0] - l.p.caja.x0 + l.x, q[1] - l.p.caja.y0 + l.y];
+    for (let i = 0; i < c.length; i += Math.max(1, Math.floor(c.length / 60))) for (const t of [0.3, 0.7]) {
+      const a = c[i], b = c[(i + 1) % c.length], [x, y] = pos([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+      const f = Math.min(R.F - 1, Math.floor(y / R.th)), k = Math.min(R.C - 1, Math.floor(x / R.tw)), n = R.hojas.findIndex(h => h[0] === f && h[1] === k); vistos++;
+      if (n < 0) { const fx = x - k * R.tw, fy = y - f * R.th; if (Math.min(fx, fy, R.tw - fx, R.th - fy) > 1) faltan++; continue; } // al ras de la hoja: sale en la franja de la vecina
+      // punto físico en el papel -> posición en la página del PDF antes de que la impresora encoja
+      const X = MARGEN + (x - k * R.tw) / real[0], Y = MARGEN + (y - f * R.th) / real[1], im = pg[n], cx = Math.round(X / MM), cy = Math.round(Y / MM); let ok = false;
+      for (let v = -4; v <= 4 && !ok; v++) for (let u = -4; u <= 4; u++) if (im.px[(cy + v) * im.w + cx + u] < 140) { ok = true; break; }
+      if (!ok) faltan++;
+    }
+  }
+  return { vistos, faltan, hojas: pg.length };
+}

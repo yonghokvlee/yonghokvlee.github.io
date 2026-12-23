@@ -129,10 +129,11 @@ export function pdfMolde(r, papel, s, T, datos, letras) {
       // franja para pegar
       if (der) D.linea([[x1, oy], [x1 + TRASLAPE, oy], [x1 + TRASLAPE, y1], [x1, y1]], { g: 0, relleno: 0.9 });
       if (aba) D.linea([[ox, y1], [x1, y1], [x1, y1 + TRASLAPE], [ox, y1 + TRASLAPE]], { g: 0, relleno: 0.9 });
-      D.op(`/X${X} Do`);
-      D.linea([[ox, oy], [x1, oy], [x1, y1], [ox, y1]], { g: 0.25, gris: 0.5, cerrar: true });
+      // rombos debajo del dibujo, para no tapar la línea de corte
       const rom = (x, y) => D.linea([[x - 4, y], [x, y - 4], [x + 4, y], [x, y + 4]], { g: 0.4, relleno: 0.55 });
       if (der) rom(x1, oy + R.th / 2); if (hay(f, k - 1)) rom(ox, oy + R.th / 2); if (aba) rom(ox + R.tw / 2, y1); if (hay(f - 1, k)) rom(ox + R.tw / 2, oy);
+      D.op(`/X${X} Do`);
+      D.linea([[ox, oy], [x1, oy], [x1, y1], [ox, y1]], { g: 0.25, gris: 0.5, cerrar: true });
       D.volver();
       D.texto(nombreHoja(c), MARGEN + 3, MARGEN + 11, 9, { negrita: true, gris: 0.5 });
       D.texto(`${datos.titulo} · ${i + 1}/${n}`, MARGEN + 19, MARGEN + 5, 3, { gris: 0.5 });
