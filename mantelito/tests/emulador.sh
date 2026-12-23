@@ -12,6 +12,9 @@ node tests/emulador.mjs mitad | tee pruebas/resultado.txt || true; foto 2-mitad
 adb shell am force-stop $P; abre 8 # se cierra de golpe a media partida: nada se pierde
 node tests/emulador.mjs termina | tee -a pruebas/resultado.txt || true; foto 3-novela
 adb shell input keyevent KEYCODE_BACK; sleep 2; foto 4-atras
-adb logcat -d | grep -E "FATAL EXCEPTION|Uncaught" | tee pruebas/errores.txt || true
+# Solo cuentan los fallos de esta app: otros procesos del sistema también escriben "Uncaught". Se imprimen aparte, con el UID de la app, para poder comparar.
+N=$(adb shell dumpsys package $P | tr -d '\r' | grep -oE '(userId|appId)=[0-9]+' | head -1 | cut -d= -f2); test -n "$N"; echo "uid de la app: $N"
+adb logcat -d | grep -A12 "Uncaught remote" | head -40 || true
+{ adb logcat -d --uid="$N" | grep -E "FATAL EXCEPTION|Uncaught"; adb logcat -d | grep -E "(UID |Process: )($N|$P)"; } | tee pruebas/errores.txt || true
 test ! -s pruebas/errores.txt
 test "$(grep -c 'TODO BIEN' pruebas/resultado.txt)" = 2
