@@ -7,7 +7,7 @@ import { TANQUE, type Prefs } from './datos';
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
 
-const IDIOMAS: { k: Idioma; id: string; texto: string }[] = [{ k: 'es', id: 'idioma-es', texto: 'Español' }, { k: 'en', id: 'idioma-en', texto: 'English' }, { k: 'ko', id: 'idioma-ko', texto: '한국어' }];
+export const IDIOMAS: { k: Idioma; id: string; texto: string }[] = [{ k: 'es', id: 'idioma-es', texto: 'Español' }, { k: 'en', id: 'idioma-en', texto: 'English' }, { k: 'ko', id: 'idioma-ko', texto: '한국어' }];
 /** Municipio, tanque e idioma en una sola pantalla. Se busca por municipio o departamento, con o sin tildes. */
 export function Lugar({ d, p, t, cambiar, cerrar }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cerrar: () => void }) {
   const [b, setB] = useState('');

@@ -2,7 +2,7 @@ import type { Idioma, Nivel } from './logica';
 const es = {
   comb: ['Súper', 'Regular', 'Diésel'], auto: 'Autoservicio', completo: 'Servicio completo',
   pregunta: '¿Está caro el galón?', ayuda: 'Marcá el precio y te decimos',
-  nivel: { bueno: 'Buen precio', normal: 'Precio normal', algo: 'Algo caro', caro: 'Está caro' } as Record<Nivel, string>,
+  nivel: { bueno: 'Buen precio', normal: 'Normal', algo: 'Algo caro', caro: 'Está caro' } as Record<Nivel, string>,
   tanque: (n: number) => `Tanque ${n} gal`, mas: (x: string) => `Pagás ${x} de más por tanque`, menos: (x: string) => `Ahorrás ${x} por tanque`, igual: 'Pagás lo justo', parecido: 'Es parecido al promedio de la zona',
   justo: 'Referencia oficial', justoEst: 'Referencia estimada', promedio: (d: string) => `Autoservicio en ${d}`, tuyo: 'Tu precio', otro: 'Otro precio', compartir: 'Compartir',
   raro: 'Ese precio se ve raro. ¿Lo marcaste bien?', corregir: 'Corregir',
@@ -20,7 +20,7 @@ export type Textos = typeof es;
 const en: Textos = {
   comb: ['Premium', 'Regular', 'Diesel'], auto: 'Self-service', completo: 'Full service',
   pregunta: 'Is the price too high?', ayuda: 'Type the pump price to find out',
-  nivel: { bueno: 'Good price', normal: 'Normal price', algo: 'A bit high', caro: 'Expensive' },
+  nivel: { bueno: 'Good price', normal: 'Normal', algo: 'A bit high', caro: 'Expensive' },
   tanque: (n) => `${n} gal tank`, mas: (x) => `You pay ${x} extra per tank`, menos: (x) => `You save ${x} per tank`, igual: 'You pay a fair price', parecido: 'Close to the area average',
   justo: 'Official reference', justoEst: 'Estimated reference', promedio: (d) => `Self-service in ${d}`, tuyo: 'Your price', otro: 'Another price', compartir: 'Share',
   raro: 'That price looks off. Did you type it right?', corregir: 'Fix it',

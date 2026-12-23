@@ -9,9 +9,9 @@ export function T({ style, ...p }: TextProps) {
   return <Text maxFontSizeMultiplier={1.3} {...p} style={hangul(p.children) ? { ...e, fontFamily: undefined, fontWeight: e.fontFamily === F.fuerte ? '700' : '400', fontSize: Math.round(e.fontSize! * 0.88) } : e} />;
 }
 
-/** Todos los íconos salen de aquí: mismo grosor, puntas rectas. */
-const TRAZOS = { abajo: 'M5 9 l7 7 l7 -7', borrar: 'M8 5 H21 V19 H8 L2 12 Z M11.5 9 l6 6 M17.5 9 l-6 6', listo: 'M4 12.5 L9.5 18 L20 6.5', mas: 'M12 4 V20 M4 12 H20', menos: 'M4 12 H20' };
-export const Icono = ({ de, color = C.tinta, tam = 22 }: { de: keyof typeof TRAZOS; color?: string; tam?: number }) => <Svg width={tam} height={tam} viewBox="0 0 24 24"><Path d={TRAZOS[de]} stroke={color} strokeWidth={2} fill="none" strokeLinecap="square" /></Svg>;
+/** Trazos de Iconoir (MIT, ver CREDITOS.md); el de borrar es propio, con el mismo grosor. */
+const TRAZOS = { abajo: 'M6 9L12 15L18 9', borrar: 'M8.5 5.5H20V18.5H8.5L3 12Z M11.5 9.5L16.5 14.5M16.5 9.5L11.5 14.5', listo: 'M5 13L9 17L19 7', mas: 'M6 12H18M12 6V18', menos: 'M6 12H18' };
+export const Icono = ({ de, color = C.tinta, tam = 24 }: { de: keyof typeof TRAZOS; color?: string; tam?: number }) => <Svg width={tam} height={tam} viewBox="0 0 24 24"><Path d={TRAZOS[de]} stroke={color} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>;
 export const Flecha = ({ sube, color }: { sube: boolean; color: string }) => <Svg width={20} height={18} viewBox="0 0 20 18"><Path d={sube ? 'M10 1 L19 17 H1 Z' : 'M10 17 L1 1 H19 Z'} fill={color} /></Svg>;
 
 /** Una fila de opciones en texto; la elegida va subrayada. */

@@ -40,13 +40,14 @@ function movido(d: Datos, desde: string, c: Comb) {
 }
 
 export type Semana = { precio: number; cambio: number; mes: number; fecha: string };
+/** Promedios de autoservicio en orden: los de la capital para Guatemala, los del informe nacional para el resto. */
+export const serie = (d: Datos, dep: string, c: Comb) => (dep === 'Guatemala'
+  ? Object.keys(d.capital).sort().map((f) => ({ f, v: d.capital[f][c] }))
+  : Object.keys(d.departamentos).sort().map((f) => ({ f, v: d.departamentos[f][dep].a[c] })));
 /** Promedio más reciente en autoservicio y su cambio contra el informe anterior y contra cuatro semanas antes. Menos de 5 centavos no se nota al pagar: cuenta como igual. */
 export function semana(d: Datos, dep: string, c: Comb): Semana {
-  const serie = dep === 'Guatemala'
-    ? Object.keys(d.capital).sort().map((f) => ({ f, v: d.capital[f][c] }))
-    : Object.keys(d.departamentos).sort().map((f) => ({ f, v: d.departamentos[f][dep].a[c] }));
-  const u = serie.at(-1)!, cambio = r2(u.v - (serie.at(-2) ?? u).v);
-  const hace = Date.parse(u.f) - 28 * 864e5, m = serie.filter((x) => Math.abs(Date.parse(x.f) - hace) <= 4 * 864e5).at(-1), mes = m ? r2(u.v - m.v) : 0;
+  const l = serie(d, dep, c), u = l.at(-1)!, cambio = r2(u.v - (l.at(-2) ?? u).v);
+  const hace = Date.parse(u.f) - 28 * 864e5, m = l.filter((x) => Math.abs(Date.parse(x.f) - hace) <= 4 * 864e5).at(-1), mes = m ? r2(u.v - m.v) : 0;
   return { precio: u.v, cambio: Math.abs(cambio) < 0.05 ? 0 : cambio, mes: Math.abs(mes) < 0.05 ? 0 : mes, fecha: u.f };
 }
 

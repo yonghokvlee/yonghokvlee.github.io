@@ -16,12 +16,15 @@ export function Consulta({ d, p, t, cambiar, elegirLugar }: { d: Datos; p: Prefs
   const tecla = (k: string) => setN((x) => (k === '<' ? x.slice(0, -1) : k === 'ok' ? (x.length > 1 ? x.padEnd(4, '0') : x) : x.length < 4 ? x + k : x));
   const visto = n.slice(0, 2).padEnd(2, '-') + '.' + n.slice(2).padEnd(2, '-'), tono = v && NIVEL[v.nivel].texto;
   return <View testID="consulta" style={{ flexGrow: 1 }}>
-    <View style={[s.pantalla, chico && { paddingTop: 6 }, !p.elegido && { paddingBottom: chico ? 6 : 12 }]}>
+    <View style={[s.pantalla, chico && { paddingTop: 6 }, (!p.elegido || (chico && !listo)) && { paddingBottom: chico ? 6 : 12 }]}>
       <View style={s.renglon}>
         <T accessibilityRole="header" style={s.pregunta}>{listo ? t.tuyo : t.pregunta}</T>
-        <T testID="visor" maxFontSizeMultiplier={1} style={[s.visor, chico && { fontSize: 50, lineHeight: 54 }]}>Q{visto}</T>
+        <View>
+          <T accessible={false} aria-hidden maxFontSizeMultiplier={1} style={[s.numero, s.fantasma, chico && s.numeroChico]}>88.88</T>
+          <T testID="visor" maxFontSizeMultiplier={1} style={[s.moneda, chico && { lineHeight: 52 }]}>Q<T maxFontSizeMultiplier={1} style={[s.numero, chico && s.numeroChico]}>{visto}</T></T>
+        </View>
       </View>
-      {p.elegido && <Opciones<Servicio> oscuro activa={p.servicio} elegir={(servicio) => cambiar({ servicio })} lista={[{ k: 'a', id: 'serv-a', texto: t.auto }, { k: 'c', id: 'serv-c', texto: t.completo }]} />}
+      {p.elegido && (!chico || listo) && <Opciones<Servicio> oscuro activa={p.servicio} elegir={(servicio) => cambiar({ servicio })} lista={[{ k: 'a', id: 'serv-a', texto: t.auto }, { k: 'c', id: 'serv-c', texto: t.completo }]} />}
     </View>
     {!v ? <View style={s.teclado}>{TECLAS.map((f, i) => <View key={i} style={[s.filaT, i > 0 && { borderTopWidth: 1 }]}>{f.map((k, j) =>
       <Pressable key={k} testID={`t-${k === '<' ? 'borrar' : k}`} accessibilityRole="button" accessibilityLabel={k === '<' ? t.borrar : k === 'ok' ? t.ok : k} onPress={() => tecla(k)} style={({ pressed }) => [s.tecla, chico && { minHeight: 46 }, j > 0 && { borderLeftWidth: 1 }, ((k === 'ok' && n.length > 1) || pressed) && { backgroundColor: C.ambar }]}>
@@ -61,9 +64,12 @@ export function Consulta({ d, p, t, cambiar, elegirLugar }: { d: Datos; p: Prefs
 }
 const s = StyleSheet.create({
   pantalla: { backgroundColor: C.noche, paddingHorizontal: M, paddingTop: 12 },
-  renglon: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  renglon: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pregunta: { flex: 1, fontFamily: F.fuerte, fontSize: 21, lineHeight: 25, color: C.blanco },
-  visor: { fontFamily: F.fuerte, fontSize: 62, lineHeight: 66, color: C.ambar },
+  moneda: { fontFamily: F.fuerte, fontSize: 34, lineHeight: 64, color: C.ambar, letterSpacing: 4 },
+  numero: { fontFamily: F.bomba, fontSize: 40, lineHeight: 64, letterSpacing: 0, color: C.ambar },
+  numeroChico: { fontSize: 34, lineHeight: 52 },
+  fantasma: { position: 'absolute', right: 0, color: '#22312D' },
   teclado: { flexGrow: 1 },
   filaT: { flexDirection: 'row', flexGrow: 1, borderColor: C.linea },
   tecla: { flex: 1, minHeight: 54, justifyContent: 'center', alignItems: 'center', borderColor: C.linea },
@@ -76,6 +82,6 @@ const s = StyleSheet.create({
   enlace: { fontFamily: F.fuerte, textDecorationLine: 'underline' },
   aviso: { fontSize: 17, lineHeight: 22 },
   veredicto: { paddingHorizontal: M, paddingVertical: 14, gap: 2 },
-  nivel: { fontFamily: F.fuerte, fontSize: 44, lineHeight: 46 },
+  nivel: { fontFamily: F.fuerte, fontSize: 42, lineHeight: 46 },
   nota: { fontSize: 17, lineHeight: 22, color: C.gris },
 });
