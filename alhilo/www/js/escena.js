@@ -29,11 +29,26 @@ export function encuadre(t, W, H) {
 export const asa = (t, q) => t.tipo === 'pared' || t.tipo === 'repello' ? [q.x0 + t.largo * q.e, q.y0 - t.alto * q.e]
   : t.tipo === 'columna' ? null : [q.x0 + t.largo * 0.866 * q.e, q.y0 + t.largo * 0.5 * q.e - (t.tipo === 'techo' ? Math.min(0.22 * t.ancho * q.e, 26) : 0)];
 
+// Cuando el hilo vibra solo se mueve el hilo: lo demás se dibuja una vez y se copia.
+let capa = null, clave = '', hilos = null;
+export const olvidar = () => { clave = ''; };
 export function dibujar(c, W, H, t, q, s) {
+  if (s.prog < 1 || s.mudo) return escena(c, W, H, t, q, s);
+  const k = JSON.stringify([c.canvas.width, c.canvas.height, t, q]);
+  if (k !== clave) {
+    capa ??= document.createElement('canvas'); capa.width = c.canvas.width; capa.height = c.canvas.height; const g = capa.getContext('2d'); g.setTransform(c.getTransform());
+    anotar = hilos = []; escena(g, W, H, t, q, { ...s, vibra: 0 }); anotar = null; clave = k;
+  }
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(capa, 0, 0); c.restore(); c.lineCap = 'round';
+  for (const h of hilos) cuerda(c, ...h, s);
+}
+let anotar = null;
+function escena(c, W, H, t, q, s) {
   mudo = !!s.mudo; c.fillStyle = CIELO; c.fillRect(0, 0, W, H); c.lineJoin = c.lineCap = 'round';
   ({ pared, repello: pared, piso, ceramica: piso, columna, techo })[t.tipo](c, W, H, t, q, s);
 }
 const cuerda = (c, x1, y1, x2, y2, s) => {
+  if (anotar) { anotar.push([x1, y1, x2, y2]); return; }
   const v = s.vibra ? Math.sin(s.vibra * 42) * 7 * Math.exp(-s.vibra * 5) : 0;
   c.strokeStyle = HILO; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 + v, x2, y2); c.stroke();
 };

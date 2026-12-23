@@ -64,3 +64,9 @@ test('todos los textos están en tres idiomas y con los mismos huecos', async ()
   globalThis.document = { documentElement: {} }; const { textos } = await import('../www/js/i18n.js');
   for (const [k, v] of Object.entries(textos)) { assert.equal(v.length, 3, k); const h = v.map(x => (x.match(/\{\d\}/g) || []).sort().join()); assert.ok(h.every(x => x === h[0]), k); }
 });
+
+test('el saco de otro peso cambia los sacos, no el cemento', () => {
+  const pared = { ...C.NUEVO.pared(), largo: 20 }, kg = [42.5, 50, 25].map(s => { C.ponerSaco(s); return [C.calcular(pared).m.cemento * s, C.tanda('c122', 1).arena / s]; });
+  C.ponerSaco(42.5);
+  for (const [k, a] of kg) { assert.ok(Math.abs(k - kg[0][0]) < 1e-9); assert.ok(Math.abs(a - kg[0][1]) < 1e-9); }
+});

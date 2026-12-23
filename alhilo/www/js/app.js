@@ -1,19 +1,21 @@
 import * as C from './calculo.js';
-import { t, poner, LENGUAS, textos } from './i18n.js';
+import { t, poner, ponerPais, palabras, LENGUAS, textos } from './i18n.js';
 import { icono } from './iconos.js';
-import { dibujar, encuadre, asa, cubetas } from './escena.js';
+import { dibujar, olvidar, encuadre, asa, cubetas } from './escena.js';
 import { F, USA } from './fuentes.js';
 
 const $ = s => document.querySelector(s), app = $('#app'), hoja = $('#hoja'), CLAVE = 'alhilo1';
 const TIPOS = Object.keys(C.NUEVO), LIM = { largo: [0.4, 60], alto: [0.2, 12], ancho: [0.4, 60] };
-const inicial = () => ({ lang: LENGUAS.find(l => (navigator.language || '').startsWith(l)) || 'es', activo: 'pared', t: Object.fromEntries(TIPOS.map(k => [k, C.NUEVO[k]()])), lista: [], comprado: {}, precio: {}, mezcla: 'm13', sacos: 1, jalo: false });
+// es-MX o es-CO dicen otro país; "es", es-US y es-419 no dicen nada y se quedan en Guatemala
+const paisDe = l => (/^es-(?!GT|US|419)/i.test(l) ? 'otro' : 'gt');
+const inicial = () => ({ pais: paisDe(navigator.language || ''), saco: /^es-MX/i.test(navigator.language || '') ? 50 : 42.5, lang: LENGUAS.find(l => (navigator.language || '').startsWith(l)) || 'es', activo: 'pared', t: Object.fromEntries(TIPOS.map(k => [k, C.NUEVO[k]()])), lista: [], comprado: {}, precio: {}, mezcla: 'm13', sacos: 1, jalo: false });
 let S = inicial();
 try {
   const g = JSON.parse(localStorage.getItem(CLAVE));
   if (g && Array.isArray(g.lista)) { S = { ...S, ...g, t: { ...S.t, ...g.t } }; S.lista = S.lista.filter(x => x && TIPOS.includes(x.t?.tipo)); }
 } catch { /* datos dañados: se empieza limpio */ }
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch { /* sin espacio */ } };
-poner(S.lang);
+poner(S.lang); ponerPais(S.pais); C.ponerSaco(S.saco);
 
 let vista = 'calcular', editando = null, prog = 0, vibra = 0, cuadro = null, Q = null, anterior = {};
 const T = () => S.t[S.activo];
@@ -32,7 +34,7 @@ function unidad(id, n) {
   const k = 'u_' + (esVar(id) ? 'varilla' : esLam(id) ? 'lam' : id); return t(n === 1 ? k + '1' : k);
 }
 const cantidad = (id, n) => (id === 'arena' || id === 'piedrin' ? medio(n) : miles(+n.toFixed(1)));
-const detalle = id => (esBlock(id) ? t('d_block', id.endsWith('m') ? C.BLOCKS[base(id)].medida.replace('39', '19') : C.BLOCKS[id].medida) : id === 'cemento' ? t('d_cemento') : esVar(id) ? t('d_varilla') : id === 'pegamento' || id === 'tornillo' ? t('d_' + id) : '');
+const detalle = id => (esBlock(id) ? t('d_block', id.endsWith('m') ? C.BLOCKS[base(id)].medida.replace('39', '19') : C.BLOCKS[id].medida) : id === 'cemento' ? t('d_cemento', S.saco) : esVar(id) ? t('d_varilla') : id === 'pegamento' || id === 'tornillo' ? t('d_' + id) : '');
 
 // ---------- Calcular ----------
 function pintarCalcular() {
@@ -150,9 +152,9 @@ function hojaVano(i) {
 }
 function hojaComo() {
   const k = { pared: 'block', piso: 'concreto', columna: 'concreto', repello: 'repello', ceramica: 'ceramica', techo: 'techo' }[S.activo], g = LENGUAS.indexOf(S.lang), v = T().merma ?? C.MERMA[k];
-  abrir(`<p class="seguro">${t('seguro')}</p><ul class="fuentes">${USA[S.activo].map(f => F[f]).map(f => `<li>${f.v[g]}<br>${f.est ? `<em>${t('estimado')}</em>` : `<a href="${f.url}" target="_blank" rel="noopener">${f.de}</a>`}</li>`).join('')}</ul><fieldset><legend>${t('merma')}</legend><div class="ops tres">${[0, 3, 5, 7, 10, 15].map(n => `<button data-a="merma" data-v="${n}" aria-pressed="${n === v}"><b>${n}%</b></button>`).join('')}</div></fieldset>`, t('como'));
+  abrir(`<p class="seguro">${t('seguro')}</p><ul class="fuentes">${USA[S.activo].map(f => F[f]).map(f => `<li>${palabras(f.v[g])}<br>${f.est ? `<em>${t('estimado')}</em>` : `<a href="${f.url}" target="_blank" rel="noopener">${f.de}</a>`}</li>`).join('')}</ul><fieldset><legend>${t('merma')}</legend><div class="ops tres">${[0, 3, 5, 7, 10, 15].map(n => `<button data-a="merma" data-v="${n}" aria-pressed="${n === v}"><b>${n}%</b></button>`).join('')}</div></fieldset>`, t('como'));
 }
-function hojaAjustes() { abrir(`<fieldset><legend>${t('idioma')}</legend><div class="ops">${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([v, n]) => `<button data-a="lang" data-v="${v}" aria-pressed="${v === S.lang}"><b>${n}</b></button>`).join('')}</div></fieldset><p class="seguro">${t('seguro')}</p><p class="nota">${t('licencias')}</p>`, t('ajustes')); }
+function hojaAjustes() { abrir(`<fieldset><legend>${t('idioma')}</legend><div class="ops">${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([v, n]) => `<button data-a="lang" data-v="${v}" aria-pressed="${v === S.lang}"><b>${n}</b></button>`).join('')}</div></fieldset><fieldset><legend>${t('pais')}</legend><div class="ops">${['gt', 'otro'].map(v => `<button data-a="pais" data-v="${v}" aria-pressed="${v === S.pais}"><b>${t(v)}</b></button>`).join('')}</div></fieldset><fieldset><legend>${t('pesosaco')}</legend><div class="ops">${C.SACOS.map(v => `<button data-a="saco" data-v="${v}" aria-pressed="${v === S.saco}"><b>${v} kg</b></button>`).join('')}</div></fieldset><p class="seguro">${t('seguro')}</p><p class="nota">${t('licencias')}</p>`, t('ajustes')); }
 let reloj;
 function aviso(txt, accion, fn) { const a = $('#aviso'); a.innerHTML = `<span>${txt}</span>${accion ? `<button>${accion}</button>` : ''}`; a.className = 've'; if (accion) a.querySelector('button').onclick = () => { a.className = ''; fn(); }; clearTimeout(reloj); reloj = setTimeout(() => { a.className = ''; }, 4000); }
 
@@ -163,7 +165,7 @@ function pintarMezcla() {
   const rinde = S.mezcla === 'm13' ? t('r_m13', Math.floor(z.rinde / (0.14 * 0.01 * 0.59) / 5) * 5) : con ? t('r_c', num(z.rinde)) : t('r_m', num(z.rinde / 0.015, 1));
   app.innerHTML = `<header><h1>${t('mezcla')}</h1><button class="ic" data-a="ajustes" aria-label="${t('ajustes')}">${icono('ajustes')}</button></header>
   <div class="uso">${['m13', 'm14', 'c123', 'c122', 'c133', 'm15'].map(m => `<button data-a="mez" data-v="${m}" aria-pressed="${m === S.mezcla}"><b>${prop(m)}</b><small>${t('k_' + m)}</small></button>`).join('')}</div>
-  <section class="batea"><div class="saco"><div class="num"><button data-a="sacos" data-v="-0.5" aria-label="${t('menos')}: ${t('sacos')}">${icono('menos')}</button><strong>${medio(S.sacos)}</strong><button data-a="sacos" data-v="0.5" aria-label="${t('mas')}: ${t('sacos')}">${icono('mas')}</button></div><span>${t('sacos')}<small>${t('d_cemento')}</small></span></div>
+  <section class="batea"><div class="saco"><div class="num"><button data-a="sacos" data-v="-0.5" aria-label="${t('menos')}: ${t('sacos')}">${icono('menos')}</button><strong>${medio(S.sacos)}</strong><button data-a="sacos" data-v="0.5" aria-label="${t('mas')}: ${t('sacos')}">${icono('mas')}</button></div><span>${t('sacos')}<small>${t('d_cemento', S.saco)}</small></span></div>
   ${fila('arena', z.arena)}${con ? fila('piedrin', z.piedrin) + fila('agua', z.agua) : ''}</section>
   <p class="rinde"><span>${t('rinde')}</span><b>${rinde}</b></p><p class="nota">${t('misma')} ${t('cubetade')}.</p><p class="nota">${t(con ? 'aguan' : 'aguam')}</p>`;
   centrar();
@@ -171,6 +173,7 @@ function pintarMezcla() {
 
 // ---------- Lista ----------
 const nombre = x => { const j = x.t, d = j.tipo === 'columna' ? `${j.a} × ${j.b} cm · ${j.largo.toFixed(2)} m` : `${j.largo.toFixed(2)} × ${(j.alto ?? j.ancho).toFixed(2)} m`; return `${t(j.tipo)} ${d}`; };
+const signo = () => (S.pais === 'gt' ? 'Q' : '');
 const trabajos = () => S.lista.map(x => ({ ...x.t, veces: x.n }));
 function pintarLista() {
   const cab = `<header><h1>${t('lista')}</h1><button class="ic" data-a="ajustes" aria-label="${t('ajustes')}">${icono('ajustes')}</button></header>`;
@@ -178,23 +181,26 @@ function pintarLista() {
   const m = C.juntar(trabajos()), ids = C.ORDEN.filter(id => m[id]); let total = 0, sin = 0;
   const filas = ids.map(id => {
     const n = C.comprar(id, m[id]), ya = S.comprado[id] || 0, hecho = ya >= n - 1e-6, p = S.precio[id]; if (p) total += p * n; else sin++;
-    return `<li class="${hecho ? 'hecho' : ''}"><button class="chq" role="checkbox" aria-checked="${hecho}" data-a="tengo" data-v="${id}" data-n="${n}" aria-label="${t('comprado')}: ${nom(id)}">${icono('visto')}</button><div class="mat"><span>${nom(id)}</span><small>${detalle(id)}${ya && !hecho ? ` <mark>${t('faltan', cantidad(id, n - ya))}</mark>` : ''}</small></div><div class="cant"><b>${cantidad(id, n)}</b><i>${unidad(id, n)}</i></div><button class="pre" data-a="precio" data-v="${id}" aria-label="${t('preciode', nom(id), unidad(id, 1))}">${p ? 'Q' + miles((p * n).toFixed(2)) : t('precio')}</button></li>`;
+    return `<li class="${hecho ? 'hecho' : ''}"><button class="chq" role="checkbox" aria-checked="${hecho}" data-a="tengo" data-v="${id}" data-n="${n}" aria-label="${t('comprado')}: ${nom(id)}">${icono('visto')}</button><div class="mat"><span>${nom(id)}</span><small>${detalle(id)}${ya && !hecho ? ` <mark>${t('faltan', cantidad(id, n - ya))}</mark>` : ''}</small></div><div class="cant"><b>${cantidad(id, n)}</b><i>${unidad(id, n)}</i></div><button class="pre" data-a="precio" data-v="${id}" aria-label="${t('preciode', nom(id), unidad(id, 1))}">${p ? signo() + miles((p * n).toFixed(2)) : t('precio')}</button></li>`;
   }).join('');
   const q = C.quintales(m);
-  app.innerHTML = `${cab}<ul class="mats">${filas}</ul>${total ? `<p class="total"><span>${t('total')}${sin ? `<small>${t('sinprecio', sin)}</small>` : ''}</span><b>Q${miles(total.toFixed(2))}</b></p>` : ''}${q ? `<p class="nota">${t('quintales', num(q, 1))}</p>` : ''}
+  app.innerHTML = `${cab}<ul class="mats">${filas}</ul>${total ? `<p class="total"><span>${t('total')}${sin ? `<small>${t('sinprecio', sin)}</small>` : ''}</span><b>${signo()}${miles(total.toFixed(2))}</b></p>` : ''}${q && S.pais === 'gt' ? `<p class="nota">${t('quintales', num(q, 1))}</p>` : ''}
   <h2 class="sub">${t('trabajos')}</h2><ul class="trab">${S.lista.map(x => `<li><button data-a="editar" data-v="${x.id}">${nombre(x)}</button><div class="num chico"><button data-a="veces" data-v="${x.id}" data-n="-1" aria-label="${t('menos')}: ${nombre(x)}">${icono(x.n > 1 ? 'menos' : 'borrar')}</button><span>${x.n}</span><button data-a="veces" data-v="${x.id}" data-n="1" aria-label="${t('mas')}: ${nombre(x)}">${icono('mas')}</button></div></li>`).join('')}</ul>
-  <button class="enl" data-a="borrar">${t('borrar')}</button><div class="accion"><button class="pri" data-a="enviar">${icono('enviar')}${t('enviar')}</button></div>`;
+  <button class="enl" data-a="borrar">${t('borrar')}</button><div class="accion dos"><button class="sec" data-a="mostrar">${t('mostrar')}</button><button class="pri" data-a="enviar">${icono('enviar')}${t('enviar')}</button></div>`;
 }
-function textoLista() { const m = C.juntar(trabajos()); return `*${t('s_titulo')}*\n${C.ORDEN.filter(id => m[id] && (S.comprado[id] || 0) < C.comprar(id, m[id]) - 1e-6).map(id => { const n = C.comprar(id, m[id]) - (S.comprado[id] || 0); return `${cantidad(id, n)} ${unidad(id, n)} · ${nom(id)} ${detalle(id)}`.trim(); }).join('\n')}\n\n${t('s_fin')}`; }
+const porComprar = () => { const m = C.juntar(trabajos()); return C.ORDEN.filter(id => m[id]).map(id => [id, C.comprar(id, m[id]) - (S.comprado[id] || 0)]).filter(([, n]) => n > 1e-6); };
+const textoLista = () => `*${t('s_titulo')}*\n${porComprar().map(([id, n]) => `${cantidad(id, n)} ${unidad(id, n)} · ${nom(id)} ${detalle(id)}`.trim()).join('\n')}\n\n${t('s_fin')}`;
+// Letra grande para enseñar el teléfono en el mostrador
+function hojaMostrar() { abrir(`<ul class="grande">${porComprar().map(([id, n]) => `<li><b>${cantidad(id, n)}</b><div><span>${nom(id)}</span><small>${[unidad(id, n), detalle(id)].filter(Boolean).join(' · ')}</small></div></li>`).join('')}</ul>`, t('s_titulo')); }
 async function enviar() {
   const text = textoLista(), cap = window.Capacitor;
   try {
     if (cap?.isNativePlatform?.()) return await cap.nativePromise('Share', 'share', { text });
     if (navigator.share) return await navigator.share({ text });
     await navigator.clipboard.writeText(text); aviso(t('copiado'));
-  } catch (e) { if (!/abort|cancel/i.test(e?.name + e?.message)) try { await navigator.clipboard.writeText(text); aviso(t('copiado')); } catch { /* sin portapapeles */ } }
+  } catch (e) { if (!/abort|cancel/i.test(e?.name + e?.message)) try { await navigator.clipboard.writeText(text); aviso(t('copiado')); } catch { hojaMostrar(); } }
 }
-function hojaPrecio(id) { abrir(`<p class="nota">${t('preciode', nom(id), unidad(id, 1))}</p><div class="caja sola"><i>Q</i><input id="c-precio" data-p="${id}" inputmode="decimal" value="${S.precio[id] || ''}"></div><button class="pri" data-a="cerrar">${t('listo')}</button>`, t('precio')); $('#c-precio').focus(); }
+function hojaPrecio(id) { abrir(`<p class="nota">${t('preciode', nom(id), unidad(id, 1))}</p><div class="caja sola"><i>${signo()}</i><input id="c-precio" data-p="${id}" inputmode="decimal" value="${S.precio[id] || ''}"></div><button class="pri" data-a="cerrar">${t('listo')}</button>`, t('precio')); $('#c-precio').focus(); }
 
 // ---------- Navegación y toques ----------
 // La opción elegida siempre queda a la vista en las filas que se deslizan.
@@ -203,8 +209,10 @@ function pintar() { ({ calcular: pintarCalcular, mezcla: pintarMezcla, lista: pi
 function nav() { $('#nav').innerHTML = ['calcular', 'mezcla', 'lista'].map(v => `<button data-a="ir" data-v="${v}" ${v === vista ? 'aria-current="page"' : ''}>${icono(v)}<span>${t(v)}</span>${v === 'lista' && S.lista.length ? `<em>${S.lista.length}</em>` : ''}</button>`).join(''); }
 function ir(v, h = true) { if (v === vista) return; $('#aviso').className = ''; if (h && vista === 'calcular') history.pushState({ v }, ''); vista = v; scrollTo(0, 0); pintar(); }
 const quieroScroll = () => { const y = scrollY; pintar(); scrollTo(0, y); };
+const otraVez = () => { guardar(); pintar(); hoja.innerHTML = ''; hojaAjustes(); };
 const A = {
-  ir: v => ir(v), ajustes: hojaAjustes, cerrar, como: hojaComo, enviar,
+  ir: v => ir(v), ajustes: hojaAjustes, cerrar, como: hojaComo, enviar, mostrar: hojaMostrar,
+  pais: v => { S.pais = v; ponerPais(v); otraVez(); }, saco: v => { S.saco = +v; C.ponerSaco(S.saco); delete S.comprado.cemento; delete S.precio.cemento; otraVez(); },
   tipo: v => { S.activo = v; editando = null; guardar(); pintarCalcular(); app.querySelector(`[data-v=${v}]`).scrollIntoView({ inline: 'center', block: 'nearest' }); },
   pon: (v, b) => { const k = b.dataset.k, j = T(); j[k] = typeof j[k] === 'number' ? +v : v; if (k === 'varilla' && v && !j.cada && S.activo === 'piso') j.cada = 0; campos(); cambio(); app.querySelector(`[data-a=pon][data-k=${k}][data-v="${v}"]`)?.focus({ preventScroll: true }); },
   paso: (v, b) => { const k = b.dataset.k, n = b.dataset.n, o = n !== undefined ? T().vanos[n] : T(); let x = +(((o[k] || 0) + +v)).toFixed(2); const min = { sinRepello: 0, varillas: 0, cada: 0, piezas: 1, grueso: 0.5, a: 5, b: 5 }[k]; if (k === 'cada' && S.activo === 'techo') x = Math.max(20, x); x = n !== undefined ? Math.max(0.3, x) : min !== undefined ? Math.max(min, x) : acotar(k, x); fijar(o, k, x); },
@@ -212,7 +220,7 @@ const A = {
   sinvano: v => { T().vanos.splice(+v, 1); app.querySelector('.vanos').innerHTML = ''; cerrar(); cambio(); },
   solera: () => { const l = T().largo; S.t.columna.largo = l; S.t.columna.piezas = 1; A.tipo('columna'); scrollTo(0, 0); },
   merma: v => { T().merma = +v; hoja.querySelectorAll('[data-a=merma]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); cambio(false); },
-  lang: v => { S.lang = v; poner(v); guardar(); pintar(); hoja.innerHTML = ''; hojaAjustes(); },
+  lang: v => { S.lang = v; poner(v); otraVez(); },
   agregar: () => { S.lista.push({ id: Date.now().toString(36) + S.lista.length, n: 1, t: structuredClone(T()) }); guardar(); nav(); aviso(t('agregado'), t('ver'), () => ir('lista')); },
   editar: v => { const x = S.lista.find(q => q.id === v); S.activo = x.t.tipo; S.t[S.activo] = structuredClone(x.t); editando = v; vista = 'lista'; history.replaceState({}, ''); vista = 'calcular'; scrollTo(0, 0); pintar(); },
   noeditar: () => { editando = null; ir('lista'); },
@@ -237,6 +245,6 @@ document.addEventListener('change', e => {
   fijar(o, k, r && (r.v || cero) ? LIM[k] ? +acotar(k, r.v).toFixed(2) : cero && !r.v ? 0 : o[k] : o[k]); if (r?.cm) aviso(t('cm', o[k].toFixed(2)));
 });
 new ResizeObserver(() => { if (vista === 'calcular' && cuadro?.isConnected) { medir(); trazar(); } }).observe(document.body);
-history.replaceState({}, ''); pintar(); document.fonts?.ready.then(() => trazar());
+history.replaceState({}, ''); pintar(); document.fonts?.ready.then(() => { olvidar(); trazar(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor?.isNativePlatform?.()) navigator.serviceWorker.register('sw.js').catch(() => {});
 export { S, textos };

@@ -10,7 +10,7 @@ const T = {
   caida: ['Caída', 'Slope length', '경사 길이'], costanera: ['Costanera cada', 'Purlin every', '받침대 간격'], lamina: ['Lámina', 'Sheet', '지붕판'], ond: ['Ondulada', 'Corrugated', '물결형'], aca: ['Acanalada', 'Ribbed', '각골형'], util: ['útil {0} cm', '{0} cm cover', '유효 폭 {0}cm'], filas: ['{0} filas · {1} m²', '{0} rows · {1} m²', '{0}줄 · {1} m²'], techonota: ['Mida la caída sobre la pendiente, no en el suelo. No incluye costaneras ni capote.', 'Measure along the slope, not on the ground. Purlins and ridge cap are not included.', '바닥이 아니라 경사면을 따라 재세요. 받침대와 용마루 덮개는 들어 있지 않습니다.'],
   alambre: ['Alambre de amarre', 'Tie wire', '결속선'], pegamento: ['Pegamento para cerámica', 'Tile adhesive', '타일 접착제'],
   u_block: ['blocks', 'blocks', '장'], u_cemento: ['sacos', 'bags', '포'], u_cemento1: ['saco', 'bag', '포'], u_m3: ['m³', 'm³', 'm³'], u_m2: ['m²', 'm²', 'm²'], u_varilla: ['varillas', 'bars', '가닥'], u_varilla1: ['varilla', 'bar', '가닥'], u_alambre: ['libras', 'lb', '파운드'], u_alambre1: ['libra', 'lb', '파운드'], u_pegamento: ['bolsas', 'bags', '포'], u_pegamento1: ['bolsa', 'bag', '포'],
-  d_block: ['{0} cm', '{0} cm', '{0} cm'], d_cemento: ['de 42.5 kg', '42.5 kg each', '42.5kg'], d_varilla: ['de 6 m', '6 m each', '6m'], d_pegamento: ['de 20 kg', '20 kg each', '20kg'],
+  d_block: ['{0} cm', '{0} cm', '{0} cm'], d_cemento: ['de {0} kg', '{0} kg each', '{0}kg'], d_varilla: ['de 6 m', '6 m each', '6m'], d_pegamento: ['de 20 kg', '20 kg each', '20kg'],
   usa: ['se usan {0}', 'uses {0}', '실제 사용 {0}'], agregar: ['Agregar a mi lista', 'Add to my list', '목록에 넣기'], guardar: ['Guardar cambios', 'Save changes', '변경 저장'],
   agregado: ['Agregado a la lista', 'Added to your list', '목록에 넣었습니다'], ver: ['Ver lista', 'See list', '목록 보기'],
   puerta: ['Puerta', 'Door', '문'], ventana: ['Ventana', 'Window', '창문'], quitar: ['Quitar', 'Remove', '빼기'], listo: ['Listo', 'Done', '완료'], cancelar: ['Cancelar', 'Cancel', '취소'],
@@ -33,13 +33,24 @@ const T = {
   aguan: ['Empiece con menos agua y agregue poco a poco. Más agua, menos resistencia.', 'Start with less water and add slowly. More water, less strength.', '물은 적게 시작해 조금씩 더하세요. 물이 많으면 약해집니다.'], aguam: ['Agua: poco a poco, hasta que la sabieta se deje trabajar.', 'Water: a little at a time, until the mortar is workable.', '물은 바르기 좋을 만큼 조금씩 넣으세요.'],
   k_m13: ['Para pegar block', 'Laying block', '블록 쌓기'], k_m14: ['Para repellar', 'Plastering', '미장'], k_m15: ['Repello más pobre', 'Leaner plaster', '시멘트가 적은 미장'], k_c122: ['Columnas y soleras', 'Columns and beams', '기둥과 보'], k_c123: ['Pisos y banquetas', 'Floors and sidewalks', '바닥과 보도'], k_c133: ['Más pobre', 'Leaner', '시멘트가 적은 배합'],
   vacia: ['Su lista está vacía', 'Your list is empty', '목록이 비어 있습니다'], vacia2: ['Calcule una pared o un piso y agréguelo aquí. Todo se suma en una sola lista para la ferretería.', 'Calculate a wall or a slab and add it here. Everything adds up into one list for the hardware store.', '벽이나 바닥을 계산해 여기에 넣으세요. 모두 합쳐 철물점에 보여 줄 목록 하나가 됩니다.'], empezar: ['Calcular una pared', 'Calculate a wall', '벽 계산하기'],
-  enviar: ['Enviar lista', 'Send list', '목록 보내기'], trabajos: ['Trabajos', 'Jobs', '작업'], faltan: ['faltan {0}', '{0} to go', '{0} 더 필요'], comprado: ['Ya lo tengo', 'Got it', '샀음'], precio: ['Precio', 'Price', '단가'], total: ['Total con sus precios', 'Total at your prices', '입력한 가격 합계'], preciode: ['Precio de {0}, por {1}', 'Price of {0}, per {1}', '{0} 단가 ({1}당)'], sinprecio: ['faltan {0} precios', '{0} prices missing', '가격 {0}개 미입력'],
+  enviar: ['Enviar lista', 'Send list', '목록 보내기'], mostrar: ['Mostrar', 'Show', '크게 보기'], pais: ['País', 'Country', '나라'], gt: ['Guatemala', 'Guatemala', '과테말라'], otro: ['Otro país', 'Other', '다른 나라'], pesosaco: ['Saco de cemento', 'Cement bag', '시멘트 한 포'], trabajos: ['Trabajos', 'Jobs', '작업'], faltan: ['faltan {0}', '{0} to go', '{0} 더 필요'], comprado: ['Ya lo tengo', 'Got it', '샀음'], precio: ['Precio', 'Price', '단가'], total: ['Total con sus precios', 'Total at your prices', '입력한 가격 합계'], preciode: ['Precio de {0}, por {1}', 'Price of {0}, per {1}', '{0} 단가 ({1}당)'], sinprecio: ['faltan {0} precios', '{0} prices missing', '가격 {0}개 미입력'],
   quintales: ['El hierro son {0} quintales', 'Rebar weighs {0} quintales (100 lb)', '철근은 {0}퀸탈(100파운드)입니다'], borrar: ['Borrar lista', 'Clear list', '목록 지우기'], borrado: ['Lista borrada', 'List cleared', '목록을 지웠습니다'], quitado: ['Trabajo quitado', 'Job removed', '작업을 뺐습니다'], deshacer: ['Deshacer', 'Undo', '되돌리기'],
   s_titulo: ['Lista de materiales', 'Materials list', '자재 목록'], s_fin: ['¿Me da precio y costo de flete, por favor?', 'Could you give me a price and delivery cost, please?', '가격과 배송비를 알려 주시겠어요?'], copiado: ['Lista copiada', 'List copied', '목록을 복사했습니다'],
   ajustes: ['Ajustes', 'Settings', '설정'], idioma: ['Idioma', 'Language', '언어'], menos: ['Menos', 'Less', '줄이기'], mas: ['Más', 'More', '늘리기'], veces: ['{0} iguales', '{0} alike', '같은 것 {0}개'], cm: ['Lo tomé como {0} m', 'Read as {0} m', '{0}m로 읽었습니다'], editando: ['Cambiando un trabajo de la lista', 'Editing a job from your list', '목록에 있는 작업을 고치는 중'], licencias: ['Letras Big Shoulders y Hanken Grotesk (SIL OFL 1.1). Iconos de Tabler (MIT).', 'Big Shoulders and Hanken Grotesk typefaces (SIL OFL 1.1). Tabler icons (MIT).', '글꼴 Big Shoulders, Hanken Grotesk(SIL OFL 1.1), 아이콘 Tabler(MIT)'],
 };
+// Fuera de Guatemala se usan las palabras más extendidas en español
+const OTRO = {
+  piedrin: 'Grava', b9: 'Block de 9', b9m: 'Medio block de 9', v2: 'Varilla 1/4"', v3: 'Varilla 3/8"', v4: 'Varilla 1/2"', v5: 'Varilla 5/8"', v6: 'Varilla 3/4"',
+  pr4: 'cemento, arena, grava', costanera: 'Correa cada', techonota: 'Mida la caída sobre la pendiente, no en el suelo. No incluye correas ni caballete.',
+  noincluye: 'No incluye cimiento, vigas ni columnas.', ponersolera: 'Calcular una viga de {0} m', hierrop: 'Varilla de su plano', hierrot: 'La app no decide la varilla. Copie lo que dice su plano o su ingeniero.', sin: 'Sin varilla',
+  aguam: 'Agua: poco a poco, hasta que la mezcla se deje trabajar.', k_c122: 'Columnas y vigas', k_c123: 'Pisos y aceras',
+};
+const CAMBIOS = [['piedrín', 'grava'], ['Sabieta', 'Mezcla'], ['sabieta', 'mezcla'], ['para levantado', 'para pegar block'], ['Peso del hierro', 'Peso de la varilla'], ['Hierro 1/4"', 'Varilla 1/4"'], ['Costaneras', 'Correas'], ['costanera', 'correa']];
+let gt = true;
+export const ponerPais = p => { gt = p !== 'otro'; };
+export const palabras = s => (gt || i ? s : CAMBIOS.reduce((r, [a, b]) => r.replaceAll(a, b), s));
 export const LENGUAS = ['es', 'en', 'ko'];
 let i = 0;
 export const poner = l => { i = Math.max(0, LENGUAS.indexOf(l)); document.documentElement.lang = LENGUAS[i]; };
-export const t = (k, ...a) => { if (!T[k]) throw new Error('Falta el texto ' + k); return T[k][i].replace(/\{(\d)\}/g, (_, n) => a[n]); };
+export const t = (k, ...a) => { if (!T[k]) throw new Error('Falta el texto ' + k); return ((!gt && !i && OTRO[k]) || T[k][i]).replace(/\{(\d)\}/g, (_, n) => a[n]); };
 export const textos = T;

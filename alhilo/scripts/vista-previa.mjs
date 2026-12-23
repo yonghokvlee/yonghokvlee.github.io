@@ -8,4 +8,5 @@ const html = leer('index.html').toString()
   .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\s*/, '')
   .replace(/<link rel="icon"[^>]*><link rel="manifest"[^>]*><link rel="stylesheet"[^>]*>/, () => `<style>${css}</style>`)
   .replace(/<script type="module"[^>]*><\/script>/, () => `<script>${js.replace(/<\/script/g, '<\\/script')}</script>`);
-writeFileSync(process.argv[2], html);
+const meta = 'Calculadora de materiales de construcción: se jala un hilo para cambiar el tamaño de la pared y se ven los blocks, el cemento y la arena. También piso, columna, techo, repello y cerámica, con lista para la ferretería. Español, inglés y coreano. 건축 자재 계산기.';
+writeFileSync(process.argv[2], html.replace(/<\/title>/, () => `</title><meta name="claude:search" content="${meta}">`));

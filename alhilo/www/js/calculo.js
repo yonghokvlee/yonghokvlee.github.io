@@ -11,6 +11,10 @@ export const BLOCKS = {
   b9: { ancho: 0.09, medida: '9 × 19 × 39' },
 };
 
+// Las cuentas van por saco de 42.5 kg; al final se pasan al saco que se vende en cada país.
+let saco = SACO_KG;
+export const SACOS = [25, 42.5, 50], ponerSaco = kg => { saco = SACOS.includes(kg) ? kg : SACO_KG; };
+
 // Rendimiento de una mezcla por saco: sólidos del cemento + agua + sólidos de arena y piedrín.
 // El factor 0.572 sale de despejarlo en el 1:2:2 publicado (9.8 sacos, 0.55 m³, 0.55 m³, 227 L por m³).
 const concreto = (a, p, agua) => {
@@ -84,7 +88,7 @@ export function contar(piezas) {
 const sumar = (o, id, n) => { if (n > 0) o[id] = (o[id] || 0) + n; };
 const mezclar = (o, mezcla, m3) => {
   const z = MEZCLAS[mezcla];
-  sumar(o, 'cemento', z.sacos * m3); sumar(o, 'arena', z.arena * m3); sumar(o, 'piedrin', (z.piedrin || 0) * m3);
+  sumar(o, 'cemento', z.sacos * m3 * SACO_KG / saco); sumar(o, 'arena', z.arena * m3); sumar(o, 'piedrin', (z.piedrin || 0) * m3);
 };
 
 export function calcular(t) {
@@ -148,7 +152,7 @@ export function juntar(trabajos) {
 
 // Mezcla en obra. La misma cubeta para todo: así la proporción se cumple aunque la cubeta sea de otro tamaño.
 export function tanda(mezcla, sacos) {
-  const z = MEZCLAS[mezcla], cub = PIE3_L / CUBETA_L;
+  const z = MEZCLAS[mezcla], cub = PIE3_L / CUBETA_L; sacos *= saco / SACO_KG;
   return {
     arena: z.partes[1] * cub * sacos, piedrin: (z.partes[2] || 0) * cub * sacos,
     agua: z.agua ? z.agua * sacos / CUBETA_L : null, rinde: sacos / z.sacos,
