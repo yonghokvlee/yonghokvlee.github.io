@@ -340,11 +340,11 @@ test('J3 la mejor carga de la semana empieza de cero cada lunes y no tapa el ré
   assert.equal(marcaCarga(300, 0, { semana: -1, mejorSemana: 0 }, 1).marca, null);
 });
 
-test('K1 el reto abre y cierra con una escena de risa y ninguna vuelve antes de tres semanas', () => {
-  const risa = new Set(PREGUNTAS.filter((p) => p.risa).map((p) => p.q)), tres = Array.from({ length: 21 }, (_, n) => conRisa(PREGUNTAS, n));
+test('K1 el reto abre y cierra con una escena de risa y ninguna vuelve antes de un mes', () => {
+  const risa = new Set(PREGUNTAS.filter((p) => p.risa).map((p) => p.q)), tres = Array.from({ length: 30 }, (_, n) => conRisa(PREGUNTAS, n));
   for (const r of tres) { assert.equal(new Set(r).size, POR_DIA); assert.deepEqual(r.map((q) => risa.has(q)), [true, false, false, false, true]); }
-  assert.equal(new Set(tres.flat()).size, 21 * POR_DIA);
-  assert.ok(risa.size >= 40, String(risa.size));
+  assert.equal(new Set(tres.flat()).size, 30 * POR_DIA);
+  assert.ok(risa.size >= 60, String(risa.size));
 });
 
 test('la cadena aguanta dos bultos sin vaciar nada y se corta al tercero', () => {

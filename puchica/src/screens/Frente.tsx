@@ -163,7 +163,7 @@ function Jugar({ practica, mazo, segundos, fin, salir }: { practica: boolean; ma
   return <View style={{ flex: 1, backgroundColor: fondo, overflow: 'hidden' }}>
     <View style={{ position: 'absolute', width: height, height: width, left: (width - height) / 2, top: (height - width) / 2, transform: [{ rotate: '90deg' }], paddingHorizontal: 64, paddingVertical: 14 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Atras onPress={salir} etiqueta={tr('Terminar turno')} />
+        <Atras onPress={salir} etiqueta={tr('Terminar turno')} tinta={flash === 'cabal' ? C.tinta : undefined} />
         <T testID="reloj" style={{ fontFamily: F.grande, fontSize: 30, lineHeight: 42, color: flash === 'cabal' ? C.tinta : flash === 'paso' ? C.blanco : C.sol }}>{s}</T>
         <View style={{ width: 44 }} />
       </View>
