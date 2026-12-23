@@ -12,12 +12,14 @@ export function T({ children, style, ...r }: { children: ReactNode; style?: Styl
   if (!partes.some((x) => typeof x === 'string' && HANGUL.test(x))) return <Text maxFontSizeMultiplier={1.3} {...r} style={[e.t, style]}>{children}</Text>;
   // El lector de pantalla recibe el texto sin las uniones invisibles.
   const lee = Platform.OS !== 'web' && partes.every((x) => typeof x === 'string') ? { accessibilityLabel: partes.join('') } : null;
-  return <Text maxFontSizeMultiplier={1.3} {...lee} {...r} style={[letraCoreana([e.t, style]), SIN_PARTIR]}>{Platform.OS === 'web' ? children : partes.map((x) => (typeof x === 'string' ? unir(x) : x))}</Text>;
+  return <Text maxFontSizeMultiplier={1.3} {...lee} {...r} style={[letraCoreana([e.t, style]), SIN_PARTIR]}>{partes.map((x) => (typeof x === 'string' ? unir(x) : x))}</Text>;
 }
 const HANGUL = /[\u3131-\u318E\uAC00-\uD7A3]/;
 const SIN_PARTIR = Platform.OS === 'web' ? ({ wordBreak: 'keep-all' } as TextStyle) : null;
 /** El coreano se puede partir en cualquier sílaba; una unión invisible entre ellas obliga a bajar la palabra entera. */
-const unir = (s: string) => s.replace(/([\uAC00-\uD7A3])(?=[\uAC00-\uD7A3.,!?:)”])/g, '$1\u2060');
+const unir = (s: string) => (Platform.OS === 'web' ? s.replace(PARTICULA, '$1\u2060') : s.replace(/([\uAC00-\uD7A3])(?=[\uAC00-\uD7A3.,!?:)”])/g, '$1\u2060').replace(PARTICULA, '$1\u2060'));
+// La partícula va pegada a lo que cierra antes: “애정의 날”이라고, (Siguanaba)는, 15일.
+const PARTICULA = /([\dA-Za-z”)])(?=[\uAC00-\uD7A3])/g;
 /** Letra para un texto que escribe la persona, en el idioma que sea. */
 export const letraPara = (s: string, letra: string) => (HANGUL.test(s) ? COREANA[letra] ?? letra : letra);
 /** Cambia la letra por la coreana del mismo peso. */

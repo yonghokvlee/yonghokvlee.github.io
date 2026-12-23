@@ -1,6 +1,6 @@
 import * as Sharing from 'expo-sharing';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, Share, View } from 'react-native';
+import { Platform, Pressable, type ScrollViewInstance, Share, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { Camioneta } from '../Camioneta';
 import { PREGUNTAS } from '../data/trivia';
@@ -51,7 +51,10 @@ export function Pregunta({ t, n, total = TOTAL, sinReloj, titulo, parte, seguida
     return () => clearInterval(id);
   }, [elegida, hasta]);
   const ok = elegida === t.correcta;
-  return <Pantalla color={COLOR} titulo={titulo ?? tr('{a} de {b}', { a: n + 1, b: total })} parte={parte} salir={salir}
+  // En un teléfono chico la explicación queda debajo del botón: al salir, la pantalla baja sola hasta verla completa.
+  const lista = useRef<ScrollViewInstance>(null);
+  useEffect(() => { if (elegida === null) return; const id = setTimeout(() => lista.current?.scrollToEnd({ animated: true }), 80); return () => clearTimeout(id); }, [elegida]);
+  return <Pantalla lista={lista} color={COLOR} titulo={titulo ?? tr('{a} de {b}', { a: n + 1, b: total })} parte={parte} salir={salir}
     pie={elegida === null ? dice ? <Boton tono="borde" texto={tr('Saltar')} testID="saltar" onPress={salir} /> : sinReloj ? <View style={{ minHeight: 58 }} /> : <View style={{ minHeight: 58, justifyContent: 'center' }}>
       <View style={{ height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.25)' }}><View style={{ height: 10, borderRadius: 5, backgroundColor: C.sol, width: `${(s / SEG) * 100}%` }} /></View>
       <T style={{ color: C.blanco, textAlign: 'center', marginTop: 6 }}>{tr('{n} segundos', { n: s })}</T>

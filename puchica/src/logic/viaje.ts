@@ -1,5 +1,5 @@
 import { CATEGORIAS } from '../data/palabras.ts';
-import { idiomaPuesto, pregunta, significado, tr } from '../idioma.ts';
+import { ejemplo, idiomaPuesto, pregunta, significado, tr } from '../idioma.ts';
 import { barajar, type Rng } from './mazo.ts';
 import { armar, type Turno } from './trivia.ts';
 
@@ -27,10 +27,10 @@ export function armarViaje(preguntas: readonly string[], palabras: readonly stri
   const q = (x: string): Paso => ({ t: armar(pregunta(x), rng) });
   const cierto = (texto: string, si: boolean, x: string): Paso => ({ titulo: tr('¿Cierto o casaca?'), t: { q: texto, opciones: [tr('Cierto'), tr('Casaca')], correcta: si ? 0 : 1, x } });
   const deduda = (x: string) => { const p = pregunta(x), si = rng() < 0.5; return cierto(`${p.q}\n${si ? p.ok : p.no[Math.floor(rng() * 3)]}`, si, `${p.ok}. ${p.x}`); };
-  const g = significado;
-  const significa: Paso = { t: armar({ q: tr('¿Qué quiere decir “{p}”?', { p: p1 }), ok: g(p1), no: varias(3, CON_GLOSA, rng, [p1]).map(g), x: `${p1}: ${g(p1)}.` }, rng) };
+  const g = significado, explica = (x: string) => `${x}: ${g(x)}`.replace(/[^.!?]$/, '$&.') + `\n${ejemplo(x)}`;
+  const significa: Paso = { t: armar({ q: tr('¿Qué quiere decir “{p}”?', { p: p1 }), ok: g(p1), no: varias(3, CON_GLOSA, rng, [p1]).map(g), x: explica(p1) }, rng) };
   const si = rng() < 0.5, otra = si ? p2 : varias(1, CON_GLOSA, rng, [p2])[0];
-  const palabra = cierto(tr('“{p}” quiere decir: {g}', { p: p2, g: g(otra) }), si, `${p2}: ${g(p2)}.`);
+  const palabra = cierto(tr('“{p}” quiere decir: {g}', { p: p2, g: g(otra) }), si, explica(p2));
   const [ca, cb] = barajar(CLAROS, rng).map((id) => CATEGORIAS.find((x) => x.id === id)!);
   const tres = barajar(ca.palabras, rng).slice(0, 3).map((x) => x.t), una = cb.palabras[Math.floor(rng() * cb.palabras.length)].t;
   const cual: Paso = { t: armar({ q: tr('¿Cuál no va con las demás?'), ok: conSentido(una), no: tres.map(conSentido), x: tr('{p} es de otro tema: {t}.', { p: una, t: tr(cb.nombre) }) }, rng) };

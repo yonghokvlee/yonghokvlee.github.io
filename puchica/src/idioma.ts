@@ -2,6 +2,7 @@ import { EN } from './data/en.ts';
 import { KO } from './data/ko.ts';
 import { GLOSAS_EN } from './data/palabrasEn.ts';
 import { GLOSAS_KO } from './data/palabrasKo.ts';
+import { EJEMPLOS } from './data/ejemplos.ts';
 import { PREGUNTAS_EN } from './data/triviaEn.ts';
 import { PREGUNTAS_KO } from './data/triviaKo.ts';
 import { CATEGORIAS } from './data/palabras.ts';
@@ -24,6 +25,10 @@ const GLOSA = new Map(CATEGORIAS.flatMap((c) => c.palabras.map((p, i) => [p.t, {
 export const glosa = (t: string) => { const g = GLOSA.get(t)?.[actual]; return g && g.toLowerCase() !== t.toLowerCase() ? g : undefined; };
 /** Solo el significado: en coreano la explicación empieza con la lectura («푸치카: …») y en una pregunta eso daría la respuesta. */
 export const significado = (t: string) => (glosa(t) ?? t).replace(/^[가-힣 ]+: /, '');
+
+const EJEMPLO = new Map(CATEGORIAS.find((c) => c.id === 'chapinismos')!.palabras.map((p, i) => [p.t, EJEMPLOS[i]]));
+/** Una frase con la palabra; en inglés y en coreano, con su traducción abajo. */
+export const ejemplo = (t: string) => { const [es, en, ko] = EJEMPLO.get(t)!; return actual === 'es' ? `“${es}”` : `“${es}”\n${actual === 'en' ? en : ko}`; };
 
 const NUM = new Map(PREGUNTAS.map((p, i) => [p.q, i]));
 /** La llave siempre es la pregunta en español: así el reto del día es el mismo en todos los idiomas. */

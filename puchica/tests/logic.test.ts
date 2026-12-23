@@ -8,6 +8,7 @@ import { EVENTOS, ganadores, META, repartir, puntos, maxImpostores, sortearEvent
 import { inclinar } from '../src/logic/frente.ts';
 import { armar, titulo } from '../src/logic/trivia.ts';
 import { PREGUNTAS } from '../src/data/trivia.ts';
+import { EJEMPLOS } from '../src/data/ejemplos.ts';
 import { PREGUNTAS_EN } from '../src/data/triviaEn.ts';
 import { GLOSAS_EN } from '../src/data/palabrasEn.ts';
 import { CATEGORIAS } from '../src/data/palabras.ts';
@@ -190,8 +191,9 @@ test('B5 inglés y coreano completos: nada se queda en español', () => {
   assert.equal(tr('{a} de {b}', { a: 3, b: 5 }), '3 de 5'); assert.equal(glosa('Shute'), 'Metido, entrometido'); assert.equal(glosa('Burro'), undefined);
 });
 
+const norma = (x: string) => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const silabas = (p: string) => Math.max(1, (p.toLowerCase().replace(/qu|gu(?=[eiéí])/g, 'k').match(/[aeoáéó]?[iuü]?[aeoáéó][iuüy]?(?![a-záéíóúñ]*$)|[aeiouáéíóúü]+/g) ?? []).length);
 test('F2 reglas cortas y fáciles de leer', () => {
-  const silabas = (p: string) => Math.max(1, (p.toLowerCase().replace(/qu|gu(?=[eiéí])/g, 'k').match(/[aeoáéó]?[iuü]?[aeoáéó][iuüy]?(?![a-záéíóúñ]*$)|[aeiouáéíóúü]+/g) ?? []).length);
   for (const [j, pasos] of Object.entries(REGLAS)) {
     assert.ok(pasos.length <= 3, j);
     const frases = pasos.join(' ').split(/(?<=[.?])\s+/).filter((x) => /\p{L}/u.test(x)), palabras = pasos.join(' ').match(/\p{L}+/gu)!;
@@ -201,6 +203,24 @@ test('F2 reglas cortas y fáciles de leer', () => {
     assert.ok(l >= 80, `${j}: ${l.toFixed(0)}`);
   }
   for (const q of FACILES) assert.ok(PREGUNTAS.some((p) => p.q === q), q);
+});
+
+test('F2 cada explicación se entiende a los 13 años: dos frases o más, cortas y con palabras fáciles', () => {
+  const frases = (x: string) => x.split(/(?<=[.!?]”?\.?)\s+/).filter((f) => /\p{L}/u.test(f));
+  const notas = PREGUNTAS.map((p, i) => {
+    for (const [x, largo] of [[p.x, 175], [PREGUNTAS_EN[i][5], 175], [PREGUNTAS_KO[i][5], 100]] as const) {
+      assert.ok(frases(x).length >= 2, x); assert.ok([...x].length <= largo, `${[...x].length}: ${x}`);
+      for (const f of frases(x)) assert.ok(f.match(/[\p{L}\d]+/gu)!.length <= 26, f);
+    }
+    const w = p.x.match(/\p{L}+/gu)!;
+    return 206.84 - (60 * w.reduce((a, x) => a + silabas(x), 0)) / w.length - (1.02 * w.length) / frases(p.x).length;
+  });
+  // La misma fórmula de arriba. 70 o más es de primaria a básicos; un nombre largo puede bajar una sola.
+  const media = notas.reduce((a, x) => a + x, 0) / notas.length;
+  assert.ok(media >= 75, `media ${media.toFixed(0)}`);
+  for (const [i, n] of notas.entries()) assert.ok(n >= 50, `${n.toFixed(0)}: ${PREGUNTAS[i].x}`);
+  assert.equal(EJEMPLOS.length, CON_GLOSA.length);
+  for (const [i, t] of CON_GLOSA.entries()) assert.ok(norma(EJEMPLOS[i][0]).includes(norma(t).slice(0, -1)), `${t}: ${EJEMPLOS[i][0]}`);
 });
 
 test('B5 viaje: siempre ocho pasos, una sola respuesta buena y nada ambiguo', () => {
@@ -214,7 +234,7 @@ test('B5 viaje: siempre ocho pasos, una sola respuesta buena y nada ambiguo', ()
         assert.equal(p.pares.length, 4); assert.equal(new Set(p.pares.map((x) => x[1])).size, 4, JSON.stringify(p));
         for (const [i, a] of p.pares.entries()) for (const b of p.pares.slice(i + 1)) assert.ok(!choca(a[0], b[0]), `${a[0]} y ${b[0]}`);
       } else {
-        assert.equal(new Set(p.t.opciones).size, p.t.opciones.length, JSON.stringify(p)); assert.ok(p.t.opciones[p.t.correcta]);
+        assert.equal(new Set(p.t.opciones).size, p.t.opciones.length, JSON.stringify(p)); assert.ok(p.t.opciones[p.t.correcta]); assert.ok(!/[!?.]\./.test(p.t.x), p.t.x);
         if (p.t.opciones.length === 2) { dudas++; ciertas += p.t.correcta === 0 ? 1 : 0; }
       }
     }

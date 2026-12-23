@@ -34,6 +34,13 @@ const id = (x) => p.getByTestId(x);
 const lin = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 
+// La explicación tiene que verse completa sin que nadie baje la pantalla.
+async function explicada() {
+  await id('explica').waitFor();
+  const falta = async () => { const a = await id('explica').boundingBox(), b = await id('siguiente').boundingBox(); return Math.round(a.y + a.height - b.y); };
+  for (let k = 0; k < 20 && (await falta()) > 0; k++) await p.waitForTimeout(100);
+  exige('C3', (await falta()) <= 0, `explicación tapada ${await falta()} px: ${await id('explica').innerText()}`);
+}
 // Revisa la pantalla arriba y, si tiene scroll, también abajo.
 async function revisar(nombre) {
   await p.screenshot({ path: `${dir}/${nombre}.png` });
@@ -264,7 +271,7 @@ await paso('C3', async () => {
     const ops = await p.locator('[data-testid^=op-]').evaluateAll((x) => x.map((y) => y.getAttribute('aria-label')));
     if (i === 9) { await p.clock.fastForward(21000); await p.waitForTimeout(300); } // la última se deja vencer
     else await toque(`op-${ops.findIndex((o) => (i < 7) === (o === buena))}`);
-    await id('explica').waitFor(); if (i === 0) await revisar('18-buena'); if (i === 7) await revisar('19-mala');
+    await explicada(); if (i === 0) await revisar('18-buena'); if (i === 7) await revisar('19-mala');
     await toque('siguiente');
   }
   exige('C3', vistas.size === 10, 'preguntas repetidas');
@@ -291,7 +298,7 @@ const viajar = async (fallas, foto) => {
     const tipo = ops.length === 2 ? 'cierto' : 'opciones'; if (foto && !vistos.has(tipo)) { vistos.add(tipo); await foto(tipo); }
     let i = buenas.has(q) ? ops.indexOf(buenas.get(q)) : 0;
     if (!buenas.has(q)) { const pr = PREGUNTAS.find((x) => x.q === q); if (pr && k <= 0) i = ops.indexOf(pr.ok); else if (pr) i = ops.findIndex((o) => o !== pr.ok); }
-    await toque(`op-${i}`); await id('explica').waitFor();
+    await toque(`op-${i}`); await explicada();
     const buena = await p.locator('[data-testid^=op-]').evaluateAll((x) => x.findIndex((y) => getComputedStyle(y).backgroundColor === 'rgb(255, 198, 26)'));
     if (buena !== i) k--;
     buenas.set(q, ops[buena]); await toque('siguiente');
