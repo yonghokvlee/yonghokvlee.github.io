@@ -1,0 +1,53 @@
+name: galon-android
+# Revisa Galón Justo y compila un APK de prueba (firma de depuración, no sirve para Play).
+on:
+  pull_request:
+    paths: ["galon/**", ".github/workflows/galon-android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: galon-android-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: galon
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: galon/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils && cp datos/precios.json /tmp/ && rm datos/precios.json && python3 scripts/actualizar.py && cp /tmp/precios.json datos/
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: galon/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npx expo prebuild -p android --no-install
+      - run: cd android && ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
+      - uses: actions/upload-artifact@v4
+        with: { name: galon-apk, path: galon/android/app/build/outputs/apk/release/app-release.apk }
+      - name: Permisos que pide el APK
+        run: |
+          A=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
+          "$A" dump badging android/app/build/outputs/apk/release/app-release.apk | grep -E "^(package|uses-permission|targetSdk|minSdk)"
+      - name: Permitir KVM
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Abrir la app en un emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, working-directory: galon, script: bash tests/emulador.sh }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: galon-emulador, path: galon/pruebas }

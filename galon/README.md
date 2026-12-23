@@ -1,0 +1,41 @@
+# Galón Justo
+
+App para saber, parado frente a la bomba, si el precio del galón está caro, y si esta semana subió o bajó. Guatemala, Android y web, en español, inglés y coreano. Nombre provisional.
+
+```
+npm ci
+npm run typecheck && npm test
+npm run build:web && npm run e2e
+npm run simular                # 24 perfiles simulados
+npm run simular -- control     # 96 perfiles de control
+```
+
+Pide `pdftotext` (paquete `poppler-utils`) para leer los PDF.
+
+## Datos
+
+`scripts/actualizar.py` lee tres informes del [Ministerio de Energía y Minas](https://mem.gob.gt/que-hacemos/hidrocarburos/comercializacion-downstream/precios-combustible-nacionales/) y escribe `datos/precios.json`. El workflow `galon-datos` lo corre tres veces al día y publica solo si las pruebas pasan. La app trae una copia y descarga la publicada al abrir.
+
+- Promedio semanal de la capital (autoservicio).
+- Promedio por departamento, autoservicio y servicio completo.
+- Precio de referencia por municipio (autoservicio).
+
+La referencia suele salir días después que el promedio de la capital. Mientras tanto se le suma el cambio de la capital y la app la llama "estimada". El servicio completo suma Q1.00, la diferencia aproximada que indica el informe ejecutivo.
+
+## Veredicto
+
+| Nivel | Regla |
+|---|---|
+| Buen precio | hasta Q0.10 sobre la referencia |
+| Normal | hasta Q0.20 sobre lo mayor entre la referencia y el promedio del departamento |
+| Algo caro | hasta Q1.00 sobre ese mismo tope |
+| Está caro | más que eso |
+
+## Anuncios
+
+La primera versión no lleva anuncios ni SDK de anuncios. Cuando haya usuarios, el lugar previsto es debajo del veredicto (`src/Consulta.tsx`), nunca antes de la respuesta ni al abrir. Al agregarlos hay que actualizar la sección de seguridad de los datos en Play.
+
+## Antes de publicar
+
+- Unir a `main`: sin eso no hay actualización automática ni datos en línea.
+- Definir nombre final y contacto público, y firmar con la clave de subida; el workflow usa la de prueba.

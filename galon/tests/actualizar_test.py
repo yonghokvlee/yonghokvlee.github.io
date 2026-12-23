@@ -1,0 +1,40 @@
+import sys, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent.parent / 'scripts'))
+import actualizar as a
+
+
+class Lectura(unittest.TestCase):
+    def test_ejecutivo(self):
+        t = '''2. COMPARACIÓN PRECIOS PROMEDIO DE ÚLTIMAS SEMANAS
+            Producto          14/12/2026   21/12/2026
+  Gasolina Superior     Q28.49   Q28.49
+  Gasolina Regular      Q25.97   Q25.98
+  Combustible Diesel    Q34.43   Q33.00'''
+        self.assertEqual(a.leer_ejecutivo(t), {'2026-12-14': [28.49, 25.97, 34.43], '2026-12-21': [28.49, 25.98, 33.0]})
+
+    def test_ejecutivo_incompleto_falla(self):
+        with self.assertRaises(AssertionError):
+            a.leer_ejecutivo('2. COMPARACIÓN\nProducto 14/12/2026 21/12/2026\nGasolina Superior Q28.49\nGasolina Regular Q25.97 Q25.98\nCombustible Diesel Q34.43 Q33.00')
+
+    def departamentos(self, n=22):
+        return 'MÁXIMOS Y MÍNIMOS\n' + '\n'.join(f'  {d}\n   Precio Promedio   Q28.49   Q25.97   Q34.43   Q29.53   N/D   Q35.45\n   Precio Máximo   Q40.00   Q40.00   Q40.00   Q40.00   Q40.00   Q40.00' for d in a.DEPTOS[:n])
+
+    def test_departamentos(self):
+        r = a.leer_departamentos(self.departamentos())
+        self.assertEqual(r['Petén'], {'a': [28.49, 25.97, 34.43], 'c': [29.53, None, 35.45]})
+
+    def test_faltan_departamentos(self):
+        with self.assertRaises(AssertionError):
+            a.leer_departamentos(self.departamentos(21))
+
+    def test_referencia(self):
+        t = '\n'.join(f'{d}     MUNICIPIO {i} DE LA CRUZ      Q28.86      Q26.35     Q34.31' for d in a.DEPTOS for i in range(16))
+        r = a.leer_referencia(t)
+        self.assertEqual(r['Quiché'][0], ['Municipio 0 de la Cruz', 28.86, 26.35, 34.31])
+        with self.assertRaises(AssertionError):
+            a.leer_referencia(t.replace('Q34.31', 'Q3.43', 1))
+
+
+if __name__ == '__main__':
+    unittest.main()

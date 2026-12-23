@@ -1,0 +1,87 @@
+export type Idioma = 'es' | 'en' | 'ko';
+export type Trio = [number, number, number];
+export type Servicio = 'a' | 'c';
+/** Índice en cada trío: 0 súper, 1 regular, 2 diésel. */
+export type Comb = 0 | 1 | 2;
+type DatosDepto = { a: Trio; c: (number | null)[] };
+export type Datos = {
+  version: 1;
+  actualizado: string;
+  capital: Record<string, Trio>;
+  departamentos: Record<string, Record<string, DatosDepto>>;
+  referencia: { fecha: string; municipios: Record<string, [string, number, number, number][]> };
+};
+export type Lugar = { dep: string; mun: string };
+
+/** El Ministerio indica que el servicio completo cuesta aproximadamente Q1.00 más que el autoservicio. */
+export const EXTRA_COMPLETO = 1;
+const ultima = (o: Record<string, unknown>) => Object.keys(o).sort().at(-1)!;
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+/** Devuelve los datos solo si están completos; así una descarga rota nunca reemplaza a una buena. */
+export function leerDatos(x: any): Datos | null {
+  try {
+    if (x.version !== 1 || typeof x.actualizado !== 'string') return null;
+    const trio = (t: any) => Array.isArray(t) && t.length === 3 && t.every((n) => typeof n === 'number' && n > 10 && n < 80);
+    if (Object.keys(x.capital).length < 2 || !Object.values(x.capital).every(trio)) return null;
+    const deps = Object.keys(x.referencia.municipios);
+    if (deps.length !== 22 || !deps.every((d) => x.referencia.municipios[d].length && x.referencia.municipios[d].every((m: any) => typeof m[0] === 'string' && trio(m.slice(1))))) return null;
+    if (!Object.keys(x.departamentos).length || !Object.values(x.departamentos).every((s: any) => deps.every((d) => trio(s[d]?.a)))) return null;
+    return x;
+  } catch { return null; }
+}
+
+/** Cuánto se movió el promedio de la capital desde esa fecha. Pone al día los informes que salen después. */
+function movido(d: Datos, desde: string, c: Comb) {
+  const base = Object.keys(d.capital).sort().filter((f) => f <= desde).at(-1);
+  return base ? d.capital[ultima(d.capital)][c] - d.capital[base][c] : 0;
+}
+
+export type Semana = { precio: number; cambio: number; fecha: string };
+/** Promedio más reciente en autoservicio y su cambio contra el informe anterior. Menos de 5 centavos no se nota al pagar: cuenta como igual. */
+export function semana(d: Datos, dep: string, c: Comb): Semana {
+  const serie = dep === 'Guatemala'
+    ? Object.keys(d.capital).sort().map((f) => ({ f, v: d.capital[f][c] }))
+    : Object.keys(d.departamentos).sort().map((f) => ({ f, v: d.departamentos[f][dep].a[c] }));
+  const u = serie.at(-1)!, cambio = r2(u.v - (serie.at(-2) ?? u).v);
+  return { precio: u.v, cambio: Math.abs(cambio) < 0.05 ? 0 : cambio, fecha: u.f };
+}
+
+export type Nivel = 'bueno' | 'normal' | 'algo' | 'caro';
+export type Veredicto = { nivel: Nivel; justo: number; promedio: number; dif: number; estimado: boolean; fecha: string };
+/** Compara un precio con la referencia oficial del municipio y con el promedio que se cobra en el departamento. */
+export function veredicto(d: Datos, l: Lugar, c: Comb, s: Servicio, precio: number): Veredicto {
+  const m = d.referencia.municipios[l.dep].find((x) => x[0] === l.mun) ?? d.referencia.municipios[l.dep][0];
+  const mov = movido(d, d.referencia.fecha, c);
+  const justo = r2((m[c + 1] as number) + mov + (s === 'c' ? EXTRA_COMPLETO : 0));
+  const f = ultima(d.departamentos), x = d.departamentos[f][l.dep];
+  const promedio = r2((s === 'c' ? x.c[c] ?? x.a[c] + EXTRA_COMPLETO : x.a[c]) + movido(d, f, c));
+  const techo = Math.max(justo, promedio);
+  const nivel: Nivel = precio <= justo + 0.1 ? 'bueno' : precio <= techo + 0.2 ? 'normal' : precio <= techo + 1 ? 'algo' : 'caro';
+  return { nivel, justo, promedio, dif: r2(precio - justo), estimado: ultima(d.capital) > d.referencia.fecha, fecha: d.referencia.fecha };
+}
+/** ¿Se escribió mal? Más de 35 % lejos del precio esperado. */
+export const raro = (v: Veredicto, precio: number) => Math.abs(precio / v.justo - 1) > 0.35;
+
+export const q = (n: number) => `Q${Math.abs(n).toFixed(2)}`;
+const MES = { es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
+export function fecha(f: string, i: Idioma) {
+  const [, m, d] = f.split('-').map(Number);
+  return i === 'ko' ? `${m}월 ${d}일` : i === 'en' ? `${MES.en[m - 1]} ${d}` : `${d} ${MES.es[m - 1]}`;
+}
+/** Días entre la fecha del dato y hoy en Guatemala. */
+export const dias = (f: string, ahora: number) => Math.floor((ahora - 6 * 36e5 - Date.parse(f + 'T00:00:00Z')) / 864e5);
+export const sinTilde = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** Nombres que la gente usa y que no aparecen en la lista oficial. */
+const APODOS: Record<string, string> = {
+  'Quetzaltenango/Quetzaltenango': 'xela xelaju', 'Huehuetenango/Huehuetenango': 'huehue', 'Retalhuleu/Retalhuleu': 'reu', 'Escuintla/San José': 'puerto san jose',
+  'Quiché/Santo Tomás Chichicastenango': 'chichi', 'Guatemala/Guatemala': 'ciudad capital zona', 'Petén/Flores': 'santa elena', 'Suchitepéquez/Mazatenango': 'mazate', 'Escuintla/Santa Lucía Cotzumalguapa': 'santa lucia cotz',
+};
+/** Municipios que coinciden con lo escrito, con o sin tildes; primero los que empiezan igual. */
+export function buscar(d: Datos, texto: string): Lugar[] {
+  const k = sinTilde(texto.trim());
+  const todos = Object.entries(d.referencia.municipios).flatMap(([dep, ms]) => ms.map((m) => ({ dep, mun: m[0] })));
+  const puntos = (x: Lugar) => (sinTilde(x.mun).startsWith(k) ? 0 : (APODOS[`${x.dep}/${x.mun}`] ?? '').includes(k) ? 1 : sinTilde(`${x.mun} ${x.dep}`).includes(k) ? 2 : 3);
+  return todos.map((x) => ({ x, n: k ? puntos(x) : 0 })).filter((y) => y.n < 3).sort((a, b) => a.n - b.n).map((y) => y.x);
+}

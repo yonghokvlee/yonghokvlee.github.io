@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-*/
+.expo/
+ios/
+android/
+.cache/
+expo-env.d.ts
+*.log
+fastlane/
+*.keystore
+*.jks
+*.aab
+*.apk
+pruebas/
+__pycache__/

@@ -1,0 +1,27 @@
+// Lo que la simulación no cubre: actualización en línea, descarga rota, datos viejos, corregir un precio y volver a abrir.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { servir } from '../scripts/servidor.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const base = JSON.parse(readFileSync('datos/precios.json', 'utf8')), srv = await servir('dist'), nav = await chromium.launch();
+const abrir = async (cuerpo, cuando = '2026-12-23T11:00:00-06:00') => {
+  const c = await nav.newContext({ viewport: { width: 360, height: 740 } }), p = await c.newPage();
+  await c.route((u) => u.hostname !== '127.0.0.1', (r) => (cuerpo === null ? r.abort() : r.fulfill({ body: cuerpo, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } })));
+  await p.clock.setFixedTime(new Date(cuando)); await p.goto(srv.url); await p.getByTestId('listo').waitFor(); await p.waitForTimeout(150);
+  return { c, p, texto: (s) => p.getByTestId(s).textContent(), marcar: async (n) => { for (const k of n) await p.getByTestId(`t-${k}`).click(); } };
+};
+const nuevo = structuredClone(base); nuevo.actualizado = '2099-01-01T00:00-06:00'; nuevo.capital['2026-12-28'] = [30.49, 27.5, 34];
+let a = await abrir(JSON.stringify(nuevo), '2026-12-28T12:00:00-06:00');
+assert.match(await a.texto('semana-cambio'), /Subió Q2\.00/); assert.match(await a.texto('semana-fecha'), /28 dic/); assert.match(await a.texto('semana-tanque'), /Q24\.00 más/);
+await a.c.close();
+for (const roto of [null, '<html>', '{"version":1}']) { a = await abrir(roto); assert.match(await a.texto('semana-precio'), /^Q\d\d\.\d\d$/); await a.c.close(); }
+a = await abrir(null, '2027-02-01T12:00:00-06:00'); assert.match(await a.texto('semana-fecha'), /hace \d+ días/); await a.c.close();
+a = await abrir(null);
+await a.marcar('8240'); await a.p.getByTestId('raro').waitFor(); await a.p.getByTestId('corregir').click();
+await a.marcar('284'); await a.p.getByTestId('t-borrar').click(); await a.marcar('99'); await a.p.getByTestId('respuesta').waitFor(); assert.equal(await a.texto('visor'), 'Q28.99');
+await a.p.getByTestId('otro').click(); assert.equal(await a.texto('visor'), 'Q--.--');
+await a.p.getByTestId('abrir-lugar').click(); await a.p.getByTestId('mas').click(); await a.p.getByTestId('buscar').fill('xela'); await a.p.getByTestId('mun-Quetzaltenango-Quetzaltenango').click();
+await a.p.getByTestId('idioma-ko').click(); await a.p.reload(); await a.p.getByTestId('listo').waitFor();
+const cuerpo = await a.p.evaluate(() => document.body.innerText); assert.match(cuerpo, /Quetzaltenango/); assert.match(cuerpo, /13갤런/); assert.equal(await a.p.getByTestId('donde').count(), 0);
+await nav.close(); srv.cerrar(); console.log('e2e: bien');

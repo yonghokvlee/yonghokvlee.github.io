@@ -1,0 +1,31 @@
+name: galon-datos
+# Busca precios nuevos del Ministerio de Energía y Minas y los publica. Si un archivo viene raro, conserva los anteriores y avisa.
+on:
+  schedule:
+    - cron: "20 14,18,22 * * *" # 8:20, 12:20 y 16:20 en Guatemala
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: galon-datos
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - id: leer
+        continue-on-error: true
+        run: python3 galon/scripts/actualizar.py
+      - name: Publicar solo si pasa las pruebas
+        run: |
+          git diff --quiet -- galon/datos && exit 0
+          node --test galon/tests/logica.test.ts
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Precios del Ministerio de Energía y Minas" -- galon/datos
+          git pull --rebase && git push
+      - if: steps.leer.outcome == 'failure'
+        run: echo "::error::Algún archivo no se pudo leer; revisar el paso anterior" && exit 1

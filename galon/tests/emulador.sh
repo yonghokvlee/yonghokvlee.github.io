@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Instala el APK en un emulador y comprueba que abre, que se puede marcar un precio y que responde.
+set -eu
+mkdir -p pruebas
+P=com.yonghokvlee.galonjusto
+ver() { for _ in 1 2 3; do adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1 && adb pull /sdcard/v.xml "pruebas/$1.xml" >/dev/null 2>&1 && break; sleep 2; done; adb exec-out screencap -p > "pruebas/$1.png"; }
+tocar() { local b; b=$(grep -o "resource-id=\"$1\"[^>]*bounds=\"[^\"]*\"" pruebas/inicio.xml | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | tr '][,' '   '); set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 1; }
+adb install -r android/app/build/outputs/apk/release/app-release.apk
+adb logcat -c
+adb shell am start -W -n "$P/.MainActivity"
+sleep 15; ver inicio
+grep -q 'resource-id="semana-cambio"' pruebas/inicio.xml
+for t in t-3 t-9 t-9 t-0; do tocar "$t"; done
+ver respuesta
+adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS" | tail -30 > pruebas/registro.txt || true
+! grep -q "FATAL EXCEPTION" pruebas/registro.txt
+grep -q 'resource-id="respuesta"' pruebas/respuesta.xml && echo "responde al precio"
