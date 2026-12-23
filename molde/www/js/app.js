@@ -1,6 +1,7 @@
 import { ORDEN, PRENDAS, TIPOS, TALLAS, crear, medidasIniciales, avisos, tela, puntos, RANGO, COSTURAS } from './moldes.js';
 import { caja } from './geom.js';
 import { repartir, pdfMolde, pdfPrueba, pdfPliego, escalaDe, escalaValida, PRUEBA } from './hojas.js';
+import { CORREO, CONTACTO, FECHA, PRIVACIDAD } from './privacidad.js';
 import { t, T, pasos, poner, unidades, idioma, IDIOMAS } from './i18n.js';
 import { vista } from './prenda.js';
 import { TELAS, COLORES, DEFECTO, patron } from './telas.js';
@@ -149,7 +150,7 @@ function inicio() {
   app.className = 'inicio';
   app.innerHTML = `<div class="heroe${u ? ' vuelve' : ''}"><header class="portada"><h1>Molde Cabal</h1><button class="ic" data-a="ajustes" aria-label="${t('ajustes')}">${ic('ajustes')}</button></header>
   <nav class="idiomas" aria-label="${t('idioma')}">${IDIOMAS.map(x => `<button data-a="idiomaYa" data-v="${x}" lang="${x}" aria-pressed="${x === idioma()}">${NOMID[x]}</button>`).join('')}</nav>
-  <p class="lema">${u ? esc(u.nombre || tituloDe(u)) : t('lema')}</p>
+  <p class="lema">${u ? esc(u.nombre || tituloDe(u)) : t('lema')}</p>${u ? '' : `<p class="lema2">${t('lema2')}</p>`}
   ${u ? `<div class="escena">${u.fotoFin ? `<img src="${u.fotoFin}" alt="">` : grande(u)}</div>` : `<button class="escena" data-a="otraTela" aria-label="${t('p_vestido')}">${grande(p)}</button><div class="fila"><span>${t('estatura')}</span><output id="vh">${estTxt(heroe.v)}</output></div>`}</div>
   ${u ? '' : G.un === 'in' ? cinta('h', Math.round(heroe.v / 2.54) * 2.54, 31 * 2.54, 59 * 2.54, 2.54) : cinta('h', heroe.v, 80, 150, 1)}
   <button class="pri" data-a="${u ? 'abrirG' : 'hacer'}" data-v="${u ? u.id : 'vestido'}">${t(u ? 'seguirMolde' : 'hacerVestido')}</button>
@@ -285,10 +286,11 @@ function hojaFin() {
 async function reducir(f, n) { const b = await createImageBitmap(f), l = Math.min(b.width, b.height), c = document.createElement('canvas'); c.width = c.height = n; c.getContext('2d').drawImage(b, (b.width - l) / 2, (b.height - l) / 2, l, l, 0, 0, n, n); return c.toDataURL('image/jpeg', 0.72); }
 document.addEventListener('change', async e => { const k = e.target.dataset?.foto, f = e.target.files?.[0]; if (!f || !P) return; try { const u = await reducir(f, k === 'fin' ? 480 : 360); if (k === 'tela') { P.foto = u; P.molde = false; recalcular(); prenda(); } else { P.fotoFin = u; recalcular(); hojaFin(); } } catch { decir(t('noFoto')); } });
 let tAv; function decir(s, deshacer) { const a = $('#aviso'); a.innerHTML = `<span>${esc(s)}</span>${deshacer ? `<button data-a="deshacer">${t('deshacer')}</button>` : ''}`; a.className = 'ab'; clearTimeout(tAv); tAv = setTimeout(() => { a.className = ''; }, deshacer ? 6000 : 2600); }
-function hojaAjustes() { abrirHoja(`<h2>${t('idioma')}</h2>${chips('idioma', IDIOMAS, idioma(), x => NOMID[x])}<h2>${t('unidad')}</h2>${chips('unidad', ['cm', 'in'], G.un, x => t(x))}<h2>${t('papel')}</h2>${chips('papel', ['carta', 'a4', 'oficio'], G.papel, x => t(x))}<button class="lk" data-a="creditos">${t('creditos')}</button><button class="pri" data-a="cerrar">${t('listo')}</button>`); }
+function hojaAjustes() { abrirHoja(`<h2>${t('idioma')}</h2>${chips('idioma', IDIOMAS, idioma(), x => NOMID[x])}<h2>${t('unidad')}</h2>${chips('unidad', ['cm', 'in'], G.un, x => t(x))}<h2>${t('papel')}</h2>${chips('papel', ['carta', 'a4', 'oficio'], G.papel, x => t(x))}<div class="pie"><button class="lk" data-a="privacidad">${t('privacidad')}</button><button class="lk" data-a="creditos">${t('creditos')}</button></div><button class="pri" data-a="cerrar">${t('listo')}</button>`); }
 const MIT = 'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.';
 // Proyectos ajenos: qué, nombre, licencia y dirección (sin enlace: la app no usa internet)
 const CREDITOS = [['crIconos', 'Phosphor Icons', 'MIT, © 2023 Phosphor Icons', 'github.com/phosphor-icons/core'], ['crLetra', 'Barlow', 'SIL OFL 1.1, © The Barlow Project Authors', 'github.com/jpt/barlow'], ['crTelas', 'Textures.js', 'MIT, © Riccardo Scalco', 'github.com/riccardoscalco/textures'], ['crMoldes', 'FreeSewing', 'MIT, © Joost De Cock', 'codeberg.org/freesewing/freesewing']];
+function hojaPrivacidad() { const i = IDIOMAS.indexOf(idioma()); abrirHoja(`<h2>${t('privacidad')}</h2><p>${FECHA[i]}</p>${PRIVACIDAD.map(p => `<h3>${p[i]}</h3><p>${p[i + 3]}</p>`).join('')}${CORREO ? `<h3>${CONTACTO[i]}</h3><p>${CORREO}</p>` : ''}<button class="pri" data-a="ajustes">${t('atras')}</button>`); }
 function hojaCreditos() { abrirHoja(`<h2>${t('creditos')}</h2><p>${t('creditosNota')}</p><dl class="creditos">${CREDITOS.map(([q, n, l, u]) => `<dt>${n}</dt><dd>${t(q)}<br>${l}<br>${u}</dd>`).join('')}</dl><p class="legal" lang="en">MIT License. ${MIT}</p><button class="pri" data-a="ajustes">${t('atras')}</button>`); }
 
 let borrado = null;
@@ -299,7 +301,7 @@ function atras() { if (saltar) { saltar--; return; } if (hoja.className) return 
 const acc = {
   otraTela: () => { heroe.tela = (heroe.tela + 1) % HEROE.length; $('.escena').innerHTML = grande(prendaHeroe()); armar($('.escena .viva')); },
   hacer: () => { G.ult = { tipo: 'nino', v: heroe.v }; abrir('vestido'); P.o.mangas = 'corta'; P.tela = { ...HEROE[heroe.tela] }; P.colores = true; recalcular(); pintar(); scrollTo(0, 0); },
-  prenda: v => { abrir(v); scrollTo(0, 0); }, abrirG: v => { const g = G.moldes.find(x => x.id === v); abrir(g.prenda, g); scrollTo(0, 0); }, atras: () => history.back(), cerrar: () => cerrarHoja(), ajustes: hojaAjustes, creditos: hojaCreditos,
+  prenda: v => { abrir(v); scrollTo(0, 0); }, abrirG: v => { const g = G.moldes.find(x => x.id === v); abrir(g.prenda, g); scrollTo(0, 0); }, atras: () => history.back(), cerrar: () => cerrarHoja(), ajustes: hojaAjustes, creditos: hojaCreditos, privacidad: hojaPrivacidad,
   tipo: v => { cambiarCuerpo(v, v === 'nino' ? 110 : 'M'); prenda(); }, talla: v => { cambiarCuerpo(P.tipo, v); prenda(); },
   persona: n => { const g = personas().find(x => x.nombre === n); P.id = null; P.medidas = []; cambiarCuerpo(g.tipo, g.v); const mp = medidasPersona(n); for (const k in P.m) if (mp[k]) { P.m[k] = mp[k]; P.medidas.push(k); } P.nombre = n; recalcular(); prenda(); },
   otraUnidad: v => { const i = $('#vm'); i.value = G.un === 'in' ? Math.round(v / 2.54 * 8) / 8 : Math.round(v * 2) / 2; i.oninput(); }, medidaOk: k => { if (!P.medidas.includes(k)) P.medidas.push(k); const o = PRENDAS[P.prenda].medidas, sig = o[o.indexOf(k) + 1]; refrescar(); if (sig) hojaMedida(sig); else { cerrarHoja(); medidas(); } }, medida: hojaMedida, paso: (v, b) => b.closest('.cinta').mover(+b.dataset.d), guardar: hojaGuardar, nomDe: v => { $('#nom').value = v; acc.guardarYa(); },

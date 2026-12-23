@@ -47,7 +47,7 @@ async function persona(b, P, R) {
     if (primera) { await tocar('[data-a=guardar]'); await g.fill('#nom', P.id === 'ko' ? '하준' : 'Sofía'); k.seg += 5; await tocar('[data-a=guardarYa]'); await g.waitForTimeout(60); }
     await tocar('[data-a=aMedidas]'); await revisar('medidas');
     // en la primera prenda mide parte del cuerpo; en la siguiente, solo lo que falta
-    const faltan = primera ? lista.slice(0, Math.round(lista.length * P.mide)) : await g.evaluate(() => [...document.querySelectorAll('[data-a=medida]')].filter(b => /típica|typical|평균/.test(b.textContent)).map(b => b.dataset.v)).then(a => P.mide ? a : []);
+    const faltan = primera ? lista.slice(0, Math.round(lista.length * P.mide)) : await g.evaluate(() => [...document.querySelectorAll('[data-a=medida]')].filter(b => /típica|typical|평균 치수/.test(b.textContent)).map(b => b.dataset.v)).then(a => P.mide ? a : []);
     let abierta = false;
     for (const q of faltan) {
       const v = Math.round((real[q] + (R() - 0.5) * 1.6) * 2) / 2; if (!abierta || !(await g.locator(`.panel [data-a=medidaOk][data-v=${q}]`).count())) { if (await g.locator('.panel').count()) { await g.locator('.cx').click(); await g.waitForTimeout(30); } await tocar(`[data-a=medida][data-v=${q}]`); }

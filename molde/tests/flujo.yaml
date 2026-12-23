@@ -1,7 +1,7 @@
 appId: com.yonghokvlee.moldecabal
 ---
 - launchApp: {clearState: true}
-- extendedWaitUntil: {visible: "Hacer este vestido|Make this dress", timeout: 60000}
+- extendedWaitUntil: {visible: "Sacar este molde|Get this pattern", timeout: 60000}
 - tapOn: "Ajustes|Settings"
 - tapOn: "Español"
 - tapOn: "Listo"

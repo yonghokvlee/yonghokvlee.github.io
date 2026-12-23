@@ -1,0 +1,55 @@
+# Ficha de la tienda
+Máximos de Google Play: título 30, descripción corta 80, larga 4000.
+
+## Español (Guatemala)
+**Título:** Molde Cabal: moldes de costura
+**Corta:** Ponga sus medidas y saque el molde en tamaño real, listo para cortar.
+
+¿Le quedó chico el uniforme? ¿Quiere hacerle un vestido a la niña y no tiene molde?
+
+Tome la cinta, ponga las medidas y Molde Cabal le dibuja el molde a la medida, en tamaño real.
+
+• 11 prendas: falda de paletones, camisa escolar, vestido de niña, pantalón y short, playera, gabacha, bata y más. Para niños, mujeres y hombres, según la prenda.
+• Imprima en hojas carta, A4 u oficio y péguelas. Antes de imprimir, una hoja de prueba le ayuda a corregir la impresora si achica o agranda.
+• ¿No tiene impresora? Trácelo a mano con regla, punto por punto.
+• Vea cómo queda con la foto de su propia tela.
+• La costura ya va incluida: usted escoge cuánta.
+• Los pasos para coser, uno por uno.
+
+No pide cuenta y funciona sin internet. Sus medidas se quedan en su teléfono.
+
+Los moldes se calculan con sus medidas. Haga siempre una prueba en tela barata antes de cortar la buena.
+
+## English
+**Title:** Molde Cabal: sewing patterns
+**Short:** Enter your measurements and get a true-to-size sewing pattern to print.
+
+Outgrown uniform? A dress in mind but no pattern? Grab a tape measure, enter a few numbers, and Molde Cabal drafts the pattern to fit.
+
+• 11 garments, including a pleated school skirt, school shirt, girl's dress, pants and shorts, T-shirt, apron and lab coat. Sizes for kids, women and men, depending on the garment.
+• Print on Letter, A4 or Oficio paper and tape it together. A test sheet corrects for printers that shrink or stretch.
+• No printer? Draw it by hand with a ruler, point by point.
+• Preview the garment in a photo of your own fabric.
+• Seam allowance is built in, and you choose how wide.
+• Step-by-step sewing instructions.
+
+No account needed, and it works offline. Your measurements stay on your phone.
+
+Patterns are calculated from your measurements. Always sew a test version in cheap fabric first.
+
+## 한국어
+**제목:** Molde Cabal: 내 치수 옷본
+**짧은 설명:** 치수만 넣으면 실물 크기 옷본이 나와요. 집에서 뽑아 바로 재단하세요.
+
+아이 교복이 작아졌나요? 원피스를 만들고 싶은데 맞는 옷본이 없나요? 줄자로 몇 군데만 재서 넣으면 그 치수에 맞는 옷본을 그려 드려요.
+
+• 교복 주름치마, 교복 셔츠, 여아 원피스, 바지, 티셔츠, 앞치마, 가운 등 11가지. 옷에 따라 아이, 여성, 남성용으로 만들 수 있어요.
+• 레터, A4, 오피시오 용지에 뽑아 이어 붙이세요. 시험지 한 장이면 프린터 때문에 달라진 크기도 바로잡아요.
+• 프린터가 없으면 자로 재서 손으로 그릴 수 있어요.
+• 내 원단 사진으로 완성된 모습을 미리 볼 수 있어요.
+• 시접이 들어 있고, 폭은 직접 고를 수 있어요.
+• 만드는 순서를 한 단계씩 알려 드려요.
+
+가입하지 않아도 되고 인터넷 없이도 쓸 수 있어요. 치수는 내 휴대전화에만 저장돼요.
+
+옷본은 치수로 계산해서 만들어요. 좋은 원단을 자르기 전에 싼 원단으로 꼭 가봉해 보세요.

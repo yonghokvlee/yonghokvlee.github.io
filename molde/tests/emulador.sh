@@ -4,9 +4,9 @@ export PATH="$PATH:$HOME/.maestro/bin"
 # Los avisos de "la aplicación no responde" del propio emulador tapan la pantalla
 adb shell settings put global hide_error_dialogs 1; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; sleep 20
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk; adb logcat -c || true
-( cd pruebas && maestro test ../tests/flujo.yaml ); R=$?
+( cd pruebas && timeout 600 maestro test ../tests/flujo.yaml ); R=$?
 if [ $R -ne 0 ]; then
-  adb exec-out screencap -p > pruebas/9-fallo.png; maestro hierarchy > pruebas/jerarquia.txt
+  adb exec-out screencap -p > pruebas/9-fallo.png; timeout 90 maestro hierarchy > pruebas/jerarquia.txt
   grep -oE '"(text|accessibilityText)" : "[^"]+"' pruebas/jerarquia.txt | sort -u | head -60
 fi
 adb shell run-as $A ls -l cache/moldes | tee pruebas/pdf.txt

@@ -61,7 +61,7 @@ footer.dos{margin:0;max-width:560px;margin:auto}footer.dos .pri{margin:0}
 
 .creditos{margin:14px 0}.creditos dt{font-weight:600;font-size:18px}.creditos dd{margin:0 0 14px;color:var(--suave);overflow-wrap:anywhere}.legal{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 .heroe{position:relative;margin:0 -16px;padding:0 16px;color:#fff;background:var(--mesa) repeating-linear-gradient(0deg,#ffffff1f 0 1px,transparent 1px 28px)}.heroe:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ffffff1f 0 1px,transparent 1px 28px)}.heroe>*{position:relative}
-.heroe .portada h1{font-size:22px}.lema{margin:14px 0 0;color:#fff;font:700 40px/1.05 C,"Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.01em;text-wrap:balance}
+.heroe .portada h1{font-size:22px}.lema{margin:14px 0 0;color:#fff;font:700 34px/1.08 C,"Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.01em;text-wrap:balance}
 .heroe .idiomas{margin-top:0}.heroe .idiomas button{color:#ffffffd0}.heroe .idiomas [aria-pressed=true]{color:#fff}
 .escena{display:block;width:calc(100% + 32px);margin:0 -16px;height:clamp(230px,45vh,460px);padding:0;overflow:hidden}.vuelve{margin-bottom:16px;padding-bottom:12px}.escena .viva{height:100%;padding:0;filter:drop-shadow(0 5px 7px #07231c66);overflow:visible}.escena img{height:100%;margin:auto;display:block}
 .heroe .fila{padding:2px 0 8px}.heroe output{font-size:26px}
@@ -70,4 +70,6 @@ footer.dos{margin:0;max-width:560px;margin:auto}footer.dos .pri{margin:0}
 .armando .parte{animation:junta .8s .65s both cubic-bezier(.65,0,.2,1)}.armando .papel{animation:tela .5s 1.5s both}.armando .ar,.armando .pu{animation:sale .4s 1.8s both}
 @keyframes junta{from{transform:translate(var(--x),var(--y))}}@keyframes tela{to{opacity:0}}@keyframes sale{from{opacity:0}}
 .suelto path{fill:#fff;stroke:var(--tinta);stroke-width:1.4;vector-effect:non-scaling-stroke}.suelto .cose{fill:none;stroke:var(--rojo);stroke-dasharray:5 4}
-@media(max-height:640px){.lema{font-size:30px;margin-top:4px}.escena{height:205px}.heroe .fila{padding:0 0 4px}.inicio .cinta{height:58px;margin-bottom:12px}}
+@media(max-height:640px){.lema{font-size:30px;margin-top:4px}.escena{height:190px}.heroe .fila{padding:0 0 4px}.inicio .cinta{height:58px;margin-bottom:12px}}
+.lema2{margin:4px 0 10px;color:#fffffff0;font-size:18px}.pie{display:flex;flex-wrap:wrap;gap:0 24px}
+@media(max-height:640px){.lema{font-size:26px}.lema2{font-size:16px;margin:2px 0 6px}}
