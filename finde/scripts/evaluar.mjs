@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { servir } from './servidor.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
+// NUEVO=1: la persona abre la app por primera vez y no configura nada.
 // ANUNCIO=despues (donde está en la app) | entre (antes del tercer plan) | completa (pantalla completa al abrir): compara lugares para la publicidad.
 const ANUNCIO = process.env.ANUNCIO;
 const etiqueta = process.argv[2] ?? 'actual';
@@ -40,7 +41,7 @@ const uno = async (p, n) => {
   const ctx = await nav.newContext({ viewport: { width: p.alto[0], height: p.alto[1] } });
   await ctx.route((u) => u.hostname !== '127.0.0.1', (r) => (ANUNCIO && r.request().url().endsWith('eventos.json') ? r.fulfill({ json: { ...agenda, anuncios: [PRUEBA] }, headers: { 'access-control-allow-origin': '*' } }) : r.abort()));
   // Preferencias que la persona elegiría una vez; las versiones viejas solo entienden "edad".
-  await ctx.addInitScript((d) => localStorage.setItem('finde:prefs', JSON.stringify(d)), { idioma: 'es', edad: p.edad, zona: p.zona, siesta: p.siesta, gratis: p.gratis, guardados: [] });
+  if (!process.env.NUEVO) await ctx.addInitScript((d) => localStorage.setItem('finde:prefs', JSON.stringify(d)), { idioma: 'es', edad: p.edad, zona: p.zona, siesta: p.siesta, gratis: p.gratis, guardados: [] });
   const g = await ctx.newPage();
   await g.clock.setFixedTime(new Date(`${p.fecha}T${p.hora}:00-06:00`));
   await g.goto(srv.url); await g.waitForSelector('[data-testid="listo"], [data-testid^="vista-"]'); await g.waitForTimeout(250);
@@ -109,6 +110,6 @@ const media = (k) => salida.reduce((a, x) => a + x.puntos[k], 0) / salida.length
 const r = Object.fromEntries(['encaja', 'vistazo', 'enlace', 'comodo', 'salida'].map((k) => [k, +media(k).toFixed(1)])); r.diario = +(10 * dias / 14).toFixed(1);
 const total = +Object.values(r).reduce((a, b) => a + b, 0).toFixed(1);
 const causas = {}; for (const x of salida) for (const f of x.fallas) { const c = f.includes(': ') ? f.split(': ')[1] : f; causas[c] = (causas[c] ?? 0) + 1; }
-console.log(etiqueta, 'TOTAL', total, '/ 100', JSON.stringify(r)); if (ANUNCIO) console.log('anuncio a la vista sin deslizar', (100 * salida.filter((x) => x.medidas.anuncio).length / salida.length).toFixed(0) + '%'); console.log('causas', JSON.stringify(Object.entries(causas).sort((a, b) => b[1] - a[1]))); console.log('días flojos', flojos.join(', ') || 'ninguno');
+console.log(etiqueta, 'TOTAL', total, '/ 100', JSON.stringify(r)); if (ANUNCIO) console.log('anuncio a la vista sin deslizar', (100 * salida.filter((x) => x.medidas.anuncio).length / salida.length).toFixed(0) + '%'); const planes = salida.flatMap((x) => x.ids); console.log('planes con Instagram', (100 * planes.filter((id) => porId[id].instagram).length / planes.length).toFixed(0) + '%'); console.log('causas', JSON.stringify(Object.entries(causas).sort((a, b) => b[1] - a[1]))); console.log('días flojos', flojos.join(', ') || 'ninguno');
 console.log(salida.filter((x) => x.total < 80).map((x) => `${x.nombre} ${x.total.toFixed(0)}: ${x.fallas.join('; ')} [${x.medidas.chicos} chicos, letra ${x.medidas.letraMin}]`).join('\n'));
 writeFileSync(`pruebas/${etiqueta}.json`, JSON.stringify({ total, r, causas, flojos, salida }, null, 1));
