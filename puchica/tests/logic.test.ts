@@ -11,7 +11,10 @@ import { PREGUNTAS } from '../src/data/trivia.ts';
 import { PREGUNTAS_EN } from '../src/data/triviaEn.ts';
 import { GLOSAS_EN } from '../src/data/palabrasEn.ts';
 import { CATEGORIAS } from '../src/data/palabras.ts';
+import { PREGUNTAS_KO } from '../src/data/triviaKo.ts';
+import { GLOSAS_KO } from '../src/data/palabrasKo.ts';
 import { EN } from '../src/data/en.ts';
+import { KO } from '../src/data/ko.ts';
 import { glosa, ponerIdioma, pregunta, tr } from '../src/idioma.ts';
 import { REGLAS } from '../src/reglas.ts';
 import { FACILES } from '../src/data/faciles.ts';
@@ -158,21 +161,27 @@ test('B3 ruta diaria: suma, reinicia cada día y sube de nivel', () => {
   assert.equal(nivel(0), 0); assert.equal(nivel(59), 0); assert.equal(nivel(60), 1); assert.equal(nivel(99999), NIVELES.length - 1);
 });
 
-test('B5 inglés completo: nada se queda en español', () => {
+test('B5 inglés y coreano completos: nada se queda en español', () => {
   const archivos = ['App.tsx', 'src/ui.tsx', 'src/Avance.tsx', 'src/avisos.ts', ...readdirSync('src/screens').map((f) => `src/screens/${f}`)];
   const usados = archivos.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/tr\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\n/g, '\n')));
   assert.ok(usados.length > 80, String(usados.length));
   const datos = [...CATEGORIAS.map((c) => c.nombre), ...EVENTOS.flatMap((x) => [x.t, x.d]), ...CALCOMANIAS.flatMap((c) => [c.nombre, c.como]), ...NIVELES.map((n) => n.t), ...Object.values(REGLAS).flat(), ...Array.from({ length: 11 }, (_, i) => titulo(i)).flatMap((x) => [x.t, x.d])];
-  assert.deepEqual([...new Set([...usados, ...datos])].filter((s) => !(s in EN)), []);
-  for (const [es, en] of Object.entries(EN)) assert.deepEqual((en.match(/\{\w+\}/g) ?? []).sort(), (es.match(/\{\w+\}/g) ?? []).sort(), es);
-  for (const c of CATEGORIAS) assert.equal(GLOSAS_EN[c.id].length, c.palabras.length, c.id);
-  assert.equal(PREGUNTAS_EN.length, PREGUNTAS.length);
+  for (const [idioma, TEXTOS, GLOSAS, TRIVIA] of [['en', EN, GLOSAS_EN, PREGUNTAS_EN], ['ko', KO, GLOSAS_KO, PREGUNTAS_KO]] as const) {
+    assert.deepEqual([...new Set([...usados, ...datos])].filter((s) => !(s in TEXTOS)), [], idioma);
+    for (const [es, t] of Object.entries(TEXTOS)) assert.deepEqual((t.match(/\{\w+\}/g) ?? []).sort(), (es.match(/\{\w+\}/g) ?? []).sort(), es);
+    for (const c of CATEGORIAS) assert.equal(GLOSAS[c.id].length, c.palabras.length, `${idioma} ${c.id}`);
+    assert.equal(TRIVIA.length, PREGUNTAS.length);
+    ponerIdioma(idioma);
+    PREGUNTAS.forEach((p, i) => {
+      const e = pregunta(p.q), num = (s: string) => s.match(/\d+/g) ?? [];
+      assert.equal(e.q, TRIVIA[i][0]); assert.equal(new Set([e.ok, ...e.no]).size, 4, e.q);
+      // En coreano la fecha lleva también el número del mes.
+      if (/^[+\d]/.test(p.ok)) assert.ok(num(p.ok).every((n) => num(e.ok).includes(n)) && (idioma === 'ko' || num(e.ok).length === num(p.ok).length), e.q);
+    });
+  }
+  for (const [es, t] of [...Object.entries(KO), ...Object.entries(GLOSAS_KO).flatMap(([k, v]) => v.map((g) => [k, g])), ...PREGUNTAS_KO.map((p) => [p[0], p.join('')])]) assert.ok(/[가-힣]/.test(t) || !/\p{L}{3}/u.test(t), `sin coreano: ${es}`);
+  assert.equal(tr('{a} de {b}', { a: 3, b: 5 }), '3 / 5'); assert.equal(glosa('Escoba'), '빗자루');
   ponerIdioma('en');
-  PREGUNTAS.forEach((p, i) => {
-    const e = pregunta(p.q), num = (s: string) => (s.match(/\d+/g) ?? []).join();
-    assert.equal(e.q, PREGUNTAS_EN[i][0]); assert.equal(new Set([e.ok, ...e.no]).size, 4, e.q);
-    if (/^[+\d]/.test(p.ok)) assert.equal(num(e.ok), num(p.ok), e.q);
-  });
   assert.equal(tr('{a} de {b}', { a: 3, b: 5 }), '3 of 5'); assert.equal(glosa('Shute'), 'Nosy');
   ponerIdioma('es');
   assert.equal(tr('{a} de {b}', { a: 3, b: 5 }), '3 de 5'); assert.equal(glosa('Shute'), 'Metido, entrometido'); assert.equal(glosa('Burro'), undefined);

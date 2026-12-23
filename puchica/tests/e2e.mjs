@@ -8,6 +8,8 @@ import { CATEGORIAS } from '../src/data/palabras.ts';
 import { PREGUNTAS } from '../src/data/trivia.ts';
 import { EN } from '../src/data/en.ts';
 import { GLOSAS_EN } from '../src/data/palabrasEn.ts';
+import { KO } from '../src/data/ko.ts';
+import { GLOSAS_KO } from '../src/data/palabrasKo.ts';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const [W, H] = (process.argv[2] ?? '393x852').split('x').map(Number);
@@ -306,14 +308,15 @@ await paso('C3', async () => {
   for (let i = 0; i < 10; i++) { await toque('op-0'); await toque('siguiente'); }
   exige('C3', (await salirDe('atras', '25-ruta')).includes('¡Ruta de hoy cumplida!'), 'no festejó la ruta'); await id('ruta-impostor').waitFor();
 });
-// --- En inglés: las mismas pantallas, sin español suelto y sin desbordes
-await paso('D3', async () => {
-  await limpio(); await toque('idioma');
-  const español = new Set(Object.entries(EN).filter(([es, en]) => es !== en && es.length > 4).map(([es]) => es.trim()));
+// --- En inglés y en coreano: las mismas pantallas, sin español suelto y sin desbordes
+for (const [cod, TEXTOS, GLOSAS] of [['en', EN, GLOSAS_EN], ['ko', KO, GLOSAS_KO]]) await paso('D3', async () => {
+  const soyImpostor = TEXTOS['Sos el impostor'], cumplido = TEXTOS['Reto cumplido'];
+  await limpio(); await toque('idioma'); await revisar(`${cod}-idiomas`); await toque(`idioma-${cod}`);
+  const español = new Set(Object.entries(TEXTOS).filter(([es, en]) => es !== en && es.length > 4).map(([es]) => es.trim()));
   const ver = async (n) => {
-    await revisar(`en-${n}`);
+    await revisar(`${cod}-${n}`);
     const t = await p.evaluate(() => { const o = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) o.push(w.currentNode.data.trim()); return o; });
-    exige('D3', !t.some((x) => español.has(x)), `${n} en español: ${t.filter((x) => español.has(x))}`);
+    exige('D3', !t.some((x) => español.has(x)), `${cod} ${n} en español: ${t.filter((x) => español.has(x))}`);
   };
   await ver('inicio'); await toque('ayuda'); await ver('ayuda'); await toque('entendido');
   await toque('calcomanias'); await ver('calcomanias'); await toque('a-jugar');
@@ -321,9 +324,9 @@ await paso('D3', async () => {
   const c = await id('carta').boundingBox(); let hecho = false;
   for (let i = 0; i < 4; i++) {
     await p.mouse.move(c.x + c.width / 2, c.y + c.height / 2); await p.mouse.down(); await id('secreto').waitFor();
-    if (!hecho && !(await id('secreto').innerText()).includes('impostor')) {
+    if (!hecho && !(await id('secreto').innerText()).includes(soyImpostor)) {
       hecho = true; await ver('secreto');
-      const altas = await id('secreto').evaluate((el, ps) => { const n = el.children[2] ?? el.children[1], caja = el.parentElement; return ps.filter((g) => { n.textContent = g; return caja.scrollWidth > caja.clientWidth + 1 || caja.offsetHeight > 400; }); }, Object.values(GLOSAS_EN).flat());
+      const altas = await id('secreto').evaluate((el, ps) => { const n = el.children[2] ?? el.children[1], caja = el.parentElement; return ps.filter((g) => { n.textContent = g; return caja.scrollWidth > caja.clientWidth + 1 || caja.offsetHeight > 400; }); }, Object.values(GLOSAS).flat());
       exige('D3', !altas.length, `glosas que no caben: ${altas}`);
     }
     await p.mouse.up(); await toque('siguiente');
@@ -336,17 +339,17 @@ await paso('D3', async () => {
   for (let i = 0; i < 5; i++) await p.clock.runFor(1050);
   await id('cabal').waitFor(); await ver('palabra');
   const largas = await id('palabra').evaluate((el, ps) => { const z = el.parentElement; let g = z.querySelector('[data-testid=glosa]'); if (!g) { g = el.cloneNode(); g.style.fontSize = '20px'; g.style.lineHeight = '26px'; z.append(g); } return ps.filter(([w, s]) => { el.textContent = w; g.textContent = s; return el.offsetHeight + g.offsetHeight > z.offsetHeight; }).map((x) => x[0]); },
-    CATEGORIAS.flatMap((x) => x.palabras.map((y, i) => [y.t, GLOSAS_EN[x.id][i]])));
+    CATEGORIAS.flatMap((x) => x.palabras.map((y, i) => [y.t, GLOSAS[x.id][i]])));
   exige('D3', !largas.length, `palabra y glosa no caben en la frente: ${largas}`);
   await inicio(); await toque('ruta-trivia'); await toque('arrancar'); await ver('pregunta'); await toque('op-0'); await ver('explica');
   await inicio(); await toque('reto'); await ver('reto-inicio'); await toque('arrancar'); for (let i = 0; i < 5; i++) { await toque('op-1'); await toque('siguiente'); }
   await id('reto-total').waitFor(); await p.clock.runFor(4500); await ver('reto');
   await toque('avisar'); await p.waitForTimeout(100); await ver('reto-aviso');
-  await salirDe('otra-cosa', 'en-fiesta'); await id('idioma').waitFor(); exige('C4', (await p.locator('body').innerText()).includes('Daily done'), 'no guardó el idioma');
-  await p.evaluate(() => localStorage.setItem('puchica:v1', JSON.stringify({ idioma: 'en' }))); await p.reload(); await id('pregunta').waitFor(); await ver('prueba');
+  await salirDe('otra-cosa', `${cod}-fiesta`); await id('idioma').waitFor(); exige('C4', (await p.locator('body').innerText()).includes(cumplido), 'no guardó el idioma');
+  await p.evaluate((c) => localStorage.setItem('puchica:v1', JSON.stringify({ idioma: c })), cod); await p.reload(); await id('pregunta').waitFor(); await ver('prueba');
   for (let i = 0; i < 3; i++) { await toque('op-0'); await toque('siguiente'); } await ver('bienvenida'); await toque('a-solas'); await toque('arrancar'); await id('pregunta').waitFor();
   for (let i = 0; i < 5; i++) { await toque('op-1'); await toque('siguiente'); }
-  await inicio(); exige('C4', (await p.locator('body').innerText()).includes('Daily done'), 'el idioma se perdió al reabrir');
+  await inicio(); exige('C4', (await p.locator('body').innerText()).includes(cumplido), 'el idioma se perdió al reabrir');
 });
 exige('C5', externas.length === 0, `externas: ${externas}`);
 exige('C5', errores.length === 0, `errores: ${[...new Set(errores)].slice(0, 4)}`);

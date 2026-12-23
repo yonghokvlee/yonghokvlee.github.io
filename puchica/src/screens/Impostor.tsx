@@ -9,7 +9,7 @@ import { glosa, tr } from '../idioma';
 import type { Juego } from '../logic/ruta';
 import { sonar } from '../sonido';
 import { C, F, RUTAS } from '../tema';
-import { Boton, Categorias, e, Ficha, Letrero, Opciones, Pantalla, Reglas, T, Titulo, useAtras } from '../ui';
+import { Boton, Categorias, e, Ficha, letraPara, Letrero, Opciones, Pantalla, Reglas, T, Titulo, useAtras } from '../ui';
 
 type Ronda = { palabra: string; cat: string; impostores: number[]; empieza: number; evento: Evento | null };
 type Fase = { f: 'mesa' } | { f: 'ver'; i: number } | { f: 'hablar' } | { f: 'votar' } | { f: 'adivina'; j: number } | { f: 'fin'; final: Final };
@@ -124,7 +124,7 @@ function Mesa({ datos, cambiar, salir, arrancar, nImp }: { datos: Datos; cambiar
       {js.map((nombre, i) => <View key={i} style={{ flexDirection: 'row', gap: 8 }}>
         <TextInput testID={`jugador-${i}`} accessibilityLabel={tr('Nombre del jugador {n}', { n: i + 1 })} value={mostrar(nombre)} maxLength={16} selectTextOnFocus autoCorrect={false} returnKeyType="done"
           onChangeText={(t) => poner(js.map((x, k) => (k === i ? t : x)), datos.puntos)} maxFontSizeMultiplier={1.3}
-          style={{ flex: 1, minWidth: 0, minHeight: 48, borderRadius: 10, backgroundColor: C.crema, paddingHorizontal: 14, fontFamily: F.medio, fontSize: 19, color: C.tinta }} />
+          style={{ flex: 1, minWidth: 0, minHeight: 48, borderRadius: 10, backgroundColor: C.crema, paddingHorizontal: 14, fontFamily: letraPara(mostrar(nombre), F.medio), fontSize: 19, color: C.tinta }} />
         {js.length > MIN_JUGADORES ? <Pressable accessibilityRole="button" accessibilityLabel={tr('Quitar a {n}', { n: mostrar(nombre) })} testID={`quitar-${i}`}
           onPress={() => poner(js.filter((_, k) => k !== i), datos.puntos.filter((_, k) => k !== i))}
           style={{ width: 48, minHeight: 48, borderRadius: 10, borderWidth: 2, borderColor: C.blanco, alignItems: 'center', justifyContent: 'center' }}>
