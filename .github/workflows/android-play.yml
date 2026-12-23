@@ -1,0 +1,67 @@
+name: android-play
+# Compila cualquier app del repositorio y la firma con la clave de subida, lista para Play Console.
+# No publica nada: el .aab queda como descarga de la ejecución. Pasos en firma/README.md.
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Carpeta de la app (puchica, finde, pasito...)
+        required: true
+        default: puchica
+permissions:
+  contents: read
+concurrency: android-play-${{ inputs.app }}
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      APP: ${{ inputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconocer la app
+        id: tipo
+        run: |
+          [[ "$APP" =~ ^[a-z0-9-]+$ && -f "$APP/package-lock.json" ]] || { echo "::error::No existe la app $APP en esta rama"; exit 1; }
+          if [ -f "$APP/android-extra/preparar.sh" ]; then echo "java=21"; else echo "java=17"; fi >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: "${{ inputs.app }}/package-lock.json" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "${{ steps.tipo.outputs.java }}" }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+        working-directory: ${{ inputs.app }}
+      - name: Generar el proyecto Android
+        working-directory: ${{ inputs.app }}
+        run: |
+          if [ -f android-extra/preparar.sh ]; then bash android-extra/preparar.sh; else npx expo prebuild -p android --no-install; fi
+          # Play exige un versionCode mayor en cada subida: se usa el número de esta ejecución.
+          sed -i -E "s/^([[:space:]]*versionCode )[0-9]+/\1$GITHUB_RUN_NUMBER/" android/app/build.gradle
+          grep -E "^[[:space:]]*versionCode $GITHUB_RUN_NUMBER$" android/app/build.gradle
+      - run: cd "$APP/android" && ./gradlew --no-daemon bundleRelease
+      - uses: actions/upload-artifact@v4
+        with: { name: sin-firmar, path: "${{ inputs.app }}/android/app/build/outputs/bundle/release/app-release.aab", retention-days: 1, if-no-files-found: error }
+  # Aparte, para que el código de npm y Gradle nunca tenga la llave a mano.
+  firmar:
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: sin-firmar, path: entrada }
+      - name: Firmar
+        env:
+          LLAVE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEY_BASE64 }}
+          CLAVE: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+          APP: ${{ inputs.app }}
+        run: |
+          [ -n "$LLAVE_BASE64" ] && [ -n "$CLAVE" ] || { echo "::error::Faltan los secretos ANDROID_UPLOAD_KEY_BASE64 y ANDROID_UPLOAD_KEY_PASSWORD"; exit 1; }
+          umask 077
+          export LLAVE="$RUNNER_TEMP/llave.pfx"
+          trap 'rm -f "$LLAVE"' EXIT
+          base64 -d <<<"$LLAVE_BASE64" > "$LLAVE"
+          mkdir salida
+          firma/firmar.sh entrada/app-release.aab "salida/$APP-$GITHUB_RUN_NUMBER.aab" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ inputs.app }}-play", path: salida, retention-days: 7, if-no-files-found: error }

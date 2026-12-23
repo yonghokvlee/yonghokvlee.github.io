@@ -1,0 +1,30 @@
+name: firma-prueba
+# Prueba el camino completo con una llave desechable: la crea en Windows y firma en Linux. No usa secretos.
+on:
+  pull_request:
+    paths: ["firma/**", ".github/workflows/firma-prueba.yml"]
+permissions:
+  contents: read
+jobs:
+  llave:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: |
+          $p = ConvertTo-SecureString 'solo-para-prueba' -AsPlainText -Force
+          & .\firma\crear-llave.ps1 -Carpeta "$PWD\llave" -Clave $p
+      - uses: actions/upload-artifact@v4
+        with: { name: llave-desechable, path: llave, retention-days: 1 }
+  firmar:
+    needs: llave
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/download-artifact@v4
+        with: { name: llave-desechable, path: llave }
+      - run: bash firma/probar.sh
