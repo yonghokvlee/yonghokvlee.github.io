@@ -15,6 +15,7 @@ import { Ayuda } from './src/screens/Ayuda';
 import { Calcomanias } from './src/screens/Calcomanias';
 import { Fiesta, type Festejo } from './src/screens/Fiesta';
 import { Frente } from './src/screens/Frente';
+import { Idiomas } from './src/screens/Idiomas';
 import { Impostor } from './src/screens/Impostor';
 import { Inicio, type Destino } from './src/screens/Inicio';
 import { Prueba } from './src/screens/Prueba';
@@ -31,6 +32,9 @@ export default function App() {
     Barlow: require('@expo-google-fonts/barlow-semi-condensed/500Medium/BarlowSemiCondensed_500Medium.ttf'),
     BarlowSemi: require('@expo-google-fonts/barlow-semi-condensed/600SemiBold/BarlowSemiCondensed_600SemiBold.ttf'),
     BarlowBold: require('@expo-google-fonts/barlow-semi-condensed/800ExtraBold/BarlowSemiCondensed_800ExtraBold.ttf'),
+    CoreanoGrande: require('./assets/fuentes/BlackHanSans.ttf'),
+    CoreanoTexto: require('./assets/fuentes/NotoSansKR-Medium.ttf'),
+    CoreanoFuerte: require('./assets/fuentes/NotoSansKR-Bold.ttf'),
   });
   const { datos, cambiar } = useDatos();
   if (datos) ponerIdioma(datos.idioma);
@@ -81,8 +85,9 @@ export default function App() {
   return <SafeAreaProvider initialMetrics={initialWindowMetrics}>
     <StatusBar style={donde === 'inicio' && !probando ? 'dark' : 'light'} />
     {probando ? <Prueba datos={datos} cambiar={cambiar} ir={setDonde} />
-      : donde === 'inicio' ? <Inicio ir={setDonde} datos={datos} cambiarSonido={() => cambiar({ sonido: !datos.sonido })} cambiarIdioma={() => cambiar({ idioma: datos.idioma === 'es' ? 'en' : 'es' })} />
+      : donde === 'inicio' ? <Inicio ir={setDonde} datos={datos} cambiarSonido={() => cambiar({ sonido: !datos.sonido })} />
       : donde === 'ayuda' ? <Ayuda salir={inicio} avisos={datos.avisos} quitarAvisos={() => cambiar({ avisos: false })} />
+      : donde === 'idioma' ? <Idiomas idioma={datos.idioma} elegir={(idioma) => { cambiar({ idioma }); inicio(); }} salir={inicio} />
       : donde === 'reto' ? <Reto {...p} />
       : donde === 'calcomanias' ? <Calcomanias datos={datos} salir={inicio} />
       : donde === 'impostor' ? <Impostor {...p} />

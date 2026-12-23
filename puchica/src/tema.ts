@@ -3,6 +3,8 @@ export const C = {
   rojo: '#C8201A', verde: '#005A3F', azul: '#17479E', blanco: '#FFFFFF', letrero: '#17120F',
 };
 export const F = { grande: 'BowlbyOne', texto: 'Barlow', medio: 'BarlowSemi', fuerte: 'BarlowBold' };
+/** Las letras de arriba no traen coreano: un texto con hangul usa estas. */
+export const COREANA: Record<string, string> = { BowlbyOne: 'CoreanoGrande', Barlow: 'CoreanoTexto', BarlowSemi: 'CoreanoFuerte', BarlowBold: 'CoreanoFuerte' };
 export type Ruta = 'impostor' | 'frente' | 'trivia';
 export const RUTAS: Record<Ruta, { color: string; nombre: string; destino: string; lema: string }> = {
   trivia: { color: C.azul, nombre: '¿Qué tan chapín?', destino: 'A ver, pues', lema: 'Solo o en grupo' },

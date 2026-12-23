@@ -7,7 +7,7 @@ import { INICIAL, type Cambiar, type Datos } from '../guardado';
 import { inclinar } from '../logic/frente';
 import { marcar, sacar } from '../logic/mazo';
 import { Avance } from '../Avance';
-import { glosa, tr } from '../idioma';
+import { glosa, idiomaPuesto, tr } from '../idioma';
 import type { Juego } from '../logic/ruta';
 import { sonar } from '../sonido';
 import { C, F, RUTAS } from '../tema';
@@ -15,6 +15,8 @@ import { Atras, Boton, Categorias, e, Ficha, Opciones, Pantalla, Reglas, T, Titu
 
 const COLOR = RUTAS.frente.color;
 type Res = { t: string; ok: boolean };
+// En coreano la explicación es lo que se lee de lejos, por eso va más grande.
+const chica = { fontSize: 20, lineHeight: 26 }, GLOSA = { es: chica, en: chica, ko: { fontSize: 30, lineHeight: 40, fontFamily: F.fuerte } };
 
 export function Frente({ datos, cambiar, salir, terminada, festejar }: { datos: Datos; cambiar: Cambiar; salir: () => void; terminada: (j: Juego) => void; festejar: (luego: () => void) => void }) {
   const [mazo, setMazo] = useState<string[] | null>(null);
@@ -173,7 +175,7 @@ function Jugar({ practica, mazo, segundos, fin, salir }: { practica: boolean; ma
         </T>
         {cuenta && !flash ? <><T style={{ color: C.blanco, fontSize: 22, lineHeight: 30 }}>{tr('Teléfono a la frente')}</T>
           <T testID="gestos" style={{ color: C.sol, fontFamily: F.fuerte, fontSize: 20, lineHeight: 28 }}>{tr('Suelo: le atinaste. Cielo: paso.')}</T></>
-          : !flash && !cuenta && glosa(mazo[i]) ? <T testID="glosa" style={{ color: C.blanco, fontSize: 20, lineHeight: 26, textAlign: 'center' }}>{glosa(mazo[i])}</T> : null}</>}
+          : !flash && !cuenta && glosa(mazo[i]) ? <T testID="glosa" style={{ color: C.blanco, ...GLOSA[idiomaPuesto()], textAlign: 'center' }}>{glosa(mazo[i])}</T> : null}</>}
       </View>
       {cuenta && !ensayo ? null : <View style={{ flexDirection: 'row', gap: 16 }}>
         <Pressable accessibilityRole="button" accessibilityLabel={tr('Paso')} testID="paso" onPress={() => responder(false)} style={[e.boton, e.borde, { flex: 1, borderColor: tinta }]}><T style={{ color: tinta, fontFamily: F.fuerte, fontSize: 20 }}>{tr('Paso')}</T></Pressable>

@@ -8,7 +8,9 @@ import { CATEGORIAS } from '../src/data/palabras.ts';
 import { PREGUNTAS } from '../src/data/trivia.ts';
 import { EN } from '../src/data/en.ts';
 import { GLOSAS_EN } from '../src/data/palabrasEn.ts';
-const GLOSAS = Object.fromEntries(CATEGORIAS.flatMap((c) => c.palabras.map((w) => [w.t, 1]))); // las palabras chapinas no se traducen
+import { KO } from '../src/data/ko.ts';
+import { GLOSAS_KO } from '../src/data/palabrasKo.ts';
+const CHAPINAS = Object.fromEntries(CATEGORIAS.flatMap((c) => c.palabras.map((w) => [w.t, 1]))); // las palabras chapinas no se traducen
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const [W, H] = (process.argv[2] ?? '393x852').split('x').map(Number);
@@ -32,6 +34,13 @@ const id = (x) => p.getByTestId(x);
 const lin = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 
+// La explicación tiene que verse completa sin que nadie baje la pantalla.
+async function explicada() {
+  await id('explica').waitFor();
+  const falta = async () => { const a = await id('explica').boundingBox(), b = await id('siguiente').boundingBox(); return Math.round(a.y + a.height - b.y); };
+  for (let k = 0; k < 20 && (await falta()) > 0; k++) await p.waitForTimeout(100);
+  exige('C3', (await falta()) <= 0, `explicación tapada ${await falta()} px: ${await id('explica').innerText()}`);
+}
 // Revisa la pantalla arriba y, si tiene scroll, también abajo.
 async function revisar(nombre) {
   await p.screenshot({ path: `${dir}/${nombre}.png` });
@@ -262,7 +271,7 @@ await paso('C3', async () => {
     const ops = await p.locator('[data-testid^=op-]').evaluateAll((x) => x.map((y) => y.getAttribute('aria-label')));
     if (i === 9) { await p.clock.fastForward(21000); await p.waitForTimeout(300); } // la última se deja vencer
     else await toque(`op-${ops.findIndex((o) => (i < 7) === (o === buena))}`);
-    await id('explica').waitFor(); if (i === 0) await revisar('18-buena'); if (i === 7) await revisar('19-mala');
+    await explicada(); if (i === 0) await revisar('18-buena'); if (i === 7) await revisar('19-mala');
     await toque('siguiente');
   }
   exige('C3', vistas.size === 10, 'preguntas repetidas');
@@ -289,7 +298,7 @@ const viajar = async (fallas, foto) => {
     const tipo = ops.length === 2 ? 'cierto' : 'opciones'; if (foto && !vistos.has(tipo)) { vistos.add(tipo); await foto(tipo); }
     let i = buenas.has(q) ? ops.indexOf(buenas.get(q)) : 0;
     if (!buenas.has(q)) { const pr = PREGUNTAS.find((x) => x.q === q); if (pr && k <= 0) i = ops.indexOf(pr.ok); else if (pr) i = ops.findIndex((o) => o !== pr.ok); }
-    await toque(`op-${i}`); await id('explica').waitFor();
+    await toque(`op-${i}`); await explicada();
     const buena = await p.locator('[data-testid^=op-]').evaluateAll((x) => x.findIndex((y) => getComputedStyle(y).backgroundColor === 'rgb(255, 198, 26)'));
     if (buena !== i) k--;
     buenas.set(q, ops[buena]); await toque('siguiente');
@@ -346,14 +355,15 @@ await paso('C3', async () => {
   for (let i = 0; i < 10; i++) { await toque('op-0'); await toque('siguiente'); }
   exige('C3', (await salirDe('atras', '25-ruta')).includes('¡Ruta de hoy cumplida!'), 'no festejó la ruta'); await toque('atras'); await id('ruta-impostor').waitFor();
 });
-// --- En inglés: las mismas pantallas, sin español suelto y sin desbordes
-await paso('D3', async () => {
-  await limpio(); await toque('idioma');
-  const español = new Set(Object.entries(EN).filter(([es, en]) => es !== en && es.length > 4).map(([es]) => es.trim()).filter((x) => !(x in GLOSAS)));
+// --- En inglés y en coreano: las mismas pantallas, sin español suelto y sin desbordes
+for (const [cod, TEXTOS, GLOSAS] of [['en', EN, GLOSAS_EN], ['ko', KO, GLOSAS_KO]]) await paso('D3', async () => {
+  const soyImpostor = TEXTOS['Sos el impostor'], cumplido = TEXTOS['Reto cumplido'];
+  await limpio(); await toque('idioma'); await revisar(`${cod}-idiomas`); await toque(`idioma-${cod}`);
+  const español = new Set(Object.entries(TEXTOS).filter(([es, en]) => es !== en && es.length > 4).map(([es]) => es.trim()).filter((x) => !(x in CHAPINAS)));
   const ver = async (n) => {
-    await revisar(`en-${n}`);
+    await revisar(`${cod}-${n}`);
     const t = await p.evaluate(() => { const o = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) o.push(w.currentNode.data.trim()); return o; });
-    exige('D3', !t.some((x) => español.has(x)), `${n} en español: ${t.filter((x) => español.has(x))}`);
+    exige('D3', !t.some((x) => español.has(x)), `${cod} ${n} en español: ${t.filter((x) => español.has(x))}`);
   };
   await ver('inicio'); await toque('ayuda'); await ver('ayuda'); await toque('entendido');
   await toque('calcomanias'); await ver('calcomanias'); await toque('a-jugar');
@@ -361,9 +371,9 @@ await paso('D3', async () => {
   const c = await id('carta').boundingBox(); let hecho = false;
   for (let i = 0; i < 4; i++) {
     await p.mouse.move(c.x + c.width / 2, c.y + c.height / 2); await p.mouse.down(); await id('secreto').waitFor();
-    if (!hecho && !(await id('secreto').innerText()).includes('impostor')) {
+    if (!hecho && !(await id('secreto').innerText()).includes(soyImpostor)) {
       hecho = true; await ver('secreto');
-      const altas = await id('secreto').evaluate((el, ps) => { const n = el.children[2] ?? el.children[1], caja = el.parentElement; return ps.filter((g) => { n.textContent = g; return caja.scrollWidth > caja.clientWidth + 1 || caja.offsetHeight > 400; }); }, Object.values(GLOSAS_EN).flat());
+      const altas = await id('secreto').evaluate((el, ps) => { const n = el.children[2] ?? el.children[1], caja = el.parentElement; return ps.filter((g) => { n.textContent = g; return caja.scrollWidth > caja.clientWidth + 1 || caja.offsetHeight > 400; }); }, Object.values(GLOSAS).flat());
       exige('D3', !altas.length, `glosas que no caben: ${altas}`);
     }
     await p.mouse.up(); await toque('siguiente');
@@ -376,17 +386,17 @@ await paso('D3', async () => {
   for (let i = 0; i < 5; i++) await p.clock.runFor(1050);
   await id('cabal').waitFor(); await ver('palabra');
   const largas = await id('palabra').evaluate((el, ps) => { const z = el.parentElement; let g = z.querySelector('[data-testid=glosa]'); if (!g) { g = el.cloneNode(); g.style.fontSize = '20px'; g.style.lineHeight = '26px'; z.append(g); } return ps.filter(([w, s]) => { el.textContent = w; g.textContent = s; return el.offsetHeight + g.offsetHeight > z.offsetHeight; }).map((x) => x[0]); },
-    CATEGORIAS.flatMap((x) => x.palabras.map((y, i) => [y.t, GLOSAS_EN[x.id][i]])));
+    CATEGORIAS.flatMap((x) => x.palabras.map((y, i) => [y.t, GLOSAS[x.id][i]])));
   exige('D3', !largas.length, `palabra y glosa no caben en la frente: ${largas}`);
   await inicio(); await entrar('trivia'); await p.clock.runFor(200); await ver('mapa'); await toque('viaje'); await viajar(1, (n) => ver(`viaje-${n}`)); await ver('viaje-fin'); await salirDe('a-mapa'); await toque('rapido'); await ver('pregunta'); await toque('op-0'); await ver('explica');
   await inicio(); await toque('reto'); await ver('reto-inicio'); await toque('arrancar'); for (let i = 0; i < 5; i++) { await toque('op-1'); await toque('siguiente'); }
   await id('reto-total').waitFor(); await p.clock.runFor(4500); await ver('reto');
   await toque('avisar'); await p.waitForTimeout(100); await ver('reto-aviso');
-  await salirDe('otra-cosa', 'en-fiesta'); await id('idioma').waitFor(); exige('C4', (await p.locator('body').innerText()).includes('Daily done'), 'no guardó el idioma');
-  await p.evaluate(() => localStorage.setItem('puchica:v1', JSON.stringify({ idioma: 'en' }))); await p.reload(); await id('pregunta').waitFor(); await ver('prueba');
+  await salirDe('otra-cosa', `${cod}-fiesta`); await id('idioma').waitFor(); exige('C4', (await p.locator('body').innerText()).includes(cumplido), 'no guardó el idioma');
+  await p.evaluate((c) => localStorage.setItem('puchica:v1', JSON.stringify({ idioma: c })), cod); await p.reload(); await id('pregunta').waitFor(); await ver('prueba');
   for (let i = 0; i < 3; i++) { await toque('op-0'); await toque('siguiente'); } await ver('bienvenida'); await toque('a-solas'); await id('viaje').waitFor(); await toque('atras'); await toque('reto'); await toque('arrancar'); await id('pregunta').waitFor();
   for (let i = 0; i < 5; i++) { await toque('op-1'); await toque('siguiente'); }
-  await inicio(); exige('C4', (await p.locator('body').innerText()).includes('Daily done'), 'el idioma se perdió al reabrir');
+  await inicio(); exige('C4', (await p.locator('body').innerText()).includes(cumplido), 'el idioma se perdió al reabrir');
 });
 exige('C5', externas.length === 0, `externas: ${externas}`);
 exige('C5', errores.length === 0, `errores: ${[...new Set(errores)].slice(0, 4)}`);

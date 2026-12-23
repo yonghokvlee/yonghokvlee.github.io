@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useRef, useState } from 'react';
 import { VIAJES } from './data/deptos';
-import { idiomaDelTelefono, type Idioma } from './idioma';
+import { idiomaDelTelefono, IDIOMAS, type Idioma } from './idioma';
 
 const CLAVE = 'puchica:v1';
 export type Datos = {
@@ -40,7 +40,7 @@ function sanear(x: unknown): Datos {
   }
   const r = d as Datos;
   if (r.jugadores.length < 3 || r.jugadores.length > 12) r.jugadores = INICIAL.jugadores;
-  if (r.idioma !== 'es' && r.idioma !== 'en') r.idioma = INICIAL.idioma;
+  if (!Object.keys(IDIOMAS).includes(r.idioma)) r.idioma = INICIAL.idioma;
   if (r.partidas > 0) r.probado = true; // quien ya jugaba no pasa por la bienvenida
   if (r.puntos.length !== r.jugadores.length) r.puntos = r.jugadores.map(() => 0);
   return r;

@@ -8,10 +8,14 @@ import { EVENTOS, ganadores, META, repartir, puntos, maxImpostores, sortearEvent
 import { inclinar } from '../src/logic/frente.ts';
 import { armar, titulo } from '../src/logic/trivia.ts';
 import { PREGUNTAS } from '../src/data/trivia.ts';
+import { EJEMPLOS } from '../src/data/ejemplos.ts';
 import { PREGUNTAS_EN } from '../src/data/triviaEn.ts';
 import { GLOSAS_EN } from '../src/data/palabrasEn.ts';
 import { CATEGORIAS } from '../src/data/palabras.ts';
+import { PREGUNTAS_KO } from '../src/data/triviaKo.ts';
+import { GLOSAS_KO } from '../src/data/palabrasKo.ts';
 import { EN } from '../src/data/en.ts';
+import { KO } from '../src/data/ko.ts';
 import { glosa, ponerIdioma, pregunta, tr } from '../src/idioma.ts';
 import { REGLAS } from '../src/reglas.ts';
 import { FACILES } from '../src/data/faciles.ts';
@@ -161,28 +165,35 @@ test('B3 ruta diaria: suma, reinicia cada día y sube de nivel', () => {
   assert.equal(nivel(0), 0); assert.equal(nivel(59), 0); assert.equal(nivel(60), 1); assert.equal(nivel(99999), NIVELES.length - 1);
 });
 
-test('B5 inglés completo: nada se queda en español', () => {
+test('B5 inglés y coreano completos: nada se queda en español', () => {
   const archivos = ['App.tsx', 'src/ui.tsx', 'src/Avance.tsx', 'src/Postal.tsx', 'src/logic/viaje.ts', 'src/avisos.ts', ...readdirSync('src/screens').map((f) => `src/screens/${f}`)];
   const usados = archivos.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/tr\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\n/g, '\n')));
   assert.ok(usados.length > 80, String(usados.length));
   const datos = [...CATEGORIAS.map((c) => c.nombre), ...EVENTOS.flatMap((x) => [x.t, x.d]), ...CALCOMANIAS.flatMap((c) => [c.nombre, c.como]), ...NIVELES.map((n) => n.t), ...Object.values(REGLAS).flat(), ...DEPTOS.map((d) => d.d), ...[...SOLO, ...GRUPO, RACHA, ULTIMO].flat(), ...Array.from({ length: 11 }, (_, i) => titulo(i)).flatMap((x) => [x.t, x.d])];
-  assert.deepEqual([...new Set([...usados, ...datos])].filter((s) => !(s in EN)), []);
-  for (const [es, en] of Object.entries(EN)) assert.deepEqual((en.match(/\{\w+\}/g) ?? []).sort(), (es.match(/\{\w+\}/g) ?? []).sort(), es);
-  for (const c of CATEGORIAS) assert.equal(GLOSAS_EN[c.id].length, c.palabras.length, c.id);
-  assert.equal(PREGUNTAS_EN.length, PREGUNTAS.length);
+  for (const [idioma, TEXTOS, GLOSAS, TRIVIA] of [['en', EN, GLOSAS_EN, PREGUNTAS_EN], ['ko', KO, GLOSAS_KO, PREGUNTAS_KO]] as const) {
+    assert.deepEqual([...new Set([...usados, ...datos])].filter((s) => !(s in TEXTOS)), [], idioma);
+    for (const [es, t] of Object.entries(TEXTOS)) assert.deepEqual((t.match(/\{\w+\}/g) ?? []).sort(), (es.match(/\{\w+\}/g) ?? []).sort(), es);
+    for (const c of CATEGORIAS) assert.equal(GLOSAS[c.id].length, c.palabras.length, `${idioma} ${c.id}`);
+    assert.equal(TRIVIA.length, PREGUNTAS.length);
+    ponerIdioma(idioma);
+    PREGUNTAS.forEach((p, i) => {
+      const e = pregunta(p.q), num = (s: string) => s.match(/\d+/g) ?? [];
+      assert.equal(e.q, TRIVIA[i][0]); assert.equal(new Set([e.ok, ...e.no]).size, 4, e.q);
+      // En coreano la fecha lleva también el número del mes.
+      if (/^[+\d]/.test(p.ok)) assert.ok(num(p.ok).every((n) => num(e.ok).includes(n)) && (idioma === 'ko' || num(e.ok).length === num(p.ok).length), e.q);
+    });
+  }
+  for (const [es, t] of [...Object.entries(KO), ...Object.entries(GLOSAS_KO).flatMap(([k, v]) => v.map((g) => [k, g])), ...PREGUNTAS_KO.map((p) => [p[0], p.join('')])]) assert.ok(/[가-힣]/.test(t) || !/\p{L}{3}/u.test(t), `sin coreano: ${es}`);
+  assert.equal(tr('{a} de {b}', { a: 3, b: 5 }), '3 / 5'); assert.equal(glosa('Escoba'), '빗자루');
   ponerIdioma('en');
-  PREGUNTAS.forEach((p, i) => {
-    const e = pregunta(p.q), num = (s: string) => (s.match(/\d+/g) ?? []).join();
-    assert.equal(e.q, PREGUNTAS_EN[i][0]); assert.equal(new Set([e.ok, ...e.no]).size, 4, e.q);
-    if (/^[+\d]/.test(p.ok)) assert.equal(num(e.ok), num(p.ok), e.q);
-  });
   assert.equal(tr('{a} de {b}', { a: 3, b: 5 }), '3 of 5'); assert.equal(glosa('Shute'), 'Nosy');
   ponerIdioma('es');
   assert.equal(tr('{a} de {b}', { a: 3, b: 5 }), '3 de 5'); assert.equal(glosa('Shute'), 'Metido, entrometido'); assert.equal(glosa('Burro'), undefined);
 });
 
+const norma = (x: string) => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const silabas = (p: string) => Math.max(1, (p.toLowerCase().replace(/qu|gu(?=[eiéí])/g, 'k').match(/[aeoáéó]?[iuü]?[aeoáéó][iuüy]?(?![a-záéíóúñ]*$)|[aeiouáéíóúü]+/g) ?? []).length);
 test('F2 reglas cortas y fáciles de leer', () => {
-  const silabas = (p: string) => Math.max(1, (p.toLowerCase().replace(/qu|gu(?=[eiéí])/g, 'k').match(/[aeoáéó]?[iuü]?[aeoáéó][iuüy]?(?![a-záéíóúñ]*$)|[aeiouáéíóúü]+/g) ?? []).length);
   for (const [j, pasos] of Object.entries(REGLAS)) {
     assert.ok(pasos.length <= 3, j);
     const frases = pasos.join(' ').split(/(?<=[.?])\s+/).filter((x) => /\p{L}/u.test(x)), palabras = pasos.join(' ').match(/\p{L}+/gu)!;
@@ -194,10 +205,28 @@ test('F2 reglas cortas y fáciles de leer', () => {
   for (const q of FACILES) assert.ok(PREGUNTAS.some((p) => p.q === q), q);
 });
 
+test('F2 cada explicación se entiende a los 13 años: dos frases o más, cortas y con palabras fáciles', () => {
+  const frases = (x: string) => x.split(/(?<=[.!?]”?\.?)\s+/).filter((f) => /\p{L}/u.test(f));
+  const notas = PREGUNTAS.map((p, i) => {
+    for (const [x, largo] of [[p.x, 175], [PREGUNTAS_EN[i][5], 175], [PREGUNTAS_KO[i][5], 100]] as const) {
+      assert.ok(frases(x).length >= 2, x); assert.ok([...x].length <= largo, `${[...x].length}: ${x}`);
+      for (const f of frases(x)) assert.ok(f.match(/[\p{L}\d]+/gu)!.length <= 26, f);
+    }
+    const w = p.x.match(/\p{L}+/gu)!;
+    return 206.84 - (60 * w.reduce((a, x) => a + silabas(x), 0)) / w.length - (1.02 * w.length) / frases(p.x).length;
+  });
+  // La misma fórmula de arriba. 70 o más es de primaria a básicos; un nombre largo puede bajar una sola.
+  const media = notas.reduce((a, x) => a + x, 0) / notas.length;
+  assert.ok(media >= 75, `media ${media.toFixed(0)}`);
+  for (const [i, n] of notas.entries()) assert.ok(n >= 50, `${n.toFixed(0)}: ${PREGUNTAS[i].x}`);
+  assert.equal(EJEMPLOS.length, CON_GLOSA.length);
+  for (const [i, t] of CON_GLOSA.entries()) assert.ok(norma(EJEMPLOS[i][0]).includes(norma(t).slice(0, -1)), `${t}: ${EJEMPLOS[i][0]}`);
+});
+
 test('B5 viaje: siempre ocho pasos, una sola respuesta buena y nada ambiguo', () => {
   assert.equal(DEPTOS.length, 22); assert.equal(new Set(DEPTOS.map((d) => d.n)).size, 22);
   let ciertas = 0, dudas = 0;
-  for (const idioma of ['es', 'en'] as const) { ponerIdioma(idioma); for (let k = 0; k < 1500; k++) {
+  for (const idioma of ['es', 'en', 'ko'] as const) { ponerIdioma(idioma); for (let k = 0; k < 1500; k++) {
     const rng = semilla(k + 1), qs = barajar(PREGUNTAS.map((p) => p.q), rng).slice(0, 5), ps = barajar(CON_GLOSA, rng).slice(0, 6), v = armarViaje(qs, ps, rng);
     assert.equal(v.length, PASOS);
     for (const p of v) {
@@ -205,7 +234,7 @@ test('B5 viaje: siempre ocho pasos, una sola respuesta buena y nada ambiguo', ()
         assert.equal(p.pares.length, 4); assert.equal(new Set(p.pares.map((x) => x[1])).size, 4, JSON.stringify(p));
         for (const [i, a] of p.pares.entries()) for (const b of p.pares.slice(i + 1)) assert.ok(!choca(a[0], b[0]), `${a[0]} y ${b[0]}`);
       } else {
-        assert.equal(new Set(p.t.opciones).size, p.t.opciones.length, JSON.stringify(p)); assert.ok(p.t.opciones[p.t.correcta]);
+        assert.equal(new Set(p.t.opciones).size, p.t.opciones.length, JSON.stringify(p)); assert.ok(p.t.opciones[p.t.correcta]); assert.ok(!/[!?.]\./.test(p.t.x), p.t.x);
         if (p.t.opciones.length === 2) { dudas++; ciertas += p.t.correcta === 0 ? 1 : 0; }
       }
     }

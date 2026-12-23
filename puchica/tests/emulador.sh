@@ -5,6 +5,7 @@ export PATH="$HOME/.maestro/bin:$PATH" MAESTRO_CLI_NO_ANALYTICS=1
 mkdir -p pruebas
 adb install android/app/build/outputs/apk/release/app-release.apk
 maestro test tests/maestro/jugar.yaml --test-output-dir pruebas
+maestro test tests/maestro/coreano.yaml --test-output-dir pruebas
 sensor() { adb emu sensor set acceleration "$1"; sleep 1.5; }
 sensor 9.8:0:0
 maestro test tests/maestro/inclinar-1.yaml --test-output-dir pruebas
