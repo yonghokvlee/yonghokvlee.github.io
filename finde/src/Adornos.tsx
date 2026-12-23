@@ -4,7 +4,9 @@ import Svg, { Path } from 'react-native-svg';
 import { FIGURAS, LADO, type Dibujo } from './figuras';
 import { C } from './tema';
 const punto = (x: number, y: number) => `M${x + 0.07} ${y + 0.07}h.86v.86h-.86Z`;
-const FILAS = Object.fromEntries(Object.entries(FIGURAS).map(([k, f]) => [k, f.map((fila, y) => Array.from({ length: LADO }, (_, x) => ((fila >> x) & 1 ? punto(x, y) : '')).join(''))])) as Record<Dibujo, string[]>;
+const lleno = (x: number, y: number) => `M${x} ${y}h1.03v1.03h-1.03Z`;
+const trazar = (p: typeof punto) => Object.fromEntries(Object.entries(FIGURAS).map(([k, f]) => [k, f.map((fila, y) => Array.from({ length: LADO }, (_, x) => ((fila >> x) & 1 ? p(x, y) : '')).join(''))])) as Record<Dibujo, string[]>;
+const FILAS = trazar(punto), CHICAS = trazar(lleno); // en chico, el hueco entre puntadas solo destiñe el color
 /** Dibujo en punto de cruz. Con `borda` aparece fila por fila, como si lo estuvieran bordando. Adorno: el texto ya dice lo mismo. */
 export function Figura({ cual, lado, color, borda }: { cual: Dibujo; lado: number; color: string; borda?: boolean }) {
   const [filas, setFilas] = useState(borda ? 0 : LADO);
@@ -18,7 +20,7 @@ export function Figura({ cual, lado, color, borda }: { cual: Dibujo; lado: numbe
     });
     return () => { vivo = false; clearInterval(reloj); };
   }, [borda, cual]);
-  return <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Svg width={lado} height={lado} viewBox={`0 0 ${LADO} ${LADO}`}><Path d={FILAS[cual].slice(0, filas).join('') || 'M0 0'} fill={color} /></Svg></View>;
+  return <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Svg width={lado} height={lado} viewBox={`0 0 ${LADO} ${LADO}`}><Path d={(lado < 50 ? CHICAS : FILAS)[cual].slice(0, filas).join('') || 'M0 0'} fill={color} /></Svg></View>;
 }
 const GRECA = ['#.....#.....', '.#...#...#..', '..#.#...###.', '...#.....#..'], ANCHO = 12, VECES = 40;
 const LINEA = Array.from({ length: VECES }, (_, k) => GRECA.flatMap((f, y) => [...f].map((c, x) => (c === '#' ? punto(x + k * ANCHO, y) : ''))).join('')).join('');

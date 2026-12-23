@@ -77,7 +77,7 @@ function Inicio() {
     <ScrollView key={vista} contentContainerStyle={{ paddingBottom: 28, alignItems: 'center' }}><View style={[s.ancho, { paddingHorizontal: 16 }]}>
       {vista === 'guardados' ? <View>
         <T role="heading" style={s.titulo}>{t.guardados}</T>
-        {guard.map(({ e, f }) => <View key={e.id}><T style={s.fecha}>{nombreDia(f, i)}, {fechaCorta(f, i)}</T>{tarjeta({ evento: e, periodo: periodoEn(e, f)!, razones: [], puntos: 0 }, f)}</View>)}
+        {guard.map(({ e, f }, n) => <View key={e.id}>{guard[n - 1]?.f === f ? null : <T style={s.fecha}>{nombreDia(f, i)}, {fechaCorta(f, i)}</T>}{tarjeta({ evento: e, periodo: periodoEn(e, f)!, razones: [], puntos: 0 }, f)}</View>)}
         {!guard.length ? <View style={s.vacio}>
           <View style={{ flexDirection: 'row', gap: 14 }}>{tres.map((x) => <Figura key={x.evento.id} cual={dibujoDe(x.evento)} lado={72} color={C.grana} />)}</View>
           <T style={{ lineHeight: 25, marginVertical: 14 }}>{t.vacioG}</T>

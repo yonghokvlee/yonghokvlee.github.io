@@ -1,8 +1,9 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import { Figura } from './Adornos';
 import { abrir, Boton, T } from './base';
 import type { Plan } from './elegir';
 import type { Idioma } from './logica';
-import { C, F } from './tema';
+import { C, dibujoDe, F } from './tema';
 import { nombreDia, type Textos } from './textos';
 
 /** Plan de siete días, listo para mandar. */
@@ -13,6 +14,7 @@ export function Semana({ dias, alElegir, i, t }: { dias: { fecha: string; plan: 
     {dias.map(({ fecha, plan: { evento: e, periodo: p } }) => <Pressable key={fecha} testID={`semana-${fecha}`} accessibilityRole="button" onPress={() => alElegir(fecha)} style={s.fila}>
       <T style={s.dia}>{nombreDia(fecha, i)}</T>
       <View style={{ flex: 1 }}><T numberOfLines={2} style={{ fontFamily: F.medio }}>{e.titulo[i]}</T><T style={s.chico}>{p.de} · {e.zona}</T></View>
+      <Figura cual={dibujoDe(e)} lado={30} color={C.grana} />
     </Pressable>)}
     <View style={{ flexDirection: 'row', marginTop: 8 }}><Boton fuerte testID="compartir-semana" texto={t.compartir} onPress={() => abrir(`https://wa.me/?text=${encodeURIComponent(`${t.semana}\n\n${lineas.join('\n\n')}\n\n${t.visto}`)}`)} /></View>
   </View>;

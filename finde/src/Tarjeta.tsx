@@ -40,9 +40,9 @@ export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, f
     <View style={[s.acciones, hero ? { marginTop: 6 } : { marginLeft: mini ? 52 : 66 }]}>
       {e.instagram ? <Boton claro={claro} testID={`insta-${e.id}`} fuerte={hero} texto="Instagram" etiqueta={`Instagram: ${e.lugar}`} onPress={() => abrir(e.instagram!)} /> : null}
       <Boton claro={claro} testID={`fuente-${e.id}`} fuerte={hero && !e.instagram} texto={e.instagram ? t.fuente : t.original} etiqueta={`${t.original}: ${e.fuente.nombre}`} onPress={() => abrir(e.fuente.url)} />
-      <View style={{ flex: 1 }} />
-      <Icono cual="mandar" testID={`compartir-${e.id}`} etiqueta={`${t.compartir}: ${e.titulo[i]}`} color={hero ? C.blanco : C.anil} onPress={() => abrir(`https://wa.me/?text=${encodeURIComponent(mensaje)}`)} />
-      <Icono cual="guardar" testID={`guardar-${e.id}`} etiqueta={`${guardado ? t.quitar : t.guardar}: ${e.titulo[i]}`} color={hero ? C.blanco : C.anil} lleno={guardado} onPress={alGuardar} />
+      <View style={{ flex: 1, marginLeft: -18 }} />
+      <View style={s.iconos}><Icono cual="mandar" testID={`compartir-${e.id}`} etiqueta={`${t.compartir}: ${e.titulo[i]}`} color={hero ? C.blanco : C.anil} onPress={() => abrir(`https://wa.me/?text=${encodeURIComponent(mensaje)}`)} />
+      <Icono cual="guardar" testID={`guardar-${e.id}`} etiqueta={`${guardado ? t.quitar : t.guardar}: ${e.titulo[i]}`} color={hero ? C.blanco : C.anil} lleno={guardado} onPress={alGuardar} /></View>
     </View>
     {abierta ? <View style={[s.detalle, !hero && { marginLeft: mini ? 52 : 66 }]}>
       {vieja ? <T testID={`viejo-${e.id}`} style={{ fontFamily: F.medio, fontSize: 16, color: acento }}>{t.viejo}</T> : null}
@@ -71,6 +71,7 @@ const s = StyleSheet.create({
   tituloHero: { fontFamily: F.fuerte, fontSize: 24, lineHeight: 29, letterSpacing: -0.4 },
   titulo: { fontFamily: F.fuerte, fontSize: 18, lineHeight: 23, letterSpacing: -0.2 },
   precio: { fontFamily: F.medio, fontSize: 14 },
-  acciones: { flexDirection: 'row', alignItems: 'center', gap: 18 },
-  detalle: { gap: 8, paddingBottom: 10 },
+  acciones: { flexDirection: 'row', alignItems: 'center', columnGap: 18 },
+  iconos: { flexDirection: 'row', marginRight: -11 },
+  detalle: { gap: 8, paddingTop: 6, paddingBottom: 10 },
 });
