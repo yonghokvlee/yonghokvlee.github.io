@@ -232,7 +232,7 @@
   const pintaComun = (r) => $("comun")?.replaceWith(tarjetaComun(r));
   function avisos(r) {
     const caja = el("div", { id: "avisos", class: "filas" }), nom = (c) => r.cols.find((k) => k.c === c)?.name || "";
-    for (const s of r.m.sums || []) if (s.ok) caja.append(el("p", { class: "cuadra" }, icono("si"), t("sumaOk", { c: nom(s.c), v: num(s.doc) }))); else if (s.sum !== null) caja.append(el("div", { class: "nota" }, el("b", { textContent: t("sumaMal", { c: nom(s.c), s: num(s.sum), v: num(s.doc) }) }), r.sumaVista ? null : el("div", { class: "fichas" }, el("button", { class: "si", textContent: t("sumaVi"), onclick: () => { r.sumaVista = true; pintaAvisos(r); cuentaPie(r); } }))));
+    for (const s of r.m.sums || []) if (s.ok) caja.append(el("p", { class: "cuadra" }, icono("si"), t("sumaOk", { c: nom(s.c), v: num(s.doc) }))); else if (s.sum !== null) caja.append(el("div", { class: "nota" }, el("b", { textContent: t(s.doc === null ? "sumaNo" : "sumaMal", { c: nom(s.c), s: num(s.sum), v: num(s.doc) }) }), r.sumaVista ? null : el("div", { class: "fichas" }, el("button", { class: "si", textContent: t("sumaVi"), onclick: () => { r.sumaVista = true; pintaAvisos(r); cuentaPie(r); } }))));
     const d = duplicado(r); if (d) caja.append(el("div", { class: "nota" }, el("b", { textContent: t("dup", { v: d }) }), r.dupVista ? null : el("div", { class: "fichas" }, el("button", { class: "si", textContent: t("dupVi"), onclick: () => { r.dupVista = true; pintaAvisos(r); cuentaPie(r); } }))));
     return caja;
   }
