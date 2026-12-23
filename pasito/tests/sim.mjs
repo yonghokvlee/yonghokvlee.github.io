@@ -16,7 +16,8 @@ function outcome(p, a, R) {
 }
 // Al repasar después de practicar, la familia acierta el paso 7 de cada 10 veces (supuesto).
 const observe = (p, k, R) => R() < .7 ? p.truth[k] : Math.max(1, Math.min(3, p.truth[k] + (R() < .5 ? -1 : 1)));
-export function simulate(p, seed, { app = APP, W = E.W, th = TH, days = 28 } = {}) {
+export function simulate(p, seed, { app = APP, W = E.W, th = TH, days = 28, ad = AD.fin } = {}) {
+  const Q = rng(seed ^ 0x5bd1); let pen = 0, ads = 0;
   const R = rng(seed), G = () => Math.sqrt(-2 * Math.log(R() + 1e-9)) * Math.cos(6.283 * R()), c = child(p), log = [], T0 = 20000;
   let out = 0, gone = false, H = .1, U = cl(.5 - p.skeptic * .3 + G() * .07), Z = cl(.55 - (1 - p.lit) * .3 + G() * .07);
   const act = Array(days).fill(0), opened = Array(days).fill(0), mins = [], mains = []; let aha = null;
@@ -25,11 +26,14 @@ export function simulate(p, seed, { app = APP, W = E.W, th = TH, days = 28 } = {
     // Abandono definitivo (cambio de teléfono, desánimo) y semanas malas (enfermedad, trabajo).
     if (d > 0 && R() < th.quit * (1.8 - 1.2 * U) * (.6 + p.chaos)) gone = true;
     if (d > 0 && R() < th.crisis * (.5 + p.chaos)) out = 3 + Math.floor(R() * 5);
+    pen *= .7;
     if (gone) { H *= th.habDown; continue; }
     if (out > 0) { out--; if (app.share && R() < th.other) { act[d] = 1; opened[d] = 1; mins.push(p.min * .8 + 1); mains.push({ d }); } else H *= th.habDown; continue; }
-    const x = th.b0 + th.habit * H + th.use * (U - .5) + th.ease * (Z - .5) + th.remind * Math.exp(-d / th.remindDecay) + (app.anchor ? th.anchor : 0) - th.chaos * (p.chaos - .4) + G() * th.noise + (app.back && d > 3 && !act[d - 1] && !act[d - 2] && !act[d - 3] ? .4 : 0);
+    const x = th.b0 + th.habit * H + th.use * (U - .5) + th.ease * (Z - .5) + th.remind * Math.exp(-d / th.remindDecay) + (app.anchor ? th.anchor : 0) - pen - th.chaos * (p.chaos - .4) + G() * th.noise + (app.back && d > 3 && !act[d - 1] && !act[d - 2] && !act[d - 3] ? .4 : 0);
     if (d > 0 && R() > sig(x)) { H *= th.habDown; continue; }
     opened[d] = 1;
+    const on = Q() < ONLINE, show = n => { ads += n; pen += n * ad.cost; };
+    if (on && ad?.at === "antes") show(1);
     let a;
     if (app.engine) { a = E.BY[E.planDay(c, log, T0 + d, W).main]; }
     else { const s = p.ageM < 30 ? 1 : p.ageM < 54 ? 2 : 3, l = E.ACTS.filter(q => q.step === s); a = l[Math.floor(R() * l.length)]; }
@@ -47,6 +51,8 @@ export function simulate(p, seed, { app = APP, W = E.W, th = TH, days = 28 } = {
     // 체류시간: 읽기 + 함께 노는 시간(타이머) + 기록 + 그날의 팁
     if (app.proof && (d === 10 || d === 17 || d === 24)) U = cl(U + .03);
     const round = app.rounds && !micro && r >= 1 && time > a.min * 1.3 && R() < .3 + .4 * U, play = micro ? 2 : a.min * (.75 + R() * .5) * (round ? 1.6 : 1), read = (micro ? .5 : 1.6) / Math.max(.5, p.lit), extra = !micro && r > 0 && time > play + (app.chain ? 2 : 5) && R() < (app.chain ? .4 : .25) + .4 * U ? 5 : 0;
+    if (on && ad?.at === "cada") show(1 + (extra ? 1 : 0));
+    if (on && ad?.at === "fin" && r > 0 && !micro && act.slice(0, d + 1).reduce((x, y) => x + y, 0) >= 3) show(1);
     mins.push(play + read + 1.1 + (R() < .4 ? .5 : 0) + extra);
     log.push({ d: T0 + d, id: a.id, r, main: true, min: play });
     if (app.check && app.engine) { const k = E.checkDue(c, log, T0 + d); if (k && R() < .8) log.push({ d: T0 + d, chk: k, lv: observe(p, k, R) }); }
@@ -55,15 +61,19 @@ export function simulate(p, seed, { app = APP, W = E.W, th = TH, days = 28 } = {
   const rate = v => cl(Math.round(1 + 4 * (v * 1.12) + G() * .35), 1, 5);
   const w4 = act.slice(21, 28).reduce((x, y) => x + y, 0), op = opened.reduce((x, y) => x + y, 0), ac = act.reduce((x, y) => x + y, 0);
   mins.sort((x, y) => x - y);
-  return { w4, op, ac, ease: rate(aha[0]), use: rate(aha[1]), med: mins.length ? mins[mins.length >> 1] : 0, log, mains, steps: E.steps(c, log, W), H, U, Z };
+  return { ads, w4, op, ac, ease: rate(aha[0]), use: rate(aha[1]), med: mins.length ? mins[mins.length >> 1] : 0, log, mains, steps: E.steps(c, log, W), H, U, Z };
 }
+const pct1 = x => (x * 100).toFixed(1) + "%";
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 export function summary(rs) {
   const m = rs.map(r => r.med).filter(Boolean).sort((a, b) => a - b);
-  return { w4: mean(rs.map(r => r.w4 >= 4)), days: mean(rs.map(r => r.ac)), done: rs.reduce((n, r) => n + r.ac, 0) / rs.reduce((n, r) => n + r.op, 0), ease: mean(rs.map(r => r.ease >= 4)), use: mean(rs.map(r => r.use >= 4)), both: mean(rs.map(r => r.ease >= 4 && r.use >= 4)), min: m[m.length >> 1] };
+  return { ads: mean(rs.map(r => r.ads)), w4: mean(rs.map(r => r.w4 >= 4)), days: mean(rs.map(r => r.ac)), done: rs.reduce((n, r) => n + r.ac, 0) / rs.reduce((n, r) => n + r.op, 0), ease: mean(rs.map(r => r.ease >= 4)), use: mean(rs.map(r => r.use >= 4)), both: mean(rs.map(r => r.ease >= 4 && r.use >= 4)), min: m[m.length >> 1] };
 }
 export const run = (ps, reps, o = {}, s0 = 1) => { const out = []; ps.forEach((p, i) => { for (let k = 0; k < reps; k++) out.push(simulate(p, s0 + i * 7919 + k * 104729, o)); }); return out; };
 export const population = (n, seed) => { const R = rng(seed); return Array.from({ length: n }, (_, i) => randomFamily(R, i)); };
+// 광고 위치 비교. cost는 광고 한 번이 다음 날 돌아올 마음(로짓)을 깎는 정도이며 근거 자료가 없는 추정값입니다. 온라인 비율 63.7%는 과테말라 인터넷 사용률.
+export const AD = { fin: { at: "fin", cost: .1 }, cada: { at: "cada", cost: .15 }, antes: { at: "antes", cost: .3 } };
+export const ONLINE = .637;
 // 엔진만 재는 값: 매일 빠짐없이 하는 가족
 export function engineCheck(ps, { W = E.W, days = 28, seeds = 5 } = {}) {
   const o = { viol: 0, nomat: 0, late: 0, consec: 0, minDistinct: 99, near: 0, exact: 0, n: 0, cover: 0, prio: 0, fams: 0, fix: 0, fixN: 0, prac: 0, pracN: 0, bad: {} };
@@ -92,5 +102,6 @@ if (process.argv[1]?.endsWith("sim.mjs")) {
   console.log("일반 앱   ", f(summary(run(pop, 3, { app: GENERIC })))); console.log("Pasito    ", f(summary(run(pop, 3)))); console.log("핵심 20명 ", f(summary(run(CORE, 200))));
   for (const k of Object.keys(APP)) if (process.argv[2] === "quitar") console.log("빼면", k.padEnd(9), f(summary(run(pop, 2, { app: { ...APP, [k]: false } }))));
   console.log("엔진 핵심 ", f(engineCheck(CORE, { seeds: 20 }))); console.log("엔진 2000 ", f({ ...engineCheck(population(2000, 7), { seeds: 1 }), bad: 0 }));
+  if (process.argv[2] === "anuncios") for (const k of [1, 2, 4]) for (const [n, a] of [["없음", null], ["마칠 때 1회", AD.fin], ["활동마다", AD.cada], ["열 때", AD.antes]]) { const x = summary(run(pop, 3, { ad: a && { ...a, cost: a.cost * k } })); console.log(`비용×${k}`, n.padEnd(8), `W4 ${pct1(x.w4)}  28일 활동일 ${x.days.toFixed(1)}  가족당 광고 ${x.ads.toFixed(1)}회/28일`); }
   if (process.argv[2] === "each") for (const p of CORE) console.log(p.n.padEnd(12), f(summary(run([p], 200))));
 }

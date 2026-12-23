@@ -1,6 +1,7 @@
 import * as E from "./engine.js";
 import { mk, LANGS, AREA_NAMES, MAT, TIPS, CENTERS, PROOF, KEYS } from "./i18n.js";
 
+import { puedeAnuncio, preparar, mostrar } from "./ads.js";
 import { VAC_SRC, BROTE, vacPlan, ageMonths } from "./vacunas.js";
 
 const KEY = "pasito.v1", root = document.getElementById("app");
@@ -165,8 +166,8 @@ const V = {
 // Si queda tiempo del que la familia eligió, ofrece el siguiente juego.
 function more() {
   const l = S.log.filter(e => e.d === today() && e.r != null), m = l.reduce((n, e) => n + (e.min || 0), 0), nx = plan().extra.map(i => E.BY[i]).find(a => !l.some(e => e.id === a.id)), last = l[l.length - 1];
-  if (!nx || last.micro || last.r === 0 || m >= S.child.min) return b("tab:hoy", t("enough"), "go");
-  return `<p class="mid" style="text-align:center">${t("of_time", { a: m, b: S.child.min })}</p>${b("act:" + nx.id + ":0", `<span class="e">${nx.icon}</span>${t("more_go", { a: txt(nx)[0] })}`, "go")}${b("tab:hoy", t("enough"), "alt")}`;
+  if (!nx || last.micro || last.r === 0 || m >= S.child.min) return b("fin", t("enough"), "go");
+  return `<p class="mid" style="text-align:center">${t("of_time", { a: m, b: S.child.min })}</p>${b("act:" + nx.id + ":0", `<span class="e">${nx.icon}</span>${t("more_go", { a: txt(nx)[0] })}`, "go")}${b("fin", t("enough"), "alt")}`;
 }
 const native = () => !!window.Capacitor?.isNativePlatform?.();
 const plug = n => native() && window.Capacitor.isPluginAvailable(n) ? window.capacitorExports.registerPlugin(n) : null;
@@ -178,10 +179,11 @@ async function vacRemind() {
   const pl = vacPlan(S.birth, S.vac || [], today()).filter(v => v.st === "next"), N = plug("LocalNotifications");
   if (N) {
     const p = await N.requestPermissions(); if (p.display !== "granted") return;
-    const list = pl.flatMap((v, i) => [7, 0].map((bf, j) => { const at = new Date(isoOf(v.d - bf) + "T09:00:00"); return { id: 100 + i * 2 + j, title: "💉 " + t("vac_near", { d: dayLong(v.d) }), body: v[S.lang].join(" · "), schedule: { at, allowWhileIdle: true } }; })).filter(n => n.schedule.at > new Date());
+    const list = pl.flatMap((v, i) => [7, 0].map((bf, j) => { const at = new Date(isoOf(v.d - bf) + "T09:00:00"); return { id: 100 + i * 2 + j, title: "💉 " + t("vac_near", { d: dayLong(v.d) }), body: v[S.lang].join(" · "), isExactNotification: false, schedule: { at, allowWhileIdle: true } }; })).filter(n => n.schedule.at > new Date());
     await N.cancel({ notifications: Array.from({ length: 40 }, (_, i) => ({ id: 100 + i })) }); await N.schedule({ notifications: list });
     S.vacRem = true; save(); ui.vr = t("vac_set"); return draw(1);
   }
+  if (globalThis.PASITO_DEMO) { ui.vr = t("copied"); return share(pl.map(v => `${dayLong(v.d)}: ${v[S.lang].join(" · ")}`).join("\n") + "\n\n" + t("vac_warn")); }
   const f = d => isoOf(d).replaceAll("-", ""), ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Pasito//ES", ...pl.flatMap(v => ["BEGIN:VEVENT", `UID:pasito-${v.id}-${f(v.d)}`, `DTSTAMP:${f(today())}T000000Z`, `DTSTART;VALUE=DATE:${f(v.d)}`, `SUMMARY:${t("vac")}: ${v[S.lang].join(" / ").replace(/,/g, "\\,")}`, "BEGIN:VALARM", "TRIGGER:-P7D", "ACTION:DISPLAY", `DESCRIPTION:${t("vac")}`, "END:VALARM", "END:VEVENT"]), "END:VCALENDAR"].join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "vacunas.ics"; a.click();
 }
@@ -228,7 +230,7 @@ async function remind() {
   const p = await N.requestPermissions(); if (p.display !== "granted") return;
   const hour = { am: 8, noon: 13, bath: 18, night: 19 }[S.child.when] || 18, w = week();
   await N.cancel({ notifications: w.map((_, i) => ({ id: i + 1 })) });
-  await N.schedule({ notifications: w.map((d, i) => { const at = new Date(); at.setDate(at.getDate() + i); at.setHours(hour, 0, 0, 0); const a = E.BY[d.main]; return { id: i + 1, title: `${a.icon} ${txt(a)[0]}`, body: `${t("w_" + S.child.when)} · ${txt(a)[8]}`, schedule: { at, allowWhileIdle: true } }; }).filter(n => n.schedule.at > new Date()) });
+  await N.schedule({ notifications: w.map((d, i) => { const at = new Date(); at.setDate(at.getDate() + i); at.setHours(hour, 0, 0, 0); const a = E.BY[d.main]; return { id: i + 1, title: `${a.icon} ${txt(a)[0]}`, body: `${t("w_" + S.child.when)} · ${txt(a)[8]}`, isExactNotification: false, schedule: { at, allowWhileIdle: true } }; }).filter(n => n.schedule.at > new Date()) });
   S.remind = true; save(); ui.rem = t("remind_on"); draw(1);
 }
 
@@ -251,7 +253,8 @@ const ACT = {
   mode(m) { ui.mode = m; draw(1); }, chk(k, n) { S.log.push({ d: today(), chk: k, lv: +n }); save(); draw(1); },
   rate() { go("rate", { id: ui.id, main: ui.main, secs: (Date.now() - ui.t0) / 1000, signs: [], r: null }); },
   res(r) { ui.r = +r; draw(1); }, sign(s) { ui.signs = ui.signs.includes(s) ? ui.signs.filter(x => x !== s) : [...ui.signs, s]; draw(1); }, fun() { ui.fun = !ui.fun; draw(1); },
-  save() { record(ui.id, ui.r, { signs: ui.signs, fun: ui.fun ? 1 : 0, main: !!ui.main, min: Math.min(60, Math.max(1, Math.round(ui.secs / 60))) }); go("after"); },
+  save() { record(ui.id, ui.r, { signs: ui.signs, fun: ui.fun ? 1 : 0, main: !!ui.main, min: Math.min(60, Math.max(1, Math.round(ui.secs / 60))) }); if (puedeAnuncio(S, today())) preparar(plug("AdMob")); go("after"); },
+  async fin() { const A = puedeAnuncio(S, today()) && plug("AdMob"); go("hoy"); if (A && await mostrar(A)) { S.adDay = today(); save(); } },
   q(q, n) { ui[q] = +n; if (ui.easy && ui.use) { S.rate.push({ d: today(), easy: ui.easy, use: ui.use }); save(); ui.rated = 1; } draw(1); },
   bd(i) { const q = S.board || [0, 12]; q[i]++; S.board = q; save(); draw(1); },
   shareweek() { share(week().map(d => { const a = E.BY[d.main], x = txt(a); return `${dayName(d.d)}: ${a.icon} ${x[0]}\n1) ${x[2]}\n2) ${x[3]}\n3) ${x[4]}`; }).join("\n\n")); }, sharerep() { share(report()); },
