@@ -1,5 +1,5 @@
 name: cartas-android
-# Prueba "¿Qué carta sos?", arma el APK de prueba y lo usa en un emulador.
+# Prueba "¡Te caché!", arma el APK de prueba y lo usa en un emulador.
 on:
   push:
     branches: ["claude/project-thread-4mqis5"]

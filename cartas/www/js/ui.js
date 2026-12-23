@@ -1,325 +1,312 @@
 // Textos de la interfaz. El español se escribe con "vos"; trato.js lo pasa a "tú".
 const es = `
-ronda Otra ronda
-otro Otro: {t}
-quien ¿Quién lo dijo?
-quiensub El reto de hoy: 5 frases
-quienya Hoy sacaste {k} de 5
-wquien ¿Quién lo dijo? {k}/5\\n{m}
-sigues ¿Seguís siendo {c}?
-antes1 Antes te salió {c}.
-igual1 Seguís siendo {c}.
-app ¿Qué carta sos?
+app ¡Te caché!
 tests Tests
-mazo Mi mazo
-hoy La carta de hoy
-manana Mañana sale otra carta
+yo Todos mis yo
+lengua Español
+otros Más
+siguiente Otro test
+nuevo Nuevo hoy
+manabre Mañana se abre otro.
+manana Mañana hay otra pregunta.
+hechos Ya te cachamos en
 mandar Mandar por WhatsApp
 imagen Compartir la imagen
-seguir Seguir
-manabre Mañana se abren {n} más
-hechos Ya los hiciste
-atras Volver
-ver Ver mi resultado
-marcadas {n} de 12
-porque Se nota porque dijiste
-bien Lo bueno
-ojo Ojo con esto
-casi Te faltó un pelo para ser
 denuevo Hacerlo otra vez
+atras Volver
+seguir Volver al inicio
+ver Ver mi resultado
+marcadas {n} de 12
+espera1 Revisando tus mentiras
+espera2 Preguntándole a tu mamá
+espera3 Ya no hay duda
+prueba Las pruebas
+bien Tu media naranja
+mal No los sienten juntos
+gente ¿A quién conocés así?
+gentesub Tocá uno y mandáselo.
+eres Decirle que es así
+sigues ¿Todavía sos "{c}"?
+antes1 Antes te salió "{c}". Algo pasó.
+igual1 Otra vez. Esto ya es oficial.
+juego ¿De quién hablan?
+juegosub Cinco cachadas. Adiviná de quién son.
+juegoya Hoy sacaste {k} de 5
+ronda Otra ronda
+wjuego ¿De quién hablan? {k}/5\\n{m}
 nombre Tu nombre
 nombre2 El otro nombre
 abrir A ver qué sale
 firma Tu nombre, para que sepan quién lo manda
-antes La última vez dijiste lo mismo.
-antesno La última vez dijiste lo contrario. ¿Qué cambió?
+antes La última vez dijiste lo mismo. Al menos sos constante.
+antesno La última vez dijiste lo contrario. ¿Cuándo mentiste?
 racha {n} días seguidos
 racha1 1 día
 tapado Ayer no viniste. Un comodín guardó tu racha.
 gano Ganaste un comodín: te cuida la racha si un día no venís.
-retrato Tu retrato
-retfalta Contestá {n} cartas más y sale tu retrato.
-semana Esta semana: más {x}.
-falta Sale su día, o en un test
-salio La sacaste el {f}
-dijiste Dijiste: {x}
+yosub Esto sos, según {n} de los 12 tests.
+yonada Hacé un test y aquí aparece tu primer yo.
+wyo Me cacharon {n} de 12 veces. Soy:
 alguien Alguien que te conoce
-es {n} es
-yvos ¿Y vos? Hacelo y mirá si combinan.
+es {n} ya cayó
+yvos ¿Y vos? Son siete preguntas. Al final te decimos si se aguantan.
 empezar Empezar
-juntos {a} y {b}
 vos Vos
 mandarle Mandárselo a {n}
 hacer Hacer este test
+p_igual Son iguales. Pobres los demás.
+p_otro Se aguantan. Con comida de por medio.
+p_amor Hechos el uno para el otro
+p_caos No los sienten juntos
+p_i Dos gotas de agua
+p_o Podría ser peor
 conoce ¿Quién te conoce mejor?
-conocesub Contestá 5 preguntas y que adivinen.
-listo ¡Listo! Ahora mandáselo a tu gente
-listosub Cada quien adivina qué contestaste.
+conocesub Contestá cinco y que adivinen.
+listo Ahora sí, a ver quién te conoce
+listosub Cada quien adivina qué contestaste. El que saque cero, paga.
 adivina ¿Cuánto conocés a {n}?
-adivinasub 5 preguntas. Elegí lo que diría.
-diria {n} diría...
+adivinasub Son cinco. Elegí lo que diría.
+diria {n} diría:
 acerto {k} de 5
 ac0 ¿Seguro que se conocen?
 ac1 Se han visto. De lejos.
-ac2 Se conocen bastante bien.
-ac3 Le leés la mente.
+ac2 Se conocen bastante. Demasiado.
+ac3 Le leés la mente. Qué miedo.
+j0 Vos en la reunión solo comés, ¿verdad?
+j1 Oís el chisme, pero no el nombre.
+j2 Nada se te escapa. Casi.
+j3 Trabajás en el registro civil.
+mandarc Mandar
+ir A ver, cachame
 real Dijo: {x}
 ahora Ahora que te adivinen a vos
 ajustes Ajustes
 idioma Idioma
 trato Cómo te hablamos
-avisar Avisarme de la carta de hoy
+avisar Avisarme de la pregunta de hoy
 noavisar No avisarme
 hora A las {h}
+hoy La pregunta de hoy
 borrar Borrar todo lo mío
 borrarsi Tocá otra vez para borrar
 privado Tus respuestas se quedan en este teléfono. Los enlaces que mandás llevan tu nombre y tu resultado.
-juego Es solo para divertirse. No es una evaluación psicológica.
+risa Es para reírse. No es una evaluación psicológica.
+creditos Dibujos: Open Peeps, de Pablo Stanley (CC0). Letras: Sansita, Albert Sans y Black Han Sans (OFL). Trazos: Rough Notation (MIT).
 azar Sale al azar según el nombre. El mismo nombre da siempre lo mismo.
-wres Me salió {c} en "{t}". {f} ¿Y a vos?
-wtab Saqué {k} de 12 en "{t}": {c}. ¿Y vos?
-wazar {t}
-wdia La carta de hoy es {c}. {q}\\nYo dije: {x}. ¿Y vos?
-wpar {a} y {b} en "{t}": {c} con {d}. {x}
-wquiz ¿Cuánto me conocés? Son 5 preguntas y te digo cuántas acertás.
+wres Me cacharon. Soy "{c}".\\n{x}\\n¿Y vos qué sos?
+wtab {t} Saqué {k} de 12: {c}. ¿Y vos?
+wdia {q}\\nYo dije: {x}. ¿Y vos?
+wpar {a} es "{c}" y {b} es "{d}". {x}
+weres Vos sos "{c}". No lo niegues:\\n{x}\\nComprobalo:
+wquiz ¿Cuánto me conocés? Son cinco preguntas. El que saque cero, paga.
 wacerto Acerté {k} de 5 sobre {n}. ¿Y vos?
-wretrato Mi retrato: {x}
 errorenlace Ese enlace no abre nada. Pero aquí hay de sobra:
-gente gente
-cueva mi cueva
-corazon corazón
-cabeza cabeza
-plan plan
-improvisa improvisar
-directo ir directo
-suave ir con tacto
-rA0 Escuchás primero al corazón.
-rA1 Corazón y cabeza se turnan.
-rA2 Pensás antes de sentir.
-rB0 La gente te da energía.
-rB1 Te gusta la gente, con hora de salida.
-rB2 Tu cueva te recarga.
-rC0 Dormís mejor con un plan.
-rC1 Planeás lo justo.
-rC2 Lo mejor te pasa sin plan.
-rD0 Decís las cosas de frente.
-rD1 Escogés cuándo hablar claro.
-rD2 Envolvés la verdad con cuidado.
 `;
 const en = `
-ronda Another round
-otro Next: {t}
-quien Who said it?
-quiensub Today's challenge: 5 lines
-quienya You got {k} out of 5 today
-wquien Who said it? {k}/5\\n{m}
-sigues Are you still {c}?
-antes1 Last time you were {c}.
-igual1 You're still {c}.
-app Which Card Are You?
+app Caught You!
 tests Tests
-mazo My deck
-hoy Today's card
-manana A new card comes tomorrow
+yo All my selves
+lengua English
+otros More
+siguiente Another test
+nuevo New today
+manabre Another one opens tomorrow.
+manana There's a new question tomorrow.
+hechos We already caught you at
 mandar Send on WhatsApp
 imagen Share the picture
-seguir Continue
-manabre {n} more open tomorrow
-hechos Already done
+denuevo Take it again
 atras Back
+seguir Back to start
 ver See my result
-marcadas {n} of 12
-porque It shows, because you said
-bien The good part
-ojo Watch out
-casi You were a hair away from
-denuevo Do it again
+marcadas {n} of 12
+espera1 Checking your lies
+espera2 Asking your mom
+espera3 There's no doubt
+prueba The evidence
+bien Your perfect match
+mal Do not seat together
+gente Who do you know like this?
+gentesub Tap one and send it to them.
+eres Tell them that's them
+sigues Are you still "{c}"?
+antes1 Last time you got "{c}". Something happened.
+igual1 Again. It's official now.
+juego Who are they talking about?
+juegosub Five clues. Guess who it is.
+juegoya You got {k} out of 5 today
+ronda Another round
+wjuego Who are they talking about? {k}/5\\n{m}
 nombre Your name
 nombre2 The other name
 abrir Let's see
 firma Your name, so they know who sent it
-antes You said the same last time.
-antesno You said the opposite last time. What changed?
+antes You said the same last time. At least you're consistent.
+antesno You said the opposite last time. So when did you lie?
 racha {n} days in a row
 racha1 1 day
 tapado You missed yesterday. A wildcard saved your streak.
 gano You earned a wildcard: it saves your streak if you miss a day.
-retrato Your portrait
-retfalta Answer {n} more cards to see your portrait.
-semana This week: more {x}.
-falta Comes on its day, or in a test
-salio You got it on {f}
-dijiste You said: {x}
+yosub This is you, according to {n} of the 12 tests.
+yonada Take a test and your first self shows up here.
+wyo They caught me {n} out of 12 times. I am:
 alguien Someone who knows you
-es {n} is
-yvos And you? Take it and see if you match.
+es {n} got caught
+yvos And you? It's seven questions. Then we'll tell you if you two can stand each other.
 empezar Start
-juntos {a} and {b}
 vos You
 mandarle Send it to {n}
 hacer Take this test
+p_igual You're the same. Poor everyone else.
+p_otro You two get along. As long as there's food.
+p_amor Made for each other
+p_caos Do not seat together
+p_i Two of a kind
+p_o Could be worse
 conoce Who knows you best?
-conocesub Answer 5 questions and let them guess.
-listo Done! Now send it to your people
-listosub Everyone guesses what you answered.
+conocesub Answer five and let them guess.
+listo Now let's see who knows you
+listosub Everyone guesses what you answered. Whoever gets zero, pays.
 adivina How well do you know {n}?
-adivinasub 5 questions. Pick what they'd say.
-diria {n} would say...
+adivinasub Five questions. Pick what they'd say.
+diria {n} would say:
 acerto {k} out of 5
 ac0 Are you sure you've met?
 ac1 You've met. From a distance.
-ac2 You know each other pretty well.
-ac3 You read minds.
+ac2 You know them well. Too well.
+ac3 You read their mind. Scary.
+j0 You only come for the food, don't you?
+j1 You hear the gossip but miss the name.
+j2 Nothing gets past you. Almost.
+j3 You should be a detective. Or an aunt.
+mandarc Send
+ir Go on, catch me
 real They said: {x}
 ahora Now let them guess you
 ajustes Settings
 idioma Language
 trato How we talk to you
-avisar Remind me about today's card
+avisar Remind me about today's question
 noavisar Don't remind me
 hora At {h}
+hoy Today's question
 borrar Delete all my data
 borrarsi Tap again to delete
 privado Your answers stay on this phone. Links you send carry your name and your result.
-juego Just for fun. This is not a psychological assessment.
+risa Just for laughs. This is not a psychological assessment.
+creditos Drawings: Open Peeps by Pablo Stanley (CC0). Type: Sansita, Albert Sans and Black Han Sans (OFL). Strokes: Rough Notation (MIT).
 azar Picked at random from the name. The same name always gives the same result.
-wres I got {c} in "{t}". {f} What about you?
-wtab I scored {k} out of 12 in "{t}": {c}. And you?
-wazar {t}
-wdia Today's card is {c}. {q}\\nI said: {x}. And you?
-wpar {a} and {b} in "{t}": {c} with {d}. {x}
-wquiz How well do you know me? 5 questions, and it tells you how many you got.
+wres They caught me. I'm "{c}".\\n{x}\\nWhat are you?
+wtab {t} I got {k} out of 12: {c}. And you?
+wdia {q}\\nI said: {x}. And you?
+wpar {a} is "{c}" and {b} is "{d}". {x}
+weres You are "{c}". Don't deny it:\\n{x}\\nSee for yourself:
+wquiz How well do you know me? Five questions. Whoever gets zero, pays.
 wacerto I got {k} out of 5 about {n}. And you?
-wretrato My portrait: {x}
 errorenlace That link doesn't open anything. But there's plenty here:
-gente people
-cueva my cave
-corazon heart
-cabeza head
-plan planning
-improvisa improvising
-directo straight talk
-suave tact
-rA0 You listen to your heart first.
-rA1 Heart and head take turns.
-rA2 You think before you feel.
-rB0 People give you energy.
-rB1 You like people, with an exit time.
-rB2 Your cave recharges you.
-rC0 You sleep better with a plan.
-rC1 You plan just enough.
-rC2 Your best moments have no plan.
-rD0 You say things straight.
-rD1 You choose when to be blunt.
-rD2 You wrap the truth with care.
 `;
 const ko = `
-ronda 한 판 더
-otro 다음: {t}
-quien 누가 한 말일까?
-quiensub 오늘의 도전, 5문제
-quienya 오늘 5개 중 {k}개 맞혔어요
-wquien 누가 한 말일까? {k}/5\\n{m}
-sigues 아직도 {c}일까요?
-antes1 지난번 카드는 {c}.
-igual1 여전히 {c}.
-app 나는 어떤 카드?
+app 딱 걸렸네
 tests 테스트
-mazo 내 카드
-hoy 오늘의 카드
-manana 내일 새 카드가 나와요
+yo 내 안의 나들
+lengua 한국어
+otros 더 보기
+siguiente 다음 테스트
+nuevo 오늘 새로 나옴
+manabre 내일 하나 더 열려요.
+manana 내일 새 질문이 와요.
+hechos 이미 걸린 테스트
 mandar WhatsApp으로 보내기
-imagen 이미지 공유하기
-seguir 계속하기
-manabre 내일 {n}개 더 열려요
-hechos 이미 한 테스트
+imagen 이미지로 공유하기
+denuevo 다시 하기
 atras 뒤로
+seguir 처음으로
 ver 결과 보기
 marcadas 12개 중 {n}개
-porque 이렇게 답했으니까요
-bien 좋은 점
-ojo 조심할 점
-casi 한 끗 차이로 놓친 카드
-denuevo 다시 하기
+espera1 거짓말 확인 중
+espera2 엄마한테 물어보는 중
+espera3 확실해졌다
+prueba 증거
+bien 환상의 짝꿍
+mal 같이 앉히지 마세요
+gente 누가 생각나?
+gentesub 하나 골라서 본인에게 보내세요.
+eres 너 이거라고 보내기
+sigues 아직도 "{c}"?
+antes1 지난번엔 "{c}"였는데. 무슨 일 있었지?
+igual1 또 나왔다. 이제 공식이야.
+juego 누구 얘기게?
+juegosub 증거 다섯 개. 누군지 맞혀 봐.
+juegoya 오늘 5개 중 {k}개 맞힘
+ronda 한 판 더
+wjuego 누구 얘기게? {k}/5\\n{m}
 nombre 내 이름
 nombre2 상대 이름
 abrir 결과 보기
 firma 보내는 사람 이름
-antes 지난번에도 같은 답이었어요.
-antesno 지난번엔 반대로 답했어요. 뭐가 달라졌을까요?
+antes 지난번에도 같은 답이었어. 한결같네.
+antesno 지난번엔 반대로 답했는데. 언제가 거짓말이야?
 racha {n}일 연속
 racha1 1일째
 tapado 어제는 안 왔지만 조커가 연속 기록을 지켰어요.
 gano 조커를 얻었어요. 하루 빠져도 연속 기록을 지켜 줘요.
-retrato 나의 초상
-retfalta 카드 {n}장만 더 답하면 초상이 나와요.
-semana 이번 주에는 {x} 쪽이 늘었어요.
-falta 그날이 오거나 테스트에서 나와요
-salio {f}에 얻었어요
-dijiste 내 답: {x}
-alguien 나를 아는 누군가
-es {n}의 카드
-yvos 나는? 해 보고 둘이 맞는지 확인해요.
+yosub 테스트 12개 중 {n}개가 말하는 나.
+yonada 테스트를 하나 하면 첫 번째 내가 여기 나와요.
+wyo 12번 중 {n}번 걸렸어. 나는:
+alguien 너를 아는 누군가
+es {n}, 이미 걸렸다
+yvos 너는? 일곱 문제야. 끝나면 둘이 잘 맞는지도 알려 줄게.
 empezar 시작하기
-juntos {a} + {b}
 vos 나
 mandarle {n}에게 보내기
 hacer 이 테스트 하기
+p_igual 둘이 똑같다. 주변 사람들만 고생이다.
+p_otro 그럭저럭 맞는다. 먹을 게 있다면.
+p_amor 환상의 짝꿍
+p_caos 같이 앉히지 마세요
+p_i 판박이
+p_o 이만하면 됐지
 conoce 나를 제일 잘 아는 사람은?
-conocesub 5문제에 답하고 맞혀 보게 해요.
-listo 완성! 이제 친구들에게 보내요
-listosub 내가 뭐라고 답했는지 맞히는 거예요.
-adivina {n}, 얼마나 잘 알아요?
-adivinasub 5문제. 그 사람이 고를 답을 골라요.
+conocesub 다섯 문제 답하고 맞혀 보게 하기.
+listo 이제 누가 날 아는지 보자
+listosub 내가 뭐라고 답했는지 맞히는 거야. 0점이면 밥 사기.
+adivina {n}, 얼마나 잘 알아?
+adivinasub 다섯 문제. 걔가 고를 답을 골라.
 diria {n}의 답은?
 acerto 5개 중 {k}개
-ac0 아는 사이 맞죠?
-ac1 멀리서 본 사이네요.
-ac2 꽤 잘 아는 사이예요.
-ac3 마음을 읽는군요.
+ac0 아는 사이 맞아?
+ac1 본 적은 있네. 멀리서.
+ac2 꽤 잘 아네. 너무 잘 알아.
+ac3 마음을 읽었어. 무섭다.
+j0 모임 가면 밥만 먹고 오지?
+j1 소문은 들었는데 이름을 놓쳤네.
+j2 거의 다 꿰고 있네. 거의.
+j3 동네 소식통이 여기 있었네.
+mandarc 보내기
+ir 어디 한번 잡아 봐
 real 실제 답: {x}
 ahora 이번엔 나를 맞혀 보게 하기
 ajustes 설정
 idioma 언어
 trato 말투
-avisar 오늘의 카드 알림 받기
+avisar 오늘의 질문 알림 받기
 noavisar 알림 끄기
 hora {h}에
+hoy 오늘의 질문
 borrar 내 기록 모두 지우기
 borrarsi 한 번 더 누르면 지워져요
 privado 답은 이 폰에만 저장돼요. 보내는 링크에는 내 이름과 결과가 들어가요.
-juego 재미로 하는 테스트예요. 심리 검사가 아니에요.
+risa 웃자고 하는 테스트예요. 심리 검사가 아니에요.
+creditos 그림: Open Peeps, Pablo Stanley (CC0). 글꼴: Sansita, Albert Sans, Black Han Sans (OFL). 손그림 선: Rough Notation (MIT).
 azar 이름에 따라 무작위로 나와요. 같은 이름이면 늘 같은 결과예요.
-wres "{t}" 내 결과는 {c}! {f} 너는?
-wtab "{t}" 12개 중 {k}개: {c}. 너는?
-wazar {t}
-wdia 오늘의 카드는 {c}. {q}\\n나는 "{x}". 너는?
-wpar "{t}" {a} + {b}: {c} 그리고 {d}. {x}
-wquiz 나를 얼마나 알아? 5문제야. 몇 개 맞혔는지 바로 나와.
+wres 나 딱 걸렸어. "{c}"래.\\n{x}\\n너는 뭐 나와?
+wtab {t} 12개 중 {k}개: {c}. 너는?
+wdia {q}\\n나는 "{x}". 너는?
+wpar {a}: "{c}", {b}: "{d}". {x}
+weres 너 이거잖아. "{c}"\\n{x}\\n아니면 직접 해 봐:
+wquiz 나를 얼마나 알아? 다섯 문제야. 0점이면 밥 사기.
 wacerto {n} 문제 5개 중 {k}개 맞혔어. 너는?
-wretrato 나의 초상: {x}
 errorenlace 열 수 없는 링크예요. 대신 여기 많이 있어요.
-gente 사람들
-cueva 혼자만의 동굴
-corazon 마음
-cabeza 머리
-plan 계획
-improvisa 즉흥
-directo 직진
-suave 배려하는 말
-rA0 마음의 소리를 먼저 들어요.
-rA1 마음과 머리가 번갈아 나서요.
-rA2 느끼기 전에 생각해요.
-rB0 사람들에게서 힘을 얻어요.
-rB1 사람은 좋지만 갈 시간은 정해 둬요.
-rB2 나만의 동굴에서 충전돼요.
-rC0 계획이 있어야 잠이 와요.
-rC1 딱 필요한 만큼만 계획해요.
-rC2 제일 좋은 일은 계획 없이 와요.
-rD0 할 말은 똑바로 해요.
-rD1 솔직할 때를 골라서 말해요.
-rD2 진실을 조심히 포장해서 건네요.
 `;
 export const crudos = { es, en, ko };
 export function textos(idioma, f = x => x) { return Object.fromEntries(f(crudos[idioma]).trim().split('\n').map(l => { const i = l.indexOf(' '); return [l.slice(0, i), l.slice(i + 1).replace(/\\n/g, '\n')]; })); }
-export const EJE = { A: ['corazon', 'cabeza'], B: ['gente', 'cueva'], C: ['plan', 'improvisa'], D: ['directo', 'suave'] };

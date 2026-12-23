@@ -1,555 +1,531 @@
-// Los 12 tests. Cada pregunta tiene 4 opciones, siempre en este orden: ++ +- -+ -- según los dos ejes del test.
-// Ejes: A corazón/cabeza · B gente/cueva · C plan/improvisa · D directo/suave.
+// Los 12 tests. Cada opción empieza con la letra del resultado al que suma.
+// R letra | nombre | lo que dice | tres cachadas | + con quién combina, por qué | - con quién no, por qué
 export default `
-## grupo B D
-T ¿Qué sos en el grupo del chat? | Todo grupo tiene uno que grita, uno que calma y uno que solo lee.
-Q Escriben: "¿Quién se apunta el sábado?"
-- ¡Yo! Y los que no contesten, también van
-- ¡Qué alegre! Mando tres stickers y animo a los demás
-- "No puedo." Y ya, sin novela
-- Lo leo, lo pienso y se me olvida contestar
-Q Hay 148 mensajes sin leer.
-- Los leo todos y contesto uno por uno
-- Pregunto "¿de qué me perdí?" con un corazón
-- Voy al final y pregunto en qué quedaron
-- Marco como leído y sigo con mi vida
-Q Alguien cuenta una versión que no es cierta.
-- La corrijo ahí mismo, frente a todos
-- Hago un chiste para que nadie se sienta mal
-- Escribo una sola línea: "Eso no fue así"
-- Me río en mi casa y no digo nada
-Q Te mandan un audio de siete minutos.
-- Contesto con otro igual de largo, y con opiniones
-- Lo escucho completo y mando muchos "jajaja"
-- "Resumímelo, por favor"
-- Queda ahí, esperando un mejor momento
-Q Es cumpleaños de alguien del grupo.
-- Pongo el primer mensaje y regaño a quien no felicite
-- Busco la foto más linda y escribo algo largo
-- "Feliz cumpleaños." Con punto
-- Felicito por privado, o al día siguiente
-Q Dos personas se están peleando en el grupo.
-- Me meto y digo quién tiene la razón
-- Cambio de tema con una foto de comida
-- "Arréglenlo en privado"
-- Silencio el grupo ocho horas
-Q Si salieras del grupo sin avisar...
-- Se nota en cinco minutos: yo hago la bulla
-- Me escriben para ver si estoy bien
-- Dirían "por lo menos hablaba claro"
-- Se darían cuenta en unos tres meses
-R El grupo despierta cuando {n} escribe | Tu mensaje se oye aunque el teléfono esté en silencio. Convocás, opinás y empujás a los indecisos. | Sin vos, los planes se quedan en "ahí vemos". | Si alguien no contesta, capaz va parado en la camioneta.
-R Donde llega {n}, llega la fiesta | Repartís stickers, corazones y ánimo. Cuando la plática se pone fea, soltás algo que hace reír a todos. | La gente se siente bienvenida con vos. | El día que no mandás stickers, nadie sabe si preguntar.
-R {n} corta la novela en dos palabras | Escribís poco y cada palabra cae con peso. No adornás ni das vueltas. | Con vos todos saben a qué atenerse. | Un "ok" tuyo puede quitarle el sueño a alguien. Un emoji ayuda.
-R {n} lo vio todo y no dijo nada | Leés, te reís y desaparecés. Sabés más del grupo que quien lo creó. | Nunca echás leña al fuego. | Tus amigos creen que tenés el teléfono apagado desde marzo. Mandá aunque sea un pulgar.
-P Hablan el mismo idioma en el chat: pueden tener un grupo de dos y entenderse perfecto.
-P Los dos tienen la misma energía, pero uno suelta la verdad y el otro la envuelve para regalo.
-P Dicen las cosas del mismo modo, pero uno vive en el chat y el otro pasa de visita.
-P Uno grita y el otro lee en silencio. Por eso funciona: siempre hay quien hable y quien escuche.
+## tarde
+T ¿Qué tan cierto es tu "ya voy"? | Sabemos que no te has bañado.
+Q La reunión es a las 3. Son las 3 en punto y vos estás...
+- a Buscando la toalla
+- b Afuera desde las 2:40, esperando que no sea raro tocar
+- c En la sala, diciendo que hay un tráfico horrible
+- f Durmiendo, con el teléfono en silencio
+Q Te escriben: "¿Por dónde venís?"
+- a "Ya voy llegando." Falta bañarme
+- c Mando foto del tráfico. Es de la semana pasada
+- d "Pasé comprando algo, ¿qué les llevo?"
+- f Lo leo y dejo que decida el destino
+Q Tu excusa de confianza:
+- c El tráfico. Aunque sea domingo a las siete
+- d Me encontré a alguien y se puso a platicar
+- e Es que tengo otro compromiso después
+- f "⟨Fijate⟩ que..."
+Q Por fin llegás. Lo primero que hacés:
+- a Me río fuerte para que no vean el pelo mojado
+- b Ayudo a poner las sillas, porque no hay nadie
+- d Reparto pan para que nadie pregunte la hora
+- e Saludo a todos y busco la salida
+Q Te dicen "a las 10". Vos entendés:
+- a A las 10 salgo de mi casa
+- b 9:45
+- e Paso de 10:50 a 11:10
+- f Tal vez
+Q ¿Qué dice tu gente mientras te espera?
+- a "Por eso le dijimos que era a la una"
+- b "Pobre, lleva una hora ahí sentado"
+- c "Ahorita manda la foto del tráfico"
+- d "Seguro se quedó platicando en la tienda"
+Q La mejor parte de un plan:
+- b Que empiece a la hora
+- d Todo lo que pasó en el camino
+- e Cuando ya me voy a mi casa
+- f Cuando lo cancelan
+R a | Ya Voy Saliendo | Estoy a dos cuadras. | Lo escribiste desde la regadera. | A vos te citan una hora antes y nadie te lo ha dicho. | Tus cinco minutos ya fueron a la universidad. | + d | Llegan tarde los dos, pero llegan con pan. | - b | Uno lleva una hora sentado. El otro lleva una hora en toalla.
+R b | Llegué Antes Que La Dueña | No se preocupen, yo espero. | Has visto a la anfitriona en pijama. | Das dos vueltas a la manzana para no llegar tan temprano. | Ya pusiste más sillas ajenas que propias. | + e | Uno abre la fiesta y el otro la cierra en su mente. | - a | "Ya voy saliendo" te sube la presión.
+R c | Víctima Del Tráfico | No se imaginan cómo está esto. | Culpaste al tráfico un domingo a las siete de la mañana. | Vivís a cuatro cuadras. | Tenés una foto de carros parados que usás desde marzo. | + f | Uno inventa la excusa y el otro la estrena. | - d | Pasó por la misma calle y dice que estaba vacía.
+R d | Pasé Por Un Pan | ¿A que no saben a quién me encontré? | Saliste a tiempo. El problema fue el camino. | Conocés la vida de la señora de la tienda, y ella la tuya. | Te perdonan porque traés algo. Lo sabés y lo usás. | + a | Nadie reclama la hora con la boca llena. | - e | Vos vas llegando y él ya se va.
+R e | Solo Paso Un Ratito | Yo ya casi me voy. | Saludaste con las llaves en la mano. | Tu "otro compromiso" es tu cama. | Dejaste el carro viendo hacia la salida. | + b | Llega temprano y te guarda la silla junto a la puerta. | - d | Te agarra en la puerta y te cuenta todo.
+R f | Fijate Que No Pude | ⟨Fijate⟩ que se me complicó. | Dijiste que sí sabiendo que no. | Cancelaron ellos primero y sentiste paz. | Todavía te guardan plato por costumbre. | + c | Tienen excusas para todo el año. | - b | Te está esperando desde las dos. Sigue ahí.
 
-## enojo A D
-T ¿Cómo te enojás? | Hay quien explota, quien hierve tapado y quien dice "todo bien".
-Q Alguien llega una hora tarde.
-- Se lo digo con toda la cara: me dolió la espera
-- Digo "no te preocupés", pero me duele por dentro
-- "Quedamos a las tres. Son las cuatro."
-- La próxima vez lo cito una hora antes, y no se entera
-Q ¿Cómo se nota tu enojo?
-- Se oye hasta en la casa de al lado
-- En los ojos: se me ponen llorosos
-- Hablo más despacio y más claro
-- No se nota. Ese es el problema
-Q Te contestan "ajá" a algo importante para vos.
-- "¿Ajá? ¿Eso es todo lo que vas a decir?"
-- Me callo y lo repaso toda la noche
-- "Necesito una respuesta de verdad"
-- Tomo nota: a esa persona ya no le cuento
-Q Después de una pelea...
-- A los diez minutos ya estoy abrazando
-- Espero que se den cuenta y me busquen
-- Propongo cómo evitar que pase otra vez
-- Sigo normal, aunque algo se enfrió
-Q Alguien se cuela en la fila.
-- "¡Oiga, aquí todos llevamos rato!"
-- Me hierve la sangre, pero no digo nada
-- "La fila empieza allá", y señalo
-- Pienso que no vale mi energía
-Q Lo que más te cuesta al enojarte es...
-- Bajar la voz
-- Decir que estoy así
-- Decirlo con cariño
-- Aceptar que sí me importó
-Q Tu mejor amigo te diría:
-- "Respirá antes de mandar ese mensaje"
-- "¿Por qué no me dijiste que te molestó?"
-- "Tenías razón, pero sonó feo"
-- "Con vos nunca se sabe"
-R {n} hace erupción y luego sale el sol | Sentís fuerte y lo decís fuerte. La lava sale, quema un rato y a la media hora ya estás ofreciendo comida. | A la hora de la cena ya se te olvidó. | A los demás les dura un poquito más. Preguntales al otro día.
-R {n} hierve con la tapa puesta | Por fuera, "no pasa nada". Por dentro, todo burbujea. Esperás que alguien note el vapor. | Cuidás a los demás hasta cuando te lastiman. | Un día la tapa va a salir volando por un vaso mal lavado.
-R {n} corta sin subir la voz | Decís qué pasó, qué falta y para cuándo. En esa cocina ya nadie respira. | Resolvés en cinco minutos lo que a otros les toma un mes. | Podés tener la razón y aun así llevar pan.
-R {n} dice "todo bien" y baja la temperatura | Contestás "claro, no te preocupés" y hasta el café se enfría. | Nunca decís algo de lo que te arrepintás. | Hay gente que todavía no sabe qué te hizo.
-P Se enojan igual. Se entienden rápido, o se arma en grande: no hay punto medio.
-P Los dos sienten el enojo en el mismo lugar, pero uno lo saca y el otro lo esconde. Pregunten más.
-P Los dos lo dicen del mismo modo, pero uno pelea con el corazón y el otro con argumentos.
-P Fuego y hielo. Uno necesita hablarlo ya y el otro necesita un rato. Pónganse de acuerdo en cuánto rato.
+## familia
+T ¿Qué sos en el grupo de la familia? | El de WhatsApp. Sí, el que tenés silenciado.
+Q Son las 5:40 de la mañana. En el grupo vos...
+- a Ya mandé una flor con brillitos
+- b Lo voy a leer a las tres de la tarde
+- c Reenvío algo sobre el limón en ayunas
+- d Grabo un audio. Se oye el gallo
+Q Una prima subió una foto con alguien nuevo.
+- e "¿Y ese quién es?" Lo escribo en el grupo
+- b Hago captura. No escribo nada
+- a "Bendiciones, qué linda pareja"
+- d Audio: "Mija, contanos..." Dura siete minutos
+Q Es cumpleaños de la abuela.
+- a Pastel animado, con música y con su foto
+- f Son 50 por cabeza. Ya mandé el número de cuenta
+- b "Felicidades." Lo copié del de arriba
+- e Cuento cuántos años cumple de verdad
+Q Dicen que mañana va a temblar.
+- c Lo mandé yo. Me lo pasó alguien que sabe
+- d Audio contando el terremoto del 76
+- f Hago la lista de quién lleva agua
+- b Pienso: "¿Quién inventó este grupo?"
+Q Alguien se salió del grupo.
+- e Ya sé por qué. Pregúntenme por privado
+- a Mando manitas de oración
+- f Todavía debía lo del Día de la Madre
+- c Mando una cadena sobre la unión familiar
+Q Tu último mensaje fue:
+- c "Reenviado muchas veces"
+- d Un audio, y otro para explicar el audio
+- e "Yo no quería decir nada, pero..."
+- f "Solo faltan tres de pagar. Ellos saben quiénes son"
+Q Te hacen administrador. Tu primera regla:
+- a Todos saludan en la mañana
+- c Compartan esto con diez personas
+- e Aquí se cuenta todo
+- f El que no paga, no come tamal
+R a | Flor Con Brillitos | Buenos días, grupo. Dios los bendiga. | Tenés tres mil imágenes de rosas en el teléfono. | Saludás a las 5:40 y te ofende que nadie conteste. | Una vez le mandaste una Virgen al técnico del cable. | + c | Entre los dos llenan el teléfono de la abuela. | - b | Mandaste 214 saludos. Contestó uno, en marzo.
+R b | Leído A Las 3:12 | ... | Tu mamá te pregunta en persona si estás en el grupo. | Lo tenés silenciado hasta el año 2090. | Te enteraste de una boda por la foto del pastel. | + e | Uno cuenta todo y el otro no contradice. | - d | Tenés 46 audios pendientes. Son todos suyos.
+R c | Reenviado Muchas Veces | Se los paso por si acaso. | Curaste la gripe, el azúcar y el mal de ojo con limón. | Le creés más a una cadena que al doctor. | Lo mandaste sin leerlo. Terminaba diciendo que era broma. | + a | Una flor, una cadena, una flor. Así todo el día. | - f | Pide comprobante de todo.
+R d | Audio De Siete Minutos | Bueno, les cuento rapidito. | A la mitad saludás a alguien que pasó. | El dato importante está en el minuto seis. | Mandás otro audio para corregir el primero. | + e | Necesitaba siete minutos de material. Se los diste. | - b | Lo puso a doble velocidad. Y tampoco.
+R e | Yo No Quería Decir Nada | Pero ya que preguntan... | Nadie preguntó. | Sabés del embarazo antes que el papá. | Tenés otro grupo, igual, pero sin tu cuñada. | + d | Uno trae la noticia y el otro la narra. | - c | Le ganó la primicia con una noticia falsa.
+R f | Faltan Tres De Pagar | Ellos saben quiénes son. | Ponés la mitad del regalo y el doble de coraje. | Tenés una lista. Tiene colores. | Todavía te deben los globos del 2022. | + a | Bendice a los que pagan. Vos te encargás de los otros. | - b | Leyó el número de cuenta y se desmayó.
 
-## amor A C
-T ¿Cómo te enamorás? | De golpe, con lupa, con anillo imaginario o solo algunas noches.
-Q Conocés a alguien que te encanta. Esa noche...
-- Ya pensé cómo se llamarían nuestros perros
-- Le escribo a las dos de la mañana, sin pensarlo
-- Reviso si tenemos amigos en común
-- Duermo como si nada: si es, será
-Q La primera cita ideal:
-- Algo especial que preparé desde el lunes
-- Caminar sin rumbo hasta que nos corran
-- Un café de una hora, para ver si hay plática
-- Lo que salga, y si no sale, también
-Q Tarda en contestarte.
-- Le doy un día y le escribo algo lindo
-- Le mando otro mensaje. Y otro
-- Analizo la hora, el tono y los puntos suspensivos
-- Ni cuenta me di
-Q ¿Qué te enamora de verdad?
-- Que me incluya en sus planes
-- Que me haga sentir cosquillas en la panza
-- Que haga lo que dice que va a hacer
-- Que no me pida explicaciones
-Q ¿Cuándo decís "me gustás"?
-- Cuando encuentro el momento perfecto
-- Cuando ya se me salió
-- Cuando tengo pruebas de que es mutuo
-- Casi nunca con palabras
-Q Tu mayor error en el amor:
-- Imaginar el final antes del principio
-- Ir a mil por hora
-- Buscarle defectos hasta encontrarlos
-- Desaparecer cuando se pone serio
-Q ¿Qué guardás de un amor pasado?
-- Una cajita con cartas y entradas de cine
-- Una canción que no puedo escuchar
-- La lección, bien apuntada
-- Un buen recuerdo y ningún número
-R {n} ya sabe de qué color será la sala | Te enamorás en serio y con futuro. En la segunda cita ya viste la casa, los perros y el pastel. | Quien está con vos sabe que va en serio. | Dejá que la otra persona alcance la película: vos vas por el final.
-R {n} se enciende y no pide permiso | Una sonrisa y ya vas volando. Escribís, corrés, aparecés con flores un martes. | Con vos nadie se aburre ni duda de lo que sentís. | Después del estallido viene el humo. Fijate qué queda cuando se aclara.
-R {n} se enamora con pruebas | Primero observás, preguntás y comparás. Cuando por fin decís que sí, es porque ya lo revisaste todo. | Elegís bien y no te venden cuentos. | Con lupa, a cualquiera se le ve un defecto. También a vos.
-R {n} aparece cuando quiere | Te gusta querer sin horario. Llegás, brillás, te vas, y nadie sabe si volvés mañana. | Dejás respirar: con vos no hay drama ni reclamos. | Quien te quiere necesita saber qué noches sí contás.
-P Se enamoran al mismo ritmo. Pueden saltarse la parte de adivinar.
-P Los dos quieren con lo mismo, pero uno ya tiene calendario y el otro ni reloj.
-P Llevan el mismo paso, pero uno siente primero y el otro pregunta primero.
-P Son el choque clásico: uno se pregunta por qué tanta prisa y el otro por qué tanta calma. Ahí hay chispa.
+## toxico
+T ¿Qué clase de tóxico sos? | Todos tenemos algo. Lo tuyo tiene nombre.
+Q Tu pareja se ríe viendo el teléfono.
+- a Ya sé con quién habla. Lo sé desde el martes
+- b "¿De qué te reís?" "De nada." "Ah."
+- c Subo una foto donde salgo mejor que nunca
+- f Yo confío. ¿A ver?
+Q Le dio "me gusta" a una foto vieja de alguien.
+- a ¿De qué año? Porque yo ya llegué al 2016
+- d Lo anoto. Un día me va a servir
+- c Subo una canción a mi estado. Con dedicatoria
+- e Le doy "me gusta" a una de mi ex
+Q "¿Estás enojado?"
+- b "No." Y cierro la gaveta con ganas
+- d "¿Enojado como el 14 de febrero de 2021?"
+- f "Yo nunca me enojo." Llevo tres días sin hablar
+- e "Ya no importa. Terminamos." Hasta las seis
+Q Pelearon. ¿Quién escribe primero?
+- b Esa persona. Va a tener que adivinar por qué
+- c Mi estado: "Hay gente que no valora"
+- e Yo, a las dos de la mañana: "¿Estás?"
+- a Nadie. Pero vi que se conectó a la 1:47
+Q Tu ex te escribe "hola".
+- e Ya le contesté. Ya hice la maleta
+- d Le mando la lista de lo que hizo mal
+- f Le cuento a mi pareja, para que vea cómo soy yo
+- c Captura, y al estado
+Q Una palabra que usás mucho:
+- a "Casualmente"
+- b "Nada"
+- d "Siempre"
+- f "Yo no soy así, pero..."
+Q Las relaciones se cuidan con:
+- a La contraseña
+- d Buena memoria
+- e Un tiempo. Y otro tiempo
+- f Gente madura, como yo
+R a | Detective De Medianoche | Casualmente vi tu última conexión. | Sabés el nombre del perro de su ex. | Llegaste hasta el 2016 sin dar un solo "me gusta". | La policía tarda meses en lo que a vos te toma una cobija y wifi. | + d | Uno consigue la prueba y el otro la archiva. | - e | Dice que ya no le habla. Vos tenés la hora exacta.
+R b | No Tengo Nada | Nada. Todo bien. | Tu "nada" tiene cuatro puntos y un anexo. | Cerraste el refri y se cayó un imán. | Querés que te pregunten otra vez. Otra. Una más. | + f | Uno no dice nada y el otro dice que no pasa nada. | - c | Vos no decís qué tenés. Ya lo leyó todo el mundo.
+R c | Indirecta En El Estado | No es para nadie. Al que le quede... | Era para una sola persona, y fue la única que no lo vio. | Elegiste la canción solo por el minuto 1:20. | Revisaste quién vio tu estado 14 veces. | + b | Uno calla y el otro publica. Entre los dos se entera todo el barrio. | - a | Ya sabe para quién era. También sabe la hora.
+R d | Eso Ya Lo Hiciste En 2019 | No es por sacar cosas viejas, pero... | Perdonaste, pero con copia y sello. | Ganás discusiones con fechas. | Se te olvidan las llaves, nunca un "ajá". | + a | Con ese equipo no hay caso sin resolver. | - e | Va por la quinta vuelta. Vos llevás la cuenta.
+R e | La Quinta Es La Vencida | Esta vez es diferente. | Tus amigos ya no preguntan. Solo suspiran. | Han terminado más veces que la luz en invierno. | Tenés ropa en dos casas desde hace tres años. | + b | Terminan sin saber por qué y vuelven igual. | - d | "Esta vez es diferente." "Es la quinta. Tengo el Excel."
+R f | Yo No Soy Tóxico | La tóxica es mi ex. Las cuatro. | Hiciste este test para mandárselo a otra persona. | Todas tus historias empiezan con "yo, tranquilo". | Llevás tres días sin hablarle, pero en paz. | + b | Aquí nadie tiene nada. Se siente hasta en la otra cuadra. | - a | Tiene capturas de lo tranquilo que sos.
 
-## quincena C B
-T ¿Qué hacés con la quincena? | Pastel, alcancía, globo o paquete: tu dinero también tiene personalidad.
-Q Cae el pago. Lo primero que hacés:
-- Aparto para la salida del viernes, con lista de invitados
-- Pago todo y guardo antes de tocar nada
-- "¡Hoy invito yo!"
-- Compro eso que llevaba días viendo en el teléfono
-Q Ves una oferta buenísima.
-- Organizo con amigos para comprar al por mayor
-- Reviso si estaba en mi lista
-- La compro y se la enseño a todos
-- La compro y la escondo
+## amor
+T ¿Por qué te va así en el amor? | No es mala suerte. Ya revisamos.
+Q Te escribe alguien que te gusta: "Hola :)"
+- a Dos puntos y paréntesis. Se quiere casar
+- b "Hola." Es amable, se ve que saluda a todos
+- d Llevo tres horas escogiendo entre "hola" y "holaa"
+- f Qué bonito. Lo dejo para mañana
+Q Te invita a tomar café. Solos.
+- a Ya sé qué vamos a poner en la mesa de la boda
+- b "¡Va! ¿Quiénes más van?"
+- d Preparo temas. Traigo papelito
+- e Le digo que sí a otro, el que me dejó en visto
+Q Tu tipo es:
+- e "Está pasando por un momento difícil"
+- c El que yo le recomendaría a una amiga
+- f Alguien que se vaya a su casa a las ocho
+- a Cualquiera que me detenga la puerta
+Q Un amigo te pide consejo de amor.
+- c Le doy una hora de clase. Sigo soltero
+- b "¿Y cómo supiste que le gustabas?"
+- e "Dale otra oportunidad. Yo le di siete"
+- d Le digo que espere. Yo espero desde 2023
+Q La cita salió bien. ¿Y ahora?
+- a Ya le conté a mi mamá
+- c Se la explico a mis amigos con dibujitos
+- d Espero dos días para no verme desesperado. Van nueve
+- f Bien. Pero mi cama también estuvo bien
+Q ¿Cómo coqueteás?
+- b ¿Yo? ¿Cuándo?
+- c Muy bien, en teoría
+- d Veo la historia, no contesto, me voy
+- e Le ayudo a mudarse. A la casa de su novia
+Q Es sábado en la noche.
+- f Pijama, comida y nadie que respire junto a mí
+- e Consolando a quien me rompió el corazón
+- c Resolviendo la vida amorosa de cuatro personas
+- b Con alguien que me toma la mano. Será que tiene frío
+R a | Ya Escogí El Salón | Es muy pronto, pero ¿te gustan los niños? | Te sonrió el cajero y ya sonaba la marcha nupcial. | Combinaste apellidos en una servilleta. | Tu mamá pregunta por gente con la que saliste una vez. | + e | Uno ve boda donde el otro ve arreglo. | - f | Vos querés vida juntos. Él quiere media cama.
+R b | ¿Era Una Cita? | Es que es muy buena gente. | Te dijeron "me gustás" y contestaste "gracias, igual". | Fuiste a tres cenas con velas y creíste que no había luz. | Te vas a enterar leyendo esto. | + a | Uno manda señales con cohetes. Y a veces alcanza. | - d | Ninguno de los dos se ha dado cuenta. Llevan dos años.
+R c | Doctor Corazón Sin Pacientes | Mirá, lo que tenés que hacer es... | Tenés cuatro parejas felices a tu nombre. Ninguna es tuya. | Te piden que hablés en las bodas. | Das consejos que no seguirías ni pagado. | + b | Por fin alguien que necesita el curso completo. | - e | Le dijiste que no volviera. Volvió desde tu carro.
+R d | Escribiendo... | No quería molestar. | La otra persona vio "escribiendo" durante 40 minutos. | Al final mandaste "jaja". | Le pediste opinión a tres amigos para mandar un sticker. | + f | Tarda nueve días en contestar. Al otro le parece perfecto. | - a | Escribís "hola" y ya hay fecha de boda.
+R e | Yo Lo Puedo Cambiar | Es que ustedes no lo conocen. | Te dicen "no busco nada serio" y vos oís "esperame". | Le prestaste dinero a tu ex para regalarle flores a otra. | Las banderas rojas te parecen una feria. | + a | Tienen fe de sobra. Les va a hacer falta. | - c | Llevás el mismo consejo escuchado ocho veces.
+R f | Mejor Mi Cama | Es que ya me puse la pijama. | Cancelaste una cita y celebraste con pan. | Dormís en diagonal y no lo vas a negociar. | Querés amor, pero de siete a ocho. | + d | Nadie presiona a nadie. Nadie hace nada. | - a | Ya te apartó un cajón en su casa.
+
+## vida
+T ¿Quién fuiste en tu otra vida? | Con razón.
+Q Entrás a un lugar lleno de gente.
+- a "¡Pasen, pasen, que atrás hay lugar!"
+- b Busco la puerta de atrás, por costumbre
+- c Pregunto cuánto les costó esto
+- f Busco dónde pega el sol
+Q Lo que mejor te sale:
+- a Meter a doce donde caben cinco
+- d Que la gente se pare a bailar
+- c Bajar el precio sin que se enojen
+- e Pensar en cosas grandes a las tres de la mañana
+Q Te regañan.
+- b Digo "sí, madre" y me salgo por la ventana
+- f Lo veo a los ojos y boto un vaso
+- c Contesto. Y me tienen que dar la razón
+- e Miro para arriba. Hay luna
+Q ¿Qué te quita la paz?
+- d Una fiesta sin música
+- a Que alguien se quede parado en la puerta
+- b Que me digan a qué hora volver
+- e La gente que no se pregunta nada
+Q Un domingo perfecto:
+- f Dormir en tres lugares distintos
+- d Tocar puertas hasta armar la fiesta
+- c Ir al mercado y no pagar completo
+- e Techo, cobija y cielo despejado
+Q Tu peor vicio:
+- b Escaparme de donde me invitaron
+- d "La última y nos vamos." Van seis
+- f Que me sirvan, y luego no querer
+- a Gritar en lugares cerrados
+Q ¿Qué hay en tu bolsa?
+- c Todo. Y se lo puedo dejar a buen precio
+- b Una llave que no es mía
+- d Algo que hace ruido
+- e Un papelito con una idea que ya no entiendo
+R a | Ayudante De Camioneta | ¡Hay lugares, hay lugares! | Todavía creés que en cualquier carro caben tres más. | Silbás y se para el tráfico. | Hablás como si hubiera un motor encendido. | + d | Uno trae a la gente y el otro la pone a bailar. | - f | Le quitaste el asiento con sol.
+R b | Monja Fugada Del Convento | Ya regreso. | Te educaron muy bien. Se nota por cómo te escapás. | Tenés cara de santo y tres coartadas listas. | Pedís perdón antes, por si acaso. | + a | Vos necesitás salir. Esa camioneta ya va saliendo. | - c | Te vio brincar el muro y ya lo sabe el mercado.
+R c | Doña Del Mercado | Para vos, a mitad de precio. | Decís "ya no me interesa" y te vas despacito, para que te llamen. | Con ver los zapatos de alguien sabés todo. | Nadie te ha cobrado completo desde hace dos vidas. | + e | Uno sabe lo que cuesta y el otro lo que vale. | - b | Te debe una libra de tomates desde 1743.
+R d | Marimbista De Todas Las Fiestas | ¡Otra, otra! | Llegás a los velorios y a la hora ya hay baile. | Has cerrado fiestas de gente que no conocías. | Golpeás la mesa con los dedos. Ahorita también. | + a | Si cabe la marimba, caben ustedes. | - e | Quería silencio para ver las estrellas.
+R e | Vigilante De Las Estrellas | Eso ya lo vi venir. | Predijiste un eclipse y se te olvidó sacar la basura. | Pensás mejor de noche y te arrepentís de día. | Empezás frases con "¿nunca te has preguntado...?" | + f | Los dos despiertos a las tres. Uno piensa y el otro bota cosas. | - d | Tocó marimba toda la noche del eclipse.
+R f | Gato De La Tienda | ... | Dormías sobre el saco de arroz y nadie te dijo nada. | Querés cariño, pero dos minutos y donde vos digás. | Todavía botás cosas viendo a los ojos. | + e | Alguien te abre la puerta a las tres de la mañana. | - a | Grita. Mucho.
+
+## espantos
+T ¿Sobrevivís a la Llorona? | Se fue la luz. Algo llora en la calle.
+Q Se oye un llanto afuera. ¿Qué hacés?
+- a Salgo a ver. En sandalias
+- b Me tapo con la cobija. No pasa la cobija
+- c "Ay, pobre, ¿qué le habrán hecho?"
+- f ¿Salir? Yo ya voy por la otra cuadra
+Q Tocan la puerta tres veces.
+- a "¿Quién?" Ya estoy abriendo
+- d Primero prendo la cámara
+- e Tres veces. No es humano. Traigan la sal
+- b No estoy. Nunca he estado
+Q Están todos en la sala. Vos...
+- e Prendo la vela, pongo la ruda, mando a rezar
+- f Cuento quién corre más lento que yo
+- c Hago café para todos. Y una taza de más
+- d Transmito en vivo. Ya somos cuatrocientos
+Q Es ella. Está en el corredor.
+- c "Pase, siéntese. ¿Ya comió?"
+- a "¿Señora? ¿Está bien?" La toco
+- f Les dejo la llave. Suerte
+- d "Viendo para acá, doña. Otra vez, sin parpadear"
+Q ¿Qué llevás en la mano?
+- b La orilla de la cobija
+- e El rosario de mi abuela, que sí funciona
+- d El teléfono, con 8% de pila
+- f Las llaves del carro
+Q Te pregunta por sus hijos.
+- c La escucho dos horas. Le doy mi número
+- b Ronco. Ronco muy fuerte
+- e "En el nombre de..." Ya no está
+- a "¿Ya los buscó en el río?"
+Q Amanece. ¿Cómo te encuentran?
+- a No me encuentran
+- b En la misma posición, sin una gota de sangre en la cara
+- c Desayunando con ella
+- e Barriendo la sal
+R a | Voy A Ver Qué Es | Seguro es un gato. | Te vas antes de los títulos de la película. | Bajás al sótano sin luz. Ni siquiera hay sótano. | Tu última palabra va a ser "¿hola?". | + e | Uno abre la puerta y el otro la cura. | - f | Corrió desde que dijiste "voy a ver".
+R b | Hacete El Dormido | Zzz. | Creés que la cobija es a prueba de fantasmas. | No sacás el pie de la cama ni en vacaciones. | Sobrevivís, pero con ganas de ir al baño. | + c | Uno la distrae con café. El otro ni respira. | - a | Prendió la luz para preguntarte si oíste algo.
+R c | Pase, ¿Ya Comió? | Cuénteme, ¿qué pasó? | La Llorona ya no llora: habla con vos los jueves. | Le dijiste que ese hombre no valía la pena. | No sabés dejar a nadie sin café, ni a los muertos. | + b | El otro duerme y vos atendés la visita. | - e | Le echó sal a tu invitada.
+R d | En Vivo Con La Llorona | Dejen su corazoncito. | Le pediste que llorara otra vez porque salió movido. | Tu video dura dos segundos y se ve tu dedo. | Si no lo grabaste, no te asustaste. | + a | Uno va a ver y el otro lo graba. Nadie sobrevive, pero se ve bien. | - b | Le pusiste el flash en la cara.
+R e | Ruda, Sal Y Un Regaño | A mí no me asusta, muchachita. | La Llorona te pidió disculpas. | Tenés una crema para eso. | Tu abuela te enseñó cosas que no salen en internet. | + a | Siempre trae algo a la casa. Vos lo sacás. | - d | Grabó tu ritual y le puso música.
+R f | Los Quiero Mucho, Adiós | Yo les aviso si veo algo. | Vas por la frontera y todavía no sabés qué era. | Cerraste con llave. Ellos estaban adentro. | Sos el único que sobrevive. Nadie te vuelve a invitar. | + d | Alguien tiene que contar la historia, y otro tiene el video. | - c | Todavía te espera con tu tacita servida.
+
+## boda
+T ¿Qué sos en una boda? | También aplica en quince años.
+Q Entrás al salón. Tus ojos van a:
+- a El centro de mesa. Ese florero va conmigo
+- b Las bocinas
+- c Las mesas. ¿Eso es plástico?
+- e La mesa más lejos de la familia
+Q Entra la novia.
+- d Ya estoy llorando. Desde el parqueo
+- f Volteo a ver a mi sobrina la soltera
+- c Bonito. El de su hermana era mejor
+- e ¿Cuál es la novia? Digo, ¿cómo se llama?
+Q Sirven la comida.
+- a Saco la bolsita. Es para el perro. No hay perro
+- c Pollo otra vez
+- e Me como dos platos. No sé cuándo vuelvo a comer
+- b Como parado, ya va a empezar la buena
+Q El momento de los discursos:
+- d Lloro con el del tío que nadie invitó
+- f Pido el micrófono y pregunto por nietos
+- b "¡Música!"
+- a Aprovecho para guardar tres panes
+Q Ponen "Payaso de rodeo", o como se llame la que todos corren.
+- b Dirijo la fila. Hay heridos
+- d Bailo con la abuela y lloro
+- f Empujo a dos solteros a que se agarren la mano
+- c Desde aquí veo quién no sabe
+Q Alguien te pregunta de parte de quién venís.
+- e "De los dos"
+- f Yo soy la que pregunta aquí
+- d Lo abrazo. Hoy todos somos familia
+- a Tapo el florero con el suéter
+Q Son las dos de la mañana.
+- a Salgo con el florero, el pastel y dos globos
+- b "¿Cómo que ya van a cerrar?"
+- c En el carro, dando mi informe
+- f Ya tengo fecha para tres bodas más
+R a | Ese Florero Va Conmigo | ¿Alguien se va a llevar esto? | Tenés seis centros de mesa y ninguna mesa. | Llegaste con cartera chica y saliste con maleta. | Hay pastel en una servilleta desde el sábado. | + e | Los dos vinieron a ver qué se podían llevar. | - c | Contó los floreros. Faltan tres.
+R b | Dueño De La Pista | ¡Esa, esa, súbale! | Perdiste un zapato y ganaste el respeto. | Te aplauden gente que no conocés. | El lunes caminás como si te hubiera atropellado un bus. | + d | Uno pone el baile y el otro pone la lágrima. | - f | Te agarró de la mano y ya tenés prometida.
+R c | En La De Su Hermana Dieron Carne | No, si estuvo bonito. | Le pusiste nota a la sopa. | "Bonito" en tu boca es un insulto. | Regalaste una licuadora y comiste por dos. | + f | Una mesa, dos sillas y toda la información. | - a | Viste a dónde fue el florero.
+R d | Lloro Con Bodas Ajenas | Es que se miran tan lindos. | No conocías ni al novio ni a la novia. | Lloraste con el video, el vals y el cobro del parqueo. | Salís en todas las fotos con la nariz roja. | + b | Vos llorás, él te saca a bailar, y llorás bailando. | - c | Le diste un abrazo. Preguntó cuánto costó tu traje.
+R e | Vengo De Parte De Los Dos | Felicidades a... ustedes. | Entraste porque la puerta estaba abierta. | Salís en la foto familiar. En el centro. | Ya te invitaron al bautizo. | + a | Uno distrae y el otro carga el florero. | - f | Le quedan dos preguntas y te descubre.
+R f | ¿Y Vos Cuándo? | Es que se te va a ir el tren. | Arruinaste más cenas que la lluvia. | Preguntás por la boda, luego por el bebé, luego por el segundo. | Tenés un sobrino que presentar. Siempre es el mismo. | + c | Vos sacás la información y ella la califica. | - e | No sabe de quién es primo. Vos sí: de nadie.
+
+## pisto
+T ¿En qué se te va el pisto? | Ayer cayó la quincena. Hoy ya no.
+Q Suena el teléfono: "Se acreditó su pago."
+- a "¡Hoy invito yo!"
+- c Antes de verlo, ya me escribió mi primo
+- d Me compro algo. Fue una quincena dura
+- e Apago el teléfono para que no gaste pila
+Q Entrás al súper por leche.
+- b Salgo con doce cosas. Estaban al dos por uno
+- d Un quesito fino, que la vida es corta
+- e Salgo con leche. Comparé cinco
+- f Salgo con todo, menos la leche
 Q Un amigo te pide prestado.
-- Le digo cuánto puedo y para cuándo lo ocupo
-- Le presto lo que aguantaría no volver a ver
-- Le doy, y si alcanza, vamos a comer
-- Le doy y me da pena cobrarle
-Q Faltan tres días para el pago.
-- Ya tenía apartado para la pizza de hoy
-- Estoy igual que el primer día
-- Vivo de invitaciones
-- Descubro qué se puede cocinar con un huevo
-Q Te ganás un premio inesperado.
-- Hago una comida para toda la familia
-- Al ahorro, y no se lo cuento a nadie
-- Nos vamos todos a la playa mañana
-- Me lo gasto en mí, en silencio
-Q Tu recibo más vergonzoso es de...
-- Decoración para una fiesta
-- Ninguno, los tengo archivados
-- Una ronda para gente que no conocía
-- Un aparato que usé una vez
-Q Tu frase con el dinero:
-- "Para eso se trabaja, pero con orden"
-- "Uno nunca sabe"
-- "El dinero va y viene"
-- "Es que estaba rebajado"
-R {n} reparte bien y a tiempo | Planificás para compartir. Tu presupuesto tiene una línea que dice "gente que quiero". | Celebrás sin endeudarte, y eso es un arte. | A veces la porción más pequeña es la tuya. Servite primero.
-R {n} suena, pero no se abre | Guardás por si acaso, y por si el por si acaso falla. Dormís bien porque hay fondo. | Cuando algo se rompe, vos no temblás. | El dinero también se hizo para una tarde bonita. Date una al mes.
-R {n} sube alto y se va con el viento | La quincena te dura un fin de semana, pero ¡qué fin de semana! Invitás, celebrás y mañana se verá. | Nadie recuerda tus ahorros; todos recuerdan tus noches. | Amarrá el hilo: apartá algo antes de soltar el resto.
-R {n} siempre trae algo adentro | Te consentís en silencio y a domicilio. "Es una cosita", decís, y ya van cuatro. | Sabés darte gusto sin pedir permiso. | Dejá el carrito una noche entera. Si mañana lo querés, es tuyo.
-P Gastan igual. Buenísimo si ahorran los dos, peligroso si ninguno.
-P Tienen el mismo orden, pero uno gasta en gente y el otro en paz.
-P Disfrutan lo mismo, pero uno pregunta "¿cuánto cuesta?" y el otro "¿aceptan tarjeta?".
-P No compartan cuenta todavía. Sí compartan consejos: a cada uno le falta justo lo del otro.
+- c Le doy. Todavía no me paga el de 2021
+- e "Ay, justo hoy." Todos los días es justo hoy
+- a ¡Claro! Y le pago el almuerzo
+- f ¿Cuánto tengo? No sé. ¿Vos sabés?
+Q En tu clóset hay algo con etiqueta.
+- b Costaba 300 y me lo dejaron a 90. No me queda
+- d Es para una ocasión especial. La ocasión no llega
+- f ¿Eso es mío?
+- c Había. Se lo presté a mi prima
+Q Faltan cinco días para que paguen.
+- a Vendo algo. Fue una gran semana
+- f ¿Cómo que cinco? ¿Qué día es hoy?
+- c Voy a cobrar lo que me deben. Terminé prestando más
+- e Yo tengo. Pero digo que no
+Q "¿En qué gastaste tanto?"
+- b No gasté. ¡Ahorré 210!
+- d En salud mental. Era un pastel
+- f Un cafecito, un taxi, un cafecito, un taxi
+- a En la gente que quiero. Eran como veinte
+Q Tu cartera, si hablara:
+- a "Fuimos felices un viernes"
+- b "Otra tarjeta de puntos no, por favor"
+- c "Yo soy de todos"
+- e "Tengo polilla"
+R a | ¡Hoy Invito Yo! | Pidan lo que quieran. | Sos millonario dos días al mes. | El 17 cenás galletas con salsa. | Pagaste la cuenta de una mesa que no era la tuya. | + e | Uno invita y el otro por fin come. | - f | Invitaron los dos. Ninguno tenía.
+R b | Estaba De Oferta | Mirá lo que me ahorré. | Compraste dos porque uno salía caro. No necesitabas ninguno. | Tenés una máquina de hacer waffles y cero waffles. | Has ahorrado tanto que debés tres cuotas. | + d | Uno trae el descuento y el otro el pretexto. | - e | Te preguntó para qué sirve. No supiste.
+R c | Banco De Los Primos | Cuando podás me pagás. | Tu dinero conoce más casas que vos. | Te da pena cobrar lo que es tuyo. | Te pidieron prestado para comprarte tu regalo. | + a | Uno presta y el otro invita. Juntos quiebran en un viernes. | - e | Le pediste ayuda para cobrar. Te cobró.
+R d | Me Lo Merezco | Fue una semana difícil. | Era martes. | Te premiás por levantarte, por trabajar y por no comprar. | Tenés velas aromáticas, y te cortaron la luz. | + b | Con descuento, el premio sale doble. | - c | Te pidió prestado el premio.
+R e | Codo Con Honores | ¿Y si mejor comemos en tu casa? | Le echás agua al champú, y luego agua al agua. | Te sabés el precio del huevo en cuatro tiendas. | Tenés dinero. Nadie lo sabe. Ahora lo saben. | + a | Dijo "invito yo" y te brillaron los ojos. | - b | Verle abrir paquetes te da dolor de pecho.
+R f | ¿Qué Se Hizo? | Pero si ayer tenía. | No abrís la aplicación del banco por salud. | Fueron 23 cafecitos. Era un refri. | Encontraste un billete en un pantalón y te sentiste rico. | + c | Vos no sabés cuánto tenés, y él no sabe quién lo tiene. | - e | Te hizo una tabla. Lloraste en la segunda fila.
 
-## viaje C B
-T ¿Quién sos en un viaje? | El del mapa, el de la mochila, el que se sube a cualquier bus o el de la hamaca.
-Q Una semana antes de salir:
-- Ya mandé el itinerario al grupo
-- Ya empaqué, y llevo dos cepillos de dientes
-- Pregunto quién más quiere ir
-- ¿Es esta semana?
-Q Se pierden en la carretera.
-- Reúno a todos y propongo la ruta B
-- Saco la batería extra y el mapa que descargué
-- Bajo la ventana y me hago amigo de medio pueblo
-- Me duermo. Ya llegaremos
-Q Tu lugar en el carro:
-- Copiloto con la lista de música lista
-- Atrás, con agua, pastillas y servilletas
-- Donde quepa, cantando
-- La ventana. No me hablen
-Q El primer día en el lago...
-- Tour, almuerzo y foto de grupo a las cinco
-- Reviso el cuarto, los horarios y las salidas
-- Termino en el cumpleaños de un desconocido
-- No me muevo de la orilla
-Q Llueve todo el día.
-- Organizo un torneo de cartas
-- Traje impermeable para eso
-- Salimos igual, ¡a mojarnos!
-- Perfecto: siesta
-Q ¿Qué traés de regreso?
-- Regalos para todos, comprados el segundo día
-- El recibo de cada cosa y nada roto
-- Doce contactos nuevos
-- Arena y descanso
-Q Lo que te arruina un viaje:
-- Que nadie respete la hora
-- Que falte algo que yo pude llevar
-- Que el grupo se separe
-- Que me levanten temprano
-R Con {n} nadie se pierde | Reservás, avisás y juntás a la gente a las siete en punto. El viaje existe porque vos abriste el grupo. | Tus amigos conocen lugares gracias a vos. | Dejá una tarde en blanco. El mejor atol nunca está en la lista.
-R {n} trae de todo, hasta lo que faltaba | Curitas, cargador, suéter, galletas. No hacés ruido, pero sin vos el viaje se acaba el primer día. | Sos la persona a la que todos buscan cuando algo sale mal. | También se vale ir ligero y pedir prestado.
-R En {n} siempre cabe uno más | Te subís sin preguntar adónde va. Volvés con historias, canciones y tres invitaciones a bodas. | Convertís cualquier parada en lo mejor del viaje. | Alguien tuvo que comprar los boletos. Dale las gracias.
-R {n} vino a descansar y descansa | Tu itinerario tiene un solo punto: nada. Y lo cumplís con una disciplina admirable. | Les recordás a todos para qué eran las vacaciones. | Levantate para una cosa al día. Una. Escogé bien.
-P Viajan igual. Compren los boletos hoy.
-P Los dos planean del mismo modo, pero uno quiere grupo y el otro quiere sombra.
-P Quieren la misma compañía, pero uno trae horario y el otro ni zapatos.
-P Uno a la excursión y el otro al agua. Véanse en la cena: van a tener mucho que contarse.
+## buenagente
+T ¿Qué tan fácil te ven la cara? | Una prueba para gente demasiado amable.
+Q Te cortan mal el pelo. Pésimo.
+- a "¡Me encanta!" Y dejo propina
+- d "Falta de este lado. Yo espero"
+- e "Perdón, es que mi cabeza es rara"
+- f Me dijo que así se usa ahora
+Q Te piden un favor a las once de la noche.
+- a "¡Claro, no hay pena!" Hay mucha pena
+- b Ya estoy sacando el carro
+- c Son dos horas de llamada. Yo solo digo "ajá"
+- d "Mañana, de nueve a cinco"
+Q Se te cuelan en la fila.
+- a Pase, pase. ¿Trae prisa?
+- e Pido perdón yo
+- d "La fila empieza allá, caballero"
+- f Dijo que era una emergencia. Compró chicles
+Q Te presentan a alguien. A los diez minutos:
+- c Ya me contó de su divorcio
+- b Ya sé dónde vive, porque lo voy a ir a dejar
+- f Ya le compré una rifa
+- e Ya le pedí perdón cuatro veces
+Q Suena el teléfono. Número desconocido.
+- f ¡Me gané un carro! Solo tengo que depositar
+- c Era equivocado. Ahora es mi amiga Marta
+- d "¿De parte de quién y con qué fin?"
+- a Tengo tres seguros que no quería
+Q En tu grupo de amigos sos:
+- b El que tiene carro
+- c Al que le escriben cuando terminan
+- a El que organiza, compra, cocina y lava
+- f Al que le dicen "mirá, un avión"
+Q Tu epitafio:
+- b "Pasó dejando a todos"
+- c "Te escuchó aunque tenía sueño"
+- d "Ya reclamó en recepción"
+- e "Perdón por la molestia"
+R a | Claro, No Hay Pena | Con mucho gusto. | Tenés tres seguros, dos rifas y una suscripción de agua. | Decís que sí mientras tu cara dice que no. | Fuiste a una mudanza de alguien que no conocías. | + d | Por fin alguien que diga "no" por vos. | - f | Los dos dijeron que sí. Ahora venden ollas.
+R b | Taxi Del Grupo | Me queda de paso. | No te queda de paso. Nunca te ha quedado de paso. | Llegás a tu casa dos horas después que todos. | "Yo pongo para la gasolina", dijo alguien en 2019. | + c | Uno maneja y el otro escucha al que va atrás llorando. | - d | Le ofreciste jalón y te corrigió la ruta.
+R c | Psicólogo Sin Sueldo | Ajá... ajá... ¿y qué te dijo? | Sabés secretos de gente cuyo apellido no sabés. | Te cuentan su vida en la fila del banco. | Cuando vos tenés un problema, "ay, qué mal, pero fijate que a mí...". | + b | Terapia con chofer. Deberían cobrar. | - e | Pidió perdón por contarte. Luego por pedir perdón.
+R d | ¿Me Llama Al Encargado? | No es por mal, pero... | Devolviste una sopa por falta de actitud. | Leés los contratos completos. En voz alta. | Tus amigos se esconden y luego te piden que reclamés por ellos. | + a | Uno sufre en silencio y el otro pide el libro de quejas. | - f | Llegó con un reloj "original". Llorás por dentro.
+R e | Perdón, Perdón | Perdón. | Le pediste disculpas a una silla. | Escribís "perdón la molestia" al que te debe dinero. | Te pisaron y preguntaste si se lastimaron. | + a | Van a tardar una hora en decidir quién pasa primero. | - d | Te preguntó si estabas seguro. Ya no.
+R f | Me Lo Juró | Se le veía cara de honesto. | Compraste un "original" en la calle. Decía "orijinal". | Tenés un primo que ya casi te multiplica tu inversión. | Le creés al "en cinco minutos sale su pedido". | + e | Uno se la cree y el otro pide perdón por los dos. | - d | Encontró tu estafa en diez segundos.
 
-## equipo C D
-T ¿Cómo sos trabajando en equipo? | Con silbato, con aguja, con rayo o con café.
-Q Hay que entregar algo el lunes.
-- Reparto las tareas y las fechas ahora mismo
-- Hago mi parte el jueves y reviso la de todos
-- Arranco ya, por donde sea
-- Ofrezco café y vemos cómo va saliendo
-Q Alguien no hizo su parte.
-- Se lo digo frente al equipo, con respeto
-- La termino yo y no digo nada
-- "¿Qué pasó? Dale, hagámosla ahorita"
-- Le pregunto si está bien
-Q En una reunión larga...
-- "Nos quedan tres puntos y diez minutos"
-- Tomo las notas que después todos piden
-- Interrumpo: tengo una idea mejor
-- Cuento algo para que se relajen
-Q El plan cambia a última hora.
-- Hago otro plan en cinco minutos y lo anuncio
-- Ajusto los detalles para que nadie lo note
-- ¡Por fin! Así trabajo mejor
-- Bueno, algo se nos ocurrirá
-Q Te felicitan por el resultado.
-- "Gracias. Lo organizamos bien"
-- "Fue el equipo", y corrijo una coma
-- "¡Les dije que se podía!"
-- "¿Celebramos con pan dulce?"
-Q Lo que no soportás:
-- Que nadie decida
-- Las cosas mal terminadas
-- Pedir permiso para todo
-- El mal ambiente
-Q Tu escritorio o tu cuaderno:
-- Una lista visible para todos
-- Todo en su lugar, aunque nadie lo vea
-- Un caos que solo yo entiendo
-- Una taza, migas y un dibujo
-R Suena {n} y todos saben qué toca | Ponés orden, fecha y nombre a cada tarea. Preferís caer pesado a entregar tarde. | Lo que vos dirigís, termina. | Preguntá antes de repartir. Alguien puede tener una idea mejor que la lista.
-R {n} no se ve, pero todo lo sostiene | Cosés los pedazos que otros dejan sueltos. Tu trabajo se nota el día que faltás. | La calidad del equipo pasa por tus manos. | Decí lo que hiciste. Si no, van a creer que se hizo solo.
-R {n} cae, alumbra y ya está hecho | A las once de la noche se te ocurre lo que nadie vio en un mes. Lo decís y lo hacés. | Desatorás cualquier cosa. | Después del rayo viene el trueno: avisale a tu equipo antes de cambiarlo todo.
-R Con {n} hasta el lunes sabe bien | Llegás preguntando cómo amanecieron y con algo para la refacción. Así hasta la reunión larga pasa. | Sos la razón por la que el equipo se aguanta. | El buen ambiente también necesita que tu parte llegue a tiempo.
-P Trabajan igual. Rapidísimo para ponerse de acuerdo; busquen a alguien que los contradiga.
-P Se organizan de la misma forma, pero uno dice lo que falta y el otro lo arregla callado.
-P Hablan igual de claro, o igual de suave, pero uno trae plan y el otro trae ideas.
-P Uno abre camino y el otro cuida el detalle. Si se tienen paciencia, son el mejor dúo del equipo.
+## dicen
+T ¿Qué dicen de vos cuando te vas? | Apenas cerrás la puerta.
+Q Llegás a una reunión. Lo primero que hacés:
+- a Cuento lo que me pasó en el camino. Con voces
+- b Me siento junto a una planta
+- c Saludo con la cabeza. Creen que estoy enojado
+- e "¿Y la música?"
+Q Se hace un silencio incómodo.
+- a ¿Qué silencio?
+- d "Yo tampoco he estado bien..."
+- b Yo soy el silencio incómodo
+- e Cuento un chiste malo. Funciona
+Q Te ofrecen comida.
+- f Sí. Y me llevo el recipiente
+- c "Estoy bien." Me muero de hambre
+- d "Casi no puedo comer, por lo mío"
+- e Ya estoy en la cocina
+Q Suben la foto del grupo.
+- b Soy el codo de la izquierda
+- c Salgo serio. Estaba feliz
+- d Salgo viendo por la ventana
+- a Salgo hablando. En todas
+Q Algo tuyo en casa ajena:
+- f Mejor preguntame qué tengo yo de ellos
+- d Una lágrima en cada cojín
+- a La mitad de una historia. Vuelvo mañana
+- e Una mancha en el techo. Fue una gran noche
+Q ¿Cómo te despedís?
+- a Desde las nueve. Son las once
+- b No me despido. Nadie se da cuenta
+- c "Bueno." Y me voy
+- f "¿Me prestás esto? Mañana te lo traigo"
+Q Lo que más te han dicho:
+- c "Yo pensé que me odiabas"
+- b "¿Vos viniste ayer?"
+- f "¿Vos tenés mi cargador?"
+- e "¡Ya llegó!"
+R a | Buena Gente, Pero Cómo Habla | ¿En qué iba? | Dijiste "para no hacerlo largo" y lo hiciste largo. | Hacés las voces de todos, hasta la del perro. | Te despediste a las nueve. A las once seguías en la puerta. | + b | Por fin alguien que no interrumpe. | - d | Los dos necesitan que el otro escuche.
+R b | ¿Vino Ayer? | ... | Llevás cuatro años en el grupo y te presentaron otra vez. | Te fuiste a las nueve. Se dieron cuenta el jueves. | Sabés todo de todos, porque se les olvida que estás. | + a | Uno habla por los dos. Los dos felices. | - e | Te señaló y dijo "¡que baile, que baile!".
+R c | Se Ve Bravo Y Es Un Pan | No estoy enojado. Es mi cara. | Los niños lloran al verte y los perros te adoran. | Te enojás con la boca y perdonás con comida. | La gente ensaya antes de hablarte. | + d | Escuchó todo el drama sin mover una ceja, y luego lo abrazó. | - f | Le dijiste "llevátelo" con tu cara. Te lo devolvió temblando.
+R d | Ahora Qué Le Pasó | No, no se preocupen por mí. | Se te rompió una uña y hubo reunión. | Suspirás hasta que alguien pregunta. | Tu vida tiene temporadas, y esta es la buena. | + c | Vos sentís por los dos. | - a | Le contaste tu tragedia y él tenía una parecida.
+R e | Sin Vos No Es Fiesta | ¡Una más! | Tu nombre aparece en la frase "¿va a llegar...?". | Los vecinos también te conocen. Por el ruido. | El único día que faltaste, todos se fueron a las nueve. | + a | Uno pone el ruido y el otro la plática. | - b | Lo quisiste animar. Se cambió de país.
+R f | ¿Quién Tiene Mi Cargador? | Mañana te lo traigo. | Mañana fue en 2022. | Tu casa es un museo de recipientes ajenos. | Llevás puesto algo prestado. Ahorita. | + e | Pierde todo en la fiesta. Vos lo encontrás primero. | - c | Nadie quiere pedirle su suéter de vuelta. Vos tampoco le querés devolver.
 
-## amistad A B
-T ¿Qué amigo sos? | El que alumbra, el que abriga, el que juega o el que aconseja.
-Q Un amigo termina con su pareja.
-- Junto a todos y lo sacamos de su casa
-- Llego con helado y me quedo callado a su lado
-- Le armo un plan para que se ría el viernes
-- Le pregunto qué pasó y qué piensa hacer
-Q ¿Cómo demostrás cariño?
-- Abrazos, y frente a todo el mundo
-- Me acuerdo de lo que le dolía hace un mes
-- Molestando: si te molesto, te quiero
-- Le arreglo la computadora
-Q ¿Cuántos amigos tenés?
-- No acabo de contar, y a todos los quiero
-- Tres, y daría un riñón por cada uno
-- Muchos conocidos y un buen equipo para jugar
-- Dos. Con eso alcanza
-Q Hace un año que no se ven.
-- Grito su nombre en plena calle
-- Lloro un poquito
-- "¡Estás igual de feo!"
-- Seguimos la plática donde quedó
-Q Te cuentan un problema.
-- "¡Vamos a salir de esta, venite!"
-- "Te escucho el tiempo que querás"
-- Hago un chiste y luego doy una idea
-- "¿Querés un consejo o solo contarlo?"
-Q Tu regalo típico:
-- Una fiesta sorpresa
-- Una carta escrita a mano
-- Un juego para usarlo ese mismo día
-- Algo útil que esa persona necesitaba
-Q Tus amigos te buscan cuando...
-- Quieren sentirse mejor en grupo
-- No pueden dormir
-- Están aburridos
-- Tienen que tomar una decisión
-R Se enciende {n} y a todos se les quita el frío | Querés en grande y en público. Donde hay alguien solo en una esquina, vas y lo jalás. | Hacés que la gente se sienta importante. | Dejá que otro vaya por la leña un rato.
-R {n} no hace ruido, abriga | Sos la llamada de las once de la noche. Llegás con pan y no preguntás de más. | Con vos se puede llorar sin explicar. | Decí también cuándo tenés frío vos.
-R Con {n} hasta la espera es un juego | Retos, apodos, apuestas de quién lava los platos. Tu cariño viene disfrazado de broma. | Nadie se aburre a tu lado. | A veces tu amigo necesita que hablés en serio dos minutos.
-R {n} habla poco y ve en lo oscuro | Escuchás hasta el final y luego decís una frase que se queda una semana en la cabeza. | Tus consejos funcionan. | Tus amigos también quieren saber de vos, no solo que los escuchés.
-P Quieren de la misma manera. Amistad de esas que no necesitan aviso.
-P Los dos sienten igual, pero uno quiere gente y el otro prefiere dos sillas.
-P Se divierten en el mismo lugar, pero uno abraza y el otro bromea. Es el mismo cariño.
-P Uno sale a gritarlo y el otro lo piensa en casa. Juntos cubren cualquier emergencia.
+## ex
+T ¿Qué hacés cuando te dejan? | Sin llorar. Bueno, un poquito.
+Q Primera hora después de terminar.
+- a Miro las tijeras. Las tijeras me miran
+- b Foto sonriendo: "Etapa nueva"
+- c Pongo la canción. Ya sabés cuál
+- f Borro 1,400 fotos en cuatro minutos
+Q Te preguntan cómo estás.
+- b "¡Mejor que nunca!" Me tiembla el ojo
+- c Contesto cantando
+- d "Bien. Te presento a Rodrigo"
+- f "¿De quién me hablás?"
+Q Todavía tenés algo suyo.
+- e Una sudadera. Tengo que ir a dejarla. Hoy. Arreglado
+- a Ahora es un top. Me quedó torcido
+- c Huele a su cuarto. No la he lavado
+- f Salió mal en la fogata
+Q Dos de la mañana.
+- a Me estoy pintando el pelo de un color que dice "chocolate"
+- e "Hola, ¿no habrá quedado ahí mi paraguas?"
+- c Le explico la letra al gato
+- d Contestando otras tres conversaciones
+Q Te lo encontrás en la calle.
+- d Voy de la mano. Con alguien que conocí en el bus
+- b Me río muy fuerte, sola
+- e ¡Qué casualidad! Es su calle
+- f Le digo "mucho gusto"
+Q ¿Qué dicen tus amigos?
+- a "Te ves... diferente"
+- b "Ya son cinco fotos de gimnasio hoy"
+- d "¿Y este cómo se llama?"
+- e "¿Otra vez por el paraguas?"
+Q Lo superás cuando:
+- a Me crezca el fleco
+- c Se acabe el disco. Tiene 48 canciones
+- d Ya. Hace veinte minutos
+- e Me devuelva el paraguas. Yo no tengo paraguas
+R a | Fleco A Las 2 De La Mañana | ¿Qué tan difícil puede ser? | Fue más difícil. | Tu ex siguió con su vida. Tu pelo no. | Hay alguien en el salón que ya te conoce por el llanto. | + c | Uno canta y el otro corta. | - b | Te dijo "te ves increíble" con el ojo temblando.
+R b | Estoy Súper Bien | Nunca he estado mejor. | Subiste cinco fotos felices en una hora. | Te inscribiste al gimnasio, a cerámica y a francés. | Sonreís con todos los dientes y ningún ojo. | + d | Nadie llora. Nadie habla de eso. Todo perfecto. | - c | Puso la canción frente a vos. Era cuestión de tiempo.
+R c | Súbale, Que Duele Bonito | Esa la escribieron para mí. | Terminaron hace un mes. Tus vecinos ya se saben el disco. | Lloraste con una canción de comercial. | Cantás con el puño cerrado y los ojos también. | + a | Hay banda sonora para cada tijeretazo. | - f | Preguntó de quién hablabas. A los dos años.
+R d | Les Presento A Rodrigo | Es que ya no podía esperar. | La anterior no había cerrado la puerta. | Tus amigos ya no se aprenden los nombres. | Dormiste solo una vez y no te gustó. | + b | Uno está bien y el otro está acompañado. Eso dicen. | - e | Se topó a Rodrigo con la sudadera puesta.
+R e | Se Te Quedó Mi Paraguas | Solo paso y me voy. | Te arreglaste dos horas para devolver un tupper. | No llueve desde hace tres meses. | Dejaste otra cosa a propósito, para volver. | + c | Uno va por el paraguas. El otro ya puso la canción triste. | - f | Tiraste sus cosas. El paraguas era lo único que tenía.
+R f | ¿Quién? | No me suena. | Cortaste a tu ex de la foto de tu primo. | Cambiaste de ruta, de café y de shampoo. | Tenés un "innombrable", y todos saben cómo se llama. | + b | Aquí no pasó nada, y además pasó muy bien. | - e | Tocó el timbre otra vez. Apagaste la luz.
 
-## decidir A C
-T ¿Cómo tomás decisiones? | Con vela, con alas, con balanza o con moneda.
-Q Dos ofertas de trabajo.
-- Lo platico con mi familia y lo duermo dos noches
-- La que me hizo sonreír en la entrevista
-- Tabla con columnas y puntaje
-- La que contestó primero
-Q Tenés que elegir qué comer.
-- Donde fuimos aquella vez tan linda
-- ¡Eso que huele rico!
-- Veo reseñas, precio y distancia
-- "Lo mismo que él"
-Q Cortarte el pelo distinto.
-- Lo sueño durante meses y escojo una fecha especial
-- Entro a la peluquería que voy pasando
-- Llevo tres fotos y pregunto cuánto dura
-- Que el peluquero decida
-Q Te equivocaste en algo importante.
-- Me duele, y lo hablo con alguien de confianza
-- Lloro, me río y pruebo otra cosa
-- Busco en qué paso falló
-- Bueno, tocaba perder
-Q Te invitan a mudarte a otra ciudad.
-- Pienso en quiénes dejaría y me despido con tiempo
-- Ya estoy empacando
-- Comparo renta, salarios y transporte
-- Si en un mes sigo pensando en eso, me voy
-Q ¿Qué te hace cambiar de opinión?
-- Una plática larga con alguien que quiero
-- Una corazonada
-- Un dato nuevo
-- Casi cualquier cosa; no me aferro
-Q Tu decisión más grande la tomaste...
-- Después de pensarla mucho y pedir una señal
-- En un segundo, con el corazón a mil
-- Con números en la mano
-- Porque algo tenía que escoger
-R {n} alumbra despacio | No decidís con prisa ni a solas. Consultás, lo dormís y buscás que nadie salga lastimado. | Tus decisiones se sostienen porque las sentís tuyas. | Hay puertas que se cierran mientras uno espera la señal.
-R {n} va donde siente el viento | Lo sabés en el pecho antes que en la cabeza. Te movés, y después explicás. | Vivís cosas que otros solo planean. | Preguntate si es corazonada o cansancio. Se parecen.
-R {n} pesa hasta las plumas | Ventajas, desventajas y un plan por si acaso. Nadie te vende nada en cinco minutos. | Te equivocás poco y aprendés rápido. | Hay decisiones que no caben en una tabla. Esas preguntáselas a la panza.
-R {n} está en el aire y no sufre | Si las dos opciones sirven, cualquiera sirve. Escogés, seguís caminando y no mirás atrás. | No perdés sueño por tonterías. | Hay dos o tres decisiones al año que sí merecen una noche entera.
-P Deciden igual. Rápido para acordar; pidan una tercera opinión en lo importante.
-P Escuchan a la misma voz, pero uno la oye el lunes y el otro ya se fue el domingo.
-P Se toman el mismo tiempo, pero uno pregunta "¿qué sentís?" y el otro "¿cuánto cuesta?".
-P Son lo contrario al decidir. Juntos ven lo que a cada uno se le escapa solo.
-
-## fiesta B C
-T ¿Qué papel tenés en la fiesta? | La marimba, el trompo, el reloj o el tamal.
-Q Te invitan a una fiesta el sábado.
-- Pregunto qué llevo y organizo los carros
-- Llego y me traigo a dos primos
-- Voy, de ocho a diez
-- Digo que tal vez, y ese día veo
-Q Lo primero al llegar:
-- Saludo a todos, uno por uno
-- Directo a bailar
-- Ubico la salida y dónde dejé el carro
-- Directo a la mesa de comida
-Q Empieza tu canción favorita.
-- Saco a bailar a la tía que está sentada
-- Grito y me subo a una silla
-- La canto bajito y veo la hora
-- Muevo el pie con el plato en la mano
-Q Hay alguien solo en una esquina.
-- Lo presento con tres personas
-- Lo jalo a la pista
-- Me siento a su lado un rato
-- Ese alguien soy yo, y estoy muy bien
-Q Son las once de la noche.
-- Es hora del pastel. Yo tengo el cuchillo
-- ¡Apenas empieza!
-- Ya estoy en pijama
-- Estoy en la cocina, platicando con la abuela
-Q La foto de la fiesta donde salís vos:
-- La de grupo: yo acomodé a todos
-- Borrosa y con la boca abierta
-- La primera de la noche, con el peinado intacto
-- Al fondo, masticando
-Q Al día siguiente...
-- Mando las fotos y doy las gracias
-- Busco mi zapato
-- Desayuno temprano, como siempre
-- Desayuno lo que me llevé en un platito
-R Con {n} todo el mundo baila | Sabés quién viene, qué se come y a qué hora se parte el pastel. Y además bailás. | Las mejores fiestas del año llevan tu firma. | Dejá que otra persona recoja las sillas.
-R {n} gira hasta que se apaga la luz | No sabés cómo llegaste al centro de la pista, pero ahí estás. Tu plan es no tener plan. | Encendés cualquier lugar en diez minutos. | Tomá agua y avisá con quién te vas.
-R {n} llega puntual y se va puntual | Saludás, platicás, comés y a las diez desaparecés sin despedirte de todos. Y dormís feliz. | Disfrutás sin pagarlo al día siguiente. | Una vez al año quedate hasta el final. Ahí pasan las historias.
-R {n} no baila, pero nadie se va sin buscarlo | Tu lugar es cerca de la comida, donde pasan las mejores pláticas. Llegaste por compromiso y te quedaste por el tamal. | Conocés a la gente de verdad, de una en una. | Una canción. Una sola. No se te cae el plato.
-P Son la misma fiesta. Lleguen juntos y váyanse juntos.
-P Tienen la misma energía, pero uno trae la lista y el otro trae el desorden.
-P Llegan a la misma hora, pero uno a la pista y el otro a la silla.
-P Uno se va cuando el otro empieza. Vayan en dos carros y desayunen juntos.
-
-## secreto D A
-T ¿Se te puede contar un secreto? | Loro, espejo, almohada o cofre.
-Q Te dicen: "No le contés a nadie."
-- "¡No, contame ya!" Y se me nota en la cara todo el día
-- "Entonces mejor no me lo contés, si me preguntan digo la verdad"
-- Se me hace un nudo: ahora es mío también
-- "Ajá." Y nunca más se habla del tema
-Q El secreto es de alguien que querés.
-- Le escribo de inmediato: "¡ya sé, y te apoyo!"
-- Le digo que yo ya sé y qué pienso
-- Le doy más abrazos, sin decir por qué
-- Actúo exactamente igual que ayer
-Q Te preguntan de frente si sabés algo.
-- Me río de nervios. Ya perdí
-- "Sí sé, y no me toca contarlo"
-- Digo que no y me siento fatal
-- "¿Algo de qué?", con cara de lunes
-Q Sabés algo que a un amigo le va a doler.
-- Se lo digo llorando con él
-- Se lo digo claro: preferiría que me lo dijeran
-- Espero, y mientras lo cuido más
-- No me toca. Que lo diga quien deba
-Q ¿Y tus propios secretos?
-- Los cuento yo antes que nadie
-- No tengo: pregunten y contesto
-- Los lloro a solas y a veces los escribo
-- ¿Qué secretos?
-Q Escuchás un chisme en la cocina.
-- "¡No puede seeer!" Se oye en la sala
-- "¿Y eso quién lo confirmó?"
-- Me da pena por la persona
-- Me sirvo café y me voy, con todo anotado
-Q Diez años después, el secreto...
-- Es la anécdota que cuento en su boda
-- Ya se habló y se arregló
-- Todavía me pesa un poquito
-- Sigue donde lo dejaron
-R A {n} se le sale con cariño | Juraste que no ibas a decir nada y la cara te delató antes del café. | Con vos nadie finge. Todo es de verdad. | Antes de abrir el pico, contá hasta diez. Bueno, hasta cien.
-R {n} te enseña lo que hay | No regás chismes, pero tampoco mentís. Quien te cuenta algo ya sabe qué le vas a decir. | Sos la opinión que la gente busca cuando va en serio. | Un espejo con buena luz dice lo mismo y duele menos.
-R {n} escucha y se queda con el peso | Te cuentan todo porque no juzgás. Y luego sos vos quien no duerme. | Sos el lugar más seguro para llorar. | Después de tres dramas en un día, apagá el teléfono y dormí vos.
-R De {n} no sale ni el eco | Te lo contaron en 2014 y ahí sigue. Ni con comida te lo sacan. | Por eso te cuentan hasta lo que no preguntaste. | De tanto guardar, nadie sabe qué te pasa a vos. Prestale la llave a alguien.
-P Guardan los secretos igual. Si son dos cofres, el mundo está a salvo. Si son dos loros, suerte.
-P Los dos hablan con la misma franqueza, pero uno la dice con lágrimas y el otro con hechos.
-P Sienten igual lo que oyen, pero uno lo suelta y el otro lo guarda.
-P A uno se le sale y al otro no se le saca. Cuéntense las cosas en ese orden.
-
-## familia A D
-T ¿Qué papel tenés en tu familia? | La gallina, el puente, el semáforo o la llave.
-Q Almuerzo de domingo. Vos...
-- Sirvo a todos y regaño al que no come
-- Me siento entre los dos que no se hablan
-- Digo a qué hora empieza y a qué hora termina
-- Arreglo el chorro de la cocina
-Q Dos primos se pelean.
-- "¡Se me abrazan ya mismo!"
-- Hablo con cada uno por separado
-- "A ver, ¿quién empezó?"
-- Me llevo a los niños al patio
-Q Tu mamá te llama tres veces seguidas.
-- Contesto gritando "¿qué pasó?"
-- Contesto y la escucho una hora
-- "¿Es urgente? Te llamo a las seis"
-- Seguro es la contraseña del internet. Se la mando
-Q Alguien de la familia está pasándola mal.
-- Llego con comida, sin avisar
-- Le escribo todos los días algo pequeño
-- "Decime cuánto y para cuándo"
-- Le pago un recibo y no se lo digo
-Q En el grupo de la familia...
-- Mando bendiciones y pregunto si ya comieron
-- Contesto a la tía a la que nadie le contesta
-- "Definan la fecha, por favor"
-- Solo escribo cuando algo no funciona
-Q En las fotos viejas salís...
-- Cargando a un primito
-- Abrazando a los dos lados
-- En el centro, con los brazos cruzados
-- No salgo. Yo tomé la foto
-Q Si faltaras un mes...
-- Nadie se acordaría de abrigarse
-- Dos tíos dejarían de hablarse
-- Nadie tomaría una decisión
-- Se descompondría todo a la vez
-R Bajo las alas de {n} cabe la familia entera | Cuidás con comida, con regaños y con "avisame cuando llegués". Todo en voz alta. | Nadie se siente solo en tu casa. | Los pollitos crecen. Dejá que alguno se moje un poco.
-R {n} une las dos orillas | Traducís lo que uno quiso decir para que el otro no se ofenda. Gracias a vos, siguen almorzando juntos. | Sos la paz de tu casa, aunque nadie lo diga. | Todos pasan encima del puente. Decí cuándo te pesa.
-R Con {n} cada quien sabe cuándo le toca | Alguien tiene que decidir, y ese alguien sos vos. Fechas, cuentas, turnos: todo claro. | En una emergencia, todos te voltean a ver. | A veces solo quieren que te sentés un rato y pasés el pan.
-R {n} abre lo que nadie pudo abrir | El recibo, el foco, el trámite en la muni. Vos solo preguntás dónde está el desarmador. | Sos la persona más confiable de la familia. | Decí "te quiero" con palabras una vez. Se van a asustar bonito.
-P Tienen el mismo papel. O se reparten el trabajo o se pelean por la cocina.
-P Quieren desde el mismo lugar, pero uno lo dice fuerte y el otro lo hace callado.
-P Lo dicen en el mismo tono, pero uno abraza y el otro resuelve.
-P Hacen lo contrario por la misma gente. Una familia con los dos no se cae.
-
-## domingo B C
-T ¿Qué domingo sos? | De pelota, de barrilete, de escoba o de gato.
-Q Son las ocho de la mañana del domingo.
-- Ya escribí: "¿a qué hora nos juntamos?"
-- Alguien me llamó y ya voy en la calle
-- Ya puse la primera lavadora
-- ¿Existen las ocho el domingo?
-Q El desayuno:
-- En el mercado, con el grupo de siempre
-- Donde nos agarre el hambre
-- En casa, a la misma hora
-- Es almuerzo, y es cereal
-Q Se va la luz toda la tarde.
-- Saco los juegos de mesa y llamo a los vecinos
-- ¡Todos al parque!
-- Aprovecho para ordenar un cajón
-- Siesta con excusa perfecta
-Q Un amigo llega sin avisar.
-- Perfecto, faltaba uno para el equipo
-- Dejo lo que hago y salimos
-- Lo atiendo una hora, tengo cosas que hacer
-- Finjo que no hay nadie
-Q A las cinco de la tarde...
-- Termina el partido y empieza la cena
-- Estoy en un lugar que no imaginé en la mañana
-- Preparo la ropa del lunes
-- Sigo en el mismo sillón, en otra posición
-Q ¿Qué no puede faltar?
-- Mi gente, a la hora de siempre
-- Aire libre y una sorpresa
-- Mi lista terminada
-- Silencio y una cobija
-Q El domingo por la noche pensás:
-- "El otro domingo, en mi casa"
-- "¿Cómo terminamos ahí?"
-- "Todo listo para el lunes"
-- "¿Ya se acabó?"
-R {n} necesita equipo y horario | Tu domingo tiene hora, cancha y gente. Si no juegan, por lo menos comen juntos. | Gracias a vos hay una tradición. | Si un domingo no se arma, dormí hasta las diez y ya.
-R {n} sube con el primer viento | Salís por pan y volvés de noche con tres historias. El domingo te lleva, y vos te dejás. | Tenés más recuerdos que fotos. | Alguien sostiene el hilo desde abajo. Avisale por dónde andás.
-R {n} deja el lunes brillando | Lavás, ordenás, planeás. Tu paz es una casa que huele a limpio a las cinco de la tarde. | El lunes abrís el ropero y todo está planchado. | La ropa espera. El sol del domingo no.
-R {n} cumplió su única meta: no hacer nada | Sillón, sol, comida, sillón. Defendés tu descanso sin pedir perdón. | Sabés parar, y casi nadie sabe. | Si te tocan la puerta con carne asada, abrí.
-P El mismo domingo. Pueden pasarlo juntos sin preguntar "¿qué hacemos?".
-P Quieren la misma compañía, pero uno pone la hora y el otro apaga el reloj.
-P Llevan el mismo orden, o el mismo desorden, pero uno afuera y el otro adentro.
-P Domingos opuestos. Repártanselo: la mañana de uno, la tarde del otro.
+## senora
+T ¿Qué señora llevás dentro? | No importa tu edad. Ni si sos hombre.
+Q Alguien sale sin suéter.
+- a "Va a refrescar." Es marzo
+- b "En mis tiempos no había suéteres"
+- e ¿Y a dónde va a esta hora? ¿Y con quién?
+- c Llevate este. Lo guardo desde 1998
+Q Se arruina la licuadora.
+- d Tape, un cuchillo y silencio
+- c La guardo. Algo le ha de servir
+- b "Las de antes duraban toda la vida"
+- f Mañana lo vemos. Cierro los ojos un ratito
+Q Domingo, tres de la tarde.
+- f Estoy viendo la tele. Con los ojos cerrados
+- e En la ventana. Ya pasó dos veces el del gorro
+- d Arreglando algo que servía
+- a Sirviendo más comida a quien ya dijo que no
+Q Te regalan algo.
+- c Abro despacito, para guardar el papel
+- a "No se hubiera molestado. ¿Ya comió?"
+- b "¿Y cuánto les costó? ¡Qué caro está todo!"
+- d Trae instrucciones. No las necesito
+Q Un ruido que hacés al sentarte:
+- f "Aaaay." Y ya no me levanté
+- b "Ay, Dios", y opino de las noticias
+- d Ninguno. Me truena la rodilla
+- e Shh. Que no oigo a los vecinos
+Q Tu lugar sagrado:
+- a La silla donde cuelgan los suéteres
+- c La gaveta de las bolsas
+- e La cortina, con un hoyito
+- f El sillón. Tiene mi forma
+Q Lo que más repetís:
+- a "Abrigate"
+- b "Ya no hacen gente como antes"
+- d "Dejame, yo lo arreglo"
+- c "No lo botés, que sirve"
+R a | Doña Suéter | Llevate algo, va a refrescar. | Hacía 32 grados. | Tenés frío vos y se tapan todos. | Preguntás "¿ya comiste?" en vez de "te quiero". | + f | Uno se duerme y el otro lo tapa. | - b | "En mis tiempos no nos tapaban." Lo tapaste igual.
+R b | Don En Mis Tiempos | Con un quetzal comía toda la familia. | Tenés 24 años. | Te quejás de la música de ahora, y es la que oías en 2015. | Leíste un precio en voz alta y te tocaste el pecho. | + d | Uno extraña lo de antes y el otro lo mantiene con alambre. | - e | Le contaste una historia. Ya la sabía, y mejor.
+R c | Doña Bolsa De Bolsas | Eso sirve. | Tenés una bolsa llena de bolsas y otra de repuesto. | Abrís un bote de helado en tu casa y hay frijoles. | Guardás cables de aparatos que ya no existen. | + d | Uno guarda la pieza y el otro por fin la usa. | - f | Se durmió sobre la bolsa de las bolsas.
+R d | Don Yo Lo Arreglo | Pasame el tape. | Le sobraron cuatro tornillos. "Eran de más." | Arreglaste la ducha. Ahora prende la luz de la sala. | Decís "ya casi" desde el sábado. | + c | "¿Tenés un tornillito así?" Tiene cuarenta. | - f | Taladraste a las tres de la tarde. En domingo.
+R e | Doña Ventana | Yo no me meto, solo vi. | La cortina se movió. Fuiste vos. | Sabés la hora a la que llegó el vecino, y con qué cara. | Barrés la banqueta cuando hay pleito. | + a | Uno vigila y el otro saca café. | - d | Tapó tu vista con una escalera.
+R f | Don Solo Cierro Los Ojos | La estoy viendo. | Te quitaron el control y dijiste "¡la estoy viendo!". | Roncás y contestás al mismo tiempo. | Cinco minutitos. Ya es de noche. | + a | Despertaste con tres cobijas y un plato servido. | - d | ¿Por qué taladra? ¿Por qué hoy?
 `;
