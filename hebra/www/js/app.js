@@ -32,7 +32,7 @@ function racha() { let n = 0; const d = new Date(); if (!D.dias[hoyClave(d)]) d.
 
 /* ---------- Medidas ---------- */
 let W, H, dpr, esc, ox, oy, yMuelle, hMuelle, fondo;
-let sa = 0, sb = 0, lento = false, tardes = 0, cuadros = 0;
+let sa = 0, sb = 0, lento = !!D.lento, tardes = 0, cuadros = 0;
 function medir() {
   const css = getComputedStyle(document.documentElement); const m = document.createElement('div'); m.style.cssText = 'position:fixed;top:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)'; document.body.append(m);
   sa = parseFloat(getComputedStyle(m).paddingTop) || 0; sb = parseFloat(getComputedStyle(m).paddingBottom) || 0; m.remove(); void css;
@@ -337,7 +337,7 @@ let reloj = 0;
 function cuadro(ms) {
   requestAnimationFrame(cuadro); if (window.hebra.mano) return; // las pruebas mueven el reloj
   // Si el teléfono no alcanza mientras corre un hilo, se dibuja con menos puntos.
-  if (!lento && J && Object.values(J.corre).some(Boolean)) { cuadros++; if (ms - ultimo > 28) tardes++; if (cuadros >= 45) { if (tardes > 18) { lento = true; medir(); } cuadros = tardes = 0; } }
+  if (!lento && J && Object.values(J.corre).some(Boolean)) { cuadros++; if (ms - ultimo > 28) tardes++; if (cuadros >= 20) { if (tardes > 9) { lento = D.lento = true; guardar(); medir(); } cuadros = tardes = 0; } }
   const dt = Math.min(0.034, (ms - ultimo) / 1000 || 0); ultimo = ms; tic(dt);
 }
 function tic(dt) {
