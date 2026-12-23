@@ -1,11 +1,13 @@
 // Marimba y ruiditos hechos con el propio navegador; la melodía es original.
-let A, sal; export let mudo = false; export const callar = m => { mudo = m; };
-export function despertar() { try { A ||= new (window.AudioContext || window.webkitAudioContext)(); if (!sal) { sal = A.createDynamicsCompressor(); sal.connect(A.destination); } if (A.state === 'suspended') A.resume(); } catch {} }
+import { PIEZAS, OCTAVO, hacer } from './musica.js';
+const lee = k => { try { return localStorage.getItem(k) === '1'; } catch { return false; } }, pon = (k, v) => { try { localStorage.setItem(k, v ? '1' : '0'); } catch {} };
+let A, sal; export let mudo = lee('siempre.mudo'); export const callar = m => { mudo = m; pon('siempre.mudo', m); };
+export function despertar() { try { A ||= new (window.AudioContext || window.webkitAudioContext)(); if (!sal) { sal = A.createDynamicsCompressor(); sal.connect(A.destination); } if (A.state === 'suspended') A.resume(); tocar(); } catch {} }
 const hz = n => 440 * 2 ** ((n - 69) / 12);
 function tabla(n, v = 0.22, t0 = 0) { if (!A || mudo) return; const t = A.currentTime + t0; for (const [k, g, d] of [[1, 1, 0.55], [3.93, 0.28, 0.12], [9.2, 0.1, 0.05]]) { const o = A.createOscillator(), a = A.createGain(); o.frequency.value = hz(n) * k; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(v * g, t + 0.003); a.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(a).connect(sal); o.start(t); o.stop(t + d + 0.02); } }
-const FR = [[[64, 67, 72, 76, 74, 72, 69, 72, 67, 64, 65, 67], [69, 72, 77, 76, 74, 72, 71, 74, 67, 69, 71, 72], [72, 76, 79, 76, 72, 69, 65, 69, 72, 74, 76, 74], [67, 71, 74, 77, 76, 74, 72, 67, 64, 67, 72, 72]],
-  [[62, 65, 69, 74, 72, 69, 70, 74, 77, 74, 72, 70], [69, 72, 77, 81, 79, 77, 76, 72, 69, 70, 72, 74], [74, 70, 67, 70, 74, 79, 77, 74, 72, 69, 65, 69], [67, 70, 72, 76, 74, 72, 69, 72, 74, 76, 77, 77]]];
-export function nota(i, radio) { const f = FR[radio ? 1 : 0], n = f[(i / 12 | 0) % 4][i % 12]; tabla(n); tabla(n - (i % 3 ? 12 : 8.98 | 0) - 0, 0.09, 0.012); }
+// Los toques siguen el acorde que va sonando, para que siempre caigan bien con la música.
+const CAM = [64, 67, 72, 76, 74, 72, 69, 72, 67, 64, 65, 67, 69, 72, 77, 76, 74, 72, 71, 74, 67, 69, 71, 72, 72, 76, 79, 76, 72, 69, 65, 69, 72, 74, 76, 74, 67, 71, 74, 77, 76, 74, 72, 67, 64, 67, 72, 72];
+export function nota(i) { const ac = acorde(), m = CAM[i % 48], n = ac ? [0, -1, 1, -2, 2, -3, 3].map(d => m + d).find(x => ac.includes(x % 12)) ?? m : m; tabla(n, 0.24); tabla(n - 12, 0.09, 0.012); }
 export const adornar = () => [72, 76, 79, 84].forEach((n, i) => tabla(n, 0.16, i * 0.055));
 export const moneda = () => { tabla(88, 0.1); tabla(93, 0.1, 0.06); };
 export const mal = () => { tabla(43, 0.25); tabla(42, 0.2, 0.05); };
@@ -13,3 +15,13 @@ function ruido(d, f0, f1, v, q = 1) { if (!A || mudo) return; const b = A.create
 export const persiana = sube => { for (let i = 0; i < 9; i++) setTimeout(() => ruido(0.06, sube ? 700 + i * 120 : 1700 - i * 110, 500, 0.5, 2), i * 42); };
 export const toc = () => { tabla(55, 0.18); tabla(55, 0.18, 0.16); };
 export function miau() { if (!A || mudo) return; const t = A.currentTime, o = A.createOscillator(), g = A.createGain(), f = A.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(520, t); o.frequency.linearRampToValueAtTime(760, t + 0.12); o.frequency.linearRampToValueAtTime(430, t + 0.42); f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(1900, t + 0.14); f.frequency.linearRampToValueAtTime(800, t + 0.42); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.22, t + 0.05); g.gain.linearRampToValueAtTime(0, t + 0.44); o.connect(f).connect(g).connect(sal); o.start(); o.stop(t + 0.46); }
+
+// ---------- música de fondo ----------
+export let sinMusica = lee('siempre.sinmusica'); let cual = 0, cinta = null, listas = {};
+export function musica(si) { sinMusica = !si; pon('siempre.sinmusica', !si); si ? tocar() : parar(); }
+export function pieza(n) { if (n === cual) return; cual = n; if (A) { parar(); tocar(); } }
+function parar() { const c = cinta; cinta = null; if (c?.f) { c.g.gain.setTargetAtTime(0, A.currentTime, 0.15); c.f.stop(A.currentTime + 0.8); } }
+async function tocar() { if (!A || sinMusica || cinta) return; const yo = cinta = { n: cual }; try { // se graba una sola vez y se repite: no cuesta nada mientras se juega
+  const b = await (listas[cual] ||= hacer(A, PIEZAS[cual])); if (cinta !== yo) return; yo.g = A.createGain(); yo.g.gain.setValueAtTime(0, A.currentTime); yo.g.gain.linearRampToValueAtTime(0.4, A.currentTime + 1.5); yo.f = A.createBufferSource(); yo.f.buffer = b; yo.f.loop = true; yo.f.connect(yo.g).connect(sal); yo.t0 = A.currentTime; yo.f.start(); } catch { if (cinta === yo) cinta = null; } }
+function acorde() { if (!cinta?.f) return null; const P = PIEZAS[cinta.n], c = Math.floor((A.currentTime - cinta.t0) / (OCTAVO * 6)) % P.compases.length; return P.compases[c].ac; }
+if (typeof document !== 'undefined') { document.addEventListener('visibilitychange', () => { if (A) document.hidden ? A.suspend() : A.resume(); }); document.addEventListener('pointerup', () => despertar()); }
