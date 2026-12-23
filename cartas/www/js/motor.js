@@ -27,7 +27,8 @@ export function leer(tests, mas, idioma, trato = 'vos') {
   for (const [id, ...L] of bloques(mas.azar)) { const t = T[id] = { id, tipo: 'azar', l: [] };
     for (const l of L) { const k = l[0], v = l.slice(2); if (k === 'T') [t.t, t.sub] = partes(v); else if (k === 'D') t.duo = true; else if (k === 'H') t.diario = true; else if (k === 'W') t.w = partes(v.replace(/^\| /, '')); else if (k === 'B') t.b = partes(v.replace(/^\| /, '')); else { const [n, ...o] = partes(v); t.l.push({ n, o }); } } }
   const dias = f(mas.dias).trim().split('\n').map(l => { const [q, x, y, rx, ry] = partes(l); return { q, o: [x, y], r: [rx, ry] }; });
-  return { T, dias };
+  const pref = f(mas.pref).trim().split('\n').map(l => { const [a, b, ra, rb] = partes(l); return { o: [a, b], r: [ra, rb] }; });
+  return { T, dias, pref };
 }
 
 // ---- azar repetible
@@ -89,6 +90,11 @@ const FRASES = (() => { const col = TESTS.map((id, i) => mezclar([...Array(18).k
 const VUELTAS = Math.floor(FRASES.length / RONDAS);
 // La ronda 0 es el reto del día, igual para todos. Las demás son para seguir jugando y salen de días lejanos.
 export function juego(f, ronda = 0) { const n = (((num(f) + ronda * 19) % VUELTAS) + VUELTAS) % VUELTAS, r = rng('juego|' + f + ronda); return FRASES.slice(n * RONDAS, n * RONDAS + RONDAS).map(x => ({ ...x, orden: mezclar([x.r, ...mezclar([0, 1, 2, 3, 4, 5].filter(k => k !== x.r), r).slice(0, 3)], r) })); }
+
+// ---- ¿Qué preferís?: tandas de seis, iguales para todos el mismo día. Las tandas siguientes traen otras hasta dar la vuelta a las 60.
+export const PREF = 60, TANDA = 6;
+const VPREF = mezclar([...Array(PREF).keys()], rng('pref-1'));
+export const tanda = (f, n = 0) => { const i = ((((num(f) + n) * TANDA) % PREF) + PREF) % PREF; return VPREF.slice(i, i + TANDA); };
 
 // ---- volver a preguntar: a los VUELVE días un test hecho regresa, y se compara con lo que salió antes
 export const VUELVE = 21;

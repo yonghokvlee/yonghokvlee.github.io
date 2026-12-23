@@ -10,6 +10,7 @@ test('racha, comodín y cambio de año', () => {
 });
 test('a los 60 días la pregunta vuelve y recuerda lo anterior', () => { const S = M.nuevo('2027-01-01'); M.contestar(S, '2027-01-01', 1); assert.equal(M.contestar(S, M.defecha(M.num('2027-01-01') + 60), 0).antes, 1); });
 test('el juego no repite frase en 43 días ni test en un día', () => { const n = M.num('2027-01-01'), v = new Set(); for (let i = 0; i < 43; i++) { const j = M.juego(M.defecha(n + i)); assert.equal(new Set(j.map(x => x.id)).size, 5); for (const x of j) { v.add(x.id + x.r + x.h); assert.ok(x.orden.includes(x.r) && new Set(x.orden).size === 4); } } assert.equal(v.size, 215); });
+test('los dilemas no se repiten en diez días', () => { const n = M.num('2027-01-01'), v = new Set(); for (let i = 0; i < 10; i++) for (const x of M.tanda(M.defecha(n + i))) v.add(x); assert.equal(v.size, 60); assert.deepEqual(M.tanda('2027-01-01', 1), M.tanda('2027-01-02')); });
 test('enlaces: ida y vuelta, y basura no rompe', () => {
   assert.deepEqual(M.decodificar(M.codificar(['c', 3, 2, 'Ñoño 지원'])), { k: 'c', id: M.TESTS[3], r: 2, n: 'Ñoño 지원' }); assert.deepEqual(M.decodificar(M.codificar(['q', 'Ana', '1-0.2-1.3-0.4-1.57-0'])).l[4], [57, 0]);
   for (const s of ['', 'x', '%%%', M.codificar(['c', 99, 0, 'a']), M.codificar(['c', 1, 7, 'a']), M.codificar(['q', 'a', '1-0']), M.codificar(['q', 'a', '1-0.2-1.3-0.4-1.60-0']), M.codificar(['t', 999]), M.codificar(['t', 'constructor'])]) assert.equal(M.decodificar(s), null, s);

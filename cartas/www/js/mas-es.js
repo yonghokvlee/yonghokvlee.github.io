@@ -200,3 +200,66 @@ Se cayó la comida al piso. | Cinco segundos | Al perro | Fueron nueve. El arroz
 Tu canción suena en el súper. | Canto | Muevo un pie | Con el pepino de micrófono. Hay testigos. | Un pie, un hombro, y ya estabas en el pasillo cuatro.
 Último día del año. | Hago lista de propósitos | Repito la del año pasado | "Ir al gimnasio." Qué ternura. | No hubo que cambiarle ni una coma.
 `;
+// ¿Qué preferís?: opción | opción | lo que te decimos si elegís la primera | si elegís la segunda
+export const pref = `
+Que tu mamá lea tus chats | Que tu ex lea tus chats | Ya los leyó. Por eso no te habló el domingo. | Se los va a leer a la mamá de ella.
+Llegar siempre una hora tarde | Llegar siempre una hora antes | O sea, seguir igual. | Vas a barrer muchas casas ajenas.
+Bailar mal en público | Cantar mal en público | Hay video. Siempre hay video. | El perro del vecino hizo segunda.
+Sin internet un mes | Sin café un mes | Duraste tres horas y le hablaste a una planta. | Despidieron a dos. Uno eras vos.
+Un suegro que no habla | Un suegro que no se calla | Llevan seis años viendo fútbol en silencio. Te adora. | Va por 1986. Apenas empieza.
+Comer solo tortillas un año | No comer tortillas un año | O sea, desayuno, almuerzo y cena. Normal. | Te quitaron la nacionalidad.
+Que tu risa suene a cabra | Que tu llanto suene a sirena | Te contrataron en una granja. Te va bien. | Los carros te abren paso.
+Saber cuándo te mienten | Mentir sin que se note | Cenaste solo el resto de tu vida. | Mentira. Se te nota.
+Mandarle un audio a tu jefe por error | Darle like a una foto del 2014 | Decía "ya casi llego". Estabas roncando. | Con ese like empezó todo. Y ahí terminó.
+Encontrar pelo en la comida | No encontrar el que faltaba | Era tuyo. | Buen provecho.
+Pelear con tu hermano por la comida | Pelear con tu hermano por el baño | Ganaste el pollo. Perdiste la oreja. | Sigue adentro. Son las cuatro.
+Una casa enorme con fantasma | Un cuartito sin fantasma | El fantasma no lava, pero escucha. | El ruido es tu vecino. Peor.
+Que tu ex sea tu jefe | Que tu ex sea tu vecino | Tu evaluación tiene nueve páginas. Con fechas. | Compró bocina nueva. Oís todo.
+Hablar solo en voz alta | Contestarle a la tele | Lo grave es que perdés las discusiones. | Le dijiste "no abrás esa puerta". La abrió.
+Una boda con 500 invitados | Una boda con cinco | Conocés a doce. Los demás venían por la carne. | Se enojaron 495.
+No volver a pagar comida | No volver a pagar gasolina | Subiste cuatro tallas. Sin pena. | Sos el taxi oficial de tu familia.
+Que se te caiga el pantalón en misa | Que te suene el teléfono en misa | El padre dijo "levantaos". Muy tarde. | Era cumbia. Dos señoras bailaron.
+Un amigo que siempre pide | Un amigo que nunca contesta | Te debe tanto que ya es inversión. | Vio el mensaje. Está subiendo fotos.
+Dormir con calcetines | Dormir con la tele prendida | Hay un juzgado para eso. | Soñaste que comprabas un sartén. Lo compraste.
+Viajar con alguien que planea todo | Viajar con alguien que no planea nada | A las 6:10, foto. A las 6:14, felicidad. | Durmieron en la terminal. "Es la experiencia."
+Que tu perro hable | Que tu abuela tenga redes sociales | Lo primero que dijo fue: "¿otra vez eso?" | Comentó tu foto. Con tu apodo de bebé.
+Perder la billetera | Perder el teléfono | Tenía cuatro quetzales y ocho tarjetas de puntos. | Encontraste a tu familia. Son buena gente.
+Tener siempre hambre | Tener siempre sueño | Ya comiste. Hace diez minutos. | Leíste esto dos veces. Tres.
+Besar a alguien con ajo | Que te besen después del ajo tuyo | Eso es amor. O sinusitis. | No volvió a escribir. Fue el ajo.
+Que te canten en el restaurante | Que se les olvide tu cumpleaños | Trajeron sombrero. Hay foto. | No dijiste nada. Se te notó hasta marzo.
+Ser el que cocina | Ser el que lava | Usaste once ollas para dos huevos. | "Lo dejo remojando", dijiste el martes.
+Un millón, pero nadie te cree | Diez mil, pero todos te admiran | "Prestame, millonario", dicen riéndose. En serio. | Te piden discurso. Y prestado.
+Que te toque el asiento roto | Que te toque el que ronca | Viajaste en diagonal cuatro horas. | Se durmió en tu hombro. Ya son familia.
+Ver el futuro, solo los lunes | Volver al pasado, solo diez minutos | Viste el martes. No valía la pena. | Dijiste la misma tontería, pero más despacio.
+Que te digan "tenemos que hablar" | Que te digan "ok." | Era para pedirte el cargador. Envejeciste ocho años. | Con punto. Hacé maletas.
+Que tu estómago suene en una reunión | Que se te salga un chiste malo | Todos vieron al de la par. Dejalo así. | Se rio uno. Era eco.
+Que se vaya la luz con serie nueva | Que se vaya el agua con champú | Hablaste con tu familia. Han crecido. | Saliste a la tienda así. Por agua pura.
+Que tu mamá escoja tu ropa | Que tu mamá escoja tu pareja | Suéter. Hacen 30 grados. Suéter. | Es el hijo de su amiga. Ya les dijo que sí.
+Pelear por mensaje | Pelear en persona | Escribiste cuatro párrafos. Contestó un pulgar. | Se te quebró la voz en "y otra cosa".
+Un vecino con karaoke | Un vecino con taladro | Ya sabés cuándo entrar en el coro. | Lleva tres años colgando el mismo cuadro.
+Que todos sepan cuánto ganás | Que todos sepan qué buscás en internet | Ahora pagás vos. O te invitan por lástima. | "¿Los patos tienen rodillas?" Tres veces.
+Tener la razón | Tener paz | Felicidades. Cenás en la sala. | Dijiste "tenés razón" con los dientes cerrados.
+Olvidar el nombre de tu suegra | Decirle el nombre de la anterior | Le dijiste "señora" once años. | Se cayó una cuchara. Todavía suena.
+Un baño sin papel | Un baño sin llave | Tenías un recibo. Era largo. Gracias a Dios. | Cantaste para que supieran. Entraron a oír.
+Ser famoso por una caída | No ser famoso nunca | Sos un sticker en 40 países. | Tu tía dice que cantás precioso.
+Pedir perdón primero | Esperar a que te pidan perdón | Pediste perdón y te dijeron "ya era hora". | Van once días. Los dos esperan.
+Tráfico con buena música | Camino libre con tu tío hablando | Llegaste tarde, pero cantando. | Llegaste rápido. No lo sentiste rápido.
+Que tu pareja ronque | Que tu pareja hable dormida | Ya no dormís sin el ruido. Te arruinó. | Dijo "Sandra". No conocés a ninguna Sandra.
+Que te sirvan de más | Que te sirvan de menos | "¿No te gustó?" Te sirvieron otra vez. | Dijiste "así está bien". Mentiroso.
+Correr detrás del bus | Esperar el siguiente | Lo alcanzaste. No era el tuyo. | Pasó en 50 minutos. Lleno.
+Usar el mismo pantalón un mes | Usar los mismos calzones dos días | Ya se para solo. | Los volteaste. Lo sabemos.
+Que te lean la mente | Que se te vea todo en la cara | Solo hay comida. Salieron decepcionados. | O sea, como hoy.
+Ser el alma de la fiesta | Ser el que se va temprano | Hoy te dolió hasta el pelo. | Te despediste de nadie y dormiste ocho horas.
+Que te regalen un gallo | Que te regalen una rifa por vender | Canta a las 3:40. Se llama Sergio. | Compraste los cien números vos. No ganaste.
+Enamorarte del doctor | Que el doctor busque tu caso en internet | Ya no te duele nada, pero tenés otra cita. | Dijo "ajá" y tomó una foto.
+Que tu grito sea de telenovela | Que tu enojo sea de caricatura | Se desmayó una tía. Por costumbre. | Echaste humo. Te pidieron que lo repitieras.
+Un roommate que no lava | Un roommate que te corrige | El plato del 3 de mayo ya tiene nombre. | "Se dice compañero de cuarto."
+Que te cobren de más | Devolver lo que te dieron de más | No dijiste nada. Lo contaste en siete cenas. | Volviste a la tienda. Tu mamá lloró de orgullo.
+Un tatuaje con error de ortografía | Un tatuaje con el nombre de tu ex | "Familía es todo." Te lo creen. | Ahora buscás a alguien que se llame igual.
+Llorar en el bus | Reírte solo en el bus | Una señora te dio un mango. Ya pasó todo. | Te hicieron espacio. Mucho.
+Un secreto que no podés contar | Un chisme sin el final | Ya se lo contaste al perro. Y a Marta. | No dormiste. Le escribiste a su prima.
+Nunca encontrar parqueo | Parquear siempre con público | Seguís dando vueltas. Ya es de noche. | Un señor te hizo señas. Fue peor.
+Que tu pareja cocine feo | Que tu pareja maneje feo | "Está rico", dijiste. Ahora lo hace los martes. | Rezás en los semáforos. En verde también.
+Que tus amigos digan la verdad | Que tus amigos digan "te ves bien" | Era el corte. Todos lo pensaban. | No te veías bien. Hay foto.
+Vivir sin espejos | Vivir con uno que opina | Tenías algo en el diente. Desde el lunes. | "¿Así vas a salir?" Es tu mamá, pero en vidrio.
+`;

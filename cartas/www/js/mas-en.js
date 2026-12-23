@@ -200,3 +200,66 @@ Your food falls on the floor. | Five-second rule | It's the dog's | It was nine.
 Your song plays at the supermarket. | I sing | I tap a foot | With a cucumber as a mic. There are witnesses. | A foot, a shoulder, and then all of aisle four.
 Last day of the year. | I write resolutions | I reuse last year's | "Go to the gym." Adorable. | You didn't have to change a single comma.
 `;
+// ¿Qué preferís?: opción | opción | lo que te decimos si elegís la primera | si elegís la segunda
+export const pref = `
+Your mom reads your chats | Your ex reads your chats | She already did. That's why Sunday was so quiet. | They're reading them out loud. To a group.
+Always be an hour late | Always be an hour early | So, no changes. | You'll end up sweeping a lot of other people's floors.
+Dance badly in public | Sing badly in public | There's video. There's always video. | The neighbor's dog joined in.
+A month without internet | A month without coffee | You lasted three hours and talked to a plant. | Two people got fired. One was you.
+A father-in-law who never talks | A father-in-law who never stops | Six years of silent soccer. He loves you. | He's up to 1986. He just started.
+Only tortillas for a year | No tortillas for a year | So, breakfast, lunch and dinner. Normal. | They came for your passport.
+Laugh like a goat | Cry like a siren | A farm hired you. It's going well. | Traffic moves aside for you.
+Always know when people lie | Lie without getting caught | You ate alone for the rest of your life. | That's a lie. It shows.
+Send your boss a voice note by mistake | Like a photo from 2014 by mistake | It said "almost there". You were snoring. | That like started it all. And ended it.
+Find a hair in your food | Find half a hair in your food | It was yours. | Enjoy your meal.
+Fight your sibling over food | Fight your sibling over the bathroom | You won the chicken. You lost an ear. | Still in there. It's four o'clock.
+A huge house with a ghost | A tiny room without one | The ghost won't do dishes, but it listens. | The noise is your neighbor. Worse.
+Your ex is your boss | Your ex is your neighbor | Your review is nine pages long. With dates. | They got a new speaker. You hear it all.
+Talk to yourself out loud | Talk back to the TV | Worst part: you lose the arguments. | You said "don't open that door". They opened it.
+A wedding with 500 guests | A wedding with five | You know twelve. The rest came for the food. | 495 people are mad at you.
+Never pay for food again | Never pay for gas again | Four sizes up. No regrets. | You're the family taxi now.
+Your pants fall down in church | Your phone rings in church | The priest said "all rise". Too late. | It was a cumbia. Two ladies danced.
+A friend who always borrows | A friend who never answers | They owe you so much it's an investment. | They saw it. They're posting photos.
+Sleep with socks on | Sleep with the TV on | There's a court for that. | You dreamed you bought a pan. You did.
+Travel with someone who plans it all | Travel with someone who plans nothing | 6:10, photo. 6:14, happiness. | You slept at the bus station. "It's the experience."
+Your dog can talk | Your grandma gets social media | First words: "That again?" | She commented on your photo. With your baby name.
+Lose your wallet | Lose your phone | It had two dollars and eight loyalty cards. | You found your family. Nice people.
+Always be hungry | Always be sleepy | You ate. Ten minutes ago. | You've read this twice. Three times.
+Kiss someone with garlic breath | Be the one with garlic breath | That's love. Or a blocked nose. | They never texted back. It was the garlic.
+Get sung to at a restaurant | Have everyone forget your birthday | They brought a hat. There's a photo. | You said nothing. It showed until March.
+Be the one who cooks | Be the one who cleans | Eleven pots for two eggs. | "I'm letting it soak", you said on Tuesday.
+A million, but nobody believes you | Ten thousand, but everyone admires you | "Lend me some, millionaire." They're joking. They're not. | They want a speech. And a loan.
+Get the broken seat | Get the snorer next to you | Four hours, diagonally. | They slept on your shoulder. You're family now.
+See the future, Mondays only | Go back in time, only ten minutes | You saw Tuesday. Not worth it. | You said the same dumb thing, slower.
+Get a "we need to talk" | Get an "ok." | They wanted your charger. You aged eight years. | With a period. Pack your bags.
+Your stomach growls in a meeting | A bad joke slips out | Everyone looked at the guy next to you. Leave it. | One person laughed. It was an echo.
+Power goes out mid-episode | Water goes out mid-shampoo | You talked to your family. They've grown. | You went to the store like that. For water.
+Your mom picks your clothes | Your mom picks your partner | A sweater. It's 90 degrees. A sweater. | It's her friend's son. She already said yes.
+Fight over text | Fight in person | You wrote four paragraphs. You got a thumbs up. | Your voice cracked at "and another thing".
+A neighbor with karaoke | A neighbor with a drill | You know exactly when the chorus starts. | Three years hanging the same picture.
+Everyone knows your salary | Everyone sees your searches | Now you pay. Or they treat you out of pity. | "Do ducks have knees?" Three times.
+Be right | Have peace | Congratulations. You're eating dinner alone. | You said "you're right" through your teeth.
+Forget your mother-in-law's name | Call her by the last one's name | You said "ma'am" for eleven years. | A spoon dropped. It's still ringing.
+A bathroom with no paper | A bathroom with no lock | You had a receipt. A long one. Thank God. | You sang so they'd know. They came in to listen.
+Be famous for falling down | Never be famous | You're a sticker in 40 countries. | Your aunt says you sing beautifully.
+Apologize first | Wait for their apology | You said sorry. They said "about time". | Day eleven. You're both waiting.
+Traffic with good music | Open road with your uncle talking | You arrived late, but singing. | You got there fast. It didn't feel fast.
+Your partner snores | Your partner talks in their sleep | Now you can't sleep without it. | They said "Sandra". You don't know a Sandra.
+Get served too much | Get served too little | "Didn't you like it?" You got seconds. | You said "this is plenty". Liar.
+Chase the bus | Wait for the next one | You caught it. It wasn't yours. | It came in 50 minutes. Full.
+Same pants for a month | Same underwear for two days | They stand up on their own now. | You turned them inside out. We know.
+Have your mind read | Have it all show on your face | It was just food. They left disappointed. | So, like today.
+Be the life of the party | Be the one who leaves early | Today even your hair hurts. | You told nobody and slept eight hours.
+Get a rooster as a gift | Get raffle tickets to sell | He crows at 3:40. His name is Sergio. | You bought all hundred yourself. You lost.
+Fall for your doctor | Watch your doctor google it | Nothing hurts anymore, but you booked again. | They said "huh" and took a photo.
+Scream like a soap opera | Get mad like a cartoon | An aunt fainted. Out of habit. | Steam came out. They asked you to do it again.
+A roommate who never cleans | A roommate who corrects you | The plate from May 3rd has a name now. | "It's whom, actually."
+Get overcharged | Give back the extra change | You said nothing. You've told it at seven dinners. | You went back. Your mom cried with pride.
+A tattoo with a typo | A tattoo of your ex's name | "No regerts." Bold. | Now you only date people with that name.
+Cry on the bus | Laugh alone on the bus | A lady gave you a mango. All better. | People gave you space. A lot of it.
+A secret you can't tell | Gossip without the ending | You told the dog. And Martha. | You didn't sleep. You texted her cousin.
+Never find parking | Always park with an audience | Still circling. It's dark now. | A man waved you in. It got worse.
+Your partner cooks badly | Your partner drives badly | You said "it's good". Now it's every Tuesday. | You pray at red lights. Green ones too.
+Friends who tell the truth | Friends who say "you look great" | It was the haircut. Everyone thought it. | You didn't. There's a photo.
+Live without mirrors | Live with one that has opinions | Something in your teeth. Since Monday. | "You're wearing that?" It's your mom, but glass.
+`;

@@ -77,6 +77,13 @@ j1 Oís el chisme, pero no el nombre.
 j2 Nada se te escapa. Casi.
 j3 Trabajás en el registro civil.
 mandarc Mandar
+pref ¿Qué preferís?
+prefsub Seis dilemas. Ninguno tiene salida.
+o o
+sigue Otra
+preffin Ya no hay marcha atrás
+preffin2 Lo que escogiste habla mucho de vos. No muy bien.
+wpref ¿Qué preferís?\\nA) {a}\\nB) {b}\\nYo escogí: {x}
 ir A ver, cachame
 real Dijo: {x}
 ahora Ahora que te adivinen a vos
@@ -180,6 +187,13 @@ j1 You hear the gossip but miss the name.
 j2 Nothing gets past you. Almost.
 j3 You should be a detective. Or an aunt.
 mandarc Send
+pref Would you rather?
+prefsub Six dilemmas. No way out.
+o or
+sigue Next
+preffin No take-backs
+preffin2 Your choices say a lot about you. Nothing good.
+wpref Would you rather?\\nA) {a}\\nB) {b}\\nI picked: {x}
 ir Go on, catch me
 real They said: {x}
 ahora Now let them guess you
@@ -283,6 +297,13 @@ j1 소문은 들었는데 이름을 놓쳤네.
 j2 거의 다 꿰고 있네. 거의.
 j3 동네 소식통이 여기 있었네.
 mandarc 보내기
+pref 둘 중 뭐가 나아?
+prefsub 고민 여섯 개. 도망갈 곳은 없음.
+o vs
+sigue 다음
+preffin 이제 못 무른다
+preffin2 네 선택이 너를 말해 준다. 좋은 말은 아니다.
+wpref 둘 중 뭐가 나아?\\nA) {a}\\nB) {b}\\n나는: {x}
 ir 어디 한번 잡아 봐
 real 실제 답: {x}
 ahora 이번엔 나를 맞혀 보게 하기

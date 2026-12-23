@@ -23,7 +23,7 @@ function tratoInicial() { return pais && !VOSEO.includes(pais) && idiomaInicial(
 async function cargar() {
   L = S.idioma; const [t, m] = await Promise.all([import(`./tests-${L}.js`), import(`./mas-${L}.js`)]);
   const comillas = s => s.replace(/"([^"\n]*)"/g, '“$1”'), f = L === 'es' && S.trato === 'tu' ? s => comillas(sinGuardas(aTu(s))) : s => comillas(sinGuardas(s));
-  C = M.leer(f(t.default), { tablas: f(m.tablas), azar: f(m.azar), dias: f(m.dias) }, L); X = textos(L, f);
+  C = M.leer(f(t.default), { tablas: f(m.tablas), azar: f(m.azar), dias: f(m.dias), pref: f(m.pref) }, L); X = textos(L, f);
   document.documentElement.lang = L; document.title = X.app;
 }
 const T = (k, o = {}) => (X[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => o[x] ?? '');
@@ -64,7 +64,7 @@ const P = {
     return `<header class="barra"><h1 class="t">${h(X.app)}</h1>${k ? `<span class="racha">${h(k === 1 ? X.racha1 : T('racha', { n: k }))}</span>` : ''}<button class="len" data-a="ajustes" aria-label="${h(X.idioma)}, ${h(X.ajustes)}">${h(X.lengua)}</button></header>
     ${t ? grande(t) : ''}<section class="dia">${ya ? `<div class="sal"><div><p class="yo">${h(d.o[ya.r])}</p><p class="que">${h(d.r[ya.r])}</p></div>${dib(elDe(i + '|' + ya.r), 1.1, S.recien ? 'salta' : '')}</div><div class="pied"><small>${h(S.nota || X.manana)}</small><button class="en" data-a="wdia">${WA}${h(X.mandarc)}</button></div>`
       : `<div class="preg"><h2>${h(d.q)}</h2>${dib(elDe('q' + i), 1.1)}</div><div class="dos">${op.map(o => `<button class="op" data-a="dia" data-i="${o}">${h(d.o[o])}</button>`).join('')}</div>`}</section>
-    <div class="rejas">${fichas(resto)}</div><div class="lista">${hechos.length && S.juego[hoy] == null ? filaJuego() : ''}${vuelve.map(filaVuelve).join('')}${filaConoce()}${S.juego[hoy] != null ? filaJuego() : ''}</div>
+    ${franjaPref()}<div class="rejas">${fichas(resto)}</div><div class="lista">${hechos.length && S.juego[hoy] == null ? filaJuego() : ''}${vuelve.map(filaVuelve).join('')}${filaConoce()}${S.juego[hoy] != null ? filaJuego() : ''}</div>
     ${ab.length < M.ORDEN.length ? `<p class="cand">${h(X.manabre)}</p>` : ''}
     ${hechos.length ? `<h2 class="sec">${h(X.hechos)}</h2><div class="lista">${hechos.map(fila).join('')}</div>` : ''}${lenguas()}${pie('hoy')}`;
   },
@@ -79,6 +79,14 @@ const P = {
     const J = M.juego(V.f, V.ronda), n = V.r.length;
     if (n >= 5) { const k = V.r.filter((x, i) => x === J[i].r).length; return `<div class="cab">${arriba()}${dib('juego', 0, 'heroe')}<h1>${h(T('acerto', { k }))}</h1><p class="dice">${h(X['j' + ac(k)])}</p></div><div class="cue">${J.map((j, i) => `<div class="fila2"><div class="mini">${dib(j.id + j.r, 1)}</div><p><b>${h(C.T[j.id].r[j.r].n)}</b><br>${h(C.T[j.id].r[j.r].h[j.h])}</p></div>`).join('')}</div>${fijo(bwa('wjuego'), siguiente() ? otroTest() : enl('ronda', X.ronda))}`; }
     const j = J[n], t = C.T[j.id]; return `${arriba(prog(n, 5))}<div class="q entra"><p class="pide">${h(X.juego)}</p><h2>${h(t.r[j.r].h[j.h])}</h2><div class="cua">${j.orden.map(o => `<button class="quien" data-a="jug" data-i="${o}"><span class="mini">${dib(j.id + o, 1)}</span><b>${h(t.r[o].n)}</b></button>`).join('')}</div></div>`;
+  },
+  // Dos mitades y un dedo. La que no escogés se vuelve la respuesta.
+  prefiere() {
+    const l = M.tanda(V.f, V.ronda), n = V.r.length;
+    if (n >= l.length && !V.ve) { const u = C.pref[l.at(-1)]; return `<div class="cab lleno">${arriba()}${dib('duelo', 0, 'heroe')}<h1>${h(X.preffin)}</h1><p class="dice">${h(X.preffin2)}</p></div>${fijo(bwa('wpref'), enl('masPref', X.ronda))}`; }
+    const i = V.ve ? n - 1 : n, d = C.pref[l[i]], s = V.ve ? V.r[i] : -1, quien = dib(elDe('p' + l[i] + s), .7);
+    const mitad = o => V.ve && o !== s ? `<button class="mitad dicho" data-a="sigPref"><b>${h(d.r[s])}</b><span class="en">${h(X.sigue)}</span></button>` : `<button class="mitad m${o}" data-a="${V.ve ? 'sigPref' : 'pref'}" data-i="${o}"><b>${h(d.o[o])}</b></button>`;
+    return `${arriba(prog(i, l.length))}<div class="pre"><h1>${h(X.pref)}</h1>${mitad(0)}<div class="raya">${quien}<i>${h(X.o)}</i></div>${mitad(1)}</div>`;
   },
   tabla() {
     const t = C.T[V.id]; return `${arriba(`<h1 class="t">${h(t.t)}</h1>`)}<div class="tab">${t.c.map((c, i) => `<button class="cas" data-a="casilla" data-i="${i}" aria-pressed="${V.m.includes(i)}"><i>${ico('p')}</i><span>${h(c)}</span></button>`).join('')}</div>
@@ -137,6 +145,7 @@ function fila(id) {
   return t.tipo === 'test' ? renglon('abrirRes', id, id + z.r, t.r[z.r].n, t.t) : t.tipo === 'tabla' ? renglon('abrirRes', id, id + M.nivel(z.m.length), t.n[M.nivel(z.m.length)].n, t.t) : renglon('abrirRes', id, portada(id), t.t, z.n.join(' + '));
 }
 const filaJuego = () => { const k = S.juego[hoy]; return renglon('juego', '', 'juego', X.juego, k == null ? X.juegosub : T('juegoya', { k })); };
+const franjaPref = () => `<button class="doble" data-a="prefiere"><span class="t">${h(X.pref)}<small>${h(X.prefsub)}</small></span>${dib('duelo', .8)}</button>`;
 const filaVuelve = id => renglon('hacer', id, id + S.tests[id].r, T('sigues', { c: C.T[id].r[S.tests[id].r].n }), C.T[id].t);
 const filaConoce = () => renglon('conoce', '', 'conoce', X.conoce, X.conocesub);
 const firma = () => S.nombre ? '' : `<input id="fi" maxlength="18" autocomplete="given-name" aria-label="${h(X.firma)}" placeholder="${h(X.firma)}">`;
@@ -174,7 +183,7 @@ function terminar(id, z, reto) {
 }
 const quizde = r => M.juego(V.f, V.ronda).map((j, i) => r[i] === j.r);
 const A = {
-  atras() { if ((V.v === 'test' && V.resp.length) || (['conoce', 'adivina'].includes(V.v) && V.r.length && V.r.length < 5)) { (V.resp || V.r).pop(); pintar(); } else volver(); },
+  atras() { if ((V.v === 'test' && V.resp.length) || (['conoce', 'adivina'].includes(V.v) && V.r.length && V.r.length < 5) || (V.v === 'prefiere' && V.r.length && (V.ve || V.r.length < M.TANDA))) { delete V.ve; (V.resp || V.r).pop(); pintar(); } else volver(); },
   salir: volver, yaver() { if (V.v === 'revela') ir({ v: 'res', id: V.id, nuevo: true }, true); },
   tab(i) { ir({ v: i }, true); },
   dia(i) {
@@ -187,6 +196,11 @@ const A = {
   ronda() { ir({ v: 'juego', f: hoy, ronda: V.ronda + 1, r: [] }, true); },
   jug(i, b) { if (V.oc) return; V.oc = 1; const j = M.juego(V.f, V.ronda)[V.r.length], bien = +i === j.r; document.querySelectorAll('.quien').forEach(x => x.classList.add(+x.dataset.i === j.r ? 'bien' : 'no')); if (!bien) b.classList.add('err');
     setTimeout(() => { delete V.oc; V.r.push(+i); if (V.r.length === 5 && !V.ronda && S.juego[V.f] == null) { S.juego[V.f] = quizde(V.r).filter(Boolean).length; S.jr = V.r; guardar(); } history.replaceState(V, ''); pintar(); scrollTo(0, 0); }, bien ? 700 : 1300); },
+  prefiere() { ir({ v: 'prefiere', f: hoy, ronda: S.pref?.f === hoy ? S.pref.n : 0, r: [] }); },
+  pref(i) { V.r.push(+i); V.ve = 1; history.replaceState(V, ''); pintar(); },
+  sigPref() { delete V.ve; if (V.r.length >= M.TANDA) { S.pref = { f: hoy, n: V.ronda + 1 }; guardar(); } history.replaceState(V, ''); pintar(); },
+  masPref() { M.pausaVale(S, 'juego', Date.now()); ir({ v: 'prefiere', f: hoy, ronda: V.ronda + 1, r: [] }, true); },
+  wpref() { const l = M.tanda(V.f, V.ronda), i = l.length - 1, d = C.pref[l[i]]; wa(T('wpref', { a: d.o[0], b: d.o[1], x: d.o[V.r[i]] }) + '\n' + URLBASE); },
   wjuego() { const r = quizde(V.r); wa(T('wjuego', { k: r.filter(Boolean).length, m: r.map(x => x ? '🟢' : '⚪').join('') }) + '\n' + URLBASE); },
   casilla(i, b) { i = +i; V.m = V.m.includes(i) ? V.m.filter(x => x !== i) : [...V.m, i]; b.setAttribute('aria-pressed', V.m.includes(i)); document.getElementById('cu').textContent = `(${V.m.length})`; history.replaceState(V, ''); },
   vertabla() { terminar(V.id, { m: V.m }); },
