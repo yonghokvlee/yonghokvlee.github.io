@@ -5,7 +5,7 @@
 //   duda   no la conoce en esa categoría; la persona decide si vale
 //   vacia / corta
 // Cada idioma trae su lista (datos-XX.js) y sus reglas de escritura.
-export const CATS = ["nombre", "apellido", "animal", "lugar", "comida", "fruta", "cosa", "ropa", "oficio", "cuerpo", "color", "deporte"];
+export const CATS = ["nombre", "apellido", "animal", "lugar", "comida", "fruta", "cosa", "ropa", "oficio", "cuerpo", "color", "deporte", "verbo", "adjetivo", "planta", "cocina"];
 const PROPIO = c => c === "nombre" || c === "apellido"; // los nombres se escriben de mil formas: no se corrigen
 let D, I, otras, COM, silabas; export let idioma = null;
 export async function usar(i) { if (idioma === i) return; D = (await import(`./datos-${i}.js`)).default; idioma = i; I = {}; COM = {}; otras = null; silabas = null; }
@@ -18,7 +18,7 @@ const jamo = s => [...s].map(ch => { const p = partes(ch); return p ? String.fro
 export const norm = s => idioma === "ko" ? s.normalize("NFC").replace(/[^가-힣]/g, "") : lat(s);
 export const inicial = n => { if (idioma !== "ko") return n[0]; const p = n && partes(n[0]); if (!p) return ""; const c = CHO[p[0]]; return LLANA[c] || c; };
 
-const ART = { es: /^(el|la|los|las|un|una|unos|unas) (?=.{2})/, en: /^(the|a|an) (?=.{2})/, ko: /^\b$/ };
+const ART = { es: /^(el|la|los|las|un|una|unos|unas) (?=.{2})/, en: /^(the|a|an|to) (?=.{2})/, ko: /^\b$/ };
 // Como suena: lo que se pronuncia igual, se perdona.
 const SUENA = {
   es: s => s.replace(/ñ/g, "ni").replace(/ph/g, "f").replace(/sh/g, "s").replace(/ch/g, "\u0002").replace(/h/g, "").replace(/\u0002/g, "ch").replace(/v/g, "b").replace(/qu(?=[ei])/g, "k").replace(/c(?=[ei])/g, "s").replace(/ck|c(?!h)|q/g, "k").replace(/z/g, "s").replace(/x/g, "s").replace(/ll/g, "y").replace(/g(?=[ei])/g, "j").replace(/gu(?=[ei])/g, "g").replace(/y(?![aeiou])/g, "i").replace(/w/g, "gu").replace(/(.)\1+/g, "$1").replace(/ /g, ""),
@@ -51,7 +51,11 @@ function distancia(a, b, max) { // Damerau-Levenshtein con corte
 }
 // Formas de una misma palabra: plural, y femenino en español.
 function* formas(n, c) {
-  yield n; if (idioma === "ko" || PROPIO(c) || c === "lugar") return;
+  yield n; if (idioma === "ko" && c === "verbo" && n.endsWith("기")) yield n.slice(0, -1) + "다";
+  if (idioma === "ko" && c === "adjetivo" && /[은한]$/.test(n)) yield n.endsWith("한") ? n.slice(0, -1) + "하다" : n.slice(0, -1) + "다";
+  if (idioma === "en" && c === "verbo" && /(ing|ed)$/.test(n)) { const b = n.replace(/(ing|ed)$/, ""); yield b; yield b + "e"; yield b.replace(/(.)\1$/, "$1"); }
+  if (idioma === "es" && c === "verbo" && n.endsWith("rse")) yield n.slice(0, -2);
+  if (idioma === "ko" || PROPIO(c) || c === "lugar") return;
   const u = [];
   if (idioma === "es" && n.endsWith("ces")) u.push(n.slice(0, -3) + "z");
   const irr = { mice: "mouse", geese: "goose", teeth: "tooth", feet: "foot", oxen: "ox", men: "man", women: "woman", lice: "louse", leaves: "leaf" };
@@ -86,7 +90,7 @@ function nombreKo(n) {
 }
 
 export function juzgar(cat, letra, texto, mias) {
-  let n = norm(texto); if (!n) return { r: texto.trim() && idioma === "ko" ? "corta" : "vacia" };
+  let n = norm(texto); if (!n) return texto.trim() && idioma === "ko" ? { r: "corta", alfa: 1 } : { r: "vacia" };
   const T = cargar(cat), art = ART[idioma];
   if (inicial(n) !== letra && art.test(n)) n = n.replace(art, "");
   else if (art.test(n) && n.replace(art, "")[0] === letra && !(cat === "lugar" && T.m.has(n))) n = n.replace(art, "");
@@ -95,6 +99,8 @@ export function juzgar(cat, letra, texto, mias) {
   for (const f of formas(n, cat)) if (T.m.has(f)) return { r: "bien", w: f === n ? T.m.get(f) : null };
   if (mias?.has(cat + ":" + n)) return { r: "bien", mia: 1 };
   if (idioma === "ko" && cat === "nombre" && nombreKo(n)) return { r: "bien" };
+  if (idioma === "ko" && cat === "verbo" && n.length > 3 && n.endsWith("하다") && general().has(n.slice(0, -2))) return { r: "bien" };
+  if (idioma === "ko" && cat === "planta" && /.(나무|꽃|풀)$/.test(n)) return { r: "bien" };
   // "Ana María", "García López"
   const ps = n.split(" "), propio = PROPIO(cat);
   if (ps.length > 1 && propio && ps.every(p => T.m.has(p) || /^(de|del|la|los|y)$/.test(p))) return { r: "bien" };
@@ -114,7 +120,7 @@ export function juzgar(cat, letra, texto, mias) {
   if (idioma !== "ko" && propio && suenaANombre(n, cat) && !general().has(n)) return { r: "bien" };
   // un error de dedo, solo si lo escrito no es ya otra palabra conocida
   const largo = idioma === "ko" ? jamo(n).length : n.length;
-  if (largo >= (idioma === "ko" ? 6 : 4) && !propio && !conocida(n)) {
+  if (largo >= (idioma === "ko" ? (cat === "verbo" || cat === "adjetivo" ? 5 : 6) : 4) && !propio && !conocida(n)) {
     const max = largo >= 9 ? 2 : 1, com = new Set(comunes(cat, letra).map(norm)), j = idioma === "ko" ? jamo : x => x, a = j(n); let mejor, d = max + 1, comun = false;
     for (const w of T.por[letra] || []) { const x = distancia(a, j(w), max); if (x < d || (x === d && x <= max && !comun && com.has(w))) { d = x; mejor = w; comun = com.has(w); } }
     // una palabra rara de la lista grande no basta para corregir a alguien

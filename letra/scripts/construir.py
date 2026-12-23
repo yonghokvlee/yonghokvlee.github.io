@@ -4,7 +4,7 @@ Uso: python3 -I scripts/construir.py <carpeta con spa.tab, wn30/, ciudades.json,
 Fuentes y licencias en datos/FUENTES.md."""
 import json, re, sys, unicodedata, collections, pathlib
 AQUI = pathlib.Path(__file__).resolve().parent.parent; F = pathlib.Path(sys.argv[1])
-CATS = 'nombre apellido animal lugar comida fruta cosa ropa oficio cuerpo color deporte'.split()
+CATS = 'nombre apellido animal lugar comida fruta cosa ropa oficio cuerpo color deporte verbo adjetivo planta cocina'.split()
 
 def norm(s):
     s = unicodedata.normalize('NFD', s.lower().replace('ñ', '\0'))
@@ -53,7 +53,10 @@ S = {
  'color': baja('chromatic_color#7', 'achromatic_color#7'),
  'deporte': baja('sport#4', 'game#4', 'dancing#4'),
  'oficio': baja('worker#18', 'professional#18', 'performer#18', 'scientist#18', 'creator#18', 'skilled_worker#18', 'health_professional#18', 'leader#18', 'athlete#18', 'official#18', 'merchant#18', 'specialist#18', 'intellectual#18', 'clergyman#18', 'serviceman#18', 'employee#18', 'maker#18', 'traveler#18', 'educator#18', 'communicator#18'),
- 'cosa': porlex(6, 17, 27, 21) ,
+ 'cosa': porlex(6, 17, 27, 21),
+ 'planta': porlex(20),
+ 'cocina': baja('kitchen_utensil#6', 'cooking_utensil#6', 'kitchen_appliance#6', 'tableware#6', 'cutlery#6', 'crockery#6', 'glass#6', 'bottle#6'),
+ 'verbo': set(), 'adjetivo': set(),
 }
 # palabras que el WordNet español pone mal o que darían vergüenza en un juego
 MALAS = set((AQUI/'datos/quitar.txt').read_text().split('\n')) if (AQUI/'datos/quitar.txt').exists() else set()
@@ -76,6 +79,14 @@ if (F/'nombres.json').exists():
     n = json.load(open(F/'nombres.json')); extra['nombre'] |= set(n['nombre']); extra['apellido'] |= set(n['apellido'])
 for c in ('comida',): extra[c] |= extra['fruta'] | set(propias['fruta'])
 extra['cosa'] |= extra['comida'] | extra['cuerpo'] | set(propias['comida']) | extra['ropa'] | set(propias['ropa'])
+def nuevas(): # en la cocina cabe toda la comida; frutas y verduras también son plantas
+    extra['cocina'] |= extra['comida'] | set(propias['comida']); extra['planta'] |= extra['fruta'] | set(propias['fruta']); extra['cosa'] |= extra['cocina'] | set(propias['cocina'])
+for l in open(F/'spa.tab'):
+    p = l.rstrip('\n').split('\t')
+    if len(p) > 2 and p[1] == 'spa:lemma' and re.fullmatch(r'[a-zñáéíóúü]{2,}', p[2]):
+        if p[0].endswith('-v') and re.search(r'(ar|er|ir|ír)$', p[2]): extra['verbo'].add(p[2])
+        if p[0].endswith('-a'): extra['adjetivo'].add(p[2])
+nuevas()
 
 sal, cuenta = {}, {}
 for c in CATS:
@@ -114,6 +125,11 @@ extra['lugar'] |= paises('en') | set(json.load(open(F/'ciudades.json')))
 n = json.load(open(F/'nombres.json')); extra['nombre'] |= set(n.get('nombre_en', [])) | set(n['nombre']); extra['apellido'] |= set(n.get('apellido_en', [])) | set(n['apellido'])
 extra['comida'] |= extra['fruta'] | set(propias['fruta'])
 extra['cosa'] |= extra['comida'] | extra['cuerpo'] | set(propias['comida']) | extra['ropa'] | set(propias['ropa'])
+nuevas()
+for t, c in (('verb', 'verbo'), ('adj', 'adjetivo')):
+    for l in open(F/f'wn30/wordnet/index.{t}'):
+        w = l.split(' ')[0]
+        if re.fullmatch(r'[a-z]{2,}', w): extra[c].add(w)
 sal, cuenta = {}, {}
 for c in CATS:
     ya = {norm(w) for w in propias[c]}; ex = {}
@@ -140,6 +156,10 @@ if n.get('nombre_ko'): extra['nombre'] |= set(n['nombre_ko']); extra['apellido']
 extra['lugar'] |= set(MK['lugar'])  # mecab-ko-dic, Apache 2.0
 extra['comida'] |= extra['fruta'] | set(propias['fruta'])
 extra['cosa'] |= extra['ropa'] | set(propias['ropa']) | extra['comida'] | set(propias['comida'])
+nuevas()
+MD = F/'x_mk/mecab-ko-dic-2.1.1-20180720'; col = lambda f: [l.rstrip('\n').split(',') for l in open(MD/f)]
+extra['verbo'] |= {p[0] + '다' for p in col('VV.csv')}; extra['adjetivo'] |= {p[0] + '다' for p in col('VA.csv')} | {p[0] + '하다' for p in col('XR.csv')}
+extra['adjetivo'] |= {p[0] for p in col('Inflect.csv') if p[4] == 'VA+ETM' and re.search(r'\+(ᆫ|은|는)/ETM', p[11])} # 예쁜, 작은
 sal, cuenta = {}, {}
 for c in CATS:
     ex = {w for w in extra[c] if re.fullmatch(r'[가-힣 ]+', w)} - set(propias[c]); sal[c] = ['|'.join(propias[c]), '|'.join(sorted(ex))]; cuenta[c] = (len(propias[c]), len(ex))

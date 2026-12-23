@@ -14,14 +14,14 @@ export const letrasDe = j => { // en coreano se vuelve a barajar hasta que ning�
   const r = azar(semana(j) * 7919); for (;;) { const g = GR[idioma].map(x => barajar(x, r)); if (g[0].every((_, i) => new Set(g.map(x => x[i])).size === 3)) return g.map(x => x[(j + 3) % 7]); }
 };
 export const sirve = (c, l, min = 7) => comunes(c, l).length >= min;
-const FAMILIAS = [["nombre", "apellido"], ["animal"], ["lugar"], ["comida", "fruta"], ["cosa", "ropa", "oficio", "cuerpo", "color", "deporte"]];
+const FAMILIAS = [["nombre", "apellido"], ["animal"], ["lugar"], ["comida", "fruta"], ["cosa", "ropa", "oficio", "cuerpo", "color", "deporte", "verbo", "adjetivo", "planta", "cocina"]];
 export function catsDe(j, l) { // cinco categorías que esa letra sí puede llenar
   const r = azar(j * 131 + l.charCodeAt(0)); const s = FAMILIAS.map(f => barajar(f.filter(c => sirve(c, l)), r)[0]).filter(Boolean);
   for (const c of barajar(CATS, r)) if (s.length < 5 && !s.includes(c) && sirve(c, l)) s.push(c);
   return s;
 }
 export const PTS = { bien: 10, casi: 10, mia: 5, llena: 10 };
-export const puntos = f => f.reduce((a, x) => a + (x.r === "bien" || x.r === "casi" ? PTS.bien : x.ok ? (x.existe && !x.en ? PTS.bien : PTS.mia) : 0), 0) + (f.every(vale) ? PTS.llena : 0);
+export const puntos = f => f.reduce((a, x) => a + (x.ig ? PTS.mia : x.r === "bien" || x.r === "casi" ? PTS.bien : x.ok ? (x.existe && !x.en ? PTS.bien : PTS.mia) : 0), 0) + (f.every(vale) ? PTS.llena : 0);
 export const vale = x => x.r === "bien" || x.r === "casi" || !!x.ok;
 export const MAXIMO = 3 * (5 * PTS.bien + PTS.llena);
 
@@ -45,7 +45,7 @@ export function practica(S, r = Math.random, l) { // la letra con más huecos, y
   const h = barajar(huecos(S, l), r), o = barajar(casillas().filter(k => k[0] === l).map(k => k.slice(2)).filter(c => !h.includes(c)), r);
   return { l, cats: [...h, ...o].slice(0, 5).sort((a, b) => CATS.indexOf(a) - CATS.indexOf(b)) };
 }
-export function relampago(r = Math.random, antes) { for (;;) { const L = letras(), l = L[Math.floor(r() * L.length)], c = CATS[Math.floor(r() * 12)]; if (sirve(c, l, idioma === "es" ? 24 : 15) && l + c !== antes) return { l, c }; } }
+export function relampago(r = Math.random, antes) { for (;;) { const L = letras(), l = L[Math.floor(r() * L.length)], c = CATS[Math.floor(r() * CATS.length)]; if (sirve(c, l, idioma === "es" ? 24 : 15) && l + c !== antes) return { l, c }; } }
 
 // Palabras de aquí. Se celebran cuando alguien las escribe y salen primero en los ejemplos.
 const CHAPINAS = new Set(("azacuán cenzontle chompipe chucho clarinero cusuco cutete coche chocoyo cotuza guapote güis jute juilín masacuata pizote quetzal ronrón saraguate sanate tacuacín tecolote tepezcuintle taltuza tigrillo zompopo xolo zopilote micoleón casampulga chinchintor garrobo barba~amarilla talconete coralillo colocho patojo " +
@@ -77,7 +77,16 @@ export const inicialDe = w => inicial(norm(w));
 // La semana: qué letras ya salieron bien y qué quedó pendiente de un día anterior.
 const lunes = j => j - (j + 3) % 7;
 export const hechasSemana = (S, j) => { const s = new Set(); for (let k = lunes(j); k < lunes(j) + 7; k++) letrasDe(k).slice(0, (S.dias[k] || []).length).forEach(x => s.add(x)); return s; };
-export const pendientes = (S, j) => { for (let k = lunes(j); k < j; k++) { const n = (S.dias[k] || []).length; if (n < 3) return { j: k, ls: letrasDe(k).slice(n) }; } return null; };
+export const pendientes = (S, j, desde = 0) => { for (let k = Math.max(lunes(j), desde); k < j; k++) { const n = (S.dias[k] || []).length; if (n < 3) return { j: k, ls: letrasDe(k).slice(n) }; } return null; };
 
 // Un relámpago fijo por día, igual para todos: el cierre después de las tres letras.
 export function relampagoDe(j) { return relampago(azar(j * 977)); }
+
+// La seño: escribe junto con la persona, a la vista y con nombre de personaje; no se hace pasar por otro jugador.
+export const NIVEL = .3, GRACIA = 10; // empieza fácil
+export function seno(cats, l, nivel, seg, r = Math.random) { // qué escribe y en qué segundo; w vacío = no se le ocurrió
+  const dif = Math.max(0, .12 - nivel * .08), fin = seg * (1.02 - .55 * nivel) * (.88 + r() * .24); let en = 0; const p = cats.map(() => .6 + r() * .8), T = p.reduce((a, b) => a + b);
+  return barajar(cats, r).map((c, i) => { en += p[i] / T * fin; const raro = comunes(c, l).length < 12 ? .1 : 0; return { c, w: r() < dif + raro + (1 - nivel) * .14 ? "" : ejemplos(c, l, [], r, 1)[0], en }; });
+}
+export const puntosSeno = f => f.reduce((a, x) => a + (x.s ? x.ig ? PTS.mia : PTS.bien : 0), 0) + (f.every(x => x.s) ? PTS.llena : 0);
+export const ajusta = (n, dif) => Math.min(1, Math.max(0, n + Math.max(-.12, Math.min(.12, dif / 250)))); // sube si le ganan, baja si gana
