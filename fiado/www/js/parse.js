@@ -63,6 +63,7 @@ function numero(T, i) {
 function montos(T) {
   const G = [];
   for (let i = 0; i < T.length;) {
+    if (['talla', 'etapa', 'numero', 'marca'].includes(T[i].k)) { const n = numero(T, i + 1); if (n) { i = n.fin; continue; } }
     if (ARTICULO.has(T[i].k) && T[i + 1]?.k === 'ciento' && T[i + 2]?.k === 'de') { G.push({ ini: i, fin: i + 2, c: 10000, moneda: false, cantidad: true }); i += 2; continue; }
     if (T[i].k === 'choca') { G.push({ ini: i, fin: i + 1, c: 25, moneda: true }); i++; continue; }
     const n = numero(T, i);
@@ -92,7 +93,7 @@ export function lev(a, b) {
 }
 const genero = k => ['doña', 'dona', 'seño', 'sra', 'señora', 'tia', 'la', 'comadre', 'niña', 'nia', 'doctora', 'hermana'].includes(k) ? 'f' : ['don', 'sr', 'señor', 'tio', 'el', 'compadre', 'doctor', 'hermano'].includes(k) ? 'm' : '';
 // Como suena, no como se escribe: Lucky/Luki, Wendy/Güendi, Bictor/Víctor
-const suena = w => w.replace(/ck|qu|c(?=[aou]|$|[lrt])/g, 'k').replace(/c(?=[ei])|z/g, 's').replace(/ph/g, 'f').replace(/v/g, 'b').replace(/^(gu|hu|w)(?=[aei])/g, 'w').replace(/h/g, '').replace(/ll/g, 'y').replace(/y$/g, 'i').replace(/(.)\1/g, '$1');
+const suena = w => w.replace(/ck|qu|c(?=[aou]|$|[lrt])/g, 'k').replace(/c(?=[ei])|z/g, 's').replace(/ph/g, 'f').replace(/v/g, 'b').replace(/^j(?=[aeiou]i|e)/g, 'y').replace(/^(gu|hu|w)(?=[aei])/g, 'w').replace(/h/g, '').replace(/ll/g, 'y').replace(/y$/g, 'i').replace(/(.)\1/g, '$1');
 const parecida = (a0, b0) => { if (a0 === b0) return 1; const a = suena(a0), b = suena(b0); if (a === b) return 0.95; const L = Math.max(a.length, b.length); const d = lev(a, b); return L >= 4 && d === 1 ? 0.85 : L >= 7 && d === 2 ? 0.7 : 0; };
 
 const Tit = s => s.replace(/(^|\s)(\p{L})/gu, (_, a, b) => a + b.toUpperCase()).replace(/\b(De|La|El|Del|Los|Las|Y)\b/g, (m, _, i) => i ? m.toLowerCase() : m);
@@ -109,7 +110,7 @@ const igual = (a, b) => { const x = norm(a).split(' '), y = norm(b).split(' '); 
 export function entender(texto, clientes = []) {
   let T = partir(texto).map((t, i) => ({ ...t, i }));
   // "abona 30 y queda debiendo 15": lo que queda no es el pago
-  const q = T.findIndex((t, i) => ['queda', 'quedan', 'resta', 'restan'].includes(t.k) && i > 2 && T.slice(0, i).some(x => PAGO.has(x.k)));
+  const q = T.findIndex((t, i) => (['queda', 'quedan', 'resta', 'restan'].includes(t.k) || (t.k === 'quedo' && ['debiendo', 'a'].includes(T[i + 1]?.k))) && i > 2 && T.slice(0, i).some(x => PAGO.has(x.k)));
   if (q > 0) T = T.slice(0, q);
   const r = { tipo: 'fio', nombre: '', cliente: null, opciones: [], concepto: '', centavos: 0, todo: false, duda: false };
   const G = montos(T); let g = elegir(G, T); const otros = [];
@@ -119,7 +120,9 @@ export function entender(texto, clientes = []) {
   else if (g) {
     // Varios precios en una frase se suman: "pan 5 y leche 9"
     const precio = x => x !== g && !x.cantidad && x.fin < g.ini && x.ini > 0 && (T[x.fin]?.k === 'y' || [',', '.', ';'].includes(T[x.fin]?.k)) && !['de', ',', '.', ';'].includes(T[x.ini - 1].k) && (x.moneda || PRODUCTO.has(T[x.ini - 1].k) || PRODUCTO.has(T[x.ini - 2]?.k));
-    for (const x of G) if (precio(x)) { otros.push(x); g = { ...g, c: g.c + x.c }; }
+    // "cinco quetzales de queso y tres de crema"
+    const extra = x => g.moneda && x !== g && x.ini > g.fin && T[x.ini - 1].k === 'y' && T[x.fin]?.k === 'de';
+    for (const x of G) if (precio(x) || extra(x)) { otros.push(x); g = { ...g, c: g.c + x.c }; }
   }
   if (g) r.centavos = g.c;
   // "treinta y …" sin entender lo que sigue: mejor que lo confirme la persona

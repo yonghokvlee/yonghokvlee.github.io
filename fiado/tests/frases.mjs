@@ -55,7 +55,8 @@ let ok = 0; const mal = [];
 for (const [f, n, c, m, t] of F) { const r = entender(f, C); const b = r.cliente?.nombre === n && r.centavos === +m && r.tipo === t && r.concepto.toLowerCase().includes(c.toLowerCase()); b ? ok++ : mal.push(`${f} => ${r.cliente?.nombre || '?' + r.nombre}|${r.concepto}|${r.centavos}|${r.tipo}${r.duda ? '|duda' : ''}`); }
 console.log(`${ok}/${F.length}`); if (mal.length) console.log(mal.join('\n'));
 import fs from 'fs';
-const C2 = ['Seño Vicky', 'Don Rafa', 'Lupita', 'El chino', 'Doña Tere', 'Walter', 'Familia Batz', 'Don Walter Coc'].map((nombre, i) => ({ id: '' + i, nombre })), mal2 = [];
-for (const l of fs.readFileSync(new URL('frases2.txt', import.meta.url), 'utf8').trim().split('\n')) { const [f, n, c, m, t] = l.split('|'), r = entender(f, C2); if (!(r.cliente?.nombre === n && (m ? r.centavos === +m : r.todo) && r.tipo === t && r.concepto.toLowerCase().includes(c.toLowerCase()))) mal2.push(f); }
-console.log('segunda lista, fallas:', mal2.length, mal2.join(' / '));
+const cl = L => L.map((nombre, i) => ({ id: '' + i, nombre })), mal2 = [];
+for (const [arch, cs] of [['frases2.txt', cl(['Seño Vicky', 'Don Rafa', 'Lupita', 'El chino', 'Doña Tere', 'Walter', 'Familia Batz', 'Don Walter Coc'])], ['frases3.txt', cl(['Doña Julia', 'Don Meme', 'Jeimy', 'La vecina de enfrente', 'Oscar mi primo', 'Seño Paty', 'Oscar Pérez'])]])
+  for (const l of fs.readFileSync(new URL(arch, import.meta.url), 'utf8').trim().split('\n')) { const [f, n, c, m, t] = l.split('|'), r = entender(f, cs); if (!(r.cliente?.nombre === n && (m ? r.centavos === +m : r.todo) && r.tipo === t && r.concepto.toLowerCase().includes(c.toLowerCase()))) mal2.push(f + ' => ' + JSON.stringify([r.nombre, r.concepto, r.centavos, r.tipo])); }
+console.log('listas 2 y 3, fallas:', mal2.length, mal2.join(' / '));
 if (mal.length + mal2.length) process.exit(1);
