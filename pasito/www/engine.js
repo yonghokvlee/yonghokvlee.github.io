@@ -14,8 +14,12 @@ export const BY = Object.fromEntries(ACTS.map(a => [a.id, a]));
 // Pesos ajustables: la simulación larga los busca.
 export const W = {
   prio: 1.87, gap: 0.6, floor: 0.9, stepOk: 4.1, stepNear: 1.3, like: 0.6, enjoyed: 0.6, refused: 1.5,
-  fresh: 4.8, practice: 1.4, practiceMin: 2, practiceMax: 8, easyStart: 0.6, trust: 0.5, grow: 0.01,
+  fresh: 4.8, practice: 1.4, practiceMin: 2, practiceMax: 8, fun: .5, funFirst: 4, easyStart: 0.6, trust: 0.5, grow: 0.01,
 };
+// Diversión, leída actividad por actividad (docs/재미.md): 3 da risa o ganas de repetir, 1 se siente tarea. Las demás, 2.
+const FUN3 = "len-animales len-calcetin len-adivina sen-taquito sen-masa sen-agua sen-camino sen-espalda sen-oso aba-imita aba-semaforo aba-simon soc-cucu soc-cosquillas soc-pausa soc-tienda soc-torre soc-espejo soc-comidita mot-rasga mot-tunel mot-tira mot-animales mot-linea mot-baila mot-estatua auto-calcetines auto-refa auto-sirvo".split(" ");
+const FUN1 = "len-masuna aba-primero aba-termina soc-gracias auto-manos auto-cuchara auto-orden mot-sigue".split(" ");
+export const fun = id => FUN3.includes(id) ? 3 : FUN1.includes(id) ? 1 : 2;
 const COND = {
   delay: { len: .5 }, autism: { len: .4, soc: .6, sen: .3 }, adhd: { aba: .6, sen: .5, mot: .3 }, dd: { auto: .6, mot: .4, len: .2 },
 };
@@ -111,6 +115,7 @@ function rank(area, c, log, today, st, ban, w, salt) {
       if (last.r === 3 && a.step < st[area]) s -= 1;
       if (last.fun) s += w.enjoyed;
     }
+    s += (fun(a.id) - 2) * (first ? w.funFirst ?? 4 : w.fun ?? .5);
     if (first) s += w.easyStart * ((a.min <= 5 ? 1 : 0) + (a.mats.every(m => BASIC.includes(m)) ? .7 : 0));
     return { a, s: s + hash(a.id + today + salt) * .8 };
   }).sort((x, y) => y.s - x.s);

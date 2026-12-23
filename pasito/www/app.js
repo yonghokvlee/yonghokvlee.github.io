@@ -1,7 +1,7 @@
 import * as E from "./engine.js";
 import { mk, LANGS, AREA_NAMES, MAT, TIPS, CENTERS, PROOF, KEYS } from "./i18n.js";
 
-import { lienzo, tela } from "./tejido.js";
+import { lienzo, retazos } from "./tejido.js";
 import { ico, TARJETAS } from "./iconos.js";
 import { puedeAnuncio, preparar, mostrar } from "./ads.js";
 import { VAC_SRC, BROTE, vacPlan, ageMonths } from "./vacunas.js";
@@ -17,14 +17,15 @@ const txt = a => S.lang === "es" ? a.es : S.lang === "en" ? a.en : a.ko;
 const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const an = k => AREA_NAMES[k][li()], mat = m => MAT[m][li()];
+const un = k => (S.lang === "ko" ? "" : " ") + t(k);
 const SIGNS = ["look", "smile", "sound", "word", "gest", "try", "stay"];
 const b = (act, html, cls = "opt", extra = "") => `<button class="${cls}" data-a="${act}" ${extra}>${html}</button>`;
 const on = v => `aria-pressed="${!!v}"`;
 
-/* ---------- tejido: cada actividad es una fila ---------- */
-function weave(max = 14) {
-  const r = S.log.filter(e => e.r != null && E.BY[e.id]).slice(-max).reverse().map(e => E.BY[e.id].area);
-  return r.length ? `<div class="weave">${tela(r)}</div>` : `<p class="mid">${t("weave_0")}</p>`;
+/* ---------- tejido: cada juego es un retazo ---------- */
+function weave(max = 4) {
+  const r = S.log.filter(e => e.r != null && E.BY[e.id]).slice(-max).map(e => E.BY[e.id]);
+  return r.length ? `<div class="weave">${retazos(r)}</div>` : `<p class="mid">${t("weave_0")}</p>`;
 }
 
 /* ---------- primera vez ---------- */
@@ -58,13 +59,13 @@ const V = {
   },
   flow() {
     const k = flow()[ui.i], p = `${head("", "fback")}<div class="bar"><i style="width:${(ui.i + 1) / flow().length * 100}%"></i></div><div class="stack">`;
-    if (k === "age") return p + `<h1>${t("q_age")}</h1><div class="grid">${[[18, "1½"], [24, 2], [36, 3], [48, 4], [60, 5], [72, 6], [84, 7], [96, 8], [108, "9+"]].map(([m, l]) => b("age:" + m, `<b style="font-size:26px">${l}</b> ${t("yrs")}`, "sq", on(D.ageM === m))).join("")}</div></div>`;
+    if (k === "age") return p + `<h1>${t("q_age")}</h1><div class="grid">${[[18, "1½"], [24, 2], [36, 3], [48, 4], [60, 5], [72, 6], [84, 7], [96, 8], [108, "9+"]].map(([m, l]) => b("age:" + m, `<b style="font-size:26px">${l}</b>${un("yrs")}`, "sq", on(D.ageM === m))).join("")}</div></div>`;
     if (k === "cond") return p + `<h1>${t("q_cond")}</h1><p class="mid">${t("q_cond2")}</p>${["delay", "autism", "adhd", "both", "dd"].map(c => b("cond:" + c, t("c_" + c))).join("")}</div>`;
     if (k[1] === "_") { const a = k.slice(2); return p + `<h1>${t("qs_" + a)}</h1>${[1, 2, 3].map(n => b(`lv:${a}:${n}`, t("a_" + a + n), "opt", on(D.start[a] === n))).join("")}</div>`; }
     if (k === "prio") return p + `<h1>${t("q_prio")}</h1>${E.AREAS.map(a => b("prio:" + a, t("p_" + a), "opt", on(D.prio === a))).join("")}</div>`;
     if (k === "flags") { const any = Object.values(D.flags).some(Boolean); return p + `<h1>${t("q_flags")}</h1><p class="mid">${t("q_flags2")}</p>${(ui.full ? FL : ASK).map(f => b("flag:" + f, t("f_" + f), "opt chk", on(D.flags[f]))).join("")}${D.flags.lost ? `<div class="warn"><h2>${t("lost_h")}</h2><p>${t("lost_t")}</p></div>` : ""}${b("fnext", any ? t("next") : t("none_go"), "go")}</div>`; }
     if (k === "mats") return p + `<h1>${t("q_mats")}</h1><p class="mid">${t("q_mats2")}</p><div class="grid two">${E.MATS.filter(m => !E.BASIC.includes(m)).map(m => b("mat:" + m, mat(m), "sq", on(D.mats.includes(m)))).join("")}</div>${b("fnext", t("next"), "go")}</div>`;
-    return p + `<h1>${t("q_min")}</h1><div class="grid">${[5, 10, 15].map(m => b("min:" + m, `<b style="font-size:24px">${m}</b> ${t("minu")}`, "sq", on(D.min === m))).join("")}</div></div>`;
+    return p + `<h1>${t("q_min")}</h1><div class="grid">${[5, 10, 15].map(m => b("min:" + m, `<b style="font-size:24px">${m}</b>${un("minu")}`, "sq", on(D.min === m))).join("")}</div></div>`;
   },
   // Hoy: una sola cosa a la vez. Todo lo demás vive en "Más".
   hoy() {
@@ -74,13 +75,13 @@ const V = {
     const vp = S.birth ? vacPlan(S.birth, S.vac || [], today()).find(v => v.st === "next") : null;
     if (vp && vp.d - today() <= 14) h += b("vac", t("vac_near", { d: dayLong(vp.d) }), "row aviso");
     if (done) {
-      h += `<div class="stack"><h1>${t("done_today")}</h1><div class="grow">${weave(7)}</div>${MILE.includes(l.length) ? `<h2>${t("mile", { n: l.length })}</h2>` : ""}<p>${t("week_sum", { d: E.stats(S.log, today()).weekDays })}</p>${oneAsk()}`;
+      h += `<div class="stack"><h1>${t("done_today")}</h1><div class="grow">${weave(4)}</div>${MILE.includes(l.length) ? `<h2>${t("mile", { n: l.length })}</h2>` : ""}<p>${t("week_sum", { d: E.stats(S.log, today()).weekDays })}</p>${oneAsk()}`;
       const nx = last.r > 0 && !last.micro && p.extra.map(i => E.BY[i]).find(q => !l.some(e => e.d === today() && e.id === q.id));
       return h + (nx ? b("act:" + nx.id + ":0", t("more_go", { a: txt(nx)[0] }), "alt") : "") + "</div>";
     }
     const sh = E.shortDay(S.log, today());
     if (l.length && today() - last.d >= 3) h += `<div class="note" style="margin-bottom:12px"><h2>${t("back_h")}</h2><p>${t("back_t")}</p></div>`;
-    h += `<article class="hero">${lienzo(a.id, a.area)}<h1>${x[0]}</h1><p class="facts">${a.min} ${t("minu")} · ${a.mats.length ? a.mats.map(mat).join(", ") : t("nothing")}</p>
+    h += `<article class="hero">${lienzo(a.id, a.area)}<h1>${x[0]}</h1><p class="facts">${a.min}${un("minu")} · ${a.mats.length ? a.mats.map(mat).join(", ") : t("nothing")}</p>
       <p class="why mid">${because(a)}</p>${sh ? b("cant", t("two_go"), "go") : b("act:" + a.id + ":1", t("start"), "go")}</article>`;
     return h + (S.rest.includes(today()) ? `<p class="note" style="margin-top:12px">${t("rest_t")}</p>` : sh ? b("act:" + a.id + ":1", t("full"), "txt", 'style="margin-top:12px"') : b("cant", t("two_min"), "txt", 'style="margin-top:12px"'));
   },
@@ -144,7 +145,7 @@ const V = {
   ayuda() {
     return `${head("", "tab:mas")}<div class="warn"><h2>${t("red_h")}</h2><ul class="l">${KEYS.red[li()].map(x => `<li>${x}</li>`).join("")}</ul></div>
       <section class="sec"><h2>${t("doc_h")}</h2><p>${t("doc_t")}</p></section>
-      <section class="sec"><h2>${t("free_h")}</h2><p class="mid" style="margin-bottom:10px">${t("free_t")}</p>${CENTERS.map(c => `<div class="nivel"><span class="g"><b>${c[0]}</b><span class="sm">${c[1]}, ${c[2]} ${t("yrs")}</span></span><a class="tel" href="tel:+502${c[3]}">${c[3].slice(0, 4)}-${c[3].slice(4)}</a></div>`).join("")}<div class="nivel"><span class="g"><b>Retalhuleu, Chiquimula, Alta Verapaz, Petén</b><span class="sm">${t("sosep")}</span></span></div></section>
+      <section class="sec"><h2>${t("free_h")}</h2><p class="mid" style="margin-bottom:10px">${t("free_t")}</p>${CENTERS.map(c => `<div class="nivel"><span class="g"><b>${c[0]}</b><span class="sm">${c[1]}, ${c[2]}${un("yrs")}</span></span><a class="tel" href="tel:+502${c[3]}">${c[3].slice(0, 4)}-${c[3].slice(4)}</a></div>`).join("")}<div class="nivel"><span class="g"><b>Retalhuleu, Chiquimula, Alta Verapaz, Petén</b><span class="sm">${t("sosep")}</span></span></div></section>
       <section class="sec"><h2>${t("ev_h")}</h2><ul class="l">${KEYS.ev[li()].map(x => `<li>${x}</li>`).join("")}</ul></section><section class="sec"><h2>${t("priv_h")}</h2><p>${t(plug("AdMob") ? "priv_ad" : "priv_t")}</p></section>`;
   },
 };
@@ -153,7 +154,7 @@ const V = {
 const PER = ["child", "log", "rest", "plans", "birth", "vac", "vacRem", "board"];
 const saca = () => Object.fromEntries(PER.map(k => [k, S[k]]));
 const pone = k => { const f = fresh(); for (const x of PER) S[x] = k?.[x] ?? f[x]; };
-const kidName = k => k.child.name ? esc(k.child.name) : `${t("kid", { n: k.child.n || 1 })} · ${Math.floor(k.child.ageM / 12)} ${t("yrs")}`;
+const kidName = k => k.child.name ? esc(k.child.name) : `${t("kid", { n: k.child.n || 1 })} · ${Math.floor(k.child.ageM / 12)}${un("yrs")}`;
 
 /* ---------- pregunta corta encima de la pantalla ---------- */
 const cierra = () => document.querySelector("dialog")?.remove();
@@ -212,7 +213,7 @@ function report() {
   const st = E.steps(S.child, S.log), s = E.stats(S.log, today()), n = {};
   for (const e of S.log) for (const g of e.signs || []) n[g] = (n[g] || 0) + 1;
   const fl = Object.keys(S.child.flags).filter(f => S.child.flags[f]).map(f => "- " + t("f_" + f));
-  return [`Pasito${S.child.name ? " · " + S.child.name : ""} · ${Math.floor(S.child.ageM / 12)} ${t("yrs")}`, t("week_sum", { d: s.weekDays, m: s.weekMin }), "", ...E.AREAS.map(k => `${an(k)}: ${t("step")} ${st[k]}/3 (${S.log.filter(e => E.BY[e.id]?.area === k && e.r != null).length})`), ...(Object.keys(n).length ? ["", t("what_did"), ...Object.entries(n).map(([g, c]) => `- ${t("s_" + g)}: ${c}`)] : []), ...(fl.length ? ["", ...fl] : []), "", t("steps_note")].join("\n");
+  return [`Pasito${S.child.name ? " · " + S.child.name : ""} · ${Math.floor(S.child.ageM / 12)}${un("yrs")}`, t("week_sum", { d: s.weekDays, m: s.weekMin }), "", ...E.AREAS.map(k => `${an(k)}: ${t("step")} ${st[k]}/3 (${S.log.filter(e => E.BY[e.id]?.area === k && e.r != null).length})`), ...(Object.keys(n).length ? ["", t("what_did"), ...Object.entries(n).map(([g, c]) => `- ${t("s_" + g)}: ${c}`)] : []), ...(fl.length ? ["", ...fl] : []), "", t("steps_note")].join("\n");
 }
 async function share(text) {
   const P = plug("Share"); if (P) { try { await P.share({ text }); } catch {} return; }
@@ -283,7 +284,7 @@ const ACT = {
 };
 function draw(keep) {
   const y = scrollY, tabs = ["hoy", "mas"], tab = tabs.includes(ui.v);
-  root.className = (tab ? "" : "solo") + (keep ? " still" : "");
+  root.className = (keep ? "" : "entra ") + (tab ? "" : "solo") + (keep ? " still" : "");
   root.innerHTML = `<main>${V[ui.v]()}</main>` + (tab ? `<nav class="nav"><div>${["hoy", "mas"].map(k => b("tab:" + k, t("tab_" + k), "", ui.v === k ? 'aria-current="page"' : "")).join("")}</div></nav>` : "");
   scrollTo(0, keep ? y : 0);
 }

@@ -43,37 +43,47 @@ async function visit(lang, width) {
   await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]); S.rate = [{}, {}]; localStorage["pasito.v1"] = JSON.stringify(S); }); await p.reload(); await chk("hoy20"); const nChk = await p.locator('[data-a^="chk:"]').count(); await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]); S.log.forEach(e => e.d--); S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); }); await p.reload(); await chk("hoy21"); seen.direct = (await p.locator(".hero .go").count()) === 1; seen.chk = nChk; seen.hoy = await p.locator("#app button").count(); await p.click(".hero .go"); seen.one = await p.locator(".steps li").count(); seen.act = await p.locator("#app button").count();
   await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]); S.log.forEach(e => e.d -= 6); S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); }); await p.reload(); await chk("regreso"); await c("cant"); await c("rest"); seen.rest = await p.evaluate(() => JSON.parse(localStorage["pasito.v1"]).log.length); await ctx.close();
 }
-await Promise.all([["es", 320], ["es", 360], ["es", 412], ["en", 320], ["en", 360], ["en", 412], ["ko", 320], ["ko", 360], ["ko", 412]].map(x => visit(...x)));
+// Ningún botón muerto: pulsa cada botón de cada pantalla y espera un cambio visible (o que se abra compartir o descargar).
+async function dead() {
+  const ctx = await br.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: "reduce" }), out = []; await ctx.addInitScript(() => { window.__s = 0; navigator.share = async () => { window.__s++; }; HTMLAnchorElement.prototype.click = function () { window.__s++; }; });
+  const p = await ctx.newPage(), go = async w => { for (const a of w) await p.locator(a[0] === "." ? a : `[data-a="${a}"]`).first().click(); };
+  await p.goto("http://localhost:8124/index.html"); await go(["flow", "age:36", "prio:len", "fnext", ".hero .go", "rate", "res:2", "fin"]); const done = await p.evaluate(() => localStorage["pasito.v1"]); await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]); S.log = []; S.birth = "2025-08-20"; S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); }); const base = await p.evaluate(() => localStorage["pasito.v1"]);
+  const paths = [["", []], ["", ["demo"]], [base, []], [base, ["cant"]], [base, [".hero .go"]], [base, [".hero .go", "rate"]], [base, [".hero .go", ".top .casa"]], [base, [".hero .go", ".txt"]], [done, []], ...["tab:prog", "tab:sem", "vac", "tab:hijo", "board", "remask", "tab:ayuda"].map(v => [base, ["tab:mas", v]]), [base, ["tab:mas"]], [base, ["tab:mas", "tab:hijo", "edit"]]];
+  for (const [st, w] of paths) { const load = async () => { await p.evaluate(s => s ? localStorage["pasito.v1"] = s : localStorage.clear(), st); await p.reload(); await go(w); }; await load(); const sel = await p.locator("dialog").count() ? "dialog button" : "button", n = await p.locator(sel).count();
+    for (let i = 0; i < n; i++) { if (i) await load(); const e = p.locator(sel).nth(i); if (await e.getAttribute("aria-pressed") === "true" || await e.getAttribute("aria-current")) continue; const a = await p.evaluate(() => document.body.innerHTML + window.__s), nm = await e.getAttribute("data-a"); if (nm === "speak") continue; await e.click(); await p.waitForTimeout(30); if (a === await p.evaluate(() => document.body.innerHTML + window.__s)) out.push(w.join(">") + ">" + nm); seen.btn = (seen.btn || 0) + 1; } }
+  seen.dead = out; await ctx.close();
+}
+await Promise.all([dead(), ...[["es", 320], ["es", 360], ["es", 412], ["en", 320], ["en", 360], ["en", 412], ["ko", 320], ["ko", 360], ["ko", 412]].map(x => visit(...x))]);
 const ctx = await br.newContext(), p = await ctx.newPage(); await p.goto("http://localhost:8124/index.html"); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(500); await ctx.setOffline(true); srv.close(); srv.closeAllConnections(); let off = false; try { await p.reload(); off = (await p.locator("h1").count()) > 0; } catch {} await br.close();
 const src = fs.readdirSync(W).filter(f => f.endsWith(".js")).map(f => fs.readFileSync(path.join(W, f), "utf8")), all = JSON.stringify([KEYS, PROOF, TIPS, E.ACTS.map(a => [a.es, a.en, a.ko])]);
 const claims = (all.match(/[^."]*(\bcura\b|\bcurar|\bcure\b|normaliz|garantiz|guarantee|will be normal|niño normal|정상으로|정상 발달|완치|치료됩니다|치료해)[^."]*/gi) || []).filter(x => !/(No diagnostica|not diagnose|does not|treat, cure|완치, 예방하지 않)/i.test(x));
 /* puntaje */
-add("A1", 3, seen.direct && seen.one === 3, "다시 열면 바로 오늘 활동, 1번 눌러 방법");
-add("A2", 3, seen.setup <= 5 && seen.hoy <= 5, `첫 설정 ${seen.setup}번, 오늘 화면 버튼 ${seen.hoy}개`);
+add("A1", 2, seen.direct && seen.one === 3, "다시 열면 바로 오늘 활동, 1번 눌러 방법");
+add("A2", 2, seen.setup <= 5 && seen.hoy <= 5, `첫 설정 ${seen.setup}번, 오늘 화면 버튼 ${seen.hoy}개`);
 add("A3", 4, !ec.nomat && !ec.late, `물건 없음 ${ec.nomat}, 시간 초과 ${ec.late} / ${ec.n}일`);
 add("A4", 3, !ec.consec && ec.minDistinct >= 12, `연속 ${ec.consec}, 가장 적은 종류 ${ec.minDistinct} (${ec.who})`);
-add("A5", 3, E.ACTS.every(a => a.es[8]) && seen.rest === 14, `2분 버전 ${E.ACTS.length}개, 쉬어도 기록 ${seen.rest}개 유지`);
+add("A5", 2, E.ACTS.every(a => a.es[8]) && seen.rest === 14, `2분 버전 ${E.ACTS.length}개, 쉬어도 기록 ${seen.rest}개 유지`);
 add("A6", 5, s.w4 >= .8, `4주차 주 4일 이상 ${(s.w4 * 100).toFixed(1)}%`);
 add("A7", 3, s.done >= .7, `완료율 ${pct(s.done)}`);
 add("A8", 3, s.min >= 13, `하루 체류 중앙값 ${s.min.toFixed(1)}분`);
 add("F1", 3, seen.ahaTaps <= 3, `${seen.ahaTaps}번 눌러 아이 반응과 뜻`);
-add("F2", 4, s.ease >= .8, `쉽게 따라 하겠다 4~5점 ${pct(s.ease)}`);
+add("F2", 3, s.ease >= .8, `쉽게 따라 하겠다 4~5점 ${pct(s.ease)}`);
 add("F3", 4, s.use >= .8, `효과 있겠다 4~5점 ${pct(s.use)}`);
 add("F4", 3, s.both >= .7, `둘 다 ${pct(s.both)}`);
 add("F5", 2, seen.q === 5 && seen.rate === 1, "첫 활동 뒤 두 질문, 폰에 저장");
-add("B1", 3, !longS.length && FH >= 80, `가독성 ${FH.toFixed(1)}, 긴 문장 ${longS.length} ${longS.slice(0, 3).join(" | ")}`);
+add("B1", 2, !longS.length && FH >= 80, `가독성 ${FH.toFixed(1)}, 긴 문장 ${longS.length} ${longS.slice(0, 3).join(" | ")}`);
 add("B2", 2, full, `${E.ACTS.length}개 활동, 세 언어`);
 add("B3", 3, !ui.size && !errs.length, `문제 ${ui.size} ${[...ui].slice(0, 12).join(" · ")} ${errs.slice(0, 2)}`);
 add("B4", 2, !cx.size, `대비 부족 ${cx.size} ${[...cx].slice(0, 5).join(" · ")}`);
 add("B5", 2, seen.listen === 1, "듣기 버튼");
-add("C1", 3, ec.near >= .95 && ec.exact >= .6, `±1 ${pct(ec.near)}, 일치 ${pct(ec.exact)}`);
+add("C1", 2, ec.near >= .95 && ec.exact >= .6, `±1 ${pct(ec.near)}, 일치 ${pct(ec.exact)}`);
 add("C2", 2, ec.prio === 1 && ec.cover === 1, `필요 영역 ${pct(ec.prio)}, 14일 여섯 영역 ${pct(ec.cover)}`);
-add("C3", 3, E.ACTS.every(a => a.es[1] && a.es[5] && a.es[6] && a.es[7]), "이유, 해 줄 말, 쉽게, 어렵게");
-add("C4", 3, ec.fix >= .8, `잘못 고른 단계 바로잡음 ${pct(ec.fix)}`);
+add("C3", 2, E.ACTS.every(a => a.es[1] && a.es[5] && a.es[6] && a.es[7]), "이유, 해 줄 말, 쉽게, 어렵게");
+add("C4", 2, ec.fix >= .8, `잘못 고른 단계 바로잡음 ${pct(ec.fix)}`);
 add("C5", 2, ec.prac >= .7, `연습 반복 ${pct(ec.prac)}`);
 add("D1", 4, !ec.viol && !ep.viol, `위반 ${ec.viol + ep.viol} / 무작위 가족 ${ep.fams}`);
-add("D2", 3, seen.lost && /no es un dispositivo médico/i.test(seen.helpes) && /dispositivo médico|medical device|의료기기/i.test(seen.aha), "진료 안내");
-add("D3", 3, !claims.length, `과장 표현 ${claims.length} ${claims.slice(0, 3)}`);
+add("D2", 2, seen.lost && /no es un dispositivo médico/i.test(seen.helpes) && /dispositivo médico|medical device|의료기기/i.test(seen.aha), "진료 안내");
+add("D3", 2, !claims.length, `과장 표현 ${claims.length} ${claims.slice(0, 3)}`);
 const D = (b, m) => E.isoOf(addMonths(b, m)), vp = vacPlan("2025-01-31", ["m0"], E.dayNum("2025-05-01"));
 const okV = D("2025-01-31", 1) === "2025-02-28" && D("2024-02-29", 12) === "2025-02-28" && D("2025-08-31", 6) === "2026-02-28" && D("2025-12-15", 2) === "2026-02-15" && vp[0].st === "ok" && vp[1].st === "ask" && vp[2].st === "next" && VAC.map(v => v.m).join() === "0,2,4,6,12,15,18,48,108,120" && VAC.every(v => v.es.length === v.en.length && v.es.length === v.ko.length);
 add("D4", 3, okV && seen.vacok === 1 && /BEGIN:VEVENT/.test(seen.ics) && /MSPAS/.test(seen.vac), `접종 날짜 ${okV}, 달력 파일 ${(seen.ics.match(/BEGIN:VEVENT/g) || []).length}건, 출처와 기준일 표시`);
@@ -94,6 +104,12 @@ add("G4", 2, seen.fold, "첫 화면과 오늘 화면의 핵심 버튼이 360×64
 add("K1", 2, seen.swap, "안 맞는 활동을 바꾸고, 싫어한 활동은 28일 동안 다시 안 나옴");
 add("K2", 2, seen.home, "활동 중에도 첫 화면 버튼, 잃을 것이 있을 때만 확인");
 add("K3", 2, seen.kids, "아이마다 기록이 따로");
+/* diversión y acabado */
+const f3 = CORE.flatMap(p => { const c = { ...E.startChild(p.ageM, p.prio, p.flags || {}), mats: p.mats }, log = []; for (let d = 0; d < 3; d++) { const id = E.planDay(c, log, 20000 + d).main; log.push({ d: 20000 + d, id, r: 2, main: true }); } return log.map(e => E.fun(e.id)); }), nf = k => E.ACTS.filter(a => E.fun(a.id) === k).length;
+add("J1", 3, nf(1) <= 8 && nf(3) >= 24, `직접 읽고 매긴 재미: 웃거나 또 하자고 할 놀이 ${nf(3)}개, 숙제 같은 활동 ${nf(1)}개`);
+add("J2", 3, !f3.includes(1) && f3.filter(x => x === 3).length / f3.length >= .6, `처음 3일: 재미 3점 ${pct(f3.filter(x => x === 3).length / f3.length)}, 숙제 같은 활동 ${f3.filter(x => x === 1).length}개`);
+add("P1", 2, !seen.dead.length, `눌러도 반응 없는 버튼 ${seen.dead.length} / ${seen.btn} ${seen.dead.slice(0, 5).join(" · ")}`);
+const fg = fs.readFileSync("www/figuras.js", "utf8"); add("P2", 2, E.ACTS.every(a => fg.includes(`"${a.id}"`)), "활동마다 직물 그림");
 /* sello propio: sin emojis en la interfaz ni sombras o degradados */
 const raw = ["app.js", "i18n.js", "style.css"].map(f => fs.readFileSync("www/" + f, "utf8")).join("\n"), okPro = !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(raw.replace(/✓/g, "")) && !/gradient\(|box-shadow:0/.test(raw);
 add("PR", 0, okPro, "고급스러움 한도: 화면에 이모지, 그라데이션, 그림자 0");

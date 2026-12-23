@@ -30,7 +30,7 @@ dialog h2{font-size:26px;margin-bottom:10px}dialog p{margin-bottom:22px}dialog .
 .bar{height:3px;background:var(--raya);margin-bottom:32px}.bar i{display:block;height:100%;background:var(--grana)}
 /* la tela */
 .lienzo{display:block;width:calc(100% + 2*var(--g));margin:0 calc(-1*var(--g)) 26px;height:min(38vh,300px)}
-.weave svg{display:block;width:calc(100% + 2*var(--g));margin:0 calc(-1*var(--g))}
+.weave svg{display:block;width:100%}
 .i{width:28px;height:28px;flex:none}.big .i{width:72px;height:72px;color:var(--grana)}
 /* opciones: líneas, no cajas */
 .opt,.row{display:flex;align-items:center;gap:16px;width:100%;min-height:62px;padding:14px 0;border-top:1px solid var(--raya);font-size:19px;line-height:1.35}
@@ -69,5 +69,5 @@ input{width:100%;min-height:54px;border:0;border-bottom:1.5px solid var(--anil);
 ul.l{padding-left:20px}ul.l li+li{margin-top:8px}ul.l li::marker{color:var(--grana)}
 a{color:var(--anil)}.tel{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .still .pop,.still .weave{animation:none!important}
-@media (prefers-reduced-motion:no-preference){.grow .weave{animation:tejer 1s ease-out both}@keyframes tejer{from{clip-path:inset(0 100% 0 -24px)}to{clip-path:inset(0 -24px)}}}
+@media (prefers-reduced-motion:no-preference){.entra main{animation:entra .22s ease-out}@keyframes entra{from{opacity:.3;transform:translateY(8px)}}.grow .weave{animation:tejer 1s ease-out both}@keyframes tejer{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}
 @media (max-height:700px){.lienzo{height:24vh;margin-bottom:18px}h1{font-size:30px}.hero .why{margin-bottom:18px}}
