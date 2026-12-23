@@ -6,7 +6,7 @@ import { servir } from '../scripts/servidor.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 mkdirSync('pruebas', { recursive: true });
 const srv = await servir('dist'), nav = await chromium.launch(), agenda = JSON.parse(readFileSync('datos/eventos.json', 'utf8'));
-const abrir = async ({ fecha = '2026-12-26T09:00:00-06:00', remoto = null, escala = 1, prefs } = {}) => {
+const abrir = async ({ fecha = '2026-12-26T09:00:00-06:00', remoto = null, escala = 1, prefs, reloj = false } = {}) => {
   const c = await nav.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: escala }), errores = [], salio = [];
   await c.route((u) => u.hostname !== '127.0.0.1', (r) => {
     const u = r.request().url();
@@ -15,7 +15,7 @@ const abrir = async ({ fecha = '2026-12-26T09:00:00-06:00', remoto = null, escal
   });
   if (prefs) await c.addInitScript((d) => { if (!localStorage.getItem('finde:prefs')) localStorage.setItem('finde:prefs', JSON.stringify(d)); }, prefs);
   const p = await c.newPage(); p.on('pageerror', (e) => errores.push(e.message));
-  await p.clock.setFixedTime(new Date(fecha)); await p.goto(srv.url); await p.getByTestId('listo').waitFor();
+  await (reloj ? p.clock.install({ time: new Date(fecha) }) : p.clock.setFixedTime(new Date(fecha))); await p.goto(srv.url); await p.getByTestId('listo').waitFor();
   return { p, c, errores, salio };
 };
 const picks = (p) => p.locator('[data-testid^="pick-"]').evaluateAll((x) => x.map((y) => y.dataset.testid.slice(5)));
@@ -55,6 +55,11 @@ const casos = {
   async 'al lanzar no hay ningún anuncio'() { const { p } = await abrir(); assert.equal(await p.locator('[data-testid^="anuncio-"]').count(), 0); assert.ok(!/Anuncio/.test(await p.getByTestId('listo').innerText())); },
   async 'el juego del día suma a la racha y se guarda'() { const { p } = await abrir({ escala: 2 }); assert.equal(await p.getByTestId('racha').count(), 0); await p.getByTestId('hacer-reto').click(); await p.reload(); await p.getByTestId('reto-hecho').waitFor(); assert.match(await p.getByTestId('racha').innerText(), /1 día$/); await p.getByTestId('reto').scrollIntoViewIfNeeded(); await p.screenshot({ path: 'pruebas/reto.png' }); },
   async 'marcar ¡Fuimos! pone el sello en el álbum'() { const { p } = await abrir({ escala: 2 }); const id = (await picks(p))[0]; await p.getByTestId(`abrir-${id}`).click(); await p.getByTestId(`fuimos-${id}`).click(); await p.reload(); await p.getByTestId('guardados').click(); assert.match(await p.getByTestId('album').innerText(), /: 1/); await p.screenshot({ path: 'pruebas/album.png' }); },
+  async 'un plan publicado con la app abierta aparece sin cerrarla'() {
+    const remoto = { ...agenda, actualizado: '2026-12-26' }, e = { ...agenda.eventos.find((x) => x.precio === 0 && x.techo), id: 'nuevo-vivo', lugar: 'Lugar nuevo', zona: 'Zona 10', titulo: { es: 'Recién publicado', en: 'New', ko: '새 행사' }, cuando: [{ desde: '2026-12-26', hasta: '2026-12-26', de: '15:00' }], puntual: true, fijo: undefined };
+    const { p } = await abrir({ remoto, reloj: true }); assert.equal(await p.getByText('Recién publicado').count(), 0);
+    remoto.eventos = [e, ...agenda.eventos]; await p.clock.runFor(10 * 60_000 + 500); await p.getByText('Recién publicado').waitFor({ timeout: 5000 });
+  },
   async 'una agenda dañada se ignora'() { const { p, errores } = await abrir({ remoto: { version: 9 } }); await p.waitForTimeout(300); assert.equal((await picks(p)).length, 3); assert.deepEqual(errores, []); },
   async 'inglés y coreano completos'() { for (const i of ['en', 'ko']) { const { p, errores } = await abrir({ escala: 2 }); await p.getByTestId(`idioma-${i}`).click(); await p.waitForTimeout(150); const t = await p.getByTestId('listo').innerText(); assert.ok(!/undefined|Gratis\b/.test(t)); assert.deepEqual(errores, []); await p.screenshot({ path: `pruebas/idioma-${i}.png` }); } },
 };

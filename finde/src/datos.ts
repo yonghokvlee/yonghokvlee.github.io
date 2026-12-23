@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import incluida from '../datos/eventos.json';
 import { AGENDA_URL } from './config';
 import { ZONAS, type Perfil } from './elegir';
@@ -12,21 +13,24 @@ const lista = (x: unknown): string[] => (Array.isArray(x) ? x.filter((g): g is s
 const base = leerAgenda(incluida)!;
 const json = async (k: string) => { try { return JSON.parse((await AsyncStorage.getItem(k)) ?? 'null'); } catch { return null; } };
 
-/** Empieza con la agenda incluida, usa la copia guardada si es más nueva y luego intenta descargar. */
+/** Empieza con la agenda incluida, usa la copia guardada si es más nueva y descarga la publicada. */
 export function useAgenda(): Agenda {
   const [agenda, setAgenda] = useState(base);
   useEffect(() => {
     let vivo = true;
     const usar = (a: Agenda | null) => { if (vivo && a) setAgenda((x) => (a.actualizado >= x.actualizado ? a : x)); };
-    (async () => {
-      usar(leerAgenda(await json(K_AGENDA)));
+    const bajar = async () => {
       try {
         const r = await fetch(AGENDA_URL, { cache: 'no-cache' });
         const a = r.ok ? leerAgenda(await r.json()) : null;
         if (a) { usar(a); await AsyncStorage.setItem(K_AGENDA, JSON.stringify(a)); }
       } catch { /* sin internet: queda la última agenda buena */ }
-    })();
-    return () => { vivo = false; };
+    };
+    json(K_AGENDA).then((x) => { usar(leerAgenda(x)); return bajar(); });
+    // Lo nuevo aparece sin cerrar la app: al volver a ella y cada diez minutos mientras está a la vista.
+    const reloj = setInterval(() => { if (AppState.currentState === 'active') bajar(); }, 10 * 60_000);
+    const vuelta = AppState.addEventListener('change', (s) => { if (s === 'active') bajar(); });
+    return () => { vivo = false; clearInterval(reloj); vuelta.remove(); };
   }, []);
   return agenda;
 }
