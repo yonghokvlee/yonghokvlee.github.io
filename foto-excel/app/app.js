@@ -75,15 +75,34 @@
       el("button", { id: "b-foto", class: "gran", onclick: () => { preparar(); $("camara").click(); } }, icono("camara"), t("foto")), el("div", { id: "lector", class: "ayuda" }, el("span"), el("div", { class: "avance" }, el("i"))),
       el("button", { id: "b-destino", class: "destino", onclick: destinos }, el("small", { textContent: t("destino") }), el("b", { textContent: nombreDestino(S.destino) + (S.destino ? ", " + S.destino.hoja : "") }), icono("ir")),
       el("div", { class: "dos" }, el("button", { id: "b-galeria", class: "plano", textContent: t("elegir"), onclick: () => { preparar(); $("galeria").click(); } }), el("button", { id: "b-muestra", class: "plano", textContent: t("muestra"), onclick: muestra })),
-      el("p", { class: "ayuda pri" }, t("privado") + " ", el("button", { id: "b-privacidad", class: "plano", textContent: PRIVACIDAD.P[S.lang][0], onclick: privacidad })));
+      el("p", { class: "ayuda pri" }, el("span", { textContent: t("privado") }), el("button", { id: "b-privacidad", class: "plano", textContent: PRIVACIDAD.P[S.lang][0], onclick: privacidad }), el("button", { id: "b-como", class: "plano", textContent: t("como"), onclick: () => intro() }), el("button", { id: "b-creditos", class: "plano", textContent: t("creditos"), onclick: creditos })));
     const abajo = el("div", { class: "ancho" });
     if (S.borrador) abajo.append(el("div", { class: "nota" }, el("b", { textContent: t("borrador") }), el("div", { class: "fichas" }, el("button", { id: "b-seguir", textContent: t("continuar"), onclick: retomar }), el("button", { class: "si", textContent: t("descartar"), onclick: () => { S.borrador = null; G.quitar("borrador"); inicio(); } }))));
     if (S.hist.length) abajo.append(el("h2", { textContent: t("recientes") }), S.total.filas ? el("p", { class: "ayuda", textContent: t("total", { n: num(S.total.filas), m: num(minutos(S.total.celdas)) }) }) : "", el("ul", { class: "lista" }, S.hist.slice(0, 5).map(filaHist)));
     poner(el("section", { class: "portada" }, dibujo(), caja), abajo.children.length ? abajo : null); lector(recibido);
   }
+  // 처음 여는 사람에게만 보이는 소개 세 장: 찍기, 비교하기, 엑셀. 건너뛸 수 있고 한 번 보면 다시 나오지 않는다
+  const vioIntro = () => { try { return !!localStorage.getItem("fe.intro"); } catch { return false; } };
+  function intro(k = 0) {
+    S.donde = () => intro(k); atras(k ? () => intro(k - 1) : null);
+    const fin = () => { try { localStorage.setItem("fe.intro", "1"); } catch { /* 저장이 막힌 기기 */ } inicio(); }, [tienda, doc, filas, total] = FILAS[S.lang], sinQ = (x) => x.replace(/^Q /, "");
+    const papel = () => el("div", { class: "papel" }, el("div", { class: "cab" }, el("b", { textContent: tienda }), el("span", { textContent: doc })), filas.map((f) => el("div", { class: "ren" }, f.map((x) => el("span", { textContent: x })))), el("div", { class: "ren tot" }, el("span"), el("span", { textContent: S.lang === "ko" ? "합계" : "TOTAL" }), el("span"), el("span", { textContent: total })));
+    const pareja = (x, y, c) => el("div", { class: "par" + (c ? " ojo" : "") }, el("span", { class: "trozo", textContent: x }), el("b", { textContent: y }), icono("si"));
+    const cuadro = [() => el("div", { class: "visor" }, papel()), () => el("div", { class: "pares" }, pareja(filas[1][1], filas[1][1]), pareja(filas[1][2], sinQ(filas[1][2]), 1), pareja(filas[1][3], sinQ(filas[1][3]))), () => hojita(EJEMPLO[S.lang], [...filas, ["", "", "", total]].map((f) => f.map(sinQ)), 2)][k]();
+    const [titulo, texto] = t("intro")[k], ultimo = k === 2;
+    poner(el("section", { class: "portada intro" }, el("figure", { class: "figura f" + k, "aria-hidden": "true" }, cuadro), el("div", { class: "ancho" }, el("p", { class: "ayuda", textContent: t("paso", { n: k + 1 }) }), el("h1", { textContent: titulo }), el("p", { textContent: texto }),
+      el("button", { id: "b-intro", class: "gran", textContent: t(ultimo ? "empezar" : "sigue"), onclick: ultimo ? fin : () => intro(k + 1) }), !ultimo && el("button", { id: "b-saltar", class: "plano", textContent: t("saltar"), onclick: fin }))));
+    pieCon();
+  }
   function privacidad() {
     S.donde = privacidad; atras(inicio); pieCon(); const [titulo, desde, partes, contacto, falta] = PRIVACIDAD.P[S.lang];
     poner(el("div", { class: "ancho texto" }, el("h1", { textContent: titulo }), el("p", { class: "ayuda", textContent: desde }), partes.flatMap(([a, b]) => [el("h2", { textContent: a }), el("p", { textContent: b })]), el("h2", { textContent: contacto }), el("p", {}, PRIVACIDAD.CORREO ? el("a", { href: "mailto:" + PRIVACIDAD.CORREO, textContent: PRIVACIDAD.CORREO }) : falta)));
+  }
+  // 가져다 쓴 것들과 라이선스 전문. 펼칠 때만 읽어 온다
+  const CREDITOS = [["Libre Franklin", "OFL 1.1", "libre-franklin"], ["IBM Plex Sans KR", "OFL 1.1", "ibm-plex-sans-kr"], ["Iconoir", "MIT", "iconoir"], ["Rough Notation", "MIT", "rough-notation"], ["PaddleOCR (PP-OCRv5, PP-OCRv6)", "Apache 2.0", "paddleocr"], ["ONNX Runtime Web", "MIT", "onnxruntime"], ["ONNX Runtime, third-party notices", "", "onnxruntime-terceros"], ["PDF.js", "Apache 2.0", "pdfjs"], ["OpenJPEG", "BSD 2-Clause", "openjpeg"], ["fflate", "MIT", "fflate"]];
+  function creditos() {
+    S.donde = creditos; atras(inicio); pieCon();
+    poner(el("div", { class: "ancho texto" }, el("h1", { textContent: t("creditos") }), el("p", { textContent: t("creditosSub") }), el("div", {}, CREDITOS.map(([nombre, lic, f]) => { const pre = el("pre", { tabIndex: 0 }); return el("details", { class: "lic", ontoggle: async (e) => { if (!e.target.open || pre.textContent) return; try { const x = await fetch("licencias/" + f + ".txt"); if (!x.ok) throw new Error(x.status); pre.textContent = await x.text(); } catch (err) { e.target.open = false; aviso(motivo(err)); } } }, el("summary", {}, el("span", { textContent: nombre }), el("small", { textContent: lic })), pre); }))));
   }
   function filaHist(h) {
     const j = h.trabajo && S.trabajos.find((x) => x.id === h.trabajo), d = S.destinos.find((x) => x.id === h.destino);
@@ -327,7 +346,7 @@
   }
   (async () => {
     let l; try { l = localStorage.getItem("fe.idioma"); } catch { /* 저장이 막힌 기기 */ } idioma(TEXTOS.T[l] ? l : TEXTOS.T[(navigator.language || "es").slice(0, 2)] ? navigator.language.slice(0, 2) : "es");
-    inicio(); const [ds, sel, hist, total] = await Promise.all([G.leer("destinos"), G.leer("elegido"), G.leer("hist"), G.leer("total")]); S.total = total || S.total; S.destinos = ds || []; S.elegido = sel || ""; S.destino = S.destinos.find((d) => d.id === sel) || null; S.hist = hist || []; await leerBorrador(); if (S.donde === inicio) inicio();
+    (vioIntro() ? inicio : intro)(); const [ds, sel, hist, total] = await Promise.all([G.leer("destinos"), G.leer("elegido"), G.leer("hist"), G.leer("total")]); S.total = total || S.total; S.destinos = ds || []; S.elegido = sel || ""; S.destino = S.destinos.find((d) => d.id === sel) || null; S.hist = hist || []; await leerBorrador(); if (S.donde === inicio) inicio();
     const pc = await PC.escritorio(); if (pc) return PC.iniciar(pc, { el, poner, t: (...a) => t(...a), aviso, motivo, elegirHoja, atras, pieCon, S }); nube();
     // 읽기 도구를 이미 받아 둔 기기면 사진을 찍는 동안 미리 켜 둔다. 처음이면 데이터 요금이 들지 않는 연결에서만 화면이 다 그려진 뒤에 받는다
     let ya = false; try { ya = !!localStorage.getItem("fe.lector"); } catch { /* 저장이 막힌 기기 */ } if (ya || gratis()) setTimeout(preparar, ya ? 300 : 1500);
