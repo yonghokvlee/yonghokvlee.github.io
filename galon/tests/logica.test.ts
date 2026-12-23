@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { anual, buscar, dias, leerDatos, noticia, raro, semana, veredicto, type Datos } from '../src/logica.ts';
+import { anual, buscar, dias, frescura, leerDatos, noticia, raro, semana, veredicto, type Datos } from '../src/logica.ts';
 
 const real: Datos = JSON.parse(readFileSync(new URL('../datos/precios.json', import.meta.url), 'utf8'));
 const copia = (): any => structuredClone(real);
@@ -62,4 +62,10 @@ test('la cifra del tanque: la semana si se nota; si no, el mes', () => {
   assert.deepEqual(noticia(w(0.1, -2), 12), { de: 'mes', monto: -24 });
   assert.deepEqual(noticia(w(0.2, 0.1), 3).de, 'semana');
   assert.deepEqual(noticia(w(0, 0), 12), { de: 'nada', monto: 0 });
+});
+
+test('cuando cambia el impuesto no responde hasta tener el primer precio nuevo', () => {
+  const d = fijo(); d.cambia = '2026-01-15'; const en = (f: string) => frescura(d, Date.parse(`${f}T12:00:00-06:00`));
+  assert.deepEqual([en('2026-01-14').estado, en('2026-01-15').estado], ['nuevo', 'viejo']);
+  d.capital['2026-01-19'] = [36, 34, 42]; assert.deepEqual(en('2026-01-20'), { estado: 'nuevo', dias: 1, ley: false });
 });

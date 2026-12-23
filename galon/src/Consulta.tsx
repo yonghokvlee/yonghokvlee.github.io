@@ -42,7 +42,7 @@ export function Consulta({ d, p, t, cambiar, elegirLugar }: { d: Datos; p: Prefs
         </View>
       </View>
       : fr.estado === 'viejo' ? <View testID="sin-datos" accessibilityLiveRegion="polite" style={{ gap: 10 }}>
-        <View style={[s.veredicto, { backgroundColor: C.gris }]}><View style={{ flex: 1 }}><T style={[s.nivel, { color: C.blanco }]}>{t.noSe}</T><T style={{ color: C.blanco }}>{t.viejoAviso(fr.dias)}</T></View></View>
+        <View style={[s.veredicto, { backgroundColor: C.gris }]}><View style={{ flex: 1 }}><T style={[s.nivel, { color: C.blanco }]}>{t.noSe}</T><T style={{ color: C.blanco }}>{fr.ley ? t.ley : t.viejoAviso(fr.dias)}</T></View></View>
         <View style={s.fila}><Boton testID="otro" fuerte texto={t.otro} onPress={() => setN('')} /></View>
       </View>
       : <View testID={`nivel-${v.nivel}`} accessibilityLiveRegion="polite" style={{ gap: 10 }}>

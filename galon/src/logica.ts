@@ -7,6 +7,8 @@ type DatosDepto = { a: Trio; c: (number | null)[] };
 export type Datos = {
   version: 1;
   actualizado: string;
+  /** Día en que un cambio de ley mueve todos los precios de golpe, como el fin de la exención del impuesto (Decreto 31-2026). Se edita en precios.json sin subir otra versión. */
+  cambia?: string;
   capital: Record<string, Trio>;
   departamentos: Record<string, Record<string, DatosDepto>>;
   referencia: { fecha: string; municipios: Record<string, [string, number, number, number][]> };
@@ -89,9 +91,9 @@ export function fecha(f: string, i: Idioma) {
 export const dias = (f: string, ahora: number) => Math.floor((ahora - 6 * 36e5 - Date.parse(f + 'T00:00:00Z')) / 864e5);
 /** El Ministerio publica los lunes por la tarde: con 7 días o más, el precio de la calle ya pudo cambiar. Con 14, el cambio semanal dejó de ser noticia. */
 export type Frescura = 'nuevo' | 'espera' | 'viejo';
-export function frescura(d: Datos, ahora: number): { estado: Frescura; dias: number } {
-  const n = dias(ultima(d.capital), ahora);
-  return { estado: n < 7 ? 'nuevo' : n < 14 ? 'espera' : 'viejo', dias: n };
+export function frescura(d: Datos, ahora: number): { estado: Frescura; dias: number; ley: boolean } {
+  const u = ultima(d.capital), n = dias(u, ahora), ley = !!d.cambia && u < d.cambia && dias(d.cambia, ahora) >= 0;
+  return { estado: ley || n >= 14 ? 'viejo' : n < 7 ? 'nuevo' : 'espera', dias: n, ley };
 }
 /** Si la última semana se movió Q1 o más, es el doble de probable que cambie otra vez antes del próximo informe (historial 2022-2026). */
 export function movida(d: Datos, c: Comb) {

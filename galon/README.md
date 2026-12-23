@@ -6,8 +6,10 @@ App para saber, parado frente a la bomba, si el precio del galón está caro, y 
 npm ci
 npm run typecheck && npm test
 npm run build:web && npm run e2e
-npm run simular                # 24 perfiles simulados
+npm run simular                # 36 perfiles simulados
 npm run simular -- control     # 96 perfiles de control
+node scripts/dificil.mjs 7 200 # gente que se equivoca y datos atrasados, con precios reales
+node scripts/mono.mjs 30       # toques al azar
 ```
 
 Pide `pdftotext` (paquete `poppler-utils`) para leer los PDF.
@@ -30,6 +32,10 @@ La referencia suele salir días después que el promedio de la capital. Mientras
 | Normal | hasta Q0.20 sobre lo mayor entre la referencia y el promedio del departamento |
 | Algo caro | hasta Q1.00 sobre ese mismo tope |
 | Está caro | más que eso |
+
+Avisos: si la última semana se movió Q1 o más, o el dato tiene de 7 a 13 días, dice que es aproximado. Con 14 días o más no da veredicto.
+
+`cambia` en `datos/precios.json` es el día en que una ley mueve todos los precios de golpe. Desde ese día y hasta el siguiente informe de la capital, la app no da veredicto. Hoy vale 2027-07-01, fin de la exención del impuesto (Decreto 31-2026). Si la prorrogan, basta cambiar la fecha ahí.
 
 ## Anuncios
 
