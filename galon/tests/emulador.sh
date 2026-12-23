@@ -8,7 +8,9 @@ tocar() { local b; b=$(grep -o "resource-id=\"$1\"[^>]*bounds=\"[^\"]*\"" prueba
 adb install -r android/app/build/outputs/apk/release/app-release.apk
 adb logcat -c
 adb shell am start -W -n "$P/.MainActivity"
-sleep 15; ver inicio
+# Si algo falla, deja en el registro del trabajo lo que había en pantalla y el error de la app
+trap 'r=$?; [ $r -eq 0 ] || { echo "== falló con $r; en pantalla:"; for f in pruebas/*.xml; do echo "$f"; grep -oE "(text|resource-id|package)=\"[^\"]+\"" "$f" | sort -u | head -40; done; adb logcat -d | grep -E "AndroidRuntime|ReactNative|ANR in|$P" | tail -60; }' EXIT
+for _ in 1 2 3 4 5 6; do sleep 8; ver inicio; grep -q 'resource-id="semana-cambio"' pruebas/inicio.xml && break; done
 grep -q 'resource-id="semana-cambio"' pruebas/inicio.xml
 # Marca el promedio que la misma app muestra, así la prueba sirve con cualquier precio
 P4=$(grep -o '<node[^>]*resource-id="semana-precio"[^>]*' pruebas/inicio.xml | grep -o 'Q[0-9][0-9]\.[0-9][0-9]' | head -1 | tr -dc 0-9); echo "precio: $P4"; [ ${#P4} -eq 4 ]
