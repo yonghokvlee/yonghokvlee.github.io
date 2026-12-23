@@ -12,6 +12,7 @@ Pidevías te prepara para el examen teórico de la licencia de conducir de Guate
 • Hoy sacarías: una estimación de tu nota, para saber cuánto te falta
 • Examen de prueba de 25 preguntas
 • Hora pico: cruces nuevos cada vez y con menos tiempo
+• Práctica por tema: escogé qué repasar y mirá cuál es tu punto flojo
 • 44 señales con su explicación
 • Cada respuesta dice de qué artículo sale
 • Preguntas en español, con traducción al inglés y al coreano

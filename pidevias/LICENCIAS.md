@@ -1,7 +1,7 @@
 # Fuentes y licencias
 | Qué | De dónde | Licencia |
 |---|---|---|
-| Letra Overpass | [RedHatOfficial/Overpass](https://github.com/RedHatOfficial/Overpass), por `@expo-google-fonts/overpass` | SIL OFL 1.1 |
+| Letra Overpass | [RedHatOfficial/Overpass](https://github.com/RedHatOfficial/Overpass), por `@expo-google-fonts/overpass`. 라틴 글자만 남긴 파일이 `assets/letras/`에 있음(fonttools로 줄임) | SIL OFL 1.1 |
 | Pictogramas dentro de las señales | [mapbox/maki](https://github.com/mapbox/maki), [rapideditor/temaki](https://github.com/rapideditor/temaki) | CC0 1.0 |
 | Iconos de la app | [tabler/tabler-icons](https://github.com/tabler/tabler-icons) | MIT |
 | Cálculo de repasos (FSRS) | [open-spaced-repetition/ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) | MIT |

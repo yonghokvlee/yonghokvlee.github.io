@@ -4,9 +4,9 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
-import { Overpass_400Regular } from '@expo-google-fonts/overpass/400Regular';
-import { Overpass_600SemiBold } from '@expo-google-fonts/overpass/600SemiBold';
-import { Overpass_800ExtraBold } from '@expo-google-fonts/overpass/800ExtraBold';
+import Overpass_400Regular from './assets/letras/Overpass_400Regular.ttf';
+import Overpass_600SemiBold from './assets/letras/Overpass_600SemiBold.ttf';
+import Overpass_800ExtraBold from './assets/letras/Overpass_800ExtraBold.ttf';
 import { programar } from './src/avisos';
 import type { Item, Tema } from './src/data/tipos.ts';
 import { guardar, leer, type Estado } from './src/guardado.ts';

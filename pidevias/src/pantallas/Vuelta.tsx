@@ -62,8 +62,9 @@ export function Vuelta({ e, items, w, h, prende, hoy, primera, cambiar, alSalir,
 }
 function Fin({ e, items, fallos, antes, w, h, prende, hoy, cambiar, alSalir, otra }: { e: Estado; items: Item[]; fallos: string[]; antes: number; w: number; h: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; otra: () => void }) {
   const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), nota = notaEstimada(e.mem, e.lic, hoy), meta = NOTA_MINIMA[e.lic], a = items.length - fallos.length;
-  // Se celebra al cruzar la meta, con respuestas suficientes para que la estimación valga algo.
-  const cruzo = antes < meta && nota >= meta && Object.keys(e.mem).length >= 24;
+  // Se celebra una sola vez, al cruzar la meta con respuestas suficientes para que la estimación valga algo.
+  const [cruzo] = useState(!e.cruzo && nota >= meta && Object.keys(e.mem).length >= 24);
+  useEffect(() => { if (cruzo) cambiar((x) => ({ ...x, cruzo: true })); }, []);
   const manana = Object.values(e.mem).filter((m) => m.v <= hoy + 1).length, [pide] = useState(!e.eligioLic);
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>

@@ -1,0 +1,40 @@
+appId: com.yonghokvlee.pidevias
+---
+- launchApp: { clearState: true }
+- extendedWaitUntil: { visible: { id: "arrancar" }, timeout: 60000 }
+- takeScreenshot: 1-portada
+- tapOn: { id: "auto-B" }
+- extendedWaitUntil: { visible: { id: "seguir" }, timeout: 15000 }
+- waitForAnimationToEnd: { timeout: 6000 }
+- takeScreenshot: 2-primera-respuesta
+- repeat:
+    times: 24
+    while: { notVisible: { id: "fin" } }
+    commands:
+      - runFlow: { when: { visible: { id: "seguir" } }, commands: [ { tapOn: { id: "seguir" } } ] }
+      - runFlow: { when: { visible: { id: "op-0" } }, commands: [ { tapOn: { id: "op-0" } } ] }
+      - runFlow: { when: { visible: { id: "auto-A" }, notVisible: { id: "seguir" } }, commands: [ { tapOn: { id: "auto-A" } } ] }
+      - runFlow: { when: { visible: { id: "poner" } }, commands: [ { tapOn: { id: "poner" } } ] }
+      - runFlow: { when: { visible: { id: "lugar-1" }, notVisible: { id: "seguir" } }, commands: [ { tapOn: { id: "lugar-1" } } ] }
+- assertVisible: { id: "fin" }
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: 3-fin-de-vuelta
+- tapOn: { id: "lic-C" }
+- tapOn: { id: "listo" }
+- extendedWaitUntil: { visible: { id: "ir-pico" }, timeout: 15000 }
+- waitForAnimationToEnd: { timeout: 5000 }
+- takeScreenshot: 4-inicio
+- tapOn: { id: "ir-pico" }
+- extendedWaitUntil: { visible: { id: "auto-A" }, timeout: 15000 }
+- takeScreenshot: 5-hora-pico
+- back
+- scrollUntilVisible: { element: { id: "ir-guantera" }, direction: DOWN }
+- tapOn: { id: "ir-guantera" }
+- tapOn: { id: "hoja-multas" }
+- tapOn: { id: "buscar" }
+- inputText: "casco"
+- assertVisible: { id: "multa" }
+- takeScreenshot: 6-multas
+- stopApp
+- launchApp: { stopApp: false }
+- extendedWaitUntil: { visible: { id: "nota" }, timeout: 30000 }

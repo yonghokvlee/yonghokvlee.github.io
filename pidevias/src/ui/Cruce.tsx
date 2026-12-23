@@ -26,7 +26,7 @@ const Manzanas = React.memo(() => (
     <Techo x={290} y={296} w={130} h={70} c="#C9CCC6" /><Arbol x={262} y={326} r={12} />
   </>
 ));
-function Brazos({ e }: { e: Escena }) {
+const Brazos = React.memo(function Brazos({ e }: { e: Escena }) {
   const tierra = (b: Brazo) => e.tierra === (b === 'N' || b === 'S' ? 'NS' : 'EO');
   return (
     <>
@@ -45,7 +45,7 @@ function Brazos({ e }: { e: Escena }) {
       {e.glorieta && <><Circle cx="180" cy="180" r="80" fill={C.asfalto} /><Circle cx="180" cy="180" r="31" fill={C.acera} /><Circle cx="180" cy="180" r="26" fill="#8FB07C" /><Arbol x={176} y={176} r={12} /><Arbol x={190} y={188} r={8} /><Circle cx="180" cy="180" r="78" fill="none" stroke={C.pintura} strokeWidth="1.500" strokeDasharray="7 7" opacity=".55" /></>}
     </>
   );
-}
+});
 const LETRERO = { NS: { left: '50%', top: 10 }, EO: { left: 8, top: '50%' } } as const;
 export type EstadoCruce = 'espera' | 'bien' | 'mal';
 export function CruceVivo({ e, orden, lado, ancho = lado, idioma, estado, toque, alTocar, prende, llama }: { e: Escena; orden: Auto['id'][]; lado: number; ancho?: number; idioma: Idioma; estado: EstadoCruce; toque: string | null; alTocar: (id: Auto['id']) => void; prende: boolean; llama?: boolean }) {

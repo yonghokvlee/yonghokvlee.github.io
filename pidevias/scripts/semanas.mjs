@@ -1,7 +1,7 @@
 // Las personas usan la app en un navegador día tras día, con el reloj adelantado, desde el primer día hasta su examen.
 // Busca lo que solo aparece con el tiempo: días seguidos mal contados, notas que saltan, preguntas repetidas, pantallas trabadas.
 // Uso: node --no-warnings scripts/semanas.mjs [parte] [de cuántas] [archivo]   (necesita dist/)
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { azar, item, notaEstimada, NOTA_MINIMA, numDia } from '../src/motor.ts';
 import { PERSONAS } from './personas.mjs';
@@ -15,13 +15,13 @@ async function vida(p, k) {
   // La pregunta que está en pantalla, leída de React: así la persona contesta según lo que sabe de esa pregunta.
   const cual = () => g.evaluate(() => { for (const e of document.querySelectorAll('[data-testid^=op-],[data-testid^=auto-],[data-testid^=lugar-],[data-testid=velocimetro]')) { let x = e[Object.keys(e).find((q) => q.startsWith('__reactFiber'))]; for (; x; x = x.return) if (x.memoizedProps?.it?.id) return { id: x.memoizedProps.it.id, vez: x.memoizedProps.vez }; } return null; });
   const contesta = async (d, examen) => {
-    const q = await cual(); if (!q) { await g.screenshot({ path: '/tmp/cap/trab.png' }); throw new Error(`día ${d}: no hay pregunta en pantalla`); }; const it = item(q.id), s = sabe(q.id, d), bien = r() < s + (1 - s) / 3; let toque;
+    const q = await cual(); if (!q) throw new Error(`día ${d}: no hay pregunta en pantalla`); const it = item(q.id), s = sabe(q.id, d), bien = r() < s + (1 - s) / 3; let toque;
     if (it.f === 'velo') { const b = await t('velocimetro').boundingBox(), v = bien ? it.v.r : it.v.r === 60 ? 90 : 60, a = ((-120 + ((v - 20) / 90) * 240) * Math.PI) / 180, e = b.width / 320; await g.mouse.click(b.x + (160 + 90 * Math.sin(a)) * e, b.y + (150 - 90 * Math.cos(a)) * e); if (!examen) await t('poner').click(); }
     else { const pre = it.f === 'cruce' ? 'auto-' : it.f === 'calle' ? 'lugar-' : 'op-'; await g.clock.runFor(900);
       if (it.f === 'cruce') toque = bien ? it.c.orden[0] : it.c.escena.autos.map((a) => a.id).find((x) => x !== it.c.orden[0]);
       else if (it.f === 'calle') toque = bien ? it.k.lugares.indexOf('libre') : it.k.lugares.findIndex((x) => x !== 'libre');
       else toque = await g.evaluate((b) => [...document.querySelectorAll('[data-testid^=op-]')].findIndex((e) => { let x = e[Object.keys(e).find((q) => q.startsWith('__reactFiber'))]; for (; x; x = x.return) if (x.key != null && !String(x.key).startsWith('.')) break; return b.includes(String(x?.key)); }), [it.f === 'senal' ? it.senal : '0']);
-      if (toque === -1) throw new Error(`${q.id}: no se halló la correcta`); if (it.f === 'texto' || it.f === 'senal') toque = bien ? toque : (toque + 1) % 3; await t(`${pre}${toque}`).first().click(); }
+      if (toque === -1) throw new Error(`${q.id}: no se halló la correcta`); if (it.f === 'texto' || it.f === 'senal') toque = bien ? toque : (toque + 1) % 3; if (pre === 'auto-') { const b = await t(`auto-${toque}`).boundingBox(); await g.mouse.click(b.x + b.width / 2, b.y + b.height / 2); } else await t(`${pre}${toque}`).click(); }
     if (!base[q.id]) f[q.id] = { k: Math.min(0.97, 1 - (1 - sabe(q.id, d)) * (1 - p.aprende)), d, m: Math.min(60, f[q.id] ? f[q.id].m * (bien ? 2 : 1.25) : 4) };
     return { id: q.id, bien };
   };
@@ -32,7 +32,7 @@ async function vida(p, k) {
     if (d) { await g.clock.pauseAt(INICIO + d * DIA); await g.reload(); await g.clock.resume(); }
     await t('arrancar').waitFor(); await g.clock.runFor(1500); const cuantas = d ? Math.max(1, Math.min(MAX_VUELTAS, Math.floor(p.min / 2.7))) : 1, hoy = new Set();
     for (let v = 0; v < cuantas; v++) {
-      const antes = await guardado(); if (d || v) await t(v ? 'otra' : 'arrancar').click(); else { await t('auto-B').click(); }
+      const antes = await guardado(); if (d || v) await t(v ? 'otra' : 'arrancar').click(); else { const b = await t('auto-B').boundingBox(); await g.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }
       await g.clock.runFor(900); await t('salir').waitFor();
       for (let n = 0; n < 24; n++) {
         await g.clock.runFor(350); if (await t('fin').count()) break;
@@ -46,11 +46,13 @@ async function vida(p, k) {
     }
     notas.push(previa); await t('listo').click(); await t('arrancar').waitFor();
   }
+  if (cruces > 1) malo.push('celebró más de una vez');
   await g.clock.pauseAt(INICIO + dias * DIA); await g.reload(); await g.clock.resume(); await t('ir-examen').click(); let a = 0;
   for (let n = 0; n < 25; n++) { await g.clock.runFor(200); a += (await contesta(dias, true)).bien; await t('seguir').click(); }
   await t('nota-examen').waitFor(); const x = (await guardado()).notas, sale = Number((await t('nota-examen').innerText()).replace(/\D/g, '')); if (sale !== a * 4) malo.push(`examen: muestra ${sale} y sacó ${a * 4} (${JSON.stringify(x)})`);
   decir(`${malo.length ? 'MAL' : 'bien'} | ${p.nombre} | ${dias} d, ${vueltas} vueltas | nota ${notas.join(' ')} | examen ${sale} de ${NOTA_MINIMA[p.lic]} | celebró ${cruces}${[...new Set(malo)].map((m) => `\n   ${m}`).join('')}`); await c.close();
 }
-const cola = PERSONAS.map((p, k) => [p, k]).filter(([, k]) => k % de === parte);
+// Si se interrumpe, sigue donde quedó.
+const ya = salida && existsSync(salida) ? readFileSync(salida, 'utf8') : '', cola = PERSONAS.map((p, k) => [p, k]).filter(([p, k]) => k % de === parte && !ya.includes(`| ${p.nombre} |`));
 for (const x of cola) await vida(...x).catch((e) => decir(`MAL | ${x[0].nombre} | ${e.message.split('\n').slice(0, 6).join(' ')}`));
 await nav.close(); srv.cerrar();
