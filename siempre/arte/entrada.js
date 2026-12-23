@@ -3,9 +3,10 @@ import { VECINOS, vecino } from './gente.js';
 import { COSAS } from './cosas.js';
 import { REGALOS, ADORNOS } from './recuerdos.js';
 import * as L from './lugar.js';
-import { CAPAS, TINAS, ESTACION, DINERO, FIESTA, pieza } from './comida.js';
-window.lista = () => ({ dinero: Object.keys(DINERO), capas: Object.keys(CAPAS), tinas: Object.keys(TINAS), estacion: Object.keys(ESTACION), gente: Object.keys(VECINOS), cosas: Object.keys(COSAS), regalos: Object.keys(REGALOS), adornos: Object.keys(ADORNOS) });
+import { CAPAS, TINAS, ESTACION, DINERO, FIESTA, PISOS, pieza } from './comida.js';
+window.lista = () => ({ dinero: Object.keys(DINERO), capas: Object.keys(CAPAS), tinas: Object.keys(TINAS), estacion: Object.keys(ESTACION), gente: Object.keys(VECINOS), cosas: Object.keys(COSAS), regalos: Object.keys(REGALOS), adornos: Object.keys(ADORNOS), pisos: Object.keys(PISOS) });
 window.hacer = {
+  piso: (k, w = 420) => foto(pieza(PISOS, k), w, w * 0.42 | 0, { alto: 1.05, picado: 0.13, sombra: 2 }),
   fiesta: (k, w = 256) => foto(pieza(FIESTA, k), w, w, { alto: k === 'pinata' ? 2.9 : 2.1, picado: 0.16 }),
   toldo: (a, b, w = 1200) => foto(L.toldo(a, b), w, w * 0.2 | 0, { alto: 0.92, y: 1.81, picado: 0 }),
   adorno: (id, w = 240) => foto(ADORNOS[id](), w, w, { alto: 2, picado: 0.12 }),

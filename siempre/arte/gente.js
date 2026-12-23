@@ -11,13 +11,17 @@ function cara(piel, e, o = {}) {
   const h = [], T = pintura(TINTA, { liso: 1, r: 0.25, c: 1 });
   for (const s of [-1, 1]) {
     const x = s * 0.205;
-    if (e === 'feliz') h.push(sobre(G.toro(0.078, 0.024, P), T, x, 0.0, 0.0));
+    if (e === 'feliz' || e === 'lleno') h.push(sobre(G.toro(0.078, 0.024, P), T, x, 0.0, 0.0));
+    else if (e === 'boca') h.push(sobre(G.esfera(0.125, 28), pintura('#ffffff', { liso: 1, c: 1 }), x, 0.09, 0.0, 0, [1, 1.1, 0.35]), sobre(G.esfera(0.062, 20), T, x * 0.93, 0.07, 0.045, 0, [1, 1, 0.3]));
     else h.push(sobre(G.esfera(0.08, 28), T, x, 0.03, 0.0, 0, [0.88, e === 'apuro' ? 0.86 : 1.12, 0.35]), sobre(G.esfera(0.024, 12), pintura('#ffffff', { liso: 1 }), x - 0.024, 0.066, 0.024));
-    const inc = e === 'apuro' ? 0.4 : 0.1, dy = e === 'feliz' ? 0.215 : e === 'apuro' ? 0.17 : 0.2;
+    const inc = e === 'apuro' ? 0.4 : 0.1, dy = e === 'boca' ? 0.29 : e === 'feliz' || e === 'lleno' ? 0.215 : e === 'apuro' ? 0.17 : 0.2;
     if (!o.sinCejas) h.push(sobre(G.capsula(0.021, 0.1), pintura(o.cejas ?? TINTA, { liso: 1 }), s * 0.215, dy, 0.0, P / 2 - s * inc));
     h.push(sobre(G.esfera(0.1, 24), pintura(o.cachete ?? '#e8604c', { liso: 1, a: 0.5 }), s * 0.36, -0.125, -0.006, 0, [1, 0.82, 0.1]));
+    if (e === 'lleno') h.push(sobre(G.esfera(0.2, 28), pintura(piel), s * 0.36, -0.2, -0.03, 0, [1, 0.95, 0.9]));
   }
   h.push(sobre(G.esfera(0.07, 24), pintura(new THREE.Color(piel).multiplyScalar(0.86).getStyle()), 0, -0.055, 0.02));
+  if (e === 'boca') return h.concat(sobre(G.esfera(0.235, 36), pintura(new THREE.Color(piel).multiplyScalar(0.72).getStyle(), { liso: 1 }), 0, -0.25, -0.03, 0, [1.06, 1.06, 0.3]), sobre(G.esfera(0.215, 36), pintura('#5e151c', { liso: 1, r: 0.8 }), 0, -0.25, 0.0, 0, [1, 1, 0.28]), sobre(G.esfera(0.13, 24), pintura('#ef6a72', { liso: 1 }), 0, -0.36, 0.045, 0, [1, 0.62, 0.3]));
+  if (e === 'lleno') return h.concat(sobre(G.toro(0.05, 0.022), T, 0, -0.24, 0.02, 0, [1.3, 0.8, 1]));
   if (!o.barba) {
     if (e === 'feliz') {
       const b = new THREE.Shape(); b.absarc(0, 0, 0.125, P, 0, false); b.closePath();
@@ -34,7 +38,8 @@ const cuerpo = (color, o = {}) => {
   const radio = y => { const t = [[0.62, 0], [0.61, .2], [0.52, .36], [0.28, .5], [-0.1, .6], [-0.6, .66], [-1.1, .66]]; for (let i = 1; i < t.length; i++) if (y >= t[i][0]) { const [y0, r0] = t[i - 1], [y1, r1] = t[i]; return r0 + (r1 - r0) * (y0 - y) / (y0 - y1); } return .66; };
   (o.rayas || []).forEach(([y, c, w = 0.035]) => g.push(malla(new THREE.CylinderGeometry(radio(y + w) + 0.012, radio(y - w) + 0.012, w * 2, 56), c, [0, y, 0])));
   // brazos cortos torneados
-  for (const s of [-1, 1]) g.push(malla(G.capsula(0.15, 0.5), o.manga ?? color, [s * 0.63, -0.12, 0.08], [0.12, 0, s * 0.3]), malla(G.esfera(0.135, 28), o.piel, [s * 0.74, -0.52, 0.12]));
+  const pose = { boca: [[0.75, 0.4, 0.05], -0.62, [0.99, 0.74, 0.08]], apuro: [[0.7, 0.24, 0.2], -0.1, [0.62, 0.7, 0.4]] }[o.pose] || [[0.63, -0.12, 0.08], 0.3, [0.74, -0.52, 0.12]];
+  for (const s of [-1, 1]) g.push(malla(G.capsula(0.15, 0.5), o.manga ?? color, [s * pose[0][0], pose[0][1], pose[0][2]], [0.12, 0, s * pose[1]]), malla(G.esfera(0.135, 28), o.piel, [s * pose[2][0], pose[2][1], pose[2][2]]));
   if (o.cuello) g.push(malla(G.toro(0.27, 0.075), o.cuello, [0, 0.56, 0], [P / 2, 0, 0]));
   if (o.delantal) {
     g.push(malla(G.casco(0.69, P, P * 0.22, P * 0.56), pintura(o.delantal, { doble: 1 }), [0, -0.5, 0.01], [0, 0, 0], [1, 1.18, 1.0]));
@@ -109,6 +114,6 @@ export function vecino(id, expr = 'normal') {
     conGorro && d.pelo[0] === 'calvo' ? PELO.calvo(d.pelo[1]) : (conGorro && d.pelo[0] !== 'largo' ? malla(G.casco(0.612, P * 0.5), d.pelo[1], [0, 0.0, -0.06], [-0.55, 0, 0]) : PELO[d.pelo[0]](d.pelo[1])),
     d.ex.map(([k, ...a]) => EXTRA[k](...a)));
   cab.position.y = 1.0; if (expr === 'feliz') cab.rotation.z = 0.07; if (expr === 'apuro') cab.rotation.z = -0.05;
-  const c = grupo(cuerpo(d.c[0], { ...(d.c[1] || {}), piel }));
+  const c = grupo(cuerpo(d.c[0], { ...(d.c[1] || {}), piel, pose: expr }));
   const g = grupo(c, cab); g.rotation.y = -0.12; return g;
 }

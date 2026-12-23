@@ -34,3 +34,13 @@ const vaEn = c => c.pos + (A.currentTime - c.t0) * c.ritmo;
 export let alza = 0; export function animar(si) { alza = si ? 2 : 0; const c = cinta; if (!c?.f) return; c.pos = vaEn(c); c.t0 = A.currentTime; c.ritmo = 2 ** (alza / 12); c.f.playbackRate.value = c.ritmo; }
 function acorde() { if (!cinta?.f) return null; const P = PIEZAS[cinta.n], c = Math.floor(vaEn(cinta) / (OCTAVO * 6)) % P.compases.length; return P.compases[c].ac; }
 if (typeof document !== 'undefined') { document.addEventListener('visibilitychange', () => { if (A) document.hidden ? A.suspend() : A.resume(); }); document.addEventListener('pointerup', () => despertar()); }
+
+// ---------- la torre ----------
+const silbo = (f0, f1, d, v, tipo = 'sine') => { if (!A || mudo) return; const t = A.currentTime, o = A.createOscillator(), g = A.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(sal); o.start(); o.stop(t + d + 0.02); };
+export const caer = n => { silbo(190, 70, 0.13, 0.5); ruido(0.08, 900 - n * 12, 300, 0.7, 1.2); }; // golpe blando de cada piso
+export const crujir = () => { for (let i = 0; i < 4; i++) setTimeout(() => ruido(0.03, 420 + i * 60, 300, 0.7, 9), i * 55); };
+export const nam = i => { ruido(0.05, 1500 + i * 30, 700, 0.5, 2); silbo(150 + i * 6, 95, 0.07, 0.3, 'triangle'); };
+export const derrumbe = () => { silbo(420, 90, 0.7, 0.25, 'triangle'); for (let i = 0; i < 9; i++) setTimeout(() => ruido(0.12, 700 - i * 40, 160, 0.9, 1), 420 + i * 75); };
+export const llamarada = () => ruido(0.8, 500, 1600, 0.9, 0.6);
+export const eructo = () => { silbo(130, 62, 0.42, 0.35, 'sawtooth'); };
+export const claxon = () => { silbo(392, 380, 0.16, 0.3, 'square'); setTimeout(() => silbo(392, 380, 0.24, 0.3, 'square'), 210); };
