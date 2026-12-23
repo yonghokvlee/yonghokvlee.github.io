@@ -58,7 +58,7 @@
   const FILAS = { es: ["Mercería El Carrete", "Factura B-0418", [["12", "Hilo blanco 40/2", "Q 8.50", "Q 102.00"], ["5", "Agujas No. 11", "Q 14.00", "Q 70.00"], ["3", "Cinta métrica", "Q 12.50", "Q 37.50"]], "Q 209.50"], en: ["Reel & Thread Supply", "Invoice B-0418", [["12", "White thread 40/2", "8.50", "102.00"], ["5", "Needles No. 11", "14.00", "70.00"], ["3", "Tape measure", "12.50", "37.50"]], "209.50"], ko: ["실과바늘 상회", "거래명세서 0418", [["12", "흰 실 40/2", "8,500", "102,000"], ["5", "바늘 11호", "14,000", "70,000"], ["3", "줄자", "12,500", "37,500"]], "209,500"] };
   function dibujo() {
     const [tienda, doc, filas, total] = FILAS[S.lang], f = el("figure", { class: "figura", "aria-hidden": "true" },
-      el("div", { class: "papel" }, el("div", { class: "cab" }, el("b", { textContent: tienda }), el("span", { textContent: doc })), filas.map((r, i) => el("div", { class: "ren", style: `--i:${i}` }, r.map((x) => el("span", { textContent: x })))), el("div", { class: "ren tot", style: "--i:3" }, el("span"), el("span", { textContent: "TOTAL" }), el("span"), el("span", { textContent: total }))),
+      el("div", { class: "papel" }, el("div", { class: "cab" }, el("b", { textContent: tienda }), el("span", { textContent: doc })), filas.map((r, i) => el("div", { class: "ren", style: `--i:${i}` }, r.map((x) => el("span", { textContent: x })))), el("div", { class: "ren tot", style: "--i:3" }, el("span"), el("span", { textContent: S.lang === "ko" ? "합계" : "TOTAL" }), el("span"), el("span", { textContent: total }))),
       hojita(EJEMPLO[S.lang], [...filas, ["", "", "", total]].map((f) => f.map((x) => x.replace(/^Q /, ""))), 2));
     f.querySelectorAll(".hoja tbody tr:not(.tit)").forEach((r, i) => r.style.setProperty("--i", i)); return f;
   }
@@ -72,14 +72,18 @@
   function inicio() {
     S.donde = inicio; atras(null); pieCon(); const caja = el("div", { class: "ancho" });
     const lema = el("h1"), [antes, clave, luego] = t("lema").split("*"); lema.append(antes, rayar(el("span", { class: "raya", textContent: clave })), luego); caja.append(lema,
-      el("button", { id: "b-destino", class: "destino", onclick: destinos }, el("small", { textContent: t("destino") }), el("b", { textContent: nombreDestino(S.destino) + (S.destino ? ", " + S.destino.hoja : "") }), icono("ir")),
       el("button", { id: "b-foto", class: "gran", onclick: () => { preparar(); $("camara").click(); } }, icono("camara"), t("foto")), el("div", { id: "lector", class: "ayuda" }, el("span"), el("div", { class: "avance" }, el("i"))),
+      el("button", { id: "b-destino", class: "destino", onclick: destinos }, el("small", { textContent: t("destino") }), el("b", { textContent: nombreDestino(S.destino) + (S.destino ? ", " + S.destino.hoja : "") }), icono("ir")),
       el("div", { class: "dos" }, el("button", { id: "b-galeria", class: "plano", textContent: t("elegir"), onclick: () => { preparar(); $("galeria").click(); } }), el("button", { id: "b-muestra", class: "plano", textContent: t("muestra"), onclick: muestra })),
-      el("p", { class: "ayuda", textContent: t("privado") }));
+      el("p", { class: "ayuda pri" }, t("privado") + " ", el("button", { id: "b-privacidad", class: "plano", textContent: PRIVACIDAD.P[S.lang][0], onclick: privacidad })));
     const abajo = el("div", { class: "ancho" });
     if (S.borrador) abajo.append(el("div", { class: "nota" }, el("b", { textContent: t("borrador") }), el("div", { class: "fichas" }, el("button", { id: "b-seguir", textContent: t("continuar"), onclick: retomar }), el("button", { class: "si", textContent: t("descartar"), onclick: () => { S.borrador = null; G.quitar("borrador"); inicio(); } }))));
     if (S.hist.length) abajo.append(el("h2", { textContent: t("recientes") }), S.total.filas ? el("p", { class: "ayuda", textContent: t("total", { n: num(S.total.filas), m: num(minutos(S.total.celdas)) }) }) : "", el("ul", { class: "lista" }, S.hist.slice(0, 5).map(filaHist)));
     poner(el("section", { class: "portada" }, dibujo(), caja), abajo.children.length ? abajo : null); lector(recibido);
+  }
+  function privacidad() {
+    S.donde = privacidad; atras(inicio); pieCon(); const [titulo, desde, partes, contacto, falta] = PRIVACIDAD.P[S.lang];
+    poner(el("div", { class: "ancho texto" }, el("h1", { textContent: titulo }), el("p", { class: "ayuda", textContent: desde }), partes.flatMap(([a, b]) => [el("h2", { textContent: a }), el("p", { textContent: b })]), el("h2", { textContent: contacto }), el("p", {}, PRIVACIDAD.CORREO ? el("a", { href: "mailto:" + PRIVACIDAD.CORREO, textContent: PRIVACIDAD.CORREO }) : falta)));
   }
   function filaHist(h) {
     const j = h.trabajo && S.trabajos.find((x) => x.id === h.trabajo), d = S.destinos.find((x) => x.id === h.destino);
@@ -93,7 +97,7 @@
   function destinos() {
     S.donde = destinos; atras(inicio); pieCon(); const de = (d) => el("button", { class: "opcion", "aria-pressed": String((S.destino && S.destino.id) === (d && d.id) || (!S.destino && !d)), onclick: () => { elegirDestino(d); inicio(); } }, el("b", { textContent: nombreDestino(d) }), el("span", { class: "ayuda", textContent: subDestino(d) }));
     const lista = S.destinos.concat(S.enlaces);
-    poner(el("div", { class: "ancho" }, el("h2", { textContent: t("destino") }), el("div", { class: "opciones" }, lista.map((d) => el("div", {}, de(d), d.tipo !== "pc" && el("button", { class: "plano ayuda", textContent: t("olvidar"), onclick: () => { S.destinos = S.destinos.filter((x) => x !== d); if (S.destino === d) elegirDestino(null); guardarDestinos(); destinos(); } }))), de(null),
+    poner(el("div", { class: "ancho" }, el("h2", { textContent: t("destino") }), el("div", { class: "opciones" }, lista.map((d) => el("div", {}, de(d), d.tipo !== "pc" && el("button", { class: "plano ayuda", textContent: t("olvidar"), onclick: () => { S.destinos = S.destinos.filter((x) => x !== d); G.quitar("mem." + d.id); if (S.destino === d) elegirDestino(null); guardarDestinos(); destinos(); } }))), de(null),
       el("button", { id: "b-abrir", class: "opcion", onclick: () => $("archivo").click() }, el("b", { textContent: t("abrir") }), el("span", { class: "ayuda", textContent: t("abrirSub") })),
       el("button", { id: "b-pc", class: "opcion", onclick: ayudaPc }, el("b", { textContent: t("pc") }), el("span", { class: "ayuda", textContent: t("pcSub") })))));
   }
@@ -283,8 +287,8 @@
     try {
       const filas = filasDe(r).map((f) => Object.fromEntries(r.cols.map((c) => [c.c, f[c.c].text]).filter(([, v]) => v !== ""))); let d = r.destino, res;
       if (!d) {
-        const cols = r.desc.columns, tabla = filasDe(r).map((f) => cols.map((c) => f[c.c].text)), nombre = nombreNuevo(); const bytes = XL.create("Datos", cols.map((c) => c.name), tabla, cols.map((c) => c.type));
-        d = { id: G.id(), tipo: "archivo", nombre, hoja: "Datos", fila: 1, bytes, propio: true }; res = { start: 2, end: tabla.length + 1 }; if (!r.muestra) { S.destinos.unshift(d); elegirDestino(d); }
+        const cols = r.desc.columns, tabla = filasDe(r).map((f) => cols.map((c) => f[c.c].text)), nombre = nombreNuevo(); const bytes = XL.create(t("hojaNueva"), cols.map((c) => c.name), tabla, cols.map((c) => c.type));
+        d = { id: G.id(), tipo: "archivo", nombre, hoja: t("hojaNueva"), fila: 1, bytes, propio: true }; res = { start: 2, end: tabla.length + 1 }; if (!r.muestra) { S.destinos.unshift(d); elegirDestino(d); }
       } else if (d.tipo === "pc") {
         const n = await G.conectar(); if (!n) throw new Error(t("pcSinCuenta")); await n.doc("job_" + r.id).set({ tipo: "job", id: r.id, enlace: d.id, nombre: d.nombre, hoja: d.hoja, filas, estado: "espera", at: Date.now() }); res = { trabajo: r.id };
       } else {
@@ -294,7 +298,7 @@
       const vals = (c) => filasDe(r).map((f) => String(f[c.c].text)), llenas = r.cols.filter((c) => vals(c).some(Boolean)), propias = llenas.filter((c) => new Set(vals(c)).size > 1), ver = propias.length > 1 ? propias : llenas; hecho(d, res, filas.length, filas.length * r.cols.length, [ver.map((c) => c.name), filasDe(r).slice(0, 6).map((f) => ver.map((c) => String(f[c.c].text))), ver.map((c) => LETRA(c.c - 1))]);
     } catch (e) { console.error(e); aviso(motivo(e)); cuentaPie(r); } finally { guardando = false; }
   }
-  function nombreNuevo() { const d = new Date(), base = "Documentos " + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); let n = base + ".xlsx", i = 2; while (S.destinos.some((x) => x.nombre === n)) n = base + " (" + i++ + ").xlsx"; return n; }
+  function nombreNuevo() { const d = new Date(), base = t("archivoNuevo") + " " + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); let n = base + ".xlsx", i = 2; while (S.destinos.some((x) => x.nombre === n)) n = base + " (" + i++ + ").xlsx"; return n; }
   async function descargar(d) {
     try {
       const dl = window.claude?.use ? await window.claude.use("downloads") : null, nombre = d.propio ? d.nombre : d.nombre.replace(/(\.xls[xm])$/i, " (actualizado)$1"), blob = new Blob([d.bytes], { type: /m$/i.test(nombre) ? "application/vnd.ms-excel.sheet.macroEnabled.12" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });

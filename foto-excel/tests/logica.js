@@ -6,6 +6,7 @@ const casos = {
   "세 언어의 문구 열쇠와 자리 표시가 같다"() { for (const l of ["en", "ko"]) { assert.deepEqual(Object.keys(T[l]).sort(), Object.keys(T.es).sort()); for (const k in T.es) assert.deepEqual([...String(T[l][k]).matchAll(/\{\w\}/g)].map(String).sort(), [...String(T.es[k]).matchAll(/\{\w\}/g)].map(String).sort(), l + " " + k); } },
   "광고는 첫 출시에 꺼져 있고, 켜도 처음 3번 저장과 하루 4번을 넘기지 않는다"() { assert.equal(AN.ACTIVO, false); assert(!AN.toca({ guardados: 1 })); assert(!AN.toca({ guardados: 3 })); assert(AN.toca({ guardados: 6 })); const n = Date.now(); assert(!AN.toca({ guardados: 6, ultimo: n - 1000 }, n)); assert(!AN.toca({ guardados: 6, dia: new Date(n).toDateString(), hoy: 4 }, n)); },
   "잘린 날짜와 여러 날짜 모양"() { for (const [s, iso] of [["16 de agosto de 2026", "2026-08-16"], ["18-ENE- 2026", "2026-01-18"], ["2026년 1월 5일", "2026-01-05"], ["25/04/2026", "2026-04-25"]]) assert.equal(TABLA.findDate(s, "dmy").iso, iso, s); assert(TABLA.findDate("03/04/2026").amb); assert.equal(TABLA.findDate("32/13/2026"), null); },
+  "개인정보처리방침은 세 언어의 항목 수가 같다"() { const { P } = require(A("privacidad.js")); for (const l of ["en", "ko"]) assert.equal(P[l][2].length, P.es[2].length); },
   "숫자는 배우지 않는다"() { const d = { columns: [{ c: 1, name: "Cant", type: "number" }, { c: 2, name: "Producto", type: "text" }] }, m = TABLA.learn({}, d, [{ 1: { raw: "10", text: "10" }, 2: { raw: "Hllo negro", text: "Hllo negro" } }], [{ 1: "16", 2: "Hilo negro" }], []); assert(!m.fixes.Cant); assert.equal(m.fixes.Producto.hllonegro, "Hilo negro"); },
 };
 // PC에 쓰기: 메모리 파일 시스템으로
