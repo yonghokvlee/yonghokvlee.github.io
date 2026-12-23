@@ -13,5 +13,5 @@ export function ejemplo(hoy, l = 'es', { ahoraMin = 600 } = {}) {
   pon(5, 0, 795, 'pedi'); pon(6, 0, 960, 'acrilico');
   pon(7, 1, 540, 'pedi'); pon(8, 1, 600, 'gel', { e: 'aviso' }); pon(4, 1, 690, 'mani'); pon(1, 1, 840, 'acrilico');
   pon(2, 2, 540, 'gel'); pon(5, 2, 600, 'gel'); pon(3, 2, 660, 'acrilico'); pon(6, 2, 780, 'retoque'); pon(8, 2, 870, 'pedi'); pon(4, 2, 930, 'acrilico'); pon(1, 3, 600, 'acrilico');
-  pon(3, -1, 540, 'acrilico'); pon(8, -1, 660, 'gel'); pon(2, -2, 600, 'gel'); s.rev = 1; return s;
+  pon(3, -1, 540, 'acrilico'); pon(8, -1, 660, 'gel'); pon(2, -2, 600, 'gel'); C.espera(s, { cli: cl[6].id, srv: ['mani'], dur: C.servicio(s, 'mani').dur, d: C.mas(hoy, 2), t: hoy }); C.espera(s, { cli: cl[8].id, srv: ['pedi'], dur: C.servicio(s, 'pedi').dur, d: '', t: hoy }); s.rev = 1; return s;
 }

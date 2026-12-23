@@ -61,3 +61,23 @@ test('almuerzo y días cerrados: no se ofrecen, y una cita encima avisa', () => 
   assert.equal(C.choca(s, { id: 'q', d, h: 750, dur: 60 }).length, 1); assert.equal(C.choca(s, { id: 'q', d, h: 840, dur: 60 }).length, 0); assert.ok(C.lleno(s, d) > 0);
   s.cfg.no = [d]; assert.deepEqual(C.libres(s, d), []); assert.equal(C.lleno(s, d), null); assert.equal(C.diasConLugar(s, { d, h: 0 }, 60)[0][0], '2026-12-24'); assert.equal(C.choca(s, { id: 'q', d, h: 780, dur: 60 }).length, 0);
 });
+
+const conGente = () => { const s = C.nuevo(); s.srv = [{ id: 'a', n: 'Gel', dur: 60, q: 150, vuelve: 21 }, { id: 'b', n: 'Mani', dur: 45, q: 75, vuelve: 14 }]; const [k, m] = ['Karla', 'Marta'].map(n => C.ponCliente(s, n)); return { s, k, m, hoy: { d: '2026-12-23', h: 600 } }; };
+test('lista de espera: sale primero, respeta el día, y al apuntarla cuenta como espacio lleno', () => {
+  const { s, k, m, hoy } = conGente(); C.guardaCita(s, { d: '2026-12-01', h: 600, dur: 60, cli: m.id, srv: ['a'], e: '' });
+  C.espera(s, { cli: k.id, srv: ['b'], dur: 45, d: '2026-12-24', t: hoy.d }); C.espera(s, { cli: k.id, srv: ['b'], dur: 45, d: '2026-12-24', t: hoy.d }); assert.equal(s.esp.length, 1);
+  assert.deepEqual(C.candidatos(s, hoy, '2026-12-24').map(q => [q.c.n, q.m]), [['Karla', 'espera'], ['Marta', 'toca']]); assert.deepEqual(C.candidatos(s, hoy, '2026-12-26').map(q => q.c.n), ['Marta']);
+  s.esp[0].av = hoy.d; assert.equal(C.candidatos(s, hoy, '2026-12-24')[0].c.n, 'Marta'); assert.equal(C.enEspera(s, { d: '2026-12-25' }).length, 0);
+  const c = C.guardaCita(s, { d: '2026-12-24', h: 600, dur: 45, cli: k.id, srv: ['b'], q: 75, e: '', hoy: hoy.d }); assert.equal(c.gan, 1); assert.equal(c.hoy, undefined); assert.equal(s.esp.length, 0); assert.equal(C.ganadas(s, '2026-12').length, 1);
+  m.esc = '2026-12-20'; assert.equal(C.guardaCita(s, { d: '2026-12-26', h: 600, dur: 60, cli: m.id, srv: ['a'], e: '', hoy: hoy.d }).gan, 1); assert.equal(C.guardaCita(s, { d: '2027-01-26', h: 600, dur: 60, cli: m.id, srv: ['a'], e: '', hoy: hoy.d }).gan, undefined);
+});
+test('serie: misma hora si se puede, nunca encima de otra ni en día cerrado', () => {
+  const { s, k, m } = conGente(), c = { d: '2026-12-23', h: 600, dur: 60, cli: k.id, srv: ['a'] };
+  C.guardaCita(s, { d: '2026-12-30', h: 600, dur: 60, cli: m.id, srv: ['a'], e: '' }); s.cfg.no = ['2027-01-06'];
+  const l = C.serie(s, c, 1, 4); assert.equal(l.length, 3); assert.deepEqual([l[0].d, l[0].igual], ['2026-12-30', false]); assert.notEqual(l[1].d, '2027-01-06'); assert.deepEqual(l[2], { d: '2027-01-13', h: 600, igual: true });
+  for (const q of l) assert.equal(C.choca(s, { ...c, ...q }).length, 0); s.cfg.horas = s.cfg.horas.map(() => null); assert.deepEqual(C.serie(s, c, 1, 3), [null, null]);
+});
+test('cuánto cabe en un rato y a qué hora empieza', () => {
+  const { s } = conGente(); assert.equal(C.cabe(s, 30), 0); assert.equal(C.cabe(s, 60), 150); assert.equal(C.cabe(s, 105), 225); assert.equal(C.cabe(s, 0), 0);
+  assert.equal(C.horaEn(610, 720, 60, 700), 660); assert.equal(C.horaEn(610, 660, 60), null);
+});

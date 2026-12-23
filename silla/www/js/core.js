@@ -17,7 +17,7 @@ export const OFICIOS = {
 export const nuevo = () => ({
   v: 1,
   cfg: { lang: '', pais: 'GT', negocio: '', tono: 'usted', horas: [null, [540, 1080], [540, 1080], [540, 1080], [540, 1080], [540, 1080], [540, 1080]], antes: 30, noche: 1080, listo: false },
-  srv: [], cli: [], cit: [], eq: [], sig: 1,
+  srv: [], cli: [], cit: [], eq: [], esp: [], sig: 1,
 });
 
 export const id = s => 'x' + (s.sig++).toString(36);
@@ -137,7 +137,7 @@ export function cadaCuanto(s, i, todo = historial(s, i)) {
 }
 
 /** A quién ya le toca volver y no tiene cita. */
-export function leToca(s, hoy, d = hoy.d) {
+export function leToca(s, hoy, d = hoy.d, escritos) {
   const r = [], por = new Map(); for (const c of s.cit) if (c.cli) por.has(c.cli) ? por.get(c.cli).push(c) : por.set(c.cli, [c]);
   for (const c of s.cli) {
     if (c.no) continue;
@@ -145,7 +145,7 @@ export function leToca(s, hoy, d = hoy.d) {
     const u = h.filter(vale).pop() || c.antes; if (!u) continue;
     const cada = cadaCuanto(s, c.id, h); if (!cada) continue;
     const van = entre(u.d, d); if (van < cada - 1 || van > cada * 3 + 14) continue;
-    if (c.esc && entre(c.esc, hoy.d) < 14) continue;
+    if (c.esc && entre(c.esc, hoy.d) < 14 && !(escritos && entre(c.esc, hoy.d) < 3)) continue; // a quien se le acaba de escribir puede contestar que sí
     r.push({ c, u, cada, van, dur: u.dur });
   }
   return r.sort((a, b) => (a.van - a.cada) - (b.van - b.cada));
@@ -154,7 +154,7 @@ export function leToca(s, hoy, d = hoy.d) {
 /** Próxima cita sugerida: mismo intervalo y la hora libre más cercana a la de siempre. */
 export function proxima(s, cit) {
   const cada = cadaCuanto(s, cit.cli) || 21, base = mas(cit.d, Math.max(7, Math.round(cada / 7) * 7));
-  for (const k of [0, 1, -1, 2, -2, 3, -3, 4, 5, 6, 7]) {
+  for (const k of [0, 1, -1, 2, -2, 3, -3, ...Array.from({ length: 25 }, (_, i) => i + 4)]) {
     const d = mas(base, k); if (d <= cit.d) continue;
     const l = libres(s, d, { min: cit.dur, eq: equipo(s).length ? cit.eq : '' }); let m = null;
     for (const [a, b] of l) { const h = Math.min(Math.max(cit.h, sube(a, 15)), b - cit.dur); if (h >= a && (m === null || Math.abs(h - cit.h) < Math.abs(m - cit.h))) m = h; }
@@ -163,9 +163,46 @@ export function proxima(s, cit) {
   return null;
 }
 
+/** Quienes esperan un espacio. Con día, solo sirve ese día; sin día, cualquiera. */
+export const enEspera = (s, hoy) => (s.esp || []).filter(e => cliente(s, e.cli) && (!e.d || e.d >= hoy.d));
+export function espera(s, e) { s.esp = (s.esp || []).filter(q => q.cli !== e.cli); s.esp.push(e); return e; }
+
+/** Personas para un rato libre de ese día: primero quien espera, luego a quien ya le toca. A quien ya se le escribió hoy va al final. */
+export function candidatos(s, hoy, d) {
+  const l = enEspera(s, hoy).filter(e => !e.d || e.d === d).map(e => ({ c: cliente(s, e.cli), dur: e.dur, m: 'espera', e, ya: e.av === hoy.d }));
+  for (const q of leToca(s, hoy, d, true)) if (!l.some(k => k.c === q.c)) l.push({ c: q.c, dur: q.dur, m: 'toca', u: q.u, ya: !!q.c.esc && entre(q.c.esc, hoy.d) < 14 });
+  return l.sort((a, b) => !!a.ya - !!b.ya);
+}
+/** Hora de inicio dentro del rato [a, b], lo más cerca de la de siempre. null si no cabe. */
+export function horaEn(a, b, dur, pref = 0) { let m = null; for (let h = sube(a, 15); h + dur <= b; h += 15) if (m === null || Math.abs(h - pref) < Math.abs(m - pref)) m = h; return m; }
+
+/** Lo más que puede dejar un rato de `min` minutos con los servicios que ya tienen precio. */
+export function cabe(s, min) {
+  const l = s.srv.filter(q => !q.off && q.q > 0 && q.dur > 0).map(q => [Math.ceil(q.dur / 15), q.q]), n = Math.floor(min / 15), v = Array(n + 1).fill(0);
+  for (let i = 1; i <= n; i++) for (const [k, q] of l) if (k <= i) v[i] = Math.max(v[i], v[i - k] + q);
+  return n >= 0 ? v[n] || 0 : 0;
+}
+
+/** Las siguientes citas de una serie: mismo día de la semana y hora; si está ocupado, lo más cerca que haya. null donde no hubo lugar. */
+export function serie(s, c, semanas, veces) {
+  const r = [];
+  for (let n = 1; n < veces; n++) {
+    let x = null;
+    for (const k of [0, 1, -1, 2, -2, 3, -3]) {
+      const d = mas(c.d, 7 * semanas * n + k); if (d <= c.d || r.some(q => q?.d === d)) continue;
+      for (const [a, b] of libres(s, d, { min: c.dur, eq: equipo(s).length ? c.eq : '' })) { const h = c.h >= a && c.h + c.dur <= b ? c.h : horaEn(a, b, c.dur, c.h); if (h !== null && (!x || Math.abs(h - c.h) < Math.abs(x.h - c.h))) x = { d, h, igual: !k && h === c.h }; }
+      if (x) break;
+    }
+    r.push(x);
+  }
+  return r;
+}
+
 export const porAvisar = (s, d) => delDia(s, d).filter(c => c.cli);
 
 export const suma = l => Math.round(l.filter(vale).reduce((t, c) => t + (c.q || 0), 0) * 100) / 100;
+/** Citas que salieron de escribirle a alguien o de la lista de espera. */
+export const ganadas = (s, m) => s.cit.filter(c => c.gan && c.d.startsWith(m) && vale(c));
 export function mes(s, m, hoy) {
   const l = s.cit.filter(c => c.d.startsWith(m) && c.cli && pasada(c, hoy)), por = new Map();
   for (const c of l) if (c.e !== 'falto') for (const x of c.srv) por.set(x, (por.get(x) || 0) + 1);
@@ -179,7 +216,15 @@ export function ponCliente(s, n, tel = '') {
 }
 export function guardaCita(s, c) {
   const i = c.id && s.cit.findIndex(x => x.id === c.id);
-  if (c.id && i >= 0) { const v = s.cit[i]; if (v.d !== c.d || v.h !== c.h) c.e = c.e === 'falto' ? c.e : ''; s.cit[i] = c; } else { c.id = id(s); s.cit.push(c); }
+  if (c.id && i >= 0) { const v = s.cit[i]; if (v.d !== c.d || v.h !== c.h) c.e = c.e === 'falto' ? c.e : ''; s.cit[i] = c; } else {
+    c.id = id(s);
+    if (c.cli) { // si se le escribió hace poco o estaba esperando, ese espacio se llenó gracias a eso
+      const k = cliente(s, c.cli), e = (s.esp || []).find(q => q.cli === c.cli);
+      if (e || c.hoy && k?.esc && entre(k.esc, c.hoy) <= 14) { c.gan = 1; if (k) delete k.esc; }
+      if (e) s.esp = s.esp.filter(q => q !== e);
+    }
+    delete c.hoy; s.cit.push(c);
+  }
   return c;
 }
 

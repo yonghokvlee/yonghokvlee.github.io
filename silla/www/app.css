@@ -248,3 +248,11 @@ dl + .gris { margin-top: 12px; } .cuerpo > p + dl { margin-top: 14px; }
 @media (max-height: 600px) { .charla { gap: 10px; } .charla p { font-size: 15px; padding: 10px 20px; } }
 .comida { position: absolute; left: var(--l); right: 0; background: #ECEAEB; padding: 7px 12px; font-size: 14px; color: var(--gris); }
 .chip svg { width: 16px; height: 16px; margin-left: 6px; }
+.nom { display: block; width: 100%; min-height: 44px; }
+.antes { font-size: 15px; color: var(--gris); margin: 8px 0; } .antes b { color: var(--tinta); font-weight: 600; margin-right: 6px; }
+.fotos { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 6px 0 0; }
+.fotos img { display: block; width: 84px; height: 84px; object-fit: cover; } .fotos button:has(img) { margin-right: -8px; }
+.fotos .gris { flex-basis: 100%; }
+.foto { display: block; max-width: 100%; max-height: 62vh; margin: 0 auto; }
+.serie { margin-top: 14px; } .serie li { padding: 8px 0; border-bottom: 1px solid var(--raya); font-size: 15px; } .serie em { font-style: normal; color: var(--brasa); margin-left: 8px; font-size: 14px; }
+.gana dt, .gana dd { color: var(--brasa); font-weight: 650; }

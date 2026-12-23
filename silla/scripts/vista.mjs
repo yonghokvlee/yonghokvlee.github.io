@@ -7,7 +7,7 @@ const app = fs.readFileSync('www/js/app.js', 'utf8'), pega = 's.cfg.listo = true
 fs.writeFileSync(o + '/js/app.js', "import { ejemplo } from './ejemplo.js';\n" + app.replace(pega, "if (port.v.join() === 'unas') { const n = s.cfg.negocio.trim(); s = ejemplo(C.ahora().d, L); if (n) s.cfg.negocio = n; } " + pega));
 fs.writeFileSync(o + '/js/vista.js', `// Solo en la vista: WhatsApp con un enlace normal, y la portada una vez más cuando cambia.
 window.open = u => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); return null; };
-try { if (localStorage.getItem('silla-vista') !== '4') { localStorage.removeItem('silla-a'); localStorage.removeItem('silla-b'); localStorage.setItem('silla-vista', '4'); } } catch { /* sin almacenamiento */ }
+try { if (localStorage.getItem('silla-vista') !== '5') { localStorage.removeItem('silla-a'); localStorage.removeItem('silla-b'); localStorage.setItem('silla-vista', '5'); } } catch { /* sin almacenamiento */ }
 await import('./app.js');
 `);
 const h = fs.readFileSync('www/index.html', 'utf8').replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n/, '').replace(/<link rel="manifest"[^>]*>\n/, '').replace('js/app.js', 'js/vista.js')
