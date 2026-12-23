@@ -36,6 +36,8 @@ function vuelta() {
 }
 export function empezar() { quiere = true; paso = 0; sigue = 0; tensa = false; reloj ??= setInterval(vuelta, 120); }
 export function parar() { quiere = false; clearInterval(reloj); reloj = null; }
+/** Una sola nota ahora mismo. */
+export const nota = (midi, v = 1) => { if (notas && ctx?.state === "running") toca(midi, ctx.currentTime + .005, v); };
 /** Golpes sueltos para los premios y las derrotas. Contesta false si todavía no hay instrumento. */
 export function golpe(k) {
   if (!notas || ctx?.state !== "running") return false; const t = ctx.currentTime + .01;

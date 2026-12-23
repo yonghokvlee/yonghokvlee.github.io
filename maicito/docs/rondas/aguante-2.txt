@@ -1,5 +1,5 @@
-Aguante: 86 min de reloj, 4 teléfonos a la vez
-lotería normal: 15 partidas, 810 cantos, no oídos 0 [], estorbos 90, avisos de sonido 0, atorado 0, errores 0 , memoria 10.0 → 10.0 MB
-lotería rápida: 21 partidas, 1134 cantos, no oídos 0 [], estorbos 82, avisos de sonido 0, atorado 0, errores 0 , memoria 10.0 → 10.0 MB
-bingo 75 rápido: 18 partidas, 1350 cantos, no oídos 0 [], estorbos 86, avisos de sonido 0, atorado 0, errores 0 , memoria 10.0 → 10.0 MB
-bingo 90 normal: 11 partidas, 990 cantos, no oídos 0 [], estorbos 81, avisos de sonido 0, atorado 0, errores 0 , memoria 10.0 → 10.0 MB
+Aguante: 98 min de reloj, 4 teléfonos a la vez
+lotería normal: 18 partidas, 972 cantos, no oídos 0 [], estorbos 103, avisos de sonido 0, atorado 0, errores 0 , memoria 10.0 → 10.0 MB
+lotería rápida: 24 partidas, 1296 cantos, no oídos 0 [], estorbos 94, avisos de sonido 0, atorado 0, errores 0 , memoria 10.0 → 10.0 MB
+bingo 75 rápido: 21 partidas, 1575 cantos, no oídos 0 [], estorbos 100, avisos de sonido 0, atorado 0, errores 0 , memoria 10.0 → 10.0 MB
+bingo 90 normal: 13 partidas, 1170 cantos, no oídos 0 [], estorbos 92, avisos de sonido 0, atorado 0, errores 0 , memoria 10.0 → 10.0 MB
