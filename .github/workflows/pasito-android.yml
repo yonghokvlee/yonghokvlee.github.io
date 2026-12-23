@@ -1,0 +1,39 @@
+name: pasito-android
+# Compila Pasito para Android y lo usa en un emulador sin internet.
+on:
+  push:
+    branches: ["claude/project-thread-ug10nk"]
+    paths: ["pasito/www/**", "pasito/android-extra/**", "pasito/package*.json", "pasito/capacitor.config.json", "pasito/tests/emulador.*", ".github/workflows/pasito-android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pasito-android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults: { run: { working-directory: pasito } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: pasito/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: android-extra/preparar.sh
+      - run: cd android && ./gradlew --no-daemon assembleDebug
+      - run: |
+          mkdir -p pruebas
+          A=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
+          "$A" dump badging android/app/build/outputs/apk/debug/app-debug.apk | grep -E "^(package|uses-permission|targetSdk|minSdk|application-label:)" | tee pruebas/paquete.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: pasito-apk, path: pasito/android/app/build/outputs/apk/debug/app-debug.apk }
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, working-directory: pasito, script: bash tests/emulador.sh }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: pruebas-pasito, path: pasito/pruebas }

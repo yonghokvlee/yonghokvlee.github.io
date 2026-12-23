@@ -1,6 +1,8 @@
 import * as E from "./engine.js";
 import { mk, LANGS, AREA_NAMES, MAT, TIPS, CENTERS, PROOF, KEYS } from "./i18n.js";
 
+import { VAC_SRC, BROTE, vacPlan, ageMonths } from "./vacunas.js";
+
 const KEY = "pasito.v1", root = document.getElementById("app");
 const fresh = () => ({ lang: "es", child: null, log: [], rest: [], rate: [], plans: {}, trySigns: null });
 let S = fresh();
@@ -87,13 +89,16 @@ const V = {
     if (ck) h += `<section class="sec"><h2>${t("chk_h")}</h2><p class="mid">${t("chk_t")}</p><p style="margin:10px 0"><b>${t("qs_" + ck)}</b></p>${[1, 2, 3].map(n => b(`chk:${ck}:${n}`, `<span class="e">${LVI[ck][n - 1]}</span>${t("a_" + ck + n)}`, "row")).join("")}</section>`;
     const cg = E.change(S.log, today());
     if (cg) h += `<section class="sec"><h2>${t("chg_h")}</h2><div class="grid two">${[["chg_1", cg.a], ["chg_2", cg.b]].map(([l, v]) => `<div class="panel"><b>${t(l)}</b><p>${t("chg_a", { n: v[0], m: v[1] })}</p><p>${t("chg_s", { n: v[2] })}</p></div>`).join("")}</div><p class="mid sm" style="margin-top:8px">${t("chg_n")}</p></section>`;
+    const vp = S.birth ? vacPlan(S.birth, S.vac || [], today()).find(v => v.st === "next") : null;
+    if (vp && vp.d - today() <= 14) h += `<section class="sec">${b("vac", `<span class="e">💉</span><span class="g"><b>${t("vac_near", { d: dayLong(vp.d) })}</b><span class="sm">${vp[S.lang].join(" · ")}</span></span>`, "row", 'style="background:#DDE1F3"')}</section>`;
     const tip = tipOf(); h += `<section class="sec"><h2>${t("tip_h")}</h2><p class="panel">${tip}</p></section>`;
     h += `<section class="sec"><h2>${t("weave")}</h2>${nw.length ? `<p class="note" style="margin-bottom:10px"><b>${t("first_t")}:</b> ${nw.map(s => t("s_" + s)).join(", ")}</p>` : ""}${weave()}<p class="mid sm" style="margin-top:8px">${t("weave_t")}</p></section>`;
+    if (!(vp && vp.d - today() <= 14)) h += `<section class="sec">${vacRow()}</section>`;
     return h;
   },
   cant() {
     const a = E.BY[plan().main], x = txt(a);
-    return `${head("", "tab:hoy")}<div class="stack" style="--c:var(--${a.area})"><h1>${t("micro_h")}</h1><div class="say">${x[8]}</div>${b("micro:" + a.id, t("micro_ok"), "go")}${b("rest", t("rest_ok"), "alt")}</div>`;
+    return `${head("", "tab:hoy")}<div class="stack" style="--c:var(--${a.area})"><h1>${t("micro_h")}</h1><div class="say">${x[8]}</div>${b("micro:" + a.id, t("micro_ok"), "go")}${b("other:" + a.id, ui.ok ? t("copied") : t("other"), "alt")}${b("rest", t("rest_ok"), "alt")}</div>`;
   },
   act() {
     const a = E.BY[ui.id], x = txt(a);
@@ -135,7 +140,18 @@ const V = {
       <section class="sec"><h2>${t("how_is")}</h2><ul class="l panel" style="padding-left:36px">${traits().slice(0, 4).map(x => `<li>${x}</li>`).join("")}</ul></section>
       <section class="sec"><h2>${t("areas_h")}</h2>${E.AREAS.map(k => `<div class="row" style="--c:var(--${k});min-height:56px"><span class="g">${an(k)}</span><span class="lv" role="img" aria-label="${t("step")} ${st[k]}/3">${[1, 2, 3].map(n => `<i class="${n <= st[k] ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}<p class="mid sm" style="margin-top:10px">${t("steps_note")}</p></section>
       <section class="sec"><h2>${t("report")}</h2><p class="mid" style="margin-bottom:10px">${t("report_t")}</p><pre class="panel" style="white-space:pre-wrap;font:inherit;font-size:16px">${esc(report())}</pre><div style="margin-top:10px">${b("sharerep", ui.ok ? t("copied") : t("share"), "alt")}</div></section>
+      <section class="sec">${vacRow()}</section>
       <section class="sec stack">${b("remind", ui.rem || t("remind"), "alt")}${b("edit", t("edit"), "alt")}${b("erase", ui.er ? t("erase2") : t("erase"), "txt")}</section>`;
+  },
+  vac() {
+    let h = `${head("", "tab:" + (ui.from || "hoy"))}<div class="stack"><h1>${t("vac")}</h1><label>${t("vac_birth")}<input id="bd" type="date" value="${S.birth || ""}" min="${isoY(-18)}" max="${isoOf(today())}"></label>`;
+    if (S.birth) {
+      const pl = vacPlan(S.birth, S.vac || [], today()), nx = pl.find(v => v.st === "next"), ag = ageMonths(S.birth, today());
+      if (nx) h += `<div class="hero" style="--c:var(--aba)">${band("aba")}<div class="in"><div class="area">${t("vac_next")}</div><h1>${dayLong(nx.d)}</h1><p class="why">${nx[S.lang].join(" · ")}</p>${b("vacrem", ui.vr || t(native() ? "vac_rem" : "vac_cal"), "go")}</div></div>`;
+      h += `<div class="warn"><h2>${t("vac_out")}</h2><p>${t("vac_out_t")}</p><p><a class="tel" href="${BROTE.url}" target="_blank" rel="noopener">${t("vac_out_l")}</a></p></div>`;
+      h += pl.map(v => `<div class="panel"><b>${v.m === 0 ? t("vac_age0") : v.m < 24 ? t("vac_m", { n: v.m }) : t("vac_y", { n: v.m / 12 })}</b> <span class="mid">${dayLong(v.d)}</span><p>${v[S.lang].join("<br>")}</p>${v.st === "ask" ? `<p class="mid sm">${t("vac_ask")}</p>` : ""}${v.st === "next" && v !== nx ? "" : b("vacok:" + v.id, (v.st === "ok" ? "✓ " : "") + t("vac_ok"), "opt", on(v.st === "ok") + ' style="margin-top:10px;min-height:50px"')}</div>`).join("");
+    }
+    return h + `<p>${t("vac_warn")}</p><p class="mid sm">${t("vac_src")} <a class="tel" href="${VAC_SRC.url}" target="_blank" rel="noopener">${t("vac_see")}</a></p></div>`;
   },
   ayuda() {
     return `<div class="top"><b>${t("tab_ayuda")}</b></div><div class="warn"><h2>${t("red_h")}</h2><ul class="l">${KEYS.red[li()].map(x => `<li>${x}</li>`).join("")}</ul></div>
@@ -152,9 +168,26 @@ function more() {
   if (!nx || last.micro || last.r === 0 || m >= S.child.min) return b("tab:hoy", t("enough"), "go");
   return `<p class="mid" style="text-align:center">${t("of_time", { a: m, b: S.child.min })}</p>${b("act:" + nx.id + ":0", `<span class="e">${nx.icon}</span>${t("more_go", { a: txt(nx)[0] })}`, "go")}${b("tab:hoy", t("enough"), "alt")}`;
 }
+const native = () => !!window.Capacitor?.isNativePlatform?.();
+const plug = n => native() && window.Capacitor.isPluginAvailable(n) ? window.capacitorExports.registerPlugin(n) : null;
+const isoOf = E.isoOf, isoY = y => isoOf(today() + Math.round(y * 365.25));
+const LOC = () => ({ es: "es-GT", en: "en-US", ko: "ko-KR" }[S.lang]);
+const dayLong = d => new Intl.DateTimeFormat(LOC(), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d * 864e5));
+const vacRow = () => b("vac", `<span class="e">💉</span><span class="g"><b>${t("vac")}</b><span class="mid sm">${t("vac_row")}</span></span>`, "row");
+async function vacRemind() {
+  const pl = vacPlan(S.birth, S.vac || [], today()).filter(v => v.st === "next"), N = plug("LocalNotifications");
+  if (N) {
+    const p = await N.requestPermissions(); if (p.display !== "granted") return;
+    const list = pl.flatMap((v, i) => [7, 0].map((bf, j) => { const at = new Date(isoOf(v.d - bf) + "T09:00:00"); return { id: 100 + i * 2 + j, title: "💉 " + t("vac_near", { d: dayLong(v.d) }), body: v[S.lang].join(" · "), schedule: { at, allowWhileIdle: true } }; })).filter(n => n.schedule.at > new Date());
+    await N.cancel({ notifications: Array.from({ length: 40 }, (_, i) => ({ id: 100 + i })) }); await N.schedule({ notifications: list });
+    S.vacRem = true; save(); ui.vr = t("vac_set"); return draw(1);
+  }
+  const f = d => isoOf(d).replaceAll("-", ""), ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Pasito//ES", ...pl.flatMap(v => ["BEGIN:VEVENT", `UID:pasito-${v.id}-${f(v.d)}`, `DTSTAMP:${f(today())}T000000Z`, `DTSTART;VALUE=DATE:${f(v.d)}`, `SUMMARY:${t("vac")}: ${v[S.lang].join(" / ").replace(/,/g, "\\,")}`, "BEGIN:VALARM", "TRIGGER:-P7D", "ACTION:DISPLAY", `DESCRIPTION:${t("vac")}`, "END:VALARM", "END:VEVENT"]), "END:VCALENDAR"].join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "vacunas.ics"; a.click();
+}
 const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const row = a => b("act:" + a.id + ":0", `<span class="e">${a.icon}</span><span class="g"><b>${txt(a)[0]}</b><span class="mid sm">${an(a.area)} · ${a.min} ${t("minu")}</span></span><span class="dot" style="--c:var(--${a.area})"></span>`, "row");
-const dayName = d => new Intl.DateTimeFormat({ es: "es-GT", en: "en-US", ko: "ko-KR" }[S.lang], { weekday: "long", day: "numeric", timeZone: "UTC" }).format(new Date(d * 864e5));
+const dayName = d => new Intl.DateTimeFormat(LOC(), { weekday: "long", day: "numeric", timeZone: "UTC" }).format(new Date(d * 864e5));
 function plan() {
   const d = today(); if (!S.plans[d]) { S.plans = { [d]: E.planDay(S.child, S.log, d) }; save(); } return S.plans[d];
 }
@@ -177,17 +210,20 @@ function report() {
   return [`Pasito${S.child.name ? " · " + S.child.name : ""} · ${Math.floor(S.child.ageM / 12)} ${t("yrs")}`, t("week_sum", { d: s.weekDays, m: s.weekMin }), "", ...E.AREAS.map(k => `${an(k)}: ${t("step")} ${st[k]}/3 (${S.log.filter(e => E.BY[e.id]?.area === k && e.r != null).length})`), ...(Object.keys(n).length ? ["", t("what_did"), ...Object.entries(n).map(([g, c]) => `- ${t("s_" + g)}: ${c}`)] : []), ...(fl.length ? ["", ...fl] : []), "", t("steps_note")].join("\n");
 }
 async function share(text) {
+  const P = plug("Share"); if (P) { try { await P.share({ text }); } catch {} return; }
   try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(text); ui.ok = 1; draw(); } catch {}
 }
+const hush = () => { plug("TextToSpeech")?.stop().catch(() => {}); window.speechSynthesis?.cancel(); };
 function speak() {
-  const sy = window.speechSynthesis; if (!sy) return;
-  if (ui.sp) { sy.cancel(); ui.sp = 0; return draw(1); }
-  const x = txt(E.BY[ui.id]), u = new SpeechSynthesisUtterance([x[0], x[2], x[3], x[4], t("say") + ": " + x[5], x[9] ? t("care") + ": " + x[9] : ""].join(". "));
-  u.lang = { es: "es-US", en: "en-US", ko: "ko-KR" }[S.lang]; u.rate = .9; u.onend = () => { ui.sp = 0; if (ui.v === "act") draw(1); }; sy.speak(u); ui.sp = 1; draw(1);
+  const sy = window.speechSynthesis, TT = plug("TextToSpeech"); if (!sy && !TT) return;
+  if (ui.sp) { hush(); ui.sp = 0; return draw(1); }
+  const x = txt(E.BY[ui.id]), said = [x[0], x[2], x[3], x[4], t("say") + ": " + x[5], x[9] ? t("care") + ": " + x[9] : ""].join(". "), lang = { es: "es-US", en: "en-US", ko: "ko-KR" }[S.lang], end = () => { ui.sp = 0; if (ui.v === "act") draw(1); };
+  if (TT) TT.speak({ text: said, lang, rate: .9 }).then(end, end); else { const u = new SpeechSynthesisUtterance(said); u.lang = lang; u.rate = .9; u.onend = end; sy.speak(u); }
+  ui.sp = 1; draw(1);
 }
 async function remind() {
-  const N = window.Capacitor?.Plugins?.LocalNotifications;
+  const N = plug("LocalNotifications");
   if (!N) { ui.rem = t("remind_no"); return draw(1); }
   const p = await N.requestPermissions(); if (p.display !== "granted") return;
   const hour = { am: 8, noon: 13, bath: 18, night: 19 }[S.child.when] || 18, w = week();
@@ -197,7 +233,7 @@ async function remind() {
 }
 
 /* ---------- acciones ---------- */
-const go = (v, x = {}) => { clearInterval(timer); if (ui.sp) window.speechSynthesis?.cancel(); ui = { v, ...x }; draw(); };
+const go = (v, x = {}) => { clearInterval(timer); if (ui.sp) hush(); ui = { v, ...x }; draw(); };
 const nextQ = () => ui.i + 1 < FLOW.length ? go("flow", { i: ui.i + 1 }) : 0;
 function record(id, r, extra) { S.log.push({ d: today(), id, r, signs: [], ...extra }); S.rest = S.rest.filter(d => d !== today()); save(); }
 const ACT = {
@@ -219,6 +255,9 @@ const ACT = {
   q(q, n) { ui[q] = +n; if (ui.easy && ui.use) { S.rate.push({ d: today(), easy: ui.easy, use: ui.use }); save(); ui.rated = 1; } draw(1); },
   bd(i) { const q = S.board || [0, 12]; q[i]++; S.board = q; save(); draw(1); },
   shareweek() { share(week().map(d => { const a = E.BY[d.main], x = txt(a); return `${dayName(d.d)}: ${a.icon} ${x[0]}\n1) ${x[2]}\n2) ${x[3]}\n3) ${x[4]}`; }).join("\n\n")); }, sharerep() { share(report()); },
+  other(id) { const a = E.BY[id], x = txt(a); share([t("other_m", { m: a.min }), "", `${a.icon} ${x[0]}`, `${t("need_m")}: ${a.mats.length ? a.mats.map(mat).join(", ") : t("nothing")}`, `1) ${x[2]}`, `2) ${x[3]}`, `3) ${x[4]}`, `${t("say")}: ${x[5]}`, ...(x[9] ? [`${t("care")}: ${x[9]}`] : [])].join("\n")); },
+  vac() { go("vac", { from: ui.v }); }, vacrem: vacRemind,
+  vacok(id) { const l = S.vac || []; S.vac = l.includes(id) ? l.filter(x => x !== id) : [...l, id]; save(); if (S.vacRem && native()) vacRemind(); draw(1); },
   remind, edit() { D = { ...blank(), ...JSON.parse(JSON.stringify(S.child)) }; go("flow", { i: 0 }); },
   erase() { if (!ui.er) { ui.er = 1; return draw(1); } const l = S.lang; try { localStorage.removeItem(KEY); } catch {} S = { ...fresh(), lang: l }; go("try"); },
 };
@@ -229,8 +268,9 @@ function draw(keep) {
   scrollTo(0, keep ? y : 0);
 }
 root.addEventListener("click", e => { const x = e.target.closest("[data-a]"); if (!x) return; const [f, ...p] = x.dataset.a.split(":"); ACT[f]?.(...p); });
-root.addEventListener("change", e => { if (e.target.id === "nm") { S.child.name = e.target.value.trim(); save(); } });
+root.addEventListener("change", e => { if (e.target.id === "nm") { S.child.name = e.target.value.trim(); save(); }
+  if (e.target.id === "bd" && e.target.value && e.target.validity.valid) { S.birth = e.target.value; save(); if (S.vacRem && native()) vacRemind(); draw(1); } });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && ui.v === "hoy") draw(1); });
 document.documentElement.lang = S.lang; draw();
-if (S.remind && window.Capacitor) remind().then(() => go("hoy")).catch(() => {});
+if (S.remind && native()) remind().then(() => go("hoy")).catch(() => {});
 if ("serviceWorker" in navigator && location.protocol === "https:" || location.hostname === "localhost") navigator.serviceWorker?.register("sw.js").catch(() => {});

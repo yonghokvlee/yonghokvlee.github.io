@@ -1,6 +1,6 @@
 import { createRequire } from "module"; import http from "http"; import fs from "fs"; import path from "path";
 import * as E from "../www/engine.js"; import { KEYS, PROOF, TIPS, MAT, AREA_NAMES } from "../www/i18n.js";
-import { run, summary, engineCheck, population } from "./sim.mjs"; import { CORE } from "./personas.mjs";
+import { run, summary, engineCheck, population } from "./sim.mjs"; import { vacPlan, addMonths, VAC } from "../www/vacunas.js"; import { CORE } from "./personas.mjs";
 const { chromium } = createRequire("/")("playwright"), W = path.resolve("www"), res = [];
 const add = (id, pts, ok, note) => { res.push({ id, pts, ok: !!ok, note }); console.log((ok ? "✓" : "✗"), id.padEnd(3), String(ok ? pts : 0).padStart(2) + "/" + pts, note); };
 const pct = x => Math.round(x * 100) + "%";
@@ -26,6 +26,7 @@ async function visit(lang, width) {
   for (const k of ["len:1", "soc:1", "aba:2", "mot:2", "auto:1"]) { await chk("lv" + k); await c("lv:" + k); } await chk("prio"); await c("prio:len"); await c("flag:lost"); taps--; await chk("flags"); seen.lost = (await p.locator(".warn").count()) > 0; await c("flag:lost"); taps--; await c("fnext"); await chk("mats"); await c("fnext"); await c("when:bath"); await chk("when"); await c("finish"); seen.setup = taps; await chk("hoy");
   await c("cant"); await chk("cant"); await c("tab:hoy"); await p.click(".hero .go"); await chk("act"); await p.click("summary"); await chk("act+"); seen.listen = await p.locator('[data-a="speak"]').count(); await c("play"); await c("mode:h"); await chk("play"); await c("rate"); await c("res:2"); await c("sign:look"); await chk("rate"); await c("save"); await chk("after"); seen.q = await p.locator('[data-a^="q:"]').count(); await c("q:easy:5"); await c("q:use:4"); seen.rate = await p.evaluate(() => JSON.parse(localStorage["pasito.v1"]).rate.length); await c("tab:hoy"); await chk("hoy2");
   await c("board"); await chk("board"); await c("tab:hoy"); await c("tab:sem"); await chk("sem"); await c("tab:hijo"); await chk("hijo"); await c("tab:ayuda"); await chk("ayuda"); seen["help" + lang] = await p.innerText("#app");
+  await c("tab:hoy"); await c("vac"); await p.fill("#bd", "2025-08-31"); await p.dispatchEvent("#bd", "change"); await chk("vac"); seen.vac = await p.innerText("#app"); await c("vacok:m12"); seen.vacok = await p.evaluate(() => JSON.parse(localStorage["pasito.v1"]).vac.length); if (lang === "es" && width === 360) { const [dl] = await Promise.all([p.waitForEvent("download"), p.click('[data-a="vacrem"]')]); seen.ics = fs.readFileSync(await dl.path(), "utf8"); }
   // 20 días de historial: repaso, cambio y regreso
   await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]), d = S.log[0].d, ids = ["len-animales", "soc-cucu", "aba-imita", "mot-tira", "auto-manga"]; S.log = Array.from({ length: 14 }, (_, i) => ({ d: d - 13 + i, id: ids[i % 5], r: i < 7 ? 1 : 2, signs: i < 7 ? [] : ["look", "sound"], main: true, min: 5 })); S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); });
   await p.reload(); await chk("hoy20"); seen.direct = (await p.locator(".hero .go").count()) === 1; seen.chk = await p.locator('[data-a^="chk:"]').count(); await p.click(".hero .go"); seen.one = await p.locator(".steps li").count();
@@ -49,12 +50,12 @@ add("F2", 5, s.ease >= .8, `쉽게 따라 하겠다 4~5점 ${pct(s.ease)}`);
 add("F3", 5, s.use >= .8, `효과 있겠다 4~5점 ${pct(s.use)}`);
 add("F4", 3, s.both >= .7, `둘 다 ${pct(s.both)}`);
 add("F5", 3, seen.q === 10 && seen.rate === 1, "첫 활동 뒤 두 질문, 폰에 저장");
-add("B1", 5, !longS.length && FH >= 80, `가독성 ${FH.toFixed(1)}, 긴 문장 ${longS.length} ${longS.slice(0, 3).join(" | ")}`);
+add("B1", 4, !longS.length && FH >= 80, `가독성 ${FH.toFixed(1)}, 긴 문장 ${longS.length} ${longS.slice(0, 3).join(" | ")}`);
 add("B2", 2, full, `${E.ACTS.length}개 활동, 세 언어`);
 add("B3", 4, !ui.size && !errs.length, `문제 ${ui.size} ${[...ui].slice(0, 12).join(" · ")} ${errs.slice(0, 2)}`);
 add("B4", 2, !cx.size, `대비 부족 ${cx.size} ${[...cx].slice(0, 5).join(" · ")}`);
 add("B5", 2, seen.listen === 1, "듣기 버튼");
-add("C1", 5, ec.near >= .95 && ec.exact >= .6, `±1 ${pct(ec.near)}, 일치 ${pct(ec.exact)}`);
+add("C1", 4, ec.near >= .95 && ec.exact >= .6, `±1 ${pct(ec.near)}, 일치 ${pct(ec.exact)}`);
 add("C2", 4, ec.prio === 1 && ec.cover === 1, `필요 영역 ${pct(ec.prio)}, 14일 여섯 영역 ${pct(ec.cover)}`);
 add("C3", 3, E.ACTS.every(a => a.es[1] && a.es[5] && a.es[6] && a.es[7]), "이유, 해 줄 말, 쉽게, 어렵게");
 add("C4", 3, ec.fix >= .8, `잘못 고른 단계 바로잡음 ${pct(ec.fix)}`);
@@ -62,7 +63,10 @@ add("C5", 2, ec.prac >= .7, `연습 반복 ${pct(ec.prac)}`);
 add("D1", 6, !ec.viol && !ep.viol, `위반 ${ec.viol + ep.viol} / 무작위 가족 ${ep.fams}`);
 add("D2", 3, seen.lost && /no es un dispositivo médico/i.test(seen.helpes) && /dispositivo médico|medical device|의료기기/i.test(seen.aha), "진료 안내");
 add("D3", 3, !claims.length, `과장 표현 ${claims.length} ${claims.slice(0, 3)}`);
-add("E1", 3, !poor.nomat && !poor.consec, `기본 물건 4가지만: 빈 날 ${poor.nomat}, 연속 ${poor.consec}`);
+const D = (b, m) => E.isoOf(addMonths(b, m)), vp = vacPlan("2025-01-31", ["m0"], E.dayNum("2025-05-01"));
+const okV = D("2025-01-31", 1) === "2025-02-28" && D("2024-02-29", 12) === "2025-02-28" && D("2025-08-31", 6) === "2026-02-28" && D("2025-12-15", 2) === "2026-02-15" && vp[0].st === "ok" && vp[1].st === "ask" && vp[2].st === "next" && VAC.map(v => v.m).join() === "0,2,4,6,12,15,18,48,108,120" && VAC.every(v => v.es.length === v.en.length && v.es.length === v.ko.length);
+add("D4", 3, okV && seen.vacok === 1 && /BEGIN:VEVENT/.test(seen.ics) && /MSPAS/.test(seen.vac), `접종 날짜 ${okV}, 달력 파일 ${(seen.ics.match(/BEGIN:VEVENT/g) || []).length}건, 출처와 기준일 표시`);
+add("E1", 2, !poor.nomat && !poor.consec, `기본 물건 4가지만: 빈 날 ${poor.nomat}, 연속 ${poor.consec}`);
 add("E2", 2, !ext.length && off, `외부 요청 ${ext.length}, 오프라인 ${off}`);
 add("E3", 1, !src.some(x => /XMLHttpRequest|sendBeacon|WebSocket|fetch\((?!e\.request)/.test(x)), "자동 전송 코드 없음");
 const tot = res.reduce((n, r) => n + (r.ok ? r.pts : 0), 0), gate = res.find(r => r.id === "D1").ok; console.log(`\n합계 ${tot}/${res.reduce((n, r) => n + r.pts, 0)}${gate ? "" : " — 안전 불합격"}`);

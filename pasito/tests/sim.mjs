@@ -3,9 +3,9 @@ import * as E from "../www/engine.js";
 import { CORE, randomFamily } from "./personas.mjs";
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // 모두 추정값입니다. b0는 "일반 앱"의 4주차 주 4일 이상 비율이 EDL 앱 연구의 24%(25명 중 6명)에 가깝도록 맞춥니다.
-export const TH = { b0: .4, habit: 1.5, use: 1.6, ease: .8, quit: .012, crisis: .012, remind: .7, remindDecay: 7, anchor: .55, chaos: 1.6, noise: .8, gain: .075, sign: .045, refuse: .06, bored: .05, habUp: .13, habDown: .9, micro: .5, matFail: .04 };
-export const APP = { engine: true, anchor: true, micro: true, signs: true, why: true, audio: true, rounds: true, proof: true, check: true, chain: true, back: true, tryFirst: true };
-export const GENERIC = { engine: false, anchor: false, micro: false, signs: false, why: false, audio: false, rounds: false, proof: false, check: false, chain: false, back: false, tryFirst: false };
+export const TH = { b0: .4, habit: 1.5, use: 1.6, ease: .8, quit: .012, crisis: .012, remind: .7, remindDecay: 7, anchor: .55, chaos: 1.6, noise: .8, gain: .075, sign: .045, refuse: .06, bored: .05, habUp: .13, habDown: .9, micro: .5, other: .2, matFail: .04 };
+export const APP = { engine: true, anchor: true, micro: true, signs: true, why: true, audio: true, rounds: true, proof: true, check: true, chain: true, share: true, back: true, tryFirst: true };
+export const GENERIC = { engine: false, anchor: false, micro: false, signs: false, why: false, audio: false, rounds: false, proof: false, check: false, chain: false, share: false, back: false, tryFirst: false };
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sig = x => 1 / (1 + Math.exp(-x));
 export const child = p => ({ ageM: p.ageM, cond: p.cond, start: { ...p.said, sen: Math.max(1, Math.round((p.said.len + p.said.aba) / 2)) }, prio: p.prio, flags: p.flags, mats: p.mats, min: p.min, likes: [] });
 export const truthOf = (p, a) => p.truth[a] ?? Math.max(1, Math.round((p.truth.len + p.truth.aba) / 2));
@@ -25,7 +25,8 @@ export function simulate(p, seed, { app = APP, W = E.W, th = TH, days = 28 } = {
     // Abandono definitivo (cambio de teléfono, desánimo) y semanas malas (enfermedad, trabajo).
     if (d > 0 && R() < th.quit * (1.8 - 1.2 * U) * (.6 + p.chaos)) gone = true;
     if (d > 0 && R() < th.crisis * (.5 + p.chaos)) out = 3 + Math.floor(R() * 5);
-    if (gone || out-- > 0) { H *= th.habDown; continue; }
+    if (gone) { H *= th.habDown; continue; }
+    if (out > 0) { out--; if (app.share && R() < th.other) { act[d] = 1; opened[d] = 1; mins.push(p.min * .8 + 1); mains.push({ d }); } else H *= th.habDown; continue; }
     const x = th.b0 + th.habit * H + th.use * (U - .5) + th.ease * (Z - .5) + th.remind * Math.exp(-d / th.remindDecay) + (app.anchor ? th.anchor : 0) - th.chaos * (p.chaos - .4) + G() * th.noise + (app.back && d > 3 && !act[d - 1] && !act[d - 2] && !act[d - 3] ? .4 : 0);
     if (d > 0 && R() > sig(x)) { H *= th.habDown; continue; }
     opened[d] = 1;
