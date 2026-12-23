@@ -1,3 +1,4 @@
+import { POLITICA, CORREO, FECHA } from './privacidad.js';
 import * as C from './cuentas.js';
 import { t, poner, idioma, IDIOMAS, dia, diaPl, fechaT, fechaC, mesT, horaT } from './i18n.js';
 import * as Tel from './telefono.js';
@@ -30,8 +31,9 @@ function ir(v, { atras = false } = {}) { if (!atras) history.pushState(1, ''); V
 const casa = (p = 'hoy') => { V = { p }; pintar(); };
 function volver() {
   if (V.p === 'flujo' && V.i > 0) { if (V.i === 3) V.pasos.pop(); V.i--; return pintar(), true; }
+  if (V.p === 'intro' && V.i) { V.i = 0; return pintar(), true; }
   if (V.vuelve) { V = V.vuelve; return pintar(), true; }
-  if (V.p !== 'hoy' && !V.primero) { casa(); return true; } return false;
+  if (V.p !== 'hoy' && V.p !== 'intro' && !V.primero) { casa(); return true; } return false;
 }
 let tAviso;
 function aviso(x, boton, f) {
@@ -89,22 +91,33 @@ const P = {
       const ini = new Date(S.turno.ini), viejo = ahora() - ini > 18 * 36e5;
       return `<div class="vista hora-${cielo(horaYa())}">${cab}<div class="cielo"><p class="frase">${t('rodando', { h: viejo ? fechaC(ini) : horaT(ini) })}</p><p style="margin-top:14px">${t(viejo ? 'viejo' : 'guarde')}</p>${horizonte()}</div><div class="camino anda"><div class="franja"></div><div class="acc"><button class="pri" data-a="termine">${t(viejo ? 'apuntarEse' : 'termine')}</button><button class="lk" data-a="nosali">${t(viejo ? 'descartar' : 'noSali')}</button></div></div></div>${nav('hoy')}`;
     }
-    if (d) return cuadro(d, { titulo: tituloDia(d), cab, pie: pieDia(d) + `<div class="lks"><button class="lk" data-a="dia" data-v="${f}">${t('corregir')}</button><button class="lk" data-a="otra">${t('otraSalida')}</button></div>`, abajo: nav('hoy') });
+    if (d) return cuadro(d, { titulo: tituloDia(d), cab, pie: pieDia(d) + `<div class="lks"><button class="lk" data-a="corregirhoy">${t('corregirHoy')}</button><button class="lk" data-a="otra">${t('otraSalida')}</button></div>`, abajo: nav('hoy') });
     const w = C.semana(S, C.lunes(f)), px = S.dias.length && C.proxima(S), g = dinero(w.neto);
     const m = S.meta && !S.oculto ? w.neto >= S.meta ? t('cumplida', { m: dinero(S.meta) }) : t('faltan', { q: dinero(S.meta - w.neto), m: dinero(S.meta) }) : nDias(w.n);
     return `<div class="vista hora-${cielo(horaYa())}">${cab}<div class="cielo">${w.n ? `<h1>${t('estaSemana')}</h1><output class="n gran${largo(g)}">${g}</output><p>${m}</p>` : `<p class="frase">${t('sinSemana')}</p>`}${px && px.dias <= 5 ? `<p><button class="lk" data-a="tab" data-v="moto">${px.dias ? t('prox', { p: t(px.p.id), n: px.dias }) : t('proxToca', { p: t(px.p.id) })}</button></p>` : ''}${horizonte()}</div>
     <div class="camino"><div class="acc"><button class="pri" data-a="salgo">${t('salgo')}</button><button class="lk" data-a="apuntar">${t('apuntarHoy')}</button></div></div></div>${nav('hoy')}`;
   },
+  // Solo la primera vez: qué es la app, en dos pantallas
+  intro() {
+    if (V.i) return P.ejemplo();
+    return `<div class="vista ini intro hora-${cielo(horaYa())}">${V.vuelve ? cabeza('Me Quedó') : `<div class="cab"><b>Me Quedó</b>${lenguas()}</div>`}
+    <div class="cielo"><p class="frase">${t('intro')}</p><p class="ejl">${t('introA')}</p>${horizonte()}</div>
+    <div class="camino"><div class="acc"><button class="pri" data-a="intro2">${t('sig')}</button><button class="lk" data-a="introfin">${t('saltar')}</button></div></div></div>`;
+  },
+  privacidad() {
+    const x = POLITICA[S.idioma];
+    return `<div class="pag">${cabeza(x.tit)}<p class="gr">${x.pie.replace('{f}', FECHA)}</p>${x.P.map(([a, b]) => `<h2 style="margin-top:22px">${a}</h2><p>${b}</p>`).join('')}${CORREO ? `<p style="margin-top:22px">${x.contacto.replace('{c}', CORREO)}</p>` : ''}</div>`;
+  },
   ejemplo() {
     const { ent, G } = ejemplo(), x = dinero(ent);
     return `<div class="vista ini hora-${cielo(horaYa())}">${cabeza(t('ejemploD'))}
     <div class="cielo"><p class="frase">${t('primera')}</p><p class="ejl" id="ejl">${t('ejEntra')}</p><output class="n gran${largo(x)}" id="ej">${x}</output>${horizonte()}</div>
-    <div class="camino"><div class="ejs">${G.map(([k, n]) => `<div class="franja ej"><span>${t(k)}</span><span class="n">−${dinero(n)}</span></div>`).join('')}</div><div class="acc"><button class="pri" data-a="volver">${t('miDia')}</button></div></div></div>`;
+    <div class="camino"><div class="ejs">${G.map(([k, n]) => `<div class="franja ej"><span>${t(k)}</span><span class="n">−${dinero(n)}</span></div>`).join('')}</div><div class="acc"><button class="pri" data-a="${V.p === 'intro' ? 'introfin' : 'volver'}">${t(V.p === 'intro' ? 'empezar' : 'miDia')}</button></div></div></div>`;
   },
   flujo() {
     const x = V.x, paso = V.pasos[V.i], sk = `flujo hora-${cielo(x.fin)}`, va = `<div class="suelo va">${R.paisaje(R.lugar(C.kmTotal(S, C.mas(x.f, -1))).aqui[2])}<div style="left:${[2, 30, 58, 58][V.i]}%">${svgMoto()}</div></div>`, cab = cabeza(x.f === hoy() ? t('hoy') : fechaT(C.aFecha(x.f)), { paso: V.i < 3 && `${V.i + 1} / 3` });
     if (paso === 'ent' && V.primero) return `<div class="${sk} primero"><div class="cab"><b>Me Quedó</b>${lenguas()}</div><div class="preg"><h1>${t('qEnt1')}</h1><p>${t(x.entT ? 'qEntA' : 'qEnt1A')}</p><div class="lks"><button class="lk" data-a="ejemplo">${t('verEj')}</button><button class="lk" data-a="traer">${t('yaTengo')}</button><input type="file" id="arch" accept=".json,application/json" hidden></div>${cifra(x.entT)}</div>${va}${teclas(t('sig'))}</div>`;
-    if (paso === 'ent') return `<div class="${sk}">${cab}<div class="preg"><h1>${t('qEnt')}</h1><p>${t('qEntA')}</p>${cifra(x.entT)}</div>${va}${teclas(t('sig'))}</div>`;
+    if (paso === 'ent') return `<div class="${sk}">${cab}<div class="preg"><h1>${t(V.junta ? 'qMas' : 'qEnt')}</h1><p>${V.junta ? t('qMasA', { q: dinero(S.dias.find(d => d.f === x.f)?.ent || 0, { ver: true }) }) : t('qEntA')}</p>${cifra(x.entT)}</div>${va}${teclas(t('sig'))}</div>`;
     if (paso === 'gas') {
       const n = C.sumar(x.echT), q = V.junta ? 0 : C.quedaGas(S, x.f), sug = x.dura || C.sugerirDura(S, n, x.f);
       return `<div class="${sk}">${cab}<div class="preg"><h1>${t('qGas')}</h1>${n ? `<p>${t('dura')}</p><div class="op siete">${[1, 2, 3, 4, 5, 6, 7].map(k => `<button data-a="dura" data-v="${k}" aria-pressed="${k === sug}">${k}</button>`).join('')}</div>` : q ? `<p>${t('gasAntes', { q: dinero(q, { ver: true }) })}</p>` : ''}${cifra(x.echT)}</div>${va}${teclas(t(n ? 'sig' : 'noEche'))}</div>`;
@@ -161,16 +174,16 @@ const P = {
     return `<div class="pag">${cabeza(t('ajustes'))}<h2 style="margin-top:8px">${t('idioma')}</h2>${op('idioma', Object.entries(IDIOMAS), S.idioma)}
     <label class="reng" style="margin-top:24px"><span>${t('moneda')}</span><select id="moneda">${Object.entries(C.MONEDAS).map(([k, m]) => `<option value="${k}"${k === S.moneda ? ' selected' : ''}>${m.s} ${k}</option>`).join('')}</select></label>
     ${Tel.puedeAvisar ? `<div class="reng" style="display:block"><b>${t('recordar')}</b><small>${t('recordarA')}</small>${op('aviso', [['1', t('si')], ['', t('no')]], S.aviso ? '1' : '')}</div>` : ''}
-    <button class="reng" data-a="hoja"><u>${t('hoja')}</u></button><button class="reng" data-a="copia"><u>${t('copia')}</u></button><button class="reng" data-a="traer"><u>${t('traer')}</u></button><input type="file" id="arch" accept=".json,application/json" hidden>${S.dias.length ? `<button class="reng" data-a="todo"><u>${t('borrarTodo')}</u></button>` : ''}<p class="nota">${t('privado')}</p>
+    <button class="reng" data-a="hoja"><u>${t('hoja')}</u></button><button class="reng" data-a="copia"><u>${t('copia')}</u></button><button class="reng" data-a="traer"><u>${t('traer')}</u></button><input type="file" id="arch" accept=".json,application/json" hidden>${S.dias.length ? `<button class="reng" data-a="todo"><u>${t('borrarTodo')}</u></button>` : ''}<button class="reng" data-a="verintro"><u>${t('verIntro')}</u></button><button class="reng" data-a="privacidad"><u>${t('politica')}</u></button><p class="nota">${t('privado')}</p>
     <details class="nota"><summary>${t('creditos')}</summary><p>Sofia Sans, Sofia Sans Extra Condensed © The Sofia Sans Project Authors, SIL OFL 1.1.<br>Phosphor Icons © 2023 Phosphor Icons, MIT.<br>Capacitor © Drifty Co., MIT.</p></details></div>`;
   },
 };
 const cap = x => x[0].toUpperCase() + x.slice(1);
 function pintar() {
-  if (V.p === 'hoy' && !S.dias.length && !S.turno) V = { ...flujoDe(hoy()), primero: true }; // sin nada apuntado, la app abre en la primera pregunta
+  if (V.p === 'hoy' && !S.dias.length && !S.turno) V = S.visto ? { ...flujoDe(hoy()), primero: true } : { p: 'intro', i: 0 }; // sin nada apuntado, la app abre en la primera pregunta
   const y = V.y || 0; app.innerHTML = P[V.p](); const s = app.querySelector('.pag'); if (s) s.scrollTop = y;
-  contarEjemplo();
-  const c = V.p === 'hoy' || V.p === 'res' || V.p === 'dia' || V.p === 'ejemplo' ? getComputedStyle($('.vista')).getPropertyValue('--cielo').trim() : '#FFFFFF'; $('meta[name=theme-color]')?.setAttribute('content', c);
+  if (V.p !== 'intro' || V.i) contarEjemplo();
+  const c = V.p === 'hoy' || V.p === 'res' || V.p === 'dia' || V.p === 'ejemplo' || V.p === 'intro' ? getComputedStyle($('.vista')).getPropertyValue('--cielo').trim() : '#FFFFFF'; $('meta[name=theme-color]')?.setAttribute('content', c);
 }
 
 // ---- apuntar un día ----
@@ -219,6 +232,9 @@ const A = {
   salgo() { S.turno = { ini: Date.now() }; guardar(); if (S.aviso) Tel.avisar(new Date(Date.now() + (S.horas + 1) * 36e5)); pintar(); },
   nosali() { const v = S.turno; S.turno = null; Tel.avisar(null); guardar(); pintar(); aviso(t('borrado'), t('deshacer'), () => { S.turno = v; guardar(); pintar(); }); },
   termine() { const f = C.fecha(new Date(S.turno.ini)); empezar(f, { junta: S.dias.some(d => d.f === f) }); },
+  intro2() { ir({ ...V, i: 1 }); }, verintro() { ir({ p: 'intro', i: 0, vuelve: { ...V } }); }, privacidad() { ir({ p: 'privacidad', vuelve: { ...V } }); },
+  introfin() { S.visto = true; guardar(); casa(); },
+  corregirhoy() { empezar(hoy()); },
   ejemplo() { ir({ p: 'ejemplo', vuelve: { ...V } }); }, apuntar() { empezar(hoy()); }, otra() { empezar(hoy(), { junta: true }); }, nuevo(v) { empezar(v); }, corregir() { empezar(V.f); },
   tecla(k) {
     const campo = V.p === 'num' ? [V, 'txt'] : [V.x, { ent: 'entT', gas: 'echT', otro: 'otroT', km: 'kmT' }[V.pasos[V.i]]], [o, c] = campo; let x = o[c];
@@ -237,7 +253,7 @@ const A = {
   dia(v) { ir({ p: 'dia', f: v, vuelve: { ...V } }); },
   todo() { ir({ p: 'todo', vuelve: { ...V } }); },
   siborrar() {
-    const v = JSON.stringify(S); S = C.nuevo(S.idioma, S.moneda); Tel.avisar(null); Tel.limpiar(); guardar(); casa();
+    const v = JSON.stringify(S); S = { ...C.nuevo(S.idioma, S.moneda), visto: !!S.visto }; Tel.avisar(null); Tel.limpiar(); guardar(); casa();
     aviso(t('todoBorrado'), t('deshacer'), () => { S = JSON.parse(v); guardar(); casa(); });
   },
   borrar() { const f = V.f, v = JSON.stringify(S.dias); S.dias = S.dias.filter(d => d.f !== f); guardar(); casa('semana'); aviso(t('borrado'), t('deshacer'), () => { S.dias = JSON.parse(v); guardar(); pintar(); }); },
@@ -270,7 +286,7 @@ app.addEventListener('change', async e => {
 document.addEventListener('keydown', e => { if (V.p !== 'num' && V.p !== 'flujo' || e.ctrlKey) return; const k = e.key === 'Backspace' ? 'x' : e.key; if (/^[0-9+.x]$/.test(k) && app.querySelector('.teclas')) { e.preventDefault(); A.tecla(k); } });
 // Cada pregunta cuenta como una pantalla para el botón atrás; solo la primera pantalla de la app no tiene a dónde volver
 addEventListener('popstate', () => { if (V.p === 'flujo' && V.i > 0 && !(V.primero && V.i === 1)) history.pushState(1, ''); volver(); });
-Tel.alAtras(() => { if (V.p === 'hoy' || V.primero && !V.i) Tel.minimizar(); else if (V.p === 'semana' || V.p === 'moto' || V.p === 'res') casa(); else volver(); });
+Tel.alAtras(() => { if (V.p === 'hoy' || (V.primero || V.p === 'intro' && !V.vuelve) && !V.i) Tel.minimizar(); else if (V.p === 'semana' || V.p === 'moto' || V.p === 'res') casa(); else volver(); });
 // Al volver después de un rato, se empieza en Hoy; lo que estaba escribiendo no se pierde
 let ultimo = Date.now(); document.addEventListener('pointerdown', () => ultimo = Date.now());
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (V.p === 'hoy') pintar(); else if (V.primero && !V.i && (!V.x.entT || V.x.f !== hoy())) casa(); else if (Date.now() - ultimo > 6e5 && !['flujo', 'num'].includes(V.p)) casa(); });

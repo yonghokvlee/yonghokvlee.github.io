@@ -56,6 +56,8 @@ svg{display:block}.ic{width:25px;height:25px;fill:currentColor}
 @keyframes late{50%{opacity:0}}
 @media(min-height:700px){.primero .va{height:13vh!important}.primero .pais{height:27vh}}
 
+.intro .cielo p.ejl{font-weight:450;font-size:19px;line-height:1.4}.intro .suelo{height:clamp(96px,21vh,190px)!important}.intro .pais{height:clamp(150px,36vh,320px)!important}
+
 /* pestañas */
 nav{display:flex;flex:none;background:var(--papel);padding-bottom:var(--sab)}
 nav button{flex:1;min-height:58px;font-weight:600;color:var(--gris);text-align:center;position:relative}
