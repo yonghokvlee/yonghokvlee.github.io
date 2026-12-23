@@ -1,5 +1,6 @@
 import { annotate } from './trazo.js';
-import { entender, mejor, norm, filas, renglon } from './parse.js';
+import { entender, mejor, norm, filas, renglon, pregunta } from './parse.js';
+import * as LL from './llave.js';
 import * as K from './core.js';
 import * as AD from './anuncios.js';
 import { t as tr, IDIOMAS } from './i18n.js';
@@ -9,12 +10,17 @@ if (window.Capacitor?.isNativePlatform?.() && window.capacitorExports) for (cons
 const N = () => window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null;
 const VOZ = { es: 'es-GT', en: 'en-US', ko: 'ko-KR' };
 const CLAVE = 'apuntemelo';
-let volvio = false, saldado = null;
+let volvio = false, quitada = false, saldado = null;
 let db, filtro = '', P = null, oyendo = false, topeLista = 60;
 const $ = s => document.querySelector(s);
 const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const t = (k, v) => tr(db.idioma, k, v), et = (k, v) => e(t(k, v));
-const Q = c => db.oculto ? 'Q•••' : K.dinero(c);
+// Clave: con la app cerrada se puede apuntar, pero no se ve ninguna cuenta
+let llave = null, cerrada = false, pin = '', despues = null, salio = 0;
+const CL = 'apuntemelo-clave';
+function guardarLlave() { const s = JSON.stringify(llave), n = N(); if (n?.Preferences) n.Preferences.set({ key: CL, value: s }).catch(() => { }); else try { localStorage.setItem(CL, s); } catch { } }
+const conClave = f => { if (!cerrada) return f(); despues = f; cerrarTodo(); pintar(); decir(et('pideV')); };
+const Q = c => db.oculto || cerrada ? 'Q•••' : K.dinero(c);
 const cl = i => db.clientes.find(c => c.id === i);
 
 // ---------- guardar ----------
@@ -49,6 +55,8 @@ async function cargar() {
   db = s ? { ...K.nuevo(), ...JSON.parse(s) } : K.nuevo();
   // Teléfono nuevo: Android ya trajo la copia al instalar
   if (!s && n?.Filesystem) try { db = K.leerRespaldo((await n.Filesystem.readFile(COPIA)).data); s = 'copia'; volvio = true; guardar(); } catch { }
+  try { llave = JSON.parse(n?.Preferences ? (await n.Preferences.get({ key: CL })).value : localStorage.getItem(CL)); } catch { }
+  if (LL.vencida(llave)) { llave = null; guardarLlave(); quitada = true; } cerrada = !!llave;
   if (!s) { const l = (navigator.language || 'es').slice(0, 2); if (IDIOMAS[l]) db.idioma = l; }
 }
 
@@ -56,6 +64,7 @@ async function cargar() {
 const I = (d, x = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${x}>${d}</svg>`;
 // Iconoir (MIT), ver licencias.txt
 const IC = {
+  va: I(' <path d="M9 6L15 12L9 18"/> '),
   mic: I(' <rect x="9" y="2" width="6" height="12" rx="3"/> <path d="M5 10V11C5 14.866 8.13401 18 12 18V18V18C15.866 18 19 14.866 19 11V10"/> <path d="M12 18V22M12 22H9M12 22H15"/> '),
   ojo: I(' <path d="M3 13C6.6 5 17.4 5 21 13"/> <path d="M12 17C10.3431 17 9 15.6569 9 14C9 12.3431 10.3431 11 12 11C13.6569 11 15 12.3431 15 14C15 15.6569 13.6569 17 12 17Z"/> '),
   ojoN: I(' <path d="M19.5 16L17.0248 12.6038"/> <path d="M12 17.5V14"/> <path d="M4.5 16L6.96895 12.6124"/> <path d="M3 8C6.6 16 17.4 16 21 8"/> '),
@@ -74,6 +83,7 @@ const IC = {
 const cuandoC = x => { const d = Math.round((K.hoy0() - K.hoy0(new Date(x))) / K.DIA); return d <= 0 ? t('hoy') : t('dc', { n: d }); };
 function pintar() {
   document.documentElement.lang = db.idioma;
+  if (cerrada) return candado();
   const r = K.resumen(db), S = K.saldos(db), toca = K.tocaHoy(db);
   const ult = {}; for (const m of db.movs) if (!m.anulado) ult[m.cid] = Math.max(ult[m.cid] || 0, m.t);
   // Sin clientes todavía: la pasta del cuaderno, una muestra que se escribe sola y un botón
@@ -81,13 +91,23 @@ function pintar() {
   document.body.className = nadie ? 'nuevo' : '';
   $('#app').innerHTML = (nadie ? portada() : `<header><div class="cab"><span class="tienda">${e(db.tienda || '¡Apúntemelo!')}</span>
     <button class="ico" data-a="ocultar" aria-label="${et('ocultar')}" aria-pressed="${db.oculto}">${db.oculto ? IC.ojoN : IC.ojo}</button><button class="ico" data-a="ajustes" aria-label="${et('ajustes')}">${IC.aj}</button></div>
-    <div class="lede">${et('leDeben')}</div><div class="total num" data-t="total">${Q(r.total)}</div></header>
+    <div class="lede">${et('leDeben')}</div><div class="total num" data-t="total">${Q(r.total)}</div>
+    <button class="dia num" data-a="hoy">${et(r.n ? 'hoyL' : 'hoyN', { a: Q(r.fio), b: Q(r.cobro) })}${IC.va}</button></header>
     <main>${cobros(toca, S)}${aviso()}${cierre(r)}<div id="lista"></div><div class="rayas"></div></main>`)
-    + `<div class="barra"><form id="f"><input id="q" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="${et('ph')}" placeholder="${oyendo ? et('escucho') : et(nadie ? 'phN' : 'ph')}" value="${e(filtro)}"><button type="button" class="mic ${oyendo ? 'on' : ''}" data-a="mic" aria-label="${et('hable')}">${caraMic()}</button></form></div>`;
+    + barra(nadie ? 'phN' : 'ph');
   if (nadie) muestra();
   $('#f').onsubmit = ev => { ev.preventDefault(); enviar(); };
   $('#q').oninput = ev => { filtro = ev.target.value; topeLista = 60; lista(S, ult); $('.mic').innerHTML = caraMic(); $('.mic').setAttribute('aria-label', filtro.trim() ? t('apuntar') : t('hable')); };
   lista(S, ult);
+}
+const barra = ph => `<div class="barra"><form id="f"><input id="q" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="${et('ph')}" placeholder="${oyendo ? et('escucho') : et(ph)}" value="${e(filtro)}"><button type="button" class="mic ${oyendo ? 'on' : ''}" data-a="mic" aria-label="${et('hable')}">${caraMic()}</button></form></div>`;
+const puntos = () => `<div class="puntos" role="status" aria-label="${pin.length}/4">${[0, 1, 2, 3].map(i => `<i class="${i < pin.length ? 'si' : ''}"></i>`).join('')}</div>`;
+const pinpad = () => `<div class="tec">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '<'].map(k => k === '' ? '<span></span>' : `<button class="num" data-a="pin" data-i="${k}" aria-label="${k === '<' ? et('deshacer') : k}">${k === '<' ? IC.del.replace('<svg', '<svg width="26"') : k}</button>`).join('')}</div>`;
+function candado() {
+  document.body.className = 'candado';
+  $('#app').innerHTML = `<header class="pasta"><div class="etiqueta"><div><b>${e(db.tienda || '¡Apúntemelo!')}</b><span>${et('clavePon')}</span></div></div></header><main>${puntos()}${pinpad()}<button class="liga" data-a="olvide">${et('olvide')}</button></main>` + barra('sinVer');
+  $('#f').onsubmit = ev => { ev.preventDefault(); enviar(); };
+  $('#q').oninput = ev => { filtro = ev.target.value; $('.mic').innerHTML = caraMic(); };
 }
 const caraMic = () => { const y = filtro.trim(); return (y ? IC.ok : IC.mic) + (db.clientes.length ? '' : `<span>${et(y ? 'apuntar' : oyendo ? 'escucho' : 'toque')}</span>`); };
 const portada = () => `<header class="pasta"><div class="cab"><div class="leng">${idiomas()}</div><button class="ico" data-a="ajustes" aria-label="${et('ajustes')}">${IC.aj}</button></div>
@@ -134,7 +154,7 @@ function aviso() {
 function lista(S, ult) {
   const caja = $('#lista'); if (!caja) return; let L = [...db.clientes];
   if (filtro.trim()) {
-    const r = entender(filtro, db.clientes, db.idioma), k = norm(filtro).split(' ')[0];
+    const pr = pregunta(filtro, db.clientes, db.idioma), r = pr?.nombre ? pr : entender(filtro, db.clientes, db.idioma), k = norm(filtro).split(' ')[0];
     const ids = new Set([r.cliente, ...r.opciones].filter(Boolean).map(c => c.id));
     L = L.filter(c => ids.has(c.id) || norm(c.nombre).split(' ').some(w => w.startsWith(k)) && (norm(filtro).split(' ').length === 1 || norm(c.nombre).includes(norm(filtro).split(' ').slice(0, 2).join(' '))));
   }
@@ -145,17 +165,22 @@ function lista(S, ult) {
 const idiomas = () => Object.entries(IDIOMAS).map(([k, v]) => `<button type="button" class="${k === db.idioma ? 'si' : ''}" data-a="idioma" data-i="${k}">${v}</button>`).join('');
 
 // ---------- apuntar ----------
-function enviar() { const q = filtro.trim(); if (!q) return; $('#q').blur(); confirmar({ ...entender(q, db.clientes, db.idioma), texto: q }); }
+function enviar() { const q = filtro.trim(); if (!q) return; $('#q').blur(); if (responder([q])) return; confirmar({ ...entender(q, db.clientes, db.idioma), texto: q }); }
+// Preguntas: "¿cuánto debe Marta?" abre su cuenta; "¿cuánto me deben?" abre el reporte
+function responder(V) {
+  let r = null; for (const v of V) if ((r = pregunta(v, db.clientes, db.idioma))) break; if (!r) return false; filtro = '';
+  conClave(() => { pintar(); if (r.total) A.mes(); else if (r.cliente || r.opciones.length) confirmar(r); else decir(et('nada')); }); return true;
+}
 async function hablar() {
   if (filtro.trim()) return enviar();
   if (oyendo) return;
   const n = N()?.SpeechRecognition;
-  const fin = v => { oyendo = false; pintar(); if (v?.length) confirmar(mejor(v, db.clientes, db.idioma)); else decir(t('noOi')); };
+  const fin = v => { oyendo = false; pintar(); if (v?.length) responder(v) || confirmar(mejor(v, db.clientes, db.idioma)); else decir(t('noOi')); };
   try {
     if (n) {
       if (!(await n.available()).available) throw 0;
       let p = await n.checkPermissions(); if (p.speechRecognition !== 'granted') p = await n.requestPermissions(); if (p.speechRecognition !== 'granted') throw 0;
-      const r = await n.start({ language: VOZ[db.idioma], maxResults: 4, popup: true, partialResults: false, prompt: t('ejemplo') }).catch(() => ({ matches: [] }));
+      const r = await n.start({ language: VOZ[db.idioma], maxResults: 4, popup: true, partialResults: false, prompt: t(!cerrada && db.movs.length > 4 && db.movs.length % 3 === 0 ? 'ejemplo2' : 'ejemplo') }).catch(() => ({ matches: [] }));
       return fin(r.matches);
     }
     const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) throw 0;
@@ -171,6 +196,7 @@ function sinVoz() { oyendo = false; pintar(); decir(t('noVoz')); $('#q')?.focus(
 function confirmar(r) {
   if (r.opciones.length) return abrir({ v: 'cual', r });
   if (!r.nombre && !r.cliente) return abrir({ v: 'conf', r, cif: r.centavos ? String(r.centavos / 100) : '', editar: true });
+  if (cerrada && r.cliente && (r.todo || !r.centavos && !r.concepto)) return conClave(() => confirmar(r));
   if (r.todo && r.cliente) r.centavos = Math.max(0, K.saldo(db, r.cliente.id));
   if (r.cliente && !r.centavos && !r.concepto) return abrir({ v: 'cli', i: r.cliente.id, cif: '', que: '', tipo: r.tipo });
   abrir({ v: 'conf', r, cif: r.centavos ? String(r.centavos / 100) : '', editar: !r.centavos || r.duda, duda: r.duda });
@@ -185,9 +211,9 @@ function apuntar(c, tipo, centavos, nota, nuevoCli) {
   const s = K.saldo(db, c.id); if (tipo === 'pago' && s === 0) saldado = { id: c.id, q: centavos };
   guardar(); filtro = ''; navigator.vibrate?.(s === 0 ? [30, 60, 30] : 30); cerrarTodo(); pintar(); saldado = null;
   const tachado = $('.tach'); if (tachado) trazo(tachado, { type: 'strike-through', strokeWidth: 2.5, iterations: 1 });
-  decir(`<b>${e(c.nombre)}</b><br>${tipo === 'fio' ? et('fio') : et('pagoB')} ${K.dinero(centavos)}. ${s > 0 ? et('quedan', { q: K.dinero(s) }) : et('enCero')}${tras ? `<br><b class="tras">${et('tras')}</b>` : ''}`, [
+  decir(`<b>${e(c.nombre)}</b><br>${tipo === 'fio' ? et('fio') : et('pagoB')} ${K.dinero(centavos)}${cerrada ? '' : `. ${s > 0 ? et('quedan', { q: K.dinero(s) }) : et('enCero')}`}${tras ? `<br><b class="tras">${et('tras')}</b>` : ''}`, [
     [t('deshacer'), () => { db.movs = db.movs.filter(x => x !== m); Object.assign(c, antes); if (nuevoCli && !db.movs.some(x => x.cid === c.id)) db.clientes = db.clientes.filter(x => x !== c); guardar(); pintar(); decir(et('deshecho')); }],
-    ...(tipo === 'pago' ? [[t('recibo'), () => abrir({ v: 'msj', i: c.id, cual: 'recibo' })]] : [])], 7000);
+    ...(tipo === 'pago' && !cerrada ? [[t('recibo'), () => abrir({ v: 'msj', i: c.id, cual: 'recibo' })]] : [])], 7000);
 }
 // Lapicero rojo (rough-notation, MIT)
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -209,20 +235,36 @@ const cab = (a, b = '') => `<div class="ph"><div><h2>${a}</h2>${b}</div><button 
 function pliego() { $('#app').inert = !!P; if (P) $('#capa').innerHTML = `<div class="velo"><div class="pliego" role="dialog" aria-modal="true">${V[P.v]()}</div></div>`; }
 // Lo que esta persona suele llevar y después lo que más se fía en la tienda
 function conceptos(cid) { const F = {}; for (const m of db.movs.slice(-400)) if (m.tipo === 'fio' && m.nota && !m.inicial && !m.anulado) F[m.nota] = (F[m.nota] || 0) + (m.cid === cid ? 20 : 1); return Object.keys(F).sort((a, b) => F[b] - F[a]).slice(0, 6); }
+// Lo que un cuaderno de papel no dice: desde cuándo debe y en cuántos días suele pagar
+const tarda = (c, antes = '. ') => { const n = K.sueleTardar(db, c.id); return n === null ? '' : antes + et(n ? n === 1 ? 'tarda1' : 'tarda' : 'tarda0', { n }); };
+const desde = c => { const n = Math.round((K.hoy0() - K.hoy0(new Date(K.debeDesde(db, c.id)))) / K.DIA); return n > 1 ? et('viejo', { n }) : ''; };
+const hora = x => { const d = new Date(x); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+function barras(W, i = W.length - 1) {
+  const max = Math.max(...W.map(w => w.q), 1);
+  return `<h2 class="titulo">${et('semT')}</h2><div class="lee"><b class="num">${Q(W[i].q)}</b> <span class="sub">${i === W.length - 1 ? et('hoy') : K.fechaCorta(W[i].t)}</span></div><div class="barras">${W.map((w, k) => `<button data-a="semana" data-i="${k}" class="${k === i ? 'si' : ''}" aria-label="${k === W.length - 1 ? et('hoy') : K.fechaCorta(w.t)}: ${Q(w.q)}"><i style="height:${db.oculto ? 50 : Math.max(2, Math.round(w.q / max * 100))}%"></i></button>`).join('')}</div><div class="eje"><span>${K.fechaCorta(W[0].t)}</span><span>${et('hoy')}</span></div>`;
+}
 const V = {
+  hoy() {
+    const r = K.resumen(db), M = K.deHoy(db);
+    return cab(et('hoyT')) + `<ul class="cuenta">${[[t('fiado'), Q(r.fio), 'rojo'], [t('cobrado'), Q(r.cobro), 'verde']].map(([a, b, c]) => `<li><span>${e(a)}</span><span class="mon num ${c}">${b}</span></li>`).join('')}</ul>`
+      + (M.length ? `<ul class="libro">${M.map(m => `<li><button class="fila" data-a="anular" data-i="${e(m.id)}"><span class="fe">${hora(m.t)}</span><span class="cu"><span class="nom">${e(cl(m.cid)?.nombre)}</span><span class="sub">${e(m.nota || (m.tipo === 'fio' ? t('fio') : t('pagoB')))}</span></span><span class="mon num ${m.tipo === 'fio' ? '' : 'verde'}">${m.tipo === 'fio' ? '' : '-'}${Q(m.c)}</span></button></li>`).join('')}</ul>` : `<p>${et('hoyV')}</p>`)
+      + `<button class="bt" style="margin-top:16px" data-a="mes">${et('mesT')}${AD.hay() ? `<span class="sub">${et('mesS')}</span>` : ''}</button>`;
+  },
+  clave() { return cab(et(P.uno ? 'claveR' : 'claveN')) + puntos() + pinpad() + `<p class="chico">${et('claveS')}</p>`; },
+  olvide() { return cab(et('olvide')) + `<p>${et('olvideS')}</p><div class="dos"><button class="bt" data-a="cerrar">${et('cancelar')}</button><button class="bt v" data-a="olvideSi">${et('olvideB')}</button></div>`; },
   cual() { const r = P.r; return cab(et('cual', { n: r.nombre || '' }), `<span class="gr num ${r.tipo === 'fio' ? 'rojo' : 'verde'}">${r.centavos ? `${r.tipo === 'fio' ? et('fio') : et('pagoB')} ${K.dinero(r.centavos)}` : ''}</span><span class="sub">${e(r.concepto)}</span>`) + `<ul class="libro">${r.opciones.map(c => `<li><button class="fila" data-a="elige" data-i="${e(c.id)}"><span></span><span class="cu nom">${e(c.nombre)}</span><span class="mon num">${Q(K.saldo(db, c.id))}</span></button></li>`).join('')}</ul><button class="bt" style="margin-top:12px" data-a="otro">${et('otro')}</button>`; },
   conf() {
     const r = P.r, c = r.cliente, s = c ? K.saldo(db, c.id) : 0, m = cent(P.cif), d = r.tipo === 'fio' ? s + m : s - m;
-    return cab(c ? e(c.nombre) : r.nombre ? e(r.nombre) : et('faltaN'), `<span class="sub">${c ? et('yaDebia', { q: Q(s) }) : et('nuevoC')}</span>`)
+    return cab(c ? e(c.nombre) : r.nombre ? e(r.nombre) : et('faltaN'), `<span class="sub">${c ? cerrada ? '' : et('yaDebia', { q: Q(s) }) + tarda(c) : et('nuevoC')}</span>`)
       + (P.editar && !c ? `<label class="campo">${et('nombre')}<input id="cn" value="${e(r.nombre)}" autocomplete="off" autocapitalize="words"></label>` : '')
       + (P.duda ? `<div class="aviso">${et('revisaM')}</div>` : '') + (P.editar ? cifra() + teclado() + `<label class="campo">${et('que')}<input id="cq" value="${e(r.concepto)}" autocomplete="off"></label>` : `<div class="gr num ${r.tipo === 'fio' ? 'rojo' : 'verde'}">${r.tipo === 'fio' ? et('fio') : et('pagoB')} ${K.dinero(m)}</div>${r.concepto ? `<div style="font-size:19px">${e(r.concepto)}</div>` : ''}`)
-      + `<div class="sub" id="qd">${m ? (d > 0 ? et('quedan', { q: Q(d) }) : et('enCero')) : ''}</div>${tope(c, r.tipo, m)}`
+      + `<div class="sub" id="qd">${m && !cerrada ? (d > 0 ? et('quedan', { q: Q(d) }) : et('enCero')) : ''}</div>${cerrada ? '' : tope(c, r.tipo, m)}`
       + (P.editar ? `<div class="fich"><button data-a="tipo" data-i="fio" class="${r.tipo === 'fio' ? 'si' : ''}">${et('fio')}</button><button data-a="tipo" data-i="pago" class="${r.tipo === 'pago' ? 'si' : ''}">${et('pagoB')}</button></div>` : '')
       + `<div class="dos">${P.editar ? `<button class="bt" data-a="cerrar">${et('cancelar')}</button>` : `<button class="bt" data-a="editar">${et('cambiar')}</button>`}<button class="bt v" data-a="apuntar">${et('apuntar')}</button></div>`;
   },
   cli() {
     const c = cl(P.i), s = K.saldo(db, c.id), M = K.movsDe(db, c.id).reverse(), rec = conceptos(c.id);
-    return cab(e(c.nombre), `<span class="gr num ${s > 0 ? 'rojo' : 'verde'}">${s > 0 ? Q(s) : s < 0 ? `${Q(-s)} ${et('aFavor')}` : et('alDia')}</span>`)
+    return cab(e(c.nombre), `<span class="gr num ${s > 0 ? 'rojo' : 'verde'}">${s > 0 ? Q(s) : s < 0 ? `${Q(-s)} ${et('aFavor')}` : et('alDia')}</span><span class="sub">${[s > 0 ? desde(c) : '', tarda(c, '')].filter(Boolean).join('. ')}</span>`)
       + cifra() + teclado() + (rec.length ? `<div class="fich fila1">${rec.map(x => `<button data-a="que" data-i="${e(x)}" class="${P.que === x ? 'si' : ''}">${e(x)}</button>`).join('')}</div>` : '')
       + `<div class="dos fijo"><button class="bt r" data-a="mov" data-i="fio">${et('fio')}</button><button class="bt v" data-a="mov" data-i="pago">${P.cif || s <= 0 ? et('pagoB') : et('todo')}</button></div>`
       + `<div class="enl">${s > 0 ? `<button data-a="recordar" data-i="${e(c.id)}">${et('recordar')}</button>` : ''}<button data-a="datos">${et('datos')}</button></div>`
@@ -251,6 +293,7 @@ const V = {
   ajustes() {
     return cab(et('ajustes')) + `<div class="campo">${et('idioma')}</div><div class="fich">${idiomas()}</div><label class="campo">${et('tienda')}<input id="at" value="${e(db.tienda)}" maxlength="40" autocomplete="off"></label>
     <label class="inter"><span>${et('avisosL')}</span><input type="checkbox" id="av" ${db.avisos ? 'checked' : ''}></label>
+    <label class="inter"><span>${et('clave')}<span class="sub">${et('claveS')}</span></span><input type="checkbox" id="cv" ${llave ? 'checked' : ''}></label>
     ${N()?.Filesystem ? `<label class="inter"><span>${et('nubeT')}<span class="sub">${et('nubeC')}</span></span><input type="checkbox" id="nu" ${db.nube ? 'checked' : ''}></label>` : ''}
     <div class="ops"><button data-a="pasar">${et('pasar')}</button><button data-a="mes">${et('mesT')}${AD.hay() ? `<span class="sub">${et('mesS')}</span>` : ''}</button><button data-a="respaldo">${et('respaldo')}<span class="sub">${et('respaldoS')}</span></button><button data-a="restaurar">${et('restaurar')}</button></div><p class="chico">${et(db.nube ? 'privadoN' : 'privado')} <button class="liga" data-a="privacidad">${et('privacidad')}</button> <button class="liga" data-a="licencias">${et('licencias')}</button></p>`;
   },
@@ -261,8 +304,8 @@ const V = {
     <button class="bt v" style="margin-top:12px" data-a="cierreSi">${et('listo')}</button>`;
   },
   mes() {
-    const m = K.mes(db);
-    return cab(et('mesT')) + `<ul class="cuenta">${[[t('fiado'), Q(m.fio), 'rojo'], [t('cobrado'), Q(m.cobro), 'verde'], [t('cobroP'), m.fio ? Math.round(m.cobro / m.fio * 100) + '%' : '0%', ''], ...(m.viejas ? [[`${t('viejas')}: ${m.viejas}`, Q(m.viejasQ), 'rojo']] : []), ...m.deben.map(x => [x.c.nombre, Q(x.s), ''])].map(([a, b, c]) => `<li><span>${e(a)}</span><span class="mon num ${c}">${b}</span></li>`).join('')}</ul><button class="bt" style="margin-top:12px" data-a="cerrar">${et('listo')}</button>`;
+    const m = K.mes(db), W = K.semanas(db);
+    return cab(et('mesT')) + (W.length > 1 ? barras(W, P.sem) : '') + `<ul class="cuenta">${[[t('fiado'), Q(m.fio), 'rojo'], [t('cobrado'), Q(m.cobro), 'verde'], [t('cobroP'), m.fio ? Math.round(m.cobro / m.fio * 100) + '%' : '0%', ''], ...(m.viejas ? [[`${t('viejas')}: ${m.viejas}`, Q(m.viejasQ), 'rojo']] : []), ...m.deben.map(x => [x.c.nombre, Q(x.s), ''])].map(([a, b, c]) => `<li><span>${e(a)}</span><span class="mon num ${c}">${b}</span></li>`).join('')}</ul><button class="bt" style="margin-top:12px" data-a="cerrar">${et('listo')}</button>`;
   },
   nube() { return cab(et('nubeT')) + `<p>${et('nubeS')}</p><p class="chico">${et('nubeN')}</p><div class="dos"><button class="bt" data-a="nubeNo">${et('ahoraNo')}</button><button class="bt v" data-a="nubeSi">${et('activar')}</button></div>`; },
   privacidad() { return cab(et('privacidad')) + `<div class="priv">${P.html || ''}</div>`; },
@@ -305,6 +348,15 @@ async function respaldo() {
 // ---------- toques ----------
 const A = {
   ocultar() { db.oculto = !db.oculto; guardar(); pintar(); }, mic: hablar, cerrar: () => { cerrarTodo(); pintar(); }, mas() { topeLista += 200; pintar(); },
+  hoy: () => abrir({ v: 'hoy' }), semana(i) { P.sem = +i; const y = $('.pliego').scrollTop; pliego(); $('.pliego').style.animation = 'none'; $('.pliego').scrollTop = y; },
+  olvide: () => abrir({ v: 'olvide' }), olvideSi() { LL.olvidar(llave); guardarLlave(); cerrarTodo(); pintar(); decir(et('olvideOk')); },
+  async pin(k) {
+    if (pin.length > 3) return; pin = k === '<' ? pin.slice(0, -1) : pin + k; const caja = $(P ? '.pliego .puntos' : '.puntos'); if (caja) caja.outerHTML = puntos(); if (pin.length < 4) return;
+    const x = pin; await new Promise(ok => setTimeout(ok, 90)); pin = '';
+    if (P?.v === 'clave') { if (!P.uno) { P.uno = x; return pliego(); } if (P.uno !== x) { P.uno = ''; pliego(); return decir(et('claveNo')); } llave = await LL.nueva(x); guardarLlave(); cerrarTodo(); pintar(); return decir(et('claveOk')); }
+    const r = await LL.probar(llave, x); guardarLlave(); if (!r.bien) { pintar(); navigator.vibrate?.(60); return decir(r.espera ? et('claveEsp', { n: r.espera }) : et('claveMal')); }
+    cerrada = false; const f = despues; despues = null; $('#aviso').innerHTML = ''; pintar(); if (r.cancelada) decir(et('olvideNo'), [], 9000); f?.();
+  },
   ajustes: () => abrir({ v: 'ajustes' }), pasar: () => abrir({ v: 'pasar', L: [{ n: '', q: '' }] }), respaldo, fotoCuad,
   idioma(i) { db.idioma = i; guardar(); pintar(); if (P) pliego(); },
   cli: i => abrir({ v: 'cli', i, cif: '', que: '' }), datos: () => abrir({ v: 'datos', i: P.i }), borrar: () => abrir({ v: 'borrar', i: P.i }), cuenta: () => abrir({ v: 'msj', i: P.i, cual: 'cuenta' }),
@@ -338,9 +390,11 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-a]
 document.addEventListener('submit', ev => { if (ev.target.id !== 'fd') return; ev.preventDefault(); const c = cl(P.i); const n = $('#dn').value.trim(); if (n) c.nombre = n; c.tel = $('#dt').value.trim(); if (P.paga) c.paga = P.paga; const d = $('#dp').value; if (d) { const [y, m, x] = d.split('-').map(Number); c.promesa = new Date(y, m - 1, x).getTime(); } else delete c.promesa; const l = cent($('#dl').value.replace(/[^\d.]/g, '')); if (l) c.limite = l; else delete c.limite; guardar(); pintar(); abrir({ v: 'cli', i: c.id, cif: '', que: '' }); });
 // El nombre escrito en la etiqueta de la pasta queda guardado sin más pasos
 document.addEventListener('keydown', ev => { if (ev.target.id === 'pt' && ev.key === 'Enter') ev.target.blur(); });
-document.addEventListener('input', ev => { const l = ev.target.dataset?.l; if (l !== undefined) { P.L[l][ev.target.dataset.c] = ev.target.value.replace(ev.target.dataset.c === 'q' ? /[^\d.]/g : /$^/, ''); ev.target.classList.remove('mal'); if (+l === P.L.length - 1) { P.L.push({ n: '', q: '' }); $('#ls').insertAdjacentHTML('beforeend', linea(P.L.at(-1), P.L.length - 1)); } $('[data-a=agregar]').textContent = t('agregar', { n: P.L.filter(vale).length }); } if (ev.target.id === 'nu') nube(ev.target.checked); if (ev.target.id === 'av') pedirAvisos(ev.target.checked).then(() => { if ($('#av')) $('#av').checked = db.avisos; }); if (ev.target.id === 'mti') { const v = ev.target.value.trim(); const mt = $('#mt'); const viejo = P.firma || 'la tienda'; P.firma = v || 'la tienda'; mt.value = mt.value.replace(`Le saludamos de ${viejo}.`, `Le saludamos de ${P.firma}.`); P.txt = mt.value; } if (ev.target.id === 'pt') { db.tienda = ev.target.value.trim(); guardar(); } if (ev.target.id === 'mt') P.txt = ev.target.value; if (ev.target.id === 'at') { db.tienda = ev.target.value.trim(); guardar(); } });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && db && !P && !oyendo && !['q', 'pt'].includes(document.activeElement?.id)) pintar(); });
+document.addEventListener('input', ev => { const l = ev.target.dataset?.l; if (l !== undefined) { P.L[l][ev.target.dataset.c] = ev.target.value.replace(ev.target.dataset.c === 'q' ? /[^\d.]/g : /$^/, ''); ev.target.classList.remove('mal'); if (+l === P.L.length - 1) { P.L.push({ n: '', q: '' }); $('#ls').insertAdjacentHTML('beforeend', linea(P.L.at(-1), P.L.length - 1)); } $('[data-a=agregar]').textContent = t('agregar', { n: P.L.filter(vale).length }); } if (ev.target.id === 'cv') { if (ev.target.checked) { ev.target.checked = false; pin = ''; abrir({ v: 'clave', uno: '' }); } else { llave = null; guardarLlave(); } } if (ev.target.id === 'nu') nube(ev.target.checked); if (ev.target.id === 'av') pedirAvisos(ev.target.checked).then(() => { if ($('#av')) $('#av').checked = db.avisos; }); if (ev.target.id === 'mti') { const v = ev.target.value.trim(); const mt = $('#mt'); const viejo = P.firma || 'la tienda'; P.firma = v || 'la tienda'; mt.value = mt.value.replace(`Le saludamos de ${viejo}.`, `Le saludamos de ${P.firma}.`); P.txt = mt.value; } if (ev.target.id === 'pt') { db.tienda = ev.target.value.trim(); guardar(); } if (ev.target.id === 'mt') P.txt = ev.target.value; if (ev.target.id === 'at') { db.tienda = ev.target.value.trim(); guardar(); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) salio = Date.now(); else if (llave && !cerrada && salio && Date.now() - salio > LL.FUERA) { if (P) cerrarTodo(); cerrada = true; pin = ''; $('#aviso').innerHTML = ''; return pintar(); }
+  if (!document.hidden && db && !P && !oyendo && !['q', 'pt'].includes(document.activeElement?.id)) pintar(); });
 
-await cargar(); db.desde ??= Date.now(); pintar(); if (volvio) decir(et('recuperado')); programar(); AD.iniciar(db);
+await cargar(); db.desde ??= Date.now(); pintar(); if (volvio) decir(et('recuperado')); if (quitada) decir(et('claveFuera')); programar(); AD.iniciar(db);
 N()?.App?.addListener('backButton', () => { if (P) history.back(); else if (filtro) { filtro = ''; pintar(); } else N().App.exitApp(); });
 if (!N() && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });

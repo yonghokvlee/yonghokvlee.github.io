@@ -105,3 +105,8 @@ summary{min-height:48px;display:flex;align-items:center;font-weight:600;color:va
 #aviso span{flex:1;min-width:130px}#aviso b{font-weight:600}#aviso button{color:#A9D9BF;font-weight:600;min-height:48px;padding:0 12px}.tras{color:#A9D9BF}
 @media(max-height:640px){.etiqueta{margin-top:4px}.etiqueta>div{padding:9px 14px 8px}.pasta{padding-bottom:16px}.nuevo h1{padding-top:12px}.tec button{height:48px}.cif{font-size:34px;min-height:48px;line-height:48px}.cif.vac{font-size:26px}.pliego .gr{font-size:32px}.total{font-size:46px}}
 .priv h2{font-size:18px;margin:20px 0 4px}.priv p{margin:4px 0}
+/* El día, la clave y el reporte */
+header:not(.pasta){padding-bottom:6px}.dia{display:flex;align-items:center;gap:4px;min-height:48px;color:#E3EDE7;font-size:17px;font-weight:500;text-align:left;white-space:normal;padding-right:12px}.dia svg{width:18px;flex:none}
+.candado main:before{display:none}.candado main{align-items:center;padding-top:22px}.candado .tec{width:min(100%,320px)}.puntos{display:flex;gap:18px;justify-content:center;padding:10px 0 12px}.puntos i{width:16px;height:16px;border-radius:50%;border:1.500px solid var(--verde)}.puntos .si{background:var(--verde)}.tec .num{width:100%}
+.barras{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;height:120px;border-bottom:1px solid var(--borde)}.barras button{display:flex;align-items:flex-end;justify-content:center;height:100%}.barras i{display:block;width:min(24px,80%);background:#8FB3A2;border-radius:4px 4px 0 0}.barras .si i{background:var(--verde2)}
+.lee{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.lee b{font-size:26px}.eje{display:flex;justify-content:space-between;color:var(--gris);font-size:14px;margin:4px 0 12px}

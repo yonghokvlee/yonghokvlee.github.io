@@ -116,3 +116,18 @@ export function frase(db, ahora = Date.now()) {
   if (antes > 0 && r.total < antes) return ['frBaja', { q: dinero(antes - r.total) }];
   return ['frTodo', {}];
 }
+
+// En cuántos días suele pagar: cada pago cubre primero lo más viejo. Con menos de dos pagos todavía no se sabe.
+export function sueleTardar(db, cid) {
+  const M = movsDe(db, cid), F = M.filter(m => m.tipo === 'fio').map(m => ({ ...m, q: m.c })), P = M.filter(m => m.tipo === 'pago'); if (P.length < 2) return null;
+  let q = 0, d = 0;
+  for (const p of P) { let r = p.c; for (const f of F) { if (!r || f.t > p.t) break; const u = Math.min(f.q, r); f.q -= u; r -= u; if (!f.inicial) { q += u; d += u * Math.round((hoy0(new Date(p.t)) - hoy0(new Date(f.t))) / DIA); } } }
+  return q ? Math.round(d / q) : null;
+}
+export const deHoy = (db, ahora = Date.now()) => db.movs.filter(m => !m.anulado && !m.inicial && m.t >= hoy0(new Date(ahora))).sort((a, b) => b.t - a.t);
+// Lo que le debían al terminar cada una de las últimas 8 semanas; la última es hoy.
+export function semanas(db, ahora = Date.now()) {
+  const M = db.movs.filter(m => !m.anulado); if (!M.length) return []; const ini = Math.min(...M.map(m => m.t)), h = new Date(hoy0(new Date(ahora))), out = [];
+  for (let k = 0; k < 8; k++) { const dia = new Date(h.getFullYear(), h.getMonth(), h.getDate() - 7 * k).getTime(), f = k ? dia + DIA - 1 : ahora; if (f < ini) break; const S = saldos({ movs: M.filter(m => m.t <= f) }); out.unshift({ t: dia, q: Object.values(S).reduce((a, b) => a + Math.max(0, b), 0) }); }
+  return out;
+}

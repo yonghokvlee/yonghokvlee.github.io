@@ -257,3 +257,19 @@ export function renglon(l) {
   const P = (s.split(/\d/)[0].match(/\p{L}+/gu) || []).filter(w => !/^q$/i.test(w)); const corte = P.findIndex((w, i) => i && PRODUCTO.has(quitar(w)));
   return { nombre: Tit((corte > 0 ? P.slice(0, corte) : P).slice(0, 5).join(' ')), centavos: c };
 }
+
+// "¿Cuánto debe Doña Marta?": una pregunta en el mostrador, no un apunte. Con una cantidad de por medio ya no es pregunta.
+const PREGUNTA = [
+  /^(?:y )?cuanto(?: es lo que| dinero| pisto| plata)?(?: me| nos| le)? (?:debe|deben|tiene|lleva|va|queda|esta debiendo|anda debiendo|queda debiendo|va debiendo)(?: (?:pendiente|debiendo|fiado))?(?: (.*))?$/, /^(.+?) cuanto(?: me| nos)? (?:debe|deben|tiene|lleva|va|queda debiendo|va debiendo)(?: pendiente| fiado)?$/,
+  /^(?:cuanto es )?(?:la cuenta|el saldo|saldo|la deuda|lo) del? (.+)$/, /^(?:how much|what) (?:does|do|did) (.+?) owe(?: me| us)?(?: now)?$/, /^how much am i owed$/, /^(?:whats |what is )?(.+?) ?s? (?:tab|balance)$/,
+  /^(.+?)(?: 지금| 총| 모두| 다)*(?: 외상| 빚| 갚을 돈| 줄 돈)?(?:이|은|가)? (?:얼마\S*|얼마나 (?:있어|돼|되|남았|밀렸)\S*)(?: \S+)?$/, /^(.+?) (?:잔액|외상값)(?:은|이)?$/];
+const TODOS = /^(?:(?:todos|todas|la gente|en total|total|mis clientes|everyone|everybody|they|people|전체|전부|모두|총|외상|다들|다) ?)*$/;
+export function pregunta(texto, clientes, idioma) {
+  const s = norm(texto).normalize('NFC'); if (/\d/.test(s)) return null;
+  for (const re of PREGUNTA) {
+    const m = s.match(re); if (!m) continue; const n = (m[1] || '').trim(); if (TODOS.test(n)) return { total: true };
+    const r = entender(n, clientes, idioma); if (r.centavos) return null;
+    return { nombre: r.nombre || n, cliente: r.cliente, opciones: r.opciones, tipo: 'fio', centavos: 0, concepto: '' };
+  }
+  return null;
+}

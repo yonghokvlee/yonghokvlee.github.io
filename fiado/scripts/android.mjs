@@ -16,6 +16,7 @@ if (!s.includes('dataExtractionRules')) throw new Error('copia'); fs.writeFileSy
 // El lector de fotos trae cinco alfabetos; la app solo lee el latino, así que los otros no entran al APK
 const g = 'android/app/build.gradle'; let gs = fs.readFileSync(g, 'utf8');
 if (!gs.includes('text-recognition-chinese')) fs.writeFileSync(g, gs + `
+android { defaultConfig { ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' } } } // x86_64 solo para el emulador
 configurations.configureEach {
 ${['chinese', 'devanagari', 'japanese', 'korean'].map(a => `    exclude group: 'com.google.mlkit', module: 'text-recognition-${a}'`).join('\n')}
 }
