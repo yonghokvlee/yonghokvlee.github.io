@@ -4,7 +4,7 @@ import { Avance } from '../Avance';
 import { Chepe } from '../Chepe';
 import { Camioneta } from '../Camioneta';
 import { DEPTOS, POR_DEPTO, VIAJES } from '../data/deptos';
-import type { Cambiar, Datos } from '../guardado';
+import { esFacil, type Cambiar, type Datos } from '../guardado';
 import { tr } from '../idioma';
 import { marcar, sacar } from '../logic/mazo';
 import { preguntasDe } from '../logic/lugares';
@@ -13,7 +13,7 @@ import type { Juego } from '../logic/juego';
 import { armarViaje, CON_GLOSA, estrellas, PALABRAS_POR_VIAJE, type Paso } from '../logic/viaje';
 import { sonar } from '../sonido';
 import { C, F, RUTAS } from '../tema';
-import { Boton, Pantalla, T } from '../ui';
+import { Boton, e, Ficha, Pantalla, T } from '../ui';
 import { Estrella } from '../Calco';
 import type { Festejo } from './Fiesta';
 import { Pregunta, Trivia } from './Trivia';
@@ -34,9 +34,9 @@ function Vuelta({ datos, cambiar, salir, terminada, festejar, rapido }: P & { ra
   const [cual, setCual] = useState(0);
   const arrancar = (v = datos.vuelta) => {
     const r = reservadas();
-    const dep = Math.floor((v % VIAJES) / POR_DEPTO), q = preguntasDe(dep, v % POR_DEPTO, r, datos.vistasTrivia), w = sacar(CON_GLOSA, datos.vistasPalabras, PALABRAS_POR_VIAJE).cartas;
+    const dep = Math.floor((v % VIAJES) / POR_DEPTO), q = preguntasDe(dep, v % POR_DEPTO, r, datos.vistasTrivia, esFacil(datos)), w = sacar(CON_GLOSA, datos.vistasPalabras, PALABRAS_POR_VIAJE).cartas;
     cambiar({ vistasTrivia: marcar(datos.vistasTrivia, q), vistasPalabras: marcar(datos.vistasPalabras, w) });
-    setCual(v); setFin(null); setPasos(armarViaje(q, w, Math.random, dep));
+    setCual(v); setFin(null); setPasos(armarViaje(q, w, Math.random, dep, esFacil(datos)));
   };
   if (pasos && fin === null) return <Viaje pasos={pasos} salir={() => setPasos(null)} fin={(errores) => {
     const e = estrellas(errores), i = cual % VIAJES, lista = [...datos.estrellas];
@@ -54,7 +54,7 @@ function Vuelta({ datos, cambiar, salir, terminada, festejar, rapido }: P & { ra
       <Avance datos={datos} />
     </Pantalla>;
   }
-  return <Mapa datos={datos} salir={salir} viajar={arrancar} rapido={rapido} />;
+  return <Mapa datos={datos} cambiar={cambiar} salir={salir} viajar={arrancar} rapido={rapido} />;
 }
 
 export function Estrellas({ n, lado = 22 }: { n: number; lado?: number }) {
@@ -62,13 +62,14 @@ export function Estrellas({ n, lado = 22 }: { n: number; lado?: number }) {
 }
 
 const ALTO = 104;
-function Mapa({ datos, salir, viajar, rapido }: { datos: Datos; salir: () => void; viajar: (v?: number) => void; rapido: () => void }) {
+function Mapa({ datos, cambiar, salir, viajar, rapido }: { datos: Datos; cambiar: Cambiar; salir: () => void; viajar: (v?: number) => void; rapido: () => void }) {
   const v = datos.vuelta % VIAJES, aqui = Math.floor(v / POR_DEPTO), dio = datos.vuelta >= VIAJES;
   const lista = useRef<ScrollViewInstance>(null);
   useEffect(() => { const t = setTimeout(() => lista.current?.scrollTo({ y: Math.max(0, aqui * ALTO - ALTO), animated: false }), 50); return () => clearTimeout(t); }, [aqui]);
   return <Pantalla color={COLOR} titulo={tr(RUTAS.trivia.nombre)} salir={salir} lista={lista}
-    pie={<><Boton texto={tr('{d}: viaje {n}', { d: DEPTOS[aqui].n, n: (v % POR_DEPTO) + 1 })} testID="viaje" onPress={() => viajar()} /><Boton tono="borde" texto={tr('10 preguntas contra el reloj')} testID="rapido" onPress={rapido} /></>}>
-    <View style={{ marginTop: 14 }}>
+    pie={<><Boton texto={tr('{d}: viaje {n}', { d: DEPTOS[aqui].n, n: (v % POR_DEPTO) + 1 })} testID="viaje" onPress={() => viajar()} /><Boton tono="borde" texto={esFacil(datos) ? tr('10 preguntas sin reloj') : tr('10 preguntas contra el reloj')} testID="rapido" onPress={rapido} /></>}>
+    <View style={[e.filas, { marginTop: 14 }]}><Ficha testID="facil" texto={tr('Preguntas fáciles')} activa={esFacil(datos)} onPress={() => cambiar({ facil: esFacil(datos) ? 'no' : 'si' })} /></View>
+    <View style={{ marginTop: 6 }}>
       <View style={{ position: 'absolute', left: 27, top: 52, bottom: 52, width: 2, backgroundColor: C.sol }} />
       {DEPTOS.map((d, i) => {
         const hecho = dio || i < aqui, es = i === aqui, mias = [0, 1, 2].map((k) => datos.estrellas[i * POR_DEPTO + k] ?? 0);

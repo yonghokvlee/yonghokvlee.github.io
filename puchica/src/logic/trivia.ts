@@ -3,9 +3,10 @@ import type { Rng } from './mazo';
 type P = { q: string; ok: string; no: readonly string[]; x: string };
 export type Turno = { q: string; opciones: string[]; correcta: number; x: string };
 
-export function armar(p: P, rng: Rng = Math.random): Turno {
-  const opciones = [...p.no];
-  const correcta = Math.floor(rng() * 4);
+/** Con `facil` solo quedan dos opciones: la buena y una de las otras. */
+export function armar(p: P, rng: Rng = Math.random, facil = false): Turno {
+  const opciones = facil ? [p.no[Math.floor(rng() * p.no.length)]] : [...p.no];
+  const correcta = Math.floor(rng() * (opciones.length + 1));
   for (let i = opciones.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
     [opciones[i], opciones[j]] = [opciones[j], opciones[i]];

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Linking, Pressable } from 'react-native';
-import type { Datos } from '../guardado';
+import { esFacil, type Datos } from '../guardado';
 import { IDIOMAS, tr } from '../idioma';
 import { CALCOMANIAS, ganadas } from '../logic/calcomanias';
 import { C, F } from '../tema';
@@ -19,11 +19,12 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`;
 export const PRIVACIDAD = 'https://yonghokvlee.github.io/puchica/store/privacidad.html';
 /** “Más”: lo que no es jugar. Las reglas no van aquí: cada juego trae las suyas. */
-export function Ayuda({ datos, ir, salir, cambiarSonido, quitarAvisos }: { datos: Datos; ir: (d: Destino) => void; salir: () => void; cambiarSonido: () => void; quitarAvisos: () => void }) {
+export function Ayuda({ datos, ir, salir, cambiarSonido, cambiarFacil, quitarAvisos }: { cambiarFacil: () => void; datos: Datos; ir: (d: Destino) => void; salir: () => void; cambiarSonido: () => void; quitarAvisos: () => void }) {
   const [creditos, setCreditos] = useState(false);
   const filas: [string, string, string, () => void][] = [
     ['calcomanias', tr('Calcomanías'), tr('{a} de {b}', { a: ganadas(datos).length, b: CALCOMANIAS.length }), () => ir('calcomanias')],
     ['sonido', tr('Sonido'), datos.sonido ? tr('Sí') : tr('No'), cambiarSonido],
+    ['modo-facil', tr('Preguntas fáciles'), esFacil(datos) ? tr('Sí') : tr('No'), cambiarFacil],
     ['idioma', 'Idioma / Language / 언어', IDIOMAS[datos.idioma], () => ir('idioma')],
     ...(datos.avisos ? [['quitar-avisos', tr('Avisos de Chepe'), tr('Sí'), quitarAvisos] as [string, string, string, () => void]] : []),
   ];

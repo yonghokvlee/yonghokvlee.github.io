@@ -7,7 +7,7 @@ import { Chepe } from '../Chepe';
 import { CATEGORIAS } from '../data/palabras';
 import { INICIAL, type Cambiar, type Datos } from '../guardado';
 import { inclinar } from '../logic/frente';
-import { marcar, sacar } from '../logic/mazo';
+import { intercalar, marcar, sacar } from '../logic/mazo';
 import { Avance } from '../Avance';
 import { glosa, idiomaPuesto, tr } from '../idioma';
 import type { Juego } from '../logic/juego';
@@ -30,7 +30,7 @@ export function Frente({ datos, cambiar, salir, terminada, festejar }: { datos: 
   const arrancar = () => {
     const ids = CATEGORIAS.filter((c) => datos.catsFrente.includes(c.id)).flatMap((c) => c.palabras.map((p) => p.t));
     // Solo se marcan como vistas las que salieron, al terminar.
-    setMazo(sacar(ids, datos.vistos, Math.min(ids.length, 40)).cartas);
+    setMazo(intercalar(sacar(datos.propias, datos.vistos, Math.min(8, Math.ceil(datos.propias.length / 2))).cartas, sacar(ids, datos.vistos, Math.min(ids.length, 40)).cartas));
     setRes(null);
   };
   // Entre un turno y otro hay que darle tiempo al teléfono de cambiar de manos.
@@ -67,7 +67,7 @@ export function Frente({ datos, cambiar, salir, terminada, festejar }: { datos: 
   }
   return <Pantalla color={COLOR} titulo={tr(RUTAS.frente.nombre)} salir={salir} cielo={<Camioneta color={RUTAS.frente.color} ancho={250} />} pie={<Boton texto={tr('¡Dale, dale!')} testID="arrancar" onPress={arrancar} />}>
     <Reglas juego="frente" sabe={datos.sabe} />
-    <Opciones elegidas={datos.catsFrente} normales={INICIAL.catsFrente} onCambio={(catsFrente) => cambiar({ catsFrente })}>
+    <Opciones elegidas={datos.catsFrente} propias={datos.propias} onPropias={(propias) => cambiar({ propias })} normales={INICIAL.catsFrente} onCambio={(catsFrente) => cambiar({ catsFrente })}>
     <Titulo>{tr('¿De qué jugamos?')}</Titulo>
     <Categorias elegidas={datos.catsFrente} onCambio={(catsFrente) => cambiar({ catsFrente })} />
     <Titulo>{tr('¿Cuánto tiempo?')}</Titulo>

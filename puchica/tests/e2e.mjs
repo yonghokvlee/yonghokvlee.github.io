@@ -451,6 +451,22 @@ await paso('H1', async () => {
   await dejar({ racha: 12, rachaMax: 12, rachaUltimo: n0 }); await p.clock.fastForward(4 * 24 * 3600e3); await inicio(); await conAnuncios(true); await toque('reto'); for (let i = 0; i < 5; i++) { await toque('op-0'); await toque('siguiente'); }
   await toque('atras'); await id('recuperar').waitFor(); await p.clock.runFor(500); await revisar('31-recuperar'); await toque('recuperar'); await id('recuperar').waitFor({ state: 'detached' }); exige('H2', (await guardado()).racha === 13, `racha recuperada: ${(await guardado()).racha}`);
 });
+// --- Palabras nuestras y preguntas fáciles
+await paso('C1', async () => {
+  await limpio(); await entrar('impostor'); await toque('nuestras');
+  for (const x of ['Tía Mary', 'El Chino de la tienda', 'tía mary', 'Firulais', '외할머니', 'Don Beto', 'La seño']) { await id('propia').fill(x); await toque('agregar-propia'); }
+  exige('C1', (await id('palabra-propia').count()) === 6, 'se repitió o se perdió una palabra propia'); await revisar('40-nuestras');
+  await id('palabra-propia').nth(4).click(); exige('C1', (await id('palabra-propia').count()) === 5, 'no se puede quitar una palabra');
+  await inicio(); await entrar('frente'); exige('C4', /5/.test(await id('nuestras').innerText()), 'las palabras propias no se guardaron');
+  await dejar({ sabe: ['frente', 'impostor'] }); await inicio(); await entrar('frente'); await toque('arrancar'); for (let i = 0; i < 4; i++) await p.clock.runFor(1050);
+  await id('cabal').waitFor(); exige('C2', ['Tía Mary', 'El Chino de la tienda', 'Firulais', '외할머니', 'La seño', 'Don Beto'].includes(await id('palabra').innerText()), 'la palabra propia no sale en la frente');
+});
+await paso('C3', async () => {
+  await limpio(); await entrar('trivia'); await revisar('41-mapa'); await toque('facil'); await toque('rapido');  await id('pregunta').waitFor();
+  exige('C3', (await p.locator('[data-testid^=op-]').count()) === 2, 'las fáciles no tienen dos opciones'); await p.clock.runFor(30e3);
+  exige('C3', (await id('siguiente').count()) === 0, 'las fáciles tienen reloj'); await revisar('42-facil');
+  await inicio(); await toque('reto'); await id('pregunta').waitFor(); exige('C3', (await p.locator('[data-testid^=op-]').count()) === 2, 'el reto fácil no tiene dos opciones');
+});
 // --- En inglés y en coreano: las mismas pantallas, sin español suelto y sin desbordes
 for (const [cod, TEXTOS, GLOSAS] of [['en', EN, GLOSAS_EN], ['ko', KO, GLOSAS_KO]]) await paso('D3', async () => {
   const soyImpostor = TEXTOS['Sos el impostor'], cumplido = TEXTOS['Te falta una.'];

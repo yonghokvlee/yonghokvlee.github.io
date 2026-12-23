@@ -5,7 +5,7 @@ import { Chepe } from '../Chepe';
 import { CATEGORIAS } from '../data/palabras';
 import { INICIAL, type Cambiar, type Datos } from '../guardado';
 import { ganadores, MAX_JUGADORES, META, MIN_JUGADORES, maxImpostores, puntos, repartir, sortearEvento, type Evento, type Final } from '../logic/impostor';
-import { sacar } from '../logic/mazo';
+import { sacar, tocaPropia } from '../logic/mazo';
 import { Avance } from '../Avance';
 import { glosa, tr } from '../idioma';
 import type { Juego } from '../logic/juego';
@@ -32,7 +32,7 @@ export function Impostor({ datos, cambiar, salir, terminada, festejar }: { datos
   const nImp = Math.min(datos.impostores, maxImpostores(n));
 
   const arrancar = () => {
-    const mazo = CATEGORIAS.filter((c) => datos.catsImpostor.includes(c.id)).flatMap((c) => c.palabras.map((p) => ({ ...p, cat: c.nombre })));
+    const mazo = tocaPropia(datos.propias.length) ? datos.propias.map((t) => ({ t, cat: 'Palabras nuestras' })) : CATEGORIAS.filter((c) => datos.catsImpostor.includes(c.id)).flatMap((c) => c.palabras.map((p) => ({ ...p, cat: c.nombre })));
     const { cartas, vistos } = sacar(mazo.map((p) => p.t), datos.vistos, 1);
     const p = mazo.find((x) => x.t === cartas[0])!;
     const reparto = repartir(n, nImp, Math.random, crudos.map((x) => espera.current[x] ?? 0));
@@ -138,7 +138,7 @@ function Mesa({ datos, cambiar, salir, arrancar, nImp }: { datos: Datos; cambiar
         poner([...js, `Jugador ${k}`], [...datos.puntos, 0]);
       }} /> : null}
     </View>
-    <Opciones elegidas={datos.catsImpostor} normales={INICIAL.catsImpostor} onCambio={(catsImpostor) => cambiar({ catsImpostor })}>
+    <Opciones elegidas={datos.catsImpostor} propias={datos.propias} onPropias={(propias) => cambiar({ propias })} normales={INICIAL.catsImpostor} onCambio={(catsImpostor) => cambiar({ catsImpostor })}>
     <Titulo>{tr('¿De qué hablamos?')}</Titulo>
     <Categorias elegidas={datos.catsImpostor} onCambio={(catsImpostor) => cambiar({ catsImpostor })} />
     {maxImpostores(js.length) > 1 ? <><Titulo>{tr('¿Cuántos impostores?')}</Titulo><View style={e.filas}>

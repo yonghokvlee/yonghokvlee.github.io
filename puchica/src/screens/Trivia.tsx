@@ -4,7 +4,7 @@ import { Platform, Pressable, Share, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { Camioneta } from '../Camioneta';
 import { PREGUNTAS } from '../data/trivia';
-import type { Cambiar, Datos } from '../guardado';
+import { esFacil, type Cambiar, type Datos } from '../guardado';
 import { sacar } from '../logic/mazo';
 import { armar, titulo, type Turno } from '../logic/trivia';
 import { Dice } from '../Chepe';
@@ -23,8 +23,8 @@ export function Trivia({ datos, cambiar, salir, terminada, festejar }: { datos: 
     // Las del reto de esta semana no salen aquí, para no arruinarlo.
     const reto = reservadas(), { cartas, vistos } = sacar(PREGUNTAS.map((p) => p.q).filter((q) => !reto.has(q)), datos.vistasTrivia, TOTAL);
     cambiar({ vistasTrivia: vistos });
-    return cartas.map((q) => armar(pregunta(q)));
-  };
+    return cartas.map((q) => armar(pregunta(q), Math.random, facil));
+  }, facil = esFacil(datos);
   const [turnos, setTurnos] = useState<Turno[] | null>(null);
   const [i, setI] = useState(0);
   const [bien, setBien] = useState(0);
@@ -33,7 +33,7 @@ export function Trivia({ datos, cambiar, salir, terminada, festejar }: { datos: 
   useEffect(arrancar, []);
   if (!turnos) return <View style={{ flex: 1, backgroundColor: COLOR }} />;
   if (i >= TOTAL) return <Resultado datos={datos} bien={bien} otra={() => festejar(arrancar)} salir={() => festejar(salir)} />;
-  return <Pregunta key={i} n={i} t={turnos[i]} salir={salir} seguir={(ok) => {
+  return <Pregunta key={i} n={i} sinReloj={facil} t={turnos[i]} salir={salir} seguir={(ok) => {
     const b = bien + (ok ? 1 : 0); setBien(b); setI(i + 1);
     if (i + 1 === TOTAL) { sonar('fin'); terminada('trivia'); if (b > datos.mejor) cambiar({ mejor: b }); }
   }} />;

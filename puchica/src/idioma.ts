@@ -2,10 +2,12 @@ import { EN } from './data/en.ts';
 import { KO } from './data/ko.ts';
 import { GLOSAS_EN } from './data/palabrasEn.ts';
 import { GLOSAS_KO } from './data/palabrasKo.ts';
+import { PRIMERAS } from './data/triviaFacil.ts';
 import { PREGUNTAS_EN } from './data/triviaEn.ts';
 import { PREGUNTAS_KO } from './data/triviaKo.ts';
 import { CATEGORIAS } from './data/palabras.ts';
 import { PREGUNTAS, type Pregunta } from './data/trivia.ts';
+
 
 /** Cada idioma con su propio nombre, como se ve al escogerlo. */
 export const IDIOMAS = { es: 'Español', en: 'English', ko: '한국어' } as const;
@@ -25,9 +27,11 @@ export const glosa = (t: string) => { const g = GLOSA.get(t)?.[actual]; return g
 /** Solo el significado: en coreano la explicación empieza con la lectura («푸치카: …») y en una pregunta eso daría la respuesta. */
 export const significado = (t: string) => (glosa(t) ?? t).replace(/^[가-힣 ]+: /, '');
 
-const NUM = new Map(PREGUNTAS.map((p, i) => [p.q, i]));
+const NUM = new Map(PREGUNTAS.map((p, i) => [p.q, i])), PRIMERA = new Map(PRIMERAS.map((p) => [p.es[0], p]));
 /** La llave siempre es la pregunta en español: así el reto del día es el mismo en todos los idiomas. */
-export function pregunta(q: string): Pregunta {
+export function pregunta(q: string): Omit<Pregunta, 'no'> & { no: readonly string[] } {
+  const f = PRIMERA.get(q)?.[actual];
+  if (f) return { q: f[0], ok: f[1], no: [f[2]], x: f[3] };
   const i = NUM.get(q)!;
   if (actual === 'es') return PREGUNTAS[i];
   const [t, ok, a, b, c, x] = (actual === 'en' ? PREGUNTAS_EN : PREGUNTAS_KO)[i];

@@ -252,4 +252,12 @@ export const KO: Record<string, string> = {
   'Hacé 7 rompecabezas del día': '오늘의 퍼즐 7번 끝내기',
   '{n} puntos': '{n}점', '3 minutos': '3분',
   'Ya no cabe nada. Te cambio los bultos, pero solo una vez.': '더 놓을 자리가 없네요. 짐을 바꿔 드릴게요. 딱 한 번만요.', '¡Cambialos!': '바꿔 주세요!',
+  'Palabras nuestras': '우리끼리 단어',
+  'Palabras nuestras: {n}': '우리끼리 단어 {n}개',
+  'Nombres, apodos, lo que solo ustedes entienden.': '가족 이름, 별명, 우리끼리만 아는 말을 넣어 보세요.',
+  'Palabra nueva': '새 단어',
+  'Agregar': '추가',
+  'Tocá una palabra para quitarla.': '단어를 누르면 지워져요.',
+  'Preguntas fáciles': '쉬운 문제',
+  '10 preguntas sin reloj': '시간제한 없이 10문제',
 };

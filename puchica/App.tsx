@@ -7,7 +7,7 @@ import { BackHandler, Platform, View } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 import { entreJuegos, iniciarAnuncios } from './src/anuncios';
 import { programarAvisos } from './src/avisos';
-import { useDatos } from './src/guardado';
+import { esFacil, useDatos } from './src/guardado';
 import { ponerIdioma } from './src/idioma';
 import { redondear } from './src/logic/hoy';
 import { numeroDe, rescatable, seguirRacha } from './src/logic/reto';
@@ -91,7 +91,7 @@ export default function App() {
     <StatusBar style={donde === 'inicio' && !probando ? 'dark' : 'light'} />
     {probando ? <Prueba datos={datos} cambiar={cambiar} ir={setDonde} />
       : donde === 'inicio' ? <Inicio ir={setDonde} datos={datos} />
-      : donde === 'ayuda' ? <Ayuda datos={datos} ir={setDonde} salir={inicio} cambiarSonido={() => cambiar({ sonido: !datos.sonido })} quitarAvisos={() => cambiar({ avisos: false })} />
+      : donde === 'ayuda' ? <Ayuda datos={datos} ir={setDonde} salir={inicio} cambiarSonido={() => cambiar({ sonido: !datos.sonido })} cambiarFacil={() => cambiar({ facil: esFacil(datos) ? 'no' : 'si' })} quitarAvisos={() => cambiar({ avisos: false })} />
       : donde === 'idioma' ? <Idiomas idioma={datos.idioma} elegir={(idioma) => { cambiar({ idioma }); inicio(); }} salir={inicio} />
       : donde === 'reto' ? <Reto {...p} />
       : donde === 'calcomanias' ? <Calcomanias datos={datos} salir={inicio} />

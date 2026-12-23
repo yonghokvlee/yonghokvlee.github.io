@@ -28,6 +28,8 @@ export type Datos = {
   semana: number; mejorSemana: number;
   // La racha que se acaba de romper, por si la quiere recuperar
   rachaPerdida: number;
+  // Palabras que escribió el grupo, y preguntas para quien no conoce Guatemala (auto: solo en coreano)
+  propias: string[]; facil: string;
 };
 export const INICIAL: Datos = {
   jugadores: ['Jugador 1', 'Jugador 2', 'Jugador 3', 'Jugador 4'], puntos: [0, 0, 0, 0],
@@ -38,8 +40,9 @@ export const INICIAL: Datos = {
   escapes: 0, atrapados: 0, cabales: 0, mejorFrente: 0, viajes: 0, locas: 0, calcomanias: [],
   idioma: idiomaDelTelefono(), avisos: false, sabe: [], probado: false,
   vuelta: 0, estrellas: Array(VIAJES).fill(0), vistasPalabras: [],
-  viaje: '', recordViaje: 0, carga: '', cargaDia: -1, cargaFin: false, cargas: 0, recordCarga: 0, filas: 0, redondos: 0, redondoDia: -1, regalos: 0, viajePremio: false, rachaPerdida: 0, semana: -1, mejorSemana: 0,
+  viaje: '', recordViaje: 0, carga: '', cargaDia: -1, cargaFin: false, cargas: 0, recordCarga: 0, filas: 0, redondos: 0, redondoDia: -1, regalos: 0, viajePremio: false, rachaPerdida: 0, semana: -1, mejorSemana: 0, propias: [], facil: 'auto',
 };
+export const esFacil = (d: Pick<Datos, 'facil' | 'idioma'>) => (d.facil === 'auto' ? d.idioma === 'ko' : d.facil === 'si');
 
 /** Descarta cualquier campo guardado con forma inesperada para no trabar la app. */
 function sanear(x: unknown): Datos {

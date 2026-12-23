@@ -1,5 +1,5 @@
 import { Children, useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
-import { Animated, BackHandler, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Animated, BackHandler, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { Faja } from './Adornos';
@@ -7,6 +7,7 @@ import { CATEGORIAS } from './data/palabras';
 import { idiomaPuesto, tr } from './idioma';
 import { pideCalma } from './quieto';
 import { REGLAS } from './reglas';
+import { agregarPropia } from './logic/mazo';
 import { C, COREANA, F } from './tema';
 
 export function T({ children, style, ...r }: { children: ReactNode; style?: StyleProp<TextStyle>; accessibilityRole?: 'header'; testID?: string; numberOfLines?: number }) {
@@ -129,12 +130,33 @@ export function useAtras(activo: boolean, fn: () => void) {
 }
 const mismas = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 /** Lo que casi nadie cambia queda guardado; a la vista solo las palabras fáciles. */
-export function Opciones({ elegidas, normales, onCambio, children }: { elegidas: string[]; normales: string[]; onCambio: (x: string[]) => void; children: ReactNode }) {
+export function Opciones({ elegidas, normales, onCambio, propias, onPropias, children }: { propias: string[]; onPropias: (x: string[]) => void; elegidas: string[]; normales: string[]; onCambio: (x: string[]) => void; children: ReactNode }) {
   const [ver, setVer] = useState(false), faciles = mismas(FACILES, elegidas);
-  if (ver) return <>{children}</>;
-  return <View style={[e.filas, { marginTop: 18 }]}>
-    <Ficha testID="faciles" texto={tr('Palabras fáciles')} activa={faciles} onPress={() => onCambio(faciles ? normales : FACILES)} />
-    <Ficha testID="opciones" texto={tr('Más opciones')} activa={false} onPress={() => setVer(true)} />
+  const [nuestras, setNuestras] = useState(false);
+  return <><View style={[e.filas, { marginTop: 18 }]}>
+    <Ficha testID="nuestras" texto={propias.length ? tr('Palabras nuestras: {n}', { n: propias.length }) : tr('Palabras nuestras')} activa={propias.length > 0} onPress={() => setNuestras(!nuestras)} />
+    {ver ? null : <><Ficha testID="faciles" texto={tr('Palabras fáciles')} activa={faciles} onPress={() => onCambio(faciles ? normales : FACILES)} />
+    <Ficha testID="opciones" texto={tr('Más opciones')} activa={false} onPress={() => setVer(true)} /></>}
+  </View>
+    {nuestras ? <Propias xs={propias} onCambio={onPropias} /> : null}
+    {ver ? children : null}
+  </>;
+}
+
+/** Nombres de la familia, apodos, lo que solo este grupo entiende. */
+function Propias({ xs, onCambio }: { xs: string[]; onCambio: (x: string[]) => void }) {
+  const [texto, setTexto] = useState('');
+  const agregar = () => { onCambio(agregarPropia(xs, texto)); setTexto(''); };
+  return <View testID="propias" style={{ marginTop: 14, gap: 10 }}>
+    <T style={{ color: C.blanco }}>{tr('Nombres, apodos, lo que solo ustedes entienden.')}</T>
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      <TextInput testID="propia" accessibilityLabel={tr('Palabra nueva')} placeholder={tr('Palabra nueva')} placeholderTextColor={C.cafe} value={texto} onChangeText={setTexto} maxLength={24} autoCorrect={false} returnKeyType="done" submitBehavior="submit" onSubmitEditing={agregar} maxFontSizeMultiplier={1.3}
+        style={{ flex: 1, minWidth: 0, minHeight: 48, borderRadius: 8, backgroundColor: C.crema, paddingHorizontal: 14, fontFamily: letraPara(texto || tr('Palabra nueva'), F.medio), fontSize: 19, color: C.tinta }} />
+      <Pressable accessibilityRole="button" accessibilityLabel={tr('Agregar')} testID="agregar-propia" onPress={agregar} style={{ minHeight: 48, borderRadius: 8, paddingHorizontal: 16, justifyContent: 'center', backgroundColor: C.sol }}><T style={{ fontFamily: F.fuerte }}>{tr('Agregar')}</T></Pressable>
+    </View>
+    {xs.length ? <><View style={e.filas}>{xs.map((x) => <Pressable key={x} testID="palabra-propia" accessibilityRole="button" accessibilityLabel={tr('Quitar a {n}', { n: x })} onPress={() => onCambio(xs.filter((y) => y !== x))} style={[e.ficha, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
+      <T style={{ fontFamily: F.medio, fontSize: 17, color: C.blanco }}>{x}</T><T style={{ fontSize: 20, lineHeight: 24, color: C.sol }}>×</T></Pressable>)}</View>
+      <T style={{ color: C.crema }}>{tr('Tocá una palabra para quitarla.')}</T></> : null}
   </View>;
 }
 

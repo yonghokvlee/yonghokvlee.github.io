@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { barajar, marcar, sacar } from '../src/logic/mazo.ts';
+import { agregarPropia, barajar, intercalar, marcar, MAX_PROPIAS, sacar, tocaPropia } from '../src/logic/mazo.ts';
 import { conRisa, delDia, numeroDe, POR_DIA, rescatable, seguirRacha, semanaDe, cuadros } from '../src/logic/reto.ts';
 import { CALCOMANIAS, ganadas, proxima } from '../src/logic/calcomanias.ts';
 import { EVENTOS, ganadores, META, repartir, puntos, maxImpostores, sortearEvento } from '../src/logic/impostor.ts';
 import { inclinar } from '../src/logic/frente.ts';
 import { armar, titulo } from '../src/logic/trivia.ts';
+import { PRIMERAS } from '../src/data/triviaFacil.ts';
 import { PREGUNTAS } from '../src/data/trivia.ts';
 import { PREGUNTAS_EN } from '../src/data/triviaEn.ts';
 import { GLOSAS_EN } from '../src/data/palabrasEn.ts';
@@ -354,4 +355,34 @@ test('la cadena aguanta dos bultos sin vaciar nada y se corta al tercero', () =>
   v = paso(paso(v, 0, 3), 2, 5); assert.deepEqual([v.combo, v.sin], [1, 2]);
   assert.equal(paso(v, 4, 7).combo, 0);
   const viejo = JSON.parse(JSON.stringify(v)); delete viejo.sin; assert.equal(leerViaje(JSON.stringify(viejo))?.sin, 0, 'un viaje guardado antes de este cambio se tiene que poder seguir');
+});
+
+test('Palabras nuestras: sin repetir, con tope y sin que tapen a las demás', () => {
+  assert.deepEqual(agregarPropia(['Tía Mary'], '  tía  mary '), ['Tía Mary']); assert.deepEqual(agregarPropia([], '   '), []);
+  assert.deepEqual(agregarPropia(['a'], ' 할머니  집 '), ['a', '할머니 집']);
+  assert.equal(agregarPropia(Array.from({ length: MAX_PROPIAS }, (_, i) => `p${i}`), 'otra').length, MAX_PROPIAS);
+  assert.deepEqual(intercalar(['x', 'y'], ['a', 'y', 'b', 'c']), ['x', 'a', 'y', 'b', 'c']);
+  const rng = semilla(5), veces = (n: number) => Array.from({ length: 4000 }, () => tocaPropia(n, rng)).filter(Boolean).length / 4000;
+  assert.equal(veces(0), 0); assert.ok(Math.abs(veces(2) - 0.2) < 0.03); assert.ok(Math.abs(veces(30) - 0.5) < 0.03);
+});
+
+test('Preguntas fáciles: tres idiomas, dos opciones, primero las primeras y nunca en el reto', () => {
+  const normales = new Set(PREGUNTAS.map((p) => p.q));
+  for (const i of ['es', 'en', 'ko'] as const) {
+    ponerIdioma(i); assert.equal(new Set(PRIMERAS.map((p) => p[i][0])).size, PRIMERAS.length);
+    for (const p of PRIMERAS) {
+      const e = pregunta(p.es[0]), t = armar(e, semilla(3), true);
+      assert.deepEqual([e.q, e.ok, e.no[0], e.x], p[i]); assert.notEqual(e.ok, e.no[0]); assert.ok(!normales.has(p.es[0]));
+      assert.equal(t.opciones.length, 2); assert.equal(t.opciones[t.correcta], e.ok);
+      if (i === 'ko') for (const s of p.ko) assert.ok(/[가-힣]/.test(s), s);
+    }
+    for (let k = 0; k < 400; k++) {
+      const v = armarViaje(PREGUNTAS.slice(k % 200, (k % 200) + 3).map((p) => p.q), CON_GLOSA.slice(k % 40, (k % 40) + 6), semilla(k), k % 22, true);
+      assert.equal(v.length, 8); for (const p of v) if ('t' in p) { assert.equal(new Set(p.t.opciones).size, p.t.opciones.length); assert.ok(p.t.correcta < p.t.opciones.length); }
+    }
+  }
+  ponerIdioma('es');
+  let vistas: string[] = []; const fijas = new Set(PRIMERAS.map((p) => p.es[0]));
+  for (let v = 0; v < 12; v++) { const q = preguntasDe(Math.floor(v / 3), v % 3, new Set(), vistas, true); assert.equal(new Set(q).size, 3); assert.equal(q.filter((x) => fijas.has(x)).length, 2); vistas = [...vistas, ...q]; }
+  assert.ok(!preguntasDe(5, 0, new Set(), vistas, true).some((x) => fijas.has(x))); assert.ok(!preguntasDe(0, 0, new Set(), []).some((x) => fijas.has(x)));
 });

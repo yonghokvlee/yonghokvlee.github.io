@@ -249,4 +249,12 @@ export const EN: Record<string, string> = {
   'Hacé 7 rompecabezas del día': 'Finish 7 daily puzzles',
   '{n} puntos': '{n} points', '3 minutos': '3 minutes',
   'Ya no cabe nada. Te cambio los bultos, pero solo una vez.': 'No room left. I’ll swap your bundles, but just this once.', '¡Cambialos!': 'Swap them!',
+  'Palabras nuestras': 'Our own words',
+  'Palabras nuestras: {n}': 'Our own words: {n}',
+  'Nombres, apodos, lo que solo ustedes entienden.': 'Names, nicknames, inside jokes.',
+  'Palabra nueva': 'New word',
+  'Agregar': 'Add',
+  'Tocá una palabra para quitarla.': 'Tap a word to remove it.',
+  'Preguntas fáciles': 'Easy questions',
+  '10 preguntas sin reloj': '10 questions, no timer',
 };

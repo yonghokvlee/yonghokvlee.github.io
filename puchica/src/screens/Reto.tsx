@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Platform, Share, View } from 'react-native';
 import { Chepe } from '../Chepe';
 import { PREGUNTAS } from '../data/trivia';
-import type { Cambiar, Datos } from '../guardado';
+import { esFacil, type Cambiar, type Datos } from '../guardado';
 import { conRisa, conSemilla, cuadros, numeroDe, POR_DIA } from '../logic/reto';
 import { armar } from '../logic/trivia';
 import { Avance } from '../Avance';
@@ -20,13 +20,13 @@ export function Reto({ datos, cambiar, salir, terminada, festejar, ir }: { ir: (
   const [hoy] = useState(() => numeroDe(new Date()));
   const turnos = useMemo(() => {
     const r = conSemilla(hoy * 31 + 5);
-    return conRisa(PREGUNTAS, hoy).map((q) => armar(pregunta(q), r));
+    return conRisa(PREGUNTAS, hoy).map((q) => armar(pregunta(q), r, esFacil(datos)));
   }, [hoy]);
   const [aviso, setAviso] = useState('');
   // Cada respuesta se guarda: si salís a medias, seguís donde ibas y nadie repite el intento.
   const res = datos.retoDia === hoy ? datos.retoRes : '';
 
-  if (res.length < POR_DIA) return <Pregunta key={res.length} n={res.length} total={POR_DIA} t={turnos[res.length]} salir={salir} seguir={(ok) => {
+  if (res.length < POR_DIA) return <Pregunta key={res.length} n={res.length} total={POR_DIA} sinReloj={esFacil(datos)} t={turnos[res.length]} salir={salir} seguir={(ok) => {
     const r = res + (ok ? '1' : '0');
     if (r.length < POR_DIA) return cambiar({ retoDia: hoy, retoRes: r });
     cambiar({ retoDia: hoy, retoRes: r, retos: datos.retos + 1, vistasTrivia: marcar(datos.vistasTrivia, conRisa(PREGUNTAS, hoy)) });
