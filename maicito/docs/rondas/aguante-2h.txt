@@ -1,0 +1,5 @@
+Aguante: 4 min de reloj, 4 teléfonos a la vez
+lotería normal: 0 partidas, 0 cantos, no oídos 0 [], estorbos 4, avisos de sonido 0, atorado 0, errores 0 , memoria undefined → undefined MB
+lotería rápida: 1 partidas, 54 cantos, no oídos 0 [], estorbos 4, avisos de sonido 0, atorado 0, errores 1 Cannot close a closed AudioContext., memoria 10.0 → 10.0 MB
+bingo 75 rápido: 0 partidas, 0 cantos, no oídos 0 [], estorbos 4, avisos de sonido 0, atorado 0, errores 0 , memoria undefined → undefined MB
+bingo 90 normal: 0 partidas, 0 cantos, no oídos 0 [], estorbos 4, avisos de sonido 0, atorado 0, errores 0 , memoria undefined → undefined MB

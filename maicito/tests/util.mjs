@@ -14,9 +14,12 @@ export const oido = () => {
     const t = performance.now(), dt = t - ult; ult = t; let suena = false;
     for (const [c, a] of oidos) { if (c.state !== "running") continue; if (c.__t === c.currentTime) continue; c.__t = c.currentTime; a.getFloatTimeDomainData(b); let s = 0; for (const x of b) s += x * x; if (Math.sqrt(s / b.length) > .012) suena = true; }
     const m = window.maicito; if (!m) return;
-    const ya = m.vista === "canto" ? (m.K.i >= 0 ? "c" + m.K.mazo[0] + "." + m.K.i : null) : m.vista === "mano" && m.F ? "f" + m.F.k + "." + m.F.carton[0] + "." + m.F.i : null;
-    if (ya !== dice) { dice = ya; if (ya && !ya.endsWith("-1")) __oido.cartas.push({ id: ya, ms: 0, t }); }
-    const u = __oido.cartas.at(-1); if (u && m.F?.fase === "fin" && m.F.manos.at(-1) && u.id === ya) u.gano = true; if (u && m.vista === "canto" && document.querySelector(".velo .rev") && u.id === ya) u.gano = true; else if (u && m.vista === "canto" && m.K.estado === "cantando" && u.id === ya) u.gano = false; // la cortó la propia persona al gritar lotería
+    const ya = m.vista === "canto" ? (m.K.i >= 0 ? "c" + m.K.mazo[0] + "." + m.K.i : null) : m.vista === "mano" && m.F?.fase === "va" ? "f" + m.F.k + "." + m.F.carton[0] + "." + m.F.i : null;
+    if (ya && ya !== dice) { dice = ya; if (!ya.endsWith("-1")) __oido.cartas.push({ id: ya, ms: 0, t }); }
+    const u = __oido.cartas.at(-1);
+    // Si la propia persona gritó lotería a media carta, esa carta la cortó ella: no es falla del sonido.
+    if (u && m.vista === "mano" && m.F?.fase === "fin" && m.F.manos.at(-1)) u.gano = true;
+    if (u && m.vista === "canto") u.gano = !!document.querySelector(".velo") || m.K.estado === "fin";
     if (suena && ya && u?.id === ya) u.ms += dt;
   }, 40);
   // salir de la app y volver, sin cerrar el navegador

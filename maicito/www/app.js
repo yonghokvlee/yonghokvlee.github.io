@@ -88,7 +88,8 @@ function vistas() { hoja(`<h2>${T.salieron(K.i + 1)}</h2><div class="rev">${[...
 const mandos = () => { const va = K.estado === "cantando", fin = K.estado === "fin"; const amano = K.ritmo === "mano"; return `${(va && !amano) || fin ? "" : ajusteVoz()}${fin ? "" : `<div class="fila"><button class="btn b2" data-a="repetir">${I.repite}${T.repetir}</button>${va && amano ? `<button class="btn" data-a="sigue"${K.oida ? "" : " disabled"}>${I.salta}${T.sigue}</button>` : `<button class="btn b2" data-a="${va ? "pausa" : "empezar"}">${va ? I.pausa + T.pausa : I.sigue + T.seguir}</button>`}</div>`}<button class="btn rojo" data-a="loteria">${esLoteria() ? T.loteria : T.gritaBingo}</button>`; };
 
 /* Revisar el cartón ganador */
-function hoja(html) { quitarHoja(); const v = document.createElement("div"); v.className = "velo"; v.innerHTML = `<div class="hoja" role="dialog" aria-modal="true">${html}</div>`; document.body.append(v); v.querySelector("h2")?.setAttribute("tabindex", "-1"); v.querySelector("h2")?.focus({ preventScroll: true }); }
+let firme = 0; // hasta cuándo ignorar toques: si un vecino gana justo cuando uno toca, ese toque no debe saltarse el resultado
+function hoja(html, espera = 0) { quitarHoja(); firme = performance.now() + espera; const v = document.createElement("div"); v.className = "velo"; v.innerHTML = `<div class="hoja" role="dialog" aria-modal="true">${html}</div>`; document.body.append(v); v.querySelector("h2")?.setAttribute("tabindex", "-1"); v.querySelector("h2")?.focus({ preventScroll: true }); }
 const quitarHoja = () => document.querySelector(".velo")?.remove();
 function revisar() {
   K.pausar(); const salio = new Set(K.cantadas), lot = esLoteria(), b75 = K.juego === "b75";
@@ -171,7 +172,7 @@ function acaba(g) {
   const habla = g && !yo ? g : [...F.m.vecinos].sort((a, b) => J.falta(F.m.mano, a.puestas).n - J.falta(F.m.mano, b.puestas).n)[0]; // si gana usted, contesta el que iba más cerca
   V.efecto(yo ? "gana" : "pierde"); if (yo) { V.decir(["loteria"]); lluvia(); }
   if (F.k === 3) cobrar();
-  hoja(`<h2>${yo ? T.ganoUd : g ? T.ganoOtro(T.nombres[g.id]) : T.finFeria(0)}</h2>${yo || !falta ? "" : `<p>${T.faltaban(falta)}</p>`}${platica(habla, g && !yo ? 1 : 2)}<div class="granos">${[0, 1, 2].map(i => `<i class="maiz${F.manos[i] ? "" : " no"}"></i>`).join("")}</div><button class="btn" data-a="${F.k < 3 ? "sigMano" : "premio"}">${F.k < 3 ? T.siguiente : T.verPremio}</button>`);
+  hoja(`<h2>${yo ? T.ganoUd : g ? T.ganoOtro(T.nombres[g.id]) : T.finFeria(0)}</h2>${yo || !falta ? "" : `<p>${T.faltaban(falta)}</p>`}${platica(habla, g && !yo ? 1 : 2)}<div class="granos">${[0, 1, 2].map(i => `<i class="maiz${F.manos[i] ? "" : " no"}"></i>`).join("")}</div><button class="btn" data-a="${F.k < 3 ? "sigMano" : "premio"}">${F.k < 3 ? T.siguiente : T.verPremio}</button>`, 500);
 }
 function cobrar() { // se guarda antes de mostrar: si la app se cierra aquí, no se pierde nada
   const h = hoy(); F.gano = F.manos.filter(Boolean).length; F.nuevas = J.premio(S.album, F.deHoy ? 1 + F.gano : 1, F.rnd); for (const n of F.nuevas) S.album[n] = (S.album[n] || 0) + 1;
@@ -249,7 +250,7 @@ const A = {
   idioma: e => { idioma(e.dataset.v); guardar(); inicio(); }, borrar: () => hoja(`<h2>${T.seguro}</h2><div class="fila"><button class="btn b2" data-a="siBorrar">${T.si}</button><button class="btn" data-a="cerrarHoja">${T.no}</button></div>`),
   siBorrar: () => { for (const k of Object.keys(S)) if (k !== "idioma") delete S[k]; Object.assign(S, { album: {}, racha: 0, puntos: {}, canto: null }); guardar(); quitarHoja(); inicio(); },
 };
-addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b?.dataset.a) A[b.dataset.a]?.(b); else if (e.target.classList.contains("velo") && document.querySelector('.velo [data-a="cerrarHoja"]')) quitarHoja(); });
+addEventListener("click", e => { if (performance.now() < firme && e.target.closest(".velo")) return; const b = e.target.closest("[data-a]"); if (b?.dataset.a) A[b.dataset.a]?.(b); else if (e.target.classList.contains("velo") && document.querySelector('.velo [data-a="cerrarHoja"]')) quitarHoja(); });
 addEventListener("submit", e => { e.preventDefault(); if (e.target.dataset.f === "punto") punto(e.target.elements.n.value); });
 N.botonAtras(() => {
   if (document.querySelector(".velo")) { const x = document.querySelector('.velo [data-a="noDejar"], .velo [data-a="falsa"], .velo [data-a="cerrarHoja"]'); x?.click(); return true; }
