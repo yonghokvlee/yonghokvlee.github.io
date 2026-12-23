@@ -75,7 +75,7 @@ const fin = Date.now() + minutos * 6e4, t0 = Date.now(), tot = { rondas: 0, sesi
 do {
   const cola = [...PERSONAS], out = []; await Promise.all([1, 2, 3].map(async () => { while (cola.length) out.push(await sesion(cola.shift())); }));
   if (tot.rondas % 20 === 19) { await nav.close().catch(() => {}); nav = await abrirNav(); }
-  tot.rondas++; tot.sesiones += out.length; ult = out; for (const r of out) { tot.uso += r.total; for (const f of r.fallos) { const k = `${r.nombre}: ${f}`; tot.fallos[k] = (tot.fallos[k] || 0) + 1; } }
+  tot.rondas++; tot.sesiones += out.length; ult = out; for (const r of out) { tot.uso += r.total; for (const f of r.fallos) { const k = `${r.nombre}: ${f}`; if (!tot.fallos[k]) console.log('NUEVO', k); tot.fallos[k] = (tot.fallos[k] || 0) + 1; } }
   const med = k => { const a = out.map(r => r[k]).filter(x => x).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
   console.log(JSON.stringify({ ronda: tot.rondas, min: +((Date.now() - t0) / 6e4).toFixed(1), sinFallo: out.filter(r => !r.fallos.length).length, de: out.length, ahaMediana: +med('aha').toFixed(1), ahaPeor: +Math.max(...out.map(r => r.aha || 0)).toFixed(1), listaMediana: +med('total').toFixed(1), toques: med('toques'), usoHoras: +(tot.uso / 3600).toFixed(2) }));
 } while (Date.now() < fin);
