@@ -1,6 +1,6 @@
 // Cada persona usa la app de verdad en Chromium: primer documento, cobro y segundo documento otro día.
 // Uso: node scripts/simular.mjs [semilla] [carpeta]. Los segundos son un modelo (toques, letras y lectura), no gente real.
-import { chromium, abrir, srv, U } from '../tests/base.mjs'; import { PERSONAS } from './personas.mjs'; import { OFICIOS, HOJA } from '../www/js/textos.js'; import { plata, leeMonto, MONEDAS } from '../www/js/core.js';
+import { chromium, abrir, srv, U } from '../tests/base.mjs'; import { PERSONAS } from './personas.mjs'; import { OFICIOS, HOJA, impuesto, plazo } from '../www/js/textos.js'; import { plata, leeMonto, MONEDAS } from '../www/js/core.js';
 import { revisarPdf, pintar, compararTinta } from '../tests/pdf.mjs'; import fs from 'fs';
 const seed0 = +process.argv[2] || 1, sal = process.argv[3] || '/tmp/sim'; fs.mkdirSync(sal, { recursive: true });
 const PNG = fs.readFileSync(new URL('../www/icono-192.png', import.meta.url));
@@ -39,6 +39,7 @@ async function una(P, i) {
     const sub = await renglones(P.muchos ? ent(12, 34) : ent(1, 5), !vez); let desc = 0;
     if (P.desc && !vez) { await toca('[data-a=cond][data-i=desc]'); await toca(`[data-a=descp][data-i="${P.desc}"]`); desc = Math.round(sub * P.desc / 100); await p.waitForTimeout(50); }
     if (!vez && az(1) < .6) { await toca('[data-a=cond][data-i=ent]'); await toca('[data-a=ponc][data-i="8d"]'); await p.waitForTimeout(50); }
+    if (!vez && az(1) < .4) { const si = az(1) < .5; await toca('[data-a=cond][data-i=imp]'); await toca(`[data-a=ponc][data-i="${si ? '1i' : '0i'}"]`); espera.push(impuesto(mon, P.hoja || l), plazo({ n: +si, u: 'i' }, P.hoja || l).split(' ')[0]); await p.waitForTimeout(50); }
     if (P.largo && !vez) await escribe('[data-d=nota]', EXTRA.slice(2).repeat(3));
     if (!vez && az(1) < .3) { await p.fill('[data-f]', '2026-12-20'); toques += 2; seg += 2 * TT; espera.push({ es: '20 de diciembre', en: 'December 20', ko: '12월 20일' }[P.hoja || l]); }
     if (P.fotos && !vez) for (let k = 0; k < P.fotos; k++) { const [f] = await Promise.all([p.waitForEvent('filechooser'), toca('[data-a=foto1]')]); await f.setFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG }); await p.waitForFunction(n => document.querySelectorAll('.fotos img').length === n, k + 1, { timeout: 4000 }); seg += 6; }

@@ -1,7 +1,7 @@
 // Dibuja la hoja. acomodar() decide dónde va cada cosa y devuelve páginas con trazos simples;
 // lienzo() las pinta en pantalla y pdf() las escribe en el archivo. Por eso lo que se ve es lo que llega.
 import { plata, cant, importe, totales, letras } from './core.js';
-import { HOJA, plazo, fecha } from './textos.js';
+import { HOJA, plazo, impuesto, fecha } from './textos.js';
 import { COBERTURA } from './cobertura.js';
 export const TINTAS = { negro: '#15171C', azul: '#1B3C8C', verde: '#1D5740', vino: '#7B1E33', cobre: '#8F4A1E' };
 const GRIS = '#5E646C', RAYA = '#C9CDD2', TX = '#15171C';
@@ -90,7 +90,7 @@ export function acomodar(d, neg, papel = 'carta') {
       par.forEach((f, k) => p.push({ t: 'i', x: M + k * (af + 14), y, w: f.w, h: f.h, src: f.src })); y += hh + 14;
     }
     function cierre(solo) {
-      const c = d.c || {}, cs = [[L.ant, c.ant && T.total ? L.antx(c.ant, $(T.anticipo)) : ''], [L.ent, plazo(c.ent, d.idioma)], [L.val, plazo(c.val, d.idioma)], [L.gar, plazo(c.gar, d.idioma)]].filter(a => a[1]);
+      const c = d.c || {}, cs = [[L.ant, c.ant && T.total ? L.antx(c.ant, $(T.anticipo)) : ''], [L.ent, plazo(c.ent, d.idioma)], [L.val, plazo(c.val, d.idioma)], [L.gar, plazo(c.gar, d.idioma)], [impuesto(d.mon, d.idioma), plazo(c.imp, d.idioma)]].filter(a => a[1]);
       const wcol = (X - M) / Math.max(2, cs.length), ct = cs.map(a => partir(a[1], 'S', 10, wcol - 14)), hc = cs.length ? 16 + Math.max(...ct.map(a => a.length)) * 13.5 + 24 : 0;
       const nt = d.nota?.trim() ? partir(d.nota.trim(), 'R', 10, (X - M) * 0.72) : [], ct2 = neg.cuenta?.trim() ? partir(neg.cuenta.trim(), 'S', 10, (X - M) * 0.72) : [], hf = neg.firma || d.acepta ? 78 : 0;
       if (solo) return 68 + (T.desc ? 32 : 0) + hc + (nt.length ? nt.length * 14 + 18 : 0) + (ct2.length ? ct2.length * 14 + 30 : 0) + hf;
