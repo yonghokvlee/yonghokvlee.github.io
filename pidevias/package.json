@@ -1,0 +1,43 @@
+{
+  "name": "pidevias",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "typecheck": "tsc --noEmit",
+    "build:web": "expo export -p web --output-dir dist",
+    "banco": "node --no-warnings scripts/banco.mjs",
+    "horapico": "node --no-warnings scripts/horapico.mjs",
+    "recorrer": "node --no-warnings scripts/recorrer.mjs",
+    "simular": "node --no-warnings scripts/simular.mjs"
+  },
+  "dependencies": {
+    "@expo-google-fonts/overpass": "^0.4.1",
+    "@expo/metro-runtime": "~58.0.19",
+    "@react-native-async-storage/async-storage": "^2.2.0",
+    "expo": "~58.1.5",
+    "expo-asset": "~58.0",
+    "expo-audio": "~58.0",
+    "expo-font": "~58.0.12",
+    "expo-haptics": "~58.0.8",
+    "expo-notifications": "~58.1.12",
+    "expo-splash-screen": "~58.0.16",
+    "expo-status-bar": "~58.0.6",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-native": "^0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-svg": "^15.16.0",
+    "react-native-web": "^0.21.4",
+    "ts-fsrs": "^5.4.2"
+  },
+  "devDependencies": {
+    "@mapbox/maki": "^8.2.0",
+    "@rapideditor/temaki": "^5.9.0",
+    "@tabler/icons": "^3.36.0",
+    "@types/react": "^19.3.4",
+    "sharp": "^0.35.6",
+    "typescript": "~5.9"
+  }
+}

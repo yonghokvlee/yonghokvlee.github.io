@@ -1,0 +1,22 @@
+import { ScrollView, Switch, View } from 'react-native';
+import { HAY_AVISOS, pedirAvisos } from '../avisos';
+import type { Idioma, Licencia } from '../data/tipos.ts';
+import type { Estado } from '../guardado.ts';
+import { C } from '../tema.ts';
+import { FUENTES, tx } from '../textos.ts';
+import { Barra, Elige, Fila, Tx } from '../ui/Base.tsx';
+export function Ajustes({ e, cambiar, alSalir }: { e: Estado; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void }) {
+  const i = e.idioma, t = (k: Parameters<typeof tx>[1]) => tx(i, k);
+  const Llave = ({ v, alCambiar, id }: { v: boolean; alCambiar: (v: boolean) => void; id: string }) => <Switch testID={id} value={v} onValueChange={alCambiar} trackColor={{ true: C.verde, false: '#C2CBC5' }} thumbColor="#fff" {...({ activeThumbColor: '#fff' } as object)} />;
+  return (
+    <View style={{ flex: 1, backgroundColor: '#fff' }}><Barra t={t('ajustes')} alSalir={alSalir} />
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
+        <Tx t={17} p="m" style={{ marginTop: 4, marginBottom: 9 }}>{t('idioma')}</Tx><Elige<Idioma> id="idioma" v={i} ops={[['es', 'Español'], ['en', 'English'], ['ko', '한국어']]} alElegir={(idioma) => cambiar((x) => ({ ...x, idioma }))} />
+        <Tx t={14.5} c={C.gris} style={{ marginTop: 7 }}>{t('traduc')}</Tx>
+        <Tx t={17} p="m" style={{ marginTop: 22, marginBottom: 9 }}>{t('licencia')}</Tx><Elige<Licencia> id="lic" v={e.lic} ops={[['C', t('licC')], ['M', t('licM')], ['B', t('licB')]]} alElegir={(lic) => cambiar((x) => ({ ...x, lic, eligioLic: true }))} />
+        <View style={{ marginTop: 14 }}><Fila t={t('sonido')} der={<Llave id="sonido" v={e.sonido} alCambiar={(sonido) => cambiar((x) => ({ ...x, sonido }))} />} />
+          {HAY_AVISOS && <Fila t={t('avisos')} sub={t('avisosSub')} der={<Llave id="avisos" v={e.avisos} alCambiar={async (v) => { const si = v && (await pedirAvisos()); cambiar((x) => ({ ...x, avisos: si })); }} />} />}</View>
+        <Tx t={20} p="g" style={{ marginTop: 26, marginBottom: 8 }}>{t('fuentes')}</Tx>{FUENTES[i].map((p) => <Tx key={p} t={15} c={C.gris} style={{ marginBottom: 11 }}>{p}</Tx>)}
+      </ScrollView></View>
+  );
+}

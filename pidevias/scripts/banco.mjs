@@ -1,0 +1,23 @@
+// Revisa el banco de preguntas y los textos. Uso: npm run banco
+import { readFileSync } from 'node:fs';
+import { P1 } from '../src/data/preguntas1.ts';
+import { P2 } from '../src/data/preguntas2.ts';
+import { CALLES, CRUCES, VELOS } from '../src/data/cruces.ts';
+import { SENALES } from '../src/data/senales.ts';
+import { MULTAS } from '../src/data/multas.ts';
+import { TELEFONOS } from '../src/textos.ts';
+import { ITEMS, PRIMERA } from '../src/motor.ts';
+const malo = [], L = ['es', 'en', 'ko'], P = [...P1, ...P2], dibujos = readFileSync('src/ui/Senal.tsx', 'utf8'), ids = ITEMS.map((i) => i.id);
+const no = (c, m) => { if (c) malo.push(m); };
+no(new Set(ids).size !== ids.length, 'ids repetidos'); PRIMERA.forEach((x) => no(!ids.includes(x), `primera: ${x}`));
+for (const i of ITEMS) no(!/^[RLM]\d+$/.test(i.a), `${i.id}: fuente ${i.a}`);
+for (const p of P) for (const l of L) { const [q, o, x] = p[l]; no(!q || !x, `${p.id} ${l}: vacío`); no(o.length !== 3 || new Set(o).size !== 3, `${p.id} ${l}: opciones`); no(q.length > 130, `${p.id} ${l}: pregunta larga (${q.length})`); no(l !== 'ko' && /[\uac00-\ud7a3]/.test(q + o + x), `${p.id} ${l}: coreano donde no va`); }
+for (const c of CRUCES) { const v = c.escena.autos.map((a) => a.id).sort().join(); no([...c.orden].sort().join() !== v, `${c.id}: orden ${c.orden} no usa todos (${v})`); for (const l of L) no(!c[l][0] || !c[l][1], `${c.id} ${l}`); }
+for (const v of VELOS) no(v.r % 10 || v.r < 20 || v.r > 110, `${v.id}: ${v.r}`);
+for (const k of CALLES) no(k.lugares.filter((x) => x === 'libre').length !== 1 || k.lugares.length !== 3, `${k.id}: lugares`);
+for (const s of SENALES) { no(!new RegExp(`\\b${s.id}: \\(\\) =>`).test(dibujos), `señal sin dibujo: ${s.id}`); (s.parecida ?? []).forEach((x) => no(!SENALES.some((y) => y.id === x) || x === s.id, `${s.id}: parecida ${x}`)); }
+for (const m of MULTAS) { const nivel = { 100: 'R180', 200: 'R181', 300: 'R182', 400: 'R183', 500: 'R184' }[m.q]; no(nivel && nivel !== m.a, `multa ${m.es}: Q${m.q} no es ${m.a}`); }
+no(new Set(TELEFONOS.map((t) => t[1])).size !== TELEFONOS.length, 'teléfonos repetidos');
+// Si la correcta fuera siempre la más larga, se podría adivinar sin leer.
+for (const l of L) { const larga = P.filter((p) => { const n = p[l][1].map((x) => x.length); return n[0] > n[1] && n[0] > n[2]; }).length / P.length; console.log(`${l}: la correcta es la más larga en ${Math.round(larga * 100)}% (al azar sería 33%)`); no(larga > 0.5, `${l}: la correcta se nota por larga`); }
+console.log(`${ITEMS.length} preguntas, ${SENALES.length} señales, ${MULTAS.length} multas`); malo.forEach((m) => console.log('MAL', m)); process.exit(malo.length ? 1 : 0);
