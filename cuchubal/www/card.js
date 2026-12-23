@@ -1,5 +1,5 @@
 // La imagen para el grupo de WhatsApp.
-import { payers, paidList, pendingList, receiver, turnDate, pot, money, finished, streak } from "./logic.js";
+import { payers, paidList, pendingList, receiver, turnDate, pot, money, finished, streak, recap } from "./logic.js";
 const PAPEL = { bg: "#FFFFFF", ink: "#221A1D", soft: "#75686C", line: "#E3DADD", grana: "#7A1730", off: "#E9E1E4" };
 const GRANA = { bg: "#7A1730", ink: "#FFFFFF", soft: "#E3C3CB", line: "#934058", grana: "#FFFFFF", off: "#934058" };
 /** Lo que el grupo ya logró, para la imagen y el mensaje. */
@@ -15,20 +15,25 @@ function wheel(c, x, y, r, n, p, k, w) {
   for (let i = 0; i < n; i++) { c.strokeStyle = i < p ? k.grana : k.off; c.beginPath(); c.arc(x, y, r, i * a - Math.PI / 2 + gap / 2, (i + 1) * a - Math.PI / 2 - gap / 2); c.stroke(); }
 }
 /** El nombre de quien recibe, lo más grande de la imagen. Si es largo, en dos líneas. */
-function who(c, name, x, col) {
-  c.fillStyle = col; const one = shrink(c, name, 480, 148, 84), w = name.split(/\s+/);
-  if (one === name || w.length < 2) return c.fillText(one === name ? one : shrink(c, name, 480, 84, 46), x, 535);
+function who(c, name, x, col, y = 535) {
+  c.textAlign = "center"; c.fillStyle = col; const one = shrink(c, name, 480, 148, 84), w = name.split(/\s+/);
+  if (one === name || w.length < 2) return c.fillText(one === name ? one : shrink(c, name, 480, 84, 46), x, y);
   const wide = i => { const a = [w.slice(0, i).join(" "), w.slice(i).join(" ")]; return [Math.max(...a.map(s => c.measureText(s).width)), a]; };
   const [, ab] = w.slice(1).map((_, i) => wide(i + 1)).sort((p, q) => p[0] - q[0])[0]; let z = 84; do c.font = `800 ${z}px ${F}`; while (Math.max(...ab.map(s => c.measureText(s).width)) > 490 && (z -= 3) > 46);
-  c.fillText(fit(c, ab[0], 490), x, 492); c.fillText(fit(c, ab[1], 490), x, 492 + z * .88);
+  c.fillText(fit(c, ab[0], 490), x, y - 43); c.fillText(fit(c, ab[1], 490), x, y - 43 + z * .88);
 }
 export function drawCard(cv, g, t, o = {}) {
-  const k = !o.start && (finished(g) || !pendingList(g).length) ? GRANA : PAPEL, c = cv.getContext("2d"); cv.width = W; cv.height = H;
+  const k = !o.start && (o.win !== undefined || finished(g) || !pendingList(g).length) ? GRANA : PAPEL, c = cv.getContext("2d"); cv.width = W; cv.height = H;
   const day = (i, x = { weekday: "short", day: "numeric", month: "short" }) => turnDate(g, i).toLocaleDateString(t.loc, x);
   const txt = (s, x, y, size, col, w = 500, max = W - 2 * P, al = "left") => { c.font = `${w} ${size}px ${F}`; c.fillStyle = col; c.textAlign = al; c.fillText(fit(c, s, max), x, y); c.textAlign = "left"; };
   c.fillStyle = k.bg; c.fillRect(0, 0, W, H); c.textBaseline = "alphabetic"; jaspe(c, 60, k.grana);
   const foot = () => txt(t.imgfoot, W - P, H - 62, 28, k.soft, 500, 500, "right");
-  if (finished(g)) { wheel(c, W / 2, 560, 300, g.members.length, g.members.length, k, 34); c.textAlign = "center"; c.fillStyle = k.ink; c.fillText(shrink(c, t.end, 470, 76, 40), W / 2, 580); txt(g.name, W / 2, 1000, 56, k.ink, 800, W - 2 * P, "center"); txt(t.endsub, W / 2, 1066, 42, k.soft, 500, W - 2 * P, "center"); foot(); return cv; }
+  if (o.win !== undefined) {
+    const n = g.members.length, i = o.win, X = W / 2; txt(g.name, P, 168, 46, k.ink, 800, 640); txt(t.turn(i + 1, n), W - P, 168, 38, k.soft, 500, 270, "right");
+    wheel(c, X, 600, 370, n, i + 1, k, 38); txt(t.hooray, X, 470, 54, k.soft, 500, 560, "center"); c.save(); c.translate(X, 635); c.scale(1.25, 1.25); who(c, g.members[i].name, 0, k.ink, 0); c.restore(); txt(money(pot(g)), X, 745, 72, k.ink, 500, 480, "center"); txt(day(i), X, 810, 42, k.soft, 500, 440, "center");
+    txt(t.got3(i + 1, n), P, 1130, 54, k.ink, 800); if (i + 1 < n) txt(`${t.imgnext}: ${g.members[i + 1].name}, ${day(i + 1)}`, P, 1196, 42, k.soft); foot(); return cv;
+  }
+  if (finished(g)) { const r = recap(g), n = r.people; wheel(c, W / 2, 500, 280, n, n, k, 34); c.textAlign = "center"; c.fillStyle = k.ink; c.fillText(shrink(c, t.end, 450, 76, 40), W / 2, 500); txt(`${day(0, { month: "short", year: "numeric" })} – ${day(n - 1, { month: "short", year: "numeric" })}`, W / 2, 562, 36, k.soft, 500, 430, "center"); txt(g.name, P, 910, 60, k.ink, 800); [t.rec1(n), t.rec2(money(r.total)), t.rec3(r.full, n)].forEach((s, q) => txt(s, P, 1000 + q * 66, 46, k.soft)); foot(); return cv; }
   if (o.start) {
     txt(g.name, P, 168, 42, k.soft); c.fillStyle = k.ink; c.fillText(shrink(c, t.imgstart, W - 2 * P, 92, 44), P, 262); txt(`${t.imgeach}: ${money(g.amount)} × ${payers(g, 0).length} = ${money(pot(g))}`, P, 326, 42, k.ink);
     const m = g.members, cols = m.length > 34 ? 3 : m.length > 12 ? 2 : 1, rows = Math.ceil(m.length / cols), rh = Math.min(82, 860 / rows), G = 36, cw = (W - 2 * P - G * (cols - 1)) / cols, fs = Math.min(44, rh * .62);

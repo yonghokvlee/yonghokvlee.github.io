@@ -38,3 +38,10 @@ test("anuncios: nunca la primera vez, con pausa y tope diario", () => {
   assert.equal(L.canInterstitial(a, t0 + 9e6), false); assert.ok(L.canInterstitial(a, t0 + L.DAY));
 });
 test("los tres idiomas tienen lo mismo", () => { const k = o => Object.keys(o).sort(); for (const l of ["en", "ko"]) { assert.deepEqual(k(LANGS[l]), k(LANGS.es)); assert.deepEqual(k(LANGS[l].msg), k(LANGS.es.msg)); } });
+test("su turno y recuerdo final", () => {
+  const g = mk({ selfPays: false, paid: { 0: { m1: 1, m2: 1 }, 1: { m0: 1 } } });
+  assert.deepEqual(L.saved(g, "m1"), { put: 500, all: 1000 }); assert.deepEqual(L.saved(g, "m0"), { put: 500, all: 1000 });
+  assert.deepEqual(L.recap(g), { people: 3, total: 3000, full: 1 });
+  const b = L.cleanBackup({ app: "cuchubal", groups: [{ ...mk(), name: "x", me: "m2", goal: "la refri" }, { ...mk(), name: "y", me: "nadie" }] });
+  assert.equal(b[0].me, "m2"); assert.equal(b[0].goal, "la refri"); assert.equal(b[1].me, undefined);
+});

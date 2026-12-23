@@ -42,6 +42,10 @@ export function account(g, id) {
 }
 /** Cambia de lugar dos turnos vecinos. Los que ya recibieron no se mueven. */
 export function swapTurn(g, i, d) { const j = i + d, m = g.members; if (Math.min(i, j) < g.round || Math.max(i, j) >= m.length) return false; [m[i], m[j]] = [m[j], m[i]]; return true; }
+/** Lo que lleva puesto una persona y lo que pondrá en toda la ronda. */
+export const saved = (g, id) => { let put = 0, all = 0; for (let r = 0; r < g.members.length; r++) if (payers(g, r).some(m => m.id === id)) { all += g.amount; if (g.paid[r]?.[id]) put += g.amount; } return { put, all }; };
+/** Cifras de la ronda completa, para el recuerdo final. */
+export const recap = g => ({ people: g.members.length, total: pot(g) * g.members.length, full: g.members.filter((_, r) => !pendingList(g, r).length).length });
 export function closeRound(g) { if (!finished(g)) g.round++; }
 export function reopenRound(g) { if (g.round > 0) g.round--; }
 
@@ -79,7 +83,7 @@ export function cleanBackup(x) {
     const members = g.members.map((m, i) => ({ id: "m" + i, name: String(m?.name || "").slice(0, 40) || "?", phone: String(m?.phone || "").replace(/\D/g, "") }));
     const idx = Object.fromEntries(g.members.map((m, i) => [m?.id, "m" + i])), paid = {};
     for (const [r, v] of Object.entries(g.paid || {})) if (/^\d+$/.test(r) && v && typeof v === "object") { paid[r] = {}; for (const id of Object.keys(v)) if (idx[id]) paid[r][idx[id]] = Number(v[id]) || 1; }
-    out.push({ id: newId(), name: String(g.name || "Cuchubal").slice(0, 40), amount: Number(g.amount), freq: g.freq, start: g.start, selfPays: !!g.selfPays, members, round: Math.max(0, Math.min(members.length, Math.floor(Number(g.round)) || 0)), paid });
+    out.push({ id: newId(), name: String(g.name || "Cuchubal").slice(0, 40), amount: Number(g.amount), freq: g.freq, start: g.start, selfPays: !!g.selfPays, members, round: Math.max(0, Math.min(members.length, Math.floor(Number(g.round)) || 0)), paid, ...(idx[g.me] ? { me: idx[g.me] } : {}), ...(g.goal ? { goal: String(g.goal).slice(0, 30) } : {}) });
   }
   return out;
 }

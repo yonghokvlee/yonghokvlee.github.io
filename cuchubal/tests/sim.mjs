@@ -1,7 +1,7 @@
 // Organizadores inventados que usan la app de verdad en un navegador, un cuchubal completo cada uno.
 // Uso: node tests/sim.mjs [minutos] [semilla] [salida.json] [parte/total]   (0 minutos = una vuelta con los 50)
 import { createRequire } from "module"; import http from "http"; import fs from "fs"; import path from "path"; import { fileURLToPath } from "url";
-import { AD, turnDate } from "../www/logic.js"; import { PERSONAS, GUSTOS } from "./personas.mjs"; import { partes, atractivo, adictivo, segundos, aha, estancia, lista } from "./puntaje.mjs";
+import { AD, turnDate } from "../www/logic.js"; import { PERSONAS, GUSTOS } from "./personas.mjs"; import { partes, atractivo, adictivo, segundos, aha, estancia, lista, RIQUEZA } from "./puntaje.mjs";
 let pw; try { pw = await import("playwright"); } catch { pw = createRequire("/")("playwright"); } const chromium = pw.chromium ?? pw.default.chromium;
 const W = path.resolve(process.env.WWW || path.join(path.dirname(fileURLToPath(import.meta.url)), "../www")), M = { js: "text/javascript", css: "text/css", html: "text/html", svg: "image/svg+xml", webmanifest: "application/json" };
 const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split("?")[0]); if (u === "/") u = "/index.html"; try { const b = fs.readFileSync(path.join(W, path.normalize(u))); r.setHeader("content-type", M[u.split(".").pop()] || "text/plain"); r.end(b); } catch { r.statusCode = 404; r.end(); } }); await new Promise(r => srv.listen(0, r));
@@ -10,8 +10,9 @@ const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s
 const N = ["Ana", "Luis", "Marta", "Don Beto", "Sofía", "Carlos", "Lupita", "Óscar", "María del Rosario Xicará de León", "Seño Tere", "José Ángel", "Wendy", "Byron", "Ixchel", "Kimberly", "O'Neil <b>", "이영호", "Chepe & Hijos", "Mynor", "Dulce"];
 const [part, parts] = (process.argv[5] || "0/1").split("/").map(Number), P = PERSONAS.filter((_, i) => i % parts === part);
 const br = await chromium.launch(process.env.CI ? { channel: "chrome" } : {}), res = [], fails = [];
+let SIN = false; // versiones viejas de la app, sin celebración: no esperar
 async function run(p, seed) {
-  const { who, n, freq, width, lang, self, visits, forget, cancel } = p, R = rng(seed), pick = a => a[Math.floor(R() * a.length)], bad = m => { fails.push({ who, seed, m }); };
+  const { who, n, freq, width, lang, self, visits, forget, cancel } = p, R = rng(seed), R2 = rng(seed ^ 7919), pick = a => a[Math.floor(R() * a.length)], bad = m => { fails.push({ who, seed, m }); };
   const ctx = await br.newContext({ viewport: { width, height: 740 }, locale: lang, timezoneId: "America/Guatemala", serviceWorkers: "block" }), pg = await ctx.newPage(); pg.setDefaultTimeout(5000);
   pg.on("pageerror", e => bad("error: " + e.message)); pg.on("console", m => m.type() === "error" && bad("consola: " + m.text()));
   let now = +new Date(2027, Math.floor(R() * 12), 1 + Math.floor(R() * 28), 9), taps = 0, first = 0, ads = 0, shares = 0, days = new Set(), perVisit = [];
@@ -34,6 +35,7 @@ async function run(p, seed) {
   const o = { vePrimero: +veImagen, palabrasInicio: antes.trim().split(/\s+/).length, noTocaDinero: +/nunca recibe|never receives|받거나 맡거나/i.test(antes), ofreceAviso: 0, dicePagos: 0, diceTurnos: 0, noSenala: 1, imagenesConLogro: 0, turnos: n }, logro = new Set(), completo = new Set(); let letras = 0, leidas = o.palabrasInicio, leeVisita = 0;
   let usoTodos = false; const div = { sorteoConEscena: 0, respondeAlMarcar: 0, celebraAlCompletar: 0, rachaALaVista: 0 }, pul = { idiomaALaVista: 0, vaAlError: 0, pantallasConMovimiento: 0, deshacerMarcarTodos: 0, avisaQueTrabaja: 0, iconosDeUnaFamilia: 1 };
   const mueve = () => pg.evaluate(() => document.getAnimations().filter(a => a.playState === "running" || a.playState === "finished").length > 0), glifos = async () => { if (await pg.evaluate(() => [...document.querySelectorAll("button")].some(b => /^[‹›↑↓✓←→]$/.test(b.textContent.trim())))) pul.iconosDeUnaFamilia = 0; };
+  const rico = Object.fromEntries(RIQUEZA.map(x => [x, 0])), tipos = new Set();
   try {
     pul.idiomaALaVista = idioma;
     await check("inicio"); await a("new"); pul.pantallasConMovimiento = await mueve(); await pg.evaluate(() => document.querySelector("form").requestSubmit()); pul.vaAlError = await pg.evaluate(() => /INPUT|TEXTAREA/.test(document.activeElement?.tagName)); const names = Array.from({ length: n }, (_, i) => R() < .1 ? "Ana" : N[i % N.length] + (i >= N.length ? " " + (i + 1) : ""));
@@ -56,10 +58,17 @@ async function run(p, seed) {
         if (!rest.length) { div.celebraAlCompletar ||= await pg.evaluate(() => !!document.querySelector(".hero.full")); } if (/seguidos|in a row|번 연속/.test(await pg.innerText("#app"))) div.rachaALaVista = 1;
         if (r === 0 && v === 0 && await has(`[data-a^="rem:"]`)) { await tap(`[data-a^="rem:"]`); const u = await pg.evaluate(() => window.__wa.at(-1)); if (!/^https:\/\/wa\.me\/(502\d{8})?\?text=.+/.test(u || "")) bad("recordatorio mal: " + u); if (/undefined|null|NaN/.test(decodeURIComponent(u || ""))) bad("texto roto"); }
         if (first || lastv || R() < .5) await share(); first = false;
-        if (lastv) { await a("close"); await tap(`dialog button[value="1"]`); await later(3e4); await finish(); }
+        if (lastv) { await a("close"); await tap(`dialog button[value="1"]`);
+          if (await pg.waitForSelector("[data-entrega]", { timeout: SIN ? 1 : 2000 }).catch(() => null)) { // la celebración: felicita en el grupo la mitad de las veces
+            rico.entregaCelebrada = 1; await check("entrega"); const fel = R2() < .5, k = await pg.evaluate(() => window.__sh.length); await tap(fel ? '[data-entrega] [value="1"]' : "[data-entrega] .link");
+            if (fel) { await pg.waitForFunction(k => window.__sh.length > k, k); const s = await pg.evaluate(() => window.__sh.at(-1)); if (/undefined|NaN|null/.test(s.text) || s.size < 8000) bad("felicitación rota"); rico.felicitacionAlGrupo = 1; tipos.add("felicitación"); shares++; }
+          } else SIN = true;
+          await later(3e4); await finish(); }
         perVisit.push(taps - t0);
       }
       if (r === 0) await pg.emulateMedia({ reducedMotion: "reduce" }); // el movimiento ya se midió en el primer turno; después solo hace esperar a la prueba
+      if (r === 0) { rico.caminoALaVista = await has(".path li"); // los pacientes anotan su turno y su meta, una sola vez
+        if (p.pac >= 15 && await has('[data-a="mio"]')) { await pg.click('[data-a="mio"]'); await check("su turno"); await pg.selectOption("[data-c=me]", "m" + (n - 1)); if (R2() < .5) await pg.click('[data-a="meta:0"]'); await pg.click('main [data-a="group"]'); rico.cuentaRegresiva = await has("[data-falta]"); rico.meta = await has("[data-meta]"); if (/undefined|NaN/.test(await pg.innerText(".mio"))) bad("su turno roto"); } }
       s = await st(); if (s.groups[0].round !== r + 1) bad(`turno ${s.groups[0].round}, debía ser ${r + 1}`);
       if (r === 1) { await a("turns"); await check("turnos");
         { // corregir un nombre, cambiar un turno y mandar la cuenta: no suma toques, para comparar con versiones anteriores
@@ -70,8 +79,10 @@ async function run(p, seed) {
         await pg.goBack(); if (!await has(".now, .ok")) bad("atrás no vuelve al grupo"); if (!await has('.ok [data-a="again"]')) { await a("opts"); await check("opciones"); await a("group"); } }
     }
     if (!await has('[data-a="again"]')) bad("no llegó al final"); await check("final");
+    rico.recuerdoFinal = await has("[data-recuerdo]"); { const k = await pg.evaluate(() => window.__sh.length); await pg.click('[data-a="share"]'); await pg.waitForFunction(k => window.__sh.length > k, k); if (/undefined|NaN|null/.test(await pg.evaluate(() => window.__sh.at(-1).text))) bad("recuerdo roto"); tipos.add("final"); }
+    if (logro.size) tipos.add("logro"); if (o.diceTurnos) tipos.add("turnos"); if (o.dicePagos) tipos.add("avance"); rico.imagenesDistintas = +(tipos.size >= 5);
     const months = Math.max(1 / 30, (now - +turnDate(g, 0)) / (30.4 * 864e5)); res.push({ who, first, visit: perVisit.reduce((x, y) => x + y, 0) / perVisit.length, ads, shares, months, days: days.size });
-    Object.assign(o, { toquesPrimera: first, toquesVisita: res.at(-1).visit, imagenesConLogro: logro.size }); Object.assign(o, { segAha: segundos(first, letras, leidas), segVisita: segundos(o.toquesVisita, 0, leeVisita) }); const atr = atractivo(p, o, GUSTOS); Object.assign(res.at(-1), { atr, adi: adictivo(p, o, atr, R), div: lista(div), pul: lista({ ...pul, deshacerMarcarTodos: pul.deshacerMarcarTodos || !usoTodos }), partes: partes(p, o), aha: aha(p, o), est: estancia(o), segAha: o.segAha, segVisita: o.segVisita, completo: 100 * completo.size / n, aviso: o.ofreceAviso });
+    Object.assign(o, { toquesPrimera: first, toquesVisita: res.at(-1).visit, imagenesConLogro: logro.size }); Object.assign(o, { segAha: segundos(first, letras, leidas), segVisita: segundos(o.toquesVisita, 0, leeVisita) }); const atr = atractivo(p, o, GUSTOS); Object.assign(res.at(-1), { atr, adi: adictivo(p, o, atr, R), div: lista(div), rico: lista(rico), pul: lista({ ...pul, deshacerMarcarTodos: pul.deshacerMarcarTodos || !usoTodos }), partes: partes(p, o), aha: aha(p, o), est: estancia(o), segAha: o.segAha, segVisita: o.segVisita, completo: 100 * completo.size / n, aviso: o.ofreceAviso });
   } catch (e) { bad("se trabó: " + e.message.split("\n")[0]); await pg.screenshot({ path: `/tmp/fallo-${who}.png` }).catch(() => {}); }
   await ctx.close();
 }
@@ -79,7 +90,7 @@ function report(mid) {
   const by = {}; for (const r of res) (by[r.who] ??= []).push(r); const avg = (a, f) => a.reduce((x, y) => x + f(y), 0) / a.length;
 const table = Object.entries(by).map(([w, a]) => ({ quien: w, vueltas: a.length, 매력: +avg(a, x => x.atr).toFixed(1), 중독: +avg(a, x => x.adi).toFixed(1), toquesPrimeraImagen: +avg(a, x => x.first).toFixed(1), toquesPorVisita: +avg(a, x => x.visit).toFixed(1), imagenesPorMes: +(avg(a, x => x.shares) / avg(a, x => x.months)).toFixed(1), visitasPorMes: +(avg(a, x => x.days) / avg(a, x => x.months)).toFixed(1) }));
 const kinds = {}; for (const f of fails) kinds[f.m] = (kinds[f.m] || 0) + 1;
-const each = f => Object.values(by).reduce((s, a) => s + avg(a, f), 0) / Object.keys(by).length, total = res.length && { 매력지수: +each(x => x.atr).toFixed(1), 중독성: +each(x => x.adi).toFixed(1), 아하: +each(x => x.aha).toFixed(1), 체류: +each(x => x.est).toFixed(1), 재미: +each(x => x.div).toFixed(1), 완성도: +each(x => x.pul).toFixed(1), segAha: +each(x => x.segAha).toFixed(0), segVisita: +each(x => x.segVisita).toFixed(0), todosPagaron: +each(x => x.completo).toFixed(0), ...Object.fromEntries(Object.keys(res[0].partes).map(q => [q, +(100 * each(x => x.partes[q])).toFixed(0)])) };
+const each = f => Object.values(by).reduce((s, a) => s + avg(a, f), 0) / Object.keys(by).length, total = res.length && { 매력지수: +each(x => x.atr).toFixed(1), 중독성: +each(x => x.adi).toFixed(1), 아하: +each(x => x.aha).toFixed(1), 체류: +each(x => x.est).toFixed(1), 풍부함: +each(x => x.rico).toFixed(1), 재미: +each(x => x.div).toFixed(1), 완성도: +each(x => x.pul).toFixed(1), segAha: +each(x => x.segAha).toFixed(0), segVisita: +each(x => x.segVisita).toFixed(0), todosPagaron: +each(x => x.completo).toFixed(0), ...Object.fromEntries(Object.keys(res[0].partes).map(q => [q, +(100 * each(x => x.partes[q])).toFixed(0)])) };
   if (mid) { console.log(`… ${k} usos, ${fails.length} problemas, ${((Date.now() - t0) / 6e4).toFixed(0)} min`, JSON.stringify(total), JSON.stringify(kinds)); return; }
   console.table(table); console.log("TOTAL", JSON.stringify(total)); console.log(`${k} usos, ${res.length} completos, ${fails.length} problemas, ${((Date.now() - t0) / 6e4).toFixed(1)} min`); console.log(kinds); if (fails.length) console.log(fails.slice(0, 5));
 if (out) fs.writeFileSync(out, JSON.stringify({ usos: k, completos: res.length, minutos: (Date.now() - t0) / 6e4, total, table, kinds, fails: fails.slice(0, 50) }, null, 1));

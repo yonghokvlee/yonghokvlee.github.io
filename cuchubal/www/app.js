@@ -2,6 +2,7 @@ import * as L from "./logic.js";
 import { LANGS } from "./i18n.js";
 import { drawCard, feat } from "./card.js";
 import { atBreak, preload } from "./ads.js";
+import { create as confetti } from "./vendor/confetti.js";
 import { Wheel } from "./vendor/spin-wheel.js";
 const KEY = "cuchubal.v1", $ = document.getElementById("app");
 const load = () => { try { const s = JSON.parse(localStorage[KEY]); if (Array.isArray(s.groups)) return s; } catch {} return { groups: [], ads: {}, names: true }; };
@@ -51,7 +52,7 @@ const pages = {
     return `${head(t.order, "back1")}<main><p class="hint">${t.orderhint}</p>${btn("raffle", I.mix + t.raffle, "alt")}<ol class="turns">${draft.members.map((m, i) => `<li><span class="num">${i + 1}</span><span class="nm">${esc(m.name)}<small>${dshort(draft, i)}</small></span><button type="button" class="ic" data-a="up:${i}" aria-label="${t.upa(esc(m.name))}" ${i ? "" : "disabled"}>${I.up}</button><button type="button" class="ic" data-a="dn:${i}" aria-label="${t.dna(esc(m.name))}" ${i < draft.members.length - 1 ? "" : "disabled"}>${I.down}</button></li>`).join("")}</ol><div class="foot">${btn("create", t.create, "go")}</div></main>`;
   },
   group() {
-    const g = grp(); if (L.finished(g)) return `${head(g.name, "home")}<main class="ok"><h2>${t.end}</h2><p>${t.endsub}</p>${btn("share", t.share, "go")}${btn("again", t.again, "alt")}${btn("turns", t.turns, "link")}${btn("opts", t.opts, "link")}</main>`;
+    const g = grp(); if (L.finished(g)) return `${head(g.name, "home")}<main class="ok"><canvas id="cv"></canvas><h2>${t.end}</h2><ul class="recap" data-recuerdo>${recapRows(g).map(x => `<li>${x}</li>`).join("")}</ul>${btn("share", t.share, "go")}${btn("again", t.again, "alt")}${btn("turns", t.turns, "link")}${btn("opts", t.opts, "link")}</main>`;
     const ps = L.payers(g), p = L.paidList(g).length;
     // Primero los que faltan. El orden se fija al entrar, para que nada se mueva bajo el dedo.
     view.ord ??= [...L.pendingList(g), ...L.paidList(g)].map(m => m.id);
@@ -59,12 +60,16 @@ const pages = {
     const full = p === ps.length;
     const won = streakText(g), tools = `<button type="button" class="ic" data-a="turns" aria-label="${t.turns}">${I.list}</button><button type="button" class="ic" data-a="opts" aria-label="${t.opts}">${I.gear}</button>`;
     return `${head(g.name, "home", tools)}<main><section class="hero${full ? " full" : ""}"><div class="now">${wheel(ps.length, p, view.just ? p - 1 : -1)}<div><span>${t.gets}</span><h2${r.name.length > 14 ? ' class="long"' : ""}>${esc(r.name)}</h2><b>${L.money(L.pot(g))}</b></div></div>
-    <p class="state"><strong>${full ? t.all : t.paidn(p, ps.length)}</strong><span class="${left < 0 && !full ? "late" : ""}">${dshort(g, g.round)}, ${rel(left)}</span>${won ? `<span class="won">${won}</span>` : ""}</p></section>
-    <div class="tapwho"><span>${t.tapwho}</span>${ps.length - p > 2 ? btn("payall", t.payall, "rem") : ""}</div><ul class="mem">${list.map(m => { const ok = L.isPaid(g, m.id); return `<li><button type="button" class="pay" data-a="pay:${m.id}" aria-pressed="${ok}"><i class="${m.id === view.just ? "new" : ""}">${ok ? I.tick : ""}</i><span>${esc(m.name)}</span></button>${ok ? "" : `<button type="button" class="rem" data-a="rem:${m.id}">${t.remind}</button>`}</li>`; }).join("")}</ul>
+    <p class="state"><strong>${full ? t.all : t.paidn(p, ps.length)}</strong><span class="${left < 0 && !full ? "late" : ""}">${dshort(g, g.round)}, ${rel(left)}</span>${won ? `<span class="won">${won}</span>` : ""}</p></section>${camino(g)}
+    <div class="tapwho"><span>${t.tapwho}</span>${ps.length - p > 2 ? btn("payall", t.payall, "rem") : ""}</div><ul class="mem">${list.map(m => { const ok = L.isPaid(g, m.id); return `<li><button type="button" class="pay" data-a="pay:${m.id}" aria-pressed="${ok}"><i class="${m.id === view.just ? "new" : ""}">${ok ? I.tick : ""}</i><span>${esc(m.name)}</span></button>${ok ? "" : `<button type="button" class="rem" data-a="rem:${m.id}">${t.remind}</button>`}</li>`; }).join("")}</ul>${mio(g)}
     <div class="foot">${fresh(g) ? `<button type="button" class="go" data-a="share" data-inicio>${I.send}${t.startshare}</button>` : btn("share", I.send + t.share, "go") + btn("close", t.close, full ? "alt" : "link")}</div></main>`;
   },
   done() { const g = grp(); return `${head(g.name)}<main class="ok"><div class="tick">${I.tick}</div><h2>${esc(view.h)}</h2><p>${esc(view.s)}</p>${view.img ? `<canvas id="cv"></canvas>` : ""}<div class="foot">${btn("done", t.done, "go")}</div></main>`; },
   turns() { const g = grp(); return `${head(t.turns, "group")}<main><ol class="turns">${g.members.map((m, i) => { const k = i < g.round ? L.pendingList(g, i).length : 0; return `<li class="${i === g.round ? "cur" : ""}"><span class="num">${i < g.round ? I.tick : i + 1}</span><button type="button" class="nm" data-a="who:${m.id}">${esc(m.name)}<small>${dshort(g, i)}${k ? ", " + t.unpaid(k) : ""}</small></button><small>${i < g.round ? t.got : i === g.round ? t.now : ""}</small></li>`; }).join("")}</ol>${g.round ? btn("undo", t.undo, "link") : ""}</main>`; },
+  mio() {
+    const g = grp(); return `${head(t.mineT, "group")}<main><label>${t.iam}<select data-c="me"><option value="">${t.iamno}</option>${g.members.map((m, i) => `<option value="${m.id}" ${m.id === g.me ? "selected" : ""}>${i + 1}. ${esc(m.name)}</option>`).join("")}</select></label>
+    <label>${t.goalq}<input data-c="goal" maxlength="30" value="${esc(g.goal || "")}" placeholder="${t.goalph}" autocomplete="off"></label><div class="chips">${t.goals.map((x, i) => `<button type="button" data-a="meta:${i}" aria-pressed="${g.goal === x}">${x}</button>`).join("")}</div>${btn("group", t.done, "go")}</main>`;
+  },
   who() {
     const g = grp(), i = g.members.findIndex(m => m.id === view.m), m = g.members[i];
     return `${head(m.name, "turns")}<main><label>${t.fname}<input data-c="mname" maxlength="40" value="${esc(m.name)}" autocomplete="off"></label><label>${t.fphone}<input data-c="mphone" inputmode="tel" maxlength="20" value="${esc(m.phone)}" autocomplete="off"></label>
@@ -78,10 +83,33 @@ const pages = {
     <label class="chk"><input type="checkbox" data-c="names" ${S.names ? "checked" : ""}>${t.names}</label><p class="hint">${t.nameshint}</p>${native() ? `<label class="chk"><input type="checkbox" data-c="alarm" ${S.alarm ? "checked" : ""}>${t.alarm}</label>` : ""}<hr><p class="hint">${t.backuphint}</p>${btn("backup", t.backup, "alt")}${btn("restore", t.restore, "alt")}<hr>${btn("del", t.del, "danger")}${btn("priv", t.priv, "link small")}${btn("lic", t.lic, "link small")}</main>`;
   },
 };
+/** El camino completo: quién ya recibió, a quién le toca y quién sigue. */
+const camino = g => `<section class="path"><ol aria-label="${t.path}">${g.members.map((m, i) => `<li class="${i < g.round ? "past" : i === g.round ? "here" : ""}"><button type="button" data-a="who:${m.id}"><i>${i < g.round ? I.tick : i + 1}</i><span>${esc(m.name)}</span></button></li>`).join("")}</ol></section>`;
+/** Lo que quien organiza espera: cuánto falta para su propio turno y para qué es. */
+const mio = g => {
+  const i = g.members.findIndex(m => m.id === g.me); if (i < 0) return `<button type="button" class="mio ask" data-a="mio"><b>${t.mine0}</b><span>${t.mine0s}</span></button>`;
+  const a = L.money(L.pot(g)), { put, all } = L.saved(g, g.me), n = L.daysLeft(g, new Date(), i);
+  return `<button type="button" class="mio" data-a="mio"><span>${t.mineT}, ${dshort(g, i)}</span><b data-falta>${i < g.round ? t.hadit(a) : i === g.round ? t.isnow : t.leftd(n)}</b>${g.goal ? `<strong data-meta>${esc(t.forgoal(a, g.goal))}</strong>` : ""}<i class="bar"><i style="width:${Math.round(100 * put / all)}%"></i></i><span>${t.putin(L.money(put), L.money(all))}</span></button>`;
+};
+const recapRows = g => { const r = L.recap(g); return [t.rec1(r.people), t.rec2(L.money(r.total)), t.rec3(r.full, r.people)]; };
+/** Papelitos (canvas-confetti, ISC). Solo cuando de verdad se logró algo. */
+function party(box = document.body, y = .5) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; const c = document.createElement("canvas"); c.className = "party"; box.append(c);
+  confetti(c, { resize: true })({ particleCount: 90, spread: 80, startVelocity: 38, origin: { y }, colors: box === document.body ? ["#7A1730", "#C9A0AC", "#221A1D"] : ["#FFFFFF", "#E3C3CB", "#C9A0AC"], shapes: ["square"], scalar: .9, ticks: 160 }).then(() => c.remove());
+}
+/** Entregar el dinero es el momento grande de cada turno. Devuelve true si quiere felicitar en el grupo. */
+function entrega(g, r) {
+  return new Promise(done => {
+    const n = g.members.length, m = g.members[r], d = document.createElement("dialog"); d.className = "scene win"; d.setAttribute("data-entrega", "");
+    d.innerHTML = `<div class="now">${wheel(n, r + 1, r)}<div><span>${t.hooray}</span><h2 class="hit${m.name.length > 14 ? " long" : ""}">${esc(m.name)}</h2><b>${L.money(L.pot(g))}</b></div></div><p>${t.got3(r + 1, n)}</p><div class="acts"><button type="button" class="go" value="1">${I.send}${t.wins}</button><button type="button" class="link">${t.goon}</button></div>`;
+    const end = v => { d.close(); d.remove(); done(v); }; d.addEventListener("cancel", e => { e.preventDefault(); end(false); }); d.querySelectorAll("button").forEach(b => { b.onclick = () => end(!!b.value); });
+    document.body.append(d); d.showModal(); party(d, .45); navigator.vibrate?.([20, 60, 40]);
+  });
+}
 const streakText = g => { const n = L.streak(g); return n > 1 ? t.run(n) : ""; };
 const fresh = g => !g.sent && !L.started(g); // recién creado: lo primero que el grupo necesita es el orden
 const paint = (cv, g) => drawCard(cv, g, t, { names: S.names, start: fresh(g) });
-function show(keep) { const y = scrollY; $.classList.remove("enter"); document.documentElement.lang = S.lang; document.title = t.app; $.innerHTML = pages[view.p](); const cv = document.getElementById("cv"); if (cv) paint(cv, view.p === "home" || view.p === "hola2" ? example() : grp()); bars(!!document.querySelector(".intro")); clearTimeout(demoT); if (document.querySelector(".demo")) { demoP = 5; demoN = 0; drawDemo(); } if (!keep) scrollTo(0, 0); else scrollTo(0, y); }
+function show(keep) { const y = scrollY; $.classList.remove("enter"); document.documentElement.lang = S.lang; document.title = t.app; $.innerHTML = pages[view.p](); const cv = document.getElementById("cv"); if (cv) paint(cv, view.p === "home" || view.p === "hola2" ? example() : grp()); bars(!!document.querySelector(".intro")); clearTimeout(demoT); if (document.querySelector(".demo")) { demoP = 5; demoN = 0; drawDemo(); } { const o = document.querySelector(".path ol"), h = o?.querySelector(".here"); if (h) o.scrollLeft = h.offsetLeft - o.offsetLeft - 24; } if (!keep) scrollTo(0, 0); else scrollTo(0, y); }
 /** Hora y batería del teléfono: claras sobre la portada grana, oscuras sobre blanco. */
 const bars = dark => { document.querySelector("meta[name=theme-color]").content = dark ? "#7A1730" : "#FFFFFF"; if (native()) plug("SystemBars").setStyle?.({ style: dark ? "DARK" : "LIGHT" })?.catch(() => {}); };
 const go = (p, x = {}) => { view = { p, g: view.g, ...x }; history.state?.p === "in" || p === "home" || history.pushState({ p: "in" }, ""); show(); $.classList.remove("enter"); void $.offsetWidth; $.classList.add("enter"); };
@@ -154,20 +182,21 @@ const acts = {
   acct() { const g = grp(), i = g.members.findIndex(m => m.id === view.m), m = g.members[i]; window.open(L.waLink(m.phone, t.acctmsg(m.name, g.name, L.account(g, m.id).map(x => `${dlong(g, x.r)}: ${L.money(g.amount)}, ${stamp(x.at).toLowerCase()}`).join("\n"), (i < g.round ? t.got2 : t.gets2)(dlong(g, i)))), "_blank", "noopener"); },
   up: i => move(+i, +i - 1), dn: i => move(+i, +i + 1), async raffle() { const old = draft.members; draft.members = L.raffle(old, true); await drawScene(old, draft.members); show(true); },
   create() { const g = { id: L.newId(), name: draft.name.trim() || t.nameph, amount: draft.value, freq: draft.freq, start: draft.start, selfPays: draft.self, members: draft.members.map((m, i) => ({ ...m, id: "m" + i })), round: 0, paid: {} }; S.groups.push(g); save(); draft = null; view.g = g.id; go("group"); preload(); if (native() && !S.alarm && !S.asked) { S.asked = 1; save(); ask(t.ask, t.askyes, "go", t.askno, "data-aviso").then(y => y && setAlarm(true)); } },
-  pay(id) { const g = grp(); L.togglePaid(g, id); save(); if (L.isPaid(g, id)) { view.just = id; navigator.vibrate?.(L.pendingList(g).length ? 12 : [12, 60, 30]); } show(true); view.just = null; },
-  payall() { const g = grp(), old = { ...g.paid[g.round] }; L.payAll(g); save(); show(true); toast(t.all, () => { g.paid[g.round] = old; save(); show(true); }); },
+  pay(id) { const g = grp(); L.togglePaid(g, id); save(); if (L.isPaid(g, id)) { view.just = id; if (!L.pendingList(g).length) party(document.body, .35); navigator.vibrate?.(L.pendingList(g).length ? 12 : [12, 60, 30]); } show(true); view.just = null; },
+  payall() { const g = grp(), old = { ...g.paid[g.round] }; L.payAll(g); save(); show(true); party(document.body, .35); toast(t.all, () => { g.paid[g.round] = old; save(); show(true); }); },
   rem(id) {
     const g = grp(), m = g.members.find(x => x.id === id), r = L.receiver(g), n = L.daysLeft(g), a = [m.name, L.money(g.amount), g.name, L.turnDate(g, g.round).toLocaleDateString(t.loc, { day: "numeric", month: "long" }), r.name];
     window.open(L.waLink(m.phone, m.id === r.id ? t.msg.self(...a) : t.msg[n > 0 ? "before" : n ? "late" : "today"](...a)), "_blank", "noopener");
   },
-  async share() {
-    const g = grp(), cv = paint(document.createElement("canvas"), g), blob = await new Promise(r => cv.toBlob(r, "image/png"));
-    const start = fresh(g), cap = start ? `${g.name}. ${t.imgstart}:\n${g.members.map((m, i) => `${i + 1}. ${m.name} · ${dshort(g, i)}`).join("\n")}` : L.finished(g) ? `${g.name}: ${t.end}` : [L.pendingList(g).length ? "" : t.all, feat(g, t) && feat(g, t) + "."].filter(Boolean).map(x => x + "\n").join("") + t.cap(g.name, L.paidList(g).length, L.payers(g).length, L.receiver(g).name);
+  mio() { go("mio"); }, meta(i) { const g = grp(); g.goal = g.goal === t.goals[i] ? "" : t.goals[i]; save(); show(true); },
+  async share(_, win) {
+    const g = grp(), won = win !== undefined, cv = won ? drawCard(document.createElement("canvas"), g, t, { win }) : paint(document.createElement("canvas"), g), blob = await new Promise(r => cv.toBlob(r, "image/png"));
+    const start = fresh(g), cap = won ? `${t.wincap(g.members[win].name, g.name)}${win + 1 < g.members.length ? "\n" + t.nextis(g.members[win + 1].name, dshort(g, win + 1)) : ""}` : start ? `${g.name}. ${t.imgstart}:\n${g.members.map((m, i) => `${i + 1}. ${m.name} · ${dshort(g, i)}`).join("\n")}` : L.finished(g) ? `${g.name}: ${t.end}\n${recapRows(g).join("\n")}` : [L.pendingList(g).length ? "" : t.all, feat(g, t) && feat(g, t) + "."].filter(Boolean).map(x => x + "\n").join("") + t.cap(g.name, L.paidList(g).length, L.payers(g).length, L.receiver(g).name);
     let r; try { r = await send("cuchubal.png", "image/png", { blob, base64: native() ? await b64(blob) : "" }, cap); } catch { return toast(t.failed); }
     if (r !== "cancel" && start) { g.sent = 1; save(); show(true); }
     if (r === "saved" || (r === "shared" && L.AD.ON)) finish(t.shared, r === "saved" ? t.saved : t.sharedsub, 1);
   },
-  async close() { const g = grp(), r = L.receiver(g); if (!await ask(t.closeq(r.name, L.pendingList(g).length), t.yes)) return; L.closeRound(g); save(); finish(t.closed(r.name), L.finished(g) ? t.end : t.nextis(L.receiver(g).name, dshort(g, g.round))); },
+  async close() { const g = grp(), r = L.receiver(g); if (!await ask(t.closeq(r.name, L.pendingList(g).length), t.yes)) return; L.closeRound(g); save(); go("group"); if (await entrega(g, g.round - 1)) await acts.share("", g.round - 1); if (L.finished(g)) { party(); if (!L.AD.ON) return; } finish(t.closed(r.name), L.finished(g) ? t.end : t.nextis(L.receiver(g).name, dshort(g, g.round))); },
   async done() { await atBreak(S.ads, save, t); go("group"); },
   undo() { L.reopenRound(grp()); save(); go("group"); },
   again() { const g = grp(), d = L.turnDate(g, g.members.length); g.start = L.isoDate(d); g.round = 0; g.paid = {}; save(); show(); },
@@ -183,8 +212,8 @@ document.addEventListener("submit", e => {
   const same = draft.members.length === ms.length && ms.every(m => draft.members.some(x => x.name === m.name && x.phone === m.phone)); if (!same) draft.members = ms; draft.value = v; go("new2");
 });
 document.addEventListener("input", e => { if (e.target.name === "who") { const n = L.parseMembers(e.target.value).length; document.getElementById("cnt").textContent = n ? `${n} ${t.people}` : t.whohint; } });
-document.addEventListener("change", async e => { const c = e.target.dataset.c; if (c === "mname" || c === "mphone") { const m = grp().members.find(x => x.id === view.m), v = e.target.value.trim(); if (c === "mphone") m.phone = v.replace(/\D/g, ""); else if (v) { m.name = v; document.querySelector("h1").textContent = v; } else e.target.value = m.name; save(); } if (c === "alarm") setAlarm(e.target.checked); if (c === "names") { S.names = e.target.checked; save(); show(true); } });
-addEventListener("popstate", () => { document.querySelector("dialog")?.dispatchEvent(new Event("cancel")); if (view.p === "home" || view.p === "hola1") return; const up = { priv: view.from, hola2: "hola1", new2: "new1", who: "turns", lic: "opts", turns: "group", opts: "group", done: "group" }[view.p] || "home"; view = { ...view, p: up }; if (up !== "home" && up !== "hola1") history.pushState({ p: "in" }, ""); show(); });
+document.addEventListener("change", async e => { const c = e.target.dataset.c; if (c === "mname" || c === "mphone") { const m = grp().members.find(x => x.id === view.m), v = e.target.value.trim(); if (c === "mphone") m.phone = v.replace(/\D/g, ""); else if (v) { m.name = v; document.querySelector("h1").textContent = v; } else e.target.value = m.name; save(); } if (c === "me" || c === "goal") { const g = grp(); g[c] = e.target.value.trim(); save(); if (c === "goal") show(true); } if (c === "alarm") setAlarm(e.target.checked); if (c === "names") { S.names = e.target.checked; save(); show(true); } });
+addEventListener("popstate", () => { document.querySelector("dialog")?.dispatchEvent(new Event("cancel")); if (view.p === "home" || view.p === "hola1") return; const up = { priv: view.from, hola2: "hola1", new2: "new1", who: "turns", lic: "opts", turns: "group", opts: "group", mio: "group", done: "group" }[view.p] || "home"; view = { ...view, p: up }; if (up !== "home" && up !== "hola1") history.pushState({ p: "in" }, ""); show(); });
 if (S.groups.length === 1) view = { p: "group", g: S.groups[0].id }; // con uno solo, directo a lo que importa
 else if (!S.groups.length && !S.seen) view = { p: "hola1" };
 save();

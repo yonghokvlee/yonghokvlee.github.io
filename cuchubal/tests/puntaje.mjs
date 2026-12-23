@@ -33,3 +33,6 @@ export const estancia = o => 100 * (o.segVisita < 15 ? o.segVisita / 15 : c01(1 
 
 /** 재미 y 완성도: listas de comprobación medidas en la pantalla, 0 o 1 cada una. Dicen si está hecho, no si divierte. */
 export const lista = x => 100 * Object.values(x).reduce((a, b) => a + (b ? 1 : 0), 0) / Object.keys(x).length;
+
+/** 풍부함 (razones propias para volver). Fijado antes de agregar nada, por la opinión "es demasiado simple". Cada una se comprueba en la pantalla o en lo que recibió el grupo. No dice si a gente real le gusta. */
+export const RIQUEZA = ["cuentaRegresiva", "meta", "caminoALaVista", "entregaCelebrada", "felicitacionAlGrupo", "recuerdoFinal", "imagenesDistintas"];
