@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { MATERIAS } from '../data/materias.ts';
 import type { Materia } from '../data/tipos.ts';
 import type { Datos } from '../guardado.ts';
@@ -10,6 +10,7 @@ import { abrir, Hoja } from '../Pregunta.tsx';
 import { sonar } from '../sonido.ts';
 import { C, F } from '../tema.ts';
 import { Renglon, type Tema } from './Mas.tsx';
+import { Volcan } from '../Volcan.tsx';
 import { Barra, Boton, e, H, I, Icono, Pantalla, T, useAtras } from '../ui.tsx';
 import { POR_ID } from '../data/banco.ts';
 
@@ -28,12 +29,12 @@ export function Rafaga({ datos, salir, subir, acabar, fin }: { datos: Datos; sal
   const [vuelta, setV] = useState(0), [paso, setP] = useState<'antes' | 'juega' | 'fin'>('antes'), [i, setI] = useState(0), [n, setN] = useState(0), [mala, setMala] = useState(-1), [fallas, setF] = useState<{ id: string; s: number }[]>([]), [marca, setMarca] = useState(0);
   const base = useMemo(() => Date.now() % 1e6 + vuelta, [vuelta]), ids = useMemo(() => mezclar(CORTAS.filter((x) => datos.mats.includes(POR_ID.get(x)!.m)), conSemilla(base)), [base]);
   const q = useReloj(60, paso === 'juega', () => { setMarca(datos.rafaga); setP('fin'); sonar('fin'); fin(n); });
-  useAtras(salir);
+  useAtras(salir); const { width, height } = useWindowDimensions();
   const id = ids[i % ids.length], p = abrir(id, base + i);
   const siguiente = () => { setMala(-1); setI(i + 1); };
   const elegir = (k: number) => { if (p.op[k] === p.ok) { sonar('cabal'); setN(n + 1); siguiente(); } else { sonar('paso'); setMala(k); setF([...fallas, { id, s: base + i }]); setTimeout(siguiente, 900); } };
   const otra = () => { setV(vuelta + 1); setI(0); setN(0); setF([]); setMala(-1); setP('juega'); };
-  if (paso === 'antes') return <Pantalla titulo={tr('Ráfaga')} salir={salir} pie={<Boton testID="arrancar" texto={tr('¡Dale!')} onPress={otra} />} banda={<H style={{ color: C.nube, fontSize: 40, lineHeight: 44, marginTop: 8 }}>{tr('¿Cuántas acertás en 60 segundos?')}</H>}><T style={{ marginTop: 12 }}>{tr('Preguntas cortas. Si fallás, perdés un segundo viendo la correcta.')}</T>{datos.rafaga ? <T style={{ marginTop: 16, fontFamily: F.m }}>{tr('Tu récord')}: {datos.rafaga}</T> : null}</Pantalla>;
+  if (paso === 'antes') return <Pantalla titulo={tr('Ráfaga')} salir={salir} pie={<Boton testID="arrancar" texto={tr('¡Dale!')} onPress={otra} />} banda={<H style={{ color: C.nube, fontSize: 40, lineHeight: 44, marginTop: 8 }}>{tr('¿Cuántas acertás en 60 segundos?')}</H>}><T style={{ marginTop: 12 }}>{tr('Preguntas cortas. Si fallás, perdés un segundo viendo la correcta.')}</T>{datos.rafaga ? <T style={{ marginTop: 16, fontFamily: F.m }}>{tr('Tu récord')}: {datos.rafaga}</T> : null}<View style={{ marginTop: 22, marginHorizontal: -20 }}><Volcan color={MATERIAS[datos.mats[0]].color} v={Math.min(1, datos.rafaga / 25)} ancho={Math.min(width, 560)} alto={Math.max(150, Math.min(300, height - 440))} /></View></Pantalla>;
   if (paso === 'fin') return <Pantalla titulo={tr('Ráfaga')} salir={salir} pie={<><Boton testID="otra" texto={tr('Otra vez')} onPress={otra} /><View style={{ flexDirection: 'row' }}><Boton testID="a-subir" tono="texto" style={{ flex: 1.4 }} texto={tr('Subir otro poco')} onPress={subir} /><Boton testID="listo" tono="texto" style={{ flex: 1 }} texto={tr('Listo')} onPress={acabar} /></View></>} banda={<><T testID="puntos" style={{ fontFamily: F.g, fontSize: 88, lineHeight: 92, color: C.nube }}>{n}</T><T style={{ color: C.nube }}>{n > marca && !marca ? tr('Tu primer récord. Mañana lo superás.') : n > marca ? tr('¡Nuevo récord! Antes: {n}', { n: marca }) : tr('Tu récord es {n}. Te faltaron {m}.', { n: marca, m: marca - n + 1 })}</T></>}><Repaso fallas={fallas.slice(-6)} titulo={tr('Las que se te fueron')} /></Pantalla>;
   return <Pantalla salir={salir} cabeza={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1 }}><Barra v={q / 60} alto={8} color={q <= 10 ? C.mal : C.maiz} /></View><T testID="reloj" style={{ fontFamily: F.g, fontSize: 20, width: 48, textAlign: 'right' }}>{reloj(q)}</T></View>}>
     <Hoja key={i} p={p} elegida={mala} onElegir={(k) => { if (mala < 0) elegir(k); }} sello={String(n)} />
@@ -59,7 +60,7 @@ export function Simulacro({ datos, salir, acabar, fin, tema }: { tema: (x: Tema)
   const base = useMemo(() => Date.now() % 1e6, [m]), ids = useMemo(() => (m ? simulacro(m, conSemilla(base)) : []), [m, base]), ps = useMemo(() => ids.map((x, k) => abrir(x, base + k)), [ids, base]);
   const cerrar = () => { if (!m || nota >= 0) return; const b = ps.map((p, k) => ({ id: p.id, bien: p.op[r[k] ?? -1] === p.ok })), n = Math.round((100 * b.filter((x) => x.bien).length) / ps.length); setNota(n); sonar('fin'); fin(m, n, b); };
   const q = useReloj(MIN * 60, !!m && nota < 0, cerrar), pedir = () => { if (m && nota < 0 && !seguro) setS(true); else salir(); }; useAtras(pedir);
-  if (!m) return <Pantalla titulo={tr('Simulacro')} salir={salir}><H>{tr('20 preguntas, {n} minutos, sin pistas', { n: MIN })}</H><T style={{ marginTop: 8, marginBottom: 16 }}>{tr('Al final ves tu nota. En la prueba real, 61 o más es satisfactorio. El SUN no publica cuántas preguntas trae ni cuánto dura, así que esto es solo práctica.')}</T><View style={{ gap: 9 }}>{datos.mats.map((x) => { const u = datos.notas.filter((y) => y.m === x).slice(-1)[0]; return <Boton key={x} testID={`sim-${x}`} tono="claro" texto={tr(MATERIAS[x].nombre)} detalle={u ? tr('Última nota: {n}', { n: u.n }) : undefined} onPress={() => setM(x)} />; })}</View></Pantalla>;
+  if (!m) return <Pantalla titulo={tr('Simulacro')} salir={salir} banda={<H style={{ color: C.nube, fontSize: 34, lineHeight: 38, marginTop: 8 }}>{tr('20 preguntas, {n} minutos, sin pistas', { n: MIN })}</H>}><T style={{ marginTop: 10, marginBottom: 16 }}>{tr('Al final ves tu nota. En la prueba real, 61 o más es satisfactorio. El SUN no publica cuántas preguntas trae ni cuánto dura, así que esto es solo práctica.')}</T><View style={{ borderTopWidth: 1, borderColor: C.linea }}>{datos.mats.map((x) => { const u = datos.notas.filter((y) => y.m === x).slice(-1)[0], n = tr(MATERIAS[x].nombre), d = u ? tr('Última nota: {n}', { n: u.n }) : ''; return <Pressable key={x} testID={`sim-${x}`} accessibilityRole="button" accessibilityLabel={d ? `${n}. ${d}` : n} onPress={() => setM(x)} style={({ pressed }) => [e.renglon, { minHeight: 60 }, pressed && { backgroundColor: '#EEF3F3' }]}><T style={{ flex: 1, fontFamily: F.m, fontSize: 19, lineHeight: 25 }}>{n}</T>{d ? <T style={{ fontSize: 16, lineHeight: 21, color: C.gris }}>{d}</T> : null}<Icono d={I.sigue} color={C.gris} tam={18} /></Pressable>; })}</View></Pantalla>;
   if (nota >= 0) {
     const temas = MATERIAS[m].temas.map((t, k) => { const l = ps.map((p, j) => ({ p, j })).filter((x) => x.p.t === k); return { t, k, n: l.length, b: l.filter((x) => x.p.op[r[x.j] ?? -1] === x.p.ok).length }; }).filter((x) => x.n).sort((a, b) => a.b / a.n - b.b / b.n), pasa = nota >= 61;
     return <Pantalla titulo={tr(MATERIAS[m].nombre)} salir={salir} pie={<Boton testID="listo" texto={tr('Listo')} onPress={acabar} />} banda={<><T testID="nota" style={{ fontFamily: F.g, fontSize: 88, lineHeight: 92, color: C.nube }}>{nota}</T><T style={{ fontFamily: F.m, color: pasa ? C.maiz : C.nube, fontSize: 20 }}>{tr(pasa ? 'Satisfactorio en este simulacro' : 'Todavía no llega a 61')}</T></>}><T style={{ marginTop: 10 }}>{tr('Lo que fallaste entra a tus próximas subidas.')}</T>
