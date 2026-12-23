@@ -1,4 +1,4 @@
-// Contenido de Ya Leo. El orden de las consonantes sigue la guía de 1.º primaria del Mineduc de Guatemala (TAS 2022):
+// Contenido de Primer Renglón. El orden de las consonantes sigue la guía de 1.º primaria del Mineduc de Guatemala (TAS 2022):
 // m, l, s, r, p, t, n, c, q, d, b, j, f, v, ñ, g, h, z, ll, y, x, w. Las vocales entran junto a la m para leer una palabra el primer día.
 // Palabras: "sí-la-bas|emoji". Frases: "Texto.|emoji correcto|distractor|distractor".
 // tests/contenido.mjs comprueba que ninguna palabra ni frase use algo que todavía no se ha enseñado.
@@ -30,7 +30,7 @@ export const UNIDADES = [
     `El pato toma la sopa.|🦆|🐸|🏍️
      Tu pelota está rota.|⚽|🍅|🧳
      Mi tío ama su moto.|🏍️|🍅|🦆
-     La rata mete el tomate.|🐀|🦆|⚽`),
+     La rata se toma mi té.|🐀|🦆|⚽`),
   U("n", "n", "n", "na ne ni no nu", "lu-na|🌙 ma-no|✋ mo-no|🐒 ra-na|🐸 pi-no|🌲 no-ta|🎵 u-no|1️⃣ pe-pi-no|🥒 a-re-na|🏖️ si-re-na|🧜‍♀️",
     `La luna sale.|🌙|🌲|✋
      El mono no es malo.|🐒|🐸|🌙
@@ -45,15 +45,15 @@ export const UNIDADES = [
     `El caracol come en la cama.|🐌|🏠|👑
      Mi casa tiene cocina.|🏠|🚚|🥥
      Papá come un taco.|🌮|🥥|🛏️
-     La corona está en la cama.|👑|🐌|🏠`),
+     El mono sale en el tuctuc.|🐒|🐌|🏠`),
   U("q", "q", "qu", "que qui", "que-so|🧀 pa-que-te|📦 ra-que-ta|🏸 mos-qui-to|🦟 es-quí|🎿 ta-qui-to|🌮",
     `El ratón come queso.|🧀|📦|🦟
      Aquí está mi paquete.|📦|🧀|🦟
      El mosquito me pica.|🦟|🧀|🎿`),
   U("d", "d", "d", "da de di do du", "de-do|☝️ da-do|🎲 ni-do|🪺 mo-ne-da|🪙 di-ne-ro|💵 can-da-do|🔒 en-sa-la-da|🥗 pes-ca-do|🐟 dos|2️⃣ so-da|🥤 san-dí-a|🍉 te-ne-dor|🍴",
-    `El dado cae en el dedo.|🎲|🪺|🪙
-     Dame dos monedas.|🪙|🥗|🔒
-     El pescado nada solo.|🐟|🥗|🎲
+    `Me cae un dado en el dedo.|🎲|🪺|🪙
+     Deme dos monedas.|🪙|🥗|🔒
+     Papá pide pescado.|🐟|🥗|🎲
      Papá come ensalada.|🥗|🎲|🪙`),
   U("b", "b", "b", "ba be bi bo bu", "be-bé|👶 bo-ta|🥾 bo-ca|👄 nu-be|☁️ ár-bol|🌳 lo-bo|🐺 bar-co|🚢 ba-na-no|🍌 bu-rro|🫏 ba-lón|🏀 ro-bot|🤖 ban-de-ra|🚩 cu-bo|🧊 ba-rri-le-te|🪁",
     `El bebé se ríe.|👶|🐺|🥾
@@ -79,17 +79,17 @@ export const UNIDADES = [
   U("v", "v", "v", "va ve vi vo vu", "va-ca|🐄 u-va|🍇 vol-cán|🌋 a-vión|✈️ ven-ta-na|🪟 va-so|🥛 ve-la|🕯️ vio-lín|🎻 o-ve-ja|🐑 ve-na-do|🦌 nue-ve|9️⃣ no-via|👰",
     `La vaca come uvas.|🐄|🌋|✈️
      El avión pasa por el volcán.|✈️|🐑|🍇
-     La oveja ve por la ventana.|🐑|🎻|🌋
+     La oveja mira por la ventana.|🐑|🎻|🌋
      El vaso está vacío.|🥛|🍇|🐄`),
   U("ñ", "ñ", "ñ", "ña ñe ñi ño ñu", "ni-ño|👦 ni-ña|👧 pi-ña|🍍 a-ra-ña|🕷️ mon-ta-ña|🏔️ mu-ñe-co|⛄ ba-ño|🛁 u-ña|💅 cas-ta-ña|🌰 mo-ño|🎀 a-ño|📅",
     `La niña come piña.|🍍|🕷️|🛁
-     La araña sube la montaña.|🕷️|🍍|👦
+     La araña sube a la montaña.|🕷️|🍍|👦
      El niño se baña.|🛁|🌰|🕷️`),
   U("g", "g", "g", "ga go gu gue gui ge gi", "ga-to|🐱 go-ta|💧 tor-tu-ga|🐢 fue-go|🔥 gui-ta-rra|🎸 á-gui-la|🦅 gu-sa-no|🐛 man-go|🥭 can-gu-ro|🦘 go-ri-la|🦍 go-rra|🧢 gi-ra-sol|🌻 a-gua|🚰 pin-güi-no|🐧 a-mi-gos|👭",
     `El gato mira la gota.|🐱|🔥|🐢
      La tortuga gana la copa.|🐢|🦅|🎸
      Mi amigo toca la guitarra.|🎸|🐱|🥭
-     El águila ve el fuego.|🦅|🐢|🧢`),
+     El gusano come mango.|🐛|🐢|🧢`),
   U("h", "h", "h", "ha he hi ho hu", "he-la-do|🍦 hue-vo|🥚 ho-ja|🍃 hor-mi-ga|🐜 ho-tel|🏨 ha-da|🧚 hue-so|🦴 hi-lo|🧵 hon-go|🍄 bú-ho|🦉",
     `La hormiga sube a la hoja.|🐜|🥚|🦉
      Mi helado es de mora.|🍦|🦴|🍄
@@ -98,12 +98,12 @@ export const UNIDADES = [
   U("z", "z", "z", "za ce ci zo zu", "za-pa-to|👞 lá-piz|✏️ ta-za|☕ na-riz|👃 co-ra-zón|❤️ man-za-na|🍎 pez|🐟 zo-rro|🦊 za-na-ho-ria|🥕 ce-re-za|🍒 a-rroz|🍚 diez|🔟 bu-zón|📫",
     `El zorro perdió un zapato.|🦊|🍒|✏️
      Mi lápiz es azul.|✏️|👃|🍎
-     Ahora comemos arroz.|🍚|👞|🦊
+     Mamá hizo arroz.|🍚|👞|🦊
      El pez da vueltas.|🐟|🥕|👃`),
   U("ll", "ll", "ll", "lla lle lli llo llu", "lla-ve|🔑 si-lla|🪑 ga-lli-na|🐔 llu-via|🌧️ ga-llo|🐓 ca-ba-llo|🐴 a-ni-llo|💍 ce-pi-llo|🪥 ar-di-lla|🐿️ ba-lle-na|🐋 ce-bo-lla|🧅 mar-ti-llo|🔨 po-lli-to|🐥 ca-me-llo|🐪 tor-ti-lla|🫓",
     `El pollito come arroz.|🐥|🔑|🌧️
      La gallina se sube a la silla.|🐔|🐋|💍
-     El caballo camina en la lluvia.|🐴|🪥|🐿️
+     El caballo camina bajo la lluvia.|🐴|🪥|🐿️
      La ardilla tiene la llave.|🐿️|🪑|🐥`),
   U("ch", "ch", "ch", "cha che chi cho chu", "le-che|🥛 no-che|🌃 chi-le|🌶️ cu-cha-ra|🥄 mo-chi-la|🎒 o-cho|8️⃣ cho-co-la-te|🍫 chom-pi-pe|🦃 du-cha|🚿",
     `El chompipe no toma leche.|🦃|🌶️|🎒
@@ -114,24 +114,24 @@ export const UNIDADES = [
      Mamá hace dulce de ayote.|🎃|🪀|🤴
      El rey ya se cayó.|🤴|⚡|🤡`),
   U("x", "x k w", "x", "xa xi ki ka wi", "ta-xi|🚕 sa-xo-fón|🎷 ki-wi|🥝 ko-a-la|🐨 bo-xe-o|🥊 ka-ra-te|🥋",
-    `El koala come kiwi.|🐨|🚕|🎷
+    `El taxi lleva un chompipe.|🚕|🐨|🎷
      El taxi espera a mi tía.|🚕|🥝|🥊
      Mi tío toca el saxofón.|🎷|🐨|🚕`),
   U("tr", "trab_r", "tr", "tra tre bra bre cri cre dra pri fru gra gri", "tren|🚆 li-bro|📖 ca-bra|🐐 fre-sa|🍓 ti-gre|🐯 dra-gón|🐉 som-bre-ro|👒 es-tre-lla|⭐ trom-pe-ta|🎺 a-bri-go|🧥 can-gre-jo|🦀 ce-bra|🦓 re-tra-to|🖼️",
     `El tigre lee un libro.|📖|🚆|🍓
-     El dragón tiene un sombrero.|🐉|🐐|🦀
-     El tren va a Guatemala.|🚆|⭐|🐯
+     El dragón usa sombrero.|🐉|🐐|🦀
+     La cabra se sube al tren.|🐐|⭐|🐯
      La cabra come fresas.|🐐|🎺|🐉`),
   U("bl", "trab_l", "bl", "bla ble blo cla cle cli flo fla glo pla plo plu", "glo-bo|🎈 flor|🌸 pla-to|🍽️ bi-ci-cle-ta|🚲 plan-ta|🪴 re-gla|📏 plu-ma|🪶 flau-ta|🪈 cla-vel|🌺 blu-sa|👚 i-gle-sia|⛪",
     `El globo se fue volando.|🎈|🚲|🪴
-     La flor está en la planta.|🌸|📏|🎈
+     La planta tiene una flor.|🌸|📏|🎈
      Voy en bicicleta a la iglesia.|🚲|🌸|🪶
      Ya sé leer un libro completo.|📖|🎈|🪴`)
 ];
 
 // Cómo presenta la voz cada unidad.
-export const PRESENTA = { m: "Esta es la eme.", l: "Esta es la ele.", s: "Esta es la ese.", r: "Esta es la erre.", p: "Esta es la pe.", t: "Esta es la te.", n: "Esta es la ene.", al: "Ahora la vocal va primero.", c: "Esta es la ce.", q: "Esta es la cu. Siempre va con la u.", d: "Esta es la de.", b: "Esta es la be.", ie: "Dos vocales se leen juntas.", j: "Esta es la jota.", f: "Esta es la efe.", v: "Esta es la uve.", ñ: "Esta es la eñe.", g: "Esta es la ge.", h: "Esta es la hache. No suena.", z: "Esta es la zeta.", ll: "Dos eles juntas: elle.", ch: "La ce y la hache juntas: che.", y: "Esta es la ye.", x: "La equis, la ka y la doble u.", tr: "Dos letras con la erre.", bl: "Dos letras con la ele." };
-export const VOZ = { hola: "¡Hola! Vamos a leer.", oye: "Toca lo que oyes.", haz: "Lee, y haz lo que dice.", cuento: "Ahora, un cuento.", traza: "Ahora escríbela con el dedo.", arma: "Arma la palabra.", lee: "Ahora lee tú.", frase: "Lee todo, y toca el dibujo.", casi: "Casi. Mira otra vez.", bien1: "¡Muy bien!", bien2: "¡Eso es!", bien3: "¡Excelente!", tu: "¡Lo leíste tú!", fin: "¡Terminaste! Nos vemos mañana.", toca: "Toca y escucha." };
+export const PRESENTA = { m: "Esta es la eme.", l: "Esta es la ele.", s: "Esta es la ese.", r: "Esta es la erre.", p: "Esta es la pe.", t: "Esta es la te.", n: "Esta es la ene.", al: "Ahora la vocal va primero.", c: "Esta es la ce.", q: "Esta es la cu. Siempre va con la u.", d: "Esta es la de.", b: "Esta es la be grande.", ie: "Dos vocales que suenan juntas.", j: "Esta es la jota.", f: "Esta es la efe.", v: "Esta es la ve pequeña.", ñ: "Esta es la eñe.", g: "Esta es la ge.", h: "Esta es la hache. No suena.", z: "Esta es la zeta.", ll: "Dos eles juntas: elle.", ch: "La ce y la hache juntas: che.", y: "Esta es la ye.", x: "La equis, la ka y la doble u.", tr: "La te y la erre juntas: tra.", bl: "La be y la ele juntas: bla." };
+export const VOZ = { uno: "Primero, oiga cómo suenan las letras.", dos: "Después, arme palabras.", tres: "¡Y lo que lee, pasa!", empieza: "Toque el botón azul para empezar.", hola: "¡Hola! Vamos a leer.", oye: "Toque lo que oye.", haz: "Lea, y haga lo que dice.", cuento: "Ahora, un cuento.", traza: "Ahora escríbala con el dedo.", arma: "Arme la palabra.", lee: "Ahora lea usted.", frase: "Lea todo, y toque el dibujo.", casi: "Casi. Mire otra vez.", bien1: "¡Muy bien!", bien2: "¡Eso es!", bien3: "¡Qué bien lee!", tu: "¡Ya lo leyó!", fin: "¡Terminó! Nos vemos mañana.", toca: "Toque y escuche." };
 // Nombre de archivo de cada audio.
 export const clave = t => t.toLowerCase().normalize("NFC").replace(/[^a-zñáéíóúü0-9 ]/g, "").trim().replace(/ /g, "-").replace(/[^a-z0-9-]/g, c => "_" + c.codePointAt(0).toString(16));
 export const AUDIOS = () => [...new Set([...UNIDADES.flatMap(u => [...u.sil.map(s => "s:" + s), ...u.palabras.flatMap(p => [...p.s.map(s => "s:" + s), "w:" + p.t]), ...u.frases.map(f => "f:" + f.t), ...CUENTOS[u.id].map(x => "f:" + x.t)]), ...Object.values(PRESENTA).map(t => "f:" + t), ...Object.values(VOZ).map(t => "f:" + t)])];
@@ -149,7 +149,7 @@ export const CUENTOS = {
     🌊 Lola lame la ola.
     😈 ¡Ola mala!`),
   s: C(`🐻 Ese oso se asoma.
-    ⛪ Sale a la misa.
+    🥣 Amasa la masa.
     🛋️ Se asoma a la sala.
     👩 ¡Oso, esa es mi sala!`),
   r: C(`🦜 Lalo es mi loro.
@@ -162,7 +162,7 @@ export const CUENTOS = {
     😂 ¡Papá, la sopa se ríe!`),
   t: C(`🦆 Tito es un pato.
     🏍️ Tito ama su moto.
-    🍅 Se topa a un tomate.
+    🍅 Pisa un tomate.
     🍲 ¡Tito, el tomate es sopa!`),
   n: C(`🐒 Nino es un mono.
     🌙 Nino mira la luna.
@@ -179,7 +179,7 @@ export const CUENTOS = {
   q: C(`🐭 Quico es un ratón.
     🧀 Quico saca un queso.
     🦟 Un mosquito mira el queso.
-    🧀 ¡Toma un poquito, mosquito!`),
+    🧀 ¡Tome un poquito, mosquito!`),
   d: C(`🐟 Dino es un pescado.
     🪙 Dino nada con una moneda.
     💵 Todos le piden dinero.
@@ -195,7 +195,7 @@ export const CUENTOS = {
   j: C(`🐰 Julia es una coneja.
     👂 Tiene una oreja sucia.
     🐝 La abeja la mira de lejos.
-    🧼 ¡Julia, usa jabón!`),
+    🧼 ¡Julia, use jabón!`),
   f: C(`🐘 Felipe es un elefante.
     🐬 El delfín saca una foto.
     🦭 La foca sale en la foto.
@@ -243,7 +243,7 @@ export const CUENTOS = {
   bl: C(`🎈 Clara suelta un globo.
     ☁️ El globo flota en las nubes.
     🚲 Clara lo sigue en bicicleta.
-    📖 Y tú ya leíste el cuento completo.`)
+    📖 Y usted ya leyó el cuento completo.`)
 };
 // "Haz lo que dice": quién y dónde. Salen cientos de escenas disparatadas con palabras ya aprendidas.
 // "artículo palabra modo": rueda = cruza la pantalla, brinca = rebota encima, moja = se hunde y salpica, come = se lo come.

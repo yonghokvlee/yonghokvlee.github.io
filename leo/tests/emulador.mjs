@@ -6,9 +6,10 @@ const ev = x => new Promise((res, rej) => { const i = ++id, h = m => { const d =
 const ok = (c, m) => { console.log(c ? "✓" : "✗", m); if (!c) mal = true; }, toca = async a => { if (!await ev(`(()=>{const e=document.querySelector('[data-a="${a}"]');e?.click();return !!e})()`)) throw new Error("no está " + a); await espera(350); };
 const foto = n => fs.writeFileSync(`pruebas/${n}.png`, execSync("adb exec-out screencap -p", { maxBuffer: 5e7 })), adb = c => execSync("adb shell " + c);
 ok(await ev("Capacitor.isNativePlatform()"), "nativa");
+ok(await ev("Capacitor.isPluginAvailable('Haptics')&&(globalThis.capacitorExports||Capacitor).registerPlugin('Haptics').impact({style:'LIGHT'}).then(()=>true)"), "vibración");
 ok(await ev("document.querySelectorAll('.cuadro img').length===2 && [...document.querySelectorAll('.cuadro img')].every(i=>i.naturalWidth)"), "portada con dibujos");
 console.log("  WebView:", await ev("navigator.userAgent.match(/Chrome\\/\\S+/)[0]"));
-await toca("empieza");
+await toca("empieza"); foto("intro"); ok(await ev("LEO.P.v") === "intro", "presentación la primera vez"); for (let n = 0; n < 3; n++) await toca("lamina");
 ok(await ev("new Promise(r=>{const a=new Audio('voz/w-mam_e1.mp3');a.onended=()=>r(true);a.onerror=()=>r(false);a.play().catch(()=>r(false));setTimeout(()=>r(false),6000)})"), "la voz suena sin internet");
 const vistos = new Set();
 for (let n = 0; n < 60; n++) {

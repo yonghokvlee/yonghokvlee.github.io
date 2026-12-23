@@ -5,7 +5,7 @@ const ruta = k => { const f = (k[0] === "s" ? "s-" : k[0] === "w" ? "w-" : "f-")
 export function calla() { turno++; if (actual) { actual.pause(); actual = null; } }
 // Dice una lista seguida; devuelve true si terminó sin que otra voz la cortara.
 export async function di(...ks) {
-  calla(); const t = turno;
+  calla(); const t = turno; if (globalThis.LEO_ESPERA) { await globalThis.LEO_ESPERA; if (t !== turno) return false; } // solo en la demostración: los audios llegan juntos después de la portada
   for (const k of ks) { if (typeof k === "number") { await new Promise(r => setTimeout(r, k)); if (t !== turno) return false; continue; }
     registro.push(k); const a = actual = new Audio(ruta(k));
     await new Promise(r => { a.onended = a.onerror = r; a.onpause = () => r(); a.play().catch(r); setTimeout(r, 7000); });

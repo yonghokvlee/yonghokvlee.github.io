@@ -1,4 +1,4 @@
-// Lógica de Ya Leo, sin pantalla: la usan la app y las pruebas.
+// Lógica de Primer Renglón, sin pantalla: la usan la app y las pruebas.
 import { UNIDADES, TRAZA, CUENTOS, QUIEN, DONDE } from "./datos.js";
 export const IDX = Object.fromEntries(UNIDADES.map((u, i) => [u.id, i]));
 export const REPASO_DIAS = [0, 1, 2, 4, 8, 16, 32];

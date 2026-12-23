@@ -7,7 +7,7 @@ const uri = (D, e) => { const n = cp(e), f = [n, n.replace(/-fe0f/g, ""), n + "-
 // Dibujos hechos con dos o tres: [emoji, x, y, tamaño]
 const JUNTOS = { "👪": [["👨", 0, 6, 146], ["👩", 108, 6, 146], ["👶", 66, 122, 128]], "👭": [["👦", 0, 50, 142], ["👧", 112, 50, 142]] };
 // Portada: los mismos dibujos, más grandes y con papel en vez de maíz, para imprimirlos sobre fondo maíz.
-const PORTADA = ["🐸", "🏍️", "🐻", "🍲", "🦆", "🛏️"];
+const PORTADA = ["🦆", "🛏️", "🐓", "🏍️", "🐸", "🍲"];
 const b = await chromium.launch(), p = await b.newPage(), falta = [], usa = new Set();
 for (const e of es) {
   const num = /^(\d)\ufe0f\u20e3$/.exec(e)?.[1], js = (JUNTOS[e] || [[e, 0, 0, 252]]).map(([q, x, y, t]) => ({ m: uri(MO, q), f: uri(FL, q), x, y, t })); if (!num && js.some(j => !j.m || !j.f)) { falta.push(e); continue; }

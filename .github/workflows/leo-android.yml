@@ -1,5 +1,5 @@
 name: leo-android
-# Compila Ya Leo para Android y lo usa en un emulador sin internet.
+# Compila Primer Renglón para Android y lo usa en un emulador sin internet.
 on:
   push:
     branches: ["claude/project-thread-rjam54"]

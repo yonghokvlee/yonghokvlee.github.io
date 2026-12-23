@@ -14,7 +14,7 @@ async function juega(P, idioma) {
   try {
     await p.goto(w.url); await mide("inicio"); if (N.r() < .3) { await toca("portada"); await dorm(2500); } const t00 = Date.now(); let aha = null;
     if (P.sabe >= 2) { await toca("sondeo"); let e, n = 0; while ((e = await ej())) { const q = e.p.s.reduce((a, s) => a * (.1 + .9 * N.k(s)), 1), bien = N.r() < q + (1 - q) / e.op.length; await dorm(1500); await toca("foto:" + e.op.findIndex(o => (o === e.r) === bien)); await dorm(200); if (++n > 12) break; } apunta({ n: P.n, nivel: await p.evaluate(() => LEO.S?.u ?? LEO.D.ninos[0].s.u), sabe: P.sabe }); await mide("casa"); await toca("leer"); }
-    else await toca("empieza");
+    else { await toca("empieza"); for (let n = 0; n < 3; n++) { await mide("intro"); if (N.r() < .2) { await toca("salta"); break; } await dorm(2500); await toca("lamina"); } }
     for (dia = 0; dia < 4 && Date.now() < fin; dia++) {
       if (dia) { N.noche(); await p.evaluate(d => { sessionStorage.dia = d; }, dia); await p.reload(); await mide("casa"); await toca("leer"); }
       const t0 = Date.now(); let e, bien = 0, tot = 0, errores = 0, porTipo = {}, ult = null, seg = 0, malSeg = 0, salio = false;
