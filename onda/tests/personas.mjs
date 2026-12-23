@@ -1,5 +1,5 @@
-// 28 personas inventadas de Guatemala y alrededores. "quiere" son las cosas que le importan; cada una se comprueba en la app real.
-const P = (n, quien, b, quiere, x = {}) => ({ n, quien, b, quiere: ["rapido", "nuevo", "tactil", "simple", ...quiere], lang: "es", w: 360, h: 740, falta: [], gente: [], ...x });
+// 36 personas inventadas de Guatemala y alrededores. "quiere" son las cosas que le importan; cada una se comprueba en la app real.
+const P = (n, quien, b, quiere, x = {}) => ({ n, quien, b, quiere: ["rapido", "nuevo", "tactil", "simple", "aha", "atractivo", ...quiere], lang: "es", w: 360, h: 740, falta: [], gente: [], ...x });
 const g = (n, t, y, m, d) => ({ n, t, b: { y, m, d, h: null } });
 const luis = g("Luis", "pareja", 1996, 11, 3), mama = g("Mamá", "familia", 1970, 2, 20), gaby = g("Gaby", "amistad", 1999, 8, 9);
 export default [
@@ -31,4 +31,12 @@ export default [
   P("Dulce, 17, Petén", "celular compartido con la hermana", [2009, 12, 15], ["borrar", "priv", "jugar", "coreano"]),
   P("Herber, 36, gimnasio", "se aburre a la semana", [1990, 8, 27], ["nuevo2", "racha", "coleccion", "jugar", "manana"], { falta: [7] }),
   P("Lupita, 48, costurera", "lee despacio, poca escuela", [1978, 5, 20], ["entrada", "texto", "grande", "corto", "fe"], { zoom: 1.3, w: 360, h: 640 }),
+  P("Stephanie, 27, Zacapa", "se aburre en diez segundos si nada le llama la atención", [1999, 3, 3], ["manana", "coleccion", "soltera"]),
+  P("Óscar, 32, repartidor", "abre la app en cada semáforo largo", [1994, 7, 12], ["corto", "racha", "sinRed"], { falta: [2] }),
+  P("Gabriela, 38, maestra", "la usaría con sus alumnas para aprender coreano", [1988, 9, 9], ["jugar", "coreano", "estancia", "fe"]),
+  P("Yessenia, 22, recién terminó con el novio", "no quiere frases de pareja, quiere distraerse", [2004, 6, 25], ["soltera", "estancia", "jugar", "nuevo2"]),
+  P("Don Beto, 67", "su nieta se la instaló", [1959, 2, 14], ["grande", "entrada", "texto", "corto"], { zoom: 1.3 }),
+  P("Camila, 20, Lima", "ya usó tres apps de saju y las borró", [2006, 10, 5], ["nuevo2", "coleccion", "sinAnuncios", "manana", "estancia"]),
+  P("Wendy, 34, maquila", "compara a toda la línea de costura", [1992, 11, 19], ["gente", "whatsapp", "corto"], { gente: [luis, mama, gaby] }),
+  P("현우, 31, 과테말라 주재원", "한국 운세 앱을 매일 쓰던 사람", [1995, 4, 28], ["idioma", "jugar", "racha", "estancia"], { lang: "ko" }),
 ];

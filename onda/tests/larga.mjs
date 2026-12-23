@@ -17,7 +17,7 @@ async function persona() {
   const t0 = Date.UTC(2027, r.n(0, 11), r.n(1, 28), 15); let racha = 0, com = 1, ult = -99, album = new Set(), tit = [];
   try {
     await p.clock.install({ time: t0 }); await p.goto(s.url); await rev("inicio"); if (await p.evaluate(() => document.querySelector(".go").getBoundingClientRect().bottom > innerHeight)) f("botón de inicio fuera de vista");
-    await p.fill("#nom", r.de(NOM)); await p.fill("#bd", "" + r.n(1, 28)); await p.selectOption("#bm", "" + r.n(1, 12)); await p.fill("#by", "" + r.n(1940, 2014)); if (r.si(.3)) await p.selectOption("#bh", "" + r.n(0, 23)); await toca("entrar");
+    await p.fill("#nom", r.de(NOM)); await p.fill("#bd", "" + r.n(1, 28)); await p.selectOption("#bm", "" + r.n(1, 12)); await p.fill("#by", "" + r.n(1940, 2014)); if (r.si(.3)) await p.selectOption("#bh", "" + r.n(0, 23)); await toca("entrar"); await rev("soy"); if (await p.evaluate(() => document.querySelector(".go").getBoundingClientRect().bottom > innerHeight)) f("botón de soy fuera de vista"); await toca("soyok");
     for (dia = 0; dia < 30 && Date.now() < fin; dia++) {
       if (dia && r.si(falta)) continue; tot.dias++; await p.clock.setFixedTime(t0 + dia * 864e5); await p.goto(s.url); await p.waitForSelector(".num");
       const m = await rev("hoy"), h = await p.textContent("h1"); if (m.ar > 1) f("las tres áreas no caben"); const pw = w(m.texto); tot.palabras.push(pw); if (pw > 85) f("hoy pasa de 85 palabras", pw); if (tit.includes(h)) { tot.tituloRep++; f("titular repetido en 30 días", h); } tit.push(h);
@@ -29,6 +29,7 @@ async function persona() {
           const a = await p.evaluate(() => { for (const x of ["bsig", "palsig", "pal:", "bol:", "listo", "cerrar"]) if (document.querySelector(`[data-a^="${x}"]`)) return x; }); if (!a) { f("minuto sin salida"); break; }
           const v = await p.evaluate(x => { const l = document.querySelectorAll(`[data-a^="${x}"]`); return l[l.length - 1].getBoundingClientRect().bottom <= innerHeight; }, a); if (!v) f("hay que deslizar en el minuto: " + a);
           if (a === "pal:") await p.locator('[data-a^="pal:"]').nth(r.n(0, 2)).click(); else await toca(a); k++; if (a === "listo") hecho = true; if (a === "cerrar") break; }
+        if (hecho && r.si(.3) && await p.locator('[data-a="repaso"]').count()) { await toca("repaso"); for (let i = 0; i < 6 && await p.locator('[data-a^="pal:"]').count(); i++) { await rev("repaso"); await p.locator('[data-a^="pal:"]').nth(r.n(0, 2)).click(); await toca("palsig"); } await rev("repaso"); await toca("cerrar"); tot.repasos = (tot.repasos || 0) + 1; }
         if (hecho) { const g = dia - ult; if (racha && g - 1 <= com) { com -= g - 1; racha++; } else racha = 1; if (racha % 5 === 0) com = Math.min(2, com + 1); ult = dia; tot.minutos++; tot.toques.push(k); if (k > 11) f("minuto con más de 11 toques", k);
           const D = await p.evaluate(() => JSON.parse(localStorage["onda.v1"])); if (D.racha.n !== racha || D.racha.com !== com) f("racha mal contada", `${D.racha.n}/${racha}`); album.add(dia); if (Object.keys(D.album).length !== album.size) f("álbum mal contado"); if (new Set(D.sabe).size !== D.sabe.length) f("palabra contada dos veces"); }
       }

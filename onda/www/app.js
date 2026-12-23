@@ -19,7 +19,7 @@ const mio = () => D.b ? S.pilares(D.b, D.zona) : null;
 const deEl = p => p.p || S.pilares(p.b, D.zona || zona());
 const invitado = L.leerCodigo(new URLSearchParams(location.search).get("c"));
 
-let ui = { v: D.b ? "hoy" : invitado ? "invita" : "inicio" }, aviso = "";
+let ui = { v: D.b ? (D.soy ? "hoy" : "soy") : invitado ? "invita" : "inicio" }, aviso = "";
 if (D.b && invitado) ui = { v: "comp", tmp: { n: invitado.n, t: "amistad", p: invitado.p } };
 const $ = document.getElementById("app");
 const b = (a, html, c = "") => `<button data-a="${a}" class="${c}">${html}</button>`;
@@ -51,18 +51,21 @@ const FUEGO = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 
 // La racha sigue viva si los días perdidos caben en los comodines.
 const racha = j => { const r = D.racha, g = j - r.ult; return !r.n || g - 1 > r.com ? 0 : r.n; };
 const nomEst = k => t("est", { a: T().animales[k % 12], e: T().elementos[S.elemT(k % 10)].toLowerCase() });
-const estampa = (k, c = "") => { const [a, , f] = PINTA[S.elemT(k % 10)]; return `<span class="est ${c}" style="background:${a};color:${f}">${animal(k % 12)}</span>`; };
+// Dorada cuando el animal del día es el mío o su pareja de armonía: dos de cada doce días.
+const oro = k => { const r = S.ramas(mio().d % 12, k % 12); return r < 2 ? "dor" + r : ""; };
+const estampa = (k, c = "") => { if (oro(k) && !/falta/.test(c)) c += " oro"; const [a, , f] = PINTA[S.elemT(k % 10)]; return `<span class="est ${c}" style="background:${a};color:${f}">${animal(k % 12)}</span>`; };
 const nAlbum = () => Object.keys(D.album).length;
 
+const opciones = (i, x) => { const o = [i, (i + 7 + x % 20) % 60, (i + 31 + (x * 3) % 20) % 60], g = x % 3; [o[0], o[g]] = [o[g], o[0]]; return { i, o }; };
 // Dos palabras nuevas y una de repaso.
 function preguntas(j) {
   const a = [(j * 2) % 60, (j * 2 + 1) % 60], v = D.sabe.filter(i => !a.includes(i)); if (v.length) a.push(v[(j * 7) % v.length]);
-  return a.map((i, k) => { const o = [i, (i + 7 + (j + k) % 20) % 60, (i + 31 + (j * 3 + k) % 20) % 60], g = (j + k) % 3; [o[0], o[g]] = [o[g], o[0]]; return { i, o }; });
+  return a.map((i, k) => opciones(i, j + k));
 }
-function palabra(j) {
-  const qs = preguntas(j), P = D.pal, col = D.lang === "en" ? 3 : 2, ko = D.lang === "ko", sig = i => ko ? PAL[i][0] : PAL[i][col];
+function palabra(P, qs, titulo) {
+  const col = D.lang === "en" ? 3 : 2, ko = D.lang === "ko", sig = i => ko ? PAL[i][0] : PAL[i][col];
   const { i, o } = qs[P.k], w = PAL[i], si = P.r === i;
-  return `<section class="pal"><div class="fila"><h2>${t("pal")}</h2><span class="der">${P.k + 1}/${P.n}</span></div><div class="w"><b lang="${ko ? "es" : "ko"}">${ko ? w[2] : w[0]}</b>${ko ? "" : `<span>${w[1]}</span>`}</div><p>${P.r === null ? t("pal_q") : si ? t("pal_ok") : t("pal_no", { x: sig(i) })}</p>
+  return `<section class="pal"><div class="fila"><h2>${titulo}</h2><span class="der">${P.k + 1}/${P.n}</span></div><div class="w"><b lang="${ko ? "es" : "ko"}">${ko ? w[2] : w[0]}</b>${ko ? "" : `<span>${w[1]}</span>`}</div><p>${P.r === null ? t("pal_q") : si ? t("pal_ok") : t("pal_no", { x: sig(i) })}</p>
     <div class="op">${o.map(x => b("pal:" + x, sig(x), P.r === null ? "" : x === i ? "bien" : x === P.r ? "mal" : "ap")).join("")}</div>${P.r === null ? "" : b("palsig", t("pal_sig"), "sec")}</section>`;
 }
 const bolsa = c => `<svg viewBox="0 0 80 90" aria-hidden="true"><path d="M26 30Q4 44 8 68Q12 86 40 86T72 68Q76 44 54 30z" fill="${c}"/><path d="M20 12L28 30H52L60 12L50 18L40 10L30 18z" fill="${c}"/><rect x="22" y="26" width="36" height="8" rx="4" fill="#F5B700"/><path d="M34 34l-6 16M46 34l6 16" stroke="#F5B700" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="64" r="11" fill="none" stroke="#F5B700" stroke-width="4"/></svg>`;
@@ -79,7 +82,7 @@ function avance(j) { empezar(j); const tot = D.pal.n + 2, a = (D.bol?.j === j &&
 function minuto(j) {
   const k = S.pilarDia(j), hecho = D.hecho[j];
   return `<section class="alb" data-album><div class="esq">${estampa(k, (hecho ? "ya" : "falta") + " chica")}<div><b>${hecho ? t("va", { n: nAlbum() }) : t("seg_h")}</b><span${hecho ? " data-manana" : ""}>${hecho ? t("man_e", { x: nomEst((k + 1) % 60) }) : t("seg_p", { x: nomEst(k) })}</span></div>${hecho ? estampa((k + 1) % 60, "falta chica") : ""}</div>
-    ${hecho ? b("album", t("ver_al"), "sec") : b("paso", t("seguir"), "go")}</section>`;
+    ${hecho ? `<div class="${D.sabe.length > 2 ? "dos" : ""}">${b("album", t("ver_al"), "sec")}${D.sabe.length > 2 ? b("repaso", t("rep"), "sec") : ""}</div>` : b("paso", t("seguir"), "go")}</section>`;
 }
 
 /* ---------- pantallas ---------- */
@@ -107,10 +110,19 @@ const V = {
   paso() {
     const j = hoy(), e = etapa(j), k = S.pilarDia(j); empezar(j);
     const cab = `<div class="av">${b("tab:hoy", "×", "eq")}<span class="bar" role="progressbar" aria-valuenow="${avance(j)}"><i style="width:${avance(j)}%"></i></span></div>`;
-    const cuerpo = e === 0 ? bolsita(j) + (ui.bv ? `<section>${b("bsig", t("seguir"), "go")}</section>` : "") : e === 1 ? palabra(j)
+    const cuerpo = e === 0 ? bolsita(j) + (ui.bv ? `<section>${b("bsig", t("seguir"), "go")}</section>` : "") : e === 1 ? palabra(D.pal, preguntas(j), t("pal"))
       : e === 2 ? `<section class="gran"><p>${t("pal_fin", { n: D.sabe.length })}</p>${estampa(k, "falta xl")}<h1>${nomEst(k)}</h1>${b("listo", t("pegar"), "go")}</section>`
-      : `<section class="gran">${estampa(k, "ya xl")}<h1>${t("fin_h")}</h1><p class="rg">${FUEGO}${racha(j) === 1 ? t("racha1") : t("rachan", { n: racha(j) })}</p><p data-manana>${t("va", { n: nAlbum() })}. ${t("man_e", { x: nomEst((k + 1) % 60) })}</p>${b("cerrar", t("listo"), "go")}</section>`;
+      : `<section class="gran"><div class="conf" aria-hidden="true">${"<i></i>".repeat(12)}</div>${estampa(k, "ya xl")}<h1${oro(k) ? " data-sorpresa" : ""}>${oro(k) ? t(oro(k)) : t("fin_h")}</h1><p class="rg">${FUEGO}${racha(j) === 1 ? t("racha1") : t("rachan", { n: racha(j) })}</p><p data-manana>${t("va", { n: nAlbum() })}. ${t("man_e", { x: nomEst((k + 1) % 60) })}</p>${b("cerrar", t("listo"), "go")}</section>`;
     return `<main class="flu" style="${pinta(S.elemT(k % 10))}">${cab}${cuerpo}</main>`;
+  },
+  // Primera vez: antes del día, quién soy según Corea.
+  soy() {
+    const p = mio(), [ti, tx] = T().yo[p.d % 10];
+    return `<main class="ini soy" style="${pinta(S.elemT(p.d % 10))}"><header class="top" data-aha="yo"><p>${t("eres")}</p><h1>${ti}</h1>${animal(p.d % 12)}<p class="tx">${tx}</p></header>${franja(...PINTA[S.elemT(p.d % 10)])}<section>${b("soyok", t("ver"), "go")}</section></main>`;
+  },
+  repaso() {
+    const R = ui.r, fin = R.k >= R.n;
+    return `<main class="flu" style="${pinta(1)}"><div class="av">${b("tab:hoy", "×", "eq")}<span class="bar"><i style="width:${100 * R.k / R.n}%"></i></span></div>${fin ? `<section class="gran"><h1>${t("rep_fin", { a: R.a, n: R.n })}</h1>${b("cerrar", t("listo"), "go")}</section>` : palabra(R, R.qs, t("rep"))}</main>`;
   },
   album() {
     const k0 = S.pilarDia(hoy());
@@ -150,10 +162,11 @@ function draw(keep) {
   ajustar();
 }
 // Con letra grande o pantalla baja, el encabezado se encoge para que las tres áreas se vean sin deslizar.
-function ajustar() { const m = $.querySelector("main"); if (/inicio|invita/.test(ui.v)) return m.classList.toggle("bajo", innerHeight < 620 || (m.classList.remove("bajo"), $.querySelector(".go").getBoundingClientRect().bottom + scrollY > innerHeight)); if (ui.v !== "hoy") return; m.classList.remove("j1", "j2", "j3"); for (const c of ["j1", "j2", "j3"]) if ($.querySelector(".ar:last-child").getBoundingClientRect().bottom + scrollY > innerHeight - $.querySelector("nav").offsetHeight) m.classList.add(c); }
+function ajustar() { const m = $.querySelector("main"); if (/inicio|invita|soy/.test(ui.v)) return m.classList.toggle("bajo", innerHeight < 620 || (m.classList.remove("bajo"), $.querySelector(".go").getBoundingClientRect().bottom + scrollY > innerHeight)); if (ui.v !== "hoy") return; m.classList.remove("j1", "j2", "j3"); for (const c of ["j1", "j2", "j3"]) if ($.querySelector(".ar:last-child").getBoundingClientRect().bottom + scrollY > innerHeight - $.querySelector("nav").offsetHeight) m.classList.add(c); }
 addEventListener("resize", ajustar);
-const go = (v, x = {}) => { aviso = ""; const antes = ui.v; ui = { v, ...x }; if (/comp|nuevo|paso|album/.test(v) && !/comp|nuevo|paso|album/.test(antes)) history.pushState(1, ""); draw(); };
-addEventListener("popstate", () => { if (/comp|nuevo|paso|album/.test(ui.v)) { aviso = ""; ui = { v: /comp|nuevo/.test(ui.v) ? "quien" : "hoy" }; draw(); } });
+const SUB = /comp|nuevo|paso|album|repaso/;
+const go = (v, x = {}) => { aviso = ""; if (v === "hoy" && !D.soy) v = "soy"; const antes = ui.v; ui = { v, ...x }; if (SUB.test(v) && !SUB.test(antes)) history.pushState(1, ""); draw(); };
+addEventListener("popstate", () => { if (SUB.test(ui.v)) { aviso = ""; ui = { v: /comp|nuevo/.test(ui.v) ? "quien" : "hoy" }; draw(); } });
 // Un anuncio solo al cerrar algo que ya se leyó.
 async function pausa() { const j = hoy(); if (Ads.puede(D, j) && await Ads.mostrar(ads())) { Ads.anotar(D, j); save(); } }
 
@@ -175,6 +188,8 @@ const A = {
     if (ui.v === "invita") { const q = { id: Date.now(), n: invitado.n || "?", t: "amistad", p: invitado.p }; D.gente.push(q); save(); return go("comp", { id: q.id }); }
     save(); programar(); go("hoy");
   },
+  soyok() { D.soy = 1; save(); go("hoy"); },
+  repaso() { const l = [...D.sabe].sort(() => Math.random() - .5).slice(0, 5); go("repaso", { r: { k: 0, r: null, a: 0, n: l.length, qs: l.map((i, k) => opciones(i, hoy() + k)) } }); },
   tab(v) { go(v); }, nuevo() { go("nuevo"); },
   tipo(k) { ui.n = document.getElementById("qn").value; const g = x => +document.getElementById("q" + x).value || ""; ui.b = { d: g("d"), m: g("m"), y: g("y") }; ui.t = k; draw(1); },
   guardar() {
@@ -192,11 +207,11 @@ const A = {
   },
   album() { go("album"); }, paso() { go("paso"); }, bol(n) { D.bol = { j: hoy(), n: +n }; ui.bv = 1; save(); draw(1); }, bsig() { ui.bv = 0; draw(1); },
   async cerrar() { await pausa(); go("hoy"); },
-  pal(x) { if (D.pal.r !== null) return; D.pal.r = +x; const { i } = preguntas(D.pal.j)[D.pal.k]; if (+x === i && !D.sabe.includes(i)) D.nuevas = [...(D.nuevas || []), i]; save(); draw(1); },
-  palsig() { D.pal.k++; D.pal.r = null; if (D.pal.k >= D.pal.n) { D.sabe.push(...(D.nuevas || [])); D.nuevas = []; } save(); draw(1); },
+  pal(x) { if (ui.r) { const R = ui.r; if (R.r !== null) return; R.r = +x; if (+x === R.qs[R.k].i) R.a++; return draw(1); } if (D.pal.r !== null) return; D.pal.r = +x; const { i } = preguntas(D.pal.j)[D.pal.k]; if (+x === i && !D.sabe.includes(i)) D.nuevas = [...(D.nuevas || []), i]; save(); draw(1); },
+  palsig() { if (ui.r) { ui.r.k++; ui.r.r = null; return draw(1); } D.pal.k++; D.pal.r = null; if (D.pal.k >= D.pal.n) { D.sabe.push(...(D.nuevas || [])); D.nuevas = []; } save(); draw(1); },
   async manana() { const r = await Ads.premio(ads()); if (r === "no") return; go("hoy", { man: 1 }); if (r === "sin") { aviso = t("sin_m"); draw(1); } },
   hoyv() { go("hoy"); }, avisar, cambiar() { go("inicio"); },
-  todo() { if (!ui.q) { ui.q = 1; return draw(1); } plug("LocalNotifications")?.cancel({ notifications: Array.from({ length: 14 }, (_, i) => ({ id: i + 1 })) }); const lang = D.lang; D = { lang, gente: [], hecho: {}, album: {}, sabe: [], racha: { n: 0, ult: 0, com: 1 } }; save(); go("inicio"); },
+  todo() { if (!ui.q) { ui.q = 1; return draw(1); } plug("LocalNotifications")?.cancel({ notifications: Array.from({ length: 14 }, (_, i) => ({ id: i + 1 })) }); const lang = D.lang; D = { lang, soy: 0, gente: [], hecho: {}, album: {}, sabe: [], racha: { n: 0, ult: 0, com: 1 } }; save(); go("inicio"); },
 };
 $.addEventListener("click", e => { const x = e.target.closest("[data-a]"); if (!x) return; const [k, ...r] = x.dataset.a.split(":"); A[k](r.join(":")); });
 // Al volver otro día con la app abierta, la lectura cambia sola.

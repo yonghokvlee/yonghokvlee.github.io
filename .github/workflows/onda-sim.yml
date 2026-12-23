@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency: onda-sim
+concurrency: { group: onda-sim, cancel-in-progress: true }
 jobs:
   larga:
     runs-on: ubuntu-latest
