@@ -31,7 +31,7 @@ const N = Number(process.argv[3] ?? 240), gente = Array.from({ length: N }, (_, 
   const dia = mas('2022-03-01', Math.floor(az() * 1750)), dow = (new Date(dia).getUTCDay() + 6) % 7;
   // Lunes por la mañana todavía no hay dato nuevo. Algunos llevan días o semanas sin internet.
   const atraso = az() < t.viejo ? de([4, 9, 15, 25, 45]) : 0, sabido = mas(dia, -atraso - (dow === 0 && !atraso && az() < 0.7 ? 1 : 0));
-  return { i, tipo, ...t, prov, dep, mun: de(hoy.referencia.municipios[dep])[0], comb: de(t.combs), serv: az() < (prov ? 0.6 : 0.4) ? 'c' : 'a', dia, sabido, atraso, extra: de([-0.3, 0, 0.1, 0.5, 1.2, 2, 3]), vp: de([[320, 640], [360, 640], [360, 740], [390, 844], [412, 915]]), idioma: az() < 0.9 ? 'es' : 'ko', az: Array.from({ length: 60 }, () => [az(), gauss(), gauss()]) };
+  return { i, tipo, ...t, prov, dep, mun: de(hoy.referencia.municipios[dep])[0], comb: de(t.combs), serv: az() < (prov ? 0.6 : 0.4) ? 'c' : 'a', dia, sabido, atraso, vuelve: de([3, 4, 7, 7, 10, 14]), extra: de([-0.3, 0, 0.1, 0.5, 1.2, 2, 3]), vp: de([[320, 640], [360, 640], [360, 740], [390, 844], [412, 915]]), idioma: az() < 0.9 ? 'es' : 'ko', az: Array.from({ length: 60 }, () => [az(), gauss(), gauss()]) };
 });
 mkdirSync('pruebas', { recursive: true });
 const srv = await servir(process.env.DIST ?? 'dist'), nav = await chromium.launch(), out = [];
@@ -47,7 +47,7 @@ async function uno(g) {
   const id = (x) => p.locator(`[data-testid="${x}"]`), hay = async (x) => (await id(x).count()) > 0; let toques = 0; const causas = [];
   const tocar = async (x) => { await id(x).scrollIntoViewIfNeeded(); const b = await id(x).boundingBox(), [, gx, gy] = suerte(); toques++; await p.mouse.click(b.x + b.width / 2 + gx * g.dedo, b.y + b.height / 2 + gy * g.dedo); await p.waitForTimeout(25); };
   const poner = async () => { if (!(await hay('buscar'))) return; await id('buscar').fill(g.mun.slice(0, 6)); await id(`mun-${g.dep}-${g.mun}`).click(); toques += 2; };
-  const monto = (x) => Number((x ?? '').match(/Q([\d.]+)/)?.[1] ?? 0), inicio = monto(await id('semana-tanque').textContent()), palabras = () => p.evaluate(() => document.querySelector('[data-testid=listo]').innerText.split(/\s+/).filter((w) => /[a-záéíóúñ가-힣]{2}/i.test(w)).length), leidas = Math.min(40, await palabras());
+  const monto = (x) => Number((x ?? '').match(/Q([\d.]+)/)?.[1] ?? 0), inicio = monto(await id('semana-tanque').textContent()), palabras = () => p.evaluate(() => [...document.querySelectorAll('[data-testid=listo] [dir=auto]')].filter((x) => { const b = x.getBoundingClientRect(); return b.width && b.top < innerHeight - 4; }).map((x) => x.textContent).join(' ').split(/\s+/).filter((w) => /[a-záéíóúñ가-힣]{2}/i.test(w)).length), leidasTodas = await palabras(), leidas = Math.min(40, leidasTodas);
   let lugarBien = !g.prov && g.mun === 'Guatemala', servBien = g.serv === 'a';
   if (!lugarBien && suerte()[0] < g.lugar) { await tocar('abrir-lugar'); await poner(); }
   if (g.comb) for (let n = 0; n < 3 && (await id(`comb-${g.comb}`).getAttribute('aria-pressed')) !== 'true'; n++) await tocar(`comb-${g.comb}`);
@@ -82,7 +82,15 @@ async function uno(g) {
   // Tiempo estimado: 1.3 s por toque y 4 palabras por segundo. Momento ajá: una cifra propia (su tanque, bien configurado) de Q5 o más, o el total del año
   const final = fin && fin !== 'no se' ? await p.evaluate(() => [document.querySelector('[data-testid=tanque]')?.textContent, document.querySelector('[data-testid=anual]')?.textContent].join(' ')) : '';
   const segundos = toques * 1.3 + leidas / 4 + 3, segundosVuelta = 4 * 1.3 + 3, aja = !tanqueMal && dist <= 1 && Math.max(inicio, ...[...final.matchAll(/Q([\d.,]+)/g)].map((m) => Number(m[1].replace(',', '')))) >= 5;
-  await c.close(); return { segundos, aja, ajaInicio: inicio >= 5, ...g, az: 0, precio, cierto, fin, dist, aviso, toques, tanqueMal, causas };
+  // Vuelve a cargar días después con los datos de ese día: ¿hay algo nuevo que ver y la respuesta sale con cuatro toques?
+  const antes = await id('semana').textContent().catch(() => ''), diaV = mas(g.dia, g.vuelve), pubV = datos(null, mas(diaV, -(new Date(diaV).getUTCDay() === 1 ? 1 : 0)));
+  await p.evaluate((d) => localStorage.setItem('galon:datos', d), JSON.stringify({ ...pubV, actualizado: '2099-' + pubV.actualizado.slice(5) }));
+  await p.clock.setFixedTime(new Date(`${diaV}T10:00:00-06:00`)); await p.goto(srv.url); await p.getByTestId('listo').waitFor(); await p.waitForTimeout(60); await p.evaluate(agranda, g.letra); await p.waitForTimeout(40);
+  const novedad = (await id('semana').textContent()) !== antes, plataV = monto(await id('semana-tanque').textContent()) >= 5, cabe = await p.evaluate(() => { const b = document.querySelector('[data-testid=t-0]')?.getBoundingClientRect(); return !!b && b.bottom <= innerHeight + 1; });
+  let nV = 0; for (const x of tx) { await id(`t-${x}`).click(); nV++; } const directa = nV === 4 && ((await hay('respuesta')) || (await hay('raro')) || (await hay('sin-datos')));
+  // Atractivo 30: cifra propia al abrir 10, 40 palabras o menos 10, todo a la vista 10. Tiempo 30: primera respuesta en 30 s 10, al volver en 10 s 10, algo nuevo al volver 10. Momento ajá 40: al abrir 15, en total 25
+  const palabrasInicio = leidasTodas, gusto = { atractivo: (inicio >= 5 ? 10 : 0) + (palabrasInicio <= 40 ? 10 : 0) + (cabe ? 10 : 0), tiempo: (segundos <= 30 ? 10 : 0) + (directa ? 10 : 0) + (novedad ? 10 : 0), aja: (inicio >= 5 ? 15 : 0) + (aja ? 25 : 0) };
+  await c.close(); return { gusto, palabrasInicio, novedad, plataV, cabe, directa, segundos, aja, ajaInicio: inicio >= 5, ...g, az: 0, precio, cierto, fin, dist, aviso, toques, tanqueMal, causas };
 }
 let i = 0; await Promise.all(Array.from({ length: 6 }, async () => { while (i < gente.length) { const g = gente[i++]; out.push(await uno(g).catch((e) => ({ ...g, az: 0, dist: 9, causas: ['error: ' + e.message.split('\n')[0]] }))); } }));
 await nav.close(); srv.cerrar();
@@ -90,5 +98,8 @@ await nav.close(); srv.cerrar();
 const vale = (o) => (o.dist <= 1 ? 1 : o.fin === 'no se' || (o.fin && o.aviso) ? 0.5 : 0), pct = (a) => (100 * a.reduce((x, o) => x + vale(o), 0) / a.length).toFixed(1);
 console.log(`DIFÍCIL ${pct(out)} / 100 (${N} personas, semilla ${process.argv[2] ?? 7}) | nivel exacto ${(100 * out.filter((o) => o.dist === 0).length / N).toFixed(0)}% | error dicho con seguridad ${(100 * out.filter((o) => o.dist > 1 && o.fin && o.fin !== 'no se' && !o.aviso).length / N).toFixed(1)}% | monto del tanque muy errado ${(100 * out.filter((o) => o.tanqueMal).length / N).toFixed(0)}% | ajá al abrir ${(100 * out.filter((o) => o.ajaInicio).length / N).toFixed(0)}%, ajá total ${(100 * out.filter((o) => o.aja).length / N).toFixed(0)}% | primera respuesta ${out.map((o) => o.segundos ?? 99).sort((a, b) => a - b)[N >> 1].toFixed(0)} s | toques medianos ${out.map((o) => o.toques ?? 99).sort((a, b) => a - b)[N >> 1]}`);
 for (const t of Object.keys(TIPOS)) { const a = out.filter((o) => o.tipo === t); console.log(`  ${t}: ${pct(a)} (${a.length})`); }
+const med = (f) => out.reduce((x, o) => x + (o.gusto ? Number(f(o)) : 0), 0) / N;
+console.log(`  GUSTO ${med((o) => o.gusto.atractivo + o.gusto.tiempo + o.gusto.aja).toFixed(1)} / 100 | atractivo ${med((o) => o.gusto.atractivo).toFixed(1)}/30, tiempo ${med((o) => o.gusto.tiempo).toFixed(1)}/30, ajá ${med((o) => o.gusto.aja).toFixed(1)}/40 | palabras al abrir ${out.map((o) => o.palabrasInicio ?? 0).sort((a, b) => a - b)[N >> 1]}, teclado entero ${(100 * med((o) => o.cabe)).toFixed(0)}%, novedad al volver ${(100 * med((o) => o.novedad)).toFixed(0)}%, con Q5+ propios ${(100 * med((o) => o.plataV)).toFixed(0)}%`);
+for (const t of Object.keys(TIPOS)) { const a = out.filter((o) => o.tipo === t && o.gusto); console.log(`    ${t}: atractivo ${(a.reduce((x, o) => x + o.gusto.atractivo, 0) / a.length).toFixed(1)}, tiempo ${(a.reduce((x, o) => x + o.gusto.tiempo, 0) / a.length).toFixed(1)}, ajá ${(a.reduce((x, o) => x + o.gusto.aja, 0) / a.length).toFixed(1)}, al volver Q5+ propios ${(100 * a.filter((o) => o.plataV).length / a.length).toFixed(0)}%`); }
 const cs = {}; for (const o of out.filter((o) => vale(o) < 1)) for (const c of o.causas) cs[c] = (cs[c] ?? 0) + 1; console.log('causas de error:', cs);
 writeFileSync('pruebas/dificil.json', JSON.stringify(out));

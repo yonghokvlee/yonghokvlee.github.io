@@ -48,6 +48,13 @@ export function semana(d: Datos, dep: string, c: Comb): Semana {
   return { precio: u.v, cambio: Math.abs(cambio) < 0.05 ? 0 : cambio, mes: Math.abs(mes) < 0.05 ? 0 : mes, fecha: u.f };
 }
 
+/** Qué cifra mostrar para el tanque de la persona: la de la semana, o la del mes si la semana casi no se nota (menos de Q5) y el mes dice más. En una moto pasa seguido. */
+export function noticia(w: Semana, tanque: number): { de: 'semana' | 'mes' | 'nada'; monto: number } {
+  const sem = w.cambio * tanque, mes = w.mes * tanque;
+  if (Math.abs(sem) < 5 && Math.abs(mes) > Math.abs(sem)) return { de: 'mes', monto: mes };
+  return sem ? { de: 'semana', monto: sem } : { de: 'nada', monto: 0 };
+}
+
 export type Nivel = 'bueno' | 'normal' | 'algo' | 'caro';
 export type Veredicto = { nivel: Nivel; justo: number; promedio: number; dif: number; estimado: boolean; fecha: string };
 /** Compara un precio con la referencia oficial del municipio y con el promedio que se cobra en el departamento. */
