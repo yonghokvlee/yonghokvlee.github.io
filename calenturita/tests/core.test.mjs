@@ -9,7 +9,10 @@ test("temperatura escrita sin punto y en Fahrenheit", () => {
 test("edad con el mes solamente cuenta la más baja posible", () => { assert.equal(C.ageMonths("2026-09", N), 2); assert.equal(C.ageMonths("2026-09", new Date(2026, 11, 31).getTime()), 3); assert.equal(C.ageMonths("2026-12", N), 0); assert.equal(C.ageMonths("2024-12", N), 23); });
 test("menor de 3 meses con calentura: rojo", () => { assert.equal(A("2026-10", T(0, 37.5)).level, "rojo"); assert.equal(A("2026-10", T(0, 37.4)).level, "nada"); assert.equal(A("2026-10", T(0, 37.9, "recto")).level, "nada"); assert.equal(A("2026-10", T(0, 38, "recto")).level, "rojo"); assert.equal(A("2026-10", { i: "x", k: "t", hot: 1, w: "axila", t: N }).level, "rojo"); assert.equal(A("2026-10", T(0, 35.5)).level, "rojo"); });
 test("bajar no borra el rojo del bebé en 24 horas", () => assert.equal(A("2026-10", T(5, 38.4), T(0, 37)).level, "rojo"));
-test("3 a 5 meses con 39: consulte hoy", () => { assert.equal(A("2026-08", T(0, 39)).level, "ambar"); assert.equal(A("2026-08", T(0, 38.5)).level, "verde"); });
+test("3 a 5 meses: con calentura consulte hoy, con 39 emergencia", () => { assert.equal(A("2026-08", T(0, 39)).level, "rojo"); assert.equal(A("2026-08", T(0, 38.5)).level, "ambar"); assert.equal(A("2026-08", T(0, 37)).level, "nada"); });
+test("menos de 36 antes de los 5 años: rojo hasta que otra medida lo descarte", () => { assert.equal(A("2024-06", T(0, 35.9)).level, "rojo"); assert.equal(A("2024-06", T(0.1, 35.9), T(0, 36.4)).level, "nada"); assert.equal(A("2024-06", T(0, 36)).level, "nada"); });
+test("boca 37.8", () => { assert.ok(C.isFever(T(0, 37.8, "boca"))); assert.ok(!C.isFever(T(0, 37.7, "boca"))); });
+test("sin horas anotadas, avisa de toda dosis de las últimas 24 horas y no propone horas", () => { const f = h => C.medWarnings(K(old, [M(h, "ace")]), { t: N, ...M(0, "ace") }, N).map(w => [w.id, w.iv]); assert.deepEqual(f(20), [["reciente", 0]]); assert.deepEqual(f(24), []); assert.equal(C.meds(K(old, [M(3, "ace")]), N)[0].next, 0); });
 test("40 una vez y repetido", () => { assert.equal(A(old, T(0, 40)).level, "ambar"); assert.equal(A(old, T(2, 40.1), T(0, 40)).level, "rojo"); });
 test("duración por edad", () => {
   assert.equal(A("2025-06", T(25, 38.5), T(12, 38.2), T(0, 38.4)).level, "ambar"); assert.equal(A(old, T(25, 38.5), T(12, 38.2), T(0, 38.4)).level, "verde");

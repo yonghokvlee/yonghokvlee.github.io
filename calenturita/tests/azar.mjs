@@ -3,15 +3,15 @@
 import { servir, navegador } from "./servidor.mjs";
 const [min = 1, seed = 1, lang = "es"] = process.argv.slice(2), { s, url } = await servir(), b = await navegador().launch(), end = Date.now() + min * 6e4, H = 36e5;
 let S = +seed * 7919; const R = () => { S = S + 0x6D2B79F5 | 0; let t = Math.imul(S ^ S >>> 15, 1 | S); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }, I = n => Math.floor(R() * n), pick = a => a[I(a.length)];
-const RED = ["conv", "dorm", "beber", "vomita", "resp", "cuello", "piel", "sangre", "barriga", "irrit"], AMB = ["orina", "ronchas", "dolor", "peor", "defensas"], tally = {}, fails = new Map(); let fam = 0, steps = 0;
+const RED = ["conv", "dorm", "beber", "vomita", "resp", "cuello", "piel", "manchas", "seco", "sangre", "barriga", "irrit"], AMB = ["orina", "ronchas", "dolor", "peor", "defensas"], tally = {}, fails = new Map(); let fam = 0, steps = 0;
 const fail = (k, d) => { if (!fails.has(k)) { fails.set(k, { n: 0, d }); console.log("FALLA", k, "|", JSON.stringify(d).slice(0, 900)); } fails.get(k).n++; };
 // Historia: [{t,k,...}]. Devuelve el nivel mínimo aceptable.
 function juez(h, now, meses) {
-  const hot = e => e.k === "t" && (e.v === "hot" || e.v >= (e.w === "axila" ? 37.5 : 38)), doc = Math.max(-1, ...h.filter(e => e.k === "doc").map(e => e.t)), z = h.filter(e => e.t > doc), hoy = z.filter(e => e.k === "t" && now - e.t <= 24 * H);
+  const hot = e => e.k === "t" && (e.v === "hot" || e.v >= (e.w === "axila" ? 37.5 : e.w === "boca" ? 37.8 : 38)), doc = Math.max(-1, ...h.filter(e => e.k === "doc").map(e => e.t)), z = h.filter(e => e.t > doc), hoy = z.filter(e => e.k === "t" && now - e.t <= 24 * H);
   const ult = z.filter(e => e.k === "s").at(-1)?.s || [], sig = new Set([...ult, ...(z.some(e => e.k === "s" && e.s.includes("conv")) ? ["conv"] : [])]);
   const T = h.filter(e => e.k === "t"), fin = T.at(-1), f = h.filter(hot), zt = z.filter(e => e.k === "t").at(-1);
-  if ([...sig].some(x => RED.includes(x)) || (meses < 3 && (hoy.some(hot) || (zt && zt.v < 36 && now - zt.t <= 24 * H))) || hoy.filter(e => e.v >= 40).length >= 2) return "rojo";
-  if ([...sig].some(x => AMB.includes(x)) || hoy.some(e => e.v >= 40) || (meses >= 3 && meses < 6 && hoy.some(e => e.v >= 39))) return "ambar";
+  if ([...sig].some(x => RED.includes(x)) || (meses < 3 && hoy.some(hot)) || (meses < 60 && zt && zt.v < 36 && now - zt.t <= 24 * H) || (meses >= 3 && meses < 6 && hoy.some(e => e.v >= 39)) || hoy.filter(e => e.v >= 40).length >= 2) return "rojo";
+  if ([...sig].some(x => AMB.includes(x)) || hoy.some(e => e.v >= 40) || (meses >= 3 && meses < 6 && hoy.some(hot))) return "ambar";
   if (f.length) {
     let i = f.length - 1; while (i && f[i].t - f[i - 1].t <= 24 * H) i--;
     const t0 = i ? f[i].t : Math.min(f[0].t, h.filter(e => e.k === "since").at(-1)?.from ?? Infinity), hasta = hot(fin) && now - fin.t <= 24 * H ? now : f.at(-1).t, horas = (hasta - t0) / H;
@@ -37,14 +37,14 @@ async function familia() {
       const w = R(); steps++;
       if (w < .55) {
         await tap("temp"); const donde = pick(["axila", "axila", "frente", "oido", "boca", "recto"]); await g.selectOption("#wh0", donde); let v;
-        if (R() < .08) { v = "hot"; await tap("hot"); } else { const c = 36 + R() * 4.6; if (R() < .2) { const f = Math.round((c * 1.8 + 32) * 10) / 10; v = Math.round((f - 32) / 1.8 * 10) / 10; for (const d of f.toFixed(1).replace(".", "")) await tap("k:" + d); } else { v = Math.round(c * 10) / 10; for (const d of v.toFixed(1).replace(".", "")) await tap("k:" + d); } await tap("saveT"); }
+        if (R() < .08) { v = "hot"; await tap("hot"); } else { const c = 35.4 + R() * 5.2; if (R() < .2) { const f = Math.round((c * 1.8 + 32) * 10) / 10; v = Math.round((f - 32) / 1.8 * 10) / 10; for (const d of f.toFixed(1).replace(".", "")) await tap("k:" + d); } else { v = Math.round(c * 10) / 10; for (const d of v.toFixed(1).replace(".", "")) await tap("k:" + d); } await tap("saveT"); }
         h.push({ t: now, k: "t", v, w: donde }); trace.push(`[${v} ${donde}]`);
         if (await g.$('[data-a="since:0"]')) { const q = I(5); await tap("since:" + q); h.push({ t: now, k: "since", from: now - [0, 6, 24, 48, 73][q] * H }); }
         if (await g.$('[data-a="saveS"]')) await tap("home");
       } else if (w < .78) {
         await tap("med"); const [m, name] = pick([["ace"], ["ace"], ["ibu"], ["ace", "Tempra gotas"], ["ibu", "Advil infantil"], ["asp", "Aspirina"]]); await tap("m:" + (name ? "otra" : m)); if (name) await g.fill("#mn", name); await tap("saveM");
         const W = await g.$$eval("[data-w]", l => l.map(e => e.dataset.w)), pasó = last[m] ? (now - last[m]) / H : 99;
-        if (pasó < (iv[m] || 6) - .02 && !W.includes("antes") && !W.includes("reciente")) fail("dosis repetida sin aviso", { pasó, m, iv, trace }); if (pasó > (iv[m] || 6) + .02 && W.some(x => x === "antes" || x === "reciente")) fail("aviso de repetición de más", { pasó, m, iv, trace });
+        if (pasó < (iv[m] || 24) - .02 && !W.includes("antes") && !W.includes("reciente")) fail("dosis repetida sin aviso", { pasó, m, iv, trace }); if (pasó > (iv[m] || 24) + .02 && W.some(x => x === "antes" || x === "reciente")) fail("aviso de repetición de más", { pasó, m, iv, trace });
         if (m === "ibu" && !W.includes("dengue")) fail("ibuprofeno sin aviso de dengue", trace); if (m === "asp" && !W.includes("aspirina")) fail("aspirina sin aviso", trace); if (await edad() < 3 && !W.includes("bebe")) fail("bebé sin aviso", trace);
         if (W.length && R() < .5) await tap("home"); else { if (W.length) await tap("saveM!"); last[m] = now; h.push({ t: now, k: "m" }); if (await g.$('[data-a="ivs:6"]')) { const x = pick([0, 4, 6, 8]); await tap("ivs:" + x); iv[m] = x; } }
       } else if (w < .86) { await tap("signs"); const l = [...new Set(Array.from({ length: I(3) }, () => pick(R() < .5 ? RED : AMB)))]; for (const x of l) await tap("sg:" + x); await tap("saveS"); h.push({ t: now, k: "s", s: l }); if (R() < .1 && await g.$('[data-a="undo"]')) { await tap("undo"); h.pop(); } }

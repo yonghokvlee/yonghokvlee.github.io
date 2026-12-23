@@ -2,11 +2,11 @@
 // Las fuentes de cada regla están en docs/fuentes.md.
 export const H = 36e5, DAY = 24 * H;
 export const WHERE = ["axila", "frente", "oido", "boca", "recto"];
-export const RED = ["conv", "dorm", "beber", "vomita", "resp", "cuello", "piel", "sangre", "barriga", "irrit"];
+export const RED = ["conv", "dorm", "beber", "vomita", "resp", "cuello", "piel", "manchas", "seco", "sangre", "barriga", "irrit"];
 export const AMB = ["orina", "ronchas", "dolor", "peor", "defensas"];
 
-// En la axila se mide más bajo: 37.5 (AIEPI). En lo demás, 38.
-export const feverAt = w => (w === "axila" ? 37.5 : 38);
+// Axila 37.5 (OPS, AIEPI). Recto, oído y frente 38, boca 37.8 (HealthyChildren).
+export const feverAt = w => ({ axila: 37.5, boca: 37.8 })[w] || 38;
 export const isTemp = e => e.k === "t";
 export const isFever = e => isTemp(e) && (e.hot || e.v >= feverAt(e.w));
 
@@ -78,15 +78,15 @@ export function assess(kid, now) {
   // Una convulsión sigue siendo motivo de consulta aunque ya haya pasado.
   if (checks.some(c => c.s.includes("conv")) && !red.includes("conv")) red.push("conv");
   if (age < 3 && day.some(isFever)) red.push("bebe");
-  if (age < 3 && last && !last.hot && last.v < 36 && now - last.t <= DAY) red.push("frio");
+  if (age < 60 && last && !last.hot && last.v < 36 && now - last.t <= DAY) red.push("frio");
   const high = day.filter(e => e.v >= 40).length;
   if (high > 1) red.push("alta2"); else if (high) amb.push("alta1");
-  if (age >= 3 && age < 6 && day.some(e => e.v >= 39)) amb.push("bebe6");
+  if (age >= 3 && age < 6) { if (day.some(e => e.v >= 39)) red.push("bebe39"); else if (day.some(isFever)) amb.push("bebe6"); }
   const span = feverSpan(ep, now);
   if (span && !doc) { if (age < 24 ? span.hours >= 24 : span.hours > 72) amb.push(age < 24 ? "dur24" : "dur72"); }
   if (span && doc && span.last > doc.t + 48 * H) amb.push("sigue");
   const lastAll = ep.filter(isTemp).pop(), low = lastAll && !isFever(lastAll) && span && now - span.last <= 72 * H;
-  return { level: red.length ? "rojo" : amb.length ? "ambar" : low ? "bajo" : lastAll && isFever(lastAll) ? "verde" : "nada", why: [...red, ...amb], low: !!low, doc: !!doc, span, age, last: lastAll, ep };
+  return { level: red.length ? "rojo" : amb.length ? "ambar" : low ? "bajo" : lastAll && isFever(lastAll) ? "verde" : "nada", why: [...red, ...amb], low: !!low, doc: !!doc, chk: !!chk && now - chk.t <= DAY, span, age, last: lastAll, ep };
 }
 
 // Última dosis de cada medicina en el episodio, con el tiempo pasado y las veces en 24 horas corridas (no desde medianoche).
@@ -104,7 +104,7 @@ export function medWarnings(kid, d, now) {
   const w = [], t = d.t ?? now, age = ageMonths(kid.b, now), iv = kid.iv?.[medKey(d)] || 0;
   const others = kid.log.filter(e => e.k === "m" && e.i !== d.i);
   const near = others.filter(e => sameMed(e, d)).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0];
-  if (near) { const gap = Math.abs(near.t - t); if (gap < (iv || 6) * H - 6e4) w.push({ id: iv ? "antes" : "reciente", hi: 1, gap, at: near.t, iv }); }
+  if (near) { const gap = Math.abs(near.t - t); if (gap < (iv || 24) * H - 6e4) w.push({ id: iv ? "antes" : "reciente", hi: 1, gap, at: near.t, iv }); }
   if (d.m === "asp") w.push({ id: "aspirina", hi: 1 });
   if (d.m === "dip") w.push({ id: "dipirona", hi: 1 });
   if (age < 3) w.push({ id: "bebe", hi: 1 });
