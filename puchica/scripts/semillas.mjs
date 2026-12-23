@@ -9,10 +9,10 @@ for (const [t, cuantos] of Object.entries(HAY)) if (!solo || solo === t) r[t] = 
   let par = '03';
   nivelDe(`${t}${k}`, (gana, armar, vale) => {
     let mejor = null, d = -99;
-    for (let s = 0; s < CIFRAS.length && !(mejor && s >= (gana < 0.2 ? 62 : 26)); s++) {
+    for (let s = 0; s < CIFRAS.length && !(mejor && s >= (gana < 0.2 ? 91 : 26)); s++) {
       const n = armar(s); if (!vale(n)) continue;
       // Que cueste lo que debe y que se puedan ir varias juntas.
-      const a = aciegas(n, conSemilla(s + k), 30), q = Math.min(3, a.media) * 0.12 + (a.cadena >= 3 ? 0.3 : 0) - 4 * Math.abs(a.gana - gana) + (gana <= 0.35 === voraz(n) ? 0 : gana < 0.2 && a.gana < 0.3 ? 0.9 : 0.5);
+      const a = aciegas(n, conSemilla(s + k), 30), q = Math.min(3, a.media) * 0.12 + (a.cadena >= 3 ? 0.3 : 0) - 4 * Math.abs(a.gana - gana) + (gana <= 0.35 === voraz(n) ? 0 : gana < 0.2 && a.gana < 0.36 ? 1.4 : 0.5);
       if (q > d) { d = q; mejor = { ...n, mejor: Math.max(1, Math.min(t === 'n' && (k < 4 || k % 2 === 0) ? 3 : 4, a.cadena)) }; par = CIFRAS[s] + mejor.mejor; }
     }
     return mejor;

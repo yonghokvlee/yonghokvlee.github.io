@@ -137,7 +137,7 @@ export function nivelDe(clave: string, buscar?: (gana: number, armar: (s: number
   else { let s = 0; const vale = (x: Nivel) => !x.g.some((c, i) => c >= 0 && encerrado(x, i)) && !!solucion(x); do n = armar(s++); while (!vale(n)); if (buscar) n = buscar(m.gana, armar, vale); }
   hechos.set(clave, n); return n;
 }
-export const CIFRAS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+export const CIFRAS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+,-./:;<=>?@[]^_{|}~';
 const encerrado = (n: Nivel, i: number) => { const v = n.g.map((c) => (c === CANASTO ? c : VACIO)); return salidas(v, n.C).de[i] === -2; };
 
 /** Lo que se guarda: qué nivel, las filas que se llamaron en orden, cuántas veces se regresó y si se puso un lugar más. */
