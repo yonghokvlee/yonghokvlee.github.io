@@ -6,6 +6,6 @@
 - `node --test tests/core.test.mjs` 규칙 시험
 - `node tests/simular.mjs` 가상 부모 36명이 실제 화면을 사용
 - `node tests/azar.mjs 분 시드 언어` 무작위 가족, 따로 만든 판정기와 대조
-- `node tests/corregir.mjs` 고치기, 메모, 언어 · `node tests/pantallas.mjs es 폴더` 화면 캡처 · `node tests/unico.mjs 파일.html` 한 파일로 합치기
+- `node tests/corregir.mjs` 고치기, 메모, 언어 · `node tests/pantallas.mjs es 폴더` 화면 캡처와 넘침·작은 버튼 검사(뒤에 `300 650`은 130%, `195 422`는 200% 확대) · `node tests/unico.mjs 파일.html` 한 파일로 합치기
 
 `www/`를 고치면 `www/sw.js`의 버전 번호를 올린다. 문서: [기준](docs/기준.md), [출처](docs/fuentes.md), [개선기록](docs/개선기록.md)

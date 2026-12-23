@@ -1,10 +1,11 @@
-// Capturas de las pantallas principales: node tests/pantallas.mjs es /tmp/salida
+// Capturas y revisión de anchura y botones: node tests/pantallas.mjs es /tmp/salida [ancho alto]. 300x650 equivale a letra al 130 %, 195x422 al 200 %
 import fs from "fs"; import { servir, navegador } from "./servidor.mjs";
-const [l = "es", out = "/tmp/cal"] = process.argv.slice(2), { s, url } = await servir(), b = await navegador().launch(); fs.mkdirSync(out, { recursive: true });
-const cx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: l, timezoneId: "America/Guatemala", serviceWorkers: "block" }), p = await cx.newPage();
+const [l = "es", out = "/tmp/cal", W = 390, H = 844] = process.argv.slice(2), { s, url } = await servir(), b = await navegador().launch(); fs.mkdirSync(out, { recursive: true });
+const cx = await b.newContext({ viewport: { width: +W, height: +H }, deviceScaleFactor: 2, locale: l, timezoneId: "America/Guatemala", serviceWorkers: "block" }), p = await cx.newPage();
 p.setDefaultTimeout(5000); p.on("pageerror", e => console.log("ERR", e.message)); p.on("console", m => m.type() === "error" && console.log("C", m.text()));
 const day = +new Date("2026-12-23T14:00:00-06:00"); await p.clock.install({ time: day }); await p.goto(url);
-const c = a => p.click(`[data-a="${a}"]`), shot = n => p.screenshot({ path: `${out}/${l}-${n}.png`, fullPage: true }), type = async t => { if (!await p.$(".pad")) await c("temp"); for (const d of t) await c("k:" + d); };
+const c = a => p.click(`[data-a="${a}"]`), revisar = () => { const o = [], w = document.documentElement.scrollWidth; if (w > innerWidth + 1) o.push("se sale: " + w); for (const e of document.querySelectorAll("button,a,input,select")) { const b = e.getBoundingClientRect(); if (b.width > 1 && (b.width < 47.5 || b.height < 47.5)) o.push(`chico: ${e.innerText.slice(0, 20)} ${Math.round(b.width)}x${Math.round(b.height)}`); if (e.clientWidth && e.scrollWidth > e.clientWidth + 2) o.push("cortado: " + e.innerText.slice(0, 20)); } return o; },
+  shot = async n => { await p.screenshot({ path: `${out}/${l}-${n}.png`, fullPage: true }); const r = await p.evaluate(revisar); if (r.length) { console.log("FALLA", W, l, n, r.join(" | ")); process.exitCode = 1; } }, type = async t => { if (!await p.$(".pad")) await c("temp"); for (const d of t) await c("k:" + d); };
 await p.waitForTimeout(3200); await shot("1inicio"); await p.click('[data-a="first"]'); await p.selectOption("#bm", "5"); await p.selectOption("#by", "2023"); await p.fill("#bn", l === "ko" ? "지우" : "Sofía"); await c("kid"); await c("home"); await p.waitForTimeout(3200); await shot("2vacio");
 await type("385"); await shot("3temp"); await c("saveT"); await shot("4desde"); await c("since:1"); await shot("4verde"); await c("med"); await c("m:ace"); await p.fill("#mq", "5 ml"); await shot("5med"); await c("saveM"); await shot("6cada"); await c("ivs:6"); await shot("7casa");
 await p.clock.setSystemTime(day + 3 * 36e5); await c("med"); await c("m:ace"); await c("saveM"); await shot("8antes"); await c("home");
