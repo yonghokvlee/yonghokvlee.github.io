@@ -9,7 +9,7 @@ permissions:
   contents: read
 concurrency:
   group: puchica-android-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false # la corrida que ya va termina; de las que esperan solo queda la última
 # Dos trabajos en paralelo: el paquete para Play (todas las arquitecturas) y la prueba en emulador (solo x86_64).
 jobs:
   paquete:
