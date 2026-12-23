@@ -213,7 +213,6 @@ async function privacidad() { // el mismo archivo sirve como página pública pa
 /* ---------- Toques ---------- */
 const oir = async n => { await V.despertar(); return V.decir(["n" + n, "d" + n]); };
 const irCanto = async juego => { await V.despertar(); K.nueva(juego); K.estado = "lista"; vista = "canto"; ultima = 0; canto(); V.adelantar([JUEGOS[juego].inicio, ...K.mazo.slice(0, 2).flatMap(n => K.clips(n))]); };
-const $poner = () => !!app.querySelector(".tab.poner");
 const A = {
   inicio, ajustes: () => ajustes(), privacidad, como: () => practica(), practica, prueba: e => prueba(+e.dataset.v, e), gritaPrueba, familiaYa: () => { quitarHoja(); escampa(); irCanto("loteria"); }, saltar: () => { P = null; quitarHoja(); S.visto = true; guardar(); inicio(); }, album, cartones: () => cartones(true), volverCartones: () => cartones(false), cerrarHoja: quitarHoja, muestra, oir: e => oir(+e.dataset.v),
   cantar: () => irCanto("loteria"), bingo: () => irCanto(S.bolas || "b75"), bolas: e => { S.bolas = e.dataset.v; guardar(); K.nueva(S.bolas); antes(); },
@@ -228,7 +227,7 @@ const A = {
   vozUsa: e => { S.voz = S.voz === false; Voz.encender(S.voz); for (let n = 1; n < 55; n++) V.olvidar(n); e.setAttribute("aria-checked", S.voz); guardar(); }, vozBorrar: () => hoja(`<h2>${T.vozSeguro}</h2><div class="fila"><button class="btn b2" data-a="siVozBorrar">${T.si}</button><button class="btn" data-a="cerrarHoja">${T.no}</button></div>`), siVozBorrar: async () => { await Voz.borrarTodo(); for (let n = 1; n < 55; n++) V.olvidar(n); voces(); },
   otraCanto: async () => { quitarHoja(); otraFigura(); await alTerminar(); K.nueva(); ultima = 0; canto(); N.despierta(true); K.seguir(); }, terminar: async () => { quitarHoja(); await alTerminar(); K.nueva(); S.canto = null; guardar(); inicio(); },
   cerrarCanto: () => { K.pausar(); inicio(); },
-  feria: () => { S.visto = true; V.despertar(); solo(); }, canta: e => $poner() ? Solo.pone(+e.dataset.v) : Solo.canta(+e.dataset.v), ayuda: e => Solo.ayuda(e.dataset.v), escogeAyuda: e => Solo.escogeAyuda(e.dataset.v), rendirse: Solo.rendirse, pista: Solo.pista, verSolucion: Solo.verSolucion, otraRonda: Solo.otra, finSolo: Solo.final,
+  feria: () => { S.visto = true; V.despertar(); solo(); }, canta: e => Solo.canta(+e.dataset.v), pista: Solo.pista, verSolucion: Solo.verSolucion, otraRonda: Solo.otra, finSolo: Solo.final,
   dejar: () => { Solo.parar(); inicio(); }, inicioSolo: async () => { await alTerminar(); inicio(); }, otraSolo: async () => { await alTerminar(); solo(); },
   compartir: async () => { const r = await N.compartirTexto(T.share(...Solo.resumen())); if (r) avisar("OK"); },
   tam: e => { C = { c: repartirCarton(+e.dataset.v) }; cartones(false); }, otroCarton: () => cartones(true), usar, mandar: () => hoja(`<h2>${T.mandar}</h2><button class="btn" data-a="mandar1">${T.uno}</button><button class="btn" data-a="mandarPdf">${T.ocho}</button><button class="btn b2" data-a="cerrarHoja">${T.atras}</button>`), mandar1: async () => { await N.compartir((await lienzo(C.c)).toDataURL("image/png"), "carton-maicito.png", T.mandarTxt); quitarHoja(); },

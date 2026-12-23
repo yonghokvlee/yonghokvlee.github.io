@@ -11,12 +11,12 @@ const tap = async s => { // un toque de verdad: el audio solo arranca así
 const K = () => ev("({i:maicito.K.i,mazo:maicito.K.mazo,e:maicito.K.estado,d:maicito.V.contador.dichas,f:maicito.V.contador.fallos,s:maicito.V.estado()})");
 const espera = async (x, seg) => { for (let t = 0; t < seg * 2; t++) { if (await ev(x)) return true; await wait(500); } return false; };
 if (parte === "canta") {
-  ok(await ev("Capacitor.isNativePlatform()"), "nativo");  await tap('[data-v="es"]'); await a("practica"); for (let k = 0; k < 3; k++) { ok(await espera("!!document.querySelector('.aqui')", 20), `práctica, toque ${k + 1}`); await tap(".aqui"); } await espera("!!document.querySelector('[data-a=gritaPrueba]')", 5); await a("gritaPrueba"); await wait(700); await tap('.velo [data-a="saltar"]'); ok(await ev("maicito.vista==='inicio'"), "la presentación termina en el inicio");
+  ok(await ev("Capacitor.isNativePlatform()"), "nativo");  await tap('[data-v="es"]'); await a("saltar"); ok(await ev("maicito.vista==='inicio'"), "la presentación termina en el inicio");
   await a("cantar"); await tap('[data-v="rapido"]'); await a("empezar"); ok(await espera("maicito.K.i>=5", 60), "canta seis cartas"); const k = await K(); ok(k.s === "running" && k.d >= 5, `audio andando, ${k.d} dichas, ${k.f} fallos`); ok(k.e === "cantando", "sigue cantando");
 }
 if (parte === "foto") { console.log(JSON.stringify(await K())); process.exit(0); }
 if (parte === "vuelve") { const v = JSON.parse(readFileSync("pruebas/antes.json", "utf8")), k = await K(); ok(k.mazo.join() === v.mazo.join(), "misma partida"); ok(k.i >= v.i && k.i <= v.i + 4, `no se adelantó sola: ${v.i} y ${k.i}`); ok(await espera(`maicito.K.estado==="cantando"&&maicito.K.i>${k.i}`, 30), "siguió sola al volver"); }
 if (parte === "retoma") { const m = await ev("maicito.S.canto.mazo.join()"), i = await ev("maicito.S.canto.i"); await a("retomar"); const k = await K(); ok(k.mazo.join() === m && k.i === i, `retoma en la carta ${i + 1}`); ok(await espera(`maicito.K.i>${i}`, 30), "y sigue"); await a("cerrarCanto"); }
-if (parte === "feria") { await a("feria"); await a("escoge"); ok(await espera("maicito.F.i>=2", 30), "la feria canta"); await wait(500); }
-if (parte === "manda") { await a("dejar"); await a("siDejar"); await a("cartones"); await a("mandar"); await a("mandarPdf"); await wait(9000); ok(true, "hoja de cartones enviada a compartir"); }
+if (parte === "feria") { await a("feria"); ok(await espera("maicito.Solo.listo", 15), "la cadena arranca"); await tap(".toc"); ok(await espera("maicito.Solo.E.c<3||maicito.Solo.G.i>0", 15), "la cadena corre"); await wait(500); }
+if (parte === "manda") { await a("dejar"); await a("cartones"); await a("mandar"); await a("mandarPdf"); await wait(9000); ok(true, "hoja de cartones enviada a compartir"); }
 console.log(bad ? "FALLÓ" : "TODO BIEN"); process.exit(bad ? 1 : 0);

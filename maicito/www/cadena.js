@@ -26,7 +26,7 @@ export function canta(E0, k) {
   const E = copia(E0), vio = Array(N).fill(false), olas = []; let ola = [[k, -1]]; E.c--;
   while (ola.length) { const van = [], sig = []; for (const [c, de] of ola) { if (vio[c] || E.pi[c]) continue; vio[c] = true; E.tapa[c] = false; if (E.du[c]) { E.du[c]--; van.push([c, de, "dura"]); continue; } van.push([c, de, E.ya[c] ? "otra" : "nueva"]); E.ya[c] = true; for (const t of tirosDe(flechas(E, c), c)) if (!vio[t]) sig.push([t, c]); } if (van.length) olas.push(van); ola = sig; }
   const f = olas.flat(), r = { E, olas, golpes: f.filter(x => x[2] !== "dura").length, nuevas: f.filter(x => x[2] === "nueva").length, llena: !libres(E).length, come: -1 };
-  if (!r.llena) { if (E.come) { const q = E.ya.findIndex((x, i) => x && !vio[i]); if (q >= 0) { E.ya[q] = false; r.come = q; } } if (E.gira) E.giro = (E.giro + 1) % 4; repone(E); } return r;
+  if (!r.llena) { if (E.come) { let q = E.ya.findIndex((x, i) => x && !vio[i]); if (q < 0) q = f.findLast(x => x[2] !== "dura")?.[0] ?? -1; if (q >= 0) { E.ya[q] = false; r.come = q; } } if (E.gira) E.giro = (E.giro + 1) % 4; repone(E); } return r;
 }
 /** La forma más corta de llenar el cartón (lista de figuras), o null si no alcanza con «tope» cantos. */
 export function solucion(E, tope = E.c) { for (let n = 1; n <= tope; n++) { const r = busca(E, n); if (r) return r; } return null; }
@@ -64,9 +64,5 @@ export function ronda(i, rnd, primera = false) {
     if (n < nota) { nota = n; mejor = E; } if (!n) break;
   } return mejor;
 }
-/** Las ayudas que se ganan. siembra pone un maíz donde uno quiera; cambia trae otras figuras para cantar. */
-export const AYUDAS = ["atras", "siembra", "cambia"];
-export function siembra(E0, k) { const E = copia(E0); E.ya[k] = true; E.du[k] = 0; const llena = !libres(E).length; if (!llena) repone(E); return { E, llena }; }
-export function cambia(E0) { const E = copia(E0), van = E.mano; E.mano = []; repone(E); if (E.mano.length < E.cuantas || libres(E).length <= van.length) for (const k of van) if (E.mano.length < E.cuantas && !E.mano.includes(k)) E.mano.push(k); E.mazo.push(...van); return E; }
 /** ¿Alcanza con escoger siempre la cadena más larga? */
 export function facil(E0) { let E = E0; while (E.c > 0) { let m = null; for (const k of E.mano) { const r = canta(E, k); if (!m || r.nuevas > m.nuevas) m = r; } if (m.llena) return true; E = m.E; } return false; }
