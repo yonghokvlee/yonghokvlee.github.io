@@ -1,11 +1,11 @@
 import test from "node:test"; import assert from "node:assert/strict"; import { existsSync, readFileSync } from "node:fs";
-import { CARTAS } from "../www/cartas.js"; import { dibujo, IDS } from "../www/dibujos.js"; import { Cantador, barajar } from "../www/motor.js"; import * as J from "../www/juego.js"; import { TXT } from "../www/textos.js";
+import { CARTAS } from "../www/cartas.js"; import { PAPEL } from "../www/papel.js"; import { Cantador, barajar, JUEGOS, letra } from "../www/motor.js"; import * as J from "../www/juego.js"; import { TXT } from "../www/textos.js";
 const ya = async () => {};
 const armar = (voz, x = {}) => new Cantador({ voz: { callar() {}, revivir: async () => true, ...voz }, esperar: ya, ...x });
 
 test("las 54 de siempre, cada una con dibujo, voz y dicho", () => {
-  assert.equal(CARTAS.length, 54); assert.deepEqual(CARTAS.map(c => c.n), [...Array(54)].map((_, i) => i + 1)); assert.deepEqual(new Set(IDS), new Set(CARTAS.map(c => c.id))); assert.equal(new Set(CARTAS.map(c => c.dicho)).size, 54);
-  for (const c of CARTAS) { assert.ok(dibujo(c.id).length > 200); for (const k of ["n", "d"]) assert.ok(existsSync(new URL(`../www/voz/${k}${c.n}.mp3`, import.meta.url)), k + c.n); }
+  assert.equal(CARTAS.length, 54); assert.deepEqual(CARTAS.map(c => c.n), [...Array(54)].map((_, i) => i + 1)); assert.deepEqual(new Set(Object.keys(PAPEL)), new Set(CARTAS.map(c => c.id))); assert.equal(new Set(CARTAS.map(c => c.dicho)).size, 54);
+  for (const c of CARTAS) { for (const x of ["", "-p"]) assert.ok(existsSync(new URL(`../www/cartas/${c.id}${x}.webp`, import.meta.url))); for (const k of ["n", "d"]) assert.ok(existsSync(new URL(`../www/voz/${k}${c.n}.mp3`, import.meta.url)), k + c.n); }
 });
 test("los tres idiomas tienen los mismos textos", () => { for (const l of ["en", "ko"]) assert.deepEqual(Object.keys(TXT[l]).sort(), Object.keys(TXT.es).sort()); });
 test("la baraja es pareja: ninguna carta cae más en un lugar", () => {
@@ -28,3 +28,13 @@ test("falta() cuenta bien", () => { const p = Array(9).fill(false); assert.equal
 test("el álbum da primero las que faltan", () => { const a = {}, r = J.semilla("x"); for (let k = 0; k < 27; k++) for (const n of J.premio(a, 2, r)) a[n] = (a[n] || 0) + 1; assert.equal(Object.keys(a).length, 54); });
 test("racha: fin de mes, año nuevo y día perdido", () => { const s = {}; for (const [d, r] of [["2026-12-30", 1], ["2026-12-31", 2], ["2027-01-01", 3], ["2027-01-01", 3], ["2027-01-03", 1]]) { J.anotarDia(s, d); assert.equal(s.racha, r); } assert.equal(J.rachaViva(s, "2027-01-04"), 1); assert.equal(J.rachaViva(s, "2027-01-05"), 0); });
 test("primera versión sin anuncios ni internet", () => { assert.match(readFileSync(new URL("../www/anuncios.js", import.meta.url), "utf8"), /ENCENDIDO = false/); for (const f of ["app.js", "sonido.js", "index.html", "estilo.css"]) assert.doesNotMatch(readFileSync(new URL("../www/" + f, import.meta.url), "utf8"), /https?:\/\/(?!www\.w3\.org)/); });
+test("bingo de 75 y de 90: salen todos, una sola vez, y todas las voces existen", async () => { for (const j of ["b75", "b90"]) { const d = [], k = armar({ decir: async c => (d.push(c), "ok") }); k.nueva(j); await k.seguir(); assert.equal(k.estado, "fin"); assert.equal(new Set(k.cantadas).size, JUEGOS[j].total); for (const c of new Set(d.flat())) assert.ok(existsSync(new URL(`../www/voz/${c}.mp3`, import.meta.url)), c); } assert.equal([1, 15, 16, 31, 46, 61, 75].map(letra).join(""), "BBINGOO"); });
+test("cartón de bingo: cada número en la columna de su letra y el centro libre", () => { for (let k = 0; k < 300; k++) { const c = J.cartonBingo(J.semilla("b" + k)); assert.equal(c[12], 0); assert.equal(new Set(c).size, 25); c.forEach((n, i) => n && assert.equal(letra(n), "BINGO"[i % 5])); } });
+test("a mano: no avanza hasta que lo pidan", async () => { const k = new Cantador({ voz: { decir: async () => "ok", callar() {}, revivir: ya }, esperar: () => new Promise(r => setTimeout(r, 1)) }); k.ritmo = "mano"; k.seguir(); await new Promise(r => setTimeout(r, 40)); assert.equal(k.i, 0); k.siguiente(); await new Promise(r => setTimeout(r, 20)); assert.equal(k.i, 1); k.ajustar({ ritmo: "rapido" }); await new Promise(r => setTimeout(r, 60)); assert.ok(k.i > 1); k.pausar(); });
+test("en la feria nunca pasan más de tres cartas seguidas sin algo que poner, y el mazo sigue completo", () => {
+  for (let k = 0; k < 2000; k++) { const m = J.repartir(J.MANOS[k % 3], J.semilla("s" + k)), c = m.opciones[k % 3], antes = [...m.mazo].sort().join(); J.acomodar(m, c); assert.equal([...m.mazo].sort().join(), antes); let s = 0, quedan = 9; for (const n of m.mazo) { if (c.includes(n)) { s = 0; quedan--; } else if (quedan) assert.ok(++s <= J.SECO); } }
+});
+test("los ocho vecinos hablan en los tres idiomas y no repiten frases", async () => {
+  const { DICEN } = await import("../www/vecinos.js"); for (const l of ["es", "en", "ko"]) { assert.deepEqual(Object.keys(DICEN[l]).sort(), [...J.VECINOS].sort()); assert.equal(new Set(Object.values(DICEN[l]).flat()).size, 24); }
+});
+test("ningún texto sale como «undefined»", () => { const app = readFileSync(new URL("../www/app.js", import.meta.url), "utf8"); assert.doesNotMatch(app, /T\.(finFeria|formas|nombres|mano|racha|nuevas|faltaban|ganoOtro|de|albumSub)\[?\}/); assert.doesNotMatch(app, /T\.(finFeria|mano|racha|nuevas|faltaban|ganoOtro|de|albumSub)\[/); });

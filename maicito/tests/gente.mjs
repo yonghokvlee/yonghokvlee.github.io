@@ -1,4 +1,4 @@
-// 32 personas inventadas. ms = lo que tardan en tocar; pierde = cartas que no notan a tiempo; aguante = segundos que esperan sin que pase nada.
+// 36 personas inventadas. ms = lo que tardan en tocar; pierde = cartas que no notan a tiempo; aguante = segundos que esperan sin que pase nada.
 const P = (nombre, edad, lugar, usa, x = {}) => ({ nombre, edad, lugar, usa, idioma: "es", w: 390, h: 800, ms: 1300, pierde: .07, aguante: 12, ...x });
 export const GENTE = [
   P("Doña Chonita", 71, "Mixco", "canta", { ms: 3000, h: 740, w: 360, jugadores: 6, casillas: 16, ritmo: "lento", pasa: "repite" }),
@@ -15,6 +15,10 @@ export const GENTE = [
   P("Abuelo Chepe", 78, "Jutiapa", "canta", { w: 360, h: 640, ms: 4200, jugadores: 5, casillas: 9, ritmo: "lento", pasa: "repite" }),
   P("Mayra, comité escolar", 41, "Chimaltenango", "canta", { w: 412, h: 915, jugadores: 30, casillas: 16, pasa: "audio" }),
   P("Lucía, ve poco", 66, "Antigua", "canta", { w: 360, h: 740, ms: 3500, jugadores: 4, casillas: 9, ritmo: "lento", pasa: "bocina" }),
+  P("Tía Lety, rifa sin dinero", 49, "Zona 6", "canta", { juego: "b75", jugadores: 12, casillas: 25, pasa: "falsa" }),
+  P("Hogar de abuelos", 74, "Antigua", "canta", { juego: "b75", jugadores: 15, casillas: 25, ms: 3200, ritmo: "lento", w: 360, h: 740, pasa: "repite" }),
+  P("Bob, retired", 68, "Tampa", "canta", { juego: "b75", idioma: "en", jugadores: 6, casillas: 25, ms: 2600, pasa: "bocina" }),
+  P("Parroquia San José", 57, "Totonicapán", "canta", { juego: "b90", jugadores: 30, casillas: 25, w: 360, h: 640, ms: 2000, ritmo: "rapido", pasa: "llamada" }),
   P("Sofía", 9, "Mixco", "feria", { ms: 1500, pierde: .15 }),
   P("Diego", 12, "Zacapa", "feria", { ms: 750, pierde: .04, w: 360, h: 640 }),
   P("Andrea, universitaria", 20, "Zona 12", "feria", { ms: 800, pierde: .05 }),

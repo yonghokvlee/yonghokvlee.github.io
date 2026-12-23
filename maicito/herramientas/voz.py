@@ -29,12 +29,18 @@ def decir(txt, lento):
 
 cartas = re.findall(r'\[(\d+), "\w+", "([^"]+)", "([^"]+)"', open(os.path.join(WWW, "cartas.js"), encoding="utf8").read())
 frases = [(f"n{n}", f"¡{SE_DICE.get(a, a)}!", 1.15) for n, a, _ in cartas] + [(f"d{n}", d + ".", 1.0) for n, _, d in cartas]
-frases += [("inicio", "¡Listos los maicitos! Comenzamos.", 1.05), ("loteria", "¡Lotería!", 1.15), ("fin", "Ya salieron todas las cartas.", 1.0)]
+frases += [("inicio", "¡Listos los maicitos!", 1.05), ("loteria", "¡Lotería!", 1.15), ("fin", "Ya salieron todas las cartas.", 1.0)]
+U = "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve".split()
+D = "treinta cuarenta cincuenta sesenta setenta ochenta noventa".split()
+numero = lambda n: U[n] if n < 30 else D[n // 10 - 3] + (f" y {U[n % 10]}" if n % 10 else "")
+frases += [(f"m{n}", f"¡{numero(n).capitalize()}!", 1.12) for n in range(1, 91)] + [(f"c{n}", f"¡{['Be', 'I', 'Ene', 'Ge', 'O'][(n - 1) // 15]}, {numero(n)}!", 1.14) for n in range(1, 76)] + [("bingo", "¡Bingo!", 1.15), ("inicioB", "Preparen sus cartones.", 1.05), ("finB", "Ya salieron todos los números.", 1.0)]
 for i, (clave, txt, lento) in enumerate(frases):
     if i % partes != parte or SOLO and clave not in SOLO: continue
     mejor = None
     for k in range(TOMAS):
-        a, sr = decir(txt, lento + .06 * (k % 5)); h = oir(a, sr); r = difflib.SequenceMatcher(None, norm(h), norm(txt)).ratio()
+        a, sr = decir(txt, lento + .06 * (k % 5)); h = oir(a, sr); dig = re.sub(r'\D', '', h)
+        if clave[0] in 'mc' and dig: h = (re.sub(r'\d.*', '', h) if clave[0] == 'c' else '') + (numero(int(dig)) if int(dig) <= 90 else '')   # el reconocedor escribe «32»
+        r = difflib.SequenceMatcher(None, norm(h), norm(txt)).ratio()
         if not mejor or r > mejor[0]: mejor = (r, a, sr, h)
         if r > .985: break
     r, a, sr, h = mejor

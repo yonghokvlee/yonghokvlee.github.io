@@ -9,13 +9,19 @@ export const FORMAS = { linea: LINEAS, equis: [[0, 2, 4, 6, 8]], lleno: [[0, 1, 
 /** Cuántas casillas faltan para ganar, y cuáles son las del mejor camino. */
 export function falta(mano, puestas) { let m = 9, f = []; for (const l of FORMAS[mano]) { const x = l.filter(k => !puestas[k]); if (x.length < m) { m = x.length; f = l; } } return { n: m, forma: f }; }
 export const VECINOS = ["dama", "catrin", "musico", "rana", "valiente", "sirena", "soldado", "gallo"];
-export const DESPISTE = .22; // los vecinos platican: a veces no oyen y ponen el maíz dos cartas después
-export const MAZO = 27;      // media baraja: la mano dura menos de un minuto
+export const DESPISTE = .17; // los vecinos platican: a veces no oyen y ponen el maíz dos cartas después
+export const REGALO = 3;     // cada 3 maíces puestos a tiempo, uno gratis donde uno quiera: así poner atención sí vale
+/** A tiempo = antes de que salgan dos cartas más. Da chance a la gente mayor. */
+export const aTiempo = (salio, ahora) => ahora - salio <= 1;
+export const MAZO = 21;      // veintiuna cartas: con más, uno pasaba hasta 13 segundos sin nada que hacer
 
 export function repartir(mano, rnd) {
   const mazo = barajar(CARTAS.map(c => c.n), rnd).slice(0, MAZO), carton = () => barajar(mazo, rnd).slice(0, 9);
   return { mano, mazo: barajar(mazo, rnd), opciones: [carton(), carton(), carton()], vecinos: barajar(VECINOS, rnd).slice(0, 3).map(id => ({ id, carton: carton(), puestas: Array(9).fill(false), tarde: [] })), rnd };
 }
+export const SECO = 3; // nunca salen más de tres cartas seguidas que no estén en su cartón
+/** Acomoda lo que falta del mazo para que la persona siempre tenga algo que poner. Se dice en docs/기준.md. */
+export function acomodar(m, carton) { let s = 0; m.mazo.forEach((n, i) => { if (carton.includes(n)) s = 0; else if (++s > SECO) { const j = m.mazo.findIndex((x, k) => k > i && carton.includes(x)); if (j > 0) { [m.mazo[i], m.mazo[j]] = [m.mazo[j], m.mazo[i]]; s = 0; } } }); return m; }
 /** Los vecinos oyen la carta i. Devuelve el que completó, si hay. */
 export function vecinosOyen(m, i) {
   let gana = null;
@@ -42,3 +48,5 @@ export const rachaViva = (S, hoy) => S.ultimo === hoy || S.ultimo === ayer(hoy) 
 export function anotarDia(S, hoy) { if (S.ultimo === hoy) return; S.racha = S.ultimo === ayer(hoy) ? (S.racha || 0) + 1 : 1; S.ultimo = hoy; S.mejor = Math.max(S.mejor || 0, S.racha); }
 /** Cartones de papel o para mandar: n casillas sin repetir. */
 export const carton = (casillas, rnd) => barajar(CARTAS.map(c => c.n), rnd).slice(0, casillas);
+/** Cartón de bingo de 75, por filas: cada columna saca de su letra y el centro (0) es libre. */
+export function cartonBingo(rnd) { const col = [0, 1, 2, 3, 4].map(k => barajar(Array.from({ length: 15 }, (_, i) => k * 15 + i + 1), rnd).slice(0, 5)); return Array.from({ length: 25 }, (_, i) => i === 12 ? 0 : col[i % 5][Math.floor(i / 5)]); }

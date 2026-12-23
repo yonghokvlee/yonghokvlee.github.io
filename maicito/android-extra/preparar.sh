@@ -8,7 +8,7 @@ sed -i 's#<script type="module" src="app.js">#<script src="capacitor.js"></scrip
 npx cap add android
 R=android/app/src/main/res; A=android/app/src/main/AndroidManifest.xml
 for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do cp android-extra/res/ic-$d.png $R/mipmap-$d/ic_launcher.png; cp android-extra/res/ic-$d.png $R/mipmap-$d/ic_launcher_round.png; cp android-extra/res/fg-$d.png $R/mipmap-$d/ic_launcher_foreground.png; done
-sed -i 's/#FFFFFF/#D8342B/I' $R/values/ic_launcher_background.xml
+sed -i 's/#FFFFFF/#B92F23/I' $R/values/ic_launcher_background.xml
 # Los datos se quedan en el teléfono (lo dice la app) y la app no necesita internet.
 sed -i 's/android:allowBackup="true"/android:allowBackup="false"/; s#<activity#<activity android:screenOrientation="portrait"#' $A
 sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" tools:node="remove" />#; s#<manifest #<manifest xmlns:tools="http://schemas.android.com/tools" #' $A

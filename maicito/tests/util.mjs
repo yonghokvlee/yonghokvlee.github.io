@@ -7,7 +7,8 @@ export const abrir = () => chromium.launch({ args: ["--autoplay-policy=user-gest
 /** Oído independiente: mide lo que de verdad va a la bocina, sin preguntarle a la app. */
 export const oido = () => {
   const con = AudioNode.prototype.connect, oidos = new Map(); window.__oido = { ms: 0, cartas: [], vivos: oidos };
-  AudioNode.prototype.connect = function (d, ...r) { if (d instanceof AudioDestinationNode) { let a = oidos.get(this.context); if (!a) { a = this.context.createAnalyser(); a.fftSize = 2048; oidos.set(this.context, a); } con.call(this, a); } return con.call(this, d, ...r); };
+  AudioNode.prototype.connect = function (d, ...r) { if (d instanceof AudioDestinationNode && !this.adorno) { // la marimba y los efectos no cuentan como voz
+      let a = oidos.get(this.context); if (!a) { a = this.context.createAnalyser(); a.fftSize = 2048; oidos.set(this.context, a); } con.call(this, a); } return con.call(this, d, ...r); };
   const b = new Float32Array(2048); let ult = performance.now(), dice = null;
   setInterval(() => {
     const t = performance.now(), dt = t - ult; ult = t; let suena = false;
@@ -15,7 +16,8 @@ export const oido = () => {
     const m = window.maicito; if (!m) return;
     const ya = m.vista === "canto" ? (m.K.i >= 0 ? "c" + m.K.mazo[0] + "." + m.K.i : null) : m.vista === "mano" && m.F ? "f" + m.F.k + "." + m.F.carton[0] + "." + m.F.i : null;
     if (ya !== dice) { dice = ya; if (ya && !ya.endsWith("-1")) __oido.cartas.push({ id: ya, ms: 0, t }); }
-    const u = __oido.cartas.at(-1); if (suena && ya && u?.id === ya) u.ms += dt;
+    const u = __oido.cartas.at(-1); if (u && m.F?.fase === "fin" && m.F.manos.at(-1) && u.id === ya) u.gano = true; // la cortó la propia persona al gritar lotería
+    if (suena && ya && u?.id === ya) u.ms += dt;
   }, 40);
   // salir de la app y volver, sin cerrar el navegador
   let oculto = false; Object.defineProperty(document, "hidden", { get: () => oculto }); window.__salir = x => { oculto = x; document.dispatchEvent(new Event("visibilitychange")); };

@@ -1,0 +1,22 @@
+// Controla la app instalada por el puerto de depuración del WebView (sin librerías).
+import { readFileSync } from "fs"; const parte = process.argv[2];
+const l = await (await fetch("http://localhost:9333/json")).json(), ws = new WebSocket(l.find(x => x.type === "page").webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; });
+let id = 0, bad = false; const wait = ms => new Promise(r => setTimeout(r, ms));
+const mandar = (method, params) => new Promise(res => { const i = ++id, h = m => { const d = JSON.parse(m.data); if (d.id !== i) return; ws.removeEventListener("message", h); res(d); }; ws.addEventListener("message", h); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async x => { const d = await mandar("Runtime.evaluate", { expression: x, awaitPromise: true, returnByValue: true }); if (d.result?.exceptionDetails) throw new Error(JSON.stringify(d.result.exceptionDetails)); return d.result.result.value; };
+const tap = async s => { // un toque de verdad: el audio solo arranca así
+  const r = await ev(`(()=>{const e=document.querySelector(${JSON.stringify(s)});if(!e)return null;e.scrollIntoView({block:"nearest"});const b=e.getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]})()`); if (!r) throw new Error("no está " + s);
+  const p = [{ x: r[0], y: r[1] }]; await mandar("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: p }); await wait(60); await mandar("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await wait(500);
+}, a = x => tap(`[data-a="${x}"]`), ok = (c, m) => { console.log(c ? "✓" : "✗", m); bad ||= !c; };
+const K = () => ev("({i:maicito.K.i,mazo:maicito.K.mazo,e:maicito.K.estado,d:maicito.V.contador.dichas,f:maicito.V.contador.fallos,s:maicito.V.estado()})");
+const espera = async (x, seg) => { for (let t = 0; t < seg * 2; t++) { if (await ev(x)) return true; await wait(500); } return false; };
+if (parte === "canta") {
+  ok(await ev("Capacitor.isNativePlatform()"), "nativo"); ok(!await ev("navigator.onLine"), "sin internet"); await tap('[data-v="es"]');
+  await a("cantar"); await tap('[data-v="rapido"]'); await a("empezar"); ok(await espera("maicito.K.i>=5", 60), "canta seis cartas"); const k = await K(); ok(k.s === "running" && k.d >= 5, `audio andando, ${k.d} dichas, ${k.f} fallos`); ok(k.e === "cantando", "sigue cantando");
+}
+if (parte === "foto") { console.log(JSON.stringify(await K())); process.exit(0); }
+if (parte === "vuelve") { const v = JSON.parse(readFileSync("pruebas/antes.json", "utf8")), k = await K(); ok(k.mazo.join() === v.mazo.join(), "misma partida"); ok(k.i >= v.i && k.i <= v.i + 4, `no se adelantó sola: ${v.i} y ${k.i}`); ok(await espera(`maicito.K.estado==="cantando"&&maicito.K.i>${k.i}`, 30), "siguió sola al volver"); }
+if (parte === "retoma") { const m = await ev("maicito.S.canto.mazo.join()"), i = await ev("maicito.S.canto.i"); await a("retomar"); const k = await K(); ok(k.mazo.join() === m && k.i === i, `retoma en la carta ${i + 1}`); ok(await espera(`maicito.K.i>${i}`, 30), "y sigue"); await a("cerrarCanto"); }
+if (parte === "feria") { await a("feria"); await a("escoge"); ok(await espera("maicito.F.i>=2", 30), "la feria canta"); await wait(500); }
+if (parte === "manda") { await a("dejar"); await a("siDejar"); await a("cartones"); await a("mandar"); await a("mandar4"); await wait(5000); ok(true, "hoja de cartones enviada a compartir"); }
+console.log(bad ? "FALLÓ" : "TODO BIEN"); process.exit(bad ? 1 : 0);
