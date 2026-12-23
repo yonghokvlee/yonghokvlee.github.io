@@ -52,4 +52,4 @@ const ko = { ...es, app: "무슨 글자?",
   pl: { nombre: "이름", apellido: "성", animal: "동물", lugar: "장소", comida: "음식", fruta: "과일·채소", cosa: "물건", ropa: "옷", oficio: "직업", cuerpo: "신체 부위", color: "색", deporte: "운동·놀이", verbo: "동사", adjetivo: "형용사", planta: "꽃·나무", cocina: "부엌에 있는 것" },
 };
 export const TX = { es, en, ko };
-export const CREDITOS = "Multilingual Central Repository 3.0 (CC BY 3.0, adimen.ehu.eus) · WordNet 3.0 © 2006 Princeton University · GeoNames (CC BY 4.0, geonames.org) · i18n-iso-countries (MIT) · Faker (MIT) · mecab-ko-dic (Apache 2.0) · Unicode CLDR · Besley, Kalam, Gaegu, Atkinson Hyperlegible (OFL) · Rough Notation, Iconoir (MIT) · Kenney (CC0). Las listas fueron seleccionadas y modificadas.";
+export const CREDITOS = "Multilingual Central Repository 3.0 (CC BY 3.0, adimen.ehu.eus) · WordNet 3.0 © 2006 Princeton University · GeoNames (CC BY 4.0, geonames.org) · i18n-iso-countries (MIT) · Faker (MIT) · mecab-ko-dic (Apache 2.0) · Unicode CLDR · Cabin Sketch, Kalam, Gaegu, Atkinson Hyperlegible (OFL) · Rough Notation, Iconoir (MIT) · Kenney (CC0). Las listas fueron seleccionadas y modificadas.";

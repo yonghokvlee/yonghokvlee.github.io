@@ -3,5 +3,5 @@
   "appName": "¿Con qué letra?",
   "webDir": "dist",
   "android": { "allowMixedContent": false },
-  "plugins": { "LocalNotifications": { "iconColor": "#1B357F" } }
+  "plugins": { "SystemBars": { "style": "DARK" }, "LocalNotifications": { "iconColor": "#2B3236" } }
 }

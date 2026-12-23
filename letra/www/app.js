@@ -9,7 +9,7 @@ const save = () => { try { localStorage[CLAVE] = JSON.stringify(S); } catch {} }
 const L = () => S.l[S.pal] ||= { cua: {}, mias: [], dias: {}, rec: 0 }; // progreso por idioma de palabras
 const t = (k, ...a) => { const v = TX[S.lang][k]; return typeof v === "function" ? v(...a) : v; }, cat = c => TX[S.lang].cats[c], pl = c => TX[S.lang].pl[c];
 const e = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), M = l => l.toUpperCase();
-const letra = (l, x = "") => `<span class="letra ${x}" aria-label="${M(l)}">${e(M(l))}</span>`;
+const letra = (l, x = "") => `<span class="letra ${x} ${/[ㄱ-ㅎ]/.test(l) ? "han" : ""}" aria-label="${M(l)}">${e(M(l))}</span>`;
 const ICO = { ajustes: '<path d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z"/><path d="M19.6224 10.3954L18.5247 7.7448L20 6L18 4L16.2647 5.48295L13.5578 4.36974L12.9353 2H10.981L10.3491 4.40113L7.70441 5.51596L6 4L4 6L5.45337 7.78885L4.3725 10.4463L2 11V13L4.40111 13.6555L5.51575 16.2997L4 18L6 20L7.79116 18.5403L10.397 19.6123L11 22H13L13.6045 19.6132L16.2551 18.5155C16.6969 18.8313 18 20 18 20L20 18L18.5159 16.2494L19.6139 13.598L21.9999 12.9772L22 11L19.6224 10.3954Z"/>', atras: '<path d="M15 6L9 12L15 18"/>', cerrar: '<path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426"/>' }; // Iconoir (MIT)
 const ico = (n, a, d) => `<button class="ico" data-a="${a}" aria-label="${e(d)}"><svg viewBox="0 0 24 24">${ICO[n]}</svg></button>`;
 let ui = { p: "inicio" }, reloj = 0, duelo = null;
@@ -91,7 +91,7 @@ const P = {
     <section class="op"><h2>${t("idioma")}</h2>${idiomas("lang", S.lang)}</section><section class="op"><h2>${t("palEn")}</h2>${idiomas("pal", S.pal)}</section><section class="op"><h2>${t("ritmo")}</h2>${seg("ritmo", S.ritmo, ["normal", "rapido", "calma"].map(x => [x, t(x)]))}</section>
     <section><button class="linea inter" role="switch" data-a="sonido" aria-checked="${!S.mudo}"><span>${t("sonido")}</span><i></i></button><button class="linea inter" role="switch" data-a="avisar" aria-checked="${!!S.avisa}"><span>${t("avisar")}</span><i></i></button>${ui.msg ? `<p>${ui.msg}</p>` : ""}</section>
     ${L().mias.length ? `<section><h2>${t("mias")}</h2>${L().mias.map((m, i) => `<div class="linea"><span><span class="mano" style="font-size:21px">${e(m.split(":")[1])}</span> <span class="chico">${cat(m.split(":")[0])}</span></span><button class="txt" data-a="quitar:${i}">${t("quitar")}</button></div>`).join("")}</section>` : ""}
-    <p class="suave">${t("privado")}</p><button class="txt" data-a="borrar" style="color:var(--rojo);align-self:start">${ui.q ? t("seguro") : t("borrar")}</button><p class="chico">${t("creditos")}: ${CREDITOS}</p></main>`;
+    <p class="suave">${t("privado")}</p><button class="txt" data-a="borrar" style="color:var(--rosa);align-self:start">${ui.q ? t("seguro") : t("borrar")}</button><p class="chico">${t("creditos")}: ${CREDITOS}</p></main>`;
   },
 };
 function fila(x, i) {
@@ -104,14 +104,14 @@ function fila(x, i) {
   else if (x.r === "duda" && x.ok === undefined) n = x.en ? t("dudaEn", pl(x.en), pl(x.c)) : t("duda", pl(x.c));
   if (R.vale(x) && x.r !== "casi" && R.esChapina(x.w || x.t)) n = `<span class="marca">${t("chapina")}</span>`;
   const ej = !R.vale(x) && x.ej && !x.s && !(x.r === "duda" && x.ok === undefined && !x.rara) ? `${n ? ". " : ""}${t("vacia")}: <span class="mano">${x.ej.map(e).join(", ")}</span>` : "";
-  return `<div class="res" style="--i:${i}"><span class="cat">${cat(x.c)}</span><span class="pal mano ${R.vale(x) || (x.r === "duda" && x.ok === undefined) ? "" : x.t ? "no" : "vacia"}"><span>${e(x.t) || "–"}</span></span><span class="pto ${pt ? "" : "cero"}">${x.r === "duda" && x.ok === undefined && !x.rara ? "?" : pt ? "+" + pt : 0}</span>${n || ej ? `<span class="nota">${n}${ej}</span>` : ""}${x.s === undefined ? "" : `<span class="sena">${x.ig ? t("igual") : e(x.s) || "–"}</span>`}
+  return `<div class="res" style="--i:${i}"><span class="cat">${cat(x.c)}</span><span class="pal mano ${R.vale(x) || (x.r === "duda" && x.ok === undefined) ? "" : x.t ? "no" : "vacia"}"><span>${e(x.t) || "–"}</span></span><span class="pto ${pt ? "" : "cero"}">${x.r === "duda" && x.ok === undefined && !x.rara ? "?" : pt ? "+" + pt : 0}</span>${n || ej ? `<span class="nota">${n}${ej}</span>` : ""}${x.s === undefined || (!x.s && ej) ? "" : `<span class="sena">${x.ig ? t("igual") : e(x.s) || "–"}</span>`}
   ${x.r === "duda" && x.ok === undefined && !x.rara ? `<div class="sino"><button class="si" data-a="vale:${i}">${t("si")}</button><button data-a="novale:${i}">${t("no")}</button></div>` : ""}</div>`;
 }
-// Lápiz rojo y marcador: Rough Notation (MIT). Cada trazo sale distinto, como a mano.
+// Tiza: Rough Notation (MIT). Cada trazo sale distinto, como a mano.
 const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, raya = (q, x) => app.querySelectorAll(q).forEach((n, i) => annotate(n, { animate: !quieto && !ui.visto && !n.matches(".quieta"), iterations: 1, ...x, animationDuration: 420, ...(x.d ? { animationDelay: i * x.d } : {}) }).show());
 const rayar = () => {
-  raya(".letra:not(.hecha)", { type: "circle", color: "#C5372C", strokeWidth: 2.4, padding: ui.p === "ronda" || ui.p === "rel" || ui.l && ui.p === "cuaderno" ? 0 : 5, iterations: 2 }); raya(".letra.hecha", { type: "circle", color: "#C9D3E4", strokeWidth: 2, padding: 5 });
-  raya(".pal.no > span", { type: "strike-through", color: "#C5372C", strokeWidth: 2 }); raya(".marca", { type: "highlight", color: "#FFE58A", multiline: true, padding: [1, 4] });
+  raya(".letra:not(.hecha)", { type: "circle", color: "#F4F1E7", strokeWidth: 2.2, padding: ui.p === "ronda" || ui.p === "rel" || ui.l && ui.p === "cuaderno" ? 0 : 5, iterations: 2 }); raya(".letra.hecha", { type: "circle", color: "#5D676B", strokeWidth: 2, padding: 5 });
+  raya(".pal.no > span", { type: "strike-through", color: "#F0998D", strokeWidth: 2 }); raya(".marca", { type: "underline", color: "#F5D478", strokeWidth: 2, padding: 1, multiline: true });
 };
 const draw = () => { document.documentElement.lang = S.lang; app.innerHTML = P[ui.p](); rayar(); if (ui.p === "res") ui.visto = 1; };
 
