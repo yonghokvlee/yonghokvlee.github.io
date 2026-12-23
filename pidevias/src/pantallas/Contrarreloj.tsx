@@ -6,7 +6,7 @@ import { azar, revolver } from '../motor.ts';
 import { sonar } from '../sonido.ts';
 import { C, NATIVO } from '../tema.ts';
 import { tx } from '../textos.ts';
-import { Boton, Icono, Tx } from '../ui/Base.tsx';
+import { BotonCasa, Boton, Tx } from '../ui/Base.tsx';
 import { Senal } from '../ui/Senal.tsx';
 const SEG = 45;
 /** Las señales vienen por la calle hacia uno: hay que reconocerlas antes de que pasen. */
@@ -22,7 +22,7 @@ export function Contrarreloj({ e, w, h, cambiar, alSalir }: { e: Estado; w: numb
   const s = Math.min(230, h * 0.33);
   return (
     <View style={{ flex: 1, backgroundColor: C.asfalto }}>
-      <View style={{ height: 54, flexDirection: 'row', alignItems: 'center' }}><Pressable testID="salir" accessibilityRole="button" accessibilityLabel="×" onPress={alSalir} style={{ width: 54, height: 54, alignItems: 'center', justifyContent: 'center' }}><Icono n="x" s={26} c="#fff" /></Pressable><Tx t={18} p="g" c="#fff" style={{ flex: 1, paddingTop: 2 }}>{t('contra')}</Tx></View>
+      <View style={{ height: 54, flexDirection: 'row', alignItems: 'center' }}><BotonCasa alTocar={alSalir} c="#fff" /><Tx t={18} p="g" c="#fff" style={{ flex: 1, paddingTop: 2 }}>{t('contra')}</Tx></View>
       {fin ? <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 24 }}>
         <Tx t={22} p="g" c="#fff" centro>{bien > antes ? t('nuevoRecord') : t('tiempo')}</Tx><Tx testID="contra-fin" t={130} p="g" c={C.pintura} centro style={{ lineHeight: 140 }}>{bien}</Tx><Tx t={18} c="#D7DDD9" centro style={{ marginBottom: 34 }}>{`${t('senalesBien')}. ${t('record', { n: Math.max(antes, e.record, bien) })}`}</Tx>
         <Boton id="jugar-otra" t={t('jugarOtra')} alTocar={() => setJuego(juego + 1)} /><Pressable testID="listo" onPress={alSalir} style={{ minHeight: 54, justifyContent: 'center' }}><Tx t={17} p="m" c="#fff" centro>{t('listo')}</Tx></Pressable>

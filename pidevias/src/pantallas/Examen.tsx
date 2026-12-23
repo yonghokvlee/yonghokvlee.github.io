@@ -6,7 +6,7 @@ import { anotar, NOTA_MINIMA, sumarDia } from '../motor.ts';
 import { sonar } from '../sonido.ts';
 import { C } from '../tema.ts';
 import { fuente, tx } from '../textos.ts';
-import { Barra, Boton, Dejar, Fila, Icono, Tx } from '../ui/Base.tsx';
+import { BotonCasa, Barra, Boton, Dejar, Fila, Tx } from '../ui/Base.tsx';
 import { correcta, enunciado, porque, Pregunta, type Dicho } from '../ui/Pregunta.tsx';
 type Fijos = { e: Estado; w: number; h: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; repasar: (i: Item[]) => void };
 /** Antes de empezar se escoge el largo del examen. */
@@ -43,11 +43,11 @@ function Prueba({ e, items, w, h, prende, hoy, cambiar, alSalir, repasar }: Fijo
           {fallos.map((x) => <View key={x.id} style={{ paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: C.linea }}><Tx t={15} c={C.gris}>{enunciado(x, i)}</Tx><Tx t={17} p="m">{correcta(x, i)}</Tx><Tx t={15}>{porque(x, i)}</Tx><Tx t={13} c={C.gris}>{fuente(i, x.a)}</Tx></View>)}
         </View>
       </ScrollView>
-      <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 6, borderTopWidth: 1, borderTopColor: C.linea }}>{fallos.length > 0 && <Boton id="repasar" t={t('repasar')} alTocar={() => repasar(fallos.slice(0, 10))} />}<Pressable testID="listo" onPress={alSalir} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={17} p="m" c={C.verde} centro>{t('listo')}</Tx></Pressable></View>
+      <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 6, borderTopWidth: 1, borderTopColor: C.linea }}>{fallos.length > 0 && <Boton id="repasar" t={t('repasar')} alTocar={() => repasar(fallos.slice(0, 10))} />}<Pressable testID="listo" onPress={alSalir} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={17} p="m" c={C.verde} centro>{t('aInicio')}</Tx></Pressable></View>
     </View>); }
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
-      <View style={{ height: 54, flexDirection: 'row', alignItems: 'center' }}><Pressable testID="salir" accessibilityRole="button" accessibilityLabel="×" onPress={salir} style={{ width: 54, height: 54, alignItems: 'center', justifyContent: 'center' }}><Icono n="x" s={26} /></Pressable><Tx t={17} p="g" style={{ flex: 1, paddingTop: 2 }}>{t('examen')}</Tx><Tx t={17} p="m" c={C.gris} style={{ paddingRight: 20, paddingTop: 2 }}>{`${n + 1} / ${items.length}`}</Tx></View>
+      <View style={{ height: 54, flexDirection: 'row', alignItems: 'center' }}><BotonCasa alTocar={salir} /><Tx t={17} p="g" style={{ flex: 1, paddingTop: 2 }}>{t('examen')}</Tx><Tx t={17} p="m" c={C.gris} style={{ paddingRight: 20, paddingTop: 2 }}>{`${n + 1} / ${items.length}`}</Tx></View>
       <View style={{ height: 3, backgroundColor: C.linea }}><View style={{ height: 3, width: `${(100 * n) / items.length}%`, backgroundColor: C.verde }} /></View>
       <View style={{ flex: 1 }}><Pregunta key={n} it={items[n]} vez={vez} idioma={i} w={w} h={h - 20} prende={prende} dicho={ya?.d ?? null} examen alDecir={(d, ok) => setResp((r) => { const y = [...r]; y[n] = { d, ok }; return y; })} /></View>
       <View style={{ paddingHorizontal: 20, paddingBottom: 14, paddingTop: 6, opacity: ya ? 1 : 0.35 }} pointerEvents={ya ? 'auto' : 'none'}><Boton id="seguir" t={t('seguir')} alTocar={seguir} /></View>

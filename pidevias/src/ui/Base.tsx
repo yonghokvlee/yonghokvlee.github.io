@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { createContext, useContext } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { TRAZO, type NombreIcono } from '../data/iconos.ts';
@@ -33,9 +33,13 @@ export function Fila({ t, sub, der, icono, alTocar, id, ultima }: { t: string; s
     </Pressable>
   );
 }
-export const Barra = ({ t, alSalir }: { t: string; alSalir: () => void }) => (
-  <View style={e.barra}><Pressable testID="atras" accessibilityRole="button" accessibilityLabel="←" onPress={alSalir} hitSlop={8} style={e.cuadro}><Icono n="arrow-left" s={26} /></Pressable><Tx t={21} p="g" style={{ paddingTop: 2, flex: 1 }} numberOfLines={1}>{t}</Tx></View>
-);
+/** Cómo volver al inicio desde cualquier pantalla. Lo da App. */
+export const AlInicio = createContext<{ ir: () => void; nombre: string }>({ ir: () => {}, nombre: '' });
+/** La casita de las pantallas de juego. */
+export const BotonCasa = ({ alTocar, c }: { alTocar: () => void; c?: string }) => <Pressable testID="salir" accessibilityRole="button" accessibilityLabel={useContext(AlInicio).nombre} onPress={alTocar} style={{ width: 54, height: 54, alignItems: 'center', justifyContent: 'center' }}><Icono n="home" s={26} c={c} /></Pressable>;
+export const Barra = ({ t, alSalir }: { t: string; alSalir: () => void }) => { const casa = useContext(AlInicio); return (
+  <View style={e.barra}><Pressable testID="atras" accessibilityRole="button" accessibilityLabel="←" onPress={alSalir} hitSlop={8} style={e.cuadro}><Icono n="arrow-left" s={26} /></Pressable><Tx t={21} p="g" style={{ paddingTop: 2, flex: 1 }} numberOfLines={1}>{t}</Tx><Pressable testID="a-inicio" accessibilityRole="button" accessibilityLabel={casa.nombre} onPress={casa.ir} hitSlop={6} style={e.cuadro}><Icono n="home" s={25} /></Pressable></View>
+); };
 /** Elección entre pocas opciones, en una sola fila. */
 export function Elige<T extends string>({ v, ops, alElegir, id }: { v: T | null; ops: [T, string][]; alElegir: (v: T) => void; id: string }) {
   return <View style={e.elige}>{ops.map(([k, n]) => { const si = k === v; return <Pressable key={k} testID={`${id}-${k}`} accessibilityRole="radio" accessibilityState={{ checked: si }} onPress={() => alElegir(k)} style={[e.op, si && { backgroundColor: C.verde, borderColor: C.verde }]}><Tx t={15.5} p="m" c={si ? '#fff' : C.tinta} centro>{n}</Tx></Pressable>; })}</View>;

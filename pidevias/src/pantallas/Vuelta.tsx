@@ -7,7 +7,7 @@ import { sonar } from '../sonido.ts';
 import { C, NATIVO } from '../tema.ts';
 import { fuente, tx } from '../textos.ts';
 import { PINTURA, Vehiculo } from '../ui/Autos.tsx';
-import { Boton, Dejar, Elige, Icono, Tx } from '../ui/Base.tsx';
+import { BotonCasa, Boton, Dejar, Elige, Icono, Tx } from '../ui/Base.tsx';
 import { Camino } from '../ui/Camino.tsx';
 import { correcta, enunciado, porque, Pregunta, type Dicho } from '../ui/Pregunta.tsx';
 
@@ -17,7 +17,7 @@ export function Avance({ w, n, de, prende, alSalir }: { w: number; n: number; de
   useEffect(() => { Animated.timing(x, { toValue: n * paso, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVO }).start(); }, [n, paso, x]);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', height: 54 }}>
-      <Pressable testID="salir" accessibilityRole="button" accessibilityLabel="×" onPress={alSalir} style={{ width: 54, height: 54, alignItems: 'center', justifyContent: 'center' }}><Icono n="x" s={26} /></Pressable>
+      <BotonCasa alTocar={alSalir} />
       <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: de, now: n }} style={{ width: largo, height: 30, borderRadius: 6, backgroundColor: C.asfalto, justifyContent: 'center' }}>
         <View style={{ flexDirection: 'row', paddingHorizontal: 9, gap: 7 }}>{Array.from({ length: de }, (_, i) => <View key={i} style={{ flex: 1, height: 3, backgroundColor: i < n ? C.ambar : 'rgba(255,255,255,.6)' }} />)}</View>
         <Animated.View style={{ position: 'absolute', left: 2, width: 42, height: 30, alignItems: 'center', justifyContent: 'center', transform: [{ translateX: x }, { rotate: '90deg' }] }}><Vehiculo k="carro" color={PINTURA.A} escala={0.72} prende={prende} /></Animated.View>
@@ -77,7 +77,7 @@ function Fin({ e, items, fallos, antes, w, h, prende, hoy, cambiar, alSalir, otr
           {fallos.length > 0 && <View style={{ marginTop: 22 }}><Tx t={18} p="g" style={{ marginBottom: 2 }}>{t('yaSabes')}</Tx>{fallos.slice(0, 4).map((id) => { const x = items.find((y) => y.id === id)!; return <View key={id} style={s.leccion}><Tx t={15} c={C.gris}>{enunciado(x, i)}</Tx><Tx t={16.5} p="m">{porque(x, i)}</Tx></View>; })}</View>}
         </View>
       </ScrollView>
-      <View style={s.pie}><Boton id="otra" t={t('otra')} alTocar={otra} /><Pressable testID="listo" accessibilityRole="button" onPress={alSalir} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={17} p="m" c={C.verde} centro>{t('listo')}</Tx></Pressable></View>
+      <View style={s.pie}><Boton id="otra" t={t('otra')} alTocar={otra} /><Pressable testID="listo" accessibilityRole="button" onPress={alSalir} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={17} p="m" c={C.verde} centro>{t('aInicio')}</Tx></Pressable></View>
     </View>
   );
 }

@@ -7,7 +7,7 @@ import { sonar } from '../sonido.ts';
 import { C, NATIVO } from '../tema.ts';
 import { fuente, tx } from '../textos.ts';
 import { PINTURA, Vehiculo } from '../ui/Autos.tsx';
-import { Boton, Icono, Tx } from '../ui/Base.tsx';
+import { BotonCasa, Boton, Tx } from '../ui/Base.tsx';
 import { CruceVivo } from '../ui/Cruce.tsx';
 const VIDAS = 3;
 /** Un cruce tras otro, cada vez con menos tiempo. Con tres choques se acaba. */
@@ -31,11 +31,11 @@ export function HoraPico({ e, w, h, prende, cambiar, alSalir }: { e: Estado; w: 
   const lado = Math.min(w, h - 240);
   return (
     <View style={{ flex: 1, backgroundColor: C.asfalto }}>
-      <View style={{ height: 54, flexDirection: 'row', alignItems: 'center' }}><Pressable testID="salir" accessibilityRole="button" accessibilityLabel="×" onPress={salir} style={{ width: 54, height: 54, alignItems: 'center', justifyContent: 'center' }}><Icono n="x" s={26} c="#fff" /></Pressable><Tx t={18} p="g" c="#fff" style={{ flex: 1, paddingTop: 2 }}>{t('pico')}</Tx>
+      <View style={{ height: 54, flexDirection: 'row', alignItems: 'center' }}><BotonCasa alTocar={salir} c="#fff" /><Tx t={18} p="g" c="#fff" style={{ flex: 1, paddingTop: 2 }}>{t('pico')}</Tx>
         <View accessibilityLabel={`${vidas}`} style={{ flexDirection: 'row', gap: 7, paddingRight: 18 }}>{Array.from({ length: VIDAS }, (_, k) => <View key={k} style={{ opacity: k < vidas ? 1 : 0.22 }}><Vehiculo k="carro" color={k < vidas ? PINTURA.A : '#8A9490'} escala={0.62} /></View>)}</View></View>
       {fin ? <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 24 }}>
         <Tx t={22} p="g" c="#fff" centro>{bien > antes ? t('nuevoRecord') : t('pico')}</Tx><Tx testID="pico-fin" t={130} p="g" c={C.pintura} centro style={{ lineHeight: 140 }}>{bien}</Tx><Tx t={18} c="#D7DDD9" centro style={{ marginBottom: 34 }}>{`${t('cruces')}. ${t('record', { n: Math.max(antes, bien) })}`}</Tx>
-        <Boton id="jugar-otra" t={t('jugarOtra')} alTocar={() => { setAntes(Math.max(antes, bien)); setBien(0); setVidas(VIDAS); setN(0); setX(inventar(0, r)); setJuego(juego + 1); }} /><Pressable testID="listo" onPress={salir} style={{ minHeight: 54, justifyContent: 'center' }}><Tx t={17} p="m" c="#fff" centro>{t('listo')}</Tx></Pressable>
+        <Boton id="jugar-otra" t={t('jugarOtra')} alTocar={() => { setAntes(Math.max(antes, bien)); setBien(0); setVidas(VIDAS); setN(0); setX(inventar(0, r)); setJuego(juego + 1); }} /><Pressable testID="listo" onPress={salir} style={{ minHeight: 54, justifyContent: 'center' }}><Tx t={17} p="m" c="#fff" centro>{t('aInicio')}</Tx></Pressable>
       </View> : <>
         <View style={{ height: 6, backgroundColor: '#2A2F31', overflow: 'hidden' }}><Animated.View style={{ width: w, height: 6, backgroundColor: C.pintura, transform: [{ translateX: queda.interpolate({ inputRange: [0, 1], outputRange: [-w, 0] }) }] }} /></View>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, height: 80, marginTop: Math.max(0, (h - lado - 330) / 2) }}><View style={{ flex: 1 }}><Tx t={21} p="g" c="#fff">{tx('es', 'gancho')}</Tx>{i !== 'es' && <Tx t={15} c="#C5CEC9">{t('gancho')}</Tx>}</View><Tx testID="pico-bien" t={46} p="g" c={C.pintura} style={{ lineHeight: 54, paddingTop: 4 }}>{bien}</Tx></View>

@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, View } from 'react-native';
 import type { Idioma, Licencia } from '../data/tipos.ts';
 import type { Estado } from '../guardado.ts';
 import { C } from '../tema.ts';
 import { tx } from '../textos.ts';
-import { Boton, Fila, Tx } from '../ui/Base.tsx';
+import { AlInicio, Boton, Fila, Icono, Tx } from '../ui/Base.tsx';
 import { item } from '../motor.ts';
 import { Camino } from '../ui/Camino.tsx';
 import { CruceVivo } from '../ui/Cruce.tsx';
@@ -17,12 +17,12 @@ function Muestra({ lado, w, idioma, prende }: { lado: number; w: number; idioma:
 }
 const PASOS = ['saludo', 'muestra', 'licencia'] as const;
 /** Solo la primera vez: qué es la app, cómo se contesta y qué licencia se va a sacar. */
-export function Portada({ e, w, h, arriba, prende, alEscoger }: { e: Estado; w: number; h: number; arriba: number; prende: boolean; alEscoger: (lic: Licencia) => void }) {
-  const [n, setN] = useState(e.eligioLic ? 2 : 0), [sale, setSale] = useState(false), paso = PASOS[n], alto = Math.max(230, h - 372), t = (k: Parameters<typeof tx>[1]) => tx(e.idioma, k);
+export function Portada({ e, w, h, arriba, prende, otra, alEscoger }: { e: Estado; w: number; h: number; arriba: number; prende: boolean; otra?: boolean; alEscoger: (lic: Licencia) => void }) {
+  const [n, setN] = useState(0), [sale, setSale] = useState(false), casa = useContext(AlInicio), paso = PASOS[n], alto = Math.max(230, h - 372), t = (k: Parameters<typeof tx>[1]) => tx(e.idioma, k);
   useEffect(() => { if (!n) return; const s = BackHandler.addEventListener('hardwareBackPress', () => { setN(n - 1); return true; }); return () => s.remove(); }, [n]);
   const escoger = (lic: Licencia) => { if (sale) return; setSale(true); setTimeout(() => alEscoger(lic), 480); };
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: '#fff' }} contentContainerStyle={{ flexGrow: 1 }} bounces={false} showsVerticalScrollIndicator={false}>
+    <View style={{ flex: 1 }}><ScrollView style={{ flex: 1, backgroundColor: '#fff' }} contentContainerStyle={{ flexGrow: 1 }} bounces={false} showsVerticalScrollIndicator={false}>
       {paso === 'muestra' ? <View style={{ paddingTop: arriba, backgroundColor: C.acera }}><Muestra lado={Math.min(w, alto - arriba)} w={w} idioma={e.idioma} prende={prende} /></View>
         : <Camino portada w={w} h={alto} nota={null} meta={h < 700 ? 66 : 74} idioma={e.idioma} prende={prende} arranca={sale} rotulo="Pidevías" />}
       <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 10 }}>
@@ -40,5 +40,7 @@ export function Portada({ e, w, h, arriba, prende, alEscoger }: { e: Estado; w: 
         </>}
       </View>
     </ScrollView>
+      {(n > 0 || otra) && <Pressable testID="volver" accessibilityRole="button" accessibilityLabel={t(n ? 'volver' : 'aInicio')} onPress={() => (n ? setN(n - 1) : casa.ir())} style={{ position: 'absolute', left: 12, top: arriba + 10, width: 48, height: 48, borderRadius: 24, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}><Icono n={n ? 'arrow-left' : 'home'} s={24} /></Pressable>}
+    </View>
   );
 }

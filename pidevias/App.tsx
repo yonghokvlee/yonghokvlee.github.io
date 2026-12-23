@@ -15,18 +15,21 @@ import { diasPara } from './src/plan.ts';
 import { activarSonido } from './src/sonido.ts';
 import { ANCHO, C } from './src/tema.ts';
 import { Ajustes } from './src/pantallas/Ajustes.tsx';
+import { AlInicio } from './src/ui/Base.tsx';
+import { tx } from './src/textos.ts';
 import { Contrarreloj } from './src/pantallas/Contrarreloj.tsx';
 import { Examen } from './src/pantallas/Examen.tsx';
 import { Guantera, type Hoja } from './src/pantallas/Guantera.tsx';
 import { HoraPico } from './src/pantallas/HoraPico.tsx';
 import { Inicio } from './src/pantallas/Inicio.tsx';
 import { Licencias } from './src/pantallas/Licencias.tsx';
+import { Portada } from './src/pantallas/Portada.tsx';
 import { Privacidad } from './src/pantallas/Privacidad.tsx';
 import { Senales } from './src/pantallas/Senales.tsx';
 import { Temas } from './src/pantallas/Temas.tsx';
 import { Vuelta } from './src/pantallas/Vuelta.tsx';
 SplashScreen.preventAutoHideAsync().catch(() => {});
-type Donde = { p: 'inicio' | 'contra' | 'pico' | 'temas' | 'senales' | 'ajustes' | 'privacidad' | 'licencias' } | { p: 'vuelta'; items: Item[]; tema?: Tema; k: number } | { p: 'examen' } | { p: 'guantera'; hoja: Hoja; directo?: boolean };
+type Donde = { p: 'inicio' | 'contra' | 'pico' | 'temas' | 'senales' | 'ajustes' | 'privacidad' | 'licencias' | 'portada' } | { p: 'vuelta'; items: Item[]; tema?: Tema; k: number } | { p: 'examen' } | { p: 'guantera'; hoja: Hoja; directo?: boolean };
 
 function Adentro() {
   const v = useWindowDimensions(), m = useSafeAreaInsets(), w = Math.min(ANCHO, v.width), h = v.height - m.bottom;
@@ -41,28 +44,29 @@ function Adentro() {
   // Los avisos se vuelven a programar cuando cambia algo que los mueve.
   const ultimo = e?.racha.ultimo;
   useEffect(() => { if (e) programar(e, ultimo === hoy); }, [e?.avisos, e?.vence, e?.examen, e?.idioma, ultimo, hoy]);
-  const atras = useCallback(() => { if (d.p === 'guantera' && d.hoja !== 'guantera' && !d.directo) setD({ p: 'guantera', hoja: 'guantera' }); else if (d.p === 'contra') setD({ p: 'senales' }); else if (d.p === 'privacidad' || d.p === 'licencias') setD({ p: 'ajustes' }); else if (d.p === 'senales') setD({ p: 'temas' }); else inicio(); }, [d, inicio]);
+  const atras = useCallback(() => { if (d.p === 'guantera' && d.hoja !== 'guantera' && !d.directo) setD({ p: 'guantera', hoja: 'guantera' }); else if (d.p === 'contra') setD({ p: 'senales' }); else if (d.p === 'privacidad' || d.p === 'licencias' || d.p === 'portada') setD({ p: 'ajustes' }); else if (d.p === 'senales') setD({ p: 'temas' }); else inicio(); }, [d, inicio]);
   useEffect(() => { const s = BackHandler.addEventListener('hardwareBackPress', () => { if (d.p === 'inicio') return false; atras(); return true; }); return () => s.remove(); }, [d, atras]);
   if (!e || !letras) return <View style={{ flex: 1, backgroundColor: C.verde }} />;
   const vuelta = (tema?: Tema, lic: Licencia = e.lic) => setD({ p: 'vuelta', items: armarVuelta(e.mem, lic, hoy, azar(Date.now()), tema, diasPara(e.examen, hoy)), tema, k: Date.now() });
-  const alto = h - m.top, oscuro = d.p === 'contra' || d.p === 'pico', lleno = d.p === 'inicio';
+  const alto = h - m.top, oscuro = d.p === 'contra' || d.p === 'pico', lleno = d.p === 'inicio' || d.p === 'portada';
   return (
-    <View style={{ flex: 1, backgroundColor: oscuro ? C.asfalto : '#fff', alignItems: 'center' }}>
+    <AlInicio.Provider value={{ ir: inicio, nombre: tx(e.idioma, 'aInicio') }}><View style={{ flex: 1, backgroundColor: oscuro ? C.asfalto : '#fff', alignItems: 'center' }}>
       <StatusBar style={oscuro || lleno ? 'light' : 'dark'} />
       <View style={{ width: w, flex: 1, paddingTop: lleno ? 0 : m.top, paddingBottom: m.bottom }}>
         {d.p === 'inicio' && <Inicio e={e} w={w} h={h} arriba={m.top} prende={prende} hoy={hoy} alArrancar={() => vuelta()} alEscoger={(lic) => { cambiar((x) => ({ ...x, lic, eligioLic: true })); vuelta(undefined, lic); }} ir={(a) => (a === 'examen' ? setD({ p: 'examen' }) : a === 'guantera' || a === 'dia' ? setD({ p: 'guantera', hoja: a, directo: a === 'dia' }) : setD({ p: a }))} />}
         {d.p === 'vuelta' && <Vuelta key={d.k} e={e} items={d.items} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} otra={() => vuelta(d.tema)} />}
         {d.p === 'examen' && <Examen e={e} armar={(n) => armarExamen(e.lic, azar(Date.now()), n)} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} repasar={(items) => setD({ p: 'vuelta', items, k: Date.now() })} />}
-        {d.p === 'contra' && <Contrarreloj e={e} w={w} h={alto} cambiar={cambiar} alSalir={atras} />}
+        {d.p === 'contra' && <Contrarreloj e={e} w={w} h={alto} cambiar={cambiar} alSalir={inicio} />}
         {d.p === 'pico' && <HoraPico e={e} w={w} h={alto} prende={prende} cambiar={cambiar} alSalir={inicio} />}
         {d.p === 'temas' && <Temas e={e} hoy={hoy} alSalir={inicio} alEscoger={(t) => (t === 'senales' ? setD({ p: 'senales' }) : vuelta(t))} />}
         {d.p === 'senales' && <Senales i={e.idioma} w={w} alSalir={atras} practicar={() => vuelta('senales')} contra={() => setD({ p: 'contra' })} />}
         {d.p === 'guantera' && <Guantera e={e} hoja={d.hoja} ir={(hoja) => setD({ p: 'guantera', hoja })} hoy={hoy} cambiar={cambiar} alSalir={atras} />}
-        {d.p === 'ajustes' && <Ajustes e={e} cambiar={cambiar} alSalir={inicio} verPrivacidad={() => setD({ p: 'privacidad' })} verLicencias={() => setD({ p: 'licencias' })} />}
+        {d.p === 'ajustes' && <Ajustes e={e} cambiar={cambiar} alSalir={inicio} verPrivacidad={() => setD({ p: 'privacidad' })} verPortada={() => setD({ p: 'portada' })} verLicencias={() => setD({ p: 'licencias' })} />}
+        {d.p === 'portada' && <Portada otra e={e} w={w} h={h} arriba={m.top} prende={prende} alEscoger={(lic) => { cambiar((x) => ({ ...x, lic, eligioLic: true })); inicio(); }} />}
         {d.p === 'licencias' && <Licencias idioma={e.idioma} alSalir={atras} />}
         {d.p === 'privacidad' && <Privacidad idioma={e.idioma} alSalir={atras} />}
       </View>
-    </View>
+    </View></AlInicio.Provider>
   );
 }
 export default function App() { return <SafeAreaProvider><Adentro /></SafeAreaProvider>; }
