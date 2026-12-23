@@ -36,7 +36,7 @@ export function evaluar(e: Evento, c: Contexto): Plan | null {
   if (!p || (c.gratis && e.precio !== 0) || (c.edad !== null && e.edad && (c.edad < e.edad[0] || c.edad > e.edad[1])) || !alcanza(e, p, c)) return null;
   const r: Razon[] = [], d = c.zona ? km(c.zona, e.zona) : null;
   let n = 0;
-  const ultima = !proxima(e, sumar(c.fecha, 1));
+  const ultima = !e.fijo && !proxima(e, sumar(c.fecha, 1));
   if (ultima && e.cuando.length === 1 && p.desde === p.hasta) { n += 4; r.push('soloHoy'); } else if (ultima) { n += 1; r.push('ultimo'); }
   if (d !== null) {
     if (d === 0) { n += 3; r.push('tuZona'); } else if (d < 4) { n += 3; r.push('cerca'); } else n += d < 9 ? 1 : -1;
@@ -59,7 +59,7 @@ const lugar = (e: Evento) => e.lugar.split(',')[0];
 export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
   const quedan = eventos.map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && recomendable(x, c)), van: Plan[] = [];
   while (van.length < cuantos && quedan.length) {
-    const nota = (x: Plan) => x.puntos - repetido(x, c) - (van.some((v) => lugar(v.evento) === lugar(x.evento)) ? 5 : 0) - 2 * van.filter((v) => v.evento.categoria === x.evento.categoria).length;
+    const nota = (x: Plan) => x.puntos - repetido(x, c) - (van.some((v) => lugar(v.evento) === lugar(x.evento)) ? 5 : 0) - 4 * van.filter((v) => v.evento.categoria === x.evento.categoria).length;
     quedan.sort((a, b) => nota(b) - nota(a) || a.evento.id.localeCompare(b.evento.id));
     van.push(quedan.shift()!);
   }

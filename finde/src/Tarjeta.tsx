@@ -51,7 +51,7 @@ export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar }:
     {abierta ? <View style={{ gap: 8, marginTop: 10 }}>
       {vieja ? <T style={s.viejo}>{t.viejo}</T> : null}
       {e.nota ? <T>{e.nota[i]}</T> : null}
-      <T style={s.chico}>{datos.join('. ')}.{p.desde !== p.hasta && p.hasta !== fecha ? ` ${t.hasta} ${fechaCorta(p.hasta, i)}.` : ''}</T>
+      <T style={s.chico}>{datos.join('. ')}.{!e.fijo && p.desde !== p.hasta && p.hasta !== fecha ? ` ${t.hasta} ${fechaCorta(p.hasta, i)}.` : ''}</T>
       <View style={s.botones}>
         {e.reserva ? <Boton texto={t.reservar} fuerte onPress={() => abrir(e.reserva!)} /> : null}
         <Boton texto={t.mapa} onPress={() => abrir(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.lugar}, ${e.zona}, Guatemala`)}`)} />

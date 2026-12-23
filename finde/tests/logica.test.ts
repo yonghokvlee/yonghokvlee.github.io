@@ -74,6 +74,10 @@ test('los anuncios van aparte, con fechas y enlace https, y rotan por día', () 
   assert.notEqual(anunciosDe(a, '2026-12-26', 1)[0]!.id, anunciosDe(a, '2026-12-27', 1)[0]!.id);
   assert.deepEqual(anunciosDe(a, '2027-01-01', 2), [undefined, undefined]);
 });
+test('la app no se queda vacía si pasan meses sin actualizar, y un lugar fijo nunca dice que es el último día', () => {
+  for (const f of ['2027-02-02', '2027-03-10', '2027-07-07']) assert.equal(elegir(evs, ctx({ fecha: f, hoy: f, ahora: 540 })).length, 3, f);
+  for (const e of evs.filter((x) => x.fijo)) { const f = e.cuando.map((p) => p.hasta).sort().at(-1)!; assert.ok(!evaluar(e, ctx({ fecha: f, hoy: f, ahora: 540 }))?.razones.includes('ultimo')); }
+});
 test('la semana no repite planes', () => { const s = semana(evs, ctx({ hoy: '2026-12-26', fecha: '2026-12-26' })), v = s.map((x) => x.plan.evento.id); assert.ok(v.length >= 5); assert.equal(new Set(v).size, v.length); });
 test('una descarga dañada no rompe la agenda', () => {
   assert.equal(leerAgenda(null), null);

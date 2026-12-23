@@ -15,6 +15,7 @@ export type Evento = {
   /** Empieza a una hora fija: hay que llegar puntual. */ puntual?: boolean;
   /** Perfil oficial, enlazado desde el sitio del lugar. */ instagram?: string;
   /** Edad mínima que pedían en años anteriores: sirve para no recomendar, no para afirmar. */ desdeAntes?: number;
+  /** Lugar que abre todo el año: sus fechas no son un final que haya que anunciar. */ fijo?: boolean;
   /** Fecha de la fuente cuando es de un año anterior. */ publicado?: string;
   fuente: { nombre: string; url: string; tipo: 'oficial' | 'prensa' | 'organizador' };
   verificado: string;
@@ -56,6 +57,7 @@ export function errores(e: any): string[] {
   if (typeof e.peques !== 'boolean' || ![true, false, null].includes(e.techo)) m.push('falta peques o techo');
   if (e.instagram !== undefined && !/^https:\/\/www\.instagram\.com\/[\w.]+\/$/.test(e.instagram)) m.push('instagram debe ser un perfil');
   if (e.publicado !== undefined && !fechaOk(e.publicado)) m.push('publicado inválido');
+  if (e.fijo !== undefined && typeof e.fijo !== 'boolean') m.push('fijo inválido');
   if (e.desdeAntes !== undefined && typeof e.desdeAntes !== 'number') m.push('desdeAntes inválido');
   if (!Array.isArray(e.cuando) || !e.cuando.length) m.push('faltan fechas');
   else for (const p of e.cuando) {
