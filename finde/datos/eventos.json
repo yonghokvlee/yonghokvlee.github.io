@@ -3815,6 +3815,398 @@
         "ko": "생애 첫 경주 한 바퀴"
       },
       "emoji": "🏎️"
+    },
+    {
+      "id": "muni-colon",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Biblioteca municipal",
+        "en": "City library",
+        "ko": "시립 도서관"
+      },
+      "gancho": {
+        "es": "Cuentos adentro, parque afuera",
+        "en": "Stories inside, a park outside",
+        "ko": "안에서는 책, 밖에서는 공원"
+      },
+      "emoji": "📕",
+      "lugar": "Biblioteca Cristóbal Colón, parque Colón",
+      "zona": "Zona 1",
+      "cuando": [
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "17:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "13:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Agencia Universitaria de Noticias",
+        "url": "https://agenciauniversitariadenoticias.com.gt/nacionales/bibliotecas-municipales-atraen-con-variedad-de-dinamicas/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": true,
+      "ideal": [
+        3,
+        10
+      ],
+      "fijo": true,
+      "nota": {
+        "es": "Es municipal y gratis. También dan cursos; para inscribirse piden papeles.",
+        "en": "Run by the city and free. Courses need paperwork to enroll.",
+        "ko": "시립 도서관이고 무료예요. 강좌는 등록 서류가 필요해요."
+      }
+    },
+    {
+      "id": "muni-navidad",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Biblioteca municipal",
+        "en": "City library",
+        "ko": "시립 도서관"
+      },
+      "gancho": {
+        "es": "Lean un cuento y salgan al parque",
+        "en": "Read a story, then hit the park",
+        "ko": "동화 한 권 읽고 공원으로"
+      },
+      "emoji": "📗",
+      "lugar": "Biblioteca Simón Bergaño, parque Navidad",
+      "zona": "Zona 5",
+      "cuando": [
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "17:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "13:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Agencia Universitaria de Noticias",
+        "url": "https://agenciauniversitariadenoticias.com.gt/nacionales/bibliotecas-municipales-atraen-con-variedad-de-dinamicas/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": true,
+      "ideal": [
+        3,
+        10
+      ],
+      "fijo": true,
+      "nota": {
+        "es": "Es municipal y gratis. También dan cursos; para inscribirse piden papeles.",
+        "en": "Run by the city and free. Courses need paperwork to enroll.",
+        "ko": "시립 도서관이고 무료예요. 강좌는 등록 서류가 필요해요."
+      }
+    },
+    {
+      "id": "muni-juana-arco",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Biblioteca municipal",
+        "en": "City library",
+        "ko": "시립 도서관"
+      },
+      "gancho": {
+        "es": "Busquen un cuento de animales",
+        "en": "Look for an animal story",
+        "ko": "동물 이야기책 찾아보기"
+      },
+      "emoji": "📘",
+      "lugar": "Biblioteca Generación del 40, colonia Juana de Arco",
+      "zona": "Zona 18",
+      "cuando": [
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "17:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "13:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Agencia Universitaria de Noticias",
+        "url": "https://agenciauniversitariadenoticias.com.gt/nacionales/bibliotecas-municipales-atraen-con-variedad-de-dinamicas/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": true,
+      "ideal": [
+        3,
+        10
+      ],
+      "fijo": true,
+      "nota": {
+        "es": "Es municipal y gratis. También dan cursos; para inscribirse piden papeles.",
+        "en": "Run by the city and free. Courses need paperwork to enroll.",
+        "ko": "시립 도서관이고 무료예요. 강좌는 등록 서류가 필요해요."
+      }
+    },
+    {
+      "id": "hipodromo-norte",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Hipódromo del Norte",
+        "en": "Hipódromo del Norte park",
+        "ko": "이포드로모 델 노르테 공원"
+      },
+      "gancho": {
+        "es": "El tobogán gigante los espera",
+        "en": "A giant slide is waiting",
+        "ko": "거대한 미끄럼틀 타기"
+      },
+      "emoji": "🛝",
+      "lugar": "Hipódromo del Norte, avenida Simeón Cañas",
+      "zona": "Zona 2",
+      "cuando": [
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/pasatiempos/actividades-gratuitas-en-la-ciudad-de-guatemala/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": false,
+      "ideal": [
+        3,
+        10
+      ],
+      "fijo": true,
+      "publicado": "2024-09-20",
+      "nota": {
+        "es": "Entrar es gratis; algunos juegos se pagan aparte.",
+        "en": "Entry is free; some rides cost extra.",
+        "ko": "입장은 무료, 일부 놀이기구는 유료예요."
+      }
+    },
+    {
+      "id": "cerrito-carmen",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Cerrito del Carmen",
+        "en": "Cerrito del Carmen park",
+        "ko": "세리토 델 카르멘 공원"
+      },
+      "gancho": {
+        "es": "Juegos y picnic en la colina",
+        "en": "Playground and picnic on a hill",
+        "ko": "언덕 위 놀이터와 소풍"
+      },
+      "emoji": "⛰️",
+      "lugar": "Cerrito del Carmen, 1a. calle",
+      "zona": "Zona 1",
+      "cuando": [
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "20:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/pasatiempos/actividades-gratuitas-en-la-ciudad-de-guatemala/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": false,
+      "ideal": [
+        2,
+        10
+      ],
+      "fijo": true,
+      "publicado": "2024-09-20"
+    },
+    {
+      "id": "paz-pescadito",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque de la Paz",
+        "en": "Parque de la Paz",
+        "ko": "평화 공원"
+      },
+      "gancho": {
+        "es": "Área de juegos y mucho espacio",
+        "en": "Playground and plenty of room",
+        "ko": "놀이터와 넓은 공간"
+      },
+      "emoji": "⚽",
+      "lugar": "Parque Carlos «El Pescadito» Ruiz, Bellos Horizontes",
+      "zona": "Zona 21",
+      "cuando": [
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-12-31",
+          "de": "05:00",
+          "a": "22:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "AGN",
+        "url": "https://agn.gt/vive-la-experiencia-360-en-el-parque-de-la-paz-carlos-el-pescadito-ruiz",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "publicado": "2023-08-17",
+      "peques": true,
+      "techo": false,
+      "ideal": [
+        2,
+        10
+      ],
+      "fijo": true
     }
   ]
 }

@@ -48,6 +48,7 @@ export function evaluar(e: Evento, c: Contexto): Plan | null {
   if (e.precio === 0) n += 1.5;
   n += p.de ? 1 : -3;
   if (e.publicado) n -= 2;
+  if (e.instagram) n += 1.5; // lo que más piden: ver la publicación de un toque
   return { evento: e, periodo: p, razones: r, puntos: n, ...(d === null ? {} : { lejos: Math.round(d) }) };
 }
 /** Solo recomendamos lo que tiene hora publicada, no le queda muy grande al peque y, si llueve, no está al aire libre. Lo demás va en la lista de abajo. */
