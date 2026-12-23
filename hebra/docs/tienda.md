@@ -15,7 +15,7 @@ Cada color ocupa un carrete hasta que lo sacás completo. Que no se te llenen to
 • Las pistas y deshacer son gratis, las veces que querás.
 • 300 niveles que se van poniendo difíciles poco a poco. Después el juego sigue inventando más.
 • Un pedido nuevo cada día.
-• Una gata que se duerme donde no debe.
+• Dedal, una gata que se duerme donde no debe y se pone cada prenda que terminás.
 • Rondas de 30 segundos para jalar todo lo que podás.
 • Funciona sin internet.
 
@@ -31,7 +31,7 @@ Each color keeps its spool until all of it is out, so don't let every spool fill
 • Hints and undos are free, as many as you like.
 • 300 levels that get harder little by little, and new ones after that for as long as you want.
 • A new order every day.
-• A cat who naps in all the wrong places.
+• Dedal, a cat who naps in all the wrong places and wears everything you finish.
 • 30-second rounds where you just pull everything.
 • Works offline.
 
@@ -47,6 +47,6 @@ Each color keeps its spool until all of it is out, so don't let every spool fill
 • 힌트와 되돌리기는 몇 번을 써도 무료예요.
 • 300단계까지 조금씩 어려워지고, 그 뒤로도 새 판이 끝없이 나와요.
 • 매일 새로운 주문이 하나씩 들어와요.
-• 꼭 실 위에서만 자는 고양이가 있어요.
+• 꼭 실 위에서만 자는 고양이 Dedal이 있어요. 완성한 옷을 입혀 주세요.
 • 30초 동안 마구 당기는 '미친 30초'도 있어요.
 • 인터넷 없이도 돼요.

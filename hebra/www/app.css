@@ -64,3 +64,7 @@ a.op{color:inherit;text-decoration:none}
 .reglas{padding-left:22px;margin:6px 0 20px}.reglas li{margin:6px 0}
 .hoja .fila{margin:10px 0 20px}
 .num.loca{position:absolute;left:0;right:0;text-align:center;pointer-events:none;font-size:30px;display:flex;justify-content:center;align-items:center;gap:18px}.tiempo{background:var(--naranja);color:var(--tinta);min-width:58px;border-radius:3px;padding:0 8px}
+.espejo{position:sticky;top:52px;z-index:1;display:flex;justify-content:center;background:#dfe5ee;border-bottom:2px dashed #9fb0c8;padding-bottom:4px}
+.ropa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ropa button{aspect-ratio:1;border:3px solid transparent;border-radius:4px;background:#eef2f7}.ropa canvas{width:100%;height:100%;display:block}
+.ropa [aria-pressed=true]{border-color:var(--naranja);background:#fff}
