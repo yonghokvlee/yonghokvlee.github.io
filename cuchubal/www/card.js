@@ -14,6 +14,14 @@ function wheel(c, x, y, r, n, p, k, w) {
   const a = 2 * Math.PI / n, gap = n > 1 ? Math.min(.075, a * .25) : 0; c.lineWidth = w; c.lineCap = "butt";
   for (let i = 0; i < n; i++) { c.strokeStyle = i < p ? k.grana : k.off; c.beginPath(); c.arc(x, y, r, i * a - Math.PI / 2 + gap / 2, (i + 1) * a - Math.PI / 2 - gap / 2); c.stroke(); }
 }
+/** El nombre de quien recibe, lo más grande de la imagen. Si es largo, en dos líneas. */
+function who(c, name, x, col) {
+  c.fillStyle = col; const one = shrink(c, name, 480, 148, 84), w = name.split(/\s+/);
+  if (one === name || w.length < 2) return c.fillText(one === name ? one : shrink(c, name, 480, 84, 46), x, 535);
+  const wide = i => { const a = [w.slice(0, i).join(" "), w.slice(i).join(" ")]; return [Math.max(...a.map(s => c.measureText(s).width)), a]; };
+  const [, ab] = w.slice(1).map((_, i) => wide(i + 1)).sort((p, q) => p[0] - q[0])[0]; let z = 84; do c.font = `800 ${z}px ${F}`; while (Math.max(...ab.map(s => c.measureText(s).width)) > 490 && (z -= 3) > 46);
+  c.fillText(fit(c, ab[0], 490), x, 492); c.fillText(fit(c, ab[1], 490), x, 492 + z * .88);
+}
 export function drawCard(cv, g, t, o = {}) {
   const k = !o.start && (finished(g) || !pendingList(g).length) ? GRANA : PAPEL, c = cv.getContext("2d"); cv.width = W; cv.height = H;
   const day = (i, x = { weekday: "short", day: "numeric", month: "short" }) => turnDate(g, i).toLocaleDateString(t.loc, x);
@@ -29,13 +37,13 @@ export function drawCard(cv, g, t, o = {}) {
   }
   const n = payers(g).length, p = paidList(g), miss = n - p.length, X = W / 2;
   txt(g.name, P, 168, 46, k.ink, 800, 640); txt(t.turn(g.round + 1, g.members.length), W - P, 168, 38, k.soft, 500, 270, "right");
-  wheel(c, X, 490, 262, n, p.length, k, 32);
-  txt(t.gets, X, 410, 38, k.soft, 500, 400, "center"); c.textAlign = "center"; const nm = shrink(c, receiver(g).name, 430, 96, 42); c.fillStyle = k.ink; c.fillText(nm, X, 500); txt(money(pot(g)), X, 572, 56, k.ink, 500, 400, "center"); txt(day(g.round), X, 624, 36, k.soft, 500, 380, "center");
-  txt(miss ? t.paidn(p.length, n) : t.all, P, 856, 60, k.ink, 800, 620); if (miss) txt(t.imgmiss(miss), W - P, 856, 40, k.soft, 500, 330, "right");
+  wheel(c, X, 510, 290, n, p.length, k, 30);
+  txt(t.gets, X, 408, 42, k.soft, 500, 420, "center"); c.textAlign = "center"; who(c, receiver(g).name, X, k.ink); txt(money(pot(g)), X, 622, 60, k.ink, 500, 400, "center"); txt(day(g.round), X, 676, 38, k.soft, 500, 380, "center");
+  txt(miss ? t.paidn(p.length, n) : t.all, P, 880, 56, k.ink, 800, 620); if (miss) txt(t.imgmiss(miss), W - P, 880, 40, k.soft, 500, 330, "right");
   if (o.names !== false && p.length) {
     // nombres corridos, como en una libreta
-    let fs = 44, lines; do { c.font = `500 ${fs}px ${F}`; lines = [""]; p.forEach((m, i) => { const s = fit(c, m.name, 420) + (i < p.length - 1 ? "," : ""), cur = lines.at(-1); if (cur && c.measureText(cur + " " + s).width > W - 2 * P) lines.push(s); else lines[lines.length - 1] = cur ? cur + " " + s : s; }); } while (lines.length * fs * 1.28 > 210 && (fs -= 2) > 18);
-    lines.forEach((s, i) => txt(s, P, 918 + i * fs * 1.28, fs, k.ink, 500, W - 2 * P + 10));
+    let fs = 44, lines; do { c.font = `500 ${fs}px ${F}`; lines = [""]; p.forEach((m, i) => { const s = fit(c, m.name, 420) + (i < p.length - 1 ? "," : ""), cur = lines.at(-1); if (cur && c.measureText(cur + " " + s).width > W - 2 * P) lines.push(s); else lines[lines.length - 1] = cur ? cur + " " + s : s; }); } while (lines.length * fs * 1.28 > 182 && (fs -= 2) > 18);
+    lines.forEach((s, i) => txt(s, P, 940 + i * fs * 1.28, fs, k.ink, 500, W - 2 * P + 10));
   }
   c.fillStyle = k.line; c.fillRect(P, 1126, W - 2 * P, 2);
   const rows = []; const f = feat(g, t); if (f) rows.push([f, k.grana, 800]); if (g.round + 1 < g.members.length) rows.push([`${t.imgnext}: ${g.members[g.round + 1].name}, ${day(g.round + 1)}`, k.ink, 500]); rows.push([`${t.imgeach}: ${money(g.amount)}`, k.soft, 500]);
