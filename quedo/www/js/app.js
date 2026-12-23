@@ -29,7 +29,7 @@ const nDias = n => n === 1 ? t('dias1') : t('diasN', { n });
 function ir(v, { atras = false } = {}) { if (!atras) history.pushState(1, ''); V = v; pintar(); }
 const casa = (p = 'hoy') => { V = { p }; pintar(); };
 function volver() {
-  if (V.p === 'flujo' && V.i > 0) { V.i--; return pintar(), true; }
+  if (V.p === 'flujo' && V.i > 0) { if (V.i === 3) V.pasos.pop(); V.i--; return pintar(), true; }
   if (V.vuelve) { V = V.vuelve; return pintar(), true; }
   if (V.p !== 'hoy' && !V.primero) { casa(); return true; } return false;
 }
@@ -229,7 +229,7 @@ const A = {
     }
     o.limpio = false; o[c] = x; if (c === 'echT') V.x.dura = 0; pintar();
   },
-  sig() { if (V.pasos[V.i] === 'ent' && !V.x.entT) return aviso(t('nadaEnt')); V.i++; pintar(); },
+  sig() { if (V.pasos[V.i] === 'ent' && !V.x.entT) return aviso(t('nadaEnt')); if (V.primero && !V.i) history.pushState(1, ''); V.i++; pintar(); },
   dura(v) { V.x.dura = +v; pintar(); }, hora(v) { V.x.min = Math.min(20 * 60, Math.max(30, V.x.min + +v)); pintar(); }, km(v) { V.x.km = +v; pintar(); },
   kmexacto() { V.x.kmT = ''; V.pasos.push('km'); V.i = 3; pintar(); }, otro() { V.pasos.push('otro'); V.i = 3; pintar(); },
   subpaso() { const p = V.pasos.pop(); if (p === 'km' && C.sumar(V.x.kmT)) V.x.km = Math.min(1000, Math.round(C.sumar(V.x.kmT))); V.i = 2; pintar(); },
@@ -268,7 +268,8 @@ app.addEventListener('change', async e => {
   }
 });
 document.addEventListener('keydown', e => { if (V.p !== 'num' && V.p !== 'flujo' || e.ctrlKey) return; const k = e.key === 'Backspace' ? 'x' : e.key; if (/^[0-9+.x]$/.test(k) && app.querySelector('.teclas')) { e.preventDefault(); A.tecla(k); } });
-addEventListener('popstate', () => volver());
+// Cada pregunta cuenta como una pantalla para el botón atrás; solo la primera pantalla de la app no tiene a dónde volver
+addEventListener('popstate', () => { if (V.p === 'flujo' && V.i > 0 && !(V.primero && V.i === 1)) history.pushState(1, ''); volver(); });
 Tel.alAtras(() => { if (V.p === 'hoy' || V.primero && !V.i) Tel.minimizar(); else if (V.p === 'semana' || V.p === 'moto' || V.p === 'res') casa(); else volver(); });
 // Al volver después de un rato, se empieza en Hoy; lo que estaba escribiendo no se pierde
 let ultimo = Date.now(); document.addEventListener('pointerdown', () => ultimo = Date.now());
