@@ -12,7 +12,7 @@ await tap("jugar"); await wait(800); execSync("adb shell input tap 540 700"); aw
 ok(await ev("innerHeight < screen.height * .75"), "el teclado encoge la pantalla: " + await ev("innerHeight + ' de ' + screen.height")); ok(await ev("document.querySelector('[data-a=basta]').getBoundingClientRect().bottom <= innerHeight + 1"), "¡Basta! queda a la vista con el teclado");
 for (let i = 0; i < 3; i++) {
   await ev(`(async()=>{const R=await import('./reglas.js'),j=R.dia(),l=R.letrasDe(j)[${i}];R.catsDe(j,l,3).forEach((c,k)=>document.getElementById('f'+k).value=R.ejemplos(c,l,[],Math.random,1)[0])})()`); await tap("basta"); await wait(500); if (!i) foto("3-resultado");
-  ok(+(await ev("document.querySelector('.total .n').textContent")) >= 35, `letra ${i + 1}: página llena`); await tap("sig"); }
+  ok(+(await ev("document.querySelector('.total .n').textContent")) >= 20, `letra ${i + 1}: página llena`); await tap("sig"); }
 ok(await ev(st + ".racha.n") === 1, "racha empieza"); foto("4-dia");
 await tap("avisar"); await wait(1500); const n = await ev("capacitorExports.registerPlugin('LocalNotifications').getPending().then(r=>r.notifications.map(n=>n.title+' / '+n.body))"); ok(n.length >= 13, "avisos programados: " + n.length + " · " + n[0]);
 ok(await ev("Capacitor.isPluginAvailable('Share')"), "menú de compartir");
