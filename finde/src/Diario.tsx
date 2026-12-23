@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Boton, Ficha, T } from './base';
-import type { Evento, Idioma } from './logica';
+import { sumar, type Evento, type Idioma } from './logica';
 import { SIESTAS, EDADES, textoSiesta } from './Ajustes';
 import type { Prefs } from './datos';
 import { ZONAS } from './elegir';
@@ -15,6 +15,7 @@ export function Reto({ hoy, edad, hechos, alHacer, i, t }: { hoy: string; edad: 
   const r = retoDe(hoy, edad), n = racha(hechos, hoy), ya = hechos.includes(hoy);
   return <View style={[s.caja, { backgroundColor: C.sol }]} testID="reto">
     <View style={s.fila}><T style={s.sobre}>{t.reto}</T>{n ? <T testID="racha" style={s.racha}>{t.racha}: {n} {n === 1 ? t.dia1 : t.dias}</T> : null}</View>
+    {n ? <View aria-hidden style={s.semana}>{Array.from({ length: 7 }, (_, k) => sumar(hoy, k - 6)).map((f) => <View key={f} style={[s.punto, hechos.includes(f) && { backgroundColor: C.rosa }]} />)}</View> : null}
     <T role="heading" style={s.h}>{r.titulo[i]}</T>
     <T style={{ fontSize: 15, lineHeight: 21 }}>{r.como[i]}</T>
     <View style={{ flexDirection: 'row', marginTop: 8 }}>{ya ? <T testID="reto-hecho" style={s.ya}>✓ {t.hechoYa}</T> : <Boton testID="hacer-reto" fuerte texto={t.hecho} onPress={alHacer} />}</View>
@@ -60,6 +61,8 @@ const s = StyleSheet.create({
   fila: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 },
   sobre: { fontFamily: F.medio, fontSize: 14, lineHeight: 20 },
   racha: { fontFamily: F.fuerte, fontSize: 14, lineHeight: 20, backgroundColor: C.blanco, borderRadius: 8, overflow: 'hidden', paddingHorizontal: 8 },
+  semana: { flexDirection: 'row', gap: 6, marginVertical: 5 },
+  punto: { flex: 1, height: 8, borderRadius: 4, backgroundColor: C.blanco },
   h: { fontFamily: F.fuerte, fontSize: 18, lineHeight: 24, marginBottom: 2 },
   ya: { fontFamily: F.fuerte, minHeight: 44, lineHeight: 44, color: '#0B6B43' },
   opciones: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },

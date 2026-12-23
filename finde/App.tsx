@@ -80,7 +80,7 @@ function Inicio() {
         </Pressable>; })}
       </ScrollView>
       <View style={[s.fila, { gap: 6, marginBottom: 6 }]}>
-        <Pressable testID="perfil" accessibilityRole="button" accessibilityLabel={t.personalizar} onPress={() => setAjustes(true)} style={[s.perfil, !perfil && { backgroundColor: C.sol, borderStyle: 'solid' }]}><T numberOfLines={1} style={{ fontFamily: F.medio, fontSize: 15 }}>{perfil || `+ ${t.tuPeque}`}</T></Pressable>
+        <Pressable testID="perfil" accessibilityRole="button" accessibilityLabel={t.personalizar} onPress={() => setAjustes(true)} style={[s.perfil, !perfil && prefs.paso > 2 && { backgroundColor: C.sol, borderStyle: 'solid' }]}><T numberOfLines={1} style={{ fontFamily: F.medio, fontSize: 15 }}>{perfil || `+ ${t.tuPeque}`}</T></Pressable>
         <Ficha testID="gratis" texto={t.gratis} activa={prefs.gratis} onPress={() => cambiar({ gratis: !prefs.gratis })} />
         <Ficha testID="lluvia" texto={t.llueve} activa={lluvia} onPress={() => setLluvia(!lluvia)} />
         {guardados || prefs.guardados.length || prefs.sellos.length ? <Ficha testID="guardados" texto={`♥ ${prefs.guardados.length}`} activa={guardados} onPress={() => setGuardados(!guardados)} /> : null}
@@ -92,7 +92,7 @@ function Inicio() {
       </View> : <View>
         <Inicio3 prefs={prefs} cambiar={cambiar} t={t} />
         {pagados ? <T testID="pagados" style={{ marginBottom: 4 }}>{t.sinGratisHay}</T> : null}
-        <T role="heading" testID="titulo-dia" style={s.h}>{tres.length === 3 ? (cuando ? t.tresDia + cuando : prefs.edad === null ? t.tres : prefs.edad ? `${t.para} ${textoEdad(prefs.edad, t)}` : t.paraBebe) : cuando ? t.pocosDia + cuando : tres.length && prefs.edad !== null ? t.hayPara(tres.length, prefs.edad ? textoEdad(prefs.edad, t) : null) : t.pocos}</T>
+        <T role="heading" testID="titulo-dia" style={s.h}>{tres.length === 3 ? (cuando ? t.tresDia + cuando : prefs.edad === null ? t.tres : prefs.edad ? t.para(textoEdad(prefs.edad, t)) : t.paraBebe) : cuando ? t.pocosDia + cuando : tres.length && prefs.edad !== null ? t.hayPara(tres.length, prefs.edad ? textoEdad(prefs.edad, t) : null) : t.pocos}</T>
         {tres.map((x, n) => tarjeta(x, fecha, n + 1))}
         {fecha === hoy ? <Reto hoy={hoy} edad={prefs.edad} hechos={prefs.hechos} alHacer={() => cambiar({ hechos: hecho })} i={i} t={t} /> : null}
         {fecha === hoy ? <Trivia hoy={hoy} edad={prefs.edad} dada={prefs.trivia} aciertos={prefs.aciertos} alResponder={(op, bien) => cambiar({ trivia: { dia: hoy, op }, aciertos: prefs.aciertos + +bien })} i={i} t={t} /> : null}

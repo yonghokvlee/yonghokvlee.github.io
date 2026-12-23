@@ -393,7 +393,7 @@
           "a": "22:30"
         }
       ],
-      "precio": null,
+      "precio": 0,
       "edad": null,
       "fuente": {
         "nombre": "Prensa Libre",
@@ -413,7 +413,12 @@
         "en": "A walk among the lights",
         "ko": "반짝이는 불빛 속 산책"
       },
-      "emoji": "✨"
+      "emoji": "✨",
+      "nota": {
+        "es": "Gratis, según la agenda de Guatemala.com.",
+        "en": "Free, according to the Guatemala.com listings.",
+        "ko": "Guatemala.com 행사 안내에 무료라고 나와요."
+      }
     },
     {
       "id": "cayala-bazar-2026",
