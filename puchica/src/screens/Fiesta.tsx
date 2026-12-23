@@ -30,8 +30,9 @@ export function Fiesta({ cola, datos, cambiar, seguir }: { cola: Festejo[]; dato
   }, [que]);
   const calco = (l: Festejo) => CALCOMANIAS.find((k) => `calco-${k.id}` === l), c = calco(que);
   const dep = que.startsWith('postal-') ? DEPTOS[Number(que.slice(7))] : undefined;
-  const [avisar, setAvisar] = useState(false), [respuesta, setRespuesta] = useState('');
-  useEffect(() => { setAvisar((hayRacha || que === 'redondo') && !datos.avisos); }, []);
+  // Chepe se ofrece a avisar los días que la racha importa, no todos.
+  const [avisar, setAvisar] = useState(() => !datos.avisos && (hayRacha || que === 'redondo') && [1, 3, 7, 14, 30].includes(datos.racha)), [respuesta, setRespuesta] = useState('');
+  const aceptar = async () => { if (await pedirAvisos()) { cambiar({ avisos: true }); return seguir(); } setAvisar(false); setRespuesta(tr('El teléfono no dio permiso. Podés activarlo en los ajustes.')); };
   // La racha rota se recupera viendo un anuncio, si la persona quiere.
   const hay = useHayPremio(), rota = hayRacha && datos.racha === 1 && hay ? datos.rachaPerdida : 0;
   const recuperar = async () => { if (await verPorPremio()) { const r = datos.rachaPerdida + 1; cambiar({ racha: r, rachaMax: Math.max(r, datos.rachaMax), rachaPerdida: 0 }); sonar('cabal'); } };
@@ -41,9 +42,8 @@ export function Fiesta({ cola, datos, cambiar, seguir }: { cola: Festejo[]; dato
     : que === 'redondo' ? [tr('¡Día redondo!'), tr('Chepe te regala un cambio de bultos para La Parrilla.')]
     : dep ? [dep.lugar, tr(dep.d)]
     : [tr(c?.nombre ?? ''), tr('¡Calcomanía nueva!')];
-  return <View testID="fiesta" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}><Pantalla color={C.letrero} centrado pie={<><Boton texto={tr('Seguir')} testID="seguir-fiesta" onPress={seguir} />{rota ? <Boton tono="borde" texto={tr('Ver un anuncio y recuperar mis {n} días', { n: rota })} testID="recuperar" onPress={recuperar} /> : avisar && !datos.avisos ? <Boton tono="borde" texto={tr('Chepe, avisame mañana')} testID="avisar" onPress={async () => {
-    if (await pedirAvisos()) { cambiar({ avisos: true }); setRespuesta(tr('¡Hecho! Un aviso al día, y si no jugás en una semana me callo.')); } else setRespuesta(tr('El teléfono no dio permiso. Podés activarlo en los ajustes.'));
-  }} /> : null}</>}>
+  return <View testID="fiesta" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}><Pantalla color={C.letrero} centrado pie={avisar && !rota ? <><Boton texto={tr('Chepe, avisame mañana')} testID="avisar" onPress={aceptar} /><Boton tono="borde" texto={tr('Ahora no')} testID="seguir-fiesta" onPress={seguir} /></>
+    : <><Boton texto={tr('Seguir')} testID="seguir-fiesta" onPress={seguir} />{rota ? <Boton tono="borde" texto={tr('Ver un anuncio y recuperar mis {n} días', { n: rota })} testID="recuperar" onPress={recuperar} /> : null}</>}>
     <Animated.View style={{ alignItems: 'center', transform: [{ scale: x }] }}>
       {c ? <Calco id={c.id} lado={170} ganada /> : null}
       {dep ? <Postal i={DEPTOS.indexOf(dep)} /> : null}

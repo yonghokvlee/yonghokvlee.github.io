@@ -9,6 +9,7 @@ appId: com.yonghokvlee.puchica
     commands:
       - tapOn: { id: "op-0" }
       - tapOn: { id: "siguiente" }
+- tapOn: { id: "atras" }
 - extendedWaitUntil: { visible: { id: "avisar" }, timeout: 10000 }
 - tapOn: { id: "avisar" }
 - assertNotVisible: { id: "avisar" }

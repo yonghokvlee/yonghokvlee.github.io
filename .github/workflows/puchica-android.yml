@@ -3,7 +3,7 @@ name: puchica-android
 on:
   push:
     branches: ["claude/ecstatic-noether-7iz7s7", "claude/project-thread-aiytjm"]
-    paths: ["puchica/src/**", "puchica/assets/**", "puchica/tests/maestro/**", "puchica/tests/emulador.sh", "puchica/App.tsx", "puchica/index.ts", "puchica/app.json", "puchica/package*.json", ".github/workflows/puchica-android.yml"]
+    paths: ["puchica/src/**", "puchica/assets/**", "puchica/tests/maestro/**", "puchica/tests/emulador.sh", "puchica/App.tsx", "puchica/index.ts", "puchica/app.json", "puchica/extras/**", "puchica/scripts/anuncios.mjs", "puchica/package*.json", ".github/workflows/puchica-android.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,6 +33,11 @@ jobs:
         with: { name: puchica-aab, path: puchica/android/app/build/outputs/bundle/release/app-release.aab }
   emulador:
     runs-on: ubuntu-latest
+    # La que sale ahora (sin anuncios) y la que saldrá cuando haya gente: las dos tienen que abrir y jugarse.
+    strategy:
+      fail-fast: false
+      matrix:
+        anuncios: [sin, con]
     timeout-minutes: 60
     defaults:
       run:
@@ -46,6 +51,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { cache-read-only: false }
       - run: npm ci
+      - if: matrix.anuncios == 'con'
+        run: node scripts/anuncios.mjs encender
       - run: npx expo prebuild -p android --no-install
       - run: cd android && ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=x86_64
       - name: Revisar permisos y versión de Android
@@ -53,8 +60,9 @@ jobs:
           mkdir -p pruebas
           A=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
           "$A" dump badging android/app/build/outputs/apk/release/app-release.apk | grep -E "^(package|uses-permission|targetSdk|minSdk|application-label:)" | tee pruebas/paquete.txt
-          # Al encender los anuncios hay que sumar INTERNET, ACCESS_NETWORK_STATE, WAKE_LOCK, ACCESS_ADSERVICES_* y AD_ID. Lista cerrada: cualquier permiso que agregue una librería hace fallar la compilación.
-          ! grep "^uses-permission" pruebas/paquete.txt | grep -vE "'(android.permission.(VIBRATE|MODIFY_AUDIO_SETTINGS|POST_NOTIFICATIONS|RECEIVE_BOOT_COMPLETED)|com.yonghokvlee.puchica.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION)'"
+          # Lista cerrada: cualquier permiso que agregue una librería hace fallar la compilación.
+          MAS='NINGUNO'; [ "${{ matrix.anuncios }}" = sin ] || MAS='android.permission.(INTERNET|ACCESS_NETWORK_STATE|WAKE_LOCK|ACCESS_ADSERVICES_[A-Z_]+)|com.google.android.gms.permission.AD_ID'
+          ! grep "^uses-permission" pruebas/paquete.txt | grep -vE "'($MAS|android.permission.(VIBRATE|MODIFY_AUDIO_SETTINGS|POST_NOTIFICATIONS|RECEIVE_BOOT_COMPLETED)|com.yonghokvlee.puchica.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION)'"
       - name: Permitir KVM
         run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: curl -fsSL https://get.maestro.mobile.dev | bash
@@ -63,4 +71,4 @@ jobs:
         with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, working-directory: puchica, script: bash tests/emulador.sh }
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: pruebas-android, path: puchica/pruebas }
+        with: { name: "pruebas-android-${{ matrix.anuncios }}", path: puchica/pruebas }

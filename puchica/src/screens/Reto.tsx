@@ -5,7 +5,6 @@ import type { Cambiar, Datos } from '../guardado';
 import { conSemilla, cuadros, delDia, numeroDe, POR_DIA } from '../logic/reto';
 import { armar } from '../logic/trivia';
 import { Avance } from '../Avance';
-import { pedirAvisos } from '../avisos';
 import { pregunta, tr } from '../idioma';
 import { marcar } from '../logic/mazo';
 import type { Juego } from '../logic/juego';
@@ -49,9 +48,6 @@ export function Reto({ datos, cambiar, salir, terminada, festejar, ir }: { ir: (
     </View>
     <T testID="racha" style={{ color: C.blanco, fontFamily: F.fuerte, fontSize: 24, lineHeight: 33, textAlign: 'center' }}>{racha}</T>
     <T style={{ color: C.blanco, fontSize: 19, lineHeight: 27, textAlign: 'center', marginTop: 8 }}>{tr('Mañana hay otro, igual para todos.')}</T>
-    {datos.avisos ? null : <View style={{ marginTop: 14 }}><Boton tono="borde" texto={tr('Chepe, avisame mañana')} testID="avisar" onPress={async () => {
-      if (await pedirAvisos()) { cambiar({ avisos: true }); setAviso(tr('¡Hecho! Un aviso al día, y si no jugás en una semana me callo.')); } else setAviso(tr('El teléfono no dio permiso. Podés activarlo en los ajustes.'));
-    }} /></View>}
     {aviso ? <T style={{ color: C.sol, textAlign: 'center', marginTop: 12 }}>{aviso}</T> : null}
     <Avance datos={datos} />
   </Pantalla>;

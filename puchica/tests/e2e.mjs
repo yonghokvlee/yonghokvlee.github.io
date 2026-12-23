@@ -352,6 +352,7 @@ const guardado = () => p.evaluate(() => JSON.parse(localStorage.getItem('puchica
 const dejar = (x) => p.evaluate((x) => localStorage.setItem('puchica:v1', JSON.stringify({ ...JSON.parse(localStorage.getItem('puchica:v1')), ...x })), x);
 const poner = async (cual, arrastrando) => {
   const v = JSON.parse((await guardado())[cual]), i = v.mano.findIndex((q) => q >= 0 && [...Array(LADO * LADO).keys()].some((k) => cabe(v.g, q, k % LADO, Math.floor(k / LADO))));
+  if (i < 0) { await toque('cambiar'); return { antes: v, k: 0 }; } // atorado: Chepe cambia los bultos
   const k = [...Array(LADO * LADO).keys()].find((k) => cabe(v.g, v.mano[i], k % LADO, Math.floor(k / LADO))), c = BULTOS[v.mano[i]].c;
   const w = Math.max(...c.map(([x]) => x)) + 1, h = Math.max(...c.map(([, y]) => y)) + 1, t = await id('tablero').boundingBox(), l = t.width / LADO;
   const x = t.x + (k % LADO + w / 2) * l, y = t.y + (Math.floor(k / LADO) + h / 2) * l;
@@ -468,10 +469,9 @@ for (const [cod, TEXTOS, GLOSAS] of [['en', EN, GLOSAS_EN], ['ko', KO, GLOSAS_KO
     CATEGORIAS.flatMap((x) => x.palabras.map((y, i) => [y.t, GLOSAS[x.id][i]])));
   exige('D3', !largas.length, `palabra y glosa no caben en la frente: ${largas}`);
   await inicio(); await entrar('trivia'); await p.clock.runFor(200); await ver('mapa'); await toque('viaje'); await viajar(1, (n) => ver(`viaje-${n}`)); await ver('viaje-fin'); await salirDe('a-mapa'); await toque('rapido'); await ver('pregunta'); await toque('op-0'); await ver('explica');
-  await inicio(); await toque('reto'); for (let i = 0; i < 5; i++) { await toque('op-1'); await toque('siguiente'); }
+  await dejar({ racha: 0, rachaUltimo: -1 }); await inicio(); await toque('reto'); for (let i = 0; i < 5; i++) { await toque('op-1'); await toque('siguiente'); }
   await id('reto-total').waitFor(); await p.clock.runFor(4500); await ver('reto');
-  await toque('avisar'); await p.waitForTimeout(100); await ver('reto-aviso');
-  await salirDe('atras', `${cod}-fiesta`); await id('hoy').waitFor(); exige('C4', (await p.locator('body').innerText()).includes(cumplido), 'no guardó el idioma');
+  await toque('atras'); await id('avisar').waitFor(); await p.clock.runFor(500); await ver('fiesta'); await toque('avisar'); await p.waitForTimeout(100); await ver('fiesta-aviso'); await toque('seguir-fiesta'); await id('hoy').waitFor(); exige('C4', (await p.locator('body').innerText()).includes(cumplido), 'no guardó el idioma');
   await p.evaluate((c) => localStorage.setItem('puchica:v1', JSON.stringify({ idioma: c })), cod); await p.reload(); await id('pregunta').waitFor(); await ver('prueba');
   for (let i = 0; i < 3; i++) { await toque('op-0'); await toque('siguiente'); } await ver('bienvenida'); await toque('a-solas'); await id('viaje').waitFor(); await toque('atras');
   await toque('ruta-parrilla'); await ver('parrilla-tablero'); await toque('bulto-0'); await ver('parrilla-tocado'); await inicio(); await jugarCarga(); await ver('parrilla-fin'); await inicio(); await toque('reto'); await id('pregunta').waitFor();
