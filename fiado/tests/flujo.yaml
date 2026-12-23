@@ -2,9 +2,7 @@ appId: com.yonghokvlee.apuntemelo
 ---
 - launchApp: {clearState: true}
 - extendedWaitUntil: {visible: "¡Apúntemelo!", timeout: 60000}
-- tapOn: "Ajustes|Settings"
 - tapOn: "Español"
-- tapOn: "Cerrar"
 - extendedWaitUntil: {visible: "Dígalo y queda apuntado", timeout: 15000}
 - takeScreenshot: 1-inicio
 - tapOn: {id: "q"}

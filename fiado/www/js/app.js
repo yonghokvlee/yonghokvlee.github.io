@@ -200,13 +200,13 @@ function decir(html, bot = [], ms = 4000) {
 
 // ---------- pliegos ----------
 function abrir(p) { const ya = !!P; P = p; if (!ya) history.pushState({ p: 1 }, ''); $('#aviso').innerHTML = ''; pliego(); }
-function cerrarTodo() { if (!P) return; P = null; $('#capa').innerHTML = ''; if (history.state?.p) history.back(); }
-addEventListener('popstate', () => { if (P) { P = null; $('#capa').innerHTML = ''; pintar(); } });
+function cerrarTodo() { if (!P) return; P = null; $('#capa').innerHTML = ''; $('#app').inert = false; if (history.state?.p) history.back(); }
+addEventListener('popstate', () => { if (P) { P = null; $('#capa').innerHTML = ''; $('#app').inert = false; pintar(); } });
 const cent = s => Math.round(parseFloat(s || '0') * 100) || 0;
 const teclado = () => `<div class="tec">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '<'].map(k => `<button class="num" data-a="tec" data-i="${k}" aria-label="${k === '<' ? et('deshacer') : k}">${k === '<' ? IC.del.replace('<svg', '<svg width="26"') : k}</button>`).join('')}</div>`;
 const cifra = () => `<div class="cif num ${P.cif ? '' : 'vac'}" id="cif">${P.cif ? 'Q' + e(P.cif) : et('falta')}</div>`;
 const cab = (a, b = '') => `<div class="ph"><div><h2>${a}</h2>${b}</div><button class="ico" data-a="cerrar" aria-label="${et('cerrar')}">${IC.x}</button></div>`;
-function pliego() { if (P) $('#capa').innerHTML = `<div class="velo"><div class="pliego" role="dialog" aria-modal="true">${V[P.v]()}</div></div>`; }
+function pliego() { $('#app').inert = !!P; if (P) $('#capa').innerHTML = `<div class="velo"><div class="pliego" role="dialog" aria-modal="true">${V[P.v]()}</div></div>`; }
 // Lo que esta persona suele llevar y después lo que más se fía en la tienda
 function conceptos(cid) { const F = {}; for (const m of db.movs.slice(-400)) if (m.tipo === 'fio' && m.nota && !m.inicial && !m.anulado) F[m.nota] = (F[m.nota] || 0) + (m.cid === cid ? 20 : 1); return Object.keys(F).sort((a, b) => F[b] - F[a]).slice(0, 6); }
 const V = {
