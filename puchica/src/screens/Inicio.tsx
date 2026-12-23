@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Camioneta } from '../Camioneta';
 import type { Datos } from '../guardado';
+import { Chepe } from '../Chepe';
+import { DEPTOS, POR_DEPTO, VIAJES } from '../data/deptos';
 import { Barra } from '../Avance';
 import { tr } from '../idioma';
 import { CALCOMANIAS, ganadas } from '../logic/calcomanias';
@@ -79,12 +81,13 @@ export function Inicio({ ir, datos, cambiarSonido }: { ir: (r: Destino) => void;
           const k = ancho / 360, d = RUTAS[r];
           return <Pressable key={r} accessibilityRole="button" accessibilityLabel={`${tr(d.nombre)}. ${tr(d.lema)}`} testID={`ruta-${r}`} onPress={() => subir(r, i)}>
             <Animated.View style={{ transform: [{ translateX: x[i] }] }}>
+              {i === 0 ? <View style={{ position: 'absolute', left: 254 * k, top: 8 * k }}><Chepe cara="grita" lado={74 * k} /></View> : null}
               <Camioneta color={d.color} ancho={ancho} />
               <View style={{ position: 'absolute', left: 101 * k, width: 165 * k, top: 80 * k, height: 30 * k, justifyContent: 'center' }} testID="rotulo">
                 <T numberOfLines={1} style={{ fontFamily: F.grande, fontSize: 15 * k, lineHeight: 26 * k, color: C.blanco, textAlign: 'center' }}>{tr(d.nombre)}</T>
               </View>
             </Animated.View>
-            <T style={{ fontSize: 17, lineHeight: 21, textAlign: 'center' }}><T style={{ fontFamily: F.fuerte, fontSize: 17, lineHeight: 21 }}>{`${tr(d.nombre)}  `}</T>{tr(d.lema)}</T>
+            <T style={{ fontSize: 17, lineHeight: 21, textAlign: 'center' }}><T style={{ fontFamily: F.fuerte, fontSize: 17, lineHeight: 21 }}>{`${tr(d.nombre)}  `}</T>{r === 'trivia' ? tr('Siguiente: {d}', { d: DEPTOS[Math.floor((datos.vuelta % VIAJES) / POR_DEPTO)].n }) : tr(d.lema)}</T>
           </Pressable>;
         })}
       </View>

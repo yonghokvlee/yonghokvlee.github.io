@@ -12,7 +12,7 @@ appId: com.yonghokvlee.puchica
 - takeScreenshot: 7-coreano-mesa
 - tapOn: { id: "atras" }
 - tapOn: { id: "ruta-trivia" }
-- tapOn: { id: "arrancar" }
+- tapOn: { id: "rapido" }
 - tapOn: { id: "op-0" }
 - assertVisible: { id: "explica" }
 - takeScreenshot: 7-coreano-trivia

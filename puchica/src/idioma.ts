@@ -22,6 +22,8 @@ export const tr = (s: string, v: Record<string, string | number> = {}) => (TEXTO
 const GLOSA = new Map(CATEGORIAS.flatMap((c) => c.palabras.map((p, i) => [p.t, { es: p.g, en: GLOSAS_EN[c.id][i], ko: GLOSAS_KO[c.id][i] }] as const)));
 /** Explicación de una palabra; en inglés y en coreano la tienen todas. */
 export const glosa = (t: string) => { const g = GLOSA.get(t)?.[actual]; return g && g.toLowerCase() !== t.toLowerCase() ? g : undefined; };
+/** Solo el significado: en coreano la explicación empieza con la lectura («푸치카: …») y en una pregunta eso daría la respuesta. */
+export const significado = (t: string) => (glosa(t) ?? t).replace(/^[가-힣 ]+: /, '');
 
 const NUM = new Map(PREGUNTAS.map((p, i) => [p.q, i]));
 /** La llave siempre es la pregunta en español: así el reto del día es el mismo en todos los idiomas. */
