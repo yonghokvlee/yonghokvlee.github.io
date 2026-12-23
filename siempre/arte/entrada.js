@@ -15,3 +15,4 @@ window.hacer = {
   persiana: () => foto(L.persiana(), 64, 200, { alto: 2, picado: 0, solPos: [0, 6, 5], sol: 2.2 }),
   gato: (w = 400) => foto(L.gato(), w, w, { alto: 2.2, y: 0.3, picado: 0.08 }),
 };
+window.hacer.icono = (w = 1024) => { const g = vecino('mirna', 'feliz'); g.rotation.y = -0.05; return foto(g, w, w, { alto: 2.3, y: 1.0, picado: 0.04 }); };

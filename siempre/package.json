@@ -6,9 +6,11 @@
   "scripts": {
     "arte": "node scripts/arte.mjs",
     "build": "node scripts/build.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "android": "bash android-extra/preparar.sh"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.7.2",
     "@fontsource/asap-condensed": "^5.3.1",
     "@fontsource/chicle": "^5.3.1",
     "@fontsource/do-hyeon": "^5.3.1",
@@ -18,5 +20,9 @@
     "esbuild": "^0.28.2",
     "sharp": "^0.35.6",
     "three": "^0.188.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.2",
+    "@capacitor/core": "8.7.2"
   }
 }

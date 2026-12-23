@@ -10,8 +10,9 @@ async function obrero(tareas) {
   await p.setContent(`<style>@font-face{font-family:Chicle;src:url(data:font/woff2;base64,${f})}</style><p style="font-family:Chicle">a</p>`);
   await p.evaluate(() => document.fonts.load('40px Chicle')); await p.addScriptTag({ content: js });
   for (let t; (t = tareas.shift());) { const [n, tipo, ...a] = t; const u = await p.evaluate(([k, a]) => window.hacer[k](...a), [tipo, a]);
+    if (n === 'icono') { fs.writeFileSync(D + 'android-extra/icono.png', Buffer.from(u.split(',')[1], 'base64')); continue; }
     await sharp(Buffer.from(u.split(',')[1], 'base64')).webp({ quality: tipo === 'calle' ? 80 : 84, alphaQuality: 90, effort: 5 }).toFile(out + n + '.webp'); }
 }
 const p0 = await b.newPage(); await p0.addScriptTag({ content: js }); const l = await p0.evaluate(() => window.lista()); await p0.close();
-const T = [['calle', 'calle'], ['calle-lago', 'calle', 'lago', '#bfe6f5'], ['calle-puerto', 'calle', 'puerto', '#ffb98a'], ['calle-arco', 'calle', 'arco', '#a9dcf2'], ...l.regalos.map(c => ['r-' + c, 'regalo', c]), ['reja', 'reja'], ['mostrador', 'mostrador'], ['casilla', 'casilla'], ['gato', 'gato'], ['persiana', 'persiana'], ...l.cosas.map(c => ['c-' + c, 'cosa', c]), ...l.gente.flatMap(g => ['normal', 'feliz', 'apuro'].map(e => [`g-${g}-${e}`, 'gente', g, e]))].filter(t => t[0].includes(filtro));
+const T = [['calle', 'calle'], ['calle-lago', 'calle', 'lago', '#bfe6f5'], ['calle-puerto', 'calle', 'puerto', '#ffb98a'], ['calle-arco', 'calle', 'arco', '#a9dcf2'], ...l.regalos.map(c => ['r-' + c, 'regalo', c]), ['reja', 'reja'], ['mostrador', 'mostrador'], ['casilla', 'casilla'], ['gato', 'gato'], ['persiana', 'persiana'], ['icono', 'icono'], ...l.cosas.map(c => ['c-' + c, 'cosa', c]), ...l.gente.flatMap(g => ['normal', 'feliz', 'apuro'].map(e => [`g-${g}-${e}`, 'gente', g, e]))].filter(t => t[0].includes(filtro));
 console.log(T.length, 'piezas'); await Promise.all([obrero(T), obrero(T), obrero(T)]); await b.close();
