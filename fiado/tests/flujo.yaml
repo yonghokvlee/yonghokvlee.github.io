@@ -16,5 +16,6 @@ appId: com.yonghokvlee.apuntemelo
 - takeScreenshot: 3-lista
 - stopApp
 - launchApp
-- extendedWaitUntil: {visible: "Beto", timeout: 60000}
+- extendedWaitUntil: {visible: ".*Beto.*", timeout: 60000}
 - takeScreenshot: 4-despues-de-cerrar
+- assertVisible: ".*Q15.*"

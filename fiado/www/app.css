@@ -69,3 +69,5 @@ ul{list-style:none;margin:0;padding:0}
 .fich.fila{flex-wrap:nowrap;overflow-x:auto;margin:10px -16px;padding:0 16px;scrollbar-width:none}.fich.fila button{flex:none;white-space:nowrap}
 .fijo{position:sticky;bottom:calc(-16px - var(--sab));background:#fff;padding:2px 0 10px;z-index:2}
 @media(max-height:640px){.tec button{height:48px}.tec{gap:6px;margin-top:6px}.cif{font-size:36px;min-height:48px;line-height:48px}.pliego .gr{font-size:34px}}
+.racha{display:flex;align-items:center;gap:14px;margin:4px 0 12px;font-size:18px;font-weight:700}.racha b{background:var(--mango);border-radius:14px;min-width:60px;height:60px;display:grid;place-items:center;font-size:36px;padding:0 10px}
+.ra{color:var(--mango);font-weight:700}.inter{display:flex;align-items:center;gap:12px;min-height:52px;margin-top:12px;font-weight:700}.inter input{width:48px;height:48px;flex:none;accent-color:var(--verde2)}

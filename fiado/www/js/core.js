@@ -56,6 +56,23 @@ export function mes(db, ahora = Date.now()) {
   const viejas = deben.filter(c => ahora - debeDesde(db, c.id) > 30 * DIA);
   return { fio, cobro, total: deben.reduce((s, c) => s + S[c.id], 0), deben: deben.slice(0, 5).map(c => ({ c, s: S[c.id] })), viejas: viejas.length, viejasQ: viejas.reduce((s, c) => s + S[c.id], 0) };
 }
+// Días seguidos cerrando el cuaderno. Se perdona un día (domingo o descanso).
+export function cerrar(db, ahora = Date.now()) {
+  const h = hoy0(new Date(ahora)), a = db.cerrado ? hoy0(new Date(db.cerrado)) : 0, dif = Math.round((h - a) / DIA);
+  if (dif > 0) db.racha = dif <= 2 ? (db.racha || 0) + 1 : 1; db.cerrado = ahora; db.mejorRacha = Math.max(db.mejorRacha || 0, db.racha || 1); return db.racha;
+}
+export const racha = (db, ahora = Date.now()) => db.cerrado && Math.round((hoy0(new Date(ahora)) - hoy0(new Date(db.cerrado))) / DIA) <= 2 ? db.racha || 0 : 0;
+// Avisos de los próximos 10 días, sin nombres ni cantidades porque se ven con el teléfono bloqueado.
+export function avisos(db, ahora = Date.now()) {
+  const h = new Date(hoy0(new Date(ahora))), S = saldos(db), out = [];
+  for (let d = 0; d < 10; d++) {
+    const dia = new Date(h.getFullYear(), h.getMonth(), h.getDate() + d), t0 = dia.getTime(), m = new Date(dia).setHours(8, 30), n = new Date(dia).setHours(18, 30);
+    const cobra = db.clientes.filter(c => S[c.id] > 0 && (c.promesa ? hoy0(new Date(c.promesa)) === t0 : pagos(c.paga || 'quincena', t0).antes === t0)).length;
+    if (cobra && m > ahora) out.push({ id: 100 + d, t: m, que: 'cobro', n: cobra });
+    if (n > ahora && !(d === 0 && (db.cerrado || 0) >= t0) && d < 4 && db.movs.length) out.push({ id: 200 + d, t: n, que: 'cierre' });
+  }
+  return out;
+}
 const saludo = d => d.getHours() < 12 ? 'Buenos días' : d.getHours() < 19 ? 'Buenas tardes' : 'Buenas noches';
 // En el mensaje va el nombre, no el apodo del cuaderno: "Juan el del taller" -> "Juan"; "La de la esquina" -> sin nombre.
 export const trato = n => /^(la|el)\s/i.test(n) ? '' : n.replace(/\s+(la|el)\s+.*$/i, '').trim();

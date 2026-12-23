@@ -1,10 +1,10 @@
-import { entender, mejor, norm, filas } from './parse.js';
+import { entender, mejor, norm, filas, renglon } from './parse.js';
 import * as K from './core.js';
 import * as AD from './anuncios.js';
 import { t as tr, IDIOMAS } from './i18n.js';
 
 // En el teléfono, conecta con las piezas nativas (voz, cámara, guardado, anuncios)
-if (window.Capacitor?.isNativePlatform?.() && window.capacitorExports) for (const n of ['Preferences', 'App', 'SpeechRecognition', 'Camera', 'TextRecognition', 'Filesystem', 'Share', 'AdMob']) window.capacitorExports.registerPlugin(n);
+if (window.Capacitor?.isNativePlatform?.() && window.capacitorExports) for (const n of ['Preferences', 'App', 'SpeechRecognition', 'Camera', 'TextRecognition', 'Filesystem', 'Share', 'LocalNotifications', 'AdMob']) window.capacitorExports.registerPlugin(n);
 const N = () => window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null;
 const CLAVE = 'apuntemelo';
 let db, filtro = '', P = null, oyendo = false, topeLista = 60;
@@ -17,10 +17,22 @@ const cl = i => db.clientes.find(c => c.id === i);
 // ---------- guardar ----------
 let cola = Promise.resolve();
 function guardar() {
+  programar();
   const s = JSON.stringify(db), n = N();
   if (n?.Preferences) cola = cola.then(() => n.Preferences.set({ key: CLAVE, value: s })).catch(() => {});
   else try { localStorage.setItem(CLAVE, s); } catch { }
 }
+// Reprograma los avisos: se borran los viejos y se ponen los de los próximos días.
+let relojAv;
+function programar() { clearTimeout(relojAv); relojAv = setTimeout(async () => {
+  const L = N()?.LocalNotifications; if (!L) return;
+  try {
+    await L.cancel({ notifications: [...Array(10).keys()].flatMap(d => [{ id: 100 + d }, { id: 200 + d }]) });
+    if (!db.avisos || (await L.checkPermissions()).display !== 'granted') return;
+    await L.schedule({ notifications: K.avisos(db).map(a => ({ id: a.id, title: t(a.que === 'cobro' ? 'avCobro' : 'avCierre'), body: t(a.que === 'cobro' ? 'avCobroS' : 'avCierreS', { n: a.n }), schedule: { at: new Date(a.t), allowWhileIdle: true }, smallIcon: 'ic_aviso', iconColor: '#0B5D3B' })) });
+  } catch { }
+}, 1500); }
+async function pedirAvisos(si) { const L = N()?.LocalNotifications; db.avisos = si; if (si && L) try { db.avisos = (await L.requestPermissions()).display === 'granted'; } catch { db.avisos = false; } guardar(); }
 async function cargar() {
   let s = null; const n = N();
   try { s = n?.Preferences ? (await n.Preferences.get({ key: CLAVE })).value : localStorage.getItem(CLAVE); } catch { }
@@ -44,7 +56,7 @@ function pintar() {
   const ult = {}; for (const m of db.movs) if (!m.anulado) ult[m.cid] = Math.max(ult[m.cid] || 0, m.t);
   $('#app').innerHTML = `<header><div class="cab"><span>${e(db.tienda || '¡Apúntemelo!')}</span>
     <button class="ico" data-a="ocultar" aria-label="${et('ocultar')}" aria-pressed="${db.oculto}">${db.oculto ? IC.ojoN : IC.ojo}</button><button class="ico" data-a="ajustes" aria-label="${et('ajustes')}">${IC.aj}</button></div>
-    <div>${et('leDeben')}</div><div class="total rot" data-t="total">${Q(r.total)}</div><div class="dia">${et('hoyFio')} <b>${Q(r.fio)}</b>, ${et('hoyCobro')} <b>${Q(r.cobro)}</b></div><div class="toldo"></div></header>
+    <div>${et('leDeben')}</div><div class="total rot" data-t="total">${Q(r.total)}</div><div class="dia">${et('hoyFio')} <b>${Q(r.fio)}</b>, ${et('hoyCobro')} <b>${Q(r.cobro)}</b></div>${K.racha(db) > 1 ? `<div class="dia ra">${et('racha', { n: K.racha(db) })}</div>` : ''}<div class="toldo"></div></header>
     <main>${cobros(toca, S)}${aviso()}${cierre(r)}<div id="lista"></div></main>
     <div class="barra"><form id="f"><input id="q" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="${et('ph')}" placeholder="${oyendo ? et('escucho') : et('ph')}" value="${e(filtro)}"><button type="button" class="mic ${oyendo ? 'on' : ''}" data-a="mic" aria-label="${et('hable')}">${filtro.trim() ? IC.ok : IC.mic}</button></form></div>`;
   $('#f').onsubmit = ev => { ev.preventDefault(); enviar(); };
@@ -185,12 +197,14 @@ const V = {
   },
   ajustes() {
     return cab(et('ajustes')) + `<button class="bt g" data-a="mes"><span>${et('mesT')}${AD.hay() ? `<span class="sub">${et('mesS')}</span>` : ''}</span></button>` + `<div class="campo">${et('idioma')}</div><div class="fich">${idiomas()}</div><label class="campo">${et('tienda')}<input id="at" value="${e(db.tienda)}" maxlength="40" autocomplete="off"></label>
+    <label class="inter"><input type="checkbox" id="av" ${db.avisos ? 'checked' : ''}>${et('avisosL')}</label>
     <button class="bt g" style="margin-top:16px" data-a="pasar">${IC.lib}${et('pasar')}</button><button class="bt m" style="margin-top:16px" data-a="respaldo">${IC.nube}${et('respaldo')}</button><p style="margin:6px 2px">${et('respaldoS')}</p>
     <button class="bt g" data-a="restaurar">${et('restaurar')}</button><p style="margin:14px 2px;color:var(--gris)">${et('privado')}</p>`;
   },
   cierre() {
     const r = K.resumen(db), S = K.saldos(db), top = [...db.clientes].sort((a, b) => (S[b.id] || 0) - (S[a.id] || 0))[0], m = K.tocaHoy(db, Date.now() + K.DIA).length;
-    return cab(et('hoyT')) + `<ul class="hoja cuenta">${[[t('fiado'), Q(r.fio), 'rojo'], [t('cobrado'), Q(r.cobro), 'verde'], [t('apuntes'), r.n, ''], ...(top && S[top.id] > 0 ? [[`${t('masDebe')}: ${top.nombre}`, Q(S[top.id]), 'rojo']] : []), [t('leDeben'), Q(r.total), '']].map(([a, b, c]) => `<li><span>${e(a)}</span><span class="mon rot ${c}">${b}</span></li>`).join('')}</ul>${m ? `<p><b>${et('manana', { n: m })}</b></p>` : ''}
+    const ra = (Math.round((K.hoy0() - K.hoy0(new Date(db.cerrado || 0))) / K.DIA) <= 2 ? db.racha || 0 : 0) + ((db.cerrado || 0) < K.hoy0() ? 1 : 0);
+    return cab(et('hoyT')) + `<div class="racha"><b class="rot">${ra}</b><span>${ra > 1 ? et('racha', { n: ra }) : et('racha1')}</span></div><ul class="hoja cuenta">${[[t('fiado'), Q(r.fio), 'rojo'], [t('cobrado'), Q(r.cobro), 'verde'], [t('apuntes'), r.n, ''], ...(top && S[top.id] > 0 ? [[`${t('masDebe')}: ${top.nombre}`, Q(S[top.id]), 'rojo']] : []), [t('leDeben'), Q(r.total), '']].map(([a, b, c]) => `<li><span>${e(a)}</span><span class="mon rot ${c}">${b}</span></li>`).join('')}</ul>${m ? `<p><b>${et('manana', { n: m })}</b></p>` : ''}
     <button class="bt v" style="margin-top:12px" data-a="cierreSi">${IC.ok}${et('listo')}</button><button class="bt g" style="margin-top:10px" data-a="mes"><span>${et('mesT')}${AD.hay() ? `<span class="sub">${et('mesS')}</span>` : ''}</span></button>`;
   },
   mes() {
@@ -218,7 +232,7 @@ async function fotoCuad() {
   recibir(F);
 }
 export function recibir(F) {
-  const L = F.map(x => entender(x)).filter(r => r.nombre || r.centavos).map(r => ({ n: r.nombre, q: r.centavos ? String(r.centavos / 100) : '' }));
+  const L = F.map(renglon).filter(r => r.nombre || r.centavos).map(r => ({ n: r.nombre, q: r.centavos ? String(r.centavos / 100) : '' }));
   P.malo = L.filter(vale).length < Math.max(1, L.length / 2); P.L = [...P.L.filter(l => l.n || l.q), ...L, { n: '', q: '' }]; pliego();
 }
 const archivo = acc => new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = acc; i.onchange = () => ok(i.files[0]); i.oncancel = () => ok(null); i.click(); });
@@ -251,7 +265,7 @@ const A = {
   mandar() { const c = cl(P.i), P0 = P.cual; if ($('#mn')) { if (!K.telefono($('#mn').value)) return $('#mn').focus(); c.tel = $('#mn').value.trim(); } const txt = $('#mt').value; if (P.cual === undefined || typeof P.cual === 'number') { c.aviso = Date.now(); c.avisos = (c.avisos || 0) + 1; if (c.promesa && c.promesa <= Date.now()) delete c.promesa; } guardar(); const u = K.enlace(c.tel, txt); cerrarTodo(); pintar(); window.open(u, '_blank'); if (typeof P0 !== 'string') { const s = K.tocaHoy(db)[0]; if (s) decir('', [[t('seguir', { n: s.c.nombre }), () => abrir({ v: 'msj', i: s.c.id })]], 60000); else decir(et('yaTodos')); } },
   cierre() { AD.preparar(db); abrir({ v: 'cierre' }); },
   // Pausa natural: el día ya se cerró y no hay nada a medias. Solo aquí puede salir un anuncio de pantalla completa.
-  async cierreSi() { db.cerrado = Date.now(); guardar(); cerrarTodo(); pintar(); if (await AD.pausa(db)) guardar(); },
+  async cierreSi() { const primera = db.avisos === undefined; K.cerrar(db); guardar(); cerrarTodo(); pintar(); if (primera) await pedirAvisos(true); if (await AD.pausa(db)) guardar(); },
   // Anuncio con premio: la persona lo pide. Si no hay anuncio, el reporte se abre igual.
   async mes() { await AD.premio(); abrir({ v: 'mes' }); },
   quitaL(i) { P.L.splice(+i, 1); if (!P.L.length) P.L.push({ n: '', q: '' }); pliego(); },
@@ -262,9 +276,9 @@ const A = {
 const sacudir = () => { $('#cif')?.animate?.([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], 180); };
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (b) { ev.preventDefault(); A[b.dataset.a](b.dataset.i); } else if (ev.target.classList.contains('velo')) A.cerrar(); });
 document.addEventListener('submit', ev => { if (ev.target.id !== 'fd') return; ev.preventDefault(); const c = cl(P.i); const n = $('#dn').value.trim(); if (n) c.nombre = n; c.tel = $('#dt').value.trim(); if (P.paga) c.paga = P.paga; const d = $('#dp').value; if (d) { const [y, m, x] = d.split('-').map(Number); c.promesa = new Date(y, m - 1, x).getTime(); } else delete c.promesa; const l = cent($('#dl').value.replace(/[^\d.]/g, '')); if (l) c.limite = l; else delete c.limite; guardar(); pintar(); abrir({ v: 'cli', i: c.id, cif: '', que: '' }); });
-document.addEventListener('input', ev => { const l = ev.target.dataset?.l; if (l !== undefined) { P.L[l][ev.target.dataset.c] = ev.target.value.replace(ev.target.dataset.c === 'q' ? /[^\d.]/g : /$^/, ''); ev.target.classList.remove('mal'); if (+l === P.L.length - 1) { P.L.push({ n: '', q: '' }); $('#ls').insertAdjacentHTML('beforeend', linea(P.L.at(-1), P.L.length - 1)); } $('[data-a=agregar]').textContent = t('agregar', { n: P.L.filter(vale).length }); } if (ev.target.id === 'mt') P.txt = ev.target.value; if (ev.target.id === 'at') { db.tienda = ev.target.value.trim(); guardar(); } });
+document.addEventListener('input', ev => { const l = ev.target.dataset?.l; if (l !== undefined) { P.L[l][ev.target.dataset.c] = ev.target.value.replace(ev.target.dataset.c === 'q' ? /[^\d.]/g : /$^/, ''); ev.target.classList.remove('mal'); if (+l === P.L.length - 1) { P.L.push({ n: '', q: '' }); $('#ls').insertAdjacentHTML('beforeend', linea(P.L.at(-1), P.L.length - 1)); } $('[data-a=agregar]').textContent = t('agregar', { n: P.L.filter(vale).length }); } if (ev.target.id === 'av') pedirAvisos(ev.target.checked).then(() => { if ($('#av')) $('#av').checked = db.avisos; }); if (ev.target.id === 'mt') P.txt = ev.target.value; if (ev.target.id === 'at') { db.tienda = ev.target.value.trim(); guardar(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && db && !P && !oyendo && document.activeElement?.id !== 'q') pintar(); });
 
-await cargar(); db.desde ??= Date.now(); pintar(); AD.iniciar(db);
+await cargar(); db.desde ??= Date.now(); pintar(); programar(); AD.iniciar(db);
 N()?.App?.addListener('backButton', () => { if (P) history.back(); else if (filtro) { filtro = ''; pintar(); } else N().App.exitApp(); });
 if (!N() && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });

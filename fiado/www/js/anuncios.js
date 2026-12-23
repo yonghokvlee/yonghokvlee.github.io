@@ -1,10 +1,13 @@
 // Anuncios. Reglas: nunca al abrir la app, nunca mientras se apunta, cobra o escribe a un cliente.
 // Jamás se le pasa al anuncio ningún nombre, teléfono ni cantidad del cuaderno.
 import { DIA } from './core.js';
+// Apagados en la primera versión: la app sale sin SDK de anuncios. Para encenderlos más adelante hay que
+// instalar @capacitor-community/admob, poner su APPLICATION_ID en el manifiesto, avisar en Play y cambiar ENCENDIDO.
+export const ENCENDIDO = false;
 // Unidades de prueba de Google. Se cambian por las propias al abrir la cuenta de AdMob.
 export const UNIDAD = { pausa: 'ca-app-pub-3940256099942544/1033173712', premio: 'ca-app-pub-3940256099942544/5224354917', prueba: true };
 export const REGLA = { diasSinAnuncio: 3, porDia: 1 };
-const AM = () => window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins.AdMob : null;
+const AM = () => (ENCENDIDO || window.pruebaAnuncios) && window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins.AdMob : null;
 let listo = false, cargado = false;
 export const hay = () => listo;
 // Los primeros días van limpios y después, uno por día como máximo.

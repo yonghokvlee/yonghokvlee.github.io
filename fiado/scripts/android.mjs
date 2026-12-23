@@ -1,11 +1,12 @@
-// Ajusta el proyecto Android recién creado: anuncios de prueba, sin copia en la nube, iconos.
+// Ajusta el proyecto Android recién creado: sin copia en la nube, iconos.
 import fs from 'fs'; import sharp from 'sharp';
 const m = 'android/app/src/main/AndroidManifest.xml'; let s = fs.readFileSync(m, 'utf8');
 s = s.replace(/android:allowBackup="true"/, 'android:allowBackup="false"');
-// Identificador de prueba de Google; cambiar por el de la cuenta de AdMob antes de publicar.
-if (!s.includes('ads.APPLICATION_ID')) s = s.replace('</application>', '    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>\n    </application>');
 if (!s.includes('RECOGNIZE_SPEECH')) s = s.replace('</manifest>', '    <queries><intent><action android:name="android.speech.action.RECOGNIZE_SPEECH"/></intent></queries>\n</manifest>');
 if (!s.includes('allowBackup="false"')) throw new Error('allowBackup'); fs.writeFileSync(m, s);
+// Icono de aviso: silueta blanca
+fs.mkdirSync('android/app/src/main/res/drawable', { recursive: true });
+fs.writeFileSync('android/app/src/main/res/drawable/ic_aviso.xml', '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5,3h14v18H5z M8,7h8v1.5H8z M8,11h8v1.5H8z M8,15h5v1.5H8z" android:fillType="evenOdd"/></vector>');
 const svg = fs.readFileSync('www/icono.svg', 'utf8'), R = 'android/app/src/main/res/';
 for (const [d, k] of [['mdpi', 1], ['hdpi', 1.5], ['xhdpi', 2], ['xxhdpi', 3], ['xxxhdpi', 4]]) {
   const p = `${R}mipmap-${d}/`; const png = n => sharp(Buffer.from(svg), { density: 400 }).resize(n, n).png();

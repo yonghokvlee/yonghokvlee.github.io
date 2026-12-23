@@ -204,3 +204,15 @@ export function filas(lineas) {
   for (const l of L) { const f = F.at(-1); if (f && Math.abs(f.y - l.y) < Math.min(f.h, l.h) * 0.6) f.p.push(l); else F.push({ y: l.y, h: l.h, p: [l] }); }
   return F.map(f => f.p.sort((a, b) => a.x - b.x).map(l => l.t).join(' ')).filter(t => /\p{L}{2}/u.test(t));
 }
+
+// Un renglón de cuaderno es "nombre ... cantidades". Las cantidades se suman; fechas, numeración y totales no cuentan.
+export function renglon(l) {
+  let s = ' ' + l + ' ';
+  s = s.replace(/\b\d{1,2}[/-]\d{1,2}([/-]\d{2,4})?\b(?!\s*[-+]\s*\d)/g, ' ').replace(/^\s*\d{1,2}\s*[.)]\s+(?=\p{L})/u, ' ')
+    .replace(/(?<=\d)[Oo](?=[\dOo\s.]|$)/g, '0').replace(/(\d),(\d{3})(?!\d)/g, '$1$2').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2');
+  if (/^\s*(total|suma|fecha|van|vienen)\b/i.test(s)) return { nombre: '', centavos: 0 };
+  s = s.replace(/^\s*(do?ña|dña|da|d[ñn]a)\.?\s+/i, 'Doña ').replace(/^\s*(don|dn|d)\.?\s+/i, 'Don ').replace(/^\s*(sra)\.?\s+/i, 'Señora ').replace(/^\s*(sr)\.?\s+/i, 'Señor ').replace(/^\s*(fam)\.?\s+/i, 'Familia ');
+  const c = (s.match(/\d+(?:\.\d{1,2})?/g) || []).reduce((a, n) => a + Math.round(parseFloat(n) * 100), 0);
+  const P = (s.split(/\d/)[0].match(/\p{L}+/gu) || []).filter(w => !/^q$/i.test(w)); const corte = P.findIndex((w, i) => i && PRODUCTO.has(quitar(w)));
+  return { nombre: Tit((corte > 0 ? P.slice(0, corte) : P).slice(0, 5).join(' ')), centavos: c };
+}

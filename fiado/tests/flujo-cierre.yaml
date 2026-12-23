@@ -1,18 +1,20 @@
 appId: com.yonghokvlee.apuntemelo
 ---
-# El reloj va 5 días adelante, a las 6 de la tarde: ya pasaron los días sin anuncios.
+# Cinco días después, a las 6 de la tarde: los datos siguen, se cierra el día y pide permiso para avisar.
 - launchApp
-- extendedWaitUntil: {visible: "Beto", timeout: 60000}
+- extendedWaitUntil: {visible: ".*Beto.*", timeout: 60000}
 - tapOn: {id: "q"}
 - inputText: "Beto pan 5"
 - pressKey: Enter
 - assertVisible: "Fió Q5"
 - tapOn: "Apuntar"
 - extendedWaitUntil: {visible: ".*Cerrar el día.*", timeout: 10000}
-- assertNotVisible: ".*Test Ad.*"
 - tapOn: ".*Cerrar el día.*"
 - assertVisible: "Su día"
 - waitForAnimationToEnd: {timeout: 12000}
 - tapOn: "Listo"
 - waitForAnimationToEnd: {timeout: 5000}
-- takeScreenshot: 5-anuncio
+- takeScreenshot: 5-cierre
+- tapOn: {text: "Allow|Permitir", optional: true}
+- extendedWaitUntil: {visible: ".*Q20.*", timeout: 10000}
+- takeScreenshot: 6-final
