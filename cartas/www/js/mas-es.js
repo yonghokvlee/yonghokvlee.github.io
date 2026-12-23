@@ -428,4 +428,52 @@ cofre D | "¿Estás enojado?" | "Sí, porque..." | "No, para nada" | Ahorrás se
 globo B | Ganás un viaje para dos. | Armo una rifa de amigos | Ya sé con quién | Hasta para escoger uno, querés que estén todos. | Tenés claro quién va en la otra silla.
 cafe C | El café de la mañana... | Misma taza, misma hora | Donde caiga | Tu día empieza con un rito, y se nota. | Cada mañana empieza en un lugar distinto.
 moneda A | Te toca escoger entre dos cosas buenas. | La que me emociona | La que conviene | Un año después, te vas a acordar de lo que sentiste. | Un año después, vas a agradecer haber pensado.
+volcan D | Alguien te toma una foto y salís con los ojos cerrados. La publica. | "Borrala" | Ya qué | Tu cara, tus reglas. Pedirlo a tiempo evita que llegue a la abuela. | Dejás pasar lo que mañana nadie recuerda. Esa foto sí la van a recordar.
+sol B | Se va la luz en toda la cuadra. | Salgo a ver quién anda | Vela y silencio | Un apagón es una fiesta sin invitación. | Por fin nadie te puede escribir.
+mapa C | Ciudad nueva. ¿Cómo la conocés? | Con lista | Caminando sin rumbo | Volvés con todo visto y los pies vivos. | Volvés con historias que no salen en ninguna guía.
+olla A | Sobró sopa. ¿Qué hacés? | Le llevo a la vecina | La congelo con fecha | Tu cariño viaja en bote de plástico. | El miércoles te vas a dar las gracias.
+espejo D | Tu amiga canta mal, pero feliz. | Le digo, con risa | Le hago segunda voz | Se ríen los dos, y mañana lo repiten. | Dos desafinados suenan a coro.
+gato B | Suena el timbre y no esperás a nadie. | Abro | No respiro | Para vos, toda visita trae algo bueno. O pan. | Nadie se queda tan quieto como vos.
+alcancia C | Te pagan una deuda que ya habías olvidado. | A la cuenta | A la refacción | Lo que no esperabas también tiene destino. | Dinero olvidado sabe mejor con pan dulce.
+mariposa A | Una canción te recuerda a alguien. | La dejo sonar | Cambio de canción | Te das permiso de sentir tres minutos y medio. | Sabés qué puertas dejar cerradas.
+silbato D | Nadie se mueve para la foto del grupo. | "¡Los altos atrás!" | Me paro donde quepa | Gracias a vos se ven todas las caras. | Salís en una esquina, pero salís contento.
+camioneta B | Hay un asiento junto a un conocido y otro solo. | Con el conocido | El solo | El camino se hace corto platicando. | Lo viste, sonreíste y seguiste. Maestría.
+reloj C | Tu alarma suena a las seis. | Me levanto | Cinco minutitos | El día te encuentra con zapatos puestos. | Esos cinco minutos ya tienen hijos.
+almohada A | Soñaste con alguien que ya no ves. | Le escribo | Fue la cena | Hay mensajes que nacen de un sueño. Mandalo despierto. | Tenés una explicación para todo, hasta dormido.
+loro D | Te preguntan tu edad. | La digo | "Adiviná" | Cada año te costó lo suyo. Que se sepa. | Quien adivina de menos se gana tu cariño.
+marimba B | Una boda donde conocés a dos personas. | Salgo conociendo a veinte | Con esas dos | A medianoche ya te invitaron a otra boda. | Dos buenas personas llenan una mesa.
+mochila C | ¿Qué llevás en la bolsa? | De todo, por si acaso | Llaves y suerte | Quien anda con vos nunca se queda sin curita. | Viajás ligero. A veces, demasiado.
+anillo A | Aniversario de algo. ¿Regalo? | Una carta | Algo que necesite | Tu letra fea vale más que un envoltorio bonito. | Un regalo útil dice "te pongo atención".
+gallo D | Alguien cuenta tu chiste como si fuera suyo. | "¡Ese es mío!" | Me río igual | Los derechos de autor también son para los chistes. | Vos sabés de quién es. Con eso basta.
+pinata B | Te cantan "feliz cumpleaños" en un restaurante. | Canto con ellos | Me escondo en la servilleta | Si hay pastel y público, estás en tu salsa. | Tu cara de ese momento merece un marco.
+aguja C | Un libro o una serie a medias. | Lo termino | Empiezo otro | Las cosas tienen final, y vos querés verlo. | La vida es corta para capítulos aburridos.
+cobija A | Un amigo te cuenta un problema a medianoche. | Me quedo hasta que duerma | Le propongo un plan | Tu compañía no tiene horario. | Mañana va a despertar con tres pasos claros.
+machete D | Te ofrecen más comida y ya no podés. | "No, gracias, de verdad" | Un poquito más | Tu estómago y vos se respetan. | Comiste por cariño. La abuela lo notó.
+pelota B | Falta uno para el partido. | ¡Yo entro! | Yo llevo la cuenta | Aunque no sepás jugar, sabés estar. | Todo equipo necesita a alguien que sepa cuánto van.
+balanza C | El menú tiene seis páginas. | Las leo todas | Lo de siempre | Escogés como quien firma un contrato. | Lo de siempre nunca te ha fallado.
+vela A | Encontrás una carta vieja tuya. | La guardo otra vez | La leo y la rompo | Le tenés ternura a quien eras. | Ya aprendiste lo que decía.
+tijera D | Te cobran de más. | Lo aclaro | Por esta vez, pase | Cuentas claras, y el cajero ni se enojó. | Pagaste por no hacer fila otra vez.
+cohete B | Concierto: ¿dónde te ponés? | Hasta adelante | Donde haya silla | Mañana no vas a tener voz. Valió la pena. | Se oye igual, y tus rodillas lo agradecen.
+caja C | Tus fotos del teléfono están... | En carpetas | Todas juntas y revueltas | Encontrás a tu prima bebé en diez segundos. | Buscás una foto y terminás viendo cuarenta.
+puente A | Tu hermano se equivocó feo. | Lo acompaño | Le explico en qué falló | Primero al lado, después al frente. | Tu forma de querer es que no le pase dos veces.
+hielo D | Alguien te deja en visto dos días. | "¿Todo bien?" | Yo también sé callar | Una pregunta corta ahorra diez teorías. | Dos témpanos, un chat. A ver quién se derrite.
+trompo B | Te piden bailar al centro de la rueda. | ¡Voy! | Empujo a otro | El centro ya te conocía. | Hiciste famoso a alguien más. Es un servicio.
+fantasma C | Hay que entregar algo el viernes. | El miércoles está | El viernes está | Tu jueves es de otro planeta: tranquilo. | Entregaste a tiempo. Nadie preguntó cómo.
+luna A | Ves una estrella fugaz. | Pido un deseo | Pienso: es una roca | No se cuenta, pero ojalá se cumpla. | Una roca ardiendo a toda velocidad. También es bonito.
+lupa D | Un amigo tiene algo entre los dientes. | Se lo digo | Le hago señas raras | Eso es amistad de verdad. | Creyó que tenías un tic. Pero lo intentaste.
+tamal B | Reunión en tu casa. ¿Cuánta gente? | La que quepa y más | Cuatro sillas, cuatro personas | En tu casa siempre aparece otra silla. | Así todos alcanzan a platicar.
+escoba C | Tu escritorio, ahora mismo. | Se ve la mesa | Hay una mesa ahí abajo | Orden afuera, y adentro también un poco. | Vos sabés dónde está todo. Nadie lo toque.
+gallina A | Tu amigo tiene gripe. | Le llevo caldo | Le mando qué tomar y descanso | Tu caldo cura más de lo que dice la ciencia. | Datos, horarios y agua. También es cariño.
+rayo D | Se te ocurre la respuesta perfecta. | La suelto ya | Tres horas después, en la ducha | Rápido y al punto. Cuidado con las chispas. | En la ducha ganás todas las discusiones.
+hamaca B | Un sábado lluvioso. | Café con alguien | Lluvia y nadie | La lluvia suena mejor con plática. | La lluvia cancela planes. Bendita sea.
+llave C | Tu contraseña es... | Distinta en cada lugar | La de siempre | Ni vos entrás a la primera, pero nadie más entra. | Cambiala hoy. Con cariño, en serio.
+pastel A | Es cumpleaños de alguien que casi no conocés. | Igual lo abrazo | "Felicidades" y ya | Un abrazo de más nunca arruinó un pastel. | Amable, breve y con derecho a pastel.
+bocina D | Estás perdido en la calle. | Pregunto | El mapa y yo podemos | Tres personas, tres direcciones, una plática. | Diste dos vueltas a la misma cuadra. Nadie vio.
+dado B | Juego de mesa: ¿qué te gusta más? | El escándalo | Pensar mi jugada | Ganar es lo de menos si hubo gritos. | Mientras gritan, vos ya vas ganando.
+barrilete C | "Vámonos ya, hay lugar en el carro." | ¿A qué hora volvemos? | Ya estoy adentro | Preguntás lo que todos querían saber. | No sabés a dónde vas. Por eso va a estar bueno.
+buho A | Escogés casa: ¿qué pesa más? | Cómo se siente | Cuánto cuesta y dónde queda | Entraste y ya sabías dónde iba el sillón. | El sillón cabe en cualquier lado. La renta, no.
+cofre D | Te preguntan cuánto ganás. | Lo digo | "Ahí vamos" | Hablar de dinero sin pena también ayuda a otros. | "Ahí vamos": la respuesta más exacta del mundo.
+globo B | Ganaste algo. ¿Quién se entera? | Todos, hoy | Mi mamá, y ya | La alegría compartida hace más bulla. | Tu mamá ya se lo contó a todos, de todas formas.
+cafe C | ¿Qué desayunás? | Lo mismo todos los días | Lo que aparezca | Una decisión menos. Tu mañana corre sola. | Hoy huevos, mañana pastel. Nadie te juzga.
+moneda A | Lanzás una moneda para decidir. | Ya sé cuál quiero que caiga | Hago lo que diga | La moneda solo sirvió para oír a tu corazón. | Un trato es un trato, aunque sea con una moneda.
 `;

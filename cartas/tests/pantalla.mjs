@@ -1,7 +1,9 @@
 // Usa la app de verdad en Chromium con todas las personas: teléfono, idioma y letra de cada una.
 // Busca errores, texto cortado, botones chicos, contraste bajo y cuenta toques y palabras.
 import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import assert from 'node:assert/strict';
-import * as M from '../www/js/motor.js'; import { personas } from '../scripts/personas.mjs';
+import * as M from '../www/js/motor.js'; import { personas as todas } from '../scripts/personas.mjs';
+// IDIOMA=ko-KR prueba los mismos teléfonos y tamaños de letra en otro idioma.
+const personas = process.env.IDIOMA ? todas.map(p => ({ ...p, ig: process.env.IDIOMA })) : todas;
 const { chromium } = createRequire('/')('playwright'), raiz = new URL('../www/', import.meta.url).pathname, sal = process.env.SALIDA || '/tmp/cartas'; fs.mkdirSync(sal, { recursive: true });
 const tp = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => { const u = q.url.split('?')[0], f = path.join(raiz, u === '/' ? 'index.html' : u); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': tp[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(0), U = `http://localhost:${srv.address().port}/`;

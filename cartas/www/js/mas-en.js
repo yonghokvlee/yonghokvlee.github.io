@@ -426,4 +426,52 @@ cofre D | "Are you angry?" | "Yes, because..." | "No, not at all" | You save wee
 globo B | You win a trip for two. | I hold a raffle for friends | I know who's coming | Even choosing one, you want everybody there. | You know exactly who's in the other seat.
 cafe C | Morning coffee... | Same cup, same time | Wherever it lands | Your day begins with a ritual, and it shows. | Every morning starts somewhere new.
 moneda A | You must choose between two good things. | The exciting one | The sensible one | A year from now you'll remember how it felt. | A year from now you'll be glad you thought it over.
+volcan D | Someone posts a photo of you with your eyes shut. | "Delete it" | Too late now | Your face, your rules. Asking in time keeps it from grandma. | You let go of what nobody remembers tomorrow. That photo, though, they will.
+sol B | The power goes out on your whole street. | I go see who's outside | A candle and silence | A blackout is a party without invitations. | At last, nobody can text you.
+mapa C | A new city. How do you explore it? | With a list | Wandering | You come home having seen it all. | You come home with stories no guidebook has.
+olla A | There's leftover soup. | I take some to my neighbour | I freeze it, dated | Your affection travels in plastic tubs. | On Wednesday you'll thank yourself.
+espejo D | Your friend sings badly, but happily. | I tell them, laughing | I sing along | You both laugh, and tomorrow you do it again. | Two people off key sound like a choir.
+gato B | The doorbell rings. You expect nobody. | I open | I stop breathing | To you, every visitor brings something good. Or bread. | Nobody stands as still as you.
+alcancia C | Someone repays a debt you'd forgotten. | Into savings | Into snacks | Even the unexpected has a destination. | Forgotten money tastes better with pastry.
+mariposa A | A song reminds you of someone. | I let it play | I skip it | You give yourself three and a half minutes to feel. | You know which doors to keep closed.
+silbato D | Nobody moves for the group photo. | "Tall ones at the back!" | I stand where I fit | Thanks to you, every face is in it. | You're in the corner, but you're smiling.
+camioneta B | One seat by someone you know, one alone. | By them | Alone | A chat makes the road shorter. | You saw them, smiled and moved on. Masterful.
+reloj C | Your alarm rings at six. | I get up | Five more minutes | The day finds you with your shoes on. | Those five minutes have had children by now.
+almohada A | You dreamt of someone you no longer see. | I text them | It was dinner | Some messages are born in a dream. Send it awake. | You have an explanation for everything, even asleep.
+loro D | Someone asks your age. | I say it | "Guess" | You earned every year. Let it be known. | Whoever guesses low wins your heart.
+marimba B | A wedding where you know two people. | I leave knowing twenty | I stay with those two | By midnight you're invited to another wedding. | Two good people fill a table.
+mochila C | What's in your bag? | Everything, just in case | Keys and luck | Nobody near you ever lacks a plaster. | You travel light. Sometimes too light.
+anillo A | An anniversary. The gift? | A letter | Something they need | Your messy handwriting beats pretty wrapping. | A useful gift says "I pay attention to you".
+gallo D | Someone tells your joke as if it were theirs. | "That one's mine!" | I laugh anyway | Jokes deserve copyright too. | You know whose it is. That's enough.
+pinata B | They sing "happy birthday" to you in a restaurant. | I sing along | I hide in the napkin | Cake and an audience: you're at home. | Your face at that moment deserves a frame.
+aguja C | A half-finished book or series. | I finish it | I start another | Things have an ending and you want to see it. | Life's too short for boring chapters.
+cobija A | A friend tells you a problem at midnight. | I stay until they sleep | I suggest a plan | Your company has no closing time. | They'll wake up with three clear steps.
+machete D | They offer more food and you're full. | "No, really, thanks" | Just a little more | You and your stomach respect each other. | You ate out of love. Grandma noticed.
+pelota B | They're one player short. | I'm in! | I'll keep score | Even if you can't play, you show up. | Every team needs someone who knows the score.
+balanza C | The menu has six pages. | I read them all | The usual | You choose like someone signing a contract. | The usual has never let you down.
+vela A | You find an old letter of yours. | I keep it again | I read it and tear it up | You're tender with who you used to be. | You already learned what it said.
+tijera D | They overcharge you. | I sort it out | Just this once, fine | All clear, and the cashier wasn't even cross. | You paid to avoid the queue again.
+cohete B | At a concert, where are you? | Right at the front | Wherever there's a chair | No voice tomorrow. Worth it. | It sounds the same, and your knees say thanks.
+caja C | The photos on your phone are... | In folders | One big pile | You find your baby cousin in ten seconds. | You look for one photo and end up seeing forty.
+puente A | Your sibling messed up badly. | I stand by them | I explain what went wrong | First beside them, then in front. | Your love is making sure it doesn't happen twice.
+hielo D | Someone leaves you on read for two days. | "All good?" | I can be quiet too | One short question saves ten theories. | Two icebergs, one chat. Let's see who melts.
+trompo B | They call you to the middle of the dance circle. | Coming! | I push someone else in | The middle already knew you. | You made someone else famous. A public service.
+fantasma C | Something's due on Friday. | It's done Wednesday | It's done Friday | Your Thursday is from another planet: calm. | You delivered on time. Nobody asked how.
+luna A | You see a shooting star. | I make a wish | I think: it's a rock | Don't tell, but may it come true. | A burning rock at full speed. Also lovely.
+lupa D | Your friend has something in their teeth. | I tell them | I make odd signs | That is true friendship. | They thought you had a twitch. But you tried.
+tamal B | People over at yours. How many? | All that fit, plus more | Four chairs, four people | Another chair always turns up at yours. | That way everyone gets to talk.
+escoba C | Your desk, right now. | You can see the wood | There's a desk under there | Tidy outside, and a bit inside too. | You know where everything is. Nobody touch it.
+gallina A | Your friend has the flu. | I bring soup | I send advice on rest | Your soup cures more than science admits. | Facts, times and water. That's affection too.
+rayo D | You think of the perfect comeback. | I say it now | Three hours later, in the shower | Quick and to the point. Mind the sparks. | In the shower you win every argument.
+hamaca B | A rainy Saturday. | Coffee with someone | Rain and nobody | Rain sounds better with a chat. | Rain cancels plans. Bless it.
+llave C | Your password is... | Different everywhere | The usual one | You never get in first time, but nobody else does. | Change it today. With love, seriously.
+pastel A | A birthday of someone you barely know. | I hug them anyway | "Happy birthday", done | An extra hug never ruined a cake. | Kind, brief and entitled to cake.
+bocina D | You're lost in the street. | I ask | The map and I can do it | Three people, three directions, one good chat. | You circled the block twice. Nobody saw.
+dado B | The best part of a board game? | The shouting | Planning my move | Winning hardly matters if there was yelling. | While they yell, you're already winning.
+barrilete C | "Let's go now, there's room in the car." | When are we back? | I'm already in | You asked what everyone wanted to know. | You don't know where you're going. That's why it'll be good.
+buho A | Choosing a home: what counts more? | How it feels | Price and location | You walked in and knew where the sofa goes. | A sofa fits anywhere. The rent doesn't.
+cofre D | Someone asks what you earn. | I say it | "Getting by" | Talking money without shame helps others too. | "Getting by": the most precise answer in the world.
+globo B | You won something. Who finds out? | Everyone, today | My mum, that's all | Shared joy makes more noise. | Your mum told everyone anyway.
+cafe C | What's for breakfast? | The same every day | Whatever turns up | One decision less. Your morning runs itself. | Eggs today, cake tomorrow. No one's judging.
+moneda A | You flip a coin to decide. | I know which side I want | I do what it says | The coin only helped you hear your heart. | A deal's a deal, even with a coin.
 `;

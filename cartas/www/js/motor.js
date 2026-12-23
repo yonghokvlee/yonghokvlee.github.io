@@ -63,7 +63,8 @@ export const num = f => { const [a, m, d] = f.split('-').map(Number); return Mat
 export const defecha = n => new Date(n * DIA).toISOString().slice(0, 10);
 // La misma carta para todo el mundo el mismo día, para poder comentarla en el grupo.
 const VUELTA = mezclar([...Array(48).keys()], rng('vuelta-1'));
-export const cartaDe = f => VUELTA[((num(f) % 48) + 48) % 48];
+// Hay dos preguntas por carta: la segunda vuelta trae la otra. Cada 96 días se repite y se compara con lo que se contestó antes.
+export const cartaDe = f => { const n = ((num(f) % 96) + 96) % 96; return VUELTA[n % 48] + (n < 48 ? 0 : 48); };
 
 export const nuevo = f => ({ v: 1, desde: f, dias: {}, tests: {}, mazo: {}, usos: [], comodin: 1, tapados: {}, juego: {}, amigos: [], nombre: '' });
 export function entrar(S, f) { if (!S.usos.includes(f)) S.usos.push(f); return S; }
@@ -113,7 +114,7 @@ export function decodificar(s) {
     const a = de64(s).split('|'), ok = (x, m) => /^\d+$/.test(x) && +x < m;
     if (a[0] === 'c' && ok(a[1], 12) && ok(a[2], 4)) return { k: 'c', id: TESTS[+a[1]], r: +a[2], n: limpio(a[3]) };
     if (a[0] === 'p' && ok(a[1], 12) && ok(a[2], 4) && ok(a[4], 4)) return { k: 'p', id: TESTS[+a[1]], r: +a[2], n: limpio(a[3]), r2: +a[4], n2: limpio(a[5]) };
-    if (a[0] === 'q') { const L = (a[2] || '').split('.').map(x => x.split('-')); if (L.length === 5 && L.every(x => x.length === 2 && ok(x[0], 48) && ok(x[1], 2))) return { k: 'q', n: limpio(a[1]), l: L.map(x => x.map(Number)) }; }
+    if (a[0] === 'q') { const L = (a[2] || '').split('.').map(x => x.split('-')); if (L.length === 5 && L.every(x => x.length === 2 && ok(x[0], 96) && ok(x[1], 2))) return { k: 'q', n: limpio(a[1]), l: L.map(x => x.map(Number)) }; }
     if (a[0] === 't') { const id = ORDEN[+a[1]]; if (id) return { k: 't', id }; }
   } catch { } return null;
 }

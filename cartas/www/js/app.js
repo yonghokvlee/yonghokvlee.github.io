@@ -167,7 +167,7 @@ const A = {
   aceptar() { const z = S.tests[V.l.id]; if (z) { M.darCarta(S, M.DE[V.l.id][V.l.r], hoy); guardar(); ir({ v: 'pareja', l: { ...V.l, r2: z.r }, mio: true }, true); } else empezar(V.l.id, { reto: V.l }); },
   miraMio() { ir({ v: 'res', id: V.l.id }); },
   seguir() { M.pausaVale(S, 'resultado', Date.now()); ir({ v: 'hoy' }, true); },
-  conoce() { const l = [...new Set([...Object.keys(S.dias).sort().reverse().map(f => S.dias[f].q), ...M.mezclar([...Array(48).keys()], M.rng('c' + hoy))])].slice(0, 5); ir({ v: 'conoce', l, r: [] }); },
+  conoce() { const l = [...new Set([...Object.keys(S.dias).sort().reverse().map(f => S.dias[f].q), ...M.mezclar([...Array(96).keys()], M.rng('c' + hoy))])].slice(0, 5); ir({ v: 'conoce', l, r: [] }); },
   conR(i, b) { paso(+i, b); }, adR(i, b) { paso(+i, b); }, adEmpieza() { delete V.r0; pintar(); },
   wquiz() { tomarNombre(); wa(X.wquiz + '\n' + enlace(['q', S.nombre, V.l.map((q, i) => q + '-' + V.r[i]).join('.')])); },
   wacerto() { const k = V.r.filter((x, i) => x === V.l.l[i][1]).length; wa(T('wacerto', { k, n: V.l.n || X.alguien }) + '\n' + enlace(['q', V.l.n, V.l.l.map(x => x.join('-')).join('.')])); },
@@ -176,7 +176,7 @@ const A = {
   wretrato() { const e = M.ejes(S, C.dias); wa(T('wretrato', { x: [...M.EJES].map(k => X['r' + k + M.lado(e[k])]).join(' ') }) + '\n' + URLBASE); },
   wres() { wa(textoRes()); },
   async imagen() { try { await tel.compartirImagen(await lamina(), textoRes()); } catch { } },
-  ver(c) { const f = S.mazo[c], j = C.dias.findIndex(d => d.carta === c), dd = Object.keys(S.dias).sort().reverse().find(x => S.dias[x].q === j);
+  ver(c) { const f = S.mazo[c], dd = Object.keys(S.dias).sort().reverse().find(x => C.dias[S.dias[x].q].carta === c), j = dd && S.dias[dd].q;
     hoja(f ? `${carta(c)}<p>${h(T('salio', { f: fechaBonita(f) }))}</p>${dd ? `<p>${h(C.dias[j].q)}<br><b>${h(T('dijiste', { x: C.dias[j].o[S.dias[dd].r] }))}</b></p>` : ''}${bt('cerrar', h(X.atras), 'cl')}` : `<p style="text-align:center">${h(X.falta)}</p>${bt('cerrar', h(X.atras), 'cl')}`); },
   cerrar() { document.querySelector('.velo')?.remove(); },
   ajustes() {
