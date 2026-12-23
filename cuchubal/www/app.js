@@ -13,14 +13,18 @@ const grp = () => S.groups.find(g => g.id === view.g), native = () => !!window.C
 const dshort = (g, i) => L.turnDate(g, i).toLocaleDateString(t.loc, { weekday: "short", day: "numeric", month: "short" });
 const rel = n => n === 0 ? t.today : n === 1 ? t.tomorrow : n > 1 ? t.inn(n) : t.late(-n);
 const btn = (a, label, cls = "") => `<button type="button" class="${cls}" data-a="${a}">${label}</button>`;
-const head = (title, back) => `<header><div class="bar">${back ? `<button type="button" class="ic" data-a="${back}" aria-label="${t.back}">‹</button>` : ""}<h1>${esc(title)}</h1></div><i class="band"></i></header>`;
+const ico = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const I = { back: ico("M15 5l-7 7 7 7"), up: ico("M12 19V5M6 11l6-6 6 6"), down: ico("M12 5v14M6 13l6 6 6-6"), tick: ico("M5 12.5l4.5 4.5L19 7") };
+const head = (title, back) => `<header>${back ? `<button type="button" class="ic" data-a="${back}" aria-label="${t.back}">${I.back}</button>` : ""}<h1>${esc(title)}</h1></header>`;
+/** La rueda del cuchubal: una parte por persona, llena la de quien ya pagó. */
+const wheel = (n, p) => { const gap = n > 1 ? Math.min(5, 90 / n) : 0, a = 360 / n, pt = d => { const r = (d - 90) * Math.PI / 180; return `${(100 + 92 * Math.cos(r)).toFixed(2)} ${(100 + 92 * Math.sin(r)).toFixed(2)}`; }; return `<svg class="wheel" viewBox="0 0 200 200" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<path class="${i < p ? "on" : ""}" d="M${pt(i * a + gap / 2)}A92 92 0 ${a - gap > 180 ? 1 : 0} 1 ${pt((i + 1) * a - gap / 2)}"/>`).join("")}</svg>`; };
 const langs = () => `<div class="langs" role="group" aria-label="${t.lang}">${[["es", "Español"], ["en", "English"], ["ko", "한국어"]].map(([k, n]) => `<button type="button" data-a="lang:${k}" aria-pressed="${S.lang === k}">${n}</button>`).join("")}</div>`;
 const example = () => { const d = new Date(), g = { id: "ex", name: t.ex.name, amount: 500, freq: "q", start: L.isoDate(new Date(d.getFullYear(), d.getMonth() - 1, 15)), selfPays: true, members: t.ex.who.map((name, i) => ({ id: "m" + i, name, phone: "" })), round: 2, paid: { 0: {}, 1: {}, 2: {} } }; g.members.forEach((m, i) => { g.paid[0][m.id] = g.paid[1][m.id] = 1; if (i < 5) g.paid[2][m.id] = 1; }); return g; };
 
 const pages = {
   home() {
-    if (!S.groups.length) return `${head(t.app)}<main><p class="lead">${t.tag}</p><figure><canvas id="cv" role="img" aria-label="${t.sample}"></canvas><figcaption>${t.sample}</figcaption></figure>${btn("new", t.make, "go")}${btn("example", t.tryit, "alt")}<p class="note">${t.nomoney}</p>${langs()}${btn("restore", t.restore, "link")}</main>`;
-    return `${head(t.mine)}<main>${S.groups.map(g => { const f = L.finished(g), n = L.payers(g).length, p = f ? n : L.paidList(g).length; return `<button type="button" class="gcard" data-a="open:${g.id}"><b>${esc(g.name)}</b>${f ? `<span>${t.end}</span>` : `<span>${t.gets} <strong>${esc(L.receiver(g).name)}</strong> · ${rel(L.daysLeft(g))}</span><span class="prog"><i style="width:${100 * p / n}%"></i></span><span>${p === n ? t.all : t.paidn(p, n)}</span>`}</button>`; }).join("")}${btn("new", t.neu, "go")}</main>`;
+    if (!S.groups.length) return `${head(t.app)}<main><p class="lead">${t.tag}</p><canvas id="cv" role="img" aria-label="${t.sample}"></canvas>${btn("new", t.make, "go")}${btn("example", t.tryit, "link")}<p class="note">${t.nomoney}</p>${langs()}${btn("restore", t.restore, "link small")}</main>`;
+    return `${head(t.mine)}<main><div class="list">${S.groups.map(g => { const f = L.finished(g), n = L.payers(g).length, p = f ? n : L.paidList(g).length; return `<button type="button" class="gcard" data-a="open:${g.id}">${wheel(n, p)}<span><b>${esc(g.name)}</b>${f ? t.end : `${esc(L.receiver(g).name)}, ${rel(L.daysLeft(g))}<br>${p === n ? t.all : t.paidn(p, n)}`}</span></button>`; }).join("")}</div>${btn("new", t.neu, "go")}</main>`;
   },
   new1() {
     const d = draft; return `${head(t.neu, "home")}<main><form data-f="new1" novalidate><label>${t.name}<input name="name" maxlength="40" value="${esc(d.name)}" placeholder="${t.nameph}" autocomplete="off"></label><label>${t.amount}<span class="q"><i>Q</i><input name="amount" inputmode="decimal" value="${esc(d.amount)}" placeholder="500" autocomplete="off"></span></label>
@@ -28,7 +32,7 @@ const pages = {
     <label>${t.who}<textarea name="who" rows="6" placeholder="${t.whoph}">${esc(d.who)}</textarea></label><p class="hint" id="cnt">${t.whohint}</p><details ${d.self ? "" : "open"}><summary>${t.more}</summary><label class="chk"><input type="checkbox" name="self" ${d.self ? "checked" : ""}>${t.self}</label></details><p class="err" role="alert">${d.err || ""}</p><button class="go">${t.next}</button></form></main>`;
   },
   new2() {
-    return `${head(t.order, "back1")}<main><p class="hint">${t.orderhint}</p>${btn("raffle", t.raffle, "alt")}<ol class="turns">${draft.members.map((m, i) => `<li><span class="num">${i + 1}</span><span class="nm">${esc(m.name)}<small>${dshort(draft, i)}</small></span><button type="button" class="ic" data-a="up:${i}" aria-label="↑ ${esc(m.name)}" ${i ? "" : "disabled"}>↑</button><button type="button" class="ic" data-a="dn:${i}" aria-label="↓ ${esc(m.name)}" ${i < draft.members.length - 1 ? "" : "disabled"}>↓</button></li>`).join("")}</ol><div class="foot">${btn("create", t.create, "go")}</div></main>`;
+    return `${head(t.order, "back1")}<main><p class="hint">${t.orderhint}</p>${btn("raffle", t.raffle, "alt")}<ol class="turns">${draft.members.map((m, i) => `<li><span class="num">${i + 1}</span><span class="nm">${esc(m.name)}<small>${dshort(draft, i)}</small></span><button type="button" class="ic" data-a="up:${i}" aria-label="${t.upa(esc(m.name))}" ${i ? "" : "disabled"}>${I.up}</button><button type="button" class="ic" data-a="dn:${i}" aria-label="${t.dna(esc(m.name))}" ${i < draft.members.length - 1 ? "" : "disabled"}>${I.down}</button></li>`).join("")}</ol><div class="foot">${btn("create", t.create, "go")}</div></main>`;
   },
   group() {
     const g = grp(); if (L.finished(g)) return `${head(g.name, "home")}<main class="ok"><h2>${t.end}</h2><p>${t.endsub}</p>${btn("share", t.share, "go")}${btn("again", t.again, "alt")}${btn("turns", t.turns, "link")}${btn("opts", t.opts, "link")}</main>`;
@@ -36,12 +40,14 @@ const pages = {
     // Primero los que faltan. El orden se fija al entrar, para que nada se mueva bajo el dedo.
     view.ord ??= [...L.pendingList(g), ...L.paidList(g)].map(m => m.id);
     const list = view.ord.map(id => ps.find(m => m.id === id)).filter(Boolean), r = L.receiver(g), left = L.daysLeft(g);
-    return `${head(g.name, "home")}<main><section class="now${p === ps.length ? " full" : ""}"><small>${t.turn(g.round + 1, g.members.length)}</small><span>${t.gets}</span><h2>${esc(r.name)}</h2><b>${L.money(L.pot(g))} · ${dshort(g, g.round)}</b><em class="${left < 0 && p < ps.length ? "late" : ""}">${rel(left)}</em><span class="prog"><i style="width:${100 * p / ps.length}%"></i></span><strong>${p === ps.length ? t.all : t.paidn(p, ps.length)}</strong></section>
-    <div class="tapwho"><p class="hint">${t.tapwho}</p>${ps.length - p > 2 ? btn("payall", t.payall, "rem") : ""}</div><ul class="mem">${list.map(m => { const ok = L.isPaid(g, m.id); return `<li><button type="button" class="pay" data-a="pay:${m.id}" aria-pressed="${ok}"><i>${ok ? "✓" : ""}</i><span>${esc(m.name)}</span></button>${ok ? "" : `<button type="button" class="rem" data-a="rem:${m.id}">${t.remind}</button>`}</li>`; }).join("")}</ul>
-    <div class="row">${btn("turns", t.turns, "link")}${btn("opts", t.opts, "link")}</div><div class="foot">${fresh(g) ? `<button type="button" class="go" data-a="share" data-inicio>${t.startshare}</button>` : btn("share", t.share, "go") + btn("close", t.close, "alt")}</div></main>`;
+    const full = p === ps.length;
+    return `${head(g.name, "home")}<main><section class="now${full ? " full" : ""}">${wheel(ps.length, p)}<div><span>${t.gets}</span><h2${r.name.length > 14 ? ' class="long"' : ""}>${esc(r.name)}</h2><b>${L.money(L.pot(g))}</b></div></section>
+    <p class="state"><strong>${full ? t.all : t.paidn(p, ps.length)}</strong><span class="${left < 0 && !full ? "late" : ""}">${dshort(g, g.round)}, ${rel(left)}</span></p>
+    <div class="tapwho"><span>${t.tapwho}</span>${ps.length - p > 2 ? btn("payall", t.payall, "rem") : ""}</div><ul class="mem">${list.map(m => { const ok = L.isPaid(g, m.id); return `<li><button type="button" class="pay" data-a="pay:${m.id}" aria-pressed="${ok}"><i>${ok ? I.tick : ""}</i><span>${esc(m.name)}</span></button>${ok ? "" : `<button type="button" class="rem" data-a="rem:${m.id}">${t.remind}</button>`}</li>`; }).join("")}</ul>
+    <div class="row">${btn("turns", t.turns, "link")}${btn("opts", t.opts, "link")}</div><div class="foot">${fresh(g) ? `<button type="button" class="go" data-a="share" data-inicio>${t.startshare}</button>` : btn("share", t.share, "go") + btn("close", t.close, full ? "alt" : "link")}</div></main>`;
   },
-  done() { const g = grp(); return `${head(g.name)}<main class="ok"><div class="tick">✓</div><h2>${esc(view.h)}</h2><p>${esc(view.s)}</p>${view.img ? `<canvas id="cv"></canvas>` : ""}<div class="foot">${btn("done", t.done, "go")}</div></main>`; },
-  turns() { const g = grp(); return `${head(t.turns, "group")}<main><ol class="turns">${g.members.map((m, i) => { const k = i < g.round ? L.pendingList(g, i).length : 0; return `<li class="${i === g.round ? "cur" : ""}"><span class="num">${i < g.round ? "✓" : i + 1}</span><span class="nm">${esc(m.name)}<small>${dshort(g, i)}${k ? " · " + t.unpaid(k) : ""}</small></span><small>${i < g.round ? t.got : i === g.round ? t.now : ""}</small></li>`; }).join("")}</ol>${g.round ? btn("undo", t.undo, "link") : ""}</main>`; },
+  done() { const g = grp(); return `${head(g.name)}<main class="ok"><div class="tick">${I.tick}</div><h2>${esc(view.h)}</h2><p>${esc(view.s)}</p>${view.img ? `<canvas id="cv"></canvas>` : ""}<div class="foot">${btn("done", t.done, "go")}</div></main>`; },
+  turns() { const g = grp(); return `${head(t.turns, "group")}<main><ol class="turns">${g.members.map((m, i) => { const k = i < g.round ? L.pendingList(g, i).length : 0; return `<li class="${i === g.round ? "cur" : ""}"><span class="num">${i < g.round ? I.tick : i + 1}</span><span class="nm">${esc(m.name)}<small>${dshort(g, i)}${k ? " · " + t.unpaid(k) : ""}</small></span><small>${i < g.round ? t.got : i === g.round ? t.now : ""}</small></li>`; }).join("")}</ol>${g.round ? btn("undo", t.undo, "link") : ""}</main>`; },
   opts() {
     return `${head(t.opts, "group")}<main><canvas id="cv"></canvas>
     <label class="chk"><input type="checkbox" data-c="names" ${S.names ? "checked" : ""}>${t.names}</label><p class="hint">${t.nameshint}</p>${native() ? `<label class="chk"><input type="checkbox" data-c="alarm" ${S.alarm ? "checked" : ""}>${t.alarm}</label>` : ""}<hr><p class="hint">${t.backuphint}</p>${btn("backup", t.backup, "alt")}${btn("restore", t.restore, "alt")}${langs()}<hr>${btn("del", t.del, "danger")}</main>`;
@@ -95,7 +101,7 @@ const acts = {
   },
   async share() {
     const g = grp(), cv = paint(document.createElement("canvas"), g), blob = await new Promise(r => cv.toBlob(r, "image/png"));
-    const start = fresh(g), cap = start ? `${g.name}. ${t.imgstart}:\n${g.members.map((m, i) => `${i + 1}. ${m.name} · ${dshort(g, i)}`).join("\n")}` : L.finished(g) ? `🎉 ${g.name}: ${t.end}` : (feat(g, t) ? feat(g, t) + "\n" : L.pendingList(g).length ? "" : "🎉 ") + t.cap(g.name, L.paidList(g).length, L.payers(g).length, L.receiver(g).name);
+    const start = fresh(g), cap = start ? `${g.name}. ${t.imgstart}:\n${g.members.map((m, i) => `${i + 1}. ${m.name} · ${dshort(g, i)}`).join("\n")}` : L.finished(g) ? `${g.name}: ${t.end}` : [L.pendingList(g).length ? "" : t.all, feat(g, t) && feat(g, t) + "."].filter(Boolean).map(x => x + "\n").join("") + t.cap(g.name, L.paidList(g).length, L.payers(g).length, L.receiver(g).name);
     let r; try { r = await send("cuchubal.png", "image/png", { blob, base64: native() ? await b64(blob) : "" }, cap); } catch { return toast(t.failed); }
     if (r !== "cancel" && start) { g.sent = 1; save(); show(true); }
     if (r === "saved" || (r === "shared" && L.AD.ON)) finish(t.shared, r === "saved" ? t.saved : t.sharedsub, 1);
@@ -119,5 +125,7 @@ document.addEventListener("input", e => { if (e.target.name === "who") { const n
 document.addEventListener("change", async e => { const c = e.target.dataset.c; if (c === "alarm") setAlarm(e.target.checked); if (c === "names") { S.names = e.target.checked; save(); show(true); } });
 addEventListener("popstate", () => { document.querySelector("dialog")?.dispatchEvent(new Event("cancel")); if (view.p === "home") return; const up = { new2: "new1", turns: "group", opts: "group", done: "group" }[view.p] || "home"; view = { ...view, p: up }; if (up !== "home") history.pushState({ p: "in" }, ""); show(); });
 if (S.groups.length === 1) view = { p: "group", g: S.groups[0].id }; // con uno solo, directo a lo que importa
-save(); show();
+save();
+await Promise.race([Promise.all(["500", "800"].map(w => document.fonts.load(`${w} 20px "Alegreya Sans"`))), new Promise(r => setTimeout(r, 1500))]).catch(() => {}); // la imagen se dibuja con la letra ya cargada
+show();
 if ("serviceWorker" in navigator && !native()) navigator.serviceWorker.register("sw.js").catch(() => {});

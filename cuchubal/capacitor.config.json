@@ -3,5 +3,5 @@
   "appName": "Mi Cuchubal",
   "webDir": "dist",
   "android": { "allowMixedContent": false },
-  "plugins": { "LocalNotifications": { "iconColor": "#0F4C4A" } }
+  "plugins": { "LocalNotifications": { "iconColor": "#7A1730" } }
 }

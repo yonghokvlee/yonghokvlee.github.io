@@ -8,7 +8,7 @@ sed -i 's#<script type="module" src="app.js">#<script src="capacitor.js"></scrip
 npx cap add android
 R=android/app/src/main/res
 for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do cp android-extra/res/ic-$d.png $R/mipmap-$d/ic_launcher.png; cp android-extra/res/ic-$d.png $R/mipmap-$d/ic_launcher_round.png; cp android-extra/res/fg-$d.png $R/mipmap-$d/ic_launcher_foreground.png; done
-sed -i 's/#FFFFFF/#0F4C4A/I' $R/values/ic_launcher_background.xml
+sed -i 's/#FFFFFF/#7A1730/I' $R/values/ic_launcher_background.xml
 sed -i 's/android:allowBackup="true"/android:allowBackup="false"/' android/app/src/main/AndroidManifest.xml # la app promete que los datos quedan en el teléfono
 # Los avisos no necesitan hora exacta: fuera ese permiso.
 sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />\n</manifest>#; s#<manifest #<manifest xmlns:tools="http://schemas.android.com/tools" #' android/app/src/main/AndroidManifest.xml
