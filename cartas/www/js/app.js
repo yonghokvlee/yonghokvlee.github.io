@@ -70,7 +70,7 @@ const P = {
     const j = J[n], t = C.T[j.id]; return `${arriba('', `<div class="prog"><i style="width:${100 * (n + .5) / 5}%"></i></div>`)}<div class="q"><p style="font-weight:600;font-size:18px">${h(t.q[j.q].q)}</p><h2 style="margin-top:6px">${h(t.q[j.q].o[j.o])}</h2><div class="cua">${j.orden.map(o => `<button class="fic" data-a="jug" data-i="${o}">${carta(M.DE[j.id][o])}</button>`).join('')}</div></div>`;
   },
   tabla() {
-    const t = C.T[V.id]; return `${arriba('', `<div class="t">${h(t.t)}</div>`)}<div style="padding:0 16px"><div class="tab">${t.c.map((x, i) => `<button class="cas" data-a="casilla" data-i="${i}" aria-pressed="${V.m.includes(i)}">${h(x)}</button>`).join('')}</div></div>
+    const t = C.T[V.id]; return `${arriba('', `<div class="t">${h(t.t)}</div>`)}<div style="padding:0 16px;flex:1;display:flex"><div class="tab">${t.c.map((x, i) => `<button class="cas" data-a="casilla" data-i="${i}" aria-pressed="${V.m.includes(i)}">${h(x)}</button>`).join('')}</div></div>
     <div class="fijo">${bt('vertabla', `${h(X.ver)} <span id="cu">(${V.m.length})</span>`)}</div>`;
   },
   azar() {

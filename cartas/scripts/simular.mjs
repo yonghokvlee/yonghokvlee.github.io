@@ -5,14 +5,16 @@ const cont = {}; for (const l of ['es', 'en', 'ko']) cont[l] = M.leer((await imp
 const pal = (s, l) => l === 'ko' ? s.replace(/\s/g, '').length / 2.6 : s.split(/\s+/).length;
 const SEM = process.argv[2] || 'a', DIAS = 60, JUEGO = !process.argv.includes('sinjuego'), OTRA = !process.argv.includes('sinotra'), SX = [1, 1, -1, -1], SY = [1, -1, 1, -1];
 const OTRA2 = !process.argv.includes('siete');
+// Supuestos: con "pesimista" la gente abre dos de cada tres días y aguanta la mitad del tiempo.
+const PES = process.argv.includes('pesimista'), FALTA = PES ? .35 : .12;
 const gum = r => -Math.log(-Math.log(r() * .998 + .001));
 const seg = (p, w, d = 1) => w / p.ppm * 60 + d * 1.15;
 export function correr(sem = SEM, ps = personas) {
   const tipos = {}, out = [];
-  for (const p of ps) {
+  for (const q of ps) { const p = PES ? { ...q, min: q.min / 2 } : q;
     const l = p.ig.slice(0, 2), C = cont[l], r = M.rng(sem + p.n), S = M.nuevo('2027-01-04'); let ok = 0, aha1 = 0, aha2 = 0, tot = 0, t1 = [], vacios = 0, minutos = [], nuevos = [], vistos = new Set(), rep = 0, lec = 0, jt = 0;
     for (let k = 0; k < DIAS; k++) {
-      const f = M.defecha(M.num('2027-01-04') + k); if (k && r() < .12) continue; // algunos días nadie abre nada
+      const f = M.defecha(M.num('2027-01-04') + k); if (k && r() < FALTA) continue; // algunos días nadie abre nada
       M.entrar(S, f); M.cubrir(S, f); let s = 0, nue = 0; const d = C.dias[M.cartaDe(f)], v = p.r[d.eje], o = v * 1.6 + gum(r) - gum(r) > 0 ? 0 : 1;
       M.contestar(S, f, o); M.darCarta(S, d.carta, f); s += seg(p, pal(d.q + ' ' + d.o.join(' ') + ' ' + d.r[o], l)); if (!aha1) aha1 = s; lec++; if (vistos.has('d' + d.carta)) rep++; else nue++; vistos.add('d' + d.carta);
       if (JUEGO) { let w = 0; for (const x of M.juego(f)) { const t = C.T[x.id], k2 = x.id + x.q + x.o; w += pal(t.q[x.q].q + ' ' + t.q[x.q].o[x.o], l) + 6; if (vistos.has(k2)) rep++; vistos.add(k2); } s += seg(p, w, 5) + 5; nue++; }

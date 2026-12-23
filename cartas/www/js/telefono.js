@@ -11,13 +11,14 @@ export async function compartirImagen(url, texto) {
   const a = document.createElement('a'); a.href = url; a.download = 'carta.png'; a.click();
 }
 export async function permiso() { try { return (await Q.LocalNotifications.requestPermissions()).display === 'granted'; } catch { return false; } }
+// isExactNotification: false evita que Android abra la pantalla de ajustes "Alarmas y recordatorios".
 // Siete días de recordatorios con la pregunta de cada día. Si la persona no vuelve en una semana, se callan solos.
 export async function recordar(S, dias, X) {
   if (!nativo || !Q.LocalNotifications) return;
   const { cartaDe, fecha } = await import('./motor.js');
   try {
     await Q.LocalNotifications.cancel({ notifications: [1, 2, 3, 4, 5, 6, 7].map(id => ({ id })) }); if (!S.aviso) return;
-    await Q.LocalNotifications.schedule({ notifications: [1, 2, 3, 4, 5, 6, 7].map(n => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(+S.aviso, 0, 0, 0); return { id: n, title: X.hoy, body: dias[cartaDe(fecha(d))].q, schedule: { at: d, allowWhileIdle: true } }; }) });
+    await Q.LocalNotifications.schedule({ notifications: [1, 2, 3, 4, 5, 6, 7].map(n => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(+S.aviso, 0, 0, 0); return { id: n, isExactNotification: false, title: X.hoy, body: dias[cartaDe(fecha(d))].q, schedule: { at: d, allowWhileIdle: true } }; }) });
   } catch { }
 }
 export const atras = f => { if (nativo) Q.App?.addListener('backButton', f); };
