@@ -1,7 +1,7 @@
 import * as M from './motor.js';
-import { gente, figura } from './gente.js';
+import { gente, figura, lista, leer } from './gente.js';
 import { textos } from './ui.js';
-import { aTu, sinGuardas, VOSEO } from './trato.js';
+import { aTu, sinGuardas, VOSEO, deAfuera } from './trato.js';
 import { annotate } from './lib/rough-notation.js';
 import * as tel from './telefono.js';
 
@@ -22,7 +22,7 @@ function idiomaInicial() { const n = (navigator.language || 'es').toLowerCase();
 function tratoInicial() { return pais && !VOSEO.includes(pais) && idiomaInicial() === 'es' ? 'tu' : 'vos'; }
 async function cargar() {
   L = S.idioma; const [t, m] = await Promise.all([import(`./tests-${L}.js`), import(`./mas-${L}.js`)]);
-  const comillas = s => s.replace(/"([^"\n]*)"/g, '“$1”'), f = L === 'es' && S.trato === 'tu' ? s => comillas(sinGuardas(aTu(s))) : s => comillas(sinGuardas(s));
+  const comillas = s => s.replace(/"([^"\n]*)"/g, '“$1”'), local = L === 'es' && pais && pais !== 'GT' ? deAfuera : s => s, f = L === 'es' && S.trato === 'tu' ? s => comillas(sinGuardas(aTu(local(s)))) : s => comillas(sinGuardas(local(s)));
   C = M.leer(f(t.default), { tablas: f(m.tablas), azar: f(m.azar), dias: f(m.dias), pref: f(m.pref) }, L); X = textos(L, f);
   document.documentElement.lang = L; document.title = X.app;
 }
@@ -31,7 +31,11 @@ const T = (k, o = {}) => (X[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => o[x] ?? '')
 // ---- piezas
 const fotos = new Map();
 const foto = (k, alto = 0) => { const c = k + '|' + alto; if (!fotos.has(c)) fotos.set(c, URL.createObjectURL(new Blob([figura(k, alto)], { type: 'image/svg+xml' }))); return fotos.get(c); };
-const dib = (k, alto = 0, cl = '') => { const [, [, , w, a]] = gente[k]; return `<img class="${cl}" src="${foto(k, alto)}" alt="" draggable="false" ${alto ? `width="100" height="${100 * alto}"` : `width="${w}" height="${a}"`}>`; };
+// Un hueco del mismo tamaño mientras se lee el dibujo; se lee al acercarse a la pantalla.
+const hueco = (k, alto) => { const [, [, , w, a]] = gente[k]; return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " + (alto ? `100 ${100 * alto}` : `${w + 16} ${a + 16}`) + "'/%3E"; };
+const poner = (im, k, alto = 0) => { im.dataset.f = k + '|' + alto; if (lista(k)) { im.src = foto(k, alto); return; } im.src = hueco(k, alto); leer(k).then(() => { if (im.dataset.f === k + '|' + alto) im.src = foto(k, alto); }, () => { }); };
+const cerca = new IntersectionObserver(l => l.forEach(x => { if (x.isIntersecting) { cerca.unobserve(x.target); const [k, alto] = x.target.dataset.f.split('|'); poner(x.target, k, +alto); } }), { rootMargin: '500px' });
+const dib = (k, alto = 0, cl = '') => { const [, [, , w, a]] = gente[k]; return `<img class="${cl}" ${lista(k) ? `src="${foto(k, alto)}"` : `src="${hueco(k, alto)}" data-f="${k}|${alto}"`} alt="" draggable="false" ${alto ? `width="100" height="${100 * alto}"` : `width="${w}" height="${a}"`}>`; };
 // Cada test tiene su color plano, y lo lleva de la portada a la imagen que se manda.
 const COLORES = ['#CDEB45', '#8FC1FF', '#FFC02E', '#FF8466'], color = id => COLORES[(id === 'chapin' ? 18 : M.ORDEN.indexOf(id)) % 4], pinta = id => `style="--c:${color(id)}"`;
 const PORTADA = { tarde: 'tarde0', familia: 'familia3', toxico: 'toxico0', amor: 'amor0', vida: 'vida3', espantos: 'espantos4', boda: 'boda5', pisto: 'pisto4', buenagente: 'buenagente5', dicen: 'dicen3', ex: 'ex0', senora: 'senora0' };
@@ -137,8 +141,8 @@ const grande = t => `<section class="gran" ${pinta(t.id)}><h2>${tit(t.t)}</h2><d
 // Dos fichas que se tocan nunca llevan el mismo color.
 const fichas = l => { const c = []; return l.map((id, i) => { const no = [c[i - 1], c[i - 2]], v = [color(id), ...COLORES].find(x => !no.includes(x)); c.push(v); return `<button class="ficha" data-a="hacer" data-i="${id}" style="--c:${v}"><span class="t">${tit(C.T[id].t)}</span>${dib(portada(id), 1)}</button>`; }).join(''); };
 function desfile() {
-  const e = $.querySelector('.escena'); if (!e || calma()) return; const l = elenco(C.T[e.dataset.i]), im = e.querySelector('img'), g = e.querySelector('.globo'); let i = 0; if (l.length < 2) return; l.forEach(([k]) => { new Image().src = foto(k); });
-  const sig = () => { if (!e.isConnected) return; if (!document.hidden && !document.querySelector('.velo')) { const [k, x] = l[i = (i + 1) % l.length], [, [, , w, a]] = gente[k]; im.src = foto(k); im.width = w; im.height = a; g.textContent = sinq(x); for (const n of [im, g]) { n.classList.remove('salta'); n.offsetWidth; n.classList.add('salta'); } } desfila = setTimeout(sig, 2600); }; desfila = setTimeout(sig, 2600);
+  const e = $.querySelector('.escena'); if (!e || calma()) return; const l = elenco(C.T[e.dataset.i]), im = e.querySelector('img'), g = e.querySelector('.globo'); let i = 0; if (l.length < 2) return; leer(l[1][0]).catch(() => { });
+  const sig = () => { if (!e.isConnected) return; if (!document.hidden && !document.querySelector('.velo')) { const [k, x] = l[i = (i + 1) % l.length], [, [, , w, a]] = gente[k]; poner(im, k); leer(l[(i + 1) % l.length][0]).catch(() => { }); im.width = w; im.height = a; g.textContent = sinq(x); for (const n of [im, g]) { n.classList.remove('salta'); n.offsetWidth; n.classList.add('salta'); } } desfila = setTimeout(sig, 2600); }; desfila = setTimeout(sig, 2600);
 }
 function fila(id) {
   const t = C.T[id], z = S.tests[id]; if (!z || (t.diario && z.f !== hoy)) return renglon('hacer', id, portada(id), t.t);
@@ -155,17 +159,18 @@ const fijo = (a, b = '') => `<div class="fijo">${a}${b}</div>`;
 const resBase = (k, nombre, dice, cue, wa, arr, cita = true) => `<div class="cab">${arriba()}<p class="de">${h(arr)}</p>${dib(k, 0, 'heroe' + (V.nuevo ? ' salta' : ''))}<h1><span class="marca">${h(nombre)}</span></h1>${dice ? `<p class="dice">${cita ? `“${h(sinq(dice))}”` : h(dice)}</p>` : ''}</div><div class="cue">${cue}<div class="ens">${enl('imagen', X.imagen)}${enl('otravez', X.denuevo)}</div></div>${fijo(bwa(wa), otroTest())}`;
 
 let trazo, giro, desfila;
+const observar = e => e.querySelectorAll('img[data-f]').forEach(x => cerca.observe(x));
 function pintar() {
-  trazo?.remove(); trazo = null; clearTimeout(giro); clearTimeout(desfila); $.className = 'v-' + V.v; $.style.setProperty('--c', color(V.id || V.l?.id || 'tarde')); $.innerHTML = (P[V.v] || P.hoy)(); desfile();
+  trazo?.remove(); trazo = null; clearTimeout(giro); clearTimeout(desfila); $.className = 'v-' + V.v; $.style.setProperty('--c', color(V.id || V.l?.id || 'tarde')); $.innerHTML = (P[V.v] || P.hoy)(); observar($); if (V.v === 'test' && C.T[V.id].r) C.T[V.id].r.forEach((_, i) => leer(V.id + i).catch(() => { })); desfile();
   const m = $.querySelector('.marca'), con = V.nuevo || V.v === 'reto' || V.v === 'pareja'; delete V.nuevo;
   if (m) document.fonts.ready.then(() => { if (!m.isConnected) return; const corto = m.getClientRects().length === 1 && m.offsetWidth < 215; trazo = annotate(m, { type: corto ? 'circle' : 'underline', color: TINTA, strokeWidth: 3, padding: corto ? [8, 26] : 2, iterations: corto ? 2 : 1, multiline: true, animate: con && !calma(), animationDuration: 700 }); setTimeout(() => m.isConnected && trazo.show(), con && !calma() ? 350 : 0); });
   if (V.v === 'revela') girar();
 }
 function girar() {
   const im = $.querySelector('.gira img'), esp = document.getElementById('esp'), fin = S.tests[V.id].r, pasos = [...Array(13).keys()].map(i => (fin + 13 - i + 60) % 6).map((x, i) => [x, 70 + i * i * 1.9]); let i = 0;
-  const paso = () => { if (V.v !== 'revela') return; if (i >= pasos.length) { giro = setTimeout(A.yaver, 120); return; } const [x, ms] = pasos[i++], [, [, , w, a]] = gente[V.id + x]; im.src = foto(V.id + x); im.width = w; im.height = a; if (i === 5) esp.textContent = X.espera2; if (i === 11) esp.textContent = X.espera3; giro = setTimeout(paso, ms); }; paso();
+  const paso = () => { if (V.v !== 'revela') return; if (i >= pasos.length) { giro = setTimeout(A.yaver, 120); return; } const [x, ms] = pasos[i++], [, [, , w, a]] = gente[V.id + x]; poner(im, V.id + x); im.width = w; im.height = a; if (i === 5) esp.textContent = X.espera2; if (i === 11) esp.textContent = X.espera3; giro = setTimeout(paso, ms); }; paso();
 }
-function hoja(html) { const v = document.createElement('div'); v.className = 'velo'; v.innerHTML = `<div class="hoja" role="dialog" aria-modal="true">${html}</div>`; v.addEventListener('click', e => { if (e.target === v) v.remove(); }); document.querySelector('.velo')?.remove(); $.append(v); v.querySelector('button')?.focus({ preventScroll: true }); return v; }
+function hoja(html) { const v = document.createElement('div'); v.className = 'velo'; v.innerHTML = `<div class="hoja" role="dialog" aria-modal="true">${html}</div>`; v.addEventListener('click', e => { if (e.target === v) v.remove(); }); document.querySelector('.velo')?.remove(); $.append(v); observar(v); v.querySelector('button')?.focus({ preventScroll: true }); return v; }
 
 // ---- acciones
 const enlace = a => URLBASE + '?v=' + M.codificar(a);
@@ -244,7 +249,7 @@ async function lamina() {
   g.fillStyle = color(t.id); g.fillRect(0, 0, W, H); g.fillStyle = g.strokeStyle = TINTA; g.textAlign = 'center'; g.lineCap = 'round';
   const texto = (s, y, tam, ancho, peso, fam, max = 3) => { let l; for (; ; tam -= 4) { g.font = `${peso} ${tam}px ${fam}`; l = []; let a = ''; for (const p of s.split(' ')) { if (a && g.measureText(a + ' ' + p).width > ancho) { l.push(a); a = p; } else a = a ? a + ' ' + p : p; } l.push(a); if ((l.length <= max && l.every(x => g.measureText(x).width <= ancho)) || tam < 30) break; } const w = Math.max(...l.map(x => g.measureText(x).width)); l.forEach((x, i) => g.fillText(x, W / 2, y + (i + .8) * tam * 1.08)); return { y: y + l.length * tam * 1.08, w, tam, n: l.length }; };
   const n = t.tipo === 'tabla' ? M.nivel(z.m.length) : 0, quien = t.tipo === 'test' ? t.id + z.r : t.tipo === 'tabla' ? t.id + n : portada(t.id);
-  const im = new Image(); im.src = foto(quien); await im.decode(); const [, [, , iw, ih]] = gente[quien], az = t.tipo === 'azar', alto = az ? 330 : 560, e = Math.min(alto / ih, 820 / iw);
+  await leer(quien); const im = new Image(); im.src = foto(quien); await im.decode(); const [, [, , iw, ih]] = gente[quien], az = t.tipo === 'azar', alto = az ? 330 : 560, e = Math.min(alto / ih, 820 / iw);
   let y = texto(t.t, 56, 44, 940, 600, fb, 2).y + 20; g.drawImage(im, W / 2 - iw * e / 2, y + alto - ih * e, iw * e, ih * e); y += alto;
   g.lineWidth = 7; g.beginPath(); g.moveTo(90, y); g.quadraticCurveTo(W / 2, y + 8, W - 90, y - 3); g.stroke(); y += 50;
   if (az) { y = texto(z.n.join(' + '), y, 84, 940, ko ? 400 : 700, ff, 1).y + 26; for (const x of M.sorteo(t, z.n, z.f)) { if (x.p == null) y = texto(x.n, y, 32, 940, 600, fb, 1).y; y = texto(x.p != null ? `${x.p}%  ${x.x}` : x.x, y, 48, 960, 800, fb, 2).y + 24; } }

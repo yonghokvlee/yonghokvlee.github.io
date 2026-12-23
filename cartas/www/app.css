@@ -47,7 +47,7 @@ small{font-size:15px}
 :lang(ko) .gran h2{font-size:clamp(30px,9.6vw,42px);line-height:1.18}
 .escena{flex:1;min-height:200px;position:relative;cursor:pointer;border-bottom:3px solid var(--k);margin-bottom:18px;margin-top:10px}
 .escena img{position:absolute;right:0;bottom:0;height:100%;width:66%;object-fit:contain;object-position:right bottom}
-.globo{position:absolute;left:0;top:9%;width:43%;background:#fff;border:2.5px solid var(--k);border-radius:var(--mano);padding:11px 12px;font-weight:600;font-size:clamp(15px,4.35vw,18px);line-height:1.25;z-index:1}
+.globo{position:absolute;left:0;top:1%;width:43%;background:#fff;border:2.5px solid var(--k);border-radius:var(--mano);padding:11px 12px;font-weight:600;font-size:clamp(15px,4.35vw,18px);line-height:1.25;z-index:1}
 .globo::after{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='24'%3E%3Cpath d='M0 3 Q16 5 31 20 Q12 19 0 17' fill='%23fff' stroke='%2317150F' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E");position:absolute;left:calc(100% - 1.5px);bottom:10px;height:24px}
 /* franja de los dilemas: mitad y mitad */
 .doble{width:100%;display:grid;grid-template-columns:1fr 128px;align-items:end;text-align:left;padding:20px 22px 0;background:linear-gradient(var(--lima) 50%,#8FC1FF 50%);border-top:3px solid var(--k);border-bottom:3px solid var(--k);min-height:132px}

@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import * as M from '../www/js/motor.js'; import { gente } from '../www/js/gente.js'; import { aTu, sinGuardas, formas } from '../www/js/trato.js'; import { crudos, textos } from '../www/js/ui.js';
+import test from 'node:test'; import assert from 'node:assert/strict'; import * as M from '../www/js/motor.js'; import { gente, leer, lista } from '../www/js/gente.js'; import { aTu, sinGuardas, formas, deAfuera } from '../www/js/trato.js'; import { crudos, textos } from '../www/js/ui.js';
 const crudo = {}, C = {}; for (const l of ['es', 'en', 'ko']) { crudo[l] = [(await import(`../www/js/tests-${l}.js`)).default, await import(`../www/js/mas-${l}.js`)]; C[l] = M.leer(...crudo[l], l); }
 test('los tres idiomas tienen la misma forma', () => {
   const forma = c => [Object.values(c.T).map(t => [t.id, t.tipo, t.q?.length, t.q?.map(q => q.o.length), t.r?.length, t.q?.map(q => q.v), t.r?.map(r => [r.amor, r.caos, r.h.length]), t.c?.length, t.n?.length, t.b?.length, t.w?.length, t.l?.map(x => x.o.length)]), c.dias.map(d => [d.o.length, d.r.length]), c.pref.map(d => [...d.o, ...d.r].filter(Boolean).length)];
@@ -16,3 +16,5 @@ test('el trato de tú no deja voseo', () => {
   const vale = new Set('acá francés estrés país habrá conocí además ahí ajá allá aquí así atrás está estás jamás más demás qué sé sí mamá papá será verá mí después través oí él revés también detrás quizás ocurrirá te café bebé tendrá podrá reí dirá pié harás vendrá irá alguien interés inglés cortés fé verás hará perdí comí discutí sentí volví dormí metí salí pedí leí reconocí escogí escondí repetí fingí mentí cafés mamás maniquí fijate elegí seguí escribí ojalá'.split(' ')), malas = new Set();
   for (const m of t.toLowerCase().match(/[a-záéíóúñü]+/g)) if (/([áéí]s|[áí])$/.test(m) && !vale.has(m) || m === 'vos' || m === 'sos' || (formas.has(m) && !vale.has(m))) malas.add(m); assert.deepEqual([...malas], []);
 });
+test('fuera de Guatemala no quedan palabras de aquí', () => { const todo = [crudo.es[0], ...Object.values(crudo.es[1])].join('\n'); assert.match(todo, /quetzal/); assert.doesNotMatch(deAfuera(todo).replace(/^## .*$/gm, ''), /\bpisto\b|quetzal/); });
+test('cada personaje encuentra todas sus piezas', async () => { for (const k in gente) { await leer(k); assert.ok(lista(k), k); } });

@@ -1,7 +1,8 @@
 // Dibuja el ícono, su versión para Android y la imagen que se ve al mandar el enlace. Uso: node scripts/portada.mjs
-import { createRequire } from 'module'; import fs from 'fs'; import { figura } from '../www/js/gente.js';
+import { createRequire } from 'module'; import fs from 'fs'; import { figura, leer } from '../www/js/gente.js';
 const { chromium } = createRequire('/')('playwright'), R = new URL('..', import.meta.url).pathname, TINTA = '#17150F', LIMA = '#CDEB45';
 // Alguien recién cachado, asomado detrás de una línea.
+await Promise.all(Object.keys((await import('../www/js/gente.js')).gente).map(leer));
 const quien = (k, alto, x, y, w) => figura(k, alto).replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${w * alto}" `);
 const svg = (dentro, fondo = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${fondo}${dentro}</svg>`;
 fs.writeFileSync(R + 'www/icono.svg', svg(quien('tarde0', .86, 8, 86, 496), `<rect width="512" height="512" fill="${LIMA}"/>`));

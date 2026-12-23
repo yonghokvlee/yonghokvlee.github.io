@@ -25,3 +25,6 @@ export function aTu(s) {
 export const sinGuardas = s => s.replace(/[⟨⟩]/g, '');
 // Países donde lo común es el voseo
 export const VOSEO = ['GT', 'SV', 'HN', 'NI', 'CR', 'AR', 'UY', 'PY'];
+// Fuera de Guatemala, las palabras que solo se entienden aquí cambian por otras que se entienden en toda la región.
+const AFUERA = [['el pisto', 'el dinero'], ['Con un quetzal', 'Con una moneda'], ['cuatro quetzales', 'cuatro monedas']];
+export const deAfuera = s => AFUERA.reduce((a, [x, y]) => a.replaceAll(x, y), s);
