@@ -7,6 +7,7 @@ import { dibujo } from './objetos.js';
 import { LUGARES, TELAS } from './cuadra.js';
 import { mantel, muestra, tela, listas, espera, prepara, ANCHO, ALTO, POR_MANTEL, ORILLA } from './bordado.js';
 import { JUEGOS, MONEDAS, nuevoJuego, actual, toca, avanza, ajusta, suma, tresDeHoy, gancho, sirven, trabado } from './juegos.js';
+import { PRIVACIDAD, CORREO, FECHA } from './privacidad.js';
 import * as tel from './telefono.js';
 
 const CLAVE = 'mantelito', app = document.getElementById('app');
@@ -51,10 +52,10 @@ const cabeza = (centro = '', voz = false, abajo = '') => `<header class="cab"><d
 const florcita = si => `<svg viewBox="0 0 24 24" class="${si}">${[0, 72, 144, 216, 288].map(g => `<ellipse cx="12" cy="6.2" rx="3.7" ry="5" transform="rotate(${g} 12 12)"/>`).join('')}<circle cx="12" cy="12" r="2.8"/></svg>`;
 const cruces = (van, n, nueva) => `<div class="cruces" aria-hidden="true">${Array.from({ length: n }, (_, i) => florcita(`${i < van ? 'si' : ''} ${nueva && i === van - 1 ? 'nueva' : ''}`)).join('')}</div>`;
 
-// Lo primero que se lee es algo a medias: un dicho el primer día; después, la pregunta que dejó la novela.
+// El primer día se dice qué es y qué se hace; después, la pregunta que dejó la novela.
 function gana(hecho, media) {
   const cap = NOVELA[S.idioma][S.capitulo - 1], espera = cap && S.corazonada != null && hayCapitulo();
-  if (!S.dias && !media) return `<p class="antes">${X().refran.ayuda}</p><h1>${esc(REFRANES[S.idioma][gancho(S.idioma)][0])}…</h1>`;
+  if (!S.dias && !media) return `<p class="antes">${X().nombre}</p><h1>${esc(X().invita)}</h1><p class="lead">${esc(X().saluda)}</p>`;
   if (espera) return `<p class="antes">${hecho ? X().mananaSe : X().hoySe}: ${esc(cap.titulo)}</p><h1>${esc(cap.pregunta)}</h1><p class="lead">${esc(hecho ? (cose().orilla < ORILLA ? X().orillaMas : X().hechoHoy) : X().tresYCap(S.capitulo + 1))}</p>`;
   return `<h1>${esc(hecho ? X().hechoHoy : bordados() ? X().van(bordados()) : X().hoyTres)}</h1>${bordados() ? `<p class="lead">${esc(hecho ? (cose().orilla < ORILLA ? X().orillaMas : X().manana) : X().hoyTres)}</p>` : ''}`;
 }
@@ -64,7 +65,7 @@ const P = {
     const s = S.sesion, hecho = S.hecho === hoy(), media = s && s.fase !== 'visto';
     return `<main class="inicio"><div class="pano"><nav><span>${Object.entries(IDIOMAS).map(([k, n]) => `<button lang="${k}" data-a="idioma" data-v="${k}" aria-pressed="${k === S.idioma}">${n}</button>`).join('')}</span><button data-a="ajustes">${X().ajustes}</button></nav><canvas id="mantel" role="img" aria-label="${esc(X().van(bordados()))}"></canvas></div>
     <section class="abajo">${gana(hecho, media)}
-    ${media ? boton('seguir', X().seguir, 'pri') : hecho ? boton('otra', X().otra, 'pri') + `${tel.puedeMandar ? `<div class="dos">${boton('compartir', X().compartir)}${boton('lista', X().escoger)}</div>` : boton('lista', X().escoger)}` : boton('empezar', S.dias ? X().empezar : X().yoSe, 'pri')}${!S.dias && !media ? `<p class="lead">${esc(X().saluda)}</p>` : ''}</section></main>`;
+    ${media ? boton('seguir', X().seguir, 'pri') : hecho ? boton('otra', X().otra, 'pri') + `${tel.puedeMandar ? `<div class="dos">${boton('compartir', X().compartir)}${boton('lista', X().escoger)}</div>` : boton('lista', X().escoger)}` : boton('empezar', S.dias ? X().empezar : X().jugar, 'pri')}</section></main>`;
   },
   juego() {
     const s = S.sesion;
@@ -88,10 +89,11 @@ const P = {
   },
   lista: () => `${cabeza(X().escoger)}<main class="filas">${JUEGOS.map(j => `<button data-a="uno" data-v="${j}">${X().juegos[j]}<i aria-hidden="true">${Array.from({ length: 8 }, (_, i) => florcita(i < Math.floor(S.nivel[j] || 1) ? 'si' : '')).join('')}</i></button>`).join('')}</main>`,
   manteles: () => `${cabeza(X().guardados)}<main class="galeria">${S.manteles.map((m, i) => `<figure><canvas class="guardado" data-i="${i}"></canvas><figcaption>${X().guardado(i + 1)}</figcaption></figure>`).reverse().join('')}</main>`,
+  privacidad() { const t = PRIVACIDAD[S.idioma]; return `${cabeza(t.titulo)}<main class="privacidad"><p>${t.fecha}: ${FECHA}</p>${t.partes.map(([a, b]) => `<h2>${esc(a)}</h2><p>${esc(b)}</p>`).join('')}<h2>${t.contacto}</h2><p>${CORREO || `(${t.falta})`}</p></main>`; },
   ajustes() {
     const grupo = (t, a, ops, val) => `<fieldset class="${ops.length === 3 ? 'tres' : ''}"><legend>${t}</legend>${ops.map(([k, n]) => `<button data-a="${a}" data-v="${k}" aria-pressed="${String(k) === String(val)}">${esc(n)}</button>`).join('')}</fieldset>`;
     return `${cabeza(X().ajustes)}<main class="ajustes">${grupo(X().idioma, 'idioma', Object.entries(IDIOMAS), S.idioma)}${grupo(X().letra, 'letra', [[1, X().grande], [1.18, X().masGrande]], S.letra)}${grupo(X().sonido, 'sonido', [[true, X().si], [false, X().no]], S.sonido)}${grupo(X().dinero, 'moneda', Object.entries(MONEDAS).map(([k, m]) => [k, m.nombre]), S.moneda)}
-    ${tel.nativo ? grupo(X().recordar, 'aviso', [['', X().no], ...[9, 12, 15, 18].map(h => [h, hora(h)])], S.aviso ?? '') : ''}${boton('manteles', X().guardados)}<p class="nota">${X().privacidad}</p><p class="nota">${X().letras}: Atkinson Hyperlegible, Alegreya, Gowun Batang, IBM Plex Sans KR (SIL OFL 1.1).</p></main>`;
+    ${tel.nativo ? grupo(X().recordar, 'aviso', [['', X().no], ...[9, 12, 15, 18].map(h => [h, hora(h)])], S.aviso ?? '') : ''}${boton('manteles', X().guardados)}<p class="nota">${X().privacidad}</p>${boton('privacidad', PRIVACIDAD[S.idioma].titulo)}<p class="nota">${X().letras}: Atkinson Hyperlegible, Alegreya, Gowun Batang, IBM Plex Sans KR (SIL OFL 1.1).</p></main>`;
   },
 };
 
@@ -160,7 +162,7 @@ function pinta(nueva = true) {
   lienzos();
 }
 // La primera vez se ve una cuadra casi terminada y la aguja borda lo que falta.
-const VITRINA = [5, 1, 10, 8, 15, 18, 13];
+const VITRINA = [1, 8, 18];
 function borda(c, m, ancho, lista, dura, k = 0) {
   if (k >= lista.length) { delete c.dataset.anima; return; }
   const cual = lista[k], puestos = m.puestos.map((x, i) => lista.indexOf(i) > k ? null : x), turno = cuadro = -1 - Math.random(); // por hacer: a lápiz
@@ -185,9 +187,9 @@ const ve = p => { pantalla = p; dicho = ''; pinta(); };
 const programa = () => tel.avisar(S.aviso, X().avisoTitulo, X().avisoCuerpo, S.hecho === hoy());
 
 const A = {
-  inicio() { if (S.sesion?.fase === 'orilla' || S.sesion?.fase === 'novela' && S.sesion.corazonada != null) S.sesion = null; ve('inicio'); },
+  inicio() { if (pantalla === 'privacidad') return ve('ajustes'); if (S.sesion?.fase === 'orilla' || S.sesion?.fase === 'novela' && S.sesion.corazonada != null) S.sesion = null; ve('inicio'); },
   empezar() { abre('hoy', tresDeHoy(S.dias)); ve('juego'); }, seguir() { ve('juego'); }, otra() { otroExtra(); ve('juego'); },
-  lista() { ve('lista'); }, uno(v) { abre('extra', [v]); ve('juego'); }, ajustes() { ve('ajustes'); }, manteles() { ve('manteles'); },
+  lista() { ve('lista'); }, uno(v) { abre('extra', [v]); ve('juego'); }, ajustes() { ve('ajustes'); }, privacidad() { ve('privacidad'); }, manteles() { ve('manteles'); },
   proximo() { S.sesion.k++; pon(); ve('juego'); },
   fase() { toca(S.sesion.juego, 'fase'); dicho = ''; pinta(); },
   quitar() { toca(S.sesion.juego, 'quitar'); dicho = ''; pinta(false); },
@@ -218,7 +220,7 @@ app.addEventListener('click', ev => {
   const b = ev.target.closest('[data-a]'); if (!b || b.getAttribute('aria-disabled') || performance.now() < listoDesde) return;
   if (b.dataset.a !== 'oir') tel.callar(); A[b.dataset.a](b.dataset.v); guarda();
 });
-tel.atras(() => pantalla === 'inicio' ? tel.cerrar() : pantalla === 'manteles' ? ve('ajustes') : (A.inicio(), guarda()));
+tel.atras(() => pantalla === 'inicio' ? tel.cerrar() : /manteles|privacidad/.test(pantalla) ? ve('ajustes') : (A.inicio(), guarda()));
 let ancho = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - ancho) > 8 || pantalla === 'inicio') { ancho = innerWidth; if (S) lienzos(); } });
 document.addEventListener('visibilitychange', () => { if (!S) return; if (document.hidden) { tel.callar(); guarda(); } else if (pantalla === 'inicio') pinta(); });
 

@@ -102,7 +102,6 @@ Quien mucho se despide|pocas ganas tiene de irse
 Unos nacen con estrella|y otros nacen estrellados
 Agua pasada|no mueve molino
 La esperanza|es lo último que se pierde
-El muerto al hoyo|y el vivo al bollo
 A falta de pan|buenas son tortillas
 Caras vemos|corazones no sabemos
 El que nada debe|nada teme
@@ -132,12 +131,10 @@ Más vale paso que dure|y no trote que canse
 Nadie sabe lo que tiene|hasta que lo ve perdido
 No hay mal|que por bien no venga
 No hay rosas|sin espinas
-No se ganó Zamora|en una hora
 Primero es la obligación|y luego la devoción
 Recordar|es volver a vivir
 Santo que no es visto|no es adorado
 Tanto peca el que mata la vaca|como el que le amarra la pata
-Tropezando|se aprende a caminar
 Una mano|lava la otra
 Vale más una imagen|que mil palabras
 Ver|para creer
@@ -145,6 +142,11 @@ El sol|sale para todos
 Preguntando|se llega a Roma
 El que se enoja|pierde
 Al buen entendedor|pocas palabras
+A cada coche|le llega su sábado
+El que con niños se acuesta|mojado amanece
+Donde comen dos|comen tres
+El que quiere celeste|que le cueste
+El que tiene más galillo|traga más pinol
 `),
 en: lista(`
 The early bird|catches the worm
@@ -159,7 +161,6 @@ The apple doesn't fall|far from the tree
 You can't teach an old dog|new tricks
 Birds of a feather|flock together
 A watched pot|never boils
-An apple a day|keeps the doctor away
 Don't put all your eggs|in one basket
 The grass is always greener|on the other side
 Absence makes|the heart grow fonder
@@ -182,7 +183,6 @@ Home is|where the heart is
 Honesty|is the best policy
 If it ain't broke|don't fix it
 It takes two|to tango
-Laughter|is the best medicine
 Let sleeping dogs|lie
 Look|before you leap
 Many hands|make light work
@@ -214,7 +214,6 @@ Beggars can't|be choosers
 Great minds|think alike
 Better safe|than sorry
 Time and tide|wait for no man
-An ounce of prevention|is worth a pound of cure
 The squeaky wheel|gets the grease
 You can't have your cake|and eat it too
 Cleanliness|is next to godliness
@@ -238,8 +237,6 @@ All work and no play|makes Jack a dull boy
 April showers|bring May flowers
 Ask me no questions|and I'll tell you no lies
 Bad news|travels fast
-Barking up|the wrong tree
-Boys|will be boys
 Charity|begins at home
 Cross that bridge|when you come to it
 Don't make a mountain|out of a molehill
@@ -367,7 +364,7 @@ ko: lista(`
 가까운 이웃이|먼 친척보다 낫다
 아는 길도|물어 가라
 가는 날이|장날
-간에 가 붙고|쓸개에 가 붙는다
+간에 붙었다|쓸개에 붙었다 한다
 개똥도 약에 쓰려면|없다
 개천에서|용 난다
 계란으로|바위 치기

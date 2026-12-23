@@ -8,8 +8,8 @@ Mandar una carta|Escribir la carta|Meterla en el sobre|Cerrar el sobre|Llevarla 
 Lavar la ropa|Juntar la ropa sucia|Enjabonarla|Enjuagarla|Tenderla al sol|Doblarla
 Hacer tortillas|Moler el maíz cocido|Hacer una bolita de masa|Aplanar la masa|Ponerla en el comal|Guardarla en la servilleta
 Pegar un botón|Escoger el hilo|Enhebrar la aguja|Coser el botón|Hacer el nudo|Cortar el hilo
-Viajar en bus|Ir a la parada|Subir al bus|Buscar asiento|Avisar la bajada|Bajar del bus
-Huevo cocido|Poner el agua al fuego|Cocer el huevo|Sacarlo del agua|Quitarle la cáscara|Echarle sal
+Viajar en bus|Ir a la parada|Subir al bus|Buscar asiento|Pedir la bajada|Bajar del bus
+Huevo duro|Poner el agua al fuego|Cocer el huevo|Sacarlo del agua|Quitarle la cáscara|Echarle sal
 Una visita|Tocan a la puerta|Abrir la puerta|Saludar|Ofrecer café|Despedirse
 Día de mercado|Hacer la lista|Salir de la casa|Escoger la fruta|Pagar|Guardar las compras en casa
 Un pastel|Batir la masa|Echarla en el molde|Hornearla|Dejar enfriar el pastel|Partirlo
@@ -24,7 +24,7 @@ Una llamada|Buscar el número|Marcarlo|Oír que timbra|Decir «¿aló?»|Colgar
 Cumpleaños|Encender las velas|Cantar|Soplar las velas|Partir el pastel
 Regar las plantas|Llenar la regadera|Echar agua a las macetas|Guardar la regadera vacía|Ver salir la flor
 Ir a misa|Oír las campanas|Entrar a la iglesia|Sentarse en la banca|Salir a saludar a los vecinos
-Frijoles|Escoger los frijoles|Lavarlos|Ponerlos en la olla|Cocerlos|Servirlos en el plato
+Frijoles|Limpiar los frijoles|Lavarlos|Ponerlos en la olla|Cocerlos|Servirlos en el plato
 Chocolate caliente|Calentar la leche|Echar el chocolate|Batirlo|Servirlo|Tomarlo a sorbos
 Cambiar un foco|Apagar la luz|Subirse al banco|Quitar el foco viejo|Poner el foco nuevo|Encender la luz
 Poner la mesa|Limpiar la mesa|Extender el mantel|Poner los platos|Servir la comida|Sentarse a comer
@@ -34,7 +34,7 @@ Bañar al perro|Llenar la tina|Mojar al perro|Enjabonarlo|Enjuagarlo|Secarlo con
 Pintar la pared|Lijar la pared|Abrir el bote de pintura|Mojar la brocha|Pintar|Dejar secar
 Huevos de la gallina|Entrar al gallinero|Juntar los huevos|Llevarlos a la cocina|Quebrarlos en la sartén|Comerlos
 Una siesta|Cerrar la cortina|Acostarse|Quedarse dormido|Despertar|Estirarse
-Planchar una camisa|Enchufar la plancha|Esperar a que caliente|Planchar la camisa|Colgarla en el armario
+Planchar una camisa|Conectar la plancha|Esperar a que caliente|Planchar la camisa|Colgarla en el ropero
 Hacer la maleta|Bajar la maleta|Abrirla|Meter la ropa|Cerrarla|Salir de viaje
 Un día de campo|Preparar la canasta|Caminar al río|Tender la manta|Comer|Recoger todo
 Ponerse los zapatos|Ponerse los calcetines|Meter el pie en el zapato|Amarrar las cintas|Salir a caminar
@@ -86,7 +86,7 @@ Apple pie|Pick the apples|Peel them|Fill the crust|Bake the pie|Cut a slice
 A haircut|Walk into the barbershop|Sit in the chair|Get your hair cut|Look in the mirror|Pay the barber
 `),
 ko: lista(`
-밥 짓기|쌀을 씻는다|솥에 물을 맞춘다|불에 올린다|뜸을 들인다|밥을 푼다
+밥 짓기|쌀을 씻는다|밥물을 맞춘다|불에 올린다|뜸을 들인다|밥을 푼다
 옥수수 농사|밭을 간다|구멍을 판다|씨를 넣는다|흙을 덮는다|옥수수를 딴다
 편지 부치기|편지를 쓴다|봉투에 넣는다|봉투를 붙인다|우체국에 가져간다
 빨래하기|빨랫감을 모은다|비누칠을 한다|물에 헹군다|햇볕에 넌다|개어 놓는다
@@ -115,8 +115,8 @@ ko: lista(`
 설거지|상을 치운다|그릇에 비누칠을 한다|물로 헹군다|마른행주로 닦는다|찬장에 넣는다
 선물하기|선물을 고른다|상자에 넣는다|포장지로 싼다|리본을 묶는다|건네준다
 강아지 목욕|대야에 물을 받는다|강아지를 적신다|비누칠을 한다|물로 헹군다|수건으로 말린다
-벽 칠하기|벽을 사포로 민다|페인트 뚜껑을 연다|붓에 묻힌다|벽을 칠한다|말린다
-달걀 반찬|닭장에 들어간다|달걀을 꺼낸다|부엌으로 가져온다|프라이팬에 깬다|맛있게 먹는다
+벽 칠하기|벽을 사포로 민다|페인트 뚜껑을 연다|붓에 페인트를 묻힌다|벽을 칠한다|말린다
+달걀 반찬|닭장에 들어간다|달걀을 꺼낸다|부엌으로 가져온다|프라이팬에 깨 넣는다|맛있게 먹는다
 낮잠|커튼을 친다|자리에 눕는다|잠이 든다|잠에서 깬다|기지개를 켠다
 다림질|다리미를 꽂는다|뜨거워지기를 기다린다|셔츠를 다린다|옷장에 건다
 여행 가방 싸기|가방을 꺼낸다|가방을 연다|옷을 넣는다|가방을 닫는다|길을 떠난다
