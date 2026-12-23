@@ -94,6 +94,7 @@ export function mensaje(db, c, cual, ahora = Date.now()) {
 export const fechaCorta = t => { const d = new Date(t); return `${d.getDate()}/${d.getMonth() + 1}`; };
 // Los números de Guatemala tienen 8 dígitos.
 export function telefono(s) { let n = String(s || '').replace(/\D/g, ''); if (n.startsWith('00')) n = n.slice(2); if (n.length === 8) return '502' + n; return n.length >= 10 && n.length <= 15 ? n : ''; }
+// Sin número, WhatsApp muestra la lista de contactos y la persona escoge
 export const enlace = (tel, txt) => `https://wa.me/${telefono(tel)}?text=${encodeURIComponent(txt)}`;
 export function leerRespaldo(txt) {
   const d = JSON.parse(txt);

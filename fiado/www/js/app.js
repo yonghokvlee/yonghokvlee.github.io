@@ -183,7 +183,7 @@ const V = {
   msj() {
     const c = cl(P.i); P.txt ??= K.mensaje(db, c, P.cual); const tono = P.cual ?? Math.min(c.avisos || 0, 2);
     return cab(e(c.nombre)) + (typeof tono === 'number' ? `<div class="fich">${[0, 1, 2].map(n => `<button data-a="tono" data-i="${n}" class="${n === tono ? 'si' : ''}">${et('tono' + n)}</button>`).join('')}</div>` : '')
-      + `<textarea class="msj" id="mt" lang="es" aria-label="WhatsApp">${e(P.txt)}</textarea>` + (K.telefono(c.tel) ? '' : `<label class="campo">${et('faltaTel')}<input id="mn" type="tel" inputmode="tel" placeholder="5555 1234" autocomplete="off"></label>`)
+      + `<textarea class="msj" id="mt" lang="es" aria-label="WhatsApp">${e(P.txt)}</textarea>` + (K.telefono(c.tel) ? '' : `<label class="campo">${et('faltaTel')}<input id="mn" type="tel" inputmode="tel" placeholder="${et('eligeW')}" autocomplete="off"></label>`)
       + (db.tienda ? '' : `<label class="campo">${et('faltaTienda')}<input id="mti" autocomplete="off" maxlength="40" placeholder="Tienda Rosita"></label>`) + `<button class="bt v" style="margin-top:12px" data-a="mandar">${IC.wa}${et('abrirW')}</button><p class="sub" style="white-space:normal">${et('nota')}</p>`;
   },
   pasar() {
@@ -258,7 +258,7 @@ const A = {
   anular(i) { abrir({ v: 'anular', m: i }); }, anularSi() { const m = db.movs.find(x => x.id === P.m); m.anulado = Date.now(); guardar(); cerrarTodo(); pintar(); decir(et('deshecho'), [[t('deshacer'), () => { delete m.anulado; guardar(); pintar(); }]], 7000); },
   borrarSi() { const c = cl(P.i); db.clientes = db.clientes.filter(x => x !== c); db.movs = db.movs.filter(m => m.cid !== c.id); guardar(); cerrarTodo(); pintar(); },
   paga(i) { P.paga = i; document.querySelectorAll('[data-a=paga]').forEach(b => b.classList.toggle('si', b.dataset.i === i)); },
-  mandar() { const c = cl(P.i), P0 = P.cual; if ($('#mn')) { if (!K.telefono($('#mn').value)) return $('#mn').focus(); c.tel = $('#mn').value.trim(); } if ($('#mti')?.value.trim()) db.tienda = $('#mti').value.trim(); const txt = $('#mt').value; if (P.cual === undefined || typeof P.cual === 'number') { c.aviso = Date.now(); c.avisos = (c.avisos || 0) + 1; if (c.promesa && c.promesa <= Date.now()) delete c.promesa; } guardar(); const u = K.enlace(c.tel, txt); cerrarTodo(); pintar(); window.open(u, '_blank'); if (typeof P0 !== 'string') { const s = K.tocaHoy(db)[0]; if (s) decir('', [[t('seguir', { n: s.c.nombre }), () => abrir({ v: 'msj', i: s.c.id })]], 60000); else decir(et('yaTodos')); } },
+  mandar() { const c = cl(P.i), P0 = P.cual; const nt = $('#mn')?.value.trim(); if (nt) { if (!K.telefono(nt)) return $('#mn').focus(); c.tel = nt; } if ($('#mti')?.value.trim()) db.tienda = $('#mti').value.trim(); const txt = $('#mt').value; if (P.cual === undefined || typeof P.cual === 'number') { c.aviso = Date.now(); c.avisos = (c.avisos || 0) + 1; if (c.promesa && c.promesa <= Date.now()) delete c.promesa; } guardar(); const u = K.enlace(c.tel, txt); cerrarTodo(); pintar(); window.open(u, '_blank'); if (typeof P0 !== 'string') { const s = K.tocaHoy(db)[0]; if (s) decir('', [[t('seguir', { n: s.c.nombre }), () => abrir({ v: 'msj', i: s.c.id })]], 60000); else decir(et('yaTodos')); } },
   cierre() { AD.preparar(db); abrir({ v: 'cierre' }); },
   // Pausa natural: el día ya se cerró y no hay nada a medias. Solo aquí puede salir un anuncio de pantalla completa.
   async cierreSi() { const primera = db.avisos === undefined; K.cerrar(db); guardar(); cerrarTodo(); pintar(); if (primera) await pedirAvisos(true); if (await AD.pausa(db)) guardar(); },

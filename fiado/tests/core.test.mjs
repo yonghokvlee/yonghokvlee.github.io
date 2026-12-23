@@ -42,6 +42,7 @@ test('ya avisado no se repite', () => { const d = db(); d.clientes[0].aviso = t(
 test('fin de febrero', () => assert.equal(new Date(K.pagos('quincena', t(2027, 1, 20)).sigue).getDate(), 28));
 test('pago cubre lo más viejo', () => { const d = db(); d.movs.push({ id: '2', cid: 'a', tipo: 'fio', c: 1000, t: t(2026, 11, 9) }, { id: '3', cid: 'a', tipo: 'pago', c: 4500, t: t(2026, 11, 10) }); assert.equal(K.debeDesde(d, 'a'), t(2026, 11, 9)); assert.equal(K.saldo(d, 'a'), 1000); });
 test('promesa manda sobre la quincena', () => { const d = db(); d.clientes[0].promesa = K.hoy0(new Date(2026, 11, 17)); assert.equal(K.tocaHoy(d, t(2026, 11, 15)).length, 0); assert.equal(K.tocaHoy(d, t(2026, 11, 17))[0].por, 'promesa'); });
+test('sin número, WhatsApp deja escoger el contacto', () => assert.equal(K.enlace('', 'Hola Q5'), 'https://wa.me/?text=Hola%20Q5'));
 test('teléfono', () => assert.deepEqual([K.telefono('5555-1234'), K.telefono('+502 5555 1234'), K.telefono('123')], ['50255551234', '50255551234', '']));
 test('mensajes', () => { const d = db(); for (const n of [0, 1, 2, 'recibo', 'cuenta']) assert.match(K.mensaje(d, d.clientes[0], n), /Tienda Rosita/); assert.match(K.mensaje(d, d.clientes[0], 0), /Q45/); });
 test('respaldo ida y vuelta, y basura rechazada', () => { const d = db(); assert.deepEqual(K.leerRespaldo(JSON.stringify(d)).movs, d.movs); assert.throws(() => K.leerRespaldo('{"v":1}')); assert.throws(() => K.leerRespaldo('hola')); });
