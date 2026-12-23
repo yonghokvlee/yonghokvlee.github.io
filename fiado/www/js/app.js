@@ -6,6 +6,7 @@ import { t as tr, IDIOMAS } from './i18n.js';
 // En el teléfono, conecta con las piezas nativas (voz, cámara, guardado, anuncios)
 if (window.Capacitor?.isNativePlatform?.() && window.capacitorExports) for (const n of ['Preferences', 'App', 'SpeechRecognition', 'Camera', 'TextRecognition', 'Filesystem', 'Share', 'LocalNotifications', 'AdMob']) window.capacitorExports.registerPlugin(n);
 const N = () => window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null;
+const VOZ = { es: 'es-GT', en: 'en-US', ko: 'ko-KR' };
 const CLAVE = 'apuntemelo';
 let db, filtro = '', P = null, oyendo = false, topeLista = 60;
 const $ = s => document.querySelector(s);
@@ -79,7 +80,7 @@ function aviso() {
 function lista(S, ult) {
   const caja = $('#lista'); let L = [...db.clientes];
   if (filtro.trim()) {
-    const r = entender(filtro, db.clientes), k = norm(filtro).split(' ')[0];
+    const r = entender(filtro, db.clientes, db.idioma), k = norm(filtro).split(' ')[0];
     const ids = new Set([r.cliente, ...r.opciones].filter(Boolean).map(c => c.id));
     L = L.filter(c => ids.has(c.id) || norm(c.nombre).split(' ').some(w => w.startsWith(k)) && (norm(filtro).split(' ').length === 1 || norm(c.nombre).includes(norm(filtro).split(' ').slice(0, 2).join(' '))));
   }
@@ -91,21 +92,21 @@ function lista(S, ult) {
 const idiomas = () => Object.entries(IDIOMAS).map(([k, v]) => `<button type="button" class="${k === db.idioma ? 'si' : ''}" data-a="idioma" data-i="${k}">${v}</button>`).join('');
 
 // ---------- apuntar ----------
-function enviar() { const q = filtro.trim(); if (!q) return; $('#q').blur(); confirmar({ ...entender(q, db.clientes), texto: q }); }
+function enviar() { const q = filtro.trim(); if (!q) return; $('#q').blur(); confirmar({ ...entender(q, db.clientes, db.idioma), texto: q }); }
 async function hablar() {
   if (filtro.trim()) return enviar();
   if (oyendo) return;
   const n = N()?.SpeechRecognition;
-  const fin = v => { oyendo = false; pintar(); if (v?.length) confirmar(mejor(v, db.clientes)); else decir(t('noOi')); };
+  const fin = v => { oyendo = false; pintar(); if (v?.length) confirmar(mejor(v, db.clientes, db.idioma)); else decir(t('noOi')); };
   try {
     if (n) {
       if (!(await n.available()).available) throw 0;
       let p = await n.checkPermissions(); if (p.speechRecognition !== 'granted') p = await n.requestPermissions(); if (p.speechRecognition !== 'granted') throw 0;
-      const r = await n.start({ language: 'es-GT', maxResults: 4, popup: true, partialResults: false, prompt: t('ejemplo') }).catch(() => ({ matches: [] }));
+      const r = await n.start({ language: VOZ[db.idioma], maxResults: 4, popup: true, partialResults: false, prompt: t('ejemplo') }).catch(() => ({ matches: [] }));
       return fin(r.matches);
     }
     const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) throw 0;
-    const r = new R(); r.lang = 'es-GT'; r.maxAlternatives = 4; let ya = false;
+    const r = new R(); r.lang = VOZ[db.idioma]; r.maxAlternatives = 4; let ya = false;
     r.onresult = ev => { ya = true; fin([...ev.results[0]].map(a => a.transcript)); };
     r.onerror = ev => { if (ya) return; ya = true; if (ev.error === 'no-speech' || ev.error === 'aborted') fin([]); else sinVoz(); };
     r.onend = () => { if (!ya) { ya = true; fin([]); } };

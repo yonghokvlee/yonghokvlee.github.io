@@ -5,12 +5,12 @@
 :root{--verde:#0B5D3B;--verde2:#0A7A4B;--mango:#FFC21A;--rojo:#C62418;--tinta:#17231D;--gris:#55635B;--raya:#C9DDED;--fondo:#F1F6F3;--alto:76px;--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--fondo);color:var(--tinta);font:400 17px/1.35 Texto,system-ui,"Noto Sans KR",sans-serif}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:400 17px/1.35 Texto,system-ui,sans-serif}
 button,input,textarea,select{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #1B6FD0;outline-offset:2px}
 #app{max-width:520px;margin:auto;padding-bottom:calc(var(--alto) + var(--sab) + 24px)}
-.rot{font-family:Rotulo,Texto,"Noto Sans KR",sans-serif;font-weight:400}
+.rot{font-family:Rotulo,Texto,sans-serif;font-weight:400}
 header{background:var(--verde);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 30px;position:relative}
 .toldo{position:absolute;left:0;right:0;bottom:-9px;height:20px;background:repeating-linear-gradient(90deg,var(--mango) 0 26px,var(--rojo) 26px 52px);-webkit-mask:radial-gradient(circle at 13px 7px,#000 13px,transparent 13.500px) 0 0/26px 20px repeat-x;mask:radial-gradient(circle at 13px 7px,#000 13px,transparent 13.500px) 0 0/26px 20px repeat-x}
 .cab{display:flex;align-items:center;gap:4px}.cab>span{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

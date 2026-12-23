@@ -1,5 +1,6 @@
 // Convierte lo que dice o escribe el tendero en un apunte.
 // "Doña Marta, dos aguas, quince quetzales" -> {tipo:'fio', nombre:'Doña Marta', concepto:'dos aguas', centavos:1500}
+import { esIngles, deIngles, esCoreano, deCoreano } from './idiomas.js';
 const UNI = { cero: 0, un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veintiun: 21, veintiuno: 21, veintiuna: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29 };
 const DEC = { treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90 };
 const CEN = { cien: 100, ciento: 100, doscientos: 200, trescientos: 300, cuatrocientos: 400, quinientos: 500, seiscientos: 600, setecientos: 700, ochocientos: 800, novecientos: 900 };
@@ -16,8 +17,8 @@ const PRODUCTO = new Set(('pan panes agua aguas gaseosa gaseosas coca cocas coca
 const APELLIDO = new Set('lopez garcia perez hernandez morales mendez cux tzoc chavez ramirez castillo aju xicay barrios leon coc choc juarez cifuentes sical gonzalez rodriguez martinez vasquez velasquez gomez diaz reyes cruz flores estrada ruiz ortiz alvarez castro ramos aguilar mejia ajanel tzul batz ixcoy caal chub pop tot xol tum tzunun chuc cumez guzman santos soto rivera orellana monterroso arriola marroquin montenegro pineda salazar solares lemus franco guerra contreras escobar figueroa fuentes gutierrez herrera jimenez lima maldonado mazariegos medina molina monzon najera ochoa oliva ordoñez pacheco paz portillo quiñonez recinos rosales salguero samayoa sandoval sosa toledo torres trujillo valdez vargas vega villatoro yac yos zepeda zamora quiej quino sacalxot sis tuy toj tujab ical ixchop camey canel calel calderon cabrera carrera cano chacon corado cordon dubon duarte enriquez espinoza funes galindo godinez granados ixcot jerez linares lux macario miranda muñoz nij osorio palencia patzan peralta poou raxon rosas rojas simon son suarez sul tecun tiu valenzuela veliz vicente yoc zapeta'.split(' '));
 const ARTICULO = new Set(['un', 'una', 'unos', 'unas', 'lo']);
 
-const quitar = s => s.toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0001/g, 'ñ');
-export const norm = s => quitar(s).replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const quitar = s => s.toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0001/g, 'ñ').normalize('NFC');
+export const norm = s => quitar(s).replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
 
 function partir(texto) {
   const t = texto
@@ -107,7 +108,9 @@ function elegir(G, T) {
 const suenaIgual = (a, b) => norm(a).split(' ').map(suena).join(' ') === norm(b).split(' ').map(suena).join(' ');
 const igual = (a, b) => { const x = norm(a).split(' '), y = norm(b).split(' '); return x.length === y.length && x.every((w, i) => parecida(w, y[i])); };
 
-export function entender(texto, clientes = []) {
+export function entender(texto, clientes = [], idioma = 'es') {
+  if (esCoreano(texto)) return deCoreano(texto, clientes, norm);
+  if (idioma === 'en' && esIngles(texto)) texto = deIngles(texto);
   let T = partir(texto).map((t, i) => ({ ...t, i }));
   // "abona 30 y queda debiendo 15": lo que queda no es el pago
   const q = T.findIndex((t, i) => (['queda', 'quedan', 'resta', 'restan'].includes(t.k) || (t.k === 'quedo' && ['debiendo', 'a'].includes(T[i + 1]?.k))) && i > 2 && T.slice(0, i).some(x => PAGO.has(x.k)));
@@ -194,9 +197,9 @@ function posibles(K, clientes) {
 }
 
 // El reconocedor da varias versiones; se queda con la que mejor se entiende.
-export function mejor(versiones, clientes) {
+export function mejor(versiones, clientes, idioma) {
   let b = null, bp = -1;
-  versiones.forEach((v, i) => { const r = entender(v, clientes); const p = (r.cliente ? 3 : r.opciones.length ? 2 : r.nombre ? 1 : 0) + (r.centavos || r.todo ? 3 : 0) - (r.duda ? 2 : 0) - i * 0.1; if (p > bp) { bp = p; b = { ...r, texto: v }; } });
+  versiones.forEach((v, i) => { const r = entender(v, clientes, idioma); const p = (r.cliente ? 3 : r.opciones.length ? 2 : r.nombre ? 1 : 0) + (r.centavos || r.todo ? 3 : 0) - (r.duda ? 2 : 0) - i * 0.1; if (p > bp) { bp = p; b = { ...r, texto: v }; } });
   return b;
 }
 
