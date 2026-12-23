@@ -6,7 +6,7 @@ const DEC = { treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70
 const CEN = { cien: 100, ciento: 100, doscientos: 200, trescientos: 300, cuatrocientos: 400, quinientos: 500, seiscientos: 600, setecientos: 700, ochocientos: 800, novecientos: 900 };
 const MONEDA = new Set(['quetzal', 'quetzales', 'quetzalitos', 'q', 'varas', 'pesos', 'gtq']);
 const CENTAVO = new Set(['centavo', 'centavos', 'len', 'lenes']);
-const PAGO = new Set(['pago', 'pagó', 'abono', 'abonó', 'abona', 'paga', 'pagaron', 'cancelo', 'canceló', 'dio', 'trajo', 'pagando', 'abonando', 'pagar', 'abonar', 'cancelar', 'cancelando', 'pagado', 'abonado', 'pego', 'abon', 'abno', 'dejo', 'dejar', 'recibi', 'deposito', 'transfirio', 'dejando', 'dejandome', 'pagandome']);
+const PAGO = new Set(['pago', 'pagó', 'abono', 'abonó', 'abona', 'paga', 'pagaron', 'cancelo', 'canceló', 'dio', 'trajo', 'pagando', 'abonando', 'pagar', 'abonar', 'cancelar', 'cancelando', 'pagado', 'abonado', 'pego', 'abon', 'abno', 'dejo', 'dejar', 'recibi', 'deposito', 'transfirio', 'dejando', 'dejandome', 'pagandome', 'entrego', 'devolvio']);
 const FIO = new Set(['fio', 'fie', 'fiele', 'fiado', 'fiar', 'apunte', 'apuntale', 'apuntele', 'apuntame', 'apunta', 'anote', 'anotale', 'anotele', 'anota', 'debe', 'llevo', 'lleva', 'agregue', 'agregale', 'agreguele', 'sacó', 'saco', 'pidio', 'quiere', 'deben', 'compro', 'pide', 'llevando', 'llevar', 'agarro', 'ponga', 'pongale', 'ponle', 'pon', 'poneme', 'cobrele', 'cargue', 'carguele', 'sumele', 'fiame', 'fieme']);
 const TODO = new Set(['todo', 'toda', 'completo']);
 const TITULO = new Set(['don', 'doña', 'seño', 'sr', 'sra', 'señora', 'señor', 'nia', 'niña', 'tia', 'tio', 'la', 'el', 'compadre', 'comadre', 'dona', 'seno', 'profe', 'maestro', 'doctor', 'doctora', 'hermano', 'hermana', 'canche']);
@@ -126,6 +126,8 @@ export function entender(texto, clientes = [], idioma = 'es') {
   const q = T.findIndex((t, i) => (['queda', 'quedan', 'resta', 'restan'].includes(t.k) || (t.k === 'quedo' && ['debiendo', 'a'].includes(T[i + 1]?.k))) && i > 2 && T.slice(0, i).some(x => PAGO.has(x.k)));
   if (q > 0) T = T.slice(0, q);
   // Una letra mal oída: "total cuetro cincuenta" es 4.50, no 50; "vino a pagr 20" es pago. Se corrige, pero la persona lo revisa.
+  // "mandó cincuenta" es pago; "mandó a traer pan" no. "a cuatro la libra" es por cada una.
+  T.forEach((t, i) => { if (['mando', 'envio'].includes(t.k) && (numero(T, i + 1) || (T[i + 1]?.k === 'q' && numero(T, i + 2)))) t.k = 'pago'; if (['la', 'el'].includes(t.k) && MEDIDA.has(T[i + 1]?.k) && (T[i - 1]?.num || MONEDA.has(T[i - 1]?.k) || T[i - 1]?.k in UNI) && T.slice(0, i).some(x => x.k === 'a')) t.k = 'cada'; });
   let oido = false; const deCliente = new Set(clientes.flatMap(c => norm(c.nombre).split(' ')));
   const casi = (k, L) => { const c = L.filter(w => Math.abs(w.length - k.length) < 2 && lev(w, k) === 1); return c.length === 1 ? c[0] : ''; };
   const soloMonto = R => { const m = montos(R); return m.length === 1 && m[0].ini === 0 && m[0].fin === R.length; };

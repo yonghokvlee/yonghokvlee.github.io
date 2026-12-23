@@ -192,5 +192,36 @@ en|Mary 3 beers 36 and paid 30|Mary|600|fio
 en|Mary bread 12 but only gave me 10|Mary|200|fio
 en|Mary of the 50 paid 20|Mary|2000|pago
 ko|마리아 콜라 21케찰인데 20케찰 냄|마리아|100|fio
-ko|마리아 외상 45케찰 중에 20케찰 냄|마리아|2000|pago`]];
+ko|마리아 외상 45케찰 중에 20케찰 냄|마리아|2000|pago`],
+[['Doña Tere','Don Rigo','Seño Paola','Wilmer','Los Pérez','La Güera','Ingrid','루이스','파트리샤','강 이사','Brenda','Mr. Lee','Oscar'], `es|Doña Tere un atado de leña quince quetzales|Doña Tere|1500|fio
+es|Don Rigo se llevó dos cubetazos de cerveza ciento veinte|Don Rigo|12000|fio
+es|apunte a Seño Paola una maizena y dos jabones, veintitrés|Seño Paola|2300|fio
+es|Wilmer me entregó cuarenta quetzales|Wilmer|4000|pago
+es|Los Pérez cinco libras de papa a cuatro quetzales la libra|Los Pérez|2000|fio
+es|La Güera una bolsa de churritos 3.50|La Güera|350|fio
+es|Ingrid mandó cincuenta con su hija|Ingrid|5000|pago
+es|Don Rigo quiere fiado un galón de agua, doce|Don Rigo|1200|fio
+es|Doña Tere pagó la mitad, treinta y cinco|Doña Tere|3500|pago
+es|Wilmer una gaseosa de tres litros veinticuatro|Wilmer|2400|fio
+es|Ingrid tamales 20 y ponche 10|Ingrid|3000|fio
+es|Seño Paola ya no debe nada, pagó todo|Seño Paola|0|pago
+es|Los Pérez un quintal de maíz doscientos diez|Los Pérez|21000|fio
+es|La Güera quedó debiendo seis de unas curitas|La Güera|600|fio
+ko|루이스 달걀 한 판 38케찰|루이스|3800|fio
+ko|파트리샤가 60케찰 보냈어|파트리샤|6000|pago
+ko|강 이사 담배 한 갑 외상 28|강 이사|2800|fio
+ko|루이스 타말 네 개 20케찰하고 음료 10케찰|루이스|3000|fio
+ko|파트리샤 남은 외상 전부 냈습니다|파트리샤|0|pago
+ko|강이사님 맥주 한 박스 백팔십 케찰|강 이사|18000|fio
+ko|루이스 장작 15케찰어치|루이스|1500|fio
+ko|파트리샤 절반 35케찰 갚음|파트리샤|3500|pago
+en|Brenda firewood fifteen|Brenda|1500|fio
+en|Mr. Lee a case of beer one hundred eighty|Mr. Lee|18000|fio
+en|Oscar came in and gave 40|Oscar|4000|pago
+en|Brenda five pounds of potatoes at 4 each|Brenda|2000|fio
+en|Oscar tamales 20 and punch 10|Oscar|3000|fio
+en|Mr. Lee doesn't owe anything, paid it all|Mr. Lee|0|pago
+en|Brenda took a gallon of water, twelve|Brenda|1200|fio
+en|Oscar gave back 35, half of it|Oscar|3500|pago
+es|Ingrid mandó a traer pan 5|Ingrid|500|fio`]];
 for (const [N, F] of L) { const C = N.map((nombre, i) => ({ id: '' + i, nombre })); for (const l of F.split('\n')) { const [i, t, n, c, tipo] = l.split('|'); test(t, () => { const r = entender(t, C, i); assert.deepEqual([r.cliente?.nombre, r.tipo, +c ? r.centavos : r.todo], [n, tipo, +c || true]); }); } }
