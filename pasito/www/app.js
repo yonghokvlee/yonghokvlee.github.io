@@ -1,7 +1,7 @@
 import * as E from "./engine.js";
 import { mk, LANGS, AREA_NAMES, MAT, TIPS, CENTERS, PROOF, KEYS } from "./i18n.js";
 
-import { lienzo, retazos } from "./tejido.js";
+import { lienzo, retazos, portada } from "./tejido.js";
 import { ico, TARJETAS } from "./iconos.js";
 import { puedeAnuncio, preparar, mostrar } from "./ads.js";
 import { VAC_SRC, BROTE, vacPlan, ageMonths } from "./vacunas.js";
@@ -43,7 +43,7 @@ const head = (title, back) => `<div class="top">${back ? b(back, "← " + t("bac
 
 const V = {
   try() {
-    return `<div class="top"><b>Pasito</b>${langs()}</div>${lienzo("pasito", "len")}<div class="stack"><h1>${t("hello_h")}</h1><p>${t("hello_t")}</p>${b("flow", t("hello_go"), "go")}${b("demo", t("demo_go"), "txt")}<p class="mid sm">${t("hello_doc")}</p></div>`;
+    return `<div class="tapa"><div class="top"><b>Pasito</b>${langs()}</div>${portada()}</div><div class="stack"><h1>${t("hello_h")}</h1><p>${t("hello_t")}</p>${b("flow", t("hello_go"), "go")}${b("demo", t("demo_go"), "txt")}<p class="mid sm">${t("hello_doc")}</p></div>`;
   },
   demo() {
     return `${head("", "tab:try")}<div class="stack"><h1>${t("try_h")}</h1>

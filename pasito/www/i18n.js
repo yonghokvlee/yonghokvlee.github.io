@@ -1,7 +1,7 @@
 export const LANGS = ["es", "en", "ko"];
 const T = {
-  hello_h: ["Cinco minutos al día para jugar y aprender con su hijo", "Five minutes a day to play and learn with your child", "하루 5분, 아이와 놀면서 배우기"],
-  hello_t: ["Con lo que ya hay en su casa. Gratis y sin internet.", "With what you already have at home. Free and offline.", "집에 있는 물건이면 됩니다. 무료이고 인터넷도 필요 없습니다."],
+  hello_h: ["Juegos de 5 minutos para niños que aprenden a su ritmo", "5-minute games for children who learn at their own pace", "자기 속도로 크는 아이와 하루 5분 놀이"],
+  hello_t: ["Con lo que ya hay en casa. Gratis y sin internet.", "With what you have at home. Free and offline.", "집에 있는 물건으로. 무료, 인터넷 없이."],
   hello_go: ["Empezar", "Start", "시작하기"], demo_go: ["Probar primero 1 minuto", "Try it first for 1 minute", "먼저 1분만 해 보기"],
   hello_doc: ["No reemplaza al médico.", "It does not replace a doctor.", "의사 진료를 대신하지 않습니다."],
   streak: ["{n} días seguidos", "{n} days in a row", "{n}일째 이어 가는 중"],

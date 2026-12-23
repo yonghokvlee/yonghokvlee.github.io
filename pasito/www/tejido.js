@@ -36,3 +36,12 @@ export function retazos(l) {
     return t + `<rect width="${N}" height="${N}" fill="${g}"/>` + puntos(N, N, 0, { 1: a, 2: b }, (x, y) => c.en(x - x0, y - y0) ? 1 : (x === 0 || y === 0 || x === N - 1 || y === N - 1) && (x + y) % 2 === 0 ? 2 : 0) + "</g>";
   }).join("")}</svg>`;
 }
+// La portada: una mamá y su hijo se pasan una pelota de calcetín. Dibujo propio, punto por punto.
+const MAMA = ["....2222222....", "...222222222...", "...221111122...", "...211111112...", "...212111212...", "...211111112...", "...210111012...", "...221000122...", "..22.11111.22..", "..2.1111111.2..", "..211121211122.", ".1111212121111.", ".1111121211111.", "11.112121211.11", "11.111212111.11", "...111111111...", "...222222222...", "...121212121...", "..22222222222..", "..12121212121..", "..22222222222..", ".2222222222222.", ".1212121212121.", ".2222222222222.", "....11...11....", "....11...11....", "...222...222..."];
+const NENE = ["....222....", "..2222222..", "..2111112..", "..1211121..", "1.1011101.1", "11.10001.11", ".1..111..1.", "..1111111..", "...12121...", "...11111...", "...22222...", "...22222...", "...22.22...", "...11.11...", "..222.222.."];
+const BOLA = [".111.", "11211", "12121", "11211", ".111."];
+export function portada() {
+  const W = 64, H = 46, piso = 41, hilos = { 1: ALGODON, 2: ANIL }, pinta = (m, x, y) => `<g transform="translate(${x} ${y})">${puntos(m[0].length, m.length, 0, hilos, (i, j) => +m[j][i] || 0)}</g>`;
+  return `<svg class="portada" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="${W}" height="${H}" fill="${GRANA}"/>${puntos(W, 4, piso + 1, hilos, (x, y) => y === 0 ? 1 : Math.abs(mod(x, 4) - 2) === y - 1 ? 1 : y === 1 && mod(x, 4) === 0 ? 2 : 0)}
+    ${pinta(MAMA, 12, piso - 27)}<g class="salta">${pinta(NENE, 41, piso - 15)}</g><g class="bx"><g class="by">${pinta(BOLA, 28, piso - 5)}</g></g></svg>`;
+}

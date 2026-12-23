@@ -34,6 +34,9 @@ dialog h2{font-size:26px;margin-bottom:10px}dialog p{margin-bottom:22px}dialog .
 .bar{height:3px;background:var(--raya);margin-bottom:32px}.bar i{display:block;height:100%;background:var(--grana)}
 /* la tela */
 .lienzo{display:block;width:calc(100% + 2*var(--g));margin:0 calc(-1*var(--g)) 26px;height:min(38vh,300px)}
+.tapa{position:relative;height:min(50vh,430px);margin:0 calc(-1*var(--g)) 24px;padding:0 var(--g);background:var(--grana);color:#fff;overflow:hidden}
+.tapa .top{position:relative;z-index:1}.tapa .langs button{color:#fff}.tapa .langs [aria-pressed=true]{color:#fff;text-decoration-color:#fff}
+.portada{position:absolute;inset:0;width:100%;height:100%}
 .weave svg{display:block;width:100%}
 .i{width:28px;height:28px;flex:none}.big .i{width:72px;height:72px;color:var(--grana)}
 /* opciones: líneas, no cajas */
@@ -73,5 +76,10 @@ input{width:100%;min-height:54px;border:0;border-bottom:1.5px solid var(--anil);
 ul.l{padding-left:20px}ul.l li+li{margin-top:8px}ul.l li::marker{color:var(--grana)}
 a{color:var(--anil)}.tel{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .still .pop,.still .weave{animation:none!important}
-@media (prefers-reduced-motion:no-preference){.entra main{animation:entra .22s ease-out}@keyframes entra{from{opacity:.3;transform:translateY(8px)}}.grow .weave{animation:tejer 1s ease-out both}@keyframes tejer{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}
-@media (max-height:700px){.lienzo{height:24vh;margin-bottom:18px}h1{font-size:30px}.hero .why{margin-bottom:18px}}
+@media (prefers-reduced-motion:no-preference){
+/* la pelota va y viene; el niño salta cuando le llega. A saltos de un punto, como el tejido. */
+.bx{animation:ida 1.5s steps(9) infinite alternate}@keyframes ida{from{transform:translateX(0)}to{transform:translateX(9px)}}
+.by{animation:bote .75s steps(6) infinite alternate}@keyframes bote{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.salta{animation:salta 3s steps(1) infinite}@keyframes salta{0%,41%,60%{transform:none}45%,55%{transform:translateY(-2px)}50%{transform:translateY(-3px)}}
+.entra main{animation:entra .22s ease-out}@keyframes entra{from{opacity:.3;transform:translateY(8px)}}.grow .weave{animation:tejer 1s ease-out both}@keyframes tejer{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}
+@media (max-height:700px){.tapa{height:43vh;margin-bottom:18px}.lienzo{height:24vh;margin-bottom:18px}h1{font-size:30px}.hero .why{margin-bottom:18px}}
