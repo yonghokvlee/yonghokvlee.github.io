@@ -108,7 +108,7 @@
       for (let st = 1; st > .06; st /= 2) for (let r = 0; r < 2; r++) for (const [da, dk] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const A = a + da * .004 * st, K = k + dk * .025 * st / W, c = rc(A, K); if (c < best - 1e-6) { best = c; a = A; k = K; } }
     }
     // 비스듬히 찍힌 도장이나 서명은 표의 글자가 아니다
-    if (B.length >= 8) for (let i = B.length - 1; i >= 0; i--) { const b = B[i], e = (a + k * (b.cy - ym0)) / (1 + k * (b.cx - xm) || 1e-6); if (b.w > 2 * b.h && Math.abs(Math.atan(b.s) - Math.atan(e)) > .13) B.splice(i, 1); }
+    if (B.length >= 8) for (let i = B.length - 1; i >= 0; i--) { const b = B[i], e = (a + k * (b.cy - ym0)) / (1 + k * (b.cx - xm) || 1e-6); if (b.w > 2 * b.h && Math.abs(Math.atan(b.s) - Math.atan(e)) > .13) { B.splice(i, 1); const X = b.b.q.map((p) => p[0]), Y = b.b.q.map((p) => p[1]); for (const o of B) if (Math.max(...o.b.q.map((p) => p[0])) > Math.min(...X) && Math.min(...o.b.q.map((p) => p[0])) < Math.max(...X) && o.cy > Math.min(...Y) && o.cy < Math.max(...Y)) o.b = { ...o.b, gap: true }; } } // 도장이 덮은 글자는 확인하게 한다
     const flat = (x, y) => { x -= xm; y -= ym0; const s = (a + k * y) / (1 + k * x || 1e-6); return y - s * x + ym0; };
     for (const b of B) { b.Y = flat(b.cx, b.cy); b.l = [(b.b.q[0][0] + b.b.q[3][0]) / 2, (b.b.q[0][1] + b.b.q[3][1]) / 2]; b.r = [(b.b.q[1][0] + b.b.q[2][0]) / 2, (b.b.q[1][1] + b.b.q[2][1]) / 2]; }
     // 세로줄: 왼쪽 끝이나 오른쪽 끝이 위아래로 가장 잘 맞는 기울기를 찾는다
@@ -143,7 +143,7 @@
 
   // "CantidadDescripción", "ReciboNo."처럼 띄어쓰기가 사라진 제목에 빈칸을 되살린다
   function unstick(b) {
-    const m = /^(.*?\p{Ll}{2})(\p{Lu}(?:\p{Ll}{3}|[oº°]\b).*)$/u.exec(b.text); if (!m || b.chars.length !== b.text.length) return b;
+    const m = /^(.*?\p{Ll}{2})(\p{Lu}(?:\p{Ll}{3}|[oº°]\b).*)$/u.exec(b.text) || /^(\p{Lu}{4,})(\p{Lu}\p{Ll}{3}.*)$/u.exec(b.text); if (!m || b.chars.length !== b.text.length) return b;
     const l = m[1].split(/\s+/).pop(), w = m[2].split(/[\s.:]/)[0]; if (!concept(l) || !(concept(w) || /^N[oº°]$/.test(w))) return b;
     const k = m[1].length, x = (b.chars[k - 1].x + b.chars[k].x) / 2;
     return { ...b, text: m[1] + " " + m[2], chars: [...b.chars.slice(0, k), { ch: " ", p: 1, x }, ...b.chars.slice(k)] };
@@ -159,6 +159,7 @@
   function map(boxes, desc, mem = {}) {
     const cols = desc.columns.filter((c) => c.type !== "formula" && !c.seq), out = { rows: [], header: [], totals: [], loose: [], docDate: null };
     if (!boxes.length) return out;
+    if (!mem.dateOrder && boxes.some((b) => /\b(?:fecha|factura|cantidad|descripci[oó]n|cuenta|recibo)\b/i.test(b.text))) mem = { ...mem, dateOrder: "dmy" }; // 스페인어 서류는 늘 일/월 순서다
     boxes = boxes.map(unstick); const { B, hh } = straighten(boxes); let rows = toRows(B, hh);
     // 1. 제목 줄 찾기
     let hd = null;

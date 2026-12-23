@@ -151,9 +151,11 @@
     // 거꾸로 된 사진: 긴 줄 몇 개를 먼저 읽어 보고, 자신 없으면 뒤집어서도 읽어 비교한다
     const muestra = boxes.filter((b) => forma(b) > 2.5).sort((a, b) => b.score * Math.min(forma(b), 9) - a.score * Math.min(forma(a), 9)).slice(0, 6);
     if (muestra.length >= 3) {
-      const conf = (r) => r.reduce((s, c) => s + avg(c), 0) / r.length, bien = conf(await read(img, muestra, engine.rec, engine.dict, {}));
+      const conf = (r) => r.reduce((s, c) => s + avg(c), 0) / r.length, alReves = muestra.map((b) => ({ q: [b.q[2], b.q[3], b.q[0], b.q[1]] })); let bien = conf(await read(img, muestra, engine.rec, engine.dict, {}));
       if (bien < .85) {
-        const rev = conf(await read(img, muestra.map((b) => ({ q: [b.q[2], b.q[3], b.q[0], b.q[1]] })), engine.rec, engine.dict, {}));
+        let rev = conf(await read(img, alReves, engine.rec, engine.dict, {}));
+        // 한글은 기본 모델이 못 읽으므로 뒤집혔다고 정하기 전에 한국어 모델로도 견준다
+        if (rev > bien + .08 && engine.ko) { const k = await engine.ko(); bien = Math.max(bien, conf(await read(img, muestra, k.rec, k.dict, {}))); rev = Math.max(rev, conf(await read(img, alReves, k.rec, k.dict, {}))); }
         if (rev > bien + .08) { img = rotate(img, 180); giro += 180; opt.giro && opt.giro(giro); const W = img.width, H = img.height, v = (p) => [W - p[0], H - p[1]]; boxes = boxes.map((b) => ({ q: [v(b.q[2]), v(b.q[3]), v(b.q[0]), v(b.q[1])], score: b.score })); }
       }
     }

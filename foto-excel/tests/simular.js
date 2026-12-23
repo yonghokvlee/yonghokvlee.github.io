@@ -3,10 +3,10 @@
 const { chromium } = require("playwright"), fs = require("fs"), os = require("os"), path = require("path"), http = require("http");
 const APP = path.join(__dirname, "../app"), XL = require(APP + "/xlsx.js"), TABLA = require(APP + "/tabla.js"), U = require("./usuarios.js");
 const NOM = { Fecha: ["Fecha", "Fecha compra", "날짜"], Factura: ["No. Factura", "Factura", "Documento"], Ticket: ["Ticket", "No. Ticket"], Proveedor: ["Proveedor", "거래처"], "Descripción": ["Descripción", "Producto", "품명"], Cantidad: ["Cantidad", "Cant.", "Qty", "수량"], "Precio unitario": ["P. Unitario", "Precio", "단가"], Total: ["Total", "Monto"], Producto: ["Producto", "Artículo"], Importe: ["Importe", "Monto Q"], "PO No.": ["PO", "PO No.", "오더번호"], Style: ["Style", "Estilo", "스타일"], Color: ["Color", "색상"], Size: ["Talla", "Size", "사이즈"], Qty: ["Qty", "Cantidad", "수량"], Cartons: ["Cajas", "Cartons"], Nombre: ["Nombre", "Empleado"], Horas: ["Horas", "Horas ordinarias"], Extras: ["Extras", "Horas extras"], 품명: ["품명", "Descripción"], 수량: ["수량", "Cantidad"], 단가: ["단가", "Precio unitario"], 금액: ["금액", "Total"] };
-const [dA, dB, solo] = process.argv.slice(2), DOCS = [dA, dB].flatMap((d) => JSON.parse(fs.readFileSync(d + "/truth.json")).map((t) => ({ ...t, foto: `${d}/${t.id}.jpg` })));
+const [dA, dB, solo] = process.argv.slice(2), DOCS = (dA + "," + dB).split(",").flatMap((d) => JSON.parse(fs.readFileSync(d + "/truth.json")).map((t) => ({ ...t, foto: `${d}/${t.id}.jpg` })));
 const MIME = { html: "text/html", js: "text/javascript", css: "text/css", wasm: "application/wasm", jpg: "image/jpeg" };
 const servir = () => new Promise((k) => { const s = http.createServer((q, r) => { const f = path.join(APP, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0])); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": MIME[f.split(".").pop()] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); }).listen(0, () => k({ url: "http://localhost:" + s.address().port + "/", s })); });
-const igual = (tipo, v, x) => { if (tipo === "number") { const p = XL.parseNumber(x ?? ""); return !!p && Math.abs(p.v - v) < 1e-6; } if (tipo === "date") return String(x) === String(v); return TABLA.tight(x) === TABLA.tight(v); };
+const igual = (tipo, v, x) => { if (v === "") return x === "" || x === null || x === undefined; if (tipo === "number") { const p = XL.parseNumber(x ?? ""); return !!p && Math.abs(p.v - v) < 1e-6; } if (tipo === "date") return String(x) === String(v); return TABLA.tight(x) === TABLA.tight(v); };
 
 // claude 흉내: 본인 전용 저장소와 PC 앱의 파일 접근
 async function falsoClaude(ctx, nube, pc) {
@@ -29,13 +29,14 @@ async function usuario(nav, url, u, i) {
   let cpc = null, ppc = null; if (u.destino === "pc") { cpc = await nav.newContext({ viewport: { width: 900, height: 700 } }); await falsoClaude(cpc, nube, true); const av2 = nube.avisar; nube.todos = () => { av1(); av2(); }; ppc = await cpc.newPage(); ppc.on("pageerror", (e) => R.fallos.push("PC " + e.message)); await ppc.goto(url); await ppc.click("summary"); await ppc.fill("#pc-ruta", ruta); await ppc.click("details .seg"); await ppc.click("#b-usar"); await ppc.waitForSelector(".lista li"); }
   const p = await ctx.newPage(); p.on("pageerror", (e) => R.fallos.push(e.message)); const abre = Date.now(); await p.goto(url); await p.waitForSelector("#b-foto");
   // 매력: 첫 화면이 글 몇 줄로, 스크롤 없이, 자기 말로 무엇을 하는 앱인지 보여 주는가
-  R.cara = await p.evaluate((l) => { const b = document.querySelector("#b-foto").getBoundingClientRect(), v = document.querySelector("#vista"), palabras = v.innerText.trim().split(/\s+/).length; return { boton: b.bottom <= 640, palabras, idioma: document.documentElement.lang === l, dibujo: !!v.querySelector("svg"), miedo: /no sale|never leaves|나가지/.test(v.innerText), ancho: document.documentElement.scrollWidth <= innerWidth }; }, u.lang); let toques = 0; const toca = async (s) => { await p.click(s); toques++; };
+  R.cara = await p.evaluate((l) => { const b = document.querySelector("#b-foto").getBoundingClientRect(), v = document.querySelector("#vista"), palabras = (v.innerText.replace(document.querySelector(".figura")?.innerText || "", "")).trim().split(/\s+/).length; return { boton: b.bottom <= 640, palabras, idioma: document.documentElement.lang === l, dibujo: !!v.querySelector(".figura img"), miedo: /no sale|never leaves|나가지/.test(v.innerText), ancho: document.documentElement.scrollWidth <= innerWidth }; }, u.lang); let toques = 0; const toca = async (s) => { await p.click(s); toques++; };
   if (u.destino === "tel") { await toca("#b-destino"); await p.setInputFiles("#archivo", ruta); await toca("#b-usar"); }
   if (u.destino === "pc") { await toca("#b-destino"); await p.waitForSelector(".opcion:has-text('Registro')"); await toca(".opcion:has-text('Registro')"); }
   R.preparar = toques;
   for (let q = 0; q < 2; q++) {
-    const t = docs[q], D = { id: t.foto.split("/").slice(-2).join("/"), celdas: 0, mal: 0, callado: 0, cambios: 0, filas: t.rows.length }; toques = 1; const t0 = Date.now();
-    await p.setInputFiles("#galeria", t.foto); await p.waitForFunction(() => document.querySelector("#b-guardar") || (document.querySelector("main .gran") && !document.querySelector("#b-foto") && !document.querySelector(".leer")), null, { timeout: 60000 }); D.lectura = (Date.now() - t0) / 1000;
+    const t = docs[q], D = { id: t.foto.split("/").slice(-2).join("/"), celdas: 0, mal: 0, callado: 0, cambios: 0, filas: t.rows.length }; toques = 1; let t0 = Date.now();
+    // 실제로는 "찍기"를 누른 때부터 찍는 8초 동안 읽기 도구가 켜진다. 느린 전화기에서는 그 8초가 이 컴퓨터의 8/lento초에 해당한다
+    await p.evaluate(() => FOTOEXCEL.preparar()); await p.waitForTimeout(8000 / u.lento); t0 = Date.now(); await p.setInputFiles("#galeria", t.foto); await p.waitForFunction(() => document.querySelector("#b-guardar") || (document.querySelector("main .gran") && !document.querySelector("#b-foto") && !document.querySelector(".leer")), null, { timeout: 60000 }); D.lectura = (Date.now() - t0) / 1000;
     if (q === 0) { const dl = 8 + ((Date.now() - t0) / 1000) * u.lento + R.preparar * 1.5 + 4; R.aha = { s: dl }; }
     if (!(await p.$("#b-guardar"))) { D.nada = true; D.celdas = t.rows.length * t.cols.length; D.mal = D.celdas; R.docs.push(D); continue; }
     if (await p.$("#b-otro")) { await toca("#b-otro"); D.otro = true; }
@@ -43,8 +44,8 @@ async function usuario(nav, url, u, i) {
     let m = await M(); const de = {}; t.cols.forEach((c, j) => { if (u.destino === "nuevo") { const b = m.cols.map((k) => [TABLA.labelScore(k.name, { name: c }, {}), k.c]).sort((a, b) => b[0] - a[0])[0]; de[j] = b && b[0] >= .6 && !Object.values(de).includes(b[1]) ? b[1] : null; } else de[j] = m.cols.find((k) => k.name === V[j])?.c; });
     // 행 수가 다르면 사람이 빼거나 넣는다
     const parecido = (f, r) => t.cols.reduce((s, c, j) => s + (de[j] && f && igual(t.types[j], r[j], f[de[j]].t) ? 1 : 0), 0);
-    for (let g = 0; g < 12 && m.filas.length > t.rows.length; g++) { const nota = m.filas.map((f) => Math.max(...t.rows.map((r) => parecido(f, r)))), b = nota.indexOf(Math.min(...nota)); await toca(`#fila-${b} header .plano`); D.cambios++; m = await M(); }
-    for (let g = 0; g < 12 && m.filas.length < t.rows.length; g++) { await p.evaluate(() => [...document.querySelectorAll("main .seg")][0].click()); toques++; D.cambios++; m = await M(); }
+    for (let g = 0; g < 12 && m.filas.length > t.rows.length; g++) { const nota = m.filas.map((f) => Math.max(...t.rows.map((r) => parecido(f, r)))), b = nota.indexOf(Math.min(...nota)); await toca(`#fila-${b} .fuera`); D.cambios++; m = await M(); }
+    for (let g = 0; g < 12 && m.filas.length < t.rows.length; g++) { await p.evaluate(() => [...document.querySelectorAll("main .dos .plano")][0].click()); toques++; D.cambios++; m = await M(); }
     D.alto = await p.evaluate(() => document.documentElement.scrollHeight);
     for (let j = 0; j < t.cols.length; j++) for (let f = 0; f < t.rows.length; f++) {
       D.celdas++; const x = de[j] && m.filas[f][de[j]]; if (!de[j]) { D.mal++; D.sinCol = (D.sinCol || 0) + (f === 0); continue; }
