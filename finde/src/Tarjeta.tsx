@@ -13,25 +13,29 @@ const ORDEN: Razon[] = ['tuZona', 'cerca', 'techo', 'soloHoy', 'ultimo', 'siesta
 export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, fuimos, alIr }: {
   plan: Plan; numero?: number; fecha: string; hoy: string; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; fuimos: boolean; alIr: () => void;
 }) {
-  const { width, height, fontScale } = useWindowDimensions(), apretado = height < 700 || fontScale > 1.15, angosto = width < 380 || fontScale > 1.15;
+  const { width, height, fontScale } = useWindowDimensions(), apretado = height < 700 || fontScale > 1.15, angosto = width < 380 || fontScale > 1.15, mini = width < 340; // en pantallas muy chicas el corazón sube y el dibujo se va
   const [abierta, setAbierta] = useState(false), { evento: e, periodo: p } = plan, c = CAT[e.categoria];
   const hora = p.de ? (p.a ? `${p.de}–${p.a}` : p.de) : t.sinHora;
   const precio = e.precio === null ? t.consultar : e.precio === 0 ? t.gratis : `Q${e.precio}`;
   const vieja = sinRevisar(e, hoy), razones = ORDEN.filter((r) => plan.razones.includes(r)).slice(0, 2 - +vieja - +!!e.publicado);
   const mensaje = `${e.titulo[i]}\n${nombreDia(fecha, i)}, ${fechaCorta(fecha, i)}, ${hora}\n${e.lugar}, ${e.zona}\n${precio}\n${e.fuente.url}\n${t.visto}`;
   const datos = [e.edad ? `${e.edad[0]}–${e.edad[1]} ${t.anios}` : t.edadNo, `${t.fuente}: ${e.fuente.nombre}`, `${t.revisado} ${fechaCorta(e.verificado, i)}`];
+  const corazon = <Pressable testID={`guardar-${e.id}`} accessibilityRole="button" accessibilityLabel={`${guardado ? t.quitar : t.guardar}: ${e.titulo[i]}`} onPress={alGuardar} style={s.corazon}>
+        <Svg width={26} height={26} viewBox="0 0 24 24"><Path d="M12 20 C4 14 3 10 3 8 a4.5 4.5 0 0 1 9 -1.5 a4.5 4.5 0 0 1 9 1.5 c0 2 -1 6 -9 12 Z" stroke={C.rosa} strokeWidth={2} fill={guardado ? C.rosa : 'none'} strokeLinejoin="round" /></Svg>
+      </Pressable>;
   return <View style={s.caja} testID={`${numero ? 'pick' : 'evento'}-${e.id}`}>
     <View style={{ flexDirection: 'row' }}>
       <Pressable testID={`abrir-${e.id}`} accessibilityRole="button" aria-expanded={abierta} accessibilityState={{ expanded: abierta }} onPress={() => setAbierta(!abierta)} style={{ flex: 1, flexDirection: 'row', gap: 10 }}>
-        <View style={[s.dibujo, { backgroundColor: c.color }]}>
+        {mini ? null : <View style={[s.dibujo, { backgroundColor: c.color }]}>
           <Svg width={30} height={30} viewBox="0 0 24 24"><Path d={c.d} stroke={C.blanco} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
-        </View>
+        </View>}
         <View style={{ flex: 1 }}>
           <T numberOfLines={abierta ? undefined : 2} style={s.titulo}>{e.titulo[i]}</T>
           <T numberOfLines={2} style={s.hora}>{hora}  <T style={[s.precio, e.precio === 0 && { color: '#0B6B43' }]}>{precio}</T></T>
           <T numberOfLines={abierta ? undefined : 2} style={s.lugar}>{e.zona} · {abierta ? e.lugar : e.lugar.split(',')[0]}</T>
         </View>
       </Pressable>
+      {mini ? corazon : null}
     </View>
     {(!apretado && razones.length) || e.publicado || vieja ? <View style={s.razones}>
       {!apretado && razones.map((r) => <T key={r} style={s.razon}>{t.r[r]}</T>)}
@@ -44,9 +48,7 @@ export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, f
       <Pressable testID={`compartir-${e.id}`} accessibilityRole="button" accessibilityLabel={`${t.compartir}: ${e.titulo[i]}`} onPress={() => abrir(`https://wa.me/?text=${encodeURIComponent(mensaje)}`)} style={s.wa}>
         <Svg width={22} height={22} viewBox="0 0 24 24"><Path d="M4 20 l1.5 -4 A8.5 8.5 0 1 1 9 19 Z M9 10 h6 M9 13.5 h4" stroke={C.blanco} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
       </Pressable>
-      <Pressable testID={`guardar-${e.id}`} accessibilityRole="button" accessibilityLabel={`${guardado ? t.quitar : t.guardar}: ${e.titulo[i]}`} onPress={alGuardar} style={s.corazon}>
-        <Svg width={26} height={26} viewBox="0 0 24 24"><Path d="M12 20 C4 14 3 10 3 8 a4.5 4.5 0 0 1 9 -1.5 a4.5 4.5 0 0 1 9 1.5 c0 2 -1 6 -9 12 Z" stroke={C.rosa} strokeWidth={2} fill={guardado ? C.rosa : 'none'} strokeLinejoin="round" /></Svg>
-      </Pressable>
+      {mini ? null : corazon}
     </View>
     {abierta ? <View style={{ gap: 8, marginTop: 10 }}>
       {vieja ? <T style={s.viejo}>{t.viejo}</T> : null}

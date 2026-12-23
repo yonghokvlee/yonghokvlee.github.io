@@ -1610,7 +1610,7 @@
       "precio": 0,
       "cuando": [
         {
-          "desde": "2027-01-05",
+          "desde": "2027-01-12",
           "hasta": "2027-12-31",
           "de": "10:00",
           "a": "19:00",
@@ -1636,7 +1636,7 @@
           ]
         },
         {
-          "desde": "2027-01-05",
+          "desde": "2027-01-12",
           "hasta": "2027-12-31",
           "de": "10:00",
           "a": "18:00",
@@ -1665,9 +1665,9 @@
         "tipo": "oficial"
       },
       "nota": {
-        "es": "Tiene un área para niños. En enero confirmá que ya abrieron.",
-        "en": "It has a children's area. In January, confirm they have reopened.",
-        "ko": "어린이 공간이 있어요. 1월에는 문을 열었는지 확인하세요."
+        "es": "Tiene un área para niños. Reabre el 12 de enero.",
+        "en": "It has a children's area. Reopens January 12.",
+        "ko": "어린이 공간이 있어요. 1월 12일에 다시 열어요."
       },
       "instagram": "https://www.instagram.com/cceguatemala/",
       "fijo": true,
@@ -3330,6 +3330,113 @@
         "en": "Special socks required.",
         "ko": "전용 양말이 필요해요."
       }
+    },
+    {
+      "id": "palacio-nacional",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Palacio Nacional",
+        "en": "National Palace",
+        "ko": "국립문화궁전"
+      },
+      "lugar": "Palacio Nacional de la Cultura, 6a. calle y 6a. avenida",
+      "zona": "Zona 1",
+      "cuando": [
+        {
+          "desde": "2027-01-04",
+          "hasta": "2027-12-31",
+          "de": "09:30",
+          "a": "16:00",
+          "dias": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "nota": {
+        "es": "Gratis para guatemaltecos con DPI. Extranjeros: Q40.",
+        "en": "Free for Guatemalans with ID. Foreigners: Q40.",
+        "ko": "과테말라 신분증(DPI)이 있으면 무료, 외국인은 Q40."
+      },
+      "fuente": {
+        "nombre": "Agencia Ocote",
+        "url": "https://www.agenciaocote.com/blog/2026/03/28/que-museos-puedes-visitar-en-guatemala/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": true,
+      "ideal": [
+        6,
+        10
+      ],
+      "fijo": true
+    },
+    {
+      "id": "navi-kart-2026",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Go-karts eléctricos para niños",
+        "en": "Electric go-karts for kids",
+        "ko": "어린이 전기 고카트"
+      },
+      "lugar": "La Pradera, parqueo exterior",
+      "zona": "Zona 10",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-14",
+          "de": "10:00",
+          "a": "19:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        }
+      ],
+      "precio": 65,
+      "edad": [
+        4,
+        12
+      ],
+      "nota": {
+        "es": "Q65 por 15 minutos. El casco es obligatorio.",
+        "en": "Q65 for 15 minutes. Helmet required.",
+        "ko": "15분에 Q65, 헬멧 필수."
+      },
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/eventos/eventos-familiares/navi-kart-2026-experiencia-racing-ninos-guatemala",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": false,
+      "ideal": [
+        4,
+        10
+      ]
     }
   ]
 }
