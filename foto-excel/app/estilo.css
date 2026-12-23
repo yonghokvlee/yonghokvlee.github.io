@@ -55,11 +55,11 @@ label.campo{display:grid;gap:4px;font-size:14px;color:var(--suave)}label.campo s
 .fin{display:flex;gap:8px;padding-bottom:14px}.fuera{width:48px;flex:none;display:grid;place-items:center;color:var(--suave)}.fuera .ico{width:18px}
 .celdas{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px 10px;padding:13px 0 14px}
 .celda{display:grid;align-content:start;gap:1px}.celda.duda,.celda.larga{grid-column:1/-1}
-.valor{min-height:30px;text-align:left;font-size:17px;font-weight:500;color:var(--azul);white-space:nowrap}.larga .valor{white-space:normal;overflow-wrap:anywhere}
+.valor{min-height:44px;margin-bottom:-14px;display:flex;align-items:flex-start;text-align:left;font-size:17px;font-weight:500;color:var(--azul);white-space:nowrap}.larga .valor{white-space:normal;overflow-wrap:anywhere}
 .celda label{font-size:13px;color:var(--suave);overflow-wrap:anywhere}
-.recorte{min-height:0;height:30px;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:flex-start}.recorte canvas{height:100%;max-width:100%;object-fit:contain;object-position:left}
+.recorte{min-height:0;height:44px;margin-top:-14px;position:relative;width:100%;overflow:hidden;display:flex;align-items:flex-end;justify-content:flex-start}.recorte canvas{height:30px;max-width:100%;object-fit:contain;object-position:left}
 .celda input{border:0;border-bottom:1.5px solid var(--azul);border-radius:0;min-height:44px;width:100%;padding:0;background:transparent;font-size:17px;font-weight:500;color:var(--azul)}
-.celda.duda{gap:6px}.celda.duda .recorte{height:38px}.celda.duda .recorte canvas{border-bottom:4px solid var(--marca)}
+.celda.duda{gap:6px}.celda.duda .recorte{height:48px;margin-top:-10px}.celda.duda .recorte canvas{height:38px}.celda.duda .recorte canvas{border-bottom:4px solid var(--marca)}
 .celda .por{justify-self:start;margin:2px 4px;font-size:14px}.fichas{display:flex;gap:8px;flex-wrap:wrap}.fichas button{border:1px solid var(--azul);color:var(--azul);padding:4px 14px;font-weight:500;font-size:15px}
 .fila .ok{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px solid var(--azul);color:var(--azul);font-weight:600;min-height:48px}.fila .ok .ico{width:20px}
 .fila.hecha .res{display:flex;gap:10px;align-items:center;width:100%;text-align:left;min-height:48px}.hecha .res span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--suave);font-size:15px}.hecha .res span{white-space:pre}.hecha .ico{color:var(--azul);width:20px}

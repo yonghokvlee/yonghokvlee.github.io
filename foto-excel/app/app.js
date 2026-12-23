@@ -46,7 +46,7 @@
   // ---------- 첫 화면 ----------
   const LETRA = (i) => String.fromCharCode(65 + i % 26);
   // 엑셀처럼 열 글자와 줄 번호가 있는 작은 표. 첫 화면의 예시와 저장 결과에 같이 쓴다
-  const hojita = (titulos, filas, desde) => el("div", { class: "hoja", tabIndex: titulos.length > 4 ? 0 : undefined }, el("table", {}, el("thead", {}, el("tr", { "aria-hidden": "true" }, el("th", { class: "esq" }), titulos.map((_, i) => el("th", { textContent: LETRA(i) })))),
+  const hojita = (titulos, filas, desde, letras) => el("div", { class: "hoja", tabIndex: titulos.length > 4 ? 0 : undefined }, el("table", {}, el("thead", {}, el("tr", { "aria-hidden": "true" }, el("th", { class: "esq" }), titulos.map((_, i) => el("th", { textContent: letras?.[i] || LETRA(i) })))),
     el("tbody", {}, el("tr", { class: "tit" }, el("th", { textContent: desde > 2 ? "" : "1" }), titulos.map((x) => el("td", { textContent: x }))), filas.map((f, k) => el("tr", {}, el("th", { textContent: desde + k }), f.map((v) => el("td", { class: /^[\d.,-]+$/.test(v) ? "n" : "", textContent: v })))))));
   const EJEMPLO = { es: ["Cantidad", "Descripción", "Precio", "Total"], en: ["Qty", "Item", "Price", "Total"], ko: ["수량", "품명", "단가", "금액"] };
   const dibujo = () => el("figure", { class: "figura", "aria-hidden": "true" }, el("img", { src: "portada.jpg", alt: "", width: 1000, height: 199 }), hojita(EJEMPLO[S.lang], [["32", "Hilo poliéster 40/2 negro", "7.98", "255.36"], ["370", "Bolsa plástica 12x16", "11.21", "4,147.70"], ["2,390", "Aguja DBx1 #11", "22.52", "53,822.80"]], 2));
@@ -55,7 +55,7 @@
   // 형광펜: Rough Notation (MIT). 화면에 들어올 때 한 번 긋는다
   const quieto = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
   const ojo = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { ojo.unobserve(e.target); if (e.target.isConnected && window.RoughNotation) RoughNotation.annotate(e.target, e.target._raya).show(); } }, { rootMargin: "0px 0px -60px" });
-  const rayar = (e, op) => { e._raya = { type: "highlight", color: getComputedStyle(document.documentElement).getPropertyValue("--marca-r").trim() || "#ffe45c", animate: !quieto(), animationDuration: 420, iterations: 1, multiline: true, padding: [1, 3], ...op }; requestAnimationFrame(() => ojo.observe(e)); return e; };
+  const rayar = (e, op) => { e._raya = { type: "highlight", color: getComputedStyle(document.documentElement).getPropertyValue("--marca-r").trim() || "#ffe45c", animate: !quieto(), animationDuration: 420, iterations: 1, multiline: true, padding: [1, 3], ...op }; (document.fonts?.ready || Promise.resolve()).then(() => requestAnimationFrame(() => ojo.observe(e))); return e; };
   function icono(n) { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("class", "ico"); p.setAttribute("d", ICONOS[n]); s.append(p); return s; }
   function inicio() {
     S.donde = inicio; atras(null); pieCon(); const caja = el("div", { class: "ancho" });
@@ -117,7 +117,12 @@
     const f = []; for (const x of files) { if (!PDFS.es(x)) { f.push({ blob: x }); continue; } aviso(t("abriendoPdf")); try { f.push(...await PDFS.paginas(x)); } catch (e) { console.error(e); aviso(t(e && e.name === "PasswordException" ? "pdfClave" : "pdfMalo")); } }
     if (!f.length) return; S.cola = f.slice(1); sigueCola(f[0]);
   }
-  const sigueCola = (x) => procesar(x.blob, { cajas: x.cajas });
+  const sigueCola = (x) => procesar(x.blob, x);
+  // 확인하는 동안 다음 장을 미리 읽어 둔다. 여러 장을 이어서 넣을 때 기다리지 않는다
+  function adelantar() {
+    const x = S.cola[0]; if (!x || x.cajas || x.pronto) return;
+    x.pronto = (async () => { const img = imagenDe(await lienzo(x.blob)); alLeer = () => {}; alVer = (m) => { if (m.t === "giro") x.giro = m.g; }; return pedir({ t: "leer", img }); })(); x.pronto.catch(() => { x.pronto = null; });
+  }
   let corrida = 0;
   async function procesar(blob, op) {
     const yo = ++corrida, sigue = () => yo === corrida; S.donde = null; S.foto = null;
@@ -130,8 +135,8 @@
       const c = await lienzo(blob); if (!sigue()) return; S.foto = c; let vis = mini(c), lz = vis.getContext("2d"), kv = vis.width / c.width, qs = [], giro = 0; caja.append(vis);
       // 찾은 글자 줄을 표시하고, 읽은 줄은 불을 켠다
       const marca = (q, lleno) => { lz.beginPath(); q.forEach(([x, y], i) => (i ? lz.lineTo(x * kv, y * kv) : lz.moveTo(x * kv, y * kv))); lz.closePath(); if (lleno) { lz.fillStyle = "#1b3a9e33"; lz.fill(); } lz.strokeStyle = "#1b3a9e"; lz.lineWidth = lleno ? 1.5 : .75; lz.stroke(); };
-      alVer = (m) => { if (!sigue()) return; if (m.t === "giro") { giro = m.g; S.foto = girar(c, giro); const v = mini(S.foto); vis.replaceWith(v); vis = v; lz = v.getContext("2d"); kv = v.width / S.foto.width; } else if (m.t === "cajas") { qs = m.q; qs.forEach((q) => marca(q)); } else m.i.forEach((i) => qs[i] && marca(qs[i], true)); };
-      const img = imagenDe(c), luz = brillo(img); let cajas = op.cajas || await pedir({ t: "leer", img }); if (!sigue()) return; que.textContent = t("casi");
+      if (!op.pronto) alVer = (m) => { if (!sigue()) return; if (m.t === "giro") { giro = m.g; S.foto = girar(c, giro); const v = mini(S.foto); vis.replaceWith(v); vis = v; lz = v.getContext("2d"); kv = v.width / S.foto.width; } else if (m.t === "cajas") { qs = m.q; qs.forEach((q) => marca(q)); } else m.i.forEach((i) => qs[i] && marca(qs[i], true)); };
+      const img = imagenDe(c), luz = brillo(img); let cajas = op.cajas || (op.pronto ? await op.pronto : await pedir({ t: "leer", img })); if (!sigue()) return; if (op.pronto && op.giro) { giro = op.giro; S.foto = girar(c, giro); } que.textContent = t("casi");
       const d = op.muestra ? null : S.destino, desc = d ? descDe(d) : TABLA.nuevo(cajas, t("columnas")), mem = (d && await G.leer("mem." + d.id)) || {}; mem.dateOrder = mem.dateOrder || await G.leer("fechas");
       let m = TABLA.map(cajas, desc, mem); if (!op.cajas && m.want && m.want.length) { cajas = cajas.concat(await pedir({ t: "releer", quads: m.want })); if (!sigue()) return; m = TABLA.map(cajas, desc, mem); }
       if (!m.rows.length || !desc.columns.length || !m.rows.some((r) => Object.values(r).some((x) => x.text))) return nada();
@@ -139,7 +144,7 @@
       const otro = d && m.table ? m.header.filter((h) => h.col).length < Math.min(m.header.filter((h) => h.label).length, editables(desc).length) * .5 : false;
       S.r = nuevaRevision({ otro, m, desc, cajas, mem, destino: d, muestra: !!op.muestra, pega: op.cajas ? "" : luz < 55 ? "oscura" : med < 15 ? "lejos" : conf < .8 ? "borrosa" : "" });
       if (giro) blob = await new Promise((ok) => S.foto.toBlob(ok, "image/jpeg", .92)); if (!sigue()) return;
-      S.blob = blob; guardarBorrador(); revisar();
+      S.blob = blob; guardarBorrador(); revisar(); adelantar();
     } catch (e) { if (sigue()) { console.error(e); nada(motivo(e)); } }
   }
   const girar = (c, g) => { const o = document.createElement("canvas"), v = g % 180; o.width = v ? c.height : c.width; o.height = v ? c.width : c.height; const x = o.getContext("2d", { willReadFrequently: true }); x.translate(o.width / 2, o.height / 2); x.rotate(g * Math.PI / 180); x.drawImage(c, -c.width / 2, -c.height / 2); return o; };
@@ -203,7 +208,7 @@
     const f = filasDe(r)[i], cols = r.cols.filter((c) => !esComun(r, c) && !esVacia(r, c));
     if (r.ok[i]) return el("article", { class: "fila hecha", id: "fila-" + i }, el("button", { class: "res", onclick: () => { r.ok[i] = false; pintaFila(r, i); cuentaPie(r); } }, el("b", { class: "nf", textContent: i + 1 }), el("span", { textContent: cols.map((c) => f[c.c].text).filter(Boolean).join("   ") }), el("small", { class: "oculto", textContent: t("okCorto") }), icono("si")));
     const n = cols.filter((c) => duda(f[c.c])).length, card = el("article", { class: "fila", id: "fila-" + i }), rep = () => { filasDe(r).forEach((g, k) => { if (k === i || !r.ok[k]) pintaFila(r, k, k !== i); else if (r.cols.some((c) => duda(g[c.c]))) { r.ok[k] = false; pintaFila(r, k); } }); pintaAvisos(r); cuentaPie(r); };
-    card.append(el("b", { class: "nf", "aria-label": t("fila", { n: i + 1 }), textContent: i + 1 }), n > 1 ? el("p", { class: "cuantas", textContent: t("dudas", { n }) }) : "", el("div", { class: "celdas" }, cols.map((c) => celda(r, c, [f], rep))), el("div", { class: "fin" }, el("button", { class: "ok", onclick: () => confirmar(r, card, [f], cols, () => { r.ok[i] = true; pintaFila(r, i); recien($("fila-" + i)); cuentaPie(r); siguiente(r, i); }) }, icono("si"), t("ok")), el("button", { class: "fuera", "aria-label": t("borrar"), title: t("borrar"), onclick: () => quitarFila(r, i) }, icono("quitar"))));
+    card.append(el("b", { class: "nf", "aria-label": t("fila", { n: i + 1 }), textContent: i + 1 }), n > 1 ? el("p", { class: "cuantas", textContent: t("dudas", { n }) }) : "", el("div", { class: "celdas" }, cols.map((c) => celda(r, c, [f], rep))), el("div", { class: "fin" }, el("button", { class: "ok", onclick: () => confirmar(r, card, [f], cols, () => { for (const c of cols) if (duda(f[c.c])) f[c.c].seguro = true; r.ok[i] = true; pintaFila(r, i); recien($("fila-" + i)); cuentaPie(r); siguiente(r, i); }) }, icono("si"), t("ok")), el("button", { class: "fuera", "aria-label": t("borrar"), title: t("borrar"), onclick: () => quitarFila(r, i) }, icono("quitar"))));
     return card;
   }
   const recien = (e) => { e && e.classList.add("recien"); try { navigator.vibrate && navigator.vibrate(12); } catch { /* 진동이 없는 기기 */ } };
@@ -274,7 +279,7 @@
         const antes = d.bytes, book = XL.open(antes); res = XL.append(book, d.hoja, d.fila, filas); const despues = XL.save(book); XL.verify(antes, despues, d.hoja, res); d.bytes = despues;
       }
       if (!r.muestra) { await guardarDestinos(); const links = r.m.header.filter((h) => h.label && r.mem.aliases && TABLA.tight(h.label) in r.mem.aliases).map((h) => ({ label: h.label, col: h.col })); await G.poner("mem." + d.id, TABLA.learn(r.mem, r.desc, r.original, filasDe(r).map((f) => Object.fromEntries(r.cols.map((c) => [c.c, f[c.c].text]))), r.desc.nuevo ? [] : links, r.mem.dateOrder)); S.hist.unshift({ at: Date.now(), nombre: d.nombre, hoja: d.hoja, a: res.start, b: res.end, n: filas.length, destino: d.id, trabajo: res.trabajo }); S.hist = S.hist.slice(0, 20); G.poner("hist", S.hist); S.total = { filas: S.total.filas + filas.length, celdas: S.total.celdas + filas.length * r.cols.length }; G.poner("total", S.total); if (r.mem.dateOrder) G.poner("fechas", r.mem.dateOrder); ANUNCIOS.contar(); clearTimeout(borradorT); S.r = null; S.borrador = null; await G.quitar("borrador"); }
-      const ver = r.cols.filter((c) => filasDe(r).some((f) => f[c.c].text)); hecho(d, res, filas.length, filas.length * r.cols.length, [ver.map((c) => c.name), filasDe(r).slice(0, 6).map((f) => ver.map((c) => String(f[c.c].text)))]);
+      const vals = (c) => filasDe(r).map((f) => String(f[c.c].text)), llenas = r.cols.filter((c) => vals(c).some(Boolean)), propias = llenas.filter((c) => new Set(vals(c)).size > 1), ver = propias.length > 1 ? propias : llenas; hecho(d, res, filas.length, filas.length * r.cols.length, [ver.map((c) => c.name), filasDe(r).slice(0, 6).map((f) => ver.map((c) => String(f[c.c].text))), ver.map((c) => LETRA(c.c - 1))]);
     } catch (e) { console.error(e); aviso(motivo(e)); cuentaPie(r); } finally { guardando = false; }
   }
   function nombreNuevo() { const d = new Date(), base = "Documentos " + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); let n = base + ".xlsx", i = 2; while (S.destinos.some((x) => x.nombre === n)) n = base + " (" + i++ + ").xlsx"; return n; }
@@ -288,7 +293,7 @@
   function hecho(d, res, n, celdas, tabla) {
     S.donde = () => hecho(d, res, n, celdas, tabla); atras(inicio); pieCon(); const j = res.trabajo && S.trabajos.find((x) => x.id === res.trabajo);
     const sig = async () => { await ANUNCIOS.despuesDeGuardar(); if (S.cola.length) { sigueCola(S.cola.shift()); } else { inicio(); $("camara").click(); } };
-    poner(el("section", { class: "portada listo" }, el("div", { class: "ancho" }, el("h1", {}, rayar(el("span", { class: "raya", textContent: res.trabajo && !(j && j.estado === "listo") ? t("enviado") : t("listo", { n }) }), { animationDuration: 700 })), el("p", { id: "estado", textContent: res.trabajo ? (j ? estadoTrabajo(j) : t("enviadoSub")) : t("donde", { f: d.nombre, h: d.hoja, a: res.start, b: res.end }) }), hojita(tabla[0], tabla[1], res.start || 2), !res.trabajo ? el("button", { id: "b-bajar", class: "gran", onclick: () => descargar(d) }, icono("bajar"), t("bajar")) : null, el("p", { class: "ayuda", textContent: t("ahorro", { m: minutos(celdas) }) }), !res.trabajo && !d.propio ? el("p", { class: "ayuda", textContent: t("bajarSub") }) : null, el("button", { id: "b-siguiente", class: res.trabajo ? "gran" : "seg", textContent: S.cola.length ? t("siguienteN", { n: S.cola.length }) : t("siguiente"), onclick: sig }))));
+    poner(el("section", { class: "portada listo" }, el("div", { class: "ancho" }, el("h1", {}, rayar(el("span", { class: "raya", textContent: res.trabajo && !(j && j.estado === "listo") ? t("enviado") : t("listo", { n }) }), { animationDuration: 700 })), el("p", { id: "estado", textContent: res.trabajo ? (j ? estadoTrabajo(j) : t("enviadoSub")) : t("donde", { f: d.nombre, h: d.hoja, a: res.start, b: res.end }) }), hojita(tabla[0], tabla[1], res.start || 2, tabla[2]), !res.trabajo ? el("button", { id: "b-bajar", class: "gran", onclick: () => descargar(d) }, icono("bajar"), t("bajar")) : null, el("p", { class: "ayuda", textContent: t("ahorro", { m: minutos(celdas) }) }), !res.trabajo && !d.propio ? el("p", { class: "ayuda", textContent: t("bajarSub") }) : null, el("button", { id: "b-siguiente", class: res.trabajo ? "gran" : "seg", textContent: S.cola.length ? t("siguienteN", { n: S.cola.length }) : t("siguiente"), onclick: sig }))));
   }
 
   // ---------- 시작 ----------
