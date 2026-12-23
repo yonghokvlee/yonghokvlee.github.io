@@ -4,10 +4,15 @@ appId: com.yonghokvlee.membrete
 - extendedWaitUntil: {visible: "Español", timeout: 60000}
 - tapOn: "Español"
 - takeScreenshot: 0-portada
-- tapOn: "Ponerle mi nombre"
+- tapOn: "Empezar"
+- extendedWaitUntil: {visible: "Escriba el trabajo y el precio.", timeout: 10000}
+- takeScreenshot: 0b-intro
+- tapOn: "Saltar"
 - inputText: "Muebles Avila"
 - hideKeyboard
 - takeScreenshot: 1-membrete
+- tapOn: "Siguiente"
+- tapOn: "Carpintería"
 - tapOn: "Cotizar"
 - tapOn: {id: "cli"}
 - inputText: "Marta Estrada"
@@ -22,9 +27,10 @@ appId: com.yonghokvlee.membrete
 - tapOn: "Listo"
 - extendedWaitUntil: {visible: ".*Q1,850.00.*", timeout: 10000}
 - takeScreenshot: 4-hoja
-- tapOn: "Ver y enviar"
-- extendedWaitUntil: {visible: ".*Enviar PDF.*", timeout: 20000}
+- tapOn: "Crear documento"
+- extendedWaitUntil: {visible: "Toque lo que quiera cambiar.*", timeout: 20000}
 - takeScreenshot: 5-lista
+- tapOn: "Enviar"
 - tapOn: ".*Enviar PDF.*"
 - extendedWaitUntil: {visible: ".*(Cotizacion|Cotización)-1-Marta-Estrada.*", timeout: 30000}
 - takeScreenshot: 6-compartir

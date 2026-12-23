@@ -37,8 +37,8 @@ function partir(s, f, z, w) {
 export function acomodar(d, neg, papel = 'carta') {
   const L = HOJA[d.idioma], $ = c => plata(c, d.mon), color = TINTAS[neg.tinta] || TINTAS.negro, rec = d.tipo === 'rec';
   let [W, H] = PAPEL[papel]; if (rec) H = Math.round(H / 2);
-  const M = rec ? 44 : 54, X = W - M, pie = H - (rec ? 26 : 34), pags = []; let p, y;
-  const tx = (x, yy, s, f = 'R', z = 9.5, c = TX, a = 'l') => { if (s !== '' && s != null) p.push({ t: 'x', x, y: yy, s: String(s), f, z, c, a }); };
+  const M = rec ? 44 : 54, X = W - M, pie = H - (rec ? 26 : 34), pags = []; let p, y, zn = ''; // zn: a qué parte de la hoja pertenece cada texto, para poder tocarlo y cambiarlo
+  const tx = (x, yy, s, f = 'R', z = 9.5, c = TX, a = 'l') => { if (s !== '' && s != null) p.push({ t: 'x', x, y: yy, s: String(s), f, z, c, a, q: zn }); };
   const ln = (x1, yy, x2, g = 0.5, c = RAYA) => p.push({ t: 'l', x1, y1: yy, x2, y2: yy, g, c });
   const una = (s, w) => { const a = partir(s, 'R', 9, w); return a.length > 1 ? a[0].slice(0, -1).trimEnd() + '…' : a[0] || ''; };
   const nueva = () => { p = []; pags.push(p); y = M; };
@@ -51,8 +51,8 @@ export function acomodar(d, neg, papel = 'carta') {
   const kz = { T1: 1, T2: 1.18, T3: 1.2 }[neg.letra]; let z = (rec ? 27 : 34) * kz, nl; const an = X - xn - der;
   while ((nl = partir(neg.nombre || '', neg.letra, z, an)).length > 1 && z > (rec ? 15 : 18) * kz) z -= 1;
   nl = nl.slice(0, 3); const y0 = y;
-  tx(X, y0 + 11, numero, 'S', 11, TX, 'r'); tx(X, y0 + 25, fecha(d.fecha, d.idioma), 'R', 9.5, GRIS, 'r'); if (d.rev > 1) tx(X, y0 + 38, `${L.ver} ${d.rev}`, 'R', 9.5, GRIS, 'r');
-  y += z * 0.78; nl.forEach((s, i) => { tx(xn, y + i * z * 1.08, s, neg.letra, z, color); }); if (nl.length) y += (nl.length - 1) * z * 1.08; else y -= z * 0.78;
+  zn = 'fecha'; tx(X, y0 + 11, numero, 'S', 11, TX, 'r'); tx(X, y0 + 25, fecha(d.fecha, d.idioma), 'R', 9.5, GRIS, 'r'); if (d.rev > 1) tx(X, y0 + 38, `${L.ver} ${d.rev}`, 'R', 9.5, GRIS, 'r');
+  zn = 'neg'; y += z * 0.78; nl.forEach((s, i) => { tx(xn, y + i * z * 1.08, s, neg.letra, z, color); }); if (nl.length) y += (nl.length - 1) * z * 1.08; else y -= z * 0.78;
   const datos = [neg.giro, [neg.tel, neg.dir].filter(Boolean).join('   ')].filter(Boolean);
   y += 4; for (const s of datos) for (const q of partir(s, 'R', 9, an + (datos.length ? 0 : der))) { y += 12.5; tx(xn, y, q, 'R', 9, GRIS); }
   y = Math.max(y, y0 + 38, neg.logo ? M + p.find(o => o.t === 'i').h : 0) + (rec ? 12 : 16);
@@ -63,7 +63,7 @@ export function acomodar(d, neg, papel = 'carta') {
     y += 24; const mitad = (X - M) / 2;
     const b1 = d.cli.n ? [[L.para, 0], ...partir(d.cli.n, 'S', 12, mitad - 16).map(s => [s, 1])] : [], b2 = d.trabajo ? [[L.trabajo, 0], ...partir(d.trabajo, 'S', 12, b1.length ? mitad : X - M).map(s => [s, 1])] : [];
     const alto = (b, x) => { let q = y; b.forEach(([s, g], i) => { if (i) q += 16; tx(x, q, s, g ? 'S' : 'R', g ? 12 : 9.5, g ? TX : GRIS); }); return b.length ? q : y - 24; };
-    y = Math.max(alto(b1, M), alto(b2, b1.length ? M + mitad : M)) + 30;
+    zn = 'cli'; const y1 = alto(b1, M); zn = 'trabajo'; y = Math.max(y1, alto(b2, b1.length ? M + mitad : M)) + 30; zn = '';
     const uno = d.lineas.every(l => (l.c ?? 1) === 1), T = totales(d);
     const wi = Math.max(medir(L.imp, 'R', 9), medir(L.incluido, 'R', 10), ...d.lineas.map(l => medir($(importe(l)), 'R', 10))), wp = uno ? 0 : Math.max(medir(L.precio, 'R', 9), ...d.lineas.map(l => l.p == null ? 0 : medir($(l.p), 'R', 10))), wc = uno ? 0 : Math.max(medir(L.cant, 'R', 9), ...d.lineas.map(l => medir(cant(l.c ?? 1), 'R', 10)));
     const xp = X - wi - 22, xc = xp - wp - 22, wd = (uno ? X - wi : xc - wc) - 24 - M;
@@ -72,13 +72,14 @@ export function acomodar(d, neg, papel = 'carta') {
     const filas = d.lineas.map(l => ({ l, t: partir(l.d, 'R', 10, wd) })), altoF = f => Math.max(1, f.t.length) * 13.5 + 11, fin = cierre(true), tope = pie - 22;
     filas.forEach((f, i) => {
       // El último renglón se va con el total: nunca un total solo en una hoja
-      if (y + altoF(f) + (i === filas.length - 1 ? fin : 0) > tope && y > M + 60) { nueva(); y += 10; cab(); }
+      if (y + altoF(f) + (i === filas.length - 1 ? fin : 0) > tope && y > M + 60) { zn = ''; nueva(); y += 10; cab(); }
+      zn = 'r' + i;
       let q = y + 17; f.t.forEach((s, k) => tx(M, q + k * 13.5, s, 'R', 10));
       if (!uno && f.l.p != null) { tx(xc, q, cant(f.l.c ?? 1), 'R', 10, TX, 'r'); tx(xp, q, $(f.l.p), 'R', 10, TX, 'r'); }
       tx(X, q, f.l.p == null ? L.incluido : $(importe(f.l)), 'R', 10, f.l.p == null ? GRIS : TX, 'r');
       y += altoF(f); ln(M, y, X);
     });
-    cierre(false);
+    zn = ''; cierre(false); zn = 'fotos';
     // Fotos: de dos en dos, después de todo lo demás
     const fs = d.fotosV || [], af = (X - M - 14) / 2;
     for (let i = 0; i < fs.length; i += 2) {
@@ -90,20 +91,20 @@ export function acomodar(d, neg, papel = 'carta') {
       par.forEach((f, k) => p.push({ t: 'i', x: M + k * (af + 14), y, w: f.w, h: f.h, src: f.src })); y += hh + 14;
     }
     function cierre(solo) {
-      const c = d.c || {}, cs = [[L.ant, c.ant && T.total ? L.antx(c.ant, $(T.anticipo)) : ''], [L.ent, plazo(c.ent, d.idioma)], [L.val, plazo(c.val, d.idioma)], [L.gar, plazo(c.gar, d.idioma)], [impuesto(d.mon, d.idioma), plazo(c.imp, d.idioma)]].filter(a => a[1]);
+      const c = d.c || {}, cs = [[L.ant, c.ant && T.total ? L.antx(c.ant, $(T.anticipo)) : '', 'ant'], [L.ent, plazo(c.ent, d.idioma), 'ent'], [L.val, plazo(c.val, d.idioma), 'val'], [L.gar, plazo(c.gar, d.idioma), 'gar'], [impuesto(d.mon, d.idioma), plazo(c.imp, d.idioma), 'imp']].filter(a => a[1]);
       const wcol = (X - M) / Math.max(2, cs.length), ct = cs.map(a => partir(a[1], 'S', 10, wcol - 14)), hc = cs.length ? 16 + Math.max(...ct.map(a => a.length)) * 13.5 + 24 : 0;
       const nt = d.nota?.trim() ? partir(d.nota.trim(), 'R', 10, (X - M) * 0.72) : [], ct2 = neg.cuenta?.trim() ? partir(neg.cuenta.trim(), 'S', 10, (X - M) * 0.72) : [], hf = neg.firma || d.acepta ? 78 : 0;
       if (solo) return 68 + (T.desc ? 32 : 0) + hc + (nt.length ? nt.length * 14 + 18 : 0) + (ct2.length ? ct2.length * 14 + 30 : 0) + hf;
       y += 8;
-      if (T.desc) for (const [a, b] of [[L.sub, $(T.sub)], [L.descu, $(-T.desc)]]) { y += 16; tx(X - medir($(T.total), 'TN', 26) - 14, y, a, 'R', 10, GRIS, 'r'); tx(X, y, b, 'R', 10, TX, 'r'); }
-      y += 32; const st = $(T.total); tx(X, y, st, 'TN', 26, color, 'r'); tx(X - medir(st, 'TN', 26) - 14, y, L.total, 'R', 11, TX, 'r');
+      zn = 'desc'; if (T.desc) for (const [a, b] of [[L.sub, $(T.sub)], [L.descu, $(-T.desc)]]) { y += 16; tx(X - medir($(T.total), 'TN', 26) - 14, y, a, 'R', 10, GRIS, 'r'); tx(X, y, b, 'R', 10, TX, 'r'); }
+      zn = ''; y += 32; const st = $(T.total); tx(X, y, st, 'TN', 26, color, 'r'); tx(X - medir(st, 'TN', 26) - 14, y, L.total, 'R', 11, TX, 'r');
       // Doble raya bajo el total, como en los libros de cuentas
       const xt = X - medir(st, 'TN', 26) - 14 - medir(L.total, 'R', 11); ln(xt, y + 9, X, 0.6, TX); ln(xt, y + 11.5, X, 0.6, TX); y += 8;
       y += 34;
-      if (cs.length) { cs.forEach((a, i) => { const x = M + i * wcol; tx(x, y, a[0], 'R', 9, GRIS); ct[i].forEach((s, k) => tx(x, y + 15 + k * 13.5, s, 'S', 10)); }); y += hc; }
-      if (nt.length) { nt.forEach(s => { tx(M, y, s, 'R', 10); y += 14; }); y += 18; }
-      if (ct2.length) { tx(M, y, L.cuenta, 'R', 9, GRIS); y += 15; ct2.forEach(s => { tx(M, y, s, 'S', 10); y += 14; }); y += 15; }
-      if (neg.firma) firma(neg.firma, neg.nombre, M, y, 170, 44); if (d.acepta) firma(d.acepta, `${L.acepta} ${d.cli.n}`.trim(), X - 230, y, 230, 44); y += hf;
+      if (cs.length) { cs.forEach((a, i) => { const x = M + i * wcol; zn = a[2]; tx(x, y, a[0], 'R', 9, GRIS); ct[i].forEach((s, k) => tx(x, y + 15 + k * 13.5, s, 'S', 10)); }); y += hc; }
+      zn = 'nota'; if (nt.length) { nt.forEach(s => { tx(M, y, s, 'R', 10); y += 14; }); y += 18; }
+      zn = 'neg'; if (ct2.length) { tx(M, y, L.cuenta, 'R', 9, GRIS); y += 15; ct2.forEach(s => { tx(M, y, s, 'S', 10); y += 14; }); y += 15; }
+      if (neg.firma) firma(neg.firma, neg.nombre, M, y, 170, 44); zn = ''; if (d.acepta) firma(d.acepta, `${L.acepta} ${d.cli.n}`.trim(), X - 230, y, 230, 44); y += hf;
     }
   }
   function firma(f, quien, x, yy, w, h) {
@@ -113,20 +114,27 @@ export function acomodar(d, neg, papel = 'carta') {
   }
   function recibo() {
     const wl = Math.max(...[L.recibi, L.cantidad, L.concepto, L.forma].map(s => medir(s, 'R', 9.5))) + 20;
-    y += 32; tx(X, y, $(d.monto || 0), 'TN', 26, color, 'r'); tx(X - medir($(d.monto || 0), 'TN', 26) - 14, y, L.por, 'R', 11, TX, 'r');
+    zn = 'monto'; y += 32; tx(X, y, $(d.monto || 0), 'TN', 26, color, 'r'); tx(X - medir($(d.monto || 0), 'TN', 26) - 14, y, L.por, 'R', 11, TX, 'r');
     y += 8;
     const fila = (a, b, f = 'R') => { if (!b) return; const t = partir(b, f, 11, X - M - wl).slice(0, 2); y += 19; tx(M, y, a, 'R', 9.5, GRIS); t.forEach((s, i) => { if (i) y += 14; tx(M + wl, y, s, f, 11); }); y += 6; ln(M + wl, y, X); };
-    fila(L.recibi, d.cli.n, 'S'); fila(L.cantidad, letras(d.monto || 0, d.mon, d.idioma)); fila(L.concepto, d.concepto); fila(L.forma, d.forma ? L.formas[d.forma] : '');
-    const base = pie - 30;
+    zn = 'cli'; fila(L.recibi, d.cli.n, 'S'); zn = 'monto'; fila(L.cantidad, letras(d.monto || 0, d.mon, d.idioma)); zn = 'concepto'; fila(L.concepto, d.concepto); zn = 'forma'; fila(L.forma, d.forma ? L.formas[d.forma] : '');
+    const base = pie - 30; zn = 'monto';
     if (d.tot) {
       const s = d.tot - (d.antes || 0) - d.monto, fs = [[L.tot, $(d.tot)], ...(d.antes ? [[L.antes, $(d.antes)]] : []), [L.este, $(d.monto)], s > 0 ? [L.saldo, $(s)] : [L.cancelado, '']];
       let q = base - (fs.length - 1) * 14; for (const [a, b] of fs) { const u = fs[fs.length - 1][0] === a; tx(M, q, a, u ? 'S' : 'R', 9.5, u ? TX : GRIS); tx(M + 210, q, b, u ? 'S' : 'R', 9.5, TX, 'r'); q += 14; }
     }
-    if (neg.firma) firma(neg.firma, neg.nombre, X - 170, base - 62, 170, 44); else { ln(X - 170, base - 13, X, 0.75, TX); tx(X - 170, base, una(neg.nombre || L.firma, 170), 'R', 9, GRIS); }
+    zn = 'neg'; if (neg.firma) firma(neg.firma, neg.nombre, X - 170, base - 62, 170, 44); else { ln(X - 170, base - 13, X, 0.75, TX); tx(X - 170, base, una(neg.nombre || L.firma, 170), 'R', 9, GRIS); }
     if (d.tot && d.tot - (d.antes || 0) - d.monto <= 0) p.push({ t: 's', x: X - 118, y: base - 48, w: Math.max(medir(L.sello, 'T3', 30), medir(fecha(d.fecha, d.idioma), 'R', 8)) + 30, s: L.sello, f: fecha(d.fecha, d.idioma) });
   }
-  pags.forEach((q, i) => { p = q; ln(M, pie - 12, X); tx(M, pie, rec ? L.pieRec : L.pieCot, 'R', 7.5, GRIS); if (pags.length > 1) tx(X, pie, L.pag(i + 1, pags.length), 'R', 7.5, GRIS, 'r'); });
+  zn = null; pags.forEach((q, i) => { p = q; ln(M, pie - 12, X); tx(M, pie, rec ? L.pieRec : L.pieCot, 'R', 7.5, GRIS); if (pags.length > 1) tx(X, pie, L.pag(i + 1, pags.length), 'R', 7.5, GRIS, 'r'); });
   return { W, H, pags };
+}
+
+// Qué parte de la hoja queda bajo el dedo (en puntos de la hoja); '' si no hay nada cerca
+export function queToco(h, n, x, y) {
+  let mejor = 26, z = '';
+  for (const o of h.pags[n]) { if (o.t !== 'x' || o.q == null) continue; const w = medir(o.s, o.f, o.z), a = o.a === 'r' ? o.x - w : o.x, dx = Math.max(a - x, x - a - w, 0), dy = Math.max(o.y - o.z - y, y - o.y - 4, 0), k = dy + dx * .12; if (k < mejor) { mejor = k; z = o.q; } }
+  return z;
 }
 
 // Sello de hule: dos marcos, un poco torcido, tinta que deja ver lo de abajo

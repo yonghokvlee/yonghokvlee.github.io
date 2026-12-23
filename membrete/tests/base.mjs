@@ -9,3 +9,5 @@ export async function abrir(b, o = {}) {
   p.on('pageerror', e => p.fallas.push('error: ' + e.message)); p.on('console', m => ['error', 'warning'].includes(m.type()) && p.fallas.push(m.text()));
   await p.goto(U); await p.waitForSelector('.barra'); return p;
 }
+// De la portada a la primera hoja, saltando la presentación
+export const entrar = async (p, nombre, of) => { await p.click('[data-a=intro]'); await p.click('[data-a=poner]'); if (nombre) await p.fill('#nombre', nombre); await p.click('[data-a=aoficio]'); if (of) await p.click(`[data-a=oficio][data-i=${of}]`); };

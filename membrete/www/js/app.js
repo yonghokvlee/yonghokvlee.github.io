@@ -1,6 +1,6 @@
 import { MONEDAS, plata, crudo, leeMonto, leeCant, cant, importe, totales, letras, leeLista, memoria, busca, recibido, vacia, normal } from './core.js';
 import { UI, HOJA, OFICIOS, plazo, impuesto, fecha, fechaCorta, mesAnio } from './textos.js';
-import { TINTAS, acomodar, cargar, lienzo, pdf, tramoSvg } from './hoja.js';
+import { TINTAS, acomodar, cargar, lienzo, pdf, tramoSvg, queToco } from './hoja.js';
 import { ico } from './iconos.js';
 import SignaturePad from '../vendor/signature_pad.min.js';
 import { leer, guardar, compartir, leerFoto, guardarFoto, borrarFoto } from './telefono.js';
@@ -22,14 +22,16 @@ document.addEventListener('visibilitychange', () => document.hidden && ya()); ad
 let ra; function aviso(s, accion) { clearTimeout(ra); $('#aviso').innerHTML = `<span>${h(s)}</span>` + (accion ? `<button>${h(t.deshacer)}</button>` : ''); if (accion) $('#aviso button').onclick = () => { $('#aviso').innerHTML = ''; accion(); }; ra = setTimeout(() => $('#aviso').innerHTML = '', accion ? 7000 : 3500); }
 
 // ---- Pantallas con botón Atrás del teléfono
-const ir = (v, reemplaza) => { cerrarCapa(); history[reemplaza ? 'replaceState' : 'pushState'](v, ''); V = v; pintar(); scrollTo(0, 0); };
+// history.back() tarda un instante. Lo que toque el historial mientras tanto espera su turno, para que los toques rápidos no lo enreden
+let ignora = 0; const pend = [], historia = f => { if (ignora || pend.length) pend.push(f); else f(); };
+const ir = (v, reemplaza) => { cerrarCapa(); historia(() => history[reemplaza ? 'replaceState' : 'pushState'](v, '')); V = v; pintar(); scrollTo(0, 0); };
+const ENTRADA = ['intro', 'bienvenida', 'oficio']; // solo la primera vez: después, Atrás se las salta
 let alCerrar = null;
-const abrir = (html, fin) => { if (!capa.innerHTML) history.pushState({ ...V, capa: 1 }, ''); capa.innerHTML = `<div class="cajon" role="dialog" aria-modal="true">${html}</div>`; alCerrar = fin || null; };
+const abrir = (html, fin) => { $('#aviso').innerHTML = ''; if (!capa.innerHTML) { const v = { ...V, capa: 1 }; historia(() => history.pushState(v, '')); } capa.innerHTML = `<div class="cajon" role="dialog" aria-modal="true">${html}</div>`; alCerrar = fin || null; };
 function cerrarCapa() { if (capa.innerHTML) { capa.innerHTML = ''; alCerrar = null; } }
 // Cierra al instante y luego limpia el historial, para que un toque rápido no pierda lo escrito
-let ignora = 0;
-const cierra = () => { if (!capa.innerHTML) return; alCerrar?.(); cerrarCapa(); pintar(true); ignora++; history.back(); };
-addEventListener('popstate', e => { if (ignora) { ignora--; return; } if (capa.innerHTML) { alCerrar?.(); cerrarCapa(); pintar(true); return; } const v = e.state || { p: 'inicio' }; if (v.capa) return history.back(); if (V.p === 'editar') dejar(); V = v; if (V.id && !doc()) V = { p: 'inicio' }; pintar(); });
+const cierra = () => { if (!capa.innerHTML) return; alCerrar?.(); cerrarCapa(); pintar(true); historia(() => { ignora++; history.back(); }); };
+addEventListener('popstate', e => { if (ignora) { ignora--; while (pend.length && !ignora) pend.shift()(); return; } if (capa.innerHTML) { alCerrar?.(); cerrarCapa(); pintar(true); return; } const v = e.state || { p: 'inicio' }; if (v.capa || E.listo && ENTRADA.includes(v.p)) return history.back(); if (V.p === 'editar') dejar(); V = v; if (V.id && !doc()) V = { p: 'inicio' }; pintar(); });
 function dejar() { const d = doc(); if (d && !d.env && (!d.ed || vacia(d))) E.docs = E.docs.filter(x => x !== d); salvar(); }
 
 const idiomas = () => `<div class="op idis">${Object.keys(UI).map(l => `<button data-a="idioma" data-i="${l}" lang="${l}" aria-pressed="${E.idioma === l}">${{ es: 'Español', en: 'English', ko: '한국어' }[l]}</button>`).join('')}</div>`;
@@ -38,8 +40,8 @@ const L = () => HOJA[doc()?.idioma || E.idioma];
 const tinta = () => `style="--ink:${TINTAS[E.neg.tinta]}"`;
 function pintar(quieto) {
   t = UI[E.idioma]; document.documentElement.lang = E.idioma; const y = scrollY; clearInterval(vuelta);
-  app.innerHTML = { inicio, bienvenida, editar, hoja: vista, membrete , portada }[V.p === 'inicio' && !E.listo ? 'portada' : V.p]();
-  if (V.p === 'hoja') mostrar(); else if (V.p === 'editar') cargarFotos(doc()).then(() => document.querySelectorAll('[data-foto]').forEach(x => { x.src ||= F[x.dataset.foto]?.src; })); if (quieto) scrollTo(0, y); crecer(); encajar(); mirar(); ejemplo(); contar(); armarPortada(); color();
+  app.innerHTML = { inicio, intro, bienvenida, oficio, editar, hoja: vista, membrete, portada }[V.p === 'inicio' && !E.listo ? 'portada' : V.p]();
+  if (V.p === 'hoja') mostrar(); else if (V.p === 'editar') cargarFotos(doc()).then(() => document.querySelectorAll('[data-foto]').forEach(x => { x.src ||= F[x.dataset.foto]?.src; })); if (quieto) scrollTo(0, y); crecer(); encajar(); mirar(); ejemplo(); contar(); armarPortada(); if (V.p === 'intro') armarIntro(); color();
 }
 // Hojas de verdad en pequeño, dibujadas solo cuando se asoman
 const minis = new Map(), ojo = new IntersectionObserver(es => es.forEach(async e => { if (!e.isIntersecting) return; ojo.unobserve(e.target); const x = e.target, d = E.docs.find(y => y.id === x.dataset.mini); if (!d) return; const k = clave(d); try { let c = minis.get(k); if (!c) { await cargar(JSON.stringify([d, E.neg.nombre])); c = await lienzo(acomodar(d, E.neg, E.papel), 0, 150); minis.set(k, c); } x.replaceChildren(c); } catch (y) { console.warn(y); } }), { rootMargin: '200px' });
@@ -52,12 +54,12 @@ async function ejemplo() {
 let totAntes = null; // el total sube contando cuando se agrega un renglón
 function contar() { const b = $('.tot b'), d = doc(); if (!b || !d) { totAntes = null; return; } const a = totAntes, z = totales(d).total; totAntes = z; if (a == null || a === z || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const t0 = performance.now(), paso = n => { const k = Math.min(1, (n - t0) / 380); if (!b.isConnected) return; b.textContent = $$(k < 1 ? Math.round((a + (z - a) * (1 - (1 - k) ** 3)) / 100) * 100 : z, d.mon); if (k < 1) requestAnimationFrame(paso); }; requestAnimationFrame(paso); }
 // Baja la letra hasta que quepa la palabra más larga (nombres) o todo el renglón (casillas)
-function encajar() { document.querySelectorAll('.nom,.neg span,#nombre,#cli,.tot b').forEach(x => { x.style.fontSize = ''; x.style.overflowWrap = 'normal'; let n = parseFloat(getComputedStyle(x).fontSize); const alto = x.matches('.neg span,.gr') ? 2.6 : 9; while ((x.scrollWidth > x.clientWidth + 1 || x.offsetHeight > n * alto) && n > 14) x.style.fontSize = --n + 'px'; x.style.overflowWrap = ''; }); }
+function encajar() { document.querySelectorAll('.nom,.neg span,#nombre,#cli,.tot b').forEach(x => { x.style.fontSize = ''; x.style.overflowWrap = 'normal'; let n = parseFloat(getComputedStyle(x).fontSize); const alto = x.matches('.neg span') ? 2.6 : x.matches('.gr') ? 3.6 : 9; while ((x.scrollWidth > x.clientWidth + 1 || x.offsetHeight > n * alto) && n > 14) x.style.fontSize = --n + 'px'; x.style.overflowWrap = ''; }); }
 const crecer = () => document.querySelectorAll('textarea').forEach(x => { x.style.height = 'auto'; x.style.height = x.scrollHeight + 2 + 'px'; });
 
 // ---- Portada: solo antes de la primera hoja. Hojas de verdad, dibujadas aquí mismo, de tres oficios distintos.
 let vuelta = 0;
-const color = () => { const x = V.p === 'inicio' ? E.listo ? TINTAS[E.neg.tinta] : TINTAS[MUESTRAS[0].tinta] : '#CBD3D6'; $('meta[name=theme-color]').content = x; };
+const color = () => { const x = V.p === 'inicio' ? E.listo ? TINTAS[E.neg.tinta] : TINTAS[MUESTRAS[0].tinta] : V.p === 'intro' ? TINTAS.azul : '#CBD3D6'; $('meta[name=theme-color]').content = x; };
 const MUESTRAS = [
   { letra: 'T2', tinta: 'azul', of: 'carp', n: { es: 'Muebles Ávila', en: 'Avila Woodwork', ko: '한결 목공방' }, c: { es: 'Doña Marta Estrada', en: 'Martha Evans', ko: '김민수' }, p: [1850, 6400, 900] },
   { letra: 'T3', tinta: 'vino', of: 'herr', n: { es: 'Herrería El Quetzal', en: 'Quetzal Metalworks', ko: '대한 철공소' }, c: { es: 'Colegio Santa Lucía', en: 'St. Lucy School', ko: '한빛 유치원' }, p: [7850, 1200, 485] },
@@ -66,15 +68,20 @@ const MUESTRAS = [
 function portada() {
   return `<div class="portada">${MUESTRAS.map((m, i) => `<div class="fondo${i ? '' : ' ve'}" style="background:${TINTAS[m.tinta]}"></div>`).join('')}<div class="barra">${idiomas()}</div><h1>${t.lema}</h1><p>${t.lema2}</p>
   <div class="mesa" aria-hidden="true">${MUESTRAS.map((_, i) => `<div class="juego${i ? '' : ' ve'}"><i class="cotz"></i><i class="recb"></i></div>`).join('')}</div>
-  <div class="abajo"><button class="bot claro" data-a="poner">${t.ponerle}</button><button class="lisa" data-a="traer">${t.yaTengo}</button></div></div>`;
+  <div class="abajo"><button class="bot claro" data-a="intro" data-i="1">${t.empezar}</button><button class="lisa" data-a="traer">${t.yaTengo}</button></div></div>`;
+}
+function muestra(m, i) {
+  const l = E.idioma, k = { CRC: 100, COP: 1000, KRW: 1000, USD: .2 }[E.mon] || 1;
+  const neg = { nombre: m.n[l], giro: OFICIOS[m.of][l][0], tel: '5555 0100', dir: '', letra: m.letra, tinta: m.tinta }, base = { fecha: hoy(), cli: { n: m.c[l] }, idioma: l, mon: E.mon }, li = m.p.map((x, j) => ({ d: OFICIOS[m.of][l][j + 1], c: m.of === 'even' && !j ? 80 : j ? 1 : 2, p: x * 100 * k }));
+    const cot = { ...base, tipo: 'cot', num: 12 + i, trabajo: OFICIOS[m.of][l][1], lineas: li, c: { ant: 50, ent: { n: 8, u: 'd' }, val: { n: 15, u: 'd' } } };
+  return { cot, neg, base };
 }
 async function armarPortada() {
-  const P = $('.portada'); if (!P) return; const l = E.idioma, k = { CRC: 100, COP: 1000, KRW: 1000, USD: .2 }[E.mon] || 1, js = [...P.querySelectorAll('.juego')], fs = [...P.querySelectorAll('.fondo')], an = Math.min(1000, Math.round(P.clientWidth * .86 * Math.min(2, devicePixelRatio || 1)));
+  const P = $('.portada'); if (!P || V.p === 'intro') return; const l = E.idioma, js = [...P.querySelectorAll('.juego')], fs = [...P.querySelectorAll('.fondo')], an = Math.min(1000, Math.round(P.clientWidth * .86 * Math.min(2, devicePixelRatio || 1)));
   const respiro = () => new Promise(o => (window.requestIdleCallback || setTimeout)(o, { timeout: 400 })); // entre dibujo y dibujo, deja libre la pantalla
   await cargar(l === 'ko' ? '가' : '');
   const hacer = async (m, i) => {
-    const neg = { nombre: m.n[l], giro: OFICIOS[m.of][l][0], tel: '5555 0100', dir: '', letra: m.letra, tinta: m.tinta }, base = { fecha: hoy(), cli: { n: m.c[l] }, idioma: l, mon: E.mon }, li = m.p.map((x, j) => ({ d: OFICIOS[m.of][l][j + 1], c: m.of === 'even' && !j ? 80 : j ? 1 : 2, p: x * 100 * k }));
-    const cot = { ...base, tipo: 'cot', num: 12 + i, trabajo: OFICIOS[m.of][l][1], lineas: li, c: { ant: 50, ent: { n: 8, u: 'd' }, val: { n: 15, u: 'd' } } }, T = totales(cot).total, rec = acomodar({ ...base, tipo: 'rec', num: 31 + i, monto: T - Math.round(T / 2), tot: T, antes: Math.round(T / 2), concepto: HOJA[l].concSal(cot.trabajo), forma: 'tr', lineas: [] }, neg, E.papel);
+    const { cot, neg, base } = muestra(m, i), T = totales(cot).total, rec = acomodar({ ...base, tipo: 'rec', num: 31 + i, monto: T - Math.round(T / 2), tot: T, antes: Math.round(T / 2), concepto: HOJA[l].concSal(cot.trabajo), forma: 'tr', lineas: [] }, neg, E.papel);
     if (i) await respiro(); const a = await lienzo(acomodar(cot, neg, E.papel), 0, an); if (i) await respiro(); const r = await lienzo(rec, 0, an, false), s = await lienzo(rec, 0, an, true); s.className = 'sello';
     js[i].children[0].replaceChildren(a); js[i].children[1].replaceChildren(r, s); js[i].hecho = 1; if (!i) P.classList.add('armada');
   };
@@ -89,11 +96,23 @@ async function armarPortada() {
 function bienvenida() {
   const n = E.neg;
   return barra(idiomas()) + `<div class="papel" ${tinta()}><div class="cab"><div class="nom gr ${n.letra}" id="muestra">${h(n.nombre || t.letra0)}</div><div class="num"><b>${HOJA[E.idioma].cot}</b>${HOJA[E.idioma].no} 1</div></div>
-  <label class="campo"><span>${t.bien1}</span><input id="nombre" data-n="nombre" value="${h(n.nombre)}" placeholder="${t.bien1p}" autocomplete="organization" maxlength="70"></label>
-  <label class="campo"><span>${t.tel}</span><input data-n="tel" type="tel" value="${h(n.tel)}" autocomplete="tel" maxlength="40"></label>
-  ${letrasBot()}
-  <div class="campo"><span>${t.bien2}</span></div><div class="op">${Object.entries(OFICIOS).map(([k, v]) => `<button data-a="oficio" data-i="${k}" aria-pressed="${n.of === k}">${v[E.idioma][0]}</button>`).join('')}</div></div>
-  ${pieNuevo('margin-top:20px')}`;
+  <h1 class="preg">${t.bien1}</h1><label class="campo"><input id="nombre" data-n="nombre" value="${h(n.nombre)}" placeholder="${t.bien1p}" aria-label="${t.bien1}" autocomplete="organization" enterkeyhint="next" maxlength="70"></label></div>
+  <div class="pie" style="margin-top:20px"><button class="bot lleno" data-a="aoficio">${t.sigue}</button></div>`;
+}
+const oficio = () => barra() + `<div class="papel"><h1 class="preg" style="margin:0">${t.bien2}</h1><p class="gris">${t.bien2p}</p><div class="oficios">${Object.entries(OFICIOS).map(([k, v]) => `<button data-a="oficio" data-i="${k}" aria-pressed="${E.neg.of === k}">${v[E.idioma][0]}</button>`).join('')}</div></div>${pieNuevo('margin-top:20px')}`;
+
+// ---- Presentación: tres dibujos, solo la primera vez, y se puede saltar
+function intro() {
+  const n = V.n, l = E.idioma, o = OFICIOS.carp[l], k = { CRC: 100, COP: 1000, KRW: 1000, USD: .2 }[E.mon] || 1, a = $$(185000 * k), m = MUESTRAS[0];
+  const dib = { 1: `<div class="papelito"><small>${t.trabajo}</small><b>${o[1]}</b><small>${t.precio}</small><b class="cursor">${a}</b></div>`,
+    2: `<div class="hojita" id="hojita"></div><div class="papelito bajo"><small>${o[1]}</small><b class="cursor">${a}</b></div>`,
+    3: `<div class="globo"><div class="hojita" id="hojita"></div><p>${h(HOJA[l].msjCot(m.c[l], o[1], $$(totales(muestra(m, 0).cot).total)))}</p></div>` }[n];
+  return `<div class="portada"><div class="fondo ve" style="background:${TINTAS.azul}"></div><div class="barra"><button class="vol" data-a="atras">${ico('atras')}${t.atras}</button><button class="der" data-a="poner">${t.saltar}</button></div>
+  <div class="dib" aria-hidden="true">${dib}</div><div class="paso"><small>${n} / 3</small><h1>${t['paso' + n]}</h1><p>${t['paso' + n + 'p']}</p></div>
+  <div class="abajo"><button class="bot claro" data-a="${n < 3 ? 'intro' : 'poner'}" data-i="${n + 1}">${n < 3 ? t.sigue : t.ponerle}</button></div></div>`;
+}
+async function armarIntro() {
+  const x = $('#hojita'); if (!x) return; const { cot, neg } = muestra(MUESTRAS[0], 0); await cargar(E.idioma === 'ko' ? '가' : ''); const c = await lienzo(acomodar(cot, neg, E.papel), 0, Math.round(340 * Math.min(2, devicePixelRatio || 1))); if (x.isConnected) x.replaceChildren(c);
 }
 const pieNuevo = (x = '') => `<div class="pie" style="${x}"><button class="bot lleno" data-a="nuevo" data-i="cot">${t.cotizar}</button><button class="bot" data-a="nuevo" data-i="rec">${t.darRec}</button></div>`;
 const letrasBot = () => `<div class="campo"><span>${t.letra}</span></div><div class="letra">${Object.keys(t.letras).map(k => `<button class="${k}" data-a="letra" data-i="${k}" aria-pressed="${E.neg.letra === k}">${t.letras[k]}</button>`).join('')}</div>`;
@@ -136,10 +155,11 @@ function editar() {
   <div class="reng">${d.lineas.map((l, i) => `<button class="r" data-a="renglon" data-i="${i}"><span>${h(l.d)}${(l.c ?? 1) !== 1 && l.p != null ? `<small>${cant(l.c)} × ${$$(l.p, d.mon)}</small>` : ''}</span><span class="v">${l.p == null ? `<span class="g">${t.incluido}</span>` : $$(importe(l), d.mon)}</span></button>`).join('')}
   <button class="mas" data-a="renglon" data-i="-1">${ico('mas')}${t.agregar}${d.lineas.length ? '' : `<small>${t.agregarP}</small>`}</button></div>
   ${T.desc ? `<button class="r" data-a="cond" data-i="desc"><span>${t.descuento}</span><span class="v">${$$(-T.desc, d.mon)}</span></button>` : ''}<div class="tot"><span>${t.total}</span><b>${$$(T.total, d.mon)}</b></div>
-  <div class="cond">${['ant', 'ent', 'val', 'gar', 'imp'].map(k => `<button data-a="cond" data-i="${k}"><span>${t[k] || impuesto(d.mon, E.idioma)}</span>${valor(d, k)}</button>`).join('')}<label class="fecha"><span>${t.fecha}</span><span>${fecha(d.fecha, E.idioma)}<input type="date" data-f="1" value="${d.fecha}" aria-label="${t.fecha}"></span></label>${T.desc ? '' : `<button data-a="cond" data-i="desc"><span>${t.descuento}</span><span class="no">+</span></button>`}<button data-a="foto1"><span>${t.fotos}</span><span class="no">+</span></button></div>${d.fotos?.length ? `<div class="fotos">${d.fotos.map(k => `<button data-a="quitafoto" data-i="${k}" aria-label="${t.quitarL}"><img data-foto="${k}" src="${F[k]?.src || ''}" alt="${t.fotos}"></button>`).join('')}</div>` : ''}
-  <label class="campo" style="border-top:1px solid var(--raya)"><span>${t.nota}</span><textarea data-d="nota" rows="1" placeholder="${t.notaP}" maxlength="900">${h(d.nota)}</textarea></label></div>
+  <button class="mas plega" data-a="masc" aria-expanded="${!!E.masc}">${ico(E.masc ? 'atras' : 'mas')}${E.masc ? t.menosC : t.masC}<small>${E.masc ? '' : resumen(d)}</small></button>${E.masc ? `<div class="cond">${['ant', 'ent', 'val', 'gar', 'imp'].map(k => `<button data-a="cond" data-i="${k}"><span>${t[k] || impuesto(d.mon, E.idioma)}</span>${valor(d, k)}</button>`).join('')}<label class="fecha"><span>${t.fecha}</span><span>${fecha(d.fecha, E.idioma)}<input type="date" data-f="1" value="${d.fecha}" aria-label="${t.fecha}"></span></label>${T.desc ? '' : `<button data-a="cond" data-i="desc"><span>${t.descuento}</span><span class="no">+</span></button>`}<button data-a="foto1"><span>${t.fotos}</span><span class="no">+</span></button></div>${d.fotos?.length ? `<div class="fotos">${d.fotos.map(k => `<button data-a="quitafoto" data-i="${k}" aria-label="${t.quitarL}"><img data-foto="${k}" src="${F[k]?.src || ''}" alt="${t.fotos}"></button>`).join('')}</div>` : ''}
+  <label class="campo" style="border-top:1px solid var(--raya)"><span>${t.nota}</span><textarea data-d="nota" rows="1" placeholder="${t.notaP}" maxlength="900">${h(d.nota)}</textarea></label>` : ''}</div>
   <div class="pie" style="margin-top:20px"><button class="bot lleno" data-a="ver">${t.ver}</button></div>`;
 }
+const resumen = d => h([['ant', d.c.ant ? `${t.ant} ${d.c.ant} %` : ''], ...['ent', 'val', 'gar', 'imp'].map(k => [k, d.c[k] ? `${t[k] || impuesto(d.mon, E.idioma)} ${plazo(d.c[k], E.idioma)}` : ''])].map(x => x[1]).concat(d.nota?.trim() ? t.nota : '', d.fotos?.length ? `${t.fotos} ${d.fotos.length}` : '').filter(Boolean).join(', ') || t.masCp);
 const valor = (d, k) => { const s = k === 'ant' ? (d.c.ant ? `${d.c.ant} %` + (totales(d).total ? `, ${$$(totales(d).anticipo, d.mon)}` : '') : '') : plazo(d.c[k], E.idioma); return s ? `<span>${h(s)}</span>` : '<span class="no">+</span>'; };
 function editarRec(d) {
   const s = d.tot ? d.tot - (d.antes || 0) : 0, ant = d.ant && !d.antes ? d.ant : 0;
@@ -186,15 +206,38 @@ function cond(k) {
   ${k === 'ant' || k === 'imp' ? '' : `<label class="campo"><span>${t.otroTexto}</span><input id="cx" data-k="${k}" value="${h(v?.t || '')}" maxlength="60" autocomplete="off"></label>`}<div class="bots"><button class="bot lleno" data-a="cierra">${t.listo}</button></div>`);
 }
 
+// Cambiar una sola cosa sin salir de la hoja terminada
+function cambiar(z) {
+  const d = doc(), fin = `<div class="bots"><button class="bot lleno" data-a="cierra">${t.listo}</button></div>`;
+  if (z === 'neg') return ir({ p: 'membrete' }); if (/^r\d+$/.test(z)) return renglon(+z.slice(1)); if (['ant', 'ent', 'val', 'gar', 'imp', 'desc'].includes(z)) return cond(z);
+  const ops = z === 'monto' && d.tot ? [[d.tot - (d.antes || 0), d.antes ? t.elSaldo : t.todo]].map(([c, n]) => `<button data-a="monto" data-i="${c}">${n}: ${$$(c, d.mon)}</button>`).join('') : '';
+  const x = {
+    cli: () => quien(d, d.tipo === 'rec' ? t.recibi : t.para),
+    trabajo: () => `<label class="campo"><span>${t.trabajo}</span><textarea class="gr" id="trabajo" data-d="trabajo" rows="1" autocapitalize="sentences" maxlength="120">${h(d.trabajo)}</textarea></label>`,
+    concepto: () => `<label class="campo"><span>${t.concepto}</span><textarea class="gr" id="concepto" data-d="concepto" rows="1" autocapitalize="sentences" maxlength="160">${h(d.concepto || '')}</textarea></label>`,
+    nota: () => `<label class="campo"><span>${t.nota}</span><textarea data-d="nota" rows="1" maxlength="900">${h(d.nota)}</textarea></label>`,
+    monto: () => `<label class="campo"><span>${t.cantidad}</span><input id="monto" data-m="monto" inputmode="decimal" style="font-size:30px;min-height:58px" value="${crudo(d.monto)}" autocomplete="off" maxlength="15"></label><div class="op">${ops}</div><div class="letras" id="letras">${h(letras(d.monto || 0, d.mon, E.idioma))}</div><div class="aj" id="pasa">${pasa(d)}</div>`,
+    forma: () => `<div class="campo"><span>${t.forma}</span></div><div class="op">${Object.entries(HOJA[E.idioma].formas).map(([k, n]) => `<button data-a="forma" data-i="${k}" aria-pressed="${d.forma === k}">${n}</button>`).join('')}</div>`,
+    fecha: () => `<div class="cond"><label class="fecha"><span>${t.fecha}</span><span>${fecha(d.fecha, E.idioma)}<input type="date" data-f="1" value="${d.fecha}" aria-label="${t.fecha}"></span></label></div>`,
+  }[z];
+  if (!x) return A.editar(); abrir(x() + fin); crecer(); const c = $('#capa input:not([type=date]), #capa textarea'); if (c) { c.focus(); c.setSelectionRange?.(c.value.length, c.value.length); }
+}
+document.addEventListener('click', async e => {
+  const c = e.target.closest('#vista canvas'); if (!c || capa.innerHTML) return; const r = c.getBoundingClientRect(), n = [...c.parentNode.children].indexOf(c), id = V.id, p = await preparar(doc()); if (V.p !== 'hoja' || V.id !== id || capa.innerHTML) return;
+  const k = p.a.W / r.width; cambiar(queToco(p.a, n, (e.clientX - r.left) * k, (e.clientY - r.top) * k));
+});
+
 // ---- Hoja terminada
 let hecha = null, hechaClave = '';
 const clave = d => [d.id, d.mod, d.idioma, JSON.stringify([{ ...E.neg, logo: E.neg.logo?.src.length }, E.papel])].join('|');
+// Si ya se había mandado y cambió, la hoja lleva «Versión 2»
+function version(d) { if (!d.tocado) return; d.rev = (d.rev || 1) + 1; d.tocado = 0; d.mod = Date.now(); salvar(); }
 function vista() {
-  const d = doc(), r = d.tipo === 'cot' ? recibido(E.docs, d) : 0, pend = d.tipo === 'cot' && r < totales(d).total;
-  return barra(`<button class="der vol" data-a="editar">${ico('cambiar')}${t.editar}</button>`) + `<div class="idi"><span>${t.idiomaHoja}</span><div class="op">${Object.keys(UI).map(l => `<button data-a="hojai" data-i="${l}" aria-pressed="${d.idioma === l}">${t.lenguas[l]}</button>`).join('')}</div></div>
-  ${E.neg.nombre.trim() ? '' : `<button class="sinnom" data-a="membrete">${t.faltaNombre}</button>`}<div class="vista" id="vista" data-a="cerca"><div class="hueco" ${d.tipo === 'rec' ? 'style="aspect-ratio:612/396"' : ''}></div></div>
+  const d = doc(); version(d); const r = d.tipo === 'cot' ? recibido(E.docs, d) : 0, pend = d.tipo === 'cot' && r < totales(d).total;
+  return barra(`<button class="der vol" data-a="cerca">${ico('lupa')}${t.grande}</button>`) + `<div class="idi"><span>${t.idiomaHoja}</span><div class="op">${Object.keys(UI).map(l => `<button data-a="hojai" data-i="${l}" aria-pressed="${d.idioma === l}">${t.lenguas[l]}</button>`).join('')}</div></div>
+  ${E.neg.nombre.trim() && (E.neg.tel.trim() || d.env) ? '' : `<button class="sinnom" data-a="membrete">${E.neg.nombre.trim() ? t.faltaTel : t.faltaNombre}</button>`}<p class="tip">${ico('cambiar')}${t.tocaCambia}</p><div class="vista" id="vista"><div class="hueco" ${d.tipo === 'rec' ? 'style="aspect-ratio:612/396"' : ''}></div></div>
   <div class="hechos">${d.env && pend ? `<button class="s" data-a="cobrar">${ico('cobro')}${r ? t.otroRec : t.aceptoRec}</button>` : ''}${d.tipo === 'cot' && !d.acepta ? `<button data-a="firmacli">${ico('firma')}${t.firmaCli}</button>` : ''}<button data-a="duplicar">${ico('otra')}${t.duplicar}</button><button class="rojo" data-a="borrar">${ico('borrar')}${t.borrar}</button></div>
-  <div class="pie"><button class="bot" data-a="foto">${ico('foto')}${t.comoFoto}</button><button class="bot lleno" data-a="enviar">${ico('enviar')}${t.enviar}</button></div>`;
+  <div class="pie"><button class="bot" data-a="editar">${ico('cambiar')}${t.editar}</button><button class="bot lleno" data-a="mandar">${ico('enviar')}${t.mandar}</button></div>`;
 }
 async function cargarFotos(d) { for (const k of d?.fotos || []) if (!F[k]) try { F[k] = JSON.parse(await leerFoto(k)); } catch { } return (d?.fotos || []).map(k => F[k]).filter(Boolean); }
 function preparar(d) {
@@ -219,7 +262,7 @@ async function mandar(foto) {
     else blob = new Blob([await (p.pdf ||= pdf(p.a, d, E.neg))], { type: 'application/pdf' });
     const T = $$(d.tipo === 'rec' ? d.monto : totales(d).total, d.mon), L = HOJA[d.idioma], m = d.tipo === 'rec' ? L.msjRec(d.cli.n, '', T) : L.msjCot(d.cli.n, d.trabajo, T);
     const r = await compartir(blob, `${archivo(d)}.${ext}`, m);
-    if (r !== 'no') { d.env = d.env || Date.now(); E.sig[d.tipo] = Math.max(E.sig[d.tipo], d.num + 1); await ya(); if (V.p === 'hoja' && V.id === d.id) { navigator.vibrate?.(18); pintar(true); $('#vista').classList.add('sale'); } aviso({ descargado: t.descargado, vista: t.soloVista }[r] || t.yaPuesta); }
+    if (r !== 'no') { d.env = d.env || Date.now(); E.sig[d.tipo] = Math.max(E.sig[d.tipo], d.num + 1); await ya(); if (capa.innerHTML) cierra(); if (V.p === 'hoja' && V.id === d.id) { navigator.vibrate?.(18); pintar(true); $('#vista').classList.add('sale'); } aviso({ descargado: t.descargado, vista: t.soloVista }[r] || t.yaPuesta); }
   } catch (e) { console.warn(e); hechaClave = ''; aviso(t.noPdf); } finally { ocupado = false; if (b?.isConnected) { b.disabled = false; b.innerHTML = s; } }
 }
 
@@ -277,17 +320,17 @@ async function traer(f) {
     const x = JSON.parse(await f.text()); if (!x.membrete || !Array.isArray(x.docs) || !x.docs.every(sana)) throw 0;
     // Se juntan: lo que ya está en el teléfono no se pisa, salvo que la copia sea más nueva
     const m = new Map(E.docs.map(d => [d.id, d])); for (const d of x.docs) if (!m.has(d.id) || m.get(d.id).mod < d.mod) m.set(d.id, d); E.docs = [...m.values()]; for (const [k, v] of Object.entries(x.fotos || {})) if (/^\w+$/.test(k) && /^data:image\/jpeg;base64,[\w+/=]+$/.test(v?.src)) { F[k] = v; await guardarFoto(k, JSON.stringify(v)); } if (!E.neg.nombre && x.neg) { E.neg = { ...E.neg, ...x.neg }; if (E.neg.logo && !/^data:image\/(png|jpeg);base64,[\w+/=]+$/.test(E.neg.logo.src)) delete E.neg.logo; if (!TINTAS[E.neg.tinta]) E.neg.tinta = 'negro'; if (!t.letras[E.neg.letra]) E.neg.letra = 'T1'; if (MONEDAS[x.mon]) E.mon = x.mon; }
-    for (const k of ['cot', 'rec']) E.sig[k] = Math.max(E.sig[k], x.sig?.[k] | 0); E.copia = Math.max(E.copia, x.copia | 0); E.listo = 1; await ya(); if (V.p === 'bienvenida') ir({ p: 'inicio' }, 1); else pintar(true); aviso(t.traida(x.docs.length));
+    for (const k of ['cot', 'rec']) E.sig[k] = Math.max(E.sig[k], x.sig?.[k] | 0); E.copia = Math.max(E.copia, x.copia | 0); E.listo = 1; await ya(); if (ENTRADA.includes(V.p)) ir({ p: 'inicio' }, 1); else pintar(true); aviso(t.traida(x.docs.length));
   } catch { aviso(t.copiaMala); }
 }
 
 // ---- Toques
 const A = {
-  atras: () => history.back(), cierra,
+  atras: () => historia(() => history.back()), cierra,
   idioma: i => { E.idioma = i; if (E.neg.of) { const o = OFICIOS[E.neg.of]; if (Object.values(o).some(v => v[0] === E.neg.giro)) E.neg.giro = o[i][0]; } salvar(); pintar(true); },
   letra: i => { E.neg.letra = i; salvar(); pintar(true); }, tinta: i => { E.neg.tinta = i; salvar(); pintar(true); }, moneda: i => { E.mon = i; salvar(); pintar(true); }, papel: i => { E.papel = i; salvar(); pintar(true); },
   oficio: i => { E.neg.of = i; E.neg.giro = i === 'serv' ? '' : OFICIOS[i][E.idioma][0]; salvar(); pintar(true); },
-  poner: () => { ir({ p: 'bienvenida' }); $('#nombre').focus(); },
+  intro: i => ir({ p: 'intro', n: +i }), poner: () => { ir({ p: 'bienvenida' }); $('#nombre').focus(); }, aoficio: () => ir({ p: 'oficio' }), masc: () => { E.masc = !E.masc; salvar(); pintar(true); },
   membrete: () => ir({ p: 'membrete' }), mas: () => { V.mas = 1; pintar(true); },
   nuevo: i => { const uno = !E.listo; E.listo = 1; ir({ p: 'editar', id: crear(i).id }, uno); if (uno) ya(); }, abre: i => { const d = E.docs.find(x => x.id === i); ir({ p: d.env ? 'hoja' : 'editar', id: i }); },
   cliente: i => { const d = doc(); d.cli.n = i; tocar(d); $('#cli').value = i; $('#sugcli').innerHTML = ''; },
@@ -297,9 +340,10 @@ const A = {
   rquita: () => { const d = doc(), i = R.i, l = d.lineas[i]; d.lineas.splice(i, 1); R = null; tocar(d); cierra(); aviso(l.d, () => { d.lineas.splice(i, 0, l); tocar(d); pintar(true); }); },
   ponc: (i, b) => { const d = doc(), k = b.dataset.k; if (!i) delete d.c[k]; else d.c[k] = k === 'ant' ? +i : { n: parseInt(i), u: i.at(-1) }; tocar(d); cierra(); },
   descp: i => { const d = doc(); d.desc = Math.round(totales({ ...d, desc: 0 }).sub * i / 100); tocar(d); cierra(); },
-  monto: i => { const d = doc(); d.monto = +i; tocar(d); conc(d); pintar(true); }, forma: i => { const d = doc(); d.forma = d.forma === i ? null : i; tocar(d); pintar(true); },
-  ver: () => { const d = doc(); if (d.tipo === 'cot' && !d.lineas.length) { renglon(-1); return aviso(t.faltaReng); } if (d.tipo === 'rec' && !d.monto) { $('#monto').focus(); return aviso(t.faltaMonto); } if (d.tocado) { d.rev = (d.rev || 1) + 1; d.tocado = 0; d.mod = Date.now(); } ya(); ir({ p: 'hoja', id: d.id }, 1); },
+  monto: i => { const d = doc(); d.monto = +i; conc(d); tocar(d); capa.innerHTML ? cierra() : pintar(true); }, forma: i => { const d = doc(); d.forma = d.forma === i ? null : i; tocar(d); capa.innerHTML ? cierra() : pintar(true); },
+  ver: () => { const d = doc(); if (d.tipo === 'cot' && !d.lineas.length) { renglon(-1); return aviso(t.faltaReng); } if (d.tipo === 'rec' && !d.monto) { $('#monto').focus(); return aviso(t.faltaMonto); } version(d); ya(); ir({ p: 'hoja', id: d.id }, 1); },
   hojai: i => { const d = doc(); d.idioma = i; E.hojaIdioma = i; hechaClave = ''; salvar(); pintar(true); },
+  mandar: () => abrir(`<h2>${t.mandarT}</h2><p class="gris">${t.mandarP}</p><div class="bots col"><button class="bot lleno" data-a="enviar">${ico('enviar')}${t.enviar}</button><button class="bot" data-a="foto">${ico('foto')}${t.comoFoto}</button></div>`),
   enviar: () => mandar(false), foto: () => mandar(true),
   cobrar: () => { const c = doc(), T = totales(c), antes = recibido(E.docs, c); const r = crear('rec', { de: c.id, cli: { ...c.cli }, idioma: c.idioma, mon: c.mon, tot: T.total, antes, ant: T.anticipo, base: c.trabajo || c.lineas[0]?.d || HOJA[c.idioma].ref(c.num) }); r.monto = !antes && r.ant ? r.ant : r.tot - antes; conc(r); ir({ p: 'editar', id: r.id }); },
   duplicar: () => { const o = doc(), { id, num, fecha, mod, env, rev, tocado, ed, suyo, acepta, fotos, ...x } = structuredClone(o); const d = crear(o.tipo, { ...x, ...(o.tipo === 'rec' ? { de: undefined, tot: undefined, antes: undefined, ant: undefined } : { cli: { n: '' } }) }); ir({ p: 'editar', id: d.id }); },
@@ -307,7 +351,7 @@ const A = {
   borraya: () => { const d = doc(); E.docs = E.docs.filter(x => x !== d); ya(); cerrarCapa(); 
      ir({ p: 'inicio' }, 1); aviso(t.borrada, () => { E.docs.push(d); ya(); pintar(); }); },
   logo: () => elegir('image/*', ponLogo), sinlogo: () => { delete E.neg.logo; ya(); pintar(true); }, firmar: () => firmar(), firmacli: () => firmar(true), sinfirma: () => { delete E.neg.firma; ya(); pintar(true); }, limpia: () => firmar(paraCli), fguarda: guardaFirma,
-  cerca: (_, b) => b.classList.toggle('cerca'),
+  cerca: () => $('#vista').classList.toggle('cerca'),
   foto1: () => elegir('image/*', ponFoto), quitafoto: i => { const d = doc(); d.fotos = d.fotos.filter(k => k !== i); tocar(d); pintar(true); borrarFoto(i); aviso(t.fotos, () => { guardarFoto(i, JSON.stringify(F[i])); d.fotos.push(i); tocar(d); pintar(true); }); },
   sacar, traer: () => elegir('.json,application/json,text/plain,application/octet-stream', traer),
 };
@@ -321,14 +365,14 @@ document.addEventListener('input', e => {
   else if (D.c) { d.cli.n = v; tocar(d); $('#sugcli').innerHTML = nombres(d); }
   else if (D.d) { d[D.d] = D.d === 'nota' ? v : v.replace(/\n/g, ' '); if (D.d === 'concepto') d.suyo = v.trim() ? 1 : 0; tocar(d); }
   else if (D.f) { if (/^\d{4}-\d\d-\d\d$/.test(v)) { d.fecha = v; tocar(d); x.previousSibling.textContent = fecha(v, E.idioma); } }
-  else if (D.m) { d.monto = leeMonto(v); conc(d); tocar(d); if (!d.suyo && d.base) { $('#concepto').value = d.concepto; crecer(); } $('#letras').textContent = d.monto ? letras(d.monto, d.mon, E.idioma) : ''; $('#pasa').textContent = pasa(d); if ($('#queda')) $('#queda').textContent = $$(Math.max(0, d.tot - (d.antes || 0) - (d.monto || 0)), d.mon); }
+  else if (D.m) { d.monto = leeMonto(v); conc(d); tocar(d); if (!d.suyo && d.base && $('#concepto')) { $('#concepto').value = d.concepto; crecer(); } $('#letras').textContent = d.monto ? letras(d.monto, d.mon, E.idioma) : ''; $('#pasa').textContent = pasa(d); if ($('#queda')) $('#queda').textContent = $$(Math.max(0, d.tot - (d.antes || 0) - (d.monto || 0)), d.mon); }
   else if (D.k) { if (D.k === 'desc') d.desc = leeMonto(v) || 0; else if (v.trim()) d.c[D.k] = { t: v.trim() }; else delete d.c[D.k]; tocar(d); }
   else if (x.id === 'busca') { q = v; $('#filas').innerHTML = filas(); mirar(); }
   else if (x.id === 'rd') sugerir(); else if (x.id === 'rc' || x.id === 'rp') sumar();
   if (x.tagName === 'TEXTAREA') crecer();
 });
 document.addEventListener('paste', e => { if (e.target.id !== 'rd') return; const s = e.clipboardData.getData('text'); const ls = leeLista(s); if (ls.length < 2) return; e.preventDefault(); const d = doc(); d.lineas.push(...ls); R = null; tocar(d); cierra(); aviso(t.pegadas(ls.length)); });
-document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; const i = e.target.id; if (i === 'rd') { e.preventDefault(); $('#rc').focus(); $('#rc').select(); } else if (i === 'trabajo' || i === 'concepto') { e.preventDefault(); e.target.blur(); } else if (i === 'rc') $('#rp').focus(); else if (i === 'rp') { e.preventDefault(); A.rlisto(); } else if (e.target.tagName === 'INPUT') e.target.blur(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; const i = e.target.id; if (i === 'nombre' && V.p === 'bienvenida') return A.aoficio(); if (i === 'rd') { e.preventDefault(); $('#rc').focus(); $('#rc').select(); } else if (i === 'trabajo' || i === 'concepto') { e.preventDefault(); e.target.closest('#capa') ? cierra() : e.target.blur(); } else if (i === 'rc') $('#rp').focus(); else if (i === 'rp') { e.preventDefault(); A.rlisto(); } else if (e.target.tagName === 'INPUT') e.target.closest('#capa') ? cierra() : e.target.blur(); });
 document.addEventListener('focusin', e => { if (e.target.id === 'rc') setTimeout(() => e.target.select?.()); });
 
 (async () => {
