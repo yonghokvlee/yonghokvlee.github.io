@@ -148,13 +148,17 @@ export function planDay(c, log, today, w = W, salt = "") {
     .filter(x => x.a && !ban.has(x.a.id) && x.last.r !== 3 && x.last.r !== 0 && today - x.last.d >= w.practiceMin && today - x.last.d <= 10 && safe(x.a, c) && hasMats(x.a, c))
     .sort((x, y) => x.last.d - y.last.d);
   const extra = [];
-  if (due.length) { extra.push(due[0].a); ban.add(due[0].a.id); }
+  const flojo = () => [main, ...extra].some(a => fun(a.id) === 1); // como mucho una tarea sin gracia al día
+  const d0 = due.find(x => !flojo() || fun(x.a.id) > 1); if (d0) { extra.push(d0.a); ban.add(d0.a.id); }
+  // Los juegos que siguen usan solo lo básico de la casa: nadie se levanta a buscar cosas a medio juego.
   for (const k of order) {
     if (extra.length >= 2) break;
     if (k === main.area || extra.some(e => e.area === k)) continue;
-    const r = rank(k, c, log, today, st, ban, w, salt);
-    if (r.length) extra.push(r[0].a);
+    const g = rank(k, c, log, today, st, ban, w, salt).filter(x => !extraMats(x.a).length && (!flojo() || fun(x.a.id) > 1));
+    if (g.length) { extra.push(g[0].a); ban.add(g[0].a.id); }
   }
+  for (const k of [...order, ...order]) { if (extra.length >= 2) break; const r = rank(k, c, log, today, st, ban, w, salt), g = r.find(x => !extraMats(x.a).length) || r[0]; if (g) { extra.push(g.a); ban.add(g.a.id); } } // siempre hay tres juegos
+  if (extra.length === 2 && extra[1].likes.includes("move") && !extra[0].likes.includes("move")) extra.reverse(); // el cierre, más tranquilo
   return { main: main.id, extra: extra.map(a => a.id), steps: st };
 }
 
@@ -192,6 +196,12 @@ export function change(log, today) {
   const A1 = done.filter(e => e.d < f + 7), B1 = done.filter(e => e.d > today - 7); if (A1.length < 3 || B1.length < 3) return null;
   const alone = l => l.filter(e => e.r >= 2).length, sg = l => l.reduce((n, e) => n + (e.signs || []).length, 0);
   return { a: [alone(A1), A1.length, sg(A1)], b: [alone(B1), B1.length, sg(B1)] };
+}
+// Juegos que hoy salen con menos ayuda que la primera vez.
+export function mejoras(log) {
+  const m = {};
+  for (const e of log) if (e.r != null && !e.micro && BY[e.id]) (m[e.id] ||= []).push(e);
+  return Object.entries(m).filter(([, l]) => l.length > 1 && l[l.length - 1].r > l[0].r).map(([id, l]) => ({ id, de: l[0].r, a: l[l.length - 1].r, d: l[l.length - 1].d })).sort((x, y) => y.d - x.d);
 }
 // Señales que aparecieron por primera vez en los últimos 7 días.
 export function firsts(log, today) {

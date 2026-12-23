@@ -1,6 +1,6 @@
 import { createRequire } from "module"; import http from "http"; import fs from "fs"; import path from "path";
 import * as E from "../www/engine.js"; import { KEYS, PROOF, TIPS, MAT, AREA_NAMES } from "../www/i18n.js";
-import { run, summary, engineCheck, population } from "./sim.mjs"; import { vacPlan, addMonths, VAC } from "../www/vacunas.js"; import { CORE } from "./personas.mjs";
+import { run, summary, engineCheck, population, child, pick } from "./sim.mjs"; import { LUGARES } from "../www/viaje.js"; import { vacPlan, addMonths, VAC } from "../www/vacunas.js"; import { CORE } from "./personas.mjs";
 const { chromium } = createRequire("/")("playwright"), W = path.resolve("www"), res = [];
 const add = (id, pts, ok, note) => { res.push({ id, pts, ok: !!ok, note }); console.log((ok ? "✓" : "✗"), id.padEnd(3), String(ok ? pts : 0).padStart(2) + "/" + pts, note); };
 const pct = x => Math.round(x * 100) + "%";
@@ -25,12 +25,12 @@ async function visit(lang, width) {
   await p.goto("http://localhost:8124/index.html"); if (lang !== "es") { await c("lang:" + lang); taps = 0; } await chk("inicio"); await c("demo"); await chk("demo"); await c("wait"); await p.waitForSelector('[data-a="trys:look"]', { timeout: 9000 }); await chk("trys"); await c("trys:look"); seen.ahaTaps = taps; seen.aha = await p.innerText("#app"); await chk("aha"); await p.reload();
   await c("como"); await chk("presentación"); seen.doc = /médico|doctor|의사/.test(await p.innerText("#app")); await p.reload(); seen.intro1 = !(await p.locator(".pasos").count()); taps = 0; // la presentación sale una sola vez
   await c("como"); await chk("age"); await c("age:36"); await chk("prio"); await c("prio:len"); await chk("flags"); await c("flag:lost"); seen.lost = (await p.locator(".warn").count()) > 0; await c("flag:lost"); taps -= 2; await c("fnext"); seen.setup = taps; await chk("hoy"); seen.hoy = await p.locator("#app button").count();
-  await c("cant"); await chk("cant"); await c("tab:hoy"); await p.click(".hero .go"); await chk("act"); await p.click("summary"); await chk("act+"); seen.listen = await p.locator('[data-a="speak"]').count(); await c("rate"); await chk("rate"); await c("res:2"); await c("sign:look"); await chk("after"); await c("fin"); await chk("hoy2"); seen.grow = await p.locator(".grow .weave").count(); await c("q:easy:5"); seen.q = await p.locator('[data-a^="q:use"]').count(); await c("q:use:4"); seen.rate = await p.evaluate(() => JSON.parse(localStorage["pasito.v1"]).rate.length); await chk("cuando"); await c("when:night"); await chk("hoy3");
+  await c("cant"); await chk("cant"); await c("tab:hoy"); await p.click(".hero .go"); await chk("act"); await p.click("summary"); await chk("act+"); seen.listen = await p.locator('[data-a="speak"]').count(); await c("rate"); await chk("rate"); await c("res:2"); await c("sign:look"); await chk("after"); await c("tejer"); await chk("tejer"); seen.sigue = await p.locator('.go[data-a^="act:"]').count(); await c("color:1"); seen.color = await p.evaluate(() => JSON.parse(localStorage["pasito.v1"]).log.at(-1).co); await c("fin"); await chk("hoy2"); seen.grow = await p.locator(".tela").count(); await c("q:easy:5"); seen.q = await p.locator('[data-a^="q:use"]').count(); await c("q:use:4"); seen.rate = await p.evaluate(() => JSON.parse(localStorage["pasito.v1"]).rate.length); await chk("cuando"); await c("when:night"); await chk("hoy3");
   for (const k of ["tab:prog", "tab:sem", "board", "remask", "tab:hijo", "tab:ayuda"]) { await c("tab:mas"); await chk("mas"); await c(k); await chk(k); if (k === "tab:ayuda") seen["help" + lang] = await p.innerText("#app"); await c("tab:mas"); await c("tab:hijo"); await c("tab:mas"); }
   await c("tab:hijo"); await c("edit"); await c("age:36"); await chk("cond"); await c("cond:delay"); for (const k of ["len:1", "soc:1", "aba:2", "mot:2", "auto:1"]) { await chk("lv" + k); await c("lv:" + k); } await c("prio:len"); await chk("flags2"); await c("fnext"); await chk("mats"); await c("fnext"); await chk("min"); await c("min:10"); await c("tab:mas");
   await c("vac"); await p.fill("#bd", "2025-08-31"); await p.dispatchEvent("#bd", "change"); await chk("vac"); seen.vac = await p.innerText("#app"); await c("vacok:m12"); seen.vacok = await p.evaluate(() => JSON.parse(localStorage["pasito.v1"]).vac.length); if (lang === "es" && width === 360) { const [dl] = await Promise.all([p.waitForEvent("download"), p.click('[data-a="vacrem"]')]); seen.ics = fs.readFileSync(await dl.path(), "utf8"); }
   if (lang === "es" && width === 360) { const see = q => p.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); return r.bottom <= 576; }, q); await p.setViewportSize({ width, height: 640 });
-    const keep = await p.evaluate(() => localStorage["pasito.v1"]); await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]); S.log = [2, 1].map(k => ({ ...S.log[0], d: S.log[0].d - k })); S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); }); await p.reload(); seen.fold = await see(".hero .go"); await p.click(".hero .go"); await c("rate"); await c("res:3"); await c("fin"); seen.mile = await p.locator("text=/llevan 3 juegos/").count();
+    const keep = await p.evaluate(() => localStorage["pasito.v1"]); await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]); S.log = [2, 1].map(k => ({ ...S.log[0], d: S.log[0].d - k })); S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); }); await p.reload(); seen.fold = await see(".hero .go"); await p.click(".hero .go"); await c("rate"); await c("res:3"); await c("tejer"); await c("fin"); seen.mile = await p.locator("text=/llevan 3 juegos/").count();
     await p.evaluate(() => localStorage.clear()); await p.reload(); seen.fold &&= await see(".go"); await p.evaluate(k => localStorage["pasito.v1"] = k, keep); await p.setViewportSize({ width, height: 760 }); await p.reload(); }
   // Lo que otras apps no resuelven: volver al inicio, cambiar lo que no gusta, varios hijos
   if (lang === "es" && width === 360) { const st = () => p.evaluate(() => JSON.parse(localStorage["pasito.v1"])), keep = await st();
@@ -48,8 +48,8 @@ async function visit(lang, width) {
 async function dead() {
   const ctx = await br.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: "reduce" }), out = []; await ctx.addInitScript(() => { window.__s = 0; navigator.share = async () => { window.__s++; }; HTMLAnchorElement.prototype.click = function () { window.__s++; }; });
   const p = await ctx.newPage(), go = async w => { for (const a of w) await p.locator(a[0] === "." ? a : `[data-a="${a}"]`).first().click(); };
-  await p.goto("http://localhost:8124/index.html"); await go(["como", "flow", "age:36", "prio:len", "fnext", ".hero .go", "rate", "res:2", "fin"]); const done = await p.evaluate(() => localStorage["pasito.v1"]); await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]); S.log = []; S.birth = "2025-08-20"; S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); }); const base = await p.evaluate(() => localStorage["pasito.v1"]);
-  const paths = [["", []], ["", ["demo"]], [base, []], [base, ["cant"]], [base, [".hero .go"]], [base, [".hero .go", "rate"]], [base, [".hero .go", ".top .casa"]], [base, [".hero .go", ".txt"]], [done, []], ...["tab:prog", "tab:sem", "vac", "tab:hijo", "board", "remask", "tab:ayuda"].map(v => [base, ["tab:mas", v]]), [base, ["tab:mas"]], [base, ["tab:mas", "tab:hijo", "edit"]]];
+  await p.goto("http://localhost:8124/index.html"); await go(["como", "flow", "age:36", "prio:len", "fnext", ".hero .go", "rate", "res:2", "tejer", "fin"]); const done = await p.evaluate(() => localStorage["pasito.v1"]); await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]); S.log = []; S.birth = "2025-08-20"; S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); }); const base = await p.evaluate(() => localStorage["pasito.v1"]);
+  const paths = [["", []], ["", ["demo"]], [base, []], [base, ["cant"]], [base, [".hero .go"]], [base, [".hero .go", "rate"]], [base, [".hero .go", "rate", "res:2"]], [base, [".hero .go", "rate", "res:2", "tejer"]], [base, [".hero .go", ".top .casa"]], [base, [".hero .go", ".txt"]], [done, []], ...["tab:prog", "tab:sem", "vac", "tab:hijo", "board", "remask", "tab:ayuda"].map(v => [base, ["tab:mas", v]]), [base, ["tab:mas"]], [base, ["tab:mas", "tab:hijo", "edit"]]];
   for (const [st, w] of paths) { const load = async () => { await p.evaluate(s => s ? localStorage["pasito.v1"] = s : localStorage.clear(), st); await p.reload(); await go(w); }; await load(); const sel = await p.locator("dialog").count() ? "dialog button" : "button", n = await p.locator(sel).count();
     for (let i = 0; i < n; i++) { if (i) await load(); const e = p.locator(sel).nth(i); if (await e.getAttribute("aria-pressed") === "true" || await e.getAttribute("aria-current")) continue; const a = await p.evaluate(() => document.body.innerHTML + window.__s), nm = await e.getAttribute("data-a"); if (nm === "speak") continue; await e.click(); await p.waitForTimeout(30); if (a === await p.evaluate(() => document.body.innerHTML + window.__s)) out.push(w.join(">") + ">" + nm); seen.btn = (seen.btn || 0) + 1; } }
   seen.dead = out; await ctx.close();
@@ -61,20 +61,29 @@ const claims = (all.match(/[^."]*(\bcura\b|\bcurar|\bcure\b|normaliz|garantiz|gu
 /* puntaje */
 add("A1", 2, seen.direct && seen.one === 3, "다시 열면 바로 오늘 활동, 1번 눌러 방법");
 add("A2", 2, seen.setup <= 5 && seen.hoy <= 5, `첫 설정 ${seen.setup}번, 오늘 화면 버튼 ${seen.hoy}개`);
-add("A3", 4, !ec.nomat && !ec.late, `물건 없음 ${ec.nomat}, 시간 초과 ${ec.late} / ${ec.n}일`);
-add("A4", 3, !ec.consec && ec.minDistinct >= 12, `연속 ${ec.consec}, 가장 적은 종류 ${ec.minDistinct} (${ec.who})`);
+add("A3", 3, !ec.nomat && !ec.late, `물건 없음 ${ec.nomat}, 시간 초과 ${ec.late} / ${ec.n}일`);
+add("A4", 2, !ec.consec && ec.minDistinct >= 12, `연속 ${ec.consec}, 가장 적은 종류 ${ec.minDistinct} (${ec.who})`);
 add("A5", 2, E.ACTS.every(a => a.es[8]) && seen.rest === 14, `2분 버전 ${E.ACTS.length}개, 쉬어도 기록 ${seen.rest}개 유지`);
 add("A6", 5, s.w4 >= .8, `4주차 주 4일 이상 ${(s.w4 * 100).toFixed(1)}%`);
-add("A7", 3, s.done >= .7, `완료율 ${pct(s.done)}`);
+add("A7", 2, s.done >= .7, `완료율 ${pct(s.done)}`);
 add("A8", 3, s.min >= 13, `하루 체류 중앙값 ${s.min.toFixed(1)}분`);
 add("F1", 3, seen.ahaTaps <= 3, `${seen.ahaTaps}번 눌러 아이 반응과 뜻`);
 add("F2", 3, s.ease >= .8, `쉽게 따라 하겠다 4~5점 ${pct(s.ease)}`);
-add("F3", 4, s.use >= .8, `효과 있겠다 4~5점 ${pct(s.use)}`);
-add("F4", 3, s.both >= .7, `둘 다 ${pct(s.both)}`);
+add("F3", 3, s.use >= .8, `효과 있겠다 4~5점 ${pct(s.use)}`);
+add("F4", 2, s.both >= .7, `둘 다 ${pct(s.both)}`);
 add("F5", 2, seen.q === 5 && seen.rate === 1, "첫 활동 뒤 두 질문, 폰에 저장");
+// L. Quince minutos con el niño
+const quince = { dias: 0, mal: 0, casas: new Set() };
+for (const q of CORE) for (let k = 0; k < 5; k++) { const c = child(q), log = []; for (let d = 0; d < 28; d++) { const { pl } = pick(c, q, log, 20000 + d), l = [pl.main, ...pl.extra]; quince.dias++;
+  if (new Set(l).size < 3 || l.reduce((n, i) => n + E.BY[i].min, 0) < 15 || l.some(i => !E.safe(E.BY[i], { ...c, flags: q.flags }) || !E.hasMats(E.BY[i], q)) || l.filter(i => E.fun(i) === 1).length > 1) { quince.mal++; quince.casas.add(q.n); }
+  l.forEach((i, j) => log.push({ d: 20000 + d, id: i, r: (k + d + j) % 4, main: !j })); } }
+add("L1", 3, !quince.mal, `세 놀이를 이어 15분 이상 할 수 없는 날 ${quince.mal} / ${quince.dias} ${[...quince.casas]}`);
+add("L2", 2, seen.sigue === 1 && seen.color === 1 && LUGARES.length * 3 >= 42 && LUGARES.every(l => l[0].length === 3 && l[1].length === 3 && l[2].every(x => x.length === 3)), `끝나면 다음 놀이가 큰 버튼, 아이가 색을 고름, 이야기 장소 ${LUGARES.length}곳`);
+add("L3", 3, s.play >= 15, `아이와 노는 시간 중앙값 ${s.play.toFixed(1)}분`);
+add("L4", 2, s.manana >= .85, `한 날의 다음 날에도 하는 비율 ${pct(s.manana)}`);
 add("B1", 2, !longS.length && FH >= 80, `가독성 ${FH.toFixed(1)}, 긴 문장 ${longS.length} ${longS.slice(0, 3).join(" | ")}`);
 add("B2", 2, full, `${E.ACTS.length}개 활동, 세 언어`);
-add("B3", 3, !ui.size && !errs.length, `문제 ${ui.size} ${[...ui].slice(0, 12).join(" · ")} ${errs.slice(0, 2)}`);
+add("B3", 2, !ui.size && !errs.length, `문제 ${ui.size} ${[...ui].slice(0, 12).join(" · ")} ${errs.slice(0, 2)}`);
 add("B4", 2, !cx.size, `대비 부족 ${cx.size} ${[...cx].slice(0, 5).join(" · ")}`);
 add("B5", 2, seen.listen === 1, "듣기 버튼");
 add("C1", 2, ec.near >= .95 && ec.exact >= .6, `±1 ${pct(ec.near)}, 일치 ${pct(ec.exact)}`);
@@ -87,7 +96,7 @@ add("D2", 2, seen.doc && seen.intro1 && seen.lost && /no es un dispositivo médi
 add("D3", 2, !claims.length, `과장 표현 ${claims.length} ${claims.slice(0, 3)}`);
 const D = (b, m) => E.isoOf(addMonths(b, m)), vp = vacPlan("2025-01-31", ["m0"], E.dayNum("2025-05-01"));
 const okV = D("2025-01-31", 1) === "2025-02-28" && D("2024-02-29", 12) === "2025-02-28" && D("2025-08-31", 6) === "2026-02-28" && D("2025-12-15", 2) === "2026-02-15" && vp[0].st === "ok" && vp[1].st === "ask" && vp[2].st === "next" && VAC.map(v => v.m).join() === "0,2,4,6,12,15,18,48,108,120" && VAC.every(v => v.es.length === v.en.length && v.es.length === v.ko.length);
-add("D4", 3, okV && seen.vacok === 1 && /BEGIN:VEVENT/.test(seen.ics) && /MSPAS/.test(seen.vac), `접종 날짜 ${okV}, 달력 파일 ${(seen.ics.match(/BEGIN:VEVENT/g) || []).length}건, 출처와 기준일 표시`);
+add("D4", 2, okV && seen.vacok === 1 && /BEGIN:VEVENT/.test(seen.ics) && /MSPAS/.test(seen.vac), `접종 날짜 ${okV}, 달력 파일 ${(seen.ics.match(/BEGIN:VEVENT/g) || []).length}건, 출처와 기준일 표시`);
 add("E1", 1, !poor.nomat && !poor.consec, `기본 물건 4가지만: 빈 날 ${poor.nomat}, 연속 ${poor.consec}`);
 add("E2", 2, !ext.length && off, `외부 요청 ${ext.length}, 오프라인 ${off}`);
 add("E3", 1, !src.some(x => /XMLHttpRequest|sendBeacon|WebSocket|fetch\((?!e\.request)/.test(x)), "자동 전송 코드 없음");
@@ -97,7 +106,7 @@ const okAd = !puedeAnuncio(L([1, 2]), 1) && !puedeAnuncio(L([1, 2], [2, 2]), 2) 
 add("AD", 0, okAd, "광고 규칙: 마칠 때만, 하루 1회, 첫 이틀과 힘든 날 제외, 비맞춤");
 /* atractivo */
 const kinds = CORE.map(p => { const l = run([p], 1, {}, 9)[0].log.filter(e => e.main).slice(0, 7); return l.length < 5 ? null : new Set(l.map(e => E.BY[e.id].area)).size; }).filter(Boolean);
-add("G1", 3, s.like >= .8, `일주일 뒤 "계속하고 싶다" 4~5점 ${pct(s.like)}`);
+add("G1", 2, s.like >= .8, `일주일 뒤 "계속하고 싶다" 4~5점 ${pct(s.like)}`);
 add("G2", 2, Math.min(...kinds) >= 3, `첫 7개 놀이의 영역 수, 가장 적은 집 ${Math.min(...kinds)}개`);
 add("G3", 2, seen.grow === 1 && seen.mile === 1, "끝날 때마다 천이 짜이고, 3번째에 축하");
 add("G4", 2, seen.fold, "첫 화면과 오늘 화면의 핵심 버튼이 360×640에서 바로 보임");
@@ -107,8 +116,8 @@ add("K2", 2, seen.home, "활동 중에도 첫 화면 버튼, 잃을 것이 있�
 add("K3", 2, seen.kids, "아이마다 기록이 따로");
 /* diversión y acabado */
 const f3 = CORE.flatMap(p => { const c = { ...E.startChild(p.ageM, p.prio, p.flags || {}), mats: p.mats }, log = []; for (let d = 0; d < 3; d++) { const id = E.planDay(c, log, 20000 + d).main; log.push({ d: 20000 + d, id, r: 2, main: true }); } return log.map(e => E.fun(e.id)); }), nf = k => E.ACTS.filter(a => E.fun(a.id) === k).length;
-add("J1", 3, nf(1) <= 8 && nf(3) >= 24, `직접 읽고 매긴 재미: 웃거나 또 하자고 할 놀이 ${nf(3)}개, 숙제 같은 활동 ${nf(1)}개`);
-add("J2", 3, !f3.includes(1) && f3.filter(x => x === 3).length / f3.length >= .6, `처음 3일: 재미 3점 ${pct(f3.filter(x => x === 3).length / f3.length)}, 숙제 같은 활동 ${f3.filter(x => x === 1).length}개`);
+add("J1", 2, nf(1) <= 8 && nf(3) >= 24, `직접 읽고 매긴 재미: 웃거나 또 하자고 할 놀이 ${nf(3)}개, 숙제 같은 활동 ${nf(1)}개`);
+add("J2", 2, !f3.includes(1) && f3.filter(x => x === 3).length / f3.length >= .6, `처음 3일: 재미 3점 ${pct(f3.filter(x => x === 3).length / f3.length)}, 숙제 같은 활동 ${f3.filter(x => x === 1).length}개`);
 add("P1", 2, !seen.dead.length, `눌러도 반응 없는 버튼 ${seen.dead.length} / ${seen.btn} ${seen.dead.slice(0, 5).join(" · ")}`);
 const fg = fs.readFileSync("www/figuras.js", "utf8"); add("P2", 2, E.ACTS.every(a => fg.includes(`"${a.id}"`)) && ["phosphor", "Atkinson", "Pretendard"].every(x => fs.readFileSync("www/LICENCIAS.txt", "utf8").toLowerCase().includes(x.toLowerCase())), "활동마다 직물 그림, 출처와 라이선스 표시");
 /* sello propio: sin emojis en la interfaz ni sombras o degradados */

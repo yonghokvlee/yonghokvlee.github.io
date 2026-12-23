@@ -85,3 +85,11 @@ a{color:var(--anil)}.tel{display:inline-flex;align-items:center;min-height:44px;
 .entra main{animation:entra .22s ease-out}@keyframes entra{from{opacity:.3;transform:translateY(8px)}}.grow .weave{animation:tejer 1s ease-out both}@keyframes tejer{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}
 @media (max-height:700px){.tapa{height:43vh;margin-bottom:18px}.lienzo{height:24vh;margin-bottom:18px}h1{font-size:30px}.hero .why{margin-bottom:18px}}
 .pasos{list-style:none;padding:0;margin:18px 0 24px}.pasos li{display:flex;align-items:center;gap:18px;padding:12px 0;border-top:1px solid var(--raya)}.pasos svg{width:84px;height:84px;flex:none}
+/* el viaje */
+.tela{display:block;width:calc(100% + 2*var(--g));margin:0 calc(-1*var(--g))}.hero .tela{margin-bottom:14px}
+.lugar{color:var(--mid)}.lugar b{color:var(--grana);margin-right:8px}.cuento{font-size:21px;line-height:1.35}.hero .cuento{margin-top:2px}.stack>.cuento{margin:22px 0}.stack>.tela{margin-top:18px;margin-bottom:20px}.stack>.cuento{padding-left:14px;border-left:3px solid var(--grana)}.hero .cuento{margin-bottom:18px}
+.juego{display:flex;align-items:center;gap:16px}.juego>svg{width:76px;height:76px;flex:none}.juego h1{font-size:28px}.juego .facts{margin-top:4px}.hero .juego+.why{margin-top:12px}
+.mejora{font-weight:700;color:var(--grana)}
+.hilos{display:flex;gap:14px}.hilos button{width:88px;padding:5px 5px 8px;font-size:16px;text-align:center;border:1.5px solid var(--raya)}.hilos button[aria-pressed=true]{border:3px solid var(--anil);padding:3.5px 3.5px 6.5px;font-weight:700}.hilos svg{display:block;width:100%;margin-bottom:6px}
+.puesto{margin-top:20px}.puesto b{display:block;margin-bottom:8px}
+@media (prefers-reduced-motion:no-preference){.cosiendo .cose{animation:cose 1.4s steps(24) both}@keyframes cose{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}}

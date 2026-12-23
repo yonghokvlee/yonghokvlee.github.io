@@ -10,20 +10,7 @@ function puntos(w, h, y0, hilos, f) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = f(x, y); if (c) p[c] = (p[c] || "") + `M${x} ${y + y0}h.9v.86h-.9z`; }
   return Object.entries(p).map(([c, d]) => `<path fill="${hilos[c]}" d="${d}"/>`).join("");
 }
-// Adornos sencillos de punto de cruz (corazón y flor). A propósito no hay rombos ni grecas: no imitamos los tejidos de ningún pueblo.
-const ADORNO = [[".11.11.", "1111111", "1111111", "1111111", ".11111.", "..111..", "...1..."], ["..111..", "..111..", "1112111", "1122211", "1112111", "..111..", "..111.."]];
 const borde = (x, y, H) => y === 1 || y === H - 2 ? mod(x, 4) < 2 ? 1 : 2 : 0;
-// La tela grande: el dibujo de la actividad entre adornos.
-export function lienzo(id, area = "len") {
-  const [g, a, b] = PAR[area], W = 112, H = 37, c = figura(id), x0 = Math.round((W - c.w) / 2), y0 = Math.round((H - c.h) / 2);
-  const f = (x, y) => {
-    const e = borde(x, y, H); if (e) return e;
-    if (c.en(x - x0, y - y0)) return 1;
-    const u = mod(Math.floor(Math.abs(x - (W - 1) / 2)) - 17, 14), v = y - 15, l = Math.abs(x - (W - 1) / 2); // a los lados, fuera del dibujo
-    return l >= 17 && u < 7 && v >= 0 && v < 7 ? +ADORNO[hash(id) < .5 ? 0 : 1][v][u] || 0 : 0;
-  };
-  return `<svg class="lienzo" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="${W}" height="${H}" fill="${g}"/>${puntos(W, H, 0, { 1: a, 2: b }, f)}</svg>`;
-}
 // Un retazo cuadrado con el dibujo de una actividad.
 const N = 29;
 const cuadro = (id, area) => {
@@ -31,6 +18,18 @@ const cuadro = (id, area) => {
   return `<rect width="${N}" height="${N}" fill="${g}"/>` + puntos(N, N, 0, { 1: a, 2: b }, (x, y) => c.en(x - x0, y - y0) ? 1 : (x === 0 || y === 0 || x === N - 1 || y === N - 1) && (x + y) % 2 === 0 ? 2 : 0);
 };
 export const retazo = (id, area) => `<svg viewBox="0 0 ${N} ${N}" aria-hidden="true">${cuadro(id, area)}</svg>`;
+// La tela del viaje: tres tramos. Lo que falta se ve apenas marcado; el que sigue, un poco más.
+export const COLOR = [[GRANA, ALGODON], [ANIL, ALGODON], [ALGODON, GRANA]];
+export function tela(figs, hechos, nuevo = -1) {
+  const A = 37, H = 41, HUECO = ["#D9DBE3", "#9AA2BF"];
+  return `<svg class="tela" viewBox="0 0 ${A * 3} ${H}" aria-hidden="true">${figs.map((id, i) => {
+    const c = figura(id), x0 = Math.round((A - c.w) / 2), y0 = Math.round((H - c.h) / 2), e = hechos[i], sig = i === hechos.length;
+    const hilo = e ? COLOR[e.co || 0] : ["#FFFFFF", HUECO[+sig]];
+    const f = (x, y) => borde(x, y, H) ? (e || sig ? 1 : 2) : c.en(x - x0, y - y0) && (e || (x + y) % 2 === 0) ? 1 : 0;
+    return `<g transform="translate(${i * A} 0)"><g${i === nuevo ? ' class="cose"' : ""}><rect width="${A}" height="${H}" fill="${hilo[0]}"/>${puntos(A, H, 0, { 1: hilo[1], 2: HUECO[0] }, f)}</g></g>`;
+  }).join("")}</svg>`;
+}
+export const muestra = (id, co) => { const c = figura(id), x0 = Math.round((N - c.w) / 2), y0 = Math.round((N - c.h) / 2); return `<svg viewBox="0 0 ${N} ${N}" aria-hidden="true"><rect width="${N}" height="${N}" fill="${COLOR[co][0]}"/>${puntos(N, N, 0, { 1: COLOR[co][1] }, (x, y) => c.en(x - x0, y - y0) ? 1 : 0)}</svg>`; };
 // Retazos: uno por juego terminado, cuatro por fila. Los que faltan quedan en algodón, con el borde marcado.
 export function retazos(l) {
   const P = 31, n = Math.max(4, Math.ceil(l.length / 4) * 4);

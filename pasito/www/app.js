@@ -1,7 +1,8 @@
 import * as E from "./engine.js";
 import { mk, LANGS, AREA_NAMES, MAT, TIPS, CENTERS, PROOF, KEYS } from "./i18n.js";
 
-import { lienzo, retazo, retazos, portada } from "./tejido.js";
+import { retazo, retazos, portada, tela, muestra } from "./tejido.js";
+import { viaje, LUGARES } from "./viaje.js";
 import { ico, TARJETAS } from "./iconos.js";
 import { puedeAnuncio, preparar, mostrar } from "./ads.js";
 import { VAC_SRC, BROTE, vacPlan, ageMonths } from "./vacunas.js";
@@ -27,6 +28,12 @@ function weave(max = 4) {
   const r = S.log.filter(e => e.r != null && E.BY[e.id]).slice(-max).map(e => E.BY[e.id]);
   return r.length ? `<div class="weave">${retazos(r)}</div>` : `<p class="mid">${t("weave_0")}</p>`;
 }
+
+// El viaje: los juegos de hoy, uno tras otro.
+const hoyLog = () => S.log.filter(e => e.r != null && e.d === today());
+const sigue = () => { const h = hoyLog(), p = plan(); return h.length >= 3 ? null : [p.main, ...p.extra].find(id => !h.some(e => e.id === id)) || null; };
+const lugar = l => l.l[1][li()], cuento = v => v.ahora.l[2][v.tramo][li()];
+const mejora = e => { const m = !e.micro && E.mejoras(S.log).find(x => x.id === e.id); return m ? t("mejor", { a: t("r" + m.de).toLowerCase(), b: t("r" + m.a).toLowerCase() }) : ""; };
 
 /* ---------- primera vez ---------- */
 const LV = ["len", "soc", "aba", "mot", "auto"];
@@ -73,19 +80,18 @@ const V = {
   },
   // Hoy: una sola cosa a la vez. Todo lo demás vive en "Más".
   hoy() {
-    const p = plan(), a = E.BY[p.main], x = txt(a), l = S.log.filter(e => e.r != null), done = l.some(e => e.d === today()), last = l[l.length - 1], sk = E.streak(S.log, today());
+    const a = E.BY[sigue() || plan().main], x = txt(a), l = S.log.filter(e => e.r != null), done = hoyLog().length, vj = viaje(S.log), last = l[l.length - 1], sk = E.streak(S.log, today());
     let h = `<div class="top">${S.otros?.length ? b("cual", `${kidName(S)}<i class="ab"></i>`, "quien") : `<b>${S.child.name ? esc(S.child.name) : "Pasito"}</b>`}${sk > 1 ? `<span class="mid">${t("streak", { n: sk })}</span>` : ""}</div>`;
     if (S.child.flags.lost) h += `<div class="warn" style="margin-bottom:12px"><h2>${t("lost_h")}</h2><p>${t("lost_t")}</p></div>`;
     const vp = S.birth ? vacPlan(S.birth, S.vac || [], today()).find(v => v.st === "next") : null;
     if (vp && vp.d - today() <= 14) h += b("vac", t("vac_near", { d: dayLong(vp.d) }), "row aviso");
     if (done) {
-      h += `<div class="stack"><h1>${t("done_today")}</h1><div class="grow">${weave(4)}</div>${MILE.includes(l.length) ? `<h2>${t("mile", { n: l.length })}</h2>` : ""}<p>${t("week_sum", { d: E.stats(S.log, today()).weekDays })}</p>${oneAsk()}`;
-      const nx = last.r > 0 && !last.micro && p.extra.map(i => E.BY[i]).find(q => !l.some(e => e.d === today() && e.id === q.id));
-      return h + (nx ? b("act:" + nx.id + ":0", t("more_go", { a: txt(nx)[0] }), "alt") : "") + "</div>";
+      h += `<div class="stack"><h1>${sigue() ? t("van", { n: done }) : t(vj.llego ? "vj_llego" : "done_today", { p: lugar(vj.ultimo) })}</h1>${tela(vj.ultimo.l[0], vj.ultimo.hechos)}${MILE.includes(l.length) ? `<h2>${t("mile", { n: l.length })}</h2>` : ""}<p>${t("hoy_sum", { m: hoyLog().reduce((n, e) => n + (e.min || 0), 0), n: done })} ${t("week_sum", { d: E.stats(S.log, today()).weekDays })}</p>${oneAsk()}`;
+      return h + (sigue() ? `<p>${t("luego")}</p>` + b("act:" + a.id + ":1", t("vj_sigue", { a: x[0] }), "alt") : `<p class="mid">${t(vj.llego ? "vj_manana" : "vj_falta", { p: lugar(vj.ahora) })}</p>`) + "</div>";
     }
     const sh = E.shortDay(S.log, today());
     if (l.length && today() - last.d >= 3) h += `<div class="note" style="margin-bottom:12px"><h2>${t("back_h")}</h2><p>${t("back_t")}</p></div>`;
-    h += `<article class="hero">${lienzo(a.id, a.area)}<h1>${x[0]}</h1><p class="facts">${a.min}${un("minu")} · ${a.mats.length ? a.mats.map(mat).join(", ") : t("nothing")}</p>
+    h += `<article class="hero">${tela(vj.ahora.l[0], vj.ahora.hechos)}<p class="lugar"><b>${lugar(vj.ahora)}</b> ${t("vj_n", { n: vj.tramo + 1 })}</p><p class="cuento">${cuento(vj)}</p><div class="juego">${retazo(a.id, a.area)}<div><h1>${x[0]}</h1><p class="facts">${a.min}${un("minu")} · ${a.mats.length ? a.mats.map(mat).join(", ") : t("nothing")}</p></div></div>
       <p class="why mid">${because(a)}</p>${sh ? b("cant", t("two_go"), "go") : b("act:" + a.id + ":1", t("start"), "go")}</article>`;
     return h + (S.rest.includes(today()) ? `<p class="note" style="margin-top:12px">${t("rest_t")}</p>` : sh ? b("act:" + a.id + ":1", t("full"), "txt", 'style="margin-top:12px"') : b("cant", t("two_min"), "txt", 'style="margin-top:12px"'));
   },
@@ -94,17 +100,19 @@ const V = {
   },
   prog() {
     const nw = E.firsts(S.log, today()), cg = E.change(S.log, today());
-    return `${head("", "tab:mas")}<div class="stack"><h1>${t("weave")}</h1>${nw.length ? `<p class="note"><b>${t("first_t")}:</b> ${nw.map(s => t("s_" + s)).join(", ")}</p>` : ""}${weave(28)}<p class="mid sm">${t("weave_t")}</p>
+    return `${head("", "tab:mas")}<div class="stack"><h1>${t("weave")}</h1>${nw.length ? `<p class="note"><b>${t("first_t")}:</b> ${nw.map(s => t("s_" + s)).join(", ")}</p>` : ""}<h2>${t("vj_h", { n: viaje(S.log).completos })}</h2>${telas()}<p class="mid sm">${t("weave_t")}</p>
+      <h2>${t("mej_h")}</h2>${E.mejoras(S.log).slice(0, 6).map(m => `<div class="juego">${retazo(m.id, E.BY[m.id].area)}<p><b>${txt(E.BY[m.id])[0]}</b><br>${t("mejor", { a: t("r" + m.de).toLowerCase(), b: t("r" + m.a).toLowerCase() })}</p></div>`).join("") || `<p class="mid">${t("mej_0")}</p>`}
+      <h2>${t("alb_h", { n: new Set(S.log.filter(e => e.r != null).map(e => e.id)).size, m: E.ACTS.length })}</h2>${weave(28)}
       ${cg ? `<h2>${t("chg_h")}</h2><div class="grid two">${[["chg_1", cg.a], ["chg_2", cg.b]].map(([l, v]) => `<div class="panel"><b>${t(l)}</b><p>${t("chg_a", { n: v[0], m: v[1] })}</p><p>${t("chg_s", { n: v[2] })}</p></div>`).join("")}</div><p class="mid sm">${t("chg_n")}</p>` : ""}</div>`;
   },
   remask() { return `${head("", "tab:mas")}<div class="stack">${askWhen()}</div>`; },
   cant() {
-    const a = E.BY[plan().main], x = txt(a);
+    const a = E.BY[sigue() || plan().main], x = txt(a);
     return `${head("", "tab:hoy")}<div class="stack"><h1>${t("micro_h")}</h1><div class="say">${x[8]}</div>${b("micro:" + a.id, t("micro_ok"), "go")}${b("other:" + a.id, ui.ok ? t("copied") : t("other"), "alt")}${b("rest", t("rest_ok"), "alt")}</div>`;
   },
   act() {
-    const a = E.BY[ui.id], x = txt(a);
-    return `${head("", "tab:hoy")}<div class="stack"><h1>${x[0]}</h1>
+    const a = E.BY[ui.id], x = txt(a), vj = viaje(S.log);
+    return `${head("", "tab:hoy")}<div class="stack"><div class="juego">${retazo(a.id, a.area)}<h1>${x[0]}</h1></div>${ui.main ? `<p class="cuento">${cuento(vj)}</p>` : ""}
       ${a.mats.length ? `<p>${a.mats.map(mat).join(", ")}</p>` : ""}${x[9] ? `<div class="warn"><b>${t("care")}:</b> ${x[9]}</div>` : ""}
       <ol class="steps"><li>${x[2]}</li><li>${x[3]}</li><li>${x[4]}</li></ol><div class="say"><small>${t("say")}</small>${x[5]}</div>
       ${b("rate", t("did_it"), "go")}${b("speak", `${ico("listen")}${ui.sp ? t("stop") : t("listen")}`, "alt")}
@@ -116,7 +124,14 @@ const V = {
   },
   after() {
     const e = S.log[S.log.length - 1], last = e.signs[e.signs.length - 1];
-    return `${head()}<div class="stack pop"><h1>${t("after" + e.r)}</h1>${e.r >= 2 && !e.micro ? `<p><b>${t("again_h")}</b> ${txt(E.BY[e.id])[7]}</p>` : ""}${e.micro || e.r === 0 ? "" : `<h2>${t("what_did")}</h2><div class="grid two">${SIGNS.slice(0, 6).map(s => b("sign:" + s, `${ico(s)}${t("s_" + s)}`, "sq", on(e.signs.includes(s)))).join("")}</div>`}${last ? `<p class="note">${t("m_" + last)}</p>` : ""}${b("fin", t("enough"), "go")}</div>`;
+    return `${head()}<div class="stack pop"><h1>${t("after" + e.r)}</h1>${mejora(e) ? `<p class="mejora">${mejora(e)}</p>` : ""}${e.r >= 2 && !e.micro ? `<p><b>${t("again_h")}</b> ${txt(E.BY[e.id])[7]}</p>` : ""}${e.micro || e.r === 0 ? "" : `<h2>${t("what_did")}</h2><div class="grid two">${SIGNS.slice(0, 6).map(s => b("sign:" + s, `${ico(s)}${t("s_" + s)}`, "sq", on(e.signs.includes(s)))).join("")}</div>`}${last ? `<p class="note">${t("m_" + last)}</p>` : ""}${b("tejer", t("vj_teje"), "go")}</div>`;
+  },
+  // Cada juego cose un tramo; el niño elige el color y la historia lleva al siguiente.
+  tejer() {
+    const vj = viaje(S.log), u = vj.ultimo, i = u.hechos.length - 1, nx = sigue(), e = S.log[S.log.length - 1], y = nx && e.r > 0 && !e.micro;
+    return `${head()}<div class="stack"><h1>${t(vj.llego ? "vj_llego" : "vj_va", { p: lugar(u) })}</h1><div class="${ui.co == null ? "cosiendo" : ""}">${tela(u.l[0], u.hechos, i)}</div>
+      <h2>${t("vj_color")}</h2><div class="hilos">${[0, 1, 2].map(k => b("color:" + k, muestra(u.l[0][i], k) + t("hilo" + k), "", `${on((e.co || 0) === k)}`)).join("")}</div>
+      ${y ? `<p class="cuento">${vj.llego ? `<b>${lugar(vj.ahora)}.</b> ` : ""}${cuento(vj)}</p>${b("act:" + nx + ":1", t("vj_sigue", { a: txt(E.BY[nx])[0] }), "go")}${b("fin", t("enough"), "txt")}` : b("fin", t("enough"), "go")}</div>`;
   },
   board() {
     const P = TARJETAS, q = S.board || [0, 12];
@@ -171,6 +186,9 @@ function pregunta(h, p, btns) {
   d.addEventListener("click", e => { const x = e.target.closest("[data-a]"); if (!x && e.target !== d) return; cierra(); if (x) { const [f, ...q] = x.dataset.a.split(":"); ACT[f]?.(...q); } });
   document.body.append(d); d.showModal();
 }
+
+// Los lugares ya tejidos, del más nuevo al más viejo.
+const telas = () => { const v = viaje(S.log), n = Math.ceil(v.n / 3); return Array.from({ length: Math.min(n, 14) }, (_, j) => v.lugar(n - 1 - j)).map(l => `<div class="puesto"><b>${lugar(l)}</b>${tela(l.l[0], l.hechos)}</div>`).join("") || tela(LUGARES[0][0], []); };
 
 /* ---------- ayudas ---------- */
 // Después de terminar, como mucho una pregunta: opinión, hora del recordatorio o repaso.
@@ -273,7 +291,7 @@ const ACT = {
   casa() { go(S.child ? "hoy" : "try"); }, cerrar() {},
   atras() { if (document.querySelector("dialog")) return cierra(), true; const x = root.querySelector('.top [data-a^="tab:"],.top [data-a^="act:"],.top [data-a="fback"]'); if (x) return x.click(), true; if (ui.v === (S.child ? "hoy" : "try")) return false; ACT.casa(); return true; },
   cambia(id) { pregunta(t("swap_q"), "", [...(E.extraMats(E.BY[id]).length ? [b("nomat:" + id, t("no_mat"))] : []), b("quita:" + id + ":60", t("swap_no")), b("quita:" + id + ":0", t("swap_hoy")), b("cerrar", t("home_no"), "alt")]); },
-  quita(id, n) { S.child.no = { ...S.child.no, [id]: today() + +n }; S.plans = {}; save(); ACT.act(plan().main, 1); },
+  quita(id, n) { S.child.no = { ...S.child.no, [id]: today() + +n }; S.plans = {}; save(); ACT.act(sigue() || plan().main, 1); },
   cual() { pregunta(t("kid_q"), "", [b("cerrar", kidName(S), "opt", on(1)), ...S.otros.map((k, i) => b("otro:" + i, kidName(k)))]); },
   otro(i) { const k = S.otros[i]; S.otros[i] = saca(); pone(k); save(); if (S.remind && native()) remind().catch(() => {}); go("hoy"); },
   nuevo() { D = blank(); D.nuevo = 1; go("flow", { i: 0 }); },
@@ -286,12 +304,13 @@ const ACT = {
   caldia() { calDia(); ui.rem = t("rem_ok"); ui.cal = 0; draw(1); }, noinst() { S.noInst = 1; save(); draw(1); },
   async instalar() { if (!instala) return go("instalar"); instala.prompt(); const r = await instala.userChoice; instala = null; if (r.outcome === "accepted") { S.noInst = 1; save(); } draw(1); },
   // "No tengo eso": se quita de la casa para siempre y sale otra actividad con lo que sí hay.
-  nomat(id) { const x = E.extraMats(E.BY[id]); S.child.mats = S.child.mats.filter(m => !x.includes(m)); S.plans = {}; save(); go("act", { id: plan().main, main: 1, t0: Date.now() }); },
+  nomat(id) { const x = E.extraMats(E.BY[id]); S.child.mats = S.child.mats.filter(m => !x.includes(m)); S.plans = {}; save(); go("act", { id: sigue() || plan().main, main: 1, t0: Date.now() }); },
+  tejer() { go("tejer"); }, color(k) { S.log[S.log.length - 1].co = +k; save(); ui.co = +k; draw(1); },
   tab(v) { go(v); }, act(id, m) { go("act", { id, main: +m, t0: Date.now() }); }, cant() { go("cant"); }, board() { go("board"); },
-  micro(id) { record(id, 2, { min: 2, micro: 1, main: true }); go("after"); }, rest() { S.rest = [...S.rest.slice(-60), today()]; save(); go("hoy"); },
+  micro(id) { record(id, 2, { min: 2, micro: 1, main: !hoyLog().length }); go("after"); }, rest() { S.rest = [...S.rest.slice(-60), today()]; save(); go("hoy"); },
   speak, chk(k, n) { S.log.push({ d: today(), chk: k, lv: +n }); save(); draw(1); },
   rate() { go("rate", { id: ui.id, main: ui.main, t0: ui.t0 }); },
-  res(r) { const a = E.BY[ui.id]; record(ui.id, +r, { main: !!ui.main, min: Math.min(a.min * 2, Math.max(1, Math.round((Date.now() - ui.t0) / 6e4))) }); if (puedeAnuncio(S, today())) preparar(plug("AdMob")); go("after"); },
+  res(r) { const a = E.BY[ui.id]; record(ui.id, +r, { main: !!ui.main && !hoyLog().length, min: Math.min(a.min * 2, Math.max(1, Math.round((Date.now() - ui.t0) / 6e4))) }); if (puedeAnuncio(S, today())) preparar(plug("AdMob")); go("after"); },
   sign(s) { const e = S.log[S.log.length - 1]; e.signs = e.signs.includes(s) ? e.signs.filter(x => x !== s) : [...e.signs, s]; save(); draw(1); },
   async fin() { const A = puedeAnuncio(S, today()) && plug("AdMob"); go("hoy"); if (A && await mostrar(A)) { S.adDay = today(); save(); } },
   q(q, n) { ui[q] = +n; if (ui.easy && ui.use) { S.rate.push({ d: today(), easy: ui.easy, use: ui.use }); save(); ui.easy = ui.use = 0; } draw(1); },

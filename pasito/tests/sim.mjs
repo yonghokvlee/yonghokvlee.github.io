@@ -3,9 +3,9 @@ import * as E from "../www/engine.js";
 import { CORE, randomFamily } from "./personas.mjs";
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // 모두 추정값입니다. b0는 "일반 앱"의 4주차 주 4일 이상 비율이 EDL 앱 연구의 24%(25명 중 6명)에 가깝도록 맞춥니다.
-export const TH = { b0: .4, habit: 1.5, use: 1.6, ease: .8, quit: .012, crisis: .012, remind: .7, remindDecay: 7, anchor: .55, chaos: 1.6, noise: .8, gain: .075, sign: .045, refuse: .06, bored: .05, habUp: .13, habDown: .9, micro: .5, other: .2, matFail: .04, appeal: .8, novel: .035, dull: .05, lead: .12 };
-export const APP = { engine: true, anchor: true, micro: true, signs: true, why: true, audio: true, rounds: true, proof: true, check: true, chain: true, share: true, back: true, tryFirst: true, reward: true, short: true };
-export const GENERIC = { engine: false, anchor: false, micro: false, signs: false, why: false, audio: false, rounds: false, proof: false, check: false, chain: false, share: false, back: false, tryFirst: false, reward: false, short: false };
+export const TH = { b0: .4, habit: 1.5, use: 1.6, ease: .8, quit: .012, crisis: .012, remind: .7, remindDecay: 7, anchor: .55, chaos: 1.6, noise: .8, gain: .075, sign: .045, refuse: .06, bored: .05, habUp: .13, habDown: .9, micro: .5, other: .2, matFail: .04, appeal: .8, novel: .035, dull: .05, lead: .12, sigue: .4, sigueU: .4, viaje: .1, cansa: .8, tarde: .25 };
+export const APP = { engine: true, anchor: true, micro: true, signs: true, why: true, audio: true, rounds: true, proof: true, check: true, chain: true, share: true, back: true, tryFirst: true, reward: true, short: true, viaje: true };
+export const GENERIC = { engine: false, anchor: false, micro: false, signs: false, why: false, audio: false, rounds: false, proof: false, check: false, chain: false, share: false, back: false, tryFirst: false, reward: false, short: false, viaje: false };
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sig = x => 1 / (1 + Math.exp(-x));
 // La primera vez la app solo pregunta edad, meta y seguridad. FULL = el inicio largo de antes, para comparar.
 export const FULL = p => ({ ageM: p.ageM, cond: p.cond, start: { ...p.said, sen: Math.max(1, Math.round((p.said.len + p.said.aba) / 2)) }, prio: p.prio, flags: p.flags, mats: p.mats, min: p.min, likes: [] });
@@ -24,7 +24,7 @@ export function simulate(p, seed, { app = APP, W = E.W, th = TH, days = 28, ad =
   const Q = rng(seed ^ 0x5bd1); let pen = 0, ads = 0;
   const R = rng(seed), G = () => Math.sqrt(-2 * Math.log(R() + 1e-9)) * Math.cos(6.283 * R()), c = setup(p), log = [], T0 = 20000;
   let out = 0, gone = false, H = .1, U = cl(.5 - p.skeptic * .3 + G() * .07), Z = cl(.55 - (1 - p.lit) * .3 + G() * .07), L = cl(.5 - p.skeptic * .12 + G() * .07), L7 = null;
-  const act = Array(days).fill(0), opened = Array(days).fill(0), mins = [], mains = []; let aha = null;
+  const act = Array(days).fill(0), opened = Array(days).fill(0), mins = [], plays = [], mains = []; let aha = null;
   if (app.tryFirst && R() < .7) { const resp = R() < .8; U = cl(U + (resp ? .17 : .02)); Z = cl(Z + .12); }
   for (let d = 0; d < days; d++) {
     // Abandono definitivo (cambio de teléfono, desánimo) y semanas malas (enfermedad, trabajo).
@@ -57,24 +57,30 @@ export function simulate(p, seed, { app = APP, W = E.W, th = TH, days = 28, ad =
     if (d === 0) { if (app.proof) U = cl(U + .06 + .14 * p.skeptic * (r === 0 ? .4 : 1)); U = cl(U + (app.why ? .08 : 0) + (r >= 2 ? .08 : 0)); Z = cl(Z + .08 + (a.min <= 5 ? .05 : 0) + (r >= 2 ? .06 : 0)); aha = [Z, U]; }
     // 체류시간: 읽기 + 함께 노는 시간(타이머) + 기록 + 그날의 팁
     if (app.proof && (d === 10 || d === 17 || d === 24)) U = cl(U + .03);
-    const round = app.rounds && !micro && r >= 1 && time > a.min * 1.3 && R() < .15 + .2 * U, play = micro ? 2 : a.min * (.75 + R() * .5) * (round ? 1.6 : 1), read = (micro ? .5 : 1.6) / Math.max(.5, p.lit), extra = !micro && r > 0 && time > play + (app.chain ? 2 : 5) && R() < (app.chain ? .4 : .25) + .4 * U ? 5 : 0;
+    let extra = 0; const round = app.rounds && !micro && r >= 1 && time > a.min * 1.3 && R() < .15 + .2 * U, play = micro ? 2 : a.min * (.75 + R() * .5) * (round ? 1.6 : 1), read = (micro ? .5 : 1.6) / Math.max(.5, p.lit), seguidos = [];
+    // Juegos seguidos: cada uno necesita tiempo de la familia y ganas. El viaje ofrece dos más; antes solo uno (supuestos: sigue, viaje, cansa).
+    if (!micro && r > 0 && app.engine) { let t0 = play + 2, rato = time, vuelve = false; const pl = E.planDay(c, log.filter(e => e.d < T0 + d), T0 + d, W).extra;
+      for (let k = 0; k < (app.viaje ? 2 : 1) && k < pl.length; k++) { const e = E.BY[pl[k]]; if (rato < t0 && app.viaje && !vuelve && R() < th.tarde * (1.4 - p.chaos)) { vuelve = true; t0 = 0; rato = p.min * Math.exp(G() * .35 - p.chaos * .25); } // otro rato del mismo día
+        if (rato < Math.min(t0, 99) || R() > (app.chain ? th.sigue + th.sigueU * U + (app.viaje ? th.viaje : 0) : .25 + .4 * U) * th.cansa ** k) break; const q = outcome(p, e, R), m = e.min * (q ? .75 + R() * .5 : .4); seguidos.push({ d: T0 + d, id: e.id, r: q, min: Math.round(m) }); t0 += m; extra += m; if (!q) break; } }
     if (on && ad?.at === "cada") show(1 + (extra ? 1 : 0));
     if (on && ad?.at === "fin" && r > 0 && !micro && act.slice(0, d + 1).reduce((x, y) => x + y, 0) >= 3) show(1);
-    mins.push(play + read + 1.1 + (R() < .4 ? .5 : 0) + extra);
+    plays.push(play + extra); mins.push(play + read + 1.1 + (R() < .4 ? .5 : 0) + extra);
     log.push({ d: T0 + d, id: a.id, r, main: true, min: Math.round(play), ...(micro ? { micro: 1 } : {}) });
     if (app.check && app.engine) { const k = E.checkDue(c, log, T0 + d); if (k && R() < .8) log.push({ d: T0 + d, chk: k, lv: observe(p, k, R) }); }
-    if (app.engine && extra) { const e = E.planDay(c, log.slice(0, -1), T0 + d, W).extra[0]; if (e) log.push({ d: T0 + d, id: e, r: outcome(p, E.BY[e], R), min: E.BY[e].min }); }
+    log.push(...seguidos);
   }
   const rate = v => cl(Math.round(1 + 4 * (v * 1.12) + G() * .35), 1, 5);
   const w4 = act.slice(21, 28).reduce((x, y) => x + y, 0), op = opened.reduce((x, y) => x + y, 0), ac = act.reduce((x, y) => x + y, 0);
-  mins.sort((x, y) => x - y);
-  return { ads, w4, op, ac, ease: rate(aha[0]), use: rate(aha[1]), like: rate(L7 ?? L), med: mins.length ? mins[mins.length >> 1] : 0, log, mains, steps: E.steps(c, log, W), H, U, Z };
+  mins.sort((x, y) => x - y); plays.sort((x, y) => x - y);
+  let sig1 = 0, sigN = 0; for (let d = 0; d < days - 1; d++) if (act[d]) { sigN++; sig1 += act[d + 1]; } // ¿vuelve al día siguiente?
+  return { ads, w4, op, ac, ease: rate(aha[0]), use: rate(aha[1]), like: rate(L7 ?? L), med: mins.length ? mins[mins.length >> 1] : 0, play: plays.length ? plays[plays.length >> 1] : 0, sig1, sigN, log, mains, steps: E.steps(c, log, W), H, U, Z };
 }
 const pct1 = x => (x * 100).toFixed(1) + "%";
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 export function summary(rs) {
   const m = rs.map(r => r.med).filter(Boolean).sort((a, b) => a - b);
-  return { ads: mean(rs.map(r => r.ads)), w4: mean(rs.map(r => r.w4 >= 4)), days: mean(rs.map(r => r.ac)), done: rs.reduce((n, r) => n + r.ac, 0) / rs.reduce((n, r) => n + r.op, 0), ease: mean(rs.map(r => r.ease >= 4)), use: mean(rs.map(r => r.use >= 4)), like: mean(rs.map(r => r.like >= 4)), both: mean(rs.map(r => r.ease >= 4 && r.use >= 4)), min: m[m.length >> 1] };
+  const pl = rs.map(r => r.play).filter(Boolean).sort((a, b) => a - b);
+  return { play: pl[pl.length >> 1], manana: rs.reduce((n, r) => n + r.sig1, 0) / rs.reduce((n, r) => n + r.sigN, 0), ads: mean(rs.map(r => r.ads)), w4: mean(rs.map(r => r.w4 >= 4)), days: mean(rs.map(r => r.ac)), done: rs.reduce((n, r) => n + r.ac, 0) / rs.reduce((n, r) => n + r.op, 0), ease: mean(rs.map(r => r.ease >= 4)), use: mean(rs.map(r => r.use >= 4)), like: mean(rs.map(r => r.like >= 4)), both: mean(rs.map(r => r.ease >= 4 && r.use >= 4)), min: m[m.length >> 1] };
 }
 export const run = (ps, reps, o = {}, s0 = 1) => { const out = []; ps.forEach((p, i) => { for (let k = 0; k < reps; k++) out.push(simulate(p, s0 + i * 7919 + k * 104729, o)); }); return out; };
 export const population = (n, seed) => { const R = rng(seed); return Array.from({ length: n }, (_, i) => randomFamily(R, i)); };

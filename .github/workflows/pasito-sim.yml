@@ -20,4 +20,4 @@ jobs:
       - run: node pasito/tests/search.mjs 178 ${{ matrix.seed }} search-${{ matrix.seed }}.json
       - uses: actions/upload-artifact@v4
         with: { name: "search-${{ matrix.seed }}", path: "search-${{ matrix.seed }}.json" }
-# v3: 32 familias y atractivo
+# v4: tres juegos seguidos y viaje
