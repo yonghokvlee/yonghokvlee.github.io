@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { ORDEN, PRENDAS, TALLAS, COSTURAS, crear, medidasIniciales, avisos, tela, puntos } from '../www/js/moldes.js';
 import { largo, seCruza, area, dist } from '../www/js/geom.js';
 import { azar } from './util.mjs';
-const lado = (p, n) => largo(p.lados.find(l => l.n === n).p), pz = (r, id) => r.piezas.find(p => p.id === id);
+const lado = (p, n) => p.lados.filter(l => l.n === n).reduce((s, l) => s + largo(l.p), 0), pz = (r, id) => r.piezas.find(p => p.id === id);
 const cerca = (a, b, tol, m) => assert.ok(Math.abs(a - b) <= tol, `${m}: ${a.toFixed(1)} y ${b.toFixed(1)} mm`);
 const combos = ops => Object.entries(ops).reduce((r, [k, vs]) => r.flatMap(o => vs.map(v => ({ ...o, [k]: v }))), [{}]);
 export function revisar(g, m, o, ctx, r = crear(g, m, o, ctx)) {
@@ -35,6 +35,22 @@ export function revisar(g, m, o, ctx, r = crear(g, m, o, ctx)) {
     assert.ok(M.ancho >= e10('pecho') * 0.28 + 20, id + ' manga angosta ' + M.ancho);
     if (g !== 'playera') { cerca(r.cuelloPieza, r.escote, 1, id + ' cuello en escote'); assert.ok(r.escote >= e10('cuello') + 10 && r.escote <= e10('cuello') + 35, id + ' escote ' + r.escote + ' ' + m.cuello); }
     else assert.ok((r.rects[0].w - 2 * r.mc) * 1.6 > Math.min(585, 485 + (e10('pecho') - 510) * 0.2), id + ' no pasa la cabeza');
+  }
+  if (g === 'blusa') {
+    const F = pz(r, 'delantero'), B = pz(r, 'trasero'), M = pz(r, 'manga'), [a, p, b] = F.marcas[0].p;
+    cerca(lado(F, 'hombro'), lado(B, 'hombro'), 0.1, id); cerca(lado(F, 'costado'), lado(B, 'costado'), 0.5, id + ' costado'); if (M) { cerca(2 * lado(M, 'sisa'), lado(F, 'sisa') + lado(B, 'sisa') + 12, 1, id + ' manga'); assert.ok(M.ancho >= e10('pecho') * 0.28 + 20, id + ' manga angosta'); }
+    cerca(dist(a, p), dist(p, b), 0.5, id + ' lados de la pinza'); cerca(dist(a, b), r.pinza, 0.5, id + ' pinza'); assert.ok(r.enBusto >= e10('pecho') + 50, id + ' busto'); assert.ok(r.escote >= 600, id + ' no pasa la cabeza ' + r.escote);
+    for (const [P, n] of [[F, 'F'], [B, 'B']]) assert.ok(P.costura.every(q => q[1] >= -1), id + n);
+  }
+  if (g === 'capucha') {
+    const F = pz(r, 'delantero'), B = pz(r, 'trasero'), M = pz(r, 'manga'), C = pz(r, 'capucha');
+    cerca(lado(F, 'costado'), lado(B, 'costado'), 0.1, id); cerca(2 * lado(M, 'sisa'), lado(F, 'sisa') + lado(B, 'sisa'), 1, id + ' manga'); cerca(lado(C, 'pie'), lado(F, 'escote') + lado(B, 'escote'), 1, id + ' capucha en escote');
+    assert.ok(r.escote * 1.25 >= Math.min(585, 485 + (e10('pecho') - 510) * 0.2) - 1, id + ' no pasa la cabeza'); assert.ok(2 * lado(C, 'orilla') > 520 && 2 * lado(C, 'orilla') < 760, id + ' abertura ' + 2 * lado(C, 'orilla'));
+  }
+  if (g === 'pantalonVestir') {
+    const F = pz(r, 'delantero'), B = pz(r, 'trasero'); cerca(lado(F, 'costado'), lado(B, 'costado'), 0.5, id + ' costado'); cerca(lado(F, 'entrepierna'), lado(B, 'entrepierna'), 1, id + ' entrepierna');
+    cerca(2 * (F.cinturaNeta + B.cinturaNeta), e10('cintura') + 20, 1.5, id + ' cintura'); assert.ok(r.enCadera >= e10('cadera') + 50, id + ' cadera');
+    const T = lado(F, 'tiro') + lado(B, 'tiro'); if (ctx.tipo !== 'nino') assert.ok(T >= (2 * e10('tiro') + 0.2 * e10('cadera')) * 0.97, `${id} tiro corto ${T.toFixed(0)}`);
   }
   if (g === 'faldaRecta') {
     const F = pz(r, 'delantero'), B = pz(r, 'trasero');

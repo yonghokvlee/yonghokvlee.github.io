@@ -26,13 +26,15 @@ import java.io.OutputStream;
 /** Manda el PDF del molde al servicio de impresión de Android o a otra app. */
 @CapacitorPlugin(name = "Impresora")
 public class Impresora extends Plugin {
+    private static boolean dxf(PluginCall call) { return "dxf".equals(call.getString("tipo")); }
+
     private File escribir(PluginCall call) throws Exception {
         String nombre = call.getString("nombre", "molde").replaceAll("[\\\\/:*?\"<>|]", "-");
         File carpeta = new File(getContext().getCacheDir(), "moldes");
         File[] viejos = carpeta.listFiles();
         if (viejos != null) for (File f : viejos) if (System.currentTimeMillis() - f.lastModified() > 86400000L) f.delete();
         carpeta.mkdirs();
-        File archivo = new File(carpeta, nombre + ".pdf");
+        File archivo = new File(carpeta, nombre + (dxf(call) ? ".dxf" : ".pdf"));
         try (OutputStream s = new FileOutputStream(archivo)) { s.write(Base64.decode(call.getString("datos", ""), Base64.DEFAULT)); }
         return archivo;
     }
@@ -56,7 +58,7 @@ public class Impresora extends Plugin {
         try {
             File archivo = escribir(call);
             Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", archivo);
-            Intent i = new Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent i = new Intent(Intent.ACTION_SEND).setType(dxf(call) ? "application/dxf" : "application/pdf").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             i.setClipData(android.content.ClipData.newRawUri("", uri));
             getActivity().startActivity(Intent.createChooser(i, null));
             call.resolve();

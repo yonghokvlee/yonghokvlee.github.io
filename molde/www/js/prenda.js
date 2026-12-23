@@ -1,5 +1,5 @@
 // La prenda terminada, dibujada con las mismas piezas del molde y en la misma escala que la tela.
-import { patron } from './telas.js'; import { caja } from './geom.js';
+import { patron } from './telas.js'; import { caja, curva } from './geom.js';
 const pol = a => 'M' + a.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L') + 'Z';
 const lin = a => 'M' + a.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L');
 const esp = a => a.map(([x, y]) => [-x, y]);
@@ -14,8 +14,8 @@ export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {
   const doble = a => [...a, ...esp(a).reverse()];
   // borde derecho de una pieza sobre el doblez, de arriba a abajo
   const borde = (p, ns) => ns.flatMap(n => de(p, n));
-  if (['playera', 'vestidoSuelto', 'camisa', 'bata', 'vestido'].includes(prenda)) {
-    const f = P('delantero'), mg = P('manga'), esc = de(f, 'escote').filter(q => q[0] >= 0), sisa = de(f, 'sisa'), cos = de(f, 'costado'), bajo = f.lados.find(l => l.n === 'ruedo' || l.n === 'cintura').p.filter(q => q[0] >= 0);
+  if (['playera', 'vestidoSuelto', 'camisa', 'bata', 'vestido', 'blusa', 'capucha'].includes(prenda)) {
+    const f = P('delantero'), mg = P('manga'), esc = de(f, 'escote').filter(q => q[0] >= 0), sisa = de(f, 'sisa'), z = prenda === 'blusa' ? P('trasero') : f, cos = de(z, 'costado'), bajo = z.lados.find(l => l.n === 'ruedo' || l.n === 'cintura').p.filter(q => q[0] >= 0);
     if (mg) {
       const cab = de(mg, 'sisa'), T = cab[cab.length - 1], Sh = sisa[0], U = sisa[sisa.length - 1], [wb, lar] = de(mg, 'ruedo')[0], largaM = lar > T[1] * 2.6;
       // la manga cae desde la punta del hombro: el doblez queda afuera y la costura, detrás del cuerpo
@@ -26,12 +26,21 @@ export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {
     }
     const med = [...esc, ...sisa, ...cos, ...bajo]; const cu = doble(med); F.push({ d: pol(cu), g: 0 }); pts.push(...cu);
     const yb = bajo[bajo.length - 1][1];
+    if (prenda === 'blusa') { const [a, p] = f.marcas[0].p; for (const s of [1, -1]) C.push(lin([[s * (a[0] - 6), a[1]], [s * p[0], p[1]]])); }
+    if (prenda === 'capucha') {
+      const w = cos[1][0], h = r.rects[0].h / 2 - 8, k = P('canguro').lados.map(l => l.p[0]), y0 = yb - P('canguro').costura.reduce((s, q) => Math.max(s, q[1]), 0), bo = doble([k[0], k[1], k[2], k[3], [0, k[3][1]]].map(([x, y]) => [x, y + y0]));
+      F.push({ d: pol(bo), g: 0 }, { d: pol([[-w, yb], [w, yb], [w * 0.93, yb + h], [-w * 0.93, yb + h]]), g: 0, som: 1 }); pts.push([0, yb + h]);
+      for (let i = -9; i <= 9; i++) C.push(lin([[w * i / 9.8, yb + 5], [w * i / 10.4, yb + h - 5]]));
+      const n = esc[esc.length - 1][0], fd = esc[0][1], H = P('capucha').caja.h * 0.86, g = curva([n + 6, 6], [n + 62, -H * 0.42], [n * 0.9 + 30, -H * 0.93], [0, -H]), d = curva([n * 0.2, fd + 2], [n + 22, -H * 0.18], [n * 0.95, -H * 0.8], [0, -H * 0.84]);
+      F.push({ d: pol([[0, fd + 4], [n * 0.6, fd * 0.7], ...g, ...esp(g).reverse(), [-n * 0.6, fd * 0.7]]), g: 0 }, { d: pol([...d, ...esp(d).reverse()]), g: 0, som: 3 }); pts.push([0, -H]);
+      for (const s of [1, -1]) C.push(lin([[s * n * 0.42, fd - 6], [s * n * 0.5, fd + 58], [s * n * 0.46, fd + 96]]));
+    }
     if (prenda === 'vestido') {
       const q = r.rects.find(x => x.id === 'panelFalda'), wc = cos[1][0], wf = Math.min(q.w * 0.42, wc * 1.95), l = M.largo;
       const fa = doble([[0, yb - 1], [wc, yb - 4], [wf, yb + l * 0.96], [wf * 0.7, yb + l * 0.985], [wf * 0.35, yb + l], [0, yb + l]]); F.push({ d: pol(fa), g: 0 }); pts.push(...fa);
       for (const k of [-0.75, -0.45, -0.15, 0.15, 0.45, 0.75]) C.push(lin([[wc * k, yb + 3], [wc * k * 1.15, yb + l * (0.28 + 0.12 * Math.abs(k))]]));
       S.push(lin([[-wf * 0.97, yb + l * 0.96 - 28], [-wf * 0.35, yb + l - 30], [wf * 0.35, yb + l - 30], [wf * 0.97, yb + l * 0.96 - 28]]));
-    } else S.push(lin(doble([...bajo].map(([x, y]) => [x, y - 24]))));
+    } else if (prenda !== 'capucha') S.push(lin(doble([...bajo].map(([x, y]) => [x, y - 24]))));
     const cue = de(f, 'escote').filter(q => q[0] >= 0), nw = cue[cue.length - 1][0], fd = cue[0][1];
     if (prenda === 'camisa' || prenda === 'bata') {
       const h = fd + 18, atras = [[-nw, 0], [-nw * 0.6, -20], [nw * 0.6, -20], [nw, 0], [nw * 0.55, 14], [-nw * 0.55, 14]]; F.push({ d: pol(atras), g: 0, som: 1 }); pts.push([0, -24]);
@@ -39,10 +48,16 @@ export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {
       C.push(lin([[15, fd + 6], [15, yb]])); for (const k of f.marcas.filter(k => k.t === 'boton')) C.push(`M${k.p[0][0] - 5} ${k.p[0][1]}a5 5 0 1 0 10 0a5 5 0 1 0-10 0`);
       const b = f.marcas.find(k => k.t === 'bolsa'); if (b) F.push({ d: pol(b.p), g: 0 });
       if (prenda === 'bata') { const z = r.rects.find(x => x.id === 'bolsaBaja'), w = z.w - 20, y = P('delantero').caja.y0 + 0; void y; for (const s of [1, -1]) { const x0 = s * (cos[0][0] * 0.55) - w / 2, y0 = cos[0][1] + (yb - cos[0][1]) * 0.42; F.push({ d: pol([[x0, y0], [x0 + w, y0], [x0 + w, y0 + w * 1.1], [x0, y0 + w * 1.1]]), g: 0 }); } }
-    } else { // tira del cuello
+    } else if (prenda !== 'capucha') { // tira del cuello
       const a = esc.map(([x, y]) => [x, y + 0]), t = 20, dentro = esc.map(([x, y], i) => { const k = i / (esc.length - 1); return [Math.max(0, x - t * k), y - t * (1 - k)]; }); const an = [...doble(a).slice(0), ...[]]; void an;
       F.push({ d: pol([...esp(a).reverse(), ...a, ...[...dentro].reverse(), ...esp(dentro)]), g: 0, som: 1 });
     }
+  } else if (prenda === 'pantalonVestir') {
+    const f = P('delantero'), q = Math.max(...de(f, 'cintura').map(p => p[0])), tr = de(f, 'tiro'), yp = tr[tr.length - 1][1], c = f.costura.map(([x, y]) => [Math.max(q + 3 - x, y > yp ? 2 + (y - yp) * 0.05 : 0), y]), w = q + 3 - de(f, 'cintura')[0][0], ray = f.marcas.find(k => k.t === 'raya').p, y1 = Math.max(...c.map(a => a[1]));
+    for (const s of [1, -1]) { const a = c.map(([x, y]) => [s * x, y]); F.push({ d: pol(a), g: 0 }); pts.push(...a); C.push(lin([[s * (q + 3 - ray[0][0]), yp * 0.55], [s * (q + 3 - ray[1][0]), y1]]), lin([[s * (w + 2), 34], [s * (w - 26), 26]])); }
+    F.push({ d: pol([[-w, -34], [w, -34], [w, 0], [-w, 0]]), g: 0, som: 1 }); pts.push([0, -34]);
+    for (const k of [-0.62, 0.62]) F.push({ d: pol([[w * k - 7, -38], [w * k + 7, -38], [w * k + 7, 5], [w * k - 7, 5]]), g: 0 });
+    C.push(lin([[0, -34], [0, 0]]), 'M6 -17a5 5 0 1 0 10 0a5 5 0 1 0-10 0'); S.push(lin([[30, 2], [30, yp * 0.42], [24, yp * 0.54], [2, yp * 0.62]]));
   } else if (prenda === 'pantalon') {
     const f = P('delantero'), q = Math.max(...de(f, 'cintura').map(p => p[0])), yp = de(f, 'tiro').slice(-1)[0][1], c = f.costura.map(([x, y]) => [Math.max(q + 4 - x, y > yp ? 2 + (y - yp) * 0.03 : 0), y]); // el tiro queda al centro
     for (const s of [1, -1]) { const a = c.map(([x, y]) => [s * x, y]); F.push({ d: pol(a), g: 0 }); pts.push(...a); }
@@ -69,5 +84,5 @@ export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {
   }
   const b = marco || caja(pts), pad = 26, W = b.x1 - b.x0 + pad * 2, H = b.y1 - b.y0 + pad * 2;
   const g = [...new Set(F.map(f => Math.round(f.g || 0)))], pt = patron(id, tela);
-  return `<svg viewBox="${(b.x0 - pad).toFixed(0)} ${(b.y0 - pad).toFixed(0)} ${W.toFixed(0)} ${H.toFixed(0)}" class="viva" aria-hidden="true"><defs>${g.map(a => a ? pt.replace(`id="${id}"`, `id="${id}_${a}"`).replace(/patternTransform="/, `patternTransform="rotate(${a}) `).replace(/patternUnits="userSpaceOnUse">(?=<image)/, `patternUnits="userSpaceOnUse" patternTransform="rotate(${a})">`) : pt).join('')}</defs>${F.map(f => f.sombra ? `<path d="${f.d}" fill="#0B1220" fill-opacity=".16"/>` : `<path class="te" d="${f.d}" fill="url(#${id}${Math.round(f.g || 0) ? '_' + Math.round(f.g) : ''})"/>${f.som ? `<path d="${f.d}" fill="#0B1220" fill-opacity=".12"/>` : ''}`).join('')}<path class="ar" d="${C.join('')}"/><path class="pu" d="${S.join('')}"/></svg>`;
+  return `<svg viewBox="${(b.x0 - pad).toFixed(0)} ${(b.y0 - pad).toFixed(0)} ${W.toFixed(0)} ${H.toFixed(0)}" class="viva" aria-hidden="true"><defs>${g.map(a => a ? pt.replace(`id="${id}"`, `id="${id}_${a}"`).replace(/patternTransform="/, `patternTransform="rotate(${a}) `).replace(/patternUnits="userSpaceOnUse">(?=<image)/, `patternUnits="userSpaceOnUse" patternTransform="rotate(${a})">`) : pt).join('')}</defs>${F.map(f => f.sombra ? `<path d="${f.d}" fill="#0B1220" fill-opacity=".16"/>` : `<path class="te" d="${f.d}" fill="url(#${id}${Math.round(f.g || 0) ? '_' + Math.round(f.g) : ''})"/>${f.som ? `<path d="${f.d}" fill="#0B1220" fill-opacity="${f.som * 0.12}"/>` : ''}`).join('')}<path class="ar" d="${C.join('')}"/><path class="pu" d="${S.join('')}"/></svg>`;
 }

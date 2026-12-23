@@ -1,4 +1,4 @@
-// 36 personas inventadas. quiere: lo que desea coser (puede no existir en la app). des: cuánto se aparta su cuerpo de la talla típica.
+// 40 personas inventadas. quiere: lo que desea coser (puede no existir en la app). des: cuánto se aparta su cuerpo de la talla típica.
 // imp: impresora [ancho, alto] o null si no tiene. mide: cuántas medidas toma antes de sacar el molde (0 a 1). pac: paciencia en segundos.
 const p = (n, edad, id, quiere, tipo, v, des, imp, mide, pac, x = {}) => ({ n, edad, id, quiere, tipo, v, des, imp, mide, pac, papel: 'carta', ...x });
 export default [
@@ -38,4 +38,8 @@ export default [
   p('Sofía, 17 años, colegio', 17, 'es', ['circular', 'vestidoSuelto'], 'mujer', 'S', {}, [0.96, 0.96], 0.2, 120),
   p('Rubén, bata para la clínica', 40, 'es', ['bata', 'gabacha'], 'hombre', 'L', {}, [0.95, 0.95], 0.5, 220),
   p('Claudia, niño robusto', 37, 'es', ['pantalon', 'camisa'], 'nino', 132, { cintura: 1.28, cadera: 1.15, pecho: 1.18 }, [0.94, 0.94], 0.8, 260),
+  p('Mirna, modista de blusas', 47, 'es', ['blusa', 'faldaRecta'], 'mujer', 'L', { pecho: 1.05 }, null, 1, 420, { taller: true }),
+  p('Óscar, muestrista de fábrica', 41, 'es', ['pantalonVestir', 'camisa'], 'hombre', 'L', {}, [0.97, 0.97], 1, 420, { taller: true }),
+  p('Denise, sews for her teens', 44, 'en', ['capucha', 'pantalon'], 'nino', 150, {}, [0.96, 0.96], 0.5, 300, { un: 'in' }),
+  p('수진, 옷 만들기 취미', 36, 'ko', ['blusa', 'capucha'], 'mujer', 'M', { pecho: 1.04 }, [0.98, 0.98], 1, 360, { papel: 'a4', taller: true }),
 ];

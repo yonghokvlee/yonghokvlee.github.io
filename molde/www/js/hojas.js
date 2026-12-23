@@ -28,7 +28,7 @@ function toca(pol, x0, y0, x1, y1) {
   return dentro;
 }
 function celdas(lugares, tw, th) {
-  const pol = lugares.map(l => l.p.corte.map(mover(l))), b = caja(pol.flat()), C = Math.ceil((b.x1 - 0.5) / tw), F = Math.ceil((b.y1 - 0.5) / th), r = [];
+  const pol = lugares.flatMap(l => (l.p.capas || [l.p]).map(k => k.corte.map(mover(l)))), b = caja(pol.flat()), C = Math.ceil((b.x1 - 0.5) / tw), F = Math.ceil((b.y1 - 0.5) / th), r = [];
   for (let f = 0; f < F; f++) for (let c = 0; c < C; c++) if (pol.some(p => toca(p, c * tw + 0.5, f * th + 0.5, (c + 1) * tw - 0.5, (f + 1) * th - 0.5))) r.push([f, c]);
   return { hojas: r, C, F, w: b.x1, h: b.y1 };
 }
@@ -53,15 +53,27 @@ export function repartir(piezas, papel, s = [1, 1]) {
 const LETRA = i => String.fromCharCode(65 + i);
 export const nombreHoja = ([f, c]) => LETRA(f) + (c + 1);
 
+// Varias tallas en una pieza: una línea distinta por talla, todas alineadas en el mismo origen
+export const TRAZOS = [null, [9, 3], [2.2, 2.2], [10, 2.5, 2, 2.5], [5, 5]];
+export function juntar(tallas) {
+  return tallas[0].r.piezas.map(({ id }) => {
+    const capas = tallas.map(({ talla, r }) => ({ ...r.piezas.find(p => p.id === id), talla })), base = capas[0], mayor = capas.reduce((a, b) => b.caja.w * b.caja.h > a.caja.w * a.caja.h ? b : a);
+    return { ...base, corte: mayor.corte, caja: caja(capas.flatMap(c => c.corte)), capas };
+  });
+}
+export function leyenda(D, tallas, x, y) { tallas.forEach((s, i) => { D.linea([[x + i * 42, y], [x + i * 42 + 20, y]], { g: 0.8, tr: TRAZOS[i] }); D.texto(s, x + i * 42 + 22, y + 1.6, 4.5, { negrita: true }); }); }
 function dibujarPieza(D, l, T, info) {
   const mv = mover(l), p = l.p, M = a => a.map(mv);
-  D.linea(M(p.corte), { g: 0.9, cerrar: true });
-  D.linea(M(p.costura), { g: 0.35, tr: [4, 2.5], gris: 0.35, cerrar: true });
-  for (const k of p.marcas) {
+  if (p.capas) p.capas.forEach((c, i) => {
+    D.linea(M(c.corte), { g: 0.8, tr: TRAZOS[i], cerrar: true });
+    const e = c.corte.reduce((a, q) => q[0] * 0.6 + q[1] > a[0] * 0.6 + a[1] ? q : a), [x, y] = mv([e[0] - 14, e[1] - 2.5]); D.texto(c.talla, x, y, 4.5, { negrita: true, centro: true });
+  });
+  else { D.linea(M(p.corte), { g: 0.9, cerrar: true }); D.linea(M(p.costura), { g: 0.35, tr: [4, 2.5], gris: 0.35, cerrar: true }); }
+  for (const k of p.capas ? p.capas.flatMap((c, i) => c.marcas.filter(k => !i || k.t !== 'raya').map(k => ({ ...k, i }))) : p.marcas) {
     if (k.t === 'boton') { const [q] = M(k.p); D.circulo(q[0], q[1], 3).linea([[q[0] - 3, q[1]], [q[0] + 3, q[1]]], { g: 0.3 }).linea([[q[0], q[1] - 3], [q[0], q[1] + 3]], { g: 0.3 }); }
-    else D.linea(M(k.p), { g: 0.4, tr: k.t === 'pinza' ? null : [2, 2], cerrar: k.t === 'bolsa' });
+    else D.linea(M(k.p), { g: 0.4, tr: k.i !== undefined ? TRAZOS[k.i] : k.t === 'pinza' ? null : [2, 2], cerrar: k.t === 'bolsa' });
   }
-  for (const q of p.piquetes) { const [x, y] = mv(q); D.linea([[x - 3, y], [x + 3, y]], { g: 0.7 }).linea([[x, y - 3], [x, y + 3]], { g: 0.7 }); }
+  for (const q of p.capas ? p.capas.flatMap(c => c.piquetes) : p.piquetes) { const [x, y] = mv(q); D.linea([[x - 3, y], [x + 3, y]], { g: 0.7 }).linea([[x, y - 3], [x, y + 3]], { g: 0.7 }); }
   const fle = (a, b) => { const an = Math.atan2(b[1] - a[1], b[0] - a[0]); for (const k of [2.7, -2.7]) D.linea([b, [b[0] + 5 * Math.cos(an + k), b[1] + 5 * Math.sin(an + k)]], { g: 0.5 }); };
   const [h0, h1] = M(p.hilo); D.linea([h0, h1], { g: 0.5 }); fle(h0, h1); fle(h1, h0);
   // Rótulo junto al hilo, siempre dentro de la pieza
@@ -111,6 +123,7 @@ export function pdfMolde(r, papel, s, T, datos, letras) {
       // comprobación de 10 cm ya corregida
       yy += 4; const c10 = 100 / s[0]; const xc = MARGEN + A - c10; y = Math.max(tope + R.F * R.th * k, yy) + 12;
       D.linea([[MARGEN, y], [MARGEN + c10, y]], { g: 0.6 }).linea([[MARGEN, y - 4], [MARGEN, y + 4]], { g: 0.6 }).linea([[MARGEN + c10, y - 4], [MARGEN + c10, y + 4]], { g: 0.6 }); D.texto(T.t('diez'), MARGEN + c10 + 4, y + 1.5, 4); y += 13;
+      if (datos.tallas) { leyenda(D, datos.tallas, MARGEN, y); y += 12; }
     } else y += 5;
     // la letra se achica lo necesario para que quepan todos los pasos
     const alto = z => datos.bloques.reduce((h, [, ls]) => h + z * 2.7 + ls.reduce((q, x) => q + partir(doc, x, z, A - 5).length * z * 1.4, 0), 0);
@@ -151,6 +164,6 @@ export function pdfPliego(r, T, datos, letras, ancho = 900) {
   for (let g = 0; g < 1 << r.piezas.length; g++) { const e = estantes(r.piezas, ancho - 40, g); if (!e) continue; const h = Math.max(...e.map(o => o.y + o.h)); if (!l || h < tam) { l = e; tam = h; } }
   if (!l) return null;
   const W = ancho, H = tam + 70, D = doc.dibujo(); D.guardar().matriz(PT, 0, 0, -PT, 20 * PT, (H - 45) * PT);
-  l.forEach(o => dibujarPieza(D, o, T, datos.info)); D.linea([[0, -20], [100, -20]], { g: 0.6 }).linea([[0, -24], [0, -16]], { g: 0.6 }).linea([[100, -24], [100, -16]], { g: 0.6 }); D.texto(`${T.t('diez')}  ·  ${datos.titulo}`, 106, -18, 5); D.volver();
+  l.forEach(o => dibujarPieza(D, o, T, datos.info)); D.linea([[0, -20], [100, -20]], { g: 0.6 }).linea([[0, -24], [0, -16]], { g: 0.6 }).linea([[100, -24], [100, -16]], { g: 0.6 }); D.texto(`${T.t('diez')}  ·  ${datos.titulo}`, 106, -18, 5); if (datos.tallas) leyenda(D, datos.tallas, 0, -34); D.volver();
   doc.pagina(W * PT, H * PT, D); return { bytes: doc.salida(), W, H };
 }

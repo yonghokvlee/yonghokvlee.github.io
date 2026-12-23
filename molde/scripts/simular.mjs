@@ -2,7 +2,7 @@
 // Se mide sobre el papel resultante. Los segundos se calculan con supuestos de lectura y toque; no son de gente real.
 import fs from 'fs'; import http from 'http'; import path from 'path'; import { createRequire } from 'module';
 import PERS from './personas.mjs'; import { azar } from '../tests/util.mjs'; import { medirMolde } from '../tests/medir.mjs';
-import { PRENDAS, cuerpo, medidasIniciales, crear } from '../www/js/moldes.js'; import { repartir, PRUEBA } from '../www/js/hojas.js';
+import { PRENDAS, cuerpo, medidasIniciales, crear } from '../www/js/moldes.js'; import { aplicar } from '../www/js/ajuste.js'; import { repartir, PRUEBA } from '../www/js/hojas.js';
 const { chromium } = createRequire('/')('playwright'), raiz = new URL('../www/', import.meta.url).pathname;
 const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2', webmanifest: 'application/json' };
 const semilla = +(process.argv[2] || 1), min = +(process.argv[3] || 0), salida = process.argv[4] || '';
@@ -45,6 +45,15 @@ async function persona(b, P, R) {
     const real = medidasIniciales(quiere, P.tipo, P.v, await g.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-a^="op:"][aria-pressed=true]')].map(b => [b.dataset.a.slice(3), b.dataset.v])))); for (const q in real) real[q] *= P.des[q] || 1;
     const lista = PRENDAS[quiere].medidas;
     if (primera) { await tocar('[data-a=guardar]'); await g.fill('#nom', P.id === 'ko' ? '하준' : 'Sofía'); k.seg += 5; await tocar('[data-a=guardarYa]'); await g.waitForTimeout(60); }
+    if (P.taller && await g.locator('[data-a=lado]').count()) { // cambia una línea y empareja la costura que se une con ella
+      await tocar('[data-a=lado][data-v="1"]');
+      if (await g.locator('[data-a=editar]').count()) {
+        await tocar('[data-a=editar]'); await revisar(quiere + ' editar'); const a = await g.locator('#ed .asa').first().boundingBox(), antes = await g.locator('#ed .cs').getAttribute('points');
+        await g.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await g.mouse.down(); await g.mouse.move(a.x + a.width / 2 + 4, a.y + a.height / 2 + 9, { steps: 3 }); await g.mouse.up(); k.seg += 6; k.toques++;
+        if (await g.locator('#ed .cs').getAttribute('points') === antes) k.err.push('el punto no se movió'); await revisar(quiere + ' editado');
+        for (let i = 0; i < 3 && await g.locator('[data-a=edEmparejar]').count(); i++) await tocar('[data-a=edEmparejar]'); if (await g.locator('.desc').count()) k.err.push('no empareja'); await tocar('footer [data-a=atras]'); await g.waitForTimeout(60); z.gusto = (z.gusto || 0) + 1;
+      }
+    }
     await tocar('[data-a=aMedidas]'); await revisar('medidas');
     // en la primera prenda mide parte del cuerpo; en la siguiente, solo lo que falta
     const faltan = primera ? lista.slice(0, Math.round(lista.length * P.mide)) : await g.evaluate(() => [...document.querySelectorAll('[data-a=medida]')].filter(b => /típica|typical|평균 치수/.test(b.textContent)).map(b => b.dataset.v)).then(a => P.mide ? a : []);
@@ -59,6 +68,9 @@ async function persona(b, P, R) {
     if (await g.locator('.panel').count()) { await g.locator('.cx').click(); await g.waitForTimeout(30); }
     await tocar('[data-a=sacar]');
     await revisar(quiere + ' salida');
+    if (P.taller && await g.locator('[data-a=irTallas]').count()) { // gente de taller: junta tallas y se lleva el DXF
+      await tocar('[data-a=irTallas]'); await revisar(quiere + ' tallas'); const d = g.waitForEvent('download'); await tocar('[data-a=varDxf]'); const s = fs.readFileSync(await (await d).path(), 'latin1'); if (!s.trimEnd().endsWith('EOF') || (s.match(/BLOCK\r\n/g) || []).length < 3) k.err.push('DXF incompleto'); await g.goBack(); await g.waitForTimeout(60); z.gusto = (z.gusto || 0) + 1;
+    }
     const est = await g.evaluate(() => { const G = JSON.parse(localStorage.getItem('moldecabal')); return G; });
     const conPiezas = await g.locator('[data-a=irImprimir]').count();
     if (conPiezas && P.imp) {
@@ -74,7 +86,7 @@ async function persona(b, P, R) {
       if (!await g.locator('[data-a=impMolde]').count()) k.err.push('no deja imprimir');
       else {
         const d = g.waitForEvent('download'); await tocar('[data-a=impMolde]'); const bytes = fs.readFileSync(await (await d).path());
-        const G = await g.evaluate(() => JSON.parse(localStorage.getItem('moldecabal'))), M = G.moldes[0], r = crear(M.prenda, M.m, M.o, M, G.costura), s = G.esc[G.papel].s, pl = repartir(r.piezas, G.papel, s), m = medirMolde(bytes, pl, s);
+        const G = await g.evaluate(() => JSON.parse(localStorage.getItem('moldecabal'))), M = G.moldes[0], r = aplicar(crear(M.prenda, M.m, M.o, M, G.costura), M.aj), s = G.esc[G.papel].s, pl = repartir(r.piezas, G.papel, s), m = medirMolde(bytes, pl, s);
         if (m.faltan) k.err.push(`${quiere}: ${m.faltan}/${m.vistos} puntos fuera de lugar`);
         z.hojas = pl.hojas.length + 1; z.errMM = Math.max(Math.abs(P.imp[0] / s[0] - 1), Math.abs(P.imp[1] / s[1] - 1)) * 500; z.sinCorr = Math.abs(P.imp[1] - 1) * 500; z.via = 'impreso'; z.M = M; if (primera) z.gusto++;
       }
@@ -89,7 +101,7 @@ async function persona(b, P, R) {
       for (let i = 0; i < 4 && !(await g.locator('[data-a=pasos],[data-a=hecho]').count()); i++) await g.goBack(); if (await g.locator('[data-a=pasos]').count()) await tocar('[data-a=pasos]');
       const h = g.locator('[data-a=hecho]'); for (let i = 0; i < await h.count(); i++) await tocar(h.nth(i)); await tocar('[data-a=terminar]'); await revisar('final'); z.gusto += 2; await tocar('[data-a=aCasa]'); }
     // ¿le queda? comparar con el cuerpo real
-    if (z.M?.prenda === quiere) { const m = z.M.m; z.queda = Object.keys(real).every(q => { const d = m[q] - real[q], T = { pecho: [-4, 7], cintura: [-3, 6], cadera: [-4, 8], tiro: [-1.5, 4], cuello: [-1.2, 3], espalda: [-2.5, 3.5], largo: [-3, 4], manga: [-3, 4], talle: [-2, 3] }[q]; return d >= T[0] && d <= T[1]; }); if (!z.queda) z.mal = Object.keys(real).map(q => [q, +(m[q] - real[q]).toFixed(1)]).filter(a => Math.abs(a[1]) > 1.5).join(' '); }
+    if (z.M?.prenda === quiere) { const m = z.M.m; z.queda = Object.keys(real).every(q => { const d = m[q] - real[q], T = { pecho: [-4, 7], cintura: [-3, 6], cadera: [-4, 8], tiro: [-1.5, 4], cuello: [-1.2, 3], espalda: [-2.5, 3.5], largo: [-3, 4], manga: [-3, 4], talle: [-2, 3], sobrePecho: [-4, 5], altoBusto: [-2, 2] }[q]; return d >= T[0] && d <= T[1]; }); if (!z.queda) z.mal = Object.keys(real).map(q => [q, +(m[q] - real[q]).toFixed(1)]).filter(a => Math.abs(a[1]) > 1.5).join(' '); }
     z.seg = k.seg - z.t0; primera = false;
     for (let i = 0; i < 4 && !(await g.locator('.prendas').count()); i++) { await g.goBack(); await g.waitForTimeout(40); }
   }
