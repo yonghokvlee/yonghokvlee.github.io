@@ -166,6 +166,7 @@ function pintarMezcla() {
   <section class="batea"><div class="saco"><div class="num"><button data-a="sacos" data-v="-0.5" aria-label="${t('menos')}: ${t('sacos')}">${icono('menos')}</button><strong>${medio(S.sacos)}</strong><button data-a="sacos" data-v="0.5" aria-label="${t('mas')}: ${t('sacos')}">${icono('mas')}</button></div><span>${t('sacos')}<small>${t('d_cemento')}</small></span></div>
   ${fila('arena', z.arena)}${con ? fila('piedrin', z.piedrin) + fila('agua', z.agua) : ''}</section>
   <p class="rinde"><span>${t('rinde')}</span><b>${rinde}</b></p><p class="nota">${t('misma')} ${t('cubetade')}.</p><p class="nota">${t(con ? 'aguan' : 'aguam')}</p>`;
+  centrar();
 }
 
 // ---------- Lista ----------
@@ -196,7 +197,9 @@ async function enviar() {
 function hojaPrecio(id) { abrir(`<p class="nota">${t('preciode', nom(id), unidad(id, 1))}</p><div class="caja sola"><i>Q</i><input id="c-precio" data-p="${id}" inputmode="decimal" value="${S.precio[id] || ''}"></div><button class="pri" data-a="cerrar">${t('listo')}</button>`, t('precio')); $('#c-precio').focus(); }
 
 // ---------- Navegación y toques ----------
-function pintar() { ({ calcular: pintarCalcular, mezcla: pintarMezcla, lista: pintarLista })[vista](); app.dataset.v = vista; nav(); }
+// La opción elegida siempre queda a la vista en las filas que se deslizan.
+function centrar() { const b = app.querySelector('.uso [aria-pressed=true], .tipos [aria-selected=true]'), f = b?.parentElement; if (f) f.scrollLeft = b.offsetLeft - f.offsetLeft - (f.clientWidth - b.offsetWidth) / 2; }
+function pintar() { ({ calcular: pintarCalcular, mezcla: pintarMezcla, lista: pintarLista })[vista](); centrar(); app.dataset.v = vista; nav(); }
 function nav() { $('#nav').innerHTML = ['calcular', 'mezcla', 'lista'].map(v => `<button data-a="ir" data-v="${v}" ${v === vista ? 'aria-current="page"' : ''}>${icono(v)}<span>${t(v)}</span>${v === 'lista' && S.lista.length ? `<em>${S.lista.length}</em>` : ''}</button>`).join(''); }
 function ir(v, h = true) { if (v === vista) return; $('#aviso').className = ''; if (h && vista === 'calcular') history.pushState({ v }, ''); vista = v; scrollTo(0, 0); pintar(); }
 const quieroScroll = () => { const y = scrollY; pintar(); scrollTo(0, y); };
