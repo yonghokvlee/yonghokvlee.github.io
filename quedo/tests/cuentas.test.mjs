@@ -19,3 +19,7 @@ test('una copia dañada no entra y una buena vuelve igual', () => {
 });
 test('mejor día solo con historia suficiente', () => { const S = S0(); dia(S, '2026-12-01'); assert.equal(C.mejorDia(S), null); let f = '2026-11-02'; for (let i = 0; i < 29; i++) { const w = C.aFecha(f).getDay(); dia(S, f, { ent: w === 5 ? 500 : 300 }); f = C.mas(f, 1); } assert.equal(C.mejorDia(S).mejor.dia, 5); });
 test('la comparación con la semana pasada corta en el mismo día', () => { const S = S0(); for (const [f, e] of [['2026-12-14', 200], ['2026-12-15', 200], ['2026-12-18', 900], ['2026-12-21', 250], ['2026-12-22', 250]]) dia(S, f, { ent: e }); assert.equal(Math.round(C.contraPasada(S, '2026-12-21', '2026-12-22')), 100); assert.equal(C.contraPasada(S, '2026-12-14', '2026-12-22'), null); });
+test('el Excel lleva encabezado y una fila por día en los tres idiomas', async () => {
+  globalThis.document ??= { documentElement: {} }; const { poner, t } = await import('../www/js/i18n.js'), S = S0(); dia(S, '2026-12-01', { ech: 40 }); dia(S, '2026-12-02');
+  for (const i of ['es', 'en', 'ko']) { poner(i); const L = C.csv(S, t('cab')).replace('\ufeff', '').split('\r\n').map(l => l.split(',')); assert.equal(L.length, 3); assert.ok(L.every(l => l.length === 9), i); assert.equal(L[1][0], '2026-12-01'); assert.equal(L[1][1], '300'); }
+});

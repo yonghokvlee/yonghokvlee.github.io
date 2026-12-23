@@ -116,7 +116,7 @@ export function leerCopia(texto) {
   r.turno = num(S.turno?.ini) ? { ini: S.turno.ini } : null; r.aviso = [true, false].includes(S.aviso) ? S.aviso : null;
   r.cambios = (Array.isArray(S.cambios) ? S.cambios : []).filter(c => ids.includes(c.id) && num(c.costo) && num(c.apartado) && num(c.km) && /^\d{4}-\d\d-\d\d$/.test(c.f)); return r;
 }
-export const csv = (S, cab) => '\ufeff' + [cab, ...todos(S).map(d => [d.f, d.ent, ...[d.gas, d.moto, d.fijo, d.otro, d.neto].map(x => x.toFixed(2)), (d.min / 60).toFixed(1), d.km])].map(l => l.join(',')).join('\r\n');
+export const csv = (S, cab) => '\ufeff' + [cab.split(','), ...todos(S).map(d => [d.f, d.ent, ...[d.gas, d.moto, d.fijo, d.otro, d.neto].map(x => x.toFixed(2)), (d.min / 60).toFixed(1), d.km])].map(l => l.join(',')).join('\r\n');
 
 export const kmTotal = (S, hasta = '9') => S.dias.reduce((a, d) => a + (d.f <= hasta ? d.km : 0), 0);
 // Lo más interesante que se puede decir de este día. Solo cosas ciertas; si no hay nada, null.
