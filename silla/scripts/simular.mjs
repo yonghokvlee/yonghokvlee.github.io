@@ -32,7 +32,7 @@ function ayuda() {
   };
 }
 async function alta({ p, gente, migra, INI }) {
-  const { hay, tap, pon, mide } = U; hora(INI, 450); let alta = await mide(p, async () => { await tap(`.oficios [data-v=${p.oficio}]`); await tap('[data-a=empezar]'); }), mig = 0, mig2 = false;
+  const { hay, tap, pon, mide } = U; hora(INI, 450); let alta = await mide(p, async () => { if (hay('[data-a=paso]')) { await tap('[data-a=paso]'); await tap('[data-a=paso]'); } await tap(`.oficios [data-v=${p.oficio}]`); await tap('[data-a=empezar]'); }), mig = 0, mig2 = false;
   if (p.sillas > 1) { await tap('[data-a=ajustes]'); if (hay('[data-a=hoja][data-v=equipo]')) { await tap('[data-a=hoja][data-v=equipo]'); for (const n of ['Mirna', 'Rosa', 'Beto'].slice(0, p.sillas)) { pon('#eq', n); await tap('[data-a=eqOk]'); } } await tap('.cabeza [data-a=cerrar]'); }
   if (migra) { await tap('[data-a=clientela]'); if (hay('[data-a=pasar]')) { mig = await mide(p, async () => { await tap('[data-a=pasar]'); for (const c of gente.slice(0, 12)) { pon('#pasa', c.n); await tap(`[data-a=pasaSem][data-v="${Math.min(6, Math.max(1, Math.round(-c.ult / 7)))}"]`); await tap('[data-a=pasaOk]'); c.en = true; } await tap('.cabeza [data-a=cerrar]'); }); } await tap('[data-a=agenda]'); if (mig) mig2 = hay('.toca'); }
   return { alta: alta + 4, mig, mig2, gente, errores };
@@ -69,7 +69,7 @@ async function undia({ p, i, d, dias, gente, m, r, esp, dom }) {
 
 async function vive(p, k) {
   const cx = await b.newContext({ viewport: k % 3 ? { width: 360, height: 720 } : { width: 320, height: 640 }, timezoneId: 'America/Guatemala', locale: { es: 'es-GT', en: 'en-US', ko: 'ko-KR' }[p.l] }), g = await cx.newPage(); let err = []; g.on('pageerror', e => err.push('JS ' + e.message)); await g.addInitScript(ayuda);
-  let r = (k + 1) * 7919 + SEM * 104729; const ent = n => Math.floor((r = r * 48271 % 2147483647) / 2147483647 * n); await g.goto(sv.url); await g.waitForSelector('.oficios');
+  let r = (k + 1) * 7919 + SEM * 104729; const ent = n => Math.floor((r = r * 48271 % 2147483647) / 2147483647 * n); await g.goto(sv.url); await g.waitForSelector('.portada');
   let gente = Array.from({ length: p.clientela }, (_, i) => ({ n: p.l === 'ko' ? APE.ko[i % 8] + NOM.ko[(i * 7 + (i >> 3)) % 30] : `${NOM[p.l][i % 30]} ${APE[p.l][(i * 3 + Math.floor(i / 30)) % 8]}`, tel: '5' + String(1000000 + i * 1373), ult: -ent(40) - 1, cada: 14 + ent(25), en: false, cita: null }));
   const a = await g.evaluate(alta, { p, gente, migra: process.env.MIGRA !== '0', INI }); gente = a.gente; err.push(...a.errores);
   let m = { espacio: [], nueva: [], vuelve: [], prox: [], avisar: [], dias: 0, abre: 0, seg: 0, volver: 0, pedidas: 0, sinLugar: 0, retorno: 0, faltas: 0, llegan: 0, alta: a.alta, migra: a.mig, ...(a.mig2 && { aha2: 0 }) }, esp = {};

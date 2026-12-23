@@ -3,7 +3,9 @@ appId: com.yonghokvlee.sillallena
 - launchApp: {clearState: true, permissions: {notifications: allow}}
 - extendedWaitUntil: {visible: "Español", timeout: 60000}
 - tapOn: "Español"
-- tapOn: "Uñas"
+- takeScreenshot: 0-presentacion
+- tapOn: "Siguiente"
+- tapOn: "Siguiente"
 - takeScreenshot: 1-oficio
 - tapOn: "Abrir mi agenda"
 - tapOn: "Nueva cita"

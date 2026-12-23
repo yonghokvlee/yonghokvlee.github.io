@@ -208,8 +208,8 @@ dl + .gris { margin-top: 12px; } .cuerpo > p + dl { margin-top: 14px; }
 .ultimo { animation: pinta 1s .75s cubic-bezier(.45, .05, .2, 1) backwards; }
 .pincel { animation: pasa 1s .75s cubic-bezier(.45, .05, .2, 1) backwards; }
 @keyframes pasa { from { transform: translateX(-330px); } }
-.portada .oficios { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; margin: 6px 0 14px; }
-.oficios button { min-height: 48px; border-bottom: 1px solid rgb(27 24 26 / .35); font-size: 16px; }
+.portada .oficios { margin: 26px 0 auto; } .oficios h2 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.oficios button { width: 100%; min-height: 56px; border-bottom: 1px solid rgb(27 24 26 / .35); font-size: 20px; }
 .oficios [aria-pressed=true] { font-weight: 700; border-bottom: 3px solid var(--tinta); }
 .portada > .b { flex: none; min-height: 54px; background: var(--tinta); color: #fff; font-size: 17px; }
 .portada > .liga { align-self: center; text-decoration-color: rgb(27 24 26 / .5); }
@@ -236,4 +236,13 @@ dl + .gris { margin-top: 12px; } .cuerpo > p + dl { margin-top: 14px; }
 .portada .sub { font-size: 17px; margin-top: 6px; }
 :lang(en) .portada h1 { font-size: clamp(29px, 9.6vw, 43px); }
 .oficios button { display: flex; align-items: center; justify-content: space-between; }
-@media (max-height: 600px) { .portada .sub { font-size: 15px; margin-top: 2px; } .portada h1, :lang(en) .portada h1 { font-size: 28px; } .portada > .letrero { margin-top: 6px; } }
+@media (max-height: 600px) { .portada .sub { font-size: 15px; margin-top: 2px; } .portada h1, :lang(en) .portada h1 { font-size: 28px; } .portada > .letrero { margin-top: 6px; } .portada .oficios { margin-top: 12px; } .portada .oficios button { min-height: 48px; font-size: 17px; } }
+.portada h1:focus { outline: 0; } .portada .sub { line-height: 1.35; } .portada .cuadro { margin-block: 8px; }
+.portada.p1 { background: #F1C3BC; }
+.rato { animation: velo .4s 1.7s backwards; }
+.charla { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 18px; margin: 0 -20px; }
+.charla p { font-size: 18px; line-height: 1.4; padding: 16px 20px; animation: llega .5s .25s cubic-bezier(.32, .72, 0, 1) backwards; }
+.charla p:first-child { background: #fff; align-self: flex-start; max-width: 80%; transform: rotate(-3deg); }
+.charla p:last-child { background: #26314F; color: #fff; align-self: flex-end; max-width: 90%; transform: rotate(-1.5deg); animation-name: vuelve; animation-delay: .9s; }
+@keyframes llega { from { transform: translateX(-100%); } } @keyframes vuelve { from { transform: translateX(100%); } }
+@media (max-height: 600px) { .charla { gap: 10px; } .charla p { font-size: 15px; padding: 10px 20px; } }

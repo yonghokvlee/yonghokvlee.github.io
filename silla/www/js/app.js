@@ -33,15 +33,18 @@ function idioma(l) { L = T[l] ? l : 'es'; x = T[L]; s.cfg.lang = L; document.doc
 /* ---------- Primera vez ---------- */
 // El nombre del salón va como letrero: tan grande como quepa
 const letra = t => { const n = [...t].reduce((a, c) => a + (c > '\u1100' ? 1 : /[A-ZÁÉÍÓÚÑMWmw]/.test(c) ? .72 : /[ iljtf.,']/.test(c) ? .3 : .56), 0); return `font-size:min(${(82 / Math.max(n, 2.2)).toFixed(1)}vw,42px)`; };
-let port = { v: ['unas'], toco: false };
+let port = { v: ['unas'], toco: false, p: 0 };
+// Tres pantallas, solo hasta abrir la agenda: qué es, para qué sirve, y el nombre y los servicios del salón
 function pintaPortada() {
-  vista = 'portada';
-  $('#app').innerHTML = `<section class="portada"><nav>${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([k, n]) => `<button data-a="lang" data-v="${k}" aria-pressed="${L === k}">${n}</button>`).join('')}</nav>
-    <h1>${x.lema}</h1><p class="sub">${x.sublema}</p>
-    <label class="letrero"><svg viewBox="0 0 360 76" preserveAspectRatio="none" aria-hidden="true">${trazo(338, 72, 3, '#fff')}</svg><input data-m="letrero" value="${e(s.cfg.negocio)}" placeholder="${x.letrero}" aria-label="${x.negocio}" maxlength="40" autocomplete="organization" autocapitalize="words" enterkeyhint="done" style="${letra(s.cfg.negocio || x.letrero)}"></label>${portada(L, port.v, COLORES)}
-    <div class="oficios" role="group" aria-label="${x.oficio}">${Object.keys(C.OFICIOS).map(o => `<button data-a="oficio" data-v="${o}" aria-pressed="${port.v.includes(o)}">${x[o]}${port.v.includes(o) ? I.ok : ''}</button>`).join('')}</div>
-    <button class="b" data-a="empezar">${x.empezar}</button><button class="liga" data-a="traer">${x.traerCopia}</button></section>`;
+  const { p, v } = port, h = C.ahora().d; vista = 'portada';
+  $('#app').innerHTML = `<section class="portada p${p}"><nav>${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([k, n]) => `<button data-a="lang" data-v="${k}" aria-pressed="${L === k}">${n}</button>`).join('')}</nav>
+    <h1 tabindex="-1">${x.intro[p][0]}</h1><p class="sub">${x.intro[p][1]}</p>
+    ${p === 0 ? portada(L, v, COLORES) : p === 1 ? `<div class="charla"><p>${x.pregunta}</p><p>${e(mensaje(s, 'espacios', { dias: [[C.mas(h, 1), [600, 870]], [C.mas(h, 2), [540, 960]]] }, L)).replace(/\n/g, '<br>')}</p></div>` : `
+    <label class="letrero"><svg viewBox="0 0 360 76" preserveAspectRatio="none" aria-hidden="true">${trazo(338, 72, 3, '#fff')}</svg><input data-m="letrero" value="${e(s.cfg.negocio)}" placeholder="${x.letrero}" aria-label="${x.negocio}" maxlength="40" autocomplete="organization" autocapitalize="words" enterkeyhint="done" style="${letra(s.cfg.negocio || x.letrero)}"></label>
+    <div class="oficios" role="group" aria-labelledby="of"><h2 id="of">${x.oficio}</h2>${Object.keys(C.OFICIOS).map(o => `<button data-a="oficio" data-v="${o}" aria-pressed="${v.includes(o)}">${x[o]}${v.includes(o) ? I.ok : ''}</button>`).join('')}</div>`}
+    <button class="b" data-a="${p < 2 ? 'paso' : 'empezar'}">${p < 2 ? x.sigue : x.empezar}</button>${p < 2 ? `<button class="liga" data-a="paso" data-v="2">${x.saltar}</button>` : `<button class="liga" data-a="traer">${x.traerCopia}</button>`}</section>`;
 }
+const paso = n => { port.p = Math.max(0, Math.min(2, n)); pintaPortada(); $('.portada h1').focus({ preventScroll: true }); };
 
 /* ---------- Agenda ---------- */
 function pintaDia() {
@@ -347,7 +350,8 @@ const Q = {
   abre: d => { const n = +d.v; s.cfg.horas[n] = s.cfg.horas[n] ? null : [540, 1080]; guarda(); pinta(); pintaHoja(); }, trato: d => { s.cfg.tono = d.v; guarda(); pintaHoja(); }, msjDef: d => { s.cfg.msj = d.v; guarda(); pintaHoja(); },
   antes: d => { s.cfg.antes = +d.v; guarda(); pintaHoja(); }, noche: d => { s.cfg.noche = +d.v; guarda(); pintaHoja(); }, permiso: async () => { const p = await N.permiso(true); N.programa(s); hoja?.k === 'avisos' ? revisaAvisos() : cierra(); if (p !== 'granted') avisa(x.avisosOff); }, exactos: async () => { await N.pideExactos(); revisaAvisos(); N.programa(s); },
   lang: d => { const antes = T[L]; idioma(d.v); for (const q of s.srv) if (q.k && q.n === antes.srv[q.k]) q.n = x.srv[q.k]; if (s.cfg.listo) guarda(); pinta(); pintaHoja(); },
-  oficio: d => { const v = port.v; port = { toco: true, v: !port.toco ? [d.v] : v.includes(d.v) ? (v.length > 1 ? v.filter(q => q !== d.v) : v) : [...v, d.v] }; pintaPortada(); $(`.oficios [data-v=${d.v}]`).focus({ preventScroll: true }); },
+  oficio: d => { const v = port.v; port = { ...port, toco: true, v: !port.toco ? [d.v] : v.includes(d.v) ? (v.length > 1 ? v.filter(q => q !== d.v) : v) : [...v, d.v] }; pintaPortada(); $(`.oficios [data-v=${d.v}]`).focus({ preventScroll: true }); },
+  paso: d => paso(d.v ? +d.v : port.p + 1),
   empezar: () => { for (const o of port.v) for (const [k, m, v, col] of C.OFICIOS[o]) if (!s.srv.some(q => q.n === x.srv[k])) s.srv.push({ id: C.id(s), k, n: x.srv[k], dur: m, vuelve: v, col, q: 0 }); s.cfg.listo = true; guarda(); ve(C.ahora().d); },
   traer: () => { const i = document.createElement('input'); i.type = 'file'; i.id = 'archivo'; i.hidden = true; document.body.append(i); i.onchange = async () => { const o = i.files[0] && C.abre(await i.files[0].text()); i.remove(); abre('copia', o ? { otra: o } : { err: x.copiaMala }); }; i.click(); },
   cancelaCopia: () => s.cfg.listo ? abre('copia') : cierra(), usaCopia: () => { const r = s.rev || 0; s = hoja.otra.s; s.rev = Math.max(r, s.rev || 0); s.cfg.listo = true; idioma(s.cfg.lang); guarda(); cierra(); ve(C.ahora().d); avisa(x.recuperada); },
@@ -427,8 +431,8 @@ const sueltaHoja = ev => {
 HJ.addEventListener('touchend', sueltaHoja); HJ.addEventListener('touchcancel', sueltaHoja);
 
 /* Deslizar cambia de día */
-let tx = null; document.addEventListener('touchstart', ev => { tx = !hoja && vista === 'dia' && ev.touches.length === 1 ? [ev.touches[0].clientX, ev.touches[0].clientY, !!ev.target.closest('.semana')] : null; }, { passive: true });
-document.addEventListener('touchend', ev => { if (!tx) return; const dx = ev.changedTouches[0].clientX - tx[0], dy = ev.changedTouches[0].clientY - tx[1]; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) ve(C.mas(dia, (dx < 0 ? 1 : -1) * (tx[2] ? 7 : 1))); tx = null; }, { passive: true });
+let tx = null; document.addEventListener('touchstart', ev => { tx = !hoja && (vista === 'dia' || vista === 'portada') && ev.touches.length === 1 ? [ev.touches[0].clientX, ev.touches[0].clientY, !!ev.target.closest('.semana')] : null; }, { passive: true });
+document.addEventListener('touchend', ev => { if (!tx) return; const dx = ev.changedTouches[0].clientX - tx[0], dy = ev.changedTouches[0].clientY - tx[1]; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) vista === 'portada' ? paso(port.p + (dx < 0 ? 1 : -1)) : ve(C.mas(dia, (dx < 0 ? 1 : -1) * (tx[2] ? 7 : 1))); tx = null; }, { passive: true });
 
 let ultimo = '', salio = Date.now();
 setInterval(() => { const t = C.ahora(); if (hoja || vista !== 'dia') return; if (ultimo && ultimo !== t.d && dia === ultimo) dia = t.d; ultimo = t.d; pinta(); }, 60000);
@@ -438,7 +442,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sal
   const r = await A.carga(); s = r.s; const n = (navigator.language || 'es').slice(0, 2); idioma(s.cfg.lang || (T[n] ? n : 'es')); dia = ultimo = C.ahora().d; s.cfg.listo ? ve(dia) : pintaPortada();
   if (r.estado === 'recuperada') avisa(x.recuperoSola, null, 9000);
   const App = globalThis.Capacitor?.isNativePlatform?.() && globalThis.Capacitor.registerPlugin('App');
-  App?.addListener('backButton', () => { if (hoja) { const a = H[hoja.k](hoja).atras; a ? Q.hoja({ v: a }) : cierra(); } else if (vista === 'gente') Q.agenda(); else if (dia !== C.ahora().d) ve(C.ahora().d); else App.minimizeApp(); });
+  App?.addListener('backButton', () => { if (hoja) { const a = H[hoja.k](hoja).atras; a ? Q.hoja({ v: a }) : cierra(); } else if (vista === 'portada') port.p ? paso(port.p - 1) : App.minimizeApp(); else if (vista === 'gente') Q.agenda(); else if (dia !== C.ahora().d) ve(C.ahora().d); else App.minimizeApp(); });
   N.alTocar(d => { cierra(); ve(d.dia || C.ahora().d); if (d.avisar) abre('avisar', { d: d.dia }); });
   A.miraCopia(); N.programa(s);
   if (!A.enTelefono && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
