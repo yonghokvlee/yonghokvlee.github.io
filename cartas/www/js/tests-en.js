@@ -36,10 +36,10 @@ Q If you left the group without a word...
 - They'd write to check I'm okay
 - They'd say "at least they were honest"
 - They'd notice in about three months
-R The chat wakes up when you type | Your message is heard even on silent. You gather people, give opinions and push the undecided. | Without you, plans die at "let's see". | Quiet people don't always disagree. Sometimes they're on the bus.
-R Where you go, the party goes | You hand out stickers, hearts and good mood. When things get tense, you make everyone laugh. | People feel welcome around you. | You cheer everyone up so much that nobody notices when you're down.
+R The chat wakes up when you type | Your message is heard even on silent. You gather people, give opinions and push the undecided. | Without you, plans die at "let's see". | If someone doesn't answer, maybe they're standing on a packed bus.
+R Where you go, the party goes | You hand out stickers, hearts and good mood. When things get tense, you make everyone laugh. | People feel welcome around you. | The day you send no stickers, nobody knows whether to ask.
 R You cut the drama in two words | You write little, and every word lands. No decoration, no detours. | People always know where they stand with you. | One "ok" from you can cost someone a night's sleep. An emoji helps.
-R You saw it all and said nothing | You read, laugh and vanish. You know more about the chat than whoever created it. | You never add fuel to the fire. | Your friends think you don't care. An "I'm here" now and then is gold.
+R You saw it all and said nothing | You read, laugh and vanish. You know more about the chat than whoever created it. | You never add fuel to the fire. | Your friends think your phone has been off since March. Send a thumbs-up at least.
 P You speak the same chat language. You could have a group of two and understand each other perfectly.
 P Same energy, but one says the truth and the other gift-wraps it.
 P You say things the same way, but one lives in the chat and the other only visits.
@@ -82,10 +82,10 @@ Q Your best friend would tell you:
 - "Why didn't you tell me it bothered you?"
 - "You were right, but it sounded harsh"
 - "I never know with you"
-R You erupt, and then the sun comes out | You feel it loud and say it loud. The lava comes out, and half an hour later you're offering food. | You hold no grudges: it's over the same day. | Not everything said mid-eruption is forgotten as quickly.
-R You simmer with the lid on | Outside, "it's nothing". Inside, everything bubbles. You hope someone notices the steam. | You take care of others even when they hurt you. | The lid holds until it doesn't. Let the steam out little by little.
-R You don't shout: you cut | You don't raise your voice because you don't need to. You point at the exact problem and ask for a fix. | You solve in five minutes what takes others a month. | Being right doesn't mean the other person needs no warmth.
-R You say "it's fine" and the temperature drops | You don't fight: you cool down. You reply politely, but something has changed. | You never say something you'll regret. | You've lost people who never knew why. One sentence would have done it.
+R You erupt, and then the sun comes out | You feel it loud and say it loud. The lava comes out, and half an hour later you're offering food. | By dinner time you've forgotten it. | It lasts a little longer for everyone else. Ask them the next day.
+R You simmer with the lid on | Outside, "it's nothing". Inside, everything bubbles. You hope someone notices the steam. | You take care of others even when they hurt you. | One day the lid will fly off over a badly washed glass.
+R You cut without raising your voice | You say what happened, what's missing and by when. Nobody in that kitchen is breathing. | You solve in five minutes what takes others a month. | You can be right and still bring bread.
+R You say "it's fine" and the temperature drops | You answer "sure, don't worry" and even the coffee goes cold. | You never say something you'll regret. | Some people still don't know what they did.
 P You get angry the same way. Either you get it instantly or it's a big one. No middle ground.
 P You feel it in the same place, but one lets it out and the other hides it. Ask more questions.
 P You say it the same way, but one fights with the heart and the other with arguments.
@@ -220,7 +220,7 @@ Q What ruins a trip for you:
 - Missing something I could have packed
 - The group splitting up
 - Being woken up early
-R Nobody gets lost with you | You book, you remind, you have everyone ready at seven sharp. The trip exists because you opened the group. | Your friends know places thanks to you. | The best part isn't always on the list. Leave one afternoon blank.
+R Nobody gets lost with you | You book, you remind, you have everyone ready at seven sharp. The trip exists because you opened the group. | Your friends know places thanks to you. | Leave one afternoon blank. The best snack is never on the list.
 R You carry everything, even what was missing | Plasters, charger, sweater, cookies. You make no noise, but without you the trip ends on day one. | Everyone looks for you when something goes wrong. | You're also allowed to travel light and borrow.
 R There's always room for one more | You hop on without asking where it goes. You return with stories, songs and three wedding invitations. | You turn any stop into the best part. | Someone had to buy the tickets. Say thank you.
 R You came to rest, and you rest | Your itinerary has one item: nothing. And you follow it with admirable discipline. | You remind everyone what holidays were for. | Get up for one thing a day. One. Choose it well.
@@ -269,7 +269,7 @@ Q Your desk or notebook:
 R The whistle blows and everyone knows what's next | You give every task an order, a date and a name. Better annoying than late. | What you lead gets finished. | Ask before you assign. Someone may have a better idea than the list.
 R Nobody sees you, but you hold it together | You stitch the pieces others leave loose. Your work shows the day you're away. | The team's quality passes through your hands. | Say what you did, or they'll think it did itself.
 R You strike, light it up, and it's done | At eleven at night you see what nobody saw in a month. You say it and do it. | You unblock anything. | After lightning comes thunder: warn your team before changing everything.
-R With you, even Monday tastes good | You don't bring a list, you bring the mood. People work better when you're there, though nobody can measure it. | You're why the team sticks together. | A good mood also needs your part on time.
+R With you, even Monday tastes good | You arrive asking how everyone slept, with something to snack on. Even the long meeting goes by. | You're why the team sticks together. | A good mood also needs your part on time.
 P You work alike. You'll agree fast; find someone to contradict you.
 P You organise the same way, but one says what's missing and the other quietly fixes it.
 P You speak the same way, but one brings a plan and the other brings ideas.
@@ -312,8 +312,8 @@ Q Your friends look for you when...
 - They can't sleep
 - They're bored
 - They have to make a decision
-R You come out and nobody's cold | You love big and in public. If someone's alone in a corner, you go and get them. | You make people feel important. | Even a fire burns low. Rest without guilt.
-R You make no noise, you keep people warm | You're the eleven o'clock call. No speeches: you stay. | People can cry with you without explaining. | Say when you're cold, too.
+R You come out and nobody's cold | You love big and in public. If someone's alone in a corner, you go and get them. | You make people feel important. | Let someone else fetch the firewood for a while.
+R You make no noise, you keep people warm | You're the eleven o'clock call. You turn up with bread and don't ask too much. | People can cry with you without explaining. | Say when you're cold, too.
 R With you, even waiting is a game | Dares, nicknames, bets on who does the dishes. Your love comes dressed as a joke. | Nobody gets bored beside you. | Sometimes your friend needs two serious minutes.
 R You say little and see in the dark | You listen to the end, then say one sentence that stays for a week. | Your advice works. | Your friends want to hear about you too.
 P You love the same way. The kind of friendship that needs no notice.
@@ -450,10 +450,10 @@ Q Ten years later, the secret...
 - Was talked about and sorted
 - Still weighs on me a little
 - Is right where they left it
-R It slips out, with love | You don't tell out of malice: you tell out of excitement. Your face talks first. | Nobody has to fake it with you. | Before opening your beak, count to ten. Well, a hundred.
+R It slips out, with love | You swore you'd say nothing, and your face told it before the coffee came. | Nobody has to fake it with you. | Before opening your beak, count to ten. Well, a hundred.
 R You show what's there | You don't spread gossip, but you don't lie either. People know what they'll get. | You're the opinion people want when it's serious. | A mirror in good light says the same and hurts less.
-R You listen and keep the weight | They tell you everything because you don't judge. Then you're the one who can't sleep. | You're the safest place to cry. | What you keep also tires you. Find your own pillow.
-R Not even an echo gets out | They told you in 2014 and it's still there. Not even food gets it out. | Your word beats a contract. | You keep so much that nobody knows how you are. Lend someone the key.
+R You listen and keep the weight | They tell you everything because you don't judge. Then you're the one who can't sleep. | You're the safest place to cry. | After three dramas in one day, switch off the phone and get some sleep yourself.
+R Not even an echo gets out | They told you in 2014 and it's still there. Not even food gets it out. | That's why they tell you even what you didn't ask. | You keep so much that nobody knows how you are. Lend someone the key.
 P You keep secrets alike. Two chests: the world is safe. Two parrots: good luck.
 P You're equally frank, but one says it with tears and the other with facts.
 P You feel what you hear the same way, but one lets it go and the other keeps it.
@@ -498,8 +498,8 @@ Q If you were away for a month...
 - Everything would break at once
 R The whole family fits under your wings | You care with food, scolding and "text me when you get there". All out loud. | Nobody feels alone in your house. | Chicks grow up. Let one get a little wet.
 R You join the two shores | You translate what one meant so the other isn't hurt. Thanks to you they still have lunch together. | You're the peace of the house, even if nobody says it. | Everyone walks over the bridge. Say when it's heavy.
-R With you, everyone knows whose turn it is | Someone has to decide, and that's you. Dates, bills, turns: all clear. | In an emergency, everyone looks at you. | Sometimes they don't want a solution: they want you to sit down.
-R You open what nobody could | No speeches: you fix things. The bill, the bulb, the paperwork. Your love shows in what works. | You're the most reliable person in the family. | Say "I love you" in words once. It'll be a lovely shock.
+R With you, everyone knows whose turn it is | Someone has to decide, and that's you. Dates, bills, turns: all clear. | In an emergency, everyone looks at you. | Sometimes they just want you to sit down and pass the bread.
+R You open what nobody could | The bill, the bulb, the paperwork at city hall. All you ask is where the screwdriver is. | You're the most reliable person in the family. | Say "I love you" in words once. It'll be a lovely shock.
 P You have the same role. Either you share the work or you fight over the kitchen.
 P You love from the same place, but one says it loud and the other does it quietly.
 P Same tone, but one hugs and the other solves.
@@ -542,10 +542,10 @@ Q On Sunday night you think:
 - "How did we end up there?"
 - "All set for Monday"
 - "It's over already?"
-R You need a team and a time | Your Sunday has an hour, a pitch and people. If there's no game, at least there's lunch. | There's a tradition thanks to you. | If one Sunday doesn't happen, it isn't failure: it's rest.
+R You need a team and a time | Your Sunday has an hour, a pitch and people. If there's no game, at least there's lunch. | There's a tradition thanks to you. | If one Sunday falls through, sleep until ten and that's that.
 R You go up with the first wind | You go out for bread and return at night with three stories. Sunday takes you, and you let it. | You have more memories than photos. | Someone's holding the string. Tell them where you are.
-R You leave Monday shining | You wash, tidy, plan. Your peace is a house that smells clean at five in the afternoon. | Monday doesn't scare you: it respects you. | Laundry waits. Sunday sun doesn't.
-R You met your only goal: doing nothing | Sofa, sun, food, sofa. You defend your rest without apologising. | You know how to stop, and almost nobody does. | Look out of the window. Someone's inviting you to something good.
+R You leave Monday shining | You wash, tidy, plan. Your peace is a house that smells clean at five in the afternoon. | On Monday you open the wardrobe and everything is ironed. | Laundry waits. Sunday sun doesn't.
+R You met your only goal: doing nothing | Sofa, sun, food, sofa. You defend your rest without apologising. | You know how to stop, and almost nobody does. | If someone knocks with grilled meat, open the door.
 P The same Sunday. You can spend it together without asking "what shall we do?".
 P You want the same company, but one sets the time and the other turns off the clock.
 P Same order, or same mess, but one outdoors and the other in.

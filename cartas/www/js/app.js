@@ -1,5 +1,5 @@
 import * as M from './motor.js';
-import { cartas, ids, color, dibujo } from './cartas.js';
+import { cartas, ids, color, dibujo, ANIL, MAIZ } from './cartas.js';
 import { textos, EJE } from './ui.js';
 import { aTu, sinGuardas, VOSEO } from './trato.js';
 import * as tel from './telefono.js';
@@ -25,8 +25,7 @@ async function cargar() {
 const T = (k, o = {}) => (X[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => o[x] ?? '');
 const nom = c => cartas[c][{ es: 0, en: 1, ko: 2 }[L]];
 const frase = (s, c) => s.replace(/\{n\}/g, nom(c));
-const claro = f => ['y', 'c', 'o', 'l', 'w'].includes(f);
-const fondo = c => { const f = cartas[c][3]; return `background:${color[f]};color:${claro(f) ? color.k : '#fff'}`; };
+const DIA = `background:${ANIL};color:#fff`, RES = `background:${MAIZ};color:${color.k}`;
 const PORTADA = { grupo: 'bocina', enojo: 'olla', amor: 'anillo', quincena: 'globo', viaje: 'mapa', equipo: 'rayo', amistad: 'fogata', decidir: 'moneda', fiesta: 'trompo', secreto: 'loro', familia: 'gallina', domingo: 'barrilete', chapin: 'camioneta', tia: 'cobija', telefono: 'fantasma', sueno: 'almohada', despiste: 'mochila', codo: 'alcancia', mama: 'escoba', intenso: 'volcan', vida: 'luciernaga', cabeza: 'buho', poder: 'cohete', manual: 'llave', novela: 'pinata', isla: 'hamaca', adulto: 'cafe', chisme: 'semaforo', lagrima: 'hielo', comida: 'tamal', oficina: 'silbato', mayor: 'puente', trafico: 'reloj', pila: 'vela', duelo: 'balanza', apodo: 'machete', excusa: 'tijera', negocio: 'cofre', villano: 'gato', banda: 'marimba' };
 const NIVEL = ['pelota', 'cafe', 'machete', 'volcan'];
 
@@ -34,7 +33,7 @@ const NIVEL = ['pelota', 'cafe', 'machete', 'volcan'];
 const I = { x: 'M5 5 L19 19 M19 5 L5 19', a: 'M15 4 L7 12 L15 20', g: 'M4 7 H20 M4 12 H20 M4 17 H20', c: 'M6 11 H18 V20 H6 Z M8.500 11 V8 A3.500 3.500 0 0 1 15.500 8 V11', i: 'M12 15 V4 M8 8 L12 4 L16 8 M5 12 V20 H19 V12' };
 const ico = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 L5.300 15.800 A8.500 8.500 0 1 1 8.500 19 Z" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round"/><path d="M9 8.500 Q9 15 15.500 15.500 L16 13.500 L13.800 12.800 L12.800 13.600 Q11.200 12.800 10.800 11.400 L11.600 10.400 L10.900 8.300 Z" fill="currentColor"/></svg>';
-const carta = (c, cl = '', pista = '') => `<div class="carta ${cl}"><div class="d" style="background:${color[cartas[c][3]]}">${dibujo(c)}</div><div class="t">${h(nom(c))}</div>${pista ? `<small>${h(pista)}</small>` : ''}</div>`;
+const carta = (c, cl = '', pista = '') => `<div class="carta ${cl}"><div class="d">${dibujo(c)}</div><div class="t">${h(nom(c))}</div>${pista ? `<small>${h(pista)}</small>` : ''}</div>`;
 const bt = (a, txt, cl = '', d = '') => `<button class="bt ${cl}" data-a="${a}" ${d}>${txt}</button>`;
 const bwa = (a, txt = X.mandar) => bt(a, WA + h(txt), 'wa');
 const arriba = (st = '', medio = '') => `<div class="barra" style="${st}"><button class="ico" data-a="atras" aria-label="${h(X.atras)}">${ico('a')}</button>${medio}</div>`;
@@ -52,11 +51,11 @@ const P = {
     const i = M.cartaDe(hoy), d = C.dias[i], ya = S.dias[hoy], k = M.racha(S, hoy), ab = orden().slice(0, M.abiertos(S.usos.length));
     const vuelve = M.regresan(S, hoy), pend = ab.filter(x => !S.tests[x] || (C.T[x].diario && S.tests[x].f !== hoy)), hechos = M.ORDEN.filter(x => S.tests[x] && !pend.includes(x) && !vuelve.includes(x)), faltan = Math.min(M.ABRE.pordia, M.ORDEN.length - ab.length);
     const op = M.mezclar([0, 1], M.rng('o' + hoy));
-    return `<div style="${fondo(d.carta)}"><div class="barra"><div class="t">${h(X.app)}</div>${k ? `<span class="racha" aria-label="${h(k === 1 ? X.racha1 : T('racha', { n: k }))}">${dibujo('barrilete')}${k}</span>` : ''}<button class="ico" data-a="ajustes" aria-label="${h(X.ajustes)}">${ico('g')}</button></div>
+    return `<div style="${DIA}"><div class="barra"><div class="t">${h(X.app)}</div>${k ? `<span class="racha" >${h(k === 1 ? X.racha1 : T('racha', { n: k }))}</span>` : ''}<button class="ico" data-a="ajustes" aria-label="${h(X.ajustes)}">${ico('g')}</button></div>
     <div class="dia">${ya ? `<div class="sal">${carta(d.carta, S.recien ? 'cae' : '')}<div><p class="yo">${h(d.o[ya.r])}</p><p>${h(d.r[ya.r])}</p></div></div>${S.nota ? `<p class="nota">${h(S.nota)}</p>` : ''}<div style="margin-top:14px">${bwa('wdia')}</div>`
       : `<h1>${h(d.q)}</h1><div class="dos">${op.map(o => `<button class="op" data-a="dia" data-i="${o}">${h(d.o[o])}</button>`).join('')}</div>`}</div></div>
     <div style="height:16px"></div><div class="lista">${/* primero algo nuevo, después el reto: quien tiene poco tiempo también avanza */ pend.slice(0, 1).map(fila).join('')}${hechos.length && S.juego[hoy] == null ? filaJuego() : ''}${pend.slice(1).map(fila).join('')}${vuelve.map(filaVuelve).join('')}${filaConoce()}${S.juego[hoy] != null ? filaJuego() : ''}</div>
-    ${faltan ? `<p class="cand">${ico('c')}${h(T('manabre', { n: faltan }))}</p>` : ''}
+    ${faltan ? `<p class="cand">${h(T('manabre', { n: faltan }))}</p>` : ''}
     ${hechos.length ? `<h2 class="sec">${h(X.hechos)}</h2><div class="lista" style="padding-bottom:20px">${hechos.map(fila).join('')}</div>` : ''}${pie('hoy')}`;
   },
   test() {
@@ -82,18 +81,18 @@ const P = {
     if (t.tipo === 'tabla') { const n = t.n[M.nivel(z.m.length)], c = NIVEL[M.nivel(z.m.length)]; return resBase(PORTADA[t.id], `<div class="t" style="font-size:88px;line-height:.9">${z.m.length}<span style="font-size:34px"> / 12</span></div><h1>${h(n.n)}</h1><p style="margin-top:10px;font-size:18px">${h(n.x)}</p>`, ''); }
     if (t.tipo === 'azar') { const r = M.sorteo(t, z.n, z.f); return resBase(PORTADA[t.id], `<h1>${h(z.n.join(' + '))}</h1><p style="margin:4px 0 12px">${h(t.t)}</p>${r.map(x => x.p != null ? `<div class="fila"><span>${h(x.x)}</span><div class="bar"><i style="width:${x.p}%"></i></div><b>${x.p}%</b></div>` : `<div class="fila"><b>${h(x.n)}</b><span>${h(x.x)}</span></div>`).join('')}`, `<p class="pq">${h(X.azar)}</p>`); }
     const r = t.r[z.r], c = M.DE[t.id][z.r], vec = M.vecina(z.p), pr = M.pruebas(z.resp);
-    return resBase(c, `${carta(c, V.nuevo ? 'cae' : '')}<h1>${h(frase(r.frase, c))}</h1>${z.antes != null ? `<p style="margin-top:8px;font-weight:600">${h(z.antes === z.r ? T('igual1', { c: nom(c) }) : T('antes1', { c: nom(M.DE[t.id][z.antes]) }))}</p>` : ''}`, `<p style="font-size:18px">${h(r.texto)}</p>
+    return resBase(c, `${carta(c, (V.nuevo ? 'cae ' : '') + (r.frase.includes('{n}') ? 'solo' : ''))}<h1>${h(frase(r.frase, c))}</h1>${z.antes != null ? `<p style="margin-top:8px;font-weight:600">${h(z.antes === z.r ? T('igual1', { c: nom(c) }) : T('antes1', { c: nom(M.DE[t.id][z.antes]) }))}</p>` : ''}`, `<p style="font-size:18px">${h(r.texto)}</p>
       ${pr.length ? `<div><h3>${h(X.porque)}</h3>${pr.map(i => `<p class="cita">${h(t.q[i].o[z.resp[i]])}</p>`).join('')}</div>` : ''}
       <div><h3>${h(X.bien)}</h3><p>${h(r.bien)}</p></div><div><h3>${h(X.ojo)}</h3><p>${h(r.ojo)}</p></div>
-      ${vec != null ? `<div class="casi"><div class="d" style="${fondo(M.DE[t.id][vec])}">${dibujo(M.DE[t.id][vec])}</div><p>${h(X.casi)} <b>${h(nom(M.DE[t.id][vec]))}</b></p></div>` : ''}`);
+      ${vec != null ? `<div class="casi"><div class="d">${dibujo(M.DE[t.id][vec])}</div><p>${h(X.casi)} <b>${h(nom(M.DE[t.id][vec]))}</b></p></div>` : ''}`);
   },
   reto() { // abrieron un enlace: "Ana es La Olla. ¿Y vos?"
     const l = V.l, c = M.DE[l.id][l.r], t = C.T[l.id], q = l.n || X.alguien;
-    return `<div style="${fondo(c)};flex:1;display:flex;flex-direction:column"><div class="barra"><div class="t">${h(X.app)}</div></div><div class="res"><div class="cab"><p style="font-weight:800;font-size:20px;margin-bottom:10px">${h(T('es', { n: q }))}</p>${carta(c, 'cae')}<h1>${h(t.t)}</h1><p style="margin-top:10px">${h(X.yvos)}</p></div></div><div style="padding:0 16px 24px">${bt('aceptar', h(X.empezar))}</div></div>`;
+    return `<div style="${RES};flex:1;display:flex;flex-direction:column"><div class="barra"><div class="t">${h(X.app)}</div></div><div class="res"><div class="cab"><p style="font-weight:800;font-size:20px;margin-bottom:10px">${h(T('es', { n: q }))}</p>${carta(c, 'cae')}<h1>${h(t.t)}</h1><p style="margin-top:10px">${h(X.yvos)}</p></div></div><div style="padding:0 16px 24px">${bt('aceptar', h(X.empezar))}</div></div>`;
   },
   pareja() {
     const l = V.l, t = C.T[l.id], a = M.DE[l.id][l.r], b = M.DE[l.id][l.r2], na = l.n || X.alguien, nb = V.mio ? X.vos : l.n2 || X.alguien;
-    return `<div class="res"><div style="${fondo(b)}">${arriba()}<div class="cab"><div class="par"><div><b>${h(na)}</b>${carta(a)}</div><div><b>${h(nb)}</b>${carta(b, 'cae')}</div></div><h1 style="font-size:27px">${h(t.p[M.pareja(l.r, l.r2)])}</h1></div></div>
+    return `<div class="res"><div style="${RES}">${arriba()}<div class="cab"><div class="par"><div><b>${h(na)}</b>${carta(a)}</div><div><b>${h(nb)}</b>${carta(b, 'cae')}</div></div><h1 style="font-size:27px">${h(t.p[M.pareja(l.r, l.r2)])}</h1></div></div>
     <div class="cue">${V.mio ? firma() + bwa('wpar', T('mandarle', { n: l.n || X.alguien })) + bt('miraMio', h(X.ver), 'cl') : ''}${!V.mio ? bt('hacer', h(X.hacer), '', `data-i="${l.id}"`) : ''}</div></div>`;
   },
   conoce() { // el dueño contesta cinco preguntas
@@ -102,32 +101,32 @@ const P = {
   },
   adivina() {
     const l = V.l, n = V.r.length, q = l.n || X.alguien;
-    if (V.r0) return `<div style="${fondo('espejo')};flex:1;display:flex;flex-direction:column"><div class="barra"><div class="t">${h(X.app)}</div></div><div class="q" style="text-align:center;justify-content:center"><div style="width:170px;margin:0 auto">${dibujo('espejo')}</div><h1 style="font-size:40px;margin:16px 0 8px">${h(T('adivina', { n: q }))}</h1><p style="margin-bottom:24px">${h(X.adivinasub)}</p>${bt('adEmpieza', h(X.empezar))}</div></div>`;
-    if (n >= 5) { const k = V.r.filter((x, i) => x === l.l[i][1]).length; return `<div class="res"><div style="${fondo('espejo')}">${arriba()}<div class="cab"><div class="t" style="font-size:64px">${h(T('acerto', { k }))}</div><h1 style="font-size:28px">${h(X['ac' + (k < 2 ? 0 : k < 3 ? 1 : k < 5 ? 2 : 3)])}</h1></div></div><div class="cue">${bwa('wacerto')}${bt('conoce', h(X.ahora), 'cl')}${l.l.map(([i, a], j) => `<div><h3>${V.r[j] === a ? '✓' : '✗'} ${h(C.dias[i].q)}</h3><p>${h(T('real', { x: C.dias[i].o[a] }))}</p></div>`).join('')}</div></div>`; }
+    if (V.r0) return `<div style="${RES};flex:1;display:flex;flex-direction:column"><div class="barra"><div class="t">${h(X.app)}</div></div><div class="q" style="text-align:center;justify-content:center"><div style="width:170px;margin:0 auto">${dibujo('espejo')}</div><h1 style="font-size:40px;margin:16px 0 8px">${h(T('adivina', { n: q }))}</h1><p style="margin-bottom:24px">${h(X.adivinasub)}</p>${bt('adEmpieza', h(X.empezar))}</div></div>`;
+    if (n >= 5) { const k = V.r.filter((x, i) => x === l.l[i][1]).length; return `<div class="res"><div style="${RES}">${arriba()}<div class="cab"><div class="t" style="font-size:64px">${h(T('acerto', { k }))}</div><h1 style="font-size:28px">${h(X['ac' + (k < 2 ? 0 : k < 3 ? 1 : k < 5 ? 2 : 3)])}</h1></div></div><div class="cue">${bwa('wacerto')}${bt('conoce', h(X.ahora), 'cl')}${l.l.map(([i, a], j) => `<div><h3>${V.r[j] === a ? '✓' : '✗'} ${h(C.dias[i].q)}</h3><p>${h(T('real', { x: C.dias[i].o[a] }))}</p></div>`).join('')}</div></div>`; }
     const d = C.dias[l.l[n][0]]; return `${arriba('', `<div class="prog"><i style="width:${100 * (n + .5) / 5}%"></i></div>`)}<div class="q"><h2>${h(d.q)}</h2><p style="font-weight:600">${h(T('diria', { n: q }))}</p><div class="ops">${[0, 1].map(o => `<button class="op" data-a="adR" data-i="${o}">${h(d.o[o])}</button>`).join('')}</div></div>`;
   },
   mazo() {
     const n = Object.keys(S.dias).length, e = M.ejes(S, C.dias), hay = n >= 5 && Object.values(e).every(x => x != null), h7 = M.num(hoy);
     let sem = ''; if (hay && n >= 10) { const a = M.ejes(S, C.dias, h7 - 6), b = M.ejes(S, C.dias, 0, h7 - 7); let m = 0, q; for (const k of M.EJES) if (a[k] != null && b[k] != null && Math.abs(a[k] - b[k]) > Math.abs(m)) { m = a[k] - b[k]; q = k; } if (Math.abs(m) > .25) sem = T('semana', { x: X[EJE[q][m > 0 ? 0 : 1]] }); }
     return `<div class="barra"><div class="t">${h(X.mazo)}</div><b>${Object.keys(S.mazo).length} / 48</b></div>
-    <div style="padding:6px 16px 20px"><h2 style="font-size:28px">${h(X.retrato)}</h2>${hay ? `<p style="margin-top:6px">${h([...M.EJES].map(k => X['r' + k + M.lado(e[k])]).join(' '))} ${h(sem)}</p>${[...M.EJES].map(k => `<div class="eje"><div><span>${h(X[EJE[k][1]])}</span><span>${h(X[EJE[k][0]])}</span></div><div class="via"><i style="left:${50 + 45 * e[k]}%"></i></div></div>`).join('')}<div style="margin-top:18px">${bwa('wretrato')}</div>` : `<p style="margin-top:6px">${h(T('retfalta', { n: Math.max(1, 5 - n) }))}</p>`}</div>
+    <div style="padding:6px 24px 28px"><h2 style="font-size:28px">${h(X.retrato)}</h2>${hay ? `<p style="margin-top:6px">${h([...M.EJES].map(k => X['r' + k + M.lado(e[k])]).join(' '))} ${h(sem)}</p>${[...M.EJES].map(k => `<div class="eje"><div><span>${h(X[EJE[k][1]])}</span><span>${h(X[EJE[k][0]])}</span></div><div class="via"><i style="left:${50 + 45 * e[k]}%"></i></div></div>`).join('')}<div style="margin-top:18px">${bwa('wretrato')}</div>` : `<p style="margin-top:6px">${h(T('retfalta', { n: Math.max(1, 5 - n) }))}</p>`}</div>
     <div class="maz">${ids.map((c, i) => S.mazo[c] ? `<button class="fic" data-a="ver" data-i="${c}">${carta(c)}</button>` : `<button class="fic" data-a="ver" data-i="${c}" aria-label="${i + 1}"><div class="carta sin"><div class="d">?</div><div class="t">&nbsp;</div></div></button>`).join('')}</div>${pie('mazo')}`;
   },
 };
-const resBaseJ = (k, m) => `<div class="res"><div style="${fondo('dado')}">${arriba()}<div class="cab"><div style="width:130px;margin:0 auto">${dibujo('dado')}</div><div class="t" style="font-size:60px;margin-top:8px">${h(T('acerto', { k }))}</div><p style="font-size:30px;letter-spacing:4px">${m}</p></div></div><div class="cue">${bwa('wquien')}${siguiente() ? btSeguir() : bt('ronda', h(X.ronda), 'cl')}</div></div>`;
+const resBaseJ = (k, m) => `<div class="res"><div style="${RES}">${arriba()}<div class="cab"><div style="width:130px;margin:0 auto">${dibujo('dado')}</div><div class="t" style="font-size:60px;margin-top:8px">${h(T('acerto', { k }))}</div><p style="font-size:30px;letter-spacing:4px">${m}</p></div></div><div class="cue">${bwa('wquien')}${siguiente() ? btSeguir() : bt('ronda', h(X.ronda), 'cl')}</div></div>`;
 const pie = k => `<nav class="pie">${[['hoy', X.tests], ['mazo', X.mazo]].map(([v, t]) => `<button data-a="tab" data-i="${v}" ${v === k ? 'aria-current="page"' : ''}>${h(t)}</button>`).join('')}</nav>`;
 function fila(id) {
   const t = C.T[id], z = S.tests[id]; let c = PORTADA[id], s = '';
   if (z) { if (t.tipo === 'test') { c = M.DE[id][z.r]; s = nom(c); } else if (t.tipo === 'tabla') s = `${z.m.length} / 12. ${t.n[M.nivel(z.m.length)].n}`; else s = z.n.join(' + '); }
-  return `<button data-a="${z && !(t.diario && z.f !== hoy) ? 'abrirRes' : 'hacer'}" data-i="${id}"><div class="d" style="${fondo(c)}">${dibujo(c)}</div><div class="t">${h(t.t)}${s ? `<small>${h(s)}</small>` : ''}</div></button>`;
+  return `<button data-a="${z && !(t.diario && z.f !== hoy) ? 'abrirRes' : 'hacer'}" data-i="${id}"><div class="d">${dibujo(c)}</div><div class="t">${h(t.t)}${s ? `<small>${h(s)}</small>` : ''}</div></button>`;
 }
-const filaJuego = () => { const k = S.juego[hoy]; return `<button data-a="juego"><div class="d" style="${fondo('dado')}">${dibujo('dado')}</div><div class="t">${h(X.quien)}<small>${h(k == null ? X.quiensub : T('quienya', { k }))}</small></div></button>`; };
-const filaVuelve = id => { const c = M.DE[id][S.tests[id].r]; return `<button data-a="hacer" data-i="${id}"><div class="d" style="${fondo(c)}">${dibujo(c)}</div><div class="t">${h(T('sigues', { c: nom(c) }))}<small>${h(C.T[id].t)}</small></div></button>`; };
-const filaConoce = () => `<button data-a="conoce"><div class="d" style="${fondo('espejo')}">${dibujo('espejo')}</div><div class="t">${h(X.conoce)}</div></button>`;
+const filaJuego = () => { const k = S.juego[hoy]; return `<button data-a="juego"><div class="d">${dibujo('dado')}</div><div class="t">${h(X.quien)}<small>${h(k == null ? X.quiensub : T('quienya', { k }))}</small></div></button>`; };
+const filaVuelve = id => { const c = M.DE[id][S.tests[id].r]; return `<button data-a="hacer" data-i="${id}"><div class="d">${dibujo(c)}</div><div class="t">${h(T('sigues', { c: nom(c) }))}<small>${h(C.T[id].t)}</small></div></button>`; };
+const filaConoce = () => `<button data-a="conoce"><div class="d">${dibujo('espejo')}</div><div class="t">${h(X.conoce)}</div></button>`;
 const firma = () => S.nombre ? '' : `<input id="fi" maxlength="18" autocomplete="given-name" aria-label="${h(X.firma)}" placeholder="${h(X.firma)}">`;
 const siguiente = () => orden().slice(0, M.abiertos(S.usos.length)).find(x => !S.tests[x] && x !== V.id);
 const btSeguir = () => { const n = siguiente(); return n ? bt('hacer', `${h(T('otro', { t: C.T[n].t }))}`, 'cl', `data-i="${n}"`) : bt('seguir', h(X.seguir), 'cl'); };
-const resBase = (c, cab, cue) => `<div class="res"><div style="${fondo(c)}">${arriba()}<div class="cab">${cab}</div></div><div class="cue">${bwa('wres')}${btSeguir()}${cue}<div><button class="en" data-a="imagen">${h(X.imagen)}</button> <button class="en" data-a="otravez">${h(X.denuevo)}</button></div></div></div>`;
+const resBase = (c, cab, cue) => `<div class="res"><div style="${RES}">${arriba()}<div class="cab">${cab}</div></div><div class="cue">${bwa('wres')}${btSeguir()}${cue}<div><button class="en" data-a="imagen">${h(X.imagen)}</button> <button class="en" data-a="otravez">${h(X.denuevo)}</button></div></div></div>`;
 function pintar() { $.innerHTML = (P[V.v] || P.hoy)(); }
 function hoja(html) { const v = document.createElement('div'); v.className = 'velo'; v.innerHTML = `<div class="hoja" role="dialog" aria-modal="true">${html}</div>`; v.addEventListener('click', e => { if (e.target === v) v.remove(); }); document.querySelector('.velo')?.remove(); $.append(v); v.querySelector('button')?.focus({ preventScroll: true }); return v; }
 
@@ -198,14 +197,14 @@ function textoRes() {
 // Lámina para compartir: la carta grande con su frase.
 async function lamina() {
   const t = C.T[V.id], z = S.tests[V.id], W = 1080, H = 1350, k = document.createElement('canvas'); k.width = W; k.height = H; const g = k.getContext('2d'); await document.fonts.ready;
-  const c = t.tipo === 'test' ? M.DE[t.id][z.r] : PORTADA[t.id], f = cartas[c][3], tinta = claro(f) ? color.k : '#fff', ko = L === 'ko', ff = ko ? '"Noto Sans KR", sans-serif' : 'Passion, sans-serif';
-  g.fillStyle = color[f]; g.fillRect(0, 0, W, H);
+  const c = t.tipo === 'test' ? M.DE[t.id][z.r] : PORTADA[t.id], tinta = color.k, ko = L === 'ko', ff = ko ? '"Noto Sans KR", sans-serif' : 'Sansita, sans-serif';
+  g.fillStyle = MAIZ; g.fillRect(0, 0, W, H);
   const caja = (x, y, w, hh, r, rel) => { g.beginPath(); g.roundRect(x, y, w, hh, r); g.fillStyle = rel; g.fill(); g.lineWidth = 7; g.strokeStyle = color.k; g.stroke(); };
   const texto = (s, y, tam, ancho, col, peso = ko ? 800 : 400, fam = ff) => { g.textAlign = 'center'; g.fillStyle = col; let L2; for (; ; tam -= 4) { g.font = `${peso} ${tam}px ${fam}`; L2 = []; let a = ''; for (const p of s.split(' ')) { if (a && g.measureText(a + ' ' + p).width > ancho) { L2.push(a); a = p; } else a = a ? a + ' ' + p : p; } L2.push(a); if ((L2.length <= 3 && L2.every(x => g.measureText(x).width <= ancho)) || tam < 30) break; } for (const l of L2) { g.fillText(l, W / 2, y); y += tam * 1.08; } return y; };
   const im = new Image(); im.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(dibujo(c).replace('<svg ', '<svg width="600" height="600" ')); await im.decode();
   if (t.tipo === 'azar') { let y = texto(z.n.join(' + '), 130, 96, 960, tinta); y = texto(t.t, y - 14, 44, 960, tinta, 600, 'Albert, "Noto Sans KR"'); g.drawImage(im, 420, y - 20, 240, 240); y += 240;
     for (const x of M.sorteo(t, z.n, z.f)) { const alto = t.b ? 140 : 190; caja(70, y, 940, alto, 28, '#fff'); if (x.p == null) texto(x.n, y + 58, 36, 880, '#5B5B78', 600, 'Albert, "Noto Sans KR"'); texto(x.p != null ? `${x.p}% ${x.x}` : x.x, y + (x.p != null ? 90 : 124), 50, 880, color.k, 800, 'Albert, "Noto Sans KR"'); y += alto + 22; } }
-  else { g.beginPath(); g.roundRect(230, 80, 620, 780, 90); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(540, 405, 275, 0, 7); g.fillStyle = color[f]; g.fill(); g.drawImage(im, 355, 220, 370, 370); texto(t.tipo === 'test' ? nom(c) : `${z.m.length} / 12`, 812, 112, 560, color.k);
+  else { g.drawImage(im, 260, 110, 560, 560); texto(t.tipo === 'test' ? nom(c) : `${z.m.length} / 12`, 812, 112, 560, color.k);
     const y = texto(t.tipo === 'test' ? frase(t.r[z.r].frase, c) : t.n[M.nivel(z.m.length)].n, 985, 92, 960, tinta); texto(t.t, y + 14, 46, 960, tinta, 600, 'Albert, "Noto Sans KR"'); }
   texto(X.app, 1300, 52, 960, tinta); return k.toDataURL('image/png');
 }

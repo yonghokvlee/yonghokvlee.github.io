@@ -1,6 +1,6 @@
 // Las 48 cartas: número (por orden), nombre en tres idiomas, fondo y dibujo propio.
 // Cada dibujo ocupa 100x100. Clases de color: r rosa, y maíz, g jade, a añil, w blanco, k tinta, o naranja, c celeste.
-const F = { r: '#D4235F', y: '#FFC52E', g: '#0C7A5A', a: '#2B3FA8', w: '#FFFFFF', k: '#1B1B3A', o: '#F26B21', c: '#7CCBEB', m: '#8A4B2A', l: '#F9D9C0' };
+const F = { r: '#C23A33', y: '#F4B63A', g: '#3F7568', a: '#2F418F', w: '#FFFFFF', k: '#1A1F3D', o: '#DE7440', c: '#BCD0E6', m: '#85553A', l: '#F5DCC6' };
 const p = (d, f, x = '') => `<path d="${d}" fill="${F[f] || 'none'}" ${x}/>`, c = (x, y, r, f, e = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${F[f] || 'none'}" ${e}/>`,
   e = (x, y, a, b, f, t = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${F[f] || 'none'}" ${t}/>`, b = (x, y, w, h, f, r = 0, t = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${F[f] || 'none'}" ${t}/>`,
   l = d => `<path d="${d}" fill="none"/>`, ojo = (x, y, r = 2.6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${F.k}" stroke="none"/>`;
@@ -56,4 +56,6 @@ export const cartas = {
 };
 export const ids = Object.keys(cartas);
 export const color = F;
-export const dibujo = id => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="${F.k}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${cartas[id][4]}</g></svg>`;
+// Los dos colores de la app: añil para el día y maíz para los resultados.
+export const ANIL = '#232F6B', MAIZ = '#F4B63A';
+export const dibujo = id => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="${F.k}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${cartas[id][4]}</g></svg>`;

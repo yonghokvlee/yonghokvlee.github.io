@@ -38,10 +38,10 @@ Q Si salieras del grupo sin avisar...
 - Me escriben para ver si estoy bien
 - Dirían "por lo menos hablaba claro"
 - Se darían cuenta en unos tres meses
-R El grupo despierta cuando {n} escribe | Tu mensaje se oye aunque el teléfono esté en silencio. Convocás, opinás y empujás a los indecisos. | Sin vos, los planes se quedan en "ahí vemos". | No todo el que calla está en desacuerdo: a veces va en el bus.
-R Donde llega {n}, llega la fiesta | Repartís stickers, corazones y ánimo. Cuando la plática se pone fea, soltás algo que hace reír a todos. | La gente se siente bienvenida con vos. | De tanto alegrar a los demás, nadie sabe cuándo la estás pasando mal.
+R El grupo despierta cuando {n} escribe | Tu mensaje se oye aunque el teléfono esté en silencio. Convocás, opinás y empujás a los indecisos. | Sin vos, los planes se quedan en "ahí vemos". | Si alguien no contesta, capaz va parado en la camioneta.
+R Donde llega {n}, llega la fiesta | Repartís stickers, corazones y ánimo. Cuando la plática se pone fea, soltás algo que hace reír a todos. | La gente se siente bienvenida con vos. | El día que no mandás stickers, nadie sabe si preguntar.
 R {n} corta la novela en dos palabras | Escribís poco y cada palabra cae con peso. No adornás ni das vueltas. | Con vos todos saben a qué atenerse. | Un "ok" tuyo puede quitarle el sueño a alguien. Un emoji ayuda.
-R {n} lo vio todo y no dijo nada | Leés, te reís y desaparecés. Sabés más del grupo que quien lo creó. | Nunca echás leña al fuego. | Tus amigos creen que no te importa. Un "aquí estoy" de vez en cuando vale oro.
+R {n} lo vio todo y no dijo nada | Leés, te reís y desaparecés. Sabés más del grupo que quien lo creó. | Nunca echás leña al fuego. | Tus amigos creen que tenés el teléfono apagado desde marzo. Mandá aunque sea un pulgar.
 P Hablan el mismo idioma en el chat: pueden tener un grupo de dos y entenderse perfecto.
 P Los dos tienen la misma energía, pero uno suelta la verdad y el otro la envuelve para regalo.
 P Dicen las cosas del mismo modo, pero uno vive en el chat y el otro pasa de visita.
@@ -84,10 +84,10 @@ Q Tu mejor amigo te diría:
 - "¿Por qué no me dijiste que te molestó?"
 - "Tenías razón, pero sonó feo"
 - "Con vos nunca se sabe"
-R {n} hace erupción y luego sale el sol | Sentís fuerte y lo decís fuerte. La lava sale, quema un rato y a la media hora ya estás ofreciendo comida. | No guardás rencor: lo tuyo se acaba el mismo día. | Lo que se dice en plena erupción no siempre se olvida igual de rápido.
-R {n} hierve con la tapa puesta | Por fuera, "no pasa nada". Por dentro, todo burbujea. Esperás que alguien note el vapor. | Cuidás a los demás hasta cuando te lastiman. | La tapa aguanta hasta que no aguanta. Soltá el vapor poco a poco.
-R {n} no grita: corta | No levantás la voz porque no te hace falta. Señalás el problema exacto y pedís una solución. | Resolvés en cinco minutos lo que a otros les toma un mes. | Tener la razón no quita que la otra persona necesite un poco de calor.
-R {n} dice "todo bien" y baja la temperatura | No peleás: te enfriás. Contestás con educación, pero algo ya cambió. | Nunca decís algo de lo que te arrepintás. | Hay gente que perdiste sin que supiera por qué. Una frase habría bastado.
+R {n} hace erupción y luego sale el sol | Sentís fuerte y lo decís fuerte. La lava sale, quema un rato y a la media hora ya estás ofreciendo comida. | A la hora de la cena ya se te olvidó. | A los demás les dura un poquito más. Preguntales al otro día.
+R {n} hierve con la tapa puesta | Por fuera, "no pasa nada". Por dentro, todo burbujea. Esperás que alguien note el vapor. | Cuidás a los demás hasta cuando te lastiman. | Un día la tapa va a salir volando por un vaso mal lavado.
+R {n} corta sin subir la voz | Decís qué pasó, qué falta y para cuándo. En esa cocina ya nadie respira. | Resolvés en cinco minutos lo que a otros les toma un mes. | Podés tener la razón y aun así llevar pan.
+R {n} dice "todo bien" y baja la temperatura | Contestás "claro, no te preocupés" y hasta el café se enfría. | Nunca decís algo de lo que te arrepintás. | Hay gente que todavía no sabe qué te hizo.
 P Se enojan igual. Se entienden rápido, o se arma en grande: no hay punto medio.
 P Los dos sienten el enojo en el mismo lugar, pero uno lo saca y el otro lo esconde. Pregunten más.
 P Los dos lo dicen del mismo modo, pero uno pelea con el corazón y el otro con argumentos.
@@ -222,7 +222,7 @@ Q Lo que te arruina un viaje:
 - Que falte algo que yo pude llevar
 - Que el grupo se separe
 - Que me levanten temprano
-R Con {n} nadie se pierde | Reservás, avisás y juntás a la gente a las siete en punto. El viaje existe porque vos abriste el grupo. | Tus amigos conocen lugares gracias a vos. | Lo mejor del viaje no siempre está en la lista. Dejá una tarde en blanco.
+R Con {n} nadie se pierde | Reservás, avisás y juntás a la gente a las siete en punto. El viaje existe porque vos abriste el grupo. | Tus amigos conocen lugares gracias a vos. | Dejá una tarde en blanco. El mejor atol nunca está en la lista.
 R {n} trae de todo, hasta lo que faltaba | Curitas, cargador, suéter, galletas. No hacés ruido, pero sin vos el viaje se acaba el primer día. | Sos la persona a la que todos buscan cuando algo sale mal. | También se vale ir ligero y pedir prestado.
 R En {n} siempre cabe uno más | Te subís sin preguntar adónde va. Volvés con historias, canciones y tres invitaciones a bodas. | Convertís cualquier parada en lo mejor del viaje. | Alguien tuvo que comprar los boletos. Dale las gracias.
 R {n} vino a descansar y descansa | Tu itinerario tiene un solo punto: nada. Y lo cumplís con una disciplina admirable. | Les recordás a todos para qué eran las vacaciones. | Levantate para una cosa al día. Una. Escogé bien.
@@ -271,7 +271,7 @@ Q Tu escritorio o tu cuaderno:
 R Suena {n} y todos saben qué toca | Ponés orden, fecha y nombre a cada tarea. Preferís caer pesado a entregar tarde. | Lo que vos dirigís, termina. | Preguntá antes de repartir. Alguien puede tener una idea mejor que la lista.
 R {n} no se ve, pero todo lo sostiene | Cosés los pedazos que otros dejan sueltos. Tu trabajo se nota el día que faltás. | La calidad del equipo pasa por tus manos. | Decí lo que hiciste. Si no, van a creer que se hizo solo.
 R {n} cae, alumbra y ya está hecho | A las once de la noche se te ocurre lo que nadie vio en un mes. Lo decís y lo hacés. | Desatorás cualquier cosa. | Después del rayo viene el trueno: avisale a tu equipo antes de cambiarlo todo.
-R Con {n} hasta el lunes sabe bien | No llegás con lista, llegás con ánimo. La gente trabaja mejor cuando estás, aunque nadie sepa medirlo. | Sos la razón por la que el equipo se aguanta. | El buen ambiente también necesita que tu parte llegue a tiempo.
+R Con {n} hasta el lunes sabe bien | Llegás preguntando cómo amanecieron y con algo para la refacción. Así hasta la reunión larga pasa. | Sos la razón por la que el equipo se aguanta. | El buen ambiente también necesita que tu parte llegue a tiempo.
 P Trabajan igual. Rapidísimo para ponerse de acuerdo; busquen a alguien que los contradiga.
 P Se organizan de la misma forma, pero uno dice lo que falta y el otro lo arregla callado.
 P Hablan igual de claro, o igual de suave, pero uno trae plan y el otro trae ideas.
@@ -314,8 +314,8 @@ Q Tus amigos te buscan cuando...
 - No pueden dormir
 - Están aburridos
 - Tienen que tomar una decisión
-R Se enciende {n} y a todos se les quita el frío | Querés en grande y en público. Donde hay alguien solo en una esquina, vas y lo jalás. | Hacés que la gente se sienta importante. | Hasta el fuego descansa. Descansá sin sentir culpa.
-R {n} no hace ruido, abriga | Sos la llamada de las once de la noche. No das discursos: te quedás. | Con vos se puede llorar sin explicar. | Decí también cuándo tenés frío vos.
+R Se enciende {n} y a todos se les quita el frío | Querés en grande y en público. Donde hay alguien solo en una esquina, vas y lo jalás. | Hacés que la gente se sienta importante. | Dejá que otro vaya por la leña un rato.
+R {n} no hace ruido, abriga | Sos la llamada de las once de la noche. Llegás con pan y no preguntás de más. | Con vos se puede llorar sin explicar. | Decí también cuándo tenés frío vos.
 R Con {n} hasta la espera es un juego | Retos, apodos, apuestas de quién lava los platos. Tu cariño viene disfrazado de broma. | Nadie se aburre a tu lado. | A veces tu amigo necesita que hablés en serio dos minutos.
 R {n} habla poco y ve en lo oscuro | Escuchás hasta el final y luego decís una frase que se queda una semana en la cabeza. | Tus consejos funcionan. | Tus amigos también quieren saber de vos, no solo que los escuchés.
 P Quieren de la misma manera. Amistad de esas que no necesitan aviso.
@@ -452,10 +452,10 @@ Q Diez años después, el secreto...
 - Ya se habló y se arregló
 - Todavía me pesa un poquito
 - Sigue donde lo dejaron
-R A {n} se le sale con cariño | No lo contás por maldad: lo contás de la emoción. Tu cara habla antes que vos. | Con vos nadie finge. Todo es de verdad. | Antes de abrir el pico, contá hasta diez. Bueno, hasta cien.
+R A {n} se le sale con cariño | Juraste que no ibas a decir nada y la cara te delató antes del café. | Con vos nadie finge. Todo es de verdad. | Antes de abrir el pico, contá hasta diez. Bueno, hasta cien.
 R {n} te enseña lo que hay | No regás chismes, pero tampoco mentís. Quien te cuenta algo ya sabe qué le vas a decir. | Sos la opinión que la gente busca cuando va en serio. | Un espejo con buena luz dice lo mismo y duele menos.
-R {n} escucha y se queda con el peso | Te cuentan todo porque no juzgás. Y luego sos vos quien no duerme. | Sos el lugar más seguro para llorar. | Lo que guardás también cansa. Buscá tu propia almohada.
-R De {n} no sale ni el eco | Te lo contaron en 2014 y ahí sigue. Ni con comida te lo sacan. | Tu palabra vale más que un contrato. | De tanto guardar, nadie sabe qué te pasa a vos. Prestale la llave a alguien.
+R {n} escucha y se queda con el peso | Te cuentan todo porque no juzgás. Y luego sos vos quien no duerme. | Sos el lugar más seguro para llorar. | Después de tres dramas en un día, apagá el teléfono y dormí vos.
+R De {n} no sale ni el eco | Te lo contaron en 2014 y ahí sigue. Ni con comida te lo sacan. | Por eso te cuentan hasta lo que no preguntaste. | De tanto guardar, nadie sabe qué te pasa a vos. Prestale la llave a alguien.
 P Guardan los secretos igual. Si son dos cofres, el mundo está a salvo. Si son dos loros, suerte.
 P Los dos hablan con la misma franqueza, pero uno la dice con lágrimas y el otro con hechos.
 P Sienten igual lo que oyen, pero uno lo suelta y el otro lo guarda.
@@ -500,8 +500,8 @@ Q Si faltaras un mes...
 - Se descompondría todo a la vez
 R Bajo las alas de {n} cabe la familia entera | Cuidás con comida, con regaños y con "avisame cuando llegués". Todo en voz alta. | Nadie se siente solo en tu casa. | Los pollitos crecen. Dejá que alguno se moje un poco.
 R {n} une las dos orillas | Traducís lo que uno quiso decir para que el otro no se ofenda. Gracias a vos, siguen almorzando juntos. | Sos la paz de tu casa, aunque nadie lo diga. | Todos pasan encima del puente. Decí cuándo te pesa.
-R Con {n} cada quien sabe cuándo le toca | Alguien tiene que decidir, y ese alguien sos vos. Fechas, cuentas, turnos: todo claro. | En una emergencia, todos te voltean a ver. | A veces no quieren solución: quieren que te sentés un rato.
-R {n} abre lo que nadie pudo abrir | No das discursos: arreglás. El recibo, el foco, el trámite. Tu cariño se nota en lo que funciona. | Sos la persona más confiable de la familia. | Decí "te quiero" con palabras una vez. Se van a asustar bonito.
+R Con {n} cada quien sabe cuándo le toca | Alguien tiene que decidir, y ese alguien sos vos. Fechas, cuentas, turnos: todo claro. | En una emergencia, todos te voltean a ver. | A veces solo quieren que te sentés un rato y pasés el pan.
+R {n} abre lo que nadie pudo abrir | El recibo, el foco, el trámite en la muni. Vos solo preguntás dónde está el desarmador. | Sos la persona más confiable de la familia. | Decí "te quiero" con palabras una vez. Se van a asustar bonito.
 P Tienen el mismo papel. O se reparten el trabajo o se pelean por la cocina.
 P Quieren desde el mismo lugar, pero uno lo dice fuerte y el otro lo hace callado.
 P Lo dicen en el mismo tono, pero uno abraza y el otro resuelve.
@@ -544,10 +544,10 @@ Q El domingo por la noche pensás:
 - "¿Cómo terminamos ahí?"
 - "Todo listo para el lunes"
 - "¿Ya se acabó?"
-R {n} necesita equipo y horario | Tu domingo tiene hora, cancha y gente. Si no juegan, por lo menos comen juntos. | Gracias a vos hay una tradición. | Si un domingo no se arma, no es un fracaso: es descanso.
+R {n} necesita equipo y horario | Tu domingo tiene hora, cancha y gente. Si no juegan, por lo menos comen juntos. | Gracias a vos hay una tradición. | Si un domingo no se arma, dormí hasta las diez y ya.
 R {n} sube con el primer viento | Salís por pan y volvés de noche con tres historias. El domingo te lleva, y vos te dejás. | Tenés más recuerdos que fotos. | Alguien sostiene el hilo desde abajo. Avisale por dónde andás.
-R {n} deja el lunes brillando | Lavás, ordenás, planeás. Tu paz es una casa que huele a limpio a las cinco de la tarde. | El lunes no te asusta: te respeta. | La ropa espera. El sol del domingo no.
-R {n} cumplió su única meta: no hacer nada | Sillón, sol, comida, sillón. Defendés tu descanso sin pedir perdón. | Sabés parar, y casi nadie sabe. | Asomate a la ventana. Alguien te está invitando a algo bueno.
+R {n} deja el lunes brillando | Lavás, ordenás, planeás. Tu paz es una casa que huele a limpio a las cinco de la tarde. | El lunes abrís el ropero y todo está planchado. | La ropa espera. El sol del domingo no.
+R {n} cumplió su única meta: no hacer nada | Sillón, sol, comida, sillón. Defendés tu descanso sin pedir perdón. | Sabés parar, y casi nadie sabe. | Si te tocan la puerta con carne asada, abrí.
 P El mismo domingo. Pueden pasarlo juntos sin preguntar "¿qué hacemos?".
 P Quieren la misma compañía, pero uno pone la hora y el otro apaga el reloj.
 P Llevan el mismo orden, o el mismo desorden, pero uno afuera y el otro adentro.

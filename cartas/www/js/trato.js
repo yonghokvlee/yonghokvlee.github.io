@@ -10,7 +10,7 @@ par(`reís=ríes respirá=respira esperás=esperas contestás=contestas pregunt�
  encontrás=encuentras encendés=enciendes defendés=defiendes movés=mueves recordás=recuerdas resolvés=resuelves perdés=pierdes regás=riegas salís=sales soñás=sueñas temblás=tiemblas arrepintás=arrepientas ponés=pones dejás=dejas pensás=piensas mostrás=muestras
  mirá=mira marcá=marca poné=pon dejá=deja decí=di hacé=haz contá=cuenta tomá=toma soltá=suelta apartá=aparta amarrá=amarra buscá=busca descansá=descansa preguntá=pregunta seguí=sigue escogé=escoge probá=prueba mandá=manda tocá=toca elegí=elige volvé=vuelve
  abrigate=abrígate asomate=asómate avisame=avísame avisale=avísale avisanos=avísanos buscala=búscala calmate=cálmate contale=cuéntale contame=cuéntame contanos=cuéntanos cuidala=cuídala decime=dime disfrutalo=disfrútalo fijate=fíjate levantate=levántate llamala=llámala llevate=llévate mandáselo=mándaselo
- ponete=ponte preguntate=pregúntate preguntáselas=pregúntaselas prestale=préstale quedate=quédate resumímelo=resúmemelo servite=sírvete venite=vente juntalas=júntalas adiviná=adivina sepás=sepas oís=oyes borrala=bórrala mandalo=mándalo cambiala=cámbiala`);
+ ponete=ponte preguntate=pregúntate preguntáselas=pregúntaselas prestale=préstale quedate=quédate resumímelo=resúmemelo servite=sírvete venite=vente juntalas=júntalas adiviná=adivina sepás=sepas oís=oyes apagá=apaga pasés=pases abrí=abre preguntales=pregúntales sentés=sientes borrala=bórrala mandalo=mándalo cambiala=cámbiala`);
 export const formas = new Set(Object.keys(D));
 const L = 'a-záéíóúñü', re = new RegExp(`(^|[^${L}])(${Object.keys(D).sort((a, b) => b.length - a.length).join('|')})(?![${L}])`, 'giu');
 const may = (o, n) => o[0] === o[0].toUpperCase() ? n[0].toUpperCase() + n.slice(1) : n;
