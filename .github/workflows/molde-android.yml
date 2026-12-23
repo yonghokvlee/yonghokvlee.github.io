@@ -39,7 +39,7 @@ jobs:
       - run: curl -fsSL https://get.maestro.mobile.dev | bash
       - timeout-minutes: 25
         uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, working-directory: molde, script: bash tests/emulador.sh }
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, ram-size: 4096M, disable-animations: true, working-directory: molde, script: bash tests/emulador.sh }
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: moldecabal-pruebas, path: molde/pruebas }
