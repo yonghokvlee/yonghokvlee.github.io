@@ -24,7 +24,7 @@ h1{font-size:1.6rem;line-height:1.1;text-wrap:balance}
 .btn{display:block;width:100%;min-height:66px;padding:3px;border-radius:14px;font-size:1.15rem;font-weight:700;line-height:1.15;border:2px solid var(--tinta);background:var(--papel)}
 .btn.pri{background:var(--verde);border-color:var(--verde);color:#fff}
 .btn span{display:flex;align-items:center;justify-content:center;min-height:54px;padding:4px 10px;border-radius:2px}
-.btn:active,.cosa:active,.renglones button:active,.pieza:active{transform:translateY(2px)}
+.btn:active,.cosa:active,.renglones button:active,.pieza:active{filter:brightness(.92)}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dos .btn{font-size:.95rem}
 
 .inicio{flex:1;display:flex;flex-direction:column;height:100dvh}
@@ -103,7 +103,7 @@ blockquote.falla em{color:#8E2A14;text-decoration:line-through;text-decoration-t
 .tres{grid-template-columns:repeat(3,1fr)}
 fieldset button{min-height:60px;border:2px solid var(--linea);border-radius:5px;padding:4px 6px}fieldset [aria-pressed=true]{background:var(--tinta);color:#fff;border-color:var(--tinta);font-weight:700}
 .nota{color:var(--gris);font-size:.9rem}
-@media (max-height:640px){html{font-size:calc(18px*var(--z))}.tira{min-height:50px}.cruces svg{width:22px;height:22px}.abajo h1{font-size:1.5rem}.renglones button{min-height:60px;padding-block:8px}.btn{min-height:58px}.btn span{min-height:44px}.pie{min-height:80px;padding-block:8px}.estampa{height:88px}.c3 .cosa,.n12 .cosa{min-height:78px;padding-block:5px;gap:3px}.moneda{width:70px;height:70px}.billete{height:58px}.juego{padding-block:8px;gap:6px}.opciones{gap:10px}.medio{padding:12px 16px;gap:8px}.lead{font-size:.95rem}.abajo{gap:8px;padding-top:12px}}
+@media (max-height:640px){blockquote{min-height:0;padding:12px 18px}blockquote p{font-size:1.55rem}.mesaCartas{min-height:0;gap:5px}.naipe{height:4rem}.mesaCartas .naipe+.naipe{margin-top:-2.45rem}.monton .naipe{width:3.7rem;height:4.5rem}.tope b{font-size:1.9rem}.tope svg{width:1.3rem;height:1.3rem}.juego h1{font-size:1.4rem}html{font-size:calc(18px*var(--z))}.tira{min-height:50px}.cruces svg{width:22px;height:22px}.abajo h1{font-size:1.5rem}.renglones button{min-height:60px;padding-block:8px}.btn{min-height:58px}.btn span{min-height:44px}.pie{min-height:80px;padding-block:8px}.estampa{height:88px}.c3 .cosa,.n12 .cosa{min-height:78px;padding-block:5px;gap:3px}.moneda{width:62px;height:62px}.billete{height:52px}.juego{padding-block:8px;gap:6px}.opciones{gap:10px}.medio{padding:12px 16px;gap:8px}.lead{font-size:.95rem}.abajo{gap:8px;padding-top:12px}}
 
 @media (prefers-reduced-motion:no-preference){
 .juego>*,.novela>*,.medio>*{animation:entra .22s ease-out both}@keyframes entra{from{opacity:0;transform:translateY(8px)}}
