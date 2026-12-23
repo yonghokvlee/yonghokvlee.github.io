@@ -6,6 +6,7 @@
 | [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) | 글꼴(`www/fonts/schibsted.woff2`) | OFL 1.1 (`www/fonts/OFL.txt`) |
 | [Vaul](https://github.com/emilkowalski/vaul) | 시트가 올라오고 끌어내려 닫히는 움직임을 참고. 코드는 새로 씀 | MIT |
 | [TOAST UI Calendar](https://github.com/nhn/tui.calendar) | 시간표에서 겹친 일정을 나란히 놓는 방식을 참고. 코드는 새로 씀 | MIT |
+| [vkurko/calendar](https://github.com/vkurko/calendar) | 직원별 칸, 예약을 끌어서 옮기는 방식을 참고. 코드는 새로 씀 | MIT |
 | [Capacitor](https://github.com/ionic-team/capacitor) | 안드로이드 포장 | MIT |
 
 ## MIT License (Phosphor Icons)

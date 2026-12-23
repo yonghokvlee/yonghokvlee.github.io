@@ -1,0 +1,51 @@
+// Lo que la simulación no cubre: arrastrar, copia ida y vuelta, deshacer, choques, segundo plano, letra grande y tamaños de botón.
+import { createRequire } from 'node:module'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { sirve } from './servidor.mjs'; import { ejemplo } from './ejemplo.mjs'; import { empaca } from '../www/js/core.js';
+let pw; try { pw = createRequire(import.meta.url)('playwright'); } catch { pw = createRequire('/opt/node22/lib/node_modules/')('playwright'); }
+const sv = await sirve(), b = await pw.chromium.launch(), HOY = '2026-12-23', ERR = []; let bien = 0;
+async function abre({ l = 'es', w = 360, h = 720, equipo, vacia } = {}) {
+  const cx = await b.newContext({ viewport: { width: w, height: h }, timezoneId: 'America/Guatemala', locale: 'es-GT', hasTouch: true }), p = await cx.newPage(); p.on('pageerror', e => ERR.push(e.message));
+  await p.clock.install({ time: new Date(HOY + 'T11:20:00-06:00') }); const s = ejemplo(HOY, l); if (equipo) { s.eq = [{ id: 'a', n: 'Mirna' }, { id: 'b', n: 'Rosa' }]; s.cit.forEach((c, i) => { if (c.cli) c.eq = 'ab'[i % 2]; }); }
+  await p.goto(sv.url); if (!vacia) { await p.evaluate(t => { localStorage.setItem('silla-a', t); localStorage.removeItem('silla-b'); }, empaca(s, new Date().toISOString())); await p.reload(); await p.waitForSelector('.cita'); }
+  p.lee = () => p.evaluate(() => ['a', 'b'].map(k => localStorage.getItem('silla-' + k)).filter(Boolean).map(t => JSON.parse(JSON.parse(t).datos)).sort((a, b) => b.rev - a.rev)[0]);
+  p.dedo = async (tipo, x, y) => { const c = p.cdp ||= await cx.newCDPSession(p); await c.send('Input.dispatchTouchEvent', { type: tipo, touchPoints: tipo === 'touchEnd' ? [] : [{ x, y }] }); };
+  return p;
+}
+const caso = async (n, f) => { try { await f(); bien++; console.log('bien:', n); } catch (e) { ERR.push(n + ': ' + e.message.split('\n').slice(0, 6).join(' ')); } };
+const centro = async (p, q) => { const r = await p.locator(q).first().boundingBox(); return [r.x + r.width / 2, r.y + Math.min(20, r.height / 2)]; };
+
+await Promise.all([
+  caso('arrastrar mueve la hora y propone avisar', async () => {
+    const p = await abre(), s = await p.lee(), c = s.cit.find(q => q.d === HOY && q.srv[0] === 'pedi'), q = `.cita[data-c="${c.id}"]`; await p.locator(q).scrollIntoViewIfNeeded(); const [x, y] = await centro(p, q);
+    await p.dedo('touchStart', x, y); await p.clock.runFor(450); for (const d of [10, 40, 67]) await p.dedo('touchMove', x, y + d); await p.dedo('touchEnd'); await p.waitForTimeout(100);
+    assert.equal((await p.lee()).cit.find(z => z.id === c.id).h, c.h + 45); assert.match(await p.innerText('#aviso'), /Avisar el cambio/);
+  }),
+  caso('arrastrar encima de otra cita no la mueve; un toque corto abre la cita', async () => {
+    const p = await abre(), c = (await p.lee()).cit.find(q => q.d === HOY && q.srv[0] === 'pedi'), q = `.cita[data-c="${c.id}"]`; await p.locator(q).scrollIntoViewIfNeeded(); const [x, y] = await centro(p, q);
+    await p.dedo('touchStart', x, y); await p.clock.runFor(450); await p.dedo('touchMove', x, y - 60); await p.dedo('touchEnd'); await p.waitForTimeout(100); assert.equal((await p.lee()).cit.find(z => z.id === c.id).h, c.h);
+    await p.tap(q, { position: { x: 40, y: 12 } }); await p.waitForSelector('.h-cita');
+  }),
+  caso('con equipo, arrastrar cambia de persona', async () => {
+    const p = await abre({ equipo: true }), c = (await p.lee()).cit.find(z => z.d === HOY && z.h === 960), q = `.cita[data-c="${c.id}"]`; await p.locator(q).scrollIntoViewIfNeeded(); const [x, y] = await centro(p, q), a = c.eq === 'a';
+    await p.dedo('touchStart', x, y); await p.clock.runFor(450); await p.dedo('touchMove', a ? x + 130 : x - 130, y); await p.dedo('touchEnd'); await p.waitForTimeout(100); assert.equal((await p.lee()).cit.find(z => z.id === c.id).eq, a ? 'b' : 'a');
+  }),
+  caso('copia: sale, se pierde todo, se recupera; un archivo roto no reemplaza nada', async () => {
+    const p = await abre(), s = await p.lee(); await p.click('[data-a=ajustes]'); await p.click('[data-v=copia]'); const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-a=mandaCopia]')]); fs.mkdirSync('pruebas', { recursive: true }); await d.saveAs('pruebas/copia-prueba.json');
+    await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForSelector('.oficios');
+    const trae = async f => { const [c] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-a=traer]')]); await c.setFiles(f); };
+    fs.writeFileSync('pruebas/copia-rota.json', fs.readFileSync('pruebas/copia-prueba.json', 'utf8').slice(0, 900)); await trae('pruebas/copia-rota.json'); await p.waitForSelector('.papel .ojo'); await p.click('.cabeza [data-a=cerrar]'); await p.reload(); await p.waitForSelector('.oficios');
+    await trae('pruebas/copia-prueba.json'); await p.click('[data-a=usaCopia]'); await p.waitForTimeout(100); const z = await p.lee(); assert.deepEqual([z.cit, z.cli, z.srv], [s.cit, s.cli, s.srv]);
+  }),
+  caso('quitar y deshacer', async () => { const p = await abre(), n = (await p.lee()).cit.length; await p.click('.cita >> nth=2'); await p.click('[data-a=quitar]'); assert.equal((await p.lee()).cit.length, n - 1); await p.click('[data-a=aviso]'); await p.waitForTimeout(50); assert.equal((await p.lee()).cit.length, n); }),
+  caso('cita encimada: avisa una vez y luego deja', async () => {
+    const p = await abre(), n = (await p.lee()).cit.length; await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Nueva Persona'); await p.click('[data-a=srv]'); await p.fill('[data-m=hora]', '16:30'); await p.click('[data-a=guardar]'); assert.match(await p.innerText('.accion .ojo'), /ya está Sofi/); await p.click('[data-a=guardar]'); await p.waitForTimeout(50); assert.equal((await p.lee()).cit.length, n + 1);
+  }),
+  caso('un nombre con código se ve como texto', async () => { const p = await abre(); await p.click('footer [data-a=nueva]'); await p.fill('#nom', '<img src=x onerror=alert(1)>"\''); await p.click('[data-a=srv]'); await p.click('[data-a=cHora] >> nth=0'); await p.click('[data-a=guardar]'); await p.waitForTimeout(80); assert.equal(await p.locator('.cita img').count(), 0); assert.equal((await p.lee()).cli.at(-1).n, '<img src=x onerror=alert(1)>"\''); }),
+  caso('cambiar de idioma traduce los servicios de fábrica', async () => { const p = await abre(); await p.click('[data-a=ajustes]'); await p.click('[data-a=lang][data-v=ko]'); await p.waitForTimeout(50); assert.equal((await p.lee()).srv.find(q => q.k === 'mani').n, '매니큐어'); assert.equal(await p.innerText('.cabeza h2'), '설정'); }),
+  caso('al volver después de un rato se abre en hoy', async () => { const p = await abre(); await p.click('.semana button >> nth=4'); await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await p.clock.setSystemTime(new Date(HOY + 'T12:20:00-06:00')); await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: false }); document.dispatchEvent(new Event('visibilitychange')); }); assert.ok(await p.locator('.semana .es-hoy.si').count()); }),
+  ...['es', 'en', 'ko'].flatMap(l => [[320, 568], [412, 860]].map(([w, h]) => caso(`nada se sale ni queda chico: ${l} ${w}`, async () => {
+    const p = await abre({ l, w, h }), mira = async n => { await p.waitForTimeout(20); const m = await p.evaluate(() => { const r = [], v = document.querySelector('.papel') || document.querySelector('#app'); for (const e of v.querySelectorAll('button, a, input, h1, h2, .campo')) { const q = e.getBoundingClientRect(); if (!q.width || e.closest('.dias, .dia')) continue; if (q.right > innerWidth + 1 || q.left < -1) r.push('se sale ' + (e.className || e.tagName)); if (/BUTTON|A/.test(e.tagName) && q.height < 40) r.push(`bajito ${e.dataset.a} ${Math.round(q.height)}`); } for (const e of v.querySelectorAll('.b, .chip, .liga')) if (e.scrollWidth > e.clientWidth + 1) r.push('cortado ' + e.textContent); return [...new Set(r)]; }); assert.deepEqual(m, [], n); };
+    await mira('día'); for (const k of ['espacios', 'nueva', 'ajustes', 'mes', 'numeros']) { await p.locator(`[data-a=${k}]`).first().click(); await mira(k); await p.click('.cabeza [data-a=cerrar]'); await p.waitForTimeout(260); await p.clock.runFor(300); }
+    await p.click('[data-a=ajustes]'); for (const k of ['servicios', 'horario', 'equipo', 'negocio', 'avisos', 'copia', 'pais', 'fuentes']) { await p.click(`[data-a=hoja][data-v=${k}]`); await mira(k); await p.click('.cabeza .ico >> nth=0'); } await p.click('.cabeza [data-a=cerrar]'); await p.clock.runFor(300); await p.click('[data-a=clientela]'); await mira('clientela'); await p.click('[data-a=persona]'); await mira('persona');
+  }))),
+]);
+await b.close(); sv.cierra(); console.log(`${bien} bien`); if (ERR.length) { console.error(ERR.join('\n')); process.exit(1); }

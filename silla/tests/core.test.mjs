@@ -48,3 +48,10 @@ test('una copia cortada o cambiada no se acepta', () => {
   const s = base(); pon(s, 'Ñandú', MIE, 600); const t = C.empaca(s, 'x'); assert.deepEqual(C.abre(t).s.cit, s.cit);
   for (const n of [0, 5, t.length >> 1, t.length - 1]) assert.equal(C.abre(t.slice(0, n)), null); assert.equal(C.abre(t.replace('150', '151')), null);
 });
+test('dos personas atienden a la misma hora sin chocar', () => {
+  const s = base(); s.eq = [{ id: 'e1', n: 'Mirna' }, { id: 'e2', n: 'Hija' }]; pon(s, 'A', MIE, 540, 540, { eq: 'e1' });
+  assert.deepEqual(C.inicios(s, MIE, 60, { eq: 'e1' }), []); assert.equal(C.inicios(s, MIE, 60)[0], 540); assert.equal(C.quienPuede(s, { d: MIE, h: 600, dur: 60 }), 'e2');
+  const b = pon(s, 'B', MIE, 600, 60, { eq: 'e2' }); assert.equal(C.choca(s, b).length, 0); assert.equal(C.choca(s, { d: MIE, h: 600, dur: 30, eq: 'e2' }).length, 1);
+  C.guardaCita(s, { d: MIE, h: 780, dur: 60, cli: '', srv: [], blk: 1 }); assert.ok(!C.inicios(s, MIE, 60).includes(780)); assert.equal(C.lleno(s, MIE), (1 + 120 / 540) / 2);
+  s.eq[1].off = true; assert.equal(C.equipo(s).length, 0);
+});

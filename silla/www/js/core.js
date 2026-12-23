@@ -17,7 +17,7 @@ export const OFICIOS = {
 export const nuevo = () => ({
   v: 1,
   cfg: { lang: '', pais: 'GT', negocio: '', tono: 'usted', horas: [null, [540, 1080], [540, 1080], [540, 1080], [540, 1080], [540, 1080], [540, 1080]], antes: 30, noche: 1080, listo: false },
-  srv: [], cli: [], cit: [], sig: 1,
+  srv: [], cli: [], cit: [], eq: [], sig: 1,
 });
 
 export const id = s => 'x' + (s.sig++).toString(36);
@@ -50,12 +50,17 @@ export function buscar(s, q) {
     .map(x => x[0]);
 }
 
+/** Quienes atienden. Con menos de dos, la agenda es de una sola persona y nada de esto se ve. */
+export const equipo = s => { const l = (s.eq || []).filter(q => !q.off); return l.length > 1 ? l : []; };
+/** ¿Esta cita ocupa a `q`? Lo que no tiene persona (un bloqueo general) ocupa a todos. */
+const ocupa = (s, c, q) => !q || !c.eq || c.eq === q || !equipo(s).some(e => e.id === c.eq);
+
 /** Tramos libres dentro del horario. `desde` corta lo que ya pasó. */
-export function libres(s, d, { desde = 0, min = 15, sin } = {}) {
+export function libres(s, d, { desde = 0, min = 15, sin, eq } = {}) {
   const j = s.cfg.horas[diaSem(d)]; if (!j) return [];
   const r = []; let p = Math.max(j[0], desde);
   for (const c of delDia(s, d)) {
-    if (c.id === sin) continue;
+    if (c.id === sin || !ocupa(s, c, eq)) continue;
     if (c.h - p >= min && Math.min(c.h, j[1]) - p >= min) r.push([p, Math.min(c.h, j[1])]);
     p = Math.max(p, c.h + c.dur);
   }
@@ -67,6 +72,7 @@ const sube = (h, n) => Math.ceil(h / n) * n;
 
 /** Horas de inicio pegadas a lo ya ocupado, para no dejar ratos que nadie puede usar. */
 export function inicios(s, d, dur, op = {}) {
+  const g = equipo(s); if (g.length && !op.eq) return [...new Set(g.flatMap(q => inicios(s, d, dur, { ...op, eq: q.id })))].sort((a, b) => a - b);
   const r = [];
   for (const [a, b] of libres(s, d, { ...op, min: 1 })) for (let h = sube(a, 15); h + dur <= b; h = sube(h + dur, 15)) r.push(h);
   return r;
@@ -85,7 +91,10 @@ export function diasConLugar(s, hoy, dur, n = 3, max = 21) {
   return r;
 }
 
-export const choca = (s, c) => delDia(s, c.d).filter(x => x.id !== c.id && x.h < c.h + c.dur && c.h < x.h + x.dur);
+export const choca = (s, c) => delDia(s, c.d).filter(x => x.id !== c.id && (!x.eq || !c.eq || x.eq === c.eq || !equipo(s).length) && x.h < c.h + c.dur && c.h < x.h + x.dur);
+
+/** A quién le queda libre esa hora. */
+export const quienPuede = (s, c) => equipo(s).find(q => !choca(s, { ...c, eq: q.id }).length)?.id || '';
 
 /** Citas encimadas van lado a lado. Devuelve [cita, carril, carriles]. */
 export function carriles(l) {
@@ -103,7 +112,8 @@ export function carriles(l) {
 /** Parte del horario ocupada, de 0 a 1. null si no se trabaja. */
 export function lleno(s, d) {
   const j = s.cfg.horas[diaSem(d)]; if (!j) return delDia(s, d).some(c => c.cli) ? 1 : null;
-  return 1 - libres(s, d, { min: 1 }).reduce((t, [a, b]) => t + b - a, 0) / (j[1] - j[0]);
+  const g = equipo(s), uno = eq => 1 - libres(s, d, { min: 1, eq }).reduce((t, [a, b]) => t + b - a, 0) / (j[1] - j[0]);
+  return g.length ? g.reduce((t, q) => t + uno(q.id), 0) / g.length : uno();
 }
 
 const vale = c => c.cli && c.e !== 'falto';
@@ -140,7 +150,7 @@ export function proxima(s, cit) {
   const cada = cadaCuanto(s, cit.cli) || 21, base = mas(cit.d, Math.max(7, Math.round(cada / 7) * 7));
   for (const k of [0, 1, -1, 2, -2, 3, -3, 4, 5, 6, 7]) {
     const d = mas(base, k); if (d <= cit.d) continue;
-    const l = libres(s, d, { min: cit.dur }); let m = null;
+    const l = libres(s, d, { min: cit.dur, eq: equipo(s).length ? cit.eq : '' }); let m = null;
     for (const [a, b] of l) { const h = Math.min(Math.max(cit.h, sube(a, 15)), b - cit.dur); if (h >= a && (m === null || Math.abs(h - cit.h) < Math.abs(m - cit.h))) m = h; }
     if (m !== null) return { d, h: m };
   }
