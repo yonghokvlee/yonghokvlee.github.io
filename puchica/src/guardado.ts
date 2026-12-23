@@ -1,0 +1,44 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect, useRef, useState } from 'react';
+
+const CLAVE = 'puchica:v1';
+export type Datos = {
+  jugadores: string[]; puntos: number[]; catsImpostor: string[]; catsFrente: string[];
+  impostores: number; pista: boolean; segundos: number; vistos: string[]; vistasTrivia: string[];
+  mejor: number; partidas: number; sonido: boolean;
+};
+export const INICIAL: Datos = {
+  jugadores: ['Jugador 1', 'Jugador 2', 'Jugador 3', 'Jugador 4'], puntos: [0, 0, 0, 0],
+  catsImpostor: ['navidad', 'comida', 'calle'], catsFrente: ['mimica', 'navidad', 'animales'],
+  impostores: 1, pista: true, segundos: 60, vistos: [], vistasTrivia: [], mejor: 0, partidas: 0, sonido: true,
+};
+
+/** Descarta cualquier campo guardado con forma inesperada para no trabar la app. */
+function sanear(x: unknown): Datos {
+  const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
+  const d = { ...INICIAL } as Record<string, unknown>;
+  for (const k of Object.keys(INICIAL)) {
+    const base = d[k], v = o[k];
+    if (Array.isArray(base) ? Array.isArray(v) && v.every((y) => typeof y === typeof (base[0] ?? '')) : typeof v === typeof base) d[k] = v;
+  }
+  const r = d as Datos;
+  if (r.jugadores.length < 3 || r.jugadores.length > 12) r.jugadores = INICIAL.jugadores;
+  if (r.puntos.length !== r.jugadores.length) r.puntos = r.jugadores.map(() => 0);
+  return r;
+}
+
+export function useDatos() {
+  const [datos, setDatos] = useState<Datos | null>(null);
+  const actual = useRef<Datos>(INICIAL);
+  useEffect(() => {
+    AsyncStorage.getItem(CLAVE).then((s) => sanear(s ? JSON.parse(s) : null)).catch(() => INICIAL)
+      .then((d) => { actual.current = d; setDatos(d); });
+  }, []);
+  const cambiar = (p: Partial<Datos>) => {
+    actual.current = { ...actual.current, ...p };
+    setDatos(actual.current);
+    AsyncStorage.setItem(CLAVE, JSON.stringify(actual.current)).catch(() => {});
+  };
+  return { datos, cambiar };
+}
+export type Cambiar = (p: Partial<Datos>) => void;

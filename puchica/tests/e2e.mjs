@@ -1,0 +1,215 @@
+// Juega los tres juegos completos en un tamaño de iPhone y revisa cada pantalla.
+// Uso: node tests/e2e.mjs 375x667
+import { createRequire } from 'node:module';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import sharp from 'sharp';
+import { servir } from '../scripts/servidor.mjs';
+import { CATEGORIAS } from '../src/data/palabras.ts';
+import { PREGUNTAS } from '../src/data/trivia.ts';
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const [W, H] = (process.argv[2] ?? '393x852').split('x').map(Number);
+const dir = `.cache/pantallas/${W}x${H}`;
+mkdirSync(dir, { recursive: true });
+const fallos = { C1: [], C2: [], C3: [], C4: [], C5: [], D1: [], D2: [], D3: [], D4: [], D5: [] };
+const exige = (k, ok, msg) => { if (!ok) fallos[k].push(msg); };
+
+const srv = await servir('dist');
+const nav = await chromium.launch();
+const ctx = await nav.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+const p = await ctx.newPage();
+p.setDefaultTimeout(8000);
+const errores = [], externas = [];
+p.on('pageerror', (x) => errores.push(String(x)));
+p.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
+p.on('request', (r) => { if (!r.url().startsWith(srv.url) && !/^(data|blob):/.test(r.url())) externas.push(r.url()); });
+await p.clock.install();
+await p.goto(srv.url);
+const id = (x) => p.getByTestId(x);
+const lin = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+
+// Revisa la pantalla arriba y, si tiene scroll, también abajo.
+async function revisar(nombre) {
+  await p.screenshot({ path: `${dir}/${nombre}.png` });
+  await auditar(nombre);
+  const bajar = (v) => p.evaluate((v) => { let s = false; for (const x of document.querySelectorAll('div')) if (/auto|scroll/.test(getComputedStyle(x).overflowY) && x.scrollHeight > x.clientHeight + 2) { x.scrollTop = v; s = true; } return s; }, v);
+  if (await bajar(99999)) { await auditar(`${nombre} (abajo)`); await p.screenshot({ path: `${dir}/${nombre}-abajo.png` }); await bajar(0); }
+}
+async function auditar(nombre) {
+  const r = await p.evaluate(() => {
+    const W = innerWidth, out = { botones: [], textos: [], ancho: document.documentElement.scrollWidth > W };
+    for (const b of document.querySelectorAll('[role=button],button,a,input')) {
+      const q = b.getBoundingClientRect();
+      if (q.width) out.botones.push({ n: (b.getAttribute('aria-label') || b.textContent || '').trim(), w: q.width, h: q.height });
+    }
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) {
+      const n = w.currentNode, el = n.parentElement;
+      if (!n.data.trim() || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TITLE'].includes(el.tagName)) continue;
+      const g = document.createRange(); g.selectNodeContents(n);
+      const q = g.getBoundingClientRect(), c = getComputedStyle(el);
+      if (!q.width) continue;
+      // Lo tapado por el borde del scroll se revisa en la otra posición.
+      let s = el; while (s && !/auto|scroll/.test(getComputedStyle(s).overflowY)) s = s.parentElement;
+      if (s && s.clientHeight) { const v = s.getBoundingClientRect(); if (q.top < v.top - 1 || q.bottom > v.bottom + 1) continue; }
+      let rota = false;
+      for (const m of n.data.matchAll(/\S+/g)) { g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); if (new Set([...g.getClientRects()].map((x) => Math.round(x.top) + '|' + Math.round(x.left))).size > 1) rota = m[0]; }
+      out.textos.push({ t: n.data.slice(0, 40), x: q.x, y: q.y, w: q.width, h: q.height, color: c.color, px: parseFloat(c.fontSize), rota,
+        corta: el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0, fuera: q.left < -0.5 || q.right > W + 0.5 });
+    }
+    return out;
+  });
+  for (const b of r.botones) {
+    exige('D1', b.w >= 43.5 && b.h >= 43.5, `${nombre}: ${b.n} ${b.w.toFixed(0)}x${b.h.toFixed(0)}`);
+    exige('D4', b.n.length > 0, `${nombre}: botón sin nombre`);
+  }
+  exige('D3', !r.ancho, `${nombre}: desborde horizontal`);
+  for (const t of r.textos) exige('D3', !t.corta && !t.fuera && !t.rota, `${nombre}: "${t.t}" ${t.rota ? `parte "${t.rota}"` : t.corta ? 'cortado' : 'fuera'}`);
+  // Contraste contra los píxeles reales del fondo, con el texto escondido.
+  const estilo = await p.addStyleTag({ content: '*{color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:transparent!important}' });
+  const { data, info } = await sharp(await p.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  await estilo.evaluate((n) => n.remove());
+  for (const t of r.textos) {
+    const m = t.color.match(/[\d.]+/g).map(Number);
+    let peor = 99;
+    for (const fx of [0.05, 0.25, 0.5, 0.75, 0.95]) for (const fy of [0.3, 0.5, 0.7]) {
+      const x = Math.round(t.x + t.w * fx), y = Math.round(t.y + t.h * fy);
+      if (x < 0 || y < 0 || x >= info.width || y >= info.height) continue;
+      const i = (y * info.width + x) * 3, a = lum(m), b = lum(data.subarray(i, i + 3));
+      peor = Math.min(peor, (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05));
+    }
+    exige('D2', peor >= (t.px >= 24 ? 3 : 4.5), `${nombre}: "${t.t}" ${peor.toFixed(2)}:1`);
+  }
+}
+const paso = async (k, f) => { try { await f(); } catch (x) { fallos[k].push(String(x.message ?? x).split('\n')[0]); await p.screenshot({ path: `${dir}/ERROR-${k}.png` }); } };
+const toque = async (x) => { await id(x).click(); };
+const inicio = async () => { await p.reload(); await id('ruta-impostor').waitFor(); };
+const entrar = async (r) => { await toque(`ruta-${r}`); await id('arrancar').waitFor(); };
+
+await id('ruta-impostor').waitFor();
+await p.waitForTimeout(300);
+await revisar('01-inicio');
+await paso('D3', async () => { await toque('ayuda'); await id('entendido').waitFor(); await revisar('02-ayuda'); await toque('entendido'); });
+
+// --- El Impostor
+const mirar = async (n, captura) => {
+  const vio = [];
+  for (let i = 0; i < n; i++) {
+    exige('C1', (await id('secreto').count()) === 0, 'secreto visible sin tocar');
+    const c = await id('carta').boundingBox();
+    await p.mouse.move(c.x + c.width / 2, c.y + c.height / 2); await p.mouse.down();
+    await id('secreto').waitFor();
+    vio.push(await id('secreto').innerText());
+    if (captura && i < 2) await revisar(`04-secreto-${i}`);
+    await p.mouse.up();
+    await id('secreto').waitFor({ state: 'detached' });
+    const linea = vio[i].split('\n').filter(Boolean)[1] ?? vio[i];
+    exige('C1', !(await p.content()).includes(`>${linea}<`), `la palabra quedó en pantalla: ${linea}`);
+    await toque('siguiente');
+  }
+  return vio;
+};
+await paso('C1', async () => {
+  let toques = 0;
+  await toque('ruta-impostor'); toques++;
+  await id('arrancar').waitFor(); await revisar('03-mesa');
+  await toque('arrancar'); toques++;
+  await id('carta').waitFor(); toques++;
+  exige('D5', toques <= 4, `${toques} toques`);
+  let vio = await mirar(4, true);
+  let imp = vio.map((v, i) => (v.includes('impostor') ? i : -1)).filter((i) => i >= 0);
+  exige('C1', imp.length === 1, `impostores: ${imp.length}`);
+  exige('C1', new Set(vio.filter((v) => !v.includes('impostor'))).size === 1, 'los demás no vieron lo mismo');
+  await revisar('05-hablar');
+  await p.clock.fastForward(61000); await p.waitForTimeout(400);
+  exige('C1', /[12]:\d\d/.test(await p.locator('body').innerText()), 'el reloj no avanza');
+  await toque('a-votar'); await revisar('06-votar');
+  await toque(`voto-${(imp[0] + 1) % 4}`);
+  await id('palabra-final').waitFor(); await revisar('07-final');
+  exige('C1', vio[(imp[0] + 1) % 4].includes(await id('palabra-final').innerText()), 'palabra final distinta');
+  const pts = async () => (await id('fila-puntos').allInnerTexts()).map((s) => Number(s.trim().split('\n').pop())).sort((a, b) => b - a).join();
+  exige('C1', (await pts()) === '3,0,0,0', `puntos ronda 1: ${await pts()}`);
+  await toque('otra');
+  vio = await mirar(4); const imp2 = vio.findIndex((v) => v.includes('impostor'));
+  await toque('a-votar'); await toque(`voto-${imp2}`); await id('adivino-no').waitFor(); await revisar('08-adivina');
+  await toque('adivino-no'); await id('palabra-final').waitFor();
+  const esperado = [0, 0, 0, 0]; esperado[imp[0]] += 3; esperado.forEach((_, i) => { if (i !== imp2) esperado[i]++; });
+  exige('C1', (await pts()) === esperado.sort((a, b) => b - a).join(), `puntos ronda 2: ${await pts()}`);
+  // Seis jugadores, dos impostores, un nombre largo.
+  await toque('a-mesa'); await toque('agregar'); await toque('agregar');
+  await id('jugador-0').fill('María Alejandra M'); await toque('imp-2'); await revisar('09-mesa-seis');
+  await toque('arrancar'); vio = await mirar(6);
+  exige('C1', vio.filter((v) => v.includes('impostor')).length === 2, 'no hubo dos impostores');
+});
+await paso('C4', async () => {
+  await inicio(); await entrar('impostor');
+  exige('C4', (await id('jugador-0').inputValue()) === 'María Alejandra', `nombre: "${await id('jugador-0').inputValue()}"`);
+  exige('C4', (await p.locator('[data-testid^=jugador-]').count()) === 6, 'se perdieron jugadores');
+});
+// Todas las palabras caben en la tarjeta del impostor.
+await paso('D3', async () => {
+  await toque('arrancar');
+  const c = await id('carta').boundingBox();
+  let nodo;
+  for (let i = 0; i < 6 && !nodo; i++) {
+    await p.mouse.move(c.x + c.width / 2, c.y + c.height / 2); await p.mouse.down(); await id('secreto').waitFor();
+    if (!(await id('secreto').innerText()).includes('impostor')) nodo = true;
+    else { await p.mouse.up(); await toque('siguiente'); }
+  }
+  const malas = await id('secreto').evaluate((el, ps) => {
+    const n = el.children[1], t = document.createTextNode(''); n.replaceChildren(t); const g = document.createRange();
+    return ps.filter((w) => { t.data = w; return [...w.matchAll(/\S+/g)].some((m) => { g.setStart(t, m.index); g.setEnd(t, m.index + m[0].length); return g.getClientRects().length > 1; }); });
+  }, CATEGORIAS.flatMap((x) => x.palabras.map((y) => y.t)));
+  exige('D3', malas.length === 0, `palabras partidas en tarjeta: ${malas}`);
+  await p.mouse.up();
+});
+
+// --- En la Frente
+await paso('C2', async () => {
+  await inicio(); await entrar('frente'); await revisar('10-frente');
+  await toque('arrancar'); await p.waitForTimeout(100); await revisar('11-cuenta');
+  for (let i = 0; i < 3; i++) await p.clock.runFor(1050);
+  await id('cabal').waitFor(); await revisar('12-palabra');
+  const malas = await id('palabra').evaluate((el, ps) => {
+    const antes = el.textContent, t = el.firstChild, zona = el.parentElement; const g = document.createRange();
+    const m = ps.filter((w) => { t.data = w; return el.offsetHeight > zona.offsetHeight || [...w.matchAll(/\S+/g)].some((m) => { g.setStart(t, m.index); g.setEnd(t, m.index + m[0].length); return g.getClientRects().length > 1; }); });
+    t.data = antes; return m;
+  }, CATEGORIAS.flatMap((x) => x.palabras.map((y) => y.t)));
+  exige('D3', malas.length === 0, `no caben en la frente: ${malas}`);
+  const vistas = [];
+  for (let i = 0; i < 7; i++) {
+    vistas.push(await id('palabra').innerText());
+    await toque(i % 3 === 2 ? 'paso' : 'cabal');
+    if (i === 0) await revisar('13-cabal'); if (i === 2) await revisar('14-paso');
+    await p.clock.runFor(500);
+  }
+  exige('C2', new Set(vistas).size === 7, `palabras repetidas: ${vistas}`);
+  await p.clock.fastForward(60000); await id('total').waitFor(); await revisar('15-resultado');
+  exige('C2', (await id('total').innerText()) === '5', `total ${await id('total').innerText()}`);
+  exige('C2', (await id('res-ok').count()) === 5 && (await id('res-paso').count()) === 2, 'lista no coincide');
+});
+
+// --- Trivia
+await paso('C3', async () => {
+  await inicio(); await entrar('trivia'); await revisar('16-trivia'); await toque('arrancar');
+  const vistas = new Set();
+  for (let i = 0; i < 10; i++) {
+    const q = await id('pregunta').innerText(); vistas.add(q);
+    const buena = PREGUNTAS.find((x) => x.q === q).ok;
+    if (i === 0) await revisar('17-pregunta');
+    const ops = await p.locator('[data-testid^=op-]').evaluateAll((x) => x.map((y) => y.getAttribute('aria-label')));
+    if (i === 9) { await p.clock.fastForward(21000); await p.waitForTimeout(300); } // la última se deja vencer
+    else await toque(`op-${ops.findIndex((o) => (i < 7) === (o === buena))}`);
+    await id('explica').waitFor(); if (i === 0) await revisar('18-buena'); if (i === 7) await revisar('19-mala');
+    await toque('siguiente');
+  }
+  exige('C3', vistas.size === 10, 'preguntas repetidas');
+  await id('total').waitFor(); await revisar('20-tu-resultado');
+  exige('C3', (await id('total').innerText()) === '7 de 10', `total ${await id('total').innerText()}`);
+});
+exige('C5', externas.length === 0, `externas: ${externas}`);
+exige('C5', errores.length === 0, `errores: ${[...new Set(errores)].slice(0, 4)}`);
+await nav.close(); srv.cerrar();
+writeFileSync(`.cache/e2e-${W}x${H}.json`, JSON.stringify(fallos, null, 1));
+for (const [k, v] of Object.entries(fallos)) console.log(k, v.length ? 'FALLA ' + [...new Set(v)].slice(0, 12).join(' | ') : 'ok');

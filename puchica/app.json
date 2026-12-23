@@ -1,0 +1,15 @@
+{ "expo": {
+  "name": "¡Púchica!", "slug": "puchica", "version": "1.0.0", "scheme": "puchica",
+  "orientation": "portrait", "userInterfaceStyle": "light", "icon": "./assets/icon.png", "platforms": ["ios", "android", "web"],
+  "ios": { "bundleIdentifier": "com.yonghokvlee.puchica", "buildNumber": "1", "supportsTablet": false,
+    "config": { "usesNonExemptEncryption": false },
+    "infoPlist": { "CFBundleDevelopmentRegion": "es", "CFBundleLocalizations": ["es"] },
+    "privacyManifests": { "NSPrivacyTracking": false, "NSPrivacyTrackingDomains": [], "NSPrivacyCollectedDataTypes": [],
+      "NSPrivacyAccessedAPITypes": [ { "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults", "NSPrivacyAccessedAPITypeReasons": ["CA92.1"] } ] } },
+  "android": { "package": "com.yonghokvlee.puchica", "adaptiveIcon": { "foregroundImage": "./assets/icon.png", "backgroundColor": "#FFC61A" } },
+  "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
+  "plugins": [
+    "expo-font", "expo-audio",
+    ["expo-sensors", { "motionPermission": "Para jugar En la Frente inclinando el teléfono." }],
+    ["expo-splash-screen", { "image": "./assets/splash.png", "imageWidth": 260, "backgroundColor": "#FFC61A" }]
+  ] } }

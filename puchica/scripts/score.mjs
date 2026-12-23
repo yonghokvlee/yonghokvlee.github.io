@@ -1,0 +1,84 @@
+// Calificador de 100 puntos. Los criterios están en docs/평가기준.md y se fijaron antes de programar la app.
+import { execFile } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { promisify } from 'node:util';
+import sharp from 'sharp';
+import { CATEGORIAS } from '../src/data/palabras.ts';
+import { PREGUNTAS } from '../src/data/trivia.ts';
+const env = { ...process.env, EXPO_OFFLINE: '1', CI: '1', NODE_NO_WARNINGS: '1' };
+const correr = (c, a) => promisify(execFile)(c, a, { env, timeout: 170000, maxBuffer: 1e8 }).then((r) => ({ ok: true, s: r.stdout + r.stderr }), (e) => ({ ok: false, s: `${e.stdout ?? ''}${e.stderr ?? ''}${e.message}` }));
+mkdirSync('.cache', { recursive: true });
+const filas = [];
+const nota = (id, pts, ok, detalle = '') => filas.push({ id, pts, ok: !!ok, detalle: String(detalle).slice(0, 400) });
+
+const leer = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? leer(`${d}/${f.name}`) : [`${d}/${f.name}`]));
+const [web, ios, tipos, config, logica] = await Promise.all([
+  correr('npx', ['expo', 'export', '-p', 'web', '--output-dir', 'dist']),
+  correr('npx', ['expo', 'export', '-p', 'ios', '--output-dir', 'dist-ios']),
+  correr('npx', ['tsc', '--noEmit']),
+  correr('npx', ['expo', 'config', '--type', 'introspect', '--json']),
+  correr('node', ['--test', '--test-reporter=tap', 'tests/logic.test.ts']),
+]);
+if (!web.ok) console.error(web.s.slice(-1500));
+const TAM = ['375x667', '393x852', '440x956'];
+const e2e = await Promise.all(TAM.map(async (t) => {
+  const r = await correr('node', ['tests/e2e.mjs', t]);
+  return r.ok ? JSON.parse(readFileSync(`.cache/e2e-${t}.json`, 'utf8')) : { roto: r.s.slice(-300) };
+}));
+const cap = await correr('node', ['scripts/capturas.mjs']);
+
+// A
+const pal = CATEGORIAS.flatMap((c) => c.palabras), norm = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const cuenta = Object.fromEntries(CATEGORIAS.map((c) => [c.nombre, c.palabras.length]));
+nota('A1', 4, pal.length >= 450 && CATEGORIAS.length >= 10 && Object.values(cuenta).every((n) => n >= 40), `${pal.length} palabras, ${CATEGORIAS.length} categorías`);
+nota('A2', 3, new Set(pal.map((p) => norm(p.t))).size === pal.length && pal.every((p) => p.t.length <= 30) && CATEGORIAS.find((c) => c.id === 'chapinismos').palabras.every((p) => p.g));
+nota('A3', 4, PREGUNTAS.length >= 60 && new Set(PREGUNTAS.map((p) => p.q)).size === PREGUNTAS.length && PREGUNTAS.every((p) => new Set([p.ok, ...p.no].map(norm)).size === 4 && p.x.length >= 20), `${PREGUNTAS.length} preguntas`);
+const largas = PREGUNTAS.filter((p) => p.no.every((n) => n.length < p.ok.length)).length / PREGUNTAS.length;
+nota('A4', 3, largas <= 0.4, `${(largas * 100).toFixed(0)}% de correctas son la más larga`);
+const fuente = [...leer('src'), 'App.tsx'].map((f) => readFileSync(f, 'utf8')).join('\n') + readFileSync('store/ficha.json', 'utf8');
+const tu = fuente.match(/(?<![\p{L}])(tienes|puedes|quieres|eres|juega con|toca el|mantén|ponte|comparte|adivina la|intenta|inclina el|presiona)(?![\p{L}])/giu);
+nota('A5', 3, CATEGORIAS.filter((c) => c.local).length / CATEGORIAS.length >= 0.6 && !tu, tu ?? '');
+const prohibidas = /\b(gallo beer|cerveza|cusha|aguardiente|ron|tequila|bolo|goma|tortrix|pollo campero|campero|mcdonald|starbucks|coca.?cola|pepsi|tigo|claro|bimbo|disney|marvel|nintendo|pok[eé]mon|walmart|presidente|diputado|arevalo|giammattei|partido politico|irtra|xetulul|hobbitenango)\b/i;
+const malas = [...pal.map((p) => `${p.t} ${p.g ?? ''}`), ...PREGUNTAS.flatMap((p) => [p.q, p.ok, ...p.no, p.x])].filter((x) => prohibidas.test(norm(x)));
+nota('A6', 3, malas.length === 0, malas);
+// B
+for (const [id, pts] of [['B1', 5], ['B2', 4], ['B3', 4], ['B4', 3], ['B5', 4]]) nota(id, pts, new RegExp(`^ok \\d+ - ${id} `, 'm').test(logica.s));
+// C y D
+for (const [id, pts] of [['C1', 8], ['C2', 6], ['C3', 6], ['C4', 3], ['C5', 2], ['D1', 4], ['D2', 4], ['D3', 3], ['D4', 2], ['D5', 2]]) {
+  const f = e2e.flatMap((r, i) => (r.roto ? [`${TAM[i]}: ${r.roto}`] : r[id].map((x) => `${TAM[i]}: ${x}`)));
+  nota(id, pts, f.length === 0, [...new Set(f)].join(' | '));
+}
+// E
+let cfg = {}; try { cfg = JSON.parse(config.s.slice(config.s.indexOf('{'), config.s.lastIndexOf('}') + 1)); } catch { /* inválida */ }
+const info = cfg._internal?.modResults?.ios?.infoPlist ?? cfg.ios?.infoPlist ?? {};
+nota('E1', 3, tipos.ok && cfg.ios?.bundleIdentifier && cfg.version && cfg.ios?.buildNumber && info.NSMotionUsageDescription && cfg.ios?.privacyManifests, tipos.ok ? '' : tipos.s);
+const hbc = ios.ok ? leer('dist-ios').filter((f) => f.endsWith('.hbc')) : [];
+const mb = hbc.reduce((a, f) => a + statSync(f).size, 0) / 1048576;
+nota('E2', 3, hbc.length === 1 && mb <= 5, ios.ok ? `${mb.toFixed(1)} MB` : ios.s.slice(-300));
+const s = JSON.parse(readFileSync('store/ficha.json', 'utf8')), largo = (x) => [...x].length;
+nota('E3', 3, largo(s.nombre) <= 30 && largo(s.subtitulo) <= 30 && Buffer.byteLength(s.palabrasClave) <= 100 && largo(s.promocional) <= 170 && largo(s.descripcion) <= 4000
+  && s.descripcion.includes(`${pal.length} palabras`) && s.descripcion.includes(`${PREGUNTAS.length} preguntas`), `nombre ${largo(s.nombre)}, subtítulo ${largo(s.subtitulo)}, claves ${Buffer.byteLength(s.palabrasClave)}`);
+const ic = await sharp('assets/icon.png').metadata();
+nota('E4', 2, ic.width === 1024 && ic.height === 1024 && !ic.hasAlpha);
+const cs = cap.ok ? await Promise.all(readdirSync('store/capturas').map((f) => sharp(`store/capturas/${f}`).metadata())) : [];
+nota('E5', 2, cs.length >= 5 && cs.every((m) => m.width === 1320 && m.height === 2868 && !m.hasAlpha), cap.ok ? `${cs.length} capturas` : cap.s.slice(-300));
+const deps = Object.keys(JSON.parse(readFileSync('package.json', 'utf8')).dependencies), rastreo = deps.filter((d) => /analytic|firebase|ads|admob|segment|amplitude|mixpanel|facebook|fbsdk|appsflyer|adjust|sentry/i.test(d));
+nota('E6', 2, existsSync('store/privacidad.html') && existsSync('store/soporte.html') && !rastreo.length, rastreo);
+// E7: la última corrida exitosa de macOS tiene que corresponder al código actual.
+const rama = (await correr('git', ['rev-parse', '--abbrev-ref', 'HEAD'])).s.trim();
+const api = await correr('gh', ['api', '-X', 'GET', 'repos/yonghokvlee/yonghokvlee.github.io/actions/workflows/puchica-ios.yml/runs', '-f', `branch=${rama}`, '-f', 'status=success', '-f', 'per_page=1']);
+let e7 = false, d7 = 'sin corrida exitosa en macOS';
+if (api.ok) {
+  const run = JSON.parse(api.s).workflow_runs?.[0];
+  if (run) {
+    const igual = await correr('git', ['diff', '--quiet', run.head_sha, '--', 'src', 'App.tsx', 'index.ts', 'app.json', 'package.json', 'package-lock.json', 'assets']);
+    e7 = igual.ok; d7 = igual.ok ? `corrida ${run.id}` : `la corrida ${run.id} es de otro código`;
+  }
+} else d7 = api.s.slice(0, 200);
+nota('E7', 5, e7, d7);
+
+const total = filas.reduce((a, f) => a + (f.ok ? f.pts : 0), 0), maximo = filas.reduce((a, f) => a + f.pts, 0);
+for (const f of filas) console.log(`${f.ok ? 'OK   ' : 'FALLA'} ${f.id}  ${f.ok ? f.pts : 0}/${f.pts}  ${f.detalle}`);
+console.log(`\nTOTAL ${total}/${maximo}`);
+writeFileSync('.cache/score.json', JSON.stringify({ total, maximo, filas }, null, 1));
+process.exit(total === maximo ? 0 : 1);

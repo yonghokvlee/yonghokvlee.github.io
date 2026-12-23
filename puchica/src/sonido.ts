@@ -1,0 +1,28 @@
+import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
+import * as Haptics from 'expo-haptics';
+import { Platform } from 'react-native';
+
+const FUENTES = {
+  bocina: require('../assets/sonidos/bocina.wav'), cabal: require('../assets/sonidos/cabal.wav'),
+  paso: require('../assets/sonidos/paso.wav'), tic: require('../assets/sonidos/tic.wav'), fin: require('../assets/sonidos/fin.wav'),
+};
+export type Sonido = keyof typeof FUENTES;
+const listos: Partial<Record<Sonido, AudioPlayer>> = {};
+let activo = true;
+export const activarSonido = (v: boolean) => { activo = v; };
+
+/** El sonido es un adorno: si falla, el juego sigue. */
+export function sonar(s: Sonido) {
+  if (Platform.OS !== 'web') {
+    const h = s === 'cabal' || s === 'fin' ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+      : s === 'paso' ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
+      : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    h.catch(() => {});
+  }
+  if (!activo) return;
+  try {
+    const p = (listos[s] ??= createAudioPlayer(FUENTES[s]));
+    Promise.resolve(p.seekTo(0)).catch(() => {});
+    p.play();
+  } catch { /* sin audio */ }
+}

@@ -1,0 +1,11 @@
+export const C = {
+  sol: '#FFC61A', tinta: '#1C1512', crema: '#FFF6E0', arena: '#F1DFB6', cafe: '#5C4A3A',
+  rojo: '#C8201A', verde: '#005A3F', azul: '#17479E', blanco: '#FFFFFF', letrero: '#17120F',
+};
+export const F = { grande: 'BowlbyOne', texto: 'Barlow', medio: 'BarlowSemi', fuerte: 'BarlowBold' };
+export type Ruta = 'impostor' | 'frente' | 'trivia';
+export const RUTAS: Record<Ruta, { color: string; nombre: string; destino: string; lema: string }> = {
+  impostor: { color: C.rojo, nombre: 'El Impostor', destino: 'Alguien miente', lema: '3 a 12 jugadores' },
+  frente: { color: C.verde, nombre: 'En la Frente', destino: 'Pura mímica', lema: '2 o más jugadores' },
+  trivia: { color: C.azul, nombre: '¿Qué tan chapín?', destino: 'A ver, pues', lema: 'Solo o en grupo' },
+};
