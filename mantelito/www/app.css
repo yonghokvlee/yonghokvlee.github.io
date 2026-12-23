@@ -53,7 +53,8 @@ nav button{min-height:56px;padding:0 9px;font-size:.85rem;border-bottom:4px soli
 .renglones{display:grid;border-top:2px solid var(--linea)}
 .renglones button{min-height:72px;text-align:left;font-size:1.15rem;font-weight:700;padding:12px 6px;border-bottom:2px solid var(--linea)}
 .renglones .no{color:#7A8398;font-weight:400;text-decoration:line-through}.renglones .mal{color:var(--rojo)}
-blockquote{background:var(--tela);margin:0 -16px;padding:22px 18px;min-height:min(178px,26vh);display:grid;align-content:center;gap:8px}
+.refran h1{font:700 1.05rem/1.2 Atk,PlexKR,sans-serif;color:var(--rojo)}
+blockquote{background:var(--tela);margin:0 -16px;padding:22px 18px;min-height:min(150px,22vh);display:grid;align-content:center;gap:8px}
 blockquote p{font-size:1.85rem;line-height:1.12;text-wrap:balance}blockquote em{font-style:normal;color:#17503A}
 blockquote.lleno{flex:1;margin-bottom:-16px;align-content:space-evenly}blockquote canvas{justify-self:center}
 blockquote.falla em{color:#8E2A14;text-decoration:line-through;text-decoration-thickness:2px}blockquote small{font-size:1rem}

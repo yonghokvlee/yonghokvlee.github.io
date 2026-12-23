@@ -3,7 +3,7 @@ export const TEXTOS = {
 es: {
   nombre: 'Mantelito', ajustes: 'Ajustes', volver: 'Volver', escuchar: 'Escuchar',
   saluda: 'Tres juegos cortos al día y un bordado. Sin cuenta y sin prisa.', yoSe: 'Yo sé cómo termina', hoySe: 'Hoy se sabe', mananaSe: 'Mañana se sabe', tresYCap: n => `Tres juegos cortos, un bordado y el capítulo ${n}.`, hoyTres: 'Hoy: tres juegos cortos, sin prisa.', empezar: 'Empezar', seguir: 'Seguir donde me quedé',
-  hechoHoy: 'El bordado de hoy ya está.', otra: 'Jugar otro', escoger: 'Escoger el juego', compartir: 'Mandar foto a la familia',
+  hechoHoy: 'El bordado de hoy ya está.', otra: 'Jugar otro', repetir: 'Este otra vez', escoger: 'Escoger el juego', compartir: 'Mandar foto a la familia',
   van: n => n === 1 ? 'Lleva 1 dibujo bordado.' : `Lleva ${n} dibujos bordados.`, juegoDe: (i, n) => `Juego ${i} de ${n}`, extra: 'Juego de más',
   siguiente: 'Seguir', bien: ['¡Eso es!', '¡Muy bien!', '¡Qué buena vista!', '¡Así se hace!', '¡Perfecto!'], finJuego: 'Juego terminado', falta: n => n === 1 ? 'Falta un juego para bordar.' : `Faltan ${n} juegos para bordar.`,
   escogeDibujo: '¿Qué bordamos hoy?', escogeSub: 'Toque el que más le guste.', bordado: 'Quedó en su mantel', manana: 'Mañana bordamos otro.', orillaMas: 'Cada juego de más borda un pedazo de la orilla.', orillaLista: 'La orilla ya está completa.',
@@ -24,7 +24,7 @@ es: {
 en: {
   nombre: 'Mantelito', ajustes: 'Settings', volver: 'Back', escuchar: 'Listen',
   saluda: 'Three short games a day and one bit of embroidery. No sign-up, no rush.', yoSe: 'I know how it ends', hoySe: 'Find out today', mananaSe: 'Find out tomorrow', tresYCap: n => `Three short games, one bit of embroidery and chapter ${n}.`, hoyTres: 'Today: three short games, no rush.', empezar: 'Start', seguir: 'Pick up where I left off',
-  hechoHoy: "Today's stitching is done.", otra: 'Play another', escoger: 'Choose a game', compartir: 'Send a picture to family',
+  hechoHoy: "Today's stitching is done.", otra: 'Play another', repetir: 'This one again', escoger: 'Choose a game', compartir: 'Send a picture to family',
   van: n => n === 1 ? '1 design stitched so far.' : `${n} designs stitched so far.`, juegoDe: (i, n) => `Game ${i} of ${n}`, extra: 'Bonus game',
   siguiente: 'Continue', bien: ["That's it!", 'Very good!', 'Sharp eyes!', 'Well done!', 'Perfect!'], finJuego: 'Game finished', falta: n => n === 1 ? 'One more game, then we stitch.' : `${n} more games, then we stitch.`,
   escogeDibujo: 'What shall we stitch today?', escogeSub: 'Tap the one you like best.', bordado: "It's on your tablecloth", manana: 'Tomorrow we stitch another.', orillaMas: 'Each extra game stitches a bit of the border.', orillaLista: 'The border is complete.',
@@ -45,7 +45,7 @@ en: {
 ko: {
   nombre: 'Mantelito', ajustes: '설정', volver: '돌아가기', escuchar: '듣기',
   saluda: '하루에 짧은 놀이 셋, 그리고 자수 하나. 가입 없이 천천히.', yoSe: '뒷말을 알아요', hoySe: '오늘 알 수 있어요', mananaSe: '내일 알 수 있어요', tresYCap: n => `짧은 놀이 셋, 자수 하나, 그리고 ${n}회 이야기.`, hoyTres: '오늘은 짧은 놀이 세 가지. 천천히 하세요.', empezar: '시작하기', seguir: '하던 곳부터 하기',
-  hechoHoy: '오늘 수는 다 놓았어요.', otra: '하나 더 하기', escoger: '놀이 고르기', compartir: '가족에게 사진 보내기',
+  hechoHoy: '오늘 수는 다 놓았어요.', otra: '다른 놀이 하기', repetir: '이 놀이 한 번 더', escoger: '놀이 고르기', compartir: '가족에게 사진 보내기',
   van: n => `지금까지 수 ${n}개를 놓았어요.`, juegoDe: (i, n) => `놀이 ${n}개 중 ${i}번째`, extra: '덤으로 하는 놀이',
   siguiente: '계속하기', bien: ['맞아요!', '잘하셨어요!', '눈썰미가 좋으시네요!', '그렇지요!', '훌륭해요!'], finJuego: '놀이 끝', falta: n => `${n}개만 더 하면 수를 놓아요.`,
   escogeDibujo: '오늘은 무엇을 수놓을까요?', escogeSub: '마음에 드는 것을 누르세요.', bordado: '식탁보에 새겼어요', manana: '내일 또 하나 놓아요.', orillaMas: '놀이를 더 하면 테두리에 수가 놓여요.', orillaLista: '테두리를 다 채웠어요.',

@@ -69,7 +69,7 @@ async function vive(p, n) {
       const aha = await pg.evaluate(() => Date.now()) - t0; await toque('[data-a=novela]', 2); await pasa(300); await leer(); await revisa();
       if (await pg.$('[data-a=corazonada]')) { await toque(`[data-a=corazonada][data-v="${r() < .5 ? 0 : 1}"]`, 3); await revisa(); await toque('.pie [data-a=inicio]', 2); }
       const t1 = await pg.evaluate(() => Date.now()); let extra = 0;
-      const ganas = { reto: .6, vuelto: .45, refran: .45, bordado: .5, novela: .3, compartir: .25 }[p.gusta]; await toque('[data-a=otra]').then(async ok => { if (!ok) return; let k = 0; do { await juego(); extra++; await revisa(); if (r() > ganas || ++k > 5) break; await toque('[data-a=otra]', 2); } while (true); await toque('[data-a=inicio]', 2); });
+      const ganas = { reto: .6, vuelto: .45, refran: .45, bordado: .5, novela: .3, compartir: .25 }[p.gusta]; await toque('[data-a=otra]').then(async ok => { if (!ok) return; let k = 0; do { await juego(); extra++; await revisa(); if (r() > ganas || ++k > 5) break; await toque(r() < .4 ? '[data-a=uno]' : '[data-a=otra]', 2); } while (true); await toque('[data-a=inicio]', 2); });
       const t2 = await pg.evaluate(() => Date.now()); R.dias.push({ aha: aha / 6e4, base: (t1 - t0) / 6e4, extra, total: (t2 - t0) / 6e4 });
       await pg.clock.fastForward(24 * 36e5 - (t2 - t0)); await pg.reload(); await pg.waitForSelector('.btn'); await pasa(300);
       const s = await S(); if (s.dias !== d + 1 || s.manteles.at(-1).puestos.length !== (d % 20) + 1) R.errores.push(`día ${d + 1}: progreso perdido`);

@@ -74,7 +74,7 @@ const P = {
       const lleno = s.fase === 'bordando' && cose().puestos.length === POR_MANTEL, extra = s.fase === 'orilla';
       return `<main class="inicio fin"><div class="pano"><canvas id="mantel" data-anima="${extra ? (s.orilla ? 'orilla' : '') : 'dibujo'}"></canvas></div><section class="abajo"><h1>${lleno ? X().completo : extra ? X().bien[S.extras % 5] : X().bordado}</h1>
       <p class="lead">${esc(lleno ? X().completoSub : extra ? (cose().orilla < ORILLA ? X().orillaMas : X().orillaLista) : X().van(bordados()))}</p>
-      ${extra ? boton('otra', X().otra, 'pri') + boton('inicio', X().listoHoy) : boton('novela', X().siguiente, 'pri') + (tel.puedeMandar ? boton('compartir', X().compartir) : '')}</section></main>`;
+      ${extra ? boton('uno', X().repetir, 'pri', `data-v="${s.juegos[0]}"`) + `<div class="dos">${boton('otra', X().otra)}${boton('inicio', X().listoHoy)}</div>` : boton('novela', X().siguiente, 'pri') + (tel.puedeMandar ? boton('compartir', X().compartir) : '')}</section></main>`;
     }
     if (s.fase === 'novela') {
       const c = NOVELA[S.idioma][s.cap], h = Math.min(20, Math.max(8, new Date().getHours())), ya = s.corazonada != null, preg = ya && tel.nativo && !S.preguntado && S.aviso == null;
