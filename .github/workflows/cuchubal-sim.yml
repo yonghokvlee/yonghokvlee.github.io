@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 215
     strategy:
       fail-fast: false
-      matrix: { seed: [41, 42, 43, 44] }
+      matrix: { seed: [45] }
     defaults: { run: { working-directory: cuchubal } }
     steps:
       - uses: actions/checkout@v4

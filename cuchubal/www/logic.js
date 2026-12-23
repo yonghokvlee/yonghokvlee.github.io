@@ -8,7 +8,7 @@ const days = (a, b) => Math.round((at(b.getFullYear(), b.getMonth(), b.getDate()
 
 /** Fecha del turno i (desde 0). freq: s = semana, q = quincena (15 y fin de mes), m = mes. */
 export function turnDate(g, i) {
-  const s = parseDate(g.start), y = s.getFullYear(), m = s.getMonth(), d = s.getDate();
+  const s = parseDate(g.start), y = s.getFullYear(), m = s.getMonth(), d = g.freq === "m" && g.day || s.getDate(); // day: el día acordado, aunque el primer mes sea más corto
   if (g.freq === "s") return at(y, m, d + 7 * i);
   if (g.freq === "m") { const n = at(y, m + i, 1); return at(n.getFullYear(), n.getMonth(), Math.min(d, lastDay(n.getFullYear(), n.getMonth()))); }
   const k = (d <= 15 ? 0 : 1) + i, n = at(y, m + Math.floor(k / 2), 1);
@@ -60,7 +60,8 @@ export const saved = (g, id) => { let put = 0, all = 0; for (let r = 0; r < g.me
 export const recap = g => ({ people: g.members.length, total: g.members.reduce((s, _, r) => s + received(g, r), 0), owed: debts(g).reduce((s, d) => s + d.rounds.length * g.amount, 0), full: g.members.filter((_, r) => !pendingList(g, r).length).length });
 /** Renglones del recuerdo final. Si alguien quedó debiendo, no dice que todos cumplieron. */
 export const recapRows = (g, t) => { const r = recap(g); return [r.owed ? t.rec4(money(r.owed)) : t.rec1(r.people), t.rec2(money(r.total)), t.rec3(r.full, r.people)]; };
-export function closeRound(g, now = Date.now()) { if (!finished(g)) { (g.done ??= {})[g.round] = now; g.round++; } }
+/** Quien recibe no se debe a sí mismo: su parte queda anotada al entregar. */
+export function closeRound(g, now = Date.now()) { if (!finished(g)) { if (g.selfPays) (g.paid[g.round] ??= {})[receiver(g).id] ??= now; (g.done ??= {})[g.round] = now; g.round++; } }
 export function reopenRound(g) { if (g.round > 0) { g.round--; if (g.done) delete g.done[g.round]; } }
 
 /** Avisos: solo el día antes y el día de cobro, a las 8 de la mañana. Nunca avisos para "volver a la app". */
@@ -97,7 +98,7 @@ export function cleanBackup(x) {
     const members = g.members.map((m, i) => ({ id: "m" + i, name: String(m?.name || "").slice(0, 40) || "?", phone: String(m?.phone || "").replace(/\D/g, "") }));
     const idx = Object.fromEntries(g.members.map((m, i) => [m?.id, "m" + i])), paid = {};
     for (const [r, v] of Object.entries(g.paid || {})) if (/^\d+$/.test(r) && v && typeof v === "object") { paid[r] = {}; for (const id of Object.keys(v)) if (idx[id]) paid[r][idx[id]] = Number(v[id]) || 1; }
-    out.push({ id: newId(), name: String(g.name || "Cuchubal").slice(0, 40), amount: Number(g.amount), freq: g.freq, start: g.start, selfPays: !!g.selfPays, members, round: Math.max(0, Math.min(members.length, Math.floor(Number(g.round)) || 0)), paid, done: Object.fromEntries(Object.entries(g.done || {}).filter(([r, v]) => /^\d+$/.test(r) && Number(v) > 0).map(([r, v]) => [r, Number(v)])), ...(idx[g.me] ? { me: idx[g.me] } : {}), ...(g.goal ? { goal: String(g.goal).slice(0, 30) } : {}), ...(g.draws > 0 && g.drawnAt > 0 ? { draws: Math.floor(Number(g.draws)), drawnAt: Number(g.drawnAt), kept: String(g.kept || "").slice(0, 40), moved: !!g.moved } : {}) });
+    out.push({ id: newId(), name: String(g.name || "Cuchubal").slice(0, 40), amount: Number(g.amount), freq: g.freq, start: g.start, selfPays: !!g.selfPays, members, round: Math.max(0, Math.min(members.length, Math.floor(Number(g.round)) || 0)), paid, done: Object.fromEntries(Object.entries(g.done || {}).filter(([r, v]) => /^\d+$/.test(r) && Number(v) > 0).map(([r, v]) => [r, Number(v)])), ...(idx[g.me] ? { me: idx[g.me] } : {}), ...(g.goal ? { goal: String(g.goal).slice(0, 30) } : {}), ...(g.day >= 1 && g.day <= 31 ? { day: Math.floor(Number(g.day)) } : {}), ...(g.draws > 0 && g.drawnAt > 0 ? { draws: Math.floor(Number(g.draws)), drawnAt: Number(g.drawnAt), kept: String(g.kept || "").slice(0, 40), moved: !!g.moved } : {}) });
   }
   return out;
 }

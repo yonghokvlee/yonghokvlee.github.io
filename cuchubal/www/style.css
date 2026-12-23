@@ -46,3 +46,6 @@ select{font:inherit;font-weight:500;font-size:21px;width:100%;min-height:50px;ma
 .lead{white-space:pre-line}.prueba{margin:auto;padding-top:12px}.prueba div{width:min(280px,72vw,35dvh);cursor:grab;touch-action:pan-y}.prueba i{top:0}.cae{margin:0;text-align:center;font-size:24px;font-weight:800;min-height:30px}.hola .lead{font-size:clamp(30px,9vw,38px)}
 .won .link{color:#fff;display:flex;gap:10px;align-items:center;justify-content:center;font-size:19px;margin-top:-8px}.won .link:disabled{color:#E3C3CB;font-weight:500}.set label{margin:0}.set .hint{margin:-8px 0 0}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:end}.dos input{min-width:0;font-size:18px}.won .link:disabled{opacity:1}
+.dos{grid-template-columns:140px 1fr}.names textarea{max-height:29dvh}.toast{top:auto;bottom:calc(104px + env(safe-area-inset-bottom))}.win .link{display:flex;align-items:center;justify-content:center;gap:10px}.hero .now{width:min(204px,56vw)}
+.din{display:block}.state .won{display:block}
+body:has(.foot .alt) .toast{bottom:calc(176px + env(safe-area-inset-bottom))}.gcard em{font-style:normal;color:var(--grana);font-weight:800}

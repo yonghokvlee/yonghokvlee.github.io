@@ -52,3 +52,9 @@ test("un cuchubal que ya va empezado conserva la fecha de su turno", () => {
   for (const [f, d] of [["s", "2026-12-23"], ["q", "2026-12-31"], ["q", "2027-01-15"], ["m", "2027-01-20"]]) for (let k = 0; k < 9; k++) assert.equal(L.isoDate(L.turnDate({ freq: f, start: L.startFor(f, d, k) }, k)), d);
   assert.equal(L.startFor("q", "2026-12-23"), "2026-12-31");
 });
+
+test("fin de mes se conserva al entrar a medias, y quien recibe no se debe a sí mismo", () => {
+  const g = { freq: "m", day: 31, start: L.startFor("m", "2026-12-31", 3), amount: 200, selfPays: true, round: 0, paid: {}, members: [{ id: "a" }, { id: "b" }, { id: "c" }] };
+  assert.equal(g.start, "2026-09-30"); assert.equal(L.isoDate(L.turnDate(g, 3)), "2026-12-31"); assert.equal(L.isoDate(L.turnDate(g, 1)), "2026-10-31");
+  L.closeRound(g, 9); assert.deepEqual(L.debts(g).map(d => d.m.id), ["b", "c"]);
+});
