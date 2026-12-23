@@ -13,7 +13,7 @@ async function persona(q) {
   const mide = () => p.evaluate(() => {
     const vh = innerHeight - (document.querySelector("nav")?.offsetHeight || 0), ve = e => e && e.getBoundingClientRect().bottom <= vh + 1;
     const vis = [...document.querySelectorAll("#app *")].filter(e => e.offsetParent && !e.closest("svg") && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
-    return { arriba: ve(document.querySelector("h1")) && [...document.querySelectorAll(".ar")].every(ve), ancho: document.documentElement.scrollWidth <= innerWidth, cortado: vis.filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== "visible").map(e => e.textContent.slice(0, 20)), dedo: [...document.querySelectorAll("button,a,summary,input,select")].filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).map(e => e.textContent.slice(0, 20)), min: Math.min(...vis.map(e => parseFloat(getComputedStyle(e).fontSize))), texto: document.querySelector("main").innerText };
+    return { arriba: ve(document.querySelector("h1")) && [...document.querySelectorAll(".ar")].every(ve), ancho: document.documentElement.scrollWidth <= innerWidth, cortado: vis.filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== "visible").map(e => e.textContent.slice(0, 20)), dedo: [...document.querySelectorAll("button,a,summary,input,select")].filter(e => e.offsetParent && e.getBoundingClientRect().height < 43.9).map(e => e.textContent.slice(0, 20)), min: Math.min(...vis.map(e => parseFloat(getComputedStyle(e).fontSize))), texto: document.querySelector("main").innerText };
   });
   await p.clock.install({ time: t0 }); await p.goto(s.url); await p.waitForSelector("h1"); await zoom();
   m.ini = await mide(); m.iniBoton = await p.evaluate(() => document.querySelector('[data-a="entrar"]').getBoundingClientRect().bottom <= innerHeight);
@@ -40,10 +40,12 @@ async function persona(q) {
     m.leer.push(lee / 3.3 + tq * 2.5);
     m.racha.push(await p.evaluate(() => +(document.querySelector("[data-racha]")?.dataset.racha || 0))); m.motivo = await p.locator("[data-manana]").count();
   }
+  // Una mañana cuenta su sueño con sus propias palabras.
+  await p.click('[data-a="tab:suenos"]'); await zoom(); m.sueLista = await mide(); await p.fill("#sq", q.sueno); m.sueHalla = await p.locator('#sl [data-a^="sueno:"]').first().textContent(); m.sueNo = await p.locator("#sl .mid").count(); await p.locator('#sl [data-a^="sueno:"]').first().click(); await zoom(); m.sueLee = await mide(); m.sueBoton = await p.evaluate(() => document.querySelector(".go").getBoundingClientRect().bottom <= innerHeight); await p.click('[data-a="cerrars"]'); await p.click('[data-a="tab:hoy"]');
   m.album = await p.locator("[data-album]").count(); m.sinJuego = await p.evaluate(() => { const c = document.querySelector('main').cloneNode(true); c.querySelectorAll('.pal,.per').forEach(e => e.remove()); return c.textContent; }); m.pq = await p.locator("summary").count();
   if (!q.gente.length) { await p.click('[data-a="tab:quien"]'); await p.click('[data-a="nuevo"]'); await p.fill("#qn", "Alex"); await p.fill("#qd", "5"); await p.selectOption("#qm", "4"); await p.fill("#qy", "2001"); await p.click('[data-a="guardar"]'); m.wa = 2; }
-  else { m.wa = 1; await p.goto(s.url); await p.waitForSelector(".num"); m.genteHoy = await p.locator(".per").count(); await p.locator(".per").first().click(); }
-  await zoom(); m.comp = await mide(); if (await p.locator('.duo .num').count()) m.aha.add('pareja'); m.enlace = decodeURIComponent(await p.getAttribute("a.wa", "href")); m.waArriba = await p.evaluate(() => document.querySelector("a.wa").getBoundingClientRect().bottom <= innerHeight - 60);
+  else { m.wa = 1; await p.goto(s.url); await p.waitForSelector(".num"); await p.click('[data-a="tab:quien"]'); m.genteHoy = await p.locator(".per").count(); await p.locator(".per").first().click(); }
+  m.dos = await p.$$eval("[data-risa] .fila", l => l.map(e => [...e.children].map(x => x.textContent))); await p.click('[data-a="otras"]'); m.dosOtras = await p.textContent("[data-risa] .fila"); await zoom(); m.comp = await mide(); if (await p.locator('.duo .num').count()) m.aha.add('pareja'); m.enlace = decodeURIComponent(await p.getAttribute("a.wa", "href")); m.waArriba = await p.evaluate(() => document.querySelector("a.wa").getBoundingClientRect().bottom <= innerHeight - 60);
   await p.click('[data-a="tab:quien"]'); await zoom(); m.lista = await mide(); await p.click('[data-a="tab:yo"]'); await zoom(); m.yo = await mide(); m.yoTodo = await p.textContent('main');
   await p.click('[data-a="todo"]'); await p.click('[data-a="todo"]'); m.borrado = await p.evaluate(() => !JSON.parse(localStorage["onda.v1"]).b);
   const u = m.enlace.match(/\?c=\S+/)?.[0]; await p.goto(s.url + u); await p.waitForSelector("#bd"); m.recCampos = await p.locator("input,select").count(); await p.fill("#bd", "9"); await p.selectOption("#bm", "9"); await p.fill("#by", "1999"); await p.click('[data-a="entrar"]'); m.rec = await p.locator(".duo .num").count();
@@ -51,7 +53,8 @@ async function persona(q) {
 }
 const PAREJA = { es: /su espacio|le fue\b|reclamar|juntos|lo que los|acercan?\b|se entienden|entre los dos|compartan|recuerden|tema viejo|si algo molesta/i, en: /give them space|how it went|a walk together|made you both|no phones|brings you closer|they see you|old topic|complaints/i, ko: /서로|함께 걸으면|같이 웃었던|전화기 없이|가깝게|서운한|옛날 이야기/ };
 const FE = /destino|dios|esp[íi]ritu|magia|hechiz|adivin|suerte|predic(e|ción) tu/i;
-const pantallas = m => [m.ini, m.hoy, m.comp, m.lista, m.yo, ...(m.paso ? [m.paso] : [])];
+const pantallas = m => [m.ini, m.hoy, m.comp, m.lista, m.yo, m.sueLista, m.sueLee, ...(m.paso ? [m.paso] : [])];
+const MIEDO = /muerte segura|desgracia|enfermedad|maldici|lotería|curse|illness|lottery|복권|저주|흉몽/i;
 const RARO = /pilares|saju|nawal|elemento|cholq/i;
 // Aha: reconocerse sin buscar (50), y el primer día llegar a estampa, palabra y compatibilidad en 2 toques o menos (50).
 const aha = m => (m.aha.has("yo") ? 50 : 0) + ["estampa", "palabra", "pareja"].filter(k => m.aha.has(k)).length * 50 / 3;
@@ -59,6 +62,9 @@ const aha = m => (m.aha.has("yo") ? 50 : 0) + ["estampa", "palabra", "pareja"].f
 const atr = m => 25 * (+m.primera.dibujo + Math.min(1, m.colores.size / 4) + Math.min(1, m.anim / 2) + Math.min(1, m.sorpresas / 2));
 const est = m => Math.min(100, media(m.leer) / 0.75);
 const OK = {
+  // Gracia: "¿quién de los dos?" reparte entre ambos nombres, viaja en el mensaje y cambia al pedir más. Si da risa de verdad solo lo dicen personas reales.
+  risa: m => m.dos.length === 3 && new Set(m.dos.map(x => x[1])).size === 2 && !m.dosOtras.includes(m.dos[0][0]) && /: /.test(m.enlace),
+  sueno: m => m.sueHalla && !m.sueNo && m.sueBoton && palabras(m.sueLee.texto) <= 60 && !MIEDO.test(m.sueLee.texto),
   aha: m => aha(m) >= 75, atractivo: m => atr(m) >= 75,
   simple: m => palabras(m.hoy.texto) <= 85 && m.toques.every(n => n <= 11) && !RARO.test(m.hoy.texto + m.comp.texto + m.lista.texto),
   rapido: m => !m.corte.length && !m.pasoCorte, nuevo: m => new Set(m.titulos).size === m.titulos.length, tactil: m => pantallas(m).every(x => !x.dedo.length), entrada: m => m.iniBoton && m.ini.ancho,

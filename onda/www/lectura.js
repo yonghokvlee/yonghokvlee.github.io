@@ -40,6 +40,13 @@ export function lectura(yo, j) {
   return { j, hoy, rel, rama, niv, frase, punt, dia: [rel, S.mod(Math.floor(j / 10) + sem, 6)], ramaT: [rama, h(sem, j, 3) % 3], haz: paso(30, h(sem, 4), j), evita: paso(30, h(sem, 5), j) };
 }
 
+// El año: su pilar frente al mío, y los meses que más y menos me favorecen.
+export function anual(yo, y) {
+  const a = S.pilares({ y, m: 6, d: 15 }).a, con = p => { const r = S.relacion(yo.d % 10, p % 10); return BASE.amor[r] + BASE.trabajo[r] + BASE.animo[r] + 2 * RAMA[S.ramas(yo.d % 12, p % 12)]; };
+  const meses = Array.from({ length: 12 }, (_, i) => ({ i, n: con(S.pilares({ y, m: i + 1, d: 15 }).m) })), orden = [...meses].sort((p, q) => q.n - p.n || p.i - q.i);
+  return { y, a, rel: S.relacion(yo.d % 10, a % 10), rama: S.ramas(yo.d % 12, a % 12), buenos: orden.slice(0, 3).map(m => m.i).sort((p, q) => p - q), calma: orden.at(-1).i };
+}
+
 // Compatibilidad. Solo usa el pilar del día y el del año, que es lo único que viaja en el enlace.
 export function compat(a, b) {
   const v = S.vinculo(a.d % 10, b.d % 10), r = S.ramas(a.d % 12, b.d % 12), ra = S.ramas(a.a % 12, b.a % 12);
@@ -47,6 +54,11 @@ export function compat(a, b) {
   const n = 58 + [6, 9, 1, 1, 9, 17][v] + [5, 14, 11, -9, -4, 2][r] + [2, 5, 4, -4, -2, 0][ra] + h(x, y) % 5;
   const punt = lim(n, 40, 98);
   return { punt, v, r, banda: punt < 60 ? 0 : punt < 76 ? 1 : 2 };
+}
+// "¿Quién de los dos?": tres cosas y a quién le toca cada una. Sale igual en los dos teléfonos.
+export function quien(a, b, vuelta, n) {
+  const ca = a.d * 60 + a.a, cb = b.d * 60 + b.a, [x, y] = ca < cb ? [ca, cb] : [cb, ca], sem = h(x, y), v = S.mod(vuelta, n / 3);
+  return [0, 1, 2].map(i => ({ i: S.mod((v * 3 + i) * 5 + sem, n), yo: (h(sem, v) + i + (i === 2 && h(sem, v, 7) % 2)) % 2 === 0 === ca <= cb }));
 }
 // Cómo está hoy la onda con alguien: la base más el animal del día sobre los dos.
 export function hoyCon(a, b, j) {

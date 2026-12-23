@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
-      - run: node tests/calendario.mjs && node tests/contenido.mjs
+      - run: node tests/calendario.mjs && node tests/suenos.mjs && node tests/contenido.mjs
       - run: npm ci
       - run: android-extra/preparar.sh
         env: { ANUNCIOS: "${{ matrix.anuncios }}" }

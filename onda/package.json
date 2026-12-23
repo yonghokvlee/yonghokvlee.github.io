@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/calendario.mjs && node tests/contenido.mjs && node tests/sim.mjs"
+    "test": "node tests/calendario.mjs && node tests/suenos.mjs && node tests/contenido.mjs && node tests/sim.mjs"
   },
   "dependencies": {
     "@capacitor/android": "9.2.1",

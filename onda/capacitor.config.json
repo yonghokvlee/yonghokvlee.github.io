@@ -3,5 +3,5 @@
   "appName": "Qué Onda Hoy",
   "webDir": "dist",
   "android": { "allowMixedContent": false },
-  "plugins": { "LocalNotifications": { "iconColor": "#D6322B" } }
+  "plugins": { "LocalNotifications": { "iconColor": "#A61E2B", "smallIcon": "ic_aviso" } }
 }

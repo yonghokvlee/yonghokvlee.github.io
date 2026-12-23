@@ -17,7 +17,25 @@ fi
 npx cap add android
 R=android/app/src/main/res
 for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do cp android-extra/res/ic-$d.png $R/mipmap-$d/ic_launcher.png; cp android-extra/res/ic-$d.png $R/mipmap-$d/ic_launcher_round.png; cp android-extra/res/fg-$d.png $R/mipmap-$d/ic_launcher_foreground.png; done
-sed -i 's/#FFFFFF/#D6322B/I' $R/values/ic_launcher_background.xml
+sed -i 's/#FFFFFF/#1C2A5E/I' $R/values/ic_launcher_background.xml
+# Pantalla de arranque y avisos propios, en lugar del logo de Capacitor.
+rm -f $R/drawable*/splash.png; cp android-extra/widget/splash.xml $R/drawable/
+for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p $R/drawable-$d; cp android-extra/res/av-$d.png $R/drawable-$d/ic_aviso.png; done
+python3 - "$R/values/styles.xml" <<'PY'
+import sys
+p = sys.argv[1]; s = open(p).read(); a = '<item name="android:background">@drawable/splash</item>'
+assert a in s
+s = s.replace(a, a + """
+        <item name="windowSplashScreenBackground">#1C2A5E</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>""")
+open(p, "w").write(s)
+PY
+# Widget de la pantalla de inicio.
+cp android-extra/java/*.java android/app/src/main/java/com/yonghokvlee/onda/
+mkdir -p $R/layout $R/xml; cp android-extra/widget/widget_hoy.xml $R/layout/; cp android-extra/widget/widget_info.xml $R/xml/
+sed -i 's#</application>#    <receiver android:name=".HoyWidget" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/></receiver>\n    </application>#' android/app/src/main/AndroidManifest.xml
+grep -q HoyWidget android/app/src/main/AndroidManifest.xml
 if [ "${ANUNCIOS:-0}" = 1 ]; then
   ADMOB_APP_ID="${ADMOB_APP_ID:-ca-app-pub-3940256099942544~3347511713}"
   sed -i "s#</application>#    <meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$ADMOB_APP_ID\"/>\n    </application>#" android/app/src/main/AndroidManifest.xml

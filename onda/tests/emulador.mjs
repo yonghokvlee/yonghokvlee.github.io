@@ -13,7 +13,7 @@ if (process.argv[2] !== "anuncio") {
   await minuto(); ok(await ev("JSON.parse(localStorage['onda.v1']).racha.n") === 1, "racha empieza"); await tap("cerrar");
   await tap("tab:yo"); await tap("avisar"); await wait(1500);
   const n = await ev("capacitorExports.registerPlugin('LocalNotifications').getPending().then(r=>r.notifications.map(n=>n.title+' / '+n.body))"); ok(n.length >= 13, "avisos programados: " + n.length + " · " + n[0]);
-  await tap("tab:hoy"); await wait(500);
+  ok(await ev("capacitorExports.registerPlugin('Onda').fijar().then(r=>typeof r.ok)") === "boolean", "pide poner el widget"); await wait(1500);
 } else {
   // El primer día no hay anuncios; se simula que la persona empezó hace dos días.
   await ev("(()=>{const D=JSON.parse(localStorage['onda.v1']);D.primero-=2;localStorage['onda.v1']=JSON.stringify(D);location.reload()})()"); await wait(3000);
