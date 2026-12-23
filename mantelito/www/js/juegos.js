@@ -13,20 +13,18 @@ export const MONEDAS = {
 };
 export function azar(semilla) { let a = semilla >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 export const baraja = (l, r) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const RONDAS = { refran: 6, pasos: 3, mandado: 3, alacena: 3, cambio: 4, vuelto: 4, cartas: 2 };
+const RONDAS = { refran: 6, pasos: 3, mandado: 3, alacena: 3, cambio: 4, vuelto: 4, cartas: 3 };
 
-// Escalera de cartas: se levanta la que va antes o después de la del montón. La baraja da la vuelta: K, A, 2.
-export const seguidas = (a, b) => { const d = Math.abs(a % 13 - b % 13); return d === 1 || d === 12; };
-export const sirven = q => q.cols.map((c, i) => c.length && seguidas(c.at(-1), q.pila.at(-1)) ? i : -1).filter(i => i >= 0);
-export const trabado = q => !q.hecho && !q.mazo.length && !sirven(q).length;
-function saleAlguna(q, r) { // solo se reparten manos que se pueden terminar
-  for (let v = 0; v < 60; v++) { const cols = q.cols.map(c => [...c]), mazo = [...q.mazo]; let p = q.pila.at(-1); for (;;) { const s = cols.map((c, i) => c.length && seguidas(c.at(-1), p) ? i : -1).filter(i => i >= 0); if (s.length) p = cols[s[Math.floor(r() * s.length)]].pop(); else if (mazo.length) p = mazo.pop(); else break; } if (cols.every(c => !c.length)) return true; }
-  return false;
-}
+// Parejas de cartas: se levantan dos cartas destapadas con el mismo número. Cada número está solo dos veces, así que ninguna jugada estropea la mesa.
+const numero = c => c % 13;
+export const sirven = q => { const libres = q.cols.map(c => c.length ? numero(c.at(-1)) : -1); return libres.map((x, i) => x >= 0 && libres.some((y, k) => k !== i && y === x) ? i : -1).filter(i => i >= 0); };
+export const pareja = (q, i) => sirven(q).find(k => k !== i && numero(q.cols[k].at(-1)) === numero(q.cols[i].at(-1)));
 function reparte(n, r) {
-  const alto = n < 3 ? 3 : n < 6 ? 4 : 5, monton = 17 - n; let q;
-  for (let v = 0; v < 80; v++) { const b = baraja([...Array(52).keys()], r); q = { cols: Array.from({ length: 5 }, (_, i) => b.slice(i * alto, i * alto + alto)), mazo: b.slice(5 * alto, 5 * alto + monton), pila: [b[51]], hist: [], hecho: false }; if (saleAlguna(q, r)) break; }
-  return q;
+  const columnas = n < 6 ? 4 : 5, alto = n < 3 ? 3 : 4, pares = columnas * alto / 2; let q;
+  for (; ;) { // se reparte otra vez hasta que la mesa se pueda limpiar
+    const b = baraja(baraja([...Array(10).keys()], r).slice(0, pares).flatMap(x => baraja([0, 1, 2, 3], r).slice(0, 2).map(p => p * 13 + x)), r); q = { cols: Array.from({ length: columnas }, (_, i) => b.slice(i * alto, i * alto + alto)), toma: null, hecho: false };
+    const m = { cols: q.cols.map(c => [...c]) }; for (let v; (v = sirven(m)).length;) { const k = pareja(m, v[0]); m.cols[v[0]].pop(); m.cols[k].pop(); } if (m.cols.every(c => !c.length)) return q;
+  }
 }
 
 // «El que busca… alcanza» también se entiende: no se mezclan dichos que empiezan igual.
@@ -96,11 +94,9 @@ export function toca(e, que) {
     if (q.mal.includes(que)) return 'nada'; if (que === q.nuevo) { q.hecho = true; return 'bien'; } q.mal.push(que); return mal();
   }
   if (e.j === 'cartas') {
-    if (que === 'quitar') { if (!q.hist.length) return 'nada'; const h = q.hist.pop(), c = q.pila.pop(); (h < 0 ? q.mazo : q.cols[h]).push(c); return 'fase'; }
-    if (que === 'baraja') { if (!trabado(q)) return 'nada'; const l = q.pila.splice(0, q.pila.length - 1); q.mazo = baraja(l, azar(l.reduce((a, c) => a * 31 + c | 0, e.fallos))); q.hist = []; e.fallos++; return 'fase'; }
-    if (que === 'fase') { if (!q.mazo.length) return 'nada'; q.pila.push(q.mazo.pop()); q.hist.push(-1); return 'fase'; }
-    if (!q.cols[que]?.length) return 'nada'; if (!sirven(q).includes(que)) return 'mal'; // probar no cuesta nada
-    q.pila.push(q.cols[que].pop()); q.hist.push(que); if (q.cols.every(c => !c.length)) q.hecho = true; return 'bien';
+    if (!q.cols[que]?.length) return 'nada'; if (q.toma === que) { q.toma = null; return 'fase'; }
+    if (q.toma == null) { if (!sirven(q).includes(que)) return 'mal'; q.toma = que; return 'fase'; } // la pareja está tapada: probar no cuesta nada
+    if (pareja(q, q.toma) !== que) return mal(); q.cols[que].pop(); q.cols[q.toma].pop(); q.toma = null; if (q.cols.every(c => !c.length)) q.hecho = true; return 'bien';
   }
   if (que === 'quitar') { if (!q.puso.length) return 'nada'; q.puso.pop(); return 'fase'; }
   if (suma(q) > q.total) return 'nada';

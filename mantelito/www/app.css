@@ -89,10 +89,10 @@ blockquote.falla em{color:#8E2A14;text-decoration:line-through;text-decoration-t
 .billete{width:calc(50% - 5px);height:clamp(50px,10vh,86px);border-radius:3px;box-shadow:inset 0 0 0 6px rgba(255,255,255,.28)}
 .t0{background:#C9992F}.t1.billete{background:#6A4A86}.t2{background:#A5333C}.t3{background:#2C6296}.t4{background:#B55A17}
 
-.mesaCartas{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;min-height:34vh;align-items:start}.mesaCartas .naipe+.naipe{margin-top:-7.8vh}
-.naipe{display:block;position:relative;text-align:left;overflow:hidden;width:100%;height:13vh;padding:4px 5px;border-radius:8px;background:#fff;border:2px solid var(--tinta);color:var(--tinta);line-height:1}.naipe b{font-size:1.55rem;letter-spacing:-.06em}.naipe svg{position:absolute;right:3px;top:7px;width:min(.85rem,3.5vw);height:1rem;fill:currentColor}.mesaCartas b{font-size:min(1.8rem,7.4vw,4.5vh)}.rojo{color:#B23A1E}
-.naipe.sirve{background:#D9ECE0}
-.monton{display:flex;justify-content:center;gap:18px;margin-top:auto}.monton .naipe{width:12.5vh;height:15.5vh}.tope b{font-size:6.6vh}.tope svg{width:4.6vh;height:4.6vh;top:auto;right:7px;bottom:7px}
+.mesaCartas{display:grid;gap:8px;align-items:start;margin:auto 0}.k4{grid-template-columns:repeat(4,1fr)}.k5{grid-template-columns:repeat(5,1fr)}
+.naipe{display:block;position:relative;text-align:left;overflow:hidden;width:100%;height:21vh;padding:4px 6px;border-radius:10px;background:#fff;border:2px solid var(--tinta);color:var(--tinta);line-height:1}.mesaCartas .naipe+.naipe{margin-top:-13vh}
+.naipe b{font-size:min(6vh,10.5vw,3rem);letter-spacing:-.06em}.k5 .naipe b{font-size:min(6vh,8.6vw,2.7rem)}.naipe svg{position:absolute;right:6px;bottom:8px;width:min(4.6vh,8vw);height:min(4.6vh,8vw);fill:currentColor}.rojo{color:#B23A1E}
+.naipe.sirve{background:#D9ECE0;border-color:var(--verde)}.naipe.tomada{background:var(--verde);border-color:var(--verde);color:#fff}.premio{flex:1;display:grid;place-items:center;background:var(--tela);margin:0 -16px -16px}
 .mesaCartas button{display:flex;align-items:flex-start}
 .dorso{background:var(--tela);text-align:center;box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 7px var(--verde)}.naipe.vacia{border-style:dashed;background:none;opacity:.4}
 
@@ -103,6 +103,10 @@ blockquote.falla em{color:#8E2A14;text-decoration:line-through;text-decoration-t
 .filas i{display:flex;gap:1px}.filas svg{width:17px;height:17px}.filas ellipse{fill:var(--linea)}.filas circle{fill:#fff}.filas .si ellipse{fill:#D2452A}.filas .si circle{fill:#F0B02B}
 .galeria{display:grid;gap:26px;padding:20px 18px}.galeria figure{margin:0}.galeria figcaption{padding-top:8px;font-weight:700}
 .ajustes{padding:18px;display:grid;gap:22px}fieldset{border:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:8px}legend{font-weight:700;padding:0 0 8px}
+/* bienvenida */
+.hojas{display:flex;justify-content:center;gap:10px}.hojas svg{width:26px;height:26px}.hojas ellipse{fill:#F1DAD2}.hojas circle{fill:#fff}.hojas .si ellipse{fill:#D2452A}.hojas .si circle{fill:#F0B02B}.intro .abajo h1{margin-bottom:-4px}
+.probadita{width:min(86%,400px);display:grid;gap:min(18px,2.4vh)}.probadita p{font:800 1.5rem/1.15 Alegreya,Gowun,serif;background:#fff;padding:14px 16px;border-left:8px solid var(--rojo)}.par{display:flex;gap:12px;justify-content:center}.probadita .naipe{width:22%;height:14vh}.probadita .mesa{background:#fff}.como .probadita{background:var(--tela);width:100%;max-width:420px;padding:min(24px,3vh) 20px;border-radius:12px;text-align:left}.probadita .cuenta{display:block;text-align:center;border:0;font:700 1.8rem/1.2 Atk,PlexKR,sans-serif;max-width:none;white-space:nowrap}@media(max-height:620px){.intro .probadita .mesa{display:none}}
+.como{gap:18px}.como p{font-size:1.25rem;max-width:22em;text-wrap:balance}
 .privacidad{padding:18px}.privacidad h2{font-size:1.1rem;padding-top:20px}
 .tres{grid-template-columns:repeat(3,1fr)}
 fieldset button{min-height:60px;border:2px solid var(--linea);border-radius:5px;padding:4px 6px}fieldset [aria-pressed=true]{background:var(--tinta);color:#fff;border-color:var(--tinta);font-weight:700}

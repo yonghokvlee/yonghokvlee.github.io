@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { JUEGOS, NIVEL_MAX, MONEDAS, nuevoJuego, actual, toca, avanza, ajusta, suma, azar, tresDeHoy, sirven, trabado } from '../www/js/juegos.js';
+import { JUEGOS, NIVEL_MAX, MONEDAS, nuevoJuego, actual, toca, avanza, ajusta, suma, azar, tresDeHoy, sirven, pareja } from '../www/js/juegos.js';
 import { REFRANES } from '../www/js/refranes.js'; import { PASOS } from '../www/js/pasos.js'; import { NOVELA, ESTAMPAS } from '../www/js/novela.js'; import { PRIVACIDAD } from '../www/js/privacidad.js'; import { TEXTOS } from '../www/js/textos.js'; import { DIBUJOS } from '../www/js/objetos.js'; import { DIBUJOS as BORDADOS, LUGARES } from '../www/js/cuadra.js';
 const L = ['es', 'en', 'ko'];
 test('todo juego se puede terminar, a cualquier nivel, guardando tras cada toque', () => {
@@ -9,7 +9,7 @@ test('todo juego se puede terminar, a cualquier nivel, guardando tras cada toque
     while (!fin) {
       e = JSON.parse(JSON.stringify(e)); const q = actual(e); assert.ok(t++ < 5000, j);
       if (q.hecho) { fin = avanza(e); continue; }
-      if (j === 'cartas') { const s = sirven(q); toca(e, s.length ? s[Math.floor(r() * s.length)] : trabado(q) ? 'baraja' : 'fase'); if (r() < .05) toca(e, 'quitar'); assert.equal(new Set([...q.cols.flat(), ...q.mazo, ...q.pila]).size, q.cols.flat().length + q.mazo.length + q.pila.length); continue; }
+      if (j === 'cartas') { const v = sirven(q), i = v[Math.floor(r() * v.length)]; assert.ok(v.length, 'mesa sin salida'); if (r() < .1) { toca(e, i); toca(e, q.cols.findIndex((c, k) => c.length && k !== i && k !== pareja(q, i))); if (q.toma != null) toca(e, q.toma); continue; } const k = pareja(q, i); toca(e, i); toca(e, k); continue; }
       if (r() < .15 && j !== 'vuelto') toca(e, 'fase' in q && r() < .2 && j !== 'alacena' ? 'fase' : [q.op, q.puesto, q.puertas?.map((_, k) => k), q.despues].find(Boolean)[0]);
       else if (q.fase === 'mira') toca(e, 'fase');
       else if (j === 'refran') toca(e, q.i); else if (j === 'pasos') toca(e, q.orden[q.van]); else if (j === 'mandado') toca(e, q.lista.find(k => !q.tiene.includes(k)));

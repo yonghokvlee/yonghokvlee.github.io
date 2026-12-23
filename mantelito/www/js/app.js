@@ -6,16 +6,16 @@ import { NOVELA, ESTAMPAS } from './novela.js';
 import { dibujo } from './objetos.js';
 import { LUGARES, TELAS } from './cuadra.js';
 import { mantel, muestra, tela, listas, espera, prepara, ANCHO, ALTO, POR_MANTEL, ORILLA } from './bordado.js';
-import { JUEGOS, MONEDAS, nuevoJuego, actual, toca, avanza, ajusta, suma, tresDeHoy, gancho, sirven, trabado } from './juegos.js';
+import { JUEGOS, MONEDAS, nuevoJuego, actual, toca, avanza, ajusta, suma, tresDeHoy, gancho, sirven, pareja } from './juegos.js';
 import { PRIVACIDAD, CORREO, FECHA } from './privacidad.js';
 import * as tel from './telefono.js';
 
 const CLAVE = 'mantelito', app = document.getElementById('app');
 const lengua = () => { const l = (navigator.language || 'es').slice(0, 2); return TEXTOS[l] ? l : 'es'; };
 const plata = () => { const l = navigator.language || ''; return l.startsWith('ko') ? 'KRW' : l === 'es-MX' ? 'MXN' : l.startsWith('en') ? 'USD' : 'GTQ'; };
-const inicial = () => ({ v: 2, idioma: lengua(), moneda: plata(), letra: 1, nivel: {}, recientes: {}, manteles: [{ tela: 0, puestos: [], orilla: 0 }], hecho: null, dias: 0, extras: 0, sesion: null, aviso: null, preguntado: false, sonido: true, capitulo: 0, corazonada: null });
+const inicial = () => ({ v: 2, idioma: lengua(), moneda: plata(), letra: 1, nivel: {}, recientes: {}, manteles: [{ tela: 0, puestos: [], orilla: 0 }], hecho: null, dias: 0, extras: 0, sesion: null, aviso: null, preguntado: false, sonido: true, capitulo: 0, corazonada: null, conocido: false, vistos: {} });
 let recien = null; // lo último que se tocó, para animar solo eso
-let S, pantalla = 'inicio', dicho = '', listoDesde = 0;
+let S, pantalla = 'inicio', hoja = 0, dicho = '', listoDesde = 0;
 
 const X = () => TEXTOS[S.idioma];
 const cose = () => S.manteles[S.manteles.length - 1];
@@ -60,7 +60,23 @@ function gana(hecho, media) {
   return `<h1>${esc(hecho ? X().hechoHoy : bordados() ? X().van(bordados()) : X().hoyTres)}</h1>${bordados() ? `<p class="lead">${esc(hecho ? (cose().orilla < ORILLA ? X().orillaMas : X().manana) : X().hoyTres)}</p>` : ''}`;
 }
 
+// Bienvenida: tres hojas, solo la primera vez. En la segunda se ven los juegos; en la tercera, la aguja.
+const EMPEZADO = ['casaCielo', 'gato', 'sol', 'naranjo', 'tienda', 'senora', 'geranio', 'volcan'];
+const TROZO = { // un vistazo de cada juego: sale en la presentación y antes de jugarlo por primera vez
+  refran: () => `<p>${esc(REFRANES[S.idioma][gancho(S.idioma)][0])}…</p>`,
+  pasos: () => '<p class="cuenta">1, 2, 3…</p>',
+  cartas: () => `<div class="par">${naipe(6)}${naipe(45)}</div>`,
+  vuelto: () => `<p class="cuenta">${MONEDAS[S.moneda].pone(MONEDAS[S.moneda].piezas[2])} + ${MONEDAS[S.moneda].pone(MONEDAS[S.moneda].piezas[1])}</p>`,
+  mandado: () => `<div class="mesa c3">${['pan', 'cafe', 'aguacate'].map(quieta).join('')}</div>`,
+};
+TROZO.alacena = TROZO.cambio = TROZO.mandado;
+const probadita = (...j) => `<div class="probadita" aria-hidden="true">${j.map(x => TROZO[x]()).join('')}</div>`;
 const P = {
+  intro() {
+    const [t, d] = X().intro[hoja], fin = hoja === 2;
+    return `<main class="inicio intro"><div class="pano"><nav>${hoja ? '<span></span>' : `<span>${Object.entries(IDIOMAS).map(([k, n]) => `<button lang="${k}" data-a="idioma" data-v="${k}" aria-pressed="${k === S.idioma}">${n}</button>`).join('')}</span>`}<button data-a="saltar">${X().saltar}</button></nav>${hoja === 1 ? probadita('refran', 'cartas', 'mandado') : '<canvas id="mantel" aria-hidden="true"></canvas>'}</div>
+    <section class="abajo"><h1>${esc(t)}</h1><p>${esc(d)}</p><div class="hojas" aria-label="${hoja + 1} / 3">${[0, 1, 2].map(i => florcita(i <= hoja ? 'si' : '')).join('')}</div>${boton(fin ? 'probar' : 'hoja', fin ? X().probar : X().siguiente, 'pri')}</section></main>`;
+  },
   inicio() {
     const s = S.sesion, hecho = S.hecho === hoy(), media = s && s.fase !== 'visto';
     return `<main class="inicio"><div class="pano"><nav><span>${Object.entries(IDIOMAS).map(([k, n]) => `<button lang="${k}" data-a="idioma" data-v="${k}" aria-pressed="${k === S.idioma}">${n}</button>`).join('')}</span><button data-a="ajustes">${X().ajustes}</button></nav><canvas id="mantel" role="img" aria-label="${esc(X().van(bordados()))}"></canvas></div>
@@ -83,6 +99,7 @@ const P = {
       <div class="renglones">${c.op.map((o, i) => `<button data-a="corazonada" data-v="${i}" class="${ya && s.corazonada === i ? 'si' : ''}" aria-pressed="${s.corazonada === i}">${esc(o)}</button>`).join('')}</div></main>
       <footer class="pie ${ya ? '' : 'vacio'}">${ya ? `<p class="lead">${esc(preg ? X().aviso(hora(h)) : X().manana2)}</p>${preg ? boton('avisoSi', X().avisoSi, 'pri', `data-v="${h}"`) + boton('avisoNo', X().avisoNo) : boton('inicio', X().listoHoy, 'pri')}` : ''}</footer>`;
     }
+    if (!S.vistos[s.juego.j]) return `${cabeza(s.tipo === 'extra' ? '' : X().juegoDe(s.k + 1, s.juegos.length))}<main class="medio como">${probadita(s.juego.j)}<h1>${esc(X().juegos[s.juego.j])}</h1><p>${esc(X().como[s.juego.j])}</p></main><footer class="pie">${boton('entendido', X().entendido, 'pri')}</footer>`;
     const e = s.juego, q = actual(e), v = V[e.j](e, q), t = s.tipo === 'extra' ? X().juegos[e.j] : X().juegoDe(s.k + 1, s.juegos.length);
     return `${cabeza(t, true, cruces(e.i + (q.hecho ? 1 : 0), e.rondas.length, q.hecho))}<main class="juego ${e.j}">${v.p ? `<h1>${esc(v.p)}</h1>` : ''}${e.j === 'refran' ? '' : `<p class="dicho" aria-live="assertive">${esc(q.hecho ? '' : dicho)}</p>`}${v.h}</main>
     <footer class="pie ${q.hecho ? 'ok' : ''}">${q.hecho ? `<strong>${X().bien[(e.i + S.dias) % 5]}</strong>${boton('ronda', X().siguiente, 'pri')}` : v.pie || ''}</footer>`;
@@ -93,7 +110,7 @@ const P = {
   ajustes() {
     const grupo = (t, a, ops, val) => `<fieldset class="${ops.length === 3 ? 'tres' : ''}"><legend>${t}</legend>${ops.map(([k, n]) => `<button data-a="${a}" data-v="${k}" aria-pressed="${String(k) === String(val)}">${esc(n)}</button>`).join('')}</fieldset>`;
     return `${cabeza(X().ajustes)}<main class="ajustes">${grupo(X().idioma, 'idioma', Object.entries(IDIOMAS), S.idioma)}${grupo(X().letra, 'letra', [[1, X().grande], [1.18, X().masGrande]], S.letra)}${grupo(X().sonido, 'sonido', [[true, X().si], [false, X().no]], S.sonido)}${grupo(X().dinero, 'moneda', Object.entries(MONEDAS).map(([k, m]) => [k, m.nombre]), S.moneda)}
-    ${tel.nativo ? grupo(X().recordar, 'aviso', [['', X().no], ...[9, 12, 15, 18].map(h => [h, hora(h)])], S.aviso ?? '') : ''}${boton('manteles', X().guardados)}<p class="nota">${X().privacidad}</p>${boton('privacidad', PRIVACIDAD[S.idioma].titulo)}<p class="nota">${X().letras}: Atkinson Hyperlegible, Alegreya, Gowun Batang, IBM Plex Sans KR (SIL OFL 1.1).</p></main>`;
+    ${tel.nativo ? grupo(X().recordar, 'aviso', [['', X().no], ...[9, 12, 15, 18].map(h => [h, hora(h)])], S.aviso ?? '') : ''}${boton('manteles', X().guardados)}${boton('bienvenida', X().otraVez)}<p class="nota">${X().privacidad}</p>${boton('privacidad', PRIVACIDAD[S.idioma].titulo)}<p class="nota">${X().letras}: Atkinson Hyperlegible, Alegreya, Gowun Batang, IBM Plex Sans KR (SIL OFL 1.1).</p></main>`;
   },
 };
 
@@ -102,15 +119,13 @@ const ficha = (k, cl = '', a = 'toca') => `<button class="cosa ${cl} ${recien ==
 const hueco = (n, c) => '<div class="cosa"></div>'.repeat((c - n % c) % c);
 const quieta = k => `<div class="cosa">${dibujo(k)}<b>${esc(cosa(k)[0])}</b></div>`;
 const col = n => n <= 4 ? 2 : 3;
-const FIGURA = ['A', 2, 3, 4, 5, 6, 7, 8, 9, 10, 'J', 'Q', 'K'], figura = c => FIGURA[(c + 13) % 13];
 const PALO = ['M12 21C2 13 3 5 8 5q3 0 4 3q1-3 4-3c5 0 6 8-4 16z', 'M12 2l8 10-8 10-8-10z', 'M12 2C16 8 21 10 21 15q-1 5-7 3l2 4H8l2-4q-6 2-7-3C3 10 8 8 12 2z', 'M12 2a4.5 4.5 0 0 1 4 7a4.5 4.5 0 1 1-2.5 8l2 5h-7l2-5A4.5 4.5 0 1 1 8 9a4.5 4.5 0 0 1 4-7z'];
-const naipe = (c, cl = '', a = '') => `<${a ? 'button' : 'div'} class="naipe ${c % 52 < 26 ? 'rojo' : ''} ${cl}" ${a}><b>${figura(c)}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PALO[Math.floor(c / 13)]}"/></svg></${a ? 'button' : 'div'}>`;
+const naipe = (c, cl = '', a = '') => `<${a ? 'button' : 'div'} class="naipe ${c % 52 < 26 ? 'rojo' : ''} ${cl}" ${a}><b>${c % 13 + 1}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PALO[Math.floor(c / 13)]}"/></svg></${a ? 'button' : 'div'}>`;
 const V = {
   cartas(e, q) {
-    const t = X().cartas, u = q.pila.at(-1), s = sirven(q), n = Math.floor(S.nivel.cartas || 1), traba = trabado(q);
-    return { p: q.hecho ? t.fin : traba ? t.trabado : s.length || !q.mazo.length ? t.ayuda(figura(u % 13 + 12), figura(u % 13 + 1)) : t.saque, h: `<div class="mesaCartas">${q.cols.map((c, i) => `<div>${c.map((x, k) => k < c.length - 1 ? naipe(x) : naipe(x, n < 4 && s.includes(i) ? 'sirve' : '', `data-a="toca" data-v="${i}"`)).join('')}</div>`).join('')}</div>
-      <div class="monton">${q.mazo.length ? `<button class="naipe dorso" data-a="toca" data-v="fase" aria-label="${esc(t.mazo(q.mazo.length))}"><b>${q.mazo.length}</b></button>` : '<div class="naipe vacia"></div>'}${naipe(u, 'tope ' + (recien != null && recien !== 'quitar' ? 'recien' : ''))}</div>`,
-      pie: traba ? boton('toca', t.baraja, 'pri', 'data-v="baraja"') : boton('toca', t.quitar, '', `data-v="quitar" ${q.hist.length ? '' : 'aria-disabled="true"'}`) };
+    const t = X().cartas, n = Math.floor(S.nivel.cartas || 1), v = sirven(q), pista = q.hecho ? [] : q.toma != null ? n < 3 ? [pareja(q, q.toma)] : [] : n < 2 && v.length ? [v[0], pareja(q, v[0])] : []; // al principio se señala la pareja
+    if (q.hecho) return { p: t.fin, h: `<div class="premio"><canvas class="muestra" data-k="${LUGARES[(S.extras + S.dias + e.i) % POR_MANTEL].op[1]}" aria-hidden="true"></canvas></div>` };
+    return { p: q.toma != null ? t.sigue(q.cols[q.toma].at(-1) % 13 + 1) : t.ayuda, h: `<div class="mesaCartas k${q.cols.length}">${q.cols.map((c, i) => `<div>${c.map((x, k) => k < c.length - 1 ? naipe(x) : naipe(x, q.toma === i ? 'tomada' : pista.includes(i) ? 'sirve' : '', `data-a="toca" data-v="${i}"`)).join('')}</div>`).join('')}</div>` };
   },
   refran(e, q) {
     const L = REFRANES[e.idioma];
@@ -144,6 +159,7 @@ const V = {
   },
 };
 function respuesta(e, q, que) { // qué decir cuando no era
+  if (e.j === 'cartas') { const t = X().cartas; return q.toma == null ? t.tapada : t.casi(q.cols[q.toma].at(-1) % 13 + 1, q.cols[que].at(-1) % 13 + 1); }
   const t = X()[e.j];
   if (e.j === 'mandado') return t.casi(cosa(que)[0]);
   if (e.j === 'alacena') { const k = q.puertas[que]; if (!k) return t.nada; const c = cosa(k), a = c[3] || c[1]; return t.casi(S.idioma === 'en' ? a[0].toUpperCase() + a.slice(1) : a, c[2]); }
@@ -170,12 +186,12 @@ function borda(c, m, ancho, lista, dura, k = 0) {
   prepara(m.puestos[cual]).then(() => { if (cuadro !== turno || !c.isConnected) return; const t0 = performance.now(), paso = t => { const f = Math.min(1, Math.max(0, (t - t0) / dura)); mantel(c, { ...m, puestos }, ancho, { cual, progreso: f }); cuadro = requestAnimationFrame(f < 1 ? paso : () => borda(c, m, ancho, lista, dura, k + 1)); }; paso(t0); });
 }
 function lienzos(sobra) { // sobra: solo hace falta si cambió el espacio
-  const c = document.getElementById('mantel'), usa = !c ? [] : pantalla === 'inicio' && !bordados() && !S.sesion ? LUGARES.map(q => q.op[0]) : cose().puestos;
+  const c = document.getElementById('mantel'), usa = !c ? [] : pantalla === 'intro' && hoja ? EMPEZADO : pantalla === 'intro' || pantalla === 'inicio' && !bordados() && !S.sesion ? LUGARES.map(q => q.op[0]) : cose().puestos;
   if (sobra === true && c?.caja === c?.parentElement.clientHeight) return; cancelAnimationFrame(cuadro);
   if (!listas(usa)) espera(usa).then(() => c === document.getElementById('mantel') && lienzos()); // primero se ven el texto y el botón
   else if (c) {
-    const caja = c.parentElement; c.caja = caja.clientHeight; const e = getComputedStyle(caja), ancho = Math.floor(Math.min(caja.clientWidth, (caja.clientHeight - parseFloat(e.paddingTop) - parseFloat(e.paddingBottom)) * ANCHO / ALTO, 560)), vitrina = pantalla === 'inicio' && !bordados() && !S.sesion, m = cose(), a = c.dataset.anima;
-    if (vitrina) {  const v = { tela: 0, puestos: LUGARES.map(q => q.op[0]), orilla: ORILLA }; mueve.matches ? mantel(c, v, ancho) : borda(c, v, ancho, VITRINA, 2400); }
+    const caja = c.parentElement; c.caja = caja.clientHeight; const e = getComputedStyle(caja), ancho = Math.floor(Math.min(caja.clientWidth, (caja.clientHeight - parseFloat(e.paddingTop) - parseFloat(e.paddingBottom)) * ANCHO / ALTO, 560)), vitrina = pantalla === 'intro' || pantalla === 'inicio' && !bordados() && !S.sesion, m = cose(), a = c.dataset.anima;
+    if (vitrina) { const medio = pantalla === 'intro' && hoja, v = { tela: 0, puestos: medio ? EMPEZADO : LUGARES.map(q => q.op[0]), orilla: medio ? 4 : ORILLA }; mueve.matches ? mantel(c, v, ancho) : borda(c, v, ancho, medio ? [5, 1] : VITRINA, 2400); }
     else if (!a || mueve.matches) mantel(c, m, ancho, { siguiente: pantalla === 'inicio' && S.hecho !== hoy() });
     else if (a === 'dibujo') borda(c, m, ancho, [m.puestos.length - 1], 3000);
     else { const t0 = performance.now(), paso = t => { const f = Math.min(1, Math.max(0, (t - t0) / 900)); mantel(c, m, ancho, { progOrilla: f }); if (f < 1) cuadro = requestAnimationFrame(paso); else delete c.dataset.anima; }; paso(t0); }
@@ -188,6 +204,8 @@ const programa = () => tel.avisar(S.aviso, X().avisoTitulo, X().avisoCuerpo, S.h
 
 const A = {
   inicio() { if (pantalla === 'privacidad') return ve('ajustes'); if (S.sesion?.fase === 'orilla' || S.sesion?.fase === 'novela' && S.sesion.corazonada != null) S.sesion = null; ve('inicio'); },
+  hoja() { hoja++; ve('intro'); }, saltar() { S.conocido = true; ve('inicio'); }, probar() { S.conocido = true; if (S.dias || S.sesion) return ve('inicio'); A.empezar(); }, bienvenida() { hoja = 0; ve('intro'); },
+  entendido() { S.vistos[S.sesion.juego.j] = 1; ve('juego'); },
   empezar() { abre('hoy', tresDeHoy(S.dias)); ve('juego'); }, seguir() { ve('juego'); }, otra() { otroExtra(); ve('juego'); },
   lista() { ve('lista'); }, uno(v) { abre('extra', [v]); ve('juego'); }, ajustes() { ve('ajustes'); }, privacidad() { ve('privacidad'); }, manteles() { ve('manteles'); },
   proximo() { S.sesion.k++; pon(); ve('juego'); },
@@ -220,14 +238,14 @@ app.addEventListener('click', ev => {
   const b = ev.target.closest('[data-a]'); if (!b || b.getAttribute('aria-disabled') || performance.now() < listoDesde) return;
   if (b.dataset.a !== 'oir') tel.callar(); A[b.dataset.a](b.dataset.v); guarda();
 });
-tel.atras(() => pantalla === 'inicio' ? tel.cerrar() : /manteles|privacidad/.test(pantalla) ? ve('ajustes') : (A.inicio(), guarda()));
-let ancho = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - ancho) > 8 || pantalla === 'inicio') { ancho = innerWidth; if (S) lienzos(); } });
+tel.atras(() => pantalla === 'intro' && hoja ? (hoja--, ve('intro')) : pantalla === 'inicio' ? tel.cerrar() : /manteles|privacidad/.test(pantalla) ? ve('ajustes') : (A.inicio(), guarda()));
+let ancho = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - ancho) > 8 || /inicio|intro/.test(pantalla)) { ancho = innerWidth; if (S) lienzos(); } });
 document.addEventListener('visibilitychange', () => { if (!S) return; if (document.hidden) { tel.callar(); guarda(); } else if (pantalla === 'inicio') pinta(); });
 
 const valida = s => s && s.v === 2 && Array.isArray(s.manteles) && s.manteles.length && TEXTOS[s.idioma] && MONEDAS[s.moneda] && (!s.sesion || JUEGOS.includes(s.sesion.juegos?.[s.sesion.k]));
 (async () => {
   let s = null; try { s = JSON.parse(localStorage[CLAVE] || 'null'); } catch { } if (!valida(s)) s = await tel.leer();
-  S = valida(s) ? { ...inicial(), ...s } : inicial(); if (S.sesion?.fase === 'orilla') S.sesion = null;
-  pinta(); document.fonts?.ready.then(() => pantalla === 'inicio' && lienzos(true)); programa();
+  S = valida(s) ? { ...inicial(), ...s } : inicial(); if (S.sesion?.fase === 'orilla') S.sesion = null; if (S.sesion?.juego?.j === 'cartas' && !('toma' in S.sesion.juego.rondas[0])) pon(); if (!S.conocido && !S.dias && !S.sesion) pantalla = 'intro';
+  pinta(); document.fonts?.ready.then(() => /inicio|intro/.test(pantalla) && lienzos(true)); programa();
   if (!tel.nativo && 'serviceWorker' in navigator && location.protocol === 'https:' && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => { });
 })();

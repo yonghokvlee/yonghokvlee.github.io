@@ -1,6 +1,6 @@
 // Juega en la app de verdad, con el reloj simulado, toques imprecisos y memoria limitada. Uso: node tests/pantalla.mjs [días] [semilla]
 import { chromium } from 'playwright'; import http from 'http'; import fs from 'fs'; import path from 'path';
-import { PERSONAS as TODAS } from '../scripts/personas.mjs'; import { azar, actual, suma, MONEDAS, sirven, trabado } from '../www/js/juegos.js';
+import { PERSONAS as TODAS } from '../scripts/personas.mjs'; import { azar, actual, suma, MONEDAS, sirven, pareja } from '../www/js/juegos.js';
 const PERSONAS = TODAS.slice(0, +(process.env.CUANTAS || TODAS.length)); // CUANTAS=6 para probar muchos días con pocas
 const DIAS = +(process.argv[2] || 3), SEM = +(process.argv[3] || 1), W = new URL('../www/', import.meta.url).pathname;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webmanifest': 'application/json', '.png': 'image/png' };
@@ -14,6 +14,8 @@ async function vive(p, n) {
   pg.on('pageerror', e => R.errores.push(e.message)); pg.on('console', m => m.type() === 'error' && R.errores.push(m.text()));
   await pg.clock.install({ time: new Date('2027-01-04T15:00:00') }); await pg.goto(URLB); await pg.waitForSelector('.btn');
   const S = () => pg.evaluate(() => JSON.parse(localStorage.mantelito)), pasa = ms => pg.clock.runFor(Math.round(ms));
+  const lee = () => pg.evaluate(() => (document.querySelector('.abajo,main')?.innerText || '').split(/\s+/).length).then(n => pasa(n / p.lee * 6e4));
+  if (p.letra <= 1 && n % 4) for (const b of ['hoja', 'hoja', 'probar']) { await revisa(); await lee(); await toque(`[data-a=${b}]`); } else await toque('[data-a=saltar]');
   if (p.letra > 1) await toque('[data-a=ajustes]').then(() => toque(`[data-a=letra][data-v="${p.letra}"]`)).then(() => toque('[data-a=inicio]'));
   if (p.moneda !== { es: 'GTQ', en: 'USD', ko: 'KRW' }[p.idioma]) { await toque('[data-a=ajustes]'); await toque(`[data-a=moneda][data-v=${p.moneda}]`); await toque('[data-a=inicio]'); }
   async function toque(sel, seg = 1) {
@@ -43,6 +45,7 @@ async function vive(p, n) {
   const recuerda = k => r() < Math.min(.98, (p.memoria + .8) / Math.max(1, k)) * .97;
 
   async function juego() {
+    if (await pg.$('[data-a=entendido]')) { await revisa(); await leer(); await toque('[data-a=entendido]', 1); }
     let s = await S(), tope = 0, seguidos = 0;
     while (s.sesion?.fase === 'juego' && tope++ < 300) {
       const e = s.sesion.juego, q = actual(e), f0 = e.fallos; if (tope === 1) { await leer(); (R.vistos[e.j] ||= []).push(e.rondas.map(z => z.i)); R.juegos.push({ d: s.dias, tipo: s.sesion.tipo, j: e.j, nivel: s.nivel[e.j] || 1, n: e.rondas.length, fallos: 0 }); }
@@ -54,7 +57,7 @@ async function vive(p, n) {
       else if (e.j === 'mandado') { const falta = q.lista.filter(k => !q.tiene.includes(k)), otros = q.puesto.filter(k => !q.lista.includes(k) && !q.mal.includes(k)); if (e.fallos - f0 > 1 || seguidos >= 2 && r() < .6) { await toque('[data-a=fase]', 2); seguidos = 0; } else await toque(`.mesa [data-v="${recuerda(q.lista.length) || !otros.length ? falta[0] : otros[Math.floor(r() * otros.length)]}"]`, 3); }
       else if (e.j === 'alacena') { const k = q.puertas.indexOf(q.pide[q.van]), l = q.puertas.map((_, i) => i).filter(i => !q.vistas.includes(i) && i !== q.mal); await toque(`.puerta[data-v="${recuerda(q.puertas.filter(Boolean).length) && k !== q.mal ? k : l[Math.floor(r() * l.length)]}"]`, 3.5); }
       else if (e.j === 'cambio') { const l = q.despues.filter(k => !q.mal.includes(k)); await toque(`.mesa [data-v="${recuerda(q.antes.length) ? q.nuevo : l[Math.floor(r() * l.length)]}"]`, 4); }
-      else if (e.j === 'cartas') { const v = sirven(q); await toque(trabado(q) ? '[data-v=baraja]' : v.length && (r() < .93 || !q.mazo.length) ? `.mesaCartas [data-v="${v[Math.floor(r() * v.length)]}"]` : '[data-v=fase]', 1.8); }
+      else if (e.j === 'cartas') { const v = sirven(q), k = q.toma != null ? pareja(q, q.toma) : v[Math.floor(r() * v.length)], l = q.cols.map((c, i) => c.length ? i : -1).filter(i => i >= 0); await toque(`.mesaCartas [data-v="${r() < .95 ? k : l[Math.floor(r() * l.length)]}"]`, q.toma != null ? 1.6 : 2.6); }
       else { const falta = q.total - suma(q); if (falta < 0) await toque('[data-a=quitar]', 2); else { const m = MONEDAS[e.moneda].piezas.filter(x => x <= falta), g = m.at(-1); await toque(`.pieza[data-v="${r() < .05 ? MONEDAS[e.moneda].piezas[Math.floor(r() * 5)] : g}"]`, 2.5); } }
       const n = await S(), nf = n.sesion?.juego?.fallos ?? 0; if (nf > f0) { R.mal += nf - f0; seguidos++; R.juegos.at(-1).fallos += nf - f0; const z = n.sesion.juego.rondas[n.sesion.juego.i]; if (e.j === 'refran' || e.j === 'alacena' && !z.puertas[z.mal]) R.sorpresas++; } else seguidos = 0; s = n;
       if (seguidos > p.paciencia) { R.harto = (R.harto || 0) + 1; seguidos = 0; }
@@ -63,7 +66,7 @@ async function vive(p, n) {
   }
   try {
     for (let d = 0; d < DIAS; d++) {
-      const t0 = await pg.evaluate(() => Date.now()); await revisa(); await leer(); await toque('[data-a=empezar],[data-a=seguir]', 1.5);
+      const t0 = await pg.evaluate(() => Date.now()); await revisa(); await leer(); if (await pg.$('.inicio')) await toque('[data-a=empezar],[data-a=seguir]', 1.5);
       if (d === 1) { await pg.reload(); await pg.waitForSelector('.btn'); await toque('[data-a=seguir]'); } // la app se cierra a media partida
       for (let g = 0; g < 3; g++) { await juego(); const f = (await S()).sesion.fase; if (f === 'entre') { await revisa(); await toque('[data-a=proximo]', 2); for (let v = 0; (await S()).sesion.fase === 'entre'; v++) { if (v > 20) throw new Error('siguiente no responde'); await pasa(100); await new Promise(z => setTimeout(z, 50)); } } }
       await revisa(); await toque(`[data-a=borda][data-v="${r() < .5 ? 0 : 1}"]`, 5); await pasa(3000); if ((await S()).sesion.fase !== 'bordando') throw new Error('no bordó'); await revisa();
