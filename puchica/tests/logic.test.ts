@@ -151,7 +151,7 @@ test('B5 racha: sigue, perdona un día y se corta', () => {
 test('B3 calcomanías: ninguna al empezar y todas alcanzables', () => {
   const cero = { partidas: 0, escapes: 0, atrapados: 0, viajes: 0, locas: 0, mejorFrente: 0, cabales: 0, mejor: 0, retos: 0, rachaMax: 0, filas: 0, recordViaje: 0, cargas: 0, redondos: 0, vuelta: 0, puntos: [0, 0, 0] } as never;
   assert.equal(ganadas(cero).length, 0);
-  const tope = { partidas: 1, escapes: 1, atrapados: 3, viajes: 1, locas: 3, mejorFrente: 8, cabales: 50, mejor: 10, retos: 14, rachaMax: 30, filas: 400, recordViaje: 1500, cargas: 20, redondos: 15, vuelta: 66, puntos: [0] } as never;
+  const tope = { partidas: 1, escapes: 1, atrapados: 3, viajes: 1, locas: 3, mejorFrente: 8, cabales: 50, mejor: 10, retos: 14, rachaMax: 30, filas: 400, recordViaje: 2200, cargas: 20, redondos: 15, vuelta: 66, puntos: [0] } as never;
   assert.equal(ganadas(tope).length, CALCOMANIAS.length);
   assert.equal(new Set(CALCOMANIAS.map((c) => c.id)).size, 24);
   assert.equal(proxima(tope), undefined);
@@ -192,7 +192,7 @@ test('B2 La Parrilla: reparto justo, misma carga para todos y guardado sano', ()
   assert.deepEqual(cargaDelDia(semilla(9)), cargaDelDia(semilla(9))); assert.notDeepEqual(cargaDelDia(semilla(9)), cargaDelDia(semilla(10)));
   assert.equal(cargaDelDia(semilla(1)).manos.length, TANDAS_DIA);
   for (const malo of ['', 'null', '{}', '[]', '{"g":[1],"mano":[0,0,0],"pts":0,"filas":0,"combo":0,"tandas":1,"cambios":1}', JSON.stringify({ ...nuevoViaje([0, 0, 99]) }), JSON.stringify({ ...nuevoViaje([0, 0, 0]), pts: -5 })]) assert.equal(leerViaje(malo), null, malo);
-  assert.deepEqual([0, 299, 300, 539, 540, 999].map(estrellasCarga), [1, 1, 2, 2, 3, 3]);
+  assert.deepEqual([0, 369, 370, 739, 740, 999].map(estrellasCarga), [1, 1, 2, 2, 3, 3]);
   assert.equal(parada(0), 0); assert.equal(parada(59), 0); assert.equal(parada(60), 1); assert.equal(parada(1e9), PARADAS.length - 1);
   PARADAS.forEach((p, i) => i && assert.ok(p.pts > PARADAS[i - 1].pts));
 });
@@ -345,4 +345,13 @@ test('K1 el reto abre y cierra con una escena de risa y ninguna vuelve antes de 
   for (const r of tres) { assert.equal(new Set(r).size, POR_DIA); assert.deepEqual(r.map((q) => risa.has(q)), [true, false, false, false, true]); }
   assert.equal(new Set(tres.flat()).size, 21 * POR_DIA);
   assert.ok(risa.size >= 40, String(risa.size));
+});
+
+test('la cadena aguanta dos bultos sin vaciar nada y se corta al tercero', () => {
+  const g = Array<number>(LADO * LADO).fill(0); for (let x = 1; x < LADO; x++) g[x] = 1;
+  const paso = (v: ReturnType<typeof nuevoViaje>, x: number, y: number) => jugar({ ...v, mano: [0, 0, 0] }, 0, x, y, () => null)!.v;
+  let v = paso({ ...nuevoViaje([0, 0, 0]), g }, 0, 0); assert.deepEqual([v.combo, v.sin], [1, 0]);
+  v = paso(paso(v, 0, 3), 2, 5); assert.deepEqual([v.combo, v.sin], [1, 2]);
+  assert.equal(paso(v, 4, 7).combo, 0);
+  const viejo = JSON.parse(JSON.stringify(v)); delete viejo.sin; assert.equal(leerViaje(JSON.stringify(viejo))?.sin, 0, 'un viaje guardado antes de este cambio se tiene que poder seguir');
 });

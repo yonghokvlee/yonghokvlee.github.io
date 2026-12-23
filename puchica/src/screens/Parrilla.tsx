@@ -7,7 +7,7 @@ import { Camioneta } from '../Camioneta';
 import { Chepe } from '../Chepe';
 import type { Cambiar, Datos } from '../guardado';
 import { tr } from '../idioma';
-import { acabado, acomodar, BULTOS, cabe, cambiar as cambiarBultos, ESTRELLAS_CARGA, estrellasCarga, hayLugar, jugar, LADO, leerViaje, MANO, marcaCarga, NOVATO, nuevoViaje, parada, PARADAS, primerViaje, tanda, cargaDelDia, TANDAS_DIA, type Viaje } from '../logic/parrilla';
+import { acabado, acomodar, AGUANTA, BULTOS, cabe, cambiar as cambiarBultos, ESTRELLAS_CARGA, estrellasCarga, hayLugar, jugar, LADO, leerViaje, MANO, marcaCarga, NOVATO, nuevoViaje, parada, PARADAS, primerViaje, tanda, cargaDelDia, TANDAS_DIA, type Viaje } from '../logic/parrilla';
 import { conSemilla, numeroDe, semanaDe } from '../logic/reto';
 import type { Juego } from '../logic/juego';
 import { cargaHecha, retoHecho } from '../logic/hoy';
@@ -121,7 +121,7 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
     setElegido(null); setSombra(null);
     if (!r) return;
     guardar(r.v);
-    sonar(r.filas ? 'cabal' : 'tic', r.v.combo - 1);
+    sonar(r.filas ? 'cabal' : 'bulto', r.v.combo - 1);
     if (parada(r.v.pts) > p) sonar('bocina');
     const seguir = () => { ocupado.current = false; setBrillo(null); if (acabado(r.v) && !r.v.cambios && !puede.current) terminar(r.v); else if (acabado(r.v)) { setPide(!r.v.cambios); sonar('bocina'); } };
     if (!r.filas && !acabado(r.v)) return;
@@ -210,7 +210,7 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
             </View>;
           })}
         </View>}
-        <T testID={v.pts === 0 && v.cambios > 1 ? 'regalos' : 'consejo'} style={{ ...dato, textAlign: 'center', marginTop: 6 }}>{elegido !== null ? tr('Ahora tocá dónde va.') : v.pts === 0 && v.cambios > 1 ? tr('Cambios de bultos para este viaje: {n}', { n: v.cambios }) : v.pts === 0 ? modo === 'libre' && v.g.some(Boolean) ? tr('Llevá el bulto cuadrado al hueco.') : tr('Arrastrá un bulto, o tocalo y tocá dónde va.') : !v.filas && !record ? tr('Fila o columna llena, se vacía y te da puntos.') : v.combo > 1 ? tr('Cadena de {n}: seguí vaciando.', { n: v.combo }) : ' '}</T>
+        <T testID={v.pts === 0 && v.cambios > 1 ? 'regalos' : 'consejo'} style={{ ...dato, textAlign: 'center', marginTop: 6 }}>{elegido !== null ? tr('Ahora tocá dónde va.') : v.combo > 1 ? tr('Cadena x{n}. Bultos para seguirla: {m}', { n: v.combo, m: AGUANTA - v.sin }) : v.pts === 0 && v.cambios > 1 ? tr('Cambios de bultos para este viaje: {n}', { n: v.cambios }) : v.pts === 0 ? modo === 'libre' && v.g.some(Boolean) ? tr('Llevá el bulto cuadrado al hueco.') : tr('Arrastrá un bulto, o tocalo y tocá dónde va.') : !v.filas && !record ? tr('Fila o columna llena, se vacía y te da puntos.') : ' '}</T>
       </View>
     </Pantalla>
     {lleva !== null && v.mano[lleva] >= 0 ? <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, transform: xy.getTranslateTransform() }}><Dibujo p={v.mano[lleva]} lado={lado} /></Animated.View> : null}

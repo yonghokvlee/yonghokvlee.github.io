@@ -103,7 +103,7 @@ async function auditar(nombre, intento = 0) {
 }
 const paso = async (k, f) => { try { await f(); } catch (x) { fallos[k].push(String(x.message ?? x).split('\n')[0]); await p.screenshot({ path: `${dir}/ERROR-${k}.png` }); } };
 const toque = async (x) => { await id(x).click(); };
-const limpio = async () => { await p.evaluate(() => localStorage.clear()); await p.reload(); await toque('atras'); await id('ruta-impostor').waitFor(); };
+const limpio = async () => { await p.evaluate(() => localStorage.clear()); await p.reload(); await toque('subirse'); await toque('atras'); await id('ruta-impostor').waitFor(); };
 // Sale de un resultado pasando por los festejos; devuelve los títulos que salieron.
 const salirDe = async (x, foto) => { await toque(x); const t = []; while (await id('fiesta').count()) { t.push(await id('fiesta-titulo').innerText(), ...await id('fiesta-otro').allInnerTexts()); await p.clock.runFor(500); if (foto) await revisar(foto); await toque('seguir-fiesta'); } return t; };
 const votar = async (i) => { await toque(`voto-${i}`); await toque('acusar'); };
@@ -113,9 +113,12 @@ const entrar = async (r) => { await toque(`ruta-${r}`); await id(r === 'trivia' 
 
 // --- Primera vez: se juega de una vez, sin leer nada antes
 await paso('F1', async () => {
-  await id('pregunta').waitFor(); await p.waitForTimeout(300); await revisar('00-prueba');
+  await id('portada').waitFor(); await p.waitForTimeout(300); await revisar('00-portada');
+  exige('D5', await aLaVista('subirse'), 'el botón de la portada no se ve');
   // Desde la primera pantalla se cambia de idioma sin buscar nada.
-  for (const [cod, hay] of [['ko', /[가-힣]/], ['en', /animal/], ['es', /animal/]]) { await toque(`idioma-${cod}`); await p.waitForTimeout(80); exige('J4', hay.test(await id('pregunta').innerText()) && (await id('explica').count()) === 0, `primera pantalla sin cambiar a ${cod}`); }
+  for (const [cod, hay] of [['ko', /[가-힣]/], ['en', /together/], ['es', /mara/]]) { await toque(`idioma-${cod}`); await p.waitForTimeout(80); exige('J4', hay.test((await id('portada').innerText()).replace('한국어', '')), `primera pantalla sin cambiar a ${cod}`); }
+  await toque('subirse');
+  await id('pregunta').waitFor(); await p.waitForTimeout(300); await revisar('00-prueba');
   exige('D5', (await p.locator('[data-testid^=op-]').count()) === 4, 'la app no abre con algo que tocar');
   for (let i = 0; i < 1; i++) {
     const q = await id('pregunta').innerText(), ok = PREGUNTAS.find((x) => x.q === q).ok;
@@ -483,7 +486,7 @@ for (const [cod, TEXTOS, GLOSAS] of [['en', EN, GLOSAS_EN], ['ko', KO, GLOSAS_KO
   await dejar({ racha: 0, rachaUltimo: -1 }); await inicio(); await toque('reto'); for (let i = 0; i < 5; i++) { await toque('op-1'); await toque('siguiente'); }
   await id('reto-total').waitFor(); await p.clock.runFor(4500); await ver('reto');
   await toque('atras'); await id('avisar').waitFor(); await p.clock.runFor(500); await ver('fiesta'); await toque('avisar'); await p.waitForTimeout(100); await ver('fiesta-aviso'); await toque('seguir-fiesta'); await id('hoy').waitFor(); exige('C4', (await p.locator('body').innerText()).includes(cumplido), 'no guardó el idioma');
-  await p.evaluate((c) => localStorage.setItem('puchica:v1', JSON.stringify({ idioma: c })), cod); await p.reload(); await id('pregunta').waitFor(); await ver('prueba');
+  await p.evaluate((c) => localStorage.setItem('puchica:v1', JSON.stringify({ idioma: c })), cod); await p.reload(); await id('portada').waitFor(); await ver('portada'); await toque('subirse'); await id('pregunta').waitFor(); await ver('prueba');
   await toque('op-0'); await toque('siguiente'); await ver('bienvenida'); await toque('a-solas'); await id('tablero').waitFor(); await ver('primer-viaje'); await toque('atras');
   await toque('ruta-parrilla'); await ver('parrilla-tablero'); await toque('bulto-0'); await ver('parrilla-tocado'); await inicio(); await jugarCarga(); await ver('parrilla-fin'); await inicio(); await toque('reto'); await id('pregunta').waitFor();
   for (let i = 0; i < 5; i++) { await toque('op-1'); await toque('siguiente'); }

@@ -12,7 +12,9 @@ export const BULTOS: readonly Bulto[] = [
   b('#./#./##', 2, 4), b('.#/.#/##', 2, 4), b('###/#..', 2, 4), b('###/..#', 2, 4),
   b('###/.#.', 2, 3), b('.#./###', 2, 3), b('##./.##', 1, 6), b('.##/##.', 1, 6), b('###/#../#..', 0.6, 2), b('###/..#/..#', 0.6, 2),
 ];
-export type Viaje = { g: number[]; mano: number[]; pts: number; filas: number; combo: number; tandas: number; cambios: number };
+export type Viaje = { g: number[]; mano: number[]; pts: number; filas: number; combo: number; sin: number; tandas: number; cambios: number };
+/** La cadena aguanta: se corta hasta que tres bultos seguidos no vacían nada. La idea es de block-puzzle-engine (ver LICENCIAS.md). */
+export const AGUANTA = 3, CADENA_MAX = 5;
 
 export const cabe = (g: readonly number[], p: number, x: number, y: number) => BULTOS[p].c.every(([a, d]) => x + a >= 0 && x + a < LADO && y + d >= 0 && y + d < LADO && !g[(y + d) * LADO + x + a]);
 export const hayLugar = (g: readonly number[], p: number) => { for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) if (cabe(g, p, x, y)) return true; return false; };
@@ -28,7 +30,7 @@ export function acomodar(g: readonly number[], p: number, x: number, y: number) 
   return { lleno: n, g: van.size ? n.map((v, i) => (van.has(i) ? 0 : v)) : n, van: [...van], filas };
 }
 /** Un punto por cuadro. Varias filas de un solo, y seguir la cadena, valen más. */
-export const vale = (cuadros: number, filas: number, combo: number) => cuadros + 10 * filas * filas * Math.max(1, combo);
+export const vale = (cuadros: number, filas: number, combo: number) => cuadros + 10 * filas * filas * Math.min(CADENA_MAX, Math.max(1, combo));
 
 const TOTAL = BULTOS.reduce((a, x) => a + x.peso, 0);
 function uno(rng: Rng) { let r = rng() * TOTAL; for (let i = 0; i < BULTOS.length; i++) if ((r -= BULTOS[i].peso) < 0) return i; return 0; }
@@ -66,7 +68,7 @@ export function conHueco(rng: Rng, forma = Math.floor(rng() * 3)) {
   return { g, p };
 }
 /** Hasta qué récord se reparte suave. */
-export const NOVATO = 1000;
+export const NOVATO = 1500;
 /** El primer viaje de la vida: el primer bulto ya tiene su lugar y vacía dos filas. */
 export function primerViaje(rng: Rng = Math.random): Viaje {
   const { g, p } = conHueco(rng, 0); return { ...nuevoViaje([1, p, 3]), g };
@@ -79,7 +81,7 @@ export function cargaDelDia(rng: Rng) {
 }
 
 /** Estrellas de la carga del día: dos es lo de alguien torpe, tres lo de alguien con maña en la mitad de los días (medido con jugadores de prueba en 60 cargas). */
-export const ESTRELLAS_CARGA = [0, 300, 540];
+export const ESTRELLAS_CARGA = [0, 370, 740];
 export const estrellasCarga = (pts: number) => ESTRELLAS_CARGA.filter((x) => pts >= x).length;
 
 /**
@@ -90,16 +92,16 @@ export function marcaCarga(pts: number, siempre: number, d: { semana: number; me
   const antes = d.semana === semana ? d.mejorSemana : 0;
   return { marca: siempre > 0 && pts > siempre ? 'siempre' as const : antes > 0 && pts > antes ? 'semana' as const : null, semana, mejorSemana: Math.max(antes, pts) };
 }
-export const nuevoViaje = (mano: number[], regalos = 0): Viaje => ({ g: Array(LADO * LADO).fill(0), mano, pts: 0, filas: 0, combo: 0, tandas: 1, cambios: 1 + regalos });
+export const nuevoViaje = (mano: number[], regalos = 0): Viaje => ({ g: Array(LADO * LADO).fill(0), mano, pts: 0, filas: 0, combo: 0, sin: 0, tandas: 1, cambios: 1 + regalos });
 export const acabado = (v: Viaje) => v.mano.every((p) => p < 0) || v.mano.every((p) => p < 0 || !hayLugar(v.g, p));
 
 /** Una jugada completa. `repartir` da los tres que siguen, o null si ya no hay más. */
 export function jugar(v: Viaje, i: number, x: number, y: number, repartir: (g: number[], tandas: number) => number[] | null) {
   const p = v.mano[i]; if (p === undefined || p < 0 || !cabe(v.g, p, x, y)) return null;
-  const r = acomodar(v.g, p, x, y), combo = r.filas ? v.combo + 1 : 0, gana = vale(BULTOS[p].c.length, r.filas, combo);
+  const r = acomodar(v.g, p, x, y), sin = r.filas ? 0 : v.sin + 1, combo = r.filas ? v.combo + 1 : sin >= AGUANTA ? 0 : v.combo, gana = vale(BULTOS[p].c.length, r.filas, combo);
   let mano = v.mano.map((q, k) => (k === i ? -1 : q)), tandas = v.tandas;
   if (mano.every((q) => q < 0)) { const m = repartir(r.g, tandas); if (m) { mano = m; tandas++; } }
-  return { v: { g: r.g, mano, pts: v.pts + gana, filas: v.filas + r.filas, combo, tandas, cambios: v.cambios } as Viaje, lleno: r.lleno, van: r.van, filas: r.filas, gana };
+  return { v: { g: r.g, mano, pts: v.pts + gana, filas: v.filas + r.filas, combo, sin, tandas, cambios: v.cambios } as Viaje, lleno: r.lleno, van: r.van, filas: r.filas, gana };
 }
 
 /** Una vez por viaje, Chepe cambia los bultos por otros tres que sí ayudan. */
@@ -112,16 +114,16 @@ export function cambiar(v: Viaje, rng: Rng = Math.random): Viaje {
 
 /** La ruta por la Interamericana, de la capital a la frontera: a cuántos puntos se llega a cada parada. */
 export const PARADAS = [
-  { t: 'Ciudad de Guatemala', pts: 0 }, { t: 'Mixco', pts: 60 }, { t: 'San Lucas', pts: 150 }, { t: 'Sumpango', pts: 280 }, { t: 'El Tejar', pts: 450 }, { t: 'Chimaltenango', pts: 700 },
-  { t: 'Tecpán', pts: 1000 }, { t: 'Los Encuentros', pts: 1500 }, { t: 'Nahualá', pts: 2200 }, { t: 'Cuatro Caminos', pts: 3200 }, { t: 'Huehuetenango', pts: 5000 }, { t: 'La Mesilla', pts: 8000 },
+  { t: 'Ciudad de Guatemala', pts: 0 }, { t: 'Mixco', pts: 60 }, { t: 'San Lucas', pts: 180 }, { t: 'Sumpango', pts: 400 }, { t: 'El Tejar', pts: 650 }, { t: 'Chimaltenango', pts: 1000 },
+  { t: 'Tecpán', pts: 1500 }, { t: 'Los Encuentros', pts: 2200 }, { t: 'Nahualá', pts: 3200 }, { t: 'Cuatro Caminos', pts: 4800 }, { t: 'Huehuetenango', pts: 7500 }, { t: 'La Mesilla', pts: 12000 },
 ];
 export const parada = (pts: number) => PARADAS.findLastIndex((p) => pts >= p.pts);
 
 /** Lo guardado se lee con desconfianza: si no tiene la forma correcta, se empieza de nuevo. */
 export function leerViaje(s: string): Viaje | null {
   try {
-    const v = JSON.parse(s) as Viaje, n = (x: unknown) => typeof x === 'number' && Number.isInteger(x) && x >= 0;
-    const bien = Array.isArray(v.g) && v.g.length === LADO * LADO && v.g.every((x) => n(x) && x <= 6) && Array.isArray(v.mano) && v.mano.length === MANO && v.mano.every((p) => p === -1 || (n(p) && p < BULTOS.length)) && [v.pts, v.filas, v.combo, v.tandas, v.cambios].every(n);
+    const v = { sin: 0, ...JSON.parse(s) } as Viaje, n = (x: unknown) => typeof x === 'number' && Number.isInteger(x) && x >= 0;
+    const bien = Array.isArray(v.g) && v.g.length === LADO * LADO && v.g.every((x) => n(x) && x <= 6) && Array.isArray(v.mano) && v.mano.length === MANO && v.mano.every((p) => p === -1 || (n(p) && p < BULTOS.length)) && [v.pts, v.filas, v.combo, v.sin, v.tandas, v.cambios].every(n);
     return bien ? v : null;
   } catch { return null; }
 }

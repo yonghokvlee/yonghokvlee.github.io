@@ -2,7 +2,7 @@
 export const C = {
   sol: '#FFC61A', tinta: '#1C1512', crema: '#FFF6E0', arena: '#F1DFB6', cafe: '#5C4A3A',
   rojo: '#C8201A', verde: '#005A3F', azul: '#17479E', blanco: '#FFFFFF', letrero: '#17120F',
-  vino: '#57111B', hondo: '#3D0A12', raya: '#CDB98C', cuadro: '#D8C394', sombra: '#F7E9C6',
+  vino: '#57111B', hondo: '#3D0A12', raya: '#CDB98C', cuadro: '#D8C394', sombra: '#F7E9C6', luz: '#FFDF78', cerro: '#F2AD0C', loma: '#E39A0A', milpa: '#C97F0A',
 };
 /** Hilos de los bultos y los papelitos: apagados, para que el amarillo del premio sea lo que brilla. */
 export const HILOS = ['#B3261E', '#24427C', '#D4577F', '#2F7D55', '#DD8A22', '#2C8C99'];

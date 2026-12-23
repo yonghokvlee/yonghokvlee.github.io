@@ -10,6 +10,8 @@ import type { Destino } from './Inicio';
 /** Las licencias se muestran como vienen, en inglés. El detalle está en LICENCIAS.md. */
 const LICENCIAS = `GeoPattern: © 2014 Jason Long, Brandon Mills. MIT License.
 react-native-confetti-cannon: © 2019 Vincent Catillon. MIT License.
+block-puzzle-engine: © 2026 Göktuğ. MIT License.
+Interface Sounds: Kenney (www.kenney.nl). CC0 1.0.
 Bowlby One, Barlow, Noto Sans KR: SIL Open Font License 1.1.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.

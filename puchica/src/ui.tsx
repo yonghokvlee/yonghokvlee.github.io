@@ -19,8 +19,8 @@ const HANGUL = /[\u3131-\u318E\uAC00-\uD7A3]/;
 const SIN_PARTIR = Platform.OS === 'web' ? ({ wordBreak: 'keep-all' } as TextStyle) : null;
 /** El coreano se puede partir en cualquier sílaba; una unión invisible entre ellas obliga a bajar la palabra entera. */
 const unir = (s: string) => pegar(s).replace(/([\uAC00-\uD7A3])(?=[\uAC00-\uD7A3.,!?:)”])/g, '$1\u2060');
-/** Después de comillas o paréntesis también se cortaba: “중심”이라고. */
-const pegar = (s: string) => s.replace(/([”)])(?=[\uAC00-\uD7A3])/g, '$1\u2060');
+/** Junto a comillas y paréntesis también se cortaba: “중심”이라고, “차푸스(chapuz)”라면. */
+const pegar = (s: string) => s.replace(/([\uAC00-\uD7A3])(?=\()/g, '$1\u2060').replace(/([”)])(?=[\uAC00-\uD7A3])/g, '$1\u2060');
 /** Letra para un texto que escribe la persona, en el idioma que sea. */
 export const letraPara = (s: string, letra: string) => (HANGUL.test(s) ? COREANA[letra] ?? letra : letra);
 /** Cambia la letra por la coreana del mismo peso. */

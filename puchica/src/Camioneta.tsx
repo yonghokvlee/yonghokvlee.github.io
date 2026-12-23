@@ -5,7 +5,8 @@ const PIEL = ['#8A5A3C', '#C68A5E', '#6E4630', '#A9714B', '#D9A37C'];
 const PELO = ['#1C1512', '#3A2418', '#1C1512', '#8C8C8C', '#1C1512'];
 
 /** Camioneta de lado, 360 x 150. El nombre del juego va encima, como texto, sobre la franja. */
-export function Camioneta({ color, ancho }: { color: string; ancho: number }) {
+export const LLANTAS = [78, 288];
+export function Camioneta({ color, ancho, sinLlantas }: { color: string; ancho: number; sinLlantas?: boolean }) {
   const franja = color === C.rojo ? '#17479E' : color === C.verde ? '#C8201A' : '#00694A';
   return <Svg width={ancho} height={(ancho * 150) / 360} viewBox="0 0 360 150">
     {/* parrilla con bultos */}
@@ -35,9 +36,10 @@ export function Camioneta({ color, ancho }: { color: string; ancho: number }) {
     <Rect x={334} y={120} width={24} height={8} rx={3} fill="#C9CDD2" /><Rect x={4} y={120} width={16} height={8} rx={3} fill="#C9CDD2" />
     {[36, 60, 84, 230, 254].map((x, i) => <Circle key={x} cx={x + 6} cy={32} r={2.6} fill={i % 2 ? '#FF7A1A' : C.sol} />)}
     {/* llantas */}
-    {[78, 288].map((x) => <G key={x}>
-      <Circle cx={x} cy={126} r={22} fill={C.tinta} /><Circle cx={x} cy={126} r={12} fill="#C9CDD2" /><Circle cx={x} cy={126} r={5} fill={C.rojo} />
-      {[0, 60, 120, 180, 240, 300].map((g) => <Circle key={g} cx={x + 8.5 * Math.cos((g * Math.PI) / 180)} cy={126 + 8.5 * Math.sin((g * Math.PI) / 180)} r={1.4} fill={C.tinta} />)}
-    </G>)}
+    {sinLlantas ? null : LLANTAS.map((x) => <G key={x} transform={`translate(${x - 22} 104)`}><Rueda /></G>)}
   </Svg>;
 }
+const Rueda = () => <><Circle cx={22} cy={22} r={22} fill={C.tinta} /><Circle cx={22} cy={22} r={12} fill="#C9CDD2" /><Circle cx={22} cy={22} r={5} fill={C.rojo} />
+  {[0, 60, 120, 180, 240, 300].map((g) => <Circle key={g} cx={22 + 8.5 * Math.cos((g * Math.PI) / 180)} cy={22 + 8.5 * Math.sin((g * Math.PI) / 180)} r={1.4} fill={C.tinta} />)}</>;
+/** Una llanta suelta, para que pueda girar. */
+export const Llanta = ({ lado }: { lado: number }) => <Svg width={lado} height={lado} viewBox="0 0 44 44"><Rueda /></Svg>;

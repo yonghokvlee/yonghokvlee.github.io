@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 const FUENTES = {
   bocina: require('../assets/sonidos/bocina.wav'), cabal: require('../assets/sonidos/cabal.wav'),
   paso: require('../assets/sonidos/paso.wav'), tic: require('../assets/sonidos/tic.wav'), fin: require('../assets/sonidos/fin.wav'),
+  bulto: require('../assets/sonidos/bulto.wav'),
 };
 export type Sonido = keyof typeof FUENTES;
 const listos: Partial<Record<Sonido, AudioPlayer>> = {};

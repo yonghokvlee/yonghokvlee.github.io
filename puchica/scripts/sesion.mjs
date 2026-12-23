@@ -8,7 +8,7 @@ const DIAS = 30, PRUEBA = 1;
 const feo = (g) => { let t = 0; for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) { const f = !!g[y * LADO + x]; if (f) t += 0.8; if (x < LADO - 1 && f !== !!g[y * LADO + x + 1]) t++; if (y < LADO - 1 && f !== !!g[(y + 1) * LADO + x]) t++; } return t; };
 
 /** Un viaje completo: en qué segundo pasó cada cosa buena. */
-function viaje(p, r, diario, primero, suave) {
+export function viaje(p, r, diario, primero, suave) {
   const dado = diario ? cargaDelDia(r) : null; let v = dado ? dado.v : primero ? primerViaje(r) : nuevoViaje(tanda([], r)), s = 0;
   const ev = [];
   for (let n = 0; n < 500; n++) {
