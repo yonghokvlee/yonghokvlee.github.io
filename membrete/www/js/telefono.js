@@ -8,8 +8,9 @@ export async function leerFoto(k) { if (!nativo) return localStorage.getItem('fo
 export async function guardarFoto(k, v) { if (nativo) await N.fs.writeFile({ path: `fotos/${k}.txt`, data: v, directory: 'DATA', encoding: 'utf8', recursive: true }); else localStorage.setItem('foto-' + k, v); }
 export async function borrarFoto(k) { if (!nativo) return localStorage.removeItem('foto-' + k); try { await N.fs.deleteFile({ path: `fotos/${k}.txt`, directory: 'DATA' }); } catch { } }
 const b64 = blob => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = mal; r.readAsDataURL(blob); });
-// Devuelve 'enviado', 'descargado' o 'no' (la persona se arrepintió)
+// Devuelve 'enviado', 'descargado', 'vista' o 'no' (la persona se arrepintió)
 export async function compartir(blob, nombre, texto) {
+  if (window.SOLO_VISTA) return 'vista'; // vista publicada: ahí el navegador no deja sacar archivos
   if (nativo) {
     const { uri } = await N.fs.writeFile({ path: 'hojas/' + nombre, data: await b64(blob), directory: 'CACHE', recursive: true });
     try { await N.comp.share({ text: texto, files: [uri] }); return 'enviado'; } catch (e) { if (/cancel/i.test(e?.message || e)) return 'no'; throw e; }

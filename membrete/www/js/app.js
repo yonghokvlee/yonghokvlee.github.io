@@ -213,7 +213,7 @@ async function mandar(foto) {
     else blob = new Blob([await (p.pdf ||= pdf(p.a, d, E.neg))], { type: 'application/pdf' });
     const T = $$(d.tipo === 'rec' ? d.monto : totales(d).total, d.mon), L = HOJA[d.idioma], m = d.tipo === 'rec' ? L.msjRec(d.cli.n, '', T) : L.msjCot(d.cli.n, d.trabajo, T);
     const r = await compartir(blob, `${archivo(d)}.${ext}`, m);
-    if (r !== 'no') { d.env = d.env || Date.now(); E.sig[d.tipo] = Math.max(E.sig[d.tipo], d.num + 1); await ya(); if (V.p === 'hoja' && V.id === d.id) { navigator.vibrate?.(18); pintar(true); $('#vista').classList.add('sale'); } aviso(r === 'descargado' ? t.descargado : t.yaPuesta); }
+    if (r !== 'no') { d.env = d.env || Date.now(); E.sig[d.tipo] = Math.max(E.sig[d.tipo], d.num + 1); await ya(); if (V.p === 'hoja' && V.id === d.id) { navigator.vibrate?.(18); pintar(true); $('#vista').classList.add('sale'); } aviso({ descargado: t.descargado, vista: t.soloVista }[r] || t.yaPuesta); }
   } catch (e) { console.warn(e); hechaClave = ''; aviso(t.noPdf); } finally { ocupado = false; if (b?.isConnected) { b.disabled = false; b.innerHTML = s; } }
 }
 
@@ -264,7 +264,7 @@ async function ponFoto(f) {
     const id = 'f' + Date.now().toString(36), v = { src: c.toDataURL('image/jpeg', .74), w: c.width, h: c.height }; await guardarFoto(id, JSON.stringify(v)); F[id] = v; (d.fotos ||= []).push(id); tocar(d); pintar(true);
   } catch (e) { console.warn(e); aviso(t.noGuardo); }
 }
-async function sacar() { const s = { ...E, copia: Date.now(), membrete: 1, fotos: {} }; for (const d of E.docs) for (const k of d.fotos || []) { const v = F[k] || JSON.parse(await leerFoto(k) || 'null'); if (v) s.fotos[k] = v; } try { const r = await compartir(new Blob([JSON.stringify(s)], { type: 'application/json' }), `Membrete-${hoy()}.json`, `Membrete ${hoy()}`); if (r !== 'no') { E.copia = s.copia; await ya(); pintar(true); if (r === 'descargado') aviso(t.descargado); } } catch { aviso(t.noGuardo); } }
+async function sacar() { const s = { ...E, copia: Date.now(), membrete: 1, fotos: {} }; for (const d of E.docs) for (const k of d.fotos || []) { const v = F[k] || JSON.parse(await leerFoto(k) || 'null'); if (v) s.fotos[k] = v; } try { const r = await compartir(new Blob([JSON.stringify(s)], { type: 'application/json' }), `Membrete-${hoy()}.json`, `Membrete ${hoy()}`); if (r === 'vista') aviso(t.soloVista); else if (r !== 'no') { E.copia = s.copia; await ya(); pintar(true); if (r === 'descargado') aviso(t.descargado); } } catch { aviso(t.noGuardo); } }
 const sana = d => d && typeof d.id === 'string' && /^\w+$/.test(d.id) && ['cot', 'rec'].includes(d.tipo) && Number.isInteger(d.num) && /^\d{4}-\d\d-\d\d$/.test(d.fecha) && d.cli && typeof d.cli.n === 'string' && Array.isArray(d.lineas) && d.lineas.every(l => typeof l.d === 'string') && d.c && HOJA[d.idioma] && MONEDAS[d.mon];
 async function traer(f) {
   try {
