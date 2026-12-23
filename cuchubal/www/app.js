@@ -273,4 +273,4 @@ else if (!S.groups.length && !S.seen) view = { p: "hola1" };
 save();
 await Promise.race([Promise.all(["500", "800"].map(w => document.fonts.load(`${w} 20px "Alegreya Sans"`))), new Promise(r => setTimeout(r, 1500))]).catch(() => {}); // la imagen se dibuja con la letra ya cargada
 show();
-if ("serviceWorker" in navigator && !native()) navigator.serviceWorker.register("sw.js").catch(() => {});
+try { if (!native()) navigator.serviceWorker?.register("sw.js").catch(() => {}); } catch {} // en un marco aislado no existe
