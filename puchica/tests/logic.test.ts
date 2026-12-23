@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { barajar, marcar, sacar } from '../src/logic/mazo.ts';
-import { delDia, numeroDe, POR_DIA, rescatable, seguirRacha, semanaDe, cuadros } from '../src/logic/reto.ts';
+import { conRisa, delDia, numeroDe, POR_DIA, rescatable, seguirRacha, semanaDe, cuadros } from '../src/logic/reto.ts';
 import { CALCOMANIAS, ganadas, proxima } from '../src/logic/calcomanias.ts';
 import { EVENTOS, ganadores, META, repartir, puntos, maxImpostores, sortearEvento } from '../src/logic/impostor.ts';
 import { inclinar } from '../src/logic/frente.ts';
@@ -278,13 +278,12 @@ test('B5 viaje: siempre ocho pasos, una sola respuesta buena y nada ambiguo', ()
 
 test('B5 la vuelta: cada viaje pregunta algo de su departamento y casi nada se repite en la semana', () => {
   for (let d = 0; d < DEPTOS.length; d++) assert.ok(PREGUNTAS.filter((p) => p.dep === d).length >= 2, DEPTOS[d].n);
-  const t = PREGUNTAS.map((p) => p.q);
   let vistas: string[] = [], total = 0, pronto = 0, local = 0;
   const salio = new Map<string, number>();
   // Treinta días de alguien que hace el reto y dos viajes diarios.
   for (let dia = 0; dia < 30; dia++) {
-    const apartadas = new Set([0, 1, 2, 3, 4, 5, 6].flatMap((k) => delDia(t, dia + k))), ve = (qs: string[]) => { for (const q of qs) { total++; if (dia - (salio.get(q) ?? -99) < 7) pronto++; salio.set(q, dia); } vistas = marcar(vistas, qs); };
-    ve(delDia(t, dia));
+    const apartadas = new Set([0, 1, 2, 3, 4, 5, 6].flatMap((k) => conRisa(PREGUNTAS, dia + k))), ve = (qs: string[]) => { for (const q of qs) { total++; if (dia - (salio.get(q) ?? -99) < 7) pronto++; salio.set(q, dia); } vistas = marcar(vistas, qs); };
+    ve(conRisa(PREGUNTAS, dia));
     for (let j = 0; j < 2; j++) {
       const v = (dia * 2 + j) % VIAJES, dep = Math.floor(v / POR_DEPTO), q = preguntasDe(dep, v % POR_DEPTO, apartadas, vistas);
       assert.equal(new Set(q).size, 3); ve(q);
@@ -339,4 +338,11 @@ test('J3 la mejor carga de la semana empieza de cero cada lunes y no tapa el ré
   assert.equal(marcaCarga(180, 500, una, 1).mejorSemana, 200);
   assert.equal(marcaCarga(510, 500, una, 1).marca, 'siempre');
   assert.equal(marcaCarga(300, 0, { semana: -1, mejorSemana: 0 }, 1).marca, null);
+});
+
+test('K1 el reto abre y cierra con una escena de risa y ninguna vuelve antes de tres semanas', () => {
+  const risa = new Set(PREGUNTAS.filter((p) => p.risa).map((p) => p.q)), tres = Array.from({ length: 21 }, (_, n) => conRisa(PREGUNTAS, n));
+  for (const r of tres) { assert.equal(new Set(r).size, POR_DIA); assert.deepEqual(r.map((q) => risa.has(q)), [true, false, false, false, true]); }
+  assert.equal(new Set(tres.flat()).size, 21 * POR_DIA);
+  assert.ok(risa.size >= 40, String(risa.size));
 });

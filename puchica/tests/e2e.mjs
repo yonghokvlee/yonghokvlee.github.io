@@ -17,7 +17,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const [W, H] = (process.argv[2] ?? '393x852').split('x').map(Number);
 const dir = `.cache/pantallas/${W}x${H}`;
 mkdirSync(dir, { recursive: true });
-const fallos = { C1: [], C2: [], C3: [], C4: [], C5: [], D1: [], D2: [], D3: [], D4: [], D5: [], F1: [], F3: [], F4: [], F5: [], G3: [], G4: [], H1: [], I1: [], H2: [], J2: [], J4: [] };
+const fallos = { C1: [], C2: [], C3: [], C4: [], C5: [], D1: [], D2: [], D3: [], D4: [], D5: [], F1: [], F3: [], F4: [], F5: [], G3: [], G4: [], H1: [], I1: [], H2: [], J2: [], J4: [], K2: [] };
 const exige = (k, ok, msg) => { if (!ok) fallos[k].push(msg); };
 
 const srv = await servir('dist');
@@ -133,7 +133,7 @@ await paso('F1', async () => {
 await id('ruta-impostor').waitFor();
 await p.waitForTimeout(300);
 await revisar('01-inicio');
-await paso('D3', async () => { await toque('ayuda'); await id('entendido').waitFor(); await revisar('02-ayuda'); await toque('entendido'); });
+await paso('D3', async () => { await toque('ayuda'); await id('entendido').waitFor(); await revisar('02-ayuda'); await toque('creditos'); exige('K2', /GeoPattern[\s\S]*MIT License/.test(await id('licencias').innerText()), 'faltan las licencias'); await toque('entendido'); });
 
 // --- El Impostor
 const mirar = async (n, captura) => {

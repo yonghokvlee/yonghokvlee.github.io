@@ -2,8 +2,10 @@
 export const C = {
   sol: '#FFC61A', tinta: '#1C1512', crema: '#FFF6E0', arena: '#F1DFB6', cafe: '#5C4A3A',
   rojo: '#C8201A', verde: '#005A3F', azul: '#17479E', blanco: '#FFFFFF', letrero: '#17120F',
-  vino: '#57111B', hondo: '#3D0A12', raya: '#CDB98C',
+  vino: '#57111B', hondo: '#3D0A12', raya: '#CDB98C', cuadro: '#D8C394', sombra: '#F7E9C6',
 };
+/** Hilos de los bultos y los papelitos: apagados, para que el amarillo del premio sea lo que brilla. */
+export const HILOS = ['#B3261E', '#24427C', '#D4577F', '#2F7D55', '#DD8A22', '#2C8C99'];
 export const F = { grande: 'BowlbyOne', texto: 'Barlow', medio: 'BarlowSemi', fuerte: 'BarlowBold' };
 /** Las letras de arriba no traen coreano: un texto con hangul usa estas. */
 export const COREANA: Record<string, string> = { BowlbyOne: 'CoreanoFuerte', Barlow: 'CoreanoTexto', BarlowSemi: 'CoreanoFuerte', BarlowBold: 'CoreanoFuerte' };

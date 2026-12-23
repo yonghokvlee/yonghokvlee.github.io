@@ -3,9 +3,9 @@ import { barajar } from './mazo.ts';
 export const POR_DIA = 5;
 const INICIO = Date.UTC(2026, 11, 22);
 
-/** Número del reto según la fecha local del teléfono. El 23 de diciembre de 2026 es el 1. */
 /** La semana de un día, de lunes a domingo. */
 export const semanaDe = (n: number) => Math.floor((n + 1) / 7);
+/** Número del reto según la fecha local del teléfono. El 23 de diciembre de 2026 es el 1. */
 export const numeroDe = (f: Date) => Math.round((Date.UTC(f.getFullYear(), f.getMonth(), f.getDate()) - INICIO) / 86400000);
 
 export function conSemilla(s: number) {
@@ -18,10 +18,15 @@ export function conSemilla(s: number) {
 }
 
 /** Las mismas cinco para todos, sin internet, y sin repetir hasta dar la vuelta completa. */
-export function delDia(ids: readonly string[], numero: number): string[] {
-  const dias = Math.floor(ids.length / POR_DIA), n = Math.max(0, numero);
+export function delDia(ids: readonly string[], numero: number, porDia = POR_DIA): string[] {
+  const dias = Math.floor(ids.length / porDia), n = Math.max(0, numero);
   const vuelta = Math.floor(n / dias), i = n % dias;
-  return barajar(ids, conSemilla(7919 * (vuelta + 1))).slice(i * POR_DIA, (i + 1) * POR_DIA);
+  return barajar(ids, conSemilla(7919 * (vuelta + 1))).slice(i * porDia, (i + 1) * porDia);
+}
+/** El reto abre y cierra con una escena de risa; en medio van tres de saber. */
+export function conRisa(p: readonly { q: string; risa?: true }[], numero: number): string[] {
+  const de = (risa: boolean) => p.filter((x) => !!x.risa === risa).map((x) => x.q), [a, b] = delDia(de(true), numero, 2);
+  return [a, ...delDia(de(false), numero, 3), b];
 }
 
 /** Faltar un solo día no rompe la racha: se te guarda el asiento. */

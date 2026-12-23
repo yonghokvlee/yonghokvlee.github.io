@@ -207,6 +207,7 @@ export const KO: Record<string, string> = {
   '{n} para otra estrella': '별 하나 더까지 {n}점',
   '¡Tu mejor carga!': '지금까지 가장 잘했어요!',
   'Tu mejor carga de la semana': '이번 주 최고 기록',
+  'Créditos': '출처',
   'Hoy completás {m}. Chepe ya anda cobrando.': '오늘 하면 {m}일째예요. 체페가 벌써 요금을 걷고 있어요.',
   '¡Último llamado para tu racha!': '연속 기록 마지막 안내입니다!',
   '{n} días seguidos. Un viaje corto y la salvás.': '{n}일 연속 기록, 짧은 여행 한 번이면 지킬 수 있어요.',

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Platform, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg';
 import { pideCalma } from './quieto';
-import { C } from './tema';
+import { C, HILOS } from './tema';
 
 /** Faja de rombos, la misma que lleva pintada la frente de la camioneta. Rombos y picos salen de GeoPattern (ver LICENCIAS.md). */
 export function Faja({ fondo = C.vino, a = C.sol, b = C.crema, alto = 28 }: { fondo?: string; a?: string; b?: string; alto?: number }) {
@@ -16,7 +16,7 @@ export function Faja({ fondo = C.vino, a = C.sol, b = C.crema, alto = 28 }: { fo
   </Svg></View>;
 }
 
-const PAPEL = [C.sol, C.crema, '#D4577F', '#2C8C99', '#DD8A22'], azar = (a: number, b: number) => a + Math.random() * (b - a);
+const PAPEL = [C.sol, C.crema, HILOS[2], HILOS[5], HILOS[4]], azar = (a: number, b: number) => a + Math.random() * (b - a);
 /** Papelitos de fiesta: suben de golpe y caen despacio. El movimiento es el de react-native-confetti-cannon (ver LICENCIAS.md). */
 export function Papelitos({ cuantos = 36 }: { cuantos?: number }) {
   const { width, height } = useWindowDimensions(), [x] = useState(() => new Animated.Value(0)), [fin, setFin] = useState(false);

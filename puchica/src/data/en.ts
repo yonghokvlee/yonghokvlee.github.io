@@ -203,6 +203,7 @@ export const EN: Record<string, string> = {
   '{n} para otra estrella': '{n} to the next star',
   '¡Tu mejor carga!': 'Your best load yet!',
   'Tu mejor carga de la semana': 'Your best load this week',
+  'Créditos': 'Credits',
   'Hoy completás {m}. Chepe ya anda cobrando.': 'Today makes {m}. Chepe is collecting fares.',
   '¡Último llamado para tu racha!': 'Last call for your streak!',
   '{n} días seguidos. Un viaje corto y la salvás.': '{n} days in a row. One short trip saves it.',

@@ -43,9 +43,9 @@ const prohibidas = /\b(gallo beer|cerveza|cusha|aguardiente|ron|tequila|bolo|gom
 const malas = [...pal.map((p) => `${p.t} ${p.g ?? ''}`), ...PREGUNTAS.flatMap((p) => [p.q, p.ok, ...p.no, p.x])].filter((x) => prohibidas.test(norm(x)));
 nota('A6', 2, malas.length === 0, malas);
 // B
-for (const [id, pts] of [['B1', 2], ['B2', 2], ['B3', 2], ['B4', 2], ['B5', 2], ['F2', 2], ['G1', 2], ['G2', 2], ['H3', 2], ['J3', 2]]) nota(id, pts, new RegExp(`^ok \\d+ - ${id} `, 'm').test(logica.s) && !new RegExp(`^not ok \\d+ - ${id} `, 'm').test(logica.s));
+for (const [id, pts] of [['B1', 1], ['B2', 1], ['B3', 2], ['B4', 2], ['B5', 2], ['F2', 2], ['G1', 2], ['G2', 2], ['H3', 2], ['J3', 2], ['K1', 3]]) nota(id, pts, new RegExp(`^ok \\d+ - ${id} `, 'm').test(logica.s) && !new RegExp(`^not ok \\d+ - ${id} `, 'm').test(logica.s));
 // C y D
-for (const [id, pts] of [['C1', 3], ['C2', 3], ['C3', 3], ['C4', 2], ['C5', 2], ['D1', 2], ['D2', 2], ['D3', 2], ['D4', 2], ['D5', 2], ['F1', 2], ['F3', 2], ['F4', 2], ['F5', 1], ['G3', 2], ['G4', 2], ['H1', 2], ['H2', 2], ['J2', 2], ['J4', 1]]) {
+for (const [id, pts] of [['C1', 3], ['C2', 3], ['C3', 3], ['C4', 1], ['C5', 1], ['D1', 1], ['D2', 1], ['D3', 1], ['D4', 1], ['D5', 2], ['F1', 2], ['F3', 2], ['F4', 2], ['F5', 1], ['G3', 2], ['G4', 2], ['H1', 2], ['H2', 2], ['J2', 2], ['J4', 1]]) {
   const f = e2e.flatMap((r, i) => (r.roto ? [`${TAM[i]}: ${r.roto}`] : r[id].map((x) => `${TAM[i]}: ${x}`)));
   nota(id, pts, f.length === 0, [...new Set(f)].join(' | '));
 }
@@ -54,6 +54,12 @@ const pasa = g5.s.match(/D7 sobre la mediana: (\d+) de (\d+)/); nota('G5', 2, pa
 const rivales = readFileSync('docs/경쟁비교.md', 'utf8').split('\n').filter((l) => /^\| /.test(l)).slice(2).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
 const cojas = rivales.filter((r) => r.length !== 6 || r.some((c) => !c) || !/https:\/\//.test(r[1]) || !/^(고침|안 함|보류|유지): /.test(r[5]));
 nota('J1', 2, rivales.length >= 5 && !cojas.length, cojas.map((r) => r[0]).join(', ') || `${rivales.length} apps`);
+// K: gracia y acabado. Que dé risa solo lo puede decir una persona: sin registros de gente real, K3 no pasa.
+const sueltos = ['src/ui.tsx', 'src/Avance.tsx', 'src/Adornos.tsx', ...leer('src/screens')].filter((f) => /#[0-9a-f]{6}/i.test(readFileSync(f, 'utf8')));
+const parejo = !sueltos.length && /pideCalma/.test(readFileSync('src/Adornos.tsx', 'utf8')) && e2e.every((r) => !r.roto && !r.K2.length);
+nota('K2', 3, parejo, sueltos.join(', ') || e2e.flatMap((r) => r.K2 ?? []).join(' | '));
+const gente = readFileSync('docs/재미확인.md', 'utf8').split('\n').filter((l) => /^\| \d{4}-\d\d-\d\d \|/.test(l)).map((l) => Number(l.split('|')[4])).filter((n) => n >= 1 && n <= 5);
+nota('K3', 4, gente.length >= 5 && gente.reduce((a, b) => a + b, 0) / gente.length >= 4, `${gente.length} personas de verdad`);
 // I: encanto, tiempo y momento "¡ajá!", con 36 personas inventadas
 let m = null; try { m = JSON.parse(mom.s.match(/^\{.*\}$/m)[0]); } catch { /* no corrió */ }
 const aja = e2e.every((r) => !r.roto && !r.I1.length) && /^ok \d+ - I1 /m.test(logica.s), n1 = (x) => x.toFixed(1);
@@ -65,12 +71,12 @@ nota('I4', 2, m && m.nuevos >= 0.6, m && `días con algo nuevo: ${(100 * m.nuevo
 let cfg = {}; try { cfg = JSON.parse(config.s.slice(config.s.indexOf('{'), config.s.lastIndexOf('}') + 1)); } catch { /* inválida */ }
 const permisos = (cfg._internal?.modResults?.android?.manifest?.manifest?.['uses-permission'] ?? []).filter((x) => x.$['tools:node'] !== 'remove').map((x) => x.$['android:name'].split('.').pop());
 const sobran = permisos.filter((x) => !['VIBRATE', 'MODIFY_AUDIO_SETTINGS', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED'].includes(x));
-nota('E1', 2, tipos.ok && cfg.android?.package && cfg.android?.versionCode && cfg.version && permisos.length > 0 && !sobran.length, tipos.ok ? `permisos: ${permisos}` : tipos.s);
+nota('E1', 1, tipos.ok && cfg.android?.package && cfg.android?.versionCode && cfg.version && permisos.length > 0 && !sobran.length, tipos.ok ? `permisos: ${permisos}` : tipos.s);
 const hbc = ios.ok ? leer('dist-android').filter((f) => f.endsWith('.hbc')) : [];
 const mb = hbc.reduce((a, f) => a + statSync(f).size, 0) / 1048576;
 nota('E2', 1, hbc.length === 1 && mb <= 5, ios.ok ? `${mb.toFixed(1)} MB` : ios.s.slice(-300));
 const s = JSON.parse(readFileSync('store/ficha.json', 'utf8')), largo = (x) => [...x].length;
-nota('E3', 2, largo(s.nombre) <= 30 && largo(s.subtitulo) <= 30 && Buffer.byteLength(s.palabrasClave) <= 100 && largo(s.promocional) <= 170 && largo(s.descripcion) <= 4000 && largo(s.descripcionCorta) <= 80
+nota('E3', 1, largo(s.nombre) <= 30 && largo(s.subtitulo) <= 30 && Buffer.byteLength(s.palabrasClave) <= 100 && largo(s.promocional) <= 170 && largo(s.descripcion) <= 4000 && largo(s.descripcionCorta) <= 80
   && s.descripcion.includes(`${pal.length} palabras`) && s.descripcion.includes(`${PREGUNTAS.length} preguntas`), `nombre ${largo(s.nombre)}, subtítulo ${largo(s.subtitulo)}, claves ${Buffer.byteLength(s.palabrasClave)}`);
 const ic = await sharp('assets/icon.png').metadata();
 const ip = await sharp('store/play/icono-512.png').metadata(), gp = existsSync('store/play/grafico-1024x500.png') ? await sharp('store/play/grafico-1024x500.png').metadata() : {};

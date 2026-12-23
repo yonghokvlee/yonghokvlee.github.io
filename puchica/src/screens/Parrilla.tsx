@@ -14,14 +14,13 @@ import { cargaHecha, retoHecho } from '../logic/hoy';
 import type { Destino } from './Inicio';
 import { pideCalma } from '../quieto';
 import { sonar } from '../sonido';
-import { C, F, RUTAS, TIENDA } from '../tema';
+import { C, F, HILOS, RUTAS, TIENDA } from '../tema';
 import { Boton, Pantalla, T } from '../ui';
 import type { Festejo } from './Fiesta';
 import { Estrellas } from './Vuelta';
 
 const COLOR = C.vino, LEVANTA = 64;
-// Hilos de huipil: apagados para que el amarillo del premio sea lo que brilla.
-const TELA = ['', '#B3261E', '#24427C', '#D4577F', '#2F7D55', '#DD8A22', '#2C8C99'];
+const TELA = ['', ...HILOS];
 
 /** Un cuadro de bulto: tela de colores amarrada con lazo. */
 const Cuadro = memo(function Cuadro({ color, lado, claro }: { color: number; lado: number; claro?: boolean }) {
@@ -189,7 +188,7 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
         <View ref={tablero} testID="tablero" accessible accessibilityLabel={tr('Parrilla de la camioneta')} onStartShouldSetResponder={() => elegido !== null} onResponderRelease={(x) => tocar(x.nativeEvent.pageX - origen.current.x, x.nativeEvent.pageY - origen.current.y)}
           onLayout={() => tablero.current?.measureInWindow((x, y) => { origen.current = { x, y }; })}
           style={{ width: lado * LADO, height: lado * LADO, flexDirection: 'row', flexWrap: 'wrap', backgroundColor: C.crema, borderRadius: 8, outlineWidth: 4, outlineColor: elegido !== null ? C.sol : C.hondo, outlineStyle: 'solid', marginVertical: 6 }}>
-          {g.map((c, i) => <View key={i} testID={iba.has(i) ? 'por-vaciar' : c ? 'lleno' : undefined} style={{ width: lado, height: lado, borderWidth: 0.5, borderColor: '#D8C394', backgroundColor: iba.has(i) ? C.sol : (Math.floor(i / LADO / 2) + Math.floor((i % LADO) / 2)) % 2 ? '#F7E9C6' : C.crema }}>
+          {g.map((c, i) => <View key={i} testID={iba.has(i) ? 'por-vaciar' : c ? 'lleno' : undefined} style={{ width: lado, height: lado, borderWidth: 0.5, borderColor: C.cuadro, backgroundColor: iba.has(i) ? C.sol : (Math.floor(i / LADO / 2) + Math.floor((i % LADO) / 2)) % 2 ? C.sombra : C.crema }}>
             {brillo?.van.has(i) ? <Vacia x={vacio} turno={((i % LADO) + Math.floor(i / LADO)) / (LADO * 2 - 2)} /> : c ? <Cuadro color={c} lado={lado - 1} claro={iba.has(i)} /> : bajo.has(i) && forma !== null ? <Cuadro color={BULTOS[forma].color} lado={lado - 1} claro /> : null}
           </View>)}
           {brillo ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
