@@ -1,5 +1,5 @@
-/** El tejido de la semana: se gana haciendo varios rompecabezas del día, de lunes a domingo. En las fiestas, además, la gente del rompecabezas se forma con esa figura. */
-export type Figura = { id: string; nombre: string; d: string; fila?: string };
+/** El tejido de la semana: se gana haciendo varios rompecabezas del día, de lunes a domingo. El lunes, la gente del rompecabezas se forma con esa figura. */
+export type Figura = { id: string; nombre: string; d: string };
 /** Siete filas de ocho cuadros; cada número es un color de hilo. */
 export const FIGURAS: readonly Figura[] = [
   { id: 'volcan', nombre: 'Semana del volcán', d: '......../...1..../...5..../..222.../..222.../.22222../.22.22..' },
@@ -14,15 +14,15 @@ export const FIGURAS: readonly Figura[] = [
 ];
 /** Las que tienen su fecha. */
 export const FIESTAS: readonly Figura[] = [
-  { id: 'carino', nombre: 'Semana del cariño', d: '..3.3.../.33333../.33333../..333.../...3..../......../........', fila: 'XXX.XXXXXXXXXX.XXXXX...XXX.........' },
-  { id: 'alfombra', nombre: 'Semana Santa', d: '...33.../..3553../.354453./..3553../...33.../......../........', fila: 'XXXXXXXXX.X.XXXXXXXXXXX.X.XX.......' },
-  { id: 'flor', nombre: 'Semana de la madre', d: '..33..../.3553.../.3553.../..33..../...4..../..444.../........', fila: '.XXXXX..XX.XX..XXXXX....X.....XXX..' },
-  { id: 'rueda', nombre: 'Feria de agosto', d: '..111.../.15551../.15351../.15551../..111.../..222.../.2...2..', fila: '.XXXXX.XX.X.XXXXXXXXXXX.X.XX.XXXXX.' },
-  { id: 'antorcha', nombre: 'Semana de la Independencia', d: '...1..../..151.../..555.../..222.../...2..../...2..../...2....', fila: '.XXXXX.XXXXXXX.XXXXX...XXX.....X...' },
-  { id: 'barrilete', nombre: 'Semana de barriletes', d: '...3..../..353.../.35653../..353.../...3..../...4..../........', fila: '..XXX...XXXXX.XXXXXXX.XXXXX....X...' },
-  { id: 'fogata', nombre: 'Quema del Diablo', d: '......../...1..../..11..../..151.1./.15511../.15551../..555...', fila: '...X.....XXX...XXXXX.XXXXXXX.XXXXX.' },
-  { id: 'arbol', nombre: 'Semana de Navidad', d: '...55.../...44.../..4144../...44.../..4441../...22.../........', fila: '..XXX...XXXXX...XXX..XXXXXXX..XXX..' },
-  { id: 'cohetes', nombre: 'Semana de Año Nuevo', d: '...5..../..555.../..161.../..161.../..161.../..111.../..5.5...', fila: 'X..X..XXX.X.XXXX.X.XXXX.X.XXX..X..X' },
+  { id: 'carino', nombre: 'Semana del cariño', d: '..3.3.../.33333../.33333../..333.../...3..../......../........' },
+  { id: 'alfombra', nombre: 'Semana Santa', d: '...33.../..3553../.354453./..3553../...33.../......../........' },
+  { id: 'flor', nombre: 'Semana de la madre', d: '..33..../.3553.../.3553.../..33..../...4..../..444.../........' },
+  { id: 'rueda', nombre: 'Feria de agosto', d: '..111.../.15551../.15351../.15551../..111.../..222.../.2...2..' },
+  { id: 'antorcha', nombre: 'Semana de la Independencia', d: '...1..../..151.../..555.../..222.../...2..../...2..../...2....' },
+  { id: 'barrilete', nombre: 'Semana de barriletes', d: '...3..../..353.../.35653../..353.../...3..../...4..../........' },
+  { id: 'fogata', nombre: 'Quema del Diablo', d: '......../...1..../..11..../..151.1./.15511../.15551../..555...' },
+  { id: 'arbol', nombre: 'Semana de Navidad', d: '...55.../...44.../..4144../...44.../..4441../...22.../........' },
+  { id: 'cohetes', nombre: 'Semana de Año Nuevo', d: '...5..../..555.../..161.../..161.../..161.../..111.../..5.5...' },
 ];
 export const TODAS: readonly Figura[] = [...FIESTAS, ...FIGURAS];
 /** Cuántos días de la semana hay que hacer el rompecabezas para quedarse con la figura. */

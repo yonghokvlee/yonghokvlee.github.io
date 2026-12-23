@@ -28,7 +28,7 @@ const ver = async (p, quiero) => {
 const escenas = [
   ['¿Quién está mintiendo?', async (p) => { await t(p, 'ruta-impostor'); await t(p, 'arrancar'); return ver(p, true); }],
   ['Cuatro juegos, un solo teléfono', (p) => p.screenshot()],
-  ['Solo también: ¡suban, suban!', async (p) => { await t(p, 'ruta-subir'); await p.getByTestId('tablero').waitFor(); const n = nivelDe('n16'), s = solucion(n); for (const i of s.slice(0, 7)) await t(p, `gente-${i}`); for (let k = 0; k < 20; k++) await p.clock.runFor(400); return p.screenshot(); }],
+  ['Solo también: ¡suban, suban!', async (p) => { await t(p, 'ruta-subir'); await p.getByTestId('tablero').waitFor(); const n = nivelDe('n16'), s = solucion(n); for (const f of s.slice(0, 4)) { await t(p, `llamar-${f}`); for (let k = 0; k < 8; k++) await p.clock.runFor(400); } await t(p, `llamar-${s[4]}`); await p.clock.runFor(520); return p.screenshot(); }],
   ['Palabras de aquí', async (p) => { await t(p, 'ruta-impostor'); await t(p, 'arrancar'); return ver(p, false); }],
   ['A la frente, y que actúen', async (p) => { await t(p, 'ruta-frente'); await t(p, 'arrancar'); for (let i = 0; i < 3; i++) await p.clock.runFor(1050); await p.getByTestId('cabal').waitFor(); return p.screenshot(); }],
   ['¿Qué tan chapín sos?', async (p) => {

@@ -2,7 +2,8 @@ import { memo } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 import type { Figura } from './logic/semana';
-import { C, HILOS, ROPA, ROPA_OSCURA } from './tema';
+import { C, F, HILOS, ROPA, ROPA_OSCURA } from './tema';
+import { T } from './ui';
 
 const PIEL = ['#8A5A3C', '#C68A5E', '#6E4630', '#A9714B', '#D9A37C', '#B87B52'], TINTA = C.tinta;
 /** Cada color es también una persona distinta, para no depender solo del color: sombrero, gorra, moño, colochos, trenzas y gorro. */
@@ -35,17 +36,19 @@ export const Canasto = memo(function Canasto({ lado }: { lado: number }) {
     <Path d="M5 20 H43 L38 42 Q37 44 34 44 H14 Q11 44 10 42 Z" fill="#B98242" /><Path d="M7 28 H41 M9 36 H39 M17 20 L19 44 M31 20 L29 44" stroke="#8A5A26" strokeWidth={2} /><Rect x={3} y={17} width={42} height={6} rx={3} fill="#D7A765" />
   </Svg>;
 });
-export const BUS = { w: 246, h: 114 };
-/** La camioneta del nivel: tres asientos. Los vacíos enseñan, en sombra, a quién espera. */
-export const Bus = memo(function Bus({ c, van, ancho }: { c: number; van: number; ancho: number }) {
-  return <Svg width={ancho} height={(ancho * BUS.h) / BUS.w} viewBox={`0 0 ${BUS.w} ${BUS.h}`}>
-    <Path d="M18 12 H180 M28 6 V18 M97 6 V18 M168 6 V18" stroke={TINTA} strokeWidth={3} /><Rect x={34} y={0} width={24} height={12} rx={2} fill="#A9713A" /><Rect x={66} y={3} width={28} height={9} rx={4.5} fill="#2E86C9" /><Path d="M110 12 L114 1 H140 L144 12 Z" fill="#C99B4F" />
-    <Path d="M4 30 Q4 18 16 18 H194 Q203 18 205 28 L210 56 L236 61 Q244 63 244 72 V94 H4 Z" fill={ROPA[c]} /><Path d="M6 20 H198" stroke={C.crema} strokeWidth={3} />
-    <Path d="M4 82 H244" stroke={ROPA_OSCURA[c]} strokeWidth={8} /><Path d="M4 76 H244" stroke={C.crema} strokeWidth={2.5} />
-    {[0, 1, 2].map((k) => <G key={k}><Rect x={12 + k * 58} y={26} width={50} height={44} rx={6} fill="#CDEBF6" />{ancho > 100 ? <G transform={`translate(${37 + k * 58} 53) scale(1.25)`} opacity={k < van ? 1 : 0.22}><Cabeza c={c} /></G> : null}</G>)}
-    <Path d="M186 26 H193 Q198 26 199 31 L203 56 H186 Z" fill="#DFF3FA" /><Circle cx={236} cy={78} r={5.5} fill="#FFF3B0" stroke="#B9B9B9" strokeWidth={2} />
-    {[40, 208].map((x) => <G key={x}><Circle cx={x} cy={96} r={16} fill={TINTA} /><Circle cx={x} cy={96} r={8.5} fill="#C9CDD2" /><Circle cx={x} cy={96} r={3.5} fill={C.rojo} /></G>)}
-  </Svg>;
+export const BUS = { w: 92, h: 92 };
+/** La camioneta vista de frente. El número dice cuántos faltan; la carita, a quiénes espera. */
+export const Bus = memo(function Bus({ c, faltan, ancho }: { c: number; faltan: number; ancho: number }) {
+  const o = ROPA_OSCURA[c];
+  return <View style={{ width: ancho, height: (ancho * BUS.h) / BUS.w }}><Svg width={ancho} height={(ancho * BUS.h) / BUS.w} viewBox={`0 0 ${BUS.w} ${BUS.h}`}>
+    <Rect x={12} y={78} width={15} height={13} rx={4} fill={TINTA} /><Rect x={65} y={78} width={15} height={13} rx={4} fill={TINTA} />
+    <Path d="M16 10 H76 M24 5 V12 M68 5 V12" stroke={TINTA} strokeWidth={3} /><Rect x={27} y={1} width={17} height={9} rx={2} fill="#A9713A" /><Rect x={47} y={3} width={19} height={7} rx={3.5} fill="#2C8C99" />
+    <Path d="M8 28 Q8 12 24 12 H68 Q84 12 84 28 V76 Q84 82 78 82 H14 Q8 82 8 76 Z" fill={ROPA[c]} /><Path d="M8 58 H84" stroke={C.crema} strokeWidth={3} /><Path d="M8 78 H84" stroke={o} strokeWidth={7} />
+    <Path d="M3 34 V48 M89 34 V48" stroke={TINTA} strokeWidth={5} strokeLinecap="round" />
+    <Rect x={15} y={20} width={62} height={34} rx={7} fill="#DFF3FA" /><G transform="translate(30 41) scale(0.92)"><Cabeza c={c} /></G>
+    <Rect x={33} y={63} width={26} height={11} rx={3} fill={o} /><Path d="M38 66 V71 M43 66 V71 M49 66 V71 M54 66 V71" stroke={C.crema} strokeOpacity={0.7} strokeWidth={1.6} />
+    <Circle cx={21} cy={68} r={6} fill="#FFF3B0" stroke={o} strokeWidth={2} /><Circle cx={71} cy={68} r={6} fill="#FFF3B0" stroke={o} strokeWidth={2} />
+  </Svg><T style={{ position: 'absolute', left: ancho * 0.44, width: ancho * 0.44, top: ancho * 0.4 - 15, fontFamily: F.fuerte, fontSize: Math.max(17, Math.min(28, ancho * 0.29)), lineHeight: 30, textAlign: 'center', color: TINTA }}>{faltan}</T></View>;
 });
 /** Un tejido de ocho por siete puntadas, con su orilla. */
 export const Tejido = memo(function Tejido({ figura, lado }: { figura: Figura; lado: number }) {

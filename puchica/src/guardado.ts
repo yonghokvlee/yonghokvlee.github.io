@@ -20,7 +20,7 @@ export type Datos = {
   vuelta: number; estrellas: number[]; vistasPalabras: string[];
   // ¡Suban, suban!: el nivel a medias, el rompecabezas del día y lo acumulado
   nivel: number; gente: number; partida: string; partidaDia: string; diaHecho: number; diaEstrellas: number; dificilHecho: number; diarios: number;
-  // Días redondos: el reto y el rompecabezas el mismo día. Cada uno regala un lugar más en la parada.
+  // Días redondos: el reto y el rompecabezas el mismo día. Cada uno regala un lugar más en la calle.
   redondos: number; redondoDia: number; sillas: number;
   // Cuántos rompecabezas del día van esta semana, y los tejidos ganados
   semana: number; diasSemana: number; semanas: string[];
@@ -38,7 +38,7 @@ export const INICIAL: Datos = {
   escapes: 0, atrapados: 0, cabales: 0, mejorFrente: 0, viajes: 0, locas: 0, calcomanias: [],
   idioma: idiomaDelTelefono(), avisos: false, sabe: [], probado: false,
   vuelta: 0, estrellas: Array(VIAJES).fill(0), vistasPalabras: [],
-nivel: 0, gente: 0, partida: '', partidaDia: '', diaHecho: -1, diaEstrellas: 0, dificilHecho: -1, diarios: 0, redondos: 0, redondoDia: -1, sillas: 0, semana: -1, diasSemana: 0, semanas: [], rachaPerdida: 0, propias: [], facil: 'auto',
+  nivel: 0, gente: 0, partida: '', partidaDia: '', diaHecho: -1, diaEstrellas: 0, dificilHecho: -1, diarios: 0, redondos: 0, redondoDia: -1, sillas: 0, semana: -1, diasSemana: 0, semanas: [], rachaPerdida: 0, propias: [], facil: 'auto',
 };
 export const esFacil = (d: Pick<Datos, 'facil' | 'idioma'>) => (d.facil === 'auto' ? d.idioma === 'ko' : d.facil === 'si');
 

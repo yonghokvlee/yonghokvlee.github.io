@@ -43,7 +43,7 @@ export function Fiesta({ cola, datos, cambiar, seguir }: { cola: Festejo[]; dato
   const dias = ((datos.racha - 1) % 7) + 1;
   const racha = datos.racha === 1 ? tr('Racha de 1 día') : tr('Racha de {n} días', { n: datos.racha });
   const [titulo, texto] = que === 'racha' ? [racha, tr('Jugá mañana y sigue creciendo.')]
-    : que === 'redondo' ? [tr('¡Día redondo!'), tr('Chepe te guarda un lugar más en la parada, por si se te llena.')]
+    : que === 'redondo' ? [tr('¡Día redondo!'), tr('Chepe te guarda un lugar más en la calle, por si se te llena.')]
     : tejido ? [tr(tejido.nombre), tr('Ganaste el tejido de esta semana.')]
     : dep ? [dep.lugar, tr(dep.d)]
     : [tr(c?.nombre ?? ''), tr('¡Calcomanía nueva!')];

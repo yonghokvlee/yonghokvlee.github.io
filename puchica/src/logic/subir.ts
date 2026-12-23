@@ -1,110 +1,133 @@
-import { figuraDe } from './semana.ts';
 import { barajar, type Rng } from './mazo.ts';
 import { conSemilla, semanaDe } from './reto.ts';
+import { SEMILLAS } from '../data/semillas.ts';
+import { figuraDe, TODAS, type Figura } from './semana.ts';
 
-/** ¡Suban, suban!: cada quien se sube a la camioneta de su color. Quien no puede, espera en la parada, que tiene pocos lugares. */
-export const ASIENTOS = 3, LUGARES = 5, VACIO = -1, CANASTO = -2;
-export type Nivel = { C: number; g: number[]; buses: number[]; tapados: number[]; dificil: boolean };
-/** `g` es la fila (color, VACIO o CANASTO); `w` es la parada, y guarda de qué casilla vino cada quien. */
-export type Estado = { g: number[]; w: number[]; b: number; s: number };
-export type Paso = { q: 'sube' | 'espera'; i: number; b: number; s: number; h: number };
+/** ¡Suban, suban!: se llama una camioneta y todos los de su color que tengan paso corren a subirse.
+ * Cuando unos se van, dejan pasar a otros: una sola llamada puede llenar varias. */
+export const VACIO = -1, CANASTO = -2, BAHIAS = 4;
+export type Bus = { c: number; n: number };
+/** `mejor` es cuántas camionetas pueden salir juntas, hasta tres: con eso se gana la tercera estrella. */
+export type Nivel = { C: number; g: number[]; filas: Bus[][]; dificil: boolean; mejor: number };
+export type Parada = (Bus & { van: number; id: number }) | null;
+/** `g` es la gente (color, VACIO o CANASTO); `p` son los lugares de la calle; `k`, cuántas han salido de cada fila. */
+export type Estado = { g: number[]; p: Parada[]; k: number[]; id: number };
+/** `r` es la vuelta: lo de una misma vuelta pasa al mismo tiempo. */
+export type Paso = { q: 'sube'; r: number; i: number; h: number; camino: number[] } | { q: 'sale'; r: number; h: number; cadena: number };
 
-export const empezar = (n: Nivel, silla = 0): Estado => ({ g: [...n.g], w: Array(LUGARES + silla).fill(VACIO), b: 0, s: 0 });
-/** De qué casilla se llega a cada una entrando por arriba. -2: no hay paso; -1: es la primera fila. */
-export function pasos(g: readonly number[], C: number): number[] {
-  const de = Array<number>(g.length).fill(-2), q: number[] = [];
+export const empezar = (n: Nivel, extra = 0): Estado => ({ g: [...n.g], p: Array(BAHIAS + extra).fill(null), k: n.filas.map(() => 0), id: 0 });
+export const gano = (e: Estado) => e.g.every((c) => c < 0);
+/** De qué casilla se sale desde cada una hacia la calle. -2: no hay paso; -1: es la primera fila. */
+function salidas(g: readonly number[], C: number) {
+  const de = new Int16Array(g.length).fill(-2), q: number[] = [];
   for (let x = 0; x < C; x++) if (g[x] !== CANASTO) { de[x] = -1; q.push(x); }
   for (let k = 0; k < q.length; k++) {
     const i = q[k], x = i % C; if (g[i] !== VACIO) continue;
-    for (const j of [i - C, i + C, x ? i - 1 : -1, x < C - 1 ? i + 1 : -1]) if (j >= 0 && j < g.length && de[j] === -2 && g[j] !== CANASTO) { de[j] = i; q.push(j); }
+    for (const j of [i - C, x ? i - 1 : -1, x < C - 1 ? i + 1 : -1, i + C]) if (j >= 0 && j < g.length && de[j] === -2 && g[j] !== CANASTO) { de[j] = i; q.push(j); }
   }
-  return de;
+  return { de, q };
 }
-export const conPaso = (n: Nivel, e: Estado) => { const d = pasos(e.g, n.C); return e.g.flatMap((c, i) => (c >= 0 && d[i] !== -2 ? [i] : [])); };
-export const gano = (n: Nivel, e: Estado) => e.b >= n.buses.length;
-/** Una jugada. Devuelve null si la persona no tiene paso o ya no cabe en la parada. */
-export function tocar(n: Nivel, e: Estado, i: number): { e: Estado; pasos: Paso[] } | null {
-  if (!(e.g[i] >= 0) || pasos(e.g, n.C)[i] === -2) return null;
-  const x: Estado = { g: [...e.g], w: [...e.w], b: e.b, s: e.s }, p: Paso[] = [];
-  if (e.g[i] === n.buses[x.b]) { p.push({ q: 'sube', i, b: x.b, s: x.s, h: -1 }); x.s++; } else { const h = x.w.indexOf(VACIO); if (h < 0) return null; x.w[h] = i; p.push({ q: 'espera', i, b: -1, s: -1, h }); }
-  x.g[i] = VACIO;
-  // Llena, arranca; y de la parada se suben solos los que iban en la que sigue.
-  while (x.s === ASIENTOS) {
-    x.b++; x.s = 0;
-    for (let h = 0; h < x.w.length && x.s < ASIENTOS; h++) if (x.w[h] >= 0 && n.g[x.w[h]] === n.buses[x.b]) { p.push({ q: 'sube', i: x.w[h], b: x.b, s: x.s, h }); x.w[h] = VACIO; x.s++; }
+export const conPaso = (n: Nivel, g: readonly number[]) => { const { q } = salidas(g, n.C); return new Set(q.filter((i) => g[i] >= 0)); };
+export const puede = (n: Nivel, e: Estado, f: number) => e.k[f] < n.filas[f].length && e.p.includes(null);
+/** Llama a la primera camioneta de una fila. Devuelve cómo queda todo y lo que fue pasando, o null si no se puede. */
+export function llamar(n: Nivel, e0: Estado, f: number): { e: Estado; pasos: Paso[]; h: number; cadena: number } | null {
+  if (!puede(n, e0, f)) return null;
+  const e: Estado = { g: [...e0.g], p: e0.p.map((x) => x && { ...x }), k: [...e0.k], id: e0.id + 1 }, pasos: Paso[] = [], h = e.p.indexOf(null);
+  e.p[h] = { ...n.filas[f][e.k[f]++], van: 0, id: e0.id }; let cadena = 0;
+  for (let r = 0; ; r++) {
+    let algo = false; const orden = e.p.map((_, k) => k).filter((k) => e.p[k]).sort((a, b) => e.p[a]!.id - e.p[b]!.id);
+    for (const k of orden) {
+      const b = e.p[k]!, { de, q } = salidas(e.g, n.C), i = q.find((j) => e.g[j] === b.c); if (i === undefined) continue;
+      const camino: number[] = []; for (let j = i; j >= 0; j = de[j]) camino.push(j);
+      e.g[i] = VACIO; b.van++; algo = true; pasos.push({ q: 'sube', r, i, h: k, camino });
+      if (b.van === b.n) { e.p[k] = null; pasos.push({ q: 'sale', r, h: k, cadena: ++cadena }); }
+    }
+    if (!algo) break;
   }
-  return { e: x, pasos: p };
+  return { e, pasos, h, cadena };
 }
-export const atorado = (n: Nivel, e: Estado) => !gano(n, e) && !e.w.includes(VACIO) && !conPaso(n, e).some((i) => e.g[i] === n.buses[e.b]);
-/** Una lista de toques que gana, o null. Quien ya puede subirse siempre se sube primero: nunca estorba. */
-export function solucion(n: Nivel, desde: Estado = empezar(n), tope = 4000): number[] | null {
+export const atorado = (n: Nivel, e: Estado) => !gano(e) && !n.filas.some((_, f) => puede(n, e, f));
+/** Una lista de llamadas que gana, o null. */
+export function solucion(n: Nivel, desde: Estado = empezar(n), tope = 3000): number[] | null {
   const ya = new Set<string>(); let vueltas = 0;
   const f = (e: Estado, r: number[]): number[] | null => {
-    if (gano(n, e)) return r;
-    const k = `${e.g.join()}|${e.w.map((i) => (i < 0 ? -1 : n.g[i])).sort().join()}|${e.b}${e.s}`;
-    if (ya.has(k) || vueltas++ > tope) return null; ya.add(k);
-    const l = conPaso(n, e), si = l.find((i) => e.g[i] === n.buses[e.b]);
-    for (const i of si === undefined ? l : [si]) { const x = tocar(n, e, i), y = x && f(x.e, [...r, i]); if (y) return y; }
+    if (gano(e)) return r; const k = e.k.join(); if (ya.has(k) || vueltas++ > tope) return null; ya.add(k);
+    const l = n.filas.map((_, i) => ({ i, x: llamar(n, e, i) })).filter((o) => o.x).sort((a, b) => b.x!.cadena - a.x!.cadena);
+    for (const { i, x } of l) { const y = f(x!.e, [...r, i]); if (y) return y; }
     return null;
   };
   return f(desde, []);
 }
-/** Cada cuánto gana quien sube a los que puede y con los demás no piensa: así se mide qué tan difícil es. */
-export function aciegas(n: Nivel, rng: Rng, veces = 24): number {
-  let g = 0;
+/** Jugando al azar: cada cuánto gana, cuántas salen juntas en promedio y cuántas, lo más, en una partida ganada. */
+export function aciegas(n: Nivel, rng: Rng, veces = 30) {
+  let g = 0, media = 0, cadena = 0;
   for (let z = 0; z < veces; z++) {
-    let e = empezar(n);
-    while (!gano(n, e)) { const l = conPaso(n, e), si = l.find((i) => e.g[i] === n.buses[e.b]), x = tocar(n, e, si ?? l[Math.floor(rng() * l.length)]); if (!x) break; e = x.e; }
-    if (gano(n, e)) g++;
+    let e = empezar(n), c = 0;
+    while (!atorado(n, e) && !gano(e)) { const l = n.filas.flatMap((_, f) => (puede(n, e, f) ? [f] : [])), x = llamar(n, e, l[Math.floor(rng() * l.length)])!; if (x.cadena > 1) media += x.cadena; c = Math.max(c, x.cadena); e = x.e; }
+    if (gano(e)) { g++; cadena = Math.max(cadena, c); }
   }
-  return g / veces;
+  return { gana: g / veces, media: media / veces, cadena };
 }
 
-type Molde = { C: number; F: number; colores: number; meta: number; canastos?: number; tapados?: number; forma?: string };
-/** Los primeros diez enseñan una cosa a la vez; después, cada cinco viene uno difícil. */
-const MOLDES: Molde[] = [
-  { C: 3, F: 2, colores: 2, meta: 1 }, { C: 4, F: 3, colores: 3, meta: 0.95 }, { C: 4, F: 3, colores: 4, meta: 0.85 }, { C: 5, F: 3, colores: 4, meta: 0.7 }, { C: 5, F: 4, colores: 4, meta: 0.5 },
-  { C: 5, F: 4, colores: 4, meta: 0.75, canastos: 2 }, { C: 5, F: 4, colores: 5, meta: 0.5, canastos: 2 }, { C: 6, F: 4, colores: 5, meta: 0.4, canastos: 3 }, { C: 5, F: 4, colores: 4, meta: 0.7, tapados: 4 }, { C: 6, F: 4, colores: 5, meta: 0.2, tapados: 5 },
+const letras = (t: string) => [...t.replace(/\s/g, '')].map((c) => (c === '.' ? VACIO : c === '#' ? CANASTO : Number(c)));
+/** Los primeros se dibujaron a mano: en el primero, la tercera llamada llena tres camionetas de un jalón. */
+const A_MANO: Nivel[] = [
+  { C: 6, g: letras('110044 000000 111444 111444'), filas: [[{ c: 1, n: 8 }, { c: 4, n: 8 }, { c: 0, n: 8 }]], dificil: false, mejor: 3 },
 ];
+type Molde = { C: number; F: number; colores: number; filas: number; gana: number; canastos?: number };
 export function moldeDe(k: number): Molde {
-  if (k < MOLDES.length) return MOLDES[k];
-  const r = conSemilla(k * 31 + 7), v = k % 5;
-  return { C: 6, F: v === 0 ? 4 : r() < 0.5 ? 4 : 5, colores: v === 0 ? 5 : r() < 0.5 ? 5 : 6, meta: [0.55, 0.4, 0.3, 0.25, 0.08][v], canastos: r() < 0.5 ? 1 + Math.floor(r() * 4) : 0, tapados: r() < 0.5 ? 3 + Math.floor(r() * 5) : 0 };
+  const M: Molde[] = [
+    { C: 6, F: 4, colores: 3, filas: 1, gana: 1 }, { C: 6, F: 5, colores: 3, filas: 2, gana: 0.95 }, { C: 7, F: 6, colores: 4, filas: 3, gana: 0.75 }, { C: 7, F: 7, colores: 4, filas: 3, gana: 0.55 }, { C: 8, F: 7, colores: 5, filas: 3, gana: 0.3 },
+    { C: 8, F: 7, colores: 4, filas: 3, gana: 0.6, canastos: 4 }, { C: 8, F: 8, colores: 5, filas: 3, gana: 0.4, canastos: 4 }, { C: 8, F: 8, colores: 5, filas: 3, gana: 0.3 }, { C: 8, F: 8, colores: 6, filas: 3, gana: 0.35 }, { C: 8, F: 8, colores: 6, filas: 3, gana: 0.12 },
+  ];
+  if (k < M.length) return M[k];
+  const r = conSemilla(k * 31 + 7), v = k % 5; return { C: 8, F: 8, colores: v === 0 ? 5 : 6, filas: v === 2 ? 4 : 3, gana: [0.5, 0.35, 0.3, 0.2, 0.07][v], canastos: r() < 0.5 ? 2 + Math.floor(r() * 5) : 0 };
 }
-function armarUno({ C, F, colores, canastos = 0, tapados = 0, forma, meta }: Molde, rng: Rng): Nivel {
-  const libres = [...Array(C * F).keys()].filter((i) => !forma || forma[i] === 'X'), quietos = new Set(barajar(libres.filter((i) => i >= C && i < C * (F - 1)), rng).slice(0, canastos));
-  const sitios = libres.filter((i) => !quietos.has(i)), grupos = Math.floor(sitios.length / ASIENTOS);
-  const buses = barajar(Array.from({ length: grupos }, (_, i) => i % colores), rng), gente = barajar(buses.flatMap((c) => Array<number>(ASIENTOS).fill(c)), rng);
-  const g = Array<number>(C * F).fill(VACIO); quietos.forEach((i) => { g[i] = CANASTO; }); gente.forEach((c, k) => { g[sitios[k]] = c; });
-  return { C, g, buses, dificil: meta <= 0.12, tapados: barajar(sitios.slice(0, gente.length).filter((i) => i >= C), rng).slice(0, tapados) };
+/** Reparte a la gente en camionetas y las camionetas en filas. */
+function formar(C: number, g: number[], filas: number, gana: number, r: Rng): Nivel {
+  const buses: Bus[] = [];
+  for (const c of new Set(g.filter((x) => x >= 0))) { let n = g.filter((x) => x === c).length; while (n > 0) { const q = n <= 10 ? (n > 7 && r() < 0.5 ? Math.ceil(n / 2) : n) : 4 + Math.floor(r() * 5); buses.push({ c, n: q }); n -= q; } }
+  const f: Bus[][] = Array.from({ length: filas }, () => []); barajar(buses, r).forEach((b, k) => f[k % filas].push(b));
+  return { C, g, filas: f, dificil: gana <= 0.12, mejor: 1 };
 }
-/** Prueba varias y se queda con la que mejor le atina a la dificultad. Todas tienen solución. */
-function escoger(m: Molde, semilla: number, intentos: number): Nivel {
-  let mejor: Nivel | null = null, d = 9;
-  for (let s = 0; s < intentos || !mejor; s++) {
-    const r = conSemilla(semilla * 1009 + s), n = armarUno(m, r); if (!solucion(n, undefined, s > 200 ? 9000 : 1500)) continue;
-    const q = Math.abs(aciegas(n, r) - m.meta); if (q < d) { d = q; mejor = n; } if (d < 0.05) break;
-  }
-  return mejor!;
+function manchas(m: Molde, r: Rng) {
+  const { C, F, colores } = m, N = C * F, semillas = Array.from({ length: colores * 2 + 2 }, (_, k) => ({ x: r() * C, y: r() * F, c: k % colores }));
+  const g = Array.from({ length: N }, (_, i) => { let d = 99, c = 0; for (const s of semillas) { const q = Math.hypot((i % C) + 0.5 - s.x, (Math.floor(i / C) + 0.5 - s.y) * 1.25) + r() * 0.7; if (q < d) { d = q; c = s.c; } } return c; });
+  for (const i of barajar([...Array(N).keys()].filter((i) => i >= C && i < N - C), r).slice(0, m.canastos ?? 0)) g[i] = CANASTO;
+  return g;
+}
+/** La gente formada como un tejido, con gente de otro color alrededor. La fila de abajo es la que queda junto a la calle. */
+const ROPA_DE = [0, 1, 4, 3, 5, 2];
+function dibujo(f: Figura) {
+  const l = f.d.split('/').filter((x) => /[1-6]/.test(x)), usa = new Set([...f.d].filter((x) => x >= '1' && x <= '6').map((x) => ROPA_DE[Number(x) - 1])), fondo = [2, 1, 4, 5, 3, 0].find((c) => !usa.has(c))!;
+  return ['........', ...l, '........'].reverse().flatMap((x) => [...x].map((c) => (c === '.' ? fondo : ROPA_DE[Number(c) - 1])));
 }
 const hechos = new Map<string, Nivel>();
 /** `n12` es el nivel 13; `d5`, el rompecabezas del día 5, y `x5` su versión difícil. Siempre sale el mismo para todos. */
-export function nivelDe(clave: string): Nivel {
-  const ya = hechos.get(clave); if (ya) return ya;
-  const num = Number(clave.slice(1)), forma = clave[0] === 'd' ? figuraDe(semanaDe(num)).fila : undefined;
-  const n = clave[0] === 'n' ? escoger(moldeDe(num), num + 1, 24)
-    : clave[0] === 'x' ? escoger({ C: 6, F: 5, colores: 6, meta: 0.05, canastos: 3 }, num * 2 + 90001, 24)
-    : escoger({ C: forma ? 7 : 6, F: forma ? 5 : 4, colores: 5, meta: 0.5, forma }, num * 2 + 50000, 24);
+export function nivelDe(clave: string, buscar?: (gana: number, armar: (s: number) => Nivel, vale: (n: Nivel) => boolean) => Nivel): Nivel {
+  const ya = hechos.get(clave); if (ya) return ya; const num = Number(clave.slice(1)), t = clave[0];
+  if (t === 'n' && A_MANO[num]) return A_MANO[num];
+  const m: Molde = t === 'n' ? moldeDe(num) : t === 'x' ? { C: 8, F: 8, colores: 6, filas: 3, gana: 0.05, canastos: 4 } : { C: 8, F: 0, colores: 0, filas: 3, gana: 0.45 };
+  // Después de cada nivel difícil también hay un dibujo. El del día, el lunes, es el de la semana.
+  const f = t === 'd' ? (num - 6) % 7 === 0 || num < 0 ? figuraDe(semanaDe(num)) : TODAS[(num * 5) % TODAS.length] : t === 'n' && num > 9 && num % 5 === 0 ? TODAS[Math.floor(num / 5) % TODAS.length] : undefined;
+  const base = t === 'n' ? num + 1 : t === 'x' ? num * 2 + 90001 : num * 2 + 50000;
+  const armar = (s: number) => { const r = conSemilla(base * 1009 + s); return formar(m.C, f ? dibujo(f) : manchas(m, r), m.filas, m.gana, r); };
+  // Buscar un buen reparto tarda en un teléfono: ya viene escogido (scripts/semillas.mjs). Fuera de la tabla sirve el primero que tenga solución.
+  const v = buscar ? '' : (SEMILLAS[t as 'n'] ?? '').slice(num * 2, num * 2 + 2); let n: Nivel;
+  if (v.length === 2 && num >= 0) n = { ...armar(CIFRAS.indexOf(v[0])), mejor: Number(v[1]) };
+  else { let s = 0; const vale = (x: Nivel) => !x.g.some((c, i) => c >= 0 && encerrado(x, i)) && !!solucion(x); do n = armar(s++); while (!vale(n)); if (buscar) n = buscar(m.gana, armar, vale); }
   hechos.set(clave, n); return n;
 }
+export const CIFRAS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+const encerrado = (n: Nivel, i: number) => { const v = n.g.map((c) => (c === CANASTO ? c : VACIO)); return salidas(v, n.C).de[i] === -2; };
 
-/** Lo que se guarda: qué nivel, los toques en orden, cuántas veces se regresó y si se puso un lugar más. */
+/** Lo que se guarda: qué nivel, las filas que se llamaron en orden, cuántas veces se regresó y si se puso un lugar más. */
 export type Partida = { k: string; t: number[]; u: number; s: 0 | 1 };
 export const nueva = (k: string): Partida => ({ k, t: [], u: 0, s: 0 });
-export function repetir(n: Nivel, p: Partida): Estado | null {
-  let e = empezar(n, p.s);
-  for (const i of p.t) { const x = tocar(n, e, i); if (!x) return null; e = x.e; }
-  return e;
+export function repetir(n: Nivel, p: Partida): { e: Estado; cadena: number } | null {
+  let e = empezar(n, p.s), cadena = 0;
+  for (const f of p.t) { const x = llamar(n, e, f); if (!x) return null; e = x.e; cadena = Math.max(cadena, x.cadena); }
+  return { e, cadena };
 }
 export function leerPartida(txt: string, k: string): Partida {
   try {
@@ -113,5 +136,5 @@ export function leerPartida(txt: string, k: string): Partida {
   } catch { /* se empieza de nuevo */ }
   return nueva(k);
 }
-/** Tres estrellas sin regresar ninguna jugada, dos con una o dos. */
-export const estrellasDe = (p: Partida) => (p.u === 0 ? 3 : p.u <= 2 ? 2 : 1);
+/** Una por terminar, otra por no regresar y otra por mandar tres juntas (o las que ese nivel dé). */
+export const estrellasDe = (p: Partida) => { const n = nivelDe(p.k); return 1 + (p.u ? 0 : 1) + ((repetir(n, p)?.cadena ?? 0) >= n.mejor ? 1 : 0); };

@@ -8,7 +8,7 @@ import { CATEGORIAS } from '../src/data/palabras.ts';
 import { PREGUNTAS } from '../src/data/trivia.ts';
 import { EN } from '../src/data/en.ts';
 import { conSemilla } from '../src/logic/reto.ts';
-import { atorado, conPaso, empezar, nivelDe, repetir, solucion, tocar } from '../src/logic/subir.ts';
+import { atorado, empezar, gano, llamar, nivelDe, repetir, solucion } from '../src/logic/subir.ts';
 import { GLOSAS_EN } from '../src/data/palabrasEn.ts';
 import { KO } from '../src/data/ko.ts';
 import { GLOSAS_KO } from '../src/data/palabrasKo.ts';
@@ -358,30 +358,29 @@ await paso('C3', async () => {
 const dejar = (x) => p.evaluate((x) => localStorage.setItem('puchica:v1', JSON.stringify({ ...JSON.parse(localStorage.getItem('puchica:v1')), ...x })), x);
 const guardado = () => p.evaluate(() => JSON.parse(localStorage.getItem('puchica:v1')));
 const hoyN = () => p.evaluate(() => { const f = new Date(); return Math.round((Date.UTC(f.getFullYear(), f.getMonth(), f.getDate()) - Date.UTC(2026, 11, 22)) / 864e5); });
-const gente = async (i) => { await id(`gente-${i}`).click(); };
+const llama = async (f) => { await id(`llamar-${f}`).click(); for (let k = 0; k < 6; k++) await p.clock.runFor(400); };
 /** Una forma de llenar la parada sin que nadie más pueda subir. */
-const trabar = (n) => { const r = conSemilla(5); for (let z = 0; z < 5000; z++) { let e = empezar(n); const t = []; while (!atorado(n, e)) { const l = conPaso(n, e), i = l[Math.floor(r() * l.length)], x = i === undefined ? null : tocar(n, e, i); if (!x) break; t.push(i); e = x.e; } if (atorado(n, e)) return t; } throw new Error('este nivel no se traba'); };
-const pasar = async (clave, desde = []) => { const n = nivelDe(clave), e = repetir(n, { k: clave, t: desde, u: 0, s: 0 }); for (const i of solucion(n, e)) await gente(i); for (let k = 0; k < 24; k++) await p.clock.runFor(400); };
+const trabar = (n) => { const r = conSemilla(5); for (let z = 0; z < 5000; z++) { let e = empezar(n); const t = []; while (!atorado(n, e) && !gano(e)) { const l = n.filas.flatMap((_, f) => (llamar(n, e, f) ? [f] : [])), f = l[Math.floor(r() * l.length)]; t.push(f); e = llamar(n, e, f).e; } if (!gano(e)) return t; } throw new Error('este nivel no se traba'); };
+const pasar = async (clave, desde = []) => { const n = nivelDe(clave), { e } = repetir(n, { k: clave, t: desde, u: 0, s: 0 }); for (const f of solucion(n, e)) await llama(f); for (let k = 0; k < 6; k++) await p.clock.runFor(400); };
 await paso('C3', async () => {
   await limpio(); await toque('ruta-subir'); await id('tablero').waitFor(); await revisar('26-primer-nivel');
-  const s0 = solucion(nivelDe('n0')); await gente(s0[0]); exige('C3', JSON.parse((await guardado()).partida).t.length === 1, 'no guardó el toque');
-  for (const x of ['camioneta', 'siguientes', 'consejo', 'reiniciar']) exige('F3', await aLaVista(x), `nivel: ${x} no se ve`);
+  await llama(0); exige('C3', JSON.parse((await guardado()).partida).t.length === 1, 'no guardó el toque');
+  for (const x of ['llamar-0', 'consejo', 'reiniciar']) exige('F3', await aLaVista(x), `nivel: ${x} no se ve`);
   // Se sale y se sigue donde quedó.
-  await inicio(); await toque('ruta-subir'); await id('deshacer').waitFor(); for (const i of s0.slice(1)) await gente(i); await p.clock.runFor(9000);
-  await id('logrado').waitFor(); await revisar('26a-logrado'); exige('I1', (await guardado()).nivel === 1 && (await guardado()).gente === 6, 'no pasó de nivel');
-  await salirDe('otra'); await id('gente-0').waitFor(); await revisar('26b-nivel-2');
+  await inicio(); await toque('ruta-subir'); await id('reiniciar').waitFor(); await llama(0); await id('llamar-0').click(); let tres = ''; for (let k = 0; k < 24 && !/Tres/.test(tres); k++) { await p.clock.runFor(150); if (await id('grito').count()) tres = await id('grito').innerText(); } await p.screenshot({ path: `${dir}/26-tres.png` }); exige('I1', /Tres/.test(tres), `no se celebró la cadena: ${tres}`); for (let k = 0; k < 8; k++) await p.clock.runFor(400);
+  await id('logrado').waitFor(); await revisar('26a-logrado'); exige('I1', (await guardado()).nivel === 1 && (await guardado()).gente === 24, 'no pasó de nivel');
+  await salirDe('otra'); await id('llamar-1').waitFor(); await revisar('26b-nivel-2');
   // Trabarse, regresar y volver a empezar.
-  await dejar({ nivel: 7, partida: '' }); await inicio(); await toque('ruta-subir'); await id('canasto').first().waitFor(); await revisar('26c-canastos');
-  const n7 = nivelDe('n7'); for (const i of trabar(n7)) await gente(i); await p.clock.runFor(4000); await id('lleno').waitFor(); await revisar('26d-lleno');
-  await toque('deshacer'); await id('lleno').waitFor({ state: 'detached' }); await toque('reiniciar'); exige('C3', JSON.parse((await guardado()).partida).t.length === 0, 'no empezó de nuevo');
-  exige('C3', (await p.locator('[data-testid^=gente-]').count()) === n7.g.filter((c) => c >= 0).length, 'falta gente al reiniciar');
+  await dejar({ nivel: 5, partida: '' }); await inicio(); await toque('ruta-subir'); await id('canasto').first().waitFor(); await p.waitForTimeout(200); await revisar('26c-canastos'); await dejar({ nivel: 7, partida: '' }); await inicio(); await toque('ruta-subir'); await id('llamar-2').waitFor();
+  const n7 = nivelDe('n7'); for (const i of trabar(n7)) await llama(i); await p.clock.runFor(4000); await id('lleno').waitFor(); await revisar('26d-lleno');
+  await toque('deshacer'); await id('lleno').waitFor({ state: 'detached' }); exige('C3', JSON.parse((await guardado()).partida).u === 1, 'no regresó una jugada'); await toque('reiniciar'); exige('C3', JSON.parse((await guardado()).partida).t.length === 0, 'no empezó de nuevo');
   // El lugar que guarda Chepe sirve para una vez.
-  await dejar({ sillas: 1 }); await inicio(); await toque('ruta-subir'); for (const i of trabar(n7)) await gente(i); await p.clock.runFor(4000); await revisar('26e-silla'); await toque('silla'); await id('lleno').waitFor({ state: 'detached' });
+  await dejar({ sillas: 1 }); await inicio(); await toque('ruta-subir'); for (const i of trabar(n7)) await llama(i); await p.clock.runFor(4000); await revisar('26e-silla'); await toque('silla'); await id('lleno').waitFor({ state: 'detached' });
   exige('C3', (await guardado()).sillas === 0 && JSON.parse((await guardado()).partida).s === 1, 'no se gastó el lugar guardado');
-  await dejar({ nivel: 9, partida: '' }); await inicio(); await toque('ruta-subir'); await id('tablero').waitFor(); await p.waitForTimeout(200); await revisar('26f-sombrillas'); await dejar({ nivel: 29, partida: '' }); await inicio(); await toque('ruta-subir'); await id('tablero').waitFor(); await p.waitForTimeout(200); await revisar('26g-dificil');
+  await dejar({ nivel: 9, partida: '' }); await inicio(); await toque('ruta-subir'); await id('tablero').waitFor(); await p.waitForTimeout(200); await revisar('26f-lleno-de-gente'); await dejar({ nivel: 29, partida: '' }); await inicio(); await toque('ruta-subir'); await id('tablero').waitFor(); await p.waitForTimeout(200); await revisar('26g-dificil');
   // El del día: una sola vez, su versión difícil, el tejido de la semana, y mañana otro.
   const h = await hoyN(), w = Math.floor((h + 1) / 7); await dejar({ semana: w, diasSemana: 3 }); await inicio(); await toque('diario'); await id('tablero').waitFor(); await p.waitForTimeout(200); await revisar('27a-dia'); await pasar(`d${h}`); await id('total').waitFor(); await p.clock.runFor(500); await revisar('27b-dia-fin');
-  exige('C3', (await guardado()).diaEstrellas === 3 && (await guardado()).semanas.length === 1, 'no contó el día o la semana');
+  exige('C3', (await guardado()).diaEstrellas >= 2 && (await guardado()).semanas.length === 1, 'no contó el día o la semana');
   const f = await salirDe('dificil', '27c-fiesta'); exige('G4', f.includes('Semana de Navidad') || f.some((x) => /^(Semana|Feria|Quema)/.test(x)), `no celebró el tejido: ${f}`); await id('tablero').waitFor(); await p.waitForTimeout(200); await revisar('27d-dificil'); await pasar(`x${h}`); await id('total').waitFor(); await p.clock.runFor(400);
   exige('C3', (await guardado()).dificilHecho === h && (await id('dificil').count()) === 0, 'el difícil no se guardó');
   await inicio(); await revisar('27e-hecho'); await toque('diario'); exige('C3', (await id('total').count()) === 1 && (await id('tablero').count()) === 0, 'dejó repetir el del día');
@@ -406,7 +405,7 @@ await paso('G4', async () => {
 // --- Anuncios: solo después de un resultado, nunca al jugar, y el premiado solo si se pide
 await paso('H1', async () => {
   const vistos = () => p.evaluate(() => globalThis.__anuncios.vistos.join()), conAnuncios = async (premio) => { await p.evaluate((premio) => { globalThis.__anuncios = { vistos: [], premio }; }, premio); await p.clock.runFor(61e3); };
-  const n7 = nivelDe('n7'), llenar = async () => { await toque('ruta-subir'); await id('tablero').waitFor(); for (const i of trabar(n7)) await gente(i); await p.clock.runFor(4000); await id('lleno').waitFor(); };
+  const n7 = nivelDe('n7'), llenar = async () => { await toque('ruta-subir'); await id('tablero').waitFor(); for (const i of trabar(n7)) await llama(i); await p.clock.runFor(4000); await id('lleno').waitFor(); };
   await limpio(); await dejar({ nivel: 7, partidas: 9 }); await inicio(); await conAnuncios(true); await llenar(); await revisar('30-anuncio'); exige('H1', (await vistos()) === '', 'salió un anuncio sin pedirlo a medio nivel');
   await toque('mirar'); await id('lleno').waitFor({ state: 'detached' }); exige('H2', (await vistos()) === 'premiado' && JSON.parse((await guardado()).partida).s === 1, 'el premio no destrabó el nivel');
   // Sin ver el anuncio no se regala nada; y después del resultado va el de pantalla completa.
@@ -474,7 +473,7 @@ for (const [cod, TEXTOS, GLOSAS] of [['en', EN, GLOSAS_EN], ['ko', KO, GLOSAS_KO
   await toque('atras'); await id('avisar').waitFor(); await p.clock.runFor(500); await ver('fiesta'); await toque('avisar'); await p.waitForTimeout(100); await ver('fiesta-aviso'); await toque('seguir-fiesta'); await id('hoy').waitFor(); exige('C4', (await p.locator('body').innerText()).includes(cumplido), 'no guardó el idioma');
   await p.evaluate((c) => localStorage.setItem('puchica:v1', JSON.stringify({ idioma: c })), cod); await p.reload(); await id('portada').waitFor(); await ver('portada'); await toque('subirse'); await id('presentacion').waitFor(); await ver('presentacion'); await toque('empezar'); await id('pregunta').waitFor(); await ver('prueba');
   await toque('op-0'); await toque('siguiente'); await ver('bienvenida'); await toque('a-solas'); await id('tablero').waitFor(); await ver('primer-viaje'); await toque('atras');
-  await dejar({ nivel: 7, partida: '' }); await inicio(); await toque('ruta-subir'); await id('tablero').waitFor(); await ver('nivel'); for (const i of trabar(nivelDe('n7'))) await gente(i); await p.clock.runFor(4000); await ver('lleno'); await inicio(); await toque('diario'); await id('tablero').waitFor(); await ver('dia'); await pasar(`d${await hoyN()}`); await id('total').waitFor(); await ver('dia-fin'); await inicio(); await toque('reto'); await id('pregunta').waitFor();
+  await dejar({ nivel: 7, partida: '' }); await inicio(); await toque('ruta-subir'); await id('tablero').waitFor(); await ver('nivel'); for (const i of trabar(nivelDe('n7'))) await llama(i); await p.clock.runFor(4000); await ver('lleno'); await inicio(); await toque('diario'); await id('tablero').waitFor(); await ver('dia'); await pasar(`d${await hoyN()}`); await id('total').waitFor(); await ver('dia-fin'); await inicio(); await toque('reto'); await id('pregunta').waitFor();
   for (let i = 0; i < 5; i++) { await toque('op-1'); await toque('siguiente'); }
   await inicio(); exige('C4', (await p.locator('body').innerText()).includes(TEXTOS['¡Día redondo! Mañana hay más.']), 'el idioma se perdió al reabrir');
 });

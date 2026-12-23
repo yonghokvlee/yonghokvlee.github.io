@@ -23,7 +23,7 @@ export function sonar(s: Sonido, sube = 0) {
   if (!activo) return;
   try {
     const p = (listos[s] ??= createAudioPlayer(FUENTES[s]));
-    if (s === 'cabal') { p.shouldCorrectPitch = false; p.setPlaybackRate(1 + 0.12 * Math.min(6, sube)); }
+    if (s === 'cabal' || s === 'bulto') { p.shouldCorrectPitch = false; p.setPlaybackRate(1 + (s === 'bulto' ? 0.07 : 0.12) * Math.min(8, sube)); }
     Promise.resolve(p.seekTo(0)).catch(() => {});
     p.play();
   } catch { /* sin audio */ }

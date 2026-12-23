@@ -19,9 +19,13 @@ appId: com.yonghokvlee.puchica
 - takeScreenshot: 1-inicio
 - tapOn: { id: "ruta-subir" }
 - assertVisible: { id: "tablero" }
-- tapOn: { id: "gente-1" }
-- extendedWaitUntil: { visible: { id: "deshacer" }, timeout: 5000 }
+- tapOn: { id: "llamar-0" }
+- extendedWaitUntil: { visible: { id: "reiniciar" }, timeout: 5000 }
 - takeScreenshot: 1b-suban
+- tapOn: { id: "llamar-0" }
+- tapOn: { id: "llamar-0" }
+- extendedWaitUntil: { visible: { id: "logrado" }, timeout: 15000 }
+- takeScreenshot: 1c-suban
 - tapOn: { id: "atras" }
 - tapOn: { id: "ruta-impostor" }
 - tapOn: { id: "arrancar" }

@@ -1,22 +1,23 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, Share, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
-import { Faja } from '../Adornos';
+import Svg, { Path } from 'react-native-svg';
+import { Faja, Papelitos } from '../Adornos';
 import { useHayPremio, verPorPremio } from '../anuncios';
 import { Avance } from '../Avance';
 import { Camioneta } from '../Camioneta';
-import { Bus, BUS, Canasto, Persona, Tejido } from '../Gente';
+import { Bus, Canasto, Persona, Tejido } from '../Gente';
 import type { Cambiar, Datos } from '../guardado';
 import { tr } from '../idioma';
 import { retoHecho } from '../logic/hoy';
 import type { Juego } from '../logic/juego';
 import { numeroDe, semanaDe } from '../logic/reto';
 import { figuraDe, META_SEMANA, sumarSemana, type Figura } from '../logic/semana';
-import { ASIENTOS, atorado, CANASTO, conPaso, estrellasDe, gano, leerPartida, nivelDe, nueva, pasos, repetir, tocar, VACIO, type Partida } from '../logic/subir';
+import { atorado, CANASTO, conPaso, estrellasDe, gano, leerPartida, llamar, nivelDe, nueva, puede, repetir, type Partida } from '../logic/subir';
 import { pideCalma } from '../quieto';
 import { sonar } from '../sonido';
 import { C, F, RUTAS, TIENDA } from '../tema';
+import { Chepe } from '../Chepe';
 import { Atras, Boton, Letrero, Pantalla, T } from '../ui';
 import type { Festejo } from './Fiesta';
 import type { Destino } from './Inicio';
@@ -52,136 +53,136 @@ export function Subir({ datos, cambiar, salir, terminada, festejar, ir, modoInic
 }
 
 type Punto = [number, number];
-/** Quien camina va cuadra por cuadra, siempre al mismo paso, con un vaivén. */
-function Camina({ pts, alFinal, salta, children }: { pts: Punto[]; alFinal: () => void; salta: boolean; children: React.ReactNode }) {
-  const t = useMemo(() => new Animated.Value(0), [pts]), [brinca] = useState(() => new Animated.Value(0)), fin = useRef(alFinal); fin.current = alFinal;
-  const { en, total } = useMemo(() => { let d = 0; const a = pts.map((p, i) => (d += i ? Math.max(0.01, Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1])) : 0)); return { en: a, total: d }; }, [pts]);
-  useEffect(() => {
-    if (pts.length < 2) return;
-    if (pideCalma()) { t.setValue(1); fin.current(); return; }
-    const a = Animated.timing(t, { toValue: 1, duration: Math.min(620, 90 + total / 0.75), easing: Easing.linear, useNativeDriver: true });
-    a.start(({ finished }) => { if (finished) fin.current(); });
-    return () => a.stop();
-  }, [pts]);
-  useEffect(() => {
-    if (!salta || pideCalma()) return;
-    const a = Animated.loop(Animated.sequence([1, 0].map((toValue) => Animated.timing(brinca, { toValue, duration: 420, easing: Easing.inOut(Easing.quad), useNativeDriver: true }))));
-    a.start(); return () => { a.stop(); brinca.setValue(0); };
-  }, [salta]);
-  const r = en.map((x) => x / (total || 1)), anda = pts.length > 1;
-  const x = anda ? t.interpolate({ inputRange: r, outputRange: pts.map((p) => p[0]) }) : pts[0][0], y = anda ? t.interpolate({ inputRange: r, outputRange: pts.map((p) => p[1]) }) : pts[0][1];
-  const giro = t.interpolate({ inputRange: [0, 0.15, 0.4, 0.65, 0.9, 1], outputRange: ['0deg', '6deg', '-6deg', '6deg', '-6deg', '0deg'] });
-  return <Animated.View pointerEvents="box-none" style={{ position: 'absolute', left: 0, top: 0, zIndex: anda ? 5 : 1, transform: [{ translateX: x }, { translateY: y }, { rotate: anda ? giro : '0deg' }, { translateY: brinca.interpolate({ inputRange: [0, 1], outputRange: [0, -7] }) }] }}>{children}</Animated.View>;
-}
-/** Una camioneta que llega por la izquierda, espera y se va por la derecha. */
-function Entra({ estado, desde, hasta, listo, children }: { estado: 'esta' | 'llega' | 'sale'; desde: number; hasta: number; listo: () => void; children: React.ReactNode }) {
-  const [x] = useState(() => new Animated.Value(estado === 'llega' && !pideCalma() ? desde : 0));
-  useEffect(() => {
-    if (estado === 'esta') return;
-    if (pideCalma()) { x.setValue(estado === 'sale' ? hasta : 0); listo(); return; }
-    const a = Animated.timing(x, { toValue: estado === 'sale' ? hasta : 0, duration: 380, easing: estado === 'sale' ? Easing.in(Easing.quad) : Easing.out(Easing.cubic), useNativeDriver: true });
-    a.start(({ finished }) => { if (finished) listo(); }); return () => a.stop();
-  }, [estado]);
-  return <Animated.View style={{ position: 'absolute', left: 0, top: 0, transform: [{ translateX: x }] }}>{children}</Animated.View>;
-}
-
 const COLORES = ['rojo', 'azul', 'morado', 'verde', 'rosado', 'anaranjado'];
-const PIE = 132;
+/** Alguien de la gente: quieto hasta que le toca, y entonces corre a su camioneta. */
+const Quien = memo(function Quien({ c, x, y, alto, paso, corre, alLlegar }: { c: number; x: number; y: number; alto: number; paso: boolean; corre?: { en: number; pts: Punto[] }; alLlegar: () => void }) {
+  const [t] = useState(() => new Animated.Value(0)), w = (alto * 42) / 60, fin = useRef(alLlegar); fin.current = alLlegar;
+  const via = useMemo(() => { if (!corre) return null; let d = 0; const l = corre.pts.map((p, i) => (d += i ? Math.max(1, Math.hypot(p[0] - corre.pts[i - 1][0], p[1] - corre.pts[i - 1][1])) : 0)); return { l: l.map((v) => v / d), d }; }, [corre]);
+  useEffect(() => {
+    if (!corre || !via) return;
+    if (pideCalma()) { fin.current(); return; }
+    const a = Animated.timing(t, { toValue: 1, delay: corre.en, duration: Math.min(560, 130 + via.d * 0.85), easing: Easing.linear, useNativeDriver: true });
+    a.start(({ finished }) => { if (finished) fin.current(); }); return () => a.stop();
+  }, [corre]);
+  const de = (k: 0 | 1) => (via && corre ? t.interpolate({ inputRange: via.l, outputRange: corre.pts.map((p) => p[k]) }) : k ? y : x);
+  const giro = t.interpolate({ inputRange: [0, 0.2, 0.4, 0.6, 0.8, 1], outputRange: ['0deg', '9deg', '-9deg', '9deg', '-9deg', '0deg'] });
+  return <Animated.View pointerEvents="none" style={{ position: 'absolute', left: -w / 2, top: -alto / 2, width: w, height: alto, zIndex: corre ? 5 : 1, opacity: paso || corre ? 1 : 0.62, transform: [{ translateX: de(0) }, { translateY: de(1) }, { rotate: giro }] }}><Persona c={c} alto={alto} /></Animated.View>;
+});
+/** Una camioneta en la calle: entra desde su fila, espera y se va por la derecha. */
+function EnCalle({ v, x, y, ancho, W, alSalir }: { v: Viva; x: number; y: number; ancho: number; W: number; alSalir: () => void }) {
+  const [llega] = useState(() => new Animated.Value(v.desde && !pideCalma() ? 0 : 1)), [sale] = useState(() => new Animated.Value(0)), [bota] = useState(() => new Animated.Value(0));
+  useEffect(() => { if (v.desde) Animated.timing(llega, { toValue: 1, duration: 170, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(); }, []);
+  // Cada quien que se sube la hace brincar un poquito.
+  useEffect(() => { if (!v.van || pideCalma()) return; bota.setValue(1); Animated.timing(bota, { toValue: 0, duration: 130, useNativeDriver: true }).start(); }, [v.van]);
+  useEffect(() => {
+    if (!v.sale) return; if (pideCalma()) { alSalir(); return; }
+    Animated.timing(sale, { toValue: 1, duration: 420, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => alSalir());
+  }, [v.sale]);
+  const [dx, dy] = v.desde ?? [x, y];
+  return <Animated.View pointerEvents="none" style={{ position: 'absolute', left: x, top: y, width: ancho, height: ancho, zIndex: v.sale ? 8 : 6, transform: [
+    { translateX: Animated.add(llega.interpolate({ inputRange: [0, 1], outputRange: [dx - x, 0] }), sale.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0, -10, W - x + 40] })) },
+    { translateY: Animated.add(llega.interpolate({ inputRange: [0, 1], outputRange: [dy - y, 0] }), bota.interpolate({ inputRange: [0, 1], outputRange: [0, -5] })) },
+    { rotate: sale.interpolate({ inputRange: [0, 0.3, 1], outputRange: ['0deg', '-7deg', '6deg'] }) }] }}><Bus c={v.c} faltan={v.n - v.van} ancho={ancho} /></Animated.View>;
+}
+type Viva = { id: number; c: number; n: number; van: number; h: number; desde?: Punto; sale?: boolean };
+const JUNTAS = ['', '', '¡Dos de un jalón!', '¡Tres de un jalón!', '¡Cuatro de un jalón!', '¡Cinco de un jalón!'];
+const VUELTA = 62; // milisegundos entre uno que corre y el siguiente
+
 function Tablero({ clave, modo, inicial, listo, sillas, figura, guardar, rehacer, gastar, terminar, otra, salir }: {
   clave: string; modo: Modo; inicial: Partida; listo: number; sillas: number; figura?: Figura; guardar: (p: Partida) => void; rehacer: (p: Partida) => void; gastar: () => void; terminar: (p: Partida) => void; otra: () => void; salir: () => void;
 }) {
   const m = useSafeAreaInsets(), { width, height } = useWindowDimensions(), n = nivelDe(clave), num = Number(clave.slice(1));
-  const [p0] = useState(inicial), [e0] = useState(() => repetir(n, p0)!);
+  const [p0] = useState(inicial), [r0] = useState(() => repetir(n, p0)!), e0 = r0.e;
   const partida = useRef(p0), e = useRef(e0), [, setToques] = useState(0), [dice, setDice] = useState('');
-  // Medidas: cielo con la camioneta, la parada y la fila.
-  const W = Math.min(width, 520), alto = height - m.top - m.bottom - 60 - PIE, cielo = Math.max(150, Math.min(alto * 0.36, 230)), filas = n.g.length / n.C;
-  const lado = Math.min(64, (W - 12) / n.C, (alto - cielo - 72) / filas), pt = Math.min(62, (W - 16) / e0.w.length), quien = Math.min(lado * 1.16, 70), ancho = Math.min(W * 0.66, ((cielo - 46) * BUS.w) / BUS.h), bx = (W - ancho) / 2, by = cielo - (ancho * BUS.h) / BUS.w - 2;
-  const arriba = cielo + 72 + Math.max(0, (alto - cielo - 72 - lado * filas) * 0.35);
-  const casa = (i: number): Punto => [W / 2 + ((i % n.C) - (n.C - 1) / 2) * lado, arriba + (Math.floor(i / n.C) + 0.5) * lado], lugar = (h: number): Punto => [W / 2 + (h - (e0.w.length - 1) / 2) * pt, cielo + 40];
-  const puerta: Punto[] = [[bx + ancho * 0.84, cielo + 6], [bx + ancho * 0.8, by + ancho * 0.24]];
-  const [pos, setPos] = useState<Record<number, Punto[]>>(() => ({ ...Object.fromEntries(e0.g.flatMap((c, i) => (c >= 0 ? [[i, [casa(i)]]] : []))), ...Object.fromEntries(e0.w.flatMap((i, h) => (i >= 0 ? [[i, [lugar(h)]]] : []))) }));
-  const [buses, setBuses] = useState<{ b: number; est: 'esta' | 'llega' | 'sale'; van: number }[]>(() => (e0.b < n.buses.length ? [{ b: e0.b, est: 'esta', van: e0.s }] : []));
-  // Lo que se ve va detrás de lo que se tocó: nadie se sube antes de que llegue su camioneta.
-  const vivo = useRef(true), van = useRef<Record<number, number>>({ [e0.b]: e0.s }), caminan = useRef<Record<number, () => void>>({}), llegadas = useRef<Record<number, { p: Promise<void>; ya: () => void }>>({}), cola = useRef<Record<number, Promise<void>>>({});
-  const llega = (b: number) => (llegadas.current[b] ??= (() => { let ya = () => {}; const p = new Promise<void>((r) => { ya = r; }); return { p, ya }; })());
-  useEffect(() => { vivo.current = true; llega(e0.b).ya(); if (gano(n, e0) && !listo) terminar(p0); return () => { vivo.current = false; }; }, []);
-  const caminar = (i: number, pts: Punto[]) => new Promise<void>((r) => { caminan.current[i] = r; setPos((x) => ({ ...x, [i]: pts })); });
-  const abordar = async (i: number, b: number, pts: Punto[], antes?: Promise<void>) => {
-    await antes; await llega(b).p; if (!vivo.current) return;
-    await caminar(i, [...pts, ...puerta]); if (!vivo.current) return;
-    const ya = (van.current[b] = (van.current[b] ?? 0) + 1);
-    setPos((x) => { const y = { ...x }; delete y[i]; return y; }); setBuses((l) => l.map((x) => (x.b === b ? { ...x, van: ya } : x))); sonar('bulto');
-    if (ya < ASIENTOS) return;
-    await new Promise((r) => setTimeout(r, 160)); if (!vivo.current) return;
-    sonar('bocina'); const sigue = b + 1 < n.buses.length;
-    setBuses((l) => [...l.filter((x) => x.b === b).map((x) => ({ ...x, est: 'sale' as const })), ...(sigue ? [{ b: b + 1, est: 'llega' as const, van: 0 }] : [])]);
-    if (!sigue) { await new Promise((r) => setTimeout(r, 420)); if (vivo.current) terminar(partida.current); }
-  };
-  const tocarA = (i: number) => {
-    if (listo || lleno) return;
-    const antes = e.current, de = pasos(antes.g, n.C), x = tocar(n, antes, i);
-    if (!x) { sonar('paso'); setDice(tr('Ahí no puede salir. Primero, los de adelante.')); return; }
-    const camino: Punto[] = []; for (let j = i; j !== -1; j = de[j]) camino.push(casa(j));
-    e.current = x.e; partida.current = { ...partida.current, t: [...partida.current.t, i] }; guardar(partida.current); sonar('tic'); setDice('');
+  // De arriba abajo: la gente, la calle y las camionetas que se pueden llamar.
+  const W = Math.min(width, 520), alto = height - m.top - m.bottom - 56, filas = n.g.length / n.C, vistas = Math.min(height < 720 ? 2 : 3, Math.max(...n.filas.map((f) => f.length)));
+  const calle = Math.min(104, (W - 16) / e0.p.length + 8), bus = Math.min(calle - 12, (W - 16) / e0.p.length - 6), grande = Math.min(height < 720 ? 84 : 104, (W - 32) / Math.max(3, n.filas.length) - 8), chica = grande * 0.62, abajo = grande + 14 + (vistas - 1) * chica * 0.72 + 58;
+  const lado = Math.min(54, (W - 12) / n.C, (alto - calle - abajo - 46) / filas), quien = Math.min(lado * 1.28, 62), pisoY = alto - calle - abajo, techo = pisoY - filas * lado, cielo = Math.max(18, techo * 0.62), medio = Math.max(8, (techo - cielo) / 2);
+  const casa = (i: number): Punto => [W / 2 + ((i % n.C) - (n.C - 1) / 2) * lado, pisoY - medio - (Math.floor(i / n.C) + 0.5) * lado + 6];
+  const bahia = (h: number) => W / 2 + (h - (e0.p.length - 1) / 2) * ((W - 16) / e0.p.length) - bus / 2, busY = pisoY + (calle - bus) / 2;
+  const filaX = (f: number) => W / 2 + (f - (n.filas.length - 1) / 2) * (grande + 10) - grande / 2, filaY = pisoY + calle + 10;
+  const [vivas, setVivas] = useState<Viva[]>(() => e0.p.flatMap((x, h) => (x ? [{ ...x, h }] : [])));
+  const [corren, setCorren] = useState<Record<number, { en: number; pts: Punto[]; bus: number }>>({}), [idos, setIdos] = useState<Record<number, boolean>>(() => Object.fromEntries(e0.g.flatMap((c, i) => (c < 0 ? [[i, true]] : []))));
+  const [grito, setGrito] = useState(0), [g] = useState(() => new Animated.Value(0)), [tiembla] = useState(() => new Animated.Value(0)), vivo = useRef(true), libre = useRef(0), relojes = useRef<ReturnType<typeof setTimeout>[]>([]), van = useRef<Record<number, number>>({});
+  const luego = (f: () => void, ms: number) => { relojes.current.push(setTimeout(() => { if (vivo.current) f(); }, pideCalma() ? Math.min(ms, 30) : ms)); };
+  useEffect(() => { vivo.current = true; if (gano(e0) && !listo) terminar(p0); return () => { vivo.current = false; relojes.current.forEach(clearTimeout); }; }, []);
+  const sacudir = (cuanto: number) => { if (pideCalma()) return; tiembla.setValue(0); Animated.timing(tiembla, { toValue: cuanto, duration: 240, easing: Easing.linear, useNativeDriver: true }).start(() => tiembla.setValue(0)); };
+  const llamarA = (f: number) => {
+    if (listo || atorado(n, e.current) || !(e.current.k[f] < n.filas[f].length)) return;
+    if (!puede(n, e.current, f)) { sonar('paso'); setDice(tr('La calle está llena. Primero se tiene que ir una.')); return; }
+    const antes = e.current, x = llamar(n, antes, f)!, id = antes.id, b = x.e.p[x.h] ?? { ...n.filas[f][antes.k[f]], van: 0, id };
+    e.current = x.e; partida.current = { ...partida.current, t: [...partida.current.t, f] }; guardar(partida.current); setDice(''); sonar('tic');
+    // Lo que se ve sigue a lo que ya pasó en las reglas. Si se toca rápido, lo nuevo espera a que termine lo anterior.
+    const ahora = Date.now(), t0 = Math.max(0, libre.current - ahora), en: Record<number, { en: number; pts: Punto[]; bus: number }> = {}, ids: Record<number, number> = { ...Object.fromEntries(antes.p.flatMap((q, h) => (q ? [[h, q.id]] : []))), [x.h]: id };
+    luego(() => setVivas((l) => [...l, { ...b, van: 0, id, h: x.h, desde: [filaX(f), filaY] }]), t0);
+    const ultimo: Record<number, number> = {}; let final = t0 + 200;
     for (const q of x.pasos) {
-      if (q.q === 'espera') cola.current[i] = caminar(i, [...camino, lugar(q.h)]);
-      else if (q.h >= 0) abordar(q.i, q.b, [lugar(q.h)], cola.current[q.i]);
-      else abordar(i, q.b, camino);
+      const cuando = t0 + 150 + q.r * VUELTA;
+      if (q.q === 'sube') { const pts: Punto[] = [...q.camino.map(casa), [bahia(q.h) + bus / 2, busY + bus * 0.35]]; en[q.i] = { en: cuando, pts, bus: ids[q.h] }; let d = 0; for (let k = 1; k < pts.length; k++) d += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); ultimo[q.h] = Math.max(ultimo[q.h] ?? 0, cuando + Math.min(560, 130 + d * 0.85)); final = Math.max(final, ultimo[q.h]); }
+      else {
+        const quienSale = ids[q.h], t = Math.max(ultimo[q.h] + 70, (ultimo[-1] ?? 0) + 230); ultimo[-1] = t; final = Math.max(final, t + 120);
+        luego(() => { sonar('bocina', q.cadena - 1); setVivas((l) => l.map((v) => (v.id === quienSale ? { ...v, sale: true } : v))); if (q.cadena > 1) { sonar('cabal', q.cadena); setGrito(q.cadena); sacudir(q.cadena); g.setValue(0); Animated.sequence([Animated.timing(g, { toValue: 1, duration: 170, easing: Easing.out(Easing.back(2.2)), useNativeDriver: true }), Animated.delay(620), Animated.timing(g, { toValue: 0, duration: 160, useNativeDriver: true })]).start(({ finished }) => { if (finished) setGrito(0); }); } }, t);
+      }
     }
-    setToques((k) => k + 1);
+    libre.current = ahora + final; setCorren((c) => ({ ...c, ...en })); setToques((k) => k + 1);
+    if (gano(x.e)) luego(() => terminar(partida.current), final + (x.cadena > 1 ? 980 : 480));
+    else if (atorado(n, x.e)) luego(() => { sonar('paso'); sacudir(4); setAtrapado(true); }, final + 150);
   };
-  const est = e.current, sueltos = new Set(conPaso(n, est)), lleno = atorado(n, est), toques = partida.current.t.length, quedan = est.w.filter((x) => x === VACIO).length;
-  const atras = () => { if (toques) rehacer({ ...partida.current, t: partida.current.t.slice(0, -1), u: partida.current.u + 1 }); };
-  // Un lugar más en la parada: lo guarda Chepe por un día redondo, o a cambio de un anuncio.
+  const [atrapado, setAtrapado] = useState(() => atorado(n, e0));
+  const subio = (i: number, b: number) => { const k = (van.current[b] = (van.current[b] ?? 0) + 1); setIdos((x) => ({ ...x, [i]: true })); setVivas((l) => l.map((v) => (v.id === b ? { ...v, van: v.van + 1 } : v))); if (k % 2) sonar('bulto', k); };
+  const est = e.current, pasa = useMemo(() => conPaso(n, est.g), [est]), toques = partida.current.t.length, faltan = est.g.filter((c) => c >= 0).length, libres = est.p.filter((x) => !x).length;
+  const regresar = () => rehacer({ ...partida.current, t: partida.current.t.slice(0, -1), u: partida.current.u + 1 }), reiniciar = () => rehacer({ ...partida.current, t: [], u: 0, s: 0 });
   const hay = useHayPremio(), [viendo, setViendo] = useState(false), conSilla = () => { sonar('cabal'); rehacer({ ...partida.current, s: 1 }); };
   const mirar = async () => { if (viendo) return; setViendo(true); const si = await verPorPremio(); setViendo(false); if (si) conSilla(); };
-  useEffect(() => { if (!lleno) return; const t = setTimeout(() => sonar('paso'), 400); return () => clearTimeout(t); }, [lleno]);
-  const guia = modo === 'libre' && num === 0 ? (!toques ? tr('Tocá a quien va del mismo color que la camioneta.') : tr('Con tres arriba, arranca.'))
-    : quedan === 1 ? tr('Cuidado: a la parada le queda un lugar.')
-    : modo === 'libre' && num === 1 && toques < 3 ? tr('Quien no sube espera en la parada.')
+  const guia = modo === 'libre' && num === 0 ? [tr('Tocá la camioneta.'), tr('Se suben los de su color que tengan paso.'), tr('Ahora sí. Tocala y mirá.')][toques] ?? ''
+    : modo === 'libre' && num === 1 && !toques ? tr('¿A cuál llamás primero?')
+    : libres === 1 && !atrapado ? tr('Queda un lugar en la calle.')
     : modo === 'libre' && num === 5 && !toques ? tr('Los canastos no se mueven. Hay que rodearlos.')
-    : modo === 'libre' && num === 8 && !toques ? tr('Bajo la sombrilla no se sabe quién es, hasta que tenga paso.')
-    : toques ? '' : n.dificil || modo === 'dificil' ? tr('Este es difícil. Pensalo antes de tocar.') : tr('Tres por camioneta, y cada quien en la de su color.');
+    : toques ? '' : n.dificil || modo === 'dificil' ? tr('Este es difícil. Pensalo antes de tocar.') : num < 4 && modo === 'libre' ? tr('Unos tapan a otros. Buscá quién abre el paso.') : '';
   const titulo = modo === 'dia' ? tr('Rompecabezas de hoy') : modo === 'dificil' ? tr('El difícil de hoy') : tr('Nivel {n}', { n: num + 1 });
   return <View testID="tablero" style={{ flex: 1, backgroundColor: C.vino, overflow: 'hidden' }}>
-    <View style={{ paddingTop: m.top + 8, height: m.top + 60, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', backgroundColor: C.sol }}>
-      <Atras onPress={salir} tinta={C.vino} /><View style={{ flex: 1, alignItems: 'center' }}><Letrero chico tinta={C.vino}>{titulo}</Letrero></View><View style={{ width: 44 }} />
+    <View style={{ paddingTop: m.top + 6, height: m.top + 56, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', backgroundColor: C.sol }}>
+      <Atras onPress={salir} tinta={C.vino} /><View style={{ flex: 1, alignItems: 'center' }}><Letrero chico tinta={C.vino}>{titulo}</Letrero></View>
+      <View style={{ width: 44, alignItems: 'flex-end' }}>{toques && !atrapado && !listo ? <Pressable testID="reiniciar" accessibilityRole="button" accessibilityLabel={tr('Reiniciar')} onPress={reiniciar} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Svg width={24} height={24} viewBox="0 0 24 24"><Path d="M19 12 a7 7 0 1 1 -2 -5 M17 2 V7 H12" stroke={C.vino} strokeWidth={2.4} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg></Pressable> : figura ? <Tejido figura={figura} lado={40} /> : null}</View>
     </View>
-    <View style={{ flex: 1, alignSelf: 'center', width: W }}>
-      <View pointerEvents="none" style={{ position: 'absolute', left: (W - width) / 2, width, height: cielo, backgroundColor: C.sol, overflow: 'hidden' }}>
-        <Svg style={{ position: 'absolute', bottom: 0 }} width="100%" height={cielo} viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice">
-          {figura ? null : <Circle cx={330} cy={60} r={28} fill={C.luz} />}<Path d="M-20 200 C70 176 100 120 136 72 Q144 62 152 72 C190 122 230 180 320 200 Z" fill={C.cerro} /><Path d="M-400 200 V166 Q-120 130 60 160 Q190 180 280 152 Q360 130 460 160 Q600 180 800 150 V200 Z" fill={C.loma} />
-        </Svg>
-      </View>
-      <View pointerEvents="none" style={{ position: 'absolute', left: (W - width) / 2, width, top: cielo - 4, height: 20, overflow: 'hidden', backgroundColor: C.vino }}><Faja alto={16} /></View>
-      <View testID="siguientes" accessible accessibilityLabel={tr('Después vienen: {l}', { l: n.buses.slice(est.b + 1, est.b + 4).map((c) => tr(COLORES[c])).join(', ') })} style={{ position: 'absolute', left: 16, top: 2, height: 32, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        {n.buses.slice(est.b + 1, est.b + 4).map((c, k) => <Bus key={`${est.b + k}`} c={c} van={0} ancho={48} />)}{est.b + 1 < n.buses.length ? <T style={{ fontFamily: F.medio, fontSize: 16, lineHeight: 22 }}>{tr('Siguen')}</T> : null}
-      </View>
-      {figura ? <View pointerEvents="none" style={{ position: 'absolute', right: 14, top: 2 }}><Tejido figura={figura} lado={48} /></View> : null}
-      <View testID="camioneta" pointerEvents="none" style={{ position: 'absolute', left: bx, top: by }}>
-        {buses.map((b) => <Entra key={b.b} estado={b.est} desde={-bx - ancho - 60} hasta={W + 80} listo={() => { if (b.est === 'llega') llega(b.b).ya(); }}><Bus c={n.buses[b.b]} van={b.van} ancho={ancho} /></Entra>)}
-      </View>
-      {est.w.map((_, h) => <Svg key={h} style={{ position: 'absolute', left: lugar(h)[0] - 26, top: lugar(h)[1] + 12 }} width={52} height={20} viewBox="0 0 52 20"><Ellipse cx={26} cy={10} rx={24} ry={8} fill={C.hondo} stroke={C.sol} strokeOpacity={0.6} strokeWidth={1.5} /></Svg>)}
-      {n.g.map((c, i) => (c === CANASTO ? <View key={i} testID="canasto" style={{ position: 'absolute', left: casa(i)[0] - lado * 0.4, top: casa(i)[1] - lado * 0.36 }}><Canasto lado={lado * 0.8} /></View> : null))}
-      {n.g.map((c, i) => {
-        const pts = pos[i]; if (c < 0 || !pts) return null;
-        const fila = est.g[i] >= 0, paso = sueltos.has(i), tapado = fila && !paso && n.tapados.includes(i), w = Math.max(44, Math.min(lado, 64)), h = Math.max(44, Math.min(lado, quien));
-        return <Camina key={i} pts={pts} salta={fila && paso && !toques && num === 0 && modo === 'libre' && c === n.buses[est.b]} alFinal={() => caminan.current[i]?.()}>
-          <Pressable testID={`gente-${i}`} accessibilityRole={fila ? 'button' : undefined} accessibilityLabel={`${tapado ? tr('Alguien con sombrilla') : tr('Persona de {c}', { c: tr(COLORES[c]) })}. ${fila ? paso ? tr('Tiene paso') : tr('No tiene paso') : tr('En la parada')}`} disabled={!fila} onPress={() => tocarA(i)}
-            style={({ pressed }) => ({ position: 'absolute', left: -w / 2, top: -h / 2, width: w, height: h, alignItems: 'center', justifyContent: 'center', opacity: fila && !paso ? 0.5 : 1, transform: [{ scale: pressed ? 0.92 : 1 }] })}><Persona c={c} alto={quien} tapado={tapado} /></Pressable>
-        </Camina>;
-      })}
-    </View>
-    <View style={{ height: PIE + m.bottom, paddingBottom: m.bottom + 10, paddingHorizontal: 20, justifyContent: 'flex-end', alignSelf: 'center', width: W }}>
-      {listo ? <View style={{ gap: 8 }}><View testID="logrado" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 }}><T style={{ fontFamily: F.fuerte, fontSize: 26, lineHeight: 36, color: C.sol }}>{tr('¡Todos arriba!')}</T><Estrellas n={listo} lado={26} /></View><Boton texto={tr('Siguiente nivel')} testID="otra" onPress={otra} /></View>
-        : lleno ? <View testID="lleno" style={{ gap: 4 }}><T style={{ ...linea, textAlign: 'center' }}>{tr('Se llenó la parada.')}</T><Boton texto={tr('Regresar una jugada')} testID="deshacer" onPress={atras} />
-          {partida.current.s ? null : sillas ? <Boton tono="borde" style={{ minHeight: 46 }} texto={tr('Usar el lugar que guardó Chepe')} testID="silla" onPress={() => { gastar(); conSilla(); }} /> : hay ? <Boton tono="borde" style={{ minHeight: 46 }} texto={tr('Ver un anuncio y tener un lugar más')} testID="mirar" onPress={mirar} /> : null}</View>
-        : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 72 }}><T testID="consejo" style={{ ...linea, flex: 1 }}>{dice || guia || ' '}</T>
-          {toques ? <><Boton tono="borde" style={corto} texto={tr('Regresar')} testID="deshacer" onPress={atras} /><Boton tono="borde" style={corto} texto={tr('Reiniciar')} testID="reiniciar" onPress={() => rehacer({ ...partida.current, t: [], u: partida.current.u + 1 })} /></> : null}</View>}
+    <Animated.View style={{ flex: 1, alignSelf: 'center', width: W, transform: [{ translateX: tiembla.interpolate({ inputRange: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5], outputRange: [0, 5, -5, 5, -6, 6, -7, 7, -7, 0] }) }] }}>
+      <View pointerEvents="none" style={{ position: 'absolute', left: (W - width) / 2, width, top: 0, height: cielo, backgroundColor: C.sol, overflow: 'hidden' }}><Svg style={{ position: 'absolute', bottom: 0 }} width="100%" height={cielo} viewBox="0 0 400 100" preserveAspectRatio="none"><Path d="M-20 100 C70 88 112 52 146 20 Q152 14 158 20 C194 56 240 90 330 100 Z" fill={C.cerro} /><Path d="M-400 100 V80 Q-120 62 60 80 Q190 92 280 74 Q360 62 460 80 Q600 90 800 72 V100 Z" fill={C.loma} /></Svg></View>
+      <View testID="calle" pointerEvents="none" accessible accessibilityLabel={tr('En la calle hay {n} lugares libres', { n: libres })} style={{ position: 'absolute', left: (W - width) / 2, width, top: pisoY, height: calle, backgroundColor: C.letrero }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: (W - width) / 2, width, top: pisoY - 12, height: 16, overflow: 'hidden' }}><Faja alto={14} /></View>
+      <View pointerEvents="none" style={{ position: 'absolute', left: (W - width) / 2, width, top: pisoY + calle, bottom: -m.bottom, backgroundColor: C.sol }} />
+      {est.p.map((_, h) => <View key={h} pointerEvents="none" style={{ position: 'absolute', left: bahia(h), top: busY, width: bus, height: bus, borderRadius: 10, borderWidth: 2, borderStyle: 'dashed', borderColor: libres === 1 && !est.p[h] ? C.sol : C.cafe }} />)}
+      {n.g.map((c, i) => (c === CANASTO ? <View key={i} testID="canasto" pointerEvents="none" style={{ position: 'absolute', left: casa(i)[0] - lado * 0.42, top: casa(i)[1] - lado * 0.4 }}><Canasto lado={lado * 0.84} /></View> : null))}
+      {n.g.map((c, i) => (c < 0 || idos[i] ? null : <Quien key={i} c={c} x={casa(i)[0]} y={casa(i)[1]} alto={quien} paso={pasa.has(i)} corre={corren[i]} alLlegar={() => subio(i, corren[i].bus)} />))}
+      {vivas.map((v) => <EnCalle key={v.id} v={v} x={bahia(v.h)} y={busY} ancho={bus} W={W} alSalir={() => setVivas((l) => l.filter((o) => o.id !== v.id))} />)}
+      {listo || atrapado ? null : n.filas.map((f, k) => { const l = f.slice(est.k[k], est.k[k] + vistas); return <View key={k} style={{ position: 'absolute', left: filaX(k), top: filaY, width: grande, alignItems: 'center' }}>
+        {l.length ? <Llamable testID={`llamar-${k}`} etiqueta={tr('Llamar a la camioneta de {c}. Lleva a {n}.', { c: tr(COLORES[l[0].c]), n: l[0].n })} onPress={() => llamarA(k)} salta={modo === 'libre' && num === 0 && toques < 3} key={est.k[k]}><Bus c={l[0].c} faltan={l[0].n} ancho={grande} /></Llamable> : <View style={{ height: grande }} />}
+        {l.slice(1).map((b, j) => <View key={est.k[k] + j} pointerEvents="none" style={{ marginTop: j ? -chica * 0.28 : 4, zIndex: -j, opacity: j ? 0.75 : 1 }}><Bus c={b.c} faltan={b.n} ancho={chica} /></View>)}
+      </View>; })}
+      {grito > 1 && !listo ? <Animated.View testID="grito" pointerEvents="none" style={{ position: 'absolute', zIndex: 20, left: 0, right: 0, top: pisoY - 190, alignItems: 'center', opacity: g.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' }), transform: [{ scale: g.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0.86 + grito * 0.07] }) }, { rotate: '-4deg' }] }}>
+        <Chepe cara="grita" lado={118} /><View style={{ backgroundColor: C.sol, paddingHorizontal: 18, paddingVertical: 4, borderRadius: 8, marginTop: -8 }}><T style={{ fontFamily: F.grande, fontSize: 25, lineHeight: 36, color: C.vino }}>{tr(JUNTAS[Math.min(5, grito)])}</T></View></Animated.View> : null}
+      {listo ? <View testID="logrado" style={{ position: 'absolute', left: 20, right: 20, top: 0, bottom: calle + abajo, alignItems: 'center', justifyContent: 'center', gap: 14 }}><Chepe cara="feliz" lado={130} /><T style={{ fontFamily: F.fuerte, fontSize: 32, lineHeight: 42, color: C.sol }}>{tr('¡Todos arriba!')}</T><Estrellas n={listo} lado={42} />
+        <T style={{ color: C.blanco, fontSize: 18, lineHeight: 25, textAlign: 'center' }}>{listo === 3 ? tr('Perfecto: sin regresar y {n} de un jalón.', { n: Math.max(1, repetir(n, partida.current)?.cadena ?? 1) }) : tr('Para tres estrellas: sin regresar y {n} de un jalón.', { n: n.mejor })}</T></View> : null}
+      {listo === 3 ? <Papelitos /> : null}
+    </Animated.View>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: m.bottom + 12, paddingHorizontal: 20, gap: 8 }}>
+      {listo ? <Boton tono="vino" texto={tr('Siguiente nivel')} testID="otra" onPress={otra} />
+        : atrapado ? <View testID="lleno" style={{ gap: 8 }}><T style={{ fontFamily: F.fuerte, fontSize: 21, lineHeight: 28, color: C.vino, textAlign: 'center' }}>{faltan === 1 ? tr('¡Trabados! Faltaba una persona.') : tr('¡Trabados! Faltaban {n}.', { n: faltan })}</T>
+          {partida.current.u ? <Boton tono="vino" texto={tr('Empezar de nuevo')} testID="reiniciar" onPress={reiniciar} /> : <Boton tono="vino" texto={tr('Regresar una jugada')} testID="deshacer" onPress={regresar} />}
+          {partida.current.s ? null : sillas ? <Boton tono="crema" texto={tr('Usar el lugar que guardó Chepe')} testID="silla" onPress={() => { gastar(); conSilla(); }} /> : hay ? <Boton tono="crema" texto={tr('Ver un anuncio y tener un lugar más')} testID="mirar" onPress={mirar} /> : partida.current.u ? null : <Boton tono="crema" texto={tr('Empezar de nuevo')} testID="reiniciar" onPress={reiniciar} />}</View>
+        : <T testID="consejo" style={{ fontFamily: F.medio, fontSize: 18, lineHeight: 25, color: C.tinta, textAlign: 'center' }}>{dice || guia || ' '}</T>}
     </View>
   </View>;
 }
-const linea = { fontSize: 18, lineHeight: 25, color: C.blanco } as const, corto = { alignSelf: 'auto', minHeight: 48, paddingHorizontal: 10 } as const;
+/** La camioneta de adelante de una fila: se hunde al tocarla. */
+function Llamable({ children, onPress, etiqueta, testID, salta }: { children: React.ReactNode; onPress: () => void; etiqueta: string; testID: string; salta: boolean }) {
+  const [y] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!salta || pideCalma()) return;
+    const a = Animated.loop(Animated.sequence([Animated.delay(500), ...[1, 0].map((toValue) => Animated.timing(y, { toValue, duration: 300, easing: Easing.inOut(Easing.quad), useNativeDriver: true }))]));
+    a.start(); return () => a.stop();
+  }, [salta]);
+  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={etiqueta} onPress={onPress} style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.9 : 1 }] })}><Animated.View style={{ transform: [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [0, -9] }) }] }}>{children}</Animated.View></Pressable>;
+}
 
 function Llegada({ datos, hoy, dificil, estrellas, salir, libre, probarDificil, aReto }: { datos: Datos; hoy: number; dificil: boolean; estrellas: number; salir: () => void; libre: () => void; probarDificil?: () => void; aReto?: () => void }) {
   const [aviso, setAviso] = useState(''), figura = figuraDe(semanaDe(hoy)), ya = datos.semanas.includes(figura.id), van = Math.min(META_SEMANA, datos.diasSemana);
@@ -198,7 +199,7 @@ function Llegada({ datos, hoy, dificil, estrellas, salir, libre, probarDificil, 
     <View testID="total" style={{ alignItems: 'center', gap: 6 }}>
       <Estrellas n={estrellas} lado={48} />
       <T style={{ fontFamily: F.fuerte, fontSize: 28, lineHeight: 38, color: C.sol, textAlign: 'center' }}>{tr('¡Todos arriba!')}</T>
-      <T testID="falta-poco" style={{ fontSize: 19, lineHeight: 26, color: C.blanco, textAlign: 'center' }}>{estrellas < 3 ? tr('Sin regresar jugadas son tres estrellas.') : tr('Mañana hay otro, igual para todos.')}</T>
+      <T testID="falta-poco" style={{ fontSize: 19, lineHeight: 26, color: C.blanco, textAlign: 'center' }}>{estrellas < 3 ? tr('Para tres estrellas: sin regresar y {n} de un jalón.', { n: nivelDe(`${dificil ? 'x' : 'd'}${hoy}`).mejor }) : tr('Mañana hay otro, igual para todos.')}</T>
       {dificil ? null : <View testID="semana" style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 14 }}><View style={{ opacity: ya ? 1 : 0.55 }}><Tejido figura={figura} lado={72} /></View>
         <View style={{ flexShrink: 1 }}><T style={{ fontFamily: F.fuerte, fontSize: 19, lineHeight: 26, color: C.sol }}>{tr(figura.nombre)}</T><T style={{ color: C.blanco }}>{ya ? tr('Este tejido ya es tuyo.') : tr('{a} de {b} días para ganar el tejido', { a: van, b: META_SEMANA })}</T></View></View>}
     </View>

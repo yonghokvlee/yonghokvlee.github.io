@@ -19,7 +19,7 @@ import { KO } from '../src/data/ko.ts';
 import { glosa, ponerIdioma, pregunta, tr } from '../src/idioma.ts';
 import { REGLAS } from '../src/reglas.ts';
 import { FACILES } from '../src/data/faciles.ts';
-import { aciegas, ASIENTOS, atorado, CANASTO, conPaso, empezar, estrellasDe, gano, leerPartida, LUGARES, nivelDe, nueva, repetir, solucion, tocar, VACIO } from '../src/logic/subir.ts';
+import { aciegas, atorado, BAHIAS, CANASTO, empezar, estrellasDe, gano, leerPartida, llamar, nivelDe, nueva, repetir, solucion, VACIO } from '../src/logic/subir.ts';
 import { figuraDe, META_SEMANA, pascua, sumarSemana, TODAS } from '../src/logic/semana.ts';
 import { armarViaje, choca, CON_GLOSA, estrellas, PASOS } from '../src/logic/viaje.ts';
 import { DEPTOS, POR_DEPTO, VIAJES } from '../src/data/deptos.ts';
@@ -161,40 +161,37 @@ test('B3 calcomanías: ninguna al empezar y todas alcanzables', () => {
 });
 
 
-test('B2 ¡Suban, suban!: subir, esperar, arrancar y trabarse', () => {
-  const n = { C: 3, g: [0, 1, 1, 0, 0, 1], buses: [1, 0], tapados: [], dificil: false };
-  let e = empezar(n); assert.deepEqual(conPaso(n, e), [0, 1, 2]); assert.equal(tocar(n, e, 3), null, 'salió alguien sin paso');
-  e = tocar(n, e, 0)!.e; assert.deepEqual([e.w.filter((x) => x !== VACIO).length, e.s], [1, 0], 'el de otro color no fue a la parada');
-  e = tocar(n, e, 1)!.e; e = tocar(n, e, 2)!.e; assert.equal(e.s, 2);
-  const x = tocar(n, e, 5)!; assert.deepEqual([x.e.b, x.e.s], [1, 1], 'no arrancó o no recogió al de la parada'); assert.deepEqual(x.pasos.map((p) => [p.q, p.i, p.b]), [['sube', 5, 0], ['sube', 0, 1]]);
-  e = tocar(n, tocar(n, x.e, 3)!.e, 4)!.e; assert.ok(gano(n, e)); assert.equal(tocar(n, e, 4), null);
-  // Con la parada llena y nadie que suba, se traba; con un lugar más, ya no.
-  const seis = { C: 6, g: [1, 1, 2, 2, 3, 3, 0, 0, 0, 1, 2, 3], buses: [0, 1, 2, 3], tapados: [], dificil: false };
-  let t = empezar(seis); for (let i = 1; i <= LUGARES; i++) t = tocar(seis, t, i)!.e; assert.ok(!atorado(seis, t), 'todavía puede subir el del color');
-  const cruz = { ...seis, g: [1, 1, 2, 2, 3, 3, 1, 2, 3, 1, 2, 3, 0, 0, 0, 0, 0, 0] }; t = empezar(cruz); for (let i = 0; i < LUGARES; i++) t = tocar(cruz, t, i)!.e; assert.ok(atorado(cruz, t)); assert.equal(tocar(cruz, t, 5), null);
-  t = empezar(cruz, 1); for (let i = 0; i < LUGARES; i++) t = tocar(cruz, t, i)!.e; assert.ok(!atorado(cruz, t));
+test('B2 ¡Suban, suban!: llamar, correr, llenarse, salir en cadena y trabarse', () => {
+  const A = VACIO, n = { C: 3, g: [0, 1, 1, 0, 0, 1], filas: [[{ c: 0, n: 3 }], [{ c: 1, n: 3 }]], dificil: false, mejor: 2 };
+  let x = llamar(n, empezar(n), 1)!; assert.deepEqual([x.e.g, x.cadena], [[0, A, A, 0, 0, A], 1], 'no subieron todos los que tenían paso');
+  x = llamar(n, x.e, 0)!; assert.ok(gano(x.e) && x.cadena === 1); assert.equal(llamar(n, x.e, 0), null, 'llamó a una fila vacía');
+  // Al irse unos se abre el paso para otros, y una llamada saca varias.
+  const c = nivelDe('n0'); let e = empezar(c); const cadenas = [0, 0, 0].map(() => { const y = llamar(c, e, 0)!; e = y.e; return y.cadena; }); assert.deepEqual(cadenas, [0, 0, 3]); assert.ok(gano(e));
+  // Con la calle llena no entra otra; con un lugar más, sí.
+  const m = { C: 4, g: [5, 5, 5, 5, 0, 1, 2, 3], filas: [[0, 1, 2, 3, 5].map((k) => ({ c: k, n: k === 5 ? 4 : 1 }))], dificil: true, mejor: 1 };
+  for (const mas of [0, 1]) { let t = empezar(m, mas); for (let i = 0; i < BAHIAS; i++) t = llamar(m, t, 0)!.e; assert.equal(atorado(m, t), !mas); if (mas) assert.ok(gano(llamar(m, t, 0)!.e)); else assert.equal(llamar(m, t, 0), null); }
 });
 
 test('B2 ¡Suban, suban!: todo nivel se puede ganar, es igual para todos y se guarda sano', () => {
-  for (const k of [...Array.from({ length: 160 }, (_, i) => `n${i}`), ...Array.from({ length: 120 }, (_, i) => `d${i * 5}`), ...Array.from({ length: 40 }, (_, i) => `x${i * 9}`)]) {
+  for (const k of [...Array.from({ length: 300 }, (_, i) => `n${i}`), ...Array.from({ length: 200 }, (_, i) => `d${i * 4 - 1}`), ...Array.from({ length: 200 }, (_, i) => `x${i * 4}`)]) {
     const n = nivelDe(k), sol = solucion(n); assert.ok(sol, `${k} no tiene solución`);
-    const cuenta = n.buses.map((c) => n.buses.filter((x) => x === c).length * ASIENTOS); n.buses.forEach((c, i) => assert.equal(n.g.filter((x) => x === c).length, cuenta[i], k));
-    const e = repetir(n, { ...nueva(k), t: sol! })!; assert.ok(gano(n, e), k); assert.ok(e.g.every((c) => c === VACIO || c === CANASTO), k);
+    for (const c of new Set(n.g.filter((v) => v >= 0))) assert.equal(n.filas.flat().filter((b) => b.c === c).reduce((t, b) => t + b.n, 0), n.g.filter((v) => v === c).length, k);
+    const r = repetir(n, { ...nueva(k), t: sol! })!; assert.ok(gano(r.e) && r.e.p.every((b) => !b), k); assert.ok(r.e.g.every((c) => c === VACIO || c === CANASTO), k);
   }
-  const p = { ...nueva('n4'), t: solucion(nivelDe('n4'))!.slice(0, 5), u: 2 }; assert.deepEqual(leerPartida(JSON.stringify(p), 'n4'), p);
+  const p = { ...nueva('n4'), t: solucion(nivelDe('n4'))!.slice(0, 5), u: 1 }; assert.deepEqual(leerPartida(JSON.stringify(p), 'n4'), p);
   for (const malo of ['', 'null', '{}', '[]', JSON.stringify({ ...p, t: [99] }), JSON.stringify({ ...p, u: -1 }), JSON.stringify({ ...p, s: 3 }), JSON.stringify(p).replace('n4', 'n5')]) assert.deepEqual(leerPartida(malo, 'n4'), nueva('n4'), malo);
-  assert.deepEqual([0, 1, 2, 3, 9].map((u) => estrellasDe({ ...p, u })), [3, 2, 2, 1, 1]);
+  assert.deepEqual([0, 1].map((u) => estrellasDe({ ...nueva('n0'), t: [0, 0, 0], u })), [3, 2]);
 });
 
 test('G1 siempre hay algo nuevo para uno', () => {
-  assert.equal(new Set(Array.from({ length: 300 }, (_, k) => nivelDe(`n${k}`).g.join())).size, 300); assert.equal(new Set(Array.from({ length: 200 }, (_, k) => nivelDe(`d${k}`).g.join())).size, 200);
+  const de = (k: string) => { const n = nivelDe(k); return JSON.stringify([n.g, n.filas]); };
+  for (const [c, hay] of [['n', 300], ['d', 200]] as const) assert.equal(new Set(Array.from({ length: hay }, (_, k) => de(`${c}${k}`))).size, hay);
 });
 
-test('G2 los niveles suben poco a poco y cada cinco viene uno difícil', () => {
-  const facil = (a: number, b: number, solo?: (k: number) => boolean) => { const l = Array.from({ length: b - a }, (_, i) => a + i).filter((k) => !solo || solo(k)).map((k) => aciegas(nivelDe(`n${k}`), semilla(k), 80)); return l.reduce((x, y) => x + y, 0) / l.length; };
-  assert.ok(facil(0, 3) > 0.85); assert.ok(facil(0, 5) > facil(10, 60) + 0.2); assert.ok(facil(10, 110, (k) => k % 5 === 4) < 0.2, 'los difíciles no son difíciles'); assert.ok(facil(10, 110, (k) => k % 5 === 0) > 0.4, 'después de uno difícil no hay respiro');
-  const media = (c: string, n: number) => Array.from({ length: n }, (_, k) => aciegas(nivelDe(`${c}${k * 7}`), semilla(k), 60)).reduce((x, y) => x + y, 0) / n;
-  assert.ok(media('x', 20) < 0.15 && media('d', 20) > 0.35);
+test('G2 los niveles suben poco a poco, cada cinco viene uno difícil y en casi todos salen varias juntas', () => {
+  const media = (l: number[], c = 'n') => { const r = l.map((k) => aciegas(nivelDe(`${c}${k}`), semilla(k), 50)); return { gana: r.reduce((a, b) => a + b.gana, 0) / l.length, cadena: r.filter((x) => x.cadena >= 2).length / l.length }; }, de = (a: number, b: number, v?: number) => Array.from({ length: b - a }, (_, i) => a + i).filter((k) => v === undefined || k % 5 === v);
+  assert.ok(media(de(0, 3)).gana > 0.8); assert.ok(media(de(10, 100, 4)).gana < 0.2, 'los difíciles no son difíciles'); assert.ok(media(de(10, 100, 0)).gana > 0.55, 'después de uno difícil no hay respiro');
+  assert.ok(media(de(0, 60)).cadena > 0.9); assert.ok(media(de(0, 20), 'x').gana < 0.2 && media(de(0, 20), 'd').gana > 0.5);
 });
 
 
@@ -306,8 +303,8 @@ test('B5 avisos: uno por día, siete días, todos distintos y a buena hora', () 
   assert.ok([...SOLO, ...GRUPO].every(([t, d]) => t.length <= 45 && d.length <= 60));
 });
 
-test('I1 en el primer nivel la camioneta se va con los primeros toques', () => {
-  const n = nivelDe('n0'), sol = solucion(n)!; let e = empezar(n), k = 0; while (e.b === 0) e = tocar(n, e, sol[k++])!.e; assert.ok(k <= 4, String(k)); assert.equal(aciegas(n, semilla(1), 200), 1, 'el primero se puede perder');
+test('I1 en el primer nivel, la tercera llamada manda tres camionetas de un jalón', () => {
+  const n = nivelDe('n0'); assert.deepEqual([n.filas.length, solucion(n)!.length, repetir(n, { ...nueva('n0'), t: [0, 0, 0] })!.cadena], [1, 3, 3]);
 });
 
 test('J3 cada semana tiene su tejido, las fiestas caen en su fecha y se gana una sola vez', () => {

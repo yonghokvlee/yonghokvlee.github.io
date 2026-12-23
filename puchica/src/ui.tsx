@@ -38,11 +38,11 @@ export function Letrero({ children, chico, tinta }: { children: ReactNode; chico
 }
 
 export function Boton({ texto, onPress, tono = 'sol', style, testID, disabled }: {
-  texto: string; onPress: () => void; tono?: 'sol' | 'crema' | 'borde'; style?: StyleProp<ViewStyle>; testID?: string; disabled?: boolean;
+  texto: string; onPress: () => void; tono?: 'sol' | 'crema' | 'borde' | 'vino'; style?: StyleProp<ViewStyle>; testID?: string; disabled?: boolean;
 }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={texto} testID={testID} onPress={onPress} disabled={disabled}
-    style={({ pressed }) => [e.boton, tono === 'crema' && { backgroundColor: C.crema }, tono === 'borde' && e.borde, pressed && { transform: [{ scale: 0.97 }] }, disabled && { backgroundColor: C.hondo }, style]}>
-    <T style={[e.botonT, disabled && { color: C.crema }, tono === 'borde' && { color: C.crema, fontFamily: F.medio, fontSize: 18 }]}>{texto}</T>
+    style={({ pressed }) => [e.boton, tono === 'crema' && { backgroundColor: C.crema }, tono === 'borde' && e.borde, tono === 'vino' && { backgroundColor: C.vino }, pressed && { transform: [{ scale: 0.97 }] }, disabled && { backgroundColor: C.hondo }, style]}>
+    <T style={[e.botonT, tono === 'vino' && { color: C.crema }, disabled && { color: C.crema }, tono === 'borde' && { color: C.crema, fontFamily: F.medio, fontSize: 18 }]}>{texto}</T>
   </Pressable>;
 }
 
