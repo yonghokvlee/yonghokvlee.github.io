@@ -4,6 +4,8 @@ set -euo pipefail
 mkdir -p pruebas; P=com.yonghokvlee.mequedo
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
+# El launcher del emulador a veces se traba y su aviso tapa la app y se queda con el botón atrás. Un ANR de la app se busca abajo
+adb shell settings put global hide_error_dialogs 1; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null || true
 adb shell svc wifi disable; adb shell svc data disable; adb logcat -c
 foto() { adb exec-out screencap -p > "pruebas/$1.png"; }
 abrir() { adb shell am start -n $P/.MainActivity; sleep "$1"; PID=$(adb shell pidof $P | tr -d '\r'); adb forward tcp:9333 localabstract:webview_devtools_remote_$PID; }
@@ -17,6 +19,6 @@ adb shell input keyevent 4; sleep 2; paso atras 5-atras
 paso compartir 6-compartir; sleep 3; foto 7-hoja-compartir
 # Cuentan los errores de la app y los que ella le cause al sistema, no los de otros programas del teléfono
 U=$(adb shell pm list packages -U $P | tr -d '\r' | sed -n "s/^package:$P uid://p"); test -n "$U"; echo "uid de la app: $U"
-{ adb logcat -d --uid="$U" | grep -E "FATAL EXCEPTION|Uncaught"; adb logcat -d | grep -E "Uncaught.*UID $U\b"; } | tee pruebas/errores.txt || true
+{ adb logcat -d --uid="$U" | grep -E "FATAL EXCEPTION|Uncaught"; adb logcat -d | grep -E "Uncaught.*UID $U\b|ANR in $P"; } | tee pruebas/errores.txt || true
 test ! -s pruebas/errores.txt
 test "$(grep -c 'TODO BIEN' pruebas/resultado.txt)" = 5
