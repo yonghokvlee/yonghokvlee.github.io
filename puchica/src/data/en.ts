@@ -10,7 +10,7 @@ export const EN: Record<string, string> = {
   'El teléfono no dio permiso. Podés activarlo en los ajustes.': 'Your phone did not allow it. You can turn it on in settings.',
   'Reto del día': 'Daily quiz',
   // Botones y títulos comunes
-  'Regresar': 'Back', '¡Dale, dale!': 'Let’s go!', 'Siguiente': 'Next', 'Compartir': 'Share', 'Jugar otra vez': 'Play again', 'A jugar': 'Let’s play', 'Jugar otra cosa': 'Play something else',
+  'Regresar': 'Back', '¡Dale, dale!': 'Let’s go!', 'Siguiente': 'Next', 'Compartir': 'Share', 'Jugar otra vez': 'Play again', 'A jugar': 'Let’s play', 
   'Con niños': 'With kids', 'Todas': 'All',
   'Comida chapina': 'Guatemalan food', 'Lugares de Guate': 'Places in Guate', 'Chapinismos': 'Guatemalan slang', 'Tradiciones': 'Traditions', 'Navidad chapina': 'Guatemalan Christmas', 'En la calle': 'On the street', 'Casa de la abuela': 'Grandma’s house', 'Animales': 'Animals', 'Oficios y chambas': 'Jobs', 'Pura mímica': 'Acting only',
   // El Impostor
@@ -182,6 +182,7 @@ export const EN: Record<string, string> = {
   'Jugá mañana y sigue creciendo.': 'Play tomorrow and it keeps growing.',
   'Chepe te regala un cambio de bultos para La Parrilla.': 'Chepe gives you a bundle swap for The Roof Rack.',
   'Ahora no': 'Not now',
+  'Seguir en La Parrilla': 'Keep playing The Roof Rack',
   'Hoy completás {m}. Chepe ya anda cobrando.': 'Today makes {m}. Chepe is collecting fares.',
   '¡Último llamado para tu racha!': 'Last call for your streak!',
   '{n} días seguidos. Un viaje corto y la salvás.': '{n} days in a row. One short trip saves it.',

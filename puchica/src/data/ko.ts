@@ -10,7 +10,7 @@ export const KO: Record<string, string> = {
   'El teléfono no dio permiso. Podés activarlo en los ajustes.': '휴대폰에서 알림이 허용되지 않았어요. 설정에서 켤 수 있어요.',
   'Reto del día': '오늘의 도전',
   // Botones y títulos comunes
-  'Regresar': '뒤로', '¡Dale, dale!': '출발!', 'Siguiente': '다음', 'Compartir': '공유하기', 'Jugar otra vez': '한 번 더', 'A jugar': '게임하러 가기', 'Jugar otra cosa': '다른 게임 하기',
+  'Regresar': '뒤로', '¡Dale, dale!': '출발!', 'Siguiente': '다음', 'Compartir': '공유하기', 'Jugar otra vez': '한 번 더', 'A jugar': '게임하러 가기', 
   'Con niños': '아이들과 함께', 'Todas': '전체',
   'Comida chapina': '과테말라 음식', 'Lugares de Guate': '과테말라 명소', 'Chapinismos': '과테말라 속어', 'Tradiciones': '전통', 'Navidad chapina': '과테말라 크리스마스', 'En la calle': '길거리', 'Casa de la abuela': '할머니 집', 'Animales': '동물', 'Oficios y chambas': '직업', 'Pura mímica': '몸으로 말해요',
   // El Impostor
@@ -186,6 +186,7 @@ export const KO: Record<string, string> = {
   'Jugá mañana y sigue creciendo.': '내일도 하면 기록이 이어져요.',
   'Chepe te regala un cambio de bultos para La Parrilla.': '체페가 버스 지붕에서 쓸 짐 바꾸기를 하나 선물해요.',
   'Ahora no': '나중에',
+  'Seguir en La Parrilla': '버스 지붕 이어서 하기',
   'Hoy completás {m}. Chepe ya anda cobrando.': '오늘 하면 {m}일째예요. 체페가 벌써 요금을 걷고 있어요.',
   '¡Último llamado para tu racha!': '연속 기록 마지막 안내입니다!',
   '{n} días seguidos. Un viaje corto y la salvás.': '{n}일 연속 기록, 짧은 여행 한 번이면 지킬 수 있어요.',

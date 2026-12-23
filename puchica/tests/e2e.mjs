@@ -409,10 +409,9 @@ await paso('G4', async () => {
   await id('total').waitFor(); await salirDe('atras'); await id('carga').waitFor(); await revisar('27-hoy'); exige('G4', /puntos/.test(await id('carga').innerText()) && /Te falta una/.test(await id('hoy-dice').innerText()), 'inicio no dice que la carga ya está');
   // Con la carga hecha, el resultado lleva al reto; al terminar los dos hay premio, una sola vez, y sirve en el viaje que sigue.
   await toque('carga'); await salirDe('a-reto'); for (let i = 0; i < 5; i++) { await toque('op-0'); await toque('siguiente'); }
-  const r = await salirDe('otra-cosa', '28-redondo'); exige('G4', r[0] === '¡Día redondo!', `sin premio por el día completo: ${r}`); await revisar('28-inicio-redondo');
+  const r = await salirDe('atras', '28-redondo'); exige('G4', r[0] === '¡Día redondo!', `sin premio por el día completo: ${r}`); await revisar('28-inicio-redondo');
   exige('G4', /redondo/.test(await id('hoy-dice').innerText()) && (await guardado()).regalos === 1, 'inicio no celebra el día completo');
-  await toque('reto'); exige('G4', !(await salirDe('otra-cosa')).includes('¡Día redondo!'), 'premia dos veces el mismo día');
-  await dejar({ viaje: '' }); await toque('ruta-parrilla'); await id('regalos').waitFor(); await revisar('28-regalos'); await id('tablero').waitFor(); const g2 = await guardado(); exige('G4', JSON.parse(g2.viaje).cambios === 2 && g2.regalos === 0, 'el regalo no llegó al viaje');
+  await dejar({ viaje: '' }); await inicio(); await toque('reto'); exige('G4', !(await salirDe('a-parrilla')).includes('¡Día redondo!'), 'premia dos veces el mismo día'); await id('regalos').waitFor(); await revisar('28-regalos'); await id('tablero').waitFor(); const g2 = await guardado(); exige('G4', JSON.parse(g2.viaje).cambios === 2 && g2.regalos === 0, 'el regalo no llegó al viaje');
 });
 // --- Anuncios: solo después de un resultado, nunca al jugar, y el premiado solo si se pide
 await paso('H1', async () => {
