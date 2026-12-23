@@ -12,7 +12,7 @@ export const TESTS = Object.keys(DE);
 export const TABLAS = ['chapin', 'tia', 'telefono', 'sueno', 'despiste', 'codo', 'mama', 'intenso', 'adulto', 'chisme', 'lagrima', 'comida', 'oficina', 'mayor', 'trafico', 'pila'];
 export const AZAR = ['vida', 'cabeza', 'poder', 'manual', 'novela', 'isla', 'duelo', 'apodo', 'excusa', 'negocio', 'villano', 'banda'];
 // Orden en que se abren: se alternan los tres formatos. El primer día hay ABRE.inicio y cada día de uso suma ABRE.pordia.
-export const ORDEN = 'amistad tia duelo enojo chapin cabeza mama amor pila excusa quincena vida telefono chisme isla grupo intenso manual fiesta codo apodo secreto adulto novela familia sueno poder trafico lagrima banda domingo despiste negocio comida viaje oficina decidir villano equipo mayor'.split(' ');
+export const ORDEN = 'telefono amistad duelo enojo chapin cabeza mama amor pila excusa quincena vida tia chisme isla grupo intenso manual fiesta codo apodo secreto adulto novela familia sueno poder trafico lagrima banda domingo despiste negocio comida viaje oficina decidir villano equipo mayor'.split(' ');
 export const ABRE = { inicio: 8, pordia: 2 };
 export const abiertos = usos => Math.min(ORDEN.length, ABRE.inicio + ABRE.pordia * Math.max(0, usos - 1));
 
