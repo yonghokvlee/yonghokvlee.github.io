@@ -17,13 +17,14 @@ p+p{margin-top:8px}.mid{color:var(--mid)}.sm{font-size:16px}
 .stack>*+*{margin-top:16px}.stack>*+h2{margin-top:32px}.sec{margin-top:40px}.sec>h2{margin-bottom:10px}
 /* botones */
 .go{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;padding:12px 18px;background:var(--anil);color:#fff;font-weight:700;font-size:20px;text-align:center;border-radius:3px}
-.go:active{background:#0D1633}
+.go:active{background:#0D1633}.alt:active,.opt:active,.row:active,.sq:active,.txt:active{background:#ECEEF6}
 .alt{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:10px 16px;border:1.5px solid var(--anil);border-radius:3px;text-align:center}
 .txt{display:block;width:100%;min-height:48px;padding:10px;text-align:center;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 /* encabezado */
 .top{display:flex;align-items:center;justify-content:space-between;min-height:68px;gap:8px}
 .top b{font-size:20px}.top>button{min-width:48px;min-height:48px;padding:8px 12px 8px 0}
-.langs{display:flex;gap:2px;margin-right:-8px}.langs button{min-width:46px;min-height:44px;text-align:center;padding:4px 7px;font-size:16px;color:var(--mid)}
+.langs{display:flex;gap:2px;margin-right:-8px}.langs button{min-width:48px;min-height:48px;text-align:center;padding:4px 7px;font-size:16px;color:var(--mid)}
+.l-ko{font-family:system-ui,sans-serif} /* así la letra coreana solo se lee si se elige coreano */
 .langs [aria-pressed=true]{color:var(--anil);font-weight:700;text-decoration:underline;text-decoration-color:var(--grana);text-decoration-thickness:3px;text-underline-offset:7px}
 .top>.casa{display:flex;align-items:center;gap:8px;padding:8px 0 8px 12px;margin-left:auto}.casa .i{width:24px;height:24px}
 .top>.quien{font-weight:700;font-size:20px}.ab{display:inline-block;width:9px;height:9px;border:solid var(--grana);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 0 4px 12px}
@@ -78,7 +79,7 @@ a{color:var(--anil)}.tel{display:inline-flex;align-items:center;min-height:44px;
 .still .pop,.still .weave{animation:none!important}
 @media (prefers-reduced-motion:no-preference){
 /* la pelota va y viene; el niño salta cuando le llega. A saltos de un punto, como el tejido. */
-.bx{animation:ida 1.5s steps(9) infinite alternate}@keyframes ida{from{transform:translateX(0)}to{transform:translateX(9px)}}
+.bx{animation:ida 1.5s steps(5) infinite alternate}@keyframes ida{from{transform:translateX(0)}to{transform:translateX(5px)}}
 .by{animation:bote .75s steps(6) infinite alternate}@keyframes bote{from{transform:translateY(0)}to{transform:translateY(-6px)}}
 .salta{animation:salta 3s steps(1) infinite}@keyframes salta{0%,41%,60%{transform:none}45%,55%{transform:translateY(-2px)}50%{transform:translateY(-3px)}}
 .entra main{animation:entra .22s ease-out}@keyframes entra{from{opacity:.3;transform:translateY(8px)}}.grow .weave{animation:tejer 1s ease-out both}@keyframes tejer{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}

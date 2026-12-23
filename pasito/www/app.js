@@ -37,7 +37,7 @@ const SETUP = ["age", "prio", "flags"], DETAIL = ["age", "cond", ...LV.map(k => 
 const flow = () => ui.full ? DETAIL : SETUP;
 const blank = () => ({ ...E.startChild(0, null, {}), start: {} });
 let D = null;
-const langs = () => `<div class="langs">${LANGS.map((l, i) => b("lang:" + l, ["Español", "English", "한국어"][i], "", on(S.lang === l))).join("")}</div>`;
+const langs = () => `<div class="langs">${LANGS.map((l, i) => b("lang:" + l, ["Español", "English", "한국어"][i], "l-" + l, on(S.lang === l))).join("")}</div>`;
 const casa = () => b("inicio", ico("home") + t("home"), "casa");
 const head = (title, back) => `<div class="top">${back ? b(back, "← " + t("back"), "") : `<b>Pasito</b>`}${title || ""}${casa()}</div>`;
 

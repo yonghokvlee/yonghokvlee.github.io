@@ -10,19 +10,17 @@ function puntos(w, h, y0, hilos, f) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = f(x, y); if (c) p[c] = (p[c] || "") + `M${x} ${y + y0}h.9v.86h-.9z`; }
   return Object.entries(p).map(([c, d]) => `<path fill="${hilos[c]}" d="${d}"/>`).join("");
 }
-const rombo = (semilla, u, v, R) => { // estrella tejida, siempre la misma para la misma semilla
-  const d = u + v; if (d > R || d === R - 2) return 0; if (d >= R - 1) return 1;
-  const n = hash(`${semilla}:${Math.min(u, v)}:${Math.max(u, v)}`); return n < .34 ? Math.floor(hash(semilla + d) * 3) : [1, 2, 0][d % 3];
-};
-const greca = (x, y, H) => y < 3 || y > H - 4 ? Math.abs(mod(x, 4) - 2) === (y < 3 ? y : H - 1 - y) ? 1 : (y === 2 || y === H - 3) && mod(x, 4) === 2 ? 2 : 0 : 0;
-// La tela grande: el dibujo de la actividad entre dos estrellas.
+// Adornos sencillos de punto de cruz (corazón y flor). A propósito no hay rombos ni grecas: no imitamos los tejidos de ningún pueblo.
+const ADORNO = [[".11.11.", "1111111", "1111111", "1111111", ".11111.", "..111..", "...1..."], ["..111..", "..111..", "1112111", "1122211", "1112111", "..111..", "..111.."]];
+const borde = (x, y, H) => y === 1 || y === H - 2 ? mod(x, 4) < 2 ? 1 : 2 : 0;
+// La tela grande: el dibujo de la actividad entre adornos.
 export function lienzo(id, area = "len") {
   const [g, a, b] = PAR[area], W = 112, H = 37, c = figura(id), x0 = Math.round((W - c.w) / 2), y0 = Math.round((H - c.h) / 2);
   const f = (x, y) => {
-    const e = greca(x, y, H); if (e) return e;
+    const e = borde(x, y, H); if (e) return e;
     if (c.en(x - x0, y - y0)) return 1;
-    const l = Math.abs(x - (W - 1) / 2); if (l < 16) return 0;
-    const u = Math.abs(mod(Math.floor(l) - 16, 24) - 12), v = Math.abs(y - 18); return rombo(id, u, v, 11);
+    const u = mod(Math.floor(Math.abs(x - (W - 1) / 2)) - 17, 14), v = y - 15, l = Math.abs(x - (W - 1) / 2); // a los lados, fuera del dibujo
+    return l >= 17 && u < 7 && v >= 0 && v < 7 ? +ADORNO[hash(id) < .5 ? 0 : 1][v][u] || 0 : 0;
   };
   return `<svg class="lienzo" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="${W}" height="${H}" fill="${g}"/>${puntos(W, H, 0, { 1: a, 2: b }, f)}</svg>`;
 }
@@ -37,11 +35,11 @@ export function retazos(l) {
   }).join("")}</svg>`;
 }
 // La portada: una mamá y su hijo se pasan una pelota de calcetín. Dibujo propio, punto por punto.
-const MAMA = ["....2222222....", "...222222222...", "...221111122...", "...211111112...", "...212111212...", "...211111112...", "...210111012...", "...221000122...", "..22.11111.22..", "..2.1111111.2..", "..211121211122.", ".1111212121111.", ".1111121211111.", "11.112121211.11", "11.111212111.11", "...111111111...", "...222222222...", "...121212121...", "..22222222222..", "..12121212121..", "..22222222222..", ".2222222222222.", ".1212121212121.", ".2222222222222.", "....11...11....", "....11...11....", "...222...222..."];
-const NENE = ["....222....", "..2222222..", "..2111112..", "..1211121..", "1.1011101.1", "11.10001.11", ".1..111..1.", "..1111111..", "...12121...", "...11111...", "...22222...", "...22222...", "...22.22...", "...11.11...", "..222.222.."];
+const MAMA = ["....2222222....", "...222222222...", "...221111122...", "...211111112...", "...212111212...", "...211111112...", "...210111012...", "...221000122...", "..22.11111.22..", "..2.1111111.2..", "..222222222222.", ".1111111111111.", ".2222222222222.", "11.111111111.11", "11.222222222.11", "...111111111...", "...222222222...", "...121212121...", "..22222222222..", "..12121212121..", "..22222222222..", ".2222222222222.", ".1212121212121.", ".2222222222222.", "....11...11....", "....11...11....", "...222...222..."];
+const NENE = ["....222....", "..2222222..", "..2111112..", "..1211121..", "1.1011101.1", "11.10001.11", ".1..111..1.", "..1111111..", "...22222...", "...11111...", "...22222...", "...22222...", "...22.22...", "...11.11...", "..222.222.."];
 const BOLA = [".111.", "11211", "12121", "11211", ".111."];
 export function portada() {
-  const W = 64, H = 46, piso = 41, hilos = { 1: ALGODON, 2: ANIL }, pinta = (m, x, y) => `<g transform="translate(${x} ${y})">${puntos(m[0].length, m.length, 0, hilos, (i, j) => +m[j][i] || 0)}</g>`;
-  return `<svg class="portada" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="${W}" height="${H}" fill="${GRANA}"/>${puntos(W, 4, piso + 1, hilos, (x, y) => y === 0 ? 1 : Math.abs(mod(x, 4) - 2) === y - 1 ? 1 : y === 1 && mod(x, 4) === 0 ? 2 : 0)}
-    ${pinta(MAMA, 12, piso - 27)}<g class="salta">${pinta(NENE, 41, piso - 15)}</g><g class="bx"><g class="by">${pinta(BOLA, 28, piso - 5)}</g></g></svg>`;
+  const W = 64, H = 42, piso = 37, hilos = { 1: ALGODON, 2: ANIL }, pinta = (m, x, y) => `<g transform="translate(${x} ${y})">${puntos(m[0].length, m.length, 0, hilos, (i, j) => +m[j][i] || 0)}</g>`;
+  return `<svg class="portada" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="${W}" height="${H}" fill="${GRANA}"/>${puntos(W, 4, piso + 1, hilos, (x, y) => y === 0 ? 1 : y === 2 ? mod(x, 4) < 2 ? 1 : 2 : 0)}
+    ${pinta(MAMA, 14, piso - 27)}<g class="salta">${pinta(NENE, 39, piso - 15)}</g><g class="bx"><g class="by">${pinta(BOLA, 29, piso - 5)}</g></g></svg>`;
 }
