@@ -23,6 +23,7 @@ test("lista pegada", () => {
   assert.equal(L.waPhone("5555 1234"), "50255551234"); assert.ok(L.waLink("", "a&b").startsWith("https://wa.me/?text=a%26b"));
 });
 test("avisos: solo víspera y día de cobro, en el futuro", () => { const r = L.reminders([mk()], +new Date(2027, 0, 30, 12)); assert.equal(r.length, 5); assert.equal(r[0].before, 0); assert.equal(L.isoDate(r[1].at), "2027-02-27"); assert.ok(r.every(x => x.at.getHours() === 8)); });
+test("racha de turnos completos", () => { const g = mk(); L.payAll(g); assert.equal(L.streak(g), 1); L.closeRound(g); assert.equal(L.streak(g), 1); L.payAll(g); assert.equal(L.streak(g), 2); L.closeRound(g); L.closeRound(g); assert.equal(L.streak(g), 0); });
 test("respaldo", () => {
   assert.equal(L.cleanBackup({ groups: [] }), null); assert.equal(L.cleanBackup({ app: "cuchubal", groups: [{ amount: 1 }] }), null);
   const g = mk({ name: "X", round: 1, paid: { 0: { m0: 1, zz: 1 } } }), [r] = L.cleanBackup(JSON.parse(JSON.stringify({ app: "cuchubal", groups: [g] }))); assert.deepEqual(r.paid, { 0: { m0: 1 } }); assert.equal(r.round, 1);

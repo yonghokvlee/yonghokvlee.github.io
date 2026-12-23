@@ -1,6 +1,6 @@
 import * as L from "./logic.js";
 import { LANGS } from "./i18n.js";
-import { drawCard } from "./card.js";
+import { drawCard, feat } from "./card.js";
 import { atBreak, preload } from "./ads.js";
 const KEY = "cuchubal.v1", $ = document.getElementById("app");
 const load = () => { try { const s = JSON.parse(localStorage[KEY]); if (Array.isArray(s.groups)) return s; } catch {} return { groups: [], ads: {}, names: true }; };
@@ -36,9 +36,9 @@ const pages = {
     // Primero los que faltan. El orden se fija al entrar, para que nada se mueva bajo el dedo.
     view.ord ??= [...L.pendingList(g), ...L.paidList(g)].map(m => m.id);
     const list = view.ord.map(id => ps.find(m => m.id === id)).filter(Boolean), r = L.receiver(g), left = L.daysLeft(g);
-    return `${head(g.name, "home")}<main><section class="now"><small>${t.turn(g.round + 1, g.members.length)}</small><span>${t.gets}</span><h2>${esc(r.name)}</h2><b>${L.money(L.pot(g))} · ${dshort(g, g.round)}</b><em class="${left < 0 && p < ps.length ? "late" : ""}">${rel(left)}</em><span class="prog"><i style="width:${100 * p / ps.length}%"></i></span><strong>${p === ps.length ? t.all : t.paidn(p, ps.length)}</strong></section>
+    return `${head(g.name, "home")}<main><section class="now${p === ps.length ? " full" : ""}"><small>${t.turn(g.round + 1, g.members.length)}</small><span>${t.gets}</span><h2>${esc(r.name)}</h2><b>${L.money(L.pot(g))} · ${dshort(g, g.round)}</b><em class="${left < 0 && p < ps.length ? "late" : ""}">${rel(left)}</em><span class="prog"><i style="width:${100 * p / ps.length}%"></i></span><strong>${p === ps.length ? t.all : t.paidn(p, ps.length)}</strong></section>
     <div class="tapwho"><p class="hint">${t.tapwho}</p>${ps.length - p > 2 ? btn("payall", t.payall, "rem") : ""}</div><ul class="mem">${list.map(m => { const ok = L.isPaid(g, m.id); return `<li><button type="button" class="pay" data-a="pay:${m.id}" aria-pressed="${ok}"><i>${ok ? "✓" : ""}</i><span>${esc(m.name)}</span></button>${ok ? "" : `<button type="button" class="rem" data-a="rem:${m.id}">${t.remind}</button>`}</li>`; }).join("")}</ul>
-    <div class="row">${btn("turns", t.turns, "link")}${btn("opts", t.opts, "link")}</div><div class="foot">${btn("share", t.share, "go")}${btn("close", t.close, "alt")}</div></main>`;
+    <div class="row">${btn("turns", t.turns, "link")}${btn("opts", t.opts, "link")}</div><div class="foot">${fresh(g) ? `<button type="button" class="go" data-a="share" data-inicio>${t.startshare}</button>` : btn("share", t.share, "go") + btn("close", t.close, "alt")}</div></main>`;
   },
   done() { const g = grp(); return `${head(g.name)}<main class="ok"><div class="tick">✓</div><h2>${esc(view.h)}</h2><p>${esc(view.s)}</p>${view.img ? `<canvas id="cv"></canvas>` : ""}<div class="foot">${btn("done", t.done, "go")}</div></main>`; },
   turns() { const g = grp(); return `${head(t.turns, "group")}<main><ol class="turns">${g.members.map((m, i) => { const k = i < g.round ? L.pendingList(g, i).length : 0; return `<li class="${i === g.round ? "cur" : ""}"><span class="num">${i < g.round ? "✓" : i + 1}</span><span class="nm">${esc(m.name)}<small>${dshort(g, i)}${k ? " · " + t.unpaid(k) : ""}</small></span><small>${i < g.round ? t.got : i === g.round ? t.now : ""}</small></li>`; }).join("")}</ol>${g.round ? btn("undo", t.undo, "link") : ""}</main>`; },
@@ -47,10 +47,12 @@ const pages = {
     <label class="chk"><input type="checkbox" data-c="names" ${S.names ? "checked" : ""}>${t.names}</label><p class="hint">${t.nameshint}</p>${native() ? `<label class="chk"><input type="checkbox" data-c="alarm" ${S.alarm ? "checked" : ""}>${t.alarm}</label>` : ""}<hr><p class="hint">${t.backuphint}</p>${btn("backup", t.backup, "alt")}${btn("restore", t.restore, "alt")}${langs()}<hr>${btn("del", t.del, "danger")}</main>`;
   },
 };
-const paint = (cv, g) => drawCard(cv, g, t, { names: S.names });
+const fresh = g => !g.sent && !L.started(g); // recién creado: lo primero que el grupo necesita es el orden
+const paint = (cv, g) => drawCard(cv, g, t, { names: S.names, start: fresh(g) });
 function show(keep) { const y = scrollY; document.documentElement.lang = S.lang; document.title = t.app; $.innerHTML = pages[view.p](); const cv = document.getElementById("cv"); if (cv) paint(cv, view.p === "home" ? example() : grp()); if (!keep) scrollTo(0, 0); else scrollTo(0, y); }
 const go = (p, x = {}) => { view = { p, g: view.g, ...x }; history.state?.p === "in" || p === "home" || history.pushState({ p: "in" }, ""); show(); };
-function ask(text, yes, cls = "go") { return new Promise(r => { const d = document.createElement("dialog"); d.innerHTML = `<p>${esc(text)}</p><button type="button" class="${cls}" value="1">${yes}</button><button type="button" class="link">${view.p === "group" ? t.no : t.cancel}</button>`; const end = v => { d.close(); d.remove(); r(v); }; d.addEventListener("cancel", e => { e.preventDefault(); end(false); }); d.querySelectorAll("button").forEach(b => { b.onclick = () => end(!!b.value); }); document.body.append(d); d.showModal(); }); }
+function ask(text, yes, cls = "go", no = view.p === "group" ? t.no : t.cancel, tag = "") { return new Promise(r => { const d = document.createElement("dialog"); if (tag) d.setAttribute(tag, ""); d.innerHTML = `<p>${esc(text)}</p><button type="button" class="${cls}" value="1">${yes}</button><button type="button" class="link">${no}</button>`; const end = v => { d.close(); d.remove(); r(v); }; d.addEventListener("cancel", e => { e.preventDefault(); end(false); }); d.querySelectorAll("button").forEach(b => { b.onclick = () => end(!!b.value); }); document.body.append(d); d.showModal(); }); }
+async function setAlarm(on) { S.alarm = on && (await plug("LocalNotifications").requestPermissions()).display === "granted"; save(); show(true); if (on && !S.alarm) toast(t.alarmno); }
 /** Vuelve a programar los avisos con lo que hay guardado. Sin hora exacta: pedirla abre los ajustes de Android. */
 async function alarms() {
   if (!native()) return; const N = plug("LocalNotifications");
@@ -84,7 +86,7 @@ const acts = {
   new() { draft = blank(); go("new1"); }, back1: () => go("new1"), freq(f) { readForm(); draft.freq = f; show(true); },
   example() { const g = example(); g.id = L.newId(); S.groups.push(g); save(); view.g = g.id; go("group"); },
   up: i => move(+i, +i - 1), dn: i => move(+i, +i + 1), raffle() { draft.members = L.raffle(draft.members, true); show(true); },
-  create() { const g = { id: L.newId(), name: draft.name.trim() || t.nameph, amount: draft.value, freq: draft.freq, start: draft.start, selfPays: draft.self, members: draft.members.map((m, i) => ({ ...m, id: "m" + i })), round: 0, paid: {} }; S.groups.push(g); save(); draft = null; view.g = g.id; go("group"); preload(); },
+  create() { const g = { id: L.newId(), name: draft.name.trim() || t.nameph, amount: draft.value, freq: draft.freq, start: draft.start, selfPays: draft.self, members: draft.members.map((m, i) => ({ ...m, id: "m" + i })), round: 0, paid: {} }; S.groups.push(g); save(); draft = null; view.g = g.id; go("group"); preload(); if (native() && !S.alarm && !S.asked) { S.asked = 1; save(); ask(t.ask, t.askyes, "go", t.askno, "data-aviso").then(y => y && setAlarm(true)); } },
   pay(id) { L.togglePaid(grp(), id); save(); show(true); },
   payall() { L.payAll(grp()); save(); show(true); },
   rem(id) {
@@ -93,8 +95,9 @@ const acts = {
   },
   async share() {
     const g = grp(), cv = paint(document.createElement("canvas"), g), blob = await new Promise(r => cv.toBlob(r, "image/png"));
-    const cap = L.finished(g) ? `${g.name}: ${t.end}` : t.cap(g.name, L.paidList(g).length, L.payers(g).length, L.receiver(g).name);
+    const start = fresh(g), cap = start ? `${g.name}. ${t.imgstart}:\n${g.members.map((m, i) => `${i + 1}. ${m.name} · ${dshort(g, i)}`).join("\n")}` : L.finished(g) ? `🎉 ${g.name}: ${t.end}` : (feat(g, t) ? feat(g, t) + "\n" : L.pendingList(g).length ? "" : "🎉 ") + t.cap(g.name, L.paidList(g).length, L.payers(g).length, L.receiver(g).name);
     let r; try { r = await send("cuchubal.png", "image/png", { blob, base64: native() ? await b64(blob) : "" }, cap); } catch { return toast(t.failed); }
+    if (r !== "cancel" && start) { g.sent = 1; save(); show(true); }
     if (r === "saved" || (r === "shared" && L.AD.ON)) finish(t.shared, r === "saved" ? t.saved : t.sharedsub, 1);
   },
   async close() { const g = grp(), r = L.receiver(g); if (!await ask(t.closeq(r.name, L.pendingList(g).length), t.yes)) return; L.closeRound(g); save(); finish(t.closed(r.name), L.finished(g) ? t.end : t.nextis(L.receiver(g).name, dshort(g, g.round))); },
@@ -113,7 +116,7 @@ document.addEventListener("submit", e => {
   const same = draft.members.length === ms.length && ms.every(m => draft.members.some(x => x.name === m.name && x.phone === m.phone)); if (!same) draft.members = ms; draft.value = v; go("new2");
 });
 document.addEventListener("input", e => { if (e.target.name === "who") { const n = L.parseMembers(e.target.value).length; document.getElementById("cnt").textContent = n ? `${n} ${t.people}` : t.whohint; } });
-document.addEventListener("change", async e => { const c = e.target.dataset.c; if (c === "alarm") { const on = e.target.checked; S.alarm = on && (await plug("LocalNotifications").requestPermissions()).display === "granted"; save(); show(true); if (on && !S.alarm) toast(t.alarmno); } if (c === "names") { S.names = e.target.checked; save(); show(true); } });
+document.addEventListener("change", async e => { const c = e.target.dataset.c; if (c === "alarm") setAlarm(e.target.checked); if (c === "names") { S.names = e.target.checked; save(); show(true); } });
 addEventListener("popstate", () => { document.querySelector("dialog")?.dispatchEvent(new Event("cancel")); if (view.p === "home") return; const up = { new2: "new1", turns: "group", opts: "group", done: "group" }[view.p] || "home"; view = { ...view, p: up }; if (up !== "home") history.pushState({ p: "in" }, ""); show(); });
 if (S.groups.length === 1) view = { p: "group", g: S.groups[0].id }; // con uno solo, directo a lo que importa
 save(); show();

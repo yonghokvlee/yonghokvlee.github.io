@@ -30,6 +30,8 @@ export function togglePaid(g, id) {
   const r = (g.paid[g.round] ??= {});
   if (r[id]) delete r[id]; else r[id] = 1;
 }
+/** Turnos seguidos en que todos pagaron, contando el actual si ya está completo. */
+export function streak(g) { let r = finished(g) || pendingList(g).length ? g.round - 1 : g.round, n = 0; while (r >= 0 && !pendingList(g, r).length) { n++; r--; } return n; }
 /** Marca a todos; quien organiza quita después a los que faltan. */
 export function payAll(g) { if (!finished(g)) { const r = (g.paid[g.round] ??= {}); for (const m of payers(g)) r[m.id] = 1; } }
 export function closeRound(g) { if (!finished(g)) g.round++; }
