@@ -51,13 +51,13 @@ const paint = (cv, g) => drawCard(cv, g, t, { names: S.names });
 function show(keep) { const y = scrollY; document.documentElement.lang = S.lang; document.title = t.app; $.innerHTML = pages[view.p](); const cv = document.getElementById("cv"); if (cv) paint(cv, view.p === "home" ? example() : grp()); if (!keep) scrollTo(0, 0); else scrollTo(0, y); }
 const go = (p, x = {}) => { view = { p, g: view.g, ...x }; history.state?.p === "in" || p === "home" || history.pushState({ p: "in" }, ""); show(); };
 function ask(text, yes, cls = "go") { return new Promise(r => { const d = document.createElement("dialog"); d.innerHTML = `<p>${esc(text)}</p><button type="button" class="${cls}" value="1">${yes}</button><button type="button" class="link">${view.p === "group" ? t.no : t.cancel}</button>`; const end = v => { d.close(); d.remove(); r(v); }; d.addEventListener("cancel", e => { e.preventDefault(); end(false); }); d.querySelectorAll("button").forEach(b => { b.onclick = () => end(!!b.value); }); document.body.append(d); d.showModal(); }); }
-/** Vuelve a programar los avisos con lo que hay guardado. */
+/** Vuelve a programar los avisos con lo que hay guardado. Sin hora exacta: pedirla abre los ajustes de Android. */
 async function alarms() {
   if (!native()) return; const N = plug("LocalNotifications");
   try {
     const old = (await N.getPending()).notifications; if (old.length) await N.cancel({ notifications: old.map(n => ({ id: n.id })) });
-    if (S.alarm) await N.schedule({ notifications: L.reminders(S.groups).map(({ g, i, before, at }, k) => { const [title, body] = t[before ? "n1" : "n0"](g.name, g.members[i].name); return { id: k + 1, title, body, schedule: { at } }; }) });
-  } catch {}
+    if (S.alarm) await N.schedule({ notifications: L.reminders(S.groups).map(({ g, i, before, at }, k) => { const [title, body] = t[before ? "n1" : "n0"](g.name, g.members[i].name); return { id: k + 1, title, body, isExactNotification: false, schedule: { at } }; }) });
+  } catch { if (S.alarm) { S.alarm = false; save(); if (view.p === "opts") show(true); toast(t.alarmno); } }
 }
 /** Al terminar algo: un aviso corto. La pantalla de "Listo" solo existe para dar paso al anuncio cuando estén encendidos. */
 function finish(h, s, img) { if (L.AD.ON) return go("done", { h, s, img }); go("group"); toast(s); }

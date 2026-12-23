@@ -13,7 +13,7 @@ const P = [["oficina", 10, "q", 380, "es", 1, 3, .1, 0], ["mercado", 20, "s", 36
   ["vecinas", 8, "q", 320, "es", 1, 2, .1, 0], ["maestras", 12, "m", 380, "es", 1, 2, 0, 0], ["pareja", 2, "s", 360, "es", 0, 1, 0, 0], ["grupo grande", 40, "s", 360, "es", 1, 2, .1, 0], ["máximo", 60, "s", 412, "es", 1, 1, .1, 0],
   ["migrantes", 10, "m", 412, "en", 1, 2, 0, 0], ["fábrica coreana", 15, "q", 412, "ko", 1, 2, .1, 0], ["olvidadizo", 10, "q", 360, "es", 1, 1, .5, .3], ["desconfiado", 10, "m", 360, "es", 1, 4, 0, 0], ["mayor", 6, "m", 320, "es", 1, 2, .2, .2],
   ["universitarios", 7, "s", 380, "es", 0, 2, .3, 0], ["gimnasio", 12, "s", 380, "es", 1, 1, .1, 0], ["taxistas", 15, "s", 320, "es", 1, 3, .2, 0], ["salón", 9, "q", 360, "es", 0, 3, 0, .1], ["apurada", 11, "q", 380, "es", 1, 1, 0, 0]];
-const br = await chromium.launch(), res = [], fails = [];
+const br = await chromium.launch(process.env.CI ? { channel: "chrome" } : {}), res = [], fails = [];
 async function run(p, seed) {
   const [who, n, freq, width, lang, self, visits, forget, cancel] = p, R = rng(seed), pick = a => a[Math.floor(R() * a.length)], bad = m => { fails.push({ who, seed, m }); };
   const ctx = await br.newContext({ viewport: { width, height: 740 }, locale: lang, timezoneId: "America/Guatemala", serviceWorkers: "block" }), pg = await ctx.newPage(); pg.setDefaultTimeout(5000);

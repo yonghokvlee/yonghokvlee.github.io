@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: node --test tests/logic.test.mjs
-      - run: npm install --no-save --no-audit --no-fund playwright@1.56.1 && npx playwright install --with-deps chromium
+      - run: npm install --no-save --no-audit --no-fund playwright && google-chrome --version
       - run: node tests/sim.mjs 130 ${{ matrix.seed }} sim-${{ matrix.seed }}.json
       - if: always()
         uses: actions/upload-artifact@v4
