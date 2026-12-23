@@ -140,7 +140,7 @@ export const PRENDAS = {
       const del = pieza('delantero', [
         L([[-X, c.fd], ...c.escF], MC, 'escote'), L(recta([c.nw, 0], c.S), MC, 'hombro'), L(c.sisaF, MC, 'sisa'), L(recta(c.U, [c.q, l]), MC, 'costado'), L(recta([c.q, l], [-X, l]), 25, 'ruedo', true), L(recta([-X, l], [-X, c.fd]), 40, 'vista', true),
       ], { copias: 2, hilo: [[c.q * 0.35, c.ad], [c.q * 0.35, l - 25]] });
-      const n = Math.max(5, Math.round((l - c.fd) / 85)), y0 = c.fd + 12, y1 = l - Math.max(60, l * 0.12);
+      const n = Math.max(5, Math.round((l - c.fd) / (bata ? 150 : 85))), y0 = c.fd + 12, y1 = l - Math.max(60, l * (bata ? 0.24 : 0.12));
       for (let i = 0; i < n; i++) del.marcas.push({ t: 'boton', p: [[0, y0 + (y1 - y0) * i / (n - 1)]] });
       del.marcas.push({ t: 'centro', p: [[0, c.fd], [0, l]] });
       const bw = m.pecho < 700 ? m.pecho * 0.14 : m.pecho * 0.118, bh = bw * 1.12, bx = Math.max(c.hx * 0.32, 18), by = c.ad - bh * 0.25;
