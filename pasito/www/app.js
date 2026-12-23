@@ -1,7 +1,7 @@
 import * as E from "./engine.js";
 import { mk, LANGS, AREA_NAMES, MAT, TIPS, CENTERS, PROOF, KEYS } from "./i18n.js";
 
-import { lienzo, retazos, portada } from "./tejido.js";
+import { lienzo, retazo, retazos, portada } from "./tejido.js";
 import { ico, TARJETAS } from "./iconos.js";
 import { puedeAnuncio, preparar, mostrar } from "./ads.js";
 import { VAC_SRC, BROTE, vacPlan, ageMonths } from "./vacunas.js";
@@ -43,7 +43,11 @@ const head = (title, back) => `<div class="top">${back ? b(back, "← " + t("bac
 
 const V = {
   try() {
-    return `<div class="tapa"><div class="top"><b>Pasito</b>${langs()}</div>${portada()}</div><div class="stack"><h1>${t("hello_h")}</h1><p>${t("hello_t")}</p>${b("flow", t("hello_go"), "go")}${b("demo", t("demo_go"), "txt")}<p class="mid sm">${t("hello_doc")}</p></div>`;
+    return `<div class="tapa"><div class="top"><b>Pasito</b>${langs()}</div>${portada()}</div><div class="stack"><h1>${t("hello_h")}</h1><p>${t("hello_t")}</p>${b("como", t("hello_go"), "go")}${b("demo", t("demo_go"), "txt")}<p class="mid sm">${t("hello_doc")}</p></div>`;
+  },
+  // Presentación: una sola página con tres dibujos. Sale solo la primera vez.
+  intro() {
+    return `${head("", "tab:try")}<div class="stack"><h1>${t("in_h")}</h1><ol class="pasos">${[["soc-caras", "len"], ["soc-pelota", "sen"], ["soc-gracias", "len"]].map(([id, a], i) => `<li>${retazo(id, a)}<span>${t("in_" + (i + 1))}</span></li>`).join("")}</ol>${b("flow", t("in_go"), "go")}<p class="mid sm">${t("hello_doc")}</p></div>`;
   },
   demo() {
     return `${head("", "tab:try")}<div class="stack"><h1>${t("try_h")}</h1>
@@ -273,6 +277,7 @@ const ACT = {
   cual() { pregunta(t("kid_q"), "", [b("cerrar", kidName(S), "opt", on(1)), ...S.otros.map((k, i) => b("otro:" + i, kidName(k)))]); },
   otro(i) { const k = S.otros[i]; S.otros[i] = saca(); pone(k); save(); if (S.remind && native()) remind().catch(() => {}); go("hoy"); },
   nuevo() { D = blank(); D.nuevo = 1; go("flow", { i: 0 }); },
+  como() { if (S.intro) return ACT.flow(); S.intro = 1; save(); go("intro"); },
   flow() { D = blank(); go("flow", { i: 0 }); }, fback() { ui.i ? go("flow", { i: ui.i - 1, full: ui.full }) : go(S.child ? "hijo" : "try"); }, fnext: nextQ,
   age(m) { D.ageM = +m; nextQ(); }, cond(c) { D.cond = c === "both" ? ["autism", "adhd"] : [c]; nextQ(); }, lv(a, n) { D.start[a] = +n; nextQ(); }, prio(a) { D.prio = a; nextQ(); },
   flag(f) { D.flags[f] = !D.flags[f]; draw(1); }, mat(m) { D.mats = D.mats.includes(m) ? D.mats.filter(x => x !== m) : [...D.mats, m]; draw(1); },

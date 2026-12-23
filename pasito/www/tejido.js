@@ -24,14 +24,20 @@ export function lienzo(id, area = "len") {
   };
   return `<svg class="lienzo" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="${W}" height="${H}" fill="${g}"/>${puntos(W, H, 0, { 1: a, 2: b }, f)}</svg>`;
 }
+// Un retazo cuadrado con el dibujo de una actividad.
+const N = 29;
+const cuadro = (id, area) => {
+  const [g, a, b] = PAR[area], c = figura(id), x0 = Math.round((N - c.w) / 2), y0 = Math.round((N - c.h) / 2);
+  return `<rect width="${N}" height="${N}" fill="${g}"/>` + puntos(N, N, 0, { 1: a, 2: b }, (x, y) => c.en(x - x0, y - y0) ? 1 : (x === 0 || y === 0 || x === N - 1 || y === N - 1) && (x + y) % 2 === 0 ? 2 : 0);
+};
+export const retazo = (id, area) => `<svg viewBox="0 0 ${N} ${N}" aria-hidden="true">${cuadro(id, area)}</svg>`;
 // Retazos: uno por juego terminado, cuatro por fila. Los que faltan quedan en algodón, con el borde marcado.
 export function retazos(l) {
-  const N = 29, P = 31, n = Math.max(4, Math.ceil(l.length / 4) * 4);
+  const P = 31, n = Math.max(4, Math.ceil(l.length / 4) * 4);
   return `<svg viewBox="0 0 ${P * 4 - 2} ${P * n / 4 - 2}" aria-hidden="true">${Array.from({ length: n }, (_, i) => {
     const t = `<g transform="translate(${i % 4 * P} ${Math.floor(i / 4) * P})">`;
     if (!l[i]) return t + `<rect x=".25" y=".25" width="${N - .5}" height="${N - .5}" fill="none" stroke="#D9DBE3" stroke-width=".5"/></g>`;
-    const [g, a, b] = PAR[l[i].area], c = figura(l[i].id), x0 = Math.round((N - c.w) / 2), y0 = Math.round((N - c.h) / 2);
-    return t + `<rect width="${N}" height="${N}" fill="${g}"/>` + puntos(N, N, 0, { 1: a, 2: b }, (x, y) => c.en(x - x0, y - y0) ? 1 : (x === 0 || y === 0 || x === N - 1 || y === N - 1) && (x + y) % 2 === 0 ? 2 : 0) + "</g>";
+    return t + cuadro(l[i].id, l[i].area) + "</g>";
   }).join("")}</svg>`;
 }
 // La portada: una mamá y su hijo se pasan una pelota de calcetín. Dibujo propio, punto por punto.

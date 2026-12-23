@@ -19,7 +19,7 @@ if (process.argv[2] === "anuncio") {
   console.log("  eventos:", await ev("__ad.join(' | ')")); ok(await ev("__ad.some(x=>x.startsWith('Showed'))"), "anuncio de prueba al terminar"); ok(await ev("JSON.parse(localStorage['pasito.v1']).adDay>0"), "cuenta como el único del día");
   console.log(bad ? "FALLÓ" : "TODO BIEN"); process.exit();
 }
-await tap("flow"); await tap("age:36"); await tap("prio:len"); await tap("fnext");
+await tap("como"); await tap("flow"); await tap("age:36"); await tap("prio:len"); await tap("fnext");
 ok(await ev("!!document.querySelector('.hero h1')"), "plan de hoy sin internet");
 await ev("document.querySelector('.hero .go').click()"); await wait(300); ok(await ev("document.querySelectorAll('.steps li').length") === 3, "tres pasos");
 ok(await atras("!!document.querySelector('.hero')"), "botón atrás del teléfono: vuelve a hoy sin cerrar la app");

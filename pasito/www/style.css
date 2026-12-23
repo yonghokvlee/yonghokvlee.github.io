@@ -84,3 +84,4 @@ a{color:var(--anil)}.tel{display:inline-flex;align-items:center;min-height:44px;
 .salta{animation:salta 3s steps(1) infinite}@keyframes salta{0%,41%,60%{transform:none}45%,55%{transform:translateY(-2px)}50%{transform:translateY(-3px)}}
 .entra main{animation:entra .22s ease-out}@keyframes entra{from{opacity:.3;transform:translateY(8px)}}.grow .weave{animation:tejer 1s ease-out both}@keyframes tejer{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}
 @media (max-height:700px){.tapa{height:43vh;margin-bottom:18px}.lienzo{height:24vh;margin-bottom:18px}h1{font-size:30px}.hero .why{margin-bottom:18px}}
+.pasos{list-style:none;padding:0;margin:18px 0 24px}.pasos li{display:flex;align-items:center;gap:18px;padding:12px 0;border-top:1px solid var(--raya)}.pasos svg{width:84px;height:84px;flex:none}
