@@ -21,7 +21,7 @@ async function persona(b, P, R) {
     let w = 0; for (const x of t) if (!leidas.has(x)) { leidas.add(x); w += P.id === 'ko' ? x.length / 3 : x.split(/\s+/).length; } k.seg += w * 0.5 / ppm * 60;
   };
   const revisar = async d => { // defectos visibles
-    const e = await g.evaluate(() => { const r = []; if (document.documentElement.scrollWidth > innerWidth + 1) r.push('desborda a lo ancho'); for (const b of document.querySelectorAll('button,input')) { const q = b.getBoundingClientRect(); if (q.width && (q.height < 43 || q.width < 43)) r.push('botón chico: ' + (b.textContent || b.id).trim().slice(0, 20)); if (b.scrollWidth > b.clientWidth + 2) r.push('texto cortado: ' + b.textContent.trim().slice(0, 20)); } const T = document.body.innerText; if (/undefined|NaN|\{\w+\}|\[object/.test(T)) r.push('texto roto'); return [...new Set(r)]; });
+    const e = await g.evaluate(() => { const r = []; if (document.documentElement.scrollWidth > innerWidth + 1) r.push('desborda a lo ancho'); for (const b of document.querySelectorAll('button,input')) { const q = b.getBoundingClientRect(); if (q.width && (q.height < 43 || q.width < 43)) r.push('botón chico: ' + (b.textContent || b.id).trim().slice(0, 20)); if (b.textContent.trim() && b.scrollWidth > b.clientWidth + 2) r.push('texto cortado: ' + b.textContent.trim().slice(0, 20)); } const T = document.body.innerText; if (/undefined|NaN|\{\w+\}|\[object/.test(T)) r.push('texto roto'); return [...new Set(r)]; });
     for (const x of e) k.err.push(`${d}: ${x}`);
     if (P.id === 'ko') { const m = await g.evaluate(() => [...document.querySelectorAll('h1,h2,h3,p,small,button,li')].map(e => e.innerText).filter(t => /[a-z]{4,}/i.test(t.replace(/PDF|Letter|Oficio|Molde Cabal|Español|English/g, '')) && !/[가-힣]/.test(t))); if (m.length) k.err.push(`${d}: sin traducir ${m[0]}`); }
   };
@@ -38,7 +38,9 @@ async function persona(b, P, R) {
       if (P.tipo === 'nino') { const m = P.un === 'in' ? Math.round((P.v + (R() - 0.5) * 2) / 2.54) * 2.54 : Math.round((P.v + (R() - 0.5) * 2)); await g.evaluate(v => { const e = document.querySelector('.cinta[data-cinta=v] .ventana'), c = e.parentElement; e.scrollLeft = (v - c.dataset.min) / c.dataset.paso * 14; }, m); k.seg += 2 + Math.abs(m - 110) / 12; k.toques += 1 + Math.ceil(Math.abs(m - 110) / 25); await g.waitForTimeout(160); const v = await g.evaluate(() => +document.querySelector('.cinta[data-cinta=v]').dataset.val); if (Math.abs(v - m) > 0.01) k.err.push(`estatura ${v} en vez de ${m}`); }
       else await tocar(`[data-a=talla][data-v=${P.v}]`);
     }
-    z.aha = k.seg - z.t0; await revisar(quiere);
+    z.gusto = 1 + (P.tipo === 'nino' ? 1 : 0); // ve la prenda y cómo cambia con la talla
+    z.aha = k.seg - z.t0;
+    if (R() < 0.7) { const te = g.locator('[data-a=tela]'); await tocar(te.nth(Math.floor(R() * await te.count()))); z.gusto++; const co = g.locator('[data-a=color]'); if (R() < 0.5 && await co.count()) { await tocar(co.nth(Math.floor(R() * await co.count()))); z.gusto++; } } await revisar(quiere);
     // cuerpo real y medidas tomadas con error de cinta
     const real = medidasIniciales(quiere, P.tipo, P.v, await g.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-a^="op:"][aria-pressed=true]')].map(b => [b.dataset.a.slice(3), b.dataset.v])))); for (const q in real) real[q] *= P.des[q] || 1;
     const lista = PRENDAS[quiere].medidas;
@@ -50,7 +52,9 @@ async function persona(b, P, R) {
     for (const q of faltan) {
       const v = Math.round((real[q] + (R() - 0.5) * 1.6) * 2) / 2; if (!abierta || !(await g.locator(`.panel [data-a=medidaOk][data-v=${q}]`).count())) { if (await g.locator('.panel').count()) { await g.locator('.cx').click(); await g.waitForTimeout(30); } await tocar(`[data-a=medida][data-v=${q}]`); }
       if (!abierta && primera) await revisar('medida'); abierta = true;
-      await g.fill('#vm', String(P.un === 'in' ? Math.round(v / 2.54 * 8) / 8 : v)); k.seg += toque * 2; await tocar('[data-a=medidaOk]');
+      if (P.un !== 'in' && P.id === 'es' && R() < 0.1 && v < 100) { // leyó el lado de las pulgadas
+        await g.fill('#vm', String(Math.round(v / 2.54 * 8) / 8)); const o = g.locator('[data-a=otraUnidad]'); if (await o.count()) await tocar(o); else k.pulg = (k.pulg || 0) + 1;
+      } else await g.fill('#vm', String(P.un === 'in' ? Math.round(v / 2.54 * 8) / 8 : v)); k.seg += toque * 2; await tocar('[data-a=medidaOk]');
     }
     if (await g.locator('.panel').count()) { await g.locator('.cx').click(); await g.waitForTimeout(30); }
     await tocar('[data-a=sacar]');
@@ -70,9 +74,9 @@ async function persona(b, P, R) {
       if (!await g.locator('[data-a=impMolde]').count()) k.err.push('no deja imprimir');
       else {
         const d = g.waitForEvent('download'); await tocar('[data-a=impMolde]'); const bytes = fs.readFileSync(await (await d).path());
-        const G = await g.evaluate(() => JSON.parse(localStorage.getItem('moldecabal'))), M = G.moldes[0], r = crear(M.prenda, M.m, M.o, M), s = G.esc[G.papel].s, pl = repartir(r.piezas, G.papel, s), m = medirMolde(bytes, pl, s);
+        const G = await g.evaluate(() => JSON.parse(localStorage.getItem('moldecabal'))), M = G.moldes[0], r = crear(M.prenda, M.m, M.o, M, G.costura), s = G.esc[G.papel].s, pl = repartir(r.piezas, G.papel, s), m = medirMolde(bytes, pl, s);
         if (m.faltan) k.err.push(`${quiere}: ${m.faltan}/${m.vistos} puntos fuera de lugar`);
-        z.hojas = pl.hojas.length + 1; z.errMM = Math.max(Math.abs(P.imp[0] / s[0] - 1), Math.abs(P.imp[1] / s[1] - 1)) * 500; z.sinCorr = Math.abs(P.imp[1] - 1) * 500; z.via = 'impreso'; z.M = M;
+        z.hojas = pl.hojas.length + 1; z.errMM = Math.max(Math.abs(P.imp[0] / s[0] - 1), Math.abs(P.imp[1] / s[1] - 1)) * 500; z.sinCorr = Math.abs(P.imp[1] - 1) * 500; z.via = 'impreso'; z.M = M; if (primera) z.gusto++;
       }
       await g.goBack(); await g.waitForTimeout(40);
     } else {
@@ -81,6 +85,9 @@ async function persona(b, P, R) {
       if (!primera) z.M = null;
       if (conPiezas) { await g.goBack(); await g.waitForTimeout(40); }
     }
+    if (primera && R() < 0.6) { // cose, marca pasos y termina
+      for (let i = 0; i < 4 && !(await g.locator('[data-a=pasos],[data-a=hecho]').count()); i++) await g.goBack(); if (await g.locator('[data-a=pasos]').count()) await tocar('[data-a=pasos]');
+      const h = g.locator('[data-a=hecho]'); for (let i = 0; i < await h.count(); i++) await tocar(h.nth(i)); await tocar('[data-a=terminar]'); await revisar('final'); z.gusto += 2; await tocar('[data-a=aCasa]'); }
     // ¿le queda? comparar con el cuerpo real
     if (z.M?.prenda === quiere) { const m = z.M.m; z.queda = Object.keys(real).every(q => { const d = m[q] - real[q], T = { pecho: [-4, 7], cintura: [-3, 6], cadera: [-4, 8], tiro: [-1.5, 4], cuello: [-1.2, 3], espalda: [-2.5, 3.5], largo: [-3, 4], manga: [-3, 4], talle: [-2, 3] }[q]; return d >= T[0] && d <= T[1]; }); if (!z.queda) z.mal = Object.keys(real).map(q => [q, +(m[q] - real[q]).toFixed(1)]).filter(a => Math.abs(a[1]) > 1.5).join(' '); }
     z.seg = k.seg - z.t0; primera = false;
@@ -93,16 +100,18 @@ async function persona(b, P, R) {
   k.aha = p0 ? Math.round(Math.max(0, Math.min(100, 100 - Math.max(0, p0.aha - 25) * 1.2))) : 0;
   k.termina = p0 ? Math.round(Math.max(0, Math.min(100, 100 - Math.max(0, p0.seg - P.pac * 0.6) / P.pac * 150))) : 0;
   const q = hay.filter(z => 'queda' in z); k.confia = p0 ? Math.round(100 * (0.5 * (q.length ? med(q, z => z.queda ? 1 : 0) : 1) + 0.3 * (p0.errMM === undefined || p0.errMM <= 2.5 ? 1 : 0) + 0.2 * (hay.every(z => !z.hojas || z.hojas <= 14) ? 1 : 0))) : 0;
-  k.total = Math.round(0.2 * k.atractivo + 0.25 * k.aha + 0.25 * k.termina + 0.3 * k.confia); return k;
+  k.gusto = p0 ? Math.round(Math.min(100, 100 * med(hay, z => z.gusto || 0) / 3.5)) : 0; // momentos en que ve algo suyo: 3.5 por prenda = 100
+  k.acabado = Math.max(0, 100 - 25 * k.err.length); // cada defecto visible resta 25
+  k.total = Math.round(0.15 * k.atractivo + 0.15 * k.aha + 0.15 * k.termina + 0.25 * k.confia + 0.15 * k.gusto + 0.15 * k.acabado); return k;
 }
 const b = await chromium.launch(), fin = Date.now() + min * 60000; let vuelta = 0, todos = [];
 do {
   const R0 = semilla * 1000 + vuelta, cola = [...PERS.entries()], res = [];
-  await Promise.all([0, 1, 2].map(async () => { while (cola.length) { const [i, P] = cola.shift(); try { if (process.env.SOLO && !P.n.startsWith(process.env.SOLO)) continue; res.push(await persona(b, P, azar(R0 * 97 + i))); } catch (e) { res.push({ n: P.n, err: ['CAÍDA ' + e.message.split('\n')[0]], prendas: [], total: 0, aha: 0, termina: 0, confia: 0, atractivo: 0 }); } } }));
+  await Promise.all([0, 1, 2].map(async () => { while (cola.length) { const [i, P] = cola.shift(); try { if (process.env.SOLO && !P.n.startsWith(process.env.SOLO)) continue; res.push(await persona(b, P, azar(R0 * 97 + i))); } catch (e) { res.push({ n: P.n, err: ['CAÍDA ' + e.message.split('\n')[0]], prendas: [], total: 0, aha: 0, termina: 0, confia: 0, atractivo: 0, gusto: 0, acabado: 0 }); } } }));
   const z = res.flatMap(k => k.prendas), im = z.filter(x => x.errMM !== undefined), qq = z.filter(x => 'queda' in x), er = new Map(); for (const k of res) for (const e of k.err) er.set(e, [...(er.get(e) || []), k.n]);
-  const L = { hora: new Date().toISOString(), semilla: R0, total: +med(res, k => k.total).toFixed(1), atractivo: +med(res, k => k.atractivo).toFixed(1), aha: +med(res, k => k.aha).toFixed(1), termina: +med(res, k => k.termina).toFixed(1), confia: +med(res, k => k.confia).toFixed(1), segAha: +med(res.filter(k => k.prendas[0] && !k.prendas[0].falta), k => k.prendas[0].aha).toFixed(0), segFin: +med(res.filter(k => k.prendas[0]?.seg), k => k.prendas[0].seg).toFixed(0), errMM: +med(im, x => x.errMM).toFixed(2), peorMM: +Math.max(0, ...im.map(x => x.errMM)).toFixed(2), sinCorregirMM: +med(im, x => x.sinCorr).toFixed(1), quedan: `${qq.filter(x => x.queda).length}/${qq.length}`, hojas: +med(im, x => x.hojas).toFixed(1), faltan: z.filter(x => x.falta).map(x => x.quiere).reduce((a, x) => ({ ...a, [x]: (a[x] || 0) + 1 }), {}), errores: er.size, caidas: res.filter(k => k.err.some(e => e.startsWith('CAÍDA'))).length };
+  const L = { hora: new Date().toISOString(), semilla: R0, total: +med(res, k => k.total).toFixed(1), atractivo: +med(res, k => k.atractivo).toFixed(1), aha: +med(res, k => k.aha).toFixed(1), termina: +med(res, k => k.termina).toFixed(1), confia: +med(res, k => k.confia).toFixed(1), gusto: +med(res, k => k.gusto).toFixed(1), acabado: +med(res, k => k.acabado).toFixed(1), segAha: +med(res.filter(k => k.prendas[0] && !k.prendas[0].falta), k => k.prendas[0].aha).toFixed(0), segFin: +med(res.filter(k => k.prendas[0]?.seg), k => k.prendas[0].seg).toFixed(0), errMM: +med(im, x => x.errMM).toFixed(2), peorMM: +Math.max(0, ...im.map(x => x.errMM)).toFixed(2), sinCorregirMM: +med(im, x => x.sinCorr).toFixed(1), quedan: `${qq.filter(x => x.queda).length}/${qq.length}`, hojas: +med(im, x => x.hojas).toFixed(1), faltan: z.filter(x => x.falta).map(x => x.quiere).reduce((a, x) => ({ ...a, [x]: (a[x] || 0) + 1 }), {}), errores: er.size, caidas: res.filter(k => k.err.some(e => e.startsWith('CAÍDA'))).length };
   if (process.env.SOLO) console.log(res.map(k => k.err)); console.log(JSON.stringify(L)); if (salida) fs.appendFileSync(salida, JSON.stringify({ ...L, detalle: [...er].map(([e, n]) => e + ' ← ' + n.length) }) + '\n');
-  if (!min) { for (const [e, n] of er) console.log('  !', e, '←', n.slice(0, 3).join('; '), n.length); for (const k of res.sort((a, b) => a.total - b.total).slice(0, 8)) console.log('  ', k.total, k.n, `atr ${k.atractivo} aha ${k.aha} fin ${k.termina} conf ${k.confia}`, k.prendas.map(z => z.falta ? `sin ${z.quiere}` : `${z.quiere} ${Math.round(z.seg)}s ${z.hojas || ''} ${z.mal ? 'mal: ' + z.mal : ''}`).join(' | ')); }
+  if (!min) { for (const [e, n] of er) console.log('  !', e, '←', n.slice(0, 3).join('; '), n.length); for (const k of res.sort((a, b) => a.total - b.total).slice(0, 8)) console.log('  ', k.total, k.n, `atr ${k.atractivo} aha ${k.aha} fin ${k.termina} conf ${k.confia} gusto ${k.gusto}`, k.prendas.map(z => z.falta ? `sin ${z.quiere}` : `${z.quiere} ${Math.round(z.seg)}s ${z.hojas || ''} ${z.mal ? 'mal: ' + z.mal : ''}`).join(' | ')); }
   vuelta++;
 } while (Date.now() < fin);
 await b.close(); srv.close();

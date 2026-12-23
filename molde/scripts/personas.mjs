@@ -17,7 +17,7 @@ export default [
   p('Paola, talla grande', 36, 'es', ['faldaRecta', 'pantalon'], 'mujer', 'XXL', { cadera: 1.1, cintura: 1.12 }, [0.97, 0.97], 1, 280),
   p('Ingrid, gemelos', 32, 'es', ['pantalon', 'playera'], 'nino', 88, { cintura: 1.05 }, [0.94, 0.94], 0.4, 160),
   p('Vilma, taller de la iglesia', 55, 'es', ['faldaElastico', 'gabacha'], 'mujer', 'L', {}, null, 0.8, 360),
-  p('Carla, México', 30, 'es', ['camisa', 'vestido'], 'mujer', 'M', { pecho: 1.05 }, [0.98, 0.98], 0.8, 240),
+  p('Carla, México', 30, 'es', ['camisa', 'vestidoSuelto'], 'mujer', 'M', { pecho: 1.05 }, [0.98, 0.98], 0.8, 240),
   p('Nora, Colombia', 48, 'es', ['faldaRecta', 'paletones'], 'nino', 150, { cintura: 0.95 }, [0.96, 0.955], 0.7, 300),
   p('Jimena, Perú', 26, 'es', ['circular'], 'mujer', 'S', {}, [0.97, 0.97], 0.3, 200, { papel: 'a4' }),
   p('Beatriz, Argentina', 52, 'es', ['pantalon', 'camisa'], 'mujer', 'L', { tiro: 1.06 }, [0.94, 0.94], 1, 300, { papel: 'a4' }),
@@ -35,7 +35,7 @@ export default [
   p('Mayra, teléfono pequeño', 44, 'es', ['faldaElastico', 'pantalon'], 'nino', 100, {}, null, 0.5, 240, { vp: [320, 568] }),
   p('Olga, letra grande', 60, 'es', ['paletones', 'gabacha'], 'nino', 116, {}, null, 0.7, 360, { vp: [360, 640], zoom: 1.3 }),
   p('Wendy, imprime en café internet', 23, 'es', ['playera', 'faldaRecta'], 'mujer', 'S', { pecho: 1.04 }, [0.92, 0.92], 0.4, 180),
-  p('Sofía, 17 años, colegio', 17, 'es', ['circular', 'vestido'], 'mujer', 'S', {}, [0.96, 0.96], 0.2, 120),
+  p('Sofía, 17 años, colegio', 17, 'es', ['circular', 'vestidoSuelto'], 'mujer', 'S', {}, [0.96, 0.96], 0.2, 120),
   p('Rubén, bata para la clínica', 40, 'es', ['bata', 'gabacha'], 'hombre', 'L', {}, [0.95, 0.95], 0.5, 220),
   p('Claudia, niño robusto', 37, 'es', ['pantalon', 'camisa'], 'nino', 132, { cintura: 1.28, cadera: 1.15, pecho: 1.18 }, [0.94, 0.94], 0.8, 260),
 ];

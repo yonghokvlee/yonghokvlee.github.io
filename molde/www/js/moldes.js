@@ -26,7 +26,8 @@ function pieza(id, lados, d) {
   return { id, lados, costura: cos, corte, caja: b, marcas: [], piquetes: [], copias: 2, doblez: false, ...d };
 }
 const rect = (id, w, h, copias, nota) => ({ id, w, h, copias, nota });
-const MC = 10; // margen de costura
+let MC = 10; // margen de costura en mm; lo fija crear()
+export const COSTURAS = [0, 7, 10, 15];
 
 function cuerpoSuperior(m, { holgura, sisa, cuelloAbierto = 0, tejido, escoteMas = 15 }) {
   const q = (m.pecho + holgura) / 4, ad = m.pecho / 5 + 40 + sisa, hx = Math.min(m.espalda / 2 + (tejido ? 0 : 5), q - 12);
@@ -115,6 +116,20 @@ export const PRENDAS = {
       ], { copias: 1, doblez: true, hilo: [[c.q * 0.5, c.ad], [c.q * 0.5, l - 25]] });
       const esc = 2 * (largo(c.escF) + largo(c.escE));
       return { piezas: [cu('delantero', c.escF, c.sisaF, c.fd), cu('trasero', c.escE, c.sisaE, c.bd), manga(c, m, { alto: 0.25, embebido: 0, larga: o.mangas === 'larga', puno: Math.max(m.pecho * 0.1, 65), ruedo: 25 })], rects: [rect('cuelloTira', esc * 0.87 + 2 * MC, 50, 1, 'elastica')], extra: [], escote: esc, espaldaAncha: m.espalda / 2 > c.q };
+    },
+  },
+  vestidoSuelto: {
+    nivel: 2, tipos: ['mujer', 'nino'], medidas: ['pecho', 'cadera', 'espalda', 'cuello', 'largo', 'manga'], largoDe: 'torso', largoK: 1.5, tejido: true, opciones: { mangas: ['corta', 'larga'], vuelo: ['poco', 'normal', 'mucho'] },
+    crear(m, o) {
+      const c = cuerpoSuperior(m, { holgura: m.pecho < 700 ? 64 : 80, sisa: 0, tejido: true }), l = Math.max(m.largo, c.ad + 200);
+      // el costado se abre en recta desde la sisa; a la altura de la cadera debe sobrar tela
+      const yc = Math.min(l - 40, c.ad + (l - c.ad) * 0.5), ab = Math.max({ poco: 25, normal: 60, mucho: 110 }[o.vuelo || 'normal'], ((m.cadera + 60) / 4 - c.q) * (l - c.ad) / (yc - c.ad)), xb = c.q + ab, sube = ab * 0.12;
+      const bajo = curva([xb, l - sube], [xb * 0.75, l - sube * 0.3], [xb * 0.4, l], [0, l]);
+      const cu = (id, esc, sisa, y0) => pieza(id, [
+        L(esc, MC, 'escote'), L(recta([c.nw, 0], c.S), MC, 'hombro'), L(sisa, MC, 'sisa'), L(recta(c.U, [xb, l - sube]), MC, 'costado'), L(bajo, 20, 'ruedo'), L(recta([0, l], [0, y0]), 0, 'doblez'),
+      ], { copias: 1, doblez: true, hilo: [[c.q * 0.5, c.ad], [c.q * 0.5, l - 40]] });
+      const esc = 2 * (largo(c.escF) + largo(c.escE));
+      return { piezas: [cu('delantero', c.escF, c.sisaF, c.fd), cu('trasero', c.escE, c.sisaE, c.bd), manga(c, m, { alto: 0.25, embebido: 0, larga: o.mangas === 'larga', puno: Math.max(m.pecho * 0.1, 65), ruedo: 25 })], rects: [rect('cuelloTira', esc * 0.87 + 2 * MC, 50, 1, 'elastica')], extra: [], escote: esc, enCadera: 4 * (c.q + ab * (yc - c.ad) / (l - c.ad)), espaldaAncha: m.espalda / 2 > c.q };
     },
   },
   camisa: {
@@ -206,7 +221,7 @@ export const PRENDAS = {
     },
   },
 };
-export const ORDEN = ['faldaElastico', 'gabacha', 'pantalon', 'vestido', 'paletones', 'camisa', 'playera', 'circular', 'faldaRecta', 'bata'];
+export const ORDEN = ['faldaElastico', 'gabacha', 'pantalon', 'vestido', 'paletones', 'camisa', 'vestidoSuelto', 'playera', 'circular', 'faldaRecta', 'bata'];
 
 export function medidasIniciales(prenda, tipo, v, op = {}) {
   const P = PRENDAS[prenda], c = cuerpo(tipo, v), r = {};
@@ -229,7 +244,7 @@ export function avisos(prenda, m, r) {
   if (m.tiro && m.cadera && (m.tiro > m.cadera * 0.42 || m.tiro < m.cadera * 0.17)) a.push({ k: 'tiro', t: 'tiroRaro' });
   return a;
 }
-export function crear(prenda, m, o = {}, ctx = { tipo: 'nino', v: 110 }) { return PRENDAS[prenda].crear(mm(m), o, ctx); }
+export function crear(prenda, m, o = {}, ctx = { tipo: 'nino', v: 110 }, costura = 10) { MC = costura; return { ...PRENDAS[prenda].crear(mm(m), o, ctx), mc: costura }; }
 
 // Tela necesaria (estimación): acomoda cajas sobre la tela doblada a lo largo.
 export function tela(r, ancho = 1500) {
