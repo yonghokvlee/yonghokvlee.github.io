@@ -1,7 +1,7 @@
 import type { Juego } from './logic/ruta';
 
 /** Las reglas de cada juego, en tres pasos. Salen al empezar por primera vez y en la ayuda. */
-export const REGLAS: Record<Exclude<Juego, 'reto' | 'prueba'>, string[]> = {
+export const REGLAS: Record<Exclude<Juego, 'reto' | 'prueba' | 'viaje'>, string[]> = {
   impostor: [
     'Pasen el teléfono. Todos ven la misma palabra, menos el impostor.',
     'Por turnos, cada quien dice una palabra que tenga que ver.',
@@ -12,5 +12,5 @@ export const REGLAS: Record<Exclude<Juego, 'reto' | 'prueba'>, string[]> = {
     'Ellos te dan pistas o te lo actúan, sin decir la palabra.',
     '¿Le atinaste? Pantalla hacia el suelo. ¿La pasás? Pantalla hacia el cielo.',
   ],
-  trivia: ['Son diez preguntas de Guate. En grupo, respondan entre todos.', 'Tenés 20 segundos para cada una.', 'Al final, compartí tu resultado.'],
+  trivia: ['Contestá y avanzá por los 22 departamentos.', 'Si fallás una, vuelve a salir al final.', 'Cada tres viajes ganás una postal.'],
 };

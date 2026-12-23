@@ -15,6 +15,9 @@ import { EN } from '../src/data/en.ts';
 import { glosa, ponerIdioma, pregunta, tr } from '../src/idioma.ts';
 import { REGLAS } from '../src/reglas.ts';
 import { FACILES } from '../src/data/faciles.ts';
+import { armarViaje, choca, CON_GLOSA, estrellas, PASOS } from '../src/logic/viaje.ts';
+import { DEPTOS } from '../src/data/deptos.ts';
+import { GRUPO, proximos, RACHA, SOLO, ULTIMO } from '../src/logic/avisos.ts';
 import { KM_META, nivel, NIVELES, sumarKm } from '../src/logic/ruta.ts';
 
 // Generador con semilla: los resultados son reproducibles.
@@ -159,10 +162,10 @@ test('B3 ruta diaria: suma, reinicia cada día y sube de nivel', () => {
 });
 
 test('B5 inglés completo: nada se queda en español', () => {
-  const archivos = ['App.tsx', 'src/ui.tsx', 'src/Avance.tsx', 'src/avisos.ts', ...readdirSync('src/screens').map((f) => `src/screens/${f}`)];
+  const archivos = ['App.tsx', 'src/ui.tsx', 'src/Avance.tsx', 'src/Postal.tsx', 'src/logic/viaje.ts', 'src/avisos.ts', ...readdirSync('src/screens').map((f) => `src/screens/${f}`)];
   const usados = archivos.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/tr\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\n/g, '\n')));
   assert.ok(usados.length > 80, String(usados.length));
-  const datos = [...CATEGORIAS.map((c) => c.nombre), ...EVENTOS.flatMap((x) => [x.t, x.d]), ...CALCOMANIAS.flatMap((c) => [c.nombre, c.como]), ...NIVELES.map((n) => n.t), ...Object.values(REGLAS).flat(), ...Array.from({ length: 11 }, (_, i) => titulo(i)).flatMap((x) => [x.t, x.d])];
+  const datos = [...CATEGORIAS.map((c) => c.nombre), ...EVENTOS.flatMap((x) => [x.t, x.d]), ...CALCOMANIAS.flatMap((c) => [c.nombre, c.como]), ...NIVELES.map((n) => n.t), ...Object.values(REGLAS).flat(), ...DEPTOS.map((d) => d.d), ...[...SOLO, ...GRUPO, RACHA, ULTIMO].flat(), ...Array.from({ length: 11 }, (_, i) => titulo(i)).flatMap((x) => [x.t, x.d])];
   assert.deepEqual([...new Set([...usados, ...datos])].filter((s) => !(s in EN)), []);
   for (const [es, en] of Object.entries(EN)) assert.deepEqual((en.match(/\{\w+\}/g) ?? []).sort(), (es.match(/\{\w+\}/g) ?? []).sort(), es);
   for (const c of CATEGORIAS) assert.equal(GLOSAS_EN[c.id].length, c.palabras.length, c.id);
@@ -189,4 +192,37 @@ test('F2 reglas cortas y fáciles de leer', () => {
     assert.ok(l >= 80, `${j}: ${l.toFixed(0)}`);
   }
   for (const q of FACILES) assert.ok(PREGUNTAS.some((p) => p.q === q), q);
+});
+
+test('B5 viaje: siempre ocho pasos, una sola respuesta buena y nada ambiguo', () => {
+  assert.equal(DEPTOS.length, 22); assert.equal(new Set(DEPTOS.map((d) => d.n)).size, 22);
+  let ciertas = 0, dudas = 0;
+  for (const idioma of ['es', 'en'] as const) { ponerIdioma(idioma); for (let k = 0; k < 1500; k++) {
+    const rng = semilla(k + 1), qs = barajar(PREGUNTAS.map((p) => p.q), rng).slice(0, 5), ps = barajar(CON_GLOSA, rng).slice(0, 6), v = armarViaje(qs, ps, rng);
+    assert.equal(v.length, PASOS);
+    for (const p of v) {
+      if ('pares' in p) {
+        assert.equal(p.pares.length, 4); assert.equal(new Set(p.pares.map((x) => x[1])).size, 4, JSON.stringify(p));
+        for (const [i, a] of p.pares.entries()) for (const b of p.pares.slice(i + 1)) assert.ok(!choca(a[0], b[0]), `${a[0]} y ${b[0]}`);
+      } else {
+        assert.equal(new Set(p.t.opciones).size, p.t.opciones.length, JSON.stringify(p)); assert.ok(p.t.opciones[p.t.correcta]);
+        if (p.t.opciones.length === 2) { dudas++; ciertas += p.t.correcta === 0 ? 1 : 0; }
+      }
+    }
+  } }
+  ponerIdioma('es');
+  assert.ok(Math.abs(ciertas / dudas - 0.5) < 0.04, `cierto sale ${ciertas / dudas}`);
+  assert.deepEqual([0, 1, 2, 3, 9].map(estrellas), [3, 2, 2, 1, 1]);
+});
+
+test('B5 avisos: uno por día, siete días, todos distintos y a buena hora', () => {
+  for (let k = 0; k < 400; k++) for (const [racha, sin] of [[0, 9], [1, 0], [3, 0], [3, 1], [5, 2]]) {
+    const ahora = new Date(2026, 11, 23 + k, (k * 7) % 24, 13), a = proximos(ahora, racha, sin);
+    assert.ok(a.length === 7);
+    for (const x of a) { assert.ok(x.cuando > ahora); assert.equal(x.cuando.getHours(), x.cuando.getDay() === 0 ? 14 : 19); }
+    assert.equal(new Set(a.map((x) => x.cuando.toDateString())).size, 7); assert.equal(new Set(a.map((x) => x.t)).size, 7, a.map((x) => x.t).join());
+    if (sin === 0) assert.notEqual(a[0].cuando.toDateString(), ahora.toDateString());
+    if (racha >= 2 && sin === 0) assert.equal(a[1].t, ULTIMO[0]);
+  }
+  assert.ok([...SOLO, ...GRUPO].every(([t, d]) => t.length <= 45 && d.length <= 60));
 });

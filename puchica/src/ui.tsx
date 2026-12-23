@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { CATEGORIAS } from './data/palabras';
@@ -34,8 +34,8 @@ export function Atras({ onPress, etiqueta = tr('Regresar') }: { onPress: () => v
 }
 
 /** Pantalla a todo color con franjas pintadas arriba y botón fijo abajo. */
-export function Pantalla({ color, titulo, salir, pie, children, centrado }: {
-  color: string; titulo?: string; salir?: () => void; pie?: ReactNode; children: ReactNode; centrado?: boolean;
+export function Pantalla({ color, titulo, salir, pie, children, centrado, parte, lista }: {
+  color: string; titulo?: string; salir?: () => void; pie?: ReactNode; children: ReactNode; centrado?: boolean; parte?: number; lista?: Ref<ScrollViewInstance>;
 }) {
   const m = useSafeAreaInsets();
   return <View style={{ flex: 1, backgroundColor: color }}>
@@ -44,8 +44,9 @@ export function Pantalla({ color, titulo, salir, pie, children, centrado }: {
       <View style={{ flex: 1, alignItems: 'center' }}>{titulo ? <Letrero chico>{titulo}</Letrero> : null}</View>
       <View style={{ width: 44 }} />
     </View>
-    <View style={{ height: 5, backgroundColor: C.sol, marginTop: 10 }} /><View style={{ height: 3, backgroundColor: C.crema, marginTop: 4 }} />
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={[e.cuerpo, centrado && { flexGrow: 1, justifyContent: 'center' }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+    {/* La franja amarilla también es la barra de avance. */}
+    <View style={{ height: parte === undefined ? 5 : 12, backgroundColor: parte === undefined ? C.sol : 'rgba(0,0,0,0.35)', marginTop: 10 }}>{parte === undefined ? null : <View testID="parte" style={{ height: 12, width: `${Math.max(0.04, parte) * 100}%`, backgroundColor: C.sol }} />}</View><View style={{ height: 3, backgroundColor: C.crema, marginTop: 4 }} />
+    <ScrollView ref={lista} style={{ flex: 1 }} contentContainerStyle={[e.cuerpo, centrado && { flexGrow: 1, justifyContent: 'center' }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <View style={e.ancho}>{children}</View>
     </ScrollView>
     {pie ? <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: Math.max(m.bottom, 16) + 4, alignItems: 'center' }}><View style={[e.ancho, { gap: 10 }]}>{pie}</View></View> : null}

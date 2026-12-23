@@ -5,9 +5,9 @@ export const C = {
 export const F = { grande: 'BowlbyOne', texto: 'Barlow', medio: 'BarlowSemi', fuerte: 'BarlowBold' };
 export type Ruta = 'impostor' | 'frente' | 'trivia';
 export const RUTAS: Record<Ruta, { color: string; nombre: string; destino: string; lema: string }> = {
+  trivia: { color: C.azul, nombre: '¿Qué tan chapín?', destino: 'A ver, pues', lema: 'Solo o en grupo' },
   impostor: { color: C.rojo, nombre: 'El Impostor', destino: 'Alguien miente', lema: '3 a 12 jugadores' },
   frente: { color: C.verde, nombre: 'En la Frente', destino: 'Pura mímica', lema: '2 o más jugadores' },
-  trivia: { color: C.azul, nombre: '¿Qué tan chapín?', destino: 'A ver, pues', lema: 'Solo o en grupo' },
 };
 
 /** Va en lo que se comparte, para que quien lo recibe pueda bajar la app. */

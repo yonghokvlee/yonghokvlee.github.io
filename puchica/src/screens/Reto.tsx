@@ -52,8 +52,8 @@ export function Reto({ datos, cambiar, salir, terminada, festejar }: { datos: Da
     </View>
     <T testID="racha" style={{ color: C.blanco, fontFamily: F.fuerte, fontSize: 24, lineHeight: 33, textAlign: 'center' }}>{racha}</T>
     <T style={{ color: C.blanco, fontSize: 19, lineHeight: 27, textAlign: 'center', marginTop: 8 }}>{tr('Mañana hay otro reto, igual para todos. Si un día no podés, te guardamos el asiento.')}</T>
-    {datos.avisos ? null : <View style={{ marginTop: 14 }}><Boton tono="borde" texto={tr('Avisame del reto')} testID="avisar" onPress={async () => {
-      if (await pedirAvisos()) { cambiar({ avisos: true }); setAviso(tr('Te avisamos una vez al día, a las 7 de la noche. Si dejás de jugar una semana, los avisos paran solos.')); } else setAviso(tr('El teléfono no dio permiso. Podés activarlo en los ajustes.'));
+    {datos.avisos ? null : <View style={{ marginTop: 14 }}><Boton tono="borde" texto={tr('Chepe, avisame mañana')} testID="avisar" onPress={async () => {
+      if (await pedirAvisos()) { cambiar({ avisos: true }); setAviso(tr('¡Hecho! Un aviso al día, y si no jugás en una semana me callo.')); } else setAviso(tr('El teléfono no dio permiso. Podés activarlo en los ajustes.'));
     }} /></View>}
     {aviso ? <T style={{ color: C.sol, textAlign: 'center', marginTop: 12 }}>{aviso}</T> : null}
     <Avance datos={datos} juego="reto" />

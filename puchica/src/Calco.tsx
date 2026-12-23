@@ -24,3 +24,7 @@ export function Calco({ id, lado, ganada }: { id: string; lado: number; ganada: 
     {ganada ? DIBUJO[id] : <Path d="M18 23 V19 A6 6 0 0 1 30 19 V23 M15 23 H33 V35 H15 Z" fill="none" stroke={C.blanco} strokeWidth={2.5} strokeLinejoin="round" />}
   </Svg>;
 }
+
+export function Estrella({ lado, llena }: { lado: number; llena: boolean }) {
+  return <Svg width={lado} height={lado} viewBox="0 0 24 24"><Path d="M12 2 L15 9 L22.5 9.6 L16.8 14.5 L18.6 22 L12 18 L5.4 22 L7.2 14.5 L1.5 9.6 L9 9 Z" fill={llena ? S : 'rgba(0,0,0,0.12)'} stroke={llena ? K : 'rgba(0,0,0,0.45)'} strokeWidth={1.6} strokeLinejoin="round" /></Svg>;
+}
