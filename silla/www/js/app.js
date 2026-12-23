@@ -2,18 +2,23 @@ import * as C from './core.js';
 import { T, fDia, fMes, fCorta, fLarga, fHora, fHoras, fDur, fMon, inicial, nomSem, nomSrv, mensaje, idiomaCli } from './textos.js';
 import * as A from './almacen.js';
 import * as N from './avisos.js';
+import { I } from './iconos.js';
 
 /* Esmaltes: [fondo, texto] */
 export const COLORES = [['#7B1E2E', '#fff'], ['#E7B4AD', '#1B181A'], ['#BF3B26', '#fff'], ['#DCC3AC', '#1B181A'], ['#26314F', '#fff'], ['#93AABA', '#1B181A'], ['#55603F', '#fff'], ['#DDA63A', '#1B181A']];
 const PX = 1.5, $ = q => document.querySelector(q);
-let s, L = 'es', x = T.es, dia, vista = 'dia', hoja = null, aviso = null, filtro = '', relojAviso = 0;
+let recien = '', s, L = 'es', x = T.es, dia, vista = 'dia', hoja = null, aviso = null, filtro = '', relojAviso = 0;
 
 const e = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const sim = () => (C.PAISES[s.cfg.pais] || C.PAISES.GT)[0];
 const mon = n => fMon(sim(), n);
-const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const I = { x: svg('M6 6l12 12M18 6L6 18'), izq: svg('M14.500 5.500L8 12l6.500 6.500'), der: svg('M9.500 5.500L16 12l-6.500 6.500'), gente: svg('M9 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 19.500c.5-3.500 3-5.500 6.500-5.500s6 2 6.500 5.500M16 5a3.300 3.300 0 0 1 0 6.200M18 14.500c2 .7 3.200 2.500 3.500 5'), ajustes: svg('M4 7h9M18 7h2M4 17h2M11 17h9M15.500 4.500v5M8.500 14.500v5'), ok: svg('M5 12.500l4.500 4.500L19 7.500'), okok: svg('M2.500 12.500L7 17l9-9.500M12 16l1 1 9-9.500') };
-const color = c => COLORES[C.servicio(s, c.srv?.[0])?.col ?? 4];
+const color = (c, n) => { const k = C.servicio(s, c.srv?.[0])?.col ?? 4; return n ? k : COLORES[k]; };
+/** El día en miniatura: cada cita con su color y a su hora, y en blanco lo que queda libre. */
+function mapa(d) {
+  const j = s.cfg.horas[C.diaSem(d)], l = C.delDia(s, d); if (!j && !l.length) return '<u class="sin"></u>';
+  const a = Math.min(j ? j[0] : 1440, ...l.map(c => c.h)), b = Math.max(j ? j[1] : 0, ...l.map(c => c.h + c.dur));
+  return `<u>${l.map(c => `<i style="top:${(c.h - a) / (b - a) * 100}%;height:${c.dur / (b - a) * 100}%;background:${c.cli ? COLORES[color(c, 1)][0] : '#D3CED0'}"></i>`).join('')}</u>`;
+}
 const quien = c => C.cliente(s, c.cli)?.n || '';
 
 async function guarda() {
@@ -30,13 +35,13 @@ function pintaDia() {
   const semana = Array.from({ length: 7 }, (_, i) => C.mas(lun, i));
   $('#app').innerHTML = `
   <header>
-    <div class="alto"><button class="titulo" data-a="mes" aria-label="${e(fLarga(L, dia))}. ${x.cuando}"><h1>${dia === t.d ? `<i>${x.hoy}</i> ` : ''}${e(fDia(L, dia))}</h1><span>${e(fMes(L, dia))}</span></button>
+    <div class="alto"><button class="titulo" data-a="mes" aria-label="${e(fLarga(L, dia))}. ${x.cuando}"><h1>${dia === t.d ? `<i>${x.hoy}</i> ` : ''}${e(fDia(L, dia))}</h1><span>${e(fMes(L, dia))}</span></button>${dia === t.d ? '' : `<button class="liga hoy" data-a="hoy">${x.irHoy}</button>`}
     <button class="ico" data-a="clientela" aria-label="${x.clientela}">${I.gente}</button><button class="ico" data-a="ajustes" aria-label="${x.ajustes}">${I.ajustes}</button></div>
-    <nav class="semana">${semana.map(d => { const n = C.lleno(s, d); return `<button data-a="dia" data-d="${d}" class="${d === dia ? 'si' : ''} ${d === t.d ? 'es-hoy' : ''} ${n === null ? 'cerrado' : ''}" aria-label="${e(fLarga(L, d))}${n === null ? '' : ', ' + x.llena(Math.round(n * 100))}"${d === dia ? ' aria-current="date"' : ''}><small>${inicial(L, C.diaSem(d))}</small><b>${+d.slice(8)}</b><u><i style="height:${Math.round((n || 0) * 100)}%"></i></u></button>`; }).join('')}</nav>
+    <nav class="semana">${semana.map(d => { const n = C.lleno(s, d); return `<button data-a="dia" data-d="${d}" class="${d === dia ? 'si' : ''} ${d === t.d ? 'es-hoy' : ''} ${n === null ? 'cerrado' : ''}" aria-label="${e(fLarga(L, d))}${n === null ? '' : ', ' + x.llena(Math.round(n * 100))}"${d === dia ? ' aria-current="date"' : ''}><small>${inicial(L, C.diaSem(d))}</small><b>${+d.slice(8)}</b>${mapa(d)}</button>`; }).join('')}</nav>
   </header>
   ${pide ? `<button class="tira" data-a="avisar" data-d="${man}"><span>${x.faltanAvisar(falta)}</span><b>${x.avisarles}</b></button>` : ''}
   <section class="rueda" id="rueda">${j || l.length ? tramo(l, j, t) : `<div class="vacio"><p>${dia === t.d ? x.cerrado : x.cerradoOtro}</p><button class="liga" data-a="nueva" data-d="${dia}">${x.abrirDia}</button></div>`}
-    ${citas.length ? `<button class="pie" data-a="numeros"><span>${x.citas(citas.length)}${total ? ' · ' + mon(total) : ''}</span><span>${x.semana}: ${x.llena(pctSemana(semana))}</span></button>` : ''}
+    ${citas.length ? `<button class="pie" data-a="numeros"><span>${dia === t.d && citas.every(c => C.pasada(c, t)) ? `<b>${x.listoHoy}</b>` : ''}${x.citas(citas.length)}${total ? ' · ' + mon(total) : ''}</span><span>${x.semana}: ${x.llena(pctSemana(semana))}</span></button>` : ''}
   </section>
   <footer><button class="b" data-a="espacios">${x.mandarEspacios}</button><button class="b fuerte" data-a="nueva">${x.nueva}</button></footer>`;
 }
@@ -51,12 +56,13 @@ function tramo(l, j, t) {
     const v = viva && usadas.length < 2 && vivas.find(q => !usadas.includes(q) && q.dur <= util); if (v) usadas.push(v);
     const alto = (b - a) * PX, arriba = dia === t.d && t.h > a && t.h < b ? (t.h - a) * PX : 0;
     r += `<button class="libre ${viva ? '' : 'ido'}" data-a="libre" data-h="${a}" data-b="${b}" style="top:${y(a)}px;height:${alto}px" aria-label="${fHora(L, a)}, ${fDur(L, b - a)} ${x.libre}">${viva && util >= 30 && alto - arriba >= 40 ? `<span style="margin-top:${arriba}px">${fDur(L, util)} ${x.libre}</span>` : ''}${viva && primera && !s.cit.length && alto > 90 ? `<em>${x.toque}</em>` : ''}</button>`;
+    if (viva && primera && !s.cli.length && alto - arriba > 170) r += `<button class="toca pasa" data-a="pasar" style="top:${y(a) + arriba + 104}px">${x.pasar}</button>`;
     if (v && alto - arriba >= 80) r += `<button class="toca" data-a="escribir" data-c="${v.c.id}" style="top:${y(a) + arriba + 32}px">${e(x.yaToca(v.c.n))}</button>`;
     if (viva) primera = false;
   }
   for (const [c, k, n] of C.carriles(l)) {
     const alto = Math.max(c.dur * PX, 22) - 2, [f, tx] = c.cli ? color(c) : ['#ECEAEB', '#1B181A'], nom = c.cli ? quien(c) : c.txt || x.bloqueo, corto = alto < 44;
-    r += `<button class="cita ${corto ? 'corta' : ''} ${c.e === 'falto' ? 'falto' : ''} ${c.cli ? '' : 'bloq'}" data-a="cita" data-c="${c.id}" style="top:${y(c.h)}px;height:${alto}px;--f:${f};--t:${tx};--k:${k};--n:${n}"><b>${e(nom)}</b><span>${[fHora(L, c.h), c.cli && nomSrv(s, c)].filter(Boolean).map(e).join(' · ')}</span>${c.e === 'falto' ? `<em>${x.falto}</em>` : c.e === 'ok' ? `<em aria-label="${x.confirmo}">${I.okok}</em>` : c.e === 'aviso' ? `<em aria-label="${x.yaAvise}">${I.ok}</em>` : ''}</button>`;
+    r += `<button class="cita ${c.id === recien ? 'pinta' : ''} ${corto ? 'corta' : ''} ${c.e === 'falto' ? 'falto' : ''} ${c.cli ? '' : 'bloq'}" data-a="cita" data-c="${c.id}" style="top:${y(c.h)}px;height:${alto}px;--f:${f};--t:${tx};--k:${k};--n:${n}${dia === t.d && t.h > c.h && t.h < c.h + c.dur ? `;--va:${(t.h - c.h) * PX}px` : ''}"><b>${e(nom)}</b><span>${[fHora(L, c.h), c.cli && nomSrv(s, c)].filter(Boolean).map(e).join(' · ')}</span>${c.e === 'falto' ? `<em>${x.falto}</em>` : c.e === 'ok' ? `<em aria-label="${x.confirmo}">${I.okok}</em>` : c.e === 'aviso' ? `<em aria-label="${x.yaAvise}">${I.ok}</em>` : ''}</button>`;
   }
   if (dia === t.d && t.h >= ini && t.h <= fin) r += `<div class="ahora" id="ahora" style="top:${y(t.h)}px"></div>`;
   return `<div class="dia" style="height:${(fin - ini) * PX}px">${r}</div>`;
@@ -69,19 +75,26 @@ function pintaGente() {
   const fila = (c, sub) => `<li><button data-a="persona" data-c="${c.id}"><b>${e(c.n)}</b><span>${sub}</span></button></li>`;
   const sub = c => { const h = C.historial(s, c.id), p = h.find(q => q.d > t.d || (q.d === t.d && !C.pasada(q, t))), u = h.filter(q => C.pasada(q, t) && q.e !== 'falto').pop(); return p ? x.siguiente(fCorta(L, p.d)) : u ? x.ultima(fCorta(L, u.d)) : ''; };
   $('#app').innerHTML = `<header><div class="alto"><button class="ico" data-a="agenda" aria-label="${x.volver}">${I.izq}</button><h1 class="solo">${x.clientela}</h1></div>${s.cli.length ? `<input class="busca" id="busca" type="search" placeholder="${x.buscar}" aria-label="${x.buscar}" value="${e(filtro)}">` : ''}</header>
-  <section class="rueda lista" id="rueda">${!s.cli.length ? `<div class="vacio"><p>${x.sinClientela}</p></div>` : `
+  <section class="rueda lista" id="rueda">${s.cli.length < 30 && !filtro ? `<button class="liga" data-a="pasar">${x.pasar}</button>` : ''}${!s.cli.length ? `<div class="vacio"><p>${x.sinClientela}</p></div>` : `
     ${toca.length && !filtro ? `<h2>${x.toca}</h2><ul>${toca.map(q => `<li class="dos"><button data-a="persona" data-c="${q.c.id}"><b>${e(q.c.n)}</b><span>${x.ultima(fCorta(L, q.u.d))}</span></button><button class="b chico" data-a="escribir" data-c="${q.c.id}">${x.escribir}</button></li>`).join('')}</ul><h2>${x.todos}</h2>` : ''}
     ${l.length ? `<ul>${l.slice(0, 200).map(c => fila(c, sub(c))).join('')}</ul>` : `<div class="vacio"><p>${x.nadie}</p></div>`}`}</section>`;
 }
 
 /* ---------- Hojas ---------- */
+/** El mes en esmaltes: una columna por día, un tramo por cita. */
+function muestrario(m) {
+  const r = []; let mayor = 480; const dias = []; for (let d = m + '-01'; d.startsWith(m); d = C.mas(d, 1)) { const l = C.delDia(s, d).filter(c => c.cli && c.e !== 'falto'); mayor = Math.max(mayor, l.reduce((t, c) => t + c.dur, 0)); dias.push(l); }
+  dias.forEach((l, i) => r.push(`<span>${l.map(c => `<i style="height:${c.dur / mayor * 100}%;background:${color(c)[0]}"></i>`).join('')}<small>${(i + 1) % 5 ? '' : i + 1}</small></span>`));
+  return `<div class="muestrario" aria-hidden="true">${r.join('')}</div>`;
+}
 const chip = (a, v, si, t, ex = '') => `<button class="chip ${si ? 'si' : ''}" data-a="${a}" data-v="${v}" aria-pressed="${!!si}" ${ex}>${t}</button>`;
 const campo = (r, h) => `<label class="campo"><span>${r}</span>${h}</label>`;
 const entra = (m, v, ph = '', ex = '') => `<input data-m="${m}" value="${e(v)}" placeholder="${e(ph)}" ${ex}>`;
+const idiomas = () => `<div class="tres">${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([k, n]) => chip('lang', k, L === k, n)).join('')}</div>`;
 const swatch = c => `<i class="esm" style="background:${COLORES[c ?? 4][0]}"></i>`;
 
 const H = {
-  oficio: h => ({ t: x.oficio, sinX: true, c: `<p class="gris">${x.oficioSub}</p><div class="oficios">${Object.keys(C.OFICIOS).map(o => `<button data-a="oficio" data-v="${o}" aria-pressed="${h.v.includes(o)}"><span>${x[o]}</span><i>${C.OFICIOS[o].map(q => swatch(q[3])).join('')}</i></button>`).join('')}</div>`, p: `<button class="b fuerte" data-a="empezar" ${h.v.length ? '' : 'disabled'}>${x.empezar}</button>`, f: `<div class="ligas"><button class="liga" data-a="traer">${x.traerCopia}</button><span>${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([k, n]) => `<button class="liga ${L === k ? 'si' : ''}" data-a="lang" data-v="${k}">${n}</button>`).join('')}</span></div>` }),
+  oficio: h => ({ t: x.oficio, sinX: true, c: `${idiomas()}<p class="gris">${x.oficioSub}</p><div class="oficios">${Object.keys(C.OFICIOS).map(o => `<button data-a="oficio" data-v="${o}" aria-pressed="${h.v.includes(o)}"><span>${x[o]}</span><i>${C.OFICIOS[o].map(q => swatch(q[3])).join('')}</i></button>`).join('')}</div>`, p: `<button class="b fuerte" data-a="empezar" ${h.v.length ? '' : 'disabled'}>${x.empezar}</button>`, f: `<button class="liga" data-a="traer">${x.traerCopia}</button>` }),
 
   nueva: h => {
     const c = h.c, t = C.ahora(), cl = C.cliente(s, c.cli), f = cl ? C.faltas(s, cl.id) : 0;
@@ -116,7 +129,7 @@ const H = {
       t: cl?.n || x.mensaje, c: `<textarea data-m="txt" rows="6" aria-label="${x.mensaje}">${e(h.txt)}</textarea>
       ${cl && !cl.tel ? campo(x.tel, entra('tel', h.tel || '', x.telPh, 'type="tel" inputmode="tel" autocomplete="off"')) : ''}
       <div class="ops"><span>${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([k, n]) => `<button class="liga ${l === k ? 'si' : ''}" data-a="msjL" data-v="${k}">${n}</button>`).join('')}</span></div>`,
-      p: `<button class="b" data-a="copiarMsj">${x.copiar}</button><button class="b fuerte" data-a="wa">${x.whatsapp}</button>`,
+      p: `<button class="b" data-a="copiarMsj">${x.copiar}</button><button class="b fuerte" data-a="wa">${I.wa}${x.whatsapp}</button>`,
     };
   },
 
@@ -128,7 +141,7 @@ const H = {
   espacios: h => {
     const t = C.ahora(); h.dias = C.diasConLugar(s, t, h.dur).map(([d, l]) => [d, C.repartir(l, 4)]);
     h.txt = h.dias.length ? mensaje(s, 'espacios', { hoy: t.d, dias: h.dias, dur: h.dur }, h.l || s.cfg.msj || (L === 'en' ? 'en' : 'es')) : '';
-    return { t: x.espacios, sub: x.espaciosSub, c: `<div class="chips">${s.srv.filter(q => !q.off).map(q => chip('dur', q.id, h.srv === q.id, swatch(q.col) + e(q.n))).join('')}</div>${h.txt ? `<blockquote>${e(h.txt).replace(/\n/g, '<br>')}</blockquote>` : `<p class="gris">${x.sinEspacios}</p>`}`, p: h.txt ? `<button class="b" data-a="copiarMsj">${x.copiar}</button><button class="b fuerte" data-a="wa">${x.whatsapp}</button>` : '' };
+    return { t: x.espacios, sub: x.espaciosSub, c: `<div class="chips">${s.srv.filter(q => !q.off).map(q => chip('dur', q.id, h.srv === q.id, swatch(q.col) + e(q.n))).join('')}</div>${h.txt ? `<blockquote>${e(h.txt).replace(/\n/g, '<br>')}</blockquote>` : `<p class="gris">${x.sinEspacios}</p>`}`, p: h.txt ? `<button class="b" data-a="copiarMsj">${x.copiar}</button><button class="b fuerte" data-a="wa">${I.wa}${x.whatsapp}</button>` : '' };
   },
 
   persona: h => {
@@ -142,6 +155,13 @@ const H = {
     };
   },
 
+  pasar: h => ({
+    t: x.pasar, sub: x.pasarSub, c: `${campo(x.quien, entra('n', h.n, x.quienPh, 'id="pasa" autocomplete="off" autocapitalize="words"'))}${N.hayContactos ? `<button class="liga" data-a="contacto">${x.deContactos}</button>` : ''}
+    ${s.srv.filter(q => !q.off).length > 1 ? `<h3>${x.que}</h3><div class="chips">${s.srv.filter(q => !q.off).map(q => chip('pasaSrv', q.id, h.srv === q.id, swatch(q.col) + e(q.n))).join('')}</div>` : ''}
+    <h3>${x.haceCuanto}</h3><div class="chips">${[1, 2, 3, 4, 5, 6].map(n => chip('pasaSem', n, h.sem === n, x.semanas(n))).join('')}</div>`,
+    p: `${h.van ? `<p class="gris van" role="status">${x.pasadas(h.van)}</p>` : ''}<button class="b fuerte" data-a="pasaOk">${x.pasaOk}</button>`,
+  }),
+
   mes: h => {
     const p = h.m + '-01', n = (C.diaSem(p) + 6) % 7, t = C.ahora().d, fin = C.mas(C.mas(p, 32).slice(0, 7) + '-01', -1), r = [];
     for (let d = p; d <= fin; d = C.mas(d, 1)) { const q = C.lleno(s, d); r.push(`<button data-a="irDia" data-d="${d}" class="${d === dia ? 'si' : ''} ${d === t ? 'es-hoy' : ''} ${q === null ? 'cerrado' : ''}" aria-label="${e(fLarga(L, d))}"><b>${+d.slice(8)}</b><u><i style="width:${Math.round((q || 0) * 100)}%"></i></u></button>`); }
@@ -150,11 +170,11 @@ const H = {
 
   numeros: h => {
     const m = C.mes(s, h.m, C.ahora());
-    return { t: x.numeros, sub: fMes(L, h.m + '-01'), nav: 'numA', c: `<p class="grande">${mon(m.total)}</p><dl><div><dt>${x.atendidas}</dt><dd>${m.citas}</dd></div><div><dt>${x.faltaron}</dt><dd>${m.faltas}</dd></div>${m.por.map(([i, n]) => { const q = C.servicio(s, i); return q ? `<div><dt>${swatch(q.col)}${e(q.n)}</dt><dd>${n}</dd></div>` : ''; }).join('')}</dl><p class="gris">${x.sinPrecio}</p>` };
+    return { t: x.numeros, sub: fMes(L, h.m + '-01'), nav: 'numA', c: `<p class="grande">${mon(m.total)}</p>${muestrario(h.m)}<dl><div><dt>${x.atendidas}</dt><dd>${m.citas}</dd></div><div><dt>${x.faltaron}</dt><dd>${m.faltas}</dd></div>${m.por.map(([i, n]) => { const q = C.servicio(s, i); return q ? `<div><dt>${swatch(q.col)}${e(q.n)}</dt><dd>${n}</dd></div>` : ''; }).join('')}</dl><p class="gris">${x.sinPrecio}</p>` };
   },
 
   ajustes: () => ({
-    t: x.ajustes, c: `<ul class="menu">${[['servicios', x.servicios, s.srv.filter(q => !q.off).length], ['horario', x.horario, ''], ['negocio', x.mensaje, s.cfg.negocio], ['avisos', x.avisos, s.cfg.antes ? s.cfg.antes + ' ' + x.min : x.no], ['copia', x.copia, ''], ['idioma', x.idioma, { es: 'Español', en: 'English', ko: '한국어' }[L]]].map(([a, n, v]) => `<li><button data-a="hoja" data-v="${a}"><b>${n}</b><span>${e(v)}</span>${I.der}</button></li>`).join('')}</ul><p class="gris">${x.privado}</p>`,
+    t: x.ajustes, c: `${idiomas()}<ul class="menu">${[['servicios', x.servicios, s.srv.filter(q => !q.off).length], ['horario', x.horario, ''], ['negocio', x.mensaje, s.cfg.negocio], ['avisos', x.avisos, s.cfg.antes ? s.cfg.antes + ' ' + x.min : x.no], ['copia', x.copia, ''], ['pais', x.pais, sim()]].map(([a, n, v]) => `<li><button data-a="hoja" data-v="${a}"><b>${n}</b><span>${e(v)}</span>${I.der}</button></li>`).join('')}</ul><p class="gris">${x.privado}</p>`,
   }),
   servicios: () => ({ t: x.servicios, atras: 'ajustes', c: `<ul class="menu">${s.srv.filter(q => !q.off).map(q => `<li><button data-a="srvEd" data-v="${q.id}">${swatch(q.col)}<b>${e(q.n)}</b><span>${fDur(L, q.dur)}${q.q ? ' · ' + mon(q.q) : ''}</span>${I.der}</button></li>`).join('')}</ul>`, p: `<button class="b fuerte" data-a="srvEd" data-v="">${x.agregarSrv}</button>` }),
   srvEd: h => ({ t: h.q.id ? h.q.n : x.agregarSrv, atras: 'servicios', c: `${campo(x.nombreSrv, entra('q.n', h.q.n))}<div class="par">${campo(x.minutos, entra('q.dur', h.q.dur, '', 'type="number" inputmode="numeric" min="5" max="900"'))}${campo(`${x.precio} (${sim()})`, entra('q.q', h.q.q || '', '', 'type="number" inputmode="decimal" min="0"'))}</div>${campo(x.vuelve, entra('q.vuelve', h.q.vuelve || '', '', 'type="number" inputmode="numeric" min="0" max="365"'))}<h3>${x.color}</h3><div class="colores">${COLORES.map((c, i) => `<button data-a="col" data-v="${i}" aria-label="${x.color} ${i + 1}" aria-pressed="${h.q.col === i}" style="background:${c[0]};color:${c[1]}">${h.q.col === i ? I.ok : ''}</button>`).join('')}</div>`, p: `<button class="b fuerte" data-a="srvOk">${x.guardarBloqueo}</button>`, f: h.q.id ? `<button class="liga rojo" data-a="srvNo">${x.borrarSrv}</button><span class="gris">${x.srvUso}</span>` : '' }),
@@ -162,14 +182,14 @@ const H = {
   negocio: () => ({ t: x.mensaje, atras: 'ajustes', c: `${campo(x.negocio, entra('cfg.negocio', s.cfg.negocio, x.negocioPh))}<h3>${x.trato} (Español)</h3><div class="tres">${[['usted', x.tratoUsted], ['tu', x.tratoTu], ['vos', x.tratoVos]].map(([v, n]) => chip('trato', v, s.cfg.tono === v, n)).join('')}</div><h3>${x.idiomaMsj}</h3><div class="tres">${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([v, n]) => chip('msjDef', v, (s.cfg.msj || idiomaCli(s)) === v, n)).join('')}</div><blockquote>${e(mensaje(s, 'recordar', { cit: { d: C.mas(C.ahora().d, 1), h: 600, srv: [s.srv[0]?.id] }, cli: { n: 'Ana' }, hoy: C.ahora().d }, s.cfg.msj || idiomaCli(s)))}</blockquote>` }),
   avisos: h => ({ t: x.avisos, atras: 'ajustes', c: `${h.perm && h.perm !== 'granted' ? `<p class="ojo">${x.avisosOff}</p><button class="b" data-a="permiso">${x.activar}</button>` : ''}<h3>${x.antes}</h3><div class="chips">${[0, 15, 30, 60, 120].map(n => chip('antes', n, s.cfg.antes === n, n ? n + ' ' + x.min : x.no)).join('')}</div><h3>${x.noche}</h3><div class="chips">${[0, 1020, 1080, 1140, 1200].map(n => chip('noche', n, s.cfg.noche === n, n ? fHora(L, n) : x.no)).join('')}</div>${h.lento ? `<p class="gris">${x.exactos}</p><button class="b" data-a="exactos">${x.aTiempo}</button>` : ''}` }),
   copia: h => ({ t: x.copia, atras: 'ajustes', c: h.otra ? `<p>${x.copiaLista(h.otra.s.cit.length, h.otra.s.cli.length, fCorta(L, h.otra.cuando.slice(0, 10)))}</p>` : `<p>${A.enTelefono ? x.copiaSub : x.copiaWeb}</p><dl>${A.enTelefono ? `<div><dt>${x.ultimaCopia(A.estadoCopia.dia ? fCorta(L, A.estadoCopia.dia) : x.nunca)}</dt></div>` : ''}<div><dt>${x.copiaFuera(s.cfg.fuera ? fCorta(L, s.cfg.fuera) : x.nunca)}</dt></div></dl>${h.err ? `<p class="ojo" role="alert">${h.err}</p>` : ''}`, p: h.otra ? `<button class="b" data-a="cancelaCopia">${x.cancelar}</button><button class="b fuerte" data-a="usaCopia">${x.reemplazar}</button>` : `<button class="b" data-a="traer">${x.traerCopia}</button><button class="b fuerte" data-a="mandaCopia">${x.mandarCopia}</button>` }),
-  idioma: () => ({ t: x.idioma, atras: 'ajustes', c: `<div class="tres">${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([k, n]) => chip('lang', k, L === k, n)).join('')}</div>${campo(x.pais, `<select data-m="cfg.pais">${Object.keys(C.PAISES).map(p => `<option value="${p}" ${s.cfg.pais === p ? 'selected' : ''}>${e(new Intl.DisplayNames([L], { type: 'region' }).of(p))} (${C.PAISES[p][0]}, +${C.PAISES[p][1]})</option>`).join('')}</select>`)}` }),
+  pais: () => ({ t: x.pais, atras: 'ajustes', c: `${campo(x.pais, `<select data-m="cfg.pais">${Object.keys(C.PAISES).map(p => `<option value="${p}" ${s.cfg.pais === p ? 'selected' : ''}>${e(new Intl.DisplayNames([L], { type: 'region' }).of(p))} (${C.PAISES[p][0]}, +${C.PAISES[p][1]})</option>`).join('')}</select>`)}` }),
   pideAvisos: () => ({ t: x.pideAvisos, c: `<p>${x.pideAvisosSub}</p>`, p: `<button class="b" data-a="cerrar">${x.ahoraNo}</button><button class="b fuerte" data-a="permiso">${x.siAvisar}</button>` }),
 };
 
 function sugeridos(h) {
   const n = h.n.trim(); if (h.c.cli) return '';
   const l = C.buscar(s, n).slice(0, 4);
-  return l.map(c => { const u = C.historial(s, c.id).pop(); return `<button class="sug" data-a="elige" data-c="${c.id}"><b>${e(c.n)}</b><span>${u ? e(nomSrv(s, u)) : ''}</span></button>`; }).join('')
+  return (N.hayContactos && !n ? `<button class="liga" data-a="contacto">${x.deContactos}</button>` : '') + l.map(c => { const u = C.historial(s, c.id).pop(); return `<button class="sug" data-a="elige" data-c="${c.id}"><b>${e(c.n)}</b><span>${u ? e(nomSrv(s, u)) : ''}</span></button>`; }).join('')
     + (n ? `<p class="gris">${e(x.nuevoCli(n))}</p>${campo(x.tel, entra('tel', h.tel || '', x.telPh, 'type="tel" inputmode="tel" autocomplete="off"'))}` : '');
 }
 function cuandoHTML(h) {
@@ -177,16 +197,16 @@ function cuandoHTML(h) {
   if (h.fijo && c.h != null) return `<h3>${x.cuando}</h3><button class="fijo" data-a="suelta"><b>${fCorta(L, c.d)}, ${fHora(L, c.h)}</b><span>${x.cambiar}</span></button>`;
   const op = { desde: c.d === t.d ? t.h : 0, sin: c.id }, hs = c.d < t.d ? [] : C.inicios(s, c.d, c.dur, op); if (c.h != null && !hs.includes(c.h)) { hs.push(c.h); hs.sort((a, b) => a - b); }
   const desde = c.d > C.mas(t.d, 13) || c.d < t.d ? C.lunes(c.d) : t.d;
-  return `<h3>${x.cuando}</h3><div class="dias">${Array.from({ length: 14 }, (_, i) => { const d = C.mas(desde, i), n = C.lleno(s, d); return `<button data-a="cDia" data-v="${d}" class="${d === c.d ? 'si' : ''} ${n === null ? 'cerrado' : ''}" aria-label="${e(fLarga(L, d))}" aria-pressed="${d === c.d}"><small>${inicial(L, C.diaSem(d))}</small><b>${+d.slice(8)}</b><u><i style="height:${Math.round((n || 0) * 100)}%"></i></u></button>`; }).join('')}<label class="otro">${x.masDias}<input type="date" data-m="c.d" value="${c.d}"></label></div>
+  return `<h3>${x.cuando}</h3><div class="dias">${Array.from({ length: 14 }, (_, i) => { const d = C.mas(desde, i), n = C.lleno(s, d); return `<button data-a="cDia" data-v="${d}" class="${d === c.d ? 'si' : ''} ${n === null ? 'cerrado' : ''}" aria-label="${e(fLarga(L, d))}" aria-pressed="${d === c.d}"><small>${inicial(L, C.diaSem(d))}</small><b>${+d.slice(8)}</b>${mapa(d)}</button>`; }).join('')}<label class="otro">${x.masDias}<input type="date" data-m="c.d" value="${c.d}"></label></div>
   <div class="chips hs">${hs.map(q => chip('cHora', q, q === c.h, fHora(L, q))).join('')}${hs.length ? '' : `<p class="gris">${s.cfg.horas[C.diaSem(c.d)] ? x.sinLugar : x.cierraDia}</p>`}<label class="chip otro">${x.otraHora}<input type="time" data-m="hora" value="${c.h == null ? '' : C.hhmm(c.h)}" step="300"></label></div>`;
 }
 
 let antesFoco = null;
 function abre(k, d = {}) { if (!hoja) antesFoco = document.activeElement; hoja = { k, ...d }; pintaHoja(true); }
-function cierra() { hoja = null; $('#hoja').innerHTML = ''; document.body.classList.remove('con-hoja'); $('#app').inert = false; antesFoco?.isConnected && antesFoco.focus?.(); }
+function cierra() { if (!hoja) return; hoja = null; const v = $('#hoja .papel'); if (v) { v.parentElement.classList.add('baja'); v.style.transform = ''; setTimeout(() => { if (!hoja) { $('#hoja').innerHTML = ''; $('#hoja').className = ''; } }, 230); } document.body.classList.remove('con-hoja'); $('#app').inert = false; antesFoco?.isConnected && antesFoco.focus?.(); }
 function pintaHoja(nueva) {
   if (!hoja) return; const r = H[hoja.k](hoja), v = $('#hoja .cuerpo'), y = v?.scrollTop || 0, dx = $('#hoja .dias')?.scrollLeft;
-  $('#hoja').innerHTML = `<div class="velo" data-a="${r.sinX ? '' : 'cerrar'}"></div><div class="papel ${nueva ? 'sube' : ''} h-${hoja.k}" role="dialog" aria-modal="true" aria-labelledby="ht">
+  $('#hoja').className = ''; $('#hoja').innerHTML = `<div class="velo ${nueva ? 'sube' : ''}" data-a="${r.sinX ? '' : 'cerrar'}"></div><div class="papel ${nueva ? 'sube' : ''} h-${hoja.k}" role="dialog" aria-modal="true" aria-labelledby="ht">
     <div class="cabeza">${r.atras ? `<button class="ico" data-a="hoja" data-v="${r.atras}" aria-label="${x.volver}">${I.izq}</button>` : ''}<div><h2 id="ht" tabindex="-1">${e(r.t)}</h2>${r.sub ? `<p>${r.sub}</p>` : ''}</div>${r.nav ? `<button class="ico" data-a="${r.nav}" data-v="-1" aria-label="${x.atras}">${I.izq}</button><button class="ico" data-a="${r.nav}" data-v="1" aria-label="${x.sigue}">${I.der}</button>` : ''}${r.sinX ? '' : `<button class="ico" data-a="cerrar" aria-label="${x.cerrar}">${I.x}</button>`}</div>
     <div class="cuerpo">${r.c}${r.f ? `<div class="fin">${r.f}</div>` : ''}</div>${r.p ? `<div class="accion">${r.p}</div>` : ''}</div>`;
   document.body.classList.add('con-hoja'); $('#app').inert = true;
@@ -225,9 +245,9 @@ function guardaCita() {
   if (c.blk) { c.cli = ''; c.srv = []; c.q = 0; delete c.nota; }
   const sr = c.srv.length === 1 && C.servicio(s, c.srv[0]); if (sr && !sr.q && c.q) sr.q = c.q;
   const v = c.id && s.cit.find(q => q.id === c.id), cambio = v && (v.d !== c.d || v.h !== c.h), nueva = !c.id;
-  delete c.blk; if (!c.cli) c.blk = 1; C.guardaCita(s, c); guarda(); cierra(); ve(c.d); const bl = document.querySelector(`[data-c="${c.id}"]`); bl?.scrollIntoView({ block: 'center' });
+  delete c.blk; if (!c.cli) c.blk = 1; C.guardaCita(s, c); guarda(); cierra(); recien = c.id; setTimeout(() => { recien = ''; }, 600); N.toque(); if (h.queda) { pinta(); } else ve(c.d); const bl = document.querySelector(`[data-c="${c.id}"]`); if (!h.queda) bl?.scrollIntoView({ block: 'center' });
   if (!c.cli) return;
-  if (c.d > t.d || (c.d === t.d && c.h > t.h)) avisa(nueva ? x.apuntada : x.movida, nueva || cambio ? [nueva ? x.confirmar : x.avisarCambio, () => abre('msj', { tipo: nueva ? 'confirmar' : 'cambio', cit: c, cli: c.cli })] : null, 8000); else avisa(x.apuntada);
+  if (c.d > t.d || (c.d === t.d && c.h > t.h)) avisa(h.queda ? `${fCorta(L, c.d)}, ${fHora(L, c.h)}` : nueva ? x.apuntada : x.movida, nueva || cambio ? [nueva ? x.confirmar : x.avisarCambio, () => abre('msj', { tipo: nueva ? 'confirmar' : 'cambio', cit: c, cli: c.cli })] : null, 8000); else avisa(x.apuntada);
   if (N.hayAvisos && !s.cfg.pidio && s.cit.length >= 2) { s.cfg.pidio = true; N.permiso().then(p => { if (p !== 'granted') setTimeout(() => hoja || abre('pideAvisos'), 900); else N.programa(s); }); }
 }
 function copia(t) {
@@ -246,7 +266,7 @@ const camb = (m, n) => C.mas(m + '-15', n * 30).slice(0, 7);
 
 const Q = {
   dia: d => ve(d.d), irDia: d => { cierra(); ve(d.d); }, mes: () => abre('mes', { m: dia.slice(0, 7) }), mesA: d => { hoja.m = camb(hoja.m, +d.v); pintaHoja(); },
-  clientela: () => { vista = 'gente'; filtro = ''; pintaGente(); }, agenda: () => ve(dia),
+  hoy: () => ve(C.ahora().d), clientela: () => { vista = 'gente'; filtro = ''; pintaGente(); }, agenda: () => ve(dia),
   ajustes: () => abre('ajustes'), cerrar: cierra, hoja: d => { if (d.v === 'avisos') revisaAvisos(); if (d.v === 'copia') A.miraCopia().then(() => hoja?.k === 'copia' && pintaHoja()); abre(d.v); },
   numeros: () => abre('numeros', { m: dia.slice(0, 7) }), numA: d => { hoja.m = camb(hoja.m, +d.v); pintaHoja(); },
   nueva: d => { abre('nueva', borrador({ d: d.d })); },
@@ -254,7 +274,7 @@ const Q = {
   cita: d => { const c = s.cit.find(q => q.id === d.c); c.cli ? abre('cita', { id: c.id }) : abre('nueva', { c: { ...c, blk: 1 }, n: '', fijo: true }); },
   editar: () => { const c = s.cit.find(q => q.id === hoja.id); abre('nueva', { c: { ...c, srv: [...c.srv] }, n: quien(c), propia: true, mas: true }); },
   estado: d => { const c = s.cit.find(q => q.id === hoja.id); c.e = d.v; guarda(); pinta(); pintaHoja(); },
-  prox: () => { const c = s.cit.find(q => q.id === hoja.id), p = C.proxima(s, c), h = borrador({ d: p?.d || C.mas(c.d, 21), cli: c.cli }); ponSrv(h, c.srv.filter(q => C.servicio(s, q))); Object.assign(h.c, { h: p?.h ?? null, dur: c.dur, q: c.q }); h.fijo = !!p; abre('nueva', h); },
+  prox: () => { const c = s.cit.find(q => q.id === hoja.id), p = C.proxima(s, c), h = borrador({ d: p?.d || C.mas(c.d, 21), cli: c.cli }); ponSrv(h, c.srv.filter(q => C.servicio(s, q))); Object.assign(h.c, { h: p?.h ?? null, dur: c.dur, q: c.q }); h.fijo = !!p; h.queda = true; abre('nueva', h); },
   quitar: () => { const i = hoja.id || hoja.c.id, n = s.cit.findIndex(q => q.id === i), [c] = s.cit.splice(n, 1); guarda(); cierra(); pinta(); avisa(x.quitada, [x.deshacer, () => { s.cit.push(c); guarda(); pinta(); }], 8000); },
   elige: d => { eligeCli(hoja, d.c); pintaHoja(); }, srv: d => { const l = hoja.c.srv; ponSrv(hoja, l.includes(d.v) ? l.filter(q => q !== d.v) : [...l, d.v]); hoja.err = ''; pintaHoja(); },
   mas: () => { hoja.mas = !hoja.mas; pintaHoja(); }, suelta: () => { hoja.fijo = false; pintaHoja(); },
@@ -273,6 +293,15 @@ const Q = {
   },
   espacios: () => { const q = s.srv.find(q => !q.off); abre('espacios', { srv: s.cfg.ult && C.servicio(s, s.cfg.ult) ? s.cfg.ult : q?.id, dur: C.servicio(s, s.cfg.ult)?.dur || q?.dur || 60 }); }, dur: d => { hoja.srv = d.v; hoja.dur = C.servicio(s, d.v).dur; s.cfg.ult = d.v; pintaHoja(); },
   persona: d => { const c = C.cliente(s, d.c); abre('persona', { id: c.id, p: c }); }, darCita: d => { vista = 'dia'; pintaDia(); abre('nueva', borrador({ cli: d.c })); },
+  pasar: () => abre('pasar', { n: '', tel: '', srv: s.srv.find(q => !q.off)?.id, sem: 3, van: 0 }), pasaSrv: d => { hoja.srv = d.v; pintaHoja(); }, pasaSem: d => { hoja.sem = +d.v; pintaHoja(); },
+  pasaOk: () => {
+    const h = hoja, n = h.n.trim(); if (!n) return $('#pasa').focus();
+    const c = s.cli.find(k => C.normal(k.n) === C.normal(n)) || C.ponCliente(s, n, h.tel), t = C.ahora(), q = C.servicio(s, h.srv);
+    if (h.tel && !c.tel) c.tel = h.tel.replace(/\D/g, '');
+    if (!C.historial(s, c.id).length) c.antes = { d: C.mas(t.d, -7 * h.sem), srv: [h.srv].filter(Boolean), dur: q?.dur || 60 };
+    guarda(); pinta(); Object.assign(h, { n: '', tel: '', van: h.van + 1 }); pintaHoja(); $('#pasa').focus();
+  },
+  contacto: async () => { const c = await N.contacto(); if (!c || !hoja) return; hoja.n = c.nombre; hoja.tel = c.tel; if (hoja.k === 'nueva') { const ya = s.cli.find(k => (k.tel && C.telWa(s, k.tel) === C.telWa(s, c.tel)) || C.normal(k.n) === C.normal(c.nombre)); hoja.c.cli = ''; if (ya) eligeCli(hoja, ya.id); } pintaHoja(); },
   noToca: () => { const c = C.cliente(s, hoja.id); c.no = !c.no; guarda(); pinta(); pintaHoja(); },
   borrarCli: () => { if (!hoja.seguro) { hoja.seguro = true; pintaHoja(); $('#hoja .cuerpo').scrollTop = 1e5; return; } s.cit = s.cit.filter(c => c.cli !== hoja.id); s.cli = s.cli.filter(c => c.id !== hoja.id); guarda(); cierra(); pinta(); avisa(x.borrado); },
   srvEd: d => { const q = C.servicio(s, d.v); abre('srvEd', { q: q ? { ...q } : { n: '', dur: 60, q: 0, vuelve: 21, col: s.srv.length % 8 } }); }, col: d => { hoja.q.col = +d.v; pintaHoja(); },
@@ -295,13 +324,19 @@ document.addEventListener('input', ev => {
   const i = ev.target; if (i.id === 'busca') { filtro = i.value; const p = i.selectionStart; pintaGente(); const n = $('#busca'); n.focus(); try { n.setSelectionRange(p, p); } catch { /* algunos teclados */ } return; }
   if (i.dataset.j && i.value) { const [n, k] = i.dataset.j.split(',').map(Number), j = [...s.cfg.horas[n]]; j[k] = C.deHhmm(i.value); if (j[1] > j[0]) { s.cfg.horas[n] = j; guarda(); pinta(); } return; }
   const m = i.dataset.m; if (!m || !hoja) return;
-  if (m === 'n') { hoja.n = i.value; const id = hoja.c.cli; hoja.c.cli = ''; if (!hoja.c.id || id) $('#sug').innerHTML = sugeridos(hoja); return; }
+  if (m === 'n') { hoja.n = i.value; if (!hoja.c) return; const id = hoja.c.cli; hoja.c.cli = ''; if (!hoja.c.id || id) $('#sug').innerHTML = sugeridos(hoja); return; }
   if (m === 'hora') { const h = C.deHhmm(i.value); if (h != null) { hoja.c.h = h; hoja.propia = true; } return; }
   if (m === 'c.d') { if (i.value) Q.cDia({ v: i.value }); return; }
   const [a, b] = m.split('.'), o = a === 'cfg' ? s.cfg : b ? hoja[a] : hoja; o[b || a] = b === 'tel' ? i.value.replace(/[^\d+ -]/g, '') : i.value;
 });
 document.addEventListener('change', ev => { const m = ev.target.dataset?.m; if (m === 'hora') pintaHoja(); if (/^(p|cfg)\./.test(m || '')) { if (m === 'p.n' && !hoja.p.n.trim()) hoja.p.n = ev.target.defaultValue; if (hoja.p) { hoja.p.n = hoja.p.n.trim(); hoja.p.tel = hoja.p.tel.replace(/\D/g, ''); } guarda(); pinta(); if (m !== 'p.nota') pintaHoja(); } });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && hoja && hoja.k !== 'oficio') cierra(); if (ev.key === 'Enter' && ev.target.id === 'nom') { ev.preventDefault(); ev.target.blur(); } });
+
+/* Bajar una hoja con el dedo la cierra */
+let ty = null; const HJ = $('#hoja');
+HJ.addEventListener('touchstart', ev => { const c = ev.target.closest('.cabeza'); ty = c && hoja && hoja.k !== 'oficio' ? { y: ev.touches[0].clientY, t: ev.timeStamp, v: c.parentElement, d: 0 } : null; if (ty) ty.v.style.transition = 'none'; }, { passive: true });
+HJ.addEventListener('touchmove', ev => { if (!ty) return; ty.d = Math.max(0, ev.touches[0].clientY - ty.y); ty.v.style.transform = `translateY(${ty.d}px)`; }, { passive: true });
+HJ.addEventListener('touchend', ev => { if (!ty) return; const { v, d, t } = ty; ty = null; v.style.transition = ''; if (d > 110 || (d > 30 && d / (ev.timeStamp - t) > .5)) { v.style.setProperty('--d', d + 'px'); cierra(); } else v.style.transform = ''; });
 
 /* Deslizar cambia de día */
 let tx = null; document.addEventListener('touchstart', ev => { tx = !hoja && vista === 'dia' && ev.touches.length === 1 ? [ev.touches[0].clientX, ev.touches[0].clientY, !!ev.target.closest('.semana')] : null; }, { passive: true });

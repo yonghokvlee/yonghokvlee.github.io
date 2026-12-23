@@ -27,3 +27,10 @@ export function programa(s) {
   }).catch(e => console.error('avisos', e));
 }
 export const alTocar = f => L && L.addListener('localNotificationActionPerformed', e => f(e.notification.extra || {}));
+
+// Un solo contacto, elegido por la persona en la pantalla del teléfono. No hace falta permiso para leer la libreta.
+const K = L && cap.isPluginAvailable('Contacto') && cap.registerPlugin('Contacto');
+export const hayContactos = !!K;
+export const contacto = () => K.elegir().then(c => c.nombre || c.tel ? c : null).catch(() => null);
+const V = L && cap.registerPlugin('Haptics');
+export const toque = () => V && V.impact({ style: 'LIGHT' }).catch(() => {});

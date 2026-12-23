@@ -112,22 +112,22 @@ export const historial = (s, i) => s.cit.filter(c => c.cli === i).sort((a, b) =>
 export const faltas = (s, i) => s.cit.filter(c => c.cli === i && c.e === 'falto').length;
 
 /** Cada cuántos días vuelve: la mediana de sus visitas; si aún no hay, lo usual del servicio. */
-export function cadaCuanto(s, i) {
-  const h = historial(s, i).filter(vale), f = [...new Set(h.map(c => c.d))], k = f.slice(1).map((d, n) => entre(f[n], d)).filter(n => n >= 5).slice(-5).sort((a, b) => a - b);
+export function cadaCuanto(s, i, todo = historial(s, i)) {
+  const h = todo.filter(vale), f = [...new Set(h.map(c => c.d))], k = f.slice(1).map((d, n) => entre(f[n], d)).filter(n => n >= 5).slice(-5).sort((a, b) => a - b);
   if (k.length >= 2) return k[k.length >> 1];
-  const u = h[h.length - 1]; if (!u) return 0;
+  const u = h[h.length - 1] || cliente(s, i)?.antes; if (!u) return 0;
   const v = u.srv.map(x => servicio(s, x)?.vuelve || 0).filter(Boolean);
   return v.length ? Math.min(...v) : 0;
 }
 
 /** A quién ya le toca volver y no tiene cita. */
 export function leToca(s, hoy, d = hoy.d) {
-  const r = [];
+  const r = [], por = new Map(); for (const c of s.cit) if (c.cli) por.has(c.cli) ? por.get(c.cli).push(c) : por.set(c.cli, [c]);
   for (const c of s.cli) {
     if (c.no) continue;
-    const h = historial(s, c.id); if (h.some(x => x.d > hoy.d || (x.d === hoy.d && !pasada(x, hoy)))) continue;
-    const u = h.filter(vale).pop(); if (!u) continue;
-    const cada = cadaCuanto(s, c.id); if (!cada) continue;
+    const h = (por.get(c.id) || []).sort((a, b) => a.d.localeCompare(b.d) || a.h - b.h); if (h.some(x => x.d > hoy.d || (x.d === hoy.d && !pasada(x, hoy)))) continue;
+    const u = h.filter(vale).pop() || c.antes; if (!u) continue;
+    const cada = cadaCuanto(s, c.id, h); if (!cada) continue;
     const van = entre(u.d, d); if (van < cada - 1 || van > cada * 3 + 14) continue;
     if (c.esc && entre(c.esc, hoy.d) < 14) continue;
     r.push({ c, u, cada, van, dur: u.dur });
