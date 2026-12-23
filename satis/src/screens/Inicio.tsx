@@ -8,7 +8,7 @@ import { miles, tr } from '../idioma.ts';
 import { verRacha } from '../logic/dias.ts';
 import { altura } from '../logic/repaso.ts';
 import { metasDe } from '../logic/metas.ts';
-import { cuantasCaben, minutos } from '../logic/ritmo.ts';
+import { cuantasCaben, EXTRA_SEG, minutos } from '../logic/ritmo.ts';
 import { C, F } from '../tema.ts';
 import { Boton, e, I, Icono, Redondo, T } from '../ui.tsx';
 import { Volcan } from '../Volcan.tsx';
@@ -19,28 +19,32 @@ export function Inicio({ datos, dia, ir, premio }: { datos: Datos; dia: number; 
   const { width, height } = useWindowDimensions(), marco = useSafeAreaInsets(), r = verRacha(datos.racha, dia);
   // Al abrir se ve el volcán donde va más abajo: es el que más conviene subir.
   const [m, setM] = useState<Materia>(() => [...datos.mats].sort((a, b) => altura(datos.mem, a) / MATERIAS[a].metros - altura(datos.mem, b) / MATERIAS[b].metros)[0]);
-  const [juegos, setJuegos] = useState(false), hoy = metasDe(datos, dia), lista = { reto: hoy.reto, rafaga: hoy.rafaga, simulacro: false }, caben = cuantasCaben(datos.ritmo, datos.largo), mat = MATERIAS[m], h = altura(datos.mem, m), alto = Math.max(200, Math.min(400, (height - 400) * 0.85)), sem = semanasPara(datos.prueba, new Date()), reto = datos.reto.dia === dia && datos.reto.res.length === 5;
+  const [juegos, setJuegos] = useState(false), hoy = metasDe(datos, dia), lista = { reto: hoy.reto, rafaga: hoy.rafaga, simulacro: false, extra: false }, caben = cuantasCaben(datos.ritmo, r.hoyHecho ? EXTRA_SEG : datos.largo), mat = MATERIAS[m], h = altura(datos.mem, m), alto = Math.max(200, Math.min(400, (height - 400) * 0.85)), sem = semanasPara(datos.prueba, new Date()), reto = datos.reto.dia === dia && datos.reto.res.length === 5;
   // Un solo renglón, y solo cuando dice algo útil.
-  const aviso = r.usadas ? tr('Una carpa cuidó tu racha.') : hoy.n === 3 ? tr('¡Todo lo de hoy, listo!') : r.hoyHecho ? tr('Hoy te falta: {x}', { x: [!hoy.reto && tr('Reto'), !hoy.rafaga && tr('Ráfaga')].filter(Boolean).join(' + ') }) : '';
-  return <View style={{ flex: 1, backgroundColor: C.cielo }}>
+  const aviso = r.usadas ? tr('Una carpa cuidó tu racha.') : hoy.n === 3 ? tr('¡Todo lo de hoy, listo!') : '';
+  // El botón grande siempre es lo siguiente de hoy: subida, reto, ráfaga y, al final, otra subida corta (ronda 23). Lo demás queda abajo.
+  const sigue = !r.hoyHecho ? 'subida' : !hoy.reto ? 'reto' : !hoy.rafaga ? 'rafaga' : 'extra';
+  const grande = { subida: [tr(datos.curso?.dia === dia ? 'Seguir la subida' : 'Subida de hoy'), tr('{n} preguntas, unos {m} minutos', { n: caben, m: minutos(datos.largo) })], reto: [tr('Ahora el reto de hoy'), tr('5 preguntas, 1 minuto')], rafaga: [tr('Ahora la ráfaga'), tr('60 segundos')], extra: [tr('Subir otro poco'), premio ? tr('Mirás un anuncio y te da {n} preguntas más', { n: caben }) : tr('{n} preguntas, unos {m} minutos', { n: caben, m: EXTRA_SEG / 60 })] }[sigue];
+  const chicos = ([['reto', I.gente, 'Reto', reto ? `${datos.reto.res.filter(Boolean).length}/5` : tr('con amigos')], ['rafaga', I.rayo, 'Ráfaga', datos.rafaga ? tr('récord {n}', { n: datos.rafaga }) : tr('60 segundos')], ['simulacro', I.hoja, 'Simulacro', datos.notas.length ? `${datos.notas[datos.notas.length - 1].n}/100` : tr('con nota')], ['extra', I.carpa, 'Subir más', tr('{n} minutos', { n: EXTRA_SEG / 60 })]] as const).filter(([k]) => k !== sigue && (k !== 'extra' || r.hoyHecho));
+  return <View style={{ flex: 1, backgroundColor: C.noche }}>
     <View style={{ paddingTop: marco.top + 6, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center' }}>
       <View testID="racha" accessible accessibilityLabel={tr('Días seguidos: {n}', { n: r.viva })} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, flex: 1 }}>
-        <Icono d={I.llama} lleno color={r.viva ? '#C2410C' : '#6B7F92'} /><T style={{ fontFamily: F.g, fontSize: 21 }}>{r.viva}</T>
+        <Icono d={I.llama} lleno color={r.viva ? C.maiz : C.alba} /><T style={{ fontFamily: F.g, fontSize: 24, color: C.nube }}>{r.viva}</T>
       </View>
-      <Redondo d={I.lista} nombre={tr('Mi avance')} testID="avance" onPress={() => ir('avance')} /><Redondo d={I.ajustes} nombre={tr('Ajustes')} testID="ajustes" onPress={() => ir('ajustes')} />
+      <Redondo d={I.lista} nombre={tr('Mi avance')} testID="avance" color={C.nube} onPress={() => ir('avance')} /><Redondo d={I.ajustes} nombre={tr('Ajustes')} testID="ajustes" color={C.nube} onPress={() => ir('ajustes')} />
     </View>
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }}>
-      <View style={{ paddingHorizontal: 18, alignItems: 'center' }}><View style={e.ancho}>
-        {datos.mats.length > 1 ? <View accessibilityRole="tablist" style={[e.filas, { marginTop: 4, gap: 0, marginHorizontal: -6 }]}>{datos.mats.map((x) => <Pressable key={x} testID={`volcan-${x}`} accessibilityRole="button" accessibilityState={{ selected: x === m }} accessibilityLabel={tr(MATERIAS[x].nombre)} onPress={() => setM(x)} style={{ minHeight: 44, minWidth: 52, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5, borderBottomWidth: 4, borderColor: x === m ? C.tinta : 'transparent' }}><T style={{ fontFamily: F.m, fontSize: 16 }}>{tr(MATERIAS[x].nombre)}</T></Pressable>)}</View> : null}
-        <T testID="altura" style={{ fontFamily: F.g, fontSize: 42, lineHeight: 48, marginTop: 6 }}>{miles(h)} m</T>
-        <T style={{ fontSize: 17, lineHeight: 23 }}>{tr('de {n} m · {v}', { n: miles(mat.metros), v: mat.volcan })}{sem ? `\n${tr('Faltan unas {n} semanas para tu prueba', { n: sem })}` : ''}</T>
+      <View style={{ paddingHorizontal: 20, alignItems: 'center' }}><View style={e.ancho}>
+        {datos.mats.length > 1 ? <View accessibilityRole="tablist" style={[e.filas, { marginTop: 4, gap: 0, marginHorizontal: -6 }]}>{datos.mats.map((x) => <Pressable key={x} testID={`volcan-${x}`} accessibilityRole="button" accessibilityState={{ selected: x === m }} accessibilityLabel={tr(MATERIAS[x].nombre)} onPress={() => setM(x)} style={{ minHeight: 44, minWidth: 52, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderBottomWidth: 3, borderColor: x === m ? C.maiz : 'transparent' }}><T style={{ fontFamily: F.m, fontSize: 15, color: x === m ? C.nube : '#C3D6D5' }}>{tr(MATERIAS[x].nombre)}</T></Pressable>)}</View> : null}
+        <T testID="altura" style={{ fontFamily: F.g, fontSize: 64, lineHeight: 68, marginTop: 10, color: C.nube }}>{miles(h)} m</T>
+        <T style={{ fontSize: 17, lineHeight: 23, color: '#DCE8E6' }}>{tr('de {n} m · {v}', { n: miles(mat.metros), v: mat.volcan })}{sem ? `\n${tr('Faltan unas {n} semanas para tu prueba', { n: sem })}` : ''}</T>
       </View></View>
-      <View style={{ flex: 1, minHeight: alto, justifyContent: 'flex-end', alignItems: 'center', backgroundColor: C.cielo, overflow: 'hidden' }}><Volcan color={mat.color} v={h / mat.metros} ancho={Math.max(width, 360)} alto={alto} /></View>
-      <View style={{ backgroundColor: C.pino, paddingHorizontal: 18, paddingTop: 4, paddingBottom: Math.max(marco.bottom, 14) + 4, alignItems: 'center' }}><View style={[e.ancho, { gap: 10 }]}>
+      <View style={{ flex: 1, minHeight: alto, justifyContent: 'flex-end', alignItems: 'center', backgroundColor: C.noche, overflow: 'hidden' }}><Volcan color={mat.color} v={h / mat.metros} ancho={Math.max(width, 360)} alto={alto} /></View>
+      <View style={{ backgroundColor: C.pino, paddingHorizontal: 20, paddingTop: 4, paddingBottom: Math.max(marco.bottom, 14) + 4, alignItems: 'center' }}><View style={[e.ancho, { gap: 10 }]}>
         {aviso ? <T testID="hecho" style={{ color: C.nube, textAlign: 'center' }}>{aviso}</T> : null}
-        {r.hoyHecho ? <Boton testID="extra" texto={tr('Subir otro poco')} detalle={tr(premio ? 'Mirás un anuncio y te da {n} preguntas más' : '{n} preguntas más', { n: caben })} onPress={() => ir('extra')} /> : <Boton testID="subida" texto={tr(datos.curso?.dia === dia ? 'Seguir la subida' : 'Subida de hoy')} detalle={tr('{n} preguntas, unos {m} minutos', { n: caben, m: minutos(datos.largo) })} onPress={() => ir('subida')} />}
-        {!r.hoyHecho && !juegos ? <Boton testID="mas" tono="texto" texto={tr('Más juegos')} color={C.nube} onPress={() => setJuegos(true)} /> : <View style={{ flexDirection: 'row', gap: 8 }}>{([['reto', I.gente, 'Reto', reto ? `${datos.reto.res.filter(Boolean).length}/5` : tr('con amigos')], ['rafaga', I.rayo, 'Ráfaga', datos.rafaga ? tr('récord {n}', { n: datos.rafaga }) : tr('60 segundos')], ['simulacro', I.hoja, 'Simulacro', datos.notas.length ? `${datos.notas[datos.notas.length - 1].n}/100` : tr('con nota')]] as const).map(([k, d, t, s]) => <Pressable key={k} testID={k} accessibilityRole="button" accessibilityLabel={`${tr(t)}. ${s}`} onPress={() => ir(k)} style={({ pressed }) => ({ flex: 1, minHeight: 84, borderRadius: 14, backgroundColor: pressed ? C.cielo : C.nube, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, paddingVertical: 8 })}>
-          <Icono d={lista[k] ? I.si : d} color={lista[k] ? C.bien : C.tinta} tam={22} /><T style={{ fontFamily: F.m, fontSize: 17, lineHeight: 22 }}>{tr(t)}</T><T style={{ fontSize: 15, lineHeight: 19, color: C.gris, textAlign: 'center' }}>{s}</T></Pressable>)}</View>}
+        <Boton testID={sigue} texto={grande[0]} detalle={grande[1]} onPress={() => ir(sigue)} />
+        {!r.hoyHecho && !juegos ? <Boton testID="mas" tono="texto" texto={tr('Más juegos')} color={C.nube} onPress={() => setJuegos(true)} /> : <View style={{ flexDirection: 'row', marginHorizontal: -6 }}>{chicos.map(([k, d, t, s], i) => <Pressable key={k} testID={k} accessibilityRole="button" accessibilityLabel={`${tr(t)}. ${s}`} onPress={() => ir(k)} style={({ pressed }) => ({ flex: 1, minHeight: 84, opacity: pressed ? 0.6 : 1, borderLeftWidth: i ? 1 : 0, borderColor: '#2F5652', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, paddingVertical: 8 })}>
+          <Icono d={lista[k] ? I.si : d} color={lista[k] ? C.maiz : C.nube} tam={22} /><T style={{ fontFamily: F.m, fontSize: 17, lineHeight: 22, marginTop: 3, color: C.nube }}>{tr(t)}</T><T style={{ fontSize: 15, lineHeight: 19, color: '#C3D6D5', textAlign: 'center' }}>{s}</T></Pressable>)}</View>}
       </View></View>
     </ScrollView>
   </View>;

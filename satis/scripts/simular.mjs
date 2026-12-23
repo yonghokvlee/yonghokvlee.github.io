@@ -5,7 +5,7 @@ import { abrir, ITEMS, POR_ID } from '../src/data/banco.ts';
 import { CARRERAS, MATERIAS } from '../src/data/materias.ts';
 import { conSemilla } from '../src/logic/azar.ts';
 import { anotarCorte, tocaCorte } from '../src/logic/cortes.ts';
-import { cuantasCaben, META_SEG, nuevoLargo, nuevoRitmo, RITMO_INICIAL } from '../src/logic/ritmo.ts';
+import { cuantasCaben, EXTRA_SEG, META_SEG, nuevoLargo, nuevoRitmo, RITMO_INICIAL } from '../src/logic/ritmo.ts';
 import { marcarDia, SIN_RACHA } from '../src/logic/dias.ts';
 import { altura, armar, CADA, dominio, POR_SUBIDA, responder, retoDe } from '../src/logic/repaso.ts';
 
@@ -53,8 +53,9 @@ function vivir(g, k, modo, ds0) {
   for (let d = 0; d < DIAS; d++) {
     const abre = dado() < Math.min(0.97, g.va * S.ganas) || d === 0; if (d === NOTA) s.nota30 = nota(NOTA); if (d === 14) s.temas14 = g.mats.flatMap((m) => MATERIAS[m].temas.map((_, t) => ITEMS.some((i) => i.m === m && i.t === t && mem[i.id]))).filter((x) => !x).length;
     if (!abre || (PAUSA && d >= PAUSA && d < PAUSA + 14)) continue; // PAUSA=20 imita dos semanas sin abrir la app
-    const pool = ITEMS.filter((i) => g.mats.includes(i.m)), nueva = () => (modo === 'azar' ? Array.from({ length: cuantasCaben(ritmo, largo) }, () => pool[Math.floor(azar() * pool.length)].id) : armar(mem, g.mats, d, azar, cuantasCaben(ritmo, largo))), ids = nueva();
-    s.antes += ids.filter((i) => mem[i] && mem[i].v > d).length; if (!ids.some((i) => !mem[i] || mem[i].v <= d)) s.vacias++;
+    const pool = ITEMS.filter((i) => g.mats.includes(i.m)), nueva = (largo) => (modo === 'azar' ? Array.from({ length: cuantasCaben(ritmo, largo) }, () => pool[Math.floor(azar() * pool.length)].id) : armar(mem, g.mats, d, azar, cuantasCaben(ritmo, largo))), ids = nueva(largo);
+    s.antes += ids.filter((i) => mem[i] && mem[i].v > d && !POR_ID.get(i).calc).length; // las de cálculo vuelven con otros números
+    if (!ids.some((i) => !mem[i] || mem[i].v <= d)) s.vacias++;
     let seg = 0, conquista = false; const fallas = [], frescas = new Set(); let seguidas = 0, peorHoy = 0;
     const antesM = g.mats.reduce((a, m) => a + altura(mem, m), 0);
     const una = (id, repite) => {
@@ -76,8 +77,8 @@ function vivir(g, k, modo, ds0) {
     // Lo que sigue después de la subida, si queda tiempo y no salió muy mal. SUPUESTOS: 75 % sigue al reto, 60 % a la ráfaga y 35 % repite.
     { const subida = seg; let quedan = g.min * 60 - seg; const bienHoy = fallas.length <= ids.length / 2;
       if (bienHoy && quedan > 60 && animo() < 0.75) { const a = seg; retoDe(d, g.mats, conSemilla).forEach((i) => una(i, false)); quedan -= seg - a; if (quedan > 65 && animo() < 0.6) { do { seg += 72; quedan -= 72; } while (quedan > 72 && animo() < 0.35); } }
-      // En el inicio, el botón grande invita a otra subida: la mitad la acepta si tiene cuatro minutos más.
-      while (bienHoy && quedan > 240 && animo() < 0.5) { const a = seg; nueva().forEach((i) => una(i, false)); quedan -= seg - a; largo = nuevoLargo(largo, true); }
+      // En el inicio, el botón grande invita a otra subida: la mitad la acepta si tiene los tres minutos que dice el botón.
+      while (bienHoy && quedan > EXTRA_SEG && animo() < 0.5) { const a = seg; nueva(EXTRA_SEG).forEach((i) => una(i, false)); quedan -= seg - a; largo = nuevoLargo(largo, true); }
       s.estancia.push(seg / 60); seg = subida; }
     // Anuncios con la regla real: al salir de la subida y, algunos días, de una ráfaga dos minutos después.
     { let c = { dia: -1, n: 0, hora: 0 }, t = 0; for (const espera of [0, ...(r() < 0.35 ? [4] : [])]) { t += espera * 60000; if (tocaCorte(c, d, t, s.dias)) { c = anotarCorte(c, d, t); s.cortes++; } } if (c.n) s.conCorte++; } ra = marcarDia(ra, d + 1); s.rachaMax = ra.mejor; s.metros.push(g.mats.reduce((a, m) => a + altura(mem, m), 0) - antesM);

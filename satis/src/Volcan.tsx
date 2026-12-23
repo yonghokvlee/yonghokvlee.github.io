@@ -1,4 +1,4 @@
-import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { C } from './tema.ts';
 
 /** Canche: un chucho de los que acompañan a la gente que sube los volcanes. */
@@ -12,6 +12,7 @@ export function Canche({ x = 0, y = 0, k = 1 }: { x?: number; y?: number; k?: nu
     <Path d="M14 -33 Q8 -34 9 -24 Q13 -23 17 -30 Z" fill="#A86C1C" /><Circle cx={22} cy={-27} r={2} fill={C.tinta} /><Ellipse cx={33} cy={-23.5} rx={2.4} ry={2} fill={C.tinta} />
   </G>;
 }
+const CONO = 'M-10 226 Q92 178 150 74 Q160 62 170 67 Q180 72 191 66 Q202 62 210 76 Q262 176 372 226 V250 H-10 Z';
 const P0 = [84, 196], P1 = [150, 168], P2 = [118, 128], P3 = [178, 66];
 /** Punto del sendero, de 0 (abajo) a 1 (cumbre). */
 export function punto(v: number): [number, number] {
@@ -20,18 +21,22 @@ export function punto(v: number): [number, number] {
 }
 /** El volcán de la materia, con el sendero ya andado y Canche en el punto donde va la persona. */
 export function Volcan({ color, v, ancho, alto = 250 }: { color: string; v: number; ancho: number; alto?: number }) {
+  // En un espacio bajo se aleja el dibujo, para que quepan la bandera y el sol.
+  const entero = alto / ancho < 250 / 360;
   const [x, y] = punto(v), hecho = Array.from({ length: 21 }, (_, i) => punto((v * i) / 20)).map(([a, b], i) => `${i ? 'L' : 'M'}${a.toFixed(1)} ${b.toFixed(1)}`).join(' ');
-  return <Svg width={ancho} height={alto} viewBox="0 0 360 250" preserveAspectRatio="xMidYMax slice" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-    <Circle cx={292} cy={48} r={20} fill="#FFD76A" />
-    <Path d="M-40 92 Q-20 78 0 86 Q14 70 38 82 Q58 80 62 92 Z M236 104 Q250 90 268 97 Q288 86 304 98 Q322 96 326 106 Z" fill={C.nube} />
-    <Path d="M-60 186 L20 128 L70 164 L128 140 L300 150 L352 118 L420 190 V250 H-60 Z" fill="#9CC3D5" />
-    <Path d="M-10 226 Q92 178 150 74 Q160 62 170 67 Q180 72 191 66 Q202 62 210 76 Q262 176 372 226 V250 H-10 Z" fill={color} />
-    <Path d="M150 74 Q160 62 170 67 Q180 72 191 66 Q202 62 210 76 L219 93 L206 87 L197 99 L184 86 L172 101 L160 88 L140 93 Z" fill={C.nube} opacity={0.92} />
-    <Path d={`M${P0} C${P1} ${P2} ${P3}`} stroke={C.nube} strokeWidth={3} strokeDasharray="1 8" strokeLinecap="round" fill="none" />
-    <Path d={hecho} stroke="#FFD76A" strokeWidth={5} strokeLinecap="round" fill="none" />
-    <Path d="M178 66 V40" stroke={C.tinta} strokeWidth={3} strokeLinecap="round" /><Path d="M179 40 L200 47 L179 54 Z" fill={C.lava} />
+  return <Svg width={ancho} height={alto} viewBox={entero ? '-30 28 420 222' : '0 0 360 250'} preserveAspectRatio="xMidYMax slice" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Defs><LinearGradient id="alba" gradientUnits="userSpaceOnUse" x1="0" y1={entero ? 28 : 0} x2="0" y2="250"><Stop offset="0" stopColor={C.noche} /><Stop offset="0.45" stopColor={C.alba} /><Stop offset="0.8" stopColor={C.horizonte} /></LinearGradient><ClipPath id="cono"><Path d={CONO} /></ClipPath></Defs>
+    <Rect x={-60} y={0} width={480} height={250} fill="url(#alba)" />
+    <Circle cx={300} cy={128} r={19} fill="#FFE7B0" />
+    <Path d="M-60 176 L-6 140 L22 148 L62 118 L96 146 L150 150 L262 148 L318 122 L352 140 L420 128 V250 H-60 Z" fill="#7FA39C" />
+    <Path d="M-60 200 Q-20 168 20 172 T96 178 T250 176 T330 160 T460 184 V250 H-60 Z" fill="#3F726F" />
+    <Path d={CONO} fill={color} />
+    <G clipPath="url(#cono)"><Path d="M178 58 Q186 110 172 150 Q160 200 190 250 H-20 V58 Z" fill="#06222A" opacity={0.34} /><Path d="M140 58 H222 L221 97 L207 88 L198 104 L186 90 L175 110 L163 92 L140 99 Z" fill={C.nube} /><Path d="M140 58 H178 L181 98 L175 110 L163 92 L140 99 Z" fill="#B9CCD0" /></G>
+    <Path d={`M${P0} C${P1} ${P2} ${P3}`} stroke={C.nube} strokeWidth={2.6} strokeDasharray="0.5 8" strokeLinecap="round" fill="none" />
+    <Path d={hecho} stroke={C.maiz} strokeWidth={4.5} strokeLinecap="round" fill="none" />
+    <Path d="M178 66 V40" stroke={C.nube} strokeWidth={2.4} strokeLinecap="round" /><Path d="M179 40 L200 47 L179 54 Z" fill={C.lava} />
     <Path d="M-60 214 Q40 196 130 214 T360 208 T460 220 V250 H-60 Z" fill={C.pino} />
-    {[[14, 214], [36, 220], [262, 216], [286, 212], [322, 218], [346, 213]].map(([a, b]) => <Path key={a} d={`M${a - 9} ${b} L${a} ${b - 26} L${a + 9} ${b} Z`} fill="#163D2F" />)}
+    {[[14, 214], [36, 220], [262, 216], [286, 212], [322, 218], [346, 213]].map(([a, b]) => <Path key={a} d={`M${a - 9} ${b} L${a} ${b - 26} L${a + 9} ${b} Z`} fill="#071F1D" />)}
     <Canche x={x} y={y + 1} k={0.92} />
   </Svg>;
 }

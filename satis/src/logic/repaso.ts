@@ -75,10 +75,10 @@ export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas
     nuevas.forEach((i, k) => { const p = peso(i); if (p > mejor) { mejor = p; b = k; } });
     const [i] = nuevas.splice(b, 1); elegidas.push(i); sumar(i);
   }
-  // Si ya no hay nuevas, siguen los repasos pendientes y después lo que vence más pronto.
+  // Si ya no hay nuevas, siguen los repasos pendientes, luego las de cálculo (salen con otros números, así que no se repiten) y al final lo que vence más pronto (ronda 22).
   if (elegidas.length < cuantas) {
     const ya = new Set(elegidas.map((i) => i.id));
-    const resto = [...toca.filter((i) => !ya.has(i.id)), ...ITEMS.filter((i) => mats.includes(i.m) && m[i.id] && m[i.id].v > hoy && !ya.has(i.id)).sort((a, b) => m[a.id].v - m[b.id].v)];
+    const resto = [...toca.filter((i) => !ya.has(i.id)), ...ITEMS.filter((i) => mats.includes(i.m) && m[i.id] && m[i.id].v > hoy && !ya.has(i.id)).sort((a, b) => +!!b.calc - +!!a.calc || m[a.id].v - m[b.id].v)];
     elegidas.push(...resto.slice(0, cuantas - elegidas.length));
   }
   return mezclar(elegidas, r).sort((a, b) => a.d - b.d || (vio ? 0 : +!!b.facil - +!!a.facil)).map((i) => i.id);

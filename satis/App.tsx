@@ -15,7 +15,7 @@ import { anotarCorte, tocaCorte } from './src/logic/cortes.ts';
 import { MAX_CARPAS, marcarDia, numDia, verRacha } from './src/logic/dias.ts';
 import { altura, armar, existe, responder } from './src/logic/repaso.ts';
 import { metasDe } from './src/logic/metas.ts';
-import { cuantasCaben, nuevoLargo, nuevoRitmo } from './src/logic/ritmo.ts';
+import { cuantasCaben, EXTRA_SEG, nuevoLargo, nuevoRitmo } from './src/logic/ritmo.ts';
 import { Bienvenida } from './src/screens/Bienvenida.tsx';
 import { Inicio, type Ir } from './src/screens/Inicio.tsx';
 import { Rafaga, Reto, Simulacro } from './src/screens/Juegos.tsx';
@@ -28,7 +28,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 type Fin = { curso: NonNullable<EnCurso> & { rescatadas: string[] }; gano: boolean };
 
 export default function App() {
-  const [letras, error] = useFonts({ Bri: require('@expo-google-fonts/bricolage-grotesque/400Regular/BricolageGrotesque_400Regular.ttf'), BriM: require('@expo-google-fonts/bricolage-grotesque/700Bold/BricolageGrotesque_700Bold.ttf'), BriG: require('@expo-google-fonts/bricolage-grotesque/800ExtraBold/BricolageGrotesque_800ExtraBold.ttf') });
+  const [letras, error] = useFonts({ Bar: require('@expo-google-fonts/barlow/400Regular/Barlow_400Regular.ttf'), BarM: require('@expo-google-fonts/barlow/600SemiBold/Barlow_600SemiBold.ttf'), BarG: require('@expo-google-fonts/barlow-condensed/700Bold/BarlowCondensed_700Bold.ttf') });
   const { datos, cambiar } = useDatos(), [donde, setDonde] = useState<Ir | 'inicio' | 'fin'>('inicio'), [dia, setDia] = useState(() => numDia(new Date())), [fin, setFin] = useState<Fin | null>(null);
   const falladas = useRef<string[]>([]), listo = (letras || !!error) && !!datos;
   useEffect(() => { if (listo) { SplashScreen.hideAsync().catch(() => {}); if (datos!.racha.hechos >= 1) void prepararAnuncios(); } }, [listo]);
@@ -39,7 +39,7 @@ export default function App() {
   useEffect(() => { if (datos && HAY_AVISOS) void programarAvisos(datos.avisos, verRacha(datos.racha, dia).viva, hoyHecho); }, [datos?.avisos, datos?.racha, dia]);
   // Al completar las tres de hoy se gana una carpa, una sola vez por día.
   useEffect(() => { if (!datos) return; const m = metasDe(datos, dia); if (m.n === 3 && !m.cobrada) cambiar((d) => ({ metas: { dia, rafaga: true, carpa: true }, racha: { ...d.racha, carpas: Math.min(MAX_CARPAS, d.racha.carpas + 1) } })); }, [datos?.metas, datos?.reto, datos?.racha, dia]);
-  if (!listo || !datos) return <View style={{ flex: 1, backgroundColor: C.cielo }} />;
+  if (!listo || !datos) return <View style={{ flex: 1, backgroundColor: C.noche }} />;
   const idioma = datos.idioma || idiomaDelTelefono(); ponerIdioma(idioma);
 
   const inicio = () => { setDia(numDia(new Date())); setDonde('inicio'); };
@@ -49,7 +49,7 @@ export default function App() {
     const hoy = numDia(new Date()), c = datos.curso; setDia(hoy); void (datos.racha.hechos >= 1 && prepararAnuncios());
     if (!extra && c && c.dia === hoy && c.ids.every(existe) && c.fallas.every(existe) && (c.i < c.ids.length || c.fallas.length)) { falladas.current = [...c.fallas]; setDonde('subida'); return; }
     const semilla = Date.now() % 1e6; falladas.current = [];
-    cambiar((d) => ({ curso: { dia: hoy, ids: armar(d.mem, mats, hoy, conSemilla(semilla), cuantasCaben(d.ritmo, d.largo)), i: 0, fallas: [], bien: 0, semilla, extra, seg: 0, antes: Object.fromEntries(mats.map((m) => [m, altura(d.mem, m)])) } })); setDonde('subida');
+    cambiar((d) => ({ curso: { dia: hoy, ids: armar(d.mem, mats, hoy, conSemilla(semilla), cuantasCaben(d.ritmo, extra ? EXTRA_SEG : d.largo)), i: 0, fallas: [], bien: 0, semilla, extra, seg: 0, antes: Object.fromEntries(mats.map((m) => [m, altura(d.mem, m)])) } })); setDonde('subida');
   };
   const ir = async (x: Ir) => { if (x === 'subida') abrirSubida(false); else if (x === 'extra') { if (hayAnuncioDePremio() && !(await mostrarPremio())) return; abrirSubida(true); } else setDonde(x); };
   const terminar = (c: NonNullable<EnCurso>) => {
@@ -62,7 +62,7 @@ export default function App() {
   const contesta = (id: string, bien: boolean) => { cambiar((d) => ({ mem: responder(d.mem, id, bien, dia) })); };
   const avisos = async (v: boolean) => { cambiar({ avisos: v && await pedirAvisos(), preguntoAvisos: true }); };
   const p = { datos, salir: inicio };
-  return <SafeAreaProvider initialMetrics={initialWindowMetrics}><StatusBar style="dark" />
+  return <SafeAreaProvider initialMetrics={initialWindowMetrics}><StatusBar style={!datos.mats.length || donde === 'inicio' || donde === 'fin' ? 'light' : 'dark'} />
     {!datos.mats.length ? <Bienvenida empezar={(carrera, mats) => { cambiar({ carrera, mats }); abrirSubida(false, mats); }} />
       : donde === 'subida' && datos.curso ? <Subida curso={datos.curso} guardar={(curso) => cambiar({ curso })} responde={(id, bien) => { if (!bien) falladas.current = [...falladas.current, id]; else if (datos.mem[id]?.e) cambiar((d) => ({ curso: d.curso && { ...d.curso, ganadas: [...(d.curso.ganadas ?? []), id] } })); contesta(id, bien); }} salir={inicio} terminar={terminar} />
       : donde === 'fin' && fin ? <Resumen curso={fin.curso} datos={datos} gano={fin.gano} racha={datos.racha.racha} manana={Math.min(manana, cuantasCaben(datos.ritmo, datos.largo))} aviso={HAY_AVISOS && !datos.avisos && !datos.preguntoAvisos ? () => { void avisos(true); } : null} listo={() => { void cortar(); }} otra={() => { void cortar().then(() => ir('extra')); }} reto={metasDe(datos, dia).reto ? null : () => { void cortar('reto'); }}

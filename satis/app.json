@@ -17,7 +17,7 @@
       "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon-adaptable.png",
-        "backgroundColor": "#CFE8F3"
+        "backgroundColor": "#0D3B45"
       },
       "blockedPermissions": [
         "android.permission.INTERNET",
@@ -73,7 +73,7 @@
         {
           "image": "./assets/splash.png",
           "imageWidth": 220,
-          "backgroundColor": "#CFE8F3"
+          "backgroundColor": "#0D3B45"
         }
       ]
     ]
