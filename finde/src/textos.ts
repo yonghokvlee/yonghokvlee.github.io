@@ -1,7 +1,7 @@
 import type { Idioma } from './logica';
 const es = {
   lema: '¿A dónde llevamos a los peques?', hoy: 'Hoy', manana: 'Mañana', guardados: 'Guardados', tres: '3 planes para hoy con tu peque', tresDia: '3 planes para el', pocos: 'Lo que hay para hoy', pocosDia: 'Lo que hay para el',
-  mas: 'Más planes ese día', mejor: 'Mejor día', sinGratisHay: 'No encontramos nada gratis para ese día. Estos planes cuestan:', sinGratis: 'Ver también los que cuestan', llueve: 'Lluvia', personalizar: 'Tu peque, tu zona y su siesta', tuPeque: 'Tu peque', listo: 'Listo', edadPeque: '¿Qué edad tiene tu peque?', zona: '¿Dónde viven?', siesta: '¿A qué hora duerme la siesta?', noSiesta: 'No duerme siesta', cualquiera: 'Cualquiera', privado: 'Esto se queda en tu teléfono y no se comparte con los anunciantes. No pedimos tu ubicación.', aniosUno: 'año', bebe: 'Bebé', sinZona: 'Prefiero no decir',
+  mas: 'Más planes ese día', mejor: 'Mejor día', sinGratisHay: 'No encontramos nada gratis para ese día. Estos planes cuestan:', sinGratis: 'Ver también los que cuestan', llueve: 'Lluvia', personalizar: 'Tu peque, tu zona y su siesta', tuPeque: 'Tu peque', listo: 'Listo', edadPeque: '¿Qué edad tiene tu peque?', zona: '¿En qué zona viven?', siesta: '¿A qué hora duerme la siesta?', noSiesta: 'No duerme siesta', cualquiera: 'Cualquiera', privado: 'Esto se queda en tu teléfono y no se comparte con los anunciantes. No pedimos tu ubicación.', aniosUno: 'año', bebe: 'Bebé', sinZona: 'Prefiero no decir',
   r: { tuZona: 'En tu zona', cerca: 'Cerca', techo: 'Bajo techo', siesta: 'siesta', ultimo: 'Último día', soloHoy: 'Solo ese día', peques: 'Para niños' }, viejaFuente: 'Dato de', nada: 'Ese día no encontramos planes confirmados.',
   gratis: 'Gratis', edad: 'Edad', todas: 'Todas', anios: 'años', consultar: 'Preguntá el precio', edadNo: 'Edad no publicada',
   sinHora: 'Preguntá la hora', hasta: 'hasta el', fuente: 'Fuente', original: 'Ver original', mapa: 'Cómo llegar', calendario: 'Al calendario',
@@ -14,7 +14,7 @@ const es = {
 export type Textos = typeof es;
 const en: Textos = {
   lema: 'Where do we take the kids?', hoy: 'Today', manana: 'Tomorrow', guardados: 'Saved', tres: '3 things to do today with your kid', tresDia: '3 plans for', pocos: 'What is on today', pocosDia: 'What is on',
-  mas: 'More plans that day', mejor: 'Better day', sinGratisHay: 'We found nothing free that day. These plans cost money:', sinGratis: 'Include paid plans', llueve: 'Rain', personalizar: 'Your kid, your area, nap time', tuPeque: 'Your kid', listo: 'Done', edadPeque: 'How old is your kid?', zona: 'Where do you live?', siesta: 'When is nap time?', noSiesta: 'No nap', cualquiera: 'Any', privado: 'This stays on your phone and is not shared with advertisers. We do not ask for your location.', aniosUno: 'yr', bebe: 'Baby', sinZona: 'Rather not say',
+  mas: 'More plans that day', mejor: 'Better day', sinGratisHay: 'We found nothing free that day. These plans cost money:', sinGratis: 'Include paid plans', llueve: 'Rain', personalizar: 'Your kid, your area, nap time', tuPeque: 'Your kid', listo: 'Done', edadPeque: 'How old is your kid?', zona: 'Which zone do you live in?', siesta: 'When is nap time?', noSiesta: 'No nap', cualquiera: 'Any', privado: 'This stays on your phone and is not shared with advertisers. We do not ask for your location.', aniosUno: 'yr', bebe: 'Baby', sinZona: 'Rather not say',
   r: { tuZona: 'In your area', cerca: 'Nearby', techo: 'Indoors', siesta: 'nap', ultimo: 'Last day', soloHoy: 'That day only', peques: 'For kids' }, viejaFuente: 'Info from', nada: 'We found no confirmed plans for that day.',
   gratis: 'Free', edad: 'Age', todas: 'All', anios: 'yrs', consultar: 'Ask the price', edadNo: 'Age not published',
   sinHora: 'Ask the time', hasta: 'until', fuente: 'Source', original: 'See original', mapa: 'Directions', calendario: 'Add to calendar',
@@ -26,7 +26,7 @@ const en: Textos = {
 };
 const ko: Textos = {
   lema: '아이랑 어디 갈까?', hoy: '오늘', manana: '내일', guardados: '저장', tres: '오늘 아이와 갈 곳 3개', tresDia: '갈 곳 3개,', pocos: '오늘 갈 수 있는 곳', pocosDia: '갈 수 있는 곳,',
-  mas: '그날의 다른 곳', mejor: '더 좋은 날', sinGratisHay: '그날은 무료인 곳이 없어요. 돈이 드는 곳이에요:', sinGratis: '유료도 보기', llueve: '비', personalizar: '아이 나이, 동네, 낮잠 시간', tuPeque: '우리 아이', listo: '완료', edadPeque: '아이가 몇 살인가요?', zona: '어디에 사세요?', siesta: '낮잠은 언제 자나요?', noSiesta: '안 자요', cualquiera: '상관없음', privado: '이 정보는 휴대폰에만 남고 광고주에게 주지 않아요. 위치 권한도 묻지 않아요.', aniosUno: '세', bebe: '아기', sinZona: '말하지 않을래요',
+  mas: '그날의 다른 곳', mejor: '더 좋은 날', sinGratisHay: '그날은 무료인 곳이 없어요. 돈이 드는 곳이에요:', sinGratis: '유료도 보기', llueve: '비', personalizar: '아이 나이, 동네, 낮잠 시간', tuPeque: '우리 아이', listo: '완료', edadPeque: '아이가 몇 살인가요?', zona: '어느 구역에 사세요?', siesta: '낮잠은 언제 자나요?', noSiesta: '안 자요', cualquiera: '상관없음', privado: '이 정보는 휴대폰에만 남고 광고주에게 주지 않아요. 위치 권한도 묻지 않아요.', aniosUno: '세', bebe: '아기', sinZona: '말하지 않을래요',
   r: { tuZona: '우리 동네', cerca: '가까움', techo: '실내', siesta: '낮잠', ultimo: '마지막 날', soloHoy: '그날만', peques: '어린이용' }, viejaFuente: '정보 기준', nada: '그날은 확인된 곳이 없어요.',
   gratis: '무료', edad: '나이', todas: '전체', anios: '세', consultar: '가격은 문의', edadNo: '나이 미공개',
   sinHora: '시간 문의', hasta: '마지막 날', fuente: '출처', original: '원래 글 보기', mapa: '길 찾기', calendario: '캘린더에 추가',

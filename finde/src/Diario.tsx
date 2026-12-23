@@ -41,11 +41,11 @@ export function Inicio3({ prefs, cambiar, t }: { prefs: Prefs; cambiar: (p: Part
   const sigue = (p: Partial<Prefs>) => cambiar({ ...p, paso: paso === 1 && (prefs.edad ?? 9) > 5 ? 3 : paso + 1 });
   return <View style={s.inicio} testID="inicio3">
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 12 }}><T role="heading" style={[s.h, { flex: 1, fontSize: 16 }]}>{[t.edadPeque, t.zona, t.siesta][paso]}</T><Boton testID="omitir" texto={t.omitir} onPress={() => cambiar({ paso: 3 })} /></View>
-    <ScrollView key={paso} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: 14, paddingTop: 6 }}>
-      {paso === 0 ? EDADES.map((n) => <Ficha key={n} testID={`p-edad-${n}`} texto={n ? String(n) : t.bebe} activa={false} onPress={() => sigue({ edad: n })} />)
-        : paso === 1 ? Object.keys(ZONAS).map((z) => <Ficha key={z} testID={`p-zona-${z}`} texto={z.replace('Zona ', 'Z')} activa={false} onPress={() => sigue({ zona: z })} />)
+    {paso === 1 ? <View style={s.zonas}>{Object.keys(ZONAS).map((z) => <Ficha key={z} ancho={44} testID={`p-zona-${z}`} texto={z.replace('Zona ', '').replace('Carretera a', 'Carr.').replace(' Sacatepéquez', '').replace(' Petapa', '')} activa={false} onPress={() => sigue({ zona: z })} />)}</View>
+      : <ScrollView key={paso} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: 14, paddingTop: 6 }}>
+        {paso === 0 ? EDADES.map((n) => <Ficha key={n} testID={`p-edad-${n}`} texto={n ? String(n) : t.bebe} activa={false} onPress={() => sigue({ edad: n })} />)
           : <><Ficha testID="p-siesta-no" texto={t.noSiesta} activa={false} onPress={() => sigue({ siesta: null })} />{SIESTAS.map((x) => <Ficha key={x} testID={`p-siesta-${x}`} texto={textoSiesta(x)} activa={false} onPress={() => sigue({ siesta: x })} />)}</>}
-    </ScrollView>
+      </ScrollView>}
   </View>;
 }
 const s = StyleSheet.create({
@@ -54,5 +54,6 @@ const s = StyleSheet.create({
   sobre: { fontSize: 14, lineHeight: 20, color: C.gris },
   h: { fontFamily: F.fuerte, fontSize: 20, lineHeight: 26, letterSpacing: -0.3 },
   opcion: { borderTopWidth: 1, borderTopColor: C.linea, paddingVertical: 3 },
+  zonas: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 12, paddingTop: 4 },
   inicio: { backgroundColor: C.blanco, borderRadius: 4, paddingVertical: 6, marginBottom: 8 },
 });
