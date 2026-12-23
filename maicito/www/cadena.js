@@ -37,27 +37,36 @@ const saca = (l, rnd, n, no = []) => { const q = l.filter(f => !no.includes(f)),
 /** Las que nadie alcanza: a esas hay que cantarlas. Es lo que aprende a ver quien juega bien. */
 export const solas = c => { const t = new Set(c.flatMap((f, k) => tiros(f, k))); return [...Array(N).keys()].filter(k => !t.has(k)); };
 export function inicial(rnd) { // pocas flechas que apunten hacia afuera: esas no sirven de nada
-  const c = [...saca(UNA, rnd, 9), ...saca(DOS, rnd, 5), "sol", "campana"]; let m = null, mb = 99;
-  for (let q = 0; q < 150; q++) { for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } const b = c.filter((f, k) => !tiros(f, k).length).length * 2 + solas(c).length; if (b < mb) { mb = b; m = [...c]; } if (b <= 2) break; } return m;
+  const c = [...saca(UNA, rnd, 9), ...saca(DOS, rnd, 5), ...saca(BUENAS, rnd, 2)]; let m = null, mb = 99;
+  for (let q = 0; q < 40; q++) { for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } const b = c.filter((f, k) => !tiros(f, k).length).length * 2 + solas(c).length; if (b < mb) { mb = b; m = [...c]; } if (b <= 3) break; } return m;
 }
-export const premio = (car, rnd) => [...saca(BUENAS, rnd, 2, car), ...saca(DOS, rnd, 1, car)].sort(() => rnd() - .5);
-/** Cada rival trae una regla nueva. min: cantos que necesita quien juega perfecto; sobra: cuántos se dan de más. trampa: qué tan seguido la cadena más larga no es la buena, para que valga la pena pensar. */
+/** Cada rival trae una regla nueva. c: cantos que da. de, a: qué tan seguido ganaría alguien que toca sin pensar. malas: con cuántas de las primeras figuras ya no se puede ganar. */
 export const RIVALES = [
-  { id: "dama", min: 2, sobra: 2 }, { id: "gallo", min: 2, sobra: 1 }, { id: "soldado", dura: 3, min: 3, sobra: 1, trampa: .5 }, { id: "rana", come: true, min: 2, sobra: 1, trampa: .5 },
-  { id: "musico", gira: true, min: 3, sobra: 0, trampa: .5 }, { id: "muerte", pi: 3, min: 3, sobra: 0, trampa: .6 }, { id: "catrin", cuantas: 2, min: 3, sobra: 0, trampa: .6 }, { id: "diablito", tapa: 6, min: 3, sobra: 0, trampa: .6 },
+  { id: "dama", c: 3, de: .4, a: 1, malas: 0 }, { id: "gallo", c: 3, de: .3, a: .5, malas: 1 }, { id: "soldado", dura: 3, c: 3, de: .2, a: .42, malas: 1 }, { id: "rana", come: true, c: 3, de: .18, a: .38, malas: 1 },
+  { id: "musico", gira: true, c: 3, de: .18, a: .36, malas: 1 }, { id: "muerte", pi: 3, c: 3, de: .12, a: .3, malas: 1 }, { id: "catrin", cuantas: 2, c: 4, de: .1, a: .3, malas: 1 }, { id: "diablito", tapa: 6, c: 3, de: .12, a: .3, malas: 1 },
 ];
 /** Después del octavo vuelven con su regla y la de otro. */
-export function rival(i, rnd) { if (i < RIVALES.length) return RIVALES[i]; const a = RIVALES[2 + (i - 2) % 6], l = RIVALES.slice(2).filter(x => x !== a), b = l[Math.floor(rnd() * l.length)]; return { ...b, ...a, min: 3, sobra: 0, trampa: .7, con: b.id }; }
+export function rival(i, rnd) { if (i < RIVALES.length) return RIVALES[i]; const a = RIVALES[2 + (i - 2) % 6], l = RIVALES.slice(2).filter(x => x !== a), b = l[Math.floor(rnd() * l.length)]; return { ...b, ...a, c: Math.max(a.c, b.c), de: .05, a: .22, malas: 2, con: b.id }; }
 export const PRIMERO = "pino garza violoncello soldado sol maceta cazo botella gallo pescado venado sirena campana catrin chalupa palma".split(" "); // en el primer cartón, el sol pone 12 maíces y la campana lo termina
-export function ronda(car, i, rnd, primera = false) {
-  const R = rival(i, rnd), base = () => ({ car, ya: Array(N).fill(false), du: Array(N).fill(0), pi: Array(N).fill(false), tapa: Array(N).fill(false), giro: 0, come: !!R.come, gira: !!R.gira, cuantas: R.cuantas || 3, mazo: [], mano: [], c: 9, R });
-  if (primera) { const E = base(), p = f => car.indexOf(f); E.mano = ["pescado", "sol", "chalupa"].map(p); E.mazo = ["campana", "palma", "catrin", "pino"].map(p); E.c = 4; return E; }
-  const trampa = rnd() < (R.trampa || 0); let mejor = null, nota = 99; for (let q = 0; q < 200 && !(q > 90 && mejor); q++) { // pasadas 90 vueltas, el rival perdona sus mañas: siempre tiene que haber una ronda que se pueda ganar
-    const E = base(), tope = q > 90 ? 8 : q > 80 ? 7 : q > 60 ? 6 : 5, mezcla = () => { const o = [...Array(N).keys()]; for (let a = N - 1; a > 0; a--) { const b = Math.floor(rnd() * (a + 1)); [o[a], o[b]] = [o[b], o[a]]; } return o; }, orden = mezcla(); if (q > 90) E.come = E.gira = false;
-    const suave = q > 60, extra = suave ? 0 : Math.floor(q / 15); if (!suave) orden.slice(0, R.pi || 0).forEach(k => { E.pi[k] = true; }); orden.slice(4, 4 + (suave ? 0 : R.dura || 0) + (R.dura || q > 30 ? extra : 0)).forEach(k => { E.du[k] = 1; }); orden.slice(10, 10 + (R.tapa || 0)).forEach(k => { E.tapa[k] = true; });
-    E.mazo = mezcla(); repone(E); const s = solucion(E, tope); if (!s) continue;
-    E.sol = s; E.c = s.length + R.sobra; const n = Math.abs(s.length - R.min) * 2 + (facil(E) === trampa ? 1 : 0); if (!n) return E; if (n < nota) { nota = n; mejor = E; }
+/** Qué tan seguido se gana tocando sin pensar, desde aquí. */
+export function suerte(E) { if (!E.c) return 0; let t = 0; for (const k of E.mano) { const r = canta(E, k); t += r.llena ? 1 : suerte(r.E); } return t / E.mano.length; }
+/** Arma una ronda que se puede ganar y donde la primera figura ya importa. La misma semilla da la misma ronda: al repetirla sirve lo aprendido. */
+export function ronda(i, rnd, primera = false) {
+  const R = rival(i, rnd), base = car => ({ car, ya: Array(N).fill(false), du: Array(N).fill(0), pi: Array(N).fill(false), tapa: Array(N).fill(false), giro: 0, come: !!R.come, gira: !!R.gira, cuantas: R.cuantas || 3, mazo: [], mano: [], c: R.c, R });
+  if (primera) { const E = base([...PRIMERO]), p = f => PRIMERO.indexOf(f); E.mano = ["pescado", "sol", "chalupa"].map(p); E.mazo = ["campana", "palma", "catrin", "pino"].map(p); E.sol = solucion(E); return E; }
+  let mejor = null, nota = 99;
+  for (let q = 0; q < 400 && !(q > 160 && mejor); q++) { // si a las 160 vueltas no hay ninguna, el rival perdona sus mañas: siempre tiene que haber una que se pueda ganar
+    const E = base(inicial(rnd)), mezcla = () => { const o = [...Array(N).keys()]; for (let a = N - 1; a > 0; a--) { const b = Math.floor(rnd() * (a + 1)); [o[a], o[b]] = [o[b], o[a]]; } return o; }, orden = mezcla(), todo = q <= 160;
+    if (todo) { orden.slice(0, R.pi || 0).forEach(k => { E.pi[k] = true; }); orden.slice(4, 4 + (R.dura || 0)).forEach(k => { E.du[k] = 1; }); orden.slice(10, 10 + (R.tapa || 0)).forEach(k => { E.tapa[k] = true; }); } else { E.come = E.gira = false; E.c++; }
+    E.mazo = mezcla(); repone(E); const una = E.mano.map(k => canta(E, k)), ps = una.map(r => r.llena ? 1 : suerte(r.E)), p = ps.reduce((a, b) => a + b, 0) / ps.length; if (!p) continue;
+    E.sol = solucion(E); let e = E, fin; for (const k of E.sol) { fin = canta(e, k); e = fin.E; }
+    const n = Math.max(0, R.de - p, p - R.a) * 12 + Math.max(0, R.malas - ps.filter(x => !x).length) + (E.sol.length < 2 ? 2 : 0) + (fin.golpes < 7 ? 1 : 0) + (Math.max(...una.map(r => r.golpes)) > 11 ? 1 : 0) + (i > 1 && facil(E) ? 1 : 0);
+    if (n < nota) { nota = n; mejor = E; } if (!n) break;
   } return mejor;
 }
+/** Las ayudas que se ganan. siembra pone un maíz donde uno quiera; cambia trae otras figuras para cantar. */
+export const AYUDAS = ["atras", "siembra", "cambia"];
+export function siembra(E0, k) { const E = copia(E0); E.ya[k] = true; E.du[k] = 0; const llena = !libres(E).length; if (!llena) repone(E); return { E, llena }; }
+export function cambia(E0) { const E = copia(E0), van = E.mano; E.mano = []; repone(E); if (E.mano.length < E.cuantas || libres(E).length <= van.length) for (const k of van) if (E.mano.length < E.cuantas && !E.mano.includes(k)) E.mano.push(k); E.mazo.push(...van); return E; }
 /** ¿Alcanza con escoger siempre la cadena más larga? */
 export function facil(E0) { let E = E0; while (E.c > 0) { let m = null; for (const k of E.mano) { const r = canta(E, k); if (!m || r.nuevas > m.nuevas) m = r; } if (m.llena) return true; E = m.E; } return false; }
