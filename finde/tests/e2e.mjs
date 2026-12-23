@@ -44,6 +44,11 @@ const casos = {
     assert.equal(await p.getByTestId('dia-2026-12-28').getAttribute('aria-pressed'), 'true'); const noche = await ids(); assert.equal(noche.length, 3); assert.equal(await p.getByTestId('manana').count(), 0);
     await p.waitForTimeout(300); await p.clock.setFixedTime(new Date('2026-12-28T08:00:00-06:00')); await p.reload(); await p.getByTestId('listo').waitFor(); assert.deepEqual(await ids(), noche);
   },
+  async 'de noche se puede marcar a dónde fueron hoy'() {
+    const { p } = await abrir({ fecha: '2026-12-27T09:00:00-06:00', prefs: { idioma: 'es', edad: 4, zona: 'Zona 10', paso: 3 }, escala: 2 }), [id] = await picks(p); await p.waitForTimeout(300);
+    await p.getByTestId('ver-casa').click(); assert.equal(await p.getByTestId('fueron-hoy').count(), 0); await p.clock.setFixedTime(new Date('2026-12-27T20:00:00-06:00')); await p.reload(); await p.getByTestId('listo').waitFor();
+    await p.getByTestId('ver-casa').click(); await p.getByTestId('fueron-hoy').scrollIntoViewIfNeeded(); await p.screenshot({ path: 'pruebas/fueron.png' }); await p.getByTestId(`fueron-${id}`).click(); assert.equal(await papeles(p), 1); assert.equal(await p.getByTestId(`fueron-${id}`).count(), 0);
+  },
   async 'día flojo ofrece otro día'() { const { p } = await abrir({ fecha: '2026-12-25T10:00:00-06:00', remoto: { ...agenda, eventos: agenda.eventos.filter((e) => !e.id.startsWith('iv-') && !['irtra-petapa', 'naciones-unidas', 'erick-barrondo', 'paz-pescadito', 'campos-roosevelt'].includes(e.id)) } }); await p.getByTestId('otro-dia').waitFor(); await p.screenshot({ path: 'pruebas/navidad.png' }); await p.getByTestId('otro-dia').click(); assert.equal((await picks(p)).length, 3); },
   async 'sin nada gratis lo dice y muestra lo que cuesta'() { const { p } = await abrir({ remoto: { ...agenda, eventos: agenda.eventos.map((e) => (e.precio === 0 ? { ...e, precio: 5 } : e)) } }); await p.getByText('Q5').first().waitFor(); await p.getByTestId('omitir').click(); await p.getByTestId('gratis').click(); assert.equal(await p.getByTestId('pagados').count(), 1); assert.ok((await picks(p)).length); },
   async 'la agenda nueva llega sin actualizar la app'() {

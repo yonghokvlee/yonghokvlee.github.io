@@ -10,7 +10,7 @@ import { Boton, Ficha, T } from './src/base';
 import { useAgenda, usePrefs } from './src/datos';
 import { Inicio3, Reto, Trivia } from './src/Diario';
 import { elegir, evaluar, MEMORIA, otroDia, semana, sorpresaDe, type Contexto, type Plan } from './src/elegir';
-import { anunciosDe, hoyGuate, periodoEn, proxima, sumar } from './src/logica';
+import { anunciosDe, hoyGuate, periodoEn, proxima, sumar, type Evento } from './src/logica';
 import { Espacio } from './src/Patrocinio';
 import { Semana } from './src/Semana';
 import { Sorteo } from './src/Sorteo';
@@ -63,9 +63,12 @@ function Inicio() {
   const i = prefs.idioma, t = TEXTOS[i], fondo = fondoDe(fecha);
   const hecho = prefs.hechos.includes(hoy) ? prefs.hechos : [...prefs.hechos, hoy];
   const ir = (v: Vista) => { setVista(v); setAbierto(''); setNueva(false); };
+  const fueron = (e: Evento) => cambiar({ sellos: [...prefs.sellos, e.id], hechos: hecho, tejido: [...prefs.tejido, `${e.id}|${dibujoDe(e)}`] });
+  // De noche los planes de hoy ya no están en pantalla, y es cuando la familia cuenta a dónde fue.
+  const deHoy = noche ? agenda.eventos.filter((e) => prefs.vistos[hoy]?.includes(e.id) && !prefs.sellos.includes(e.id)).slice(0, 3) : [];
   const tarjeta = (plan: Plan, f: string, numero?: number) => {
     const id = plan.evento.id, si = prefs.guardados.includes(id);
-    return <Tarjeta key={id} justo={prefs.paso < 3} plan={plan} numero={numero} fecha={f} hoy={hoy} i={i} t={t} guardado={si} alGuardar={() => cambiar({ guardados: si ? prefs.guardados.filter((x) => x !== id) : [...prefs.guardados, id] })} fuimos={prefs.sellos.includes(id)} alVer={() => { ir('casa'); setNueva(true); }} alIr={() => cambiar(prefs.sellos.includes(id) ? { sellos: prefs.sellos.filter((x) => x !== id), tejido: prefs.tejido.filter((x) => !x.startsWith(`${id}|`)) } : { sellos: [...prefs.sellos, id], hechos: hecho, tejido: [...prefs.tejido, `${id}|${dibujoDe(plan.evento)}`] })} />;
+    return <Tarjeta key={id} justo={prefs.paso < 3} plan={plan} numero={numero} fecha={f} hoy={hoy} i={i} t={t} guardado={si} alGuardar={() => cambiar({ guardados: si ? prefs.guardados.filter((x) => x !== id) : [...prefs.guardados, id] })} fuimos={prefs.sellos.includes(id)} alVer={() => { ir('casa'); setNueva(true); }} alIr={() => (prefs.sellos.includes(id) ? cambiar({ sellos: prefs.sellos.filter((x) => x !== id), tejido: prefs.tejido.filter((x) => !x.startsWith(`${id}|`)) }) : fueron(plan.evento))} />;
   };
   const juego = <Reto fondo={fondo} hoy={hoy} edad={prefs.edad} hechos={prefs.hechos} tejido={prefs.tejido} alHacer={() => cambiar({ hechos: hecho })} alElegir={(d) => { setNueva(true); cambiar({ tejido: [...prefs.tejido, `${hoy}|${d}`] }); }} i={i} t={t} />;
   const perfil = [prefs.edad !== null && textoEdad(prefs.edad, t), prefs.zona?.replace('Zona ', 'Z').replace('Carretera a', 'Carr.'), prefs.siesta && t.r.siesta].filter(Boolean).join(' · ');
@@ -95,6 +98,7 @@ function Inicio() {
       </View> : vista === 'casa' ? <View>
         {juego}
         <Tela tejido={prefs.tejido} nueva={nueva} t={t} />
+        {deHoy.length ? <View testID="fueron-hoy" style={{ marginTop: 12 }}><T style={{ fontFamily: F.medio, marginBottom: 6 }}>{t.fueronHoy}</T><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{deHoy.map((e) => <Ficha key={e.id} testID={`fueron-${e.id}`} texto={e.titulo[i]} activa={false} onPress={() => { fueron(e); setNueva(true); }} />)}</View></View> : null}
         <Trivia hoy={hoy} edad={prefs.edad} dada={prefs.trivia} aciertos={prefs.aciertos} alResponder={(op, bien) => cambiar({ trivia: { dia: hoy, op }, aciertos: prefs.aciertos + +bien })} i={i} t={t} />
       </View> : <View>
         <View testID="campo" style={[s.campo, { backgroundColor: fondo }]}>
