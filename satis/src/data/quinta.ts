@@ -1,3 +1,4 @@
+import { ejemplo } from './ejemplos.ts';
 import type { Fila, Materia } from './tipos.ts';
 /** Quinta tanda (ronda 21): preguntas más difíciles de Lenguaje, Matemática y Física para quien practica todos los días durante meses. */
 type R5 = [string, string, string, string, string];
@@ -63,7 +64,6 @@ const MAT: [number, ...Fila][] = [
   [1, 3, 'p → q es verdadera y q es falsa. ¿Qué se concluye?', 'p es falsa', 'p es verdadera', 'q es verdadera', 'Nada', 'Si p fuera verdadera, q también tendría que serlo.'],
   [1, 3, '¿Cuál es equivalente a ¬(p ∧ q)?', '¬p ∨ ¬q', '¬p ∧ ¬q', 'p ∨ q', 'p → q', 'Ley de De Morgan: el «y» se vuelve «o».'],
   [1, 2, '¿Cuántos subconjuntos tiene un conjunto de 3 elementos?', '8', '6', '3', '9', '2³ = 8, con el vacío incluido.'],
-  [2, 3, '¿Cuánto es i², si i es la unidad imaginaria?', '−1', '1', 'i', '0', 'Es la definición de i: su cuadrado es −1.'],
   [2, 3, '¿Cuánto es 8^(2/3)?', '4', '16/3', '64', '2', 'La raíz cúbica de 8 es 2, y 2² = 4.'],
   [2, 2, '¿Cuánto es (−2)³?', '−8', '8', '−6', '6', 'Tres factores negativos dan un resultado negativo.'],
   [3, 3, 'Un precio sube 10 % y luego baja 10 %. ¿Cómo queda?', 'Un poco menor que al inicio', 'Igual que al inicio', 'Un poco mayor que al inicio', 'A la mitad', 'De 100 sube a 110 y baja 11: queda en 99.'],
@@ -92,14 +92,11 @@ const FIS: [number, ...Fila][] = [
   [2, 3, 'Vas a 40 km/h de ida y regresás por el mismo camino a 60 km/h. ¿Cuál es tu rapidez media?', '48 km/h', '50 km/h', '100 km/h', '20 km/h', 'Con 120 km de ida y 120 de vuelta: 240 km en 5 h.'],
   [2, 2, 'En una gráfica de posición contra tiempo, una línea horizontal significa que el objeto…', 'está quieto', 'acelera', 'va a velocidad constante', 'regresa', 'La posición no cambia.'],
   [3, 3, 'En el punto más alto de un tiro parabólico, la velocidad es…', 'solo horizontal', 'cero', 'solo vertical', 'máxima', 'La parte vertical es cero, pero la horizontal sigue.'],
-  [3, 2, 'Sin aire, ¿qué ángulo da el mayor alcance en terreno plano?', '45°', '30°', '60°', '90°', 'Equilibra avance y tiempo en el aire.'],
-  [4, 3, 'Lanzás una piedra hacia arriba. En el punto más alto, su aceleración es…', '9.8 m/s² hacia abajo', 'cero', '9.8 m/s² hacia arriba', 'cada vez mayor', 'La velocidad es cero un instante, pero la gravedad no se apaga.'],
   [4, 3, 'Un objeto se suelta. Si cae durante el doble de tiempo, ¿qué distancia recorre?', '4 veces la distancia', '2 veces la distancia', 'La misma distancia', '8 veces la distancia', 'La distancia depende del tiempo al cuadrado.'],
   [5, 3, 'Un libro está quieto sobre una mesa. La reacción al peso del libro actúa sobre…', 'la Tierra', 'la mesa', 'el libro', 'el aire', 'La Tierra atrae al libro y el libro atrae a la Tierra.'],
   [5, 3, 'Un elevador sube frenando. Una balanza bajo tus pies marca…', 'menos que tu peso', 'más que tu peso', 'tu peso', 'cero', 'La aceleración es hacia abajo, así que el piso empuja menos.'],
   [5, 3, 'Una caja se mueve a velocidad constante mientras la empujás con 30 N. ¿Cuánto vale la fricción?', '30 N', '0 N', '15 N', 'Más de 30 N', 'Sin aceleración, las fuerzas se equilibran.'],
   [5, 2, 'En la Luna, ¿qué cambia en un astronauta?', 'Su peso, no su masa', 'Su masa, no su peso', 'Los dos', 'Ninguno', 'La masa es la misma; la gravedad es menor.'],
-  [6, 3, 'Si la velocidad de un carro se duplica, su energía cinética…', 'se multiplica por 4', 'se duplica', 'no cambia', 'se multiplica por 8', 'Depende de la velocidad al cuadrado.'],
   [6, 3, 'Cargás una mochila caminando en terreno plano. ¿Cuánto trabajo hace tu fuerza hacia arriba?', 'Cero', 'El peso por la distancia', 'La masa por la distancia', 'El doble del peso', 'La fuerza es perpendicular al movimiento.'],
   [6, 2, 'Dos personas suben la misma carga a la misma altura, una más rápido. ¿Qué es distinto?', 'La potencia', 'El trabajo', 'La masa', 'La energía potencial', 'La potencia es trabajo entre tiempo.'],
   [7, 3, '¿Por qué doblar las rodillas al caer duele menos?', 'La fuerza se reparte en más tiempo', 'Se pierde masa', 'Baja la gravedad', 'Aumenta el impulso', 'Con el mismo impulso y más tiempo, la fuerza es menor.'],
@@ -111,7 +108,7 @@ type Suelta = [Materia, number, ...Fila];
 const fila = (m: Materia) => ([t, ...f]: [number, ...Fila]): Suelta => [m, t, ...f], extra = ['preinscribió', 'remisión', 'gratificar', 'aridez', 'interrupción', 'saturación', 'latitud', 'desembarcar'];
 export const QUINTA: Suelta[] = [
   ...LECTURAS.flatMap(([l, ps]) => ps.map(([d, q, ok, a, b, c, x]): Suelta => ['len', 5, d, q, ok, a, b, c, x, l])),
-  ...SIGNIFICA.map(([p, ok, a, b, c]): Suelta => ['len', 3, 3, `¿Qué significa «${p}»?`, ok, a, b, c, `«${p[0].toUpperCase()}${p.slice(1)}» quiere decir ${ok}.`]),
+  ...SIGNIFICA.map(([p, ok, a, b, c]): Suelta => ['len', 3, 3, `¿Qué significa «${p}»?`, ok, a, b, c, ejemplo(p)]),
   ...PARONIMOS.map(([q, ok, a, b, x], i): Suelta => ['len', 3, 3, q, ok, a, b, extra[i], x]),
   ...ANALOGIAS.map(([q, ok, a, b, x], i): Suelta => ['len', 5, 2, q, ok, a, b, ['colmena', 'pizarrón', 'cansancio', 'público', 'longitud', 'canto', 'tímido', 'maceta'][i], x]),
   ...LEN.map(fila('len')), ...MAT.map(fila('mat')), ...FIS.map(fila('fis')),

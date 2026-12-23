@@ -34,8 +34,8 @@ export const GENTE = [
   P('Evelyn', 31, 'M', 'público, Villa Canales', ['len'], -0.6, 0.6, 5, 125, 'Trabajo Social, ve mal de cerca y cuida dos hijos'), P('Rodrigo', 18, 'H', 'privado, Xela', ['len', 'fis'], 0.9, 0.8, 10, 240, 'Ingeniería, ya sabe casi todo y busca retos'),
 ];
 const PARTE = (x) => Math.ceil(GENTE.length * x);
-// Supuestos que se pueden mover para ver si las conclusiones aguantan: olvido (cuánto dura lo aprendido), aprende, ganas (abrir la app) y lento (tiempo por pregunta).
-const S = { olvido: 1, aprende: 1, ganas: 1, lento: 1, ...JSON.parse(process.env.SUPUESTOS ?? '{}') };
+// Supuestos que se pueden mover para ver si las conclusiones aguantan: olvido (cuánto dura lo aprendido), aprende, ganas (abrir la app) lento (tiempo por pregunta) y sigue (seguir con otro juego).
+const S = { olvido: 1, aprende: 1, ganas: 1, lento: 1, sigue: 1, ...JSON.parse(process.env.SUPUESTOS ?? '{}') };
 const PAUSA = Number(process.env.PAUSA ?? 0), NOTA = Number(process.env.NOTA ?? 30), DIAS = Number(process.env.DIAS ?? 60), sig = (x) => 1 / (1 + Math.exp(-x)), med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)] ?? 0;
 
 function vivir(g, k, modo, ds0) {
@@ -76,9 +76,9 @@ function vivir(g, k, modo, ds0) {
     largo = nuevoLargo(largo, false);
     // Lo que sigue después de la subida, si queda tiempo y no salió muy mal. SUPUESTOS: 75 % sigue al reto, 60 % a la ráfaga y 35 % repite.
     { const subida = seg; let quedan = g.min * 60 - seg; const bienHoy = fallas.length <= ids.length / 2;
-      if (bienHoy && quedan > 60 && animo() < 0.75) { const a = seg; retoDe(d, g.mats, conSemilla).forEach((i) => una(i, false)); quedan -= seg - a; if (quedan > 65 && animo() < 0.6) { do { seg += 72; quedan -= 72; } while (quedan > 72 && animo() < 0.35); } }
+      if (bienHoy && quedan > 60 && animo() < 0.75 * S.sigue) { const a = seg; retoDe(d, g.mats, conSemilla).forEach((i) => una(i, false)); quedan -= seg - a; if (quedan > 65 && animo() < 0.6 * S.sigue) { do { seg += 72; quedan -= 72; } while (quedan > 72 && animo() < 0.35 * S.sigue); } }
       // En el inicio, el botón grande invita a otra subida: la mitad la acepta si tiene los tres minutos que dice el botón.
-      while (bienHoy && quedan > EXTRA_SEG && animo() < 0.5) { const a = seg; nueva(EXTRA_SEG).forEach((i) => una(i, false)); quedan -= seg - a; largo = nuevoLargo(largo, true); }
+      while (bienHoy && quedan > EXTRA_SEG && animo() < 0.5 * S.sigue) { const a = seg; nueva(EXTRA_SEG).forEach((i) => una(i, false)); quedan -= seg - a; largo = nuevoLargo(largo, true); }
       s.estancia.push(seg / 60); seg = subida; }
     // Anuncios con la regla real: al salir de la subida y, algunos días, de una ráfaga dos minutos después.
     { let c = { dia: -1, n: 0, hora: 0 }, t = 0; for (const espera of [0, ...(r() < 0.35 ? [4] : [])]) { t += espera * 60000; if (tocaCorte(c, d, t, s.dias)) { c = anotarCorte(c, d, t); s.cortes++; } } if (c.n) s.conCorte++; } ra = marcarDia(ra, d + 1); s.rachaMax = ra.mejor; s.metros.push(g.mats.reduce((a, m) => a + altura(mem, m), 0) - antesM);

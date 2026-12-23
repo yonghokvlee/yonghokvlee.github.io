@@ -1,3 +1,4 @@
+import { ejemplo } from './ejemplos.ts';
 import type { Fila } from './tipos.ts';
 /** Preguntas de Lenguaje que salen de tablas revisables a simple vista: cada renglón es una pregunta. */
 const ACENTO: Record<string, string[]> = {
@@ -113,8 +114,8 @@ export const LENGUAJE_TABLAS: Fila[][] = [0, 1, 2, 3, 4, 5].map((t) => {
     FRASES.forEach(([q, ok, a, b, c], i) => f.push([i < 5 ? 2 : 1, q, ok, a, b, c, PORQUE[i]]));
   }
   if (t === 3) {
-    for (const [p, ok, a, b, c] of SINONIMOS) f.push([2, `¿Cuál es un sinónimo de «${p}»?`, ok, a, b, c, `«${p[0].toUpperCase()}${p.slice(1)}» significa ${ok}.`]);
-    for (const [p, ok, a, b, c] of ANTONIMOS) f.push([2, `¿Cuál es el antónimo de «${p}»?`, ok, a, b, c, `Lo contrario de ${p} es ${ok}.`]);
+    for (const [p, ok, a, b, c] of SINONIMOS) f.push([2, `¿Cuál es un sinónimo de «${p}»?`, ok, a, b, c, ejemplo(p)]);
+    for (const [p, ok, a, b, c] of ANTONIMOS) f.push([2, `¿Cuál es el antónimo de «${p}»?`, ok, a, b, c, ejemplo(p)]);
     for (const [p, ok, a, b, c, x] of RAICES) f.push([2, `¿Qué significa «${p}»?`, ok, a, b, c, `Aparece en ${x}.`]);
   }
   if (t === 5) {

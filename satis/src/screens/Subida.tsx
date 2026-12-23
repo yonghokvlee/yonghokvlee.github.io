@@ -26,7 +26,7 @@ export function Subida({ curso, guardar, responde, salir, terminar }: { curso: N
     setE(-1); guardar(c); if (c.i >= c.ids.length && !c.fallas.length) terminar(c);
   };
   return <Pantalla salir={salir} vista={elegida >= 0 ? 'fin' : `${curso.i}-${vuelta.current}`} cabeza={<View accessible accessibilityLabel={tr('{a} de {b}', { a: Math.min(curso.i + 1, curso.ids.length), b: curso.ids.length })}><Barra v={curso.i / total} alto={8} /></View>}
-    pie={elegida >= 0 ? <><View testID="explica" accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 10 }}><Icono d={bien ? I.si : I.x} color={bien ? C.bien : C.mal} /><View style={{ flex: 1 }}><T style={{ fontFamily: F.g, fontSize: 22, color: bien ? C.bien : C.mal }}>{tr(bien ? (repaso ? '¡Ahora sí!' : '¡Cabal!') : 'Todavía no. Vuelve en un rato.')}</T><T style={{ fontSize: 17, lineHeight: 23 }}>{p.x}</T></View></View><Boton testID="seguir" texto={tr('Seguir')} onPress={seguir} /></> : null}>
+    pie={elegida >= 0 ? <><View testID="explica" accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 10 }}><Icono d={bien ? I.si : I.x} color={bien ? C.bien : C.mal} /><View style={{ flex: 1 }}><T style={{ fontFamily: F.g, fontSize: 22, color: bien ? C.bien : C.mal }}>{tr(bien ? (repaso ? '¡Ahora sí!' : '¡Cabal!') : 'Todavía no. Te vuelve a salir.')}</T><T style={{ fontSize: 17, lineHeight: 23 }}>{p.x}</T></View></View><Boton testID="seguir" texto={tr('Seguir')} onPress={seguir} /></> : null}>
     <Hoja key={`${id}-${curso.i}-${vuelta.current}`} p={p} elegida={elegida} onElegir={elegir} sello={repaso ? tr('Otra oportunidad') : undefined} />
   </Pantalla>;
 }

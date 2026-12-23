@@ -1,3 +1,4 @@
+import { ejemplo } from './ejemplos.ts';
 import type { Fila, Materia } from './tipos.ts';
 /** Cuarta tanda (ronda 12): quien empieza en diciembre y lleva una sola prueba necesita cinco meses de preguntas, no dos. */
 type R5 = [string, string, string, string, string];
@@ -97,8 +98,8 @@ const MAT: [number, ...Fila][] = [
 const fila = (m: Materia) => ([t, ...f]: [number, ...Fila]): [Materia, number, ...Fila] => [m, t, ...f];
 export const CUARTA: [Materia, number, ...Fila][] = [
   ...LECTURAS.flatMap(([l, ps]) => ps.map(([d, q, ok, a, b, c, x]): [Materia, number, ...Fila] => ['len', 5, d, q, ok, a, b, c, x, l])),
-  ...DIFICILES.map(([p, ok, a, b, c]): [Materia, number, ...Fila] => ['len', 3, 3, `¿Qué significa «${p}»?`, ok, a, b, c, `«${p[0].toUpperCase()}${p.slice(1)}» quiere decir ${ok}.`]),
-  ...CONTRARIOS.map(([p, ok, a, b, c]): [Materia, number, ...Fila] => ['len', 3, 3, `¿Cuál es el antónimo de «${p}»?`, ok, a, b, c, `Lo contrario de ${p} es ${ok}.`]),
+  ...DIFICILES.map(([p, ok, a, b, c]): [Materia, number, ...Fila] => ['len', 3, 3, `¿Qué significa «${p}»?`, ok, a, b, c, ejemplo(p)]),
+  ...CONTRARIOS.map(([p, ok, a, b, c]): [Materia, number, ...Fila] => ['len', 3, 3, `¿Cuál es el antónimo de «${p}»?`, ok, a, b, c, ejemplo(p)]),
   ...BIEN.map(([ok, a, b, c, x]): [Materia, number, ...Fila] => ['len', 2, 3, '¿Cuál está bien escrita?', ok, a, b, c, x]),
   ...FIG.map(([q, ok, a, b, c, x]): [Materia, number, ...Fila] => ['len', 5, 3, `¿Qué figura literaria es? ${q}`, ok, a, b, c, x]),
   ...LEN.map(fila('len')), ...MAT.map(fila('mat')),
