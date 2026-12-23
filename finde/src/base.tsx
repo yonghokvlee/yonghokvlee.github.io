@@ -1,21 +1,39 @@
 import { Linking, Pressable, StyleSheet, Text, type TextProps } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { C, F } from './tema';
 export const abrir = (u: string) => { Linking.openURL(u).catch(() => {}); };
-export const T = ({ style, ...p }: TextProps) => <Text maxFontSizeMultiplier={1.4} {...p} style={[s.t, style]} />;
+const HANGUL = /[가-힣]/, PESO: Record<string, '400' | '600' | '700'> = { [F.texto]: '400', [F.medio]: '600', [F.fuerte]: '700' };
+const plano = (x: unknown): string => (Array.isArray(x) ? x.map(plano).join('') : typeof x === 'string' ? x : '');
+/** Archivo no trae coreano: ahí se usa la letra del teléfono con el mismo peso, para que los títulos no salgan delgados. */
+export function T({ style, ...p }: TextProps) {
+  const e = StyleSheet.flatten([s.t, style])!;
+  return <Text maxFontSizeMultiplier={1.4} {...p} style={HANGUL.test(plano(p.children)) ? { ...e, fontFamily: undefined, fontWeight: PESO[e.fontFamily ?? F.texto] } : e} />;
+}
 export function Ficha({ texto, activa, onPress, testID }: { texto: string; activa: boolean; onPress: () => void; testID?: string }) {
   return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ selected: activa }} aria-pressed={activa} onPress={onPress} style={[s.ficha, activa && s.si]}>
     <T numberOfLines={1} style={[s.fichaT, activa && { color: C.blanco }]}>{texto}</T>
   </Pressable>;
 }
-export function Boton({ texto, onPress, fuerte, testID, etiqueta, angosto }: { texto: string; onPress: () => void; fuerte?: boolean; testID?: string; etiqueta?: string; angosto?: boolean }) {
-  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={etiqueta ?? texto} onPress={onPress} style={({ pressed }) => [s.boton, angosto && { paddingHorizontal: 8 }, fuerte && { backgroundColor: C.azul }, pressed && { opacity: 0.75 }]}>
-    <T numberOfLines={1} style={{ fontFamily: F.fuerte, fontSize: 15, color: fuerte ? C.blanco : C.azul }}>{texto}</T>
+/** `fuerte`: la acción principal. `claro`: sobre fondo añil. Sin ninguno: un enlace de texto. */
+export function Boton({ texto, onPress, fuerte, claro, testID, etiqueta }: { texto: string; onPress: () => void; fuerte?: boolean; claro?: boolean; testID?: string; etiqueta?: string }) {
+  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={etiqueta ?? texto} onPress={onPress} style={({ pressed }) => [s.boton, fuerte && { backgroundColor: claro ? C.blanco : C.anil, paddingHorizontal: 16 }, pressed && { opacity: 0.7 }]}>
+    <T numberOfLines={1} style={[s.botonT, { color: !!fuerte === !!claro ? C.anil : C.blanco }, !fuerte && s.enlace]}>{texto}</T>
+  </Pressable>;
+}
+const TRAZO = { mandar: 'M4 20 l1.4 -4.2 A8.5 8.5 0 1 1 8.6 18.7 Z', guardar: 'M6 4 h12 v16 l-6 -4.5 L6 20 Z' };
+/** Un solo trazo y un solo grosor para todos los iconos. */
+export function Icono({ cual, etiqueta, onPress, color = C.anil, lleno, testID }: { cual: keyof typeof TRAZO; etiqueta: string; onPress: () => void; color?: string; lleno?: boolean; testID?: string }) {
+  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={etiqueta} onPress={onPress} style={s.icono}>
+    <Svg width={22} height={22} viewBox="0 0 24 24"><Path d={TRAZO[cual]} stroke={color} strokeWidth={1.8} fill={lleno ? color : 'none'} strokeLinejoin="round" /></Svg>
   </Pressable>;
 }
 const s = StyleSheet.create({
   t: { fontFamily: F.texto, fontSize: 16, lineHeight: 23, color: C.tinta },
-  ficha: { minHeight: 44, minWidth: 44, paddingHorizontal: 11, borderRadius: 12, borderWidth: 1.5, borderColor: C.linea, backgroundColor: C.blanco, justifyContent: 'center', alignItems: 'center' },
-  si: { backgroundColor: C.azul, borderColor: C.azul },
+  ficha: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, borderRadius: 4, borderWidth: 1, borderColor: C.linea, backgroundColor: C.blanco, justifyContent: 'center', alignItems: 'center' },
+  si: { backgroundColor: C.anil, borderColor: C.anil },
   fichaT: { fontFamily: F.medio, fontSize: 15 },
-  boton: { minHeight: 44, paddingHorizontal: 13, borderRadius: 12, borderWidth: 1.5, borderColor: C.azul, alignItems: 'center', justifyContent: 'center' },
+  boton: { minHeight: 44, minWidth: 44, borderRadius: 4, justifyContent: 'center' },
+  botonT: { fontFamily: F.medio, fontSize: 15 },
+  enlace: { textDecorationLine: 'underline' },
+  icono: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

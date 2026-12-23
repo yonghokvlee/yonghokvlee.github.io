@@ -11,8 +11,6 @@ export type Evento = {
   edad: [number, number] | null;
   /** Qué van a hacer ahí, en una línea corta. */
   gancho?: Texto;
-  /** Un emoji del sistema que lo represente; sin él se usa el dibujo de la categoría. */
-  emoji?: string;
   nota?: Texto; reserva?: string;
   /** La fuente dice que es para niños. */ peques: boolean;
   /** Bajo techo; null = no se sabe. */ techo: boolean | null;
@@ -58,7 +56,6 @@ export function errores(e: any): string[] {
   if (!CATEGORIAS.includes(e.categoria)) m.push('categoría desconocida');
   if (!textoOk(e.titulo)) m.push('falta título en es, en o ko');
   if (e.nota !== undefined && !textoOk(e.nota)) m.push('nota incompleta');
-  if (e.emoji !== undefined && !(typeof e.emoji === 'string' && /^\p{Extended_Pictographic}\uFE0F?$/u.test(e.emoji))) m.push('emoji inválido');
   if (e.gancho !== undefined && !(textoOk(e.gancho) && Object.values(e.gancho).every((x) => (x as string).length <= 42))) m.push('gancho incompleto o de más de 42 letras');
   if (typeof e.lugar !== 'string' || !e.lugar || typeof e.zona !== 'string' || !e.zona) m.push('falta lugar o zona');
   if (typeof e.peques !== 'boolean' || ![true, false, null].includes(e.techo)) m.push('falta peques o techo');

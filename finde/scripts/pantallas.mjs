@@ -22,7 +22,7 @@ const uno = async ({ an, al, i, letra }) => {
     for (const t of document.querySelectorAll('[data-testid^="pick-"] [dir=auto]')) { const q = t.parentElement, r = t.getBoundingClientRect(), z = q.getBoundingClientRect(); if (getComputedStyle(q).overflowY === 'hidden' && r.bottom > z.bottom + 1) corta.push('alto: ' + t.textContent); }
     // botones que saltan a otra línea
     const salta = cs.filter((x) => { const b = x.querySelector('[data-testid^="fuente-"]').getBoundingClientRect(), h = x.querySelector('[data-testid^="guardar-"]').getBoundingClientRect(); return h.top > b.bottom - 4; }).length;
-    return { salta, enteras: cs.filter((x) => x.getBoundingClientRect().bottom <= innerHeight).length, titulos: cs.filter((x) => x.querySelector('[dir=auto]').getBoundingClientRect().bottom + 24 <= innerHeight).length, desborde: document.documentElement.scrollWidth > innerWidth, corta: [...new Set(corta)] };
+    return { salta, enteras: cs.filter((x) => x.getBoundingClientRect().bottom <= (document.querySelector('[data-testid=barra]')?.getBoundingClientRect().top ?? innerHeight)).length, titulos: cs.filter((x) => x.querySelector('[dir=auto]').getBoundingClientRect().bottom + 24 <= (document.querySelector('[data-testid=barra]')?.getBoundingClientRect().top ?? innerHeight)).length, desborde: document.documentElement.scrollWidth > innerWidth, corta: [...new Set(corta)] };
   });
   if (letra === 1.3 && an === 360 && al === 640) await p.screenshot({ path: `pruebas/letra-${i}.png` });
   await c.close(); filas.push({ an, al, i, letra, ...m });

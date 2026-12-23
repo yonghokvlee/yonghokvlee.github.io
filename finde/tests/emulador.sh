@@ -21,8 +21,12 @@ adb logcat -d | grep -q "FATAL EXCEPTION" && falla "la app se cerró"
 grep -q "Finde Peque" pruebas/inicio.xml || falla "no se ve la pantalla de inicio"
 N=$(grep -oE 'resource-id="abrir-[^"]+"' pruebas/inicio.xml | sort -u | wc -l); echo "planes a la vista: $N"
 [ "$N" -ge 2 ] || falla "faltan planes"
-for i in 1 2 3 4; do adb shell input swipe 500 1500 500 1000 300; sleep 2; ver "abajo$i"; done
-grep -q 'resource-id="hacer-reto"' pruebas/*.xml || { leer abajo2; falla "falta el juego del día"; }
+adb shell input swipe 500 1500 500 700 300; sleep 2; ver abajo
+# La pestaña «En casa» se toca en el centro de su recuadro.
+read -r X Y < <(grep -oE 'resource-id="ver-casa"[^>]*bounds="[^"]+"' pruebas/inicio.xml | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
+[ -n "${Y:-}" ] || falla "falta la pestaña En casa"
+adb shell input tap "$X" "$Y"; sleep 3; ver casa
+grep -q 'resource-id="hacer-reto"' pruebas/casa.xml || { leer casa; falla "falta el juego del día"; }
 grep -qE 'text="(Anuncio|Ad)"' pruebas/*.xml && falla "hay un anuncio y no debería"
 adb logcat -d | grep -q "FATAL EXCEPTION" && falla "la app se cerró"
 echo "todo bien"

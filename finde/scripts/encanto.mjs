@@ -1,9 +1,10 @@
 // 36 padres simulados usan la app real siete días seguidos, desde la instalación. Supuestos y límites: docs/encanto.md.
 // Es un modelo con reglas fijas: sirve para comparar versiones, no para predecir minutos ni usuarios reales.
 import { createRequire } from 'node:module';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { servir } from './servidor.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
+const TIPO = Object.fromEntries(JSON.parse(readFileSync('datos/eventos.json', 'utf8')).eventos.map((e) => [e.id, e.categoria]));
 const etiqueta = process.argv[2] ?? 'actual', control = process.argv[3] === 'control';
 // [nombre, edad, zona, siesta, qué busca primero, segundos de paciencia, palabras por segundo, primer día]
 // busca: cerca | gratis | techo | siesta. gusto: lo que hace que se quede (novedad, juego, orden, compartir).
@@ -72,21 +73,23 @@ const uno = async (p, n) => {
       if (aha === null) await buscarAha();
     } else if (p.busca === 'techo' && d % 3 === 0) { await tocar('lluvia'); await buscarAha(); }
     // Atractivo: qué tarjetas dan una razón para ir, sin tocarlas.
-    const info = await g.locator('[data-testid^="pick-"]').evaluateAll((x) => x.map((y) => ({ id: y.dataset.testid.slice(5), texto: y.innerText, gancho: !!y.querySelector('[data-testid^="gancho-"]'), color: getComputedStyle(y.querySelector('[aria-hidden]') ?? y).backgroundColor, foto: !!y.querySelector('[data-testid^="escena-"]') })));
+    const info = await g.locator('[data-testid^="pick-"]').evaluateAll((x) => x.map((y) => ({ id: y.dataset.testid.slice(5), texto: y.innerText, gancho: !!y.querySelector('[data-testid^="gancho-"]'), foto: !!y.querySelector('[data-testid^="escena-"]') })));
     const nuevasHoy = info.filter((x) => !quizas.has(x.id));
-    const atrae = info.length ? (40 * info.filter((x) => x.gancho).length + 25 * info.filter((x) => /Solo ese día|Último día|Gratis|Nuevo/.test(x.texto)).length + 20 * info.filter((x) => (p.busca === 'siesta' || PRUEBA[p.busca].test(x.texto))).length) / info.length + 15 * new Set(info.map((x) => x.color)).size / 3 : 0;
+    const atrae = info.length ? (40 * info.filter((x) => x.gancho).length + 25 * info.filter((x) => /Solo ese día|Último día|Gratis|Nuevo/.test(x.texto)).length + 20 * info.filter((x) => (p.busca === 'siesta' || PRUEBA[p.busca].test(x.texto))).length) / info.length + 15 * new Set(info.map((x) => TIPO[x.id])).size / 3 : 0;
     info.forEach((x) => quizas.add(x.id));
     const queda = () => reloj < p.paciencia;
     // Abre lo que no conocía y le llama la atención; el fin de semana mira más.
     for (const x of nuevasHoy.slice(0, finde || p.gusto === 'novedad' ? 2 : 1)) if (queda()) { await tocar(`abrir-${x.id}`); await leer(`[data-testid="pick-${x.id}"]`); hizo.push('abrir'); if (p.gusto === 'compartir') { reloj += TOQUE; toques++; hizo.push('mandar'); } if (p.gusto === 'orden') await tocar(`guardar-${x.id}`); }
-    let juego = 0;
-    if (queda() && await hay('reto')) { juego = (await leer('[data-testid="reto"]')).nuevas; if (juego > 8 && (!finde || p.gusto === 'juego')) { if (await hay('hacer-reto')) { await tocar('hacer-reto'); await leer('[data-testid="reto"]'); hizo.push('juego'); } } }
-    if (queda() && await hay('trivia')) { const v = await leer('[data-testid="trivia"]'); if (v.nuevas > 5) { await tocar('trivia-0'); await leer('[data-testid="trivia"]'); hizo.push('trivia'); } }
+    if (await hay('manana')) await leer('[data-testid="manana"]');
     if (queda() && p.gusto === 'orden' && d % 3 === 0 && await hay('ver-semana')) { await tocar('ver-semana'); await leer('[data-testid="semana"]'); hizo.push('semana'); }
     if (queda() && p.gusto === 'novedad' && await hay('ver-mas')) { await tocar('ver-mas'); for (const id of (await g.locator('[data-testid^="evento-"]').evaluateAll((x) => x.map((y) => y.dataset.testid)))) if (queda()) await leer(`[data-testid="${id}"]`); hizo.push('más'); }
-    if (await hay('manana')) await leer('[data-testid="manana"]');
+    const manana = await hay('manana');
+    let juego = 0;
+    if (queda() && await hay('ver-casa')) { if (await hay('ir-casa')) await leer('[data-testid="ir-casa"]'); await tocar('ver-casa'); }
+    if (queda() && await hay('reto')) { juego = (await leer('[data-testid="reto"]')).nuevas; if (juego > 8 && (!finde || p.gusto === 'juego')) { if (await hay('hacer-reto')) { await tocar('hacer-reto'); await leer('[data-testid="reto"]'); hizo.push('juego'); } } }
+    if (queda() && await hay('trivia')) { const v = await leer('[data-testid="trivia"]'); if (v.nuevas > 5) { await tocar('trivia-0'); await leer('[data-testid="trivia"]'); hizo.push('trivia'); } }
     // Motivos para volver mañana, a la vista hoy.
-    const motivos = [d === 0 ? 0 : nuevasHoy.length > 0, juego > 8, await hay('racha'), await hay('manana')];
+    const motivos = [d === 0 ? 0 : nuevasHoy.length > 0, juego > 8, await hay('racha'), manana];
     dias.push({ f, seg: Math.min(reloj, p.paciencia), nuevo: leido.size - antes, atrae, motivos: motivos.filter(Boolean).length, fresco: d === 0 || nuevasHoy.length > 0, hizo });
   }
   await ctx.close();

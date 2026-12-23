@@ -53,7 +53,7 @@ const uno = async (p, n) => {
   if (ANUNCIO === 'completa') await g.evaluate(() => { const d = document.createElement('div'); d.dataset.testid = 'tapa'; d.style.cssText = 'position:fixed;inset:0;background:#000;z-index:99'; document.body.append(d); });
   const v = await g.evaluate(() => {
     const sel = document.querySelector('[data-testid^="pick-"]') ? '[data-testid^="pick-"]' : '[data-testid^="evento-"]';
-    const cs = [...document.querySelectorAll(sel)].slice(0, 3), tapa = !!document.querySelector('[data-testid=tapa]'), alto = tapa ? 0 : innerHeight, an = document.querySelector('[data-testid=anuncio-tres]')?.getBoundingClientRect();
+    const cs = [...document.querySelectorAll(sel)].slice(0, 3), tapa = !!document.querySelector('[data-testid=tapa]'), alto = tapa ? 0 : (document.querySelector('[data-testid=barra]')?.getBoundingClientRect().top ?? innerHeight), an = document.querySelector('[data-testid=anuncio-tres]')?.getBoundingClientRect();
     const pulsables = [...document.querySelectorAll('[role=button],[role=tab],[role=link],a')].map((x) => x.getBoundingClientRect()).filter((r) => r.width && r.top < alto);
     const letras = [...document.querySelectorAll('[dir=auto]')].filter((x) => x.getBoundingClientRect().top < alto && x.textContent.trim()).map((x) => parseFloat(getComputedStyle(x).fontSize));
     return {

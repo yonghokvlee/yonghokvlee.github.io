@@ -5,6 +5,7 @@ import type { Prefs } from './datos';
 import { ZONAS } from './elegir';
 import { C, F } from './tema';
 import type { Textos } from './textos';
+export const IDIOMAS = { es: 'Español', en: 'English', ko: '한국어' };
 export const EDADES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 export const SIESTAS = ['11-13', '12-14', '13-15', '14-16'];
 export const textoEdad = (n: number, t: Textos) => (n === 0 ? t.bebe : `${n}${t.anios === '세' ? '' : ' '}${n === 1 ? t.aniosUno : t.anios}`);
@@ -15,6 +16,7 @@ export function Ajustes({ visible, cerrar, prefs, cambiar, t }: { visible: boole
     <Pressable style={s.velo} accessibilityLabel={t.listo} onPress={cerrar} />
     <View style={[s.hoja, { paddingBottom: m.bottom + 14 }]} testID="ajustes">
       <ScrollView contentContainerStyle={{ paddingBottom: 12 }}>
+        <View style={s.f}>{(['es', 'en', 'ko'] as const).map((x) => <Ficha key={x} testID={`idioma-${x}`} texto={IDIOMAS[x]} activa={prefs.idioma === x} onPress={() => cambiar({ idioma: x })} />)}</View>
         <T style={s.h}>{t.edadPeque}</T>
         <View style={s.f}><Ficha texto={t.cualquiera} activa={prefs.edad === null} onPress={() => cambiar({ edad: null })} />{EDADES.map((n) => <Ficha key={n} testID={`edad-${n}`} texto={n ? String(n) : t.bebe} activa={prefs.edad === n} onPress={() => cambiar({ edad: n })} />)}</View>
         <T style={s.h}>{t.zona}</T>
@@ -28,8 +30,8 @@ export function Ajustes({ visible, cerrar, prefs, cambiar, t }: { visible: boole
   </Modal>;
 }
 const s = StyleSheet.create({
-  velo: { flex: 1, backgroundColor: 'rgba(14,42,102,0.55)' },
-  hoja: { backgroundColor: C.blanco, padding: 16, maxHeight: '85%', borderTopLeftRadius: 22, borderTopRightRadius: 22, width: '100%', maxWidth: 592, alignSelf: 'center' },
+  velo: { flex: 1, backgroundColor: 'rgba(22,29,51,0.6)' },
+  hoja: { backgroundColor: C.blanco, padding: 16, maxHeight: '85%', borderTopLeftRadius: 8, borderTopRightRadius: 8, width: '100%', maxWidth: 592, alignSelf: 'center' },
   h: { fontFamily: F.fuerte, fontSize: 18, marginTop: 10, marginBottom: 6 },
   f: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 });

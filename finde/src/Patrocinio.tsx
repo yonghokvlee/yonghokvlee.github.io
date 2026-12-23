@@ -16,8 +16,8 @@ export function Espacio({ p, i, t, lugar }: { p?: Patrocinio; i: Idioma; t: Text
 }
 /** Borde y fondo distintos a los de un plan, para que nadie lo confunda con una recomendación. */
 export const sA = StyleSheet.create({
-  caja: { borderRadius: 18, borderWidth: 1.5, borderColor: '#AEB9D3', borderStyle: 'dashed', padding: 10, marginBottom: 8 },
-  marca: { alignSelf: 'flex-start', backgroundColor: C.tinta, color: C.blanco, borderRadius: 6, overflow: 'hidden', paddingHorizontal: 7, fontSize: 13, lineHeight: 20, fontFamily: F.medio },
+  caja: { backgroundColor: C.niebla, borderRadius: 4, padding: 14, marginTop: 14, marginBottom: 8 },
+  marca: { fontSize: 13, lineHeight: 18, color: C.gris },
   titulo: { fontFamily: F.fuerte, fontSize: 17, lineHeight: 22, marginTop: 4 },
   texto: { fontSize: 14, lineHeight: 19, color: C.gris },
 });

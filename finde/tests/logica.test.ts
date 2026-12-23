@@ -106,4 +106,4 @@ test('la pregunta del día: tres opciones distintas en cada idioma, hay para tod
   for (const q of PREGUNTAS) for (const i of ['es', 'en', 'ko'] as const) { assert.equal(new Set(q.opciones[i]).size, 3, q.id); assert.ok(q.pregunta[i] && q.luego[i], q.id); }
   for (const edad of [null, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) assert.equal(new Set([0, 1, 2, 3, 4].map((n) => preguntaDe(sumar('2026-12-26', n), edad)?.id)).size, 5, `edad ${edad}`);
 });
-test('todo plan dice en una línea qué van a hacer', () => { for (const e of agenda.eventos) assert.ok(e.gancho?.es && e.gancho.en && e.gancho.ko && e.emoji, e.id); });
+test('todo plan dice en una línea qué van a hacer', () => { for (const e of agenda.eventos) assert.ok(e.gancho?.es && e.gancho.en && e.gancho.ko, e.id); });
