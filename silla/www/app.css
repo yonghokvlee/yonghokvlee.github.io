@@ -233,3 +233,7 @@ dl + .gris { margin-top: 12px; } .cuerpo > p + dl { margin-top: 14px; }
 .ley h2 { font-size: 16px; margin: 18px 0 2px; } .ley p { font-size: 15px; margin-bottom: 8px; }
 .portada > .liga { min-height: 48px; }
 .titulo { min-width: 0; } .titulo span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.portada .sub { font-size: 17px; margin-top: 6px; }
+:lang(en) .portada h1 { font-size: clamp(29px, 9.6vw, 43px); }
+.oficios button { display: flex; align-items: center; justify-content: space-between; }
+@media (max-height: 600px) { .portada .sub { font-size: 15px; margin-top: 2px; } .portada h1, :lang(en) .portada h1 { font-size: 28px; } .portada > .letrero { margin-top: 6px; } }

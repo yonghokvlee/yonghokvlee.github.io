@@ -37,9 +37,9 @@ let port = { v: ['unas'], toco: false };
 function pintaPortada() {
   vista = 'portada';
   $('#app').innerHTML = `<section class="portada"><nav>${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([k, n]) => `<button data-a="lang" data-v="${k}" aria-pressed="${L === k}">${n}</button>`).join('')}</nav>
-    <h1>${x.lema}</h1>
+    <h1>${x.lema}</h1><p class="sub">${x.sublema}</p>
     <label class="letrero"><svg viewBox="0 0 360 76" preserveAspectRatio="none" aria-hidden="true">${trazo(338, 72, 3, '#fff')}</svg><input data-m="letrero" value="${e(s.cfg.negocio)}" placeholder="${x.letrero}" aria-label="${x.negocio}" maxlength="40" autocomplete="organization" autocapitalize="words" enterkeyhint="done" style="${letra(s.cfg.negocio || x.letrero)}"></label>${portada(L, port.v, COLORES)}
-    <div class="oficios" role="group" aria-label="${x.oficio}">${Object.keys(C.OFICIOS).map(o => `<button data-a="oficio" data-v="${o}" aria-pressed="${port.v.includes(o)}">${x[o]}</button>`).join('')}</div>
+    <div class="oficios" role="group" aria-label="${x.oficio}">${Object.keys(C.OFICIOS).map(o => `<button data-a="oficio" data-v="${o}" aria-pressed="${port.v.includes(o)}">${x[o]}${port.v.includes(o) ? I.ok : ''}</button>`).join('')}</div>
     <button class="b" data-a="empezar">${x.empezar}</button><button class="liga" data-a="traer">${x.traerCopia}</button></section>`;
 }
 
