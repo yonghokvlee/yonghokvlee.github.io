@@ -22,7 +22,7 @@ SUEÑOS
 ¿Se te cayeron los dientes? ¿Te perseguían? Buscá tu sueño y enterate de lo que dirían las abuelas en Corea.
 
 Y ADEMÁS
-• Una constelación nueva cada día para tu álbum. Son sesenta.
+• Un animal nuevo cada día para tu colección. Son sesenta.
 • Dos palabras en coreano al día.
 • Tu nawal, con la fuente de donde sale.
 • Un widget para ver tu día sin abrir la app.
@@ -51,7 +51,7 @@ DREAMS
 Lost your teeth? Being chased? Look up your dream and find out what a Korean grandma would say.
 
 ALSO INSIDE
-• A new constellation to collect every day, sixty in all.
+• A new animal to collect every day, sixty in all.
 • Two Korean words a day.
 • Your Maya nawal, with its source.
 • A widget, so you can see your day without opening the app.

@@ -1,5 +1,7 @@
 import * as S from "./saju.js"; import * as L from "./lectura.js"; import * as Ads from "./ads.js"; import { animal, bolsa, franja, FIGURAS } from "./animales.js"; import { ic } from "./iconos.js"; import { SUENOS, COMUNES, buscar } from "./suenos.js";
 import PAL from "./palabras.js"; import BOL from "./bolsitas.js"; import es from "./txt-es.js"; import en from "./txt-en.js"; import ko from "./txt-ko.js"; import { vosea, tutear } from "./tu.js"; import PRIV, { CORREO, FECHA } from "./privacidad.js";
+import MAS from "./txt-mas.js"; import { suerte } from "./mas.js"; import crear from "./vistas-mas.js"; import { celebra } from "./sonido.js";
+for (const [l, x] of Object.entries({ es, en, ko })) x.mas = MAS[l];
 const TX = { es, en, ko }, CLAVE = "onda.v1", WEB = "https://yonghokvlee.github.io/onda/www/";
 const TIPOS = ["pareja", "crush", "amistad", "familia", "chamba"];
 
@@ -25,6 +27,8 @@ const b = (a, html, c = "") => `<button data-a="${a}" class="${c}">${html}</butt
 const fechaLarga = j => { const [y, m, d] = S.fecha(j), w = T().dias[S.mod(j + 1, 7)], M = T().meses[m - 1]; return D.lang === "es" ? `${w} ${d} de ${M}` : D.lang === "ko" ? `${M} ${d}일 ${w}` : `${w}, ${M} ${d}`; };
 
 /* ---------- piezas ---------- */
+const h12 = h => (h + 11) % 12 + 1, rango = (a, z) => D.lang === "ko" ? `${a}~${z}시` : `${h12(a)} ${D.lang === "es" ? "a" : "to"} ${h12(z)} ${z < 12 ? "a" : "p"}.${D.lang === "es" ? " " : ""}m.`;
+const fortuna = (p, j) => { const x = suerte(p, j), m = T().mas; return `<div class="sue3"><div><span class="et">${m.su_c}</span><b><i class="col c${x.e}"></i>${m.su_col[x.e]}</b></div><div><span class="et">${m.su_n}</span><b>${x.n}</b></div><div><span class="et">${m.su_t}</span><b>${rango(x.de, x.a)}</b></div></div>`; };
 const titulo = x => T().titu[x.dia[0]][Math.floor(x.j / 10) % 2];
 // El orden de la fecha cambia con el idioma: día-mes-año, month-day-year, 년-월-일.
 function camposFecha(id, x = {}) {
@@ -39,8 +43,8 @@ function leerFecha(id) {
 }
 const idiomas = () => `<div class="len">${["es", "en", "ko"].map(l => b("lang:" + l, { es: "Español", en: "English", ko: "한국어" }[l], D.lang === l ? "on" : "")).join("")}</div>`;
 const error = () => aviso ? `<p class="err" role="alert">${aviso}</p>` : "";
-const PEST = { hoy: "hoy", quien: "quien", comp: "quien", nuevo: "quien", suenos: "suenos", sueno: "suenos", yo: "yo", album: "yo" };
-const barra = () => `<nav>${["hoy", "quien", "suenos", "yo"].map(k => b("tab:" + k, `<span>${t("t_" + k)}</span>`, PEST[ui.v] === k ? "on" : "")).join("")}</nav>`;
+const PEST = { hoy: "hoy", quien: "quien", comp: "quien", nuevo: "quien", suenos: "suenos", sueno: "suenos", yo: "yo", album: "yo", pasar: "yo", mas: "mas", dias: "mas", mes: "mas", carta: "mas", mano: "mas", cara: "mas", anio: "mas", grupo: "quien" };
+const barra = () => `<nav>${["hoy", "quien", "suenos", "mas", "yo"].map(k => b("tab:" + k, `<span>${k === "mas" ? T().mas.t_mas : t("t_" + k)}</span>`, PEST[ui.v] === k ? "on" : "")).join("")}</nav>`;
 
 // La racha sigue viva si los días perdidos caben en los comodines.
 const racha = j => { const r = D.racha, g = j - r.ult; return !r.n || g - 1 > r.com ? 0 : r.n; };
@@ -82,7 +86,7 @@ function minuto(j) {
 const V = {
   // Portada: qué es, la fecha y un botón. Al tocarlo sale la lectura. Nombre y hora se piden después, en "Yo".
   inicio() {
-    if (!D.b) return `<main class="cielo e4">${idiomas()}<div class="esc" data-a="otro">${animal(ui.an ?? 2)}</div><h1>${t("hola")}</h1><p>${t("hola2")}</p><section class="form">${camposFecha("b")}${error()}${b("entrar", t("ver"), "go cla")}</section><p class="mini">${t("priv")} ${t("juego")}</p>${b("priv", t("priv_v"), "lk")}</main>`;
+    if (!D.b) return `<main class="cielo e4">${idiomas()}<div class="esc" data-a="otro">${animal(ui.an ?? 2)}</div><h1>${t("hola")}</h1><p>${t("hola2")}</p><section class="form">${camposFecha("b")}${error()}${b("entrar", t("ver"), "go cla")}</section><p class="mini">${t("priv")} ${t("juego")}</p><div class="dos">${b("priv", t("priv_v"), "lk")}${b("cargar", T().mas.tengo, "lk")}</div></main>`;
     const mas = `<div class="dos"><label>${t("nombre")}<input id="nom" maxlength="20" autocomplete="given-name" placeholder="${t("nombre_ph")}" value="${esc(D.nom || "")}"></label><label>${t("hora")}<select id="bh"><option value="">${t("hora_no")}</option>${Array.from({ length: 24 }, (_, i) => `<option value="${i}" ${D.b?.h === i ? "selected" : ""}>${i}:00</option>`).join("")}</select></label></div>`;
     return `<main class="ini fec e4"><header class="top"><h1>${t("nacio")}</h1></header>
     <section class="form">${camposFecha("b", D.b)}${mas}${error()}${b("entrar", t("guardar"), "go")}${b("atras", t("volver"), "lk")}</section></main>`;
@@ -97,8 +101,7 @@ const V = {
       <div class="cab"><div><b class="num">${x.punt}</b><span class="ver"><b>${T1.vere[x.punt < 55 ? 0 : x.punt < 66 ? 1 : x.punt < 80 ? 2 : 3]}</b><small>${t("de100")}</small></span></div><button data-a="tab:yo" class="yo1" data-aha="yo">${animal(p.d % 12)}<small>${t("eres")} ${nomEst(p.d)}</small></button></div><h1>${titulo(x)}</h1><p class="lee">${T1.dia[x.dia[0]][x.dia[1]]}</p></header>
       <section class="areas">${L.AREAS.map(a => `<div class="ar"><div class="fila"><b>${t(a)}</b><span class="niv n${x.frase[a][0]}">${T1.niv[x.frase[a][0]]}</span></div><p>${T1.area[a][x.frase[a][0]][x.frase[a][1]]}</p></div>`).join("")}</section>
       ${ui.man ? "" : minuto(j)}
-      <details><summary>${t("mas_h")}${ic("abajo")}</summary><div class="hz"><div><span class="et si">${t("haz")}</span><b>${T1.haz[x.haz]}</b></div><div><span class="et no">${t("evita")}</span><b>${T1.evita[x.evita]}</b></div></div><p class="mid">${t0("porque", { yo: T1.yo[p.d % 10][0].toLowerCase(), hoy: T1.yo[x.hoy % 10][0].toLowerCase(), rel: T1.rel[x.rel], a1: T1.animales[p.d % 12], a2: T1.animales[x.hoy % 12], rama: T1.rama[x.ramaT[0]][x.ramaT[1]] })}</p></details>
-      ${!ui.man && anioDe(j) ? b("anio", `${t("anio_h", { y: anioDe(j) })}${ic("sigue")}`, "rengl") : ""}
+      <details><summary>${t("mas_h")}${ic("abajo")}</summary>${fortuna(p, j)}<div class="hz"><div><span class="et si">${t("haz")}</span><b>${T1.haz[x.haz]}</b></div><div><span class="et no">${t("evita")}</span><b>${T1.evita[x.evita]}</b></div></div><p class="mid">${t0("porque", { yo: T1.yo[p.d % 10][0].toLowerCase(), hoy: T1.yo[x.hoy % 10][0].toLowerCase(), rel: T1.rel[x.rel], a1: T1.animales[p.d % 12], a2: T1.animales[x.hoy % 12], rama: T1.rama[x.ramaT[0]][x.ramaT[1]] })}</p></details>
       <section class="fin">${ads() && !ui.man && D.hecho[j] ? b("manana", `<b>${t("manana")}</b><small>${t("manana_ad")}</small>`, "sec") : ""}<a class="lk" target="_blank" rel="noopener" href="${wa(t("msg_d", { n: x.punt, t: titulo(x), u: WEB }))}">${t("mandar_dia")}</a>${error()}</section>${barra()}</main>`;
   },
   paso() {
@@ -119,7 +122,7 @@ const V = {
   },
   quien() {
     const p = mio(), j = hoy(), l = D.gente.map(q => ({ q, r: L.hoyCon(p, deEl(q), j) })).sort((a, z) => z.r.punt - a.r.punt);
-    return `<main><header class="tit"><h1>${t("quien_h")}</h1>${l.length ? "" : `<p>${t("quien_p")}</p><div class="tres">${animal(p.d % 12)}<b class="q">+</b><span class="an vac">?</span></div>`}</header><section class="cer">${l.length ? `<h2>${t("hoycon")}</h2>` : ""}${l.map(({ q, r }) => fila(q, r)).join("")}${b("nuevo", t("agregar"), l.length ? "sec" : "go")}</section>${barra()}</main>`;
+    return `<main><header class="tit"><h1>${t("quien_h")}</h1>${l.length ? "" : `<p>${t("quien_p")}</p><div class="tres">${animal(p.d % 12)}<b class="q">+</b><span class="an vac">?</span></div>`}</header><section class="cer">${l.length ? `<h2>${t("hoycon")}</h2>` : ""}${l.map(({ q, r }) => fila(q, r)).join("")}${l.length > 1 ? b("grupo", T().mas.grupo, "go") : ""}${b("nuevo", t("agregar"), l.length ? "sec" : "go")}</section>${barra()}</main>`;
   },
   nuevo() {
     return `<main><header class="tit"><h1>${t("agregar")}</h1></header><section class="form"><h2>${t("esmi")}</h2><div class="tip">${TIPOS.map(k => b("tipo:" + k, t(k), (ui.t || "pareja") === k ? "on" : "")).join("")}</div><label>${t("suNombre")}<input id="qn" maxlength="20" value="${esc(ui.n || "")}"></label><h2>${t("suFecha")}</h2>${camposFecha("q", ui.b)}${D.nom ? "" : `<label>${t("nombre")}<input id="nom" maxlength="20" autocomplete="given-name" placeholder="${t("nombre_ph")}" value="${esc(ui.yo || "")}"></label>`}${error()}${b("guardar", t("ver_c"), "go")}${b("tab:quien", t("volver"), "lk")}</section>${barra()}</main>`;
@@ -153,7 +156,7 @@ const V = {
     <details><summary>${t("elem")}${ic("abajo")}</summary><p class="mid">${t("elem_p")}</p><div class="bal">${bal.map((n, i) => `<div><span class="e${i}" style="height:${6 + n * 14}px"></span><b>${n}</b><small>${T1.elementos[i]}</small></div>`).join("")}</div>
     <div class="pil">${[["p_h", p.h], ["p_d", p.d], ["p_m", p.m], ["p_a", p.a]].filter(x => x[1] !== null).map(([k, n]) => `<div><small>${t(k)}</small><b>${S.TRONCOS[n % 10]}<br>${S.RAMAS[n % 12]}</b><small>${S.TR_KO[n % 10]}${S.RA_KO[n % 12]} · ${T1.animales[n % 12]}</small></div>`).join("")}</div></details>
     <details><summary>${t("nawal")}${ic("abajo")}</summary><p>${t("nawal_p", { n: nw.n, s: S.NAWALES[nw.s], t: T1.nawal[nw.s] })}</p><p class="mini">${t("nawal_f")}</p></details>
-    <section class="aj">${b("album", t("ver_al") + ic("sigue"), "sec")}${b("anio", t("anio_h", { y: anioDe(hoy()) || S.fecha(hoy())[0] }) + ic("sigue"), "sec")}${plug("Onda") ? b("fijar", t("widget"), "sec") : ""}${b("avisar", (D.avisa ? "✓ " : "") + t(D.avisa ? "aviso_on" : "aviso"), "sec")}${error()}${b("cambiar", t("cambiar") + ic("sigue"), "sec")}<p class="mini">${t("priv")} ${t("juego")} ${t("sobre")} ${Ads.ENCENDIDO ? t("sobre_ad") : ""} ${t("credito")}</p>${b("priv", t("priv_v"), "lk")}${b("todo", ui.q ? t("borrar_ok") : t("borrar_todo"), "lk")}</section>${barra()}</main>`;
+    <section class="aj">${b("album", t("ver_al") + ic("sigue"), "sec")}${b("sonido", (D.mudo ? "" : "✓ ") + T().mas.sonido, "sec")}${b("pasar", T().mas.pasar + ic("sigue"), "sec")}${plug("Onda") ? b("fijar", t("widget"), "sec") : ""}${b("avisar", (D.avisa ? "✓ " : "") + t(D.avisa ? "aviso_on" : "aviso"), "sec")}${error()}${b("cambiar", t("cambiar") + ic("sigue"), "sec")}<p class="mini">${t("priv")} ${t("juego")} ${t("sobre")} ${Ads.ENCENDIDO ? t("sobre_ad") : ""} ${t("credito")}</p>${b("priv", t("priv_v"), "lk")}${b("todo", ui.q ? t("borrar_ok") : t("borrar_todo"), "lk")}</section>${barra()}</main>`;
   },
 };
 const t0 = (k, v) => T()[k].replace(/\{(\w+)\}/g, (_, x) => v[x]);
@@ -183,9 +186,9 @@ function draw(keep) {
 // Con letra grande o pantalla baja, el encabezado se encoge para que las tres áreas se vean sin deslizar.
 function ajustar() { const m = $.querySelector("main"); if ($.querySelector(".cielo")) return; if (/inicio|invita/.test(ui.v)) return m.classList.toggle("bajo", innerHeight < 620 || (m.classList.remove("bajo"), $.querySelector(".go").getBoundingClientRect().bottom + scrollY > innerHeight)); if (ui.v !== "hoy") return; m.classList.remove("j0", "j1", "j2", "j3"); const nv = innerHeight - $.querySelector("nav").offsetHeight; if ($.querySelector(".alb")?.getBoundingClientRect().bottom + scrollY > nv + 16) m.classList.add("j0"); for (const c of ["j1", "j2", "j3"]) if ($.querySelector(".ar:last-child").getBoundingClientRect().bottom + scrollY > innerHeight - $.querySelector("nav").offsetHeight) m.classList.add(c); }
 addEventListener("resize", ajustar); document.fonts?.addEventListener("loadingdone", ajustar);
-const SUB = /priv|comp|nuevo|paso|album|repaso|sueno$|anio/;
+const SUB = /priv|comp|nuevo|paso|album|repaso|sueno$|anio|dias|mes|carta|mano|cara|grupo|pasar|cargar/;
 const go = (v, x = {}) => { aviso = ""; const antes = ui.v; ui = { v, ...x }; if ((SUB.test(v) && !SUB.test(antes)) || (v === "inicio" && x.f)) history.pushState(1, ""); draw(); };
-addEventListener("popstate", () => { if (ui.v === "inicio" && ui.f) { aviso = ""; ui = { v: D.b ? "yo" : "inicio" }; return draw(); } if (ui.v === "priv") { aviso = ""; ui = ui.de; return draw(); } if (SUB.test(ui.v)) { aviso = ""; ui = ui.v === "sueno" ? { v: "suenos", mas: ui.mas } : { v: /comp|nuevo/.test(ui.v) ? "quien" : "hoy" }; draw(); } });
+addEventListener("popstate", () => { if (ui.v === "inicio" && ui.f) { aviso = ""; ui = { v: D.b ? "yo" : "inicio" }; return draw(); } if (ui.v === "priv") { aviso = ""; ui = ui.de; return draw(); } if (SUB.test(ui.v)) { aviso = ""; ui = ui.v === "sueno" ? { v: "suenos", mas: ui.mas } : { v: /comp|nuevo|grupo/.test(ui.v) ? "quien" : /^(dias|mes|carta|mano|cara|anio)$/.test(ui.v) ? "mas" : ui.v === "pasar" ? "yo" : ui.v === "cargar" ? (D.b ? "yo" : "inicio") : "hoy" }; draw(); } });
 // Un anuncio solo al cerrar algo que ya se leyó.
 async function pausa() { const j = hoy(); if (Ads.puede(D, j) && await Ads.mostrar(ads())) { Ads.anotar(D, j); save(); } }
 
@@ -233,16 +236,19 @@ const A = {
     const j = hoy(), k = S.pilarDia(j), r = D.racha, g = j - r.ult; if (D.hecho[j]) return;
     if (r.n && g - 1 <= r.com) { r.com -= g - 1; r.n++; } else r.n = 1;
     if (r.n % 5 === 0) r.com = Math.min(2, r.com + 1);
-    r.ult = j; D.hecho = { [j]: 1 }; D.album[k] = (D.album[k] || 0) + 1; save(); draw(1);
+    r.ult = j; D.hecho = { [j]: 1 }; D.album[k] = (D.album[k] || 0) + 1; save(); draw(1); if (!D.mudo) celebra(oro(k));
   },
+  sonido() { D.mudo = D.mudo ? 0 : 1; save(); draw(1); if (!D.mudo) celebra(""); },
   album() { go("album"); }, paso() { go("paso"); }, bol(n) { D.bol = { j: hoy(), n: +n }; ui.bv = 1; save(); draw(1); }, bsig() { ui.bv = 0; draw(1); },
-  async cerrar() { await pausa(); go("hoy"); },
+  async cerrar() { const v = ui.v === "anio" ? "mas" : "hoy"; await pausa(); go(v); },
   pal(x) { if (ui.r) { const R = ui.r; if (R.r !== null) return; R.r = +x; if (+x === R.qs[R.k].i) R.a++; return draw(1); } if (D.pal.r !== null) return; D.pal.r = +x; const { i } = preguntas(D.pal.j)[D.pal.k]; if (+x === i && !D.sabe.includes(i)) D.nuevas = [...(D.nuevas || []), i]; save(); draw(1); },
   palsig() { if (ui.r) { ui.r.k++; ui.r.r = null; return draw(1); } D.pal.k++; D.pal.r = null; if (D.pal.k >= D.pal.n) { D.sabe.push(...(D.nuevas || [])); D.nuevas = []; } save(); draw(1); },
   async manana() { const r = await Ads.premio(ads()); if (r === "no") return; go("hoy", { man: 1 }); if (r === "sin") { aviso = t("sin_m"); draw(1); } },
   hoyv() { go("hoy"); }, avisar, cambiar() { go("inicio", { f: 1 }); },
   todo() { if (!ui.q) { ui.q = 1; return draw(1); } plug("LocalNotifications")?.cancel({ notifications: Array.from({ length: 14 }, (_, i) => ({ id: i + 1 })) }); const lang = D.lang; D = { lang, soy: 0, gente: [], hecho: {}, album: {}, sabe: [], racha: { n: 0, ult: 0, com: 1 } }; save(); widget(); go("inicio"); },
 };
+const mas = crear({ S, L, T, t, b, ic, esc, wa, WEB, animal, barra, error, mio, deEl, hoy, idiomas, go, draw, save, get D() { return D; }, set D(x) { D = x; }, get ui() { return ui; }, avisa: x => { aviso = x; }, tras: () => { programar(); widget(); } });
+Object.assign(V, mas.V); Object.assign(A, mas.A);
 $.addEventListener("click", e => { const x = e.target.closest("[data-a]"); if (!x) return; const [k, ...r] = x.dataset.a.split(":"); A[k](r.join(":")); });
 // Al volver otro día con la app abierta, la lectura cambia sola.
 let visto = hoy(); document.addEventListener("visibilitychange", () => { if (!document.hidden && visto !== hoy()) { visto = hoy(); if (D.b) go("hoy"); } });

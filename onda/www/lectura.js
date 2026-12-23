@@ -37,7 +37,7 @@ export function lectura(yo, j) {
   const niv = {}, frase = {};
   AREAS.forEach((a, i) => { niv[a] = nivel(yo, j, i); const b = banda(niv[a]); frase[a] = [b, paso(CUANTAS[b], h(sem, i, b), turno(yo, j, i))]; });
   const punt = lim(Math.round(29 + (niv.amor + niv.trabajo + niv.animo) * 4.3 + h(sem, j, 9) % 5), 40, 98);
-  return { j, hoy, rel, rama, niv, frase, punt, dia: [rel, S.mod(Math.floor(j / 10) + sem, 6)], ramaT: [rama, h(sem, j, 3) % 3], haz: paso(30, h(sem, 4), j), evita: paso(30, h(sem, 5), j) };
+  return { j, hoy, rel, rama, niv, frase, punt, dia: [rel, S.mod(Math.floor(j / 10) + sem, 12)], ramaT: [rama, h(sem, j, 3) % 3], haz: paso(30, h(sem, 4), j), evita: paso(30, h(sem, 5), j) };
 }
 
 // El año: su pilar frente al mío, y los meses que más y menos me favorecen.
