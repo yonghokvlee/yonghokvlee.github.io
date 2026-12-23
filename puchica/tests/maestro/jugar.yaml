@@ -31,7 +31,7 @@ appId: com.yonghokvlee.puchica
 - tapOn: { id: "ruta-frente" }
 - tapOn: { id: "arrancar" }
 - tapOn: { id: "cabal" }
-- extendedWaitUntil: { visible: "(Ahora, hacia el cielo|Now, at the sky)", timeout: 5000 }
+- extendedWaitUntil: { visible: "(Ahora, hacia el cielo|Now, toward the sky)", timeout: 5000 }
 - tapOn: { id: "paso" }
 - extendedWaitUntil: { visible: { id: "gestos" }, timeout: 5000 }
 - extendedWaitUntil: { visible: { id: "cabal" }, timeout: 20000 }
