@@ -5,7 +5,7 @@ import { T, fHora, nomSrv } from './textos.js';
 const cap = globalThis.Capacitor, L = cap?.isNativePlatform?.() && cap.registerPlugin('LocalNotifications');
 export const hayAvisos = !!L;
 export const permiso = async pedir => { if (!L) return 'no'; try { return (await (pedir ? L.requestPermissions() : L.checkPermissions())).display; } catch { return 'no'; } };
-export const exactos = async () => { try { return (await L.checkExactNotificationSetting()).exact_alarm === 'granted'; } catch { return true; } };
+export const exactos = async () => { try { return (await L.checkExactNotificationSetting()).exact_alarm === 'granted'; } catch { return false; } };
 export const pideExactos = () => L.changeExactNotificationSetting().catch(() => {});
 
 export function lista(s, t) {
@@ -23,7 +23,9 @@ export function programa(s) {
     const p = await L.getPending(); if (p.notifications.length) await L.cancel({ notifications: p.notifications.map(n => ({ id: n.id })) });
     await L.createChannel({ id: 'citas', name: T[s.cfg.lang].dia, importance: 4, visibility: 0 });
     const n = lista(s, ahora()); if (!n.length) return;
-    await L.schedule({ notifications: n.map(a => ({ id: a.id, title: a.title, body: a.body || ' ', channelId: 'citas', smallIcon: 'ic_aviso', schedule: { at: fechaLocal(a.d, a.h), allowWhileIdle: true }, extra: { dia: a.dia, avisar: !!a.avisar } })) });
+    // Sin el permiso de alarmas exactas, pedir una exacta manda a los ajustes de Android en cada guardada. Se usa solo si ya lo dieron.
+    const isExactNotification = await exactos();
+    await L.schedule({ notifications: n.map(a => ({ id: a.id, title: a.title, body: a.body || ' ', channelId: 'citas', smallIcon: 'ic_aviso', isExactNotification, schedule: { at: fechaLocal(a.d, a.h), allowWhileIdle: true }, extra: { dia: a.dia, avisar: !!a.avisar } })) });
   }).catch(e => console.error('avisos', e));
 }
 export const alTocar = f => L && L.addListener('localNotificationActionPerformed', e => f(e.notification.extra || {}));
