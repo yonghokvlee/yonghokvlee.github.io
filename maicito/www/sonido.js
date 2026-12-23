@@ -18,7 +18,7 @@ function abrir() {
 /** Hay que llamarla dentro de un toque: el teléfono no deja sonar nada antes. */
 export async function despertar() { abrir(); if (ctx.state !== "running") await Promise.race([ctx.resume().catch(() => {}), dormir(800)]); return ctx.state === "running"; }
 /** Aparato de audio nuevo: arregla el silencio después de una llamada o de cambiar de bocina. */
-export async function revivir() { contador.revividas++; callar(); const v = ctx; ctx = null; try { v?.close(); } catch {} await dormir(150); return despertar(); }
+export async function revivir() { contador.revividas++; callar(); const v = ctx; ctx = null; if (v && v.state !== "closed") v.close().catch(() => {}); await dormir(150); return despertar(); }
 
 async function cargar(id) {
   if (cache.has(id)) return cache.get(id);

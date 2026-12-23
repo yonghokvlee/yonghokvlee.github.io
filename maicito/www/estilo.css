@@ -20,7 +20,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .btn.rojo { background: var(--rojo); border-color: var(--rojo); color: var(--hueso); font: 400 25px/1 var(--t); letter-spacing: .01em; }
 .btn small { display: block; font-size: 14px; font-weight: 500; margin-top: 2px; }
 .liga { min-height: 48px; min-width: 48px; padding: 8px 10px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
-.fila { display: flex; gap: 10px; } .fila > * { flex: 1; } .fila.ligas { justify-content: space-between; } .fila.ligas > * { flex: 0 1 auto; }
+.fila { display: flex; gap: 10px; } .fila > * { flex: 1; } .fila.ligas { justify-content: space-around; margin-top: -4px; } .fila.ligas > * { flex: 0 1 auto; }
 .barra { display: flex; align-items: center; gap: 8px; padding: 6px 12px; height: 60px; flex: none; }
 .barra .t { flex: 1; text-align: center; font-size: 20px; }
 .ico { width: 48px; height: 48px; padding: 13px; flex: none; } .ico .ic { display: block; width: 100%; height: 100%; } .nada { width: 48px; flex: none; }
@@ -35,18 +35,26 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 :root:lang(ko) .carta .nom { font-weight: 400; }
 
 .casa { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 20px 12px; gap: 12px; }
-.marca { display: flex; align-items: center; justify-content: space-between; height: 64px; flex: none; margin-right: -10px; } .marca h1 { font-size: 34px; font-weight: 400 !important; }
+.marca { display: flex; align-items: center; justify-content: space-between; height: 64px; flex: none; margin-right: -10px; } .marca b { font: 400 24px var(--t); }
 .idiomas { display: flex; margin-left: auto; } .idiomas button { min-height: 48px; min-width: 46px; padding: 0 5px; font-size: 14px; font-weight: 500; } .idiomas [aria-pressed=true] { font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .uno { height: min(46dvh, 380px); display: flex; justify-content: center; } .uno .carta { aspect-ratio: .76; } .uno .nom { font-size: 30px; }
 .btn:disabled { opacity: .4; }
-.casa .carta { flex: 1; min-height: 0; width: auto; aspect-ratio: .76; max-width: 100%; margin: 0 auto; } .casa .carta .nom { font-size: clamp(24px, 4.4dvh, 40px); }
+/* Portada: el grito, la mesa donde caen las cartas y un solo botón principal */
+.letrero { flex: none; text-align: center; margin-top: -6px; } .letrero h1 { font-size: clamp(56px, min(22vw, 12dvh), 104px); line-height: .98; letter-spacing: -.015em; font-weight: 400 !important; white-space: nowrap; } .letrero p { font-size: 17px; font-weight: 600; margin-top: clamp(12px, 2.4dvh, 20px); }
+.mesa { flex: 1; min-height: 0; position: relative; container-type: size; width: 100%; }
+.mesa .carta { position: absolute; inset: 0; margin: auto; height: min(94cqh, 104cqw); aspect-ratio: .74; text-align: left; transition: transform .5s var(--sale); box-shadow: 0 5px 0 -1px #1D191633; } .mesa .carta .nom { font-size: min(9.5cqh, 34px); padding-bottom: min(5.5cqh, 20px); } .mesa .carta:not(.cen) > .ic { display: none; }
+.mesa .cen { transform: rotate(-1.5deg); animation: cae-carta .5s var(--sale); z-index: 2; } .mesa .izq { transform: translateX(-34%) rotate(-11deg) scale(.86); } .mesa .der { transform: translateX(34%) rotate(10deg) scale(.86); z-index: 1; }
+@keyframes cae-carta { from { transform: translateY(-70cqh) rotate(14deg) scale(1.12); opacity: 0; } }
+.btn.grande { min-height: 66px; font: 400 24px/1.05 var(--t); flex: none; } :root:lang(ko) .btn.grande { font-weight: 700; font-size: 22px; } .btn.grande .ic { width: 22px; height: 22px; vertical-align: -2px; }
+.sello .maiz { width: 15px; height: 15px; vertical-align: -3px; }
 
 .canto { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 0 20px 18px; gap: 12px; }
 .canto .carta { flex: 1; min-height: 0; animation: sale .3s var(--bota); }
 @keyframes sale { from { transform: translateY(-26px); opacity: 0; } }
 .dic { text-align: center; font-size: 19px; font-weight: 500; min-height: 27px; text-wrap: balance; }
-.tira { display: flex; gap: 8px; height: 54px; flex: none; } .tira > * { width: 54px; border: 2px solid var(--raya, var(--tinta)); border-radius: 4px; overflow: hidden; } .tira b { display: grid; place-items: center; font: 400 23px var(--t); background: var(--hueso); color: var(--tinta); }
-.bola { justify-content: center; align-items: center; } .bola .n { font: 400 min(54vw, 28dvh)/.95 var(--t); font-variant-numeric: lining-nums; } .bola .l { font: 400 min(15vw, 8dvh)/1 var(--t); margin-bottom: 6px; }
+.tira { display: flex; gap: 8px; height: 54px; flex: none; } .tira > * { width: 54px; border: 2px solid var(--raya, var(--tinta)); border-radius: 4px; overflow: hidden; } .tira em { border: 0; display: grid; place-items: center; font: 400 20px var(--t); }
+.bola { justify-content: center; align-items: center; } .bola .n { font: 400 min(54vw, 23dvh)/.95 var(--t); font-variant-numeric: lining-nums; } .bola .l { font: 400 min(15vw, 7dvh)/1 var(--t); margin-bottom: 6px; }
+.tablero { display: grid; grid-template-columns: repeat(15, 1fr); gap: 3px 2px; flex: none; } .t75 { grid-template-columns: 1.15fr repeat(15, 1fr); } .tablero > * { height: 23px; display: grid; place-items: center; font: 600 12.5px/1 var(--s); border-radius: 3px; } .tablero b { font: 400 18px/1 var(--t); } .tablero i { color: #1D191699; } .tablero .ya { background: var(--tinta); color: var(--hueso); } .tablero .hoy { background: var(--hueso); color: var(--tinta); box-shadow: inset 0 0 0 2px var(--tinta); }
 .seg { display: flex; flex: none; border: 2px solid currentColor; border-radius: 8px; overflow: hidden; } .seg button { flex: 1; min-height: 48px; font-weight: 600; font-size: 16px; line-height: 1.1; padding: 4px 6px; } .seg button + button { border-left: 2px solid currentColor; } .seg [aria-pressed=true] { background: var(--tinta); color: var(--hueso); }
 .noche .seg [aria-pressed=true] { background: var(--hueso); color: var(--tinta); }
 .caja { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; text-align: left; } .caja i { width: 26px; height: 26px; border: 2px solid currentColor; border-radius: 5px; flex: none; display: grid; place-items: center; } .caja[aria-checked=true] i::after { content: ""; width: 14px; height: 14px; background: currentColor; border-radius: 2px; }
@@ -93,5 +101,5 @@ body::after { content: ""; position: fixed; inset: 0; background: url(cartas/pap
 .lista { display: flex; flex-direction: column; } .lista button { display: flex; justify-content: space-between; align-items: center; min-height: 58px; border-top: 1.5px solid #1D191633; font-weight: 600; text-align: left; } .nota { font-size: 15px; color: #5B5147; }
 #aviso { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 9px); transform: translateX(-50%); background: var(--tinta); color: var(--hueso); border-radius: 8px; padding: 10px 18px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 9; white-space: nowrap; } #aviso.ve { opacity: 1; }
 @media (max-height: 700px) { .barra { height: 52px; } .marca { height: 56px; } .sale .nom { font-size: 27px; } .mano { gap: 8px; padding-bottom: 12px; } .canto { gap: 9px; padding-bottom: 12px; } .tira { height: 44px; } .tira > * { width: 44px; } .carta .nom { font-size: 32px; padding-bottom: 18px; } .orden h2 { font-size: 26px; } .opciones { margin: 4px 16px 10px; } .medio { gap: 10px; } .medio h2 { font-size: 31px; } .premios > div { flex-basis: 84px; } .btn { min-height: 54px; } .buenas { margin-top: 3px; } .buenas b { font-size: 14px; } }
-@media (max-width: 370px) { .marca h1 { font-size: 29px; } .idiomas button { font-size: 13.5px; } }
+@media (max-width: 370px) { .marca b { font-size: 22px; } .idiomas button { font-size: 13.5px; } }
 @media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }

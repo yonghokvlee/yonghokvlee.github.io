@@ -16,7 +16,7 @@ export const oido = () => {
     const m = window.maicito; if (!m) return;
     const ya = m.vista === "canto" ? (m.K.i >= 0 ? "c" + m.K.mazo[0] + "." + m.K.i : null) : m.vista === "mano" && m.F ? "f" + m.F.k + "." + m.F.carton[0] + "." + m.F.i : null;
     if (ya !== dice) { dice = ya; if (ya && !ya.endsWith("-1")) __oido.cartas.push({ id: ya, ms: 0, t }); }
-    const u = __oido.cartas.at(-1); if (u && m.F?.fase === "fin" && m.F.manos.at(-1) && u.id === ya) u.gano = true; // la cortó la propia persona al gritar lotería
+    const u = __oido.cartas.at(-1); if (u && m.F?.fase === "fin" && m.F.manos.at(-1) && u.id === ya) u.gano = true; if (u && m.vista === "canto" && document.querySelector(".velo .rev") && u.id === ya) u.gano = true; else if (u && m.vista === "canto" && m.K.estado === "cantando" && u.id === ya) u.gano = false; // la cortó la propia persona al gritar lotería
     if (suena && ya && u?.id === ya) u.ms += dt;
   }, 40);
   // salir de la app y volver, sin cerrar el navegador
