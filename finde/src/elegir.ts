@@ -15,7 +15,7 @@ export function km(a: string, b: string): number | null {
 export type Perfil = { edad: number | null; zona: string | null; siesta: string | null; gratis: boolean };
 export type Contexto = Perfil & { fecha: string; hoy: string; /** Minutos desde medianoche. */ ahora: number; lluvia: boolean; /** Qué salió entre los tres cada día. */ vistos?: Record<string, string[]> };
 export type Razon = 'tuZona' | 'cerca' | 'techo' | 'siesta' | 'ultimo' | 'soloHoy' | 'peques';
-export type Plan = { evento: Evento; periodo: Periodo; razones: Razon[]; puntos: number };
+export type Plan = { evento: Evento; periodo: Periodo; razones: Razon[]; puntos: number; /** Kilómetros aproximados entre el centro de las dos zonas. */ lejos?: number };
 
 export const minutos = (h: string) => +h.slice(0, 2) * 60 + +h.slice(3);
 const RATO = 60; // lo mínimo que vale la pena quedarse
@@ -48,7 +48,7 @@ export function evaluar(e: Evento, c: Contexto): Plan | null {
   if (e.precio === 0) n += 1.5;
   n += p.de ? 1 : -3;
   if (e.publicado) n -= 2;
-  return { evento: e, periodo: p, razones: r, puntos: n };
+  return { evento: e, periodo: p, razones: r, puntos: n, ...(d === null ? {} : { lejos: Math.round(d) }) };
 }
 /** Solo recomendamos lo que tiene hora publicada, no le queda muy grande al peque y, si llueve, no está al aire libre. Lo demás va en la lista de abajo. */
 const recomendable = (x: Plan, c: Contexto) => !!x.periodo.de && !(c.lluvia && x.evento.techo === false) && !(c.edad !== null && c.edad < Math.max(x.evento.desdeAntes ?? 0, (x.evento.ideal?.[0] ?? 0) - 2));

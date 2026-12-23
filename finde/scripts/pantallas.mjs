@@ -11,6 +11,8 @@ const uno = async ({ an, al, i, letra }) => {
   const c = await nav.newContext({ viewport: { width: an, height: al } }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
   await c.addInitScript((d) => localStorage.setItem('finde:prefs', JSON.stringify(d)), { idioma: i, edad: 3, zona: 'Zona 10', siesta: '13-15', gratis: false, guardados: [] });
   const p = await c.newPage(); await p.clock.setFixedTime(new Date('2026-12-26T09:00:00-06:00')); await p.goto(srv.url); await p.getByTestId('listo').waitFor();
+  // Con letra grande la app esconde la línea «qué van a hacer»; en la web no hay escala del sistema, así que se quita aquí.
+  if (letra > 1.15) await p.evaluate(() => document.querySelectorAll('[data-testid^="gancho-"]').forEach((y) => y.remove()));
   if (letra !== 1) await p.evaluate((k) => document.querySelectorAll('[dir=auto]').forEach((x) => { if (x.parentElement.closest('[dir=auto],[data-testid=cabeza]')) return; for (const y of [x, ...x.querySelectorAll('[dir=auto]')]) { const s = getComputedStyle(y), f = parseFloat(s.fontSize), l = parseFloat(s.lineHeight); y.dataset.f = f * k; y.dataset.l = l * k; } }) || document.querySelectorAll('[data-f]').forEach((y) => { y.style.fontSize = y.dataset.f + 'px'; y.style.lineHeight = y.dataset.l + 'px'; }), letra);
   await p.waitForTimeout(80);
   const m = await p.evaluate(() => {

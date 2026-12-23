@@ -60,6 +60,11 @@ const casos = {
     const { p } = await abrir({ remoto, reloj: true }); assert.equal(await p.getByText('Recién publicado').count(), 0);
     remoto.eventos = [e, ...agenda.eventos]; await p.clock.runFor(10 * 60_000 + 500); await p.getByText('Recién publicado').waitFor({ timeout: 5000 });
   },
+  async 'la primera vez, tres toques y los planes dicen para quién son'() {
+    const { p } = await abrir(); await p.getByTestId('p-edad-3').click(); await p.getByTestId('p-zona-Zona 10').click(); await p.getByTestId('p-siesta-13-15').click();
+    assert.equal(await p.getByTestId('inicio3').count(), 0); assert.match(await p.getByTestId('titulo-dia').innerText(), /peque de 3 años/); await p.reload(); await p.getByTestId('listo').waitFor(); assert.equal(await p.getByTestId('inicio3').count(), 0);
+  },
+  async 'la pregunta del día se contesta una vez y queda guardada'() { const { p } = await abrir({ prefs: { idioma: 'es', edad: 4, zona: 'Zona 10' } }); await p.getByTestId('trivia-0').click(); await p.getByTestId('trivia-dada').waitFor(); await p.reload(); await p.getByTestId('trivia-dada').waitFor(); assert.equal(await p.getByTestId('trivia-0').count(), 0); },
   async 'una agenda dañada se ignora'() { const { p, errores } = await abrir({ remoto: { version: 9 } }); await p.waitForTimeout(300); assert.equal((await picks(p)).length, 3); assert.deepEqual(errores, []); },
   async 'inglés y coreano completos'() { for (const i of ['en', 'ko']) { const { p, errores } = await abrir({ escala: 2 }); await p.getByTestId(`idioma-${i}`).click(); await p.waitForTimeout(150); const t = await p.getByTestId('listo').innerText(); assert.ok(!/undefined|Gratis\b/.test(t)); assert.deepEqual(errores, []); await p.screenshot({ path: `pruebas/idioma-${i}.png` }); } },
 };

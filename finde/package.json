@@ -7,6 +7,7 @@
     "start": "expo start",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
+    "encanto": "node scripts/encanto.mjs",
     "sencillo": "node scripts/sencillo.mjs",
     "validar": "node scripts/validar.ts",
     "build:web": "expo export -p web --output-dir dist",

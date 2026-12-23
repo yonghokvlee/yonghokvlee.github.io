@@ -8,7 +8,7 @@ import { Tejido } from './src/Adornos';
 import { Ajustes, textoEdad } from './src/Ajustes';
 import { Boton, Ficha, T } from './src/base';
 import { useAgenda, usePrefs } from './src/datos';
-import { Album, Reto } from './src/Diario';
+import { Album, Inicio3, Reto, Trivia } from './src/Diario';
 import { elegir, evaluar, otroDia, semana, type Contexto, type Plan } from './src/elegir';
 import { anunciosDe, hoyGuate, periodoEn, proxima, sumar } from './src/logica';
 import { Espacio } from './src/Patrocinio';
@@ -54,9 +54,11 @@ function Inicio() {
     const id = plan.evento.id, si = prefs.guardados.includes(id);
     return <Tarjeta key={id} plan={plan} numero={numero} fecha={f} hoy={hoy} i={i} t={t} guardado={si} alGuardar={() => cambiar({ guardados: si ? prefs.guardados.filter((x) => x !== id) : [...prefs.guardados, id] })} fuimos={prefs.sellos.includes(id)} alIr={() => cambiar(prefs.sellos.includes(id) ? { sellos: prefs.sellos.filter((x) => x !== id) } : { sellos: [...prefs.sellos, id], hechos: hecho })} />;
   };
-  const perfil = [prefs.edad !== null && textoEdad(prefs.edad, t), prefs.zona?.replace('Zona ', 'Z')].filter(Boolean).join(' · ');
+  const perfil = [prefs.edad !== null && textoEdad(prefs.edad, t), prefs.zona?.replace('Zona ', 'Z').replace('Carretera a', 'Carr.'), prefs.siesta && t.r.siesta].filter(Boolean).join(' · ');
   const guard = agenda.eventos.filter((e) => prefs.guardados.includes(e.id)).flatMap((e) => { const f = proxima(e, hoy); return f ? [{ e, f }] : []; }).sort((a, b) => a.f.localeCompare(b.f));
   const dias = semana(agenda.eventos, { ...prefs, fecha: hoy, hoy, ahora, lluvia: false });
+  // Lo mejor de mañana que no salió hoy: un adelanto para volver.
+  const manana = elegir(agenda.eventos, { ...prefs, fecha: sumar(hoy, 1), hoy, ahora, lluvia: false }).find((x) => !tres.some((y) => y.evento.id === x.evento.id));
   const verMas = abierto === `mas ${fecha}`, verSemana = abierto === `semana ${hoy}` && fecha === hoy;
   const [ad1, ad2] = anunciosDe(agenda, hoy, 2);
   const cuando = fecha === hoy ? '' : ` ${i === 'es' ? nombreDia(fecha, i).toLowerCase() : nombreDia(fecha, i)}`;
@@ -88,12 +90,15 @@ function Inicio() {
         <Album eventos={agenda.eventos} sellos={prefs.sellos} i={i} t={t} />
         {!guard.length ? <T style={s.vacio}>{t.vacioG}</T> : null}
       </View> : <View>
+        <Inicio3 prefs={prefs} cambiar={cambiar} t={t} />
         {pagados ? <T testID="pagados" style={{ marginBottom: 4 }}>{t.sinGratisHay}</T> : null}
-        <T role="heading" style={s.h}>{tres.length === 3 ? (cuando ? t.tresDia + cuando : t.tres) : cuando ? t.pocosDia + cuando : t.pocos}</T>
+        <T role="heading" testID="titulo-dia" style={s.h}>{tres.length === 3 ? (cuando ? t.tresDia + cuando : prefs.edad === null ? t.tres : prefs.edad ? `${t.para} ${textoEdad(prefs.edad, t)}` : t.paraBebe) : cuando ? t.pocosDia + cuando : tres.length && prefs.edad !== null ? t.hayPara(tres.length, prefs.edad ? textoEdad(prefs.edad, t) : null) : t.pocos}</T>
         {tres.map((x, n) => tarjeta(x, fecha, n + 1))}
         {fecha === hoy ? <Reto hoy={hoy} edad={prefs.edad} hechos={prefs.hechos} alHacer={() => cambiar({ hechos: hecho })} i={i} t={t} /> : null}
+        {fecha === hoy ? <Trivia hoy={hoy} edad={prefs.edad} dada={prefs.trivia} aciertos={prefs.aciertos} alResponder={(op, bien) => cambiar({ trivia: { dia: hoy, op }, aciertos: prefs.aciertos + +bien })} i={i} t={t} /> : null}
+        {fecha === hoy && manana ? <Pressable testID="manana" accessibilityRole="button" onPress={() => setElegida(sumar(hoy, 1))} style={s.manana}><T style={{ fontSize: 14, lineHeight: 20, color: C.gris }}>{t.manana1}</T><T style={{ fontFamily: F.fuerte }}>{manana.evento.titulo[i]}</T>{manana.evento.gancho ? <T style={{ fontSize: 15 }}>{manana.evento.gancho[i]}</T> : null}</Pressable> : null}
         {tres.length ? <Espacio p={ad1} i={i} t={t} lugar="tres" /> : null}
-        {!tres.length ? <T style={s.vacio} testID="vacio">{t.nada}</T> : null}
+        {!tres.length ? <T style={s.vacio} testID="vacio">{cuando ? t.nada : t.nadaHoy}</T> : null}
         {otro ? <Boton testID="otro-dia" fuerte texto={`${t.mejor}: ${nombreDia(otro, i)}, ${fechaCorta(otro, i)}`} onPress={() => setElegida(otro)} /> : null}
         {tres.length < 3 && prefs.gratis && !pagados ? <View style={{ marginTop: 8 }}><Boton testID="sin-gratis" texto={t.sinGratis} onPress={() => cambiar({ gratis: false })} /></View> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4, marginBottom: 8 }}>
@@ -120,6 +125,7 @@ export default function App() {
 }
 
 const s = StyleSheet.create({
+  manana: { backgroundColor: C.blanco, borderRadius: 18, padding: 12, marginBottom: 8, borderLeftWidth: 6, borderLeftColor: C.rosa },
   ancho: { width: '100%', maxWidth: 560 },
   cabeza: { backgroundColor: C.azul, paddingHorizontal: 12, paddingBottom: 2, alignItems: 'center' },
   fila: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

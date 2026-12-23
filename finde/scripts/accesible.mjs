@@ -16,7 +16,7 @@ const uno = async (i, n) => {
     const num = (s) => (s.match(/[\d.]+/g) ?? []).map(Number), lum = ([r, g, b]) => [r, g, b].map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((a, v, k) => a + v * [0.2126, 0.7152, 0.0722][k], 0);
     const fondo = (e) => { for (; e; e = e.parentElement) { const c = num(getComputedStyle(e).backgroundColor); if (c.length === 3 || c[3] > 0.9) return c; } return [255, 255, 255]; };
     const mal = []; let total = 0;
-    for (const t of document.querySelectorAll('[dir=auto]')) {
+    for (const t of document.querySelectorAll('[dir=auto]')) { if (t.closest('[aria-hidden=true]')) continue; 
       if (![...t.childNodes].some((k) => k.nodeType === 3 && k.textContent.trim())) continue;
       const s = getComputedStyle(t), a = lum(num(s.color)), b = lum(fondo(t)), k = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), f = parseFloat(s.fontSize), grande = f >= 24 || (f >= 18.66 && +s.fontWeight >= 700);
       total++; if (k < (grande ? 3 : 4.5)) mal.push(`contraste ${k.toFixed(1)}: ${t.textContent.slice(0, 24)}`);

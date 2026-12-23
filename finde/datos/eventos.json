@@ -34,7 +34,13 @@
       "ideal": [
         4,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Hagan chocolates juntos",
+        "en": "Make chocolates together",
+        "ko": "함께 초콜릿 만들기"
+      },
+      "emoji": "🍫"
     },
     {
       "id": "pla-santa-1226",
@@ -68,7 +74,13 @@
       "ideal": [
         0,
         7
-      ]
+      ],
+      "gancho": {
+        "es": "La foto con Santa de este año",
+        "en": "This year's Santa photo",
+        "ko": "올해의 산타 사진 남기기"
+      },
+      "emoji": "🎅"
     },
     {
       "id": "cayaland-galletas-1227",
@@ -102,7 +114,13 @@
       "ideal": [
         3,
         9
-      ]
+      ],
+      "gancho": {
+        "es": "Hagan galletas y a probarlas",
+        "en": "Make cookies, then taste them",
+        "ko": "쿠키를 만들고 맛보기"
+      },
+      "emoji": "🍪"
     },
     {
       "id": "museo-ninos-fin-2026",
@@ -159,7 +177,13 @@
       "ideal": [
         3,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Aprender tocando y jugando",
+        "en": "Learn by touching and playing",
+        "ko": "만지고 놀며 배우기"
+      },
+      "emoji": "🧩"
     },
     {
       "id": "miraflores-nahual-1227",
@@ -198,7 +222,13 @@
       "ideal": [
         6,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "¿Qué nahual le toca a tu peque?",
+        "en": "Which nahual is your kid's?",
+        "ko": "우리 아이의 나우알은 무엇일까?"
+      },
+      "emoji": "🐆"
     },
     {
       "id": "historia-nacimiento-2026",
@@ -254,7 +284,13 @@
       "ideal": [
         4,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Busquen al niño en el nacimiento",
+        "en": "Spot the baby in the nativity",
+        "ko": "구유 속 아기 예수 찾기"
+      },
+      "emoji": "⭐"
     },
     {
       "id": "zoo-noches-luna-2027",
@@ -294,7 +330,13 @@
       "ideal": [
         3,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "El zoológico, pero de noche",
+        "en": "The zoo, but at night",
+        "ko": "밤에 만나는 동물원"
+      },
+      "emoji": "🌙"
     },
     {
       "id": "arbol-gallo-2026",
@@ -325,7 +367,13 @@
       "ideal": [
         0,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "El árbol gigante de la ciudad",
+        "en": "The city's giant tree",
+        "ko": "도시의 거대한 크리스마스트리"
+      },
+      "emoji": "🎄"
     },
     {
       "id": "eegsa-berlin-2026",
@@ -359,7 +407,13 @@
       "ideal": [
         0,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Paseo entre miles de luces",
+        "en": "A walk among the lights",
+        "ko": "반짝이는 불빛 속 산책"
+      },
+      "emoji": "✨"
     },
     {
       "id": "cayala-bazar-2026",
@@ -387,7 +441,13 @@
       "verificado": "2026-12-23",
       "peques": false,
       "techo": null,
-      "instagram": "https://www.instagram.com/ciudadcayala/"
+      "instagram": "https://www.instagram.com/ciudadcayala/",
+      "gancho": {
+        "es": "Regalitos y vueltas en la plaza",
+        "en": "Little gifts around the plaza",
+        "ko": "광장에서 작은 선물 구경"
+      },
+      "emoji": "🎁"
     },
     {
       "id": "condado-school-0117",
@@ -417,7 +477,13 @@
       "puntual": true,
       "peques": true,
       "techo": null,
-      "instagram": "https://www.instagram.com/condadoconcepcion/"
+      "instagram": "https://www.instagram.com/condadoconcepcion/",
+      "gancho": {
+        "es": "Preparen el estilo para clases",
+        "en": "Get your back-to-school style",
+        "ko": "개학 준비 꾸미기 수업"
+      },
+      "emoji": "🎒"
     },
     {
       "id": "condado-doggy-0124",
@@ -447,7 +513,13 @@
       "puntual": true,
       "peques": false,
       "techo": false,
-      "instagram": "https://www.instagram.com/condadoconcepcion/"
+      "instagram": "https://www.instagram.com/condadoconcepcion/",
+      "gancho": {
+        "es": "Paseo con perritos",
+        "en": "A morning with dogs",
+        "ko": "강아지와 함께하는 나들이"
+      },
+      "emoji": "🐶"
     },
     {
       "id": "lomas-pamplona",
@@ -502,7 +574,13 @@
       "ideal": [
         2,
         9
-      ]
+      ],
+      "gancho": {
+        "es": "Juegos entre los árboles",
+        "en": "Playground among the trees",
+        "ko": "나무 사이 놀이터"
+      },
+      "emoji": "🌳"
     },
     {
       "id": "zoo-aurora",
@@ -568,7 +646,13 @@
       "ideal": [
         1,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "¿Qué animal van a buscar primero?",
+        "en": "Which animal will you find first?",
+        "ko": "어떤 동물부터 찾아볼까?"
+      },
+      "emoji": "🦁"
     },
     {
       "id": "miraflores-museo",
@@ -626,7 +710,13 @@
       "ideal": [
         6,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Vasijas y figuras de los mayas",
+        "en": "Maya pots and figures",
+        "ko": "마야의 그릇과 조각 구경"
+      },
+      "emoji": "🏺"
     },
     {
       "id": "munae",
@@ -702,7 +792,13 @@
       "ideal": [
         7,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Tesoros mayas de verdad",
+        "en": "Real Maya treasures",
+        "ko": "진짜 마야 유물"
+      },
+      "emoji": "🗿"
     },
     {
       "id": "historia-museo",
@@ -780,7 +876,13 @@
       "ideal": [
         4,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Viaje al pasado de Guatemala",
+        "en": "A trip into Guatemala's past",
+        "ko": "과테말라의 옛날로 여행"
+      },
+      "emoji": "📜"
     },
     {
       "id": "sexta-luces",
@@ -813,7 +915,13 @@
       "ideal": [
         0,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Luces y caminata por la Sexta",
+        "en": "Lights and a stroll on Sexta",
+        "ko": "불 켜진 거리 산책"
+      },
+      "emoji": "💡"
     },
     {
       "id": "mixco-hielo",
@@ -850,7 +958,13 @@
       "ideal": [
         5,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Patinar sobre hielo en el parque",
+        "en": "Ice skating in the park",
+        "ko": "공원에서 스케이트 타기"
+      },
+      "emoji": "⛸️"
     },
     {
       "id": "eco-cayala",
@@ -916,7 +1030,13 @@
       "ideal": [
         3,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Crucen un puente colgante",
+        "en": "Cross a hanging bridge",
+        "ko": "흔들다리 건너기"
+      },
+      "emoji": "🌉"
     },
     {
       "id": "erick-barrondo",
@@ -969,7 +1089,13 @@
       "ideal": [
         3,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Espacio para correr y pedalear",
+        "en": "Room to run and ride",
+        "ko": "뛰고 자전거 타는 넓은 공간"
+      },
+      "emoji": "🚲"
     },
     {
       "precio": null,
@@ -1114,7 +1240,13 @@
       "ideal": [
         5,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Saltar hasta cansarse",
+        "en": "Jump until you drop",
+        "ko": "지칠 때까지 점프"
+      },
+      "emoji": "🤸"
     },
     {
       "precio": null,
@@ -1259,7 +1391,13 @@
       "ideal": [
         5,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Saltar hasta cansarse",
+        "en": "Jump until you drop",
+        "ko": "지칠 때까지 점프"
+      },
+      "emoji": "🤸"
     },
     {
       "precio": null,
@@ -1404,7 +1542,13 @@
       "ideal": [
         5,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Saltar hasta cansarse",
+        "en": "Jump until you drop",
+        "ko": "지칠 때까지 점프"
+      },
+      "emoji": "🤸"
     },
     {
       "precio": null,
@@ -1468,7 +1612,13 @@
       "ideal": [
         3,
         9
-      ]
+      ],
+      "gancho": {
+        "es": "Locomotoras antiguas de cerca",
+        "en": "Old locomotives up close",
+        "ko": "옛 기관차를 가까이에서"
+      },
+      "emoji": "🚂"
     },
     {
       "id": "kanajuyu",
@@ -1526,7 +1676,13 @@
       "ideal": [
         0,
         6
-      ]
+      ],
+      "gancho": {
+        "es": "Manta, refacción y laguito",
+        "en": "Blanket, snacks and a pond",
+        "ko": "돗자리, 간식, 작은 호수"
+      },
+      "emoji": "🧺"
     },
     {
       "edad": null,
@@ -1591,7 +1747,13 @@
       "ideal": [
         2,
         9
-      ]
+      ],
+      "gancho": {
+        "es": "Elijan un cuento y léanlo juntos",
+        "en": "Pick a story and read together",
+        "ko": "동화책 골라 함께 읽기"
+      },
+      "emoji": "📖"
     },
     {
       "edad": null,
@@ -1674,7 +1836,13 @@
       "ideal": [
         2,
         8
-      ]
+      ],
+      "gancho": {
+        "es": "Cuentos en un rincón tranquilo",
+        "en": "Stories in a quiet corner",
+        "ko": "조용한 자리에서 동화 읽기"
+      },
+      "emoji": "📚"
     },
     {
       "edad": null,
@@ -1789,7 +1957,13 @@
       "ideal": [
         5,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Una hora de puros saltos",
+        "en": "One full hour of jumping",
+        "ko": "한 시간 내내 점프"
+      },
+      "emoji": "🦘"
     },
     {
       "id": "pradera-trencito",
@@ -1881,7 +2055,13 @@
       "ideal": [
         1,
         6
-      ]
+      ],
+      "gancho": {
+        "es": "¡Todos al tren!",
+        "en": "All aboard!",
+        "ko": "모두 기차에 타요!"
+      },
+      "emoji": "🚂"
     },
     {
       "id": "feria-libro-55",
@@ -1924,7 +2104,13 @@
       "ideal": [
         4,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Que tu peque elija su libro",
+        "en": "Let your kid pick a book",
+        "ko": "아이가 직접 고르는 책"
+      },
+      "emoji": "📚"
     },
     {
       "id": "magic-forest",
@@ -1983,7 +2169,13 @@
       "ideal": [
         1,
         7
-      ]
+      ],
+      "gancho": {
+        "es": "Un rato de juego en el centro comercial",
+        "en": "Playtime at the mall",
+        "ko": "쇼핑몰에서 노는 시간"
+      },
+      "emoji": "🍄"
     },
     {
       "id": "mapa-relieve",
@@ -2048,7 +2240,13 @@
       "ideal": [
         5,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Vean los volcanes en miniatura",
+        "en": "See tiny volcanoes",
+        "ko": "작은 화산 구경"
+      },
+      "emoji": "🌋"
     },
     {
       "id": "museo-ixchel",
@@ -2142,7 +2340,13 @@
       "ideal": [
         7,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Busquen su color en los huipiles",
+        "en": "Find your color in the huipiles",
+        "ko": "전통 옷에서 좋아하는 색 찾기"
+      },
+      "emoji": "🧵"
     },
     {
       "id": "sky-city",
@@ -2234,7 +2438,13 @@
       "ideal": [
         2,
         8
-      ]
+      ],
+      "gancho": {
+        "es": "Juegos para gastar energía",
+        "en": "Games to burn energy",
+        "ko": "에너지를 쏟는 놀이"
+      },
+      "emoji": "🎠"
     },
     {
       "id": "pasos-pedales",
@@ -2296,7 +2506,13 @@
       "ideal": [
         2,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "La calle sin carros es suya",
+        "en": "A street with no cars",
+        "ko": "차 없는 거리를 마음껏"
+      },
+      "emoji": "🛼"
     },
     {
       "id": "iv-barro-1223",
@@ -2333,7 +2549,13 @@
         "es": "Con factura de Q50 o más. El sitio no dice la hora.",
         "en": "With a receipt of Q50 or more. The site gives no time.",
         "ko": "Q50 이상 영수증 필요. 시간은 사이트에 없어요."
-      }
+      },
+      "gancho": {
+        "es": "Pinten una figura de barro",
+        "en": "Paint a clay figure",
+        "ko": "점토 인형에 색칠하기"
+      },
+      "emoji": "🎨"
     },
     {
       "id": "iv-duendes",
@@ -2372,7 +2594,13 @@
         "es": "El 25 puede cambiar: confirmá antes de ir.",
         "en": "Christmas Day may change: confirm first.",
         "ko": "25일은 바뀔 수 있으니 확인하세요."
-      }
+      },
+      "gancho": {
+        "es": "Conozcan a los duendes",
+        "en": "Meet the elves",
+        "ko": "요정들과 만나기"
+      },
+      "emoji": "🧝"
     },
     {
       "id": "iv-santa",
@@ -2406,7 +2634,13 @@
         0,
         8
       ],
-      "instagram": "https://www.instagram.com/interplazavillalobos/"
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "gancho": {
+        "es": "La foto con Santa de este año",
+        "en": "This year's Santa photo",
+        "ko": "올해의 산타 사진 남기기"
+      },
+      "emoji": "🎅"
     },
     {
       "id": "iv-rincon-juego",
@@ -2440,7 +2674,13 @@
         1,
         8
       ],
-      "instagram": "https://www.instagram.com/interplazavillalobos/"
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "gancho": {
+        "es": "Un rincón para jugar sin prisa",
+        "en": "A corner to play at your pace",
+        "ko": "느긋하게 노는 공간"
+      },
+      "emoji": "🧸"
     },
     {
       "id": "iv-esfera",
@@ -2479,7 +2719,13 @@
         "es": "Necesitás una factura de compra de Q50 o más.",
         "en": "You need a purchase receipt of Q50 or more.",
         "ko": "Q50 이상 구매 영수증이 필요해요."
-      }
+      },
+      "gancho": {
+        "es": "Una esfera hecha por tu peque",
+        "en": "An ornament made by your kid",
+        "ko": "아이가 만든 트리 장식"
+      },
+      "emoji": "🎨"
     },
     {
       "id": "iv-circo-1226",
@@ -2513,7 +2759,13 @@
         10
       ],
       "instagram": "https://www.instagram.com/interplazavillalobos/",
-      "puntual": true
+      "puntual": true,
+      "gancho": {
+        "es": "Circo en vivo, sin pagar entrada",
+        "en": "Live circus, no ticket",
+        "ko": "입장료 없는 서커스"
+      },
+      "emoji": "🎪"
     },
     {
       "id": "iv-pinatas-1227",
@@ -2552,7 +2804,13 @@
         "es": "Necesitás una factura de compra de Q50 o más.",
         "en": "You need a purchase receipt of Q50 or more.",
         "ko": "Q50 이상 구매 영수증이 필요해요."
-      }
+      },
+      "gancho": {
+        "es": "Decoren su propia piñata",
+        "en": "Decorate your own piñata",
+        "ko": "나만의 피냐타 꾸미기"
+      },
+      "emoji": "🪅"
     },
     {
       "id": "iv-dulcero-1230",
@@ -2591,7 +2849,13 @@
         "es": "Con factura de Q50 o más. Cupo limitado.",
         "en": "With a receipt of Q50 or more. Limited spots.",
         "ko": "Q50 이상 영수증 필요. 자리가 한정돼요."
-      }
+      },
+      "gancho": {
+        "es": "Hagan un dulcero",
+        "en": "Make a candy holder",
+        "ko": "사탕 담는 통 만들기"
+      },
+      "emoji": "🍬"
     },
     {
       "id": "iv-slime-0102",
@@ -2630,7 +2894,13 @@
         "es": "Con factura de Q50 o más. Cupo limitado.",
         "en": "With a receipt of Q50 or more. Limited spots.",
         "ko": "Q50 이상 영수증 필요. 자리가 한정돼요."
-      }
+      },
+      "gancho": {
+        "es": "Slime con mucho brillo",
+        "en": "Slime with lots of glitter",
+        "ko": "반짝이 가득 슬라임"
+      },
+      "emoji": "🌈"
     },
     {
       "id": "iv-reyes-0102",
@@ -2669,7 +2939,13 @@
         "es": "El sitio la pone el 2 de enero, pero en el texto dice 2 de febrero. Confirmá la fecha.",
         "en": "The site lists January 2, but its text says February 2. Confirm the date.",
         "ko": "사이트 목록은 1월 2일, 본문은 2월 2일이라 날짜를 꼭 확인하세요."
-      }
+      },
+      "gancho": {
+        "es": "¡Llegan los Reyes Magos!",
+        "en": "Here come the Three Kings!",
+        "ko": "동방박사가 와요!"
+      },
+      "emoji": "👑"
     },
     {
       "id": "nm-toyland",
@@ -2711,7 +2987,13 @@
         "es": "El sitio no publica el horario ni el último día. Preguntá en Instagram.",
         "en": "The site gives no hours or last day. Ask on Instagram.",
         "ko": "운영 시간과 마지막 날이 사이트에 없어요. 인스타로 물어보세요."
-      }
+      },
+      "gancho": {
+        "es": "Clavado en las pelotas",
+        "en": "Dive into the balls",
+        "ko": "공 속으로 풍덩"
+      },
+      "emoji": "🎈"
     },
     {
       "id": "nm-dream",
@@ -2753,7 +3035,13 @@
         "es": "El sitio no publica el horario ni el último día. Preguntá en Instagram.",
         "en": "The site gives no hours or last day. Ask on Instagram.",
         "ko": "운영 시간과 마지막 날이 사이트에 없어요. 인스타로 물어보세요."
-      }
+      },
+      "gancho": {
+        "es": "Santa llama a tu peque",
+        "en": "Santa calls your kid",
+        "ko": "산타가 아이에게 전화해요"
+      },
+      "emoji": "📞"
     },
     {
       "id": "nm-magic",
@@ -2795,7 +3083,13 @@
         "es": "El sitio no publica el horario ni el último día. Preguntá en Instagram.",
         "en": "The site gives no hours or last day. Ask on Instagram.",
         "ko": "운영 시간과 마지막 날이 사이트에 없어요. 인스타로 물어보세요."
-      }
+      },
+      "gancho": {
+        "es": "Llévense un peluche hecho por ustedes",
+        "en": "Take home a toy you made",
+        "ko": "직접 만든 인형 가져가기"
+      },
+      "emoji": "🧸"
     },
     {
       "id": "nm-sweet",
@@ -2837,7 +3131,13 @@
         "es": "El sitio no publica el horario ni el último día. Preguntá en Instagram.",
         "en": "The site gives no hours or last day. Ask on Instagram.",
         "ko": "운영 시간과 마지막 날이 사이트에 없어요. 인스타로 물어보세요."
-      }
+      },
+      "gancho": {
+        "es": "Armen su propio postre",
+        "en": "Make your own dessert",
+        "ko": "나만의 디저트 만들기"
+      },
+      "emoji": "🧁"
     },
     {
       "id": "po-station",
@@ -2879,7 +3179,13 @@
         "es": "El sitio no publica el horario ni el último día. Preguntá en Instagram.",
         "en": "The site gives no hours or last day. Ask on Instagram.",
         "ko": "운영 시간과 마지막 날이 사이트에 없어요. 인스타로 물어보세요."
-      }
+      },
+      "gancho": {
+        "es": "Clavado en las pelotas",
+        "en": "Dive into the balls",
+        "ko": "공 속으로 풍덩"
+      },
+      "emoji": "🎈"
     },
     {
       "id": "po-olis",
@@ -2921,7 +3227,13 @@
         "es": "El sitio no publica el horario ni el último día. Preguntá en Instagram.",
         "en": "The site gives no hours or last day. Ask on Instagram.",
         "ko": "운영 시간과 마지막 날이 사이트에 없어요. 인스타로 물어보세요."
-      }
+      },
+      "gancho": {
+        "es": "Un peluche hecho por ustedes",
+        "en": "A toy made by you",
+        "ko": "직접 만드는 인형"
+      },
+      "emoji": "🧸"
     },
     {
       "id": "miraflores-sharks",
@@ -2972,7 +3284,13 @@
         "es": "Q100 por persona. De 0 a 3 años entran gratis.",
         "en": "Q100 per person. Ages 0 to 3 are free.",
         "ko": "1인 Q100, 0~3세 무료."
-      }
+      },
+      "gancho": {
+        "es": "Tiburones de hace millones de años",
+        "en": "Sharks from millions of years ago",
+        "ko": "수백만 년 전의 상어"
+      },
+      "emoji": "🦈"
     },
     {
       "id": "tikal-villancicos-1224",
@@ -3006,7 +3324,13 @@
         10
       ],
       "instagram": "https://www.instagram.com/cctikalfutura/",
-      "puntual": true
+      "puntual": true,
+      "gancho": {
+        "es": "Canten juntos en Nochebuena",
+        "en": "Sing together on Christmas Eve",
+        "ko": "크리스마스이브에 함께 노래"
+      },
+      "emoji": "🎶"
     },
     {
       "id": "ok-toyland",
@@ -3051,7 +3375,13 @@
         "es": "El sitio no dice el último día. Confirmá antes de ir.",
         "en": "The site does not give the last day. Confirm first.",
         "ko": "마지막 날이 사이트에 없으니 확인하고 가세요."
-      }
+      },
+      "gancho": {
+        "es": "Clavado en las pelotas",
+        "en": "Dive into the balls",
+        "ko": "공 속으로 풍덩"
+      },
+      "emoji": "🎈"
     },
     {
       "id": "ok-jengibre",
@@ -3096,7 +3426,13 @@
         "es": "El sitio no dice el último día. Confirmá antes de ir.",
         "en": "The site does not give the last day. Confirm first.",
         "ko": "마지막 날이 사이트에 없으니 확인하고 가세요."
-      }
+      },
+      "gancho": {
+        "es": "Decoren una casita dulce",
+        "en": "Decorate a sweet little house",
+        "ko": "달콤한 과자 집 꾸미기"
+      },
+      "emoji": "🏠"
     },
     {
       "id": "ok-slime",
@@ -3141,7 +3477,13 @@
         "es": "El sitio no dice el último día. Confirmá antes de ir.",
         "en": "The site does not give the last day. Confirm first.",
         "ko": "마지막 날이 사이트에 없으니 확인하고 가세요."
-      }
+      },
+      "gancho": {
+        "es": "Preparen slime con sus manos",
+        "en": "Mix slime with your hands",
+        "ko": "손으로 슬라임 만들기"
+      },
+      "emoji": "🌈"
     },
     {
       "id": "ok-osito",
@@ -3186,7 +3528,13 @@
         "es": "El sitio no dice el último día. Confirmá antes de ir.",
         "en": "The site does not give the last day. Confirm first.",
         "ko": "마지막 날이 사이트에 없으니 확인하고 가세요."
-      }
+      },
+      "gancho": {
+        "es": "Un osito hecho por ustedes",
+        "en": "A teddy bear made by you",
+        "ko": "직접 만드는 곰인형"
+      },
+      "emoji": "🧸"
     },
     {
       "id": "cuentos-0108",
@@ -3221,7 +3569,13 @@
         9
       ],
       "puntual": true,
-      "instagram": "https://www.instagram.com/demuseogram/"
+      "instagram": "https://www.instagram.com/demuseogram/",
+      "gancho": {
+        "es": "Cuentos contados en voz alta",
+        "en": "Stories told out loud",
+        "ko": "소리 내어 들려주는 이야기"
+      },
+      "emoji": "📖"
     },
     {
       "id": "cuentos-0122",
@@ -3256,7 +3610,13 @@
         9
       ],
       "puntual": true,
-      "instagram": "https://www.instagram.com/demuseogram/"
+      "instagram": "https://www.instagram.com/demuseogram/",
+      "gancho": {
+        "es": "Cuentos contados en voz alta",
+        "en": "Stories told out loud",
+        "ko": "소리 내어 들려주는 이야기"
+      },
+      "emoji": "📖"
     },
     {
       "id": "epic-zone",
@@ -3329,7 +3689,13 @@
         "es": "Piden calcetines especiales.",
         "en": "Special socks required.",
         "ko": "전용 양말이 필요해요."
-      }
+      },
+      "gancho": {
+        "es": "Saltar, trepar y correr",
+        "en": "Jump, climb and run",
+        "ko": "뛰고 오르고 달리기"
+      },
+      "emoji": "🤸"
     },
     {
       "id": "palacio-nacional",
@@ -3389,7 +3755,13 @@
         6,
         10
       ],
-      "fijo": true
+      "fijo": true,
+      "gancho": {
+        "es": "Por dentro del palacio verde",
+        "en": "Inside the green palace",
+        "ko": "초록 궁전 안으로"
+      },
+      "emoji": "🏛️"
     },
     {
       "id": "navi-kart-2026",
@@ -3436,7 +3808,13 @@
       "ideal": [
         4,
         10
-      ]
+      ],
+      "gancho": {
+        "es": "Su primera vuelta de carreras",
+        "en": "Their first race lap",
+        "ko": "생애 첫 경주 한 바퀴"
+      },
+      "emoji": "🏎️"
     }
   ]
 }

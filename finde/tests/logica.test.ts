@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { elegir, evaluar, km, otroDia, semana, type Contexto } from '../src/elegir.ts';
 import { racha, retoDe, RETOS } from '../src/retos.ts';
+import { preguntaDe, PREGUNTAS } from '../src/trivia.ts';
 import { anunciosDe, errores, hoyGuate, leerAgenda, periodoEn, proxima, sinRevisar, sumar, type Evento } from '../src/logica.ts';
 const agenda = JSON.parse(readFileSync(new URL('../datos/eventos.json', import.meta.url), 'utf8'));
 const evs: Evento[] = agenda.eventos, de = (id: string) => evs.find((e) => e.id === id)!;
@@ -101,3 +102,8 @@ test('una descarga dañada no rompe la agenda', () => {
   assert.equal(leerAgenda({ version: 2 }), null);
   assert.equal(leerAgenda({ ...agenda, eventos: [evs[0], { id: 'malo' }, null] })!.eventos.length, 1);
 });
+test('la pregunta del día: tres opciones distintas en cada idioma, hay para toda edad y no se repite en cinco días', () => {
+  for (const q of PREGUNTAS) for (const i of ['es', 'en', 'ko'] as const) { assert.equal(new Set(q.opciones[i]).size, 3, q.id); assert.ok(q.pregunta[i] && q.luego[i], q.id); }
+  for (const edad of [null, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) assert.equal(new Set([0, 1, 2, 3, 4].map((n) => preguntaDe(sumar('2026-12-26', n), edad)?.id)).size, 5, `edad ${edad}`);
+});
+test('todo plan dice en una línea qué van a hacer', () => { for (const e of agenda.eventos) assert.ok(e.gancho?.es && e.gancho.en && e.gancho.ko && e.emoji, e.id); });

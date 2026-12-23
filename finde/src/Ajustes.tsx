@@ -6,9 +6,9 @@ import { ZONAS } from './elegir';
 import { C, F } from './tema';
 import type { Textos } from './textos';
 export const EDADES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-const SIESTAS = ['11-13', '12-14', '13-15', '14-16'];
+export const SIESTAS = ['11-13', '12-14', '13-15', '14-16'];
 export const textoEdad = (n: number, t: Textos) => (n === 0 ? t.bebe : `${n} ${n === 1 ? t.aniosUno : t.anios}`);
-const textoSiesta = (s: string) => s.split('-').map((h) => `${+h}:00`).join('–');
+export const textoSiesta = (s: string) => s.split('-').map((h) => `${+h}:00`).join('–');
 export function Ajustes({ visible, cerrar, prefs, cambiar, t }: { visible: boolean; cerrar: () => void; prefs: Prefs; cambiar: (p: Partial<Prefs>) => void; t: Textos }) {
   const m = useSafeAreaInsets();
   return <Modal visible={visible} transparent animationType="slide" onRequestClose={cerrar}>
