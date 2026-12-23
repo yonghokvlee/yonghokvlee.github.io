@@ -36,6 +36,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
       - run: npx expo prebuild -p android --no-install
-      - run: cd android && ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=arm64-v8a
+      - run: cd android && ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
       - uses: actions/upload-artifact@v4
         with: { name: finde-apk, path: finde/android/app/build/outputs/apk/release/app-release.apk }
+      - name: Permisos que pide el APK
+        run: |
+          A=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
+          "$A" dump badging android/app/build/outputs/apk/release/app-release.apk | grep -E "^(package|uses-permission|targetSdk|minSdk)"
+      - name: Permitir KVM
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Abrir la app en un emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, working-directory: finde, script: bash tests/emulador.sh }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: finde-emulador, path: finde/pruebas }

@@ -3,6 +3,8 @@ import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { servir } from './servidor.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
+// ANUNCIO=despues (donde está en la app) | entre (antes del tercer plan) | completa (pantalla completa al abrir): compara lugares para la publicidad.
+const ANUNCIO = process.env.ANUNCIO;
 const etiqueta = process.argv[2] ?? 'actual';
 const agenda = JSON.parse(readFileSync('datos/eventos.json', 'utf8'));
 const porId = Object.fromEntries(agenda.eventos.map((e) => [e.id, e]));
@@ -29,13 +31,14 @@ function control(n = 96) {
     fecha: new Date(Date.parse('2026-12-26') + al([...Array(21).keys()]) * 864e5).toISOString().slice(0, 10), hora: al(['08:00', '09:00', '10:30', '13:00', '15:00']), alto: al([[360, 740], [393, 780], [412, 850]]) }));
 }
 const P = process.argv[3] === 'control' ? control() : FIJOS;
+const PRUEBA = { id: 'prueba', negocio: 'Negocio de prueba', titulo: { es: 'Fiestas infantiles', en: 'Kids parties', ko: '생일 파티' }, texto: { es: 'Anuncio de ejemplo para medir', en: 'Sample ad', ko: '예시 광고' }, url: 'https://ejemplo.com/', desde: '2026-01-01', hasta: '2027-12-31' };
 const min = (h) => +h.slice(0, 2) * 60 + +h.slice(3);
 const srv = await servir('dist'), nav = await chromium.launch();
 mkdirSync('pruebas', { recursive: true });
 const salida = new Array(P.length);
 const uno = async (p, n) => {
   const ctx = await nav.newContext({ viewport: { width: p.alto[0], height: p.alto[1] } });
-  await ctx.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
+  await ctx.route((u) => u.hostname !== '127.0.0.1', (r) => (ANUNCIO && r.request().url().endsWith('eventos.json') ? r.fulfill({ json: { ...agenda, anuncios: [PRUEBA] }, headers: { 'access-control-allow-origin': '*' } }) : r.abort()));
   // Preferencias que la persona elegiría una vez; las versiones viejas solo entienden "edad".
   await ctx.addInitScript((d) => localStorage.setItem('finde:prefs', JSON.stringify(d)), { idioma: 'es', edad: p.edad, zona: p.zona, siesta: p.siesta, gratis: p.gratis, guardados: [] });
   const g = await ctx.newPage();
@@ -45,15 +48,18 @@ const uno = async (p, n) => {
   if (p.lluvia && await g.getByTestId('lluvia').count()) await g.getByTestId('lluvia').click();
   if (p.gratis && await g.getByTestId('gratis').count() && !(await g.getByTestId('gratis').getAttribute('aria-pressed') === 'true')) await g.getByTestId('gratis').click();
   await g.waitForTimeout(80);
+  if (ANUNCIO === 'entre') await g.evaluate(() => { const a = document.querySelector('[data-testid=anuncio-tres]'), k = document.querySelectorAll('[data-testid^="pick-"]'); if (a && k[2]) k[2].before(a); });
+  if (ANUNCIO === 'completa') await g.evaluate(() => { const d = document.createElement('div'); d.dataset.testid = 'tapa'; d.style.cssText = 'position:fixed;inset:0;background:#000;z-index:99'; document.body.append(d); });
   const v = await g.evaluate(() => {
     const sel = document.querySelector('[data-testid^="pick-"]') ? '[data-testid^="pick-"]' : '[data-testid^="evento-"]';
-    const cs = [...document.querySelectorAll(sel)].slice(0, 3), alto = innerHeight;
+    const cs = [...document.querySelectorAll(sel)].slice(0, 3), tapa = !!document.querySelector('[data-testid=tapa]'), alto = tapa ? 0 : innerHeight, an = document.querySelector('[data-testid=anuncio-tres]')?.getBoundingClientRect();
     const pulsables = [...document.querySelectorAll('[role=button],[role=tab],[role=link],a')].map((x) => x.getBoundingClientRect()).filter((r) => r.width && r.top < alto);
     const letras = [...document.querySelectorAll('[dir=auto]')].filter((x) => x.getBoundingClientRect().top < alto && x.textContent.trim()).map((x) => parseFloat(getComputedStyle(x).fontSize));
     return {
+      anuncio: tapa || (!!an && Math.min(an.bottom, innerHeight) - an.top >= an.height / 2),
       ids: cs.map((c) => c.dataset.testid.replace(/^(pick|evento)-/, '')), dentro: cs.filter((c) => c.getBoundingClientRect().bottom <= alto).length,
       enlace: cs.filter((c) => { const l = c.querySelector('[data-testid^="fuente-"],[data-testid^="insta-"]'); return l && l.getBoundingClientRect().bottom <= alto; }).length,
-      chicos: pulsables.filter((r) => r.height < 43.5 || r.width < 43.5).length, letraMin: Math.min(...letras), ancho: document.documentElement.scrollWidth <= innerWidth,
+      chicos: pulsables.filter((r) => r.height < 43.5 || r.width < 43.5).length, letraMin: letras.length ? Math.min(...letras) : 0, ancho: document.documentElement.scrollWidth <= innerWidth,
       manana: !!document.querySelector('[data-testid="otro-dia"]'),
     };
   });
@@ -103,6 +109,6 @@ const media = (k) => salida.reduce((a, x) => a + x.puntos[k], 0) / salida.length
 const r = Object.fromEntries(['encaja', 'vistazo', 'enlace', 'comodo', 'salida'].map((k) => [k, +media(k).toFixed(1)])); r.diario = +(10 * dias / 14).toFixed(1);
 const total = +Object.values(r).reduce((a, b) => a + b, 0).toFixed(1);
 const causas = {}; for (const x of salida) for (const f of x.fallas) { const c = f.includes(': ') ? f.split(': ')[1] : f; causas[c] = (causas[c] ?? 0) + 1; }
-console.log(etiqueta, 'TOTAL', total, '/ 100', JSON.stringify(r)); console.log('causas', JSON.stringify(Object.entries(causas).sort((a, b) => b[1] - a[1]))); console.log('días flojos', flojos.join(', ') || 'ninguno');
+console.log(etiqueta, 'TOTAL', total, '/ 100', JSON.stringify(r)); if (ANUNCIO) console.log('anuncio a la vista sin deslizar', (100 * salida.filter((x) => x.medidas.anuncio).length / salida.length).toFixed(0) + '%'); console.log('causas', JSON.stringify(Object.entries(causas).sort((a, b) => b[1] - a[1]))); console.log('días flojos', flojos.join(', ') || 'ninguno');
 console.log(salida.filter((x) => x.total < 80).map((x) => `${x.nombre} ${x.total.toFixed(0)}: ${x.fallas.join('; ')} [${x.medidas.chicos} chicos, letra ${x.medidas.letraMin}]`).join('\n'));
 writeFileSync(`pruebas/${etiqueta}.json`, JSON.stringify({ total, r, causas, flojos, salida }, null, 1));

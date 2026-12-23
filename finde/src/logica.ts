@@ -19,7 +19,9 @@ export type Evento = {
   fuente: { nombre: string; url: string; tipo: 'oficial' | 'prensa' | 'organizador' };
   verificado: string;
 };
-export type Agenda = { version: 1; actualizado: string; eventos: Evento[] };
+/** Publicidad de un negocio local. Va aparte de los eventos para que pagar nunca cambie qué se recomienda. */
+export type Patrocinio = { id: string; negocio: string; titulo: Texto; texto: Texto; url: string; desde: string; hasta: string };
+export type Agenda = { version: 1; actualizado: string; eventos: Evento[]; anuncios?: Patrocinio[] };
 
 const DIA = 86_400_000;
 /** Guatemala usa UTC-6 todo el año, sin horario de verano. */
@@ -78,5 +80,20 @@ export function errores(e: any): string[] {
 export function leerAgenda(x: any): Agenda | null {
   if (x?.version !== 1 || !fechaOk(x.actualizado) || !Array.isArray(x.eventos)) return null;
   const eventos = x.eventos.filter((e: unknown) => !errores(e).length);
-  return eventos.length ? { version: 1, actualizado: x.actualizado, eventos } : null;
+  const anuncios = Array.isArray(x.anuncios) ? x.anuncios.filter((p: unknown) => !erroresAnuncio(p).length) : [];
+  return eventos.length ? { version: 1, actualizado: x.actualizado, eventos, anuncios } : null;
+}
+export function erroresAnuncio(p: any): string[] {
+  const m: string[] = [];
+  if (!p || typeof p !== 'object') return ['no es un objeto'];
+  if (![p.id, p.negocio].every((v) => typeof v === 'string' && v)) m.push('falta id o negocio');
+  if (!textoOk(p.titulo) || !textoOk(p.texto)) m.push('falta texto en es, en o ko');
+  if (!fechaOk(p.desde) || !fechaOk(p.hasta) || p.desde > p.hasta) m.push('fecha inválida');
+  if (typeof p.url !== 'string' || !/^https:\/\/[^/]/.test(p.url)) m.push('falta enlace https');
+  return m;
+}
+/** Reparte los espacios entre los anunciantes vigentes: cada día empieza uno distinto. */
+export function anunciosDe(a: Agenda, hoy: string, n: number): (Patrocinio | undefined)[] {
+  const v = (a.anuncios ?? []).filter((p) => p.desde <= hoy && hoy <= p.hasta), d = diasEntre('2026-01-01', hoy);
+  return Array.from({ length: n }, (_, k) => (k < v.length ? v[(d + k) % v.length] : undefined));
 }

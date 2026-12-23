@@ -44,6 +44,14 @@ const casos = {
     const e = { ...agenda.eventos[0], id: 'nuevo', titulo: { es: 'Plan nuevo', en: 'New', ko: '새 행사' }, zona: 'Zona 9', lugar: 'Otro lugar' };
     const { p } = await abrir({ remoto: { ...agenda, actualizado: '2026-12-26', eventos: [e, ...agenda.eventos] } }); await p.getByText('Plan nuevo').waitFor({ timeout: 5000 });
   },
+  async 'el anuncio va debajo de los tres planes, dice Anuncio y no tapa los enlaces'() {
+    const x = { es: 'Fiesta de prueba', en: 'Test party', ko: '테스트' }, p0 = { id: 'x', negocio: 'Negocio', titulo: x, texto: x, url: 'https://ejemplo.com/', desde: '2026-12-01', hasta: '2026-12-31' };
+    const { p, c, salio } = await abrir({ remoto: { ...agenda, anuncios: [p0] }, escala: 2 }), a = p.getByTestId('anuncio-tres'); await a.waitFor();
+    assert.match(await a.innerText(), /^Anuncio/); const ids = await picks(p); assert.equal(ids.length, 3);
+    assert.ok((await a.boundingBox()).y > (await p.getByTestId(`pick-${ids[2]}`).boundingBox()).y); await a.scrollIntoViewIfNeeded(); await p.screenshot({ path: 'pruebas/anuncio.png' });
+    const [n] = await Promise.all([c.waitForEvent('page'), p.getByTestId(`fuente-${ids[0]}`).click()]); await n.waitForLoadState(); assert.ok(salio.includes(agenda.eventos.find((e) => e.id === ids[0]).fuente.url));
+  },
+  async 'la semana se abre solo si la persona lo pide'() { const { p } = await abrir({ escala: 2 }); assert.equal(await p.locator('[data-testid^="semana-"]').count(), 0); await p.getByTestId('ver-semana').click(); await p.getByTestId('compartir-semana').scrollIntoViewIfNeeded(); assert.ok(await p.locator('[data-testid^="semana-"]').count() >= 5); await p.screenshot({ path: 'pruebas/semana.png' }); },
   async 'una agenda dañada se ignora'() { const { p, errores } = await abrir({ remoto: { version: 9 } }); await p.waitForTimeout(300); assert.equal((await picks(p)).length, 3); assert.deepEqual(errores, []); },
   async 'inglés y coreano completos'() { for (const i of ['en', 'ko']) { const { p, errores } = await abrir({ escala: 2 }); await p.getByTestId(`idioma-${i}`).click(); await p.waitForTimeout(150); const t = await p.getByTestId('listo').innerText(); assert.ok(!/undefined|Gratis\b/.test(t)); assert.deepEqual(errores, []); await p.screenshot({ path: `pruebas/idioma-${i}.png` }); } },
 };

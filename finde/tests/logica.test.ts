@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { elegir, evaluar, km, otroDia, type Contexto } from '../src/elegir.ts';
-import { errores, hoyGuate, leerAgenda, periodoEn, proxima, sinRevisar, type Evento } from '../src/logica.ts';
+import { elegir, evaluar, km, otroDia, semana, type Contexto } from '../src/elegir.ts';
+import { anunciosDe, errores, hoyGuate, leerAgenda, periodoEn, proxima, sinRevisar, type Evento } from '../src/logica.ts';
 const agenda = JSON.parse(readFileSync(new URL('../datos/eventos.json', import.meta.url), 'utf8'));
 const evs: Evento[] = agenda.eventos, de = (id: string) => evs.find((e) => e.id === id)!;
 const ctx = (p: Partial<Contexto> = {}): Contexto => ({ edad: null, zona: null, siesta: null, gratis: false, lluvia: false, hoy: '2026-12-23', fecha: '2026-12-26', ahora: 600, ...p });
@@ -67,6 +67,14 @@ test('redes sociales solo si lo mandó el organizador; enlaces solo https', () =
   assert.equal(con('https://www.instagram.com/p/abc/', 'organizador').length, 0);
   assert.equal(con('javascript:alert(1)', 'oficial').length, 1);
 });
+test('los anuncios van aparte, con fechas y enlace https, y rotan por día', () => {
+  const p = (id: string) => ({ id, negocio: 'Prueba', titulo: evs[0].titulo, texto: evs[0].titulo, url: 'https://ejemplo.com/', desde: '2026-12-01', hasta: '2026-12-31' });
+  const a = leerAgenda({ ...agenda, anuncios: [p('a'), p('b'), { ...p('c'), url: 'javascript:alert(1)' }, { ...p('d'), hasta: 'x' }] })!;
+  assert.deepEqual(a.anuncios!.map((x) => x.id), ['a', 'b']);
+  assert.notEqual(anunciosDe(a, '2026-12-26', 1)[0]!.id, anunciosDe(a, '2026-12-27', 1)[0]!.id);
+  assert.deepEqual(anunciosDe(a, '2027-01-01', 2), [undefined, undefined]);
+});
+test('la semana no repite planes', () => { const s = semana(evs, ctx({ hoy: '2026-12-26', fecha: '2026-12-26' })), v = s.map((x) => x.plan.evento.id); assert.ok(v.length >= 5); assert.equal(new Set(v).size, v.length); });
 test('una descarga dañada no rompe la agenda', () => {
   assert.equal(leerAgenda(null), null);
   assert.equal(leerAgenda({ version: 2 }), null);

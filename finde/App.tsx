@@ -1,15 +1,17 @@
 import '@expo/metro-runtime';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Tejido } from './src/Adornos';
 import { Ajustes, textoEdad } from './src/Ajustes';
 import { Boton, Ficha, T } from './src/base';
 import { useAgenda, usePrefs } from './src/datos';
-import { elegir, evaluar, otroDia, type Contexto, type Plan } from './src/elegir';
-import { hoyGuate, periodoEn, proxima, sumar } from './src/logica';
+import { elegir, evaluar, otroDia, semana, type Contexto, type Plan } from './src/elegir';
+import { anunciosDe, hoyGuate, periodoEn, proxima, sumar } from './src/logica';
+import { Espacio } from './src/Patrocinio';
+import { Semana } from './src/Semana';
 import { inicial, Tarjeta } from './src/Tarjeta';
 import { C, F } from './src/tema';
 import { fechaCorta, nombreDia, TEXTOS } from './src/textos';
@@ -28,7 +30,7 @@ function useAhora() {
 
 function Inicio() {
   const m = useSafeAreaInsets(), { hoy, ahora } = useAhora(), agenda = useAgenda(), { prefs, cambiar } = usePrefs();
-  const [elegida, setElegida] = useState<string | null>(null), [guardados, setGuardados] = useState(false), [lluvia, setLluvia] = useState(false), [ajustes, setAjustes] = useState(false);
+  const [elegida, setElegida] = useState<string | null>(null), [guardados, setGuardados] = useState(false), [lluvia, setLluvia] = useState(false), [ajustes, setAjustes] = useState(false), [semanaDe, setSemanaDe] = useState('');
   const fecha = elegida && elegida >= hoy ? elegida : hoy;
   const { tres, mas, otro, pagados } = useMemo(() => {
     if (!prefs) return { tres: [], mas: [], otro: null, pagados: false };
@@ -52,14 +54,16 @@ function Inicio() {
   };
   const perfil = [prefs.edad !== null && textoEdad(prefs.edad, t), prefs.zona?.replace('Zona ', 'Z')].filter(Boolean).join(' · ');
   const guard = agenda.eventos.filter((e) => prefs.guardados.includes(e.id)).flatMap((e) => { const f = proxima(e, hoy); return f ? [{ e, f }] : []; }).sort((a, b) => a.f.localeCompare(b.f));
+  const dias = semana(agenda.eventos, { ...prefs, fecha: hoy, hoy, ahora, lluvia: false });
+  const [ad1, ad2] = anunciosDe(agenda, hoy, 2);
   const cuando = fecha === hoy ? '' : ` ${i === 'es' ? nombreDia(fecha, i).toLowerCase() : nombreDia(fecha, i)}`;
   return <View style={{ flex: 1, backgroundColor: C.cielo }} testID="listo">
     <StatusBar style="light" />
-    <View style={[s.cabeza, { paddingTop: m.top + 4 }]}><View style={[s.ancho, s.fila]}>
-      <T role="heading" style={s.marca}>Finde Peque</T>
+    <View testID="cabeza" style={[s.cabeza, { paddingTop: m.top + 4 }]}><View style={[s.ancho, s.fila]}>
+      <T role="heading" numberOfLines={1} maxFontSizeMultiplier={1} style={s.marca}>Finde Peque</T>
       <View style={{ flexDirection: 'row' }}>
         {(['es', 'en', 'ko'] as const).map((x) => <Pressable key={x} testID={`idioma-${x}`} accessibilityRole="button" accessibilityLabel={{ es: 'Español', en: 'English', ko: '한국어' }[x]} accessibilityState={{ selected: x === i }} onPress={() => cambiar({ idioma: x })} style={s.idioma}>
-          <T style={{ color: x === i ? C.sol : C.blanco, fontFamily: x === i ? F.fuerte : F.texto }}>{{ es: 'ES', en: 'EN', ko: '한' }[x]}</T>
+          <T numberOfLines={1} maxFontSizeMultiplier={1} style={{ fontSize: 14, color: x === i ? C.sol : C.blanco, fontFamily: x === i ? F.fuerte : F.texto }}>{{ es: 'Español', en: 'English', ko: '한국어' }[x]}</T>
         </Pressable>)}
       </View>
     </View></View>
@@ -83,11 +87,13 @@ function Inicio() {
         {pagados ? <T testID="pagados" style={{ marginBottom: 4 }}>{t.sinGratisHay}</T> : null}
         <T role="heading" style={s.h}>{tres.length === 3 ? (cuando ? t.tresDia + cuando : t.tres) : cuando ? t.pocosDia + cuando : t.pocos}</T>
         {tres.map((x, n) => tarjeta(x, fecha, n + 1))}
+        {tres.length ? <Espacio p={ad1} i={i} t={t} lugar="tres" /> : null}
         {!tres.length ? <T style={s.vacio} testID="vacio">{t.nada}</T> : null}
         {otro ? <Boton testID="otro-dia" fuerte texto={`${t.mejor}: ${nombreDia(otro, i)}, ${fechaCorta(otro, i)}`} onPress={() => setElegida(otro)} /> : null}
         {tres.length < 3 && prefs.gratis && !pagados ? <View style={{ marginTop: 8 }}><Boton testID="sin-gratis" texto={t.sinGratis} onPress={() => cambiar({ gratis: false })} /></View> : null}
+        {fecha === hoy ? <Semana dias={dias} abierta={semanaDe === hoy} alAbrir={() => setSemanaDe(hoy)} alElegir={setElegida} i={i} t={t} /> : null}
         {mas.length ? <T role="heading" style={[s.h, { marginTop: 12 }]}>{t.mas}</T> : null}
-        {mas.map((x) => tarjeta(x, fecha))}
+        {mas.map((x, n) => <Fragment key={x.evento.id}>{n === 6 ? <Espacio p={ad2} i={i} t={t} lugar="mas" /> : null}{tarjeta(x, fecha)}</Fragment>)}
       </View>}
       <T style={s.aviso}>{t.actualizada} {fechaCorta(agenda.actualizado, i)}. {t.aviso}</T>
     </View></ScrollView>
@@ -108,8 +114,8 @@ const s = StyleSheet.create({
   ancho: { width: '100%', maxWidth: 560 },
   cabeza: { backgroundColor: C.azul, paddingHorizontal: 12, paddingBottom: 2, alignItems: 'center' },
   fila: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  marca: { fontFamily: F.fuerte, fontSize: 25, lineHeight: 34, color: C.blanco },
-  idioma: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  marca: { fontFamily: F.fuerte, fontSize: 22, lineHeight: 34, color: C.blanco },
+  idioma: { minWidth: 44, minHeight: 44, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center' },
   dias: { gap: 6, paddingVertical: 8 },
   dia: { width: 50, height: 50, borderRadius: 13, backgroundColor: C.blanco, alignItems: 'center', justifyContent: 'center' },
   diaSi: { backgroundColor: C.sol },

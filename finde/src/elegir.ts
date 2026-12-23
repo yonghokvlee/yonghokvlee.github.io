@@ -70,3 +70,13 @@ export function otroDia(eventos: Evento[], c: Contexto): string | null {
   for (let i = 1; i <= 7; i++) { const fecha = sumar(c.fecha, i); if (elegir(eventos, { ...c, fecha, lluvia: false }).length === 3) return fecha; }
   return null;
 }
+
+/** Un plan distinto por día durante siete días; se salta los días en que nada nuevo sirve. */
+export function semana(evs: Evento[], c: Contexto): { fecha: string; plan: Plan }[] {
+  const van = new Set<string>();
+  return Array.from({ length: 7 }, (_, n) => sumar(c.hoy, n)).flatMap((fecha) => {
+    const plan = elegir(evs, { ...c, fecha, lluvia: false, vistos: {} }).find((x) => !van.has(x.evento.id));
+    if (!plan) return [];
+    van.add(plan.evento.id); return [{ fecha, plan }];
+  });
+}
