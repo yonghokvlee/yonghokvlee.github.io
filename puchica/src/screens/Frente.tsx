@@ -2,6 +2,8 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Accelerometer } from 'expo-sensors';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, useWindowDimensions, View } from 'react-native';
+import { Camioneta } from '../Camioneta';
+import { Chepe } from '../Chepe';
 import { CATEGORIAS } from '../data/palabras';
 import { INICIAL, type Cambiar, type Datos } from '../guardado';
 import { inclinar } from '../logic/frente';
@@ -50,7 +52,7 @@ export function Frente({ datos, cambiar, salir, terminada, festejar }: { datos: 
       setRes(r); setNoche([...noche.slice(0, -1), nuevo]);
       cambiar({ cabales: datos.cabales + nuevo - ok, mejorFrente: Math.max(antes, nuevo) });
     };
-    return <Pantalla color={COLOR} titulo={tr('Se acabó el tiempo')} salir={() => festejar(() => { setMazo(null); setRes(null); })}
+    return <Pantalla color={COLOR} titulo={tr('Se acabó el tiempo')} cielo={<Chepe cara={ok ? 'grita' : 'ay'} lado={150} />} salir={() => festejar(() => { setMazo(null); setRes(null); })}
       pie={<Boton texto={tr('Le toca a otro')} testID="otra" onPress={() => festejar(() => setPasar(true))} />}>
       <T testID="total" style={{ fontFamily: F.grande, color: C.sol, fontSize: 80, lineHeight: 108, textAlign: 'center' }}>{ok}</T>
       <T style={{ color: C.blanco, fontSize: 22, lineHeight: 30, textAlign: 'center', marginBottom: 14 }}>{ok === 1 ? tr('palabra adivinada') : tr('palabras adivinadas')}</T>
@@ -63,7 +65,7 @@ export function Frente({ datos, cambiar, salir, terminada, festejar }: { datos: 
       <Avance datos={datos} />
     </Pantalla>;
   }
-  return <Pantalla color={COLOR} titulo={tr(RUTAS.frente.nombre)} salir={salir} pie={<Boton texto={tr('¡Dale, dale!')} testID="arrancar" onPress={arrancar} />}>
+  return <Pantalla color={COLOR} titulo={tr(RUTAS.frente.nombre)} salir={salir} cielo={<Camioneta color={RUTAS.frente.color} ancho={250} />} pie={<Boton texto={tr('¡Dale, dale!')} testID="arrancar" onPress={arrancar} />}>
     <Reglas juego="frente" sabe={datos.sabe} />
     <Opciones elegidas={datos.catsFrente} normales={INICIAL.catsFrente} onCambio={(catsFrente) => cambiar({ catsFrente })}>
     <Titulo>{tr('¿De qué jugamos?')}</Titulo>

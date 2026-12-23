@@ -46,9 +46,8 @@ function Vuelta({ datos, cambiar, salir, terminada, festejar, rapido }: P & { ra
   }} />;
   if (pasos && fin !== null) {
     const e = estrellas(fin), i = cual % VIAJES, deja = POR_DEPTO - 1 - (i % POR_DEPTO), dep = DEPTOS[Math.floor(i / POR_DEPTO)].n;
-    return <Pantalla color={COLOR} titulo={dep} salir={() => festejar(() => setPasos(null))}
+    return <Pantalla color={COLOR} titulo={dep} centrado cielo={<Chepe cara={e === 3 ? 'grita' : 'feliz'} lado={150} />} salir={() => festejar(() => setPasos(null))}
       pie={<><Boton texto={tr('Siguiente viaje')} testID="otra" onPress={() => festejar(() => arrancar(Math.max(datos.vuelta, cual + 1)))} /><Boton tono="borde" texto={tr('Ver el mapa')} testID="a-mapa" onPress={() => festejar(() => setPasos(null))} /></>}>
-      <View style={{ alignItems: 'center', marginTop: 6 }}><Chepe cara={e === 3 ? 'grita' : 'feliz'} lado={130} /></View>
       <Estrellas n={e} lado={54} />
       <T testID="viaje-fin" style={{ color: C.sol, fontFamily: F.fuerte, fontSize: 30, lineHeight: 42, textAlign: 'center' }}>{e === 3 ? tr('¡Sin un solo error!') : tr('¡Llegaste!')}</T>
       <T style={{ color: C.blanco, fontSize: 21, lineHeight: 29, textAlign: 'center', marginTop: 6 }}>{deja ? deja === 1 ? tr('Te falta 1 viaje para la postal de {d}.', { d: dep }) : tr('Te faltan {n} viajes para la postal de {d}.', { n: deja, d: dep }) : tr('Ganaste la postal de {d}.', { d: dep })}</T>

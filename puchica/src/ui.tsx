@@ -1,7 +1,8 @@
 import { Children, useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Animated, BackHandler, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Line, Path } from 'react-native-svg';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
+import { Faja } from './Adornos';
 import { CATEGORIAS } from './data/palabras';
 import { tr } from './idioma';
 import { pideCalma } from './quieto';
@@ -30,8 +31,8 @@ function letraCoreana(style: StyleProp<TextStyle>): TextStyle {
 }
 
 /** El nombre de la pantalla, o el de una persona en grande. */
-export function Letrero({ children, chico }: { children: ReactNode; chico?: boolean }) {
-  return <T accessibilityRole="header" style={{ fontFamily: F.fuerte, color: chico ? C.crema : C.sol, fontSize: chico ? 19 : 34, lineHeight: chico ? 26 : 44, textAlign: 'center' }}>{children}</T>;
+export function Letrero({ children, chico, tinta }: { children: ReactNode; chico?: boolean; tinta?: string }) {
+  return <T accessibilityRole="header" style={{ fontFamily: F.fuerte, color: tinta ?? (chico ? C.crema : C.sol), fontSize: chico ? 19 : 34, lineHeight: chico ? 26 : 44, textAlign: 'center' }}>{children}</T>;
 }
 
 export function Boton({ texto, onPress, tono = 'sol', style, testID, disabled }: {
@@ -43,9 +44,9 @@ export function Boton({ texto, onPress, tono = 'sol', style, testID, disabled }:
   </Pressable>;
 }
 
-export function Atras({ onPress, etiqueta = tr('Regresar') }: { onPress: () => void; etiqueta?: string }) {
+export function Atras({ onPress, etiqueta = tr('Regresar'), tinta = C.blanco }: { onPress: () => void; etiqueta?: string; tinta?: string }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={etiqueta} testID="atras" onPress={onPress} style={e.atras}>
-    <Svg width={24} height={24} viewBox="0 0 24 24"><Path d="M15 4 L7 12 L15 20" stroke={C.blanco} strokeWidth={2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
+    <Svg width={24} height={24} viewBox="0 0 24 24"><Path d="M15 4 L7 12 L15 20" stroke={tinta} strokeWidth={2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
   </Pressable>;
 }
 
@@ -58,22 +59,36 @@ export function Boleto({ children, style }: { children: ReactNode[]; style?: Sty
   return <View style={[{ backgroundColor: C.crema, borderRadius: 8, overflow: 'hidden' }, style]}>{Children.toArray(children).map((x, i) => <View key={i}>{i ? <View style={{ paddingHorizontal: 18, marginTop: -1, marginBottom: -1, zIndex: 1 }}><Raya /></View> : null}{x}</View>)}</View>;
 }
 
+/** El cielo de la portada, para que un final se sienta como llegar a algún lado. */
+function Cielo({ children }: { children: ReactNode }) {
+  return <View style={{ alignSelf: 'stretch', backgroundColor: C.sol }}>
+    <View style={{ height: 172, justifyContent: 'flex-end', alignItems: 'center', overflow: 'hidden' }}>
+      <Svg style={{ position: 'absolute', left: 0, bottom: 0 }} width="100%" height={150} viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice">
+        <Circle cx={96} cy={52} r={26} fill={C.luz} /><Path d="M170 150 C240 130 270 80 306 34 Q313 26 321 34 L330 31 C360 80 400 130 470 150 Z" fill={C.cerro} />
+        <Path d="M-300 150 V118 Q-120 84 40 112 Q140 128 230 108 Q330 86 420 112 Q560 134 700 104 V150 Z" fill={C.milpa} />
+      </Svg>
+      <View style={{ marginBottom: 8 }}>{children}</View>
+    </View>
+    <View style={{ backgroundColor: C.vino, height: 28 }}><Faja alto={24} /></View>
+  </View>;
+}
 /** Pantalla de adentro: nombre arriba, contenido y botón fijo abajo. */
-export function Pantalla({ color, titulo, salir, pie, children, centrado, parte, lista, fijo }: {
-  color: string; titulo?: string; salir?: () => void; pie?: ReactNode; children: ReactNode; centrado?: boolean; parte?: number; fijo?: boolean; lista?: Ref<ScrollViewInstance>;
+export function Pantalla({ color, titulo, salir, pie, children, centrado, parte, lista, fijo, cielo }: {
+  color: string; titulo?: string; cielo?: ReactNode; salir?: () => void; pie?: ReactNode; children: ReactNode; centrado?: boolean; parte?: number; fijo?: boolean; lista?: Ref<ScrollViewInstance>;
 }) {
   const m = useSafeAreaInsets(), [x] = useState(() => new Animated.Value(pideCalma() || fijo ? 0 : 28));
   // Cada pantalla llega de la derecha, como pasar una hoja.
   useEffect(() => { Animated.timing(x, { toValue: 0, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }, []);
   return <View style={{ flex: 1, backgroundColor: color, overflow: 'hidden' }}>
-    <View style={{ paddingTop: m.top + 8, paddingHorizontal: 12, minHeight: m.top + 60, flexDirection: 'row', alignItems: 'center' }}>
-      {salir ? <Atras onPress={salir} /> : <View style={{ width: 44 }} />}
-      <View style={{ flex: 1, alignItems: 'center' }}>{titulo ? <Letrero chico>{titulo}</Letrero> : null}</View>
+    <View style={{ paddingTop: m.top + 8, paddingHorizontal: 12, minHeight: m.top + 60, flexDirection: 'row', alignItems: 'center', backgroundColor: cielo ? C.sol : undefined }}>
+      {salir ? <Atras onPress={salir} tinta={cielo ? C.vino : undefined} /> : <View style={{ width: 44 }} />}
+      <View style={{ flex: 1, alignItems: 'center' }}>{titulo ? <Letrero chico tinta={cielo ? C.vino : undefined}>{titulo}</Letrero> : null}</View>
       <View style={{ width: 44 }} />
     </View>
     {parte === undefined ? null : <View style={{ height: 4, backgroundColor: C.hondo, marginTop: 6 }}><View testID="parte" style={{ height: 4, width: `${Math.max(0.04, parte) * 100}%`, backgroundColor: C.sol }} /></View>}
-    {fijo ? <View style={[e.cuerpo, { flex: 1, paddingBottom: 0 }]}><View style={e.ancho}>{children}</View></View> : <ScrollView ref={lista} style={{ flex: 1 }} contentContainerStyle={[e.cuerpo, centrado && { flexGrow: 1, justifyContent: 'center' }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-      <Animated.View style={[e.ancho, { transform: [{ translateX: x }] }]}>{children}</Animated.View>
+    {fijo ? <View style={[e.cuerpo, { flex: 1, paddingBottom: 0 }]}><View style={e.ancho}>{children}</View></View> : <ScrollView ref={lista} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }} bounces={!cielo} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+      {cielo ? <Cielo>{cielo}</Cielo> : null}
+      <View style={[e.cuerpo, centrado && { flexGrow: 1, justifyContent: 'center' }]}><Animated.View style={[e.ancho, { transform: [{ translateX: x }] }]}>{children}</Animated.View></View>
     </ScrollView>}
     {pie ? <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: Math.max(m.bottom, 16) + 4, alignItems: 'center' }}><View style={[e.ancho, { gap: 10 }]}>{pie}</View></View> : null}
   </View>;

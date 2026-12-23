@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
+import { Camioneta } from '../Camioneta';
+import { Chepe } from '../Chepe';
 import { CATEGORIAS } from '../data/palabras';
 import { INICIAL, type Cambiar, type Datos } from '../guardado';
 import { ganadores, MAX_JUGADORES, META, MIN_JUGADORES, maxImpostores, puntos, repartir, sortearEvento, type Evento, type Final } from '../logic/impostor';
@@ -71,7 +73,7 @@ export function Impostor({ datos, cambiar, salir, terminada, festejar }: { datos
     }} />;
   if (fase.f === 'hablar') return <Hablar fin={reloj.current} evento={ronda.evento} empieza={nombres[ronda.empieza]} salir={preguntar} seguir={() => setFase({ f: 'votar' })} />;
   if (fase.f === 'votar') return <Votar nombres={nombres} salir={() => setFase({ f: 'hablar' })} elegir={(i) => (ronda.impostores.includes(i) ? (sonar('cabal'), setFase({ f: 'adivina', j: i })) : terminar('escapo'))} />;
-  if (fase.f === 'adivina') return <Pantalla color={COLOR} titulo={tr('¡Lo agarraron!')} salir={preguntar} centrado
+  if (fase.f === 'adivina') return <Pantalla color={COLOR} titulo={tr('¡Lo agarraron!')} salir={preguntar} centrado cielo={<Chepe cara="grita" lado={150} />}
     pie={<><Boton texto={tr('Sí, la adivinó')} testID="adivino-si" onPress={() => terminar('adivino')} /><Boton tono="borde" texto={tr('No le atinó')} testID="adivino-no" onPress={() => terminar('atrapado')} /></>}>
     <Letrero>{nombres[fase.j]}</Letrero>
     <T style={{ color: C.blanco, fontSize: 22, lineHeight: 31, textAlign: 'center', marginTop: 20 }}>{tr('es impostor. Le queda una oportunidad: que diga cuál cree que es la palabra secreta.')}</T>
@@ -179,7 +181,7 @@ function Hablar({ fin, empieza, evento, seguir, salir }: { fin: number; empieza:
     return () => clearInterval(id);
   }, [fin]);
   useEffect(() => { if (s === 0) sonar('fin'); }, [s]);
-  return <Pantalla color={COLOR} titulo={evento?.muda ? tr('Sin hablar') : tr('A hablar')} salir={salir} centrado pie={<Boton texto={tr('Ya, a votar')} testID="a-votar" onPress={seguir} />}>
+  return <Pantalla color={COLOR} titulo={evento?.muda ? tr('Sin hablar') : tr('A hablar')} salir={salir} centrado cielo={<Camioneta color={RUTAS.impostor.color} ancho={250} />} pie={<Boton texto={tr('Ya, a votar')} testID="a-votar" onPress={seguir} />}>
     {evento ? <View testID="evento" style={{ backgroundColor: C.sol, borderRadius: 8, padding: 14, marginBottom: 16 }}>
       <T style={{ fontFamily: F.fuerte, fontSize: 24, lineHeight: 34, textAlign: 'center' }}>{tr(evento.t)}</T><T style={{ fontSize: 19, textAlign: 'center' }}>{tr(evento.d)}</T></View> : null}
     <T style={{ color: C.blanco, fontSize: 22, textAlign: 'center' }}>{tr('Empieza')}</T>

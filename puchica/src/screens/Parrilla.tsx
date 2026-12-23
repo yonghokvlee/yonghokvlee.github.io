@@ -227,11 +227,10 @@ function Llegada({ modo, v, antes, semana, hoy, datos, otra, salir, aReto }: { a
     } catch { setAviso(tr('No se pudo compartir. Probá con una captura de pantalla.')); }
   };
   const falta = modo === 'dia' ? est < 3 ? tr('Te faltaron {n} para otra estrella. Mañana hay carga nueva.', { n: ESTRELLAS_CARGA[est] - v.pts }) : tr('Mañana hay otra carga, igual para todos.') : nuevo ? tr('Le ganaste a tu récord por {n}.', { n: v.pts - antes }) : antes - v.pts > 0 ? tr('Te faltaron {n} para tu récord.', { n: antes - v.pts }) : sig ? tr('Te faltaron {n} para llegar a {t}.', { n: sig.pts - v.pts, t: sig.t }) : '';
-  return <Pantalla color={COLOR} titulo={modo === 'dia' ? tr('Carga de hoy') : tr('Fin del viaje')} salir={salir} centrado pie={<>
+  return <Pantalla color={COLOR} titulo={modo === 'dia' ? tr('Carga de hoy') : tr('Fin del viaje')} salir={salir} centrado cielo={<Camioneta color={RUTAS.parrilla.color} ancho={250} />} pie={<>
     {modo === 'dia' && aReto ? <Boton texto={tr('Falta el reto de hoy')} testID="a-reto" onPress={aReto} /> : <Boton texto={modo === 'dia' ? tr('Seguir en viaje libre') : tr('Otro viaje')} testID="otra" onPress={otra} />}
     <Boton tono="borde" texto={tr('Retar al grupo')} testID="compartir" onPress={compartir} /></>}>
     <View style={{ alignItems: 'center' }}>
-      <View style={{ marginBottom: 18 }}><Camioneta color={RUTAS.parrilla.color} ancho={210} /></View>
       {modo === 'dia' ? <Estrellas n={est} lado={48} /> : null}
       {nuevo || semana ? <T testID="record" style={{ fontFamily: F.fuerte, fontSize: 24, lineHeight: 32, color: C.sol }}>{modo === 'dia' ? nuevo ? tr('¡Tu mejor carga!') : tr('Tu mejor carga de la semana') : tr('¡Récord nuevo!')}</T> : null}
       <T testID="total" style={{ fontFamily: F.grande, fontSize: 56, lineHeight: 76, color: C.sol }}>{v.pts}</T>

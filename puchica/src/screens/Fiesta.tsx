@@ -43,12 +43,10 @@ export function Fiesta({ cola, datos, cambiar, seguir }: { cola: Festejo[]; dato
     : que === 'redondo' ? [tr('¡Día redondo!'), tr('Chepe te regala un cambio de bultos para La Parrilla.')]
     : dep ? [dep.lugar, tr(dep.d)]
     : [tr(c?.nombre ?? ''), tr('¡Calcomanía nueva!')];
-  return <View testID="fiesta" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}><Pantalla color={C.vino} centrado pie={avisar && !rota ? <><Boton texto={tr('Chepe, avisame mañana')} testID="avisar" onPress={aceptar} /><Boton tono="borde" texto={tr('Ahora no')} testID="seguir-fiesta" onPress={seguir} /></>
+  return <View testID="fiesta" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}><Pantalla color={C.vino} centrado cielo={<Animated.View style={{ transform: [{ scale: x }] }}>{c ? <Calco id={c.id} lado={150} ganada /> : dep ? <Chepe cara="feliz" lado={150} /> : <Chepe cara="grita" lado={150} />}</Animated.View>} pie={avisar && !rota ? <><Boton texto={tr('Chepe, avisame mañana')} testID="avisar" onPress={aceptar} /><Boton tono="borde" texto={tr('Ahora no')} testID="seguir-fiesta" onPress={seguir} /></>
     : <><Boton texto={tr('Seguir')} testID="seguir-fiesta" onPress={seguir} />{rota ? <Boton tono="borde" texto={tr('Ver un anuncio y recuperar mis {n} días', { n: rota })} testID="recuperar" onPress={recuperar} /> : null}</>}>
     <Animated.View style={{ alignItems: 'center', transform: [{ scale: x }] }}>
-      {c ? <Calco id={c.id} lado={170} ganada /> : null}
       {dep ? <Postal i={DEPTOS.indexOf(dep)} /> : null}
-      {!c && !dep ? <Chepe cara="grita" lado={130} /> : null}
       {que === 'racha' ? <><T style={{ fontFamily: F.grande, fontSize: 80, lineHeight: 108, color: C.sol }}>{datos.racha}</T>
         <View style={{ flexDirection: 'row', gap: 12, marginBottom: 20 }}>{[1, 2, 3, 4, 5, 6, 7].map((k) => <View key={k} style={{ width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: C.sol, backgroundColor: k <= dias ? C.sol : 'transparent' }} />)}</View></> : null}
       <T testID="fiesta-titulo" style={{ fontFamily: F.fuerte, fontSize: 30, lineHeight: 42, color: C.sol, textAlign: 'center', marginTop: 10 }}>{titulo}</T>
