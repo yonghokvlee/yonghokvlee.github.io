@@ -14,6 +14,12 @@ export function turnDate(g, i) {
   const k = (d <= 15 ? 0 : 1) + i, n = at(y, m + Math.floor(k / 2), 1);
   return at(n.getFullYear(), n.getMonth(), k % 2 ? lastDay(n.getFullYear(), n.getMonth()) : 15);
 }
+/** Primera fecha de la ronda, si el turno k se entrega el día d. */
+export function startFor(freq, d, k = 0) {
+  const x = parseDate(d), y = x.getFullYear(), m = x.getMonth(), n = x.getDate(); if (freq === "s") return isoDate(at(y, m, n - 7 * k));
+  if (freq === "m") { const p = at(y, m - k, 1); return isoDate(at(p.getFullYear(), p.getMonth(), Math.min(n, lastDay(p.getFullYear(), p.getMonth())))); }
+  const h = 2 * m + (n <= 15 ? 0 : 1) - k, p = at(y, Math.floor(h / 2), 1); return isoDate(((h % 2) + 2) % 2 ? at(p.getFullYear(), p.getMonth(), lastDay(p.getFullYear(), p.getMonth())) : at(p.getFullYear(), p.getMonth(), 15));
+}
 export const finished = g => g.round >= g.members.length;
 export const receiver = g => g.members[g.round];
 /** Quienes deben poner en el turno r. Si el que recibe no pone, se le quita de la lista. */
@@ -42,12 +48,20 @@ export function account(g, id) {
 }
 /** Cambia de lugar dos turnos vecinos. Los que ya recibieron no se mueven. */
 export function swapTurn(g, i, d) { const j = i + d, m = g.members; if (Math.min(i, j) < g.round || Math.max(i, j) >= m.length) return false; [m[i], m[j]] = [m[j], m[i]]; return true; }
+/** Lo que de verdad se juntó en el turno r. */
+export const received = (g, r) => g.amount * paidList(g, r).length;
+/** Lo que quedó pendiente de turnos ya cerrados. Acompaña a la persona hasta que paga. */
+export const debts = g => g.members.map(m => ({ m, rounds: Array.from({ length: Math.min(g.round, g.members.length) }, (_, r) => r).filter(r => payers(g, r).some(x => x.id === m.id) && !isPaid(g, m.id, r)) })).filter(d => d.rounds.length);
+/** Anota o quita un pago de un turno que ya pasó. */
+export function setPast(g, id, rounds, on, now = Date.now()) { for (const r of rounds) { const p = (g.paid[r] ??= {}); if (on) p[id] = now; else delete p[id]; } }
 /** Lo que lleva puesto una persona y lo que pondrá en toda la ronda. */
 export const saved = (g, id) => { let put = 0, all = 0; for (let r = 0; r < g.members.length; r++) if (payers(g, r).some(m => m.id === id)) { all += g.amount; if (g.paid[r]?.[id]) put += g.amount; } return { put, all }; };
 /** Cifras de la ronda completa, para el recuerdo final. */
-export const recap = g => ({ people: g.members.length, total: pot(g) * g.members.length, full: g.members.filter((_, r) => !pendingList(g, r).length).length });
-export function closeRound(g) { if (!finished(g)) g.round++; }
-export function reopenRound(g) { if (g.round > 0) g.round--; }
+export const recap = g => ({ people: g.members.length, total: g.members.reduce((s, _, r) => s + received(g, r), 0), owed: debts(g).reduce((s, d) => s + d.rounds.length * g.amount, 0), full: g.members.filter((_, r) => !pendingList(g, r).length).length });
+/** Renglones del recuerdo final. Si alguien quedó debiendo, no dice que todos cumplieron. */
+export const recapRows = (g, t) => { const r = recap(g); return [r.owed ? t.rec4(money(r.owed)) : t.rec1(r.people), t.rec2(money(r.total)), t.rec3(r.full, r.people)]; };
+export function closeRound(g, now = Date.now()) { if (!finished(g)) { (g.done ??= {})[g.round] = now; g.round++; } }
+export function reopenRound(g) { if (g.round > 0) { g.round--; if (g.done) delete g.done[g.round]; } }
 
 /** Avisos: solo el día antes y el día de cobro, a las 8 de la mañana. Nunca avisos para "volver a la app". */
 export function reminders(groups, now = Date.now()) {
@@ -68,7 +82,7 @@ export function parseMembers(text) {
   return text.split(/[\n,;]+/).map(l => l.replace(/^\s*(?:\d{1,2}\s*[.)-]\s+|\d{1,2}[.)]\s*|[-*•]\s*)/, "").replace(/[✅✔️☑]/gu, "").trim()).filter(Boolean).map(l => {
     const p = l.match(/(\+\d[\d\s-]{8,}\d|\b(?:502[\s-]?)?\d{4}[\s-]?\d{4})\s*$/), phone = p ? p[1].replace(/\D/g, "") : "";
     return { name: (p ? l.slice(0, p.index) : l).replace(/[\s:–-]+$/, "").trim().slice(0, 40), phone };
-  }).filter(m => m.name);
+  }).filter(m => m.name).map((m, i, a) => { const same = x => x.name.toLowerCase() === m.name.toLowerCase(), k = a.slice(0, i).filter(same).length; return k ? { ...m, name: `${m.name.slice(0, 36)} ${k + 1}` } : m; }); // dos personas con el mismo nombre se distinguen
 }
 export const waPhone = p => { const d = (p || "").replace(/\D/g, ""); return d.length === 8 ? "502" + d : d.length >= 10 ? d : ""; };
 export const waLink = (phone, text) => `https://wa.me/${waPhone(phone)}?text=${encodeURIComponent(text)}`;
@@ -83,7 +97,7 @@ export function cleanBackup(x) {
     const members = g.members.map((m, i) => ({ id: "m" + i, name: String(m?.name || "").slice(0, 40) || "?", phone: String(m?.phone || "").replace(/\D/g, "") }));
     const idx = Object.fromEntries(g.members.map((m, i) => [m?.id, "m" + i])), paid = {};
     for (const [r, v] of Object.entries(g.paid || {})) if (/^\d+$/.test(r) && v && typeof v === "object") { paid[r] = {}; for (const id of Object.keys(v)) if (idx[id]) paid[r][idx[id]] = Number(v[id]) || 1; }
-    out.push({ id: newId(), name: String(g.name || "Cuchubal").slice(0, 40), amount: Number(g.amount), freq: g.freq, start: g.start, selfPays: !!g.selfPays, members, round: Math.max(0, Math.min(members.length, Math.floor(Number(g.round)) || 0)), paid, ...(idx[g.me] ? { me: idx[g.me] } : {}), ...(g.goal ? { goal: String(g.goal).slice(0, 30) } : {}) });
+    out.push({ id: newId(), name: String(g.name || "Cuchubal").slice(0, 40), amount: Number(g.amount), freq: g.freq, start: g.start, selfPays: !!g.selfPays, members, round: Math.max(0, Math.min(members.length, Math.floor(Number(g.round)) || 0)), paid, done: Object.fromEntries(Object.entries(g.done || {}).filter(([r, v]) => /^\d+$/.test(r) && Number(v) > 0).map(([r, v]) => [r, Number(v)])), ...(idx[g.me] ? { me: idx[g.me] } : {}), ...(g.goal ? { goal: String(g.goal).slice(0, 30) } : {}), ...(g.draws > 0 && g.drawnAt > 0 ? { draws: Math.floor(Number(g.draws)), drawnAt: Number(g.drawnAt), kept: String(g.kept || "").slice(0, 40), moved: !!g.moved } : {}) });
   }
   return out;
 }

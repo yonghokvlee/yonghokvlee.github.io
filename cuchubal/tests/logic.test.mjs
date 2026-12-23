@@ -41,7 +41,14 @@ test("los tres idiomas tienen lo mismo", () => { const k = o => Object.keys(o).s
 test("su turno y recuerdo final", () => {
   const g = mk({ selfPays: false, paid: { 0: { m1: 1, m2: 1 }, 1: { m0: 1 } } });
   assert.deepEqual(L.saved(g, "m1"), { put: 500, all: 1000 }); assert.deepEqual(L.saved(g, "m0"), { put: 500, all: 1000 });
-  assert.deepEqual(L.recap(g), { people: 3, total: 3000, full: 1 });
+  assert.deepEqual(L.recap(g), { people: 3, total: 1500, owed: 0, full: 1 });
+  L.closeRound(g, 5); L.closeRound(g, 6); assert.deepEqual(L.debts(g).map(d => [d.m.id, d.rounds]), [["m2", [1]]]); assert.equal(L.received(g, 1), 500); assert.deepEqual(g.done, { 0: 5, 1: 6 });
+  L.setPast(g, "m2", [1], true); assert.equal(L.debts(g).length, 0); assert.deepEqual(L.parseMembers("Marta\nmarta\nAna").map(m => m.name), ["Marta", "marta 2", "Ana"]);
   const b = L.cleanBackup({ app: "cuchubal", groups: [{ ...mk(), name: "x", me: "m2", goal: "la refri" }, { ...mk(), name: "y", me: "nadie" }] });
   assert.equal(b[0].me, "m2"); assert.equal(b[0].goal, "la refri"); assert.equal(b[1].me, undefined);
+});
+
+test("un cuchubal que ya va empezado conserva la fecha de su turno", () => {
+  for (const [f, d] of [["s", "2026-12-23"], ["q", "2026-12-31"], ["q", "2027-01-15"], ["m", "2027-01-20"]]) for (let k = 0; k < 9; k++) assert.equal(L.isoDate(L.turnDate({ freq: f, start: L.startFor(f, d, k) }, k)), d);
+  assert.equal(L.startFor("q", "2026-12-23"), "2026-12-31");
 });

@@ -28,21 +28,19 @@ async function run(p, seed) {
   // Lo que se mide para 매력지수 y 중독성
   // Lo que ve antes de empezar a escribir: la presentación y la portada. Los impacientes la saltan.
   let antes = await pg.innerText("#app"), veImagen = await has("#cv") > 0; const aLaVista = () => pg.evaluate(() => { const r = document.querySelector(".langs")?.getBoundingClientRect(); return r && r.bottom <= innerHeight; }), idioma = await aLaVista();
-  if (await has('[data-a="saltar"]')) {
-    await check("presentación 1"); await a(p.pac < 15 ? "saltar" : "hola2"); await check("presentación 2"); antes += " " + await pg.innerText("#app"); veImagen ||= await has("#cv") > 0;
-    if (p.pac < 15) { await pg.reload(); if (await has('[data-a="saltar"]')) bad("la presentación sale otra vez"); }
-  } else bad("no hay presentación la primera vez");
+  if (await has("#prueba canvas")) await check("presentación"); else bad("no hay presentación la primera vez");
   const o = { vePrimero: +veImagen, palabrasInicio: antes.trim().split(/\s+/).length, noTocaDinero: +/nunca recibe|never receives|받거나 맡거나/i.test(antes), ofreceAviso: 0, dicePagos: 0, diceTurnos: 0, noSenala: 1, imagenesConLogro: 0, turnos: n }, logro = new Set(), completo = new Set(); let letras = 0, leidas = o.palabrasInicio, leeVisita = 0;
   let usoTodos = false; const div = { sorteoConEscena: 0, respondeAlMarcar: 0, celebraAlCompletar: 0, rachaALaVista: 0 }, pul = { idiomaALaVista: 0, vaAlError: 0, pantallasConMovimiento: 0, deshacerMarcarTodos: 0, avisaQueTrabaja: 0, iconosDeUnaFamilia: 1 };
   const mueve = () => pg.evaluate(() => document.getAnimations().filter(a => a.playState === "running" || a.playState === "finished").length > 0), glifos = async () => { if (await pg.evaluate(() => [...document.querySelectorAll("button")].some(b => /^[‹›↑↓✓←→]$/.test(b.textContent.trim())))) pul.iconosDeUnaFamilia = 0; };
   const rico = Object.fromEntries(RIQUEZA.map(x => [x, 0])), tipos = new Set();
   try {
     pul.idiomaALaVista = idioma;
-    await check("inicio"); await a("new"); pul.pantallasConMovimiento = await mueve(); await pg.evaluate(() => document.querySelector("form").requestSubmit()); pul.vaAlError = await pg.evaluate(() => /INPUT|TEXTAREA/.test(document.activeElement?.tagName)); const names = Array.from({ length: n }, (_, i) => R() < .1 ? "Ana" : N[i % N.length] + (i >= N.length ? " " + (i + 1) : ""));
+    await check("inicio"); await a("new"); await pg.reload(); if (await has("#prueba")) bad("la presentación sale otra vez"); await a("new"); pul.pantallasConMovimiento = await mueve(); await pg.evaluate(() => document.querySelector("form").requestSubmit()); pul.vaAlError = await pg.evaluate(() => /INPUT|TEXTAREA/.test(document.activeElement?.tagName)); const names = Array.from({ length: n }, (_, i) => R() < .1 ? "Ana" : N[i % N.length] + (i >= N.length ? " " + (i + 1) : ""));
     if (R() < .3) { await tap("form .go"); if (!(await pg.textContent(".err"))) bad("no avisa del error"); }
-    await pg.fill("[name=name]", who); await pg.fill("[name=amount]", pick(["100", "Q500", "1,000", "250.50"])); await a("freq:" + freq); if (!self) { await tap("summary"); await tap("[name=self]"); }
-    await pg.fill("[name=who]", names.map((x, i) => (R() < .5 ? `${i + 1}. ` : "") + x + (R() < .5 ? " 5555 12" + String(i).padStart(2, "0") : "")).join("\n")); taps += 3; letras = who.length + 4 + names.join(" ").length; leidas += (await pg.innerText("#app")).trim().split(/\s+/).length; await check("formulario"); await tap("form .go"); await check("orden"); await glifos(); if (R() < .6) { await a("raffle"); if (await has("dialog.scene")) { div.sorteoConEscena = 1; await pg.click("dialog.scene"); if (await has("dialog")) bad("el sorteo no se salta"); } } else div.sorteoConEscena = await pg.evaluate(async () => (await (await fetch("app.js")).text()).includes("scene")); if (R() < .3) await a("dn:0"); await a("create");
-    o.ofreceAviso = await has("[data-aviso]"); if (o.ofreceAviso) { await tap(R() < .6 ? "[data-aviso] .go" : "[data-aviso] .link"); if (await has("[data-aviso]")) bad("el aviso no se cierra"); }
+    await pg.fill("[name=who]", names.map((x, i) => (R() < .5 ? `${i + 1}. ` : "") + x + (R() < .5 ? " 5555 12" + String(i).padStart(2, "0") : "")).join("\n")); taps += 3; letras = who.length + 4 + names.join(" ").length; leidas += (await pg.innerText("#app")).trim().split(/\s+/).length; await check("formulario"); const sortea = R() < .6; if (sortea && n > 2 && R() < .4) await tap("[name=keep]"); const keep = sortea && await pg.isChecked("[name=keep]"), uno = (await pg.inputValue("[name=who]")).split("\n")[0]; await tap(sortea ? "button[value='1']" : "button[value='']"); if (sortea && n > (keep ? 2 : 1)) { await pg.waitForSelector(".draw"); await pg.click(".draw"); await pg.click(".draw"); await check("quién recibe primero"); await tap(".won .go"); } if (await has("dialog")) bad("el sorteo no se cierra"); await check("orden"); await glifos(); div.sorteoConEscena = await pg.evaluate(async () => (await (await fetch("app.js")).text()).includes("scene"));
+    if (keep && !uno.includes((await pg.textContent(".turns .nm")).replace(await pg.textContent(".turns .nm small"), "").replace(/ 2$/, ""))) bad("no respetó el número 1"); await a("create"); if ((await st()).groups.length) bad("creó sin monto");
+    await a("freq:" + freq); await pg.fill("[data-d=name]", who); await pg.fill("[name=amount]", pick(["100", "Q500", "1,000", "250.50"])); if (!self) await tap("[data-d=self]"); if (R() < .3) await a("dn:0"); await a("create"); await pg.waitForFunction(() => !document.querySelector("[aria-busy=true]"));
+    await pg.waitForSelector("[data-aviso]", { timeout: 3000 }).catch(() => {}); o.ofreceAviso = await has("[data-aviso]"); if (o.ofreceAviso) { await tap(R() < .6 ? "[data-aviso] .go" : "[data-aviso] .link"); if (await has("[data-aviso]")) bad("el aviso no se cierra"); }
     let s = await st(), g = s.groups[0]; if (g.members.length !== n) bad(`entraron ${g.members.length} de ${n}`);
     await check("grupo"); leeVisita = (await pg.innerText("#app")).trim().split(/\s+/).length;
     for (let r = 0; r < n; r++) {
@@ -61,14 +59,14 @@ async function run(p, seed) {
         if (lastv) { await a("close"); await tap(`dialog button[value="1"]`);
           if (await pg.waitForSelector("[data-entrega]", { timeout: SIN ? 1 : 2000 }).catch(() => null)) { // la celebración: felicita en el grupo la mitad de las veces
             rico.entregaCelebrada = 1; await check("entrega"); const fel = R2() < .5, k = await pg.evaluate(() => window.__sh.length); await tap(fel ? '[data-entrega] [value="1"]' : "[data-entrega] .link");
-            if (fel) { await pg.waitForFunction(k => window.__sh.length > k, k); const s = await pg.evaluate(() => window.__sh.at(-1)); if (/undefined|NaN|null/.test(s.text) || s.size < 8000) bad("felicitación rota"); rico.felicitacionAlGrupo = 1; tipos.add("felicitación"); shares++; }
+            if (fel) { await pg.waitForFunction(k => window.__sh.length > k, k); const s = await pg.evaluate(() => window.__sh.at(-1)); if (/undefined|NaN|null/.test(s.text) || s.size < 8000) bad("felicitación rota"); rico.felicitacionAlGrupo = 1; tipos.add("felicitación"); shares++; await tap("[data-entrega] .go:not([disabled])"); }
           } else SIN = true;
           await later(3e4); await finish(); }
         perVisit.push(taps - t0);
       }
       if (r === 0) await pg.emulateMedia({ reducedMotion: "reduce" }); // el movimiento ya se midió en el primer turno; después solo hace esperar a la prueba
       if (r === 0) { rico.caminoALaVista = await has(".path li"); // los pacientes anotan su turno y su meta, una sola vez
-        if (p.pac >= 15 && await has('[data-a="mio"]')) { await pg.click('[data-a="mio"]'); await check("su turno"); await pg.selectOption("[data-c=me]", "m" + (n - 1)); if (R2() < .5) await pg.click('[data-a="meta:0"]'); await pg.click('main [data-a="group"]'); rico.cuentaRegresiva = await has("[data-falta]"); rico.meta = await has("[data-meta]"); if (/undefined|NaN/.test(await pg.innerText(".mio"))) bad("su turno roto"); } }
+        if (p.pac >= 15 && await has('[data-a="mio"]')) { await pg.click('[data-a="mio"]'); await check("su turno"); await pg.selectOption("[data-c=me]", "m" + (n - 1)); if (R2() < .5) await pg.click('[data-a="meta:0"]'); await pg.click('main [data-a="listo"]'); rico.cuentaRegresiva = await has("[data-falta]"); rico.meta = await has("[data-meta]"); if (/undefined|NaN/.test(await pg.innerText(".mio"))) bad("su turno roto"); } }
       s = await st(); if (s.groups[0].round !== r + 1) bad(`turno ${s.groups[0].round}, debía ser ${r + 1}`);
       if (r === 1) { await a("turns"); await check("turnos");
         { // corregir un nombre, cambiar un turno y mandar la cuenta: no suma toques, para comparar con versiones anteriores
