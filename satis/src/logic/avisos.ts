@@ -3,9 +3,9 @@ export const FRASES: [string, string][] = [
   ['Canche ya está en el sendero', 'Una subida corta y bajan juntos.'],
   ['¿Cinco minutos?', 'Lo que tarda en calentar el café.'],
   ['Hoy tocan repasos', 'Son justo las que estabas por olvidar.'],
-  ['El volcán no se mueve', 'Vos sí. Una subida corta y ya.'],
+  ['Te falta la subida de hoy', 'Son unos cinco minutos.'],
   ['Canche te guardó el lugar', 'Trae agua y preguntas nuevas.'],
-  ['Hay reto nuevo', 'Cinco preguntas, iguales para todos.'],
+  ['Hay reto nuevo', 'Cinco preguntas de tus pruebas.'],
   ['Antes de dormir', 'Lo que repasás hoy se te queda mejor mañana.'],
 ];
 export const RACHA: [string, string] = ['Llevás {n} días subiendo', 'Hoy sería el {m}. Son cinco minutos.'];
