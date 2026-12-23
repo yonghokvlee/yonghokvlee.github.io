@@ -1,0 +1,55 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import * as C from '../www/js/calculo.js';
+const cerca = (a, b, t) => assert.ok(Math.abs(a - b) <= t, `${a} no está cerca de ${b}`);
+const pared = o => C.calcular({ ...C.NUEVO.pared(), ...o });
+
+test('12.5 blocks por m² en pared a la medida', () => {
+  for (const [l, a] of [[4, 2.4], [5, 2.4], [6, 2], [10, 3]]) assert.equal(pared({ largo: l, alto: a }).d.neto, l * a * 12.5);
+});
+test('las piezas cubren justo la pared menos los vanos', () => {
+  let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 400; i++) {
+    const largo = 1 + r() * 14, alto = 0.4 + r() * 4, ancho = 0.5 + r(), al = 0.4 * Math.ceil(r() * 3), v = { x: r() * Math.max(0, largo - ancho), y: 0.2 * Math.floor(r() * 4), ancho: Math.min(ancho, largo), alto: al };
+    const p = C.colocar(largo, alto, [v]), area = p.reduce((q, x) => q + x.w * x.h, 0);
+    const quita = v.ancho * Math.max(0, Math.min(alto, v.y + v.alto) - v.y);
+    cerca(area, largo * alto - quita, 0.15 * v.ancho + 0.03 * alto / 0.2 + 1e-6);
+    for (const x of p) assert.ok(x.x >= -1e-9 && x.x + x.w <= largo + 1e-6 && x.w <= 0.4 + 1e-6);
+    const c = C.contar(p); assert.ok(c.enteros + c.deCortes + c.medios / 2 >= p.reduce((q, x) => q + x.w, 0) / 0.4 - p.length * 0.02 - 1);
+  }
+});
+test('una puerta quita blocks', () => {
+  const v = [{ x: 1, y: 0, ancho: 0.9, alto: 2.1 }];
+  assert.ok(pared({ vanos: v }).m.b14 < pared({}).m.b14 - 18);
+});
+test('comprar medios no cambia el total equivalente', () => {
+  const a = pared({}).m, b = pared({ medios: true }).m;
+  cerca(a.b14, b.b14 + b.b14m / 2, 1e-9);
+});
+test('sabieta: 14 cm da unos 10 litros por m²', () => cerca(pared({}).d.sabieta / 9.6, 0.0103, 0.0002));
+test('1 m³ de concreto 1:2:2 = 9.8 sacos, 0.55 y 0.55', () => {
+  const { m } = C.calcular({ tipo: 'piso', largo: 5, ancho: 2, grueso: 10, mezcla: 'c122', merma: 0 });
+  cerca(m.cemento, 9.8, 1e-9); cerca(m.arena, 0.55, 1e-9); cerca(m.piedrin, 0.55, 1e-9);
+});
+test('1:2:3 cae en el rango publicado de 8 a 9.5 sacos', () => assert.ok(C.MEZCLAS.c123.sacos > 8 && C.MEZCLAS.c123.sacos < 9.5));
+test('más arena, menos cemento', () => {
+  assert.ok(C.MEZCLAS.c122.sacos > C.MEZCLAS.c123.sacos && C.MEZCLAS.c123.sacos > C.MEZCLAS.c133.sacos);
+  assert.ok(C.MEZCLAS.m13.sacos > C.MEZCLAS.m14.sacos && C.MEZCLAS.m14.sacos > C.MEZCLAS.m15.sacos);
+});
+test('sin hierro puesto por la persona, no se inventa hierro', () => {
+  for (const k of ['piso', 'columna']) assert.ok(!Object.keys(C.calcular(C.NUEVO[k]()).m).some(x => /^v\d|alambre/.test(x)));
+});
+test('columna: 4 varillas de 3 m en 4 columnas y estribos enteros por varilla', () => {
+  const { m, d } = C.calcular({ ...C.NUEVO.columna(), varilla: 'v4', varillas: 4, estribo: 'v2', cada: 15 });
+  cerca(m.v4, 48 * 1.07 / 6, 1e-9); assert.equal(d.estribos, 84); cerca(d.estriboM, 0.65, 1e-9); cerca(m.v2, 84 / 9, 1e-9);
+});
+test('un quintal de 3/8 son 13 a 14 varillas de 6 m', () => cerca(C.QUINTAL_KG / (0.56 * 6), 13.5, 0.05));
+test('la lista junta antes de redondear', () => {
+  const t = C.NUEVO.pared(); const uno = C.juntar([t]).cemento;
+  cerca(C.juntar([t, t, { ...t, veces: 2 }]).cemento, uno * 4, 1e-9);
+  assert.equal(C.comprar('arena', 0.13), 0.5); assert.equal(C.comprar('arena', 0.5), 0.5); assert.equal(C.comprar('b14', 150.00000001), 150); assert.equal(C.comprar('b14', 150.2), 151);
+});
+test('nada sale negativo ni infinito', () => {
+  for (const k of Object.keys(C.NUEVO)) for (const n of [0.1, 1, 60]) {
+    const t = { ...C.NUEVO[k](), largo: n }; for (const v of Object.values(C.calcular(t).m)) assert.ok(v >= 0 && Number.isFinite(v));
+  }
+});

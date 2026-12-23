@@ -1,0 +1,145 @@
+// Cuentas de materiales. Sin pantalla y sin idioma: solo números.
+// De dónde sale cada valor: fuentes.js. Aquí no se decide nada estructural: medidas y hierro los pone la persona.
+
+export const SACO_KG = 42.5, PIE3_L = 28.3, CUBETA_L = 18.9, QUINTAL_KG = 45.36, VARILLA_M = 6;
+
+// Paño de 40 × 20 cm con la junta de 1 cm incluida
+export const MODULO = { largo: 0.40, alto: 0.20 };
+export const BLOCKS = {
+  b14: { ancho: 0.14, medida: '14 × 19 × 39' },
+  b19: { ancho: 0.19, medida: '19 × 19 × 39' },
+  b9: { ancho: 0.09, medida: '9 × 19 × 39' },
+};
+
+// Rendimiento de una mezcla por saco: sólidos del cemento + agua + sólidos de arena y piedrín.
+// El factor 0.572 sale de despejarlo en el 1:2:2 publicado (9.8 sacos, 0.55 m³, 0.55 m³, 227 L por m³).
+const concreto = (a, p, agua) => {
+  const sacos = 1000 / (SACO_KG / 3 + agua + 0.572 * PIE3_L * (a + p));
+  return { partes: [1, a, p], sacos, arena: sacos * PIE3_L * a / 1000, piedrin: sacos * PIE3_L * p / 1000, agua, estimado: true };
+};
+export const MEZCLAS = {
+  c122: { partes: [1, 2, 2], sacos: 9.8, arena: 0.55, piedrin: 0.55, agua: 227 / 9.8 },
+  c123: concreto(2, 3, 24),
+  c133: concreto(3, 3, 26),
+  m13: { partes: [1, 3], sacos: 454 / SACO_KG, arena: 1.09 },
+  m14: { partes: [1, 4], sacos: 364 / SACO_KG, arena: 1.165 },
+  m15: { partes: [1, 5], sacos: 302 / SACO_KG, arena: 1.208 },
+};
+
+export const HIERRO = { v2: 0.249, v3: 0.560, v4: 0.994, v5: 1.552, v6: 2.235 }; // kg por metro
+export const MERMA = { block: 5, concreto: 5, repello: 10, hierro: 7, ceramica: 10 };
+
+const techo = (x, paso = 1) => Math.ceil(x / paso - 1e-6) * paso;
+
+// Coloca la pared block por block, trabada a media pieza. x, y en metros desde abajo a la izquierda.
+export function colocar(largo, alto, vanos = []) {
+  const piezas = [], hiladas = Math.ceil(alto / MODULO.alto - 1e-6);
+  for (let h = 0; h < hiladas; h++) {
+    const y = h * MODULO.alto, y2 = Math.min(alto, y + MODULO.alto), medio = (y + y2) / 2;
+    let tramos = [[0, largo]];
+    for (const v of vanos) if (medio > v.y && medio < v.y + v.alto) {
+      tramos = tramos.flatMap(([a, b]) => [[a, Math.min(b, v.x)], [Math.max(a, v.x + v.ancho), b]].filter(([p, q]) => q - p > 0.015));
+    }
+    for (const [a, b] of tramos) {
+      const corrida = h % 2 ? MODULO.largo / 2 : 0;
+      for (let x = Math.floor((a - corrida) / MODULO.largo + 1e-6) * MODULO.largo + corrida; x < b - 0.015; x += MODULO.largo) {
+        const i = Math.max(a, x), f = Math.min(b, x + MODULO.largo);
+        if (f - i > 0.015) piezas.push({ x: i, y, w: f - i, h: y2 - y, hilada: h });
+      }
+    }
+  }
+  return piezas;
+}
+
+// Cuántos blocks salen de esas piezas, aprovechando los pedazos cortados.
+export function contar(piezas) {
+  let enteros = 0, medios = 0; const cortes = [];
+  for (const p of piezas) {
+    const f = p.w / MODULO.largo;
+    if (f > 0.985) enteros++; else if (Math.abs(f - 0.5) < 0.03) medios++; else cortes.push(f);
+  }
+  const sobras = [];
+  let deCortes = 0;
+  for (const f of cortes.sort((a, b) => b - a)) {
+    const i = sobras.findIndex(s => s >= f);
+    if (i >= 0) sobras[i] -= f; else { deCortes++; sobras.push(1 - f); }
+  }
+  return { enteros, medios, cortes: cortes.length, deCortes };
+}
+
+const sumar = (o, id, n) => { if (n > 0) o[id] = (o[id] || 0) + n; };
+const mezclar = (o, mezcla, m3) => {
+  const z = MEZCLAS[mezcla];
+  sumar(o, 'cemento', z.sacos * m3); sumar(o, 'arena', z.arena * m3); sumar(o, 'piedrin', (z.piedrin || 0) * m3);
+};
+
+export function calcular(t) {
+  const m = {}, d = {}, extra = k => 1 + (t.merma ?? MERMA[k]) / 100;
+  if (t.tipo === 'pared') {
+    const b = BLOCKS[t.block], piezas = colocar(t.largo, t.alto, t.vanos), c = contar(piezas);
+    d.area = piezas.reduce((s, p) => s + p.w * p.h, 0);
+    d.hiladas = Math.ceil(t.alto / MODULO.alto - 1e-6);
+    d.cortado = Math.abs(t.alto / MODULO.alto - Math.round(t.alto / MODULO.alto)) > 0.01;
+    d.neto = c.enteros + c.deCortes + Math.ceil(c.medios / 2); d.medios = c.medios;
+    if (t.medios && c.medios) {
+      sumar(m, t.block, (c.enteros + c.deCortes) * extra('block')); sumar(m, t.block + 'm', c.medios * extra('block'));
+    } else sumar(m, t.block, (c.enteros + c.deCortes + c.medios / 2) * extra('block'));
+    // Sabieta a todo el ancho del block, en la cama y en una cabeza. Los blocks huecos gastan menos: ese margen cubre lo que se cae.
+    d.sabieta = d.area / (MODULO.largo * MODULO.alto) * b.ancho * 0.01 * (MODULO.largo + 0.19);
+    mezclar(m, t.mezcla, d.sabieta);
+  } else if (t.tipo === 'piso') {
+    d.area = t.largo * t.ancho; d.volumen = d.area * t.grueso / 100;
+    mezclar(m, t.mezcla, d.volumen * extra('concreto'));
+    if (t.varilla && t.cada) {
+      const a = Math.floor(t.ancho * 100 / t.cada + 1e-6) + 1, b = Math.floor(t.largo * 100 / t.cada + 1e-6) + 1;
+      hierro(m, t.varilla, (a * t.largo + b * t.ancho) * (1 + MERMA.hierro / 100));
+    }
+  } else if (t.tipo === 'columna') {
+    d.volumen = t.a * t.b / 1e4 * t.largo * t.piezas;
+    mezclar(m, t.mezcla, d.volumen * extra('concreto'));
+    if (t.varilla && t.varillas) hierro(m, t.varilla, t.varillas * t.largo * t.piezas * (1 + MERMA.hierro / 100));
+    if (t.estribo && t.cada) {
+      d.estribos = (Math.floor(t.largo * 100 / t.cada + 1e-6) + 1) * t.piezas;
+      d.estriboM = Math.max(0.2, (2 * (t.a + t.b) - 8 * 2.5 + 15) / 100); // 2.5 cm de recubrimiento y dos ganchos de 7.5 cm
+      const porVarilla = Math.floor(VARILLA_M / d.estriboM);
+      hierro(m, t.estribo, (porVarilla ? d.estribos / porVarilla : d.estribos * d.estriboM / VARILLA_M) * VARILLA_M);
+    }
+  } else if (t.tipo === 'repello') {
+    d.area = Math.max(0, t.largo * t.alto - (t.sinRepello || 0)) * t.caras; d.volumen = d.area * t.grueso / 100;
+    mezclar(m, t.mezcla, d.volumen * extra('repello'));
+  } else if (t.tipo === 'ceramica') {
+    d.area = t.largo * t.ancho;
+    sumar(m, 'ceramica', d.area * extra('ceramica'));
+    sumar(m, 'pegamento', d.area / 3.5);
+  }
+  return { m, d };
+}
+function hierro(m, id, metros) { sumar(m, id, metros / VARILLA_M); sumar(m, 'alambre', metros * HIERRO[id] / QUINTAL_KG * 5); }
+
+// Lo que se pide en la ferretería: siempre hacia arriba, arena y piedrín por medio metro.
+export const comprar = (id, n) => techo(n, id === 'arena' || id === 'piedrin' ? 0.5 : id === 'ceramica' ? 0.1 : 1);
+export const quintales = m => Object.keys(HIERRO).reduce((s, v) => s + comprar(v, m[v] || 0) * VARILLA_M * HIERRO[v], 0) / QUINTAL_KG;
+
+export const ORDEN = ['b14', 'b14m', 'b19', 'b19m', 'b9', 'b9m', 'cemento', 'arena', 'piedrin', 'v2', 'v3', 'v4', 'v5', 'v6', 'alambre', 'ceramica', 'pegamento'];
+export function juntar(trabajos) {
+  const s = {};
+  for (const t of trabajos) for (const [id, n] of Object.entries(calcular(t).m)) s[id] = (s[id] || 0) + n * (t.veces || 1);
+  return s;
+}
+
+// Mezcla en obra. La misma cubeta para todo: así la proporción se cumple aunque la cubeta sea de otro tamaño.
+export function tanda(mezcla, sacos) {
+  const z = MEZCLAS[mezcla], cub = PIE3_L / CUBETA_L;
+  return {
+    arena: z.partes[1] * cub * sacos, piedrin: (z.partes[2] || 0) * cub * sacos,
+    agua: z.agua ? z.agua * sacos / CUBETA_L : null, rinde: sacos / z.sacos,
+  };
+}
+
+export const NUEVO = {
+  pared: () => ({ tipo: 'pared', largo: 4, alto: 2.4, block: 'b14', mezcla: 'm13', vanos: [], medios: false }),
+  piso: () => ({ tipo: 'piso', largo: 4, ancho: 3, grueso: 8, mezcla: 'c123', varilla: '', cada: 0 }),
+  columna: () => ({ tipo: 'columna', a: 15, b: 20, largo: 3, piezas: 4, mezcla: 'c122', varilla: '', varillas: 0, estribo: '', cada: 0 }),
+  repello: () => ({ tipo: 'repello', largo: 4, alto: 2.4, caras: 2, grueso: 1.5, mezcla: 'm14' }),
+  ceramica: () => ({ tipo: 'ceramica', largo: 4, ancho: 3, pieza: 45 }),
+};

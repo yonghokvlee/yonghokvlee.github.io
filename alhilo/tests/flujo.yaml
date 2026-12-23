@@ -1,0 +1,33 @@
+appId: com.yonghokvlee.alhilo
+---
+- launchApp: {clearState: true}
+- extendedWaitUntil: {visible: "Agregar a mi lista|Add to my list", timeout: 60000}
+- tapOn: "Ajustes|Settings"
+- tapOn: "Español"
+- back
+- extendedWaitUntil: {visible: "Agregar a mi lista", timeout: 10000}
+- takeScreenshot: 1-inicio
+- scrollUntilVisible: {element: "Puerta", direction: DOWN}
+- tapOn: "Puerta"
+- waitForAnimationToEnd
+- takeScreenshot: 2-puerta
+- tapOn: "Agregar a mi lista"
+- tapOn: "Ver lista"
+- extendedWaitUntil: {visible: "Enviar lista", timeout: 10000}
+- takeScreenshot: 3-lista
+- tapOn: "Enviar lista"
+- waitForAnimationToEnd
+- takeScreenshot: 4-compartir
+- back
+- extendedWaitUntil: {visible: "Enviar lista", timeout: 10000}
+- tapOn: "Mezcla"
+- extendedWaitUntil: {visible: "Sacos de cemento.*", timeout: 10000}
+- takeScreenshot: 5-mezcla
+- back
+- extendedWaitUntil: {visible: "Agregar a mi lista", timeout: 10000}
+- stopApp
+- launchApp
+- extendedWaitUntil: {visible: "Agregar a mi lista", timeout: 60000}
+- tapOn: "Lista.*"
+- extendedWaitUntil: {visible: "Enviar lista", timeout: 10000}
+- takeScreenshot: 6-guardado
