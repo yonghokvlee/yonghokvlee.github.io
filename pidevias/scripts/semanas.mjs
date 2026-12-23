@@ -46,7 +46,7 @@ async function vida(p, k) {
     notas.push(previa); await t('listo').click(); await t('arrancar').waitFor();
   }
   if (cruces > 1) malo.push('celebró más de una vez');
-  await g.clock.pauseAt(INICIO + dias * DIA); await g.reload(); await g.clock.resume(); await t('ir-examen').click(); let a = 0;
+  await g.clock.pauseAt(INICIO + dias * DIA); await g.reload(); await g.clock.resume(); await t('ir-examen').click(); await t('corto').click(); let a = 0;
   for (let n = 0; n < 25; n++) { await g.clock.runFor(200); a += (await contesta(dias, true)).bien; await t('seguir').click(); }
   await t('nota-examen').waitFor(); const x = (await guardado()).notas, sale = Number((await t('nota-examen').innerText()).replace(/\D/g, '')); if (sale !== a * 4) malo.push(`examen: muestra ${sale} y sacó ${a * 4} (${JSON.stringify(x)})`);
   decir(`${malo.length ? 'MAL' : 'bien'} | ${p.nombre} | ${dias} d, ${vueltas} vueltas | nota ${notas.join(' ')} | examen ${sale} de ${NOTA_MINIMA[p.lic]} | celebró ${cruces}${[...new Set(malo)].map((m) => `\n   ${m}`).join('')}`); await c.close();

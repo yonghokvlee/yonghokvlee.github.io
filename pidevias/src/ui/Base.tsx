@@ -40,7 +40,12 @@ export const Barra = ({ t, alSalir }: { t: string; alSalir: () => void }) => (
 export function Elige<T extends string>({ v, ops, alElegir, id }: { v: T | null; ops: [T, string][]; alElegir: (v: T) => void; id: string }) {
   return <View style={e.elige}>{ops.map(([k, n]) => { const si = k === v; return <Pressable key={k} testID={`${id}-${k}`} accessibilityRole="radio" accessibilityState={{ checked: si }} onPress={() => alElegir(k)} style={[e.op, si && { backgroundColor: C.verde, borderColor: C.verde }]}><Tx t={15.5} p="m" c={si ? '#fff' : C.tinta} centro>{n}</Tx></Pressable>; })}</View>;
 }
+/** Pregunta antes de salir a medias. */
+export const Dejar = ({ titulo, sub, seguir, salir, alSeguir, alSalir }: { titulo: string; sub: string; seguir: string; salir: string; alSeguir: () => void; alSalir: () => void }) => (
+  <View style={e.tapa}><View style={e.hoja}><Tx t={22} p="g">{titulo}</Tx><Tx t={16} c={C.gris} style={{ marginBottom: 14 }}>{sub}</Tx><Boton id="quedarme" t={seguir} alTocar={alSeguir} /><Pressable testID="salir-si" accessibilityRole="button" onPress={alSalir} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={17} p="m" c={C.rojo} centro>{salir}</Tx></Pressable></View></View>
+);
 const e = StyleSheet.create({
+  tapa: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(20,32,27,.55)', justifyContent: 'flex-end' }, hoja: { backgroundColor: '#fff', padding: 22, paddingBottom: 14 },
   boton: { borderRadius: 11, padding: 4 },
   filo: { borderWidth: 2, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 14 },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 62, paddingVertical: 11 },

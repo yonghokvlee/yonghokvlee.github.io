@@ -26,7 +26,7 @@ import { Senales } from './src/pantallas/Senales.tsx';
 import { Temas } from './src/pantallas/Temas.tsx';
 import { Vuelta } from './src/pantallas/Vuelta.tsx';
 SplashScreen.preventAutoHideAsync().catch(() => {});
-type Donde = { p: 'inicio' | 'contra' | 'pico' | 'temas' | 'senales' | 'ajustes' | 'privacidad' | 'licencias' } | { p: 'vuelta'; items: Item[]; tema?: Tema; k: number } | { p: 'examen'; items: Item[] } | { p: 'guantera'; hoja: Hoja; directo?: boolean };
+type Donde = { p: 'inicio' | 'contra' | 'pico' | 'temas' | 'senales' | 'ajustes' | 'privacidad' | 'licencias' } | { p: 'vuelta'; items: Item[]; tema?: Tema; k: number } | { p: 'examen' } | { p: 'guantera'; hoja: Hoja; directo?: boolean };
 
 function Adentro() {
   const v = useWindowDimensions(), m = useSafeAreaInsets(), w = Math.min(ANCHO, v.width), h = v.height - m.bottom;
@@ -48,9 +48,9 @@ function Adentro() {
     <View style={{ flex: 1, backgroundColor: oscuro ? C.asfalto : '#fff', alignItems: 'center' }}>
       <StatusBar style={oscuro || lleno ? 'light' : 'dark'} />
       <View style={{ width: w, flex: 1, paddingTop: lleno ? 0 : m.top, paddingBottom: m.bottom }}>
-        {d.p === 'inicio' && <Inicio e={e} w={w} h={h} arriba={m.top} prende={prende} hoy={hoy} alArrancar={() => vuelta()} alEscoger={(lic) => { cambiar((x) => ({ ...x, lic, eligioLic: true })); vuelta(undefined, lic); }} ir={(a) => (a === 'examen' ? setD({ p: 'examen', items: armarExamen(e.lic, azar(Date.now())) }) : a === 'guantera' || a === 'dia' ? setD({ p: 'guantera', hoja: a, directo: a === 'dia' }) : setD({ p: a }))} />}
+        {d.p === 'inicio' && <Inicio e={e} w={w} h={h} arriba={m.top} prende={prende} hoy={hoy} alArrancar={() => vuelta()} alEscoger={(lic) => { cambiar((x) => ({ ...x, lic, eligioLic: true })); vuelta(undefined, lic); }} ir={(a) => (a === 'examen' ? setD({ p: 'examen' }) : a === 'guantera' || a === 'dia' ? setD({ p: 'guantera', hoja: a, directo: a === 'dia' }) : setD({ p: a }))} />}
         {d.p === 'vuelta' && <Vuelta key={d.k} e={e} items={d.items} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} otra={() => vuelta(d.tema)} />}
-        {d.p === 'examen' && <Examen e={e} items={d.items} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} repasar={(items) => setD({ p: 'vuelta', items, k: Date.now() })} />}
+        {d.p === 'examen' && <Examen e={e} armar={(n) => armarExamen(e.lic, azar(Date.now()), n)} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} repasar={(items) => setD({ p: 'vuelta', items, k: Date.now() })} />}
         {d.p === 'contra' && <Contrarreloj e={e} w={w} h={alto} cambiar={cambiar} alSalir={atras} />}
         {d.p === 'pico' && <HoraPico e={e} w={w} h={alto} prende={prende} cambiar={cambiar} alSalir={inicio} />}
         {d.p === 'temas' && <Temas e={e} hoy={hoy} alSalir={inicio} alEscoger={(t) => (t === 'senales' ? setD({ p: 'senales' }) : vuelta(t))} />}

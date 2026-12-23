@@ -7,7 +7,7 @@ import { sonar } from '../sonido.ts';
 import { C, NATIVO } from '../tema.ts';
 import { fuente, tx } from '../textos.ts';
 import { PINTURA, Vehiculo } from '../ui/Autos.tsx';
-import { Boton, Elige, Icono, Tx } from '../ui/Base.tsx';
+import { Boton, Dejar, Elige, Icono, Tx } from '../ui/Base.tsx';
 import { Camino } from '../ui/Camino.tsx';
 import { correcta, enunciado, porque, Pregunta, type Dicho } from '../ui/Pregunta.tsx';
 
@@ -55,7 +55,7 @@ export function Vuelta({ e, items, w, h, prende, hoy, cambiar, alSalir, otra }: 
         <Tx t={13} c={bien ? '#B7D6C6' : C.gris} style={{ marginTop: 5, marginBottom: 13 }}>{fuente(i, it.a)}</Tx>
         <Boton id="seguir" t={t('seguir')} tono={bien ? 'claro' : 'verde'} alTocar={seguir} />
       </Animated.View>}
-      {quiere && <View style={s.tapa}><View style={s.hoja}><Tx t={22} p="g">{t('salirQ')}</Tx><Tx t={16} c={C.gris} style={{ marginBottom: 14 }}>{t('salirSub')}</Tx><Boton id="quedarme" t={t('quedarme')} alTocar={() => setQuiere(false)} /><Pressable testID="salir-si" onPress={alSalir} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={17} p="m" c={C.rojo} centro>{t('salir')}</Tx></Pressable></View></View>}
+      {quiere && <Dejar titulo={t('salirQ')} sub={t('salirSub')} seguir={t('quedarme')} salir={t('salir')} alSeguir={() => setQuiere(false)} alSalir={alSalir} />}
     </View>
   );
 }
@@ -83,6 +83,5 @@ function Fin({ e, items, fallos, antes, w, h, prende, hoy, cambiar, alSalir, otr
 }
 const s = StyleSheet.create({
   panel: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 18, borderTopWidth: 5 },
-  tapa: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(20,32,27,.55)', justifyContent: 'flex-end' }, hoja: { backgroundColor: '#fff', padding: 22, paddingBottom: 14 },
   leccion: { paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.linea }, pie: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 6, borderTopWidth: 1, borderTopColor: C.linea },
 });

@@ -13,7 +13,7 @@ Con Pidevías te preparás para el examen teórico de la licencia de conducir de
 
 • Vueltas de 8 preguntas, unos 3 minutos
 • “Hoy sacarías”: una nota estimada, para que sepás cuánto te falta
-• Examen de prueba de 25 preguntas
+• Examen de prueba de 25 o 50 preguntas
 • Hora pico: cruces nuevos cada vez y cada vez menos tiempo
 • Práctica por tema, con tu punto flojo señalado
 • 44 señales explicadas
@@ -36,7 +36,7 @@ Pidevías gets you ready for the written driver’s license test in Guatemala. Y
 
 • Laps of 8 questions, about 3 minutes
 • “You’d score”: an estimated score, so you know how far you have to go
-• 25-question practice test
+• Practice tests with 25 or 50 questions
 • Rush hour: new intersections every time, and less and less time
 • Practice by topic, with your weak spot marked
 • 44 road signs explained
@@ -59,7 +59,7 @@ NOT A GOVERNMENT APP. Pidevías is independent and doesn’t represent the Traff
 
 • 한 바퀴에 8문제, 3분 정도
 • 오늘 시험을 보면 몇 점일지 알려 주는 예상 점수
-• 25문제 모의시험
+• 25문제 또는 50문제 모의시험
 • 러시아워: 매번 새로운 교차로, 점점 줄어드는 시간
 • 분야별 연습과 가장 약한 분야 표시
 • 표지판 44개 설명

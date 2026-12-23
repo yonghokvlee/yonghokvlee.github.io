@@ -91,10 +91,10 @@ export function armarVuelta(m: Memoria, lic: Licencia, hoy: number, r: Azar, tem
 }
 export const PREGUNTAS_EXAMEN = 25;
 /** Reparte las preguntas entre todos los temas. El Departamento de Tránsito no publica cómo las reparte el examen real. */
-export function armarExamen(lic: Licencia, r: Azar): Item[] {
+export function armarExamen(lic: Licencia, r: Azar, cuantas = PREGUNTAS_EXAMEN): Item[] {
   const grupos = TEMAS.map((t) => { const g = revolver(itemsDe(lic).filter((i) => i.t === t), r), ya = new Set<string>(); return g.filter((i) => i.f !== 'senal' || (!ya.has(i.senal) && ya.add(i.senal))); });
   const sale: Item[] = [];
-  for (let k = 0; sale.length < PREGUNTAS_EXAMEN; k++) for (const g of revolver(grupos, r)) if (g[k] && sale.length < PREGUNTAS_EXAMEN) sale.push(g[k]);
+  for (let k = 0; sale.length < cuantas; k++) for (const g of revolver(grupos, r)) if (g[k] && sale.length < cuantas) sale.push(g[k]);
   return separar(revolver(sale, r));
 }
 
