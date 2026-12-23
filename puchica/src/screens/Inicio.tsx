@@ -4,7 +4,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Camioneta } from '../Camioneta';
 import type { Datos } from '../guardado';
+import { Barra } from '../Avance';
+import { tr } from '../idioma';
 import { CALCOMANIAS, ganadas } from '../logic/calcomanias';
+import { KM_META, nivel, NIVELES } from '../logic/ruta';
 import { numeroDe, POR_DIA } from '../logic/reto';
 import { sonar } from '../sonido';
 import { C, F, RUTAS, type Ruta } from '../tema';
@@ -12,16 +15,17 @@ import { T } from '../ui';
 
 export type Destino = Ruta | 'ayuda' | 'reto' | 'calcomanias';
 
-export function Inicio({ ir, datos, cambiarSonido }: { ir: (r: Destino) => void; datos: Datos; cambiarSonido: () => void }) {
+export function Inicio({ ir, datos, cambiarSonido, cambiarIdioma }: { ir: (r: Destino) => void; datos: Datos; cambiarSonido: () => void; cambiarIdioma: () => void }) {
   const sonido = datos.sonido;
   const hoy = numeroDe(new Date());
   const hecho = datos.retoDia === hoy && datos.retoRes.length >= POR_DIA;
   // La racha solo se enseña mientras sigue viva.
   const racha = hoy - datos.rachaUltimo <= 2 ? datos.racha : 0;
+  const kmHoy = datos.kmDia === hoy ? datos.kmHoy : 0, nv = nivel(datos.km);
   const { width, height } = useWindowDimensions();
   const m = useSafeAreaInsets();
   const bajo = height - m.top - m.bottom < 720;
-  const ancho = Math.max(270, Math.min(width - 28, 460, (height - m.top - m.bottom - (bajo ? 232 : 290)) / 3 / 0.43));
+  const ancho = Math.max(270, Math.min(width - 28, 460, (height - m.top - m.bottom - (bajo ? 268 : 326)) / 3 / 0.43));
   const [x] = useState(() => [0, 1, 2].map(() => new Animated.Value(0)));
   const saliendo = useRef(false);
   const quieto = useRef(false);
@@ -46,31 +50,41 @@ export function Inicio({ ir, datos, cambiarSonido }: { ir: (r: Destino) => void;
   return <View style={{ flex: 1, backgroundColor: C.sol }}>
     <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: m.top + 6, paddingBottom: m.bottom + 12, alignItems: 'center' }}>
       <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 10 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={sonido ? 'Quitar sonido' : 'Poner sonido'} testID="sonido" onPress={cambiarSonido} style={ico}>
+        <Pressable accessibilityRole="button" accessibilityLabel={sonido ? tr('Quitar sonido') : tr('Poner sonido')} testID="sonido" onPress={cambiarSonido} style={ico}>
           <Svg width={28} height={28} viewBox="0 0 24 24"><Path d="M3 9 H7 L12 5 V19 L7 15 H3 Z" fill={C.tinta} />
             <Path d={sonido ? 'M15 9 Q17 12 15 15 M18 6.5 Q21.5 12 18 17.5' : 'M16 9 L22 15 M22 9 L16 15'} stroke={C.tinta} strokeWidth={2.2} fill="none" strokeLinecap="round" /></Svg>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Cómo se juega" testID="ayuda" onPress={() => ir('ayuda')} style={ico}>
-          <T style={{ fontFamily: F.grande, fontSize: 24, lineHeight: 32 }}>?</T>
+        <View style={{ flexDirection: 'row' }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={datos.idioma === 'es' ? 'Switch to English' : 'Cambiar a español'} testID="idioma" onPress={cambiarIdioma} style={ico}>
+          <T style={{ fontFamily: F.grande, fontSize: 18, lineHeight: 26 }}>{datos.idioma === 'es' ? 'EN' : 'ES'}</T>
         </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Cómo se juega')} testID="ayuda" onPress={() => ir('ayuda')} style={ico}>
+          <T style={{ fontFamily: F.grande, fontSize: 24, lineHeight: 32 }}>?</T>
+        </Pressable></View>
       </View>
       <T accessibilityRole="header" style={{ fontFamily: F.grande, fontSize: Math.min(54, width * 0.135), lineHeight: Math.min(70, width * 0.175), color: C.rojo, marginTop: -14 }}>¡Púchica!</T>
-      {bajo ? null : <T style={{ fontFamily: F.medio, fontSize: 19, color: C.tinta }}>Subite, que ya nos vamos</T>}
+      {bajo ? null : <T style={{ fontFamily: F.medio, fontSize: 19, color: C.tinta }}>{tr('Subite, que ya nos vamos')}</T>}
       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginTop: 8, width: '100%', maxWidth: 500 }}>
-        <Placa testID="reto" t={hecho ? 'Reto cumplido' : 'Reto de hoy'} d={racha ? `Racha: ${racha}` : 'El mismo para todos'} onPress={() => { sonar('tic'); ir('reto'); }} />
-        <Placa testID="calcomanias" t="Calcomanías" d={`${ganadas(datos).length} de ${CALCOMANIAS.length}`} onPress={() => { sonar('tic'); ir('calcomanias'); }} />
+        <Placa testID="reto" t={hecho ? tr('Reto cumplido') : tr('Reto de hoy')} d={racha ? tr('Racha: {n}', { n: racha }) : tr('El mismo para todos')} onPress={() => { sonar('tic'); ir('reto'); }} />
+        <Placa testID="calcomanias" t={tr('Calcomanías')} d={tr('{a} de {b}', { a: ganadas(datos).length, b: CALCOMANIAS.length })} onPress={() => { sonar('tic'); ir('calcomanias'); }} />
+      </View>
+      <View testID="ruta-diaria" style={{ paddingHorizontal: 18, marginTop: 8, width: '100%', maxWidth: 500, gap: 3 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+          <T style={kmT}>{kmHoy >= KM_META ? tr('¡Ruta de hoy cumplida!') : tr('Ruta de hoy: {a} de {b} km', { a: kmHoy, b: KM_META })}</T><T style={kmT}>{tr(NIVELES[nv].t)}</T>
+        </View>
+        <Barra parte={kmHoy / KM_META} fondo={C.crema} alto={8} />
       </View>
       <View style={{ flex: 1, justifyContent: 'space-evenly', gap: 10, paddingTop: 10 }}>
         {(Object.keys(RUTAS) as Ruta[]).map((r, i) => {
           const k = ancho / 360, d = RUTAS[r];
-          return <Pressable key={r} accessibilityRole="button" accessibilityLabel={`${d.nombre}. ${d.lema}`} testID={`ruta-${r}`} onPress={() => subir(r, i)}>
+          return <Pressable key={r} accessibilityRole="button" accessibilityLabel={`${tr(d.nombre)}. ${tr(d.lema)}`} testID={`ruta-${r}`} onPress={() => subir(r, i)}>
             <Animated.View style={{ transform: [{ translateX: x[i] }] }}>
               <Camioneta color={d.color} ancho={ancho} />
               <View style={{ position: 'absolute', left: 101 * k, width: 165 * k, top: 80 * k, height: 30 * k, justifyContent: 'center' }}>
-                <T numberOfLines={1} style={{ fontFamily: F.grande, fontSize: 15 * k, lineHeight: 26 * k, color: C.blanco, textAlign: 'center' }}>{d.nombre}</T>
+                <T numberOfLines={1} style={{ fontFamily: F.grande, fontSize: 15 * k, lineHeight: 26 * k, color: C.blanco, textAlign: 'center' }}>{tr(d.nombre)}</T>
               </View>
             </Animated.View>
-            <T style={{ fontFamily: F.medio, fontSize: 16, lineHeight: 20, textAlign: 'center', color: C.tinta }}>{d.lema}</T>
+            <T style={{ fontFamily: F.medio, fontSize: 16, lineHeight: 20, textAlign: 'center', color: C.tinta }}>{tr(d.lema)}</T>
           </Pressable>;
         })}
       </View>
@@ -84,4 +98,5 @@ function Placa({ t, d, onPress, testID }: { t: string; d: string; onPress: () =>
     <T style={{ fontFamily: F.medio, fontSize: 15, lineHeight: 20, color: C.blanco, textAlign: 'center' }}>{d}</T>
   </Pressable>;
 }
+const kmT = { fontFamily: F.medio, fontSize: 15, lineHeight: 20, color: C.tinta } as const;
 const ico = { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' } as const;

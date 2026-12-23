@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type Tex
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { CATEGORIAS } from './data/palabras';
+import { tr } from './idioma';
 import { C, F } from './tema';
 
 export function T({ children, style, ...r }: { children: ReactNode; style?: StyleProp<TextStyle>; accessibilityRole?: 'header'; testID?: string; numberOfLines?: number }) {
@@ -25,7 +26,7 @@ export function Boton({ texto, onPress, tono = 'sol', style, testID, disabled }:
   </Pressable>;
 }
 
-export function Atras({ onPress, etiqueta = 'Regresar' }: { onPress: () => void; etiqueta?: string }) {
+export function Atras({ onPress, etiqueta = tr('Regresar') }: { onPress: () => void; etiqueta?: string }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={etiqueta} testID="atras" onPress={onPress} style={e.atras}>
     <Svg width={24} height={24} viewBox="0 0 24 24"><Path d="M15 4 L7 12 L15 20" stroke={C.blanco} strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
   </Pressable>;
@@ -61,11 +62,16 @@ export function Ficha({ texto, activa, onPress, testID }: { texto: string; activ
   </Pressable>;
 }
 
+const NINOS = ['animales', 'mimica', 'casa', 'navidad', 'oficios'];
 export function Categorias({ elegidas, onCambio }: { elegidas: string[]; onCambio: (x: string[]) => void }) {
+  const son = (x: string[]) => x.length === elegidas.length && x.every((y) => elegidas.includes(y)), todas = CATEGORIAS.map((c) => c.id);
   return <View style={e.filas}>
+    <Ficha testID="cat-ninos" texto={tr('Con niños')} activa={son(NINOS)} onPress={() => onCambio(NINOS)} />
+    <Ficha testID="cat-todas" texto={tr('Todas')} activa={son(todas)} onPress={() => onCambio(todas)} />
+    <View style={{ width: '100%', height: 0 }} />
     {CATEGORIAS.map((c) => {
       const si = elegidas.includes(c.id);
-      return <Ficha key={c.id} testID={`cat-${c.id}`} texto={c.nombre} activa={si}
+      return <Ficha key={c.id} testID={`cat-${c.id}`} texto={tr(c.nombre)} activa={si}
         onPress={() => { const n = si ? elegidas.filter((x) => x !== c.id) : [...elegidas, c.id]; if (n.length) onCambio(n); }} />;
     })}
   </View>;

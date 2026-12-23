@@ -10,7 +10,7 @@ const srv = await servir('dist'), nav = await chromium.launch();
 const nombres = ['Abuelita', 'Tío Beto', 'Lupita', 'Diego', 'Mamá'];
 const base = { jugadores: nombres, puntos: [6, 2, 4, 3, 1], catsImpostor: ['navidad'], catsFrente: ['mimica'] };
 const abrir = async () => {
-  const c = await nav.newContext({ viewport: { width: 380, height: 700 }, deviceScaleFactor: 3 });
+  const c = await nav.newContext({ locale: 'es-GT', viewport: { width: 380, height: 700 }, deviceScaleFactor: 3 });
   await c.addInitScript((d) => localStorage.setItem('puchica:v1', JSON.stringify(d)), base);
   const p = await c.newPage(); await p.clock.install(); await p.goto(srv.url); await p.getByTestId('ruta-impostor').waitFor(); await p.waitForTimeout(400);
   return p;

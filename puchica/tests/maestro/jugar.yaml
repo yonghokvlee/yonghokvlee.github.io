@@ -10,7 +10,7 @@ appId: com.yonghokvlee.puchica
 - longPressOn: { id: "carta" }
 - takeScreenshot: 2-turno
 - tapOn: { id: "siguiente" }
-- assertVisible: "Jugador 2"
+- assertVisible: "(Jugador|Player) 2"
 - tapOn: { id: "atras" }
 - tapOn: { id: "atras" }
 - tapOn: { id: "ruta-frente" }
@@ -25,4 +25,4 @@ appId: com.yonghokvlee.puchica
 - assertVisible: { id: "explica" }
 - takeScreenshot: 4-trivia
 - tapOn: { id: "siguiente" }
-- assertVisible: "2 de 10"
+- assertVisible: "2 (de|of) 10"

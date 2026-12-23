@@ -6,6 +6,8 @@ import sharp from 'sharp';
 import { servir } from '../scripts/servidor.mjs';
 import { CATEGORIAS } from '../src/data/palabras.ts';
 import { PREGUNTAS } from '../src/data/trivia.ts';
+import { EN } from '../src/data/en.ts';
+import { GLOSAS_EN } from '../src/data/palabrasEn.ts';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const [W, H] = (process.argv[2] ?? '393x852').split('x').map(Number);
@@ -16,7 +18,7 @@ const exige = (k, ok, msg) => { if (!ok) fallos[k].push(msg); };
 
 const srv = await servir('dist');
 const nav = await chromium.launch();
-const ctx = await nav.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+const ctx = await nav.newContext({ locale: 'es-GT', viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
 const p = await ctx.newPage();
 p.setDefaultTimeout(8000);
 const errores = [], externas = [];
@@ -207,6 +209,7 @@ await paso('C2', async () => {
   exige('C2', new Set(vistas).size === 7, `palabras repetidas: ${vistas}`);
   await p.clock.fastForward(60000); await id('total').waitFor(); await revisar('15-resultado');
   exige('C2', (await id('total').innerText()) === '5', `total ${await id('total').innerText()}`);
+  exige('C2', /km|cumplida/.test(await id('avance-km').innerText()), 'no sumó la ruta diaria');
   exige('C2', (await id('res-ok').count()) === 5 && (await id('res-paso').count()) === 2, 'lista no coincide');
 });
 
@@ -258,6 +261,44 @@ await paso('C3', async () => {
   await p.evaluate(() => localStorage.clear()); await inicio(); await toque('reto');
   for (let i = 0; i < 5; i++) { q = await id('pregunta').innerText(); await responder(true); }
   await id('aviso-calco').waitFor(); await revisar('24-aviso');
+});
+// --- En inglés: las mismas pantallas, sin español suelto y sin desbordes
+await paso('D3', async () => {
+  await p.evaluate(() => localStorage.clear()); await inicio(); await toque('idioma');
+  const español = new Set(Object.entries(EN).filter(([es, en]) => es !== en && es.length > 4).map(([es]) => es.trim()));
+  const ver = async (n) => {
+    await revisar(`en-${n}`);
+    const t = await p.evaluate(() => { const o = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) o.push(w.currentNode.data.trim()); return o; });
+    exige('D3', !t.some((x) => español.has(x)), `${n} en español: ${t.filter((x) => español.has(x))}`);
+  };
+  await ver('inicio'); await toque('ayuda'); await ver('ayuda'); await toque('entendido');
+  await toque('calcomanias'); await ver('calcomanias'); await toque('a-jugar');
+  await toque('ruta-impostor'); await id('arrancar').waitFor(); await ver('mesa'); await toque('arrancar');
+  const c = await id('carta').boundingBox(); let hecho = false;
+  for (let i = 0; i < 4; i++) {
+    await p.mouse.move(c.x + c.width / 2, c.y + c.height / 2); await p.mouse.down(); await id('secreto').waitFor();
+    if (!hecho && !(await id('secreto').innerText()).includes('impostor')) {
+      hecho = true; await ver('secreto');
+      const altas = await id('secreto').evaluate((el, ps) => { const n = el.children[2] ?? el.children[1], caja = el.parentElement; return ps.filter((g) => { n.textContent = g; return caja.scrollWidth > caja.clientWidth + 1 || caja.offsetHeight > 400; }); }, Object.values(GLOSAS_EN).flat());
+      exige('D3', !altas.length, `glosas que no caben: ${altas}`);
+    }
+    await p.mouse.up(); await toque('siguiente');
+  }
+  await ver('hablar'); await toque('a-votar'); await ver('votar'); await toque('voto-0');
+  if (await id('adivino-no').count()) { await ver('adivina'); await toque('adivino-no'); }
+  await id('avance').waitFor(); await p.clock.runFor(4500); await ver('fin');
+  await inicio(); await toque('ruta-frente'); await id('arrancar').waitFor(); await ver('frente'); await toque('arrancar');
+  for (let i = 0; i < 3; i++) await p.clock.runFor(1050);
+  await id('cabal').waitFor(); await ver('palabra');
+  const largas = await id('palabra').evaluate((el, ps) => { const z = el.parentElement; let g = z.querySelector('[data-testid=glosa]'); if (!g) { g = el.cloneNode(); g.style.fontSize = '20px'; g.style.lineHeight = '26px'; z.append(g); } return ps.filter(([w, s]) => { el.textContent = w; g.textContent = s; return el.offsetHeight + g.offsetHeight > z.offsetHeight; }).map((x) => x[0]); },
+    CATEGORIAS.flatMap((x) => x.palabras.map((y, i) => [y.t, GLOSAS_EN[x.id][i]])));
+  exige('D3', !largas.length, `palabra y glosa no caben en la frente: ${largas}`);
+  await inicio(); await toque('ruta-trivia'); await toque('arrancar'); await ver('pregunta'); await toque('op-0'); await ver('explica');
+  await inicio(); await toque('reto'); for (let i = 0; i < 5; i++) { await toque('op-1'); await toque('siguiente'); }
+  await id('reto-total').waitFor(); await p.clock.runFor(4500); await ver('reto');
+  await toque('avisar'); await p.waitForTimeout(100); await ver('reto-aviso');
+  await toque('otra-cosa'); await id('idioma').waitFor(); exige('C4', (await p.locator('body').innerText()).includes('Daily done'), 'no guardó el idioma');
+  await inicio(); exige('C4', (await p.locator('body').innerText()).includes('Daily done'), 'el idioma se perdió al reabrir');
 });
 exige('C5', externas.length === 0, `externas: ${externas}`);
 exige('C5', errores.length === 0, `errores: ${[...new Set(errores)].slice(0, 4)}`);

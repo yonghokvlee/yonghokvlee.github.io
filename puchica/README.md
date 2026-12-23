@@ -9,12 +9,16 @@
 | ¿Qué tan chapín? | 과테말라 퀴즈 10문제, 결과 카드 공유 |
 | Reto del día | 모두 같은 5문제, 연속 기록, 결과를 단톡방에 공유 |
 
+화면은 스페인어와 영어를 지원합니다. 과테말라 단어는 번역하지 않고 영어 뜻을 밑에 붙입니다. 하루 20 km 목표, 레벨 5단계, 스티커 12개, 원하는 사람만 켜는 하루 한 번 알림(7일 안 열면 멈춤)이 있습니다.
+
 ## 실행
 
 ```bash
 npm ci
 npx expo start        # 개발
 npm run score         # 100점 채점 (기준: docs/평가기준.md)
+node scripts/simular.mjs      # 연령별 가상 플레이어 만 판, 고치기 전후 비교
+node scripts/textos.mjs       # Play에 붙여넣을 문구 출력
 ```
 
 `npm run score`의 E7(5점)은 GitHub Actions `puchica-android`가 **현재 코드로** 성공해야 나옵니다.
