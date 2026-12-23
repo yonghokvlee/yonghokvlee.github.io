@@ -3,13 +3,11 @@ appId: com.yonghokvlee.membrete
 - launchApp: {clearState: true}
 - extendedWaitUntil: {visible: "Español", timeout: 60000}
 - tapOn: "Español"
-- tapOn: {id: "nombre"}
+- takeScreenshot: 0-portada
+- tapOn: "Ponerle mi nombre"
 - inputText: "Muebles Avila"
 - hideKeyboard
 - takeScreenshot: 1-membrete
-- tapOn: "Usar este membrete"
-- extendedWaitUntil: {visible: "Cotizar", timeout: 15000}
-- takeScreenshot: 2-inicio
 - tapOn: "Cotizar"
 - tapOn: {id: "cli"}
 - inputText: "Marta Estrada"

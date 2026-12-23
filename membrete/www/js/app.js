@@ -1,7 +1,8 @@
 import { MONEDAS, plata, crudo, leeMonto, leeCant, cant, importe, totales, letras, leeLista, memoria, busca, recibido, vacia, normal } from './core.js';
-import { UI, HOJA, OFICIOS, plazo, fechaCorta, mesAnio } from './textos.js';
-import { TINTAS, acomodar, cargar, lienzo, pdf } from './hoja.js';
+import { UI, HOJA, OFICIOS, plazo, fecha, fechaCorta, mesAnio } from './textos.js';
+import { TINTAS, acomodar, cargar, lienzo, pdf, tramoSvg } from './hoja.js';
 import { ico } from './iconos.js';
+import SignaturePad from '../vendor/signature_pad.min.js';
 import { leer, guardar, compartir, leerFoto, guardarFoto, borrarFoto } from './telefono.js';
 
 const $ = s => document.querySelector(s), app = $('#app'), capa = $('#capa');
@@ -36,33 +37,59 @@ const barra = (der = '') => `<div class="barra"><button class="vol" data-a="atra
 const L = () => HOJA[doc()?.idioma || E.idioma];
 const tinta = () => `style="--ink:${TINTAS[E.neg.tinta]}"`;
 function pintar(quieto) {
-  t = UI[E.idioma]; document.documentElement.lang = E.idioma; const y = scrollY;
-  app.innerHTML = { inicio, bienvenida, editar, hoja: vista, membrete }[V.p === 'inicio' && !E.listo ? 'bienvenida' : V.p]();
-  if (V.p === 'hoja') mostrar(); else if (V.p === 'editar') cargarFotos(doc()).then(() => document.querySelectorAll('[data-foto]').forEach(x => { x.src ||= F[x.dataset.foto]?.src; })); if (quieto) scrollTo(0, y); crecer(); mirar(); ejemplo(); contar();
+  t = UI[E.idioma]; document.documentElement.lang = E.idioma; const y = scrollY; clearInterval(vuelta);
+  app.innerHTML = { inicio, bienvenida, editar, hoja: vista, membrete , portada }[V.p === 'inicio' && !E.listo ? 'portada' : V.p]();
+  if (V.p === 'hoja') mostrar(); else if (V.p === 'editar') cargarFotos(doc()).then(() => document.querySelectorAll('[data-foto]').forEach(x => { x.src ||= F[x.dataset.foto]?.src; })); if (quieto) scrollTo(0, y); crecer(); mirar(); ejemplo(); contar(); armarPortada(); color();
 }
 // Hojas de verdad en pequeño, dibujadas solo cuando se asoman
 const minis = new Map(), ojo = new IntersectionObserver(es => es.forEach(async e => { if (!e.isIntersecting) return; ojo.unobserve(e.target); const x = e.target, d = E.docs.find(y => y.id === x.dataset.mini); if (!d) return; const k = clave(d); try { let c = minis.get(k); if (!c) { await cargar(JSON.stringify([d, E.neg.nombre])); c = await lienzo(acomodar(d, E.neg, E.papel), 0, 150); minis.set(k, c); } x.replaceChildren(c); } catch (y) { console.warn(y); } }), { rootMargin: '200px' });
 const mirar = () => document.querySelectorAll('[data-mini]').forEach(x => ojo.observe(x));
 async function ejemplo() {
   const x = $('#ejemplo'); if (!x) return; const o = (OFICIOS[E.neg.of] || OFICIOS.carp)[E.idioma], k = { CRC: 100, COP: 1000, KRW: 1000, USD: .2 }[E.mon] || 1;
-  const d = { tipo: 'cot', num: 1, fecha: hoy(), cli: { n: { es: 'Doña Marta Estrada', en: 'Martha Evans', ko: '김민수' }[E.idioma], t: '' }, trabajo: o[2], lineas: [{ d: o[1], c: 2, p: 85000 * k }, { d: o[2], c: 1, p: 140000 * k }, { d: o[5], c: 1, p: null }], c: { ant: 50, ent: { n: 8, u: 'd' }, val: { n: 15, u: 'd' } }, idioma: E.idioma, mon: E.mon };
+  const d = { tipo: 'cot', num: 1, fecha: hoy(), cli: { n: { es: 'Doña Marta Estrada', en: 'Martha Evans', ko: '김민수' }[E.idioma] }, trabajo: o[2], lineas: [{ d: o[1], c: 2, p: 85000 * k }, { d: o[2], c: 1, p: 140000 * k }, { d: o[5], c: 1, p: null }], c: { ant: 50, ent: { n: 8, u: 'd' }, val: { n: 15, u: 'd' } }, idioma: E.idioma, mon: E.mon };
   const neg = { ...E.neg, nombre: E.neg.nombre || t.letra0 }; await cargar(JSON.stringify([d, neg.nombre]) + (E.idioma === 'ko' ? '가' : '')); const c = await lienzo(acomodar(d, neg, E.papel), 0, 1000); if (x.isConnected) x.replaceChildren(c);
 }
 let totAntes = null; // el total sube contando cuando se agrega un renglón
 function contar() { const b = $('.tot b'), d = doc(); if (!b || !d) { totAntes = null; return; } const a = totAntes, z = totales(d).total; totAntes = z; if (a == null || a === z || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const t0 = performance.now(), paso = n => { const k = Math.min(1, (n - t0) / 380); if (!b.isConnected) return; b.textContent = $$(k < 1 ? Math.round((a + (z - a) * (1 - (1 - k) ** 3)) / 100) * 100 : z, d.mon); if (k < 1) requestAnimationFrame(paso); }; requestAnimationFrame(paso); }
 const crecer = () => document.querySelectorAll('textarea').forEach(x => { x.style.height = 'auto'; x.style.height = x.scrollHeight + 2 + 'px'; });
 
+// ---- Portada: solo antes de la primera hoja. Hojas de verdad, dibujadas aquí mismo, de tres oficios distintos.
+let vuelta = 0;
+const color = () => { const x = V.p === 'inicio' ? E.listo ? TINTAS[E.neg.tinta] : TINTAS[MUESTRAS[0].tinta] : '#CBD3D6'; $('meta[name=theme-color]').content = x; };
+const MUESTRAS = [
+  { letra: 'T2', tinta: 'azul', of: 'carp', n: { es: 'Muebles Ávila', en: 'Avila Woodwork', ko: '한결 목공방' }, c: { es: 'Doña Marta Estrada', en: 'Martha Evans', ko: '김민수' }, p: [1850, 6400, 900] },
+  { letra: 'T3', tinta: 'vino', of: 'herr', n: { es: 'Herrería El Quetzal', en: 'Quetzal Metalworks', ko: '대한 철공소' }, c: { es: 'Colegio Santa Lucía', en: 'St. Lucy School', ko: '한빛 유치원' }, p: [7850, 1200, 485] },
+  { letra: 'T1', tinta: 'verde', of: 'even', n: { es: 'Banquetes Sandra', en: 'Sandra’s Catering', ko: '정가네 출장뷔페' }, c: { es: 'Boda Pérez Xicará', en: 'Pérez Wedding', ko: '박지훈 결혼식' }, p: [65, 1400, 950] },
+];
+function portada() {
+  return `<div class="portada" style="background:${TINTAS[MUESTRAS[0].tinta]}"><div class="barra">${idiomas()}</div><h1>${t.lema}</h1><p>${t.lema2}</p>
+  <div class="mesa" aria-hidden="true">${MUESTRAS.map((_, i) => `<div class="juego${i ? '' : ' ve'}"><i class="cotz"></i><i class="recb"></i></div>`).join('')}</div>
+  <div class="abajo"><button class="bot claro" data-a="poner">${t.ponerle}</button><button class="lisa" data-a="traer">${t.yaTengo}</button></div></div>`;
+}
+async function armarPortada() {
+  const P = $('.portada'); if (!P) return; const l = E.idioma, k = { CRC: 100, COP: 1000, KRW: 1000, USD: .2 }[E.mon] || 1, js = [...P.querySelectorAll('.juego')];
+  await cargar(l === 'ko' ? '가' : '');
+  for (const [i, m] of MUESTRAS.entries()) {
+    const neg = { nombre: m.n[l], giro: OFICIOS[m.of][l][0], tel: '5555 0100', dir: '', letra: m.letra, tinta: m.tinta }, base = { fecha: hoy(), cli: { n: m.c[l] }, idioma: l, mon: E.mon }, li = m.p.map((x, j) => ({ d: OFICIOS[m.of][l][j + 1], c: m.of === 'even' && !j ? 80 : j ? 1 : 2, p: x * 100 * k }));
+    const cot = { ...base, tipo: 'cot', num: 12 + i, trabajo: OFICIOS[m.of][l][1], lineas: li, c: { ant: 50, ent: { n: 8, u: 'd' }, val: { n: 15, u: 'd' } } }, T = totales(cot).total, rec = acomodar({ ...base, tipo: 'rec', num: 31 + i, monto: T - Math.round(T / 2), tot: T, antes: Math.round(T / 2), concepto: HOJA[l].concSal(cot.trabajo), forma: 'tr', lineas: [] }, neg, E.papel);
+    const a = await lienzo(acomodar(cot, neg, E.papel), 0, 1000), r = await lienzo(rec, 0, 1000, false), s = await lienzo(rec, 0, 1000, true); if (!P.isConnected) return; s.className = 'sello';
+    js[i].children[0].replaceChildren(a); js[i].children[1].replaceChildren(r, s); if (!i) P.classList.add('armada');
+  }
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; let v = 0; clearInterval(vuelta);
+  vuelta = setInterval(() => { if (!P.isConnected) return clearInterval(vuelta); if (document.hidden) return; js[v].classList.remove('ve'); v = (v + 1) % js.length; js[v].classList.add('ve'); const c = P.style.background = TINTAS[MUESTRAS[v].tinta]; $('meta[name=theme-color]').content = c; }, 4200);
+}
+
 // ---- Primera vez: ver su nombre impreso antes que nada
 function bienvenida() {
   const n = E.neg;
-  return `<div class="barra">${idiomas()}</div>
-  <div class="papel" ${tinta()}><div class="cab"><div class="nom ${n.letra}" id="muestra">${h(n.nombre || t.letra0)}</div><div class="num"><b>${HOJA[E.idioma].cot}</b>${HOJA[E.idioma].no} 1</div></div>
+  return barra(idiomas()) + `<div class="papel" ${tinta()}><div class="cab"><div class="nom ${n.letra}" id="muestra">${h(n.nombre || t.letra0)}</div><div class="num"><b>${HOJA[E.idioma].cot}</b>${HOJA[E.idioma].no} 1</div></div>
   <label class="campo"><span>${t.bien1}</span><input id="nombre" data-n="nombre" value="${h(n.nombre)}" placeholder="${t.bien1p}" autocomplete="organization" maxlength="70"></label>
   <label class="campo"><span>${t.tel}</span><input data-n="tel" type="tel" value="${h(n.tel)}" autocomplete="tel" maxlength="40"></label>
   ${letrasBot()}
   <div class="campo"><span>${t.bien2}</span></div><div class="op">${Object.entries(OFICIOS).map(([k, v]) => `<button data-a="oficio" data-i="${k}" aria-pressed="${n.of === k}">${v[E.idioma][0]}</button>`).join('')}</div></div>
-  <div class="pie" style="margin-top:20px"><button class="bot lleno" data-a="empezar">${n.nombre.trim() ? t.empezar : t.saltar}</button></div>`;
+  ${pieNuevo('margin-top:20px')}`;
 }
+const pieNuevo = (x = '') => `<div class="pie" style="${x}"><button class="bot lleno" data-a="nuevo" data-i="cot">${t.cotizar}</button><button class="bot" data-a="nuevo" data-i="rec">${t.darRec}</button></div>`;
 const letrasBot = () => `<div class="campo"><span>${t.letra}</span></div><div class="letra">${Object.keys(t.letras).map(k => `<button class="${k}" data-a="letra" data-i="${k}" aria-pressed="${E.neg.letra === k}">${t.letras[k]}</button>`).join('')}</div>`;
 
 // ---- Inicio
@@ -78,31 +105,32 @@ function filas() {
 const sinCopia = () => E.docs.filter(d => d.mod > E.copia).length;
 function inicio() {
   const n = E.neg, s = sinCopia();
-  return `<div class="barra">${idiomas()}</div><button class="neg" data-a="membrete" ${tinta()}><span class="${n.letra}" style="font-size:30px;color:var(--ink)">${h(n.nombre || t.letra0)}</span><small>${t.membrete}</small></button>
+  const m = hoy().slice(0, 7), rm = E.docs.filter(d => d.tipo === 'rec' && d.env && d.mon === E.mon && d.fecha.startsWith(m)).reduce((a, d) => a + d.monto, 0);
+  return `<div class="techo" ${tinta()}><div class="barra">${idiomas()}</div><button class="neg" data-a="membrete"><span class="${n.letra}">${h(n.nombre || t.letra0)}</span><small>${rm ? h(t.mesRec(mesAnio(hoy(), E.idioma), $$(rm))) : t.membrete}</small>${ico('ajuste')}</button></div>
   ${s >= 15 ? `<div class="recado"><span>${t.copiaAviso(s)}</span><button class="lisa" data-a="sacar">${t.sacar}</button></div>` : ''}
   <div class="papel lista">${E.docs.length ? (E.docs.length > 7 ? `<input class="busca" id="busca" type="search" value="${h(q)}" placeholder="${t.buscar}" aria-label="${t.buscar}">` : '') + `<div id="filas">${filas()}</div>` : `<div class="vacio"><h1 style="font-size:20px">${t.vacio}</h1><p>${t.vacio2}</p></div><div class="ejemplo" id="ejemplo" aria-hidden="true"></div>`}</div>
-  <div class="pie"><button class="bot lleno" data-a="nuevo" data-i="cot">${t.cotizar}</button><button class="bot" data-a="nuevo" data-i="rec">${t.darRec}</button></div>`;
+  ${pieNuevo()}`;
 }
 const siguiente = tipo => Math.max(E.sig[tipo], ...E.docs.filter(d => d.tipo === tipo).map(d => d.num + 1));
 function crear(tipo, base = {}) {
   const u = E.docs.filter(d => d.tipo === 'cot' && d.env).sort((a, b) => b.mod - a.mod)[0];
   // Las condiciones se heredan de la última cotización: casi siempre son las mismas
-  const d = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tipo, num: siguiente(tipo), fecha: hoy(), mod: Date.now(), cli: { n: '', t: '' }, trabajo: '', lineas: [], c: u ? structuredClone(u.c) : { ant: 50, val: { n: 15, u: 'd' } }, desc: 0, nota: '', idioma: E.hojaIdioma || E.idioma, mon: E.mon, rev: 1, ...base };
+  const d = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tipo, num: siguiente(tipo), fecha: hoy(), mod: Date.now(), cli: { n: '' }, trabajo: '', lineas: [], c: u ? structuredClone(u.c) : { ant: 50, val: { n: 15, u: 'd' } }, desc: 0, nota: '', idioma: E.hojaIdioma || E.idioma, mon: E.mon, rev: 1, ...base };
   E.docs.push(d); salvar(); return d;
 }
 
 // ---- La hoja que se llena
-const nombres = (d, id) => { const s = busca(memoria(E.docs.filter(x => x !== d)).clientes, d.cli.n, 'n').slice(0, 3); return d.cli.n.trim() && s.length ? s.map(c => `<button data-a="cliente" data-i="${h(c.n)}" data-t="${h(c.t)}">${h(c.n)}<small>${h(c.t)}</small></button>`).join('') : ''; };
+const nombres = (d, id) => { const s = busca(memoria(E.docs.filter(x => x !== d)).clientes, d.cli.n, 'n').slice(0, 3); return d.cli.n.trim() && s.length ? s.map(c => `<button data-a="cliente" data-i="${h(c.n)}">${h(c.n)}</button>`).join('') : ''; };
 const cabeza = d => `<button class="cab" data-a="membrete"><span class="nom ${E.neg.letra}">${h(E.neg.nombre || t.letra0)}</span><span class="num"><b>${t[d.tipo === 'cot' ? 'nuevaCot' : 'nuevoRec']}</b>${HOJA[E.idioma].no} ${d.num}</span></button>`;
 const quien = (d, et) => `<label class="campo"><span>${et}</span><input id="cli" data-c="n" value="${h(d.cli.n)}" placeholder="${t.clienteP}" autocomplete="off" autocapitalize="words" maxlength="80"></label><div class="sug" id="sugcli"></div>`;
 function editar() {
   const d = doc(); if (d.tipo === 'rec') return editarRec(d); const T = totales(d);
   return barra() + `<div class="papel" ${tinta()}>${cabeza(d)}${quien(d, t.para)}
-  <label class="campo"><span>${t.trabajo}</span><input id="trabajo" data-d="trabajo" value="${h(d.trabajo)}" placeholder="${t.trabajoP}" autocapitalize="sentences" autocomplete="off" maxlength="120"></label>
+  <label class="campo"><span>${t.trabajo}</span><textarea class="gr" id="trabajo" data-d="trabajo" rows="1" placeholder="${t.trabajoP}" autocapitalize="sentences" maxlength="120">${h(d.trabajo)}</textarea></label>
   <div class="reng">${d.lineas.map((l, i) => `<button class="r" data-a="renglon" data-i="${i}"><span>${h(l.d)}${(l.c ?? 1) !== 1 && l.p != null ? `<small>${cant(l.c)} × ${$$(l.p, d.mon)}</small>` : ''}</span><span class="v">${l.p == null ? `<span class="g">${t.incluido}</span>` : $$(importe(l), d.mon)}</span></button>`).join('')}
   <button class="mas" data-a="renglon" data-i="-1">${ico('mas')}${t.agregar}${d.lineas.length ? '' : `<small>${t.agregarP}</small>`}</button></div>
-  ${T.desc ? `<div class="imp"><span>${t.descuento}</span><span>${$$(-T.desc, d.mon)}</span></div>` : ''}<div class="tot"><span>${t.total}</span><b>${$$(T.total, d.mon)}</b></div>
-  <div class="cond">${['ant', 'ent', 'val', 'gar'].map(k => `<button data-a="cond" data-i="${k}"><span>${t[k]}</span>${valor(d, k)}</button>`).join('')}<button data-a="cond" data-i="desc"><span>${t.descuento}</span>${d.desc ? `<span>${$$(d.desc, d.mon)}</span>` : '<span class="no">+</span>'}</button><button data-a="foto1"><span>${t.fotos}</span><span class="no">+</span></button></div>${d.fotos?.length ? `<div class="fotos">${d.fotos.map(k => `<button data-a="quitafoto" data-i="${k}" aria-label="${t.quitarL}"><img data-foto="${k}" src="${F[k]?.src || ''}" alt="${t.fotos}"></button>`).join('')}</div>` : ''}
+  ${T.desc ? `<button class="r" data-a="cond" data-i="desc"><span>${t.descuento}</span><span class="v">${$$(-T.desc, d.mon)}</span></button>` : ''}<div class="tot"><span>${t.total}</span><b>${$$(T.total, d.mon)}</b></div>
+  <div class="cond">${['ant', 'ent', 'val', 'gar'].map(k => `<button data-a="cond" data-i="${k}"><span>${t[k]}</span>${valor(d, k)}</button>`).join('')}<label class="fecha"><span>${t.fecha}</span><span>${fecha(d.fecha, E.idioma)}<input type="date" data-f="1" value="${d.fecha}" aria-label="${t.fecha}"></span></label>${T.desc ? '' : `<button data-a="cond" data-i="desc"><span>${t.descuento}</span><span class="no">+</span></button>`}<button data-a="foto1"><span>${t.fotos}</span><span class="no">+</span></button></div>${d.fotos?.length ? `<div class="fotos">${d.fotos.map(k => `<button data-a="quitafoto" data-i="${k}" aria-label="${t.quitarL}"><img data-foto="${k}" src="${F[k]?.src || ''}" alt="${t.fotos}"></button>`).join('')}</div>` : ''}
   <label class="campo" style="border-top:1px solid var(--raya)"><span>${t.nota}</span><textarea data-d="nota" rows="1" placeholder="${t.notaP}" maxlength="900">${h(d.nota)}</textarea></label></div>
   <div class="pie" style="margin-top:20px"><button class="bot lleno" data-a="ver">${t.ver}</button></div>`;
 }
@@ -113,13 +141,13 @@ function editarRec(d) {
   <label class="campo"><span>${t.cantidad}</span><input id="monto" data-m="monto" inputmode="decimal" style="font-size:30px;min-height:58px" value="${crudo(d.monto)}" placeholder="${MONEDAS[d.mon].s.trim()} 0" autocomplete="off" maxlength="15"></label>
   ${s > 0 ? `<div class="op">${[ant && ant < s ? [ant, t.elAnt] : 0, [s, d.antes ? t.elSaldo : t.todo]].filter(Boolean).map(([c, n]) => `<button data-a="monto" data-i="${c}">${n}: ${$$(c, d.mon)}</button>`).join('')}</div>` : ''}
   <div class="letras" id="letras">${d.monto ? h(letras(d.monto, d.mon, E.idioma)) : ''}</div><div class="aj" id="pasa">${pasa(d)}</div>
-  <label class="campo"><span>${t.concepto}</span><textarea id="concepto" data-d="concepto" rows="1" placeholder="${t.conceptoP}" autocapitalize="sentences" maxlength="160">${h(d.concepto || '')}</textarea></label>
+  <label class="campo"><span>${t.concepto}</span><textarea class="gr" id="concepto" data-d="concepto" rows="1" placeholder="${t.conceptoP}" autocapitalize="sentences" maxlength="160">${h(d.concepto || '')}</textarea></label>
   <div class="campo"><span>${t.forma}</span></div><div class="op">${Object.entries(HOJA[E.idioma].formas).map(([k, n]) => `<button data-a="forma" data-i="${k}" aria-pressed="${d.forma === k}">${n}</button>`).join('')}</div>
-  ${d.tot ? `<div class="cond"><button disabled><span>${t.total}</span><span style="color:inherit">${$$(d.tot, d.mon)}</span></button>${d.antes ? `<button disabled><span>${t.yaRec}</span><span style="color:inherit">${$$(d.antes, d.mon)}</span></button>` : ''}<button disabled><span>${t.queda}</span><span style="color:inherit" id="queda">${$$(Math.max(0, s - (d.monto || 0)), d.mon)}</span></button></div>` : ''}</div>
+  <div class="cond" style="border-bottom:1px solid var(--raya)"><label class="fecha"><span>${t.fecha}</span><span>${fecha(d.fecha, E.idioma)}<input type="date" data-f="1" value="${d.fecha}" aria-label="${t.fecha}"></span></label></div>${d.tot ? `<div class="cond" style="margin-top:0"><button disabled><span>${t.total}</span><span style="color:inherit">${$$(d.tot, d.mon)}</span></button>${d.antes ? `<button disabled><span>${t.yaRec}</span><span style="color:inherit">${$$(d.antes, d.mon)}</span></button>` : ''}<button disabled><span>${t.queda}</span><span style="color:inherit" id="queda">${$$(Math.max(0, s - (d.monto || 0)), d.mon)}</span></button></div>` : ''}</div>
   <div class="pie" style="margin-top:20px"><button class="bot lleno" data-a="ver">${t.ver}</button></div>`;
 }
 const pasa = d => { const x = d.tot ? (d.monto || 0) + (d.antes || 0) - d.tot : 0; return x > 0 ? t.sepasa($$(x, d.mon)) : ''; };
-function tocar(d) { d.mod = Date.now(); d.ed = 1; if (d.env) d.tocado = 1; hechaClave = ''; salvar(); }
+function tocar(d) { d.mod = Date.now(); d.ed = 1; if (d.env) d.tocado = 1; if (d.acepta) { d.acepta = null; aviso(t.sinFirma); } hechaClave = ''; salvar(); }
 
 // ---- Renglón
 let R = null;
@@ -158,7 +186,7 @@ const clave = d => [d.id, d.mod, d.idioma, JSON.stringify([{ ...E.neg, logo: E.n
 function vista() {
   const d = doc(), r = d.tipo === 'cot' ? recibido(E.docs, d) : 0, pend = d.tipo === 'cot' && r < totales(d).total;
   return barra(`<button class="der vol" data-a="editar">${ico('cambiar')}${t.editar}</button>`) + `<div class="idi"><span>${t.idiomaHoja}</span><div class="op">${Object.keys(UI).map(l => `<button data-a="hojai" data-i="${l}" aria-pressed="${d.idioma === l}">${t.lenguas[l]}</button>`).join('')}</div></div>
-  <div class="vista" id="vista" data-a="cerca"><div class="hueco" ${d.tipo === 'rec' ? 'style="aspect-ratio:612/396"' : ''}></div></div>
+  ${E.neg.nombre.trim() ? '' : `<button class="sinnom" data-a="membrete">${t.faltaNombre}</button>`}<div class="vista" id="vista" data-a="cerca"><div class="hueco" ${d.tipo === 'rec' ? 'style="aspect-ratio:612/396"' : ''}></div></div>
   <div class="hechos">${d.env && pend ? `<button class="s" data-a="cobrar">${ico('cobro')}${r ? t.otroRec : t.aceptoRec}</button>` : ''}${d.tipo === 'cot' && !d.acepta ? `<button data-a="firmacli">${ico('firma')}${t.firmaCli}</button>` : ''}<button data-a="duplicar">${ico('otra')}${t.duplicar}</button><button class="rojo" data-a="borrar">${ico('borrar')}${t.borrar}</button></div>
   <div class="pie"><button class="bot" data-a="foto">${ico('foto')}${t.comoFoto}</button><button class="bot lleno" data-a="enviar">${ico('enviar')}${t.enviar}</button></div>`;
 }
@@ -202,22 +230,21 @@ function membrete() {
   <span class="s">${t.papel}</span><div class="op">${[['carta', t.carta], ['a4', 'A4']].map(([k, s]) => `<button data-a="papel" data-i="${k}" aria-pressed="${E.papel === k}">${s}</button>`).join('')}</div>
   <div class="dos"><label class="campo"><span>${t.numero}: ${t.nuevaCot}</span><input data-s="cot" inputmode="numeric" value="${siguiente('cot')}" maxlength="7"></label><label class="campo"><span>${t.numero}: ${t.nuevoRec}</span><input data-s="rec" inputmode="numeric" value="${siguiente('rec')}" maxlength="7"></label></div>
   <div class="campo"><span>${t.idioma}</span></div>${idiomas()}</div>
-  <div class="sec"><p>${t.aviso}</p><p class="cred">Public Sans, Libre Caslon, Barlow, Pretendard (OFL). Phosphor Icons, pdf-lib, fontkit, Capacitor (MIT).</p></div></div><div style="height:28px"></div>`;
+  <div class="sec"><p>${t.aviso}</p><p class="cred">Public Sans, Libre Caslon, Barlow, Pretendard (OFL). Phosphor Icons, pdf-lib, fontkit, signature_pad, Capacitor (MIT).</p></div></div><div style="height:28px"></div>`;
 }
-const dibujo = f => `<svg viewBox="-4 -4 ${f.w + 8} ${f.h + 8}" style="height:56px;max-width:150px" role="img" aria-label="${t.firma}">${f.trazos.map(s => `<polyline points="${s.map(p => p.join()).join(' ')}" fill="none" stroke="#1B2A55" stroke-width="${f.w / 70}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`;
-let trazos = [];
-let paraCli = false;
+const dibujo = f => `<svg viewBox="-4 -4 ${f.w + 8} ${f.h + 8}" style="height:56px;max-width:150px" role="img" aria-label="${t.firma}"><g fill="none" stroke="#1B2A55" stroke-linecap="round">${f.tr.map(a => `<path d="${tramoSvg(a)}" stroke-width="${a[8]}"/>`).join('')}</g></svg>`;
+let paraCli = false, lapiz = null;
+// signature_pad (MIT) da el trazo de lapicero: más fino al correr la mano, más grueso al frenar
 function firmar(cli) {
-  paraCli = cli === true; trazos = []; abrir(`<h2>${paraCli ? t.firmaCli : t.firmaP}</h2><canvas id="lz"></canvas><div class="bots"><button class="bot" data-a="limpia">${t.limpiar}</button><button class="bot lleno" data-a="fguarda">${t.guardar}</button></div>`);
-  const c = $('#lz'), r = c.getBoundingClientRect(), k = devicePixelRatio || 1; c.width = r.width * k; c.height = r.height * k; const g = c.getContext('2d'); g.scale(k, k); g.lineWidth = 2.4; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#1B2A55'; let a = null;
-  const xy = e => { const b = c.getBoundingClientRect(); return [Math.round((e.clientX - b.left) * 10) / 10, Math.round((e.clientY - b.top) * 10) / 10]; };
-  c.onpointerdown = e => { c.setPointerCapture(e.pointerId); trazos.push(a = [xy(e)]); const [x, y] = a[0]; a.push([x + .1, y]); g.beginPath(); g.moveTo(x, y); g.lineTo(x + .1, y); g.stroke(); };
-  c.onpointermove = e => { if (!a) return; for (const ev of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { const p = xy(ev), u = a[a.length - 1]; if (Math.hypot(p[0] - u[0], p[1] - u[1]) < 1.5) continue; g.beginPath(); g.moveTo(...u); g.lineTo(...p); g.stroke(); a.push(p); } };
-  c.onpointerup = c.onpointercancel = () => a = null;
+  paraCli = cli === true; abrir(`<h2>${paraCli ? t.firmaCli : t.firmaP}</h2><canvas id="lz"></canvas><div class="bots"><button class="bot" data-a="limpia">${t.limpiar}</button><button class="bot lleno" data-a="fguarda">${t.guardar}</button></div>`);
+  const c = $('#lz'), r = c.getBoundingClientRect(), k = Math.max(1, devicePixelRatio || 1); c.width = r.width * k; c.height = r.height * k; c.getContext('2d').scale(k, k);
+  lapiz = new SignaturePad(c, { penColor: '#1B2A55', minWidth: .7, maxWidth: 2.4, minDistance: 3 });
 }
 function guardaFirma() {
-  const ps = trazos.flat(); if (ps.length < 8) return cierra(); const x = Math.min(...ps.map(p => p[0])), y = Math.min(...ps.map(p => p[1])), r = v => Math.round(v * 10) / 10;
-  const f = { w: r(Math.max(...ps.map(p => p[0])) - x) || 1, h: r(Math.max(...ps.map(p => p[1])) - y) || 1, trazos: trazos.map(s => s.map(p => [r(p[0] - x), r(p[1] - y)])) };
+  const svg = lapiz.toSVG(), n = v => v.map(Number), tr = [...svg.matchAll(/ d="M ([-\d.]+),([-\d.]+) C ([-\d.]+),([-\d.]+) ([-\d.]+),([-\d.]+) ([-\d.]+),([-\d.]+)" stroke-width="([\d.]+)"/g)].map(m => n(m.slice(1, 10)));
+  for (const m of svg.matchAll(/<circle r="([\d.]+)" cx="([-\d.]+)" cy="([-\d.]+)"/g)) { const [z, x, y] = n(m.slice(1, 4)); tr.push([x, y, x, y, x, y, x + .1, y, z * 2]); }
+  if (tr.length < 4) return cierra(); const X = tr.flatMap(a => [a[0], a[6]]), Y = tr.flatMap(a => [a[1], a[7]]), x = Math.min(...X), y = Math.min(...Y), r = v => Math.round(v * 100) / 100;
+  const f = { w: r(Math.max(...X) - x) || 1, h: r(Math.max(...Y) - y) || 1, tr: tr.map(a => a.map((v, i) => r(i === 8 ? v : i % 2 ? v - y : v - x))) };
   if (paraCli) { const d = doc(); d.acepta = f; hechaClave = ''; d.mod = Date.now(); } else E.neg.firma = f; ya(); cierra();
 }
 const elegir = (tipo, fn) => { const i = document.createElement('input'); i.type = 'file'; i.accept = tipo; i.id = 'archivo'; i.hidden = true; $('#archivo')?.remove(); document.body.append(i); i.onchange = () => { if (i.files[0]) fn(i.files[0]); i.remove(); }; i.click(); };
@@ -244,7 +271,7 @@ async function traer(f) {
     const x = JSON.parse(await f.text()); if (!x.membrete || !Array.isArray(x.docs) || !x.docs.every(sana)) throw 0;
     // Se juntan: lo que ya está en el teléfono no se pisa, salvo que la copia sea más nueva
     const m = new Map(E.docs.map(d => [d.id, d])); for (const d of x.docs) if (!m.has(d.id) || m.get(d.id).mod < d.mod) m.set(d.id, d); E.docs = [...m.values()]; for (const [k, v] of Object.entries(x.fotos || {})) if (/^\w+$/.test(k) && /^data:image\/jpeg;base64,[\w+/=]+$/.test(v?.src)) { F[k] = v; await guardarFoto(k, JSON.stringify(v)); } if (!E.neg.nombre && x.neg) { E.neg = { ...E.neg, ...x.neg }; if (E.neg.logo && !/^data:image\/(png|jpeg);base64,[\w+/=]+$/.test(E.neg.logo.src)) delete E.neg.logo; if (!TINTAS[E.neg.tinta]) E.neg.tinta = 'negro'; if (!t.letras[E.neg.letra]) E.neg.letra = 'T1'; if (MONEDAS[x.mon]) E.mon = x.mon; }
-    for (const k of ['cot', 'rec']) E.sig[k] = Math.max(E.sig[k], x.sig?.[k] | 0); E.copia = Math.max(E.copia, x.copia | 0); E.listo = 1; await ya(); pintar(true); aviso(t.traida(x.docs.length));
+    for (const k of ['cot', 'rec']) E.sig[k] = Math.max(E.sig[k], x.sig?.[k] | 0); E.copia = Math.max(E.copia, x.copia | 0); E.listo = 1; await ya(); if (V.p === 'bienvenida') ir({ p: 'inicio' }, 1); else pintar(true); aviso(t.traida(x.docs.length));
   } catch { aviso(t.copiaMala); }
 }
 
@@ -254,10 +281,10 @@ const A = {
   idioma: i => { E.idioma = i; if (E.neg.of) { const o = OFICIOS[E.neg.of]; if (Object.values(o).some(v => v[0] === E.neg.giro)) E.neg.giro = o[i][0]; } salvar(); pintar(true); },
   letra: i => { E.neg.letra = i; salvar(); pintar(true); }, tinta: i => { E.neg.tinta = i; salvar(); pintar(true); }, moneda: i => { E.mon = i; salvar(); pintar(true); }, papel: i => { E.papel = i; salvar(); pintar(true); },
   oficio: i => { E.neg.of = i; E.neg.giro = i === 'serv' ? '' : OFICIOS[i][E.idioma][0]; salvar(); pintar(true); },
-  empezar: () => { E.listo = 1; ya(); pintar(); scrollTo(0, 0); },
+  poner: () => { ir({ p: 'bienvenida' }); $('#nombre').focus(); },
   membrete: () => ir({ p: 'membrete' }), mas: () => { V.mas = 1; pintar(true); },
-  nuevo: i => ir({ p: 'editar', id: crear(i).id }), abre: i => { const d = E.docs.find(x => x.id === i); ir({ p: d.env ? 'hoja' : 'editar', id: i }); },
-  cliente: (i, b) => { const d = doc(); d.cli = { n: i, t: b.dataset.t }; tocar(d); $('#cli').value = i; $('#sugcli').innerHTML = ''; },
+  nuevo: i => { const uno = !E.listo; E.listo = 1; ir({ p: 'editar', id: crear(i).id }, uno); if (uno) ya(); }, abre: i => { const d = E.docs.find(x => x.id === i); ir({ p: d.env ? 'hoja' : 'editar', id: i }); },
+  cliente: i => { const d = doc(); d.cli.n = i; tocar(d); $('#cli').value = i; $('#sugcli').innerHTML = ''; },
   renglon: i => renglon(+i), cond, editar: () => ir({ p: 'editar', id: V.id }, 1),
   pon: (i, b) => { $('#rd').value = i; if (b.dataset.p) $('#rp').value = crudo(+b.dataset.p); crecer(); $('#sug').innerHTML = ''; sumar(); $('#rp').focus(); $('#rp').select(); },
   rlisto: cierra, rotro: () => { poner(leerR()); renglon(-1); },
@@ -269,7 +296,7 @@ const A = {
   hojai: i => { const d = doc(); d.idioma = i; E.hojaIdioma = i; hechaClave = ''; salvar(); pintar(true); },
   enviar: () => mandar(false), foto: () => mandar(true),
   cobrar: () => { const c = doc(), T = totales(c), antes = recibido(E.docs, c); const r = crear('rec', { de: c.id, cli: { ...c.cli }, idioma: c.idioma, mon: c.mon, tot: T.total, antes, ant: T.anticipo, base: c.trabajo || c.lineas[0]?.d || HOJA[c.idioma].ref(c.num) }); r.monto = !antes && r.ant ? r.ant : r.tot - antes; conc(r); ir({ p: 'editar', id: r.id }); },
-  duplicar: () => { const o = doc(), { id, num, fecha, mod, env, rev, tocado, ed, suyo, acepta, fotos, ...x } = structuredClone(o); const d = crear(o.tipo, { ...x, ...(o.tipo === 'rec' ? { de: undefined, tot: undefined, antes: undefined, ant: undefined } : { cli: { n: '', t: '' } }) }); ir({ p: 'editar', id: d.id }); },
+  duplicar: () => { const o = doc(), { id, num, fecha, mod, env, rev, tocado, ed, suyo, acepta, fotos, ...x } = structuredClone(o); const d = crear(o.tipo, { ...x, ...(o.tipo === 'rec' ? { de: undefined, tot: undefined, antes: undefined, ant: undefined } : { cli: { n: '' } }) }); ir({ p: 'editar', id: d.id }); },
   borrar: () => abrir(`<h2>${t.borrarSeg}</h2><div class="bots"><button class="bot" data-a="cierra">${t.cancelar}</button><button class="bot lleno" data-a="borraya">${t.si}</button></div>`),
   borraya: () => { const d = doc(); E.docs = E.docs.filter(x => x !== d); ya(); cerrarCapa(); 
      ir({ p: 'inicio' }, 1); aviso(t.borrada, () => { E.docs.push(d); ya(); pintar(); }); },
@@ -283,10 +310,11 @@ function conc(d) { if (!d.base || d.suyo) return; const L = HOJA[d.idioma], s = 
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.i, b); else if (e.target === capa) cierra(); });
 document.addEventListener('input', e => {
   const x = e.target, D = x.dataset, v = x.value, d = doc();
-  if (D.n) { E.neg[D.n] = v; if (D.n === 'nombre') { $('#muestra').textContent = v || t.letra0; const b = $('[data-a=empezar]'); if (b) b.textContent = v.trim() ? t.empezar : t.saltar; } salvar(); }
+  if (D.n) { E.neg[D.n] = v; if (D.n === 'nombre') { $('#muestra').textContent = v || t.letra0; } salvar(); }
   else if (D.s) { const n = parseInt(v.replace(/\D/g, '')); if (n > 0) { E.sig[D.s] = n; salvar(); } }
-  else if (D.c) { d.cli.n = v; d.cli.t = ''; tocar(d); $('#sugcli').innerHTML = nombres(d); }
-  else if (D.d) { d[D.d] = v; if (D.d === 'concepto') d.suyo = v.trim() ? 1 : 0; tocar(d); }
+  else if (D.c) { d.cli.n = v; tocar(d); $('#sugcli').innerHTML = nombres(d); }
+  else if (D.d) { d[D.d] = D.d === 'nota' ? v : v.replace(/\n/g, ' '); if (D.d === 'concepto') d.suyo = v.trim() ? 1 : 0; tocar(d); }
+  else if (D.f) { if (/^\d{4}-\d\d-\d\d$/.test(v)) { d.fecha = v; tocar(d); x.previousSibling.textContent = fecha(v, E.idioma); } }
   else if (D.m) { d.monto = leeMonto(v); conc(d); tocar(d); if (!d.suyo && d.base) { $('#concepto').value = d.concepto; crecer(); } $('#letras').textContent = d.monto ? letras(d.monto, d.mon, E.idioma) : ''; $('#pasa').textContent = pasa(d); if ($('#queda')) $('#queda').textContent = $$(Math.max(0, d.tot - (d.antes || 0) - (d.monto || 0)), d.mon); }
   else if (D.k) { if (D.k === 'desc') d.desc = leeMonto(v) || 0; else if (v.trim()) d.c[D.k] = { t: v.trim() }; else delete d.c[D.k]; tocar(d); }
   else if (x.id === 'busca') { q = v; $('#filas').innerHTML = filas(); mirar(); }
@@ -294,7 +322,7 @@ document.addEventListener('input', e => {
   if (x.tagName === 'TEXTAREA') crecer();
 });
 document.addEventListener('paste', e => { if (e.target.id !== 'rd') return; const s = e.clipboardData.getData('text'); const ls = leeLista(s); if (ls.length < 2) return; e.preventDefault(); const d = doc(); d.lineas.push(...ls); R = null; tocar(d); cierra(); aviso(t.pegadas(ls.length)); });
-document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; const i = e.target.id; if (i === 'rd') { e.preventDefault(); $('#rc').focus(); $('#rc').select(); } else if (i === 'rc') $('#rp').focus(); else if (i === 'rp') { e.preventDefault(); A.rlisto(); } else if (e.target.tagName === 'INPUT') e.target.blur(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; const i = e.target.id; if (i === 'rd') { e.preventDefault(); $('#rc').focus(); $('#rc').select(); } else if (i === 'trabajo' || i === 'concepto') { e.preventDefault(); e.target.blur(); } else if (i === 'rc') $('#rp').focus(); else if (i === 'rp') { e.preventDefault(); A.rlisto(); } else if (e.target.tagName === 'INPUT') e.target.blur(); });
 document.addEventListener('focusin', e => { if (e.target.id === 'rc') setTimeout(() => e.target.select?.()); });
 
 (async () => {

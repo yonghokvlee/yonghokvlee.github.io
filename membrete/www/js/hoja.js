@@ -61,7 +61,7 @@ export function acomodar(d, neg, papel = 'carta') {
 
   function cotizacion() {
     y += 24; const mitad = (X - M) / 2;
-    const b1 = d.cli.n || d.cli.t ? [[L.para, 0], ...partir(d.cli.n, 'S', 12, mitad - 16).map(s => [s, 1]), ...(d.cli.t ? [[d.cli.t, 0]] : [])] : [], b2 = d.trabajo ? [[L.trabajo, 0], ...partir(d.trabajo, 'S', 12, b1.length ? mitad : X - M).map(s => [s, 1])] : [];
+    const b1 = d.cli.n ? [[L.para, 0], ...partir(d.cli.n, 'S', 12, mitad - 16).map(s => [s, 1])] : [], b2 = d.trabajo ? [[L.trabajo, 0], ...partir(d.trabajo, 'S', 12, b1.length ? mitad : X - M).map(s => [s, 1])] : [];
     const alto = (b, x) => { let q = y; b.forEach(([s, g], i) => { if (i) q += 16; tx(x, q, s, g ? 'S' : 'R', g ? 12 : 9.5, g ? TX : GRIS); }); return b.length ? q : y - 24; };
     y = Math.max(alto(b1, M), alto(b2, b1.length ? M + mitad : M)) + 30;
     const uno = d.lineas.every(l => (l.c ?? 1) === 1), T = totales(d);
@@ -82,7 +82,9 @@ export function acomodar(d, neg, papel = 'carta') {
     // Fotos: de dos en dos, después de todo lo demás
     const fs = d.fotosV || [], af = (X - M - 14) / 2;
     for (let i = 0; i < fs.length; i += 2) {
-      const par = fs.slice(i, i + 2).map(f => { const k = Math.min(af / f.w, 230 / f.h); return { ...f, w: f.w * k, h: f.h * k }; }), hh = Math.max(...par.map(f => f.h));
+      // Si en la hoja queda un buen espacio, se achican un poco antes que gastar otra hoja
+      const libre = tope - y - 40, alto = libre >= 120 ? Math.min(230, libre) : 230;
+      const par = fs.slice(i, i + 2).map(f => { const k = Math.min(af / f.w, alto / f.h); return { ...f, w: f.w * k, h: f.h * k }; }), hh = Math.max(...par.map(f => f.h));
       if (y + hh + 24 > tope) nueva(); else if (!i) y += 6;
       if (!i) { tx(M, y + 4, L.fotos, 'R', 9, GRIS); y += 14; }
       par.forEach((f, k) => p.push({ t: 'i', x: M + k * (af + 14), y, w: f.w, h: f.h, src: f.src })); y += hh + 14;
@@ -93,7 +95,7 @@ export function acomodar(d, neg, papel = 'carta') {
       const nt = d.nota?.trim() ? partir(d.nota.trim(), 'R', 10, (X - M) * 0.72) : [], ct2 = neg.cuenta?.trim() ? partir(neg.cuenta.trim(), 'S', 10, (X - M) * 0.72) : [], hf = neg.firma || d.acepta ? 78 : 0;
       if (solo) return 68 + (T.desc ? 32 : 0) + hc + (nt.length ? nt.length * 14 + 18 : 0) + (ct2.length ? ct2.length * 14 + 30 : 0) + hf;
       y += 8;
-      if (T.desc) for (const [a, b] of [[L.sub, $(T.sub)], [L.descu, $(-T.desc)]]) { y += 16; tx(X - 150, y, a, 'R', 10, GRIS, 'r'); tx(X, y, b, 'R', 10, TX, 'r'); }
+      if (T.desc) for (const [a, b] of [[L.sub, $(T.sub)], [L.descu, $(-T.desc)]]) { y += 16; tx(X - medir($(T.total), 'TN', 26) - 14, y, a, 'R', 10, GRIS, 'r'); tx(X, y, b, 'R', 10, TX, 'r'); }
       y += 32; const st = $(T.total); tx(X, y, st, 'TN', 26, color, 'r'); tx(X - medir(st, 'TN', 26) - 14, y, L.total, 'R', 11, TX, 'r');
       // Doble raya bajo el total, como en los libros de cuentas
       const xt = X - medir(st, 'TN', 26) - 14 - medir(L.total, 'R', 11); ln(xt, y + 9, X, 0.6, TX); ln(xt, y + 11.5, X, 0.6, TX); y += 8;
@@ -101,12 +103,12 @@ export function acomodar(d, neg, papel = 'carta') {
       if (cs.length) { cs.forEach((a, i) => { const x = M + i * wcol; tx(x, y, a[0], 'R', 9, GRIS); ct[i].forEach((s, k) => tx(x, y + 15 + k * 13.5, s, 'S', 10)); }); y += hc; }
       if (nt.length) { nt.forEach(s => { tx(M, y, s, 'R', 10); y += 14; }); y += 18; }
       if (ct2.length) { tx(M, y, L.cuenta, 'R', 9, GRIS); y += 15; ct2.forEach(s => { tx(M, y, s, 'S', 10); y += 14; }); y += 15; }
-      if (neg.firma) firma(neg.firma, neg.nombre, M, y, 170, 44); if (d.acepta) firma(d.acepta, `${L.acepta} ${d.cli.n}`.trim(), X - 190, y, 190, 44); y += hf;
+      if (neg.firma) firma(neg.firma, neg.nombre, M, y, 170, 44); if (d.acepta) firma(d.acepta, `${L.acepta} ${d.cli.n}`.trim(), X - 230, y, 230, 44); y += hf;
     }
   }
   function firma(f, quien, x, yy, w, h) {
     const k = Math.min(w * .9 / f.w, h / f.h);
-    for (const s of f.trazos) p.push({ t: 't', pts: s.map(([a, b]) => [x + 6 + a * k, yy + (h - f.h * k) + b * k]), g: 1.3, c: '#1B2A55' });
+    const r = v => Math.round(v * 100) / 100, dy = yy + h - f.h * k; p.push({ t: 't', tr: f.tr.map(a => [...a.slice(0, 8).map((v, i) => r(i % 2 ? dy + v * k : x + 6 + v * k)), r(Math.max(.5, a[8] * k))]), c: '#1B2A55' });
     ln(x, yy + h + 5, x + w, 0.75, TX); tx(x, yy + h + 18, una(quien, w), 'R', 9, GRIS);
   }
   function recibo() {
@@ -120,7 +122,7 @@ export function acomodar(d, neg, papel = 'carta') {
       const s = d.tot - (d.antes || 0) - d.monto, fs = [[L.tot, $(d.tot)], ...(d.antes ? [[L.antes, $(d.antes)]] : []), [L.este, $(d.monto)], s > 0 ? [L.saldo, $(s)] : [L.cancelado, '']];
       let q = base - (fs.length - 1) * 14; for (const [a, b] of fs) { const u = fs[fs.length - 1][0] === a; tx(M, q, a, u ? 'S' : 'R', 9.5, u ? TX : GRIS); tx(M + 210, q, b, u ? 'S' : 'R', 9.5, TX, 'r'); q += 14; }
     }
-    if (neg.firma?.trazos) firma(neg.firma, neg.nombre, X - 170, base - 62, 170, 44); else { ln(X - 170, base - 13, X, 0.75, TX); tx(X - 170, base, una(neg.nombre || L.firma, 170), 'R', 9, GRIS); }
+    if (neg.firma) firma(neg.firma, neg.nombre, X - 170, base - 62, 170, 44); else { ln(X - 170, base - 13, X, 0.75, TX); tx(X - 170, base, una(neg.nombre || L.firma, 170), 'R', 9, GRIS); }
     if (d.tot && d.tot - (d.antes || 0) - d.monto <= 0) p.push({ t: 's', x: X - 118, y: base - 48, w: Math.max(medir(L.sello, 'T3', 30), medir(fecha(d.fecha, d.idioma), 'R', 8)) + 30, s: L.sello, f: fecha(d.fecha, d.idioma) });
   }
   pags.forEach((q, i) => { p = q; ln(M, pie - 12, X); tx(M, pie, rec ? L.pieRec : L.pieCot, 'R', 7.5, GRIS); if (pags.length > 1) tx(X, pie, L.pag(i + 1, pags.length), 'R', 7.5, GRIS, 'r'); });
@@ -129,15 +131,20 @@ export function acomodar(d, neg, papel = 'carta') {
 
 // Sello de hule: dos marcos, un poco torcido, tinta que deja ver lo de abajo
 const SELLO = '#A3202B', ANG = 7;
+// Una firma es {w, h, tr}: tramos de curva [x, y, c1x, c1y, c2x, c2y, x, y, grosor]. El grosor cambia con la velocidad, como un lapicero.
+export const tramoSvg = a => `M${a[0]} ${a[1]}C${a.slice(2, 8).join(' ')}`;
 const imagenes = new Map();
 const imagen = src => { if (!imagenes.has(src)) imagenes.set(src, new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; })); return imagenes.get(src); };
-export async function lienzo(h, n, ancho) {
-  const c = document.createElement('canvas'), k = ancho / h.W; c.width = Math.round(ancho); c.height = Math.round(h.H * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.scale(k, k);
+// soloSello: únicamente el sello, sobre transparente, para poder estamparlo con movimiento
+export async function lienzo(h, n, ancho, soloSello) {
+  const c = document.createElement('canvas'), k = ancho / h.W; c.width = Math.round(ancho); c.height = Math.round(h.H * k); const g = c.getContext('2d'); if (!soloSello) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); } g.scale(k, k);
   for (const o of h.pags[n]) {
+    if (soloSello != null && soloSello !== (o.t === 's')) continue;
     if (o.t === 'x') { let x = o.a === 'r' ? o.x - medir(o.s, o.f, o.z) : o.x; g.fillStyle = o.c; for (const t of tramos(o.s, o.f)) { g.font = `${o.z}px ${familia(t.f)}`; g.fontKerning = t.f[0] === 'T' ? 'normal' : 'none'; g.fillText(t.s, x, o.y); x += mideTramo(t.s, t.f, o.z); } }
     else if (o.t === 's') { g.save(); g.translate(o.x, o.y); g.rotate(-ANG * Math.PI / 180); g.globalAlpha = .8; g.strokeStyle = g.fillStyle = SELLO; g.lineWidth = 2.2; g.strokeRect(-o.w / 2, -27, o.w, 54); g.lineWidth = .7; g.strokeRect(-o.w / 2 + 4, -23, o.w - 8, 46); for (const [s, f, z, y] of [[o.s, 'T3', 30, 7], [o.f, 'R', 8, 18]]) { let x = -medir(s, f, z) / 2; for (const t of tramos(s, f)) { g.font = `${z}px ${familia(t.f)}`; g.fillText(t.s, x, y); x += mideTramo(t.s, t.f, z); } } g.restore(); }
     else if (o.t === 'i') g.drawImage(await imagen(o.src), o.x, o.y, o.w, o.h);
-    else { g.strokeStyle = o.c; g.lineWidth = o.g; g.lineCap = g.lineJoin = o.t === 't' ? 'round' : 'butt'; g.beginPath(); if (o.t === 'l') { g.moveTo(o.x1, o.y1); g.lineTo(o.x2, o.y2); } else o.pts.forEach(([a, b], i) => i ? g.lineTo(a, b) : g.moveTo(a, b)); g.stroke(); }
+    else if (o.t === 't') { g.strokeStyle = o.c; g.lineCap = 'round'; for (const a of o.tr) { g.lineWidth = a[8]; g.stroke(new Path2D(tramoSvg(a))); } }
+    else { g.strokeStyle = o.c; g.lineWidth = o.g; g.lineCap = 'butt'; g.beginPath(); g.moveTo(o.x1, o.y1); g.lineTo(o.x2, o.y2); g.stroke(); }
   }
   return c;
 }
@@ -145,7 +152,7 @@ export async function lienzo(h, n, ancho) {
 const libreria = src => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); mal(new Error(src)); }; document.head.append(s); });
 const bytes = {}; let libs;
 export async function pdf(h, d, neg) {
-  await (libs ||= Promise.all([libreria('vendor/pdf-lib.min.js'), libreria('vendor/fontkit.umd.min.js')]).catch(e => { libs = null; throw e; }));
+  if (!window.PDFLib) await (libs ||= Promise.all([libreria('vendor/pdf-lib.min.js'), libreria('vendor/fontkit.umd.min.js')]).catch(e => { libs = null; throw e; }));
   const { PDFDocument, rgb, degrees, LineCapStyle } = window.PDFLib, doc = await PDFDocument.create(); doc.registerFontkit(window.fontkit);
   const L = HOJA[d.idioma]; doc.setTitle(`${L[d.tipo]} ${d.num}${d.cli.n ? ' - ' + d.cli.n : ''}`); doc.setAuthor(neg.nombre || ''); doc.setLanguage(d.idioma); doc.setCreator('Membrete'); doc.setProducer('Membrete');
   const col = c => rgb(...[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255)), F = {};
@@ -167,7 +174,7 @@ export async function pdf(h, d, neg) {
         for (const [s, f, z, y] of [[o.s, 'T3', 30, 7], [o.f, 'R', 8, 18]]) { let x = -medir(s, f, z) / 2; for (const t of tramos(s, f)) { const [px, py] = pt(x, y); pg.drawText(t.s, { x: px, y: py, size: z, font: F[t.f], color: c, opacity: .8, rotate: degrees(ANG) }); x += mideTramo(t.s, t.f, z); } }
       } else if (o.t === 'i') { const im = o.src.startsWith('data:image/png') ? await doc.embedPng(o.src) : await doc.embedJpg(o.src); pg.drawImage(im, { x: o.x, y: h.H - o.y - o.h, width: o.w, height: o.h }); }
       else if (o.t === 'l') pg.drawLine({ start: { x: o.x1, y: h.H - o.y1 }, end: { x: o.x2, y: h.H - o.y2 }, thickness: o.g, color: col(o.c) });
-      else if (o.pts.length) pg.drawSvgPath('M' + o.pts.map(q => q.map(v => v.toFixed(2)).join(' ')).join('L'), { x: 0, y: h.H, borderColor: col(o.c), borderWidth: o.g, borderLineCap: LineCapStyle.Round });
+      else for (const a of o.tr) pg.drawSvgPath(tramoSvg(a), { x: 0, y: h.H, borderColor: col(o.c), borderWidth: a[8], borderLineCap: LineCapStyle.Round });
     }
   }
   return doc.save();

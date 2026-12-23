@@ -92,7 +92,7 @@ export const normal = s => String(s || '').toLowerCase().normalize('NFD').replac
 export function memoria(docs) {
   const reng = new Map(), cli = new Map();
   for (const d of [...docs].sort((a, b) => b.mod - a.mod)) {
-    if (d.cli?.n) { const k = normal(d.cli.n), v = cli.get(k); if (!v) cli.set(k, { n: d.cli.n, t: d.cli.t || '' }); else if (!v.t && d.cli.t) v.t = d.cli.t; }
+    if (d.cli?.n) { const k = normal(d.cli.n), v = cli.get(k); if (!v) cli.set(k, { n: d.cli.n }); }
     for (const l of d.lineas || []) if (l.d) { const k = normal(l.d), v = reng.get(k); if (v) v.v++; else reng.set(k, { d: l.d, p: l.p, mon: d.mon, v: 1 }); }
   }
   return { renglones: [...reng.values()], clientes: [...cli.values()] };
