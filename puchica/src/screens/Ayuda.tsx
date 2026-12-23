@@ -33,7 +33,7 @@ export function Ayuda({ datos, ir, salir, cambiarSonido, quitarAvisos }: { datos
       <T style={{ flexShrink: 1, fontFamily: F.fuerte, fontSize: 19, lineHeight: 26 }}>{t}</T><T style={{ fontFamily: F.medio, fontSize: 18, lineHeight: 25 }}>{d}</T>
     </Pressable>)}</Boleto>
     <T style={{ color: C.blanco, marginTop: 22, marginBottom: 14 }}>{tr('Se juega sin internet y sin cuenta. Los nombres se quedan en este teléfono.')}</T>
-    <Boton tono="borde" texto={tr('Ver política de privacidad')} testID="privacidad" onPress={() => { Linking.openURL(PRIVACIDAD).catch(() => {}); }} />
+    <Boton tono="borde" texto={tr('Política de privacidad')} testID="privacidad" onPress={() => { Linking.openURL(PRIVACIDAD).catch(() => {}); }} />
     {creditos ? <T testID="licencias" style={{ color: C.crema, fontSize: 16, lineHeight: 23, marginTop: 10 }}>{LICENCIAS}</T> : <Boton tono="borde" texto={tr('Créditos')} testID="creditos" onPress={() => setCreditos(true)} />}
   </Pantalla>;
 }

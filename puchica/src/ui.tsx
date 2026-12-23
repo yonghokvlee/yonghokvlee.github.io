@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { Faja } from './Adornos';
 import { CATEGORIAS } from './data/palabras';
-import { tr } from './idioma';
+import { idiomaPuesto, tr } from './idioma';
 import { pideCalma } from './quieto';
 import { REGLAS } from './reglas';
 import { C, COREANA, F } from './tema';
@@ -23,10 +23,11 @@ const unir = (s: string) => pegar(s).replace(/([\uAC00-\uD7A3])(?=[\uAC00-\uD7A3
 /** Junto a comillas y paréntesis también se cortaba: “중심”이라고, “차푸스(chapuz)”라면. */
 const pegar = (s: string) => s.replace(/([\uAC00-\uD7A3])(?=\()/g, '$1\u2060').replace(/([”)])(?=[\uAC00-\uD7A3])/g, '$1\u2060');
 /** Letra para un texto que escribe la persona, en el idioma que sea. */
-export const letraPara = (s: string, letra: string) => (HANGUL.test(s) ? COREANA[letra] ?? letra : letra);
+export const letraPara = (s: string, letra: string) => (HANGUL.test(s) && idiomaPuesto() === 'ko' ? COREANA[letra] ?? letra : letra);
 /** Cambia la letra por la coreana del mismo peso. */
 function letraCoreana(style: StyleProp<TextStyle>): TextStyle {
   const s = StyleSheet.flatten(style) ?? {};
+  if (idiomaPuesto() !== 'ko') return s; // sin cargarlas, el teléfono pone las suyas
   return { ...s, fontFamily: COREANA[s.fontFamily ?? ''] ?? s.fontFamily };
 }
 

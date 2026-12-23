@@ -176,7 +176,7 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
     if (s) poner(elegido, s.x, s.y); else sonar('paso');
   };
   return <View style={{ flex: 1, backgroundColor: COLOR }}>
-    <Pantalla fijo color={COLOR} titulo={modo === 'dia' ? tr('Carga de hoy') : tr(RUTAS.parrilla.nombre)} salir={salir}>
+    <Pantalla fijo color={COLOR} titulo={modo === 'dia' ? tr('Rompecabezas de hoy') : tr(RUTAS.parrilla.nombre)} salir={salir}>
       <View style={{ alignItems: 'center' }}>
         <View style={{ width: lado * LADO + 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
           <T testID="puntos" style={{ fontFamily: F.grande, fontSize: 34, lineHeight: 46, color: C.sol }}>{v.pts}</T>
@@ -221,18 +221,18 @@ const dato = { fontSize: 17, lineHeight: 23, color: C.blanco } as const;
 function Llegada({ modo, v, antes, semana, hoy, datos, otra, salir, aReto }: { aReto?: () => void; modo: Modo; v: Viaje; antes: number; semana?: boolean; hoy: number; datos: Datos; otra: () => void; salir: () => void }) {
   const [aviso, setAviso] = useState(''), p = parada(v.pts), sig = PARADAS[p + 1], est = estrellasCarga(v.pts), nuevo = antes > 0 && v.pts > antes;
   const compartir = async () => {
-    const texto = `${modo === 'dia' ? tr('¡Púchica! Carga {n}: {p} puntos', { n: hoy, p: v.pts }) : tr('¡Púchica! Llegué hasta {t} con {p} puntos', { t: PARADAS[p].t, p: v.pts })}\n${modo === 'dia' ? `${'★'.repeat(est)}${'☆'.repeat(3 - est)}\n` : ''}${tr('¿Y vos hasta dónde llegás?')}\n${TIENDA}`;
+    const texto = `${modo === 'dia' ? tr('¡Púchica! Rompecabezas {n}: {p} puntos', { n: hoy, p: v.pts }) : tr('¡Púchica! Llegué hasta {t} con {p} puntos', { t: PARADAS[p].t, p: v.pts })}\n${modo === 'dia' ? `${'★'.repeat(est)}${'☆'.repeat(3 - est)}\n` : ''}${tr('¿Y vos hasta dónde llegás?')}\n${TIENDA}`;
     try {
       if (Platform.OS === 'web') { await navigator.clipboard.writeText(texto); setAviso(tr('Copiado. Pegalo en el grupo de la familia.')); } else await Share.share({ message: texto });
     } catch { setAviso(tr('No se pudo compartir. Probá con una captura de pantalla.')); }
   };
-  const falta = modo === 'dia' ? est < 3 ? tr('Te faltaron {n} para otra estrella. Mañana hay carga nueva.', { n: ESTRELLAS_CARGA[est] - v.pts }) : tr('Mañana hay otra carga, igual para todos.') : nuevo ? tr('Le ganaste a tu récord por {n}.', { n: v.pts - antes }) : antes - v.pts > 0 ? tr('Te faltaron {n} para tu récord.', { n: antes - v.pts }) : sig ? tr('Te faltaron {n} para llegar a {t}.', { n: sig.pts - v.pts, t: sig.t }) : '';
-  return <Pantalla color={COLOR} titulo={modo === 'dia' ? tr('Carga de hoy') : tr('Fin del viaje')} salir={salir} centrado cielo={<Camioneta color={RUTAS.parrilla.color} ancho={250} />} pie={<>
+  const falta = modo === 'dia' ? est < 3 ? tr('Te faltaron {n} para otra estrella. Mañana hay uno nuevo.', { n: ESTRELLAS_CARGA[est] - v.pts }) : tr('Mañana hay otro, igual para todos.') : nuevo ? tr('Le ganaste a tu récord por {n}.', { n: v.pts - antes }) : antes - v.pts > 0 ? tr('Te faltaron {n} para tu récord.', { n: antes - v.pts }) : sig ? tr('Te faltaron {n} para llegar a {t}.', { n: sig.pts - v.pts, t: sig.t }) : '';
+  return <Pantalla color={COLOR} titulo={modo === 'dia' ? tr('Rompecabezas de hoy') : tr('Fin del viaje')} salir={salir} centrado cielo={<Camioneta color={RUTAS.parrilla.color} ancho={250} />} pie={<>
     {modo === 'dia' && aReto ? <Boton texto={tr('Falta el reto de hoy')} testID="a-reto" onPress={aReto} /> : <Boton texto={modo === 'dia' ? tr('Seguir en viaje libre') : tr('Otro viaje')} testID="otra" onPress={otra} />}
     <Boton tono="borde" texto={tr('Retar al grupo')} testID="compartir" onPress={compartir} /></>}>
     <View style={{ alignItems: 'center' }}>
       {modo === 'dia' ? <Estrellas n={est} lado={48} /> : null}
-      {nuevo || semana ? <T testID="record" style={{ fontFamily: F.fuerte, fontSize: 24, lineHeight: 32, color: C.sol }}>{modo === 'dia' ? nuevo ? tr('¡Tu mejor carga!') : tr('Tu mejor carga de la semana') : tr('¡Récord nuevo!')}</T> : null}
+      {nuevo || semana ? <T testID="record" style={{ fontFamily: F.fuerte, fontSize: 24, lineHeight: 32, color: C.sol }}>{modo === 'dia' ? nuevo ? tr('¡Tu mejor puntaje!') : tr('Tu mejor puntaje de la semana') : tr('¡Récord nuevo!')}</T> : null}
       <T testID="total" style={{ fontFamily: F.grande, fontSize: 56, lineHeight: 76, color: C.sol }}>{v.pts}</T>
       {modo === 'libre' ? <T style={{ fontFamily: F.fuerte, fontSize: 24, lineHeight: 34, color: C.blanco, textAlign: 'center' }}>{tr('Llegaste a {t}', { t: PARADAS[p].t })}</T> : null}
       {falta ? <T testID="falta-poco" style={{ fontSize: 20, lineHeight: 28, color: C.blanco, textAlign: 'center', marginTop: 6 }}>{falta}</T> : null}

@@ -33,7 +33,7 @@ export function Fiesta({ cola, datos, cambiar, seguir }: { cola: Festejo[]; dato
   const dep = que.startsWith('postal-') ? DEPTOS[Number(que.slice(7))] : undefined;
   // Chepe se ofrece a avisar los días que la racha importa, no todos.
   const [avisar, setAvisar] = useState(() => !datos.avisos && (hayRacha || que === 'redondo') && [1, 3, 7, 14, 30].includes(datos.racha)), [respuesta, setRespuesta] = useState('');
-  const aceptar = async () => { if (await pedirAvisos()) { cambiar({ avisos: true }); return seguir(); } setAvisar(false); setRespuesta(tr('El teléfono no dio permiso. Podés activarlo en los ajustes.')); };
+  const aceptar = async () => { if (await pedirAvisos()) { cambiar({ avisos: true }); return seguir(); } setAvisar(false); setRespuesta(tr('Los avisos están apagados en tu teléfono. Podés activarlos en los ajustes.')); };
   // La racha rota se recupera viendo un anuncio, si la persona quiere.
   const hay = useHayPremio(), rota = hayRacha && datos.racha === 1 && hay ? datos.rachaPerdida : 0;
   const recuperar = async () => { if (await verPorPremio()) { const r = datos.rachaPerdida + 1; cambiar({ racha: r, rachaMax: Math.max(r, datos.rachaMax), rachaPerdida: 0 }); sonar('cabal'); } };

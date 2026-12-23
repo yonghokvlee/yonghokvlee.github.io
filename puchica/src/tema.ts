@@ -11,10 +11,10 @@ export const F = { grande: 'BowlbyOne', texto: 'Barlow', medio: 'BarlowSemi', fu
 export const COREANA: Record<string, string> = { BowlbyOne: 'CoreanoFuerte', Barlow: 'CoreanoTexto', BarlowSemi: 'CoreanoFuerte', BarlowBold: 'CoreanoFuerte' };
 export type Ruta = 'parrilla' | 'impostor' | 'frente' | 'trivia';
 export const RUTAS: Record<Ruta, { color: string; nombre: string; destino: string; lema: string }> = {
-  trivia: { color: C.azul, nombre: '¿Qué tan chapín?', destino: 'A ver, pues', lema: 'Solo o en grupo' },
-  parrilla: { color: '#7A3B12', nombre: 'La Parrilla', destino: 'Todo cabe', lema: 'Para jugar solo' },
-  impostor: { color: C.rojo, nombre: 'El Impostor', destino: 'Alguien miente', lema: '3 a 12 jugadores' },
-  frente: { color: C.verde, nombre: 'En la Frente', destino: 'Pura mímica', lema: '2 o más jugadores' },
+  trivia: { color: C.azul, nombre: '¿Qué tan chapín?', destino: 'A ver, pues', lema: 'Trivia' },
+  parrilla: { color: '#7A3B12', nombre: 'La Parrilla', destino: 'Todo cabe', lema: 'Rompecabezas' },
+  impostor: { color: C.rojo, nombre: 'El Impostor', destino: 'Alguien miente', lema: '¿Quién miente? 3 a 12' },
+  frente: { color: C.verde, nombre: 'En la Frente', destino: 'Pura mímica', lema: 'Mímica, 2 o más' },
 };
 
 /** Acompaña cada resultado que se manda, para que quien lo recibe pueda bajar la app. */

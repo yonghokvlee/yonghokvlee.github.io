@@ -67,7 +67,7 @@ function Mapa({ datos, salir, viajar, rapido }: { datos: Datos; salir: () => voi
   const lista = useRef<ScrollViewInstance>(null);
   useEffect(() => { const t = setTimeout(() => lista.current?.scrollTo({ y: Math.max(0, aqui * ALTO - ALTO), animated: false }), 50); return () => clearTimeout(t); }, [aqui]);
   return <Pantalla color={COLOR} titulo={tr(RUTAS.trivia.nombre)} salir={salir} lista={lista}
-    pie={<><Boton texto={tr('{d}: viaje {n}', { d: DEPTOS[aqui].n, n: (v % POR_DEPTO) + 1 })} testID="viaje" onPress={() => viajar()} /><Boton tono="borde" texto={tr('10 preguntas con reloj')} testID="rapido" onPress={rapido} /></>}>
+    pie={<><Boton texto={tr('{d}: viaje {n}', { d: DEPTOS[aqui].n, n: (v % POR_DEPTO) + 1 })} testID="viaje" onPress={() => viajar()} /><Boton tono="borde" texto={tr('10 preguntas contra el reloj')} testID="rapido" onPress={rapido} /></>}>
     <View style={{ marginTop: 14 }}>
       <View style={{ position: 'absolute', left: 27, top: 52, bottom: 52, width: 2, backgroundColor: C.sol }} />
       {DEPTOS.map((d, i) => {

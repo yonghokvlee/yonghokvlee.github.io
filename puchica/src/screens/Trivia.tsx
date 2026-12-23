@@ -75,7 +75,7 @@ function Resultado({ datos, bien, otra, salir }: { datos: Datos; bien: number; o
   const carta = useRef<React.ComponentRef<typeof View>>(null);
   const [aviso, setAviso] = useState('');
   const compartir = async () => {
-    const texto = tr('Saqué {n} de 10 en “¿Qué tan chapín?”: {t}. ¿Y vos? Juego: ¡Púchica!', { n: bien, t: tr(r.t) }) + `\n${TIENDA}`;
+    const texto = tr('Saqué {n} de 10 en “¿Qué tan chapín?”: {t}. ¿Y vos? ¡Púchica!', { n: bien, t: tr(r.t) }) + `\n${TIENDA}`;
     try {
       if (Platform.OS !== 'web' && (await Sharing.isAvailableAsync())) {
         const uri = await captureRef(carta, { format: 'png', quality: 1 });

@@ -34,7 +34,7 @@ export function Inicio({ ir, datos }: { ir: (r: Destino) => void; datos: Datos }
   };
   const tareas = [
     { id: 'reto' as const, listo: reto, t: tr('Reto de hoy'), d: reto ? tr('{a} de {b}', { a: [...datos.retoRes].filter((c) => c === '1').length, b: POR_DIA }) : tr('5 preguntas') },
-    { id: 'carga' as const, listo: !!carga, t: tr('Carga de hoy'), d: carga ? tr('{n} puntos', { n: carga.pts }) : tr('3 minutos') },
+    { id: 'carga' as const, listo: !!carga, t: tr('Rompecabezas de hoy'), d: carga ? tr('{n} puntos', { n: carga.pts }) : tr('3 minutos') },
   ];
   const toca = tareas.find((y) => !y.listo)?.id;
 
@@ -68,7 +68,7 @@ export function Inicio({ ir, datos }: { ir: (r: Destino) => void; datos: Datos }
             return <Pressable key={r} accessibilityRole="button" accessibilityLabel={`${tr(d.nombre)}. ${tr(d.lema)}`} testID={`ruta-${r}`} onPress={() => subir(r)} style={({ pressed }) => ({ width: (caja - 12) / 2, alignItems: 'center', transform: [{ scale: pressed ? 0.97 : 1 }] })}>
               <Camioneta color={d.color} ancho={bajo ? 86 : 112} />
               <T style={{ fontFamily: F.fuerte, fontSize: 18, lineHeight: 24, textAlign: 'center', color: C.blanco, marginTop: 4 }}>{tr(d.nombre)}</T>
-              <T style={{ fontSize: 16, lineHeight: 21, textAlign: 'center', color: C.crema }}>{r === 'trivia' ? DEPTOS[Math.floor((datos.vuelta % VIAJES) / POR_DEPTO)].n : tr(d.lema)}</T>
+              <T style={{ fontSize: 16, lineHeight: 21, textAlign: 'center', color: C.crema }}>{r === 'trivia' && datos.vuelta > 0 ? DEPTOS[Math.floor((datos.vuelta % VIAJES) / POR_DEPTO)].n : tr(d.lema)}</T>
             </Pressable>;
           })}
         </View>

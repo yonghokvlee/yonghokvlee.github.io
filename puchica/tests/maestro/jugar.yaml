@@ -5,6 +5,9 @@ appId: com.yonghokvlee.puchica
 - extendedWaitUntil: { visible: { id: "subirse" }, timeout: 60000 }
 - takeScreenshot: 0-portada
 - tapOn: { id: "subirse" }
+- extendedWaitUntil: { visible: { id: "empezar" }, timeout: 10000 }
+- takeScreenshot: 0-presentacion
+- tapOn: { id: "empezar" }
 - extendedWaitUntil: { visible: { id: "op-0" }, timeout: 10000 }
 - takeScreenshot: 0-prueba
 - tapOn: { id: "op-0" }
