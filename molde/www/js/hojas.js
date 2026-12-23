@@ -102,7 +102,7 @@ export function pdfMolde(r, papel, s, T, datos, letras) {
     D.texto(datos.titulo, MARGEN, y, 9, { negrita: true }); y += 8;
     for (const l of partir(doc, datos.sub, 4.2, A)) { D.texto(l, MARGEN, y, 4.2); y += 6; }
     if (n) {
-      y += 3; const k = Math.min(1 / 4, A * 0.55 / R.w, 105 / R.h), x0 = MARGEN; const tope = y;
+      y += 3; const k = Math.min(1 / 4, A * 0.55 / R.w, 88 / R.h), x0 = MARGEN; const tope = y;
       for (const c of R.hojas) { const X = x0 + c[1] * R.tw * k, Y = y + c[0] * R.th * k; D.linea([[X, Y], [X + R.tw * k, Y], [X + R.tw * k, Y + R.th * k], [X, Y + R.th * k]], { g: 0.4, gris: 0.45, cerrar: true }); }
       for (const l of R.lugares) D.linea(l.p.corte.map(mover(l)).map(q => [x0 + q[0] * k, y + q[1] * k]), { g: 0.8, cerrar: true });
       for (const c of R.hojas) D.texto(nombreHoja(c), x0 + (c[1] + 0.5) * R.tw * k, y + (c[0] + 0.5) * R.th * k + 2, Math.min(6, R.tw * k * 0.3), { negrita: true, centro: true });
@@ -112,9 +112,12 @@ export function pdfMolde(r, papel, s, T, datos, letras) {
       yy += 4; const c10 = 100 / s[0]; const xc = MARGEN + A - c10; y = Math.max(tope + R.F * R.th * k, yy) + 12;
       D.linea([[MARGEN, y], [MARGEN + c10, y]], { g: 0.6 }).linea([[MARGEN, y - 4], [MARGEN, y + 4]], { g: 0.6 }).linea([[MARGEN + c10, y - 4], [MARGEN + c10, y + 4]], { g: 0.6 }); D.texto(T.t('diez'), MARGEN + c10 + 4, y + 1.5, 4); y += 13;
     } else y += 5;
+    // la letra se achica lo necesario para que quepan todos los pasos
+    const alto = z => datos.bloques.reduce((h, [, ls]) => h + z * 2.7 + ls.reduce((q, x) => q + partir(doc, x, z, A - 5).length * z * 1.4, 0), 0);
+    const z = [4, 3.7, 3.4, 3.1, 2.8].find(z => y + alto(z) <= g.H - MARGEN) || 2.6;
     for (const [tit, ls] of datos.bloques) {
-      if (y > g.H - MARGEN - 12) break; D.texto(tit, MARGEN, y, 5, { negrita: true }); y += 7;
-      for (const t of ls) { const pr = partir(doc, t, 4, A - 5); if (y + pr.length * 5.6 > g.H - MARGEN) break; D.texto('-', MARGEN, y, 4); for (const l of pr) { D.texto(l, MARGEN + 4, y, 4); y += 5.6; } } y += 4;
+      D.texto(tit, MARGEN, y, z * 1.25, { negrita: true }); y += z * 1.7;
+      for (const x of ls) { D.texto('-', MARGEN, y, z); for (const l of partir(doc, x, z, A - 5)) { D.texto(l, MARGEN + 4, y, z); y += z * 1.4; } } y += z;
     }
     cerrar(doc, g, []);
   }

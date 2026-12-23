@@ -79,9 +79,9 @@ export const PRENDAS = {
   pantalon: {
     nivel: 2, tipos: ['nino', 'mujer', 'hombre'], medidas: ['cintura', 'cadera', 'tiro', 'largo'], largoDe: 'pierna', opciones: { corte: ['largo', 'corto'], ancho: ['normal', 'flojo'] },
     crear(m, o, ctx) {
-      const e = (o.ancho === 'flojo' ? 160 : 110) * (m.cadera < 700 ? 0.8 : 1);
+      const e = (o.ancho === 'flojo' ? 160 : 100) * (m.cadera < 700 ? 0.8 : 1);
       const nino = ctx.tipo === 'nino', panal = nino && ctx.v <= 92 ? 20 : 0;
-      const base = Math.max(m.cadera, m.cintura), H = base + e, D = m.tiro + 15 + panal, Fq = H / 4 - 10, Bq = H / 4 + 10, cf = m.cadera / 16, cb = m.cadera / 8 + 5;
+      const base = Math.max(m.cadera, m.cintura), H = base + e, D = m.tiro + 15 + panal, Fq = H / 4 - 10, Bq = H / 4 + 10, cf = m.cadera / 16, cb = m.cadera * 0.11;
       const l = Math.max(m.largo, D + 50), corto = l < D + (nino ? 170 : 300);
       const ruedoT = corto ? (Fq + cf + Bq + cb) * 0.94 : Math.max(m.cadera * (o.ancho === 'flojo' ? 0.5 : 0.42), nino ? 240 : 340);
       const hF = ruedoT / 2 - 10, hB = ruedoT / 2 + 10, prof = l - D;

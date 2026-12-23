@@ -82,9 +82,9 @@ function montarCintas(raiz) {
   for (const c of raiz.querySelectorAll('.cinta')) {
     const min = +c.dataset.min, max = +c.dataset.max, paso = +c.dataset.paso, v = c.querySelector('.ventana'), tira = c.querySelector('.tira'), n = Math.round((max - min) / paso);
     tira.style.width = n * PX + 'px';
-    const cada = +(paso < 0.2 && G.un === 'cm') ? 10 : G.un === 'in' ? 8 : paso === 1 ? 10 : 2; let h = '';
-    const inU = G.un === 'in' && c.dataset.cinta !== 'v';
-    for (let i = 0; i <= n; i++) { const val = min + i * paso, u = inU ? val / 2.54 : val, k = Math.round(u / (inU ? 0.125 : paso)); const mayor = k % cada === 0; h += `<b class="${mayor ? 'm' : k % (cada / 2) === 0 ? 'd' : ''}" style="left:${i * PX}px">${mayor ? `<span>${Math.round(u)}</span>` : ''}</b>`; }
+    // marca mayor: cada cm (o 10 cm en la estatura); en pulgadas, cada pulgada (o pie)
+    const inU = G.un === 'in', pu = inU ? paso / 2.54 : paso, est = c.dataset.cinta === 'v', cada = est ? (inU ? 12 : 10) : Math.round(1 / pu); let h = '';
+    for (let i = 0; i <= n; i++) { const k = Math.round((inU ? (min + i * paso) / 2.54 : min + i * paso) / pu), mayor = k % cada === 0; h += `<b class="${mayor ? 'm' : k % (cada / 2) === 0 ? 'd' : ''}" style="left:${i * PX}px">${mayor ? `<span>${Math.round(k * pu)}</span>` : ''}</b>`; }
     tira.innerHTML = h;
     let prog = -1; // última posición puesta por la app: ese desplazamiento no cuenta como gesto
     const ir = x => { prog = Math.round((x - min) / paso) * PX; v.scrollLeft = prog; };
@@ -124,8 +124,8 @@ function prenda() {
   app.className = 'detalle';
   app.innerHTML = cab(P.nombre ? `${tituloDe(P)} · ${P.nombre}` : tituloDe(P), `<button class="tx" data-a="guardar">${t('guardar')}</button>`) + `
   <div id="mesa">${mesa(P.r)}</div><div id="res">${resumen()}</div>
-  <section><h2>${t('paraQuien')}</h2>${per.length ? chips('persona', per.map(x => x.nombre), P.nombre, x => x) : ''}${chips('tipo', C.tipos, P.nombre ? '' : P.tipo, x => t(x))}
-  ${P.tipo === 'nino' ? `<div class="fila"><h3>${t('estatura')}</h3><output id="vtxt">${med(P.v)}</output></div>${cinta('v', P.v, 75, 165, 1)}` : `<h3>${t('talla')}</h3>${chips('talla', TALLAS, P.v, x => x)}`}</section>
+  <section>${per.length || C.tipos.length > 1 ? `<h2>${t('paraQuien')}</h2>` : ''}${per.length ? chips('persona', per.map(x => x.nombre), P.nombre, x => x) : ''}${C.tipos.length > 1 ? chips('tipo', C.tipos, P.nombre ? '' : P.tipo, x => t(x)) : ''}
+  ${P.tipo === 'nino' ? `<div class="fila"><h3>${t('estatura')}</h3><output id="vtxt">${med(P.v)}</output></div>${G.un === 'in' ? cinta('v', Math.round(P.v / 2.54) * 2.54, 30 * 2.54, 65 * 2.54, 2.54) : cinta('v', P.v, 75, 165, 1)}` : `<h3>${t('talla')}</h3>${chips('talla', TALLAS, P.v, x => x)}`}</section>
   ${Object.entries(C.opciones).length ? `<section>${Object.entries(C.opciones).map(([k, a]) => `<h3>${t('o_' + k)}</h3>${chips('op:' + k, a, P.o[k], x => k === 'paleton' ? med(+x) : t('o_' + x))}`).join('')}</section>` : ''}
   <footer><button class="pri" data-a="aMedidas">${t('seguir')}</button></footer>`;
   montarCintas(app);
@@ -203,9 +203,9 @@ const cerrarHoja = () => { if (P?.pant === 'medidas' && hoja.className) setTimeo
 const ayudaDe = k => k === 'largo' ? t('c_largo_' + (P.prenda === 'gabacha' ? 'gabacha' : ['camisa', 'playera', 'bata'].includes(P.prenda) ? 'arriba' : 'abajo')) : t('c_' + k);
 function hojaMedida(k) {
   const orden = PRENDAS[P.prenda].medidas, sig = orden[orden.indexOf(k) + 1], pa = G.un === 'in' ? 0.3175 : 0.5, [a, b] = RANGO[k], a2 = G.un === 'in' ? Math.ceil(a / 2.54) * 2.54 : a;
-  abrirHoja(`<div class="fila"><h2>${t(k)}</h2><label class="campo"><input id="vm" inputmode="decimal" value="${G.un === 'in' ? Math.round(P.m[k] / 2.54 * 1000) / 1000 : P.m[k]}" aria-label="${t(k)}">${G.un}</label></div><div class="como">${figura(k, P.tipo, P.prenda)}<p>${ayudaDe(k)}</p></div>${cinta('m', P.m[k], a2, b, pa)}<p><small>${t('deCuerpo')}</small></p><button class="pri" data-a="medidaOk" data-v="${k}">${sig ? t('siguiente', { k: t(sig).toLowerCase() }) : t('listo')}</button>`, () => {
+  abrirHoja(`<div class="fila"><h2>${t(k)}</h2><label class="campo"><input id="vm" inputmode="decimal" value="${G.un === 'in' ? Math.round(P.m[k] / 2.54 * 8) / 8 : P.m[k]}" aria-label="${t(k)}">${G.un}</label></div><div class="como">${figura(k, P.tipo, P.prenda)}<p>${ayudaDe(k)}</p></div>${cinta('m', P.m[k], a2, b, pa)}<p><small>${t('deCuerpo')}</small></p><button class="pri" data-a="medidaOk" data-v="${k}">${sig ? t('siguiente', { k: t(sig).toLowerCase() }) : t('listo')}</button>`, () => {
     montarCintas(hoja); const i = $('#vm'), f = v => { P.m[k] = v; refrescar(); };
-    alMover.m = v => { i.value = G.un === 'in' ? Math.round(v / 2.54 * 1000) / 1000 : v; f(v); };
+    alMover.m = v => { i.value = G.un === 'in' ? Math.round(v / 2.54 * 8) / 8 : v; f(v); };
     i.onfocus = () => i.select(); i.oninput = () => { const v = parseFloat(i.value.replace(',', '.')) * (G.un === 'in' ? 2.54 : 1); if (v >= a && v <= b) { hoja.querySelector('.cinta').fijar(v); f(Math.round(v * 100) / 100); } }; i.onkeydown = e => { if (e.key === 'Enter') acc.medidaOk(k); };
   });
 }

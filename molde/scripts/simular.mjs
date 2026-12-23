@@ -34,8 +34,8 @@ async function persona(b, P, R) {
     await tocar(`[data-v="${quiere}"]`);
     if (!primera && await g.locator('[data-a=persona]').count()) await tocar('[data-a=persona]');
     else {
-      const tip = g.locator(`[data-a=tipo][data-v=${P.tipo}]`); if (await tip.getAttribute('aria-pressed') !== 'true') await tocar(tip);
-      if (P.tipo === 'nino') { const m = Math.round((P.v + (R() - 0.5) * 2)); await g.evaluate(v => { const e = document.querySelector('.cinta[data-cinta=v] .ventana'), c = e.parentElement; e.scrollLeft = (v - c.dataset.min) / c.dataset.paso * 14; }, m); k.seg += 2 + Math.abs(m - 110) / 12; k.toques += 1 + Math.ceil(Math.abs(m - 110) / 25); await g.waitForTimeout(160); const v = await g.evaluate(() => +document.querySelector('.cinta[data-cinta=v]').dataset.val); if (v !== m) k.err.push(`estatura ${v} en vez de ${m}`); }
+      const tip = g.locator(`[data-a=tipo][data-v=${P.tipo}]`); if (await tip.count() && await tip.getAttribute('aria-pressed') !== 'true') await tocar(tip);
+      if (P.tipo === 'nino') { const m = P.un === 'in' ? Math.round((P.v + (R() - 0.5) * 2) / 2.54) * 2.54 : Math.round((P.v + (R() - 0.5) * 2)); await g.evaluate(v => { const e = document.querySelector('.cinta[data-cinta=v] .ventana'), c = e.parentElement; e.scrollLeft = (v - c.dataset.min) / c.dataset.paso * 14; }, m); k.seg += 2 + Math.abs(m - 110) / 12; k.toques += 1 + Math.ceil(Math.abs(m - 110) / 25); await g.waitForTimeout(160); const v = await g.evaluate(() => +document.querySelector('.cinta[data-cinta=v]').dataset.val); if (Math.abs(v - m) > 0.01) k.err.push(`estatura ${v} en vez de ${m}`); }
       else await tocar(`[data-a=talla][data-v=${P.v}]`);
     }
     z.aha = k.seg - z.t0; await revisar(quiere);
