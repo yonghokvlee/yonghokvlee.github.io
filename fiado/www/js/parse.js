@@ -139,7 +139,7 @@ export function entender(texto, clientes = [], idioma = 'es') {
     const suelto = x => x !== g && !x.cantidad && x.fin < g.ini && G.some(y => y !== g && y.ini === x.fin && y.fin < g.ini && pal(T[y.fin])) && (PRODUCTO.has(T[x.ini - 1]?.k) || PRODUCTO.has(T[x.ini - 2]?.k) || G.some(y => y.fin < x.ini));
     // "jabón 7.50 cloro 9.50": precios seguidos, sin "y". Con enteros puede ser "cigarros, 5 fósforos 2": se suma y se pide revisar
     const cosa = i => PRODUCTO.has(T[i - 1]?.k) || (PRODUCTO.has(T[i - 2]?.k) && pal(T[i - 1])), entero = x => x.c % 100 === 0 && !x.moneda;
-    const pegado = x => { const s = T[x.fin]; if (x === g || x.cantidad || x.fin >= g.ini || g.fin !== T.length || !pal(s) || MEDIDA.has(s.k) || RELLENO.has(s.k) || MEDIDA.has(T[x.ini - 1]?.k) || !pal(T[x.ini - 1]) || x.ini < 2 || PAGO.has(s.k)) return false; const claro = cosa(x.ini) && PRODUCTO.has(s.k); if (!claro && (idioma === 'es' || x.c < 500)) return false; if (entero(x) || !claro) dudaSuma = true; return true; };
+    const pegado = x => { const s = T[x.fin]; if (x === g || x.cantidad || x.fin >= g.ini || g.fin !== T.length || !pal(s) || MEDIDA.has(s.k) || RELLENO.has(s.k) || MEDIDA.has(T[x.ini - 1]?.k) || !pal(T[x.ini - 1]) || RELLENO.has(T[x.ini - 1].k) || x.ini < 2 || PAGO.has(s.k)) return false; const claro = cosa(x.ini) && PRODUCTO.has(s.k); if (!claro && (idioma === 'es' || x.c < 500)) return false; if (entero(x) || !claro) dudaSuma = true; return true; };
     for (const x of G) if (precio(x) || extra(x) || suelto(x) || pegado(x)) { otros.push(x); g = { ...g, c: g.c + x.c }; }
   }
   if (g) r.centavos = g.c;
