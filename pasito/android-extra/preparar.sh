@@ -19,3 +19,8 @@ grep -q "$ADMOB_APP_ID" android/app/src/main/AndroidManifest.xml
 else
   ! grep -rq "gms.ads" android/app/src/main/AndroidManifest.xml
 fi
+# Los avisos pueden llegar unos minutos tarde: se quita el permiso de alarma exacta que añade el complemento.
+M=android/app/src/main/AndroidManifest.xml
+grep -q 'xmlns:tools' $M || sed -i 's#<manifest #<manifest xmlns:tools="http://schemas.android.com/tools" #' $M
+sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove"/>\n</manifest>#' $M
+grep -q 'SCHEDULE_EXACT_ALARM" tools:node="remove"' $M
