@@ -29,6 +29,10 @@ const rect = (id, w, h, copias, nota) => ({ id, w, h, copias, nota });
 let MC = 10; // margen de costura en mm; lo fija crear()
 export const COSTURAS = [0, 7, 10, 15];
 
+// La holgura crece con el cuerpo: 8 cm fijos aprietan en tallas grandes.
+const holgar = (base, k, x) => x < 700 ? base * 0.8 : Math.max(base, x * k);
+const sisaDe = ctx => ctx.tipo === 'hombre' ? 14 : 0; // brazo más grueso para el mismo pecho
+
 function cuerpoSuperior(m, { holgura, sisa, cuelloAbierto = 0, tejido, escoteMas = 15 }) {
   const q = (m.pecho + holgura) / 4, ad = m.pecho / 5 + 40 + sisa, hx = Math.min(m.espalda / 2 + (tejido ? 0 : 5), q - 12);
   const hacer = nw => {
@@ -40,7 +44,7 @@ function cuerpoSuperior(m, { holgura, sisa, cuelloAbierto = 0, tejido, escoteMas
   let nw;
   if (tejido) { // la tira estirada (60 %) debe dejar pasar la cabeza
     const cabeza = interp([510, 640, 830, 1000], [485, 515, 550, 585], m.pecho), min = cabeza / (0.87 * 1.6) + 6;
-    nw = Math.max(m.cuello / 6 + 10 + cuelloAbierto, resolver(x => { const h = hacer(x); return 2 * (largo(h.escF) + largo(h.escE)) - min; }, 25, 140));
+    nw = Math.max(m.cuello / 6 + 20 + cuelloAbierto, resolver(x => { const h = hacer(x); return 2 * (largo(h.escF) + largo(h.escE)) - min; }, 25, 140));
   }
   else nw = resolver(x => { const h = hacer(x); return largo(h.escF) + largo(h.escE) - (m.cuello + escoteMas) / 2; }, 25, 140);
   const h = hacer(nw), S = [hx, h.drop], U = [q, ad], v = ad - h.drop, g = q - hx;
@@ -80,7 +84,7 @@ export const PRENDAS = {
   pantalon: {
     nivel: 2, tipos: ['nino', 'mujer', 'hombre'], medidas: ['cintura', 'cadera', 'tiro', 'largo'], largoDe: 'pierna', opciones: { corte: ['largo', 'corto'], ancho: ['normal', 'flojo'] },
     crear(m, o, ctx) {
-      const e = (o.ancho === 'flojo' ? 160 : 100) * (m.cadera < 700 ? 0.8 : 1);
+      const e = o.ancho === 'flojo' ? holgar(160, 0.16, m.cadera) : holgar(100, 0.1, m.cadera);
       const nino = ctx.tipo === 'nino', panal = nino && ctx.v <= 92 ? 20 : 0;
       const base = Math.max(m.cadera, m.cintura), H = base + e, D = m.tiro + 15 + panal, Fq = H / 4 - 10, Bq = H / 4 + 10, cf = m.cadera / 16, cb = m.cadera * 0.11;
       const l = Math.max(m.largo, D + 50), corto = l < D + (nino ? 170 : 300);
@@ -108,9 +112,9 @@ export const PRENDAS = {
   },
   playera: {
     nivel: 2, tipos: ['nino', 'mujer', 'hombre'], medidas: ['pecho', 'espalda', 'cuello', 'largo', 'manga'], largoDe: 'torso', tejido: true, opciones: { ajuste: ['ajustada', 'normal', 'floja'], mangas: ['corta', 'larga'] },
-    crear(m, o) {
-      const e = { ajustada: 20, normal: 80, floja: 160 }[o.ajuste || 'normal'] * (m.pecho < 700 ? 0.8 : 1);
-      const c = cuerpoSuperior(m, { holgura: e, sisa: o.ajuste === 'floja' ? 12 : 0, tejido: true }), l = Math.max(m.largo, c.ad + 60);
+    crear(m, o, ctx) {
+      const e = holgar(...{ ajustada: [20, 0.02], normal: [80, 0.085], floja: [160, 0.16] }[o.ajuste || 'normal'], m.pecho);
+      const c = cuerpoSuperior(m, { holgura: e, sisa: (o.ajuste === 'floja' ? 12 : 0) + sisaDe(ctx), tejido: true }), l = Math.max(m.largo, c.ad + 60);
       const cu = (id, esc, sisa, bajo) => pieza(id, [
         L(esc, MC, 'escote'), L(recta([c.nw, 0], c.S), MC, 'hombro'), L(sisa, MC, 'sisa'), L(recta(c.U, [c.q, l]), MC, 'costado'), L(recta([c.q, l], [0, l]), 25, 'ruedo', true), L(recta([0, l], [0, bajo]), 0, 'doblez'),
       ], { copias: 1, doblez: true, hilo: [[c.q * 0.5, c.ad], [c.q * 0.5, l - 25]] });
@@ -121,7 +125,7 @@ export const PRENDAS = {
   vestidoSuelto: {
     nivel: 2, tipos: ['mujer', 'nino'], medidas: ['pecho', 'cadera', 'espalda', 'cuello', 'largo', 'manga'], largoDe: 'torso', largoK: 1.5, tejido: true, opciones: { mangas: ['corta', 'larga'], vuelo: ['poco', 'normal', 'mucho'] },
     crear(m, o) {
-      const c = cuerpoSuperior(m, { holgura: m.pecho < 700 ? 64 : 80, sisa: 0, tejido: true }), l = Math.max(m.largo, c.ad + 200);
+      const c = cuerpoSuperior(m, { holgura: holgar(80, 0.085, m.pecho), sisa: 0, tejido: true }), l = Math.max(m.largo, c.ad + 200);
       // el costado se abre en recta desde la sisa; a la altura de la cadera debe sobrar tela
       const yc = Math.min(l - 40, c.ad + (l - c.ad) * 0.5), ab = Math.max({ poco: 25, normal: 60, mucho: 110 }[o.vuelo || 'normal'], ((m.cadera + 60) / 4 - c.q) * (l - c.ad) / (yc - c.ad)), xb = c.q + ab, sube = ab * 0.12;
       const bajo = curva([xb, l - sube], [xb * 0.75, l - sube * 0.3], [xb * 0.4, l], [0, l]);
@@ -135,8 +139,8 @@ export const PRENDAS = {
   camisa: {
     nivel: 3, tipos: ['nino', 'mujer', 'hombre'], medidas: ['pecho', 'espalda', 'cuello', 'largo', 'manga'], largoDe: 'torso', opciones: { mangas: ['corta', 'larga'] },
     crear(m, o, ctx, bata = false) {
-      const e = (m.pecho < 700 ? 120 : 160) + (bata ? 40 : 0);
-      const c = cuerpoSuperior(m, { holgura: e, sisa: bata ? 25 : 15, escoteMas: bata ? 30 : 15 }), l = Math.max(m.largo, c.ad + 60), X = 15;
+      const e = (m.pecho < 700 ? 120 : holgar(160, 0.155, m.pecho)) + (bata ? 40 : 0);
+      const c = cuerpoSuperior(m, { holgura: e, sisa: (bata ? 25 : 15) + sisaDe(ctx), escoteMas: bata ? 30 : 15 }), l = Math.max(m.largo, c.ad + 60), X = 15;
       const del = pieza('delantero', [
         L([[-X, c.fd], ...c.escF], MC, 'escote'), L(recta([c.nw, 0], c.S), MC, 'hombro'), L(c.sisaF, MC, 'sisa'), L(recta(c.U, [c.q, l]), MC, 'costado'), L(recta([c.q, l], [-X, l]), 25, 'ruedo', true), L(recta([-X, l], [-X, c.fd]), 40, 'vista', true),
       ], { copias: 2, hilo: [[c.q * 0.35, c.ad], [c.q * 0.35, l - 25]] });

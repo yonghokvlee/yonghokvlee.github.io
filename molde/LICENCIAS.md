@@ -4,6 +4,7 @@
 | Iconos de la interfaz (variante light) | https://github.com/phosphor-icons/core | MIT |
 | Idea de las tramas de tela en SVG (redibujadas a escala real) | https://github.com/riccardoscalco/textures | MIT |
 | Letra Barlow y Barlow Semi Condensed | https://github.com/jpt/barlow | SIL OFL 1.1 (`www/fonts/LICENSE`) |
+| Moldes de referencia para comparar medidas y holguras (no se copió código ni trazos) | https://codeberg.org/freesewing/freesewing | MIT |
 
 Los moldes, las prendas dibujadas, la figura de medir y la pantalla son propios.
 
