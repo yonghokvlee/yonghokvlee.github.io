@@ -57,6 +57,8 @@ function chart(ep) {
 }
 const rows = l => [...l].reverse().map(e => `<button class="row" data-a="entry:${e.i}"><time>${dayN(e.t) === dayN(now()) ? "" : day(e.t) + "<br>"}${clock(e.t)}</time><span>${label(e)}</span></button>`).join("");
 const link = (a, t, sub = "") => `<button class="row" data-a="${a}"><span>${t}${sub ? `<small>${sub}</small>` : ""}</span></button>`;
+// Termómetro de vidrio de la primera pantalla. Al abrir, el mercurio baja despacio.
+const thermo = () => { const y = t => 500 - (t - 35) * 62; return `<svg class="thermo" viewBox="0 0 200 700" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path d="M66 560V64a36 36 0 0 1 72 0V560a76 76 0 1 1-72 0z" class="glass"/><circle cx="102" cy="627" r="56" fill="var(--red)"/><path d="M92 600V${y(36.8)}h20V600z" fill="var(--red)" class="baja"/><path d="M126 70V548" class="luz"/><path d="M68 600a44 44 0 0 1 20-14" class="luz"/>${Array.from({ length: 71 }, (_, i) => { const n = 35 + i / 10, l = i % 10 ? (i % 5 ? 9 : 15) : 22; return `<path d="M66 ${y(n).toFixed(1)}h${l}" stroke="currentColor" stroke-width="${i % 10 ? 1 : 2}"/>`; }).join("")}${[35, 36, 37, 38, 39, 40, 41, 42].map(n => `<text x="56" y="${y(n) + 7}" text-anchor="end">${n}</text>`).join("")}</svg>`; };
 // Franja de horas: cada barra va de una dosis hasta cumplir las horas que la familia anotó.
 function strip(k, m) {
   const a = now() - 16 * H, z = now() + 8 * H, x = t => Math.max(0, Math.min(342, (t - a) / (z - a) * 342)), n = x(now()), iv = (m.iv || 0) * H;
@@ -77,11 +79,12 @@ const bar = () => `<div class="bar">${btn("temp", tr("temp"), "")}${btn("med", t
 const views = {
   home() {
     const k = kid();
-    if (!k) return `<div class="top"><b>Calenturita</b></div><div class="pg">${langs()}<h1>${tr("born")}</h1><p class="soft">${tr("bornWhy")}</p>${kidForm()}${btn("kid", tr("start"), "p")}${btn("signs", tr("signsShort"), "a")}<p class="soft sm">${tr("short")}</p></div>`;
+    if (!k) return `<div class="top"><b>Calenturita</b>${langs()}</div><div class="hero">${thermo()}<h1>${tr("hi")}</h1><p>${tr("hiD")}</p>${btn("signs", tr("signsShort"), "a")}${btn("later", tr("hiLater"), "a")}<p class="soft sm">${tr("short")}</p></div><div class="bar one">${btn("first", tr("hiGo"), "")}</div>`;
     const a = C.assess(k, now()), ep = a.ep, top = `<div class="top">${btn("kids", `${esc(nm(k))}<small>${age(k)}</small>`, "")}${btn("menu", tr("menu"), "q")}</div>`;
-    if (!ep) { const old = C.episodes(k.log); return `${top}<section class="st"><h1>${tr("quiet")}</h1><p class="soft">${tr("quietD")}</p>${rule(0)}</section><div class="rows">${link("signs", tr("signs"))}${old.length ? link("olds", tr("before")) : ""}</div><div class="pg">${langs()}</div>${bar()}`; }
+    if (!ep) { const old = C.episodes(k.log); return `${top}<div class="hero">${thermo()}<h1>${tr("how", { n: k.n ? esc(k.n) : tr("kid").toLowerCase() })}</h1><p>${tr("howD")}</p>${btn("signs", tr("signsShort"), "a")}${old.length ? btn("olds", tr("before"), "a") : ""}${langs()}</div>${bar()}`; }
     return `${top}${status(a)}${medLines(k, a.level)}<div class="rows">${link("signs", tr("signs"))}${link("hist", tr("hist"))}${link("report", tr("doctor"))}</div><div class="pg">${langs()}</div>${bar()}`;
   },
+  first: () => `${head(tr("born"))}<p class="soft">${tr("bornWhy")}</p>${kidForm()}${btn("kid", tr("next"), "p")}</div>`,
   hist() { const ep = C.current(kid().log, now()); if (!ep) return views.home(); return `${head(tr("hist"))}${chart(ep)}<div class="rows">${rows(ep)}</div>${btn("note", tr("note"))}${btn("end", tr("endE"), "a")}</div>`; },
   note: () => `${head(tr("note"), "hist")}<label>${tr("noteL")}<textarea id="nx" maxlength="200" rows="4">${esc(V.x)}</textarea></label>${btn("saveN", tr("save"), "p")}</div>`,
   olds() { return `${head(tr("before"))}<div class="rows">${C.episodes(kid().log).map((x, i) => [x, i]).reverse().slice(0, 20).map(([x, i]) => { const mx = Math.max(0, ...x.filter(e => e.v).map(e => e.v)); return `<button class="row" data-a="past:${i}"><time>${day(x[0].t)}</time><span>${mx ? `${tr("max")} <b>${deg(mx)}</b>` : tr("hist")}</span></button>`; }).join("")}</div></div>`; },
@@ -135,15 +138,15 @@ const go = (v, o = {}) => { if (!["home", "iv", "since", "hist"].includes(v)) to
 const when0 = () => ({ wh: 0, wt: iso(now()) });
 
 // La primera calentura del episodio pregunta desde cuándo, salvo que haya que salir ya.
-function afterT(hot) { const a = C.assess(kid(), now()); go(a.level !== "rojo" && a.ep?.some(C.isFever) && !a.ep.some(e => e.k === "since") ? "since" : hot && a.level !== "rojo" ? "signs" : "home", { hot, s: [] }); }
+function afterT(hot) { const a = C.assess(kid(), now()); go(a.level !== "rojo" && a.last && C.isFever(a.last) && !a.ep.some(e => e.k === "since") ? "since" : hot && a.level !== "rojo" ? "signs" : "home", { hot, s: [] }); }
 const acts = {
-  home: () => go("home"), hist: () => go("hist"), olds: () => go("olds"), menu: () => go("menu"), kids: () => go("kids"), new: () => go("edit", { nw: 1 }), edit: () => go("edit"),
+  home: () => go("home"), first: () => go("first"), later: () => go("first", { later: 1 }), hist: () => go("hist"), olds: () => go("olds"), menu: () => go("menu"), kids: () => go("kids"), new: () => go("edit", { nw: 1 }), edit: () => go("edit"),
   lang(l) { S.lang = l; setLang(l); document.documentElement.lang = l; save(); },
   kid() {
     const b = document.getElementById("bm").value, y = document.getElementById("by").value; if (!b || !y) { document.getElementById(b ? "by" : "bm").focus(); return false; }
     const bb = `${y}-${b.padStart(2, "0")}`; if (new Date(+y, b - 1, 1) > new Date()) { document.getElementById("bm").focus(); return false; }
     const n = document.getElementById("bn").value.trim();
-    if (kid() && !V.nw) Object.assign(kid(), { b: bb, n }); else { const k = { id: uid(), n, b: bb, iv: {}, log: [] }; S.kids.push(k); S.cur = k.id; if (S.kids.length === 1) { save(); acts.temp(); return; } } save(); go("home");
+    if (kid() && !V.nw) Object.assign(kid(), { b: bb, n }); else { const k = { id: uid(), n, b: bb, iv: {}, log: [] }; S.kids.push(k); S.cur = k.id; if (S.kids.length === 1 && !V.later) { save(); acts.temp(); return; } } save(); go("home");
   },
   cur(id) { S.cur = id; save(); go("home"); },
   delK() { if (!V.sure) { V.sure = 1; return; } const k = kid(); S.kids = S.kids.filter(x => x !== k); S.cur = S.kids[0]?.id || ""; save(); go("home"); },

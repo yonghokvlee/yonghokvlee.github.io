@@ -9,7 +9,7 @@ async function familia(p) {
   const tap = async a => { await g.click(`[data-a="${a}"]`); taps++; }, lv = () => g.getAttribute(".st", "data-lv"), sec = () => taps * p.mano + words / p.lee * 60;
   await look(); const d = new Date(t0); d.setMonth(d.getMonth() - p.edad); // el mes de nacimiento que da esa edad según lo que sabe la app
   let y = d.getFullYear(), m = d.getMonth(); const last = new Date(2027, 0, 0).getDate(); if (new Date(t0).getDate() < last) { m--; if (m < 0) { m = 11; y--; } } if (p.edad === 0) { y = 2026; m = 11; }
-  await g.selectOption("#bm", String(m + 1)); await g.selectOption("#by", String(y)); taps += 4; await tap("kid"); if (!["t", "malo"].includes(p.pasos[0][1])) await tap("home");
+  await g.click('[data-a="first"]'); await g.selectOption("#bm", String(m + 1)); await g.selectOption("#by", String(y)); taps += 5; await tap("kid"); if (!["t", "malo"].includes(p.pasos[0][1])) await tap("home");
   for (const [h, k, v, ex] of p.pasos) {
     if (h !== off) { await g.clock.setSystemTime(t0 + h * 36e5); off = h; await g.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); }
     if (k === "d") continue; const at0 = taps; words = first ? 0 : words; await look();

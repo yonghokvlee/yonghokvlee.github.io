@@ -29,7 +29,7 @@ async function familia() {
     // Día 1 de un mes conocido: la app cuenta los meses desde el último día posible, así que se suma uno.
     const [Y, M] = await g.evaluate(() => [new Date().getFullYear(), new Date().getMonth()]), fin = await g.evaluate(() => { const d = new Date(), n = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); return d.getDate() === n; });
     if (meses === 0 || fin) { /* la edad exacta es la del mes */ } let bm = M - meses - (fin || meses === 0 ? 0 : 1), by = Y; while (bm < 0) { bm += 12; by--; }
-    await g.selectOption("#bm", String(bm + 1)); await g.selectOption("#by", String(by)); await tap("kid"); await tap("home");
+    await g.click('[data-a="first"]'); await g.selectOption("#bm", String(bm + 1)); await g.selectOption("#by", String(by)); await tap("kid"); await tap("home");
     const nace = { by, bm }, edad = async () => g.evaluate(({ by, bm }) => { const d = new Date(), n = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); return Math.max(0, (d.getFullYear() - by) * 12 + d.getMonth() - bm - (d.getDate() < n ? 1 : 0)); }, nace);
     for (let i = 0, n = 6 + I(16); i < n; i++) {
       now += Math.round(pick([.1, .5, 1, 2, 4, 6, 9, 13, 20, 26, 40]) * H * (.6 + R() * .8)); if (h.length && now - h.at(-1).t > 70 * H) now = h.at(-1).t + 60 * H;
@@ -49,7 +49,7 @@ async function familia() {
         if (W.length && R() < .5) await tap("home"); else { if (W.length) await tap("saveM!"); last[m] = now; h.push({ t: now, k: "m" }); if (await g.$('[data-a="ivs:6"]')) { const x = pick([0, 4, 6, 8]); await tap("ivs:" + x); iv[m] = x; } }
       } else if (w < .86) { await tap("signs"); const l = [...new Set(Array.from({ length: I(3) }, () => pick(R() < .5 ? RED : AMB)))]; for (const x of l) await tap("sg:" + x); await tap("saveS"); h.push({ t: now, k: "s", s: l }); if (R() < .1 && await g.$('[data-a="undo"]')) { await tap("undo"); h.pop(); } }
       else if (await g.$('[data-a="doc"]')) { await tap("doc"); h.push({ t: now, k: "doc" }); }
-      const lv = await g.getAttribute(".st", "data-lv") || "", q = juez(h, now, await edad()); tally[lv] = (tally[lv] || 0) + 1;
+      const lv = await g.evaluate(() => document.querySelector(".st")?.dataset.lv || ""), q = juez(h, now, await edad()); tally[lv] = (tally[lv] || 0) + 1;
       if (h.length && lv !== q) fail(`dice ${lv} y debía decir ${q}`, { meses, trace });
       if (await g.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fail("se sale de ancho", trace);
     }
