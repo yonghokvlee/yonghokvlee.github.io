@@ -1,0 +1,20 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import * as C from '../www/js/cuentas.js';
+const S0 = () => C.nuevo('es', 'GTQ'), dia = (S, f, x = {}, o) => C.apuntar(S, { f, ent: 300, ech: 0, dura: 1, min: 480, km: 100, otro: 0, fin: 18, ...x }, { ahora: C.aFecha(f).getTime(), ...o });
+test('suma varias apps', () => { assert.equal(C.sumar('85+60.5+25'), 170.5); assert.equal(C.sumar('85+'), 85); assert.equal(C.sumar(''), 0); });
+test('la gasolina se reparte solo entre días de trabajo y no se pierde ni se duplica', () => {
+  const S = S0(); dia(S, '2026-12-01', { ech: 90, dura: 3 }); dia(S, '2026-12-02'); dia(S, '2026-12-05');
+  assert.deepEqual(C.gasolina(S), [30, 30, 30]); const r = dia(S, '2026-12-06'); assert.equal(r.alargo.dura, 4); assert.deepEqual(C.gasolina(S), [22.5, 22.5, 22.5, 22.5]);
+});
+test('neto = entró menos todo lo gastado', () => { const S = S0(); S.fijo = 780; dia(S, '2026-12-01', { ech: 40, otro: 25 }); const d = C.todos(S)[0]; assert.ok(Math.abs(d.neto - (300 - 40 - 25 - 30 - C.porKm(S) * 100)) < 1e-9); });
+test('cambiar precios no mueve los días cerrados', () => { const S = S0(); dia(S, '2026-12-01'); const a = C.todos(S)[0].neto; S.piezas[0].costo = 900; S.fijo = 999; dia(S, '2026-12-02'); assert.equal(C.todos(S)[0].neto, a); assert.ok(C.todos(S)[1].neto < a); });
+test('sumar otra salida junta; corregir reemplaza', () => { const S = S0(); dia(S, '2026-12-01'); dia(S, '2026-12-01', { ent: 80, min: 120, km: 20 }, { sumar: true }); assert.equal(S.dias.length, 1); assert.equal(S.dias[0].ent, 380); assert.equal(S.dias[0].km, 120); dia(S, '2026-12-01', { ent: 50 }); assert.equal(S.dias[0].ent, 50); });
+test('días fuera de orden quedan ordenados', () => { const S = S0(); dia(S, '2026-12-03'); dia(S, '2026-12-01'); assert.deepEqual(S.dias.map(d => d.f), ['2026-12-01', '2026-12-03']); });
+test('la pieza avanza, avisa y vuelve a cero', () => { const S = S0(); let f = '2026-11-01'; for (let i = 0; i < 25; i++) { dia(S, f); f = C.mas(f, 1); } const p = S.piezas[0]; assert.equal(C.pieza(S, p).dias, 0); assert.equal(Math.round(C.pieza(S, p).apartado), 90); C.cambiar(S, 'aceite', 95, f, C.aFecha(f).getTime()); assert.equal(C.pieza(S, p).km, 0); assert.equal(S.cambios[0].costo, 95); });
+test('la semana va de lunes a domingo, también en año nuevo', () => { assert.equal(C.lunes('2027-01-03'), '2026-12-28'); assert.equal(C.lunes('2026-12-28'), '2026-12-28'); });
+test('la cuota se reparte según los días que de verdad trabaja', () => { const S = S0(); assert.equal(C.diasPorMes(S, '2026-12-01'), 26); let f = '2026-11-02'; for (let i = 0; i < 28; i++) { if (i % 7 < 3) dia(S, f); f = C.mas(f, 1); } const n = C.diasPorMes(S, C.mas(f, -1)); assert.ok(n > 11 && n < 15, n); });
+test('una copia dañada no entra y una buena vuelve igual', () => {
+  const S = S0(); dia(S, '2026-12-01', { ech: 50 }); assert.deepEqual(C.leerCopia(JSON.stringify(S)), S);
+  for (const m of ['{}', 'x', '{"v":1,"dias":[{}],"piezas":[],"moneda":"GTQ"}', JSON.stringify({ ...S, piezas: [{ id: '<b>', costo: 1, cada: 1, km0: 0, desde: 0 }] }), JSON.stringify({ ...S, moneda: 'ZZZ' })]) assert.throws(() => C.leerCopia(m));
+});
+test('mejor día solo con historia suficiente', () => { const S = S0(); dia(S, '2026-12-01'); assert.equal(C.mejorDia(S), null); let f = '2026-11-02'; for (let i = 0; i < 29; i++) { const w = C.aFecha(f).getDay(); dia(S, f, { ent: w === 5 ? 500 : 300 }); f = C.mas(f, 1); } assert.equal(C.mejorDia(S).mejor.dia, 5); });

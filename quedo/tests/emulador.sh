@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Instala el APK en el emulador y lo usa de verdad, sin internet.
+set -euo pipefail
+mkdir -p pruebas; P=com.yonghokvlee.mequedo
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+adb shell pm grant $P android.permission.POST_NOTIFICATIONS
+adb shell svc wifi disable; adb shell svc data disable; adb logcat -c
+foto() { adb exec-out screencap -p > "pruebas/$1.png"; }
+abrir() { adb shell am start -n $P/.MainActivity; sleep "$1"; PID=$(adb shell pidof $P | tr -d '\r'); adb forward tcp:9333 localabstract:webview_devtools_remote_$PID; }
+abrir 14; foto 1-inicio
+paso() { node tests/emulador.mjs "$1" 2>&1 | tee -a pruebas/resultado.txt || true; foto "$2"; }
+paso apuntar 2-cuenta
+paso salir 3-en-la-calle
+adb shell dumpsys alarm | grep -c "$P" | tee pruebas/alarmas.txt || true
+adb shell am force-stop $P; abrir 9; paso volver 4-despues
+adb shell input keyevent 4; sleep 2; paso atras 5-atras
+paso compartir 6-compartir; sleep 3; foto 7-hoja-compartir
+adb logcat -d | grep -E "FATAL EXCEPTION|Uncaught" | tee pruebas/errores.txt || true
+test ! -s pruebas/errores.txt
+test "$(grep -c 'TODO BIEN' pruebas/resultado.txt)" = 5
