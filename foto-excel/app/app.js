@@ -25,7 +25,7 @@
     const caer = (msg) => { for (const p of espera.values()) p.no(new Error(msg)); espera.clear(); obrero && obrero.terminate(); obrero = null; };
     obrero.onerror = (e) => { e.preventDefault(); caer(e.message || "worker"); };
     obrero.onmessage = ({ data: m }) => {
-      if (m.t === "bajando") alBajar(m.n / m.de); else if (m.t === "listo") alBajar(1); else if (m.t === "leyendo") alLeer(m.p); else if (m.t === "cajas" || m.t === "leidas") alVer(m); else if (m.t === "coreano") alLeer(-1);
+      if (m.t === "bajando") alBajar(m.n / m.de); else if (m.t === "listo") alBajar(1); else if (m.t === "leyendo") alLeer(m.p); else if (m.t === "cajas" || m.t === "leidas" || m.t === "giro") alVer(m); else if (m.t === "coreano") alLeer(-1);
       else if (m.t === "leido") { espera.get(m.id)?.ok(m.cajas); espera.delete(m.id); }
       else if (m.t === "error") { if (m.id === undefined) return; espera.get(m.id)?.no(new Error(m.msg)); espera.delete(m.id); }
     };
@@ -111,10 +111,10 @@
     alBajar = (p) => { if (!sigue()) return; if (p < 1) { que.textContent = t("bajando"); barra.style.width = p * 100 + "%"; } else { que.textContent = t("leyendo"); barra.style.width = "4%"; } };
     alLeer = (p) => { if (!sigue()) return; if (p < 0) que.textContent = t("coreano"); else { que.textContent = t("leyendo"); barra.style.width = 12 + p * 80 + "%"; } };
     try {
-      const c = await lienzo(blob); if (!sigue()) return; S.foto = c; const vis = mini(c), lz = vis.getContext("2d"), kv = vis.width / c.width; let qs = []; caja.append(vis);
+      const c = await lienzo(blob); if (!sigue()) return; S.foto = c; let vis = mini(c), lz = vis.getContext("2d"), kv = vis.width / c.width, qs = [], giro = 0; caja.append(vis);
       // 찾은 글자 줄을 표시하고, 읽은 줄은 불을 켠다
       const marca = (q, lleno) => { lz.beginPath(); q.forEach(([x, y], i) => (i ? lz.lineTo(x * kv, y * kv) : lz.moveTo(x * kv, y * kv))); lz.closePath(); if (lleno) { lz.fillStyle = "#b9e36055"; lz.fill(); } lz.strokeStyle = lleno ? "#00463c" : "#ff6f59"; lz.lineWidth = 1.5; lz.stroke(); };
-      alVer = (m) => { if (!sigue()) return; if (m.t === "cajas") { qs = m.q; qs.forEach((q) => marca(q)); } else m.i.forEach((i) => qs[i] && marca(qs[i], true)); };
+      alVer = (m) => { if (!sigue()) return; if (m.t === "giro") { giro = m.g; S.foto = girar(c, giro); const v = mini(S.foto); vis.replaceWith(v); vis = v; lz = v.getContext("2d"); kv = v.width / S.foto.width; } else if (m.t === "cajas") { qs = m.q; qs.forEach((q) => marca(q)); } else m.i.forEach((i) => qs[i] && marca(qs[i], true)); };
       const img = imagenDe(c), luz = brillo(img); let cajas = await pedir({ t: "leer", img }); if (!sigue()) return; que.textContent = t("casi");
       const d = op.muestra ? null : S.destino, desc = d ? descDe(d) : TABLA.nuevo(cajas, t("columnas")), mem = (d && await G.leer("mem." + d.id)) || {}; mem.dateOrder = mem.dateOrder || await G.leer("fechas");
       let m = TABLA.map(cajas, desc, mem); if (m.want && m.want.length) { cajas = cajas.concat(await pedir({ t: "releer", quads: m.want })); if (!sigue()) return; m = TABLA.map(cajas, desc, mem); }
@@ -122,9 +122,11 @@
       const hs = cajas.map((b) => Math.hypot(b.q[3][0] - b.q[0][0], b.q[3][1] - b.q[0][1])).sort((a, b) => a - b), med = hs[hs.length >> 1], conf = cajas.reduce((s, b) => s + b.conf, 0) / cajas.length;
       const otro = d && m.table ? m.header.filter((h) => h.col).length < Math.min(m.header.filter((h) => h.label).length, editables(desc).length) * .5 : false;
       S.r = nuevaRevision({ otro, m, desc, cajas, mem, destino: d, muestra: !!op.muestra, pega: luz < 55 ? "oscura" : med < 15 ? "lejos" : conf < .8 ? "borrosa" : "" });
+      if (giro) blob = await new Promise((ok) => S.foto.toBlob(ok, "image/jpeg", .92)); if (!sigue()) return;
       S.blob = blob; guardarBorrador(); revisar();
     } catch (e) { if (sigue()) { console.error(e); nada(motivo(e)); } }
   }
+  const girar = (c, g) => { const o = document.createElement("canvas"), v = g % 180; o.width = v ? c.height : c.width; o.height = v ? c.width : c.height; const x = o.getContext("2d", { willReadFrequently: true }); x.translate(o.width / 2, o.height / 2); x.rotate(g * Math.PI / 180); x.drawImage(c, -c.width / 2, -c.height / 2); return o; };
   const mini = (c) => { const k = Math.min(1, 900 / Math.max(c.width, c.height)), o = document.createElement("canvas"); o.width = c.width * k; o.height = c.height * k; o.getContext("2d").drawImage(c, 0, 0, o.width, o.height); return o; };
   const brillo = (g) => { let s = 0, n = 0; for (let i = 0; i < g.data.length; i += 4 * 997) { s += g.data[i] * .3 + g.data[i + 1] * .6 + g.data[i + 2] * .1; n++; } return s / n; };
   function nada(detalle) { atras(inicio); poner(el("div", { class: "ancho" }, el("h2", { textContent: t("nada") }), el("p", { textContent: detalle || t("nadaSub") }), el("button", { class: "gran", textContent: t("otra"), onclick: () => $("camara").click() }), el("button", { class: "seg", textContent: t("elegir"), onclick: () => $("galeria").click() }))); }

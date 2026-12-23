@@ -135,11 +135,29 @@
     const B = quads.map((x) => ({ q: x.q })), r = await read(img, B, engine.rec, engine.dict, opt);
     return B.map((b, i) => { const c = trim(r[i]); return { q: b.q, again: true, text: c.map((x) => x.ch).join(""), conf: avg(c), chars: c }; }).filter((b) => b.text && b.conf > .45 && !/^[|\\\-_.,'l]+$/.test(b.text));
   }
+  function rotate(img, g) { // 시계 방향 90, 180, 270도
+    const { data, width: W, height: H } = img, s = new Uint32Array(data.buffer.slice(data.byteOffset, data.byteOffset + W * H * 4)), w = g === 180 ? W : H, h = g === 180 ? H : W, d = new Uint32Array(w * h);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = s[y * W + x]; if (g === 90) d[x * w + (H - 1 - y)] = p; else if (g === 180) d[(H - 1 - y) * w + (W - 1 - x)] = p; else d[(W - 1 - x) * w + y] = p; }
+    return { data: new Uint8ClampedArray(d.buffer), width: w, height: h };
+  }
   const HAN = /[\u3400-\u9fff\u3040-\u30ff\uff00-\uffef]/;
 
   // engine: {det, rec, dict, ko?:{rec, dict}}
   async function run(img, engine, opt = {}) {
-    const boxes = await detect(img, engine.det, opt); opt.boxes && opt.boxes(boxes.map((b) => b.q)); opt.progress && opt.progress(0);
+    let boxes = await detect(img, engine.det, opt), giro = 0;
+    // 옆으로 누운 사진: 글자 상자가 대부분 세로로 길면 돌려서 다시 찾는다
+    const forma = (b) => dist(b.q[0], b.q[1]) / (dist(b.q[0], b.q[3]) || 1), alto = boxes.filter((b) => forma(b) < .55).length, ancho = boxes.filter((b) => forma(b) > 1.8).length;
+    if (alto >= 3 && alto > 1.5 * ancho) { giro = 90; img = rotate(img, 90); opt.giro && opt.giro(90); boxes = await detect(img, engine.det, opt); }
+    // 거꾸로 된 사진: 긴 줄 몇 개를 먼저 읽어 보고, 자신 없으면 뒤집어서도 읽어 비교한다
+    const muestra = boxes.filter((b) => forma(b) > 2.5).sort((a, b) => b.score * Math.min(forma(b), 9) - a.score * Math.min(forma(a), 9)).slice(0, 6);
+    if (muestra.length >= 3) {
+      const conf = (r) => r.reduce((s, c) => s + avg(c), 0) / r.length, bien = conf(await read(img, muestra, engine.rec, engine.dict, {}));
+      if (bien < .85) {
+        const rev = conf(await read(img, muestra.map((b) => ({ q: [b.q[2], b.q[3], b.q[0], b.q[1]] })), engine.rec, engine.dict, {}));
+        if (rev > bien + .08) { img = rotate(img, 180); giro += 180; opt.giro && opt.giro(giro); const W = img.width, H = img.height, v = (p) => [W - p[0], H - p[1]]; boxes = boxes.map((b) => ({ q: [v(b.q[2]), v(b.q[3]), v(b.q[0]), v(b.q[1])], score: b.score })); }
+      }
+    }
+    opt.boxes && opt.boxes(boxes.map((b) => b.q)); opt.progress && opt.progress(0);
     let res = await read(img, boxes, engine.rec, engine.dict, opt);
     if (engine.ko) {
       // 한국어 서류인지 본다: 기본 모델이 한자 모양으로 읽거나 자신 없어 하는 줄만 한국어 모델로 다시 읽는다
@@ -158,8 +176,9 @@
       // 한글이 여러 줄이면 한국어 서류다. 숫자가 아닌 나머지 줄도 한국어 모델로 읽는다
       if (hits >= 3) await again(all.filter((i) => !first.includes(i) && !numeric(T(res[i]))), true);
     }
-    return boxes.map((b, i) => { const gap = gapIn(res[i], b), c = trim(res[i]); return { q: b.q, gap, text: c.map((x) => x.ch).join(""), conf: avg(c), min: c.reduce((m, x) => Math.min(m, x.p), 1), chars: c.map((x) => ({ ch: x.ch, p: x.p, x: x.x, alt: x.alt, ap: x.ap })) }; }).filter((b) => b.text && b.conf > .3);
+    const fin = boxes.map((b, i) => { const gap = gapIn(res[i], b), c = trim(res[i]); return { q: b.q, gap, text: c.map((x) => x.ch).join(""), conf: avg(c), min: c.reduce((m, x) => Math.min(m, x.p), 1), chars: c.map((x) => ({ ch: x.ch, p: x.p, x: x.x, alt: x.alt, ap: x.ap })) }; }).filter((b) => b.text && b.conf > .3);
+    fin.giro = giro; return fin;
   }
-  const api = { run, readAt, detect, crop, resize };
+  const api = { run, readAt, rotate, detect, crop, resize };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.OCR = api;
 })(typeof self !== "undefined" ? self : globalThis);

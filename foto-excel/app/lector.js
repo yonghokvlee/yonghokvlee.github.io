@@ -45,7 +45,7 @@ onmessage = async ({ data: m }) => {
     if (m.t === "tanda") { const r = await ayudante(m.x, m.dims); postMessage({ t: "dato", n: m.n, data: r.data, dims: r.dims }); return; }
     if (m.t === "preparar") { await listo(); return; }
     const e = await listo();
-    if (m.t === "leer") { img = m.img; const cajas = await self.OCR.run(img, e, { boxes: (q) => postMessage({ t: "cajas", id: m.id, q }), done: (i) => postMessage({ t: "leidas", id: m.id, i }), progress: (p) => postMessage({ t: "leyendo", id: m.id, p }) }); postMessage({ t: "leido", id: m.id, cajas }); }
+    if (m.t === "leer") { img = m.img; let giro = 0; const cajas = await self.OCR.run(img, e, { giro: (g) => { giro = g; postMessage({ t: "giro", id: m.id, g }); }, boxes: (q) => postMessage({ t: "cajas", id: m.id, q }), done: (i) => postMessage({ t: "leidas", id: m.id, i }), progress: (p) => postMessage({ t: "leyendo", id: m.id, p }) }); if (giro) img = self.OCR.rotate(img, giro); postMessage({ t: "leido", id: m.id, cajas }); }
     if (m.t === "releer") { if (m.img) img = m.img; postMessage({ t: "leido", id: m.id, cajas: await self.OCR.readAt(img, m.quads, e) }); }
   } catch (err) { postMessage({ t: "error", id: m.id, n: m.n, msg: String(err && err.message || err) }); }
 };
