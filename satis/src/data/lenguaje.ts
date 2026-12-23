@@ -41,7 +41,7 @@ export const LENGUAJE: Fila[][] = [
     [1, '¿Cuál palabra es aguda?', 'Camión', 'Árbol', 'Mesa', 'Pájaro', 'Las agudas llevan la fuerza en la última sílaba: ca-MIÓN.'],
     [1, '¿Cuál palabra es esdrújula?', 'Teléfono', 'Reloj', 'Lápiz', 'Ventana', 'Las esdrújulas llevan la fuerza en la antepenúltima sílaba y siempre llevan tilde.'],
     [2, '¿Por qué «examen» no lleva tilde?', 'Es grave y termina en n', 'Es aguda y termina en n', 'Es grave y termina en vocal', 'Es esdrújula', 'Las graves llevan tilde cuando NO terminan en n, s o vocal.'],
-    [2, '¿Cuál está bien escrita?', 'Exámenes', 'Examenes', 'Éxamenes', 'Examénes', 'En plural se vuelve esdrújula: e-XÁ-me-nes, por eso lleva tilde.'],
+    [2, '¿Cuál está bien escrita?', 'Exámenes', 'Examenes', 'Éxamenes', 'Examénes', 'En plural se vuelve esdrújula: e·XÁ·me·nes, por eso lleva tilde.'],
     [2, '«___ que vengás mañana.» Elegí la opción correcta.', 'Quiero', 'Quieró', 'Quíero', 'Qiero', '«Quiero» es grave terminada en vocal: no lleva tilde.'],
     [2, '¿En cuál oración falta una tilde diacrítica?', 'A mi me gusta leer', 'Mi casa es azul', 'El libro es de Ana', 'Te espero aquí', '«Mí» lleva tilde cuando es pronombre: a mí me gusta.'],
     [2, '¿En cuál oración está bien usado «sí»?', 'Dijo que sí iría', 'Sí llueve, no salgo', 'Preguntó sí había pan', 'Sí querés, vamos', '«Sí» con tilde afirma; «si» sin tilde es condición o pregunta indirecta.'],

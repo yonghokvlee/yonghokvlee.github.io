@@ -65,13 +65,13 @@ export const QUIMICA: Fila[][] = [
 export const ELEMENTOS: [string, string][] = [['Sodio', 'Na'], ['Potasio', 'K'], ['Hierro', 'Fe'], ['Cobre', 'Cu'], ['Plata', 'Ag'], ['Oro', 'Au'], ['Plomo', 'Pb'], ['Mercurio', 'Hg'], ['Calcio', 'Ca'], ['Magnesio', 'Mg'], ['Fósforo', 'P'], ['Azufre', 'S'], ['Cloro', 'Cl'], ['Estaño', 'Sn'], ['Zinc', 'Zn'], ['Manganeso', 'Mn'], ['Nitrógeno', 'N'], ['Aluminio', 'Al']];
 /** fórmula, nombre, 3 nombres incorrectos, por qué */
 export const COMPUESTOS: [string, string, string, string, string, string][] = [
-  ['NaCl', 'Cloruro de sodio', 'Clorato de sodio', 'Cloruro de potasio', 'Óxido de sodio', 'Un metal con un no metal, sin oxígeno, termina en -uro.'],
+  ['NaCl', 'Cloruro de sodio', 'Clorato de sodio', 'Cloruro de potasio', 'Óxido de sodio', 'Un metal con un no metal, sin oxígeno, termina en «uro».'],
   ['Fe₂O₃', 'Óxido de hierro (III)', 'Óxido de hierro (II)', 'Hidróxido de hierro (III)', 'Sulfuro de hierro (III)', 'Tres O²⁻ suman −6; dos hierros deben sumar +6: cada uno es 3+.'],
   ['FeO', 'Óxido de hierro (II)', 'Óxido de hierro (III)', 'Hidróxido de hierro (II)', 'Peróxido de hierro (III)', 'El oxígeno es 2−, así que el hierro es 2+. También se llama óxido ferroso.'],
   ['NaOH', 'Hidróxido de sodio', 'Óxido de sodio', 'Hidruro de sodio', 'Nitrato de sodio', 'El grupo OH⁻ indica hidróxido.'],
   ['Ca(OH)₂', 'Hidróxido de calcio', 'Óxido de calcio', 'Carbonato de calcio', 'Hidruro de calcio', 'Es la cal apagada, la que se usa en el nixtamal.'],
-  ['H₂SO₄', 'Ácido sulfúrico', 'Ácido sulfuroso', 'Ácido sulfhídrico', 'Ácido fosfórico', 'Con cuatro oxígenos termina en -ico; H₂SO₃ es sulfuroso.'],
-  ['HCl (en agua)', 'Ácido clorhídrico', 'Ácido clórico', 'Ácido cloroso', 'Ácido perclórico', 'Los ácidos sin oxígeno terminan en -hídrico.'],
+  ['H₂SO₄', 'Ácido sulfúrico', 'Ácido sulfuroso', 'Ácido sulfhídrico', 'Ácido fosfórico', 'Con cuatro oxígenos termina en «ico»; H₂SO₃ es sulfuroso.'],
+  ['HCl (en agua)', 'Ácido clorhídrico', 'Ácido clórico', 'Ácido cloroso', 'Ácido perclórico', 'Los ácidos sin oxígeno terminan en «hídrico».'],
   ['HNO₃', 'Ácido nítrico', 'Ácido nitroso', 'Amoníaco', 'Ácido carbónico', 'HNO₂ es nitroso; HNO₃ es nítrico.'],
   ['CaCO₃', 'Carbonato de calcio', 'Carburo de calcio', 'Óxido de calcio', 'Cloruro de calcio', 'CO₃²⁻ es el ion carbonato. Es la caliza y el gis natural.'],
   ['CO₂', 'Dióxido de carbono', 'Monóxido de carbono', 'Carbonato', 'Trióxido de carbono', 'El prefijo di- indica dos oxígenos.'],

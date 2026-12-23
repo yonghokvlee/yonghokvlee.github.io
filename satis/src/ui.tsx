@@ -10,10 +10,10 @@ export function T({ children, style, ...r }: { children: ReactNode; style?: Styl
   return <Text maxFontSizeMultiplier={1.4} {...r} style={[e.t, COREANO, style]}>{children}</Text>;
 }
 export const H = ({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) => <T accessibilityRole="header" style={[e.h, style]}>{children}</T>;
-export function Boton({ texto, detalle, onPress, tono = 'lava', testID, style }: { texto: string; detalle?: string; onPress: () => void; tono?: 'lava' | 'claro' | 'texto'; testID?: string; style?: StyleProp<ViewStyle> }) {
+export function Boton({ texto, detalle, onPress, tono = 'lava', testID, style, color }: { color?: string; texto: string; detalle?: string; onPress: () => void; tono?: 'lava' | 'claro' | 'texto'; testID?: string; style?: StyleProp<ViewStyle> }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={detalle ? `${texto}. ${detalle}` : texto} testID={testID} onPress={onPress}
     style={({ pressed }) => [e.boton, tono === 'claro' && e.claro, tono === 'texto' && e.texto, pressed && { transform: [{ scale: 0.98 }] }, style]}>
-    <T style={[e.botonT, tono !== 'lava' && { fontFamily: F.m, fontSize: 18, lineHeight: 24 }, tono === 'texto' && { textDecorationLine: 'underline' }]}>{texto}</T>
+    <T style={[e.botonT, tono !== 'lava' && { fontFamily: F.m, fontSize: 18, lineHeight: 24 }, tono === 'texto' && { textDecorationLine: 'underline' }, color ? { color } : null]}>{texto}</T>
     {detalle ? <T style={{ fontSize: 16, lineHeight: 21, textAlign: 'center' }}>{detalle}</T> : null}
   </Pressable>;
 }

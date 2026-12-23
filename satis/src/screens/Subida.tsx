@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { MATERIAS } from '../data/materias.ts';
 import type { Datos, EnCurso } from '../guardado.ts';
 import { miles, tr } from '../idioma.ts';
 import { altura } from '../logic/repaso.ts';
@@ -38,13 +37,12 @@ export function Resumen({ curso, datos, gano, racha, manana, aviso, compartir, l
   return <Pantalla fondo={C.cielo} pie={reto ? <><Boton testID="al-reto" texto={tr('Ahora el reto de hoy')} detalle={tr('5 preguntas, 1 minuto')} onPress={reto} /><View style={{ flexDirection: 'row' }}><Boton testID="compartir" tono="texto" style={{ flex: 1 }} texto={tr('Compartir')} onPress={compartir} /><Boton testID="listo" tono="texto" style={{ flex: 1 }} texto={tr('Listo')} onPress={listo} /></View></>
     : <><Boton testID="listo" texto={tr('Listo')} onPress={listo} /><Boton testID="compartir" tono="texto" texto={tr('Compartir')} onPress={compartir} /></>}>
     <T testID="subio" style={{ fontFamily: F.g, fontSize: 52, lineHeight: 60, marginTop: 6 }}>{sube > 0 ? `+${miles(sube * n)} m` : `${curso.bien}/${curso.ids.length}`}</T>
-    <T>{tr('Acertaste {a} de {b} a la primera. Días seguidos: {n}.', { a: curso.bien, b: curso.ids.length, n: racha })}{gano ? ` ${tr('Ganaste una carpa: cubre un día que no podás subir.')}` : ''}</T>
+    <T>{tr('{a} de {b} a la primera. Días seguidos: {n}.', { a: curso.bien, b: curso.ids.length, n: racha })}{gano ? ` ${tr('Ganaste una carpa: cubre un día que no podás subir.')}` : ''}</T>
     {curso.rescatadas.length && r ? <View testID="aja" style={[e.caja, { marginTop: 16 }]}>
       <H style={{ fontSize: 21, lineHeight: 27 }}>{curso.rescatadas.length === 1 ? tr('Hace un rato no sabías esto. Ahora sí:') : tr('Hace un rato no sabías {n} cosas. Ahora sí:', { n: curso.rescatadas.length })}</H>
-      {curso.rescatadas.slice(0, 3).map((x, i) => { const q = abrir(x, curso.semilla); return <View key={x} style={{ marginTop: i ? 12 : 10 }}><T style={{ fontSize: 17, lineHeight: 23, color: C.gris }}>{q.l ? `${q.q}` : q.q}</T><T style={{ fontFamily: F.m }}>{q.ok}</T><T style={{ fontSize: 17, lineHeight: 23 }}>{q.x}</T></View>; })}
+      {curso.rescatadas.slice(0, 2).map((x, i) => { const q = abrir(x, curso.semilla); return <View key={x} style={{ marginTop: i ? 12 : 10 }}><T style={{ fontSize: 17, lineHeight: 23, color: C.gris }}>{q.q}</T><T style={{ fontFamily: F.m }}>{q.ok}</T></View>; })}
     </View> : null}
-    <View style={{ marginTop: 18, gap: 12 }}>{filas.map(({ m, antes, ahora }) => <View key={m}><View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}><T style={{ fontFamily: F.m, fontSize: 17 }}>{MATERIAS[m].nombre}</T><T style={{ fontSize: 17 }}>{miles(antes + (ahora - antes) * n)} m</T></View><Barra v={(antes + (ahora - antes) * n) / MATERIAS[m].metros} color={MATERIAS[m].color} /></View>)}</View>
-    <T testID="manana" style={{ marginTop: 18 }}>{tr(manana ? 'Repasos para mañana: {n}. Justo antes de que se te olviden.' : 'Mañana hay preguntas nuevas.', { n: manana })}</T>
+    <T testID="manana" style={{ marginTop: 18 }}>{tr(manana ? 'Repasos para mañana: {n}' : 'Mañana hay preguntas nuevas.', { n: manana })}</T>
     {aviso ? <Boton testID="avisar" tono="claro" style={{ marginTop: 14 }} texto={tr('Recordarme mañana a las 7 p. m.')} onPress={aviso} /> : null}
   </Pantalla>;
 }

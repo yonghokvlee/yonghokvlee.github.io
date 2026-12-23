@@ -9,9 +9,9 @@ const correr = (c, a) => promisify(execFile)(c, a, { env, timeout: 280000, maxBu
 const leer = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? leer(`${d}/${f.name}`) : [`${d}/${f.name}`]));
 mkdirSync('.cache', { recursive: true });
 const filas = [], nota = (id, pts, ok, detalle = '') => filas.push({ id, pts, ok: !!ok, detalle: String(detalle).slice(0, 400) });
-const [web, android, tipos, logica, banco, segundo, ciego, sim, textos, config] = await Promise.all([
+const [web, android, tipos, logica, banco, segundo, ciego, sim, textos, config, cabe] = await Promise.all([
   correr('npx', ['expo', 'export', '-p', 'web', '--output-dir', 'dist']), correr('npx', ['expo', 'export', '-p', 'android', '--output-dir', 'dist-android']), correr('npx', ['tsc', '--noEmit']),
-  correr('node', ['--test', '--test-reporter=tap', 'tests/logic.test.ts']), correr('node', ['scripts/banco.mjs']), correr('node', ['scripts/recalcular.mjs']), correr('node', ['scripts/ciego.mjs', 'comparar']), correr('node', ['scripts/simular.mjs', '--json']), correr('node', ['scripts/textos.mjs']), correr('npx', ['expo', 'config', '--type', 'introspect', '--json']),
+  correr('node', ['--test', '--test-reporter=tap', 'tests/logic.test.ts']), correr('node', ['scripts/banco.mjs']), correr('node', ['scripts/recalcular.mjs']), correr('node', ['scripts/ciego.mjs', 'comparar']), correr('node', ['scripts/simular.mjs', '--json']), correr('node', ['scripts/textos.mjs']), correr('npx', ['expo', 'config', '--type', 'introspect', '--json']), correr('node', ['scripts/cabe.mjs']),
 ]);
 if (!web.ok) console.error(web.s.slice(-1500));
 const TAM = [['360x640', 'es'], ['393x852', 'ko'], ['440x956', 'en']];
@@ -25,7 +25,7 @@ nota('B4', 4, /^ok \d+ - B4 /m.test(logica.s) && logica.ok, logica.ok ? '' : log
 const d = (k) => e2e.flatMap((r, i) => (r.roto ? [`${TAM[i]}: ${r.roto}`] : r[k].map((x) => `${TAM[i]}: ${x}`)));
 nota('B5', 3, /^ok \d+ - B5 /m.test(logica.s) && !d('D5').length && !d('ADS').length, d('ADS'));
 for (const [id, p] of [['C1', 6], ['C2', 5], ['C3', 4]]) nota(id, p, !s.f[id].length, s.f[id]);
-for (const [id, p] of [['D1', 4], ['D2', 4], ['D3', 4], ['D4', 2], ['D5', 6]]) nota(id, p, !d(id).length && (id !== 'D3' || textos.s.trim() === '[]'), [...new Set(d(id))].join(' | '));
+for (const [id, p] of [['D1', 4], ['D2', 4], ['D3', 4], ['D4', 2], ['D5', 6]]) nota(id, p, !d(id).length && (id !== 'D3' || (textos.s.trim() === '[]' && cabe.ok)), [...new Set(d(id)), ...(id === 'D3' && !cabe.ok ? [cabe.s] : [])].join(' | '));
 let cfg = {}; try { cfg = JSON.parse(config.s.slice(config.s.indexOf('{'), config.s.lastIndexOf('}') + 1)); } catch { /* inválida */ }
 const deps = Object.keys(JSON.parse(readFileSync('package.json', 'utf8')).dependencies), rastreo = deps.filter((x) => /analytic|firebase|ads|admob|segment|amplitude|mixpanel|facebook|fbsdk|appsflyer|adjust|sentry/i.test(x));
 const permisos = (cfg._internal?.modResults?.android?.manifest?.manifest?.['uses-permission'] ?? []).filter((x) => x.$['tools:node'] !== 'remove').map((x) => x.$['android:name'].split('.').pop());

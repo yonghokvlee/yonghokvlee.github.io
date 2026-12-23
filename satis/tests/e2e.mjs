@@ -9,6 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const tam = process.argv[2] ?? '393x852', idioma = process.argv[3] ?? 'es', [W, H] = tam.split('x').map(Number), dir = `.cache/pantallas/${tam}-${idioma}`;
 mkdirSync(dir, { recursive: true });
 const fallos = { D1: [], D2: [], D3: [], D4: [], D5: [], ADS: [] };
+const medidas = {}; // palabras y botones de cada pantalla, para que no engorden
 const exige = (k, ok, msg) => { if (!ok) fallos[k].push(msg); };
 const srv = await servir('dist'), nav = await chromium.launch();
 const ctx = await nav.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, locale: { es: 'es-GT', en: 'en-US', ko: 'ko-KR' }[idioma], timezoneId: 'America/Guatemala' });
@@ -24,6 +25,7 @@ const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 // Revisa la pantalla arriba y, si tiene scroll, también abajo.
 async function revisar(nombre) {
   await p.screenshot({ path: `${dir}/${nombre}.png` });
+  medidas[nombre] = await p.evaluate(() => [document.body.innerText.split(/\s+/).filter((x) => /[\p{L}\d]/u.test(x)).length, document.querySelectorAll('[role=button]').length]);
   await auditar(nombre);
   const bajar = (v) => p.evaluate((v) => { let s = false; for (const x of document.querySelectorAll('div')) if (/auto|scroll/.test(getComputedStyle(x).overflowY) && x.scrollHeight > x.clientHeight + 2) { x.scrollTop = v; s = true; } return s; }, v);
   if (await bajar(99999)) { await auditar(`${nombre} (abajo)`); await p.screenshot({ path: `${dir}/${nombre}-abajo.png` }); await bajar(0); }
@@ -90,7 +92,7 @@ const subir = async (nombre, foto) => {
 
 await paso('bienvenida', async () => {
   await id('carrera-Medicina').waitFor(); await p.waitForTimeout(200); await revisar('01-bienvenida');
-  await toque('carrera-Medicina'); await revisar('02-medicina'); await toque('empezar'); await id('pregunta').waitFor(); await revisar('03-pregunta');
+  await toque('otra-carrera'); await id('mat-fis').waitFor(); await revisar('01b-otra'); await toque('otra-carrera'); await toque('carrera-Medicina'); await revisar('02-medicina'); await toque('empezar'); await id('pregunta').waitFor(); await revisar('03-pregunta');
 });
 await paso('primera', async () => {
   await contestar(); await toque('seguir'); await contestar(); await toque('seguir'); await p.reload(); await id('subida').waitFor(); await revisar('04-a-medias');
@@ -117,10 +119,10 @@ await paso('simulacro', async () => {
 await paso('otras', async () => {
   await toque('avance'); await revisar('16-avance'); await toque('atras'); await toque('ajustes'); await revisar('17-ajustes'); await toque('mes-2027-05'); await toque('mat-bio'); await toque('atras'); await id('extra').waitFor(); await revisar('18-inicio-prueba'); exige('D5', (await datos()).mats.length === 5, 'no guardó las pruebas');
   // El día siguiente a tres días sin subir la racha se corta.
-  await p.clock.setSystemTime(new Date('2027-02-20T08:00:00-06:00')); await p.reload(); await id('subida').waitFor(); await p.waitForTimeout(100); exige('D5', /^0/.test((await id('racha').innerText()).trim()), `racha perdida se ve ${await id('racha').innerText()}`); await revisar('19-inicio-vuelve');
+  await p.clock.setSystemTime(new Date('2027-02-20T08:00:00-06:00')); await p.reload(); await id('subida').waitFor(); await p.waitForTimeout(100); exige('D5', /^0/.test((await id('racha').innerText()).trim()), `racha perdida se ve ${await id('racha').innerText()}`); await revisar('19-inicio-vuelve'); await toque('mas'); await id('reto').waitFor(); await revisar('20-mas-juegos');
   await p.evaluate(() => localStorage.setItem('satis:v1', '{"mats":["len","zzz"],"mem":{"a":5},"racha":7,"curso":{"ids":3}}')); await p.reload(); await id('subida').waitFor();
 });
 exige('D5', !errores.length, `errores: ${[...new Set(errores)].slice(0, 3)}`); exige('D5', !externas.length, `pedidos afuera: ${externas.slice(0, 3)}`);
 for (const k in fallos) fallos[k] = [...new Set(fallos[k])];
-writeFileSync(`.cache/e2e-${tam}-${idioma}.json`, JSON.stringify(fallos, null, 1)); console.log(tam, idioma, JSON.stringify(fallos, null, 1));
+writeFileSync(`.cache/e2e-${tam}-${idioma}.json`, JSON.stringify(fallos, null, 1)); if (process.argv[4]) console.log(JSON.stringify(medidas)); console.log(tam, idioma, JSON.stringify(fallos, null, 1));
 await nav.close(); srv.cerrar();

@@ -8,12 +8,14 @@ import { Boton, e, Ficha, H, Pantalla, T } from '../ui.tsx';
 import { Volcan } from '../Volcan.tsx';
 
 export function Escoger({ carrera, mats, onCambio }: { carrera: string; mats: Materia[]; onCambio: (c: string, m: Materia[]) => void }) {
+  // Primero una sola pregunta: la carrera. Las pruebas aparecen cuando ya hay algo que mostrar.
+  const [otra, setOtra] = useState(!carrera && mats.length > 0), pruebas = otra || mats.length > 0;
   return <View>
-    <View style={e.filas}>{CARRERAS.filter(([n]) => !carrera || n === carrera).map(([n, m]) => <Ficha key={n} testID={`carrera-${n}`} texto={n} activa={carrera === n} onPress={() => (carrera === n ? onCambio('', []) : onCambio(n, m))} />)}</View>
-    {carrera ? <T style={{ fontSize: 16, lineHeight: 22, color: C.gris, marginTop: 6 }}>{tr('Tocala otra vez para cambiarla.')}</T> : null}
-    <T style={{ marginTop: 18, marginBottom: 8 }}>{tr(mats.length ? 'Estas son tus pruebas. Podés quitar o agregar:' : 'O escogé vos las pruebas:')}</T>
-    <View style={e.filas}>{ORDEN.map((m) => <Ficha key={m} testID={`mat-${m}`} texto={MATERIAS[m].nombre} activa={mats.includes(m)} onPress={() => { const n = mats.includes(m) ? mats.filter((x) => x !== m) : ORDEN.filter((x) => x === m || mats.includes(x)); onCambio('', n); }} />)}</View>
-    <T style={{ fontSize: 16, lineHeight: 22, color: C.gris, marginTop: 12 }}>{tr('Según el ciclo 2027, Campus Central. Confirmá las tuyas en sun.usac.edu.gt.')}</T>
+    {otra ? null : <View style={e.filas}>{CARRERAS.filter(([n]) => !carrera || n === carrera).map(([n, m]) => <Ficha key={n} testID={`carrera-${n}`} texto={n} activa={carrera === n} onPress={() => (carrera === n ? onCambio('', []) : onCambio(n, m))} />)}</View>}
+    {pruebas ? <><T style={{ marginTop: otra ? 0 : 18, marginBottom: 8 }}>{tr(otra ? 'Escogé tus pruebas:' : 'Tus pruebas:')}</T>
+      <View style={e.filas}>{ORDEN.map((m) => <Ficha key={m} testID={`mat-${m}`} texto={MATERIAS[m].nombre} activa={mats.includes(m)} onPress={() => onCambio(carrera, mats.includes(m) ? mats.filter((x) => x !== m) : ORDEN.filter((x) => x === m || mats.includes(x)))} />)}</View>
+      <T style={{ fontSize: 16, lineHeight: 22, color: C.gris, marginTop: 12 }}>{tr('Ciclo 2027, Campus Central. Confirmá en sun.usac.edu.gt.')}</T></> : null}
+    <Boton testID="otra-carrera" tono="texto" style={{ marginTop: 10 }} texto={tr(otra ? 'Ver las carreras' : carrera ? 'Cambiar de carrera' : 'Mi carrera no está')} onPress={() => { if (carrera) onCambio('', []); else setOtra(!otra); }} />
   </View>;
 }
 export function Bienvenida({ empezar }: { empezar: (carrera: string, mats: Materia[]) => void }) {

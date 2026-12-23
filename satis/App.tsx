@@ -71,6 +71,6 @@ export default function App() {
       : donde === 'reto' ? <Reto {...p} dia={dia} rafaga={metasDe(datos, dia).rafaga ? null : () => setDonde('rafaga')} guardar={(res) => cambiar({ reto: { dia, res } })} compartir={(r) => compartir(`Satis ${new Date().getDate()}/${new Date().getMonth() + 1} · ${r.filter(Boolean).length}/5\n${r.map((x) => (x ? '🟩' : '🟥')).join('')}\n${tr('¿Le ganás a esto?')}`)} />
       : donde === 'simulacro' ? <Simulacro {...p} acabar={() => { void cortar(); }} fin={(m, n, res) => cambiar((d) => ({ notas: [...d.notas, { m, n, dia }].slice(-60), mem: res.reduce((a, x) => responder(a, x.id, x.bien, dia), d.mem) }))} />
       : donde === 'avance' ? <Avance {...p} /> : donde === 'ajustes' ? <Ajustes {...p} cambiar={cambiar} idioma={idioma} avisos={(v) => { void avisos(v); }} />
-      : <Inicio key={dia} datos={datos} dia={dia} ir={(x) => { void ir(x); }} manana={manana} premio={hayAnuncioDePremio()} />}
+      : <Inicio key={dia} datos={datos} dia={dia} ir={(x) => { void ir(x); }} premio={hayAnuncioDePremio()} />}
   </SafeAreaProvider>;
 }
