@@ -143,5 +143,48 @@ en|Mrs. Ruiz corn flour thirteen fifty|Mrs. Ruiz|1350|fio
 en|Emma chicken 32 rice 9|Emma|4100|fio
 en|George owes nothing now, he paid 90|George|9000|pago
 en|Mrs. Ruiz a bag of charcoal twenty|Mrs. Ruiz|2000|fio
-en|Emma three sodas at 6 each|Emma|1800|fio`]];
+en|Emma three sodas at 6 each|Emma|1800|fio`],
+// Como escribe los números el dictado del teléfono (formatos supuestos)
+[['Doña Marta','Don Chepe','Kevin','마리아','Mary'], `es|doña marta 2 aguas Q15|Doña Marta|1500|fio
+es|doña marta 2 aguas 15:50|Doña Marta|1550|fio
+es|doña marta 2 aguas $15|Doña Marta|1500|fio
+es|doña marta 2 aguas 15 quetzales con 50 centavos|Doña Marta|1550|fio
+es|doña marta 2 aguas Q15.50|Doña Marta|1550|fio
+es|doña marta 2 aguas 15,50|Doña Marta|1550|fio
+es|don chepe huevos Q1,250|Don Chepe|125000|fio
+es|don chepe huevos Q1,250.50|Don Chepe|125050|fio
+es|don chepe pagó Q200.00|Don Chepe|20000|pago
+es|don chepe pagó 1000 quetzales|Don Chepe|100000|pago
+es|kevin 1/2 libra de queso 16|Kevin|1600|fio
+es|kevin media libra de queso 16 quetzales.|Kevin|1600|fio
+es|Kevin. Coca. 7.|Kevin|700|fio
+es|Kevin 1 L de leche 12|Kevin|1200|fio
+es|kevin 2 lb de frijol Q 14|Kevin|1400|fio
+es|kevin una coca 7 GTQ|Kevin|700|fio
+es|Kevin Tigo 25|Kevin|2500|fio
+es|kevin 7 up 6|Kevin|600|fio
+es|kevin una 7up 6 quetzales|Kevin|600|fio
+ko|마리아 물 2개 15 케찰|마리아|1500|fio
+ko|마리아 물 두 개 15 K 찰|마리아|1500|fio
+ko|마리아 물 2개 15 캐찰|마리아|1500|fio
+ko|마리아 물 2개 십오캐찰|마리아|1500|fio
+ko|마리아 물 2개 Q15|마리아|1500|fio
+ko|마리아 물 2개 15 게찰|마리아|1500|fio
+ko|마리아 물 2개 1,250케찰|마리아|125000|fio
+en|mary 2 waters $15|Mary|1500|fio
+en|mary 2 waters 15 ketchals|Mary|1500|fio
+en|mary 2 waters 15 kettles|Mary|1500|fio
+en|mary 2 waters 15:50|Mary|1550|fio
+en|mary paid $20.00|Mary|2000|pago
+en|mary paid 20 quid sales|Mary|2000|pago
+es|Don Chepe 3 cocas 21 y pagó 20|Don Chepe|100|fio
+es|Kevin pan 12 y dejó 20|Kevin|800|pago
+es|Kevin debía 50 pagó 20|Kevin|2000|pago
+es|Kevin de los 50 pagó 20|Kevin|2000|pago
+es|Kevin llevó leche quince pero solo dio diez|Kevin|500|fio
+en|Mary 3 beers 36 and paid 30|Mary|600|fio
+en|Mary bread 12 but only gave me 10|Mary|200|fio
+en|Mary of the 50 paid 20|Mary|2000|pago
+ko|마리아 콜라 21케찰인데 20케찰 냄|마리아|100|fio
+ko|마리아 외상 45케찰 중에 20케찰 냄|마리아|2000|pago`]];
 for (const [N, F] of L) { const C = N.map((nombre, i) => ({ id: '' + i, nombre })); for (const l of F.split('\n')) { const [i, t, n, c, tipo] = l.split('|'); test(t, () => { const r = entender(t, C, i); assert.deepEqual([r.cliente?.nombre, r.tipo, +c ? r.centavos : r.todo], [n, tipo, +c || true]); }); } }

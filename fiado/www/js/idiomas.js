@@ -23,7 +23,10 @@ const PAGO = /^(냄|받았|받음|갚|냈|내고|입금|상환|결제|지불|계
 const junto = s => s.replace(/ /g, '').replace(/(?<=[가-힣]{2})(님|씨)$/, '');
 export function deCoreano(s, clientes, norm) {
   const r = { tipo: 'fio', nombre: '', cliente: null, opciones: [], concepto: '', centavos: 0, todo: false, duda: false };
-  let T = s.replace(/(\d),(\d{3})(?!\d)/g, '$1$2').replace(/[,;]/g, ' ').replace(/(\d)\s*(케찰|께찰|퀘찰|q)/gi, '$1 케찰 ').replace(/([일이삼사오육칠팔구십백천만]+)(케찰|께찰|퀘찰)/g, '$1 케찰 ').replace(/(케찰|께찰|퀘찰)(을|를|어치|만)?/g, '케찰').replace(/\bQ\s*(?=\d)/gi, '').replace(/([일이삼사오육칠팔구십]+)\s*센타보/g, (_, w) => numCoreano(w) + '센타보').replace(/케찰\s*(이랑|하고|랑|와|과)(?=\s)/g, '케찰').trim().split(/\s+/);
+  // "콜라 21케찰인데 20케찰 냄": se apunta la diferencia y se pide revisar
+  const mit = /^(.+?\d+(?:\.\d+)?\s*케찰)\s*(?:인데|이고|중에서|에서|,)?\s+(?:현금\s+)?(\d+(?:\.\d+)?)\s*케찰만?\s*(?:냄|냈|갚|줬|줌|받)\S*$/.exec(s);
+  if (mit && !/중에/.test(s)) { const a = deCoreano(mit[1], clientes, norm); if (a.concepto && !/외상|빚|돈/.test(a.concepto) && a.centavos) { const d = a.centavos - Math.round(parseFloat(mit[2]) * 100); return { ...a, tipo: d < 0 ? 'pago' : 'fio', centavos: Math.abs(d), concepto: `${a.concepto} ${a.centavos / 100}, ${mit[2]} 냄`, duda: true }; } }
+  let T = s.replace(/(\d),(\d{3})(?!\d)/g, '$1$2').replace(/[,;]/g, ' ').replace(/(\d)\s*(케찰|께찰|퀘찰|캐찰|게찰|개찰|q)/gi, '$1 케찰 ').replace(/([일이삼사오육칠팔구십백천만]+)(케찰|께찰|퀘찰|캐찰|게찰|개찰)/g, '$1 케찰 ').replace(/(케찰|께찰|퀘찰|캐찰|게찰|개찰)(을|를|어치|만)?/g, '케찰').replace(/\bQ\s*(?=\d)/gi, '').replace(/([일이삼사오육칠팔구십]+)\s*센타보/g, (_, w) => numCoreano(w) + '센타보').replace(/케찰\s*(이랑|하고|랑|와|과)(?=\s)/g, '케찰').trim().split(/\s+/);
   // "15케찰 호세 물": el monto primero
   if (/^[\d.]+$/.test(T[0]) && T[1] === '케찰' && T.length > 2) T = [...T.slice(2), T[0], T[1]];
   // "45케찰 중에 20케찰 냄": solo cuenta lo segundo
