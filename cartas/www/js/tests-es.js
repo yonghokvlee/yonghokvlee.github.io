@@ -17,7 +17,7 @@ Q Tu excusa de confianza:
 - c El tráfico. Aunque sea domingo a las siete
 - d Me encontré a alguien y se puso a platicar
 - e Es que tengo otro compromiso después
-- f "⟨Fijate⟩ que..."
+- f "Fijate que..."
 Q Por fin llegás. Lo primero que hacés:
 - a Me río fuerte para que no vean el pelo mojado
 - b Ayudo a poner las sillas, porque no hay nadie
@@ -43,7 +43,7 @@ R b | Llegué Antes Que La Dueña | No se preocupen, yo espero. | Has visto a la
 R c | Víctima Del Tráfico | No se imaginan cómo está esto. | Culpaste al tráfico un domingo a las siete de la mañana. | Vivís a cuatro cuadras. | Tenés una foto de carros parados que usás desde marzo. | + f | Uno inventa la excusa y el otro la estrena. | - d | Pasó por la misma calle y dice que estaba vacía.
 R d | Pasé Por Un Pan | ¿A que no saben a quién me encontré? | Saliste a tiempo. El problema fue el camino. | Conocés la vida de la señora de la tienda, y ella la tuya. | Te perdonan porque traés algo. Lo sabés y lo usás. | + a | Nadie reclama la hora con la boca llena. | - e | Vos vas llegando y él ya se va.
 R e | Solo Paso Un Ratito | Yo ya casi me voy. | Saludaste con las llaves en la mano. | Tu "otro compromiso" es tu cama. | Dejaste el carro viendo hacia la salida. | + b | Llega temprano y te guarda la silla junto a la puerta. | - d | Te agarra en la puerta y te cuenta todo.
-R f | Fijate Que No Pude | ⟨Fijate⟩ que se me complicó. | Dijiste que sí sabiendo que no. | Cancelaron ellos primero y sentiste paz. | Todavía te guardan plato por costumbre. | + c | Tienen excusas para todo el año. | - b | Te está esperando desde las dos. Sigue ahí.
+R f | Fijate Que No Pude | Fijate que se me complicó. | Dijiste que sí sabiendo que no. | Cancelaron ellos primero y sentiste paz. | Todavía te guardan plato por costumbre. | + c | Tienen excusas para todo el año. | - b | Te está esperando desde las dos. Sigue ahí.
 
 ## familia
 T ¿Qué sos en el grupo de la familia? | El de WhatsApp. Sí, el que tenés silenciado.
