@@ -64,7 +64,7 @@ async function vive(p, n) {
     for (let d = 0; d < DIAS; d++) {
       const t0 = await pg.evaluate(() => Date.now()); await revisa(); await leer(); await toque('[data-a=empezar],[data-a=seguir]', 1.5);
       if (d === 1) { await pg.reload(); await pg.waitForSelector('.btn'); await toque('[data-a=seguir]'); } // la app se cierra a media partida
-      for (let g = 0; g < 3; g++) { await juego(); const f = (await S()).sesion.fase; if (f === 'entre') { await revisa(); await toque('[data-a=proximo]', 2); } }
+      for (let g = 0; g < 3; g++) { await juego(); const f = (await S()).sesion.fase; if (f === 'entre') { await revisa(); await toque('[data-a=proximo]', 2); for (let v = 0; (await S()).sesion.fase === 'entre'; v++) { if (v > 20) throw new Error('siguiente no responde'); await pasa(100); await new Promise(z => setTimeout(z, 50)); } } }
       await revisa(); await toque(`[data-a=borda][data-v="${r() < .5 ? 0 : 1}"]`, 5); await pasa(3000); if ((await S()).sesion.fase !== 'bordando') throw new Error('no bordó'); await revisa();
       const aha = await pg.evaluate(() => Date.now()) - t0; await toque('[data-a=novela]', 2); await pasa(300); await leer(); await revisa();
       if (await pg.$('[data-a=corazonada]')) { await toque(`[data-a=corazonada][data-v="${r() < .5 ? 0 : 1}"]`, 3); await revisa(); await toque('.pie [data-a=inicio]', 2); }

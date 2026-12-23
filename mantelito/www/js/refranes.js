@@ -102,6 +102,49 @@ Quien mucho se despide|pocas ganas tiene de irse
 Unos nacen con estrella|y otros nacen estrellados
 Agua pasada|no mueve molino
 La esperanza|es lo último que se pierde
+El muerto al hoyo|y el vivo al bollo
+A falta de pan|buenas son tortillas
+Caras vemos|corazones no sabemos
+El que nada debe|nada teme
+Más vale maña|que fuerza
+A rey muerto|rey puesto
+A mal paso|darle prisa
+Cuando una puerta se cierra|otra se abre
+De grano en grano|llena la gallina el buche
+Divide|y vencerás
+Dando y dando|pajarito volando
+El amor|es ciego
+El pez grande|se come al chico
+El que espera|desespera
+El que la hace|la paga
+El que no llora|no mama
+En la variedad|está el gusto
+Errar|es de humanos
+Hierba mala|nunca muere
+Hoy por ti|mañana por mí
+La ropa sucia|se lava en casa
+Las paredes|oyen
+Lo cortés|no quita lo valiente
+Lo que no mata|engorda
+Mal de muchos|consuelo de tontos
+Más vale malo conocido|que bueno por conocer
+Más vale paso que dure|y no trote que canse
+Nadie sabe lo que tiene|hasta que lo ve perdido
+No hay mal|que por bien no venga
+No hay rosas|sin espinas
+No se ganó Zamora|en una hora
+Primero es la obligación|y luego la devoción
+Recordar|es volver a vivir
+Santo que no es visto|no es adorado
+Tanto peca el que mata la vaca|como el que le amarra la pata
+Tropezando|se aprende a caminar
+Una mano|lava la otra
+Vale más una imagen|que mil palabras
+Ver|para creer
+El sol|sale para todos
+Preguntando|se llega a Roma
+El que se enoja|pierde
+Al buen entendedor|pocas palabras
 `),
 en: lista(`
 The early bird|catches the worm
@@ -184,6 +227,61 @@ Leave no stone|unturned
 First come|first served
 Live|and let live
 The darkest hour|is just before the dawn
+A chain is only as strong|as its weakest link
+A fool and his money|are soon parted
+A leopard|can't change its spots
+A little bird|told me
+A man's home|is his castle
+A new broom|sweeps clean
+All roads|lead to Rome
+All work and no play|makes Jack a dull boy
+April showers|bring May flowers
+Ask me no questions|and I'll tell you no lies
+Bad news|travels fast
+Barking up|the wrong tree
+Boys|will be boys
+Charity|begins at home
+Cross that bridge|when you come to it
+Don't make a mountain|out of a molehill
+Don't put off until tomorrow|what you can do today
+Every dog|has its day
+Familiarity|breeds contempt
+Finders keepers|losers weepers
+Fool me once, shame on you|fool me twice, shame on me
+Forewarned|is forearmed
+Give him an inch|and he'll take a mile
+Good fences|make good neighbors
+Half a loaf|is better than none
+Hope for the best|and prepare for the worst
+If at first you don't succeed|try, try again
+If you can't stand the heat|get out of the kitchen
+If wishes were horses|beggars would ride
+Ignorance|is bliss
+It never hurts|to ask
+It's no use locking the barn door|after the horse is gone
+Jack of all trades|master of none
+Kill two birds|with one stone
+Let bygones|be bygones
+Like father|like son
+Love|is blind
+March comes in like a lion|and goes out like a lamb
+Misery|loves company
+No news|is good news
+Old habits|die hard
+One good turn|deserves another
+One man's trash|is another man's treasure
+Red sky at night|sailor's delight
+Rob Peter|to pay Paul
+Seeing|is believing
+Sticks and stones|may break my bones
+The best things in life|are free
+The more|the merrier
+The proof of the pudding|is in the eating
+Truth|is stranger than fiction
+Two's company|three's a crowd
+Walls|have ears
+You catch more flies with honey|than with vinegar
+You can't make an omelet|without breaking eggs
 `),
 ko: lista(`
 가는 말이 고와야|오는 말이 곱다
@@ -268,4 +366,63 @@ ko: lista(`
 하룻강아지|범 무서운 줄 모른다
 가까운 이웃이|먼 친척보다 낫다
 아는 길도|물어 가라
+가는 날이|장날
+간에 가 붙고|쓸개에 가 붙는다
+개똥도 약에 쓰려면|없다
+개천에서|용 난다
+계란으로|바위 치기
+고양이 목에|방울 달기
+구더기 무서워|장 못 담그랴
+굴러온 돌이|박힌 돌 뺀다
+굼벵이도|구르는 재주가 있다
+귀에 걸면 귀걸이|코에 걸면 코걸이
+그림의|떡
+긁어|부스럼
+급히 먹는 밥이|체한다
+꿈보다|해몽이 좋다
+꼬리가 길면|밟힌다
+나무만 보고|숲을 보지 못한다
+낫 놓고|기역 자도 모른다
+냉수 먹고|이 쑤시기
+누이 좋고|매부 좋고
+다 된 밥에|재 뿌리기
+달면 삼키고|쓰면 뱉는다
+닭 잡아먹고|오리발 내민다
+도랑 치고|가재 잡는다
+도토리|키 재기
+독 안에 든|쥐
+돼지 목에|진주 목걸이
+되로 주고|말로 받는다
+뚝배기보다|장맛이 좋다
+뛰는 놈 위에|나는 놈 있다
+말이|씨가 된다
+매도 먼저 맞는 놈이|낫다
+목구멍이|포도청
+바늘 가는 데|실 간다
+밑 빠진 독에|물 붓기
+방귀 뀐 놈이|성낸다
+벼룩의 간을|내먹는다
+벽에도|귀가 있다
+불면 날아갈까|쥐면 꺼질까
+뿌린 대로|거둔다
+새 발의|피
+세월이|약
+소문난 잔치에|먹을 것 없다
+소 뒷걸음치다|쥐 잡는다
+쇠귀에|경 읽기
+숭어가 뛰니|망둥이도 뛴다
+십 년이면|강산도 변한다
+싼 게|비지떡
+약방에|감초
+언 발에|오줌 누기
+울며|겨자 먹기
+울지 않는 아이|젖 주랴
+잘되면 제 탓|못되면 조상 탓
+제 눈에|안경
+종로에서 뺨 맞고|한강에서 눈 흘긴다
+집 떠나면|고생이다
+짚신도|제짝이 있다
+참새가 방앗간을|그저 지나랴
+하나를 보면|열을 안다
+혹 떼러 갔다가|혹 붙여 온다
 `) };
