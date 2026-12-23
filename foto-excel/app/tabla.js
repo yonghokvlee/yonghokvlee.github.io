@@ -155,6 +155,7 @@
   function parts(c) { const m = c.b.text.length === c.b.chars.length && INNER.exec(c.b.text); if (!m) return [c]; const a = part(c, 0, m[1].length), b = part(c, m[1].length, 999); return a && b ? [a, b] : [c]; }
 
   const TOTAL = /^\s*(?:(?:sub|gran|grand)?\s*-?\s*total(?:es|s)?\b|suma\b|합\s*계|총\s*계|소\s*계|총\s*액|계\s*$|(?:i\.?v\.?a\.?|efectivo|cambio|tarjeta|vuelto|descuento|base\s+imponible)\s*(?:\(?\d+\s*%\)?)?\s*[:：]?\s*$|과세|면세|공급가|부\s*가\s*세|받[을은]|거스름|카드\s*결제|현\s*금)/i, NETO = /^\s*(?:sub|i\.?v|efectivo|cambio|tarjeta|vuelto|descuento|base|소\s*계|과세|면세|공급가|부\s*가|받|거스름|카드|현)/i;
+  const RESUMEN = /^\W*(?:gst|sst|vat|tax|iva)\W{0,3}(?:s\p{L}{1,4}m\p{L}*ry|analysis|rate\b)/iu;
   const IMPUESTO = /^\W*(?:[SZ]RL?|code|tax|gst|sst|iva)\b.*(?:%|\btax\b)/i; // 영수증 아래쪽 세금 요약표의 줄
   const TITLE = /factura|invoice|packing|recibo|ticket|거\s*래\s*명\s*세|견적|영수증|reporte|inventario|orden de|envio|nota de|cotizaci|remision|lista/i;
 
@@ -175,8 +176,11 @@
       if (n >= 2 && used.size >= 2 && (!hd || s > hd.s + .3)) hd = { s, i };
     });
     let table = null;
+    // 영수증 끝의 세금 요약("GST Summary" 아래)은 품목이 아니므로 표를 찾을 때 보지 않는다
+    const kt = rows.findIndex((r, i) => i > 3 && (!hd || i > hd.i) && RESUMEN.test(r.cells[0].text)), todas = rows; if (kt > 0) rows = rows.slice(0, kt);
     // 여러 방법으로 읽어 보고, 합계로 증명되는 쪽을 고른다
-    const hdt = hd && readTable(rows, hd.i, hh, cols, mem), pr = [hd && leerPrueba(rows, hd.i), leerPrueba(hd ? rows.slice(0, hd.i) : rows, -1), hd && leerPrueba(rows, -1)].filter(Boolean).sort((a, b) => b.n - a.n)[0] || (hd && leerPrueba(rows, hd.i, true)) || leerPrueba(rows, -1, true); let dobles = leerDobles(rows, hd ? hd.i : -1);
+    // readTable은 접힌 품명을 줄에 합치며 rows를 바꾸므로, 다른 방법이 바뀐 줄을 읽지 않게 복사본을 준다
+    const copia = rows.map((r) => ({ ...r, cells: [...r.cells] })), hdt = hd && readTable(copia, hd.i, hh, cols, mem), pr = [hd && leerPrueba(rows, hd.i), leerPrueba(hd ? rows.slice(0, hd.i) : rows, -1), hd && leerPrueba(rows, -1)].filter(Boolean).sort((a, b) => b.n - a.n)[0] || (hd && leerPrueba(rows, hd.i, true)) || leerPrueba(rows, -1, true); let dobles = leerDobles(rows, hd ? hd.i : -1);
     const texto = (t) => t.rows.filter((f) => f.some((c) => c && LETRAS.test(c.text) && !UNIDAD.test(c.text.trim()))).length, conocidas = hdt ? new Set(hdt.cols.map((c) => concept(c.label)).filter(Boolean)).size : 0;
     // 수량×단가=금액이 맞는 줄 수: 제목으로 읽은 표가 셈이 덜 맞으면 합계로 증명된 쪽을 쓴다
     const cuadran = (t) => { const k = ["qty", "price", "amount"].map((x) => t.cols.findIndex((c) => concept(c.label) === x)); return k.includes(-1) ? 0 : t.rows.filter((f) => { const [q, p, a] = k.map((i) => (f[i] ? readNumber(f[i].text, null)?.v : null)); return q > 0 && p > 0 && Math.abs(q * p - a) < .011; }).length; };
@@ -185,6 +189,7 @@
     const tk = !pr && !dobles && ((hd && leerTicket(rows, hd.i, hh)) || leerTicket(hd ? rows.slice(0, hd.i) : rows, -1, hh)), ficha = !tk && !(pr && pr.n > 1) && leerFicha(rows, hh);
     if (ficha && (!hd || (hd.i >= ficha.a && hd.i <= ficha.b))) { hd = null; out.ficha = ficha.pares; for (const x of ficha.pares) x.valor.b.par = x.nombre.b; }
     else if (dobles) table = dobles; else if (pr && !buena) table = pr; else if (tk) table = tk; else if (hd) table = hdt; else table = readLoose(rows, hh);
+    rows = (hdt && table === hdt ? copia : rows).concat(kt > 0 ? todas.slice(kt) : []);
     if (!table && !out.ficha) table = leerPares(rows);
     if (!table && !out.ficha) { // "Nombre: María López"가 줄마다 이어지는 서류
       const f = []; for (const r of rows) for (const c of r.cells) { const m = /^([^\d:：]{2,28}?)\s*[:：]\s*(\S.*)$/.exec(c.text); if (m) { const at = c.b.text.indexOf(m[2], m[1].length), a = part(c, 0, m[1].length), b = part(c, at, 999); if (a && b) f.push({ nombre: a, valor: b }); } }
@@ -392,15 +397,15 @@
     return { cols: H, rows: filas, totals: v ? [{ i: 3, v: v.v, cell: join([tot.cells[tot.cells.length - 1]]) }] : [], used };
   }
   // 진짜 영수증: 품명이 한 줄, 아래(위) 줄에 수량·단가·금액이 순서 없이 섞여 있다. 수량×단가=금액이 맞는 세 숫자를 찾아 읽는다
-  const FIN = /^\W*(?:(?:sub|gran|grand|nett?|rounded|round)?[\s.-]*total\b|total|item\s*\(?s?\)?\s*[:\d]|i\s?tems?\s*count|n[o°º]\.?\s*(?:of\s*)?(?:qty|items?|art)|qty\s*(?:\(s\))?\s*[:\d]|cash\b|change\b|disc(?:ount)?\b\W*(?!.*@)|round|efectivo|cambio|vuelto|tarjeta|합\s*계|총\s*액|받[을은])/i, UNIDAD = /^(?:pcs?|pza?s?|und?s?|unid(?:ad(?:es)?)?|uds?|walk|pkt|pack|box|caja|btl|kgs?|lbs?|gr?|ea|set|doc|sr|zrl|zre|rm|usd|gtq|q|x|s|u|t|e|z|\*)$/i;
-  const NUM = /(?<![\p{L}\d.,/-]|\d\s?[xX*]\s?\d{0,3})(-*)\s?((?:RM|RN|RH|Q|US|\$|₩|L)\.?\s?)?((?:\d[\d,]*)?(?:\.\d+)?)(?<=\d)(?=$|(?<=[.,]\d\d)\s?[A-Z]{1,3}(?:$|\s)|[\s@)*]|[xX](?:\s|\d|$))/gu;
+  const FIN = /^\W*(?:(?:sub|gran|grand|nett?|rounded|round)?[\s._-]*total\b|total|item\s*\(?s?\)?\s*[:\d]|i\s?tems?\s*count|n[o°º]\.?\s*(?:of\s*)?(?:qty|items?|art)|qty\s*(?:\(s\))?\s*[:\d]|gst\s*(?:ta\b|pay|\)|\(?\d+\s*%)|(?:gross|nett?)\s*am(?:oun)?t|received|cash\b|change\b|disc(?:ount)?\b\W*(?!.*@)|round|efectivo|cambio|vuelto|tarjeta|합\s*계|총\s*액|받[을은])/i, UNIDAD = /^(?:pcs?|pza?s?|und?s?|unid(?:ad(?:es)?)?|uds?|walk|pkt|pack|box|caja|btl|kgs?|lbs?|gr?|ea|set|doc|sr|zrl|zre|rm|usd|gtq|q|x|s|u|t|e|z|\*)$/i;
+  const NUM = /(?<![\p{L}\d.,/-]|\d\s?[xX*]\s?\d{0,3})(-*)\s?((?:RM|RN|RH|Q|US|\$|₩|L)\.?\s?-?)?((?:\d[\d,]*)?(?:\.\d+)?)(?<=\d)(?=$|(?<=[.,]\d\d)(?:\s?(?:[A-Z]{1,3}0?|[szt])(?:$|\s)|-)|[\s@)*]|[xX](?:\s|\d|$))/gu;
   const n = (t) => +(/,\d{2}$/.test(t) && !/\./.test(t) ? t.replace(/,(?=\d{2}$)/, ".") : t).replace(/,/g, "");
   const lee = (r) => {
     const N = []; let resto = "";
     for (const c of r.cells) {
       const t = c.b.text, usados = [], X = /(?<![\p{L}\d.,])(\d{1,4}(?:\.\d+)?)\s*[xX×@*]\s*((?:RM|Q|\$)?\s*\d[\d,]*(?:\.\d+)?)(?![\d\p{L}])/gu; let m;
       while ((m = X.exec(t))) { const j = m.index + m[0].length - m[2].length; N.push({ c, a: m.index, z: m.index + m[1].length, v: n(m[1]), por: true }, { c, a: j, z: j + m[2].length, v: n(m[2].replace(/[^\d.,]/g, "")), tras: true }); usados.push([m.index, m.index + m[0].length]); }
-      NUM.lastIndex = 0; while ((m = NUM.exec(t))) { const a = m.index, z = a + m[0].length; if (usados.some(([p, q]) => a < q && z > p)) continue; if (m[3].replace(/\D/g, "").length > 7 && !/\./.test(m[3])) { usados.push([a, z]); continue; } if (/^0\d/.test(m[3])) continue; N.push({ c, a, z, v: n(m[3]) * (m[1] ? -1 : 1), dec: /[.,]\d{2,3}$/.test(m[3]) }); usados.push([a, z]); }
+      NUM.lastIndex = 0; while ((m = NUM.exec(t))) { const a = m.index, z = a + m[0].length; if (usados.some(([p, q]) => a < q && z > p)) continue; if (m[3].replace(/\D/g, "").length > 7 && !/\./.test(m[3])) { usados.push([a, z]); continue; } if (/^0\d/.test(m[3])) continue; N.push({ c, a, z, v: n(m[3]) * (m[1] || t[z] === "-" || /-$/.test(m[2] || "") ? -1 : 1), dec: /[.,]\d{2,3}$/.test(m[3]) }); usados.push([a, z]); }
       resto += " " + [...t].map((ch, i) => (usados.some(([p, q]) => i >= p && i < q) ? " " : ch)).join("");
     }
     N.sort((p, q) => p.c.L - q.c.L || p.a - q.a); const pal = resto.replace(/[()[\]]/g, " ").split(/\s+/).filter((w) => /\p{L}/u.test(w) && !UNIDAD.test(w)); return { N, pal, propio: pal.join("").replace(/[^\p{L}]/gu, "").length >= 4 || /[가-힣]{2}/.test(pal.join("")) };
@@ -412,7 +417,7 @@
   const arma4 = (out, rows) => { const todo = rows.map((r) => r.cells.map((c) => c.text).join(" ")).join(" "), lg = out.some((f) => f[0] && /[가-힣]/.test(f[0].text)) ? 0 : /\b(?:cash|change|thank|invoice|qty|amount)\b/i.test(todo) && !/\b(?:gracias|cantidad|factura|efectivo|nit)\b/i.test(todo) ? 1 : 2; return ETQ[lg].map((label, j) => { const c = out.map((f) => f[j]).filter(Boolean); return { label, n: c.length, num: j ? 1 : 0, sample: c.slice(0, 2).map((x) => x.text), L: Math.min(...c.map((x) => x.L)), R: Math.max(...c.map((x) => x.R)) }; }); };
   // 합계로 증명되는 영수증: 금액으로 끝나는 줄들을 더해 아래쪽 합계와 같으면, 그 줄들이 품목이다. 품명은 같은 줄이나 위아래 줄에서 찾는다
   function leerPrueba(rows, hi, floja) {
-    const L = rows.map(lee), dinero = (r, i) => { const cs = r.cells.filter((c) => /\d/.test(c.text)), y = L[i].N.filter((y) => y.dec).pop(); return y && (!/^\W*@/.test(r.cells[0].text) || (y.v < 0 && /disc|desc/i.test(r.cells[0].text))) && (/^\W*(?:disc|desc)/i.test(r.cells[0].text) && y.v < 0 || !FIN.test(r.cells[0].text) && !TOTAL.test(r.cells[0].text)) && !/[:：]\s*$/.test(r.cells[0].text) && (y.c === cs[cs.length - 1] || (y.c === cs[cs.length - 2] && cs[cs.length - 1].text.trim().length === 1)) ? y : null; }, M = rows.map(dinero), i0 = M.findIndex((m, i) => m && i > hi); if (i0 < 0) return null;
+    const L = rows.map(lee), dinero = (r, i) => { const cs = r.cells.filter((c) => /\d/.test(c.text)), y = L[i].N.filter((y) => y.dec).pop(); if (/^\W*\d{1,3}\s*[xX×]\s*@?\s*(?:RM|Q|\$)?\s*\d*\.\d\d\W*$/.test(r.cells.map((c) => c.text).join(" "))) return null; return y && (!/^\W*@/.test(r.cells[0].text) || (y.v < 0 && /disc|desc/i.test(r.cells[0].text))) && (/^\W*(?:disc|desc)/i.test(r.cells[0].text) && y.v < 0 || !FIN.test(r.cells[0].text) && !TOTAL.test(r.cells[0].text)) && !/[:：]\s*$/.test(r.cells[0].text) && (y.c === cs[cs.length - 1] || (y.c === cs[cs.length - 2] && cs[cs.length - 1].text.trim().length === 1)) ? y : null; }, M = rows.map(dinero), i0 = M.findIndex((m, i) => m && i > hi); if (i0 < 0) return null;
     const fines = rows.map((r, i) => (i > i0 && !(/^\W*(?:disc|desc)/i.test(r.cells[0].text) && L[i].N.some((y) => y.dec && y.v)) && (FIN.test(r.cells[0].text) || TOTAL.test(r.cells[0].text)) ? i : -1)).filter((i) => i >= 0).slice(0, 4); let is = [], tot = null, fin = 0;
     for (fin of fines) {
       const T = rows.slice(fin, fin + 9).flatMap((r, k) => L[fin + k].N.filter((y) => y.dec && y.v > 0).map((y) => ({ r, y })));
@@ -433,8 +438,9 @@
       else for (let j = i - 1, y = r.Y; j > (k ? is[k - 1] : Math.max(hi, i - 4)); j--) { if (!k && y - rows[j].Y > 1.6 * paso) break; const c = libre(j); if (c) { ps.unshift(c); y = rows[j].Y; } else if (!k && (rows[j].cells.length > 2 || /[:：]/.test(rows[j].cells[0].text))) break; else y = rows[j].Y; }
       let t3 = m.v > 0 ? terna(L[i].N.filter((y) => y === m || y !== m)) : null; if (t3 && t3.a !== m && Math.abs(t3.a.v - m.v) > .0051) t3 = null;
       if (!t3 && m.v > 0) for (const j of [i + 1, i - 1]) if (!enItem.has(j) && j > hi && j < fin && rows[j]) { const q = L[j].N.find((y) => y.por), p = L[j].N.find((y) => y.tras); if (q && p && Math.abs(q.v * p.v - m.v) < .0051) { t3 = { q, p }; rows[j].cells.forEach((c) => used.push(c.b)); break; } }
+      if (ps.length > 1) { const q = ps.filter((c) => !UNIDAD.test(c.text.trim())); if (q.length) ps = q; } // 품명 끝에 붙은 세금 기호(SR, ZRL)는 뺀다
       const uno = !t3 && /^(\d{1,3})\s?[xX]\s?\d{6,}/.exec(r.cells[0].text); if (!ps.length && !k && !L[i].propio) ps = r.cells.filter((c) => c !== m.c && LETRAS.test(c.text)); if (!ps.length) sinNombre++; r.cells.forEach((c) => used.push(c.b)); ps.forEach((c) => used.push(c.b));
-      const x = (y) => { const c = y && part(y.c, y.a, y.z); return c ? join([c]) : null; }, qty = t3 ? x(t3.q) : uno ? join([part(r.cells[0], 0, uno[1].length)]) : null, f = [ps.length ? join(ps.map(limpia)) : null, qty, t3 ? x(t3.p) : null, x(m)]; if (f[3] && m.v < 0) f[3].text = f[3].text.replace(/^-+/, "-"); f.full = r; return f;
+      const x = (y) => { const c = y && part(y.c, y.a, y.z); return c ? join([c]) : null; }, qty = t3 ? x(t3.q) : uno ? join([part(r.cells[0], 0, uno[1].length)]) : null, f = [ps.length ? join(ps.map(limpia)) : null, qty, t3 ? x(t3.p) : null, x(m)]; if (f[3] && m.v < 0) f[3].text = "-" + f[3].text.replace(/^-+/, ""); f.full = r; return f;
     });
     if (sinNombre > out.length * .34) return null; if (tot) tot.r.cells.forEach((c) => used.push(c.b));
     const ct = tot && part(tot.y.c, tot.y.a, tot.y.z), usa = [0, 1, 2, 3].filter((j) => out.some((f) => f[j])), cols = arma4(out, rows).filter((_, j) => usa.includes(j)), filas = out.map((f) => { const g = usa.map((j) => f[j]); g.full = f.full; return g; }); return { cols, rows: filas, totals: ct ? [{ i: usa.indexOf(3), v: tot.y.v, cell: join([ct]) }] : [], used, n: out.length, prueba: true };
@@ -510,7 +516,7 @@
       let b = null; for (const x of free) { if (x.text.length < 3) continue; for (const o of col.lex) if (String(o).length >= 3) { const s = sim(tight(x.text), tight(o)); if (s > (k ? .82 : .92) && (!b || s > b.s)) b = { s, x }; } }
       if (b) return join([b.x]);
     }
-    if (k === "party") { const tH = free.map((x) => (/^\p{L}.{4,}\s\([\w-]*\d[\w-]*\)$/u.test(x.text) ? { ...part(x, 0, x.text.lastIndexOf("(")), row: x.row } : x)).filter((x) => x.text.length > 3 && !FIN.test(x.text) && !TOTAL.test(x.text) && /\p{L}{3}/u.test(x.text) && !/[:：]|\d{4}/.test(x.text) && !TITLE.test(norm(x.text)) && !concept(x.text)).sort((a, b) => a.Y - b.Y).slice(0, 5).map((x, i) => ({ ...x, pt: x.h / hh - i * .12 + (EMPRESA.test(x.text) ? .5 : 0) - (DIRECCION.test(x.text) ? 1.5 : 0) })).sort((a, b) => b.pt - a.pt)[0]; if (tH) { const solo = (x) => /^(?:sdn\.?\s*bhd|s\.?a|ltda|enterprise|trading|co|inc)\.?$/i.test(x.text.trim()), fila = tH.row.cells.length > 1 && tH.row.cells.length < 5 && tH.row.cells.every((c) => /^\p{L}[\p{L}\s.,&'-]*$/u.test(c.text) && !concept(c.text)) ? tH.row.cells : [tH], ant = fila.length === 1 && solo(tH) && rows[rows.indexOf(tH.row) - 1], v = join(ant && ant.cells.length === 1 ? [ant.cells[0], tH] : fila); v.guess = true; return v; } }
+    if (k === "party") { const tH = free.map((x) => (/^\p{L}.{4,}\s\([\w-]*\d[\w-]*\)$/u.test(x.text) ? { ...part(x, 0, x.text.lastIndexOf("(")), row: x.row } : x)).filter((x) => x.text.length > 3 && !RESUMEN.test(x.text) && !FIN.test(x.text) && !TOTAL.test(x.text) && /\p{L}{3}/u.test(x.text) && !/[:：]|\d{4}/.test(x.text) && !TITLE.test(norm(x.text)) && !concept(x.text)).sort((a, b) => a.Y - b.Y).slice(0, 5).map((x, i) => ({ ...x, pt: x.h / hh - i * .12 + (EMPRESA.test(x.text) ? .5 : 0) - (DIRECCION.test(x.text) ? 1.5 : 0) })).sort((a, b) => b.pt - a.pt)[0]; if (tH) { const solo = (x) => /^(?:sdn\.?\s*bhd|s\.?a|ltda|enterprise|trading|co|inc)\.?$/i.test(x.text.trim()), fila = tH.row.cells.length > 1 && tH.row.cells.length < 5 && tH.row.cells.every((c) => /^\p{L}[\p{L}\s.,&'-]*$/u.test(c.text) && !concept(c.text)) ? tH.row.cells : [tH], ant = fila.length === 1 && solo(tH) && rows[rows.indexOf(tH.row) - 1], v = join(ant && ant.cells.length === 1 ? [ant.cells[0], tH] : fila); v.guess = true; return v; } }
     return null;
   }
   // "B-" 다음 줄의 "71631"처럼 줄이 바뀐 값을 잇는다
@@ -586,12 +592,12 @@
       const dif = out.rows.map((r, i) => { if (!i) return null; const a = N(out.rows[i - 1], F), b = N(r, F), d = (D && N(r, D)) || 0, k = (K && N(r, K)) || 0; return a === null || b === null || !(d || k) ? null : near(a + k - d, b); });
       if (dif.filter((x) => x === true).length >= (out.rows.length - 1) * .5) dif.forEach((x, i) => { if (x === null) return; const r = out.rows[i], cs = [D, K, F].filter((c) => c && r[c].text); if (x) { out.checked++; cs.forEach((c) => (r[c].ok = true)); out.rows[i - 1][F].ok = true; } else { out.failed++; cs.forEach((c) => r[c].flags && !r[c].flags.includes("math") && r[c].flags.push("math")); } });
     }
-    out.sums = [];
-    for (const t of out.totals) { if (t.c === null) continue; const v = out.rows.map((r) => N(r, t.c)); if (v.some((x) => x === null)) { out.sums.push({ c: t.c, doc: t.v, sum: null, ok: false }); continue; } const s = v.reduce((a, b) => a + b, 0), ok = Math.abs(s - t.v) <= .011 + out.rows.length * .005; out.sums.push({ c: t.c, doc: t.v, sum: +s.toFixed(4), ok }); if (ok) out.rows.forEach((r) => (r[t.c].ok = true)); }
+    out.sums = []; const impreso = (s) => (out.free || []).some((x) => /\d[.,]\d\d(?!\d)/.test(x) && (x.match(/\d[\d.,]*/g) || []).some((y) => Math.abs((readNumber(y, null)?.v ?? NaN) - s) < .0051));
+    for (const t of out.totals) { if (t.c === null) continue; const v = out.rows.map((r) => N(r, t.c)); if (v.some((x) => x === null)) { out.sums.push({ c: t.c, doc: t.v, sum: null, ok: false }); continue; } const s = v.reduce((a, b) => a + b, 0), ok0 = Math.abs(s - t.v) <= .011 + out.rows.length * .005, ok = ok0 || impreso(s); /* 세금이나 할인 전의 소계와 같으면 맞은 것이다 */ out.sums.push({ c: t.c, doc: ok0 ? t.v : ok ? +s.toFixed(2) : t.v, sum: +s.toFixed(4), ok }); if (ok) out.rows.forEach((r) => (r[t.c].ok = true)); }
     // 합계가 적힌 서류인데 금액의 합이 어디에도 없으면, 빠진 줄이 있을 수 있다고 알린다
     const amt = cols.find((c) => concept(c.name) === "amount"); if (amt && !out.sums.length && out.table && (out.free || []).some((x) => TOTAL.test(x) || FIN.test(x))) {
       const v = out.rows.map((r) => N(r, amt.c)).filter((x) => x !== null), s = +v.reduce((a, b) => a + b, 0).toFixed(2), hay = (out.free || []).some((x) => (x.match(/\d[\d.,]*/g) || []).some((y) => Math.abs((readNumber(y, null)?.v ?? NaN) - s) < .051));
-      if (v.length && !hay) out.sums.push({ c: amt.c, doc: null, sum: s, ok: false });
+      if (v.length && !hay && !(out.table.totals || []).some((t) => Math.abs(t.v - s) < .051)) out.sums.push({ c: amt.c, doc: null, sum: s, ok: false });
     }
     // 검산이 맞은 칸은 글자가 흐려도 믿을 수 있다
     for (const r of out.rows) for (const c of cols) { const x = r[c.c]; if (!x.flags) continue; if (x.ok && !x.flags.includes("math")) x.flags = x.flags.filter((f) => f !== "low" && f !== "sep"); if (c.type === "number" && c.max !== undefined && x.num !== undefined && !x.ok) { const n = N(r, c.c); if (n !== null && (n > c.max * 20 || (n > 0 && c.min > 0 && n < c.min / 20))) x.flags.push("unusual"); } }
