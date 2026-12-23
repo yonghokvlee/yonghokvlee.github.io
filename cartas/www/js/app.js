@@ -34,7 +34,7 @@ const NIVEL = ['pelota', 'cafe', 'machete', 'volcan'];
 const I = { x: 'M5 5 L19 19 M19 5 L5 19', a: 'M15 4 L7 12 L15 20', g: 'M4 7 H20 M4 12 H20 M4 17 H20', c: 'M6 11 H18 V20 H6 Z M8.500 11 V8 A3.500 3.500 0 0 1 15.500 8 V11', i: 'M12 15 V4 M8 8 L12 4 L16 8 M5 12 V20 H19 V12' };
 const ico = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 L5.300 15.800 A8.500 8.500 0 1 1 8.500 19 Z" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round"/><path d="M9 8.500 Q9 15 15.500 15.500 L16 13.500 L13.800 12.800 L12.800 13.600 Q11.200 12.800 10.800 11.400 L11.600 10.400 L10.900 8.300 Z" fill="currentColor"/></svg>';
-const carta = (c, cl = '') => `<div class="carta ${cl}"><div class="d" style="background:${color[cartas[c][3]]}">${dibujo(c)}</div><div class="t">${h(nom(c))}</div></div>`;
+const carta = (c, cl = '', pista = '') => `<div class="carta ${cl}"><div class="d" style="background:${color[cartas[c][3]]}">${dibujo(c)}</div><div class="t">${h(nom(c))}</div>${pista ? `<small>${h(pista)}</small>` : ''}</div>`;
 const bt = (a, txt, cl = '', d = '') => `<button class="bt ${cl}" data-a="${a}" ${d}>${txt}</button>`;
 const bwa = (a, txt = X.mandar) => bt(a, WA + h(txt), 'wa');
 const arriba = (st = '', medio = '') => `<div class="barra" style="${st}"><button class="ico" data-a="atras" aria-label="${h(X.atras)}">${ico('a')}</button>${medio}</div>`;
@@ -67,7 +67,7 @@ const P = {
   juego() {
     const J = M.juego(V.f, V.ronda), n = V.r.length;
     if (n >= 5) { const k = V.r.filter((x, i) => x === J[i].o).length; return resBaseJ(k, V.r.map((x, i) => x === J[i].o ? '●' : '○').join(' ')); }
-    const j = J[n], t = C.T[j.id]; return `${arriba('', `<div class="prog"><i style="width:${100 * (n + .5) / 5}%"></i></div>`)}<div class="q"><p style="font-weight:600;font-size:18px">${h(t.q[j.q].q)}</p><h2 style="margin-top:6px">${h(t.q[j.q].o[j.o])}</h2><div class="cua">${j.orden.map(o => `<button class="fic" data-a="jug" data-i="${o}">${carta(M.DE[j.id][o])}</button>`).join('')}</div></div>`;
+    const j = J[n], t = C.T[j.id]; return `${arriba('', `<div class="prog"><i style="width:${100 * (n + .5) / 5}%"></i></div>`)}<div class="q"><p style="font-weight:600;font-size:18px">${h(t.q[j.q].q)}</p><h2 style="margin-top:6px">${h(t.q[j.q].o[j.o])}</h2><p class="pide">${h(X.quien)}</p><div class="cua">${j.orden.map(o => `<button class="fic" data-a="jug" data-i="${o}">${carta(M.DE[j.id][o], '', t.ejes.map((e, k) => X[EJE[e][k ? o & 1 : o >> 1]]).join(' + '))}</button>`).join('')}</div></div>`;
   },
   tabla() {
     const t = C.T[V.id]; return `${arriba('', `<div class="t">${h(t.t)}</div>`)}<div style="padding:0 16px;flex:1;display:flex"><div class="tab">${t.c.map((x, i) => `<button class="cas" data-a="casilla" data-i="${i}" aria-pressed="${V.m.includes(i)}">${h(x)}</button>`).join('')}</div></div>
