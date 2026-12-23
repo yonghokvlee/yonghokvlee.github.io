@@ -45,6 +45,7 @@ small{font-size:15px}
 .gran{background:var(--c);display:flex;flex-direction:column;padding:20px 22px 22px;min-height:min(640px,calc(100dvh - 188px))}
 .gran h2{font-size:clamp(34px,11.4vw,50px);line-height:1.02;max-width:9.5em}
 :lang(ko) .gran h2{font-size:clamp(30px,9.6vw,42px);line-height:1.18}
+.lema{font-size:17px;font-weight:600;line-height:1.35;margin-top:8px}
 .escena{flex:1;min-height:200px;position:relative;cursor:pointer;border-bottom:3px solid var(--k);margin-bottom:18px;margin-top:10px}
 .escena img{position:absolute;right:0;bottom:0;height:100%;width:66%;object-fit:contain;object-position:right bottom}
 .globo{position:absolute;left:0;top:1%;width:43%;background:#fff;border:2.5px solid var(--k);border-radius:var(--mano);padding:11px 12px;font-weight:600;font-size:clamp(15px,4.35vw,18px);line-height:1.25;z-index:1}
@@ -154,3 +155,19 @@ input,select{width:100%;min-height:58px;border:2.5px solid var(--k);border-radiu
 @media(max-height:700px){.asoma{height:120px;flex-basis:120px}.heroe{height:190px}.q h2{font-size:27px}}
 @media(max-height:790px){.cas{min-height:46px;padding-top:3px;padding-bottom:3px;line-height:1.2}.tab{padding:0 22px 8px}.v-tabla .barra{min-height:52px;padding-top:calc(2px + env(safe-area-inset-top));padding-bottom:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Presentación: solo la primera vez. */
+#app.v-intro{background:var(--c);padding:0 22px calc(20px + env(safe-area-inset-bottom))}
+.v-intro .lg:first-child{margin-left:-8px}.v-intro .barra{padding-left:0;padding-right:0;gap:0 4px;flex-wrap:wrap}.v-intro .barra .en{margin-left:auto;min-width:48px;justify-content:flex-end;color:var(--k)}
+.lg{min-height:48px;padding:0 8px;font-weight:600}.lg[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.esc{flex:1;min-height:210px;position:relative;border-bottom:3px solid var(--k);margin:8px 0 22px}
+.esc img{position:absolute;right:0;bottom:0;height:100%;width:74%;object-fit:contain;object-position:right bottom}
+.esc .globo{top:4%}
+.esc.i1{display:flex;flex-direction:column}.fig{flex:1;position:relative;min-height:90px}.fig img{width:100%}
+.muestra{display:grid;gap:8px;margin-bottom:10px}.muestra span{background:#fff;border:2.5px solid var(--k);border-radius:var(--mano);padding:10px 14px;font-weight:600;font-size:16px;line-height:1.25}.muestra span:first-child{background:var(--k);color:#fff}
+.par2{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1.35fr;gap:4px}.par2 img{position:static;width:100%;height:100%;min-height:0;object-position:center bottom}.par2 img:first-child{transform:scaleX(-1)}
+.v-intro h1{font-size:clamp(30px,9.2vw,42px);line-height:1.08}:lang(ko) .v-intro h1,.v-intro:lang(ko) h1{font-size:clamp(27px,8vw,36px);line-height:1.22}
+.ex{font-size:18px;line-height:1.4;margin-top:10px}
+.ptos{display:flex;gap:8px;margin:18px 0}.ptos i{width:9px;height:9px;border-radius:50%;border:2px solid var(--k)}.ptos .va{background:var(--k)}
+.leer h2{font-size:21px;margin-top:22px}.leer p{line-height:1.55;margin-top:6px}
+@media(max-height:660px){.escena{min-height:160px;margin-bottom:14px}.gran{padding-top:16px;padding-bottom:18px}}

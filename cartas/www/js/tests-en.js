@@ -1,8 +1,8 @@
 // The 12 tests. Same format as tests-es.js. Rewritten in English, not translated word for word.
 export default `
 ## tarde
-T How real is your "on my way"? | We know you haven't showered.
-Q The get-together is at 3. It's 3 sharp and you are...
+T Are you really "on your way"? | We know you haven't showered.
+Q You're meeting at 3. It's 3 on the dot and you're...
 - a Looking for a towel
 - b Outside since 2:40, wondering if it's weird to knock
 - c On the couch, saying traffic is terrible
@@ -20,7 +20,7 @@ Q Your trusted excuse:
 Q You finally arrive. First thing you do:
 - a Laugh loudly so nobody sees the wet hair
 - b Set up chairs, because nobody's here
-- d Hand out bread so nobody asks the time
+- d Hand out snacks so nobody asks what time it is
 - e Say hi to everyone and locate the exit
 Q They say "at 10". You hear:
 - a At 10 I leave my house
@@ -37,12 +37,12 @@ Q The best part of any plan:
 - d Everything that happened on the way
 - e When I'm heading home
 - f When it gets cancelled
-R a | Just Leaving Now | I'm two blocks away. | You typed that from the shower. | They give you a time one hour early and nobody has told you. | Your "five minutes" already went to college. | + d | Both late, but they bring bread. | - b | One has been sitting for an hour. The other has been in a towel for an hour.
-R b | Got Here Before The Host | Don't worry, I'll wait. | You've seen the host in pajamas. | You circle the block so you won't be too early. | You've set up more chairs at other people's homes than at your own. | + e | One opens the party and the other closes it, mentally. | - a | "Just leaving now" raises your blood pressure.
-R c | Victim Of Traffic | You have no idea what it's like out here. | You blamed traffic on a Sunday at seven a.m. | You live four blocks away. | You have one photo of stopped cars and you've used it since March. | + f | One invents the excuse, the other wears it first. | - d | They came down the same street and say it was empty.
-R d | Stopped For Bread | Guess who I just ran into. | You left on time. The problem was the road. | You know the store lady's whole life, and she knows yours. | They forgive you because you bring food. You know it and you use it. | + a | Nobody complains about the time with a full mouth. | - e | You're just arriving and they're just leaving.
+R a | Just Leaving Now | I'm two blocks away. | You texted that from the shower. | They tell you an hour earlier than everyone else. Nobody's told you that. | Your "five minutes" has already graduated college. | + d | You're both late, but one of you brought food. | - b | One has been sitting for an hour. The other has been in a towel for an hour.
+R b | Got Here Before The Host | Don't worry, I'll wait. | You've seen the host in pajamas. | You circle the block so you won't be too early. | You've set up more chairs at other people's homes than at your own. | + e | One's the first to arrive, the other's the first to leave. | - a | "Just leaving now" raises your blood pressure.
+R c | Victim Of Traffic | You have no idea what it's like out here. | You blamed traffic on a Sunday at seven a.m. | You live four blocks away. | You have one photo of stopped cars and you've used it since March. | + f | One comes up with the excuse, the other tries it out first. | - d | They came down the same street and say it was empty.
+R d | Stopped For Snacks | Guess who I just ran into. | You left on time. The problem was the road. | You know the store lady's whole life, and she knows yours. | They forgive you because you bring food. You know it and you use it. | + a | Nobody complains about the time with a full mouth. | - e | You're just arriving and they're just leaving.
 R e | I Can Only Stay A Bit | I kinda have to go. | You said hello with your keys in your hand. | Your "other thing" is your bed. | You parked facing the exit. | + b | Gets there early and saves you the chair by the door. | - d | Catches you at the door and tells you everything.
-R f | So, The Thing Is | So, something came up. | You said yes knowing it was a no. | They cancelled first and you felt peace. | They still save you a plate out of habit. | + c | Enough excuses for the whole year. | - b | Has been waiting since two. Still there.
+R f | So, The Thing Is | So, something came up. | You said yes knowing it was a no. | They cancelled first and you felt peace. | They still save you a plate out of habit. | + c | Between you, there are excuses for the whole year. | - b | Has been waiting since two. Still there.
 
 ## familia
 T Who are you in the family group chat? | Yes, the one you muted.
@@ -60,7 +60,7 @@ Q It's Grandma's birthday.
 - a Animated cake, with music and her photo
 - f It's ten dollars each. I already sent the account number
 - b "Happy birthday." Copied from the one above
-- e I work out how old she really is
+- e I do the math on how old she really is
 Q They say there'll be an earthquake tomorrow.
 - c I sent that. I got it from someone who knows
 - d Voice note about the earthquake of '76
@@ -80,8 +80,8 @@ Q You're now the admin. Your first rule:
 - a Everybody says good morning
 - c Share this with ten people
 - e Here we tell everything
-- f No pay, no tamales
-R a | Glitter Flower | Good morning, group. Have a blessed day. | You have three thousand rose pictures on your phone. | You say hi at 5:40 and get hurt when nobody answers. | You once sent a sunrise prayer to the cable guy. | + c | Between them, Grandma's phone is full. | - b | You sent 214 greetings. Got one answer, in March.
+- f No pay, no plate
+R a | Glitter Flower | Good morning, group. Have a blessed day. | You have three thousand rose pictures on your phone. | You say hi at 5:40 and get hurt when nobody answers. | You once sent a sunrise prayer to the cable guy. | + c | Between the two of you, Grandma's phone is full. | - b | You sent 214 greetings. Got one answer, in March.
 R b | Read At 3:12 | ... | Your mom asked you in person if you're in the group. | It's muted until the year 2090. | You found out about a wedding from the cake photo. | + e | One tells everything and the other never objects. | - d | You have 46 unplayed voice notes. All theirs.
 R c | Forwarded Many Times | Sharing this just in case. | You've cured the flu, diabetes and bad luck with lemon. | You trust a chain message more than the doctor. | You sent it without reading it. The end said it was a joke. | + a | Flower, chain, flower. All day long. | - f | Asks for a source on everything.
 R d | Seven-Minute Voice Note | Okay, real quick. | Halfway through you say hi to someone walking by. | The important part is at minute six. | You send another one to correct the first. | + e | They needed seven minutes of material. You delivered. | - b | Played it at double speed. Still didn't finish.
@@ -125,7 +125,7 @@ Q The secret to a good relationship:
 - d A good memory
 - e Taking a break. And another break
 - f Mature people, like me
-R a | Midnight Detective | I just happened to see you were online. | You know the name of their ex's dog. | You scrolled to 2016 without liking a single photo. | What takes the police months takes you a blanket and wifi. | + d | One finds the evidence, the other files it. | - e | Says they don't talk anymore. You have the exact time.
+R a | Midnight Detective | I just happened to see you were online. | You know the name of their ex's dog. | You scrolled to 2016 without liking a single photo. | What takes the police months takes you one blanket and some wifi. | + d | One finds the evidence, the other files it. | - e | Says they don't talk anymore. You have the exact time.
 R b | It's Nothing | No, really. I'm fine. | Your "nothing" has four points and an appendix. | You closed the fridge and a magnet fell off. | You want to be asked again. And again. One more time. | + f | One says nothing, the other says nothing's wrong. | - c | You didn't say what's wrong. Everyone has already read it.
 R c | Status Sniper | It's not about anyone. If the shoe fits... | It was for one person, the only one who didn't see it. | You picked the song just for minute 1:20. | You checked who viewed it 14 times. | + b | One holds it in, one posts it. The whole block finds out. | - a | Already knows who it was for. And what time.
 R d | You Did This In 2019 Too | I don't want to bring up the past, but... | You forgave them, and kept a certified copy. | You win arguments with dates. | You lose your keys, never a "whatever". | + a | With this team, no case goes cold. | - e | They're on round five. You're keeping count.
@@ -135,7 +135,7 @@ R f | I'm Not Toxic | My ex is the toxic one. All four of them. | You took this 
 ## amor
 T Why is your love life like this? | It's not bad luck. We checked.
 Q Someone you like texts: "Hi :)"
-- a A smiley. They want to marry me
+- a A smiley face. They want to marry me
 - b "Hi." So polite, must text everyone that
 - d Three hours deciding between "hi" and "hii"
 - f Cute. I'll answer tomorrow
@@ -147,7 +147,7 @@ Q They ask you out for coffee. Just you two.
 Q Your type is:
 - e "Going through a rough time"
 - c The one I'd recommend to a friend
-- f Someone who goes home at eight
+- f Someone who goes back to their place at eight
 - a Anyone who holds the door for me
 Q A friend asks you for love advice.
 - c One-hour lecture. The professor is single
@@ -186,14 +186,14 @@ Q You walk into a crowded place.
 Q What you do best:
 - a Fit twelve where five fit
 - d Get people off their chairs to dance
-- c Lower the price without offending
+- c Haggle without hurting feelings
 - e Think big thoughts at three a.m.
-Q You're being scolded.
+Q You're getting yelled at.
 - b I say "yes, Sister" and leave through the window
 - f I look them in the eye and push a glass off
 - c I talk back. And I'm right
 - e I look up. There's a moon
-Q What ruins your peace?
+Q What can't you stand?
 - d A party with no music
 - a Someone who stops in the doorway
 - b Being told what time to be back
@@ -213,15 +213,15 @@ Q What's in your bag?
 - b A key that isn't mine
 - d Something that makes noise
 - e A note with an idea I no longer understand
-R a | Chicken Bus Conductor | Room for more, room for more! | You still believe any car can fit three more. | You whistle and traffic stops. | You talk like there's an engine running. | + d | One brings the people, the other gets them dancing. | - f | You took their sunny seat.
+R a | Chicken Bus Conductor | Plenty of room, plenty of room! | You still believe any car can fit three more. | You whistle and traffic stops. | You talk like there's an engine running. | + d | One brings the people, the other gets them dancing. | - f | You took their sunny seat.
 R b | Nun On The Run | I'll be right back. | You were raised well. It shows in how you escape. | You have a saint's face and three alibis ready. | You apologize in advance, just in case. | + a | You need to get out. That bus is leaving now. | - c | Saw you jump the wall, and now the whole market knows.
 R c | Queen Of The Market | For you, half price. | You say "never mind" and walk away slowly so they call you back. | You see someone's shoes and know everything. | Nobody has charged you full price in two lifetimes. | + e | One knows the price, the other knows the worth. | - b | Owes you for a pound of tomatoes since 1743.
 R d | Everyone's Party Musician | One more! One more! | You go to funerals and within an hour there's dancing. | You've closed parties of people you didn't know. | You drum on the table with your fingers. You're doing it now. | + a | Room for the marimba? There's always room. | - e | Wanted silence to look at the stars.
-R e | Night Watch Of The Stars | I saw that coming. | You predicted an eclipse and forgot to take out the trash. | You think at night and regret by day. | You start conversations with "have you ever wondered...?" | + f | Both awake at three a.m. One thinks, the other knocks things over. | - d | Played marimba all through the eclipse.
+R e | Night Watch Of The Stars | I saw that coming. | You predicted an eclipse and forgot to take out the trash. | You do your best thinking at night and your regretting by day. | You start conversations with "have you ever wondered...?" | + f | Both awake at three a.m. One thinks, the other knocks things over. | - d | Played marimba all through the eclipse.
 R f | Corner Store Cat | ... | You slept on the sack of rice and nobody said a word. | You want affection, but two minutes and where you say. | You still push things off tables while making eye contact. | + e | Someone to open the door for you at three a.m. | - a | Shouts. A lot.
 
 ## espantos
-T Would you survive a haunted night? | The power's out. La Llorona, Guatemala's weeping ghost, is outside.
+T Would you survive a haunted night? | The power's out. Someone is crying in the street.
 Q You hear crying outside. What do you do?
 - a Go look. In sandals
 - b Cover up with the blanket. Nothing gets past the blanket
@@ -233,7 +233,7 @@ Q Someone knocks three times.
 - e Three knocks. Not human. Bring the salt
 - b I'm not home. I've never been home
 Q Everyone's in the living room. You...
-- e Light the candle, bring the herbs, make them pray
+- e Light a candle, grab the herbs, make everyone pray
 - f Count who runs slower than me
 - c Make coffee for everyone. Plus one cup
 - d Go live. Four hundred people already
@@ -247,7 +247,7 @@ Q What's in your hand?
 - e My grandma's rosary, the one that works
 - d My phone, at 8%
 - f The car keys
-Q She asks about her children.
+Q She asks if you've seen her children.
 - c I listen for two hours. I give her my number
 - b I snore. Very loudly
 - e "In the name of..." She's already gone
@@ -260,8 +260,8 @@ Q Morning comes. How do they find you?
 R a | I'll Go Check | It's probably a cat. | You're gone before the opening credits. | You go down to the dark basement. There isn't even a basement. | Your last word will be "hello?". | + e | One opens the door, the other fixes them after. | - f | Ran the second you said "I'll go check".
 R b | Pretending To Sleep | Zzz. | You think the blanket is ghost-proof. | You never stick your foot out of bed, not even in summer. | You survive, but you really need the bathroom. | + c | One distracts her with coffee. The other doesn't breathe. | - a | Turned on the light to ask if you'd heard something.
 R c | Come In, Have You Eaten? | So tell me, what happened? | The ghost doesn't cry anymore. She calls you on Thursdays. | You told her that man wasn't worth it. | You can't let anyone leave without coffee, not even the dead. | + b | One sleeps while you take care of the guest. | - e | Threw salt at your guest.
-R d | Live With A Ghost | Leave a little heart. | You asked her to cry again because it came out blurry. | Your video is two seconds long and shows your thumb. | If you didn't film it, you weren't scared. | + a | One goes to look, the other films. Nobody survives, but it looks great. | - b | You put the flash in their face.
-R e | Salt, Herbs And A Scolding | You don't scare me, young lady. | The ghost apologized to you. | You have an ointment for that. | Your grandma taught you things that aren't online. | + a | Always brings something home. You get it out. | - d | Filmed your ritual and added music.
+R d | Live With A Ghost | Drop a heart in the chat. | You asked her to cry again because it came out blurry. | Your video is two seconds long and shows your thumb. | If you didn't film it, you weren't scared. | + a | One goes to look, the other films. Nobody survives, but it looks great. | - b | You put the flash in their face.
+R e | Salt, Herbs And A Scolding | Is that any way to act in front of your elders? | The ghost apologized to you. | You have an ointment for that. | Your grandma taught you things that aren't online. | + a | Always brings something home. You get it out. | - d | Filmed your ritual and added music.
 R f | Love You All, Bye | I'll let you know if I see anything. | You're at the border and still don't know what it was. | You locked the door. They were inside. | You're the only survivor. Nobody invites you anymore. | + d | One lives to tell the story, the other has the video. | - c | Still waiting for you, with your cup poured.
 
 ## boda
@@ -300,13 +300,13 @@ Q It's two in the morning.
 - a I leave with the vase, the cake and two balloons
 - b "What do you mean you're closing?"
 - c In the car, delivering my report
-- f I've set the date for three more weddings
+- f I've already set up three more weddings
 R a | That Vase Is Coming With Me | Is anyone taking this? | You own six centerpieces and zero tables. | You arrived with a clutch and left with luggage. | There's cake in a napkin in your fridge since Saturday. | + e | Both came to see what they could take. | - c | Counted the vases. Three are missing.
 R b | Owner Of The Dance Floor | This one! This one! Turn it up! | You lost a shoe and earned respect. | People you've never met applaud you. | On Monday you walk like a bus hit you. | + d | One brings the moves, the other the tears. | - f | Grabbed your hand, and now you have a fiancée.
 R c | Her Sister's Had Steak | No, no, it was nice. | You gave the soup a score. | "Nice" is an insult when you say it. | You gave one blender and ate for two. | + f | One table, two chairs, all the information. | - a | You saw where the vase went.
 R d | Cries At Strangers' Weddings | They just look so happy. | You didn't know the bride or the groom. | You cried at the video, the waltz and the parking fee. | Your nose is red in every photo. | + b | You cry, they pull you up, and you cry while dancing. | - c | You hugged them. They asked what your outfit cost.
 R e | I'm With Both Of Them | Congratulations to... you two. | You came in because the door was open. | You're in the family portrait. In the middle. | You've been invited to the baptism. | + a | One distracts, the other carries the vase. | - f | Two more questions and you're caught.
-R f | So, When's Your Turn? | You're not getting any younger. | You've ruined more dinners than the rain. | You ask about the wedding, then the baby, then the second baby. | You have a nephew to introduce. It's always the same nephew. | + c | You get the information, they grade it. | - e | Doesn't know whose cousin they are. You do: nobody's.
+R f | So, When's Your Turn? | Tick tock, honey. | You've ruined more dinners than the rain. | You ask about the wedding, then the baby, then the second baby. | You have a nephew to introduce. It's always the same nephew. | + c | You get the information, they grade it. | - e | Doesn't know whose cousin they are. You do: nobody's.
 
 ## pisto
 T Where does your paycheck go? | It came yesterday. Today it's gone.
@@ -356,9 +356,9 @@ R f | Where Did It Go? | I had it yesterday. | You don't open the bank app, for 
 T How big of a pushover are you? | A test for people who are too nice.
 Q You get a bad haircut. Awful.
 - a "I love it!" And I leave a tip
-- d "This side's uneven. I'll wait"
+- d "This side's uneven. Fix it. I'll wait"
 - e "Sorry, my head is a weird shape"
-- f They told me it's the style now
+- f They said it's what everyone's getting now
 Q Someone asks a favor at eleven p.m.
 - a "Of course, no problem!" Big problem
 - b I'm already backing the car out
@@ -387,14 +387,14 @@ Q In your friend group, you're:
 Q Your tombstone says:
 - b "Dropped everyone off first"
 - c "Listened, even when sleepy"
-- d "Has already spoken to the front desk"
+- d "Already asked for the manager"
 - e "Sorry for the inconvenience"
 R a | Sure, No Problem | Happy to help. | You own three insurance plans, two raffle tickets and a water filter contract. | Your mouth says yes while your face says no. | You helped someone move. You didn't know them. | + d | Finally, someone to say no for you. | - f | You both said yes. Now you sell pots.
 R b | The Group's Taxi | It's on my way. | It's not on your way. It has never been on your way. | You get home two hours after everyone else. | "I'll chip in for gas," someone said in 2019. | + c | One drives, the other handles whoever's crying in the back. | - d | You offered a ride and got corrected on the route.
 R c | Therapist, Unpaid | Mm-hm... mm-hm... and what did they say? | You know the secrets of people whose last name you don't know. | Strangers tell you their life story in line at the bank. | When it's your turn: "that's awful, but listen to what happened to ME". | + b | Therapy with a driver. You should charge. | - e | Said sorry for telling you. Then sorry for saying sorry.
-R d | Can I Speak To The Manager? | I don't mean to be rude, but... | You sent back a soup for lack of effort. | You read entire contracts. Out loud. | Your friends hide, then ask you to return something for them. | + a | One suffers in silence, the other asks for the complaints form. | - f | Showed up with an "original" watch. You're crying inside.
+R d | Can I Speak To The Manager? | I don't mean to be rude, but... | You sent back a soup because it "lacked effort". | You read entire contracts. Out loud. | Your friends hide, then ask you to return something for them. | + a | One suffers in silence, the other asks for the complaints form. | - f | Showed up with a "genuine" watch. You're crying inside.
 R e | Sorry, Sorry | Sorry. | You apologized to a chair. | You wrote "sorry to bother you" to someone who owes you money. | They stepped on your foot and you asked if they were hurt. | + a | An hour at the door: "you first". "No, you." | - d | Asked if you were sure. Not anymore.
-R f | They Swore It Was Real | They had an honest face. | You bought an "original" on the street. It said "orijinal". | You have a cousin who's about to multiply your investment. | You believe "your order will be out in five minutes". | + e | One falls for it, the other apologizes for both. | - d | Found your scam in ten seconds.
+R f | They Swore It Was Real | They had an honest face. | You bought "genuine" sunglasses on the street. The label said "genuin". | You have a cousin who's about to multiply your investment. | You believe "your order will be out in five minutes". | + e | One falls for it, the other apologizes for both. | - d | Found your scam in ten seconds.
 
 ## dicen
 T What do they say when you leave? | The second the door closes.
@@ -485,7 +485,7 @@ R e | Did I Leave My Umbrella? | I'll just grab it and go. | You got ready for t
 R f | Who? | Doesn't ring a bell. | You cut your ex out of your cousin's wedding photo. | You changed your route, your café and your shampoo. | You say "that person", and everyone knows the name. | + b | Nothing happened here, and it was great. | - e | Rang the bell again. You turned off the light.
 
 ## senora
-T Which old lady lives inside you? | Your age doesn't matter. Neither does being a man.
+T Which old lady lives inside you? | Any age. Yes, men too.
 Q Someone goes out without a sweater.
 - a "It'll get chilly." It's July
 - b "In my day we didn't have sweaters"
@@ -493,7 +493,7 @@ Q Someone goes out without a sweater.
 - c Take this one. I've kept it since 1998
 Q The blender breaks.
 - d Tape, a knife and silence
-- c I'll keep it. It'll be good for something
+- c I'll keep it. It'll come in handy
 - b "The old ones lasted a lifetime"
 - f We'll see tomorrow. I'm just resting my eyes
 Q Sunday, three in the afternoon.
@@ -520,11 +520,11 @@ Q What you say most:
 - a "Bundle up"
 - b "They don't make people like they used to"
 - d "Leave it, I'll fix it"
-- c "Don't throw that out, it's useful"
+- c "Don't throw that out, it's still good"
 R a | Sweater Lady | Take something, it'll get chilly. | It was 90 degrees. | You're cold, so everyone covers up. | You say "have you eaten?" instead of "I love you". | + f | One falls asleep, the other tucks them in. | - b | "In my day nobody tucked us in." You tucked them in anyway.
 R b | Back In My Day | A dollar used to feed the whole family. | You're 24. | You complain about music now, and only play songs from 2015. | You read a price out loud and touched your chest. | + d | One misses the old days, the other keeps them running with wire. | - e | You told a story. They already knew it, with more detail.
-R c | Bag Of Bags | That's useful. | You have a bag full of bags, and a spare one. | People open an ice cream tub at your house and find beans. | You keep cables for devices that no longer exist. | + d | One saves the part, the other finally uses it. | - f | Fell asleep on the bag of bags.
+R c | Bag Of Bags | That's still good. | You have a bag full of bags, and a spare one. | People open an ice cream tub at your house and find beans. | You keep cables for devices that no longer exist. | + d | One saves the part, the other finally uses it. | - f | Fell asleep on the bag of bags.
 R d | I'll Fix It | Pass me the tape. | You had four screws left over. "They were extra." | You fixed the shower. Now it turns on the living room light. | You've been "almost done" since Saturday. | + c | "Got a little screw like this?" Got forty. | - f | You drilled at three p.m. On a Sunday.
-R e | The Window Lady | I don't meddle, I just saw. | The curtain moved. It was you. | You know what time the neighbor got home, and with what face. | You sweep the sidewalk when there's a fight. | + a | One keeps watch, the other brings coffee. | - d | Blocked your view with a ladder.
+R e | The Window Lady | I don't meddle, I just saw. | The curtain moved. It was you. | You know what time the neighbor got home, and the look on their face. | You sweep the sidewalk when there's a fight. | + a | One keeps watch, the other brings coffee. | - d | Blocked your view with a ladder.
 R f | Just Resting My Eyes | I'm watching it. | They took the remote and you said "I'm WATCHING it!". | You snore and answer at the same time. | Five little minutes. It's dark out. | + a | You woke up with three blankets and a plate of food. | - d | Why the drill? Why today?
 `;

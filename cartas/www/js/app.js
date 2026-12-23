@@ -1,4 +1,5 @@
 import * as M from './motor.js';
+import { privado } from './privado.js';
 import { gente, figura, lista, leer } from './gente.js';
 import { textos } from './ui.js';
 import { aTu, sinGuardas, VOSEO, deAfuera } from './trato.js';
@@ -9,7 +10,7 @@ const $ = document.getElementById('app'), URLBASE = 'https://yonghokvlee.github.
 const h = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // En los títulos, lo que va entre comillas no se parte en dos renglones.
 const tit = s => h(s.replace(/“[^”]{1,14}”\S*/g, x => x.replace(/ /g, '\u00a0').replace('”', '”\u2060')));
-const TINTA = '#17150F', LENGUAS = [['es', 'Español'], ['en', 'English'], ['ko', '한국어']];
+let Pv; const TINTA = '#17150F', LENGUAS = [['es', 'Español'], ['en', 'English'], ['ko', '한국어']];
 let S, X, C, L, hoy; // estado, interfaz, contenido, idioma, fecha
 let V = { v: 'hoy' };
 
@@ -23,7 +24,7 @@ function tratoInicial() { return pais && !VOSEO.includes(pais) && idiomaInicial(
 async function cargar() {
   L = S.idioma; const [t, m] = await Promise.all([import(`./tests-${L}.js`), import(`./mas-${L}.js`)]);
   const comillas = s => s.replace(/"([^"\n]*)"/g, '“$1”'), local = L === 'es' && pais && pais !== 'GT' ? deAfuera : s => s, f = L === 'es' && S.trato === 'tu' ? s => comillas(sinGuardas(aTu(local(s)))) : s => comillas(sinGuardas(local(s)));
-  C = M.leer(f(t.default), { tablas: f(m.tablas), azar: f(m.azar), dias: f(m.dias), pref: f(m.pref) }, L); X = textos(L, f);
+  C = M.leer(f(t.default), { tablas: f(m.tablas), azar: f(m.azar), dias: f(m.dias), pref: f(m.pref) }, L); X = textos(L, f); Pv = privado[L].map(x => x.map(f));
   document.documentElement.lang = L; document.title = X.app;
 }
 const T = (k, o = {}) => (X[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => o[x] ?? '');
@@ -61,6 +62,13 @@ function volver() { if (history.state?.v && history.length > 1 && V.v !== 'hoy' 
 
 // ---- pantallas
 const P = {
+  // Solo la primera vez: qué es, cómo se juega y para qué se manda.
+  intro() {
+    const n = V.n, d = [() => `<p class="globo">${h(X.i1g)}</p>${dib('juego')}`, () => `<div class="muestra">${C.T.tarde.q[0].o.slice(0, 2).map(x => `<span>${h(x)}</span>`).join('')}</div><div class="fig">${dib('tarde0')}</div>`, () => `<div class="par2">${dib('familia3')}${dib('tarde2')}</div>`][n]();
+    return `<header class="barra">${LENGUAS.map(([v, t]) => `<button class="lg" data-a="lengua" data-i="${v}" lang="${v}" ${v === L ? 'aria-current="true"' : ''}>${t}</button>`).join('')}<button class="en" data-a="entrar">${h(X.salta)}</button></header>
+    <div class="esc i${n} entra">${d}</div><h1>${h(X[`i${n + 1}`])}</h1><p class="ex">${h(X[`i${n + 1}s`])}</p><div class="ptos" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i === n ? 'va' : ''}"></i>`).join('')}</div>${n < 2 ? bt('sigIntro', h(X.sigi)) : bt('entrar', h(X.empezar))}`;
+  },
+  privado() { return `${arriba(`<span class="t">${h(X.priv)}</span>`)}<div class="cue leer">${Pv.map(([a, b]) => `<h2>${h(a)}</h2><p>${h(b)}</p>`).join('')}</div>`; },
   hoy() {
     const i = M.preguntaDe(hoy), d = C.dias[i], ya = S.dias[hoy], k = M.racha(S, hoy), ab = orden().slice(0, M.abiertos(S.usos.length));
     const vuelve = M.regresan(S, hoy), pend = ab.filter(x => !S.tests[x] || (C.T[x].diario && S.tests[x].f !== hoy)), hechos = M.ORDEN.filter(x => S.tests[x] && !pend.includes(x) && !vuelve.includes(x)), [uno, ...resto] = pend;
@@ -137,7 +145,7 @@ const lenguas = () => `<div class="lenguas">${LENGUAS.map(([v, t]) => `<button d
 const renglon = (a, i, k, t, s = '') => `<button data-a="${a}" data-i="${i}"><span class="mini">${dib(k, 1)}</span><span class="t">${h(t)}${s ? `<small>${h(s)}</small>` : ''}</span></button>`;
 // Portada: uno de los seis personajes a tamaño grande, diciendo lo que siempre dice. Van pasando mientras uno mira.
 const elenco = t => t.tipo === 'test' ? [[portada(t.id), t.sub], ...t.r.map((r, i) => [t.id + i, r.dice]).filter(([k]) => k !== portada(t.id))] : t.tipo === 'tabla' ? [[portada(t.id), t.sub], ...t.n.map((n, i) => [t.id + i, n.n]).filter(([k]) => k !== portada(t.id))] : [[portada(t.id), t.sub]];
-const grande = t => `<section class="gran" ${pinta(t.id)}><h2>${tit(t.t)}</h2><div class="escena" data-a="hacer" data-i="${t.id}"><p class="globo">${h(sinq(elenco(t)[0][1]))}</p>${dib(elenco(t)[0][0])}</div>${bt('hacer', h(X.ir), '', `data-i="${t.id}"`)}</section>`;
+const grande = t => `<section class="gran" ${pinta(t.id)}><h2>${tit(t.t)}</h2><p class="lema">${h(X['l_' + t.tipo])}</p><div class="escena" data-a="hacer" data-i="${t.id}"><p class="globo">${h(sinq(elenco(t)[0][1]))}</p>${dib(elenco(t)[0][0])}</div>${bt('hacer', h(X.ir), '', `data-i="${t.id}"`)}</section>`;
 // Dos fichas que se tocan nunca llevan el mismo color.
 const fichas = l => { const c = []; return l.map((id, i) => { const no = [c[i - 1], c[i - 2]], v = [color(id), ...COLORES].find(x => !no.includes(x)); c.push(v); return `<button class="ficha" data-a="hacer" data-i="${id}" style="--c:${v}"><span class="t">${tit(C.T[id].t)}</span>${dib(portada(id), 1)}</button>`; }).join(''); };
 function desfile() {
@@ -201,6 +209,9 @@ const A = {
   ronda() { ir({ v: 'juego', f: hoy, ronda: V.ronda + 1, r: [] }, true); },
   jug(i, b) { if (V.oc) return; V.oc = 1; const j = M.juego(V.f, V.ronda)[V.r.length], bien = +i === j.r; document.querySelectorAll('.quien').forEach(x => x.classList.add(+x.dataset.i === j.r ? 'bien' : 'no')); if (!bien) b.classList.add('err');
     setTimeout(() => { delete V.oc; V.r.push(+i); if (V.r.length === 5 && !V.ronda && S.juego[V.f] == null) { S.juego[V.f] = quizde(V.r).filter(Boolean).length; S.jr = V.r; guardar(); } history.replaceState(V, ''); pintar(); scrollTo(0, 0); }, bien ? 700 : 1300); },
+  sigIntro() { ir({ v: 'intro', n: V.n + 1 }); },
+  entrar() { S.visto = 1; guardar(); ir({ v: 'hoy' }, true); },
+  priv() { ir({ v: 'privado' }); },
   prefiere() { ir({ v: 'prefiere', f: hoy, ronda: S.pref?.f === hoy ? S.pref.n : 0, r: [] }); },
   pref(i) { V.r.push(+i); V.ve = 1; history.replaceState(V, ''); pintar(); },
   sigPref() { delete V.ve; if (V.r.length >= M.TANDA) { S.pref = { f: hoy, n: V.ronda + 1 }; guardar(); } history.replaceState(V, ''); pintar(); },
@@ -229,7 +240,7 @@ const A = {
     const o = (l, s) => l.map(([v, t]) => `<option value="${v}" ${v === s ? 'selected' : ''}>${h(t)}</option>`).join('');
     const v = hoja(`<h2>${h(X.idioma)}</h2><div class="tresl">${LENGUAS.map(([v, t]) => `<button data-a="lenguaS" data-i="${v}" lang="${v}" aria-pressed="${v === L}">${t}</button>`).join('')}</div>${L === 'es' ? `<div><label for="tr">${h(X.trato)}</label><select id="tr">${o([['vos', 'Vos'], ['tu', 'Tú']], S.trato)}</select></div>` : ''}
     ${tel.nativo ? `<div><label for="av">${h(X.avisar)}</label><select id="av">${o([['', X.noavisar], ...[7, 12, 19, 21].map(n => [String(n), T('hora', { h: `${n}:00` })])], S.aviso || '')}</select></div>` : ''}
-    <p class="pq">${h(X.risa)} ${h(X.privado)}</p><p class="pq">${h(X.creditos)}</p>${bt('cerrar', h(X.atras))}${enl('borrar', X.borrar)}`);
+    <p class="pq">${h(X.risa)} ${h(X.privado)}</p><p class="pq">${h(X.creditos)}</p>${bt('cerrar', h(X.atras))}<div class="ens">${enl('priv', X.priv)}${enl('borrar', X.borrar)}</div>`);
     v.addEventListener('change', async e => { const x = e.target.value; if (e.target.id === 'av') { S.aviso = x; if (x && !await tel.permiso()) S.aviso = ''; guardar(); tel.recordar(S, C.dias, X); if (!S.aviso) e.target.value = ''; return; } if (e.target.id === 'tr') S.trato = x; guardar(); await cargar(); pintar(); tel.recordar(S, C.dias, X); A.ajustes(); });
   },
   async lenguaS(i) { S.idioma = i; guardar(); await cargar(); pintar(); tel.recordar(S, C.dias, X); A.ajustes(); },
@@ -274,7 +285,7 @@ function abrirEnlace(s) {
 (async () => {
   let g = null; try { g = JSON.parse(localStorage.cartas || 'null'); } catch { } g ||= await tel.leer();
   hoy = M.fecha(); S = g?.v === 2 ? g : { ...M.nuevo(hoy), idioma: idiomaInicial(), trato: tratoInicial() }; hoy = ''; await cargar(); nuevoDia();
-  const s = new URLSearchParams(location.search).get('v'); s ? abrirEnlace(s) : ir({ v: 'hoy' }, true);
-  tel.atras(() => document.querySelector('.velo') ? A.cerrar() : V.v === 'hoy' ? tel.cerrar() : V.v === 'yo' ? A.tab('hoy') : A.atras());
+  const s = new URLSearchParams(location.search).get('v'); s ? abrirEnlace(s) : ir(g ? { v: 'hoy' } : { v: 'intro', n: 0 }, true);
+  tel.atras(() => document.querySelector('.velo') ? A.cerrar() : V.v === 'hoy' || (V.v === 'intro' && !V.n) ? tel.cerrar() : V.v === 'yo' ? A.tab('hoy') : A.atras());
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !tel.nativo) navigator.serviceWorker.register('sw.js').catch(() => { });
 })();

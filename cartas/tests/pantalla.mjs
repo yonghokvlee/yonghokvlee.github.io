@@ -4,7 +4,7 @@
 import fs from 'fs'; import assert from 'node:assert/strict'; import * as M from '../www/js/motor.js'; import { personas as todas } from '../scripts/personas.mjs'; import { U, pagina, cierra } from './_app.mjs';
 const personas = process.env.IDIOMA ? todas.map(p => ({ ...p, ig: process.env.IDIOMA })) : todas, sal = process.env.SALIDA || '/tmp/cartas'; fs.mkdirSync(sal, { recursive: true });
 const fallas = {}, medidas = [], falla = (k, d) => { (fallas[k] ||= new Set()).add(d); };
-async function abrir(p, url = '') { const g = await pagina(p, new Date('2027-01-04T19:00:00-06:00'), e => falla('error', e)); g.letra = /letra muy grande/.test(p.nota) ? 1.5 : /letra grande/.test(p.nota) ? 1.3 : 1; g.p = p; await g.goto(U + url); await g.waitForSelector('#app > *'); await g.evaluate(() => document.fonts.ready); return g; }
+async function abrir(p, url = '', intro = false) { const g = await pagina(p, new Date('2027-01-04T19:00:00-06:00'), e => falla('error', e)); g.letra = /letra muy grande/.test(p.nota) ? 1.5 : /letra grande/.test(p.nota) ? 1.3 : 1; g.p = p; g.quieta = intro; await g.goto(U + url); await g.waitForSelector('#app > *'); await g.evaluate(() => document.fonts.ready); return g; }
 const espera = async g => { await g.clock.runFor(1500); await g.waitForTimeout(15); }, liga = a => '?v=' + M.codificar(a), ultima = async g => decodeURIComponent((await g.evaluate(() => wa)).at(-1));
 async function revisar(g, pant) {
   const r = await g.evaluate(k => {
@@ -21,7 +21,9 @@ async function revisar(g, pant) {
   for (const [k, d] of r.o) falla(k, `${pant} ${g.p.ig} ${g.p.px[0]}${g.letra > 1 ? ' x' + g.letra : ''}: ${d}`); return r;
 }
 async function persona(p, i) {
-  const g = await abrir(p), m = { n: p.n }; let r = await revisar(g, 'inicio'); m.palabrasInicio = r.palabras; m.heroeCabe = r.heroe; m.portadaCabe = r.boton; if (i < 4) await g.screenshot({ path: `${sal}/inicio-${p.px[0]}.png` });
+  const g = await abrir(p, '', true), m = { n: p.n }; let r; m.introCabe = true;
+  for (let k = 0; k < 3; k++) { await g.waitForSelector(`.i${k}`); await revisar(g, 'intro' + k); m.introCabe &&= await g.evaluate(() => document.querySelector('#app > .bt').getBoundingClientRect().bottom <= innerHeight); await g.click('#app > .bt'); }
+  await g.waitForSelector('.gran'); r = await revisar(g, 'inicio'); m.palabrasInicio = r.palabras; m.heroeCabe = r.heroe; m.portadaCabe = r.boton; if (i < 4) await g.screenshot({ path: `${sal}/inicio-${p.px[0]}.png` });
   await g.click('[data-a=dia]'); await revisar(g, 'dia-contestada');
   const ts = M.TESTS[i % 12]; await g.goto(U + liga(['t', M.ORDEN.indexOf(ts)])); await g.waitForSelector('.ops'); let alto = 0; for (let q = 0; q < 7; q++) { r = await revisar(g, 'pregunta ' + ts); alto = Math.max(alto, r.alto); await g.click(`.ops .op:nth-child(${1 + (q + i) % 4})`); await espera(g); } m.preguntaCabe = alto <= 1.001;
   r = await revisar(g, 'resultado ' + ts); m.waResultado = r.wa; m.resultadoCabe = r.heroe; await g.click('[data-a=wres]'); const u = await ultima(g); assert.match(u, /wa\.me\/\?text=.*\n?https:\/\/yonghokvlee/s); assert.ok(!/[{}⟨⟩]|undefined/.test(u), u);
@@ -36,6 +38,7 @@ async function persona(p, i) {
   await otra.click('[data-a=wpar]'); const v2 = new URL((await ultima(otra)).split('\n').at(-1)).search, vuelta = await abrir(p, v2); assert.equal(M.decodificar(new URLSearchParams(v2).get('v')).k, 'p'); await revisar(vuelta, 'pareja-vuelta'); await vuelta.click('[data-a=hacer]'); await vuelta.waitForSelector('.ops');
   // ¿Quién te conoce?
   const con = await abrir(p); await con.click('[data-a=conoce]'); for (let q = 0; q < 5; q++) { await revisar(con, 'conoce-pregunta'); await con.click('.ops .op'); await espera(con); } await revisar(con, 'conoce'); await con.fill('#fi', p.n); await con.click('[data-a=wquiz]'); const am = await abrir(personas[(i + 9) % personas.length], new URL((await ultima(con)).split('\n').at(-1)).search); await revisar(am, 'adivina-0'); await am.click('[data-a=adEmpieza]'); for (let q = 0; q < 5; q++) { await revisar(am, 'adivina'); await am.click(`.ops .op:nth-child(${1 + q % 2})`); await espera(am); } await revisar(am, 'adivina-res'); assert.match(await am.textContent('h1'), /3/);
+  await g.goto(U); await g.click('[data-a=ajustes]'); await g.click('[data-a=priv]'); await g.waitForSelector('.leer'); await revisar(g, 'privacidad');
   for (const x of [g, otra, vuelta, con, am]) await x.context().close(); medidas.push(m);
 }
 const cola = personas.map((p, k) => [p, k]); await Promise.all([0, 1, 2, 3, 4].map(async () => { while (cola.length) { const [p, k] = cola.shift(); try { await persona(p, k); } catch (e) { falla('error', p.n + ': ' + e.message.split('\n')[0]); } } }));

@@ -7,7 +7,7 @@ export const cont = {}; for (const l of ['es', 'en', 'ko']) cont[l] = M.leer((aw
 export async function pagina(p, t, mal) {
   const c = await b.newContext({ viewport: { width: p.px[0], height: p.px[1] }, locale: p.ig, timezoneId: 'America/Guatemala', reducedMotion: 'reduce' }), g = await c.newPage(); c.setDefaultTimeout(5000);
   g.on('pageerror', e => mal(p.n + ': ' + e.message)); g.on('console', m => m.type() === 'error' && mal(p.n + ': ' + m.text())); await g.clock.install({ time: t });
-  await g.addInitScript(() => { window.wa = []; window.open = u => { wa.push(u); return null; }; HTMLAnchorElement.prototype.click = function () { window.lam = this.href.length; }; }); return g;
+  await g.addInitScript(() => { window.wa = []; window.open = u => { wa.push(u); return null; }; HTMLAnchorElement.prototype.click = function () { window.lam = this.href.length; }; }); const ir = g.goto.bind(g); g.goto = async (u, o) => { const r = await ir(u, o); await g.waitForSelector('#app > *'); if (!g.quieta && await g.locator('.v-intro').count()) await g.click('.barra [data-a=entrar]'); return r; }; return g;
 }
 export const gum = r => -Math.log(-Math.log(r() * .998 + .001));
 // A cada quien le jala un personaje por test: es el mismo siempre, y escoge casi siempre lo que ese personaje haría.

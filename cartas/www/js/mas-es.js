@@ -33,7 +33,7 @@ T ¿Quién manda, vos o el teléfono? | Marcá sin hacer trampa.
 - Me sé el wifi de casas ajenas
 - Lo cerré y lo volví a abrir en el acto
 - Estoy en la cama ahora mismo
-N Vive en el mundo real | Existís fuera de la pantalla. Contanos cómo es.
+N Vive en el mundo real | Vivís fuera de la pantalla. Contanos cómo es.
 N Relación sana | Se quieren, pero cada quien tiene su espacio.
 N Relación intensa | Si se apaga, sentís frío.
 N El teléfono te tiene a vos | Él ya sabe qué vas a marcar en la próxima tabla.
@@ -59,7 +59,7 @@ N Sos ella | Llamala y contale. Va a decir que ya sabía.
 
 ## codo
 T ¿Qué tan codo sos? | Ahorrar es una virtud. Esto es otra cosa.
-- Le echo agua al bote del champú
+- Le echo agua al bote del shampoo
 - Corto el tubo de pasta de dientes
 - Guardo las salsitas de la comida rápida
 - Llevo comida escondida al cine
@@ -77,7 +77,7 @@ N Codo con experiencia | Tu cartera hace ruido de puerta vieja al abrirse.
 N Codo de oro | Marcaste todas porque la tabla era gratis.
 
 ## chisme
-T ¿Qué tan chismoso es tu corazón? | Aquí no se juzga. Se marca.
+T ¿Qué tan chismoso sos? | Aquí no se juzga. Se marca.
 - Bajé el volumen para oír a los vecinos
 - Dije "yo no soy de contar, pero..."
 - Pregunté "¿y ella qué dijo?"
@@ -140,7 +140,7 @@ L Probabilidad de que te crean | 3%, pero con cariño | 97% si ponés cara trist
 // pregunta | opción | opción | lo que te decimos si elegís la primera | si elegís la segunda
 export const dias = `
 Tu ex te escribe "hola". | Contesto | Ni loco | Dijiste "solo por educación". Tu mamá ya está suspirando. | Lo leíste nueve veces, pero ni loco.
-Queda un pedazo de pastel. | Lo ofrezco | ¿Cuál pastel? | Lo ofreciste viendo el pastel, no a la persona. | Tenés betún en la nariz.
+Queda un pedazo de pastel. | Lo ofrezco | ¿Cuál pastel? | Lo ofreciste viendo el pastel, no a la persona. | Tenés turrón en la nariz.
 Se fue la luz. | Salgo a ver si es solo mi casa | Me duermo | Si se fue en toda la cuadra, qué alivio, ¿verdad? | Eran las cuatro de la tarde.
 "Tenemos que hablar." | Llamo ya | Cambio de país | Era para ver qué llevaban a la fiesta. | Tu maleta ya estaba hecha. Curioso.
 Alguien canta mal, pero con todo. | Le hago segunda | Le bajo a la música | Ahora son dos. El perro se salió. | Se quedó cantando solo, y más fuerte.
@@ -156,7 +156,7 @@ Te invitan a algo que no querés. | "No, gracias" | "Ahí te aviso" | ¿Se puede
 ¿El limón va en todo? | Sí | No | También en la sopa, en la fruta y en la gripe. | Te vamos a pedir el pasaporte.
 Tu amigo sale con su ex otra vez. | Se lo digo | Compro el helado | Se enojó. Vuelve en tres semanas. | Ya sabés cómo termina la serie.
 Un audio de seis minutos. | Lo oigo todo | "Estoy en reunión, ¿me escribís?" | Lo importante eran cuatro segundos. | Eran las diez de la noche. Qué reunión.
-Hay una cucaracha. Vuela. | La enfrento | Le dejo la casa | Le tiraste una chancla y le diste a la lámpara. | Pagás la renta vos, pero bueno, es su casa.
+Hay una cucaracha. Vuela. | La enfrento | Le dejo la casa | Le tiraste la chancleta y le diste a la lámpara. | Pagás la renta vos, pero bueno, es su casa.
 Te sirven la comida fría. | Lo digo | Está riquísimo | Volvió hirviendo. Te quemaste, pero con la razón. | Dijiste "riquísimo" sin poder masticar.
 El karaoke. | ¡Dame el micrófono! | Yo aplaudo | Nadie te lo quitó porque nadie se atrevió. | Aplaudiste antes de que terminara. Fue por piedad.
 Se te cayó el teléfono boca abajo. | Lo levanto rápido | Rezo primero | Se rayó un poquito. Vos también. | No le pasó nada. Le debés una vela a alguien.
@@ -168,7 +168,7 @@ El doctor pregunta si hacés ejercicio. | "Sí" | La verdad | Subiste las gradas
 Viernes en la noche y sin planes. | Escribo a todos | ¡Por fin! | Contestaron el sábado. | Pijama a las seis. Quién como vos.
 Te agregan a un grupo nuevo. | Saludo | Lo silencio | Nadie contestó. Ahora sos el que saludó. | Hasta el año 2090. Te vas a perder una boda.
 Tu amigo dice "llego en cinco". | Le creo | Me siento | Todavía le creés. Después de todo. | Te conocés la vida del mesero.
-Adivinan tu edad. Te ponen diez más. | Me río | Me voy | Reíste con la boca. | Y compraste tres cremas en el camino.
+Adivinan tu edad. Te ponen diez más. | Me río | Me voy | Te reíste, pero solo con la boca. | Y compraste tres cremas en el camino.
 ¿Tamal con pan? | Con pan | Con tortilla | Masa con masa. Así se construyó un país. | Masa con masa con masa. Sos leyenda.
 Te gusta alguien. | Se lo digo | Lo miro desde 2024 | Te dijo "ay, gracias". Pero lo dijiste. | Ya se casó. Fuiste a la boda.
 El vecino pone música a todo volumen. | Toco la puerta | Bailo de mi lado | Te invitó. Ahora son dos los vecinos ruidosos. | El de abajo te está tocando la puerta a vos.
@@ -189,12 +189,12 @@ Tenés un grano el día de la foto. | Me lo dejo | Lo ataco | Le tomaron foto a 
 Te dicen un secreto. | De aquí no sale | "No le digás a nadie que te dije" | Pero te están temblando los labios. | Lo sabe el del pan.
 Fila del súper: dos cajas. | La izquierda | La derecha | Una señora sacó monedas. Muchas. | Hubo que llamar al supervisor. Siempre es donde vas vos.
 Te toca cuidar una planta. | Le hablo | La riego si me acuerdo | Le contaste todo. Se secó por estrés. | Era de plástico. Igual se murió.
-Hace frío. | Ya saqué todo | Yo no tengo frío | Hacían 19 grados y parecías expedición. | Dijiste, morado, con los dientes sonando.
+Hace frío. | Ya saqué todo | Yo no tengo frío | Estábamos a 19 grados y parecías expedición. | Dijiste, morado, con los dientes sonando.
 Te toca hablar en público. | Improviso | Llevo papelito | "Buenas tardes." Eran las nueve de la mañana. | Leíste también "pausa para risas".
 Te regalan algo que ya tenés. | "¡Justo lo que quería!" | Lo cambio | Ganaste un premio de actuación y otra taza. | Te vieron en la tienda. Con la bolsa.
 Alguien está llorando en el baño. | Le hablo | Le paso papel por abajo | Entraste por un minuto. Ya son mejores amigas. | Un gesto hermoso, y en silencio. Sos poesía.
 Una telaraña en la esquina del cuarto. | La limpio | Ya somos dos en la renta | Ahora no sabés dónde está la dueña. | Se llama Marta. Paga con moscas.
-Discutís y a la hora se te ocurre la respuesta perfecta. | Se la mando | La digo en la ducha | "¿De qué me hablás?" Ya lo había olvidado. | Le ganaste al champú.
+Discutís y a la hora se te ocurre la respuesta perfecta. | Se la mando | La digo en la ducha | "¿De qué me hablás?" Ya lo había olvidado. | Le ganaste al shampoo.
 ¿Pedís ayuda para encontrar una calle? | Sí | Yo sé por dónde es | "Donde estaba la tienda azul." Ya no hay tienda azul. | Ya van a cumplir una hora de saber por dónde es.
 Se cayó la comida al piso. | Cinco segundos | Al perro | Fueron nueve. El arroz contó. | El perro la olió y te miró con lástima.
 Tu canción suena en el súper. | Canto | Muevo un pie | Con el pepino de micrófono. Hay testigos. | Un pie, un hombro, y ya estabas en el pasillo cuatro.
@@ -225,16 +225,16 @@ Viajar con alguien que planea todo | Viajar con alguien que no planea nada | A l
 Que tu perro hable | Que tu abuela tenga redes sociales | Lo primero que dijo fue: "¿otra vez eso?" | Comentó tu foto. Con tu apodo de bebé.
 Perder la billetera | Perder el teléfono | Tenía cuatro quetzales y ocho tarjetas de puntos. | Encontraste a tu familia. Son buena gente.
 Tener siempre hambre | Tener siempre sueño | Ya comiste. Hace diez minutos. | Leíste esto dos veces. Tres.
-Besar a alguien con ajo | Que te besen después del ajo tuyo | Eso es amor. O sinusitis. | No volvió a escribir. Fue el ajo.
+Besar a alguien con ajo | Que te besen y el del ajo seas vos | Eso es amor. O sinusitis. | No volvió a escribir. Fue el ajo.
 Que te canten en el restaurante | Que se les olvide tu cumpleaños | Trajeron sombrero. Hay foto. | No dijiste nada. Se te notó hasta marzo.
-Ser el que cocina | Ser el que lava | Usaste once ollas para dos huevos. | "Lo dejo remojando", dijiste el martes.
+Ser el que cocina | Ser el que lava los trastes | Usaste once ollas para dos huevos. | "Lo dejo remojando", dijiste el martes.
 Un millón, pero nadie te cree | Diez mil, pero todos te admiran | "Prestame, millonario", dicen riéndose. En serio. | Te piden discurso. Y prestado.
 Que te toque el asiento roto | Que te toque el que ronca | Viajaste en diagonal cuatro horas. | Se durmió en tu hombro. Ya son familia.
 Ver el futuro, solo los lunes | Volver al pasado, solo diez minutos | Viste el martes. No valía la pena. | Dijiste la misma tontería, pero más despacio.
 Que te digan "tenemos que hablar" | Que te digan "ok." | Era para pedirte el cargador. Envejeciste ocho años. | Con punto. Hacé maletas.
-Que tu estómago suene en una reunión | Que se te salga un chiste malo | Todos vieron al de la par. Dejalo así. | Se rio uno. Era eco.
-Que se vaya la luz con serie nueva | Que se vaya el agua con champú | Hablaste con tu familia. Han crecido. | Saliste a la tienda así. Por agua pura.
-Que tu mamá escoja tu ropa | Que tu mamá escoja tu pareja | Suéter. Hacen 30 grados. Suéter. | Es el hijo de su amiga. Ya les dijo que sí.
+Que tu estómago suene en una reunión | Que se te salga un chiste malo | Todos voltearon a ver al de la par. Dejalo así. | Se rio uno. Era eco.
+Que se vaya la luz a media serie | Que se vaya el agua a media ducha | Hablaste con tu familia. Han crecido. | Saliste a la tienda así. Por agua pura.
+Que tu mamá escoja tu ropa | Que tu mamá escoja tu pareja | Suéter. Estamos a 30 grados. Suéter. | Es el hijo de su amiga. Ya les dijo que sí.
 Pelear por mensaje | Pelear en persona | Escribiste cuatro párrafos. Contestó un pulgar. | Se te quebró la voz en "y otra cosa".
 Un vecino con karaoke | Un vecino con taladro | Ya sabés cuándo entrar en el coro. | Lleva tres años colgando el mismo cuadro.
 Que todos sepan cuánto ganás | Que todos sepan qué buscás en internet | Ahora pagás vos. O te invitan por lástima. | "¿Los patos tienen rodillas?" Tres veces.
@@ -249,17 +249,17 @@ Que te sirvan de más | Que te sirvan de menos | "¿No te gustó?" Te sirvieron 
 Correr detrás del bus | Esperar el siguiente | Lo alcanzaste. No era el tuyo. | Pasó en 50 minutos. Lleno.
 Usar el mismo pantalón un mes | Usar los mismos calzones dos días | Ya se para solo. | Los volteaste. Lo sabemos.
 Que te lean la mente | Que se te vea todo en la cara | Solo hay comida. Salieron decepcionados. | O sea, como hoy.
-Ser el alma de la fiesta | Ser el que se va temprano | Hoy te dolió hasta el pelo. | Te despediste de nadie y dormiste ocho horas.
+Ser el alma de la fiesta | Ser el que se va temprano | Hoy te dolió hasta el pelo. | No te despediste de nadie y dormiste ocho horas.
 Que te regalen un gallo | Que te regalen una rifa por vender | Canta a las 3:40. Se llama Sergio. | Compraste los cien números vos. No ganaste.
 Enamorarte del doctor | Que el doctor busque tu caso en internet | Ya no te duele nada, pero tenés otra cita. | Dijo "ajá" y tomó una foto.
 Que tu grito sea de telenovela | Que tu enojo sea de caricatura | Se desmayó una tía. Por costumbre. | Echaste humo. Te pidieron que lo repitieras.
-Un roommate que no lava | Un roommate que te corrige | El plato del 3 de mayo ya tiene nombre. | "Se dice compañero de cuarto."
+Un roommate que no lava los trastes | Un roommate que te corrige | El plato del 3 de mayo ya tiene nombre. | "Se dice compañero de cuarto."
 Que te cobren de más | Devolver lo que te dieron de más | No dijiste nada. Lo contaste en siete cenas. | Volviste a la tienda. Tu mamá lloró de orgullo.
 Un tatuaje con error de ortografía | Un tatuaje con el nombre de tu ex | "Familía es todo." Te lo creen. | Ahora buscás a alguien que se llame igual.
 Llorar en el bus | Reírte solo en el bus | Una señora te dio un mango. Ya pasó todo. | Te hicieron espacio. Mucho.
 Un secreto que no podés contar | Un chisme sin el final | Ya se lo contaste al perro. Y a Marta. | No dormiste. Le escribiste a su prima.
 Nunca encontrar parqueo | Parquear siempre con público | Seguís dando vueltas. Ya es de noche. | Un señor te hizo señas. Fue peor.
-Que tu pareja cocine feo | Que tu pareja maneje feo | "Está rico", dijiste. Ahora lo hace los martes. | Rezás en los semáforos. En verde también.
-Que tus amigos digan la verdad | Que tus amigos digan "te ves bien" | Era el corte. Todos lo pensaban. | No te veías bien. Hay foto.
+Que tu pareja cocine horrible | Que tu pareja maneje horrible | "Está rico", dijiste. Ahora lo hace los martes. | Rezás en los semáforos. En verde también.
+Que tus amigos digan la verdad | Que tus amigos digan "te ves bien" | Era el corte de pelo. Todos lo pensaban. | No te veías bien. Hay foto.
 Vivir sin espejos | Vivir con uno que opina | Tenías algo en el diente. Desde el lunes. | "¿Así vas a salir?" Es tu mamá, pero en vidrio.
 `;

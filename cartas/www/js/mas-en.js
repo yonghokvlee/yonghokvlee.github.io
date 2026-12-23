@@ -1,10 +1,10 @@
 // Tablas (se marcan casillas), azar (por nombre) y las 60 preguntas del día.
 export const tablas = `
 ## chapin
-T How Guatemalan are you? | Mark everything you've done.
+T How Guatemalan are you? | Tap everything you've done.
 - Said "ahorita" and took an hour
 - Bought bread at five in the afternoon
-- Put lime on something that had no lime
+- Put lime on something that didn't need lime
 - Started bad news with "fíjate que"
 - Flew a kite in November
 - Ate a tamal on a Saturday
@@ -16,74 +16,74 @@ T How Guatemalan are you? | Mark everything you've done.
 - Said "almost there" before showering
 N Tourist with a hat | You still ask what's in the tamal. Stay, you'll like it.
 N Getting the hang of it | You say "ahorita" and it almost sounds natural.
-N From here, and proud | You own the bag of bags and use it with honour.
+N From here, and proud | You own the bag of bags and you use it with honor.
 N National heritage | They should put you on a banknote.
 
 ## telefono
-T Who's in charge, you or your phone? | No cheating.
+T Who's the boss, you or your phone? | No cheating.
 - I check it before getting up
 - I take it to the bathroom
-- I open the fridge and the phone for nothing
+- I open the fridge and my phone for no reason
 - I felt it buzz and it didn't
 - I looked for my phone with my phone in hand
 - I've dropped it on my face
 - I text someone in the same house
 - I said "five minutes" and lost an hour
-- I picked a table for the socket
+- I picked a table because of the outlet
 - I know other people's Wi-Fi by heart
-- I closed it and opened it again at once
+- I closed it and opened it right back up
 - I'm in bed right now
-N Lives in the real world | You exist off screen. Tell us what it's like.
+N Lives in the real world | You live off screen. What's it like out there?
 N Healthy relationship | You love each other, with some space.
 N Intense relationship | When it dies, you feel cold.
-N The phone owns you | It already knows what you'll tick next.
+N The phone owns you | It already knows what you'll tap next.
 
 ## mama
-T Have you become your mum yet? | It happens slowly. Then all at once.
+T Have you turned into your mom yet? | It happens slowly. Then all at once.
 - Said "because I said so"
 - Turned off lights saying "is electricity free?"
-- Got angry about the good towel
-- Said "if I go and I find it..."
+- Got mad because someone used the good towel
+- Said "if I go in there and find it..."
 - Called someone by three wrong names
 - Folded bags into little triangles
-- Said "wear a sweater, I'm cold"
+- Said "put on a sweater, I'm cold"
 - Asked "who are you going with?"
-- Said "there's food at home"
+- Said "we have food at home"
 - Put a cloth on top of a cloth
 - Counted to three
 - She read this and said "so what?"
 N Still the kid | You left the wet towel on the bed, didn't you?
 N First symptoms | Yesterday you turned off someone else's light. It's normal.
-N Nearly there | You heard yourself say "in this house" and got scared.
+N Almost there | You heard yourself say "in this house" and got scared.
 N You're her | Call and tell her. She'll say she knew.
 
 ## codo
-T How stingy are you? | Saving is a virtue. This is something else.
+T How cheap are you? | Saving is a virtue. This is something else.
 - I add water to the shampoo
-- I cut the toothpaste tube open
+- I cut the toothpaste tube open to get the last bit
 - I keep fast-food sauces
-- I sneak food into the cinema
+- I sneak snacks into the movies
 - "How about we go to your place?"
 - I split the bill to the last cent
 - I re-gifted a gift
 - I walk twenty blocks to avoid parking fees
 - I use the same bag until it breaks
-- I go to the shop for the free samples
+- I go to the store for the free samples
 - My clothes are older than my cousins
 - I took containers to a wedding
 N Open hand | Money sees you and waves goodbye.
 N Saving with style | You look after your money and nobody suffers.
-N Experienced penny pincher | Your wallet creaks when it opens.
-N Golden miser | You ticked them all because the board was free.
+N Professional penny pincher | Your wallet creaks when it opens.
+N Olympic cheapskate | You tapped them all because it was free.
 
 ## chisme
-T How gossipy is your heart? | No judging here. Just marking.
-- I lowered the volume to hear the neighbours
-- I said "I'm not one to tell, but..."
+T How much of a gossip are you? | No judging. Just tapping.
+- I turned down the TV to hear the neighbors
+- I said "I'm not one to gossip, but..."
 - I asked "and what did she say?"
 - I know the lives of people I don't know
 - I changed seats to hear better
-- I said "leave me out of it" and got in
+- I said "leave me out of it" and got right in it
 - I sent a screenshot to the wrong person
 - I have a group just to discuss another group
 - I pretended to sleep to listen
@@ -91,21 +91,21 @@ T How gossipy is your heart? | No judging here. Just marking.
 - I said the name
 - I already know who to send this to
 N Clueless | You hear about weddings after the divorce.
-N Decent ears | You listen if it passes by, but don't chase it.
-N Neighbourhood reporter | You have sources, dates and versions.
+N Healthy curiosity | If it reaches you, you listen. You don't chase it.
+N Neighborhood reporter | You have sources, dates and versions.
 N News agency | When something happens, they call you to confirm.
 
 ## pila
-T How much social battery is left? | Mark what you did this year.
+T How's your social battery? | Tap what you've done this year.
 - I hid in the bathroom at a party
 - I prayed for a plan to be cancelled
 - It was cancelled and I danced
 - I rehearsed a phone call
 - I left without saying goodbye
-- I said "leaving now" in pyjamas
+- I said "leaving now" in my pajamas
 - I crossed the street to avoid a hello
-- I needed a day off from a day off
-- I said "we must meet up!" with no date
+- I needed a day off after my day off
+- I said "we should totally hang out!" and left it there
 - I befriended the host's dog
 - I checked the time ten minutes in
 - I love my people, from afar
@@ -116,9 +116,9 @@ N One percent | Nobody touch you until Tuesday.
 `;
 export const azar = `
 ## duelo
-T Which of you two? | Type two names and let luck decide.
+T Which one of you? | Type two names and let luck decide.
 D
-W | eats what the other was saving | cries first at the cinema | arrives late with an excuse | sends ten-minute voice notes | gets lost with the map open | pays and never collects | tells the secret by accident | falls asleep mid-conversation | adopts the street dog | wins the argument | loses the keys | asks for "just a little" | dances first | holds a grudge until Thursday | gets the window seat | texts "on my way" from bed | saves the day | breaks something and hides it
+W | eats what the other was saving | cries first at the movies | arrives late with an excuse | sends ten-minute voice notes | gets lost with the map open | pays and never asks for it back | tells the secret by accident | falls asleep mid-conversation | brings home the stray dog | wins the argument | loses the keys | asks for "just a little" | dances first | holds a grudge until Thursday | gets the window seat | texts "on my way" from bed | saves the day | breaks something and hides it
 
 ## cabeza
 T What's inside your head? | Type your name and we'll open it carefully.
@@ -126,16 +126,16 @@ B | What's for lunch? | A song from 2009 | That thing I said ten years ago | Sle
 
 ## novela
 T If your life were a soap opera | Type your name. You can already hear the music.
-L It's called | Heart with a Surcharge | The Tortilla of Destiny | Nobody Told Me | Two-Way Love | The Inheritance Was a Cat | Two Coffees and a Lie | Yesterday I Said Tomorrow | The Other Sister-in-Law | Tears with Lime | What the Blender Knew
-L The big secret | your twin runs the pharmacy | grandma always knew | the ring was in the soup | nobody read the whole message | the villain only wanted a hug | the letter was for the neighbour | the dog owns the house | they're all cousins | the wedding was a rehearsal | the will is on a napkin
+L It's called | Heart with a Surcharge | The Tortilla of Destiny | Nobody Told Me | Love On A One-Way Street | The Inheritance Was a Cat | Two Coffees and a Lie | Yesterday I Said Tomorrow | The Other Sister-in-Law | Tears with Lime | What the Blender Knew
+L The big secret | your twin runs the pharmacy | grandma always knew | the ring was in the soup | nobody read the whole message | the villain only wanted a hug | the letter was for the neighbor | the dog owns the house | they're all cousins | the wedding was a rehearsal | the will is on a napkin
 L Final episode | everyone dances, even the villain | the power goes out before the kiss | you board a bus and don't look back | you open a bakery | you forgive, but take notes | the cat wins | it rains and nobody has an umbrella | they order a second season | everyone eats tamales in silence | it turns out it was Monday
 
 ## excusa
 T Today's perfect excuse | It changes every day. Use at your own risk.
 H
-L I couldn't come because | my cat sat on me | the shortcut turned out to be a river | my aunt started a story | my shoes didn't match the day | the pot needed me | a stranger said hello | my horoscope said no | I was watching the rain | the lift and I had differences | I dreamed I had already gone
+L I couldn't come because | my cat sat on me | the shortcut turned out to be a river | my aunt started a story | my shoes didn't match the day | my soup needed me | a stranger said hello | my horoscope said no | I was watching the rain | the elevator and I had a falling out | I dreamed I had already gone
 L To make up for it | I'm bringing bread | I'll tell you all the gossip | next time I'll arrive yesterday | I'll pay, if it isn't much | I promise not to sing | I'll lend you my blanket | I'll dance for you | I'll cry a little | I'll send my cousin | I'll say you look great
-L Chance they'll believe you | 3%, but with love | 97% if you look sad | 50%, depends on the bread | zero, and they forgive you anyway | 100% if you whisper it | 12% and falling | the same as rain | high, if you don't laugh | ask your mum | just tell the truth
+L Chance they'll believe you | 3%, but with love | 97% if you look sad | 50%, depends on the bread | zero, and they forgive you anyway | 100% if you whisper it | 12% and falling | the same as rain | high, if you don't laugh | depends on your mom | just tell the truth
 `;
 // pregunta | opción | opción | lo que te decimos si elegís la primera | si elegís la segunda
 export const dias = `
@@ -147,13 +147,13 @@ Someone sings badly, but with heart. | I join in | I turn it down | Now there ar
 You find a bill in old pants. | I save it | Fancy dinner tonight | You saved it in other pants. See you in December. | It was five bucks. Half a fancy dinner.
 Doorbell. You're not expecting anyone. | I open | I stop breathing | They asked if you had a moment. You did. | You turned off the TV. They saw you through the window.
 You got a terrible haircut. | I say so | "I love it!" | They fixed it. Now it's shorter, and still terrible. | You left a tip and cried in the car.
-What's worse? | A day with no wifi | A day with no tortillas | You lasted eleven minutes. You talked to your family. They seem nice. | Exactly. Wifi doesn't go with beans.
+What's worse? | A day with no wifi | A day with no coffee | You lasted eleven minutes. You talked to your family. They seem nice. | Correct. You can't pour wifi in a mug.
 Your mom calls you by your full name. | I go | What did I do? | Brave. Rest in peace. | Everything. You did all of it.
 You and a stranger dodge to the same side. | We keep dancing | I freeze | Three more steps and you're dating. | They froze too. You're both still there.
 Sunday morning. | I get up early | There's a morning? | Why? Who's chasing you? | You had lunch for breakfast. Respect.
 You texted the wrong person. | I delete it | I move away | "This message was deleted." Now they want to know more. | Your new name is Steve. Good luck.
 You're invited to something you don't want to go to. | "No, thanks" | "I'll let you know" | You can just say no? Since when? | Everyone knows what that means. They didn't save you a chair.
-Does lime go on everything? | Yes | No | Soup, fruit, the flu. | You won't last a day in Guatemala.
+Does hot sauce go on everything? | Yes | No | Eggs, pizza, a broken heart. | Someone has never been to my grandma's house.
 Your friend is back with that ex. | I say something | I buy the ice cream | They got mad. They'll be back in three weeks. | You know how this show ends.
 A six-minute voice note. | I hear it all | "In a meeting, can you text?" | The important part was four seconds. | It was ten at night. Some meeting.
 There's a cockroach. It flies. | I fight | It's their house now | You threw a slipper and hit the lamp. | You pay the rent, but fine.
@@ -207,7 +207,7 @@ Always be an hour late | Always be an hour early | So, no changes. | You'll end 
 Dance badly in public | Sing badly in public | There's video. There's always video. | The neighbor's dog joined in.
 A month without internet | A month without coffee | You lasted three hours and talked to a plant. | Two people got fired. One was you.
 A father-in-law who never talks | A father-in-law who never stops | Six years of silent soccer. He loves you. | He's up to 1986. He just started.
-Only tortillas for a year | No tortillas for a year | So, breakfast, lunch and dinner. Normal. | They came for your passport.
+Only pizza for a year | No pizza for a year | So, breakfast, lunch and dinner. No change. | Day four. You're smelling an empty box.
 Laugh like a goat | Cry like a siren | A farm hired you. It's going well. | Traffic moves aside for you.
 Always know when people lie | Lie without getting caught | You ate alone for the rest of your life. | That's a lie. It shows.
 Send your boss a voice note by mistake | Like a photo from 2014 by mistake | It said "almost there". You were snoring. | That like started it all. And ended it.
@@ -245,7 +245,7 @@ Be famous for falling down | Never be famous | You're a sticker in 40 countries.
 Apologize first | Wait for their apology | You said sorry. They said "about time". | Day eleven. You're both waiting.
 Traffic with good music | Open road with your uncle talking | You arrived late, but singing. | You got there fast. It didn't feel fast.
 Your partner snores | Your partner talks in their sleep | Now you can't sleep without it. | They said "Sandra". You don't know a Sandra.
-Get served too much | Get served too little | "Didn't you like it?" You got seconds. | You said "this is plenty". Liar.
+Get served too much | Get served too little | "Didn't you like it?" So they gave you seconds. | You said "this is plenty". Liar.
 Chase the bus | Wait for the next one | You caught it. It wasn't yours. | It came in 50 minutes. Full.
 Same pants for a month | Same underwear for two days | They stand up on their own now. | You turned them inside out. We know.
 Have your mind read | Have it all show on your face | It was just food. They left disappointed. | So, like today.
@@ -253,8 +253,8 @@ Be the life of the party | Be the one who leaves early | Today even your hair hu
 Get a rooster as a gift | Get raffle tickets to sell | He crows at 3:40. His name is Sergio. | You bought all hundred yourself. You lost.
 Fall for your doctor | Watch your doctor google it | Nothing hurts anymore, but you booked again. | They said "huh" and took a photo.
 Scream like a soap opera | Get mad like a cartoon | An aunt fainted. Out of habit. | Steam came out. They asked you to do it again.
-A roommate who never cleans | A roommate who corrects you | The plate from May 3rd has a name now. | "It's whom, actually."
-Get overcharged | Give back the extra change | You said nothing. You've told it at seven dinners. | You went back. Your mom cried with pride.
+A roommate who never cleans | A roommate who corrects you | The plate from May 3rd has a name now. | "It's 'whom', actually."
+Get overcharged | Give back the extra change | You said nothing. You've told the story at seven dinners. | You went back. Your mom cried with pride.
 A tattoo with a typo | A tattoo of your ex's name | "No regerts." Bold. | Now you only date people with that name.
 Cry on the bus | Laugh alone on the bus | A lady gave you a mango. All better. | People gave you space. A lot of it.
 A secret you can't tell | Gossip without the ending | You told the dog. And Martha. | You didn't sleep. You texted her cousin.
