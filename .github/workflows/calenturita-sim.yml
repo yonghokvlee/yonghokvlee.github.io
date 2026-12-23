@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   familias:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 160
     strategy:
       fail-fast: false
@@ -22,5 +22,5 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: npm i --no-save --prefix calenturita playwright@1.56.1 && cd calenturita && npx playwright install --with-deps --only-shell chromium
-      - run: cd calenturita && node --test tests/core.test.mjs && node tests/simular.mjs
+      - run: cd calenturita && node --test tests/core.test.mjs && node tests/simular.mjs && node tests/corregir.mjs
       - run: cd calenturita && node tests/azar.mjs 130 ${{ github.run_number }} ${{ matrix.idioma }}

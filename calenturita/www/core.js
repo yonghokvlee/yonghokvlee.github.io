@@ -102,7 +102,7 @@ export function meds(kid, now) {
 // Avisos ANTES de anotar una medicina. "alto" pide confirmar; "ojo" solo informa.
 export function medWarnings(kid, d, now) {
   const w = [], t = d.t ?? now, age = ageMonths(kid.b, now), iv = kid.iv?.[medKey(d)] || 0;
-  const others = kid.log.filter(e => e.k === "m");
+  const others = kid.log.filter(e => e.k === "m" && e.i !== d.i);
   const near = others.filter(e => sameMed(e, d)).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0];
   if (near) { const gap = Math.abs(near.t - t); if (gap < (iv || 6) * H - 6e4) w.push({ id: iv ? "antes" : "reciente", hi: 1, gap, at: near.t, iv }); }
   if (d.m === "asp") w.push({ id: "aspirina", hi: 1 });
@@ -122,7 +122,7 @@ export const pack = (kid, now) => b64(JSON.stringify({ id: kid.id, n: kid.n, b: 
 const num = (x, a, b) => typeof x === "number" && isFinite(x) && x >= a && x <= b, str = (x, n) => (typeof x === "string" ? x.slice(0, n) : "");
 export function cleanEntry(e, now) {
   if (!e || typeof e !== "object" || !/^[a-z0-9]{1,24}$/.test(e.i) || !num(e.t, 1.5e12, now + 6e5)) return null;
-  const o = { i: e.i, t: e.t, k: e.k };
+  const o = { i: e.i, t: e.t, k: e.k }; if (num(e.u, 1.5e12, now + 6e5)) o.u = e.u;
   if (e.k === "t") { o.w = WHERE.includes(e.w) ? e.w : "axila"; if (e.hot === 1) o.hot = 1; else if (num(e.v, 33, 43)) o.v = e.v; else return null; }
   else if (e.k === "m") { if (!["ace", "ibu", "asp", "dip", "otra"].includes(e.m)) return null; o.m = e.m; o.n = str(e.n, 40); o.q = str(e.q, 40); }
   else if (e.k === "s") { if (!Array.isArray(e.s)) return null; o.s = e.s.filter(x => RED.includes(x) || AMB.includes(x)); }
@@ -138,8 +138,11 @@ export function unpack(s, now) {
     return { id: k.id, n: str(k.n, 24), b: k.b, iv, log: k.log.slice(0, 500).map(e => cleanEntry(e, now)).filter(Boolean) };
   } catch { return null; }
 }
+// Última cantidad anotada de la misma medicina, para no escribirla otra vez.
+export const lastQty = (log, m, n = "") => sorted(log).filter(e => e.k === "m" && e.q && medKey(e) === medKey({ m, n })).pop()?.q || "";
 export function merge(kids, k) {
   const old = kids.find(x => x.id === k.id); if (!old) return [...kids, k];
-  const ids = new Set(old.log.map(e => e.i));
-  return kids.map(x => (x === old ? { ...old, iv: { ...k.iv, ...old.iv }, log: sorted([...old.log, ...k.log.filter(e => !ids.has(e.i))]) } : x));
+  // La misma anotación corregida en dos teléfonos: queda la corrección más reciente.
+  const m = new Map(old.log.map(e => [e.i, e])); for (const e of k.log) if (!m.has(e.i) || (e.u || 0) > (m.get(e.i).u || 0)) m.set(e.i, e);
+  return kids.map(x => (x === old ? { ...old, iv: { ...k.iv, ...old.iv }, log: sorted([...m.values()]) } : x));
 }

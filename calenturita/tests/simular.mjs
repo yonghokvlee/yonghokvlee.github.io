@@ -12,13 +12,13 @@ async function familia(p) {
   await g.selectOption("#bm", String(m + 1)); await g.selectOption("#by", String(y)); taps += 4; await tap("kid"); if (!["t", "malo"].includes(p.pasos[0][1])) await tap("home");
   for (const [h, k, v, ex] of p.pasos) {
     if (h !== off) { await g.clock.setSystemTime(t0 + h * 36e5); off = h; await g.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); }
-    const at0 = taps; words = first ? 0 : words; await look();
+    if (k === "d") continue; const at0 = taps; words = first ? 0 : words; await look();
     const teclea = async x => { if (!await g.$(".pad")) await tap("temp"); if (await g.inputValue("#wh0") !== p.w) { await g.selectOption("#wh0", p.w); taps += 2; } if (x === "hot") return tap("hot"); for (const c of x) await tap("k:" + c); };
     if (k === "t") { await teclea(v); if (v !== "hot") await tap("saveT"); }
     if (k === "malo") { await teclea(v); if (await g.isEnabled('[data-a="saveT"]')) bad.push("aceptó " + v); await tap("home"); continue; }
     if (k === "m") { await tap("med"); await look(); const [c, n] = v.split(":"); await tap("m:" + c); if (n) { await g.fill("#mn", n); taps += 3; } await tap("saveM"); await look(); const w = await g.$$eval("[data-w]", l => l.map(e => e.dataset.w)); if (w.join() !== ex.join()) bad.push(`${h} h ${v}: avisos [${w}] y se esperaba [${ex}]`); if (w.length) { if (w.includes("antes") || w.includes("aspirina") || w.includes("bebe")) { await tap("home"); continue; } await tap("saveM!"); } if (await g.$('[data-a="ivs:6"]')) await tap("ivs:6"); }
     if (k === "s") { await tap("signs"); await look(); for (const x of v) await tap("sg:" + x); if (v.some(x => ["conv", "dorm", "sangre", "vomita", "barriga", "resp"].includes(x)) && !await g.$('.st.rojo a[href="tel:122"]')) bad.push("no ofrece llamar"); await tap("saveS"); }
-    if (k === "t" && await g.$('[data-a="since:0"]')) { const n = p.pasos[p.pasos.findIndex(q => q[0] === h && q[1] === "t" && q[2] === v) + 1]; await look(); await tap("since:" + (n?.[1] === "d" ? n[2] : 0)); if (n?.[1] === "d") continue; } if (k === "doc") await tap("doc"); if (k === "fin") { await tap("hist"); await tap("end"); await tap("endY"); }
+    if (k === "t" && await g.$('[data-a="since:0"]')) { const n = p.pasos[p.pasos.findIndex(q => q[0] === h && q[1] === "t" && q[2] === v) + 1]; await look(); await tap("since:" + (n?.[1] === "d" ? n[2] : 0)); if (await g.$('[data-a="saveS"]')) await tap("home"); if (n?.[1] === "d") { if (await lv() !== n[3]) bad.push(`${h} h desde ${n[2]}: ${await lv()} y se esperaba ${n[3]}`); if (!first) first = { taps, sec: sec() }; continue; } } if (k === "doc") await tap("doc"); if (k === "fin") { await tap("hist"); await tap("end"); await tap("endY"); }
     await look(); if (typeof ex === "string" && ex && await lv() !== ex) bad.push(`${h} h ${k} ${v}: ${await lv()} y se esperaba ${ex}`);
     if (!first) first = { taps, sec: sec() }; else (p.next ||= []).push(taps - at0);
   }

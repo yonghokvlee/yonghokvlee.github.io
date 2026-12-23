@@ -40,6 +40,7 @@ async function familia() {
         if (R() < .08) { v = "hot"; await tap("hot"); } else { const c = 36 + R() * 4.6; if (R() < .2) { const f = Math.round((c * 1.8 + 32) * 10) / 10; v = Math.round((f - 32) / 1.8 * 10) / 10; for (const d of f.toFixed(1).replace(".", "")) await tap("k:" + d); } else { v = Math.round(c * 10) / 10; for (const d of v.toFixed(1).replace(".", "")) await tap("k:" + d); } await tap("saveT"); }
         h.push({ t: now, k: "t", v, w: donde }); trace.push(`[${v} ${donde}]`);
         if (await g.$('[data-a="since:0"]')) { const q = I(5); await tap("since:" + q); h.push({ t: now, k: "since", from: now - [0, 6, 24, 48, 73][q] * H }); }
+        if (await g.$('[data-a="saveS"]')) await tap("home");
       } else if (w < .78) {
         await tap("med"); const [m, name] = pick([["ace"], ["ace"], ["ibu"], ["ace", "Tempra gotas"], ["ibu", "Advil infantil"], ["asp", "Aspirina"]]); await tap("m:" + (name ? "otra" : m)); if (name) await g.fill("#mn", name); await tap("saveM");
         const W = await g.$$eval("[data-w]", l => l.map(e => e.dataset.w)), pasó = last[m] ? (now - last[m]) / H : 99;

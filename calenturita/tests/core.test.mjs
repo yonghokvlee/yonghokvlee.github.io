@@ -34,3 +34,8 @@ test("pasar registro: ida, vuelta y datos malos", () => {
   const bad = C.pack({ ...k, log: [{ i: 'a"><img', k: "t", v: 38, t: N }, { i: "ok", k: "t", v: 99, t: N }, { i: "ok2", k: "t", v: 38, w: "<x>", t: N }] }, N); const u = C.unpack(bad, N); assert.equal(u.log.length, 1); assert.equal(u.log[0].w, "axila");
 });
 test("los tres idiomas completos, con las mismas variables", () => { for (const [k, v] of Object.entries(KEYS)) { assert.equal(v.length, 3, k); if (typeof v[0] !== "string") { assert.ok(v.every(x => x.length === v[0].length)); continue; } const p = s => [...new Set(s.match(/\{\w+\}/g) || [])].sort().join(); assert.ok(v.every(x => x && p(x) === p(v[0])), k); } });
+test("corregir: no se compara consigo misma y gana la corrección más nueva", () => {
+  const m = M(1, "ace"), k = { ...K(old, [m], { ace: 6 }), id: "abc" }; assert.deepEqual(C.medWarnings(k, { ...m, t: N - 2 * H }, N).map(w => w.id), []);
+  const nu = { ...k, log: [{ ...m, q: "4 ml", u: N }] }; assert.equal(C.merge([k], C.unpack(C.pack(nu, N), N))[0].log[0].q, "4 ml"); assert.equal(C.merge([nu], C.unpack(C.pack(k, N), N))[0].log[0].q, "4 ml");
+  assert.equal(C.lastQty([{ ...m, q: "5 ml" }, M(0, "ibu")], "ace"), "5 ml");
+});
