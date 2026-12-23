@@ -16,7 +16,7 @@ flojo Lo que te mete en clavos
 manual Instrucciones para tratarte
 pares Con quién sí y con quién no
 i1 Tus amigos ya saben cómo sos. ¿Y vos?
-i1s Son 27 tests cortos, solo para reírse.
+i1s Son 30 tests cortos, solo para reírse.
 i1g Yo ya sabía
 i2 Siete preguntas y te cachamos
 i2s Escogé sin pensarlo mucho. No hay respuestas malas.
@@ -154,7 +154,7 @@ flojo What gets you in trouble
 manual How to handle you
 pares Who to keep close, who to avoid
 i1 Your friends know the real you. Do you?
-i1s 27 short tests, just for laughs.
+i1s 30 short tests, just for laughs.
 i1g I knew it
 i2 Seven questions and you're caught
 i2s Go with your gut. There are no wrong answers.
@@ -292,7 +292,7 @@ flojo 이게 발목을 잡아
 manual 너를 다루는 법
 pares 잘 맞는 사람, 부딪히는 사람
 i1 친구들은 다 아는데 너만 모르는 너
-i1s 웃자고 하는 짧은 심리테스트 27개.
+i1s 웃자고 하는 짧은 심리테스트 30개.
 i1g 난 알고 있었어
 i2 질문 일곱 개면 딱 걸린다
 i2s 고민하지 말고 바로 골라. 틀린 답은 없어.

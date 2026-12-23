@@ -178,7 +178,7 @@ input,select{width:100%;min-height:58px;border:2.5px solid var(--k);border-radiu
 .intro,.largo{font-size:19px;line-height:1.55}
 .datos{display:flex;flex-wrap:wrap;gap:8px}.datos b{border:2px solid var(--k);border-radius:var(--mano);padding:6px 14px;font-weight:600;font-size:16px}
 .v-res .cue section{display:grid;gap:14px;border-top:2px solid var(--k);padding-top:22px}
-.dato{display:flex;align-items:baseline;gap:14px}.dato b{font:var(--w) 44px/1 var(--t)}
+.dato small{display:block}.dato b{display:block;margin-top:4px;font:var(--w) 34px/1.12 var(--t);overflow-wrap:anywhere}
 .ejes{display:grid;gap:18px}.ejes p{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--gris);margin-bottom:6px}.ejes .mas{color:var(--k);font-weight:800}.ejes i{display:block;position:relative;height:16px;border:2px solid var(--k);border-radius:var(--mano);overflow:hidden}.ejes i b{position:absolute;top:0;bottom:0;background:var(--c)}
 .sen{border-left:5px solid var(--c);padding-left:14px}.sen p:first-child{font-weight:800;margin-bottom:4px}.sen p{line-height:1.45}
 .caras{display:grid;gap:14px}.caras p{padding:14px 16px;border:2.5px solid var(--k);border-radius:var(--mano);line-height:1.45;font-size:18px}.caras p:last-child{background:var(--k);color:#fff}.caras small{display:block;font-weight:600;margin-bottom:4px;opacity:.8}

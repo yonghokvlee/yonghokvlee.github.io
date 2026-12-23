@@ -1,5 +1,255 @@
 // In-depth tests: an introduction, clues taken from your answers and a long result. The format is explained in hondo-es.js.
 export const hondo = `
+## grupo
+T Who are you in the group chat? | 83 unread messages. Now what? | How you are around a lot of people
+I Ten things that happen in every group chat. When you answer and when you go quiet shows the part you play among your people. There are four results.
+Q There are 83 unread messages in the group chat.
+- a I read and reply as I go | You don't skip over what people shared. You worry someone will feel ignored.
+- d I don't read them | Missing something doesn't stress you out. If it matters, someone will reach you.
+- c I read them all and say nothing | You don't reply, but you know everything that's going on. It isn't a lack of interest.
+- b I look for my name | You go straight to the part that needs you. That's why your answers are short and clear.
+Q Someone posted ten minutes ago and nobody has replied.
+- c I wait to see who answers
+- a I say something, anything
+- b If it needs an answer, I answer
+- d I message them later, just us
+Q It's been an hour and nobody can agree on a date.
+- b I post two dates and ask people to vote | When a chat drags on, you're the one who wraps it up. Everyone's grateful and nobody says so.
+- c I watch quietly until it's settled | You have an opinion, but you won't go first. If someone asks, you'll say it.
+- a I say any day works for me | Getting everyone together matters more to you than the date.
+- d I ask them to tell me when it's decided | You don't spend energy on the process. In return, you never complain about the plan.
+Q Two people start fighting in the chat.
+- d I close it and get on with my day
+- b I tell them to talk in person
+- a I change the subject to calm things down
+- c I quietly read the whole thing
+Q Someone drops 30 vacation photos at once.
+- a I react to every one I like
+- c I look at them all and leave one heart
+- d I plan to look later and forget
+- b I save the ones I'm in
+Q You sent something and nobody replies.
+- c I reread it and wonder if I should have | You think before you send and again after. That's why you seem quiet.
+- b If I need an answer, I ask again | Silence doesn't offend you. Once you get your answer, you're done.
+- d I forgot I even sent it | You don't wait around for reactions. A text rarely changes your mood.
+- a I bring up something else | You can't leave a silence alone. Honestly, it does bother you a little.
+Q It's someone's birthday and the chat fills up with wishes.
+- b I get people together for a group gift
+- a I was one of the first to post
+- d I message them privately
+- c I post once a few others have
+Q A three-minute voice message shows up.
+- d I leave it. If it's urgent, they'll call
+- a I listen and send one back
+- c I listen to all of it and don't reply
+- b I ask for the short version in text
+Q You found a really funny video.
+- a I send it to several chats | Funny things feel wasted on just you. You need someone else to laugh too.
+- b I send it to the one chat it fits | You know what each group likes. You don't post just to post.
+- d I send it to one friend | Sharing with one person feels better to you than sharing with twenty. That person notices.
+- c I almost send it, then don't | You figure they've probably seen it. Nobody knows how many good ones you've found.
+Q There's a group chat you'd love to leave.
+- c I stay so nobody sees that I left | You'd rather put up with something than make it awkward for someone.
+- d I leave without a word | You don't think leaving needs an explanation. It's nothing against anyone.
+- b I say why, then leave | You clear things up before anyone can get the wrong idea. You hate talk behind people's backs.
+- a I can't. It would die without me | You know part of what keeps that chat going is you.
+R a | The Group Chat's Heartbeat | Wait, really? Then what happened?
+B Time to reply | 10 seconds
+D When the chat goes quiet, you're the one who speaks up. You keep any conversation going and answer people just so they aren't left hanging. That's why everyone thinks the chat is naturally fun. If you go silent for a day, someone asks if you're OK. The catch is that you're so busy answering everyone that your own news rarely comes up.
+F Always in a good mood, always with something to say | When nobody answers you, it stays on your mind longer than you admit.
+S People who barely know each other relax around you | You never leave someone talking to themselves
+W You drop what you're doing to answer things that could wait | On bad days you still post jokes so nobody asks
+M Ask how they're doing, too. Everyone assumes they're always fine.
+A c | They may not reply, but they read every single thing you send.
+C d | You've messaged ten times. Their notifications are off.
+R b | "So What Time?" | Saturday at six. See you there.
+B Time to reply | If it's needed, right away
+D A hundred messages go by and there's still no plan. You write one line and there is. Place, time, how much everyone owes: that comes from you. It isn't that you don't like chatting. You just can't stand it when talk is all that happens. Your friends are so used to it that they've stopped trying, and some days you feel like the group's assistant.
+F Someone who says only what's needed, a little serious | If nobody decides, you feel like it's on you. It usually ends up on you.
+S You make plans actually happen | You're direct, so there are fewer mix-ups
+W Your replies are so short that people think you're mad | You quietly fix other people's plans in your head
+M Don't say "you pick." Say "I'll book it." It'll make their day.
+A a | They get everyone excited and you set the date. That's why you all actually meet up.
+C c | You asked four people and got three answers. They definitely read it.
+R c | Left on Read | (Seen)
+B Time to reply | Reads in 10 seconds, answers tomorrow
+D You write the least and know the most. You can tell who's having a hard time and which two aren't speaking. It's not that you have nothing to say. While you type and delete, everyone moves on to the next thing. So people think you don't care. Then you all meet up, you bring up something someone said three months ago, and they can't believe you remember.
+F Someone quiet who isn't that into the group | You've edited a reply for so long that there was no point in sending it.
+S You notice first when the mood changes | You don't pass around what people tell you
+W You don't say it, so nobody knows what you think | The later your reply gets, the harder it is to send
+M Use their name when you ask. Otherwise they don't know it's their turn.
+A a | They talk enough for two, so nobody wonders why you're quiet.
+C b | They need an answer now and you're still choosing your words.
+R d | Notifications Off | Huh? When did we talk about that?
+B Time to reply | Two days. Calls, right away
+D You barely exist in the group chat, but in person you have more fun than anyone. You'd take one real conversation over a screen where twenty people talk at once. You turned off notifications because they kept cutting up your day, and you don't regret it. That said, at least once they changed the place and you showed up at the old one.
+F Hard to reach and happy alone | For the people you really love, you pick up at 3 a.m.
+S Your mood doesn't depend on who texts back | When you're with someone, your phone stays away
+W You hear about everything last, even the big things | It takes you months to notice you've lost touch with someone
+M If it's urgent, call. They pick up faster than you'd think.
+A b | They send you the whole thing in one line. That's all you have to read.
+C a | They think you're upset with them. You haven't even read it.
+
+## ligue
+T Can people tell when you like someone? | They texted, "What are you up to?" Now what? | How you show your feelings
+I Eight things that happen when you like someone. Keep one real person in mind as you answer. You'll see how fast you show your feelings and how you do it. There are four results.
+Q Your crush texts you: "What are you up to?"
+- b I think about my answer for a while | You put care into even a three-word reply. The other person has no idea.
+- a I answer right away and ask them too | When you like someone, you don't wait. Your reply time gives you away.
+- d I ask if they've eaten | Your feelings come out as taking care of someone first.
+- c I see it, but answer a bit later | You don't want to look like you were waiting. You did check the time, though.
+Q They read your message three hours ago. Still no reply.
+- c When they answer, I'll take my time too
+- d I figure they're having a busy day
+- b I go back and reread what I sent
+- a I send another one
+Q They posted a new photo.
+- a I comment right away | If you like something, you say so. You don't mind who sees it.
+- c I saw it, but act like I didn't | Sometimes showing interest feels like losing.
+- b I can't decide whether to like it | You think about how even a tiny thing will look.
+- d I ask about the place in the photo | You're good at finding an easy way to start talking.
+Q It's your first time out together and the conversation stops.
+- d I ask what they've been into lately
+- b I search my brain for something to say
+- a I say I'm really glad we did this
+- c I let them talk first
+Q A friend asks, "You like them, don't you?"
+- c I deny it completely | Until you're sure, you don't even tell your friends.
+- a I say yes | Hiding it is harder for you. Your friends already knew anyway.
+- d "They're really nice," and I move on | Instead of saying how you feel, you say nice things about them. So many that it shows.
+- b I turn red before I can answer | You meant to hide it, but your face answered first.
+Q They keep talking about someone else.
+- a I ask if they like that person
+- d I listen until they're done
+- c I bring up someone else too
+- b I go home and look that person up
+Q They tell you they're sick.
+- b I wonder if texting would bother them | You think about whether you'd be a burden before you think about what you want.
+- c "Feel better," and I leave it at that | You're worried, but you keep it short. Then you think about it all day.
+- a I ask if I can come over now | When you're worried, you go first and think later.
+- d I leave what they need at the door | You help without making a show of it. You'd still like them to notice.
+Q It's time to tell them how you feel.
+- d We're good like this, so I wait longer | You're afraid of losing what you already have.
+- b I write it in my notes first | You don't want to say it carelessly. You've already edited that note three times.
+- c I get them to say it first | You feel you've given plenty of signs. Whether they saw them is another question.
+- a I tell them this week | Not knowing is harder for you than hearing no.
+R a | Obvious from a Block Away | I think I like you.
+B Time until they notice | One day
+D When you like someone, you text faster, talk louder and say their name five times a day. It's not that you can't play hard to get. You just don't see why you would. Nobody has to guess with you. The hard part is that you're ten steps in while they're on step two, and you read that as them losing interest.
+F Someone confident who isn't scared of a no | The night you told them, you didn't sleep either.
+S You never leave people guessing | If the answer is no, you take it well
+W It's hard for you to wait while they think it over | You get excited fast, and let down just as fast
+M If you want to go slow, say so. Give them a reason and they'll wait.
+A b | You say the thing they've been trying to word for days. They're so relieved.
+C c | You've told them everything and they say, "Oh, yeah?"
+R b | A Thousand Drafts | (typing... typing...)
+B Time until they notice | One month
+D You sent "yeah, sure!" but deleted eight versions first. You wonder if it's too much, if it's weird, if it's too late to answer. So sometimes they think you're not interested. But nothing you say is just talk. You remember even the things they mentioned in passing.
+F Someone calm who's hard to read | In your head you've had three dates and one breakup.
+S You remember the little things people tell you | You don't play around or give up easily
+W The moment passes while you're still thinking | When a reply is late, you look for what you did wrong
+M Tell them once, "I like talking to you." After that, they'll text first.
+A d | They ask in such an easy way that you end up telling them everything.
+C a | They want an answer today and you're still on the first line.
+R c | "I Don't Even Like Them" | Me? Not really.
+B Time until they notice | Everyone knows. You think they don't
+D The more you like someone, the less you show it. On the day you most want to text, you put your phone face down. Instead of "I missed you," you say, "Oh, you're alive." Your feelings aren't small. You just hate looking weak. Some people get it and find it sweet. Others get tired and leave, and you've probably lost someone that way.
+F Someone with plenty of options and no rush | Nobody knows better than you what time they were last online.
+S You know how to make people curious | You don't drop your whole life for someone new
+W You always leave it to them to say it first | You reply late on purpose and end up drifting apart for real
+M Don't tease. Take one step first and they'll take the next two.
+A a | They say it all first. All you have to do is nod.
+C d | They truly believe you're not interested and stay your friend forever.
+R d | "It Was on My Way" | I got you something. It's nothing.
+B Time until they notice | Everyone sees it except them
+D You don't say you like them, but you know the date of their exam and what they can't eat. You give them rides, help out and listen to all their problems. So you become the person they're most comfortable with. The trouble is that it can stop right there. If they don't know how you feel, it's not because they're clueless. You never told them.
+F A good friend who's kind to everyone | You're nice to everybody, but only one person gets that much of it.
+S People trust you because you show up | You're easy to be with, so people stay
+W You don't say when you're hurt, so nobody knows | You've given dating advice to the person you like
+M Don't stop at thank you. Ask, "What do you want to do?"
+A b | You both go slowly, and they don't forget a thing you do for them.
+C c | You helped ten times and never got one sign back. And you both like each other.
+
+## pleito
+T What are you like after a fight? | Still not talking? | How you get mad and make up
+I Eight things that happen after you fight with someone close. It can be a partner, a friend or family. Think of the last person you fought with. You'll see when you talk, when you pull away and how you fix things. There are four results.
+Q It's been an hour since the fight.
+- c I'm thinking about apologizing first | Being on bad terms hurts you more than being wrong.
+- a I already called them | Until it's fixed, you can't focus on anything else.
+- d I go back over what we said | Before you move on, you need to know what went wrong.
+- b I still want to be alone | You need time before you can talk. It doesn't mean you don't want to fix it.
+Q They say, "Let's talk later."
+- b I think that's a good idea
+- d I ask when later is
+- a I say I'd rather talk now
+- c I keep wondering how mad they are
+Q When something hurts you, you...
+- a Say it right then | You don't store things up. Nobody has to guess whether you're upset.
+- c Say it with a laugh, in passing | You try not to hurt anyone. That's why they often miss it.
+- b Say it a few days later | You let it cool because you'd say something harsh right away.
+- d Say what happened and when | You know that if you're vague, it'll happen again.
+Q In the middle of the argument, they start to cry.
+- d I ask why they're crying
+- b I don't know what to do, so I just stay there
+- c I say I'm sorry and leave it at that
+- a I hug them and we keep talking
+Q They apologized, but it still hurts.
+- c I say it's fine | You can't stand watching someone feel guilty, so you end it yourself.
+- d I ask, "Sorry for what?" | You care less about the apology than about whether they understood.
+- b I say I need more time | You don't pretend it's over. Your feelings go in their own order.
+- a I say it still hurts | You'd rather say it today than bring it up a month from now.
+Q You're having dinner and nobody's talking.
+- a I say, "We need to talk"
+- b I finish and go to my room
+- d I wait to see if they'll go first
+- c I offer them some more food
+Q You fought about the same thing again.
+- b I don't have the energy to talk anymore | After enough fights you stop arguing and close up. Your silence is the serious part.
+- c I think maybe I should put up with more | It often ends because you give in. That's not the same as fixing it.
+- a Tonight we talk until it's done | You believe that what you avoid comes back. You'll stay up all night if you have to.
+- d "You did this last time too" | You remember everything. You're right, and that makes them angrier.
+Q You made up. That night...
+- d We agree on what to do next time | More than making up, you want it not to happen again.
+- a I forget about it and sleep well | When it's over, it's over. The next day you're laughing.
+- c I ask again if we're really OK | Even if they say yes, you need to see their face to believe it.
+- b I'm fine, but I don't talk much | Your head has forgiven them. The rest of you gets there a day later.
+R a | "Let's Fix This Tonight" | Wait. Let's not go to bed like this.
+B Time to make up | Two hours
+D You can't stand going to sleep with a fight unfinished. You say everything, you hear everything, and once it's fixed you truly forget it. Hardly anyone has seen you hold a grudge. But while they're still catching their breath, you're already waiting at the door. To you that's trying. To them it can feel like being chased.
+F Someone impatient with strong words | When they go quiet, you're scared it might all end right there.
+S If you have something to say, you say it to their face | Once it's settled, you don't bring it back up
+W You want an answer before they're able to give one | When you talk fast, you say things you didn't need to
+M Say "let's talk in an hour." Give them a time and they can wait.
+A d | You bring it up and they sort it out. You never fight twice about the same thing.
+C b | You knock and they lock the door. You both want to fix it.
+R b | "Not Right Now" | Give me a little while, then we'll talk.
+B Time to make up | A day and a half
+D When you're angry, you go quiet. You'd rather say nothing than say something you'll regret. You walk, shower or sleep, and what you say afterward is actually kind. The trouble is that in the meantime they have no idea. You're resting and they think you've shut them out. One sentence before you go would save you half the fight.
+F Someone cold who leaves when there's trouble | In your room you're replaying the whole conversation from the start.
+S You almost never say cruel things when you're mad | With time, you even see their side
+W You don't say when you'll be back | You hold it in so long that you've sometimes already decided to go
+M Don't follow them in. Just say you'll be waiting. They come out sooner than you'd think.
+A c | They leave you a snack at the door and go. You come out holding it.
+C a | You wanted to talk tomorrow and they've already sat down.
+R c | First to Say Sorry | I'm sorry. Can we just eat?
+B Time to make up | 10 minutes. Inside, a month
+D You apologize when it's your fault and when it isn't. That's not weakness. For you it's easier than sitting in a tense room. Thanks to you, few things turn into a big fight. But what you didn't say stays inside. It builds up, and one day you cry over something tiny and nobody understands why.
+F Someone sweet who understands everything | You remember every single thing you said was fine.
+S You don't lose people over pride | You're the one who breaks the ice after a fight
+W You apologize for things you didn't do | When you're hurt you say it as a joke, so nobody hears it
+M Ask, "What hurt you?" If they say nothing did, ask again.
+A b | You wait until they've cooled down. They never forget that.
+C d | You said sorry to end it and they ask, "Sorry for what?"
+R d | "I Remember" | Want me to tell you exactly what you said?
+B Time to make up | Until you know why
+D You remember who said what, and even what day it was. You're not trying to win. You just don't want to have this fight twice. A plain "sorry" isn't enough, because you need you both to know what went wrong. You're usually right. But sometimes they don't need you to be right. They need to hear, "That must have felt awful."
+F Someone who argues everything and never backs down | You remember it that well because it hurt. You don't tell anyone that part.
+S Even when you're angry, you make sense | You keep the promises you make after a fight
+W Today's fight comes with last year's in it | You explain things when what they needed was a hug
+M Don't say sorry just to get it over with. Say what for, just one thing. That's all it takes.
+A a | They hide nothing, so you never have to guess.
+C c | They say it's nothing and you ask what nothing means. That's how the second fight starts.
+
 ## persona
 T Who are you, really? | Jokes aside. Let's take a proper look. | Your real personality
 I When you're in a rush, when something hurts, when someone needs a favor. Twelve everyday moments show how you move through life: how fast you react, how much you let show, and who you look after first. Put together, they point to one of eight personalities.

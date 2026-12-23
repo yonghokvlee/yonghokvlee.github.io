@@ -4,6 +4,256 @@
 // R letra | apodo | lo que siempre dice · D explicación · B dato | valor · F cómo te ven | cómo sos · S virtudes · W defectos
 // M cómo tratarte · A con quién sí | por qué · C con quién no | por qué
 export const hondo = `
+## grupo
+T ¿Quién sos en el grupo? | 83 mensajes sin leer. ¿Qué hacés? | Cómo sos cuando hay mucha gente
+I Diez momentos que pasan en cualquier grupo del teléfono. Según cuándo contestás y cuándo te quedás en silencio, se ve qué lugar ocupás entre tu gente. Hay cuatro resultados.
+Q Hay 83 mensajes sin leer en el grupo.
+- a Voy leyendo y contestando | No dejás pasar lo que otros contaron. Te preocupa que alguien se sienta ignorado.
+- d No los leo | No te angustia perderte algo. Si es importante, sabés que te van a buscar.
+- c Leo todo y no digo nada | No contestás, pero estás al tanto de todo. No es falta de interés.
+- b Busco solo donde me mencionan | Vas directo a lo que te toca. Por eso contestás corto y al punto.
+Q Alguien escribió hace diez minutos y nadie le contesta.
+- c Espero a ver quién le contesta
+- a Le contesto algo, lo que sea
+- b Si hace falta respuesta, contesto
+- d Le escribo después, aparte
+Q Llevan una hora y no se ponen de acuerdo con la fecha.
+- b Pongo dos fechas y que voten | Cuando la plática se alarga, vos la cerrás. Todos lo agradecen y nadie lo dice.
+- c Miro en silencio hasta que decidan | Tenés opinión, pero no la soltás primero. Si te preguntan, la decís.
+- a Digo que yo puedo cualquier día | Te importa más que se junten todos que la fecha.
+- d Que me avisen cuando decidan | No gastás energía en el proceso. Eso sí, después no te quejás.
+Q Dos personas empiezan a pelear en el grupo.
+- d Cierro el chat y sigo en lo mío
+- b Les digo que lo hablen en persona
+- a Cambio de tema para calmar todo
+- c Leo todo sin hacer ruido
+Q Mandan 30 fotos del viaje de un solo.
+- a Reacciono a cada una que me gusta
+- c Veo todas y dejo un corazón
+- d Digo que las veo después y se me olvida
+- b Guardo solo donde salgo yo
+Q Mandaste un mensaje y nadie contesta.
+- c Lo vuelvo a leer. Tal vez no debí mandarlo | Lo pensás antes de mandar y también después. Por eso parece que hablás poco.
+- b Si necesito respuesta, pregunto otra vez | El silencio no te ofende. Con la respuesta que buscabas te basta.
+- d Ni me acordaba de haberlo mandado | No vivís esperando reacciones. Es raro que un mensaje te cambie el día.
+- a Saco otro tema | Te cuesta dejar el silencio así. La verdad, sí te importa un poco.
+Q Es cumpleaños de alguien y el grupo se llena de felicitaciones.
+- b Junto gente para un regalo entre todos
+- a Fui de los primeros en escribir
+- d Le escribo por aparte
+- c Felicito cuando ya felicitaron varios
+Q Llega un audio de tres minutos.
+- d Lo dejo. Si urge, van a llamar
+- a Lo oigo y contesto con otro audio
+- c Lo oigo completo y no contesto
+- b Pido que me lo resuman por escrito
+Q Encontraste un video buenísimo.
+- a Lo mando a varios grupos | Lo que te da risa no lo disfrutás a solas. Te falta que otro se ría.
+- b Lo mando al grupo que le queda | Sabés qué le gusta a cada quien. No mandás por mandar.
+- d Se lo mando a una sola persona | Te sentís mejor compartiendo con una persona que con veinte. Esa persona lo nota.
+- c Casi lo mando, pero mejor no | Pensás que tal vez ya lo vieron. Lo mejor que has encontrado nadie lo sabe.
+Q Hay un grupo del que ya te querés salir.
+- c Me quedo, para que no se note que salí | Preferís aguantar un poco antes que incomodar a alguien.
+- d Me salgo sin decir nada | No creés que salirse necesite explicación. No es nada contra la gente.
+- b Explico por qué y me salgo | Aclarás las cosas antes de que haya malentendidos. No te gustan los comentarios a la espalda.
+- a No puedo. Sin mí se muere el grupo | Sabés que parte de que ese grupo funcione es gracias a vos.
+R a | El alma del grupo | ¿En serio? ¿Y qué pasó después?
+B Tardás en contestar | 10 segundos
+D Cuando el grupo se queda callado, vos sos quien habla primero. Le seguís la plática a cualquiera y contestás algo para que nadie se quede en visto. Por eso todos creen que ese grupo es divertido de por sí. Si un día no escribís, te preguntan si estás bien. El problema es que, por contestarles a todos, casi nunca contás lo tuyo.
+F Siempre de buenas y con algo que contar | Si nadie contesta lo que escribiste, te quedás pensando en eso más de lo que decís.
+S Con vos la gente que no se conoce se relaja rápido | No dejás a nadie hablando solo
+W Dejás a medias lo que estabas haciendo por contestar algo que no urgía | En los días malos también mandás chistes, para que nadie pregunte
+M Que te pregunten por lo tuyo. Todos dan por hecho que siempre estás bien.
+A c | No contesta, pero lee cada cosa que mandás. Todas.
+C d | Le escribiste diez veces y tiene las notificaciones apagadas.
+R b | ¿Entonces a qué hora? | Sábado a las seis, ahí nos vemos.
+B Tardás en contestar | Si hace falta, ya
+D Pueden ir cien mensajes y la salida no se arma. Vos escribís una línea y se arma. Lugar, hora y cuánto toca poner: eso sale de vos. No es que no te guste platicar, es que te desespera que todo quede en plática. Tus amigos ya se acostumbraron y ni lo intentan. A veces sentís que el grupo te tiene trabajando gratis.
+F Alguien de pocas palabras, medio serio | Si nadie decide, sentís que te toca a vos. Y casi siempre te toca.
+S Hacés que los planes pasen de verdad | Hablás claro y así hay menos enredos
+W Contestás tan corto que creen que hay enojo | Los planes de otros los corregís en tu cabeza
+M En vez de "decidí vos", que te digan "yo reservo". Te hacen el día.
+A a | Esa persona pone el ambiente y vos ponés la fecha. Por eso sí se juntan.
+C c | Preguntaste a cuatro y contestaron tres. Esa persona leyó, eso es seguro.
+R c | El visto | (Visto)
+B Tardás en contestar | Leés en 10 segundos, contestás mañana
+D Sos quien menos escribe y quien más sabe. Te das cuenta de quién anda mal y de quiénes ya no se hablan. No es que no tengás qué decir: mientras escribís y borrás, ya cambiaron de tema. Por eso creen que no te interesa. Pero cuando se ven en persona, te acordás de algo que alguien contó hace tres meses y todos se quedan sorprendidos.
+F Alguien que casi no habla y a quien no le importa el grupo | Más de una vez corregiste tanto la respuesta que ya no tenía caso mandarla.
+S Notás antes que nadie cuando algo cambió en el ambiente | Lo que te cuentan no lo andás repitiendo
+W Como no decís nada, nadie sabe qué pensás | Entre más tardás en contestar, más pena te da hacerlo
+M Que te mencionen por tu nombre. Si no te nombran, no sabés que te toca.
+A a | Como esa persona habla por los dos, a nadie le extraña tu silencio.
+C b | Necesita la respuesta ya y vos seguís escogiendo las palabras.
+R d | Modo silencio | ¿Eh? ¿Cuándo dijeron eso?
+B Tardás en contestar | Dos días. Llamadas, al instante
+D En el grupo casi no existís, pero en persona sos de los que más disfrutan. Preferís una plática de frente que una pantalla donde hablan veinte a la vez. Apagaste las notificaciones porque te cortaban el día y no te arrepentís. Eso sí, alguna vez cambiaron el lugar y vos llegaste al de antes.
+F Difícil de encontrar y feliz a solas | A la gente que de verdad querés le contestás hasta de madrugada.
+S Tu ánimo no depende de quién te contesta | Cuando estás con alguien, no ves el teléfono
+W Te enterás de último hasta de lo importante | Pasan meses antes de que notés que perdiste contacto con alguien
+M Si urge, que te llamen. Contestás más rápido de lo que creen.
+A b | Te manda el resumen en una línea. Es lo único que tenés que leer.
+C a | Cree que hay enojo. Vos ni has leído.
+
+## ligue
+T ¿Se te nota cuando te gusta alguien? | Te escribió: "¿Qué hacés?" ¿Y ahora? | Cómo mostrás lo que sentís
+I Ocho momentos que pasan cuando te gusta alguien. Pensá en una sola persona mientras contestás. Vas a ver qué tan rápido mostrás lo que sentís y de qué manera. Hay cuatro resultados.
+Q Te escribe la persona que te gusta: "¿Qué hacés?"
+- b Pienso un buen rato qué poner | Le ponés cuidado hasta a una respuesta de tres palabras. La otra persona ni se entera.
+- a Contesto ya y le pregunto lo mismo | Si alguien te gusta, no esperás. Se te nota desde lo rápido que contestás.
+- d Le pregunto si ya comió | Lo que sentís te sale primero en forma de cuidado.
+- c Lo veo, pero contesto al rato | No querés que parezca que estabas esperando. Pero viste la hora.
+Q Leyó tu mensaje y lleva tres horas sin contestar.
+- c Cuando conteste, yo también me tardo
+- d Pienso que tiene un día pesado
+- b Vuelvo a leer lo que le puse
+- a Le mando otro mensaje
+Q Subió una foto nueva.
+- a Le comento de una vez | Si algo te gusta, lo decís. No te importa quién lo lea.
+- c La vi, pero hago como que no | A veces sentís que mostrar interés es perder.
+- b No sé si darle "me gusta" o no | Antes de hacer algo chiquito, pensás cómo se va a ver.
+- d Le pregunto por el lugar de la foto | Encontrás la forma de platicar sin que se sienta presión.
+Q Es la primera vez que salen y se quedan sin tema.
+- d Le pregunto qué le gusta hacer últimamente
+- b Busco rápido en mi cabeza qué decir
+- a Le digo que me da gusto verle
+- c Dejo que hable primero
+Q Una amiga te pregunta: "Te gusta, ¿verdad?"
+- c Lo niego por completo | Mientras tengás dudas, no se lo contás ni a tus amigos.
+- a Le digo que sí | Te cuesta más esconderlo. Además, tus amigos ya sabían.
+- d "Es buena gente", y cambio de tema | En vez de decir lo que sentís, hablás bien de esa persona. Tanto, que se nota.
+- b Se me pone roja la cara antes de contestar | Querías disimular, pero tu cara contestó primero.
+Q Esa persona habla mucho de alguien más.
+- a Le pregunto si le gusta
+- d La escucho hasta el final
+- c Yo también menciono a alguien
+- b Llego a casa y busco quién es
+Q Te cuenta que se enfermó.
+- b No sé si escribirle o si voy a molestar | Pensás en si le vas a incomodar antes que en lo que vos querés.
+- c "Que te mejorés", y ya no pregunto más | Te preocupa, pero lo decís corto. Y lo pensás todo el día.
+- a Le pregunto si puedo llegar ya | Cuando te preocupás, primero vas y después pensás.
+- d Le dejo en la puerta lo que necesita | Hacés las cosas sin presumirlas. Aunque sí te gustaría que se diera cuenta.
+Q Ya es momento de decirle lo que sentís.
+- d Estamos bien así, espero un poco más | Te da miedo perder también lo que ya tienen.
+- b Escribo en una nota lo que voy a decir | No querés decirlo de cualquier manera. Ya corregiste la nota tres veces.
+- c Hago que me lo diga primero | Según vos, ya diste suficientes señales. Falta ver si la otra persona las vio.
+- a Se lo digo esta semana | Te pesa más quedarte con la duda que oír un no.
+R a | Se te nota a una cuadra | Creo que me gustás.
+B Tardan en darse cuenta | Un día
+D Cuando alguien te gusta contestás más rápido, hablás más fuerte y mencionás su nombre cinco veces al día. No es que no sepás hacerte del rogar, es que no le ves el sentido. Con vos nadie se queda con la duda. Lo difícil es que vos ya vas por el paso diez y la otra persona apenas por el dos, y entonces creés que ya no le interesás.
+F Alguien con mucha seguridad, que no le teme a un no | La noche en que lo dijiste tampoco dormiste.
+S No confundís a nadie | Si te dicen que no, lo aceptás bien
+W Te cuesta esperar mientras el otro lo piensa | Te ilusionás rápido y te decepcionás igual de rápido
+M Si alguien quiere ir despacio, que te lo diga. Con una razón, sabés esperar.
+A b | Vos decís lo que esa persona llevaba días pensando cómo decir. Se lo quitás de encima.
+C c | Vos ya contaste todo y te contestan "ah, ¿sí?".
+R b | Mil borradores | (escribiendo... escribiendo...)
+B Tardan en darse cuenta | Un mes
+D Mandaste "¡sí, claro!", pero antes borraste ocho versiones. Pensás si va a sonar intenso, si va a sonar raro, si ya es muy tarde. Por eso a veces creen que no te interesa. Pero lo que decís nunca es por decir. Te acordás hasta de lo que esa persona contó de pasada.
+F Alguien tranquilo, difícil de leer | En tu cabeza ya salieron tres veces y terminaron una.
+S No se te olvidan los detalles que otros cuentan | No jugás con la gente ni te vas a la primera
+W Mientras lo pensás, se pasa el momento | Si tardan en contestarte, primero buscás qué hiciste mal
+M Que te digan una vez "me gusta platicar con vos". Después de eso, vos escribís primero.
+A d | Te pregunta las cosas con tanta calma que terminás contando todo.
+C a | Quiere la respuesta hoy y vos vas por el primer renglón.
+R c | "A mí ni me gusta" | ¿Yo? Para nada.
+B Tardan en darse cuenta | Todos ya saben, menos vos
+D Entre más te gusta alguien, más indiferente te ponés. El día que más ganas tenés de escribir, dejás el teléfono boca abajo. En vez de "te extrañé" decís "ah, seguís con vida". No es que sintás poco, es que no querés verte débil. Hay quien lo entiende y le da ternura, y hay quien se cansa y se va. Seguro alguien se te fue así.
+F Alguien con mucho pegue y nada de prisa | Nadie sabe mejor que vos a qué hora se conectó.
+S Sabés despertar curiosidad | No dejás tu vida por alguien que apenas conocés
+W Querés que el otro lo diga primero, siempre | Te tardás a propósito y terminás alejándote de verdad
+M Que no se burlen y den el primer paso. Vos das los dos que siguen.
+A a | Esa persona lo dice todo primero. A vos solo te toca decir que sí con la cabeza.
+C d | Cree de verdad que no te interesa y se queda como amistad para siempre.
+R d | "Me quedaba de camino" | Te traje algo. No es nada.
+B Tardan en darse cuenta | Todos lo ven, menos esa persona
+D No decís que te gusta, pero sabés qué día tiene examen y qué comida le cae mal. Acompañás, ayudás y escuchás todos sus problemas. Así te volvés la persona con quien está más a gusto. Lo malo es que ahí se puede quedar la cosa. Si no sabe lo que sentís, no es por despiste: es que nunca se lo dijiste.
+F Una buena amistad, amable con todo el mundo | Sos amable con todos, pero así, así de amable, solo con una persona.
+S Confían en vos porque lo tuyo son hechos | La gente se siente cómoda y se queda
+W Si algo te duele no lo decís, y nadie se entera | Le has dado consejos de amor a quien te gusta
+M Que no te digan solo gracias. Que te pregunten: "¿Y vos qué querés hacer?"
+A b | Los dos van despacio, pero esa persona no olvida nada de lo que hacés.
+C c | Vos ayudaste diez veces y del otro lado, ni una señal. Y los dos se gustan.
+
+## pleito
+T ¿Cómo sos después de pelear? | ¿Todavía no se hablan? | Cómo te enojás y cómo te contentás
+I Ocho momentos que vienen después de pelear con alguien cercano. Puede ser tu pareja, un amigo o alguien de tu casa. Pensá en la última persona con quien peleaste. Se ve cuándo hablás, cuándo te alejás y cómo arreglás las cosas. Hay cuatro resultados.
+Q Pasó una hora desde la pelea.
+- c Estoy pensando en pedir perdón primero | Te duele más estar mal con alguien que no tener la razón.
+- a Ya le marqué | Mientras no lo arreglen, no podés concentrarte en nada.
+- d Repaso lo que dijimos | Antes de pasar la página necesitás entender qué falló.
+- b Todavía quiero estar a solas | Necesitás tiempo para poder hablar. No es que no querás arreglarlo.
+Q Te dicen: "Después hablamos".
+- b Pienso que es lo mejor
+- d Pregunto cuándo es después
+- a Digo que mejor ahora
+- c Me quedo pensando cuánto enojo tendrá
+Q Cuando algo te duele, vos...
+- a Lo digo en el momento | No guardás nada. Con vos nadie tiene que adivinar si hay enojo.
+- c Lo digo riéndome, como de pasada | Tratás de no lastimar. Por eso muchas veces no te entienden.
+- b Lo digo unos días después | Dejás que se enfríe porque en caliente dirías algo feo.
+- d Digo qué día fue y qué pasó | Sabés que si uno lo dice a medias, se repite.
+Q En plena discusión, la otra persona llora.
+- d Le pregunto por qué llora
+- b No sé qué hacer y me quedo ahí
+- c Le digo que me perdone y ya
+- a Le doy un abrazo y seguimos hablando
+Q Te pidieron perdón, pero todavía te duele.
+- c Digo que no pasa nada | Te incomoda ver a alguien con culpa, así que lo terminás vos.
+- d Pregunto: "¿Perdón por qué?" | Te importa menos el perdón que saber si entendió.
+- b Digo que necesito más tiempo | No fingís que ya pasó. Lo tuyo lleva su orden.
+- a Digo que todavía me duele | Preferís decirlo hoy que sacarlo dentro de un mes.
+Q Están cenando y nadie habla.
+- a Digo: "Tenemos que hablar"
+- b Termino y me voy a mi cuarto
+- d Espero a ver si habla primero
+- c Le sirvo un poco más de comida
+Q Pelearon otra vez por lo mismo.
+- b Ya no tengo fuerzas para hablar | Después de chocar varias veces, ya no peleás: te cerrás. Tu silencio es lo más serio.
+- c Pienso que debería aguantar más | Muchas veces se acaba porque vos cedés. Eso no es lo mismo que arreglarlo.
+- a Hoy lo hablamos hasta terminar | Creés que lo que se evita regresa. Te desvelás si hace falta.
+- d "La otra vez hiciste lo mismo" | Te acordás de todo. Tenés razón, y eso enoja más al otro.
+Q Ya se contentaron. Esa noche...
+- d Quedamos en qué hacer la próxima vez | Más que contentarte, querés que no se repita.
+- a Se me olvida y duermo bien | Cuando se arregla, se arregló. Al otro día ya te estás riendo.
+- c Pregunto otra vez si de verdad ya está | Aunque te digan que sí, necesitás verle la cara para creerlo.
+- b Estoy bien, pero hablo poco | Tu cabeza ya perdonó. Lo demás llega un día después.
+R a | "Arreglémoslo hoy" | Esperá, no nos durmamos así.
+B Tardás en contentarte | Dos horas
+D No aguantás dormirte con un pleito pendiente. Decís todo, escuchás todo y, cuando se arregla, se te olvida de verdad. Casi nadie te ha visto guardar rencor. Lo que pasa es que la otra persona todavía está tomando aire y vos ya estás en la puerta esperando. Para vos eso es esfuerzo. Para ella puede sentirse como presión.
+F Alguien impaciente y de palabras fuertes | Cuando el otro se queda callado, te da miedo que ahí se acabe todo.
+S Lo que tenés que decir lo decís de frente | Lo que ya se arregló no lo volvés a sacar
+W Querés respuesta antes de que el otro pueda darla | Cuando hablás rápido, decís cosas que sobraban
+M Que te digan "hablamos en una hora". Con una hora fija, sabés esperar.
+A d | Vos lo sacás y esa persona lo ordena. No pelean dos veces por lo mismo.
+C b | Vos tocás la puerta y del otro lado le ponen llave. Los dos quieren arreglarlo.
+R b | "Ahorita no" | Dame un rato y hablamos.
+B Tardás en contentarte | Un día y medio
+D Cuando te enojás, te callás. Preferís cerrar la boca antes que decir algo de lo que te vas a arrepentir. Caminás, te bañás o dormís, y lo que decís después hasta es cariñoso. El problema es que mientras tanto la otra persona no sabe nada. Vos estás descansando y ella cree que ya no le hablás. Con una frase antes de irte, te ahorrás media pelea.
+F Alguien frío, que se va cuando hay problemas | En tu cuarto estás repitiendo la plática desde el principio.
+S Casi nunca lastimás con palabras cuando hay enojo | Con tiempo, hasta entendés al otro
+W No avisás cuándo vas a volver | De tanto aguantar, a veces ya decidiste irte y nadie sabe
+M Que no te sigan, solo que te digan que te esperan. Salís antes de lo que creen.
+A c | Te deja algo de comer en la puerta y se va sin decir nada. Vos salís con eso en la mano.
+C a | Vos querías hablarlo mañana y esa persona ya se sentó a esperar.
+R c | Quien pide perdón primero | Perdón. ¿Y si mejor comemos?
+B Tardás en contentarte | 10 minutos. Por dentro, un mes
+D Pedís perdón cuando tenés la culpa y cuando no. No es debilidad: para vos es más fácil eso que aguantar un ambiente pesado. Gracias a eso, casi nada termina en un pleito grande. Pero lo que no dijiste se queda adentro. Se junta, y un día llorás por algo chiquito y nadie entiende por qué.
+F Alguien de buen corazón que todo lo entiende | Te acordás de cada cosa a la que le dijiste "no pasa nada".
+S No perdés a la gente por orgullo | Sos quien rompe el hielo después de una pelea
+W Pedís perdón hasta por lo que no hiciste | Cuando algo te duele lo decís en broma, y nadie lo oye
+M Que te pregunten "¿y a vos qué te dolió?". Y si decís que nada, que pregunten otra vez.
+A b | Vos esperás a que se le pase. Esa persona no lo olvida.
+C d | Vos pediste perdón para cerrar el tema y te preguntan: "¿Perdón por qué?"
+R d | "Yo sí me acuerdo" | ¿Te digo exactamente qué dijiste ese día?
+B Tardás en contentarte | Hasta entender por qué
+D Te acordás de quién dijo qué y hasta de qué día era. No es por ganar, es que no querés pelear otra vez por lo mismo. Un "perdón" solo no te alcanza: necesitás que los dos sepan qué pasó. Casi siempre tenés razón. Pero hay momentos en que la otra persona no necesita la razón, necesita oír "qué feo que te sentiste así".
+F Alguien que discute todo y no se deja | Si te acordás tanto es porque te dolió. Eso no lo contás.
+S Hasta con enojo, lo que decís tiene sentido | Lo que prometés después de una pelea, lo cumplís
+W En la pelea de hoy sale lo del año pasado | Explicás cuando el otro necesitaba un abrazo
+M Que no te digan perdón por salir del paso. Que digan por qué, una sola cosa. Con eso basta.
+A a | No esconde nada, así que no tenés que andar adivinando.
+C c | Te dice que no pasa nada y vos preguntás qué es nada. Ahí empieza la segunda pelea.
+
 ## persona
 T ¿Cómo sos en realidad? | Ya estuvo de bromas. Ahora sí te vamos a ver bien. | Tu personalidad de verdad
 I Cuando hay prisa, cuando algo te duele, cuando te piden un favor. Son doce momentos de todos los días y en cada uno se ve cómo te movés. Vemos qué tan rápido reaccionás, cuánto dejás ver lo que sentís y a quién cuidás primero. Con eso sale una de ocho personalidades.

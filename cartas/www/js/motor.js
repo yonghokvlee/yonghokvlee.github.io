@@ -4,13 +4,13 @@ import { aTu } from './trato.js';
 export const DIA = 864e5;
 export const TESTS = 'tarde familia toxico amor vida espantos boda pisto buenagente dicen ex senora'.split(' ');
 // Tests a fondo: presentación, señales sacadas de las respuestas y resultado largo. RES dice cuántos resultados tiene cada uno.
-export const HONDOS = ['zombi', 'persona', 'casa', 'mesa', 'bosque'], TODOS = [...TESTS, ...HONDOS], RES = { zombi: 4, persona: 8, casa: 4, mesa: 4, bosque: 4 };
+export const HONDOS = ['zombi', 'persona', 'casa', 'mesa', 'bosque', 'grupo', 'ligue', 'pleito'], TODOS = [...TESTS, ...HONDOS], RES = { zombi: 4, persona: 8, casa: 4, mesa: 4, bosque: 4, grupo: 4, ligue: 4, pleito: 4 };
 export const LETRAS = 'abcdefgh';
 export const TABLAS = ['chapin', 'telefono', 'mama', 'codo', 'chisme', 'pila'];
 export const AZAR = ['duelo', 'cabeza', 'novela', 'excusa'];
 // Orden en que se abren. El primer día hay ABRE.inicio y cada día de uso suma ABRE.pordia.
-export const ORDEN = 'zombi persona casa tarde mesa bosque familia toxico duelo senora telefono boda dicen amor mama pisto cabeza espantos chisme buenagente codo ex novela chapin vida excusa pila'.split(' ');
-export const ABRE = { inicio: 13, pordia: 1 };
+export const ORDEN = 'grupo ligue pleito persona tarde familia toxico duelo senora telefono boda dicen amor mesa zombi casa bosque mama pisto cabeza espantos chisme buenagente codo ex novela chapin vida excusa pila'.split(' ');
+export const ABRE = { inicio: 16, pordia: 1 };
 export const abiertos = usos => Math.min(ORDEN.length, ABRE.inicio + ABRE.pordia * Math.max(0, usos - 1));
 
 const partes = s => s.split(' | ').map(x => x.trim());
