@@ -1,0 +1,7 @@
+{
+  "appId": "com.yonghokvlee.onda",
+  "appName": "Qué Onda Hoy",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false },
+  "plugins": { "LocalNotifications": { "iconColor": "#D6322B" } }
+}

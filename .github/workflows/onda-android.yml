@@ -1,0 +1,48 @@
+name: onda-android
+# Compila Qué Onda Hoy para Android y la usa en un emulador: una vez como saldrá (sin anuncios) y otra con anuncios de prueba.
+on:
+  push:
+    branches: ["claude/project-thread-uvt6q6"]
+    paths: ["onda/www/**", "onda/android-extra/**", "onda/package*.json", "onda/capacitor.config.json", "onda/tests/emulador.*", ".github/workflows/onda-android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: onda-android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nombre: lanzamiento, anuncios: "0", modo: "" }
+          - { nombre: con-anuncios, anuncios: "1", modo: anuncio }
+    defaults: { run: { working-directory: onda } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: onda/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: node tests/calendario.mjs && node tests/contenido.mjs
+      - run: npm ci
+      - run: android-extra/preparar.sh
+        env: { ANUNCIOS: "${{ matrix.anuncios }}" }
+      - run: cd android && ./gradlew --no-daemon assembleDebug
+      - run: |
+          mkdir -p pruebas
+          A=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
+          "$A" dump badging android/app/build/outputs/apk/debug/app-debug.apk | grep -E "^(package|uses-permission|targetSdk|minSdk|application-label:)" | tee pruebas/paquete.txt
+          if [ "${{ matrix.anuncios }}" = 0 ]; then ! grep -iE "AD_ID|ADSERVICES" pruebas/paquete.txt; fi
+      - uses: actions/upload-artifact@v4
+        with: { name: "onda-apk-${{ matrix.nombre }}", path: onda/android/app/build/outputs/apk/debug/app-debug.apk }
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, working-directory: onda, script: "bash tests/emulador.sh ${{ matrix.modo }}" }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "onda-pruebas-${{ matrix.nombre }}", path: onda/pruebas }
