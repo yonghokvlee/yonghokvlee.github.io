@@ -7,7 +7,7 @@ USAC 기초시험(PCB) 연습 앱. 하루 5분, 인터넷 없이. Expo / React N
 
 ```bash
 npm ci
-npm run build:web && node scripts/servidor.mjs   # 웹으로 보기
+npx expo start --web                             # 웹으로 보기
 npm run score                                    # 100점 채점 (약 1분)
 npm run simular                                  # 가상 수험생 24명, 60일
 ```
