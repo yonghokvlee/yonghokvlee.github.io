@@ -1,4 +1,4 @@
-import { COMPRAS, bolsa, mesa } from './compras.js';
+import { COMPRAS, bolsa, mesa, banda, orillas } from './compras.js';
 import { foto, THREE, grupo } from './taller.js';
 import { VECINOS, vecino } from './gente.js';
 import { COSAS } from './cosas.js';
@@ -8,6 +8,8 @@ import { CAPAS, TINAS, ESTACION, DINERO, FIESTA, PISOS, pieza } from './comida.j
 window.lista = () => ({ dinero: Object.keys(DINERO), capas: Object.keys(CAPAS), tinas: Object.keys(TINAS), estacion: Object.keys(ESTACION), gente: Object.keys(VECINOS), cosas: Object.keys(COSAS), regalos: Object.keys(REGALOS), adornos: Object.keys(ADORNOS), pisos: Object.keys(PISOS), compras: Object.keys(COMPRAS) });
 window.hacer = {
   bolsa: (w, h, f, u = 130) => foto(bolsa(w, h, f), (w + 0.8) * u | 0, (h + 2.6) * u | 0, { alto: h + 2.6, y: 0.55, picado: 0.05, sombra: 5 }),
+  banda: () => foto(banda(), 1200, 350, { alto: 3.5, picado: 0.02, sombra: 7 }),
+  orillas: () => foto(orillas(), 1000, 440, { alto: 4.4, picado: 0.02, sombra: 7 }),
   mesa: () => foto(mesa(), 1000, 860, { alto: 8.4, picado: 0.02, sombra: 7 }),
   compra: (k, u = 110) => { const c = COMPRAS[k], w = c.f[0].length + 0.2, h = c.f.length + 0.2; return foto(grupo(c.h()), w * u | 0, h * u | 0, { alto: h, picado: 0.05, sombra: 4 }); },
   piso: (k, w = 420) => foto(pieza(PISOS, k), w, w * 0.42 | 0, { alto: 1.05, picado: 0.13, sombra: 2 }),
