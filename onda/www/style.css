@@ -90,7 +90,7 @@ nav button{flex:1;min-height:58px;display:grid;place-items:center;font-size:15px
 .bol .esq{flex-direction:column;text-align:center;gap:28px;margin-top:12px}.bol .esq .bo{width:130px;height:130px}.bol .esq b{font-size:27px;line-height:1.35;font-weight:500;text-wrap:balance}.bol:has(.esq) h2{font-size:16px;color:var(--g);font-weight:400}
 .pal{display:grid;gap:12px}.der{margin-left:auto;color:var(--g);font-size:15px}.pal .fila h2{font-size:16px;font-weight:400;color:var(--g)}.w b{font-size:clamp(34px,12.5vw,52px);overflow-wrap:anywhere;line-height:1.2;font-weight:500;display:block}.w span{color:var(--g)}
 .op{display:grid}.op button{display:flex;align-items:center;justify-content:space-between;min-height:58px;border-bottom:1px solid var(--l);font-size:19px}.op .bien{color:var(--anil);font-weight:600;border-color:var(--anil)}.op .mal{color:var(--coch);text-decoration:line-through}.op .ap{color:var(--g)}
-.gran{text-align:center;align-items:center}.gran .go{margin-top:14px}.est.xl{width:220px;height:264px}.rg{font-weight:600}
+.gran{text-align:center;align-items:center}.gran .go{margin-top:14px}.est.xl{width:auto;height:min(264px,34vh);aspect-ratio:5/6}.rg{font-weight:600}
 /* El tejido se hace fila por fila */
 .est.xl.ya g,.soy .an g{animation:teje .25s ease-out both;animation-delay:calc(var(--f)*70ms)}@keyframes teje{from{opacity:0;transform:translateX(-3px)}}
 .soy .top{text-align:center;padding-top:44px;padding-bottom:32px}.soy h1{font-size:38px}.soy .an{width:210px;height:210px;margin:26px auto}.soy .tx{font-size:19px;text-wrap:balance}.soy section{padding-top:24px}
@@ -106,6 +106,6 @@ nav button{flex:1;min-height:58px;display:grid;place-items:center;font-size:15px
 .j3 .top.dia{padding-top:8px;padding-bottom:8px}.j3 .cab{margin:0}.j3 .cab .an{display:none}.j3 .dia h1{font-size:19px!important;margin-top:2px}.j3 .ar{padding:2px 0;line-height:1.25}.j3 .ar p{font-size:16px!important;line-height:1.25}.j3 .areas{padding-top:2px;padding-bottom:2px}
 .bajo .tres{display:none}.bajo .top{padding-top:8px;padding-bottom:12px}.bajo .form{gap:8px;padding-top:12px}.bajo .form input,.bajo .form select{height:46px}
 .soy.bajo .an{width:120px;height:120px;margin:8px auto}.soy.bajo .top{padding-top:16px;padding-bottom:14px}
-@media (max-height:620px){.est.xl{width:140px;height:168px}.flu section{gap:10px}.tresb{margin:12px 0}.sue h1{font-size:23px}}
+@media (max-height:620px){.est.xl{height:150px}.flu section{gap:10px}.tresb{margin:12px 0}.sue h1{font-size:23px}}
 @media (max-width:340px){section,.top,.tit{padding-left:18px;padding-right:18px}details{margin:0 18px}.rengl{margin:0 18px;width:calc(100% - 36px)}nav button{font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
