@@ -122,7 +122,7 @@ export function entender(texto, clientes = [], idioma = 'es') {
   if (g && cada >= g.fin && G[0] !== g && G[0].c % 100 === 0 && G[0].c <= 10000) { g = { ...g, c: g.c * (G[0].c / 100), fin: Math.min(T.length, cada + 2) }; }
   else if (g) {
     // Varios precios en una frase se suman: "pan 5 y leche 9"
-    const precio = x => x !== g && !x.cantidad && x.fin < g.ini && x.ini > 0 && (T[x.fin]?.k === 'y' || [',', '.', ';'].includes(T[x.fin]?.k)) && !['de', ',', '.', ';'].includes(T[x.ini - 1].k) && (x.moneda || PRODUCTO.has(T[x.ini - 1].k) || PRODUCTO.has(T[x.ini - 2]?.k));
+    const precio = x => x !== g && !x.cantidad && x.fin < g.ini && x.ini > 0 && (T[x.fin]?.k === 'y' || [',', '.', ';'].includes(T[x.fin]?.k)) && !['de', ',', '.', ';'].includes(T[x.ini - 1].k) && (x.moneda || (['y', ','].includes(T[x.fin]?.k) && !numero(T, x.fin + 1)) || PRODUCTO.has(T[x.ini - 1].k) || PRODUCTO.has(T[x.ini - 2]?.k));
     // "cinco quetzales de queso y tres de crema"
     const extra = x => g.moneda && x !== g && x.ini > g.fin && T[x.ini - 1].k === 'y' && T[x.fin]?.k === 'de';
     for (const x of G) if (precio(x) || extra(x)) { otros.push(x); g = { ...g, c: g.c + x.c }; }
