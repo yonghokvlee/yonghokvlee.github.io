@@ -23,7 +23,7 @@ jobs:
         with: { node-version: 24, cache: npm, cache-dependency-path: molde/package-lock.json }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - run: sudo apt-get update -q && sudo apt-get install -yq poppler-utils
+      - run: sudo apt-get update -q && sudo apt-get install -yq poppler-utils imagemagick
       - run: npm ci
       - run: npm test
       - run: bash android-extra/preparar.sh

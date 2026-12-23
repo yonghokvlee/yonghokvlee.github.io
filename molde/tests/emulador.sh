@@ -3,8 +3,14 @@ set -x; A=com.yonghokvlee.moldecabal; mkdir -p pruebas
 export PATH="$PATH:$HOME/.maestro/bin"
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk; adb logcat -c || true
 ( cd pruebas && maestro test ../tests/flujo.yaml ); R=$?
+if [ $R -ne 0 ]; then
+  adb exec-out screencap -p > pruebas/9-fallo.png; maestro hierarchy > pruebas/jerarquia.txt
+  grep -oE '"(text|accessibilityText)" : "[^"]+"' pruebas/jerarquia.txt | sort -u | head -60
+fi
 adb shell run-as $A ls -l cache/moldes | tee pruebas/pdf.txt
-for f in $(adb shell run-as $A ls cache/moldes | tr -d '\r'); do adb exec-out run-as $A cat cache/moldes/$f > pruebas/$f; done
-adb logcat -d | grep -E "FATAL|Uncaught|Capacitor.*(Error|error)" | tee pruebas/errores.txt
-[ $R -eq 0 ] || { maestro hierarchy > pruebas/jerarquia.txt; adb exec-out screencap -p > pruebas/fallo.png; }
-! grep FATAL pruebas/errores.txt && exit $R
+adb shell dumpsys package com.google.android.webview | grep -m1 versionName
+adb logcat -d | grep -E "FATAL|Capacitor|chromium" | cut -c1-300 | tail -40 | tee pruebas/registro.txt
+set +x
+# Las capturas van también al registro, en pequeño, para verlas sin descargar nada
+for f in $(find pruebas -name "*.png" | sort); do echo "IMG $(basename $f) $(convert $f -resize 330x -quality 55 jpg:- | base64 -w0)"; done
+! grep FATAL pruebas/registro.txt && exit $R
