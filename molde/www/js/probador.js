@@ -276,7 +276,7 @@ function trama(tipo) { const c = document.createElement('canvas'); c.width = c.h
 
 export function crearProbador() {
   const gl = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }), lienzo = gl.domElement; lienzo.className = 'tresd'; lienzo.setAttribute('aria-hidden', 'true');
-  gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.outputColorSpace = T.SRGBColorSpace;
+  gl.shadowMap.enabled = true; gl.shadowMap.type = 1 /* PCF */; gl.outputColorSpace = T.SRGBColorSpace;
   const es = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 1, 400), gira = new T.Group(); es.add(gira);
   es.add(new T.HemisphereLight('#ffffff', '#b9ae9c', 1.45)); const sol = new T.DirectionalLight('#fff6e6', 2.15); sol.position.set(-14, 22, 26); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024); sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.05; Object.assign(sol.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 5, far: 70 }); es.add(sol, sol.target); const relleno = new T.DirectionalLight('#dfe9ff', 0.7); relleno.position.set(18, 6, 10); es.add(relleno);
   const tr = trama(), ca = trama('canale'), S = T.DoubleSide;

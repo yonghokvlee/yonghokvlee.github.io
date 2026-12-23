@@ -2,7 +2,7 @@
 // Se mide sobre el papel resultante. Los segundos se calculan con supuestos de lectura y toque; no son de gente real.
 import fs from 'fs'; import http from 'http'; import path from 'path'; import { createRequire } from 'module';
 import PERS from './personas.mjs'; import { azar } from '../tests/util.mjs'; import { medirMolde } from '../tests/medir.mjs';
-import { PRENDAS, cuerpo, medidasIniciales, crear } from '../www/js/moldes.js'; import { aplicar } from '../www/js/ajuste.js'; import { repartir, PRUEBA } from '../www/js/hojas.js';
+import { PRENDAS, cuerpo, medidasIniciales, crear, enPapel } from '../www/js/moldes.js'; import { aplicar, partir } from '../www/js/ajuste.js'; import { repartir, PRUEBA } from '../www/js/hojas.js';
 const { chromium } = createRequire('/')('playwright'), raiz = new URL('../www/', import.meta.url).pathname;
 const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2', webmanifest: 'application/json' };
 const semilla = +(process.argv[2] || 1), min = +(process.argv[3] || 0), salida = process.argv[4] || '';
@@ -86,7 +86,7 @@ async function persona(b, P, R) {
       if (!await g.locator('[data-a=impMolde]').count()) k.err.push('no deja imprimir');
       else {
         const d = g.waitForEvent('download'); await tocar('[data-a=impMolde]'); const bytes = fs.readFileSync(await (await d).path());
-        const G = await g.evaluate(() => JSON.parse(localStorage.getItem('moldecabal'))), M = G.moldes[0], r = aplicar(crear(M.prenda, M.m, M.o, M, G.costura), M.aj), s = G.esc[G.papel].s, pl = repartir(r.piezas, G.papel, s), m = medirMolde(bytes, pl, s);
+        const G = await g.evaluate(() => JSON.parse(localStorage.getItem('moldecabal'))), M = G.moldes[0], r = partir(aplicar(crear(M.prenda, M.m, M.o, M, G.costura), M.aj), M.cortes), s = G.esc[G.papel].s, pl = repartir(enPapel(r), G.papel, s), m = medirMolde(bytes, pl, s);
         if (m.faltan) k.err.push(`${quiere}: ${m.faltan}/${m.vistos} puntos fuera de lugar`);
         z.hojas = pl.hojas.length + 1; z.errMM = Math.max(Math.abs(P.imp[0] / s[0] - 1), Math.abs(P.imp[1] / s[1] - 1)) * 500; z.sinCorr = Math.abs(P.imp[1] - 1) * 500; z.via = 'impreso'; z.M = M; if (primera) z.gusto++;
       }
