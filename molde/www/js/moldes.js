@@ -225,7 +225,7 @@ export const PRENDAS = {
     },
   },
 };
-export const ORDEN = ['faldaElastico', 'gabacha', 'pantalon', 'vestido', 'paletones', 'camisa', 'vestidoSuelto', 'playera', 'circular', 'faldaRecta', 'bata'];
+export const ORDEN = ['paletones', 'camisa', 'faldaElastico', 'gabacha', 'pantalon', 'vestido', 'vestidoSuelto', 'playera', 'circular', 'faldaRecta', 'bata'];
 
 export function medidasIniciales(prenda, tipo, v, op = {}) {
   const P = PRENDAS[prenda], c = cuerpo(tipo, v), r = {};

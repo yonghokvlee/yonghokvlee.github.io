@@ -83,6 +83,7 @@ function mesa(r, alto = 250) {
 const cinta = (id, val, min, max, paso = 0.5) => `<div class="cinta" data-cinta="${id}" data-min="${min}" data-max="${max}" data-paso="${paso}" data-val="${val}"><button data-a="paso" data-d="-1" aria-label="-">−</button><div class="ventana"><div class="tira"></div><i></i></div><button data-a="paso" data-d="1" aria-label="+">+</button></div>`;
 const PX = 14; // px por paso
 let alMover = {};
+const nombreCinta = c => { const id = c.dataset.cinta; return id === 'm' ? $('#hoja h2').textContent : id[0] === 'l' ? c.previousElementSibling?.textContent.trim() || t('medidas') : t('estatura'); };
 function montarCintas(raiz) {
   for (const c of raiz.querySelectorAll('.cinta')) {
     const min = +c.dataset.min, max = +c.dataset.max, paso = +c.dataset.paso, v = c.querySelector('.ventana'), tira = c.querySelector('.tira'), n = Math.round((max - min) / paso);
@@ -91,14 +92,15 @@ function montarCintas(raiz) {
     const inU = G.un === 'in', pu = inU ? paso / 2.54 : paso, est = 'vh'.includes(c.dataset.cinta), cada = est ? (inU ? 12 : 10) : Math.round(1 / pu); let h = '';
     for (let i = 0; i <= n; i++) { const k = Math.round((inU ? (min + i * paso) / 2.54 : min + i * paso) / pu), mayor = k % cada === 0; h += `<b class="${mayor ? 'm' : k % (cada / 2) === 0 ? 'd' : ''}" style="left:${i * PX}px">${mayor ? `<span>${Math.round(k * pu)}</span>` : ''}</b>`; }
     tira.innerHTML = h;
+    const anunciar = () => { v.setAttribute('aria-valuenow', c.dataset.val); v.setAttribute('aria-valuetext', med(+c.dataset.val)); };
     let prog = -1; // última posición puesta por la app: ese desplazamiento no cuenta como gesto
     const ir = x => { prog = Math.round((x - min) / paso) * PX; v.scrollLeft = prog; };
     ir(+c.dataset.val);
     c.mover = d => { const x = Math.min(max, Math.max(min, +c.dataset.val + d * paso)); ir(x); poner1(x); };
-    c.fijar = x => { x = Math.min(max, Math.max(min, x)); ir(x); c.dataset.val = x; };
-    const poner1 = x => { x = Math.round(x * 1000) / 1000; if (x === +c.dataset.val) return; c.dataset.val = x; alMover[c.dataset.cinta]?.(x); };
+    c.fijar = x => { x = Math.min(max, Math.max(min, x)); ir(x); c.dataset.val = x; anunciar(); };
+    const poner1 = x => { x = Math.round(x * 1000) / 1000; if (x === +c.dataset.val) return; c.dataset.val = x; anunciar(); alMover[c.dataset.cinta]?.(x); };
     v.addEventListener('scroll', () => { if (!c.isConnected || Math.abs(v.scrollLeft - prog) < 1.5) return; prog = -1; poner1(Math.min(max, Math.max(min, min + Math.round(v.scrollLeft / PX) * paso))); }, { passive: true });
-    v.tabIndex = 0; v.setAttribute('role', 'slider'); v.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); c.mover(d); } };
+    v.tabIndex = 0; v.setAttribute('role', 'slider'); v.setAttribute('aria-label', nombreCinta(c)); v.setAttribute('aria-valuemin', min); v.setAttribute('aria-valuemax', max); anunciar(); v.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); c.mover(d); } };
   }
 }
 
@@ -114,7 +116,7 @@ const dibujo = p => vista(p.prenda, crear(p.prenda, p.m, p.o, p, 10), p.m, p.o, 
 const muestra = {}; // las prendas de la portada no cambian: se dibujan una vez
 const mini = g => muestra[g] ??= (() => { const C = PRENDAS[g], tipo = C.tipos.includes('nino') && !['bata', 'circular', 'faldaRecta', 'vestidoSuelto'].includes(g) ? 'nino' : 'mujer', v = tipo === 'nino' ? 116 : 'M', o = Object.fromEntries(Object.entries(C.opciones).map(([k, a]) => [k, a.includes('normal') ? 'normal' : a[0]])); return dibujo({ prenda: g, tipo, v, o, m: medidasIniciales(g, tipo, v, o) }); })();
 // Portada: un vestido que se arma con las piezas de su molde y crece con la cinta
-const HEROE = [{ d: 'flores', c: 1 }, { d: 'jaspe', c: 1 }, { d: 'lunares', c: 3 }, { d: 'cuadritos', c: 0 }];
+const HEROE = [{ d: 'flores', c: 1 }, { d: 'espiga', c: 1 }, { d: 'lunares', c: 3 }, { d: 'cuadritos', c: 0 }];
 const heroe = { v: 110, tela: 0, visto: false };
 const prendaHeroe = () => { const o = { mangas: 'corta' }; return { prenda: 'vestido', tipo: 'nino', v: heroe.v, o, m: medidasIniciales('vestido', 'nino', heroe.v, o), tela: HEROE[heroe.tela] }; };
 const estTxt = v => G.un === 'in' ? Math.round(v / 2.54) + ' in' : med(v);
@@ -137,6 +139,11 @@ function armar(svg) { // las piezas de papel se juntan y se vuelven tela
   }
   svg.classList.add('armando'); setTimeout(() => { svg.classList.remove('armando'); svg.querySelectorAll('.papel').forEach(e => e.remove()); }, 2300);
 }
+// Las prendas de la lista se dibujan una por una después del primer cuadro, para que la portada salga de inmediato
+function completar() {
+  const b = [...document.querySelectorAll('.prendas button')].find(x => !muestra[x.dataset.v]); if (!b) return;
+  setTimeout(() => { if (b.isConnected) { mini(b.dataset.v); b.querySelector('svg').outerHTML = muestra[b.dataset.v]; completar(); } }, 16);
+}
 function inicio() {
   const g = G.moldes, u = g[0], p = u || prendaHeroe();
   app.className = 'inicio';
@@ -147,15 +154,15 @@ function inicio() {
   ${u ? '' : G.un === 'in' ? cinta('h', Math.round(heroe.v / 2.54) * 2.54, 31 * 2.54, 59 * 2.54, 2.54) : cinta('h', heroe.v, 80, 150, 1)}
   <button class="pri" data-a="${u ? 'abrirG' : 'hacer'}" data-v="${u ? u.id : 'vestido'}">${t(u ? 'seguirMolde' : 'hacerVestido')}</button>
   ${g.length > 1 || (u && creceDe(u)) ? `<h2>${t('misMoldes')}</h2><div class="guardados">${g.map(m => `<button data-a="abrirG" data-v="${m.id}">${m.fotoFin ? `<img src="${m.fotoFin}" alt="">` : dibujo(m)}<span><b>${esc(m.nombre || tituloDe(m))}</b><small>${esc(m.nombre ? tituloDe(m) : cuerpoTxt(m))}</small>${m.hecha ? `<i class="hecha">${t('hecha')}</i>` : ''}${creceDe(m) ? `<em>${t('crecio', { n: creceDe(m) })}</em>` : ''}</span></button>`).join('')}</div>` : ''}
-  <h2>${t('queCoser')}</h2><div class="prendas">${ORDEN.map(p => { const c = PRENDAS[p]; return `<button data-a="prenda" data-v="${p}">${mini(p)}<b>${t('p_' + p)}</b><small>${t('nivel' + c.nivel)}</small></button>`; }).join('')}</div>`;
-  montarCintas(app);
+  <h2>${t('queCoser')}</h2><div class="prendas">${ORDEN.map(p => { const c = PRENDAS[p]; return `<button data-a="prenda" data-v="${p}">${muestra[p] || '<svg class="viva" aria-hidden="true"></svg>'}<b>${t('p_' + p)}</b><small>${t('nivel' + c.nivel)}</small></button>`; }).join('')}</div>`;
+  montarCintas(app); completar();
   alMover.h = v => { heroe.v = v; $('#vh').textContent = estTxt(v); $('.escena').innerHTML = grande(prendaHeroe()); };
   if (!heroe.visto) { heroe.visto = true; armar($('.escena .viva')); }
 }
 const creceDe = m => { const n = Math.floor((Date.now() - m.fecha) / 2629800000); return m.tipo === 'nino' && n >= 4 ? n : 0; };
 const cuadro = () => P.molde ? mesa(P.r) : vista(P.prenda, P.r, P.m, P.o, telaDe(P));
 let nR = 0;
-const retazo = x => { const id = 'r' + (++nR); return `<svg viewBox="0 0 60 60" aria-hidden="true"><defs>${patron(id, x, x.d === 'jaspe' || x.d === 'escoces' ? 0.6 : x.d === 'mezclilla' ? 1.4 : 0.9)}</defs><rect width="60" height="60" fill="url(#${id})"/></svg>`; };
+const retazo = x => { const id = 'r' + (++nR); return `<svg viewBox="0 0 60 60" aria-hidden="true"><defs>${patron(id, x, x.d === 'escoces' ? 0.6 : x.d === 'mezclilla' ? 1.4 : 0.9)}</defs><rect width="60" height="60" fill="url(#${id})"/></svg>`; };
 function resumen() {
   const n = P.plan.hojas.length, L = P.metros;
   return `<div class="datos"><span><b>${n ? nHojas(n + 1) : t('sinImprimir')}</b></span><span><b>${t('telaDe')} ${G.un === 'in' ? (L.largo / 914.4).toFixed(1).replace('.0', '') + ' yd' : (L.largo / 1000).toFixed(2) + ' m'}</b><small>${L.cabe ? t('telaAprox') : t('telaAncha')}</small></span></div>`;
@@ -168,7 +175,7 @@ function prenda() {
   app.className = 'detalle';
   app.innerHTML = cab(P.nombre ? `${tituloDe(P)} · ${P.nombre}` : tituloDe(P), `<button class="tx" data-a="guardar">${t('guardar')}</button>`) + `
   <div class="tablero"><div id="mesa">${cuadro()}</div><div class="lados" role="group">${['verPrenda', 'verMolde'].map((x, i) => `<button data-a="lado" data-v="${i}" aria-pressed="${!!P.molde === !!i}">${t(x)}</button>`).join('')}</div></div>
-  <div class="telas" role="group" aria-label="${t('tela')}"><label class="foto${P.foto ? ' si' : ''}" aria-label="${t('miTela')}">${P.foto ? `<img src="${P.foto}" alt="">` : ic('camara')}<input type="file" accept="image/*" data-foto="tela"></label>${TELAS.map(d => `<button data-a="tela" data-v="${d}" aria-label="${t('f_' + d)}" aria-pressed="${!P.foto && telaDe(P).d === d}">${retazo({ d, c: telaDe(P).c ?? 1 })}</button>`).join('')}</div>
+  <div class="telas" role="group" aria-label="${t('tela')}"><label class="foto${P.foto ? ' si' : ''}" aria-label="${t('miTela')}">${P.foto ? `<img src="${P.foto}" alt="">` : ic('camara')}<input type="file" accept="image/*" data-foto="tela" aria-label="${t('miTela')}"></label>${TELAS.map(d => `<button data-a="tela" data-v="${d}" aria-label="${t('f_' + d)}" aria-pressed="${!P.foto && telaDe(P).d === d}">${retazo({ d, c: telaDe(P).c ?? 1 })}</button>`).join('')}</div>
   ${!P.colores || P.foto || telaDe(P).d === 'mezclilla' ? '' : `<div class="colores" role="group" aria-label="${t('color')}">${[...COLORES, '#F6F4EE'].map((c, i) => `<button data-a="color" data-v="${i}" aria-label="${t('color')} ${i + 1}" aria-pressed="${telaDe(P).c === i}"><i style="background:${c}"></i></button>`).join('')}</div>`}
   <div id="res">${resumen()}</div>
   <section>${per.length || C.tipos.length > 1 ? `<h2>${t('paraQuien')}</h2>` : ''}${per.length ? chips('persona', per.map(x => x.nombre), P.nombre, x => x) : ''}${C.tipos.length > 1 ? chips('tipo', C.tipos, P.nombre ? '' : P.tipo, x => t(x)) : ''}
