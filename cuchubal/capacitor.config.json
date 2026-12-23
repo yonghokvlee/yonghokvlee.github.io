@@ -1,0 +1,7 @@
+{
+  "appId": "com.yonghokvlee.cuchubal",
+  "appName": "Mi Cuchubal",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false },
+  "plugins": { "LocalNotifications": { "iconColor": "#0F4C4A" } }
+}

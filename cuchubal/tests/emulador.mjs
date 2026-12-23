@@ -1,0 +1,12 @@
+// Controla la app instalada por el puerto de depuración del WebView (sin librerías).
+const l = await (await fetch("http://localhost:9333/json")).json(), ws = new WebSocket(l.find(x => x.type === "page").webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; });
+let id = 0, bad = false; const wait = ms => new Promise(r => setTimeout(r, ms));
+const ev = x => new Promise((res, rej) => { const i = ++id, h = m => { const d = JSON.parse(m.data); if (d.id !== i) return; ws.removeEventListener("message", h); d.result?.exceptionDetails ? rej(new Error(JSON.stringify(d.result.exceptionDetails))) : res(d.result.result.value); }; ws.addEventListener("message", h); ws.send(JSON.stringify({ id: i, method: "Runtime.evaluate", params: { expression: x, awaitPromise: true, returnByValue: true } })); });
+const tap = async s => { if (!await ev(`(()=>{const e=document.querySelector(${JSON.stringify(s)});e?.click();return !!e})()`)) throw new Error("no está " + s); await wait(400); }, a = x => tap(`[data-a="${x}"]`);
+const ok = (c, m) => { console.log(c ? "✓" : "✗", m); bad ||= !c; };
+ok(await ev("Capacitor.isNativePlatform()"), "nativo");
+if (await ev("!!document.querySelector('[data-a=\"lang:es\"]')")) await a("lang:es");
+await a("new"); await ev(`(()=>{const f=document.querySelector("form");f.name.value;f.elements.name.value="Oficina";f.elements.amount.value="500";f.elements.who.value="Ana 5555 1234\\nLuis\\nMarta\\nDon Beto"})()`);
+await tap("form .go"); await a("raffle"); await a("create"); ok(await ev("document.querySelectorAll('.mem li').length") === 4, "cuatro personas sin internet");
+await a("pay:m0"); await a("opts"); await tap('[data-c="alarm"]'); await wait(2500); const n = await ev("capacitorExports.registerPlugin('LocalNotifications').getPending().then(r=>r.notifications.length)"); ok(n >= 7 && n <= 8, "avisos solo en días de cobro: " + n);
+await a("group"); await a("share"); await wait(4000); console.log(bad ? "FALLÓ" : "TODO BIEN"); process.exit(bad ? 1 : 0);

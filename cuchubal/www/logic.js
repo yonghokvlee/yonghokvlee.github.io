@@ -1,0 +1,90 @@
+// Reglas del cuchubal. Sin pantalla ni almacenamiento, para poder probarlas solas.
+export const DAY = 864e5;
+const at = (y, m, d) => new Date(y, m, d, 12);
+const lastDay = (y, m) => new Date(y, m + 1, 0).getDate();
+export const parseDate = s => { const [y, m, d] = s.split("-").map(Number); return at(y, m - 1, d); };
+export const isoDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const days = (a, b) => Math.round((at(b.getFullYear(), b.getMonth(), b.getDate()) - at(a.getFullYear(), a.getMonth(), a.getDate())) / DAY);
+
+/** Fecha del turno i (desde 0). freq: s = semana, q = quincena (15 y fin de mes), m = mes. */
+export function turnDate(g, i) {
+  const s = parseDate(g.start), y = s.getFullYear(), m = s.getMonth(), d = s.getDate();
+  if (g.freq === "s") return at(y, m, d + 7 * i);
+  if (g.freq === "m") { const n = at(y, m + i, 1); return at(n.getFullYear(), n.getMonth(), Math.min(d, lastDay(n.getFullYear(), n.getMonth()))); }
+  const k = (d <= 15 ? 0 : 1) + i, n = at(y, m + Math.floor(k / 2), 1);
+  return at(n.getFullYear(), n.getMonth(), k % 2 ? lastDay(n.getFullYear(), n.getMonth()) : 15);
+}
+export const finished = g => g.round >= g.members.length;
+export const receiver = g => g.members[g.round];
+/** Quienes deben poner en el turno r. Si el que recibe no pone, se le quita de la lista. */
+export const payers = (g, r = g.round) => g.members.filter((m, i) => g.selfPays || i !== r);
+export const isPaid = (g, id, r = g.round) => !!g.paid[r]?.[id];
+export const paidList = (g, r = g.round) => payers(g, r).filter(m => isPaid(g, m.id, r));
+export const pendingList = (g, r = g.round) => payers(g, r).filter(m => !isPaid(g, m.id, r));
+export const pot = g => g.amount * payers(g, 0).length;
+export const started = g => g.round > 0 || Object.values(g.paid).some(r => Object.keys(r).length);
+export const daysLeft = (g, now = new Date(), r = g.round) => days(now, turnDate(g, r));
+
+export function togglePaid(g, id) {
+  if (finished(g)) return;
+  const r = (g.paid[g.round] ??= {});
+  if (r[id]) delete r[id]; else r[id] = 1;
+}
+/** Marca a todos; quien organiza quita después a los que faltan. */
+export function payAll(g) { if (!finished(g)) { const r = (g.paid[g.round] ??= {}); for (const m of payers(g)) r[m.id] = 1; } }
+export function closeRound(g) { if (!finished(g)) g.round++; }
+export function reopenRound(g) { if (g.round > 0) g.round--; }
+
+/** Avisos: solo el día antes y el día de cobro, a las 8 de la mañana. Nunca avisos para "volver a la app". */
+export function reminders(groups, now = Date.now()) {
+  const out = [];
+  for (const g of groups) for (let i = g.round; i < Math.min(g.members.length, g.round + 6); i++) for (const b of [1, 0]) { const d = turnDate(g, i); d.setDate(d.getDate() - b); d.setHours(8, 0, 0, 0); if (+d > now) out.push({ g, i, before: b, at: d }); }
+  return out.sort((a, b) => a.at - b.at).slice(0, 60);
+}
+
+/** Sorteo: la primera persona ("la mano") se queda si keepFirst. Usa azar criptográfico. */
+export function raffle(members, keepFirst, rnd = n => { const max = Math.floor(2 ** 32 / n) * n; let x; do x = crypto.getRandomValues(new Uint32Array(1))[0]; while (x >= max); return x % n; }) {
+  const head = keepFirst ? members.slice(0, 1) : [], a = members.slice(head.length);
+  for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return [...head, ...a];
+}
+
+/** Lee nombres escritos o pegados: uno por línea o con comas, con teléfono opcional. */
+export function parseMembers(text) {
+  return text.split(/[\n,;]+/).map(l => l.replace(/^\s*(?:\d{1,2}\s*[.)-]\s+|\d{1,2}[.)]\s*|[-*•]\s*)/, "").replace(/[✅✔️☑]/gu, "").trim()).filter(Boolean).map(l => {
+    const p = l.match(/(\+\d[\d\s-]{8,}\d|\b(?:502[\s-]?)?\d{4}[\s-]?\d{4})\s*$/), phone = p ? p[1].replace(/\D/g, "") : "";
+    return { name: (p ? l.slice(0, p.index) : l).replace(/[\s:–-]+$/, "").trim().slice(0, 40), phone };
+  }).filter(m => m.name);
+}
+export const waPhone = p => { const d = (p || "").replace(/\D/g, ""); return d.length === 8 ? "502" + d : d.length >= 10 ? d : ""; };
+export const waLink = (phone, text) => `https://wa.me/${waPhone(phone)}?text=${encodeURIComponent(text)}`;
+export const money = n => "Q" + (Math.round(n * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0 });
+
+/** Revisa un respaldo antes de aceptarlo: solo pasan los campos conocidos y bien formados. */
+export function cleanBackup(x) {
+  if (x?.app !== "cuchubal" || !Array.isArray(x.groups)) return null;
+  const out = [];
+  for (const g of x.groups) {
+    if (!(g?.amount > 0) || !/^\d{4}-\d\d-\d\d$/.test(g.start) || !["s", "q", "m"].includes(g.freq) || !Array.isArray(g.members) || g.members.length < 2) return null;
+    const members = g.members.map((m, i) => ({ id: "m" + i, name: String(m?.name || "").slice(0, 40) || "?", phone: String(m?.phone || "").replace(/\D/g, "") }));
+    const idx = Object.fromEntries(g.members.map((m, i) => [m?.id, "m" + i])), paid = {};
+    for (const [r, v] of Object.entries(g.paid || {})) if (/^\d+$/.test(r) && v && typeof v === "object") { paid[r] = {}; for (const id of Object.keys(v)) if (idx[id]) paid[r][idx[id]] = 1; }
+    out.push({ id: newId(), name: String(g.name || "Cuchubal").slice(0, 40), amount: Number(g.amount), freq: g.freq, start: g.start, selfPays: !!g.selfPays, members, round: Math.max(0, Math.min(members.length, Math.floor(Number(g.round)) || 0)), paid });
+  }
+  return out;
+}
+export const newId = () => "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* Anuncios. Un anuncio de pantalla completa solo sale DESPUÉS de terminar algo, nunca al abrir,
+   al salir, al marcar pagos ni al cobrar. Límites más estrictos que los de Google. */
+// Apagados en la primera versión: se encienden cuando haya muchos usuarios (ver docs).
+export const AD = { ON: false, FREE_SHARES: 1, GAP: 3 * 60e3, PER_DAY: 4 };
+export function canInterstitial(a, now) {
+  if ((a.done || 0) <= AD.FREE_SHARES) return false;
+  if (a.last && now - a.last < AD.GAP) return false;
+  return !(a.day === isoDate(new Date(now)) && a.count >= AD.PER_DAY);
+}
+export function countInterstitial(a, now) {
+  const d = isoDate(new Date(now)); if (a.day !== d) { a.day = d; a.count = 0; }
+  a.count++; a.last = now;
+}

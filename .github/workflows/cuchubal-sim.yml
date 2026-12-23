@@ -1,0 +1,30 @@
+name: cuchubal-sim
+# Simulación larga: 20 organizadores inventados usan la app en un navegador, 4 grupos en paralelo, 130 minutos.
+on:
+  push:
+    branches: ["claude/project-thread-osu8z7"]
+    paths: ["cuchubal/www/**", "cuchubal/tests/sim.mjs", ".github/workflows/cuchubal-sim.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cuchubal-sim-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 160
+    strategy:
+      fail-fast: false
+      matrix: { seed: [11, 12, 13, 14] }
+    defaults: { run: { working-directory: cuchubal } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node --test tests/logic.test.mjs
+      - run: npm install --no-save --no-audit --no-fund playwright@1.56.1 && npx playwright install --with-deps chromium
+      - run: node tests/sim.mjs 130 ${{ matrix.seed }} sim-${{ matrix.seed }}.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "sim-${{ matrix.seed }}", path: "cuchubal/sim-${{ matrix.seed }}.json" }

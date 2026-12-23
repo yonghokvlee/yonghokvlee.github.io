@@ -1,0 +1,35 @@
+import test from "node:test"; import assert from "node:assert/strict";
+import * as L from "../www/logic.js"; import { LANGS } from "../www/i18n.js";
+const mk = (x = {}) => ({ amount: 500, freq: "m", start: "2027-01-31", selfPays: true, members: ["Ana", "Luis", "Marta"].map((name, i) => ({ id: "m" + i, name, phone: "" })), round: 0, paid: {}, ...x });
+const ds = (g, n) => Array.from({ length: n }, (_, i) => L.isoDate(L.turnDate(g, i)));
+test("fechas", () => {
+  assert.deepEqual(ds(mk(), 3), ["2027-01-31", "2027-02-28", "2027-03-31"]);
+  assert.deepEqual(ds(mk({ freq: "q", start: "2027-01-10" }), 4), ["2027-01-15", "2027-01-31", "2027-02-15", "2027-02-28"]);
+  assert.deepEqual(ds(mk({ freq: "q", start: "2026-12-23" }), 3), ["2026-12-31", "2027-01-15", "2027-01-31"]);
+  assert.deepEqual(ds(mk({ freq: "s", start: "2026-12-25" }), 2), ["2026-12-25", "2027-01-01"]);
+});
+test("bote y pagos", () => {
+  const g = mk(); assert.equal(L.pot(g), 1500); assert.equal(L.pot(mk({ selfPays: false })), 1000);
+  L.togglePaid(g, "m1"); assert.deepEqual(L.pendingList(g).map(m => m.id), ["m0", "m2"]); L.togglePaid(g, "m1"); assert.equal(L.paidList(g).length, 0);
+  L.closeRound(g); L.closeRound(g); L.closeRound(g); L.closeRound(g); assert.equal(g.round, 3); assert.ok(L.finished(g)); L.reopenRound(g); assert.equal(L.receiver(g).name, "Marta");
+});
+test("sorteo conserva a todos y a la mano", () => {
+  const a = [..."abcdefgh"]; for (let i = 0; i < 200; i++) { const r = L.raffle(a, true); assert.equal(r[0], "a"); assert.deepEqual([...r].sort(), a); }
+  const n = {}; for (let i = 0; i < 6000; i++) { const k = L.raffle([1, 2, 3], false).join(""); n[k] = (n[k] || 0) + 1; } assert.equal(Object.keys(n).length, 6); for (const v of Object.values(n)) assert.ok(v > 800 && v < 1200);
+});
+test("lista pegada", () => {
+  assert.deepEqual(L.parseMembers("1. Ana 5555 1234\n2) Luis ✅\n- Marta: +502 5555-9876\n\n3 Reyes, Sofía"), [{ name: "Ana", phone: "55551234" }, { name: "Luis", phone: "" }, { name: "Marta", phone: "50255559876" }, { name: "3 Reyes", phone: "" }, { name: "Sofía", phone: "" }]);
+  assert.deepEqual(L.parseMembers("Ana 2 5555 1234\nLuis 50255551234\nMark +1 202 555 0123\nGrupo 12"), [{ name: "Ana 2", phone: "55551234" }, { name: "Luis", phone: "50255551234" }, { name: "Mark", phone: "12025550123" }, { name: "Grupo 12", phone: "" }]);
+  assert.equal(L.waPhone("5555 1234"), "50255551234"); assert.ok(L.waLink("", "a&b").startsWith("https://wa.me/?text=a%26b"));
+});
+test("avisos: solo víspera y día de cobro, en el futuro", () => { const r = L.reminders([mk()], +new Date(2027, 0, 30, 12)); assert.equal(r.length, 5); assert.equal(r[0].before, 0); assert.equal(L.isoDate(r[1].at), "2027-02-27"); assert.ok(r.every(x => x.at.getHours() === 8)); });
+test("respaldo", () => {
+  assert.equal(L.cleanBackup({ groups: [] }), null); assert.equal(L.cleanBackup({ app: "cuchubal", groups: [{ amount: 1 }] }), null);
+  const g = mk({ name: "X", round: 1, paid: { 0: { m0: 1, zz: 1 } } }), [r] = L.cleanBackup(JSON.parse(JSON.stringify({ app: "cuchubal", groups: [g] }))); assert.deepEqual(r.paid, { 0: { m0: 1 } }); assert.equal(r.round, 1);
+});
+test("anuncios: nunca la primera vez, con pausa y tope diario", () => {
+  const a = { done: 1 }, t0 = +new Date(2027, 0, 5, 9); assert.equal(L.canInterstitial(a, t0), false); a.done = 2; assert.ok(L.canInterstitial(a, t0)); L.countInterstitial(a, t0);
+  assert.equal(L.canInterstitial(a, t0 + 6e4), false); for (let i = 1; i < 4; i++) { assert.ok(L.canInterstitial(a, t0 + i * 3e5)); L.countInterstitial(a, t0 + i * 3e5); }
+  assert.equal(L.canInterstitial(a, t0 + 9e6), false); assert.ok(L.canInterstitial(a, t0 + L.DAY));
+});
+test("los tres idiomas tienen lo mismo", () => { const k = o => Object.keys(o).sort(); for (const l of ["en", "ko"]) { assert.deepEqual(k(LANGS[l]), k(LANGS.es)); assert.deepEqual(k(LANGS[l].msg), k(LANGS.es.msg)); } });
