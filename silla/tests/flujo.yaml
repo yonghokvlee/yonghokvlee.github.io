@@ -15,5 +15,5 @@ appId: com.yonghokvlee.sillallena
 - takeScreenshot: 2-nueva
 - tapOn: {text: ".*(8|9|10|11|12|1|2|3|4|5):[0-9]{2} (am|pm)", index: 0}
 - tapOn: "Guardar cita"
-- extendedWaitUntil: {visible: "Cita guardada", timeout: 8000}
+- extendedWaitUntil: {visible: "Cita apuntada", timeout: 8000}
 - takeScreenshot: 3-guardada
