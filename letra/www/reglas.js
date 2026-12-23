@@ -1,0 +1,83 @@
+// Reglas del juego, sin pantalla: letras del día, categorías, puntos, racha y cuaderno.
+import { CATS, comunes, norm, inicial, idioma } from "./juez.js";
+// Cada día una letra fácil, una media y una difícil: 7 x 3, y el abecedario se completa cada semana.
+// En coreano son consonantes iniciales; hay 13, así que las que más palabras tienen salen dos veces por semana.
+const GR = { es: ["acmpstl", "bdefgrv", "hijnoqu"], en: ["sbcpmta", "dfghlrw", "eijknov"], ko: ["ㄱㅅㅇㅈㅂㅎㄷ", "ㅁㄴㅊㅍㅌㅋㄱ", "ㅇㅂㄱㅅㅎㄷㅈ"] };
+export const letrasIdioma = i => [...new Set(GR[i].join(""))].sort((a, b) => a.localeCompare(b, i));
+export const letras = () => letrasIdioma(idioma);
+export const TIEMPO = { normal: 90, rapido: 45, calma: 0 };
+export const dia = (d = new Date()) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+export const semana = j => Math.floor((j + 3) / 7); // las semanas empiezan en lunes
+const azar = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const barajar = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+export const letrasDe = j => { // en coreano se vuelve a barajar hasta que ningún día repita letra
+  const r = azar(semana(j) * 7919); for (;;) { const g = GR[idioma].map(x => barajar(x, r)); if (g[0].every((_, i) => new Set(g.map(x => x[i])).size === 3)) return g.map(x => x[(j + 3) % 7]); }
+};
+export const sirve = (c, l, min = 7) => comunes(c, l).length >= min;
+const FAMILIAS = [["nombre", "apellido"], ["animal"], ["lugar"], ["comida", "fruta"], ["cosa", "ropa", "oficio", "cuerpo", "color", "deporte"]];
+export function catsDe(j, l) { // cinco categorías que esa letra sí puede llenar
+  const r = azar(j * 131 + l.charCodeAt(0)); const s = FAMILIAS.map(f => barajar(f.filter(c => sirve(c, l)), r)[0]).filter(Boolean);
+  for (const c of barajar(CATS, r)) if (s.length < 5 && !s.includes(c) && sirve(c, l)) s.push(c);
+  return s;
+}
+export const PTS = { bien: 10, casi: 10, mia: 5, llena: 10 };
+export const puntos = f => f.reduce((a, x) => a + (x.r === "bien" || x.r === "casi" ? PTS.bien : x.ok ? (x.existe && !x.en ? PTS.bien : PTS.mia) : 0), 0) + (f.every(vale) ? PTS.llena : 0);
+export const vale = x => x.r === "bien" || x.r === "casi" || !!x.ok;
+export const MAXIMO = 3 * (5 * PTS.bien + PTS.llena);
+
+// Racha: perdona un día suelto cada semana, para que un descuido no borre el esfuerzo.
+export function jugoHoy(S, j) {
+  const r = S.racha ||= { n: 0, ult: 0, perdon: 0 }; if (r.ult === j) return r;
+  const falto = j - r.ult - 1;
+  if (r.ult && falto === 1 && semana(j) !== r.perdon) { r.perdon = semana(j); r.n++; r.uso = j; } else r.n = r.ult && falto === 0 ? r.n + 1 : 1;
+  r.ult = j; r.max = Math.max(r.max || 0, r.n); return r;
+}
+export const rachaViva = (S, j) => { const r = S.racha; if (!r?.ult) return 0; const f = j - r.ult - 1; return f <= 0 || (f === 1 && semana(j) !== r.perdon) ? r.n : 0; };
+
+// Cuaderno: una casilla por letra y categoría.
+const CAS = {}; export const casillas = () => CAS[idioma] ||= letras().flatMap(l => CATS.filter(c => sirve(c, l, 4)).map(c => l + ":" + c));
+export function apuntar(S, l, c, w) { const k = l + ":" + c, a = (S.cua ||= {})[k] ||= []; const n = norm(w); if (a.some(x => norm(x) === n)) return null; a.push(w); return a.length === 1 ? "casilla" : "palabra"; }
+export const llenas = S => casillas().filter(k => S.cua?.[k]?.length).length;
+export const palabras = S => Object.values(S.cua || {}).reduce((a, x) => a + x.length, 0);
+export const huecos = (S, l) => casillas().filter(k => k[0] === l && !S.cua?.[k]?.length).map(k => k.slice(2));
+export function practica(S, r = Math.random, l) { // la letra con más huecos, y primero sus huecos
+  l ||= barajar(letras(), r).sort((a, b) => huecos(S, b).length - huecos(S, a).length)[0];
+  const h = barajar(huecos(S, l), r), o = barajar(casillas().filter(k => k[0] === l).map(k => k.slice(2)).filter(c => !h.includes(c)), r);
+  return { l, cats: [...h, ...o].slice(0, 5).sort((a, b) => CATS.indexOf(a) - CATS.indexOf(b)) };
+}
+export function relampago(r = Math.random, antes) { for (;;) { const L = letras(), l = L[Math.floor(r() * L.length)], c = CATS[Math.floor(r() * 12)]; if (sirve(c, l, idioma === "es" ? 24 : 15) && l + c !== antes) return { l, c }; } }
+
+// Palabras de aquí. Se celebran cuando alguien las escribe y salen primero en los ejemplos.
+const CHAPINAS = new Set(("azacuán cenzontle chompipe chucho clarinero cusuco cutete coche chocoyo cotuza guapote güis jute juilín masacuata pizote quetzal ronrón saraguate sanate tacuacín tecolote tepezcuintle taltuza tigrillo zompopo xolo zopilote micoleón casampulga chinchintor garrobo barba~amarilla talconete coralillo colocho patojo " +
+  "atol~de~elote atol~blanco atol~shuco bolovique boxbol buñuelos canillitas~de~leche champurradas chilaquilas chirmol chojín chuchitos cubiletes dobladas enchiladas envueltos~de~ejote fiambre garnachas guacamol hilachas iguaxte izote jocón molletes mosh nuégados pacaya paches papalinas pepián pepitoria pinol piloyada poporopos pulique quilete rellenitos revolcado shecas shucos subanik tamalitos~de~chipilín tapado tayuyos tiste tostadas~con~guacamol frijoles~volteados elote~loco chocobanano incaparina pirujo suban-ik kak'ik caldo~de~res recado " +
+  "jocote jocote~de~corona jocote~marañón caimito chico~zapote güicoy güisquil ichintal injerto loroco macuy matasano miltomate nance paterna chipilín cushín chile~guaque chiltepe samat zapote anona bledo ejote izote macal mango~de~coche perulero tamarindo ujushte " +
+  "caites corte cincho chumpa gabacha güipil huipil morral perraje playera refajo tocoyal tzute calzoneta pants cotón chancletas " +
+  "azadón barrilete capirucho chinchín chunche cumbo comal guacal lapicero matata petate piocha pichel tecomate tun trasto tuc~tuc suape cohetillo jícara marimba canasto chirimía sacudidor pajilla lustrador tortillera marimbista llantero mototaxista comadrona zacatero ayudante~de~camioneta " +
+  "corinto celeste chamusca cincos matado tenta electrizado totito escondite capirucho arranca~cebollas palo~encebado papi~fútbol").split(" ").map(w => w.replace(/~/g, " ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z ]/g, "")));
+export const esChapina = w => idioma === "es" && CHAPINAS.has(norm(w));
+export function ejemplos(c, l, no = [], r = Math.random, n = 2) {
+  const fuera = new Set(no.map(norm)), a = barajar(comunes(c, l).filter(w => !fuera.has(norm(w)) && w.split(" ").length <= 3), r); // las más cortas suelen ser las que todos conocen
+  const ch = a.filter(esChapina), o = a.filter(w => !esChapina(w)).sort((x, y) => x.length - y.length).slice(0, 12);
+  return [...ch.slice(0, 1), ...barajar(o, r)].slice(0, n);
+}
+
+// Reto por enlace: día, puntos y palabras viajan en el enlace; no pasan por ningún servidor.
+const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const de64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)));
+export const empacar = (j, nom, rs) => b64(JSON.stringify([idioma, j, nom.slice(0, 16), rs.map(r => r.f.map(x => vale(x) ? (x.w || x.t).slice(0, 28) : ""))]));
+export const idiomaReto = s => { try { const i = JSON.parse(de64(s))[0]; return GR[i] ? i : null; } catch { return null; } };
+export function abrir(s) { // antes hay que usar(idiomaReto(s))
+  try {
+    const [i, j, nom, rs] = JSON.parse(de64(s)); if (!GR[i] || i !== idioma || !Number.isInteger(j) || Math.abs(j - dia()) > 60 || !Array.isArray(rs) || rs.length !== 3) return null;
+    const ls = letrasDe(j); return { j, nom: String(nom).slice(0, 16), rs: rs.map((f, i) => { const cs = catsDe(j, ls[i]); if (!Array.isArray(f) || f.length !== cs.length) throw 0; return f.map(w => String(w).slice(0, 28)); }) };
+  } catch { return null; }
+}
+export const inicialDe = w => inicial(norm(w));
+
+// La semana: qué letras ya salieron bien y qué quedó pendiente de un día anterior.
+const lunes = j => j - (j + 3) % 7;
+export const hechasSemana = (S, j) => { const s = new Set(); for (let k = lunes(j); k < lunes(j) + 7; k++) letrasDe(k).slice(0, (S.dias[k] || []).length).forEach(x => s.add(x)); return s; };
+export const pendientes = (S, j) => { for (let k = lunes(j); k < j; k++) { const n = (S.dias[k] || []).length; if (n < 3) return { j: k, ls: letrasDe(k).slice(n) }; } return null; };
+
+// Un relámpago fijo por día, igual para todos: el cierre después de las tres letras.
+export function relampagoDe(j) { return relampago(azar(j * 977)); }

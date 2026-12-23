@@ -1,0 +1,4 @@
+import { createRequire } from "node:module"; export const { chromium } = createRequire(import.meta.url)("playwright");
+import http from "node:http"; import fs from "node:fs"; import path from "node:path";
+const R = path.join(import.meta.dirname, "../www"), M = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webmanifest": "application/json" };
+export const servir = () => new Promise(r => { const s = http.createServer((q, a) => { const f = path.join(R, decodeURIComponent(new URL(q.url, "http://x").pathname).replace(/\/$/, "/index.html")); if (!f.startsWith(R) || !fs.existsSync(f)) return a.writeHead(404).end(); a.writeHead(200, { "content-type": M[path.extname(f)] || "text/plain" }); fs.createReadStream(f).pipe(a); }).listen(0, () => r({ url: `http://localhost:${s.address().port}/`, close: () => s.close() })); });

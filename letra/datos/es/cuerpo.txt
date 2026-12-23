@@ -1,0 +1,417 @@
+abdomen
+aductor
+amígdala
+amígdalas
+ano
+antebrazo
+antebrazos
+aorta
+aparato digestivo
+apéndice
+arco del pie
+arruga
+arrugas
+arteria
+arterias
+articulación
+axila
+barba
+barbilla
+barriga
+bazo
+bigote
+bilis
+bíceps
+boca
+brazo
+brazos
+bronquio
+bronquiolo
+bronquios
+bulbo raquídeo
+busto
+cabello
+cabeza
+cachete
+cachetes
+cadera
+caderas
+calcañal
+cana
+canas
+canilla
+canillas
+cara
+carrillo
+cartílago
+ceja
+cejas
+cerebelo
+cerebro
+cerviz
+célula
+cintura
+clavícula
+codo
+codos
+cogote
+colmillo
+colmillos
+colon
+columna
+columna vertebral
+corazón
+cordón umbilical
+coronilla
+corva
+costado
+costilla
+costillas
+coxis
+coyuntura
+córnea
+cráneo
+cuádriceps
+cuello
+cuerdas vocales
+cuero cabelludo
+cutis
+cúbito
+dedo
+dedo anular
+dedo del pie
+dedo gordo
+dedo índice
+dedo medio
+dedo meñique
+dedo pulgar
+dedos
+deltoides
+dentadura
+dermis
+diafragma
+diente
+diente de leche
+dientes
+dorso
+duodeno
+empeine
+encía
+encías
+entrañas
+entrecejo
+entrepierna
+epidermis
+epidídimo
+epiglotis
+escápula
+esfenoides
+esfínter
+esmalte
+esófago
+espalda
+espina dorsal
+espinilla
+esqueleto
+esternón
+estómago
+extremidad
+extremidades
+falange
+falanges
+faringe
+fascia
+fémur
+flequillo
+folículo
+fontanela
+fosa nasal
+fosas nasales
+frente
+ganglio
+ganglios
+garganta
+gaznate
+gemelo
+gemelos
+genitales
+glande
+glándula
+glándulas
+globo ocular
+glotis
+glóbulo
+glóbulo blanco
+glóbulos rojos
+glúteo
+glúteo mayor
+glúteos
+grasa
+hemisferio
+himen
+hioides
+hipotálamo
+hipófisis
+hígado
+hombro
+hombros
+hormona
+hoyuelo
+hoyuelos
+huella
+hueso
+huesos
+húmero
+iliaco
+ilion
+ilíaco
+incisivo
+incisivos
+ingle
+ingles
+intestino
+intestino delgado
+intestino grueso
+intestinos
+iris
+isquion
+isquiotibiales
+íleon
+índice
+jeta
+joroba
+juanete
+juanetes
+labio
+labios
+lagrimal
+laringe
+lágrima
+lágrimas
+lengua
+leucocito
+ligamento
+ligamentos
+linfa
+lomo
+lóbulo
+lóbulo de la oreja
+lumbar
+lumbares
+lunar
+lunares
+mandíbula
+mano
+manos
+masetero
+matriz
+maxilar
+mejilla
+mejillas
+meninges
+menisco
+mentón
+meñique
+metacarpo
+metatarso
+médula
+médula ósea
+moco
+moflete
+molar
+molares
+molleja
+mollera
+muela
+muela del juicio
+muelas
+muñeca
+muñecas
+muslo
+muslos
+músculo
+músculos
+nalga
+nalgas
+narices
+narina
+nariz
+nervio
+nervio ciático
+nervio óptico
+nervios
+neurona
+neuronas
+nódulo
+nuca
+nudillo
+nudillos
+nuez de adán
+occipital
+oído
+oídos
+ojeras
+ojo
+ojos
+ombligo
+omoplato
+omóplato
+oreja
+orejas
+orificio
+orificio nasal
+ovario
+ovarios
+órbita
+órgano
+órganos
+óvulo
+paladar
+palma
+palma de la mano
+pantorrilla
+pantorrillas
+panza
+papada
+papila
+parietal
+patilla
+patillas
+páncreas
+párpado
+párpados
+peca
+pecas
+pecho
+pechos
+pectoral
+pectorales
+pelo
+pelos
+pelvis
+pene
+peroné
+pescuezo
+pestaña
+pestañas
+pezones
+pezón
+pie
+piel
+pierna
+piernas
+pies
+píloro
+planta del pie
+plaqueta
+plaquetas
+plasma
+pompis
+poro
+poros
+pómulo
+pómulos
+próstata
+pubis
+pulgar
+pulmones
+pulmón
+puño
+pupila
+queratina
+quijada
+quijadas
+rabadilla
+rabo
+radio
+recto
+recto abdominal
+regazo
+retina
+riñones
+riñón
+rodilla
+rodillas
+rostro
+rótula
+sacro
+saliva
+sangre
+semen
+seno
+senos
+seso
+sesos
+sien
+sienes
+sistema circulatorio
+sistema digestivo
+sistema inmune
+sistema nervioso
+sistema óseo
+sistema respiratorio
+sobaco
+sobacos
+sóleo
+sudor
+talones
+talón
+tarso
+tálamo
+tejido
+tendones
+tendón
+tendón de aquiles
+testículo
+testículos
+tez
+tibia
+timo
+tiroides
+tímpano
+tobillo
+tobillos
+torso
+tórax
+trapecio
+trasero
+tráquea
+tripa
+tripas
+tríceps
+trompa de falopio
+trompas de falopio
+tronco
+uña
+uñas
+uretra
+uréter
+uréteres
+útero
+úvula
+vagina
+vaso sanguíneo
+vasos capilares
+vasos sanguíneos
+válvula
+vejiga
+vello
+vello púbico
+vellos
+vena
+vena aorta
+vena yugular
+venas
+ventrículo
+ventrículos
+vesícula
+vesícula biliar
+vértebra
+vértebras
+vientre
+vísceras
+vulva
+yema
+yema del dedo
+yemas
+yeyuno

@@ -1,0 +1,175 @@
+acrobatics
+aerobics
+air hockey
+american football
+archery
+arm wrestling
+badminton
+ballet
+baseball
+basketball
+billiards
+bingo
+bmx
+board games
+bowling
+boxing
+car racing
+cards
+checkers
+cheerleading
+chess
+climbing
+cricket
+croquet
+cross country
+curling
+cycling
+dancing
+darts
+discus
+diving
+dodgeball
+dog racing
+dominoes
+double dutch
+downhill skiing
+e-sports
+equestrian
+exercise
+extreme sports
+fencing
+field hockey
+figure skating
+fishing
+flag football
+foosball
+football
+four square
+freeze tag
+frisbee
+gin rummy
+go fish
+go kart racing
+golf
+gymnastics
+handball
+hang gliding
+hide and seek
+high jump
+hiking
+hockey
+hopscotch
+horse racing
+horseback riding
+hula hoop
+hurdles
+i spy
+ice hockey
+ice skating
+indoor soccer
+inline skating
+ironman
+jacks
+javelin
+jazz dance
+jenga
+jiu jitsu
+jogging
+judo
+jump rope
+karate
+karting
+kayaking
+kickball
+kickboxing
+kite flying
+kitesurfing
+kung fu
+lacrosse
+laser tag
+lawn bowling
+limbo
+long distance running
+long jump
+ludo
+luge
+marathon
+marbles
+martial arts
+mini golf
+monopoly
+motocross
+mountain biking
+mountain climbing
+muay thai
+musical chairs
+nascar
+netball
+nine ball
+ninjutsu
+nordic skiing
+obstacle course
+old maid
+open water swimming
+orienteering
+paddleboarding
+paintball
+parkour
+pickleball
+pilates
+ping pong
+poker
+pole vault
+polo
+pool
+puzzle
+racing
+racquetball
+rafting
+relay race
+rock climbing
+rodeo
+roller skating
+roulette
+rowing
+rugby
+running
+sailing
+scrabble
+scuba diving
+shot put
+skateboarding
+skiing
+snowboarding
+soccer
+softball
+squash
+sudoku
+surfing
+swimming
+table tennis
+taekwondo
+tag
+tennis
+tetris
+tic tac toe
+track
+trampoline
+triathlon
+tug of war
+twister
+ultimate frisbee
+uno
+vault
+video games
+volleyball
+wakeboarding
+walking
+water polo
+water skiing
+weightlifting
+whiffle ball
+windsurfing
+wrestling
+yoga
