@@ -1,6 +1,8 @@
 import * as E from "./engine.js";
 import { mk, LANGS, AREA_NAMES, MAT, TIPS, CENTERS, PROOF, KEYS } from "./i18n.js";
 
+import { lienzo, tela } from "./tejido.js";
+import { ico, TARJETAS } from "./iconos.js";
 import { puedeAnuncio, preparar, mostrar } from "./ads.js";
 import { VAC_SRC, BROTE, vacPlan, ageMonths } from "./vacunas.js";
 
@@ -14,33 +16,20 @@ const li = () => LANGS.indexOf(S.lang);
 const txt = a => S.lang === "es" ? a.es : S.lang === "en" ? a.en : a.ko;
 const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const an = k => AREA_NAMES[k][li()], mat = m => MAT[m][li() + 1];
+const an = k => AREA_NAMES[k][li()], mat = m => MAT[m][li()];
 const SIGNS = ["look", "smile", "sound", "word", "gest", "try", "stay"];
-const SI = { look: "👀", smile: "😊", sound: "🗣️", word: "💬", gest: "👉", try: "🌱", stay: "⏳", none: "🤍" };
 const b = (act, html, cls = "opt", extra = "") => `<button class="${cls}" data-a="${act}" ${extra}>${html}</button>`;
 const on = v => `aria-pressed="${!!v}"`;
 
 /* ---------- tejido: cada actividad es una fila ---------- */
-const COL = { len: "#B3245F", sen: "#5B3FA8", aba: "#1F5FA8", soc: "#A14A00", mot: "#0B6E4F", auto: "#7A5A00" };
-const LIT = { len: "#F7B8D0", sen: "#CDBFF2", aba: "#A9CFF5", soc: "#FFC590", mot: "#8FDDBF", auto: "#F5D56B" };
-function motif(k, y, n) {
-  const l = LIT[k]; let s = `<rect y="${y}" width="360" height="24" fill="${COL[k]}"/>`;
-  for (let x = 0; x < 360; x += 24) {
-    s += { len: `<path d="M${x} ${y + 20}l12-16 12 16" fill="none" stroke="${l}" stroke-width="4"/>`, sen: `<path d="M${x + 12} ${y + 3}l9 9-9 9-9-9z" fill="${l}"/>`, aba: `<path d="M${x + 2} ${y + 20}v-5h7v-5h7v-5h6v15z" fill="${l}"/>`, soc: `<path d="M${x + 3} ${y + 4}h8v16h-8zM${x + 13} ${y + 4}h8v16h-8z" fill="${l}"/>`, mot: `<path d="M${x} ${y + 4}l12 8-12 8zM${x + 24} ${y + 4}l-12 8 12 8z" fill="${l}"/>`, auto: `<path d="M${x + 4} ${y + 4}h16v16h-16zM${x + 9} ${y + 9}v6h6v-6z" fill="${l}" fill-rule="evenodd"/>` }[k];
-  }
-  return s;
-}
-const band = k => `<svg class="band" viewBox="0 0 360 24" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${motif(k, 0)}</svg>`;
 function weave(max = 14) {
-  const r = S.log.filter(e => e.r != null && E.BY[e.id]).slice(-max).reverse(), h = Math.max(1, r.length) * 27;
-  if (!r.length) return `<p class="mid">${t("weave_0")}</p><div class="weave" style="opacity:.35">${band("len")}</div>`;
-  return `<div class="weave"><svg viewBox="0 0 360 ${h}" role="img" aria-label="${t("weave")}">${r.map((e, i) => motif(E.BY[e.id].area, i * 27)).join("")}</svg></div>`;
+  const r = S.log.filter(e => e.r != null && E.BY[e.id]).slice(-max).reverse().map(e => E.BY[e.id].area);
+  return r.length ? `<div class="weave">${tela(r)}</div>` : `<p class="mid">${t("weave_0")}</p>`;
 }
 
 /* ---------- primera vez ---------- */
 const LV = ["len", "soc", "aba", "mot", "auto"];
-const LVI = { len: ["😢", "💬", "🗨️"], soc: ["🧍", "🤝", "👫"], aba: ["🙃", "👀", "🦋"], mot: ["✊", "🖍️", "✏️"], auto: ["🤲", "🌱", "⭐"] };
-const FL = { mouth: "👄", nowalk: "🦽", nohands: "✋", nohear: "👂", nosee: "👓", seizure: "⚡", noise: "🔊", touch: "🖐️", lost: "⚠️" };
+const FL = ["mouth", "nowalk", "nohands", "nohear", "nosee", "seizure", "noise", "touch", "lost"];
 const MILE = [3, 7, 14, 21, 30, 50, 75, 100, 150, 200];
 const ASK = ["mouth", "nowalk", "nohands", "nohear", "nosee", "seizure", "lost"]; // lo que cambia la seguridad se pregunta siempre
 const SETUP = ["age", "prio", "flags"], DETAIL = ["age", "cond", ...LV.map(k => "l_" + k), "prio", "flags", "mats", "min"];
@@ -52,51 +41,50 @@ const head = (title, back) => `<div class="top">${back ? b(back, "← " + t("bac
 
 const V = {
   try() {
-    return `<div class="top"><b>Pasito</b>${langs()}</div><div class="stack"><h1>${t("hello_h")}</h1><p>${t("hello_t")}</p>${b("flow", t("hello_go"), "go")}${b("demo", t("demo_go"), "txt")}<p class="mid sm">${t("hello_doc")}</p></div>`;
+    return `<div class="top"><b>Pasito</b>${langs()}</div>${lienzo("pasito", "len")}<div class="stack"><h1>${t("hello_h")}</h1><p>${t("hello_t")}</p>${b("flow", t("hello_go"), "go")}${b("demo", t("demo_go"), "txt")}<p class="mid sm">${t("hello_doc")}</p></div>`;
   },
   demo() {
     return `${head("", "tab:try")}<div class="stack"><h1>${t("try_h")}</h1>
-      <div style="--c:var(--mot)"><ol class="steps"><li>${t("try_1")}</li><li>${t("try_2")}</li></ol></div>
+      <ol class="steps"><li>${t("try_1")}</li><li>${t("try_2")}</li></ol>
       ${b("wait", t("try_go"), "go")}</div>`;
   },
   wait() { return `<div class="top"><b>Pasito</b></div><div class="count" aria-live="polite">${ui.n}</div>`; },
   trysigns() {
-    return `${head()}<div class="stack"><h1>${t("what_did")}</h1><div class="grid two">${["look", "smile", "sound", "word", "gest", "none"].map(s => b("trys:" + s, `<span class="e">${SI[s]}</span>${t("s_" + s)}`, "sq")).join("")}</div></div>`;
+    return `${head()}<div class="stack"><h1>${t("what_did")}</h1><div class="grid two">${["look", "smile", "sound", "word", "gest", "none"].map(s => b("trys:" + s, `${ico(s)}${t("s_" + s)}`, "sq")).join("")}</div></div>`;
   },
   tryaha() {
-    return `${head()}<div class="stack pop"><div class="e" style="font-size:72px">${SI[S.trySigns]}</div><h1>${t("m_" + S.trySigns)}</h1><p>${t("try_aha")}</p>${b("flow", t("make_plan"), "go")}<p class="mid sm">${t("doc_t")}</p></div>`;
+    return `${head()}<div class="stack pop"><div class="big">${ico(S.trySigns)}</div><h1>${t("m_" + S.trySigns)}</h1><p>${t("try_aha")}</p>${b("flow", t("make_plan"), "go")}<p class="mid sm">${t("doc_t")}</p></div>`;
   },
   flow() {
     const k = flow()[ui.i], p = `<div class="top">${b("fback", "← " + t("back"), "")}</div><div class="bar"><i style="width:${(ui.i + 1) / flow().length * 100}%"></i></div><div class="stack">`;
     if (k === "age") return p + `<h1>${t("q_age")}</h1><div class="grid">${[[18, "1½"], [24, 2], [36, 3], [48, 4], [60, 5], [72, 6], [84, 7], [96, 8], [108, "9+"]].map(([m, l]) => b("age:" + m, `<b style="font-size:26px">${l}</b> ${t("yrs")}`, "sq", on(D.ageM === m))).join("")}</div></div>`;
-    if (k === "cond") return p + `<h1>${t("q_cond")}</h1><p class="mid">${t("q_cond2")}</p>${[["delay", "🌱"], ["autism", "♾️"], ["adhd", "🦋"], ["both", "🧩"], ["dd", "💛"]].map(([c, e]) => b("cond:" + c, `<span class="e">${e === "🧩" ? "➕" : e}</span>${t("c_" + c)}`)).join("")}</div>`;
-    if (k[1] === "_") { const a = k.slice(2); return p + `<h1>${t("qs_" + a)}</h1>${[1, 2, 3].map(n => b(`lv:${a}:${n}`, `<span class="e">${LVI[a][n - 1]}</span>${t("a_" + a + n)}`, "opt", on(D.start[a] === n))).join("")}</div>`; }
-    if (k === "prio") return p + `<h1>${t("q_prio")}</h1>${E.AREAS.map(a => b("prio:" + a, `<span class="dot" style="--c:var(--${a})"></span>${t("p_" + a)}`, "opt", on(D.prio === a))).join("")}</div>`;
-    if (k === "flags") { const any = Object.values(D.flags).some(Boolean); return p + `<h1>${t("q_flags")}</h1><p class="mid">${t("q_flags2")}</p><div class="grid two">${(ui.full ? Object.keys(FL) : ASK).map(f => b("flag:" + f, `<span class="e">${FL[f]}</span>${t("f_" + f)}`, "sq", on(D.flags[f]))).join("")}</div>${D.flags.lost ? `<div class="warn"><h2>${t("lost_h")}</h2><p>${t("lost_t")}</p></div>` : ""}${b("fnext", any ? t("next") : t("none_go"), "go")}</div>`; }
-    if (k === "mats") return p + `<h1>${t("q_mats")}</h1><p class="mid">${t("q_mats2")}</p><div class="grid">${E.MATS.filter(m => !E.BASIC.includes(m)).map(m => b("mat:" + m, `<span class="e">${MAT[m][0]}</span>${mat(m)}`, "sq" + (D.mats.includes(m) ? "" : " off"), on(D.mats.includes(m)))).join("")}</div>${b("fnext", t("next"), "go")}</div>`;
+    if (k === "cond") return p + `<h1>${t("q_cond")}</h1><p class="mid">${t("q_cond2")}</p>${["delay", "autism", "adhd", "both", "dd"].map(c => b("cond:" + c, t("c_" + c))).join("")}</div>`;
+    if (k[1] === "_") { const a = k.slice(2); return p + `<h1>${t("qs_" + a)}</h1>${[1, 2, 3].map(n => b(`lv:${a}:${n}`, t("a_" + a + n), "opt", on(D.start[a] === n))).join("")}</div>`; }
+    if (k === "prio") return p + `<h1>${t("q_prio")}</h1>${E.AREAS.map(a => b("prio:" + a, t("p_" + a), "opt", on(D.prio === a))).join("")}</div>`;
+    if (k === "flags") { const any = Object.values(D.flags).some(Boolean); return p + `<h1>${t("q_flags")}</h1><p class="mid">${t("q_flags2")}</p>${(ui.full ? FL : ASK).map(f => b("flag:" + f, t("f_" + f), "opt chk", on(D.flags[f]))).join("")}${D.flags.lost ? `<div class="warn"><h2>${t("lost_h")}</h2><p>${t("lost_t")}</p></div>` : ""}${b("fnext", any ? t("next") : t("none_go"), "go")}</div>`; }
+    if (k === "mats") return p + `<h1>${t("q_mats")}</h1><p class="mid">${t("q_mats2")}</p><div class="grid two">${E.MATS.filter(m => !E.BASIC.includes(m)).map(m => b("mat:" + m, mat(m), "sq", on(D.mats.includes(m)))).join("")}</div>${b("fnext", t("next"), "go")}</div>`;
     return p + `<h1>${t("q_min")}</h1><div class="grid">${[5, 10, 15].map(m => b("min:" + m, `<b style="font-size:24px">${m}</b> ${t("minu")}`, "sq", on(D.min === m))).join("")}</div></div>`;
   },
   // Hoy: una sola cosa a la vez. Todo lo demás vive en "Más".
   hoy() {
     const p = plan(), a = E.BY[p.main], x = txt(a), l = S.log.filter(e => e.r != null), done = l.some(e => e.d === today()), last = l[l.length - 1], sk = E.streak(S.log, today());
-    let h = `<div class="top"><b>${S.child.name ? esc(S.child.name) : "Pasito"}</b>${sk > 1 ? `<span>🧵 <b>${t("streak", { n: sk })}</b></span>` : ""}</div>`;
+    let h = `<div class="top"><b>${S.child.name ? esc(S.child.name) : "Pasito"}</b>${sk > 1 ? `<span class="mid">${t("streak", { n: sk })}</span>` : ""}</div>`;
     if (S.child.flags.lost) h += `<div class="warn" style="margin-bottom:12px"><h2>${t("lost_h")}</h2><p>${t("lost_t")}</p></div>`;
     const vp = S.birth ? vacPlan(S.birth, S.vac || [], today()).find(v => v.st === "next") : null;
-    if (vp && vp.d - today() <= 14) h += `<div style="margin-bottom:12px">${b("vac", `<span class="e">💉</span><span class="g"><b>${t("vac_near", { d: dayLong(vp.d) })}</b></span>`, "row", 'style="background:#DDE1F3"')}</div>`;
+    if (vp && vp.d - today() <= 14) h += b("vac", t("vac_near", { d: dayLong(vp.d) }), "row aviso");
     if (done) {
-      h += `<div class="stack"><h1>${t("done_today")}</h1><div class="grow">${weave(7)}</div>${MILE.includes(l.length) ? `<p class="note"><b>🎉 ${t("mile", { n: l.length })}</b></p>` : ""}<p>${t("week_sum", { d: E.stats(S.log, today()).weekDays })}</p>${oneAsk()}`;
+      h += `<div class="stack"><h1>${t("done_today")}</h1><div class="grow">${weave(7)}</div>${MILE.includes(l.length) ? `<h2>${t("mile", { n: l.length })}</h2>` : ""}<p>${t("week_sum", { d: E.stats(S.log, today()).weekDays })}</p>${oneAsk()}`;
       const nx = last.r > 0 && !last.micro && p.extra.map(i => E.BY[i]).find(q => !l.some(e => e.d === today() && e.id === q.id));
-      return h + (nx ? b("act:" + nx.id + ":0", `<span class="e">${nx.icon}</span>${t("more_go", { a: txt(nx)[0] })}`, "alt") : "") + "</div>";
+      return h + (nx ? b("act:" + nx.id + ":0", t("more_go", { a: txt(nx)[0] }), "alt") : "") + "</div>";
     }
     const sh = E.shortDay(S.log, today());
     if (l.length && today() - last.d >= 3) h += `<div class="note" style="margin-bottom:12px"><h2>${t("back_h")}</h2><p>${t("back_t")}</p></div>`;
-    h += `<article class="hero" style="--c:var(--${a.area})">${band(a.area)}<div class="in"><div class="ico">${a.icon}</div><h1>${x[0]}</h1>
-      <div class="facts"><span>${a.min} ${t("minu")}</span><span>${a.mats.length ? a.mats.map(m => MAT[m][0] + " " + mat(m)).join(" · ") : t("nothing")}</span></div><p class="why">${because(a)}</p>${sh ? b("cant", t("two_go"), "go") : b("act:" + a.id + ":1", t("start"), "go")}</div></article>`;
+    h += `<article class="hero">${lienzo(a.id, a.area)}<h1>${x[0]}</h1><p class="facts">${a.min} ${t("minu")} · ${a.mats.length ? a.mats.map(mat).join(", ") : t("nothing")}</p>
+      <p class="why mid">${because(a)}</p>${sh ? b("cant", t("two_go"), "go") : b("act:" + a.id + ":1", t("start"), "go")}</article>`;
     return h + (S.rest.includes(today()) ? `<p class="note" style="margin-top:12px">${t("rest_t")}</p>` : sh ? b("act:" + a.id + ":1", t("full"), "txt", 'style="margin-top:12px"') : b("cant", t("two_min"), "txt", 'style="margin-top:12px"'));
   },
   mas() {
-    const k = (v, e, l) => b(v, `<span class="e">${e}</span><span class="g"><b>${t(l)}</b></span>`, "row");
-    return `<div class="top"><b>${t("tab_mas")}</b>${langs()}</div>${k("tab:prog", "🧵", "weave")}${k("tab:sem", "🗓️", "week_h")}${k("vac", "💉", "vac")}${k("tab:hijo", "🧒", "tab_hijo")}${k("board", "🪧", "board")}${k("remask", "⏰", "remind")}${k("tab:ayuda", "🩺", "tab_ayuda")}`;
+    return `<div class="top"><b>${t("tab_mas")}</b>${langs()}</div>${[["tab:prog", "weave"], ["tab:sem", "week_h"], ["vac", "vac"], ["tab:hijo", "tab_hijo"], ["board", "board"], ["remask", "remind"], ["tab:ayuda", "tab_ayuda"]].map(([v, l]) => b(v, t(l), "row")).join("")}`;
   },
   prog() {
     const nw = E.firsts(S.log, today()), cg = E.change(S.log, today());
@@ -106,38 +94,38 @@ const V = {
   remask() { return `${head("", "tab:mas")}<div class="stack">${askWhen()}</div>`; },
   cant() {
     const a = E.BY[plan().main], x = txt(a);
-    return `${head("", "tab:hoy")}<div class="stack" style="--c:var(--${a.area})"><h1>${t("micro_h")}</h1><div class="say">${x[8]}</div>${b("micro:" + a.id, t("micro_ok"), "go")}${b("other:" + a.id, ui.ok ? t("copied") : t("other"), "alt")}${b("rest", t("rest_ok"), "alt")}</div>`;
+    return `${head("", "tab:hoy")}<div class="stack"><h1>${t("micro_h")}</h1><div class="say">${x[8]}</div>${b("micro:" + a.id, t("micro_ok"), "go")}${b("other:" + a.id, ui.ok ? t("copied") : t("other"), "alt")}${b("rest", t("rest_ok"), "alt")}</div>`;
   },
   act() {
     const a = E.BY[ui.id], x = txt(a);
-    return `${head("", "tab:hoy")}<div style="--c:var(--${a.area})" class="stack"><h1>${a.icon} ${x[0]}</h1>
-      ${a.mats.length ? `<p>${a.mats.map(m => MAT[m][0] + " " + mat(m)).join(", ")}</p>` : ""}${x[9] ? `<div class="warn"><b>${t("care")}:</b> ${x[9]}</div>` : ""}
+    return `${head("", "tab:hoy")}<div class="stack"><h1>${x[0]}</h1>
+      ${a.mats.length ? `<p>${a.mats.map(mat).join(", ")}</p>` : ""}${x[9] ? `<div class="warn"><b>${t("care")}:</b> ${x[9]}</div>` : ""}
       <ol class="steps"><li>${x[2]}</li><li>${x[3]}</li><li>${x[4]}</li></ol><div class="say"><small>${t("say")}</small>${x[5]}</div>
-      ${b("rate", t("did_it"), "go")}${b("speak", `<span class="e">🔊</span>${ui.sp ? t("stop") : t("listen")}`, "alt", 'style="gap:10px"')}
+      ${b("rate", t("did_it"), "go")}${b("speak", `${ico("listen")}${ui.sp ? t("stop") : t("listen")}`, "alt")}
       ${ui.main && E.extraMats(a).length ? b("nomat:" + a.id, t("no_mat"), "txt") : ""}
       <details class="panel"><summary>${t("more_help")}</summary><dl class="if"><dt>${t("easier")}</dt><dd>${x[6]}</dd><dt>${t("harder")}</dt><dd>${x[7]}</dd></dl><p><b>${t("works")}</b> ${because(a)} ${x[1]} ${PROOF[a.area][li()]}</p>${PROOF[a.area][3] ? `<p class="mid sm">${t("src")}: ${PROOF[a.area][3]}</p>` : ""}</details></div>`;
   },
   rate() {
-    return `${head("", "act:" + ui.id + ":" + (ui.main ? 1 : 0))}<div class="stack"><h1>${t("how")}</h1><div class="grid two">${[["🙅", 0], ["🤝", 1], ["👍", 2], ["⭐", 3]].map(([e, r]) => b("res:" + r, `<span class="e">${e}</span>${t("r" + r)}`, "sq")).join("")}</div></div>`;
+    return `${head("", "act:" + ui.id + ":" + (ui.main ? 1 : 0))}<div class="stack"><h1>${t("how")}</h1><div>${[0, 1, 2, 3].map(r => b("res:" + r, ico("r" + r) + t("r" + r), "opt")).join("")}</div></div>`;
   },
   after() {
     const e = S.log[S.log.length - 1], last = e.signs[e.signs.length - 1];
-    return `${head()}<div class="stack pop"><h1>${t("after" + e.r)}</h1>${e.r >= 2 && !e.micro ? `<p><b>${t("again_h")}</b> ${txt(E.BY[e.id])[7]}</p>` : ""}${e.micro || e.r === 0 ? "" : `<h2>${t("what_did")}</h2><div class="grid two">${SIGNS.slice(0, 6).map(s => b("sign:" + s, `<span class="e">${SI[s]}</span>${t("s_" + s)}`, "sq", on(e.signs.includes(s)))).join("")}</div>`}${last ? `<p class="note">${SI[last]} ${t("m_" + last)}</p>` : ""}${b("fin", t("enough"), "go")}</div>`;
+    return `${head()}<div class="stack pop"><h1>${t("after" + e.r)}</h1>${e.r >= 2 && !e.micro ? `<p><b>${t("again_h")}</b> ${txt(E.BY[e.id])[7]}</p>` : ""}${e.micro || e.r === 0 ? "" : `<h2>${t("what_did")}</h2><div class="grid two">${SIGNS.slice(0, 6).map(s => b("sign:" + s, `${ico(s)}${t("s_" + s)}`, "sq", on(e.signs.includes(s)))).join("")}</div>`}${last ? `<p class="note">${t("m_" + last)}</p>` : ""}${b("fin", t("enough"), "go")}</div>`;
   },
   board() {
-    const P = ["👕", "🧦", "🪥", "🍲", "🥄", "🧼", "🛁", "🧹", "🚐", "🏥", "📖", "🛏️", "⚽", "🎵", "🤗", "🍌", "🖍️", "🌳"], q = S.board || [0, 12];
-    return `${head("", "tab:mas")}<div class="stack"><h1>${t("board")}</h1><div class="board">${[0, 1].map(i => b("bd:" + i, `<b>${t(i ? "then" : "first")}</b><span class="e">${P[q[i] % P.length]}</span>`, "")).join("")}</div><p class="mid" style="text-align:center">${t("tapchg")}</p></div>`;
+    const P = TARJETAS, q = S.board || [0, 12];
+    return `${head("", "tab:mas")}<div class="stack"><h1>${t("board")}</h1><div class="board">${[0, 1].map(i => b("bd:" + i, `<b>${t(i ? "then" : "first")}</b>${ico(P[q[i] % P.length])}`, "")).join("")}</div><p class="mid" style="text-align:center">${t("tapchg")}</p></div>`;
   },
   sem() {
     const w = week(), ms = [...new Set(w.flatMap(d => E.BY[d.main].mats))];
-    return `${head("", "tab:mas")}<h1>${t("week_h")}</h1><p class="mid" style="margin-bottom:12px">${t("week_t")}</p>${w.map(d => { const a = E.BY[d.main]; return b("act:" + a.id + ":" + (d.d === today() ? 1 : 0), `<span class="e">${a.icon}</span><span class="g"><span class="mid sm">${dayName(d.d)}</span><b>${txt(a)[0]}</b></span><span class="dot" style="--c:var(--${a.area})"></span>`, "row"); }).join("")}
-      <section class="sec"><h2>${t("mats_week")}</h2><p class="panel">${ms.length ? ms.map(m => MAT[m][0] + " " + mat(m)).join(" · ") : t("nothing")}</p></section><div class="sec">${b("shareweek", ui.ok ? t("copied") : t("share"), "go")}</div>`;
+    return `${head("", "tab:mas")}<h1>${t("week_h")}</h1><p class="mid" style="margin-bottom:12px">${t("week_t")}</p>${w.map(d => { const a = E.BY[d.main]; return b("act:" + a.id + ":" + (d.d === today() ? 1 : 0), `<span class="g"><span class="mid sm">${dayName(d.d)}</span><b>${txt(a)[0]}</b></span>`, "row"); }).join("")}
+      <section class="sec"><h2>${t("mats_week")}</h2><p class="panel">${ms.length ? ms.map(mat).join(", ") : t("nothing")}</p></section><div class="sec">${b("shareweek", ui.ok ? t("copied") : t("share"), "go")}</div>`;
   },
   hijo() {
     const st = E.steps(S.child, S.log), s = E.stats(S.log, today());
     return `${head("", "tab:mas")}<div class="stack"><label>${t("name")}<input id="nm" value="${esc(S.child.name || "")}" maxlength="24" autocomplete="off"></label></div>
       <section class="sec"><h2>${t("how_is")}</h2><ul class="l panel" style="padding-left:36px">${traits().slice(0, 4).map(x => `<li>${x}</li>`).join("")}</ul></section>
-      <section class="sec"><h2>${t("areas_h")}</h2>${E.AREAS.map(k => `<div class="row" style="--c:var(--${k});min-height:56px"><span class="g">${an(k)}</span><span class="lv" role="img" aria-label="${t("step")} ${st[k]}/3">${[1, 2, 3].map(n => `<i class="${n <= st[k] ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}<p class="mid sm" style="margin-top:10px">${t("steps_note")}</p></section>
+      <section class="sec"><h2>${t("areas_h")}</h2>${E.AREAS.map(k => `<div class="nivel"><span class="g">${an(k)}</span><span class="lv" role="img" aria-label="${t("step")} ${st[k]}/3">${[1, 2, 3].map(n => `<i class="${n <= st[k] ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}<p class="mid sm" style="margin-top:10px">${t("steps_note")}</p></section>
       <section class="sec"><h2>${t("report")}</h2><p class="mid" style="margin-bottom:10px">${t("report_t")}</p><pre class="panel" style="white-space:pre-wrap;font:inherit;font-size:16px">${esc(report())}</pre><div style="margin-top:10px">${b("sharerep", ui.ok ? t("copied") : t("share"), "alt")}</div></section>
       <section class="sec stack">${b("edit", t("edit"), "alt")}${b("erase", ui.er ? t("erase2") : t("erase"), "txt")}</section>`;
   },
@@ -145,7 +133,7 @@ const V = {
     let h = `${head("", "tab:" + (ui.from || "mas"))}<div class="stack"><h1>${t("vac")}</h1><label>${t("vac_birth")}<input id="bd" type="date" value="${S.birth || ""}" min="${isoY(-18)}" max="${isoOf(today())}"></label>`;
     if (S.birth) {
       const pl = vacPlan(S.birth, S.vac || [], today()), nx = pl.find(v => v.st === "next"), ag = ageMonths(S.birth, today());
-      if (nx) h += `<div class="hero" style="--c:var(--aba)">${band("aba")}<div class="in"><div class="area">${t("vac_next")}</div><h1>${dayLong(nx.d)}</h1><p class="why">${nx[S.lang].join(" · ")}</p>${b("vacrem", ui.vr || t(native() ? "vac_rem" : "vac_cal"), "go")}</div></div>`;
+      if (nx) h += `<div class="hero"><div class="in"><p class="mid">${t("vac_next")}</p><h1>${dayLong(nx.d)}</h1><p class="why">${nx[S.lang].join(" · ")}</p>${b("vacrem", ui.vr || t(native() ? "vac_rem" : "vac_cal"), "go")}</div></div>`;
       h += `<div class="warn"><h2>${t("vac_out")}</h2><p>${t("vac_out_t")}</p><p><a class="tel" href="${BROTE.url}" target="_blank" rel="noopener">${t("vac_out_l")}</a></p></div>`;
       h += pl.map(v => `<div class="panel"><b>${v.m === 0 ? t("vac_age0") : v.m < 24 ? t("vac_m", { n: v.m }) : t("vac_y", { n: v.m / 12 })}</b> <span class="mid">${dayLong(v.d)}</span><p>${v[S.lang].join("<br>")}</p>${v.st === "ask" ? `<p class="mid sm">${t("vac_ask")}</p>` : ""}${v.st === "next" && v !== nx ? "" : b("vacok:" + v.id, (v.st === "ok" ? "✓ " : "") + t("vac_ok"), "opt", on(v.st === "ok") + ' style="margin-top:10px;min-height:50px"')}</div>`).join("");
     }
@@ -154,21 +142,21 @@ const V = {
   ayuda() {
     return `${head("", "tab:mas")}<div class="warn"><h2>${t("red_h")}</h2><ul class="l">${KEYS.red[li()].map(x => `<li>${x}</li>`).join("")}</ul></div>
       <section class="sec"><h2>${t("doc_h")}</h2><p>${t("doc_t")}</p></section>
-      <section class="sec"><h2>${t("free_h")}</h2><p class="mid" style="margin-bottom:10px">${t("free_t")}</p>${CENTERS.map(c => `<div class="row"><span class="g"><b>${c[0]}</b><span class="sm">${c[1]}, ${c[2]} ${t("yrs")}</span></span><a class="tel" href="tel:+502${c[3]}">${c[3].slice(0, 4)}-${c[3].slice(4)}</a></div>`).join("")}<div class="row"><span class="g"><b>Retalhuleu, Chiquimula, Alta Verapaz, Petén</b><span class="sm">${t("sosep")}</span></span></div></section>
+      <section class="sec"><h2>${t("free_h")}</h2><p class="mid" style="margin-bottom:10px">${t("free_t")}</p>${CENTERS.map(c => `<div class="nivel"><span class="g"><b>${c[0]}</b><span class="sm">${c[1]}, ${c[2]} ${t("yrs")}</span></span><a class="tel" href="tel:+502${c[3]}">${c[3].slice(0, 4)}-${c[3].slice(4)}</a></div>`).join("")}<div class="nivel"><span class="g"><b>Retalhuleu, Chiquimula, Alta Verapaz, Petén</b><span class="sm">${t("sosep")}</span></span></div></section>
       <section class="sec"><h2>${t("ev_h")}</h2><ul class="l">${KEYS.ev[li()].map(x => `<li>${x}</li>`).join("")}</ul></section><section class="sec"><h2>${t("priv_h")}</h2><p>${t(plug("AdMob") ? "priv_ad" : "priv_t")}</p></section>`;
   },
 };
 
 /* ---------- ayudas ---------- */
 // Después de terminar, como mucho una pregunta: opinión, hora del recordatorio o repaso.
-const askWhen = () => `<h2>${ui.rem || t("when_h")}</h2>${ui.rem ? "" : `<div class="grid two">${[["am", "🍳"], ["noon", "🍽️"], ["bath", "🛁"], ["night", "🌙"]].map(([w, e]) => b("when:" + w, `<span class="e">${e}</span>${t("w_" + w)}`, "sq", on(S.child.when === w))).join("")}</div>`}`;
+const askWhen = () => `<h2>${ui.rem || t("when_h")}</h2>${ui.rem ? "" : `<div>${["am", "noon", "bath", "night"].map(w => b("when:" + w, t("w_" + w), "opt", on(S.child.when === w))).join("")}</div>`}`;
 function oneAsk() {
   const n = S.log.filter(e => e.r != null).length;
   if (ui.rem) return `<p class="note">${ui.rem}</p>`;
   if (S.rate.length === 0 || (n >= 7 && S.rate.length < 2)) { const q = ui.easy ? "use" : "easy"; return `<h2>${t("rate_" + q)}</h2><div class="score">${[1, 2, 3, 4, 5].map(k => b(`q:${q}:${k}`, k, "sq")).join("")}</div><div class="ends"><span>${t("rate_lo")}</span><span>${t("rate_hi")}</span></div>`; }
   if (!S.child.when) return askWhen();
   const ck = E.checkDue(S.child, S.log, today());
-  return ck ? `<h2>${t("qs_" + ck)}</h2>${[1, 2, 3].map(k => b(`chk:${ck}:${k}`, `<span class="e">${LVI[ck][k - 1]}</span>${t("a_" + ck + k)}`, "row")).join("")}` : "";
+  return ck ? `<h2>${t("qs_" + ck)}</h2>${[1, 2, 3].map(k => b(`chk:${ck}:${k}`, t("a_" + ck + k), "opt")).join("")}` : "";
 }
 const native = () => !!window.Capacitor?.isNativePlatform?.();
 const plug = n => native() && window.Capacitor.isPluginAvailable(n) ? window.capacitorExports.registerPlugin(n) : null;
@@ -179,7 +167,7 @@ async function vacRemind() {
   const pl = vacPlan(S.birth, S.vac || [], today()).filter(v => v.st === "next"), N = plug("LocalNotifications");
   if (N) {
     const p = await N.requestPermissions(); if (p.display !== "granted") return;
-    const list = pl.flatMap((v, i) => [7, 0].map((bf, j) => { const at = new Date(isoOf(v.d - bf) + "T09:00:00"); return { id: 100 + i * 2 + j, title: "💉 " + t("vac_near", { d: dayLong(v.d) }), body: v[S.lang].join(" · "), isExactNotification: false, schedule: { at, allowWhileIdle: true } }; })).filter(n => n.schedule.at > new Date());
+    const list = pl.flatMap((v, i) => [7, 0].map((bf, j) => { const at = new Date(isoOf(v.d - bf) + "T09:00:00"); return { id: 100 + i * 2 + j, title: t("vac_near", { d: dayLong(v.d) }), body: v[S.lang].join(" · "), isExactNotification: false, schedule: { at, allowWhileIdle: true } }; })).filter(n => n.schedule.at > new Date());
     await N.cancel({ notifications: Array.from({ length: 40 }, (_, i) => ({ id: 100 + i })) }); await N.schedule({ notifications: list });
     S.vacRem = true; save(); ui.vr = t("vac_set"); return draw(1);
   }
@@ -227,7 +215,7 @@ async function remind() {
   const p = await N.requestPermissions(); if (p.display !== "granted") return;
   const hour = { am: 8, noon: 13, bath: 18, night: 19 }[S.child.when] || 18, w = week();
   await N.cancel({ notifications: w.map((_, i) => ({ id: i + 1 })) });
-  await N.schedule({ notifications: w.map((d, i) => { const at = new Date(); at.setDate(at.getDate() + i); at.setHours(hour, 0, 0, 0); const a = E.BY[d.main]; return { id: i + 1, title: `${a.icon} ${txt(a)[0]}`, body: `${t("w_" + S.child.when)} · ${txt(a)[8]}`, isExactNotification: false, schedule: { at, allowWhileIdle: true } }; }).filter(n => n.schedule.at > new Date()) });
+  await N.schedule({ notifications: w.map((d, i) => { const at = new Date(); at.setDate(at.getDate() + i); at.setHours(hour, 0, 0, 0); const a = E.BY[d.main]; return { id: i + 1, title: txt(a)[0], body: `${t("w_" + S.child.when)} · ${txt(a)[8]}`, isExactNotification: false, schedule: { at, allowWhileIdle: true } }; }).filter(n => n.schedule.at > new Date()) });
   S.remind = true; save(); ui.rem = t("remind_on"); draw(1);
 }
 
@@ -256,8 +244,8 @@ const ACT = {
   async fin() { const A = puedeAnuncio(S, today()) && plug("AdMob"); go("hoy"); if (A && await mostrar(A)) { S.adDay = today(); save(); } },
   q(q, n) { ui[q] = +n; if (ui.easy && ui.use) { S.rate.push({ d: today(), easy: ui.easy, use: ui.use }); save(); ui.easy = ui.use = 0; } draw(1); },
   bd(i) { const q = S.board || [0, 12]; q[i]++; S.board = q; save(); draw(1); },
-  shareweek() { share(week().map(d => { const a = E.BY[d.main], x = txt(a); return `${dayName(d.d)}: ${a.icon} ${x[0]}\n1) ${x[2]}\n2) ${x[3]}\n3) ${x[4]}`; }).join("\n\n")); }, sharerep() { share(report()); },
-  other(id) { const a = E.BY[id], x = txt(a); share([t("other_m", { m: a.min }), "", `${a.icon} ${x[0]}`, `${t("need_m")}: ${a.mats.length ? a.mats.map(mat).join(", ") : t("nothing")}`, `1) ${x[2]}`, `2) ${x[3]}`, `3) ${x[4]}`, `${t("say")}: ${x[5]}`, ...(x[9] ? [`${t("care")}: ${x[9]}`] : [])].join("\n")); },
+  shareweek() { share(week().map(d => { const a = E.BY[d.main], x = txt(a); return `${dayName(d.d)}: ${x[0]}\n1) ${x[2]}\n2) ${x[3]}\n3) ${x[4]}`; }).join("\n\n")); }, sharerep() { share(report()); },
+  other(id) { const a = E.BY[id], x = txt(a); share([t("other_m", { m: a.min }), "", `${x[0]}`, `${t("need_m")}: ${a.mats.length ? a.mats.map(mat).join(", ") : t("nothing")}`, `1) ${x[2]}`, `2) ${x[3]}`, `3) ${x[4]}`, `${t("say")}: ${x[5]}`, ...(x[9] ? [`${t("care")}: ${x[9]}`] : [])].join("\n")); },
   vac() { go("vac", { from: ui.v }); }, vacrem: vacRemind,
   vacok(id) { const l = S.vac || []; S.vac = l.includes(id) ? l.filter(x => x !== id) : [...l, id]; save(); if (S.vacRem && native()) vacRemind(); draw(1); },
   edit() { D = { ...blank(), ...JSON.parse(JSON.stringify(S.child)) }; go("flow", { i: 0, full: 1 }); },
@@ -266,7 +254,7 @@ const ACT = {
 function draw(keep) {
   const y = scrollY, tabs = ["hoy", "mas"], tab = tabs.includes(ui.v);
   root.className = (tab ? "" : "solo") + (keep ? " still" : "");
-  root.innerHTML = `<main>${V[ui.v]()}</main>` + (tab ? `<nav class="nav"><div>${[["hoy", "☀️"], ["mas", "☰"]].map(([k, e]) => b("tab:" + k, `<span class="e">${e}</span>${t("tab_" + k)}`, "", ui.v === k ? 'aria-current="page"' : "")).join("")}</div></nav>` : "");
+  root.innerHTML = `<main>${V[ui.v]()}</main>` + (tab ? `<nav class="nav"><div>${["hoy", "mas"].map(k => b("tab:" + k, t("tab_" + k), "", ui.v === k ? 'aria-current="page"' : "")).join("")}</div></nav>` : "");
   scrollTo(0, keep ? y : 0);
 }
 root.addEventListener("click", e => { const x = e.target.closest("[data-a]"); if (!x) return; const [f, ...p] = x.dataset.a.split(":"); ACT[f]?.(...p); });

@@ -29,7 +29,7 @@ async function visit(lang, width) {
   await c("tab:hijo"); await c("edit"); await c("age:36"); await chk("cond"); await c("cond:delay"); for (const k of ["len:1", "soc:1", "aba:2", "mot:2", "auto:1"]) { await chk("lv" + k); await c("lv:" + k); } await c("prio:len"); await chk("flags2"); await c("fnext"); await chk("mats"); await c("fnext"); await chk("min"); await c("min:10"); await c("tab:mas");
   await c("vac"); await p.fill("#bd", "2025-08-31"); await p.dispatchEvent("#bd", "change"); await chk("vac"); seen.vac = await p.innerText("#app"); await c("vacok:m12"); seen.vacok = await p.evaluate(() => JSON.parse(localStorage["pasito.v1"]).vac.length); if (lang === "es" && width === 360) { const [dl] = await Promise.all([p.waitForEvent("download"), p.click('[data-a="vacrem"]')]); seen.ics = fs.readFileSync(await dl.path(), "utf8"); }
   if (lang === "es" && width === 360) { const see = q => p.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); return r.bottom <= 576; }, q); await p.setViewportSize({ width, height: 640 });
-    const keep = await p.evaluate(() => localStorage["pasito.v1"]); await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]); S.log = [2, 1].map(k => ({ ...S.log[0], d: S.log[0].d - k })); S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); }); await p.reload(); seen.fold = await see(".hero .go"); await p.click(".hero .go"); await c("rate"); await c("res:3"); await c("fin"); seen.mile = await p.locator("text=/van 3 juegos/").count();
+    const keep = await p.evaluate(() => localStorage["pasito.v1"]); await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]); S.log = [2, 1].map(k => ({ ...S.log[0], d: S.log[0].d - k })); S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); }); await p.reload(); seen.fold = await see(".hero .go"); await p.click(".hero .go"); await c("rate"); await c("res:3"); await c("fin"); seen.mile = await p.locator("text=/llevan 3 juegos/").count();
     await p.evaluate(() => localStorage.clear()); await p.reload(); seen.fold &&= await see(".go"); await p.evaluate(k => localStorage["pasito.v1"] = k, keep); await p.setViewportSize({ width, height: 760 }); await p.reload(); }
   // 20 días de historial: repaso, cambio y regreso
   await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]), d = S.log[0].d, ids = ["len-animales", "soc-cucu", "aba-imita", "mot-tira", "auto-manga"]; S.log = Array.from({ length: 14 }, (_, i) => ({ d: d - 13 + i, id: ids[i % 5], r: i < 7 ? 1 : 2, signs: i < 7 ? [] : ["look", "sound"], main: true, min: 5 })); S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); });
@@ -83,8 +83,11 @@ add("G1", 4, s.like >= .8, `일주일 뒤 "계속하고 싶다" 4~5점 ${pct(s.l
 add("G2", 2, Math.min(...kinds) >= 3, `첫 7개 놀이의 영역 수, 가장 적은 집 ${Math.min(...kinds)}개`);
 add("G3", 2, seen.grow === 1 && seen.mile === 1, "끝날 때마다 천이 짜이고, 3번째에 축하");
 add("G4", 2, seen.fold, "첫 화면과 오늘 화면의 핵심 버튼이 360×640에서 바로 보임");
+/* sello propio: sin emojis en la interfaz ni sombras o degradados */
+const raw = ["app.js", "i18n.js", "style.css"].map(f => fs.readFileSync("www/" + f, "utf8")).join("\n"), okPro = !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(raw.replace(/✓/g, "")) && !/gradient\(|box-shadow:0/.test(raw);
+add("PR", 0, okPro, "고급스러움 한도: 화면에 이모지, 그라데이션, 그림자 0");
 /* sencillez: límite obligatorio, para que las mejoras no vuelvan a llenar la app */
 const okSi = seen.setup <= 4 && seen.hoy <= 4 && seen.act <= 5;
 add("SI", 0, okSi, `단순함 한도: 첫 설정 ${seen.setup}/4번, 오늘 화면 버튼 ${seen.hoy}/4개, 활동 화면 버튼 ${seen.act}/5개`);
-const tot = res.reduce((n, r) => n + (r.ok ? r.pts : 0), 0), gate = res.find(r => r.id === "D1").ok && okAd && okSi; console.log(`\n합계 ${tot}/${res.reduce((n, r) => n + r.pts, 0)}${gate ? "" : " — 안전 불합격"}`);
+const tot = res.reduce((n, r) => n + (r.ok ? r.pts : 0), 0), gate = res.find(r => r.id === "D1").ok && okAd && okSi && okPro; console.log(`\n합계 ${tot}/${res.reduce((n, r) => n + r.pts, 0)}${gate ? "" : " — 안전 불합격"}`);
 fs.writeFileSync("/tmp/score.json", JSON.stringify({ tot, res, s, ec, ep })); process.exit();
