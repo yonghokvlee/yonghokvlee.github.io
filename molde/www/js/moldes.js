@@ -86,7 +86,7 @@ export const PRENDAS = {
     crear(m, o, ctx) {
       const e = o.ancho === 'flojo' ? holgar(160, 0.16, m.cadera) : holgar(100, 0.1, m.cadera);
       const nino = ctx.tipo === 'nino', panal = nino && ctx.v <= 92 ? 20 : 0;
-      const base = Math.max(m.cadera, m.cintura), H = base + e, D = m.tiro + 15 + panal, Fq = H / 4 - 10, Bq = H / 4 + 10, cf = m.cadera / 16, cb = m.cadera * 0.11;
+      const base = Math.max(m.cadera, m.cintura), H = base + e, D = m.tiro * 1.06 + 15 + panal, Fq = H / 4 - 10, Bq = H / 4 + 10, cf = m.cadera * 0.066, cb = m.cadera * 0.124, sube = m.cadera * 0.034; // el tiro completo, de cintura a cintura, debe pasar unos 2 cm del cuerpo
       const l = Math.max(m.largo, D + 50), corto = l < D + (nino ? 170 : 300);
       const ruedoT = corto ? (Fq + cf + Bq + cb) * 0.94 : Math.max(m.cadera * (o.ancho === 'flojo' ? 0.5 : 0.42), nino ? 240 : 340);
       const hF = ruedoT / 2 - 10, hB = ruedoT / 2 + 10, prof = l - D;
@@ -104,8 +104,8 @@ export const PRENDAS = {
       };
       const F = hacer(Fq, cf, hF, 8, 0, 0, 'delantero');
       // La entrepierna trasera se iguala a la delantera bajando la punta del tiro.
-      const baja = resolver(b => largo(hacer(Bq, cb, hB, 22, 22, b, 'x').ent) - largo(F.ent), -30, 60);
-      const B = hacer(Bq, cb, hB, 22, 22, baja, 'trasero');
+      const baja = resolver(b => largo(hacer(Bq, cb, hB, 22, sube, b, 'x').ent) - largo(F.ent), -30, 60);
+      const B = hacer(Bq, cb, hB, 22, sube, baja, 'trasero');
       const fin = x => pieza(x.id, x.lados, { copias: 2, hilo: [[x.q * 0.5, D * 0.75], [x.q * 0.5, l - 20]], piquetes: [x.tiroC[1]] });
       return { piezas: [fin(F), fin(B)], rects: [], extra: [{ t: 'elastico', v: m.cintura * 0.93 }], corto, abreCintura: 2 * (Fq - 8 + Bq - 22) };
     },

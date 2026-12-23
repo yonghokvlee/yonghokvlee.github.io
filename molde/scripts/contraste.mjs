@@ -24,4 +24,11 @@ for (const [tipo, tallas] of [['mujer', modelos.cisFemaleAdult], ['hombre', mode
   console.log(tipo, talla, Object.keys(a).map(k => `${k} ${Math.round(a[k])}/${Math.round(b[k])}`).join('  '));
   for (const k in a) (diferencias[k] ??= []).push((b[k] / a[k] - 1) * 100);
 }
+// Pantalón: la costura del tiro completa contra el cuerpo, de cintura a cintura pasando por la entrepierna
+const largo = q => q.slice(1).reduce((s, x, i) => s + Math.hypot(x[0] - q[i][0], x[1] - q[i][1]), 0);
+for (const [tipo, tallas] of [['mujer', modelos.cisFemaleAdult], ['hombre', modelos.cisMaleAdult]]) for (const talla in tallas) {
+  const c = tallas[talla], m = { cintura: c.waist / 10, cadera: c.seat / 10, tiro: c.crotchDepth / 10, largo: c.waistToFloor / 10 - 2 };
+  const tiro = crear('pantalon', m, { corte: 'largo', ancho: 'normal' }, { tipo, v: 'M' }).piezas.reduce((s, p) => s + largo(linea(p, 'tiro')), 0);
+  console.log('pantalón', tipo, talla, `cuerpo ${c.crossSeam}, molde ${Math.round(tiro)}`);
+}
 for (const k in diferencias) console.log(k, (diferencias[k].reduce((x, y) => x + y) / diferencias[k].length).toFixed(1) + ' %');
