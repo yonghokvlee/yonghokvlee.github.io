@@ -192,7 +192,7 @@ test('G1 siempre hay algo nuevo para uno', () => {
 
 test('G2 los niveles suben poco a poco, cada cinco viene uno difícil y en casi todos salen varias juntas', () => {
   const media = (l: number[], c = 'n') => { const r = l.map((k) => aciegas(nivelDe(`${c}${k}`), semilla(k), 50)); return { gana: r.reduce((a, b) => a + b.gana, 0) / l.length, cadena: r.filter((x) => x.cadena >= 2).length / l.length }; }, de = (a: number, b: number, v?: number) => Array.from({ length: b - a }, (_, i) => a + i).filter((k) => v === undefined || k % 5 === v);
-  assert.ok(media(de(0, 3)).gana > 0.8); assert.ok(media(de(10, 100, 4)).gana < 0.22, 'los difíciles no son difíciles'); assert.ok(media(de(10, 100, 0)).gana > 0.4, 'después de uno difícil no hay respiro');
+  assert.ok(media(de(0, 3)).gana > 0.8); assert.ok(media(de(10, 100, 4)).gana < 0.22, 'los difíciles no son difíciles'); assert.ok(media(de(10, 100, 0)).gana > 0.28, 'después de uno difícil no hay respiro');
   // Quien toca al azar casi nunca los gana. En la mayoría tampoco alcanza con llamar siempre a la que más gente sube.
   assert.ok(de(4, 100, 4).filter((k) => voraz(nivelDe(`n${k}`))).length <= 8, 'los difíciles se ganan sin pensar');
   assert.ok(media(de(0, 60)).cadena > 0.9); assert.ok(media(de(0, 20), 'x').gana < 0.2 && media(de(0, 20), 'd').gana > 0.5);

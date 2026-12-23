@@ -81,14 +81,6 @@ export function voraz(n: Nivel) {
   while (!atorado(n, e) && !gano(e)) { const l = n.filas.flatMap((_, f) => { const x = llamar(n, e, f); return x ? [{ x, s: x.pasos.length }] : []; }); e = l.reduce((a, b) => (b.s > a.s ? b : a)).x.e; }
   return gano(e);
 }
-/** Cuando ya caben todas las que faltan no queda nada que decidir: devuelve en qué orden llamarlas para que salgan más juntas. */
-export function remate(n: Nivel, e: Estado): number[] | null {
-  const faltan = n.filas.reduce((t, f, i) => t + f.length - e.k[i], 0); if (!faltan || faltan > e.p.filter((x) => !x).length) return null;
-  let mejor: number[] | null = null, m = -1;
-  const f = (x: Estado, r: number[], c: number) => { if (gano(x)) { if (c > m) { m = c; mejor = r; } return; } n.filas.forEach((_, i) => { const y = llamar(n, x, i); if (y) f(y.e, [...r, i], Math.max(c, y.cadena)); }); };
-  f(e, [], 0); return mejor;
-}
-
 const letras = (t: string) => [...t.replace(/\s/g, '')].map((c) => (c === '.' ? VACIO : c === '#' ? CANASTO : Number(c)));
 /** Los primeros se dibujaron a mano: en el primero, la tercera llamada llena tres camionetas de un jalón. */
 const A_MANO: Nivel[] = [
@@ -99,13 +91,13 @@ type Molde = { C: number; F: number; colores: number; filas: number; gana: numbe
 export const ESTRENOS = { sombrillas: 3, canastos: 5, ocultas: 7, duermen: 10, tranca: 13 } as const;
 export function moldeDe(k: number): Molde {
   const M: Molde[] = [
-    { C: 6, F: 4, colores: 3, filas: 1, gana: 1 }, { C: 6, F: 5, colores: 3, filas: 2, gana: 0.9 }, { C: 7, F: 5, colores: 4, filas: 3, gana: 0.65 }, { C: 7, F: 6, colores: 4, filas: 3, gana: 0.6, sombrillas: 9 }, { C: 7, F: 7, colores: 5, filas: 3, gana: 0.15 },
-    { C: 7, F: 6, colores: 4, filas: 3, gana: 0.6, canastos: 5 }, { C: 7, F: 7, colores: 5, filas: 3, gana: 0.35, canastos: 3, sombrillas: 6 }, { C: 7, F: 7, colores: 5, filas: 3, gana: 0.45, ocultas: 4 }, { C: 7, F: 7, colores: 5, filas: 3, gana: 0.3, sombrillas: 8 }, { C: 8, F: 7, colores: 6, filas: 3, gana: 0.08, canastos: 3 },
-    { C: 7, F: 6, colores: 4, filas: 3, gana: 0.6, duermen: 4 }, { C: 7, F: 7, colores: 5, filas: 3, gana: 0.35, duermen: 6 }, { C: 8, F: 7, colores: 5, filas: 3, gana: 0.3, ocultas: 4, sombrillas: 6 }, { C: 7, F: 7, colores: 4, filas: 3, gana: 0.6, tranca: true }, { C: 8, F: 7, colores: 6, filas: 3, gana: 0.08, duermen: 6 },
+    { C: 6, F: 4, colores: 3, filas: 1, gana: 1 }, { C: 6, F: 5, colores: 3, filas: 2, gana: 0.9 }, { C: 7, F: 5, colores: 4, filas: 3, gana: 0.5 }, { C: 7, F: 6, colores: 4, filas: 3, gana: 0.4, sombrillas: 9 }, { C: 7, F: 7, colores: 5, filas: 3, gana: 0.15 },
+    { C: 7, F: 6, colores: 4, filas: 3, gana: 0.35, canastos: 5 }, { C: 7, F: 7, colores: 5, filas: 3, gana: 0.3, canastos: 3, sombrillas: 6 }, { C: 7, F: 7, colores: 5, filas: 3, gana: 0.35, ocultas: 4 }, { C: 7, F: 7, colores: 5, filas: 3, gana: 0.25, sombrillas: 8 }, { C: 8, F: 7, colores: 6, filas: 3, gana: 0.08, canastos: 3 },
+    { C: 7, F: 6, colores: 4, filas: 3, gana: 0.4, duermen: 4 }, { C: 7, F: 7, colores: 5, filas: 3, gana: 0.3, duermen: 6 }, { C: 8, F: 7, colores: 5, filas: 3, gana: 0.25, ocultas: 4, sombrillas: 6 }, { C: 7, F: 7, colores: 4, filas: 3, gana: 0.4, tranca: true }, { C: 8, F: 7, colores: 6, filas: 3, gana: 0.08, duermen: 6 },
   ];
   if (k < M.length) return M[k];
   const r = conSemilla(k * 31 + 7), v = k % 5, tema = ['sombrillas', 'duermen', 'canastos', 'tranca', 'ocultas'][Math.floor(r() * 5)], otro = ['duermen', 'sombrillas', 'canastos'][Math.floor(r() * 3)], hay = (t: string) => tema === t || (v > 1 && otro === t);
-  return { C: v < 2 ? 7 : 8, F: 7, colores: v === 0 ? 5 : r() < 0.5 ? 5 : 6, filas: v === 2 ? 4 : 3, gana: [0.5, 0.35, 0.25, 0.2, 0.05][v], canastos: hay('canastos') ? 5 : 0, sombrillas: hay('sombrillas') ? 9 : 0, duermen: hay('duermen') ? 5 : 0, ocultas: hay('ocultas') ? 4 : 0, tranca: hay('tranca') };
+  return { C: v < 2 ? 7 : 8, F: 7, colores: v === 0 ? 5 : r() < 0.5 ? 5 : 6, filas: v === 2 ? 4 : 3, gana: [0.38, 0.28, 0.2, 0.15, 0.05][v], canastos: hay('canastos') ? 5 : 0, sombrillas: hay('sombrillas') ? 9 : 0, duermen: hay('duermen') ? 5 : 0, ocultas: hay('ocultas') ? 4 : 0, tranca: hay('tranca') };
 }
 /** Reparte a la gente en camionetas y las camionetas en filas. */
 function formar({ C, filas, gana, sombrillas = 0, duermen = 0, ocultas = 0 }: Molde, g: number[], r: Rng): Nivel {

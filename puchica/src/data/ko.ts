@@ -187,7 +187,8 @@ export const KO: Record<string, string> = {
   'Completá 15 días redondos': '하루 할 일을 다 끝낸 날 15일',
   'Guate entera': '과테말라 완주',
   'Ganá las 22 postales': '엽서 22장 다 모으기',
-  'Trivia y juegos chapines': '과테말라 퀴즈와 게임',
+  'Que nadie se quede sin camioneta': '한 명도 빠짐없이 버스에 태워요',
+  'Meta: que salgan {n} juntas': '목표: 버스 {n}대 한꺼번에 보내기',
 
   'Jugar': '게임 시작',
   'Empezar': '시작하기',
@@ -285,8 +286,6 @@ export const KO: Record<string, string> = {
   'Cada bocina les quita una zeta.': '경적이 울릴 때마다 Z가 하나씩 줄어요.',
   'Con {n} bocinas se abre la tranca.': '경적이 {n}번 울리면 차단기가 열려요.',
   'Este sí está bravo.': '이번 판은 만만치 않아요.',
-  '¡Ya caben todas!': '이제 다 들어올 수 있어요!',
-  'Meta: {n} de un jalón': '목표: {n}대 한꺼번에',
   '¡{n} de un jalón! ★': '{n}대 한꺼번에! ★',
   'Regresar a donde había paso': '풀 수 있던 데로 되돌리기',
   'La calle está llena.': '자리가 꽉 찼어요.',

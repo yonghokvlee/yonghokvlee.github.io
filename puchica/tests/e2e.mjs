@@ -8,7 +8,7 @@ import { CATEGORIAS } from '../src/data/palabras.ts';
 import { PREGUNTAS } from '../src/data/trivia.ts';
 import { EN } from '../src/data/en.ts';
 import { conSemilla } from '../src/logic/reto.ts';
-import { atorado, empezar, gano, llamar, nivelDe, remate, repetir, solucion } from '../src/logic/subir.ts';
+import { atorado, empezar, gano, llamar, nivelDe, repetir, solucion } from '../src/logic/subir.ts';
 import { GLOSAS_EN } from '../src/data/palabrasEn.ts';
 import { KO } from '../src/data/ko.ts';
 import { GLOSAS_KO } from '../src/data/palabrasKo.ts';
@@ -117,7 +117,7 @@ await paso('F1', async () => {
   await id('portada').waitFor(); await p.waitForTimeout(300); await revisar('00-portada');
   exige('D5', await aLaVista('subirse'), 'el botón de la portada no se ve');
   // Desde la primera pantalla se cambia de idioma sin buscar nada.
-  for (const [cod, hay] of [['ko', /[가-힣]/], ['en', /trivia and games/], ['es', /chapines/]]) { await toque(`idioma-${cod}`); await p.waitForTimeout(80); exige('J4', hay.test((await id('portada').innerText()).replace('한국어', '')), `primera pantalla sin cambiar a ${cod}`); }
+  for (const [cod, hay] of [['ko', /[가-힣]/], ['en', /Get everybody/], ['es', /Que nadie/]]) { await toque(`idioma-${cod}`); await p.waitForTimeout(80); exige('J4', hay.test((await id('portada').innerText()).replace('한국어', '')), `primera pantalla sin cambiar a ${cod}`); }
   // De la portada, directo al primer nivel: sin preguntas ni explicaciones antes.
   await toque('subirse'); await id('tablero').waitFor(); await p.waitForTimeout(300); await revisar('00-primer-nivel');
   exige('D5', await aLaVista('llamar-0') && await aLaVista('consejo'), 'la app no abre con algo que tocar'); await toque('atras');
@@ -352,7 +352,7 @@ const hoyN = () => p.evaluate(() => { const f = new Date(); return Math.round((D
 const llama = async (f) => { await id(`llamar-${f}`).click(); for (let k = 0; k < 6; k++) await p.clock.runFor(400); };
 /** Una forma de llenar la parada sin que nadie más pueda subir. */
 const trabar = (n) => { const r = conSemilla(5); for (let z = 0; z < 5000; z++) { let e = empezar(n); const t = []; while (!atorado(n, e) && !gano(e)) { const l = n.filas.flatMap((_, f) => (llamar(n, e, f) ? [f] : [])), f = l[Math.floor(r() * l.length)]; t.push(f); e = llamar(n, e, f).e; } if (!gano(e)) return t; } throw new Error('este nivel no se traba'); };
-const pasar = async (clave, desde = []) => { const n = nivelDe(clave), { e } = repetir(n, { k: clave, t: desde, u: 0, s: 0 }); let x = e; for (const f of solucion(n, e)) { await llama(f); x = llamar(n, x, f).e; if (clave !== 'n0' && remate(n, x)) break; } for (let k = 0; k < 14; k++) await p.clock.runFor(400); };
+const pasar = async (clave, desde = []) => { const n = nivelDe(clave), { e } = repetir(n, { k: clave, t: desde, u: 0, s: 0 }); let x = e; for (const f of solucion(n, e)) { await llama(f); x = llamar(n, x, f).e; } for (let k = 0; k < 14; k++) await p.clock.runFor(400); };
 await paso('C3', async () => {
   await limpio(); await toque('ruta-subir'); await id('tablero').waitFor(); await revisar('26-primer-nivel');
   await llama(0); exige('C3', JSON.parse((await guardado()).partida).t.length === 1, 'no guardó el toque');

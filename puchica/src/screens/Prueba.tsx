@@ -22,7 +22,7 @@ export function Prueba({ datos, cambiar, ir }: { datos: Datos; cambiar: Cambiar;
     <View style={{ flex: 1, backgroundColor: C.sol, paddingTop: m.top + height * 0.05, alignItems: 'center', justifyContent: 'space-between' }}>
       <View style={{ alignItems: 'center', paddingHorizontal: 20 }}>
         <T accessibilityRole="header" style={{ fontFamily: F.grande, fontSize: Math.min(76, width * 0.165), lineHeight: Math.min(98, width * 0.215), color: C.vino }}>¡Púchica!</T>
-        <T style={{ fontFamily: F.fuerte, fontSize: 20, lineHeight: 28, textAlign: 'center' }}>{tr('Trivia y juegos chapines')}</T>
+        <T style={{ fontFamily: F.fuerte, fontSize: 20, lineHeight: 28, textAlign: 'center' }}>{tr('Que nadie se quede sin camioneta')}</T>
       </View>
       <Paisaje ancho={width} alto={Math.min(height * 0.56, 560)} grande dice={tr('Subite, que ya nos vamos')} seVa={sale ? jugar : undefined} />
     </View>

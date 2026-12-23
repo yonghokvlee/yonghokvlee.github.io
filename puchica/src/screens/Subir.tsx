@@ -6,17 +6,17 @@ import { Faja, Papelitos } from '../Adornos';
 import { useHayPremio, verPorPremio } from '../anuncios';
 import { Avance } from '../Avance';
 import { Camioneta } from '../Camioneta';
-import { Bus, Canasto, Persona, Tejido, Tranca } from '../Gente';
+import { Bus, Calle, Canasto, Casas, ESCENAS, Persona, Plaza, Tejido, Tranca } from '../Gente';
 import type { Cambiar, Datos } from '../guardado';
 import { tr } from '../idioma';
 import { retoHecho } from '../logic/hoy';
 import type { Juego } from '../logic/juego';
 import { numeroDe, semanaDe } from '../logic/reto';
 import { figuraDe, META_SEMANA, sumarSemana, type Figura } from '../logic/semana';
-import { atorado, CANASTO, conPaso, ESTRENOS, estrellasDe, gano, leerPartida, llamar, nivelDe, nueva, puede, remate, repetir, solucion, TRANCA, type Partida } from '../logic/subir';
+import { atorado, CANASTO, conPaso, ESTRENOS, estrellasDe, gano, leerPartida, llamar, nivelDe, nueva, puede, repetir, solucion, TRANCA, type Partida } from '../logic/subir';
 import { pideCalma } from '../quieto';
 import { sonar } from '../sonido';
-import { C, F, RUTAS, TIENDA } from '../tema';
+import { C, F, ROPA, RUTAS, TIENDA } from '../tema';
 import { Chepe } from '../Chepe';
 import { Atras, Boton, Letrero, Pantalla, T } from '../ui';
 import type { Festejo } from './Fiesta';
@@ -66,7 +66,7 @@ const Quien = memo(function Quien({ c, x, y, alto, paso, tapado, sueno, corre, a
   }, [corre]);
   const de = (k: 0 | 1) => (via && corre ? t.interpolate({ inputRange: via.l, outputRange: corre.pts.map((p) => p[k]) }) : k ? y : x);
   const giro = t.interpolate({ inputRange: [0, 0.2, 0.4, 0.6, 0.8, 1], outputRange: ['0deg', '9deg', '-9deg', '9deg', '-9deg', '0deg'] });
-  return <Animated.View pointerEvents="none" style={{ position: 'absolute', left: -w / 2, top: -alto / 2, width: w, height: alto, zIndex: corre ? 5 : 1, opacity: paso || corre ? 1 : 0.76, transform: [{ translateX: de(0) }, { translateY: de(1) }, { rotate: giro }] }}><Persona c={c} alto={alto} tapado={tapado} sueno={sueno} /></Animated.View>;
+  return <Animated.View pointerEvents="none" style={{ position: 'absolute', left: -w / 2, top: -alto / 2, width: w, height: alto, zIndex: corre ? 5 : 1, opacity: paso || corre ? 1 : 0.6, transform: [{ translateX: de(0) }, { translateY: de(1) }, { rotate: giro }] }}><Persona c={c} alto={alto} tapado={tapado && !corre} sueno={sueno} /></Animated.View>;
 });
 /** Una camioneta en la calle: entra desde su fila, espera y se va por la derecha. */
 function EnCalle({ v, x, y, ancho, W, alSalir }: { v: Viva; x: number; y: number; ancho: number; W: number; alSalir: () => void }) {
@@ -100,9 +100,9 @@ function Tablero({ clave, modo, inicial, listo, sillas, figura, guardar, rehacer
   // De arriba abajo: la gente, la calle y las camionetas que se pueden llamar.
   const W = Math.min(width, 520), alto = height - m.top - m.bottom - 56, filas = n.g.length / n.C, vistas = Math.min(height < 720 ? 2 : 3, Math.max(...n.filas.map((f) => f.length)));
   const calle = Math.min(104, (W - 16) / e0.p.length + 8), bus = Math.min(calle - 12, (W - 16) / e0.p.length - 6), grande = Math.min(height < 720 ? 84 : 104, (W - 32) / Math.max(3, n.filas.length) - 8), chica = grande * 0.62, abajo = grande + 14 + (vistas - 1) * chica * 0.72 + 58;
-  const lado = Math.min(54, (W - 12) / n.C, (alto - calle - abajo - 46) / filas), quien = Math.min(lado * 1.28, 62), pisoY = alto - calle - abajo, techo = pisoY - filas * lado, cielo = Math.max(18, techo * 0.62), medio = Math.max(8, (techo - cielo) / 2);
-  const casa = (i: number): Punto => [W / 2 + ((i % n.C) - (n.C - 1) / 2) * lado, pisoY - medio - (Math.floor(i / n.C) + 0.5) * lado + 6];
-  const bahia = (h: number) => W / 2 + (h - (e0.p.length - 1) / 2) * ((W - 16) / e0.p.length) - bus / 2, busY = pisoY + (calle - bus) / 2;
+  const lado = Math.min(54, (W - 12) / n.C, (alto - calle - abajo - 54) / filas), quien = Math.min(lado * 1.28, 62), pisoY = alto - calle - abajo, techo = pisoY - filas * lado, cielo = Math.max(18, techo * 0.62), medio = Math.max(12, (techo - cielo) / 2);
+  const casa = (i: number): Punto => [W / 2 + ((i % n.C) - (n.C - 1) / 2) * lado, pisoY - medio - (Math.floor(i / n.C) + 0.5) * lado + 3];
+  const hueco = (W - 16) / e0.p.length, bahia = (h: number) => W / 2 + (h - (e0.p.length - 1) / 2) * hueco - bus / 2, busY = pisoY + (calle - bus) / 2;
   const filaX = (f: number) => W / 2 + (f - (n.filas.length - 1) / 2) * (grande + 10) - grande / 2, filaY = pisoY + calle + 10;
   const [vivas, setVivas] = useState<Viva[]>(() => e0.p.flatMap((x, h) => (x ? [{ ...x, h }] : [])));
   const [corren, setCorren] = useState<Record<number, { en: number; pts: Punto[]; bus: number }>>({}), [idos, setIdos] = useState<Record<number, boolean>>(() => Object.fromEntries(e0.g.flatMap((c, i) => (c < 0 ? [[i, true]] : []))));
@@ -116,7 +116,6 @@ function Tablero({ clave, modo, inicial, listo, sillas, figura, guardar, rehacer
     gritando.current = Animated.sequence([Animated.timing(g, { toValue: 1, duration: 170, easing: Easing.out(Easing.back(2.2)), useNativeDriver: true }), Animated.delay(480), Animated.timing(g, { toValue: 0, duration: 160, useNativeDriver: true })]);
     gritando.current.start(({ finished }) => { if (finished) setGrito(0); });
   };
-  const rematando = useRef(false), tocarA = (f: number) => { if (!rematando.current) llamarA(f); };
   const llamarA = (f: number) => {
     if (listo || atorado(n, e.current) || !(e.current.k[f] < n.filas[f].length)) return;
     if (!puede(n, e.current, f)) { sonar('paso'); setDice(tr('La calle está llena.')); return; }
@@ -131,20 +130,17 @@ function Tablero({ clave, modo, inicial, listo, sillas, figura, guardar, rehacer
       if (q.q === 'sube') { const pts: Punto[] = [...q.camino.map(casa), [bahia(q.h) + bus / 2, busY + bus * 0.35]]; en[q.i] = { en: cuando, pts, bus: ids[q.h] }; let d = 0; for (let k = 1; k < pts.length; k++) d += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); ultimo[q.h] = Math.max(ultimo[q.h] ?? 0, cuando + Math.min(560, 130 + d * 0.85)); final = Math.max(final, ultimo[q.h]); }
       else {
         const quienSale = ids[q.h], t = Math.max(ultimo[q.h] + 70, (ultimo[-1] ?? 0) + 230); ultimo[-1] = t; final = Math.max(final, t + 120);
-        luego(() => { sonar('bocina', q.cadena - 1); setSonadas((k) => k + 1); if (q.abre.length) { sonar('fin'); setAbiertas((l) => [...l, ...q.abre]); } setVivas((l) => l.map((v) => (v.id === quienSale ? { ...v, sale: true } : v))); if (q.cadena > 1) { sonar('cabal', q.cadena); setGrito(q.cadena); sacudir(q.cadena); gritar(); } }, t);
+        luego(() => { sonar('bocina', q.cadena - 1); setSonadas((k) => k + 1); if (q.abre.length) { sonar('fin'); setAbiertas((l) => [...l, ...q.abre]); } setVivas((l) => l.map((v) => (v.id === quienSale ? { ...v, sale: true } : v))); setLograda((k) => Math.max(k, q.cadena)); if (q.cadena > 1) { sonar('cabal', q.cadena); setGrito(q.cadena); sacudir(q.cadena); gritar(); } }, t);
       }
     }
     libre.current = ahora + final; setCorren((c) => ({ ...c, ...en })); setToques((k) => k + 1);
     if (gano(x.e)) luego(() => terminar(partida.current), final + (x.cadena > 1 ? 840 : 420));
     else if (atorado(n, x.e)) luego(() => { sonar('paso'); sacudir(4); setAtrapado(true); }, final + 150);
-    // Si ya caben todas las que faltan no hay nada que pensar: se vienen solas.
-    const resto = rematando.current || (modo === 'libre' && num === 0) ? null : remate(n, x.e);
-    if (resto) { rematando.current = true; luego(() => { setDice(tr('¡Ya caben todas!')); for (const q of resto) llamarA(q); }, final + 120); }
   };
   const [sonadas, setSonadas] = useState(e0.van), [abiertas, setAbiertas] = useState<number[]>(() => n.g.flatMap((c, i) => (c === TRANCA && e0.g[i] !== TRANCA ? [i] : [])));
   const [atrapado, setAtrapado] = useState(() => atorado(n, e0));
   const subio = (i: number, b: number) => { const k = (van.current[b] = (van.current[b] ?? 0) + 1); setIdos((x) => ({ ...x, [i]: true })); setVivas((l) => l.map((v) => (v.id === b ? { ...v, van: v.van + 1 } : v))); if (k % 2) sonar('bulto', k); };
-  const cadenaDe = useMemo(() => repetir(n, partida.current)?.cadena ?? 0, [e.current]);
+  const [cadenaDe, setLograda] = useState(r0.cadena), [aviso, setAviso] = useState(0);
   const est = e.current, pasa = useMemo(() => conPaso(n, est.g), [est]), toques = partida.current.t.length, faltan = est.g.filter((c) => c >= 0).length, libres = est.p.filter((x) => !x).length;
   // Regresa hasta donde todavía se podía ganar, no solo una llamada.
   const regresar = () => { let t = partida.current.t; do t = t.slice(0, -1); while (t.length && !solucion(n, repetir(n, { ...partida.current, t })!.e)); rehacer({ ...partida.current, t, u: partida.current.u + 1 }); }, reiniciar = () => rehacer({ ...partida.current, t: [], u: 0, s: 0 });
@@ -158,50 +154,62 @@ function Tablero({ clave, modo, inicial, listo, sillas, figura, guardar, rehacer
     : nuevo === ESTRENOS.ocultas ? tr('Unas camionetas vienen tapadas.') : nuevo === ESTRENOS.duermen ? tr('Cada bocina les quita una zeta.')
     : nuevo === ESTRENOS.tranca ? tr('Con {n} bocinas se abre la tranca.', { n: 2 }) : toques ? '' : n.dificil || modo === 'dificil' ? tr('Este sí está bravo.') : '';
   const trancas = n.g.flatMap((c, i) => (c === TRANCA && i % n.C === 0 && !abiertas.includes(i) ? [i] : []));
+  const escena = modo === 'libre' ? Math.floor(num / 5) : num, cielos = ESCENAS[((escena % ESCENAS.length) + ESCENAS.length) % ESCENAS.length];
   const titulo = modo === 'dia' ? tr('Rompecabezas de hoy') : modo === 'dificil' ? tr('El difícil de hoy') : tr('Nivel {n}', { n: num + 1 });
-  return <View testID="tablero" style={{ flex: 1, backgroundColor: C.vino, overflow: 'hidden' }}>
-    <View style={{ paddingTop: m.top + 6, height: m.top + 56, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', backgroundColor: C.sol }}>
-      <Atras onPress={salir} tinta={C.vino} /><View style={{ flex: 1, alignItems: 'center' }}><Letrero chico tinta={C.vino}>{titulo}</Letrero>{modo === 'libre' && num < 1 ? null : <T testID="meta" style={{ fontFamily: F.medio, fontSize: 16, lineHeight: 20, color: C.vino }}>{cadenaDe >= n.mejor ? tr('¡{n} de un jalón! ★', { n: cadenaDe }) : tr('Meta: {n} de un jalón', { n: n.mejor })}</T>}</View>
+  return <View testID="tablero" style={{ flex: 1, backgroundColor: cielos.cielo, overflow: 'hidden' }}>
+    <View style={{ paddingTop: m.top + 6, height: m.top + 56, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center' }}>
+      <Atras onPress={salir} tinta={C.vino} /><View style={{ flex: 1, alignItems: 'center' }}><Letrero chico tinta={C.vino}>{titulo}</Letrero>{modo === 'libre' && num < 1 ? null : <T testID="meta" style={{ fontFamily: F.medio, fontSize: 16, lineHeight: 20, color: C.vino }}>{cadenaDe >= n.mejor ? tr('¡{n} de un jalón! ★', { n: cadenaDe }) : tr('Meta: que salgan {n} juntas', { n: n.mejor })}</T>}</View>
       <View style={{ width: 44, alignItems: 'flex-end' }}>{toques && !atrapado && !listo ? <Pressable testID="reiniciar" accessibilityRole="button" accessibilityLabel={tr('Reiniciar')} onPress={reiniciar} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Svg width={24} height={24} viewBox="0 0 24 24"><Path d="M19 12 a7 7 0 1 1 -2 -5 M17 2 V7 H12" stroke={C.vino} strokeWidth={2.4} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg></Pressable> : figura ? <Tejido figura={figura} lado={40} /> : null}</View>
     </View>
     <Animated.View style={{ flex: 1, alignSelf: 'center', width: W, transform: [{ translateX: tiembla.interpolate({ inputRange: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5], outputRange: [0, 5, -5, 5, -6, 6, -7, 7, -7, 0] }) }] }}>
-      <View pointerEvents="none" style={{ position: 'absolute', left: (W - width) / 2, width, top: 0, height: cielo, backgroundColor: C.sol, overflow: 'hidden' }}><Svg style={{ position: 'absolute', bottom: 0 }} width="100%" height={cielo} viewBox="0 0 400 100" preserveAspectRatio="none"><Path d="M-20 100 C70 88 112 52 146 20 Q152 14 158 20 C194 56 240 90 330 100 Z" fill={C.cerro} /><Path d="M-400 100 V80 Q-120 62 60 80 Q190 92 280 74 Q360 62 460 80 Q600 90 800 72 V100 Z" fill={C.loma} /></Svg></View>
-      <View testID="calle" pointerEvents="none" accessible accessibilityLabel={tr('En la calle hay {n} lugares libres', { n: libres })} style={{ position: 'absolute', left: (W - width) / 2, width, top: pisoY, height: calle, backgroundColor: C.letrero }} />
-      <View pointerEvents="none" style={{ position: 'absolute', left: (W - width) / 2, width, top: pisoY - 12, height: 16, overflow: 'hidden' }}><Faja alto={14} /></View>
-      <View pointerEvents="none" style={{ position: 'absolute', left: (W - width) / 2, width, top: pisoY + calle, bottom: -m.bottom, backgroundColor: C.sol }} />
-      {est.p.map((_, h) => <View key={h} pointerEvents="none" style={{ position: 'absolute', left: bahia(h), top: busY, width: bus, height: bus, borderRadius: 10, borderWidth: 2, borderStyle: 'dashed', borderColor: libres === 1 && !est.p[h] ? C.sol : C.cafe }} />)}
-      {n.g.map((c, i) => (c === CANASTO ? <View key={i} testID="canasto" pointerEvents="none" style={{ position: 'absolute', left: casa(i)[0] - lado * 0.42, top: casa(i)[1] - lado * 0.4 }}><Canasto lado={lado * 0.84} /></View> : null))}
+      <View style={{ position: 'absolute', left: (W - width) / 2, width, top: 0, bottom: -m.bottom }}>
+        <Casas ancho={width} alto={cielo} escena={ESCENAS.indexOf(cielos)} /><Plaza ancho={width} alto={pisoY - cielo} />
+        <Calle ancho={width} alto={alto + m.bottom - pisoY} corte={calle} parqueos={est.p.map((_, h) => bahia(h)).concat(bahia(est.p.length)).map((x) => x + (width - W) / 2 - (hueco - bus) / 2)} carriles={listo || atrapado ? [] : n.filas.slice(1).map((_, f) => filaX(f + 1) - 5 + (width - W) / 2)} ultimo={libres === 1 && !atrapado} />
+        {/* Tocar donde no es también contesta: las camionetas que sí se tocan dan un brinco. */}
+        <Pressable accessible={false} onPress={() => { if (!listo && !atrapado) { sonar('paso'); setAviso((k) => k + 1); } }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+      </View>
+      <View testID="calle" pointerEvents="none" accessible accessibilityLabel={tr('En la calle hay {n} lugares libres', { n: libres })} style={{ position: 'absolute', left: (W - width) / 2, width, top: pisoY, height: calle }} />
+      <View pointerEvents="none" style={{ position: 'absolute', left: (W - width) / 2, width, top: pisoY - 10, height: 14, overflow: 'hidden' }}><Faja alto={14} /></View>
+      {n.g.map((c, i) => (c === CANASTO && !listo ? <View key={i} testID="canasto" pointerEvents="none" style={{ position: 'absolute', left: casa(i)[0] - lado * 0.42, top: casa(i)[1] - lado * 0.4 }}><Canasto lado={lado * 0.84} /></View> : null))}
       {n.g.map((c, i) => (c < 0 || idos[i] ? null : <Quien key={i} c={c} x={casa(i)[0]} y={casa(i)[1]} alto={quien} paso={pasa.has(i)} tapado={n.tapados.includes(i) && !pasa.has(i)} sueno={c >= 0 ? Math.max(0, (n.oyen[i] ?? 0) - sonadas) : 0} corre={corren[i]} alLlegar={() => subio(i, corren[i].bus)} />))}
       {trancas.map((i) => <View key={i} testID="tranca" pointerEvents="none" style={{ position: 'absolute', zIndex: 3, left: 6, top: casa(i)[1] - 17 }}><Tranca ancho={W - 12} faltan={Math.max(1, (n.oyen[i] ?? 0) - sonadas)} /></View>)}
       {vivas.map((v) => <EnCalle key={v.id} v={v} x={bahia(v.h)} y={busY} ancho={bus} W={W} alSalir={() => setVivas((l) => l.filter((o) => o.id !== v.id))} />)}
       {listo || atrapado ? null : n.filas.map((f, k) => { const l = f.slice(est.k[k], est.k[k] + vistas); return <View key={k} style={{ position: 'absolute', left: filaX(k), top: filaY, width: grande, alignItems: 'center' }}>
-        {l.length ? <Llamable testID={`llamar-${k}`} etiqueta={tr('Llamar a la camioneta de {c}. Lleva a {n}.', { c: tr(COLORES[l[0].c]), n: l[0].n })} onPress={() => tocarA(k)} salta={modo === 'libre' && num === 0 && toques < 3} key={est.k[k]}><Bus c={l[0].c} faltan={l[0].n} ancho={grande} /></Llamable> : <View style={{ height: grande }} />}
+        {l.length ? <Llamable testID={`llamar-${k}`} etiqueta={tr('Llamar a la camioneta de {c}. Lleva a {n}.', { c: tr(COLORES[l[0].c]), n: l[0].n })} onPress={() => llamarA(k)} aviso={aviso} salta={modo === 'libre' && num === 0 && toques < 3} key={est.k[k]}><Bus c={l[0].c} faltan={l[0].n} ancho={grande} /></Llamable> : <View style={{ height: grande }} />}
         {l.slice(1).map((b, j) => <View key={est.k[k] + j} pointerEvents="none" style={{ marginTop: j ? -chica * 0.28 : 4, zIndex: -j, opacity: j ? 0.75 : 1 }}><Bus c={b.c} faltan={b.n} ancho={chica} oculta={n.ocultas.includes(`${k}.${est.k[k] + 1 + j}`)} /></View>)}
       </View>; })}
-      {grito > 1 && !listo ? <Animated.View testID="grito" pointerEvents="none" style={{ position: 'absolute', zIndex: 20, left: 0, right: 0, top: Math.max(-46, cielo - 104), alignItems: 'center', opacity: g.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' }), transform: [{ scale: g.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0.86 + grito * 0.07] }) }, { rotate: '-4deg' }] }}>
-        <Chepe cara="grita" lado={84} /><View style={{ backgroundColor: C.vino, borderWidth: 2, borderColor: C.crema, paddingHorizontal: 16, paddingVertical: 2, borderRadius: 8, marginTop: -6 }}><T style={{ fontFamily: F.grande, fontSize: 23, lineHeight: 33, color: C.sol }}>{tr(JUNTAS[Math.min(5, grito)])}</T></View></Animated.View> : null}
+      {grito > 1 && !listo ? <Animated.View testID="grito" pointerEvents="none" style={{ position: 'absolute', zIndex: 20, left: 0, right: 0, top: Math.max(-8, cielo - 62), flexDirection: 'row', alignItems: 'center', justifyContent: 'center', opacity: g.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' }), transform: [{ scale: g.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0.86 + grito * 0.07] }) }, { rotate: '-4deg' }] }}>
+        <Chepe cara="grita" lado={64} /><View style={{ backgroundColor: C.vino, borderWidth: 2, borderColor: C.crema, paddingHorizontal: 16, paddingVertical: 2, borderRadius: 8, marginLeft: -8 }}><T style={{ fontFamily: F.grande, fontSize: 23, lineHeight: 33, color: C.sol }}>{tr(JUNTAS[Math.min(5, grito)])}</T></View></Animated.View> : null}
       {atrapado && !listo ? <View pointerEvents="none" style={{ position: 'absolute', zIndex: 12, left: 0, right: 0, top: pisoY - 128, alignItems: 'center' }}><Chepe cara="ay" lado={140} /></View> : null}
-      {listo ? <View testID="logrado" style={{ position: 'absolute', left: 20, right: 20, top: 0, bottom: calle + abajo, alignItems: 'center', justifyContent: 'center', gap: 14 }}><Chepe cara="feliz" lado={130} /><T style={{ fontFamily: F.fuerte, fontSize: 32, lineHeight: 42, color: C.sol }}>{tr('¡Todos arriba!')}</T><Estrellas n={listo} lado={42} />
-        <T style={{ color: C.blanco, fontSize: 18, lineHeight: 25, textAlign: 'center' }}>{listo === 3 ? tr('Perfecto: sin regresar y {n} de un jalón.', { n: Math.max(1, repetir(n, partida.current)?.cadena ?? 1) }) : tr('Para tres estrellas: sin regresar y {n} de un jalón.', { n: n.mejor })}</T></View> : null}
+      {listo ? <View testID="logrado" style={{ position: 'absolute', zIndex: 9, left: 24, right: 24, top: cielo, height: pisoY - cielo - 10, alignItems: 'center', justifyContent: 'center' }}><View style={{ zIndex: 1, marginBottom: -20 }}><Chepe cara="feliz" lado={Math.min(170, (pisoY - cielo) * 0.44)} /></View><View style={{ width: '100%', maxWidth: 340, alignItems: 'center', gap: 8, backgroundColor: C.vino, borderRadius: 16, paddingHorizontal: 18, paddingTop: 24, paddingBottom: 18 }}><T style={{ fontFamily: F.fuerte, fontSize: 32, lineHeight: 42, color: C.sol }}>{tr('¡Todos arriba!')}</T><Estrellas n={listo} lado={42} />
+        <T style={{ color: C.blanco, fontSize: 17, lineHeight: 23, textAlign: 'center' }}>{listo === 3 ? tr('Perfecto: sin regresar y {n} de un jalón.', { n: Math.max(1, repetir(n, partida.current)?.cadena ?? 1) }) : tr('Para tres estrellas: sin regresar y {n} de un jalón.', { n: n.mejor })}</T></View></View> : null}
+      {listo ? <Paseo color={ROPA[n.filas[0][0].c]} W={W} y={pisoY + calle * 0.2} /> : null}
       {listo === 3 ? <Papelitos /> : null}
     </Animated.View>
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: m.bottom + 12, paddingHorizontal: 20, gap: 8 }}>
-      {listo ? <Boton tono="vino" texto={tr('Siguiente nivel')} testID="otra" onPress={otra} />
-        : atrapado ? <View testID="lleno" style={{ gap: 8 }}><T style={{ fontFamily: F.fuerte, fontSize: 21, lineHeight: 28, color: C.vino, textAlign: 'center' }}>{faltan === 1 ? tr('¡Trabados! Faltaba una persona.') : tr('¡Trabados! Faltaban {n}.', { n: faltan })}</T>
-          {partida.current.u ? <Boton tono="vino" texto={tr('Empezar de nuevo')} testID="reiniciar" onPress={reiniciar} /> : <Boton tono="vino" texto={tr('Regresar a donde había paso')} testID="deshacer" onPress={regresar} />}
+      {listo ? <Boton texto={tr('Siguiente nivel')} testID="otra" onPress={otra} />
+        : atrapado ? <View testID="lleno" style={{ gap: 8 }}><T style={{ fontFamily: F.fuerte, fontSize: 21, lineHeight: 28, color: C.crema, textAlign: 'center' }}>{faltan === 1 ? tr('¡Trabados! Faltaba una persona.') : tr('¡Trabados! Faltaban {n}.', { n: faltan })}</T>
+          {partida.current.u ? <Boton texto={tr('Empezar de nuevo')} testID="reiniciar" onPress={reiniciar} /> : <Boton texto={tr('Regresar a donde había paso')} testID="deshacer" onPress={regresar} />}
           {partida.current.s ? null : sillas ? <Boton tono="crema" texto={tr('Usar el lugar que guardó Chepe')} testID="silla" onPress={() => { gastar(); conSilla(); }} /> : hay ? <Boton tono="crema" texto={tr('Ver un anuncio y tener un lugar más')} testID="mirar" onPress={mirar} /> : partida.current.u ? null : <Boton tono="crema" texto={tr('Empezar de nuevo')} testID="reiniciar" onPress={reiniciar} />}</View>
-        : <T testID="consejo" style={{ fontFamily: F.medio, fontSize: 18, lineHeight: 25, color: C.tinta, textAlign: 'center' }}>{dice || guia || ' '}</T>}
+        : <T testID="consejo" style={{ fontFamily: F.medio, fontSize: 18, lineHeight: 25, color: C.crema, textAlign: 'center' }}>{dice || guia || ' '}</T>}
     </View>
   </View>;
 }
+/** Al ganar pasa una camioneta llena por la calle y se queda a la vista. */
+function Paseo({ color, W, y }: { color: string; W: number; y: number }) {
+  const [t] = useState(() => new Animated.Value(pideCalma() ? 1 : 0)), ancho = Math.min(270, W * 0.7);
+  useEffect(() => { Animated.timing(t, { toValue: 1, duration: 750, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }, []);
+  return <Animated.View pointerEvents="none" style={{ position: 'absolute', left: (W - ancho) / 2, top: y, transform: [{ translateX: t.interpolate({ inputRange: [0, 1], outputRange: [-W, 0] }) }] }}><Camioneta color={color} ancho={ancho} /></Animated.View>;
+}
 /** La camioneta de adelante de una fila: se hunde al tocarla. */
-function Llamable({ children, onPress, etiqueta, testID, salta }: { children: React.ReactNode; onPress: () => void; etiqueta: string; testID: string; salta: boolean }) {
+function Llamable({ children, onPress, etiqueta, testID, salta, aviso }: { /** Cada vez que cambia, da un brinco: «es aquí». */ aviso: number; children: React.ReactNode; onPress: () => void; etiqueta: string; testID: string; salta: boolean }) {
   const [y] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (!salta || pideCalma()) return;
     const a = Animated.loop(Animated.sequence([Animated.delay(500), ...[1, 0].map((toValue) => Animated.timing(y, { toValue, duration: 300, easing: Easing.inOut(Easing.quad), useNativeDriver: true }))]));
     a.start(); return () => a.stop();
   }, [salta]);
+  useEffect(() => { if (aviso && !salta && !pideCalma()) { y.setValue(0); Animated.sequence([1, 0].map((toValue) => Animated.timing(y, { toValue, duration: 120, useNativeDriver: true }))).start(); } }, [aviso]);
   return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={etiqueta} onPress={onPress} style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.9 : 1 }] })}><Animated.View style={{ transform: [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [0, -9] }) }] }}>{children}</Animated.View></Pressable>;
 }
 

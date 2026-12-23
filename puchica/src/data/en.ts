@@ -183,7 +183,8 @@ export const EN: Record<string, string> = {
   'Completá 15 días redondos': 'Finish both daily games on 15 days',
   'Guate entera': 'All of Guate',
   'Ganá las 22 postales': 'Collect all 22 postcards',
-  'Trivia y juegos chapines': 'Guatemalan trivia and games',
+  'Que nadie se quede sin camioneta': 'Get everybody on the bus',
+  'Meta: que salgan {n} juntas': 'Goal: send {n} buses at once',
 
   'Jugar': 'Play',
   'Empezar': 'Start',
@@ -282,8 +283,6 @@ export const EN: Record<string, string> = {
   'Cada bocina les quita una zeta.': 'Every honk takes away a Z.',
   'Con {n} bocinas se abre la tranca.': '{n} honks open the gate.',
   'Este sí está bravo.': 'This one’s a tough one.',
-  '¡Ya caben todas!': 'Room for everyone!',
-  'Meta: {n} de un jalón': 'Goal: {n} at once',
   '¡{n} de un jalón! ★': '{n} at once! ★',
   'Regresar a donde había paso': 'Go back to where it still worked',
   'La calle está llena.': 'The street is full.',
