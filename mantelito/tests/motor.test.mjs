@@ -1,0 +1,29 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { JUEGOS, NIVEL_MAX, MONEDAS, nuevoJuego, actual, toca, avanza, ajusta, suma, azar, tresDeHoy } from '../www/js/juegos.js';
+import { REFRANES } from '../www/js/refranes.js'; import { PASOS } from '../www/js/pasos.js'; import { NOVELA, ESTAMPAS } from '../www/js/novela.js'; import { TEXTOS } from '../www/js/textos.js'; import { DIBUJOS } from '../www/js/objetos.js'; import { MOTIVOS } from '../www/js/motivos.js';
+const L = ['es', 'en', 'ko'];
+test('todo juego se puede terminar, a cualquier nivel, guardando tras cada toque', () => {
+  const r = azar(7);
+  for (const j of JUEGOS) for (let n = 1; n <= NIVEL_MAX; n++) for (const i of L) for (const m of Object.keys(MONEDAS)) for (let s = 0; s < 6; s++) {
+    let e = nuevoJuego(j, n, s * 97 + n, i, m), fin = false, t = 0;
+    while (!fin) {
+      e = JSON.parse(JSON.stringify(e)); const q = actual(e); assert.ok(t++ < 5000, j);
+      if (q.hecho) { fin = avanza(e); continue; }
+      if (r() < .15 && j !== 'vuelto') toca(e, 'fase' in q && r() < .2 && j !== 'alacena' ? 'fase' : [q.op, q.puesto, q.puertas?.map((_, k) => k), q.despues].find(Boolean)[0]);
+      else if (q.fase === 'mira') toca(e, 'fase');
+      else if (j === 'refran') toca(e, q.i); else if (j === 'pasos') toca(e, q.orden[q.van]); else if (j === 'mandado') toca(e, q.lista.find(k => !q.tiene.includes(k)));
+      else if (j === 'alacena') toca(e, q.puertas.indexOf(q.pide[q.van])); else if (j === 'cambio') toca(e, q.nuevo);
+      else { const f = q.total - suma(q); f < 0 ? toca(e, 'quitar') : toca(e, MONEDAS[m].piezas.filter(x => x <= f).at(-1)); }
+    }
+    const v = ajusta(n, e); assert.ok(v >= 1 && v <= NIVEL_MAX);
+  }
+});
+test('las opciones nunca tienen dos respuestas correctas', () => { for (const i of L) for (let s = 0; s < 400; s++) for (const q of nuevoJuego('refran', 1 + s % 8, s, i, 'GTQ').rondas) { const f = q.op.map(k => REFRANES[i][k][1]); assert.equal(new Set(f).size, f.length); assert.ok(q.op.includes(q.i)); } });
+test('los tres idiomas traen lo mismo', () => {
+  const forma = o => Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'cosas').map(([k, v]) => [k, v && typeof v === 'object' && !Array.isArray(v) ? forma(v) : typeof v]).sort());
+  for (const i of L) { assert.deepEqual(forma(TEXTOS[i]), forma(TEXTOS.es)); assert.deepEqual(Object.keys(TEXTOS[i].cosas).sort(), Object.keys(DIBUJOS).sort()); assert.equal(PASOS[i].length, PASOS.es.length); assert.equal(NOVELA[i].length, NOVELA.es.length);
+    for (const c of NOVELA[i]) { assert.equal(c.op.length, 2, c.titulo); assert.ok(c.texto && c.pregunta); } for (const p of PASOS[i]) assert.ok(p.pasos.length >= 4 && new Set(p.pasos).size === p.pasos.length, p.titulo); for (const x of REFRANES[i]) assert.ok(x.length === 2 && x[0] && x[1], x.join()); assert.equal(new Set(REFRANES[i].map(x => x[0])).size, REFRANES[i].length); }
+  assert.equal(ESTAMPAS.length, NOVELA.es.length); for (const k of ESTAMPAS) assert.ok(MOTIVOS[k], k);
+});
+test('no se promete salud en ninguna parte', () => { const t = JSON.stringify([TEXTOS, NOVELA], (k, v) => typeof v === 'function' ? v.toString() : v); assert.doesNotMatch(t, /alzh|demenc|dementia|치매|cognitiv|인지|entren[ae]|brain|cerebro|두뇌|preven|예방|mejora su memoria|기억력/i); });
+test('cada día trae tres juegos distintos y en una semana salen los seis', () => { const v = new Set(); for (let d = 0; d < 60; d++) { const t = tresDeHoy(d); assert.equal(new Set(t).size, 3, d + ' ' + t); if (d < 7) t.forEach(x => v.add(x)); } assert.equal(v.size, 6); });
