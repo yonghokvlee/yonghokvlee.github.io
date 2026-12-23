@@ -4,7 +4,7 @@ import { acabado, acomodar, cabe, cambiar, estrellasCarga, jugar, LADO, marcaCar
 import { conSemilla, POR_DIA } from '../src/logic/reto.ts';
 import { med } from './vida.mjs';
 
-const DIAS = 30, PRUEBA = 1;
+const DIAS = 30, PRUEBA = 1, PORTADA = 3; // SUPUESTO: segundos que alguien ve la portada antes de tocar el botón
 const feo = (g) => { let t = 0; for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) { const f = !!g[y * LADO + x]; if (f) t += 0.8; if (x < LADO - 1 && f !== !!g[y * LADO + x + 1]) t++; if (y < LADO - 1 && f !== !!g[(y + 1) * LADO + x]) t++; } return t; };
 
 /** Un viaje completo: en qué segundo pasó cada cosa buena. */
@@ -39,7 +39,7 @@ export function simular(p, vidas, semilla) {
       const carga = () => { const x = diarias[dia]; jugada(x); const { marca, ...sem } = marcaCarga(x.pts, d.mejorCarga, d, Math.floor(dia / 7)), mejor = !!marca; Object.assign(d, sem); d.mejorCarga = Math.max(d.mejorCarga, x.pts); d.cargas++; d.redondos++; premio(s, mejor || estrellasCarga(x.pts) === 3); fin(); };
       d.rachaMax = dia + 1;
       // El camino que la app propone: primero la prueba y “estoy solo”; después, lo de hoy, y luego lo que más le guste.
-      const cola = dia === 0 ? [() => { preguntas(PRUEBA); fin(); s += 4; }, () => libre(una(estrenos)), reto, carga] : [reto, carga];
+      const cola = dia === 0 ? [() => { s += PORTADA; preguntas(PRUEBA); fin(); s += 4; }, () => libre(una(estrenos)), reto, carga] : [reto, carga];
       while (s < tope) { const f = cola.shift() ?? (r() < (p.sabe > 1.1 ? 0.45 : 0.25) ? aventura : libre); f(); if (!cola.length && r() < 0.45) break; }
       if (dia === 0) primeras.push(Math.min(s, tope) / 60); else { dias.push(Math.min(s, tope) / 60); nuevos += algo; total++; }
       if (dia === 0) filas.push(primera ?? 9999);

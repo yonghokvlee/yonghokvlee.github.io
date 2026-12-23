@@ -5,6 +5,8 @@ export PATH="$HOME/.maestro/bin:$PATH" MAESTRO_CLI_NO_ANALYTICS=1
 mkdir -p pruebas
 # Si algo falla, que el registro diga por qué: cierres de la app y qué había en pantalla.
 trap 'echo "--- cierres"; adb logcat -d -b crash | tail -40; echo "--- app"; adb logcat -d | grep -E "ReactNativeJS|ANR in|ActivityManager: Process com.yonghokvlee" | tail -30; adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp"' ERR
+# El lanzador del emulador a veces se traba al arrancar y su aviso tapa la app. Los de la app se revisan al final.
+adb shell settings put global hide_error_dialogs 1
 adb install android/app/build/outputs/apk/release/app-release.apk
 maestro test tests/maestro/jugar.yaml --test-output-dir pruebas
 maestro test tests/maestro/coreano.yaml --test-output-dir pruebas
@@ -22,3 +24,4 @@ maestro test tests/maestro/inclinar-2.yaml --test-output-dir pruebas
 maestro test tests/maestro/avisos.yaml --test-output-dir pruebas
 adb shell dumpsys alarm > pruebas/alarmas.txt; test "$(grep -cE 'Alarm\{.*com.yonghokvlee.puchica' pruebas/alarmas.txt)" -ge 7
 adb logcat -d -b crash > pruebas/fallas.txt; test ! -s pruebas/fallas.txt
+if adb logcat -d | grep "ANR in com.yonghokvlee.puchica"; then exit 1; fi
