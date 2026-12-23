@@ -36,7 +36,7 @@ function otros(n = 72) {
 const P = control ? otros() : FIJOS, DIAS = 7, TOQUE = 1.5;
 const PRUEBA = { cerca: /En tu zona|Cerca|≈[1-9] km/, gratis: /Gratis/, techo: /Bajo techo/, siesta: /siesta/i };
 const paraEdad = (e) => (e === 0 ? /beb[eé]/i : new RegExp(`\\b${e} año`));
-const srv = await servir('dist'), nav = await chromium.launch(), res = new Array(P.length);
+const srv = await servir(process.env.DIST ?? 'dist'), nav = await chromium.launch(), res = new Array(P.length);
 
 const uno = async (p, n) => {
   const ctx = await nav.newContext({ viewport: { width: 360, height: 740 } }); await ctx.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
@@ -84,13 +84,15 @@ const uno = async (p, n) => {
     if (queda() && p.gusto === 'orden' && d % 3 === 0 && await hay('ver-semana')) { await tocar('ver-semana'); await leer('[data-testid="semana"]'); hizo.push('semana'); }
     if (queda() && p.gusto === 'novedad' && await hay('ver-mas')) { await tocar('ver-mas'); for (const id of (await g.locator('[data-testid^="evento-"]').evaluateAll((x) => x.map((y) => y.dataset.testid)))) if (queda()) await leer(`[data-testid="${id}"]`); hizo.push('más'); }
     const manana = await hay('manana');
-    let juego = 0;
+    let juego = 0, eligio = false, sorpresa = false; const puntadas = () => g.locator('[data-testid^="puntada-"]').count();
+    if (queda() && d % 2 === 0 && await hay('que-elija')) { await tocar('que-elija'); await g.waitForTimeout(350); await tocar(`carta-${d % 3 === 2 ? 0 : 1}`); sorpresa = await hay('salio'); await leer('[data-testid="sorteo"]'); await tocar('cerrar-sorteo'); await g.waitForTimeout(350); hizo.push('sorteo'); }
+    else sorpresa = await hay('que-elija');
     if (queda() && await hay('ver-casa')) { if (await hay('ir-casa')) await leer('[data-testid="ir-casa"]'); await tocar('ver-casa'); }
-    if (queda() && await hay('reto')) { juego = (await leer('[data-testid="reto"]')).nuevas; if (juego > 8 && (!finde || p.gusto === 'juego')) { if (await hay('hacer-reto')) { await tocar('hacer-reto'); await leer('[data-testid="reto"]'); hizo.push('juego'); } } }
+    if (queda() && await hay('reto')) { juego = (await leer('[data-testid="reto"]')).nuevas; if (juego > 8 && (!finde || p.gusto === 'juego')) { if (await hay('hacer-reto')) { await tocar('hacer-reto'); await leer('[data-testid="reto"]'); hizo.push('juego'); if (await hay('figura-0')) { const antesTela = await puntadas(); await tocar(`figura-${d % 3}`); eligio = await puntadas() > antesTela; if (await hay('tela')) await leer('[data-testid="tela"]'); hizo.push('figura'); } } } }
     if (queda() && await hay('trivia')) { const v = await leer('[data-testid="trivia"]'); if (v.nuevas > 5) { await tocar('trivia-0'); await leer('[data-testid="trivia"]'); hizo.push('trivia'); } }
     // Motivos para volver mañana, a la vista hoy.
     const motivos = [d === 0 ? 0 : nuevasHoy.length > 0, juego > 8, await hay('racha'), manana];
-    dias.push({ f, seg: Math.min(reloj, p.paciencia), nuevo: leido.size - antes, atrae, motivos: motivos.filter(Boolean).length, fresco: d === 0 || nuevasHoy.length > 0, hizo });
+    dias.push({ f, seg: Math.min(reloj, p.paciencia), nuevo: leido.size - antes, atrae, motivos: motivos.filter(Boolean).length, diversion: 25 * (juego > 8) + 25 * sorpresa + 25 * eligio + 25 * (await puntadas() > d * 0.5), fresco: d === 0 || nuevasHoy.length > 0, hizo });
   }
   await ctx.close();
   const m = (k) => dias.reduce((a, x) => a + x[k], 0) / DIAS, vuelta = dias.slice(1);
@@ -98,14 +100,15 @@ const uno = async (p, n) => {
     aha: aha ? Math.max(0, Math.min(100, 100 - (aha.seg - 15) * 100 / 60)) : 0, // 15 s o menos = 100; 75 s o nunca = 0
     atractivo: m('atrae'),
     tiempo: Math.min(100, 100 * vuelta.reduce((a, x) => a + x.seg, 0) / vuelta.length / 60), // un minuto por visita = 100
+    diversion: m('diversion'),
     volver: 100 * vuelta.reduce((a, x) => a + (0.5 * x.fresco + 0.5 * Math.min(1, x.motivos / 3)), 0) / vuelta.length,
   };
-  res[n] = { ...p, aha, nota, total: 0.3 * nota.aha + 0.25 * nota.atractivo + 0.2 * nota.tiempo + 0.25 * nota.volver, dias };
+  res[n] = { ...p, aha, nota, total: 0.25 * nota.aha + 0.2 * nota.atractivo + 0.15 * nota.tiempo + 0.2 * nota.volver + 0.2 * nota.diversion, antes: 0.3 * nota.aha + 0.25 * nota.atractivo + 0.2 * nota.tiempo + 0.25 * nota.volver, dias };
 };
 let k = 0; await Promise.all(Array.from({ length: 6 }, async () => { while (k < P.length) { const n = k++; try { await uno(P[n], n); } catch (e) { console.log('FALLA', P[n].nombre, e.message.split('\n')[0]); } } }));
 await nav.close(); srv.cerrar(); const R = res.filter(Boolean), m = (f) => R.reduce((a, x) => a + f(x), 0) / R.length;
 mkdirSync('pruebas', { recursive: true }); writeFileSync(`pruebas/encanto-${etiqueta}.json`, JSON.stringify(R, null, 1));
 const con = R.filter((x) => x.aha), ord = con.map((x) => x.aha.seg).sort((a, b) => a - b);
-console.log(`ENCANTO ${etiqueta} ${m((x) => x.total).toFixed(1)} / 100`, JSON.stringify({ personas: R.length, ...Object.fromEntries(['aha', 'atractivo', 'tiempo', 'volver'].map((c) => [c, +m((x) => x.nota[c]).toFixed(0)])) }));
+console.log(`ENCANTO ${etiqueta} ${m((x) => x.total).toFixed(1)} / 100 (fórmula anterior ${m((x) => x.antes).toFixed(1)})`, JSON.stringify({ personas: R.length, ...Object.fromEntries(['aha', 'atractivo', 'tiempo', 'volver', 'diversion'].map((c) => [c, +m((x) => x.nota[c]).toFixed(0)])) }));
 console.log(`ajá: ${con.length} de ${R.length}, mediana ${ord.length ? ord[ord.length >> 1].toFixed(0) : '-'} s, toques ${con.length ? (con.reduce((a, x) => a + x.aha.toques, 0) / con.length).toFixed(1) : '-'} | visita: primera ${m((x) => x.dias[0].seg).toFixed(0)} s, después ${m((x) => x.dias.slice(1).reduce((a, y) => a + y.seg, 0) / (DIAS - 1)).toFixed(0)} s, por día ${Array.from({ length: DIAS }, (_, d) => m((x) => x.dias[d].seg).toFixed(0)).join(' ')} | días con plan nuevo ${(100 * m((x) => x.dias.slice(1).filter((y) => y.fresco).length / (DIAS - 1))).toFixed(0)}%`);
 console.log('los más flojos', R.slice().sort((a, b) => a.total - b.total).slice(0, 5).map((x) => `${x.nombre} ${x.total.toFixed(0)}`).join(', '));

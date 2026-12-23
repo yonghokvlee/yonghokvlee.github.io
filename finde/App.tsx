@@ -4,18 +4,20 @@ import { StatusBar } from 'expo-status-bar';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Tejido } from './src/Adornos';
+import { Figura, Tejido } from './src/Adornos';
 import { Ajustes, IDIOMAS, textoEdad } from './src/Ajustes';
 import { Boton, Ficha, T } from './src/base';
 import { useAgenda, usePrefs } from './src/datos';
-import { Album, Inicio3, Reto, Trivia } from './src/Diario';
+import { Inicio3, Reto, Trivia } from './src/Diario';
 import { elegir, evaluar, otroDia, semana, type Contexto, type Plan } from './src/elegir';
 import { anunciosDe, hoyGuate, periodoEn, proxima, sumar } from './src/logica';
 import { Espacio } from './src/Patrocinio';
 import { Semana } from './src/Semana';
+import { Sorteo } from './src/Sorteo';
+import { Tela } from './src/Tela';
 import { inicial, Tarjeta } from './src/Tarjeta';
 import { retoDe } from './src/retos';
-import { C, F } from './src/tema';
+import { C, dibujoDe, F } from './src/tema';
 import { fechaCorta, nombreDia, TEXTOS } from './src/textos';
 
 const minutoGuate = () => { const d = new Date(Date.now() - 6 * 3_600_000); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
@@ -33,7 +35,7 @@ function useAhora() {
 type Vista = 'hoy' | 'casa' | 'guardados';
 function Inicio() {
   const m = useSafeAreaInsets(), { hoy, ahora } = useAhora(), agenda = useAgenda(), { prefs, cambiar } = usePrefs();
-  const [elegida, setElegida] = useState<string | null>(null), [vista, setVista] = useState<Vista>('hoy'), [lluvia, setLluvia] = useState(false), [ajustes, setAjustes] = useState(false), [abierto, setAbierto] = useState(''); // qué se desplegó, y de qué día
+  const [elegida, setElegida] = useState<string | null>(null), [vista, setVista] = useState<Vista>('hoy'), [lluvia, setLluvia] = useState(false), [ajustes, setAjustes] = useState(false), [sorteo, setSorteo] = useState(false), [nueva, setNueva] = useState(false), [abierto, setAbierto] = useState(''); // qué se desplegó, y de qué día
   const fecha = elegida && elegida >= hoy ? elegida : hoy;
   const { tres, mas, otro, pagados } = useMemo(() => {
     if (!prefs) return { tres: [], mas: [], otro: null, pagados: false };
@@ -54,7 +56,7 @@ function Inicio() {
   const hecho = prefs.hechos.includes(hoy) ? prefs.hechos : [...prefs.hechos, hoy];
   const tarjeta = (plan: Plan, f: string, numero?: number) => {
     const id = plan.evento.id, si = prefs.guardados.includes(id);
-    return <Tarjeta key={id} justo={prefs.paso < 3} plan={plan} numero={numero} fecha={f} hoy={hoy} i={i} t={t} guardado={si} alGuardar={() => cambiar({ guardados: si ? prefs.guardados.filter((x) => x !== id) : [...prefs.guardados, id] })} fuimos={prefs.sellos.includes(id)} alIr={() => cambiar(prefs.sellos.includes(id) ? { sellos: prefs.sellos.filter((x) => x !== id) } : { sellos: [...prefs.sellos, id], hechos: hecho })} />;
+    return <Tarjeta key={id} justo={prefs.paso < 3} plan={plan} numero={numero} fecha={f} hoy={hoy} i={i} t={t} guardado={si} alGuardar={() => cambiar({ guardados: si ? prefs.guardados.filter((x) => x !== id) : [...prefs.guardados, id] })} fuimos={prefs.sellos.includes(id)} alIr={() => cambiar(prefs.sellos.includes(id) ? { sellos: prefs.sellos.filter((x) => x !== id), tejido: prefs.tejido.filter((x) => !x.startsWith(`${id}|`)) } : { sellos: [...prefs.sellos, id], hechos: hecho, tejido: [...prefs.tejido, `${id}|${dibujoDe(plan.evento)}`] })} />;
   };
   const perfil = [prefs.edad !== null && textoEdad(prefs.edad, t), prefs.zona?.replace('Zona ', 'Z').replace('Carretera a', 'Carr.'), prefs.siesta && t.r.siesta].filter(Boolean).join(' · ');
   const guard = agenda.eventos.filter((e) => prefs.guardados.includes(e.id)).flatMap((e) => { const f = proxima(e, hoy); return f ? [{ e, f }] : []; }).sort((a, b) => a.f.localeCompare(b.f));
@@ -64,7 +66,7 @@ function Inicio() {
   const verMas = abierto === `mas ${fecha}`, verSemana = abierto === `semana ${hoy}` && fecha === hoy;
   const [ad1, ad2] = anunciosDe(agenda, hoy, 2);
   const cuando = fecha === hoy ? '' : ` ${i === 'es' ? nombreDia(fecha, i).toLowerCase() : nombreDia(fecha, i)}`;
-  const ir = (v: Vista) => { setVista(v); setAbierto(''); };
+  const ir = (v: Vista) => { setVista(v); setAbierto(''); setNueva(false); };
   return <View style={{ flex: 1, backgroundColor: C.blanco }} testID="listo">
     <StatusBar style="dark" />
     <View testID="cabeza" style={[s.cabeza, { paddingTop: m.top }]}><View style={[s.ancho, s.fila]}>
@@ -76,11 +78,15 @@ function Inicio() {
       {vista === 'guardados' ? <View>
         <T role="heading" style={s.titulo}>{t.guardados}</T>
         {guard.map(({ e, f }) => <View key={e.id}><T style={s.fecha}>{nombreDia(f, i)}, {fechaCorta(f, i)}</T>{tarjeta({ evento: e, periodo: periodoEn(e, f)!, razones: [], puntos: 0 }, f)}</View>)}
-        {!guard.length ? <T style={{ color: C.gris }}>{t.vacioG}</T> : null}
-        <Album eventos={agenda.eventos} sellos={prefs.sellos} i={i} t={t} />
+        {!guard.length ? <View style={s.vacio}>
+          <View style={{ flexDirection: 'row', gap: 14 }}>{tres.map((x) => <Figura key={x.evento.id} cual={dibujoDe(x.evento)} lado={72} color={C.grana} />)}</View>
+          <T style={{ lineHeight: 25, marginVertical: 14 }}>{t.vacioG}</T>
+          <View style={{ flexDirection: 'row' }}><Boton testID="a-planes" fuerte texto={t.verPlanes} onPress={() => ir('hoy')} /></View>
+        </View> : null}
       </View> : vista === 'casa' ? <View>
         <T role="heading" style={s.titulo}>{t.reto}</T>
-        <Reto hoy={hoy} edad={prefs.edad} hechos={prefs.hechos} alHacer={() => cambiar({ hechos: hecho })} i={i} t={t} />
+        <Reto hoy={hoy} edad={prefs.edad} hechos={prefs.hechos} tejido={prefs.tejido} alHacer={() => cambiar({ hechos: hecho })} alElegir={(d) => { setNueva(true); cambiar({ tejido: [...prefs.tejido, `${hoy}|${d}`] }); }} i={i} t={t} />
+        <Tela tejido={prefs.tejido} nueva={nueva} t={t} />
         <Trivia hoy={hoy} edad={prefs.edad} dada={prefs.trivia} aciertos={prefs.aciertos} alResponder={(op, bien) => cambiar({ trivia: { dia: hoy, op }, aciertos: prefs.aciertos + +bien })} i={i} t={t} />
       </View> : <View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.dias}>
@@ -100,6 +106,8 @@ function Inicio() {
         {!tres.length ? <T style={{ fontSize: 16, lineHeight: 25, paddingVertical: 12 }} testID="vacio">{cuando ? t.nada : t.nadaHoy}</T> : null}
         {otro ? <View style={{ flexDirection: 'row', marginTop: 12 }}><Boton testID="otro-dia" fuerte texto={`${t.mejor}: ${nombreDia(otro, i)}, ${fechaCorta(otro, i)}`} onPress={() => setElegida(otro)} /></View> : null}
         {tres.length < 3 && prefs.gratis && !pagados ? <Boton testID="sin-gratis" texto={t.sinGratis} onPress={() => cambiar({ gratis: false })} /> : null}
+        {tres.length > 1 ? <Pressable testID="que-elija" accessibilityRole="button" onPress={() => setSorteo(true)} style={({ pressed }) => [s.elija, pressed && { backgroundColor: C.linea }]}>
+          {tres.map((x) => <Figura key={x.evento.id} cual={dibujoDe(x.evento)} lado={30} color={C.grana} />)}<T style={{ fontFamily: F.medio, flex: 1, marginLeft: 6 }}>{t.queElija}</T></Pressable> : null}
         {tres.length ? <Espacio p={ad1} i={i} t={t} lugar="tres" /> : null}
         {fecha === hoy && manana ? <Pressable testID="manana" accessibilityRole="button" onPress={() => setElegida(sumar(hoy, 1))} style={s.manana}><T style={s.margen}>{t.manana1}</T><View style={{ flex: 1 }}><T style={{ fontFamily: F.medio }}>{manana.evento.titulo[i]}</T></View></Pressable> : null}
         {fecha === hoy ? <Pressable testID="ir-casa" accessibilityRole="button" onPress={() => ir('casa')} style={s.manana}><T style={s.margen}>{t.enCasa}</T><View style={{ flex: 1 }}><T style={{ fontFamily: F.medio }}>{retoDe(hoy, prefs.edad).titulo[i]}</T></View></Pressable> : null}
@@ -116,6 +124,7 @@ function Inicio() {
     <View testID="barra" style={[s.barra, { paddingBottom: m.bottom }]}>
       {([['hoy', t.hoy], ['casa', t.enCasa], ['guardados', t.guardados]] as [Vista, string][]).map(([v, n]) => <Pressable key={v} testID={v === 'guardados' ? v : `ver-${v}`} accessibilityRole="tab" accessibilityState={{ selected: v === vista }} aria-selected={v === vista} onPress={() => ir(v)} style={[s.pestana, v === vista && { borderTopColor: C.grana }]}><T numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ fontSize: 16, fontFamily: v === vista ? F.fuerte : F.texto, color: v === vista ? C.tinta : C.gris }}>{n}</T></Pressable>)}
     </View>
+    <Sorteo planes={tres} visible={sorteo} cerrar={() => setSorteo(false)} i={i} t={t} />
     <Ajustes visible={ajustes} cerrar={() => setAjustes(false)} prefs={prefs} cambiar={cambiar} t={t} />
   </View>;
 }
@@ -144,6 +153,8 @@ const s = StyleSheet.create({
   h: { fontFamily: F.fuerte, fontSize: 20, lineHeight: 26, letterSpacing: -0.4, marginBottom: 6 },
   fecha: { fontFamily: F.medio, fontSize: 16, color: C.grana, marginTop: 12 },
   manana: { flexDirection: 'row', minHeight: 48, alignItems: 'center', borderBottomWidth: 1, borderBottomColor: C.linea },
+  vacio: { backgroundColor: C.niebla, borderRadius: 4, padding: 20 },
+  elija: { flexDirection: 'row', minHeight: 56, alignItems: 'center', gap: 10, backgroundColor: C.niebla, borderRadius: 4, paddingHorizontal: 14, marginTop: 12 },
   margen: { width: 66, fontSize: 14, color: C.gris },
   barra: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: C.linea, backgroundColor: C.blanco },
   pestana: { flex: 1, minHeight: 50, alignItems: 'center', justifyContent: 'center', borderTopWidth: 3, borderTopColor: 'transparent', marginTop: -1 },

@@ -1,26 +1,25 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Figura } from './Adornos';
 import { EDADES, SIESTAS, textoSiesta } from './Ajustes';
 import { Boton, Ficha, T } from './base';
 import type { Prefs } from './datos';
 import { ZONAS } from './elegir';
-import { sumar, type Evento, type Idioma } from './logica';
+import type { Dibujo } from './figuras';
+import type { Idioma } from './logica';
 import { racha, retoDe } from './retos';
 import { C, F } from './tema';
+import { Elegir, opcionesDe } from './Tela';
 import type { Textos } from './textos';
 import { preguntaDe } from './trivia';
 
-/** Un juego corto por día para cuando no salen, con los últimos siete días de la familia. */
-export function Reto({ hoy, edad, hechos, alHacer, i, t }: { hoy: string; edad: number | null; hechos: string[]; alHacer: () => void; i: Idioma; t: Textos }) {
-  const r = retoDe(hoy, edad), n = racha(hechos, hoy), ya = hechos.includes(hoy);
+/** Un juego corto por día para cuando no salen. Al terminar, el peque elige la figura que se borda en la tela. */
+export function Reto({ hoy, edad, hechos, tejido, alHacer, alElegir, i, t }: { hoy: string; edad: number | null; hechos: string[]; tejido: string[]; alHacer: () => void; alElegir: (d: Dibujo) => void; i: Idioma; t: Textos }) {
+  const r = retoDe(hoy, edad), n = racha(hechos, hoy), ya = hechos.includes(hoy), bordada = tejido.some((x) => x.startsWith(`${hoy}|`));
   return <View testID="reto" style={s.reto}>
     <T role="heading" style={s.grande}>{r.titulo[i]}</T>
-    <T style={{ fontSize: 16, lineHeight: 25, color: C.blanco, marginBottom: 12 }}>{r.como[i]}</T>
-    <View style={{ flexDirection: 'row' }}>{ya ? <T testID="reto-hecho" style={{ fontFamily: F.medio, minHeight: 44, lineHeight: 44, color: C.blanco }}>{t.hechoYa}</T> : <Boton testID="hacer-reto" fuerte claro texto={t.hecho} onPress={alHacer} />}</View>
-    {n ? <View style={{ marginTop: 12 }}>
-      <View aria-hidden style={s.semana}>{Array.from({ length: 7 }, (_, k) => sumar(hoy, k - 6)).map((f) => <View key={f} style={[s.dia, hechos.includes(f) && { backgroundColor: C.blanco }]} />)}</View>
-      <T testID="racha" style={{ fontSize: 14, lineHeight: 20, color: C.blanco }}>{t.racha}: {n} {n === 1 ? t.dia1 : t.dias}</T>
-    </View> : null}
+    <T style={{ lineHeight: 25, color: C.blanco, marginBottom: 14 }}>{r.como[i]}</T>
+    {!ya ? <View style={{ flexDirection: 'row' }}><Boton testID="hacer-reto" fuerte claro texto={t.hecho} onPress={alHacer} /></View>
+      : <View testID="reto-hecho">{!bordada ? <Elegir opciones={opcionesDe(hoy, tejido)} alElegir={alElegir} t={t} /> : <T style={{ fontFamily: F.medio, color: C.blanco }}>{t.hechoYa}</T>}</View>}
+    {n ? <T testID="racha" style={{ fontSize: 14, lineHeight: 20, color: C.blanco, marginTop: 10 }}>{t.racha}: {n} {n === 1 ? t.dia1 : t.dias}</T> : null}
   </View>;
 }
 /** Una pregunta por día para contestar juntos; al responder aparece algo para hacer. */
@@ -48,25 +47,11 @@ export function Inicio3({ prefs, cambiar, t }: { prefs: Prefs; cambiar: (p: Part
     </ScrollView>
   </View>;
 }
-/** Lugares visitados: cada uno deja su figura bordada, como un muestrario. */
-export function Album({ eventos, sellos, i, t }: { eventos: Evento[]; sellos: string[]; i: Idioma; t: Textos }) {
-  const v = eventos.filter((e) => sellos.includes(e.id));
-  return <View style={{ paddingTop: 24 }} testID="album">
-    <T role="heading" style={s.h}>{t.album}{v.length ? `: ${v.length}` : ''}</T>
-    {v.length ? <View style={s.sellos}>{v.map((e) => <View key={e.id} style={{ width: 92 }}>
-      <Figura cual={e.categoria} lado={66} color={C.grana} />
-      <T numberOfLines={2} style={{ fontSize: 14, lineHeight: 17, marginTop: 6 }}>{e.titulo[i]}</T>
-    </View>)}</View> : <T style={{ color: C.gris }}>{t.albumVacio}</T>}
-  </View>;
-}
 const s = StyleSheet.create({
   reto: { backgroundColor: C.anil, borderRadius: 4, padding: 20, marginTop: 8 },
   grande: { fontFamily: F.fuerte, fontSize: 32, lineHeight: 35, letterSpacing: -0.6, color: C.blanco, marginBottom: 6 },
   sobre: { fontSize: 14, lineHeight: 20, color: C.gris },
   h: { fontFamily: F.fuerte, fontSize: 20, lineHeight: 26, letterSpacing: -0.3 },
-  semana: { flexDirection: 'row', gap: 4, marginBottom: 6 },
-  dia: { flex: 1, height: 6, backgroundColor: '#4A5A92' },
   opcion: { borderTopWidth: 1, borderTopColor: C.linea, paddingVertical: 3 },
   inicio: { backgroundColor: C.niebla, borderRadius: 4, paddingVertical: 6, marginBottom: 8 },
-  sellos: { flexDirection: 'row', flexWrap: 'wrap', gap: 20, marginTop: 12 },
 });

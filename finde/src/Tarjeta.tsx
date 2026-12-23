@@ -5,7 +5,7 @@ import { abrir, Boton, Icono, T } from './base';
 import { CONTACTO } from './config';
 import type { Plan, Razon } from './elegir';
 import { diaSemana, sinRevisar, type Idioma } from './logica';
-import { C, F } from './tema';
+import { C, dibujoDe, F } from './tema';
 import { calendario } from './calendario';
 import { fechaCorta, nombreDia, type Textos } from './textos';
 
@@ -16,7 +16,7 @@ export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, f
 }) {
   const { width, height, fontScale } = useWindowDimensions(), corto = justo || height < 700 || fontScale > 1.15, mini = width < 340;
   const [abierta, setAbierta] = useState(false), { evento: e, periodo: p } = plan, hero = numero === 1, claro = hero;
-  const tinta = hero ? C.blanco : C.tinta, suave = hero ? '#CDD4E8' : C.gris, acento = hero ? C.blanco : C.grana;
+  const chica = corto || mini, tinta = hero ? C.blanco : C.tinta, suave = hero ? '#CDD4E8' : C.gris, acento = hero ? C.blanco : C.grana;
   const hora = p.de ? (p.a ? `${p.de}–${p.a}` : p.de) : t.sinHora;
   const precio = e.precio === null ? t.consultar : e.precio === 0 ? t.gratis : `Q${e.precio}`;
   const vieja = sinRevisar(e, hoy), razon = ORDEN.find((r) => plan.razones.includes(r)), unico = (['soloHoy', 'ultimo'] as const).find((r) => plan.razones.includes(r));
@@ -29,13 +29,14 @@ export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, f
   return <View style={hero ? s.hero : s.renglon} testID={`${numero ? 'pick' : 'evento'}-${e.id}`}>
     <Pressable testID={`abrir-${e.id}`} accessibilityRole="button" aria-expanded={abierta} accessibilityState={{ expanded: abierta }} onPress={() => setAbierta(!abierta)} style={{ flexDirection: hero ? 'column-reverse' : 'row-reverse' }}>
       <View style={{ flex: hero ? undefined : 1 }}>
-        <T numberOfLines={abierta ? undefined : 2} style={[hero ? s.tituloHero : s.titulo, { color: tinta }]}>{e.titulo[i]}</T>
+        <T numberOfLines={abierta ? undefined : 2} style={[hero ? s.tituloHero : s.titulo, { color: tinta }, hero && !chica && { paddingRight: 78 }]}>{e.titulo[i]}</T>
         {e.gancho && (abierta || !corto || justo) ? <T testID={`gancho-${e.id}`} numberOfLines={abierta ? undefined : 1} style={{ fontSize: 14, lineHeight: 20, color: tinta }}>{e.gancho[i]}</T> : null}
         <T numberOfLines={abierta ? undefined : fontScale > 1.15 || (unico && !corto) ? 2 : 1} style={{ fontSize: 14, lineHeight: 20, color: suave }}><T style={[s.precio, { color: tinta }]}>{precio}</T>{unico ? <T style={[s.precio, { color: acento }]}>{` · ${t.r[unico]}`}</T> : null}{` · ${donde}`}</T>
       </View>
       {reloj}
     </Pressable>
-    {hero ? <View style={s.figura}><Figura cual={e.categoria} lado={44} color={C.blanco} /></View> : null}
+    {hero ? <View style={s.figura}><Figura cual={dibujoDe(e)} lado={chica ? 40 : 72} color={C.blanco} /></View> : null}
+    {!hero ? <View style={s.figuraR}><Figura cual={dibujoDe(e)} lado={38} color={C.grana} /></View> : null}
     <View style={[s.acciones, hero ? { marginTop: 6 } : { marginLeft: mini ? 52 : 66 }]}>
       {e.instagram ? <Boton claro={claro} testID={`insta-${e.id}`} fuerte={hero} texto="Instagram" etiqueta={`Instagram: ${e.lugar}`} onPress={() => abrir(e.instagram!)} /> : null}
       <Boton claro={claro} testID={`fuente-${e.id}`} fuerte={hero && !e.instagram} texto={e.instagram ? t.fuente : t.original} etiqueta={`${t.original}: ${e.fuente.nombre}`} onPress={() => abrir(e.fuente.url)} />
@@ -61,7 +62,8 @@ export const inicial = (f: string, i: Idioma) => ({ es: ['Dom', 'Lun', 'Mar', 'M
 const s = StyleSheet.create({
   hero: { backgroundColor: C.anil, borderRadius: 4, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 },
   renglon: { borderBottomWidth: 1, borderBottomColor: C.linea, paddingTop: 12, paddingBottom: 2 },
-  figura: { position: 'absolute', right: 16, top: 12 },
+  figura: { position: 'absolute', right: 14, top: 10 },
+  figuraR: { position: 'absolute', left: 2, top: 58 },
   horaHero: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   margen: { width: 66 },
   deHero: { fontFamily: F.fuerte, fontSize: 32, lineHeight: 38, color: C.blanco, letterSpacing: -0.8 },

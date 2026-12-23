@@ -11,6 +11,7 @@ export type Evento = {
   edad: [number, number] | null;
   /** Qué van a hacer ahí, en una línea corta. */
   gancho?: Texto;
+  /** Nombre del dibujo en figuras.ts; si falta, se usa el del tipo de plan. */ figura?: string;
   nota?: Texto; reserva?: string;
   /** La fuente dice que es para niños. */ peques: boolean;
   /** Bajo techo; null = no se sabe. */ techo: boolean | null;

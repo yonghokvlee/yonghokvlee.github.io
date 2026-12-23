@@ -39,7 +39,8 @@
         "es": "Hagan chocolates juntos",
         "en": "Make chocolates together",
         "ko": "함께 초콜릿 만들기"
-      }
+      },
+      "figura": "dulce"
     },
     {
       "id": "pla-santa-1226",
@@ -78,7 +79,8 @@
         "es": "La foto con Santa de este año",
         "en": "This year's Santa photo",
         "ko": "올해의 산타 사진 남기기"
-      }
+      },
+      "figura": "regalo"
     },
     {
       "id": "cayaland-galletas-1227",
@@ -117,7 +119,8 @@
         "es": "Hagan galletas y pruébenlas",
         "en": "Bake cookies and taste them",
         "ko": "쿠키 만들고 맛보기"
-      }
+      },
+      "figura": "dona"
     },
     {
       "id": "museo-ninos-fin-2026",
@@ -179,7 +182,8 @@
         "es": "Aprender tocando y jugando",
         "en": "Learn by touching and playing",
         "ko": "만지고 놀며 배우기"
-      }
+      },
+      "figura": "mano"
     },
     {
       "id": "miraflores-nahual-1227",
@@ -223,7 +227,8 @@
         "es": "¿Qué nahual le toca a tu peque?",
         "en": "Which nahual is your kid's?",
         "ko": "우리 아이의 나우알은 무엇일까?"
-      }
+      },
+      "figura": "jirafa"
     },
     {
       "id": "historia-nacimiento-2026",
@@ -284,7 +289,8 @@
         "es": "Busquen al niño en el nacimiento",
         "en": "Spot the baby in the nativity",
         "ko": "구유 속 아기 예수 찾기"
-      }
+      },
+      "figura": "estrella"
     },
     {
       "id": "zoo-noches-luna-2027",
@@ -329,7 +335,8 @@
         "es": "El zoológico, pero de noche",
         "en": "The zoo, but at night",
         "ko": "밤에 만나는 동물원"
-      }
+      },
+      "figura": "jirafa"
     },
     {
       "id": "arbol-gallo-2026",
@@ -365,7 +372,8 @@
         "es": "El árbol gigante de la ciudad",
         "en": "The city's giant tree",
         "ko": "도시의 거대한 크리스마스트리"
-      }
+      },
+      "figura": "pino"
     },
     {
       "id": "eegsa-berlin-2026",
@@ -409,7 +417,8 @@
         "es": "Gratis, según la agenda de Guatemala.com.",
         "en": "Free, according to the Guatemala.com listings.",
         "ko": "Guatemala.com 행사 안내에 무료라고 나와요."
-      }
+      },
+      "figura": "estrella"
     },
     {
       "id": "cayala-bazar-2026",
@@ -442,7 +451,8 @@
         "es": "Regalitos y vueltas en la plaza",
         "en": "Little gifts around the plaza",
         "ko": "광장에서 작은 선물 구경"
-      }
+      },
+      "figura": "regalo"
     },
     {
       "id": "condado-school-0117",
@@ -477,7 +487,8 @@
         "es": "Preparen el estilo para clases",
         "en": "Get your back-to-school style",
         "ko": "개학 준비 꾸미기 수업"
-      }
+      },
+      "figura": "cuaderno"
     },
     {
       "id": "condado-doggy-0124",
@@ -512,7 +523,8 @@
         "es": "Paseo con perritos",
         "en": "A morning with dogs",
         "ko": "강아지와 함께하는 나들이"
-      }
+      },
+      "figura": "perro"
     },
     {
       "id": "lomas-pamplona",
@@ -572,7 +584,8 @@
         "es": "Juegos entre los árboles",
         "en": "Playground among the trees",
         "ko": "나무 사이 놀이터"
-      }
+      },
+      "figura": "arbol"
     },
     {
       "id": "zoo-aurora",
@@ -643,7 +656,8 @@
         "es": "¿Qué animal van a buscar primero?",
         "en": "Which animal will you find first?",
         "ko": "어떤 동물부터 찾아볼까?"
-      }
+      },
+      "figura": "jirafa"
     },
     {
       "id": "miraflores-museo",
@@ -706,7 +720,8 @@
         "es": "Vasijas y figuras de los mayas",
         "en": "Maya pots and figures",
         "ko": "마야의 그릇과 조각 구경"
-      }
+      },
+      "figura": "jarron"
     },
     {
       "id": "munae",
@@ -787,7 +802,8 @@
         "es": "Piezas mayas originales",
         "en": "Original Maya pieces",
         "ko": "진짜 마야 유물 보기"
-      }
+      },
+      "figura": "jarron"
     },
     {
       "id": "historia-museo",
@@ -870,7 +886,8 @@
         "es": "Cómo era Guatemala antes",
         "en": "How Guatemala used to be",
         "ko": "옛 과테말라 살펴보기"
-      }
+      },
+      "figura": "museo"
     },
     {
       "id": "sexta-luces",
@@ -908,7 +925,8 @@
         "es": "Luces y caminata por la Sexta",
         "en": "Lights and a stroll on Sexta",
         "ko": "불 켜진 거리 산책"
-      }
+      },
+      "figura": "estrella"
     },
     {
       "id": "mixco-hielo",
@@ -950,7 +968,8 @@
         "es": "Patinar sobre hielo en el parque",
         "en": "Ice skating in the park",
         "ko": "공원에서 스케이트 타기"
-      }
+      },
+      "figura": "patinar"
     },
     {
       "id": "eco-cayala",
@@ -1021,7 +1040,8 @@
         "es": "Crucen un puente colgante",
         "en": "Cross a hanging bridge",
         "ko": "흔들다리 건너기"
-      }
+      },
+      "figura": "escalar"
     },
     {
       "id": "erick-barrondo",
@@ -1079,7 +1099,8 @@
         "es": "Espacio para correr y pedalear",
         "en": "Room to run and ride",
         "ko": "뛰고 자전거 타는 넓은 공간"
-      }
+      },
+      "figura": "bicicleta"
     },
     {
       "precio": null,
@@ -1229,7 +1250,8 @@
         "es": "Saltar hasta cansarse",
         "en": "Jump until you drop",
         "ko": "지칠 때까지 점프"
-      }
+      },
+      "figura": "trampolin"
     },
     {
       "precio": null,
@@ -1379,7 +1401,8 @@
         "es": "Saltar hasta cansarse",
         "en": "Jump until you drop",
         "ko": "지칠 때까지 점프"
-      }
+      },
+      "figura": "trampolin"
     },
     {
       "precio": null,
@@ -1529,7 +1552,8 @@
         "es": "Saltar hasta cansarse",
         "en": "Jump until you drop",
         "ko": "지칠 때까지 점프"
-      }
+      },
+      "figura": "trampolin"
     },
     {
       "precio": null,
@@ -1598,7 +1622,8 @@
         "es": "Locomotoras antiguas de cerca",
         "en": "Old locomotives up close",
         "ko": "옛 기관차를 가까이에서"
-      }
+      },
+      "figura": "locomotora"
     },
     {
       "id": "kanajuyu",
@@ -1661,7 +1686,8 @@
         "es": "Manta, refacción y laguito",
         "en": "Blanket, snacks and a pond",
         "ko": "돗자리, 간식, 작은 호수"
-      }
+      },
+      "figura": "picnic"
     },
     {
       "edad": null,
@@ -1731,7 +1757,8 @@
         "es": "Elijan un cuento y léanlo juntos",
         "en": "Pick a story and read together",
         "ko": "동화책 골라 함께 읽기"
-      }
+      },
+      "figura": "biblioteca"
     },
     {
       "edad": null,
@@ -1819,7 +1846,8 @@
         "es": "Cuentos en un rincón tranquilo",
         "en": "Stories in a quiet corner",
         "ko": "조용한 자리에서 동화 읽기"
-      }
+      },
+      "figura": "libro"
     },
     {
       "edad": null,
@@ -1939,7 +1967,8 @@
         "es": "Una hora de puros saltos",
         "en": "One full hour of jumping",
         "ko": "한 시간 내내 점프"
-      }
+      },
+      "figura": "trampolin"
     },
     {
       "id": "pradera-trencito",
@@ -2036,7 +2065,8 @@
         "es": "Una vuelta en trencito",
         "en": "A little train ride",
         "ko": "꼬마 기차 한 바퀴"
-      }
+      },
+      "figura": "trencito"
     },
     {
       "id": "feria-libro-55",
@@ -2084,7 +2114,8 @@
         "es": "Que tu peque elija su libro",
         "en": "Let your kid pick a book",
         "ko": "아이가 직접 고르는 책"
-      }
+      },
+      "figura": "libro"
     },
     {
       "id": "magic-forest",
@@ -2148,7 +2179,8 @@
         "es": "Un rato de juego en el centro comercial",
         "en": "Playtime at the mall",
         "ko": "쇼핑몰에서 노는 시간"
-      }
+      },
+      "figura": "arbol"
     },
     {
       "id": "mapa-relieve",
@@ -2218,7 +2250,8 @@
         "es": "Vean los volcanes en miniatura",
         "en": "See tiny volcanoes",
         "ko": "작은 화산 구경"
-      }
+      },
+      "figura": "volcanes"
     },
     {
       "id": "museo-ixchel",
@@ -2317,7 +2350,8 @@
         "es": "Busquen su color en los huipiles",
         "en": "Find your color in the huipiles",
         "ko": "전통 옷에서 좋아하는 색 찾기"
-      }
+      },
+      "figura": "vestido"
     },
     {
       "id": "sky-city",
@@ -2414,7 +2448,8 @@
         "es": "Juegos para gastar energía",
         "en": "Games to burn energy",
         "ko": "에너지를 쏟는 놀이"
-      }
+      },
+      "figura": "juegos"
     },
     {
       "id": "pasos-pedales",
@@ -2481,7 +2516,8 @@
         "es": "Pedalear en una calle sin carros",
         "en": "Ride on a street with no cars",
         "ko": "차 없는 길에서 자전거 타기"
-      }
+      },
+      "figura": "bicicleta"
     },
     {
       "id": "iv-barro-1223",
@@ -2523,7 +2559,8 @@
         "es": "Pinten una figura de barro",
         "en": "Paint a clay figure",
         "ko": "점토 인형에 색칠하기"
-      }
+      },
+      "figura": "jarron"
     },
     {
       "id": "iv-duendes",
@@ -2567,7 +2604,8 @@
         "es": "Conozcan a los duendes",
         "en": "Meet the elves",
         "ko": "요정들과 만나기"
-      }
+      },
+      "figura": "regalo"
     },
     {
       "id": "iv-santa",
@@ -2606,7 +2644,8 @@
         "es": "La foto con Santa de este año",
         "en": "This year's Santa photo",
         "ko": "올해의 산타 사진 남기기"
-      }
+      },
+      "figura": "regalo"
     },
     {
       "id": "iv-rincon-juego",
@@ -2645,7 +2684,8 @@
         "es": "Un rincón para jugar sin prisa",
         "en": "A corner to play at your pace",
         "ko": "느긋하게 노는 공간"
-      }
+      },
+      "figura": "dado"
     },
     {
       "id": "iv-esfera",
@@ -2689,7 +2729,8 @@
         "es": "Una esfera hecha por tu peque",
         "en": "An ornament made by your kid",
         "ko": "아이가 만든 트리 장식"
-      }
+      },
+      "figura": "pintura"
     },
     {
       "id": "iv-circo-1226",
@@ -2728,7 +2769,8 @@
         "es": "Circo en vivo, sin pagar entrada",
         "en": "Live circus, no ticket",
         "ko": "입장료 없는 서커스"
-      }
+      },
+      "figura": "teatro"
     },
     {
       "id": "iv-pinatas-1227",
@@ -2772,7 +2814,8 @@
         "es": "Decoren su propia piñata",
         "en": "Decorate your own piñata",
         "ko": "나만의 피냐타 꾸미기"
-      }
+      },
+      "figura": "estrella"
     },
     {
       "id": "iv-dulcero-1230",
@@ -2816,7 +2859,8 @@
         "es": "Hagan un dulcero",
         "en": "Make a candy holder",
         "ko": "사탕 담는 통 만들기"
-      }
+      },
+      "figura": "dulce"
     },
     {
       "id": "iv-slime-0102",
@@ -2860,7 +2904,8 @@
         "es": "Slime con mucho brillo",
         "en": "Slime with lots of glitter",
         "ko": "반짝이 가득 슬라임"
-      }
+      },
+      "figura": "mano"
     },
     {
       "id": "iv-reyes-0102",
@@ -2904,7 +2949,8 @@
         "es": "Conozcan a los Reyes Magos",
         "en": "Meet the Three Kings",
         "ko": "동방박사 만나기"
-      }
+      },
+      "figura": "estrella"
     },
     {
       "id": "nm-toyland",
@@ -2951,7 +2997,8 @@
         "es": "Un rato entre pelotas",
         "en": "Play among the balls",
         "ko": "공 사이에서 놀기"
-      }
+      },
+      "figura": "resbaladero"
     },
     {
       "id": "nm-dream",
@@ -2998,7 +3045,8 @@
         "es": "Santa llama a tu peque",
         "en": "Santa calls your kid",
         "ko": "산타가 아이에게 전화해요"
-      }
+      },
+      "figura": "buzon"
     },
     {
       "id": "nm-magic",
@@ -3045,7 +3093,8 @@
         "es": "Llévense un peluche hecho por ustedes",
         "en": "Take home a toy you made",
         "ko": "직접 만든 인형 가져가기"
-      }
+      },
+      "figura": "oso"
     },
     {
       "id": "nm-sweet",
@@ -3092,7 +3141,8 @@
         "es": "Armen su propio postre",
         "en": "Make your own dessert",
         "ko": "나만의 디저트 만들기"
-      }
+      },
+      "figura": "helado"
     },
     {
       "id": "po-station",
@@ -3139,7 +3189,8 @@
         "es": "Un rato entre pelotas",
         "en": "Play among the balls",
         "ko": "공 사이에서 놀기"
-      }
+      },
+      "figura": "trencito"
     },
     {
       "id": "po-olis",
@@ -3186,7 +3237,8 @@
         "es": "Un peluche hecho por ustedes",
         "en": "A toy made by you",
         "ko": "직접 만드는 인형"
-      }
+      },
+      "figura": "oso"
     },
     {
       "id": "miraflores-sharks",
@@ -3242,7 +3294,8 @@
         "es": "Tiburones de hace millones de años",
         "en": "Sharks from millions of years ago",
         "ko": "수백만 년 전의 상어"
-      }
+      },
+      "figura": "pez"
     },
     {
       "id": "tikal-villancicos-1224",
@@ -3281,7 +3334,8 @@
         "es": "Canten juntos en Nochebuena",
         "en": "Sing together on Christmas Eve",
         "ko": "크리스마스이브에 함께 노래"
-      }
+      },
+      "figura": "musica"
     },
     {
       "id": "ok-toyland",
@@ -3331,7 +3385,8 @@
         "es": "Un rato entre pelotas",
         "en": "Play among the balls",
         "ko": "공 사이에서 놀기"
-      }
+      },
+      "figura": "resbaladero"
     },
     {
       "id": "ok-jengibre",
@@ -3381,7 +3436,8 @@
         "es": "Decoren una casita dulce",
         "en": "Decorate a sweet little house",
         "ko": "달콤한 과자 집 꾸미기"
-      }
+      },
+      "figura": "casita"
     },
     {
       "id": "ok-slime",
@@ -3431,7 +3487,8 @@
         "es": "Preparen slime con sus manos",
         "en": "Mix slime with your hands",
         "ko": "손으로 슬라임 만들기"
-      }
+      },
+      "figura": "mano"
     },
     {
       "id": "ok-osito",
@@ -3481,7 +3538,8 @@
         "es": "Un osito hecho por ustedes",
         "en": "A teddy bear made by you",
         "ko": "직접 만드는 곰인형"
-      }
+      },
+      "figura": "oso"
     },
     {
       "id": "cuentos-0108",
@@ -3521,7 +3579,8 @@
         "es": "Cuentos contados en voz alta",
         "en": "Stories told out loud",
         "ko": "소리 내어 들려주는 이야기"
-      }
+      },
+      "figura": "libro"
     },
     {
       "id": "cuentos-0122",
@@ -3561,7 +3620,8 @@
         "es": "Cuentos contados en voz alta",
         "en": "Stories told out loud",
         "ko": "소리 내어 들려주는 이야기"
-      }
+      },
+      "figura": "libro"
     },
     {
       "id": "epic-zone",
@@ -3639,7 +3699,8 @@
         "es": "Saltar, trepar y correr",
         "en": "Jump, climb and run",
         "ko": "뛰고 오르고 달리기"
-      }
+      },
+      "figura": "trampolin"
     },
     {
       "id": "palacio-nacional",
@@ -3704,7 +3765,8 @@
         "es": "Por dentro del palacio verde",
         "en": "Inside the green palace",
         "ko": "초록 궁전 안으로"
-      }
+      },
+      "figura": "palacio"
     },
     {
       "id": "navi-kart-2026",
@@ -3756,7 +3818,8 @@
         "es": "Su primera vuelta de carreras",
         "en": "Their first race lap",
         "ko": "생애 첫 경주 한 바퀴"
-      }
+      },
+      "figura": "bandera"
     },
     {
       "id": "muni-colon",
@@ -3843,7 +3906,8 @@
         "es": "Es municipal y gratis. También dan cursos; para inscribirse piden papeles.",
         "en": "Run by the city and free. Courses need paperwork to enroll.",
         "ko": "시립 도서관이고 무료예요. 강좌는 등록 서류가 필요해요."
-      }
+      },
+      "figura": "biblioteca"
     },
     {
       "id": "muni-navidad",
@@ -3930,7 +3994,8 @@
         "es": "Es municipal y gratis. También dan cursos; para inscribirse piden papeles.",
         "en": "Run by the city and free. Courses need paperwork to enroll.",
         "ko": "시립 도서관이고 무료예요. 강좌는 등록 서류가 필요해요."
-      }
+      },
+      "figura": "biblioteca"
     },
     {
       "id": "muni-juana-arco",
@@ -4017,7 +4082,8 @@
         "es": "Es municipal y gratis. También dan cursos; para inscribirse piden papeles.",
         "en": "Run by the city and free. Courses need paperwork to enroll.",
         "ko": "시립 도서관이고 무료예요. 강좌는 등록 서류가 필요해요."
-      }
+      },
+      "figura": "biblioteca"
     },
     {
       "id": "hipodromo-norte",
@@ -4062,7 +4128,8 @@
         "es": "Entrar es gratis; algunos juegos se pagan aparte.",
         "en": "Entry is free; some rides cost extra.",
         "ko": "입장은 무료, 일부 놀이기구는 유료예요."
-      }
+      },
+      "figura": "resbaladero"
     },
     {
       "id": "cerrito-carmen",
@@ -4102,7 +4169,8 @@
         10
       ],
       "fijo": true,
-      "publicado": "2024-09-20"
+      "publicado": "2024-09-20",
+      "figura": "columpio"
     },
     {
       "id": "paz-pescadito",
@@ -4142,7 +4210,8 @@
         2,
         10
       ],
-      "fijo": true
+      "fijo": true,
+      "figura": "subibaja"
     },
     {
       "verificado": "2026-12-23",
@@ -4259,7 +4328,8 @@
         "es": "Q100 es el adulto sin carné del IRTRA. Niños de 1 m a 1.40 m, Q50; de menos de 1 m, gratis. Los juegos se pagan aparte. Dejan de recibir una hora antes de cerrar. Guatemala.com dice que abre el 25 de diciembre y el 1 de enero; confirmá el horario de esos días.",
         "en": "Q100 is for an adult without an IRTRA card. Children from 1 m to 1.40 m, Q50; under 1 m, free. Rides cost extra. Last entry is one hour before closing. Guatemala.com says it opens on December 25 and January 1; confirm the hours for those days.",
         "ko": "Q100은 IRTRA 카드가 없는 어른 요금이에요. 키 1m~1.4m 아이는 Q50, 1m 미만은 무료예요. 놀이기구는 따로 내요. 닫기 한 시간 전까지 들어가야 해요. Guatemala.com에 따르면 12월 25일과 1월 1일에도 열어요. 그날 시간은 확인하세요."
-      }
+      },
+      "figura": "montana_rusa"
     },
     {
       "verificado": "2026-12-23",
@@ -4323,7 +4393,8 @@
         "es": "Q20 por persona, todos los días, según una nota de febrero de 2026. No dice las edades.",
         "en": "Q20 per person, every day, according to a February 2026 article. It does not give ages.",
         "ko": "2026년 2월 기사 기준으로 매일 열고 한 명에 Q20이에요. 나이 제한은 나와 있지 않아요."
-      }
+      },
+      "figura": "tractor"
     },
     {
       "verificado": "2026-12-23",
@@ -4420,7 +4491,8 @@
         "es": "No encontramos el horario de fin de año, por eso aparece desde el 5 de enero.",
         "en": "We found no year-end hours, so it shows from January 5.",
         "ko": "연말 운영 시간을 찾지 못해서 1월 5일부터 보여 줘요."
-      }
+      },
+      "figura": "medalla"
     },
     {
       "verificado": "2026-12-23",
@@ -4461,7 +4533,8 @@
         "es": "La nota no dice a qué hora las encienden. Se ven también desde el carro.",
         "en": "The article does not say when they are switched on. You can also see them from the car.",
         "ko": "기사에 켜는 시간은 나와 있지 않아요. 차 안에서도 볼 수 있어요."
-      }
+      },
+      "figura": "estrella"
     },
     {
       "verificado": "2026-12-23",
@@ -4563,7 +4636,8 @@
         "en": "Entry is free, but each ride costs extra. The hours come from a 2022 article.",
         "ko": "입장은 무료지만 놀이마다 돈을 따로 내요. 시간은 2022년 기사 기준이에요."
       },
-      "instagram": "https://www.instagram.com/ciudadcayala/"
+      "instagram": "https://www.instagram.com/ciudadcayala/",
+      "figura": "carrusel"
     },
     {
       "verificado": "2026-12-23",
@@ -4623,7 +4697,8 @@
         "es": "El sitio no dice la edad ni hasta qué día estará.",
         "en": "The site does not give ages or an end date.",
         "ko": "공식 사이트에 나이와 끝나는 날은 나와 있지 않아요."
-      }
+      },
+      "figura": "carrusel"
     },
     {
       "verificado": "2026-12-23",
@@ -4691,7 +4766,8 @@
         "es": "Q20 por persona y Q20 por carro. Abre en los asuetos de fin de año, según Guatemala.com.",
         "en": "Q20 per person and Q20 per car. Open on the year-end holidays, according to Guatemala.com.",
         "ko": "한 명 Q20, 차 한 대 Q20이에요. Guatemala.com에 따르면 연말 휴일에도 열어요."
-      }
+      },
+      "figura": "rancho"
     }
   ]
 }
