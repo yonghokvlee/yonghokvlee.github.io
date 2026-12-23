@@ -1,0 +1,12 @@
+appId: com.yonghokvlee.apuntemelo
+---
+# Enciende los avisos: no debe sacar a la persona a la pantalla de "Alarmas y recordatorios" de Android.
+- launchApp: {permissions: {notifications: allow}}
+- extendedWaitUntil: {visible: ".*Beto.*", timeout: 60000}
+- tapOn: "Ajustes"
+- tapOn: {id: "av"}
+- waitForAnimationToEnd: {timeout: 5000}
+- assertVisible: "Nombre de su tienda"
+- takeScreenshot: 8-avisos
+- tapOn: "Cerrar"
+- assertVisible: ".*Beto.*"
