@@ -51,7 +51,7 @@ async function jugar(p, semilla) {
       if (H.J.jal.length === antes || H.J.jal.at(-1) !== elige) { M.fallos++; if (H.J.jal.length > antes) { pasa(p.ms); H.deshacer(); } }
     }
     M.nudos.push({ i: J.idx, s: +(reloj - t0).toFixed(1), atascos, errados, cad, decide, fin: !!J.fin }); if (!J.fin) break;
-    pasa(1400 + p.ms); const sig = document.getElementById('sig'); if (!sig) { M.porque = 'sin botón'; break; } sig.click(); document.getElementById('sig2')?.click(); await cede();
+    pasa(2200 + p.ms); const sig = document.getElementById('sig'); if (!sig) { M.porque = 'sin botón'; break; } sig.click(); document.getElementById('sig2')?.click(); await cede();
   }
   M.total = reloj; void maxEspera; void espera; return M;
 }

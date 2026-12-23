@@ -134,7 +134,7 @@ function avanzar(dt) {
     if (!G.ida && salidos(n, J.vis) >= n.gato[2]) { G.ida = 0.001; S.miau(); vibra([15, 40, 15]); }
     if (G.ida && G.ida < 3) { G.ida += dt; vivo = true; }
   }
-  if (J.loca && J.loca.fin) return false; if (J.loca && J.toques) { const L = J.loca, a = Math.ceil(L.t); L.t = Math.max(0, L.t - dt); vivo = true; if (Math.ceil(L.t) !== a) { pintarReloj(); if (L.t < 5.5 && L.t > 0) S.toque(); } if (!L.t) { L.fin = true; finLoca(); return true; } }
+  if (J.loca && J.loca.fin) { J.meneo = (J.meneo || 0) + dt; if (J.tapado && J.meneo > 1.2) destapar(); return false; } if (J.loca && J.toques && !J.espera && !J.loca.ultimo) { const L = J.loca, a = Math.ceil(L.t); L.t = Math.max(0, L.t - dt); vivo = true; if (Math.ceil(L.t) !== a) { pintarReloj(); if (L.t < 5.5 && L.t > 0) S.toque(); } if (!L.t) { L.ultimo = true; S.traba(); avisar(t('ultimo')); } }
   J.quieta = (J.quieta || 0) + dt; if (J.quieta > 18 && !J.ofrecida && !J.fin && J.sugerido === null) { J.ofrecida = true; $('#pis')?.parentElement.classList.add('late'); }
   const atras = n.hilos.some((h) => J.vis[h.id] > J.pos[h.id] + 0.01);
   if (atras) { for (const h of n.hilos) if (J.vis[h.id] > J.pos[h.id]) J.vis[h.id] = Math.max(J.pos[h.id], J.vis[h.id] - dt * 2600); S.roce(1, 0.2); return true; }
@@ -161,14 +161,17 @@ function avanzar(dt) {
   if (J.tiembla) { J.tiembla = Math.max(0, J.tiembla - dt * 2.6); vivo = true; }
   if (!corriendo && (J.loca || !J.vuelos.length)) {
     const todo = n.hilos.every((h) => J.vis[h.id] >= h.largo);
-    if (todo && J.loca) { if (!J.fin) { J.fin = 0.001; siguienteLoca(); return true; } }
-    else if (todo && !J.fin) { J.fin = 0.001; ganar(); }
+    if (!todo) J.espera = 0;
+    // Un respiro con la mesa vacía antes de pasar a lo que sigue.
+    if (todo && !J.fin) { J.espera = (J.espera || 0) + dt; vivo = true; if (J.espera > (J.loca ? 0.8 : 0.7)) { J.fin = 0.001; J.espera = 0; if (!J.loca) ganar(); else if (J.loca.ultimo) { J.loca.fin = true; finLoca(); return true; } else { siguienteLoca(); return true; } } }
     else if (!todo && J.revisar && !(J.revisar = false) && atascado()) { J.atascado = true; J.atascos++; avisoAtasco(); }
   }
   if (J.fin && J.fin < 1) { J.fin = Math.min(1, J.fin + dt / 0.6); vivo = true; } else if (J.fin) vivo = !quieto;
-  if (J.fin) J.meneo = (J.meneo || 0) + dt;
+  // Los botones llegan después de la prenda, para que un toque de más no brinque de nivel.
+  if (J.fin) { J.meneo = (J.meneo || 0) + dt; if (J.tapado && J.meneo > 1.5) destapar(); }
   return vivo || J.sugerido !== null || guion();
 }
+function destapar() { J.tapado = false; for (const b of capa.querySelectorAll('.tarda button')) b.disabled = false; $('.tarda')?.classList.remove('tarda'); }
 function atascado() {
   const oc = ocupados(J.n, J.jal, J.pos); if (oc.length < J.n.carretes) return false;
   return !J.n.hilos.some((h) => oc.includes(h.color) && !J.jal.includes(h.id));
@@ -277,16 +280,19 @@ function prendaLista(px) {
 /** Al terminar, la prenda se muestra en su gancho y luego la gata la estrena con un saltito. */
 let gataC = null;
 function tamFin() { return Math.min(W * 0.74, H * (H < 600 ? 0.34 : 0.42)); }
-function gataFinal() {
-  const T1 = tamFin(), u = Math.min(1, (J.meneo - 1.1) / 0.45), alto = T1 * 1.08, px = Math.ceil(alto * dpr);
+const ESTRENO = 2.3;
+function gataFinal(u) {
+  const T1 = tamFin(), alto = T1 * 1.08, px = Math.ceil(alto * dpr);
   if (!gataC || gataC.J !== J || gataC.px !== px) { const l = document.createElement('canvas'); l.width = Math.ceil(px * 0.8); l.height = Math.ceil(px * 1.08); gataVestida(l.getContext('2d'), l.width / 2, l.height * 0.985, px, D.puesta, tono); gataC = { J, px, l }; }
-  const e = 1 - (1 - u) ** 3, salto = quieto ? 0 : Math.sin(Math.min(1, u) * Math.PI) * T1 * 0.09, w = gataC.l.width / dpr, h = gataC.l.height / dpr;
-  g.save(); g.globalAlpha = Math.min(1, u * 2.5); g.translate(W / 2, H * 0.2 + T1 + 2 - salto); g.scale(1 + (1 - e) * 0.12, 0.88 + e * 0.12); g.drawImage(gataC.l, -w / 2, -h, w, h); g.restore();
+  const e = 1 - (1 - u) ** 3, salto = quieto ? 0 : Math.sin(u * Math.PI) * T1 * 0.09, w = gataC.l.width / dpr, h = gataC.l.height / dpr;
+  g.save(); g.globalAlpha = Math.min(1, u * 2.5); g.translate(W / 2 + T1 * 0.27, H * 0.2 + T1 + 2 - salto); g.scale(1 + (1 - e) * 0.12, 0.88 + e * 0.12); g.drawImage(gataC.l, -w / 2, -h, w, h); g.restore();
 }
 function pintarPrendaArriba() {
-  if (J.fin && J.estrena && J.meneo > 1.1) { if (!J.miau) { J.miau = 1; S.miau(); } gataFinal(); if (J.meneo > 1.3) return; }
   const t0 = prendaT(), x0 = (W - t0) / 2, y0 = sa + 50; let x = x0, y = y0, tt = t0, rot = 0;
-  if (J.fin) { const e = 1 - (1 - J.fin) ** 3, T1 = tamFin(); tt = t0 + (T1 - t0) * e; x = (W - tt) / 2; y = y0 + (H * 0.2 - y0) * e; rot = quieto ? 0 : Math.sin((J.meneo || 0) * 2.4) * 0.05 * e * Math.exp(-(J.meneo || 0) * 0.15); gancho(x + tt / 2, y + tt * 0.06, tt, rot, e); }
+  if (J.fin) {
+    // Primero la prenda sola y en grande; después se hace a un lado y la gata la estrena.
+    const e = 1 - (1 - J.fin) ** 3, T1 = tamFin(), u = J.estrena ? Math.max(0, Math.min(1, ((J.meneo || 0) - ESTRENO) / 0.5)) : 0, f = u * u * (3 - 2 * u); if (u) { if (!J.miau) { J.miau = 1; S.miau(); } gataFinal(u); }
+    tt = t0 + (T1 - t0) * e; tt *= 1 - 0.42 * f; x = W / 2 - T1 * 0.36 * f - tt / 2; y = y0 + (H * 0.2 - y0) * e + T1 * 0.2 * f; rot = quieto ? 0 : Math.sin((J.meneo || 0) * 2.4) * 0.05 * e * Math.exp(-(J.meneo || 0) * 0.15); gancho(x + tt / 2, y + tt * 0.06, tt, rot, e); }
   g.save(); g.translate(x + tt / 2, y); g.rotate(rot); g.drawImage(prendaLista(Math.ceil((J.fin ? tamFin() : t0) * dpr)), -tt / 2, 0, tt, tt); g.restore();
   for (const v of J.vuelos) if (v.t < 1) { const e = v.t * v.t * (3 - 2 * v.t), X = v.x + (W / 2 - v.x) * e, Y = v.y + (y0 + t0 / 2 - v.y) * e - Math.sin(e * Math.PI) * 30; g.save(); g.translate(X, Y); g.rotate(e * 6); carrete(g, 0, 0, hCarrete() * (1.15 - 0.6 * e), C(v.c), 1); g.restore(); }
 }
@@ -475,11 +481,12 @@ function ganar() {
   if (dia) { D.dias[hoyClave()] = J.limpio ? 2 : 1; } else { if (J.limpio) D.limpios[J.idx] = 1; D.niv = Math.max(D.niv, J.idx + 1); if (J.idx >= CAMPANA.length) D.cuantos[J.idx] = J.n.colores.length; prepararSiguiente(J.idx + 1); }
   D.curso = null; D.puesta = poner(D.puesta, { id: J.prenda.id, c: J.n.colores.map(C) }); J.estrena = true; guardar();
   const det = [J.limpio && J.idx !== 0 ? t('limpio') : '', J.mejorCadena > 1 ? t('cadena', { n: J.mejorCadena }) : ''].filter(Boolean).join(' · ');
-  const T1 = tamFin(), n = racha();
+  const T1 = tamFin(), n = racha(), loca = !dia && J.idx % 10 === 4; if (loca) { D.loca = true; guardar(); }
   capa.innerHTML = `<div class="gana" style="top:${H * 0.2 + T1 + 14}px"><h1>${T[lang].pr[J.prenda.id]}</h1><p>${dia ? (n > 1 ? t('racha', { n }) : t('racha1')) : det || t('listo')}</p>${dia ? `<div style="margin-top:12px">${semana()}</div>` : ''}</div>
-  <div class="fondo"><button class="eti" id="sig">${dia ? t('seguir') : t('siguiente')}</button><div class="fila"><button class="liso" id="ves">${t('vestir')}</button><button class="liso" id="com">${t('compartir')}</button></div></div>`;
-  const lleno = !dia && J.idx % 10 === 9, loca = !dia && J.idx % 10 === 4; if (loca) { $('#sig').textContent = t('loca'); D.loca = true; guardar(); }
-  on('#sig', () => { if (loca) rondaLoca(); else if (lleno) festejar(Math.floor(J.idx / 10)); else seguirJugando(); }); on('#ves', abrirVestidor); on('#com', compartir);
+  ${dia ? '' : `<div class="cual">${t('nudo', { n: J.idx + 1 })}</div>`}
+  <div class="fondo tarda"><button class="eti" id="sig" disabled>${dia ? t('seguir') : t('siguiente')}</button><div class="fila"><button class="liso" id="ves" disabled>${t('vestir')}</button>${loca ? `<button class="liso" id="lok" disabled>${t('loca')}</button>` : `<button class="liso" id="com" disabled>${t('compartir')}</button>`}</div></div>`;
+  J.tapado = true; const lleno = !dia && J.idx % 10 === 9;
+  on('#lok', rondaLoca); on('#sig', () => { if (lleno) festejar(Math.floor(J.idx / 10)); else seguirJugando(); }); on('#ves', abrirVestidor); on('#com', compartir);
 }
 /* ---------- Ronda loca: 30 segundos sin límite de carretes ---------- */
 function tableroLoco() { const i = 14 + Math.floor(Math.random() * 90), nv = CAMPANA[i], c = new Set(nv.t.map((q) => q[0])).size; return c > 6 || nv.g || nv.p ? tableroLoco() : { ...nv, k: c }; }
@@ -488,8 +495,8 @@ function siguienteLoca() { const L = J.loca; L.tableros++; const f = J.toques; S
 function pintarReloj() { const e = $('.num'); if (e) { e.innerHTML = `<span class="tiempo">${Math.ceil(J.loca.t)}</span> <b>${J.loca.puntos}</b>`; e.classList.add('loca'); e.style.cssText = ''; } }
 function finLoca() {
   const L = J.loca, rec = L.puntos > D.locaMax; if (rec) D.locaMax = L.puntos; guardar(); J.fin = 1; S.roce(0, 0); S.triunfo(); vibra([20, 40, 60]); for (const c of J.n.colores) J.cosido[c] = 1; J.vuelos = []; J.textos = [];
-  capa.innerHTML = `<div class="gana" style="top:${H * 0.2 + tamFin() + 8}px"><h1>${t('hilos', { n: L.puntos })}</h1><p>${rec ? t('record') : t('mejor', { n: D.locaMax })}</p></div><div class="fondo"><button class="eti" id="otraL">${t('otraVez')}</button><div class="fila"><button class="liso" id="sigL">${t('seguir')} · ${t('nudo', { n: D.niv + 1 })}</button></div></div>`;
-  on('#otraL', rondaLoca); on('#sigL', seguirJugando); sucio = true;
+  capa.innerHTML = `<div class="gana" style="top:${H * 0.2 + tamFin() + 8}px"><h1>${t('hilos', { n: L.puntos })}</h1><p>${rec ? t('record') : t('mejor', { n: D.locaMax })}</p></div><div class="fondo tarda"><button class="eti" id="otraL" disabled>${t('otraVez')}</button><div class="fila"><button class="liso" id="sigL" disabled>${t('seguir')} · ${t('nudo', { n: D.niv + 1 })}</button></div></div>`;
+  J.tapado = true; on('#otraL', rondaLoca); on('#sigL', seguirJugando); sucio = true;
 }
 /** Cada diez nudos se llena un perchero: se ven las diez prendas juntas. */
 function festejar(p) {
