@@ -21,7 +21,8 @@ def tabular(f):
 def guardar(f, k):
     f['glyf'].padding = 4  # sin esto pdf-lib recorta mal la letra y deja huecos en blanco (se veía en coreano)
     if k in 'RS': tabular(f)
-    f.flavor = None; f.save(f'{sal}/{k}.ttf')
+    f.flavor = None; f.save(f'{sal}/{k}.ttf')  # para el PDF
+    w = TTFont(f'{sal}/{k}.ttf'); w.flavor = 'woff2'; w.save(f'{sal}/{k}.woff2')  # la misma, comprimida, para la pantalla
     c = sorted(f.getBestCmap()); r = []
     for x in c:
         if r and r[-1][1] == x - 1: r[-1][1] = x

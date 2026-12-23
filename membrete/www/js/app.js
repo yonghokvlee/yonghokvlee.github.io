@@ -52,7 +52,7 @@ async function ejemplo() {
 let totAntes = null; // el total sube contando cuando se agrega un renglón
 function contar() { const b = $('.tot b'), d = doc(); if (!b || !d) { totAntes = null; return; } const a = totAntes, z = totales(d).total; totAntes = z; if (a == null || a === z || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const t0 = performance.now(), paso = n => { const k = Math.min(1, (n - t0) / 380); if (!b.isConnected) return; b.textContent = $$(k < 1 ? Math.round((a + (z - a) * (1 - (1 - k) ** 3)) / 100) * 100 : z, d.mon); if (k < 1) requestAnimationFrame(paso); }; requestAnimationFrame(paso); }
 // Baja la letra hasta que quepa la palabra más larga (nombres) o todo el renglón (casillas)
-function encajar() { document.querySelectorAll('.nom,.neg span,#nombre,#cli,.tot b').forEach(x => { x.style.fontSize = ''; x.style.overflowWrap = 'normal'; let n = parseFloat(getComputedStyle(x).fontSize); while (x.scrollWidth > x.clientWidth + 1 && n > 14) x.style.fontSize = --n + 'px'; x.style.overflowWrap = ''; }); }
+function encajar() { document.querySelectorAll('.nom,.neg span,#nombre,#cli,.tot b').forEach(x => { x.style.fontSize = ''; x.style.overflowWrap = 'normal'; let n = parseFloat(getComputedStyle(x).fontSize); const alto = x.matches('.neg span,.gr') ? 2.6 : 9; while ((x.scrollWidth > x.clientWidth + 1 || x.offsetHeight > n * alto) && n > 14) x.style.fontSize = --n + 'px'; x.style.overflowWrap = ''; }); }
 const crecer = () => document.querySelectorAll('textarea').forEach(x => { x.style.height = 'auto'; x.style.height = x.scrollHeight + 2 + 'px'; });
 
 // ---- Portada: solo antes de la primera hoja. Hojas de verdad, dibujadas aquí mismo, de tres oficios distintos.
@@ -64,27 +64,31 @@ const MUESTRAS = [
   { letra: 'T1', tinta: 'verde', of: 'even', n: { es: 'Banquetes Sandra', en: 'Sandra’s Catering', ko: '정가네 출장뷔페' }, c: { es: 'Boda Pérez Xicará', en: 'Pérez Wedding', ko: '박지훈 결혼식' }, p: [65, 1400, 950] },
 ];
 function portada() {
-  return `<div class="portada" style="background:${TINTAS[MUESTRAS[0].tinta]}"><div class="barra">${idiomas()}</div><h1>${t.lema}</h1><p>${t.lema2}</p>
+  return `<div class="portada">${MUESTRAS.map((m, i) => `<div class="fondo${i ? '' : ' ve'}" style="background:${TINTAS[m.tinta]}"></div>`).join('')}<div class="barra">${idiomas()}</div><h1>${t.lema}</h1><p>${t.lema2}</p>
   <div class="mesa" aria-hidden="true">${MUESTRAS.map((_, i) => `<div class="juego${i ? '' : ' ve'}"><i class="cotz"></i><i class="recb"></i></div>`).join('')}</div>
   <div class="abajo"><button class="bot claro" data-a="poner">${t.ponerle}</button><button class="lisa" data-a="traer">${t.yaTengo}</button></div></div>`;
 }
 async function armarPortada() {
-  const P = $('.portada'); if (!P) return; const l = E.idioma, k = { CRC: 100, COP: 1000, KRW: 1000, USD: .2 }[E.mon] || 1, js = [...P.querySelectorAll('.juego')];
+  const P = $('.portada'); if (!P) return; const l = E.idioma, k = { CRC: 100, COP: 1000, KRW: 1000, USD: .2 }[E.mon] || 1, js = [...P.querySelectorAll('.juego')], fs = [...P.querySelectorAll('.fondo')], an = Math.min(1000, Math.round(P.clientWidth * .86 * Math.min(2, devicePixelRatio || 1)));
+  const respiro = () => new Promise(o => (window.requestIdleCallback || setTimeout)(o, { timeout: 400 })); // entre dibujo y dibujo, deja libre la pantalla
   await cargar(l === 'ko' ? '가' : '');
-  for (const [i, m] of MUESTRAS.entries()) {
+  const hacer = async (m, i) => {
     const neg = { nombre: m.n[l], giro: OFICIOS[m.of][l][0], tel: '5555 0100', dir: '', letra: m.letra, tinta: m.tinta }, base = { fecha: hoy(), cli: { n: m.c[l] }, idioma: l, mon: E.mon }, li = m.p.map((x, j) => ({ d: OFICIOS[m.of][l][j + 1], c: m.of === 'even' && !j ? 80 : j ? 1 : 2, p: x * 100 * k }));
     const cot = { ...base, tipo: 'cot', num: 12 + i, trabajo: OFICIOS[m.of][l][1], lineas: li, c: { ant: 50, ent: { n: 8, u: 'd' }, val: { n: 15, u: 'd' } } }, T = totales(cot).total, rec = acomodar({ ...base, tipo: 'rec', num: 31 + i, monto: T - Math.round(T / 2), tot: T, antes: Math.round(T / 2), concepto: HOJA[l].concSal(cot.trabajo), forma: 'tr', lineas: [] }, neg, E.papel);
-    const a = await lienzo(acomodar(cot, neg, E.papel), 0, 1000), r = await lienzo(rec, 0, 1000, false), s = await lienzo(rec, 0, 1000, true); if (!P.isConnected) return; s.className = 'sello';
-    js[i].children[0].replaceChildren(a); js[i].children[1].replaceChildren(r, s); if (!i) P.classList.add('armada');
-  }
+    if (i) await respiro(); const a = await lienzo(acomodar(cot, neg, E.papel), 0, an); if (i) await respiro(); const r = await lienzo(rec, 0, an, false), s = await lienzo(rec, 0, an, true); s.className = 'sello';
+    js[i].children[0].replaceChildren(a); js[i].children[1].replaceChildren(r, s); js[i].hecho = 1; if (!i) P.classList.add('armada');
+  };
+  await hacer(MUESTRAS[0], 0);
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; let v = 0; clearInterval(vuelta);
-  vuelta = setInterval(() => { if (!P.isConnected) return clearInterval(vuelta); if (document.hidden) return; js[v].classList.remove('ve'); v = (v + 1) % js.length; js[v].classList.add('ve'); const c = P.style.background = TINTAS[MUESTRAS[v].tinta]; $('meta[name=theme-color]').content = c; }, 4200);
+  vuelta = setInterval(() => { if (!P.isConnected) return clearInterval(vuelta); const w = (v + 1) % js.length; if (document.hidden || !js[w].hecho) return; for (const g of [js, fs]) { g[v].classList.remove('ve'); g[w].classList.add('ve'); } v = w; $('meta[name=theme-color]').content = TINTAS[MUESTRAS[v].tinta]; }, 4200);
+  await new Promise(o => setTimeout(o, 1700)); // las otras dos, cuando el sello ya cayó
+  for (const i of [1, 2]) { if (!P.isConnected) return; await hacer(MUESTRAS[i], i); }
 }
 
 // ---- Primera vez: ver su nombre impreso antes que nada
 function bienvenida() {
   const n = E.neg;
-  return barra(idiomas()) + `<div class="papel" ${tinta()}><div class="cab"><div class="nom ${n.letra}" id="muestra">${h(n.nombre || t.letra0)}</div><div class="num"><b>${HOJA[E.idioma].cot}</b>${HOJA[E.idioma].no} 1</div></div>
+  return barra(idiomas()) + `<div class="papel" ${tinta()}><div class="cab"><div class="nom gr ${n.letra}" id="muestra">${h(n.nombre || t.letra0)}</div><div class="num"><b>${HOJA[E.idioma].cot}</b>${HOJA[E.idioma].no} 1</div></div>
   <label class="campo"><span>${t.bien1}</span><input id="nombre" data-n="nombre" value="${h(n.nombre)}" placeholder="${t.bien1p}" autocomplete="organization" maxlength="70"></label>
   <label class="campo"><span>${t.tel}</span><input data-n="tel" type="tel" value="${h(n.tel)}" autocomplete="tel" maxlength="40"></label>
   ${letrasBot()}
@@ -222,7 +226,7 @@ async function mandar(foto) {
 // ---- Membrete y ajustes
 function membrete() {
   const n = E.neg, c = (k, et, x = '') => `<label class="campo"><span>${et}</span><input data-n="${k}" value="${h(n[k])}" maxlength="90" ${x}></label>`;
-  return barra() + `<div class="papel" ${tinta()}><div class="cab"><div class="nom ${n.letra}" id="muestra">${h(n.nombre || t.letra0)}</div>${n.logo ? `<img src="${n.logo.src}" alt="" style="max-width:96px;max-height:56px">` : ''}</div>
+  return barra() + `<div class="papel" ${tinta()}><div class="cab"><div class="nom gr ${n.letra}" id="muestra">${h(n.nombre || t.letra0)}</div>${n.logo ? `<img src="${n.logo.src}" alt="" style="max-width:96px;max-height:56px">` : ''}</div>
   ${c('nombre', t.negocio)}${c('giro', t.giro)}${c('tel', t.tel, 'type="tel"')}${c('dir', t.dir)}<label class="campo"><span>${t.cuenta}</span><textarea data-n="cuenta" rows="1" placeholder="${t.cuentaP}" maxlength="160">${h(n.cuenta || '')}</textarea></label>${letrasBot()}
   <div class="campo"><span>${t.tinta}</span></div><div class="tinta">${Object.entries(TINTAS).map(([k, v]) => `<button data-a="tinta" data-i="${k}" aria-pressed="${n.tinta === k}" aria-label="${t.tintas[k]}"><i style="background:${v}"></i></button>`).join('')}</div>
   <div class="campo"><span>${t.logo}</span></div><div class="lin">${n.logo ? `<img src="${n.logo.src}" alt="${t.logo}">` : ''}<button class="azul" data-a="logo">${n.logo ? t.cambiar : t.poner}</button>${n.logo ? `<button class="azul" data-a="sinlogo">${t.quitarL}</button>` : ''}</div>
@@ -232,7 +236,7 @@ function membrete() {
   <span class="s">${t.papel}</span><div class="op">${[['carta', t.carta], ['a4', 'A4']].map(([k, s]) => `<button data-a="papel" data-i="${k}" aria-pressed="${E.papel === k}">${s}</button>`).join('')}</div>
   <div class="dos"><label class="campo"><span>${t.numero}: ${t.nuevaCot}</span><input data-s="cot" inputmode="numeric" value="${siguiente('cot')}" maxlength="7"></label><label class="campo"><span>${t.numero}: ${t.nuevoRec}</span><input data-s="rec" inputmode="numeric" value="${siguiente('rec')}" maxlength="7"></label></div>
   <div class="campo"><span>${t.idioma}</span></div>${idiomas()}</div>
-  <div class="sec"><p>${t.aviso}</p><p class="cred">Public Sans, Libre Caslon, Barlow, Pretendard (OFL). Phosphor Icons, pdf-lib, fontkit, signature_pad, Capacitor (MIT).</p></div></div><div style="height:28px"></div>`;
+  <div class="sec"><p>${t.aviso}</p><p class="cred">Public Sans, Libre Caslon, Barlow, Pretendard (OFL). Phosphor Icons, pdf-lib, fontkit, signature_pad, Capacitor (MIT).</p><a class="lisa" href="privacidad.html#${E.idioma}">${t.privacidad}</a></div></div><div style="height:28px"></div>`;
 }
 const dibujo = f => `<svg viewBox="-4 -4 ${f.w + 8} ${f.h + 8}" style="height:56px;max-width:150px" role="img" aria-label="${t.firma}"><g fill="none" stroke="#1B2A55" stroke-linecap="round">${f.tr.map(a => `<path d="${tramoSvg(a)}" stroke-width="${a[8]}"/>`).join('')}</g></svg>`;
 let paraCli = false, lapiz = null;
@@ -329,7 +333,9 @@ document.addEventListener('focusin', e => { if (e.target.id === 'rc') setTimeout
 
 (async () => {
   try { const s = await leer('membrete'); if (s) { const x = JSON.parse(s); Object.assign(E, x, { neg: { ...E.neg, ...x.neg } }); } } catch (e) { console.warn(e); }
-  history.replaceState({ p: 'inicio', n: 0 }, ''); pintar();
+  // Al volver de la página de privacidad se sigue donde estaba; si no, se empieza en el inicio
+  const v = performance.getEntriesByType('navigation')[0]?.type === 'back_forward' && history.state; if (v?.p && !v.capa && (!v.id || E.docs.some(d => d.id === v.id))) V = v; else history.replaceState({ p: 'inicio', n: 0 }, '');
+  E.docs = E.docs.filter(d => d.env || d.id === V.id || (d.ed && !vacia(d))); pintar();
   navigator.storage?.persist?.().catch(() => {});
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor?.isNativePlatform?.()) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

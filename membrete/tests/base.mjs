@@ -1,7 +1,7 @@
 // Servidor y navegador comunes a las pruebas de pantalla
 import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path';
 export const { chromium } = createRequire('/')('playwright'); const raiz = new URL('../www/', import.meta.url).pathname;
-const tipo = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ttf': 'font/ttf' };
+const tipo = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
 export const srv = http.createServer((q, r) => { const f = path.join(raiz, q.url === '/' ? 'index.html' : decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': tipo[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(0);
 export const U = `http://localhost:${srv.address().port}/`;
 export async function abrir(b, o = {}) {

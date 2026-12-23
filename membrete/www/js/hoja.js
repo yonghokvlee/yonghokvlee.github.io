@@ -18,7 +18,7 @@ export const familia = f => 'm' + f;
 let cx; const ctx = () => cx ||= document.createElement('canvas').getContext('2d');
 const mideTramo = (s, f, z) => { const c = ctx(); c.font = `100px ${familia(f)}`; c.fontKerning = f[0] === 'T' ? 'normal' : 'none'; return c.measureText(s).width * z / 100; };
 export const medir = (s, f, z) => tramos(s, f).reduce((a, t) => a + mideTramo(t.s, t.f, z), 0);
-export async function cargar(txt = '') { const co = [...txt].some(c => c.codePointAt(0) > 0x24f); await Promise.all(['R', 'S', 'TN', 'T1', 'T2', 'T3', ...(co ? ['KR', 'KS'] : [])].map(f => document.fonts.load(`16px ${familia(f)}`, f[0] === 'K' ? '가' : 'a'))); }
+export async function cargar(txt = '') { const co = tramos(txt, 'R').some(t => t.f === 'KR'); await Promise.all(['R', 'S', 'TN', 'T1', 'T2', 'T3', ...(co ? ['KR', 'KS'] : [])].map(f => document.fonts.load(`16px ${familia(f)}`, f[0] === 'K' ? '가' : 'a'))); }
 function partir(s, f, z, w) {
   const o = [];
   for (const par of String(s).split('\n')) {
@@ -48,7 +48,7 @@ export function acomodar(d, neg, papel = 'carta') {
   const numero = `${L[d.tipo]} ${L.no} ${d.num}`, der = Math.max(medir(numero, 'S', 11), medir(fecha(d.fecha, d.idioma), 'R', 9.5)) + 24;
   let xn = M;
   if (neg.logo) { const k = Math.min(110 / neg.logo.w, (rec ? 44 : 56) / neg.logo.h), w = neg.logo.w * k, h = neg.logo.h * k; p.push({ t: 'i', x: M, y, w, h, src: neg.logo.src }); xn = M + w + 16; y += Math.max(0, (h - 44) / 2); }
-  const kz = { T1: 1, T2: 1.18, T3: 1.2 }[neg.letra]; let z = (rec ? 22 : 27) * kz, nl; const an = X - xn - der;
+  const kz = { T1: 1, T2: 1.18, T3: 1.2 }[neg.letra]; let z = (rec ? 27 : 34) * kz, nl; const an = X - xn - der;
   while ((nl = partir(neg.nombre || '', neg.letra, z, an)).length > 1 && z > (rec ? 15 : 18) * kz) z -= 1;
   nl = nl.slice(0, 3); const y0 = y;
   tx(X, y0 + 11, numero, 'S', 11, TX, 'r'); tx(X, y0 + 25, fecha(d.fecha, d.idioma), 'R', 9.5, GRIS, 'r'); if (d.rev > 1) tx(X, y0 + 38, `${L.ver} ${d.rev}`, 'R', 9.5, GRIS, 'r');
