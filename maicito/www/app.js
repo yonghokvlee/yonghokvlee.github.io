@@ -4,11 +4,10 @@ import { Cantador, azar, barajar, letra, JUEGOS } from "./motor.js";
 import * as V from "./sonido.js";
 import * as Voz from "./voces.js";
 import * as J from "./juego.js";
-import * as R from "./viaje.js";
+import * as Solo from "./solo.js";
 import { TXT } from "./textos.js";
 import * as N from "./nativo.js";
 import { I } from "./iconos.js";
-import { DICEN } from "./vecinos.js";
 import * as M from "./marimba.js";
 import { lluvia, escampa } from "./lluvia.js";
 import { alTerminar } from "./anuncios.js";
@@ -49,13 +48,13 @@ function repartirInicio() {
 }
 function inicio() {
   vista = "inicio"; N.despierta(false); V.callar(); escampa();
-  const r = J.rachaViva(S, hoy()), v = S.viaje, c = S.canto;
+  const r = J.rachaViva(S, hoy()), v = S.solo, c = S.canto;
   const pend = c && c.i >= 0 && c.estado !== "fin" && Date.now() - c.t < 6 * 36e5;
-  const solo = `<button class="btn b2" data-a="feria">${T.feria}<small>${v ? T.sigueViaje(T.pueblos[R.PUEBLOS[v.pueblo]][0]) : r > 1 ? T.racha(r) : T.feriaSub}</small></button>`.replace("btn b2", pend ? "btn b2" : "btn grande"), grupo = `<button class="btn b2" data-a="cantar">${T.cantar}${pend ? "" : `<small>${T.cantarSub}</small>`}</button>`;
+  const uno = `<button class="btn b2" data-a="feria">${T.feria}<small>${v?.i ? T.sigueSolo(v.i + 1) : r > 1 ? T.racha(r) : T.feriaSub}</small></button>`.replace("btn b2", pend ? "btn b2" : "btn grande"), grupo = `<button class="btn b2" data-a="cantar">${T.cantar}${pend ? "" : `<small>${T.cantarSub}</small>`}</button>`;
   pintar(`<div class="casa"><div class="marca"><b>Maicito</b>${lenguas()}<button class="ico" data-a="ajustes" aria-label="${T.ajustes}">${I.ajuste}</button></div>
   <div class="letrero"><h1>¡Lotería!</h1><p>${T.lema}</p></div>
   <button class="mesa" id="mesa" data-a="muestra" aria-label="${T.muestra}"></button>
-  ${pend ? `<button class="btn grande" data-a="retomar">${I.sigue}${T.seguirPartida(c.i + 1, c.mazo.length)}</button><div class="fila">${solo}${grupo}</div>` : solo + grupo}
+  ${pend ? `<button class="btn grande" data-a="retomar">${I.sigue}${T.seguirPartida(c.i + 1, c.mazo.length)}</button><div class="fila">${uno}${grupo}</div>` : uno + grupo}
   <div class="fila ligas"><button class="liga" data-a="bingo">${T.bingoNum}</button><button class="liga" data-a="cartones">${T.cartones}</button><button class="liga" data-a="album">${T.album} ${Object.keys(S.album).length}/54</button></div></div>`);
   repartirInicio();
 }
@@ -64,7 +63,7 @@ const porId = id => CARTAS.find(c => c.id === id);
 const lenguas = () => `<div class="idiomas" role="group" aria-label="${T.idioma}">${IDIOMAS.map(([l, n]) => `<button data-a="idioma" data-v="${l}" aria-pressed="${S.idioma === l}">${n}</button>`).join("")}</div>`;
 function intro() {
   vista = "intro"; quitarHoja();
-  pintar(`<div class="marca sola"><b>Maicito</b>${lenguas()}</div><div class="medio"><div class="abanico" aria-hidden="true">${["sol", "sirena", "luna"].map(id => carta(porId(id))).join("")}</div><h2>${T.introTit}</h2><p>${T.introSub}</p></div><div class="pie"><button class="btn" data-a="practica">${T.probar}</button><button class="liga" data-a="saltar">${T.saltar}</button></div>`);
+  pintar(`<div class="marca sola"><b>Maicito</b>${lenguas()}</div><div class="medio"><div class="abanico" aria-hidden="true">${["sol", "sirena", "luna"].map(id => carta(porId(id))).join("")}</div><h2>${T.introTit}</h2><p>${T.introSub}</p></div><div class="pie"><button class="btn grande" data-a="feria">${T.probar}</button><button class="liga" data-a="saltar">${T.saltar}</button></div>`);
 }
 const PRUEBA = { carton: ["pera", "rana", "arpa", "sol", "sirena", "luna", "rosa", "gallo", "tambor"], sale: ["sol", "corona", "sirena", "luna"] }; // la corona no está en el cartón: también hay que aprender a esperar
 let P = null;
@@ -85,7 +84,7 @@ async function prueba(i, el) {
   if (!P || el.querySelector(".grano")) return; if (i !== P.espera) { el.classList.remove("no"); void el.offsetWidth; el.classList.add("no"); return V.efecto("no"); }
   const yo = P; yo.espera = null; el.classList.remove("aqui"); el.insertAdjacentHTML("beforeend", '<span class="grano"></span>'); V.efecto("maiz"); N.vibra(); await esperar(900); if (P === yo && vista === "practica") pasoPrueba();
 }
-function gritaPrueba() { P = null; S.visto = true; guardar(); V.efecto("gana"); V.decir(["loteria"]); lluvia(); N.vibra(true); hoja(`<h2>${T.asi}</h2><p>${T.asiSub}</p><button class="btn" data-a="feriaYa">${T.aJugar}</button><button class="btn b2" data-a="saltar">${T.inicio}</button>`, 500); }
+function gritaPrueba() { P = null; S.visto = true; guardar(); V.efecto("gana"); V.decir(["loteria"]); lluvia(); N.vibra(true); hoja(`<h2>${T.asi}</h2><p>${T.asiSub}</p><button class="btn" data-a="familiaYa">${T.aJugar}</button><button class="btn b2" data-a="saltar">${T.inicio}</button>`, 500); }
 let oyendo = false;
 async function muestra() { if (!frente || oyendo) return; oyendo = true; try { await oir(frente); } finally { oyendo = false; } }
 
@@ -158,95 +157,9 @@ async function graba() {
   if (r === "ok") { N.vibra(); S.voz = S.voz !== false; Voz.encender(S.voz); guardar(); voces(yo.n); V.decir(["n" + yo.n]); } else voces(yo.n, r === "permiso" ? T.vozPermiso : T.vozNada);
 }
 
-/* ---------- El viaje: jugar solo, de feria en feria ---------- */
-let F = null, V_ = null; // F: la mano que se está jugando; V_: el viaje, que se guarda después de cada mano
-const corazones = n => `<span class="vidas" role="img" aria-label="${T.vidas(n)}">${Array.from({ length: Math.max(R.VIDAS, n) }, (_, i) => `<i class="${i < n ? "" : "no"}">${I.corazon}</i>`).join("")}</span>`;
-function feria() { V_ = S.viaje || R.nuevo(); mapa(); }
-/** El reto del día: uno solo, igual para todos, con dos cartas de premio. */
-const RETOS = [["gana", 4], ["rapido", 20], ["campeon", 1], ["maices", 60], ["seguidas", 3]];
-function reto() { const h = hoy(), [a, m, d] = h.split("-").map(Number); if (S.reto?.dia !== h) { const [que, meta] = RETOS[Math.round(Date.UTC(a, m - 1, d) / 864e5) % RETOS.length]; S.reto = { dia: h, que, meta, n: 0 }; } return S.reto; }
-function sumaReto(que, n = 1, fijo = false) { const r = reto(); if (r.que !== que || r.n >= r.meta) return; r.n = Math.min(r.meta, fijo ? Math.max(r.n, n) : r.n + n); if (r.n >= r.meta) { F.reto = J.premio(S.album, 2, Math.random); guardarCartas(F.reto); } }
-const guardarCartas = l => { for (const n of l) S.album[n] = (S.album[n] || 0) + 1; };
-function mapa() {
-  vista = "mapa"; const p = R.PUEBLOS[V_.pueblo], r = reto(), nuevos = Object.keys(R.PODERES).filter(k => V_.pueblo && !V_.vuelta && R.PODERES[k].desde === V_.pueblo); N.despierta(false); quitarHoja();
-  pintar(`${barra("atras", "inicio", T.atras, V_.vuelta ? T.vuelta(V_.vuelta + 1) : T.viaje, `<span class="nada"></span>`)}<div class="viaje"><div class="ruta" aria-hidden="true">${R.PUEBLOS.map((x, i) => `<span class="${i < V_.pueblo ? "ya" : i === V_.pueblo ? "hoy" : ""}">${img(x)}</span>`).join("")}</div>
-  <div class="carta pueblo" style="--papel:${PAPEL[p]}"><div class="fig">${img(p, false)}</div><div class="nom">${T.pueblos[p][0]}</div></div><p class="lugar">${T.pueblos[p][1]}</p>
-  <div class="fila dos">${corazones(V_.vidas)}<span class="cuenta"><i class="maiz"></i>${V_.maices}</span></div>${nuevos.length ? `<p class="nuevos">${T.nuevos} ${nuevos.map(k => T.poder[k][0]).join(", ")}</p>` : `<p class="nuevos">${T.retoHoy} ${T.retos[r.que](r.meta)}${r.n >= r.meta ? `. ${T.logrado}` : ` (${r.n}/${r.meta})`}</p>`}</div>
-  <div class="pie"><button class="btn grande" data-a="escoge">${I.sigue}${V_.mano || V_.jugadas ? T.seguir : T.empezar}</button>${V_.jugadas ? `<button class="liga" data-a="deCero">${T.deCero}</button>` : ""}</div>`);
-}
-/** Antes del campeón se explica su maña; una mano normal empieza de una vez. */
-function escoger() {
-  const m = R.preparar(V_); F = { m, carton: m.carton, rnd: m.rnd, nueva: !S.veces && V_.jugadas < 2, puestas: Array(9).fill(false) }; quitarHoja(); if (!m.jefe) return jugar();
-  const v = m.vecinos[0]; hoja(`<h2>${T.campeon(T.nombres[v.id])}</h2><div class="dice"><span class="fot">${img(v.id)}</span><p>${m.manas.map(x => T.manas[x]).join(" ")}</p></div><button class="btn" data-a="jugarYa">${T.vamos}</button>`);
-}
-function jugar() {
-  const { m } = F; Object.assign(F, { i: -1, bien: 0, regalo: 0, fase: "va", turno: (F.turno || 0) + 1, oida: true, cartas: [] }); quitarHoja(); vista = "mano"; N.despierta(true);
-  V.adelantar(m.mazo.slice(0, 3).map(n => "n" + n));
-  pintar(`${barra("equis", "dejar", T.cerrar, `${corazones(V_.vidas)} <span class="son">${V_.mano + 1}/${R.MANOS}</span>`, `<span class="nada" style="display:grid;place-items:center">${forma(m.mano)}</span>`)}<div class="mano"><div class="sale" id="sale"><div class="orden">${forma(m.mano)}<h2>${T.formas[m.mano]}</h2></div></div><div class="vecinos" id="vec"></div><div class="poderes" id="pod"></div><div class="marco"><div class="cart">${F.carton.map((n, i) => casilla(n, i, "pon")).join("")}</div></div><div id="grito">${F.nueva ? `<p class="guia">${T.meta}</p>` : m.tapadas.length ? `<p class="guia">${T.memoria}</p>` : ""}</div></div>`);
-  F.regalo = m.gratis; vecinos(); poderes(); metas(); correr();
-}
-const poderes = () => { const e = document.getElementById("pod"); if (!e) return; const l = Object.entries(V_.poderes); e.hidden = !l.length; e.innerHTML = l.map(([p, n]) => p === "mano" && F.m.cambios ? `<button data-a="cambia" class="activo${l.length > 5 ? " corto" : ""}${F.cambiando ? " va" : ""}" aria-label="${T.poder.mano[0]}">${img(p)}<b>${T.cambiar1}</b></button>` : `<span title="${T.poder[p][0]}" class="${p === "campana" && !F.m.campana || p === "estrella" && !F.m.estrella || p === "mano" ? "gastado" : ""}">${img(p)}${n > 1 ? `<em>${n}</em>` : ""}</span>`).join(""); };
+/* ---------- Jugar solo: la cadena (solo.js) ---------- */
 const casilla = (n, i, a) => { const c = POR_N[n]; return `<button class="cas${osc(c.id) ? " osc" : ""}" data-a="${a}" data-v="${i}" ${papel(c.id)} aria-label="${c.nombre}">${img(c.id)}<small>${corto(c)}</small></button>`; };
-/** Tres maíces chiquitos: se llenan con cada figura puesta a tiempo; al tercero hay uno gratis. */
-function buenas() { const b = document.getElementById("buenas"); if (!b) return; b.innerHTML = F.regalo ? `<b>${T.regalo}</b>` : F.nueva && !F.bien ? `<b>${T.toque}</b>` : Array.from({ length: F.m.cada }, (_, i) => `<i class="maiz${i < F.bien % F.m.cada ? "" : " no"}"></i>`).join(""); app.querySelector(".cart").classList.toggle("libre", F.regalo > 0); }
-/** Una frase del vecino, una sola vez por mano: cuando ya le falta una. */
-function platica(v, k) { return `<div class="dice"><span class="fot">${img(v.id)}</span><p>${DICEN[S.idioma][v.id][k][J.cual(hoy(), V_.jugadas)]}</p></div>`; }
-function vecinos() {
-  const casi = F.m.vecinos.find(v => J.falta(F.m.mano, v.puestas).n === 1 && !v.dijo), g = document.getElementById("grito");
-  if (casi && !g.querySelector("button")) { casi.dijo = true; g.innerHTML = platica(casi, 0); }
-  M.tension(F.m.vecinos.some(v => v.dijo) || J.falta(F.m.mano, F.puestas).n <= 1);
-  document.getElementById("vec").innerHTML = F.m.vecinos.map(v => `<div class="vec${J.falta(F.m.mano, v.puestas).n <= 1 ? " casi" : ""}" aria-label="${T.nombres[v.id]}"><span class="fot">${img(v.id)}</span><span class="pun">${v.puestas.map(x => `<i${x ? ' class="x"' : ""}></i>`).join("")}</span></div>`).join(""); }
-function metas() {
-  const { n, forma } = J.falta(F.m.mano, F.puestas), cs = app.querySelectorAll(".cas");
-  cs.forEach((e, i) => e.classList.toggle("meta", n === 1 && forma.includes(i) && !F.puestas[i]));
-  const g = document.getElementById("grito"); if (!n && !g.querySelector("button")) g.innerHTML = `<button class="btn rojo" data-a="grita">${T.loteria}</button>`;
-  return n;
-}
-async function correr() {
-  if (S.musica !== false) M.empezar();
-  const f = F, t = ++f.turno, vivo = () => F === f && f.turno === t && f.fase === "va";
-  if (f.oida) { const tapa = f.i < 0 && f.m.tapadas.length; await esperar(tapa ? 3600 : 1300); if (!vivo()) return; if (tapa) document.getElementById("grito").innerHTML = ""; f.m.tapadas.forEach(k => { if (!f.puestas[k]) app.querySelectorAll(".cas")[k]?.classList.add("tapada"); }); }
-  while (vivo()) {
-    if (f.oida) { if (f.i >= J.MAZO - 1) return acaba(null); f.i++; f.oida = false; f.sale = performance.now(); }
-    const c = POR_N[f.m.mazo[f.i]]; V.adelantar(f.m.mazo.slice(f.i + 1, f.i + 3).map(n => "n" + n));
-    document.getElementById("sale").innerHTML = `<div class="chica">${img(c.id)}</div><div class="cual"><div class="nom">${c.nombre}</div><div>${tra(c)}</div><div class="buenas" id="buenas"></div></div>${R.nivel(V_, "luna") && f.m.mazo[f.i + 1] ? `<div class="prox"><small>${T.sigue}</small>${img(POR_N[f.m.mazo[f.i + 1]].id)}</div>` : ""}`; buenas(); if (f.carton.includes(c.n)) N.vibra(); // ojo: esta la tiene usted
-    let x; for (let k = 0; k < 3; k++) { x = await V.decir(["n" + c.n]); if (!vivo()) return; if (x === "ok") break; await V.revivir(); if (!vivo()) return; }
-    if (x !== "ok") { f.fase = "sinsonido"; M.parar(); return hoja(`<h2>${T.sinTit}</h2><p>${T.sinSub}</p><button class="btn" data-a="sigueFeria">${T.sinBtn}</button>`); }
-    f.oida = true; if (f.nueva) { const q = f.carton.indexOf(c.n); if (q >= 0 && !f.puestas[q]) app.querySelectorAll(".cas")[q].classList.add("aqui"); } // la primera vez, el cartón señala dónde
-    const g = J.vecinosOyen(f.m, f.i), d = !g && R.distraer(f.m); if (d) { avisar(T.seCayo(T.nombres[d.id])); poderes(); } vecinos();
-    if (g) { await esperar(J.falta(f.m.mano, f.puestas).n ? 1500 : 4000); /* si usted ya completó, el vecino es cortés y espera */ if (vivo()) acaba(g); return; }
-    await esperar(f.m.manas.includes("rapido") ? 300 : 850);
-  }
-}
-function pon(i, el) {
-  if (!F || F.fase !== "va" || F.puestas[i]) return; if (F.cambiando) return cambiaFigura(i, el); const n = F.carton[i], d = F.m.mazo.indexOf(n), salio = d >= 0 && d <= F.i;
-  if (!salio && !F.regalo) { el.classList.remove("no"); void el.offsetWidth; el.classList.add("no"); V.efecto("no"); if (el.classList.contains("tapada")) { el.classList.add("mira"); setTimeout(() => el.classList.remove("mira"), 1200); } return avisar(T.todavia); }
-  const veloz = salio && d === F.i && performance.now() - F.sale < J.VOLADA; F.puestas[i] = true; el.classList.remove("aqui"); N.vibra(); const v = R.vale(V_, veloz); V_.maices += v; el.classList.remove("tapada"); if (veloz) sumaReto("rapido"); sumaReto("maices", v);
-  if (!salio) F.regalo--; else if (J.aTiempo(d, F.i) && ++F.bien % F.m.cada === 0) F.regalo++;
-  el.insertAdjacentHTML("beforeend", '<span class="grano"></span>'); V.efecto(F.regalo ? "carta" : veloz ? "volada" : "maiz"); R.acercar(F.m, F.puestas, F.i) && (poderes(), avisar(T.estrella)); const q = metas(); buenas();
-  if (q === 1) avisar(T.falta1); else if (q && veloz && !F.regalo) avisar(T.volada);
-}
-function cambiaFigura(i, el) { F.cambiando = false; const n = R.cambiar(F.m, i, F.i); if (n) { F.carton = F.m.carton; el.outerHTML = casilla(n, i, "pon"); V.efecto("carta"); } else V.efecto("no"); poderes(); metas(); document.getElementById("grito").innerHTML = ""; metas(); }
-function acaba(g) {
-  F.fase = "fin"; F.turno++; V.callar(); M.parar(); const yo = g === "yo", falta = J.falta(F.m.mano, F.puestas).n, antes = V_.pueblo; F.gano = yo;
-  const habla = g && !yo ? g : [...F.m.vecinos].sort((a, b) => J.falta(F.m.mano, a.puestas).n - J.falta(F.m.mano, b.puestas).n)[0], frase = platica(habla, g && !yo ? 1 : 2);
-  F.sigue = R.cerrar(V_, yo, !g); F.pueblo = antes; F.tiro = 0; if (yo) V_.debe = true; /* un poder por escoger, aunque se cierre la app */ J.anotarDia(S, hoy()); S.veces = (S.veces || 0) + 1; if (yo) { sumaReto("gana"); sumaReto("seguidas", V_.seguidas, true); if (F.m.jefe) sumaReto("campeon"); }
-  if (F.sigue === "pueblo" || F.sigue === "vuelta") { F.cartas = J.premio(S.album, S.cartasDia === hoy() ? 2 : 3, F.rnd); S.cartasDia = hoy(); guardarCartas(F.cartas); V_.vidas = Math.max(V_.vidas, Math.min(R.VIDAS, V_.vidas + 1)); }
-  const lejos = V_.vuelta * 6 + V_.pueblo; F.record = lejos > (S.lejos || 0); S.lejos = Math.max(S.lejos || 0, lejos); if (F.sigue === "fin") { if (S.cartasDia !== hoy()) { F.cartas = J.premio(S.album, 1, F.rnd); S.cartasDia = hoy(); guardarCartas(F.cartas); } S.viaje = null; } else S.viaje = V_; guardar(); // se guarda antes de mostrar
-  V.efecto(yo ? "gana" : "pierde"); if (yo) { V.decir(["loteria"]); lluvia(); N.vibra(true); }
-  if (yo) return poder(frase);
-  hoja(`<h2>${g ? T.ganoOtro(T.nombres[g.id]) : T.nadie}</h2><p>${T.faltaban(falta)}</p>${frase}<div class="granos">${corazones(V_.vidas)}</div><button class="btn" data-a="${F.sigue === "fin" ? "premio" : "sigMano"}">${F.sigue === "fin" ? T.verViaje : T.intentar}</button>`, 900);
-}
-/** Ganó: escoge una de tres cartas de poder. */
-function poder(frase = F.frase) {
-  F.frase = frase; const o = R.ofrecer(V_, F.tiro);
-  hoja(`<h2>${T.ganoUd}</h2>${frase}<p class="elija">${T.elija}</p><div class="tres">${o.map(p => `<button data-a="toma" data-v="${p}" style="--papel:${PAPEL[p]}">${img(p, false)}<b>${T.poder[p][0]}${R.nivel(V_, p) ? ` ${R.nivel(V_, p) + 1}` : ""}</b><small>${T.poder[p][1]}</small></button>`).join("")}</div>${V_.maices >= R.OTRA_VEZ ? `<button class="liga" data-a="otras">${T.otras(R.OTRA_VEZ)}</button>` : ""}`, F.tiro ? 0 : 900);
-}
-function toma(p) { R.tomar(V_, p); delete V_.debe; V.efecto("volada"); N.vibra(); S.viaje = V_; guardar(); F.sigue === "poder" ? escoger() : premio(); }
-function premio() {
-  vista = "premio"; N.despierta(false); quitarHoja(); V.efecto("carta"); const fin = F.sigue === "fin", p = R.PUEBLOS[F.pueblo], faltan = 54 - Object.keys(S.album).length, r = J.rachaViva(S, hoy()), l = [...(F.cartas || []), ...(F.reto || [])];
-  pintar(`${barra("equis", "finFeria", T.cerrar)}<div class="medio">${fin ? "" : `<div class="chico" style="--papel:${PAPEL[p]}">${img(p, false)}</div>`}<h2>${F.sigue === "vuelta" ? T.completoMapa : fin ? T.llego(T.pueblos[p][0]) : T.ganoPueblo(T.pueblos[p][0])}</h2><p>${T.ganadas(V_.ganadas)}. ${T.maices(V_.maices)}${F.record ? `. ${T.record}` : ""}${r > 1 ? `. <span class="racha">${T.racha(r)}</span>` : ""}</p>${l.length ? `<div class="premios">${l.map((n, i) => `<div style="--papel:${PAPEL[POR_N[n].id]};animation-delay:${i * .14}s">${img(POR_N[n].id)}<span${osc(POR_N[n].id) ? ' style="color:var(--hueso)"' : ""}>${tra(POR_N[n]) || POR_N[n].nombre}</span></div>`).join("")}</div><p>${F.reto ? `${T.retoListo} ` : ""}${T.nuevas(l.length)}${faltan ? `. ${T.faltan(faltan)}` : ""}</p>` : ""}</div><div class="pie"><button class="btn" data-a="otraFeria">${fin ? T.otra : F.sigue === "vuelta" ? T.otraVuelta : T.alPueblo(T.pueblos[R.PUEBLOS[V_.pueblo]][0])}</button><div class="fila"><button class="btn b2" data-a="compartir">${I.comparte}${T.compartir}</button><button class="btn b2" data-a="finFeria">${T.inicio}</button></div></div>`);
-}
+const solo = () => Solo.iniciar({ S, T, guardar, pintar, barra, img, tra, quitarHoja, vista: x => { vista = x; } });
 
 /* ---------- Cartones ---------- */
 let C = null; // 9 o 16 figuras, o 25 casillas de bingo con la del centro libre
@@ -300,8 +213,9 @@ async function privacidad() { // el mismo archivo sirve como página pública pa
 /* ---------- Toques ---------- */
 const oir = async n => { await V.despertar(); return V.decir(["n" + n, "d" + n]); };
 const irCanto = async juego => { await V.despertar(); K.nueva(juego); K.estado = "lista"; vista = "canto"; ultima = 0; canto(); V.adelantar([JUEGOS[juego].inicio, ...K.mazo.slice(0, 2).flatMap(n => K.clips(n))]); };
+const $poner = () => !!app.querySelector(".tab.poner");
 const A = {
-  inicio, ajustes: () => ajustes(), privacidad, como: () => practica(), practica, prueba: e => prueba(+e.dataset.v, e), gritaPrueba, feriaYa: () => { quitarHoja(); escampa(); feria(); }, saltar: () => { P = null; quitarHoja(); S.visto = true; guardar(); inicio(); }, album, cartones: () => cartones(true), volverCartones: () => cartones(false), cerrarHoja: quitarHoja, muestra, oir: e => oir(+e.dataset.v),
+  inicio, ajustes: () => ajustes(), privacidad, como: () => practica(), practica, prueba: e => prueba(+e.dataset.v, e), gritaPrueba, familiaYa: () => { quitarHoja(); escampa(); irCanto("loteria"); }, saltar: () => { P = null; quitarHoja(); S.visto = true; guardar(); inicio(); }, album, cartones: () => cartones(true), volverCartones: () => cartones(false), cerrarHoja: quitarHoja, muestra, oir: e => oir(+e.dataset.v),
   cantar: () => irCanto("loteria"), bingo: () => irCanto(S.bolas || "b75"), bolas: e => { S.bolas = e.dataset.v; guardar(); K.nueva(S.bolas); antes(); },
   retomar: async () => { await V.despertar(); if (!K.restaurar(S.canto)) return irCanto("loteria"); vista = "canto"; ultima = 0; N.despierta(true); K.seguir(); },
   empezar: async e => { if (K.i < 0 && e) e.disabled = true; N.despierta(true); await V.despertar(); if (K.estado === "sinsonido") { ultima = 0; await V.revivir(); K.estado = "pausa"; K.oida = false; } K.seguir(); },
@@ -314,13 +228,9 @@ const A = {
   vozUsa: e => { S.voz = S.voz === false; Voz.encender(S.voz); for (let n = 1; n < 55; n++) V.olvidar(n); e.setAttribute("aria-checked", S.voz); guardar(); }, vozBorrar: () => hoja(`<h2>${T.vozSeguro}</h2><div class="fila"><button class="btn b2" data-a="siVozBorrar">${T.si}</button><button class="btn" data-a="cerrarHoja">${T.no}</button></div>`), siVozBorrar: async () => { await Voz.borrarTodo(); for (let n = 1; n < 55; n++) V.olvidar(n); voces(); },
   otraCanto: async () => { quitarHoja(); otraFigura(); await alTerminar(); K.nueva(); ultima = 0; canto(); N.despierta(true); K.seguir(); }, terminar: async () => { quitarHoja(); await alTerminar(); K.nueva(); S.canto = null; guardar(); inicio(); },
   cerrarCanto: () => { K.pausar(); inicio(); },
-  feria: () => { V.despertar(); feria(); }, escoge: () => { V.despertar(); if (V_.debe) { F = { tiro: 0, sigue: "poder" }; poder(""); } else escoger(); }, jugarYa: () => { V.despertar(); jugar(); }, toma: e => toma(e.dataset.v), otras: () => { V_.maices -= R.OTRA_VEZ; F.tiro++; S.viaje = V_; guardar(); poder(); }, cambia: () => { F.cambiando = !F.cambiando; poderes(); document.getElementById("grito").innerHTML = F.cambiando ? `<p class="guia">${T.cual}</p>` : ""; metas(); }, deCero: () => hoja(`<h2>${T.deCeroTit}</h2><div class="fila"><button class="btn b2" data-a="siDeCero">${T.deCero}</button><button class="btn" data-a="cerrarHoja">${T.no}</button></div>`), siDeCero: () => { S.viaje = null; guardar(); feria(); }, pon: e => pon(+e.dataset.v, e),
-  grita: () => { if (F?.fase === "va" && !J.falta(F.m.mano, F.puestas).n) acaba("yo"); },
-  sigMano: () => escoger(), premio, sigueFeria: async () => { quitarHoja(); await V.revivir(); F.fase = "va"; F.oida = false; correr(); },
-  finFeria: async () => { await alTerminar(); inicio(); }, otraFeria: async () => { if (F.sigue === "fin") await alTerminar(); feria(); },
-  dejar: () => { if (F.fase === "va") { F.fase = "pausa"; F.turno++; V.callar(); M.parar(); } hoja(`<h2>${T.salirSeguro}</h2><div class="fila"><button class="btn b2" data-a="siDejar">${T.salir}</button><button class="btn" data-a="noDejar">${T.seguir}</button></div>`); },
-  siDejar: () => { M.parar(); quitarHoja(); F.turno++; F = null; inicio(); }, noDejar: () => { quitarHoja(); if (F.fase === "pausa") { F.fase = "va"; F.oida = false; correr(); } },
-  compartir: async () => { const r = await N.compartirTexto(T.share(T.pueblos[R.PUEBLOS[F.pueblo]][0], V_.ganadas, J.rachaViva(S, hoy()))); if (r) avisar("OK"); },
+  feria: () => { S.visto = true; V.despertar(); solo(); }, canta: e => $poner() ? Solo.pone(+e.dataset.v) : Solo.canta(+e.dataset.v), nuevaFigura: e => Solo.nuevaFigura(e.dataset.v), verSolucion: Solo.verSolucion, otraRonda: Solo.otra, finSolo: Solo.final,
+  dejar: () => { Solo.parar(); inicio(); }, inicioSolo: async () => { await alTerminar(); inicio(); }, otraSolo: async () => { await alTerminar(); solo(); },
+  compartir: async () => { const r = await N.compartirTexto(T.share(...Solo.resumen())); if (r) avisar("OK"); },
   tam: e => { C = { c: repartirCarton(+e.dataset.v) }; cartones(false); }, otroCarton: () => cartones(true), usar, mandar: () => hoja(`<h2>${T.mandar}</h2><button class="btn" data-a="mandar1">${T.uno}</button><button class="btn" data-a="mandarPdf">${T.ocho}</button><button class="btn b2" data-a="cerrarHoja">${T.atras}</button>`), mandar1: async () => { await N.compartir((await lienzo(C.c)).toDataURL("image/png"), "carton-maicito.png", T.mandarTxt); quitarHoja(); },
   mandarPdf: async e => { e.disabled = true; e.textContent = T.preparando; try { await N.compartir(await impresos(), "cartones-maicito.pdf", T.mandarTxt); } catch { avisar(T.noPdf); } quitarHoja(); },
   grano: e => { const g = e.querySelector(".grano"); if (g) g.remove(); else { e.insertAdjacentHTML("beforeend", '<span class="grano"></span>'); V.efecto("maiz"); N.vibra(); } if (app.querySelectorAll(".grano").length === C.c.length) { V.efecto("gana"); lluvia(); avisar(T.ganaste); } }, limpiar: () => app.querySelectorAll(".grano").forEach(g => g.remove()),
@@ -335,8 +245,8 @@ N.botonAtras(() => {
   if (vista === "inicio" || vista === "intro") return false; app.querySelector(".ico")?.click(); return true;
 });
 // Si entra una llamada o se abre WhatsApp, se detiene; al volver repite la última carta y sigue sola.
-N.alVolver(() => { if (K.estado === "cantando") { mandoVolver = true; K.pausar(); } if (F?.fase === "va") { F.fase = "fuera"; F.turno++; V.callar(); M.parar(); } },
-  async () => { if (mandoVolver) { mandoVolver = false; await V.despertar(); K.oida = false; if (vista === "canto") K.seguir(); } if (F?.fase === "fuera") { await V.despertar(); F.fase = "va"; F.oida = false; correr(); } });
+N.alVolver(() => { if (K.estado === "cantando") { mandoVolver = true; K.pausar(); } if (vista === "solo") { V.callar(); M.parar(); } },
+  async () => { if (mandoVolver) { mandoVolver = false; await V.despertar(); K.oida = false; if (vista === "canto") K.seguir(); } if (vista === "solo") { await V.despertar(); if (S.musica !== false) M.empezar(); } });
 if (VOCES) { Voz.encender(S.voz !== false); Voz.leer(); }
 if (S.visto) inicio(); else intro();
-window.maicito = { K, V, S, Voz, get F() { return F; }, get vista() { return vista; } }; // para las pruebas
+window.maicito = { K, V, S, Voz, Solo: Solo.prueba, get vista() { return vista; } }; // para las pruebas
