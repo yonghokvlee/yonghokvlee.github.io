@@ -30,3 +30,6 @@ export const segundos = (toques, letras, palabras) => 1.3 * toques + .25 * letra
 export const aha = (p, o) => 100 * c01(1.25 - o.toquesPrimera / (2 * p.pac)) * c01(1 - (o.segAha - 60) / 300);
 /** 체류시간: en una app que se abre por necesidad, bien = de 15 a 60 s por visita. Ni vacía ni pesada; 0 a los 3 minutos. */
 export const estancia = o => 100 * (o.segVisita < 15 ? o.segVisita / 15 : c01(1 - (o.segVisita - 60) / 120));
+
+/** 재미 y 완성도: listas de comprobación medidas en la pantalla, 0 o 1 cada una. Dicen si está hecho, no si divierte. */
+export const lista = x => 100 * Object.values(x).reduce((a, b) => a + (b ? 1 : 0), 0) / Object.keys(x).length;

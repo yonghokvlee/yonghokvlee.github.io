@@ -12,3 +12,5 @@ sed -i 's/#FFFFFF/#7A1730/I' $R/values/ic_launcher_background.xml
 sed -i 's/android:allowBackup="true"/android:allowBackup="false"/' android/app/src/main/AndroidManifest.xml # la app promete que los datos quedan en el teléfono
 # Los avisos no necesitan hora exacta: fuera ese permiso.
 sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />\n</manifest>#; s#<manifest #<manifest xmlns:tools="http://schemas.android.com/tools" #' android/app/src/main/AndroidManifest.xml
+# Una vibración corta al marcar un pago.
+sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>#' android/app/src/main/AndroidManifest.xml

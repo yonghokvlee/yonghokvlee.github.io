@@ -25,15 +25,23 @@ export const pot = g => g.amount * payers(g, 0).length;
 export const started = g => g.round > 0 || Object.values(g.paid).some(r => Object.keys(r).length);
 export const daysLeft = (g, now = new Date(), r = g.round) => days(now, turnDate(g, r));
 
-export function togglePaid(g, id) {
+/** Cada pago guarda cuándo se anotó, por si después hay dudas. */
+export function togglePaid(g, id, now = Date.now()) {
   if (finished(g)) return;
   const r = (g.paid[g.round] ??= {});
-  if (r[id]) delete r[id]; else r[id] = 1;
+  if (r[id]) delete r[id]; else r[id] = now;
 }
 /** Turnos seguidos en que todos pagaron, contando el actual si ya está completo. */
 export function streak(g) { let r = finished(g) || pendingList(g).length ? g.round - 1 : g.round, n = 0; while (r >= 0 && !pendingList(g, r).length) { n++; r--; } return n; }
 /** Marca a todos; quien organiza quita después a los que faltan. */
-export function payAll(g) { if (!finished(g)) { const r = (g.paid[g.round] ??= {}); for (const m of payers(g)) r[m.id] = 1; } }
+export function payAll(g, now = Date.now()) { if (!finished(g)) { const r = (g.paid[g.round] ??= {}); for (const m of payers(g)) r[m.id] ??= now; } }
+/** Cuenta de una persona: un renglón por turno ya cerrado, y el actual. at = cuándo se anotó, 0 si falta. */
+export function account(g, id) {
+  const out = []; for (let r = 0; r <= Math.min(g.round, g.members.length - 1); r++) if (payers(g, r).some(m => m.id === id)) out.push({ r, at: g.paid[r]?.[id] || 0 });
+  return out;
+}
+/** Cambia de lugar dos turnos vecinos. Los que ya recibieron no se mueven. */
+export function swapTurn(g, i, d) { const j = i + d, m = g.members; if (Math.min(i, j) < g.round || Math.max(i, j) >= m.length) return false; [m[i], m[j]] = [m[j], m[i]]; return true; }
 export function closeRound(g) { if (!finished(g)) g.round++; }
 export function reopenRound(g) { if (g.round > 0) g.round--; }
 
@@ -70,7 +78,7 @@ export function cleanBackup(x) {
     if (!(g?.amount > 0) || !/^\d{4}-\d\d-\d\d$/.test(g.start) || !["s", "q", "m"].includes(g.freq) || !Array.isArray(g.members) || g.members.length < 2) return null;
     const members = g.members.map((m, i) => ({ id: "m" + i, name: String(m?.name || "").slice(0, 40) || "?", phone: String(m?.phone || "").replace(/\D/g, "") }));
     const idx = Object.fromEntries(g.members.map((m, i) => [m?.id, "m" + i])), paid = {};
-    for (const [r, v] of Object.entries(g.paid || {})) if (/^\d+$/.test(r) && v && typeof v === "object") { paid[r] = {}; for (const id of Object.keys(v)) if (idx[id]) paid[r][idx[id]] = 1; }
+    for (const [r, v] of Object.entries(g.paid || {})) if (/^\d+$/.test(r) && v && typeof v === "object") { paid[r] = {}; for (const id of Object.keys(v)) if (idx[id]) paid[r][idx[id]] = Number(v[id]) || 1; }
     out.push({ id: newId(), name: String(g.name || "Cuchubal").slice(0, 40), amount: Number(g.amount), freq: g.freq, start: g.start, selfPays: !!g.selfPays, members, round: Math.max(0, Math.min(members.length, Math.floor(Number(g.round)) || 0)), paid });
   }
   return out;
