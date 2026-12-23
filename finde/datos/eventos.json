@@ -242,7 +242,7 @@
       "titulo": {
         "es": "Descubrí tu nahual",
         "en": "Discover your nahual",
-        "ko": "나의 나우알 알아보기"
+        "ko": "내 나우알 찾기"
       },
       "lugar": "Museo Miraflores, 7a. calle 21-55",
       "zona": "Zona 11",
@@ -276,7 +276,7 @@
       ],
       "gancho": {
         "es": "¿Qué nahual le toca a tu peque?",
-        "en": "Which nahual is your kid's?",
+        "en": "What’s your kid’s nahual?",
         "ko": "우리 아이의 나우알은 무엇일까?"
       },
       "figura": "jirafa"
@@ -395,7 +395,7 @@
       "titulo": {
         "es": "Árbol Gallo",
         "en": "Gallo Christmas tree",
-        "ko": "가요 대형 트리"
+        "ko": "Gallo 대형 트리"
       },
       "lugar": "Plaza del Obelisco",
       "zona": "Zona 10",
@@ -421,8 +421,8 @@
       ],
       "gancho": {
         "es": "El árbol gigante de la ciudad",
-        "en": "The city's giant tree",
-        "ko": "도시의 거대한 크리스마스트리"
+        "en": "The city's giant Christmas tree",
+        "ko": "거대한 크리스마스트리 보러 가기"
       },
       "figura": "pino"
     },
@@ -535,9 +535,9 @@
       "techo": null,
       "instagram": "https://www.instagram.com/condadoconcepcion/",
       "gancho": {
-        "es": "Preparen el estilo para clases",
-        "en": "Get your back-to-school style",
-        "ko": "개학 준비 꾸미기 수업"
+        "es": "Listos para volver a clases",
+        "en": "Get ready for back to school",
+        "ko": "새 학기를 준비하는 만들기"
       },
       "figura": "cuaderno"
     },
@@ -547,7 +547,7 @@
       "titulo": {
         "es": "Doggy Sunday",
         "en": "Doggy Sunday",
-        "ko": "강아지와 일요일"
+        "ko": "강아지와 보내는 일요일"
       },
       "lugar": "Condado Concepción, Parque Ecológico",
       "zona": "Carretera a El Salvador",
@@ -623,8 +623,8 @@
       "techo": false,
       "nota": {
         "es": "Llevá tu DPI vigente para entrar.",
-        "en": "Bring your DPI (national ID) to get in.",
-        "ko": "들어갈 때 신분증(DPI)이 필요해요."
+        "en": "Bring your ID (DPI) to get in.",
+        "ko": "들어가려면 신분증(DPI)이 있어야 해요."
       },
       "fijo": true,
       "ideal": [
@@ -705,9 +705,9 @@
         10
       ],
       "gancho": {
-        "es": "¿Qué animal van a buscar primero?",
-        "en": "Which animal will you find first?",
-        "ko": "어떤 동물부터 찾아볼까?"
+        "es": "¿Qué animal quieren ver primero?",
+        "en": "Which animal do you want to see first?",
+        "ko": "어떤 동물부터 보러 갈까?"
       },
       "figura": "jirafa"
     },
@@ -788,7 +788,7 @@
       "categoria": "museo",
       "titulo": {
         "es": "Piezas mayas",
-        "en": "Maya pieces",
+        "en": "Maya artifacts",
         "ko": "고고학 박물관"
       },
       "lugar": "Museo de Arqueología, finca La Aurora",
@@ -860,7 +860,7 @@
       ],
       "gancho": {
         "es": "Piezas mayas originales",
-        "en": "Original Maya pieces",
+        "en": "Real Maya artifacts",
         "ko": "진짜 마야 유물 보기"
       },
       "figura": "jarron"
@@ -983,8 +983,8 @@
       ],
       "gancho": {
         "es": "Luces y caminata por la Sexta",
-        "en": "Lights and a stroll on Sexta",
-        "ko": "불 켜진 거리 산책"
+        "en": "Christmas lights and a stroll on La Sexta",
+        "ko": "불 켜진 거리를 함께 산책"
       },
       "figura": "estrella"
     },
@@ -1209,8 +1209,8 @@
       },
       "figura": "bicicleta",
       "nota": {
-        "es": "El Ministerio de Cultura publicó este horario de fin de año: 24 y 31 hasta el mediodía; 25 y 1, de 9 a 17.",
-        "en": "The Ministry of Culture published these year-end hours: Dec 24 and 31 until noon; Dec 25 and Jan 1, 9 to 5.",
+        "es": "Horario de fin de año del Ministerio de Cultura: 24 y 31, hasta el mediodía; 25 y 1, de 9 a 17.",
+        "en": "Holiday hours from the Ministry of Culture: Dec 24 and 31 until noon; Dec 25 and Jan 1, 9 to 5.",
         "ko": "문화체육부가 발표한 연말 시간이에요. 24일과 31일은 낮 12시까지, 25일과 1월 1일은 9시~17시."
       }
     },
@@ -1348,8 +1348,8 @@
       },
       "instagram": "https://www.instagram.com/skyzonegt/",
       "nota": {
-        "es": "En 2022 aceptaban niños desde 3 años. En vacaciones el horario puede cambiar: confirmá en su Instagram.",
-        "en": "In 2022 they took kids from age 3. Holiday hours may change: confirm on their Instagram.",
+        "es": "En 2022 aceptaban niños desde 3 años. En vacaciones cambian los horarios: revisá su Instagram.",
+        "en": "In 2022 they took kids from age 3. Holiday hours may change, so check their Instagram.",
         "ko": "2022년에는 3세부터 받았어요. 방학에는 시간이 바뀔 수 있으니 인스타그램에서 확인하세요."
       },
       "desdeAntes": 3,
@@ -1499,8 +1499,8 @@
       },
       "instagram": "https://www.instagram.com/skyzonegt/",
       "nota": {
-        "es": "En 2022 aceptaban niños desde 3 años. En vacaciones el horario puede cambiar: confirmá en su Instagram.",
-        "en": "In 2022 they took kids from age 3. Holiday hours may change: confirm on their Instagram.",
+        "es": "En 2022 aceptaban niños desde 3 años. En vacaciones cambian los horarios: revisá su Instagram.",
+        "en": "In 2022 they took kids from age 3. Holiday hours may change, so check their Instagram.",
         "ko": "2022년에는 3세부터 받았어요. 방학에는 시간이 바뀔 수 있으니 인스타그램에서 확인하세요."
       },
       "desdeAntes": 3,
@@ -1650,8 +1650,8 @@
       },
       "instagram": "https://www.instagram.com/skyzonegt/",
       "nota": {
-        "es": "En 2022 aceptaban niños desde 3 años. En vacaciones el horario puede cambiar: confirmá en su Instagram.",
-        "en": "In 2022 they took kids from age 3. Holiday hours may change: confirm on their Instagram.",
+        "es": "En 2022 aceptaban niños desde 3 años. En vacaciones cambian los horarios: revisá su Instagram.",
+        "en": "In 2022 they took kids from age 3. Holiday hours may change, so check their Instagram.",
         "ko": "2022년에는 3세부터 받았어요. 방학에는 시간이 바뀔 수 있으니 인스타그램에서 확인하세요."
       },
       "desdeAntes": 3,
@@ -2005,7 +2005,7 @@
       "categoria": "parque",
       "titulo": {
         "es": "Juegos en Air Square",
-        "en": "Games at Air Square",
+        "en": "Indoor play at Air Square",
         "ko": "에어스퀘어 실내 놀이"
       },
       "lugar": "Oakland Place, cuarto nivel",
@@ -2112,7 +2112,7 @@
       ],
       "gancho": {
         "es": "Una hora de puros saltos",
-        "en": "One full hour of jumping",
+        "en": "A full hour of jumping",
         "ko": "한 시간 내내 점프"
       },
       "figura": "trampolin"
@@ -2190,8 +2190,8 @@
       "precio": 20,
       "edad": null,
       "nota": {
-        "es": "Q20 por persona; todos los que suben pagan. Los días de fiesta puede cambiar.",
-        "en": "Q20 per person; everyone who boards pays. Holiday hours may differ.",
+        "es": "Q20 por persona; paga todo el que se sube. En días de fiesta puede cambiar.",
+        "en": "Q20 for everyone who rides. Holiday hours may differ.",
         "ko": "타는 사람마다 Q20. 공휴일에는 달라질 수 있어요."
       },
       "fuente": {
@@ -2304,7 +2304,7 @@
       "edad": null,
       "nota": {
         "es": "Entrada gratis según una guía de noviembre de 2025. Confirmá al 2375-9906.",
-        "en": "Free entry per a November 2025 guide. Confirm at 2375-9906.",
+        "en": "Free entry per a November 2025 guide. Call 2375-9906 to check.",
         "ko": "2025년 11월 안내 기준 무료예요. 2375-9906으로 확인하세요."
       },
       "fuente": {
@@ -2476,8 +2476,8 @@
       "edad": null,
       "nota": {
         "es": "Q15 por niño. También cierra el Miércoles Santo.",
-        "en": "Q15 per child.",
-        "ko": "아이 Q15."
+        "en": "Q15 per child. Also closed on Holy Wednesday.",
+        "ko": "아이 Q15. 성주간 수요일에도 쉬어요."
       },
       "fuente": {
         "nombre": "Museo Ixchel",
@@ -2593,8 +2593,8 @@
       ],
       "gancho": {
         "es": "Juegos para gastar energía",
-        "en": "Games to burn energy",
-        "ko": "에너지를 쏟는 놀이"
+        "en": "Burn off some energy",
+        "ko": "신나게 뛰며 에너지 쏟기"
       },
       "figura": "juegos"
     },
@@ -2641,8 +2641,8 @@
       "edad": null,
       "nota": {
         "es": "Todos los domingos según la Municipalidad en mayo de 2025. A veces lo suspenden: confirmá antes de ir.",
-        "en": "Every Sunday, per the city in May 2025. It is sometimes suspended: confirm before going.",
-        "ko": "2025년 5월 시청 안내 기준 매주 일요일이에요. 쉬는 날도 있으니 확인하세요."
+        "en": "Every Sunday, per the city in May 2025. It’s sometimes called off, so check before you go.",
+        "ko": "2025년 5월 시청 안내 기준 매주 일요일이에요. 쉬는 날도 있으니 가기 전에 확인하세요."
       },
       "fuente": {
         "nombre": "Municipalidad de Guatemala",
@@ -2873,7 +2873,7 @@
         "ko": "Q50 이상 구매 영수증이 필요해요."
       },
       "gancho": {
-        "es": "Una esfera hecha por tu peque",
+        "es": "Una esfera para el arbolito",
         "en": "An ornament made by your kid",
         "ko": "아이가 만든 트리 장식"
       },
@@ -2998,9 +2998,9 @@
       "instagram": "https://www.instagram.com/interplazavillalobos/",
       "puntual": true,
       "nota": {
-        "es": "Con factura de Q50 o más. Cupo limitado.",
+        "es": "Con factura de Q50 o más. Hay cupo limitado.",
         "en": "With a receipt of Q50 or more. Limited spots.",
-        "ko": "Q50 이상 영수증 필요. 자리가 한정돼요."
+        "ko": "Q50 이상 영수증 필요. 정원이 있어요."
       },
       "gancho": {
         "es": "Hagan un dulcero",
@@ -3043,9 +3043,9 @@
       "instagram": "https://www.instagram.com/interplazavillalobos/",
       "puntual": true,
       "nota": {
-        "es": "Con factura de Q50 o más. Cupo limitado.",
+        "es": "Con factura de Q50 o más. Hay cupo limitado.",
         "en": "With a receipt of Q50 or more. Limited spots.",
-        "ko": "Q50 이상 영수증 필요. 자리가 한정돼요."
+        "ko": "Q50 이상 영수증 필요. 정원이 있어요."
       },
       "gancho": {
         "es": "Slime con mucho brillo",
@@ -3088,8 +3088,8 @@
       "instagram": "https://www.instagram.com/interplazavillalobos/",
       "puntual": true,
       "nota": {
-        "es": "El sitio la pone el 2 de enero, pero en el texto dice 2 de febrero. Confirmá la fecha.",
-        "en": "The site lists January 2, but its text says February 2. Confirm the date.",
+        "es": "En la agenda sale el 2 de enero, pero el texto dice 2 de febrero. Confirmá la fecha.",
+        "en": "Their calendar says January 2 but the text says February 2. Check the date.",
         "ko": "사이트 목록은 1월 2일, 본문은 2월 2일이라 날짜를 꼭 확인하세요."
       },
       "gancho": {
@@ -3136,14 +3136,14 @@
       "instagram": "https://www.instagram.com/naranjomallgt/",
       "fijo": true,
       "nota": {
-        "es": "El sitio no publica el horario ni el último día. Preguntá en Instagram.",
-        "en": "The site gives no hours or last day. Ask on Instagram.",
-        "ko": "운영 시간과 마지막 날이 사이트에 없어요. 인스타로 물어보세요."
+        "es": "No publican el horario ni el último día. Preguntales por Instagram.",
+        "en": "Hours and last day aren’t listed. Ask them on Instagram.",
+        "ko": "운영 시간과 종료일이 안 나와 있어요. 인스타로 물어보세요."
       },
       "gancho": {
-        "es": "Un rato entre pelotas",
-        "en": "Play among the balls",
-        "ko": "공 사이에서 놀기"
+        "es": "Un chapuzón entre pelotas",
+        "en": "Dive into the balls",
+        "ko": "공 속으로 풍덩"
       },
       "figura": "resbaladero"
     },
@@ -3184,9 +3184,9 @@
       "instagram": "https://www.instagram.com/naranjomallgt/",
       "fijo": true,
       "nota": {
-        "es": "El sitio no publica el horario ni el último día. Preguntá en Instagram.",
-        "en": "The site gives no hours or last day. Ask on Instagram.",
-        "ko": "운영 시간과 마지막 날이 사이트에 없어요. 인스타로 물어보세요."
+        "es": "No publican el horario ni el último día. Preguntales por Instagram.",
+        "en": "Hours and last day aren’t listed. Ask them on Instagram.",
+        "ko": "운영 시간과 종료일이 안 나와 있어요. 인스타로 물어보세요."
       },
       "gancho": {
         "es": "Santa llama a tu peque",
@@ -3232,9 +3232,9 @@
       "instagram": "https://www.instagram.com/naranjomallgt/",
       "fijo": true,
       "nota": {
-        "es": "El sitio no publica el horario ni el último día. Preguntá en Instagram.",
-        "en": "The site gives no hours or last day. Ask on Instagram.",
-        "ko": "운영 시간과 마지막 날이 사이트에 없어요. 인스타로 물어보세요."
+        "es": "No publican el horario ni el último día. Preguntales por Instagram.",
+        "en": "Hours and last day aren’t listed. Ask them on Instagram.",
+        "ko": "운영 시간과 종료일이 안 나와 있어요. 인스타로 물어보세요."
       },
       "gancho": {
         "es": "Llévense un peluche hecho por ustedes",
@@ -3280,9 +3280,9 @@
       "instagram": "https://www.instagram.com/naranjomallgt/",
       "fijo": true,
       "nota": {
-        "es": "El sitio no publica el horario ni el último día. Preguntá en Instagram.",
-        "en": "The site gives no hours or last day. Ask on Instagram.",
-        "ko": "운영 시간과 마지막 날이 사이트에 없어요. 인스타로 물어보세요."
+        "es": "No publican el horario ni el último día. Preguntales por Instagram.",
+        "en": "Hours and last day aren’t listed. Ask them on Instagram.",
+        "ko": "운영 시간과 종료일이 안 나와 있어요. 인스타로 물어보세요."
       },
       "gancho": {
         "es": "Armen su propio postre",
@@ -3328,14 +3328,14 @@
       "instagram": "https://www.instagram.com/portalesgt/",
       "fijo": true,
       "nota": {
-        "es": "El sitio no publica el horario ni el último día. Preguntá en Instagram.",
-        "en": "The site gives no hours or last day. Ask on Instagram.",
-        "ko": "운영 시간과 마지막 날이 사이트에 없어요. 인스타로 물어보세요."
+        "es": "No publican el horario ni el último día. Preguntales por Instagram.",
+        "en": "Hours and last day aren’t listed. Ask them on Instagram.",
+        "ko": "운영 시간과 종료일이 안 나와 있어요. 인스타로 물어보세요."
       },
       "gancho": {
-        "es": "Un rato entre pelotas",
-        "en": "Play among the balls",
-        "ko": "공 사이에서 놀기"
+        "es": "Un chapuzón entre pelotas",
+        "en": "Dive into the balls",
+        "ko": "공 속으로 풍덩"
       },
       "figura": "trencito"
     },
@@ -3376,9 +3376,9 @@
       "instagram": "https://www.instagram.com/portalesgt/",
       "fijo": true,
       "nota": {
-        "es": "El sitio no publica el horario ni el último día. Preguntá en Instagram.",
-        "en": "The site gives no hours or last day. Ask on Instagram.",
-        "ko": "운영 시간과 마지막 날이 사이트에 없어요. 인스타로 물어보세요."
+        "es": "No publican el horario ni el último día. Preguntales por Instagram.",
+        "en": "Hours and last day aren’t listed. Ask them on Instagram.",
+        "ko": "운영 시간과 종료일이 안 나와 있어요. 인스타로 물어보세요."
       },
       "gancho": {
         "es": "Un peluche hecho por ustedes",
@@ -3524,14 +3524,14 @@
       "fijo": true,
       "instagram": "https://www.instagram.com/oaklandplace.gt/",
       "nota": {
-        "es": "El sitio no dice el último día. Confirmá antes de ir.",
-        "en": "The site does not give the last day. Confirm first.",
-        "ko": "마지막 날이 사이트에 없으니 확인하고 가세요."
+        "es": "No dicen hasta qué día estará. Confirmá antes de ir.",
+        "en": "The last day isn’t listed. Check before you go.",
+        "ko": "종료일이 안 나와 있으니 확인하고 가세요."
       },
       "gancho": {
-        "es": "Un rato entre pelotas",
-        "en": "Play among the balls",
-        "ko": "공 사이에서 놀기"
+        "es": "Un chapuzón entre pelotas",
+        "en": "Dive into the balls",
+        "ko": "공 속으로 풍덩"
       },
       "figura": "resbaladero"
     },
@@ -3575,9 +3575,9 @@
       "fijo": true,
       "instagram": "https://www.instagram.com/oaklandplace.gt/",
       "nota": {
-        "es": "El sitio no dice el último día. Confirmá antes de ir.",
-        "en": "The site does not give the last day. Confirm first.",
-        "ko": "마지막 날이 사이트에 없으니 확인하고 가세요."
+        "es": "No dicen hasta qué día estará. Confirmá antes de ir.",
+        "en": "The last day isn’t listed. Check before you go.",
+        "ko": "종료일이 안 나와 있으니 확인하고 가세요."
       },
       "gancho": {
         "es": "Decoren una casita dulce",
@@ -3626,9 +3626,9 @@
       "fijo": true,
       "instagram": "https://www.instagram.com/oaklandplace.gt/",
       "nota": {
-        "es": "El sitio no dice el último día. Confirmá antes de ir.",
-        "en": "The site does not give the last day. Confirm first.",
-        "ko": "마지막 날이 사이트에 없으니 확인하고 가세요."
+        "es": "No dicen hasta qué día estará. Confirmá antes de ir.",
+        "en": "The last day isn’t listed. Check before you go.",
+        "ko": "종료일이 안 나와 있으니 확인하고 가세요."
       },
       "gancho": {
         "es": "Preparen slime con sus manos",
@@ -3677,9 +3677,9 @@
       "fijo": true,
       "instagram": "https://www.instagram.com/oaklandplace.gt/",
       "nota": {
-        "es": "El sitio no dice el último día. Confirmá antes de ir.",
-        "en": "The site does not give the last day. Confirm first.",
-        "ko": "마지막 날이 사이트에 없으니 확인하고 가세요."
+        "es": "No dicen hasta qué día estará. Confirmá antes de ir.",
+        "en": "The last day isn’t listed. Check before you go.",
+        "ko": "종료일이 안 나와 있으니 확인하고 가세요."
       },
       "gancho": {
         "es": "Un osito hecho por ustedes",
@@ -3979,7 +3979,7 @@
       "gancho": {
         "es": "Cuentos adentro, parque afuera",
         "en": "Stories inside, a park outside",
-        "ko": "안에서는 책, 밖에서는 공원"
+        "ko": "책 읽고 바로 앞 공원에서 놀기"
       },
       "lugar": "Biblioteca Cristóbal Colón, parque Colón",
       "zona": "Zona 1",
@@ -4050,9 +4050,9 @@
       ],
       "fijo": true,
       "nota": {
-        "es": "Es municipal y gratis. También dan cursos; para inscribirse piden papeles.",
-        "en": "Run by the city and free. Courses need paperwork to enroll.",
-        "ko": "시립 도서관이고 무료예요. 강좌는 등록 서류가 필요해요."
+        "es": "Es municipal y gratis. También dan cursos, pero piden papelería para inscribirse.",
+        "en": "Free, run by the city. They also offer classes, but you’ll need paperwork to sign up.",
+        "ko": "시에서 운영하는 무료 도서관이에요. 강좌를 들으려면 서류가 필요해요."
       },
       "figura": "biblioteca"
     },
@@ -4138,9 +4138,9 @@
       ],
       "fijo": true,
       "nota": {
-        "es": "Es municipal y gratis. También dan cursos; para inscribirse piden papeles.",
-        "en": "Run by the city and free. Courses need paperwork to enroll.",
-        "ko": "시립 도서관이고 무료예요. 강좌는 등록 서류가 필요해요."
+        "es": "Es municipal y gratis. También dan cursos, pero piden papelería para inscribirse.",
+        "en": "Free, run by the city. They also offer classes, but you’ll need paperwork to sign up.",
+        "ko": "시에서 운영하는 무료 도서관이에요. 강좌를 들으려면 서류가 필요해요."
       },
       "figura": "biblioteca"
     },
@@ -4226,9 +4226,9 @@
       ],
       "fijo": true,
       "nota": {
-        "es": "Es municipal y gratis. También dan cursos; para inscribirse piden papeles.",
-        "en": "Run by the city and free. Courses need paperwork to enroll.",
-        "ko": "시립 도서관이고 무료예요. 강좌는 등록 서류가 필요해요."
+        "es": "Es municipal y gratis. También dan cursos, pero piden papelería para inscribirse.",
+        "en": "Free, run by the city. They also offer classes, but you’ll need paperwork to sign up.",
+        "ko": "시에서 운영하는 무료 도서관이에요. 강좌를 들으려면 서류가 필요해요."
       },
       "figura": "biblioteca"
     },
@@ -4419,8 +4419,8 @@
       "fijo": true,
       "figura": "subibaja",
       "nota": {
-        "es": "El Ministerio de Cultura publicó este horario de fin de año: 24 y 31 hasta el mediodía; 25 y 1, de 9 a 17.",
-        "en": "The Ministry of Culture published these year-end hours: Dec 24 and 31 until noon; Dec 25 and Jan 1, 9 to 5.",
+        "es": "Horario de fin de año del Ministerio de Cultura: 24 y 31, hasta el mediodía; 25 y 1, de 9 a 17.",
+        "en": "Holiday hours from the Ministry of Culture: Dec 24 and 31 until noon; Dec 25 and Jan 1, 9 to 5.",
         "ko": "문화체육부가 발표한 연말 시간이에요. 24일과 31일은 낮 12시까지, 25일과 1월 1일은 9시~17시."
       }
     },
@@ -4862,7 +4862,7 @@
       },
       "gancho": {
         "es": "Un rato de juegos entre circo y Navidad",
-        "en": "Playtime with a Christmas circus theme",
+        "en": "Playtime with a Christmas circus twist",
         "ko": "크리스마스 서커스 놀이터"
       },
       "lugar": "Galerías La Pradera, segundo nivel",
@@ -5062,8 +5062,8 @@
       },
       "figura": "columpio",
       "nota": {
-        "es": "El Ministerio de Cultura publicó este horario de fin de año: 24 y 31 hasta el mediodía; 25 y 1, de 9 a 17.",
-        "en": "The Ministry of Culture published these year-end hours: Dec 24 and 31 until noon; Dec 25 and Jan 1, 9 to 5.",
+        "es": "Horario de fin de año del Ministerio de Cultura: 24 y 31, hasta el mediodía; 25 y 1, de 9 a 17.",
+        "en": "Holiday hours from the Ministry of Culture: Dec 24 and 31 until noon; Dec 25 and Jan 1, 9 to 5.",
         "ko": "문화체육부가 발표한 연말 시간이에요. 24일과 31일은 낮 12시까지, 25일과 1월 1일은 9시~17시."
       }
     },
@@ -5127,8 +5127,8 @@
       "publicado": "2025-06-19",
       "nota": {
         "es": "Llevá tu DPI vigente para entrar.",
-        "en": "Bring your DPI (national ID) to get in.",
-        "ko": "들어갈 때 신분증(DPI)이 필요해요."
+        "en": "Bring your ID (DPI) to get in.",
+        "ko": "들어가려면 신분증(DPI)이 있어야 해요."
       }
     },
     {
@@ -5262,7 +5262,7 @@
       "figura": "juegos",
       "publicado": "2026-07-24",
       "nota": {
-        "es": "La hora es de una nota de 2017. La de 2026 solo dice que abre durante el día.",
+        "es": "El horario viene de una nota de 2017. La de 2026 solo dice que abre de día.",
         "en": "The hours come from a 2017 article. The 2026 one only says it opens in the daytime.",
         "ko": "시간은 2017년 기사에서 봤어요. 2026년 기사에는 낮에 연다고만 나와요."
       }
@@ -5448,9 +5448,9 @@
       },
       "figura": "casita",
       "nota": {
-        "es": "El sitio no publica el precio ni el horario de los feriados. Preguntá en Instagram.",
-        "en": "The site gives no price or holiday hours. Ask on Instagram.",
-        "ko": "가격과 휴일 시간은 사이트에 없어요. 인스타로 물어보세요."
+        "es": "No publican el precio ni el horario de los asuetos. Preguntales por Instagram.",
+        "en": "Price and holiday hours aren’t listed. Ask them on Instagram.",
+        "ko": "가격과 휴일 시간이 안 나와 있어요. 인스타로 물어보세요."
       },
       "instagram": "https://www.instagram.com/kidzplayhouse.gt/"
     },
@@ -5466,8 +5466,8 @@
       },
       "gancho": {
         "es": "Un área solo para los más chiquitos",
-        "en": "An area just for the smallest",
-        "ko": "가장 어린 아이들만의 공간"
+        "en": "An area just for the little ones",
+        "ko": "꼬마들만 노는 공간"
       },
       "lugar": "Loops, km 17.5 carretera a San José Pinula",
       "zona": "Carretera a El Salvador",
@@ -5867,8 +5867,8 @@
       "publicado": "2025-06-19",
       "nota": {
         "es": "Llevá tu DPI vigente para entrar.",
-        "en": "Bring your DPI (national ID) to get in.",
-        "ko": "들어갈 때 신분증(DPI)이 필요해요."
+        "en": "Bring your ID (DPI) to get in.",
+        "ko": "들어가려면 신분증(DPI)이 있어야 해요."
       }
     },
     {

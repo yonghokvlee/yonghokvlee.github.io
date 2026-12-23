@@ -20,7 +20,7 @@ export function Reto({ fondo, hoy, edad, hechos, tejido, alHacer, alElegir, i, t
     <T style={{ lineHeight: 25, color: C.blanco, marginBottom: 14 }}>{r.como[i]}</T>
     {!ya ? <View style={{ flexDirection: 'row' }}><Boton testID="hacer-reto" fuerte claro texto={t.hecho} onPress={alHacer} /></View>
       : <View testID="reto-hecho">{!bordada ? <Elegir opciones={opcionesDe(hoy, tejido)} alElegir={alElegir} t={t} /> : <T style={{ fontFamily: F.medio, color: C.blanco }}>{t.hechoYa}</T>}</View>}
-    {n ? <T testID="racha" style={{ fontSize: 14, lineHeight: 20, color: C.blanco, marginTop: 10 }}>{t.racha}: {n} {n === 1 ? t.dia1 : t.dias}</T> : null}
+    {n ? <T testID="racha" style={{ fontSize: 14, lineHeight: 20, color: C.blanco, marginTop: 10 }}>{t.racha(n)}</T> : null}
   </View>;
 }
 /** Una pregunta por día para contestar juntos; al responder aparece algo para hacer. */

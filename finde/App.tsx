@@ -79,7 +79,7 @@ function Inicio() {
   const [primero, ...resto] = tres;
   const verMas = abierto === `mas ${fecha}`, verSemana = abierto === `semana ${fecha}` && fecha === base;
   const [ad1, ad2] = anunciosDe(agenda, hoy, 2);
-  const cuando = fecha === hoy ? '' : ` ${i === 'es' ? nombreDia(fecha, i).toLowerCase() : nombreDia(fecha, i)}`;
+  const cuando = fecha === hoy ? '' : nombreDia(fecha, i);
   return <View style={{ flex: 1, backgroundColor: C.blanco }} testID="listo">
     <StatusBar style="light" />
     <View testID="cabeza" style={[s.cabeza, { paddingTop: m.top, backgroundColor: fondo }]}><View style={[s.ancho, s.fila, { flexWrap: 'wrap' }]}>
@@ -114,13 +114,13 @@ function Inicio() {
         </View> : null}
         <Inicio3 prefs={prefs} cambiar={cambiar} t={t} />
         {pagados ? <T testID="pagados" style={{ marginBottom: 4, color: C.blanco }}>{t.sinGratisHay}</T> : null}
-        {!tres.length ? null : <T role="heading" testID="titulo-dia" style={s.sobre}>{tres.length === 3 && fecha === sumar(hoy, 1) && prefs.edad !== null ? `${t.manana1}: ${prefs.edad ? t.para(textoEdad(prefs.edad, t)) : t.paraBebe}` : tres.length === 3 ? (cuando ? t.tresDia + cuando : prefs.edad === null ? t.tres : prefs.edad ? t.para(textoEdad(prefs.edad, t)) : t.paraBebe) : cuando ? t.pocosDia + cuando : tres.length && prefs.edad !== null ? t.hayPara(tres.length, prefs.edad ? textoEdad(prefs.edad, t) : null) : t.pocos}</T>}
+        {!tres.length ? null : <T role="heading" testID="titulo-dia" style={s.sobre}>{tres.length === 3 && fecha === sumar(hoy, 1) && prefs.edad !== null ? `${t.manana1}: ${prefs.edad ? t.para(textoEdad(prefs.edad, t)) : t.paraBebe}` : tres.length === 3 ? (cuando ? t.tresDia(cuando) : prefs.edad === null ? t.tres : prefs.edad ? t.para(textoEdad(prefs.edad, t)) : t.paraBebe) : cuando ? t.pocosDia(cuando) : tres.length && prefs.edad !== null ? t.hayPara(tres.length, prefs.edad ? textoEdad(prefs.edad, t) : null) : t.pocos}</T>}
         {primero ? tarjeta(primero, fecha, 1) : null}
         {!tres.length ? <T style={{ fontSize: 16, lineHeight: 25, paddingVertical: 12, color: C.blanco }} testID="vacio">{cuando ? t.nada : t.nadaHoy}</T> : null}
         </View>
         {resto.map((x, n) => tarjeta(x, fecha, n + 2))}
         {tres.length < 2 && fecha === hoy ? juego : null}
-        {otro ? <View style={{ flexDirection: 'row', marginTop: 12 }}><Boton testID="otro-dia" fuerte texto={`${t.mejor}: ${nombreDia(otro, i)}, ${fechaCorta(otro, i)}`} onPress={() => setElegida(otro)} /></View> : null}
+        {otro ? <View style={{ flexDirection: 'row', marginTop: 12 }}><Boton testID="otro-dia" fuerte texto={t.mejor(nombreDia(otro, i), fechaCorta(otro, i))} onPress={() => setElegida(otro)} /></View> : null}
         {tres.length < 3 && prefs.gratis && !pagados ? <Boton testID="sin-gratis" texto={t.sinGratis} onPress={() => cambiar({ gratis: false })} /> : null}
         {tres.length > 1 ? <Pressable testID="que-elija" accessibilityRole="button" onPress={() => setSorteo(true)} style={({ pressed }) => [s.elija, pressed && { backgroundColor: C.linea }]}>
           {tres.map((x) => <Barrilete key={x.evento.id} semilla={x.evento.id} cual={dibujoDe(x.evento)} lado={38} />)}<T style={{ fontFamily: F.medio, flex: 1, marginLeft: 6 }}>{t.queElija}</T></Pressable> : null}

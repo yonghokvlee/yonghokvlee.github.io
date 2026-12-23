@@ -24,7 +24,7 @@ export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, f
   const vieja = sinRevisar(e, hoy), razon = ORDEN.find((r) => plan.razones.includes(r)), unico = (['soloHoy', 'ultimo'] as const).find((r) => plan.razones.includes(r));
   // El nombre del lugar no se repite si ya está en el título.
   const lugar = e.lugar.split(',')[0], repite = !abierta && e.titulo[i].includes(lugar.replace(/^Parque /, '')), cerca = razon === 'tuZona' || razon === 'cerca';
-  const donde = [vieja ? t.confirma : e.publicado ? `${t.viejaFuente} ${e.publicado.slice(0, 4)}` : null, razon ? t.r[razon] : null, abierta || repite || (!unico && !cerca) ? (plan.lejos && !abierta && !cerca ? `≈${plan.lejos} km` : e.zona) : null, abierta ? e.lugar : repite ? null : lugar].filter(Boolean).join(' · ');
+  const donde = [vieja ? t.confirma : e.publicado ? t.viejaFuente(e.publicado.slice(0, 4)) : null, razon ? t.r[razon] : null, abierta || repite || (!unico && !cerca) ? (plan.lejos && !abierta && !cerca ? `≈${plan.lejos} km` : e.zona) : null, abierta ? e.lugar : repite ? null : lugar].filter(Boolean).join(' · ');
   const mensaje = `${e.titulo[i]}\n${nombreDia(fecha, i)}, ${fechaCorta(fecha, i)}, ${hora}\n${e.lugar}, ${e.zona}\n${precio}\n${e.fuente.url}\n${t.visto}`;
   const datos = [e.edad ? `${e.edad[0]}–${e.edad[1]} ${t.anios}` : t.edadNo, `${t.fuente}: ${e.fuente.nombre}`, `${t.revisado} ${fechaCorta(e.verificado, i)}`];
   const reloj = <View style={s.hora}>
