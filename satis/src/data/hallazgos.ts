@@ -1,7 +1,7 @@
 import type { Materia } from './tipos.ts';
 /** Lo que aparece en el camino: una curiosidad de la materia o del volcán. `v`: qué parte de la subida hace falta. `d`: dibujo en iconos.ts. En los tres idiomas porque es premio, no pregunta. */
 export type Hallazgo = { id: string; d: string; t: [string, string, string]; x: [string, string, string] };
-export const ALTOS = [0.01, 0.04, 0.08, 0.13, 0.19, 0.27, 0.37, 0.5];
+export const ALTOS = [0.01, 0.04, 0.08, 0.13, 0.18, 0.23, 0.28, 0.33, 0.38, 0.43, 0.48, 0.54, 0.6, 0.67, 0.75, 0.84];
 const L = (...l: [string, [string, string, string], [string, string, string]][]) => (m: Materia): Hallazgo[] => l.map(([d, t, x], i) => ({ id: `${m}${i}`, d, t, x }));
 export const HALLAZGOS: Record<Materia, Hallazgo[]> = {
   len: L(
@@ -13,6 +13,14 @@ export const HALLAZGOS: Record<Materia, Hallazgo[]> = {
     ['people', ['Mucha gente', 'A crowd', '사람들'], ['En 2012, unas 12,000 personas hicieron una cadena hasta la cumbre contra la violencia en el hogar.', 'In 2012, about 12,000 people formed a chain to the summit against domestic violence.', '2012년에 약 12,000명이 가정폭력에 반대하며 정상까지 사람 띠를 이었어요.']],
     ['wind', ['Mucho viento', 'Strong wind', '센 바람'], ['«Huracán» es palabra del taíno, una lengua del Caribe.', '“Hurricane” is a word from Taíno, a language of the Caribbean.', '"허리케인"은 카리브해의 타이노 말이에요.']],
     ['echo', ['El eco', 'An echo', '메아리'], ['«Anita lava la tina» se lee igual al revés. Probalo.', '“Anita lava la tina” reads the same backwards. Try it.', '"Anita lava la tina"는 거꾸로 읽어도 똑같아요. 한번 해 보세요.']],
+    ['sun', ['El sol', 'The sun', '해'], ['En español, los días guardan astros: lunes es Luna, martes es Marte y miércoles es Mercurio.', 'Spanish weekdays hide the sky: lunes is the Moon, martes is Mars, miércoles is Mercury.', '스페인어 요일에는 천체가 숨어 있어요. lunes는 달, martes는 화성, miércoles는 수성이에요.']],
+    ['echo', ['Un gallo', 'A rooster', '수탉'], ['«Quiquiriquí», «guau» y «zigzag» imitan lo que nombran. En inglés, el gallo dice «cock-a-doodle-doo».', '“Quiquiriquí” and “guau” imitate what they name. In English the rooster says “cock-a-doodle-doo”.', '"키키리키"는 닭 울음을 흉내 낸 말이에요. 한국 닭은 "꼬끼오" 하고 울죠.']],
+    ['sign', ['Otro letrero', 'Another sign', '또 다른 팻말'], ['«Murciélago» tiene las cinco vocales, una sola vez cada una.', 'The word “murciélago” (bat) uses all five vowels, once each.', '박쥐를 뜻하는 "murciélago"에는 모음 다섯 개가 한 번씩 들어 있어요.']],
+    ['tent', ['Una carpa', 'A tent', '텐트'], ['La ñ nació para ahorrar espacio: los copistas escribían una n chiquita encima de otra.', 'The letter ñ was born to save space: scribes wrote a tiny n on top of another.', 'ñ는 자리를 아끼려고 생겼어요. 필사하던 사람들이 n 위에 작은 n을 얹어 썼거든요.']],
+    ['map', ['Un mapa', 'A map', '지도'], ['En Guatemala se hablan 22 idiomas mayas, además del xinka, el garífuna y el español.', 'Guatemala speaks 22 Mayan languages, plus Xinka, Garifuna and Spanish.', '과테말라에는 마야어 22개와 싱카어, 가리푸나어, 스페인어가 있어요.']],
+    ['moon', ['La luna', 'The moon', '달'], ['«Dábale arroz a la zorra el abad» también se lee igual al revés.', '“Dábale arroz a la zorra el abad” also reads the same backwards.', '"Dábale arroz a la zorra el abad"도 거꾸로 읽으면 똑같아요.']],
+    ['people', ['Otros caminantes', 'Other hikers', '다른 등산객'], ['Miguel Ángel Asturias ganó el Nobel de Literatura en 1967. Estudió en la USAC.', 'Miguel Ángel Asturias won the Nobel Prize in Literature in 1967. He studied at USAC.', '미겔 앙헬 아스투리아스는 1967년 노벨문학상을 받았어요. USAC에서 공부했죠.']],
+    ['mountains', ['El mar a lo lejos', 'The sea far away', '멀리 보이는 바다'], ['«Ojalá» viene del árabe y quería decir «si Dios quiere».', '“Ojalá” comes from Arabic and meant “God willing”.', '"오할라"는 아랍어에서 온 말로 "신이 원하신다면"이라는 뜻이었어요.']],
   )('len'),
   mat: L(
     ['tree', ['Una piña de pino', 'A pine cone', '솔방울'], ['Contá sus espirales: casi siempre salen números de Fibonacci, como 8 y 13.', 'Count its spirals: you almost always get Fibonacci numbers, like 8 and 13.', '나선을 세어 보세요. 거의 언제나 8과 13 같은 피보나치 수가 나와요.']],
@@ -23,6 +31,14 @@ export const HALLAZGOS: Record<Materia, Hallazgo[]> = {
     ['shell', ['Una concha', 'A shell', '조개껍데기'], ['Los mayas ya escribían el cero siglos antes de que se usara en Europa.', 'The Maya were writing zero centuries before Europe used it.', '마야 사람들은 유럽보다 수백 년 먼저 0을 썼어요.']],
     ['mountains', ['Dos cumbres', 'Two peaks', '두 봉우리'], ['Yepocapa mide 3,880 m y Pico Mayor, 3,976. Te faltan 96 metros entre una y otra.', 'Yepocapa is 3,880 m high and Pico Mayor, 3,976. There are 96 meters between them.', '예포카파는 3,880m, 피코 마요르는 3,976m예요. 둘의 차이는 96m.']],
     ['campfire', ['Fuego de vecino', 'Fuego next door', '이웃 화산'], ['Acatenango y Fuego están unidos. Al conjunto le dicen La Horqueta.', 'Acatenango and Fuego are joined. Together they are called La Horqueta.', '아카테낭고와 푸에고는 붙어 있어요. 둘을 함께 라 오르케타라고 불러요.']],
+    ['sun', ['Un girasol', 'A sunflower', '해바라기'], ['Las espirales de su centro también suelen seguir a Fibonacci: 34 para un lado y 55 para el otro.', 'The spirals in its center usually follow Fibonacci too: 34 one way and 55 the other.', '가운데 나선도 대개 피보나치 수를 따라요. 한쪽으로 34개, 반대쪽으로 55개.']],
+    ['coffee', ['Una taza', 'A mug', '컵'], ['111,111,111 por sí mismo da 12,345,678,987,654,321.', '111,111,111 times itself is 12,345,678,987,654,321.', '111,111,111을 두 번 곱하면 12,345,678,987,654,321이에요.']],
+    ['snow', ['Escarcha', 'Frost', '서리'], ['Los cristales de nieve suelen tener seis lados o seis puntas.', 'Snow crystals usually have six sides or six points.', '눈 결정은 대개 여섯 면이나 여섯 가지를 가져요.']],
+    ['sign', ['Un letrero', 'A sign', '팻말'], ['Todo múltiplo de 9 tiene cifras que suman un múltiplo de 9. Probá con 738.', 'The digits of any multiple of 9 add up to a multiple of 9. Try 738.', '9의 배수는 각 자리 수를 더해도 9의 배수예요. 738로 해 보세요.']],
+    ['bird', ['Un zopilote', 'A vulture', '검은 독수리'], ['1 + 3 + 5 + 7 = 16. Sumar impares seguidos desde el 1 siempre da un cuadrado perfecto.', '1 + 3 + 5 + 7 = 16. Adding odd numbers in order from 1 always gives a perfect square.', '1 + 3 + 5 + 7 = 16. 1부터 홀수를 차례로 더하면 언제나 제곱수가 돼요.']],
+    ['moon', ['La luna', 'The moon', '달'], ['El calendario maya de 260 días sale de 13 × 20.', 'The 260-day Maya calendar comes from 13 × 20.', '마야의 260일 달력은 13 × 20에서 나와요.']],
+    ['people', ['Un grupo', 'A group', '한 무리'], ['Si 10 personas se saludan de mano una vez cada una, son 45 saludos.', 'If 10 people each shake hands once with everyone, that is 45 handshakes.', '10명이 서로 한 번씩 악수하면 모두 45번이에요.']],
+    ['feather', ['Una pluma', 'A feather', '깃털'], ['Los decimales de π no terminan ni se repiten. Con 40 ya alcanza para medir el universo visible.', 'The decimals of π never end or repeat. 40 of them are enough to measure the visible universe.', 'π의 소수는 끝나지도 되풀이되지도 않아요. 40자리면 보이는 우주를 재기에 충분해요.']],
   )('mat'),
   fis: L(
     ['ear', ['Un retumbo', 'A rumble', '우르릉'], ['Contá los segundos entre ver la explosión y oírla. Cada 3 segundos son 1 km.', 'Count the seconds between seeing the blast and hearing it. Every 3 seconds is 1 km.', '폭발이 보이고 소리가 들릴 때까지 세어 보세요. 3초마다 1km예요.']],
@@ -33,6 +49,14 @@ export const HALLAZGOS: Record<Materia, Hallazgo[]> = {
     ['pot', ['Una olla de frijoles', 'A pot of beans', '콩 냄비'], ['Arriba de 3,000 metros el agua hierve cerca de los 90 °C. Los frijoles tardan más.', 'Above 3,000 meters water boils near 90 °C. Beans take longer.', '3,000m 위에서는 물이 90도쯤에서 끓어요. 그래서 콩이 늦게 익어요.']],
     ['lightning', ['Un rayo en la ceniza', 'Lightning in the ash', '화산재 속 번개'], ['Los granos de ceniza se cargan al rozarse, y la nube del volcán puede soltar rayos.', 'Ash grains charge up as they rub together, and a volcano’s cloud can make lightning.', '화산재 알갱이가 서로 스치며 전기를 띠어서, 화산 구름에서도 번개가 쳐요.']],
     ['sun', ['El amanecer', 'Sunrise', '해돋이'], ['La luz que te da en la cara salió del Sol hace unos 8 minutos.', 'The light on your face left the Sun about 8 minutes ago.', '지금 얼굴에 닿는 햇빛은 약 8분 전에 해를 떠났어요.']],
+    ['moon', ['La luna', 'The moon', '달'], ['En la Luna pesarías la sexta parte, pero tu masa sería la misma.', 'On the Moon you would weigh one sixth, but your mass would be the same.', '달에서는 몸무게가 6분의 1이 되지만 질량은 그대로예요.']],
+    ['wind', ['Viento frío', 'Cold wind', '찬 바람'], ['La chumpa no da calor: solo evita que se escape el tuyo.', 'A jacket gives no heat: it only keeps yours from escaping.', '겉옷은 열을 내지 않아요. 내 몸의 열이 빠져나가지 않게 막을 뿐이에요.']],
+    ['mountains', ['El horizonte', 'The horizon', '지평선'], ['Desde 3,700 metros, el horizonte queda a más de 200 km.', 'From 3,700 meters, the horizon is more than 200 km away.', '3,700m에서 보면 지평선은 200km 넘게 떨어져 있어요.']],
+    ['campfire', ['Una fogata', 'A campfire', '모닥불'], ['El humo sube porque el aire caliente es menos denso que el frío.', 'Smoke rises because hot air is less dense than cold air.', '연기가 올라가는 건 더운 공기가 찬 공기보다 가볍기 때문이에요.']],
+    ['sun', ['Un arcoíris', 'A rainbow', '무지개'], ['Para ver un arcoíris, el Sol siempre tiene que estar a tu espalda.', 'To see a rainbow, the Sun always has to be behind you.', '무지개를 보려면 해가 늘 등 뒤에 있어야 해요.']],
+    ['map', ['Una brújula', 'A compass', '나침반'], ['La Tierra es un imán gigante. Por eso la aguja se acomoda sola.', 'The Earth is a giant magnet. That is why the needle finds its way.', '지구는 거대한 자석이에요. 그래서 바늘이 저절로 방향을 잡아요.']],
+    ['bird', ['Un cable de luz', 'A power line', '전깃줄'], ['Un pájaro se para en un cable sin peligro porque toca uno solo: la corriente no tiene por dónde cruzarlo.', 'A bird can sit on a power line because it touches only one: the current has no path through it.', '새가 전선에 앉아도 되는 건 한 줄에만 닿아서예요. 전류가 몸을 지나갈 길이 없어요.']],
+    ['fire', ['Una noche de estrellas', 'A starry night', '별밤'], ['Algunas estrellas que ves están tan lejos que su luz salió antes de que nacieras.', 'Some stars you see are so far away that their light left before you were born.', '어떤 별은 너무 멀어서, 지금 보이는 빛이 내가 태어나기 전에 출발했어요.']],
   )('fis'),
   qui: L(
     ['pizza', ['Una pizza', 'A pizza', '피자'], ['Aquí hornean pizza con el calor de la lava. De verdad.', 'They bake pizza here with the heat of the lava. Really.', '여기서는 용암의 열로 피자를 구워요. 진짜로요.']],
@@ -43,6 +67,14 @@ export const HALLAZGOS: Record<Materia, Hallazgo[]> = {
     ['water', ['Una piedra que flota', 'A stone that floats', '물에 뜨는 돌'], ['La piedra pómez está llena de burbujas de gas. Por eso pesa tan poco para su tamaño.', 'Pumice is full of gas bubbles. That is why it is so light for its size.', '부석은 기체 방울로 가득해서 크기에 비해 아주 가벼워요.']],
     ['fire', ['Lava', 'Lava', '용암'], ['Llega a unos 1,000 °C: derrite el aluminio, pero no el hierro.', 'It reaches about 1,000 °C: enough to melt aluminum, but not iron.', '약 1,000도예요. 알루미늄은 녹지만 철은 녹지 않아요.']],
     ['city', ['Las luces de la capital', 'City lights', '수도의 불빛'], ['Cuando hay lava, el brillo de este volcán se ve desde la capital.', 'When there is lava, you can see this volcano glow from the capital.', '용암이 나올 때는 수도에서도 이 화산의 빛이 보여요.']],
+    ['snow', ['Hielo', 'Ice', '얼음'], ['El agua se expande al congelarse. Por eso el hielo flota y una botella llena se raja.', 'Water expands as it freezes. That is why ice floats and a full bottle cracks.', '물은 얼면서 커져요. 그래서 얼음은 뜨고, 가득 찬 병은 깨져요.']],
+    ['coffee', ['Café', 'Coffee', '커피'], ['El azúcar se disuelve más rápido en café caliente porque las partículas se mueven más.', 'Sugar dissolves faster in hot coffee because the particles move more.', '뜨거운 커피에서 설탕이 빨리 녹는 건 입자가 더 많이 움직여서예요.']],
+    ['plant', ['Un limonar', 'A lime grove', '라임밭'], ['El limón corta el olor a pescado: su ácido reacciona con lo que lo causa.', 'Lime cuts a fishy smell: its acid reacts with what causes it.', '라임이 비린내를 잡는 건 산이 그 원인 물질과 반응해서예요.']],
+    ['feather', ['Un lápiz', 'A pencil', '연필'], ['El grafito del lápiz y el diamante son lo mismo: puro carbono, acomodado distinto.', 'Pencil graphite and diamond are the same thing: pure carbon, arranged differently.', '연필심의 흑연과 다이아몬드는 둘 다 탄소예요. 늘어선 모양만 달라요.']],
+    ['sign', ['Un letrero', 'A sign', '팻말'], ['El símbolo del oro es Au, por «aurum». El de la plata es Ag, por «argentum».', 'Gold is Au, from “aurum”. Silver is Ag, from “argentum”.', '금의 기호 Au는 "아우룸", 은의 기호 Ag는 "아르겐툼"에서 왔어요.']],
+    ['pot', ['Una olla con cal', 'A pot with lime', '석회 냄비'], ['El maíz se cuece con cal. Esa base suelta la cáscara y libera una vitamina, la niacina.', 'Corn is cooked with lime. That base loosens the skin and frees a vitamin, niacin.', '옥수수는 석회와 함께 삶아요. 이 염기가 껍질을 벗기고 비타민인 니아신을 풀어 줘요.']],
+    ['sun', ['El Sol', 'The Sun', '해'], ['El helio se descubrió en la luz del Sol antes que en la Tierra. Por eso se llama así: «helios» es Sol.', 'Helium was found in sunlight before it was found on Earth. “Helios” means Sun.', '헬륨은 지구보다 햇빛에서 먼저 발견됐어요. "헬리오스"는 해라는 뜻이에요.']],
+    ['shell', ['Una concha', 'A shell', '조개껍데기'], ['Las conchas, la cáscara de huevo y el mármol son casi lo mismo: carbonato de calcio.', 'Seashells, eggshells and marble are almost the same thing: calcium carbonate.', '조개껍데기, 달걀 껍데기, 대리석은 거의 같은 물질이에요. 탄산칼슘이죠.']],
   )('qui'),
   bio: L(
     ['ant', ['Zompopos', 'Leafcutter ants', '잎꾼개미'], ['Cortan hojas para cultivar un hongo. Son agricultores.', 'They cut leaves to grow a fungus. They are farmers.', '잎을 잘라다 버섯을 길러요. 농사를 짓는 개미예요.']],
@@ -53,5 +85,13 @@ export const HALLAZGOS: Record<Materia, Hallazgo[]> = {
     ['tree', ['El pavo de cacho', 'The horned guan', '뿔관'], ['Vive en este bosque nuboso y lleva un cuerno rojo en la cabeza.', 'It lives in this cloud forest and has a red horn on its head.', '이 구름 숲에 사는 새예요. 머리에 빨간 뿔이 있어요.']],
     ['moon', ['Murciélagos', 'Bats', '박쥐'], ['Uno pequeño puede comerse cientos de insectos en una hora.', 'A small one can eat hundreds of insects in an hour.', '작은 박쥐 한 마리가 한 시간에 벌레를 수백 마리 먹기도 해요.']],
     ['water', ['El lago', 'The lake', '호수'], ['El lago de Atitlán llena el hueco que dejó una erupción gigante, hace más de 70,000 años.', 'Lake Atitlán fills the hollow left by a giant eruption more than 70,000 years ago.', '아티틀란 호수는 7만 년도 더 전에 거대한 분화가 남긴 자리에 물이 고인 거예요.']],
+    ['hexagon', ['Un panal', 'A honeycomb', '벌집'], ['Una abeja le cuenta a las demás dónde hay flores con un baile.', 'A bee tells the others where the flowers are with a dance.', '벌은 꽃이 어디 있는지 춤으로 알려 줘요.']],
+    ['tree', ['Un árbol caído', 'A fallen tree', '쓰러진 나무'], ['Cada año deja un anillo en el tronco. En los de pino se pueden contar.', 'Each year leaves a ring in the trunk. On a pine you can count them.', '해마다 나무줄기에 나이테가 하나씩 생겨요. 소나무라면 세어 볼 수 있어요.']],
+    ['ear', ['Un grillo', 'A cricket', '귀뚜라미'], ['Los grillos oyen con las patas de adelante.', 'Crickets hear with their front legs.', '귀뚜라미는 앞다리로 소리를 들어요.']],
+    ['sun', ['Una mariposa', 'A butterfly', '나비'], ['Las mariposas saborean con las patas.', 'Butterflies taste with their feet.', '나비는 발로 맛을 봐요.']],
+    ['egg', ['Un nido', 'A nest', '둥지'], ['La yema de un huevo sin fecundar es una sola célula, gigante.', 'The yolk of an unfertilized egg is a single, giant cell.', '수정되지 않은 달걀의 노른자는 아주 커다란 세포 하나예요.']],
+    ['people', ['Tu sombra', 'Your shadow', '내 그림자'], ['En tu cuerpo hay más o menos tantas bacterias como células tuyas.', 'Your body holds roughly as many bacteria as cells of your own.', '우리 몸에는 세포 수와 비슷한 수의 세균이 살아요.']],
+    ['plant', ['Musgo', 'Moss', '이끼'], ['No tiene raíces verdaderas: toma el agua por todo el cuerpo.', 'It has no true roots: it takes in water through its whole body.', '진짜 뿌리가 없어요. 온몸으로 물을 빨아들여요.']],
+    ['mountains', ['La cumbre a la vista', 'The summit in sight', '보이는 정상'], ['Aquí arriba hay menos oxígeno. En unos días, tu cuerpo fabrica más glóbulos rojos.', 'There is less oxygen up here. In a few days your body makes more red blood cells.', '높은 곳에는 산소가 적어요. 며칠 지나면 몸이 적혈구를 더 만들어요.']],
   )('bio'),
 };
