@@ -77,8 +77,8 @@ const V = {
   },
   // Hoy: una sola cosa a la vez. Todo lo demás vive en "Más".
   hoy() {
-    const p = plan(), a = E.BY[p.main], x = txt(a), l = S.log.filter(e => e.r != null), done = l.some(e => e.d === today()), last = l[l.length - 1];
-    let h = `<div class="top"><b>${S.child.name ? esc(S.child.name) : "Pasito"}</b></div>`;
+    const p = plan(), a = E.BY[p.main], x = txt(a), l = S.log.filter(e => e.r != null), done = l.some(e => e.d === today()), last = l[l.length - 1], sk = E.streak(S.log, today());
+    let h = `<div class="top"><b>${S.child.name ? esc(S.child.name) : "Pasito"}</b>${sk > 1 ? `<span>🧵 <b>${t("streak", { n: sk })}</b></span>` : ""}</div>`;
     if (S.child.flags.lost) h += `<div class="warn" style="margin-bottom:12px"><h2>${t("lost_h")}</h2><p>${t("lost_t")}</p></div>`;
     const vp = S.birth ? vacPlan(S.birth, S.vac || [], today()).find(v => v.st === "next") : null;
     if (vp && vp.d - today() <= 14) h += `<div style="margin-bottom:12px">${b("vac", `<span class="e">💉</span><span class="g"><b>${t("vac_near", { d: dayLong(vp.d) })}</b></span>`, "row", 'style="background:#DDE1F3"')}</div>`;
@@ -153,7 +153,7 @@ const V = {
     return `${head("", "tab:mas")}<div class="warn"><h2>${t("red_h")}</h2><ul class="l">${KEYS.red[li()].map(x => `<li>${x}</li>`).join("")}</ul></div>
       <section class="sec"><h2>${t("doc_h")}</h2><p>${t("doc_t")}</p></section>
       <section class="sec"><h2>${t("free_h")}</h2><p class="mid" style="margin-bottom:10px">${t("free_t")}</p>${CENTERS.map(c => `<div class="row"><span class="g"><b>${c[0]}</b><span class="sm">${c[1]}, ${c[2]} ${t("yrs")}</span></span><a class="tel" href="tel:+502${c[3]}">${c[3].slice(0, 4)}-${c[3].slice(4)}</a></div>`).join("")}<div class="row"><span class="g"><b>Retalhuleu, Chiquimula, Alta Verapaz, Petén</b><span class="sm">${t("sosep")}</span></span></div></section>
-      <section class="sec"><h2>${t("ev_h")}</h2><ul class="l">${KEYS.ev[li()].map(x => `<li>${x}</li>`).join("")}</ul></section><section class="sec"><h2>${t("priv_h")}</h2><p>${t("priv_t")}</p></section>`;
+      <section class="sec"><h2>${t("ev_h")}</h2><ul class="l">${KEYS.ev[li()].map(x => `<li>${x}</li>`).join("")}</ul></section><section class="sec"><h2>${t("priv_h")}</h2><p>${t(plug("AdMob") ? "priv_ad" : "priv_t")}</p></section>`;
   },
 };
 

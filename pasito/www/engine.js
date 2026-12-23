@@ -166,6 +166,13 @@ export function stats(log, today) {
     weekDays: new Set(week.map(e => e.d)).size, weekMin: week.reduce((n, e) => n + (e.min || 0), 0),
   };
 }
+// Racha: cuenta días con actividad. Un día perdido no la rompe; dos seguidos sí.
+export function streak(log, today) {
+  const days = [...new Set(log.filter(e => e.r != null).map(e => e.d))].sort((a, b) => b - a);
+  let n = 0, prev = today;
+  for (const d of days) { if (prev - d > 2) break; n++; prev = d; }
+  return n;
+}
 // Compara la primera semana con la última: señales vistas por actividad.
 export function change(log, today) {
   const done = log.filter(e => e.r != null && !e.micro); if (!done.length) return null;

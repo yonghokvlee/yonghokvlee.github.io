@@ -1,4 +1,6 @@
 // Anuncios: solo para el adulto, al terminar el día, uno como máximo. Sin internet la app sigue igual.
+// La primera versión se publica SIN anuncios: el complemento no se instala y plug("AdMob") es null.
+// Para encenderlos cuando haya más usuarios: ANUNCIOS=1 android-extra/preparar.sh (ver docs/광고.md).
 // Las reglas viven en puedeAnuncio() para poder probarlas sin teléfono.
 
 // Identificadores de PRUEBA de Google. Para publicar: poner los reales aquí y en android-extra/preparar.sh, y PRUEBA = false.
