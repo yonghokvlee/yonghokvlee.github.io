@@ -631,7 +631,7 @@
           ]
         }
       ],
-      "precio": null,
+      "precio": 60,
       "edad": null,
       "fuente": {
         "nombre": "Zoológico La Aurora",
@@ -642,9 +642,9 @@
       "peques": true,
       "techo": false,
       "nota": {
-        "es": "En 2025 los niños pagaban Q25 de martes a jueves y Q30 de viernes a domingo. Confirmá el precio actual.",
-        "en": "In 2025 children paid Q25 Tuesday to Thursday and Q30 Friday to Sunday. Confirm the current price.",
-        "ko": "2025년 어린이 요금은 화~목 Q25, 금~일 Q30이었어요. 지금 가격은 확인하세요."
+        "es": "Q60 adultos y Q30 niños (diciembre 2026). La Granjita está renovada: de 11 a 13 se cepillan cabras por Q5 más.",
+        "en": "Q60 adults and Q30 children (December 2026). The petting farm is renovated: goat brushing 11 to 1 for Q5 more.",
+        "ko": "어른 Q60, 아이 Q30이에요(2026년 12월). 꼬마 농장이 새로 단장했고, 11시~13시에 Q5를 더 내면 염소를 빗질할 수 있어요."
       },
       "instagram": "https://www.instagram.com/zoolaaurora/",
       "fijo": true,
@@ -1077,19 +1077,42 @@
             "2027-12-25",
             "2027-12-31"
           ]
+        },
+        {
+          "desde": "2026-12-24",
+          "hasta": "2026-12-24",
+          "de": "05:00",
+          "a": "12:00"
+        },
+        {
+          "desde": "2026-12-25",
+          "hasta": "2026-12-25",
+          "de": "09:00",
+          "a": "17:00"
+        },
+        {
+          "desde": "2026-12-31",
+          "hasta": "2026-12-31",
+          "de": "05:00",
+          "a": "12:00"
+        },
+        {
+          "desde": "2027-01-01",
+          "hasta": "2027-01-01",
+          "de": "09:00",
+          "a": "17:00"
         }
       ],
       "precio": 0,
       "edad": null,
       "fuente": {
-        "nombre": "Prensa Libre",
-        "url": "https://www.prensalibre.com/vida/salud-y-familia/vacaciones-de-medio-ano-en-guatemala-2025-destinos-turisticos-y-actividades-para-disfrutar-sin-salir-de-la-capital/",
-        "tipo": "prensa"
+        "nombre": "Ministerio de Cultura y Deportes",
+        "url": "https://noticias.mcd.gob.gt/2026/12/22/centros-y-parques-deportivos-tendran-horarios-especiales-durante-las-fiestas-de-fin-de-ano/",
+        "tipo": "oficial"
       },
       "verificado": "2026-12-23",
-      "peques": false,
+      "peques": true,
       "techo": false,
-      "publicado": "2025-05-26",
       "fijo": true,
       "ideal": [
         3,
@@ -1100,7 +1123,12 @@
         "en": "Room to run and ride",
         "ko": "뛰고 자전거 타는 넓은 공간"
       },
-      "figura": "bicicleta"
+      "figura": "bicicleta",
+      "nota": {
+        "es": "El Ministerio de Cultura publicó este horario de fin de año: 24 y 31 hasta el mediodía; 25 y 1, de 9 a 17.",
+        "en": "The Ministry of Culture published these year-end hours: Dec 24 and 31 until noon; Dec 25 and Jan 1, 9 to 5.",
+        "ko": "문화체육부가 발표한 연말 시간이에요. 24일과 31일은 낮 12시까지, 25일과 1월 1일은 9시~17시."
+      }
     },
     {
       "precio": null,
@@ -1641,6 +1669,14 @@
           "hasta": "2027-12-31",
           "de": "08:00",
           "a": "17:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
           "salvo": [
             "2026-12-24",
             "2026-12-25",
@@ -1661,21 +1697,21 @@
           ]
         }
       ],
-      "precio": 0,
+      "precio": 10,
       "edad": null,
       "peques": false,
       "techo": false,
       "verificado": "2026-12-23",
-      "publicado": "2025-04-17",
+      "publicado": "2026-08-27",
       "fuente": {
-        "nombre": "Prensa Libre",
-        "url": "https://www.prensalibre.com/vida/escenario/semana-santa-en-la-ciudad-de-guatemala-destinos-turisticos-y-actividades-para-disfrutar-sin-salir-de-la-capital/",
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/pasatiempos/6-parques-ecologicos-en-la-ciudad-de-guatemala",
         "tipo": "prensa"
       },
       "nota": {
-        "es": "La nota no dice qué días abre. Confirmá antes de ir.",
-        "en": "The article does not say which days it opens. Confirm before going.",
-        "ko": "기사에 여는 요일이 없어요. 가기 전에 확인하세요."
+        "es": "Q10 adultos y Q5 niños según Guatemala.com (agosto 2026). Publinews decía en julio que era gratis.",
+        "en": "Q10 adults and Q5 children, says Guatemala.com (August 2026). Publinews said in July it was free.",
+        "ko": "Guatemala.com(2026년 8월)에 따르면 어른 Q10, 아이 Q5예요. 7월 Publinews 기사에는 무료라고 나와요."
       },
       "fijo": true,
       "ideal": [
@@ -4102,17 +4138,35 @@
       "zona": "Zona 2",
       "cuando": [
         {
-          "desde": "2027-01-02",
+          "desde": "2026-12-23",
           "hasta": "2027-12-31",
-          "de": "09:00",
-          "a": "17:00"
+          "de": "08:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
         }
       ],
       "precio": 0,
       "edad": null,
       "fuente": {
-        "nombre": "Guatemala.com",
-        "url": "https://www.guatemala.com/guias/pasatiempos/actividades-gratuitas-en-la-ciudad-de-guatemala/",
+        "nombre": "Publinews",
+        "url": "https://www.publinews.gt/turismo/2026/07/24/cinco-parques-ecologicos-para-visitar-este-fin-de-semana-en-guatemala/",
         "tipo": "prensa"
       },
       "verificado": "2026-12-23",
@@ -4123,7 +4177,7 @@
         10
       ],
       "fijo": true,
-      "publicado": "2024-09-20",
+      "publicado": "2026-07-24",
       "nota": {
         "es": "Entrar es gratis; algunos juegos se pagan aparte.",
         "en": "Entry is free; some rides cost extra.",
@@ -4189,21 +4243,62 @@
       "zona": "Zona 21",
       "cuando": [
         {
-          "desde": "2027-01-02",
+          "desde": "2026-12-23",
           "hasta": "2027-12-31",
           "de": "05:00",
-          "a": "22:00"
+          "a": "22:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-24",
+          "hasta": "2026-12-24",
+          "de": "05:00",
+          "a": "12:00"
+        },
+        {
+          "desde": "2026-12-25",
+          "hasta": "2026-12-25",
+          "de": "09:00",
+          "a": "17:00"
+        },
+        {
+          "desde": "2026-12-31",
+          "hasta": "2026-12-31",
+          "de": "05:00",
+          "a": "12:00"
+        },
+        {
+          "desde": "2027-01-01",
+          "hasta": "2027-01-01",
+          "de": "09:00",
+          "a": "17:00"
         }
       ],
       "precio": 0,
       "edad": null,
       "fuente": {
-        "nombre": "AGN",
-        "url": "https://agn.gt/vive-la-experiencia-360-en-el-parque-de-la-paz-carlos-el-pescadito-ruiz",
-        "tipo": "prensa"
+        "nombre": "Ministerio de Cultura y Deportes",
+        "url": "https://noticias.mcd.gob.gt/2026/12/22/centros-y-parques-deportivos-tendran-horarios-especiales-durante-las-fiestas-de-fin-de-ano/",
+        "tipo": "oficial"
       },
       "verificado": "2026-12-23",
-      "publicado": "2023-08-17",
       "peques": true,
       "techo": false,
       "ideal": [
@@ -4211,7 +4306,12 @@
         10
       ],
       "fijo": true,
-      "figura": "subibaja"
+      "figura": "subibaja",
+      "nota": {
+        "es": "El Ministerio de Cultura publicó este horario de fin de año: 24 y 31 hasta el mediodía; 25 y 1, de 9 a 17.",
+        "en": "The Ministry of Culture published these year-end hours: Dec 24 and 31 until noon; Dec 25 and Jan 1, 9 to 5.",
+        "ko": "문화체육부가 발표한 연말 시간이에요. 24일과 31일은 낮 12시까지, 25일과 1월 1일은 9시~17시."
+      }
     },
     {
       "verificado": "2026-12-23",
@@ -4768,6 +4868,771 @@
         "ko": "한 명 Q20, 차 한 대 Q20이에요. Guatemala.com에 따르면 연말 휴일에도 열어요."
       },
       "figura": "rancho"
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "campos-roosevelt",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Campos del Roosevelt",
+        "en": "Campos del Roosevelt park",
+        "ko": "루스벨트 공원 놀이터"
+      },
+      "gancho": {
+        "es": "Área de juegos para los chiquitos",
+        "en": "A playground for little ones",
+        "ko": "꼬마들을 위한 놀이터"
+      },
+      "lugar": "Campos del Roosevelt, entre 6a. y 9a. avenidas",
+      "zona": "Zona 11",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "05:00",
+          "a": "22:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-24",
+          "hasta": "2026-12-24",
+          "de": "05:00",
+          "a": "12:00"
+        },
+        {
+          "desde": "2026-12-25",
+          "hasta": "2026-12-25",
+          "de": "09:00",
+          "a": "17:00"
+        },
+        {
+          "desde": "2026-12-31",
+          "hasta": "2026-12-31",
+          "de": "05:00",
+          "a": "12:00"
+        },
+        {
+          "desde": "2027-01-01",
+          "hasta": "2027-01-01",
+          "de": "09:00",
+          "a": "17:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        8
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura y Deportes",
+        "url": "https://noticias.mcd.gob.gt/2026/12/22/centros-y-parques-deportivos-tendran-horarios-especiales-durante-las-fiestas-de-fin-de-ano/",
+        "tipo": "oficial"
+      },
+      "figura": "columpio",
+      "nota": {
+        "es": "El Ministerio de Cultura publicó este horario de fin de año: 24 y 31 hasta el mediodía; 25 y 1, de 9 a 17.",
+        "en": "The Ministry of Culture published these year-end hours: Dec 24 and 31 until noon; Dec 25 and Jan 1, 9 to 5.",
+        "ko": "문화체육부가 발표한 연말 시간이에요. 24일과 31일은 낮 12시까지, 25일과 1월 1일은 9시~17시."
+      }
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "la-asuncion",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque La Asunción",
+        "en": "La Asunción park",
+        "ko": "라 아순시온 공원"
+      },
+      "gancho": {
+        "es": "Juegos y sombra bajo el puente",
+        "en": "A playground and shade under the bridge",
+        "ko": "다리 아래 그늘진 놀이터"
+      },
+      "lugar": "Parque Ecológico La Asunción, diagonal 14",
+      "zona": "Zona 5",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "06:00",
+          "a": "16:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "Publinews",
+        "url": "https://www.publinews.gt/turismo/2026/07/24/cinco-parques-ecologicos-para-visitar-este-fin-de-semana-en-guatemala/",
+        "tipo": "prensa"
+      },
+      "figura": "subibaja",
+      "publicado": "2026-07-24",
+      "nota": {
+        "es": "Publinews dice que cierra a las 17:00 y Guatemala.com a las 16:00. Pusimos la hora más temprana.",
+        "en": "Publinews says it closes at 5 pm and Guatemala.com at 4 pm. We show the earlier time.",
+        "ko": "Publinews는 17시, Guatemala.com은 16시에 닫는다고 해요. 이른 시간으로 적었어요."
+      }
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "ciudad-nueva",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque de Ciudad Nueva",
+        "en": "Ciudad Nueva park",
+        "ko": "시우다드 누에바 공원"
+      },
+      "gancho": {
+        "es": "Juegos infantiles y senderos",
+        "en": "A playground and trails",
+        "ko": "놀이터와 숲길"
+      },
+      "lugar": "Parque Ecológico Ciudad Nueva, final avenida Independencia",
+      "zona": "Zona 2",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "16:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 15,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        3,
+        10
+      ],
+      "fuente": {
+        "nombre": "Publinews",
+        "url": "https://www.publinews.gt/turismo/2026/07/24/cinco-parques-ecologicos-para-visitar-este-fin-de-semana-en-guatemala/",
+        "tipo": "prensa"
+      },
+      "figura": "arbol",
+      "publicado": "2026-07-24",
+      "nota": {
+        "es": "Q15 adultos y Q10 niños menores de 6.",
+        "en": "Q15 adults and Q10 for children under 6.",
+        "ko": "어른 Q15, 6세 미만 아이 Q10이에요."
+      }
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "jocotenango-llantas",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Juegos hechos con llantas",
+        "en": "Play area made of tires",
+        "ko": "타이어로 만든 놀이터"
+      },
+      "gancho": {
+        "es": "Trepar y saltar entre llantas",
+        "en": "Climb and jump on old tires",
+        "ko": "타이어 위로 오르고 뛰기"
+      },
+      "lugar": "Parque Jocotenango, 6a. avenida entre 3a. y 4a. calles",
+      "zona": "Zona 2",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        3,
+        10
+      ],
+      "fuente": {
+        "nombre": "Publinews",
+        "url": "https://www.publinews.gt/turismo/2026/07/24/cinco-parques-ecologicos-para-visitar-este-fin-de-semana-en-guatemala/",
+        "tipo": "prensa"
+      },
+      "figura": "juegos",
+      "publicado": "2026-07-24",
+      "nota": {
+        "es": "La hora es de una nota de 2017. La de 2026 solo dice que abre durante el día.",
+        "en": "The hours come from a 2017 article. The 2026 one only says it opens in the daytime.",
+        "ko": "시간은 2017년 기사에서 봤어요. 2026년 기사에는 낮에 연다고만 나와요."
+      }
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "la-cerra",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Parque La Cerra",
+        "en": "La Cerra park",
+        "ko": "라 세라 공원"
+      },
+      "gancho": {
+        "es": "Mirador, bosque y aire fresco",
+        "en": "A lookout, forest and fresh air",
+        "ko": "전망대와 숲 산책"
+      },
+      "lugar": "Parque Ecológico La Cerra",
+      "zona": "San Miguel Petapa",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        4,
+        10
+      ],
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/pasatiempos/atracciones-parque-la-cerra-san-miguel-petapa",
+        "tipo": "prensa"
+      },
+      "figura": "volcanes",
+      "publicado": "2026-08-25",
+      "nota": {
+        "es": "Entrar es gratis. Parqueo Q15; las atracciones se pagan aparte.",
+        "en": "Entry is free. Parking is Q15; rides cost extra.",
+        "ko": "입장은 무료예요. 주차 Q15, 놀이 시설은 따로 내요."
+      }
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "salaya",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Eco Parque Salayá",
+        "en": "Salayá eco park",
+        "ko": "살라야 생태공원"
+      },
+      "gancho": {
+        "es": "Resbaladeros, columpios y murales",
+        "en": "Slides, swings and murals",
+        "ko": "미끄럼틀, 그네, 벽화"
+      },
+      "lugar": "Eco Parque Salayá, 6a. avenida y 24 calle, zona 6 de Mixco",
+      "zona": "Mixco",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "16:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        9
+      ],
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/pasatiempos/eco-parque-salaya-en-mixco-un-espacio-natural-gratuito-para-disfrutar-de-la-naturaleza-en-guatemala/",
+        "tipo": "prensa"
+      },
+      "figura": "resbaladero",
+      "publicado": "2025-06-05"
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "kidz-playhouse",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Kidz Playhouse",
+        "en": "Kidz Playhouse",
+        "ko": "키즈 플레이하우스"
+      },
+      "gancho": {
+        "es": "Juego libre bajo techo",
+        "en": "Indoor open play",
+        "ko": "실내에서 마음껏 놀기"
+      },
+      "lugar": "Kidz Playhouse, Spazio, 15 avenida",
+      "zona": "Zona 15",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "18:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": true,
+      "fijo": true,
+      "ideal": [
+        1,
+        8
+      ],
+      "fuente": {
+        "nombre": "Kidz Playhouse",
+        "url": "https://kidzplayhousegt.com/",
+        "tipo": "oficial"
+      },
+      "figura": "casita",
+      "nota": {
+        "es": "El sitio no publica el precio ni el horario de los feriados. Preguntá en Instagram.",
+        "en": "The site gives no price or holiday hours. Ask on Instagram.",
+        "ko": "가격과 휴일 시간은 사이트에 없어요. 인스타로 물어보세요."
+      },
+      "instagram": "https://www.instagram.com/kidzplayhouse.gt/"
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "loops-toddler",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Carritos y juegos en Loops",
+        "en": "Toddler rides at Loops",
+        "ko": "루프스 꼬마 놀이존"
+      },
+      "gancho": {
+        "es": "Un área solo para los más chiquitos",
+        "en": "An area just for the smallest",
+        "ko": "가장 어린 아이들만의 공간"
+      },
+      "lugar": "Loops, km 17.5 carretera a San José Pinula",
+      "zona": "Carretera a El Salvador",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "12:00",
+          "a": "20:00",
+          "dias": [
+            3,
+            4
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "12:00",
+          "a": "22:00",
+          "dias": [
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "22:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 80,
+      "edad": null,
+      "techo": null,
+      "fijo": true,
+      "ideal": [
+        2,
+        7
+      ],
+      "fuente": {
+        "nombre": "Loops",
+        "url": "https://www.loops.com.gt/",
+        "tipo": "oficial"
+      },
+      "figura": "dado",
+      "nota": {
+        "es": "Q80 es el brazalete del playground; un viaje suelto cuesta Q39.",
+        "en": "Q80 is the playground wristband; a single ride is Q39.",
+        "ko": "Q80은 놀이터 팔찌 값이에요. 한 번 타기는 Q39예요."
+      },
+      "instagram": "https://www.instagram.com/loops.gt/"
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "losandar",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Finca Losandar",
+        "en": "Losandar farm",
+        "ko": "로산다르 농장"
+      },
+      "gancho": {
+        "es": "Conozcan de cerca a los animales",
+        "en": "Meet the animals up close",
+        "ko": "동물을 가까이에서 만나기"
+      },
+      "lugar": "Finca Losandar, 4a. avenida, zona 4 Choacorral",
+      "zona": "San Lucas Sacatepéquez",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 35,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/pasatiempos/finca-losandar-un-refugio-y-granja-educativa-en-san-lucas-sacatepequez/",
+        "tipo": "prensa"
+      },
+      "figura": "tractor",
+      "publicado": "2025-05-21",
+      "nota": {
+        "es": "Incluye el recorrido guiado. El dato es de 2025: confirmá antes de salir.",
+        "en": "Includes the guided tour. This is from 2025, so confirm before you go.",
+        "ko": "안내 투어가 포함돼요. 2025년 정보라 가기 전에 확인하세요."
+      }
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "los-fernandos",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Granja Los Fernandos",
+        "en": "Los Fernandos farm",
+        "ko": "로스 페르난도스 농장"
+      },
+      "gancho": {
+        "es": "Acariciar y dar de comer",
+        "en": "Pet and feed the animals",
+        "ko": "동물 쓰다듬고 먹이 주기"
+      },
+      "lugar": "Granja Los Fernandos, 3a. avenida, cantón Reforma",
+      "zona": "San Lucas Sacatepéquez",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "15:00",
+          "dias": [
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 15,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/pasatiempos/granja-los-fernandos-un-santuario-de-animales-de-granja-en-san-lucas/",
+        "tipo": "prensa"
+      },
+      "figura": "caballo",
+      "publicado": "2025-08-22",
+      "nota": {
+        "es": "Teléfono 5691-1365. El dato es de 2025: llamá antes de salir.",
+        "en": "Phone 5691-1365. This is from 2025, so call before you go.",
+        "ko": "전화 5691-1365. 2025년 정보라 가기 전에 전화해 보세요."
+      }
     }
   ]
 }
