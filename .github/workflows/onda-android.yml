@@ -46,6 +46,7 @@ jobs:
           mkdir -p pruebas
           A=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
           "$A" dump badging android/app/build/outputs/apk/debug/app-debug.apk | grep -E "^(package|uses-permission|targetSdk|minSdk|application-label:)" | tee pruebas/paquete.txt
+          if grep EXACT_ALARM pruebas/paquete.txt; then exit 1; fi
           if [ "${{ matrix.anuncios }}" = 0 ]; then ! grep -iE "AD_ID|ADSERVICES" pruebas/paquete.txt; fi
       - uses: actions/upload-artifact@v4
         with: { name: "onda-apk-${{ matrix.nombre }}", path: onda/android/app/build/outputs/apk/debug/app-debug.apk }

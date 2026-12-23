@@ -11,7 +11,7 @@ await ev("document.querySelector('[data-a=fecha]').click()"); await wait(300); a
 if (process.argv[2] !== "anuncio") {
   ok(!(await ev("Capacitor.isPluginAvailable('AdMob')")), "sin AdMob en el primer lanzamiento");
   await minuto(); ok(await ev("JSON.parse(localStorage['onda.v1']).racha.n") === 1, "racha empieza"); await tap("cerrar");
-  await tap("tab:yo"); await tap("avisar"); await wait(1500);
+  await tap("tab:yo"); await tap("avisar"); await wait(1500); ok(await ev("document.visibilityState") === "visible" && await ev("JSON.parse(localStorage['onda.v1']).avisa") === true, "activar avisos no saca de la app");
   const n = await ev("capacitorExports.registerPlugin('LocalNotifications').getPending().then(r=>r.notifications.map(n=>n.title+' / '+n.body))"); ok(n.length >= 13, "avisos programados: " + n.length + " · " + n[0]);
   ok(await ev("capacitorExports.registerPlugin('Onda').fijar().then(r=>typeof r.ok)") === "boolean", "pide poner el widget"); await wait(1500);
 } else {

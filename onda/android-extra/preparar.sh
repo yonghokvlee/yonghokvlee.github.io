@@ -34,6 +34,9 @@ PY
 # Sin copia en la nube: la app promete que la fecha de nacimiento no sale del teléfono.
 sed -i 's/android:allowBackup="true"/android:allowBackup="false"/' android/app/src/main/AndroidManifest.xml
 grep -q 'android:allowBackup="false"' android/app/src/main/AndroidManifest.xml
+# Los avisos son aproximados. Sin este permiso, Android no puede mandar a la persona a "Alarmas y recordatorios".
+sed -i 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android"#& xmlns:tools="http://schemas.android.com/tools"#; s#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove"/>\n</manifest>#' android/app/src/main/AndroidManifest.xml
+grep -q 'xmlns:tools' android/app/src/main/AndroidManifest.xml; grep -q 'SCHEDULE_EXACT_ALARM" tools:node="remove"' android/app/src/main/AndroidManifest.xml
 # Widget de la pantalla de inicio.
 cp android-extra/java/*.java android/app/src/main/java/com/yonghokvlee/onda/
 mkdir -p $R/layout $R/xml; cp android-extra/widget/widget_hoy.xml $R/layout/; cp android-extra/widget/widget_info.xml $R/xml/
