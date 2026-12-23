@@ -7,7 +7,7 @@ import { Camioneta } from '../Camioneta';
 import { Chepe } from '../Chepe';
 import type { Cambiar, Datos } from '../guardado';
 import { tr } from '../idioma';
-import { acabado, acomodar, BULTOS, cabe, cambiar as cambiarBultos, ESTRELLAS_CARGA, estrellasCarga, hayLugar, jugar, LADO, leerViaje, MANO, marcaCarga, nuevoViaje, parada, PARADAS, primerViaje, tanda, cargaDelDia, TANDAS_DIA, type Viaje } from '../logic/parrilla';
+import { acabado, acomodar, BULTOS, cabe, cambiar as cambiarBultos, ESTRELLAS_CARGA, estrellasCarga, hayLugar, jugar, LADO, leerViaje, MANO, marcaCarga, NOVATO, nuevoViaje, parada, PARADAS, primerViaje, tanda, cargaDelDia, TANDAS_DIA, type Viaje } from '../logic/parrilla';
 import { conSemilla, numeroDe, semanaDe } from '../logic/reto';
 import type { Juego } from '../logic/juego';
 import { cargaHecha, retoHecho } from '../logic/hoy';
@@ -66,7 +66,7 @@ export function Parrilla({ datos, cambiar, salir, terminada, festejar, ir, modoI
   const v = modo === 'dia' ? carga : modo === 'libre' ? pendiente : null;
   if (modo && v) return <Tablero key={modo} v={v} modo={modo} record={datos.recordViaje} salir={() => festejar(salir)}
     premio={modo === 'libre' && !datos.viajePremio} premiar={(x) => cambiar({ viaje: JSON.stringify(x), viajePremio: true })}
-    repartir={(g, n) => (modo === 'dia' ? delDia.manos[n] ?? null : tanda(g, Math.random, n))}
+    repartir={(g, n) => (modo === 'dia' ? delDia.manos[n] ?? null : tanda(g, Math.random, n, datos.recordViaje < NOVATO))}
     guardar={(x) => {
       cambiar(modo === 'dia' ? { carga: JSON.stringify(x) } : { viaje: JSON.stringify(x) });
       if (datos.rachaUltimo < hoy && x.pts - desde.current >= CUENTA && !acabado(x)) terminada('parrilla', [], true);

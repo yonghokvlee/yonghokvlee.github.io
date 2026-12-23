@@ -42,14 +42,15 @@ const alivia = (g: readonly number[], mano: readonly number[]) => mano.some((p) 
 /**
  * Tres bultos nuevos. Siempre se buscan unos que quepan, y con la parrilla cargada, unos que ayuden a vaciarla:
  * que se pierda por cómo se acomodó y no por mala suerte. Entre más lejos va el viaje, menos ayuda hay.
+ * A quien todavía no ha pasado de Tecpán (`suave`), los bultos grandes le salen más tarde y la ayuda le dura más.
  */
-export function tanda(g: readonly number[], rng: Rng = Math.random, tandas = 0): number[] {
-  const carga = g.filter(Boolean).length, ayuda = carga > 12 && rng() < Math.max(0.5, 1 - tandas / 90);
+export function tanda(g: readonly number[], rng: Rng = Math.random, tandas = 0, suave = false): number[] {
+  const carga = g.filter(Boolean).length, ayuda = carga > 12 && rng() < Math.max(suave ? 0.85 : 0.5, 1 - tandas / 90);
   let plan: number[] | null = null;
   for (let i = 0; i < 30; i++) {
     const m = Array.from({ length: MANO }, () => uno(rng));
     // Al principio, sin bultos grandes: el primer viaje tiene que rendir.
-    if ((tandas < 14 && m.some((p) => BULTOS[p].c.length > 4)) || !sePuede(g, m)) continue;
+    if ((tandas < (suave ? 30 : 14) && m.some((p) => BULTOS[p].c.length > 4)) || !sePuede(g, m)) continue;
     if (!ayuda || alivia(g, m)) return m;
     plan ??= m;
   }
@@ -64,6 +65,8 @@ export function conHueco(rng: Rng, forma = Math.floor(rng() * 3)) {
   for (const l of lineas) { let c = color(); for (let k = 0; k < LADO; k++) { if (k % 2 === 0) c = color(); if (k < h || k >= h + hueco) g[forma === 2 ? k * LADO + l : l * LADO + k] = c; } }
   return { g, p };
 }
+/** Hasta qué récord se reparte suave. */
+export const NOVATO = 1000;
 /** El primer viaje de la vida: el primer bulto ya tiene su lugar y vacía dos filas. */
 export function primerViaje(rng: Rng = Math.random): Viaje {
   const { g, p } = conHueco(rng, 0); return { ...nuevoViaje([1, p, 3]), g };
