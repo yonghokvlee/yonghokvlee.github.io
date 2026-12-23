@@ -41,7 +41,9 @@ const TODO = new Map(UNIDADES.flatMap(x => x.palabras.map(p => [p.t, p])));
 function haz(S, u, r, pref) {
   const sabe = new Set(palabrasHasta(u).map(p => p.t)), Q = QUIEN.filter(x => sabe.has(x.t)), O = DONDE.filter(x => sabe.has(x.t));
   // Con pocas letras, el lugar va dibujado dentro de la frase, como en las cartillas: "La mamá en [moto]".
-  const rebus = O.length < 5, L2 = rebus ? DONDE : O, vistas = new Set(S.esc || []), pares = Array.from({ length: 70 }, () => [Q[Math.floor(r() * Q.length)], L2[Math.floor(r() * L2.length)]]).filter(([q, d]) => !vistas.has(q.t + " " + d.t) && TODO.get(q.t).e !== TODO.get(d.t).e);
+  // Si ya salieron todas las combinaciones de lugares que sabe leer, también se dibuja.
+  const vistas = new Set(S.esc || []), arma = l => Array.from({ length: 70 }, () => [Q[Math.floor(r() * Q.length)], l[Math.floor(r() * l.length)]]).filter(([q, d]) => !vistas.has(q.t + " " + d.t) && TODO.get(q.t).e !== TODO.get(d.t).e);
+  let rebus = O.length < 5, L2 = rebus ? DONDE : O, pares = arma(L2); if (!rebus && pares.length < 2) { rebus = true; L2 = DONDE; pares = arma(L2); }
   if (!pares.length) return null; const pts = ([q, d]) => (pref.has(q.t) ? 1 : 0) + (pref.has(d.t) ? 1 : 0); pares.sort((a, b) => pts(b) - pts(a));
   const [q, d] = pares[0], x = escena(q, d), usados = new Set([x.q.e, x.d.e]), otro = l => { const o = mezcla(l, r).find(y => !usados.has(TODO.get(y.t).e)); if (o) usados.add(TODO.get(o.t).e); return o && TODO.get(o.t).e; }, dib = rebus && !sabe.has(d.t);
   return { tipo: "haz", id: "h:" + q.t + " " + d.t, r: [x.q.e, x.d.e], q: x.q, d: x.d, dib, t: `${q.a === "la" ? "La" : "El"} ${q.t} en ${d.a} ${d.t}.`, op: mezcla([x.q.e, x.d.e, otro(Q.length > 2 ? Q : QUIEN), otro(L2)].filter(Boolean), r) };
@@ -98,7 +100,7 @@ export function leccion(S, hoy, pos) {
   const tz = TRAZA[U.id][l]; // escribir la letra con el dedo, a media lección para descansar de leer
   if (!libre) { // repaso: lo vencido, y las sílabas que todavía están flojas
     const ya = new Set([...ej, ...oir, ...hacer, ...leer].map(e => e.id));
-    vencidas(S, hoy).filter(id => !ya.has(id)).slice(0, suave ? 14 : 12).forEach(id => { const e = deId(id, u, r); if (e) (e.tipo === "oye" ? oir : e.tipo === "arma" ? hacer : leer).push(e); });
+    vencidas(S, hoy).filter(id => !ya.has(id)).slice(0, suave ? 20 : 18).forEach(id => { const e = deId(id, u, r); if (e) (e.tipo === "oye" ? oir : e.tipo === "arma" ? hacer : leer).push(e); });
   }
   const tope = !u && !l ? 12 : S.tam || TAM, cola = trenza([oir, hacer, leer]);
   // Si no cabe todo, sale primero lo que sobra de en medio; la frase del final se queda.
@@ -122,7 +124,7 @@ function repaso(S, hoy, r) {
 export function anota(S, e, bien, hoy, ayuda) {
   if (e.tipo === "conoce" || e.tipo === "traza") return;
   if (e.tipo === "cuento") { S.cuentos ||= []; if (!S.cuentos.includes(e.u)) S.cuentos.push(e.u); return; }
-  if (e.tipo === "haz") { (S.esc ||= []).push(e.id.slice(2)); if (S.esc.length > 60) S.esc.shift(); if (!ayuda) for (const p of e.dib ? [e.q] : [e.q, e.d]) { const x = S.m["w:" + p.t]; if (x && (x.d <= hoy || !bien)) { x.f = bien ? Math.min(6, x.f + 1) : Math.max(0, x.f - 1); x.d = hoy + (bien ? REPASO_DIAS[x.f] : 1); } } return; }
+  if (e.tipo === "haz") { (S.esc ||= []).push(e.id.slice(2)); if (S.esc.length > 400) S.esc.shift(); if (!ayuda) for (const p of e.dib ? [e.q] : [e.q, e.d]) { const x = S.m["w:" + p.t]; if (x && (x.d <= hoy || !bien)) { x.f = bien ? Math.min(6, x.f + 1) : Math.max(0, x.f - 1); x.d = hoy + (bien ? REPASO_DIAS[x.f] : 1); } } return; }
   if (bien && ayuda) { (S.m[e.id] ||= { f: 0, d: 0 }).d = hoy + 1; return; } // con ayuda no sube ni baja: vuelve mañana
   const x = S.m[e.id] ||= { f: 0, d: hoy }; x.f = bien ? Math.min(6, x.f + 1) : Math.max(0, x.f - 2); x.d = hoy + (bien ? REPASO_DIAS[x.f] : 1);
   const t = e.tipo === "lee" ? e.p.t : e.tipo === "frase" ? e.f.t : null; if (t && bien && !S.leidas.includes(t)) S.leidas.push(t);
@@ -134,7 +136,7 @@ export function cierra(S, L, buenas, preguntas, hoy) {
   const p = preguntas ? buenas / preguntas : 1; S.hist.push([hoy, L.u, L.l, Math.round(p * 100)]); if (S.hist.length > 400) S.hist.shift();
   if (L.libre || L.repaso) return "libre";
   if (p < .7 && S.rep < 1) { S.rep++; return "repite"; }
-  if (S.l === lecciones(S.u) - 1 && S.rep < 2 && debiles(S, S.u) > .3) { S.rep++; return "repite"; } // antes de otra letra, afirma las sílabas flojas
+  if (S.l === lecciones(S.u) - 1 && S.rep < 4 && debiles(S, S.u) > .15) { S.rep++; return "repite"; } // antes de otra letra, afirma las sílabas flojas
   S.rep = 0; if (++S.l >= lecciones(S.u)) { S.l = 0; S.u++; return "letra"; } return "sigue";
 }
 // Prueba corta para quien ya conoce letras: una palabra por unidad, de fácil a difícil.
@@ -148,10 +150,10 @@ export const semana = (S, hoy) => { const lun = hoy - ((hoy + 3) % 7); return Ar
 export const hoyN = (t = Date.now()) => Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / 864e5);
 
 
-// Ritmo: si ya van seis ejercicios sin una escena, adelanta la próxima o inventa otra. ej = cola, i = el que acaba de terminar.
+// Ritmo: si ya van cinco ejercicios sin una escena, adelanta la próxima o inventa otra. ej = cola, i = el que acaba de terminar.
 export function ritmo(S, L, ej, i) {
   let seco = 0; for (let k = i; k >= 0 && ej[k].tipo !== "haz" && ej[k].tipo !== "cuento"; k--) seco++;
-  if (seco < 6 || i + 1 >= ej.length || ["haz", "cuento"].includes(ej[i + 1].tipo)) return;
+  if (seco < 5 || i + 1 >= ej.length || ["haz", "cuento"].includes(ej[i + 1].tipo)) return;
   const k = ej.findIndex((e, j) => j > i && e.tipo === "haz"); if (k > 0) { ej.splice(i + 1, 0, ...ej.splice(k, 1)); return; }
   if (L.libre && L.solo) return; const h = haz(S, Math.min(L.u, UNIDADES.length - 1), azar(S.n * 31 + i), new Set()); if (h) ej.splice(i + 1, 0, h);
 }
