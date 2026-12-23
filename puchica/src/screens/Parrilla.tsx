@@ -14,7 +14,7 @@ import { cargaHecha, retoHecho } from '../logic/hoy';
 import type { Destino } from './Inicio';
 import { sonar } from '../sonido';
 import { C, F, RUTAS, TIENDA } from '../tema';
-import { Boton, Pantalla, Reglas, T } from '../ui';
+import { Boton, Pantalla, T } from '../ui';
 import type { Festejo } from './Fiesta';
 import { Estrellas } from './Vuelta';
 
@@ -39,7 +39,7 @@ type P = { datos: Datos; cambiar: Cambiar; salir: () => void; terminada: (j: Jue
 /** Con estos puntos en una sentada el día ya cuenta, aunque el viaje quede a medias: son unas diez jugadas. */
 export const CUENTA = 60;
 
-export function Parrilla({ datos, cambiar, salir, terminada, festejar, ir, directo }: P & { directo?: boolean }) {
+export function Parrilla({ datos, cambiar, salir, terminada, festejar, ir, modoInicial }: P & { modoInicial: Modo }) {
   const [hoy] = useState(() => numeroDe(new Date()));
   const delDia = useMemo(() => tandaDelDia(conSemilla(hoy * 97 + 13)), [hoy]);
   const [modo, setModo] = useState<Modo | null>(null);
@@ -54,8 +54,8 @@ export function Parrilla({ datos, cambiar, salir, terminada, festejar, ir, direc
     if (m === 'dia' && !carga) cambiar({ cargaDia: hoy, cargaFin: false, carga: JSON.stringify({ ...nuevoViaje(delDia[0]), cambios: 0 }) });
     setFin(null); setModo(m);
   };
-  // Desde la placa de la pantalla de inicio se entra de una vez a la carga de hoy.
-  useEffect(() => { if (!directo) return; if (cargaLista && carga) setFin({ modo: 'dia', v: carga, antes: datos.recordViaje }); else arrancar('dia'); }, []);
+  // Se entra de una vez a jugar: lo que hay que saber lo dice el tablero.
+  useEffect(() => { if (modoInicial === 'dia' && cargaLista && carga) setFin({ modo: 'dia', v: carga, antes: datos.recordViaje }); else arrancar(modoInicial); }, []);
   const terminar = (m: Modo, v: Viaje) => {
     const antes = datos.recordViaje;
     cambiar({ ...(m === 'libre' ? { viaje: '', recordViaje: Math.max(antes, v.pts) } : { cargaFin: true, cargas: datos.cargas + 1, carga: JSON.stringify(v) }), filas: datos.filas + v.filas });
@@ -63,7 +63,7 @@ export function Parrilla({ datos, cambiar, salir, terminada, festejar, ir, direc
   };
 
   const v = modo === 'dia' ? carga : modo === 'libre' ? pendiente : null;
-  if (modo && v) return <Tablero key={modo} v={v} modo={modo} record={datos.recordViaje} salir={() => setModo(null)}
+  if (modo && v) return <Tablero key={modo} v={v} modo={modo} record={datos.recordViaje} salir={() => festejar(salir)}
     premio={modo === 'libre' && !datos.viajePremio} premiar={(x) => cambiar({ viaje: JSON.stringify(x), viajePremio: true })}
     repartir={(g, n) => (modo === 'dia' ? delDia[n] ?? null : tanda(g, Math.random, n))}
     guardar={(x) => {
@@ -72,23 +72,7 @@ export function Parrilla({ datos, cambiar, salir, terminada, festejar, ir, direc
     }} terminar={(x) => terminar(modo, x)} />;
   if (fin) return <Llegada {...fin} hoy={hoy} datos={datos} otra={() => festejar(() => arrancar('libre'))} salir={() => festejar(salir)} aReto={retoHecho(datos, hoy) ? undefined : () => festejar(() => ir('reto'))} />;
 
-  return <Pantalla color={COLOR} titulo={tr(RUTAS.parrilla.nombre)} salir={() => festejar(salir)} centrado pie={<>
-    <Boton texto={pendiente ? tr('Seguir el viaje') : tr('¡Dale, dale!')} testID="arrancar" onPress={() => arrancar('libre')} />
-    <Boton tono="borde" texto={cargaLista ? tr('Carga de hoy: {n} puntos', { n: carga?.pts ?? 0 }) : tr('Carga de hoy, igual para todos')} testID="carga-hoy" onPress={() => (cargaLista && carga ? setFin({ modo: 'dia', v: carga, antes: datos.recordViaje }) : arrancar('dia'))} />
-  </>}>
-    <Ejemplo />
-    <Reglas juego="parrilla" sabe={datos.sabe} />
-    {datos.regalos && !pendiente ? <T testID="regalos" style={{ color: C.blanco, fontFamily: F.fuerte, fontSize: 19, lineHeight: 26, textAlign: 'center', marginTop: 18 }}>{tr('Cambios de bultos para este viaje: {n}', { n: datos.regalos + 1 })}</T> : null}
-    {datos.recordViaje ? <T style={{ color: C.sol, fontFamily: F.fuerte, fontSize: 21, lineHeight: 28, textAlign: 'center', marginTop: 18 }}>{tr('Tu récord: {n} puntos, hasta {t}', { n: datos.recordViaje, t: PARADAS[parada(datos.recordViaje)].t })}</T> : null}
-  </Pantalla>;
-}
-
-/** Tres filas de muestra: la de abajo está por llenarse. */
-function Ejemplo() {
-  const f = [[0, 0, 0, 0, 3, 0], [2, 2, 0, 0, 3, 4], [1, 1, 6, 6, 3, 4]], l = 32;
-  return <View accessible accessibilityLabel={tr('Una fila llena se vacía')} style={{ alignSelf: 'center', backgroundColor: C.crema, borderRadius: 12, padding: 6, borderWidth: 3, borderColor: C.sol, marginBottom: 6 }}>
-    {f.map((x, i) => <View key={i} style={{ flexDirection: 'row', backgroundColor: i === 2 ? C.sol : 'transparent', borderRadius: 6 }}>{x.map((c, k) => (c ? <Cuadro key={k} color={c} lado={l} /> : <View key={k} style={{ width: l, height: l }} />))}</View>)}
-  </View>;
+  return <View style={{ flex: 1, backgroundColor: COLOR }} />;
 }
 
 function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, premiar }: { premio: boolean; premiar: (v: Viaje) => void; v: Viaje; modo: Modo; record: number; repartir: (g: number[], n: number) => number[] | null; guardar: (v: Viaje) => void; terminar: (v: Viaje) => void; salir: () => void }) {
@@ -206,7 +190,7 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
             </View>;
           })}
         </View>}
-        <T testID="consejo" style={{ ...dato, textAlign: 'center', marginTop: 6 }}>{elegido !== null ? tr('Ahora tocá dónde va.') : v.pts === 0 ? tr('Arrastrá un bulto, o tocalo y tocá dónde va.') : v.combo > 1 ? tr('Cadena de {n}: seguí vaciando.', { n: v.combo }) : ' '}</T>
+        <T testID={v.pts === 0 && v.cambios > 1 ? 'regalos' : 'consejo'} style={{ ...dato, textAlign: 'center', marginTop: 6 }}>{elegido !== null ? tr('Ahora tocá dónde va.') : v.pts === 0 && v.cambios > 1 ? tr('Cambios de bultos para este viaje: {n}', { n: v.cambios }) : v.pts === 0 ? tr('Arrastrá un bulto, o tocalo y tocá dónde va.') : !v.filas && !record ? tr('Fila o columna llena, se vacía y te da puntos.') : v.combo > 1 ? tr('Cadena de {n}: seguí vaciando.', { n: v.combo }) : ' '}</T>
       </View>
     </Pantalla>
     {lleva !== null && v.mano[lleva] >= 0 ? <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, transform: xy.getTranslateTransform() }}><Dibujo p={v.mano[lleva]} lado={lado} /></Animated.View> : null}

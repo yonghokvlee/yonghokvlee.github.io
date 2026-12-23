@@ -4,7 +4,6 @@ appId: com.yonghokvlee.puchica
 - extendedWaitUntil: { visible: { id: "saltar" }, timeout: 60000 }
 - tapOn: { id: "saltar" }
 - tapOn: { id: "reto" }
-- tapOn: { id: "arrancar" }
 - repeat:
     times: 5
     commands:

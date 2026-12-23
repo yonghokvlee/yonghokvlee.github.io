@@ -72,21 +72,16 @@ export default function App() {
     cambiar({ partidas, sabe: [...new Set([...datos.sabe, juego])], racha, rachaPerdida: hoy > datos.rachaUltimo ? rescatable(datos.racha, datos.rachaUltimo, hoy) : datos.rachaPerdida, rachaUltimo: Math.max(hoy, datos.rachaUltimo), rachaMax: Math.max(racha, datos.rachaMax) });
     if (!aMedias && partidas === 3 && Platform.OS !== 'web') setTimeout(() => { StoreReview.requestReview().catch(() => {}); }, 1500);
   };
-  /** Al salir de un resultado: primero los logros, dos como mucho, luego el anuncio si toca, y lo que se pidió. Los demás esperan a la próxima. */
+  /** Al salir de un resultado: los logros en una sola pantalla, tres como mucho, luego el anuncio si toca, y lo que se pidió. Los demás esperan a la próxima. */
   const festejar = (seguir: () => void) => {
     const luego = () => { if (!corte.current) return seguir(); corte.current = false; entreJuegos(datos.partidas, seguir); };
     const redondo = redondear(datos, numeroDe(new Date()));
     if (redondo) { logros.current.unshift('redondo'); cambiar(redondo); }
-    const cola = [...logros.current, ...ganadas(datos).filter((c) => !datos.calcomanias.includes(c.id)).map((c): Festejo => `calco-${c.id}`)].slice(0, 2);
+    const cola = [...logros.current, ...ganadas(datos).filter((c) => !datos.calcomanias.includes(c.id)).map((c): Festejo => `calco-${c.id}`)].slice(0, 3);
     if (!cola.length) return luego();
     logros.current = logros.current.filter((l) => !cola.includes(l));
     cambiar({ calcomanias: [...datos.calcomanias, ...cola.filter((l) => l.startsWith('calco-')).map((l) => l.slice(6))] });
     setFiesta({ cola, luego });
-  };
-  const siguiente = () => {
-    if (!fiesta) return;
-    if (fiesta.cola.length > 1) return setFiesta({ ...fiesta, cola: fiesta.cola.slice(1) });
-    setFiesta(null); fiesta.luego();
   };
   const p = { festejar, datos, cambiar, salir: inicio, terminada, ir: setDonde };
   const probando = !datos.probado;
@@ -98,9 +93,9 @@ export default function App() {
       : donde === 'idioma' ? <Idiomas idioma={datos.idioma} elegir={(idioma) => { cambiar({ idioma }); inicio(); }} salir={inicio} />
       : donde === 'reto' ? <Reto {...p} />
       : donde === 'calcomanias' ? <Calcomanias datos={datos} salir={inicio} />
-      : donde === 'parrilla' || donde === 'carga' ? <Parrilla key={donde} {...p} directo={donde === 'carga'} />
+      : donde === 'parrilla' || donde === 'carga' ? <Parrilla key={donde} {...p} modoInicial={donde === 'carga' ? 'dia' : 'libre'} />
       : donde === 'impostor' ? <Impostor {...p} />
       : donde === 'frente' ? <Frente {...p} /> : <Solo {...p} />}
-    {fiesta ? <Fiesta key={fiesta.cola[0]} que={fiesta.cola[0]} datos={datos} cambiar={cambiar} seguir={siguiente} /> : null}
+    {fiesta ? <Fiesta cola={fiesta.cola} datos={datos} cambiar={cambiar} seguir={() => { setFiesta(null); fiesta.luego(); }} /> : null}
   </SafeAreaProvider>;
 }

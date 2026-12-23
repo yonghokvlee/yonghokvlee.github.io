@@ -13,7 +13,7 @@ import type { Juego } from '../logic/juego';
 import { armarViaje, CON_GLOSA, estrellas, PALABRAS_POR_VIAJE, type Paso } from '../logic/viaje';
 import { sonar } from '../sonido';
 import { C, F, RUTAS } from '../tema';
-import { Boton, Ficha, Pantalla, Pasos, T } from '../ui';
+import { Boton, Pantalla, T } from '../ui';
 import { Estrella } from '../Calco';
 import type { Festejo } from './Fiesta';
 import { Pregunta, Trivia } from './Trivia';
@@ -65,12 +65,10 @@ export function Estrellas({ n, lado = 22 }: { n: number; lado?: number }) {
 const ALTO = 104;
 function Mapa({ datos, salir, viajar, rapido }: { datos: Datos; salir: () => void; viajar: (v?: number) => void; rapido: () => void }) {
   const v = datos.vuelta % VIAJES, aqui = Math.floor(v / POR_DEPTO), dio = datos.vuelta >= VIAJES;
-  const [ayuda, setAyuda] = useState(datos.vuelta === 0);
   const lista = useRef<ScrollViewInstance>(null);
   useEffect(() => { const t = setTimeout(() => lista.current?.scrollTo({ y: Math.max(0, aqui * ALTO - 60), animated: false }), 50); return () => clearTimeout(t); }, [aqui]);
   return <Pantalla color={COLOR} titulo={tr(RUTAS.trivia.nombre)} salir={salir} lista={lista}
     pie={<><Boton texto={tr('{d}: viaje {n}', { d: DEPTOS[aqui].n, n: (v % POR_DEPTO) + 1 })} testID="viaje" onPress={() => viajar()} /><Boton tono="borde" texto={tr('10 preguntas con reloj')} testID="rapido" onPress={rapido} /></>}>
-    {ayuda ? <Pasos juego="trivia" /> : <View style={{ flexDirection: 'row' }}><Ficha testID="ver-reglas" texto={tr('¿Cómo se juega?')} activa={false} onPress={() => setAyuda(true)} /></View>}
     <View style={{ marginTop: 14 }}>
       <View style={{ position: 'absolute', left: 25, top: 30, bottom: 60, width: 6, backgroundColor: C.sol }} />
       {DEPTOS.map((d, i) => {

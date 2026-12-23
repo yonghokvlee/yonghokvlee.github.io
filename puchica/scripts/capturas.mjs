@@ -39,7 +39,7 @@ const escenas = [
     await p.getByTestId('total').waitFor(); return p.screenshot();
   }],
   ['Todo sin internet', '#17479E', async (p) => { await t(p, 'ruta-trivia'); await t(p, 'rapido'); const q = await p.getByTestId('pregunta').innerText(); const ok = PREGUNTAS.find((x) => x.q === q).ok; await p.getByRole('button', { name: ok, exact: true }).click(); return p.screenshot(); }],
-  ['¿Y si estás solo? ¡Todo cabe!', '#7A3B12', async (p) => { await t(p, 'ruta-parrilla'); await t(p, 'arrancar'); await p.getByTestId('tablero').waitFor(); return p.screenshot(); }],
+  ['¿Y si estás solo? ¡Todo cabe!', '#7A3B12', async (p) => { await t(p, 'ruta-parrilla'); await p.getByTestId('tablero').waitFor(); return p.screenshot(); }],
 ];
 const fuente = readFileSync('node_modules/@expo-google-fonts/bowlby-one/400Regular/BowlbyOne_400Regular.ttf').toString('base64');
 await Promise.all(escenas.map(async ([frase, color, f], i) => {

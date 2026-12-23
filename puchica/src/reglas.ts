@@ -1,12 +1,7 @@
 import type { Juego } from './logic/juego';
 
-/** Las reglas de cada juego, en tres pasos. Salen al empezar por primera vez y en la ayuda. */
-export const REGLAS: Record<Exclude<Juego, 'reto' | 'prueba' | 'viaje'>, string[]> = {
-  parrilla: [
-    'Poné los bultos en la parrilla de la camioneta.',
-    'Fila o columna llena, se vacía y te da puntos.',
-    'Si ya no cabe nada, se acaba el viaje.',
-  ],
+/** Las reglas de los juegos de grupo, en tres pasos. Los que se juegan solo se explican jugando. Salen al empezar por primera vez y en la ayuda. */
+export const REGLAS: Record<Extract<Juego, 'impostor' | 'frente'>, string[]> = {
   impostor: [
     'Pasen el teléfono. Todos ven la misma palabra, menos el impostor.',
     'Por turnos, cada quien dice una palabra que tenga que ver.',
@@ -17,5 +12,4 @@ export const REGLAS: Record<Exclude<Juego, 'reto' | 'prueba' | 'viaje'>, string[
     'Ellos te dan pistas o te lo actúan, sin decir la palabra.',
     '¿Le atinaste? Pantalla hacia el suelo. ¿La pasás? Pantalla hacia el cielo.',
   ],
-  trivia: ['Contestá y avanzá por los 22 departamentos.', 'Si fallás una, vuelve a salir al final.', 'Cada tres viajes ganás una postal.'],
 };

@@ -23,15 +23,9 @@ export function Reto({ datos, cambiar, salir, terminada, festejar, ir }: { ir: (
     return delDia(PREGUNTAS.map((p) => p.q), hoy).map((q) => armar(pregunta(q), r));
   }, [hoy]);
   const [aviso, setAviso] = useState('');
-  const [va, setVa] = useState(false);
   // Cada respuesta se guarda: si salís a medias, seguís donde ibas y nadie repite el intento.
   const res = datos.retoDia === hoy ? datos.retoRes : '';
 
-  // El reloj no arranca hasta que la persona dice que sí.
-  if (!va && res.length < POR_DIA) return <Pantalla color={C.letrero} titulo={tr('Reto {n}', { n: hoy })} salir={salir} centrado pie={<Boton texto={tr('¡Dale, dale!')} testID="arrancar" onPress={() => setVa(true)} />}>
-    <T style={{ color: C.sol, fontFamily: F.grande, fontSize: 30, lineHeight: 42, textAlign: 'center' }}>{tr('5 preguntas')}</T>
-    <T style={{ color: C.blanco, fontSize: 21, lineHeight: 30, textAlign: 'center', marginTop: 12 }}>{tr('Hoy a todos les salen las mismas. Tenés 20 segundos para cada una.')}</T>
-  </Pantalla>;
   if (res.length < POR_DIA) return <Pregunta key={res.length} n={res.length} total={POR_DIA} t={turnos[res.length]} salir={salir} seguir={(ok) => {
     const r = res + (ok ? '1' : '0');
     if (r.length < POR_DIA) return cambiar({ retoDia: hoy, retoRes: r });
@@ -54,7 +48,7 @@ export function Reto({ datos, cambiar, salir, terminada, festejar, ir }: { ir: (
       {[...res].map((c, i) => <View key={i} testID="cuadro" style={{ width: 46, height: 46, borderRadius: 9, backgroundColor: c === '1' ? C.sol : C.rojo }} />)}
     </View>
     <T testID="racha" style={{ color: C.blanco, fontFamily: F.fuerte, fontSize: 24, lineHeight: 33, textAlign: 'center' }}>{racha}</T>
-    <T style={{ color: C.blanco, fontSize: 19, lineHeight: 27, textAlign: 'center', marginTop: 8 }}>{tr('Mañana hay otro reto, igual para todos. Si un día no podés, te guardamos el asiento.')}</T>
+    <T style={{ color: C.blanco, fontSize: 19, lineHeight: 27, textAlign: 'center', marginTop: 8 }}>{tr('Mañana hay otro, igual para todos.')}</T>
     {datos.avisos ? null : <View style={{ marginTop: 14 }}><Boton tono="borde" texto={tr('Chepe, avisame mañana')} testID="avisar" onPress={async () => {
       if (await pedirAvisos()) { cambiar({ avisos: true }); setAviso(tr('¡Hecho! Un aviso al día, y si no jugás en una semana me callo.')); } else setAviso(tr('El teléfono no dio permiso. Podés activarlo en los ajustes.'));
     }} /></View>}

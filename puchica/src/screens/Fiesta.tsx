@@ -15,8 +15,9 @@ import { Boton, Pantalla, T, useAtras } from '../ui';
 
 export type Festejo = 'racha' | 'redondo' | `calco-${string}` | `postal-${number}`;
 
-/** Un logro por pantalla, entre partida y partida. Si algún día hay anuncios, este es el único lugar donde van. */
-export function Fiesta({ que, datos, cambiar, seguir }: { que: Festejo; datos: Datos; cambiar: Cambiar; seguir: () => void }) {
+/** Todos los logros de la partida en una sola pantalla: el primero en grande y los demás en una línea. */
+export function Fiesta({ cola, datos, cambiar, seguir }: { cola: Festejo[]; datos: Datos; cambiar: Cambiar; seguir: () => void }) {
+  const [que, ...otros] = cola, hayRacha = cola.includes('racha');
   const [x] = useState(() => new Animated.Value(1));
   useAtras(true, seguir);
   useEffect(() => {
@@ -27,16 +28,17 @@ export function Fiesta({ que, datos, cambiar, seguir }: { que: Festejo; datos: D
       Animated.timing(x, { toValue: 1, duration: 420, easing: Easing.out(Easing.back(2)), useNativeDriver: true }).start();
     });
   }, [que]);
-  const c = que.startsWith('calco-') ? CALCOMANIAS.find((k) => `calco-${k.id}` === que) : undefined;
+  const calco = (l: Festejo) => CALCOMANIAS.find((k) => `calco-${k.id}` === l), c = calco(que);
   const dep = que.startsWith('postal-') ? DEPTOS[Number(que.slice(7))] : undefined;
   const [avisar, setAvisar] = useState(false), [respuesta, setRespuesta] = useState('');
-  useEffect(() => { setAvisar((que === 'racha' || que === 'redondo') && !datos.avisos); }, []);
+  useEffect(() => { setAvisar((hayRacha || que === 'redondo') && !datos.avisos); }, []);
   // La racha rota se recupera viendo un anuncio, si la persona quiere.
-  const hay = useHayPremio(), rota = que === 'racha' && datos.racha === 1 && hay ? datos.rachaPerdida : 0;
+  const hay = useHayPremio(), rota = hayRacha && datos.racha === 1 && hay ? datos.rachaPerdida : 0;
   const recuperar = async () => { if (await verPorPremio()) { const r = datos.rachaPerdida + 1; cambiar({ racha: r, rachaMax: Math.max(r, datos.rachaMax), rachaPerdida: 0 }); sonar('cabal'); } };
   const dias = ((datos.racha - 1) % 7) + 1;
-  const [titulo, texto] = que === 'racha' ? [datos.racha === 1 ? tr('Racha de 1 día') : tr('Racha de {n} días', { n: datos.racha }), tr('Jugá mañana y sigue creciendo. Si un día no podés, te guardamos el asiento.')]
-    : que === 'redondo' ? [tr('¡Día redondo!'), tr('Reto y carga, listos. Chepe te regala un cambio de bultos para tu próximo viaje en La Parrilla.')]
+  const racha = datos.racha === 1 ? tr('Racha de 1 día') : tr('Racha de {n} días', { n: datos.racha });
+  const [titulo, texto] = que === 'racha' ? [racha, tr('Jugá mañana y sigue creciendo.')]
+    : que === 'redondo' ? [tr('¡Día redondo!'), tr('Chepe te regala un cambio de bultos para La Parrilla.')]
     : dep ? [dep.lugar, tr(dep.d)]
     : [tr(c?.nombre ?? ''), tr('¡Calcomanía nueva!')];
   return <View testID="fiesta" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}><Pantalla color={C.letrero} centrado pie={<><Boton texto={tr('Seguir')} testID="seguir-fiesta" onPress={seguir} />{rota ? <Boton tono="borde" texto={tr('Ver un anuncio y recuperar mis {n} días', { n: rota })} testID="recuperar" onPress={recuperar} /> : avisar && !datos.avisos ? <Boton tono="borde" texto={tr('Chepe, avisame mañana')} testID="avisar" onPress={async () => {
@@ -51,5 +53,9 @@ export function Fiesta({ que, datos, cambiar, seguir }: { que: Festejo; datos: D
       <T testID="fiesta-titulo" style={{ fontFamily: F.grande, fontSize: 30, lineHeight: 42, color: C.sol, textAlign: 'center', marginTop: 10 }}>{titulo}</T>
       <T style={{ fontSize: 21, lineHeight: 29, color: C.blanco, textAlign: 'center', marginTop: 8 }}>{respuesta || texto}</T>
     </Animated.View>
+    {otros.length ? <View style={{ marginTop: 26, gap: 10 }}>{otros.map((l) => { const k = calco(l); return <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 6, backgroundColor: 'rgba(255,255,255,0.12)' }}>
+      {k ? <Calco id={k.id} lado={48} ganada /> : <Chepe cara="feliz" lado={48} />}
+      <View style={{ flex: 1 }}><T testID="fiesta-otro" style={{ color: C.sol, fontFamily: F.fuerte, fontSize: 20, lineHeight: 27 }}>{k ? tr(k.nombre) : racha}</T>{k ? <T style={{ color: C.blanco, fontSize: 17, lineHeight: 23 }}>{tr('¡Calcomanía nueva!')}</T> : null}</View>
+    </View>; })}</View> : null}
   </Pantalla></View>;
 }

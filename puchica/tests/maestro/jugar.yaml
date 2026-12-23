@@ -15,7 +15,6 @@ appId: com.yonghokvlee.puchica
 - assertVisible: { id: "ruta-impostor" }
 - takeScreenshot: 1-inicio
 - tapOn: { id: "ruta-parrilla" }
-- tapOn: { id: "arrancar" }
 - assertVisible: { id: "tablero" }
 - tapOn: { id: "bulto-0" }
 - tapOn: { id: "tablero" }
@@ -23,7 +22,6 @@ appId: com.yonghokvlee.puchica
 - assertNotVisible: { id: "bulto-0", selected: true }
 - swipe: { from: { id: "bulto-1" }, direction: UP }
 - takeScreenshot: 1c-parrilla
-- tapOn: { id: "atras" }
 - tapOn: { id: "atras" }
 - tapOn: { id: "ruta-impostor" }
 - tapOn: { id: "arrancar" }
