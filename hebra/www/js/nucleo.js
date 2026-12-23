@@ -43,22 +43,27 @@ export function preparar(nivel) {
   for (const [a, sa, b, sb] of nivel.x) if (a !== b) hilos[b].trabas.push({ s: sb, por: a, sPor: sa });
   // p: [hilo, dónde, color que suelta el alfiler]
   for (const [i, s, c] of nivel.p || []) hilos[i].trabas.push({ s, alfiler: c });
+  // g: [hilo, dónde, cuántos hilos deben salir para que el gato se vaya]
+  if (nivel.g) hilos[nivel.g[0]].trabas.push({ s: nivel.g[1], gato: nivel.g[2] });
   for (const h of hilos) h.trabas.sort((a, b) => a.s - b.s);
   const colores = [...new Set(hilos.map((h) => h.color))].sort((a, b) => a - b);
-  return { nivel, hilos, colores, carretes: nivel.k };
+  return { nivel, hilos, colores, carretes: nivel.k, gato: nivel.g || null };
 }
 
 export const listo = (n, pos, color) => n.hilos.every((h) => h.color !== color || pos[h.id] >= h.largo);
+
+export const salidos = (n, pos) => n.hilos.reduce((a, h) => a + (pos[h.id] >= h.largo ? 1 : 0), 0);
 
 /** Primera traba que todavía sujeta al hilo desde `desde`, o null. */
 export function traba(n, h, pos, desde = pos[h.id]) {
   for (const t of h.trabas) {
     if (t.s < desde) continue;
-    if (t.alfiler !== undefined ? !listo(n, pos, t.alfiler) : pos[t.por] < t.sPor + HOLGURA) return t;
+    if (t.gato !== undefined ? salidos(n, pos) < t.gato : t.alfiler !== undefined ? !listo(n, pos, t.alfiler) : pos[t.por] < t.sPor + HOLGURA) return t;
   }
   return null;
 }
 export const HOLGURA = 8; // lo que el hilo de encima debe pasar del cruce para soltarlo
+export const FRENO_GATO = 30;
 export const FRENO = 12;  // el hilo se detiene un poco antes del cruce
 
 /** Posición de reposo de cada hilo si se han jalado los hilos de `jalados`. */
@@ -69,7 +74,7 @@ export function reposo(n, jalados) {
     for (const i of jalados) {
       const h = n.hilos[i];
       if (pos[i] >= h.largo) continue;
-      const t = traba(n, h, pos), meta = t ? Math.max(pos[i], t.s - FRENO) : h.largo;
+      const t = traba(n, h, pos), meta = t ? Math.max(pos[i], t.s - (t.gato !== undefined ? FRENO_GATO : FRENO)) : h.largo;
       if (meta > pos[i]) { pos[i] = meta; cambio = true; }
     }
   }

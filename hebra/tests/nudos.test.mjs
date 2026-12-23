@@ -1,0 +1,15 @@
+import test from 'node:test'; import assert from 'node:assert';
+import { preparar, estudiar, reposo, ocupados, puedeJalar, pista, curva, PASO } from '../www/js/nucleo.js';
+import { CAMPANA, DIARIOS } from '../www/js/niveles.js'; import { TONOS } from '../www/js/pintura.js'; import { T } from '../www/js/i18n.js';
+const TODOS = [...CAMPANA.map((n, i) => ['campaña ' + (i + 1), n]), ...DIARIOS.map((n, i) => ['día ' + i, n])];
+
+test('hay contenido para empezar', () => { assert.ok(CAMPANA.length >= 300); assert.equal(DIARIOS.length, 366); });
+test('todos los nudos se terminan siguiendo las reglas, sin ninguna ayuda', () => {
+  for (const [q, nv] of TODOS) {
+    const n = preparar(nv), e = estudiar(n), jal = []; assert.ok(e.gana, q);
+    while (reposo(n, jal).some((p, i) => p < n.hilos[i].largo)) { const i = pista(n, e, jal); assert.notEqual(i, null, q); assert.ok(puedeJalar(n, jal, i), q); jal.push(i); assert.ok(ocupados(n, jal).length <= n.carretes, q); }
+  }
+});
+test('el orden de los toques no cambia el resultado', () => { for (const [q, nv] of TODOS.slice(0, 200)) { const n = preparar(nv), ids = n.hilos.map((h) => h.id).slice(0, 4); assert.deepEqual(reposo(n, ids), reposo(n, [...ids].reverse()), q); } });
+test('cruces guardados están donde se ven', () => { for (const [q, nv] of TODOS) { const P = nv.t.map((t) => curva(t[1])); for (const [a, sa, b, sb] of nv.x) { const p = P[a][Math.round(sa / PASO)], r = P[b][Math.round(sb / PASO)]; assert.ok(Math.hypot(p[0] - r[0], p[1] - r[1]) < 7, q); } } });
+test('colores y textos completos', () => { for (const [q, nv] of TODOS) assert.ok(nv.t.every(([c]) => c < TONOS.length), q); const k = Object.keys(T.es).sort(); for (const l of ['en', 'ko']) assert.deepEqual(Object.keys(T[l]).sort(), k); });

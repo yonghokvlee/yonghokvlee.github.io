@@ -12,15 +12,19 @@ export const TONOS = [
 export const tono = (c) => TONOS[c];
 export const GROSOR = 13;
 
-export function mezclilla(lado = 256, base = [31, 52, 88]) {
+/** Telas: cambia cada perchero. liso = sarga de mezclilla, pana = canales verticales. */
+export const TELAS = [
+  { base: [31, 52, 88] }, { base: [42, 44, 51] }, { base: [84, 30, 42], pana: 1 }, { base: [47, 60, 44] }, { base: [26, 68, 78] }, { base: [80, 54, 38], pana: 1 }, { base: [52, 42, 78] },
+];
+export function mezclilla(lado = 256, { base, pana } = TELAS[0]) {
   const c = document.createElement('canvas'); c.width = c.height = lado;
   const g = c.getContext('2d'), im = g.createImageData(lado, lado), d = im.data;
   let a = 7; const az = () => (a = (a * 16807) % 2147483647) / 2147483647;
   const col = Array.from({ length: lado }, () => (az() - 0.5) * 9), fil = Array.from({ length: lado }, () => (az() - 0.5) * 6);
   for (let y = 0; y < lado; y++) for (let x = 0; x < lado; x++) {
-    const sarga = ((x + y * 2) & 7) < 3 ? 13 : ((x + y * 2) & 7) === 3 ? 4 : -5;
-    const v = sarga + col[x] + fil[y] + (az() - 0.5) * 12, i = (y * lado + x) * 4;
-    d[i] = base[0] + v * 0.9; d[i + 1] = base[1] + v; d[i + 2] = base[2] + v * 1.15; d[i + 3] = 255;
+    const k = (x + y * 2) & 7, sarga = pana ? Math.sin((x & 15) / 16 * Math.PI) * 24 - 15 : k < 3 ? 13 : k === 3 ? 4 : -5;
+    const v = sarga + (pana ? 0 : col[x]) + fil[y] + (az() - 0.5) * 12, i = (y * lado + x) * 4;
+    d[i] = base[0] + v * 0.9; d[i + 1] = base[1] + v; d[i + 2] = base[2] + v * 1.1; d[i + 3] = 255;
   }
   g.putImageData(im, 0, 0); return c;
 }
@@ -66,10 +70,11 @@ export function boton(g, x, y, r, c) {
   g.fillStyle = t.oscuro; for (const [hx, hy] of HOYOS[c]) { g.beginPath(); g.arc(x + hx * r * 0.27, y - 0.8 + hy * r * 0.27, r * 0.14, 0, 7); g.fill(); }
 }
 
-export function alfiler(g, x, y, c, r = 6.5) {
+export function alfiler(g, x, y, c, r = 8.5) {
   const t = tono(c); g.lineCap = 'round';
   g.strokeStyle = 'rgba(5,11,26,.4)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x - 12, y + 16); g.lineTo(x + 14, y - 12); g.stroke();
-  g.strokeStyle = '#E4E9F0'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 13, y + 13); g.lineTo(x + 13, y - 15); g.stroke();
+  g.strokeStyle = '#E4E9F0'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 13, y + 13); g.lineTo(x + 13, y - 15); g.stroke();
+  g.lineWidth = 3; g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(x - 13, y + 13); g.lineTo(x - 8, y + 7.5); g.stroke();
   boton(g, x + 14, y - 16, r + 1.5, c);
 }
 
@@ -117,4 +122,26 @@ export function encima(g, pts, centro, medio, desde, t, w = GROSOR, brillo = 0) 
   if (b <= a) return;
   if (centro - k > a) { camino(g, pts, centro - k, Math.min(b, centro + k)); g.lineCap = 'butt'; g.strokeStyle = 'rgba(5,11,26,.2)'; g.lineWidth = w * 1.6; g.stroke(); g.lineWidth = w * 1.3; g.stroke(); }
   hebra(g, pts, a, b, t, w, { sombra: null, tope: 'butt', brillo });
+}
+
+/** Dedal, la gata del taller, dormida (sueno 1) o despierta (sueno 0). Centro x,y; mide unas 60 unidades. */
+export function gata(g, x, y, { e = 1, t = 0, sueno = 1, mira = 1 } = {}) {
+  const resp = 1 + Math.sin(t * 1.9) * 0.022 * sueno, B = '#F7F1E6', N = '#3A3331', O = '#E58B3C', L = '#2a2422';
+  g.save(); g.translate(x, y); g.fillStyle = 'rgba(5,11,26,.38)'; g.beginPath(); g.ellipse(3 * e, 7 * e, 31 * e, 23 * e, 0, 0, 7); g.fill();
+  g.scale(e * mira, e); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = L; g.lineWidth = 2;
+  // cuerpo enrollado
+  g.save(); g.scale(resp, resp); g.fillStyle = B; g.beginPath(); g.ellipse(2, 1, 29, 21.5, 0.06, 0, 7); g.fill(); g.save(); g.clip();
+  g.fillStyle = O; g.beginPath(); g.ellipse(19, -11, 17, 14, 0.5, 0, 7); g.fill(); g.fillStyle = N; g.beginPath(); g.ellipse(-3, -19, 13, 9, -0.2, 0, 7); g.fill(); g.beginPath(); g.ellipse(27, 13, 11, 9, 0, 0, 7); g.fill(); g.restore();
+  g.beginPath(); g.ellipse(2, 1, 29, 21.5, 0.06, 0, 7); g.stroke(); g.restore();
+  // cola
+  const c = Math.sin(t * (sueno ? 0.9 : 6)) * (sueno ? 1.5 : 6); const cola = () => { g.beginPath(); g.moveTo(28, 9); g.bezierCurveTo(27, 25 + c, 2, 29 + c, -10, 19 + c); };
+  cola(); g.strokeStyle = L; g.lineWidth = 12; g.stroke(); g.strokeStyle = O; g.lineWidth = 8.5; g.stroke(); g.strokeStyle = N; g.lineWidth = 8.5; g.beginPath(); g.moveTo(-6, 21.5 + c); g.lineTo(-10, 19 + c); g.stroke();
+  // cabeza
+  g.save(); g.translate(-15, 2 - (1 - sueno) * 9); g.rotate(sueno ? 0.16 : 0); g.strokeStyle = L; g.lineWidth = 2;
+  for (const [q, col] of [[-1, N], [1, O]]) { g.fillStyle = col; g.beginPath(); g.moveTo(q * 4, -11); g.lineTo(q * 12.5, -20); g.lineTo(q * 14, -4); g.closePath(); g.fill(); g.stroke(); }
+  g.fillStyle = B; g.beginPath(); g.ellipse(0, 0, 15, 12.5, 0, 0, 7); g.fill(); g.save(); g.clip(); g.fillStyle = N; g.beginPath(); g.ellipse(-11, -9, 11, 9, 0.4, 0, 7); g.fill(); g.fillStyle = O; g.beginPath(); g.ellipse(12, -9, 9, 9, 0, 0, 7); g.fill(); g.restore(); g.beginPath(); g.ellipse(0, 0, 15, 12.5, 0, 0, 7); g.stroke();
+  if (sueno) { g.lineWidth = 1.8; for (const q of [-1, 1]) { g.strokeStyle = q < 0 ? '#fff' : L; g.beginPath(); g.arc(q * 6.5, -1, 3.2, 0.25, Math.PI - 0.25); g.stroke(); } }
+  else for (const q of [-1, 1]) { g.fillStyle = '#BFE36B'; g.beginPath(); g.arc(q * 6, -1, 4, 0, 7); g.fill(); g.lineWidth = 1.2; g.strokeStyle = L; g.stroke(); g.fillStyle = L; g.beginPath(); g.ellipse(q * 6, -1, 1.5, 3.2, 0, 0, 7); g.fill(); }
+  g.fillStyle = '#E8798B'; g.beginPath(); g.moveTo(-2, 3.5); g.lineTo(2, 3.5); g.lineTo(0, 5.8); g.fill();
+  g.strokeStyle = L; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, 5.8); g.quadraticCurveTo(-1.5, 8.5, -4, 7.5); g.moveTo(0, 5.8); g.quadraticCurveTo(1.5, 8.5, 4, 7.5); g.stroke(); g.restore(); g.restore();
 }

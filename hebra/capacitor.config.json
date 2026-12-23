@@ -1,0 +1,6 @@
+{
+  "appId": "com.yonghokvlee.hebra",
+  "appName": "Hebra",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false }
+}

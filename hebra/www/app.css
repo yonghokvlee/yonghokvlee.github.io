@@ -37,7 +37,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @keyframes sube{from{opacity:0;transform:translateY(10px)}}
 .gana{position:absolute;left:0;right:0;text-align:center;padding:0 20px;animation:sube .35s both}
 .gana h1{font-size:44px;line-height:1.05;font-weight:700}
-.gana p{font-size:18px;margin-top:6px;color:#ffd19b}
+.gana p{font-size:18px;margin-top:6px;color:#ffd19b;text-wrap:balance}
 .hoja{position:absolute;inset:0;background:#dfe5ee url(data:,);color:var(--tinta);overflow:auto;padding:calc(var(--sa) + 4px) 0 calc(var(--sb) + 30px);animation:entra .22s both}
 @keyframes entra{from{opacity:0;transform:translateY(14px)}}
 .hoja .barra{position:sticky;top:0;background:#dfe5ee;z-index:2}
@@ -58,3 +58,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .semana .si{background:var(--naranja);border:2px solid var(--naranja);color:var(--tinta)}
 .semana .hoy{border:2px solid var(--crudo)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.hoja h3{font-size:18px}
+.reglas{padding-left:22px;margin:6px 0 20px}.reglas li{margin:6px 0}
+.hoja .fila{margin:10px 0 20px}
+.num.loca{position:absolute;left:0;right:0;text-align:center;pointer-events:none;font-size:30px;display:flex;justify-content:center;align-items:center;gap:18px}.tiempo{background:var(--naranja);color:var(--tinta);min-width:58px;border-radius:3px;padding:0 8px}
