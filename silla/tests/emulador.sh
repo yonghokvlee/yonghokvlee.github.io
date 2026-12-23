@@ -1,11 +1,12 @@
 #!/bin/bash
 # La agenda debe sobrevivir a un cierre a la fuerza justo después de guardar, y la copia a una desinstalación.
 set -e; export PATH="$PATH:$HOME/.maestro/bin"; mkdir -p pruebas; APP=com.yonghokvlee.sillallena
-falla() { adb exec-out screencap -p > pruebas/falla.png || true; adb logcat -d > pruebas/log.txt || true; grep -E "FATAL|AndroidRuntime|Capacitor|chromium" pruebas/log.txt | tail -40 | cut -c1-280; maestro hierarchy | grep -oE '"(text|accessibilityText)" : "[^"]+"' | sort -u | head -40 || true; exit 1; }
+falla() { adb exec-out screencap -p > pruebas/falla.png || true; adb logcat -d > pruebas/log.txt || true; grep -E "FATAL|AndroidRuntime|Capacitor|ActivityTaskManager|ActivityManager.*$APP|chromium.*CONSOLE" pruebas/log.txt | tail -50 | cut -c1-280 || true; maestro hierarchy | grep -oE '"(text|accessibilityText)" : "[^"]+"' | sort -u | head -40 || true; exit 1; }
 adb root; sleep 3; adb wait-for-device; adb shell setprop persist.sys.timezone America/Guatemala; adb shell date
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk; adb logcat -c || true
 ( cd pruebas && maestro test ../tests/flujo.yaml ) || falla
-adb shell am force-stop $APP; sleep 1
+# Se abre con am start, que dice si la app arrancó: launchApp de Maestro volvió al inicio sin arrancarla y sin avisar
+adb shell am force-stop $APP; sleep 1; adb shell am start -W -n $APP/.MainActivity
 ( cd pruebas && maestro test ../tests/flujo-despues.yaml ) || falla
 echo "== avisos programados"; adb shell dumpsys alarm | grep -c "$APP" | tee pruebas/alarmas.txt; [ "$(cat pruebas/alarmas.txt)" -gt 0 ] || falla
 echo "== copia en Documentos después de desinstalar"; sleep 4; adb uninstall $APP; adb shell ls -l "/sdcard/Documents/Silla\ Llena/" | tee pruebas/copia.txt

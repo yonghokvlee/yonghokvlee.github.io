@@ -1,6 +1,5 @@
 appId: com.yonghokvlee.sillallena
 ---
-- launchApp
 - extendedWaitUntil: {visible: "Nueva cita", timeout: 60000}
 - tapOn: "Clientela"
 - assertVisible: ".*Karla Mendez.*"
