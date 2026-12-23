@@ -5,6 +5,7 @@ import * as V from "./sonido.js";
 import * as Voz from "./voces.js";
 import * as J from "./juego.js";
 import * as Solo from "./solo.js";
+import * as Ges from "./gestos.js";
 import { TXT } from "./textos.js";
 import * as N from "./nativo.js";
 import { I } from "./iconos.js";
@@ -48,9 +49,9 @@ function repartirInicio() {
 }
 function inicio() {
   vista = "inicio"; N.despierta(false); V.callar(); escampa();
-  const r = J.rachaViva(S, hoy()), v = S.solo, c = S.canto;
+  const c = S.canto;
   const pend = c && c.i >= 0 && c.estado !== "fin" && Date.now() - c.t < 6 * 36e5;
-  const uno = `<button class="btn b2" data-a="feria">${T.feria}<small>${v?.i ? T.sigueSolo(v.i + 1) : r > 1 ? T.racha(r) : T.feriaSub}</small></button>`.replace("btn b2", pend ? "btn b2" : "btn grande"), grupo = `<button class="btn b2" data-a="cantar">${T.cantar}${pend ? "" : `<small>${T.cantarSub}</small>`}</button>`;
+  const uno = `<button class="btn b2" data-a="gestos">${T.gestos}<small>${T.gestosSub}</small></button>`.replace("btn b2", pend ? "btn b2" : "btn grande"), grupo = `<button class="btn b2" data-a="cantar">${T.cantar}${pend ? "" : `<small>${T.cantarSub}</small>`}</button>`;
   pintar(`<div class="casa"><div class="marca"><b>Maicito</b>${lenguas()}<button class="ico" data-a="ajustes" aria-label="${T.ajustes}">${I.ajuste}</button></div>
   <div class="letrero"><h1>¡Lotería!</h1><p>${T.lema}</p></div>
   <button class="mesa" id="mesa" data-a="muestra" aria-label="${T.muestra}"></button>
@@ -63,7 +64,7 @@ const porId = id => CARTAS.find(c => c.id === id);
 const lenguas = () => `<div class="idiomas" role="group" aria-label="${T.idioma}">${IDIOMAS.map(([l, n]) => `<button data-a="idioma" data-v="${l}" aria-pressed="${S.idioma === l}">${n}</button>`).join("")}</div>`;
 function intro() {
   vista = "intro"; quitarHoja();
-  pintar(`<div class="marca sola"><b>Maicito</b>${lenguas()}</div><div class="medio"><div class="abanico" aria-hidden="true">${["sol", "sirena", "luna"].map(id => carta(porId(id))).join("")}</div><h2>${T.introTit}</h2><p>${T.introSub}</p></div><div class="pie"><button class="btn grande" data-a="feria">${T.probar}</button><button class="liga" data-a="saltar">${T.saltar}</button></div>`);
+  pintar(`<div class="marca sola"><b>Maicito</b>${lenguas()}</div><div class="medio"><div class="abanico" aria-hidden="true">${["sol", "sirena", "luna"].map(id => carta(porId(id))).join("")}</div><h2>${T.introTit}</h2><p>${T.introSub}</p></div><div class="pie"><button class="btn grande" data-a="gestos">${T.probar}</button><button class="liga" data-a="saltar">${T.saltar}</button></div>`);
 }
 const PRUEBA = { carton: ["pera", "rana", "arpa", "sol", "sirena", "luna", "rosa", "gallo", "tambor"], sale: ["sol", "corona", "sirena", "luna"] }; // la corona no está en el cartón: también hay que aprender a esperar
 let P = null;
@@ -159,7 +160,7 @@ async function graba() {
 
 /* ---------- Jugar solo: la cadena (solo.js) ---------- */
 const casilla = (n, i, a) => { const c = POR_N[n]; return `<button class="cas${osc(c.id) ? " osc" : ""}" data-a="${a}" data-v="${i}" ${papel(c.id)} aria-label="${c.nombre}">${img(c.id)}<small>${corto(c)}</small></button>`; };
-const solo = () => Solo.iniciar({ S, T, guardar, pintar, barra, img, tra, quitarHoja, vista: x => { vista = x; } });
+const presta = () => ({ S, T, guardar, pintar, barra, img, tra, quitarHoja, vista: x => { vista = x; } }), solo = () => Solo.iniciar(presta());
 
 /* ---------- Cartones ---------- */
 let C = null; // 9 o 16 figuras, o 25 casillas de bingo con la del centro libre
@@ -227,6 +228,7 @@ const A = {
   vozUsa: e => { S.voz = S.voz === false; Voz.encender(S.voz); for (let n = 1; n < 55; n++) V.olvidar(n); e.setAttribute("aria-checked", S.voz); guardar(); }, vozBorrar: () => hoja(`<h2>${T.vozSeguro}</h2><div class="fila"><button class="btn b2" data-a="siVozBorrar">${T.si}</button><button class="btn" data-a="cerrarHoja">${T.no}</button></div>`), siVozBorrar: async () => { await Voz.borrarTodo(); for (let n = 1; n < 55; n++) V.olvidar(n); voces(); },
   otraCanto: async () => { quitarHoja(); otraFigura(); await alTerminar(); K.nueva(); ultima = 0; canto(); N.despierta(true); K.seguir(); }, terminar: async () => { quitarHoja(); await alTerminar(); K.nueva(); S.canto = null; guardar(); inicio(); },
   cerrarCanto: () => { K.pausar(); inicio(); },
+  gestos: () => { S.visto = true; guardar(); V.despertar(); Ges.iniciar(presta()); }, pasarGestos: () => Ges.pasar(), verGestos: () => Ges.ver(), actuar: e => Ges.actuar(+e.dataset.v), tocarGestos: e => Ges.tocar(+e.dataset.v), dejarGestos: () => { Ges.parar(); inicio(); }, finGestos: async () => { await alTerminar(); inicio(); }, otraGestos: async () => { await alTerminar(); Ges.pasar(); },
   feria: () => { S.visto = true; V.despertar(); solo(); }, canta: e => Solo.canta(+e.dataset.v), pista: Solo.pista, verSolucion: Solo.verSolucion, otraRonda: Solo.otra, finSolo: Solo.final,
   dejar: () => { Solo.parar(); inicio(); }, inicioSolo: async () => { await alTerminar(); inicio(); }, otraSolo: async () => { await alTerminar(); solo(); },
   compartir: async () => { const r = await N.compartirTexto(T.share(...Solo.resumen())); if (r) avisar("OK"); },
@@ -244,8 +246,8 @@ N.botonAtras(() => {
   if (vista === "inicio" || vista === "intro") return false; app.querySelector(".ico")?.click(); return true;
 });
 // Si entra una llamada o se abre WhatsApp, se detiene; al volver repite la última carta y sigue sola.
-N.alVolver(() => { if (K.estado === "cantando") { mandoVolver = true; K.pausar(); } if (vista === "solo") { V.callar(); M.parar(); } },
-  async () => { if (mandoVolver) { mandoVolver = false; await V.despertar(); K.oida = false; if (vista === "canto") K.seguir(); } if (vista === "solo") { await V.despertar(); if (S.musica !== false) M.empezar(); } });
+N.alVolver(() => { if (K.estado === "cantando") { mandoVolver = true; K.pausar(); } if (vista === "solo" || vista === "gestos") { V.callar(); M.parar(); } },
+  async () => { if (mandoVolver) { mandoVolver = false; await V.despertar(); K.oida = false; if (vista === "canto") K.seguir(); } if (vista === "solo" || vista === "gestos") { await V.despertar(); if (S.musica !== false && (vista === "solo" || Ges.prueba.listo)) M.empezar(); } });
 if (VOCES) { Voz.encender(S.voz !== false); Voz.leer(); }
 if (S.visto) inicio(); else intro();
-window.maicito = { K, V, S, Voz, Solo: Solo.prueba, get vista() { return vista; } }; // para las pruebas
+window.maicito = { K, V, S, Voz, Solo: Solo.prueba, Ges: Ges.prueba, get vista() { return vista; } }; // para las pruebas
