@@ -6,8 +6,9 @@ import { ZONAS, type Perfil } from './elegir';
 import { leerAgenda, type Agenda, type Idioma } from './logica';
 
 const K_AGENDA = 'finde:agenda', K_PREFS = 'finde:prefs';
-export type Prefs = Perfil & { idioma: Idioma; guardados: string[]; vistos: Record<string, string[]> };
-const INICIAL: Prefs = { idioma: 'es', edad: null, zona: null, siesta: null, gratis: false, guardados: [], vistos: {} };
+export type Prefs = Perfil & { idioma: Idioma; guardados: string[]; vistos: Record<string, string[]>; /** Días con el juego de casa hecho o un paseo. */ hechos: string[]; /** Lugares visitados. */ sellos: string[] };
+const INICIAL: Prefs = { idioma: 'es', edad: null, zona: null, siesta: null, gratis: false, guardados: [], vistos: {}, hechos: [], sellos: [] };
+const lista = (x: unknown): string[] => (Array.isArray(x) ? x.filter((g): g is string => typeof g === 'string') : []);
 const base = leerAgenda(incluida)!;
 const json = async (k: string) => { try { return JSON.parse((await AsyncStorage.getItem(k)) ?? 'null'); } catch { return null; } };
 
@@ -39,7 +40,7 @@ export function usePrefs() {
       siesta: /^\d\d-\d\d$/.test(x?.siesta ?? '') ? x.siesta : null,
       gratis: x?.gratis === true,
       vistos: x?.vistos && typeof x.vistos === 'object' ? Object.fromEntries(Object.entries(x.vistos).filter((v): v is [string, string[]] => Array.isArray(v[1]))) : {},
-      guardados: Array.isArray(x?.guardados) ? x.guardados.filter((g: unknown) => typeof g === 'string') : [],
+      guardados: lista(x?.guardados), hechos: lista(x?.hechos), sellos: lista(x?.sellos),
     }));
   }, []);
   const cambiar = (p: Partial<Prefs>) => setPrefs((x) => {

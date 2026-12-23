@@ -8,6 +8,7 @@ import { Tejido } from './src/Adornos';
 import { Ajustes, textoEdad } from './src/Ajustes';
 import { Boton, Ficha, T } from './src/base';
 import { useAgenda, usePrefs } from './src/datos';
+import { Album, Reto } from './src/Diario';
 import { elegir, evaluar, otroDia, semana, type Contexto, type Plan } from './src/elegir';
 import { anunciosDe, hoyGuate, periodoEn, proxima, sumar } from './src/logica';
 import { Espacio } from './src/Patrocinio';
@@ -48,9 +49,10 @@ function Inicio() {
   }, [tres, fecha, hoy, prefs]);
   if (!prefs) return <View style={{ flex: 1, backgroundColor: C.azul }} />;
   const i = prefs.idioma, t = TEXTOS[i];
+  const hecho = prefs.hechos.includes(hoy) ? prefs.hechos : [...prefs.hechos, hoy];
   const tarjeta = (plan: Plan, f: string, numero?: number) => {
     const id = plan.evento.id, si = prefs.guardados.includes(id);
-    return <Tarjeta key={id} plan={plan} numero={numero} fecha={f} hoy={hoy} i={i} t={t} guardado={si} alGuardar={() => cambiar({ guardados: si ? prefs.guardados.filter((x) => x !== id) : [...prefs.guardados, id] })} />;
+    return <Tarjeta key={id} plan={plan} numero={numero} fecha={f} hoy={hoy} i={i} t={t} guardado={si} alGuardar={() => cambiar({ guardados: si ? prefs.guardados.filter((x) => x !== id) : [...prefs.guardados, id] })} fuimos={prefs.sellos.includes(id)} alIr={() => cambiar(prefs.sellos.includes(id) ? { sellos: prefs.sellos.filter((x) => x !== id) } : { sellos: [...prefs.sellos, id], hechos: hecho })} />;
   };
   const perfil = [prefs.edad !== null && textoEdad(prefs.edad, t), prefs.zona?.replace('Zona ', 'Z')].filter(Boolean).join(' · ');
   const guard = agenda.eventos.filter((e) => prefs.guardados.includes(e.id)).flatMap((e) => { const f = proxima(e, hoy); return f ? [{ e, f }] : []; }).sort((a, b) => a.f.localeCompare(b.f));
@@ -82,11 +84,13 @@ function Inicio() {
       </View>
       {guardados ? <View>
         {guard.map(({ e, f }) => <View key={e.id}><T style={s.h}>{nombreDia(f, i)}, {fechaCorta(f, i)}</T>{tarjeta({ evento: e, periodo: periodoEn(e, f)!, razones: [], puntos: 0 }, f)}</View>)}
+        <Album eventos={agenda.eventos} sellos={prefs.sellos} i={i} t={t} />
         {!guard.length ? <T style={s.vacio}>{t.vacioG}</T> : null}
       </View> : <View>
         {pagados ? <T testID="pagados" style={{ marginBottom: 4 }}>{t.sinGratisHay}</T> : null}
         <T role="heading" style={s.h}>{tres.length === 3 ? (cuando ? t.tresDia + cuando : t.tres) : cuando ? t.pocosDia + cuando : t.pocos}</T>
         {tres.map((x, n) => tarjeta(x, fecha, n + 1))}
+        {fecha === hoy ? <Reto hoy={hoy} edad={prefs.edad} hechos={prefs.hechos} alHacer={() => cambiar({ hechos: hecho })} i={i} t={t} /> : null}
         {tres.length ? <Espacio p={ad1} i={i} t={t} lugar="tres" /> : null}
         {!tres.length ? <T style={s.vacio} testID="vacio">{t.nada}</T> : null}
         {otro ? <Boton testID="otro-dia" fuerte texto={`${t.mejor}: ${nombreDia(otro, i)}, ${fechaCorta(otro, i)}`} onPress={() => setElegida(otro)} /> : null}

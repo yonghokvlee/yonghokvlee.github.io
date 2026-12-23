@@ -1,17 +1,13 @@
-import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { abrir, Boton, T } from './base';
 import type { Plan } from './elegir';
 import type { Idioma } from './logica';
-import { verPremio } from './premio';
 import { C, F } from './tema';
 import { nombreDia, type Textos } from './textos';
 
-/** Plan de siete días, a cambio de ver un anuncio. Todo lo demás de la app sigue abierto sin verlo. */
+/** Plan de siete días, listo para mandar. */
 export function Semana({ dias, abierta, alAbrir, alElegir, i, t }: { dias: { fecha: string; plan: Plan }[]; abierta: boolean; alAbrir: () => void; alElegir: (f: string) => void; i: Idioma; t: Textos }) {
-  const [espera, setEspera] = useState(false);
   if (dias.length < 3) return null;
-  const pedir = async () => { setEspera(true); const si = await verPremio(); setEspera(false); if (si) alAbrir(); };
   const lineas = dias.map(({ fecha, plan: { evento: e, periodo: p } }) => `${nombreDia(fecha, i)} ${+fecha.slice(8)}: ${e.titulo[i]}, ${p.de}, ${e.lugar} (${e.zona})\n${e.fuente.url}`);
   return <View style={s.caja} testID="semana">
     <T role="heading" style={s.h}>{t.semana}</T>
@@ -23,7 +19,7 @@ export function Semana({ dias, abierta, alAbrir, alElegir, i, t }: { dias: { fec
       <View style={{ flexDirection: 'row', marginTop: 8 }}><Boton fuerte testID="compartir-semana" texto={t.compartir} onPress={() => abrir(`https://wa.me/?text=${encodeURIComponent(`${t.semana}\n\n${lineas.join('\n\n')}\n\n${t.visto}`)}`)} /></View>
     </> : <>
       <T style={s.chico}>{t.semanaQue}</T>
-      <View style={{ flexDirection: 'row', marginTop: 8 }}><Boton testID="ver-semana" texto={espera ? t.cargando : t.semanaVer} onPress={() => { if (!espera) pedir(); }} /></View>
+      <View style={{ flexDirection: 'row', marginTop: 8 }}><Boton testID="ver-semana" texto={t.semanaVer} onPress={alAbrir} /></View>
     </>}
   </View>;
 }

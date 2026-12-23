@@ -9,7 +9,7 @@ const es = {
   confirma: 'Confirmá antes de ir', viejo: 'Hace más de una semana que no lo revisamos. Confirmá antes de salir.', reportar: '¿Algo está mal? Avisanos',
   vacio: 'No encontramos planes con estos filtros.', vacioG: 'Guardá un plan con el corazón y lo vas a ver aquí.', limpiar: 'Quitar filtros',
   aviso: 'Guía independiente. No somos la app oficial de ningún centro comercial, museo ni medio. Los horarios pueden cambiar: confirmá en la publicación original.',
-  actualizada: 'Agenda actualizada el', idioma: 'Idioma', anuncio: 'Anuncio', verAnuncio: 'Ver anuncio', semana: 'Tu semana con los peques', semanaQue: 'Un plan distinto para cada día, listo para mandar por WhatsApp.', semanaVer: 'Mirar un anuncio y ver mi semana', cargando: 'Cargando…', visto: 'Lo vi en Finde Peque',
+  actualizada: 'Agenda actualizada el', idioma: 'Idioma', anuncio: 'Anuncio', verAnuncio: 'Ver anuncio', semana: 'Tu semana con los peques', semanaQue: 'Un plan distinto para cada día, listo para mandar por WhatsApp.', semanaVer: 'Ver mi semana', reto: 'Si hoy se quedan en casa', hecho: '¡Lo hicimos!', hechoYa: 'Hecho hoy', racha: 'Racha', dia1: 'día', dias: 'días', fuimos: '¡Fuimos!', yaFuimos: 'Ya fuimos', album: 'Álbum de paseos', albumVacio: 'Tocá un plan y marcá «¡Fuimos!» para ganar su sello.', visto: 'Lo vi en Finde Peque',
 };
 export type Textos = typeof es;
 const en: Textos = {
@@ -22,7 +22,7 @@ const en: Textos = {
   confirma: 'Confirm before going', viejo: 'We have not checked this in over a week. Confirm before you go.', reportar: 'Something wrong? Tell us',
   vacio: 'No plans match these filters.', vacioG: 'Tap the heart on a plan to keep it here.', limpiar: 'Clear filters',
   aviso: 'Independent guide. We are not the official app of any mall, museum or news outlet. Times can change: confirm in the original post.',
-  actualizada: 'Listings updated on', idioma: 'Language', anuncio: 'Ad', verAnuncio: 'See ad', semana: 'Your week with the kids', semanaQue: 'A different plan for each day, ready to send on WhatsApp.', semanaVer: 'Watch an ad to see my week', cargando: 'Loading…', visto: 'Found on Finde Peque',
+  actualizada: 'Listings updated on', idioma: 'Language', anuncio: 'Ad', verAnuncio: 'See ad', semana: 'Your week with the kids', semanaQue: 'A different plan for each day, ready to send on WhatsApp.', semanaVer: 'See my week', reto: 'If you stay home today', hecho: 'We did it!', hechoYa: 'Done today', racha: 'Streak', dia1: 'day', dias: 'days', fuimos: 'We went!', yaFuimos: 'We went', album: 'Outing album', albumVacio: 'Open a plan and tap “We went!” to earn its stamp.', visto: 'Found on Finde Peque',
 };
 const ko: Textos = {
   lema: '아이랑 어디 갈까?', hoy: '오늘', manana: '내일', guardados: '저장', tres: '오늘 갈 곳 3개', tresDia: '갈 곳 3개,', pocos: '오늘 갈 수 있는 곳', pocosDia: '갈 수 있는 곳,',
@@ -34,7 +34,7 @@ const ko: Textos = {
   confirma: '가기 전 확인', viejo: '확인한 지 일주일이 넘었어요. 가기 전에 꼭 확인하세요.', reportar: '틀린 내용이 있나요? 알려 주세요',
   vacio: '조건에 맞는 행사가 없어요.', vacioG: '하트를 누르면 여기에 모여요.', limpiar: '조건 지우기',
   aviso: '독립적으로 만든 안내 앱입니다. 어떤 쇼핑몰, 박물관, 언론사의 공식 앱도 아닙니다. 시간이 바뀔 수 있으니 원래 글에서 확인하세요.',
-  actualizada: '행사 정보 업데이트', idioma: '언어', anuncio: '광고', verAnuncio: '광고 보기', semana: '아이와 보내는 일주일', semanaQue: '날마다 다른 곳을 골라 WhatsApp으로 바로 보낼 수 있어요.', semanaVer: '광고 보고 일주일 계획 받기', cargando: '불러오는 중…', visto: 'Finde Peque에서 봤어요',
+  actualizada: '행사 정보 업데이트', idioma: '언어', anuncio: '광고', verAnuncio: '광고 보기', semana: '아이와 보내는 일주일', semanaQue: '날마다 다른 곳을 골라 WhatsApp으로 바로 보낼 수 있어요.', semanaVer: '일주일 계획 보기', reto: '오늘 집에 있다면', hecho: '했어요!', hechoYa: '오늘 완료', racha: '연속', dia1: '일', dias: '일', fuimos: '다녀왔어요!', yaFuimos: '다녀온 곳', album: '나들이 도장첩', albumVacio: '갈 곳을 눌러 "다녀왔어요!"를 표시하면 도장을 받아요.', visto: 'Finde Peque에서 봤어요',
 };
 export const TEXTOS: Record<Idioma, Textos> = { es, en, ko };
 const DIAS: Record<Idioma, string[]> = {

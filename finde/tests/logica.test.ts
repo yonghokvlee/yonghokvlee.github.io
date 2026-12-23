@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { elegir, evaluar, km, otroDia, semana, type Contexto } from '../src/elegir.ts';
-import { anunciosDe, errores, hoyGuate, leerAgenda, periodoEn, proxima, sinRevisar, type Evento } from '../src/logica.ts';
+import { racha, retoDe, RETOS } from '../src/retos.ts';
+import { anunciosDe, errores, hoyGuate, leerAgenda, periodoEn, proxima, sinRevisar, sumar, type Evento } from '../src/logica.ts';
 const agenda = JSON.parse(readFileSync(new URL('../datos/eventos.json', import.meta.url), 'utf8'));
 const evs: Evento[] = agenda.eventos, de = (id: string) => evs.find((e) => e.id === id)!;
 const ctx = (p: Partial<Contexto> = {}): Contexto => ({ edad: null, zona: null, siesta: null, gratis: false, lluvia: false, hoy: '2026-12-23', fecha: '2026-12-26', ahora: 600, ...p });
@@ -82,6 +83,19 @@ test('la edad cambia los planes y a un bebé no le toca un parque de trampolines
   for (let d = 0; d < 14; d++) { const f = new Date(Date.parse('2026-12-26') + d * 864e5).toISOString().slice(0, 10), v = (edad: number) => elegir(evs, ctx({ fecha: f, hoy: f, ahora: 540, edad, lluvia: d % 2 === 0 })).map((x) => x.evento.id); assert.ok(!v(0).some((id) => id === 'air-square' || id.startsWith('skyzone'))); }
 });
 test('la semana no repite planes', () => { const s = semana(evs, ctx({ hoy: '2026-12-26', fecha: '2026-12-26' })), v = s.map((x) => x.plan.evento.id); assert.ok(v.length >= 5); assert.equal(new Set(v).size, v.length); });
+test('el juego del día cambia cada día, sirve para la edad y tarda en repetirse', () => {
+  for (const edad of [null, 0, 1, 2, 3, 5, 8, 10]) {
+    const v = Array.from({ length: 8 }, (_, n) => retoDe(sumar('2026-12-26', n), edad));
+    assert.equal(new Set(v.map((r) => r.id)).size, 8, `edad ${edad}`);
+    if (edad !== null) assert.ok(v.every((r) => edad >= r.edades[0] && edad <= r.edades[1]));
+  }
+  assert.ok(RETOS.every((r) => [r.titulo, r.como].every((t) => t.es && t.en && t.ko)));
+});
+test('la racha aguanta un día perdido por semana y no se rompe antes de que termine hoy', () => {
+  const d = (n: number) => sumar('2026-12-26', -n);
+  assert.equal(racha([], d(0)), 0); assert.equal(racha([d(0)], d(0)), 1); assert.equal(racha([d(1), d(2)], d(0)), 2);
+  assert.equal(racha([d(0), d(1), d(3), d(4)], d(0)), 4); assert.equal(racha([d(0), d(3), d(4)], d(0)), 1);
+});
 test('una descarga dañada no rompe la agenda', () => {
   assert.equal(leerAgenda(null), null);
   assert.equal(leerAgenda({ version: 2 }), null);

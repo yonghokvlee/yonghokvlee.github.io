@@ -10,8 +10,8 @@ import { fechaCorta, nombreDia, type Textos } from './textos';
 
 const ORDEN: Razon[] = ['tuZona', 'cerca', 'techo', 'soloHoy', 'ultimo', 'peques', 'siesta'];
 /** Un plan. Los tres elegidos llevan número y testID "pick-"; el resto, "evento-". */
-export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar }: {
-  plan: Plan; numero?: number; fecha: string; hoy: string; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void;
+export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, fuimos, alIr }: {
+  plan: Plan; numero?: number; fecha: string; hoy: string; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; fuimos: boolean; alIr: () => void;
 }) {
   const { width, height, fontScale } = useWindowDimensions(), apretado = height < 700 || fontScale > 1.15, angosto = width < 380 || fontScale > 1.15;
   const [abierta, setAbierta] = useState(false), { evento: e, periodo: p } = plan, c = CAT[e.categoria];
@@ -53,6 +53,7 @@ export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar }:
       {e.nota ? <T>{e.nota[i]}</T> : null}
       <T style={s.chico}>{datos.join('. ')}.{!e.fijo && p.desde !== p.hasta && p.hasta !== fecha ? ` ${t.hasta} ${fechaCorta(p.hasta, i)}.` : ''}</T>
       <View style={s.botones}>
+        {fecha === hoy || fuimos ? <Boton testID={`fuimos-${e.id}`} fuerte={!fuimos} texto={fuimos ? `✓ ${t.yaFuimos}` : t.fuimos} onPress={alIr} /> : null}
         {e.reserva ? <Boton texto={t.reservar} fuerte onPress={() => abrir(e.reserva!)} /> : null}
         <Boton texto={t.mapa} onPress={() => abrir(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.lugar}, ${e.zona}, Guatemala`)}`)} />
         {CONTACTO ? <Boton texto={t.reportar} onPress={() => abrir(CONTACTO)} /> : null}

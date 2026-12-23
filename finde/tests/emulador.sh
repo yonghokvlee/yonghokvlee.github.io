@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instala el APK en un emulador y comprueba lo que la web no puede: que abre, muestra tres planes y carga el anuncio de prueba debajo.
+# Instala el APK en un emulador y comprueba lo que la web no puede: que abre, muestra los planes y el juego del día, y no trae publicidad.
 set -eu
 mkdir -p pruebas
 P=com.yonghokvlee.findepeque
@@ -11,6 +11,8 @@ sleep 15; ver inicio
 N=$(grep -o 'resource-id="pick-[^"]*"' pruebas/inicio.xml | sort -u | wc -l)
 echo "planes en pantalla: $N"; [ "$N" -ge 2 ]
 for i in 1 2 3 4; do adb shell input swipe 500 1500 500 1000 300; sleep 2; ver "abajo$i"; done
-adb logcat -d | grep -iE "FATAL EXCEPTION|ReactNativeJS|Ads  " | tail -40 > pruebas/registro.txt || true
+adb logcat -d | grep -iE "FATAL EXCEPTION|ReactNativeJS" | tail -40 > pruebas/registro.txt || true
 ! grep -q "FATAL EXCEPTION" pruebas/registro.txt
-if grep -qE 'text="(Anuncio|Ad)"' pruebas/abajo*.xml; then echo "anuncio de prueba: visible"; else echo "anuncio de prueba: NO apareció"; tail -20 pruebas/registro.txt; exit 1; fi
+grep -q 'resource-id="reto"' pruebas/*.xml || { echo "falta el juego del día"; exit 1; }
+! grep -qE 'text="(Anuncio|Ad)"' pruebas/*.xml || { echo "hay un anuncio y no debería"; exit 1; }
+echo "todo bien"

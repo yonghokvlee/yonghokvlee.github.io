@@ -1,13 +1,12 @@
 import { StyleSheet, View } from 'react-native';
-import { Anuncio } from './Anuncio';
 import { abrir, Boton, T } from './base';
 import type { Idioma, Patrocinio } from './logica';
 import { C, F } from './tema';
 import type { Textos } from './textos';
 
-/** Un espacio publicitario: primero un negocio local; si no hay, AdMob. Nunca entra en los tres planes elegidos. */
+/** Un espacio publicitario. Apagado al lanzar: solo aparece si la agenda trae `anuncios`. Nunca entra en los tres planes elegidos. */
 export function Espacio({ p, i, t, lugar }: { p?: Patrocinio; i: Idioma; t: Textos; lugar: string }) {
-  if (!p) return <Anuncio t={t} />;
+  if (!p) return null;
   return <View testID={`anuncio-${lugar}`} style={sA.caja}>
     <T style={sA.marca}>{t.anuncio}</T>
     <T numberOfLines={2} style={sA.titulo}>{p.titulo[i]}</T>
