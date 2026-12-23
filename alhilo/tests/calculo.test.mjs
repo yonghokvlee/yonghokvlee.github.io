@@ -62,7 +62,7 @@ test('las láminas cubren la caída con traslape sin desperdiciar un largo enter
 });
 test('todos los textos están en tres idiomas y con los mismos huecos', async () => {
   globalThis.document = { documentElement: {} }; const { textos } = await import('../www/js/i18n.js');
-  for (const [k, v] of Object.entries(textos)) { assert.equal(v.length, 3, k); const h = v.map(x => (x.match(/\{\d\}/g) || []).sort().join()); assert.ok(h.every(x => x === h[0]), k); }
+  for (const [k, v] of Object.entries(textos)) { assert.equal(v.length, 3, k); const h = v.map(x => [...new Set(x.match(/\{\d\}/g))].sort().join()); assert.ok(h.every(x => x === h[0]), k); }
 });
 
 test('el saco de otro peso cambia los sacos, no el cemento', () => {

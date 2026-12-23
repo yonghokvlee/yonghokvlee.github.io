@@ -1,12 +1,20 @@
 appId: com.yonghokvlee.alhilo
 ---
 - launchApp: {clearState: true}
-- extendedWaitUntil: {visible: "Agregar a mi lista|Add to my list", timeout: 60000}
-- tapOn: "Ajustes|Settings"
+- extendedWaitUntil: {visible: "Siguiente|Next|다음", timeout: 60000}
 - tapOn: "Español"
-- back
-- extendedWaitUntil: {visible: "Agregar a mi lista", timeout: 10000}
+- extendedWaitUntil: {visible: "Siguiente", timeout: 10000}
+- takeScreenshot: 0-presentacion
+- tapOn: "Siguiente"
+- waitForAnimationToEnd
+- takeScreenshot: 0-presentacion-2
+- tapOn: "Saltar"
+- extendedWaitUntil: {visible: "¿Qué va a hacer.*", timeout: 10000}
 - takeScreenshot: 1-inicio
+- tapOn: "Pared de block"
+- extendedWaitUntil: {visible: "Agregar a mi lista", timeout: 10000}
+- waitForAnimationToEnd
+- takeScreenshot: 2-pared
 - scrollUntilVisible: {element: "Puerta", direction: DOWN}
 - tapOn: "Puerta"
 - waitForAnimationToEnd
@@ -20,14 +28,16 @@ appId: com.yonghokvlee.alhilo
 - takeScreenshot: 4-compartir
 - back
 - extendedWaitUntil: {visible: "Enviar lista", timeout: 10000}
-- tapOn: "Mezcla"
+- back
+- extendedWaitUntil: {visible: "¿Qué va a hacer.*", timeout: 10000}
+- tapOn: "Hacer la mezcla"
 - extendedWaitUntil: {visible: "Sacos de cemento.*", timeout: 10000}
 - takeScreenshot: 5-mezcla
 - back
-- extendedWaitUntil: {visible: "Agregar a mi lista", timeout: 10000}
+- extendedWaitUntil: {visible: "¿Qué va a hacer.*", timeout: 10000}
 - stopApp
 - launchApp
-- extendedWaitUntil: {visible: "Agregar a mi lista", timeout: 60000}
-- tapOn: "Lista.*"
+- extendedWaitUntil: {visible: "¿Qué va a hacer.*", timeout: 60000}
+- tapOn: "Mi lista.*"
 - extendedWaitUntil: {visible: "Enviar lista", timeout: 10000}
 - takeScreenshot: 6-guardado

@@ -1,8 +1,11 @@
 // El dibujo de cada trabajo, a escala. Todo es trazo propio en canvas.
 import { colocar, laminas, LAMINAS, PIE } from './calculo.js';
-const CIELO = '#E9EBE6', TINTA = '#1D2022', HILO = '#FF4A1C', JUNTA = '#D3D6D1', MADERA = '#B08A5B', MADERA2 = '#8E6C42', TIERRA = '#A8573A';
+const CIELO = '#E9EBE6', TINTA = '#1D2022', HILO = '#FF4A1C', JUNTA = '#DAD8CE', MADERA = '#B08A5B', MADERA2 = '#8E6C42', TIERRA = '#C2623C';
 const ruido = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-const gris = (n, k = 0) => { const c = 138 + Math.round(n * 30) + k; return `rgb(${c},${c + 3},${c - 1})`; };
+const gris = (n, k = 0) => { const c = 150 + Math.round(n * 30) + k; return `rgb(${c},${c + 3},${c - 1})`; };
+// Fotos de Blender (arte/frente.py). Hasta que cargan se dibuja con trazos.
+let caras = null, herr = null;
+export function cargar(url, alListo) { [caras, herr] = ['caras', 'herramienta'].map(n => { const i = new Image(); i.onload = () => { clave = ''; alListo(); }; i.src = url(n); return i; }); }
 let grano;
 function patron(ctx) {
   if (!grano) {
@@ -14,13 +17,14 @@ function patron(ctx) {
 const suave = x => 1 - (1 - x) ** 3, lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const poli = (c, pts, relleno, linea) => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); if (relleno) { c.fillStyle = relleno; c.fill(); } if (linea) { c.strokeStyle = linea; c.lineWidth = 1; c.stroke(); } };
 
-export function encuadre(t, W, H) {
+export function encuadre(t, W, H, chico) {
+  const mx = chico ? 26 : 76, my = chico ? 26 : 66, mp = chico ? 14 : 84;
   if (t.tipo === 'pared' || t.tipo === 'repello') {
-    const e = Math.min((W - 76) / t.largo, (H - 66) / t.alto, 120);
-    return { e, x0: Math.max(34, (W - t.largo * e) / 2 - 8), y0: H - 32 };
+    const e = Math.min((W - mx) / t.largo, (H - my) / t.alto, 120);
+    return { e, x0: Math.max(chico ? 14 : 34, (W - t.largo * e) / 2 - (chico ? 0 : 8)), y0: H - (chico ? 12 : 32) };
   }
   if (t.tipo === 'piso' || t.tipo === 'ceramica' || t.tipo === 'techo') {
-    const cx = 0.866, cy = 0.5, e = Math.min((W - 76) / ((t.largo + t.ancho) * cx), (H - 84) / ((t.largo + t.ancho) * cy), 90);
+    const cx = 0.866, cy = 0.5, e = Math.min((W - (chico ? 14 : 76)) / ((t.largo + t.ancho) * cx), (H - mp) / ((t.largo + t.ancho) * cy), 90);
     const w = (t.largo + t.ancho) * cx * e, h = (t.largo + t.ancho) * cy * e;
     return { e, x0: (W - w) / 2 + t.ancho * cx * e, y0: (H - h) / 2 + 4 };
   }
@@ -70,11 +74,13 @@ function pared(c, W, H, t, { e, x0, y0 }, s) {
     const x = X(p.x), y = Y(p.y + p.h) - (1 - k) * 22, w = p.w * e, h = p.h * e; c.globalAlpha = k;
     c.fillStyle = JUNTA; c.fillRect(x, y, w + 0.4, h + 0.4);
     const a = x + gap / 2, b = y + gap, w2 = Math.max(1, w - gap), h2 = Math.max(1, h - gap);
-    c.fillStyle = gris(ruido(Math.round(p.x * 100), p.hilada)); c.fillRect(a, b, w2, h2);
-    if (e > 24) { c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(a, b, w2, 1); c.fillStyle = 'rgba(29,32,34,.2)'; c.fillRect(a, b + h2 - 1.2, w2, 1.2); }
+    const azar = ruido(Math.round(p.x * 100), p.hilada);
+    if (caras?.naturalWidth && e > 14) { c.drawImage(caras, 0, 76 * Math.floor(azar * 3.99), Math.max(20, 156 * Math.min(1, p.w / 0.4)), Math.max(10, 76 * Math.min(1, p.h / 0.2)), a, b, w2, h2); c.fillStyle = `rgba(${azar > 0.5 ? '255,250,240' : '29,32,34'},${(Math.abs(azar - 0.5) * 0.24).toFixed(3)})`; c.fillRect(a, b, w2, h2); }
+    else { c.fillStyle = gris(azar); c.fillRect(a, b, w2, h2); }
+    if (e > 24 && !caras?.naturalWidth) { c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(a, b, w2, 1); c.fillStyle = 'rgba(29,32,34,.2)'; c.fillRect(a, b + h2 - 1.2, w2, 1.2); }
   });
   c.globalAlpha = 1;
-  if (s.prog >= 1 && e > 18) { c.save(); c.beginPath(); pz.forEach(p => c.rect(X(p.x), Y(p.y + p.h), p.w * e, p.h * e)); c.clip(); c.fillStyle = patron(c); c.fillRect(X(0), top, t.largo * e, t.alto * e); c.restore(); }
+  if (s.prog >= 1 && e > 18 && !caras?.naturalWidth) { c.save(); c.beginPath(); pz.forEach(p => c.rect(X(p.x), Y(p.y + p.h), p.w * e, p.h * e)); c.clip(); c.fillStyle = patron(c); c.fillRect(X(0), top, t.largo * e, t.alto * e); c.restore(); }
   if (t.tipo === 'repello') {
     const f = X(0) + t.largo * e * 0.74 * suave(s.prog); c.beginPath(); c.moveTo(X(0), y0); c.lineTo(X(0), top); c.lineTo(f, top);
     const pasos = 9; for (let i = 1; i <= pasos; i++) { const y = top + (y0 - top) * i / pasos; c.quadraticCurveTo(f + (ruido(i, 9) - 0.35) * 46, y - (y0 - top) / pasos / 2, f + (ruido(i, 4) - 0.5) * 26, y); }
@@ -96,6 +102,7 @@ function pared(c, W, H, t, { e, x0, y0 }, s) {
 }
 // Cubeta de 37 cm y pala de 1.45 m: dan la escala de la pared
 function herramientas(c, x, y, e) {
+  if (herr?.naturalWidth) { c.drawImage(herr, x - 0.2 * e, y - 1.4 * e, 1.4 * e, 1.4 * e); return; }
   const p = (a, b) => [x + a * e, y - b * e];
   c.strokeStyle = MADERA; c.lineWidth = Math.max(2, 0.04 * e); c.beginPath(); c.moveTo(...p(0.34, 0.28)); c.lineTo(...p(0.13, 1.36)); c.stroke();
   c.strokeStyle = TINTA; c.lineWidth = Math.max(2, 0.045 * e); c.beginPath(); c.moveTo(...p(0.07, 1.37)); c.lineTo(...p(0.2, 1.4)); c.stroke();
@@ -147,7 +154,7 @@ function techo(c, W, H, t, { e, x0, y0 }, s) {
 }
 function columna(c, W, H, t, q, s) {
   // Un tramo de 1.10 m: colado a la izquierda, armado a la vista a la derecha
-  const L = 1.1, a = t.a / 100, b = t.b / 100, e = Math.min((W - 60) / ((L + a) * 0.866), (H - 74) / ((L + a) * 0.5 + b), 330);
+  const L = 1.1, a = t.a / 100, b = t.b / 100, e = Math.min((W - (mudo ? 14 : 60)) / ((L + a) * 0.866), (H - (mudo ? 12 : 74)) / ((L + a) * 0.5 + b), 330);
   const x0 = (W - (L + a) * 0.866 * e) / 2 + a * 0.866 * e, y0 = (H - ((L + a) * 0.5 + b) * e) / 2 + b * e;
   const P = (x, y, z) => [x0 + (x - y) * 0.866 * e, y0 + (x + y) * 0.5 * e - z * e], k = suave(s.prog), hay = t.varilla && t.varillas, lx = Math.max(0.01, L * (hay || t.estribo ? 0.45 : 0.8) * k);
   poli(c, [P(-0.03, -0.03, 0), P(L + 0.03, -0.03, 0), P(L + 0.03, a + 0.03, 0), P(-0.03, a + 0.03, 0)], MADERA); poli(c, [P(0, -0.02, 0), P(L, -0.02, 0), P(L, -0.02, b), P(0, -0.02, b)], '#C29C6C', MADERA2);
@@ -162,9 +169,4 @@ function columna(c, W, H, t, q, s) {
   poli(c, [P(lx, 0, b), P(lx, a, b), P(lx, a, 0), P(lx, 0, 0)], '#7E837F'); poli(c, [P(0, 0, b), P(lx, 0, b), P(lx, a, b), P(0, a, b)], '#B7BBB6');
   for (let i = 0; i < 46; i++) { const [x, y] = P(lx, a * (0.06 + ruido(i, 1) * 0.88), b * (0.05 + ruido(i, 2) * 0.9)); c.fillStyle = ruido(i, 3) > 0.5 ? '#BCC0BB' : '#575C5A'; c.beginPath(); c.arc(x, y, 1 + ruido(i, 4) * 2.4, 0, 7); c.fill(); }
   const m = P(0, a / 2, b), n = P(0, a, b / 2); cota(c, `${t.a} cm`, m[0] - 6, m[1] - 17, -Math.PI / 6); cota(c, `${t.b} cm`, Math.max(14, n[0] - 15), n[1], -Math.PI / 2);
-}
-// Cubetas llenas para la pantalla de mezcla
-export function cubetas(n, color) {
-  const una = l => { const y = 34 - 27 * l, x = 4 * (1 - l) ; return `<svg viewBox="0 0 40 40" class="cub"><path d="M4 6h32l-4 30h-24z" fill="#F1F1EC"/><path d="M${7.7 - 3.2 * l} ${y}Q20 ${y - (l > 0.9 ? 3 : 1)} ${32.3 + 3.2 * l} ${y}L32 36h-24z" fill="${color}"/><path d="M4 6h32l-4 30h-24z" fill="none" stroke="${TINTA}" stroke-width="1.6" stroke-linejoin="round"/></svg>`; };
-  let h = ''; for (let i = 0; i < Math.ceil(n - 0.01); i++) h += una(Math.min(1, n - i)); return h;
 }
