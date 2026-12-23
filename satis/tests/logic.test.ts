@@ -6,7 +6,8 @@ import { proximos } from '../src/logic/avisos.ts';
 import { anotarCorte, MAX_DIA, tocaCorte } from '../src/logic/cortes.ts';
 import { marcarDia, MAX_CARPAS, numDia, SIN_RACHA, verRacha } from '../src/logic/dias.ts';
 import { metasDe, SIN_METAS } from '../src/logic/metas.ts';
-import { armar, responder, retoDe, simulacro } from '../src/logic/repaso.ts';
+import { ITEMS } from '../src/data/banco.ts';
+import { armar, type Memoria, responder, retoDe, simulacro } from '../src/logic/repaso.ts';
 import { cuantasCaben, MAX_PREG, MIN_PREG, nuevoRitmo, RITMO_INICIAL } from '../src/logic/ritmo.ts';
 
 const subir = (dias: number[]) => dias.reduce((r, d) => marcarDia(r, d), SIN_RACHA as ReturnType<typeof marcarDia> | typeof SIN_RACHA);
@@ -47,4 +48,12 @@ test('Subida, reto y simulacro nunca repiten una pregunta', () => {
 });
 test('Lo guardado con forma rara no traba la app', () => {
   for (const x of [null, 5, 'x', [], { mats: 'len' }, { mem: { a: 5 }, racha: 7, curso: { ids: 3 }, ritmo: 'x', metas: 3 }]) { const d = sanear(x); assert.ok(Array.isArray(d.mats)); assert.equal(typeof d.ritmo, 'number'); assert.equal(typeof d.metas, 'object'); assert.equal(d.curso, null); }
+});
+
+test('volver después de dos semanas: primero lo que mejor se sabía', () => {
+  const l = ITEMS.filter((i) => i.m === 'len').slice(0, 40), m: Memoria = {};
+  l.forEach((i, k) => { m[i.id] = { c: k < 20 ? 0 : 2, v: k < 20 ? 3 : 5, n: 3 }; });
+  const flojas = (hoy: number) => armar(m, ['len'], hoy, conSemilla(4)).filter((id) => m[id]?.c === 0).length;
+  assert.ok(flojas(20) === 0, 'tras la pausa salen primero las firmes');
+  assert.ok(flojas(5) > 0, 'sin pausa salen primero las flojas');
 });

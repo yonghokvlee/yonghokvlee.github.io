@@ -21,7 +21,7 @@ export function Inicio({ datos, dia, ir, premio }: { datos: Datos; dia: number; 
   const [m, setM] = useState<Materia>(() => [...datos.mats].sort((a, b) => altura(datos.mem, a) / MATERIAS[a].metros - altura(datos.mem, b) / MATERIAS[b].metros)[0]);
   const [juegos, setJuegos] = useState(false), hoy = metasDe(datos, dia), lista = { reto: hoy.reto, rafaga: hoy.rafaga, simulacro: false }, caben = cuantasCaben(datos.ritmo), mat = MATERIAS[m], h = altura(datos.mem, m), alto = Math.max(200, Math.min(400, (height - 400) * 0.85)), sem = semanasPara(datos.prueba, new Date()), reto = datos.reto.dia === dia && datos.reto.res.length === 5;
   // Un solo renglón, y solo cuando dice algo útil.
-  const aviso = r.usadas ? tr('Una carpa cuidó tu racha.') : hoy.n === 3 ? tr('¡Las 3 de hoy, listas!') : r.hoyHecho ? tr('Hoy llevás {n} de 3', { n: hoy.n }) : '';
+  const aviso = r.usadas ? tr('Una carpa cuidó tu racha.') : hoy.n === 3 ? tr('¡Todo lo de hoy, listo!') : r.hoyHecho ? tr('Hoy te falta: {x}', { x: [!hoy.reto && tr('Reto'), !hoy.rafaga && tr('Ráfaga')].filter(Boolean).join(' + ') }) : '';
   return <View style={{ flex: 1, backgroundColor: C.cielo }}>
     <View style={{ paddingTop: marco.top + 6, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center' }}>
       <View testID="racha" accessible accessibilityLabel={tr('Días seguidos: {n}', { n: r.viva })} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, flex: 1 }}>
