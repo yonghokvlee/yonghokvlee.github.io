@@ -23,6 +23,10 @@ p+p{margin-top:8px}.mid{color:var(--mid)}.sm{font-size:16px}
 .top b{font-size:20px}.top>button{min-width:48px;min-height:48px;padding:8px 12px 8px 0}
 .langs{display:flex;gap:2px;margin-right:-8px}.langs button{min-width:46px;min-height:44px;text-align:center;padding:4px 7px;font-size:16px;color:var(--mid)}
 .langs [aria-pressed=true]{color:var(--anil);font-weight:700;text-decoration:underline;text-decoration-color:var(--grana);text-decoration-thickness:3px;text-underline-offset:7px}
+.top>.casa{display:flex;align-items:center;gap:8px;padding:8px 0 8px 12px;margin-left:auto}.casa .i{width:24px;height:24px}
+.top>.quien{font-weight:700;font-size:20px}.ab{display:inline-block;width:9px;height:9px;border:solid var(--grana);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 0 4px 12px}
+dialog{width:min(100% - 40px,440px);margin:auto;padding:28px 24px 24px;border:0;border-top:5px solid var(--grana);color:var(--anil);background:#fff}dialog::backdrop{background:rgba(23,36,79,.55)}
+dialog h2{font-size:26px;margin-bottom:10px}dialog p{margin-bottom:22px}dialog .alt{margin-top:14px}
 .bar{height:3px;background:var(--raya);margin-bottom:32px}.bar i{display:block;height:100%;background:var(--grana)}
 /* la tela */
 .lienzo{display:block;width:calc(100% + 2*var(--g));margin:0 calc(-1*var(--g)) 26px;height:min(38vh,300px)}

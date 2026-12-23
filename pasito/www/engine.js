@@ -119,7 +119,8 @@ function rank(area, c, log, today, st, ban, w, salt) {
 export function planDay(c, log, today, w = W, salt = "") {
   const st = steps(c, log, w), share = need(c, w);
   const mains = log.filter(e => e.main && e.d < today).slice(-13);
-  const ban = new Set(log.filter(e => e.d >= today - 1 && e.d < today).map(e => e.id));
+  const off = Object.entries(c.no || {}).filter(([, d]) => d >= today).map(([id]) => id); // lo que la familia pidió cambiar, hasta esa fecha
+  const ban = new Set([...off, ...log.filter(e => e.d >= today - 1 && e.d < today).map(e => e.id)]);
   const n = mains.length + 1;
   const lastArea = mains.length ? BY[mains[mains.length - 1].id]?.area : null;
   const order = AREAS.map(k => {

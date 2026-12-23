@@ -31,6 +31,13 @@ async function visit(lang, width) {
   if (lang === "es" && width === 360) { const see = q => p.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); return r.bottom <= 576; }, q); await p.setViewportSize({ width, height: 640 });
     const keep = await p.evaluate(() => localStorage["pasito.v1"]); await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]); S.log = [2, 1].map(k => ({ ...S.log[0], d: S.log[0].d - k })); S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); }); await p.reload(); seen.fold = await see(".hero .go"); await p.click(".hero .go"); await c("rate"); await c("res:3"); await c("fin"); seen.mile = await p.locator("text=/llevan 3 juegos/").count();
     await p.evaluate(() => localStorage.clear()); await p.reload(); seen.fold &&= await see(".go"); await p.evaluate(k => localStorage["pasito.v1"] = k, keep); await p.setViewportSize({ width, height: 760 }); await p.reload(); }
+  // Lo que otras apps no resuelven: volver al inicio, cambiar lo que no gusta, varios hijos
+  if (lang === "es" && width === 360) { const st = () => p.evaluate(() => JSON.parse(localStorage["pasito.v1"])), keep = await st();
+    await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]); S.log = []; S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); }); await p.reload();
+    await p.click(".hero .go"); await c("inicio"); await chk("pregunta"); const dq = await p.locator("dialog").count(); await c("cerrar"); const stay = await p.locator(".steps li").count(); await c("inicio"); await c("casa"); seen.home = dq === 1 && stay === 3 && await p.locator(".hero").count() === 1;
+    await p.click(".hero .go"); const a0 = await p.innerText("h1"); await p.click('[data-a^="cambia:"]'); await chk("cambiar"); await p.click('[data-a$=":60"]'); const a1 = await p.innerText("h1"), S1 = await st(), id0 = Object.keys(S1.child.no)[0], T = Math.floor(Date.now() / 864e5); seen.swap = a0 !== a1 && Array.from({ length: 28 }, (_, i) => E.planDay(S1.child, [], T + i)).every(q => ![q.main, ...q.extra].includes(id0));
+    await c("rate"); await c("res:2"); await c("inicio"); await c("tab:mas"); await c("tab:hijo"); await c("nuevo"); await c("age:60"); await c("prio:soc"); await c("fnext"); const S2 = await st(); await chk("hoy-hijo2"); await c("cual"); await chk("cual"); await c("otro:0"); const S3 = await st(); seen.kids = S2.log.length === 0 && S2.child.ageM === 60 && S3.log.length === 1 && S3.child.ageM === 36 && S3.otros.length === 1;
+    await p.evaluate(k => localStorage["pasito.v1"] = JSON.stringify(k), keep); await p.reload(); }
   // 20 días de historial: repaso, cambio y regreso
   await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]), d = S.log[0].d, ids = ["len-animales", "soc-cucu", "aba-imita", "mot-tira", "auto-manga"]; S.log = Array.from({ length: 14 }, (_, i) => ({ d: d - 13 + i, id: ids[i % 5], r: i < 7 ? 1 : 2, signs: i < 7 ? [] : ["look", "sound"], main: true, min: 5 })); S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); });
   await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]); S.rate = [{}, {}]; localStorage["pasito.v1"] = JSON.stringify(S); }); await p.reload(); await chk("hoy20"); const nChk = await p.locator('[data-a^="chk:"]').count(); await p.evaluate(() => { const S = JSON.parse(localStorage["pasito.v1"]); S.log.forEach(e => e.d--); S.plans = {}; localStorage["pasito.v1"] = JSON.stringify(S); }); await p.reload(); await chk("hoy21"); seen.direct = (await p.locator(".hero .go").count()) === 1; seen.chk = nChk; seen.hoy = await p.locator("#app button").count(); await p.click(".hero .go"); seen.one = await p.locator(".steps li").count(); seen.act = await p.locator("#app button").count();
@@ -43,28 +50,28 @@ const claims = (all.match(/[^."]*(\bcura\b|\bcurar|\bcure\b|normaliz|garantiz|gu
 /* puntaje */
 add("A1", 3, seen.direct && seen.one === 3, "다시 열면 바로 오늘 활동, 1번 눌러 방법");
 add("A2", 3, seen.setup <= 5 && seen.hoy <= 5, `첫 설정 ${seen.setup}번, 오늘 화면 버튼 ${seen.hoy}개`);
-add("A3", 5, !ec.nomat && !ec.late, `물건 없음 ${ec.nomat}, 시간 초과 ${ec.late} / ${ec.n}일`);
+add("A3", 4, !ec.nomat && !ec.late, `물건 없음 ${ec.nomat}, 시간 초과 ${ec.late} / ${ec.n}일`);
 add("A4", 3, !ec.consec && ec.minDistinct >= 12, `연속 ${ec.consec}, 가장 적은 종류 ${ec.minDistinct} (${ec.who})`);
 add("A5", 3, E.ACTS.every(a => a.es[8]) && seen.rest === 14, `2분 버전 ${E.ACTS.length}개, 쉬어도 기록 ${seen.rest}개 유지`);
 add("A6", 5, s.w4 >= .8, `4주차 주 4일 이상 ${(s.w4 * 100).toFixed(1)}%`);
 add("A7", 3, s.done >= .7, `완료율 ${pct(s.done)}`);
 add("A8", 3, s.min >= 13, `하루 체류 중앙값 ${s.min.toFixed(1)}분`);
-add("F1", 4, seen.ahaTaps <= 3, `${seen.ahaTaps}번 눌러 아이 반응과 뜻`);
+add("F1", 3, seen.ahaTaps <= 3, `${seen.ahaTaps}번 눌러 아이 반응과 뜻`);
 add("F2", 4, s.ease >= .8, `쉽게 따라 하겠다 4~5점 ${pct(s.ease)}`);
 add("F3", 4, s.use >= .8, `효과 있겠다 4~5점 ${pct(s.use)}`);
 add("F4", 3, s.both >= .7, `둘 다 ${pct(s.both)}`);
-add("F5", 3, seen.q === 5 && seen.rate === 1, "첫 활동 뒤 두 질문, 폰에 저장");
+add("F5", 2, seen.q === 5 && seen.rate === 1, "첫 활동 뒤 두 질문, 폰에 저장");
 add("B1", 3, !longS.length && FH >= 80, `가독성 ${FH.toFixed(1)}, 긴 문장 ${longS.length} ${longS.slice(0, 3).join(" | ")}`);
 add("B2", 2, full, `${E.ACTS.length}개 활동, 세 언어`);
 add("B3", 3, !ui.size && !errs.length, `문제 ${ui.size} ${[...ui].slice(0, 12).join(" · ")} ${errs.slice(0, 2)}`);
 add("B4", 2, !cx.size, `대비 부족 ${cx.size} ${[...cx].slice(0, 5).join(" · ")}`);
 add("B5", 2, seen.listen === 1, "듣기 버튼");
 add("C1", 3, ec.near >= .95 && ec.exact >= .6, `±1 ${pct(ec.near)}, 일치 ${pct(ec.exact)}`);
-add("C2", 3, ec.prio === 1 && ec.cover === 1, `필요 영역 ${pct(ec.prio)}, 14일 여섯 영역 ${pct(ec.cover)}`);
+add("C2", 2, ec.prio === 1 && ec.cover === 1, `필요 영역 ${pct(ec.prio)}, 14일 여섯 영역 ${pct(ec.cover)}`);
 add("C3", 3, E.ACTS.every(a => a.es[1] && a.es[5] && a.es[6] && a.es[7]), "이유, 해 줄 말, 쉽게, 어렵게");
 add("C4", 3, ec.fix >= .8, `잘못 고른 단계 바로잡음 ${pct(ec.fix)}`);
 add("C5", 2, ec.prac >= .7, `연습 반복 ${pct(ec.prac)}`);
-add("D1", 5, !ec.viol && !ep.viol, `위반 ${ec.viol + ep.viol} / 무작위 가족 ${ep.fams}`);
+add("D1", 4, !ec.viol && !ep.viol, `위반 ${ec.viol + ep.viol} / 무작위 가족 ${ep.fams}`);
 add("D2", 3, seen.lost && /no es un dispositivo médico/i.test(seen.helpes) && /dispositivo médico|medical device|의료기기/i.test(seen.aha), "진료 안내");
 add("D3", 3, !claims.length, `과장 표현 ${claims.length} ${claims.slice(0, 3)}`);
 const D = (b, m) => E.isoOf(addMonths(b, m)), vp = vacPlan("2025-01-31", ["m0"], E.dayNum("2025-05-01"));
@@ -79,10 +86,14 @@ const okAd = !puedeAnuncio(L([1, 2]), 1) && !puedeAnuncio(L([1, 2], [2, 2]), 2) 
 add("AD", 0, okAd, "광고 규칙: 마칠 때만, 하루 1회, 첫 이틀과 힘든 날 제외, 비맞춤");
 /* atractivo */
 const kinds = CORE.map(p => { const l = run([p], 1, {}, 9)[0].log.filter(e => e.main).slice(0, 7); return l.length < 5 ? null : new Set(l.map(e => E.BY[e.id].area)).size; }).filter(Boolean);
-add("G1", 4, s.like >= .8, `일주일 뒤 "계속하고 싶다" 4~5점 ${pct(s.like)}`);
+add("G1", 3, s.like >= .8, `일주일 뒤 "계속하고 싶다" 4~5점 ${pct(s.like)}`);
 add("G2", 2, Math.min(...kinds) >= 3, `첫 7개 놀이의 영역 수, 가장 적은 집 ${Math.min(...kinds)}개`);
 add("G3", 2, seen.grow === 1 && seen.mile === 1, "끝날 때마다 천이 짜이고, 3번째에 축하");
 add("G4", 2, seen.fold, "첫 화면과 오늘 화면의 핵심 버튼이 360×640에서 바로 보임");
+/* frente a otras apps: quejas repetidas en sus reseñas (docs/경쟁비교.md) */
+add("K1", 2, seen.swap, "안 맞는 활동을 바꾸고, 싫어한 활동은 28일 동안 다시 안 나옴");
+add("K2", 2, seen.home, "활동 중에도 첫 화면 버튼, 잃을 것이 있을 때만 확인");
+add("K3", 2, seen.kids, "아이마다 기록이 따로");
 /* sello propio: sin emojis en la interfaz ni sombras o degradados */
 const raw = ["app.js", "i18n.js", "style.css"].map(f => fs.readFileSync("www/" + f, "utf8")).join("\n"), okPro = !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(raw.replace(/✓/g, "")) && !/gradient\(|box-shadow:0/.test(raw);
 add("PR", 0, okPro, "고급스러움 한도: 화면에 이모지, 그라데이션, 그림자 0");

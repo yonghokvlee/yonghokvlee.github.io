@@ -37,7 +37,8 @@ const flow = () => ui.full ? DETAIL : SETUP;
 const blank = () => ({ ...E.startChild(0, null, {}), start: {} });
 let D = null;
 const langs = () => `<div class="langs">${LANGS.map((l, i) => b("lang:" + l, ["Español", "English", "한국어"][i], "", on(S.lang === l))).join("")}</div>`;
-const head = (title, back) => `<div class="top">${back ? b(back, "← " + t("back"), "") : `<b>Pasito</b>`}${title || ""}</div>`;
+const casa = () => b("inicio", ico("home") + t("home"), "casa");
+const head = (title, back) => `<div class="top">${back ? b(back, "← " + t("back"), "") : `<b>Pasito</b>`}${title || ""}${casa()}</div>`;
 
 const V = {
   try() {
@@ -48,7 +49,7 @@ const V = {
       <ol class="steps"><li>${t("try_1")}</li><li>${t("try_2")}</li></ol>
       ${b("wait", t("try_go"), "go")}</div>`;
   },
-  wait() { return `<div class="top"><b>Pasito</b></div><div class="count" aria-live="polite">${ui.n}</div>`; },
+  wait() { return `${head()}<div class="count" aria-live="polite">${ui.n}</div>`; },
   trysigns() {
     return `${head()}<div class="stack"><h1>${t("what_did")}</h1><div class="grid two">${["look", "smile", "sound", "word", "gest", "none"].map(s => b("trys:" + s, `${ico(s)}${t("s_" + s)}`, "sq")).join("")}</div></div>`;
   },
@@ -56,7 +57,7 @@ const V = {
     return `${head()}<div class="stack pop"><div class="big">${ico(S.trySigns)}</div><h1>${t("m_" + S.trySigns)}</h1><p>${t("try_aha")}</p>${b("flow", t("make_plan"), "go")}<p class="mid sm">${t("doc_t")}</p></div>`;
   },
   flow() {
-    const k = flow()[ui.i], p = `<div class="top">${b("fback", "← " + t("back"), "")}</div><div class="bar"><i style="width:${(ui.i + 1) / flow().length * 100}%"></i></div><div class="stack">`;
+    const k = flow()[ui.i], p = `${head("", "fback")}<div class="bar"><i style="width:${(ui.i + 1) / flow().length * 100}%"></i></div><div class="stack">`;
     if (k === "age") return p + `<h1>${t("q_age")}</h1><div class="grid">${[[18, "1½"], [24, 2], [36, 3], [48, 4], [60, 5], [72, 6], [84, 7], [96, 8], [108, "9+"]].map(([m, l]) => b("age:" + m, `<b style="font-size:26px">${l}</b> ${t("yrs")}`, "sq", on(D.ageM === m))).join("")}</div></div>`;
     if (k === "cond") return p + `<h1>${t("q_cond")}</h1><p class="mid">${t("q_cond2")}</p>${["delay", "autism", "adhd", "both", "dd"].map(c => b("cond:" + c, t("c_" + c))).join("")}</div>`;
     if (k[1] === "_") { const a = k.slice(2); return p + `<h1>${t("qs_" + a)}</h1>${[1, 2, 3].map(n => b(`lv:${a}:${n}`, t("a_" + a + n), "opt", on(D.start[a] === n))).join("")}</div>`; }
@@ -68,7 +69,7 @@ const V = {
   // Hoy: una sola cosa a la vez. Todo lo demás vive en "Más".
   hoy() {
     const p = plan(), a = E.BY[p.main], x = txt(a), l = S.log.filter(e => e.r != null), done = l.some(e => e.d === today()), last = l[l.length - 1], sk = E.streak(S.log, today());
-    let h = `<div class="top"><b>${S.child.name ? esc(S.child.name) : "Pasito"}</b>${sk > 1 ? `<span class="mid">${t("streak", { n: sk })}</span>` : ""}</div>`;
+    let h = `<div class="top">${S.otros?.length ? b("cual", `${kidName(S)}<i class="ab"></i>`, "quien") : `<b>${S.child.name ? esc(S.child.name) : "Pasito"}</b>`}${sk > 1 ? `<span class="mid">${t("streak", { n: sk })}</span>` : ""}</div>`;
     if (S.child.flags.lost) h += `<div class="warn" style="margin-bottom:12px"><h2>${t("lost_h")}</h2><p>${t("lost_t")}</p></div>`;
     const vp = S.birth ? vacPlan(S.birth, S.vac || [], today()).find(v => v.st === "next") : null;
     if (vp && vp.d - today() <= 14) h += b("vac", t("vac_near", { d: dayLong(vp.d) }), "row aviso");
@@ -102,7 +103,7 @@ const V = {
       ${a.mats.length ? `<p>${a.mats.map(mat).join(", ")}</p>` : ""}${x[9] ? `<div class="warn"><b>${t("care")}:</b> ${x[9]}</div>` : ""}
       <ol class="steps"><li>${x[2]}</li><li>${x[3]}</li><li>${x[4]}</li></ol><div class="say"><small>${t("say")}</small>${x[5]}</div>
       ${b("rate", t("did_it"), "go")}${b("speak", `${ico("listen")}${ui.sp ? t("stop") : t("listen")}`, "alt")}
-      ${ui.main && E.extraMats(a).length ? b("nomat:" + a.id, t("no_mat"), "txt") : ""}
+      ${ui.main ? b("cambia:" + a.id, t("swap"), "txt") : ""}
       <details class="panel"><summary>${t("more_help")}</summary><dl class="if"><dt>${t("easier")}</dt><dd>${x[6]}</dd><dt>${t("harder")}</dt><dd>${x[7]}</dd></dl><p><b>${t("works")}</b> ${because(a)} ${x[1]} ${PROOF[a.area][li()]}</p>${PROOF[a.area][3] ? `<p class="mid sm">${t("src")}: ${PROOF[a.area][3]}</p>` : ""}</details></div>`;
   },
   rate() {
@@ -127,6 +128,7 @@ const V = {
       <section class="sec"><h2>${t("how_is")}</h2><ul class="l panel" style="padding-left:36px">${traits().slice(0, 4).map(x => `<li>${x}</li>`).join("")}</ul></section>
       <section class="sec"><h2>${t("areas_h")}</h2>${E.AREAS.map(k => `<div class="nivel"><span class="g">${an(k)}</span><span class="lv" role="img" aria-label="${t("step")} ${st[k]}/3">${[1, 2, 3].map(n => `<i class="${n <= st[k] ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}<p class="mid sm" style="margin-top:10px">${t("steps_note")}</p></section>
       <section class="sec"><h2>${t("report")}</h2><p class="mid" style="margin-bottom:10px">${t("report_t")}</p><pre class="panel" style="white-space:pre-wrap;font:inherit;font-size:16px">${esc(report())}</pre><div style="margin-top:10px">${b("sharerep", ui.ok ? t("copied") : t("share"), "alt")}</div></section>
+      <section class="sec"><h2>${t("kids")}</h2>${(S.otros || []).map((k, i) => b("otro:" + i, kidName(k), "row")).join("")}${b("nuevo", t("kid_add"), "alt")}</section>
       <section class="sec stack">${b("edit", t("edit"), "alt")}${b("erase", ui.er ? t("erase2") : t("erase"), "txt")}</section>`;
   },
   vac() {
@@ -147,6 +149,21 @@ const V = {
   },
 };
 
+/* ---------- varios hijos: lo de cada uno va aparte ---------- */
+const PER = ["child", "log", "rest", "plans", "birth", "vac", "vacRem", "board"];
+const saca = () => Object.fromEntries(PER.map(k => [k, S[k]]));
+const pone = k => { const f = fresh(); for (const x of PER) S[x] = k?.[x] ?? f[x]; };
+const kidName = k => k.child.name ? esc(k.child.name) : `${t("kid", { n: k.child.n || 1 })} · ${Math.floor(k.child.ageM / 12)} ${t("yrs")}`;
+
+/* ---------- pregunta corta encima de la pantalla ---------- */
+const cierra = () => document.querySelector("dialog")?.remove();
+function pregunta(h, p, btns) {
+  cierra(); const d = document.createElement("dialog"); d.setAttribute("aria-labelledby", "dh");
+  d.innerHTML = `<h2 id="dh">${h}</h2>${p ? `<p>${p}</p>` : ""}${btns.join("")}`; d.addEventListener("close", cierra);
+  d.addEventListener("click", e => { const x = e.target.closest("[data-a]"); if (!x && e.target !== d) return; cierra(); if (x) { const [f, ...q] = x.dataset.a.split(":"); ACT[f]?.(...q); } });
+  document.body.append(d); d.showModal();
+}
+
 /* ---------- ayudas ---------- */
 // Después de terminar, como mucho una pregunta: opinión, hora del recordatorio o repaso.
 const askWhen = () => `<h2>${ui.rem || t("when_h")}</h2>${ui.rem ? "" : `<div>${["am", "noon", "bath", "night"].map(w => b("when:" + w, t("w_" + w), "opt", on(S.child.when === w))).join("")}</div>`}`;
@@ -165,10 +182,11 @@ const LOC = () => ({ es: "es-GT", en: "en-US", ko: "ko-KR" }[S.lang]);
 const dayLong = d => new Intl.DateTimeFormat(LOC(), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d * 864e5));
 async function vacRemind() {
   const pl = vacPlan(S.birth, S.vac || [], today()).filter(v => v.st === "next"), N = plug("LocalNotifications");
+  const todos = [[pl, S], ...(S.otros || []).filter(k => k.birth && k.vacRem).map(k => [vacPlan(k.birth, k.vac || [], today()).filter(v => v.st === "next"), k])];
   if (N) {
     const p = await N.requestPermissions(); if (p.display !== "granted") return;
-    const list = pl.flatMap((v, i) => [7, 0].map((bf, j) => { const at = new Date(isoOf(v.d - bf) + "T09:00:00"); return { id: 100 + i * 2 + j, title: t("vac_near", { d: dayLong(v.d) }), body: v[S.lang].join(" · "), isExactNotification: false, schedule: { at, allowWhileIdle: true } }; })).filter(n => n.schedule.at > new Date());
-    await N.cancel({ notifications: Array.from({ length: 40 }, (_, i) => ({ id: 100 + i })) }); await N.schedule({ notifications: list });
+    const list = todos.flatMap(([q, k], z) => q.flatMap((v, i) => [7, 0].map((bf, j) => { const at = new Date(isoOf(v.d - bf) + "T09:00:00"); return { id: 100 + z * 40 + i * 2 + j, title: (k.child.name ? k.child.name + ": " : "") + t("vac_near", { d: dayLong(v.d) }), body: v[S.lang].join(" · "), isExactNotification: false, schedule: { at, allowWhileIdle: true } }; }))).filter(n => n.schedule.at > new Date());
+    await N.cancel({ notifications: Array.from({ length: 400 }, (_, i) => ({ id: 100 + i })) }); await N.schedule({ notifications: list });
     S.vacRem = true; save(); ui.vr = t("vac_set"); return draw(1);
   }
   if (globalThis.PASITO_DEMO) { ui.vr = t("copied"); return share(pl.map(v => `${dayLong(v.d)}: ${v[S.lang].join(" · ")}`).join("\n") + "\n\n" + t("vac_warn")); }
@@ -220,7 +238,7 @@ async function remind() {
 }
 
 /* ---------- acciones ---------- */
-const go = (v, x = {}) => { clearInterval(timer); if (ui.sp) hush(); ui = { v, ...x }; draw(); };
+const go = (v, x = {}) => { cierra(); clearInterval(timer); if (ui.sp) hush(); ui = { v, ...x }; draw(); };
 const nextQ = () => ui.i + 1 < flow().length ? go("flow", { i: ui.i + 1, full: ui.full }) : ACT.finish();
 function record(id, r, extra) { S.log.push({ d: today(), id, r, signs: [], ...extra }); S.rest = S.rest.filter(d => d !== today()); save(); }
 const ACT = {
@@ -228,11 +246,23 @@ const ACT = {
   wait() { go("wait", { n: 5 }); timer = setInterval(() => { ui.n--; ui.n > 0 ? draw(1) : go("trysigns"); }, 1000); },
   demo() { go("demo"); }, remask() { go("remask"); },
   trys(s) { S.trySigns = s; save(); go("tryaha"); },
+  // Inicio: siempre a la vista. Solo pregunta si se perdería algo.
+  inicio() {
+    const m = ["act", "rate"].includes(ui.v) ? "home_act" : ui.v === "flow" && (ui.i > 0 || ui.full) ? "home_flow" : 0;
+    m ? pregunta(t("home_q"), t(m), [b("casa", t("home_si"), "go"), b("cerrar", t("home_no"), "alt")]) : ACT.casa();
+  },
+  casa() { go(S.child ? "hoy" : "try"); }, cerrar() {},
+  atras() { if (document.querySelector("dialog")) return cierra(), true; const x = root.querySelector('.top [data-a^="tab:"],.top [data-a^="act:"],.top [data-a="fback"]'); if (x) return x.click(), true; if (ui.v === (S.child ? "hoy" : "try")) return false; ACT.casa(); return true; },
+  cambia(id) { pregunta(t("swap_q"), "", [...(E.extraMats(E.BY[id]).length ? [b("nomat:" + id, t("no_mat"))] : []), b("quita:" + id + ":60", t("swap_no")), b("quita:" + id + ":0", t("swap_hoy")), b("cerrar", t("home_no"), "alt")]); },
+  quita(id, n) { S.child.no = { ...S.child.no, [id]: today() + +n }; S.plans = {}; save(); ACT.act(plan().main, 1); },
+  cual() { pregunta(t("kid_q"), "", [b("cerrar", kidName(S), "opt", on(1)), ...S.otros.map((k, i) => b("otro:" + i, kidName(k)))]); },
+  otro(i) { const k = S.otros[i]; S.otros[i] = saca(); pone(k); save(); if (S.remind && native()) remind().catch(() => {}); go("hoy"); },
+  nuevo() { D = blank(); D.nuevo = 1; go("flow", { i: 0 }); },
   flow() { D = blank(); go("flow", { i: 0 }); }, fback() { ui.i ? go("flow", { i: ui.i - 1, full: ui.full }) : go(S.child ? "hijo" : "try"); }, fnext: nextQ,
   age(m) { D.ageM = +m; nextQ(); }, cond(c) { D.cond = c === "both" ? ["autism", "adhd"] : [c]; nextQ(); }, lv(a, n) { D.start[a] = +n; nextQ(); }, prio(a) { D.prio = a; nextQ(); },
   flag(f) { D.flags[f] = !D.flags[f]; draw(1); }, mat(m) { D.mats = D.mats.includes(m) ? D.mats.filter(x => x !== m) : [...D.mats, m]; draw(1); },
   when(w) { S.child.when = w; save(); remind(); }, min(m) { D.min = +m; nextQ(); },
-  finish() { D.start = { ...E.startChild(D.ageM, D.prio, D.flags).start, ...D.start }; D.start.sen = Math.max(1, Math.round((D.start.len + D.start.aba) / 2)); S.child = D; S.plans = {}; save(); go("hoy"); },
+  finish() { D.start = { ...E.startChild(D.ageM, D.prio, D.flags).start, ...D.start }; D.start.sen = Math.max(1, Math.round((D.start.len + D.start.aba) / 2)); if (D.nuevo) { delete D.nuevo; (S.otros ||= []).push(saca()); pone(); D.n = S.otros.length + 1; } S.child = D; S.plans = {}; save(); go("hoy"); },
   // "No tengo eso": se quita de la casa para siempre y sale otra actividad con lo que sí hay.
   nomat(id) { const x = E.extraMats(E.BY[id]); S.child.mats = S.child.mats.filter(m => !x.includes(m)); S.plans = {}; save(); go("act", { id: plan().main, main: 1, t0: Date.now() }); },
   tab(v) { go(v); }, act(id, m) { go("act", { id, main: +m, t0: Date.now() }); }, cant() { go("cant"); }, board() { go("board"); },
@@ -262,5 +292,6 @@ root.addEventListener("change", e => { if (e.target.id === "nm") { S.child.name 
   if (e.target.id === "bd" && e.target.value && e.target.validity.valid) { S.birth = e.target.value; save(); if (S.vacRem && native()) vacRemind(); draw(1); } });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && ui.v === "hoy") draw(1); });
 document.documentElement.lang = S.lang; draw();
+{ const A = plug("App"); A?.addListener("backButton", () => { ACT.atras() || A.exitApp(); }); }
 if (S.remind && native() && S.child) remind().then(() => go("hoy")).catch(() => {});
 if ("serviceWorker" in navigator && location.protocol === "https:" || location.hostname === "localhost") navigator.serviceWorker?.register("sw.js").catch(() => {});
