@@ -73,12 +73,9 @@ export function apuntar(S, x, { sumar: junta = false, ahora = Date.now() } = {})
   if (junta && viejo) { for (const k of ['ent', 'ech', 'min', 'km', 'otro']) d[k] += viejo[k]; d.dura = Math.max(viejo.dura, d.dura); }
   d.moto = porKm(S) * d.km; S.dias = S.dias.filter(q => q.f !== x.f);
   d.fijo = S.fijo / diasPorMes(S, x.f);
-  // No echó y tampoco quedaba de antes: el tanque anterior alcanzó un día más
-  let alargo = null;
-  if (!d.ech && !quedaGas(S, d.f)) { const L = S.dias.filter(q => q.f < d.f), i = L.findLastIndex(q => q.ech); if (i >= 0 && L.length - i <= 9) { L[i].dura = L.length - i + 1; alargo = L[i]; } }
   S.dias.push(d); S.dias.sort((a, b) => a.f < b.f ? -1 : 1);
   S.horas = Math.round(d.min / 30) / 2 || S.horas;
-  return { dia: d, alargo };
+  return { dia: d };
 }
 // Al cambiar precios o cuota, solo se recalcula el día de hoy. Lo ya cerrado no se mueve.
 export function recalcularHoy(S, f) { const d = S.dias.find(q => q.f === f); if (d) { d.moto = porKm(S) * d.km; d.fijo = S.fijo / diasPorMes(S, f); } }
@@ -150,4 +147,21 @@ export const GALON = ['GTQ', 'HNL', 'USD', 'COP', 'PEN', 'DOP'];
 export function rinde(S) {
   const L = todos(S).filter(d => d.km > 0), g = X => { const r = juntar(X); return X.length >= 5 && r.gas > 0 ? r.gas / r.km : 0; }, xkm = g(L.slice(-30)), antes = L.length >= 45 ? g(L.slice(-60, -30)) : 0;
   return xkm ? { xkm, cambio: antes ? xkm / antes - 1 : null, rinde: S.litro ? S.litro / xkm : 0 } : null;
+}
+
+// ---- qué parte del día trabajó para la moto ----
+// Días de trabajo del año que se van en gasolina, repuestos y cuota, si todos fueran como este
+export function diasMoto(d, porMes = 26) {
+  const T = porMes * 12, q = d.ent > 0 ? Math.min(1, T / d.ent) : 0, dias = k => Math.round(d[k] * q), r = { total: Math.round(T), gas: dias('gas'), moto: dias('moto'), fijo: dias('fijo') };
+  return { ...r, n: Math.min(r.total, r.gas + r.moto + r.fijo) };
+}
+// La moto del mes: cuánto cuesta el mes entero y cuánto falta para pagarla con lo que va haciendo.
+// El costo se calcula con lo de antes del mes (o con el primer día) para que no se mueva; así lo que falta solo baja.
+export function mesMoto(S, hoy) {
+  const T = todos(S), u = T.slice(-30); if (!u.length) return null; const m = hoy.slice(0, 7), L = T.filter(d => d.f.startsWith(m)), antes = T.filter(d => d.f < m).slice(-30), [a, b] = m.split('-').map(Number), N = new Date(a, b, 0).getDate();
+  const g = L.findIndex(d => d.gas), base = juntar(antes.length >= 5 ? antes : [...antes, ...L.slice(0, g < 0 ? 1 : g + 1)]), ini = T[0].f.startsWith(m) ? +T[0].f.slice(8) : 1, dias = Math.max(1, Math.round((antes.length >= 5 ? diasPorMes({ dias: antes }, antes.at(-1).f) : 26) * (N - ini + 1) / N));
+  const gas = base.gas / base.n * dias, moto = base.moto / base.n * dias, fijo = S.fijo, costo = gas + moto + fijo, r = juntar(u);
+  let ac = 0, libre = null; const celdas = L.map(d => { const x = ac, e = Math.max(0, d.ent - d.otro); ac += e; if (libre === null && ac >= costo) libre = d.f; return e > 0 ? Math.min(1, Math.max(0, (costo - x) / e)) : 1; });
+  const falta = Math.max(0, costo - ac), hora = r.min ? r.ent / (r.min / 60) : 0;
+  return { m, dias, gas, moto, fijo, costo, hecho: ac, suyo: Math.max(0, ac - costo), falta, libre, faltan: libre || !r.ent ? 0 : Math.max(1, Math.ceil(falta / (r.ent / r.n))), horas: hora ? Math.max(1, Math.ceil(falta / hora)) : 0, hora, celdas };
 }

@@ -4,7 +4,7 @@ const S0 = () => C.nuevo('es', 'GTQ'), dia = (S, f, x = {}, o) => C.apuntar(S, {
 test('suma varias apps', () => { assert.equal(C.sumar('85+60.5+25'), 170.5); assert.equal(C.sumar('85+'), 85); assert.equal(C.sumar(''), 0); });
 test('la gasolina se reparte solo entre días de trabajo y no se pierde ni se duplica', () => {
   const S = S0(); dia(S, '2026-12-01', { ech: 90, dura: 3 }); dia(S, '2026-12-02'); dia(S, '2026-12-05');
-  assert.deepEqual(C.gasolina(S), [30, 30, 30]); const r = dia(S, '2026-12-06'); assert.equal(r.alargo.dura, 4); assert.deepEqual(C.gasolina(S), [22.5, 22.5, 22.5, 22.5]);
+  assert.deepEqual(C.gasolina(S), [30, 30, 30]); dia(S, '2026-12-06'); assert.deepEqual(C.gasolina(S), [30, 30, 30, 0], 'un día nuevo no cambia los de antes');
 });
 test('neto = entró menos todo lo gastado', () => { const S = S0(); S.fijo = 780; dia(S, '2026-12-01', { ech: 40, otro: 25 }); const d = C.todos(S)[0]; assert.ok(Math.abs(d.neto - (300 - 40 - 25 - 30 - C.porKm(S) * 100)) < 1e-9); });
 test('cambiar precios no mueve los días cerrados', () => { const S = S0(); dia(S, '2026-12-01'); const a = C.todos(S)[0].neto; S.piezas[0].costo = 900; S.fijo = 999; dia(S, '2026-12-02'); assert.equal(C.todos(S)[0].neto, a); assert.ok(C.todos(S)[1].neto < a); });
