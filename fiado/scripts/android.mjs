@@ -3,6 +3,9 @@ import fs from 'fs'; import sharp from 'sharp';
 const m = 'android/app/src/main/AndroidManifest.xml'; let s = fs.readFileSync(m, 'utf8');
 s = s.replace(/android:allowBackup="true"/, 'android:allowBackup="false"');
 if (!s.includes('RECOGNIZE_SPEECH')) s = s.replace('</manifest>', '    <queries><intent><action android:name="android.speech.action.RECOGNIZE_SPEECH"/></intent></queries>\n</manifest>');
+// Los avisos no necesitan hora exacta
+if (!s.includes('xmlns:tools')) s = s.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ');
+if (!s.includes('EXACT_ALARM')) s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove"/>\n</manifest>');
 if (!s.includes('allowBackup="false"')) throw new Error('allowBackup'); fs.writeFileSync(m, s);
 // Icono de aviso: silueta blanca
 fs.mkdirSync('android/app/src/main/res/drawable', { recursive: true });

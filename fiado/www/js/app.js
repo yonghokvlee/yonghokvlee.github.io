@@ -29,7 +29,7 @@ function programar() { clearTimeout(relojAv); relojAv = setTimeout(async () => {
   try {
     await L.cancel({ notifications: [...Array(10).keys()].flatMap(d => [{ id: 100 + d }, { id: 200 + d }]) });
     if (!db.avisos || (await L.checkPermissions()).display !== 'granted') return;
-    await L.schedule({ notifications: K.avisos(db).map(a => ({ id: a.id, title: t(a.que === 'cobro' ? 'avCobro' : 'avCierre'), body: t(a.que === 'cobro' ? 'avCobroS' : 'avCierreS', { n: a.n }), schedule: { at: new Date(a.t), allowWhileIdle: true }, smallIcon: 'ic_aviso', iconColor: '#0B5D3B' })) });
+    await L.schedule({ notifications: K.avisos(db).map(a => ({ id: a.id, title: t(a.que === 'cobro' ? 'avCobro' : 'avCierre'), body: t(a.que === 'cobro' ? 'avCobroS' : 'avCierreS', { n: a.n }), schedule: { at: new Date(a.t), allowWhileIdle: true }, isExactNotification: false, smallIcon: 'ic_aviso', iconColor: '#0B5D3B' })) });
   } catch { }
 }, 1500); }
 async function pedirAvisos(si) { const L = N()?.LocalNotifications; db.avisos = si; if (si && L) try { db.avisos = (await L.requestPermissions()).display === 'granted'; } catch { db.avisos = false; } guardar(); }
@@ -56,7 +56,7 @@ function pintar() {
   const ult = {}; for (const m of db.movs) if (!m.anulado) ult[m.cid] = Math.max(ult[m.cid] || 0, m.t);
   $('#app').innerHTML = `<header><div class="cab"><span>${e(db.tienda || '¡Apúntemelo!')}</span>
     <button class="ico" data-a="ocultar" aria-label="${et('ocultar')}" aria-pressed="${db.oculto}">${db.oculto ? IC.ojoN : IC.ojo}</button><button class="ico" data-a="ajustes" aria-label="${et('ajustes')}">${IC.aj}</button></div>
-    <div>${et('leDeben')}</div><div class="total rot" data-t="total">${Q(r.total)}</div><div class="dia">${et('hoyFio')} <b>${Q(r.fio)}</b>, ${et('hoyCobro')} <b>${Q(r.cobro)}</b></div>${K.racha(db) > 1 ? `<div class="dia ra">${et('racha', { n: K.racha(db) })}</div>` : ''}<div class="toldo"></div></header>
+    <div>${et('leDeben')}</div><div class="total rot" data-t="total">${Q(r.total)}</div><div class="toldo"></div></header>
     <main>${cobros(toca, S)}${aviso()}${cierre(r)}<div id="lista"></div></main>
     <div class="barra"><form id="f"><input id="q" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="${et('ph')}" placeholder="${oyendo ? et('escucho') : et('ph')}" value="${e(filtro)}"><button type="button" class="mic ${oyendo ? 'on' : ''}" data-a="mic" aria-label="${et('hable')}">${filtro.trim() ? IC.ok : IC.mic}</button></form></div>`;
   $('#f').onsubmit = ev => { ev.preventDefault(); enviar(); };
@@ -71,7 +71,7 @@ function cobros(toca, S) {
   return f ? `<div class="prox">${et('proxima', { d: K.fechaCorta(f), n: F[f].n, q: Q(F[f].q) })}</div>` : '';
 }
 // Al final de la tarde invita a cerrar el día, una vez
-function cierre(r) { return r.n && new Date().getHours() >= 17 && (db.cerrado || 0) < K.hoy0() ? `<button class="tira" data-a="cierre">${IC.ok.replace('<svg', '<svg width="26"')}<span>${et('cierre')}<span class="sub">${et('cierreS')}</span></span></button>` : ''; }
+function cierre(r) { return r.n && new Date().getHours() >= 17 && (db.cerrado || 0) < K.hoy0() ? `<button class="tira" data-a="cierre">${IC.ok.replace('<svg', '<svg width="26"')}<span>${et('cierre')}</span></button>` : ''; }
 function aviso() {
   const n = db.movs.filter(m => m.t > db.respaldo).length;
   if (n >= 10 && Date.now() - db.respaldo > 7 * K.DIA) return `<button class="tira" data-a="respaldo">${IC.nube.replace('<svg', '<svg width="26"')}<span>${et(db.respaldo ? 'copiaVieja' : 'copiaNunca')}</span></button>`;
@@ -90,8 +90,7 @@ function lista(S, ult) {
 }
 
 function inicio() {
-  $('#app').innerHTML = `<form class="ini" id="ini"><img src="icono.svg" alt=""><h1 class="rot">¡Apúntemelo!</h1><p>${et('bienvenida')}</p><div class="fich">${idiomas()}</div>
-  <label class="campo">${et('tienda')}<input id="tn" autocomplete="off" maxlength="40" placeholder="Tienda Rosita" value="${e(db.tienda)}"></label><button class="bt m">${et('empezar')}</button></form>`;
+  $('#app').innerHTML = `<form class="ini" id="ini"><img src="icono.svg" alt=""><h1 class="rot">¡Apúntemelo!</h1><p>${et('bienvenida')}</p><label class="campo">${et('tienda')}<input id="tn" autocomplete="off" maxlength="40" placeholder="Tienda Rosita" value="${e(db.tienda)}"></label><button class="bt m">${et('empezar')}</button><div class="fich leng">${idiomas()}</div></form>`;
   $('#ini').onsubmit = ev => { ev.preventDefault(); db.tienda = $('#tn').value.trim(); db.listo = true; guardar(); pintar(); };
 }
 const idiomas = () => Object.entries(IDIOMAS).map(([k, v]) => `<button type="button" class="${k === db.idioma ? 'si' : ''}" data-a="idioma" data-i="${k}">${v}</button>`).join('');
@@ -180,7 +179,7 @@ const V = {
     const c = cl(P.i), pr = c.promesa ? new Date(c.promesa - new Date(c.promesa).getTimezoneOffset() * 6e4).toISOString().slice(0, 10) : '';
     return cab(et('datos')) + `<form id="fd"><label class="campo">${et('nombre')}<input id="dn" value="${e(c.nombre)}" required autocomplete="off"></label><label class="campo">${et('tel')}<input id="dt" type="tel" inputmode="tel" value="${e(c.tel)}" placeholder="5555 1234" autocomplete="off"></label>
     <div class="campo">${et('cuandoPaga')}</div><div class="fich">${['quincena', 'mes', 'semana', 'nose'].map(k => `<button type="button" data-a="paga" data-i="${k}" class="${(P.paga || c.paga) === k ? 'si' : ''}">${et(k)}</button>`).join('')}</div>
-    <label class="campo">${et('prometio')}<input id="dp" type="date" value="${pr}"></label><label class="campo">${et('limiteL')}<input id="dl" inputmode="decimal" value="${c.limite ? c.limite / 100 : ''}" placeholder="Q200"></label>
+    <details ${c.promesa || c.limite ? 'open' : ''}><summary>${et('mas')}</summary><label class="campo">${et('prometio')}<input id="dp" type="date" value="${pr}"></label><label class="campo">${et('limiteL')}<input id="dl" inputmode="decimal" value="${c.limite ? c.limite / 100 : ''}" placeholder="Q200"></label></details>
     <button class="bt m" style="margin-top:16px">${et('guardar')}</button></form><div class="dos"><button class="bt g" data-a="cuenta">${et('cuenta')}</button><button class="bt t" data-a="borrar">${et('borrar')}</button></div>`;
   },
   borrar() { const c = cl(P.i); return cab(et('borrarS', { n: c.nombre }), `<span class="gr rot rojo">${K.dinero(K.saldo(db, c.id))}</span>`) + `<div class="dos"><button class="bt g" data-a="cli" data-i="${e(c.id)}">${et('cancelar')}</button><button class="bt r" data-a="borrarSi">${et('borrar')}</button></div>`; },
@@ -196,16 +195,16 @@ const V = {
       + `<div id="ls">${P.L.map((l, i) => linea(l, i)).join('')}</div><button class="bt g" style="margin-top:12px" data-a="fotoCuad">${IC.foto}${et('foto')}</button><button class="bt m" style="margin-top:10px" data-a="agregar">${et('agregar', { n: P.L.filter(vale).length })}</button>`;
   },
   ajustes() {
-    return cab(et('ajustes')) + `<button class="bt g" data-a="mes"><span>${et('mesT')}${AD.hay() ? `<span class="sub">${et('mesS')}</span>` : ''}</span></button>` + `<div class="campo">${et('idioma')}</div><div class="fich">${idiomas()}</div><label class="campo">${et('tienda')}<input id="at" value="${e(db.tienda)}" maxlength="40" autocomplete="off"></label>
+    return cab(et('ajustes')) + `<div class="campo">${et('idioma')}</div><div class="fich">${idiomas()}</div><label class="campo">${et('tienda')}<input id="at" value="${e(db.tienda)}" maxlength="40" autocomplete="off"></label>
     <label class="inter"><input type="checkbox" id="av" ${db.avisos ? 'checked' : ''}>${et('avisosL')}</label>
     <button class="bt g" style="margin-top:16px" data-a="pasar">${IC.lib}${et('pasar')}</button><button class="bt m" style="margin-top:16px" data-a="respaldo">${IC.nube}${et('respaldo')}</button><p style="margin:6px 2px">${et('respaldoS')}</p>
-    <button class="bt g" data-a="restaurar">${et('restaurar')}</button><p style="margin:14px 2px;color:var(--gris)">${et('privado')}</p>`;
+    <button class="bt g" data-a="restaurar">${et('restaurar')}</button><button class="bt g" style="margin-top:10px" data-a="mes"><span>${et('mesT')}${AD.hay() ? `<span class="sub">${et('mesS')}</span>` : ''}</span></button><p style="margin:14px 2px;color:var(--gris)">${et('privado')}</p>`;
   },
   cierre() {
-    const r = K.resumen(db), S = K.saldos(db), top = [...db.clientes].sort((a, b) => (S[b.id] || 0) - (S[a.id] || 0))[0], m = K.tocaHoy(db, Date.now() + K.DIA).length;
+    const r = K.resumen(db), m = K.tocaHoy(db, Date.now() + K.DIA).length;
     const ra = (Math.round((K.hoy0() - K.hoy0(new Date(db.cerrado || 0))) / K.DIA) <= 2 ? db.racha || 0 : 0) + ((db.cerrado || 0) < K.hoy0() ? 1 : 0);
-    return cab(et('hoyT')) + `<div class="racha"><b class="rot">${ra}</b><span>${ra > 1 ? et('racha', { n: ra }) : et('racha1')}</span></div><ul class="hoja cuenta">${[[t('fiado'), Q(r.fio), 'rojo'], [t('cobrado'), Q(r.cobro), 'verde'], [t('apuntes'), r.n, ''], ...(top && S[top.id] > 0 ? [[`${t('masDebe')}: ${top.nombre}`, Q(S[top.id]), 'rojo']] : []), [t('leDeben'), Q(r.total), '']].map(([a, b, c]) => `<li><span>${e(a)}</span><span class="mon rot ${c}">${b}</span></li>`).join('')}</ul>${m ? `<p><b>${et('manana', { n: m })}</b></p>` : ''}
-    <button class="bt v" style="margin-top:12px" data-a="cierreSi">${IC.ok}${et('listo')}</button><button class="bt g" style="margin-top:10px" data-a="mes"><span>${et('mesT')}${AD.hay() ? `<span class="sub">${et('mesS')}</span>` : ''}</span></button>`;
+    return cab(et('hoyT')) + `<div class="racha"><b class="rot">${ra}</b><span>${ra > 1 ? et('racha', { n: ra }) : et('racha1')}</span></div><ul class="hoja cuenta">${[[t('fiado'), Q(r.fio), 'rojo'], [t('cobrado'), Q(r.cobro), 'verde'], [t('leDeben'), Q(r.total), '']].map(([a, b, c]) => `<li><span>${e(a)}</span><span class="mon rot ${c}">${b}</span></li>`).join('')}</ul>${m ? `<p><b>${et('manana', { n: m })}</b></p>` : ''}
+    <button class="bt v" style="margin-top:12px" data-a="cierreSi">${IC.ok}${et('listo')}</button>`;
   },
   mes() {
     const m = K.mes(db);
