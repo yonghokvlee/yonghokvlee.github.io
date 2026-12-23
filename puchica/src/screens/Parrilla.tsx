@@ -3,7 +3,6 @@ import { Animated, PanResponder, Platform, Share, useWindowDimensions, View } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Avance } from '../Avance';
-import { pedirAvisos } from '../avisos';
 import type { Cambiar, Datos } from '../guardado';
 import { tr } from '../idioma';
 import { acabado, BULTOS, cabe, hayLugar, jugar, LADO, leerViaje, MANO, nuevoViaje, parada, PARADAS, tanda, tandaDelDia, TANDAS_DIA, type Viaje } from '../logic/parrilla';
@@ -54,7 +53,7 @@ export function Parrilla({ datos, cambiar, salir, terminada, festejar }: P) {
   if (modo && v) return <Tablero key={modo} v={v} modo={modo} record={datos.recordViaje} salir={() => setModo(null)}
     repartir={(g, n) => (modo === 'dia' ? delDia[n] ?? null : tanda(g, Math.random, n))}
     guardar={(x) => cambiar(modo === 'dia' ? { carga: JSON.stringify(x) } : { viaje: JSON.stringify(x) })} terminar={(x) => terminar(modo, x)} />;
-  if (fin) return <Llegada {...fin} hoy={hoy} datos={datos} cambiar={cambiar} otra={() => festejar(() => arrancar('libre'))} salir={() => festejar(salir)} />;
+  if (fin) return <Llegada {...fin} hoy={hoy} datos={datos} otra={() => festejar(() => arrancar('libre'))} salir={() => festejar(salir)} />;
 
   return <Pantalla color={COLOR} titulo={tr(RUTAS.parrilla.nombre)} salir={salir} centrado pie={<>
     <Boton texto={pendiente ? tr('Seguir el viaje') : tr('¡Dale, dale!')} testID="arrancar" onPress={() => arrancar('libre')} />
@@ -180,7 +179,7 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir }: { v: V
 }
 const dato = { fontSize: 17, lineHeight: 23, color: C.blanco } as const;
 
-function Llegada({ modo, v, antes, hoy, datos, cambiar, otra, salir }: { modo: Modo; v: Viaje; antes: number; hoy: number; datos: Datos; cambiar: Cambiar; otra: () => void; salir: () => void }) {
+function Llegada({ modo, v, antes, hoy, datos, otra, salir }: { modo: Modo; v: Viaje; antes: number; hoy: number; datos: Datos; otra: () => void; salir: () => void }) {
   const [aviso, setAviso] = useState(''), p = parada(v.pts), sig = PARADAS[p + 1], nuevo = modo === 'libre' && antes > 0 && v.pts > antes;
   const compartir = async () => {
     const texto = `${modo === 'dia' ? tr('¡Púchica! Carga {n}: {p} puntos', { n: hoy, p: v.pts }) : tr('¡Púchica! Llegué hasta {t} con {p} puntos', { t: PARADAS[p].t, p: v.pts })}\n${'🧺'.repeat(Math.min(10, p + 1))}🚌\n${tr('¿Y vos hasta dónde llegás?')}\n${TIENDA}`;
@@ -188,7 +187,6 @@ function Llegada({ modo, v, antes, hoy, datos, cambiar, otra, salir }: { modo: M
       if (Platform.OS === 'web') { await navigator.clipboard.writeText(texto); setAviso(tr('Copiado. Pegalo en el grupo de la familia.')); } else await Share.share({ message: texto });
     } catch { setAviso(tr('No se pudo compartir. Probá con una captura de pantalla.')); }
   };
-  const avisar = async () => { if (await pedirAvisos()) { cambiar({ avisos: true }); setAviso(tr('Te avisamos una vez al día, a las 7 de la noche. Si dejás de jugar una semana, los avisos paran solos.')); } else setAviso(tr('El teléfono no dio permiso. Podés activarlo en los ajustes.')); };
   const falta = modo === 'dia' ? tr('Mañana hay otra carga, igual para todos.') : nuevo ? tr('Le ganaste a tu récord por {n}.', { n: v.pts - antes }) : antes - v.pts > 0 ? tr('Te faltaron {n} para tu récord.', { n: antes - v.pts }) : sig ? tr('Te faltaron {n} para llegar a {t}.', { n: sig.pts - v.pts, t: sig.t }) : '';
   return <Pantalla color={COLOR} titulo={modo === 'dia' ? tr('Carga de hoy') : tr('Fin del viaje')} salir={salir} centrado pie={<>
     <Boton texto={modo === 'dia' ? tr('Seguir en viaje libre') : tr('Otro viaje')} testID="otra" onPress={otra} />
@@ -200,7 +198,6 @@ function Llegada({ modo, v, antes, hoy, datos, cambiar, otra, salir }: { modo: M
       <T style={{ fontFamily: F.grande, fontSize: 24, lineHeight: 34, color: C.blanco, textAlign: 'center' }}>{tr('Llegaste a {t}', { t: PARADAS[p].t })}</T>
       {falta ? <T testID="falta-poco" style={{ fontSize: 20, lineHeight: 28, color: C.blanco, textAlign: 'center', marginTop: 6 }}>{falta}</T> : null}
     </View>
-    {datos.avisos ? null : <View style={{ marginTop: 14 }}><Boton tono="borde" texto={tr('Avisame del reto')} testID="avisar" onPress={avisar} /></View>}
     {aviso ? <T style={{ color: C.sol, textAlign: 'center', marginTop: 12 }}>{aviso}</T> : null}
     <Avance datos={datos} juego="parrilla" />
   </Pantalla>;

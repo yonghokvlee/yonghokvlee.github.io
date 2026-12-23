@@ -17,7 +17,7 @@ Highland city west of the capital / Town of giant kites / Highland weaving town 
   chapinismos: L(`
 Wow! Darn! / Really cool / Nosy / Kid / Money / Blond / A lie / A problem / Curly / Exactly right
 Yuck! / Show-off / Dog / Hush! / Sloppy fix / Nap / Embarrassed / Tough, hard to chew / A gossip / A ride in someone's car
-25-cent coin / One cent / Any old thing / Buddy / A bunch of people / Job / Kid / Naughty kid / Turkey / Boyfriend
+Quarter, 25 cents / One cent / Any old thing / Buddy / A bunch of people / Job / Kid / Naughty kid / Turkey / Boyfriend
 Face down / Hot dog vendor / Little things for sale / A racket / To carry a baby in your arms / Piece of broken glass / A little bit / Liar / Tiny piece / Little pile
 Excellent / Selfish, greedy / Cheapskate / Kitten / Missing a tooth / Guatemalan / Let's go / Guys! / Quick errand / Smart, sharp`),
   tradiciones: L(`

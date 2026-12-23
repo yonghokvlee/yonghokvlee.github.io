@@ -1,14 +1,29 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { CATEGORIAS } from './data/palabras';
 import { tr } from './idioma';
 import { REGLAS } from './reglas';
-import { C, F } from './tema';
+import { C, COREANA, F } from './tema';
 
 export function T({ children, style, ...r }: { children: ReactNode; style?: StyleProp<TextStyle>; accessibilityRole?: 'header'; testID?: string; numberOfLines?: number }) {
-  return <Text maxFontSizeMultiplier={1.3} {...r} style={[e.t, style]}>{children}</Text>;
+  const partes = Array.isArray(children) ? children : [children];
+  if (!partes.some((x) => typeof x === 'string' && HANGUL.test(x))) return <Text maxFontSizeMultiplier={1.3} {...r} style={[e.t, style]}>{children}</Text>;
+  // El lector de pantalla recibe el texto sin las uniones invisibles.
+  const lee = Platform.OS !== 'web' && partes.every((x) => typeof x === 'string') ? { accessibilityLabel: partes.join('') } : null;
+  return <Text maxFontSizeMultiplier={1.3} {...lee} {...r} style={[letraCoreana([e.t, style]), SIN_PARTIR]}>{Platform.OS === 'web' ? children : partes.map((x) => (typeof x === 'string' ? unir(x) : x))}</Text>;
+}
+const HANGUL = /[\u3131-\u318E\uAC00-\uD7A3]/;
+const SIN_PARTIR = Platform.OS === 'web' ? ({ wordBreak: 'keep-all' } as TextStyle) : null;
+/** El coreano se puede partir en cualquier sílaba; una unión invisible entre ellas obliga a bajar la palabra entera. */
+const unir = (s: string) => s.replace(/([\uAC00-\uD7A3])(?=[\uAC00-\uD7A3.,!?:)”])/g, '$1\u2060');
+/** Letra para un texto que escribe la persona, en el idioma que sea. */
+export const letraPara = (s: string, letra: string) => (HANGUL.test(s) ? COREANA[letra] ?? letra : letra);
+/** Cambia la letra por la coreana del mismo peso. */
+function letraCoreana(style: StyleProp<TextStyle>): TextStyle {
+  const s = StyleSheet.flatten(style) ?? {};
+  return { ...s, fontFamily: COREANA[s.fontFamily ?? ''] ?? s.fontFamily };
 }
 
 /** Letrero negro de ruta, como el que va sobre el vidrio de la camioneta. */
@@ -34,8 +49,8 @@ export function Atras({ onPress, etiqueta = tr('Regresar') }: { onPress: () => v
 }
 
 /** Pantalla a todo color con franjas pintadas arriba y botón fijo abajo. */
-export function Pantalla({ color, titulo, salir, pie, children, centrado, fijo }: {
-  color: string; titulo?: string; salir?: () => void; pie?: ReactNode; children: ReactNode; centrado?: boolean; fijo?: boolean;
+export function Pantalla({ color, titulo, salir, pie, children, centrado, parte, lista, fijo }: {
+  color: string; titulo?: string; salir?: () => void; pie?: ReactNode; children: ReactNode; centrado?: boolean; parte?: number; fijo?: boolean; lista?: Ref<ScrollViewInstance>;
 }) {
   const m = useSafeAreaInsets();
   return <View style={{ flex: 1, backgroundColor: color }}>
@@ -44,8 +59,9 @@ export function Pantalla({ color, titulo, salir, pie, children, centrado, fijo }
       <View style={{ flex: 1, alignItems: 'center' }}>{titulo ? <Letrero chico>{titulo}</Letrero> : null}</View>
       <View style={{ width: 44 }} />
     </View>
-    <View style={{ height: 5, backgroundColor: C.sol, marginTop: 10 }} /><View style={{ height: 3, backgroundColor: C.crema, marginTop: 4 }} />
-    {fijo ? <View style={[e.cuerpo, { flex: 1, paddingBottom: 0 }]}><View style={e.ancho}>{children}</View></View> : <ScrollView style={{ flex: 1 }} contentContainerStyle={[e.cuerpo, centrado && { flexGrow: 1, justifyContent: 'center' }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+    {/* La franja amarilla también es la barra de avance. */}
+    <View style={{ height: parte === undefined ? 5 : 12, backgroundColor: parte === undefined ? C.sol : 'rgba(0,0,0,0.35)', marginTop: 10 }}>{parte === undefined ? null : <View testID="parte" style={{ height: 12, width: `${Math.max(0.04, parte) * 100}%`, backgroundColor: C.sol }} />}</View><View style={{ height: 3, backgroundColor: C.crema, marginTop: 4 }} />
+    {fijo ? <View style={[e.cuerpo, { flex: 1, paddingBottom: 0 }]}><View style={e.ancho}>{children}</View></View> : <ScrollView ref={lista} style={{ flex: 1 }} contentContainerStyle={[e.cuerpo, centrado && { flexGrow: 1, justifyContent: 'center' }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <View style={e.ancho}>{children}</View>
     </ScrollView>}
     {pie ? <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: Math.max(m.bottom, 16) + 4, alignItems: 'center' }}><View style={[e.ancho, { gap: 10 }]}>{pie}</View></View> : null}

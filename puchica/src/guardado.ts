@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useRef, useState } from 'react';
-import { idiomaDelTelefono, type Idioma } from './idioma';
+import { VIAJES } from './data/deptos';
+import { idiomaDelTelefono, IDIOMAS, type Idioma } from './idioma';
 
 const CLAVE = 'puchica:v1';
 export type Datos = {
@@ -15,6 +16,8 @@ export type Datos = {
   km: number; kmHoy: number; kmDia: number; idioma: Idioma; avisos: boolean;
   // Juegos que ya se jugaron una vez: ahí las reglas salen cerradas
   sabe: string[]; probado: boolean;
+  // La vuelta a Guate: viajes terminados y las estrellas de cada uno
+  vuelta: number; estrellas: number[]; vistasPalabras: string[];
   // La Parrilla: el viaje a medias, la carga del día y lo acumulado
   viaje: string; recordViaje: number; carga: string; cargaDia: number; cargaFin: boolean; cargas: number; filas: number;
 };
@@ -26,6 +29,7 @@ export const INICIAL: Datos = {
   retoDia: -1, retoRes: '', retos: 0, racha: 0, rachaMax: 0, rachaUltimo: -1,
   escapes: 0, atrapados: 0, cabales: 0, mejorFrente: 0, viajes: 0, locas: 0, calcomanias: [],
   km: 0, kmHoy: 0, kmDia: -1, idioma: idiomaDelTelefono(), avisos: false, sabe: [], probado: false,
+  vuelta: 0, estrellas: Array(VIAJES).fill(0), vistasPalabras: [],
   viaje: '', recordViaje: 0, carga: '', cargaDia: -1, cargaFin: false, cargas: 0, filas: 0,
 };
 
@@ -39,7 +43,7 @@ function sanear(x: unknown): Datos {
   }
   const r = d as Datos;
   if (r.jugadores.length < 3 || r.jugadores.length > 12) r.jugadores = INICIAL.jugadores;
-  if (r.idioma !== 'es' && r.idioma !== 'en') r.idioma = INICIAL.idioma;
+  if (!Object.keys(IDIOMAS).includes(r.idioma)) r.idioma = INICIAL.idioma;
   if (r.partidas > 0) r.probado = true; // quien ya jugaba no pasa por la bienvenida
   if (r.puntos.length !== r.jugadores.length) r.puntos = r.jugadores.map(() => 0);
   return r;

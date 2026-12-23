@@ -11,11 +11,17 @@ import { PREGUNTAS } from '../src/data/trivia.ts';
 import { PREGUNTAS_EN } from '../src/data/triviaEn.ts';
 import { GLOSAS_EN } from '../src/data/palabrasEn.ts';
 import { CATEGORIAS } from '../src/data/palabras.ts';
+import { PREGUNTAS_KO } from '../src/data/triviaKo.ts';
+import { GLOSAS_KO } from '../src/data/palabrasKo.ts';
 import { EN } from '../src/data/en.ts';
+import { KO } from '../src/data/ko.ts';
 import { glosa, ponerIdioma, pregunta, tr } from '../src/idioma.ts';
 import { REGLAS } from '../src/reglas.ts';
 import { FACILES } from '../src/data/faciles.ts';
 import { acabado, acomodar, BULTOS, cabe, hayLugar, jugar, LADO, leerViaje, nuevoViaje, parada, PARADAS, tanda, tandaDelDia, TANDAS_DIA, vale } from '../src/logic/parrilla.ts';
+import { armarViaje, choca, CON_GLOSA, estrellas, PASOS } from '../src/logic/viaje.ts';
+import { DEPTOS } from '../src/data/deptos.ts';
+import { GRUPO, proximos, RACHA, SOLO, ULTIMO } from '../src/logic/avisos.ts';
 import { KM_META, nivel, NIVELES, sumarKm } from '../src/logic/ruta.ts';
 
 // Generador con semilla: los resultados son reproducibles.
@@ -193,21 +199,27 @@ test('B2 La Parrilla: reparto justo, misma carga para todos y guardado sano', ()
   PARADAS.forEach((p, i) => i && assert.ok(p.pts > PARADAS[i - 1].pts));
 });
 
-test('B5 inglés completo: nada se queda en español', () => {
-  const archivos = ['App.tsx', 'src/ui.tsx', 'src/Avance.tsx', 'src/avisos.ts', ...readdirSync('src/screens').map((f) => `src/screens/${f}`)];
+test('B5 inglés y coreano completos: nada se queda en español', () => {
+  const archivos = ['App.tsx', 'src/ui.tsx', 'src/Avance.tsx', 'src/Postal.tsx', 'src/logic/viaje.ts', 'src/avisos.ts', ...readdirSync('src/screens').map((f) => `src/screens/${f}`)];
   const usados = archivos.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/tr\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\n/g, '\n')));
   assert.ok(usados.length > 80, String(usados.length));
-  const datos = [...CATEGORIAS.map((c) => c.nombre), ...EVENTOS.flatMap((x) => [x.t, x.d]), ...CALCOMANIAS.flatMap((c) => [c.nombre, c.como]), ...NIVELES.map((n) => n.t), ...Object.values(REGLAS).flat(), ...Array.from({ length: 11 }, (_, i) => titulo(i)).flatMap((x) => [x.t, x.d])];
-  assert.deepEqual([...new Set([...usados, ...datos])].filter((s) => !(s in EN)), []);
-  for (const [es, en] of Object.entries(EN)) assert.deepEqual((en.match(/\{\w+\}/g) ?? []).sort(), (es.match(/\{\w+\}/g) ?? []).sort(), es);
-  for (const c of CATEGORIAS) assert.equal(GLOSAS_EN[c.id].length, c.palabras.length, c.id);
-  assert.equal(PREGUNTAS_EN.length, PREGUNTAS.length);
+  const datos = [...CATEGORIAS.map((c) => c.nombre), ...EVENTOS.flatMap((x) => [x.t, x.d]), ...CALCOMANIAS.flatMap((c) => [c.nombre, c.como]), ...NIVELES.map((n) => n.t), ...Object.values(REGLAS).flat(), ...DEPTOS.map((d) => d.d), ...[...SOLO, ...GRUPO, RACHA, ULTIMO].flat(), ...Array.from({ length: 11 }, (_, i) => titulo(i)).flatMap((x) => [x.t, x.d])];
+  for (const [idioma, TEXTOS, GLOSAS, TRIVIA] of [['en', EN, GLOSAS_EN, PREGUNTAS_EN], ['ko', KO, GLOSAS_KO, PREGUNTAS_KO]] as const) {
+    assert.deepEqual([...new Set([...usados, ...datos])].filter((s) => !(s in TEXTOS)), [], idioma);
+    for (const [es, t] of Object.entries(TEXTOS)) assert.deepEqual((t.match(/\{\w+\}/g) ?? []).sort(), (es.match(/\{\w+\}/g) ?? []).sort(), es);
+    for (const c of CATEGORIAS) assert.equal(GLOSAS[c.id].length, c.palabras.length, `${idioma} ${c.id}`);
+    assert.equal(TRIVIA.length, PREGUNTAS.length);
+    ponerIdioma(idioma);
+    PREGUNTAS.forEach((p, i) => {
+      const e = pregunta(p.q), num = (s: string) => s.match(/\d+/g) ?? [];
+      assert.equal(e.q, TRIVIA[i][0]); assert.equal(new Set([e.ok, ...e.no]).size, 4, e.q);
+      // En coreano la fecha lleva también el número del mes.
+      if (/^[+\d]/.test(p.ok)) assert.ok(num(p.ok).every((n) => num(e.ok).includes(n)) && (idioma === 'ko' || num(e.ok).length === num(p.ok).length), e.q);
+    });
+  }
+  for (const [es, t] of [...Object.entries(KO), ...Object.entries(GLOSAS_KO).flatMap(([k, v]) => v.map((g) => [k, g])), ...PREGUNTAS_KO.map((p) => [p[0], p.join('')])]) assert.ok(/[가-힣]/.test(t) || !/\p{L}{3}/u.test(t), `sin coreano: ${es}`);
+  assert.equal(tr('{a} de {b}', { a: 3, b: 5 }), '3 / 5'); assert.equal(glosa('Escoba'), '빗자루');
   ponerIdioma('en');
-  PREGUNTAS.forEach((p, i) => {
-    const e = pregunta(p.q), num = (s: string) => (s.match(/\d+/g) ?? []).join();
-    assert.equal(e.q, PREGUNTAS_EN[i][0]); assert.equal(new Set([e.ok, ...e.no]).size, 4, e.q);
-    if (/^[+\d]/.test(p.ok)) assert.equal(num(e.ok), num(p.ok), e.q);
-  });
   assert.equal(tr('{a} de {b}', { a: 3, b: 5 }), '3 of 5'); assert.equal(glosa('Shute'), 'Nosy');
   ponerIdioma('es');
   assert.equal(tr('{a} de {b}', { a: 3, b: 5 }), '3 de 5'); assert.equal(glosa('Shute'), 'Metido, entrometido'); assert.equal(glosa('Burro'), undefined);
@@ -224,4 +236,37 @@ test('F2 reglas cortas y fáciles de leer', () => {
     assert.ok(l >= 80, `${j}: ${l.toFixed(0)}`);
   }
   for (const q of FACILES) assert.ok(PREGUNTAS.some((p) => p.q === q), q);
+});
+
+test('B5 viaje: siempre ocho pasos, una sola respuesta buena y nada ambiguo', () => {
+  assert.equal(DEPTOS.length, 22); assert.equal(new Set(DEPTOS.map((d) => d.n)).size, 22);
+  let ciertas = 0, dudas = 0;
+  for (const idioma of ['es', 'en', 'ko'] as const) { ponerIdioma(idioma); for (let k = 0; k < 1500; k++) {
+    const rng = semilla(k + 1), qs = barajar(PREGUNTAS.map((p) => p.q), rng).slice(0, 5), ps = barajar(CON_GLOSA, rng).slice(0, 6), v = armarViaje(qs, ps, rng);
+    assert.equal(v.length, PASOS);
+    for (const p of v) {
+      if ('pares' in p) {
+        assert.equal(p.pares.length, 4); assert.equal(new Set(p.pares.map((x) => x[1])).size, 4, JSON.stringify(p));
+        for (const [i, a] of p.pares.entries()) for (const b of p.pares.slice(i + 1)) assert.ok(!choca(a[0], b[0]), `${a[0]} y ${b[0]}`);
+      } else {
+        assert.equal(new Set(p.t.opciones).size, p.t.opciones.length, JSON.stringify(p)); assert.ok(p.t.opciones[p.t.correcta]);
+        if (p.t.opciones.length === 2) { dudas++; ciertas += p.t.correcta === 0 ? 1 : 0; }
+      }
+    }
+  } }
+  ponerIdioma('es');
+  assert.ok(Math.abs(ciertas / dudas - 0.5) < 0.04, `cierto sale ${ciertas / dudas}`);
+  assert.deepEqual([0, 1, 2, 3, 9].map(estrellas), [3, 2, 2, 1, 1]);
+});
+
+test('B5 avisos: uno por día, siete días, todos distintos y a buena hora', () => {
+  for (let k = 0; k < 400; k++) for (const [racha, sin] of [[0, 9], [1, 0], [3, 0], [3, 1], [5, 2]]) {
+    const ahora = new Date(2026, 11, 23 + k, (k * 7) % 24, 13), a = proximos(ahora, racha, sin);
+    assert.ok(a.length === 7);
+    for (const x of a) { assert.ok(x.cuando > ahora); assert.equal(x.cuando.getHours(), x.cuando.getDay() === 0 ? 14 : 19); }
+    assert.equal(new Set(a.map((x) => x.cuando.toDateString())).size, 7); assert.equal(new Set(a.map((x) => x.t)).size, 7, a.map((x) => x.t).join());
+    if (sin === 0) assert.notEqual(a[0].cuando.toDateString(), ahora.toDateString());
+    if (racha >= 2 && sin === 0) assert.equal(a[1].t, ULTIMO[0]);
+  }
+  assert.ok([...SOLO, ...GRUPO].every(([t, d]) => t.length <= 45 && d.length <= 60));
 });

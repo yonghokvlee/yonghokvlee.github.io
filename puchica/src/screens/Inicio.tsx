@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Camioneta } from '../Camioneta';
 import type { Datos } from '../guardado';
+import { Chepe } from '../Chepe';
+import { DEPTOS, POR_DEPTO, VIAJES } from '../data/deptos';
 import { Barra } from '../Avance';
 import { tr } from '../idioma';
 import { CALCOMANIAS, ganadas } from '../logic/calcomanias';
@@ -13,9 +15,9 @@ import { sonar } from '../sonido';
 import { C, F, RUTAS, type Ruta } from '../tema';
 import { T } from '../ui';
 
-export type Destino = Ruta | 'ayuda' | 'reto' | 'calcomanias';
+export type Destino = Ruta | 'ayuda' | 'reto' | 'calcomanias' | 'idioma';
 
-export function Inicio({ ir, datos, cambiarSonido, cambiarIdioma }: { ir: (r: Destino) => void; datos: Datos; cambiarSonido: () => void; cambiarIdioma: () => void }) {
+export function Inicio({ ir, datos, cambiarSonido }: { ir: (r: Destino) => void; datos: Datos; cambiarSonido: () => void }) {
   const sonido = datos.sonido;
   const hoy = numeroDe(new Date());
   const hecho = datos.retoDia === hoy && datos.retoRes.length >= POR_DIA;
@@ -55,8 +57,8 @@ export function Inicio({ ir, datos, cambiarSonido, cambiarIdioma }: { ir: (r: De
             <Path d={sonido ? 'M15 9 Q17 12 15 15 M18 6.5 Q21.5 12 18 17.5' : 'M16 9 L22 15 M22 9 L16 15'} stroke={C.tinta} strokeWidth={2.2} fill="none" strokeLinecap="round" /></Svg>
         </Pressable>
         <View style={{ flexDirection: 'row' }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={datos.idioma === 'es' ? 'Switch to English' : 'Cambiar a español'} testID="idioma" onPress={cambiarIdioma} style={ico}>
-          <T style={{ fontFamily: F.grande, fontSize: 18, lineHeight: 26 }}>{datos.idioma === 'es' ? 'EN' : 'ES'}</T>
+        <Pressable accessibilityRole="button" accessibilityLabel="Idioma / Language / 언어" testID="idioma" onPress={() => ir('idioma')} style={ico}>
+          <Svg width={28} height={28} viewBox="0 0 24 24"><Path d="M12 3 A9 9 0 1 0 12 21 A9 9 0 1 0 12 3 Z M12 3 Q7 7.5 7 12 T12 21 M12 3 Q17 7.5 17 12 T12 21 M3.5 9 H20.5 M3.5 15 H20.5" stroke={C.tinta} strokeWidth={1.9} fill="none" /></Svg>
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={tr('Cómo se juega')} testID="ayuda" onPress={() => ir('ayuda')} style={ico}>
           <T style={{ fontFamily: F.grande, fontSize: 24, lineHeight: 32 }}>?</T>
@@ -79,12 +81,13 @@ export function Inicio({ ir, datos, cambiarSonido, cambiarIdioma }: { ir: (r: De
           const k = ancho / 360, d = RUTAS[r];
           return <Pressable key={r} accessibilityRole="button" accessibilityLabel={`${tr(d.nombre)}. ${tr(d.lema)}`} testID={`ruta-${r}`} onPress={() => subir(r, i)}>
             <Animated.View style={{ transform: [{ translateX: x[i] }] }}>
+              {i === 0 ? <View style={{ position: 'absolute', left: 254 * k, top: 8 * k }}><Chepe cara="grita" lado={74 * k} /></View> : null}
               <Camioneta color={d.color} ancho={ancho} />
               <View style={{ position: 'absolute', left: 101 * k, width: 165 * k, top: 80 * k, height: 30 * k, justifyContent: 'center' }} testID="rotulo">
                 <T numberOfLines={1} style={{ fontFamily: F.grande, fontSize: 15 * k, lineHeight: 26 * k, color: C.blanco, textAlign: 'center' }}>{tr(d.nombre)}</T>
               </View>
             </Animated.View>
-            <T style={{ fontSize: 17, lineHeight: 21, textAlign: 'center' }}><T style={{ fontFamily: F.fuerte, fontSize: 17, lineHeight: 21 }}>{`${tr(d.nombre)}  `}</T>{tr(d.lema)}</T>
+            <T style={{ fontSize: 17, lineHeight: 21, textAlign: 'center' }}><T style={{ fontFamily: F.fuerte, fontSize: 17, lineHeight: 21 }}>{`${tr(d.nombre)}  `}</T>{r === 'trivia' ? tr('Siguiente: {d}', { d: DEPTOS[Math.floor((datos.vuelta % VIAJES) / POR_DEPTO)].n }) : tr(d.lema)}</T>
           </Pressable>;
         })}
       </View>

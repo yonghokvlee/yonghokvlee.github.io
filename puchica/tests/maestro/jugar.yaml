@@ -47,7 +47,8 @@ appId: com.yonghokvlee.puchica
 - tapOn: { id: "atras" }
 - scrollUntilVisible: { element: { id: "ruta-trivia" }, direction: DOWN }
 - tapOn: { id: "ruta-trivia" }
-- tapOn: { id: "arrancar" }
+- takeScreenshot: 4-mapa
+- tapOn: { id: "rapido" }
 - tapOn: { id: "op-0" }
 - assertVisible: { id: "explica" }
 - takeScreenshot: 4-trivia

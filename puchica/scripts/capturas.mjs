@@ -30,7 +30,7 @@ const escenas = [
   ['Palabras de aquí', '#17479E', async (p) => { await t(p, 'ruta-impostor'); await t(p, 'arrancar'); return ver(p, false); }],
   ['A la frente, y que actúen', '#C8201A', async (p) => { await t(p, 'ruta-frente'); await t(p, 'arrancar'); for (let i = 0; i < 3; i++) await p.clock.runFor(1050); await p.getByTestId('cabal').waitFor(); return p.screenshot(); }],
   ['¿Qué tan chapín sos?', '#005A3F', async (p) => {
-    await t(p, 'ruta-trivia'); await t(p, 'arrancar');
+    await t(p, 'ruta-trivia'); await t(p, 'rapido');
     for (let i = 0; i < 10; i++) {
       const q = await p.getByTestId('pregunta').innerText(), ok = PREGUNTAS.find((x) => x.q === q).ok;
       const o = await p.locator('[data-testid^=op-]').evaluateAll((x) => x.map((y) => y.getAttribute('aria-label')));
@@ -38,7 +38,7 @@ const escenas = [
     }
     await p.getByTestId('total').waitFor(); return p.screenshot();
   }],
-  ['Todo sin internet', '#17479E', async (p) => { await t(p, 'ruta-trivia'); await t(p, 'arrancar'); const q = await p.getByTestId('pregunta').innerText(); const ok = PREGUNTAS.find((x) => x.q === q).ok; await p.getByRole('button', { name: ok, exact: true }).click(); return p.screenshot(); }],
+  ['Todo sin internet', '#17479E', async (p) => { await t(p, 'ruta-trivia'); await t(p, 'rapido'); const q = await p.getByTestId('pregunta').innerText(); const ok = PREGUNTAS.find((x) => x.q === q).ok; await p.getByRole('button', { name: ok, exact: true }).click(); return p.screenshot(); }],
   ['¿Y si estás solo? ¡Todo cabe!', '#7A3B12', async (p) => { await t(p, 'ruta-parrilla'); await t(p, 'arrancar'); await p.getByTestId('tablero').waitFor(); return p.screenshot(); }],
 ];
 const fuente = readFileSync('node_modules/@expo-google-fonts/bowlby-one/400Regular/BowlbyOne_400Regular.ttf').toString('base64');
