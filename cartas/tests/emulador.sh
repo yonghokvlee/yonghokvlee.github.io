@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Instala el APK en el emulador y lo usa de verdad a través del WebView, primero sin internet.
+set -euo pipefail
+mkdir -p pruebas; P=com.yonghokvlee.cartas
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+adb shell pm grant $P android.permission.POST_NOTIFICATIONS
+adb shell svc wifi disable; adb shell svc data disable; adb logcat -c
+adb shell am start -n $P/.MainActivity; sleep 12
+foto() { adb exec-out screencap -p > "pruebas/$1.png"; }
+puente() { PID=$(adb shell pidof $P | tr -d '\r'); adb forward tcp:9333 localabstract:webview_devtools_remote_$PID; }
+puente; foto 1-inicio
+node tests/emulador.mjs usar | tee pruebas/resultado.txt || true
+foto 2-resultado
+adb shell dumpsys alarm | grep -c "$P" | tee pruebas/alarmas.txt || true
+# se cierra por completo y nada se pierde
+adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 8; puente
+node tests/emulador.mjs volver | tee -a pruebas/resultado.txt || true
+foto 3-despues
+# WhatsApp sale de la app hacia el enlace
+node tests/emulador.mjs mandar | tee -a pruebas/resultado.txt || true
+sleep 4; adb shell dumpsys activity activities | grep -m3 -iE "wa\.me|topResumed" | tee pruebas/whatsapp.txt || true; foto 4-whatsapp
+adb logcat -d | grep -E "FATAL EXCEPTION|Uncaught" | tee pruebas/errores.txt || true
+test ! -s pruebas/errores.txt
+test "$(grep -c 'TODO BIEN' pruebas/resultado.txt)" = 3
+! grep -q "topResumed.*$P" pruebas/whatsapp.txt

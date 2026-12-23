@@ -1,0 +1,27 @@
+// Pasa los textos de "vos" a "tú" para los países donde no se vosea.
+const D = {};
+const par = s => s.trim().split(/\s+/).forEach(x => { const [a, b] = x.split('='); D[a] = b.replace(/_/g, ' '); });
+// Verbos que solo pierden la tilde o cambian la terminación: -ás > -as, -és > -es, -ís > -es
+const regular = 'adornás ahorrás andás anotás arreglás avisás ayudás bailás brillás buscás celebrás coleccionás comparás confiás consultás convocás cuidás descansás disfrutás echás empujás enamorás enfriás enojás equivocás escuchás explicás faltás ganás guardás guiás gustás invitás jalás juntás juzgás lavás levantás llegás llevás marcás mirás necesitás observás olvidás opinás ordenás peleás planeás planificás platicás pulís quedás reservás respetás respirás saludás señalás soltás soportás tomás usás regalás desatorás hablés sentés creés aprendés escogés leés corrés cosés vivís subís decidís escribís abrís cumplís repartís existís preocupés escuchés llegués aparecés desaparecés perdonás';
+for (const v of regular.split(' ')) D[v] = v.replace(/ás$/, 'as').replace(/és$/, 'es').replace(/ís$/, 'es');
+par(`reís=ríes respirá=respira esperás=esperas contestás=contestas preguntás=preguntas demostrás=demuestras querás=quieras avisá=avisa comés=comes arrepentís=arrepientes pagás=pagas metás=metas perseguís=persigues llorás=lloras negás=niegas seás=seas digás=digas sonreís=sonríes firmá=firma practicá=practica guardá=guarda venís=vienes contestá=contesta mandás=mandas acertás=aciertas envolvés=envuelves
+ usala=úsala dejame=déjame contestame=contéstame apuntás=apuntas sos=eres tenés=tienes querés=quieres podés=puedes decís=dices hacés=haces sabés=sabes volvés=vuelves dormís=duermes sentís=sientes preferís=prefieres elegís=eliges seguís=sigues pedís=pides
+ consentís=consientes convertís=conviertes mentís=mientes repetís=repites traés=traes traducís=traduces dirigís=diriges conocés=conoces contás=cuentas contés=cuentes acordás=acuerdas acostás=acuestas despertás=despiertas
+ encontrás=encuentras encendés=enciendes defendés=defiendes movés=mueves recordás=recuerdas resolvés=resuelves perdés=pierdes regás=riegas salís=sales soñás=sueñas temblás=tiemblas arrepintás=arrepientas ponés=pones dejás=dejas pensás=piensas mostrás=muestras
+ mirá=mira marcá=marca poné=pon dejá=deja decí=di hacé=haz contá=cuenta tomá=toma soltá=suelta apartá=aparta amarrá=amarra buscá=busca descansá=descansa preguntá=pregunta seguí=sigue escogé=escoge probá=prueba mandá=manda tocá=toca elegí=elige volvé=vuelve
+ abrigate=abrígate asomate=asómate avisame=avísame avisale=avísale avisanos=avísanos buscala=búscala calmate=cálmate contale=cuéntale contame=cuéntame contanos=cuéntanos cuidala=cuídala decime=dime disfrutalo=disfrútalo fijate=fíjate levantate=levántate llamala=llámala llevate=llévate mandáselo=mándaselo
+ ponete=ponte preguntate=pregúntate preguntáselas=pregúntaselas prestale=préstale quedate=quédate resumímelo=resúmemelo servite=sírvete venite=vente juntalas=júntalas`);
+export const formas = new Set(Object.keys(D));
+const L = 'a-záéíóúñü', re = new RegExp(`(^|[^${L}])(${Object.keys(D).sort((a, b) => b.length - a.length).join('|')})(?![${L}])`, 'giu');
+const may = (o, n) => o[0] === o[0].toUpperCase() ? n[0].toUpperCase() + n.slice(1) : n;
+export function aTu(s) {
+  // Lo que está entre ⟨ ⟩ se queda igual en los dos tratos.
+  const guard = []; s = s.replace(/⟨([^⟩]*)⟩/g, (_, x) => `\u0001${guard.push(x) - 1}\u0002`);
+  s = s.replace(re, (_, a, b) => a + may(b, D[b.toLowerCase()]));
+  const V = (r, f) => { s = s.replace(new RegExp(`(^|[^${L}])${r}(?![${L}])`, 'giu'), f); };
+  V('(con) vos', (_, a, c) => a + may(c, 'contigo')); V('(a|de|para|en|por|sobre|sin) vos', (_, a, c) => `${a}${c} ti`); V('vos', (m, a) => a + may(m.slice(a.length), 'tú'));
+  return s.replace(/\u0001(\d+)\u0002/g, (_, i) => guard[i]);
+}
+export const sinGuardas = s => s.replace(/[⟨⟩]/g, '');
+// Países donde lo común es el voseo
+export const VOSEO = ['GT', 'SV', 'HN', 'NI', 'CR', 'AR', 'UY', 'PY'];
