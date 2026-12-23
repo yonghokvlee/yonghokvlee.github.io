@@ -31,11 +31,14 @@ async function guarda() {
 function idioma(l) { L = T[l] ? l : 'es'; x = T[L]; s.cfg.lang = L; document.documentElement.lang = L; }
 
 /* ---------- Primera vez ---------- */
+// El nombre del salón va como letrero: tan grande como quepa
+const letra = t => { const n = [...t].reduce((a, c) => a + (c > '\u1100' ? 1 : /[A-ZÁÉÍÓÚÑMWmw]/.test(c) ? .72 : /[ iljtf.,']/.test(c) ? .3 : .56), 0); return `font-size:min(${(82 / Math.max(n, 2.2)).toFixed(1)}vw,42px)`; };
 let port = { v: ['unas'], toco: false };
 function pintaPortada() {
   vista = 'portada';
   $('#app').innerHTML = `<section class="portada"><nav>${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([k, n]) => `<button data-a="lang" data-v="${k}" aria-pressed="${L === k}">${n}</button>`).join('')}</nav>
-    <h1>${x.lema}</h1>${portada(L, port.v, COLORES)}
+    <h1>${x.lema}</h1>
+    <label class="letrero"><svg viewBox="0 0 360 76" preserveAspectRatio="none" aria-hidden="true">${trazo(338, 72, 3, '#fff')}</svg><input data-m="letrero" value="${e(s.cfg.negocio)}" placeholder="${x.letrero}" aria-label="${x.negocio}" maxlength="40" autocomplete="organization" autocapitalize="words" enterkeyhint="done" style="${letra(s.cfg.negocio || x.letrero)}"></label>${portada(L, port.v, COLORES)}
     <div class="oficios" role="group" aria-label="${x.oficio}">${Object.keys(C.OFICIOS).map(o => `<button data-a="oficio" data-v="${o}" aria-pressed="${port.v.includes(o)}">${x[o]}</button>`).join('')}</div>
     <button class="b" data-a="empezar">${x.empezar}</button><button class="liga" data-a="traer">${x.traerCopia}</button></section>`;
 }
@@ -48,7 +51,7 @@ function pintaDia() {
   const semana = Array.from({ length: 7 }, (_, i) => C.mas(lun, i));
   $('#app').innerHTML = `
   <header>
-    <div class="alto"><button class="titulo" data-a="mes" aria-label="${e(fLarga(L, dia))}. ${x.cuando}"><h1>${dia === t.d ? `<i>${x.hoy}</i> ` : ''}${e(fDia(L, dia))}</h1><span>${e(fMes(L, dia))}</span></button>${dia === t.d ? '' : `<button class="liga hoy" data-a="hoy">${x.irHoy}</button>`}
+    <div class="alto"><button class="titulo" data-a="mes" aria-label="${e(fLarga(L, dia))}. ${x.cuando}"><h1>${dia === t.d ? `<i>${x.hoy}</i> ` : ''}${e(fDia(L, dia))}</h1><span>${s.cfg.negocio.trim() ? `<b>${e(s.cfg.negocio.trim())}</b> ` : ''}${e(fMes(L, dia))}</span></button>${dia === t.d ? '' : `<button class="liga hoy" data-a="hoy">${x.irHoy}</button>`}
     <button class="ico" data-a="clientela" aria-label="${x.clientela}">${I.gente}</button><button class="ico" data-a="ajustes" aria-label="${x.ajustes}">${I.ajustes}</button></div>
     <nav class="semana">${semana.map(d => { const n = C.lleno(s, d); return `<button data-a="dia" data-d="${d}" class="${d === dia ? 'si' : ''} ${d === t.d ? 'es-hoy' : ''} ${n === null ? 'cerrado' : ''}" aria-label="${e(fLarga(L, d))}${n === null ? '' : ', ' + x.llena(Math.round(n * 100))}"${d === dia ? ' aria-current="date"' : ''}><small>${inicial(L, C.diaSem(d))}</small><b>${+d.slice(8)}</b>${mapa(d)}</button>`; }).join('')}</nav>
   </header>
@@ -192,8 +195,9 @@ const H = {
   },
 
   ajustes: () => ({
-    t: x.ajustes, c: `${idiomas()}<ul class="menu">${[['servicios', x.servicios, s.srv.filter(q => !q.off).length], ['horario', x.horario, ''], ['equipo', x.equipo, C.equipo(s).length || ''], ['negocio', x.mensaje, s.cfg.negocio], ['avisos', x.avisos, s.cfg.antes ? s.cfg.antes + ' ' + x.min : x.no], ['copia', x.copia, ''], ['pais', x.pais, sim()]].map(([a, n, v]) => `<li><button data-a="hoja" data-v="${a}"><b>${n}</b><span>${e(v)}</span>${I.der}</button></li>`).join('')}</ul><p class="gris">${x.privado}</p>`, f: `<button class="liga" data-a="hoja" data-v="fuentes">${x.fuentes}</button>`,
+    t: x.ajustes, c: `${idiomas()}<ul class="menu">${[['servicios', x.servicios, s.srv.filter(q => !q.off).length], ['horario', x.horario, ''], ['equipo', x.equipo, C.equipo(s).length || ''], ['negocio', x.mensaje, s.cfg.negocio], ['avisos', x.avisos, s.cfg.antes ? s.cfg.antes + ' ' + x.min : x.no], ['copia', x.copia, ''], ['pais', x.pais, sim()]].map(([a, n, v]) => `<li><button data-a="hoja" data-v="${a}"><b>${n}</b><span>${e(v)}</span>${I.der}</button></li>`).join('')}</ul><p class="gris">${x.privado}</p>`, f: `<button class="liga" data-a="privacidad">${x.privacidad}</button><button class="liga" data-a="hoja" data-v="fuentes">${x.fuentes}</button>`,
   }),
+  privacidad: h => ({ t: x.privacidad, atras: 'ajustes', c: `<div class="ley">${h.html}</div>` }),
   fuentes: () => ({ t: x.fuentes, atras: 'ajustes', c: `<ul class="fuentes"><li><b>Phosphor Icons</b> MIT. Copyright (c) 2023 Phosphor Icons<br>github.com/phosphor-icons/core</li><li><b>Schibsted Grotesk</b> SIL Open Font License 1.1<br>github.com/schibsted/schibsted-grotesk</li><li><b>Capacitor</b> MIT. Copyright (c) 2017-present Drifty Co.<br>github.com/ionic-team/capacitor</li></ul><pre>${MIT}</pre>` }),
   servicios: () => ({ t: x.servicios, atras: 'ajustes', c: `<ul class="menu">${s.srv.filter(q => !q.off).map(q => `<li><button data-a="srvEd" data-v="${q.id}">${swatch(q.col)}<b>${e(q.n)}</b><span>${fDur(L, q.dur)}${q.q ? ' · ' + mon(q.q) : ''}</span>${I.der}</button></li>`).join('')}</ul>`, p: `<button class="b fuerte" data-a="srvEd" data-v="">${x.agregarSrv}</button>` }),
   srvEd: h => ({ t: h.q.id ? h.q.n : x.agregarSrv, atras: 'servicios', c: `${campo(x.nombreSrv, entra('q.n', h.q.n))}<div class="par">${campo(x.minutos, entra('q.dur', h.q.dur, '', 'type="number" inputmode="numeric" min="5" max="900"'))}${campo(`${x.precio} (${sim()})`, entra('q.q', h.q.q || '', '', 'type="number" inputmode="decimal" min="0"'))}</div>${campo(x.vuelve, entra('q.vuelve', h.q.vuelve || '', '', 'type="number" inputmode="numeric" min="0" max="365"'))}<h3>${x.color}</h3><div class="colores">${COLORES.map((c, i) => `<button data-a="col" data-v="${i}" aria-label="${x.color} ${i + 1}" aria-pressed="${h.q.col === i}" style="background:${c[0]};color:${c[1]}">${h.q.col === i ? I.ok : ''}</button>`).join('')}</div>`, p: `<button class="b fuerte" data-a="srvOk">${x.guardarBloqueo}</button>`, f: h.q.id ? `<button class="liga rojo" data-a="srvNo">${x.borrarSrv}</button><span class="gris">${x.srvUso}</span>` : '' }),
@@ -295,6 +299,8 @@ const camb = (m, n) => C.mas(m + '-15', n * 30).slice(0, 7);
 const Q = {
   dia: d => ve(d.d), irDia: d => { cierra(); ve(d.d); }, mes: () => abre('mes', { m: dia.slice(0, 7) }), mesA: d => { hoja.m = camb(hoja.m, +d.v); pintaHoja(); },
   hoy: () => ve(C.ahora().d), clientela: () => { vista = 'gente'; filtro = ''; pintaGente(); }, agenda: () => ve(dia),
+  // El mismo texto que se publica en la web
+  privacidad: async () => { const d = new DOMParser().parseFromString(await (await fetch('privacidad.html')).text(), 'text/html'), a = d.getElementById(L); a.querySelector('h1').remove(); abre('privacidad', { html: a.innerHTML }); },
   ajustes: () => abre('ajustes'), cerrar: deja, hoja: d => { if (d.v === 'avisos') revisaAvisos(); if (d.v === 'copia') A.miraCopia().then(() => hoja?.k === 'copia' && pintaHoja()); abre(d.v); },
   numeros: () => abre('numeros', { m: dia.slice(0, 7) }), numA: d => { hoja.m = camb(hoja.m, +d.v); pintaHoja(); },
   nueva: d => { abre('nueva', borrador({ d: d.d })); },
@@ -355,14 +361,14 @@ document.addEventListener('input', ev => {
   const i = ev.target; if (i.id === 'busca') { filtro = i.value; const p = i.selectionStart; pintaGente(); const n = $('#busca'); n.focus(); try { n.setSelectionRange(p, p); } catch { /* algunos teclados */ } return; }
   if (i.dataset.j && i.value) { const [n, k] = i.dataset.j.split(',').map(Number), j = [...s.cfg.horas[n]]; j[k] = C.deHhmm(i.value); if (j[1] > j[0]) { s.cfg.horas[n] = j; guarda(); pinta(); } return; }
   if (i.dataset.eq) { if (i.value.trim()) { s.eq.find(q => q.id === i.dataset.eq).n = i.value.trim(); guarda(); pinta(); } return; }
-  const m = i.dataset.m; if (!m || !hoja) return;
+  const m = i.dataset.m; if (m === 'letrero') { s.cfg.negocio = i.value; i.style = letra(i.value || x.letrero); return; } if (!m || !hoja) return;
   if (m === 'n') { hoja.n = i.value; if (!hoja.c) return; const id = hoja.c.cli; hoja.c.cli = ''; if (!hoja.c.id || id) $('#sug').innerHTML = sugeridos(hoja); return; }
   if (m === 'hora') { const h = C.deHhmm(i.value); if (h != null) { hoja.c.h = h; hoja.propia = true; } return; }
   if (m === 'c.d') { if (i.value) Q.cDia({ v: i.value }); return; }
   const [a, b] = m.split('.'), o = a === 'cfg' ? s.cfg : b ? hoja[a] : hoja; o[b || a] = b === 'tel' ? i.value.replace(/[^\d+ -]/g, '') : i.type === 'number' ? Math.max(0, +i.value || 0) : i.value;
 });
 document.addEventListener('change', ev => { const m = ev.target.dataset?.m; if (m === 'hora') pintaHoja(); if (/^(p|cfg)\./.test(m || '')) { if (m === 'p.n' && !hoja.p.n.trim()) hoja.p.n = ev.target.defaultValue; if (hoja.p) { hoja.p.n = hoja.p.n.trim(); hoja.p.tel = hoja.p.tel.replace(/\D/g, ''); } guarda(); pinta(); if (m !== 'p.nota') pintaHoja(); } });
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && hoja) deja(); if (ev.key === 'Enter' && ev.target.id === 'nom') { ev.preventDefault(); ev.target.blur(); } });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && hoja) deja(); if (ev.key === 'Enter' && (ev.target.id === 'nom' || ev.target.dataset.m === 'letrero')) { ev.preventDefault(); ev.target.blur(); } });
 
 /* Mantener apretada una cita la levanta para moverla de hora o de persona; desde el borde de abajo, la alarga o la acorta */
 let arr = null; const suelta = () => { clearTimeout(arr?.r); arr?.b.classList.remove('alzada', 'estira'); $('#rueda')?.classList.remove('moviendo'); arr = null; };
