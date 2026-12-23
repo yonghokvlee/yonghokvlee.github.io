@@ -41,7 +41,7 @@ async function uno(g) {
   let k = 0; const suerte = () => g.az[k++ % 60];
   const pub = datos(null, g.sabido), verdad = datos(g.dia, g.dia); verdad.capital[g.dia] = real(g.dia);
   const L = { dep: g.dep, mun: g.mun }, tope = veredicto(verdad, L, g.comb, g.serv, 30), precio = Math.round((Math.max(tope.justo, tope.promedio) + g.extra) * 100) / 100, cierto = veredicto(verdad, L, g.comb, g.serv, precio).nivel;
-  const c = await nav.newContext({ locale: g.idioma === 'ko' ? 'ko-KR' : 'es-GT', viewport: { width: g.vp[0], height: g.vp[1] } }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
+  const c = await nav.newContext({ reducedMotion: 'reduce', locale: g.idioma === 'ko' ? 'ko-KR' : 'es-GT', viewport: { width: g.vp[0], height: g.vp[1] } }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
   await c.addInitScript((d) => { if (!localStorage.getItem('galon:datos')) localStorage.setItem('galon:datos', d); }, JSON.stringify({ ...pub, actualizado: '2098-' + pub.actualizado.slice(5) }));
   const p = await c.newPage(); p.setDefaultTimeout(4000); await p.clock.setFixedTime(new Date(`${g.dia}T10:00:00-06:00`)); await p.goto(srv.url); await p.getByTestId('listo').waitFor(); await p.waitForTimeout(60); await p.evaluate(agranda, g.letra); await p.waitForTimeout(40);
   const id = (x) => p.locator(`[data-testid="${x}"]`), hay = async (x) => (await id(x).count()) > 0; let toques = 0; const causas = [];
@@ -67,7 +67,7 @@ async function uno(g) {
     const v = (await hay('visor')) ? (await id('visor').textContent()).replace(/[Q.\-–]/g, '') : '', bien = v === tx;
     if (await hay('sin-datos')) { fin = 'no se'; break; }
     if (await hay('raro')) { await tocar('corregir'); continue; }
-    if (!(await hay('respuesta'))) { if (bien) break; if (corto && v === tx.slice(0, 3)) break; while (((await id('visor').textContent()).match(/\d/g) ?? []).length && (await hay('t-borrar'))) { await id('t-borrar').click(); toques++; } continue; }
+    if (!(await hay('respuesta'))) { if (bien) break; if (corto && v === tx.slice(0, 3)) break; while ((await hay('visor')) && ((await id('visor').textContent()).match(/\d/g) ?? []).length && (await hay('t-borrar'))) { await id('t-borrar').click(); toques++; } continue; }
     if (!bien && suerte()[0] < g.revisa) { await id('otro').click(); toques++; continue; }
     fin = await p.evaluate(() => document.querySelector('[data-testid^="nivel-"]')?.dataset.testid.slice(6));
     // Solo se da cuenta parte de la gente, y toca la pregunta si de verdad había elegido mal
@@ -83,10 +83,10 @@ async function uno(g) {
   const final = fin && fin !== 'no se' ? await p.evaluate(() => [document.querySelector('[data-testid=tanque]')?.textContent, document.querySelector('[data-testid=anual]')?.textContent].join(' ')) : '';
   const segundos = toques * 1.3 + leidas / 4 + 3, segundosVuelta = 4 * 1.3 + 3, aja = !tanqueMal && dist <= 1 && Math.max(inicio, ...[...final.matchAll(/Q([\d.,]+)/g)].map((m) => Number(m[1].replace(',', '')))) >= 5;
   // Vuelve a cargar días después con los datos de ese día: ¿hay algo nuevo que ver y la respuesta sale con cuatro toques?
-  const antes = await id('semana').textContent().catch(() => ''), diaV = mas(g.dia, g.vuelve), pubV = datos(null, mas(diaV, -(new Date(diaV).getUTCDay() === 1 ? 1 : 0)));
+  const noticia = async () => { for (const x of ['otro', 'corregir']) if (await hay(x)) await id(x).click(); while (await hay('visor')) await id('t-borrar').click(); return (await id('semana').textContent()) + (await id('semana-fecha').textContent()); }, antes = (await hay('primera')) ? '' : await noticia(), diaV = mas(g.dia, g.vuelve), pubV = datos(null, mas(diaV, -(new Date(diaV).getUTCDay() === 1 ? 1 : 0)));
   await p.evaluate((d) => localStorage.setItem('galon:datos', d), JSON.stringify({ ...pubV, actualizado: '2099-' + pubV.actualizado.slice(5) }));
   await p.clock.setFixedTime(new Date(`${diaV}T10:00:00-06:00`)); await p.goto(srv.url); await p.getByTestId('listo').waitFor(); await p.waitForTimeout(60); await p.evaluate(agranda, g.letra); await p.waitForTimeout(40);
-  const novedad = (await id('semana').textContent()) !== antes, plataV = monto(await id('semana-cambio').textContent()) >= 5, cabe = await p.evaluate(() => { const b = document.querySelector('[data-testid=t-0]')?.getBoundingClientRect(); return !!b && b.bottom <= innerHeight + 1; });
+  const novedad = (await noticia()) !== antes, plataV = monto(await id('semana-cambio').textContent()) >= 5, cabe = await p.evaluate(() => { const b = document.querySelector('[data-testid=t-0]')?.getBoundingClientRect(); return !!b && b.bottom <= innerHeight + 1; });
   let nV = 0; for (const x of tx) { await id(`t-${x}`).click(); nV++; } const directa = nV === 4 && ((await hay('respuesta')) || (await hay('raro')) || (await hay('sin-datos')));
   // Atractivo 30: cifra propia al abrir 10, 40 palabras o menos 10, todo a la vista 10. Tiempo 30: primera respuesta en 30 s 10, al volver en 10 s 10, algo nuevo al volver 10. Momento ajá 40: al abrir 15, en total 25
   const palabrasInicio = leidasTodas, gusto = { atractivo: (inicio >= 5 ? 10 : 0) + (palabrasInicio <= 40 ? 10 : 0) + (cabe ? 10 : 0), tiempo: (segundos <= 30 ? 10 : 0) + (directa ? 10 : 0) + (novedad ? 10 : 0), aja: (inicio >= 5 ? 15 : 0) + (aja ? 25 : 0) };

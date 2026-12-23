@@ -6,12 +6,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { Icono, Opciones, T } from './src/base';
+import { Icono, T } from './src/base';
 import { Consulta } from './src/Consulta';
 import { useDatos, usePrefs } from './src/datos';
-import type { Comb } from './src/logica';
+import { preguntarMovimiento } from './src/movimiento';
 import { IDIOMAS, Lugar } from './src/Lugar';
-import { Semana } from './src/Semana';
 import { C, F, M } from './src/tema';
 import { TEXTOS } from './src/textos';
 
@@ -20,8 +19,9 @@ const FUENTE = 'https://mem.gob.gt/que-hacemos/hidrocarburos/comercializacion-do
 
 export default function App() {
   const [letra, error] = useFonts({ [F.medio]: BarlowCondensed_500Medium, [F.fuerte]: BarlowCondensed_700Bold, [F.bomba]: require('./assets/letra/DSEG7Classic-Bold.ttf') });
-  const d = useDatos(), { prefs: p, cambiar } = usePrefs(), [lugar, setLugar] = useState(false);
-  const listo = (letra || !!error) && !!p;
+  const d = useDatos(), { prefs: p, cambiar } = usePrefs(), [lugar, setLugar] = useState(false), [mira, setMira] = useState(false);
+  useEffect(() => { preguntarMovimiento().then(() => setMira(true)); }, []);
+  const listo = (letra || !!error) && !!p && mira;
   useEffect(() => { if (listo) SplashScreen.hideAsync().catch(() => {}); }, [listo]);
   if (!listo) return null;
   const t = TEXTOS[p.idioma];
@@ -34,8 +34,6 @@ export default function App() {
         </Pressable>
         <Pressable testID="abrir-idioma" accessibilityRole="button" accessibilityLabel="Español, English, 한국어" onPress={() => setLugar(true)} style={s.idioma}><T style={s.idiomaT}>{IDIOMAS.find((x) => x.k === p.idioma)!.texto}</T></Pressable>
       </View>
-      <Semana d={d} p={p} t={t} />
-      <Opciones margen={M} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `comb-${c}`, texto: t.comb[c] }))} activa={p.comb} elegir={(comb) => cambiar({ comb })} />
       <Consulta d={d} p={p} t={t} cambiar={cambiar} elegirLugar={() => setLugar(true)} />
       <Pressable testID="fuente" accessibilityRole="link" onPress={() => { Linking.openURL(FUENTE).catch(() => {}); }} style={s.pie}><T style={s.pieT}>{t.manejo} {t.fuente} <T style={[s.pieT, { textDecorationLine: 'underline' }]}>{t.verFuente}</T></T></Pressable>
     </ScrollView>

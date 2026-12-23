@@ -1,7 +1,7 @@
 import type { Idioma, Nivel } from './logica';
 const es = {
   comb: ['Súper', 'Regular', 'Diésel'], auto: 'Autoservicio', completo: 'Servicio completo',
-  pregunta: '¿Está caro el galón?', ayuda: 'Marcá el precio y te decimos',
+  pregunta: '¿Está caro el galón?', ayuda: 'Marcá el precio de tu gasolinera',
   nivel: { bueno: 'Buen precio', normal: 'Normal', algo: 'Algo caro', caro: 'Está caro' } as Record<Nivel, string>,
   tanque: (n: number) => `Tanque ${n} gal`, mas: (x: string) => `Pagás ${x} de más por tanque`, menos: (x: string) => `Ahorrás ${x} por tanque`, igual: 'Pagás lo justo', parecido: 'Es parecido al promedio de la zona',
   justo: 'Referencia oficial', justoEst: 'Referencia estimada', promedio: (d: string) => `Autoservicio en ${d}`, tuyo: 'Tu precio', otro: 'Otro precio', compartir: 'Compartir',
@@ -19,7 +19,7 @@ const es = {
 export type Textos = typeof es;
 const en: Textos = {
   comb: ['Premium', 'Regular', 'Diesel'], auto: 'Self-service', completo: 'Full service',
-  pregunta: 'Is the price too high?', ayuda: 'Type the pump price to find out',
+  pregunta: 'Is the price too high?', ayuda: 'Type your station’s price',
   nivel: { bueno: 'Good price', normal: 'Normal', algo: 'A bit high', caro: 'Expensive' },
   tanque: (n) => `${n} gal tank`, mas: (x) => `You pay ${x} extra per tank`, menos: (x) => `You save ${x} per tank`, igual: 'You pay a fair price', parecido: 'Close to the area average',
   justo: 'Official reference', justoEst: 'Estimated reference', promedio: (d) => `Self-service in ${d}`, tuyo: 'Your price', otro: 'Another price', compartir: 'Share',
@@ -36,7 +36,7 @@ const en: Textos = {
 };
 const ko: Textos = {
   comb: ['슈퍼', '레귤러', '디젤'], auto: '셀프', completo: '풀서비스',
-  pregunta: '이 가격, 비싼가요?', ayuda: '1갤런 가격을 누르면 알려 드려요',
+  pregunta: '이 가격, 비싼가요?', ayuda: '주유소 가격을 눌러 보세요',
   nivel: { bueno: '좋은 가격', normal: '보통 가격', algo: '조금 비쌈', caro: '비쌈' },
   tanque: (n) => `${n}갤런`, mas: (x) => `가득 채우면 ${x} 더 내요`, menos: (x) => `가득 채우면 ${x} 아껴요`, igual: '적정한 가격이에요', parecido: '지역 평균과 비슷해요',
   justo: '공식 기준 가격', justoEst: '추정 기준 가격', promedio: (d) => `${d} 셀프 평균`, tuyo: '입력한 가격', otro: '다른 가격', compartir: '공유',

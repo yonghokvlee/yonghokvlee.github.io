@@ -12,7 +12,7 @@ const srv = await servir('dist'), nav = await chromium.launch(), filas = [];
 const AHORA = new Date('2026-12-23T11:00:00-06:00');
 const agranda = (k) => { if (k === 1) return; const f = () => document.querySelectorAll('[dir=auto]').forEach((x) => { if (x.dataset.k || x.ariaHidden || x.closest('[data-testid=visor],[data-testid=semana-cambio],[data-testid=respuesta],[data-testid^="t-"],[data-testid^="idioma-"]') || x.textContent === 'Galón Justo') return; x.dataset.k = 1; const s = getComputedStyle(x); x.style.fontSize = parseFloat(s.fontSize) * k + 'px'; x.style.lineHeight = parseFloat(s.lineHeight) * k + 'px'; }); f(); new MutationObserver(f).observe(document.body, { childList: true, subtree: true }); };
 const uno = async (x, n) => {
-  const c = await nav.newContext({ locale: { es: 'es-GT', en: 'en-US', ko: 'ko-KR' }[x.idioma], viewport: { width: x.an, height: x.al } }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
+  const c = await nav.newContext({ reducedMotion: 'reduce', locale: { es: 'es-GT', en: 'en-US', ko: 'ko-KR' }[x.idioma], viewport: { width: x.an, height: x.al } }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
   const p = await c.newPage(), errores = []; let toques = 0; p.on('pageerror', (e) => errores.push(e.message));
   const abrir = async () => { await p.clock.setFixedTime(AHORA); await p.goto(srv.url); await p.getByTestId('listo').waitFor(); await p.evaluate(agranda, x.letra); await p.waitForTimeout(60); };
   const id = (s) => p.locator(`[data-testid="${s}"]`), tocar = async (s) => { await id(s).click({ timeout: 4000 }); toques++; };
