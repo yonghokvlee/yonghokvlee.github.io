@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import { servir } from './servidor.mjs';
 import { PREGUNTAS } from '../src/data/trivia.ts';
 const { chromium } = createRequire(import.meta.url)('playwright');
-mkdirSync('store/capturas', { recursive: true });
+mkdirSync('store/capturas', { recursive: true }); mkdirSync('store/play', { recursive: true });
 const srv = await servir('dist'), nav = await chromium.launch();
 const nombres = ['Abuelita', 'Tío Beto', 'Lupita', 'Diego', 'Mamá'];
 const base = { jugadores: nombres, puntos: [6, 2, 4, 3, 1], catsImpostor: ['navidad'], catsFrente: ['mimica'] };
@@ -43,12 +43,22 @@ const escenas = [
 const fuente = readFileSync('node_modules/@expo-google-fonts/bowlby-one/400Regular/BowlbyOne_400Regular.ttf').toString('base64');
 await Promise.all(escenas.map(async ([frase, color, f], i) => {
   const p = await abrir(), img = (await f(p)).toString('base64');
-  const m = await nav.newPage({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 3 });
   const fondo = i === 1 ? '#C8201A' : '#FFC61A', tinta = i === 1 ? '#FFC61A' : color;
-  await m.setContent(`<style>@font-face{font-family:B;src:url(data:font/ttf;base64,${fuente})}*{box-sizing:border-box}body{margin:0;height:956px;background:${fondo};display:flex;flex-direction:column;align-items:center;overflow:hidden}
-    h1{font:400 38px/1.25 B;color:${tinta};text-align:center;margin:0;padding:0 22px;height:188px;display:flex;align-items:center;text-wrap:balance}
-    .t{border:10px solid #17120F;border-radius:52px;overflow:hidden;width:400px;height:730px;padding-top:10px;background:#17120F}img{display:block;width:380px;border-radius:40px}</style><h1>${frase}</h1><div class=t><img src="data:image/png;base64,${img}"></div>`);
+  // Play no acepta capturas de más de 2:1, por eso lleva su propio tamaño.
+  for (const [W, H, alto, k, salida] of [[440, 956, 188, 1, 'store/capturas/' + (i + 1)], [360, 640, 112, 0.7, 'store/play/captura-' + (i + 1)]]) {
+  const m = await nav.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 3 });
+  await m.setContent(`<style>@font-face{font-family:B;src:url(data:font/ttf;base64,${fuente})}*{box-sizing:border-box}body{margin:0;height:${H}px;background:${fondo};display:flex;flex-direction:column;align-items:center;overflow:hidden}
+    h1{font:400 ${k === 1 ? 38 : 29}px/1.25 B;color:${tinta};text-align:center;margin:0;padding:0 22px;height:${alto}px;flex:none;display:flex;align-items:center;text-wrap:balance}
+    .t{zoom:${k};flex:none;border:10px solid #17120F;border-radius:52px;overflow:hidden;width:400px;height:730px;padding-top:10px;background:#17120F}img{display:block;width:380px;border-radius:40px}</style><h1>${frase}</h1><div class=t><img src="data:image/png;base64,${img}"></div>`);
   await m.evaluate(() => document.fonts.ready); await m.waitForTimeout(200);
-  await sharp(await m.screenshot()).removeAlpha().png({ compressionLevel: 9, palette: true, colours: 128 }).toFile(`store/capturas/${i + 1}.png`);
+  await sharp(await m.screenshot()).removeAlpha().png({ compressionLevel: 9, palette: true, colours: 128 }).toFile(`${salida}.png`);
+  await m.close();
+  }
 }));
+// Gráfico de funciones de Play, 1024 x 500.
+const g = await nav.newPage({ viewport: { width: 1024, height: 500 } });
+const icono = readFileSync('assets/splash.png').toString('base64');
+await g.setContent(`<style>@font-face{font-family:B;src:url(data:font/ttf;base64,${fuente})}body{margin:0;width:1024px;height:500px;background:#FFC61A;position:relative;overflow:hidden;font-family:B}i{position:absolute;left:0;right:0;bottom:0;height:62px;background:#005A3F}img{position:absolute;right:36px;bottom:20px;width:440px}b{position:absolute;left:52px;top:120px;font:400 88px/1.1 B;color:#C8201A}p{position:absolute;left:56px;top:228px;margin:0;font:400 31px/1.35 B;color:#1C1512;width:480px}</style><i></i><img src="data:image/png;base64,${icono}"><b>¡Púchica!</b><p>Tres juegos chapines, un solo teléfono</p>`);
+await g.evaluate(() => document.fonts.ready); await g.waitForTimeout(200);
+await sharp(await g.screenshot()).removeAlpha().png().toFile('store/play/grafico-1024x500.png');
 await nav.close(); srv.cerrar();

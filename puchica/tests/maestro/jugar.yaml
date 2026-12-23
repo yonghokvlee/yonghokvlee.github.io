@@ -3,12 +3,12 @@ appId: com.yonghokvlee.puchica
 - launchApp:
     clearState: true
 - extendedWaitUntil: { visible: { id: "ruta-impostor" }, timeout: 60000 }
-- takeScreenshot: ios-1-inicio
+- takeScreenshot: 1-inicio
 - tapOn: { id: "ruta-impostor" }
 - tapOn: { id: "arrancar" }
 - assertVisible: { id: "turno" }
 - longPressOn: { id: "carta" }
-- takeScreenshot: ios-2-turno
+- takeScreenshot: 2-turno
 - tapOn: { id: "siguiente" }
 - assertVisible: "Jugador 2"
 - tapOn: { id: "atras" }
@@ -16,13 +16,13 @@ appId: com.yonghokvlee.puchica
 - tapOn: { id: "ruta-frente" }
 - tapOn: { id: "arrancar" }
 - extendedWaitUntil: { visible: { id: "cabal" }, timeout: 20000 }
-- takeScreenshot: ios-3-frente
+- takeScreenshot: 3-frente
 - tapOn: { id: "atras" }
 - tapOn: { id: "atras" }
 - tapOn: { id: "ruta-trivia" }
 - tapOn: { id: "arrancar" }
 - tapOn: { id: "op-0" }
 - assertVisible: { id: "explica" }
-- takeScreenshot: ios-4-trivia
+- takeScreenshot: 4-trivia
 - tapOn: { id: "siguiente" }
 - assertVisible: "2 de 10"

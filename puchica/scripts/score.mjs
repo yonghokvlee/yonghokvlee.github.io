@@ -14,7 +14,7 @@ const nota = (id, pts, ok, detalle = '') => filas.push({ id, pts, ok: !!ok, deta
 const leer = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? leer(`${d}/${f.name}`) : [`${d}/${f.name}`]));
 const [web, ios, tipos, config, logica] = await Promise.all([
   correr('npx', ['expo', 'export', '-p', 'web', '--output-dir', 'dist']),
-  correr('npx', ['expo', 'export', '-p', 'ios', '--output-dir', 'dist-ios']),
+  correr('npx', ['expo', 'export', '-p', 'android', '--output-dir', 'dist-android']),
   correr('npx', ['tsc', '--noEmit']),
   correr('npx', ['expo', 'config', '--type', 'introspect', '--json']),
   correr('node', ['--test', '--test-reporter=tap', 'tests/logic.test.ts']),
@@ -50,24 +50,26 @@ for (const [id, pts] of [['C1', 8], ['C2', 6], ['C3', 6], ['C4', 3], ['C5', 2], 
 }
 // E
 let cfg = {}; try { cfg = JSON.parse(config.s.slice(config.s.indexOf('{'), config.s.lastIndexOf('}') + 1)); } catch { /* inválida */ }
-const info = cfg._internal?.modResults?.ios?.infoPlist ?? cfg.ios?.infoPlist ?? {};
-nota('E1', 3, tipos.ok && cfg.ios?.bundleIdentifier && cfg.version && cfg.ios?.buildNumber && info.NSMotionUsageDescription && cfg.ios?.privacyManifests, tipos.ok ? '' : tipos.s);
-const hbc = ios.ok ? leer('dist-ios').filter((f) => f.endsWith('.hbc')) : [];
+const permisos = (cfg._internal?.modResults?.android?.manifest?.manifest?.['uses-permission'] ?? []).filter((x) => x.$['tools:node'] !== 'remove').map((x) => x.$['android:name'].split('.').pop());
+const sobran = permisos.filter((x) => !['VIBRATE', 'MODIFY_AUDIO_SETTINGS'].includes(x));
+nota('E1', 3, tipos.ok && cfg.android?.package && cfg.android?.versionCode && cfg.version && permisos.length > 0 && !sobran.length, tipos.ok ? `permisos: ${permisos}` : tipos.s);
+const hbc = ios.ok ? leer('dist-android').filter((f) => f.endsWith('.hbc')) : [];
 const mb = hbc.reduce((a, f) => a + statSync(f).size, 0) / 1048576;
 nota('E2', 3, hbc.length === 1 && mb <= 5, ios.ok ? `${mb.toFixed(1)} MB` : ios.s.slice(-300));
 const s = JSON.parse(readFileSync('store/ficha.json', 'utf8')), largo = (x) => [...x].length;
-nota('E3', 3, largo(s.nombre) <= 30 && largo(s.subtitulo) <= 30 && Buffer.byteLength(s.palabrasClave) <= 100 && largo(s.promocional) <= 170 && largo(s.descripcion) <= 4000
+nota('E3', 3, largo(s.nombre) <= 30 && largo(s.subtitulo) <= 30 && Buffer.byteLength(s.palabrasClave) <= 100 && largo(s.promocional) <= 170 && largo(s.descripcion) <= 4000 && largo(s.descripcionCorta) <= 80
   && s.descripcion.includes(`${pal.length} palabras`) && s.descripcion.includes(`${PREGUNTAS.length} preguntas`), `nombre ${largo(s.nombre)}, subtítulo ${largo(s.subtitulo)}, claves ${Buffer.byteLength(s.palabrasClave)}`);
 const ic = await sharp('assets/icon.png').metadata();
-nota('E4', 2, ic.width === 1024 && ic.height === 1024 && !ic.hasAlpha);
-const cs = cap.ok ? await Promise.all(readdirSync('store/capturas').map((f) => sharp(`store/capturas/${f}`).metadata())) : [];
-nota('E5', 2, cs.length >= 5 && cs.every((m) => m.width === 1320 && m.height === 2868 && !m.hasAlpha), cap.ok ? `${cs.length} capturas` : cap.s.slice(-300));
+const ip = await sharp('store/play/icono-512.png').metadata(), gp = existsSync('store/play/grafico-1024x500.png') ? await sharp('store/play/grafico-1024x500.png').metadata() : {};
+nota('E4', 2, ic.width === 1024 && !ic.hasAlpha && ip.width === 512 && ip.height === 512 && gp.width === 1024 && gp.height === 500 && !gp.hasAlpha);
+const cs = cap.ok ? await Promise.all(readdirSync('store/play').filter((f) => f.startsWith('captura')).map((f) => sharp(`store/play/${f}`).metadata())) : [];
+nota('E5', 2, cs.length >= 5 && cs.every((m) => m.width === 1080 && m.height === 1920 && !m.hasAlpha), cap.ok ? `${cs.length} capturas` : cap.s.slice(-300));
 const deps = Object.keys(JSON.parse(readFileSync('package.json', 'utf8')).dependencies), rastreo = deps.filter((d) => /analytic|firebase|ads|admob|segment|amplitude|mixpanel|facebook|fbsdk|appsflyer|adjust|sentry/i.test(d));
 nota('E6', 2, existsSync('store/privacidad.html') && existsSync('store/soporte.html') && !rastreo.length, rastreo);
-// E7: la última corrida exitosa de macOS tiene que corresponder al código actual.
+// E7: la última corrida exitosa en Android tiene que corresponder al código actual.
 const rama = (await correr('git', ['rev-parse', '--abbrev-ref', 'HEAD'])).s.trim();
-const api = await correr('gh', ['api', '-X', 'GET', 'repos/yonghokvlee/yonghokvlee.github.io/actions/workflows/puchica-ios.yml/runs', '-f', `branch=${rama}`, '-f', 'status=success', '-f', 'per_page=1']);
-let e7 = false, d7 = 'sin corrida exitosa en macOS';
+const api = await correr('gh', ['api', '-X', 'GET', 'repos/yonghokvlee/yonghokvlee.github.io/actions/workflows/puchica-android.yml/runs', '-f', `branch=${rama}`, '-f', 'status=success', '-f', 'per_page=1']);
+let e7 = false, d7 = 'sin corrida exitosa en Android';
 if (api.ok) {
   const run = JSON.parse(api.s).workflow_runs?.[0];
   if (run) {

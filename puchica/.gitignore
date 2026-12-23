@@ -8,3 +8,8 @@ android/
 expo-env.d.ts
 *.log
 fastlane/
+*.keystore
+*.jks
+*.aab
+*.apk
+pruebas/

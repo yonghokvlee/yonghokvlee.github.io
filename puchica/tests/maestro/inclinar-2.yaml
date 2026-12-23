@@ -1,0 +1,6 @@
+appId: com.yonghokvlee.puchica
+---
+- extendedWaitUntil: { visible: { id: "total" }, timeout: 90000 }
+- takeScreenshot: 5-inclinar
+- assertVisible: { id: "total", text: "2" }
+- assertVisible: { id: "res-paso" }

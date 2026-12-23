@@ -1,9 +1,6 @@
 name: puchica-ios
 # Compila la app para el simulador de iOS, la abre y juega los tres juegos.
 on:
-  push:
-    branches: ["claude/ecstatic-noether-7iz7s7"]
-    paths: ["puchica/src/**", "puchica/assets/**", "puchica/tests/maestro/**", "puchica/App.tsx", "puchica/index.ts", "puchica/app.json", "puchica/package*.json", ".github/workflows/puchica-ios.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -44,7 +41,7 @@ jobs:
         run: |
           curl -fsSL https://get.maestro.mobile.dev | bash
           export PATH="$HOME/.maestro/bin:$PATH" MAESTRO_CLI_NO_ANALYTICS=1
-          maestro --device "$UDID" test tests/maestro/ios.yaml --test-output-dir pruebas
+          maestro --device "$UDID" test tests/maestro/jugar.yaml --test-output-dir pruebas
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: pruebas-ios, path: puchica/pruebas }
