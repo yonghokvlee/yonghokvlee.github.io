@@ -15,9 +15,6 @@ async function vive(p, n) {
   await pg.clock.install({ time: new Date('2027-01-04T15:00:00') }); await pg.goto(URLB); await pg.waitForSelector('.btn');
   const S = () => pg.evaluate(() => JSON.parse(localStorage.mantelito)), pasa = ms => pg.clock.runFor(Math.round(ms));
   const lee = () => pg.evaluate(() => (document.querySelector('.abajo,main')?.innerText || '').split(/\s+/).length).then(n => pasa(n / p.lee * 6e4));
-  if (p.letra <= 1 && n % 4) for (const b of ['hoja', 'hoja', 'probar']) { await revisa(); await lee(); await toque(`[data-a=${b}]`); } else await toque('[data-a=saltar]');
-  if (p.letra > 1) await toque('[data-a=ajustes]').then(() => toque(`[data-a=letra][data-v="${p.letra}"]`)).then(() => toque('[data-a=inicio]'));
-  if (p.moneda !== { es: 'GTQ', en: 'USD', ko: 'KRW' }[p.idioma]) { await toque('[data-a=ajustes]'); await toque(`[data-a=moneda][data-v=${p.moneda}]`); await toque('[data-a=inicio]'); }
   async function toque(sel, seg = 1) {
     await pg.clock.runFor(Math.max(400, Math.round(seg * 1000)));
     const b = await pg.evaluate(s => {
@@ -41,6 +38,10 @@ async function vive(p, n) {
     for (const t of await pg.evaluate(() => [...document.querySelectorAll('button,h1,b,dd,p,legend')].filter(e => e.offsetWidth && (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline' || e.getBoundingClientRect().right > innerWidth + 1)).map(e => e.className + ':' + e.textContent.slice(0, 30)))) R.cortado.add(t);
     const tapa = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight); if (tapa > 4) { const q = await pg.evaluate(() => { const s = JSON.parse(localStorage.mantelito || '{}').sesion; return (s ? '' : 'inicio') + (s?.fase || '') + '/' + (s?.fase === 'juego' ? s.juego.j : ''); }) + ' ' + p.pantalla[0] + (p.letra > 1 ? '+' : ''); R.largo[q] = Math.max(R.largo[q] || 0, tapa); }
   };
+  const conocida = p.moneda === { es: 'GTQ', en: 'USD', ko: 'KRW' }[p.idioma];
+  if (p.letra <= 1 && conocida && n % 4) for (const b of ['hoja', 'hoja', 'probar']) { await revisa(); await lee(); await toque(`[data-a=${b}]`); } else await toque('[data-a=saltar]');
+  if (p.letra > 1) await toque('[data-a=ajustes]').then(() => toque(`[data-a=letra][data-v="${p.letra}"]`)).then(() => toque('[data-a=inicio]'));
+  if (!conocida) { await toque('[data-a=ajustes]'); await toque(`[data-a=moneda][data-v=${p.moneda}]`); await toque('[data-a=inicio]'); }
   const leer = async () => pasa(await pg.evaluate(() => (document.querySelector('main')?.innerText || '').split(/\s+/).length) / p.lee * 60000);
   const recuerda = k => r() < Math.min(.98, (p.memoria + .8) / Math.max(1, k)) * .97;
 
