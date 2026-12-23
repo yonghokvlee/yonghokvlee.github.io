@@ -1,10 +1,10 @@
 /** Un aviso al día a las 7 de la noche, siete días. Si nadie abre la app, se acaban solos. Habla Canche, el chucho que acompaña la subida. */
 export const FRASES: [string, string][] = [
-  ['Canche ya está en el sendero', 'Doce preguntas y bajan juntos.'],
+  ['Canche ya está en el sendero', 'Una subida corta y bajan juntos.'],
   ['¿Cinco minutos?', 'Lo que tarda en calentar el café.'],
   ['Hoy tocan repasos', 'Son justo las que estabas por olvidar.'],
   ['El volcán no se mueve', 'Vos sí. Una subida corta y ya.'],
-  ['Canche te guardó el lugar', 'Trae agua y doce preguntas.'],
+  ['Canche te guardó el lugar', 'Trae agua y preguntas nuevas.'],
   ['Hay reto nuevo', 'Cinco preguntas, iguales para todos.'],
   ['Antes de dormir', 'Lo que repasás hoy se te queda mejor mañana.'],
 ];

@@ -9,7 +9,8 @@ import { Volcan } from '../Volcan.tsx';
 
 export function Escoger({ carrera, mats, onCambio }: { carrera: string; mats: Materia[]; onCambio: (c: string, m: Materia[]) => void }) {
   return <View>
-    <View style={e.filas}>{CARRERAS.map(([n, m]) => <Ficha key={n} testID={`carrera-${n}`} texto={n} activa={carrera === n} onPress={() => onCambio(n, m)} />)}</View>
+    <View style={e.filas}>{CARRERAS.filter(([n]) => !carrera || n === carrera).map(([n, m]) => <Ficha key={n} testID={`carrera-${n}`} texto={n} activa={carrera === n} onPress={() => (carrera === n ? onCambio('', []) : onCambio(n, m))} />)}</View>
+    {carrera ? <T style={{ fontSize: 16, lineHeight: 22, color: C.gris, marginTop: 6 }}>{tr('Tocala otra vez para cambiarla.')}</T> : null}
     <T style={{ marginTop: 18, marginBottom: 8 }}>{tr(mats.length ? 'Estas son tus pruebas. Podés quitar o agregar:' : 'O escogé vos las pruebas:')}</T>
     <View style={e.filas}>{ORDEN.map((m) => <Ficha key={m} testID={`mat-${m}`} texto={MATERIAS[m].nombre} activa={mats.includes(m)} onPress={() => { const n = mats.includes(m) ? mats.filter((x) => x !== m) : ORDEN.filter((x) => x === m || mats.includes(x)); onCambio('', n); }} />)}</View>
     <T style={{ fontSize: 16, lineHeight: 22, color: C.gris, marginTop: 12 }}>{tr('Según el ciclo 2027, Campus Central. Confirmá las tuyas en sun.usac.edu.gt.')}</T>
@@ -17,8 +18,8 @@ export function Escoger({ carrera, mats, onCambio }: { carrera: string; mats: Ma
 }
 export function Bienvenida({ empezar }: { empezar: (carrera: string, mats: Materia[]) => void }) {
   const [c, setC] = useState(''), [m, setM] = useState<Materia[]>([]), { width } = useWindowDimensions();
-  return <Pantalla fondo={C.cielo} pie={m.length ? <Boton testID="empezar" texto={tr('Empezar')} detalle={tr('12 preguntas, unos 5 minutos')} onPress={() => empezar(c, m)} /> : null}>
-    <View style={{ marginHorizontal: -18, marginTop: -50, height: 170, overflow: 'hidden', alignItems: 'center' }}><Volcan color={MATERIAS[m[0] ?? 'len'].color} v={0.3} ancho={Math.min(width, 556)} alto={170} /></View>
+  return <Pantalla fondo={C.cielo} pie={m.length ? <Boton testID="empezar" texto={tr('Empezar')} detalle={tr('{n} preguntas, unos 5 minutos', { n: 12 })} onPress={() => empezar(c, m)} /> : null}>
+    <View style={{ marginHorizontal: -18, height: 190, overflow: 'hidden', alignItems: 'center' }}><Volcan color={MATERIAS[m[0] ?? 'len'].color} v={0.3} ancho={Math.min(width, 556)} alto={190} /></View>
     <H style={{ marginTop: 14 }}>{tr('¿Qué querés estudiar en la USAC?')}</H>
     <T style={{ marginTop: 6, marginBottom: 14 }}>{tr('Cada prueba básica es un volcán. Subís un poco cada día.')}</T>
     <Escoger carrera={c} mats={m} onCambio={(a, b) => { setC(a); setM(b); }} />

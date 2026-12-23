@@ -9,6 +9,8 @@ export type Memoria = Record<string, Ficha>;
 /** Días hasta el repaso según la caja: cada acierto aleja más la pregunta. */
 export const ESPERA = [1, 1, 3, 7, 16, 35];
 export const POR_SUBIDA = 12;
+/** Hasta cuánto de la subida pueden ser repasos. Con menos, lo aprendido se olvidaba antes de volver a verlo (ronda 7). */
+const REPASOS = 0.7;
 
 export function responder(m: Memoria, id: string, bien: boolean, hoy: number): Memoria {
   const f = m[id] ?? { c: 0, v: 0, n: 0 };
@@ -40,7 +42,7 @@ function nivel(m: Memoria, mat: Materia, t: number): { visto: number; nivel: num
 /** Las preguntas de hoy: primero lo que toca repasar y luego lo nuevo, empezando por los temas más flojos. */
 export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas = POR_SUBIDA): string[] {
   const toca = mezclar(ITEMS.filter((i) => mats.includes(i.m) && m[i.id] && m[i.id].v <= hoy), r).sort((a, b) => m[a.id].c - m[b.id].c);
-  const elegidas: Item[] = toca.slice(0, Math.floor(cuantas / 2));
+  const elegidas: Item[] = toca.slice(0, Math.floor(cuantas * REPASOS));
   const veces: Record<string, number> = {}, deMat: Record<string, number> = {};
   const clave = (i: Item) => `${i.m}-${i.t}`;
   const sumar = (i: Item) => { veces[clave(i)] = (veces[clave(i)] ?? 0) + 1; deMat[i.m] = (deMat[i.m] ?? 0) + 1; };
@@ -50,7 +52,7 @@ export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas
   const peso = (i: Item) => {
     const k = clave(i), { visto, nivel: n, peso: p } = temas.get(k)!, ya = veces[k] ?? 0;
     // 1) Un tema que nunca se ha visto va primero. 2) Luego los flojos que más pesan. 3) La dificultad sigue a la persona: ni regalado ni imposible.
-    return (visto + ya === 0 ? 3 : 0) + 1.6 * (1 - n) * Math.sqrt(p) - 0.7 * ya - 0.25 * (deMat[i.m] ?? 0) - 0.6 * Math.abs(i.d - (0.6 + 2.2 * n));
+    return (visto + ya === 0 ? 3 : 0) + 3 * (1 - n) * p - 0.7 * ya - 0.25 * (deMat[i.m] ?? 0) - 0.6 * Math.abs(i.d - (0.3 + 2.2 * n));
   };
   while (elegidas.length < cuantas && nuevas.length) {
     let b = 0, mejor = -Infinity;

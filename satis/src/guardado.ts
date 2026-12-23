@@ -3,14 +3,16 @@ import { useEffect, useRef, useState } from 'react';
 import type { Materia } from './data/tipos.ts';
 import { SIN_RACHA, type Racha } from './logic/dias.ts';
 import type { Memoria } from './logic/repaso.ts';
+import { SIN_METAS, type Metas } from './logic/metas.ts';
+import { RITMO_INICIAL } from './logic/ritmo.ts';
 
 const CLAVE = 'satis:v1';
-export type EnCurso = { dia: number; ids: string[]; i: number; fallas: string[]; bien: number; semilla: number; extra: boolean; antes: Record<string, number> } | null;
+export type EnCurso = { dia: number; ids: string[]; i: number; fallas: string[]; bien: number; semilla: number; extra: boolean; seg: number; antes: Record<string, number> } | null;
 export type Datos = {
   mats: Materia[]; carrera: string; mem: Memoria; racha: Racha; rafaga: number; rafagas: number; reto: { dia: number; res: boolean[] }; notas: { m: Materia; n: number; dia: number }[];
-  idioma: '' | 'es' | 'en' | 'ko'; sonido: boolean; avisos: boolean; preguntoAvisos: boolean; prueba: string; curso: EnCurso; cortes: { dia: number; n: number; hora: number };
+  idioma: '' | 'es' | 'en' | 'ko'; sonido: boolean; avisos: boolean; preguntoAvisos: boolean; prueba: string; curso: EnCurso; ritmo: number; metas: Metas; cortes: { dia: number; n: number; hora: number };
 };
-export const INICIAL: Datos = { mats: [], carrera: '', mem: {}, racha: SIN_RACHA, rafaga: 0, rafagas: 0, reto: { dia: 0, res: [] }, notas: [], idioma: '', sonido: true, avisos: false, preguntoAvisos: false, prueba: '', curso: null, cortes: { dia: 0, n: 0, hora: 0 } };
+export const INICIAL: Datos = { mats: [], carrera: '', mem: {}, racha: SIN_RACHA, rafaga: 0, rafagas: 0, reto: { dia: 0, res: [] }, notas: [], idioma: '', sonido: true, avisos: false, preguntoAvisos: false, prueba: '', curso: null, ritmo: RITMO_INICIAL, metas: SIN_METAS, cortes: { dia: 0, n: 0, hora: 0 } };
 const MATS = ['len', 'mat', 'fis', 'qui', 'bio'];
 /** Lo guardado con forma rara se descarta campo por campo: la app nunca se traba por eso. */
 export function sanear(x: unknown): Datos {

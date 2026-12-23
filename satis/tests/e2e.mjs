@@ -101,13 +101,13 @@ await paso('primera', async () => {
 await paso('extra', async () => { await toque('extra'); await id('pregunta').waitFor(); await subir('extra'); exige('ADS', (await cortes()) === 0, 'anuncio antes de tiempo'); await toque('listo'); await id('extra').waitFor(); exige('D5', (await datos()).racha.racha === 1, 'la racha subió dos veces el mismo día'); });
 await paso('dia2', async () => {
   await p.clock.setSystemTime(new Date('2027-02-12T08:00:00-06:00')); await p.reload(); await id('subida').waitFor(); await toque('subida'); await id('pregunta').waitFor(); await subir('dia2'); const d = await datos();
-  exige('D5', d.racha.racha === 2 && d.racha.carpas === 0, `racha con carpa: ${JSON.stringify(d.racha)}`); await toque('listo'); await id('extra').waitFor(); exige('ADS', (await cortes()) === 1, `cortes día 2: ${await cortes()}`);
+  exige('D5', d.racha.racha === 2 && d.racha.carpas === 0, `racha con carpa: ${JSON.stringify(d.racha)}`); exige('D5', await id('al-reto').count() === 1, 'el resumen no invita al reto'); await toque('listo'); await id('extra').waitFor(); exige('ADS', (await cortes()) === 1, `cortes día 2: ${await cortes()}`);
 });
 await paso('reto', async () => { await toque('reto'); for (let i = 0; i < 5; i++) { await contestar(i !== 1); await id('explica').waitFor(); if (!i) await revisar('08-reto'); await toque('seguir'); } await id('puntos').waitFor(); await revisar('09-reto-fin'); exige('D5', (await id('puntos').innerText()) === '4/5', `reto ${await id('puntos').innerText()}`); await toque('listo'); await toque('reto'); await id('puntos').waitFor(); await toque('listo'); });
 await paso('rafaga', async () => {
   await toque('rafaga'); await revisar('10-rafaga'); await toque('arrancar'); await id('pregunta').waitFor();
   for (let i = 0; i < 6; i++) { await contestar(i !== 3); if (i === 3) { await revisar('11-rafaga-mala'); await p.clock.runFor(1000); } await p.waitForTimeout(20); }
-  await p.clock.runFor(62000); await id('puntos').waitFor(); await revisar('12-rafaga-fin'); exige('D5', (await id('puntos').innerText()) === '5', `ráfaga ${await id('puntos').innerText()}`); await toque('listo'); await id('extra').waitFor(); exige('D5', (await datos()).rafaga === 5, 'récord sin guardar');
+  await p.clock.runFor(62000); await id('puntos').waitFor(); await revisar('12-rafaga-fin'); exige('D5', (await id('puntos').innerText()) === '5', `ráfaga ${await id('puntos').innerText()}`); await toque('listo'); await id('extra').waitFor(); exige('D5', (await datos()).rafaga === 5, 'récord sin guardar'); await p.waitForTimeout(50); { const d = await datos(); exige('D5', d.metas.carpa && d.racha.carpas === 1, `las tres de hoy no dieron carpa: ${JSON.stringify([d.metas, d.racha])}`); } await revisar('12b-tres-hechas');
 });
 await paso('simulacro', async () => {
   await toque('simulacro'); await revisar('13-simulacro'); await toque('sim-len'); await id('pregunta').waitFor();
