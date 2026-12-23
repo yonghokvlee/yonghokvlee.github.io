@@ -14,6 +14,17 @@ appId: com.yonghokvlee.puchica
 - tapOn: { id: "atras" }
 - assertVisible: { id: "ruta-impostor" }
 - takeScreenshot: 1-inicio
+- tapOn: { id: "ruta-parrilla" }
+- tapOn: { id: "arrancar" }
+- assertVisible: { id: "tablero" }
+- tapOn: { id: "bulto-0" }
+- tapOn: { id: "tablero" }
+- takeScreenshot: 1b-parrilla
+- assertNotVisible: { id: "bulto-0", selected: true }
+- swipe: { from: { id: "bulto-1" }, direction: UP }
+- takeScreenshot: 1c-parrilla
+- tapOn: { id: "atras" }
+- tapOn: { id: "atras" }
 - tapOn: { id: "ruta-impostor" }
 - tapOn: { id: "arrancar" }
 - assertVisible: { id: "turno" }
@@ -34,6 +45,7 @@ appId: com.yonghokvlee.puchica
 - takeScreenshot: 3-frente
 - tapOn: { id: "atras" }
 - tapOn: { id: "atras" }
+- scrollUntilVisible: { element: { id: "ruta-trivia" }, direction: DOWN }
 - tapOn: { id: "ruta-trivia" }
 - tapOn: { id: "arrancar" }
 - tapOn: { id: "op-0" }

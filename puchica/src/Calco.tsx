@@ -15,6 +15,9 @@ const DIBUJO: Record<string, React.ReactNode> = {
   sol: <G><Circle cx={24} cy={24} r={9} fill={N} />{[0, 45, 90, 135, 180, 225, 270, 315].map((g) => <Path key={g} d="M24 4 V11" stroke={N} strokeWidth={4} strokeLinecap="round" transform={`rotate(${g} 24 24)`} />)}</G>,
   barrilete: <><Path d="M24 4 L38 12 V28 L24 36 L10 28 V12 Z" fill={P} /><Path d="M24 4 V36 M10 12 L38 28 M38 12 L10 28" stroke={B} strokeWidth={2} /><Path d="M24 36 Q18 40 24 45" stroke={K} strokeWidth={2} fill="none" /></>,
   marimba: <>{[0, 1, 2, 3, 4, 5].map((i) => <Rect key={i} x={6 + i * 6.2} y={10 + i * 1.5} width={5} height={28 - i * 3} rx={1.5} fill={i % 2 ? N : R} />)}<Path d="M5 18 L43 20 M5 32 L43 27" stroke={K} strokeWidth={2} /></>,
+  canasto: <><Path d="M12 22 Q12 6 24 6 Q36 6 36 22" stroke="#8A6426" strokeWidth={4} fill="none" /><Path d="M6 22 H42 L37 41 H11 Z" fill="#C99B4F" stroke={K} strokeWidth={2} strokeLinejoin="round" /><Path d="M9 29 H39 M11 35 H37" stroke="#8A6426" strokeWidth={2.5} /></>,
+  mapa: <><Path d="M6 12 L18 7 L30 12 L42 7 V36 L30 41 L18 36 L6 41 Z" fill={V} stroke={K} strokeWidth={2} strokeLinejoin="round" /><Path d="M11 34 Q18 20 25 26 Q31 30 37 14" stroke={S} strokeWidth={3.5} fill="none" strokeDasharray="5 3" /><Circle cx={37} cy={14} r={4} fill={R} /></>,
+  mecate: <><Rect x={8} y={14} width={32} height={24} rx={5} fill={P} stroke={K} strokeWidth={2} /><Path d="M24 14 V38 M8 26 H40" stroke={S} strokeWidth={4} /><Path d="M24 14 Q12 2 14 12 Q16 15 24 14 Q32 15 34 12 Q36 2 24 14 Z" fill={S} stroke={K} strokeWidth={1.5} /></>,
 };
 
 /** Calcomanía redonda. Sin ganar se ve solo la silueta del lugar que le toca. */

@@ -15,6 +15,8 @@ export type Datos = {
   km: number; kmHoy: number; kmDia: number; idioma: Idioma; avisos: boolean;
   // Juegos que ya se jugaron una vez: ahí las reglas salen cerradas
   sabe: string[]; probado: boolean;
+  // La Parrilla: el viaje a medias, la carga del día y lo acumulado
+  viaje: string; recordViaje: number; carga: string; cargaDia: number; cargaFin: boolean; cargas: number; filas: number;
 };
 export const INICIAL: Datos = {
   jugadores: ['Jugador 1', 'Jugador 2', 'Jugador 3', 'Jugador 4'], puntos: [0, 0, 0, 0],
@@ -24,6 +26,7 @@ export const INICIAL: Datos = {
   retoDia: -1, retoRes: '', retos: 0, racha: 0, rachaMax: 0, rachaUltimo: -1,
   escapes: 0, atrapados: 0, cabales: 0, mejorFrente: 0, viajes: 0, locas: 0, calcomanias: [],
   km: 0, kmHoy: 0, kmDia: -1, idioma: idiomaDelTelefono(), avisos: false, sabe: [], probado: false,
+  viaje: '', recordViaje: 0, carga: '', cargaDia: -1, cargaFin: false, cargas: 0, filas: 0,
 };
 
 /** Descarta cualquier campo guardado con forma inesperada para no trabar la app. */

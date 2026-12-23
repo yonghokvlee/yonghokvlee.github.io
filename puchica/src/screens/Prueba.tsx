@@ -28,7 +28,7 @@ export function Prueba({ datos, cambiar, ir }: { datos: Datos; cambiar: Cambiar;
   const a = (d: Destino | 'inicio') => { cambiar({ probado: true }); ir(d); };
   if (i < FACILES.length) return <Pregunta key={i} n={i} total={FACILES.length} t={turnos[i]} sinReloj salir={() => a('inicio')} seguir={seguir} />;
   return <Pantalla color={RUTAS.trivia.color} salir={() => a('inicio')} centrado
-    pie={<><Boton texto={tr('Estoy con gente')} testID="con-gente" onPress={() => a('impostor')} /><Boton tono="borde" texto={tr('Estoy solo')} testID="a-solas" onPress={() => a('reto')} /></>}>
+    pie={<><Boton texto={tr('Estoy con gente')} testID="con-gente" onPress={() => a('impostor')} /><Boton tono="borde" texto={tr('Estoy solo')} testID="a-solas" onPress={() => a('parrilla')} /></>}>
     <View testID="bienvenida" style={{ alignItems: 'center' }}>
       <Calco id="llanta" lado={150} ganada />
       <T style={{ color: C.blanco, fontSize: 20, marginTop: 14 }}>{tr('Tu primera calcomanía')}</T>

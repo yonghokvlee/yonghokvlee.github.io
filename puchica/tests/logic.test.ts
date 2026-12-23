@@ -15,6 +15,7 @@ import { EN } from '../src/data/en.ts';
 import { glosa, ponerIdioma, pregunta, tr } from '../src/idioma.ts';
 import { REGLAS } from '../src/reglas.ts';
 import { FACILES } from '../src/data/faciles.ts';
+import { acabado, acomodar, BULTOS, cabe, hayLugar, jugar, LADO, leerViaje, nuevoViaje, parada, PARADAS, tanda, tandaDelDia, TANDAS_DIA, vale } from '../src/logic/parrilla.ts';
 import { KM_META, nivel, NIVELES, sumarKm } from '../src/logic/ruta.ts';
 
 // Generador con semilla: los resultados son reproducibles.
@@ -141,11 +142,11 @@ test('B5 racha: sigue, perdona un día y se corta', () => {
 });
 
 test('B3 calcomanías: ninguna al empezar y todas alcanzables', () => {
-  const cero = { partidas: 0, escapes: 0, atrapados: 0, viajes: 0, locas: 0, mejorFrente: 0, cabales: 0, mejor: 0, retos: 0, rachaMax: 0, puntos: [0, 0, 0] } as never;
+  const cero = { partidas: 0, escapes: 0, atrapados: 0, viajes: 0, locas: 0, mejorFrente: 0, cabales: 0, mejor: 0, retos: 0, rachaMax: 0, filas: 0, recordViaje: 0, cargas: 0, puntos: [0, 0, 0] } as never;
   assert.equal(ganadas(cero).length, 0);
-  const tope = { partidas: 1, escapes: 1, atrapados: 3, viajes: 1, locas: 3, mejorFrente: 8, cabales: 50, mejor: 10, retos: 1, rachaMax: 10, puntos: [0] } as never;
+  const tope = { partidas: 1, escapes: 1, atrapados: 3, viajes: 1, locas: 3, mejorFrente: 8, cabales: 50, mejor: 10, retos: 1, rachaMax: 10, filas: 100, recordViaje: 700, cargas: 7, puntos: [0] } as never;
   assert.equal(ganadas(tope).length, CALCOMANIAS.length);
-  assert.equal(new Set(CALCOMANIAS.map((c) => c.id)).size, 12);
+  assert.equal(new Set(CALCOMANIAS.map((c) => c.id)).size, 15);
   assert.equal(proxima(tope), undefined);
   assert.equal(proxima({ ...(cero as object), partidas: 1, atrapados: 2 } as never)?.id, 'lupa');
 });
@@ -156,6 +157,40 @@ test('B3 ruta diaria: suma, reinicia cada día y sube de nivel', () => {
   assert.deepEqual(d, { km: 20, kmHoy: KM_META, kmDia: 5 });
   assert.deepEqual(sumarKm(d, 'trivia', 6), { km: 28, kmHoy: 8, kmDia: 6 });
   assert.equal(nivel(0), 0); assert.equal(nivel(59), 0); assert.equal(nivel(60), 1); assert.equal(nivel(99999), NIVELES.length - 1);
+});
+
+test('B2 La Parrilla: poner, vaciar, puntos y final', () => {
+  const vacia = Array(LADO * LADO).fill(0), uno = 0, cinco = BULTOS.findIndex((b) => b.c.length === 5 && b.c.every(([, y]) => y === 0));
+  assert.ok(cabe(vacia, cinco, 3, 0)); assert.ok(!cabe(vacia, cinco, 4, 0)); assert.ok(!cabe(vacia, uno, -1, 0));
+  // Fila 0 y columna 0 a falta del mismo cuadro: se van las dos de un solo.
+  const casi = vacia.map((_, i) => ((i < LADO || i % LADO === 0) && i ? 1 : 0)), r = acomodar(casi, uno, 0, 0);
+  assert.equal(r.filas, 2); assert.equal(r.van.length, 15); assert.ok(r.g.every((c) => !c));
+  assert.equal(vale(1, 0, 0), 1); assert.equal(vale(1, 1, 1), 11); assert.equal(vale(1, 2, 1), 41); assert.equal(vale(1, 1, 3), 31);
+  assert.equal(jugar({ ...nuevoViaje([uno, -1, -1]), g: casi }, 0, 1, 0, () => null), null, 'dejó poner encima');
+  const f = jugar({ ...nuevoViaje([uno, -1, -1]), g: casi }, 0, 0, 0, () => null)!;
+  assert.equal(f.v.pts, 41); assert.ok(acabado(f.v), 'sin más bultos tiene que acabar');
+  const llena = vacia.map((_, i) => ((i + Math.floor(i / LADO)) % 2 ? 1 : 0));
+  assert.ok(acabado({ ...nuevoViaje([cinco, cinco, cinco]), g: llena })); assert.ok(!acabado({ ...nuevoViaje([cinco, uno, cinco]), g: llena }));
+});
+
+test('B2 La Parrilla: reparto justo, misma carga para todos y guardado sano', () => {
+  // Viajes enteros con jugadas al azar: siempre se puede poner algo de lo que se acaba de repartir, y nada se rompe.
+  const rng = semilla(5);
+  for (let n = 0; n < 60; n++) {
+    let v = nuevoViaje(tanda([], rng)), pasos = 0;
+    while (!acabado(v) && pasos++ < 400) {
+      const ops: [number, number, number][] = []; v.mano.forEach((p, i) => { if (p >= 0) for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) if (cabe(v.g, p, x, y)) ops.push([i, x, y]); });
+      const [i, x, y] = ops[Math.floor(rng() * ops.length)], antes = v.tandas, r = jugar(v, i, x, y, (g, t) => tanda(g, rng, t))!;
+      assert.ok(r.v.pts > v.pts); if (r.v.tandas > antes && r.v.g.filter(Boolean).length < 40) assert.ok(r.v.mano.some((p) => hayLugar(r.v.g, p)), 'repartió algo imposible');
+      assert.deepEqual(leerViaje(JSON.stringify(r.v)), r.v); v = r.v;
+    }
+    assert.ok(pasos >= 8, `viaje de ${pasos} jugadas`);
+  }
+  assert.deepEqual(tandaDelDia(semilla(9)), tandaDelDia(semilla(9))); assert.notDeepEqual(tandaDelDia(semilla(9)), tandaDelDia(semilla(10)));
+  assert.equal(tandaDelDia(semilla(1)).length, TANDAS_DIA);
+  for (const malo of ['', 'null', '{}', '[]', '{"g":[1],"mano":[0,0,0],"pts":0,"filas":0,"combo":0,"tandas":1}', JSON.stringify({ ...nuevoViaje([0, 0, 99]) }), JSON.stringify({ ...nuevoViaje([0, 0, 0]), pts: -5 })]) assert.equal(leerViaje(malo), null, malo);
+  assert.equal(parada(0), 0); assert.equal(parada(59), 0); assert.equal(parada(60), 1); assert.equal(parada(1e9), PARADAS.length - 1);
+  PARADAS.forEach((p, i) => i && assert.ok(p.pts > PARADAS[i - 1].pts));
 });
 
 test('B5 inglés completo: nada se queda en español', () => {

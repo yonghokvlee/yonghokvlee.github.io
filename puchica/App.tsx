@@ -17,6 +17,7 @@ import { Fiesta, type Festejo } from './src/screens/Fiesta';
 import { Frente } from './src/screens/Frente';
 import { Impostor } from './src/screens/Impostor';
 import { Inicio, type Destino } from './src/screens/Inicio';
+import { Parrilla } from './src/screens/Parrilla';
 import { Prueba } from './src/screens/Prueba';
 import { Reto } from './src/screens/Reto';
 import { Trivia } from './src/screens/Trivia';
@@ -84,6 +85,7 @@ export default function App() {
       : donde === 'ayuda' ? <Ayuda salir={inicio} avisos={datos.avisos} quitarAvisos={() => cambiar({ avisos: false })} />
       : donde === 'reto' ? <Reto {...p} />
       : donde === 'calcomanias' ? <Calcomanias datos={datos} salir={inicio} />
+      : donde === 'parrilla' ? <Parrilla {...p} />
       : donde === 'impostor' ? <Impostor {...p} />
       : donde === 'frente' ? <Frente {...p} /> : <Trivia {...p} />}
     {fiesta ? <Fiesta key={fiesta.cola[0]} que={fiesta.cola[0]} datos={datos} seguir={siguiente} /> : null}

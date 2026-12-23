@@ -7,6 +7,7 @@ import { servir } from '../scripts/servidor.mjs';
 import { CATEGORIAS } from '../src/data/palabras.ts';
 import { PREGUNTAS } from '../src/data/trivia.ts';
 import { EN } from '../src/data/en.ts';
+import { BULTOS, cabe, LADO } from '../src/logic/parrilla.ts';
 import { GLOSAS_EN } from '../src/data/palabrasEn.ts';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
@@ -293,7 +294,7 @@ await paso('C3', async () => {
   for (let i = 0; i < 5; i++) { q = await id('pregunta').innerText(); await responder(true); }
   exige('C3', (await id('racha').innerText()) === 'Racha de 2 días', `racha: ${await id('racha').innerText()}`);
   await salirDe('otra-cosa'); await toque('calcomanias'); await id('a-jugar').waitFor(); await p.clock.runFor(4000); await revisar('23-calcomanias');
-  const n = await id('calco-si').count(); exige('C3', n >= 4 && n < 12, `calcomanías: ${n}`);
+  const n = await id('calco-si').count(); exige('C3', n >= 4 && n < 15, `calcomanías: ${n}`);
   // El aviso de calcomanía nueva, en un teléfono limpio.
   await limpio(); await toque('reto'); await toque('arrancar');
   for (let i = 0; i < 5; i++) { q = await id('pregunta').innerText(); await responder(true); }
@@ -305,6 +306,49 @@ await paso('C3', async () => {
   exige('C3', !(await salirDe('otra')).includes('¡Ruta de hoy cumplida!'), 'ruta antes de tiempo'); await id('pregunta').waitFor();
   for (let i = 0; i < 10; i++) { await toque('op-0'); await toque('siguiente'); }
   exige('C3', (await salirDe('atras', '25-ruta')).includes('¡Ruta de hoy cumplida!'), 'no festejó la ruta'); await id('ruta-impostor').waitFor();
+});
+// --- La Parrilla: arrastrar, tocar, salir y seguir, perder, récord, carga del día
+const guardado = () => p.evaluate(() => JSON.parse(localStorage.getItem('puchica:v1')));
+const poner = async (cual, arrastrando) => {
+  const v = JSON.parse((await guardado())[cual]), i = v.mano.findIndex((q) => q >= 0 && [...Array(LADO * LADO).keys()].some((k) => cabe(v.g, q, k % LADO, Math.floor(k / LADO))));
+  const k = [...Array(LADO * LADO).keys()].find((k) => cabe(v.g, v.mano[i], k % LADO, Math.floor(k / LADO))), c = BULTOS[v.mano[i]].c;
+  const w = Math.max(...c.map(([x]) => x)) + 1, h = Math.max(...c.map(([, y]) => y)) + 1, t = await id('tablero').boundingBox(), l = t.width / LADO;
+  const x = t.x + (k % LADO + w / 2) * l, y = t.y + (Math.floor(k / LADO) + h / 2) * l;
+  if (arrastrando) {
+    const b = await id(`bulto-${i}`).boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down();
+    await p.mouse.move(x, y + (h * l) / 2 + 64, { steps: 6 }); await revisar('26b-arrastre'); await p.mouse.up();
+  } else { await toque(`bulto-${i}`); await p.mouse.click(x, y); }
+  await p.clock.runFor(1000);
+  return { antes: v, k };
+};
+const jugarCarga = async () => {
+  await toque('ruta-parrilla'); await toque('carga-hoy'); let n = 0;
+  while (n++ < 40 && !(await id('total').count())) await poner('carga');
+  await id('total').waitFor(); return n;
+};
+await paso('C3', async () => {
+  await limpio(); await toque('ruta-parrilla'); await id('reglas').waitFor(); await revisar('26-parrilla');
+  for (const x of ['reglas', 'arrancar']) exige('F1', await aLaVista(x), `parrilla: ${x} no se ve sin bajar`);
+  await toque('arrancar'); await id('tablero').waitFor(); await revisar('26a-tablero');
+  for (const x of ['tablero', 'bulto-0', 'bulto-2', 'consejo']) exige('F3', await aLaVista(x), `parrilla: ${x} no se ve`);
+  const a = await poner('viaje', true); let d = JSON.parse((await guardado()).viaje);
+  exige('C3', d.pts > 0 && d.g[a.k + BULTOS[a.antes.mano[0]].c[0][0]] > 0, 'arrastrar no puso el bulto donde iba');
+  await poner('viaje'); const e = JSON.parse((await guardado()).viaje); exige('C3', e.pts > d.pts, 'tocar y tocar no puso el bulto');
+  await inicio(); await toque('ruta-parrilla'); await toque('arrancar'); exige('C3', (await id('puntos').innerText()) === String(e.pts), 'no siguió el viaje a medias');
+  // Un tablero a una jugada de perder: se llena una fila, se ve el premio y se llega al resultado.
+  const casi = Array.from({ length: LADO * LADO }, (_, k) => (k < LADO - 1 ? 1 : k >= LADO && (Math.floor(k / LADO) + k) % 2 ? 2 : 0));
+  const dejar = (x) => p.evaluate((x) => localStorage.setItem('puchica:v1', JSON.stringify({ ...JSON.parse(localStorage.getItem('puchica:v1')), ...x })), x);
+  await dejar({ viaje: JSON.stringify({ g: casi, mano: [0, 12, 12], pts: 290, filas: 3, combo: 0, tandas: 5 }), recordViaje: 295 });
+  await inicio(); await toque('ruta-parrilla'); await toque('arrancar');
+  const t = await id('tablero').boundingBox(); await toque('bulto-0'); await p.mouse.click(t.x + t.width * 0.94, t.y + t.width * 0.06);
+  await id('gana').waitFor(); await revisar('26c-gana'); await p.clock.runFor(1000);
+  await id('total').waitFor(); await p.clock.runFor(500); await revisar('26d-fin');
+  exige('C3', (await id('total').innerText()) === '301', `puntos del viaje: ${await id('total').innerText()}`); exige('C3', (await id('record').count()) === 1, 'no celebró el récord');
+  await salirDe('otra'); await id('tablero').waitFor(); exige('C3', (await id('puntos').innerText()) === '0', 'el otro viaje no empezó de cero');
+  // La carga del día se hace una vez y mañana cambia.
+  await inicio(); await jugarCarga(); await p.clock.runFor(500); await revisar('26e-carga'); const total = await id('total').innerText(), s1 = (await guardado()).carga;
+  await inicio(); await toque('ruta-parrilla'); await revisar('26f-hecha'); await toque('carga-hoy'); exige('C3', (await id('total').innerText()) === total && (await id('tablero').count()) === 0, 'dejó repetir la carga del día');
+  await p.clock.fastForward(24 * 3600e3); await inicio(); await toque('ruta-parrilla'); await toque('carga-hoy'); await id('tablero').waitFor(); exige('C3', (await id('puntos').innerText()) === '0' && (await guardado()).carga !== s1, 'mañana no hay carga nueva');
 });
 // --- En inglés: las mismas pantallas, sin español suelto y sin desbordes
 await paso('D3', async () => {
@@ -344,7 +388,8 @@ await paso('D3', async () => {
   await toque('avisar'); await p.waitForTimeout(100); await ver('reto-aviso');
   await salirDe('otra-cosa', 'en-fiesta'); await id('idioma').waitFor(); exige('C4', (await p.locator('body').innerText()).includes('Daily done'), 'no guardó el idioma');
   await p.evaluate(() => localStorage.setItem('puchica:v1', JSON.stringify({ idioma: 'en' }))); await p.reload(); await id('pregunta').waitFor(); await ver('prueba');
-  for (let i = 0; i < 3; i++) { await toque('op-0'); await toque('siguiente'); } await ver('bienvenida'); await toque('a-solas'); await toque('arrancar'); await id('pregunta').waitFor();
+  for (let i = 0; i < 3; i++) { await toque('op-0'); await toque('siguiente'); } await ver('bienvenida'); await toque('a-solas'); await ver('parrilla'); await toque('arrancar'); await ver('parrilla-tablero'); await toque('bulto-0'); await ver('parrilla-tocado'); await inicio();
+  await jugarCarga(); await ver('parrilla-fin'); await inicio(); await toque('reto'); await toque('arrancar'); await id('pregunta').waitFor();
   for (let i = 0; i < 5; i++) { await toque('op-1'); await toque('siguiente'); }
   await inicio(); exige('C4', (await p.locator('body').innerText()).includes('Daily done'), 'el idioma se perdió al reabrir');
 });

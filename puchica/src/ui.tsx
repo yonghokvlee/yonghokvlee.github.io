@@ -34,8 +34,8 @@ export function Atras({ onPress, etiqueta = tr('Regresar') }: { onPress: () => v
 }
 
 /** Pantalla a todo color con franjas pintadas arriba y botón fijo abajo. */
-export function Pantalla({ color, titulo, salir, pie, children, centrado }: {
-  color: string; titulo?: string; salir?: () => void; pie?: ReactNode; children: ReactNode; centrado?: boolean;
+export function Pantalla({ color, titulo, salir, pie, children, centrado, fijo }: {
+  color: string; titulo?: string; salir?: () => void; pie?: ReactNode; children: ReactNode; centrado?: boolean; fijo?: boolean;
 }) {
   const m = useSafeAreaInsets();
   return <View style={{ flex: 1, backgroundColor: color }}>
@@ -45,9 +45,9 @@ export function Pantalla({ color, titulo, salir, pie, children, centrado }: {
       <View style={{ width: 44 }} />
     </View>
     <View style={{ height: 5, backgroundColor: C.sol, marginTop: 10 }} /><View style={{ height: 3, backgroundColor: C.crema, marginTop: 4 }} />
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={[e.cuerpo, centrado && { flexGrow: 1, justifyContent: 'center' }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+    {fijo ? <View style={[e.cuerpo, { flex: 1, paddingBottom: 0 }]}><View style={e.ancho}>{children}</View></View> : <ScrollView style={{ flex: 1 }} contentContainerStyle={[e.cuerpo, centrado && { flexGrow: 1, justifyContent: 'center' }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <View style={e.ancho}>{children}</View>
-    </ScrollView>
+    </ScrollView>}
     {pie ? <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: Math.max(m.bottom, 16) + 4, alignItems: 'center' }}><View style={[e.ancho, { gap: 10 }]}>{pie}</View></View> : null}
   </View>;
 }

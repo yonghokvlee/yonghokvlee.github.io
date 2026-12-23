@@ -8,7 +8,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 mkdirSync('store/capturas', { recursive: true }); mkdirSync('store/play', { recursive: true });
 const srv = await servir('dist'), nav = await chromium.launch();
 const nombres = ['Abuelita', 'Tío Beto', 'Lupita', 'Diego', 'Mamá'];
-const base = { probado: true, sabe: ['impostor', 'frente', 'trivia'], jugadores: nombres, puntos: [6, 2, 4, 3, 1], catsImpostor: ['navidad'], catsFrente: ['mimica'] };
+const base = { probado: true, recordViaje: 1240, viaje: JSON.stringify({ g: [0,0,0,0,0,3,3,3, 0,0,0,0,0,0,4,4, 6,6,0,0,0,0,4,5, 6,6,0,0,0,0,4,5, 2,2,2,0,0,5,5,5, 1,1,1,0,3,3,3,3, 4,4,4,4,0,6,6,2, 5,5,5,1,0,6,6,2], mano: [6, 9, 20], pts: 864, filas: 31, combo: 2, tandas: 22 }), sabe: ['parrilla', 'impostor', 'frente', 'trivia'], jugadores: nombres, puntos: [6, 2, 4, 3, 1], catsImpostor: ['navidad'], catsFrente: ['mimica'] };
 const abrir = async () => {
   const c = await nav.newContext({ locale: 'es-GT', viewport: { width: 380, height: 700 }, deviceScaleFactor: 3 });
   await c.addInitScript((d) => localStorage.setItem('puchica:v1', JSON.stringify(d)), base);
@@ -26,7 +26,7 @@ const ver = async (p, quiero) => {
 };
 const escenas = [
   ['¿Quién está mintiendo?', '#C8201A', async (p) => { await t(p, 'ruta-impostor'); await t(p, 'arrancar'); return ver(p, true); }],
-  ['Tres juegos, un solo teléfono', '#005A3F', (p) => p.screenshot()],
+  ['Cuatro juegos, un solo teléfono', '#005A3F', (p) => p.screenshot()],
   ['Palabras de aquí', '#17479E', async (p) => { await t(p, 'ruta-impostor'); await t(p, 'arrancar'); return ver(p, false); }],
   ['A la frente, y que actúen', '#C8201A', async (p) => { await t(p, 'ruta-frente'); await t(p, 'arrancar'); for (let i = 0; i < 3; i++) await p.clock.runFor(1050); await p.getByTestId('cabal').waitFor(); return p.screenshot(); }],
   ['¿Qué tan chapín sos?', '#005A3F', async (p) => {
@@ -39,6 +39,7 @@ const escenas = [
     await p.getByTestId('total').waitFor(); return p.screenshot();
   }],
   ['Todo sin internet', '#17479E', async (p) => { await t(p, 'ruta-trivia'); await t(p, 'arrancar'); const q = await p.getByTestId('pregunta').innerText(); const ok = PREGUNTAS.find((x) => x.q === q).ok; await p.getByRole('button', { name: ok, exact: true }).click(); return p.screenshot(); }],
+  ['¿Y si estás solo? ¡Todo cabe!', '#7A3B12', async (p) => { await t(p, 'ruta-parrilla'); await t(p, 'arrancar'); await p.getByTestId('tablero').waitFor(); return p.screenshot(); }],
 ];
 const fuente = readFileSync('node_modules/@expo-google-fonts/bowlby-one/400Regular/BowlbyOne_400Regular.ttf').toString('base64');
 await Promise.all(escenas.map(async ([frase, color, f], i) => {

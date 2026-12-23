@@ -2,6 +2,11 @@ import type { Juego } from './logic/ruta';
 
 /** Las reglas de cada juego, en tres pasos. Salen al empezar por primera vez y en la ayuda. */
 export const REGLAS: Record<Exclude<Juego, 'reto' | 'prueba'>, string[]> = {
+  parrilla: [
+    'Poné los bultos en la parrilla de la camioneta.',
+    'Fila o columna llena, se vacía y te da puntos.',
+    'Si ya no cabe nada, se acaba el viaje.',
+  ],
   impostor: [
     'Pasen el teléfono. Todos ven la misma palabra, menos el impostor.',
     'Por turnos, cada quien dice una palabra que tenga que ver.',

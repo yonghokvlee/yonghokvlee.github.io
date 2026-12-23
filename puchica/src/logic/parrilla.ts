@@ -1,0 +1,88 @@
+// La Parrilla: acomodar bultos en el techo de la camioneta. Fila o columna llena, se vacía.
+import type { Rng } from './mazo.ts';
+
+export const LADO = 8, MANO = 3, TANDAS_DIA = 12;
+/** Cada bulto: sus cuadros [x, y], qué tan seguido sale y su color (1 a 6). */
+export type Bulto = { c: readonly (readonly [number, number])[]; peso: number; color: number };
+const b = (dibujo: string, peso: number, color: number): Bulto => ({ c: dibujo.split('/').flatMap((f, y) => [...f].flatMap((k, x) => (k === '#' ? [[x, y] as const] : []))), peso, color });
+export const BULTOS: readonly Bulto[] = [
+  b('#', 2, 1), b('##', 4, 2), b('#/#', 4, 2), b('###', 5, 3), b('#/#/#', 5, 3), b('####', 3, 4), b('#/#/#/#', 3, 4), b('#####', 1, 5), b('#/#/#/#/#', 1, 5),
+  b('##/##', 6, 6), b('###/###', 2, 1), b('##/##/##', 2, 1), b('###/###/###', 0.6, 2),
+  b('##/#.', 3, 5), b('##/.#', 3, 5), b('#./##', 3, 5), b('.#/##', 3, 5),
+  b('#./#./##', 2, 4), b('.#/.#/##', 2, 4), b('###/#..', 2, 4), b('###/..#', 2, 4),
+  b('###/.#.', 2, 3), b('.#./###', 2, 3), b('##./.##', 1, 6), b('.##/##.', 1, 6), b('###/#../#..', 0.6, 2), b('###/..#/..#', 0.6, 2),
+];
+export type Viaje = { g: number[]; mano: number[]; pts: number; filas: number; combo: number; tandas: number };
+
+export const cabe = (g: readonly number[], p: number, x: number, y: number) => BULTOS[p].c.every(([a, d]) => x + a >= 0 && x + a < LADO && y + d >= 0 && y + d < LADO && !g[(y + d) * LADO + x + a]);
+export const hayLugar = (g: readonly number[], p: number) => { for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) if (cabe(g, p, x, y)) return true; return false; };
+
+/** Pone un bulto y quita todo lo que quedó lleno. */
+export function acomodar(g: readonly number[], p: number, x: number, y: number) {
+  const n = [...g]; for (const [a, d] of BULTOS[p].c) n[(y + d) * LADO + x + a] = BULTOS[p].color;
+  const van = new Set<number>(); let filas = 0;
+  for (let i = 0; i < LADO; i++) {
+    const f = Array.from({ length: LADO }, (_, k) => i * LADO + k), c = Array.from({ length: LADO }, (_, k) => k * LADO + i);
+    for (const l of [f, c]) if (l.every((q) => n[q])) { filas++; l.forEach((q) => van.add(q)); }
+  }
+  return { lleno: n, g: van.size ? n.map((v, i) => (van.has(i) ? 0 : v)) : n, van: [...van], filas };
+}
+/** Un punto por cuadro. Varias filas de un solo, y seguir la cadena, valen más. */
+export const vale = (cuadros: number, filas: number, combo: number) => cuadros + 10 * filas * filas * Math.max(1, combo);
+
+const TOTAL = BULTOS.reduce((a, x) => a + x.peso, 0);
+function uno(rng: Rng) { let r = rng() * TOTAL; for (let i = 0; i < BULTOS.length; i++) if ((r -= BULTOS[i].peso) < 0) return i; return 0; }
+/** ¿Se pueden poner los tres, en algún orden, sin contar con suerte? */
+function sePuede(g: readonly number[], mano: readonly number[]): boolean {
+  if (!mano.length) return true;
+  return mano.some((p, i) => { for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) if (cabe(g, p, x, y)) return sePuede(acomodar(g, p, x, y).g, mano.filter((_, k) => k !== i)); return false; });
+}
+/** ¿Algún bulto de la mano puede llenar una fila ya mismo? */
+const alivia = (g: readonly number[], mano: readonly number[]) => mano.some((p) => { for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) if (cabe(g, p, x, y) && acomodar(g, p, x, y).filas) return true; return false; });
+/**
+ * Tres bultos nuevos. Siempre se buscan unos que quepan, y con la parrilla cargada, unos que ayuden a vaciarla:
+ * que se pierda por cómo se acomodó y no por mala suerte. Entre más lejos va el viaje, menos ayuda hay.
+ */
+export function tanda(g: readonly number[], rng: Rng = Math.random, tandas = 0): number[] {
+  const carga = g.filter(Boolean).length, ayuda = carga > 12 && rng() < Math.max(0.35, 1 - tandas / 60);
+  let plan: number[] | null = null;
+  for (let i = 0; i < 30; i++) {
+    const m = Array.from({ length: MANO }, () => uno(rng));
+    // Al principio, sin bultos grandes: el primer viaje tiene que rendir.
+    if ((tandas < 8 && m.some((p) => BULTOS[p].c.length > 4)) || !sePuede(g, m)) continue;
+    if (!ayuda || alivia(g, m)) return m;
+    plan ??= m;
+  }
+  // Si nada cabe con holgura, salen los más chicos.
+  return plan ?? [0, 1, 2];
+}
+/** Los del día no miran la parrilla: a todos les tocan los mismos, en el mismo orden. */
+export const tandaDelDia = (rng: Rng) => Array.from({ length: TANDAS_DIA }, () => Array.from({ length: MANO }, () => uno(rng)));
+
+export const nuevoViaje = (mano: number[]): Viaje => ({ g: Array(LADO * LADO).fill(0), mano, pts: 0, filas: 0, combo: 0, tandas: 1 });
+export const acabado = (v: Viaje) => v.mano.every((p) => p < 0) || v.mano.every((p) => p < 0 || !hayLugar(v.g, p));
+
+/** Una jugada completa. `repartir` da los tres que siguen, o null si ya no hay más. */
+export function jugar(v: Viaje, i: number, x: number, y: number, repartir: (g: number[], tandas: number) => number[] | null) {
+  const p = v.mano[i]; if (p === undefined || p < 0 || !cabe(v.g, p, x, y)) return null;
+  const r = acomodar(v.g, p, x, y), combo = r.filas ? v.combo + 1 : 0, gana = vale(BULTOS[p].c.length, r.filas, combo);
+  let mano = v.mano.map((q, k) => (k === i ? -1 : q)), tandas = v.tandas;
+  if (mano.every((q) => q < 0)) { const m = repartir(r.g, tandas); if (m) { mano = m; tandas++; } }
+  return { v: { g: r.g, mano, pts: v.pts + gana, filas: v.filas + r.filas, combo, tandas } as Viaje, lleno: r.lleno, van: r.van, filas: r.filas, gana };
+}
+
+/** La ruta por la Interamericana, de la capital a la frontera: a cuántos puntos se llega a cada parada. */
+export const PARADAS = [
+  { t: 'Ciudad de Guatemala', pts: 0 }, { t: 'Mixco', pts: 60 }, { t: 'San Lucas', pts: 150 }, { t: 'Sumpango', pts: 280 }, { t: 'El Tejar', pts: 450 }, { t: 'Chimaltenango', pts: 700 },
+  { t: 'Tecpán', pts: 1000 }, { t: 'Los Encuentros', pts: 1500 }, { t: 'Nahualá', pts: 2200 }, { t: 'Cuatro Caminos', pts: 3200 }, { t: 'Huehuetenango', pts: 5000 }, { t: 'La Mesilla', pts: 8000 },
+];
+export const parada = (pts: number) => PARADAS.findLastIndex((p) => pts >= p.pts);
+
+/** Lo guardado se lee con desconfianza: si no tiene la forma correcta, se empieza de nuevo. */
+export function leerViaje(s: string): Viaje | null {
+  try {
+    const v = JSON.parse(s) as Viaje, n = (x: unknown) => typeof x === 'number' && Number.isInteger(x) && x >= 0;
+    const bien = Array.isArray(v.g) && v.g.length === LADO * LADO && v.g.every((x) => n(x) && x <= 6) && Array.isArray(v.mano) && v.mano.length === MANO && v.mano.every((p) => p === -1 || (n(p) && p < BULTOS.length)) && [v.pts, v.filas, v.combo, v.tandas].every(n);
+    return bien ? v : null;
+  } catch { return null; }
+}

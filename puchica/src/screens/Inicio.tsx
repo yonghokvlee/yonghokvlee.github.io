@@ -25,8 +25,8 @@ export function Inicio({ ir, datos, cambiarSonido, cambiarIdioma }: { ir: (r: De
   const { width, height } = useWindowDimensions();
   const m = useSafeAreaInsets();
   const bajo = height - m.top - m.bottom < 720;
-  const ancho = Math.max(270, Math.min(width - 28, 460, (height - m.top - m.bottom - (bajo ? 268 : 326)) / 3 / 0.43));
-  const [x] = useState(() => [0, 1, 2].map(() => new Animated.Value(0)));
+  const ancho = Math.max(214, Math.min(width - 28, 460, (height - m.top - m.bottom - (bajo ? 292 : 350)) / 4 / 0.43));
+  const [x] = useState(() => [0, 1, 2, 3].map(() => new Animated.Value(0)));
   const saliendo = useRef(false);
   const quieto = useRef(false);
 

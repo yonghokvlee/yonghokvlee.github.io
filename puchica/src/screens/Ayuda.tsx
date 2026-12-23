@@ -6,7 +6,7 @@ import { Boton, Pantalla, Pasos, T, Titulo } from '../ui';
 export const PRIVACIDAD = 'https://yonghokvlee.github.io/puchica/store/privacidad.html';
 export function Ayuda({ salir, avisos, quitarAvisos }: { salir: () => void; avisos: boolean; quitarAvisos: () => void }) {
   return <Pantalla color={C.verde} titulo={tr('Cómo se juega')} salir={salir} pie={<Boton texto={tr('Entendido')} onPress={salir} testID="entendido" />}>
-    {(['impostor', 'frente', 'trivia'] as const).map((j) => <View key={j}><T accessibilityRole="header" style={{ fontFamily: F.fuerte, color: C.sol, fontSize: 22, lineHeight: 30, marginTop: 18, marginBottom: 6 }}>{tr(RUTAS[j].nombre)}</T><Pasos juego={j} /></View>)}
+    {(['parrilla', 'impostor', 'frente', 'trivia'] as const).map((j) => <View key={j}><T accessibilityRole="header" style={{ fontFamily: F.fuerte, color: C.sol, fontSize: 22, lineHeight: 30, marginTop: 18, marginBottom: 6 }}>{tr(RUTAS[j].nombre)}</T><Pasos juego={j} /></View>)}
     <Titulo>{tr('Tu información')}</Titulo>
     <T style={{ color: C.blanco, marginBottom: 14 }}>{tr('Funciona sin internet, sin cuenta y sin anuncios. Los nombres se quedan en este teléfono.')}</T>
     {avisos ? <View style={{ marginBottom: 10 }}><Boton tono="borde" texto={tr('Quitar avisos')} testID="quitar-avisos" onPress={quitarAvisos} /></View> : null}

@@ -15,6 +15,9 @@ export const CALCOMANIAS: Calcomania[] = [
   { id: 'sol', nombre: 'Madrugador', como: 'Completá un reto del día', meta: 1, va: (d) => d.retos },
   { id: 'barrilete', nombre: 'Agarró viento', como: 'Racha de 3 días jugando', meta: 3, va: (d) => d.rachaMax },
   { id: 'marimba', nombre: 'Pura marimba', como: 'Racha de 10 días jugando', meta: 10, va: (d) => d.rachaMax },
+  { id: 'canasto', nombre: 'Todo cabe', como: 'Vaciá 100 filas en La Parrilla', meta: 100, va: (d) => d.filas },
+  { id: 'mapa', nombre: 'Interamericana', como: 'Llegá a Chimaltenango en un viaje', meta: 700, va: (d) => d.recordViaje },
+  { id: 'mecate', nombre: 'Bien amarrado', como: 'Hacé 7 cargas del día', meta: 7, va: (d) => d.cargas },
 ];
 export const ganada = (c: Calcomania, d: Datos) => c.va(d) >= c.meta;
 export const ganadas = (d: Datos) => CALCOMANIAS.filter((c) => ganada(c, d));
