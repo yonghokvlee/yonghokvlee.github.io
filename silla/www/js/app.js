@@ -3,6 +3,7 @@ import { T, fDia, fMes, fCorta, fLarga, fHora, fHoras, fDur, fMon, inicial, nomS
 import * as A from './almacen.js';
 import * as N from './avisos.js';
 import { I } from './iconos.js';
+import { portada, trazo } from './portada.js';
 
 /* Esmaltes: [fondo, texto] */
 export const COLORES = [['#7B1E2E', '#fff'], ['#E7B4AD', '#1B181A'], ['#BF3B26', '#fff'], ['#DCC3AC', '#1B181A'], ['#26314F', '#fff'], ['#93AABA', '#1B181A'], ['#55603F', '#fff'], ['#DDA63A', '#1B181A']];
@@ -28,6 +29,16 @@ async function guarda() {
   N.programa(s);
 }
 function idioma(l) { L = T[l] ? l : 'es'; x = T[L]; s.cfg.lang = L; document.documentElement.lang = L; }
+
+/* ---------- Primera vez ---------- */
+let port = { v: ['unas'], toco: false };
+function pintaPortada() {
+  vista = 'portada';
+  $('#app').innerHTML = `<section class="portada"><nav>${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([k, n]) => `<button data-a="lang" data-v="${k}" aria-pressed="${L === k}">${n}</button>`).join('')}</nav>
+    <h1>${x.lema}</h1>${portada(L, port.v, COLORES)}
+    <div class="oficios" role="group" aria-label="${x.oficio}">${Object.keys(C.OFICIOS).map(o => `<button data-a="oficio" data-v="${o}" aria-pressed="${port.v.includes(o)}">${x[o]}</button>`).join('')}</div>
+    <button class="b" data-a="empezar">${x.empezar}</button><button class="liga" data-a="traer">${x.traerCopia}</button></section>`;
+}
 
 /* ---------- Agenda ---------- */
 function pintaDia() {
@@ -60,8 +71,8 @@ function tramo(l, j, t) {
       const util = b - Math.max(a, dia === t.d ? t.h : 0), viva = dia > t.d || (dia === t.d && b > t.h);
       const v = viva && usadas.length < 2 && vivas.find(q => !usadas.includes(q) && q.dur <= util); if (v) usadas.push(v);
       const alto = (b - a) * PX, arriba = dia === t.d && t.h > a && t.h < b ? (t.h - a) * PX : 0;
-      r += `<button class="libre ${viva ? '' : 'ido'}" data-a="libre" data-h="${a}" data-b="${b}" data-q="${eq || ''}" style="${col}top:${y(a)}px;height:${alto}px" aria-label="${g[k] ? e(g[k].n) + ', ' : ''}${fHora(L, a)}, ${fDur(L, b - a)} ${x.libre}">${viva && util >= 30 && alto - arriba >= 40 ? `<span style="margin-top:${arriba}px">${fDur(L, util)}${N1 > 2 ? '' : ' ' + x.libre}</span>` : ''}${viva && primera && !s.cit.length && alto > 90 ? `<em>${x.toque}</em>` : ''}</button>`;
-      if (viva && primera && !s.cli.length && alto - arriba > 170) r += `<button class="toca pasa" data-a="pasar" style="${col}top:${y(a) + arriba + 104}px">${x.pasar}</button>`;
+      r += `<button class="libre ${viva ? '' : 'ido'}" data-a="libre" data-h="${a}" data-b="${b}" data-q="${eq || ''}" style="${col}top:${y(a)}px;height:${alto}px" aria-label="${g[k] ? e(g[k].n) + ', ' : ''}${fHora(L, a)}, ${fDur(L, b - a)} ${x.libre}">${viva && util >= 30 && alto - arriba >= 40 ? `<span style="margin-top:${arriba}px">${fDur(L, util)}${N1 > 2 ? '' : ' ' + x.libre}</span>` : ''}${viva && primera && !s.cit.length && alto - arriba > 170 ? `<em><svg viewBox="0 0 250 58" aria-hidden="true">${trazo(244, 54, 5, '#7B1E2E')}</svg><b>${x.primera}</b></em>` : ''}</button>`;
+      if (viva && primera && !s.cli.length && alto - arriba > 190) r += `<button class="toca pasa" data-a="pasar" style="${col}top:${y(a) + arriba + 118}px">${x.pasar}</button>`;
       if (v && alto - arriba >= 80) r += `<button class="toca" data-a="escribir" data-c="${v.c.id}" style="${col}top:${y(a) + arriba + 32}px">${e(x.yaToca(v.c.n))}</button>`;
       if (viva) primera = false;
     }
@@ -101,7 +112,6 @@ const idiomas = () => `<div class="tres">${[['es', 'Español'], ['en', 'English'
 const swatch = c => `<i class="esm" style="background:${COLORES[c ?? 4][0]}"></i>`;
 
 const H = {
-  oficio: h => ({ t: x.oficio, sinX: true, c: `${idiomas()}<p class="gris">${x.oficioSub}</p><div class="oficios">${Object.keys(C.OFICIOS).map(o => `<button data-a="oficio" data-v="${o}" aria-pressed="${h.v.includes(o)}"><span>${x[o]}</span><i>${C.OFICIOS[o].map(q => swatch(q[3])).join('')}</i></button>`).join('')}</div>`, p: `<button class="b fuerte" data-a="empezar" ${h.v.length ? '' : 'disabled'}>${x.empezar}</button>`, f: `<button class="liga" data-a="traer">${x.traerCopia}</button>` }),
 
   nueva: h => {
     const c = h.c, t = C.ahora(), cl = C.cliente(s, c.cli), f = cl ? C.faltas(s, cl.id) : 0;
@@ -191,7 +201,7 @@ const H = {
   horario: () => ({ t: x.horario, atras: 'ajustes', c: `<ul class="horas">${[1, 2, 3, 4, 5, 6, 0].map(n => { const j = s.cfg.horas[n]; return `<li><button data-a="abre" data-v="${n}" role="switch" aria-checked="${!!j}"><i></i>${nomSem(L, n)}</button>${j ? `<input type="time" data-j="${n},0" value="${C.hhmm(j[0])}" aria-label="${x.de}"><input type="time" data-j="${n},1" value="${C.hhmm(j[1])}" aria-label="${x.a}">` : `<span class="gris">${x.noAtiende}</span>`}</li>`; }).join('')}</ul>` }),
   negocio: () => ({ t: x.mensaje, atras: 'ajustes', c: `${campo(x.negocio, entra('cfg.negocio', s.cfg.negocio, x.negocioPh))}<h3>${x.trato} (Español)</h3><div class="tres">${[['usted', x.tratoUsted], ['tu', x.tratoTu], ['vos', x.tratoVos]].map(([v, n]) => chip('trato', v, s.cfg.tono === v, n)).join('')}</div><h3>${x.idiomaMsj}</h3><div class="tres">${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([v, n]) => chip('msjDef', v, (s.cfg.msj || idiomaCli(s)) === v, n)).join('')}</div><blockquote>${e(mensaje(s, 'recordar', { cit: { d: C.mas(C.ahora().d, 1), h: 600, srv: [s.srv[0]?.id] }, cli: { n: 'Ana' }, hoy: C.ahora().d }, s.cfg.msj || idiomaCli(s)))}</blockquote>` }),
   avisos: h => ({ t: x.avisos, atras: 'ajustes', c: `${h.perm && h.perm !== 'granted' ? `<p class="ojo">${x.avisosOff}</p><button class="b" data-a="permiso">${x.activar}</button>` : ''}<h3>${x.antes}</h3><div class="chips">${[0, 15, 30, 60, 120].map(n => chip('antes', n, s.cfg.antes === n, n ? n + ' ' + x.min : x.no)).join('')}</div><h3>${x.noche}</h3><div class="chips">${[0, 1020, 1080, 1140, 1200].map(n => chip('noche', n, s.cfg.noche === n, n ? fHora(L, n) : x.no)).join('')}</div>${h.lento ? `<p class="gris">${x.exactos}</p><button class="b" data-a="exactos">${x.aTiempo}</button>` : ''}` }),
-  copia: h => ({ t: x.copia, atras: 'ajustes', c: h.otra ? `<p>${x.copiaLista(h.otra.s.cit.length, h.otra.s.cli.length, fCorta(L, h.otra.cuando.slice(0, 10)))}</p>` : `<p>${A.enTelefono ? x.copiaSub : x.copiaWeb}</p><dl>${A.enTelefono ? `<div><dt>${x.ultimaCopia(A.estadoCopia.dia ? fCorta(L, A.estadoCopia.dia) : x.nunca)}</dt></div>` : ''}<div><dt>${x.copiaFuera(s.cfg.fuera ? fCorta(L, s.cfg.fuera) : x.nunca)}</dt></div></dl>${h.err ? `<p class="ojo" role="alert">${h.err}</p>` : ''}`, p: h.otra ? `<button class="b" data-a="cancelaCopia">${x.cancelar}</button><button class="b fuerte" data-a="usaCopia">${x.reemplazar}</button>` : `<button class="b" data-a="traer">${x.traerCopia}</button><button class="b fuerte" data-a="mandaCopia">${x.mandarCopia}</button>` }),
+  copia: h => ({ t: x.copia, atras: s.cfg.listo ? 'ajustes' : '', c: h.otra ? `<p>${x.copiaLista(h.otra.s.cit.length, h.otra.s.cli.length, fCorta(L, h.otra.cuando.slice(0, 10)))}</p>` : `<p>${A.enTelefono ? x.copiaSub : x.copiaWeb}</p><dl>${A.enTelefono ? `<div><dt>${x.ultimaCopia(A.estadoCopia.dia ? fCorta(L, A.estadoCopia.dia) : x.nunca)}</dt></div>` : ''}<div><dt>${x.copiaFuera(s.cfg.fuera ? fCorta(L, s.cfg.fuera) : x.nunca)}</dt></div></dl>${h.err ? `<p class="ojo" role="alert">${h.err}</p>` : ''}`, p: h.otra ? `<button class="b" data-a="cancelaCopia">${x.cancelar}</button><button class="b fuerte" data-a="usaCopia">${x.reemplazar}</button>` : `<button class="b" data-a="traer">${x.traerCopia}</button><button class="b fuerte" data-a="mandaCopia">${x.mandarCopia}</button>` }),
   pais: () => ({ t: x.pais, atras: 'ajustes', c: `${campo(x.pais, `<select data-m="cfg.pais">${Object.keys(C.PAISES).map(p => `<option value="${p}" ${s.cfg.pais === p ? 'selected' : ''}>${e(new Intl.DisplayNames([L], { type: 'region' }).of(p))} (${C.PAISES[p][0]}, +${C.PAISES[p][1]})</option>`).join('')}</select>`)}` }),
   pideAvisos: () => ({ t: x.pideAvisos, c: `<p>${x.pideAvisosSub}</p>`, p: `<button class="b" data-a="cerrar">${x.ahoraNo}</button><button class="b fuerte" data-a="permiso">${x.siAvisar}</button>` }),
 };
@@ -227,7 +237,7 @@ function avisa(t, bot, dura = 6000) {
   aviso = bot; clearTimeout(relojAviso); const [n, f] = bot || [];
   $('#aviso').innerHTML = `<div><span>${e(t)}</span>${n ? `<button data-a="aviso">${e(n)}</button>` : ''}</div>`; $('#aviso').className = 'si'; relojAviso = setTimeout(() => { $('#aviso').className = ''; aviso = null; }, dura);
 }
-const pinta = () => { const y = $('#rueda')?.scrollTop; vista === 'dia' ? pintaDia() : pintaGente(); if (y != null && $('#rueda')) $('#rueda').scrollTop = y; };
+const pinta = () => { if (vista === 'portada') return pintaPortada(); const y = $('#rueda')?.scrollTop; vista === 'dia' ? pintaDia() : pintaGente(); if (y != null && $('#rueda')) $('#rueda').scrollTop = y; };
 function ve(d) { dia = d; vista = 'dia'; pintaDia(); alAhora(); }
 
 /* ---------- Acciones ---------- */
@@ -329,10 +339,10 @@ const Q = {
   abre: d => { const n = +d.v; s.cfg.horas[n] = s.cfg.horas[n] ? null : [540, 1080]; guarda(); pinta(); pintaHoja(); }, trato: d => { s.cfg.tono = d.v; guarda(); pintaHoja(); }, msjDef: d => { s.cfg.msj = d.v; guarda(); pintaHoja(); },
   antes: d => { s.cfg.antes = +d.v; guarda(); pintaHoja(); }, noche: d => { s.cfg.noche = +d.v; guarda(); pintaHoja(); }, permiso: async () => { const p = await N.permiso(true); N.programa(s); hoja?.k === 'avisos' ? revisaAvisos() : cierra(); if (p !== 'granted') avisa(x.avisosOff); }, exactos: async () => { await N.pideExactos(); revisaAvisos(); N.programa(s); },
   lang: d => { const antes = T[L]; idioma(d.v); for (const q of s.srv) if (q.k && q.n === antes.srv[q.k]) q.n = x.srv[q.k]; if (s.cfg.listo) guarda(); pinta(); pintaHoja(); },
-  oficio: d => { const v = hoja.v; hoja.v = v.includes(d.v) ? v.filter(q => q !== d.v) : [...v, d.v]; pintaHoja(); },
-  empezar: () => { for (const o of hoja.v) for (const [k, m, v, col] of C.OFICIOS[o]) if (!s.srv.some(q => q.n === x.srv[k])) s.srv.push({ id: C.id(s), k, n: x.srv[k], dur: m, vuelve: v, col, q: 0 }); s.cfg.listo = true; guarda(); cierra(); ve(C.ahora().d); },
+  oficio: d => { const v = port.v; port = { toco: true, v: !port.toco ? [d.v] : v.includes(d.v) ? (v.length > 1 ? v.filter(q => q !== d.v) : v) : [...v, d.v] }; pintaPortada(); $(`.oficios [data-v=${d.v}]`).focus({ preventScroll: true }); },
+  empezar: () => { for (const o of port.v) for (const [k, m, v, col] of C.OFICIOS[o]) if (!s.srv.some(q => q.n === x.srv[k])) s.srv.push({ id: C.id(s), k, n: x.srv[k], dur: m, vuelve: v, col, q: 0 }); s.cfg.listo = true; guarda(); ve(C.ahora().d); },
   traer: () => { const i = document.createElement('input'); i.type = 'file'; i.id = 'archivo'; i.hidden = true; document.body.append(i); i.onchange = async () => { const o = i.files[0] && C.abre(await i.files[0].text()); i.remove(); abre('copia', o ? { otra: o } : { err: x.copiaMala }); }; i.click(); },
-  cancelaCopia: () => s.cfg.listo ? abre('copia') : abre('oficio', { v: [] }), usaCopia: () => { const r = s.rev || 0; s = hoja.otra.s; s.rev = Math.max(r, s.rev || 0); s.cfg.listo = true; idioma(s.cfg.lang); guarda(); cierra(); ve(C.ahora().d); avisa(x.recuperada); },
+  cancelaCopia: () => s.cfg.listo ? abre('copia') : cierra(), usaCopia: () => { const r = s.rev || 0; s = hoja.otra.s; s.rev = Math.max(r, s.rev || 0); s.cfg.listo = true; idioma(s.cfg.lang); guarda(); cierra(); ve(C.ahora().d); avisa(x.recuperada); },
   mandaCopia: async () => { if (await A.mandaCopia(s, x.copiaTexto)) { s.cfg.fuera = C.ahora().d; guarda(); hoja?.k === 'copia' && pintaHoja(); } },
   aviso: () => { const f = aviso?.[1]; $('#aviso').className = ''; aviso = null; f?.(); },
 };
@@ -350,7 +360,7 @@ document.addEventListener('input', ev => {
   const [a, b] = m.split('.'), o = a === 'cfg' ? s.cfg : b ? hoja[a] : hoja; o[b || a] = b === 'tel' ? i.value.replace(/[^\d+ -]/g, '') : i.type === 'number' ? Math.max(0, +i.value || 0) : i.value;
 });
 document.addEventListener('change', ev => { const m = ev.target.dataset?.m; if (m === 'hora') pintaHoja(); if (/^(p|cfg)\./.test(m || '')) { if (m === 'p.n' && !hoja.p.n.trim()) hoja.p.n = ev.target.defaultValue; if (hoja.p) { hoja.p.n = hoja.p.n.trim(); hoja.p.tel = hoja.p.tel.replace(/\D/g, ''); } guarda(); pinta(); if (m !== 'p.nota') pintaHoja(); } });
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && hoja && hoja.k !== 'oficio') cierra(); if (ev.key === 'Enter' && ev.target.id === 'nom') { ev.preventDefault(); ev.target.blur(); } });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && hoja) cierra(); if (ev.key === 'Enter' && ev.target.id === 'nom') { ev.preventDefault(); ev.target.blur(); } });
 
 /* Mantener apretada una cita la levanta para moverla de hora o de persona */
 let arr = null; const suelta = () => { clearTimeout(arr?.r); arr?.b.classList.remove('alzada'); $('#rueda')?.classList.remove('moviendo'); arr = null; };
@@ -378,7 +388,7 @@ document.addEventListener('contextmenu', ev => { if (ev.target.closest('.cita'))
 
 /* Bajar una hoja con el dedo la cierra */
 let ty = null; const HJ = $('#hoja');
-HJ.addEventListener('touchstart', ev => { const c = ev.target.closest('.cabeza'); ty = c && hoja && hoja.k !== 'oficio' ? { y: ev.touches[0].clientY, t: ev.timeStamp, v: c.parentElement, d: 0 } : null; if (ty) ty.v.style.transition = 'none'; }, { passive: true });
+HJ.addEventListener('touchstart', ev => { const c = ev.target.closest('.cabeza'); ty = c && hoja ? { y: ev.touches[0].clientY, t: ev.timeStamp, v: c.parentElement, d: 0 } : null; if (ty) ty.v.style.transition = 'none'; }, { passive: true });
 HJ.addEventListener('touchmove', ev => { if (!ty) return; ty.d = Math.max(0, ev.touches[0].clientY - ty.y); ty.v.style.transform = `translateY(${ty.d}px)`; }, { passive: true });
 HJ.addEventListener('touchend', ev => { if (!ty) return; const { v, d, t } = ty; ty = null; v.style.transition = ''; if (d > 110 || (d > 30 && d / (ev.timeStamp - t) > .5)) { v.style.setProperty('--d', d + 'px'); cierra(); } else v.style.transform = ''; });
 
@@ -388,14 +398,13 @@ document.addEventListener('touchend', ev => { if (!tx) return; const dx = ev.cha
 
 let ultimo = '', salio = Date.now();
 setInterval(() => { const t = C.ahora(); if (hoja || vista !== 'dia') return; if (ultimo && ultimo !== t.d && dia === ultimo) dia = t.d; ultimo = t.d; pinta(); }, 60000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { salio = Date.now(); A.alSalir(); } else { const t = C.ahora().d; if (!hoja && ((ultimo && ultimo !== t) || Date.now() - salio > 12e5)) ve(t); ultimo = t; N.programa(s); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { salio = Date.now(); A.alSalir(); } else { const t = C.ahora().d; if (!hoja && vista !== 'portada' && ((ultimo && ultimo !== t) || Date.now() - salio > 12e5)) ve(t); ultimo = t; N.programa(s); } });
 
 (async () => {
-  const r = await A.carga(); s = r.s; const n = (navigator.language || 'es').slice(0, 2); idioma(s.cfg.lang || (T[n] ? n : 'es')); dia = ultimo = C.ahora().d; ve(dia);
+  const r = await A.carga(); s = r.s; const n = (navigator.language || 'es').slice(0, 2); idioma(s.cfg.lang || (T[n] ? n : 'es')); dia = ultimo = C.ahora().d; s.cfg.listo ? ve(dia) : pintaPortada();
   if (r.estado === 'recuperada') avisa(x.recuperoSola, null, 9000);
-  if (!s.cfg.listo) abre('oficio', { v: [] });
   const App = globalThis.Capacitor?.isNativePlatform?.() && globalThis.Capacitor.registerPlugin('App');
-  App?.addListener('backButton', () => { if (hoja && hoja.k !== 'oficio') { const a = H[hoja.k](hoja).atras; a ? Q.hoja({ v: a }) : cierra(); } else if (vista !== 'dia') Q.agenda(); else if (dia !== C.ahora().d) ve(C.ahora().d); else App.minimizeApp(); });
+  App?.addListener('backButton', () => { if (hoja) { const a = H[hoja.k](hoja).atras; a ? Q.hoja({ v: a }) : cierra(); } else if (vista === 'gente') Q.agenda(); else if (dia !== C.ahora().d) ve(C.ahora().d); else App.minimizeApp(); });
   N.alTocar(d => { cierra(); ve(d.dia || C.ahora().d); if (d.avisar) abre('avisar', { d: d.dia }); });
   A.miraCopia(); N.programa(s);
   if (!A.enTelefono && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

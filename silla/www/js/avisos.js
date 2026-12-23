@@ -17,7 +17,7 @@ export function lista(s, t) {
 
 let cola = Promise.resolve();
 export function programa(s) {
-  if (!L) return cola;
+  if (!L || !s.cfg.listo) return cola;
   return cola = cola.then(async () => {
     if (await permiso() !== 'granted') return;
     const p = await L.getPending(); if (p.notifications.length) await L.cancel({ notifications: p.notifications.map(n => ({ id: n.id })) });
