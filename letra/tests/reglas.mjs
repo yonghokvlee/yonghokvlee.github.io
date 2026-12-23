@@ -24,7 +24,7 @@ console.log("reglas: TODO BIEN");
   const { pais, juego, adaptar } = await import("../www/region.js"), { TX } = await import("../www/textos.js"), ver = p => adaptar({ ...TX.es }, p);
   assert.equal(pais("America/Guatemala", "es-US"), "GT"); assert.equal(pais("America/Argentina/Cordoba", "es-419"), "AR"); assert.equal(pais("Asia/Seoul", "ko-KR"), "KR"); assert.equal(pais("", "es"), "GT"); assert.equal(juego("CO"), "stop"); assert.equal(juego("GT"), "basta");
   assert.equal(ver("GT").senoBasta, "La seño dijo ¡Basta!"); assert.equal(ver("CO").basta, "¡Stop!"); assert.equal(ver("MX").semSeno(1, 2), "Esta semana: tú 1, la profe 2"); assert.equal(ver("MX").cuaAyuda.includes("Toca una"), true);
-  for (const p of ["MX", "ES"]) for (const [k, v] of Object.entries(ver(p))) { const s = JSON.stringify(typeof v === "function" ? v(1, 2, 3) : v) || ""; assert.ok(!/(^|[^\p{L}])([Vv]os|seño|[Gg]anale|[Pp]robá|[Jj]ugá|[Tt]ocá|[Aa]ctivá|[Ee]scribí|[Ee]scribila|(?!más|además|atrás|País)\p{L}+(ás|ís))(?!\p{L})/u.test(s.replace(/países/g, "")), p + " " + k + ": " + s); }
+  for (const p of ["MX", "ES"]) for (const [k, v] of Object.entries(ver(p))) { const s = JSON.stringify(typeof v === "function" ? v(1, 2, 3) : v) || ""; assert.ok(!/(^|[^\p{L}])([Vv]os|seño|[Gg]anale|[Pp]robá|[Jj]ugá|[Tt]ocá|[Aa]ctivá|[Ee]scribí|[Ee]scribila|(?!más|además|atrás|País)\p{L}+(ás|ís))(?!\p{L})/u.test(s.replace(/países|un país|mamás/g, "")), p + " " + k + ": " + s); }
 }
 console.log("región: TODO BIEN");
 for (const l of ["en", "ko"]) { const { TX } = await import("../www/textos.js"); for (const k in TX.es) assert(k in TX[l], l + " " + k); }

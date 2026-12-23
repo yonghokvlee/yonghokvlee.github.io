@@ -1,3 +1,4 @@
+import { RC } from "./textos-recreo.js";
 // Cada idioma está escrito aparte, como se habla, no traducido frase por frase. El español va de vos; region.js lo pasa a tú donde toca.
 const es = {
   app: "¿Con qué letra?", hoy: "Hoy", jugar: "Jugar", seguir: "Seguir", listo: "Listo", letrasHoy: "Las letras de hoy", lema: j => `Jugá ${j} contra la seño. Sale una letra y escribís una palabra en cada línea.`,
@@ -62,5 +63,6 @@ const ko = { app: "무슨 글자?",
   cats: { nombre: "이름", apellido: "성씨", animal: "동물", lugar: "나라·도시", comida: "음식", fruta: "과일·채소", cosa: "물건", ropa: "옷", oficio: "직업", cuerpo: "몸의 부위", color: "색깔", deporte: "운동·놀이", verbo: "동사", adjetivo: "형용사", planta: "꽃·나무", cocina: "부엌 물건" },
 };
 ko.pl = ko.cats;
+for (const [i, o] of Object.entries({ es, en, ko })) Object.assign(o, RC[i]);
 export const TX = { es, en, ko };
 export const CREDITOS = "Multilingual Central Repository 3.0 (CC BY 3.0, adimen.ehu.eus) · WordNet 3.0 © 2006 Princeton University · GeoNames (CC BY 4.0, geonames.org) · i18n-iso-countries (MIT) · Faker (MIT) · mecab-ko-dic (Apache 2.0) · Unicode CLDR · Cabin Sketch, Kalam, Gaegu, Atkinson Hyperlegible (OFL) · Rough Notation, Iconoir (MIT) · Kenney (CC0). Las listas fueron seleccionadas y modificadas.";

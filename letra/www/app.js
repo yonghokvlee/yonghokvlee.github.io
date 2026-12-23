@@ -1,4 +1,4 @@
-import { TX, CREDITOS } from "./textos.js"; import { usar, juzgar, norm, calentar, completo, lleno } from "./juez.js"; import * as R from "./reglas.js"; import { adaptar, juego, pais } from "./region.js"; import { annotate } from "./rough-notation.js";
+import { TX, CREDITOS } from "./textos.js"; import { usar, juzgar, norm, calentar, completo, lleno } from "./juez.js"; import * as R from "./reglas.js"; import { adaptar, juego, pais } from "./region.js"; import { annotate } from "./rough-notation.js"; import { recreo } from "./recreo.js";
 const CLAVE = "letra.v1", WEB = "https://yonghokvlee.github.io/letra/www/", app = document.getElementById("app");
 const PAIS = pais(Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.language); adaptar(TX.es, PAIS);
 const IDI = { es: "Español", en: "English", ko: "한국어" };
@@ -18,6 +18,7 @@ const cuantas = i => duelo ? duelo.rs[i].length : R.CUANTAS[S.ritmo]; // palabra
 const hoy = () => R.dia(), mias = () => new Set(L().mias);
 const juntas = ls => ls.map(M).join(", ");
 const relHoy = () => L().rh !== hoy() && R.relampagoDe(hoy()); // el relámpago del día, si falta
+const linRec = () => { const q = RE.siguiente(); return `<button data-a="recreo" class="conCara">${RE.cara(q.k)}<b>${t("recreo")}</b><span>${e(t("retoDe", q.nom))}</span></button>`; }, linGrupo = () => `<button data-a="grupo"><b>${t("grupo")}</b><span>${t("grupoDesc")}</span></button>`;
 const linRel = () => { const q = relHoy(); return `<button data-a="rel"><b>${t("relampago")}</b><span>${q ? t("relDe", pl(q.c), M(q.l)) : L().rec ? t("relRec", L().rec) : t("relDesc")}</span></button>`; };
 const tanteo = () => { const x = L().sem; return x?.w === R.semana(hoy()) && x.v + x.s ? t("semSeno", x.v, x.s) : ""; }; // días ganados esta semana contra la seño
 const seg = (k, v, ops) => `<div class="seg" role="group">${ops.map(([x, n]) => `<button data-a="pon:${k}:${x}" aria-pressed="${v === x}">${n}</button>`).join("")}</div>`, idiomas = (k, v) => seg(k, v, Object.entries(IDI));
@@ -42,10 +43,10 @@ const P = {
   inicio() {
     const j = hoy(), d = L().dias[j] || [], ls = R.letrasDe(j), n = d.length, fin = n >= 3, r = R.rachaViva(S, j), pend = fin ? R.pendientes(L(), j, S.primero) : null, sem = R.hechasSemana(L(), j), nuevo = !n && !Object.keys(L().cua).length, estado = S.racha?.uso === j ? t("rachaPerdon") : r ? t("racha", r) : t("letrasHoy");
     return `<main class="hoja"><div class="arriba"><h1>${e(t("app"))}</h1>${ico("ajustes", "ajustes", t("ajustes"))}</div>
-    <section class="hoy">${fin ? `<p class="suave">${estado}${tanteo() ? `<span>${tanteo()}</span>` : ""}</p><div class="tres">${ls.map((l, i) => `<div>${letra(l, "hecha quieta")}<small>${d[i].p}</small></div>`).join("")}</div>`
+    <section class="hoy">${fin ? `<p class="suave">${estado}${tanteo() ? `<span>${tanteo()}</span>` : ""}</p><div class="tres">${ls.map((l, i) => `<div>${letra(l, "hecha quieta")}<small>${d[i].p}</small></div>`).join("")}</div>${RE.patio()}`
       : `<p class="suave">${estado}<span class="hoyl">${ls.map((l, i) => `<i class="${i < n ? "ya" : ""}">${M(l)}</i>`).join("")}</span></p><button class="gran" data-a="jugar" tabindex="-1" aria-hidden="true"></button>${nuevo ? `<p class="lema">${t("lema", juego(PAIS))}</p>` : tanteo() ? `<p class="lema suave">${tanteo()}</p>` : ""}`}</section>
-    ${nuevo ? '<div class="fin">' : ""}${pend ? `<button class="btn" data-a="recuperar:${pend.j}">${t("recuperar", juntas(pend.ls))}</button>` : `<button class="btn" data-a="${fin ? "verdia" : "jugar"}">${fin ? t("verTotal") : n ? t("seguir") : t("jugar")}</button>`}${nuevo ? idiomas("lang", S.lang) + "</div>" : ""}
-    ${nuevo ? "" : `<nav class="lineas">${linRel()}<button data-a="cuaderno"><b>${t("cuaderno")}</b><span>${t("cuaDesc", R.llenas(L()), R.casillas().length)}</span></button></nav>
+    ${nuevo ? '<div class="fin">' : ""}${pend ? `<button class="btn" data-a="recuperar:${pend.j}">${t("recuperar", juntas(pend.ls))}</button>` : `<button class="btn" data-a="${fin ? "recreo" : "jugar"}">${fin ? `${t("recreo")}: ${e(t("contra", RE.siguiente().nom))}` : n ? t("seguir") : t("jugar")}</button>`}${nuevo ? idiomas("lang", S.lang) + "</div>" : ""}
+    ${nuevo ? "" : `<nav class="lineas">${fin ? `<button data-a="verdia"><b>${t("finDia")}</b><span>${d.reduce((a, x) => a + x.p, 0)} ${t("pts")}</span></button>` : linRec()}${linGrupo()}${linRel()}<button data-a="cuaderno"><b>${t("cuaderno")}</b><span>${t("cuaDesc", R.llenas(L()), R.casillas().length)}</span></button></nav>
     <section class="fin"><p class="suave">${t("semana")}</p><div class="abc">${R.letras().map(l => `<i class="${sem.has(l) ? "si" : ls.includes(l) ? "hoy" : ""}">${M(l)}</i>`).join("")}</div></section>`}</main>`;
   },
   ronda() {
@@ -62,14 +63,14 @@ const P = {
   },
   dia() {
     const j = ui.j ?? hoy(), d = L().dias[j] || [], tot = d.reduce((a, x) => a + x.p, 0), nv = d.reduce((a, x) => a + (x.nv || 0), 0), ls = R.letrasDe(j), r = R.rachaViva(S, hoy()), sn = d.length === 3 && d.every(x => x.sn !== undefined) ? d.reduce((a, x) => a + x.sn, 0) : null, mj = L().mejor;
-    const q = j === hoy() && relHoy(), pend = R.pendientes(L(), hoy(), S.primero), c = ls.map(l => [l, R.huecos(L(), l).length]).filter(x => x[1]).sort((a, b) => a[1] - b[1])[0]; // la página más cerca de completarse
+    const pend = R.pendientes(L(), hoy(), S.primero), c = ls.map(l => [l, R.huecos(L(), l).length]).filter(x => x[1]).sort((a, b) => a[1] - b[1])[0]; // la página más cerca de completarse
     return `<main class="hoja">${barra(t("finDia"))}
     <div class="total"><span class="n">${tot}</span> <span class="suave">${t("pts")}</span>${sn === null ? "" : `<p class="fallo">${tot > sn ? `<span class="marca">${t("ganoSeno")}</span>` : t(tot < sn ? "perdioSeno" : "empateSeno")} <span class="tinta">${sn}</span></p>`}</div>
     <div class="tres">${ls.map((l, i) => `<div>${letra(l, "hecha quieta ch")}<small>${d[i]?.p ?? ""}</small></div>`).join("")}</div>
     ${ui.sello ? `<p><span class="marca">${t("sello")}</span></p>` : ""}<div class="datos">${r ? `<p>${t("racha", r)}</p>` : ""}${tanteo() ? `<p>${tanteo()}</p>` : nv ? `<p>${t("nuevas", nv)}</p>` : ""}${mj > tot ? `<p>${t("mejor", mj)}</p>` : ui.rec ? `<p>${t("mejorYa")}</p>` : ""}<p>${t("manana", juntas(R.letrasDe(hoy() + 1)))}</p></div>
     ${plug("LocalNotifications") && !S.avisa ? `<button class="linea inter" role="switch" data-a="avisar" aria-checked="false"><span>${t("avisar")}</span><i></i></button>` : ui.msg ? `<p>${ui.msg}</p>` : ""}
     ${ui.pide ? `<label class="op">${t("tuNombre")}<input class="campo" id="nom" maxlength="16" value="${e(S.nom || "")}"></label>` : ""}
-    <div class="fin">${q ? `<button class="btn" data-a="rel">${t("relampago")}: ${t("relDe", pl(q.c), M(q.l))}</button><button class="txt" data-a="retar">${t("retar")}</button>` : j === hoy() ? `<button class="btn" data-a="retar">${t("retar")}</button>` : ""}<nav class="lineas">${pend ? `<button data-a="recuperar:${pend.j}"><b>${t("recuperar", juntas(pend.ls))}</b></button>` : ""}${c ? `<button data-a="practica:${c[0]}"><b>${t("practicar", M(c[0]))}</b><span>${t("faltan", c[1])}</span></button>` : ""}${q ? "" : linRel()}${S.ritmo === "facil" && L().gan && L().gan % 3 === 0 && j === hoy() ? `<button data-a="pon:ritmo:normal"><b>${t("subir")}</b></button>` : ""}</nav></div></main>`;
+    <div class="fin">${j === hoy() ? `${RE.patio()}<button class="btn" data-a="recreo">${t("recreo")}: ${e(t("contra", RE.siguiente().nom))}</button><button class="txt" data-a="retar">${t("retar")}</button>` : ""}<nav class="lineas">${pend ? `<button data-a="recuperar:${pend.j}"><b>${t("recuperar", juntas(pend.ls))}</b></button>` : ""}${c ? `<button data-a="practica:${c[0]}"><b>${t("practicar", M(c[0]))}</b><span>${t("faltan", c[1])}</span></button>` : ""}${linRel()}${linGrupo()}${S.ritmo === "facil" && L().gan && L().gan % 3 === 0 && j === hoy() ? `<button data-a="pon:ritmo:normal"><b>${t("subir")}</b></button>` : ""}</nav></div></main>`;
   },
   reto() {
     return `<main class="hoja"><div class="arriba"><h1>${e(t("reto", duelo.nom))}</h1></div><div class="tres">${R.letrasDe(duelo.j).map(l => `<div>${letra(l)}</div>`).join("")}</div><p>${t("retoDesc", juntas(R.letrasDe(duelo.j)))}</p><p class="suave">${t("lema", juego(PAIS))}</p><div class="fin"><button class="btn" data-a="aceptar">${t("jugar")}</button><button class="txt" data-a="noreto">${t("salir")}</button></div></main>`;
@@ -99,7 +100,7 @@ const P = {
   },
   ajustes() {
     return `<main class="hoja">${barra(t("ajustes"))}
-    <section class="op"><h2>${t("idioma")}</h2>${idiomas("lang", S.lang)}</section><section class="op"><h2>${t("palEn")}</h2>${idiomas("pal", S.pal)}</section><section class="op"><h2>${t("ritmo")}</h2>${seg("ritmo", S.ritmo, ["facil", "normal", "rapido", "calma"].map(x => [x, t(x)]))}<p class="suave">${t("modo")[S.ritmo]}</p></section>
+    <section class="op"><h2>${t("idioma")}</h2>${idiomas("lang", S.lang)}</section><section class="op"><h2>${t("palEn")}</h2>${idiomas("pal", S.pal)}</section><section class="op"><h2>${t("ritmo")}</h2>${seg("ritmo", S.ritmo, ["facil", "normal", "rapido", "calma"].map(x => [x, t(x)]))}<p class="suave">${t("modo")[S.ritmo]}</p></section>${RE.ganados() >= 5 ? `<section class="op"><h2>${t("tizas")}</h2>${RE.tizas(Math.min(7, Math.floor(RE.ganados() / 5) + 1))}</section>` : ""}
     <section><button class="linea inter" role="switch" data-a="sonido" aria-checked="${!S.mudo}"><span>${t("sonido")}</span><i></i></button><button class="linea inter" role="switch" data-a="avisar" aria-checked="${!!S.avisa}"><span>${t("avisar")}</span><i></i></button>${ui.msg ? `<p>${ui.msg}</p>` : ""}</section>
     ${L().mias.length ? `<section><h2>${t("mias")}</h2>${L().mias.map((m, i) => `<div class="linea"><span><span class="mano" style="font-size:21px">${e(m.split(":")[1])}</span> <span class="chico">${cat(m.split(":")[0])}</span></span><button class="txt" data-a="quitar:${i}">${t("quitar")}</button></div>`).join("")}</section>` : ""}
     <p class="suave">${t("privado")}</p><button class="txt" data-a="borrar" style="color:var(--rosa);align-self:start">${ui.q ? t("seguro") : t("borrar")}</button><button class="txt" data-a="privacidad" style="align-self:start">${t("priv")}</button><p class="chico">${t("creditos")}: ${CREDITOS}</p></main>`;
@@ -122,7 +123,7 @@ function fila(x, i) {
 // Tiza: Rough Notation (MIT). Cada trazo sale distinto, como a mano.
 const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, raya = (q, x) => app.querySelectorAll(q).forEach((n, i) => annotate(n, { animate: !quieto && !ui.visto && !n.matches(".quieta"), iterations: 1, animationDuration: 420, ...x, ...(x.d ? { animationDelay: i * x.d } : {}) }).show());
 const rayar = () => {
-  raya(".letra:not(.hecha)", { type: "circle", color: "#F4F1E7", strokeWidth: 2.2, padding: ui.p === "ronda" || ui.p === "rel" || ui.l && ui.p === "cuaderno" ? 0 : 5, iterations: 2 }); raya(".letra.hecha", { type: "circle", color: "#5D676B", strokeWidth: 2, padding: 5 });
+  raya(".letra:not(.hecha)", { type: "circle", color: "#F4F1E7", strokeWidth: 2.2, padding: ui.p === "ronda" || ui.p === "rel" || ui.p === "escribe" || ui.l && ui.p === "cuaderno" ? 0 : 5, iterations: 2 }); raya(".letra.hecha", { type: "circle", color: "#5D676B", strokeWidth: 2, padding: 5 });
   raya(".pal.no > span", { type: "strike-through", color: "#F0998D", strokeWidth: 2 }); raya(".marca", { type: "underline", color: "#F5D478", strokeWidth: 2, padding: 1, multiline: true });
 };
 // La portada juega sola: una letra enorme, una pregunta, un momento para pensarla y la seño escribe su respuesta.
@@ -226,13 +227,15 @@ const A = {
   async pon(k, v) { if (k !== "ritmo") await usar(v, 1); S[k] = v; if (k === "lang") S.pal = v; if (!["ajustes", "inicio", "intro"].includes(ui.p)) ui = { p: "inicio" }; save(); programar(); draw(); },
   sonido: () => { S.mudo = S.mudo ? 0 : 1; save(); draw(); },
   quitar: i => { L().mias.splice(i, 1); save(); draw(); },
-  borrar() { if (!ui.q) { ui.q = 1; return draw(); } plug("LocalNotifications")?.cancel({ notifications: IDS }); S = { lang: S.lang, pal: S.pal, ritmo: S.ritmo, v: 2, visto: 1, l: {}, primero: hoy() }; save(); ir("inicio"); },
+  borrar() { if (!ui.q) { ui.q = 1; return draw(); } plug("LocalNotifications")?.cancel({ notifications: IDS }); S = { lang: S.lang, pal: S.pal, ritmo: S.ritmo, mudo: S.mudo, v: 2, visto: 1, l: {}, primero: hoy() }; document.documentElement.style.removeProperty("--mia"); save(); ir("inicio"); },
   async avisar() {
     const N = plug("LocalNotifications"); if (!N) { ui.msg = t("avisoWeb"); return draw(); }
     if (S.avisa) { S.avisa = 0; await N.cancel({ notifications: IDS }); ui.msg = ""; } else { const p = await N.requestPermissions(); S.avisa = p.display === "granted" ? 1 : 0; ui.msg = S.avisa ? t("avisoOn") : t("avisoNo"); await programar(); }
     save(); draw();
   },
 };
+const RE = recreo({ t, e, M, letra, ico, ir, draw: () => draw(), save, suena, L, S: new Proxy({}, { get: (_, k) => S[k], set: (_, k, v) => (S[k] = v, true) }), ui: () => ui, app, lim: () => R.TIEMPO[S.ritmo] > 0, cat, pl, guardar: (l, x) => guardarPal(l, x), correr, para: () => clearInterval(reloj), chapina: R.esChapina });
+Object.assign(P, RE.P); Object.assign(A, RE.A);
 // Un aviso al día a las 6, solo si la persona lo pidió y ese día no ha jugado. Se renueva cada vez que abre la app.
 const IDS = Array.from({ length: 14 }, (_, i) => ({ id: i + 1 }));
 async function programar() {
@@ -241,14 +244,14 @@ async function programar() {
   await N.schedule({ notifications: ns }).catch(() => {});
 }
 app.addEventListener("click", ev => { const b = ev.target.closest("[data-a]"); if (!b) return; const [a, ...x] = b.dataset.a.split(":"); A[a](...x); });
-app.addEventListener("pointerdown", ev => { if (ev.target.closest(".pista, .ops")) ev.preventDefault(); }); // que no se esconda el teclado
+app.addEventListener("pointerdown", ev => { if (ev.target.closest(".pista, .ops, .ayudaD")) ev.preventDefault(); }); // que no se esconda el teclado
 app.addEventListener("keydown", ev => {
   if (ev.key !== "Enter" || ev.isComposing || !ev.target.matches("input")) return; ev.preventDefault();
-  if (ui.p === "rel") return enviarRel(ev.target); if (ui.p === "dia") return A.retar(); if (ui.p !== "ronda") return;
+  if (ui.p === "escribe") return RE.escribeD(ev.target); if (ui.p === "grupo") return ev.target.blur(); if (ui.p === "rel") return enviarRel(ev.target); if (ui.p === "dia") return A.retar(); if (ui.p !== "ronda") return;
   const fs = [...app.querySelectorAll(".fila input")], i = +ev.target.dataset.i, s = [...fs.slice(i + 1), ...fs.slice(0, i)].filter(x => !x.value.trim()), z = s.find(x => !x.closest(".abierta")); z ? z.focus() : s.length ? ev.target.blur() : basta();
 });
 // Botón Atrás de Android: vuelve al inicio y solo sale desde ahí.
-plug("App")?.addListener("backButton", () => { if (ui.p === "inicio" || ui.p === "intro") plug("App").exitApp(); else if (ui.p === "privacidad") A.ajustes(); else A.salir(); });
+plug("App")?.addListener("backButton", () => { if (ui.p === "inicio" || ui.p === "intro") plug("App").exitApp(); else if (ui.p === "privacidad") A.ajustes(); else if (ui.p === "toques" || ui.p === "escribe") A.recreo(); else if (/G$/.test(ui.p)) A.grupo(); else A.salir(); });
 const medir = () => document.documentElement.style.setProperty("--alto", (visualViewport?.height || innerHeight) + "px"); visualViewport?.addEventListener("resize", medir); addEventListener("resize", medir); medir();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && ui.p === "inicio") draw(); });
 const rh = location.hash.match(/^#r=([\w-]+)$/)?.[1], ri = rh && R.idiomaReto(rh);
