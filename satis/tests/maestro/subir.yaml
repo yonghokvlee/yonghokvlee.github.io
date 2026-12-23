@@ -1,10 +1,10 @@
 appId: com.yonghokvlee.satis
 ---
 - launchApp: { clearState: true }
-- extendedWaitUntil: { visible: { id: "carrera-Derecho" }, timeout: 60000 }
+- extendedWaitUntil: { visible: { id: "carrera-Agronomía" }, timeout: 60000 }
 - takeScreenshot: 1-bienvenida
+- scrollUntilVisible: { element: { id: "carrera-Derecho" }, direction: DOWN }
 - tapOn: { id: "carrera-Derecho" }
-- tapOn: { id: "empezar" }
 - extendedWaitUntil: { visible: { id: "pregunta" }, timeout: 20000 }
 - takeScreenshot: 2-pregunta
 # Toca siempre la primera opción; lo fallado vuelve hasta acertarlo (las opciones cambian de lugar).
@@ -17,7 +17,7 @@ appId: com.yonghokvlee.satis
 - extendedWaitUntil: { visible: { id: "subio" }, timeout: 20000 }
 - takeScreenshot: 3-resumen
 - tapOn: { id: "listo" }
-- assertVisible: { id: "extra" }
+- extendedWaitUntil: { visible: { id: "extra" }, timeout: 20000 }
 - takeScreenshot: 4-inicio
 # Cerrar y abrir: el avance sigue ahí.
 - stopApp

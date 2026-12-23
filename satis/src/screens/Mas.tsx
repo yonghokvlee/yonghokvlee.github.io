@@ -15,8 +15,8 @@ export function Avance({ datos, salir }: { datos: Datos; salir: () => void }) {
   return <Pantalla titulo={tr('Mi avance')} salir={salir}>
     <View style={{ flexDirection: 'row', gap: 16, marginBottom: 6 }}>{([[vistas, 'vistas'], [firmes, 'firmes'], [datos.racha.mejor, 'mejor racha']] as const).map(([n, t]) => <View key={t} style={{ flex: 1 }}><T style={{ fontFamily: F.g, fontSize: 30, lineHeight: 36 }}>{n}</T><T style={{ fontSize: 16, lineHeight: 21 }}>{tr(t)}</T></View>)}</View>
     <T style={{ fontSize: 17, lineHeight: 23 }}>{tr('Carpas: {n}. Cada una cubre un día sin subir.', { n: datos.racha.carpas })}</T>
-    {datos.mats.map((m) => <View key={m} style={{ marginTop: 22 }}><H style={{ fontSize: 22, lineHeight: 28 }}>{MATERIAS[m].nombre}</H><T style={{ fontSize: 17, marginBottom: 8 }}>{tr('{a} de {b} m', { a: miles(altura(datos.mem, m)), b: miles(MATERIAS[m].metros) })}</T>
-      <View style={{ gap: 11 }}>{MATERIAS[m].temas.map((t, k) => <View key={t}><T style={{ fontSize: 17, lineHeight: 23 }}>{t}</T><Barra v={dominio(datos.mem, m, k)} color={MATERIAS[m].color} /></View>)}</View></View>)}
+    {datos.mats.map((m) => <View key={m} style={{ marginTop: 22 }}><H style={{ fontSize: 22, lineHeight: 28 }}>{tr(MATERIAS[m].nombre)}</H><T style={{ fontSize: 17, marginBottom: 8 }}>{tr('{a} de {b} m', { a: miles(altura(datos.mem, m)), b: miles(MATERIAS[m].metros) })}</T>
+      <View style={{ gap: 11 }}>{MATERIAS[m].temas.map((t, k) => <View key={t}><T style={{ fontSize: 17, lineHeight: 23 }}>{tr(t)}</T><Barra v={dominio(datos.mem, m, k)} color={MATERIAS[m].color} /></View>)}</View></View>)}
   </Pantalla>;
 }
 export function meses(hoy: Date): { k: string; t: Date }[] { return Array.from({ length: 11 }, (_, i) => { const t = new Date(hoy.getFullYear(), hoy.getMonth() + 1 + i, 1); return { k: `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`, t }; }); }

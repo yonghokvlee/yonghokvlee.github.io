@@ -4,19 +4,21 @@ import type { Materia } from '../data/tipos.ts';
 import { mezclar, type Azar } from './azar.ts';
 
 /** c: caja 0-5, v: día en que toca repasar, n: veces vista. */
-export type Ficha = { c: number; v: number; n: number };
+export type Ficha = { c: number; v: number; n: number; /** Se falló y todavía no se ha acertado sin ayuda. */ e?: 1 };
 export type Memoria = Record<string, Ficha>;
 /** Días hasta el repaso según la caja: cada acierto aleja más la pregunta. */
 export const ESPERA = [1, 1, 3, 7, 16, 35];
 export const POR_SUBIDA = 12;
+/** Cada cuántas preguntas vuelven las falladas dentro de la misma subida. */
+export const CADA = 4;
 /** Hasta cuánto de la subida pueden ser repasos. Con menos, lo aprendido se olvidaba antes de volver a verlo (ronda 7). */
-const REPASOS = 0.7, SUAVE = 0.75, FUERZA = 3;
+const RETA = 60, TOPE = 0.88, REPASOS = 0.7, SUAVE = 0.75, FUERZA = 3;
 
 export function responder(m: Memoria, id: string, bien: boolean, hoy: number): Memoria {
   const f = m[id] ?? { c: 0, v: 0, n: 0 };
   // Acertar algo por primera vez cuenta como que ya lo sabía a medias; fallar baja una caja, nunca todo el avance.
   const c = bien ? Math.min(5, f.n ? f.c + 1 : 2) : Math.max(0, f.c - 1);
-  return { ...m, [id]: { c, v: hoy + ESPERA[c], n: f.n + 1 } };
+  return { ...m, [id]: { c, v: hoy + ESPERA[c], n: f.n + 1, ...(bien ? {} : { e: 1 as const }) } };
 }
 const VALE = [0, 0.3, 0.55, 0.8, 1, 1];
 /** Preguntas dominadas que hacen falta para dar por subido un tema. */
@@ -47,6 +49,7 @@ export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas
   const toca = mezclar(ITEMS.filter((i) => mats.includes(i.m) && m[i.id] && m[i.id].v <= hoy), r).sort((a, b) => vuelve * (m[a.id].c - m[b.id].c));
   // Mientras haya temas sin ver, los repasos dejan más lugar: con cinco pruebas o pocos días por semana, si no, tardaban más de 14 días en salir todos (ronda 9).
   const faltan = mats.some((x) => MATERIAS[x].temas.some((_, t) => !ITEMS.some((i) => i.m === x && i.t === t && m[i.id])));
+  let vio = 0, sabe = 0; for (const i of ITEMS) if (mats.includes(i.m) && m[i.id]) { vio++; if (m[i.id].c >= 2) sabe++; }
   const elegidas: Item[] = toca.slice(0, Math.floor(cuantas * (faltan ? 0.4 : REPASOS)));
   const veces: Record<string, number> = {}, deMat: Record<string, number> = {};
   const clave = (i: Item) => `${i.m}-${i.t}`;
@@ -55,12 +58,13 @@ export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas
   const nuevas = mezclar(ITEMS.filter((i) => mats.includes(i.m) && !m[i.id]), r), temas = new Map<string, { visto: number; nivel: number; peso: number }>();
   for (const mat of mats) { const { pesos } = MATERIAS[mat], prom = pesos.reduce((a, b) => a + b, 0) / pesos.length; pesos.forEach((p, t) => temas.set(`${mat}-${t}`, { ...nivel(m, mat, t), peso: p / prom })); }
   // Si en general se falla mucho, lo nuevo sale más suave hasta agarrar confianza (ronda 11).
-  let vio = 0, sabe = 0; for (const i of ITEMS) if (mats.includes(i.m) && m[i.id]) { vio++; if (m[i.id].c >= 2) sabe++; }
   const suave = vio >= 12 ? Math.max(0, SUAVE - sabe / vio) * FUERZA : 0;
   // Y quien ya domina casi todo después de semanas recibe lo más difícil: si no, a los cuatro meses acertaba más de 9 de cada 10 y se aburría (ronda 13).
-  const reta = vio >= 150 && sabe / vio > 0.85 ? 3 : 0;
+  const reta = vio >= RETA && sabe / vio > TOPE ? 3 : 0;
   // Quien va bien se concentra en lo que más pesa en la prueba; a quien le cuesta, eso le juntaba demasiadas difíciles (ronda 15).
   const foco = suave ? 1 : 1.6;
+  // La primera subida abre con tres muy fáciles: empezar ganando invita a seguir (ronda 18).
+  if (!vio) for (const i of nuevas.filter((x) => x.facil).slice(0, 3)) { nuevas.splice(nuevas.indexOf(i), 1); elegidas.push(i); sumar(i); }
   const peso = (i: Item) => {
     const k = clave(i), { visto, nivel: n, peso: p } = temas.get(k)!, ya = veces[k] ?? 0;
     // 1) Un tema que nunca se ha visto va primero. 2) Luego los flojos que más pesan. 3) La dificultad sigue a la persona: ni regalado ni imposible.
@@ -77,7 +81,7 @@ export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas
     const resto = [...toca.filter((i) => !ya.has(i.id)), ...ITEMS.filter((i) => mats.includes(i.m) && m[i.id] && m[i.id].v > hoy && !ya.has(i.id)).sort((a, b) => m[a.id].v - m[b.id].v)];
     elegidas.push(...resto.slice(0, cuantas - elegidas.length));
   }
-  return mezclar(elegidas, r).sort((a, b) => a.d - b.d).map((i) => i.id);
+  return mezclar(elegidas, r).sort((a, b) => a.d - b.d || (vio ? 0 : +!!b.facil - +!!a.facil)).map((i) => i.id);
 }
 
 /** Cinco preguntas del día, solo de las pruebas que lleva la persona. Quienes llevan las mismas pruebas ven las mismas cinco. */

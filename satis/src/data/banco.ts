@@ -16,8 +16,9 @@ for (const [m, t, ...f] of [...FACILES, ...CUARTA]) FILAS[m][t] = [...FILAS[m][t
 /** La llave sale del texto: así se pueden agregar preguntas sin revolver el avance ya guardado. */
 export const llave = (s: string) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0)!, 16777619); return (h >>> 0).toString(36); };
 export const FIJAS: Pregunta[] = (Object.keys(FILAS) as Materia[]).flatMap((m) => FILAS[m].flatMap((ts, t) => ts.map(([d, q, ok, a, b, c, x, l]) => ({ id: `${m}-${t}-${llave(q + ok)}`, m, t, d, q, ok, no: [a, b, c] as [string, string, string], x, l }))));
-export type Item = { id: string; m: Materia; t: number; d: 1 | 2 | 3; calc?: Calculo; fija?: Pregunta };
-export const ITEMS: Item[] = [...FIJAS.map((p) => ({ id: p.id, m: p.m, t: p.t, d: p.d, fija: p })), ...CALCULOS.map((c) => ({ id: c.id, m: c.m, t: c.t, d: c.d, calc: c }))];
+export type Item = { id: string; m: Materia; t: number; d: 1 | 2 | 3; calc?: Calculo; fija?: Pregunta; facil?: boolean };
+const SUAVES = new Set(FACILES.map(([m, t, , q, ok]) => `${m}-${t}-${llave(q + ok)}`));
+export const ITEMS: Item[] = [...FIJAS.map((p) => ({ id: p.id, m: p.m, t: p.t, d: p.d, fija: p, facil: SUAVES.has(p.id) })), ...CALCULOS.map((c) => ({ id: c.id, m: c.m, t: c.t, d: c.d, calc: c }))];
 export const POR_ID = new Map(ITEMS.map((i) => [i.id, i]));
 export type Vista = Pregunta & { op: string[] };
 /** La pregunta lista para mostrar, con sus opciones revueltas. La misma semilla da siempre la misma. */

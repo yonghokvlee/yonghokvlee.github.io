@@ -15,7 +15,7 @@ import { anotarCorte, tocaCorte } from './src/logic/cortes.ts';
 import { MAX_CARPAS, marcarDia, numDia, verRacha } from './src/logic/dias.ts';
 import { altura, armar, existe, responder } from './src/logic/repaso.ts';
 import { metasDe } from './src/logic/metas.ts';
-import { cuantasCaben, nuevoRitmo } from './src/logic/ritmo.ts';
+import { cuantasCaben, nuevoLargo, nuevoRitmo } from './src/logic/ritmo.ts';
 import { Bienvenida } from './src/screens/Bienvenida.tsx';
 import { Inicio, type Ir } from './src/screens/Inicio.tsx';
 import { Rafaga, Reto, Simulacro } from './src/screens/Juegos.tsx';
@@ -49,12 +49,12 @@ export default function App() {
     const hoy = numDia(new Date()), c = datos.curso; setDia(hoy); void (datos.racha.hechos >= 1 && prepararAnuncios());
     if (!extra && c && c.dia === hoy && c.ids.every(existe) && c.fallas.every(existe) && (c.i < c.ids.length || c.fallas.length)) { falladas.current = [...c.fallas]; setDonde('subida'); return; }
     const semilla = Date.now() % 1e6; falladas.current = [];
-    cambiar((d) => ({ curso: { dia: hoy, ids: armar(d.mem, mats, hoy, conSemilla(semilla), cuantasCaben(d.ritmo)), i: 0, fallas: [], bien: 0, semilla, extra, seg: 0, antes: Object.fromEntries(mats.map((m) => [m, altura(d.mem, m)])) } })); setDonde('subida');
+    cambiar((d) => ({ curso: { dia: hoy, ids: armar(d.mem, mats, hoy, conSemilla(semilla), cuantasCaben(d.ritmo, d.largo)), i: 0, fallas: [], bien: 0, semilla, extra, seg: 0, antes: Object.fromEntries(mats.map((m) => [m, altura(d.mem, m)])) } })); setDonde('subida');
   };
   const ir = async (x: Ir) => { if (x === 'subida') abrirSubida(false); else if (x === 'extra') { if (hayAnuncioDePremio() && !(await mostrarPremio())) return; abrirSubida(true); } else setDonde(x); };
   const terminar = (c: NonNullable<EnCurso>) => {
     const hoy = numDia(new Date()), r = marcarDia(datos.racha, hoy), { gano, ...racha } = r;
-    cambiar({ racha, curso: null, ritmo: nuevoRitmo(datos.ritmo, c.seg, c.ids.length) }); setFin({ curso: { ...c, rescatadas: falladas.current }, gano }); setDonde('fin');
+    cambiar({ racha, curso: null, ritmo: nuevoRitmo(datos.ritmo, c.seg, c.ids.length), largo: nuevoLargo(datos.largo, c.extra) }); setFin({ curso: { ...c, rescatadas: falladas.current }, gano }); setDonde('fin');
     if (racha.hechos === 5 && !hoyHecho && Platform.OS !== 'web') setTimeout(() => { StoreReview.requestReview().catch(() => {}); }, 2500);
   };
   const manana = Object.entries(datos.mem).filter(([id, f]) => f.v <= dia + 1 && existe(id) && datos.mats.includes(id.slice(0, 3) as Materia)).length;
@@ -64,10 +64,10 @@ export default function App() {
   const p = { datos, salir: inicio };
   return <SafeAreaProvider initialMetrics={initialWindowMetrics}><StatusBar style="dark" />
     {!datos.mats.length ? <Bienvenida empezar={(carrera, mats) => { cambiar({ carrera, mats }); abrirSubida(false, mats); }} />
-      : donde === 'subida' && datos.curso ? <Subida curso={datos.curso} guardar={(curso) => cambiar({ curso })} responde={(id, bien) => { if (!bien) falladas.current = [...falladas.current, id]; contesta(id, bien); }} salir={inicio} terminar={terminar} />
-      : donde === 'fin' && fin ? <Resumen curso={fin.curso} datos={datos} gano={fin.gano} racha={datos.racha.racha} manana={manana} aviso={HAY_AVISOS && !datos.avisos && !datos.preguntoAvisos ? () => { void avisos(true); } : null} listo={() => { void cortar(); }} reto={metasDe(datos, dia).reto ? null : () => { void cortar('reto'); }}
+      : donde === 'subida' && datos.curso ? <Subida curso={datos.curso} guardar={(curso) => cambiar({ curso })} responde={(id, bien) => { if (!bien) falladas.current = [...falladas.current, id]; else if (datos.mem[id]?.e) cambiar((d) => ({ curso: d.curso && { ...d.curso, ganadas: [...(d.curso.ganadas ?? []), id] } })); contesta(id, bien); }} salir={inicio} terminar={terminar} />
+      : donde === 'fin' && fin ? <Resumen curso={fin.curso} datos={datos} gano={fin.gano} racha={datos.racha.racha} manana={Math.min(manana, cuantasCaben(datos.ritmo, datos.largo))} aviso={HAY_AVISOS && !datos.avisos && !datos.preguntoAvisos ? () => { void avisos(true); } : null} listo={() => { void cortar(); }} otra={() => { void cortar().then(() => ir('extra')); }} reto={metasDe(datos, dia).reto ? null : () => { void cortar('reto'); }}
           compartir={() => compartir(tr('Voy a {n} m en Satis, practicando para la U. Días seguidos: {r}.', { n: miles(Math.max(...datos.mats.map((m) => altura(datos.mem, m)))), r: datos.racha.racha }))} />
-      : donde === 'rafaga' ? <Rafaga {...p} acabar={() => { void cortar(); }} fin={(n) => cambiar((d) => ({ rafaga: Math.max(d.rafaga, n), rafagas: d.rafagas + 1, metas: { dia, rafaga: true, carpa: d.metas.dia === dia && d.metas.carpa } }))} />
+      : donde === 'rafaga' ? <Rafaga {...p} subir={() => { void ir('extra'); }} acabar={() => { void cortar(); }} fin={(n) => cambiar((d) => ({ rafaga: Math.max(d.rafaga, n), rafagas: d.rafagas + 1, metas: { dia, rafaga: true, carpa: d.metas.dia === dia && d.metas.carpa } }))} />
       : donde === 'reto' ? <Reto {...p} dia={dia} rafaga={metasDe(datos, dia).rafaga ? null : () => setDonde('rafaga')} responde={contesta} guardar={(res) => cambiar({ reto: { dia, res } })} compartir={(r) => compartir(`Satis ${new Date().getDate()}/${new Date().getMonth() + 1} · ${r.filter(Boolean).length}/5\n${r.map((x) => (x ? '🟩' : '🟥')).join('')}\n${tr('¿Le ganás a esto?')}`)} />
       : donde === 'simulacro' ? <Simulacro {...p} acabar={() => { void cortar(); }} fin={(m, n, res) => cambiar((d) => ({ notas: [...d.notas, { m, n, dia }].slice(-60), mem: res.reduce((a, x) => responder(a, x.id, x.bien, dia), d.mem) }))} />
       : donde === 'avance' ? <Avance {...p} /> : donde === 'ajustes' ? <Ajustes {...p} cambiar={cambiar} idioma={idioma} avisos={(v) => { void avisos(v); }} />

@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { promisify } from 'node:util';
 import sharp from 'sharp';
 import { ITEMS } from '../src/data/banco.ts';
+import { GENTE } from './simular.mjs';
 const env = { ...process.env, EXPO_OFFLINE: '1', CI: '1', NODE_NO_WARNINGS: '1' };
 const correr = (c, a, mas = {}) => promisify(execFile)(c, a, { env: { ...env, ...mas }, timeout: 280000, maxBuffer: 1e8 }).then((r) => ({ ok: true, s: r.stdout + r.stderr }), (e) => ({ ok: false, s: `${e.stdout ?? ''}${e.stderr ?? ''}${e.message}` }));
 const leer = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? leer(`${d}/${f.name}`) : [`${d}/${f.name}`]));
@@ -27,6 +28,11 @@ const d = (k) => e2e.flatMap((r, i) => (r.roto ? [`${TAM[i]}: ${r.roto}`] : r[k]
 nota('B5', 3, /^ok \d+ - B5 /m.test(logica.s) && !d('D5').length && !d('ADS').length, d('ADS'));
 for (const [id, p] of [['C1', 6], ['C2', 5], ['C3', 4]]) nota(id, p, !s.f[id].length, s.f[id]);
 for (const [id, p] of [['D1', 4], ['D2', 4], ['D3', 4], ['D4', 2], ['D5', 6]]) nota(id, p, !d(id).length && (id !== 'D3' || (textos.s.trim() === '[]' && cabe.ok)), [...new Set(d(id)), ...(id === 'D3' && !cabe.ok ? [cabe.s] : [])].join(' | '));
+// Atractivo, tiempo dentro de la app y «ajá» (pedido el 23/12). Medido con las 34 personas y con la app real.
+const lento = Math.min(...GENTE.map((g) => g.ppm)), vis = e2e[0].medidas ?? {}, palabras = vis['01-bienvenida']?.[0] ?? 999, seg = (palabras / lento) * 60 + 2;
+nota('M1', 4, seg <= 30, `${seg.toFixed(0)} s para quien lee ${lento} palabras por minuto`);
+for (const [id, p] of [['M2', 3], ['M3', 3], ['T1', 4], ['T2', 3]]) nota(id, p, !s.f[id].length, s.f[id]);
+nota('T3', 3, !d('T3').length, d('T3')); for (const [id, p] of [['H1', 4], ['H2', 4]]) nota(id, p, !s.f[id].length, s.f[id]); nota('H3', 2, !d('H3').length, d('H3'));
 let cfg = {}; try { cfg = JSON.parse(config.s.slice(config.s.indexOf('{'), config.s.lastIndexOf('}') + 1)); } catch { /* inválida */ }
 const deps = Object.keys(JSON.parse(readFileSync('package.json', 'utf8')).dependencies), rastreo = deps.filter((x) => /analytic|firebase|ads|admob|segment|amplitude|mixpanel|facebook|fbsdk|appsflyer|adjust|sentry/i.test(x));
 const permisos = (cfg._internal?.modResults?.android?.manifest?.manifest?.['uses-permission'] ?? []).filter((x) => x.$['tools:node'] !== 'remove').map((x) => x.$['android:name'].split('.').pop());

@@ -8,7 +8,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const tam = process.argv[2] ?? '393x852', idioma = process.argv[3] ?? 'es', [W, H] = tam.split('x').map(Number), dir = `.cache/pantallas/${tam}-${idioma}${process.env.LETRA ? '-grande' : ''}`;
 mkdirSync(dir, { recursive: true });
-const fallos = { D1: [], D2: [], D3: [], D4: [], D5: [], ADS: [] };
+const fallos = { D1: [], D2: [], D3: [], D4: [], D5: [], ADS: [], T3: [], H3: [] };
 const medidas = {}; // palabras y botones de cada pantalla, para que no engorden
 const exige = (k, ok, msg) => { if (!ok) fallos[k].push(msg); };
 const srv = await servir('dist'), nav = await chromium.launch();
@@ -102,7 +102,7 @@ const subir = async (nombre, foto) => {
 
 await paso('bienvenida', async () => {
   await id('carrera-Medicina').waitFor(); await p.waitForTimeout(200); await revisar('01-bienvenida');
-  await toque('otra-carrera'); await id('mat-fis').waitFor(); await revisar('01b-otra'); await toque('otra-carrera'); await toque('carrera-Medicina'); await revisar('02-medicina'); await toque('empezar'); await id('pregunta').waitFor(); await revisar('03-pregunta');
+  await toque('otra-carrera'); await id('mat-fis').waitFor(); await revisar('01b-otra'); await toque('otra-carrera'); await toque('carrera-Medicina'); await id('pregunta').waitFor(); await revisar('03-pregunta');
 });
 await paso('primera', async () => {
   await contestar(); await toque('seguir'); await contestar(); await toque('seguir'); await p.reload(); await id('subida').waitFor(); await revisar('04-a-medias');
@@ -112,14 +112,14 @@ await paso('primera', async () => {
 });
 await paso('extra', async () => { await toque('extra'); await id('pregunta').waitFor(); await subir('extra'); exige('ADS', (await cortes()) === 0, 'anuncio antes de tiempo'); await toque('listo'); await id('extra').waitFor(); exige('D5', (await datos()).racha.racha === 1, 'la racha subió dos veces el mismo día'); });
 await paso('dia2', async () => {
-  await p.clock.setSystemTime(new Date('2027-02-12T08:00:00-06:00')); await p.reload(); await id('subida').waitFor(); await toque('subida'); await id('pregunta').waitFor(); await subir('dia2'); const d = await datos();
-  exige('D5', d.racha.racha === 2 && d.racha.carpas === 0, `racha con carpa: ${JSON.stringify(d.racha)}`); exige('D5', await id('al-reto').count() === 1, 'el resumen no invita al reto'); await toque('listo'); await id('extra').waitFor(); exige('ADS', (await cortes()) === 1, `cortes día 2: ${await cortes()}`);
+  await p.clock.setSystemTime(new Date('2027-02-12T08:00:00-06:00')); await p.reload(); await id('subida').waitFor(); await toque('subida'); await id('pregunta').waitFor(); const previas = Object.entries((await datos()).mem).filter(([, f]) => f.e).map(([k]) => k); await subir('dia2'); const d = await datos(), ganadas = previas.filter((k) => !d.mem[k].e).length; exige('H3', (await id('conquista').count() === 1) === ganadas > 0, `conquistas ${ganadas}, y la pantalla no coincide`); await revisar('07b-ganada');
+  exige('D5', d.racha.racha === 2 && d.racha.carpas === 0, `racha con carpa: ${JSON.stringify(d.racha)}`); exige('D5', await id('al-reto').count() === 1, 'el resumen no invita al reto'); exige('T3', await id('al-reto').count() === 1, 'la subida no lleva al reto'); await toque('listo'); await id('extra').waitFor(); exige('ADS', (await cortes()) === 1, `cortes día 2: ${await cortes()}`);
 });
-await paso('reto', async () => { const antes = Object.values((await datos()).mem).reduce((a, x) => a + x.n, 0); await toque('reto'); for (let i = 0; i < 5; i++) { await contestar(i !== 1); await id('explica').waitFor(); if (!i) await revisar('08-reto'); await toque('seguir'); } await id('puntos').waitFor(); exige('D5', Object.values((await datos()).mem).reduce((a, x) => a + x.n, 0) === antes + 5, 'el reto no guardó lo que falta repasar'); await revisar('09-reto-fin'); exige('D5', (await id('puntos').innerText()) === '4/5', `reto ${await id('puntos').innerText()}`); await toque('listo'); await toque('reto'); await id('puntos').waitFor(); await toque('listo'); });
+await paso('reto', async () => { const antes = Object.values((await datos()).mem).reduce((a, x) => a + x.n, 0); await toque('reto'); for (let i = 0; i < 5; i++) { await contestar(i !== 1); await id('explica').waitFor(); if (!i) await revisar('08-reto'); await toque('seguir'); } await id('puntos').waitFor(); exige('D5', Object.values((await datos()).mem).reduce((a, x) => a + x.n, 0) === antes + 5, 'el reto no guardó lo que falta repasar'); await revisar('09-reto-fin'); exige('T3', await id('a-rafaga').count() === 1, 'el reto no lleva a la ráfaga'); exige('D5', (await id('puntos').innerText()) === '4/5', `reto ${await id('puntos').innerText()}`); await toque('listo'); await toque('reto'); await id('puntos').waitFor(); await toque('listo'); });
 await paso('rafaga', async () => {
   await toque('rafaga'); await revisar('10-rafaga'); await toque('arrancar'); await id('pregunta').waitFor();
   for (let i = 0; i < 6; i++) { await contestar(i !== 3); if (i === 3) { await revisar('11-rafaga-mala'); await p.clock.runFor(1000); } await p.waitForTimeout(20); }
-  await p.clock.runFor(62000); await id('puntos').waitFor(); await revisar('12-rafaga-fin'); exige('D5', (await id('puntos').innerText()) === '5', `ráfaga ${await id('puntos').innerText()}`); await toque('listo'); await id('extra').waitFor(); exige('D5', (await datos()).rafaga === 5, 'récord sin guardar'); await p.waitForTimeout(50); { const d = await datos(); exige('D5', d.metas.carpa && d.racha.carpas === 1, `las tres de hoy no dieron carpa: ${JSON.stringify([d.metas, d.racha])}`); } await revisar('12b-tres-hechas');
+  await p.clock.runFor(62000); await id('puntos').waitFor(); await revisar('12-rafaga-fin'); exige('T3', await id('a-subir').count() === 1, 'la ráfaga no lleva a otra subida'); exige('D5', (await id('puntos').innerText()) === '5', `ráfaga ${await id('puntos').innerText()}`); await toque('listo'); await id('extra').waitFor(); exige('D5', (await datos()).rafaga === 5, 'récord sin guardar'); await p.waitForTimeout(50); { const d = await datos(); exige('D5', d.metas.carpa && d.racha.carpas === 1, `las tres de hoy no dieron carpa: ${JSON.stringify([d.metas, d.racha])}`); } await revisar('12b-tres-hechas');
 });
 await paso('simulacro', async () => {
   await toque('simulacro'); await revisar('13-simulacro'); await toque('sim-len'); await id('pregunta').waitFor();
@@ -134,5 +134,5 @@ await paso('otras', async () => {
 });
 exige('D5', !errores.length, `errores: ${[...new Set(errores)].slice(0, 3)}`); exige('D5', !externas.length, `pedidos afuera: ${externas.slice(0, 3)}`);
 for (const k in fallos) fallos[k] = [...new Set(fallos[k])];
-writeFileSync(`.cache/e2e-${tam}-${idioma}${process.env.LETRA ? '-grande' : ''}.json`, JSON.stringify(fallos, null, 1)); if (process.argv[4]) console.log(JSON.stringify(medidas)); console.log(tam, idioma, JSON.stringify(fallos, null, 1));
+writeFileSync(`.cache/e2e-${tam}-${idioma}${process.env.LETRA ? '-grande' : ''}.json`, JSON.stringify({ ...fallos, medidas }, null, 1)); if (process.argv[4]) console.log(JSON.stringify(medidas)); console.log(tam, idioma, JSON.stringify(fallos, null, 1));
 await nav.close(); srv.cerrar();

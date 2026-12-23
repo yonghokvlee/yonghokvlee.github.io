@@ -61,6 +61,6 @@ export const e = StyleSheet.create({
   botonT: { fontFamily: F.g, fontSize: 21, lineHeight: 27, textAlign: 'center' },
   redondo: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center' },
   ancho: { width: '100%', maxWidth: 520 }, filas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  ficha: { minHeight: 46, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 10, borderWidth: 2, borderColor: C.linea, backgroundColor: C.nube },
+  ficha: { minHeight: 46, maxWidth: '100%', paddingVertical: 8, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 10, borderWidth: 2, borderColor: C.linea, backgroundColor: C.nube },
   caja: { backgroundColor: C.nube, borderRadius: 14, padding: 16 },
 });

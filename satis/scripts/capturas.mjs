@@ -16,7 +16,7 @@ const contestar = async (p, bien = true) => { const q = await p.getByTestId('pre
 const escenas = [
   ['Subí un volcán cada día', async () => { const p = await abrir(datos); return p.screenshot(); }],
   ['Fallar también sirve', async () => { const p = await abrir({ ...datos, mats: ['bio'] }); await t(p, 'mas'); await t(p, 'reto'); await contestar(p, false); return p.screenshot(); }],
-  ['Decí qué querés estudiar', async () => { const p = await abrir(null); await t(p, 'carrera-Enfermería'); return p.screenshot(); }],
+  ['Decí qué querés estudiar', async () => { const p = await abrir(null); await p.getByTestId('carrera-Enfermería').waitFor(); return p.screenshot(); }],
   ['Retá a tus amigos', async () => { const p = await abrir(datos); await t(p, 'mas'); await t(p, 'reto'); for (let i = 0; i < 5; i++) { await contestar(p, i !== 2); await t(p, 'seguir'); } await p.getByTestId('puntos').waitFor(); return p.screenshot(); }],
   ['Probate con un simulacro', async () => { const p = await abrir(datos); await t(p, 'mas'); await t(p, 'simulacro'); await t(p, 'sim-len'); for (let i = 0; i < 20; i++) { await contestar(p, i % 5 > 0); await t(p, 'seguir'); } await p.getByTestId('nota').waitFor(); return p.screenshot(); }],
 ];
