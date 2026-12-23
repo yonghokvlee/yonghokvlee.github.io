@@ -18,14 +18,12 @@ export type Datos = {
   sabe: string[]; probado: boolean;
   // La vuelta a Guate: viajes terminados y las estrellas de cada uno
   vuelta: number; estrellas: number[]; vistasPalabras: string[];
-  // La Parrilla: el viaje a medias, la carga del día y lo acumulado
-  viaje: string; recordViaje: number; carga: string; cargaDia: number; cargaFin: boolean; cargas: number; recordCarga: number; filas: number;
-  // Días redondos: el reto y la carga el mismo día. Cada uno regala un cambio de bultos.
-  redondos: number; redondoDia: number; regalos: number;
-  // Este viaje ya siguió una vez gracias a un anuncio
-  viajePremio: boolean;
-  // La mejor carga de esta semana
-  semana: number; mejorSemana: number;
+  // ¡Suban, suban!: el nivel a medias, el rompecabezas del día y lo acumulado
+  nivel: number; gente: number; partida: string; partidaDia: string; diaHecho: number; diaEstrellas: number; dificilHecho: number; diarios: number;
+  // Días redondos: el reto y el rompecabezas el mismo día. Cada uno regala un lugar más en la parada.
+  redondos: number; redondoDia: number; sillas: number;
+  // Cuántos rompecabezas del día van esta semana, y los tejidos ganados
+  semana: number; diasSemana: number; semanas: string[];
   // La racha que se acaba de romper, por si la quiere recuperar
   rachaPerdida: number;
   // Palabras que escribió el grupo, y preguntas para quien no conoce Guatemala (auto: solo en coreano)
@@ -40,7 +38,7 @@ export const INICIAL: Datos = {
   escapes: 0, atrapados: 0, cabales: 0, mejorFrente: 0, viajes: 0, locas: 0, calcomanias: [],
   idioma: idiomaDelTelefono(), avisos: false, sabe: [], probado: false,
   vuelta: 0, estrellas: Array(VIAJES).fill(0), vistasPalabras: [],
-  viaje: '', recordViaje: 0, carga: '', cargaDia: -1, cargaFin: false, cargas: 0, recordCarga: 0, filas: 0, redondos: 0, redondoDia: -1, regalos: 0, viajePremio: false, rachaPerdida: 0, semana: -1, mejorSemana: 0, propias: [], facil: 'auto',
+nivel: 0, gente: 0, partida: '', partidaDia: '', diaHecho: -1, diaEstrellas: 0, dificilHecho: -1, diarios: 0, redondos: 0, redondoDia: -1, sillas: 0, semana: -1, diasSemana: 0, semanas: [], rachaPerdida: 0, propias: [], facil: 'auto',
 };
 export const esFacil = (d: Pick<Datos, 'facil' | 'idioma'>) => (d.facil === 'auto' ? d.idioma === 'ko' : d.facil === 'si');
 

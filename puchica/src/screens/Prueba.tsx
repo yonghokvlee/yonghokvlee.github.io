@@ -18,7 +18,7 @@ import { Pregunta } from './Trivia';
 
 /** Lo que hay en la app, en dos renglones: qué se hace a solas y qué se hace con gente. */
 const MODOS = [
-  { id: 'solas', rutas: ['trivia', 'parrilla'], t: 'A solas', d: 'Trivia y rompecabezas nuevos cada día.' },
+  { id: 'solas', rutas: ['trivia', 'subir'], t: 'A solas', d: 'Trivia y rompecabezas nuevos cada día.' },
   { id: 'gente', rutas: ['impostor', 'frente'], t: 'Con la mara', d: 'Con un solo teléfono: descubran quién miente o adivinen con mímica.' },
 ] as const;
 
@@ -62,7 +62,7 @@ export function Prueba({ datos, cambiar, ir }: { datos: Datos; cambiar: Cambiar;
   </Pantalla>;
   if (i < FACILES.length) return <Pregunta key={`${i}${datos.idioma}`} n={i} total={FACILES.length} t={turnos[i]} sinReloj titulo="¡Púchica!" parte={i / FACILES.length} dice={tr('Soy Chepe, el brocha de esta camioneta. Va una fácil: me estás viendo.')} salir={() => a('inicio')} seguir={seguir} />;
   return <Pantalla color={C.vino} salir={() => a('inicio')} centrado cielo={<Calco id="llanta" lado={150} ganada />}
-    pie={<><Boton texto={tr('Solo yo')} testID="a-solas" onPress={() => a('parrilla')} /><Boton tono="borde" texto={tr('Con más gente')} testID="con-gente" onPress={() => a('impostor')} /></>}>
+    pie={<><Boton texto={tr('Solo yo')} testID="a-solas" onPress={() => a('subir')} /><Boton tono="borde" texto={tr('Con más gente')} testID="con-gente" onPress={() => a('impostor')} /></>}>
     <View testID="bienvenida" style={{ alignItems: 'center' }}>
       <T style={{ color: C.blanco, fontSize: 20, marginTop: 14 }}>{tr('Tu primera calcomanía')}</T>
       <T style={{ color: C.sol, fontFamily: F.fuerte, fontSize: 32, lineHeight: 44, textAlign: 'center' }}>{tr('Primer viaje')}</T>

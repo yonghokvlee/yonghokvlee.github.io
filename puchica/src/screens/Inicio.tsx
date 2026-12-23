@@ -6,20 +6,20 @@ import { Camioneta } from '../Camioneta';
 import type { Datos } from '../guardado';
 import { DEPTOS, POR_DEPTO, VIAJES } from '../data/deptos';
 import { tr } from '../idioma';
-import { retoHecho } from '../logic/hoy';
-import { leerViaje } from '../logic/parrilla';
-import { numeroDe, POR_DIA } from '../logic/reto';
+import { diarioHecho, retoHecho } from '../logic/hoy';
+import { numeroDe, POR_DIA, semanaDe } from '../logic/reto';
+import { FIESTAS, figuraDe } from '../logic/semana';
 import { Paisaje } from '../Paisaje';
 import { sonar } from '../sonido';
 import { C, F, RUTAS, type Ruta } from '../tema';
 import { T } from '../ui';
 
-export type Destino = Ruta | 'ayuda' | 'reto' | 'calcomanias' | 'idioma' | 'carga';
+export type Destino = Ruta | 'ayuda' | 'reto' | 'calcomanias' | 'idioma' | 'diario';
 
 /** Una sola cosa grande para hoy; abajo, los cuatro juegos. Lo demás vive en “Más”. */
 export function Inicio({ ir, datos }: { ir: (r: Destino) => void; datos: Datos }) {
   const hoy = numeroDe(new Date());
-  const reto = retoHecho(datos, hoy), carga = datos.cargaDia === hoy && datos.cargaFin ? leerViaje(datos.carga) : null;
+  const reto = retoHecho(datos, hoy), diario = diarioHecho(datos, hoy), figura = figuraDe(semanaDe(hoy));
   // La racha solo se enseña mientras sigue viva.
   const racha = hoy - datos.rachaUltimo <= 2 ? datos.racha : 0;
   const { width, height } = useWindowDimensions();
@@ -34,7 +34,7 @@ export function Inicio({ ir, datos }: { ir: (r: Destino) => void; datos: Datos }
   };
   const tareas = [
     { id: 'reto' as const, listo: reto, t: tr('Reto de hoy'), d: reto ? tr('{a} de {b}', { a: [...datos.retoRes].filter((c) => c === '1').length, b: POR_DIA }) : tr('5 preguntas') },
-    { id: 'carga' as const, listo: !!carga, t: tr('Rompecabezas de hoy'), d: carga ? tr('{n} puntos', { n: carga.pts }) : tr('3 minutos') },
+    { id: 'diario' as const, listo: diario, t: tr('Rompecabezas de hoy'), d: diario ? '★'.repeat(datos.diaEstrellas) : tr('2 minutos') },
   ];
   const toca = tareas.find((y) => !y.listo)?.id;
 
@@ -48,7 +48,7 @@ export function Inicio({ ir, datos }: { ir: (r: Destino) => void; datos: Datos }
           </Pressable>
         </View>
         <T accessibilityRole="header" style={{ fontFamily: F.grande, fontSize: bajo ? 42 : Math.min(58, width * 0.142), lineHeight: bajo ? 54 : Math.min(74, width * 0.18), color: C.vino, marginTop: bajo ? -48 : -6, marginBottom: bajo ? 0 : -12 }}>¡Púchica!</T>
-        <Paisaje ancho={width} alto={paisaje} contento={!toca} dice={!toca ? tr('¡Día redondo! Mañana hay más.') : reto || carga ? tr('Te falta una.') : tr('Subite, que ya nos vamos')} seVa={sale ? () => ir(sale) : undefined} />
+        <Paisaje ancho={width} alto={paisaje} contento={!toca} dice={!toca ? tr('¡Día redondo! Mañana hay más.') : reto || diario ? tr('Te falta una.') : FIESTAS.includes(figura) ? `¡${tr(figura.nombre)}!` : tr('Subite, que ya nos vamos')} seVa={sale ? () => ir(sale) : undefined} />
       </View>
       <View style={{ flex: 1, width: caja, alignSelf: 'center', justifyContent: 'space-evenly', paddingBottom: m.bottom + 10, paddingTop: 8 }}>
         <View testID="hoy">
@@ -68,7 +68,7 @@ export function Inicio({ ir, datos }: { ir: (r: Destino) => void; datos: Datos }
             return <Pressable key={r} accessibilityRole="button" accessibilityLabel={`${tr(d.nombre)}. ${tr(d.lema)}`} testID={`ruta-${r}`} onPress={() => subir(r)} style={({ pressed }) => ({ width: (caja - 12) / 2, alignItems: 'center', transform: [{ scale: pressed ? 0.97 : 1 }] })}>
               <Camioneta color={d.color} ancho={bajo ? 86 : 112} />
               <T style={{ fontFamily: F.fuerte, fontSize: 18, lineHeight: 24, textAlign: 'center', color: C.blanco, marginTop: 4 }}>{tr(d.nombre)}</T>
-              <T style={{ fontSize: 16, lineHeight: 21, textAlign: 'center', color: C.crema }}>{r === 'trivia' && datos.vuelta > 0 ? DEPTOS[Math.floor((datos.vuelta % VIAJES) / POR_DEPTO)].n : tr(d.lema)}</T>
+              <T style={{ fontSize: 16, lineHeight: 21, textAlign: 'center', color: C.crema }}>{r === 'trivia' && datos.vuelta > 0 ? DEPTOS[Math.floor((datos.vuelta % VIAJES) / POR_DEPTO)].n : r === 'subir' && datos.nivel > 0 ? tr('Nivel {n}', { n: datos.nivel + 1 }) : tr(d.lema)}</T>
             </Pressable>;
           })}
         </View>

@@ -8,7 +8,7 @@ import { calcular, simular } from './sesion.mjs';
 
 const VIDAS = Number(process.argv[2] ?? 40), MIN = Number(process.argv[3] ?? 0), t0 = Date.now(), pc = (x) => `${(100 * x).toFixed(0)}%`;
 const y = PERSONAS.map((p, i) => ({ p, ...simular(p, VIDAS, 1000 + i) }));
-console.log('persona | primera fila | primera sesión | un día normal | segundos entre premios | días con algo nuevo');
+console.log('persona | primera camioneta | primera sesión | un día normal | segundos entre premios | días con algo nuevo');
 for (const x of y) console.log(`${x.p.n}, ${x.p.edad} | ${x.fila.toFixed(0)} s | ${x.primera.toFixed(1)} min | ${x.dia.toFixed(1)} min | ${x.hueco.toFixed(0)} | ${pc(x.nuevos)}`);
 const t = calcular(y); console.log(`\n${JSON.stringify(t)}`);
 for (let v = 1; (Date.now() - t0) / 60e3 < MIN; v++) {

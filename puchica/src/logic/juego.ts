@@ -1,1 +1,1 @@
-export type Juego = 'parrilla' | 'impostor' | 'frente' | 'trivia' | 'reto' | 'prueba' | 'viaje';
+export type Juego = 'subir' | 'impostor' | 'frente' | 'trivia' | 'reto' | 'prueba' | 'viaje';

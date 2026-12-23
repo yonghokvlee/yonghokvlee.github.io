@@ -1,5 +1,5 @@
 // Treinta y seis personas inventadas. OJO: nadie de esta lista existe; edad, minutos libres, maña y gusto son SUPUESTOS.
-// libre: minutos al día. reunion: chance diaria de estar en grupo. ruido: qué tan mal acomoda (4 experto, 24 torpe). seg: segundos por bulto.
+// libre: minutos al día. reunion: chance diaria de estar en grupo. ruido: qué tan seguido juega sin pensar (4 experto, 24 torpe). seg: segundos por jugada.
 // solo: gusto por jugar solo. sabe: cuánto le sirve la trivia chapina. avisa: chance de aceptar avisos.
 export const PERSONAS = [
   ['Andrea', 22, 'zona 18, capital; camina y va en bus', 25, 0.12, 12, 2.5, 1.2, 1, 0.3], ['Kevin', 17, 'Mixco; colegio, juega Free Fire', 40, 0.2, 9, 2, 0.8, 0.7, 0.2],

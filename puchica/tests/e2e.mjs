@@ -7,7 +7,8 @@ import { servir } from '../scripts/servidor.mjs';
 import { CATEGORIAS } from '../src/data/palabras.ts';
 import { PREGUNTAS } from '../src/data/trivia.ts';
 import { EN } from '../src/data/en.ts';
-import { BULTOS, cabe, LADO } from '../src/logic/parrilla.ts';
+import { conSemilla } from '../src/logic/reto.ts';
+import { atorado, conPaso, empezar, nivelDe, repetir, solucion, tocar } from '../src/logic/subir.ts';
 import { GLOSAS_EN } from '../src/data/palabrasEn.ts';
 import { KO } from '../src/data/ko.ts';
 import { GLOSAS_KO } from '../src/data/palabrasKo.ts';
@@ -132,7 +133,7 @@ await paso('F1', async () => {
   for (const x of ['reglas', 'arrancar', 'jugador-0']) exige('F1', await aLaVista(x), `impostor: ${x} no se ve sin bajar`);
   exige('C3', (await p.evaluate(() => JSON.parse(localStorage.getItem('puchica:v1')))).calcomanias.includes('llanta'), 'la prueba no dio calcomanía');
   await limpio();
-  for (const [j, ve] of [['frente', ['reglas', 'arrancar']], ['trivia', ['viaje', 'rapido']], ['parrilla', ['tablero', 'consejo']]]) { await toque(`ruta-${j}`); for (const x of ve) { await id(x).waitFor(); exige('F1', await aLaVista(x), `${j}: ${x} no se ve sin bajar`); } await toque('atras'); }
+  for (const [j, ve] of [['frente', ['reglas', 'arrancar']], ['trivia', ['viaje', 'rapido']], ['subir', ['tablero', 'consejo']]]) { await toque(`ruta-${j}`); for (const x of ve) { await id(x).waitFor(); exige('F1', await aLaVista(x), `${j}: ${x} no se ve sin bajar`); } await toque('atras'); }
 });
 await id('ruta-impostor').waitFor();
 await p.waitForTimeout(300);
@@ -353,97 +354,65 @@ await paso('C3', async () => {
   for (let i = 0; i < 10; i++) { await toque('op-0'); await toque('siguiente'); }
   await salirDe('otra'); await id('pregunta').waitFor(); await inicio();
 });
-// --- La Parrilla: arrastrar, tocar, salir y seguir, perder, récord, carga del día
-const guardado = () => p.evaluate(() => JSON.parse(localStorage.getItem('puchica:v1')));
+// --- ¡Suban, suban!: tocar, trabarse, regresar, salir y seguir, el del día, el difícil y la semana
 const dejar = (x) => p.evaluate((x) => localStorage.setItem('puchica:v1', JSON.stringify({ ...JSON.parse(localStorage.getItem('puchica:v1')), ...x })), x);
-const poner = async (cual, arrastrando) => {
-  const v = JSON.parse((await guardado())[cual]), i = v.mano.findIndex((q) => q >= 0 && [...Array(LADO * LADO).keys()].some((k) => cabe(v.g, q, k % LADO, Math.floor(k / LADO))));
-  if (i < 0) { await toque('cambiar'); return { antes: v, k: 0 }; } // atorado: Chepe cambia los bultos
-  const k = [...Array(LADO * LADO).keys()].find((k) => cabe(v.g, v.mano[i], k % LADO, Math.floor(k / LADO))), c = BULTOS[v.mano[i]].c;
-  const w = Math.max(...c.map(([x]) => x)) + 1, h = Math.max(...c.map(([, y]) => y)) + 1, t = await id('tablero').boundingBox(), l = t.width / LADO;
-  const x = t.x + (k % LADO + w / 2) * l, y = t.y + (Math.floor(k / LADO) + h / 2) * l;
-  if (arrastrando) {
-    const b = await id(`bulto-${i}`).boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down();
-    await p.mouse.move(x, y + (h * l) / 2 + 64, { steps: 6 }); await revisar('26b-arrastre'); await p.mouse.up();
-  } else { await toque(`bulto-${i}`); await p.mouse.click(x, y); }
-  await p.clock.runFor(1000);
-  return { antes: v, k };
-};
-const jugarCarga = async () => {
-  await toque('carga'); let n = 0;
-  while (n++ < 70 && !(await id('total').count())) await poner('carga');
-  await id('total').waitFor(); return n;
-};
+const guardado = () => p.evaluate(() => JSON.parse(localStorage.getItem('puchica:v1')));
+const hoyN = () => p.evaluate(() => { const f = new Date(); return Math.round((Date.UTC(f.getFullYear(), f.getMonth(), f.getDate()) - Date.UTC(2026, 11, 22)) / 864e5); });
+const gente = async (i) => { await id(`gente-${i}`).click(); };
+/** Una forma de llenar la parada sin que nadie más pueda subir. */
+const trabar = (n) => { const r = conSemilla(5); for (let z = 0; z < 5000; z++) { let e = empezar(n); const t = []; while (!atorado(n, e)) { const l = conPaso(n, e), i = l[Math.floor(r() * l.length)], x = i === undefined ? null : tocar(n, e, i); if (!x) break; t.push(i); e = x.e; } if (atorado(n, e)) return t; } throw new Error('este nivel no se traba'); };
+const pasar = async (clave, desde = []) => { const n = nivelDe(clave), e = repetir(n, { k: clave, t: desde, u: 0, s: 0 }); for (const i of solucion(n, e)) await gente(i); for (let k = 0; k < 24; k++) await p.clock.runFor(400); };
 await paso('C3', async () => {
-  // El primer viaje de la vida trae un hueco cuadrado: un bulto y ya se vaciaron dos filas.
-  await limpio(); await toque('ruta-parrilla'); await id('tablero').waitFor(); await revisar('26-primer-viaje');
-  const v0 = JSON.parse((await guardado()).viaje), h0 = [...Array(LADO * LADO).keys()].find((k) => cabe(v0.g, v0.mano[1], k % LADO, Math.floor(k / LADO)) && v0.g.filter((c, q) => c && Math.floor(q / LADO) === Math.floor(k / LADO)).length === LADO - 2), t0 = await id('tablero').boundingBox();
-  // Con el bulto en el dedo encima del hueco, lo que se va a vaciar ya se ve.
-  const m1 = await id('bulto-1').boundingBox(), L = t0.width / LADO, dx = t0.x + ((h0 % LADO) + 1) * L, dy = t0.y + (Math.floor(h0 / LADO) + 2) * L + 64;
-  await p.mouse.move(m1.x + m1.width / 2, m1.y + m1.height / 2); await p.mouse.down(); await p.mouse.move(dx, dy - 20, { steps: 4 }); await p.mouse.move(dx, dy, { steps: 3 }); await p.waitForTimeout(60);
-  exige('J2', (await id('por-vaciar').count()) === LADO * 2, `se anuncian ${await id('por-vaciar').count()} cuadros`); await revisar('26-antes-de-soltar');
-  await p.mouse.move(5, 5, { steps: 3 }); await p.mouse.up();
-  await toque('bulto-1'); await p.mouse.click(t0.x + ((h0 % LADO) + 1) * t0.width / LADO, t0.y + (Math.floor(h0 / LADO) + 1) * t0.width / LADO); await id('gana').waitFor(); await revisar('26-primera-fila');
-  exige('I1', JSON.parse((await guardado()).viaje).filas === 2, 'el primer bulto no vació dos filas'); await p.clock.runFor(1000);
-  await dejar({ viaje: '', filas: 2 }); await inicio(); await toque('ruta-parrilla'); await id('tablero').waitFor(); await revisar('26a-tablero');
-  for (const x of ['tablero', 'bulto-0', 'bulto-2', 'consejo']) exige('F3', await aLaVista(x), `parrilla: ${x} no se ve`);
-  const a = await poner('viaje', true); let d = JSON.parse((await guardado()).viaje);
-  exige('C3', d.pts > 0 && d.g[a.k + BULTOS[a.antes.mano[0]].c[0][0]] > 0, 'arrastrar no puso el bulto donde iba');
-  await poner('viaje'); const e = JSON.parse((await guardado()).viaje); exige('C3', e.pts > d.pts, 'tocar y tocar no puso el bulto');
-  await inicio(); await toque('ruta-parrilla'); exige('C3', (await id('puntos').innerText()) === String(e.pts), 'no siguió el viaje a medias');
-  // Un tablero a una jugada de perder: se llena una fila, se ve el premio y se llega al resultado.
-  const casi = Array.from({ length: LADO * LADO }, (_, k) => (k < LADO - 1 ? 1 : k >= LADO && (Math.floor(k / LADO) + k) % 2 ? 2 : 0));
-  await dejar({ viaje: JSON.stringify({ g: casi, mano: [0, 12, 12], pts: 290, filas: 3, combo: 0, tandas: 5, cambios: 0 }), recordViaje: 295 });
-  await inicio(); await toque('ruta-parrilla');
-  const t = await id('tablero').boundingBox(); await toque('bulto-0'); await p.mouse.click(t.x + t.width * 0.94, t.y + t.width * 0.06);
-  await id('gana').waitFor(); await revisar('26c-gana'); await p.clock.runFor(1000);
-  await id('total').waitFor(); await p.clock.runFor(500); await revisar('26d-fin');
-  exige('C3', (await id('total').innerText()) === '301', `puntos del viaje: ${await id('total').innerText()}`); exige('C3', (await id('record').count()) === 1, 'no celebró el récord');
-  await salirDe('otra'); await id('tablero').waitFor(); exige('C3', (await id('puntos').innerText()) === '0', 'el otro viaje no empezó de cero');
-  // Atorado con un cambio disponible: Chepe ayuda y el viaje sigue.
-  await dejar({ viaje: JSON.stringify({ g: casi, mano: [12, -1, 12], pts: 290, filas: 3, combo: 0, tandas: 5, cambios: 1 }) });
-  await inicio(); await toque('ruta-parrilla'); await id('atorado').waitFor(); await revisar('26g-atorado'); await toque('cambiar'); await id('bulto-0').waitFor();
-  exige('C3', (await id('atorado').count()) === 0 && JSON.parse((await guardado()).viaje).cambios === 0, 'el cambio no destrabó el viaje');
-  // La carga del día se hace una vez y mañana cambia.
-  await inicio(); await jugarCarga(); await p.clock.runFor(500); await revisar('26e-carga'); const total = await id('total').innerText(), s1 = (await guardado()).carga;
-  await inicio(); await revisar('26f-hecha'); await toque('carga'); exige('C3', (await id('total').innerText()) === total && (await id('tablero').count()) === 0, 'dejó repetir la carga del día');
-  await p.clock.fastForward(24 * 3600e3); await inicio(); await toque('carga'); await id('tablero').waitFor(); exige('C3', (await id('puntos').innerText()) === '0' && (await guardado()).carga !== s1, 'mañana no hay carga nueva');
+  await limpio(); await toque('ruta-subir'); await id('tablero').waitFor(); await revisar('26-primer-nivel');
+  const s0 = solucion(nivelDe('n0')); await gente(s0[0]); exige('C3', JSON.parse((await guardado()).partida).t.length === 1, 'no guardó el toque');
+  for (const x of ['camioneta', 'siguientes', 'consejo', 'reiniciar']) exige('F3', await aLaVista(x), `nivel: ${x} no se ve`);
+  // Se sale y se sigue donde quedó.
+  await inicio(); await toque('ruta-subir'); await id('deshacer').waitFor(); for (const i of s0.slice(1)) await gente(i); await p.clock.runFor(9000);
+  await id('logrado').waitFor(); await revisar('26a-logrado'); exige('I1', (await guardado()).nivel === 1 && (await guardado()).gente === 6, 'no pasó de nivel');
+  await salirDe('otra'); await id('gente-0').waitFor(); await revisar('26b-nivel-2');
+  // Trabarse, regresar y volver a empezar.
+  await dejar({ nivel: 7, partida: '' }); await inicio(); await toque('ruta-subir'); await id('canasto').first().waitFor(); await revisar('26c-canastos');
+  const n7 = nivelDe('n7'); for (const i of trabar(n7)) await gente(i); await p.clock.runFor(4000); await id('lleno').waitFor(); await revisar('26d-lleno');
+  await toque('deshacer'); await id('lleno').waitFor({ state: 'detached' }); await toque('reiniciar'); exige('C3', JSON.parse((await guardado()).partida).t.length === 0, 'no empezó de nuevo');
+  exige('C3', (await p.locator('[data-testid^=gente-]').count()) === n7.g.filter((c) => c >= 0).length, 'falta gente al reiniciar');
+  // El lugar que guarda Chepe sirve para una vez.
+  await dejar({ sillas: 1 }); await inicio(); await toque('ruta-subir'); for (const i of trabar(n7)) await gente(i); await p.clock.runFor(4000); await revisar('26e-silla'); await toque('silla'); await id('lleno').waitFor({ state: 'detached' });
+  exige('C3', (await guardado()).sillas === 0 && JSON.parse((await guardado()).partida).s === 1, 'no se gastó el lugar guardado');
+  await dejar({ nivel: 9, partida: '' }); await inicio(); await toque('ruta-subir'); await id('tablero').waitFor(); await p.waitForTimeout(200); await revisar('26f-sombrillas'); await dejar({ nivel: 29, partida: '' }); await inicio(); await toque('ruta-subir'); await id('tablero').waitFor(); await p.waitForTimeout(200); await revisar('26g-dificil');
+  // El del día: una sola vez, su versión difícil, el tejido de la semana, y mañana otro.
+  const h = await hoyN(), w = Math.floor((h + 1) / 7); await dejar({ semana: w, diasSemana: 3 }); await inicio(); await toque('diario'); await id('tablero').waitFor(); await p.waitForTimeout(200); await revisar('27a-dia'); await pasar(`d${h}`); await id('total').waitFor(); await p.clock.runFor(500); await revisar('27b-dia-fin');
+  exige('C3', (await guardado()).diaEstrellas === 3 && (await guardado()).semanas.length === 1, 'no contó el día o la semana');
+  const f = await salirDe('dificil', '27c-fiesta'); exige('G4', f.includes('Semana de Navidad') || f.some((x) => /^(Semana|Feria|Quema)/.test(x)), `no celebró el tejido: ${f}`); await id('tablero').waitFor(); await p.waitForTimeout(200); await revisar('27d-dificil'); await pasar(`x${h}`); await id('total').waitFor(); await p.clock.runFor(400);
+  exige('C3', (await guardado()).dificilHecho === h && (await id('dificil').count()) === 0, 'el difícil no se guardó');
+  await inicio(); await revisar('27e-hecho'); await toque('diario'); exige('C3', (await id('total').count()) === 1 && (await id('tablero').count()) === 0, 'dejó repetir el del día');
+  await p.clock.fastForward(24 * 3600e3); await inicio(); await toque('diario'); await id('tablero').waitFor(); exige('C3', (await id('total').count()) === 0, 'mañana no hay uno nuevo');
 });
-// --- Un día a medias también cuenta, y la pantalla de inicio dice qué toca hoy
+// --- Pasar un nivel ya cuenta el día, y la pantalla de inicio dice qué toca hoy
 await paso('G3', async () => {
-  await p.evaluate(() => localStorage.setItem('puchica:v1', JSON.stringify({ probado: true, idioma: 'es', viaje: '' }))); await inicio(); await toque('ruta-parrilla'); await id('tablero').waitFor(); await p.waitForTimeout(300);
-  for (let i = 0; i < 40 && JSON.parse((await guardado()).viaje).pts < 70; i++) await poner('viaje');
-  const v = (await guardado()).viaje; const f = await salirDe('atras');
-  exige('G3', f.includes('Racha de 1 día'), `salir a medias no contó el día: ${f}`); await id('ruta-impostor').waitFor();
-  exige('G3', (await id('racha-inicio').innerText()).includes('1') && (await guardado()).viaje === v, 'no guardó la racha o el viaje'); exige('G3', (await guardado()).partidas === 0, 'contó como partida terminada');
+  await p.evaluate(() => localStorage.setItem('puchica:v1', JSON.stringify({ probado: true, idioma: 'es' }))); await inicio(); await toque('ruta-subir'); await id('tablero').waitFor(); await pasar('n0');
+  const f = await salirDe('atras'); exige('G3', f.includes('Racha de 1 día'), `un nivel no contó el día: ${f}`); await id('ruta-impostor').waitFor(); exige('G3', (await id('racha-inicio').innerText()).includes('1') && (await guardado()).nivel === 1, 'no guardó la racha o el nivel');
 });
 await paso('G4', async () => {
-  await limpio(); for (const x of ['reto', 'carga', 'ruta-trivia', 'ruta-parrilla', 'ruta-impostor', 'ruta-frente']) exige('G4', await aLaVista(x), `${x} no se ve al abrir`);
+  await limpio(); for (const x of ['reto', 'diario', 'ruta-trivia', 'ruta-subir', 'ruta-impostor', 'ruta-frente']) exige('G4', await aLaVista(x), `${x} no se ve al abrir`);
   // Simple: siete cosas que tocar en total, y una sola grande.
   const b = await p.getByRole('button').evaluateAll((l) => l.map((x) => x.dataset.testid)); exige('G4', b.length <= 7, `demasiadas cosas en el inicio: ${b}`);
-  await toque('carga'); await id('tablero').waitFor(); await inicio(); await toque('carga'); for (let n = 0; n < 70 && !(await id('total').count()); n++) await poner('carga');
-  await id('total').waitFor(); await salirDe('atras'); await id('carga').waitFor(); await revisar('27-hoy'); exige('G4', /puntos/.test(await id('carga').innerText()) && /Te falta una/.test(await id('hoy-dice').innerText()), 'inicio no dice que la carga ya está');
-  // Con la carga hecha, el resultado lleva al reto; al terminar los dos hay premio, una sola vez, y sirve en el viaje que sigue.
-  await toque('carga'); await salirDe('a-reto'); for (let i = 0; i < 5; i++) { await toque('op-0'); await toque('siguiente'); }
+  const h = await hoyN(); await toque('diario'); await id('tablero').waitFor(); await pasar(`d${h}`); await id('total').waitFor(); await salirDe('atras'); await id('diario').waitFor(); await revisar('27-hoy'); exige('G4', /★/.test(await id('diario').innerText()) && /Te falta una/.test(await id('hoy-dice').innerText()), 'inicio no dice que el del día ya está');
+  // Con el del día hecho, el resultado lleva al reto; al terminar los dos hay premio, una sola vez.
+  await toque('diario'); await salirDe('a-reto'); for (let i = 0; i < 5; i++) { await toque('op-0'); await toque('siguiente'); }
   const r = await salirDe('atras', '28-redondo'); exige('G4', r[0] === '¡Día redondo!', `sin premio por el día completo: ${r}`); await revisar('28-inicio-redondo');
-  exige('G4', /redondo/.test(await id('hoy-dice').innerText()) && (await guardado()).regalos === 1, 'inicio no celebra el día completo');
-  await dejar({ viaje: '' }); await inicio(); await toque('reto'); exige('G4', !(await salirDe('a-parrilla')).includes('¡Día redondo!'), 'premia dos veces el mismo día'); await id('regalos').waitFor(); await revisar('28-regalos'); await id('tablero').waitFor(); const g2 = await guardado(); exige('G4', JSON.parse(g2.viaje).cambios === 2 && g2.regalos === 0, 'el regalo no llegó al viaje');
+  exige('G4', /redondo/.test(await id('hoy-dice').innerText()) && (await guardado()).sillas === 1, 'inicio no celebra el día completo');
+  await toque('reto'); exige('G4', !(await salirDe('a-subir')).includes('¡Día redondo!'), 'premia dos veces el mismo día'); await id('tablero').waitFor();
 });
 // --- Anuncios: solo después de un resultado, nunca al jugar, y el premiado solo si se pide
 await paso('H1', async () => {
-  const vistos = () => p.evaluate(() => globalThis.__anuncios.vistos.join()), casi = Array.from({ length: LADO * LADO }, (_, k) => (k < LADO - 1 ? 1 : k >= LADO && (Math.floor(k / LADO) + k) % 2 ? 2 : 0));
-  const conAnuncios = async (premio) => { await p.evaluate((premio) => { globalThis.__anuncios = { vistos: [], premio }; }, premio); await p.clock.runFor(61e3); };
-  const perder = { viaje: JSON.stringify({ g: casi, mano: [0, 12, 12], pts: 290, filas: 3, combo: 0, tandas: 5, cambios: 0 }), viajePremio: false };
-  const apurar = async () => { await toque('bulto-0'); const t = await id('tablero').boundingBox(); await p.mouse.click(t.x + t.width * (7.5 / 8), t.y + t.height / 16); await p.clock.runFor(1500); };
-  await limpio(); await dejar({ ...perder, partidas: 9, recordViaje: 999 }); await inicio(); await conAnuncios(true);
-  await toque('ruta-parrilla'); await apurar(); await id('empuje').waitFor(); await revisar('30-empuje'); exige('H1', (await vistos()) === '', 'salió un anuncio sin pedirlo a media partida');
-  await toque('mirar'); await id('empuje').waitFor({ state: 'detached' }); let g = await guardado(), v = JSON.parse(g.viaje);
-  exige('H2', (await vistos()) === 'premiado' && g.viajePremio && v.mano.some((q) => q >= 0 && [...Array(LADO * LADO).keys()].some((k) => cabe(v.g, q, k % LADO, Math.floor(k / LADO)))), 'el premio no destrabó el viaje');
-  // Una sola vez por viaje; sin premio no se regala nada; y después del resultado va el de pantalla completa.
-  await dejar({ ...perder, viajePremio: true }); await inicio(); await conAnuncios(true); await toque('ruta-parrilla'); await apurar(); await id('total').waitFor(); exige('H2', true, '');
-  exige('H1', (await vistos()) === '', 'el anuncio tapó el resultado'); await p.clock.runFor(200e3); await salirDe('otra'); await id('tablero').waitFor(); exige('H1', (await vistos()) === 'pantalla', `después del resultado: ${await vistos()}`);
-  await dejar(perder); await inicio(); await conAnuncios(false); await toque('ruta-parrilla'); await apurar(); await toque('mirar'); await p.clock.runFor(300); exige('H2', (await id('empuje').count()) === 1 && !(await guardado()).viajePremio, 'dio el premio sin ver el anuncio');
-  await toque('terminar'); await id('total').waitFor();
+  const vistos = () => p.evaluate(() => globalThis.__anuncios.vistos.join()), conAnuncios = async (premio) => { await p.evaluate((premio) => { globalThis.__anuncios = { vistos: [], premio }; }, premio); await p.clock.runFor(61e3); };
+  const n7 = nivelDe('n7'), llenar = async () => { await toque('ruta-subir'); await id('tablero').waitFor(); for (const i of trabar(n7)) await gente(i); await p.clock.runFor(4000); await id('lleno').waitFor(); };
+  await limpio(); await dejar({ nivel: 7, partidas: 9 }); await inicio(); await conAnuncios(true); await llenar(); await revisar('30-anuncio'); exige('H1', (await vistos()) === '', 'salió un anuncio sin pedirlo a medio nivel');
+  await toque('mirar'); await id('lleno').waitFor({ state: 'detached' }); exige('H2', (await vistos()) === 'premiado' && JSON.parse((await guardado()).partida).s === 1, 'el premio no destrabó el nivel');
+  // Sin ver el anuncio no se regala nada; y después del resultado va el de pantalla completa.
+  await dejar({ partida: '' }); await inicio(); await conAnuncios(false); await llenar(); await toque('mirar'); await p.clock.runFor(300); exige('H2', (await id('lleno').count()) === 1 && JSON.parse((await guardado()).partida).s === 0, 'dio el premio sin ver el anuncio');
+  await dejar({ partida: '' }); await inicio(); await conAnuncios(true); await toque('ruta-subir'); await id('tablero').waitFor(); await pasar('n7'); await id('logrado').waitFor(); exige('H1', (await vistos()) === '', 'el anuncio tapó el resultado');
+  await p.clock.runFor(200e3); await salirDe('otra'); await id('reiniciar').waitFor({ state: 'detached' }); exige('H1', (await vistos()) === 'pantalla', `después del resultado: ${await vistos()}`);
   // Los primeros resultados de una persona nueva van limpios.
   await limpio(); await conAnuncios(true); await toque('reto'); for (let i = 0; i < 5; i++) { await toque('op-0'); await toque('siguiente'); } await p.clock.runFor(200e3); await salirDe('atras'); await id('reto').waitFor(); exige('H1', (await vistos()) === '', 'anuncio en la primera partida');
   // La racha rota se ofrece de vuelta; al día siguiente ya no.
@@ -505,7 +474,7 @@ for (const [cod, TEXTOS, GLOSAS] of [['en', EN, GLOSAS_EN], ['ko', KO, GLOSAS_KO
   await toque('atras'); await id('avisar').waitFor(); await p.clock.runFor(500); await ver('fiesta'); await toque('avisar'); await p.waitForTimeout(100); await ver('fiesta-aviso'); await toque('seguir-fiesta'); await id('hoy').waitFor(); exige('C4', (await p.locator('body').innerText()).includes(cumplido), 'no guardó el idioma');
   await p.evaluate((c) => localStorage.setItem('puchica:v1', JSON.stringify({ idioma: c })), cod); await p.reload(); await id('portada').waitFor(); await ver('portada'); await toque('subirse'); await id('presentacion').waitFor(); await ver('presentacion'); await toque('empezar'); await id('pregunta').waitFor(); await ver('prueba');
   await toque('op-0'); await toque('siguiente'); await ver('bienvenida'); await toque('a-solas'); await id('tablero').waitFor(); await ver('primer-viaje'); await toque('atras');
-  await toque('ruta-parrilla'); await ver('parrilla-tablero'); await toque('bulto-0'); await ver('parrilla-tocado'); await inicio(); await jugarCarga(); await ver('parrilla-fin'); await inicio(); await toque('reto'); await id('pregunta').waitFor();
+  await dejar({ nivel: 7, partida: '' }); await inicio(); await toque('ruta-subir'); await id('tablero').waitFor(); await ver('nivel'); for (const i of trabar(nivelDe('n7'))) await gente(i); await p.clock.runFor(4000); await ver('lleno'); await inicio(); await toque('diario'); await id('tablero').waitFor(); await ver('dia'); await pasar(`d${await hoyN()}`); await id('total').waitFor(); await ver('dia-fin'); await inicio(); await toque('reto'); await id('pregunta').waitFor();
   for (let i = 0; i < 5; i++) { await toque('op-1'); await toque('siguiente'); }
   await inicio(); exige('C4', (await p.locator('body').innerText()).includes(TEXTOS['¡Día redondo! Mañana hay más.']), 'el idioma se perdió al reabrir');
 });

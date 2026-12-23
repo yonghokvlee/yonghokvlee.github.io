@@ -10,7 +10,6 @@ import type { Destino } from './Inicio';
 /** Las licencias se muestran como vienen, en inglés. El detalle está en LICENCIAS.md. */
 const LICENCIAS = `GeoPattern: © 2014 Jason Long, Brandon Mills. MIT License.
 react-native-confetti-cannon: © 2019 Vincent Catillon. MIT License.
-block-puzzle-engine: © 2026 Göktuğ. MIT License.
 Interface Sounds: Kenney (www.kenney.nl). CC0 1.0.
 Bowlby One, Barlow, Noto Sans KR: SIL Open Font License 1.1.
 

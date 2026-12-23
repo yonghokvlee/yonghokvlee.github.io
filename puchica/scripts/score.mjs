@@ -63,7 +63,7 @@ nota('K3', 4, gente.length >= 5 && gente.reduce((a, b) => a + b, 0) / gente.leng
 // I: encanto, tiempo y momento "¡ajá!", con 36 personas inventadas
 let m = null; try { m = JSON.parse(mom.s.match(/^\{.*\}$/m)[0]); } catch { /* no corrió */ }
 const aja = e2e.every((r) => !r.roto && !r.I1.length) && /^ok \d+ - I1 /m.test(logica.s), n1 = (x) => x.toFixed(1);
-nota('I1', 3, m && aja && m.ajaMediana <= 30 && m.ajaPeor <= 60, m ? `primera fila: ${n1(m.ajaMediana)} s, la más lenta ${n1(m.ajaPeor)} s` : mom.s.slice(-200));
+nota('I1', 3, m && aja && m.ajaMediana <= 30 && m.ajaPeor <= 60, m ? `primera camioneta: ${n1(m.ajaMediana)} s, la más lenta ${n1(m.ajaPeor)} s` : mom.s.slice(-200));
 nota('I2', 3, m && m.primera >= 5 && m.dia >= 5 && !m.corta, m && `primera sesión ${n1(m.primera)} min, un día ${n1(m.dia)} min, con menos de 3 min: ${m.corta}`);
 nota('I3', 2, m && m.hueco <= 10 && m.huecoPeor <= 15, m && `entre premios ${n1(m.hueco)} s, el peor ${n1(m.huecoPeor)} s`);
 nota('I4', 2, m && m.nuevos >= 0.6, m && `días con algo nuevo: ${(100 * m.nuevos).toFixed(0)} %`);

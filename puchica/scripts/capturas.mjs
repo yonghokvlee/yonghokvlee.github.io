@@ -4,11 +4,12 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { servir } from './servidor.mjs';
 import { PREGUNTAS } from '../src/data/trivia.ts';
+import { nivelDe, solucion } from '../src/logic/subir.ts';
 const { chromium } = createRequire(import.meta.url)('playwright');
 mkdirSync('store/capturas', { recursive: true }); mkdirSync('store/play', { recursive: true });
 const srv = await servir('dist'), nav = await chromium.launch();
 const nombres = ['Abuelita', 'Tío Beto', 'Lupita', 'Diego', 'Mamá'];
-const base = { probado: true, recordViaje: 1240, viaje: JSON.stringify({ g: [0,0,0,0,0,3,3,3, 0,0,0,0,0,0,4,4, 6,6,0,0,0,0,4,5, 6,6,0,0,0,0,4,5, 2,2,2,0,0,5,5,5, 1,1,1,0,3,3,3,3, 4,4,4,4,0,6,6,2, 5,5,5,1,0,6,6,2], mano: [2, 9, 20], pts: 864, filas: 31, combo: 2, tandas: 22, cambios: 1 }), sabe: ['parrilla', 'impostor', 'frente', 'trivia'], jugadores: nombres, puntos: [6, 2, 4, 3, 1], catsImpostor: ['navidad'], catsFrente: ['mimica'] };
+const base = { probado: true, nivel: 16, sabe: ['subir', 'impostor', 'frente', 'trivia'], jugadores: nombres, puntos: [6, 2, 4, 3, 1], catsImpostor: ['navidad'], catsFrente: ['mimica'] };
 const abrir = async () => {
   const c = await nav.newContext({ locale: 'es-GT', viewport: { width: 380, height: 700 }, deviceScaleFactor: 3 });
   await c.addInitScript((d) => localStorage.setItem('puchica:v1', JSON.stringify(d)), base);
@@ -27,7 +28,7 @@ const ver = async (p, quiero) => {
 const escenas = [
   ['¿Quién está mintiendo?', async (p) => { await t(p, 'ruta-impostor'); await t(p, 'arrancar'); return ver(p, true); }],
   ['Cuatro juegos, un solo teléfono', (p) => p.screenshot()],
-  ['Solo también: ¡todo cabe!', async (p) => { await t(p, 'ruta-parrilla'); await t(p, 'bulto-0'); const b = await p.getByTestId('tablero').boundingBox(); await p.clock.pauseAt(new Date(Date.now() + 60000)); await p.mouse.click(b.x + b.width * 4.5 / 8, b.y + b.height * 7 / 8); await p.getByTestId('gana').waitFor(); await p.clock.runFor(300); return p.screenshot(); }],
+  ['Solo también: ¡suban, suban!', async (p) => { await t(p, 'ruta-subir'); await p.getByTestId('tablero').waitFor(); const n = nivelDe('n16'), s = solucion(n); for (const i of s.slice(0, 7)) await t(p, `gente-${i}`); for (let k = 0; k < 20; k++) await p.clock.runFor(400); return p.screenshot(); }],
   ['Palabras de aquí', async (p) => { await t(p, 'ruta-impostor'); await t(p, 'arrancar'); return ver(p, false); }],
   ['A la frente, y que actúen', async (p) => { await t(p, 'ruta-frente'); await t(p, 'arrancar'); for (let i = 0; i < 3; i++) await p.clock.runFor(1050); await p.getByTestId('cabal').waitFor(); return p.screenshot(); }],
   ['¿Qué tan chapín sos?', async (p) => {

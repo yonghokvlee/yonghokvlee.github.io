@@ -17,14 +17,11 @@ appId: com.yonghokvlee.puchica
 - tapOn: { id: "atras" }
 - assertVisible: { id: "ruta-impostor" }
 - takeScreenshot: 1-inicio
-- tapOn: { id: "ruta-parrilla" }
+- tapOn: { id: "ruta-subir" }
 - assertVisible: { id: "tablero" }
-- tapOn: { id: "bulto-0" }
-- tapOn: { id: "tablero" }
-- takeScreenshot: 1b-parrilla
-- assertNotVisible: { id: "bulto-0", selected: true }
-- swipe: { from: { id: "bulto-1" }, direction: UP }
-- takeScreenshot: 1c-parrilla
+- tapOn: { id: "gente-1" }
+- extendedWaitUntil: { visible: { id: "deshacer" }, timeout: 5000 }
+- takeScreenshot: 1b-suban
 - tapOn: { id: "atras" }
 - tapOn: { id: "ruta-impostor" }
 - tapOn: { id: "arrancar" }

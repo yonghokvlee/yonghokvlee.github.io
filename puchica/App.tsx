@@ -20,7 +20,7 @@ import { Frente } from './src/screens/Frente';
 import { Idiomas } from './src/screens/Idiomas';
 import { Impostor } from './src/screens/Impostor';
 import { Inicio, type Destino } from './src/screens/Inicio';
-import { Parrilla } from './src/screens/Parrilla';
+import { Subir } from './src/screens/Subir';
 import { Prueba } from './src/screens/Prueba';
 import { Reto } from './src/screens/Reto';
 import { Solo } from './src/screens/Vuelta';
@@ -66,13 +66,13 @@ export default function App() {
   useEffect(() => { if (datos) programarAvisos(datos.avisos, sinJugar <= 2 ? datos.racha : 0, sinJugar); }, [!datos, datos?.avisos, datos?.idioma, datos?.rachaUltimo, hoyN]);
 
   if (!listo || !datos) return <View style={{ flex: 1, backgroundColor: C.sol }} />;
-  // Después de la segunda partida de verdad (la prueba cuenta como una) se pide reseña una vez, con el diálogo oficial del sistema. Los anuncios empiezan después.
+  // Después de ocho partidas (un nivel también cuenta) se pide reseña una vez, con el diálogo oficial del sistema. Los anuncios empiezan después.
   const terminada = (juego: Juego, mas: Festejo[] = [], aMedias = false) => {
     logros.current.push(...mas); if (!aMedias) corte.current = true;
     const partidas = datos.partidas + (aMedias ? 0 : 1), hoy = numeroDe(new Date()), racha = seguirRacha(datos.racha, datos.rachaUltimo, hoy);
     if (hoy > datos.rachaUltimo) logros.current.push('racha');
     cambiar({ partidas, sabe: [...new Set([...datos.sabe, juego])], racha, rachaPerdida: hoy > datos.rachaUltimo ? rescatable(datos.racha, datos.rachaUltimo, hoy) : datos.rachaPerdida, rachaUltimo: Math.max(hoy, datos.rachaUltimo), rachaMax: Math.max(racha, datos.rachaMax) });
-    if (!aMedias && partidas === 3 && Platform.OS !== 'web') setTimeout(() => { StoreReview.requestReview().catch(() => {}); }, 1500);
+    if (!aMedias && partidas === 8 && Platform.OS !== 'web') setTimeout(() => { StoreReview.requestReview().catch(() => {}); }, 1500);
   };
   /** Al salir de un resultado: los logros en una sola pantalla, tres como mucho, luego el anuncio si toca, y lo que se pidió. Los demás esperan a la próxima. */
   const festejar = (seguir: () => void) => {
@@ -95,7 +95,7 @@ export default function App() {
       : donde === 'idioma' ? <Idiomas idioma={datos.idioma} elegir={(idioma) => { cambiar({ idioma }); inicio(); }} salir={inicio} />
       : donde === 'reto' ? <Reto {...p} />
       : donde === 'calcomanias' ? <Calcomanias datos={datos} salir={inicio} />
-      : donde === 'parrilla' || donde === 'carga' ? <Parrilla key={donde} {...p} modoInicial={donde === 'carga' ? 'dia' : 'libre'} />
+      : donde === 'subir' || donde === 'diario' ? <Subir key={donde} {...p} modoInicial={donde === 'diario' ? 'dia' : 'libre'} />
       : donde === 'impostor' ? <Impostor {...p} />
       : donde === 'frente' ? <Frente {...p} /> : <Solo {...p} />}
     {fiesta ? <Fiesta cola={fiesta.cola} datos={datos} cambiar={cambiar} seguir={() => { setFiesta(null); fiesta.luego(); }} /> : null}

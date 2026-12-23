@@ -4,8 +4,7 @@
 | --- | --- | --- | --- |
 | Forma de los rombos de la faja | [btmills/geopattern](https://github.com/btmills/geopattern) 1.2.3, © 2014 Jason Long, Brandon Mills | MIT | `src/Adornos.tsx`: la geometría del rombo, redibujada con los colores de la app |
 | Movimiento de los papelitos | [VincentCATILLON/react-native-confetti-cannon](https://github.com/VincentCATILLON/react-native-confetti-cannon) 1.5.2, © 2019 Vincent Catillon | MIT | `src/Adornos.tsx`: las dos fases (sube de golpe, cae despacio), con papelitos propios |
-| Cadena que aguanta tres bultos | [goktu78/block-puzzle-engine](https://github.com/goktu78/block-puzzle-engine) | MIT | `src/logic/parrilla.ts`: solo la idea de la regla (`comboGrace`), escrita de nuevo |
-| Sonido al poner un bulto | [Calinou/kenney-interface-sounds](https://github.com/Calinou/kenney-interface-sounds), sonidos de [Kenney](https://www.kenney.nl) | CC0 1.0 | `assets/sonidos/bulto.wav`: `drop_004`, en mono y más bajo |
+| Sonido cuando alguien se sube | [Calinou/kenney-interface-sounds](https://github.com/Calinou/kenney-interface-sounds), sonidos de [Kenney](https://www.kenney.nl) | CC0 1.0 | `assets/sonidos/bulto.wav`: `drop_004`, en mono y más bajo |
 | Bowlby One, Barlow Semi Condensed | Google Fonts | OFL 1.1 | Letras |
 | Noto Sans KR | Google | OFL 1.1 (`assets/fuentes/OFL-NotoSansKR.txt`) | Letras en coreano |
 

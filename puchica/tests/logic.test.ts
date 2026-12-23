@@ -19,7 +19,8 @@ import { KO } from '../src/data/ko.ts';
 import { glosa, ponerIdioma, pregunta, tr } from '../src/idioma.ts';
 import { REGLAS } from '../src/reglas.ts';
 import { FACILES } from '../src/data/faciles.ts';
-import { acabado, acomodar, BULTOS, cabe, cambiar, estrellasCarga, hayLugar, jugar, LADO, leerViaje, marcaCarga, nuevoViaje, parada, PARADAS, tanda, cargaDelDia, primerViaje, TANDAS_DIA, vale } from '../src/logic/parrilla.ts';
+import { aciegas, ASIENTOS, atorado, CANASTO, conPaso, empezar, estrellasDe, gano, leerPartida, LUGARES, nivelDe, nueva, repetir, solucion, tocar, VACIO } from '../src/logic/subir.ts';
+import { figuraDe, META_SEMANA, pascua, sumarSemana, TODAS } from '../src/logic/semana.ts';
 import { armarViaje, choca, CON_GLOSA, estrellas, PASOS } from '../src/logic/viaje.ts';
 import { DEPTOS, POR_DEPTO, VIAJES } from '../src/data/deptos.ts';
 import { preguntasDe } from '../src/logic/lugares.ts';
@@ -150,9 +151,9 @@ test('B5 racha: sigue, perdona un día y se corta', () => {
 });
 
 test('B3 calcomanías: ninguna al empezar y todas alcanzables', () => {
-  const cero = { partidas: 0, escapes: 0, atrapados: 0, viajes: 0, locas: 0, mejorFrente: 0, cabales: 0, mejor: 0, retos: 0, rachaMax: 0, filas: 0, recordViaje: 0, cargas: 0, redondos: 0, vuelta: 0, puntos: [0, 0, 0] } as never;
+  const cero = { partidas: 0, escapes: 0, atrapados: 0, viajes: 0, locas: 0, mejorFrente: 0, cabales: 0, mejor: 0, retos: 0, rachaMax: 0, gente: 0, nivel: 0, diarios: 0, redondos: 0, vuelta: 0, puntos: [0, 0, 0] } as never;
   assert.equal(ganadas(cero).length, 0);
-  const tope = { partidas: 1, escapes: 1, atrapados: 3, viajes: 1, locas: 3, mejorFrente: 8, cabales: 50, mejor: 10, retos: 14, rachaMax: 30, filas: 400, recordViaje: 2200, cargas: 20, redondos: 15, vuelta: 66, puntos: [0] } as never;
+  const tope = { partidas: 1, escapes: 1, atrapados: 3, viajes: 1, locas: 3, mejorFrente: 8, cabales: 50, mejor: 10, retos: 14, rachaMax: 30, gente: 1000, nivel: 40, diarios: 20, redondos: 15, vuelta: 66, puntos: [0] } as never;
   assert.equal(ganadas(tope).length, CALCOMANIAS.length);
   assert.equal(new Set(CALCOMANIAS.map((c) => c.id)).size, 24);
   assert.equal(proxima(tope), undefined);
@@ -160,66 +161,48 @@ test('B3 calcomanías: ninguna al empezar y todas alcanzables', () => {
 });
 
 
-test('B2 La Parrilla: poner, vaciar, puntos y final', () => {
-  const vacia = Array(LADO * LADO).fill(0), uno = 0, cinco = BULTOS.findIndex((b) => b.c.length === 5 && b.c.every(([, y]) => y === 0));
-  assert.ok(cabe(vacia, cinco, 3, 0)); assert.ok(!cabe(vacia, cinco, 4, 0)); assert.ok(!cabe(vacia, uno, -1, 0));
-  // Fila 0 y columna 0 a falta del mismo cuadro: se van las dos de un solo.
-  const casi = vacia.map((_, i) => ((i < LADO || i % LADO === 0) && i ? 1 : 0)), r = acomodar(casi, uno, 0, 0);
-  assert.equal(r.filas, 2); assert.equal(r.van.length, 15); assert.ok(r.g.every((c) => !c));
-  assert.equal(vale(1, 0, 0), 1); assert.equal(vale(1, 1, 1), 11); assert.equal(vale(1, 2, 1), 41); assert.equal(vale(1, 1, 3), 31);
-  assert.equal(jugar({ ...nuevoViaje([uno, -1, -1]), g: casi }, 0, 1, 0, () => null), null, 'dejó poner encima');
-  const f = jugar({ ...nuevoViaje([uno, -1, -1]), g: casi }, 0, 0, 0, () => null)!;
-  assert.equal(f.v.pts, 41); assert.ok(acabado(f.v), 'sin más bultos tiene que acabar');
-  const llena = vacia.map((_, i) => ((i + Math.floor(i / LADO)) % 2 ? 1 : 0));
-  assert.ok(acabado({ ...nuevoViaje([cinco, cinco, cinco]), g: llena })); assert.ok(!acabado({ ...nuevoViaje([cinco, uno, cinco]), g: llena }));
+test('B2 ¡Suban, suban!: subir, esperar, arrancar y trabarse', () => {
+  const n = { C: 3, g: [0, 1, 1, 0, 0, 1], buses: [1, 0], tapados: [], dificil: false };
+  let e = empezar(n); assert.deepEqual(conPaso(n, e), [0, 1, 2]); assert.equal(tocar(n, e, 3), null, 'salió alguien sin paso');
+  e = tocar(n, e, 0)!.e; assert.deepEqual([e.w.filter((x) => x !== VACIO).length, e.s], [1, 0], 'el de otro color no fue a la parada');
+  e = tocar(n, e, 1)!.e; e = tocar(n, e, 2)!.e; assert.equal(e.s, 2);
+  const x = tocar(n, e, 5)!; assert.deepEqual([x.e.b, x.e.s], [1, 1], 'no arrancó o no recogió al de la parada'); assert.deepEqual(x.pasos.map((p) => [p.q, p.i, p.b]), [['sube', 5, 0], ['sube', 0, 1]]);
+  e = tocar(n, tocar(n, x.e, 3)!.e, 4)!.e; assert.ok(gano(n, e)); assert.equal(tocar(n, e, 4), null);
+  // Con la parada llena y nadie que suba, se traba; con un lugar más, ya no.
+  const seis = { C: 6, g: [1, 1, 2, 2, 3, 3, 0, 0, 0, 1, 2, 3], buses: [0, 1, 2, 3], tapados: [], dificil: false };
+  let t = empezar(seis); for (let i = 1; i <= LUGARES; i++) t = tocar(seis, t, i)!.e; assert.ok(!atorado(seis, t), 'todavía puede subir el del color');
+  const cruz = { ...seis, g: [1, 1, 2, 2, 3, 3, 1, 2, 3, 1, 2, 3, 0, 0, 0, 0, 0, 0] }; t = empezar(cruz); for (let i = 0; i < LUGARES; i++) t = tocar(cruz, t, i)!.e; assert.ok(atorado(cruz, t)); assert.equal(tocar(cruz, t, 5), null);
+  t = empezar(cruz, 1); for (let i = 0; i < LUGARES; i++) t = tocar(cruz, t, i)!.e; assert.ok(!atorado(cruz, t));
 });
 
-test('B2 La Parrilla: reparto justo, misma carga para todos y guardado sano', () => {
-  // Viajes enteros con jugadas al azar: siempre se puede poner algo de lo que se acaba de repartir, y nada se rompe.
-  const rng = semilla(5);
-  for (let n = 0; n < 60; n++) {
-    let v = nuevoViaje(tanda([], rng)), pasos = 0;
-    while (!acabado(v) && pasos++ < 400) {
-      const ops: [number, number, number][] = []; v.mano.forEach((p, i) => { if (p >= 0) for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) if (cabe(v.g, p, x, y)) ops.push([i, x, y]); });
-      const [i, x, y] = ops[Math.floor(rng() * ops.length)], antes = v.tandas, r = jugar(v, i, x, y, (g, t) => tanda(g, rng, t))!;
-      assert.ok(r.v.pts > v.pts); if (r.v.tandas > antes && r.v.g.filter(Boolean).length < 40) assert.ok(r.v.mano.some((p) => hayLugar(r.v.g, p)), 'repartió algo imposible');
-      assert.deepEqual(leerViaje(JSON.stringify(r.v)), r.v); v = r.v;
-    }
-    assert.ok(pasos >= 8, `viaje de ${pasos} jugadas`);
+test('B2 ¡Suban, suban!: todo nivel se puede ganar, es igual para todos y se guarda sano', () => {
+  for (const k of [...Array.from({ length: 160 }, (_, i) => `n${i}`), ...Array.from({ length: 120 }, (_, i) => `d${i * 5}`), ...Array.from({ length: 40 }, (_, i) => `x${i * 9}`)]) {
+    const n = nivelDe(k), sol = solucion(n); assert.ok(sol, `${k} no tiene solución`);
+    const cuenta = n.buses.map((c) => n.buses.filter((x) => x === c).length * ASIENTOS); n.buses.forEach((c, i) => assert.equal(n.g.filter((x) => x === c).length, cuenta[i], k));
+    const e = repetir(n, { ...nueva(k), t: sol! })!; assert.ok(gano(n, e), k); assert.ok(e.g.every((c) => c === VACIO || c === CANASTO), k);
   }
-  // El cambio saca de un apuro de verdad, y solo una vez.
-  const apuro = { ...nuevoViaje([12, 12, 12]), g: Array.from({ length: LADO * LADO }, (_, k) => (k < LADO - 1 ? 1 : k >= LADO && (Math.floor(k / LADO) + k) % 2 ? 2 : 0)) };
-  assert.ok(acabado(apuro)); const otro = cambiar(apuro, semilla(2)); assert.ok(!acabado(otro)); assert.equal(otro.cambios, 0); assert.equal(cambiar(otro), otro);
-  assert.deepEqual(cargaDelDia(semilla(9)), cargaDelDia(semilla(9))); assert.notDeepEqual(cargaDelDia(semilla(9)), cargaDelDia(semilla(10)));
-  assert.equal(cargaDelDia(semilla(1)).manos.length, TANDAS_DIA);
-  for (const malo of ['', 'null', '{}', '[]', '{"g":[1],"mano":[0,0,0],"pts":0,"filas":0,"combo":0,"tandas":1,"cambios":1}', JSON.stringify({ ...nuevoViaje([0, 0, 99]) }), JSON.stringify({ ...nuevoViaje([0, 0, 0]), pts: -5 })]) assert.equal(leerViaje(malo), null, malo);
-  assert.deepEqual([0, 419, 420, 799, 800, 1999].map(estrellasCarga), [1, 1, 2, 2, 3, 3]);
-  assert.equal(parada(0), 0); assert.equal(parada(59), 0); assert.equal(parada(60), 1); assert.equal(parada(1e9), PARADAS.length - 1);
-  PARADAS.forEach((p, i) => i && assert.ok(p.pts > PARADAS[i - 1].pts));
+  const p = { ...nueva('n4'), t: solucion(nivelDe('n4'))!.slice(0, 5), u: 2 }; assert.deepEqual(leerPartida(JSON.stringify(p), 'n4'), p);
+  for (const malo of ['', 'null', '{}', '[]', JSON.stringify({ ...p, t: [99] }), JSON.stringify({ ...p, u: -1 }), JSON.stringify({ ...p, s: 3 }), JSON.stringify(p).replace('n4', 'n5')]) assert.deepEqual(leerPartida(malo, 'n4'), nueva('n4'), malo);
+  assert.deepEqual([0, 1, 2, 3, 9].map((u) => estrellasDe({ ...p, u })), [3, 2, 2, 1, 1]);
 });
 
 test('G1 siempre hay algo nuevo para uno', () => {
-  const rng = semilla(21), manos = new Set(Array.from({ length: 500 }, () => tanda([], rng, 20).join())); assert.ok(manos.size > 450, String(manos.size));
-  const dias = new Set(Array.from({ length: 365 }, (_, d) => JSON.stringify(cargaDelDia(semilla(d * 97 + 13))))); assert.equal(dias.size, 365);
+  assert.equal(new Set(Array.from({ length: 300 }, (_, k) => nivelDe(`n${k}`).g.join())).size, 300); assert.equal(new Set(Array.from({ length: 200 }, (_, k) => nivelDe(`d${k}`).g.join())).size, 200);
 });
 
-test('G2 un viaje dura lo justo', () => {
-  // Un jugador torpe: acomoda más o menos junto y se equivoca seguido.
-  const feo = (g: number[]) => { let t = 0; for (let k = 0; k < LADO * LADO; k++) { if (g[k]) t += 0.8; if (k % LADO < LADO - 1 && !g[k] !== !g[k + 1]) t++; if (k < LADO * (LADO - 1) && !g[k] !== !g[k + LADO]) t++; } return t; };
-  const largos = Array.from({ length: 41 }, (_, n) => {
-    const rng = semilla(300 + n); let v = nuevoViaje(tanda([], rng)), j = 0;
-    while (j < 400) {
-      if (acabado(v)) { if (!v.cambios) break; v = cambiar(v, rng); continue; } let mejor = [0, 0, 0], b = Infinity; v.mano.forEach((p, i) => { if (p >= 0) for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) if (cabe(v.g, p, x, y)) { const s = feo(acomodar(v.g, p, x, y).g) - 14 * Math.log(1 - rng()); if (s < b) { b = s; mejor = [i, x, y]; } } }); v = jugar(v, mejor[0], mejor[1], mejor[2], (g, t) => tanda(g, rng, t))!.v; j++; }
-    return (j * 3) / 60;
-  }).sort((a, b) => a - b);
-  assert.ok(largos[20] >= 3 && largos[20] <= 12, `mediana ${largos[20]} min`); assert.ok(largos[4] >= 1, `los más cortos ${largos[4]} min`);
+test('G2 los niveles suben poco a poco y cada cinco viene uno difícil', () => {
+  const facil = (a: number, b: number, solo?: (k: number) => boolean) => { const l = Array.from({ length: b - a }, (_, i) => a + i).filter((k) => !solo || solo(k)).map((k) => aciegas(nivelDe(`n${k}`), semilla(k), 80)); return l.reduce((x, y) => x + y, 0) / l.length; };
+  assert.ok(facil(0, 3) > 0.85); assert.ok(facil(0, 5) > facil(10, 60) + 0.2); assert.ok(facil(10, 110, (k) => k % 5 === 4) < 0.2, 'los difíciles no son difíciles'); assert.ok(facil(10, 110, (k) => k % 5 === 0) > 0.4, 'después de uno difícil no hay respiro');
+  const media = (c: string, n: number) => Array.from({ length: n }, (_, k) => aciegas(nivelDe(`${c}${k * 7}`), semilla(k), 60)).reduce((x, y) => x + y, 0) / n;
+  assert.ok(media('x', 20) < 0.15 && media('d', 20) > 0.35);
 });
+
 
 test('B5 inglés y coreano completos: nada se queda en español', () => {
   const archivos = ['App.tsx', 'src/ui.tsx', 'src/Avance.tsx', 'src/Postal.tsx', 'src/logic/viaje.ts', 'src/avisos.ts', ...readdirSync('src/screens').map((f) => `src/screens/${f}`)];
   const usados = archivos.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/tr\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\n/g, '\n')));
   assert.ok(usados.length > 80, String(usados.length));
-  const datos = [...CATEGORIAS.map((c) => c.nombre), ...EVENTOS.flatMap((x) => [x.t, x.d]), ...CALCOMANIAS.flatMap((c) => [c.nombre, c.como]), ...Object.values(REGLAS).flat(), ...DEPTOS.map((d) => d.d), ...[...SOLO, ...GRUPO, RACHA, ULTIMO].flat(), ...Array.from({ length: 11 }, (_, i) => titulo(i)).flatMap((x) => [x.t, x.d])];
+  const datos = [...CATEGORIAS.map((c) => c.nombre), ...EVENTOS.flatMap((x) => [x.t, x.d]), ...CALCOMANIAS.flatMap((c) => [c.nombre, c.como]), ...Object.values(REGLAS).flat(), ...DEPTOS.map((d) => d.d), ...TODAS.map((f) => f.nombre), ...[...SOLO, ...GRUPO, RACHA, ULTIMO].flat(), ...Array.from({ length: 11 }, (_, i) => titulo(i)).flatMap((x) => [x.t, x.d])];
   for (const [idioma, TEXTOS, GLOSAS, TRIVIA] of [['en', EN, GLOSAS_EN, PREGUNTAS_EN], ['ko', KO, GLOSAS_KO, PREGUNTAS_KO]] as const) {
     assert.deepEqual([...new Set([...usados, ...datos])].filter((s) => !(s in TEXTOS)), [], idioma);
     for (const [es, t] of Object.entries(TEXTOS)) assert.deepEqual((t.match(/\{\w+\}/g) ?? []).sort(), (es.match(/\{\w+\}/g) ?? []).sort(), es);
@@ -323,22 +306,19 @@ test('B5 avisos: uno por día, siete días, todos distintos y a buena hora', () 
   assert.ok([...SOLO, ...GRUPO].every(([t, d]) => t.length <= 45 && d.length <= 60));
 });
 
-test('I1 el primer viaje y toda carga del día empiezan con algo que se vacía con un solo bulto', () => {
-  for (let n = 0; n < 400; n++) for (const v of [primerViaje(semilla(n)), cargaDelDia(semilla(n * 97 + 13)).v]) {
-    assert.ok(v.mano.some((p, i) => Array.from({ length: LADO * LADO }, (_, k) => jugar(v, i, k % LADO, Math.floor(k / LADO), () => null)).some((j) => j?.filas)), `semilla ${n}`);
-    for (let l = 0; l < LADO; l++) assert.ok(v.g.slice(l * LADO, (l + 1) * LADO).some((c) => !c), 'empieza con una fila llena');
-  }
+test('I1 en el primer nivel la camioneta se va con los primeros toques', () => {
+  const n = nivelDe('n0'), sol = solucion(n)!; let e = empezar(n), k = 0; while (e.b === 0) e = tocar(n, e, sol[k++])!.e; assert.ok(k <= 4, String(k)); assert.equal(aciegas(n, semilla(1), 200), 1, 'el primero se puede perder');
 });
 
-test('J3 la mejor carga de la semana empieza de cero cada lunes y no tapa el récord de siempre', () => {
+test('J3 cada semana tiene su tejido, las fiestas caen en su fecha y se gana una sola vez', () => {
   const lunes = [...Array(14).keys()].filter((n) => new Date(Date.UTC(2026, 11, 22 + n)).getUTCDay() === 1);
   assert.ok(lunes.length === 2 && lunes.every((n) => semanaDe(n) === semanaDe(n - 1) + 1 && semanaDe(n) === semanaDe(n + 6)));
-  const una = marcaCarga(200, 500, { semana: 0, mejorSemana: 450 }, 1);
-  assert.deepEqual(una, { marca: null, semana: 1, mejorSemana: 200 }); // la primera de la semana todavía no le gana a nada
-  assert.equal(marcaCarga(260, 500, una, 1).marca, 'semana');
-  assert.equal(marcaCarga(180, 500, una, 1).mejorSemana, 200);
-  assert.equal(marcaCarga(510, 500, una, 1).marca, 'siempre');
-  assert.equal(marcaCarga(300, 0, { semana: -1, mejorSemana: 0 }, 1).marca, null);
+  const de = (a: number, m: number, d: number) => figuraDe(semanaDe(Math.round((Date.UTC(a, m - 1, d) - Date.UTC(2026, 11, 22)) / 864e5))).id;
+  assert.deepEqual([de(2026, 12, 24), de(2026, 12, 31), de(2027, 3, 28), de(2027, 9, 15), de(2027, 11, 1), de(2027, 12, 7)], ['arbol', 'cohetes', 'alfombra', 'antorcha', 'barrilete', 'fogata']);
+  assert.equal(new Date(pascua(2027)).toISOString().slice(5, 10), '03-28'); assert.equal(new Date(pascua(2028)).toISOString().slice(5, 10), '04-16');
+  assert.equal(new Set(Array.from({ length: 53 }, (_, w) => figuraDe(w).id)).size, TODAS.length); for (const f of TODAS) assert.match(f.d, /^([.1-6]{8}\/){6}[.1-6]{8}$/);
+  let d = { semana: -1, diasSemana: 0, semanas: [] as string[] }, veces = 0; for (let k = 0; k < 7; k++) { const x = sumarSemana(d, 3); d = x.guarda; if (x.gano) { veces++; assert.equal(k + 1, META_SEMANA); } }
+  assert.equal(veces, 1); assert.deepEqual(d.semanas, [figuraDe(3).id]); assert.equal(sumarSemana(d, 4).guarda.diasSemana, 1);
 });
 
 test('K1 el reto abre y cierra con una escena de risa y ninguna vuelve antes de un mes', () => {
@@ -346,15 +326,6 @@ test('K1 el reto abre y cierra con una escena de risa y ninguna vuelve antes de 
   for (const r of tres) { assert.equal(new Set(r).size, POR_DIA); assert.deepEqual(r.map((q) => risa.has(q)), [true, false, false, false, true]); }
   assert.equal(new Set(tres.flat()).size, 30 * POR_DIA);
   assert.ok(risa.size >= 60, String(risa.size));
-});
-
-test('la cadena aguanta dos bultos sin vaciar nada y se corta al tercero', () => {
-  const g = Array<number>(LADO * LADO).fill(0); for (let x = 1; x < LADO; x++) g[x] = 1;
-  const paso = (v: ReturnType<typeof nuevoViaje>, x: number, y: number) => jugar({ ...v, mano: [0, 0, 0] }, 0, x, y, () => null)!.v;
-  let v = paso({ ...nuevoViaje([0, 0, 0]), g }, 0, 0); assert.deepEqual([v.combo, v.sin], [1, 0]);
-  v = paso(paso(v, 0, 3), 2, 5); assert.deepEqual([v.combo, v.sin], [1, 2]);
-  assert.equal(paso(v, 4, 7).combo, 0);
-  const viejo = JSON.parse(JSON.stringify(v)); delete viejo.sin; assert.equal(leerViaje(JSON.stringify(viejo))?.sin, 0, 'un viaje guardado antes de este cambio se tiene que poder seguir');
 });
 
 test('Palabras nuestras: sin repetir, con tope y sin que tapen a las demás', () => {

@@ -7,8 +7,8 @@ import { AHORA, ANTES, BASE, calibrar, DIAS, indice, med, MEDIANA, REF, VIAJE, v
 
 const N = Number(process.argv[2] ?? 20000);
 const MEJORAS = {
-  'Juego para uno sin fin (La Parrilla)': { sinFin: true },
-  'Carga diaria igual para todos': { diario: 2 },
+  'Juego para uno sin fin (¡Suban, suban!)': { sinFin: true },
+  'Rompecabezas diario igual para todos': { diario: 2 },
   'Ofrecer avisos tras cada juego para uno': { avisos: 0.18 },
   'Triplicar las preguntas (372)': { preguntas: 372 },
   'Ruta diaria de 22 departamentos': { ruta: 22 },
@@ -16,7 +16,7 @@ const MEJORAS = {
 const pc = (x, d = 1) => `${(100 * x).toFixed(d)}%`, fila = (n, y) => console.log(`${n.padEnd(42)} | ${pc(y.d1)} | ${pc(y.d7)} | ${pc(y.d30, 2)} | ${y.sesion.toFixed(1)} min | ${y.dia.toFixed(1)} min | ${pc(y.mesa, 0)} | ${indice(y).toFixed(0)}`);
 
 const S = calibrar(BASE);
-console.log(`${N} jugadores virtuales, ${DIAS} días. Un viaje en La Parrilla: ${VIAJE.toFixed(1)} min (mediana de 21).`);
+console.log(`${N} jugadores virtuales, ${DIAS} días. Una sentada de ¡Suban, suban!: ${VIAJE.toFixed(1)} min (mediana de 21).`);
 console.log(`Calibrado con la mediana de la industria: k=${S.k.toFixed(2)} caída=${S.caida.toFixed(2)} dispersión=${S.disp.toFixed(2)}\n`);
 console.log('versión                                    | D1 | D7 | D30 | sesión | min por día a solas | días de reunión | índice');
 fila('Juego casual normal (referencia)', vida(REF, S, N, 11, VIAJE)); fila('ANTES', vida(ANTES, S, N, 11, VIAJE)); fila('AHORA', vida(AHORA, S, N, 11, VIAJE));

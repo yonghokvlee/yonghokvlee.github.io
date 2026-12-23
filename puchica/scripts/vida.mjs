@@ -1,7 +1,7 @@
 // Modelo de jugadores virtuales que usan retencion.mjs e ingresos.mjs. No son datos de usuarios reales.
 import { PREGUNTAS } from '../src/data/trivia.ts';
-import { acabado, acomodar, cabe, cambiar, jugar, LADO, nuevoViaje, tanda } from '../src/logic/parrilla.ts';
 import { conSemilla, POR_DIA } from '../src/logic/reto.ts';
+import { nivel } from './pasajero.mjs';
 
 export const DIAS = 30;
 export const normal = (r) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
@@ -19,17 +19,9 @@ export const MEDIANA = { d1: 0.229, d7: 0.039, d30: 0.0074 };
 export const METAS = { d1: [0.11, 0.229, 0.30, 25], d7: [0.015, 0.039, 0.065, 25], d30: [0, 0.0074, 0.017, 30], sesion: [0, 4.75, 8.5, 20] };
 export const indice = (r) => Object.entries(METAS).reduce((a, [k, [cero, m, t, p]]) => a + p * Math.max(0, Math.min(1, r[k] < m ? 0.5 * (r[k] - cero) / (m - cero) : 0.5 + 0.5 * (r[k] - m) / (t - m))), 0);
 
-/** Duración de un viaje en La Parrilla, con un jugador torpe sobre las reglas reales. SUPUESTO: 3 segundos por bulto. */
-export function minutosDeViaje(r, ruido = 14, seg = 3) {
-  const feo = (g) => { let t = 0; for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) { const f = !!g[y * LADO + x]; if (f) t += 0.8; if (x < LADO - 1 && f !== !!g[y * LADO + x + 1]) t++; if (y < LADO - 1 && f !== !!g[(y + 1) * LADO + x]) t++; } return t; };
-  let v = nuevoViaje(tanda([], r)), n = 0;
-  while (n < 500) {
-    if (acabado(v)) { if (!v.cambios) break; v = cambiar(v, r); continue; }
-    let mejor, b = Infinity;
-    v.mano.forEach((p, i) => { if (p >= 0) for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) if (cabe(v.g, p, x, y)) { const s = feo(acomodar(v.g, p, x, y).g) - ruido * Math.log(1 - r()); if (s < b) { b = s; mejor = [i, x, y]; } } });
-    v = jugar(v, ...mejor, (g, t) => tanda(g, r, t)).v; n++;
-  }
-  return (n * seg) / 60;
+/** Duración de una sentada de ¡Suban, suban!, con un jugador torpe sobre las reglas reales. SUPUESTO: seis niveles seguidos. */
+export function minutosDeViaje(r, ruido = 14, seg = 3, i = 0) {
+  return Array.from({ length: 6 }, (_, k) => nivel({ ruido, seg }, r, `n${10 + i * 3 + k}`).s).reduce((a, b) => a + b, 0) / 60;
 }
 
 // Lo que cambia entre versiones. sinFin: hay juego para uno que no se agota. preguntas: tamaño del banco. avisos: parte que los activa. diario: algo nuevo e igual para todos.
@@ -87,5 +79,5 @@ export function calibrar(S) {
   return mejor;
 }
 
-export const VIAJE = med(Array.from({ length: 21 }, (_, i) => minutosDeViaje(conSemilla(100 + i))));
+export const VIAJE = med(Array.from({ length: 21 }, (_, i) => minutosDeViaje(conSemilla(100 + i), 14, 3, i)));
 export const AHORA = { ...ANTES, sinFin: true, diario: 2, avisos: 0.18, ruta: 22 };

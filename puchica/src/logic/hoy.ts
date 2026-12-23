@@ -1,12 +1,12 @@
 import type { Datos } from '../guardado';
 import { POR_DIA } from './reto.ts';
 
-type Dia = Pick<Datos, 'retoDia' | 'retoRes' | 'cargaDia' | 'cargaFin' | 'redondoDia' | 'redondos' | 'regalos'>;
+type Dia = Pick<Datos, 'retoDia' | 'retoRes' | 'diaHecho' | 'redondoDia' | 'redondos' | 'sillas'>;
 export const retoHecho = (d: Dia, hoy: number) => d.retoDia === hoy && d.retoRes.length >= POR_DIA;
-export const cargaHecha = (d: Dia, hoy: number) => d.cargaDia === hoy && d.cargaFin;
-export const TOPE_REGALOS = 3;
-/** El reto y la carga en el mismo día: se premia una sola vez, con un cambio de bultos para el próximo viaje. */
+export const diarioHecho = (d: Dia, hoy: number) => d.diaHecho === hoy;
+export const TOPE_SILLAS = 3;
+/** El reto y el rompecabezas en el mismo día: se premia una sola vez, con un lugar más en la parada para cuando haga falta. */
 export function redondear(d: Dia, hoy: number) {
-  if (!retoHecho(d, hoy) || !cargaHecha(d, hoy) || d.redondoDia >= hoy) return null;
-  return { redondoDia: hoy, redondos: d.redondos + 1, regalos: Math.min(TOPE_REGALOS, d.regalos + 1) };
+  if (!retoHecho(d, hoy) || !diarioHecho(d, hoy) || d.redondoDia >= hoy) return null;
+  return { redondoDia: hoy, redondos: d.redondos + 1, sillas: Math.min(TOPE_SILLAS, d.sillas + 1) };
 }
