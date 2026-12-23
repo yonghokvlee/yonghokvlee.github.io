@@ -6,7 +6,7 @@ const srv = await servir(process.argv[2] ?? 'dist'), nav = await chromium.launch
 const D = { idioma: 'es', edad: 3, zona: 'Zona 10', paso: 3, guardados: [], hechos: ['2026-12-27'] };
 const escenas = { primera: [null], hoy: [D], casa: [D, 'ver-casa'], guardados: [D, 'guardados'], ajustes: [D, 'perfil'] };
 for (const [n, [d, toque]] of Object.entries(escenas)) {
-  const c = await nav.newContext({ viewport: { width: 360, height: 740 } }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
+  const c = await nav.newContext({ reducedMotion: 'reduce', viewport: { width: 360, height: 740 } }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
   if (d) await c.addInitScript((x) => localStorage.setItem('finde:prefs', JSON.stringify(x)), d);
   const p = await c.newPage(); await p.clock.setFixedTime(new Date('2026-12-28T09:00:00-06:00')); await p.goto(srv.url); await p.getByTestId('listo').waitFor(); await p.waitForTimeout(300);
   if (toque && await p.getByTestId(toque).count()) await p.getByTestId(toque).first().click(); await p.waitForTimeout(400);

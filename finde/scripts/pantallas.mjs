@@ -8,7 +8,7 @@ mkdirSync('pruebas', { recursive: true });
 const srv = await servir('dist'), nav = await chromium.launch(), casos = [], filas = [];
 for (const [an, al] of [[320, 568], [360, 640], [360, 740], [412, 850]]) for (const i of ['es', 'en', 'ko']) for (const letra of [1, 1.3]) casos.push({ an, al, i, letra });
 const uno = async ({ an, al, i, letra }) => {
-  const c = await nav.newContext({ viewport: { width: an, height: al } }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
+  const c = await nav.newContext({ reducedMotion: 'reduce', viewport: { width: an, height: al } }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
   await c.addInitScript((d) => localStorage.setItem('finde:prefs', JSON.stringify(d)), { idioma: i, edad: 3, zona: 'Zona 10', siesta: '13-15', gratis: false, guardados: [] });
   const p = await c.newPage(); await p.clock.setFixedTime(new Date('2026-12-26T09:00:00-06:00')); await p.goto(srv.url); await p.getByTestId('listo').waitFor();
   // Con letra grande la app esconde la línea «qué van a hacer»; en la web no hay escala del sistema, así que se quita aquí.

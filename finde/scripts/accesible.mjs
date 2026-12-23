@@ -8,7 +8,7 @@ const remoto = { ...agenda, anuncios: [{ id: 'x', negocio: 'Prueba', titulo: x, 
 const srv = await servir('dist'), nav = await chromium.launch(), fallas = new Map(); let total = 0;
 const pantallas = { inicio: async () => {}, primera: async () => {}, ajustes: (p) => p.getByTestId('perfil').click(), guardados: (p) => p.getByTestId('guardados').click(), semana: (p) => p.getByTestId('ver-semana').click(), mas: (p) => p.getByTestId('ver-mas').click(), reto: async (p) => { await p.getByTestId('ver-casa').click(); await p.getByTestId('hacer-reto').click(); }, abierta: (p) => p.locator('[data-testid^="abrir-"]').first().click() };
 const uno = async (i, n) => {
-  const c = await nav.newContext({ viewport: { width: 360, height: 740 } });
+  const c = await nav.newContext({ reducedMotion: 'reduce', viewport: { width: 360, height: 740 } });
   await c.route((u) => u.hostname !== '127.0.0.1', (r) => (r.request().url().endsWith('eventos.json') ? r.fulfill({ json: remoto, headers: { 'access-control-allow-origin': '*' } }) : r.abort()));
   await c.addInitScript(([idioma, paso]) => localStorage.setItem('finde:prefs', JSON.stringify({ idioma, paso, guardados: ['museo-ninos'] })), [i, n === 'primera' ? 0 : 3]);
   const p = await c.newPage(); await p.clock.setFixedTime(new Date('2026-12-26T09:00:00-06:00')); await p.goto(srv.url); await p.getByTestId('anuncio-tres').waitFor(); await pantallas[n](p); await p.waitForTimeout(400);

@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Figura } from './Adornos';
+import { Barrilete } from './Barrilete';
 import { abrir, Boton, T } from './base';
 import type { Plan } from './elegir';
 import type { Idioma } from './logica';
@@ -14,7 +14,7 @@ export function Semana({ dias, alElegir, i, t }: { dias: { fecha: string; plan: 
     {dias.map(({ fecha, plan: { evento: e, periodo: p } }) => <Pressable key={fecha} testID={`semana-${fecha}`} accessibilityRole="button" onPress={() => alElegir(fecha)} style={s.fila}>
       <T style={s.dia}>{nombreDia(fecha, i)}</T>
       <View style={{ flex: 1 }}><T numberOfLines={2} style={{ fontFamily: F.medio }}>{e.titulo[i]}</T><T style={s.chico}>{p.de} · {e.zona}</T></View>
-      <Figura cual={dibujoDe(e)} lado={30} color={C.grana} />
+      <Barrilete semilla={e.id} cual={dibujoDe(e)} lado={40} />
     </Pressable>)}
     <View style={{ flexDirection: 'row', marginTop: 8 }}><Boton fuerte testID="compartir-semana" texto={t.compartir} onPress={() => abrir(`https://wa.me/?text=${encodeURIComponent(`${t.semana}\n\n${lineas.join('\n\n')}\n\n${t.visto}`)}`)} /></View>
   </View>;
@@ -23,6 +23,6 @@ const s = StyleSheet.create({
   caja: { marginTop: 20, marginBottom: 8 },
   h: { fontFamily: F.fuerte, fontSize: 20, lineHeight: 26, marginBottom: 6 },
   fila: { flexDirection: 'row', gap: 10, minHeight: 48, alignItems: 'center', borderTopWidth: 1, borderTopColor: C.linea, paddingVertical: 4 },
-  dia: { width: 92, fontFamily: F.fuerte, color: C.anil, fontSize: 16 },
+  dia: { width: 92, fontFamily: F.fuerte, color: C.tinta, fontSize: 16 },
   chico: { fontSize: 14, lineHeight: 20, color: C.gris },
 });

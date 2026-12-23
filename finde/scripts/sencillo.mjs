@@ -4,7 +4,7 @@ import { servir } from './servidor.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const srv = await servir('dist'), nav = await chromium.launch(), filas = [];
 await Promise.all([['2026-12-26', 3], ['2026-12-28', 1], ['2027-01-12', 5], ['2027-01-16', 8]].map(async ([f, edad]) => {
-  const c = await nav.newContext({ viewport: { width: 360, height: 740 } }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
+  const c = await nav.newContext({ reducedMotion: 'reduce', viewport: { width: 360, height: 740 } }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
   await c.addInitScript((edad) => localStorage.setItem('finde:prefs', JSON.stringify({ idioma: 'es', edad, zona: 'Zona 10', guardados: [] })), edad);
   const p = await c.newPage(); await p.clock.setFixedTime(new Date(`${f}T09:00:00-06:00`)); await p.goto(srv.url); await p.getByTestId('listo').waitFor(); await p.waitForTimeout(200);
   filas.push({ fecha: f, edad, ...(await p.evaluate(() => {

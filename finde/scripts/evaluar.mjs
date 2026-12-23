@@ -38,7 +38,7 @@ const srv = await servir('dist'), nav = await chromium.launch();
 mkdirSync('pruebas', { recursive: true });
 const salida = new Array(P.length);
 const uno = async (p, n) => {
-  const ctx = await nav.newContext({ viewport: { width: p.alto[0], height: p.alto[1] } });
+  const ctx = await nav.newContext({ reducedMotion: 'reduce', viewport: { width: p.alto[0], height: p.alto[1] } });
   await ctx.route((u) => u.hostname !== '127.0.0.1', (r) => (ANUNCIO && r.request().url().endsWith('eventos.json') ? r.fulfill({ json: { ...agenda, anuncios: [PRUEBA] }, headers: { 'access-control-allow-origin': '*' } }) : r.abort()));
   // Preferencias que la persona elegiría una vez; las versiones viejas solo entienden "edad".
   if (!process.env.NUEVO) await ctx.addInitScript((d) => localStorage.setItem('finde:prefs', JSON.stringify(d)), { idioma: 'es', edad: p.edad, zona: p.zona, siesta: p.siesta, gratis: p.gratis, guardados: [] });

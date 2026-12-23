@@ -39,7 +39,7 @@ const paraEdad = (e) => (e === 0 ? /beb[eé]/i : new RegExp(`\\b${e} año`));
 const srv = await servir(process.env.DIST ?? 'dist'), nav = await chromium.launch(), res = new Array(P.length);
 
 const uno = async (p, n) => {
-  const ctx = await nav.newContext({ viewport: { width: 360, height: 740 } }); await ctx.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
+  const ctx = await nav.newContext({ reducedMotion: 'reduce', viewport: { width: 360, height: 740 } }); await ctx.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
   ctx.setDefaultTimeout(4000); const g = await ctx.newPage(), leido = new Set(), quizas = new Set(); let aha = null, reloj = 0, gastado = 0, toques = 0; const dias = [];
   // Leer cuesta palabras / velocidad. Lo ya leído otro día se salta casi gratis y no cuenta como algo nuevo.
   const leer = async (sel) => {
@@ -84,7 +84,7 @@ const uno = async (p, n) => {
     if (queda() && p.gusto === 'orden' && d % 3 === 0 && await hay('ver-semana')) { await tocar('ver-semana'); await leer('[data-testid="semana"]'); hizo.push('semana'); }
     if (queda() && p.gusto === 'novedad' && await hay('ver-mas')) { await tocar('ver-mas'); for (const id of (await g.locator('[data-testid^="evento-"]').evaluateAll((x) => x.map((y) => y.dataset.testid)))) if (queda()) await leer(`[data-testid="${id}"]`); hizo.push('más'); }
     const manana = await hay('manana');
-    let juego = 0, eligio = false, sorpresa = false; const puntadas = () => g.locator('[data-testid^="puntada-"]').count();
+    let juego = 0, eligio = false, sorpresa = false; const puntadas = () => g.locator('[data-testid^="van-"]').getAttribute('data-testid', { timeout: 300 }).then((y) => +y.slice(4), () => 0);
     if (queda() && d % 2 === 0 && await hay('que-elija')) { await tocar('que-elija'); await g.waitForTimeout(350); await tocar(`carta-${d % 3 === 2 ? 0 : 1}`); sorpresa = await hay('salio'); await leer('[data-testid="sorteo"]'); await tocar('cerrar-sorteo'); await g.waitForTimeout(350); hizo.push('sorteo'); }
     else sorpresa = await hay('que-elija');
     if (queda() && await hay('ver-casa')) { if (await hay('ir-casa')) await leer('[data-testid="ir-casa"]'); await tocar('ver-casa'); }

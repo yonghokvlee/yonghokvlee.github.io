@@ -11,10 +11,11 @@ import { Elegir, opcionesDe } from './Tela';
 import type { Textos } from './textos';
 import { preguntaDe } from './trivia';
 
-/** Un juego corto por día para cuando no salen. Al terminar, el peque elige la figura que se borda en la tela. */
-export function Reto({ hoy, edad, hechos, tejido, alHacer, alElegir, i, t }: { hoy: string; edad: number | null; hechos: string[]; tejido: string[]; alHacer: () => void; alElegir: (d: Dibujo) => void; i: Idioma; t: Textos }) {
+/** Un juego corto por día para cuando no salen. Al terminar, el peque elige el papel que se pega en el barrilete. */
+export function Reto({ fondo, hoy, edad, hechos, tejido, alHacer, alElegir, i, t }: { fondo: string; hoy: string; edad: number | null; hechos: string[]; tejido: string[]; alHacer: () => void; alElegir: (d: Dibujo) => void; i: Idioma; t: Textos }) {
   const r = retoDe(hoy, edad), n = racha(hechos, hoy), ya = hechos.includes(hoy), bordada = tejido.some((x) => x.startsWith(`${hoy}|`));
-  return <View testID="reto" style={s.reto}>
+  return <View testID="reto" style={[s.reto, { backgroundColor: fondo }]}>
+    <T style={{ fontFamily: F.medio, color: C.blanco }}>{t.reto}</T>
     <T role="heading" style={s.grande}>{r.titulo[i]}</T>
     <T style={{ lineHeight: 25, color: C.blanco, marginBottom: 14 }}>{r.como[i]}</T>
     {!ya ? <View style={{ flexDirection: 'row' }}><Boton testID="hacer-reto" fuerte claro texto={t.hecho} onPress={alHacer} /></View>
@@ -30,7 +31,7 @@ export function Trivia({ hoy, edad, dada, aciertos, alResponder, i, t }: { hoy: 
     <T style={s.sobre}>{t.trivia}</T>
     <T role="heading" style={s.h}>{q.pregunta[i]}</T>
     {ya === null ? <View style={{ marginTop: 8 }}>{q.opciones[i].map((o, n) => <View key={o} style={s.opcion}><Boton testID={`trivia-${n}`} texto={o} onPress={() => alResponder(n, n === q.buena)} /></View>)}</View>
-      : <><T testID="trivia-dada" style={{ fontFamily: F.fuerte, fontSize: 18, lineHeight: 26, color: C.grana, marginTop: 6 }}>{ya === q.buena ? t.bien : t.casi} {q.opciones[i][q.buena]}</T><T>{q.luego[i]}</T>
+      : <><T testID="trivia-dada" style={{ fontFamily: F.fuerte, fontSize: 18, lineHeight: 26, color: C.rosa, marginTop: 6 }}>{ya === q.buena ? t.bien : t.casi} {q.opciones[i][q.buena]}</T><T>{q.luego[i]}</T>
         {aciertos ? <T style={s.sobre}>{t.aciertos(aciertos)}</T> : null}</>}
   </View>;
 }
@@ -48,10 +49,10 @@ export function Inicio3({ prefs, cambiar, t }: { prefs: Prefs; cambiar: (p: Part
   </View>;
 }
 const s = StyleSheet.create({
-  reto: { backgroundColor: C.anil, borderRadius: 4, padding: 20, marginTop: 8 },
+  reto: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 20, marginHorizontal: -16 },
   grande: { fontFamily: F.fuerte, fontSize: 32, lineHeight: 35, letterSpacing: -0.6, color: C.blanco, marginBottom: 6 },
   sobre: { fontSize: 14, lineHeight: 20, color: C.gris },
   h: { fontFamily: F.fuerte, fontSize: 20, lineHeight: 26, letterSpacing: -0.3 },
   opcion: { borderTopWidth: 1, borderTopColor: C.linea, paddingVertical: 3 },
-  inicio: { backgroundColor: C.niebla, borderRadius: 4, paddingVertical: 6, marginBottom: 8 },
+  inicio: { backgroundColor: C.blanco, borderRadius: 4, paddingVertical: 6, marginBottom: 8 },
 });

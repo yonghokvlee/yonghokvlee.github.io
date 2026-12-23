@@ -12,7 +12,6 @@ node scripts/pantallas.mjs            # teléfonos chicos, letra grande, tres id
 node scripts/accesible.mjs            # contraste, nombres y tamaño de los botones
 node scripts/diario.ts                # variedad de un día a otro
 node scripts/costumbre.ts             # motivo nuevo para abrir en 60 días
-node scripts/primera.mjs              # toques para configurar
 ```
 
 ## Agenda
