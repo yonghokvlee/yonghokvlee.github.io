@@ -80,9 +80,11 @@ export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas
   return mezclar(elegidas, r).sort((a, b) => a.d - b.d).map((i) => i.id);
 }
 
-/** Cinco preguntas iguales para todos los que abren la app el mismo día: una de cada materia. */
-export function retoDe(dia: number, azar: (s: number) => Azar): string[] {
-  return (Object.keys(MATERIAS) as Materia[]).map((mat) => { const l = FIJAS.filter((p) => p.m === mat && !p.l && p.d < 3), orden = mezclar(l, azar(77)); return orden[dia % orden.length].id; });
+/** Cinco preguntas del día, solo de las pruebas que lleva la persona. Quienes llevan las mismas pruebas ven las mismas cinco. */
+export function retoDe(dia: number, mats: Materia[], azar: (s: number) => Azar): string[] {
+  const orden = (Object.keys(MATERIAS) as Materia[]).filter((m) => mats.includes(m)), listas = orden.map((m) => mezclar(FIJAS.filter((p) => p.m === m && !p.l && p.d < 3), azar(77)));
+  // Con menos de cinco pruebas, la que recibe dos cambia cada día.
+  return Array.from({ length: 5 }, (_, k) => { const x = (k + dia) % listas.length, l = listas[x], n = Math.floor(k / listas.length); return l[(dia * Math.ceil(5 / listas.length) + n) % l.length].id; });
 }
 /** Simulacro: cada tema con el peso de la guía, sin repetir. */
 export function simulacro(mat: Materia, r: Azar, cuantas = 20): string[] {

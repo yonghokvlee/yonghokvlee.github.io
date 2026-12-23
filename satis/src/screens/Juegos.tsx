@@ -40,9 +40,9 @@ export function Rafaga({ datos, salir, acabar, fin }: { datos: Datos; salir: () 
 }
 
 export function Reto({ datos, dia, salir, guardar, compartir, rafaga }: { datos: Datos; rafaga: (() => void) | null; dia: number; salir: () => void; guardar: (r: boolean[]) => void; compartir: (r: boolean[]) => void }) {
-  const ids = useMemo(() => retoDe(dia, conSemilla), [dia]), [res, setRes] = useState<boolean[]>(datos.reto.dia === dia ? datos.reto.res : []), [elegida, setE] = useState(-1); useAtras(salir);
+  const ids = useMemo(() => retoDe(dia, datos.mats, conSemilla), [dia]), [res, setRes] = useState<boolean[]>(datos.reto.dia === dia ? datos.reto.res : []), [elegida, setE] = useState(-1); useAtras(salir);
   if (res.length >= 5 && elegida < 0) return <Pantalla titulo={tr('Reto de hoy')} salir={salir} fondo={C.cielo} pie={<><Boton testID="compartir" texto={tr('Retar a alguien')} onPress={() => compartir(res)} /><View style={{ flexDirection: 'row' }}>{rafaga ? <Boton testID="a-rafaga" tono="texto" style={{ flex: 1.4 }} texto={tr('Ahora la ráfaga')} onPress={rafaga} /> : null}<Boton testID="listo" tono="texto" style={{ flex: 1 }} texto={tr('Listo')} onPress={salir} /></View></>}>
-    <T testID="puntos" style={{ fontFamily: F.g, fontSize: 64, lineHeight: 72 }}>{res.filter(Boolean).length}/5</T><T>{tr('Hoy todos tienen las mismas cinco preguntas, una de cada materia. Mañana cambian.')}</T>
+    <T testID="puntos" style={{ fontFamily: F.g, fontSize: 64, lineHeight: 72 }}>{res.filter(Boolean).length}/5</T><T>{tr('Quien lleva tus mismas pruebas tiene hoy estas mismas cinco. Mañana cambian.')}</T>
     <View style={{ gap: 10, marginTop: 18 }}>{ids.map((x, i) => { const p = abrir(x, dia); return <View key={x} style={[e.caja, { flexDirection: 'row', gap: 10, padding: 12 }]}><Icono d={res[i] ? I.si : I.x} color={res[i] ? C.bien : C.mal} /><View style={{ flex: 1 }}><T style={{ fontSize: 17, lineHeight: 23, color: C.gris }}>{p.q}</T><T style={{ fontFamily: F.m }}>{p.ok}</T></View></View>; })}</View>
   </Pantalla>;
   const k = elegida >= 0 ? res.length - 1 : res.length, p = abrir(ids[k], dia), bien = elegida >= 0 && p.op[elegida] === p.ok;

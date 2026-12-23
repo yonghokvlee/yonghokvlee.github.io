@@ -7,6 +7,7 @@ import { anotarCorte, MAX_DIA, tocaCorte } from '../src/logic/cortes.ts';
 import { marcarDia, MAX_CARPAS, numDia, SIN_RACHA, verRacha } from '../src/logic/dias.ts';
 import { metasDe, SIN_METAS } from '../src/logic/metas.ts';
 import { ITEMS } from '../src/data/banco.ts';
+import type { Materia } from '../src/data/tipos.ts';
 import { armar, type Memoria, responder, retoDe, simulacro } from '../src/logic/repaso.ts';
 import { cuantasCaben, MAX_PREG, MIN_PREG, nuevoRitmo, RITMO_INICIAL } from '../src/logic/ritmo.ts';
 
@@ -43,7 +44,7 @@ test('Ritmo: la subida se ajusta a quien lee despacio y vuelve sola', () => {
   let r = RITMO_INICIAL; for (let i = 0; i < 12; i++) r = nuevoRitmo(r, 40 * 8, 8); assert.ok(Math.abs(r - 40) < 1); assert.equal(nuevoRitmo(20, 0, 8), 20);
 });
 test('Subida, reto y simulacro nunca repiten una pregunta', () => {
-  let m = {}; for (let d = 0; d < 40; d++) { const l = armar(m, ['len', 'qui'], d, conSemilla(d)); assert.equal(new Set(l).size, 12); l.forEach((id, i) => { m = responder(m, id, i % 3 > 0, d); }); assert.equal(new Set(retoDe(d, conSemilla)).size, 5); }
+  let m = {}; for (let d = 0; d < 40; d++) { const l = armar(m, ['len', 'qui'], d, conSemilla(d)); assert.equal(new Set(l).size, 12); l.forEach((id, i) => { m = responder(m, id, i % 3 > 0, d); }); assert.equal(new Set(retoDe(d, ['len', 'qui'], conSemilla)).size, 5); }
   for (const x of ['len', 'mat', 'fis', 'qui', 'bio'] as const) assert.equal(new Set(simulacro(x, conSemilla(3))).size, 20);
 });
 test('Lo guardado con forma rara no traba la app', () => {
@@ -56,4 +57,11 @@ test('volver después de dos semanas: primero lo que mejor se sabía', () => {
   const flojas = (hoy: number) => armar(m, ['len'], hoy, conSemilla(4)).filter((id) => m[id]?.c === 0).length;
   assert.ok(flojas(20) === 0, 'tras la pausa salen primero las firmes');
   assert.ok(flojas(5) > 0, 'sin pausa salen primero las flojas');
+});
+test('El reto solo trae pruebas que la persona lleva y es igual para quien lleva las mismas', () => {
+  for (const mats of [['len'], ['mat', 'len'], ['bio', 'len', 'mat', 'qui', 'fis']] as Materia[][]) {
+    const vistas = new Set<string>();
+    for (let d = 0; d < 14; d++) { const l = retoDe(d, mats, conSemilla); assert.equal(new Set(l).size, 5); assert.deepEqual(l, retoDe(d, [...mats].reverse(), conSemilla)); for (const id of l) { assert.ok(mats.includes(ITEMS.find((i) => i.id === id)!.m)); vistas.add(id); } }
+    assert.equal(vistas.size, 70, 'dos semanas sin repetir');
+  }
 });
