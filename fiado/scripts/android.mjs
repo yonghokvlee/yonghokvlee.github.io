@@ -13,6 +13,13 @@ if (!s.includes('EXACT_ALARM')) s = s.replace('</manifest>', '    <uses-permissi
 // La app dibuja todo en WebView: no hace falta que androidx pida fuentes de emoji a Google Play Services al abrir.
 if (!s.includes('EmojiCompatInitializer')) s = s.replace('</application>', '    <provider android:name="androidx.startup.InitializationProvider" android:authorities="${applicationId}.androidx-startup" android:exported="false" tools:node="merge"><meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" tools:node="remove"/></provider>\n    </application>');
 if (!s.includes('dataExtractionRules')) throw new Error('copia'); fs.writeFileSync(m, s);
+// El lector de fotos trae cinco alfabetos; la app solo lee el latino, así que los otros no entran al APK
+const g = 'android/app/build.gradle'; let gs = fs.readFileSync(g, 'utf8');
+if (!gs.includes('text-recognition-chinese')) fs.writeFileSync(g, gs + `
+configurations.configureEach {
+${['chinese', 'devanagari', 'japanese', 'korean'].map(a => `    exclude group: 'com.google.mlkit', module: 'text-recognition-${a}'`).join('\n')}
+}
+`);
 // Icono de aviso: silueta blanca
 fs.mkdirSync('android/app/src/main/res/drawable', { recursive: true });
 fs.writeFileSync('android/app/src/main/res/drawable/ic_aviso.xml', '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFFFF" android:pathData="M5,3h14v18H5z M8,7h8v1.5H8z M8,11h8v1.5H8z M8,15h5v1.5H8z" android:fillType="evenOdd"/></vector>');

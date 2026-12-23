@@ -26,6 +26,8 @@ while [ $i -le 6 ]; do
   adb shell am force-stop $APP; sleep 1
 done
 ( cd pruebas && maestro test ../tests/flujo.yaml ) || { por_google && echo "CERRADA POR GOOGLE PLAY SERVICES, se repite" && ( cd pruebas && maestro test ../tests/flujo.yaml ); } || { diagnostico; exit 1; }
+# El lector de fotos responde sin los alfabetos que se quitaron (si falla se dice al final, para ver también la copia)
+adb shell am start -W -n $APP/.MainActivity > /dev/null; sleep 5; foto=bien; node tests/lectura.mjs || { foto=mal; adb logcat -d | grep -iE "NoClassDef|mlkit|TextRecog" | tail -20 | cut -c1-250; }
 adb root; sleep 3; adb wait-for-device; adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone America/Guatemala; adb shell "date $(TZ=America/Guatemala date -d '+5 days' +%m%d)1800$(date +%Y).00"; sleep 5
 ( cd pruebas && maestro test ../tests/flujo-cierre.yaml ) || { diagnostico; exit 1; }
 ( cd pruebas && maestro test ../tests/flujo-copia.yaml ) || { diagnostico; exit 1; }
@@ -37,3 +39,4 @@ adb uninstall $APP; adb install android/app/build/outputs/apk/debug/app-debug.ap
 echo "copia recuperada"; sleep 3; echo "== avisos programados"; adb shell dumpsys alarm | grep -c apuntemelo || true
 adb logcat -d | grep -E "FATAL|chromium.*(ERROR|Uncaught)|Capacitor.*(Error|error)" > pruebas/errores.txt || true; cat pruebas/errores.txt; ! grep FATAL pruebas/errores.txt
 if adb logcat -d -b events | grep -E "am_anr|am_crash" | grep $APP; then exit 1; fi
+[ $foto = bien ] || { echo "la foto no se leyó"; exit 1; }

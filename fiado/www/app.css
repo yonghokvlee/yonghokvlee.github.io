@@ -42,7 +42,9 @@ main h2{padding:22px 20px 10px calc(var(--margen) + 14px);border-bottom:1px soli
 .etiqueta{margin:12px 22px 0 var(--margen);background:#fff;color:var(--tinta);padding:6px;border-radius:3px}
 .etiqueta>div{border:1.500px solid var(--rojo);border-radius:2px;padding:14px 16px 12px}
 .etiqueta b{display:block;font-size:clamp(30px,10.500vw,42px);line-height:1;font-weight:700;font-stretch:80%;letter-spacing:-.015em;padding-bottom:10px;border-bottom:1px solid var(--raya)}
-.etiqueta span{display:block;padding-top:8px;font-size:16px;color:var(--gris)}
+.etiqueta input{display:block;width:100%;height:48px;border:0;padding:4px 0 0;background:none;font-size:22px;font-weight:600;color:var(--verde2)}.etiqueta input::placeholder{font-weight:400;font-size:18px}
+.etiqueta>div:has(input:not(:placeholder-shown):not(:focus)) b{font-size:16px;font-weight:500;letter-spacing:0;padding-bottom:6px}.etiqueta input:not(:placeholder-shown):not(:focus){font-size:clamp(26px,8.6vw,36px);height:56px;font-weight:700;font-stretch:80%;color:var(--tinta);text-overflow:ellipsis}
+.cab>.tienda{font-size:22px;font-weight:700;font-stretch:85%}
 .nuevo h1{margin:0;padding:20px 20px 0 calc(var(--margen) + 14px);font-size:clamp(20px,6.4vw,27px);line-height:1.2;font-weight:600;letter-spacing:-.01em}
 .dice{display:flex;align-items:center;gap:8px;min-height:54px;padding:4px 20px 4px calc(var(--margen) + 12px);color:var(--verde2);border-bottom:1px solid var(--raya);font-size:16px;line-height:1.2}.dice svg{width:20px;height:20px;flex:none}
 .prueba .cu,.prueba .mon{clip-path:inset(0 100% 0 0)}.prueba .ya .cu{clip-path:none;transition:clip-path .28s ease-out}.prueba .ya .mon{clip-path:none;transition:clip-path .2s .22s ease-out}
@@ -102,3 +104,4 @@ summary{min-height:48px;display:flex;align-items:center;font-weight:600;color:va
 #aviso>div{pointer-events:auto;max-width:492px;margin:auto;background:var(--tinta);color:#fff;border-radius:8px;padding:8px 8px 8px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #aviso span{flex:1;min-width:130px}#aviso b{font-weight:600}#aviso button{color:#A9D9BF;font-weight:600;min-height:48px;padding:0 12px}.tras{color:#A9D9BF}
 @media(max-height:640px){.etiqueta{margin-top:4px}.etiqueta>div{padding:9px 14px 8px}.pasta{padding-bottom:16px}.nuevo h1{padding-top:12px}.tec button{height:48px}.cif{font-size:34px;min-height:48px;line-height:48px}.cif.vac{font-size:26px}.pliego .gr{font-size:32px}.total{font-size:46px}}
+.priv h2{font-size:18px;margin:20px 0 4px}.priv p{margin:4px 0}

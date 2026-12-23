@@ -69,6 +69,7 @@ await p.clock.setFixedTime(new Date('2026-12-20T18:30:00-06:00')); await di(p, '
 { const disco = `${nativo}`.replace(/^\(\) => \{/, '').replace(/\}$/, '') + `; Capacitor.Plugins.Filesystem = { writeFile: async x => { sessionStorage.copia = x.data; return { uri: 'x' }; }, readFile: async () => { if (!sessionStorage.copia) throw 0; return { data: sessionStorage.copia }; } };`;
   const p = await sesion({ nativo: disco }); await di(p, 'Doña Marta pan 45'); await p.click('[data-a=apuntar]'); await pausa(p);
   await p.click('[data-a=ajustes]'); await revisar(p, '27-copia'); await p.click('#nu'); await pausa(p); assert.match(await p.evaluate(() => sessionStorage.copia), /Doña Marta/);
+  await p.click('[data-a=privacidad]'); await p.waitForSelector('.priv:has-text("ML Kit")'); await revisar(p, '30-privacidad'); await p.goBack(); await pausa(p); await p.click('[data-a=ajustes]');
   await p.click('[data-a=licencias]'); await p.waitForSelector('.lic:has-text("rough-notation")'); await revisar(p, '28-licencias');
   await p.evaluate(() => { sessionStorage.mem = '{}'; }); await p.reload(); await p.waitForSelector('[data-t=total]'); assert.equal(await saldo(p), 'Q45');
   await p.click('[data-a=ajustes]'); assert.ok(await p.isChecked('#nu')); await p.click('#nu'); await pausa(p); assert.equal(await p.evaluate(() => sessionStorage.copia), '{}');

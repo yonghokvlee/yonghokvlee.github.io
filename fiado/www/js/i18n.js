@@ -1,7 +1,7 @@
 const T = {
   es: {
     frCero: "{n} ya no le debe nada", frCeros: "{n} clientes quedaron en cero hoy", frMas: "Hoy le pagaron más de lo que fió", frTodo: "Todo quedó apuntado", frBaja: "Le deben {q} menos que hace una semana", nubeT: "Copia automática", nubeC: "En su cuenta de Google", nubeS: "Si pierde o cambia el teléfono, instala la app con la misma cuenta de Google y su cuaderno vuelve solo.", nubeN: "Los nombres, números y deudas de sus clientes se guardan en su cuenta de Google. Android hace la copia más o menos una vez al día, con wifi. El teléfono debe tener encendida la copia de seguridad de Google.", ahoraNo: "Ahora no", activar: "Activar", nubeOk: "Copia automática activada", licencias: "Licencias", privadoN: "Los nombres, teléfonos y cuentas se quedan en este teléfono y en la copia de su cuenta de Google. Al hablar, el reconocimiento de voz de Google puede usar internet.",
-    promesaA: "Dígalo y queda apuntado", deFiados: "Cuaderno de fiados", toque: "Toque y hable", phN: "o escríbalo aquí", yaTengo: "Pasar mi cuaderno de papel",
+    promesaA: "Dígalo y queda apuntado", privacidad: "Privacidad", suTienda: "Nombre de su tienda", toque: "Toque y hable", phN: "o escríbalo aquí", yaTengo: "Pasar mi cuaderno de papel",
     cuaderno: 'De su cuaderno', tras: 'Pagó después de su mensaje', trasMes: 'Después de su mensaje', faltaTienda: '¿Cómo se llama su tienda?',
     mas: 'Más',
     racha: '{n} días seguidos con el cuaderno al día', racha1: 'Hoy dejó el cuaderno al día', avCobro: 'Hoy le pagan a sus clientes', avCobroS: 'Toca cobrarles a {n}. Los mensajes ya están escritos.', avCierre: '¿Cómo le fue hoy?', avCierreS: 'Cierre el día y deje el cuaderno listo.', avisosL: 'Avisarme en día de pago y al cerrar',
@@ -16,7 +16,7 @@ const T = {
   },
   en: {
     frCero: "{n} owes you nothing now", frCeros: "{n} customers cleared their debt today", frMas: "You collected more than you lent today", frTodo: "Everything is written down", frBaja: "You are owed {q} less than a week ago", nubeT: "Automatic backup", nubeC: "In your Google account", nubeS: "If you lose or change your phone, install the app with the same Google account and your ledger comes back.", nubeN: "Your customers' names, numbers and debts are stored in your Google account. Android backs up about once a day, on wifi. Google backup must be on in the phone settings.", ahoraNo: "Not now", activar: "Turn on", nubeOk: "Automatic backup is on", licencias: "Licenses", privadoN: "Names, phones and balances stay on this phone and in the backup in your Google account. When you speak, Google speech recognition may use the internet.",
-    promesaA: "Say it and it's written down", deFiados: "Store credit ledger", toque: "Tap and speak", phN: "or type it here", yaTengo: "Copy my paper notebook",
+    promesaA: "Say it and it's written down", privacidad: "Privacy", suTienda: "Name of your shop", toque: "Tap and speak", phN: "or type it here", yaTengo: "Copy my paper notebook",
     cuaderno: 'From your notebook', tras: 'Paid after your message', trasMes: 'Paid after your message', faltaTienda: 'What is your shop called?',
     mas: 'More',
     racha: 'Notebook up to date {n} days in a row', racha1: 'First day with the notebook up to date', avCobro: 'Your customers get paid today', avCobroS: '{n} to collect from. The messages are ready.', avCierre: 'How did today go?', avCierreS: 'Close the day and leave the notebook ready.', avisosL: 'Remind me on paydays and at closing',
@@ -31,7 +31,7 @@ const T = {
   },
   ko: {
     frCero: "{n} 외상이 0이 됐어요", frCeros: "오늘 손님 {n}명이 외상을 다 갚았어요", frMas: "오늘은 외상보다 받은 돈이 더 많아요", frTodo: "오늘 외상을 모두 적었어요", frBaja: "일주일 전보다 받을 돈이 {q} 줄었어요", nubeT: "자동 백업", nubeC: "내 Google 계정에 저장", nubeS: "폰을 잃어버리거나 바꿔도 같은 Google 계정으로 앱을 설치하면 장부가 돌아와요.", nubeN: "손님 이름, 번호, 외상이 내 Google 계정에 저장됩니다. Android가 와이파이에서 하루에 한 번쯤 백업해요. 폰 설정에서 Google 백업이 켜져 있어야 합니다.", ahoraNo: "나중에", activar: "켜기", nubeOk: "자동 백업을 켰어요", licencias: "라이선스", privadoN: "이름, 전화번호, 외상은 이 폰과 내 Google 계정 백업에 저장됩니다. 말로 적을 때는 Google 음성 인식이 인터넷을 쓸 수 있어요.",
-    promesaA: "말하면 바로 적혀요", deFiados: "외상 장부", toque: "눌러서 말하기", phN: "또는 여기에 쓰기", yaTengo: "쓰던 공책 옮기기",
+    promesaA: "말하면 바로 적혀요", privacidad: "개인정보", suTienda: "가게 이름을 쓰세요", toque: "눌러서 말하기", phN: "또는 여기에 쓰기", yaTengo: "쓰던 공책 옮기기",
     cuaderno: '공책에서 옮긴 외상', tras: '메시지를 받고 갚았어요', trasMes: '메시지 뒤에 갚은 돈', faltaTienda: '가게 이름이 무엇인가요?',
     mas: '더 보기',
     racha: '{n}일 연속으로 장부를 마감했어요', racha1: '첫 마감이에요', avCobro: '오늘은 손님들 월급날이에요', avCobroS: '연락할 손님 {n}명. 메시지는 준비돼 있어요.', avCierre: '오늘 하루 어땠나요?', avCierreS: '하루를 마감하고 장부를 정리하세요.', avisosL: '월급날과 마감 시간에 알려 주기',
