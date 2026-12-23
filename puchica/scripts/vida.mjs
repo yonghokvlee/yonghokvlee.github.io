@@ -43,15 +43,15 @@ export function vida(V, S, n, semilla, viaje = 7) {
   const r = conSemilla(semilla), cuenta = Array(DIAS + 1).fill(0); let anuncios = 0, premiados = 0, mins = 0, ses = 0, abre = 0, solos = 0, mesas = 0;
   for (let u = 0; u < n; u++) {
     let q = r(), g = GENTE[0]; for (const x of GENTE) { g = x; if ((q -= x.peso) < 0) break; }
-    const f = Math.exp(S.disp * normal(r)), avisa = r() < V.avisos; let ayer = true, vistas = 0, faltas = 0, ayerVio = 0;
+    const f = Math.exp(S.disp * normal(r)), avisa = r() < V.avisos; let ayer = true, vistas = 0, faltas = 0, harto = 0;
     for (let d = 0; d <= DIAS; d++) {
       const frescas = Math.max(0, V.preguntas - vistas), retoNuevo = V.preguntas && d * POR_DIA < V.preguntas;
       // Minutos de juego para uno que hoy todavía son nuevos.
       const m = Math.min(g.libre, (V.preguntas ? (retoNuevo ? 1.5 : 0.7) : 0) + Math.min(6, frescas * 0.25) + (V.sinFin ? g.libre : 0));
       let p = 1 - Math.exp(-S.k * f * (m / (m + S.m0)) * Math.pow(d + 1, -S.caida) * Math.pow(0.98, faltas));
       if (V.racha && ayer) p *= S.racha; if (avisa) p *= S.aviso; p *= S.gancho ** (V.diario + (d < (V.ruta ?? 0) ? 1 : 0));
-      // Cada anuncio de ayer quita un poco de ganas de volver.
-      p *= (1 - S.molesta) ** ayerVio; ayerVio = 0;
+      // Cada anuncio visto quita ganas de volver. SUPUESTO: la molestia se pasa despacio, 15 % por día.
+      p *= (1 - S.molesta) ** harto; harto *= 0.85;
       // Los mismos dados para todas las versiones: así la diferencia es de la app y no de la suerte.
       const [a1, a2, a3, a4, a5] = [r(), r(), r(), r(), r()], pm = V.grupo ? g.reunion * S.recuerda * Math.min(1, f) * Math.pow(d + 1, -S.olvido) : 0;
       p = Math.min(0.97, p); const mesa = a1 < pm, solo = d === 0 || a2 < p; cuenta[d] += d ? 1 - (1 - p) * (1 - pm) : 1;
@@ -60,8 +60,8 @@ export function vida(V, S, n, semilla, viaje = 7) {
       faltas = 0;
       if (V.anuncios && d >= V.anuncios.gracia) {
         // Un corte por resultado: el reto, la carga y cada viaje. SUPUESTO: en una reunión hay cuatro cortes, y 12 % de los viajes termina con un anuncio premiado.
-        const viajes = solo ? 1 + (a4 < 0.45) + (a5 < 0.2) : 0, cortes = Math.min(V.anuncios.tope, (solo ? 1 + viajes : 0) + (mesa ? 4 : 0));
-        ayerVio = cortes; anuncios += cortes; premiados += viajes * (V.anuncios.premio ?? 0);
+        const viajes = solo ? 1 + (a4 < 0.45) + (a5 < 0.2) : 0, cortes = Math.max(0, Math.min(V.anuncios.tope, (solo ? 1 + viajes : 0) + (mesa ? 4 : 0) - (d === 0 ? V.anuncios.libres ?? 0 : 0)));
+        harto += cortes; anuncios += cortes; premiados += viajes * (V.anuncios.premio ?? 0);
       }
       if (d === 0) continue;
       abre++;

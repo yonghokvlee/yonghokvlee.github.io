@@ -23,6 +23,7 @@ import { armarViaje, choca, CON_GLOSA, estrellas, PASOS } from '../src/logic/via
 import { DEPTOS, POR_DEPTO, VIAJES } from '../src/data/deptos.ts';
 import { preguntasDe } from '../src/logic/lugares.ts';
 import { GRUPO, proximos, RACHA, SOLO, ULTIMO } from '../src/logic/avisos.ts';
+import { anotar, CERO, leerCuenta, REGLAS as TOPES, toca } from '../src/anuncios/politica.ts';
 import { KM_META, nivel, NIVELES, sumarKm } from '../src/logic/ruta.ts';
 
 // Generador con semilla: los resultados son reproducibles.
@@ -298,6 +299,19 @@ test('B5 la vuelta: cada viaje pregunta algo de su departamento y casi nada se r
     }
   }
   assert.ok(local >= 57, `${local} de 60 viajes`); assert.ok(pronto / total < 0.1, `${pronto} de ${total}`);
+});
+
+test('H3 anuncios: nunca al principio, nunca seguidos y con tope diario', () => {
+  const min = 60_000, base = { partidas: 9, ahora: 100 * min, dia: 5, abierta: 0 };
+  for (let p = 0; p <= TOPES.libres; p++) assert.ok(!toca(CERO, { ...base, partidas: p }), `anuncio en la partida ${p}`);
+  assert.ok(toca(CERO, base)); assert.ok(!toca(CERO, { ...base, abierta: base.ahora - 20_000 }), 'salió recién abierta la app');
+  // Un día entero de jugar sin parar, con un resultado cada 40 segundos.
+  let c = CERO; const salidas: number[] = [];
+  for (let t = 0; t < 600 * min; t += 40_000) if (toca(c, { ...base, ahora: t })) { c = anotar(c, t, 5); salidas.push(t); }
+  assert.equal(salidas.length, TOPES.porDia); salidas.forEach((t, i) => i && assert.ok(t - salidas[i - 1] >= TOPES.separacion));
+  assert.ok(toca(c, { ...base, ahora: 2000 * min, dia: 6 }), 'mañana se reinicia');
+  assert.ok(toca({ ...c, dia: 6, hoy: 1, ultimo: 9e12 }, { ...base, dia: 6 }), 'el reloj atrasado lo bloqueó');
+  for (const malo of [null, '', '{}', '{"dia":"x"}', '[1]']) assert.deepEqual(leerCuenta(malo), CERO); assert.deepEqual(leerCuenta(JSON.stringify(c)), c);
 });
 
 test('B5 avisos: uno por día, siete días, todos distintos y a buena hora', () => {

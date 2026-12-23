@@ -17,7 +17,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const [W, H] = (process.argv[2] ?? '393x852').split('x').map(Number);
 const dir = `.cache/pantallas/${W}x${H}`;
 mkdirSync(dir, { recursive: true });
-const fallos = { C1: [], C2: [], C3: [], C4: [], C5: [], D1: [], D2: [], D3: [], D4: [], D5: [], F1: [], F3: [], F4: [], F5: [], G3: [], G4: [] };
+const fallos = { C1: [], C2: [], C3: [], C4: [], C5: [], D1: [], D2: [], D3: [], D4: [], D5: [], F1: [], F3: [], F4: [], F5: [], G3: [], G4: [], H1: [], H2: [] };
 const exige = (k, ok, msg) => { if (!ok) fallos[k].push(msg); };
 
 const srv = await servir('dist');
@@ -414,6 +414,24 @@ await paso('G4', async () => {
   exige('G4', /redondo/.test(await id('ruta-diaria').innerText()) && (await guardado()).regalos === 1, 'inicio no celebra el día completo');
   await toque('reto'); exige('G4', !(await salirDe('otra-cosa')).includes('¡Día redondo!'), 'premia dos veces el mismo día');
   await dejar({ viaje: '' }); await toque('ruta-parrilla'); await id('regalos').waitFor(); await revisar('28-regalos'); await toque('arrancar'); await id('tablero').waitFor(); const g2 = await guardado(); exige('G4', JSON.parse(g2.viaje).cambios === 2 && g2.regalos === 0, 'el regalo no llegó al viaje');
+});
+// --- Anuncios: solo después de un resultado, nunca al jugar, y el premiado solo si se pide
+await paso('H1', async () => {
+  const vistos = () => p.evaluate(() => globalThis.__anuncios.vistos.join()), casi = Array.from({ length: LADO * LADO }, (_, k) => (k < LADO - 1 ? 1 : k >= LADO && (Math.floor(k / LADO) + k) % 2 ? 2 : 0));
+  const conAnuncios = async (premio) => { await p.evaluate((premio) => { globalThis.__anuncios = { vistos: [], premio }; }, premio); await p.clock.runFor(61e3); };
+  const perder = { viaje: JSON.stringify({ g: casi, mano: [0, 12, 12], pts: 290, filas: 3, combo: 0, tandas: 5, cambios: 0 }), viajePremio: false };
+  const apurar = async () => { await toque('bulto-0'); const t = await id('tablero').boundingBox(); await p.mouse.click(t.x + t.width * (7.5 / 8), t.y + t.height / 16); await p.clock.runFor(1500); };
+  await limpio(); await dejar({ ...perder, partidas: 9, recordViaje: 999 }); await inicio(); await conAnuncios(true);
+  await toque('ruta-parrilla'); await toque('arrancar'); await apurar(); await id('empuje').waitFor(); await revisar('30-empuje'); exige('H1', (await vistos()) === '', 'salió un anuncio sin pedirlo a media partida');
+  await toque('mirar'); await id('empuje').waitFor({ state: 'detached' }); let g = await guardado(), v = JSON.parse(g.viaje);
+  exige('H2', (await vistos()) === 'premiado' && g.viajePremio && v.mano.some((q) => q >= 0 && [...Array(LADO * LADO).keys()].some((k) => cabe(v.g, q, k % LADO, Math.floor(k / LADO)))), 'el premio no destrabó el viaje');
+  // Una sola vez por viaje; sin premio no se regala nada; y después del resultado va el de pantalla completa.
+  await dejar({ ...perder, viajePremio: true }); await inicio(); await conAnuncios(true); await toque('ruta-parrilla'); await toque('arrancar'); await apurar(); await id('total').waitFor(); exige('H2', true, '');
+  exige('H1', (await vistos()) === '', 'el anuncio tapó el resultado'); await p.clock.runFor(200e3); await salirDe('otra'); await id('tablero').waitFor(); exige('H1', (await vistos()) === 'pantalla', `después del resultado: ${await vistos()}`);
+  await dejar(perder); await inicio(); await conAnuncios(false); await toque('ruta-parrilla'); await toque('arrancar'); await apurar(); await toque('mirar'); await p.clock.runFor(300); exige('H2', (await id('empuje').count()) === 1 && !(await guardado()).viajePremio, 'dio el premio sin ver el anuncio');
+  await toque('terminar'); await id('total').waitFor();
+  // Los primeros resultados de una persona nueva van limpios.
+  await limpio(); await conAnuncios(true); await toque('reto'); await toque('arrancar'); for (let i = 0; i < 5; i++) { await toque('op-0'); await toque('siguiente'); } await p.clock.runFor(200e3); await salirDe('atras'); await id('reto').waitFor(); exige('H1', (await vistos()) === '', 'anuncio en la primera partida');
 });
 // --- En inglés y en coreano: las mismas pantallas, sin español suelto y sin desbordes
 for (const [cod, TEXTOS, GLOSAS] of [['en', EN, GLOSAS_EN], ['ko', KO, GLOSAS_KO]]) await paso('D3', async () => {

@@ -32,20 +32,20 @@ const cap = await correr('node', ['scripts/capturas.mjs']);
 const pal = CATEGORIAS.flatMap((c) => c.palabras), norm = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const cuenta = Object.fromEntries(CATEGORIAS.map((c) => [c.nombre, c.palabras.length]));
 nota('A1', 2, pal.length >= 450 && CATEGORIAS.length >= 10 && Object.values(cuenta).every((n) => n >= 40), `${pal.length} palabras, ${CATEGORIAS.length} categorías`);
-nota('A2', 3, new Set(pal.map((p) => norm(p.t))).size === pal.length && pal.every((p) => p.t.length <= 30) && CATEGORIAS.find((c) => c.id === 'chapinismos').palabras.every((p) => p.g));
+nota('A2', 2, new Set(pal.map((p) => norm(p.t))).size === pal.length && pal.every((p) => p.t.length <= 30) && CATEGORIAS.find((c) => c.id === 'chapinismos').palabras.every((p) => p.g));
 nota('A3', 2, PREGUNTAS.length >= 60 && new Set(PREGUNTAS.map((p) => p.q)).size === PREGUNTAS.length && PREGUNTAS.every((p) => new Set([p.ok, ...p.no].map(norm)).size === 4 && p.x.length >= 20), `${PREGUNTAS.length} preguntas`);
 const largas = PREGUNTAS.filter((p) => p.no.every((n) => n.length < p.ok.length)).length / PREGUNTAS.length;
 nota('A4', 2, largas <= 0.4, `${(largas * 100).toFixed(0)}% de correctas son la más larga`);
 const fuente = [...leer('src'), 'App.tsx'].map((f) => readFileSync(f, 'utf8')).join('\n') + readFileSync('store/ficha.json', 'utf8');
 const tu = fuente.match(/(?<![\p{L}])(tienes|puedes|quieres|eres|juega con|toca el|mantén|ponte|comparte|adivina la|intenta|inclina el|presiona)(?![\p{L}])/giu);
-nota('A5', 3, CATEGORIAS.filter((c) => c.local).length / CATEGORIAS.length >= 0.6 && !tu, tu ?? '');
+nota('A5', 2, CATEGORIAS.filter((c) => c.local).length / CATEGORIAS.length >= 0.6 && !tu, tu ?? '');
 const prohibidas = /\b(gallo beer|cerveza|cusha|aguardiente|ron|tequila|bolo|goma|tortrix|pollo campero|campero|mcdonald|starbucks|coca.?cola|pepsi|tigo|claro|bimbo|disney|marvel|nintendo|pok[eé]mon|walmart|presidente|diputado|arevalo|giammattei|partido politico|irtra|xetulul|hobbitenango)\b/i;
 const malas = [...pal.map((p) => `${p.t} ${p.g ?? ''}`), ...PREGUNTAS.flatMap((p) => [p.q, p.ok, ...p.no, p.x])].filter((x) => prohibidas.test(norm(x)));
-nota('A6', 3, malas.length === 0, malas);
+nota('A6', 2, malas.length === 0, malas);
 // B
-for (const [id, pts] of [['B1', 3], ['B2', 3], ['B3', 4], ['B4', 3], ['B5', 3], ['F2', 2], ['G1', 2], ['G2', 2]]) nota(id, pts, new RegExp(`^ok \\d+ - ${id} `, 'm').test(logica.s) && !new RegExp(`^not ok \\d+ - ${id} `, 'm').test(logica.s));
+for (const [id, pts] of [['B1', 3], ['B2', 3], ['B3', 4], ['B4', 3], ['B5', 3], ['F2', 2], ['G1', 2], ['G2', 2], ['H3', 2]]) nota(id, pts, new RegExp(`^ok \\d+ - ${id} `, 'm').test(logica.s) && !new RegExp(`^not ok \\d+ - ${id} `, 'm').test(logica.s));
 // C y D
-for (const [id, pts] of [['C1', 6], ['C2', 6], ['C3', 6], ['C4', 2], ['C5', 2], ['D1', 3], ['D2', 2], ['D3', 3], ['D4', 2], ['D5', 2], ['F1', 3], ['F3', 2], ['F4', 2], ['F5', 1], ['G3', 2], ['G4', 2]]) {
+for (const [id, pts] of [['C1', 5], ['C2', 4], ['C3', 5], ['C4', 2], ['C5', 2], ['D1', 2], ['D2', 2], ['D3', 2], ['D4', 2], ['D5', 2], ['F1', 2], ['F3', 2], ['F4', 2], ['F5', 1], ['G3', 2], ['G4', 2], ['H1', 4], ['H2', 2]]) {
   const f = e2e.flatMap((r, i) => (r.roto ? [`${TAM[i]}: ${r.roto}`] : r[id].map((x) => `${TAM[i]}: ${x}`)));
   nota(id, pts, f.length === 0, [...new Set(f)].join(' | '));
 }
@@ -53,7 +53,7 @@ const pasa = g5.s.match(/D7 sobre la mediana: (\d+) de (\d+)/); nota('G5', 2, pa
 // E
 let cfg = {}; try { cfg = JSON.parse(config.s.slice(config.s.indexOf('{'), config.s.lastIndexOf('}') + 1)); } catch { /* inválida */ }
 const permisos = (cfg._internal?.modResults?.android?.manifest?.manifest?.['uses-permission'] ?? []).filter((x) => x.$['tools:node'] !== 'remove').map((x) => x.$['android:name'].split('.').pop());
-const sobran = permisos.filter((x) => !['VIBRATE', 'MODIFY_AUDIO_SETTINGS', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED'].includes(x));
+const sobran = permisos.filter((x) => !['VIBRATE', 'MODIFY_AUDIO_SETTINGS', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED', 'INTERNET', 'ACCESS_NETWORK_STATE', 'WAKE_LOCK', 'AD_ID'].includes(x));
 nota('E1', 2, tipos.ok && cfg.android?.package && cfg.android?.versionCode && cfg.version && permisos.length > 0 && !sobran.length, tipos.ok ? `permisos: ${permisos}` : tipos.s);
 const hbc = ios.ok ? leer('dist-android').filter((f) => f.endsWith('.hbc')) : [];
 const mb = hbc.reduce((a, f) => a + statSync(f).size, 0) / 1048576;
@@ -66,8 +66,12 @@ const ip = await sharp('store/play/icono-512.png').metadata(), gp = existsSync('
 nota('E4', 2, ic.width === 1024 && !ic.hasAlpha && ip.width === 512 && ip.height === 512 && gp.width === 1024 && gp.height === 500 && !gp.hasAlpha);
 const cs = cap.ok ? await Promise.all(readdirSync('store/play').filter((f) => f.startsWith('captura')).map((f) => sharp(`store/play/${f}`).metadata())) : [];
 nota('E5', 2, cs.length >= 5 && cs.every((m) => m.width === 1080 && m.height === 1920 && !m.hasAlpha), cap.ok ? `${cs.length} capturas` : cap.s.slice(-300));
-const deps = Object.keys(JSON.parse(readFileSync('package.json', 'utf8')).dependencies), rastreo = deps.filter((d) => /analytic|firebase|ads|admob|segment|amplitude|mixpanel|facebook|fbsdk|appsflyer|adjust|sentry/i.test(d));
-nota('E6', 2, existsSync('store/privacidad.html') && existsSync('store/soporte.html') && !rastreo.length, rastreo);
+const deps = Object.keys(JSON.parse(readFileSync('package.json', 'utf8')).dependencies), rastreo = deps.filter((d) => d !== 'react-native-google-mobile-ads' && /analytic|firebase|ads|admob|segment|amplitude|mixpanel|facebook|fbsdk|appsflyer|adjust|sentry/i.test(d));
+nota('E6', 2, existsSync('store/privacidad.html') && existsSync('store/soporte.html') && !rastreo.length && /AdMob/.test(readFileSync('store/privacidad.html', 'utf8')) && !/sin anuncios|no trae anuncios|has no ads|광고도 계정도 없/i.test(fuente), rastreo);
+// H4: con los números de prueba no se cobra nada. Solo pasa cuando la cuenta de AdMob es la de verdad.
+const ids = readFileSync('src/anuncios/ids.ts', 'utf8'), propio = (x) => /ca-app-pub-\d{16}/.test(x ?? '') && !x.includes('3940256099942544');
+const deLaApp = JSON.parse(readFileSync('app.json', 'utf8')).expo.plugins.find((x) => x[0] === 'react-native-google-mobile-ads')?.[1].androidAppId;
+nota('H4', 2, propio(ids.match(/pantalla: '([^']+)'/)?.[1]) && propio(ids.match(/premiado: '([^']+)'/)?.[1]) && propio(deLaApp), 'faltan los números de AdMob del dueño');
 // E7: la última corrida exitosa en Android tiene que corresponder al código actual.
 const rama = (await correr('git', ['rev-parse', '--abbrev-ref', 'HEAD'])).s.trim();
 const api = await correr('gh', ['api', '-X', 'GET', 'repos/yonghokvlee/yonghokvlee.github.io/actions/workflows/puchica-android.yml/runs', '-f', `branch=${rama}`, '-f', 'status=success', '-f', 'per_page=1']);

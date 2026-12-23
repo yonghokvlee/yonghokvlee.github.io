@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, PanResponder, Platform, Share, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { useHayPremio, verPorPremio } from '../anuncios';
 import { Avance } from '../Avance';
 import { Chepe } from '../Chepe';
 import type { Cambiar, Datos } from '../guardado';
@@ -48,7 +49,7 @@ export function Parrilla({ datos, cambiar, salir, terminada, festejar, ir, direc
   const arrancar = (m: Modo) => {
     desde.current = m === 'libre' ? pendiente?.pts ?? 0 : carga?.pts ?? 0;
     // Un viaje a medias se sigue donde quedó; el del día solo se hace una vez.
-    if (m === 'libre' && !pendiente) cambiar({ viaje: JSON.stringify(nuevoViaje(tanda([]), datos.regalos)), regalos: 0 });
+    if (m === 'libre' && !pendiente) cambiar({ viaje: JSON.stringify(nuevoViaje(tanda([]), datos.regalos)), regalos: 0, viajePremio: false });
     if (m === 'dia' && !carga) cambiar({ cargaDia: hoy, cargaFin: false, carga: JSON.stringify({ ...nuevoViaje(delDia[0]), cambios: 0 }) });
     setFin(null); setModo(m);
   };
@@ -62,6 +63,7 @@ export function Parrilla({ datos, cambiar, salir, terminada, festejar, ir, direc
 
   const v = modo === 'dia' ? carga : modo === 'libre' ? pendiente : null;
   if (modo && v) return <Tablero key={modo} v={v} modo={modo} record={datos.recordViaje} salir={() => setModo(null)}
+    premio={modo === 'libre' && !datos.viajePremio} premiar={(x) => cambiar({ viaje: JSON.stringify(x), viajePremio: true })}
     repartir={(g, n) => (modo === 'dia' ? delDia[n] ?? null : tanda(g, Math.random, n))}
     guardar={(x) => {
       cambiar(modo === 'dia' ? { carga: JSON.stringify(x) } : { viaje: JSON.stringify(x) });
@@ -88,7 +90,7 @@ function Ejemplo() {
   </View>;
 }
 
-function Tablero({ v, modo, record, repartir, guardar, terminar, salir }: { v: Viaje; modo: Modo; record: number; repartir: (g: number[], n: number) => number[] | null; guardar: (v: Viaje) => void; terminar: (v: Viaje) => void; salir: () => void }) {
+function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, premiar }: { premio: boolean; premiar: (v: Viaje) => void; v: Viaje; modo: Modo; record: number; repartir: (g: number[], n: number) => number[] | null; guardar: (v: Viaje) => void; terminar: (v: Viaje) => void; salir: () => void }) {
   const m = useSafeAreaInsets(), { width, height } = useWindowDimensions();
   const lado = Math.floor(Math.min(width - 36, 460, height - m.top - m.bottom - 330) / LADO), chico = Math.min(26, Math.floor((Math.min(width, 496) - 40) / 3 / 5));
   const tablero = useRef<React.ComponentRef<typeof View>>(null), origen = useRef({ x: 0, y: 0 });
@@ -101,6 +103,14 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir }: { v: V
   const atorado = !brillo && acabado(v) && v.cambios > 0;
   // Si la app se cerró justo al perder, al volver se va directo al resultado.
   useEffect(() => { if (acabado(v) && !v.cambios) terminar(v); }, []);
+  // Sin cambios, pero todavía puede seguir una vez si quiere ver un anuncio.
+  const hay = useHayPremio(), ofrece = premio && hay, [viendo, setViendo] = useState(false), [pide, setPide] = useState(false);
+  const empuje = !brillo && acabado(v) && !v.cambios && pide, puede = useRef(ofrece); puede.current = ofrece;
+  const mirar = async () => {
+    if (viendo) return; setViendo(true);
+    const gano = await verPorPremio(); setViendo(false);
+    if (gano) { sonar('cabal'); premiar(cambiarBultos({ ...v, cambios: 1 })); }
+  };
   const ocupado = useRef(false), p = parada(v.pts), sig = PARADAS[p + 1];
 
   const poner = (i: number, x: number, y: number) => {
@@ -111,7 +121,7 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir }: { v: V
     guardar(r.v);
     sonar(r.filas ? 'cabal' : 'tic');
     if (parada(r.v.pts) > p) sonar('bocina');
-    const seguir = () => { ocupado.current = false; setBrillo(null); if (acabado(r.v) && !r.v.cambios) terminar(r.v); else if (acabado(r.v)) sonar('bocina'); };
+    const seguir = () => { ocupado.current = false; setBrillo(null); if (acabado(r.v) && !r.v.cambios && !puede.current) terminar(r.v); else if (acabado(r.v)) { setPide(!r.v.cambios); sonar('bocina'); } };
     if (!r.filas && !acabado(r.v)) return;
     // Un respiro para ver lo que se vació, o que ya no cabe nada.
     ocupado.current = true;
@@ -180,7 +190,10 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir }: { v: V
             <View style={{ backgroundColor: C.letrero, borderRadius: 14, paddingHorizontal: 18, paddingVertical: 8 }}><T testID="gana" style={{ fontFamily: F.grande, fontSize: 28, lineHeight: 38, color: C.sol }}>{`${brillo.filas > 1 ? '¡Púchica! ' : ''}+${brillo.gana}`}</T></View>
           </View> : null}
         </View>
-        {atorado ? <View testID="atorado" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, width: '100%', maxWidth: 456, height: chico * 5 + 22 }}>
+        {empuje ? <View testID="empuje" style={{ width: '100%', maxWidth: 456, minHeight: chico * 5 + 22, gap: 8 }}>
+          <T style={{ ...dato, fontFamily: F.fuerte, textAlign: 'center' }}>{tr('Ya no cabe nada. ¿Un empujón?')}</T>
+          <Boton texto={tr('Ver un anuncio y seguir')} testID="mirar" onPress={mirar} /><Boton tono="borde" texto={tr('Terminar el viaje')} testID="terminar" onPress={() => { if (!viendo) terminar(v); }} />
+        </View> : atorado ? <View testID="atorado" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, width: '100%', maxWidth: 456, height: chico * 5 + 22 }}>
           <Chepe cara="grita" lado={84} /><View style={{ flex: 1, gap: 6 }}><T style={{ ...dato, fontFamily: F.fuerte }}>{v.cambios > 1 ? tr('Ya no cabe nada. Tenés {n} cambios de bultos.', { n: v.cambios }) : tr('Ya no cabe nada. Te cambio los bultos, pero solo una vez.')}</T><Boton texto={tr('¡Cambialos!')} testID="cambiar" onPress={() => { sonar('cabal'); guardar(cambiarBultos(v)); }} /></View>
         </View> : <View style={{ flexDirection: 'row', width: '100%', maxWidth: 456, marginTop: 8 }}>
           {v.mano.map((q, i) => {

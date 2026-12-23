@@ -5,6 +5,7 @@ import * as StoreReview from 'expo-store-review';
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Platform, View } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
+import { entreJuegos, iniciarAnuncios } from './src/anuncios';
 import { programarAvisos } from './src/avisos';
 import { useDatos } from './src/guardado';
 import { ponerIdioma } from './src/idioma';
@@ -44,6 +45,8 @@ export default function App() {
   // Logros por enseñar, y lo que sigue cuando se terminen de ver.
   const logros = useRef<Festejo[]>([]);
   const [fiesta, setFiesta] = useState<{ cola: Festejo[]; luego: () => void } | null>(null);
+  // Hay un resultado sin despedir: al salir de él puede ir un anuncio.
+  const corte = useRef(false);
   const listo = (letras || !!error) && !!datos;
   const inicio = () => setDonde('inicio');
 
@@ -54,23 +57,26 @@ export default function App() {
     return () => s.remove();
   }, [donde]);
 
+  useEffect(() => { if (listo) iniciarAnuncios(); }, [listo]);
+
   // Al abrir la app y después de jugar se rehacen los avisos de los próximos siete días.
   const hoyN = numeroDe(new Date()), sinJugar = datos && datos.rachaUltimo >= 0 ? hoyN - datos.rachaUltimo : 9;
   useEffect(() => { if (datos) programarAvisos(datos.avisos, sinJugar <= 2 ? datos.racha : 0, sinJugar); }, [!datos, datos?.avisos, datos?.idioma, datos?.rachaUltimo, hoyN]);
 
   if (!listo || !datos) return <View style={{ flex: 1, backgroundColor: C.sol }} />;
-  // Después de la tercera partida de verdad (la prueba cuenta como una) se pide reseña una vez, con el diálogo oficial del sistema.
+  // Después de la segunda partida de verdad (la prueba cuenta como una) se pide reseña una vez, con el diálogo oficial del sistema. Los anuncios empiezan después.
   const terminada = (juego: Juego, mas: Festejo[] = [], aMedias = false) => {
-    logros.current.push(...mas);
+    logros.current.push(...mas); if (!aMedias) corte.current = true;
     const partidas = datos.partidas + (aMedias ? 0 : 1), hoy = numeroDe(new Date()), ruta = sumarKm(datos, juego, hoy), racha = seguirRacha(datos.racha, datos.rachaUltimo, hoy);
     if (hoy > datos.rachaUltimo) logros.current.push('racha');
     if (ruta.kmHoy >= KM_META && (datos.kmDia !== hoy || datos.kmHoy < KM_META)) logros.current.push('ruta');
     if (nivel(ruta.km) > nivel(datos.km)) logros.current.push('nivel');
     cambiar({ partidas, sabe: [...new Set([...datos.sabe, juego])], ...ruta, racha, rachaUltimo: Math.max(hoy, datos.rachaUltimo), rachaMax: Math.max(racha, datos.rachaMax) });
-    if (!aMedias && partidas === 4 && Platform.OS !== 'web') setTimeout(() => { StoreReview.requestReview().catch(() => {}); }, 1500);
+    if (!aMedias && partidas === 3 && Platform.OS !== 'web') setTimeout(() => { StoreReview.requestReview().catch(() => {}); }, 1500);
   };
-  /** Al salir de un resultado: primero los logros, dos como mucho, y luego lo que se pidió. Los demás esperan a la próxima. */
-  const festejar = (luego: () => void) => {
+  /** Al salir de un resultado: primero los logros, dos como mucho, luego el anuncio si toca, y lo que se pidió. Los demás esperan a la próxima. */
+  const festejar = (seguir: () => void) => {
+    const luego = () => { if (!corte.current) return seguir(); corte.current = false; entreJuegos(datos.partidas, seguir); };
     const redondo = redondear(datos, numeroDe(new Date()));
     if (redondo) { logros.current.unshift('redondo'); cambiar(redondo); }
     const cola = [...logros.current, ...ganadas(datos).filter((c) => !datos.calcomanias.includes(c.id)).map((c): Festejo => `calco-${c.id}`)].slice(0, 2);
