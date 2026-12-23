@@ -6,7 +6,7 @@ const ev = x => new Promise((res, rej) => { const i = ++id, h = m => { const d =
 const tap = async a => { if (!await ev(`(()=>{const e=document.querySelector('[data-a^="${a}"]');e?.click();return !!e})()`)) throw new Error("no está " + a); await wait(350); };
 const ok = (c, m) => { console.log(c ? "✓" : "✗", m); mal ||= !c; }, foto = n => execSync(`adb exec-out screencap -p > pruebas/${n}.png`), st = "JSON.parse(localStorage['letra.v1'])";
 ok(await ev("Capacitor.isNativePlatform()"), "app nativa"); ok(!(await ev("Capacitor.isPluginAvailable('AdMob')")), "sin anuncios en el primer lanzamiento");
-for (const lang of ["en", "ko", "es"]) { await tap("pon:lang:" + lang); await wait(1500); ok(await ev("document.documentElement.lang") === lang && await ev("document.querySelectorAll('.letra').length") === 3, "idioma " + lang + " desde la primera pantalla"); if (lang === "ko") foto("1-ko"); }
+for (const lang of ["en", "ko", "es"]) { await tap("pon:lang:" + lang); await wait(1500); ok(await ev("document.documentElement.lang") === lang && await ev("document.querySelectorAll('.hoyl i').length === 3 && !!document.querySelector('.gran .enorme') && document.querySelector('.gran .preg').textContent.length > 5"), "idioma " + lang + " desde la primera pantalla"); if (lang === "ko") foto("1-ko"); }
 await tap("jugar"); await wait(800); execSync("adb shell input tap 540 700"); await wait(2500); foto("2-ronda");
 ok(await ev("innerHeight < screen.height * .75"), "el teclado encoge la pantalla: " + await ev("innerHeight + ' de ' + screen.height")); ok(await ev("document.querySelector('[data-a=basta]').getBoundingClientRect().bottom <= innerHeight + 1"), "¡Basta! queda a la vista con el teclado");
 for (let i = 0; i < 3; i++) {
