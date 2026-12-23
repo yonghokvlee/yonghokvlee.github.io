@@ -17,6 +17,11 @@ export async function compartir(nombre, tipo, datos) { // datos: texto o data:ur
   if (navigator.canShare?.({ files: [f] })) try { return await navigator.share({ files: [f] }); } catch (e) { if (e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
+// Al borrar todo, también se van los archivos que quedaron de compartir
+export async function limpiar() {
+  if (!nativo) return;
+  try { for (const f of (await Arch.readdir({ path: '', directory: 'CACHE' })).files) if (f.name.startsWith('me-quedo')) await Arch.deleteFile({ path: f.name, directory: 'CACHE' }); } catch { }
+}
 export const puedeAvisar = nativo;
 export async function permiso() { try { return (await Avisos.requestPermissions()).display === 'granted'; } catch { return false; } }
 // Un solo aviso por salida, sin sonido ni vibración: puede llegar cuando todavía va manejando.

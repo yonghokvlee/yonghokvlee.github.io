@@ -16,5 +16,7 @@ if (paso === 'apuntar') {
   assert.equal(await js('Capacitor.Plugins.LocalNotifications.getPending().then(r=>r.notifications.length)'), 1); assert.equal(await js('document.visibilityState'), 'visible');
 } else if (paso === 'volver') { assert.ok((await S()).turno); assert.ok(await js("!!document.querySelector('[data-a=termine]')")); await toca('termine'); await teclas('90'); await toca('sig'); assert.ok(await js("!!document.querySelector('[data-a=dura],.preg')")); }
 else if (paso === 'atras') { assert.ok(await js("document.querySelector('output').textContent.includes('90')"), 'atrás debe volver al paso anterior'); await toca('sig'); await toca('sig'); await toca('cerrar'); await zz(2500); assert.equal(await js('Capacitor.Plugins.LocalNotifications.getPending().then(r=>r.notifications.length)'), 0); }
-else { await toca('fin'); await toca('ajustes'); await toca('hoja'); }
+else { await toca('fin'); const n = (await S()).dias.length; assert.ok(n);
+  await toca('ajustes'); await toca('todo'); await toca('siborrar'); await zz(800); assert.equal((await nat()).dias.length, 0, 'borrar todo no llegó al teléfono');
+  await js("document.querySelector('#aviso button').click()"); await zz(800); assert.equal((await nat()).dias.length, n); await toca('ajustes'); await toca('hoja'); }
 console.log(paso, 'TODO BIEN'); process.exit(0);

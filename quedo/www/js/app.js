@@ -151,12 +151,16 @@ const P = {
     return cuadro(d, { titulo: tituloDia(d), cab: cabeza(fechaT(C.aFecha(d.f))), pie: pieDia(d), abajo: `<div class="pie" style="padding-bottom:calc(12px + var(--sab))"><button class="pri" data-a="corregir">${t('corregir')}</button><button class="lk" data-a="borrar" style="width:100%;text-align:center">${t('borrar')}</button></div>` });
   },
   qdia() { return `<div class="pag">${cabeza(t('apuntarOtro'))}<h1 style="font-size:30px">${t('qDia')}</h1><input type="date" id="fecha" max="${hoy()}" value="${C.mas(hoy(), -1)}" aria-label="${t('qDia')}"><button class="pri" data-a="nuevafecha" style="margin-top:16px">${t('sig')}</button></div>`; },
+  todo() {
+    return `<div class="pag">${cabeza(t('borrarTodo'))}<p class="frase" style="margin:12px 0 14px">${t('borrarTodoQ')}</p><p style="margin-bottom:26px">${t('borrarTodoA', { n: nDias(S.dias.length) })}</p>
+    <button class="sec" data-a="copia">${t('copia')}</button><button class="pri rojo" data-a="siborrar" style="margin-top:12px">${t('siBorrar')}</button><button class="lk" data-a="volver" style="width:100%;text-align:center;margin-top:8px">${t('noBorrar')}</button></div>`;
+  },
   ajustes() {
     const op = (k, L, v) => `<div class="op">${L.map(([x, n]) => `<button data-a="${k}" data-v="${x}" aria-pressed="${x === v}">${n}</button>`).join('')}</div>`;
     return `<div class="pag">${cabeza(t('ajustes'))}<h2 style="margin-top:8px">${t('idioma')}</h2>${op('idioma', Object.entries(IDIOMAS), S.idioma)}
     <label class="reng" style="margin-top:24px"><span>${t('moneda')}</span><select id="moneda">${Object.entries(C.MONEDAS).map(([k, m]) => `<option value="${k}"${k === S.moneda ? ' selected' : ''}>${m.s} ${k}</option>`).join('')}</select></label>
     ${Tel.puedeAvisar ? `<div class="reng" style="display:block"><b>${t('recordar')}</b><small>${t('recordarA')}</small>${op('aviso', [['1', t('si')], ['', t('no')]], S.aviso ? '1' : '')}</div>` : ''}
-    <button class="reng" data-a="hoja"><u>${t('hoja')}</u></button><button class="reng" data-a="copia"><u>${t('copia')}</u></button><button class="reng" data-a="traer"><u>${t('traer')}</u></button><input type="file" id="arch" accept=".json,application/json" hidden><p class="nota">${t('privado')}</p>
+    <button class="reng" data-a="hoja"><u>${t('hoja')}</u></button><button class="reng" data-a="copia"><u>${t('copia')}</u></button><button class="reng" data-a="traer"><u>${t('traer')}</u></button><input type="file" id="arch" accept=".json,application/json" hidden>${S.dias.length ? `<button class="reng" data-a="todo"><u>${t('borrarTodo')}</u></button>` : ''}<p class="nota">${t('privado')}</p>
     <details class="nota"><summary>${t('creditos')}</summary><p>Sofia Sans, Sofia Sans Extra Condensed © The Sofia Sans Project Authors, SIL OFL 1.1.<br>Phosphor Icons © 2023 Phosphor Icons, MIT.<br>Capacitor © Drifty Co., MIT.</p></details></div>`;
   },
 };
@@ -228,6 +232,11 @@ const A = {
   subpaso() { const p = V.pasos.pop(); if (p === 'km' && C.sumar(V.x.kmT)) V.x.km = Math.min(1000, Math.round(C.sumar(V.x.kmT))); V.i = 2; pintar(); },
   cerrar: cerrarDia, fin() { casa(V.sig); },
   dia(v) { ir({ p: 'dia', f: v, vuelve: { ...V } }); },
+  todo() { ir({ p: 'todo', vuelve: { ...V } }); },
+  siborrar() {
+    const v = JSON.stringify(S); S = C.nuevo(S.idioma, S.moneda); Tel.avisar(null); Tel.limpiar(); guardar(); casa();
+    aviso(t('todoBorrado'), t('deshacer'), () => { S = JSON.parse(v); guardar(); casa(); });
+  },
   borrar() { const f = V.f, v = JSON.stringify(S.dias); S.dias = S.dias.filter(d => d.f !== f); guardar(); casa('semana'); aviso(t('borrado'), t('deshacer'), () => { S.dias = JSON.parse(v); guardar(); pintar(); }); },
   sem(v) { V.a = Math.max(0, (V.a || 0) + +v); pintar(); }, qdia() { ir({ p: 'qdia', vuelve: { ...V } }); },
   nuevafecha() { const f = $('#fecha').value; if (!f || f > hoy()) return; S.dias.some(d => d.f === f) ? A.dia(f) : empezar(f); },
