@@ -23,8 +23,8 @@ export function Lugar({ d, p, t, cambiar, cerrar }: { d: Datos; p: Prefs; t: Tex
       <T accessibilityRole="header" style={s.titulo}>{t.lugar}: {p.mun}</T>
       <TextInput testID="buscar" value={b} onChangeText={setB} placeholder={t.buscar} accessibilityLabel={t.buscar} placeholderTextColor={C.gris} autoCorrect={false} style={s.buscar} />
       <FlatList data={lista} keyExtractor={(x) => `${x.dep}/${x.mun}`} keyboardShouldPersistTaps="handled" style={{ flex: 1 }} ListEmptyComponent={<T style={{ padding: 12 }}>{t.nada}</T>}
-        renderItem={({ item }) => { const si = item.dep === p.dep && item.mun === p.mun; return <Pressable testID={`mun-${item.dep}-${item.mun}`} accessibilityRole="button" accessibilityState={{ selected: si }} onPress={() => { cambiar({ ...item, elegido: true }); cerrar(); }} style={[s.mun, si && { backgroundColor: C.ambar }]}><T style={{ fontFamily: F.fuerte }}>{item.mun}</T><T style={s.dep}>{item.dep}</T></Pressable>; }} />
-      <View style={{ flexDirection: 'row', paddingTop: 8 }}><Boton testID="cerrar" fuerte texto={t.cerrar} onPress={() => { cambiar({ elegido: true }); cerrar(); }} /></View>
+        renderItem={({ item }) => { const si = item.dep === p.dep && item.mun === p.mun; return <Pressable testID={`mun-${item.dep}-${item.mun}`} accessibilityRole="button" accessibilityState={{ selected: si }} onPress={() => { cambiar(item); cerrar(); }} style={[s.mun, si && { backgroundColor: C.ambar }]}><T style={{ fontFamily: F.fuerte }}>{item.mun}</T><T style={s.dep}>{item.dep}</T></Pressable>; }} />
+      <View style={{ flexDirection: 'row', paddingTop: 8 }}><Boton testID="cerrar" fuerte texto={t.cerrar} onPress={cerrar} /></View>
     </SafeAreaView>
   </Modal>;
 }

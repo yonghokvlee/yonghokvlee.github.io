@@ -60,6 +60,12 @@ export function veredicto(d: Datos, l: Lugar, c: Comb, s: Servicio, precio: numb
   const nivel: Nivel = precio <= justo + 0.1 ? 'bueno' : precio <= techo + 0.2 ? 'normal' : precio <= techo + 1 ? 'algo' : 'caro';
   return { nivel, justo, promedio, dif: r2(precio - justo), estimado: ultima(d.capital) > d.referencia.fecha, fecha: d.referencia.fecha };
 }
+const alto = (n: Nivel) => n === 'algo' || n === 'caro';
+/** Si con el otro servicio la conclusión cambia de cara a no caro (o al revés), devuelve ese otro nivel para preguntar. */
+export function conOtroServicio(d: Datos, l: Lugar, c: Comb, s: Servicio, precio: number): Nivel | null {
+  const n = veredicto(d, l, c, s === 'a' ? 'c' : 'a', precio).nivel;
+  return alto(n) !== alto(veredicto(d, l, c, s, precio).nivel) ? n : null;
+}
 /** ¿Se escribió mal? Más de 35 % lejos del precio esperado. */
 export const raro = (v: Veredicto, precio: number) => Math.abs(precio / v.justo - 1) > 0.35;
 
@@ -71,6 +77,17 @@ export function fecha(f: string, i: Idioma) {
 }
 /** Días entre la fecha del dato y hoy en Guatemala. */
 export const dias = (f: string, ahora: number) => Math.floor((ahora - 6 * 36e5 - Date.parse(f + 'T00:00:00Z')) / 864e5);
+/** El Ministerio publica los lunes por la tarde: con 7 días o más, el precio de la calle ya pudo cambiar. Con 14, el cambio semanal dejó de ser noticia. */
+export type Frescura = 'nuevo' | 'espera' | 'viejo';
+export function frescura(d: Datos, ahora: number): { estado: Frescura; dias: number } {
+  const n = dias(ultima(d.capital), ahora);
+  return { estado: n < 7 ? 'nuevo' : n < 14 ? 'espera' : 'viejo', dias: n };
+}
+/** Si la última semana se movió Q1 o más, es el doble de probable que cambie otra vez antes del próximo informe (historial 2022-2026). */
+export function movida(d: Datos, c: Comb) {
+  const f = Object.keys(d.capital).sort();
+  return Math.abs(d.capital[f.at(-1)!][c] - d.capital[f.at(-2)!][c]) >= 1;
+}
 export const sinTilde = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /** Nombres que la gente usa y que no aparecen en la lista oficial. */

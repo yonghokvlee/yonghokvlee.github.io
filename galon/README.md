@@ -14,7 +14,7 @@ Pide `pdftotext` (paquete `poppler-utils`) para leer los PDF.
 
 ## Datos
 
-`scripts/actualizar.py` lee tres informes del [Ministerio de Energía y Minas](https://mem.gob.gt/que-hacemos/hidrocarburos/comercializacion-downstream/precios-combustible-nacionales/) y escribe `datos/precios.json`. El workflow `galon-datos` lo corre tres veces al día y publica solo si las pruebas pasan. La app trae una copia y descarga la publicada al abrir.
+`scripts/actualizar.py` lee tres informes del [Ministerio de Energía y Minas](https://mem.gob.gt/que-hacemos/hidrocarburos/comercializacion-downstream/precios-combustible-nacionales/) y escribe `datos/precios.json`. El workflow `galon-datos` lo corre siete veces al día y publica solo si las pruebas pasan. La app trae una copia y descarga la publicada al abrir.
 
 - Promedio semanal de la capital (autoservicio).
 - Promedio por departamento, autoservicio y servicio completo.

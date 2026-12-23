@@ -16,12 +16,14 @@ let a = await abrir(JSON.stringify(nuevo), '2026-12-28T12:00:00-06:00');
 assert.match(await a.texto('semana-cambio'), /Subió Q2\.00/); assert.match(await a.texto('semana-fecha'), /28 dic/); assert.match(await a.texto('semana-tanque'), /Q24\.00 más/);
 await a.c.close();
 for (const roto of [null, '<html>', '{"version":1}']) { a = await abrir(roto); assert.match(await a.texto('semana-precio'), /^Q\d\d\.\d\d$/); await a.c.close(); }
-a = await abrir(null, '2027-02-01T12:00:00-06:00'); assert.match(await a.texto('semana-fecha'), /hace \d+ días/); await a.c.close();
+a = await abrir(null, '2027-02-01T12:00:00-06:00'); assert.match(await a.texto('semana-tanque'), /hace \d+ días/); assert.match(await a.texto('semana-cambio'), /Sin precio nuevo/); await a.marcar('2850'); await a.p.getByTestId('primera-a').click(); await a.p.getByTestId('sin-datos').waitFor(); await a.c.close();
 a = await abrir(null);
 await a.marcar('8240'); await a.p.getByTestId('raro').waitFor(); await a.p.getByTestId('corregir').click();
-await a.marcar('284'); await a.p.getByTestId('t-borrar').click(); await a.marcar('99'); await a.p.getByTestId('respuesta').waitFor(); assert.equal(await a.texto('visor'), 'Q28.99');
+await a.marcar('284'); await a.p.getByTestId('t-borrar').click(); await a.marcar('99'); await a.p.getByTestId('primera-a').click(); await a.p.getByTestId('respuesta').waitFor(); assert.equal(await a.texto('visor'), 'Q28.99');
 await a.p.getByTestId('otro').click(); assert.equal(await a.texto('visor'), 'Q--.--');
 await a.p.getByTestId('abrir-lugar').click(); await a.p.getByTestId('mas').click(); await a.p.getByTestId('buscar').fill('xela'); await a.p.getByTestId('mun-Quetzaltenango-Quetzaltenango').click();
 await a.p.getByTestId('idioma-ko').click(); await a.p.reload(); await a.p.getByTestId('listo').waitFor();
 const cuerpo = await a.p.evaluate(() => document.body.innerText); assert.match(cuerpo, /Quetzaltenango/); assert.match(cuerpo, /13갤런/); assert.equal(await a.p.getByTestId('donde').count(), 0);
+await a.marcar('285'); await a.p.getByTestId('t-ok').click(); assert.equal(await a.texto('visor'), 'Q28.50'); assert.equal(await a.p.getByTestId('aviso').count(), 0); await a.c.close();
+a = await abrir(null, '2026-12-28T09:00:00-06:00'); await a.marcar('2850'); await a.p.getByTestId('primera-a').click(); assert.match(await a.texto('aviso'), /aproximado/);
 await nav.close(); srv.cerrar(); console.log('e2e: bien');

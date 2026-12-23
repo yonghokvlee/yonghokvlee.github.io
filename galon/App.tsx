@@ -38,7 +38,7 @@ export default function App() {
       </Pressable>
       <View style={{ flexDirection: 'row', gap: 8 }}>{([0, 1, 2] as Comb[]).map((c) => <Ficha key={c} testID={`comb-${c}`} texto={t.comb[c]} activa={p.comb === c} onPress={() => cambiar({ comb: c })} />)}</View>
       <Semana d={d} p={p} t={t} />
-      <Consulta d={d} p={p} t={t} cambiar={cambiar} />
+      <Consulta d={d} p={p} t={t} cambiar={cambiar} elegirLugar={() => setLugar(true)} />
       <T style={s.pie}>{t.manejo} {t.fuente}</T>
       <Pressable testID="fuente" accessibilityRole="link" onPress={() => { Linking.openURL(FUENTE).catch(() => {}); }} style={{ minHeight: 44, justifyContent: 'center' }}><T style={{ color: C.verde, fontFamily: F.fuerte, textDecorationLine: 'underline' }}>{t.verFuente}</T></Pressable>
     </ScrollView>

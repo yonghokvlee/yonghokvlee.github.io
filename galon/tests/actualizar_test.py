@@ -35,6 +35,19 @@ class Lectura(unittest.TestCase):
         with self.assertRaises(AssertionError):
             a.leer_referencia(t.replace('Q34.31', 'Q3.43', 1))
 
+    def test_no_se_pierde_ni_se_repite_un_municipio(self):
+        d = {'referencia': {'municipios': {'Petén': [['Flores', 28, 26, 34], ['Dolores', 28, 26, 34]]}}, 'capital': {}}
+        with self.assertRaises(AssertionError):
+            a.revisar('referencia', {'Petén': [['Flores', 28, 26, 34]]}, d)
+        with self.assertRaises(AssertionError):
+            a.revisar('referencia', {'Petén': [['Flores', 28, 26, 34], ['Dolores', 28, 26, 34], ['Dolores', 28, 26, 34]]}, d)
+
+    def test_salto_imposible(self):
+        d = {'capital': {'2026-12-14': [28.49, 25.97, 34.43]}}
+        a.revisar('ejecutivo', {'2026-12-21': [36.9, 33.9, 43.0]}, d)  # volvieron los impuestos: puede pasar
+        with self.assertRaises(AssertionError):
+            a.revisar('ejecutivo', {'2026-12-21': [28.49, 52.97, 33.0]}, d)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -4,13 +4,17 @@ set -eu
 mkdir -p pruebas
 P=com.yonghokvlee.galonjusto
 ver() { for _ in 1 2 3; do adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1 && adb pull /sdcard/v.xml "pruebas/$1.xml" >/dev/null 2>&1 && break; sleep 2; done; adb exec-out screencap -p > "pruebas/$1.png"; }
-tocar() { local b; b=$(grep -o "resource-id=\"$1\"[^>]*bounds=\"[^\"]*\"" pruebas/inicio.xml | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | tr '][,' '   '); set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 1; }
+tocar() { local b; b=$(grep -o "resource-id=\"$1\"[^>]*bounds=\"[^\"]*\"" pruebas/$2.xml | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | tr '][,' '   '); set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 1; }
 adb install -r android/app/build/outputs/apk/release/app-release.apk
 adb logcat -c
 adb shell am start -W -n "$P/.MainActivity"
 sleep 15; ver inicio
 grep -q 'resource-id="semana-cambio"' pruebas/inicio.xml
-for t in t-3 t-9 t-9 t-0; do tocar "$t"; done
+# Marca el promedio que la misma app muestra, así la prueba sirve con cualquier precio
+P4=$(grep -o 'text="Q[0-9][0-9]\.[0-9][0-9]"' pruebas/inicio.xml | head -1 | tr -dc 0-9); echo "precio: $P4"; [ ${#P4} -eq 4 ]
+for t in $(echo "$P4" | grep -o .); do tocar "t-$t" inicio; done
+ver primera
+tocar primera-a primera
 ver respuesta
 adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS" | tail -30 > pruebas/registro.txt || true
 ! grep -q "FATAL EXCEPTION" pruebas/registro.txt

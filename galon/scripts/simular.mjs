@@ -24,8 +24,7 @@ const uno = async (x, n) => {
   const pregunta = !!(await id('donde').count()) && await entera('donde') && await entera('semana-cambio');
   if (x.idioma !== 'es') await tocar(`idioma-${x.idioma}`);
   if (x.dep !== 'Guatemala' || x.mun !== 'Guatemala') { await tocar('abrir-lugar'); await id('buscar').fill(x.busca ?? x.mun.slice(0, 5).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()); toques += 1; await tocar(`mun-${x.dep}-${x.mun}`); }
-  if (x.comb) await tocar(`comb-${x.comb}`); if (x.servicio === 'c') await tocar('serv-c');
-  await marcar(); const primera = toques;
+  if (x.comb) await tocar(`comb-${x.comb}`); await marcar(); await tocar(`primera-${x.servicio}`); const primera = toques;
   // Vuelve otro día: ya no configura nada
   await p.evaluate((g) => { const k = 'galon:prefs', v = JSON.parse(localStorage.getItem(k) ?? '{}'); localStorage.setItem(k, JSON.stringify({ ...v, tanque: g })); }, x.tanque);
   await abrir(); corta.push(...await cortados());

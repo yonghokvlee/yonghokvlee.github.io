@@ -86,6 +86,21 @@ def leer_referencia(t):
 LEER = {'ejecutivo': leer_ejecutivo, 'departamentos': leer_departamentos, 'referencia': leer_referencia}
 
 
+def revisar(doc, x, d):
+    """Compara con lo ya guardado: una fila mal leída no debe quitar un municipio ni inventar un salto imposible."""
+    if doc == 'referencia':
+        for dep, ms in x.items():
+            nombres = [m[0] for m in ms]
+            assert len(nombres) == len(set(nombres)), f'municipio repetido en {dep}'
+            faltan = {m[0] for m in d['referencia']['municipios'].get(dep, [])} - set(nombres)
+            assert not faltan, f'faltan {sorted(faltan)}'
+    if doc == 'ejecutivo':
+        t = dict(sorted({**d['capital'], **x}.items()))
+        for a, b in zip(list(t.values()), list(t.values())[1:]):
+            assert all(abs(n / v - 1) < 0.4 for v, n in zip(a, b)), 'salto imposible'
+    return x
+
+
 def bajar(doc, fecha):
     """Texto del PDF de esa fecha, o None si no está publicado. A veces queda en la carpeta del mes siguiente."""
     sig = (fecha.replace(day=1) + dt.timedelta(days=32))
@@ -118,7 +133,7 @@ def main():
             t = tarea.result()
             if not t:
                 continue
-            x = LEER[doc](t)
+            x = revisar(doc, LEER[doc](t), d)
             if doc == 'ejecutivo':
                 d['capital'].update(x)
             elif doc == 'departamentos':

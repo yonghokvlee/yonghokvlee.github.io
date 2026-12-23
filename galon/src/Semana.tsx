@@ -1,20 +1,20 @@
 import { StyleSheet, View } from 'react-native';
 import { T } from './base';
-import { dias, fecha, q, semana, type Datos } from './logica';
+import { dias, fecha, frescura, q, semana, type Datos } from './logica';
 import type { Prefs } from './datos';
 import { C, F } from './tema';
 import type { Textos } from './textos';
 
 /** Lo primero que se ve: si subió o bajó, y qué significa para el tanque de la persona. */
 export function Semana({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
-  const w = semana(d, p.dep, p.comb), n = dias(w.fecha, Date.now()), x = w.cambio;
-  return <View testID="semana" style={[s.caja, { backgroundColor: !x ? C.azul : x > 0 ? C.rojo : C.verde }]}>
+  const w = semana(d, p.dep, p.comb), n = dias(w.fecha, Date.now()), viejo = frescura(d, Date.now()).estado === 'viejo', x = viejo ? 0 : w.cambio;
+  return <View testID="semana" style={[s.caja, { backgroundColor: viejo ? C.gris : !x ? C.azul : x > 0 ? C.rojo : C.verde }]}>
     <View style={s.fila}>
-      <T testID="semana-cambio" style={s.cambio}>{!x ? t.sigue : `${x > 0 ? '▲' : '▼'} ${x > 0 ? t.sube : t.baja} ${q(x)}`}</T>
+      <T testID="semana-cambio" style={s.cambio}>{viejo ? t.sinNuevo : !x ? t.sigue : `${x > 0 ? '▲' : '▼'} ${x > 0 ? t.sube : t.baja} ${q(x)}`}</T>
       <T testID="semana-precio" style={s.precio}>{q(w.precio)}</T>
     </View>
-    <T testID="semana-tanque" style={s.linea}>{!x ? t.llenoIgual : t.lleno(q(x * p.tanque), x > 0)}</T>
-    <T testID="semana-fecha" style={s.linea}>{t.promedio(p.dep)}, {n > 10 ? t.viejo(n) : fecha(w.fecha, p.idioma)}</T>
+    <T testID="semana-tanque" style={s.linea}>{viejo ? t.viejoAviso(n) : !x ? t.llenoIgual : t.lleno(q(x * p.tanque), x > 0)}</T>
+    <T testID="semana-fecha" style={s.linea}>{t.promedio(p.dep)}, {fecha(w.fecha, p.idioma)}</T>
   </View>;
 }
 const s = StyleSheet.create({
