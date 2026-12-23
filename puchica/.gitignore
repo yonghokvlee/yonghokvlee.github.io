@@ -7,3 +7,4 @@ android/
 .cache/
 expo-env.d.ts
 *.log
+fastlane/

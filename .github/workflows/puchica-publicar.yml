@@ -1,0 +1,53 @@
+name: puchica-publicar
+# Firma la app, la sube a App Store Connect y llena la ficha. No la manda a revisión.
+# Arranca a mano o al cambiar puchica/store/publicar.txt.
+on:
+  push:
+    branches: ["claude/ecstatic-noether-7iz7s7"]
+    paths: ["puchica/store/publicar.txt"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: puchica-publicar
+jobs:
+  publicar:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: puchica
+    env:
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar llave
+        env:
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for v in KEY_ID ISSUER_ID TEAM_ID KEY_P8; do [ -n "${!v}" ] || { echo "::error::Falta el secreto para $v"; exit 1; }; done
+          umask 077
+          printf '%s\n' "$KEY_P8" > "$RUNNER_TEMP/key.p8"
+          jq -n --arg k "$KEY_ID" --arg i "$ISSUER_ID" --rawfile p "$RUNNER_TEMP/key.p8" '{key_id:$k,issuer_id:$i,key:$p,in_house:false}' > "$RUNNER_TEMP/key.json"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: puchica/package-lock.json }
+      - run: npm ci
+      - run: npx expo prebuild -p ios --no-install && cd ios && pod install
+      - name: Firmar y subir
+        run: |
+          set -o pipefail
+          WS=$(ls -d ios/*.xcworkspace | head -1); S=$(basename "$WS" .xcworkspace)
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID")
+          xcodebuild archive -workspace "$WS" -scheme "$S" -configuration Release -destination 'generic/platform=iOS' -archivePath build/app.xcarchive \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" "${AUTH[@]}" > archive.log 2>&1 || { grep -E "error:" archive.log | head -30; tail -30 archive.log; exit 1; }
+          cat > export.plist <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>$TEAM_ID</string><key>manageAppVersionAndBuildNumber</key><true/></dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath build/app.xcarchive -exportOptionsPlist export.plist -exportPath build/export "${AUTH[@]}"
+      - name: Llenar la ficha
+        run: node scripts/fastlane.mjs && fastlane deliver --api_key_path "$RUNNER_TEMP/key.json"
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/key.p8" "$RUNNER_TEMP/key.json"
