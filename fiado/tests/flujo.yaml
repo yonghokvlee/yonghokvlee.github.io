@@ -6,7 +6,7 @@ appId: com.yonghokvlee.apuntemelo
 - takeScreenshot: 1-inicio
 - tapOn: "Empezar"
 - extendedWaitUntil: {visible: "Aquí van sus clientes", timeout: 15000}
-- tapOn: "Nombre, qué llevó y cuánto"
+- tapOn: {id: "q"}
 - inputText: "Beto pan 15"
 - pressKey: Enter
 - assertVisible: "Fió Q15"

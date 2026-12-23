@@ -5,8 +5,8 @@ const DEC = { treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70
 const CEN = { cien: 100, ciento: 100, doscientos: 200, trescientos: 300, cuatrocientos: 400, quinientos: 500, seiscientos: 600, setecientos: 700, ochocientos: 800, novecientos: 900 };
 const MONEDA = new Set(['quetzal', 'quetzales', 'quetzalitos', 'q', 'varas', 'pesos', 'gtq']);
 const CENTAVO = new Set(['centavo', 'centavos', 'len', 'lenes']);
-const PAGO = new Set(['pago', 'pagó', 'abono', 'abonó', 'abona', 'paga', 'pagaron', 'cancelo', 'canceló', 'dio', 'trajo', 'pagando', 'abonando', 'pagar', 'abonar', 'cancelar', 'cancelando', 'pagado', 'abonado', 'pego', 'abon', 'abno']);
-const FIO = new Set(['fio', 'fie', 'fiele', 'fiado', 'fiar', 'apunte', 'apuntale', 'apuntele', 'apuntame', 'apunta', 'anote', 'anotale', 'anotele', 'anota', 'debe', 'llevo', 'lleva', 'agregue', 'agregale', 'agreguele', 'sacó', 'saco', 'pidio', 'quiere', 'deben', 'compro', 'pide', 'llevando', 'llevar', 'agarro']);
+const PAGO = new Set(['pago', 'pagó', 'abono', 'abonó', 'abona', 'paga', 'pagaron', 'cancelo', 'canceló', 'dio', 'trajo', 'pagando', 'abonando', 'pagar', 'abonar', 'cancelar', 'cancelando', 'pagado', 'abonado', 'pego', 'abon', 'abno', 'dejo', 'dejar', 'recibi', 'deposito', 'transfirio']);
+const FIO = new Set(['fio', 'fie', 'fiele', 'fiado', 'fiar', 'apunte', 'apuntale', 'apuntele', 'apuntame', 'apunta', 'anote', 'anotale', 'anotele', 'anota', 'debe', 'llevo', 'lleva', 'agregue', 'agregale', 'agreguele', 'sacó', 'saco', 'pidio', 'quiere', 'deben', 'compro', 'pide', 'llevando', 'llevar', 'agarro', 'ponga', 'pongale', 'ponle', 'pon', 'poneme', 'cobrele', 'cargue', 'carguele', 'sumele', 'fiame', 'fieme']);
 const TODO = new Set(['todo', 'toda', 'completo']);
 const TITULO = new Set(['don', 'doña', 'seño', 'sr', 'sra', 'señora', 'señor', 'nia', 'niña', 'tia', 'tio', 'la', 'el', 'compadre', 'comadre', 'dona', 'seno', 'profe', 'maestro', 'doctor', 'doctora', 'hermano', 'hermana', 'canche']);
 const RELLENO = new Set(['a', 'le', 'por', 'favor', 'me', 'que', 'se', 'son', 'total', 'para', 'su', 'cuenta', 'de', 'en', 'y', 'con', 'fueron', 'seria', 'serian']);
@@ -107,21 +107,35 @@ const suenaIgual = (a, b) => norm(a).split(' ').map(suena).join(' ') === norm(b)
 const igual = (a, b) => { const x = norm(a).split(' '), y = norm(b).split(' '); return x.length === y.length && x.every((w, i) => parecida(w, y[i])); };
 
 export function entender(texto, clientes = []) {
-  const T = partir(texto).map((t, i) => ({ ...t, i }));
+  let T = partir(texto).map((t, i) => ({ ...t, i }));
+  // "abona 30 y queda debiendo 15": lo que queda no es el pago
+  const q = T.findIndex((t, i) => ['queda', 'quedan', 'resta', 'restan'].includes(t.k) && i > 2 && T.slice(0, i).some(x => PAGO.has(x.k)));
+  if (q > 0) T = T.slice(0, q);
   const r = { tipo: 'fio', nombre: '', cliente: null, opciones: [], concepto: '', centavos: 0, todo: false, duda: false };
-  const g = elegir(montos(T), T);
+  const G = montos(T); let g = elegir(G, T); const otros = [];
+  const dl = g && G.findIndex(x => T[x.fin]?.k === 'de' && T[x.fin + 1]?.k === 'los' && G.some(y => y.ini === x.fin + 2)); if (dl >= 0 && g) { g = G[dl]; T = T.slice(0, g.fin); }
+  const cada = T.findIndex(t => t.k === 'cada');
+  if (g && cada >= g.fin && G[0] !== g && G[0].c % 100 === 0 && G[0].c <= 10000) { g = { ...g, c: g.c * (G[0].c / 100), fin: Math.min(T.length, cada + 2) }; }
+  else if (g) {
+    // Varios precios en una frase se suman: "pan 5 y leche 9"
+    const precio = x => x !== g && !x.cantidad && x.fin < g.ini && x.ini > 0 && (T[x.fin]?.k === 'y' || [',', '.', ';'].includes(T[x.fin]?.k)) && !['de', ',', '.', ';'].includes(T[x.ini - 1].k) && (x.moneda || PRODUCTO.has(T[x.ini - 1].k) || PRODUCTO.has(T[x.ini - 2]?.k));
+    for (const x of G) if (precio(x)) { otros.push(x); g = { ...g, c: g.c + x.c }; }
+  }
   if (g) r.centavos = g.c;
   // "treinta y …" sin entender lo que sigue: mejor que lo confirme la persona
   if (g) { const a = T[g.ini - 1]?.k, b = T[g.fin]?.k, c = T[g.fin + 1]?.k; r.duda = a === 'con' || (b === 'y' && !!c && !(c in UNI)) ; }
   const enMonto = t => g && t.i >= g.ini && t.i < g.fin;
+  const enOtro = t => otros.some(x => t.i >= x.ini && t.i < x.fin);
   const pal = t => t && !t.num && /\p{L}/u.test(t.k);
-  const pago = T.find(t => PAGO.has(t.k) && !enMonto(t));
+  if (!g) for (const t of T) if (['saldo', 'liquido'].includes(t.k) && t.i > 0) { t.k = 'cancelo'; }
+  const pago = T.find(t => PAGO.has(t.k) && !enMonto(t) && !(t.k === 'paga' && T.some(x => PRODUCTO.has(x.k))));
   if (pago) { r.tipo = 'pago'; if (!g && (T.some(t => TODO.has(t.k)) || pago.k === 'cancelo')) r.todo = true; }
   // Se parte en trozos: el monto, los verbos y la puntuación cortan.
   const Z = [[]];
   for (const t of T) {
     if (enMonto(t)) { if (t.i === g.ini) Z.push([]); continue; }
-    if (t === pago || FIO.has(t.k) || (r.tipo === 'pago' && ['vino', 'paso'].includes(t.k)) || (r.todo && TODO.has(t.k)) || (!pal(t) && !t.num)) { Z.push([]); continue; }
+    if (enOtro(t)) continue;
+    if (t === pago || t.k === 'paga' || (FIO.has(t.k) && !(t.k === 'saco' && T[t.i - 1] && T[t.i - 1].k in UNI)) || (r.tipo === 'pago' && ['vino', 'paso'].includes(t.k)) || (r.todo && TODO.has(t.k)) || (!pal(t) && !t.num)) { Z.push([]); continue; }
     Z.at(-1).push(t);
   }
   const limpio = z => { let a = 0, b = z.length; while (a < b && RELLENO.has(z[a].k)) a++; while (b > a && (RELLENO.has(z[b - 1].k) || TITULO.has(z[b - 1].k) && b - a === 1 && z.length > 1)) b--; return z.slice(a, b); };
