@@ -62,9 +62,9 @@ function ronda(j, nivel, r, idioma, moneda, recientes, primero) {
   let total = Math.round((tope[n - 1] * (.45 + r() * .55)) / u) * u; total = Math.max(total, moneda === 'KRW' ? 600 : 6);
   return { total, puso: [], paso: 0, hecho: false };
 }
-export function nuevoJuego(j, nivel, semilla, idioma, moneda, recientes = [], primero) {
+export function nuevoJuego(j, nivel, semilla, idioma, moneda, recientes = [], primero, corta = false) { // el primer día es más corto, para llegar pronto al primer bordado
   const r = azar(semilla);
-  return { j, idioma, moneda, i: 0, fallos: 0, rondas: Array.from({ length: RONDAS[j] }, (_, k) => ronda(j, nivel, r, idioma, moneda, recientes, k ? undefined : primero)) };
+  return { j, idioma, moneda, i: 0, fallos: 0, rondas: Array.from({ length: corta ? Math.ceil(RONDAS[j] / 2) : RONDAS[j] }, (_, k) => ronda(j, nivel, r, idioma, moneda, recientes, k ? undefined : primero)) };
 }
 // El dicho a medias de la primera pantalla es también la primera pregunta.
 const GANCHO = { es: 'Camarón que se duerme', en: 'A stitch in time', ko: '가는 말이 고와야' };

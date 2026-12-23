@@ -31,7 +31,7 @@ const hora = h => new Date(2026, 0, 1, h).toLocaleTimeString({ es: 'es-US', en: 
 function abre(tipo, juegos) { S.sesion = { dia: hoy(), tipo, juegos, k: 0, fase: 'juego', juego: null }; pon(); }
 function pon() {
   const s = S.sesion, j = s.juegos[s.k], cl = j + S.idioma;
-  s.juego = nuevoJuego(j, S.nivel[j] || 1, Math.floor(Math.random() * 2 ** 31), S.idioma, S.moneda, S.recientes[cl] ||= [], !S.dias && s.tipo === 'hoy' && j === 'refran' ? gancho(S.idioma) : undefined);
+  s.juego = nuevoJuego(j, S.nivel[j] || 1, Math.floor(Math.random() * 2 ** 31), S.idioma, S.moneda, S.recientes[cl] ||= [], !S.dias && s.tipo === 'hoy' && j === 'refran' ? gancho(S.idioma) : undefined, !S.dias && s.tipo === 'hoy');
   s.fase = 'juego';
 }
 function terminaJuego() {
