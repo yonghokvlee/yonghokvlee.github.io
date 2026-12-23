@@ -6,6 +6,7 @@ const tap = async s => { if (!await ev(`(()=>{const e=document.querySelector(${J
 const ok = (c, m) => { console.log(c ? "✓" : "✗", m); bad ||= !c; };
 ok(await ev("Capacitor.isNativePlatform()"), "nativo");
 if (await ev("!!document.querySelector('[data-a=\"lang:es\"]')")) await a("lang:es");
+if (await ev("!!document.querySelector('[data-a=hola2]')")) { ok(true, "presentación la primera vez"); await a("hola2"); }
 await a("new"); await ev(`(()=>{const f=document.querySelector("form");f.name.value;f.elements.name.value="Oficina";f.elements.amount.value="500";f.elements.who.value="Ana 5555 1234\\nLuis\\nMarta\\nDon Beto"})()`);
 await tap("form .go"); await a("raffle"); await a("create"); ok(await ev("!!document.querySelector('[data-aviso]')"), "ofrece avisos una vez"); await tap("[data-aviso] .go"); await wait(2500); ok(await ev("document.querySelectorAll('.mem li').length") === 4, "cuatro personas sin internet");
 const n = await ev("capacitorExports.registerPlugin('LocalNotifications').getPending().then(r=>r.notifications.length)"); ok(n >= 7 && n <= 8, "avisos solo en días de cobro: " + n);

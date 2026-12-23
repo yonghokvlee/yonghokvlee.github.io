@@ -33,9 +33,13 @@ const wheel = (n, p, fresh = -1) => { const gap = n > 1 ? Math.min(5, 90 / n) : 
 const langs = () => `<div class="langs" role="group" aria-label="${t.lang}">${[["es", "Español"], ["en", "English"], ["ko", "한국어"]].map(([k, n]) => `<button type="button" data-a="lang:${k}" aria-pressed="${S.lang === k}">${n}</button>`).join("")}</div>`;
 const example = () => { const d = new Date(), g = { id: "ex", name: t.ex.name, amount: 500, freq: "q", start: L.isoDate(new Date(d.getFullYear(), d.getMonth() - 1, 15)), selfPays: true, members: t.ex.who.map((name, i) => ({ id: "m" + i, name, phone: "" })), round: 2, paid: { 0: {}, 1: {}, 2: {} } }; g.members.forEach((m, i) => { g.paid[0][m.id] = g.paid[1][m.id] = 1; if (i < 5) g.paid[2][m.id] = 1; }); return g; };
 
+const top = () => `<div class="top"><h1>${t.app}</h1>${langs()}</div>`, dots = k => `<div class="dots" aria-hidden="true">${[1, 2].map(i => `<i class="${i === k ? "on" : ""}"></i>`).join("")}</div>`;
 const pages = {
+  // Presentación: solo la primera vez que se abre la app.
+  hola1: () => `<section class="intro hola">${top()}<p class="lead">${t.i1}</p><p class="sub">${t.i1s}</p><button type="button" class="demo" data-a="demo" aria-label="${t.i1s}"></button>${dots(1)}${btn("hola2", t.next, "go")}${btn("saltar", t.jump, "link")}</section>`,
+  hola2: () => `<section class="intro hola">${top()}<p class="lead">${t.i2}</p><p class="sub">${t.i2s}</p><canvas id="cv" role="img" aria-label="${t.sample}"></canvas>${dots(2)}${btn("new", t.make, "go")}${btn("example", t.tryit, "link")}<p class="fine">${t.nomoney}</p></section>`,
   home() {
-    if (!S.groups.length) return `<section class="intro"><div class="top"><h1>${t.app}</h1>${langs()}</div><p class="lead">${t.lead}</p><button type="button" class="demo" data-a="demo" aria-label="${t.sample}"></button>${btn("new", t.make, "go")}${btn("example", t.tryit, "link")}</section><main><p class="cap">${t.sample}</p><canvas id="cv" role="img" aria-label="${t.sample}"></canvas><p class="note">${t.nomoney}</p>${btn("restore", t.restore, "link small")}</main>`;
+    if (!S.groups.length) return `<section class="intro">${top()}<p class="lead">${t.lead}</p><p class="sub">${t.what}</p><button type="button" class="demo" data-a="demo" aria-label="${t.sample}"></button>${btn("new", t.make, "go")}${btn("example", t.tryit, "link")}</section><main><p class="cap">${t.sample}</p><canvas id="cv" role="img" aria-label="${t.sample}"></canvas><p class="note">${t.nomoney}</p>${btn("restore", t.restore, "link small")}${btn("priv", t.priv, "link small")}</main>`;
     return `${head(t.mine)}<main>${langs()}<div class="list">${S.groups.map(g => { const f = L.finished(g), n = L.payers(g).length, p = f ? n : L.paidList(g).length; return `<button type="button" class="gcard" data-a="open:${g.id}">${wheel(n, p)}<span><b>${esc(g.name)}</b>${f ? t.end : `${esc(L.receiver(g).name)}, ${rel(L.daysLeft(g))}<br>${p === n ? t.all : t.paidn(p, n)}`}</span></button>`; }).join("")}</div>${btn("new", t.neu, "go")}</main>`;
   },
   new1() {
@@ -67,16 +71,17 @@ const pages = {
     <p>${(i < g.round ? t.got2 : t.gets2)(dlong(g, i))}</p>${i < g.round ? "" : `<div class="two"><button type="button" class="alt" data-a="swap:-1" ${i > g.round ? "" : "disabled"}>${t.sooner}</button><button type="button" class="alt" data-a="swap:1" ${i < g.members.length - 1 ? "" : "disabled"}>${t.later}</button></div>`}
     <strong>${t.accth}</strong><ul class="acct">${L.account(g, m.id).map(x => `<li><span>${dshort(g, x.r)}</span><span class="${x.at ? "" : "late"}">${stamp(x.at)}</span></li>`).join("")}</ul>${btn("acct", t.acct, "go")}</main>`;
   },
+  priv: () => `${head(t.priv, view.from)}<main class="doc">${view.txt[S.lang]}</main>`,
   lic: () => `${head(t.lic, "opts")}<main><pre>${esc(view.txt)}</pre></main>`,
   opts() {
     return `${head(t.opts, "group")}<main>${langs()}<canvas id="cv"></canvas>
-    <label class="chk"><input type="checkbox" data-c="names" ${S.names ? "checked" : ""}>${t.names}</label><p class="hint">${t.nameshint}</p>${native() ? `<label class="chk"><input type="checkbox" data-c="alarm" ${S.alarm ? "checked" : ""}>${t.alarm}</label>` : ""}<hr><p class="hint">${t.backuphint}</p>${btn("backup", t.backup, "alt")}${btn("restore", t.restore, "alt")}<hr>${btn("del", t.del, "danger")}${btn("lic", t.lic, "link small")}</main>`;
+    <label class="chk"><input type="checkbox" data-c="names" ${S.names ? "checked" : ""}>${t.names}</label><p class="hint">${t.nameshint}</p>${native() ? `<label class="chk"><input type="checkbox" data-c="alarm" ${S.alarm ? "checked" : ""}>${t.alarm}</label>` : ""}<hr><p class="hint">${t.backuphint}</p>${btn("backup", t.backup, "alt")}${btn("restore", t.restore, "alt")}<hr>${btn("del", t.del, "danger")}${btn("priv", t.priv, "link small")}${btn("lic", t.lic, "link small")}</main>`;
   },
 };
 const streakText = g => { const n = L.streak(g); return n > 1 ? t.run(n) : ""; };
 const fresh = g => !g.sent && !L.started(g); // recién creado: lo primero que el grupo necesita es el orden
 const paint = (cv, g) => drawCard(cv, g, t, { names: S.names, start: fresh(g) });
-function show(keep) { const y = scrollY; $.classList.remove("enter"); document.documentElement.lang = S.lang; document.title = t.app; $.innerHTML = pages[view.p](); const cv = document.getElementById("cv"); if (cv) paint(cv, view.p === "home" ? example() : grp()); bars(!!document.querySelector(".intro")); clearTimeout(demoT); if (document.querySelector(".demo")) { demoP = 5; demoN = 0; drawDemo(); } if (!keep) scrollTo(0, 0); else scrollTo(0, y); }
+function show(keep) { const y = scrollY; $.classList.remove("enter"); document.documentElement.lang = S.lang; document.title = t.app; $.innerHTML = pages[view.p](); const cv = document.getElementById("cv"); if (cv) paint(cv, view.p === "home" || view.p === "hola2" ? example() : grp()); bars(!!document.querySelector(".intro")); clearTimeout(demoT); if (document.querySelector(".demo")) { demoP = 5; demoN = 0; drawDemo(); } if (!keep) scrollTo(0, 0); else scrollTo(0, y); }
 /** Hora y batería del teléfono: claras sobre la portada grana, oscuras sobre blanco. */
 const bars = dark => { document.querySelector("meta[name=theme-color]").content = dark ? "#7A1730" : "#FFFFFF"; if (native()) plug("SystemBars").setStyle?.({ style: dark ? "DARK" : "LIGHT" })?.catch(() => {}); };
 const go = (p, x = {}) => { view = { p, g: view.g, ...x }; history.state?.p === "in" || p === "home" || history.pushState({ p: "in" }, ""); show(); $.classList.remove("enter"); void $.offsetWidth; $.classList.add("enter"); };
@@ -135,11 +140,14 @@ const blank = () => ({ name: "", amount: "", freq: "q", start: L.isoDate(new Dat
 function readForm() { const f = document.querySelector('[data-f="new1"]'); if (f) Object.assign(draft, { name: f.name.value, amount: f.amount.value, start: f.start.value, who: f.who.value, self: f.self.checked }); }
 const move = (i, j) => { const a = draft.members; [a[i], a[j]] = [a[j], a[i]]; show(true); };
 
+const seen = () => { S.seen = 1; save(); };
 const acts = {
   lang(k) { if (view.p === "new1") readForm(); S.lang = k; t = LANGS[k]; save(); show(true); },
   demo() { stepDemo(); }, home() { draft = null; go("home"); }, group: () => go("group"), turns: () => go("turns"), opts: () => go("opts"), open(id) { view.g = id; go("group"); preload(); },
   new() { draft = blank(); go("new1"); }, back1: () => go("new1"), freq(f) { readForm(); draft.freq = f; show(true); },
   example() { const g = example(); g.id = L.newId(); S.groups.push(g); save(); view.g = g.id; go("group"); },
+  hola2() { seen(); go("hola2"); }, saltar() { seen(); go("home"); },
+  async priv() { const d = new DOMParser().parseFromString(await (await fetch("privacidad.html")).text(), "text/html"), txt = {}; d.querySelectorAll("section").forEach(s => { s.querySelector("h1").remove(); txt[s.lang] = s.innerHTML; }); go("priv", { from: view.p, txt }); },
   async lic() { go("lic", { txt: await (await fetch("licencias.txt")).text() }); },
   who(id) { go("who", { m: id }); },
   swap(d) { const g = grp(); if (L.swapTurn(g, g.members.findIndex(m => m.id === view.m), +d)) { save(); show(true); toast(t.changed); } },
@@ -176,8 +184,9 @@ document.addEventListener("submit", e => {
 });
 document.addEventListener("input", e => { if (e.target.name === "who") { const n = L.parseMembers(e.target.value).length; document.getElementById("cnt").textContent = n ? `${n} ${t.people}` : t.whohint; } });
 document.addEventListener("change", async e => { const c = e.target.dataset.c; if (c === "mname" || c === "mphone") { const m = grp().members.find(x => x.id === view.m), v = e.target.value.trim(); if (c === "mphone") m.phone = v.replace(/\D/g, ""); else if (v) { m.name = v; document.querySelector("h1").textContent = v; } else e.target.value = m.name; save(); } if (c === "alarm") setAlarm(e.target.checked); if (c === "names") { S.names = e.target.checked; save(); show(true); } });
-addEventListener("popstate", () => { document.querySelector("dialog")?.dispatchEvent(new Event("cancel")); if (view.p === "home") return; const up = { new2: "new1", who: "turns", lic: "opts", turns: "group", opts: "group", done: "group" }[view.p] || "home"; view = { ...view, p: up }; if (up !== "home") history.pushState({ p: "in" }, ""); show(); });
+addEventListener("popstate", () => { document.querySelector("dialog")?.dispatchEvent(new Event("cancel")); if (view.p === "home" || view.p === "hola1") return; const up = { priv: view.from, hola2: "hola1", new2: "new1", who: "turns", lic: "opts", turns: "group", opts: "group", done: "group" }[view.p] || "home"; view = { ...view, p: up }; if (up !== "home" && up !== "hola1") history.pushState({ p: "in" }, ""); show(); });
 if (S.groups.length === 1) view = { p: "group", g: S.groups[0].id }; // con uno solo, directo a lo que importa
+else if (!S.groups.length && !S.seen) view = { p: "hola1" };
 save();
 await Promise.race([Promise.all(["500", "800"].map(w => document.fonts.load(`${w} 20px "Alegreya Sans"`))), new Promise(r => setTimeout(r, 1500))]).catch(() => {}); // la imagen se dibuja con la letra ya cargada
 show();
