@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { barajar, marcar, sacar } from '../src/logic/mazo.ts';
-import { delDia, numeroDe, POR_DIA, seguirRacha, cuadros } from '../src/logic/reto.ts';
+import { delDia, numeroDe, POR_DIA, rescatable, seguirRacha, cuadros } from '../src/logic/reto.ts';
 import { CALCOMANIAS, ganadas, proxima } from '../src/logic/calcomanias.ts';
 import { EVENTOS, ganadores, META, repartir, puntos, maxImpostores, sortearEvento } from '../src/logic/impostor.ts';
 import { inclinar } from '../src/logic/frente.ts';
@@ -299,6 +299,10 @@ test('B5 la vuelta: cada viaje pregunta algo de su departamento y casi nada se r
     }
   }
   assert.ok(local >= 57, `${local} de 60 viajes`); assert.ok(pronto / total < 0.1, `${pronto} de ${total}`);
+});
+
+test('H3 solo se rescata una racha recién rota y que valga la pena', () => {
+  assert.deepEqual([[12, 10, 14], [12, 10, 12], [12, 10, 18], [12, 10, 19], [2, 10, 14], [12, -1, 3]].map(([r, u, h]) => rescatable(r, u, h)), [12, 0, 12, 0, 0, 0]);
 });
 
 test('H3 anuncios: nunca al principio, nunca seguidos y con tope diario', () => {

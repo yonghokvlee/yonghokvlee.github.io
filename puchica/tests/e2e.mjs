@@ -432,6 +432,10 @@ await paso('H1', async () => {
   await toque('terminar'); await id('total').waitFor();
   // Los primeros resultados de una persona nueva van limpios.
   await limpio(); await conAnuncios(true); await toque('reto'); await toque('arrancar'); for (let i = 0; i < 5; i++) { await toque('op-0'); await toque('siguiente'); } await p.clock.runFor(200e3); await salirDe('atras'); await id('reto').waitFor(); exige('H1', (await vistos()) === '', 'anuncio en la primera partida');
+  // La racha rota se ofrece de vuelta; al día siguiente ya no.
+  await limpio(); const n0 = await p.evaluate(() => { const f = new Date(); return Math.round((Date.UTC(f.getFullYear(), f.getMonth(), f.getDate()) - Date.UTC(2026, 11, 22)) / 864e5); });
+  await dejar({ racha: 12, rachaMax: 12, rachaUltimo: n0 }); await p.clock.fastForward(4 * 24 * 3600e3); await inicio(); await conAnuncios(true); await toque('reto'); await toque('arrancar'); for (let i = 0; i < 5; i++) { await toque('op-0'); await toque('siguiente'); }
+  await toque('atras'); await id('recuperar').waitFor(); await p.clock.runFor(500); await revisar('31-recuperar'); await toque('recuperar'); await id('recuperar').waitFor({ state: 'detached' }); exige('H2', (await guardado()).racha === 13, `racha recuperada: ${(await guardado()).racha}`);
 });
 // --- En inglés y en coreano: las mismas pantallas, sin español suelto y sin desbordes
 for (const [cod, TEXTOS, GLOSAS] of [['en', EN, GLOSAS_EN], ['ko', KO, GLOSAS_KO]]) await paso('D3', async () => {

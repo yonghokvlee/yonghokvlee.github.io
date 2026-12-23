@@ -28,4 +28,7 @@ export function seguirRacha(racha: number, ultimo: number, hoy: number): number 
   return ultimo >= 0 && hoy - ultimo <= 2 ? racha + 1 : 1;
 }
 
+/** Una racha de tres o más que se rompió hace una semana o menos todavía se puede recuperar. */
+export const rescatable = (racha: number, ultimo: number, hoy: number) => (ultimo >= 0 && hoy - ultimo > 2 && hoy - ultimo <= 8 && racha >= 3 ? racha : 0);
+
 export const cuadros = (res: string) => [...res].map((c) => (c === '1' ? '🟨' : '🟥')).join('');

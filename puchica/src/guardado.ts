@@ -24,6 +24,8 @@ export type Datos = {
   redondos: number; redondoDia: number; regalos: number;
   // Este viaje ya siguió una vez gracias a un anuncio
   viajePremio: boolean;
+  // La racha que se acaba de romper, por si la quiere recuperar
+  rachaPerdida: number;
 };
 export const INICIAL: Datos = {
   jugadores: ['Jugador 1', 'Jugador 2', 'Jugador 3', 'Jugador 4'], puntos: [0, 0, 0, 0],
@@ -34,7 +36,7 @@ export const INICIAL: Datos = {
   escapes: 0, atrapados: 0, cabales: 0, mejorFrente: 0, viajes: 0, locas: 0, calcomanias: [],
   km: 0, kmHoy: 0, kmDia: -1, idioma: idiomaDelTelefono(), avisos: false, sabe: [], probado: false,
   vuelta: 0, estrellas: Array(VIAJES).fill(0), vistasPalabras: [],
-  viaje: '', recordViaje: 0, carga: '', cargaDia: -1, cargaFin: false, cargas: 0, filas: 0, redondos: 0, redondoDia: -1, regalos: 0, viajePremio: false,
+  viaje: '', recordViaje: 0, carga: '', cargaDia: -1, cargaFin: false, cargas: 0, filas: 0, redondos: 0, redondoDia: -1, regalos: 0, viajePremio: false, rachaPerdida: 0,
 };
 
 /** Descarta cualquier campo guardado con forma inesperada para no trabar la app. */

@@ -10,7 +10,7 @@ import { programarAvisos } from './src/avisos';
 import { useDatos } from './src/guardado';
 import { ponerIdioma } from './src/idioma';
 import { redondear } from './src/logic/hoy';
-import { numeroDe, seguirRacha } from './src/logic/reto';
+import { numeroDe, rescatable, seguirRacha } from './src/logic/reto';
 import { KM_META, nivel, sumarKm, type Juego } from './src/logic/ruta';
 import { ganadas } from './src/logic/calcomanias';
 import { Ayuda } from './src/screens/Ayuda';
@@ -71,7 +71,7 @@ export default function App() {
     if (hoy > datos.rachaUltimo) logros.current.push('racha');
     if (ruta.kmHoy >= KM_META && (datos.kmDia !== hoy || datos.kmHoy < KM_META)) logros.current.push('ruta');
     if (nivel(ruta.km) > nivel(datos.km)) logros.current.push('nivel');
-    cambiar({ partidas, sabe: [...new Set([...datos.sabe, juego])], ...ruta, racha, rachaUltimo: Math.max(hoy, datos.rachaUltimo), rachaMax: Math.max(racha, datos.rachaMax) });
+    cambiar({ partidas, sabe: [...new Set([...datos.sabe, juego])], ...ruta, racha, rachaPerdida: hoy > datos.rachaUltimo ? rescatable(datos.racha, datos.rachaUltimo, hoy) : datos.rachaPerdida, rachaUltimo: Math.max(hoy, datos.rachaUltimo), rachaMax: Math.max(racha, datos.rachaMax) });
     if (!aMedias && partidas === 3 && Platform.OS !== 'web') setTimeout(() => { StoreReview.requestReview().catch(() => {}); }, 1500);
   };
   /** Al salir de un resultado: primero los logros, dos como mucho, luego el anuncio si toca, y lo que se pidió. Los demás esperan a la próxima. */
