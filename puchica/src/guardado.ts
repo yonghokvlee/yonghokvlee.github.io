@@ -19,7 +19,7 @@ export type Datos = {
   // La vuelta a Guate: viajes terminados y las estrellas de cada uno
   vuelta: number; estrellas: number[]; vistasPalabras: string[];
   // La Parrilla: el viaje a medias, la carga del día y lo acumulado
-  viaje: string; recordViaje: number; carga: string; cargaDia: number; cargaFin: boolean; cargas: number; filas: number;
+  viaje: string; recordViaje: number; carga: string; cargaDia: number; cargaFin: boolean; cargas: number; recordCarga: number; filas: number;
   // Días redondos: el reto y la carga el mismo día. Cada uno regala un cambio de bultos.
   redondos: number; redondoDia: number; regalos: number;
   // Este viaje ya siguió una vez gracias a un anuncio
@@ -36,7 +36,7 @@ export const INICIAL: Datos = {
   escapes: 0, atrapados: 0, cabales: 0, mejorFrente: 0, viajes: 0, locas: 0, calcomanias: [],
   idioma: idiomaDelTelefono(), avisos: false, sabe: [], probado: false,
   vuelta: 0, estrellas: Array(VIAJES).fill(0), vistasPalabras: [],
-  viaje: '', recordViaje: 0, carga: '', cargaDia: -1, cargaFin: false, cargas: 0, filas: 0, redondos: 0, redondoDia: -1, regalos: 0, viajePremio: false, rachaPerdida: 0,
+  viaje: '', recordViaje: 0, carga: '', cargaDia: -1, cargaFin: false, cargas: 0, recordCarga: 0, filas: 0, redondos: 0, redondoDia: -1, regalos: 0, viajePremio: false, rachaPerdida: 0,
 };
 
 /** Descarta cualquier campo guardado con forma inesperada para no trabar la app. */

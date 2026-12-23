@@ -55,10 +55,10 @@ export function Parrilla({ datos, cambiar, salir, terminada, festejar, ir, modoI
     setFin(null); setModo(m);
   };
   // Se entra de una vez a jugar: lo que hay que saber lo dice el tablero.
-  useEffect(() => { if (modoInicial === 'dia' && cargaLista && carga) setFin({ modo: 'dia', v: carga, antes: datos.recordViaje }); else arrancar(modoInicial); }, []);
+  useEffect(() => { if (modoInicial === 'dia' && cargaLista && carga) setFin({ modo: 'dia', v: carga, antes: datos.recordCarga }); else arrancar(modoInicial); }, []);
   const terminar = (m: Modo, v: Viaje) => {
-    const antes = datos.recordViaje;
-    cambiar({ ...(m === 'libre' ? { viaje: '', recordViaje: Math.max(antes, v.pts) } : { cargaFin: true, cargas: datos.cargas + 1, carga: JSON.stringify(v) }), filas: datos.filas + v.filas });
+    const antes = m === 'dia' ? datos.recordCarga : datos.recordViaje;
+    cambiar({ ...(m === 'libre' ? { viaje: '', recordViaje: Math.max(antes, v.pts) } : { cargaFin: true, cargas: datos.cargas + 1, recordCarga: Math.max(antes, v.pts), carga: JSON.stringify(v) }), filas: datos.filas + v.filas });
     sonar('fin'); terminada('parrilla'); setModo(null); setFin({ modo: m, v, antes });
   };
 
@@ -96,7 +96,7 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
     const gano = await verPorPremio(); setViendo(false);
     if (gano) { sonar('cabal'); premiar(cambiarBultos({ ...v, cambios: 1 })); }
   };
-  const ocupado = useRef(false), p = parada(v.pts), sig = PARADAS[p + 1];
+  const ocupado = useRef(false), p = parada(v.pts), sig = PARADAS[p + 1], est = estrellasCarga(v.pts);
 
   const poner = (i: number, x: number, y: number) => {
     if (ocupado.current) return;
@@ -161,8 +161,8 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
         <View style={{ width: lado * LADO + 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
           <T testID="puntos" style={{ fontFamily: F.grande, fontSize: 34, lineHeight: 46, color: C.sol }}>{v.pts}</T>
           <View style={{ flexShrink: 1, alignItems: 'flex-end' }}>
-            <T style={{ ...dato, fontFamily: F.fuerte }}>{PARADAS[p].t}</T>
-            <T testID="falta" style={dato}>{modo === 'dia' ? tr('Tanda {a} de {b}', { a: v.tandas, b: TANDAS_DIA }) : v.pts > record && record ? tr('¡Récord nuevo!') : sig ? tr('{n} para {t}', { n: sig.pts - v.pts, t: sig.t }) : tr('¡Llegaste a la frontera!')}</T>
+            <T style={{ ...dato, fontFamily: F.fuerte }}>{modo === 'dia' ? tr('Tanda {a} de {b}', { a: v.tandas, b: TANDAS_DIA }) : PARADAS[p].t}</T>
+            <T testID="falta" style={dato}>{modo === 'dia' ? est < 3 ? tr('{n} para otra estrella', { n: ESTRELLAS_CARGA[est] - v.pts }) : tr('¡Tres estrellas!') : v.pts > record && record ? tr('¡Récord nuevo!') : sig ? tr('{n} para {t}', { n: sig.pts - v.pts, t: sig.t }) : tr('¡Llegaste a la frontera!')}</T>
           </View>
         </View>
         <View ref={tablero} testID="tablero" accessible accessibilityLabel={tr('Parrilla de la camioneta')} onStartShouldSetResponder={() => elegido !== null} onResponderRelease={(x) => tocar(x.nativeEvent.pageX - origen.current.x, x.nativeEvent.pageY - origen.current.y)}
@@ -199,7 +199,7 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
 const dato = { fontSize: 17, lineHeight: 23, color: C.blanco } as const;
 
 function Llegada({ modo, v, antes, hoy, datos, otra, salir, aReto }: { aReto?: () => void; modo: Modo; v: Viaje; antes: number; hoy: number; datos: Datos; otra: () => void; salir: () => void }) {
-  const [aviso, setAviso] = useState(''), p = parada(v.pts), sig = PARADAS[p + 1], est = estrellasCarga(v.pts), nuevo = modo === 'libre' && antes > 0 && v.pts > antes;
+  const [aviso, setAviso] = useState(''), p = parada(v.pts), sig = PARADAS[p + 1], est = estrellasCarga(v.pts), nuevo = antes > 0 && v.pts > antes;
   const compartir = async () => {
     const texto = `${modo === 'dia' ? tr('¡Púchica! Carga {n}: {p} puntos', { n: hoy, p: v.pts }) : tr('¡Púchica! Llegué hasta {t} con {p} puntos', { t: PARADAS[p].t, p: v.pts })}\n${modo === 'dia' ? '⭐'.repeat(est) : '🧺'.repeat(Math.min(10, p + 1))}🚌\n${tr('¿Y vos hasta dónde llegás?')}\n${TIENDA}`;
     try {
@@ -213,9 +213,9 @@ function Llegada({ modo, v, antes, hoy, datos, otra, salir, aReto }: { aReto?: (
     <View style={{ alignItems: 'center' }}>
       <Svg width={92} height={64} viewBox="0 0 92 64"><Path d="M46 4 Q66 4 66 22 Q66 36 46 54 Q26 36 26 22 Q26 4 46 4 Z" fill={C.rojo} stroke={C.crema} strokeWidth={3} /><Circle cx={46} cy={22} r={8} fill={C.crema} /><Rect x={16} y={56} width={60} height={5} rx={2.5} fill={C.sol} /></Svg>
       {modo === 'dia' ? <Estrellas n={est} lado={48} /> : null}
-      {nuevo ? <T testID="record" style={{ fontFamily: F.fuerte, fontSize: 24, lineHeight: 32, color: C.sol }}>{tr('¡Récord nuevo!')}</T> : null}
+      {nuevo ? <T testID="record" style={{ fontFamily: F.fuerte, fontSize: 24, lineHeight: 32, color: C.sol }}>{modo === 'dia' ? tr('¡Tu mejor carga!') : tr('¡Récord nuevo!')}</T> : null}
       <T testID="total" style={{ fontFamily: F.grande, fontSize: 56, lineHeight: 76, color: C.sol }}>{v.pts}</T>
-      <T style={{ fontFamily: F.grande, fontSize: 24, lineHeight: 34, color: C.blanco, textAlign: 'center' }}>{tr('Llegaste a {t}', { t: PARADAS[p].t })}</T>
+      {modo === 'libre' ? <T style={{ fontFamily: F.grande, fontSize: 24, lineHeight: 34, color: C.blanco, textAlign: 'center' }}>{tr('Llegaste a {t}', { t: PARADAS[p].t })}</T> : null}
       {falta ? <T testID="falta-poco" style={{ fontSize: 20, lineHeight: 28, color: C.blanco, textAlign: 'center', marginTop: 6 }}>{falta}</T> : null}
     </View>
     {aviso ? <T style={{ color: C.sol, textAlign: 'center', marginTop: 12 }}>{aviso}</T> : null}
