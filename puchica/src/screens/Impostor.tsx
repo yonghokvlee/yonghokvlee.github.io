@@ -9,7 +9,7 @@ import { glosa, tr } from '../idioma';
 import type { Juego } from '../logic/juego';
 import { sonar } from '../sonido';
 import { C, F, RUTAS } from '../tema';
-import { Boton, Categorias, e, Ficha, letraPara, Letrero, Opciones, Pantalla, Reglas, T, Titulo, useAtras } from '../ui';
+import { Boleto, Boton, Categorias, e, Ficha, letraPara, Letrero, Opciones, Pantalla, Reglas, T, Titulo, useAtras } from '../ui';
 
 type Ronda = { palabra: string; cat: string; impostores: number[]; empieza: number; evento: Evento | null };
 type Fase = { f: 'mesa' } | { f: 'ver'; i: number } | { f: 'hablar' } | { f: 'votar' } | { f: 'adivina'; j: number } | { f: 'fin'; final: Final };
@@ -108,8 +108,8 @@ function Votar({ nombres, elegir, salir }: { nombres: string[]; elegir: (i: numb
     pie={<Boton texto={v === null ? tr('Toquen un nombre') : tr('Acusar a {n}', { n: nombres[v] })} testID="acusar" disabled={v === null} onPress={() => v !== null && elegir(v)} />}>
     <T style={{ color: C.blanco, fontSize: 20, lineHeight: 28, textAlign: 'center', marginTop: 14 }}>{tr('A la cuenta de tres, todos señalan. ¿A quién acusó la mayoría?')}</T>
     <T style={{ color: C.blanco, fontSize: 18, textAlign: 'center', marginTop: 4, marginBottom: 14 }}>{tr('Si hay empate, vuelvan a señalar.')}</T>
-    <View style={{ gap: 10 }}>{nombres.map((x, i) => <Pressable key={i} accessibilityRole="button" accessibilityLabel={x} accessibilityState={{ selected: v === i }} testID={`voto-${i}`} onPress={() => setV(i)}
-      style={[e.boton, { backgroundColor: C.crema, borderWidth: 4, borderColor: v === i ? C.tinta : C.crema }]}><T style={e.botonT}>{x}</T></Pressable>)}</View>
+    <Boleto>{nombres.map((x, i) => <Pressable key={i} accessibilityRole="button" accessibilityLabel={x} accessibilityState={{ selected: v === i }} testID={`voto-${i}`} onPress={() => setV(i)}
+      style={[e.boton, { borderRadius: 0, backgroundColor: v === i ? C.hondo : C.crema }]}><T style={[e.botonT, v === i && { color: C.sol }]}>{x}</T></Pressable>)}</Boleto>
   </Pantalla>;
 }
 
