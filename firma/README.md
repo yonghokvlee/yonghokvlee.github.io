@@ -27,3 +27,24 @@
 - 저장소가 공개라서 GitHub에 로그인한 사람은 만들어진 `.aab`를 7일 동안 내려받을 수 있습니다. 키는 들어 있지 않습니다.
 - 새 앱은 `package-lock.json`이 있는 Expo 앱이면 그대로 됩니다. Capacitor 앱은 `android-extra/preparar.sh`가 `android/`를 만들어야 합니다.
 - 도구를 고친 뒤 확인: `bash firma/probar.sh` (버리는 키로 시험)
+
+## 광고: 처음에는 없이, 나중에 켜기
+
+모든 앱은 광고 없이 출시하고, 사용자가 많아지면 중간이나 끝에 광고를 넣습니다(2026-12-23 결정).
+
+**첫 출시 때**
+
+- Play Console의 [광고 신고](https://support.google.com/googleplay/android-developer/answer/9859455?hl=en)는 "광고 없음". 그 버전에 광고 SDK도 없어야 합니다.
+- 유료 판매와 앱 안 결제는 넣지 않습니다. 이 두 가지로 돈을 버는 계정은 [전체 주소가 공개](https://support.google.com/googleplay/android-developer/answer/13634081?hl=en)됩니다.
+- 출시 국가에서 유럽 경제 지역(EEA)과 영국을 뺍니다. 그래야 [non-trader로 신고](https://support.google.com/googleplay/android-developer/answer/17594752?hl=en)할 수 있습니다. 계정의 모든 앱에 해당합니다.
+- 스토어 문구에 "광고 없음"을 내세우지 않습니다. 나중에 광고를 넣으면 약속을 어기는 셈이 됩니다.
+
+**광고를 켤 때 (같은 업데이트에서 함께)**
+
+1. 광고 신고를 "광고 있음"으로 바꿉니다. 사실과 다르면 정책 위반입니다.
+2. 데이터 보안 설문을 광고 SDK가 수집하는 항목에 맞춰 고치고, 광고 ID 사용 여부도 신고합니다.
+3. 개인정보처리방침을 고치고, 앱과 스토어에 남은 "광고 없음", "데이터를 수집하지 않음" 문구를 지웁니다.
+4. 인터넷 권한을 허용합니다. ¡Púchica!는 `app.json`의 `blockedPermissions`와 CI의 권한 목록이 막고 있습니다.
+5. 타겟 연령을 다시 확인합니다. 어린이가 포함되면 [가족 정책](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en)에 따라 인증된 광고 SDK만 쓰고 화면을 덮는 광고도 제한됩니다.
+6. non-trader 조건을 다시 확인합니다. 구글은 광고가 있는 앱도 영리로 볼 수 있으므로 EEA와 영국은 계속 뺍니다. 그때의 규정과 개발자 프로필의 공개 항목도 다시 봅니다.
+7. AdMob에서 앱을 [app-ads.txt로 확인](https://support.google.com/admob/answer/14538460?hl=en)받습니다.
