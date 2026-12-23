@@ -1,8 +1,11 @@
 // La voz. Todos los audios vienen dentro de la app: no usa internet ni la voz del teléfono (que a veces no está instalada).
 // "Se oyó" quiere decir que el reloj del audio avanzó y el clip terminó. Si no, contesta "fallo" y el cantador repite.
 import * as M from "./marimba.js";
+import * as F from "./voces.js";
 const cache = new Map(); let ctx = null, sal = null, vivas = [], corte = null;
 export const estado = () => ctx?.state ?? "nada";
+export const aparato = () => ctx;
+export const olvidar = n => cache.delete("n" + n); // se grabó o se quitó una voz propia
 export const reloj = () => ctx?.currentTime ?? 0;
 export const contador = { dichas: 0, fallos: 0, revividas: 0 };
 const dormir = ms => new Promise(r => setTimeout(r, ms));
@@ -22,14 +25,16 @@ export async function revivir() { contador.revividas++; callar(); const v = ctx;
 
 async function cargar(id) {
   if (cache.has(id)) return cache.get(id);
-  const r = await fetch(`voz/${id}.mp3`); if (!r.ok) throw new Error(id);
-  const b = await ctx.decodeAudioData(await r.arrayBuffer());
+  const n = id[0] === "n" ? +id.slice(1) : 0; let b = null;
+  if (n && F.hay(n)) try { b = await F.buffer(ctx, n); } catch {} // si la grabación falla, canta la voz de siempre
+  if (!b) { const r = await fetch(`voz/${id}.mp3`); if (!r.ok) throw new Error(id); b = await ctx.decodeAudioData(await r.arrayBuffer()); }
   if (cache.size > 40) cache.delete(cache.keys().next().value); // teléfonos con poca memoria
   cache.set(id, b); return b;
 }
 export const adelantar = ids => { if (ctx) for (const i of ids) cargar(i).catch(() => {}); };
 
 export async function decir(ids) {
+  ids = ids.filter(x => x[0] !== "d" || !F.hay(+x.slice(1))); // quien graba dice el dicho a su manera
   callar(); let fin; const cortado = new Promise(r => { fin = r; }); corte = () => fin("cortado");
   const mio = corte;
   const suena = (async () => {

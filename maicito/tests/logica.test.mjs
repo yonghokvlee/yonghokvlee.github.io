@@ -1,10 +1,10 @@
 import test from "node:test"; import assert from "node:assert/strict"; import { existsSync, readFileSync } from "node:fs";
-import { CARTAS } from "../www/cartas.js"; import { PAPEL } from "../www/papel.js"; import { Cantador, barajar, JUEGOS, letra } from "../www/motor.js"; import * as J from "../www/juego.js"; import { TXT } from "../www/textos.js";
+import { CARTAS } from "../www/cartas.js"; import { PAPEL } from "../www/papel.js"; import { Cantador, barajar, JUEGOS, letra } from "../www/motor.js"; import * as J from "../www/juego.js"; import { TXT } from "../www/textos.js"; import * as R from "../www/viaje.js";
 const ya = async () => {};
 const armar = (voz, x = {}) => new Cantador({ voz: { callar() {}, revivir: async () => true, ...voz }, esperar: ya, ...x });
 
 test("las 54 de siempre, cada una con dibujo, voz y dicho", () => {
-  assert.equal(CARTAS.length, 54); assert.deepEqual(CARTAS.map(c => c.n), [...Array(54)].map((_, i) => i + 1)); assert.deepEqual(new Set(Object.keys(PAPEL)), new Set(CARTAS.map(c => c.id))); assert.equal(new Set(CARTAS.map(c => c.dicho)).size, 54);
+  assert.equal(CARTAS.length, 54); assert.deepEqual(CARTAS.map(c => c.n), [...Array(54)].map((_, i) => i + 1)); assert.deepEqual(new Set(Object.keys(PAPEL)), new Set([...CARTAS.map(c => c.id), ...R.PUEBLOS])); assert.equal(new Set(CARTAS.map(c => c.dicho)).size, 54);
   for (const c of CARTAS) { for (const x of ["", "-p"]) assert.ok(existsSync(new URL(`../www/cartas/${c.id}${x}.webp`, import.meta.url))); for (const k of ["n", "d"]) assert.ok(existsSync(new URL(`../www/voz/${k}${c.n}.mp3`, import.meta.url)), k + c.n); }
 });
 test("los tres idiomas tienen los mismos textos", () => { for (const l of ["en", "ko"]) assert.deepEqual(Object.keys(TXT[l]).sort(), Object.keys(TXT.es).sort()); });
@@ -43,4 +43,14 @@ test("la privacidad está completa en los tres idiomas y dice lo que hace la app
   const h = readFileSync(new URL("../www/privacidad.html", import.meta.url), "utf8"), partes = ["es", "en", "ko"].map(l => h.match(new RegExp(`<section id="${l}"[^]*?</section>`))[0]);
   for (const p of partes) assert.equal(p.match(/<h3>/g).length, 5);
   for (const f of ["app.js", "sonido.js", "nativo.js", "motor.js", "anuncios.js"]) assert.doesNotMatch(readFileSync(new URL("../www/" + f, import.meta.url), "utf8"), /fetch\(["'`]https?:|XMLHttpRequest|sendBeacon/); // si algún día manda datos, hay que cambiar la página
+});
+test("el viaje: cada pueblo, poder, maña y figura tiene su texto en los tres idiomas", () => { for (const t of Object.values(TXT)) { assert.deepEqual(Object.keys(t.pueblos), R.PUEBLOS); assert.deepEqual(Object.keys(t.poder), Object.keys(R.PODERES)); assert.deepEqual(new Set(Object.keys(t.manas)), new Set(R.MANAS.flat())); assert.deepEqual(new Set(Object.keys(t.formas)), new Set(Object.keys(J.FORMAS))); } for (const p of Object.keys(R.PODERES)) assert.ok(CARTAS.some(c => c.id === p), p); });
+test("el viaje: 400 viajes al azar siempre terminan bien, nunca quedan sin cartón ni con corazones negativos", () => {
+  for (let k = 0; k < 400; k++) { const V = R.nuevo(0, "t" + k), rnd = J.semilla("u" + k); let g = 0, sigue = "";
+    while (sigue !== "fin" && g++ < 400) { const m = R.preparar(JSON.parse(JSON.stringify(V))), otra = R.preparar(V); assert.deepEqual(m.carton, otra.carton, "al volver a abrir sale la misma mano"); assert.equal(new Set(m.carton).size, 9); assert.ok(m.vecinos.every(v => J.falta(m.mano, v.puestas).n >= 1), "nadie empieza ya ganado");
+      const n = R.cambiar(m, 4, 5); if (n) { assert.equal(new Set(m.carton).size, 9); assert.ok(m.mazo.indexOf(n) > 5); }
+      const antes = [...m.mazo].sort(); R.acercar(m, m.carton.map((_, i) => i !== 0), 3); assert.deepEqual([...m.mazo].sort(), antes);
+      const gano = rnd() < .75; sigue = R.cerrar(V, gano, !gano && rnd() < .1); assert.ok(V.vidas >= 0 && V.vidas <= R.MAX_VIDAS && V.pueblo < 6 && V.mano < R.MANOS); assert.equal(sigue === "fin", V.vidas === 0);
+      if (gano) { const o = R.ofrecer(V); assert.ok(o.length >= 1 && new Set(o).size === o.length); R.tomar(V, o[0]); } }
+    assert.ok(sigue === "fin" || g >= 400); }
 });
