@@ -55,7 +55,7 @@ export function evaluar(e: Evento, c: Contexto): Plan | null {
 const recomendable = (x: Plan, c: Contexto) => !!x.periodo.de && !(c.lluvia && x.evento.techo === false) && !(c.edad !== null && c.edad < Math.max(x.evento.desdeAntes ?? 0, (x.evento.ideal?.[0] ?? 0) - 2));
 /** Lo que salió ayer baja más que lo de hace tres días. El mismo día no cuenta: los tres no cambian al reabrir. */
 const CANSANCIO = [4, 2.5, 1.5];
-const repetido = (x: Plan, c: Contexto) => (x.razones.includes('soloHoy') ? 0 : CANSANCIO.find((_, n) => c.vistos?.[sumar(c.hoy, -n - 1)]?.includes(x.evento.id)) ?? 0);
+const repetido = (x: Plan, c: Contexto) => (x.razones.includes('soloHoy') ? 0 : CANSANCIO.find((_, n) => c.vistos?.[sumar(c.fecha, -n - 1)]?.includes(x.evento.id)) ?? 0);
 /** Un empujón de 0 a 2 que cambia cada día, para que no salgan siempre los mismos entre lugares parecidos. */
 const turno = (id: string, fecha: string) => ([...`${id}${fecha}`].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261) >>> 7) % 201 / 100;
 const lugar = (e: Evento) => e.lugar.split(',')[0];

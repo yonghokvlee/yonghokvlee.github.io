@@ -54,7 +54,7 @@ const uno = async (p, n) => {
   const buscarAha = async () => { const titulo = await g.locator('[role=heading]').allTextContents().then((x) => x.join(' ')), perfil = await g.getByTestId('perfil').textContent(); for (const c of await cartas()) { const { texto } = await leer(`[data-testid="${c}"]`); if (aha === null && PRUEBA[p.busca].test(p.busca === 'siesta' ? perfil : texto) && paraEdad(p.edad).test(`${titulo} ${texto}`)) aha = { seg: gastado + reloj, toques }; } };
   for (let d = 0; d < DIAS; d++) {
     const f = new Date(Date.parse(p.dia) + d * 864e5).toISOString().slice(0, 10), finde = [0, 6].includes(new Date(f).getUTCDay());
-    await g.clock.setFixedTime(new Date(`${f}T09:00:00-06:00`)); await g.goto(srv.url); await g.getByTestId('listo').waitFor(); await g.waitForTimeout(120);
+    await g.clock.setFixedTime(new Date(`${f}T${process.env.HORA ?? '09:00'}:00-06:00`)); await g.goto(srv.url); await g.getByTestId('listo').waitFor(); await g.waitForTimeout(120);
     gastado += reloj; reloj = 0; const antes = leido.size, hizo = [];
     const guiado = d === 0 && await hay(`p-edad-${p.edad}`);
     if (guiado) { // la app pregunta de entrada: contesta y mira los planes

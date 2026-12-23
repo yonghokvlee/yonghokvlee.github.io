@@ -32,12 +32,13 @@ function useAhora() {
   return v;
 }
 
+const NOCHE = 19 * 60; // desde las siete ya no se sale con peques: lo útil es el plan de mañana
 const TANDA = 10; // cuántos planes más se dibujan por vez: en teléfonos lentos, sesenta de golpe se traban
 type Vista = 'hoy' | 'casa' | 'guardados';
 function Inicio() {
   const m = useSafeAreaInsets(), { hoy, ahora } = useAhora(), agenda = useAgenda(), { prefs, cambiar } = usePrefs();
   const [elegida, setElegida] = useState<string | null>(null), [vista, setVista] = useState<Vista>('hoy'), [lluvia, setLluvia] = useState(false), [ajustes, setAjustes] = useState(false), [sorteo, setSorteo] = useState(false), [nueva, setNueva] = useState(false), [abierto, setAbierto] = useState(''), [hasta, setHasta] = useState(TANDA); // qué se desplegó, y de qué día
-  const fecha = elegida && elegida >= hoy ? elegida : hoy;
+  const noche = ahora >= NOCHE, base = noche ? sumar(hoy, 1) : hoy, fecha = elegida && elegida >= hoy ? elegida : base;
   const { tres, mas, otro, pagados, sorpresa } = useMemo(() => {
     if (!prefs) return { tres: [], mas: [], otro: null, pagados: false, sorpresa: null };
     const c: Contexto = { ...prefs, fecha, hoy, ahora, lluvia }, gratis = elegir(agenda.eventos, c), pagados = c.gratis && !gratis.length,
@@ -48,16 +49,16 @@ function Inicio() {
   }, [prefs, agenda, fecha, hoy, ahora, lluvia]);
   // Anota lo que salió hoy, y guarda tres días, para que mañana aparezca algo distinto.
   useEffect(() => {
-    if (!prefs || fecha !== hoy) return;
-    const ya = prefs.vistos[hoy] ?? [], faltan = tres.map((x) => x.evento.id).filter((id) => !ya.includes(id));
-    if (faltan.length) cambiar({ vistos: { ...Object.fromEntries(Object.entries(prefs.vistos).filter(([d]) => d >= sumar(hoy, -3))), [hoy]: [...ya, ...faltan] } });
-  }, [tres, fecha, hoy, prefs]);
+    if (!prefs || fecha !== base) return;
+    const ya = prefs.vistos[fecha] ?? [], faltan = tres.map((x) => x.evento.id).filter((id) => !ya.includes(id));
+    if (faltan.length) cambiar({ vistos: { ...Object.fromEntries(Object.entries(prefs.vistos).filter(([d]) => d >= sumar(hoy, -3))), [fecha]: [...ya, ...faltan] } });
+  }, [tres, fecha, base, hoy, prefs]);
   // «Atrás» en Android regresa a los planes de hoy antes de cerrar la app.
   useEffect(() => {
-    if (vista === 'hoy' && fecha === hoy) return;
+    if (vista === 'hoy' && fecha === base) return;
     const a = BackHandler.addEventListener('hardwareBackPress', () => { setVista('hoy'); setElegida(null); return true; });
     return () => a.remove();
-  }, [vista, fecha, hoy]);
+  }, [vista, fecha, base]);
   if (!prefs) return <View style={{ flex: 1, backgroundColor: C.blanco }} />;
   const i = prefs.idioma, t = TEXTOS[i], fondo = fondoDe(fecha);
   const hecho = prefs.hechos.includes(hoy) ? prefs.hechos : [...prefs.hechos, hoy];
@@ -69,11 +70,11 @@ function Inicio() {
   const juego = <Reto fondo={fondo} hoy={hoy} edad={prefs.edad} hechos={prefs.hechos} tejido={prefs.tejido} alHacer={() => cambiar({ hechos: hecho })} alElegir={(d) => { setNueva(true); cambiar({ tejido: [...prefs.tejido, `${hoy}|${d}`] }); }} i={i} t={t} />;
   const perfil = [prefs.edad !== null && textoEdad(prefs.edad, t), prefs.zona?.replace('Zona ', 'Z').replace('Carretera a', 'Carr.'), prefs.siesta && t.r.siesta].filter(Boolean).join(' · ');
   const guard = agenda.eventos.filter((e) => prefs.guardados.includes(e.id)).flatMap((e) => { const f = proxima(e, hoy); return f ? [{ e, f }] : []; }).sort((a, b) => a.f.localeCompare(b.f));
-  const dias = semana(agenda.eventos, { ...prefs, fecha: hoy, hoy, ahora, lluvia: false });
+  const dias = semana(agenda.eventos, { ...prefs, fecha: base, hoy: base, ahora: noche ? 0 : ahora, lluvia: false });
   // Lo mejor de mañana que no salió hoy: un adelanto para volver.
   const manana = elegir(agenda.eventos, { ...prefs, fecha: sumar(hoy, 1), hoy, ahora, lluvia: false }).find((x) => !tres.some((y) => y.evento.id === x.evento.id));
   const [primero, ...resto] = tres;
-  const verMas = abierto === `mas ${fecha}`, verSemana = abierto === `semana ${hoy}` && fecha === hoy;
+  const verMas = abierto === `mas ${fecha}`, verSemana = abierto === `semana ${fecha}` && fecha === base;
   const [ad1, ad2] = anunciosDe(agenda, hoy, 2);
   const cuando = fecha === hoy ? '' : ` ${i === 'es' ? nombreDia(fecha, i).toLowerCase() : nombreDia(fecha, i)}`;
   return <View style={{ flex: 1, backgroundColor: C.blanco }} testID="listo">
@@ -109,7 +110,7 @@ function Inicio() {
         </View> : null}
         <Inicio3 prefs={prefs} cambiar={cambiar} t={t} />
         {pagados ? <T testID="pagados" style={{ marginBottom: 4, color: C.blanco }}>{t.sinGratisHay}</T> : null}
-        {!tres.length ? null : <T role="heading" testID="titulo-dia" style={s.sobre}>{tres.length === 3 ? (cuando ? t.tresDia + cuando : prefs.edad === null ? t.tres : prefs.edad ? t.para(textoEdad(prefs.edad, t)) : t.paraBebe) : cuando ? t.pocosDia + cuando : tres.length && prefs.edad !== null ? t.hayPara(tres.length, prefs.edad ? textoEdad(prefs.edad, t) : null) : t.pocos}</T>}
+        {!tres.length ? null : <T role="heading" testID="titulo-dia" style={s.sobre}>{tres.length === 3 && fecha === sumar(hoy, 1) && prefs.edad !== null ? `${t.manana1}: ${prefs.edad ? t.para(textoEdad(prefs.edad, t)) : t.paraBebe}` : tres.length === 3 ? (cuando ? t.tresDia + cuando : prefs.edad === null ? t.tres : prefs.edad ? t.para(textoEdad(prefs.edad, t)) : t.paraBebe) : cuando ? t.pocosDia + cuando : tres.length && prefs.edad !== null ? t.hayPara(tres.length, prefs.edad ? textoEdad(prefs.edad, t) : null) : t.pocos}</T>}
         {primero ? tarjeta(primero, fecha, 1) : null}
         {!tres.length ? <T style={{ fontSize: 16, lineHeight: 25, paddingVertical: 12, color: C.blanco }} testID="vacio">{cuando ? t.nada : t.nadaHoy}</T> : null}
         </View>
@@ -120,11 +121,11 @@ function Inicio() {
         {tres.length > 1 ? <Pressable testID="que-elija" accessibilityRole="button" onPress={() => setSorteo(true)} style={({ pressed }) => [s.elija, pressed && { backgroundColor: C.linea }]}>
           {tres.map((x) => <Barrilete key={x.evento.id} semilla={x.evento.id} cual={dibujoDe(x.evento)} lado={38} />)}<T style={{ fontFamily: F.medio, flex: 1, marginLeft: 6 }}>{t.queElija}</T></Pressable> : null}
         {tres.length ? <Espacio p={ad1} i={i} t={t} lugar="tres" /> : null}
-        {fecha === hoy && manana ? <Pressable testID="manana" accessibilityRole="button" onPress={() => setElegida(sumar(hoy, 1))} style={s.manana}><T style={s.margen}>{t.manana1}</T><View style={{ flex: 1 }}><T style={{ fontFamily: F.medio }}>{manana.evento.titulo[i]}</T></View></Pressable> : null}
-        {fecha === hoy && tres.length > 1 ? <Pressable testID="ir-casa" accessibilityRole="button" onPress={() => ir('casa')} style={s.manana}><T style={s.margen}>{t.enCasa}</T><View style={{ flex: 1 }}><T style={{ fontFamily: F.medio }}>{retoDe(hoy, prefs.edad).titulo[i]}</T></View></Pressable> : null}
+        {fecha === hoy && !noche && manana ? <Pressable testID="manana" accessibilityRole="button" onPress={() => setElegida(sumar(hoy, 1))} style={s.manana}><T style={s.margen}>{t.manana1}</T><View style={{ flex: 1 }}><T style={{ fontFamily: F.medio }}>{manana.evento.titulo[i]}</T></View></Pressable> : null}
+        {fecha === base && tres.length > 1 ? <Pressable testID="ir-casa" accessibilityRole="button" onPress={() => ir('casa')} style={s.manana}><T style={s.margen}>{t.enCasa}</T><View style={{ flex: 1 }}><T style={{ fontFamily: F.medio }}>{retoDe(hoy, prefs.edad).titulo[i]}</T></View></Pressable> : null}
         <View style={{ flexDirection: 'row', gap: 24, marginTop: 6 }}>
           {mas.length && !verMas ? <Boton testID="ver-mas" texto={`${t.verMas} (${mas.length})`} onPress={() => { setHasta(TANDA); setAbierto(`mas ${fecha}`); }} /> : null}
-          {fecha === hoy && dias.length > 2 && !verSemana ? <Boton testID="ver-semana" texto={t.semanaVer} onPress={() => setAbierto(`semana ${fecha}`)} /> : null}
+          {fecha === base && dias.length > 2 && !verSemana ? <Boton testID="ver-semana" texto={t.semanaVer} onPress={() => setAbierto(`semana ${fecha}`)} /> : null}
         </View>
         {verSemana ? <Semana dias={dias} alElegir={setElegida} i={i} t={t} /> : null}
         {mas.length && verMas ? <T role="heading" style={[s.h, { marginTop: 16 }]}>{t.mas}</T> : null}
