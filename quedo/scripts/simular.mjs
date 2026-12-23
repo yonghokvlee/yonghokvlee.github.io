@@ -35,7 +35,7 @@ async function vida_(q, semilla, dame) {
   const teclea = async s => { for (const k of String(s)) { if (R() < q.torpe) { await toca('tecla', '5'); await toca('tecla', 'x'); } await toca('tecla', k); } };
   const estado = () => p.evaluate(() => JSON.parse(localStorage.mequedo || 'null')), hay = s => p.locator(s).count();
   const f = q.zona === 'Asia/Seoul' ? 1 : 1, dia0 = new Date(2026, 10, 2), cuando = (d, h) => { const x = new Date(dia0); x.setDate(x.getDate() + d); return `${x.getFullYear()}-${n2(x.getMonth() + 1)}-${n2(x.getDate())}T${n2(Math.floor(h))}:${n2(Math.floor(h % 1 * 60))}:00${{ 'Asia/Seoul': '+09:00', 'America/New_York': '-05:00', 'America/Santo_Domingo': '-04:00', 'America/Bogota': '-05:00', 'America/Lima': '-05:00' }[q.zona] || '-06:00'}`; };
-  await p.clock.install({ time: new Date(cuando(0, 7)) }); await p.goto(URL0); await p.waitForSelector('nav');
+  await p.clock.install({ time: new Date(cuando(0, 7)) }); await p.goto(URL0); await p.waitForSelector('[data-a=apuntar]');
   const libres = new Set(); while (libres.size < q.libres) libres.add(Math.floor(R() * 7));
   let S = await estado(), mon = null, F, precio, tanque = 0, pend = [], animo = .82 + (q.salta > .2 ? -.12 : 0); const verdad = [], real = {}; let vivo = true;
   const abre = async (d, h) => { await p.evaluate(() => document.dispatchEvent(new Event('pointerdown'))); await p.clock.setFixedTime(new Date(cuando(d, h))); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); toques = 0; seg = 0; o.visitas++; };

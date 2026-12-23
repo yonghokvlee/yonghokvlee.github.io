@@ -7,7 +7,7 @@ const S = async () => JSON.parse(await js('localStorage.mequedo')), nat = async 
 const teclas = async x => { for (const k of x) await toca('tecla', k); };
 if (paso === 'apuntar') {
   assert.equal(await js('Capacitor.isNativePlatform()'), true);
-  const z = await js("[parseFloat(getComputedStyle(document.querySelector('.cab')).paddingTop), parseFloat(getComputedStyle(document.querySelector('nav')).paddingBottom), innerWidth, innerHeight, screen.height]"); console.log('zona segura', z.join(' ')); assert.ok(z[0] > 25 || z[3] < z[4] - 25, 'la barra de estado tapa la app');
+  const z = await js("[parseFloat(getComputedStyle(document.querySelector('.cab')).paddingTop), parseFloat(getComputedStyle(document.querySelector('.acc')).paddingBottom), innerWidth, innerHeight, screen.height]"); console.log('zona segura', z.join(' ')); assert.ok(z[0] > 25 || z[3] < z[4] - 25, 'la barra de estado tapa la app');
   await toca('idioma', 'ko'); await toca('idioma', 'es'); await toca('apuntar'); await teclas('185+140'); await toca('sig'); await teclas('40'); await toca('sig'); await toca('cerrar'); await zz(2600);
   const s = await S(); assert.equal(s.dias[0].ent, 325); assert.equal((await nat()).dias.length, 1);
 } else if (paso === 'salir') { // borra el día para poder salir otra vez, y revisa que el aviso quede puesto

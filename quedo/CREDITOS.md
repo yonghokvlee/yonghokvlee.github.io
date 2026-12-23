@@ -10,5 +10,6 @@ Ideas estudiadas, sin copiar código ni dibujos:
 
 - [NumberFlow](https://github.com/barvian/number-flow), MIT: animar cada cifra por separado.
 - [dashpilot](https://github.com/quangshuynh/dashpilot), MIT: un botón para empezar la jornada y explicar de dónde sale cada número.
+- [Frappe Charts](https://github.com/frappe/charts), MIT: la cifra escrita sobre cada barra de la semana.
 
 La moto, los paisajes, el ícono y los textos se hicieron para esta app.

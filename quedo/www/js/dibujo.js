@@ -8,10 +8,11 @@ export const MOTO = [
   ['p', 'M58 6a12 12 0 0 1 12-6c7 0 12 5 12 12v3l-10 2-1 5H61c-4-4-5-11-3-16Z'],
   ['p', 'M47 27c2-4 6-6 11-5l9 2 9 10 15 1c4 0 4 6 0 6l-18 1-6-6-3 13 16 1c4 0 6 3 6 6l-3 18h9c2 0 2 6 0 6H77l3-18-22-1c-8 0-13-5-12-13Z'],
 ];
-export const svgMoto = (cls = '') => `<svg class="mt ${cls}" viewBox="0 0 130 93" aria-hidden="true">${MOTO.map(([k, a, b, c]) => k === 'c' ? `<circle cx="${a}" cy="${b}" r="${c - 2.5}" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="${a}" cy="${b}" r="3" fill="currentColor"/>` : k === 'l' ? `<path d="${a}" fill="none" stroke="currentColor" stroke-width="${b}" stroke-linecap="round"/>` : `<path d="${a}" fill="currentColor"/>`).join('')}</svg>`;
+export const svgMoto = (cls = '') => `<svg class="mt ${cls}" viewBox="0 0 130 93" aria-hidden="true">${MOTO.map(([k, a, b, c], i) => i === 2 ? `<path class="caja" d="${a}"/>` : k === 'c' ? `<circle cx="${a}" cy="${b}" r="${c - 2.5}" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="${a}" cy="${b}" r="3" fill="currentColor"/>` : k === 'l' ? `<path d="${a}" fill="none" stroke="currentColor" stroke-width="${b}" stroke-linecap="round"/>` : `<path d="${a}" fill="currentColor"/>`).join('')}</svg>`;
 export function lienzoMoto(g, x, y, e, color) {
   g.save(); g.translate(x, y - 92 * e); g.scale(e, e); g.fillStyle = g.strokeStyle = color; g.lineCap = 'round';
   for (const [k, a, b, c] of MOTO) {
+    if (a === MOTO[2][1]) { const q = new Path2D(a); g.save(); g.fillStyle = color === '#fff' ? '#F6D77A' : '#fff'; g.fill(q); g.lineWidth = 3.500; g.strokeStyle = '#16191C'; g.stroke(q); g.restore(); continue; }
     if (k === 'c') { g.lineWidth = 5; g.beginPath(); g.arc(a, b, c - 2.5, 0, 7); g.stroke(); g.beginPath(); g.arc(a, b, 3, 0, 7); g.fill(); }
     else if (k === 'l') { g.lineWidth = b; g.stroke(new Path2D(a)); } else g.fill(new Path2D(a));
   } g.restore();

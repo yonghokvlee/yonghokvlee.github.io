@@ -1,8 +1,7 @@
 const D = {
   hoy: ['Hoy', 'Today', '오늘'], semana: ['Semana', 'Week', '이번 주'], moto: ['La moto', 'Bike', '오토바이'],
   estaSemana: ['Esta semana le ha quedado', 'You’ve kept this week', '이번 주에 남은 돈'],
-  primera: ['Al final del día, sepa cuánto le quedó de verdad.', 'At the end of the day, know what you really kept.', '하루가 끝나면, 진짜 남은 돈을 확인하세요.'],
-  primera2: ['Ya sin la gasolina ni lo que se gasta la moto.', 'After gas and wear on the bike.', '기름값과 오토바이 유지비를 뺀 돈이에요.'],
+  sinSemana: ['Semana nueva. ¿Sale hoy?', 'New week. Heading out today?', '새 한 주예요. 오늘 일하세요?'], yaTengo: ['Ya la usaba: traer mi copia', 'Used it before? Restore a backup', '쓰던 기록 가져오기'], gastos: ['Gastos', 'Costs', '비용'], primera: ['Lo que entra no es lo que queda.', 'What comes in isn’t what you keep.', '번 돈이 다 남는 돈은 아니에요.'], ejEntra: ['Un día cualquiera entran', 'On a typical day you make', '하루에 이만큼 벌어도'], ejQueda: ['Pero de verdad le quedan', 'But you really keep', '진짜 남는 돈은'], ejemploD: ['Ejemplo', 'Example', '예시'], empezar: ['Ver cuánto me quedó hoy', 'See what I kept today', '오늘 내 돈은 얼마 남았을까'],
   salgo: ['Salgo a trabajar', 'Start my shift', '일 시작'], apuntarHoy: ['Apuntar el día', 'Log my day', '오늘 수입 적기'], apuntarOtro: ['Apuntar otro día', 'Log another day', '다른 날 적기'],
   rodando: ['En la calle desde las {h}', 'On the road since {h}', '{h}부터 일하는 중'], guarde: ['Guarde el teléfono. Aquí no hay nada que tocar hasta que termine.', 'Put the phone away. Nothing to tap here until you’re done.', '휴대폰은 넣어 두세요. 끝날 때까지 누를 게 없어요.'],
   termine: ['Ya terminé', 'I’m done', '일 끝'], noSali: ['Al final no salí', 'I didn’t go out', '오늘은 안 나갔어요'],

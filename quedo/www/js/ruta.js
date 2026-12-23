@@ -32,5 +32,7 @@ const E = {
   mesas: ['M0 160L18 104H104L128 160ZM190 160L212 84H306L334 160Z', agave(150, 24) + 'M56 160L64 92L72 160H68L64 120L60 160ZM64 92L44 82L50 98ZM64 92L84 84L78 100ZM64 92L58 72L70 72ZM64 92L58 112L70 112Z'],
   picos: ['M0 160L40 84L62 112L104 40L134 92L156 70L196 130L236 58L268 104L296 76L348 138L400 100V160Z', [6, 24, 44, 118, 138, 160, 246, 266].map((x, i) => pino(x, 30 + i * 13 % 24)).join('')],
 };
-export const paisaje = k => `<svg class="pais" viewBox="0 0 400 160" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><path d="${E[k][0]}"/><path d="${E[k][1]}"/></svg>`;
+// El volcán de Fuego echa humo de vez en cuando; por eso solo sale en los paisajes de Guatemala
+const HUMO = '<path class="humo" d="M338 84c-6-8 4-12 0-20-5-10 6-16 14-14 2-9 16-11 20-3 9-2 14 8 8 14-6 7-16 2-22 8-5 5-6 9-9 15Z"/>';
+export const paisaje = k => `<svg class="pais" viewBox="0 0 400 160" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><circle class="sol" cx="196" cy="44" r="23"/>${k === 'agua' ? HUMO : ''}<path d="${E[k][0]}"/><path d="${E[k][1]}"/></svg>`;
 export const trazos = k => E[k];
