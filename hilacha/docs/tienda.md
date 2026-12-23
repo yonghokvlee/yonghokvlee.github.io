@@ -1,10 +1,10 @@
 # Textos para la tienda
 
-El nombre es provisional. Límites de Play: título 30, descripción corta 80.
+Límites de Play: título 30, descripción corta 80.
 Cada idioma está escrito aparte, no traducido. En español se usa «vos» en toda la app.
 
 ## Español
-**Título:** Hebra: jalá el hilo
+**Título:** Hilacha: jalá el hilo
 **Corta:** Desenredá los hilos y terminá la prenda. Todos los niveles tienen salida.
 
 Jalá un hilo y mirá cómo se enrolla en su carrete. Si se traba, es porque tiene otro encima: quitá ese primero y el de abajo sigue solo.
@@ -20,7 +20,7 @@ Cada color ocupa un carrete hasta que lo sacás completo. Que no se te llenen to
 • Funciona sin internet.
 
 ## English
-**Title:** Hebra: Pull the Thread
+**Title:** Hilacha: Pull the Thread
 **Short:** Untangle the threads and finish the outfit. Every level can be solved.
 
 Pull a thread and watch it wind onto its spool. If it snags, there's another one on top. Clear that first and the one below keeps going by itself.
@@ -36,7 +36,7 @@ Each color keeps its spool until all of it is out, so don't let every spool fill
 • Works offline.
 
 ## 한국어
-**제목:** Hebra: 실 풀기 퍼즐
+**제목:** Hilacha: 실 풀기 퍼즐
 **짧은 설명:** 엉킨 실을 풀어 옷을 완성하세요. 못 깨는 판은 없어요.
 
 실을 누르면 스르륵 풀려 실감개에 감겨요. 중간에 걸렸다면 위에 다른 실이 있다는 뜻이에요. 그 실을 먼저 치우면 아래 실은 알아서 마저 풀려요.

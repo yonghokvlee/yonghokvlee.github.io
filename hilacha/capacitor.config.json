@@ -1,6 +1,6 @@
 {
-  "appId": "com.yonghokvlee.hebra",
-  "appName": "Hebra",
+  "appId": "com.yonghokvlee.hilacha",
+  "appName": "Hilacha",
   "webDir": "dist",
   "android": { "allowMixedContent": false }
 }

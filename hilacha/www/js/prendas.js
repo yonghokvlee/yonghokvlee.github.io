@@ -1,4 +1,4 @@
-// Prendas dibujadas para Hebra. Silueta + zonas recortadas por la silueta (caja 100x100).
+// Prendas dibujadas para Hilacha. Silueta + zonas recortadas por la silueta (caja 100x100).
 // Cada zona recibe un color del nudo. det: costuras y detalles que van encima.
 const r = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}z`;
 export const PRENDAS = [

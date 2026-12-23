@@ -1,24 +1,24 @@
-name: hebra-android
-# Compila Hebra para Android y la juega en un emulador sin internet.
+name: hilacha-android
+# Compila Hilacha para Android y la juega en un emulador sin internet.
 on:
   push:
     branches: ["claude/project-thread-oljcoc"]
-    paths: ["hebra/www/**", "hebra/android-extra/**", "hebra/package*.json", "hebra/capacitor.config.json", "hebra/tests/**", ".github/workflows/hebra-android.yml"]
+    paths: ["hilacha/www/**", "hilacha/android-extra/**", "hilacha/package*.json", "hilacha/capacitor.config.json", "hilacha/tests/**", ".github/workflows/hilacha-android.yml"]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: hebra-android-${{ github.ref }}
+  group: hilacha-android-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    defaults: { run: { working-directory: hebra } }
+    defaults: { run: { working-directory: hilacha } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 24, cache: npm, cache-dependency-path: hebra/package-lock.json }
+        with: { node-version: 24, cache: npm, cache-dependency-path: hilacha/package-lock.json }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
@@ -31,10 +31,10 @@ jobs:
           A=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
           "$A" dump badging android/app/build/outputs/apk/debug/app-debug.apk | grep -E "^(package|uses-permission|targetSdk|minSdk|application-label:)" | tee pruebas/paquete.txt
       - uses: actions/upload-artifact@v4
-        with: { name: hebra-apk, path: hebra/android/app/build/outputs/apk/debug/app-debug.apk }
+        with: { name: hilacha-apk, path: hilacha/android/app/build/outputs/apk/debug/app-debug.apk }
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, working-directory: hebra, script: bash tests/emulador.sh }
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, working-directory: hilacha, script: bash tests/emulador.sh }
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: pruebas-hebra, path: hebra/pruebas }
+        with: { name: pruebas-hilacha, path: hilacha/pruebas }

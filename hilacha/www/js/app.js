@@ -293,7 +293,7 @@ function pintarPrendaArriba() {
 function gancho(x, y, tt, rot, e) { g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = e; g.strokeStyle = '#D5DCE6'; g.lineWidth = tt * 0.018; g.lineCap = 'round'; const r = tt * 0.05; g.beginPath(); g.arc(0, -r * 2.2, r, Math.PI, Math.PI * 2.4); g.lineTo(0, r * 0.4); g.stroke(); g.restore(); }
 
 /* ---------- Inicio: el nombre es un hilo ---------- */
-const LETRAS = [410, 158, 396, 186, 376, 200, 362, 186, 358, 160, 358, 136, 356, 170, 338, 198, 316, 192, 308, 166, 320, 138, 342, 128, 358, 136, 330, 128, 312, 142, 300, 176, 286, 198, 270, 188, 268, 160, 266, 138, 250, 132, 246, 120, 240, 136, 224, 146, 206, 138, 216, 152, 214, 182, 196, 200, 178, 188, 172, 150, 172, 96, 180, 52, 192, 36, 202, 50, 196, 90, 178, 134, 160, 178, 142, 200, 122, 196, 110, 172, 114, 142, 130, 130, 142, 144, 132, 166, 106, 180, 92, 198, 78, 188, 78, 160, 72, 136, 58, 136, 44, 160, 38, 200, 38, 130, 42, 66, 54, 36, 66, 46, 60, 84, 40, 130, 14, 176];
+const LETRAS = [572, 149, 562, 185, 550, 200, 537, 183, 533, 154, 533, 124, 530, 166, 514, 198, 494, 190, 486, 156, 498, 124, 518, 113, 532, 122, 506, 113, 488, 127, 474, 151, 460, 180, 446, 199, 434, 185, 434, 151, 428, 122, 414, 122, 400, 151, 394, 200, 394, 115, 398, 37, 410, 0, 422, 12, 416, 58, 396, 115, 368, 180, 352, 198, 332, 195, 320, 166, 328, 132, 350, 116, 364, 129, 350, 115, 330, 122, 314, 151, 302, 180, 286, 200, 273, 183, 269, 154, 269, 124, 266, 166, 250, 198, 230, 190, 222, 156, 234, 124, 254, 113, 268, 122, 242, 113, 224, 127, 210, 151, 194, 180, 178, 199, 166, 173, 163, 102, 166, 32, 176, -1, 186, 15, 182, 61, 164, 127, 142, 178, 128, 199, 116, 188, 112, 159, 112, 119, 104, 149, 90, 180, 76, 199, 64, 185, 64, 151, 58, 122, 44, 122, 30, 151, 24, 200, 24, 115, 28, 37, 40, 0, 52, 12, 46, 58, 26, 115, 0, 173], GROSOR_T = 21, ANCHO_T = 572, PUNTO_I = [114, 86];
 let titulo = null;
 function armarTitulo() {
   const pts = curva(LETRAS), xs = [];
@@ -315,7 +315,7 @@ function pintarExtra(cy, ch) {
 }
 function pintarTitulo() {
   if (!titulo.extra) armarExtra();
-  const e = Math.min((W - 40) / 426, 1.35), x0 = (W - 426 * e) / 2, y0 = H * 0.36 - 120 * e, w = 23, tn = tono(1), n = titulo.pts.length - 1;
+  const e = Math.min((W - 52) / ANCHO_T, 1.1), x0 = (W - ANCHO_T * e) / 2 - Math.min(10, W * 0.025), y0 = H * 0.36 - 110 * e, w = GROSOR_T, tn = tono(1), n = titulo.pts.length - 1;
   titulo.e = e; titulo.x0 = x0; titulo.y0 = y0;
   const G = g, cache = !titulo.jala; if (cache && titulo.capa?.f === fondo) { G.setTransform(1, 0, 0, 1, 0, 0); G.drawImage(titulo.capa.l, 0, 0); G.setTransform(dpr, 0, 0, dpr, 0, 0); return colgante(e, x0, y0, w, tn); }
   let l = null; if (cache) { l = document.createElement('canvas'); l.width = tela.width; l.height = tela.height; g = l.getContext('2d'); g.drawImage(fondo, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0); }
@@ -327,6 +327,7 @@ function pintarTitulo() {
   g.save(); g.translate(x0, y0); g.scale(e, e);
   hebra(g, ap, titulo.s, n, tn, w, { sombra: [3, 7] });
   for (const i of [...titulo.xs].sort((a, b) => b - a)) encima(g, ap, i, 5, titulo.s, tn, w);
+  boton(g, ...PUNTO_I, 15, 0); // el punto de la i
   g.restore();
   if (Object.keys(D.puesta).length) gataVestida(g, sola ? W * 0.36 : W / 2 + ch * 0.98, cy + ch * 0.52, ch * 1.5, D.puesta, tono, { feliz: false });
   else gata(g, W / 2 + ch * 0.86, cy + ch * 0.34, { e: ch / 78, t: 0, mira: 1 });
@@ -504,14 +505,14 @@ function postal() {
   gataVestida(k, A / 2, 838, 730, D.puesta, tono);
   k.textAlign = 'center'; k.fillStyle = '#f3eee2'; k.font = '700 84px Zilla, Hahm, serif'; k.fillText(J ? T[lang].pr[J.prenda.id] : 'Dedal', A / 2, 935);
   k.fillStyle = '#ffd19b'; k.font = '500 46px Zilla, Hahm, serif'; k.fillText(!J ? t('nudo', { n: D.niv + 1 }) : J.idx !== null ? `${t('nudo', { n: J.idx + 1 })}${J.limpio && J.idx ? ' · ' + t('limpio') : ''}` : t('hoy'), A / 2, 1002);
-  const pts = titulo.pts, n = pts.length - 1; k.save(); k.translate(A / 2 - 213 * 0.95, 1050); k.scale(0.95, 0.95); hebra(k, pts, 0, n, tono(1), 23, { sombra: [3, 7] }); for (const i of [...titulo.xs].sort((a, b) => b - a)) encima(k, pts, i, 5, 0, tono(1), 23); k.restore();
+  const pts = titulo.pts, n = pts.length - 1; k.save(); k.translate(A / 2 - ANCHO_T * 0.45, 1050); k.scale(0.9, 0.9); hebra(k, pts, 0, n, tono(1), GROSOR_T, { sombra: [3, 7] }); for (const i of [...titulo.xs].sort((a, b) => b - a)) encima(k, pts, i, 5, 0, tono(1), GROSOR_T); boton(k, ...PUNTO_I, 15, 0); k.restore();
   return c;
 }
 async function compartir() {
   const c = postal(), texto = J ? t('texto', { p: T[lang].pr[J.prenda.id], n: J.idx !== null ? t('nudo', { n: J.idx + 1 }) : t('hoy') }) : t('textoGata'), url = c.toDataURL('image/jpeg', 0.9);
   try {
-    if (CAP) { const F = await CAP.registerPlugin('Filesystem').writeFile({ path: 'hebra.jpg', data: url.split(',')[1], directory: 'CACHE' }); await CAP.registerPlugin('Share').share({ text: texto, files: [F.uri] }); return; }
-    const f = new File([await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9))], 'hebra.jpg', { type: 'image/jpeg' });
+    if (CAP) { const F = await CAP.registerPlugin('Filesystem').writeFile({ path: 'hilacha.jpg', data: url.split(',')[1], directory: 'CACHE' }); await CAP.registerPlugin('Share').share({ text: texto, files: [F.uri] }); return; }
+    const f = new File([await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9))], 'hilacha.jpg', { type: 'image/jpeg' });
     if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], text: texto }); return; }
   } catch (e) { if (e?.name === 'AbortError' || /cancel/i.test(e?.message || '')) return; }
   // Aquí no se puede mandar directo: se enseña la imagen para guardarla.

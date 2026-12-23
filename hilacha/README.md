@@ -1,4 +1,4 @@
-# Hebra (nombre provisional)
+# Hilacha
 
 Juego de desenredar hilos. Se toca un hilo, se enrolla en su carrete y se va terminando una prenda.
 JavaScript sin empaquetador en `www/`, Canvas 2D, y Capacitor para Android.

@@ -9,11 +9,11 @@ writeFileSync(new URL('licencias.html', W), `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Hebra · Licencias</title>
+<title>Hilacha · Licencias</title>
 ${estilo}
 </head>
 <body><main>
-<nav><a href="index.html">←&nbsp;Hebra</a></nav>
+<nav><a href="index.html">←&nbsp;Hilacha</a></nav>
 ${QUE.map(([n, f]) => `<section><h2>${n}</h2><pre>${limpia(readFileSync(new URL(f, D), 'utf8').trim())}</pre></section>`).join('\n')}
 </main></body></html>
 `);
