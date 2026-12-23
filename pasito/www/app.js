@@ -146,7 +146,7 @@ const V = {
     return `${head("", "tab:mas")}<div class="warn"><h2>${t("red_h")}</h2><ul class="l">${KEYS.red[li()].map(x => `<li>${x}</li>`).join("")}</ul></div>
       <section class="sec"><h2>${t("doc_h")}</h2><p>${t("doc_t")}</p></section>
       <section class="sec"><h2>${t("free_h")}</h2><p class="mid" style="margin-bottom:10px">${t("free_t")}</p>${CENTERS.map(c => `<div class="nivel"><span class="g"><b>${c[0]}</b><span class="sm">${c[1]}, ${c[2]}${un("yrs")}</span></span><a class="tel" href="tel:+502${c[3]}">${c[3].slice(0, 4)}-${c[3].slice(4)}</a></div>`).join("")}<div class="nivel"><span class="g"><b>Retalhuleu, Chiquimula, Alta Verapaz, Petén</b><span class="sm">${t("sosep")}</span></span></div></section>
-      <section class="sec"><h2>${t("ev_h")}</h2><ul class="l">${KEYS.ev[li()].map(x => `<li>${x}</li>`).join("")}</ul></section><section class="sec"><h2>${t("priv_h")}</h2><p>${t(plug("AdMob") ? "priv_ad" : "priv_t")}</p></section>`;
+      <section class="sec"><h2>${t("ev_h")}</h2><ul class="l">${KEYS.ev[li()].map(x => `<li>${x}</li>`).join("")}</ul></section><section class="sec"><h2>${t("priv_h")}</h2><p>${t(plug("AdMob") ? "priv_ad" : "priv_t")}</p></section><p class="mid sm pie">${t("cred")}</p>`;
   },
 };
 
@@ -274,7 +274,8 @@ const ACT = {
   sign(s) { const e = S.log[S.log.length - 1]; e.signs = e.signs.includes(s) ? e.signs.filter(x => x !== s) : [...e.signs, s]; save(); draw(1); },
   async fin() { const A = puedeAnuncio(S, today()) && plug("AdMob"); go("hoy"); if (A && await mostrar(A)) { S.adDay = today(); save(); } },
   q(q, n) { ui[q] = +n; if (ui.easy && ui.use) { S.rate.push({ d: today(), easy: ui.easy, use: ui.use }); save(); ui.easy = ui.use = 0; } draw(1); },
-  bd(i) { const q = S.board || [0, 12]; q[i]++; S.board = q; save(); draw(1); },
+  bd(i) { const q = S.board || [0, 12]; pregunta(t(+i ? "then" : "first"), "", [`<div class="grid">${TARJETAS.map((k, n) => b(`bdp:${i}:${n}`, ico(k), "sq", `aria-label="${t("board")} ${n + 1}" ${on(q[i] % TARJETAS.length === n)}`)).join("")}</div>`]); },
+  bdp(i, n) { const q = [...(S.board || [0, 12])]; q[i] = +n; S.board = q; save(); draw(1); },
   shareweek() { share(week().map(d => { const a = E.BY[d.main], x = txt(a); return `${dayName(d.d)}: ${x[0]}\n1) ${x[2]}\n2) ${x[3]}\n3) ${x[4]}`; }).join("\n\n")); }, sharerep() { share(report()); },
   other(id) { const a = E.BY[id], x = txt(a); share([t("other_m", { m: a.min }), "", `${x[0]}`, `${t("need_m")}: ${a.mats.length ? a.mats.map(mat).join(", ") : t("nothing")}`, `1) ${x[2]}`, `2) ${x[3]}`, `3) ${x[4]}`, `${t("say")}: ${x[5]}`, ...(x[9] ? [`${t("care")}: ${x[9]}`] : [])].join("\n")); },
   vac() { go("vac", { from: ui.v }); }, vacrem: vacRemind,

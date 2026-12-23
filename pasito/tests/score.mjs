@@ -109,7 +109,7 @@ const f3 = CORE.flatMap(p => { const c = { ...E.startChild(p.ageM, p.prio, p.fla
 add("J1", 3, nf(1) <= 8 && nf(3) >= 24, `직접 읽고 매긴 재미: 웃거나 또 하자고 할 놀이 ${nf(3)}개, 숙제 같은 활동 ${nf(1)}개`);
 add("J2", 3, !f3.includes(1) && f3.filter(x => x === 3).length / f3.length >= .6, `처음 3일: 재미 3점 ${pct(f3.filter(x => x === 3).length / f3.length)}, 숙제 같은 활동 ${f3.filter(x => x === 1).length}개`);
 add("P1", 2, !seen.dead.length, `눌러도 반응 없는 버튼 ${seen.dead.length} / ${seen.btn} ${seen.dead.slice(0, 5).join(" · ")}`);
-const fg = fs.readFileSync("www/figuras.js", "utf8"); add("P2", 2, E.ACTS.every(a => fg.includes(`"${a.id}"`)), "활동마다 직물 그림");
+const fg = fs.readFileSync("www/figuras.js", "utf8"); add("P2", 2, E.ACTS.every(a => fg.includes(`"${a.id}"`)) && ["phosphor", "Atkinson", "Pretendard"].every(x => fs.readFileSync("www/LICENCIAS.txt", "utf8").toLowerCase().includes(x.toLowerCase())), "활동마다 직물 그림, 출처와 라이선스 표시");
 /* sello propio: sin emojis en la interfaz ni sombras o degradados */
 const raw = ["app.js", "i18n.js", "style.css"].map(f => fs.readFileSync("www/" + f, "utf8")).join("\n"), okPro = !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(raw.replace(/✓/g, "")) && !/gradient\(|box-shadow:0/.test(raw);
 add("PR", 0, okPro, "고급스러움 한도: 화면에 이모지, 그라데이션, 그림자 0");

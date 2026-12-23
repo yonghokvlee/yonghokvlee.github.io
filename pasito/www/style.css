@@ -1,10 +1,12 @@
 @font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-weight:400}
 @font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:PasitoKR;src:url(fonts/pasito-kr-400.woff2) format("woff2");font-weight:400;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
+@font-face{font-family:PasitoKR;src:url(fonts/pasito-kr-700.woff2) format("woff2");font-weight:700;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
 /* Dos hilos sobre algodón: añil para leer y tocar, grana para lo que importa. Sin tarjetas, sin sombras. */
 :root{color-scheme:light;--anil:#17244F;--grana:#B4122F;--mid:#565E7A;--raya:#D9DBE3;--g:24px}
 *{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%}
-body{font:400 18px/1.5 Atkinson,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:var(--anil);background:#fff;word-break:keep-all;overflow-wrap:break-word}
+body{font:400 18px/1.5 Atkinson,PasitoKR,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:var(--anil);background:#fff;word-break:keep-all;overflow-wrap:break-word}
 #app{max-width:520px;margin:0 auto;min-height:100vh;padding:env(safe-area-inset-top) var(--g) calc(104px + env(safe-area-inset-bottom))}
 #app.solo{padding-bottom:40px}
 button,input{font:inherit;color:inherit}
@@ -26,6 +28,8 @@ p+p{margin-top:8px}.mid{color:var(--mid)}.sm{font-size:16px}
 .top>.casa{display:flex;align-items:center;gap:8px;padding:8px 0 8px 12px;margin-left:auto}.casa .i{width:24px;height:24px}
 .top>.quien{font-weight:700;font-size:20px}.ab{display:inline-block;width:9px;height:9px;border:solid var(--grana);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 0 4px 12px}
 dialog{width:min(100% - 40px,440px);margin:auto;padding:28px 24px 24px;border:0;border-top:5px solid var(--grana);color:var(--anil);background:#fff}dialog::backdrop{background:rgba(23,36,79,.55)}
+dialog .grid{grid-template-columns:repeat(3,1fr);max-height:56vh;overflow:auto}dialog .sq .i{width:44px;height:44px;margin:4px auto}
+.pie{margin-top:40px;padding-top:16px;border-top:1px solid var(--raya)}
 dialog h2{font-size:26px;margin-bottom:10px}dialog p{margin-bottom:22px}dialog .alt{margin-top:14px}
 .bar{height:3px;background:var(--raya);margin-bottom:32px}.bar i{display:block;height:100%;background:var(--grana)}
 /* la tela */
