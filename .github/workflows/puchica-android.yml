@@ -2,7 +2,7 @@ name: puchica-android
 # Compila la app para Google Play y la juega en un emulador.
 on:
   push:
-    branches: ["claude/ecstatic-noether-7iz7s7"]
+    branches: ["claude/ecstatic-noether-7iz7s7", "claude/project-thread-aiytjm"]
     paths: ["puchica/src/**", "puchica/assets/**", "puchica/tests/maestro/**", "puchica/tests/emulador.sh", "puchica/App.tsx", "puchica/index.ts", "puchica/app.json", "puchica/package*.json", ".github/workflows/puchica-android.yml"]
   workflow_dispatch:
 permissions:

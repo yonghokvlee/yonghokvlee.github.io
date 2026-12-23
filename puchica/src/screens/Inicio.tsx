@@ -8,6 +8,8 @@ import { Chepe } from '../Chepe';
 import { DEPTOS, POR_DEPTO, VIAJES } from '../data/deptos';
 import { Barra } from '../Avance';
 import { tr } from '../idioma';
+import { Calco } from '../Calco';
+import { leerViaje } from '../logic/parrilla';
 import { CALCOMANIAS, ganadas } from '../logic/calcomanias';
 import { KM_META, nivel, NIVELES } from '../logic/ruta';
 import { numeroDe, POR_DIA } from '../logic/reto';
@@ -15,12 +17,13 @@ import { sonar } from '../sonido';
 import { C, F, RUTAS, type Ruta } from '../tema';
 import { T } from '../ui';
 
-export type Destino = Ruta | 'ayuda' | 'reto' | 'calcomanias' | 'idioma';
+export type Destino = Ruta | 'ayuda' | 'reto' | 'calcomanias' | 'idioma' | 'carga';
 
 export function Inicio({ ir, datos, cambiarSonido }: { ir: (r: Destino) => void; datos: Datos; cambiarSonido: () => void }) {
   const sonido = datos.sonido;
   const hoy = numeroDe(new Date());
   const hecho = datos.retoDia === hoy && datos.retoRes.length >= POR_DIA;
+  const carga = datos.cargaDia === hoy && datos.cargaFin ? leerViaje(datos.carga) : null;
   // La racha solo se enseña mientras sigue viva.
   const racha = hoy - datos.rachaUltimo <= 2 ? datos.racha : 0;
   const kmHoy = datos.kmDia === hoy ? datos.kmHoy : 0, nv = nivel(datos.km);
@@ -57,6 +60,9 @@ export function Inicio({ ir, datos, cambiarSonido }: { ir: (r: Destino) => void;
             <Path d={sonido ? 'M15 9 Q17 12 15 15 M18 6.5 Q21.5 12 18 17.5' : 'M16 9 L22 15 M22 9 L16 15'} stroke={C.tinta} strokeWidth={2.2} fill="none" strokeLinecap="round" /></Svg>
         </Pressable>
         <View style={{ flexDirection: 'row' }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${tr('Calcomanías')}. ${tr('{a} de {b}', { a: ganadas(datos).length, b: CALCOMANIAS.length })}`} testID="calcomanias" onPress={() => { sonar('tic'); ir('calcomanias'); }} style={[ico, { width: 82, flexDirection: 'row', gap: 4 }]}>
+          <Calco id="corona" lado={34} ganada /><T style={{ fontFamily: F.fuerte, fontSize: 18, lineHeight: 24 }}>{`${ganadas(datos).length}/${CALCOMANIAS.length}`}</T>
+        </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Idioma / Language / 언어" testID="idioma" onPress={() => ir('idioma')} style={ico}>
           <Svg width={28} height={28} viewBox="0 0 24 24"><Path d="M12 3 A9 9 0 1 0 12 21 A9 9 0 1 0 12 3 Z M12 3 Q7 7.5 7 12 T12 21 M12 3 Q17 7.5 17 12 T12 21 M3.5 9 H20.5 M3.5 15 H20.5" stroke={C.tinta} strokeWidth={1.9} fill="none" /></Svg>
         </Pressable>
@@ -67,8 +73,8 @@ export function Inicio({ ir, datos, cambiarSonido }: { ir: (r: Destino) => void;
       <T accessibilityRole="header" style={{ fontFamily: F.grande, fontSize: Math.min(54, width * 0.135), lineHeight: Math.min(70, width * 0.175), color: C.rojo, marginTop: -14 }}>¡Púchica!</T>
       {bajo ? null : <T style={{ fontFamily: F.medio, fontSize: 19, color: C.tinta }}>{tr('Subite, que ya nos vamos')}</T>}
       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginTop: 8, width: '100%', maxWidth: 500 }}>
-        <Placa testID="reto" t={hecho ? tr('Reto cumplido') : tr('Reto de hoy')} d={hecho ? tr('{a} de {b}', { a: [...datos.retoRes].filter((c) => c === '1').length, b: POR_DIA }) : tr('5 preguntas')} onPress={() => { sonar('tic'); ir('reto'); }} />
-        <Placa testID="calcomanias" t={tr('Calcomanías')} d={tr('{a} de {b}', { a: ganadas(datos).length, b: CALCOMANIAS.length })} onPress={() => { sonar('tic'); ir('calcomanias'); }} />
+        <Placa testID="reto" listo={hecho} t={hecho ? tr('Reto cumplido') : tr('Reto de hoy')} d={hecho ? tr('{a} de {b}', { a: [...datos.retoRes].filter((c) => c === '1').length, b: POR_DIA }) : tr('5 preguntas')} onPress={() => { sonar('tic'); ir('reto'); }} />
+        <Placa testID="carga" listo={!!carga} t={carga ? tr('Carga cumplida') : tr('Carga de hoy')} d={carga ? tr('{n} puntos', { n: carga.pts }) : tr('36 bultos')} onPress={() => { sonar('tic'); ir('carga'); }} />
       </View>
       <View testID="ruta-diaria" style={{ paddingHorizontal: 18, marginTop: 8, width: '100%', maxWidth: 500, gap: 3 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
@@ -94,9 +100,9 @@ export function Inicio({ ir, datos, cambiarSonido }: { ir: (r: Destino) => void;
     </ScrollView>
   </View>;
 }
-function Placa({ t, d, onPress, testID }: { t: string; d: string; onPress: () => void; testID: string }) {
+function Placa({ t, d, onPress, testID, listo }: { listo: boolean; t: string; d: string; onPress: () => void; testID: string }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={`${t}. ${d}`} testID={testID} onPress={onPress}
-    style={({ pressed }) => ({ flex: 1, minHeight: 58, borderRadius: 12, backgroundColor: C.letrero, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 6, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+    style={({ pressed }) => ({ flex: 1, minHeight: 58, borderRadius: 12, backgroundColor: listo ? C.verde : C.letrero, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, paddingVertical: 6, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
     <T style={{ fontFamily: F.grande, fontSize: 16, lineHeight: 23, color: C.sol, textAlign: 'center' }}>{t}</T>
     <T style={{ fontFamily: F.medio, fontSize: 16, lineHeight: 21, color: C.blanco, textAlign: 'center' }}>{d}</T>
   </Pressable>;

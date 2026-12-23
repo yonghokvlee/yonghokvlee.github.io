@@ -8,7 +8,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 mkdirSync('store/capturas', { recursive: true }); mkdirSync('store/play', { recursive: true });
 const srv = await servir('dist'), nav = await chromium.launch();
 const nombres = ['Abuelita', 'Tío Beto', 'Lupita', 'Diego', 'Mamá'];
-const base = { probado: true, recordViaje: 1240, viaje: JSON.stringify({ g: [0,0,0,0,0,3,3,3, 0,0,0,0,0,0,4,4, 6,6,0,0,0,0,4,5, 6,6,0,0,0,0,4,5, 2,2,2,0,0,5,5,5, 1,1,1,0,3,3,3,3, 4,4,4,4,0,6,6,2, 5,5,5,1,0,6,6,2], mano: [6, 9, 20], pts: 864, filas: 31, combo: 2, tandas: 22 }), sabe: ['parrilla', 'impostor', 'frente', 'trivia'], jugadores: nombres, puntos: [6, 2, 4, 3, 1], catsImpostor: ['navidad'], catsFrente: ['mimica'] };
+const base = { probado: true, recordViaje: 1240, viaje: JSON.stringify({ g: [0,0,0,0,0,3,3,3, 0,0,0,0,0,0,4,4, 6,6,0,0,0,0,4,5, 6,6,0,0,0,0,4,5, 2,2,2,0,0,5,5,5, 1,1,1,0,3,3,3,3, 4,4,4,4,0,6,6,2, 5,5,5,1,0,6,6,2], mano: [6, 9, 20], pts: 864, filas: 31, combo: 2, tandas: 22, cambios: 1 }), sabe: ['parrilla', 'impostor', 'frente', 'trivia'], jugadores: nombres, puntos: [6, 2, 4, 3, 1], catsImpostor: ['navidad'], catsFrente: ['mimica'] };
 const abrir = async () => {
   const c = await nav.newContext({ locale: 'es-GT', viewport: { width: 380, height: 700 }, deviceScaleFactor: 3 });
   await c.addInitScript((d) => localStorage.setItem('puchica:v1', JSON.stringify(d)), base);

@@ -3,7 +3,7 @@
 // OJO: no son datos de usuarios reales. Lo marcado SUPUESTO se inventó con criterio; por eso cada resultado se repite
 // con 60 juegos de supuestos distintos y se da el rango. Sirve para ordenar mejoras, no para predecir instalaciones.
 import { PREGUNTAS } from '../src/data/trivia.ts';
-import { acabado, acomodar, cabe, jugar, LADO, nuevoViaje, tanda } from '../src/logic/parrilla.ts';
+import { acabado, acomodar, cabe, cambiar, jugar, LADO, nuevoViaje, tanda } from '../src/logic/parrilla.ts';
 import { conSemilla, POR_DIA } from '../src/logic/reto.ts';
 
 const N = Number(process.argv[2] ?? 20000), DIAS = 30;
@@ -26,7 +26,8 @@ const indice = (r) => Object.entries(METAS).reduce((a, [k, [cero, m, t, p]]) => 
 function minutosDeViaje(r) {
   const feo = (g) => { let t = 0; for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) { const f = !!g[y * LADO + x]; if (f) t += 0.8; if (x < LADO - 1 && f !== !!g[y * LADO + x + 1]) t++; if (y < LADO - 1 && f !== !!g[(y + 1) * LADO + x]) t++; } return t; };
   let v = nuevoViaje(tanda([], r)), n = 0;
-  while (!acabado(v) && n < 500) {
+  while (n < 500) {
+    if (acabado(v)) { if (!v.cambios) break; v = cambiar(v, r); continue; }
     let mejor, b = Infinity;
     v.mano.forEach((p, i) => { if (p >= 0) for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) if (cabe(v.g, p, x, y)) { const s = feo(acomodar(v.g, p, x, y).g) - 14 * Math.log(1 - r()); if (s < b) { b = s; mejor = [i, x, y]; } } });
     v = jugar(v, ...mejor, (g, t) => tanda(g, r, t)).v; n++;
@@ -89,7 +90,7 @@ const MEJORAS = {
   'Triplicar las preguntas (372)': { preguntas: 372 },
   'Ruta diaria de 22 departamentos': { ruta: 22 },
 };
-const AHORA = { ...ANTES, sinFin: true, diario: 2, avisos: 0.18 };
+const AHORA = { ...ANTES, sinFin: true, diario: 2, avisos: 0.18, ruta: 22 };
 const pc = (x, d = 1) => `${(100 * x).toFixed(d)}%`, fila = (n, y) => console.log(`${n.padEnd(42)} | ${pc(y.d1)} | ${pc(y.d7)} | ${pc(y.d30, 2)} | ${y.sesion.toFixed(1)} min | ${y.dia.toFixed(1)} min | ${pc(y.mesa, 0)} | ${indice(y).toFixed(0)}`);
 
 const S = calibrar(BASE);
@@ -98,7 +99,7 @@ console.log(`Calibrado con la mediana de la industria: k=${S.k.toFixed(2)} caíd
 console.log('versión                                    | D1 | D7 | D30 | sesión | min por día a solas | días de reunión | índice');
 fila('Juego casual normal (referencia)', vida(REF, S, N, 11, VIAJE)); fila('ANTES', vida(ANTES, S, N, 11, VIAJE)); fila('AHORA', vida(AHORA, S, N, 11, VIAJE));
 console.log('\nCada mejora sola, sobre ANTES'); for (const [n, c] of Object.entries(MEJORAS)) fila(n, vida({ ...ANTES, ...c }, S, N, 11, VIAJE));
-console.log('\nLo que falta, sobre AHORA'); for (const n of ['Triplicar las preguntas (372)', 'Ruta diaria de 22 departamentos']) fila(n, vida({ ...AHORA, ...MEJORAS[n] }, S, N, 11, VIAJE));
+console.log('\nLo que falta, sobre AHORA'); for (const n of ['Triplicar las preguntas (372)']) fila(n, vida({ ...AHORA, ...MEJORAS[n] }, S, N, 11, VIAJE));
 
 // ¿Aguanta la conclusión si los supuestos están mal?
 const r = conSemilla(77), entre = (a, b) => a + (b - a) * r(), gana = {}, todo = { antes: [], ahora: [] }; let sube = 0; const VUELTAS = 60;
@@ -111,4 +112,5 @@ for (let i = 0; i < VUELTAS; i++) {
 const rango = (v, k, d = 1) => { const x = todo[v].map((y) => y[k]).sort((a, b) => a - b); return `${pc(x[Math.floor(VUELTAS * 0.1)], d)} a ${pc(x[Math.floor(VUELTAS * 0.9)], d)}`; };
 console.log(`\nCon ${VUELTAS} juegos de supuestos distintos (del 10 al 90 %)`);
 for (const v of ['antes', 'ahora']) console.log(`${v.toUpperCase()}: D1 ${rango(v, 'd1')}, D7 ${rango(v, 'd7')}, D30 ${rango(v, 'd30', 2)}, índice ${med(todo[v].map(indice)).toFixed(0)}`);
+console.log(`AHORA, D7 sobre la mediana: ${todo.ahora.filter((y) => y.d7 > MEDIANA.d7).length} de ${VUELTAS}`);
 console.log(`AHORA supera a ANTES en D7: ${sube} de ${VUELTAS}. Mejora número uno: ${Object.entries(gana).map(([n, c]) => `${n} ${c}`).join(', ')}`);

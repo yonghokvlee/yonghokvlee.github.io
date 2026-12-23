@@ -25,6 +25,7 @@ const e2e = await Promise.all(TAM.map(async (t) => {
   const r = await correr('node', ['tests/e2e.mjs', t]);
   return r.ok ? JSON.parse(readFileSync(`.cache/e2e-${t}.json`, 'utf8')) : { roto: r.s.slice(-300) };
 }));
+const g5 = await correr('node', ['--no-warnings', 'scripts/retencion.mjs', '4000']);
 const cap = await correr('node', ['scripts/capturas.mjs']);
 
 // A
@@ -32,9 +33,9 @@ const pal = CATEGORIAS.flatMap((c) => c.palabras), norm = (s) => s.normalize('NF
 const cuenta = Object.fromEntries(CATEGORIAS.map((c) => [c.nombre, c.palabras.length]));
 nota('A1', 2, pal.length >= 450 && CATEGORIAS.length >= 10 && Object.values(cuenta).every((n) => n >= 40), `${pal.length} palabras, ${CATEGORIAS.length} categorías`);
 nota('A2', 3, new Set(pal.map((p) => norm(p.t))).size === pal.length && pal.every((p) => p.t.length <= 30) && CATEGORIAS.find((c) => c.id === 'chapinismos').palabras.every((p) => p.g));
-nota('A3', 3, PREGUNTAS.length >= 60 && new Set(PREGUNTAS.map((p) => p.q)).size === PREGUNTAS.length && PREGUNTAS.every((p) => new Set([p.ok, ...p.no].map(norm)).size === 4 && p.x.length >= 20), `${PREGUNTAS.length} preguntas`);
+nota('A3', 2, PREGUNTAS.length >= 60 && new Set(PREGUNTAS.map((p) => p.q)).size === PREGUNTAS.length && PREGUNTAS.every((p) => new Set([p.ok, ...p.no].map(norm)).size === 4 && p.x.length >= 20), `${PREGUNTAS.length} preguntas`);
 const largas = PREGUNTAS.filter((p) => p.no.every((n) => n.length < p.ok.length)).length / PREGUNTAS.length;
-nota('A4', 3, largas <= 0.4, `${(largas * 100).toFixed(0)}% de correctas son la más larga`);
+nota('A4', 2, largas <= 0.4, `${(largas * 100).toFixed(0)}% de correctas son la más larga`);
 const fuente = [...leer('src'), 'App.tsx'].map((f) => readFileSync(f, 'utf8')).join('\n') + readFileSync('store/ficha.json', 'utf8');
 const tu = fuente.match(/(?<![\p{L}])(tienes|puedes|quieres|eres|juega con|toca el|mantén|ponte|comparte|adivina la|intenta|inclina el|presiona)(?![\p{L}])/giu);
 nota('A5', 3, CATEGORIAS.filter((c) => c.local).length / CATEGORIAS.length >= 0.6 && !tu, tu ?? '');
@@ -42,12 +43,13 @@ const prohibidas = /\b(gallo beer|cerveza|cusha|aguardiente|ron|tequila|bolo|gom
 const malas = [...pal.map((p) => `${p.t} ${p.g ?? ''}`), ...PREGUNTAS.flatMap((p) => [p.q, p.ok, ...p.no, p.x])].filter((x) => prohibidas.test(norm(x)));
 nota('A6', 3, malas.length === 0, malas);
 // B
-for (const [id, pts] of [['B1', 4], ['B2', 3], ['B3', 4], ['B4', 3], ['B5', 4], ['F2', 2]]) nota(id, pts, new RegExp(`^ok \\d+ - ${id} `, 'm').test(logica.s) && !new RegExp(`^not ok \\d+ - ${id} `, 'm').test(logica.s));
+for (const [id, pts] of [['B1', 3], ['B2', 3], ['B3', 4], ['B4', 3], ['B5', 3], ['F2', 2], ['G1', 2], ['G2', 2]]) nota(id, pts, new RegExp(`^ok \\d+ - ${id} `, 'm').test(logica.s) && !new RegExp(`^not ok \\d+ - ${id} `, 'm').test(logica.s));
 // C y D
-for (const [id, pts] of [['C1', 8], ['C2', 6], ['C3', 6], ['C4', 2], ['C5', 2], ['D1', 3], ['D2', 3], ['D3', 3], ['D4', 2], ['D5', 2], ['F1', 3], ['F3', 2], ['F4', 2], ['F5', 1]]) {
+for (const [id, pts] of [['C1', 6], ['C2', 6], ['C3', 6], ['C4', 2], ['C5', 2], ['D1', 3], ['D2', 2], ['D3', 3], ['D4', 2], ['D5', 2], ['F1', 3], ['F3', 2], ['F4', 2], ['F5', 1], ['G3', 2], ['G4', 2]]) {
   const f = e2e.flatMap((r, i) => (r.roto ? [`${TAM[i]}: ${r.roto}`] : r[id].map((x) => `${TAM[i]}: ${x}`)));
   nota(id, pts, f.length === 0, [...new Set(f)].join(' | '));
 }
+const pasa = g5.s.match(/D7 sobre la mediana: (\d+) de (\d+)/); nota('G5', 2, pasa && pasa[1] / pasa[2] >= 0.9, pasa?.[0] ?? g5.s.slice(-200));
 // E
 let cfg = {}; try { cfg = JSON.parse(config.s.slice(config.s.indexOf('{'), config.s.lastIndexOf('}') + 1)); } catch { /* inválida */ }
 const permisos = (cfg._internal?.modResults?.android?.manifest?.manifest?.['uses-permission'] ?? []).filter((x) => x.$['tools:node'] !== 'remove').map((x) => x.$['android:name'].split('.').pop());
@@ -55,7 +57,7 @@ const sobran = permisos.filter((x) => !['VIBRATE', 'MODIFY_AUDIO_SETTINGS', 'POS
 nota('E1', 2, tipos.ok && cfg.android?.package && cfg.android?.versionCode && cfg.version && permisos.length > 0 && !sobran.length, tipos.ok ? `permisos: ${permisos}` : tipos.s);
 const hbc = ios.ok ? leer('dist-android').filter((f) => f.endsWith('.hbc')) : [];
 const mb = hbc.reduce((a, f) => a + statSync(f).size, 0) / 1048576;
-nota('E2', 3, hbc.length === 1 && mb <= 5, ios.ok ? `${mb.toFixed(1)} MB` : ios.s.slice(-300));
+nota('E2', 2, hbc.length === 1 && mb <= 5, ios.ok ? `${mb.toFixed(1)} MB` : ios.s.slice(-300));
 const s = JSON.parse(readFileSync('store/ficha.json', 'utf8')), largo = (x) => [...x].length;
 nota('E3', 2, largo(s.nombre) <= 30 && largo(s.subtitulo) <= 30 && Buffer.byteLength(s.palabrasClave) <= 100 && largo(s.promocional) <= 170 && largo(s.descripcion) <= 4000 && largo(s.descripcionCorta) <= 80
   && s.descripcion.includes(`${pal.length} palabras`) && s.descripcion.includes(`${PREGUNTAS.length} preguntas`), `nombre ${largo(s.nombre)}, subtítulo ${largo(s.subtitulo)}, claves ${Buffer.byteLength(s.palabrasClave)}`);
@@ -77,7 +79,7 @@ if (api.ok) {
     e7 = igual.ok; d7 = igual.ok ? `corrida ${run.id}` : `la corrida ${run.id} es de otro código`;
   }
 } else d7 = api.s.slice(0, 200);
-nota('E7', 5, e7, d7);
+nota('E7', 3, e7, d7);
 
 const total = filas.reduce((a, f) => a + (f.ok ? f.pts : 0), 0), maximo = filas.reduce((a, f) => a + f.pts, 0);
 for (const f of filas) console.log(`${f.ok ? 'OK   ' : 'FALLA'} ${f.id}  ${f.ok ? f.pts : 0}/${f.pts}  ${f.detalle}`);

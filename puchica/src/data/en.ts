@@ -220,4 +220,6 @@ export const EN: Record<string, string> = {
   'Llegá a Chimaltenango en un viaje': 'Reach Chimaltenango in one trip',
   'Bien amarrado': 'Tied down tight',
   'Hacé 7 cargas del día': 'Finish 7 daily loads',
+  'Carga cumplida': 'Load done', '{n} puntos': '{n} points', '36 bultos': '36 bundles',
+  'Ya no cabe nada. Te cambio los bultos, pero solo una vez.': 'Nothing else fits. I’ll swap your bundles, but only once.', '¡Cambialos!': 'Swap them!',
 };

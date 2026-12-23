@@ -59,14 +59,14 @@ export default function App() {
 
   if (!listo || !datos) return <View style={{ flex: 1, backgroundColor: C.sol }} />;
   // Después de la tercera partida de verdad (la prueba cuenta como una) se pide reseña una vez, con el diálogo oficial del sistema.
-  const terminada = (juego: Juego, mas: Festejo[] = []) => {
+  const terminada = (juego: Juego, mas: Festejo[] = [], aMedias = false) => {
     logros.current.push(...mas);
-    const partidas = datos.partidas + 1, hoy = numeroDe(new Date()), ruta = sumarKm(datos, juego, hoy), racha = seguirRacha(datos.racha, datos.rachaUltimo, hoy);
+    const partidas = datos.partidas + (aMedias ? 0 : 1), hoy = numeroDe(new Date()), ruta = sumarKm(datos, juego, hoy), racha = seguirRacha(datos.racha, datos.rachaUltimo, hoy);
     if (hoy > datos.rachaUltimo) logros.current.push('racha');
     if (ruta.kmHoy >= KM_META && (datos.kmDia !== hoy || datos.kmHoy < KM_META)) logros.current.push('ruta');
     if (nivel(ruta.km) > nivel(datos.km)) logros.current.push('nivel');
     cambiar({ partidas, sabe: [...new Set([...datos.sabe, juego])], ...ruta, racha, rachaUltimo: Math.max(hoy, datos.rachaUltimo), rachaMax: Math.max(racha, datos.rachaMax) });
-    if (partidas === 4 && Platform.OS !== 'web') setTimeout(() => { StoreReview.requestReview().catch(() => {}); }, 1500);
+    if (!aMedias && partidas === 4 && Platform.OS !== 'web') setTimeout(() => { StoreReview.requestReview().catch(() => {}); }, 1500);
   };
   /** Al salir de un resultado: primero los logros, dos como mucho, y luego lo que se pidió. Los demás esperan a la próxima. */
   const festejar = (luego: () => void) => {
@@ -91,7 +91,7 @@ export default function App() {
       : donde === 'idioma' ? <Idiomas idioma={datos.idioma} elegir={(idioma) => { cambiar({ idioma }); inicio(); }} salir={inicio} />
       : donde === 'reto' ? <Reto {...p} />
       : donde === 'calcomanias' ? <Calcomanias datos={datos} salir={inicio} />
-      : donde === 'parrilla' ? <Parrilla {...p} />
+      : donde === 'parrilla' || donde === 'carga' ? <Parrilla key={donde} {...p} directo={donde === 'carga'} />
       : donde === 'impostor' ? <Impostor {...p} />
       : donde === 'frente' ? <Frente {...p} /> : <Solo {...p} />}
     {fiesta ? <Fiesta key={fiesta.cola[0]} que={fiesta.cola[0]} datos={datos} cambiar={cambiar} seguir={siguiente} /> : null}

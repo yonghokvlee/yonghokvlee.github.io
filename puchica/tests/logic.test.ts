@@ -18,7 +18,7 @@ import { KO } from '../src/data/ko.ts';
 import { glosa, ponerIdioma, pregunta, tr } from '../src/idioma.ts';
 import { REGLAS } from '../src/reglas.ts';
 import { FACILES } from '../src/data/faciles.ts';
-import { acabado, acomodar, BULTOS, cabe, hayLugar, jugar, LADO, leerViaje, nuevoViaje, parada, PARADAS, tanda, tandaDelDia, TANDAS_DIA, vale } from '../src/logic/parrilla.ts';
+import { acabado, acomodar, BULTOS, cabe, cambiar, hayLugar, jugar, LADO, leerViaje, nuevoViaje, parada, PARADAS, tanda, tandaDelDia, TANDAS_DIA, vale } from '../src/logic/parrilla.ts';
 import { armarViaje, choca, CON_GLOSA, estrellas, PASOS } from '../src/logic/viaje.ts';
 import { DEPTOS } from '../src/data/deptos.ts';
 import { GRUPO, proximos, RACHA, SOLO, ULTIMO } from '../src/logic/avisos.ts';
@@ -192,11 +192,31 @@ test('B2 La Parrilla: reparto justo, misma carga para todos y guardado sano', ()
     }
     assert.ok(pasos >= 8, `viaje de ${pasos} jugadas`);
   }
+  // El cambio saca de un apuro de verdad, y solo una vez.
+  const apuro = { ...nuevoViaje([12, 12, 12]), g: Array.from({ length: LADO * LADO }, (_, k) => (k < LADO - 1 ? 1 : k >= LADO && (Math.floor(k / LADO) + k) % 2 ? 2 : 0)) };
+  assert.ok(acabado(apuro)); const otro = cambiar(apuro, semilla(2)); assert.ok(!acabado(otro)); assert.equal(otro.cambios, 0); assert.equal(cambiar(otro), otro);
   assert.deepEqual(tandaDelDia(semilla(9)), tandaDelDia(semilla(9))); assert.notDeepEqual(tandaDelDia(semilla(9)), tandaDelDia(semilla(10)));
   assert.equal(tandaDelDia(semilla(1)).length, TANDAS_DIA);
-  for (const malo of ['', 'null', '{}', '[]', '{"g":[1],"mano":[0,0,0],"pts":0,"filas":0,"combo":0,"tandas":1}', JSON.stringify({ ...nuevoViaje([0, 0, 99]) }), JSON.stringify({ ...nuevoViaje([0, 0, 0]), pts: -5 })]) assert.equal(leerViaje(malo), null, malo);
+  for (const malo of ['', 'null', '{}', '[]', '{"g":[1],"mano":[0,0,0],"pts":0,"filas":0,"combo":0,"tandas":1,"cambios":1}', JSON.stringify({ ...nuevoViaje([0, 0, 99]) }), JSON.stringify({ ...nuevoViaje([0, 0, 0]), pts: -5 })]) assert.equal(leerViaje(malo), null, malo);
   assert.equal(parada(0), 0); assert.equal(parada(59), 0); assert.equal(parada(60), 1); assert.equal(parada(1e9), PARADAS.length - 1);
   PARADAS.forEach((p, i) => i && assert.ok(p.pts > PARADAS[i - 1].pts));
+});
+
+test('G1 siempre hay algo nuevo para uno', () => {
+  const rng = semilla(21), manos = new Set(Array.from({ length: 500 }, () => tanda([], rng, 20).join())); assert.ok(manos.size > 450, String(manos.size));
+  const dias = new Set(Array.from({ length: 365 }, (_, d) => JSON.stringify(tandaDelDia(semilla(d * 97 + 13))))); assert.equal(dias.size, 365);
+});
+
+test('G2 un viaje dura lo justo', () => {
+  // Un jugador torpe: acomoda más o menos junto y se equivoca seguido.
+  const feo = (g: number[]) => { let t = 0; for (let k = 0; k < LADO * LADO; k++) { if (g[k]) t += 0.8; if (k % LADO < LADO - 1 && !g[k] !== !g[k + 1]) t++; if (k < LADO * (LADO - 1) && !g[k] !== !g[k + LADO]) t++; } return t; };
+  const largos = Array.from({ length: 41 }, (_, n) => {
+    const rng = semilla(300 + n); let v = nuevoViaje(tanda([], rng)), j = 0;
+    while (j < 400) {
+      if (acabado(v)) { if (!v.cambios) break; v = cambiar(v, rng); continue; } let mejor = [0, 0, 0], b = Infinity; v.mano.forEach((p, i) => { if (p >= 0) for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) if (cabe(v.g, p, x, y)) { const s = feo(acomodar(v.g, p, x, y).g) - 14 * Math.log(1 - rng()); if (s < b) { b = s; mejor = [i, x, y]; } } }); v = jugar(v, mejor[0], mejor[1], mejor[2], (g, t) => tanda(g, rng, t))!.v; j++; }
+    return (j * 3) / 60;
+  }).sort((a, b) => a - b);
+  assert.ok(largos[20] >= 3 && largos[20] <= 12, `mediana ${largos[20]} min`); assert.ok(largos[4] >= 1, `los más cortos ${largos[4]} min`);
 });
 
 test('B5 inglés y coreano completos: nada se queda en español', () => {

@@ -17,7 +17,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const [W, H] = (process.argv[2] ?? '393x852').split('x').map(Number);
 const dir = `.cache/pantallas/${W}x${H}`;
 mkdirSync(dir, { recursive: true });
-const fallos = { C1: [], C2: [], C3: [], C4: [], C5: [], D1: [], D2: [], D3: [], D4: [], D5: [], F1: [], F3: [], F4: [], F5: [] };
+const fallos = { C1: [], C2: [], C3: [], C4: [], C5: [], D1: [], D2: [], D3: [], D4: [], D5: [], F1: [], F3: [], F4: [], F5: [], G3: [], G4: [] };
 const exige = (k, ok, msg) => { if (!ok) fallos[k].push(msg); };
 
 const srv = await servir('dist');
@@ -380,17 +380,34 @@ await paso('C3', async () => {
   // Un tablero a una jugada de perder: se llena una fila, se ve el premio y se llega al resultado.
   const casi = Array.from({ length: LADO * LADO }, (_, k) => (k < LADO - 1 ? 1 : k >= LADO && (Math.floor(k / LADO) + k) % 2 ? 2 : 0));
   const dejar = (x) => p.evaluate((x) => localStorage.setItem('puchica:v1', JSON.stringify({ ...JSON.parse(localStorage.getItem('puchica:v1')), ...x })), x);
-  await dejar({ viaje: JSON.stringify({ g: casi, mano: [0, 12, 12], pts: 290, filas: 3, combo: 0, tandas: 5 }), recordViaje: 295 });
+  await dejar({ viaje: JSON.stringify({ g: casi, mano: [0, 12, 12], pts: 290, filas: 3, combo: 0, tandas: 5, cambios: 0 }), recordViaje: 295 });
   await inicio(); await toque('ruta-parrilla'); await toque('arrancar');
   const t = await id('tablero').boundingBox(); await toque('bulto-0'); await p.mouse.click(t.x + t.width * 0.94, t.y + t.width * 0.06);
   await id('gana').waitFor(); await revisar('26c-gana'); await p.clock.runFor(1000);
   await id('total').waitFor(); await p.clock.runFor(500); await revisar('26d-fin');
   exige('C3', (await id('total').innerText()) === '301', `puntos del viaje: ${await id('total').innerText()}`); exige('C3', (await id('record').count()) === 1, 'no celebró el récord');
   await salirDe('otra'); await id('tablero').waitFor(); exige('C3', (await id('puntos').innerText()) === '0', 'el otro viaje no empezó de cero');
+  // Atorado con un cambio disponible: Chepe ayuda y el viaje sigue.
+  await dejar({ viaje: JSON.stringify({ g: casi, mano: [12, -1, 12], pts: 290, filas: 3, combo: 0, tandas: 5, cambios: 1 }) });
+  await inicio(); await toque('ruta-parrilla'); await toque('arrancar'); await id('atorado').waitFor(); await revisar('26g-atorado'); await toque('cambiar'); await id('bulto-0').waitFor();
+  exige('C3', (await id('atorado').count()) === 0 && JSON.parse((await guardado()).viaje).cambios === 0, 'el cambio no destrabó el viaje');
   // La carga del día se hace una vez y mañana cambia.
   await inicio(); await jugarCarga(); await p.clock.runFor(500); await revisar('26e-carga'); const total = await id('total').innerText(), s1 = (await guardado()).carga;
   await inicio(); await toque('ruta-parrilla'); await revisar('26f-hecha'); await toque('carga-hoy'); exige('C3', (await id('total').innerText()) === total && (await id('tablero').count()) === 0, 'dejó repetir la carga del día');
   await p.clock.fastForward(24 * 3600e3); await inicio(); await toque('ruta-parrilla'); await toque('carga-hoy'); await id('tablero').waitFor(); exige('C3', (await id('puntos').innerText()) === '0' && (await guardado()).carga !== s1, 'mañana no hay carga nueva');
+});
+// --- Un día a medias también cuenta, y la pantalla de inicio dice qué toca hoy
+await paso('G3', async () => {
+  await p.evaluate(() => localStorage.setItem('puchica:v1', JSON.stringify({ probado: true, idioma: 'es', viaje: '' }))); await inicio(); await toque('ruta-parrilla'); await toque('arrancar');
+  for (let i = 0; i < 40 && JSON.parse((await guardado()).viaje).pts < 70; i++) await poner('viaje');
+  const v = (await guardado()).viaje; await toque('atras'); const f = await salirDe('atras');
+  exige('G3', f.includes('Racha de 1 día'), `salir a medias no contó el día: ${f}`); await id('ruta-impostor').waitFor();
+  exige('G3', (await id('racha-inicio').innerText()).includes('1') && (await guardado()).viaje === v, 'no guardó la racha o el viaje'); exige('G3', (await guardado()).partidas === 0, 'contó como partida terminada');
+});
+await paso('G4', async () => {
+  await limpio(); for (const x of ['reto', 'carga', 'calcomanias', 'ruta-diaria']) exige('G4', await aLaVista(x), `${x} no se ve al abrir`);
+  await toque('carga'); await id('tablero').waitFor(); await inicio(); await toque('carga'); for (let n = 0; n < 40 && !(await id('total').count()); n++) await poner('carga');
+  await id('total').waitFor(); await salirDe('atras'); await id('carga').waitFor(); await revisar('27-hoy'); exige('G4', /cumplida/.test(await id('carga').innerText()), 'inicio no dice que la carga ya está');
 });
 // --- En inglés y en coreano: las mismas pantallas, sin español suelto y sin desbordes
 for (const [cod, TEXTOS, GLOSAS] of [['en', EN, GLOSAS_EN], ['ko', KO, GLOSAS_KO]]) await paso('D3', async () => {
