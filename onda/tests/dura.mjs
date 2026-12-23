@@ -4,6 +4,12 @@ const s = await servir(), B = await chromium.launch(), mal = []; let n = 0; cons
 const abre = async (w, h, o = {}) => { const c = await B.newContext({ viewport: { width: w, height: h }, locale: "es-GT", timezoneId: "America/Guatemala", ...o }), p = await c.newPage(); p.on("pageerror", e => mal.push("error: " + e.message)); return p; };
 const bien = p => p.evaluate(() => { const nav = document.querySelector("nav")?.getBoundingClientRect().top ?? innerHeight, u = document.querySelector(".ar:last-child")?.getBoundingClientRect().bottom ?? 0; return { ancho: document.documentElement.scrollWidth <= innerWidth, areas: u <= nav + 1 }; });
 await Promise.all([
+  // Fuera de Guatemala se habla de tú, y ni en español ni en inglés se lee la letra coreana completa.
+  ...[["es-GT", "America/Guatemala", "Sos"], ["es-MX", "America/Mexico_City", "Eres"], ["en-US", "America/New_York", "You are"]].map(async ([locale, timezoneId, voz]) => {
+    const p = await abre(360, 640, { locale, timezoneId, serviceWorkers: "block" }); let kr = 0; p.on("request", r => { if (/coreano\.woff2/.test(r.url())) kr++; });
+    await p.goto(s.url); await p.click('[data-a="fecha"]'); await p.fill("#bd", "15"); await p.selectOption("#bm", "5"); await p.fill("#by", "1995"); await p.click('[data-a="entrar"]');
+    ok((await p.innerText(".top p")).trim() === voz, `voz ${locale}`); await p.click('[data-a="soyok"]'); ok((await bien(p)).ancho, `ancho hoy ${locale}`);
+    for (const a of ["paso", "bol:0", "bsig"]) await p.click(`[data-a="${a}"]`); await p.waitForTimeout(300); ok(!kr, `letra coreana completa en ${locale}`); await p.context().close(); }),
   ...["es", "en", "ko"].map(async l => { for (const [w, h] of [[320, 568], [360, 640], [360, 740], [412, 915], [600, 960]]) for (const z of [1, 1.3, 1.5]) {
     const p = await abre(w, h); await p.goto(s.url); await sembrar(p, l, { racha: { n: 128, ult: 0, com: 1 } });
     if (z > 1) await p.addInitScript(z => { new MutationObserver(() => { document.querySelectorAll("#app *").forEach(e => { if (e.closest("svg") || e.dataset.z) return; const f = parseFloat(getComputedStyle(e).fontSize); e.dataset.z = f; }); document.querySelectorAll("#app [data-z]").forEach(e => { if (!e.style.fontSize) e.style.fontSize = e.dataset.z * z + "px"; }); dispatchEvent(new Event("resize")); }).observe(document, { childList: true, subtree: true }); }, z);

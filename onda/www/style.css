@@ -1,5 +1,6 @@
 @font-face{font-family:Hahmlet;src:url(fonts/hahmlet-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0-10FF,U+2000-206F}
 @font-face{font-family:Hahmlet;src:url(fonts/hahmlet-coreano.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7AF}
+@font-face{font-family:Hahmlet;src:url(fonts/hahmlet-palabras.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+AC00,U+AC04,U+AC10,U+AC11,U+AC15,U+ACBD,U+ACC4,U+ACE0,U+ACFC,U+AD50,U+AD6C,U+AD6D,U+AE30,U+AE40,U+AF43,U+AFC8,U+B098,U+B0B4,U+B124,U+B155,U+B178,U+B208,U+B298,U+B2C8,U+B2E4,U+B2EC,U+B300,U+B3D9,U+B78C,U+B791,U+B798,U+B9AC,U+B9C8,U+BB18,U+BB34,U+BB3C,U+BBF8,U+BC14,U+BC15,U+BC1C,U+BC24,U+BC25,U+BC29,U+BCC4,U+BCD1,U+BCF5,U+BD88,U+BE44,U+BE60,U+BE68,U+BE75,U+C058,U+C0AC,U+C0DD,U+C120,U+C220,U+C2DC,U+C2E0,U+C544,U+C548,U+C591,U+C5B4,U+C5C4,U+C601,U+C608,U+C624,U+C637,U+C694,U+C6B0,U+C720,U+C744,U+C74C,U+C774,U+C778,U+C77C,U+C784,U+C790,U+C804,U+C815,U+C81C,U+C871,U+C88B,U+C9C0,U+C9C4,U+C9D1,U+C9DC,U+CC45,U+CD95,U+CDA4,U+CE58,U+CE5C,U+CE68,U+CEE4,U+D305,U+D53C,U+D558,U+D559,U+D55C,U+D574,U+D589,U+D654}
 /* Tinta de calco, verde celadón y caqui: una carta del cielo antigua. Las estrellas que brillan van en caqui. */
 :root{--sale:cubic-bezier(0,0,.3,1);--tinta:#16181A;--caqui:#B0420F;--papel:#F5F6F3;--k:#16181A;--g:#585E5C;--l:#D6DAD6;--h:var(--tinta);--hf:#F2F1EA;--t1:#F2F1EA;--t2:#F59A62}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -57,7 +58,7 @@ input,select{width:100%;height:50px;border:0;border-bottom:1px solid var(--k);bo
 input::placeholder{color:#6B716E}input:focus,select:focus{outline:0;border-bottom:2px solid var(--caqui)}
 .fe{display:grid;grid-template-columns:56px 1fr 80px;gap:20px}
 .tres{display:flex;justify-content:center;align-items:center;gap:18px;margin:14px 0 16px}.ini .tres .an{width:150px;height:150px}.tres:has(.q) .an{width:104px!important;height:104px!important}.tit .tres{margin:44px 0 20px}.q{font-size:30px;font-weight:400}.vac{display:grid;place-items:center;font-size:64px;border:1px dashed currentColor}
-.len{display:flex;gap:20px}.len button{min-height:44px;font-size:15px;opacity:.8}.len .on{opacity:1;font-weight:600;text-decoration:underline;text-underline-offset:6px}
+.len{display:flex;gap:20px}.len button{min-height:48px;min-width:48px;font-size:15px;opacity:.8}.len .on{opacity:1;font-weight:600;text-decoration:underline;text-underline-offset:6px}
 .err{color:var(--caqui);font-weight:500}
 .tip{display:flex;flex-wrap:wrap;gap:4px 22px}.tip button{min-height:46px;border-bottom:2px solid transparent}.tip .on{border-color:var(--caqui);font-weight:600}
 

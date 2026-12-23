@@ -1,5 +1,5 @@
 import * as S from "./saju.js"; import * as L from "./lectura.js"; import * as Ads from "./ads.js"; import { animal, bolsa, franja, FIGURAS } from "./animales.js"; import { ic } from "./iconos.js"; import { SUENOS, COMUNES, buscar } from "./suenos.js";
-import PAL from "./palabras.js"; import BOL from "./bolsitas.js"; import es from "./txt-es.js"; import en from "./txt-en.js"; import ko from "./txt-ko.js";
+import PAL from "./palabras.js"; import BOL from "./bolsitas.js"; import es from "./txt-es.js"; import en from "./txt-en.js"; import ko from "./txt-ko.js"; import { vosea, tutear } from "./tu.js";
 const TX = { es, en, ko }, CLAVE = "onda.v1", WEB = "https://yonghokvlee.github.io/onda/www/";
 const TIPOS = ["pareja", "crush", "amistad", "familia", "chamba"];
 
@@ -13,6 +13,7 @@ const plug = n => globalThis.Capacitor?.isNativePlatform?.() ? globalThis.capaci
 const hoy = () => S.hoyJ(globalThis.ONDA_HOY ? new Date(globalThis.ONDA_HOY) : new Date());
 const ads = () => Ads.ENCENDIDO ? plug("AdMob") : null;
 const zona = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Guatemala";
+if (!vosea(navigator.language, D.zona || zona())) { TX.es = tutear(es); BOL.es = tutear(BOL.es); for (const s of SUENOS) s.es = tutear(s.es); }
 const mio = () => D.b ? S.pilares(D.b, D.zona) : null;
 const deEl = p => p.p || S.pilares(p.b, D.zona || zona());
 const invitado = L.leerCodigo(new URLSearchParams(location.search).get("c"));
