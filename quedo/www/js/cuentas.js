@@ -16,7 +16,7 @@ const dosCifras = n => { const e = 10 ** Math.max(0, Math.floor(Math.log10(n)) -
 const PIEZAS = [['aceite', 90, 2500], ['trasera', 350, 12000], ['delantera', 300, 20000], ['cadena', 280, 15000], ['frenos', 90, 10000], ['servicio', 200, 6000]];
 export const piezasNuevas = moneda => PIEZAS.map(([id, q, cada]) => ({ id, costo: dosCifras(q * MONEDAS[moneda].f), cada, km0: 0, desde: 0, propio: false }));
 
-export const nuevo = (idioma, moneda) => ({ v: 1, idioma, moneda, dias: [], turno: null, km: 100, piezas: piezasNuevas(moneda), fijo: 0, meta: 0, horas: 8, oculto: false, aviso: null, visto: false, cambios: [] });
+export const nuevo = (idioma, moneda) => ({ v: 1, idioma, moneda, dias: [], turno: null, km: 100, piezas: piezasNuevas(moneda), fijo: 0, meta: 0, horas: 8, oculto: false, aviso: null, visto: false, litro: 0, cambios: [] });
 
 const n2 = n => String(n).padStart(2, '0');
 export const fecha = d => `${d.getFullYear()}-${n2(d.getMonth() + 1)}-${n2(d.getDate())}`;
@@ -133,4 +133,21 @@ export function novedad(S, f) {
 export function contraPasada(S, ini, hasta) {
   const corte = mas(ini, 6) < hasta ? mas(ini, 6) : hasta, L = todos(S), t = (a, b) => juntar(L.filter(d => d.f >= a && d.f <= b)), v = t(mas(ini, -7), mas(corte, -7)), w = t(ini, corte);
   return v.n >= 2 && w.n ? w.neto - v.neto : null;
+}
+
+// ---- mes ----
+export const delMes = (S, m, hasta = '9') => todos(S).filter(d => d.f.startsWith(m) && d.f <= hasta);
+export const otroMes = (m, n) => { const [a, b] = m.split('-').map(Number), d = new Date(a, b - 1 + n, 1, 12); return fecha(d).slice(0, 7); };
+// Este mes frente al anterior. Si el mes no ha terminado, el anterior se corta en el mismo día
+export function contraMes(S, m, hoy) {
+  const v = otroMes(m, -1), corte = hoy.startsWith(m) ? v + hoy.slice(7) : '9', a = juntar(delMes(S, v, corte)), b = juntar(delMes(S, m));
+  return a.n >= 3 && b.n ? { dif: b.neto - a.neto, antes: a, parcial: corte !== '9' } : null;
+}
+
+// ---- cuánto rinde la gasolina ----
+export const GALON = ['GTQ', 'HNL', 'USD', 'COP', 'PEN', 'DOP'];
+// Gasto de gasolina por km en los últimos 30 días de trabajo, y en los 30 de antes
+export function rinde(S) {
+  const L = todos(S).filter(d => d.km > 0), g = X => { const r = juntar(X); return X.length >= 5 && r.gas > 0 ? r.gas / r.km : 0; }, xkm = g(L.slice(-30)), antes = L.length >= 45 ? g(L.slice(-60, -30)) : 0;
+  return xkm ? { xkm, cambio: antes ? xkm / antes - 1 : null, rinde: S.litro ? S.litro / xkm : 0 } : null;
 }
