@@ -33,7 +33,7 @@ const fotos = new Map();
 const foto = (k, alto = 0) => { const c = k + '|' + alto; if (!fotos.has(c)) fotos.set(c, URL.createObjectURL(new Blob([figura(k, alto)], { type: 'image/svg+xml' }))); return fotos.get(c); };
 const dib = (k, alto = 0, cl = '') => { const [, [, , w, a]] = gente[k]; return `<img class="${cl}" src="${foto(k, alto)}" alt="" draggable="false" ${alto ? `width="100" height="${100 * alto}"` : `width="${w}" height="${a}"`}>`; };
 // Cada test tiene su color plano, y lo lleva de la portada a la imagen que se manda.
-const COLORES = ['#FF7A59', '#8FC1FF', '#FFC02E', '#6CCB9F'], color = id => COLORES[(id === 'chapin' ? 18 : M.ORDEN.indexOf(id)) % 4], pinta = id => `style="--c:${color(id)}"`;
+const COLORES = ['#CDEB45', '#8FC1FF', '#FFC02E', '#FF8466'], color = id => COLORES[(id === 'chapin' ? 18 : M.ORDEN.indexOf(id)) % 4], pinta = id => `style="--c:${color(id)}"`;
 const PORTADA = { tarde: 'tarde0', familia: 'familia3', toxico: 'toxico0', amor: 'amor0', vida: 'vida3', espantos: 'espantos4', boda: 'boda5', pisto: 'pisto4', buenagente: 'buenagente5', dicen: 'dicen3', ex: 'ex0', senora: 'senora0' };
 const DELDIA = Object.keys(gente).filter(k => /^\D+[0-5]$/.test(k) && M.TESTS.includes(k.slice(0, -1)));
 const elDe = s => DELDIA[M.semilla(s) % DELDIA.length];

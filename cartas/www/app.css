@@ -1,4 +1,4 @@
-/* Tinta sobre papel, más dos colores planos: coral para la pregunta del día y maíz para lo que te cachamos.
+/* Tinta sobre papel, más dos colores planos: lima para la pregunta del día y maíz para lo que te cachamos.
    La gente se para sobre las líneas. No hay tarjetas ni sombras. */
 @font-face{font-family:Sansita;font-weight:700;src:url(fonts/sansita-latin-700-normal.woff2);font-display:swap}
 @font-face{font-family:Albert;font-weight:400;src:url(fonts/albert-sans-latin-400-normal.woff2);font-display:swap}
@@ -6,7 +6,7 @@
 @font-face{font-family:Albert;font-weight:800;src:url(fonts/albert-sans-latin-800-normal.woff2);font-display:swap}
 @font-face{font-family:Han;src:url(fonts/black-han-sans-latin-400-normal.woff2);font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:Han;src:url(fonts/black-han-sans-korean-400-normal.woff2);font-display:swap;unicode-range:U+AC00-D7AF,U+1100-11FF,U+3000-30FF,U+3130-318F}
-:root{--c:#FF7A59;--k:#17150F;--coral:#FF7A59;--maiz:#FFC02E;--gris:#5E5A50;--linea:#17150F;--t:Sansita,Han,Georgia,serif;--w:700;--mano:22px 5px 20px 6px/6px 20px 5px 22px}
+:root{--c:#CDEB45;--k:#17150F;--lima:#CDEB45;--maiz:#FFC02E;--gris:#5E5A50;--linea:#17150F;--t:Sansita,Han,Georgia,serif;--w:700;--mano:22px 5px 20px 6px/6px 20px 5px 22px}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{font:400 17px/1.45 Albert,'Noto Sans KR',system-ui,sans-serif;color:var(--k);background:#fff;overscroll-behavior-y:none;overflow-wrap:break-word}
@@ -50,7 +50,7 @@ small{font-size:15px}
 .globo{position:absolute;left:0;top:9%;width:43%;background:#fff;border:2.5px solid var(--k);border-radius:var(--mano);padding:11px 12px;font-weight:600;font-size:clamp(15px,4.35vw,18px);line-height:1.25;z-index:1}
 .globo::after{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='24'%3E%3Cpath d='M0 3 Q16 5 31 20 Q12 19 0 17' fill='%23fff' stroke='%2317150F' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E");position:absolute;left:calc(100% - 1.5px);bottom:10px;height:24px}
 /* franja de los dilemas: mitad y mitad */
-.doble{width:100%;display:grid;grid-template-columns:1fr 128px;align-items:end;text-align:left;padding:20px 22px 0;background:linear-gradient(var(--coral) 50%,#8FC1FF 50%);border-top:3px solid var(--k);border-bottom:3px solid var(--k);min-height:132px}
+.doble{width:100%;display:grid;grid-template-columns:1fr 128px;align-items:end;text-align:left;padding:20px 22px 0;background:linear-gradient(var(--lima) 50%,#8FC1FF 50%);border-top:3px solid var(--k);border-bottom:3px solid var(--k);min-height:132px}
 .doble .t{font-size:31px;align-self:center;padding-bottom:20px}.doble small{display:block;font:400 16px/1.35 Albert,'Noto Sans KR',sans-serif;margin-top:8px}.doble img{width:100%;height:auto}
 /* los demás tests */
 .rejas{display:grid;grid-template-columns:1fr 1fr}
@@ -127,7 +127,7 @@ small{font-size:15px}
 .pre{flex:1;display:flex;flex-direction:column}.pre h1{font-size:24px;padding:4px 22px 16px}
 .mitad{flex:1 1 0;min-height:170px;padding:24px 22px;text-align:left;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px}
 .mitad b{font:var(--w) 37px/1.08 var(--t);text-wrap:balance;max-width:9.6em}:lang(ko) .mitad b{font-size:31px;line-height:1.3}
-.m0{background:var(--coral);}.pre .mitad:nth-of-type(1){padding-bottom:100px}.m1{background:#8FC1FF}.dicho{background:#fff;animation:entra .25s ease-out}.dicho b,:lang(ko) .dicho b{font-size:28px}
+.m0{background:var(--lima);}.pre .mitad:nth-of-type(1){padding-bottom:100px}.m1{background:#8FC1FF}.dicho{background:#fff;animation:entra .25s ease-out}.dicho b,:lang(ko) .dicho b{font-size:28px}
 .raya{position:relative;height:0;border-top:3px solid var(--k);z-index:1;pointer-events:none}.raya img{position:absolute;right:22px;bottom:1px;height:112px;width:auto}.raya i{position:absolute;left:22px;top:-25px;min-width:48px;height:48px;padding:0 8px;display:grid;place-items:center;background:var(--k);color:#fff;border-radius:var(--mano);font:var(--w) 23px/1 var(--t)}
 /* tabla */
 .tab{padding:6px 22px 20px}
