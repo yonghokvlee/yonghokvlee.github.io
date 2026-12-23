@@ -1,0 +1,50 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import * as C from '../www/js/core.js';
+const base = () => { const s = C.nuevo(); s.srv = [{ id: 'g', n: 'Gel', dur: 60, q: 150, vuelve: 21, col: 0 }, { id: 'p', n: 'Pedi', dur: 45, q: 100, vuelve: 30, col: 1 }]; return s; };
+const pon = (s, n, d, h, dur = 60, x = {}) => { const c = s.cli.find(y => y.n === n) || C.ponCliente(s, n, '5555 1234'); return C.guardaCita(s, { d, h, dur, cli: c.id, srv: ['g'], q: 150, e: '', ...x }); };
+const MIE = '2026-12-23', hoy = { d: MIE, h: 600 };
+
+test('los días no se corren con la zona horaria ni con el cambio de año', () => {
+  assert.equal(C.mas('2026-12-31', 1), '2027-01-01'); assert.equal(C.diaSem(MIE), 3); assert.equal(C.lunes('2026-12-27'), '2026-12-21'); assert.equal(C.entre('2026-02-28', '2026-03-01'), 1);
+});
+test('veinte citas en un día se guardan y se ven todas', () => {
+  const s = base(); for (let i = 0; i < 20; i++) pon(s, 'C' + i, MIE, 480 + i * 30, 30);
+  assert.equal(C.delDia(s, MIE).length, 20); assert.equal(C.carriles(C.delDia(s, MIE)).length, 20);
+});
+test('los espacios libres respetan horario, citas encimadas y la hora actual', () => {
+  const s = base(); pon(s, 'A', MIE, 600, 120); pon(s, 'B', MIE, 660, 30); pon(s, 'C', MIE, 840, 60);
+  assert.deepEqual(C.libres(s, MIE), [[540, 600], [720, 840], [900, 1080]]);
+  assert.deepEqual(C.libres(s, MIE, { desde: 750 }), [[750, 840], [900, 1080]]);
+  assert.deepEqual(C.libres(s, '2026-12-27'), []);
+  pon(s, 'D', MIE, 1050, 120); assert.deepEqual(C.libres(s, MIE).at(-1), [900, 1050]);
+  pon(s, 'E', MIE, 1200, 30); assert.deepEqual(C.libres(s, MIE).at(-1), [900, 1050]);
+});
+test('toda hora ofrecida cabe sin chocar', () => {
+  const s = base(); let r = 7; const az = n => (r = r * 48271 % 2147483647) % n;
+  for (let k = 0; k < 400; k++) {
+    s.cit = []; for (let i = 0; i < az(9); i++) pon(s, 'Z' + i, MIE, 480 + az(130) * 5, 15 + az(20) * 10);
+    const dur = 15 + az(12) * 15; for (const h of C.inicios(s, MIE, dur, { desde: az(1200) })) { assert.equal(C.choca(s, { d: MIE, h, dur }).length, 0); assert.ok(h >= 540 && h + dur <= 1080); }
+    for (const [a, l, n] of C.carriles(C.delDia(s, MIE))) for (const [b, m] of C.carriles(C.delDia(s, MIE))) if (a !== b && l === m) assert.ok(a.h + a.dur <= b.h || b.h + b.dur <= a.h);
+  }
+});
+test('le toca volver: por costumbre, sin cita futura, sin insistir', () => {
+  const s = base(); pon(s, 'Karla', C.mas(MIE, -21), 600); assert.equal(C.leToca(s, hoy)[0].c.n, 'Karla');
+  const k = s.cli[0]; k.esc = C.mas(MIE, -3); assert.equal(C.leToca(s, hoy).length, 0); delete k.esc;
+  pon(s, 'Karla', C.mas(MIE, 2), 600); assert.equal(C.leToca(s, hoy).length, 0);
+  const t = base(); for (const n of [-35, -21, -14]) pon(t, 'Ana', C.mas(MIE, n), 600); assert.equal(C.cadaCuanto(t, t.cli[0].id), 14); assert.equal(C.leToca(t, hoy).length, 1);
+});
+test('la próxima cita cae el mismo día de la semana y no choca', () => {
+  const s = base(), c = pon(s, 'Karla', MIE, 600); assert.deepEqual(C.proxima(s, c), { d: C.mas(MIE, 21), h: 600 });
+  pon(s, 'Otra', C.mas(MIE, 21), 600); const p = C.proxima(s, c); assert.equal(C.choca(s, { ...p, dur: 60 }).length, 0); assert.equal(p.d, C.mas(MIE, 21));
+});
+test('mover una cita quita el "ya avisé"', () => { const s = base(), c = pon(s, 'K', MIE, 600, 60, { e: 'ok' }); C.guardaCita(s, { ...c, h: 660 }); assert.equal(s.cit[0].e, ''); assert.equal(s.cit.length, 1); });
+test('avisos: antes de cada cita y la noche anterior solo si mañana hay citas', () => {
+  const s = base(); pon(s, 'K', C.mas(MIE, 1), 600); const a = C.avisos(s, hoy);
+  assert.deepEqual(a.map(x => [x.tipo, x.d, x.h]), [['noche', MIE, 1080], ['cita', C.mas(MIE, 1), 570]]);
+  assert.equal(C.avisos(base(), hoy).length, 0);
+});
+test('WhatsApp: código de país', () => { const s = base(); assert.equal(C.telWa(s, '5555-1234'), '50255551234'); assert.equal(C.telWa(s, '+502 5555 1234'), '50255551234'); assert.equal(C.telWa(s, ''), ''); });
+test('una copia cortada o cambiada no se acepta', () => {
+  const s = base(); pon(s, 'Ñandú', MIE, 600); const t = C.empaca(s, 'x'); assert.deepEqual(C.abre(t).s.cit, s.cit);
+  for (const n of [0, 5, t.length >> 1, t.length - 1]) assert.equal(C.abre(t.slice(0, n)), null); assert.equal(C.abre(t.replace('150', '151')), null);
+});
