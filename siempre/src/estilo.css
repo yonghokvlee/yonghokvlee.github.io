@@ -83,3 +83,6 @@ img{display:block;pointer-events:none;-webkit-user-drag:none}
 @container (max-height:700px){#per:not(.x) h2{font-size:min(10.5cqw,6.2cqh)}.num{margin-top:5px}.num div{font-size:13px}.num b{font-size:27px}.cto{margin-top:6px}.cto .c,.cto .reg{width:50px}.cto .c{height:50px}#per .cto p{font-size:15px}.sem{margin-top:6px}.sem span{width:23px;height:23px;font-size:13px}#per>p{margin-top:3px;font-size:17px}.bts{margin-top:8px}.bt{padding:12px 6px 13px;font-size:17px}.mejs{margin-top:7px}#per{padding-top:8px;padding-bottom:18px}}
 .dob.ok{background:var(--teal)}#per .rto{font-size:18px;display:flex;align-items:center;justify-content:center;gap:5px;border-top:2px dashed #ffffff55;padding-top:7px;margin-top:8px}.rto img{width:28px;height:28px}.rto b{color:var(--ama)}
 .dice.bajo{bottom:12%;font-size:19px}
+.mej span{display:block}.caja{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;background:var(--tinta);color:var(--ama);border-radius:9px;padding:3px 11px 4px;font-size:21px;font-variant-numeric:tabular-nums}
+.rep{margin-top:5px;font-size:18px;min-height:48px;padding:0 20px;text-decoration:underline;text-underline-offset:3px}.glo{max-width:31.5cqw}
+@container (max-height:700px){.mej span{display:none}.mej{padding:6px 6px 7px}.mej b{font-size:15px}.rep{margin:0 0 -12px;min-height:44px}#per .rto{padding-top:4px;margin-top:5px;font-size:16px}}
