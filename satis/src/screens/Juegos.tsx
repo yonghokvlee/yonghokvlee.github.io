@@ -1,0 +1,74 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
+import { MATERIAS } from '../data/materias.ts';
+import type { Materia } from '../data/tipos.ts';
+import type { Datos } from '../guardado.ts';
+import { tr } from '../idioma.ts';
+import { conSemilla, mezclar } from '../logic/azar.ts';
+import { CORTAS, retoDe, simulacro } from '../logic/repaso.ts';
+import { abrir, Hoja } from '../Pregunta.tsx';
+import { sonar } from '../sonido.ts';
+import { C, F } from '../tema.ts';
+import { Barra, Boton, e, H, I, Icono, Pantalla, T, useAtras } from '../ui.tsx';
+import { POR_ID } from '../data/banco.ts';
+
+const reloj = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+/** Segundos que faltan, con la hora real: si la app se va al fondo, el tiempo igual corre. */
+function useReloj(seg: number, corre: boolean, fin: () => void) {
+  const [q, setQ] = useState(seg), f = useRef(fin); f.current = fin;
+  useEffect(() => { if (!corre) return; const meta = Date.now() + seg * 1000; setQ(seg); const t = setInterval(() => { const x = Math.max(0, Math.ceil((meta - Date.now()) / 1000)); setQ(x); if (!x) { clearInterval(t); f.current(); } }, 250); return () => clearInterval(t); }, [corre, seg]);
+  return q;
+}
+function Repaso({ fallas, titulo }: { fallas: { id: string; s: number }[]; titulo: string }) {
+  return fallas.length ? <View style={[e.caja, { marginTop: 16, gap: 12 }]}><H style={{ fontSize: 20, lineHeight: 26 }}>{titulo}</H>{fallas.map(({ id, s }, i) => { const p = abrir(id, s); return <View key={i}><T style={{ fontSize: 17, lineHeight: 23, color: C.gris }}>{p.q}</T><T style={{ fontFamily: F.m }}>{p.ok}</T></View>; })}</View> : null;
+}
+
+export function Rafaga({ datos, salir, acabar, fin }: { datos: Datos; salir: () => void; acabar: () => void; fin: (n: number) => void }) {
+  const [vuelta, setV] = useState(0), [paso, setP] = useState<'antes' | 'juega' | 'fin'>('antes'), [i, setI] = useState(0), [n, setN] = useState(0), [mala, setMala] = useState(-1), [fallas, setF] = useState<{ id: string; s: number }[]>([]), [marca, setMarca] = useState(0);
+  const base = useMemo(() => Date.now() % 1e6 + vuelta, [vuelta]), ids = useMemo(() => mezclar(CORTAS.filter((x) => datos.mats.includes(POR_ID.get(x)!.m)), conSemilla(base)), [base]);
+  const q = useReloj(60, paso === 'juega', () => { setMarca(datos.rafaga); setP('fin'); sonar('fin'); fin(n); });
+  useAtras(salir);
+  const id = ids[i % ids.length], p = abrir(id, base + i);
+  const siguiente = () => { setMala(-1); setI(i + 1); };
+  const elegir = (k: number) => { if (p.op[k] === p.ok) { sonar('cabal'); setN(n + 1); siguiente(); } else { sonar('paso'); setMala(k); setF([...fallas, { id, s: base + i }]); setTimeout(siguiente, 900); } };
+  const otra = () => { setV(vuelta + 1); setI(0); setN(0); setF([]); setMala(-1); setP('juega'); };
+  if (paso === 'antes') return <Pantalla titulo={tr('Ráfaga')} salir={salir} fondo={C.cielo} pie={<Boton testID="arrancar" texto={tr('¡Dale!')} onPress={otra} />}><H>{tr('¿Cuántas acertás en 60 segundos?')}</H><T style={{ marginTop: 8 }}>{tr('Preguntas cortas. Si fallás, perdés un segundo viendo la correcta.')}</T><T style={{ fontFamily: F.g, fontSize: 40, lineHeight: 48, marginTop: 24 }}>{datos.rafaga || '–'}</T><T>{tr('Tu récord')}</T></Pantalla>;
+  if (paso === 'fin') return <Pantalla titulo={tr('Ráfaga')} salir={salir} fondo={C.cielo} pie={<><Boton testID="otra" texto={tr('Otra vez')} onPress={otra} /><Boton testID="listo" tono="texto" texto={tr('Listo')} onPress={acabar} /></>}><T testID="puntos" style={{ fontFamily: F.g, fontSize: 64, lineHeight: 72 }}>{n}</T><T>{n > marca ? tr('¡Nuevo récord! Antes: {n}', { n: marca }) : tr('Tu récord es {n}. Te faltaron {m}.', { n: marca, m: marca - n + 1 })}</T><Repaso fallas={fallas.slice(-6)} titulo={tr('Las que se te fueron')} /></Pantalla>;
+  return <Pantalla salir={salir} cabeza={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1 }}><Barra v={q / 60} alto={14} color={q <= 10 ? C.mal : C.lava} /></View><T testID="reloj" style={{ fontFamily: F.g, fontSize: 20, width: 48, textAlign: 'right' }}>{reloj(q)}</T></View>}>
+    <Hoja key={i} p={p} elegida={mala} onElegir={(k) => { if (mala < 0) elegir(k); }} sello={String(n)} />
+  </Pantalla>;
+}
+
+export function Reto({ datos, dia, salir, guardar, compartir }: { datos: Datos; dia: number; salir: () => void; guardar: (r: boolean[]) => void; compartir: (r: boolean[]) => void }) {
+  const ids = useMemo(() => retoDe(dia, conSemilla), [dia]), [res, setRes] = useState<boolean[]>(datos.reto.dia === dia ? datos.reto.res : []), [elegida, setE] = useState(-1); useAtras(salir);
+  if (res.length >= 5 && elegida < 0) return <Pantalla titulo={tr('Reto de hoy')} salir={salir} fondo={C.cielo} pie={<><Boton testID="compartir" texto={tr('Retar a alguien')} onPress={() => compartir(res)} /><Boton testID="listo" tono="texto" texto={tr('Listo')} onPress={salir} /></>}>
+    <T testID="puntos" style={{ fontFamily: F.g, fontSize: 64, lineHeight: 72 }}>{res.filter(Boolean).length}/5</T><T>{tr('Hoy todos tienen las mismas cinco preguntas, una de cada materia. Mañana cambian.')}</T>
+    <View style={{ gap: 10, marginTop: 18 }}>{ids.map((x, i) => { const p = abrir(x, dia); return <View key={x} style={[e.caja, { flexDirection: 'row', gap: 10, padding: 12 }]}><Icono d={res[i] ? I.si : I.x} color={res[i] ? C.bien : C.mal} /><View style={{ flex: 1 }}><T style={{ fontSize: 17, lineHeight: 23, color: C.gris }}>{p.q}</T><T style={{ fontFamily: F.m }}>{p.ok}</T></View></View>; })}</View>
+  </Pantalla>;
+  const k = elegida >= 0 ? res.length - 1 : res.length, p = abrir(ids[k], dia), bien = elegida >= 0 && p.op[elegida] === p.ok;
+  return <Pantalla salir={salir} cabeza={<View style={{ flexDirection: 'row', gap: 6 }} accessible accessibilityLabel={tr('{a} de {b}', { a: k + 1, b: 5 })}>{ids.map((x, i) => <View key={x} style={{ flex: 1, height: 14, borderRadius: 7, backgroundColor: res[i] === undefined ? C.linea : res[i] ? C.bien : C.mal }} />)}</View>}
+    pie={elegida >= 0 ? <><View testID="explica" accessibilityLiveRegion="polite"><T style={{ fontFamily: F.g, color: bien ? C.bien : C.mal }}>{tr(bien ? '¡Cabal!' : 'Esta no era')}</T><T style={{ fontSize: 17, lineHeight: 23 }}>{p.x}</T></View><Boton testID="seguir" texto={tr('Seguir')} onPress={() => setE(-1)} /></> : null}>
+    <Hoja key={k} p={p} elegida={elegida} onElegir={(i) => { const r = [...res, p.op[i] === p.ok]; setE(i); setRes(r); guardar(r); sonar(p.op[i] === p.ok ? 'cabal' : 'paso'); }} sello={tr('Reto')} />
+  </Pantalla>;
+}
+
+const MIN = 25;
+export function Simulacro({ datos, salir, acabar, fin }: { datos: Datos; salir: () => void; acabar: () => void; fin: (m: Materia, nota: number, res: { id: string; bien: boolean }[]) => void }) {
+  const [m, setM] = useState<Materia | null>(null), [i, setI] = useState(0), [r, setR] = useState<number[]>([]), [nota, setNota] = useState(-1), [seguro, setS] = useState(false);
+  const base = useMemo(() => Date.now() % 1e6, [m]), ids = useMemo(() => (m ? simulacro(m, conSemilla(base)) : []), [m, base]), ps = useMemo(() => ids.map((x, k) => abrir(x, base + k)), [ids, base]);
+  const cerrar = () => { if (!m || nota >= 0) return; const b = ps.map((p, k) => ({ id: p.id, bien: p.op[r[k] ?? -1] === p.ok })), n = Math.round((100 * b.filter((x) => x.bien).length) / ps.length); setNota(n); sonar('fin'); fin(m, n, b); };
+  const q = useReloj(MIN * 60, !!m && nota < 0, cerrar), pedir = () => { if (m && nota < 0 && !seguro) setS(true); else salir(); }; useAtras(pedir);
+  if (!m) return <Pantalla titulo={tr('Simulacro')} salir={salir} fondo={C.cielo}><H>{tr('20 preguntas, {n} minutos, sin pistas', { n: MIN })}</H><T style={{ marginTop: 8, marginBottom: 16 }}>{tr('Al final ves tu nota. En la prueba real, 61 o más es satisfactorio. El SUN no publica cuántas preguntas trae ni cuánto dura, así que esto es solo práctica.')}</T><View style={{ gap: 9 }}>{datos.mats.map((x) => { const u = datos.notas.filter((y) => y.m === x).slice(-1)[0]; return <Boton key={x} testID={`sim-${x}`} tono="claro" texto={MATERIAS[x].nombre} detalle={u ? tr('Última nota: {n}', { n: u.n }) : undefined} onPress={() => setM(x)} />; })}</View></Pantalla>;
+  if (nota >= 0) {
+    const temas = MATERIAS[m].temas.map((t, k) => { const l = ps.map((p, j) => ({ p, j })).filter((x) => x.p.t === k); return { t, n: l.length, b: l.filter((x) => x.p.op[r[x.j] ?? -1] === x.p.ok).length }; }).filter((x) => x.n).sort((a, b) => a.b / a.n - b.b / b.n), pasa = nota >= 61;
+    return <Pantalla titulo={MATERIAS[m].nombre} salir={salir} fondo={C.cielo} pie={<Boton testID="listo" texto={tr('Listo')} onPress={acabar} />}><T testID="nota" style={{ fontFamily: F.g, fontSize: 64, lineHeight: 72 }}>{nota}</T><T style={{ fontFamily: F.g, color: pasa ? C.bien : C.mal, fontSize: 21 }}>{tr(pasa ? 'Satisfactorio en este simulacro' : 'Todavía no llega a 61')}</T><T style={{ marginTop: 6 }}>{tr('Lo que fallaste entra a tus próximas subidas.')}</T>
+      <View style={[e.caja, { marginTop: 16, gap: 10 }]}>{temas.map((x) => <View key={x.t}><View style={{ flexDirection: 'row', gap: 8 }}><T style={{ flex: 1, fontSize: 17, lineHeight: 23 }}>{x.t}</T><T style={{ fontFamily: F.m, fontSize: 17 }}>{x.b}/{x.n}</T></View><Barra v={x.b / x.n} color={MATERIAS[m].color} /></View>)}</View>
+      <Repaso fallas={ps.map((p, k) => ({ id: p.id, s: base + k, mal: p.op[r[k] ?? -1] !== p.ok })).filter((x) => x.mal)} titulo={tr('Las respuestas que faltaron')} /></Pantalla>;
+  }
+  if (seguro) return <Pantalla titulo={tr('Simulacro')} salir={() => setS(false)} pie={<><Boton testID="quedarme" texto={tr('Seguir el simulacro')} onPress={() => setS(false)} /><Boton testID="dejar" tono="texto" texto={tr('Dejarlo')} onPress={salir} /></>}><H>{tr('¿Dejás el simulacro?')}</H><T style={{ marginTop: 8 }}>{tr('No se guarda la nota.')}</T></Pantalla>;
+  const ultima = i === ps.length - 1;
+  return <Pantalla salir={pedir} cabeza={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1 }}><Barra v={(i + 1) / ps.length} alto={14} /></View><T testID="reloj" style={{ fontFamily: F.g, fontSize: 20, width: 62, textAlign: 'right' }}>{reloj(q)}</T></View>}
+    pie={<View style={{ flexDirection: 'row', gap: 8 }}>{i ? <Boton testID="antes" tono="claro" style={{ flex: 1 }} texto={tr('Anterior')} onPress={() => setI(i - 1)} /> : null}<Boton testID="seguir" style={{ flex: 2 }} tono={ultima ? 'lava' : 'claro'} texto={tr(ultima ? 'Entregar' : r[i] === undefined ? 'Saltar' : 'Siguiente')} onPress={() => (ultima ? cerrar() : setI(i + 1))} /></View>}>
+    <Hoja key={i} p={ps[i]} elegida={r[i] ?? -1} onElegir={(k) => { const n = [...r]; n[i] = k; setR(n); }} muda sello={`${i + 1}/${ps.length}`} />
+  </Pantalla>;
+}

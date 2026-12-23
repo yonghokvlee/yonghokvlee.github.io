@@ -1,0 +1,39 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect, useRef, useState } from 'react';
+import type { Materia } from './data/tipos.ts';
+import { SIN_RACHA, type Racha } from './logic/dias.ts';
+import type { Memoria } from './logic/repaso.ts';
+
+const CLAVE = 'satis:v1';
+export type EnCurso = { dia: number; ids: string[]; i: number; fallas: string[]; bien: number; semilla: number; extra: boolean; antes: Record<string, number> } | null;
+export type Datos = {
+  mats: Materia[]; carrera: string; mem: Memoria; racha: Racha; rafaga: number; rafagas: number; reto: { dia: number; res: boolean[] }; notas: { m: Materia; n: number; dia: number }[];
+  idioma: '' | 'es' | 'en' | 'ko'; sonido: boolean; avisos: boolean; preguntoAvisos: boolean; prueba: string; curso: EnCurso; cortes: { dia: number; n: number; hora: number };
+};
+export const INICIAL: Datos = { mats: [], carrera: '', mem: {}, racha: SIN_RACHA, rafaga: 0, rafagas: 0, reto: { dia: 0, res: [] }, notas: [], idioma: '', sonido: true, avisos: false, preguntoAvisos: false, prueba: '', curso: null, cortes: { dia: 0, n: 0, hora: 0 } };
+const MATS = ['len', 'mat', 'fis', 'qui', 'bio'];
+/** Lo guardado con forma rara se descarta campo por campo: la app nunca se traba por eso. */
+export function sanear(x: unknown): Datos {
+  const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>, d = { ...INICIAL } as Record<string, unknown>;
+  for (const [k, base] of Object.entries(INICIAL)) {
+    const v = o[k];
+    if (v === undefined || v === null) continue;
+    if (Array.isArray(base) ? Array.isArray(v) : k === 'curso' ? typeof v === 'object' && Array.isArray((v as { ids?: unknown }).ids) : typeof v === typeof base && !Array.isArray(v)) d[k] = v;
+  }
+  const r = d as Datos;
+  r.mats = r.mats.filter((m) => MATS.includes(m));
+  r.racha = { ...SIN_RACHA, ...r.racha };
+  r.mem = Object.fromEntries(Object.entries(r.mem).filter(([, f]) => f && [f.c, f.v, f.n].every((n) => Number.isFinite(n)) && f.c >= 0 && f.c <= 5));
+  if (!Array.isArray(r.reto.res)) r.reto = INICIAL.reto;
+  return r;
+}
+export function useDatos() {
+  const [datos, setDatos] = useState<Datos | null>(null), actual = useRef<Datos>(INICIAL);
+  useEffect(() => { AsyncStorage.getItem(CLAVE).then((s) => sanear(s ? JSON.parse(s) : null)).catch(() => INICIAL).then((d) => { actual.current = d; setDatos(d); }); }, []);
+  const cambiar: Cambiar = (p) => {
+    actual.current = { ...actual.current, ...(typeof p === 'function' ? p(actual.current) : p) }; setDatos(actual.current);
+    AsyncStorage.setItem(CLAVE, JSON.stringify(actual.current)).catch(() => {});
+  };
+  return { datos, cambiar };
+}
+export type Cambiar = (p: Partial<Datos> | ((d: Datos) => Partial<Datos>)) => void;

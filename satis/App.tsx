@@ -1,0 +1,72 @@
+import { useFonts } from 'expo-font';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import * as StoreReview from 'expo-store-review';
+import { useEffect, useRef, useState } from 'react';
+import { AppState, Platform, Share, View } from 'react-native';
+import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
+import { hayAnuncioDePremio, mostrarCorte, mostrarPremio, prepararAnuncios } from './src/anuncios';
+import { HAY_AVISOS, pedirAvisos, programarAvisos } from './src/avisos';
+import type { Materia } from './src/data/tipos.ts';
+import { useDatos, type EnCurso } from './src/guardado.ts';
+import { idiomaDelTelefono, miles, ponerIdioma, tr } from './src/idioma.ts';
+import { conSemilla } from './src/logic/azar.ts';
+import { anotarCorte, tocaCorte } from './src/logic/cortes.ts';
+import { marcarDia, numDia, verRacha } from './src/logic/dias.ts';
+import { altura, armar, existe, responder } from './src/logic/repaso.ts';
+import { Bienvenida } from './src/screens/Bienvenida.tsx';
+import { Inicio, type Ir } from './src/screens/Inicio.tsx';
+import { Rafaga, Reto, Simulacro } from './src/screens/Juegos.tsx';
+import { Ajustes, Avance } from './src/screens/Mas.tsx';
+import { Resumen, Subida } from './src/screens/Subida.tsx';
+import { activarSonido } from './src/sonido.ts';
+import { C, TIENDA } from './src/tema.ts';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+type Fin = { curso: NonNullable<EnCurso> & { rescatadas: string[] }; gano: boolean };
+
+export default function App() {
+  const [letras, error] = useFonts({ Bri: require('@expo-google-fonts/bricolage-grotesque/400Regular/BricolageGrotesque_400Regular.ttf'), BriM: require('@expo-google-fonts/bricolage-grotesque/700Bold/BricolageGrotesque_700Bold.ttf'), BriG: require('@expo-google-fonts/bricolage-grotesque/800ExtraBold/BricolageGrotesque_800ExtraBold.ttf') });
+  const { datos, cambiar } = useDatos(), [donde, setDonde] = useState<Ir | 'inicio' | 'fin'>('inicio'), [dia, setDia] = useState(() => numDia(new Date())), [fin, setFin] = useState<Fin | null>(null);
+  const falladas = useRef<string[]>([]), listo = (letras || !!error) && !!datos;
+  useEffect(() => { if (listo) { SplashScreen.hideAsync().catch(() => {}); if (datos!.racha.hechos >= 1) void prepararAnuncios(); } }, [listo]);
+  useEffect(() => { activarSonido(datos?.sonido ?? true); }, [datos?.sonido]);
+  // Si la app amanece abierta, el día cambia solo.
+  useEffect(() => { const s = AppState.addEventListener('change', (x) => { if (x === 'active') setDia(numDia(new Date())); }); return () => s.remove(); }, []);
+  const hoyHecho = !!datos && verRacha(datos.racha, dia).hoyHecho;
+  useEffect(() => { if (datos && HAY_AVISOS) void programarAvisos(datos.avisos, verRacha(datos.racha, dia).viva, hoyHecho); }, [datos?.avisos, datos?.racha, dia]);
+  if (!listo || !datos) return <View style={{ flex: 1, backgroundColor: C.cielo }} />;
+  const idioma = datos.idioma || idiomaDelTelefono(); ponerIdioma(idioma);
+
+  const inicio = () => { setDia(numDia(new Date())); setDonde('inicio'); };
+  /** Salida de un resultado: el único lugar donde puede aparecer un anuncio de pantalla completa. */
+  const cortar = async () => { const a = Date.now(); if (tocaCorte(datos.cortes, dia, a, datos.racha.hechos) && await mostrarCorte()) cambiar({ cortes: anotarCorte(datos.cortes, dia, a) }); inicio(); };
+  const abrirSubida = (extra: boolean, mats: Materia[] = datos.mats) => {
+    const hoy = numDia(new Date()), c = datos.curso; setDia(hoy); void (datos.racha.hechos >= 1 && prepararAnuncios());
+    if (!extra && c && c.dia === hoy && c.ids.every(existe) && c.fallas.every(existe) && (c.i < c.ids.length || c.fallas.length)) { falladas.current = [...c.fallas]; setDonde('subida'); return; }
+    const semilla = Date.now() % 1e6; falladas.current = [];
+    cambiar((d) => ({ curso: { dia: hoy, ids: armar(d.mem, mats, hoy, conSemilla(semilla)), i: 0, fallas: [], bien: 0, semilla, extra, antes: Object.fromEntries(mats.map((m) => [m, altura(d.mem, m)])) } })); setDonde('subida');
+  };
+  const ir = async (x: Ir) => { if (x === 'subida') abrirSubida(false); else if (x === 'extra') { if (hayAnuncioDePremio() && !(await mostrarPremio())) return; abrirSubida(true); } else setDonde(x); };
+  const terminar = (c: NonNullable<EnCurso>) => {
+    const hoy = numDia(new Date()), r = marcarDia(datos.racha, hoy), { gano, ...racha } = r;
+    cambiar({ racha, curso: null }); setFin({ curso: { ...c, rescatadas: falladas.current }, gano }); setDonde('fin');
+    if (racha.hechos === 5 && !hoyHecho && Platform.OS !== 'web') setTimeout(() => { StoreReview.requestReview().catch(() => {}); }, 2500);
+  };
+  const manana = Object.entries(datos.mem).filter(([id, f]) => f.v <= dia + 1 && existe(id) && datos.mats.includes(id.slice(0, 3) as Materia)).length;
+  const compartir = async (texto: string) => { try { await Share.share({ message: `${texto}\n${TIENDA}` }); } catch { try { await (globalThis as { navigator?: { clipboard?: { writeText(s: string): Promise<void> } } }).navigator?.clipboard?.writeText(`${texto}\n${TIENDA}`); } catch { /* nada que hacer */ } } };
+  const contesta = (id: string, bien: boolean) => { cambiar((d) => ({ mem: responder(d.mem, id, bien, dia) })); };
+  const avisos = async (v: boolean) => { cambiar({ avisos: v && await pedirAvisos(), preguntoAvisos: true }); };
+  const p = { datos, salir: inicio };
+  return <SafeAreaProvider initialMetrics={initialWindowMetrics}><StatusBar style="dark" />
+    {!datos.mats.length ? <Bienvenida empezar={(carrera, mats) => { cambiar({ carrera, mats }); abrirSubida(false, mats); }} />
+      : donde === 'subida' && datos.curso ? <Subida curso={datos.curso} guardar={(curso) => cambiar({ curso })} responde={(id, bien) => { if (!bien) falladas.current = [...falladas.current, id]; contesta(id, bien); }} salir={inicio} terminar={terminar} />
+      : donde === 'fin' && fin ? <Resumen curso={fin.curso} datos={datos} gano={fin.gano} racha={datos.racha.racha} manana={manana} aviso={HAY_AVISOS && !datos.avisos && !datos.preguntoAvisos ? () => { void avisos(true); } : null} listo={() => { void cortar(); }}
+          compartir={() => compartir(tr('Voy a {n} m en Satis, practicando para la U. {r} días seguidos.', { n: miles(Math.max(...datos.mats.map((m) => altura(datos.mem, m)))), r: datos.racha.racha }))} />
+      : donde === 'rafaga' ? <Rafaga {...p} acabar={() => { void cortar(); }} fin={(n) => cambiar((d) => ({ rafaga: Math.max(d.rafaga, n), rafagas: d.rafagas + 1 }))} />
+      : donde === 'reto' ? <Reto {...p} dia={dia} guardar={(res) => cambiar({ reto: { dia, res } })} compartir={(r) => compartir(`Satis ${new Date().getDate()}/${new Date().getMonth() + 1} · ${r.filter(Boolean).length}/5\n${r.map((x) => (x ? '🟩' : '🟥')).join('')}\n${tr('¿Le ganás a esto?')}`)} />
+      : donde === 'simulacro' ? <Simulacro {...p} acabar={() => { void cortar(); }} fin={(m, n, res) => cambiar((d) => ({ notas: [...d.notas, { m, n, dia }].slice(-60), mem: res.reduce((a, x) => responder(a, x.id, x.bien, dia), d.mem) }))} />
+      : donde === 'avance' ? <Avance {...p} /> : donde === 'ajustes' ? <Ajustes {...p} cambiar={cambiar} idioma={idioma} avisos={(v) => { void avisos(v); }} />
+      : <Inicio key={dia} datos={datos} dia={dia} ir={(x) => { void ir(x); }} manana={manana} premio={hayAnuncioDePremio()} />}
+  </SafeAreaProvider>;
+}

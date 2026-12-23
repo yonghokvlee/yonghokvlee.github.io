@@ -50,7 +50,7 @@ export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas
   const peso = (i: Item) => {
     const k = clave(i), { visto, nivel: n, peso: p } = temas.get(k)!, ya = veces[k] ?? 0;
     // 1) Un tema que nunca se ha visto va primero. 2) Luego los flojos que más pesan. 3) La dificultad sigue a la persona: ni regalado ni imposible.
-    return (visto + ya === 0 ? 3 : 0) + 1.6 * (1 - n) * Math.sqrt(p) - 0.7 * ya - 0.25 * (deMat[i.m] ?? 0) - 0.6 * Math.abs(i.d - (1 + 2 * n));
+    return (visto + ya === 0 ? 3 : 0) + 1.6 * (1 - n) * Math.sqrt(p) - 0.7 * ya - 0.25 * (deMat[i.m] ?? 0) - 0.6 * Math.abs(i.d - (0.6 + 2.2 * n));
   };
   while (elegidas.length < cuantas && nuevas.length) {
     let b = 0, mejor = -Infinity;
