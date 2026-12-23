@@ -3,8 +3,13 @@
 set -eu
 mkdir -p pruebas
 P=com.yonghokvlee.galonjusto
-ver() { for _ in 1 2 3; do adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1 && adb pull /sdcard/v.xml "pruebas/$1.xml" >/dev/null 2>&1 && break; sleep 2; done; adb exec-out screencap -p > "pruebas/$1.png"; }
+ver() { for _ in 1 2 3; do adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1 && adb pull /sdcard/v.xml "pruebas/$1.xml" >/dev/null 2>&1 || { sleep 2; continue; }; grep -q 'android:id/aerr_wait' "pruebas/$1.xml" && ! grep -q 'Galón Justo' "pruebas/$1.xml" || break; esperar_sistema "$1"; done; adb exec-out screencap -p > "pruebas/$1.png"; }
+# Toca «Wait» en el aviso de otra app del sistema
+esperar_sistema() { local b; b=$(grep -o 'resource-id="android:id/aerr_wait"[^>]*bounds="[^"]*"' "pruebas/$1.xml" | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | tr '][,' '   '); set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 3; }
 tocar() { local b; b=$(grep -o "resource-id=\"$1\"[^>]*bounds=\"[^\"]*\"" pruebas/$2.xml | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | tr '][,' '   '); set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 1; }
+# El emulador recién encendido suele mostrar «Pixel Launcher isn't responding» encima de todo. Se ocultan esos avisos del sistema; una caída o un bloqueo de esta app se busca al final en el registro
+adb shell settings put global hide_error_dialogs 1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
 adb install -r android/app/build/outputs/apk/release/app-release.apk
 adb logcat -c
 adb shell am start -W -n "$P/.MainActivity"
@@ -30,5 +35,5 @@ tocar ir-precios respuesta; ver precios; tocar avisos precios; sleep 2; ver perm
 if grep -q permission_allow_button pruebas/permiso.xml; then tocar 'com.android.permissioncontroller:id/permission_allow_button' permiso; sleep 2; fi
 ver avisos; grep -q 'resource-id="ajustes"' pruebas/avisos.xml && exit 1
 adb shell dumpsys jobscheduler | grep -q "$P" && echo "revisión en segundo plano programada"
-adb logcat -d | grep -q "FATAL EXCEPTION" && exit 1
+adb logcat -d | grep -E "FATAL EXCEPTION|ANR in $P" && exit 1
 echo "responde al precio"
