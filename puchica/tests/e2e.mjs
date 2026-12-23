@@ -17,7 +17,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const [W, H] = (process.argv[2] ?? '393x852').split('x').map(Number);
 const dir = `.cache/pantallas/${W}x${H}`;
 mkdirSync(dir, { recursive: true });
-const fallos = { C1: [], C2: [], C3: [], C4: [], C5: [], D1: [], D2: [], D3: [], D4: [], D5: [], F1: [], F3: [], F4: [], F5: [], G3: [], G4: [], H1: [], H2: [] };
+const fallos = { C1: [], C2: [], C3: [], C4: [], C5: [], D1: [], D2: [], D3: [], D4: [], D5: [], F1: [], F3: [], F4: [], F5: [], G3: [], G4: [], H1: [], I1: [], H2: [] };
 const exige = (k, ok, msg) => { if (!ok) fallos[k].push(msg); };
 
 const srv = await servir('dist');
@@ -115,11 +115,11 @@ const entrar = async (r) => { await toque(`ruta-${r}`); await id(r === 'trivia' 
 await paso('F1', async () => {
   await id('pregunta').waitFor(); await p.waitForTimeout(300); await revisar('00-prueba');
   exige('D5', (await p.locator('[data-testid^=op-]').count()) === 4, 'la app no abre con algo que tocar');
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 1; i++) {
     const q = await id('pregunta').innerText(), ok = PREGUNTAS.find((x) => x.q === q).ok;
     const ops = await p.locator('[data-testid^=op-]').evaluateAll((x) => x.map((y) => y.getAttribute('aria-label')));
     if (i === 0) { await p.clock.fastForward(60000); exige('F4', (await id('explica').count()) === 0, 'la prueba apura con reloj'); }
-    await toque(`op-${ops.findIndex((o) => (o === ok) === (i < 2))}`); await toque('siguiente');
+    await toque(`op-${ops.findIndex((o) => o === ok)}`); await toque('siguiente');
   }
   await id('bienvenida').waitFor(); await revisar('00b-bienvenida');
   await toque('con-gente'); await id('reglas').waitFor(); await revisar('00c-primera-mesa');
@@ -365,11 +365,16 @@ const poner = async (cual, arrastrando) => {
 };
 const jugarCarga = async () => {
   await toque('carga'); let n = 0;
-  while (n++ < 40 && !(await id('total').count())) await poner('carga');
+  while (n++ < 70 && !(await id('total').count())) await poner('carga');
   await id('total').waitFor(); return n;
 };
 await paso('C3', async () => {
-  await limpio(); await toque('ruta-parrilla'); await id('tablero').waitFor(); await revisar('26a-tablero');
+  // El primer viaje de la vida trae un hueco cuadrado: un bulto y ya se vaciaron dos filas.
+  await limpio(); await toque('ruta-parrilla'); await id('tablero').waitFor(); await revisar('26-primer-viaje');
+  const v0 = JSON.parse((await guardado()).viaje), h0 = [...Array(LADO * LADO).keys()].find((k) => cabe(v0.g, v0.mano[1], k % LADO, Math.floor(k / LADO)) && v0.g.filter((c, q) => c && Math.floor(q / LADO) === Math.floor(k / LADO)).length === LADO - 2), t0 = await id('tablero').boundingBox();
+  await toque('bulto-1'); await p.mouse.click(t0.x + ((h0 % LADO) + 1) * t0.width / LADO, t0.y + (Math.floor(h0 / LADO) + 1) * t0.width / LADO); await id('gana').waitFor(); await revisar('26-primera-fila');
+  exige('I1', JSON.parse((await guardado()).viaje).filas === 2, 'el primer bulto no vació dos filas'); await p.clock.runFor(1000);
+  await dejar({ viaje: '', filas: 2 }); await inicio(); await toque('ruta-parrilla'); await id('tablero').waitFor(); await revisar('26a-tablero');
   for (const x of ['tablero', 'bulto-0', 'bulto-2', 'consejo']) exige('F3', await aLaVista(x), `parrilla: ${x} no se ve`);
   const a = await poner('viaje', true); let d = JSON.parse((await guardado()).viaje);
   exige('C3', d.pts > 0 && d.g[a.k + BULTOS[a.antes.mano[0]].c[0][0]] > 0, 'arrastrar no puso el bulto donde iba');
@@ -405,7 +410,7 @@ await paso('G4', async () => {
   await limpio(); for (const x of ['reto', 'carga', 'ruta-trivia', 'ruta-parrilla', 'ruta-impostor', 'ruta-frente']) exige('G4', await aLaVista(x), `${x} no se ve al abrir`);
   // Simple: siete cosas que tocar en total, y una sola grande.
   const b = await p.getByRole('button').evaluateAll((l) => l.map((x) => x.dataset.testid)); exige('G4', b.length <= 7, `demasiadas cosas en el inicio: ${b}`);
-  await toque('carga'); await id('tablero').waitFor(); await inicio(); await toque('carga'); for (let n = 0; n < 40 && !(await id('total').count()); n++) await poner('carga');
+  await toque('carga'); await id('tablero').waitFor(); await inicio(); await toque('carga'); for (let n = 0; n < 70 && !(await id('total').count()); n++) await poner('carga');
   await id('total').waitFor(); await salirDe('atras'); await id('carga').waitFor(); await revisar('27-hoy'); exige('G4', /puntos/.test(await id('carga').innerText()) && /Te falta una/.test(await id('hoy-dice').innerText()), 'inicio no dice que la carga ya está');
   // Con la carga hecha, el resultado lleva al reto; al terminar los dos hay premio, una sola vez, y sirve en el viaje que sigue.
   await toque('carga'); await salirDe('a-reto'); for (let i = 0; i < 5; i++) { await toque('op-0'); await toque('siguiente'); }
@@ -472,7 +477,7 @@ for (const [cod, TEXTOS, GLOSAS] of [['en', EN, GLOSAS_EN], ['ko', KO, GLOSAS_KO
   await id('reto-total').waitFor(); await p.clock.runFor(4500); await ver('reto');
   await toque('atras'); await id('avisar').waitFor(); await p.clock.runFor(500); await ver('fiesta'); await toque('avisar'); await p.waitForTimeout(100); await ver('fiesta-aviso'); await toque('seguir-fiesta'); await id('hoy').waitFor(); exige('C4', (await p.locator('body').innerText()).includes(cumplido), 'no guardó el idioma');
   await p.evaluate((c) => localStorage.setItem('puchica:v1', JSON.stringify({ idioma: c })), cod); await p.reload(); await id('pregunta').waitFor(); await ver('prueba');
-  for (let i = 0; i < 3; i++) { await toque('op-0'); await toque('siguiente'); } await ver('bienvenida'); await toque('a-solas'); await id('viaje').waitFor(); await toque('atras');
+  await toque('op-0'); await toque('siguiente'); await ver('bienvenida'); await toque('a-solas'); await id('tablero').waitFor(); await ver('primer-viaje'); await toque('atras');
   await toque('ruta-parrilla'); await ver('parrilla-tablero'); await toque('bulto-0'); await ver('parrilla-tocado'); await inicio(); await jugarCarga(); await ver('parrilla-fin'); await inicio(); await toque('reto'); await id('pregunta').waitFor();
   for (let i = 0; i < 5; i++) { await toque('op-1'); await toque('siguiente'); }
   await inicio(); exige('C4', (await p.locator('body').innerText()).includes(TEXTOS['¡Día redondo! Mañana hay más.']), 'el idioma se perdió al reabrir');

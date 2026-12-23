@@ -18,7 +18,7 @@ import { KO } from '../src/data/ko.ts';
 import { glosa, ponerIdioma, pregunta, tr } from '../src/idioma.ts';
 import { REGLAS } from '../src/reglas.ts';
 import { FACILES } from '../src/data/faciles.ts';
-import { acabado, acomodar, BULTOS, cabe, cambiar, estrellasCarga, hayLugar, jugar, LADO, leerViaje, nuevoViaje, parada, PARADAS, tanda, tandaDelDia, TANDAS_DIA, vale } from '../src/logic/parrilla.ts';
+import { acabado, acomodar, BULTOS, cabe, cambiar, estrellasCarga, hayLugar, jugar, LADO, leerViaje, nuevoViaje, parada, PARADAS, tanda, cargaDelDia, primerViaje, TANDAS_DIA, vale } from '../src/logic/parrilla.ts';
 import { armarViaje, choca, CON_GLOSA, estrellas, PASOS } from '../src/logic/viaje.ts';
 import { DEPTOS, POR_DEPTO, VIAJES } from '../src/data/deptos.ts';
 import { preguntasDe } from '../src/logic/lugares.ts';
@@ -149,11 +149,11 @@ test('B5 racha: sigue, perdona un día y se corta', () => {
 });
 
 test('B3 calcomanías: ninguna al empezar y todas alcanzables', () => {
-  const cero = { partidas: 0, escapes: 0, atrapados: 0, viajes: 0, locas: 0, mejorFrente: 0, cabales: 0, mejor: 0, retos: 0, rachaMax: 0, filas: 0, recordViaje: 0, cargas: 0, puntos: [0, 0, 0] } as never;
+  const cero = { partidas: 0, escapes: 0, atrapados: 0, viajes: 0, locas: 0, mejorFrente: 0, cabales: 0, mejor: 0, retos: 0, rachaMax: 0, filas: 0, recordViaje: 0, cargas: 0, redondos: 0, vuelta: 0, puntos: [0, 0, 0] } as never;
   assert.equal(ganadas(cero).length, 0);
-  const tope = { partidas: 1, escapes: 1, atrapados: 3, viajes: 1, locas: 3, mejorFrente: 8, cabales: 50, mejor: 10, retos: 1, rachaMax: 10, filas: 100, recordViaje: 700, cargas: 7, puntos: [0] } as never;
+  const tope = { partidas: 1, escapes: 1, atrapados: 3, viajes: 1, locas: 3, mejorFrente: 8, cabales: 50, mejor: 10, retos: 14, rachaMax: 30, filas: 400, recordViaje: 1500, cargas: 20, redondos: 15, vuelta: 66, puntos: [0] } as never;
   assert.equal(ganadas(tope).length, CALCOMANIAS.length);
-  assert.equal(new Set(CALCOMANIAS.map((c) => c.id)).size, 15);
+  assert.equal(new Set(CALCOMANIAS.map((c) => c.id)).size, 24);
   assert.equal(proxima(tope), undefined);
   assert.equal(proxima({ ...(cero as object), partidas: 1, atrapados: 2 } as never)?.id, 'lupa');
 });
@@ -189,17 +189,17 @@ test('B2 La Parrilla: reparto justo, misma carga para todos y guardado sano', ()
   // El cambio saca de un apuro de verdad, y solo una vez.
   const apuro = { ...nuevoViaje([12, 12, 12]), g: Array.from({ length: LADO * LADO }, (_, k) => (k < LADO - 1 ? 1 : k >= LADO && (Math.floor(k / LADO) + k) % 2 ? 2 : 0)) };
   assert.ok(acabado(apuro)); const otro = cambiar(apuro, semilla(2)); assert.ok(!acabado(otro)); assert.equal(otro.cambios, 0); assert.equal(cambiar(otro), otro);
-  assert.deepEqual(tandaDelDia(semilla(9)), tandaDelDia(semilla(9))); assert.notDeepEqual(tandaDelDia(semilla(9)), tandaDelDia(semilla(10)));
-  assert.equal(tandaDelDia(semilla(1)).length, TANDAS_DIA);
+  assert.deepEqual(cargaDelDia(semilla(9)), cargaDelDia(semilla(9))); assert.notDeepEqual(cargaDelDia(semilla(9)), cargaDelDia(semilla(10)));
+  assert.equal(cargaDelDia(semilla(1)).manos.length, TANDAS_DIA);
   for (const malo of ['', 'null', '{}', '[]', '{"g":[1],"mano":[0,0,0],"pts":0,"filas":0,"combo":0,"tandas":1,"cambios":1}', JSON.stringify({ ...nuevoViaje([0, 0, 99]) }), JSON.stringify({ ...nuevoViaje([0, 0, 0]), pts: -5 })]) assert.equal(leerViaje(malo), null, malo);
-  assert.deepEqual([0, 179, 180, 299, 300, 999].map(estrellasCarga), [1, 1, 2, 2, 3, 3]);
+  assert.deepEqual([0, 299, 300, 539, 540, 999].map(estrellasCarga), [1, 1, 2, 2, 3, 3]);
   assert.equal(parada(0), 0); assert.equal(parada(59), 0); assert.equal(parada(60), 1); assert.equal(parada(1e9), PARADAS.length - 1);
   PARADAS.forEach((p, i) => i && assert.ok(p.pts > PARADAS[i - 1].pts));
 });
 
 test('G1 siempre hay algo nuevo para uno', () => {
   const rng = semilla(21), manos = new Set(Array.from({ length: 500 }, () => tanda([], rng, 20).join())); assert.ok(manos.size > 450, String(manos.size));
-  const dias = new Set(Array.from({ length: 365 }, (_, d) => JSON.stringify(tandaDelDia(semilla(d * 97 + 13))))); assert.equal(dias.size, 365);
+  const dias = new Set(Array.from({ length: 365 }, (_, d) => JSON.stringify(cargaDelDia(semilla(d * 97 + 13))))); assert.equal(dias.size, 365);
 });
 
 test('G2 un viaje dura lo justo', () => {
@@ -321,4 +321,11 @@ test('B5 avisos: uno por día, siete días, todos distintos y a buena hora', () 
     if (racha >= 2 && sin === 0) assert.equal(a[1].t, ULTIMO[0]);
   }
   assert.ok([...SOLO, ...GRUPO].every(([t, d]) => t.length <= 45 && d.length <= 60));
+});
+
+test('I1 el primer viaje y toda carga del día empiezan con algo que se vacía con un solo bulto', () => {
+  for (let n = 0; n < 400; n++) for (const v of [primerViaje(semilla(n)), cargaDelDia(semilla(n * 97 + 13)).v]) {
+    assert.ok(v.mano.some((p, i) => Array.from({ length: LADO * LADO }, (_, k) => jugar(v, i, k % LADO, Math.floor(k / LADO), () => null)).some((j) => j?.filas)), `semilla ${n}`);
+    for (let l = 0; l < LADO; l++) assert.ok(v.g.slice(l * LADO, (l + 1) * LADO).some((c) => !c), 'empieza con una fila llena');
+  }
 });

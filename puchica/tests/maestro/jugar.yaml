@@ -4,11 +4,8 @@ appId: com.yonghokvlee.puchica
     clearState: true
 - extendedWaitUntil: { visible: { id: "op-0" }, timeout: 60000 }
 - takeScreenshot: 0-prueba
-- repeat:
-    times: 3
-    commands:
-      - tapOn: { id: "op-0" }
-      - tapOn: { id: "siguiente" }
+- tapOn: { id: "op-0" }
+- tapOn: { id: "siguiente" }
 - assertVisible: { id: "bienvenida" }
 - takeScreenshot: 0-bienvenida
 - tapOn: { id: "atras" }

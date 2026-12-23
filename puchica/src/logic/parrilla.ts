@@ -1,7 +1,7 @@
 // La Parrilla: acomodar bultos en el techo de la camioneta. Fila o columna llena, se vacía.
-import type { Rng } from './mazo.ts';
+import { barajar, type Rng } from './mazo.ts';
 
-export const LADO = 8, MANO = 3, TANDAS_DIA = 12;
+export const LADO = 8, MANO = 3, TANDAS_DIA = 20;
 /** Cada bulto: sus cuadros [x, y], qué tan seguido sale y su color (1 a 6). */
 export type Bulto = { c: readonly (readonly [number, number])[]; peso: number; color: number };
 const b = (dibujo: string, peso: number, color: number): Bulto => ({ c: dibujo.split('/').flatMap((f, y) => [...f].flatMap((k, x) => (k === '#' ? [[x, y] as const] : []))), peso, color });
@@ -56,11 +56,27 @@ export function tanda(g: readonly number[], rng: Rng = Math.random, tandas = 0):
   // Si nada cabe con holgura, salen los más chicos.
   return plan ?? [0, 1, 2];
 }
-/** Los del día no miran la parrilla: a todos les tocan los mismos, en el mismo orden. */
-export const tandaDelDia = (rng: Rng) => Array.from({ length: TANDAS_DIA }, () => Array.from({ length: MANO }, () => uno(rng)));
+/** Una parrilla ya casi llena: con el bulto `p` en el hueco se vacía algo de una vez. Es la forma de enseñar el juego sin explicarlo. */
+export function conHueco(rng: Rng, forma = Math.floor(rng() * 3)) {
+  const g = Array<number>(LADO * LADO).fill(0), i = Math.floor(rng() * (LADO - 1)), h = Math.floor(rng() * (LADO - 2)), color = () => 1 + Math.floor(rng() * 6);
+  // Dos filas con un hueco cuadrado, o una fila o columna con un hueco de tres.
+  const lineas = forma === 0 ? [i, i + 1] : [i], hueco = forma === 0 ? 2 : 3, p = [9, 3, 4][forma];
+  for (const l of lineas) { let c = color(); for (let k = 0; k < LADO; k++) { if (k % 2 === 0) c = color(); if (k < h || k >= h + hueco) g[forma === 2 ? k * LADO + l : l * LADO + k] = c; } }
+  return { g, p };
+}
+/** El primer viaje de la vida: el primer bulto ya tiene su lugar y vacía dos filas. */
+export function primerViaje(rng: Rng = Math.random): Viaje {
+  const { g, p } = conHueco(rng, 0); return { ...nuevoViaje([1, p, 3]), g };
+}
+/** La carga del día: a todos les toca la misma parrilla y los mismos bultos en el mismo orden. Los grandes salen hasta después. */
+export function cargaDelDia(rng: Rng) {
+  const { g, p } = conHueco(rng), chico = (): number => { const q = uno(rng); return BULTOS[q].c.length > 4 ? chico() : q; };
+  const manos = Array.from({ length: TANDAS_DIA }, (_, n) => (n === 0 ? barajar([p, chico(), chico()], rng) : Array.from({ length: MANO }, () => (n < 8 ? chico() : uno(rng)))));
+  return { v: { ...nuevoViaje(manos[0]), g } as Viaje, manos };
+}
 
-/** Estrellas de la carga del día: dos es lo de alguien torpe, tres lo de alguien con maña (medido con jugadores de prueba en 60 cargas). */
-export const ESTRELLAS_CARGA = [0, 180, 300];
+/** Estrellas de la carga del día: dos es lo de alguien torpe, tres lo de alguien con maña en la mitad de los días (medido con jugadores de prueba en 60 cargas). */
+export const ESTRELLAS_CARGA = [0, 300, 540];
 export const estrellasCarga = (pts: number) => ESTRELLAS_CARGA.filter((x) => pts >= x).length;
 
 export const nuevoViaje = (mano: number[], regalos = 0): Viaje => ({ g: Array(LADO * LADO).fill(0), mano, pts: 0, filas: 0, combo: 0, tandas: 1, cambios: 1 + regalos });

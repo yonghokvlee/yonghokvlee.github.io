@@ -18,6 +18,15 @@ const DIBUJO: Record<string, React.ReactNode> = {
   canasto: <><Path d="M12 22 Q12 6 24 6 Q36 6 36 22" stroke="#8A6426" strokeWidth={4} fill="none" /><Path d="M6 22 H42 L37 41 H11 Z" fill="#C99B4F" stroke={K} strokeWidth={2} strokeLinejoin="round" /><Path d="M9 29 H39 M11 35 H37" stroke="#8A6426" strokeWidth={2.5} /></>,
   mapa: <><Path d="M6 12 L18 7 L30 12 L42 7 V36 L30 41 L18 36 L6 41 Z" fill={V} stroke={K} strokeWidth={2} strokeLinejoin="round" /><Path d="M11 34 Q18 20 25 26 Q31 30 37 14" stroke={S} strokeWidth={3.5} fill="none" strokeDasharray="5 3" /><Circle cx={37} cy={14} r={4} fill={R} /></>,
   mecate: <><Rect x={8} y={14} width={32} height={24} rx={5} fill={P} stroke={K} strokeWidth={2} /><Path d="M24 14 V38 M8 26 H40" stroke={S} strokeWidth={4} /><Path d="M24 14 Q12 2 14 12 Q16 15 24 14 Q32 15 34 12 Q36 2 24 14 Z" fill={S} stroke={K} strokeWidth={1.5} /></>,
+  redondo: <><Circle cx={24} cy={24} r={17} fill={V} /><Path d="M14 25 L21 32 L35 16" stroke={S} strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" /></>,
+  postal: <><Rect x={6} y={11} width={36} height={26} rx={3} fill="#FFFFFF" stroke={K} strokeWidth={2} /><Path d="M9 34 L18 21 L25 30 L29 25 L36 34 Z" fill={V} /><Rect x={31} y={14} width={8} height={9} fill={R} /></>,
+  reloj: <><Circle cx={24} cy={26} r={15} fill="#FFFFFF" stroke={R} strokeWidth={5} /><Path d="M24 17 V26 L30 30" stroke={K} strokeWidth={3} fill="none" strokeLinecap="round" /><Path d="M12 9 L7 14 M36 9 L41 14" stroke={R} strokeWidth={5} strokeLinecap="round" /></>,
+  maleta: <><Path d="M17 15 V9 H31 V15" stroke={K} strokeWidth={3} fill="none" /><Rect x={7} y={15} width={34} height={24} rx={4} fill="#8A6426" stroke={K} strokeWidth={2} /><Path d="M15 15 V39 M33 15 V39" stroke={S} strokeWidth={4} /></>,
+  niebla: <><Path d="M6 28 L18 10 L27 22 L32 16 L42 28 Z" fill={V} /><Path d="M6 31 H36 M12 37 H42" stroke={A} strokeWidth={4} strokeLinecap="round" /></>,
+  cadena: <><Rect x={9} y={25} width={14} height={14} rx={2} fill={R} /><Rect x={25} y={25} width={14} height={14} rx={2} fill={A} /><Rect x={17} y={9} width={14} height={14} rx={2} fill={N} /><Path d="M16 25 V39 M32 25 V39 M24 9 V23" stroke={S} strokeWidth={3} /></>,
+  luna: <><Path d="M31 6 A19 19 0 1 0 42 33 A16 16 0 0 1 31 6 Z" fill={A} /><Circle cx={38} cy={14} r={3} fill={N} /></>,
+  medalla: <><Path d="M14 4 L22 22 M34 4 L26 22" stroke={A} strokeWidth={7} /><Circle cx={24} cy={30} r={13} fill={S} stroke={K} strokeWidth={2} /><Path d="M24 23 V37 M20 27 L24 23" stroke={K} strokeWidth={3} fill="none" strokeLinecap="round" /></>,
+  pais: <><Path d="M22 5 H36 V20 L43 24 L30 42 L14 40 L6 31 L12 22 H20 L15 14 H22 Z" fill={V} stroke={K} strokeWidth={2} strokeLinejoin="round" /><Path d="M24 21 L26 26 L31 26 L27 29 L29 34 L24 31 L19 34 L21 29 L17 26 L22 26 Z" fill={S} /></>,
 };
 
 /** Calcomanía redonda. Sin ganar se ve solo la silueta del lugar que le toca. */

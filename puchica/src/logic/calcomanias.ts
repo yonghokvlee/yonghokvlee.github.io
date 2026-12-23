@@ -18,6 +18,15 @@ export const CALCOMANIAS: Calcomania[] = [
   { id: 'canasto', nombre: 'Todo cabe', como: 'Vaciá 100 filas en La Parrilla', meta: 100, va: (d) => d.filas },
   { id: 'mapa', nombre: 'Interamericana', como: 'Llegá a Chimaltenango en un viaje', meta: 700, va: (d) => d.recordViaje },
   { id: 'mecate', nombre: 'Bien amarrado', como: 'Hacé 7 cargas del día', meta: 7, va: (d) => d.cargas },
+  { id: 'redondo', nombre: 'Redondito', como: 'Completá 3 días redondos', meta: 3, va: (d) => d.redondos },
+  { id: 'postal', nombre: 'Postalero', como: 'Ganá 4 postales', meta: 4, va: (d) => Math.floor(d.vuelta / 3) },
+  { id: 'reloj', nombre: 'Puntualito', como: 'Completá 14 retos del día', meta: 14, va: (d) => d.retos },
+  { id: 'maleta', nombre: 'Techo lleno', como: 'Vaciá 400 filas en La Parrilla', meta: 400, va: (d) => d.filas },
+  { id: 'niebla', nombre: 'Los Encuentros', como: 'Hacé 1500 puntos en un viaje', meta: 1500, va: (d) => d.recordViaje },
+  { id: 'cadena', nombre: 'Cargador', como: 'Hacé 20 cargas del día', meta: 20, va: (d) => d.cargas },
+  { id: 'luna', nombre: 'Un mes entero', como: 'Racha de 30 días jugando', meta: 30, va: (d) => d.rachaMax },
+  { id: 'medalla', nombre: 'Día tras día', como: 'Completá 15 días redondos', meta: 15, va: (d) => d.redondos },
+  { id: 'pais', nombre: 'Guate entera', como: 'Ganá las 22 postales', meta: 22, va: (d) => Math.floor(d.vuelta / 3) },
 ];
 export const ganada = (c: Calcomania, d: Datos) => c.va(d) >= c.meta;
 export const ganadas = (d: Datos) => CALCOMANIAS.filter((c) => ganada(c, d));

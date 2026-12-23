@@ -25,7 +25,7 @@ const e2e = await Promise.all(TAM.map(async (t) => {
   const r = await correr('node', ['tests/e2e.mjs', t]);
   return r.ok ? JSON.parse(readFileSync(`.cache/e2e-${t}.json`, 'utf8')) : { roto: r.s.slice(-300) };
 }));
-const g5 = await correr('node', ['--no-warnings', 'scripts/retencion.mjs', '4000']);
+const [g5, mom] = await Promise.all([correr('node', ['--no-warnings', 'scripts/retencion.mjs', '4000']), correr('node', ['--no-warnings', 'scripts/momentos.mjs', '20'])]);
 const cap = await correr('node', ['scripts/capturas.mjs']);
 
 // A
@@ -43,13 +43,20 @@ const prohibidas = /\b(gallo beer|cerveza|cusha|aguardiente|ron|tequila|bolo|gom
 const malas = [...pal.map((p) => `${p.t} ${p.g ?? ''}`), ...PREGUNTAS.flatMap((p) => [p.q, p.ok, ...p.no, p.x])].filter((x) => prohibidas.test(norm(x)));
 nota('A6', 2, malas.length === 0, malas);
 // B
-for (const [id, pts] of [['B1', 3], ['B2', 3], ['B3', 4], ['B4', 3], ['B5', 3], ['F2', 2], ['G1', 2], ['G2', 2], ['H3', 2]]) nota(id, pts, new RegExp(`^ok \\d+ - ${id} `, 'm').test(logica.s) && !new RegExp(`^not ok \\d+ - ${id} `, 'm').test(logica.s));
+for (const [id, pts] of [['B1', 2], ['B2', 2], ['B3', 3], ['B4', 2], ['B5', 3], ['F2', 2], ['G1', 2], ['G2', 2], ['H3', 2]]) nota(id, pts, new RegExp(`^ok \\d+ - ${id} `, 'm').test(logica.s) && !new RegExp(`^not ok \\d+ - ${id} `, 'm').test(logica.s));
 // C y D
-for (const [id, pts] of [['C1', 5], ['C2', 4], ['C3', 5], ['C4', 2], ['C5', 2], ['D1', 2], ['D2', 2], ['D3', 2], ['D4', 2], ['D5', 2], ['F1', 2], ['F3', 2], ['F4', 2], ['F5', 1], ['G3', 2], ['G4', 2], ['H1', 4], ['H2', 2]]) {
+for (const [id, pts] of [['C1', 4], ['C2', 4], ['C3', 4], ['C4', 2], ['C5', 2], ['D1', 2], ['D2', 2], ['D3', 2], ['D4', 2], ['D5', 2], ['F1', 2], ['F3', 2], ['F4', 2], ['F5', 1], ['G3', 2], ['G4', 2], ['H1', 3], ['H2', 2]]) {
   const f = e2e.flatMap((r, i) => (r.roto ? [`${TAM[i]}: ${r.roto}`] : r[id].map((x) => `${TAM[i]}: ${x}`)));
   nota(id, pts, f.length === 0, [...new Set(f)].join(' | '));
 }
 const pasa = g5.s.match(/D7 sobre la mediana: (\d+) de (\d+)/); nota('G5', 2, pasa && pasa[1] / pasa[2] >= 0.9, pasa?.[0] ?? g5.s.slice(-200));
+// I: encanto, tiempo y momento "¡ajá!", con 36 personas inventadas
+let m = null; try { m = JSON.parse(mom.s.match(/^\{.*\}$/m)[0]); } catch { /* no corrió */ }
+const aja = e2e.every((r) => !r.roto && !r.I1.length) && /^ok \d+ - I1 /m.test(logica.s), n1 = (x) => x.toFixed(1);
+nota('I1', 3, m && aja && m.ajaMediana <= 30 && m.ajaPeor <= 60, m ? `primera fila: ${n1(m.ajaMediana)} s, la más lenta ${n1(m.ajaPeor)} s` : mom.s.slice(-200));
+nota('I2', 3, m && m.primera >= 5 && m.dia >= 5 && !m.corta, m && `primera sesión ${n1(m.primera)} min, un día ${n1(m.dia)} min, con menos de 3 min: ${m.corta}`);
+nota('I3', 2, m && m.hueco <= 10 && m.huecoPeor <= 15, m && `entre premios ${n1(m.hueco)} s, el peor ${n1(m.huecoPeor)} s`);
+nota('I4', 2, m && m.nuevos >= 0.6, m && `días con algo nuevo: ${(100 * m.nuevos).toFixed(0)} %`);
 // E
 let cfg = {}; try { cfg = JSON.parse(config.s.slice(config.s.indexOf('{'), config.s.lastIndexOf('}') + 1)); } catch { /* inválida */ }
 const permisos = (cfg._internal?.modResults?.android?.manifest?.manifest?.['uses-permission'] ?? []).filter((x) => x.$['tools:node'] !== 'remove').map((x) => x.$['android:name'].split('.').pop());
@@ -57,15 +64,15 @@ const sobran = permisos.filter((x) => !['VIBRATE', 'MODIFY_AUDIO_SETTINGS', 'POS
 nota('E1', 2, tipos.ok && cfg.android?.package && cfg.android?.versionCode && cfg.version && permisos.length > 0 && !sobran.length, tipos.ok ? `permisos: ${permisos}` : tipos.s);
 const hbc = ios.ok ? leer('dist-android').filter((f) => f.endsWith('.hbc')) : [];
 const mb = hbc.reduce((a, f) => a + statSync(f).size, 0) / 1048576;
-nota('E2', 2, hbc.length === 1 && mb <= 5, ios.ok ? `${mb.toFixed(1)} MB` : ios.s.slice(-300));
+nota('E2', 1, hbc.length === 1 && mb <= 5, ios.ok ? `${mb.toFixed(1)} MB` : ios.s.slice(-300));
 const s = JSON.parse(readFileSync('store/ficha.json', 'utf8')), largo = (x) => [...x].length;
 nota('E3', 2, largo(s.nombre) <= 30 && largo(s.subtitulo) <= 30 && Buffer.byteLength(s.palabrasClave) <= 100 && largo(s.promocional) <= 170 && largo(s.descripcion) <= 4000 && largo(s.descripcionCorta) <= 80
   && s.descripcion.includes(`${pal.length} palabras`) && s.descripcion.includes(`${PREGUNTAS.length} preguntas`), `nombre ${largo(s.nombre)}, subtítulo ${largo(s.subtitulo)}, claves ${Buffer.byteLength(s.palabrasClave)}`);
 const ic = await sharp('assets/icon.png').metadata();
 const ip = await sharp('store/play/icono-512.png').metadata(), gp = existsSync('store/play/grafico-1024x500.png') ? await sharp('store/play/grafico-1024x500.png').metadata() : {};
-nota('E4', 2, ic.width === 1024 && !ic.hasAlpha && ip.width === 512 && ip.height === 512 && gp.width === 1024 && gp.height === 500 && !gp.hasAlpha);
+nota('E4', 1, ic.width === 1024 && !ic.hasAlpha && ip.width === 512 && ip.height === 512 && gp.width === 1024 && gp.height === 500 && !gp.hasAlpha);
 const cs = cap.ok ? await Promise.all(readdirSync('store/play').filter((f) => f.startsWith('captura')).map((f) => sharp(`store/play/${f}`).metadata())) : [];
-nota('E5', 2, cs.length >= 5 && cs.every((m) => m.width === 1080 && m.height === 1920 && !m.hasAlpha), cap.ok ? `${cs.length} capturas` : cap.s.slice(-300));
+nota('E5', 1, cs.length >= 5 && cs.every((m) => m.width === 1080 && m.height === 1920 && !m.hasAlpha), cap.ok ? `${cs.length} capturas` : cap.s.slice(-300));
 const deps = Object.keys(JSON.parse(readFileSync('package.json', 'utf8')).dependencies), rastreo = deps.filter((d) => /analytic|firebase|ads|admob|segment|amplitude|mixpanel|facebook|fbsdk|appsflyer|adjust|sentry/i.test(d));
 nota('E6', 2, existsSync('store/privacidad.html') && existsSync('store/soporte.html') && !rastreo.length && !/no tiene anuncios|sin anuncios|no trae anuncios|has no ads|광고도 계정도 없/i.test(fuente), rastreo);
 // H4: la primera versión sale sin la librería ni los permisos de anuncios, y encenderlos es un solo paso.

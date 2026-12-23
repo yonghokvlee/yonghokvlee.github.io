@@ -39,7 +39,7 @@ export function Inicio({ ir, datos }: { ir: (r: Destino) => void; datos: Datos }
   };
   const tareas = [
     { id: 'reto' as const, listo: reto, t: tr('Reto de hoy'), d: reto ? tr('{a} de {b}', { a: [...datos.retoRes].filter((c) => c === '1').length, b: POR_DIA }) : tr('5 preguntas') },
-    { id: 'carga' as const, listo: !!carga, t: tr('Carga de hoy'), d: carga ? tr('{n} puntos', { n: carga.pts }) : tr('36 bultos') },
+    { id: 'carga' as const, listo: !!carga, t: tr('Carga de hoy'), d: carga ? tr('{n} puntos', { n: carga.pts }) : tr('3 minutos') },
   ];
   const toca = tareas.find((y) => !y.listo)?.id;
 
