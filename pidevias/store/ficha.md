@@ -11,7 +11,7 @@ Pidevías te prepara para el examen teórico de la licencia de conducir de Guate
 • Vueltas de 8 preguntas, 3 minutos
 • Hoy sacarías: una estimación de tu nota, para saber cuánto te falta
 • Examen de prueba de 25 preguntas
-• Hora pico: cruces que nunca se repiten, cada vez con menos tiempo
+• Hora pico: cruces nuevos cada vez y con menos tiempo
 • 44 señales con su explicación
 • Cada respuesta dice de qué artículo sale
 • Preguntas en español, con traducción al inglés y al coreano
