@@ -222,10 +222,10 @@ function cuandoHTML(h) {
 }
 
 let antesFoco = null;
-function abre(k, d = {}) { if (!hoja) antesFoco = document.activeElement; hoja = { k, ...d }; pintaHoja(true); }
+function abre(k, d = {}) { if (aviso?.[2]) { $('#aviso').className = ''; aviso = null; } if (!hoja) antesFoco = document.activeElement; hoja = { k, ...d }; pintaHoja(true); }
 function cierra() { if (!hoja) return; hoja = null; const v = $('#hoja .papel'); if (v) { v.parentElement.classList.add('baja'); v.style.transform = ''; setTimeout(() => { if (!hoja) { $('#hoja').innerHTML = ''; $('#hoja').className = ''; } }, 230); } document.body.classList.remove('con-hoja'); $('#app').inert = false; antesFoco?.isConnected && antesFoco.focus?.(); }
 // Cerrar a medias una cita nueva no bota lo escrito: se puede seguir
-function deja() { const h = hoja; cierra(); if (h?.k === 'nueva' && !h.c.id && (h.n || h.c.cli)) avisa(x.sinGuardar, [x.seguir, () => { antesFoco = document.activeElement; hoja = h; pintaHoja(true); }], 8000); }
+function deja() { const h = hoja; cierra(); if (h?.k === 'nueva' && !h.c.id && (h.n || h.c.cli)) avisa(x.sinGuardar, [x.seguir, () => { antesFoco = document.activeElement; hoja = h; pintaHoja(true); }, true], 8000); }
 function pintaHoja(nueva) {
   if (!hoja) return; const r = H[hoja.k](hoja), v = $('#hoja .cuerpo'), y = v?.scrollTop || 0, dx = $('#hoja .dias')?.scrollLeft;
   $('#hoja').className = ''; $('#hoja').innerHTML = `<div class="velo ${nueva ? 'sube' : ''}" data-a="${r.sinX ? '' : 'cerrar'}"></div><div class="papel ${nueva ? 'sube' : ''} h-${hoja.k}" role="dialog" aria-modal="true" aria-labelledby="ht">
