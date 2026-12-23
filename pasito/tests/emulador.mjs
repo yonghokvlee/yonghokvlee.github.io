@@ -9,18 +9,18 @@ if (process.argv[2] === "anuncio") {
   // Dos días de uso previos y el teléfono con internet: al terminar debe salir el anuncio de prueba.
   await ev("(()=>{const S=JSON.parse(localStorage['pasito.v1']),d=S.log[0].d;S.log=[{...S.log[0],d:d-2},{...S.log[0],d:d-1}];S.plans={};localStorage['pasito.v1']=JSON.stringify(S);location.reload()})()"); await wait(3000);
   await ev("(()=>{window.__ad=[];const A=capacitorExports.registerPlugin('AdMob');for(const n of ['Loaded','FailedToLoad','Showed','FailedToShow','Dismissed'])A.addListener('interstitialAd'+n,x=>__ad.push(n+' '+JSON.stringify(x||'')))})()");
-  await ev("document.querySelector('.hero .go').click()"); await wait(400); await tap("play"); await tap("rate"); await tap("res:2");
+  await ev("document.querySelector('.hero .go').click()"); await wait(400); await tap("rate");
   ok(await ev("__ad.length") === 0, "nada de anuncios durante la actividad");
-  await tap("save"); for (let i = 0; i < 40 && !(await ev("__ad.length")); i++) await wait(1000);
+  await tap("res:2"); for (let i = 0; i < 40 && !(await ev("__ad.length")); i++) await wait(1000);
   console.log("  eventos:", await ev("__ad.join(' | ')")); await tap("fin"); await wait(4000);
   console.log("  eventos:", await ev("__ad.join(' | ')")); ok(await ev("__ad.some(x=>x.startsWith('Showed'))"), "anuncio de prueba al terminar"); ok(await ev("JSON.parse(localStorage['pasito.v1']).adDay>0"), "cuenta como el único del día");
   console.log(bad ? "FALLÓ" : "TODO BIEN"); process.exit();
 }
-await tap("wait"); await wait(6500); await tap("trys:look"); await tap("flow"); await tap("age:36"); await tap("cond:delay"); for (const k of ["len:1", "soc:1", "aba:2", "mot:2", "auto:1"]) await tap("lv:" + k); await tap("prio:len"); await tap("fnext"); await tap("fnext"); await tap("when:bath"); await tap("finish");
+await tap("flow"); await tap("age:36"); await tap("prio:len"); await tap("fnext");
 ok(await ev("!!document.querySelector('.hero h1')"), "plan de hoy sin internet");
 await ev("document.querySelector('.hero .go').click()"); await wait(300); ok(await ev("document.querySelectorAll('.steps li').length") === 3, "tres pasos"); await tap("speak"); await wait(800); console.log("  voz:", await ev("Capacitor.isPluginAvailable('TextToSpeech')"));
-await tap("play"); await tap("rate"); await tap("res:2"); await tap("sign:look"); await tap("save"); if (process.argv[2] !== "anuncio") ok(await ev("JSON.parse(localStorage['pasito.v1']).log.length") === 1, "actividad guardada"); await tap("fin");
-await tap("tab:hijo"); await tap("remind"); await wait(1500); const pend = () => ev("capacitorExports.registerPlugin('LocalNotifications').getPending().then(r=>r.notifications.map(n=>n.id))"); const n1 = await pend(); ok(n1.filter(i => i < 100).length >= 6, "recordatorios diarios: " + n1.length);
-await tap("vac"); await ev("(()=>{const e=document.getElementById('bd');const d=new Date();d.setFullYear(d.getFullYear()-1);d.setMonth(d.getMonth()-1);e.value=d.toISOString().slice(0,10);e.dispatchEvent(new Event('change',{bubbles:true}))})()"); await wait(400); await tap("vacrem"); await wait(1500);
+await tap("rate"); await tap("res:2"); await tap("sign:look"); if (process.argv[2] !== "anuncio") ok(await ev("JSON.parse(localStorage['pasito.v1']).log.length") === 1, "actividad guardada"); await tap("fin");
+await tap("q:easy:5"); await tap("q:use:5"); await tap("when:night"); await wait(1500); const pend = () => ev("capacitorExports.registerPlugin('LocalNotifications').getPending().then(r=>r.notifications.map(n=>n.id))"); const n1 = await pend(); ok(n1.filter(i => i < 100).length >= 6, "recordatorios diarios: " + n1.length);
+await tap("tab:mas"); await tap("vac"); await ev("(()=>{const e=document.getElementById('bd');const d=new Date();d.setFullYear(d.getFullYear()-1);d.setMonth(d.getMonth()-1);e.value=d.toISOString().slice(0,10);e.dispatchEvent(new Event('change',{bubbles:true}))})()"); await wait(400); await tap("vacrem"); await wait(1500);
 const n2 = await pend(); ok(n2.filter(i => i >= 100).length >= 6, "avisos de vacunas: " + n2.filter(i => i >= 100).length); ok(n2.filter(i => i < 100).length >= 6, "los diarios siguen");
 console.log(bad ? "FALLÓ" : "TODO BIEN"); process.exit();

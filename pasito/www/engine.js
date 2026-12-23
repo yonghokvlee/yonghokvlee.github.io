@@ -37,6 +37,13 @@ export function safe(a, c) {
   if (t.includes("face") && c.ageM < 18) return false;
   return true;
 }
+// Perfil inicial con solo edad y meta: un paso prudente que el motor corrige con cada resultado.
+export function startChild(ageM, prio, flags) {
+  const s = ageM < 36 ? 1 : 2, start = Object.fromEntries(AREAS.map(k => [k, s]));
+  return { ageM, cond: ["delay"], start, prio, flags, mats: DEFAULT_MATS.slice(), min: 5, when: null, likes: [], name: "" };
+}
+export const DEFAULT_MATS = ["calcetin", "caja", "papel", "crayon", "almohada", "silla", "olla", "palangana", "fruta", "masa", "cepillo", "botella"];
+export const extraMats = a => a.mats.filter(m => !BASIC.includes(m));
 export const hasMats = (a, c) => a.mats.every(m => BASIC.includes(m) || c.mats.includes(m));
 
 export function need(c, w = W) {

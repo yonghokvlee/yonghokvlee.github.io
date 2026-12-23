@@ -7,7 +7,11 @@ export const TH = { b0: .4, habit: 1.5, use: 1.6, ease: .8, quit: .012, crisis: 
 export const APP = { engine: true, anchor: true, micro: true, signs: true, why: true, audio: true, rounds: true, proof: true, check: true, chain: true, share: true, back: true, tryFirst: true };
 export const GENERIC = { engine: false, anchor: false, micro: false, signs: false, why: false, audio: false, rounds: false, proof: false, check: false, chain: false, share: false, back: false, tryFirst: false };
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sig = x => 1 / (1 + Math.exp(-x));
-export const child = p => ({ ageM: p.ageM, cond: p.cond, start: { ...p.said, sen: Math.max(1, Math.round((p.said.len + p.said.aba) / 2)) }, prio: p.prio, flags: p.flags, mats: p.mats, min: p.min, likes: [] });
+// La primera vez la app solo pregunta edad, meta y seguridad. FULL = el inicio largo de antes, para comparar.
+export const FULL = p => ({ ageM: p.ageM, cond: p.cond, start: { ...p.said, sen: Math.max(1, Math.round((p.said.len + p.said.aba) / 2)) }, prio: p.prio, flags: p.flags, mats: p.mats, min: p.min, likes: [] });
+export const child = p => { const f = { ...p.flags }; delete f.noise; delete f.touch; return E.startChild(p.ageM, p.prio, f); };
+// La familia toca "No tengo eso" hasta que sale algo que sí hay en casa.
+export function pick(c, p, log, T, W) { for (let n = 0; ; n++) { const pl = E.planDay(c, log, T, W), miss = E.extraMats(E.BY[pl.main]).filter(m => !p.mats.includes(m)); if (!miss.length || n > 15) return { pl, n }; const x = E.extraMats(E.BY[pl.main]); c.mats = c.mats.filter(m => !x.includes(m)); } }
 export const truthOf = (p, a) => p.truth[a] ?? Math.max(1, Math.round((p.truth.len + p.truth.aba) / 2));
 function outcome(p, a, R) {
   const g = a.step - truthOf(p, a.area); let w = g < 0 ? [.08, .05, .17, .7] : g === 0 ? [.1, .2, .45, .25] : g === 1 ? [.3, .5, .17, .03] : [.6, .35, .05, 0];
@@ -16,9 +20,9 @@ function outcome(p, a, R) {
 }
 // Al repasar después de practicar, la familia acierta el paso 7 de cada 10 veces (supuesto).
 const observe = (p, k, R) => R() < .7 ? p.truth[k] : Math.max(1, Math.min(3, p.truth[k] + (R() < .5 ? -1 : 1)));
-export function simulate(p, seed, { app = APP, W = E.W, th = TH, days = 28, ad = AD.fin } = {}) {
+export function simulate(p, seed, { app = APP, W = E.W, th = TH, days = 28, ad = AD.fin, setup = child } = {}) {
   const Q = rng(seed ^ 0x5bd1); let pen = 0, ads = 0;
-  const R = rng(seed), G = () => Math.sqrt(-2 * Math.log(R() + 1e-9)) * Math.cos(6.283 * R()), c = child(p), log = [], T0 = 20000;
+  const R = rng(seed), G = () => Math.sqrt(-2 * Math.log(R() + 1e-9)) * Math.cos(6.283 * R()), c = setup(p), log = [], T0 = 20000;
   let out = 0, gone = false, H = .1, U = cl(.5 - p.skeptic * .3 + G() * .07), Z = cl(.55 - (1 - p.lit) * .3 + G() * .07);
   const act = Array(days).fill(0), opened = Array(days).fill(0), mins = [], mains = []; let aha = null;
   if (app.tryFirst && R() < .7) { const resp = R() < .8; U = cl(U + (resp ? .17 : .02)); Z = cl(Z + .12); }
@@ -35,7 +39,7 @@ export function simulate(p, seed, { app = APP, W = E.W, th = TH, days = 28, ad =
     const on = Q() < ONLINE, show = n => { ads += n; pen += n * ad.cost; };
     if (on && ad?.at === "antes") show(1);
     let a;
-    if (app.engine) { a = E.BY[E.planDay(c, log, T0 + d, W).main]; }
+    if (app.engine) { const q = pick(c, p, log, T0 + d, W); a = E.BY[q.pl.main]; Z = cl(Z - .01 * q.n); }
     else { const s = p.ageM < 30 ? 1 : p.ageM < 54 ? 2 : 3, l = E.ACTS.filter(q => q.step === s); a = l[Math.floor(R() * l.length)]; }
     mains.push({ d, id: a.id });
     const time = p.min * Math.exp(G() * .35 - p.chaos * .25), lacks = a.mats.some(m => (!E.BASIC.includes(m) && !p.mats.includes(m)) || R() < th.matFail), late = a.min > time * 1.25;
@@ -75,14 +79,14 @@ export const population = (n, seed) => { const R = rng(seed); return Array.from(
 export const AD = { fin: { at: "fin", cost: .1 }, cada: { at: "cada", cost: .15 }, antes: { at: "antes", cost: .3 } };
 export const ONLINE = .637;
 // 엔진만 재는 값: 매일 빠짐없이 하는 가족
-export function engineCheck(ps, { W = E.W, days = 28, seeds = 5 } = {}) {
-  const o = { viol: 0, nomat: 0, late: 0, consec: 0, minDistinct: 99, near: 0, exact: 0, n: 0, cover: 0, prio: 0, fams: 0, fix: 0, fixN: 0, prac: 0, pracN: 0, bad: {} };
+export function engineCheck(ps, { W = E.W, days = 28, seeds = 5, setup = child } = {}) {
+  const o = { swaps: 0, viol: 0, nomat: 0, late: 0, consec: 0, minDistinct: 99, near: 0, exact: 0, n: 0, cover: 0, prio: 0, fams: 0, fix: 0, fixN: 0, prac: 0, pracN: 0, bad: {} };
   ps.forEach((p, pi) => { for (let s = 0; s < seeds; s++) {
-    const R = rng(pi * 31 + s * 977 + 5), c = child(p), log = [], ids = []; o.fams++;
+    const R = rng(pi * 31 + s * 977 + 5), c = setup(p), log = [], ids = [], s0 = { ...c.start }; o.fams++;
     for (let d = 0; d < days; d++) {
-      const T = 20000 + d, pl = E.planDay(c, log, T, W), a = E.BY[pl.main];
-      for (const id of [pl.main, ...pl.extra]) if (!E.safe(E.BY[id], c)) o.viol++;
-      if (!E.hasMats(a, c)) o.nomat++; if (a.min > Math.max(5, c.min)) o.late++;
+      const T = 20000 + d, q = pick(c, p, log, T, W), pl = q.pl, a = E.BY[pl.main]; o.swaps += q.n;
+      for (const id of [pl.main, ...pl.extra]) if (!E.safe(E.BY[id], { ...c, flags: p.flags })) o.viol++;
+      if (!E.hasMats(a, p)) o.nomat++; if (a.min > Math.max(5, p.min)) o.late++;
       if (ids[ids.length - 1] === a.id) { o.consec++; o.bad[p.n] = (o.bad[p.n] || 0) + 1; }
       const g = Math.abs(a.step - truthOf(p, a.area)); o.n++; if (g <= 1) o.near++; if (g === 0) o.exact++;
       for (const h of log.filter(e => (e.r === 1 || e.r === 2) && e.d === T - 10)) { o.pracN++; if (log.some(e => e.id === h.id && e.d > h.d) || [pl.main, ...pl.extra].includes(h.id) || log.shown?.some(e => e.id === h.id && e.d > h.d)) o.prac++; }
@@ -93,11 +97,12 @@ export function engineCheck(ps, { W = E.W, days = 28, seeds = 5 } = {}) {
     const dist = new Set(ids).size; if (dist < o.minDistinct) { o.minDistinct = dist; o.who = p.n; }
     const ar = ids.map(i => E.BY[i].area); if (new Set(ar.slice(0, 14)).size === 6) o.cover++; else o.bad["cover " + p.n] = 1;
     if (ar.filter(k => k === c.prio).length / days >= .2) o.prio++; else o.bad["prio " + p.n] = 1;
-    const st = E.steps(c, log, W); for (const k of ["len", "soc", "aba", "mot", "auto"]) if (p.said[k] !== p.truth[k]) { o.fixN++; if (st[k] === p.truth[k]) o.fix++; }
+    const st = E.steps(c, log, W); for (const k of ["len", "soc", "aba", "mot", "auto"]) if (s0[k] !== p.truth[k]) { o.fixN++; if (st[k] === p.truth[k]) o.fix++; }
   } });
   return { ...o, near: o.near / o.n, exact: o.exact / o.n, cover: o.cover / o.fams, prio: o.prio / o.fams, fix: o.fix / Math.max(1, o.fixN), prac: o.prac / Math.max(1, o.pracN) };
 }
 if (process.argv[1]?.endsWith("sim.mjs")) {
+  if (process.argv[2] === "inicio") { for (const [n, s] of [["inicio largo", FULL], ["tres preguntas", child]]) { console.log(n, JSON.stringify(summary(run(CORE, 200, { setup: s })))); console.log(JSON.stringify(engineCheck(CORE, { seeds: 20, setup: s }))); } process.exit(); }
   const f = s => Object.entries(s).map(([k, v]) => `${k} ${typeof v === "number" ? +v.toFixed(2) : JSON.stringify(v)}`).join("  "), pop = population(1000, 42);
   console.log("일반 앱   ", f(summary(run(pop, 3, { app: GENERIC })))); console.log("Pasito    ", f(summary(run(pop, 3)))); console.log("핵심 20명 ", f(summary(run(CORE, 200))));
   for (const k of Object.keys(APP)) if (process.argv[2] === "quitar") console.log("빼면", k.padEnd(9), f(summary(run(pop, 2, { app: { ...APP, [k]: false } }))));

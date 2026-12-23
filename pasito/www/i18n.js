@@ -1,5 +1,11 @@
 export const LANGS = ["es", "en", "ko"];
 const T = {
+  hello_h: ["Un juego de 5 minutos al día para ayudar a su hijo", "One 5-minute game a day to help your child", "하루 5분, 아이 발달을 돕는 놀이 하나"],
+  hello_t: ["Con cosas de su casa. Gratis y sin internet.", "With things you have at home. Free and offline.", "집에 있는 물건으로, 무료로, 인터넷 없이."],
+  hello_go: ["Empezar", "Start", "시작하기"], demo_go: ["Probar primero 1 minuto", "Try it first for 1 minute", "먼저 1분만 해 보기"],
+  hello_doc: ["No reemplaza al médico.", "It does not replace a doctor.", "의사 진료를 대신하지 않습니다."],
+  tab_mas: ["Más", "More", "더 보기"], did_it: ["Ya lo hicimos", "We did it", "해 봤어요"], no_mat: ["No tengo eso, deme otra", "I don't have that, give me another", "그 물건이 없어요. 다른 걸로"], more_help: ["Más ayuda", "More help", "도움말 더 보기"],
+  when_h: ["¿Cuándo le recordamos?", "When should we remind you?", "언제 알려 드릴까요?"],
   try_h: ["Pruebe esto. Toma un minuto.", "Try this. It takes one minute.", "지금 1분만 해 보세요."],
   try_1: ["Siéntese frente a su hijo o hija. Haga algo que le guste: cantar, cosquillas, un sonido.", "Sit facing your child. Do something they like: sing, tickle, make a sound.", "아이와 마주 앉아 아이가 좋아하는 것을 하세요. 노래, 간지럼, 재미난 소리면 됩니다."],
   try_2: ["Pare de repente. Toque el botón y espere cinco segundos, sin hablar.", "Stop suddenly. Tap the button and wait five seconds without talking.", "갑자기 멈추세요. 버튼을 누르고 말없이 5초 기다리세요."],
@@ -77,7 +83,7 @@ const T = {
   what_means: ["Lo que significa", "What it means", "이런 뜻이에요"], woven: ["Una fila más en su tejido", "One more row in your weaving", "천에 한 줄을 더 짰어요"],
   rate_h: ["Dos preguntas rápidas", "Two quick questions", "짧은 질문 두 개"], rate_easy: ["¿Fue fácil de seguir?", "Was it easy to follow?", "따라 하기 쉬웠나요?"], rate_use: ["¿Cree que le va a ayudar a su hijo?", "Do you think it will help your child?", "아이에게 도움이 될 것 같나요?"], rate_lo: ["Nada", "Not at all", "전혀"], rate_hi: ["Mucho", "A lot", "매우"],
   weave: ["Su tejido", "Your weaving", "우리가 짠 천"], weave_t: ["Cada actividad teje una fila. Nunca se deshace.", "Each activity weaves a row. It never unravels.", "활동마다 한 줄씩 짜입니다. 쉬어도 풀리지 않아요."], weave_0: ["Aquí empieza su tejido.", "Your weaving starts here.", "여기서부터 천이 짜입니다."],
-  week_sum: ["Días esta semana: {d}. Minutos juntos: {m}.", "Days this week: {d}. Minutes together: {m}.", "이번 주: {d}일, 함께한 시간 {m}분"], first_t: ["Por primera vez", "For the first time", "처음 나온 모습"],
+  week_sum: ["Días esta semana: {d}", "Days this week: {d}", "이번 주에 한 날: {d}일"], first_t: ["Por primera vez", "For the first time", "처음 나온 모습"],
   tip_h: ["Un minuto para usted", "One minute for you", "부모님을 위한 1분"],
   board: ["Primero y después", "First and then", "먼저, 그다음 보드"], board_t: ["Muéstrele esta pantalla para que sepa qué sigue.", "Show them this screen so they know what comes next.", "이 화면을 보여 주면 다음에 할 일을 알 수 있어요."], first: ["Primero", "First", "먼저"], then: ["Después", "Then", "그다음"], tapchg: ["Toque un dibujo para cambiarlo", "Tap a picture to change it", "그림을 누르면 바뀝니다"],
   week_h: ["El plan de la semana", "This week's plan", "일주일 계획"], week_t: ["Puede cambiar según cómo le vaya cada día.", "It may change depending on how each day goes.", "날마다 어땠는지에 따라 바뀔 수 있습니다."], share: ["Compartir por WhatsApp u otra app", "Share by WhatsApp or another app", "WhatsApp 등으로 보내기"], copied: ["Copiado", "Copied", "복사했습니다"], mats_week: ["Para esta semana junte", "Gather for this week", "이번 주에 모아 둘 것"],
