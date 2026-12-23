@@ -10,6 +10,8 @@ const E = {
   cielo: ["#263E73", '<circle cx="278" cy="178" r="48" fill="#E9D9A2"/><circle cx="258" cy="166" r="44" fill="#263E73"/>' + nube(-20, 300, 1.7, "#314C87") + nube(190, 380, 2, "#314C87") + '<path stroke="#8FA5D8" stroke-width="5" stroke-linecap="round" d="M60 170h.1M120 220h.1M170 150h.1M40 250h.1M210 270h.1M330 290h.1M100 130h.1"/>'],
   calle: ["#B5621F", '<path fill="#A35618" d="M0 640V300h64v-50h58v110h50V220h70v90h46v-40h72v370z"/><path stroke="#D08A3E" stroke-width="10" stroke-linecap="round" stroke-dasharray=".1 26" d="M22 330v90M94 280v120M196 250v150M224 250v150M312 300v110"/>'],
   ruido: ["#A67A10", '<g fill="none" stroke="#BC9023" stroke-width="16"><circle cx="180" cy="330" r="60"/><circle cx="180" cy="330" r="120"/><circle cx="180" cy="330" r="180"/><circle cx="180" cy="330" r="240"/></g>'],
+  escuela: ["#1F7F78", '<rect x="30" y="170" width="300" height="190" rx="10" fill="#2B918A"/><path stroke="#1F7F78" stroke-width="6" stroke-linecap="round" d="M60 215h130M60 250h190M60 285h90"/><path fill="#1A6F69" d="M0 440h360v200H0z"/>'],
+  selva: ["#2C6E49", '<path fill="#37805A" d="M-30 420q30-190 150-230q-40 130-150 230zM390 380q-20-200-150-250q30 150 150 250z"/><path fill="#245D3D" d="M-20 560q90-190 210-170q-60 130-210 170zM390 600q-60-210-200-200q50 150 200 200zM0 540q180-50 360 0v100H0z"/>'],
   miedo: ["#46305F", '<circle cx="92" cy="186" r="46" fill="#8B74A6"/><path fill="#382550" d="M0 640V420l40-20l20-70l22 70h60l10-120l24-40l24 40l10 120h60l24-90l26 90l40 20v220z"/><path fill="#8B74A6" d="M170 330h14v26h-14zM296 400h12v20h-12z"/>'],
 };
 export const escena = id => { const [c, d] = E[id]; return [c, `<svg class="esc" viewBox="0 0 360 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${d}</svg>`]; };

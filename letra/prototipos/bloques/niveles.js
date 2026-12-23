@@ -45,6 +45,7 @@ export function arma(lista, n, W, H, r, { par = [1, 9], vis: [v0, v1] = [1, 9], 
     if (ws.length < n) continue; for (let g = 0; g < ng; g++) { const c = cols[Math.floor(r() * W)]; c.splice(Math.floor(r() * (c.length + 1)), 0, { l: GOMA }); }
     const hs = cols.map(c => c.length); if (Math.max(...hs) > H) continue; if (hs.some(h => !h) || Math.max(...hs) - Math.min(...hs) > 4) continue;
     const vis = ws.filter(w => lineas(cols, w).length).length; if (vis < v0 || vis > v1 || vis === n) continue; if (ws.some(w => lineas(cols, w).length > 1)) continue;
-    const s = resuelve(cols, ws); if (s.traba || s.par < par[0] || s.par > par[1] || (pensar && porAbajo(cols, ws) <= s.par)) continue; return { cols, ws, par: s.par, vis };
+    const s = resuelve(cols, ws); if (s.traba || s.par < par[0] || s.par > par[1] || (pensar && porAbajo(cols, ws) <= s.par)) continue;
+    if (pensar) { const v = ws.filter(w => lineas(cols, w).length), b = v.filter(w => { const q = borra(cols, ws, w, lineas(cols, w)[0]); return 1 + resuelve(q.cols, q.quedan).par <= s.par; }).length; if (b > Math.max(1, v.length / (s.par > 1 ? 1.4 : 3))) continue; } return { cols, ws, par: s.par, vis };
   } return null;
 }
