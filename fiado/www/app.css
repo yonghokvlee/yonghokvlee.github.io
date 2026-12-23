@@ -13,7 +13,7 @@ ul{list-style:none;margin:0;padding:0}h2,p{margin:0}
 
 /* Pasta */
 #app{max-width:520px;margin:auto;min-height:100vh;display:flex;flex-direction:column}
-header{background:var(--verde);color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 6px 22px 20px}
+header{background:linear-gradient(90deg,#0F2B20 0 calc(var(--margen) - 24px),transparent 0),var(--verde);color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 6px 22px calc(var(--margen) + 14px)}
 .cab{display:flex;align-items:center}.cab>span{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ico{width:48px;height:48px;display:grid;place-items:center;border-radius:8px;flex:none}.ico svg{width:24px;height:24px}
 .lede{color:#BFD2C8;font-size:15px;margin-top:10px}
@@ -36,9 +36,20 @@ main h2{padding:22px 20px 10px calc(var(--margen) + 14px);border-bottom:1px soli
 .tira{display:flex;width:100%;align-items:center;gap:10px;text-align:left;min-height:var(--fila);padding:8px 20px 8px calc(var(--margen) + 14px);border-bottom:1px solid var(--raya);font-weight:600;color:var(--verde2)}
 .tira svg{width:22px;flex:none}
 .rayas{flex:1;min-height:var(--fila);background:repeating-linear-gradient(transparent 0 63px,var(--raya) 63px 64px)}
-.vacio{padding:30px 24px 26px calc(var(--margen) + 14px)}
-.vacio h2{border:0;padding:0;font-size:18px;font-weight:400;color:var(--gris)}
-.vacio p{font-size:27px;line-height:1.22;font-weight:500;letter-spacing:-.01em;margin:6px 0 24px}
+/* Primera vez: la pasta con su etiqueta, y una muestra que se escribe sola */
+.pasta{padding:calc(6px + env(safe-area-inset-top,0px)) 6px 26px 0}
+.pasta .cab{padding-left:calc(var(--margen) - 20px)}.pasta .leng{flex:1;margin:0;gap:0}.pasta .leng button{white-space:nowrap;padding:0 clamp(6px,2.7vw,12px)}.pasta .leng button{color:#BFD2C8}.pasta .leng .si{color:#fff;font-weight:600}
+.etiqueta{margin:12px 22px 0 var(--margen);background:#fff;color:var(--tinta);padding:6px;border-radius:3px}
+.etiqueta>div{border:1.500px solid var(--rojo);border-radius:2px;padding:14px 16px 12px}
+.etiqueta b{display:block;font-size:clamp(30px,10.500vw,42px);line-height:1;font-weight:700;font-stretch:80%;letter-spacing:-.015em;padding-bottom:10px;border-bottom:1px solid var(--raya)}
+.etiqueta span{display:block;padding-top:8px;font-size:16px;color:var(--gris)}
+.nuevo h1{margin:0;padding:20px 20px 0 calc(var(--margen) + 14px);font-size:clamp(20px,6.4vw,27px);line-height:1.2;font-weight:600;letter-spacing:-.01em}
+.dice{display:flex;align-items:center;gap:8px;min-height:54px;padding:4px 20px 4px calc(var(--margen) + 12px);color:var(--verde2);border-bottom:1px solid var(--raya);font-size:16px;line-height:1.2}.dice svg{width:20px;height:20px;flex:none}
+.prueba .cu,.prueba .mon{clip-path:inset(0 100% 0 0)}.prueba .ya .cu{clip-path:none;transition:clip-path .28s ease-out}.prueba .ya .mon{clip-path:none;transition:clip-path .2s .22s ease-out}
+.prueba .fila{min-height:60px}.prueba .nom{display:block}
+.pasa{display:block;text-align:left;margin:4px 0 0 calc(var(--margen) + 10px);padding-right:20px}
+.nuevo{--alto:144px}.nuevo .barra form{flex-direction:column-reverse;gap:8px}.nuevo .barra input{flex:none;width:100%;height:50px;background:none;text-align:center}
+.nuevo .mic{width:100%;height:60px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:600}
 #lista .mas{margin:14px 20px 0 calc(var(--margen) + 14px);width:auto}
 
 /* Donde se apunta */
@@ -90,4 +101,4 @@ summary{min-height:48px;display:flex;align-items:center;font-weight:600;color:va
 #aviso{position:fixed;left:14px;right:14px;bottom:calc(var(--alto) + var(--sab) + 14px);z-index:20;pointer-events:none}
 #aviso>div{pointer-events:auto;max-width:492px;margin:auto;background:var(--tinta);color:#fff;border-radius:8px;padding:8px 8px 8px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #aviso span{flex:1;min-width:130px}#aviso b{font-weight:600}#aviso button{color:#A9D9BF;font-weight:600;min-height:48px;padding:0 12px}.tras{color:#A9D9BF}
-@media(max-height:640px){.tec button{height:48px}.cif{font-size:34px;min-height:48px;line-height:48px}.cif.vac{font-size:26px}.pliego .gr{font-size:32px}.total{font-size:46px}}
+@media(max-height:640px){.etiqueta{margin-top:4px}.etiqueta>div{padding:9px 14px 8px}.pasta{padding-bottom:16px}.nuevo h1{padding-top:12px}.tec button{height:48px}.cif{font-size:34px;min-height:48px;line-height:48px}.cif.vac{font-size:26px}.pliego .gr{font-size:32px}.total{font-size:46px}}

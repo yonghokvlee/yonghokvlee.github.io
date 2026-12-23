@@ -76,14 +76,45 @@ function pintar() {
   document.documentElement.lang = db.idioma;
   const r = K.resumen(db), S = K.saldos(db), toca = K.tocaHoy(db);
   const ult = {}; for (const m of db.movs) if (!m.anulado) ult[m.cid] = Math.max(ult[m.cid] || 0, m.t);
-  $('#app').innerHTML = `<header><div class="cab"><span>${e(db.tienda || '¡Apúntemelo!')}</span>
+  // Sin clientes todavía: la pasta del cuaderno, una muestra que se escribe sola y un botón
+  const nadie = !db.clientes.length;
+  document.body.className = nadie ? 'nuevo' : '';
+  $('#app').innerHTML = (nadie ? portada() : `<header><div class="cab"><span>${e(db.tienda || '¡Apúntemelo!')}</span>
     <button class="ico" data-a="ocultar" aria-label="${et('ocultar')}" aria-pressed="${db.oculto}">${db.oculto ? IC.ojoN : IC.ojo}</button><button class="ico" data-a="ajustes" aria-label="${et('ajustes')}">${IC.aj}</button></div>
     <div class="lede">${et('leDeben')}</div><div class="total num" data-t="total">${Q(r.total)}</div></header>
-    <main>${cobros(toca, S)}${aviso()}${cierre(r)}<div id="lista"></div><div class="rayas"></div></main>
-    <div class="barra"><form id="f"><input id="q" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="${et('ph')}" placeholder="${oyendo ? et('escucho') : et('ph')}" value="${e(filtro)}"><button type="button" class="mic ${oyendo ? 'on' : ''}" data-a="mic" aria-label="${et('hable')}">${filtro.trim() ? IC.ok : IC.mic}</button></form></div>`;
+    <main>${cobros(toca, S)}${aviso()}${cierre(r)}<div id="lista"></div><div class="rayas"></div></main>`)
+    + `<div class="barra"><form id="f"><input id="q" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="${et('ph')}" placeholder="${oyendo ? et('escucho') : et(nadie ? 'phN' : 'ph')}" value="${e(filtro)}"><button type="button" class="mic ${oyendo ? 'on' : ''}" data-a="mic" aria-label="${et('hable')}">${caraMic()}</button></form></div>`;
+  if (nadie) muestra();
   $('#f').onsubmit = ev => { ev.preventDefault(); enviar(); };
-  $('#q').oninput = ev => { filtro = ev.target.value; topeLista = 60; lista(S, ult); $('.mic').innerHTML = filtro.trim() ? IC.ok : IC.mic; $('.mic').setAttribute('aria-label', filtro.trim() ? t('apuntar') : t('hable')); };
+  $('#q').oninput = ev => { filtro = ev.target.value; topeLista = 60; lista(S, ult); $('.mic').innerHTML = caraMic(); $('.mic').setAttribute('aria-label', filtro.trim() ? t('apuntar') : t('hable')); };
   lista(S, ult);
+}
+const caraMic = () => { const y = filtro.trim(); return (y ? IC.ok : IC.mic) + (db.clientes.length ? '' : `<span>${et(y ? 'apuntar' : oyendo ? 'escucho' : 'toque')}</span>`); };
+const portada = () => `<header class="pasta"><div class="cab"><div class="leng">${idiomas()}</div><button class="ico" data-a="ajustes" aria-label="${et('ajustes')}">${IC.aj}</button></div>
+    <div class="etiqueta"><div><b>¡Apúntemelo!</b><span>${et('deFiados')}</span></div></div></header>
+    <main><h1>${et('promesaA')}</h1><div class="dice" aria-hidden="true">${IC.mic}<span id="dice"></span></div>
+    <ul class="prueba" aria-label="${et('ejemplo')}">${MUESTRA[db.idioma].filas.map(f => `<li class="fila"><span></span><span class="cu"><span class="nom">${e(f[0])}</span><span class="sub">${e(f[1])}</span></span><span class="mon num"><span>${e(f[2])}</span></span></li>`).join('')}</ul>
+    <button class="liga pasa" data-a="pasar">${et('yaTengo')}</button><div class="rayas"></div></main>`;
+// La muestra enseña la app en tres segundos: se dice, queda apuntado, y al pagar se tacha.
+const MUESTRA = {
+  es: { filas: [['Doña Marta', 'dos aguas', 'Q15'], ['Don Chepe', 'huevos', 'Q30']], voz: ['Doña Marta, dos aguas, quince', 'Don Chepe, huevos, treinta', 'Doña Marta pagó quince'] },
+  en: { filas: [['Martha', 'two waters', 'Q15'], ['Joe', 'eggs', 'Q30']], voz: ['Martha, two waters, fifteen', 'Joe, eggs, thirty', 'Martha paid fifteen'] },
+  ko: { filas: [['마르타', '물 두 개', 'Q15'], ['호세', '달걀', 'Q30']], voz: ['마르타 물 두 개 15케찰', '호세 달걀 30케찰', '마르타 15케찰 갚았어'] }
+};
+let vuelta = 0;
+async function muestra() {
+  const yo = ++vuelta, M = MUESTRA[db.idioma], F = [...document.querySelectorAll('.prueba li')], d = $('#dice'), espera = ms => new Promise(ok => setTimeout(ok, ms)), sigue = () => yo === vuelta && d.isConnected;
+  const tacha = () => trazo(F[0].querySelector('.mon span'), { type: 'strike-through', strokeWidth: 2.5, iterations: 1 });
+  if (quieto) { d.textContent = M.voz[2]; F.forEach(f => f.classList.add('ya')); return tacha(); }
+  for (let n = 0; n < 3; n++) {
+    F.forEach(f => { f.classList.remove('ya'); f.querySelectorAll('svg').forEach(x => x.remove()); });
+    for (let i = 0; i < 3; i++) {
+      for (let k = 1; k <= M.voz[i].length; k++) { d.textContent = M.voz[i].slice(0, k); await espera(26); if (!sigue()) return; }
+      await espera(250); if (!sigue()) return;
+      if (i < 2) F[i].classList.add('ya'); else tacha();
+      await espera(i < 2 ? 1100 : 3200); if (!sigue()) return;
+    }
+  }
 }
 function cobros(toca, S) {
   if (toca.length) return `<section class="cobro"><h2>${et('cobrar')}</h2><ul>${toca.slice(0, 3).map(x => `<li class="fila"><span></span><button class="cu" data-a="cli" data-i="${e(x.c.id)}"><span class="nom">${e(x.c.nombre)}</span><span class="sub"><b class="num rojo">${Q(x.s)}</b> ${et(x.por, { n: x.dias })}</span></button><button class="wa" data-a="recordar" data-i="${e(x.c.id)}">${IC.wa}${et('escribir')}</button></li>`).join('')}</ul></section>`;
@@ -101,14 +132,13 @@ function aviso() {
   return '';
 }
 function lista(S, ult) {
-  const caja = $('#lista'); let L = [...db.clientes];
+  const caja = $('#lista'); if (!caja) return; let L = [...db.clientes];
   if (filtro.trim()) {
     const r = entender(filtro, db.clientes, db.idioma), k = norm(filtro).split(' ')[0];
     const ids = new Set([r.cliente, ...r.opciones].filter(Boolean).map(c => c.id));
     L = L.filter(c => ids.has(c.id) || norm(c.nombre).split(' ').some(w => w.startsWith(k)) && (norm(filtro).split(' ').length === 1 || norm(c.nombre).includes(norm(filtro).split(' ').slice(0, 2).join(' '))));
   }
   L.sort((a, b) => (b.id === saldado?.id) - (a.id === saldado?.id) || (S[b.id] > 0) - (S[a.id] > 0) || (ult[b.id] || 0) - (ult[a.id] || 0));
-  if (!db.clientes.length) { caja.innerHTML = `<div class="vacio"><h2>${et('vacioS')}</h2><p>${et('ejemplo')}</p><button class="bt" data-a="pasar">${IC.lib}${et('pasar')}</button><div class="leng">${idiomas()}</div></div>`; return; }
   caja.innerHTML = `<h2>${et('clientes')}</h2>` + (L.length ? `<ul>${L.slice(0, topeLista).map((c, i, X) => { const s = S[c.id] || 0, f = c => ult[c.id] ? cuandoC(ult[c.id]) : ''; return `<li><button class="fila" data-a="cli" data-i="${e(c.id)}"><span class="fe">${i && f(X[i - 1]) === f(c) ? '' : e(f(c))}</span><span class="cu nom">${e(c.nombre)}</span><span class="mon num ${s > 0 ? '' : 'verde'}">${c.id === saldado?.id ? `<span class="tach">${Q(saldado.q)}</span>` : s === 0 ? et('alDia') : s > 0 ? Q(s) : `${Q(-s)} ${et('aFavor')}`}</span></button></li>`; }).join('')}</ul>${L.length > topeLista ? `<button class="bt mas" data-a="mas">${et('ver')}</button>` : ''}` : `<p class="nota">${et('nada')}</p>`);
 }
 
