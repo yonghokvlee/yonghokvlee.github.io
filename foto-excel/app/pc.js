@@ -3,7 +3,7 @@
  * 같은 줄이 두 번 들어가지 않도록 쓰기 전후 파일의 지문을 작업에 먼저 적어 둔다. */
 (function (root) {
   "use strict";
-  const COPIAS = "Copias Foto a Excel", G = root.GUARDADO;
+  const COPIAS = "Copias Hoja Lista", G = root.GUARDADO;
   let desk = null; const pedirDesk = () => (desk = desk || (root.claude?.use ? root.claude.use("desktop").catch(() => null) : Promise.resolve(null)));
   const escritorio = async () => { const d = await pedirDesk(); return d && d.fs ? d : null; };
   const instalacion = async () => { const d = await pedirDesk(); if (!d || !d.install) return null; const estado = await d.install.state().catch(() => "unavailable"); return estado === "available" || (estado === "installed" && d.install.open) ? { estado, hacer: () => (estado === "installed" ? d.install.open() : d.install.request()) } : null; };

@@ -1,8 +1,12 @@
 # 스토어 문구 (초안)
 
+앱 이름: **Hoja Lista** (2026-12-23에 사용자가 정함. 옛 이름은 Foto a Excel). Excel은 이름이 아니라 기능을 설명할 때만 쓴다.
+
 번역이 아니라 언어마다 따로 쓴다. 스페인어는 과테말라에서 쓰는 usted 말투. 짧은 설명은 80자 이내. PC 연결은 일반 사용자에게 아직 제공되지 않아 넣지 않았고, 손글씨는 잘 읽는다고 쓰지 않는다.
 
 ## Español
+
+**Nombre**: Hoja Lista
 
 **Descripción corta**: Tómele foto a su factura y pásela a Excel. Usted revisa antes de guardar.
 
@@ -22,6 +26,8 @@ Funciona mejor con documentos impresos. La letra a mano puede salir con errores,
 
 ## English
 
+**Name**: Hoja Lista
+
 **Short description**: Turn a photo of an invoice or list into Excel. You check it before it saves.
 
 **Full description**
@@ -39,6 +45,8 @@ Your photos stay on your phone. First use downloads 31 MB, so Wi-Fi is recommend
 Works best with printed documents. Handwriting can come out wrong, so the app always asks you to check it.
 
 ## 한국어
+
+**이름**: Hoja Lista
 
 **간단한 설명**: 서류를 찍으면 엑셀로 정리돼요. 저장하기 전에 직접 확인할 수 있어요.
 

@@ -3,7 +3,7 @@
   "use strict";
   const T = {
     es: {
-      titulo: "Foto a Excel", lema: "Del papel a *Excel* con una foto",
+      titulo: "Hoja Lista", lema: "Del papel a *Excel* con una foto",
       foto: "Tomar foto del documento", elegir: "Subir foto o PDF", abriendoPdf: "Abriendo el PDF…", pdfClave: "Este PDF tiene contraseña. Guarde una copia sin contraseña e intente de nuevo.", pdfMalo: "No se pudo abrir el PDF. Mejor tómele una foto.", muestra: "Ver ejemplo",
       destino: "Guardar en", nuevo: "Un Excel nuevo", nuevoSub: "Con las columnas de su documento", abrir: "Un Excel de este teléfono", abrirSub: "Agregue filas a una hoja que ya tiene",
       pc: "Un Excel de mi computadora", pcSub: "Se conecta una sola vez y las filas llegan solas", cambiar: "Cambiar", hoja: "Hoja", encabezado: "Fila de los títulos", usar: "Usar esta hoja", filas: "{n} {n|fila|filas}", columnas: "Columnas", sinTitulos: "No se encontraron los títulos de las columnas. Elija otra fila u otra hoja.", olvidar: "Quitar de la lista", ocultas: "oculta",
@@ -23,7 +23,7 @@
       idioma: "Idioma", intro: [["Tómele foto a su factura", "También sirve con listas, recibos y archivos PDF."], ["Compare con la foto", "Lo que no se lee bien sale en amarillo. Usted lo corrige antes de guardar."], ["Todo queda en Excel", "En un archivo nuevo o en uno que ya tiene."]], paso: "Paso {n} de 3", sigue: "Siguiente", saltar: "Saltar", empezar: "Empezar", como: "Cómo funciona", creditos: "Créditos", creditosSub: "Esta app usa letras, íconos y programas de otras personas. Gracias a todas. Toque un nombre para leer su licencia.", archivoNuevo: "Documentos", hojaNueva: "Datos",
     },
     en: {
-      titulo: "Foto a Excel", lema: "Turn paper into *Excel* with a photo",
+      titulo: "Hoja Lista", lema: "Turn paper into *Excel* with a photo",
       foto: "Take photo of document", elegir: "Upload photo or PDF", abriendoPdf: "Opening PDF…", pdfClave: "This PDF is password-protected. Save a copy without the password and try again.", pdfMalo: "Couldn't open this PDF. Try taking a photo instead.", muestra: "See an example",
       destino: "Save to", nuevo: "New Excel file", nuevoSub: "With columns that match your document", abrir: "Excel file on this phone", abrirSub: "Add rows to a sheet you already use",
       pc: "Excel file on my computer", pcSub: "Connect once, then rows arrive automatically", cambiar: "Change", hoja: "Sheet", encabezado: "Header row", usar: "Use this sheet", filas: "{n} {n|row|rows}", columnas: "Columns", sinTitulos: "Couldn't find the column headers. Pick another row or sheet.", olvidar: "Remove from list", ocultas: "hidden",
@@ -43,7 +43,7 @@
       idioma: "Language", intro: [["Take a photo of your invoice", "Lists, receipts and PDFs work too."], ["Compare it with the photo", "Anything hard to read is marked in yellow, so you can fix it before saving."], ["It all goes into Excel", "Use a new file or one you already have."]], paso: "Step {n} of 3", sigue: "Next", saltar: "Skip", empezar: "Get started", como: "How it works", creditos: "Credits", creditosSub: "This app is built with fonts, icons and software made by others. Thank you to all of them. Tap a name to read its license.", archivoNuevo: "Documents", hojaNueva: "Data",
     },
     ko: {
-      titulo: "Foto a Excel", lema: "종이 서류를 찍으면 *엑셀*로 정리돼요",
+      titulo: "Hoja Lista", lema: "종이 서류를 찍으면 *엑셀*로 정리돼요",
       foto: "서류 촬영하기", elegir: "사진·PDF 불러오기", abriendoPdf: "PDF를 여는 중이에요", pdfClave: "비밀번호가 걸린 PDF예요. 비밀번호를 풀고 다시 올려 주세요.", pdfMalo: "PDF를 열 수 없어요. 대신 사진으로 찍어 주세요.", muestra: "예시 보기",
       destino: "저장 위치", nuevo: "새 엑셀 파일", nuevoSub: "서류에 맞춰 열을 만들어 드려요", abrir: "휴대폰에 있는 엑셀", abrirSub: "쓰던 시트에 이어서 추가해요",
       pc: "PC에 있는 엑셀", pcSub: "한 번만 연결하면 자동으로 추가돼요", cambiar: "변경", hoja: "시트", encabezado: "제목 행", usar: "이 시트 사용하기", filas: "{n}행", columnas: "열", sinTitulos: "제목 행을 찾지 못했어요. 다른 행이나 시트를 골라 주세요.", olvidar: "목록에서 삭제", ocultas: "숨김",

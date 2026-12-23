@@ -5,7 +5,7 @@
   const FECHA = "2026-12-23";
   const P = {
     es: ["Privacidad", "Vigente desde el 23 de diciembre de 2026", [
-      ["En pocas palabras", "Foto a Excel lee sus documentos dentro de su teléfono. No tenemos un servidor que reciba sus fotos ni lo que dicen. Tampoco pedimos nombre, teléfono ni contactos."],
+      ["En pocas palabras", "Hoja Lista lee sus documentos dentro de su teléfono. No tenemos un servidor que reciba sus fotos ni lo que dicen. Tampoco pedimos nombre, teléfono ni contactos."],
       ["Fotos y archivos", "La app usa solo la foto que usted toma o los archivos que elige. Las fotos y los PDF no se envían a ningún lado."],
       ["Lo que se guarda en su teléfono", "Los Excel que abre o crea en la app, los nombres de los últimos archivos guardados, sus preferencias y las correcciones que hace, para leer mejor la próxima vez. Si deja un documento a medias, también se guardan su foto y sus datos hasta que lo termine o lo descarte."],
       ["Si conecta su computadora", "Es opcional y funciona con su cuenta de Claude. Por su espacio privado en Claude pasan el nombre y la ubicación del archivo, los títulos, algunos datos de ejemplo y las filas que usted confirma. Las filas se borran de ahí cuando ya están en su Excel. Las fotos nunca pasan por ahí. Claude es un servicio de Anthropic y tiene su propia política de privacidad."],
@@ -15,7 +15,7 @@
       ["Menores de edad", "La app es para uso de trabajo y no está dirigida a niños."],
     ], "Contacto", "Pondremos aquí un correo antes de publicar la app."],
     en: ["Privacy", "Effective December 23, 2026", [
-      ["The short version", "Foto a Excel reads your documents right on your phone. We don't have a server that receives your photos or what's in them. We don't ask for your name, phone number or contacts."],
+      ["The short version", "Hoja Lista reads your documents right on your phone. We don't have a server that receives your photos or what's in them. We don't ask for your name, phone number or contacts."],
       ["Photos and files", "The app only uses the photo you take or the files you choose. Photos and PDFs aren't sent anywhere."],
       ["What's stored on your phone", "Excel files you open or create in the app, the names of recently saved files, your settings, and the corrections you make so it reads better next time. If you leave a document unfinished, its photo and data are kept until you finish or discard it."],
       ["If you connect your computer", "This is optional and uses your Claude account. The file's name and location, column headers, a few sample values and the rows you confirm go through your private Claude storage. The rows are removed from there once they're in your Excel file. Photos never go through it. Claude is an Anthropic service with its own privacy policy."],
@@ -25,7 +25,7 @@
       ["Children", "The app is meant for work and isn't directed at children."],
     ], "Contact", "We'll add an email address here before the app is released."],
     ko: ["개인정보처리방침", "2026년 12월 23일부터 적용", [
-      ["간단히 말하면", "Foto a Excel은 휴대폰 안에서 서류를 읽어요. 사진이나 서류 내용을 받는 서버가 없고, 이름이나 전화번호, 연락처도 묻지 않아요."],
+      ["간단히 말하면", "Hoja Lista는 휴대폰 안에서 서류를 읽어요. 사진이나 서류 내용을 받는 서버가 없고, 이름이나 전화번호, 연락처도 묻지 않아요."],
       ["사진과 파일", "직접 찍은 사진과 직접 고른 파일만 사용해요. 사진과 PDF는 어디에도 보내지 않아요."],
       ["휴대폰에 저장하는 것", "앱에서 열거나 만든 엑셀 파일, 최근 저장한 파일 이름, 설정, 그리고 다음에 더 잘 읽기 위해 직접 고친 내용을 저장해요. 확인을 마치지 않은 서류는 끝내거나 삭제할 때까지 사진과 내용을 함께 보관해요."],
       ["PC를 연결할 때", "원할 때만 쓰는 기능이고 Claude 계정이 필요해요. 파일 이름과 위치, 열 제목, 예시 값 일부, 확인한 행이 내 Claude 비공개 공간을 거쳐요. 확인한 행은 엑셀에 저장되면 그곳에서 지워져요. 사진은 거치지 않아요. Claude는 Anthropic의 서비스이고 별도의 개인정보처리방침이 있어요."],
