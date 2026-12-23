@@ -72,6 +72,7 @@ const sube = (h, n) => Math.ceil(h / n) * n;
 
 /** Horas de inicio pegadas a lo ya ocupado, para no dejar ratos que nadie puede usar. */
 export function inicios(s, d, dur, op = {}) {
+  dur = Math.max(5, +dur || 60); // mientras se escribe, puede venir vacío o en cero
   const g = equipo(s); if (g.length && !op.eq) return [...new Set(g.flatMap(q => inicios(s, d, dur, { ...op, eq: q.id })))].sort((a, b) => a - b);
   const r = [];
   for (const [a, b] of libres(s, d, { ...op, min: 1 })) for (let h = sube(a, 15); h + dur <= b; h = sube(h + dur, 15)) r.push(h);

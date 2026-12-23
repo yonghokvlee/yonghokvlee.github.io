@@ -232,13 +232,16 @@ function ve(d) { dia = d; vista = 'dia'; pintaDia(); alAhora(); }
 
 /* ---------- Acciones ---------- */
 const dur = l => l.reduce((t, i) => t + (C.servicio(s, i)?.dur || 0), 0), costo = l => l.reduce((t, i) => t + (C.servicio(s, i)?.q || 0), 0);
+/** Desde el día que se está viendo, el primero donde cabe: al cerrar, «Nueva cita» no debe abrir en un día sin lugar. */
+const primero = c => { const t = C.ahora(); for (let i = 0; i < 28; i++) { const d = C.mas(c.d, i); if (C.inicios(s, d, c.dur, { desde: d === t.d ? t.h : 0, eq: c.eq }).length) return d; } return c.d; };
 function borrador(o = {}) {
   const t = C.ahora(), d = o.d || (dia >= t.d ? dia : t.d), c = { d, h: o.h ?? null, dur: 60, cli: '', srv: [], q: 0, e: '', nota: '' };
   const h = { c, n: '', fijo: o.h != null };
   if (o.eq) c.eq = o.eq;
   if (o.cli) eligeCli(h, o.cli);
   if (!c.srv.length && s.srv.filter(q => !q.off).length === 1) ponSrv(h, [s.srv.find(q => !q.off).id]);
-  if (o.dur && !c.srv.length) c.dur = Math.min(60, o.dur); return h;
+  if (o.dur && !c.srv.length) c.dur = Math.min(60, o.dur);
+  if (!o.d && c.h == null) c.d = primero(c); return h;
 }
 const ahiNo = c => C.equipo(s).length && !c.eq ? !C.quienPuede(s, c) : C.choca(s, c).length > 0;
 function ponSrv(h, l) { const c = h.c; c.srv = l; if (l.length) { c.dur = dur(l); c.q = costo(l); } if (!h.fijo && c.h != null && !h.propia && ahiNo(c)) c.h = null; }
@@ -344,7 +347,7 @@ document.addEventListener('input', ev => {
   if (m === 'n') { hoja.n = i.value; if (!hoja.c) return; const id = hoja.c.cli; hoja.c.cli = ''; if (!hoja.c.id || id) $('#sug').innerHTML = sugeridos(hoja); return; }
   if (m === 'hora') { const h = C.deHhmm(i.value); if (h != null) { hoja.c.h = h; hoja.propia = true; } return; }
   if (m === 'c.d') { if (i.value) Q.cDia({ v: i.value }); return; }
-  const [a, b] = m.split('.'), o = a === 'cfg' ? s.cfg : b ? hoja[a] : hoja; o[b || a] = b === 'tel' ? i.value.replace(/[^\d+ -]/g, '') : i.value;
+  const [a, b] = m.split('.'), o = a === 'cfg' ? s.cfg : b ? hoja[a] : hoja; o[b || a] = b === 'tel' ? i.value.replace(/[^\d+ -]/g, '') : i.type === 'number' ? Math.max(0, +i.value || 0) : i.value;
 });
 document.addEventListener('change', ev => { const m = ev.target.dataset?.m; if (m === 'hora') pintaHoja(); if (/^(p|cfg)\./.test(m || '')) { if (m === 'p.n' && !hoja.p.n.trim()) hoja.p.n = ev.target.defaultValue; if (hoja.p) { hoja.p.n = hoja.p.n.trim(); hoja.p.tel = hoja.p.tel.replace(/\D/g, ''); } guarda(); pinta(); if (m !== 'p.nota') pintaHoja(); } });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && hoja && hoja.k !== 'oficio') cierra(); if (ev.key === 'Enter' && ev.target.id === 'nom') { ev.preventDefault(); ev.target.blur(); } });

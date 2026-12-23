@@ -2,7 +2,7 @@
 # La agenda debe sobrevivir a un cierre a la fuerza justo después de guardar, y la copia a una desinstalación.
 set -e; export PATH="$PATH:$HOME/.maestro/bin"; mkdir -p pruebas; APP=com.yonghokvlee.sillallena
 falla() { adb exec-out screencap -p > pruebas/falla.png || true; adb logcat -d > pruebas/log.txt || true; grep -E "FATAL|AndroidRuntime|Capacitor|chromium" pruebas/log.txt | tail -40 | cut -c1-280; maestro hierarchy | grep -oE '"(text|accessibilityText)" : "[^"]+"' | sort -u | head -40 || true; exit 1; }
-adb shell setprop persist.sys.timezone America/Guatemala || true
+adb root; sleep 3; adb wait-for-device; adb shell setprop persist.sys.timezone America/Guatemala; adb shell date
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk; adb logcat -c || true
 ( cd pruebas && maestro test ../tests/flujo.yaml ) || falla
 adb shell am force-stop $APP; sleep 1

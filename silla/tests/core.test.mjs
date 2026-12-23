@@ -27,6 +27,7 @@ test('toda hora ofrecida cabe sin chocar', () => {
     for (const [a, l, n] of C.carriles(C.delDia(s, MIE))) for (const [b, m] of C.carriles(C.delDia(s, MIE))) if (a !== b && l === m) assert.ok(a.h + a.dur <= b.h || b.h + b.dur <= a.h);
   }
 });
+test('una duración vacía o en cero no cuelga la app', () => { const s = base(); for (const d of ['', 0, '0', NaN, -5]) assert.ok(C.inicios(s, MIE, d).length > 0); });
 test('le toca volver: por costumbre, sin cita futura, sin insistir', () => {
   const s = base(); pon(s, 'Karla', C.mas(MIE, -21), 600); assert.equal(C.leToca(s, hoy)[0].c.n, 'Karla');
   const k = s.cli[0]; k.esc = C.mas(MIE, -3); assert.equal(C.leToca(s, hoy).length, 0); delete k.esc;
