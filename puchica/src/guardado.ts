@@ -12,8 +12,8 @@ export type Datos = {
   retoDia: number; retoRes: string; retos: number; racha: number; rachaMax: number; rachaUltimo: number;
   // Lo que cuenta para las calcomanías
   escapes: number; atrapados: number; cabales: number; mejorFrente: number; viajes: number; locas: number; calcomanias: string[];
-  // Ruta diaria, idioma y avisos
-  km: number; kmHoy: number; kmDia: number; idioma: Idioma; avisos: boolean;
+  // Idioma y avisos
+  idioma: Idioma; avisos: boolean;
   // Juegos que ya se jugaron una vez: ahí las reglas salen cerradas
   sabe: string[]; probado: boolean;
   // La vuelta a Guate: viajes terminados y las estrellas de cada uno
@@ -34,7 +34,7 @@ export const INICIAL: Datos = {
   pista: true, segundos: 60, vistos: [], vistasTrivia: [], mejor: 0, partidas: 0, sonido: true,
   retoDia: -1, retoRes: '', retos: 0, racha: 0, rachaMax: 0, rachaUltimo: -1,
   escapes: 0, atrapados: 0, cabales: 0, mejorFrente: 0, viajes: 0, locas: 0, calcomanias: [],
-  km: 0, kmHoy: 0, kmDia: -1, idioma: idiomaDelTelefono(), avisos: false, sabe: [], probado: false,
+  idioma: idiomaDelTelefono(), avisos: false, sabe: [], probado: false,
   vuelta: 0, estrellas: Array(VIAJES).fill(0), vistasPalabras: [],
   viaje: '', recordViaje: 0, carga: '', cargaDia: -1, cargaFin: false, cargas: 0, filas: 0, redondos: 0, redondoDia: -1, regalos: 0, viajePremio: false, rachaPerdida: 0,
 };

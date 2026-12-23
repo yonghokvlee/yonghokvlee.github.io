@@ -6,7 +6,7 @@ import { ganadores, MAX_JUGADORES, META, MIN_JUGADORES, maxImpostores, puntos, r
 import { sacar } from '../logic/mazo';
 import { Avance } from '../Avance';
 import { glosa, tr } from '../idioma';
-import type { Juego } from '../logic/ruta';
+import type { Juego } from '../logic/juego';
 import { sonar } from '../sonido';
 import { C, F, RUTAS } from '../tema';
 import { Boton, Categorias, e, Ficha, letraPara, Letrero, Opciones, Pantalla, Reglas, T, Titulo, useAtras } from '../ui';
@@ -97,7 +97,7 @@ export function Impostor({ datos, cambiar, salir, terminada, festejar }: { datos
     {orden.map((o) => <View key={o.i} testID="fila-puntos" style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.35)' }}>
       <T style={{ color: C.blanco, fontFamily: F.medio, fontSize: 20, flex: 1 }}>{o.x}</T><T style={{ color: C.blanco, fontFamily: F.grande, fontSize: 20 }}>{o.p}</T>
     </View>)}
-    <Avance datos={datos} juego="impostor" />
+    <Avance datos={datos} />
   </Pantalla>;
 }
 

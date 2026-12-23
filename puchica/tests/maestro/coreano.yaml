@@ -3,6 +3,7 @@ appId: com.yonghokvlee.puchica
 - launchApp: { clearState: true }
 - extendedWaitUntil: { visible: { id: "saltar" }, timeout: 60000 }
 - tapOn: { id: "saltar" }
+- tapOn: { id: "ayuda" }
 - tapOn: { id: "idioma" }
 - tapOn: { id: "idioma-ko" }
 - assertVisible: { id: "ruta-impostor" }

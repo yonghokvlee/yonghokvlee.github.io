@@ -11,7 +11,7 @@ import { Dice } from '../Chepe';
 import { Avance } from '../Avance';
 import { pregunta, tr } from '../idioma';
 import { reservadas } from '../logic/reservadas';
-import type { Juego } from '../logic/ruta';
+import type { Juego } from '../logic/juego';
 import { sonar } from '../sonido';
 import { C, F, RUTAS, TIENDA } from '../tema';
 import { Boton, Pantalla, T } from '../ui';
@@ -97,6 +97,6 @@ function Resultado({ datos, bien, otra, salir }: { datos: Datos; bien: number; o
     </View>
     {datos.mejor > bien ? <T style={{ color: C.blanco, fontSize: 19, textAlign: 'center', marginTop: 12 }}>{tr('Tu mejor resultado: {n} de 10', { n: datos.mejor })}</T> : null}
     {aviso ? <T style={{ color: C.blanco, textAlign: 'center', marginTop: 12 }}>{aviso}</T> : null}
-    <Avance datos={datos} juego="trivia" />
+    <Avance datos={datos} />
   </Pantalla>;
 }

@@ -9,7 +9,7 @@ import type { Cambiar, Datos } from '../guardado';
 import { tr } from '../idioma';
 import { acabado, BULTOS, cabe, cambiar as cambiarBultos, ESTRELLAS_CARGA, estrellasCarga, hayLugar, jugar, LADO, leerViaje, MANO, nuevoViaje, parada, PARADAS, tanda, tandaDelDia, TANDAS_DIA, type Viaje } from '../logic/parrilla';
 import { conSemilla, numeroDe } from '../logic/reto';
-import type { Juego } from '../logic/ruta';
+import type { Juego } from '../logic/juego';
 import { cargaHecha, retoHecho } from '../logic/hoy';
 import type { Destino } from './Inicio';
 import { sonar } from '../sonido';
@@ -235,6 +235,6 @@ function Llegada({ modo, v, antes, hoy, datos, otra, salir, aReto }: { aReto?: (
       {falta ? <T testID="falta-poco" style={{ fontSize: 20, lineHeight: 28, color: C.blanco, textAlign: 'center', marginTop: 6 }}>{falta}</T> : null}
     </View>
     {aviso ? <T style={{ color: C.sol, textAlign: 'center', marginTop: 12 }}>{aviso}</T> : null}
-    <Avance datos={datos} juego="parrilla" />
+    <Avance datos={datos} />
   </Pantalla>;
 }

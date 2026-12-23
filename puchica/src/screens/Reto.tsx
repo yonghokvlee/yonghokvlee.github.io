@@ -8,7 +8,7 @@ import { Avance } from '../Avance';
 import { pedirAvisos } from '../avisos';
 import { pregunta, tr } from '../idioma';
 import { marcar } from '../logic/mazo';
-import type { Juego } from '../logic/ruta';
+import type { Juego } from '../logic/juego';
 import { cargaHecha } from '../logic/hoy';
 import type { Destino } from './Inicio';
 import { sonar } from '../sonido';
@@ -59,6 +59,6 @@ export function Reto({ datos, cambiar, salir, terminada, festejar, ir }: { ir: (
       if (await pedirAvisos()) { cambiar({ avisos: true }); setAviso(tr('¡Hecho! Un aviso al día, y si no jugás en una semana me callo.')); } else setAviso(tr('El teléfono no dio permiso. Podés activarlo en los ajustes.'));
     }} /></View>}
     {aviso ? <T style={{ color: C.sol, textAlign: 'center', marginTop: 12 }}>{aviso}</T> : null}
-    <Avance datos={datos} juego="reto" />
+    <Avance datos={datos} />
   </Pantalla>;
 }

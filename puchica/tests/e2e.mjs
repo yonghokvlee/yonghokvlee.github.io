@@ -247,7 +247,7 @@ await paso('C2', async () => {
   exige('C2', new Set(vistas).size === 7, `palabras repetidas: ${vistas}`);
   await p.clock.fastForward(60000); await id('total').waitFor(); await revisar('15-resultado');
   exige('C2', (await id('total').innerText()) === '5', `total ${await id('total').innerText()}`);
-  exige('C2', /km|cumplida/.test(await id('avance-km').innerText()), 'no sumó la ruta diaria');
+  exige('C2', /Próxima calcomanía/.test(await id('avance').innerText()), 'no enseña la próxima meta');
   exige('C2', (await id('res-ok').count()) === 5 && (await id('res-paso').count()) === 2, 'lista no coincide');
   await id('res-paso').first().click(); exige('F4', (await id('total').innerText()) === '6', 'no se puede corregir un error');
   await salirDe('otra'); await id('listo').waitFor(); await revisar('15b-pasar'); exige('C2', /6/.test(await id('superar').innerText()), 'no dice cuánto superar'); await toque('listo');
@@ -305,7 +305,7 @@ await paso('C3', async () => {
   exige('F4', (await id('explica').count()) === 0, 'el viaje apura con reloj');
   const n = await viajar(2, (t) => revisar(`17a-${t}`)); exige('C3', n > 8 && n < 25, `pasos del viaje: ${n}`); await revisar('17b-viaje');
   const t = []; t.push(...await salirDe('otra')); await viajar(0); t.push(...await salirDe('otra')); await viajar(0); const g = await salirDe('a-mapa', '17c-fiesta'); t.push(...g);
-  exige('C3', g[0] === 'Mapa en Relieve', `postal: ${g}`); exige('C3', t.includes('¡Ruta de hoy cumplida!') || (await id('depto-hecho').count()) === 1, `festejos: ${t}`);
+  exige('C3', g[0] === 'Mapa en Relieve', `postal: ${g}`); exige('C3', (await id('depto-hecho').count()) === 1, `festejos: ${t}`);
   exige('C3', (await id('depto-hecho').count()) === 1, 'no avanzó de departamento'); await p.clock.runFor(200); await revisar('17d-mapa');
   await inicio(); exige('C4', (await id('ruta-trivia').innerText()).includes('Sacatepéquez'), 'el avance del mapa se perdió');
   await entrar('trivia'); await toque('repetir-0'); await viajar(0); await salirDe('a-mapa'); exige('C3', (await id('depto-hecho').count()) === 1, 'repetir un viaje movió el mapa');
@@ -335,7 +335,7 @@ await paso('C3', async () => {
   exige('C3', (await id('pregunta').innerText()) !== primera, 'mañana salió la misma pregunta');
   for (let i = 0; i < 5; i++) { q = await id('pregunta').innerText(); await responder(true); }
   exige('C3', (await id('racha').innerText()) === 'Racha de 2 días', `racha: ${await id('racha').innerText()}`);
-  await salirDe('atras'); await toque('calcomanias'); await id('a-jugar').waitFor(); await p.clock.runFor(4000); await revisar('23-calcomanias');
+  await salirDe('atras'); await toque('ayuda'); await toque('calcomanias'); await id('a-jugar').waitFor(); await p.clock.runFor(4000); await revisar('23-calcomanias');
   const n = await id('calco-si').count(); exige('C3', n >= 4 && n < 15, `calcomanías: ${n}`);
   // El aviso de calcomanía nueva, en un teléfono limpio.
   await limpio(); await toque('reto'); await toque('arrancar');
@@ -345,9 +345,7 @@ await paso('C3', async () => {
   await toque('reto'); const g = await salirDe('atras'); exige('C3', g.length === 1 && !f.includes(g[0]), `segundos festejos: ${g}`);
   await toque('reto'); exige('C3', !(await salirDe('atras')).length, 'los festejos se repiten'); await entrar('trivia'); await toque('rapido');
   for (let i = 0; i < 10; i++) { await toque('op-0'); await toque('siguiente'); }
-  exige('C3', !(await salirDe('otra')).includes('¡Ruta de hoy cumplida!'), 'ruta antes de tiempo'); await id('pregunta').waitFor();
-  for (let i = 0; i < 10; i++) { await toque('op-0'); await toque('siguiente'); }
-  exige('C3', (await salirDe('atras', '25-ruta')).includes('¡Ruta de hoy cumplida!'), 'no festejó la ruta'); await toque('atras'); await id('ruta-impostor').waitFor();
+  await salirDe('otra'); await id('pregunta').waitFor(); await inicio();
 });
 // --- La Parrilla: arrastrar, tocar, salir y seguir, perder, récord, carga del día
 const guardado = () => p.evaluate(() => JSON.parse(localStorage.getItem('puchica:v1')));
@@ -405,13 +403,15 @@ await paso('G3', async () => {
   exige('G3', (await id('racha-inicio').innerText()).includes('1') && (await guardado()).viaje === v, 'no guardó la racha o el viaje'); exige('G3', (await guardado()).partidas === 0, 'contó como partida terminada');
 });
 await paso('G4', async () => {
-  await limpio(); for (const x of ['reto', 'carga', 'calcomanias', 'ruta-diaria']) exige('G4', await aLaVista(x), `${x} no se ve al abrir`);
+  await limpio(); for (const x of ['reto', 'carga', 'ruta-trivia', 'ruta-parrilla', 'ruta-impostor', 'ruta-frente']) exige('G4', await aLaVista(x), `${x} no se ve al abrir`);
+  // Simple: siete cosas que tocar en total, y una sola grande.
+  const b = await p.getByRole('button').evaluateAll((l) => l.map((x) => x.dataset.testid)); exige('G4', b.length <= 7, `demasiadas cosas en el inicio: ${b}`);
   await toque('carga'); await id('tablero').waitFor(); await inicio(); await toque('carga'); for (let n = 0; n < 40 && !(await id('total').count()); n++) await poner('carga');
-  await id('total').waitFor(); await salirDe('atras'); await id('carga').waitFor(); await revisar('27-hoy'); exige('G4', /cumplida/.test(await id('carga').innerText()), 'inicio no dice que la carga ya está');
+  await id('total').waitFor(); await salirDe('atras'); await id('carga').waitFor(); await revisar('27-hoy'); exige('G4', /puntos/.test(await id('carga').innerText()) && /Te falta una/.test(await id('hoy-dice').innerText()), 'inicio no dice que la carga ya está');
   // Con la carga hecha, el resultado lleva al reto; al terminar los dos hay premio, una sola vez, y sirve en el viaje que sigue.
   await toque('carga'); await salirDe('a-reto'); await toque('arrancar'); for (let i = 0; i < 5; i++) { await toque('op-0'); await toque('siguiente'); }
   const r = await salirDe('otra-cosa', '28-redondo'); exige('G4', r[0] === '¡Día redondo!', `sin premio por el día completo: ${r}`); await revisar('28-inicio-redondo');
-  exige('G4', /redondo/.test(await id('ruta-diaria').innerText()) && (await guardado()).regalos === 1, 'inicio no celebra el día completo');
+  exige('G4', /redondo/.test(await id('hoy-dice').innerText()) && (await guardado()).regalos === 1, 'inicio no celebra el día completo');
   await toque('reto'); exige('G4', !(await salirDe('otra-cosa')).includes('¡Día redondo!'), 'premia dos veces el mismo día');
   await dejar({ viaje: '' }); await toque('ruta-parrilla'); await id('regalos').waitFor(); await revisar('28-regalos'); await toque('arrancar'); await id('tablero').waitFor(); const g2 = await guardado(); exige('G4', JSON.parse(g2.viaje).cambios === 2 && g2.regalos === 0, 'el regalo no llegó al viaje');
 });
@@ -439,16 +439,15 @@ await paso('H1', async () => {
 });
 // --- En inglés y en coreano: las mismas pantallas, sin español suelto y sin desbordes
 for (const [cod, TEXTOS, GLOSAS] of [['en', EN, GLOSAS_EN], ['ko', KO, GLOSAS_KO]]) await paso('D3', async () => {
-  const soyImpostor = TEXTOS['Sos el impostor'], cumplido = TEXTOS['Reto cumplido'];
-  await limpio(); await toque('idioma'); await revisar(`${cod}-idiomas`); await toque(`idioma-${cod}`);
+  const soyImpostor = TEXTOS['Sos el impostor'], cumplido = TEXTOS['Te falta una.'];
+  await limpio(); await toque('ayuda'); await toque('idioma'); await revisar(`${cod}-idiomas`); await toque(`idioma-${cod}`);
   const español = new Set(Object.entries(TEXTOS).filter(([es, en]) => es !== en && es.length > 4).map(([es]) => es.trim()).filter((x) => !(x in CHAPINAS)));
   const ver = async (n) => {
     await revisar(`${cod}-${n}`);
     const t = await p.evaluate(() => { const o = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) o.push(w.currentNode.data.trim()); return o; });
     exige('D3', !t.some((x) => español.has(x)), `${cod} ${n} en español: ${t.filter((x) => español.has(x))}`);
   };
-  await ver('inicio'); await toque('ayuda'); await ver('ayuda'); await toque('entendido');
-  await toque('calcomanias'); await ver('calcomanias'); await toque('a-jugar');
+  await ver('inicio'); await toque('ayuda'); await ver('ayuda'); await toque('calcomanias'); await ver('calcomanias'); await toque('a-jugar');
   await toque('ruta-impostor'); await id('arrancar').waitFor(); await ver('mesa'); await toque('opciones'); await ver('mesa-opciones'); await toque('arrancar');
   const c = await id('carta').boundingBox(); let hecho = false;
   for (let i = 0; i < 4; i++) {
@@ -474,12 +473,12 @@ for (const [cod, TEXTOS, GLOSAS] of [['en', EN, GLOSAS_EN], ['ko', KO, GLOSAS_KO
   await inicio(); await toque('reto'); await ver('reto-inicio'); await toque('arrancar'); for (let i = 0; i < 5; i++) { await toque('op-1'); await toque('siguiente'); }
   await id('reto-total').waitFor(); await p.clock.runFor(4500); await ver('reto');
   await toque('avisar'); await p.waitForTimeout(100); await ver('reto-aviso');
-  await salirDe('atras', `${cod}-fiesta`); await id('idioma').waitFor(); exige('C4', (await p.locator('body').innerText()).includes(cumplido), 'no guardó el idioma');
+  await salirDe('atras', `${cod}-fiesta`); await id('hoy').waitFor(); exige('C4', (await p.locator('body').innerText()).includes(cumplido), 'no guardó el idioma');
   await p.evaluate((c) => localStorage.setItem('puchica:v1', JSON.stringify({ idioma: c })), cod); await p.reload(); await id('pregunta').waitFor(); await ver('prueba');
   for (let i = 0; i < 3; i++) { await toque('op-0'); await toque('siguiente'); } await ver('bienvenida'); await toque('a-solas'); await id('viaje').waitFor(); await toque('atras');
   await toque('ruta-parrilla'); await ver('parrilla'); await toque('arrancar'); await ver('parrilla-tablero'); await toque('bulto-0'); await ver('parrilla-tocado'); await inicio(); await jugarCarga(); await ver('parrilla-fin'); await inicio(); await toque('reto'); await toque('arrancar'); await id('pregunta').waitFor();
   for (let i = 0; i < 5; i++) { await toque('op-1'); await toque('siguiente'); }
-  await inicio(); exige('C4', (await p.locator('body').innerText()).includes(cumplido), 'el idioma se perdió al reabrir');
+  await inicio(); exige('C4', (await p.locator('body').innerText()).includes(TEXTOS['¡Día redondo! Mañana hay más.']), 'el idioma se perdió al reabrir');
 });
 exige('C5', externas.length === 0, `externas: ${externas}`);
 exige('C5', errores.length === 0, `errores: ${[...new Set(errores)].slice(0, 4)}`);

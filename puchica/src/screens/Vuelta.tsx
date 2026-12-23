@@ -9,7 +9,7 @@ import { tr } from '../idioma';
 import { marcar, sacar } from '../logic/mazo';
 import { preguntasDe } from '../logic/lugares';
 import { reservadas } from '../logic/reservadas';
-import type { Juego } from '../logic/ruta';
+import type { Juego } from '../logic/juego';
 import { armarViaje, CON_GLOSA, estrellas, PALABRAS_POR_VIAJE, type Paso } from '../logic/viaje';
 import { sonar } from '../sonido';
 import { C, F, RUTAS } from '../tema';
@@ -52,7 +52,7 @@ function Vuelta({ datos, cambiar, salir, terminada, festejar, rapido }: P & { ra
       <Estrellas n={e} lado={54} />
       <T testID="viaje-fin" style={{ color: C.sol, fontFamily: F.grande, fontSize: 30, lineHeight: 42, textAlign: 'center' }}>{e === 3 ? tr('¡Sin un solo error!') : tr('¡Llegaste!')}</T>
       <T style={{ color: C.blanco, fontSize: 21, lineHeight: 29, textAlign: 'center', marginTop: 6 }}>{deja ? deja === 1 ? tr('Te falta 1 viaje para la postal de {d}.', { d: dep }) : tr('Te faltan {n} viajes para la postal de {d}.', { n: deja, d: dep }) : tr('Ganaste la postal de {d}.', { d: dep })}</T>
-      <Avance datos={datos} juego="viaje" />
+      <Avance datos={datos} />
     </Pantalla>;
   }
   return <Mapa datos={datos} salir={salir} viajar={arrancar} rapido={rapido} />;

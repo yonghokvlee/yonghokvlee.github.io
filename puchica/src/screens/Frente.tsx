@@ -8,7 +8,7 @@ import { inclinar } from '../logic/frente';
 import { marcar, sacar } from '../logic/mazo';
 import { Avance } from '../Avance';
 import { glosa, idiomaPuesto, tr } from '../idioma';
-import type { Juego } from '../logic/ruta';
+import type { Juego } from '../logic/juego';
 import { sonar } from '../sonido';
 import { C, F, RUTAS } from '../tema';
 import { Atras, Boton, Categorias, e, Ficha, Opciones, Pantalla, Reglas, T, Titulo, useAtras } from '../ui';
@@ -60,7 +60,7 @@ export function Frente({ datos, cambiar, salir, terminada, festejar }: { datos: 
         <T style={{ flex: 1, fontFamily: r.ok ? F.fuerte : F.texto, fontSize: 19 }}>{r.t}</T><T style={{ color: r.ok ? C.verde : C.cafe, fontFamily: F.medio }}>{r.ok ? tr('Cabal') : tr('Paso')}</T>
       </Pressable>)}
         <T style={{ color: C.cafe, marginTop: 8 }}>{tr('¿Un error? Tocá la palabra para cambiarla.')}</T></View> : null}
-      <Avance datos={datos} juego="frente" />
+      <Avance datos={datos} />
     </Pantalla>;
   }
   return <Pantalla color={COLOR} titulo={tr(RUTAS.frente.nombre)} salir={salir} pie={<Boton texto={tr('¡Dale, dale!')} testID="arrancar" onPress={arrancar} />}>

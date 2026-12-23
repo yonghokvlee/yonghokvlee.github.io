@@ -1,4 +1,4 @@
-import type { Juego } from './logic/ruta';
+import type { Juego } from './logic/juego';
 
 /** Las reglas de cada juego, en tres pasos. Salen al empezar por primera vez y en la ayuda. */
 export const REGLAS: Record<Exclude<Juego, 'reto' | 'prueba' | 'viaje'>, string[]> = {

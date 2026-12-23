@@ -24,7 +24,6 @@ import { DEPTOS, POR_DEPTO, VIAJES } from '../src/data/deptos.ts';
 import { preguntasDe } from '../src/logic/lugares.ts';
 import { GRUPO, proximos, RACHA, SOLO, ULTIMO } from '../src/logic/avisos.ts';
 import { anotar, CERO, leerCuenta, REGLAS as TOPES, toca } from '../src/anuncios/politica.ts';
-import { KM_META, nivel, NIVELES, sumarKm } from '../src/logic/ruta.ts';
 
 // Generador con semilla: los resultados son reproducibles.
 const semilla = (s: number) => () => {
@@ -159,13 +158,6 @@ test('B3 calcomanías: ninguna al empezar y todas alcanzables', () => {
   assert.equal(proxima({ ...(cero as object), partidas: 1, atrapados: 2 } as never)?.id, 'lupa');
 });
 
-test('B3 ruta diaria: suma, reinicia cada día y sube de nivel', () => {
-  let d = { km: 0, kmHoy: 0, kmDia: -1 };
-  d = sumarKm(d, 'reto', 5); d = sumarKm(d, 'impostor', 5); d = sumarKm(d, 'frente', 5);
-  assert.deepEqual(d, { km: 20, kmHoy: KM_META, kmDia: 5 });
-  assert.deepEqual(sumarKm(d, 'trivia', 6), { km: 28, kmHoy: 8, kmDia: 6 });
-  assert.equal(nivel(0), 0); assert.equal(nivel(59), 0); assert.equal(nivel(60), 1); assert.equal(nivel(99999), NIVELES.length - 1);
-});
 
 test('B2 La Parrilla: poner, vaciar, puntos y final', () => {
   const vacia = Array(LADO * LADO).fill(0), uno = 0, cinco = BULTOS.findIndex((b) => b.c.length === 5 && b.c.every(([, y]) => y === 0));
@@ -226,7 +218,7 @@ test('B5 inglés y coreano completos: nada se queda en español', () => {
   const archivos = ['App.tsx', 'src/ui.tsx', 'src/Avance.tsx', 'src/Postal.tsx', 'src/logic/viaje.ts', 'src/avisos.ts', ...readdirSync('src/screens').map((f) => `src/screens/${f}`)];
   const usados = archivos.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/tr\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\n/g, '\n')));
   assert.ok(usados.length > 80, String(usados.length));
-  const datos = [...CATEGORIAS.map((c) => c.nombre), ...EVENTOS.flatMap((x) => [x.t, x.d]), ...CALCOMANIAS.flatMap((c) => [c.nombre, c.como]), ...NIVELES.map((n) => n.t), ...Object.values(REGLAS).flat(), ...DEPTOS.map((d) => d.d), ...[...SOLO, ...GRUPO, RACHA, ULTIMO].flat(), ...Array.from({ length: 11 }, (_, i) => titulo(i)).flatMap((x) => [x.t, x.d])];
+  const datos = [...CATEGORIAS.map((c) => c.nombre), ...EVENTOS.flatMap((x) => [x.t, x.d]), ...CALCOMANIAS.flatMap((c) => [c.nombre, c.como]), ...Object.values(REGLAS).flat(), ...DEPTOS.map((d) => d.d), ...[...SOLO, ...GRUPO, RACHA, ULTIMO].flat(), ...Array.from({ length: 11 }, (_, i) => titulo(i)).flatMap((x) => [x.t, x.d])];
   for (const [idioma, TEXTOS, GLOSAS, TRIVIA] of [['en', EN, GLOSAS_EN, PREGUNTAS_EN], ['ko', KO, GLOSAS_KO, PREGUNTAS_KO]] as const) {
     assert.deepEqual([...new Set([...usados, ...datos])].filter((s) => !(s in TEXTOS)), [], idioma);
     for (const [es, t] of Object.entries(TEXTOS)) assert.deepEqual((t.match(/\{\w+\}/g) ?? []).sort(), (es.match(/\{\w+\}/g) ?? []).sort(), es);

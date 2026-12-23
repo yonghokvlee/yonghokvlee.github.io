@@ -6,7 +6,6 @@ import type { Cambiar, Datos } from '../guardado';
 import { pregunta, tr } from '../idioma';
 import { marcar } from '../logic/mazo';
 import { numeroDe, seguirRacha } from '../logic/reto';
-import { KM_META, sumarKm } from '../logic/ruta';
 import { armar } from '../logic/trivia';
 import { sonar } from '../sonido';
 import { C, F, RUTAS } from '../tema';
@@ -23,7 +22,7 @@ export function Prueba({ datos, cambiar, ir }: { datos: Datos; cambiar: Cambiar;
     setI(i + 1);
     if (i + 1 < FACILES.length) return;
     sonar('fin');
-    cambiar({ partidas: datos.partidas + 1, calcomanias: [...datos.calcomanias, 'llanta'], vistasTrivia: marcar(datos.vistasTrivia, FACILES), ...sumarKm(datos, 'prueba', hoy), racha: seguirRacha(datos.racha, datos.rachaUltimo, hoy), rachaUltimo: hoy, rachaMax: Math.max(1, datos.rachaMax) });
+    cambiar({ partidas: datos.partidas + 1, calcomanias: [...datos.calcomanias, 'llanta'], vistasTrivia: marcar(datos.vistasTrivia, FACILES), racha: seguirRacha(datos.racha, datos.rachaUltimo, hoy), rachaUltimo: hoy, rachaMax: Math.max(1, datos.rachaMax) });
   };
   const a = (d: Destino | 'inicio') => { cambiar({ probado: true }); ir(d); };
   if (i < FACILES.length) return <Pregunta key={i} n={i} total={FACILES.length} t={turnos[i]} sinReloj parte={i / FACILES.length} dice={i === 0 ? tr('Soy Chepe, el brocha de esta camioneta. Va una fácil: me estás viendo.') : i === 1 ? tr('Va la segunda. ¡Dale, dale!') : tr('Última y te subís.')} salir={() => a('inicio')} seguir={seguir} />;
@@ -33,7 +32,7 @@ export function Prueba({ datos, cambiar, ir }: { datos: Datos; cambiar: Cambiar;
       <Calco id="llanta" lado={150} ganada />
       <T style={{ color: C.blanco, fontSize: 20, marginTop: 14 }}>{tr('Tu primera calcomanía')}</T>
       <T style={{ color: C.sol, fontFamily: F.grande, fontSize: 32, lineHeight: 44, textAlign: 'center' }}>{tr('Primer viaje')}</T>
-      <T style={{ color: C.blanco, fontSize: 20, lineHeight: 28, textAlign: 'center', marginTop: 8 }}>{tr('Ya llevás {a} de los {b} km de hoy y tu primer día de racha. ¿Seguimos?', { a: datos.kmHoy, b: KM_META })}</T>
+      <T style={{ color: C.blanco, fontSize: 20, lineHeight: 28, textAlign: 'center', marginTop: 8 }}>{tr('Y tu primer día de racha. ¿Seguimos?')}</T>
     </View>
   </Pantalla>;
 }
