@@ -1,5 +1,5 @@
 // Las 34 personas usan la app de verdad en un navegador: todas hacen dos vueltas, y se reparten el examen, el contrarreloj, las señales y la guantera.
-// Busca errores, textos cortados, botones chicos y cosas tapadas. Uso: node scripts/recorrer.mjs (necesita dist/)
+// Busca errores, textos cortados, botones chicos y cosas tapadas. Uso: node scripts/recorrer.mjs [nombres separados por coma] (necesita dist/)
 import { createRequire } from 'node:module';
 import { azar } from '../src/motor.ts';
 import { PERSONAS } from './personas.mjs';
@@ -23,15 +23,18 @@ async function una(p, k) {
   const a = Date.now(); await g.goto(srv.url); await t('empezar').waitFor(); await nota('portada'); await t('empezar').click(); await t('siguiente').waitFor(); await nota('muestra'); await t(k % 2 ? 'saltar' : 'siguiente').click(); await t(`lic-${p.lic}`).waitFor(); await nota('escoger licencia'); await t(`lic-${p.lic}`).click(); await t('auto-B').waitFor(); await g.waitForTimeout(450); await t('auto-B').click(); await t('seguir').waitFor(); tiempos.push(Date.now() - a);
   await vuelta('vuelta 1'); await t('listo').click(); await g.waitForTimeout(100); await nota('inicio');
   if (k % 3 === 0) { await t('ir-examen').click(); await nota('largo del examen'); const largo = k % 2 ? 50 : 25; await t(k % 2 ? 'largo' : 'corto').click(); for (let n = 0; n < largo; n++) { await contesta(); await nota('examen'); await t('seguir').click(); } await t('nota-examen').waitFor(); await nota('resultado'); await t('listo').click(); }
-  if (k % 6 === 1) { await t('ir-temas').click(); await t('tema-senales').click(); await t('ir-contra').click(); for (let n = 0; n < 6; n++) { await g.waitForTimeout(100); await nota('contra'); await t(`op-${n % 2}`).click(); await g.waitForTimeout(1150); } await t('salir').click(); await t('atras').click(); await t('atras').click(); }
+  const llegada = async () => { if (await t('llegada').count()) { await nota('llegada'); await t(k % 2 ? 'usar-auto' : 'seguir-igual').click(); await g.waitForTimeout(80); } };
+  await llegada(); await t('ir-viaje').click(); await nota('viaje'); await t('atras').click(); await llegada();
+  if (k % 2) { await t('ir-agente').click(); await nota('agente'); await t('dirigir').click(); for (let n = 0; n < 90 && !(await t('turno-fin').count()); n++) { await g.waitForTimeout(1100); if (n === 8) await nota('agente jugando'); if (n % 3 === 1 && !(await t('turno-fin').count())) await t('cruce').click({ position: { x: 90, y: 60 } }).catch(() => {}); } await g.waitForTimeout(800); await nota('agente fin'); await t('salir').click(); await g.waitForTimeout(80); await llegada(); }
+  if (k % 6 === 1) { await t('ir-temas').click(); await t('tema-senales').click(); await t('ir-contra').click(); for (let n = 0; n < 6; n++) { await g.waitForTimeout(100); await nota('contra'); await t(`op-${n % 2}`).click(); await g.waitForTimeout(1150); } await t('salir').click(); await t('arrancar').waitFor(); await llegada(); }
   if (k % 6 === 4) { await t('ir-pico').click(); for (let n = 0; n < 60 && !(await t('pico-fin').count()); n++) { if (await t('seguir').count()) { await quieta(); await nota('hora pico'); await t('seguir').click(); } else if (await t('auto-A').count()) { await g.waitForTimeout(450); const b = await t(r() < 0.5 ? 'auto-A' : 'auto-B').boundingBox(); if (b) await g.mouse.click(b.x + b.width / 2, b.y + b.height / 2); } await g.waitForTimeout(150); } await t('pico-fin').waitFor(); await nota('hora pico fin'); await t('listo').click(); }
   if (k % 3 === 2) { await t('ir-temas').click(); await nota('temas'); await t('tema-senales').click(); await nota('señales'); await t('senal-ganado').click(); await nota('señal abierta'); await t('atras').click(); await t('atras').click();
   await t('ir-guantera').click(); await nota('guantera'); for (const x of ['multas', 'choque', 'dia', 'milic']) { await t(`hoja-${x}`).click(); await g.waitForTimeout(40); await nota(x); if (x === 'multas') { await t('buscar').fill({ es: 'semaforo', en: 'helmet', ko: '헬멧' }[p.idioma]); if (!(await t('multa').count())) malo.set('multas: no encuentra', [p.nombre]); } await t('atras').click(); }
   await t('atras').click(); await t('ajustes').click(); await nota('ajustes'); for (const x of ['ir-privacidad', 'ir-licencias']) { await t(x).click(); await nota(x); await t('atras').click(); } await t('atras').click(); }
-  await t('arrancar').click(); await t('salir').waitFor(); await vuelta('vuelta 2');
+  await llegada(); await t('arrancar').click(); await g.waitForTimeout(80); await llegada(); await t('salir').waitFor(); await vuelta('vuelta 2');
   await g.reload(); await t('nota').waitFor(); await c.close();
 }
-const cola = PERSONAS.map((p, k) => [p, k]); await Promise.all(Array.from({ length: 8 }, async () => { for (let x; (x = cola.shift()); ) await una(...x).catch((e) => malo.set(`${x[0].nombre}: ${e.message.split('\n').slice(0, 14).join(' ')}`, [x[0].nombre])); }));
+const solo = process.argv[2]?.split(','), cola = PERSONAS.map((p, k) => [p, k]).filter(([p]) => !solo || solo.includes(p.nombre)); await Promise.all(Array.from({ length: 8 }, async () => { for (let x; (x = cola.shift()); ) await una(...x).catch((e) => malo.set(`${x[0].nombre}: ${e.message.split('\n').slice(0, 14).join(' ')}`, [x[0].nombre])); }));
 await nav.close(); srv.cerrar(); tiempos.sort((a, b) => a - b);
 console.log(`${PERSONAS.length} personas, ${((Date.now() - t0) / 1000).toFixed(0)} s. De abrir a la primera respuesta corregida: ${tiempos[tiempos.length >> 1]} ms (toque inmediato)`);
 for (const [m, q] of malo) console.log('MAL', m, `(${q.length}: ${[...new Set(q)].slice(0, 4).join(', ')})`); if (!malo.size) console.log('Sin problemas'); process.exit(malo.size ? 1 : 0);

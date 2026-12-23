@@ -1,7 +1,7 @@
 import type { Auto, Brazo, ClaseAuto, Escena } from './data/tipos.ts';
 /** Todo se dibuja en un cuadro de 360 x 360 con el cruce al centro. Se maneja por la derecha. */
 export const LADO = 360, MEDIA = 48, CARRIL = 24;
-export const TALLA: Record<ClaseAuto, [number, number]> = { carro: [27, 50], pickup: [28, 56], bus: [33, 84], moto: [16, 36], bici: [14, 34], ambulancia: [30, 60], peaton: [20, 20] };
+export const TALLA: Record<ClaseAuto, [number, number]> = { carro: [27, 50], pickup: [28, 56], bus: [33, 84], moto: [16, 36], bici: [14, 34], ambulancia: [30, 60], peaton: [20, 20], tuctuc: [26, 42], jeep: [28, 50] };
 const GIRO: Record<Brazo, number> = { S: 0, O: 90, N: 180, E: 270 };
 const VUELTA: Brazo[] = ['S', 'O', 'N', 'E'];
 export type Punto = { x: number; y: number; g: number };

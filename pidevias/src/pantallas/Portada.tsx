@@ -6,6 +6,7 @@ import { C } from '../tema.ts';
 import { tx } from '../textos.ts';
 import { AlInicio, Boton, Fila, Icono, Tx } from '../ui/Base.tsx';
 import { item } from '../motor.ts';
+import { Carnet } from '../ui/Carnet.tsx';
 import { Camino } from '../ui/Camino.tsx';
 import { CruceVivo } from '../ui/Cruce.tsx';
 /** Un cruce que se contesta solo, para ver cómo se juega antes de jugar. */
@@ -24,7 +25,8 @@ export function Portada({ e, w, h, arriba, prende, otra, alEscoger }: { e: Estad
   return (
     <View style={{ flex: 1 }}><ScrollView style={{ flex: 1, backgroundColor: '#fff' }} contentContainerStyle={{ flexGrow: 1 }} bounces={false} showsVerticalScrollIndicator={false}>
       {paso === 'muestra' ? <View style={{ paddingTop: arriba, backgroundColor: C.acera }}><Muestra lado={Math.min(w, alto - arriba)} w={w} idioma={e.idioma} prende={prende} /></View>
-        : <Camino portada w={w} h={alto} nota={null} meta={h < 700 ? 66 : 74} idioma={e.idioma} prende={prende} arranca={sale} rotulo="Pidevías" />}
+        : <Camino portada w={w} h={alto} nota={null} meta={h < 700 ? 66 : 74} idioma={e.idioma} prende={prende} arranca={sale} rotulo={t('queEs')} />}
+      {paso === 'saludo' && <Carnet w={Math.min(230, w * 0.6)} style={{ position: 'absolute', left: (w - Math.min(230, w * 0.6)) / 2 - w * 0.06, top: Math.max(arriba + 40, alto - Math.min(230, w * 0.6) * 0.63 - 26) }} />}
       <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 10 }}>
         {paso === 'licencia' ? <>
           <Tx t={25} p="g" style={{ letterSpacing: -0.3 }}>{t('licTitulo')}</Tx>

@@ -47,6 +47,9 @@ const Brazos = React.memo(function Brazos({ e }: { e: Escena }) {
   );
 });
 const LETRERO = { NS: { left: '50%', top: 10 }, EO: { left: 8, top: '50%' } } as const;
+/** El cruce vacío, para el juego de dirigir el tránsito. */
+export const Fondo = React.memo(({ lado, ancho }: { lado: number; ancho: number }) => { const k = lado / LADO; return <Svg width={ancho} height={lado} viewBox={`${(LADO - ancho / k) / 2} 0 ${ancho / k} ${LADO}`}><Manzanas /><Brazos e={VACIO} /></Svg>; });
+const VACIO: Escena = { autos: [] };
 export type EstadoCruce = 'espera' | 'bien' | 'mal';
 export function CruceVivo({ e, orden, lado, ancho = lado, idioma, estado, toque, alTocar, prende, llama }: { e: Escena; orden: Auto['id'][]; lado: number; ancho?: number; idioma: Idioma; estado: EstadoCruce; toque: string | null; alTocar: (id: Auto['id']) => void; prende: boolean; llama?: boolean }) {
   const k = lado / LADO, rutas = useMemo(() => e.autos.map((v) => camino(e, v)), [e]);
@@ -76,7 +79,7 @@ export function CruceVivo({ e, orden, lado, ancho = lado, idioma, estado, toque,
         return (
           <Animated.View key={v.id} pointerEvents="box-none" style={{ position: 'absolute', left: -dentro / 2, top: -dentro / 2, width: dentro, height: dentro, alignItems: 'center', justifyContent: 'center', opacity: vuelve, zIndex: v.k === 'peaton' ? 3 : 2, transform: [{ translateX: x.interpolate({ inputRange: pasos, outputRange: r.map((p) => p.x * k) }) }, { translateY: x.interpolate({ inputRange: pasos, outputRange: r.map((p) => p.y * k) }) }, { translateX: entra.interpolate({ inputRange: [0, 1], outputRange: [sx * quieto, 0] }) }, { translateY: entra.interpolate({ inputRange: [0, 1], outputRange: [sy * quieto, 0] }) }] }}>
             <View pointerEvents="none" style={{ width: dentro, height: dentro, alignItems: 'center', justifyContent: 'center' }}>
-              <Animated.View style={{ transform: [{ rotate: x.interpolate({ inputRange: pasos, outputRange: r.map((p) => `${p.g}deg`) }) }] }}><Vehiculo k={v.k} color={v.color ?? PINTURA[v.id]} escala={k} pide={pide} prende={prende} sirena={v.k === 'ambulancia'} /></Animated.View>
+              <Animated.View style={{ transform: [{ rotate: x.interpolate({ inputRange: pasos, outputRange: r.map((p) => `${p.g}deg`) }) }] }}><Vehiculo k={v.k} color={v.color ?? (v.k === 'bus' ? PINTURA.A : PINTURA[v.id])} escala={k} pide={pide} prende={prende} sirena={v.k === 'ambulancia'} /></Animated.View>
               <View style={{ position: 'absolute', ...(v.k === 'peaton' || v.k === 'bici' || v.k === 'moto' ? { left: dentro / 2 - 11 * k - 23 } : {}), width: 23, height: 23, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: errado ? C.rojo : bueno ? C.verde : elegido ? C.tinta : '#fff', borderWidth: 1.5, transform: [{ scale: llama && prende ? 1.22 : 1 }], borderColor: errado || bueno || elegido ? '#fff' : C.tinta }}><Text allowFontScaling={false} style={{ fontFamily: F.g, fontSize: 13, lineHeight: 17, color: errado || bueno || elegido ? '#fff' : C.tinta }}>{v.id}</Text></View>
             </View>
             <Pressable testID={`auto-${v.id}`} accessibilityRole="button" accessibilityLabel={v.id} disabled={estado !== 'espera'} onPress={() => alTocar(v.id)} style={{ position: 'absolute', left: dentro / 2 - z.l, top: dentro / 2 - z.t, width: z.l + z.r, height: z.t + z.b }} />

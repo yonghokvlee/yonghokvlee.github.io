@@ -24,7 +24,7 @@ export function HoraPico({ e, w, h, prende, cambiar, alSalir }: { e: Estado; w: 
     queda.setValue(1); Animated.timing(queda, { toValue: 0, duration: tiempo(n) * 1000, easing: Easing.linear, useNativeDriver: NATIVO }).start();
     reloj.current = setTimeout(() => decir('tarde'), tiempo(n) * 1000); return () => clearTimeout(reloj.current);
   }, [n, juego, dijo, fin, decir, queda]);
-  const sigue = useCallback(() => { setDijo(null); if (vidas <= 0) { sonar('fin'); cambiar((y) => ({ ...y, pico: Math.max(y.pico, bien) })); return; } setX((y) => inventar(n + 1, r, y.tipo)); setN(n + 1); }, [vidas, bien, n, r, cambiar]);
+  const sigue = useCallback(() => { setDijo(null); if (vidas <= 0) { sonar('fin'); cambiar((y) => ({ ...y, pico: Math.max(y.pico, bien), km: y.km + bien })); return; } setX((y) => inventar(n + 1, r, y.tipo)); setN(n + 1); }, [vidas, bien, n, r, cambiar]);
   // Si acertaste, el cruce se despeja y viene el siguiente sin tocar nada.
   useEffect(() => { if (!ok) return; const id = setTimeout(sigue, 950 * x.orden.length + 250); return () => clearTimeout(id); }, [ok, sigue, x]);
   const salir = () => { cambiar((y) => ({ ...y, pico: Math.max(y.pico, bien) })); alSalir(); };

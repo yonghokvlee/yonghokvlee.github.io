@@ -3,6 +3,7 @@ import { BackHandler, Pressable, ScrollView, View } from 'react-native';
 import type { Estado } from '../guardado.ts';
 import type { Item } from '../data/tipos.ts';
 import { anotar, NOTA_MINIMA, sumarDia } from '../motor.ts';
+import { KM_ACIERTO } from '../viaje.ts';
 import { sonar } from '../sonido.ts';
 import { C } from '../tema.ts';
 import { fuente, tx } from '../textos.ts';
@@ -27,7 +28,7 @@ function Prueba({ e, items, w, h, prende, hoy, cambiar, alSalir, repasar }: Fijo
   const nota = Math.round((100 * resp.filter((r) => r.ok).length) / items.length), meta = NOTA_MINIMA[e.lic], fallos = items.filter((_, k) => resp[k] && !resp[k].ok);
   const seguir = () => {
     if (n + 1 < items.length) return setN(n + 1);
-    cambiar((x) => ({ ...x, mem: items.reduce((m, it, k) => anotar(m, it.id, resp[k].ok, hoy), x.mem), notas: [...x.notas, { n: nota, d: hoy }].slice(-20), racha: sumarDia(x.racha, hoy) }));
+    cambiar((x) => ({ ...x, km: x.km + KM_ACIERTO * resp.filter((y) => y.ok).length, mem: items.reduce((m, it, k) => anotar(m, it.id, resp[k].ok, hoy), x.mem), notas: [...x.notas, { n: nota, d: hoy }].slice(-20), racha: sumarDia(x.racha, hoy) }));
     sonar('fin'); setFin(true);
   };
   const salir = () => (resp.length ? setQuiere(true) : alSalir());
