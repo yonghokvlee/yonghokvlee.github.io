@@ -1,8 +1,10 @@
 #!/bin/bash
 # La agenda debe sobrevivir a un cierre a la fuerza justo después de guardar, y la copia a una desinstalación.
 set -e; export PATH="$PATH:$HOME/.maestro/bin"; mkdir -p pruebas; APP=com.yonghokvlee.sillallena
-falla() { adb exec-out screencap -p > pruebas/falla.png || true; adb logcat -d > pruebas/log.txt || true; grep -E "FATAL|AndroidRuntime|Capacitor|ActivityTaskManager|ActivityManager.*$APP|chromium.*CONSOLE" pruebas/log.txt | tail -50 | cut -c1-280 || true; maestro hierarchy | grep -oE '"(text|accessibilityText)" : "[^"]+"' | sort -u | head -40 || true; exit 1; }
-adb root; sleep 3; adb wait-for-device; adb shell setprop persist.sys.timezone America/Guatemala; adb shell date
+falla() { adb exec-out screencap -p > pruebas/falla.png || true; adb logcat -d > pruebas/log.txt || true; grep -E "FATAL|AndroidRuntime|Capacitor|ActivityTaskManager|ActivityManager.*$APP|chromium.*CONSOLE" pruebas/log.txt | tail -50 | cut -c1-280 || true; echo '== errores de plugins'; grep -E 'plugin error|copia: ' pruebas/log.txt | cut -c1-900 || true; maestro hierarchy | grep -oE '"(text|accessibilityText)" : "[^"]+"' | sort -u | head -40 || true; exit 1; }
+adb root; sleep 3; adb wait-for-device; adb shell setprop persist.sys.timezone America/Guatemala
+# A las 8 de la mañana: más tarde, el aviso de la primera cita del día ya habría pasado
+adb shell settings put global auto_time 0; adb shell date "$(date +%m%d)0800$(date +%Y)"; adb shell date
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk; adb logcat -c || true
 ( cd pruebas && maestro test ../tests/flujo.yaml ) || falla
 # Se abre con am start, que dice si la app arrancó: launchApp de Maestro volvió al inicio sin arrancarla y sin avisar

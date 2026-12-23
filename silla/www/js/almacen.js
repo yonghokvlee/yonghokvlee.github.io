@@ -45,17 +45,19 @@ let pendiente = '';
 async function copiaDiaria(t) {
   pendiente = ''; const d = ahora().d;
   try {
-    await Fs.writeFile({ path: `${DOC}/silla-llena-${d}.json`, directory: 'DOCUMENTS', data: t, encoding: 'utf8', recursive: true });
+    const pon = n => Fs.writeFile({ path: `${DOC}/silla-llena-${n}.json`, directory: 'DOCUMENTS', data: t, encoding: 'utf8', recursive: true });
+    // Android no deja escribir encima de un archivo que dejó otra instalación: entonces va con la hora en el nombre
+    try { await pon(d); } catch (e) { console.warn('copia: ' + (e?.message || e)); await pon(`${d}-${String(ahora().h).padStart(4, '0')}`); }
     Object.assign(estadoCopia, { dia: d, mal: false });
     const { files } = await Fs.readdir({ path: DOC, directory: 'DOCUMENTS' });
-    const viejas = files.map(f => f.name).filter(n => /^silla-llena-\d{4}-\d\d-\d\d\.json$/.test(n)).sort().slice(0, -DIAS);
+    const viejas = files.map(f => f.name).filter(n => /^silla-llena-\d{4}-\d\d-\d\d(-\d{4})?\.json$/.test(n)).sort().slice(0, -DIAS);
     for (const n of viejas) await Fs.deleteFile({ path: `${DOC}/${n}`, directory: 'DOCUMENTS' }).catch(() => {});
   } catch { estadoCopia.mal = true; }
 }
 export const alSalir = () => { if (pendiente) { clearTimeout(reloj); return copiaDiaria(pendiente); } };
 export async function miraCopia() {
   if (!nativo) return;
-  try { const { files } = await Fs.readdir({ path: DOC, directory: 'DOCUMENTS' }); estadoCopia.dia = files.map(f => /(\d{4}-\d\d-\d\d)\.json$/.exec(f.name)?.[1]).filter(Boolean).sort().pop() || ''; } catch { /* aún no hay carpeta */ }
+  try { const { files } = await Fs.readdir({ path: DOC, directory: 'DOCUMENTS' }); estadoCopia.dia = files.map(f => /(\d{4}-\d\d-\d\d)(?:-\d{4})?\.json$/.exec(f.name)?.[1]).filter(Boolean).sort().pop() || ''; } catch { /* aún no hay carpeta */ }
 }
 
 /** Manda la copia a donde la persona elija. Devuelve si salió. */
