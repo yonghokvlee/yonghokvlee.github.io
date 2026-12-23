@@ -1,0 +1,84 @@
+// Cuentas, fechas de pago y mensajes. Sin pantalla: se prueba con node.
+export const DIA = 864e5;
+export const hoy0 = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+export const nuevo = () => ({ v: 1, tienda: '', dueno: '', idioma: 'es', oculto: false, clientes: [], movs: [], respaldo: 0, listo: false });
+export const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+export const dinero = c => { const n = Math.abs(c), q = Math.floor(n / 100).toString().replace(/\B(?=(\d{3})+$)/g, ','); return (c < 0 ? '-' : '') + 'Q' + q + (n % 100 ? '.' + String(n % 100).padStart(2, '0') : ''); };
+export const movsDe = (db, cid) => db.movs.filter(m => m.cid === cid && !m.anulado).sort((a, b) => a.t - b.t);
+export const saldo = (db, cid) => db.movs.reduce((s, m) => m.cid === cid && !m.anulado ? s + (m.tipo === 'fio' ? m.c : -m.c) : s, 0);
+export const saldos = db => { const S = {}; for (const m of db.movs) if (!m.anulado) S[m.cid] = (S[m.cid] || 0) + (m.tipo === 'fio' ? m.c : -m.c); return S; };
+
+// Desde cuándo debe: los pagos cubren primero lo más viejo.
+export function debeDesde(db, cid) {
+  const M = movsDe(db, cid); let pagado = M.filter(m => m.tipo === 'pago').reduce((s, m) => s + m.c, 0);
+  for (const m of M) if (m.tipo === 'fio') { if (pagado >= m.c) pagado -= m.c; else return m.t; }
+  return 0;
+}
+const ultimo = (a, m) => new Date(a, m + 1, 0).getDate();
+// Días de pago de un cliente en un mes. La quincena cae el 15 y el último día.
+function fechas(paga, a, m) {
+  if (paga === 'mes') return [new Date(a, m, ultimo(a, m)).getTime()];
+  if (paga === 'semana') { const o = []; for (let d = 1; d <= ultimo(a, m); d++) if (new Date(a, m, d).getDay() === 6) o.push(new Date(a, m, d).getTime()); return o; }
+  if (paga === 'nose') return [];
+  return [new Date(a, m, 15).getTime(), new Date(a, m, ultimo(a, m)).getTime()];
+}
+export function pagos(paga, ahora = Date.now()) {
+  const h = hoy0(new Date(ahora)), d = new Date(h), F = [];
+  for (const k of [-1, 0, 1]) { const x = new Date(d.getFullYear(), d.getMonth() + k, 1); F.push(...fechas(paga, x.getFullYear(), x.getMonth())); }
+  F.sort((a, b) => a - b);
+  return { antes: F.filter(f => f <= h).at(-1) ?? null, sigue: F.find(f => f > h) ?? null };
+}
+const VENTANA = 3; // el día de pago y los 3 siguientes
+// A quién conviene cobrarle hoy y por qué.
+export function tocaHoy(db, ahora = Date.now()) {
+  const h = hoy0(new Date(ahora)), S = saldos(db), out = [];
+  for (const c of db.clientes) {
+    if (!(S[c.id] > 0)) continue;
+    const desde = debeDesde(db, c.id), dias = Math.round((h - hoy0(new Date(desde))) / DIA), aviso = c.aviso || 0;
+    if (c.promesa) { if (c.promesa <= h && aviso < c.promesa) out.push({ c, s: S[c.id], por: 'promesa', dias }); continue; }
+    const p = pagos(c.paga || 'quincena', ahora).antes;
+    if (p !== null && h - p <= VENTANA * DIA && aviso < p && desde < p) out.push({ c, s: S[c.id], por: 'pago', dias });
+    else if (dias >= 30 && ahora - aviso > 14 * DIA) out.push({ c, s: S[c.id], por: 'viejo', dias });
+  }
+  const orden = { promesa: 0, pago: 1, viejo: 2 };
+  return out.sort((a, b) => orden[a.por] - orden[b.por] || b.s - a.s);
+}
+export function resumen(db, ahora = Date.now()) {
+  const h = hoy0(new Date(ahora)); let fio = 0, cobro = 0, n = 0;
+  for (const m of db.movs) if (!m.anulado && m.t >= h && !m.inicial) { n++; if (m.tipo === 'fio') fio += m.c; else cobro += m.c; }
+  const S = saldos(db); return { fio, cobro, n, total: Object.values(S).reduce((a, b) => a + Math.max(0, b), 0) };
+}
+// Resumen del mes: fiado, cobrado y cuentas viejas
+export function mes(db, ahora = Date.now()) {
+  const d = new Date(ahora), a = new Date(d.getFullYear(), d.getMonth(), 1).getTime(), S = saldos(db); let fio = 0, cobro = 0;
+  for (const m of db.movs) if (!m.anulado && !m.inicial && m.t >= a && m.t <= ahora) m.tipo === 'fio' ? fio += m.c : cobro += m.c;
+  const deben = db.clientes.filter(c => S[c.id] > 0).sort((x, y) => S[y.id] - S[x.id]);
+  const viejas = deben.filter(c => ahora - debeDesde(db, c.id) > 30 * DIA);
+  return { fio, cobro, total: deben.reduce((s, c) => s + S[c.id], 0), deben: deben.slice(0, 5).map(c => ({ c, s: S[c.id] })), viejas: viejas.length, viejasQ: viejas.reduce((s, c) => s + S[c.id], 0) };
+}
+const saludo = d => d.getHours() < 12 ? 'Buenos días' : d.getHours() < 19 ? 'Buenas tardes' : 'Buenas noches';
+// En el mensaje va el nombre, no el apodo del cuaderno: "Juan el del taller" -> "Juan"; "La de la esquina" -> sin nombre.
+export const trato = n => /^(la|el)\s/i.test(n) ? '' : n.replace(/\s+(la|el)\s+.*$/i, '').trim();
+const firma = db => db.tienda ? `Le saludo de ${db.tienda}.` : 'Le saludo de la tienda.';
+// Tono según cuántas veces ya se le escribió desde su último pago.
+export function mensaje(db, c, cual, ahora = Date.now()) {
+  const d = new Date(ahora), Q = dinero(saldo(db, c.id)), i = `${saludo(d)}${trato(c.nombre) ? ', ' + trato(c.nombre) : ''}. ${firma(db)}`;
+  if (cual === 'recibo') { const p = movsDe(db, c.id).filter(m => m.tipo === 'pago').at(-1), s = saldo(db, c.id); return `${i} Recibí su pago de ${dinero(p ? p.c : 0)}. ${s > 0 ? `Le quedan ${Q}.` : 'Su cuenta queda en cero.'} ¡Muchas gracias!`; }
+  if (cual === 'cuenta') { const M = movsDe(db, c.id).slice(-8); return `${i} Le comparto su cuenta:\n${M.map(m => `${fechaCorta(m.t)}  ${m.tipo === 'fio' ? (m.nota || 'Fiado') : 'Su pago'}  ${m.tipo === 'fio' ? '' : '-'}${dinero(m.c)}`).join('\n')}\nTotal: ${Q}`; }
+  const n = cual ?? Math.min(c.avisos || 0, 2);
+  if (n === 0) return `${i} Fíjese que tiene ${Q} pendientes en su cuenta. Cuando tenga un tiempito de pasar, aquí le esperamos. ¡Muchas gracias!`;
+  if (n === 1) return `${i} Con mucha pena le molesto por su cuenta de ${Q}. ¿Será que me puede ayudar esta semana, aunque sea con un abono? Se lo voy a agradecer mucho.`;
+  return `${i} Le escribo por su cuenta de ${Q}. Necesito surtir la tienda y su pago me ayudaría bastante. ¿Qué día le quedaría bien pasar? Gracias por su comprensión.`;
+}
+export const fechaCorta = t => { const d = new Date(t); return `${d.getDate()}/${d.getMonth() + 1}`; };
+// Los números de Guatemala tienen 8 dígitos.
+export function telefono(s) { let n = String(s || '').replace(/\D/g, ''); if (n.startsWith('00')) n = n.slice(2); if (n.length === 8) return '502' + n; return n.length >= 10 && n.length <= 15 ? n : ''; }
+export const enlace = (tel, txt) => `https://wa.me/${telefono(tel)}?text=${encodeURIComponent(txt)}`;
+export function leerRespaldo(txt) {
+  const d = JSON.parse(txt);
+  if (!d || d.v !== 1 || !Array.isArray(d.clientes) || !Array.isArray(d.movs)) throw new Error('formato');
+  if (d.clientes.some(c => typeof c.id !== 'string' || typeof c.nombre !== 'string')) throw new Error('formato');
+  const ids = new Set(d.clientes.map(c => c.id));
+  if (d.movs.some(m => !ids.has(m.cid) || !Number.isInteger(m.c) || m.c <= 0 || !['fio', 'pago'].includes(m.tipo) || !Number.isFinite(m.t))) throw new Error('formato');
+  return { ...nuevo(), ...d };
+}

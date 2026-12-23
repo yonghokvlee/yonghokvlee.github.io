@@ -1,0 +1,61 @@
+// Usa la app de verdad en Chromium: cuenta toques, busca botones chicos, texto cortado y errores.
+import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import assert from 'node:assert/strict';
+const { chromium } = createRequire('/')('playwright'); const raiz = new URL('../www/', import.meta.url).pathname, sal = process.argv[2] || '/tmp/pantallas'; fs.mkdirSync(sal, { recursive: true });
+const tipo = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, r) => { const f = path.join(raiz, q.url === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': tipo[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(0); const U = `http://localhost:${srv.address().port}/`;
+const b = await chromium.launch(), fallas = [];
+async function sesion(o = {}) {
+  const c = await b.newContext({ viewport: { width: o.w || 360, height: o.h || 720 }, locale: o.l || 'es-GT', timezoneId: 'America/Guatemala', reducedMotion: 'reduce', deviceScaleFactor: o.d || 1 }); const p = await c.newPage();
+  p.on('pageerror', e => fallas.push('error: ' + e.message)); p.on('console', m => m.type() === 'error' && fallas.push('consola: ' + m.text()));
+  await p.clock.install({ time: new Date(o.t || '2026-12-15T10:00:00-06:00') });
+  if (o.nativo) { await p.addInitScript(o.nativo); await p.route('**/capacitor.js', r => r.fulfill({ contentType: 'text/javascript', body: '' })); }
+  await p.goto(U); await p.waitForSelector('#tn'); if (o.i) await p.click(`[data-i=${o.i}]`); await p.fill('#tn', 'Tienda Rosita'); await p.click('.ini .bt.m'); return p;
+}
+const di = async (p, x) => { await p.fill('#q', x); await p.press('#q', 'Enter'); };
+const pausa = p => p.waitForTimeout(60);
+async function revisar(p, n) {
+  await p.screenshot({ path: `${sal}/${n}.png` });
+  const m = await p.evaluate(() => { const o = [], cap = document.querySelector('.pliego') || document.body; for (const x of cap.querySelectorAll('button,input')) { const r = x.getBoundingClientRect(); if (r.width && (r.height < 47.5 || r.width < 47.5)) o.push(`chico ${Math.round(r.width)}x${Math.round(r.height)} ${x.textContent || x.placeholder}`); } if (document.documentElement.scrollWidth > innerWidth) o.push('se sale a lo ancho'); for (const x of cap.querySelectorAll('.bt,.gr,.mon,.total,.wa')) if (x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline') o.push('texto se sale: ' + x.textContent); return o; });
+  for (const q of m) fallas.push(`${n}: ${q}`);
+}
+const saldo = async p => (await p.textContent('[data-t=total]'));
+// 1. Fiar por texto, elegir entre parecidos, pagar, deshacer
+let p = await sesion(); await revisar(p, '01-vacio');
+await di(p, 'Doña Marta, dos aguas, quince quetzales'); await revisar(p, '02-confirmar'); await p.click('[data-a=apuntar]'); await pausa(p); assert.equal(await saldo(p), 'Q15');
+for (const x of ['Don Chepe un cartón de huevos treinta y ocho', 'Marta López pan 12.50', 'Seño Lucky recarga 25', 'Juan el del taller tres cervezas 36']) { await di(p, x); if (await p.locator('[data-a=otro]').count()) await p.click('[data-a=otro]'); await p.click('[data-a=apuntar]'); await pausa(p); }
+assert.equal(await saldo(p), 'Q126.50'); await revisar(p, '03-lista');
+await di(p, 'Marta pan 5'); await revisar(p, '04-cual'); assert.equal(await p.locator('[data-a=elige]').count(), 2); await p.click('[data-a=elige]'); await pausa(p); assert.equal(await saldo(p), 'Q131.50');
+await p.click('#aviso button'); assert.equal(await saldo(p), 'Q126.50');
+// toques sin voz: cliente a la vista + 2 cifras + Fió = 4
+await p.click('.hoja [data-a=cli]'); await revisar(p, '05-cliente'); await p.click('[data-a=tec][data-i="2"]'); await p.click('[data-a=tec][data-i="0"]'); await p.click('[data-a=mov][data-i=fio]'); await pausa(p); assert.equal(await saldo(p), 'Q146.50');
+await p.click('.hoja [data-a=cli]'); await p.click('[data-a=mov][data-i=pago]'); await pausa(p); await revisar(p, '06-pago');
+await p.click('#aviso button:nth-of-type(2)'); await revisar(p, '07-recibo'); assert.match(await p.inputValue('#mt'), /Recibí su pago/); await p.click('[data-a=cerrar]'); await pausa(p);
+await p.click('[data-a=ocultar]'); assert.match(await saldo(p), /•••/); await p.click('[data-a=ocultar]');
+await p.click('[data-a=ajustes]'); await revisar(p, '08-ajustes'); await p.click('.pliego [data-a=pasar]'); await p.fill('[data-l="0"][data-c=n]', 'Don Beto'); await p.fill('[data-l="0"][data-c=q]', '45'); await p.fill('[data-l="1"][data-c=n]', 'Doña Marta'); await p.fill('[data-l="1"][data-c=q]', '30'); await revisar(p, '09-cuaderno'); await p.click('[data-a=agregar]'); await pausa(p);
+// datos y botón atrás
+await p.click('.hoja [data-a=cli]'); await p.click('[data-a=datos]'); await revisar(p, '10-datos'); await p.goBack(); await pausa(p); assert.equal(await p.locator('.pliego').count(), 0);
+// recarga: no se pierde nada
+const antes = await saldo(p); await p.reload(); await p.waitForSelector('[data-t=total]'); assert.equal(await saldo(p), antes);
+// nombre con código no se ejecuta
+await di(p, '<img src=x onerror=alert(1)> pan 5'); await p.click('[data-a=apuntar]').catch(() => { }); await pausa(p); assert.equal(await p.locator('main img').count(), 0);
+// 2. Quincena: fiado del 10, cobro el 15, cola de WhatsApp
+p = await sesion({ t: '2026-12-10T10:00:00-06:00' }); await p.evaluate(() => { window.abiertos = []; window.open = u => abiertos.push(u); });
+for (const x of ['Doña Marta frijol 45', 'Don Chepe huevos 38']) { await di(p, x); await p.click('[data-a=apuntar]'); await pausa(p); } assert.equal(await p.locator('.cobro').count(), 0); await revisar(p, '11-antes');
+await p.clock.setFixedTime(new Date('2026-12-15T10:00:00-06:00')); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await revisar(p, '12-quincena'); assert.equal(await p.locator('.wa').count(), 2);
+await p.click('.wa'); await p.fill('#mn', '5555 1234'); await revisar(p, '13-mensaje'); await p.click('[data-a=mandar]'); await pausa(p); assert.match(await p.evaluate(() => abiertos[0]), /wa\.me\/50255551234\?text=.*Q45/); assert.equal(await p.locator('.wa').count(), 1); await revisar(p, '14-seguir');
+// 3. Cierre del día en la tarde
+await p.clock.setFixedTime(new Date('2026-12-15T18:30:00-06:00')); await di(p, 'Don Beto pan 5'); await p.click('[data-a=apuntar]'); await pausa(p); await p.click('[data-a=cierre]'); await revisar(p, '15-cierre'); await p.click('[data-a=mes]'); await pausa(p); await revisar(p, '16-mes'); await p.click('[data-a=cerrar]'); await pausa(p);
+// 4. Pantalla chica, letra grande, coreano
+p = await sesion({ w: 320, h: 568, i: 'ko' }); await di(p, 'Juan el del segundo nivel de la panadería cubeta de huevos 1250.75'); await revisar(p, '17-ko-chica'); await p.click('[data-a=apuntar]'); await pausa(p); await revisar(p, '18-ko-lista'); await p.click('.hoja [data-a=cli]'); await revisar(p, '19-ko-cliente');
+p = await sesion({ l: 'en-US', w: 412, h: 860 }); await revisar(p, '20-en');
+// 5. Teléfono fingido: voz con varias versiones, foto leída, anuncios solo al cerrar el día
+const nativo = () => { window.log = []; const mem = JSON.parse(sessionStorage.mem || '{}'); const L = (t, x, y) => ({ text: t, boundingBox: { left: x, right: x + 99, top: y, bottom: y + 20 } });
+  window.Capacitor = { isNativePlatform: () => true, Plugins: { Preferences: { get: async ({ key }) => ({ value: mem[key] ?? null }), set: async ({ key, value }) => { mem[key] = value; sessionStorage.mem = JSON.stringify(mem); } }, App: { addListener() { }, exitApp() { } },
+    SpeechRecognition: { available: async () => ({ available: true }), checkPermissions: async () => ({ speechRecognition: 'granted' }), start: async () => ({ matches: ['doña marta dos aguas quince quetzales', 'doña marca dos aguas'] }) },
+    Camera: { getPhoto: async () => ({ path: 'x', webPath: 'icono.svg' }) }, TextRecognition: { processImage: async () => ({ blocks: [{ lines: [L('Doña Marta', 10, 100), L('Q45', 300, 103), L('Don Chepe', 10, 140)] }, { lines: [L('120.50', 300, 138), L('Hernán', 10, 180)] }] }) },
+    AdMob: { requestConsentInfo: async () => ({ canRequestAds: true }), initialize: async () => log.push('ini'), prepareInterstitial: async () => log.push('carga'), showInterstitial: async () => log.push('pausa'), prepareRewardVideoAd: async () => { }, showRewardVideoAd: async () => log.push('premio') } } }; };
+p = await sesion({ nativo, t: '2026-12-15T18:30:00-06:00' }); await p.click('.mic'); await p.waitForSelector('[data-a=apuntar]'); await p.click('[data-a=apuntar]'); await pausa(p); assert.equal(await saldo(p), 'Q15');
+await p.click('[data-a=ajustes]'); await p.click('.pliego [data-a=pasar]'); await p.click('[data-a=fotoCuad]'); await pausa(p); await revisar(p, '21-foto'); assert.deepEqual(await p.$$eval('.lin input', L => L.slice(-8).map(x => x.value)), ['Doña Marta', '45', 'Don Chepe', '120.5', 'Hernán', '', '', '']); await p.click('[data-a=agregar]'); await pausa(p); assert.equal(await saldo(p), 'Q180.50');
+await p.click('[data-a=cierre]'); await p.click('[data-a=cierreSi]'); await pausa(p); assert.ok(!(await p.evaluate(() => log)).includes('pausa'), 'primer día sin anuncio');
+await p.clock.setFixedTime(new Date('2026-12-19T18:30:00-06:00')); await di(p, 'Don Chepe pan 5'); await p.click('[data-a=apuntar]'); await pausa(p); assert.ok(!(await p.evaluate(() => log)).includes('pausa')); await p.click('[data-a=cierre]'); await pausa(p); await p.click('[data-a=cierreSi]'); await pausa(p); assert.equal((await p.evaluate(() => log)).filter(x => x === 'pausa').length, 1);
+await b.close(); srv.close(); console.log(fallas.length ? 'FALLAS\n' + [...new Set(fallas)].join('\n') : 'todo bien'); process.exit(fallas.length ? 1 : 0);

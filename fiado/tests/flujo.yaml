@@ -1,0 +1,20 @@
+appId: com.yonghokvlee.apuntemelo
+---
+- launchApp: {clearState: true}
+- extendedWaitUntil: {visible: "Español", timeout: 60000}
+- tapOn: "Español"
+- takeScreenshot: 1-inicio
+- tapOn: "Empezar"
+- extendedWaitUntil: {visible: "Aquí van sus clientes", timeout: 15000}
+- tapOn: "Nombre, qué llevó y cuánto"
+- inputText: "Beto pan 15"
+- pressKey: Enter
+- assertVisible: "Fió Q15"
+- takeScreenshot: 2-confirmar
+- tapOn: "Apuntar"
+- extendedWaitUntil: {visible: "Clientes", timeout: 10000}
+- takeScreenshot: 3-lista
+- stopApp
+- launchApp
+- extendedWaitUntil: {visible: "Beto", timeout: 60000}
+- takeScreenshot: 4-despues-de-cerrar

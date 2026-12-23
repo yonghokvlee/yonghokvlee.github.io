@@ -1,0 +1,192 @@
+// Convierte lo que dice o escribe el tendero en un apunte.
+// "Doña Marta, dos aguas, quince quetzales" -> {tipo:'fio', nombre:'Doña Marta', concepto:'dos aguas', centavos:1500}
+const UNI = { cero: 0, un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veintiun: 21, veintiuno: 21, veintiuna: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29 };
+const DEC = { treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90 };
+const CEN = { cien: 100, ciento: 100, doscientos: 200, trescientos: 300, cuatrocientos: 400, quinientos: 500, seiscientos: 600, setecientos: 700, ochocientos: 800, novecientos: 900 };
+const MONEDA = new Set(['quetzal', 'quetzales', 'quetzalitos', 'q', 'varas', 'pesos', 'gtq']);
+const CENTAVO = new Set(['centavo', 'centavos', 'len', 'lenes']);
+const PAGO = new Set(['pago', 'pagó', 'abono', 'abonó', 'abona', 'paga', 'pagaron', 'cancelo', 'canceló', 'dio', 'trajo', 'pagando', 'abonando', 'pagar', 'abonar', 'cancelar', 'cancelando', 'pagado', 'abonado', 'pego', 'abon', 'abno']);
+const FIO = new Set(['fio', 'fie', 'fiele', 'fiado', 'fiar', 'apunte', 'apuntale', 'apuntele', 'apuntame', 'apunta', 'anote', 'anotale', 'anotele', 'anota', 'debe', 'llevo', 'lleva', 'agregue', 'agregale', 'agreguele', 'sacó', 'saco', 'pidio', 'quiere', 'deben', 'compro', 'pide', 'llevando', 'llevar', 'agarro']);
+const TODO = new Set(['todo', 'toda', 'completo']);
+const TITULO = new Set(['don', 'doña', 'seño', 'sr', 'sra', 'señora', 'señor', 'nia', 'niña', 'tia', 'tio', 'la', 'el', 'compadre', 'comadre', 'dona', 'seno', 'profe', 'maestro', 'doctor', 'doctora', 'hermano', 'hermana', 'canche']);
+const RELLENO = new Set(['a', 'le', 'por', 'favor', 'me', 'que', 'se', 'son', 'total', 'para', 'su', 'cuenta', 'de', 'en', 'y', 'con', 'fueron', 'seria', 'serian']);
+const PRODUCTO = new Set(('pan panes agua aguas gaseosa gaseosas coca cocas cocacola pepsi leche leches huevo huevos carton cartones medio media libra libras frijol frijoles arroz azucar aceite sal cafe jabon jabones papel tortilla tortillas tortrix chucherias chucheria recarga recargas saldo cigarro cigarros cerveza cervezas gallo queso quesos crema jamon salchicha salchichas pollo carne masa maiz candela candelas fosforos detergente cloro pañal pañales galleta galletas dulce dulces helado helados atol sopa sopas maruchan consome tomate tomates cebolla cebollas papa papas fruta verdura verduras bolsa bolsas libreta cuaderno lapicero shampoo pasta gas hielo jugo jugos rapidito fideos espagueti margarina mantequilla mosh incaparina avena chile chiles limon limones platano platanos banano bananos aguacate aguacates suavitel desodorante veladora veladoras').split(' '));
+
+// Apellidos frecuentes en Guatemala: separan "Rosa Cifuentes" de "Rosa champurradas"
+const APELLIDO = new Set('lopez garcia perez hernandez morales mendez cux tzoc chavez ramirez castillo aju xicay barrios leon coc choc juarez cifuentes sical gonzalez rodriguez martinez vasquez velasquez gomez diaz reyes cruz flores estrada ruiz ortiz alvarez castro ramos aguilar mejia ajanel tzul batz ixcoy caal chub pop tot xol tum tzunun chuc cumez guzman santos soto rivera orellana monterroso arriola marroquin montenegro pineda salazar solares lemus franco guerra contreras escobar figueroa fuentes gutierrez herrera jimenez lima maldonado mazariegos medina molina monzon najera ochoa oliva ordoñez pacheco paz portillo quiñonez recinos rosales salguero samayoa sandoval sosa toledo torres trujillo valdez vargas vega villatoro yac yos zepeda zamora quiej quino sacalxot sis tuy toj tujab ical ixchop camey canel calel calderon cabrera carrera cano chacon corado cordon dubon duarte enriquez espinoza funes galindo godinez granados ixcot jerez linares lux macario miranda muñoz nij osorio palencia patzan peralta poou raxon rosas rojas simon son suarez sul tecun tiu valenzuela veliz vicente yoc zapeta'.split(' '));
+const ARTICULO = new Set(['un', 'una', 'unos', 'unas', 'lo']);
+
+const quitar = s => s.toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0001/g, 'ñ');
+export const norm = s => quitar(s).replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+function partir(texto) {
+  const t = texto
+    .replace(/[$]/g, 'Q').replace(/\bQ\.?\s*(?=\d)/gi, ' Q ')
+    .replace(/(\d),(\d{3})(?!\d)/g, '$1$2').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2')
+    .replace(/(\d)([a-zñ])/gi, '$1 $2');
+  const L = (t.match(/\d+(?:\.\d+)?|[\p{L}]+|[,;:.\n]/gu) || []).map(o => ({ o, k: /\d/.test(o) ? o : quitar(o), num: /^\d/.test(o) }));
+  for (const x of L) if (!x.num) { if (x.k === 'dona') { x.k = 'doña'; x.o = 'Doña'; } else if (x.k === 'seno') { x.k = 'seño'; x.o = 'Seño'; } else if (x.k.length >= 5 && !conocida(x.k)) { const c = CORREGIBLE.filter(w => Math.abs(w.length - x.k.length) < 2 && lev(w, x.k) === 1); if (c.length === 1) x.k = c[0]; } }
+  return L;
+}
+// Palabras clave que el teléfono pudo oír con una letra mal
+const CORREGIBLE = [...Object.keys(DEC), ...Object.keys(CEN).filter(w => w.length > 6), 'quince', 'veinte', 'veinticinco', 'catorce', 'quetzales', 'quetzal', 'abono'];
+const conocida = k => k in UNI || k in DEC || k in CEN || MONEDA.has(k) || CENTAVO.has(k) || PAGO.has(k) || FIO.has(k) || TITULO.has(k) || PRODUCTO.has(k) || APELLIDO.has(k) || k === 'panes';
+
+// Lee un número que empieza en i. Devuelve {v, fin} o null.
+function numero(T, i) {
+  const t = T[i]; if (!t) return null;
+  if (t.num) {
+    let v = parseFloat(t.k), fin = i + 1;
+    if (T[fin]?.k === 'mil') { v *= 1000; fin++; const r = numero(T, fin); if (r && r.v < 1000) { v += r.v; fin = r.fin; } }
+    return { v, fin };
+  }
+  let v = 0, fin = i, hubo = false;
+  const bajo = () => {
+    let s = 0, algo = false;
+    if (T[fin]?.k in CEN) { const k = T[fin].k; s += CEN[k]; fin++; algo = true; if (k === 'cien') return s; }
+    if (T[fin]?.k in DEC) {
+      if (algo || true) { s += DEC[T[fin].k]; fin++; algo = true; }
+      if (T[fin]?.k === 'y' && UNI[T[fin + 1]?.k] >= 1 && UNI[T[fin + 1]?.k] <= 9) { s += UNI[T[fin + 1].k]; fin += 2; }
+    } else if (T[fin]?.k in UNI) { s += UNI[T[fin].k]; fin++; algo = true; }
+    return algo ? s : null;
+  };
+  if (T[fin]?.k === 'mil') { v = 1000; fin++; hubo = true; const r = bajo(); if (r) v += r; }
+  else {
+    const a = bajo(); if (a === null) return null;
+    v = a; hubo = true;
+    if (T[fin]?.k === 'mil') { v *= 1000; fin++; const r = bajo(); if (r) v += r; }
+  }
+  return hubo ? { v, fin } : null;
+}
+
+// Encuentra todos los grupos numéricos con su moneda y centavos.
+function montos(T) {
+  const G = [];
+  for (let i = 0; i < T.length;) {
+    if (ARTICULO.has(T[i].k) && T[i + 1]?.k === 'ciento' && T[i + 2]?.k === 'de') { G.push({ ini: i, fin: i + 2, c: 10000, moneda: false, cantidad: true }); i += 2; continue; }
+    if (T[i].k === 'choca') { G.push({ ini: i, fin: i + 1, c: 25, moneda: true }); i++; continue; }
+    const n = numero(T, i);
+    if (!n) { i++; continue; }
+    let ini = i, fin = n.fin, c = Math.round(n.v * 100), moneda = false;
+    if (T[i - 1]?.k === 'q') { ini = i - 1; moneda = true; }
+    if (CENTAVO.has(T[fin]?.k)) { G.push({ ini, fin: fin + 1, c: Math.round(n.v), moneda: true }); i = fin + 1; continue; }
+    if (MONEDA.has(T[fin]?.k)) { moneda = true; fin++; }
+    // "quince con cincuenta", "quince cincuenta", "quince quetzales y medio"
+    let j = fin; const une = T[j]?.k === 'con' || T[j]?.k === 'y'; if (une) j++;
+    if (T[j]?.k === 'medio' && une && !PRODUCTO.has(T[j + 1]?.k)) { c += 50; fin = j + 1; moneda = moneda || MONEDA.has(T[fin]?.k); if (MONEDA.has(T[fin]?.k)) fin++; }
+    else {
+      const m = numero(T, j);
+      const esCent = m && Number.isInteger(m.v) && Number.isInteger(n.v) && m.v < 100 && (CENTAVO.has(T[m.fin]?.k) || (une && T[j - 1].k === 'con' && m.v >= 5) || (!une && [25, 50, 75].includes(m.v) && n.v >= 1));
+      if (esCent) { c += m.v; fin = m.fin; if (CENTAVO.has(T[fin]?.k)) fin++; if (MONEDA.has(T[fin]?.k)) fin++; moneda = true; }
+    }
+    G.push({ ini, fin, c, moneda }); i = fin;
+  }
+  return G;
+}
+
+export function lev(a, b) {
+  if (a === b) return 0;
+  let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = q; }
+  return p[b.length];
+}
+const genero = k => ['doña', 'dona', 'seño', 'sra', 'señora', 'tia', 'la', 'comadre', 'niña', 'nia', 'doctora', 'hermana'].includes(k) ? 'f' : ['don', 'sr', 'señor', 'tio', 'el', 'compadre', 'doctor', 'hermano'].includes(k) ? 'm' : '';
+// Como suena, no como se escribe: Lucky/Luki, Wendy/Güendi, Bictor/Víctor
+const suena = w => w.replace(/ck|qu|c(?=[aou]|$|[lrt])/g, 'k').replace(/c(?=[ei])|z/g, 's').replace(/ph/g, 'f').replace(/v/g, 'b').replace(/^(gu|hu|w)(?=[aei])/g, 'w').replace(/h/g, '').replace(/ll/g, 'y').replace(/y$/g, 'i').replace(/(.)\1/g, '$1');
+const parecida = (a0, b0) => { if (a0 === b0) return 1; const a = suena(a0), b = suena(b0); if (a === b) return 0.95; const L = Math.max(a.length, b.length); const d = lev(a, b); return L >= 4 && d === 1 ? 0.85 : L >= 7 && d === 2 ? 0.7 : 0; };
+
+const Tit = s => s.replace(/(^|\s)(\p{L})/gu, (_, a, b) => a + b.toUpperCase()).replace(/\b(De|La|El|Del|Los|Las|Y)\b/g, (m, _, i) => i ? m.toLowerCase() : m);
+
+// ¿Cuál número es el dinero? El que lleva "quetzales"; si no, "7 de un cuarto" es 7 y "dos libras de azúcar 10" es 10.
+function elegir(G, T) {
+  const m = G.filter(g => g.moneda); if (m.length) return m.at(-1);
+  for (let i = 0; i < G.length - 1; i++) if (T[G[i].fin]?.k === 'de' && G[i + 1].ini === G[i].fin + 1 && !G.slice(i + 2).length) return G[i];
+  const u = G.filter(g => !g.cantidad && !ARTICULO.has(T[g.ini].k)); return u.at(-1) || null;
+}
+const suenaIgual = (a, b) => norm(a).split(' ').map(suena).join(' ') === norm(b).split(' ').map(suena).join(' ');
+const igual = (a, b) => { const x = norm(a).split(' '), y = norm(b).split(' '); return x.length === y.length && x.every((w, i) => parecida(w, y[i])); };
+
+export function entender(texto, clientes = []) {
+  const T = partir(texto).map((t, i) => ({ ...t, i }));
+  const r = { tipo: 'fio', nombre: '', cliente: null, opciones: [], concepto: '', centavos: 0, todo: false, duda: false };
+  const g = elegir(montos(T), T);
+  if (g) r.centavos = g.c;
+  // "treinta y …" sin entender lo que sigue: mejor que lo confirme la persona
+  if (g) { const a = T[g.ini - 1]?.k, b = T[g.fin]?.k, c = T[g.fin + 1]?.k; r.duda = a === 'con' || (b === 'y' && !!c && !(c in UNI)) ; }
+  const enMonto = t => g && t.i >= g.ini && t.i < g.fin;
+  const pal = t => t && !t.num && /\p{L}/u.test(t.k);
+  const pago = T.find(t => PAGO.has(t.k) && !enMonto(t));
+  if (pago) { r.tipo = 'pago'; if (!g && (T.some(t => TODO.has(t.k)) || pago.k === 'cancelo')) r.todo = true; }
+  // Se parte en trozos: el monto, los verbos y la puntuación cortan.
+  const Z = [[]];
+  for (const t of T) {
+    if (enMonto(t)) { if (t.i === g.ini) Z.push([]); continue; }
+    if (t === pago || FIO.has(t.k) || (r.tipo === 'pago' && ['vino', 'paso'].includes(t.k)) || (r.todo && TODO.has(t.k)) || (!pal(t) && !t.num)) { Z.push([]); continue; }
+    Z.at(-1).push(t);
+  }
+  const limpio = z => { let a = 0, b = z.length; while (a < b && RELLENO.has(z[a].k)) a++; while (b > a && (RELLENO.has(z[b - 1].k) || TITULO.has(z[b - 1].k) && b - a === 1 && z.length > 1)) b--; return z.slice(a, b); };
+  const trozos = Z.map(limpio).filter(z => z.length && pal(z[0]) || z.length > 1);
+  if (!trozos.length) return r;
+  // El nombre: el trozo que empieza con título o con un cliente; si no, el primero.
+  let zi = trozos.findIndex(z => TITULO.has(z[0].k) || clientes.some(c => igual(c.nombre, z.slice(0, c.nombre.split(' ').length).map(t => t.k).join(' '))));
+  if (zi < 0) zi = 0;
+  const z = trozos[zi], K = z.map(t => t.k);
+  const n = largoNombre(z, clientes);
+  r.nombre = Tit(z.slice(0, n).map(t => t.o).join(' '));
+  if (n) {
+    const dicho = K.slice(0, n).join(' ');
+    const ex = clientes.filter(c => norm(c.nombre) === norm(dicho)); const E = ex.length ? ex : clientes.filter(c => suenaIgual(c.nombre, dicho) || (c.alias || []).some(a => norm(a) === norm(dicho)));
+    if (E.length === 1) { r.cliente = E[0]; r.nombre = E[0].nombre; }
+    else r.opciones = E.length ? E : posibles(K.slice(0, n), clientes);
+  }
+  r.concepto = [z.slice(n), ...trozos.filter((_, i) => i !== zi)].map(limpio).filter(q => q.length).map(q => q.map(t => t.o).join(' ')).join(' ');
+  return r;
+}
+const casiApellido = k => k?.length >= 5 && !conocida(k) && !RELLENO.has(k) && [...APELLIDO].some(a => a.length >= 5 && lev(a, k) === 1);
+// Cuántas palabras del trozo son nombre.
+function largoNombre(z, clientes) {
+  const K = z.map(t => t.k);
+  let mejorN = 0;
+  for (const c of clientes) for (const nom of [c.nombre, ...(c.alias || [])]) { const m = nom.split(/\s+/).length; if (m > mejorN && m <= K.length && igual(nom, K.slice(0, m).join(' '))) mejorN = m; }
+  let i = TITULO.has(K[0]) ? 1 : 0;
+  const corta = k => !k || PRODUCTO.has(k) || k in UNI || k in DEC || k in CEN || ARTICULO.has(k) || /^\d/.test(k);
+  if (K[0] === 'la' || K[0] === 'el') i = apodo(K, 0) || i;
+  else { if (corta(K[i])) return Math.max(mejorN, i ? 0 : 0); i++; }
+  for (let v = 0; v < 2; v++) {
+    if (APELLIDO.has(K[i]) || casiApellido(K[i])) i++;
+    else if (K[i] === 'de' && APELLIDO.has(K[i + 1])) i += 2;
+    else if (apodo(K, i)) { i = apodo(K, i); break; }
+    // Apellido raro: viene con mayúscula y lo que sigue no
+    else if (z[i] && !corta(K[i]) && !RELLENO.has(K[i]) && /^\p{Lu}/u.test(z[i].o) && (z[i + 1] ? !/^\p{Lu}/u.test(z[i + 1].o) : v === 0) && i === (TITULO.has(K[0]) ? 2 : 1)) i++;
+    else break;
+  }
+  return Math.max(mejorN, Math.min(i, K.length));
+}
+// "la de la esquina", "el del taller", "el del segundo nivel", "la seca"
+function apodo(K, i) {
+  if (K[i] !== 'la' && K[i] !== 'el') return 0;
+  let j = i + 1;
+  if (K[j] === 'del') j++; else if (K[j] === 'de') { j++; if (['la', 'el', 'los', 'las'].includes(K[j])) j++; }
+  if (['segundo', 'primer', 'tercer', 'numero', 'puesto'].includes(K[j])) j++;
+  return K[j] ? j + 1 : 0;
+}
+// Parecidos que hay que preguntar: "Wilson" cuando existe "Wilson el del callejón".
+function posibles(K, clientes) {
+  const sin = a => TITULO.has(a[0]) && a.length > 1 && a[0] !== 'la' && a[0] !== 'el' ? a.slice(1) : a, k = sin(K), g = genero(K[0]);
+  return clientes.map(c => { const N = norm(c.nombre).split(' '), n = sin(N), gn = genero(N[0]); if (g && gn && g !== gn && K.length > 1) return null; const m = Math.min(n.length, k.length); let p = 0; for (let i = 0; i < m; i++) { const q = parecida(n[i], k[i]); if (!q) return i && n.length > 1 && k.length > 1 ? null : null; p += q; } return m ? { c, p } : null; }).filter(Boolean).sort((a, b) => b.p - a.p).slice(0, 5).map(x => x.c);
+}
+
+// El reconocedor da varias versiones; se queda con la que mejor se entiende.
+export function mejor(versiones, clientes) {
+  let b = null, bp = -1;
+  versiones.forEach((v, i) => { const r = entender(v, clientes); const p = (r.cliente ? 3 : r.opciones.length ? 2 : r.nombre ? 1 : 0) + (r.centavos || r.todo ? 3 : 0) - (r.duda ? 2 : 0) - i * 0.1; if (p > bp) { bp = p; b = { ...r, texto: v }; } });
+  return b;
+}
+
+// Une las líneas de la foto que están a la misma altura: nombre a la izquierda, cantidad a la derecha.
+export function filas(lineas) {
+  const L = lineas.filter(l => l.boundingBox).map(l => ({ t: l.text, x: l.boundingBox.left, y: (l.boundingBox.top + l.boundingBox.bottom) / 2, h: l.boundingBox.bottom - l.boundingBox.top })).sort((a, b) => a.y - b.y);
+  const F = [];
+  for (const l of L) { const f = F.at(-1); if (f && Math.abs(f.y - l.y) < Math.min(f.h, l.h) * 0.6) f.p.push(l); else F.push({ y: l.y, h: l.h, p: [l] }); }
+  return F.map(f => f.p.sort((a, b) => a.x - b.x).map(l => l.t).join(' ')).filter(t => /\p{L}{2}/u.test(t));
+}
