@@ -28,8 +28,7 @@ async function jugar(p, semilla) {
     while (!J.fin && vueltas++ < 400) {
       pasa(120); while (Object.values(J.corre).some(Boolean) || J.entrada !== null || J.vuelos.length) { pasa(66); cad = Math.max(cad, J.mejorCadena); if (M.aja === null && J.mejorCadena > 1) M.aja = reloj; if (J.fin) break; }
       if (J.fin) break; if (n.hilos.every((h) => J.jal.includes(h.id))) { pasa(66); continue; }
-      const volver = document.getElementById('volv');
-      if (volver) { atascos++; if (atascos > p.aguante) { M.porque = 'harto en ' + (J.idx + 1); break; } pasa(p.ms * 1.6); if (ult && r() < 0.8) malos.add(ult); volver.click(); rec++; continue; }
+      if (J.atascado) { atascos++; if (atascos > p.aguante) { M.porque = 'harto en ' + (J.idx + 1); break; } pasa(p.ms * 1.6); if (ult && r() < 0.8) malos.add(ult); while (J.atascado) pasa(100); rec++; continue; }
       const jal = J.jal, oc = N.ocupados(n, jal), pos = N.reposo(n, jal);
       let elige = null; const pend = n.hilos.filter((h) => oc.includes(h.color) && !jal.includes(h.id));
       if (J.idx === 0 && !jal.length) elige = n.hilos.find((h) => N.traba(n, h, pos))?.id ?? 0; // sigue el aro

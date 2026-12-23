@@ -101,17 +101,25 @@ function lamina(p, col, tono, px) {
  * Pinta una prenda en una caja de lado `t` con esquina en x,y.
  * avance[c] de 0 a 1 dice cuánto se ha cosido de cada color.
  */
+const filas = {};
+/** De qué altura a qué altura va una pieza, para que cada una se llene completa y a su ritmo. */
+function filasDe(d) {
+  if (!filas[d]) { const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), q = document.createElementNS('http://www.w3.org/2000/svg', 'path'); v.style.cssText = 'position:absolute;width:0;height:0'; q.setAttribute('d', d); v.append(q); document.body.append(v); const b = q.getBBox(); v.remove(); filas[d] = [Math.max(0, b.y), Math.min(100, b.y + b.height)]; }
+  return filas[d];
+}
 export function pintarPrenda(g, prenda, x, y, t, colores, tono, avance, { tiza = true, sombra = true } = {}) {
   const e = t / 100, S = P(prenda.s), K = colores.length, m = g.getTransform(), l = lamina(prenda, colores, tono, t * Math.max(Math.hypot(m.a, m.b), Math.hypot(m.c, m.d)));
   const poner = () => g.drawImage(l, -3, -2, 106, 106), hecho = avance.every((a) => a >= 1);
   g.save(); g.translate(x, y); g.scale(e, e); g.lineJoin = 'round'; g.lineCap = 'round';
   if (hecho) { if (sombra) { g.save(); g.translate(1.6, 3); g.fillStyle = 'rgba(4,10,24,.36)'; g.fill(S); g.restore(); } poner(); g.restore(); return; }
+  g.save(); g.globalAlpha = 0.24; poner(); g.restore(); // se adivina lo que va a salir
   if (avance.some((a) => a > 0)) {
     // Primero la tela marcada; encima, cada color hasta donde va cosido.
-    g.save(); g.clip(S); g.fillStyle = 'rgba(29,49,84,.9)'; g.fillRect(0, 0, 100, 100);
+    g.save(); g.clip(S); 
     prenda.z.forEach(([d, c], i) => {
       const a = avance[c % K]; if (c >= K && c > 4) return; g.save(); g.clip(P(d));
-      if (a <= 0) { if (i) { g.fillStyle = 'rgba(29,49,84,1)'; g.fillRect(0, 0, 100, 100); } } else { if (a < 1) { g.beginPath(); g.rect(-5, -5, 110, 5 + 100 * a); g.clip(); } poner(); }
+      if (i) { g.clearRect(-5, -5, 110, 110); g.globalAlpha = 0.24; poner(); g.globalAlpha = 1; }
+      if (a > 0) { if (a < 1) { const [y0, y1] = filasDe(d); g.beginPath(); g.rect(-5, y0 - 1, 110, 1 + (y1 - y0) * a); g.clip(); } poner(); }
       g.restore();
     });
     g.restore();

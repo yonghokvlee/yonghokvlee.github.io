@@ -7,16 +7,16 @@ import { hebra, tono, boton } from './pintura.js';
  * El último dibujo de la lista es el recuerdo que Dedal se lleva al terminar.
  */
 export const CAPS = [
-  { id: 'taller', n: 10, mapa: '#E4C79B', tela: { base: [31, 52, 88] }, dib: ['maquina', 'alfiletero', 'tijeras'], mus: {} },
-  { id: 'azotea', n: 12, mapa: '#EE9A70', tela: { base: [96, 46, 36], pana: 1 }, dib: ['tendedero', 'tinaco', 'casa', 'maceta'], mus: { tono: 2, vel: 80 } },
-  { id: 'mercado', n: 20, mapa: '#F2C14E', tela: { base: [42, 44, 51] }, dib: ['puesto', 'sandia', 'canasta', 'pina'], ropa: ['delantal', 'falda', 'camisa', 'gorra', 'vestido', 'mochila', 'tenis', 'calcetin'], mus: { tono: 5, vel: 90, lleno: 1.2 } },
-  { id: 'parque', n: 25, mapa: '#8FC27A', tela: { base: [47, 66, 44] }, dib: ['arbol', 'kiosco', 'banca', 'globo'], ropa: ['tenis', 'camisa', 'pantalon', 'mochila', 'vestido', 'calcetin', 'falda', 'chaqueta'], mus: { tono: -3, vel: 84 } },
-  { id: 'lago', n: 30, mapa: '#62B4CC', tela: { base: [22, 66, 80] }, dib: ['volcan', 'lancha', 'tul', 'pez'], ropa: ['camisa', 'falda', 'pantalon', 'gorra', 'vestido', 'mochila', 'chaqueta', 'delantal'], mus: { tono: 3, vel: 66, lleno: 0.85 } },
-  { id: 'bosque', n: 35, mapa: '#3E8069', tela: { base: [26, 58, 50], pana: 1 }, dib: ['pino', 'buho', 'nube', 'hongo'], ropa: ['chaqueta', 'mochila', 'pantalon', 'gorra', 'calcetin', 'tenis', 'bufanda', 'camisa'], mus: { tono: -3, vel: 64, menor: 1, lleno: 0.8 } },
-  { id: 'montana', n: 40, mapa: '#9FB7DA', tela: { base: [58, 72, 104] }, dib: ['cerro', 'cabana', 'copo', 'oveja'], ropa: ['bufanda', 'miton', 'gorra', 'chaqueta', 'calcetin', 'pantalon', 'mochila'], mus: { tono: 7, vel: 60, lleno: 0.75 } },
-  { id: 'playa', n: 40, mapa: '#35A39C', tela: { base: [18, 78, 82] }, dib: ['palmera', 'sombrilla', 'sol', 'concha'], ropa: ['camisa', 'vestido', 'falda', 'tenis', 'mochila', 'delantal'], mus: { tono: 0, vel: 86, lleno: 1.1 } },
-  { id: 'feria', n: 40, mapa: '#8456A8', tela: { base: [76, 34, 66], pana: 1 }, dib: ['rueda', 'carpa', 'luces', 'algodon'], ropa: ['vestido', 'tenis', 'chaqueta', 'falda', 'gorra', 'camisa', 'pantalon', 'bufanda'], mus: { tono: 5, vel: 98, lleno: 1.25 } },
-  { id: 'cielo', n: 48, mapa: '#25346A', tela: { base: [28, 32, 70] }, dib: ['aerostatico', 'luna', 'nube', 'estrella'], ropa: ['chaqueta', 'bufanda', 'miton', 'gorra', 'pantalon', 'vestido', 'mochila', 'calcetin'], mus: { tono: 2, vel: 62, lleno: 0.8 } },
+  { id: 'taller', n: 10, mapa: '#E4C79B', tela: { base: [40, 76, 134] }, dib: ['maquina', 'alfiletero', 'tijeras'], mus: {} },
+  { id: 'azotea', n: 12, mapa: '#EE9A70', tela: { base: [138, 62, 48], pana: 1 }, dib: ['tendedero', 'tinaco', 'casa', 'maceta'], mus: { tono: 2, vel: 80 } },
+  { id: 'mercado', n: 20, mapa: '#F2C14E', tela: { base: [74, 60, 108] }, dib: ['puesto', 'sandia', 'canasta', 'pina'], ropa: ['delantal', 'falda', 'camisa', 'gorra', 'vestido', 'mochila', 'tenis', 'calcetin'], mus: { tono: 5, vel: 90, lleno: 1.2 } },
+  { id: 'parque', n: 25, mapa: '#8FC27A', tela: { base: [52, 98, 62] }, dib: ['arbol', 'kiosco', 'banca', 'globo'], ropa: ['tenis', 'camisa', 'pantalon', 'mochila', 'vestido', 'calcetin', 'falda', 'chaqueta'], mus: { tono: -3, vel: 84 } },
+  { id: 'lago', n: 30, mapa: '#62B4CC', tela: { base: [24, 92, 118] }, dib: ['volcan', 'lancha', 'tul', 'pez'], ropa: ['camisa', 'falda', 'pantalon', 'gorra', 'vestido', 'mochila', 'chaqueta', 'delantal'], mus: { tono: 3, vel: 66, lleno: 0.85 } },
+  { id: 'bosque', n: 35, mapa: '#3E8069', tela: { base: [28, 88, 76], pana: 1 }, dib: ['pino', 'buho', 'nube', 'hongo'], ropa: ['chaqueta', 'mochila', 'pantalon', 'gorra', 'calcetin', 'tenis', 'bufanda', 'camisa'], mus: { tono: -3, vel: 64, menor: 1, lleno: 0.8 } },
+  { id: 'montana', n: 40, mapa: '#9FB7DA', tela: { base: [72, 92, 142] }, dib: ['cerro', 'cabana', 'copo', 'oveja'], ropa: ['bufanda', 'miton', 'gorra', 'chaqueta', 'calcetin', 'pantalon', 'mochila'], mus: { tono: 7, vel: 60, lleno: 0.75 } },
+  { id: 'playa', n: 40, mapa: '#35A39C', tela: { base: [16, 104, 110] }, dib: ['palmera', 'sombrilla', 'sol', 'concha'], ropa: ['camisa', 'vestido', 'falda', 'tenis', 'mochila', 'delantal'], mus: { tono: 0, vel: 86, lleno: 1.1 } },
+  { id: 'feria', n: 40, mapa: '#8456A8', tela: { base: [112, 48, 102], pana: 1 }, dib: ['rueda', 'carpa', 'luces', 'algodon'], ropa: ['vestido', 'tenis', 'chaqueta', 'falda', 'gorra', 'camisa', 'pantalon', 'bufanda'], mus: { tono: 5, vel: 98, lleno: 1.25 } },
+  { id: 'cielo', n: 48, mapa: '#25346A', tela: { base: [42, 48, 112] }, dib: ['aerostatico', 'luna', 'nube', 'estrella'], ropa: ['chaqueta', 'bufanda', 'miton', 'gorra', 'pantalon', 'vestido', 'mochila', 'calcetin'], mus: { tono: 2, vel: 62, lleno: 0.8 } },
 ];
 const LARGO = CAPS.reduce((a, c) => a + c.n, 0), VUELTA = 40;
 

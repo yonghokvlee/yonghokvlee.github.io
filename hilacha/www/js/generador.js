@@ -123,11 +123,11 @@ export function humano(n, est, seguridad = 5) {
 }
 
 /** Busca encima/debajo y colores hasta acercarse a la dificultad pedida. */
-export function nudo(sem, { hilos, colores, carretes, lmin = 170, lmax = 360, meta, alfileres = 0, largo = 0 }) {
+export function nudo(sem, { hilos, colores, carretes, lmin = 170, lmax = 360, meta, alfileres = 0, largo = 0, suelta = 1 }) {
   const r = azar(sem); let mejor = null, hechas = 0;
   for (let vuelta = 0; vuelta < 60; vuelta++) {
     const g = geometria(r, hilos, lmin, lmax, largo); if (!g) continue;
-    if (g.xs.filter((c) => c.a !== c.b).length < Math.max(1, Math.floor(hilos * 1.1) - (hilos < 4 ? 1 : 0))) continue;
+    if (g.xs.filter((c) => c.a !== c.b).length < Math.max(1, Math.floor(hilos * (hilos > 6 && hilos < 10 ? 1.3 : 1.1)) - (hilos < 4 ? 1 : 0))) continue;
     const col = g.hs.map((_, i) => (i < colores ? i : Math.floor(r() * colores)));
     const sobre = g.xs.map(() => r() < 0.5);
     let pines = [];
@@ -138,14 +138,14 @@ export function nudo(sem, { hilos, colores, carretes, lmin = 170, lmax = 360, me
       const hum = humano(n, e); let v = Math.abs(hum - meta) * 2.2;
       if (hilos > 4) v += jal1 > hilos * 0.45 ? 0.4 : 0;
       if (jal1 < 1) v += 0.4;
-      const cad = cadena(n); v += Math.max(0, 1 - cad) * (hilos > 4 ? 0.25 : 0);
+      const cad = cadena(n); v += hilos > 4 ? Math.max(0, suelta - cad) * 0.2 : 0; // que un jalón suelte varios de un golpe
       return { v, nv, azar: e.azar, hum, libres: jal1, cadena: cad };
     };
     const pin = () => { const i = Math.floor(r() * hilos), L = (g.hs[i].pts.length - 1) * PASO; let c = Math.floor(r() * colores); if (c === col[i]) c = (c + 1) % colores;
       for (let t = 0; t < 20; t++) { const s = Math.round(30 + r() * (L - 60)); if (g.xs.every((x) => (x.a !== i || Math.abs(x.sa - s) > 26) && (x.b !== i || Math.abs(x.sb - s) > 26))) return [i, s, c]; } return null; };
     if (alfileres) { pines = Array.from({ length: alfileres }, pin); if (pines.includes(null) || new Set(pines.map((p) => p[0])).size < alfileres) continue; }
     let act = nota(col, sobre, pines);
-    for (let paso = 0; paso < 200 && act.v > 0.12; paso++) {
+    for (let paso = 0; paso < (hilos > 9 ? 110 : 200) && act.v > 0.12; paso++) {
       const c2 = [...col], s2 = [...sobre];
       if (r() < 0.3 && hilos > colores) { const a = Math.floor(r() * hilos), b = Math.floor(r() * hilos); [c2[a], c2[b]] = [c2[b], c2[a]]; }
       else { const a = Math.floor(r() * s2.length); s2[a] = !s2[a]; }
@@ -155,24 +155,24 @@ export function nudo(sem, { hilos, colores, carretes, lmin = 170, lmax = 360, me
     }
     if (act.v < 0.25) return act;
     if (!mejor || act.v < mejor.v) mejor = act;
-    if (++hechas >= 8) break;
+    if (++hechas >= (hilos > 9 ? 3 : 8)) break;
   }
   return mejor && mejor.v < 0.7 ? mejor : null;
 }
 
 /** Plan de la campaña: sube, da un respiro, vuelve a subir. */
 export function plan(i) {
-  if (i === 0) return { hilos: 2, colores: 2, carretes: 2, lmin: 200, lmax: 300, meta: 1 };
-  if (i === 1) return { hilos: 3, colores: 3, carretes: 2, lmin: 240, lmax: 360, meta: 0.9 };
-  if (i === 2) return { hilos: 4, colores: 3, carretes: 2, lmin: 220, lmax: 360, meta: 0.9 };
+  if (i === 1) return { hilos: 4, colores: 3, carretes: 2, lmin: 220, lmax: 340, meta: 0.9 };
+  if (i === 2) return { hilos: 5, colores: 3, carretes: 2, lmin: 200, lmax: 340, meta: 0.9 };
   // Sube despacio: casi todo sale solo hasta el 10, y las olas crecen poco a poco hasta el 125.
   const t = Math.min(1, i / 170), ola = Math.min(1, 0.04 + i / 130), fase = i % 10;
   const pico = [0.1, 0.25, 0.5, 0.2, 0.55, 0.75, 0.3, 0.65, 1, 0.45][fase] * ola;
-  const colores = Math.min(i < 300 ? 8 : 7, 3 + Math.floor(t * 4.6 + pico * 1.7 + (i > 8 ? 0.7 : 0)));
-  const hilos = Math.min(i < 300 ? 13 : 11, colores + 1 + Math.floor(t * 3 + pico * 1.8 + Math.min(i, 12) / 8)); // los de sin fin, más livianos de inventar en un teléfono
-  const carretes = colores <= 4 ? 2 : colores <= 6 && pico > 0.7 ? 2 : 3;
+  const colores = Math.min(i < 300 ? 8 : 7, 3 + Math.floor(t * 4.6 + pico * 1.7 + (i > 4 ? 1 : 0)));
+  // La mesa se ve llena desde el nivel 4: muchos hilos de pocos colores, fáciles pero con mucho que soltar.
+  const hilos = Math.min(i < 300 ? 11 : 10, Math.max(6 + Math.floor(Math.min(i - 3, 15) / 3), colores + 2 + Math.floor(t * 2 + pico * 1.8)));
+  const carretes = colores <= 3 ? 2 : colores <= 5 && pico > 0.7 ? 2 : 3;
   const jefe = i >= 9 && fase === 9; // cada diez nudos, un hilo gigante que cruza todo
-  return { hilos: jefe ? Math.min(9, hilos) : hilos, colores: jefe ? Math.min(6, colores) : colores, carretes, meta: 0.98 - 0.58 * pico, lmax: 370 - hilos * 6, largo: jefe ? 760 + Math.floor(t * 260) : 0,
+  return { hilos: jefe ? Math.min(9, hilos) : hilos, colores: jefe ? Math.min(6, colores) : colores, carretes, meta: 0.98 - 0.58 * pico, lmin: hilos > 9 ? 130 : 160, lmax: 380 - hilos * 11, suelta: Math.min(5, Math.floor(hilos * 0.45)), largo: jefe ? 760 + Math.floor(t * 260) : 0,
     gato: i >= 3 && (fase === 3 || fase === 6), alfileres: i >= 7 && (fase === 7 || fase === 1) ? 1 + (t > 0.6 ? 1 : 0) : 0 };
 }
 
@@ -195,15 +195,21 @@ function conGato(o, r, meta) {
   return mejor && mejor.v < 0.35 ? mejor : null;
 }
 
-/** Los tres primeros nudos enseñan una regla cada uno; deben dar pie a verla. */
+/** El segundo y el tercero enseñan una regla cada uno; deben dar pie a verla. */
 function leccion(i, nv) {
   const n = preparar(nv), e = estudiar(n), sale = (h) => reposo(n, [h.id])[h.id] >= h.largo;
-  if (i === 0) return n.hilos.filter(sale).length === 1; // uno sujeta al otro
   if (i === 1) return e.azar < 1 && n.hilos.filter(sale).length === 1; // dos carretes, tres colores: se puede atascar
   return n.colores.some((c) => { const hs = n.hilos.filter((h) => h.color === c), p = reposo(n, hs.map((h) => h.id)); return hs.length > 1 && hs.every((h) => p[h.id] >= h.largo); }); // un color de dos hilos que sale completo
 }
+/** El primer nudo está hecho a mano: cuatro hilos sujetos por uno solo. Al quitarlo salen los cuatro juntos. */
+function primero() {
+  const q = [[0, [318, 92, 262, 78, 204, 96, 146, 82, 92, 98, 40, 84]], [1, [326, 172, 268, 188, 208, 168, 150, 186, 96, 170, 36, 188]], [0, [316, 262, 260, 246, 202, 266, 144, 250, 90, 268, 42, 252]], [1, [324, 340, 264, 356, 206, 336, 148, 354, 94, 338, 38, 352]], [2, [214, 420, 236, 372, 222, 310, 240, 248, 220, 186, 238, 124, 222, 66, 234, 24]]];
+  const P = q.map((t) => curva(t[1])), x = []; for (let i = 0; i < 4; i++) for (const c of cruces(P[4], P[i], false)) x.push([4, Math.round(c.sa), i, Math.round(c.sb)]);
+  return { k: 3, t: q, x, d: 1, h: 1 };
+}
 /** Prueba semillas hasta obtener un nudo que cumple. Mismo índice, mismo nudo. */
 export function hacer(clase, i) {
+  if (clase === 'c' && i === 0) return primero();
   const p = clase === 'c' ? plan(i) : planDiario(i), base = clase === 'c' ? 1000 + i * 101 : 9000000 + i * 131;
   for (let s = 0; s < 60; s++) {
     let o = nudo(base + s * 7919, p); if (o && p.gato) o = conGato(o, azar(base + s), p.meta);

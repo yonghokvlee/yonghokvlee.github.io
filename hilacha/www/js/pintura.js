@@ -11,7 +11,7 @@ export const TONOS = [
   { base: '#93A0B5', claro: '#D5DCE8', oscuro: '#4C586D' }, // color escondido
 ];
 export const tono = (c) => TONOS[c];
-export const GROSOR = 13;
+export const GROSOR = 16;
 
 export function mezclilla(lado = 256, { base, pana } = { base: [31, 52, 88] }) {
   const c = document.createElement('canvas'); c.width = c.height = lado;

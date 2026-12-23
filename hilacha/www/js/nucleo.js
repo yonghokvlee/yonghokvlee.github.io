@@ -132,3 +132,24 @@ export function pista(n, est, jalados) {
   const c = r.sig.map((k) => n.colores[k]);
   return n.hilos.filter((h) => c.includes(h.color)).sort((a, b) => libre(b) / b.largo - libre(a) / a.largo)[0].id;
 }
+
+/** Cuántos hilos salen de un golpe con cada jalón, en el orden en que se hicieron. */
+export function golpes(n, jalados) { let a = 0; return jalados.map((_, k) => { const b = salidos(n, reposo(n, jalados.slice(0, k + 1))), g = b - a; a = b; return g; }); }
+
+/**
+ * El golpe más grande posible: recorre todos los conjuntos de hilos a los que se puede llegar
+ * sin perder el nudo y busca el jalón que suelta más hilos a la vez.
+ */
+export function tope(n, est) {
+  const memo = new Map(), vistos = new Set([0]), pila = [0]; let mejor = 1;
+  const ver = (s) => { if (!memo.has(s)) { const jal = n.hilos.filter((h) => s >> h.id & 1).map((h) => h.id), pos = reposo(n, jal); memo.set(s, { jal, fuera: salidos(n, pos), oc: ocupados(n, jal, pos) }); } return memo.get(s); };
+  while (pila.length) {
+    const s = pila.pop(), a = ver(s);
+    for (const h of n.hilos) {
+      const q = s | 1 << h.id; if (q === s || vistos.has(q) && ver(q).fuera - a.fuera <= mejor || !a.oc.includes(h.color) && a.oc.length >= n.carretes) continue;
+      const b = ver(q); if (!est.ver(est.mascara(b.jal)).gana) continue;
+      mejor = Math.max(mejor, b.fuera - a.fuera); if (!vistos.has(q)) { vistos.add(q); pila.push(q); }
+    }
+  }
+  return mejor;
+}

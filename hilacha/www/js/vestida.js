@@ -2,7 +2,7 @@
 import { PRENDAS, pintarPrenda } from './prendas.js';
 
 /** Lo que no se puede llevar a la vez. */
-const CHOCAN = { vestido: ['camisa', 'falda', 'pantalon'], camisa: ['vestido'], falda: ['vestido', 'pantalon'], pantalon: ['vestido', 'falda'], delantal: ['chaqueta'], chaqueta: ['delantal'] };
+const CHOCAN = { vestido: ['camisa', 'falda', 'pantalon', 'delantal', 'chaqueta'], camisa: ['vestido', 'delantal', 'chaqueta'], falda: ['vestido', 'pantalon', 'delantal'], pantalon: ['vestido', 'falda', 'delantal'], delantal: ['chaqueta', 'vestido'], chaqueta: ['delantal', 'vestido'], calcetin: ['tenis'], tenis: ['calcetin'] };
 
 /** Pone una prenda ({ id, c: colores }) y quita las que estorban. Devuelve el conjunto nuevo. */
 export function poner(puesta, prenda) {

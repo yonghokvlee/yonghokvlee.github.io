@@ -13,3 +13,9 @@ test('todos los nudos se terminan siguiendo las reglas, sin ninguna ayuda', () =
 test('el orden de los toques no cambia el resultado', () => { for (const [q, nv] of TODOS.slice(0, 200)) { const n = preparar(nv), ids = n.hilos.map((h) => h.id).slice(0, 4); assert.deepEqual(reposo(n, ids), reposo(n, [...ids].reverse()), q); } });
 test('cruces guardados están donde se ven', () => { for (const [q, nv] of TODOS) { const P = nv.t.map((t) => curva(t[1])); for (const [a, sa, b, sb] of nv.x) { const p = P[a][Math.round(sa / PASO)], r = P[b][Math.round(sb / PASO)]; assert.ok(Math.hypot(p[0] - r[0], p[1] - r[1]) < 7, q); } } });
 test('colores y textos completos', () => { for (const [q, nv] of TODOS) assert.ok(nv.t.every(([c]) => c < TONOS.length), q); const k = Object.keys(T.es).sort(); for (const l of ['en', 'ko']) assert.deepEqual(Object.keys(T[l]).sort(), k); });
+
+test('la meta que se muestra siempre se puede lograr: tope da un golpe posible y golpes lo cuenta', async () => {
+  const { golpes, tope, preparar: pr, estudiar: es } = await import('../www/js/nucleo.js'); const { CAMPANA: C } = await import('../www/js/niveles.js');
+  assert.equal(tope(pr(C[0]), es(pr(C[0]))), 5); assert.deepEqual(golpes(pr(C[0]), [0, 1, 2, 3, 4]), [0, 0, 0, 0, 5]);
+  for (let i = 0; i < 300; i++) { const n = pr(C[i]); assert.ok(tope(n, es(n)) >= 2, `nivel ${i + 1}`); }
+});
