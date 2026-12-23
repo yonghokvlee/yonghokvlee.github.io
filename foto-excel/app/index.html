@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Foto a Excel</title>
+<meta name="claude:search" content="Herramienta para pasar documentos de papel a Excel con una foto. La persona fotografía una factura, un packing list o un reporte, compara cada fila con la foto, la confirma y la guarda en un Excel nuevo, en uno del teléfono o en uno de su computadora. Lee español, inglés y coreano dentro del aparato. Fondo verde oscuro, tarjetas blancas y avisos en coral. Photo to spreadsheet, document scanner, OCR.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header id="barra"><button id="atras" class="plano" hidden></button><b id="marca">Foto a Excel</b><label id="idioma-l"><span class="oculto" id="idioma-t">Idioma</span><select id="idioma"></select></label></header>
+<main id="vista" tabindex="-1"></main>
+<footer id="pie" hidden></footer>
+<div id="visor" hidden role="dialog" aria-modal="true"><div id="visor-caja"><canvas id="visor-lienzo"></canvas></div><button id="visor-cerrar"></button></div>
+<div id="aviso" role="status" aria-live="polite"></div>
+<input id="camara" type="file" accept="image/*" capture="environment" class="oculto" tabindex="-1" aria-hidden="true">
+<input id="galeria" type="file" accept="image/*" multiple class="oculto" tabindex="-1" aria-hidden="true">
+<input id="archivo" type="file" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="oculto" tabindex="-1" aria-hidden="true">
+<script src="fflate.js"></script>
+<script src="xlsx.js"></script>
+<script src="tabla.js"></script>
+<script src="textos.js"></script>
+<script src="anuncios.js"></script>
+<script src="guardado.js"></script>
+<script src="pc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
