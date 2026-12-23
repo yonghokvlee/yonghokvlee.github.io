@@ -37,7 +37,7 @@ await Promise.all([
   caso('una hoja se baja desde cualquier parte y lo escrito no se pierde', async () => {
     const p = await abre(); await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Nueva Persona'); await p.click('[data-a=srv]'); await p.clock.runFor(500);
     const baja = async d => { const r = await p.locator('.cuerpo h3').first().boundingBox(), x = r.x + 30, y = r.y + 5; await p.dedo('touchStart', x, y); for (const k of [.2, .6, 1]) { await p.waitForTimeout(60); await p.dedo('touchMove', x, y + d * k); } await p.waitForTimeout(400); await p.dedo('touchEnd'); };
-    await baja(50); await p.clock.runFor(500); assert.ok(await p.isVisible('.papel')); assert.equal(await p.locator('.papel').evaluate(v => v.style.transform), ''); await baja(260); await p.clock.runFor(500); assert.equal(await p.locator('.papel').count(), 0);
+    await baja(50); await p.clock.runFor(500); assert.ok(await p.isVisible('.papel')); assert.equal(await p.locator('.papel').evaluate(v => v.style.transform), ''); await baja(260); await p.waitForSelector('.baja', { state: 'attached' }); await p.clock.runFor(500); assert.equal(await p.locator('.papel').count(), 0);
     assert.match(await p.innerText('#aviso'), /No se guardó/); await p.click('[data-a=aviso]'); assert.equal(await p.inputValue('#nom'), 'Nueva Persona'); assert.ok(await p.locator('[data-a=srv].si, [data-a=srv][aria-pressed=true]').count());
     await p.click('.cabeza [data-a=cerrar]'); await p.clock.runFor(500); await p.click('[data-a=ajustes]'); assert.equal(await p.locator('#aviso').getAttribute('class'), '');
   }),
