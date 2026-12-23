@@ -1,0 +1,11 @@
+// Servidor y navegador comunes a las pruebas de pantalla
+import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path';
+export const { chromium } = createRequire('/')('playwright'); const raiz = new URL('../www/', import.meta.url).pathname;
+const tipo = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ttf': 'font/ttf' };
+export const srv = http.createServer((q, r) => { const f = path.join(raiz, q.url === '/' ? 'index.html' : decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': tipo[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(0);
+export const U = `http://localhost:${srv.address().port}/`;
+export async function abrir(b, o = {}) {
+  const c = await b.newContext({ viewport: { width: o.w || 360, height: o.h || 720 }, locale: o.l || 'es-GT', timezoneId: 'America/Guatemala', deviceScaleFactor: o.d || 1, hasTouch: true, reducedMotion: 'reduce', acceptDownloads: true }), p = await c.newPage(); p.fallas = [];
+  p.on('pageerror', e => p.fallas.push('error: ' + e.message)); p.on('console', m => ['error', 'warning'].includes(m.type()) && p.fallas.push(m.text()));
+  await p.goto(U); await p.waitForSelector('.barra'); return p;
+}

@@ -1,0 +1,103 @@
+// Dinero, cantidades en letras, cálculo de hojas. Sin pantalla: todo se prueba con node.
+// Los montos se guardan en centavos enteros.
+export const MONEDAS = {
+  GTQ: { s: 'Q', d: 2, es: ['quetzal', 'quetzales'], en: ['quetzal', 'quetzales'], ko: '케찰' },
+  USD: { s: '$', d: 2, es: ['dólar', 'dólares'], en: ['dollar', 'dollars'], ko: '달러' },
+  MXN: { s: '$', d: 2, es: ['peso', 'pesos'], en: ['peso', 'pesos'], ko: '페소' },
+  HNL: { s: 'L ', d: 2, es: ['lempira', 'lempiras'], en: ['lempira', 'lempiras'], ko: '렘피라' },
+  NIO: { s: 'C$', d: 2, es: ['córdoba', 'córdobas'], en: ['córdoba', 'córdobas'], ko: '코르도바' },
+  CRC: { s: '₡', d: 0, es: ['colón', 'colones'], en: ['colón', 'colones'], ko: '콜론' },
+  PEN: { s: 'S/ ', d: 2, es: ['sol', 'soles'], en: ['sol', 'soles'], ko: '솔' },
+  COP: { s: '$ ', d: 0, p: 1, es: ['peso', 'pesos'], en: ['peso', 'pesos'], ko: '페소' },
+  KRW: { s: '₩', d: 0, es: ['won', 'wones'], en: ['won', 'won'], ko: '원' },
+};
+const miles = (n, sep) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+export function plata(c, mon = 'GTQ') {
+  const m = MONEDAS[mon], neg = c < 0, a = Math.abs(Math.round(c)), sep = m.p ? '.' : ',';
+  const ent = Math.floor(a / 100), cen = a % 100;
+  return (neg ? '−' : '') + m.s + miles(ent, sep) + (m.d || cen ? (m.p ? ',' : '.') + String(cen).padStart(2, '0') : '');
+}
+// Texto para volver a escribir en una casilla: sin símbolo ni ceros de más
+export const crudo = c => c == null ? '' : c % 100 ? (c / 100).toFixed(2) : String(c / 100);
+// "1,500.50", "1.500,50", "Q 1500", "1.500" → centavos. null si no se entiende.
+export function leeMonto(x) {
+  let s = String(x ?? '').replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
+  const u = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
+  if (u >= 0 && s.length - u - 1 !== 3) s = s.slice(0, u).replace(/[.,]/g, '') + '.' + s.slice(u + 1);
+  else s = s.replace(/[.,]/g, '');
+  const n = Math.round(parseFloat(s) * 100);
+  return Number.isFinite(n) && n <= 99999999999 ? n : null;
+}
+// Cantidad: el punto siempre es decimal; la coma con tres cifras detrás son miles
+export function leeCant(x) {
+  let s = String(x ?? '').trim().replace(/\s/g, ''); const f = s.match(/^(?:(\d+)[-+])?(\d+)\/(\d+)$/); if (f && +f[3]) return Math.round(((+f[1] || 0) + f[2] / f[3]) * 1000) / 1000;
+  s = s.replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
+  s = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
+  const n = Math.round(parseFloat(s) * 1000) / 1000; return Number.isFinite(n) && n < 1e7 ? n : null;
+}
+export const cant = n => miles(Math.floor(n), ',') + (n % 1 ? String(Math.round((n % 1) * 1000) / 1000).slice(1) : '');
+export const importe = l => l.p == null ? 0 : Math.round(l.p * (l.c ?? 1));
+export function totales(d) {
+  const sub = d.lineas.reduce((a, l) => a + importe(l), 0), desc = Math.min(d.desc || 0, sub), total = sub - desc;
+  return { sub, desc, total, anticipo: d.c?.ant ? Math.round(total * d.c.ant / 100) : 0 };
+}
+
+// ---- Cantidad en letras
+const ES1 = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte', 'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve'];
+const ES10 = ['', '', '', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
+const ES100 = ['', 'ciento', 'doscientos', 'trescientos', 'cuatrocientos', 'quinientos', 'seiscientos', 'setecientos', 'ochocientos', 'novecientos'];
+// Delante de un sustantivo masculino: "un quetzal", "veintiún mil"
+const apoc = s => s.replace(/veintiuno$/, 'veintiún').replace(/uno$/, 'un');
+function es(n) {
+  if (n === 0) return 'cero'; if (n === 100) return 'cien';
+  if (n < 30) return ES1[n];
+  if (n < 100) return ES10[Math.floor(n / 10)] + (n % 10 ? ' y ' + ES1[n % 10] : '');
+  if (n < 1000) return ES100[Math.floor(n / 100)] + (n % 100 ? ' ' + es(n % 100) : '');
+  if (n < 1e6) { const m = Math.floor(n / 1000); return (m === 1 ? 'mil' : apoc(es(m)) + ' mil') + (n % 1000 ? ' ' + es(n % 1000) : ''); }
+  const m = Math.floor(n / 1e6); return (m === 1 ? 'un millón' : apoc(es(m)) + ' millones') + (n % 1e6 ? ' ' + es(n % 1e6) : '');
+}
+const EN1 = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const EN10 = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+function en(n) {
+  if (n < 20) return EN1[n]; if (n < 100) return EN10[Math.floor(n / 10)] + (n % 10 ? '-' + EN1[n % 10] : '');
+  for (const [v, p] of [[1e6, 'million'], [1000, 'thousand'], [100, 'hundred']]) if (n >= v) return en(Math.floor(n / v)) + ' ' + p + (n % v ? ' ' + en(n % v) : '');
+}
+const KO = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+function ko(n) {
+  if (!n) return '영'; let s = '';
+  const g4 = x => { let r = ''; for (const [v, p] of [[1000, '천'], [100, '백'], [10, '십'], [1, '']]) { const k = Math.floor(x / v) % 10; if (k) r += KO[k] + p; } return r; };
+  for (const [v, p] of [[1e8, '억'], [1e4, '만'], [1, '']]) { const k = Math.floor(n / v) % 10000; if (k) s += g4(k) + p; } return s;
+}
+export function letras(c, mon, lang) {
+  const n = Math.floor(c / 100), cen = c % 100, m = MONEDAS[mon], may = s => s[0].toUpperCase() + s.slice(1), cc = String(cen).padStart(2, '0') + '/100';
+  if (lang === 'ko') return `금 ${ko(n)} ${m.ko}` + (cen ? ` ${cc}` : ' 정');
+  if (lang === 'en') return may(en(n)) + ' ' + m.en[n === 1 ? 0 : 1] + (cen ? ' and ' + cc : ' exactly');
+  return may(apoc(es(n))) + (n >= 1e6 && n % 1e6 === 0 ? ' de ' : ' ') + m.es[n === 1 ? 0 : 1] + (cen ? ' con ' + cc : ' exactos').replace('exactos', n === 1 ? 'exacto' : 'exactos');
+}
+
+// ---- Pegar una lista entera (por ejemplo, de un mensaje): un renglón por línea
+export function leeLista(txt) {
+  return String(txt).split(/\r?\n/).map(s => s.replace(/^\s*(?:[-*•·–]|\d+[.)](?=\s))\s*/, '').trim()).filter(Boolean).map(s => {
+    let p = null, c = 1, d = s;
+    const f = d.match(/^(.*?\D)[\s:=–-]*((?:[QL$₡₩]|C\$|S\/)?\s*\d[\d.,]*)\s*(?:quetzales|pesos|c\/u|cada un[oa]|each|원)?\.?$/i);
+    if (f && f[1].trim().length > 1) { p = leeMonto(f[2]); d = f[1].replace(/[\s:=–-]+$/, '').replace(/\s+(a|de|at|@)$/i, ''); }
+    const q = d.match(/^(\d+(?:[.,]\d+)?)\s*(?:x\s+)?(?=\p{L}{2})(.+)$/iu);
+    if (q && p != null) { c = leeCant(q[1]) || 1; d = q[2].trim(); }
+    return { d: d[0].toUpperCase() + d.slice(1), c, p };
+  });
+}
+export const normal = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/\s+/g, ' ').trim();
+
+// ---- Memoria: sale de las hojas ya hechas, no se guarda aparte
+export function memoria(docs) {
+  const reng = new Map(), cli = new Map();
+  for (const d of [...docs].sort((a, b) => b.mod - a.mod)) {
+    if (d.cli?.n) { const k = normal(d.cli.n), v = cli.get(k); if (!v) cli.set(k, { n: d.cli.n, t: d.cli.t || '' }); else if (!v.t && d.cli.t) v.t = d.cli.t; }
+    for (const l of d.lineas || []) if (l.d) { const k = normal(l.d), v = reng.get(k); if (v) v.v++; else reng.set(k, { d: l.d, p: l.p, mon: d.mon, v: 1 }); }
+  }
+  return { renglones: [...reng.values()], clientes: [...cli.values()] };
+}
+export const busca = (lista, q, campo) => { q = normal(q); if (!q) return lista; const a = [], b = []; for (const x of lista) { const s = normal(x[campo]); if (s === q) continue; if (s.startsWith(q)) a.push(x); else if (s.includes(' ' + q)) b.push(x); } return [...a, ...b]; };
+
+export const recibido = (docs, cot) => docs.filter(r => r.tipo === 'rec' && r.de === cot.id && r.env).reduce((a, r) => a + (r.monto || 0), 0);
+export const vacia = d => !d.cli.n.trim() && !(d.lineas || []).length && !d.trabajo?.trim() && !d.monto && !d.concepto?.trim() && !d.nota?.trim();
