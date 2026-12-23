@@ -31,7 +31,7 @@ export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, f
     {p.de ? <><T maxFontSizeMultiplier={1.15} style={hero ? s.deHero : s.de}>{p.de}</T>{p.a ? <T maxFontSizeMultiplier={1.15} style={{ fontSize: 14, lineHeight: 18, color: suave }}>{t.a} {p.a}</T> : null}</> : <T style={{ fontSize: 14, lineHeight: 18, color: suave }}>{t.sinHora}</T>}
   </View>;
   return <View style={hero ? s.hero : s.renglon} testID={`${numero ? 'pick' : 'evento'}-${e.id}`}>
-    <Pressable testID={`abrir-${e.id}`} accessibilityRole="button" aria-expanded={abierta} accessibilityState={{ expanded: abierta }} onPress={() => setAbierta(!abierta)} style={[{ flexDirection: 'column-reverse' }, hero ? { paddingRight: chica ? 96 : 138, minHeight: chica ? 0 : 150, justifyContent: 'flex-end' } : { marginLeft: margen }]}>
+    <Pressable testID={`abrir-${e.id}`} accessibilityRole="button" aria-expanded={abierta} accessibilityState={{ expanded: abierta }} onPress={() => setAbierta(!abierta)} style={[{ flexDirection: 'column-reverse' }, hero ? { paddingRight: mini ? 100 : chica ? 88 : 122, minHeight: chica ? 0 : 142, justifyContent: 'flex-end' } : { marginLeft: margen }]}>
       <View>
         <T numberOfLines={abierta ? undefined : hero ? 3 : 2} style={[hero ? s.tituloHero : s.titulo, { color: tinta }]}>{hero && i === 'ko' ? entero(e.titulo.ko) : e.titulo[i]}</T>
         {e.gancho && (abierta || !corto || justo) ? <T testID={`gancho-${e.id}`} numberOfLines={abierta ? undefined : hero ? 2 : 1} style={{ fontSize: hero ? 16 : 14, lineHeight: hero ? 22 : 20, color: tinta }}>{e.gancho[i]}</T> : null}
@@ -39,8 +39,8 @@ export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, f
       </View>
       {reloj}
     </Pressable>
-    <View pointerEvents="none" style={hero ? [s.barrilete, chica && { right: -34, top: 4 }] : s.chico}>{hero ? <Vuelo clave={`${e.id}${fecha}`}><Barrilete semilla={e.id} cual={dibujoDe(e)} lado={chica ? 136 : 184} evitar={fondoDe(fecha)} /></Vuelo> : <Barrilete semilla={e.id} cual={dibujoDe(e)} lado={mini ? 48 : 56} />}</View>
-    <View style={[s.acciones, hero ? { marginTop: 8 } : { marginLeft: margen }]}>
+    <View pointerEvents="none" style={hero ? [s.barrilete, chica && { right: -34, top: -16 }] : s.chico}>{hero ? <Vuelo clave={`${e.id}${fecha}`}><Barrilete semilla={e.id} cual={dibujoDe(e)} lado={chica ? 132 : 178} evitar={fondoDe(fecha)} /></Vuelo> : <Barrilete semilla={e.id} cual={dibujoDe(e)} lado={mini ? 48 : 56} />}</View>
+    <View style={[s.acciones, hero ? { marginTop: 4 } : [s.pegadas, { marginLeft: margen }]]}>
       {e.instagram ? <Boton claro={claro} testID={`insta-${e.id}`} fuerte={hero} texto="Instagram" etiqueta={`Instagram: ${e.lugar}`} onPress={() => abrir(e.instagram!)} /> : null}
       <Boton claro={claro} testID={`fuente-${e.id}`} fuerte={hero && !e.instagram} texto={e.instagram ? t.fuente : t.original} etiqueta={`${t.original}: ${e.fuente.nombre}`} onPress={() => abrir(e.fuente.url)} />
       <View style={{ flex: 1, marginLeft: -18 }} />
@@ -64,16 +64,17 @@ export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, f
 }
 export const inicial = (f: string, i: Idioma) => ({ es: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ko: ['일', '월', '화', '수', '목', '금', '토'] })[i][diaSemana(f)];
 const s = StyleSheet.create({
-  hero: { paddingTop: 2, paddingBottom: 10 },
-  renglon: { borderBottomWidth: 1, borderBottomColor: C.linea, paddingTop: 12, paddingBottom: 2 },
-  barrilete: { position: 'absolute', right: -58, top: -12 },
-  chico: { position: 'absolute', left: 0, top: 14 },
+  hero: { paddingTop: 0, paddingBottom: 8 },
+  renglon: { borderBottomWidth: 1, borderBottomColor: C.linea, paddingTop: 9, paddingBottom: 0 },
+  barrilete: { position: 'absolute', right: -62, top: -18 },
+  chico: { position: 'absolute', left: 0, top: 12 },
   hora: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
   deHero: { fontFamily: F.fuerte, fontSize: 32, lineHeight: 38, color: C.blanco, letterSpacing: -0.8 },
   de: { fontFamily: F.medio, fontSize: 14, lineHeight: 18, color: C.rosa },
   tituloHero: { fontFamily: F.fuerte, fontSize: 24, lineHeight: 28, letterSpacing: -0.4 },
   titulo: { fontFamily: F.fuerte, fontSize: 18, lineHeight: 23, letterSpacing: -0.2 },
   precio: { fontFamily: F.medio, fontSize: 14 },
+  pegadas: { marginTop: -3 },
   acciones: { flexDirection: 'row', alignItems: 'center', columnGap: 18 },
   iconos: { flexDirection: 'row', marginRight: -11 },
   detalle: { gap: 8, paddingTop: 6, paddingBottom: 10 },

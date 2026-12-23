@@ -45,7 +45,7 @@ export function evaluar(e: Evento, c: Contexto): Plan | null {
   if (e.peques) { n += 3; r.push('peques'); }
   if (c.siesta && p.de) r.push('siesta');
   if (c.edad !== null && e.ideal) n += c.edad >= e.ideal[0] && c.edad <= e.ideal[1] ? 1 : -4;
-  if (e.precio === 0) n += 1.5;
+  if (e.precio === 0) n += 1.5; else if (e.precio === null) n -= 1; // sin precio publicado, toca preguntar antes de salir
   n += p.de ? 1 : -3;
   if (e.publicado) n -= 2;
   if (e.instagram) n += 1.5; // lo que más piden: ver la publicación de un toque
@@ -56,16 +56,24 @@ const recomendable = (x: Plan, c: Contexto) => !!x.periodo.de && !(c.lluvia && x
 /** Lo que salió ayer baja más que lo de hace tres días. El mismo día no cuenta: los tres no cambian al reabrir. */
 const CANSANCIO = [4, 2.5, 1.5];
 const repetido = (x: Plan, c: Contexto) => (x.razones.includes('soloHoy') ? 0 : CANSANCIO.find((_, n) => c.vistos?.[sumar(c.hoy, -n - 1)]?.includes(x.evento.id)) ?? 0);
+/** Un empujón de 0 a 2 que cambia cada día, para que no salgan siempre los mismos entre lugares parecidos. */
+const turno = (id: string, fecha: string) => ([...`${id}${fecha}`].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261) >>> 7) % 201 / 100;
 const lugar = (e: Evento) => e.lugar.split(',')[0];
 /** Tres planes distintos entre sí: no repite lugar y prefiere variar el tipo. */
 export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
   const quedan = eventos.map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && recomendable(x, c)), van: Plan[] = [];
   while (van.length < cuantos && quedan.length) {
-    const nota = (x: Plan) => x.puntos - repetido(x, c) - (van.some((v) => lugar(v.evento) === lugar(x.evento)) ? 5 : 0) - 4 * van.filter((v) => v.evento.categoria === x.evento.categoria).length;
+    const nota = (x: Plan) => x.puntos + turno(x.evento.id, c.fecha) - repetido(x, c) - (van.some((v) => lugar(v.evento) === lugar(x.evento)) ? 5 : 0) - 4 * van.filter((v) => v.evento.categoria === x.evento.categoria).length;
     quedan.sort((a, b) => nota(b) - nota(a) || a.evento.id.localeCompare(b.evento.id));
     van.push(quedan.shift()!);
   }
   return van;
+}
+/** Un lugar que no salió hoy ni en los últimos días, para el barrilete sorpresa. Es el mismo durante todo el día. */
+export function sorpresaDe(eventos: Evento[], c: Contexto, van: Plan[]): Plan | null {
+  const ya = new Set([...van.map((x) => x.evento.id), ...Object.values(c.vistos ?? {}).flat()]), lugares = new Set(van.map((x) => lugar(x.evento)));
+  const quedan = eventos.map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && recomendable(x, c) && !ya.has(x.evento.id) && !lugares.has(lugar(x.evento))).sort((a, b) => b.puntos - a.puntos || a.evento.id.localeCompare(b.evento.id)).slice(0, 8);
+  return quedan.length ? quedan[Math.floor(Date.parse(c.fecha) / 864e5) % quedan.length] : null;
 }
 /** Próximo día, dentro de una semana, con tres planes. */
 export function otroDia(eventos: Evento[], c: Contexto): string | null {

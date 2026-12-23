@@ -9,7 +9,7 @@ import { Ajustes, IDIOMAS, textoEdad } from './src/Ajustes';
 import { Boton, Ficha, T } from './src/base';
 import { useAgenda, usePrefs } from './src/datos';
 import { Inicio3, Reto, Trivia } from './src/Diario';
-import { elegir, evaluar, otroDia, semana, type Contexto, type Plan } from './src/elegir';
+import { elegir, evaluar, otroDia, semana, sorpresaDe, type Contexto, type Plan } from './src/elegir';
 import { anunciosDe, hoyGuate, periodoEn, proxima, sumar } from './src/logica';
 import { Espacio } from './src/Patrocinio';
 import { Semana } from './src/Semana';
@@ -37,13 +37,13 @@ function Inicio() {
   const m = useSafeAreaInsets(), { hoy, ahora } = useAhora(), agenda = useAgenda(), { prefs, cambiar } = usePrefs();
   const [elegida, setElegida] = useState<string | null>(null), [vista, setVista] = useState<Vista>('hoy'), [lluvia, setLluvia] = useState(false), [ajustes, setAjustes] = useState(false), [sorteo, setSorteo] = useState(false), [nueva, setNueva] = useState(false), [abierto, setAbierto] = useState(''); // qué se desplegó, y de qué día
   const fecha = elegida && elegida >= hoy ? elegida : hoy;
-  const { tres, mas, otro, pagados } = useMemo(() => {
-    if (!prefs) return { tres: [], mas: [], otro: null, pagados: false };
+  const { tres, mas, otro, pagados, sorpresa } = useMemo(() => {
+    if (!prefs) return { tres: [], mas: [], otro: null, pagados: false, sorpresa: null };
     const c: Contexto = { ...prefs, fecha, hoy, ahora, lluvia }, gratis = elegir(agenda.eventos, c), pagados = c.gratis && !gratis.length,
       // Si nada gratis sirve ese día, mejor mostrar lo que cuesta (y decirlo) que una pantalla vacía.
       tres = pagados ? elegir(agenda.eventos, { ...c, gratis: false }) : gratis, van = new Set(tres.map((x) => x.evento.id));
     const mas = agenda.eventos.map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && !van.has(x.evento.id)).sort((a, b) => b.puntos - a.puntos);
-    return { tres, mas, otro: tres.length < 3 ? otroDia(agenda.eventos, c) : null, pagados: pagados && tres.length > 0 };
+    return { tres, mas, sorpresa: sorpresaDe(agenda.eventos, pagados ? { ...c, gratis: false } : c, tres), otro: tres.length < 3 ? otroDia(agenda.eventos, c) : null, pagados: pagados && tres.length > 0 };
   }, [prefs, agenda, fecha, hoy, ahora, lluvia]);
   // Anota lo que salió hoy, y guarda tres días, para que mañana aparezca algo distinto.
   useEffect(() => {
@@ -101,14 +101,14 @@ function Inicio() {
             <T style={s.diaT}>{n === 0 ? t.hoy : inicial(f, i)}</T><T style={[s.diaN, si && { color: C.blanco }]}>{+f.slice(8)}</T>
           </Pressable>; })}
         </ScrollView>
-        {prefs.paso > 2 ? <View style={[s.fila, { gap: 6, marginBottom: 8 }]}>
+        {prefs.paso > 2 ? <View style={[s.fila, { gap: 6 }]}>
           <Pressable testID="perfil" accessibilityRole="button" accessibilityLabel={t.personalizar} onPress={() => setAjustes(true)} style={s.perfil}><T numberOfLines={2} style={{ fontFamily: F.medio, fontSize: 14, lineHeight: 18, color: C.blanco, textDecorationLine: 'underline' }}>{perfil || t.tuPeque}</T></Pressable>
           <Ficha claro testID="gratis" texto={t.gratis} activa={prefs.gratis} onPress={() => cambiar({ gratis: !prefs.gratis })} />
           <Ficha claro testID="lluvia" texto={t.llueve} activa={lluvia} onPress={() => setLluvia(!lluvia)} />
         </View> : null}
         <Inicio3 prefs={prefs} cambiar={cambiar} t={t} />
         {pagados ? <T testID="pagados" style={{ marginBottom: 4, color: C.blanco }}>{t.sinGratisHay}</T> : null}
-        <T role="heading" testID="titulo-dia" style={s.sobre}>{tres.length === 3 ? (cuando ? t.tresDia + cuando : prefs.edad === null ? t.tres : prefs.edad ? t.para(textoEdad(prefs.edad, t)) : t.paraBebe) : cuando ? t.pocosDia + cuando : tres.length && prefs.edad !== null ? t.hayPara(tres.length, prefs.edad ? textoEdad(prefs.edad, t) : null) : t.pocos}</T>
+        {!tres.length ? null : <T role="heading" testID="titulo-dia" style={s.sobre}>{tres.length === 3 ? (cuando ? t.tresDia + cuando : prefs.edad === null ? t.tres : prefs.edad ? t.para(textoEdad(prefs.edad, t)) : t.paraBebe) : cuando ? t.pocosDia + cuando : tres.length && prefs.edad !== null ? t.hayPara(tres.length, prefs.edad ? textoEdad(prefs.edad, t) : null) : t.pocos}</T>}
         {primero ? tarjeta(primero, fecha, 1) : null}
         {!tres.length ? <T style={{ fontSize: 16, lineHeight: 25, paddingVertical: 12, color: C.blanco }} testID="vacio">{cuando ? t.nada : t.nadaHoy}</T> : null}
         </View>
@@ -134,7 +134,7 @@ function Inicio() {
     <View testID="barra" style={[s.barra, { paddingBottom: m.bottom }]}>
       {([['hoy', t.hoy], ['casa', t.enCasa], ['guardados', t.guardados]] as [Vista, string][]).map(([v, n]) => <Pressable key={v} testID={v === 'guardados' ? v : `ver-${v}`} accessibilityRole="tab" accessibilityState={{ selected: v === vista }} aria-selected={v === vista} onPress={() => ir(v)} style={[s.pestana, v === vista && { borderTopColor: C.rosa }]}><T numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ fontSize: 16, fontFamily: v === vista ? F.fuerte : F.texto, color: v === vista ? C.tinta : C.gris }}>{n}</T></Pressable>)}
     </View>
-    <Sorteo fondo={fondo} planes={tres} visible={sorteo} cerrar={() => setSorteo(false)} i={i} t={t} />
+    <Sorteo fondo={fondo} sorpresa={sorpresa} planes={tres} visible={sorteo} cerrar={() => setSorteo(false)} i={i} t={t} />
     <Ajustes visible={ajustes} cerrar={() => setAjustes(false)} prefs={prefs} cambiar={cambiar} t={t} />
   </View>;
 }
@@ -155,8 +155,8 @@ const s = StyleSheet.create({
   marca: { fontFamily: F.fuerte, fontSize: 20, lineHeight: 44, letterSpacing: -0.4, color: C.blanco },
   idioma: { minHeight: 44, minWidth: 44, marginLeft: 10, alignItems: 'center', justifyContent: 'center' },
   campo: { marginHorizontal: -16, paddingHorizontal: 16, overflow: 'hidden' },
-  sobre: { fontFamily: F.medio, fontSize: 16, lineHeight: 22, color: C.blanco, marginTop: 4, marginBottom: 2 },
-  dias: { gap: 4, paddingTop: 2, paddingBottom: 8 },
+  sobre: { fontFamily: F.medio, fontSize: 16, lineHeight: 22, color: C.blanco, marginTop: 4 },
+  dias: { gap: 4, paddingTop: 0, paddingBottom: 6 },
   dia: { width: 46, height: 48, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'transparent' },
   diaT: { fontSize: 14, lineHeight: 17, color: C.blanco },
   diaN: { fontSize: 20, lineHeight: 24, fontFamily: F.medio, color: C.blanco },
