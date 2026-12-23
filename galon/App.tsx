@@ -34,7 +34,7 @@ export default function App() {
     </View>
     <ScrollView style={{ backgroundColor: C.crema }} contentContainerStyle={[s.cuerpo, chico && { paddingVertical: 6, gap: 6 }]}>
       <Pressable testID="abrir-lugar" accessibilityRole="button" accessibilityLabel={`${p.mun}, ${t.tanque(p.tanque)}. ${t.cambiar}`} onPress={() => setLugar(true)} style={[s.lugar, !p.elegido && { backgroundColor: C.ambar, borderColor: C.tinta }]}>
-        {!p.elegido && <T testID="donde">{t.donde}</T>}<T style={{ fontFamily: F.fuerte, flexShrink: 1 }}>{p.mun}</T><T style={{ color: C.gris, flexGrow: 1, flexShrink: 1 }}>{p.elegido ? t.tanque(p.tanque) : ''}</T><T style={{ fontFamily: F.fuerte, color: C.noche }}>✎</T>
+        {!p.elegido && <T testID="donde">{t.donde}</T>}<T style={{ fontFamily: F.fuerte, flexShrink: 1 }}>{p.mun}</T><T style={{ color: C.gris, flexGrow: 1, flexShrink: 1 }}>{p.elegido ? `${p.tanque} ${t.gal}` : ''}</T><T style={{ fontFamily: F.fuerte, color: C.noche }}>✎</T>
       </Pressable>
       <View style={{ flexDirection: 'row', gap: 8 }}>{([0, 1, 2] as Comb[]).map((c) => <Ficha key={c} testID={`comb-${c}`} texto={t.comb[c]} activa={p.comb === c} onPress={() => cambiar({ comb: c })} />)}</View>
       <Semana d={d} p={p} t={t} />

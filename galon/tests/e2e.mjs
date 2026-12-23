@@ -13,7 +13,7 @@ const abrir = async (cuerpo, cuando = '2026-12-23T11:00:00-06:00') => {
 };
 const nuevo = structuredClone(base); nuevo.actualizado = '2099-01-01T00:00-06:00'; nuevo.capital['2026-12-28'] = [30.49, 27.5, 34];
 let a = await abrir(JSON.stringify(nuevo), '2026-12-28T12:00:00-06:00');
-assert.match(await a.texto('semana-cambio'), /Subió Q2\.00/); assert.match(await a.texto('semana-fecha'), /28 dic/); assert.match(await a.texto('semana-tanque'), /Q24\.00 más/);
+assert.match(await a.texto('semana-cambio'), /▲ Q24\.00 más/); assert.match(await a.texto('semana-fecha'), /28 dic/); assert.match(await a.texto('semana-tanque'), /semana pasada.*\+Q2\.00/);
 await a.c.close();
 for (const roto of [null, '<html>', '{"version":1}']) { a = await abrir(roto); assert.match(await a.texto('semana-precio'), /^Q\d\d\.\d\d$/); await a.c.close(); }
 a = await abrir(null, '2027-02-01T12:00:00-06:00'); assert.match(await a.texto('semana-tanque'), /hace \d+ días/); assert.match(await a.texto('semana-cambio'), /Sin precio nuevo/); await a.marcar('2850'); await a.p.getByTestId('primera-a').click(); await a.p.getByTestId('sin-datos').waitFor(); await a.c.close();

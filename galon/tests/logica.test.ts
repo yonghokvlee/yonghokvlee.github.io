@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { anual, buscar, dias, leerDatos, raro, semana, veredicto, type Datos } from '../src/logica.ts';
+import { anual, buscar, dias, leerDatos, noticia, raro, semana, veredicto, type Datos } from '../src/logica.ts';
 
 const real: Datos = JSON.parse(readFileSync(new URL('../datos/precios.json', import.meta.url), 'utf8'));
 const copia = (): any => structuredClone(real);
@@ -54,3 +54,12 @@ test('búsqueda sin tildes, por apodo y por departamento', () => {
   assert.ok(buscar(real, 'peten').length >= 14); assert.equal(buscar(real, 'zzz').length, 0); assert.ok(buscar(real, '').length >= 330);
 });
 test('los días se cuentan con la hora de Guatemala', () => assert.equal(dias('2026-12-21', Date.parse('2026-12-23T03:00:00Z')), 1));
+
+test('la cifra del tanque: la semana si se nota; si no, el mes', () => {
+  const w = (cambio: number, mes: number) => ({ precio: 28, cambio, mes, fecha: '2026-12-21' });
+  assert.deepEqual(noticia(w(1, 3), 12), { de: 'semana', monto: 12 });
+  assert.deepEqual(noticia(w(1, 3), 3), { de: 'mes', monto: 9 });
+  assert.deepEqual(noticia(w(0.1, -2), 12), { de: 'mes', monto: -24 });
+  assert.deepEqual(noticia(w(0.2, 0.1), 3).de, 'semana');
+  assert.deepEqual(noticia(w(0, 0), 12), { de: 'nada', monto: 0 });
+});

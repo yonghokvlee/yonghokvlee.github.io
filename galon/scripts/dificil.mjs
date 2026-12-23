@@ -35,7 +35,7 @@ const N = Number(process.argv[3] ?? 240), gente = Array.from({ length: N }, (_, 
 });
 mkdirSync('pruebas', { recursive: true });
 const srv = await servir(process.env.DIST ?? 'dist'), nav = await chromium.launch(), out = [];
-const agranda = (k) => { if (!k) return; const f = () => document.querySelectorAll('[dir=auto]').forEach((x) => { if (x.dataset.k || x.closest('[data-testid=visor],[data-testid^="t-"],[data-testid^="idioma-"]') || x.textContent === 'Galón Justo') return; x.dataset.k = 1; const c = getComputedStyle(x); x.style.fontSize = parseFloat(c.fontSize) * k + 'px'; x.style.lineHeight = parseFloat(c.lineHeight) * k + 'px'; }); f(); new MutationObserver(f).observe(document.body, { childList: true, subtree: true }); };
+const agranda = (k) => { if (!k) return; const f = () => document.querySelectorAll('[dir=auto]').forEach((x) => { if (x.dataset.k || x.closest('[data-testid=visor],[data-testid=semana-cambio],[data-testid=semana-precio],[data-testid^="t-"],[data-testid^="idioma-"]') || x.textContent === 'Galón Justo') return; x.dataset.k = 1; const c = getComputedStyle(x); x.style.fontSize = parseFloat(c.fontSize) * k + 'px'; x.style.lineHeight = parseFloat(c.lineHeight) * k + 'px'; }); f(); new MutationObserver(f).observe(document.body, { childList: true, subtree: true }); };
 const ORDEN = ['bueno', 'normal', 'algo', 'caro'];
 async function uno(g) {
   let k = 0; const suerte = () => g.az[k++ % 60];
@@ -47,7 +47,7 @@ async function uno(g) {
   const id = (x) => p.locator(`[data-testid="${x}"]`), hay = async (x) => (await id(x).count()) > 0; let toques = 0; const causas = [];
   const tocar = async (x) => { await id(x).scrollIntoViewIfNeeded(); const b = await id(x).boundingBox(), [, gx, gy] = suerte(); toques++; await p.mouse.click(b.x + b.width / 2 + gx * g.dedo, b.y + b.height / 2 + gy * g.dedo); await p.waitForTimeout(25); };
   const poner = async () => { if (!(await hay('buscar'))) return; await id('buscar').fill(g.mun.slice(0, 6)); await id(`mun-${g.dep}-${g.mun}`).click(); toques += 2; };
-  const monto = (x) => Number((x ?? '').match(/Q([\d.]+)/)?.[1] ?? 0), inicio = monto(await id('semana-tanque').textContent()), palabras = () => p.evaluate(() => [...document.querySelectorAll('[data-testid=listo] [dir=auto]')].filter((x) => { const b = x.getBoundingClientRect(); return b.width && b.top < innerHeight - 4; }).map((x) => x.textContent).join(' ').split(/\s+/).filter((w) => /[a-záéíóúñ가-힣]{2}/i.test(w)).length), leidasTodas = await palabras(), leidas = Math.min(40, leidasTodas);
+  const monto = (x) => Number((x ?? '').match(/Q([\d.]+)/)?.[1] ?? 0), inicio = monto(await id('semana-cambio').textContent()), palabras = () => p.evaluate(() => [...document.querySelectorAll('[data-testid=listo] [dir=auto]')].filter((x) => { const b = x.getBoundingClientRect(); return b.width && b.top < innerHeight - 4; }).map((x) => x.textContent).join(' ').split(/\s+/).filter((w) => /[a-záéíóúñ가-힣]{2}/i.test(w)).length), leidasTodas = await palabras(), leidas = Math.min(40, leidasTodas);
   let lugarBien = !g.prov && g.mun === 'Guatemala', servBien = g.serv === 'a';
   if (!lugarBien && suerte()[0] < g.lugar) { await tocar('abrir-lugar'); await poner(); }
   if (g.comb) for (let n = 0; n < 3 && (await id(`comb-${g.comb}`).getAttribute('aria-pressed')) !== 'true'; n++) await tocar(`comb-${g.comb}`);
@@ -86,7 +86,7 @@ async function uno(g) {
   const antes = await id('semana').textContent().catch(() => ''), diaV = mas(g.dia, g.vuelve), pubV = datos(null, mas(diaV, -(new Date(diaV).getUTCDay() === 1 ? 1 : 0)));
   await p.evaluate((d) => localStorage.setItem('galon:datos', d), JSON.stringify({ ...pubV, actualizado: '2099-' + pubV.actualizado.slice(5) }));
   await p.clock.setFixedTime(new Date(`${diaV}T10:00:00-06:00`)); await p.goto(srv.url); await p.getByTestId('listo').waitFor(); await p.waitForTimeout(60); await p.evaluate(agranda, g.letra); await p.waitForTimeout(40);
-  const novedad = (await id('semana').textContent()) !== antes, plataV = monto(await id('semana-tanque').textContent()) >= 5, cabe = await p.evaluate(() => { const b = document.querySelector('[data-testid=t-0]')?.getBoundingClientRect(); return !!b && b.bottom <= innerHeight + 1; });
+  const novedad = (await id('semana').textContent()) !== antes, plataV = monto(await id('semana-cambio').textContent()) >= 5, cabe = await p.evaluate(() => { const b = document.querySelector('[data-testid=t-0]')?.getBoundingClientRect(); return !!b && b.bottom <= innerHeight + 1; });
   let nV = 0; for (const x of tx) { await id(`t-${x}`).click(); nV++; } const directa = nV === 4 && ((await hay('respuesta')) || (await hay('raro')) || (await hay('sin-datos')));
   // Atractivo 30: cifra propia al abrir 10, 40 palabras o menos 10, todo a la vista 10. Tiempo 30: primera respuesta en 30 s 10, al volver en 10 s 10, algo nuevo al volver 10. Momento ajá 40: al abrir 15, en total 25
   const palabrasInicio = leidasTodas, gusto = { atractivo: (inicio >= 5 ? 10 : 0) + (palabrasInicio <= 40 ? 10 : 0) + (cabe ? 10 : 0), tiempo: (segundos <= 30 ? 10 : 0) + (directa ? 10 : 0) + (novedad ? 10 : 0), aja: (inicio >= 5 ? 15 : 0) + (aja ? 25 : 0) };
