@@ -1,0 +1,145 @@
+// Reglas de Calenturita. Sin pantalla ni red: todo se puede probar con node.
+// Las fuentes de cada regla están en docs/fuentes.md.
+export const H = 36e5, DAY = 24 * H;
+export const WHERE = ["axila", "frente", "oido", "boca", "recto"];
+export const RED = ["conv", "dorm", "beber", "vomita", "resp", "cuello", "piel", "sangre", "barriga", "irrit"];
+export const AMB = ["orina", "ronchas", "dolor", "peor", "defensas"];
+
+// En la axila se mide más bajo: 37.5 (AIEPI). En lo demás, 38.
+export const feverAt = w => (w === "axila" ? 37.5 : 38);
+export const isTemp = e => e.k === "t";
+export const isFever = e => isTemp(e) && (e.hot || e.v >= feverAt(e.w));
+
+// Edad en meses. Solo se conoce el mes, así que se cuenta como si hubiera nacido el último día (la edad más baja posible).
+export function ageMonths(b, now) {
+  const [y, m] = b.split("-").map(Number), n = new Date(now);
+  const last = new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate();
+  return Math.max(0, (n.getFullYear() - y) * 12 + n.getMonth() + 1 - m - (n.getDate() < last ? 1 : 0));
+}
+
+// "385" → 38.5 °C, "1013" → 101.3 °F → 38.5 °C. Devuelve null mientras falten números y {err} si no es posible.
+export function parseTemp(d) {
+  if (!/^\d{2,4}$/.test(d)) return null;
+  const f = d[0] === "9" || d[0] === "1";
+  if (d.length < (d[0] === "1" ? 3 : 2)) return null;
+  let v = d[0] === "1" ? +d.slice(0, 3) + (d[3] ? d[3] / 10 : 0) : +d.slice(0, 2) + (d[2] ? d[2] / 10 : 0);
+  if (d[0] !== "1" && d.length > 3) return { err: 1 };
+  const shown = v;
+  if (f) v = Math.round((v - 32) / 1.8 * 10) / 10;
+  if (v < 33 || v > 43) return { err: 1 };
+  return { v, f, shown };
+}
+
+const NORM = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+// Reconoce el ingrediente aunque escriban la marca.
+export function ingredient(name) {
+  const s = NORM(name || "");
+  if (/aspirin|acetilsalic|아스피린/.test(s) || /아스피린/.test(name)) return "asp";
+  if (/dipiron|metamizol|melubrina/.test(s)) return "dip";
+  if (/acetamin|paracetam|panadol|tempra|tylenol|winasorb/.test(s) || /아세트아미노펜|타이레놀/.test(name)) return "ace";
+  if (/ibuprof|advil|motrin/.test(s) || /이부프로펜|부루펜/.test(name)) return "ibu";
+  return "otra";
+}
+const sameMed = (a, b) => a.m === b.m && (a.m !== "otra" || NORM(a.n || "") === NORM(b.n || ""));
+export const medKey = e => (e.m === "otra" ? "otra:" + NORM(e.n || "") : e.m);
+
+export const sorted = log => [...log].sort((a, b) => a.t - b.t);
+// Un episodio termina cuando la familia lo cierra o tras 72 horas sin anotar nada.
+export function episodes(log) {
+  const out = []; let cur = null;
+  for (const e of sorted(log)) {
+    if (!cur || e.t - cur[cur.length - 1].t > 72 * H) { cur = []; out.push(cur); }
+    cur.push(e); if (e.k === "fin") cur = null;
+  }
+  return out.filter(x => x.some(e => e.k !== "fin"));
+}
+export function current(log, now) {
+  const ep = episodes(log.filter(e => e.t <= now + 6e4)).pop();
+  return !ep || ep[ep.length - 1].k === "fin" || now - ep[ep.length - 1].t > 72 * H ? null : ep;
+}
+
+// Desde cuándo tiene calentura sin un descanso de más de 24 horas.
+export function feverSpan(ep, now) {
+  const f = ep.filter(isFever); if (!f.length) return null;
+  let a = f.length - 1; while (a > 0 && f[a].t - f[a - 1].t <= DAY) a--;
+  const last = f[f.length - 1], temps = ep.filter(isTemp), open = temps[temps.length - 1] === last && now - last.t <= DAY;
+  const since = ep.filter(e => e.k === "since").pop();
+  const from = since && a === 0 ? Math.min(since.from, f[0].t) : f[a].t;
+  return { from, last: last.t, hours: ((open ? now : last.t) - from) / H };
+}
+
+// Nivel: rojo (vaya ya), ambar (consulte hoy), verde (cuidado en casa), bajo (bajó: 48 h de vigilancia), nada.
+export function assess(kid, now) {
+  const ep = current(kid.log, now); if (!ep) return { level: "nada", why: [] };
+  const age = ageMonths(kid.b, now), doc = ep.filter(e => e.k === "doc").pop(), after = doc ? ep.filter(e => e.t > doc.t) : ep;
+  const red = [], amb = [], temps = after.filter(isTemp), day = temps.filter(e => now - e.t <= DAY), last = temps[temps.length - 1];
+  const checks = after.filter(e => e.k === "s"), chk = checks[checks.length - 1];
+  if (chk) for (const s of chk.s) (RED.includes(s) ? red : amb).push(s);
+  // Una convulsión sigue siendo motivo de consulta aunque ya haya pasado.
+  if (checks.some(c => c.s.includes("conv")) && !red.includes("conv")) red.push("conv");
+  if (age < 3 && day.some(isFever)) red.push("bebe");
+  if (age < 3 && last && !last.hot && last.v < 36 && now - last.t <= DAY) red.push("frio");
+  const high = day.filter(e => e.v >= 40).length;
+  if (high > 1) red.push("alta2"); else if (high) amb.push("alta1");
+  if (age >= 3 && age < 6 && day.some(e => e.v >= 39)) amb.push("bebe6");
+  const span = feverSpan(ep, now);
+  if (span && !doc) { if (age < 24 ? span.hours >= 24 : span.hours > 72) amb.push(age < 24 ? "dur24" : "dur72"); }
+  if (span && doc && span.last > doc.t + 48 * H) amb.push("sigue");
+  const lastAll = ep.filter(isTemp).pop(), low = lastAll && !isFever(lastAll) && span && now - span.last <= 72 * H;
+  return { level: red.length ? "rojo" : amb.length ? "ambar" : low ? "bajo" : lastAll && isFever(lastAll) ? "verde" : "nada", why: [...red, ...amb], low: !!low, doc: !!doc, span, age, last: lastAll, ep };
+}
+
+// Última dosis de cada medicina en el episodio, con el tiempo pasado y las veces en 24 horas corridas (no desde medianoche).
+export function meds(kid, now) {
+  const m = new Map();
+  for (const e of sorted(kid.log)) if (e.k === "m" && e.t <= now + 6e4 && now - e.t <= 72 * H) m.set(medKey(e), e);
+  return [...m].map(([key, e]) => {
+    const iv = kid.iv?.[key] || 0;
+    return { key, e, ago: now - e.t, iv, next: iv ? e.t + iv * H : 0, n24: kid.log.filter(x => x.k === "m" && medKey(x) === key && x.t <= now + 6e4 && now - x.t < DAY).length };
+  }).sort((a, b) => b.e.t - a.e.t);
+}
+
+// Avisos ANTES de anotar una medicina. "alto" pide confirmar; "ojo" solo informa.
+export function medWarnings(kid, d, now) {
+  const w = [], t = d.t ?? now, age = ageMonths(kid.b, now), iv = kid.iv?.[medKey(d)] || 0;
+  const others = kid.log.filter(e => e.k === "m");
+  const near = others.filter(e => sameMed(e, d)).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0];
+  if (near) { const gap = Math.abs(near.t - t); if (gap < (iv || 6) * H - 6e4) w.push({ id: iv ? "antes" : "reciente", hi: 1, gap, at: near.t, iv }); }
+  if (d.m === "asp") w.push({ id: "aspirina", hi: 1 });
+  if (d.m === "dip") w.push({ id: "dipirona", hi: 1 });
+  if (age < 3) w.push({ id: "bebe", hi: 1 });
+  else if (d.m === "ibu" && age < 6) w.push({ id: "ibu6", hi: 1 });
+  if (d.m === "ibu") w.push({ id: "dengue", hi: 1 });
+  if (["ace", "ibu"].includes(d.m) && others.some(e => ["ace", "ibu"].includes(e.m) && e.m !== d.m && Math.abs(e.t - t) < DAY)) w.push({ id: "alternar" });
+  if (d.m === "otra") w.push({ id: "mezcla" });
+  return w;
+}
+
+// Paquete para pasar el registro a otra persona. Va después de # y no llega a ningún servidor.
+const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const un64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)));
+export const pack = (kid, now) => b64(JSON.stringify({ id: kid.id, n: kid.n, b: kid.b, iv: kid.iv, log: (current(kid.log, now) || []) }));
+const num = (x, a, b) => typeof x === "number" && isFinite(x) && x >= a && x <= b, str = (x, n) => (typeof x === "string" ? x.slice(0, n) : "");
+export function cleanEntry(e, now) {
+  if (!e || typeof e !== "object" || !/^[a-z0-9]{1,24}$/.test(e.i) || !num(e.t, 1.5e12, now + 6e5)) return null;
+  const o = { i: e.i, t: e.t, k: e.k };
+  if (e.k === "t") { o.w = WHERE.includes(e.w) ? e.w : "axila"; if (e.hot === 1) o.hot = 1; else if (num(e.v, 33, 43)) o.v = e.v; else return null; }
+  else if (e.k === "m") { if (!["ace", "ibu", "asp", "dip", "otra"].includes(e.m)) return null; o.m = e.m; o.n = str(e.n, 40); o.q = str(e.q, 40); }
+  else if (e.k === "s") { if (!Array.isArray(e.s)) return null; o.s = e.s.filter(x => RED.includes(x) || AMB.includes(x)); }
+  else if (e.k === "since") { if (!num(e.from, 1.5e12, now + 6e5)) return null; o.from = e.from; }
+  else if (e.k === "n") o.x = str(e.x, 200);
+  else if (!["doc", "fin"].includes(e.k)) return null;
+  return o;
+}
+export function unpack(s, now) {
+  try {
+    const k = JSON.parse(un64(s)); if (!/^[a-z0-9]{1,24}$/.test(k.id) || !/^20\d\d-(0[1-9]|1[0-2])$/.test(k.b) || !Array.isArray(k.log)) return null;
+    const iv = {}; for (const [m, h] of Object.entries(k.iv || {}).slice(0, 20)) if (num(h, 1, 48)) iv[m.slice(0, 60)] = h;
+    return { id: k.id, n: str(k.n, 24), b: k.b, iv, log: k.log.slice(0, 500).map(e => cleanEntry(e, now)).filter(Boolean) };
+  } catch { return null; }
+}
+export function merge(kids, k) {
+  const old = kids.find(x => x.id === k.id); if (!old) return [...kids, k];
+  const ids = new Set(old.log.map(e => e.i));
+  return kids.map(x => (x === old ? { ...old, iv: { ...k.iv, ...old.iv }, log: sorted([...old.log, ...k.log.filter(e => !ids.has(e.i))]) } : x));
+}

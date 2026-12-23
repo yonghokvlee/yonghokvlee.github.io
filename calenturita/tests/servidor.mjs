@@ -1,0 +1,4 @@
+import http from "http"; import fs from "fs"; import path from "path"; import { createRequire } from "module";
+const W = path.resolve(import.meta.dirname, "../www"), M = { js: "text/javascript", css: "text/css", html: "text/html", svg: "image/svg+xml", png: "image/png", woff2: "font/woff2", webmanifest: "application/manifest+json" };
+export const servir = () => new Promise(ok => { const s = http.createServer((q, r) => { const f = path.join(W, q.url === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0])); try { const b = fs.readFileSync(f); r.setHeader("content-type", M[f.split(".").pop()] || "text/plain"); r.end(b); } catch { r.statusCode = 404; r.end(); } }).listen(0, () => ok({ s, url: `http://localhost:${s.address().port}/` })); });
+export function navegador() { for (const b of [import.meta.url, "file:///"]) try { return createRequire(b)("playwright").chromium; } catch { /* siguiente */ } throw Error("Falta playwright"); }

@@ -1,0 +1,36 @@
+import test from "node:test"; import assert from "node:assert/strict"; import * as C from "../www/core.js"; import { KEYS } from "../www/i18n.js";
+const { H, DAY } = C, N = new Date(2026, 11, 23, 3, 0).getTime(); let q = 0;
+const T = (h, v, w = "axila") => ({ i: "t" + q++, k: "t", v, w, t: N - h * H }), M = (h, m, n = "") => ({ i: "m" + q++, k: "m", m, n, q: "", t: N - h * H }), S = (h, ...s) => ({ i: "s" + q++, k: "s", s, t: N - h * H });
+const K = (b, log, iv = {}) => ({ id: "k", n: "", b, iv, log }), A = (b, ...l) => C.assess(K(b, l), N), old = "2023-01";
+test("temperatura escrita sin punto y en Fahrenheit", () => {
+  assert.equal(C.parseTemp("385").v, 38.5); assert.equal(C.parseTemp("38").v, 38); assert.equal(C.parseTemp("1013").v, 38.5); assert.equal(C.parseTemp("986").v, 37); assert.equal(C.parseTemp("104").v, 40);
+  assert.equal(C.parseTemp("3"), null); assert.equal(C.parseTemp("10"), null); for (const x of ["3855", "550", "250", "200", "440"]) assert.ok(C.parseTemp(x).err, x);
+});
+test("edad con el mes solamente cuenta la más baja posible", () => { assert.equal(C.ageMonths("2026-09", N), 2); assert.equal(C.ageMonths("2026-09", new Date(2026, 11, 31).getTime()), 3); assert.equal(C.ageMonths("2026-12", N), 0); assert.equal(C.ageMonths("2024-12", N), 23); });
+test("menor de 3 meses con calentura: rojo", () => { assert.equal(A("2026-10", T(0, 37.5)).level, "rojo"); assert.equal(A("2026-10", T(0, 37.4)).level, "nada"); assert.equal(A("2026-10", T(0, 37.9, "recto")).level, "nada"); assert.equal(A("2026-10", T(0, 38, "recto")).level, "rojo"); assert.equal(A("2026-10", { i: "x", k: "t", hot: 1, w: "axila", t: N }).level, "rojo"); assert.equal(A("2026-10", T(0, 35.5)).level, "rojo"); });
+test("bajar no borra el rojo del bebé en 24 horas", () => assert.equal(A("2026-10", T(5, 38.4), T(0, 37)).level, "rojo"));
+test("3 a 5 meses con 39: consulte hoy", () => { assert.equal(A("2026-08", T(0, 39)).level, "ambar"); assert.equal(A("2026-08", T(0, 38.5)).level, "verde"); });
+test("40 una vez y repetido", () => { assert.equal(A(old, T(0, 40)).level, "ambar"); assert.equal(A(old, T(2, 40.1), T(0, 40)).level, "rojo"); });
+test("duración por edad", () => {
+  assert.equal(A("2025-06", T(25, 38.5), T(12, 38.2), T(0, 38.4)).level, "ambar"); assert.equal(A(old, T(25, 38.5), T(12, 38.2), T(0, 38.4)).level, "verde");
+  assert.equal(A(old, T(73, 38.5), T(50, 38.5), T(27, 38.5), T(4, 38.5)).level, "ambar"); assert.equal(A(old, T(1, 38.5), { i: "z", k: "since", t: N, from: N - 73 * H }).level, "ambar");
+});
+test("señales", () => { for (const s of C.RED) assert.equal(A(old, S(0, s)).level, "rojo", s); for (const s of C.AMB) assert.equal(A(old, S(0, s)).level, "ambar", s); assert.equal(A(old, S(3, "conv"), S(0)).level, "rojo"); assert.equal(A(old, S(3, "vomita"), S(0)).level, "nada"); });
+test("el médico ya lo vio; lo nuevo vuelve a contar", () => { const d = { i: "d", k: "doc", t: N - 2 * H }; assert.equal(A(old, S(3, "conv"), T(3, 38.5), d).level, "verde"); assert.equal(A(old, S(3, "conv"), d, S(0, "sangre")).level, "rojo"); });
+test("bajó: 48 horas de vigilancia", () => { assert.equal(A(old, T(20, 39), T(0, 36.8)).level, "bajo"); assert.equal(A(old, T(0, 36.8)).level, "nada"); });
+test("episodio se cierra a las 72 horas", () => { assert.equal(A(old, T(80, 39)).ep, undefined); assert.equal(C.episodes([T(300, 39), T(200, 38), T(1, 38)]).length, 3); });
+test("avisos de medicina", () => {
+  const ids = (k, d) => C.medWarnings(k, { t: N, ...d }, N).map(w => w.id);
+  assert.deepEqual(ids(K(old, [M(3, "ace")], { ace: 6 }), M(0, "ace")), ["antes"]); assert.deepEqual(ids(K(old, [M(6, "ace")], { ace: 6 }), M(0, "ace")), []); assert.deepEqual(ids(K(old, [M(3, "ace")]), M(0, "ace")), ["reciente"]);
+  assert.deepEqual(ids(K(old, []), M(0, "ibu")), ["dengue"]); assert.deepEqual(ids(K(old, [M(3, "ace")]), M(0, "ibu")), ["dengue", "alternar"]); assert.deepEqual(ids(K("2026-10", []), M(0, "ace")), ["bebe"]); assert.deepEqual(ids(K(old, []), M(0, "asp")), ["aspirina"]);
+  // Anotar tarde una dosis vieja también se compara con las que vienen después.
+  assert.deepEqual(ids(K(old, [M(1, "ace")], { ace: 6 }), M(3, "ace")), ["antes"]);
+});
+test("marcas al ingrediente", () => { for (const [a, b] of [["Panadol niños", "ace"], ["TEMPRA", "ace"], ["paracetamol", "ace"], ["Advil", "ibu"], ["Ácido acetilsalicílico", "asp"], ["Neo-Melubrina", "dip"], ["타이레놀", "ace"], ["Amoxicilina", "otra"]]) assert.equal(C.ingredient(a), b); });
+test("las 24 horas son corridas, no desde medianoche", () => { const m = C.meds(K(old, [M(25, "ace"), M(10, "ace"), M(4, "ace")], { ace: 6 }), N)[0]; assert.equal(m.n24, 2); assert.equal(m.next, N + 2 * H); });
+test("pasar registro: ida, vuelta y datos malos", () => {
+  const k = { ...K(old, [T(3, 38.5), M(2, "otra", "Jarabe <b>ñ</b>")], { ace: 6 }), id: "abc", n: "José 준" }, r = C.unpack(C.pack(k, N), N);
+  assert.equal(r.n, "José 준"); assert.equal(r.log.length, 2); assert.equal(C.merge([k], r)[0].log.length, 2); assert.equal(C.unpack("@@", N), null);
+  const bad = C.pack({ ...k, log: [{ i: 'a"><img', k: "t", v: 38, t: N }, { i: "ok", k: "t", v: 99, t: N }, { i: "ok2", k: "t", v: 38, w: "<x>", t: N }] }, N); const u = C.unpack(bad, N); assert.equal(u.log.length, 1); assert.equal(u.log[0].w, "axila");
+});
+test("los tres idiomas completos, con las mismas variables", () => { for (const [k, v] of Object.entries(KEYS)) { assert.equal(v.length, 3, k); if (typeof v[0] !== "string") { assert.ok(v.every(x => x.length === v[0].length)); continue; } const p = s => [...new Set(s.match(/\{\w+\}/g) || [])].sort().join(); assert.ok(v.every(x => x && p(x) === p(v[0])), k); } });
