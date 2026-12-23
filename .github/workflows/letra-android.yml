@@ -37,6 +37,12 @@ jobs:
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, working-directory: letra, script: "bash tests/emulador.sh" }
+      - run: sudo apt-get install -y -q imagemagick > /dev/null
+        if: always()
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: letra-pruebas, path: letra/pruebas }
+      - name: Miniatura de las pantallas en el registro
+        if: always()
+        run: |
+          cd pruebas && ls *.png && montage *.png -resize 300x -tile x1 -geometry +6+0 -quality 55 m.jpg && echo "INICIO_JPG" && base64 -w 1000 m.jpg && echo "FIN_JPG"

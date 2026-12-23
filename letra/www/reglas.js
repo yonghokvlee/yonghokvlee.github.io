@@ -83,10 +83,11 @@ export const pendientes = (S, j, desde = 0) => { for (let k = Math.max(lunes(j),
 export function relampagoDe(j) { return relampago(azar(j * 977)); }
 
 // La seño: escribe junto con la persona, a la vista y con nombre de personaje; no se hace pasar por otro jugador.
-export const NIVEL = .3, GRACIA = 10; // empieza fácil
-export function seno(cats, l, nivel, seg, r = Math.random) { // qué escribe y en qué segundo; w vacío = no se le ocurrió
-  const dif = Math.max(0, .12 - nivel * .08), fin = seg * (1.02 - .55 * nivel) * (.88 + r() * .24); let en = 0; const p = cats.map(() => .6 + r() * .8), T = p.reduce((a, b) => a + b);
+export const NIVEL = .15, PASO = 45, GRACIA = 10; // empieza fácil
+export function seno(cats, l, nivel, paso, r = Math.random) { // paso: lo que suele tardar la persona. Qué escribe y en qué segundo; w vacío = no se le ocurrió
+  const dif = Math.max(0, .12 - nivel * .08), fin = paso * (1.2 - .5 * nivel) * (.85 + r() * .3); let en = 0; const p = cats.map(() => .6 + r() * .8), T = p.reduce((a, b) => a + b);
   return barajar(cats, r).map((c, i) => { en += p[i] / T * fin; const raro = comunes(c, l).length < 12 ? .1 : 0; return { c, w: r() < dif + raro + (1 - nivel) * .14 ? "" : ejemplos(c, l, [], r, 1)[0], en }; });
 }
 export const puntosSeno = f => f.reduce((a, x) => a + (x.s ? x.ig ? PTS.mia : PTS.bien : 0), 0) + (f.every(x => x.s) ? PTS.llena : 0);
-export const ajusta = (n, dif) => Math.min(1, Math.max(0, n + Math.max(-.12, Math.min(.12, dif / 250)))); // sube si le ganan, baja si gana
+export const pasoNuevo = (p, seg) => Math.min(100, Math.max(12, (p ?? PASO) * .5 + seg * .5));
+export const ajusta = (n, dif) => Math.min(1, Math.max(0, n + Math.max(-.2, Math.min(.2, dif / 150)))); // sube si le ganan, baja si gana

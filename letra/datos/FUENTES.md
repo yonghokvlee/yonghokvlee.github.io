@@ -18,6 +18,7 @@
 |---|---|---|
 | [rough-stuff/rough-notation](https://github.com/rough-stuff/rough-notation) 0.5.1 | Círculos, tachones y marcador que se dibujan como a mano | MIT (`www/licencias/rough-notation.txt`) |
 | [iconoir-icons/iconoir](https://github.com/iconoir-icons/iconoir) 7.12.2 | Los tres íconos | MIT (`www/licencias/iconoir.txt`) |
+| [Calinou/kenney-interface-sounds](https://github.com/Calinou/kenney-interface-sounds) | Lápiz, reloj, basta y página llena | CC0 (`www/licencias/kenney-interface-sounds.txt`) |
 | [google/fonts](https://github.com/google/fonts), vía Fontsource | Besley, Kalam, Gaegu y Atkinson | OFL 1.1 |
 
 

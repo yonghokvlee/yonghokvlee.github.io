@@ -2,9 +2,9 @@ import { TX, CREDITOS } from "./textos.js"; import { usar, juzgar, norm, calenta
 const CLAVE = "letra.v1", WEB = "https://yonghokvlee.github.io/letra/www/", app = document.getElementById("app");
 const IDI = { es: "Español", en: "English", ko: "한국어" };
 const plug = n => globalThis.Capacitor?.isNativePlatform?.() ? globalThis.capacitorExports.registerPlugin(n) : null;
-let S = {}; try { S = JSON.parse(localStorage[CLAVE] || "{}") || {}; } catch { S = {}; }
+let S = {}; try { S = JSON.parse(localStorage[CLAVE] || "{}") || {}; } catch {} const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {}; S = obj(S);
 if (!TX[S.lang]) S.lang = (navigator.language || "es").slice(0, 2) in TX ? navigator.language.slice(0, 2) : "es";
-if (!TX[S.pal]) S.pal = S.lang; S.ritmo = S.ritmo in R.TIEMPO ? S.ritmo : "normal"; S.l ||= {}; S.primero ||= R.dia();
+if (!TX[S.pal]) S.pal = S.lang; S.ritmo = S.ritmo in R.TIEMPO ? S.ritmo : "normal"; S.l = obj(S.l); for (const k in S.l) { const x = S.l[k] = { rec: 0, ...obj(S.l[k]) }; x.cua = obj(x.cua); x.dias = obj(x.dias); x.mias = Array.isArray(x.mias) ? x.mias.filter(m => /^[a-z]+:./.test(m) && TX.es.cats[m.split(":")[0]]) : []; } S.primero ||= R.dia();
 const save = () => { try { localStorage[CLAVE] = JSON.stringify(S); } catch {} };
 const L = () => S.l[S.pal] ||= { cua: {}, mias: [], dias: {}, rec: 0 }; // progreso por idioma de palabras
 const t = (k, ...a) => { const v = TX[S.lang][k]; return typeof v === "function" ? v(...a) : v; }, cat = c => TX[S.lang].cats[c], pl = c => TX[S.lang].pl[c];
@@ -21,6 +21,11 @@ const tanteo = () => { const x = L().sem; return x?.w === R.semana(hoy()) && x.v
 const seg = (k, v, ops) => `<div class="seg" role="group">${ops.map(([x, n]) => `<button data-a="pon:${k}:${x}" aria-pressed="${v === x}">${n}</button>`).join("")}</div>`, idiomas = (k, v) => seg(k, v, Object.entries(IDI));
 const barra = (h, a = "inicio", x = "") => `<div class="arriba cen">${ico("atras", a, t("hoy"))}<h1>${h}</h1><span class="der">${x}</span></div>`;
 const ir = (p, x = {}) => { clearInterval(reloj); ui = { p, ...x }; draw(); scrollTo(0, 0); };
+
+// Cuatro sonidos cortos (Kenney, CC0). Se cargan con el primer toque, que es cuando el navegador lo permite.
+let ac, son = {}; const VOL = { lapiz: .35, tic: .3, basta: .7, bien: .5 };
+addEventListener("pointerdown", () => { if (ac || S.mudo) return ac?.resume(); try { ac = new AudioContext(); } catch { return; } for (const k in VOL) fetch(`sonidos/${k}.mp3`).then(r => r.arrayBuffer()).then(x => ac.decodeAudioData(x)).then(x => son[k] = x).catch(() => {}); });
+const suena = k => { if (S.mudo || !son[k] || ac.state !== "running") return; const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = son[k]; g.gain.value = VOL[k]; n.connect(g).connect(ac.destination); n.start(); };
 
 // ---------- Pantallas
 const P = {
@@ -84,7 +89,7 @@ const P = {
   ajustes() {
     return `<main class="hoja">${barra(t("ajustes"))}
     <section class="op"><h2>${t("idioma")}</h2>${idiomas("lang", S.lang)}</section><section class="op"><h2>${t("palEn")}</h2>${idiomas("pal", S.pal)}</section><section class="op"><h2>${t("ritmo")}</h2>${seg("ritmo", S.ritmo, ["normal", "rapido", "calma"].map(x => [x, t(x)]))}</section>
-    <section class="op"><button class="linea inter" role="switch" data-a="avisar" aria-checked="${!!S.avisa}"><span>${t("avisar")}</span><i></i></button>${ui.msg ? `<p>${ui.msg}</p>` : ""}</section>
+    <section><button class="linea inter" role="switch" data-a="sonido" aria-checked="${!S.mudo}"><span>${t("sonido")}</span><i></i></button><button class="linea inter" role="switch" data-a="avisar" aria-checked="${!!S.avisa}"><span>${t("avisar")}</span><i></i></button>${ui.msg ? `<p>${ui.msg}</p>` : ""}</section>
     ${L().mias.length ? `<section><h2>${t("mias")}</h2>${L().mias.map((m, i) => `<div class="linea"><span><span class="mano" style="font-size:21px">${e(m.split(":")[1])}</span> <span class="chico">${cat(m.split(":")[0])}</span></span><button class="txt" data-a="quitar:${i}">${t("quitar")}</button></div>`).join("")}</section>` : ""}
     <p class="suave">${t("privado")}</p><button class="txt" data-a="borrar" style="color:var(--rojo);align-self:start">${ui.q ? t("seguro") : t("borrar")}</button><p class="chico">${t("creditos")}: ${CREDITOS}</p></main>`;
   },
@@ -112,24 +117,24 @@ const draw = () => { document.documentElement.lang = S.lang; app.innerHTML = P[u
 
 // ---------- Juego
 function ronda(l, cats, x) {
-  ir("ronda", { l, cats, ...x, sn: x.modo === "dia" && !duelo ? R.seno(cats, l, L().nivel ?? R.NIVEL, R.TIEMPO[S.ritmo] || 120) : null }); document.getElementById("f0")?.focus(); correr(R.TIEMPO[S.ritmo], basta); if (ui.sn) acompanar(ui); setTimeout(calentar, 50);
+  ir("ronda", { l, cats, ...x, sn: x.modo === "dia" && !duelo ? R.seno(cats, l, L().nivel ?? R.NIVEL, L().paso ?? R.PASO) : null, t0: performance.now() }); document.getElementById("f0")?.focus(); correr(R.TIEMPO[S.ritmo], basta); if (ui.sn) acompanar(ui); setTimeout(calentar, 50);
 }
 function correr(seg, fin) {
   clearInterval(reloj); if (!seg) return; const r = ui; r.ini = performance.now();
-  const paso = () => { const q = Math.max(0, seg - (performance.now() - r.ini) / 1000), n = app.querySelector(".reloj"), b = app.querySelector(".barra i"); if (!n) return clearInterval(reloj); n.textContent = Math.ceil(q); n.classList.toggle("poco", q <= 10); b.style.transform = `scaleX(${q / seg})`; b.classList.toggle("poco", q <= 10); if (!q) { clearInterval(reloj); fin(); } };
+  const paso = () => { const q = Math.max(0, seg - (performance.now() - r.ini) / 1000), n = app.querySelector(".reloj"), b = app.querySelector(".barra i"); if (!n) return clearInterval(reloj); if (n.textContent !== "" + Math.ceil(q)) { n.textContent = Math.ceil(q); if (q <= 10 && q > 0) suena("tic"); } n.classList.toggle("poco", q <= 10); b.style.transform = `scaleX(${q / seg})`; b.classList.toggle("poco", q <= 10); if (!q) { clearInterval(reloj); fin(); } };
   reloj = setInterval(paso, 200); paso();
 }
 // La seño escribe al mismo tiempo. Si llena todo antes, dice basta y quedan diez segundos, como en el cuaderno.
 function acompanar(r) {
-  r.sn.forEach((x, i) => setTimeout(() => { if (ui !== r) return; app.querySelectorAll(".seno u")[i]?.classList.add("si"); if (i < r.sn.length - 1 || r.sn.some(y => !y.w) || !R.TIEMPO[S.ritmo]) return; const q = R.TIEMPO[S.ritmo] - (performance.now() - ui.ini) / 1000; const n = app.querySelector(".seno"); n.textContent = t("senoBasta"); n.classList.add("ya"); if (q > R.GRACIA) { ui.ini -= (q - R.GRACIA) * 1000; ui.apuro = 1; } }, x.en * 1000));
+  r.sn.forEach((x, i) => setTimeout(() => { if (ui !== r) return; app.querySelectorAll(".seno u")[i]?.classList.add("si"); if (x.w) suena("lapiz"); if (i < r.sn.length - 1 || r.sn.some(y => !y.w) || !R.TIEMPO[S.ritmo]) return; const q = R.TIEMPO[S.ritmo] - (performance.now() - ui.ini) / 1000; const n = app.querySelector(".seno"); n.textContent = t("senoBasta"); n.classList.add("ya"); suena("basta"); if (q > R.GRACIA) { ui.ini -= (q - R.GRACIA) * 1000; ui.apuro = 1; } }, x.en * 1000));
 }
 const guardarPal = (l, x) => R.vale(x) && x.t ? R.apuntar(L(), l, x.c, x.w || x.t) : null;
 function basta() {
-  if (ui.p !== "ronda") return; const ms = mias();
+  if (ui.p !== "ronda") return; const ms = mias(); if (ui.sn) L().paso = R.pasoNuevo(L().paso, (performance.now() - ui.t0) / 1000);
   const f = ui.cats.map((c, i) => { const tx = document.getElementById("f" + i).value.trim(); const x = { c, t: tx, ...juzgar(c, ui.l, tx, ms) }; if (!R.vale(x)) x.ej = R.ejemplos(c, ui.l, [tx]); if (ui.sn) x.s = ui.sn.find(y => y.c === c).w || ""; return x; }); marcarIguales(f);
   let nv = 0; for (const x of f) if (guardarPal(ui.l, x) === "casilla") nv++;
   document.activeElement?.blur(); const x = { l: ui.l, i: ui.i, ls: ui.ls, modo: ui.modo, j: ui.j, f, nv, mio: ui.mio, sn: ui.sn };
-  if (x.modo === "dia") anotarDia(x); save(); ir("res", x);
+  if (x.modo === "dia") anotarDia(x); save(); ir("res", x); if (f.every(R.vale)) suena("bien");
 }
 const marcarIguales = f => f.forEach(x => { x.ig = !!x.s && R.vale(x) && norm(x.w || x.t) === norm(x.s); });
 function anotarDia(x, otra) {
@@ -159,7 +164,7 @@ function enviarRel(inp) {
 }
 function finRel() {
   const { l, c, lista } = ui; if (ui.dia) L().rh = hoy(); document.activeElement?.blur(); const n = lista.filter(R.vale).length, nuevo = n > L().rec; if (nuevo) L().rec = n; save();
-  ir("relfin", { l, c, lista, nuevo, ej: R.ejemplos(c, l, lista.map(x => x.w || x.t), Math.random, 5) });
+  if (nuevo) suena("bien"); ir("relfin", { l, c, lista, nuevo, ej: R.ejemplos(c, l, lista.map(x => x.w || x.t), Math.random, 5) });
 }
 const A = {
   jugar: () => empezarDia(hoy()), seguir: () => empezarDia(hoy()), inicio: () => ir("inicio"), verdia: () => ir("dia"), recuperar: j => empezarDia(+j), basta, sig: sigue, ajustes: () => ir("ajustes"),
@@ -176,7 +181,8 @@ const A = {
     globalThis.__reto = txt; draw(); const C = S.lang === "ko" && (plug("Share") || (navigator.share && { share: x => navigator.share(x) })); // en Corea casi nadie usa WhatsApp: se abre el menú de compartir
     C ? C.share({ text: txt }).catch(() => {}) : open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
   },
-  async pon(k, v) { S[k] = v; if (k === "lang") S.pal = v; await usar(S.pal); save(); programar(); draw(); },
+  async pon(k, v) { if (k !== "ritmo") await usar(v); S[k] = v; if (k === "lang") S.pal = v; if (ui.p !== "ajustes" && ui.p !== "inicio") ui = { p: "inicio" }; save(); programar(); draw(); },
+  sonido: () => { S.mudo = S.mudo ? 0 : 1; save(); draw(); },
   quitar: i => { L().mias.splice(i, 1); save(); draw(); },
   borrar() { if (!ui.q) { ui.q = 1; return draw(); } plug("LocalNotifications")?.cancel({ notifications: IDS }); S = { lang: S.lang, pal: S.pal, ritmo: S.ritmo, l: {}, primero: hoy() }; save(); ir("inicio"); },
   async avisar() {
