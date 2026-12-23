@@ -19,6 +19,9 @@
 | Guatemala.com, familia | https://www.guatemala.com/eventos/eventos-familiares |
 | Centro Cultural de España | https://cceguatemala.aecid.es/ |
 | Tikal Futura | https://tikalfutura.com/ |
+| Pradera Vistares | https://centroscomercialespradera.com/vistares |
+| Emisoras Unidas, tendencias | https://emisorasunidas.com/tendencias/ |
+| News in America, centros comerciales | https://newsinamerica.com/pdcc/ |
 
 웹 검색으로 새 장소도 찾습니다("actividades para niños" + 몰 이름 + 이번 달). 좋은 곳을 찾으면 이 표에 더합니다.
 

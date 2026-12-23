@@ -15,7 +15,7 @@ export function Reto({ hoy, edad, hechos, alHacer, i, t }: { hoy: string; edad: 
   const r = retoDe(hoy, edad), n = racha(hechos, hoy), ya = hechos.includes(hoy);
   return <View testID="reto" style={s.reto}>
     <T role="heading" style={s.grande}>{r.titulo[i]}</T>
-    <T style={{ fontSize: 17, lineHeight: 25, color: C.blanco, marginBottom: 12 }}>{r.como[i]}</T>
+    <T style={{ fontSize: 16, lineHeight: 25, color: C.blanco, marginBottom: 12 }}>{r.como[i]}</T>
     <View style={{ flexDirection: 'row' }}>{ya ? <T testID="reto-hecho" style={{ fontFamily: F.medio, minHeight: 44, lineHeight: 44, color: C.blanco }}>{t.hechoYa}</T> : <Boton testID="hacer-reto" fuerte claro texto={t.hecho} onPress={alHacer} />}</View>
     {n ? <View style={{ marginTop: 12 }}>
       <View aria-hidden style={s.semana}>{Array.from({ length: 7 }, (_, k) => sumar(hoy, k - 6)).map((f) => <View key={f} style={[s.dia, hechos.includes(f) && { backgroundColor: C.blanco }]} />)}</View>
@@ -40,7 +40,7 @@ export function Inicio3({ prefs, cambiar, t }: { prefs: Prefs; cambiar: (p: Part
   const { paso } = prefs; if (paso > 2) return null;
   const sigue = (p: Partial<Prefs>) => cambiar({ ...p, paso: paso === 1 && (prefs.edad ?? 9) > 5 ? 3 : paso + 1 });
   return <View style={s.inicio} testID="inicio3">
-    <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 12 }}><T role="heading" style={[s.h, { flex: 1, fontSize: 17 }]}>{[t.edadPeque, t.zona, t.siesta][paso]}</T><Boton testID="omitir" texto={t.omitir} onPress={() => cambiar({ paso: 3 })} /></View>
+    <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 12 }}><T role="heading" style={[s.h, { flex: 1, fontSize: 16 }]}>{[t.edadPeque, t.zona, t.siesta][paso]}</T><Boton testID="omitir" texto={t.omitir} onPress={() => cambiar({ paso: 3 })} /></View>
     <ScrollView key={paso} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: 14, paddingTop: 6 }}>
       {paso === 0 ? EDADES.map((n) => <Ficha key={n} testID={`p-edad-${n}`} texto={n ? String(n) : t.bebe} activa={false} onPress={() => sigue({ edad: n })} />)
         : paso === 1 ? Object.keys(ZONAS).map((z) => <Ficha key={z} testID={`p-zona-${z}`} texto={z.replace('Zona ', 'Z')} activa={false} onPress={() => sigue({ zona: z })} />)
@@ -55,13 +55,13 @@ export function Album({ eventos, sellos, i, t }: { eventos: Evento[]; sellos: st
     <T role="heading" style={s.h}>{t.album}{v.length ? `: ${v.length}` : ''}</T>
     {v.length ? <View style={s.sellos}>{v.map((e) => <View key={e.id} style={{ width: 92 }}>
       <Figura cual={e.categoria} lado={66} color={C.grana} />
-      <T numberOfLines={2} style={{ fontSize: 13, lineHeight: 17, marginTop: 6 }}>{e.titulo[i]}</T>
+      <T numberOfLines={2} style={{ fontSize: 14, lineHeight: 17, marginTop: 6 }}>{e.titulo[i]}</T>
     </View>)}</View> : <T style={{ color: C.gris }}>{t.albumVacio}</T>}
   </View>;
 }
 const s = StyleSheet.create({
   reto: { backgroundColor: C.anil, borderRadius: 4, padding: 20, marginTop: 8 },
-  grande: { fontFamily: F.fuerte, fontSize: 30, lineHeight: 35, letterSpacing: -0.6, color: C.blanco, marginBottom: 6 },
+  grande: { fontFamily: F.fuerte, fontSize: 32, lineHeight: 35, letterSpacing: -0.6, color: C.blanco, marginBottom: 6 },
   sobre: { fontSize: 14, lineHeight: 20, color: C.gris },
   h: { fontFamily: F.fuerte, fontSize: 20, lineHeight: 26, letterSpacing: -0.3 },
   semana: { flexDirection: 'row', gap: 4, marginBottom: 6 },

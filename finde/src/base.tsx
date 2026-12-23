@@ -31,9 +31,9 @@ const s = StyleSheet.create({
   t: { fontFamily: F.texto, fontSize: 16, lineHeight: 23, color: C.tinta },
   ficha: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, borderRadius: 4, borderWidth: 1, borderColor: C.linea, backgroundColor: C.blanco, justifyContent: 'center', alignItems: 'center' },
   si: { backgroundColor: C.anil, borderColor: C.anil },
-  fichaT: { fontFamily: F.medio, fontSize: 15 },
+  fichaT: { fontFamily: F.medio, fontSize: 16 },
   boton: { minHeight: 44, minWidth: 44, borderRadius: 4, justifyContent: 'center' },
-  botonT: { fontFamily: F.medio, fontSize: 15 },
+  botonT: { fontFamily: F.medio, fontSize: 16 },
   enlace: { textDecorationLine: 'underline' },
   icono: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

@@ -16,7 +16,6 @@ export function Ajustes({ visible, cerrar, prefs, cambiar, t }: { visible: boole
     <Pressable style={s.velo} accessibilityLabel={t.listo} onPress={cerrar} />
     <View style={[s.hoja, { paddingBottom: m.bottom + 14 }]} testID="ajustes">
       <ScrollView contentContainerStyle={{ paddingBottom: 12 }}>
-        <View style={s.f}>{(['es', 'en', 'ko'] as const).map((x) => <Ficha key={x} testID={`idioma-${x}`} texto={IDIOMAS[x]} activa={prefs.idioma === x} onPress={() => cambiar({ idioma: x })} />)}</View>
         <T style={s.h}>{t.edadPeque}</T>
         <View style={s.f}><Ficha texto={t.cualquiera} activa={prefs.edad === null} onPress={() => cambiar({ edad: null })} />{EDADES.map((n) => <Ficha key={n} testID={`edad-${n}`} texto={n ? String(n) : t.bebe} activa={prefs.edad === n} onPress={() => cambiar({ edad: n })} />)}</View>
         <T style={s.h}>{t.zona}</T>

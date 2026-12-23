@@ -21,6 +21,6 @@ const s = StyleSheet.create({
   caja: { marginTop: 20, marginBottom: 8 },
   h: { fontFamily: F.fuerte, fontSize: 20, lineHeight: 26, marginBottom: 6 },
   fila: { flexDirection: 'row', gap: 10, minHeight: 48, alignItems: 'center', borderTopWidth: 1, borderTopColor: C.linea, paddingVertical: 4 },
-  dia: { width: 92, fontFamily: F.fuerte, color: C.anil, fontSize: 15 },
+  dia: { width: 92, fontFamily: F.fuerte, color: C.anil, fontSize: 16 },
   chico: { fontSize: 14, lineHeight: 20, color: C.gris },
 });

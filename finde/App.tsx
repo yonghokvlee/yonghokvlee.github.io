@@ -54,7 +54,7 @@ function Inicio() {
   const hecho = prefs.hechos.includes(hoy) ? prefs.hechos : [...prefs.hechos, hoy];
   const tarjeta = (plan: Plan, f: string, numero?: number) => {
     const id = plan.evento.id, si = prefs.guardados.includes(id);
-    return <Tarjeta key={id} plan={plan} numero={numero} fecha={f} hoy={hoy} i={i} t={t} guardado={si} alGuardar={() => cambiar({ guardados: si ? prefs.guardados.filter((x) => x !== id) : [...prefs.guardados, id] })} fuimos={prefs.sellos.includes(id)} alIr={() => cambiar(prefs.sellos.includes(id) ? { sellos: prefs.sellos.filter((x) => x !== id) } : { sellos: [...prefs.sellos, id], hechos: hecho })} />;
+    return <Tarjeta key={id} justo={prefs.paso < 3} plan={plan} numero={numero} fecha={f} hoy={hoy} i={i} t={t} guardado={si} alGuardar={() => cambiar({ guardados: si ? prefs.guardados.filter((x) => x !== id) : [...prefs.guardados, id] })} fuimos={prefs.sellos.includes(id)} alIr={() => cambiar(prefs.sellos.includes(id) ? { sellos: prefs.sellos.filter((x) => x !== id) } : { sellos: [...prefs.sellos, id], hechos: hecho })} />;
   };
   const perfil = [prefs.edad !== null && textoEdad(prefs.edad, t), prefs.zona?.replace('Zona ', 'Z').replace('Carretera a', 'Carr.'), prefs.siesta && t.r.siesta].filter(Boolean).join(' · ');
   const guard = agenda.eventos.filter((e) => prefs.guardados.includes(e.id)).flatMap((e) => { const f = proxima(e, hoy); return f ? [{ e, f }] : []; }).sort((a, b) => a.f.localeCompare(b.f));
@@ -69,7 +69,7 @@ function Inicio() {
     <StatusBar style="dark" />
     <View testID="cabeza" style={[s.cabeza, { paddingTop: m.top }]}><View style={[s.ancho, s.fila]}>
       <T role="heading" numberOfLines={1} maxFontSizeMultiplier={1} style={s.marca}>Finde Peque</T>
-      <Pressable testID="idioma" accessibilityRole="button" accessibilityLabel={`${t.idioma}: ${IDIOMAS[i]}`} onPress={() => setAjustes(true)} style={s.idioma}><T maxFontSizeMultiplier={1} style={{ fontSize: 14, color: C.gris }}>{IDIOMAS[i]}</T></Pressable>
+      <View style={{ flexDirection: 'row' }}>{(['es', 'en', 'ko'] as const).map((x) => <Pressable key={x} testID={`idioma-${x}`} accessibilityRole="button" accessibilityLabel={IDIOMAS[x]} accessibilityState={{ selected: x === i }} aria-pressed={x === i} onPress={() => cambiar({ idioma: x })} style={s.idioma}><T maxFontSizeMultiplier={1} style={{ fontSize: 14, color: x === i ? C.tinta : C.gris, fontFamily: x === i ? F.fuerte : F.texto }}>{IDIOMAS[x]}</T></Pressable>)}</View>
     </View></View>
     <Tejido />
     <ScrollView key={vista} contentContainerStyle={{ paddingBottom: 28, alignItems: 'center' }}><View style={[s.ancho, { paddingHorizontal: 16 }]}>
@@ -89,7 +89,7 @@ function Inicio() {
           </Pressable>; })}
         </ScrollView>
         {prefs.paso > 2 ? <View style={[s.fila, { gap: 6, marginBottom: 8 }]}>
-          <Pressable testID="perfil" accessibilityRole="button" accessibilityLabel={t.personalizar} onPress={() => setAjustes(true)} style={s.perfil}><T numberOfLines={1} style={{ fontFamily: F.medio, fontSize: 15 }}>{perfil || t.tuPeque}</T></Pressable>
+          <Pressable testID="perfil" accessibilityRole="button" accessibilityLabel={t.personalizar} onPress={() => setAjustes(true)} style={s.perfil}><T numberOfLines={2} style={{ fontFamily: F.medio, fontSize: 14, lineHeight: 18 }}>{perfil || t.tuPeque}</T></Pressable>
           <Ficha testID="gratis" texto={t.gratis} activa={prefs.gratis} onPress={() => cambiar({ gratis: !prefs.gratis })} />
           <Ficha testID="lluvia" texto={t.llueve} activa={lluvia} onPress={() => setLluvia(!lluvia)} />
         </View> : null}
@@ -97,7 +97,7 @@ function Inicio() {
         {pagados ? <T testID="pagados" style={{ marginBottom: 4 }}>{t.sinGratisHay}</T> : null}
         <T role="heading" testID="titulo-dia" style={s.h}>{tres.length === 3 ? (cuando ? t.tresDia + cuando : prefs.edad === null ? t.tres : prefs.edad ? t.para(textoEdad(prefs.edad, t)) : t.paraBebe) : cuando ? t.pocosDia + cuando : tres.length && prefs.edad !== null ? t.hayPara(tres.length, prefs.edad ? textoEdad(prefs.edad, t) : null) : t.pocos}</T>
         {tres.map((x, n) => tarjeta(x, fecha, n + 1))}
-        {!tres.length ? <T style={{ fontSize: 17, lineHeight: 25, paddingVertical: 12 }} testID="vacio">{cuando ? t.nada : t.nadaHoy}</T> : null}
+        {!tres.length ? <T style={{ fontSize: 16, lineHeight: 25, paddingVertical: 12 }} testID="vacio">{cuando ? t.nada : t.nadaHoy}</T> : null}
         {otro ? <View style={{ flexDirection: 'row', marginTop: 12 }}><Boton testID="otro-dia" fuerte texto={`${t.mejor}: ${nombreDia(otro, i)}, ${fechaCorta(otro, i)}`} onPress={() => setElegida(otro)} /></View> : null}
         {tres.length < 3 && prefs.gratis && !pagados ? <Boton testID="sin-gratis" texto={t.sinGratis} onPress={() => cambiar({ gratis: false })} /> : null}
         {tres.length ? <Espacio p={ad1} i={i} t={t} lugar="tres" /> : null}
@@ -114,7 +114,7 @@ function Inicio() {
       </View>}
     </View></ScrollView>
     <View testID="barra" style={[s.barra, { paddingBottom: m.bottom }]}>
-      {([['hoy', t.hoy], ['casa', t.enCasa], ['guardados', t.guardados]] as [Vista, string][]).map(([v, n]) => <Pressable key={v} testID={v === 'guardados' ? v : `ver-${v}`} accessibilityRole="tab" accessibilityState={{ selected: v === vista }} aria-selected={v === vista} onPress={() => ir(v)} style={[s.pestana, v === vista && { borderTopColor: C.grana }]}><T numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ fontSize: 15, fontFamily: v === vista ? F.fuerte : F.texto, color: v === vista ? C.tinta : C.gris }}>{n}</T></Pressable>)}
+      {([['hoy', t.hoy], ['casa', t.enCasa], ['guardados', t.guardados]] as [Vista, string][]).map(([v, n]) => <Pressable key={v} testID={v === 'guardados' ? v : `ver-${v}`} accessibilityRole="tab" accessibilityState={{ selected: v === vista }} aria-selected={v === vista} onPress={() => ir(v)} style={[s.pestana, v === vista && { borderTopColor: C.grana }]}><T numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ fontSize: 16, fontFamily: v === vista ? F.fuerte : F.texto, color: v === vista ? C.tinta : C.gris }}>{n}</T></Pressable>)}
     </View>
     <Ajustes visible={ajustes} cerrar={() => setAjustes(false)} prefs={prefs} cambiar={cambiar} t={t} />
   </View>;
@@ -133,19 +133,19 @@ const s = StyleSheet.create({
   ancho: { width: '100%', maxWidth: 560 },
   cabeza: { paddingHorizontal: 16, alignItems: 'center' },
   fila: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  marca: { fontFamily: F.fuerte, fontSize: 19, lineHeight: 44, letterSpacing: -0.4, color: C.anil },
-  idioma: { minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' },
+  marca: { fontFamily: F.fuerte, fontSize: 20, lineHeight: 44, letterSpacing: -0.4, color: C.anil },
+  idioma: { minHeight: 44, minWidth: 44, marginLeft: 10, alignItems: 'center', justifyContent: 'center' },
   dias: { gap: 4, paddingTop: 2, paddingBottom: 8 },
   dia: { width: 46, height: 48, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'transparent' },
-  diaT: { fontSize: 13, lineHeight: 17, color: C.gris },
-  diaN: { fontSize: 19, lineHeight: 24, fontFamily: F.fuerte, color: C.gris },
+  diaT: { fontSize: 14, lineHeight: 17, color: C.gris },
+  diaN: { fontSize: 20, lineHeight: 24, fontFamily: F.fuerte, color: C.gris },
   perfil: { flex: 1, minHeight: 44, borderRadius: 4, backgroundColor: C.niebla, paddingHorizontal: 12, justifyContent: 'center' },
   titulo: { fontFamily: F.fuerte, fontSize: 24, lineHeight: 32, letterSpacing: -0.5, marginTop: 16, marginBottom: 8 },
   h: { fontFamily: F.fuerte, fontSize: 20, lineHeight: 26, letterSpacing: -0.4, marginBottom: 6 },
-  fecha: { fontFamily: F.medio, fontSize: 15, color: C.grana, marginTop: 12 },
+  fecha: { fontFamily: F.medio, fontSize: 16, color: C.grana, marginTop: 12 },
   manana: { flexDirection: 'row', minHeight: 48, alignItems: 'center', borderBottomWidth: 1, borderBottomColor: C.linea },
   margen: { width: 66, fontSize: 14, color: C.gris },
   barra: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: C.linea, backgroundColor: C.blanco },
   pestana: { flex: 1, minHeight: 50, alignItems: 'center', justifyContent: 'center', borderTopWidth: 3, borderTopColor: 'transparent', marginTop: -1 },
-  aviso: { fontSize: 13, lineHeight: 19, color: C.gris, marginTop: 24 },
+  aviso: { fontSize: 14, lineHeight: 19, color: C.gris, marginTop: 24 },
 });

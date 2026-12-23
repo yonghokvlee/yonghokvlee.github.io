@@ -6,31 +6,32 @@ import { CONTACTO } from './config';
 import type { Plan, Razon } from './elegir';
 import { diaSemana, sinRevisar, type Idioma } from './logica';
 import { C, F } from './tema';
+import { calendario } from './calendario';
 import { fechaCorta, nombreDia, type Textos } from './textos';
 
 const ORDEN: Razon[] = ['techo', 'tuZona', 'cerca'];
 /** Un plan. El primero va grande sobre añil; los demás son renglones con la hora al margen, como en una cartelera. */
-export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, fuimos, alIr }: {
-  plan: Plan; numero?: number; fecha: string; hoy: string; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; fuimos: boolean; alIr: () => void;
+export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, fuimos, alIr, justo }: {
+  plan: Plan; numero?: number; fecha: string; hoy: string; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; fuimos: boolean; alIr: () => void; justo?: boolean;
 }) {
-  const { width, height, fontScale } = useWindowDimensions(), corto = height < 700 || fontScale > 1.15, mini = width < 340;
+  const { width, height, fontScale } = useWindowDimensions(), corto = justo || height < 700 || fontScale > 1.15, mini = width < 340;
   const [abierta, setAbierta] = useState(false), { evento: e, periodo: p } = plan, hero = numero === 1, claro = hero;
   const tinta = hero ? C.blanco : C.tinta, suave = hero ? '#CDD4E8' : C.gris, acento = hero ? C.blanco : C.grana;
   const hora = p.de ? (p.a ? `${p.de}–${p.a}` : p.de) : t.sinHora;
   const precio = e.precio === null ? t.consultar : e.precio === 0 ? t.gratis : `Q${e.precio}`;
   const vieja = sinRevisar(e, hoy), razon = ORDEN.find((r) => plan.razones.includes(r)), unico = (['soloHoy', 'ultimo'] as const).find((r) => plan.razones.includes(r));
-  const donde = [vieja ? t.confirma : e.publicado ? `${t.viejaFuente} ${e.publicado.slice(0, 4)}` : null, razon ? t.r[razon] : null, abierta || (razon !== 'tuZona' && razon !== 'cerca') ? (plan.lejos && !abierta ? `≈${plan.lejos} km` : e.zona) : null, abierta ? e.lugar : e.lugar.split(',')[0]].filter(Boolean).join(' · ');
+  const donde = [vieja ? t.confirma : e.publicado ? `${t.viejaFuente} ${e.publicado.slice(0, 4)}` : null, razon ? t.r[razon] : null, abierta || (!unico && razon !== 'tuZona' && razon !== 'cerca') ? (plan.lejos && !abierta ? `≈${plan.lejos} km` : e.zona) : null, abierta ? e.lugar : e.lugar.split(',')[0]].filter(Boolean).join(' · ');
   const mensaje = `${e.titulo[i]}\n${nombreDia(fecha, i)}, ${fechaCorta(fecha, i)}, ${hora}\n${e.lugar}, ${e.zona}\n${precio}\n${e.fuente.url}\n${t.visto}`;
   const datos = [e.edad ? `${e.edad[0]}–${e.edad[1]} ${t.anios}` : t.edadNo, `${t.fuente}: ${e.fuente.nombre}`, `${t.revisado} ${fechaCorta(e.verificado, i)}`];
   const reloj = <View style={hero ? s.horaHero : [s.margen, mini && { width: 52 }]}>
-    {p.de ? <><T maxFontSizeMultiplier={1.15} style={hero ? s.deHero : s.de}>{p.de}</T>{p.a ? <T maxFontSizeMultiplier={1.15} style={{ fontSize: 13, lineHeight: 17, color: suave }}>{t.a} {p.a}</T> : null}</> : <T style={{ fontSize: 13, lineHeight: 17, color: suave }}>{t.sinHora}</T>}
+    {p.de ? <><T maxFontSizeMultiplier={1.15} style={hero ? s.deHero : s.de}>{p.de}</T>{p.a ? <T maxFontSizeMultiplier={1.15} style={{ fontSize: 14, lineHeight: 17, color: suave }}>{t.a} {p.a}</T> : null}</> : <T style={{ fontSize: 14, lineHeight: 17, color: suave }}>{t.sinHora}</T>}
   </View>;
   return <View style={hero ? s.hero : s.renglon} testID={`${numero ? 'pick' : 'evento'}-${e.id}`}>
     <Pressable testID={`abrir-${e.id}`} accessibilityRole="button" aria-expanded={abierta} accessibilityState={{ expanded: abierta }} onPress={() => setAbierta(!abierta)} style={{ flexDirection: hero ? 'column-reverse' : 'row-reverse' }}>
       <View style={{ flex: hero ? undefined : 1 }}>
         <T numberOfLines={abierta ? undefined : 2} style={[hero ? s.tituloHero : s.titulo, { color: tinta }]}>{e.titulo[i]}</T>
-        {e.gancho && (abierta || !corto) ? <T testID={`gancho-${e.id}`} numberOfLines={abierta ? undefined : 1} style={{ fontSize: 15, lineHeight: 20, color: tinta }}>{e.gancho[i]}</T> : null}
-        <T numberOfLines={abierta ? undefined : unico && !corto ? 2 : 1} style={{ fontSize: 14, lineHeight: 20, color: suave }}><T style={[s.precio, { color: tinta }]}>{precio}</T>{unico ? <T style={[s.precio, { color: acento }]}>{` · ${t.r[unico]}`}</T> : null}{` · ${donde}`}</T>
+        {e.gancho && (abierta || !corto || justo) ? <T testID={`gancho-${e.id}`} numberOfLines={abierta ? undefined : 1} style={{ fontSize: 14, lineHeight: 20, color: tinta }}>{e.gancho[i]}</T> : null}
+        <T numberOfLines={abierta ? undefined : fontScale > 1.15 || (unico && !corto) ? 2 : 1} style={{ fontSize: 14, lineHeight: 20, color: suave }}><T style={[s.precio, { color: tinta }]}>{precio}</T>{unico ? <T style={[s.precio, { color: acento }]}>{` · ${t.r[unico]}`}</T> : null}{` · ${donde}`}</T>
       </View>
       {reloj}
     </Pressable>
@@ -43,13 +44,14 @@ export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, f
       <Icono cual="guardar" testID={`guardar-${e.id}`} etiqueta={`${guardado ? t.quitar : t.guardar}: ${e.titulo[i]}`} color={hero ? C.blanco : C.anil} lleno={guardado} onPress={alGuardar} />
     </View>
     {abierta ? <View style={[s.detalle, !hero && { marginLeft: mini ? 52 : 66 }]}>
-      {vieja ? <T testID={`viejo-${e.id}`} style={{ fontFamily: F.medio, fontSize: 15, color: acento }}>{t.viejo}</T> : null}
-      {e.nota ? <T style={{ fontSize: 15, lineHeight: 22, color: tinta }}>{e.nota[i]}</T> : null}
+      {vieja ? <T testID={`viejo-${e.id}`} style={{ fontFamily: F.medio, fontSize: 16, color: acento }}>{t.viejo}</T> : null}
+      {e.nota ? <T style={{ fontSize: 16, lineHeight: 22, color: tinta }}>{e.nota[i]}</T> : null}
       <T style={{ fontSize: 14, lineHeight: 20, color: suave }}>{datos.join('. ')}.{!e.fijo && p.desde !== p.hasta && p.hasta !== fecha ? ` ${t.hasta} ${fechaCorta(p.hasta, i)}.` : ''}</T>
       <View style={[s.acciones, { flexWrap: 'wrap' }]}>
         {fecha === hoy || fuimos ? <Boton claro={claro} testID={`fuimos-${e.id}`} fuerte={!fuimos} texto={fuimos ? t.yaFuimos : t.fuimos} onPress={alIr} /> : null}
         {e.reserva ? <Boton claro={claro} texto={t.reservar} onPress={() => abrir(e.reserva!)} /> : null}
         <Boton claro={claro} texto={t.mapa} onPress={() => abrir(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.lugar}, ${e.zona}, Guatemala`)}`)} />
+        <Boton claro={claro} testID={`calendario-${e.id}`} texto={t.calendario} onPress={() => abrir(calendario(e, p, fecha, i))} />
         {CONTACTO ? <Boton claro={claro} texto={t.reportar} onPress={() => abrir(CONTACTO)} /> : null}
       </View>
     </View> : null}
@@ -64,7 +66,7 @@ const s = StyleSheet.create({
   margen: { width: 66 },
   deHero: { fontFamily: F.fuerte, fontSize: 32, lineHeight: 38, color: C.blanco, letterSpacing: -0.8 },
   de: { fontFamily: F.fuerte, fontSize: 18, lineHeight: 23, color: C.anil, letterSpacing: -0.3 },
-  tituloHero: { fontFamily: F.fuerte, fontSize: 23, lineHeight: 29, letterSpacing: -0.4 },
+  tituloHero: { fontFamily: F.fuerte, fontSize: 24, lineHeight: 29, letterSpacing: -0.4 },
   titulo: { fontFamily: F.fuerte, fontSize: 18, lineHeight: 23, letterSpacing: -0.2 },
   precio: { fontFamily: F.medio, fontSize: 14 },
   acciones: { flexDirection: 'row', alignItems: 'center', gap: 18 },

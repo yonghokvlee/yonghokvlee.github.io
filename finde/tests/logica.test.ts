@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { elegir, evaluar, km, otroDia, semana, type Contexto } from '../src/elegir.ts';
+import { calendario } from '../src/calendario.ts';
 import { racha, retoDe, RETOS } from '../src/retos.ts';
 import { preguntaDe, PREGUNTAS } from '../src/trivia.ts';
 import { anunciosDe, errores, hoyGuate, leerAgenda, periodoEn, proxima, sinRevisar, sumar, type Evento } from '../src/logica.ts';
@@ -107,3 +108,8 @@ test('la pregunta del día: tres opciones distintas en cada idioma, hay para tod
   for (const edad of [null, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) assert.equal(new Set([0, 1, 2, 3, 4].map((n) => preguntaDe(sumar('2026-12-26', n), edad)?.id)).size, 5, `edad ${edad}`);
 });
 test('todo plan dice en una línea qué van a hacer', () => { for (const e of agenda.eventos) assert.ok(e.gancho?.es && e.gancho.en && e.gancho.ko, e.id); });
+test('el enlace del calendario lleva la hora solo si el plan es con cita', () => {
+  const e = evs.find((x) => x.puntual && x.cuando[0].de)!, p = e.cuando[0], u = new URL(calendario(e, p, p.desde, 'es'));
+  assert.match(u.searchParams.get('dates')!, new RegExp(`^${p.desde.replaceAll('-', '')}T${p.de!.replace(':', '')}00/`)); assert.equal(u.searchParams.get('ctz'), 'America/Guatemala');
+  const abierto = evs.find((x) => !x.puntual)!; assert.match(new URL(calendario(abierto, abierto.cuando[0], '2026-12-31', 'es')).searchParams.get('dates')!, /^20261231\/20270101$/);
+});

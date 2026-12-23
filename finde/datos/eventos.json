@@ -1840,7 +1840,7 @@
         {
           "desde": "2026-12-23",
           "hasta": "2027-12-31",
-          "de": "11:00",
+          "de": "12:00",
           "a": "20:00",
           "dias": [
             1,
@@ -4143,6 +4143,555 @@
         10
       ],
       "fijo": true
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "irtra-petapa",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Mundo Petapa, del IRTRA",
+        "en": "Mundo Petapa theme park",
+        "ko": "문도 페타파 놀이공원"
+      },
+      "gancho": {
+        "es": "Juegos mecánicos y un día entero",
+        "en": "Rides, enough for a whole day",
+        "ko": "놀이기구 타며 하루 보내기"
+      },
+      "lugar": "Mundo Petapa, avenida Petapa y 42 calle",
+      "zona": "Zona 12",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-02",
+          "de": "09:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-27",
+            "2026-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-27",
+          "de": "09:00",
+          "a": "18:00"
+        },
+        {
+          "desde": "2027-01-03",
+          "hasta": "2027-01-03",
+          "de": "09:00",
+          "a": "18:00"
+        },
+        {
+          "desde": "2027-01-07",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2027-01-10",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "18:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 100,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "La Hora",
+        "url": "https://lahora.gt/nacionales/hgodinez/2026/11/11/estos-seran-los-dias-de-atencion-de-los-parques-del-irtra-durante-noviembre-y-diciembre/",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "Q100 es el adulto sin carné del IRTRA. Niños de 1 m a 1.40 m, Q50; de menos de 1 m, gratis. Los juegos se pagan aparte. Dejan de recibir una hora antes de cerrar. Guatemala.com dice que abre el 25 de diciembre y el 1 de enero; confirmá el horario de esos días.",
+        "en": "Q100 is for an adult without an IRTRA card. Children from 1 m to 1.40 m, Q50; under 1 m, free. Rides cost extra. Last entry is one hour before closing. Guatemala.com says it opens on December 25 and January 1; confirm the hours for those days.",
+        "ko": "Q100은 IRTRA 카드가 없는 어른 요금이에요. 키 1m~1.4m 아이는 Q50, 1m 미만은 무료예요. 놀이기구는 따로 내요. 닫기 한 시간 전까지 들어가야 해요. Guatemala.com에 따르면 12월 25일과 1월 1일에도 열어요. 그날 시간은 확인하세요."
+      }
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "vistares-construccion",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Ciudad en Construcción",
+        "en": "Construction-site play area",
+        "ko": "공사장 놀이터"
+      },
+      "gancho": {
+        "es": "Piscina de pelotas y resbaladeros",
+        "en": "Ball pit and slides",
+        "ko": "볼풀과 미끄럼틀"
+      },
+      "lugar": "Pradera en Vistares, avenida Petapa 36-01",
+      "zona": "Zona 12",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 20,
+      "edad": null,
+      "techo": null,
+      "fijo": true,
+      "ideal": [
+        1,
+        7
+      ],
+      "instagram": "https://www.instagram.com/praderavistares/",
+      "publicado": "2026-02-04",
+      "fuente": {
+        "nombre": "News in America",
+        "url": "https://newsinamerica.com/pdcc/noticias/gerenciales/2026/llega-ciudad-en-construccion-la-nueva-amenidad-de-pradera-vistares/",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "Q20 por persona, todos los días, según una nota de febrero de 2026. No dice las edades.",
+        "en": "Q20 per person, every day, according to a February 2026 article. It does not give ages.",
+        "ko": "2026년 2월 기사 기준으로 매일 열고 한 명에 Q20이에요. 나이 제한은 나와 있지 않아요."
+      }
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "museo-deporte",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Museo del Deporte",
+        "en": "Sports museum",
+        "ko": "스포츠 박물관"
+      },
+      "gancho": {
+        "es": "Medallas y equipo de campeones",
+        "en": "Medals and gear from champions",
+        "ko": "챔피언의 메달과 장비 구경"
+      },
+      "lugar": "Museo del Deporte, Ruta 2, vía 5 1-29",
+      "zona": "Zona 4",
+      "cuando": [
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "16:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2027-01-09",
+          "hasta": "2027-12-31",
+          "de": "10:30",
+          "a": "17:30",
+          "dias": [
+            0,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": true,
+      "fijo": true,
+      "ideal": [
+        4,
+        10
+      ],
+      "desdeAntes": 3,
+      "fuente": {
+        "nombre": "AGN",
+        "url": "https://agn.gt/museo-del-deporte-de-guatemala-cumple-cuatro-anos-preservando-la-historia-de-sus-atletas",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "No encontramos el horario de fin de año, por eso aparece desde el 5 de enero.",
+        "en": "We found no year-end hours, so it shows from January 5.",
+        "ko": "연말 운영 시간을 찾지 못해서 1월 5일부터 보여 줘요."
+      }
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "spazio-luces",
+      "categoria": "luces",
+      "titulo": {
+        "es": "Luces en Vista Hermosa",
+        "en": "Lights in Vista Hermosa",
+        "ko": "비스타 에르모사 조명"
+      },
+      "gancho": {
+        "es": "Un bulevar con los árboles encendidos",
+        "en": "A boulevard of lit-up trees",
+        "ko": "나무마다 불 켜진 가로수길"
+      },
+      "lugar": "Spazio, bulevar Rafael Landívar",
+      "zona": "Zona 15",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-10"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "ideal": [
+        0,
+        10
+      ],
+      "fuente": {
+        "nombre": "News in America",
+        "url": "https://newsinamerica.com/pdcc/noticias/gerenciales/2026/spazio-lleva-la-iluminacion-navidena-al-bulevar-rafael-landivar-con-mas-de-90000-luces-en-los-arboles/",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "La nota no dice a qué hora las encienden. Se ven también desde el carro.",
+        "en": "The article does not say when they are switched on. You can also see them from the car.",
+        "ko": "기사에 켜는 시간은 나와 있지 않아요. 차 안에서도 볼 수 있어요."
+      }
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "cayaland-finde",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Cayaland, solo para niños",
+        "en": "Cayaland, just for kids",
+        "ko": "어린이 공간 카야랜드"
+      },
+      "gancho": {
+        "es": "Carrusel, pista y carritos de pedales",
+        "en": "Carousel, obstacle course, pedal cars",
+        "ko": "회전목마와 페달 자동차"
+      },
+      "lugar": "Ciudad Cayalá, Cayaland",
+      "zona": "Zona 16",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "18:00",
+          "dias": [
+            0,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "12:00",
+          "a": "18:00",
+          "dias": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": [
+        3,
+        15
+      ],
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        3,
+        8
+      ],
+      "publicado": "2022-09-02",
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/noticias/entretenimiento/cayaland-nuevo-espacio-aire-libre-exclusivo-ninos-ciudad-cayala",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "Entrar es gratis, pero cada juego se paga aparte. El horario es de una nota de 2022.",
+        "en": "Entry is free, but each ride costs extra. The hours come from a 2022 article.",
+        "ko": "입장은 무료지만 놀이마다 돈을 따로 내요. 시간은 2022년 기사 기준이에요."
+      },
+      "instagram": "https://www.instagram.com/ciudadcayala/"
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "pradera-circus",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Jolly Circus Play",
+        "en": "Jolly Circus Play",
+        "ko": "졸리 서커스 놀이터"
+      },
+      "gancho": {
+        "es": "Un rato de juegos entre circo y Navidad",
+        "en": "Playtime with a Christmas circus theme",
+        "ko": "크리스마스 서커스 놀이터"
+      },
+      "lugar": "Galerías La Pradera, segundo nivel",
+      "zona": "Zona 10",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-30",
+          "de": "12:00",
+          "a": "19:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25"
+          ]
+        },
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-27",
+          "de": "10:00",
+          "a": "19:00"
+        }
+      ],
+      "precio": 30,
+      "edad": null,
+      "techo": true,
+      "ideal": [
+        2,
+        8
+      ],
+      "instagram": "https://www.instagram.com/lapradera_gt/",
+      "fuente": {
+        "nombre": "Galerías La Pradera",
+        "url": "https://lapradera.com.gt",
+        "tipo": "oficial"
+      },
+      "nota": {
+        "es": "El sitio no dice la edad ni hasta qué día estará.",
+        "en": "The site does not give ages or an end date.",
+        "ko": "공식 사이트에 나이와 끝나는 날은 나와 있지 않아요."
+      }
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "naciones-unidas",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque Naciones Unidas",
+        "en": "Naciones Unidas park",
+        "ko": "나시오네스 우니다스 공원"
+      },
+      "gancho": {
+        "es": "Juegos, bosque y churrasco",
+        "en": "Playground, forest and a barbecue",
+        "ko": "숲속 놀이터와 바비큐"
+      },
+      "lugar": "Parque Nacional Naciones Unidas",
+      "zona": "Amatitlán",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "08:30",
+          "a": "16:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-31",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 20,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        1,
+        10
+      ],
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/noticias-turisticas/lugares-que-estaran-abiertos-en-navidad-y-ano-nuevo-2026-en-guatemala/",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "Q20 por persona y Q20 por carro. Abre en los asuetos de fin de año, según Guatemala.com.",
+        "en": "Q20 per person and Q20 per car. Open on the year-end holidays, according to Guatemala.com.",
+        "ko": "한 명 Q20, 차 한 대 Q20이에요. Guatemala.com에 따르면 연말 휴일에도 열어요."
+      }
     }
   ]
 }

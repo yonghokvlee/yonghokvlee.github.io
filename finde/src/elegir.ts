@@ -6,7 +6,7 @@ export const ZONAS: Record<string, [number, number]> = {
   'Zona 7': [14.637, -90.547], 'Zona 8': [14.620, -90.529], 'Zona 9': [14.605, -90.518], 'Zona 10': [14.598, -90.507], 'Zona 11': [14.613, -90.550],
   'Zona 12': [14.583, -90.545], 'Zona 13': [14.588, -90.526], 'Zona 14': [14.580, -90.512], 'Zona 15': [14.604, -90.489], 'Zona 16': [14.610, -90.478],
   'Zona 17': [14.637, -90.455], 'Zona 18': [14.668, -90.455], 'Zona 21': [14.553, -90.547],
-  Mixco: [14.633, -90.606], 'Villa Nueva': [14.527, -90.588], 'Carretera a El Salvador': [14.545, -90.455],
+  Mixco: [14.633, -90.606], 'Villa Nueva': [14.527, -90.588], Amatitlán: [14.490, -90.619], 'Carretera a El Salvador': [14.545, -90.455],
 };
 export function km(a: string, b: string): number | null {
   const x = ZONAS[a], y = ZONAS[b];
