@@ -56,8 +56,9 @@ function torso(C, t) {
     const r = an(y); let g;
     if (y < t.yU) { g = lim(x / r.Q) * PI / 2; g = angulo(r, lim(x / r.Q) * r.H / 2); if (atras) g = PI - g; }
     else { const F = t.wf(y), A = t.wb(y); g = angulo(r, (atras ? F + A - x : x) / (F + A) * r.H); }
-    let e = 1 + (r.e ? r.e * (Math.cos(r.n * g) + 0.3 * Math.cos(r.n * 0.62 * g + 1)) : 0);
+    const rec = y < t.yU ? 1 - suave(y, t.drop, t.drop + (t.yU - t.drop) * 0.6) : 0; let e = 1 + (r.e ? r.e * (Math.cos(r.n * g) + 0.3 * Math.cos(r.n * 0.62 * g + 1)) : 0);
     let X = r.a * Math.sin(g) * e, Z = r.b * Math.cos(g) * e;
+    if (rec) { X = mez(X, x * 0.95, rec); Z = mez(Z, (atras ? -1 : 1) * r.b * Math.sqrt(Math.max(0, 1 - lim(x / r.Q) ** 2)), rec); } // cerca del hombro la tela va recta, no se cierra hacia el cuello
     if (C.busto && g < PI / 2) { const B = C.busto, d = y > B.y ? t.cae : 78; Z += B.h * Math.exp(-(((Math.abs(X) - B.x) / 62) ** 2) - (((y - B.y) / d) ** 2)); }
     const l = Math.hypot(X / r.a, Z / r.b) || 1, nx = X / r.a / l, nz = Z / r.b / l; X += nx * fuera; Z += nz * fuera;
     return [X, y, Z + C.zc(y)];
@@ -156,14 +157,14 @@ function plisada(C, L, r, largo, y0) {
 
 // ---- pantalones ----
 function piernas(C, t) { // t: yc, yf, H(y), L(y), k; x>0; fracción 0 centro de adelante o entrepierna → 1 centro de atrás
-  const an = y => porMedio(t.H(y), t.k ?? C.K(C.yh)), cy = porMedio(t.H(t.yc), t.k ?? C.K(C.yh));
+  const an = y => porMedio(t.H(y), t.k ?? C.K(C.yh)), rc = an(t.yc), hondo = Math.min(125, rc.b * 1.05);
+  // La cadera es medio anillo. Al llegar al tiro, sus dos puntas se cierran por dentro en un cuarto de círculo.
+  const cadera = (f, r, s, fuera, y) => { const e = r.b * s, T = r.H + 2 * e, d = f * T; if (d < e) return [0, r.b * (1 - s) + d + fuera + C.zc(y)]; if (d > T - e) return [0, -(r.b * (1 - s) + T - d) - fuera + C.zc(y)]; const g = angulo(r, d - e); return [(r.a + fuera) * Math.sin(g), (r.b + fuera) * Math.cos(g) + C.zc(y)]; };
   return (f, y, fuera = 0) => {
-    const y2 = Math.max(y, t.yc), L = t.L(y2), pr = suave(y, t.yc, t.yc + (t.yf - t.yc) * 0.62), a0 = L / (2 * PI), a = Math.min(a0, mez(cy.a / 2 - 1, a0, pr)), b = a < a0 - 0.5 ? porFondoB(L / 2, a) : a0, bajo = lim((y - t.yc) / Math.max(1, t.yf - t.yc));
-    const cx = Math.max(a + 1.5, mez(cy.a * 0.5, C.pie, bajo)), g = f * 2 * PI, ra = t.raya ? 1 + t.raya * Math.exp(-(((Math.abs(Math.sin(g)) - 1) / 0.055) ** 2)) * suave(y, t.yc - 140, t.yc + 60) : 1, on = t.ar ? 1 + t.ar * Math.sin(y / 34 + g * 2) * Math.sin(PI * lim(bajo * 1.05)) : 1;
-    const q = [cx - (a + fuera) * Math.cos(g) * on, (b * ra + fuera) * Math.sin(g) * on + C.zc(C.yh)];
-    if (y >= t.yc) return [q[0], y, q[1]];
-    const r = an(y), h = angulo(r, f * r.H), A = [(r.a + fuera) * Math.sin(h), (r.b + fuera) * Math.cos(h) + C.zc(y)], k = suave(y, t.yc - 105, t.yc) ** 1.2;
-    return [mez(A[0], q[0], k), y, mez(A[1], q[1], k)];
+    if (y <= t.yc) { const k = lim((y - t.yc + hondo) / hondo), q = cadera(f, an(y), 1 - Math.sqrt(1 - k * k), fuera, y); return [q[0], y, q[1]]; }
+    const L = t.L(y), a = L / (2 * PI), bajo = lim((y - t.yc) / Math.max(1, C.yt - t.yc)), k = suave(bajo, -0.02, 0.27), cx = Math.max(a + 1.5, mez(rc.a, C.pie + a, bajo) - a), g = f * 2 * PI;
+    const ra = t.raya ? 1 + t.raya * Math.exp(-(((Math.abs(Math.sin(g)) - 1) / 0.055) ** 2)) * suave(bajo, 0, 0.3) : 1, on = t.ar ? 1 + t.ar * Math.sin(y / 34 + g * 2) * Math.sin(PI * bajo) : 1;
+    const q = [cx - (a + fuera) * Math.cos(g) * on, (a * ra + fuera) * Math.sin(g) * on + C.zc(C.yh)], A = cadera(f, rc, 1, fuera, t.yc); return [mez(A[0], q[0], k), y, mez(A[1], q[1], k)];
   };
 }
 function pantalon(C, r, P, L, y0, vestir) {
@@ -218,7 +219,8 @@ function construir(prenda, r, m, o, tipo, v) {
         const pb = de(B, 'pinza'), bo = de(B, 'bolsa'), cv = de(B, 'corteVivo'); if (pb) cintaEn(L, h.B, [[pb[1][0] - 2, 1], pb[1]], 1, s, { m: 1, w: 1.8, fuera: 2.6 }); parche(L, h.B, bo, 1, -s, { fuera: 2.6 }); L[L.length - 1].v.forEach(q => { q.p[0] *= -1; }); L[L.length - 1].op.s = -s; cintaEn(L, h.B, cv, 1, s, { m: 1, w: 2.2, fuera: 3.8 }); cintaEn(L, h.B, [...bo, bo[0]], 1, s, { m: 1, w: 1.2, fuera: 3.6 });
       }
       cintaEn(L, h.F, de(F, 'costuraJ').map(q => q), 0, 1, { puntada: 1, w: 1.8, fuera: 2.8 }); { const t = lado(F, 'tiro'); cintaEn(L, h.F, t.filter(q => q[1] < h.yc * 0.7).map(([x, y]) => [x - 2, y]), 0, 1, { m: 1, w: 2, fuera: 2.6 }); }
-      for (const g of [0.36, 1.2, 1.94, 2.8]) for (const s of [1, -1]) L.push(new Bulto('', 0, 2, 6, (u, w) => { const G = g + (u - 0.5) * 11 / a.a, f = 5.5 + 3 * Math.sin(PI * w); return { p: [s * (a.a + f) * Math.sin(G), y0 - al - 4 + (al + 9) * w, (a.b + f) * Math.cos(G) + C.zc(y0)], f: [u * 9, w * 50] }; }, { s: -s }));
+      for (const g of [0.36, 1.2, 1.94, 2.8]) for (const s of [1, -1]) L.push(new Bulto('', 0, 2, 6, (u, w) => { const G = g + (u - 0.5) * 13 / a.a, f = 7 + 5 * Math.sin(PI * w); return { p: [s * (a.a + f) * Math.sin(G), y0 - al - 4 + (al + 9) * w, (a.b + f) * Math.cos(G) + C.zc(y0)], f: [u * 9, w * 50] }; }, { s: -s }));
+      for (const g of [0.36, 1.2, 1.94, 2.8]) for (const s of [1, -1]) for (const e of [-1, 1]) L.push(new Bulto('', 1, 1, 6, (u, w) => { const G = g + (e * 7 + (u - 0.5) * 1.6) / a.a, f = 6.6 + 5 * Math.sin(PI * w); return { p: [s * (a.a + f) * Math.sin(G), y0 - al - 4 + (al + 9) * w, (a.b + f) * Math.cos(G) + C.zc(y0)], f: [0, 0] }; }, { s: -s, cinta: 1 }));
       L.push({ boton: 1, p: [4, y0 - al / 2, a.b + 6.5 + C.zc(y0)], u: [1, 0, 0], w: [0, 1, 0], R: 8 });
     } else { aro(L, 'delantero', 0, porMedio(C.H(C.yw) + 12, a.b / a.a), a, y0 - 32, y0 + 4, 1, C.zc, 10, { frunce: 1, bola: 3 }); const [f0, f1] = [h.ym - 24, 0]; void f1; for (const s of [1, -1]) for (const [X, at] of [[h.F, 0], [h.B, 1]]) { const p = P(at ? 'trasero' : 'delantero'), [x0, x1] = fila(p.costura, f0); cintaEn(L, X, [[x0 + 2, f0], [x1 - 2, f0]], at, s, { puntada: 1, w: 1.8, fuera: 2.6 }); } }
     medir1 = { cintura: ve ? y0 - 18 : C.yw - 14, cadera: C.yh, tiro: C.yh };
@@ -246,9 +248,9 @@ function construir(prenda, r, m, o, tipo, v) {
   }
   // ---- busto de costura ----
   const cu = [], fb = torso(C, { nw: C.nw - 6, hx: C.hx - 9, drop: C.drop + 3, yU: C.yp, q: C.H(C.yp) / 2 - 3, b: porMedio(C.H(C.yp) - 8, C.K(C.yp)).b, wf: () => 1, wb: () => 1, bajo: y => porMedio(C.H(y) - 8, C.K(y)), cae: 60 });
-  const fin = conPiernas ? C.yw - (prenda === 'pantalon' ? 40 : 46) : Math.min(C.yh + (C.nino ? 45 : 70)), ini = 3;
+  const fin = conPiernas ? C.yw - (prenda === 'pantalon' ? 14 : 18) : Math.min(C.yh + (C.nino ? 45 : 70)), ini = 3;
   if (conPiernas) {
-    const H = C.M.cadera, t = { yc: C.yc - 14, yf: C.yt, H: y => C.H(y) - 8, L: tablaL([[C.yc - 14, H * 0.575], [mez(C.yc, C.yt, 0.47), H * 0.385], [mez(C.yc, C.yt, 0.62), H * 0.37], [C.yt, H * 0.235]]) }, S1 = piernas(C, t);
+    const H = C.M.cadera, t = { yc: C.yc - 14, yf: C.yt, H: y => C.H(y) - 8, L: tablaL([[C.yc - 14, H * 0.55], [mez(C.yc, C.yt, 0.47), H * 0.355], [mez(C.yc, C.yt, 0.62), H * 0.345], [C.yt, H * 0.235]]) }, S1 = piernas(C, t);
     for (const s of [1, -1]) cu.push(new Bulto('', 5, 40, 60, (u, w) => { const p = S1(u, mez(fin, C.yt, w)); return { p: [p[0] * s, p[1], p[2]], f: [u * 300, w * 900], o: 0 }; }, { s: -s }));
   } else {
     for (const s of [1, -1]) cu.push(new Bulto('', 5, 32, 70, (u, w) => { const y = mez(ini, fin, w), g = u; const p = fb.punto(g < 0.5 ? (y < C.yp ? fb.an(y).Q * g * 2 : 2 * g) : (y < C.yp ? fb.an(y).Q * (2 - 2 * g) : 2 - 2 * g), y, g >= 0.5); return { p: [p[0] * s, p[1], p[2]], f: [u * 300, y], o: u === 0 || u === 1 ? 'c' : 0 }; }, { s: -s, centro: 1 }));
@@ -274,14 +276,14 @@ function trama(tipo) { const c = document.createElement('canvas'); c.width = c.h
 
 export function crearProbador() {
   const gl = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }), lienzo = gl.domElement; lienzo.className = 'tresd'; lienzo.setAttribute('aria-hidden', 'true');
-  gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.outputColorSpace = T.SRGBColorSpace;
+  gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.outputColorSpace = T.SRGBColorSpace;
   const es = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 1, 400), gira = new T.Group(); es.add(gira);
   es.add(new T.HemisphereLight('#ffffff', '#b9ae9c', 1.45)); const sol = new T.DirectionalLight('#fff6e6', 2.15); sol.position.set(-14, 22, 26); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024); sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.05; Object.assign(sol.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 5, far: 70 }); es.add(sol, sol.target); const relleno = new T.DirectionalLight('#dfe9ff', 0.7); relleno.position.set(18, 6, 10); es.add(relleno);
   const tr = trama(), ca = trama('canale'), S = T.DoubleSide;
   const mat = [new T.MeshStandardMaterial({ roughness: 0.92, side: S, bumpMap: tr, bumpScale: 0.5 }), new T.MeshStandardMaterial({ color: '#0B1220', roughness: 1, side: S, transparent: true, opacity: 0.62 }), new T.MeshStandardMaterial({ color: '#fffdf4', roughness: 1, side: S }), new T.MeshStandardMaterial({ roughness: 0.95, side: S, bumpMap: ca, bumpScale: 2.5 }), new T.MeshStandardMaterial({ color: '#f4efe2', roughness: 0.9, side: S }), new T.MeshStandardMaterial({ color: '#f3e6cc', roughness: 0.95, side: S, bumpMap: tr, bumpScale: 0.6 })];
   const madera = new T.MeshStandardMaterial({ color: '#a8713c', roughness: 0.55 }), metal = new T.MeshStandardMaterial({ color: '#3a3f45', roughness: 0.4, metalness: 0.5 }), nacar = new T.MeshStandardMaterial({ color: '#d8cfba', roughness: 0.35 }), amarilla = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6, side: S });
   const grupoT = new T.Group(), grupoC = new T.Group(), grupoM = new T.Group(); gira.add(grupoC, grupoT, grupoM); const E = 0.01;
-  let tEnc = 0, act = null, mallas = [], abierto = 0, meta = 0, plano = null, ang = 0.42, vel = 0, tomado = false, marco = null, quiere = null, vivo = false, pend = false, tMov = 0, claveTela = '', clave = '', giraSolo = !quieto(), medidaK = null, mz = 0;
+  let tG = 0, nivel = 0, lentos = 0, tEnc = 0, act = null, mallas = [], abierto = 0, meta = 0, plano = null, ang = 0.42, vel = 0, tomado = false, marco = null, quiere = null, vivo = false, pend = false, tMov = 0, claveTela = '', clave = '', giraSolo = !quieto(), medidaK = null, mz = 0;
   const cintaTex = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#FFC629'; g.fillRect(0, 0, 1024, 64); g.fillStyle = '#17233C'; for (let i = 0; i < 100; i++) g.fillRect(i * 10.24, 0, 1.8, i % 10 === 0 ? 40 : i % 5 === 0 ? 28 : 17); g.font = '600 24px "Barlow Semi Condensed",sans-serif'; for (let i = 0; i < 10; i++) g.fillText(String(i || 10), i * 102.4 + 6, 60); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; t.anisotropy = 8; return t; })(); amarilla.map = cintaTex;
 
   const indices = b => { const r = [], w = b.nu + 1; for (let j = 0; j < b.nv; j++) for (let i = 0; i < b.nu; i++) { const a = j * w + i, q = a + w; (b.op.s ?? 1) > 0 ? r.push(a, q, a + 1, a + 1, q, q + 1) : r.push(a, a + 1, q, a + 1, q + 1, q); } return r; };
@@ -334,7 +336,7 @@ export function crearProbador() {
   let antes = 0;
   function cuadro(t) {
     pend = false; if (!lienzo.isConnected || !act) { vivo = false; return; } const dt = Math.min(0.05, (t - antes) / 1000 || 0.016); antes = t; let sigue = false;
-    const w = lienzo.clientWidth, h = lienzo.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2); if (!w || !h) return; if (lienzo.width !== Math.round(w * dpr) || lienzo.height !== Math.round(h * dpr)) { gl.setPixelRatio(dpr); gl.setSize(w, h, false); cam.aspect = w / h; mallas.forEach(m => { m.base = null; }); }
+    const w = lienzo.clientWidth, h = lienzo.clientHeight, dpr = Math.min(devicePixelRatio || 1, [2, 1.25, 1][nivel]); if (!w || !h) return; if (lienzo.width !== Math.round(w * dpr) || lienzo.height !== Math.round(h * dpr)) { gl.setPixelRatio(dpr); gl.setSize(w, h, false); cam.aspect = w / h; mallas.forEach(m => { m.base = null; }); }
     if (!tomado) for (const k of ['y', 'h', 'w']) { const d = quiere[k] - marco[k]; if (Math.abs(d) > 0.004) { marco[k] += d * Math.min(1, dt * 5); sigue = true; } else marco[k] = quiere[k]; }
     if (abierto !== meta) { abierto = meta > abierto ? Math.min(1, abierto + dt / 1.5) : Math.max(0, abierto - dt / 1.1); sigue = true; }
     const k = facil(abierto); if (abierto && plano && !mallas[0].base) aplanar();
@@ -346,10 +348,10 @@ export function crearProbador() {
         a.needsUpdate = true; normales(m.o.geometry, m.b); }
       if (!k) tMov = resto; sigue ||= !!resto; grupoT.children.forEach(c => { if (c.userData.fijo) c.visible = k === 0; }); grupoC.visible = k < 0.55; grupoC.position.y = -k * 16; grupoM.visible = k === 0;
     }
-    if (giraSolo && !tomado && !abierto) { ang += dt * 0.32; sigue = true; } else if (Math.abs(vel) > 0.01 && !tomado) { ang += vel * dt; vel *= 1 - dt * 3; sigue = true; }
+    if (giraSolo && !tomado && !abierto) { tG += dt; ang = 0.42 * Math.cos(tG * 0.7) + 0.62 * Math.sin(tG * 0.7) * Math.max(0, 1 - tG / 9); if (tG > 9) giraSolo = false; sigue = true; } // se mece unos segundos y se queda quieta: no gasta batería else if (Math.abs(vel) > 0.01 && !tomado) { ang += vel * dt; vel *= 1 - dt * 3; sigue = true; }
     ang = ((ang + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI; gira.rotation.y = ang * (1 - k);
     const d = camD(), el = 0.07 * (1 - k); cam.position.set(0, marco.y + d * Math.sin(el), d * Math.cos(el)); cam.lookAt(0, marco.y, 0); cam.updateProjectionMatrix(); sol.target.position.set(0, marco.y, 0); sol.position.set(-14, marco.y + 20, 24); const z = Math.max(marco.h, marco.w) * 0.62 + 1; if (Math.abs(z - mz) > 0.2) { mz = z; Object.assign(sol.shadow.camera, { left: -z, right: z, top: z, bottom: -z }); sol.shadow.camera.updateProjectionMatrix(); }
-    gl.render(es, cam); if (abierto === meta && luego) { const f = luego; luego = null; f(); }
+    const t0 = performance.now(); gl.render(es, cam); if (sigue && nivel < 2) { lentos = Math.max(dt >= 0.05 ? 1 : 0, (performance.now() - t0) > 28 ? 1 : 0) ? lentos + 1 : Math.max(0, lentos - 1); if (lentos > 6) { nivel++; lentos = 0; gl.shadowMap.enabled = nivel < 1; mat.forEach(m => { m.needsUpdate = true; }); if (nivel === 2) giraSolo = false; } } if (abierto === meta && luego) { const f = luego; luego = null; f(); }
     if (sigue) pide();
   }
   function pide() { if (!pend) { pend = true; requestAnimationFrame(cuadro); } }
@@ -357,5 +359,5 @@ export function crearProbador() {
   lienzo.onpointermove = e => { if (!tomado) return; const d = (e.clientX - x0) / lienzo.clientWidth * 4.2, dt = Math.max(1, e.timeStamp - tx) / 1000; ang += d; rec += Math.abs(e.clientX - x0); vel = lim(d / dt, -6, 6); x0 = e.clientX; tx = e.timeStamp; pide(); };
   lienzo.onpointerup = lienzo.onpointercancel = () => { tomado = false; pide(); };
   new ResizeObserver(pide).observe(lienzo); document.fonts?.ready.then(() => { cintaTex.needsUpdate = true; pide(); });
-  return { lienzo, poner, abrir, medida, pide, girar: a => { ang = a; giraSolo = false; vel = 0; pide(); }, solo: b => { giraSolo = b && !quieto(); pide(); }, frente: () => { if (Math.abs(ang) > 0.9) { ang = 0.42; pide(); } }, armar, foto: () => { cuadro(antes + 16); return lienzo.toDataURL('image/webp', 0.86); }, cierra: () => { abierto = meta = 0; plano = luego = null; suelta(); tMov = 1; pide(); } };
+  return { lienzo, poner, abrir, medida, pide, girar: a => { ang = a; giraSolo = false; vel = 0; pide(); }, solo: b => { giraSolo = b && !quieto() && nivel < 2; tG = 0; pide(); }, frente: () => { if (Math.abs(ang) > 0.9) { ang = 0.42; pide(); } }, armar, foto: () => { cuadro(antes + 16); return lienzo.toDataURL('image/webp', 0.86); }, cierra: () => { abierto = meta = 0; plano = luego = null; suelta(); tMov = 1; pide(); } };
 }

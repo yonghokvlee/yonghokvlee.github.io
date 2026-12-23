@@ -279,7 +279,7 @@ export const PRENDAS = {
       const piezas = [F, B, vista, atras, adel, brag], largoP = 2 * (F0.cinturaNeta + B.cinturaNeta);
       if (o.forro === 'rodilla') { const yk = yr + 50, fc = corta(cost, yk, false), fe = corta(entF.p, yk, false); piezas.push(pieza('forroDelantero', [L(recta([s, 0], W), MC, 'cintura'), tir, L(fe, MC, 'entrepierna'), L([fe[fe.length - 1], fc[fc.length - 1]], 0, 'ruedo'), L(inverso(fc), MC, 'costado')], { copias: 2, hilo: [[F0.hilo[0][0], D * 0.5], [F0.hilo[0][0], yk - 40]] })); }
       const tb = nino ? 5 : 7;
-      return { piezas, rects: [{ ...rect('pretina', largoP + 40 + 2 * MC, 2 * (nino ? 30 : 38) + 2 * MC, 1), sigue: ['cintura', 2] }, rect('tapaBragueta', 2 * zw + 2 * MC, zip + 30, 1), rect('vivo', aw + 40, 60, 4), rect('bolsaTrasera', aw + 40, 2 * (nino ? 120 : 165) + 2 * MC, 2), rect('trabas', tb * (nino ? 65 : 85), 30, 1)], extra: [{ t: 'cierre', v: zip }, { t: 'boton1', v: 1 }, { t: 'entretela', v: 0 }, { t: 'forroTela', v: 0 }], enCadera: 2 * (Fq + Bq), esquina: [...inverso(sup), [bx, 0]], largoSup, linea: { s, bx, by, zip, tb } };
+      return { piezas, rects: [{ ...rect('pretina', largoP + 40 + 2 * MC, 2 * (nino ? 30 : 38) + 2 * MC, 1), sigue: ['cintura', 2], doblada: true, cruces: [F0.cinturaNeta, F0.cinturaNeta + B.cinturaNeta, F0.cinturaNeta + 2 * B.cinturaNeta, largoP] }, rect('tapaBragueta', 2 * zw + 2 * MC, zip + 30, 1), rect('vivo', aw + 40, 60, 4), rect('bolsaTrasera', aw + 40, 2 * (nino ? 120 : 165) + 2 * MC, 2), rect('trabas', tb * (nino ? 65 : 85), 30, 1)], extra: [{ t: 'cierre', v: zip }, { t: 'boton1', v: 1 }, { t: 'entretela', v: 0 }, { t: 'forroTela', v: 0 }], enCadera: 2 * (Fq + Bq), esquina: [...inverso(sup), [bx, 0]], largoSup, linea: { s, bx, by, zip, tb } };
     },
   },
   paletones: {
@@ -373,3 +373,14 @@ export function puntos(p, conMargen = true) {
   E.forEach((i, k) => { const j = E[(k + 1) % E.length], t = j > i ? src.slice(i, j + 1) : [...src.slice(i), ...src.slice(0, j + 1)]; simplificar(t, 3).slice(0, -1).forEach((q, z) => pts.push({ x: q[0] - b.x0, y: q[1] - b.y0, esquina: !z })); });
   return { w: b.w, h: b.h, x0: b.x0, y0: b.y0, pts };
 }
+
+// ---- piezas rectangulares dibujadas ----
+// Las chicas salen en las hojas de casa; las largas se cortan con regla para no gastar papel. En pliego y proyector van todas.
+const EN_HOJA = ['vivo', 'tapaBragueta', 'bolsaTrasera', 'bolsa', 'bolsaBaja', 'puno'];
+export const conRegla = q => !EN_HOJA.includes(q.id);
+export function rectPieza(q, mc) {
+  const m = Math.min(mc, q.h / 4, q.w / 4), a = [m, m], b = [q.w - m, m], c = [q.w - m, q.h - m], d = [m, q.h - m];
+  const p = pieza(q.id, [L([a, b], m, 'arriba'), L([b, c], m, 'orilla'), L([c, d], m, 'abajo'), L([d, a], m, 'orilla')], { copias: q.copias, hilo: q.w > q.h ? [[q.w * 0.3, q.h / 2], [q.w * 0.7, q.h / 2]] : [[q.w / 2, q.h * 0.25], [q.w / 2, q.h * 0.75]] });
+  p.piquetes = (q.cruces || []).map(x => [m + x, m]); if (q.doblada) p.marcas.push({ t: 'raya', p: [[m, q.h / 2], [q.w - m, q.h / 2]] }); return p;
+}
+export const enPapel = (r, todas) => !r.piezas.length ? [] : [...r.piezas, ...r.rects.filter(q => todas ? q.id !== 'telaPaletones' : !conRegla(q)).map(q => rectPieza(q, r.mc || 10))];
