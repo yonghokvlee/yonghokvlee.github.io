@@ -35,7 +35,7 @@ const N = Number(process.argv[3] ?? 240), gente = Array.from({ length: N }, (_, 
 });
 mkdirSync('pruebas', { recursive: true });
 const srv = await servir(process.env.DIST ?? 'dist'), nav = await chromium.launch(), out = [];
-const agranda = (k) => { if (!k) return; const f = () => document.querySelectorAll('[dir=auto]').forEach((x) => { if (x.dataset.k || x.closest('[data-testid=visor],[data-testid=semana-cambio],[data-testid=respuesta],[data-testid^="t-"],[data-testid^="idioma-"]') || x.textContent === 'Galón Justo') return; x.dataset.k = 1; const c = getComputedStyle(x); x.style.fontSize = parseFloat(c.fontSize) * k + 'px'; x.style.lineHeight = parseFloat(c.lineHeight) * k + 'px'; }); f(); new MutationObserver(f).observe(document.body, { childList: true, subtree: true }); };
+const agranda = (k) => { if (!k) return; const f = () => document.querySelectorAll('[dir=auto]').forEach((x) => { if (x.dataset.k || x.ariaHidden || x.closest('[data-testid=visor],[data-testid=semana-cambio],[data-testid=respuesta],[data-testid^="t-"],[data-testid^="idioma-"]') || x.textContent === 'Galón Justo') return; x.dataset.k = 1; const c = getComputedStyle(x); x.style.fontSize = parseFloat(c.fontSize) * k + 'px'; x.style.lineHeight = parseFloat(c.lineHeight) * k + 'px'; }); f(); new MutationObserver(f).observe(document.body, { childList: true, subtree: true }); };
 const ORDEN = ['bueno', 'normal', 'algo', 'caro'];
 async function uno(g) {
   let k = 0; const suerte = () => g.az[k++ % 60];

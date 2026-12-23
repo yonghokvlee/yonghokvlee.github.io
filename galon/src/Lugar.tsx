@@ -25,6 +25,7 @@ export function Lugar({ d, p, t, cambiar, cerrar }: { d: Datos; p: Prefs; t: Tex
       <T accessibilityRole="header" style={[s.titulo, { flexGrow: 0, marginTop: 14 }]}>{t.lugar}: {p.mun}</T>
       <TextInput testID="buscar" value={b} onChangeText={setB} placeholder={t.buscar} accessibilityLabel={t.buscar} placeholderTextColor={C.gris} autoCorrect={false} style={s.buscar} />
       <FlatList data={lista} keyExtractor={(x) => `${x.dep}/${x.mun}`} keyboardShouldPersistTaps="handled" style={{ flex: 1 }} ListEmptyComponent={<T style={{ paddingVertical: 14 }}>{t.nada}</T>}
+        ListFooterComponent={<T testID="creditos" style={[s.dep, { paddingVertical: 14 }]}>{t.creditos}</T>}
         renderItem={({ item }) => { const si = item.dep === p.dep && item.mun === p.mun; return <Pressable testID={`mun-${item.dep}-${item.mun}`} accessibilityRole="button" accessibilityState={{ selected: si }} onPress={() => { cambiar(item); cerrar(); }} style={s.mun}><T style={[{ flexShrink: 1 }, si && { fontFamily: F.fuerte }]}>{item.mun}</T><T style={s.dep}>{item.dep}</T></Pressable>; }} />
       <View style={{ flexDirection: 'row', paddingVertical: 12 }}><Boton testID="cerrar" fuerte texto={t.cerrar} onPress={cerrar} /></View>
     </SafeAreaView>
@@ -36,7 +37,7 @@ const s = StyleSheet.create({
   tanque: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 8 },
   paso: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   gal: { fontFamily: F.fuerte, fontSize: 24, lineHeight: 30, minWidth: 64, textAlign: 'center' },
-  buscar: { minHeight: 52, borderBottomWidth: 2, borderColor: C.tinta, fontSize: 20, fontFamily: F.medio, color: C.tinta, marginBottom: 4 },
+  buscar: { minHeight: 52, outlineWidth: 0, borderBottomWidth: 2, borderColor: C.tinta, fontSize: 20, fontFamily: F.medio, color: C.tinta, marginBottom: 4 },
   mun: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottomWidth: 1, borderColor: C.linea },
   dep: { fontSize: 16, color: C.gris },
 });
