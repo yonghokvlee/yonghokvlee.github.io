@@ -14,4 +14,5 @@ npm run banco            # 문제와 번역 검사
 npm run horapico         # 만들어 내는 교차로 2만 개의 정답 검사
 npm run simular          # 가상 사용자 34명의 학습 결과
 npm run build:web && npm run recorrer   # 34명이 실제 화면을 끝까지 쓰는 검사 (약 2분, Playwright 필요)
+node --no-warnings scripts/semanas.mjs 0 1   # 34명이 시험 날까지 매일 쓰는 검사 (약 1시간 반. 0 3, 1 3, 2 3으로 나눠 동시에 돌릴 수 있음)
 ```

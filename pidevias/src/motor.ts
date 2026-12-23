@@ -38,12 +38,12 @@ const memoriaPropia = (m: Memoria) => { const x = Object.values(m).filter((y) =>
 const sabe = (x: Marca, hoy: number, propia: number) => 1 / 3 + (2 / 3) * recuerda(x, hoy) * (x.n > 1 ? 0.9 * propia : x.p ? 0.9 * propia : 0.72 * propia);
 export const probabilidad = (m: Memoria, id: string, hoy: number) => sabe(m[id], hoy, memoriaPropia(m));
 const primeras = (x: Marca[]) => x.reduce((s, m) => s + (m.p ?? 0), 0);
-/** Lo no visto se calcula con los aciertos a la primera: con pocas respuestas pesa más la suposición (0.4) que lo medido. */
-const general = (m: Memoria) => { const x = Object.values(m); return (primeras(x) + 8 * 0.4) / (x.length + 8); };
+/** Lo no visto se calcula con los aciertos a la primera: con pocas respuestas pesa más la suposición (0.55, supuesta y no medida con gente real), para que la nota no salte los primeros días. */
+const general = (m: Memoria) => { const x = Object.values(m); return (primeras(x) + 24 * 0.55) / (x.length + 24); };
 /** De 0 a 1: qué tanto se domina un tema. */
 export function dominio(m: Memoria, t: Tema, lic: Licencia, hoy: number) {
   const del = itemsDe(lic).filter((i) => i.t === t), vistas = del.filter((i) => m[i.id]).map((i) => m[i.id]), g = general(m), propia = memoriaPropia(m);
-  const nuevo = (primeras(vistas) + 4 * g) / (vistas.length + 4);
+  const nuevo = (primeras(vistas) + 8 * g) / (vistas.length + 8);
   return (vistas.reduce((s, x) => s + sabe(x, hoy, propia), 0) + nuevo * (del.length - vistas.length)) / del.length;
 }
 /** Nota que la persona sacaría hoy, según lo que ha contestado aquí. Es una estimación, no una promesa. */
