@@ -3,7 +3,7 @@
   "use strict";
   const T = {
     es: {
-      titulo: "Foto a Excel", lema: "Tómele foto al papel y páselo *a Excel*",
+      titulo: "Foto a Excel", lema: "Del papel a *Excel*, sin teclear",
       foto: "Tomar foto", elegir: "Elegir foto o PDF", abriendoPdf: "Abriendo el PDF", pdfClave: "Este PDF tiene contraseña. Ábralo y guárdelo sin contraseña.", pdfMalo: "No se pudo abrir este PDF. Pruebe con una foto.", muestra: "Ver ejemplo",
       destino: "Guardar en", nuevo: "Excel nuevo", nuevoSub: "Crea las columnas según el documento", abrir: "Abrir un Excel de este teléfono", abrirSub: "Agrega filas a una hoja que ya tiene",
       pc: "Excel de mi computadora", pcSub: "Conéctelo una vez y las filas llegan solas", cambiar: "Cambiar", hoja: "Hoja", encabezado: "Fila de títulos", usar: "Usar esta hoja", filas: "{n} filas", columnas: "Columnas", sinTitulos: "No encontré la fila de títulos en esta hoja. Elija otra fila u otra hoja.", olvidar: "Quitar de la lista", ocultas: "oculta",
@@ -23,7 +23,7 @@
       idioma: "Idioma",
     },
     en: {
-      titulo: "Foto a Excel", lema: "Snap the paper, get it *in Excel*",
+      titulo: "Foto a Excel", lema: "From paper to *Excel*, no typing",
       foto: "Take photo", elegir: "Choose photo or PDF", abriendoPdf: "Opening the PDF", pdfClave: "This PDF has a password. Save a copy without it.", pdfMalo: "This PDF could not be opened. Try a photo.", muestra: "Try a sample",
       destino: "Save to", nuevo: "New Excel", nuevoSub: "Creates columns from the document", abrir: "Open an Excel on this phone", abrirSub: "Adds rows to a sheet you already have",
       pc: "Excel on my computer", pcSub: "Connect once and rows arrive by themselves", cambiar: "Change", hoja: "Sheet", encabezado: "Header row", usar: "Use this sheet", filas: "{n} rows", columnas: "Columns", sinTitulos: "I could not find the header row in this sheet. Pick another row or sheet.", olvidar: "Remove from list", ocultas: "hidden",
@@ -43,7 +43,7 @@
       idioma: "Language",
     },
     ko: {
-      titulo: "Foto a Excel", lema: "서류를 찍으면 *엑셀로* 옮겨 드려요",
+      titulo: "Foto a Excel", lema: "찍기만 하세요, *엑셀에* 적어 드려요",
       foto: "서류 찍기", elegir: "사진이나 PDF 고르기", abriendoPdf: "PDF 여는 중", pdfClave: "암호가 걸린 PDF예요. 암호 없이 저장해 주세요.", pdfMalo: "이 PDF는 열리지 않아요. 사진으로 찍어 주세요.", muestra: "예시로 해 보기",
       destino: "저장할 곳", nuevo: "새 엑셀", nuevoSub: "서류에 맞춰 열을 만들어요", abrir: "이 폰에 있는 엑셀 열기", abrirSub: "쓰던 탭에 이어서 넣어요",
       pc: "내 PC에 있는 엑셀", pcSub: "한 번 연결하면 줄이 저절로 들어가요", cambiar: "바꾸기", hoja: "탭", encabezado: "제목이 있는 줄", usar: "이 탭에 넣기", filas: "{n}줄", columnas: "열", sinTitulos: "이 탭에서 제목 줄을 못 찾았어요. 다른 줄이나 다른 탭을 골라 주세요.", olvidar: "목록에서 빼기", ocultas: "숨김",
