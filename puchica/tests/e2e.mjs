@@ -17,7 +17,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const [W, H] = (process.argv[2] ?? '393x852').split('x').map(Number);
 const dir = `.cache/pantallas/${W}x${H}`;
 mkdirSync(dir, { recursive: true });
-const fallos = { C1: [], C2: [], C3: [], C4: [], C5: [], D1: [], D2: [], D3: [], D4: [], D5: [], F1: [], F3: [], F4: [], F5: [], G3: [], G4: [], H1: [], I1: [], H2: [] };
+const fallos = { C1: [], C2: [], C3: [], C4: [], C5: [], D1: [], D2: [], D3: [], D4: [], D5: [], F1: [], F3: [], F4: [], F5: [], G3: [], G4: [], H1: [], I1: [], H2: [], J2: [], J4: [] };
 const exige = (k, ok, msg) => { if (!ok) fallos[k].push(msg); };
 
 const srv = await servir('dist');
@@ -103,7 +103,7 @@ async function auditar(nombre, intento = 0) {
 }
 const paso = async (k, f) => { try { await f(); } catch (x) { fallos[k].push(String(x.message ?? x).split('\n')[0]); await p.screenshot({ path: `${dir}/ERROR-${k}.png` }); } };
 const toque = async (x) => { await id(x).click(); };
-const limpio = async () => { await p.evaluate(() => localStorage.clear()); await p.reload(); await toque('saltar'); await id('ruta-impostor').waitFor(); };
+const limpio = async () => { await p.evaluate(() => localStorage.clear()); await p.reload(); await toque('atras'); await id('ruta-impostor').waitFor(); };
 // Sale de un resultado pasando por los festejos; devuelve los títulos que salieron.
 const salirDe = async (x, foto) => { await toque(x); const t = []; while (await id('fiesta').count()) { t.push(await id('fiesta-titulo').innerText(), ...await id('fiesta-otro').allInnerTexts()); await p.clock.runFor(500); if (foto) await revisar(foto); await toque('seguir-fiesta'); } return t; };
 const votar = async (i) => { await toque(`voto-${i}`); await toque('acusar'); };
@@ -114,6 +114,8 @@ const entrar = async (r) => { await toque(`ruta-${r}`); await id(r === 'trivia' 
 // --- Primera vez: se juega de una vez, sin leer nada antes
 await paso('F1', async () => {
   await id('pregunta').waitFor(); await p.waitForTimeout(300); await revisar('00-prueba');
+  // Desde la primera pantalla se cambia de idioma sin buscar nada.
+  for (const [cod, hay] of [['ko', /[가-힣]/], ['en', /animal/], ['es', /animal/]]) { await toque(`idioma-${cod}`); await p.waitForTimeout(80); exige('J4', hay.test(await id('pregunta').innerText()) && (await id('explica').count()) === 0, `primera pantalla sin cambiar a ${cod}`); }
   exige('D5', (await p.locator('[data-testid^=op-]').count()) === 4, 'la app no abre con algo que tocar');
   for (let i = 0; i < 1; i++) {
     const q = await id('pregunta').innerText(), ok = PREGUNTAS.find((x) => x.q === q).ok;
@@ -372,6 +374,11 @@ await paso('C3', async () => {
   // El primer viaje de la vida trae un hueco cuadrado: un bulto y ya se vaciaron dos filas.
   await limpio(); await toque('ruta-parrilla'); await id('tablero').waitFor(); await revisar('26-primer-viaje');
   const v0 = JSON.parse((await guardado()).viaje), h0 = [...Array(LADO * LADO).keys()].find((k) => cabe(v0.g, v0.mano[1], k % LADO, Math.floor(k / LADO)) && v0.g.filter((c, q) => c && Math.floor(q / LADO) === Math.floor(k / LADO)).length === LADO - 2), t0 = await id('tablero').boundingBox();
+  // Con el bulto en el dedo encima del hueco, lo que se va a vaciar ya se ve.
+  const m1 = await id('bulto-1').boundingBox(), L = t0.width / LADO, dx = t0.x + ((h0 % LADO) + 1) * L, dy = t0.y + (Math.floor(h0 / LADO) + 2) * L + 64;
+  await p.mouse.move(m1.x + m1.width / 2, m1.y + m1.height / 2); await p.mouse.down(); await p.mouse.move(dx, dy - 20, { steps: 4 }); await p.mouse.move(dx, dy, { steps: 3 }); await p.waitForTimeout(60);
+  exige('J2', (await id('por-vaciar').count()) === LADO * 2, `se anuncian ${await id('por-vaciar').count()} cuadros`); await revisar('26-antes-de-soltar');
+  await p.mouse.move(5, 5, { steps: 3 }); await p.mouse.up();
   await toque('bulto-1'); await p.mouse.click(t0.x + ((h0 % LADO) + 1) * t0.width / LADO, t0.y + (Math.floor(h0 / LADO) + 1) * t0.width / LADO); await id('gana').waitFor(); await revisar('26-primera-fila');
   exige('I1', JSON.parse((await guardado()).viaje).filas === 2, 'el primer bulto no vació dos filas'); await p.clock.runFor(1000);
   await dejar({ viaje: '', filas: 2 }); await inicio(); await toque('ruta-parrilla'); await id('tablero').waitFor(); await revisar('26a-tablero');

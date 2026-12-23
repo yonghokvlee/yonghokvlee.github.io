@@ -4,6 +4,8 @@ export const POR_DIA = 5;
 const INICIO = Date.UTC(2026, 11, 22);
 
 /** Número del reto según la fecha local del teléfono. El 23 de diciembre de 2026 es el 1. */
+/** La semana de un día, de lunes a domingo. */
+export const semanaDe = (n: number) => Math.floor((n + 1) / 7);
 export const numeroDe = (f: Date) => Math.round((Date.UTC(f.getFullYear(), f.getMonth(), f.getDate()) - INICIO) / 86400000);
 
 export function conSemilla(s: number) {

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { barajar, marcar, sacar } from '../src/logic/mazo.ts';
-import { delDia, numeroDe, POR_DIA, rescatable, seguirRacha, cuadros } from '../src/logic/reto.ts';
+import { delDia, numeroDe, POR_DIA, rescatable, seguirRacha, semanaDe, cuadros } from '../src/logic/reto.ts';
 import { CALCOMANIAS, ganadas, proxima } from '../src/logic/calcomanias.ts';
 import { EVENTOS, ganadores, META, repartir, puntos, maxImpostores, sortearEvento } from '../src/logic/impostor.ts';
 import { inclinar } from '../src/logic/frente.ts';
@@ -18,7 +18,7 @@ import { KO } from '../src/data/ko.ts';
 import { glosa, ponerIdioma, pregunta, tr } from '../src/idioma.ts';
 import { REGLAS } from '../src/reglas.ts';
 import { FACILES } from '../src/data/faciles.ts';
-import { acabado, acomodar, BULTOS, cabe, cambiar, estrellasCarga, hayLugar, jugar, LADO, leerViaje, nuevoViaje, parada, PARADAS, tanda, cargaDelDia, primerViaje, TANDAS_DIA, vale } from '../src/logic/parrilla.ts';
+import { acabado, acomodar, BULTOS, cabe, cambiar, estrellasCarga, hayLugar, jugar, LADO, leerViaje, marcaCarga, nuevoViaje, parada, PARADAS, tanda, cargaDelDia, primerViaje, TANDAS_DIA, vale } from '../src/logic/parrilla.ts';
 import { armarViaje, choca, CON_GLOSA, estrellas, PASOS } from '../src/logic/viaje.ts';
 import { DEPTOS, POR_DEPTO, VIAJES } from '../src/data/deptos.ts';
 import { preguntasDe } from '../src/logic/lugares.ts';
@@ -328,4 +328,15 @@ test('I1 el primer viaje y toda carga del día empiezan con algo que se vacía c
     assert.ok(v.mano.some((p, i) => Array.from({ length: LADO * LADO }, (_, k) => jugar(v, i, k % LADO, Math.floor(k / LADO), () => null)).some((j) => j?.filas)), `semilla ${n}`);
     for (let l = 0; l < LADO; l++) assert.ok(v.g.slice(l * LADO, (l + 1) * LADO).some((c) => !c), 'empieza con una fila llena');
   }
+});
+
+test('J3 la mejor carga de la semana empieza de cero cada lunes y no tapa el récord de siempre', () => {
+  const lunes = [...Array(14).keys()].filter((n) => new Date(Date.UTC(2026, 11, 22 + n)).getUTCDay() === 1);
+  assert.ok(lunes.length === 2 && lunes.every((n) => semanaDe(n) === semanaDe(n - 1) + 1 && semanaDe(n) === semanaDe(n + 6)));
+  const una = marcaCarga(200, 500, { semana: 0, mejorSemana: 450 }, 1);
+  assert.deepEqual(una, { marca: null, semana: 1, mejorSemana: 200 }); // la primera de la semana todavía no le gana a nada
+  assert.equal(marcaCarga(260, 500, una, 1).marca, 'semana');
+  assert.equal(marcaCarga(180, 500, una, 1).mejorSemana, 200);
+  assert.equal(marcaCarga(510, 500, una, 1).marca, 'siempre');
+  assert.equal(marcaCarga(300, 0, { semana: -1, mejorSemana: 0 }, 1).marca, null);
 });

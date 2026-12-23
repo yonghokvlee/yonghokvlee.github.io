@@ -79,6 +79,14 @@ export function cargaDelDia(rng: Rng) {
 export const ESTRELLAS_CARGA = [0, 300, 540];
 export const estrellasCarga = (pts: number) => ESTRELLAS_CARGA.filter((x) => pts >= x).length;
 
+/**
+ * Cómo quedó la carga del día contra las anteriores: la mejor de siempre o la mejor de la semana.
+ * La de la semana empieza de cero cada lunes, así quien juega tranquilo también tiene algo que ganar.
+ */
+export function marcaCarga(pts: number, siempre: number, d: { semana: number; mejorSemana: number }, semana: number) {
+  const antes = d.semana === semana ? d.mejorSemana : 0;
+  return { marca: siempre > 0 && pts > siempre ? 'siempre' as const : antes > 0 && pts > antes ? 'semana' as const : null, semana, mejorSemana: Math.max(antes, pts) };
+}
 export const nuevoViaje = (mano: number[], regalos = 0): Viaje => ({ g: Array(LADO * LADO).fill(0), mano, pts: 0, filas: 0, combo: 0, tandas: 1, cambios: 1 + regalos });
 export const acabado = (v: Viaje) => v.mano.every((p) => p < 0) || v.mano.every((p) => p < 0 || !hayLugar(v.g, p));
 

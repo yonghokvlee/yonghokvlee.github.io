@@ -7,8 +7,8 @@ import { Camioneta } from '../Camioneta';
 import { Chepe } from '../Chepe';
 import type { Cambiar, Datos } from '../guardado';
 import { tr } from '../idioma';
-import { acabado, BULTOS, cabe, cambiar as cambiarBultos, ESTRELLAS_CARGA, estrellasCarga, hayLugar, jugar, LADO, leerViaje, MANO, nuevoViaje, parada, PARADAS, primerViaje, tanda, cargaDelDia, TANDAS_DIA, type Viaje } from '../logic/parrilla';
-import { conSemilla, numeroDe } from '../logic/reto';
+import { acabado, acomodar, BULTOS, cabe, cambiar as cambiarBultos, ESTRELLAS_CARGA, estrellasCarga, hayLugar, jugar, LADO, leerViaje, MANO, marcaCarga, nuevoViaje, parada, PARADAS, primerViaje, tanda, cargaDelDia, TANDAS_DIA, type Viaje } from '../logic/parrilla';
+import { conSemilla, numeroDe, semanaDe } from '../logic/reto';
 import type { Juego } from '../logic/juego';
 import { cargaHecha, retoHecho } from '../logic/hoy';
 import type { Destino } from './Inicio';
@@ -44,7 +44,7 @@ export function Parrilla({ datos, cambiar, salir, terminada, festejar, ir, modoI
   const [hoy] = useState(() => numeroDe(new Date()));
   const delDia = useMemo(() => cargaDelDia(conSemilla(hoy * 97 + 13)), [hoy]);
   const [modo, setModo] = useState<Modo | null>(null);
-  const [fin, setFin] = useState<{ modo: Modo; v: Viaje; antes: number } | null>(null);
+  const [fin, setFin] = useState<{ modo: Modo; v: Viaje; antes: number; semana?: boolean } | null>(null);
   const pendiente = leerViaje(datos.viaje), cargaHoy = datos.cargaDia === hoy, carga = cargaHoy ? leerViaje(datos.carga) : null, cargaLista = cargaHecha(datos, hoy);
 
   const desde = useRef(0);
@@ -58,9 +58,9 @@ export function Parrilla({ datos, cambiar, salir, terminada, festejar, ir, modoI
   // Se entra de una vez a jugar: lo que hay que saber lo dice el tablero.
   useEffect(() => { if (modoInicial === 'dia' && cargaLista && carga) setFin({ modo: 'dia', v: carga, antes: datos.recordCarga }); else arrancar(modoInicial); }, []);
   const terminar = (m: Modo, v: Viaje) => {
-    const antes = m === 'dia' ? datos.recordCarga : datos.recordViaje;
-    cambiar({ ...(m === 'libre' ? { viaje: '', recordViaje: Math.max(antes, v.pts) } : { cargaFin: true, cargas: datos.cargas + 1, recordCarga: Math.max(antes, v.pts), carga: JSON.stringify(v) }), filas: datos.filas + v.filas });
-    sonar('fin'); terminada('parrilla'); setModo(null); setFin({ modo: m, v, antes });
+    const antes = m === 'dia' ? datos.recordCarga : datos.recordViaje, { marca, ...semana } = marcaCarga(v.pts, datos.recordCarga, datos, semanaDe(hoy));
+    cambiar({ ...(m === 'libre' ? { viaje: '', recordViaje: Math.max(antes, v.pts) } : { cargaFin: true, cargas: datos.cargas + 1, recordCarga: Math.max(antes, v.pts), carga: JSON.stringify(v), ...semana }), filas: datos.filas + v.filas });
+    sonar('fin'); terminada('parrilla'); setModo(null); setFin({ modo: m, v, antes, semana: m === 'dia' && marca === 'semana' });
   };
 
   const v = modo === 'dia' ? carga : modo === 'libre' ? pendiente : null;
@@ -78,7 +78,7 @@ export function Parrilla({ datos, cambiar, salir, terminada, festejar, ir, modoI
 
 /** Lo que grita Chepe al vaciar: entre más larga la cadena, más se emociona. Son palabras de aquí y no se traducen. */
 const GRITOS = ['', '¡Chilero! ', '¡Nítido! ', '¡Qué chispudo! ', '¡A todo mecate! '];
-const grito = (filas: number, combo: number) => (filas > 1 ? '¡Púchica! ' : GRITOS[Math.min(combo, GRITOS.length) - 1] ?? '');
+const grito = (filas: number, combo: number, limpia: boolean) => (limpia ? '¡Quedó limpia! ' : filas > 1 ? '¡Púchica! ' : GRITOS[Math.min(combo, GRITOS.length) - 1] ?? '');
 /** El letrero del premio, que aparece con un saltito. */
 function Salta({ children }: { children: React.ReactNode }) {
   const [x] = useState(() => new Animated.Value(1));
@@ -121,7 +121,7 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
     if (!r.filas && !acabado(r.v)) return;
     // Un respiro para ver lo que se vació, o que ya no cabe nada.
     ocupado.current = true;
-    if (r.filas) setBrillo({ g: r.lleno, van: new Set(r.van), gana: r.gana, grito: grito(r.filas, r.v.combo) });
+    if (r.filas) setBrillo({ g: r.lleno, van: new Set(r.van), gana: r.gana, grito: grito(r.filas, r.v.combo, !r.v.g.some(Boolean)) });
     setTimeout(seguir, r.filas ? (acabado(r.v) ? 900 : 380) : 700);
   };
   /** El lugar libre más cercano, a menos de cuadro y medio. */
@@ -161,6 +161,8 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
 
   const g = brillo ? brillo.g : v.g, activo = lleva ?? elegido, forma = activo !== null && v.mano[activo] >= 0 ? v.mano[activo] : null;
   const bajo = new Set(sombra && forma !== null ? BULTOS[forma].c.map(([x, y]) => (sombra.y + y) * LADO + sombra.x + x) : []);
+  // Lo que se va a vaciar si se suelta aquí ya se ve amarillo: soltar es solo confirmar.
+  const iba = useMemo(() => new Set(sombra && forma !== null ? acomodar(v.g, forma, sombra.x, sombra.y).van : []), [v.g, forma, sombra]);
   const tocar = (lx: number, ly: number) => {
     if (elegido === null) return;
     const q = v.mano[elegido], w = medida(q), s = cerca(q, lx / lado - w.w / 2, ly / lado - w.h / 2, 1.8);
@@ -179,8 +181,8 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
         <View ref={tablero} testID="tablero" accessible accessibilityLabel={tr('Parrilla de la camioneta')} onStartShouldSetResponder={() => elegido !== null} onResponderRelease={(x) => tocar(x.nativeEvent.pageX - origen.current.x, x.nativeEvent.pageY - origen.current.y)}
           onLayout={() => tablero.current?.measureInWindow((x, y) => { origen.current = { x, y }; })}
           style={{ width: lado * LADO, height: lado * LADO, flexDirection: 'row', flexWrap: 'wrap', backgroundColor: C.crema, borderRadius: 8, outlineWidth: 4, outlineColor: elegido !== null ? C.sol : C.hondo, outlineStyle: 'solid', marginVertical: 6 }}>
-          {g.map((c, i) => <View key={i} testID={c ? 'lleno' : undefined} style={{ width: lado, height: lado, borderWidth: 0.5, borderColor: '#D8C394', backgroundColor: brillo?.van.has(i) ? C.sol : (Math.floor(i / LADO / 2) + Math.floor((i % LADO) / 2)) % 2 ? '#F7E9C6' : C.crema }}>
-            {c && !brillo?.van.has(i) ? <Cuadro color={c} lado={lado - 1} /> : bajo.has(i) && forma !== null ? <Cuadro color={BULTOS[forma].color} lado={lado - 1} claro /> : null}
+          {g.map((c, i) => <View key={i} testID={iba.has(i) ? 'por-vaciar' : c ? 'lleno' : undefined} style={{ width: lado, height: lado, borderWidth: 0.5, borderColor: '#D8C394', backgroundColor: brillo?.van.has(i) || iba.has(i) ? C.sol : (Math.floor(i / LADO / 2) + Math.floor((i % LADO) / 2)) % 2 ? '#F7E9C6' : C.crema }}>
+            {c && !brillo?.van.has(i) ? <Cuadro color={c} lado={lado - 1} claro={iba.has(i)} /> : bajo.has(i) && forma !== null ? <Cuadro color={BULTOS[forma].color} lado={lado - 1} claro /> : null}
           </View>)}
           {brillo ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
             <Salta><T testID="gana" style={{ fontFamily: F.grande, fontSize: 28, lineHeight: 38, color: C.sol }}>{`${brillo.grito}+${brillo.gana}`}</T></Salta>
@@ -209,7 +211,7 @@ function Tablero({ v, modo, record, repartir, guardar, terminar, salir, premio, 
 }
 const dato = { fontSize: 17, lineHeight: 23, color: C.blanco } as const;
 
-function Llegada({ modo, v, antes, hoy, datos, otra, salir, aReto }: { aReto?: () => void; modo: Modo; v: Viaje; antes: number; hoy: number; datos: Datos; otra: () => void; salir: () => void }) {
+function Llegada({ modo, v, antes, semana, hoy, datos, otra, salir, aReto }: { aReto?: () => void; modo: Modo; v: Viaje; antes: number; semana?: boolean; hoy: number; datos: Datos; otra: () => void; salir: () => void }) {
   const [aviso, setAviso] = useState(''), p = parada(v.pts), sig = PARADAS[p + 1], est = estrellasCarga(v.pts), nuevo = antes > 0 && v.pts > antes;
   const compartir = async () => {
     const texto = `${modo === 'dia' ? tr('¡Púchica! Carga {n}: {p} puntos', { n: hoy, p: v.pts }) : tr('¡Púchica! Llegué hasta {t} con {p} puntos', { t: PARADAS[p].t, p: v.pts })}\n${modo === 'dia' ? `${'★'.repeat(est)}${'☆'.repeat(3 - est)}\n` : ''}${tr('¿Y vos hasta dónde llegás?')}\n${TIENDA}`;
@@ -224,7 +226,7 @@ function Llegada({ modo, v, antes, hoy, datos, otra, salir, aReto }: { aReto?: (
     <View style={{ alignItems: 'center' }}>
       <View style={{ marginBottom: 18 }}><Camioneta color={RUTAS.parrilla.color} ancho={210} /></View>
       {modo === 'dia' ? <Estrellas n={est} lado={48} /> : null}
-      {nuevo ? <T testID="record" style={{ fontFamily: F.fuerte, fontSize: 24, lineHeight: 32, color: C.sol }}>{modo === 'dia' ? tr('¡Tu mejor carga!') : tr('¡Récord nuevo!')}</T> : null}
+      {nuevo || semana ? <T testID="record" style={{ fontFamily: F.fuerte, fontSize: 24, lineHeight: 32, color: C.sol }}>{modo === 'dia' ? nuevo ? tr('¡Tu mejor carga!') : tr('Tu mejor carga de la semana') : tr('¡Récord nuevo!')}</T> : null}
       <T testID="total" style={{ fontFamily: F.grande, fontSize: 56, lineHeight: 76, color: C.sol }}>{v.pts}</T>
       {modo === 'libre' ? <T style={{ fontFamily: F.fuerte, fontSize: 24, lineHeight: 34, color: C.blanco, textAlign: 'center' }}>{tr('Llegaste a {t}', { t: PARADAS[p].t })}</T> : null}
       {falta ? <T testID="falta-poco" style={{ fontSize: 20, lineHeight: 28, color: C.blanco, textAlign: 'center', marginTop: 6 }}>{falta}</T> : null}

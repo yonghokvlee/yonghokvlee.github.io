@@ -39,7 +39,7 @@ export function Trivia({ datos, cambiar, salir, terminada, festejar }: { datos: 
   }} />;
 }
 
-export function Pregunta({ t, n, total = TOTAL, sinReloj, titulo, parte, seguidas = 0, dice, seguir, salir }: { t: Turno; n: number; total?: number; sinReloj?: boolean; titulo?: string; parte?: number; seguidas?: number; dice?: string; seguir: (ok: boolean) => void; salir: () => void }) {
+export function Pregunta({ t, n, total = TOTAL, sinReloj, titulo, parte, seguidas = 0, dice, pie, seguir, salir }: { t: Turno; n: number; total?: number; sinReloj?: boolean; titulo?: string; parte?: number; seguidas?: number; dice?: string; pie?: React.ReactNode; seguir: (ok: boolean) => void; salir: () => void }) {
   const [elegida, setElegida] = useState<number | null>(null); // -1: se acabó el tiempo
   const [s, setS] = useState(SEG);
   const hasta = useMemo(() => Date.now() + SEG * 1000, []);
@@ -52,7 +52,7 @@ export function Pregunta({ t, n, total = TOTAL, sinReloj, titulo, parte, seguida
   }, [elegida, hasta]);
   const ok = elegida === t.correcta;
   return <Pantalla color={COLOR} titulo={titulo ?? tr('{a} de {b}', { a: n + 1, b: total })} parte={parte} salir={salir}
-    pie={elegida === null ? dice ? <Boton tono="borde" texto={tr('Saltar')} testID="saltar" onPress={salir} /> : sinReloj ? <View style={{ minHeight: 58 }} /> : <View style={{ minHeight: 58, justifyContent: 'center' }}>
+    pie={elegida === null ? dice ? pie : sinReloj ? <View style={{ minHeight: 58 }} /> : <View style={{ minHeight: 58, justifyContent: 'center' }}>
       <View style={{ height: 4, borderRadius: 2, backgroundColor: C.hondo }}><View style={{ height: 4, borderRadius: 2, backgroundColor: C.sol, width: `${(s / SEG) * 100}%` }} /></View>
       <T style={{ color: C.blanco, textAlign: 'center', marginTop: 6 }}>{tr('{n} segundos', { n: s })}</T>
     </View> : <Boton texto={!sinReloj && n + 1 === total ? tr('Ver resultado') : tr('Siguiente')} testID="siguiente" onPress={() => seguir(ok)} />}>

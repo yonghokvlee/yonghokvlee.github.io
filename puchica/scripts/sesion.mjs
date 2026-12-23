@@ -1,6 +1,6 @@
 // Una persona virtual usando la app: qué pasa y en qué segundo. Lo usan momentos.mjs y score.mjs.
 import { CALCOMANIAS } from '../src/logic/calcomanias.ts';
-import { acabado, acomodar, cabe, cambiar, estrellasCarga, jugar, LADO, nuevoViaje, parada, primerViaje, tanda, cargaDelDia } from '../src/logic/parrilla.ts';
+import { acabado, acomodar, cabe, cambiar, estrellasCarga, jugar, LADO, marcaCarga, nuevoViaje, parada, primerViaje, tanda, cargaDelDia } from '../src/logic/parrilla.ts';
 import { conSemilla, POR_DIA } from '../src/logic/reto.ts';
 import { med } from './vida.mjs';
 
@@ -26,7 +26,7 @@ export function simular(p, vidas, semilla) {
   const acierta = Math.min(0.92, 0.42 + 0.28 * p.sabe), lee = 3 + p.seg * 1.6; // SUPUESTO: segundos por pregunta según qué tan ligero es
   const filas = [], primeras = [], dias = [], huecos = []; let nuevos = 0, total = 0;
   for (let u = 0; u < vidas; u++) {
-    const d = { partidas: 0, escapes: 0, atrapados: 0, viajes: 0, puntos: [0], locas: 0, mejorFrente: 0, cabales: 0, mejor: 0, retos: 0, rachaMax: 0, filas: 0, recordViaje: 0, cargas: 0, redondos: 0, vuelta: 0, mejorCarga: 0 }; let tiene = new Set(), vuelta = 0, primera = null;
+    const d = { partidas: 0, escapes: 0, atrapados: 0, viajes: 0, puntos: [0], locas: 0, mejorFrente: 0, cabales: 0, mejor: 0, retos: 0, rachaMax: 0, filas: 0, recordViaje: 0, cargas: 0, redondos: 0, vuelta: 0, mejorCarga: 0, semana: -1, mejorSemana: 0 }; let tiene = new Set(), vuelta = 0, primera = null;
     for (let dia = 0; dia < DIAS; dia++) {
       let s = 0, ultimo = 0, algo = false; const tope = p.libre * 60 * (0.7 + 0.6 * r());
       const premio = (t, nuevo) => { huecos.push(t - ultimo); ultimo = t; if (nuevo) algo = true; };
@@ -36,7 +36,7 @@ export function simular(p, vidas, semilla) {
       const libre = (x = una(libres)) => { const rec = x.pts > d.recordViaje && d.recordViaje > 0; jugada(x); d.recordViaje = Math.max(d.recordViaje, x.pts); if (rec) premio(s, true); fin(); };
       const aventura = () => { preguntas(8); vuelta++; d.vuelta = vuelta; premio(s, vuelta % 3 === 0 && vuelta <= 66); fin(); };
       const reto = () => { preguntas(POR_DIA); d.retos++; premio(s); fin(); };
-      const carga = () => { const x = diarias[dia]; jugada(x); const mejor = d.cargas > 0 && x.pts > d.mejorCarga; d.mejorCarga = Math.max(d.mejorCarga, x.pts); d.cargas++; d.redondos++; premio(s, mejor || estrellasCarga(x.pts) === 3); fin(); };
+      const carga = () => { const x = diarias[dia]; jugada(x); const { marca, ...sem } = marcaCarga(x.pts, d.mejorCarga, d, Math.floor(dia / 7)), mejor = !!marca; Object.assign(d, sem); d.mejorCarga = Math.max(d.mejorCarga, x.pts); d.cargas++; d.redondos++; premio(s, mejor || estrellasCarga(x.pts) === 3); fin(); };
       d.rachaMax = dia + 1;
       // El camino que la app propone: primero la prueba y “estoy solo”; después, lo de hoy, y luego lo que más le guste.
       const cola = dia === 0 ? [() => { preguntas(PRUEBA); fin(); s += 4; }, () => libre(una(estrenos)), reto, carga] : [reto, carga];

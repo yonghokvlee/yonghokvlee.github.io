@@ -31,7 +31,7 @@ const cap = await correr('node', ['scripts/capturas.mjs']);
 // A
 const pal = CATEGORIAS.flatMap((c) => c.palabras), norm = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const cuenta = Object.fromEntries(CATEGORIAS.map((c) => [c.nombre, c.palabras.length]));
-nota('A1', 2, pal.length >= 450 && CATEGORIAS.length >= 10 && Object.values(cuenta).every((n) => n >= 40), `${pal.length} palabras, ${CATEGORIAS.length} categorías`);
+nota('A1', 1, pal.length >= 450 && CATEGORIAS.length >= 10 && Object.values(cuenta).every((n) => n >= 40), `${pal.length} palabras, ${CATEGORIAS.length} categorías`);
 nota('A2', 2, new Set(pal.map((p) => norm(p.t))).size === pal.length && pal.every((p) => p.t.length <= 30) && CATEGORIAS.find((c) => c.id === 'chapinismos').palabras.every((p) => p.g));
 nota('A3', 2, PREGUNTAS.length >= 60 && new Set(PREGUNTAS.map((p) => p.q)).size === PREGUNTAS.length && PREGUNTAS.every((p) => new Set([p.ok, ...p.no].map(norm)).size === 4 && p.x.length >= 20), `${PREGUNTAS.length} preguntas`);
 const largas = PREGUNTAS.filter((p) => p.no.every((n) => n.length < p.ok.length)).length / PREGUNTAS.length;
@@ -43,13 +43,17 @@ const prohibidas = /\b(gallo beer|cerveza|cusha|aguardiente|ron|tequila|bolo|gom
 const malas = [...pal.map((p) => `${p.t} ${p.g ?? ''}`), ...PREGUNTAS.flatMap((p) => [p.q, p.ok, ...p.no, p.x])].filter((x) => prohibidas.test(norm(x)));
 nota('A6', 2, malas.length === 0, malas);
 // B
-for (const [id, pts] of [['B1', 2], ['B2', 2], ['B3', 3], ['B4', 2], ['B5', 3], ['F2', 2], ['G1', 2], ['G2', 2], ['H3', 2]]) nota(id, pts, new RegExp(`^ok \\d+ - ${id} `, 'm').test(logica.s) && !new RegExp(`^not ok \\d+ - ${id} `, 'm').test(logica.s));
+for (const [id, pts] of [['B1', 2], ['B2', 2], ['B3', 2], ['B4', 2], ['B5', 2], ['F2', 2], ['G1', 2], ['G2', 2], ['H3', 2], ['J3', 2]]) nota(id, pts, new RegExp(`^ok \\d+ - ${id} `, 'm').test(logica.s) && !new RegExp(`^not ok \\d+ - ${id} `, 'm').test(logica.s));
 // C y D
-for (const [id, pts] of [['C1', 4], ['C2', 4], ['C3', 4], ['C4', 2], ['C5', 2], ['D1', 2], ['D2', 2], ['D3', 2], ['D4', 2], ['D5', 2], ['F1', 2], ['F3', 2], ['F4', 2], ['F5', 1], ['G3', 2], ['G4', 2], ['H1', 3], ['H2', 2]]) {
+for (const [id, pts] of [['C1', 3], ['C2', 3], ['C3', 3], ['C4', 2], ['C5', 2], ['D1', 2], ['D2', 2], ['D3', 2], ['D4', 2], ['D5', 2], ['F1', 2], ['F3', 2], ['F4', 2], ['F5', 1], ['G3', 2], ['G4', 2], ['H1', 2], ['H2', 2], ['J2', 2], ['J4', 1]]) {
   const f = e2e.flatMap((r, i) => (r.roto ? [`${TAM[i]}: ${r.roto}`] : r[id].map((x) => `${TAM[i]}: ${x}`)));
   nota(id, pts, f.length === 0, [...new Set(f)].join(' | '));
 }
 const pasa = g5.s.match(/D7 sobre la mediana: (\d+) de (\d+)/); nota('G5', 2, pasa && pasa[1] / pasa[2] >= 0.9, pasa?.[0] ?? g5.s.slice(-200));
+// J: contra otras apps. La tabla se escribe a mano; aquí se revisa que ninguna falta quede sin causa ni respuesta.
+const rivales = readFileSync('docs/경쟁비교.md', 'utf8').split('\n').filter((l) => /^\| /.test(l)).slice(2).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+const cojas = rivales.filter((r) => r.length !== 6 || r.some((c) => !c) || !/https:\/\//.test(r[1]) || !/^(고침|안 함|보류|유지): /.test(r[5]));
+nota('J1', 2, rivales.length >= 5 && !cojas.length, cojas.map((r) => r[0]).join(', ') || `${rivales.length} apps`);
 // I: encanto, tiempo y momento "¡ajá!", con 36 personas inventadas
 let m = null; try { m = JSON.parse(mom.s.match(/^\{.*\}$/m)[0]); } catch { /* no corrió */ }
 const aja = e2e.every((r) => !r.roto && !r.I1.length) && /^ok \d+ - I1 /m.test(logica.s), n1 = (x) => x.toFixed(1);

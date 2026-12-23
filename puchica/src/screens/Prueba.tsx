@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import { View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
 import { Calco } from '../Calco';
 import { FACILES } from '../data/faciles';
 import type { Cambiar, Datos } from '../guardado';
-import { pregunta, tr } from '../idioma';
+import { IDIOMAS, pregunta, tr, type Idioma } from '../idioma';
 import { marcar } from '../logic/mazo';
 import { numeroDe, seguirRacha } from '../logic/reto';
 import { armar } from '../logic/trivia';
@@ -15,7 +15,7 @@ import { Pregunta } from './Trivia';
 
 /** Primera vez que se abre la app: una pregunta fácil sin reloj, una calcomanía, y a jugar. Nada que leer antes. */
 export function Prueba({ datos, cambiar, ir }: { datos: Datos; cambiar: Cambiar; ir: (d: Destino | 'inicio') => void }) {
-  const [turnos] = useState(() => FACILES.map((q) => armar(pregunta(q))));
+  const turnos = useMemo(() => FACILES.map((q) => armar(pregunta(q))), [datos.idioma]);
   const [i, setI] = useState(0);
   const seguir = () => {
     const hoy = numeroDe(new Date());
@@ -25,7 +25,10 @@ export function Prueba({ datos, cambiar, ir }: { datos: Datos; cambiar: Cambiar;
     cambiar({ partidas: datos.partidas + 1, calcomanias: [...datos.calcomanias, 'llanta'], vistasTrivia: marcar(datos.vistasTrivia, FACILES), racha: seguirRacha(datos.racha, datos.rachaUltimo, hoy), rachaUltimo: hoy, rachaMax: Math.max(1, datos.rachaMax) });
   };
   const a = (d: Destino | 'inicio') => { cambiar({ probado: true }); ir(d); };
-  if (i < FACILES.length) return <Pregunta key={i} n={i} total={FACILES.length} t={turnos[i]} sinReloj titulo="¡Púchica!" parte={i / FACILES.length} dice={tr('Soy Chepe, el brocha de esta camioneta. Va una fácil: me estás viendo.')} salir={() => a('inicio')} seguir={seguir} />;
+  // El idioma del teléfono ya viene puesto; quien quiera otro lo cambia aquí mismo.
+  const idiomas = <View style={{ flexDirection: 'row', justifyContent: 'center' }}>{(Object.keys(IDIOMAS) as Idioma[]).map((k) => <Pressable key={k} testID={`idioma-${k}`} accessibilityRole="button" accessibilityLabel={IDIOMAS[k]} accessibilityState={{ selected: k === datos.idioma }} onPress={() => cambiar({ idioma: k })}
+    style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 14 }}><T style={{ fontFamily: F.medio, color: k === datos.idioma ? C.sol : C.crema }}>{IDIOMAS[k]}</T></Pressable>)}</View>;
+  if (i < FACILES.length) return <Pregunta key={`${i}${datos.idioma}`} pie={idiomas} n={i} total={FACILES.length} t={turnos[i]} sinReloj titulo="¡Púchica!" parte={i / FACILES.length} dice={tr('Soy Chepe, el brocha de esta camioneta. Va una fácil: me estás viendo.')} salir={() => a('inicio')} seguir={seguir} />;
   return <Pantalla color={C.vino} salir={() => a('inicio')} centrado
     pie={<><Boton texto={tr('Estoy solo')} testID="a-solas" onPress={() => a('parrilla')} /><Boton tono="borde" texto={tr('Estoy con gente')} testID="con-gente" onPress={() => a('impostor')} /></>}>
     <View testID="bienvenida" style={{ alignItems: 'center' }}>
