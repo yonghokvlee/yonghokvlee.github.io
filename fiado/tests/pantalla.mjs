@@ -9,7 +9,7 @@ async function sesion(o = {}) {
   p.on('pageerror', e => fallas.push('error: ' + e.message)); p.on('console', m => m.type() === 'error' && fallas.push('consola: ' + m.text()));
   await p.clock.install({ time: new Date(o.t || '2026-12-15T10:00:00-06:00') });
   if (o.nativo) { await p.addInitScript(o.nativo); await p.route('**/capacitor.js', r => r.fulfill({ contentType: 'text/javascript', body: '' })); }
-  await p.goto(U); await p.waitForSelector('#q'); if (!o.nuevo) { await p.click('[data-a=ajustes]'); if (o.i) await p.click(`[data-i=${o.i}]`); await p.fill('#at', 'Tienda Rosita'); await p.click('[data-a=cerrar]'); await p.waitForTimeout(60); } return p;
+  await p.goto(U); await p.waitForSelector('#q'); if (!o.nuevo) { await p.click('[data-a=ajustes]'); if (o.i) await p.click(`.pliego [data-i=${o.i}]`); await p.fill('#at', 'Tienda Rosita'); await p.click('[data-a=cerrar]'); await p.waitForTimeout(60); } return p;
 }
 const di = async (p, x) => { await p.fill('#q', x); await p.press('#q', 'Enter'); };
 const pausa = p => p.waitForTimeout(60);
@@ -65,4 +65,12 @@ await p.click('[data-a=cierre]'); await p.click('[data-a=cierreSi]'); await paus
 await p.clock.setFixedTime(new Date('2026-12-19T18:30:00-06:00')); await di(p, 'Don Chepe pan 5'); await p.click('[data-a=apuntar]'); await pausa(p); assert.ok(!(await p.evaluate(() => log)).includes('pausa')); await p.click('[data-a=cierre]'); await pausa(p); await p.click('[data-a=cierreSi]'); await pausa(p); assert.equal((await p.evaluate(() => log)).filter(x => x === 'pausa').length, 1);
 // avisos sin nombres ni cantidades, y racha al cerrar otro día
 await p.clock.setFixedTime(new Date('2026-12-20T18:30:00-06:00')); await di(p, 'Don Chepe pan 5'); await p.click('[data-a=apuntar]'); await pausa(p); await p.click('[data-a=cierre]'); await revisar(p, '22-racha'); assert.match(await p.textContent('.racha'), /^2/); await p.click('[data-a=cierreSi]'); await p.clock.runFor(2000); await pausa(p); const av = await p.evaluate(() => window.avisos); assert.ok(av.length > 2); for (const a of av) assert.doesNotMatch(a.title + a.body, /Chepe|Marta|Q\d/); await revisar(p, '23-racha-inicio'); await p.click('[data-a=ajustes]'); await revisar(p, '24-ajustes');
+// 6. Copia automática: se enciende, y en un teléfono nuevo el cuaderno vuelve solo
+{ const disco = `${nativo}`.replace(/^\(\) => \{/, '').replace(/\}$/, '') + `; Capacitor.Plugins.Filesystem = { writeFile: async x => { sessionStorage.copia = x.data; return { uri: 'x' }; }, readFile: async () => { if (!sessionStorage.copia) throw 0; return { data: sessionStorage.copia }; } };`;
+  const p = await sesion({ nativo: disco }); await di(p, 'Doña Marta pan 45'); await p.click('[data-a=apuntar]'); await pausa(p);
+  await p.click('[data-a=ajustes]'); await revisar(p, '27-copia'); await p.click('#nu'); await pausa(p); assert.match(await p.evaluate(() => sessionStorage.copia), /Doña Marta/);
+  await p.click('[data-a=licencias]'); await p.waitForSelector('.lic:has-text("rough-notation")'); await revisar(p, '28-licencias');
+  await p.evaluate(() => { sessionStorage.mem = '{}'; }); await p.reload(); await p.waitForSelector('[data-t=total]'); assert.equal(await saldo(p), 'Q45');
+  await p.click('[data-a=ajustes]'); assert.ok(await p.isChecked('#nu')); await p.click('#nu'); await pausa(p); assert.equal(await p.evaluate(() => sessionStorage.copia), '{}');
+  await p.click('.ph [data-a=cerrar]'); await pausa(p); await di(p, 'Doña Marta pagó 45'); await p.click('[data-a=apuntar]'); await pausa(p); await revisar(p, '29-tachado'); assert.equal(await p.locator('svg.rough-annotation').count(), 1); }
 await b.close(); srv.close(); console.log(fallas.length ? 'FALLAS\n' + [...new Set(fallas)].join('\n') : 'todo bien'); process.exit(fallas.length ? 1 : 0);

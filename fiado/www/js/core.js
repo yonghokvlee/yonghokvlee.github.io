@@ -104,3 +104,15 @@ export function leerRespaldo(txt) {
   if (d.movs.some(m => !ids.has(m.cid) || !Number.isInteger(m.c) || m.c <= 0 || !['fio', 'pago'].includes(m.tipo) || !Number.isFinite(m.t))) throw new Error('formato');
   return { ...nuevo(), ...d };
 }
+
+// Lo más bonito que pasó hoy, siempre cierto: quién quedó en cero, si entró más de lo que se fió, o que nada quedó sin apuntar.
+export function frase(db, ahora = Date.now()) {
+  const h = hoy0(new Date(ahora)), S = saldos(db), r = resumen(db, ahora), hoy = db.movs.filter(m => !m.anulado && m.t >= h);
+  const cero = [...new Set(hoy.filter(m => m.tipo === 'pago').map(m => m.cid))].filter(i => !S[i]).map(i => db.clientes.find(c => c.id === i)?.nombre).filter(Boolean);
+  if (cero.length === 1) return ['frCero', { n: cero[0] }];
+  if (cero.length) return ['frCeros', { n: cero.length }];
+  if (r.cobro > r.fio) return ['frMas', {}];
+  const antes = db.movs.reduce((n, m) => m.anulado || m.t >= h - 6 * DIA ? n : n + (m.tipo === 'fio' ? m.c : -m.c), 0);
+  if (antes > 0 && r.total < antes) return ['frBaja', { q: dinero(antes - r.total) }];
+  return ['frTodo', {}];
+}

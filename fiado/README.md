@@ -8,3 +8,9 @@
 - 기록: `docs/bitacora.md`.
 
 손님 정보는 폰 안에만 저장한다. 말로 적을 때는 Google 음성 인식이 인터넷을 쓸 수 있고. 첫 출시에는 광고가 없다.
+
+## Copia automática
+Apagada hasta que la persona la enciende. Entonces la app escribe `respaldo/cuaderno.json` y Android sube solo esa carpeta a la cuenta de Google de la persona. Al apagarla se reemplaza por un archivo vacío. Antes de publicar en Play hay que revisar con esto la política de privacidad y la sección de seguridad de los datos.
+
+## Material de otros
+Archivo (OFL 1.1), rough-notation (MIT), Iconoir (MIT) y Capacitor (MIT). Textos completos en `www/licencias.txt`, que también se ve en Ajustes.

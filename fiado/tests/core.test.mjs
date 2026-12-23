@@ -52,3 +52,11 @@ test('los tres idiomas tienen las mismas frases', () => { const c = claves(); fo
 test('el apodo no sale en el mensaje', () => { assert.equal(K.trato('Juan el del taller'), 'Juan'); assert.equal(K.trato('La de la esquina'), ''); assert.equal(K.trato('Doña Marta'), 'Doña Marta'); });
 test('racha: perdona un día, no dos', () => { const d = db(); assert.equal(K.cerrar(d, t(2026, 11, 1, 18)), 1); assert.equal(K.cerrar(d, t(2026, 11, 1, 19)), 1); assert.equal(K.cerrar(d, t(2026, 11, 2, 18)), 2); assert.equal(K.cerrar(d, t(2026, 11, 4, 18)), 3); assert.equal(K.cerrar(d, t(2026, 11, 7, 18)), 1); assert.equal(K.racha(d, t(2026, 11, 10)), 0); });
 test('avisos: día de pago en la mañana y cierre en la tarde', () => { const A = K.avisos(db(), t(2026, 11, 13, 9)); assert.deepEqual(A.filter(a => a.que === 'cobro').map(a => new Date(a.t).getDate()), [15]); assert.equal(A.filter(a => a.que === 'cierre').length, 4); });
+
+test('frase del cierre: siempre un hecho cierto', () => {
+  const t = new Date(2026, 11, 15, 18).getTime(), db = { ...K.nuevo(), clientes: [{ id: 'a', nombre: 'Marta' }, { id: 'b', nombre: 'Beto' }], movs: [] }, m = (cid, tipo, c, d) => db.movs.push({ id: 'm' + db.movs.length, cid, tipo, c, t: t - d * K.DIA });
+  m('a', 'fio', 1000, 0); assert.equal(K.frase(db, t)[0], 'frTodo');
+  m('b', 'fio', 9000, 10); m('b', 'pago', 5000, 3); assert.deepEqual(K.frase(db, t), ['frBaja', { q: 'Q40' }]);
+  m('b', 'pago', 2000, 0); assert.equal(K.frase(db, t)[0], 'frMas');
+  m('a', 'pago', 1000, 0); assert.deepEqual(K.frase(db, t), ['frCero', { n: 'Marta' }]);
+});

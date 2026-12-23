@@ -1,0 +1,10 @@
+appId: com.yonghokvlee.apuntemelo
+---
+# Enciende la copia automática; emulador.sh la sube, borra la app y la instala otra vez.
+- launchApp
+- extendedWaitUntil: {visible: ".*Beto.*", timeout: 60000}
+- tapOn: "Ajustes"
+- tapOn: {id: "nu"}
+- takeScreenshot: 7-copia
+- tapOn: "Cerrar"
+- waitForAnimationToEnd: {timeout: 4000}

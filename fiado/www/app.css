@@ -74,6 +74,11 @@ input::placeholder{color:#5F6A64;opacity:1}
 .lin{display:grid;grid-template-columns:1fr 104px 48px;gap:6px;margin-top:8px}.lin input{min-width:0;margin:0}.lin input.mal{border:2px solid var(--rojo)}.lin small{grid-column:1/-1;color:var(--gris);margin-top:-4px}
 .libro{position:relative;margin:0 -20px;border-top:1px solid var(--raya)}.titulo{margin:24px 0 10px}
 .cuenta{margin-bottom:12px}.cuenta li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;border-bottom:1px solid var(--raya)}
+.frase{font-size:25px;font-weight:500;line-height:1.2;letter-spacing:-.01em;margin:2px 0 6px}
+.tach{color:var(--gris)}
+.leng{display:flex;gap:4px;margin:16px 0 0 -10px}.leng button{min-height:48px;padding:0 10px;color:var(--gris)}.leng .si{color:var(--verde2);font-weight:600}
+.liga{min-height:48px;padding:0 4px;color:var(--verde2);font-weight:600}
+.lic{white-space:pre-wrap;font:13px/1.45 Archivo,sans-serif;color:var(--gris);overflow-wrap:anywhere}
 .racha{color:var(--gris);margin:-2px 0 10px}
 .inter{display:flex;align-items:center;gap:12px;margin-top:14px;font-weight:500}.inter span{flex:1}
 .inter input{appearance:none;width:52px;height:48px;margin:0;flex:none;background:radial-gradient(circle,#fff 10px,transparent 10.500px) -12px 0/52px 48px no-repeat,linear-gradient(#8C9891,#8C9891) 0 50%/100% 28px no-repeat;border-radius:8px;clip-path:inset(10px 0 round 14px)}

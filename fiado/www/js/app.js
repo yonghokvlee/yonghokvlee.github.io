@@ -1,3 +1,4 @@
+import { annotate } from './trazo.js';
 import { entender, mejor, norm, filas, renglon } from './parse.js';
 import * as K from './core.js';
 import * as AD from './anuncios.js';
@@ -8,6 +9,7 @@ if (window.Capacitor?.isNativePlatform?.() && window.capacitorExports) for (cons
 const N = () => window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins : null;
 const VOZ = { es: 'es-GT', en: 'en-US', ko: 'ko-KR' };
 const CLAVE = 'apuntemelo';
+let volvio = false, saldado = null;
 let db, filtro = '', P = null, oyendo = false, topeLista = 60;
 const $ = s => document.querySelector(s);
 const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -22,7 +24,14 @@ function guardar() {
   const s = JSON.stringify(db), n = N();
   if (n?.Preferences) cola = cola.then(() => n.Preferences.set({ key: CLAVE, value: s })).catch(() => {});
   else try { localStorage.setItem(CLAVE, s); } catch { }
+  if (db.nube) copiar();
 }
+// Copia automática: Android sube solo la carpeta respaldo/ a la cuenta de Google de la persona, y solo si ella la enciende.
+const COPIA = { path: 'respaldo/cuaderno.json', directory: 'DATA', encoding: 'utf8' };
+let relojCopia;
+function copiar(ya) { clearTimeout(relojCopia); const f = () => N()?.Filesystem?.writeFile({ ...COPIA, data: db.nube ? JSON.stringify(db) : '{}', recursive: true }).catch(() => { }); return ya ? f() : void (relojCopia = setTimeout(f, 1500)); }
+// Al apagarla se escribe un archivo vacío, para que la siguiente copia reemplace a la anterior.
+async function nube(si) { db.nube = si; guardar(); await copiar(true); }
 // Reprograma los avisos: se borran los viejos y se ponen los de los próximos días.
 let relojAv;
 function programar() { clearTimeout(relojAv); relojAv = setTimeout(async () => {
@@ -30,7 +39,7 @@ function programar() { clearTimeout(relojAv); relojAv = setTimeout(async () => {
   try {
     await L.cancel({ notifications: [...Array(10).keys()].flatMap(d => [{ id: 100 + d }, { id: 200 + d }]) });
     if (!db.avisos || (await L.checkPermissions()).display !== 'granted') return;
-    await L.schedule({ notifications: K.avisos(db).map(a => ({ id: a.id, title: t(a.que === 'cobro' ? 'avCobro' : 'avCierre'), body: t(a.que === 'cobro' ? 'avCobroS' : 'avCierreS', { n: a.n }), schedule: { at: new Date(a.t), allowWhileIdle: true }, isExactNotification: false, smallIcon: 'ic_aviso', iconColor: '#0B5D3B' })) });
+    await L.schedule({ notifications: K.avisos(db).map(a => ({ id: a.id, title: t(a.que === 'cobro' ? 'avCobro' : 'avCierre'), body: t(a.que === 'cobro' ? 'avCobroS' : 'avCierreS', { n: a.n }), schedule: { at: new Date(a.t), allowWhileIdle: true }, isExactNotification: false, smallIcon: 'ic_aviso', iconColor: '#173F30' })) });
   } catch { }
 }, 1500); }
 async function pedirAvisos(si) { const L = N()?.LocalNotifications; db.avisos = si; if (si && L) try { db.avisos = (await L.requestPermissions()).display === 'granted'; } catch { db.avisos = false; } guardar(); }
@@ -38,14 +47,26 @@ async function cargar() {
   let s = null; const n = N();
   try { s = n?.Preferences ? (await n.Preferences.get({ key: CLAVE })).value : localStorage.getItem(CLAVE); } catch { }
   db = s ? { ...K.nuevo(), ...JSON.parse(s) } : K.nuevo();
+  // Teléfono nuevo: Android ya trajo la copia al instalar
+  if (!s && n?.Filesystem) try { db = K.leerRespaldo((await n.Filesystem.readFile(COPIA)).data); s = 'copia'; volvio = true; guardar(); } catch { }
   if (!s) { const l = (navigator.language || 'es').slice(0, 2); if (IDIOMAS[l]) db.idioma = l; }
 }
 
 // ---------- iconos ----------
-const I = (d, x = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${x}>${d}</svg>`;
+const I = (d, x = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${x}>${d}</svg>`;
+// Iconoir (MIT), ver licencias.txt
 const IC = {
-  mic: I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'), ojo: I('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'), ojoN: I('<path d="M4 4l16 16M9.500 5.300A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.700M6 7.500A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 4-.8"/>'),
-  aj: I('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'), x: I('<path d="M6 6l12 12M18 6L6 18"/>'), wa: I('<path d="M4 20l1.300-4A8 8 0 1 1 8.500 19z"/><path d="M9 10h6M9 13h4"/>'), ok: I('<path d="M5 12l5 5 9-10"/>'), foto: I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>'), lib: I('<path d="M6 3h13v18H6zM6 3v18M10 8h6M10 12h6"/>'), nube: I('<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>'), del: I('<path d="M21 5H9l-6 7 6 7h12zM12 9l5 6M17 9l-5 6"/>')
+  mic: I(' <rect x="9" y="2" width="6" height="12" rx="3"/> <path d="M5 10V11C5 14.866 8.13401 18 12 18V18V18C15.866 18 19 14.866 19 11V10"/> <path d="M12 18V22M12 22H9M12 22H15"/> '),
+  ojo: I(' <path d="M3 13C6.6 5 17.4 5 21 13"/> <path d="M12 17C10.3431 17 9 15.6569 9 14C9 12.3431 10.3431 11 12 11C13.6569 11 15 12.3431 15 14C15 15.6569 13.6569 17 12 17Z"/> '),
+  ojoN: I(' <path d="M19.5 16L17.0248 12.6038"/> <path d="M12 17.5V14"/> <path d="M4.5 16L6.96895 12.6124"/> <path d="M3 8C6.6 16 17.4 16 21 8"/> '),
+  aj: I(' <path d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z"/> <path d="M19.6224 10.3954L18.5247 7.7448L20 6L18 4L16.2647 5.48295L13.5578 4.36974L12.9353 2H10.981L10.3491 4.40113L7.70441 5.51596L6 4L4 6L5.45337 7.78885L4.3725 10.4463L2 11V13L4.40111 13.6555L5.51575 16.2997L4 18L6 20L7.79116 18.5403L10.397 19.6123L11 22H13L13.6045 19.6132L16.2551 18.5155C16.6969 18.8313 18 20 18 20L20 18L18.5159 16.2494L19.6139 13.598L21.9999 12.9772L22 11L19.6224 10.3954Z"/> '),
+  x: I(' <path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426"/> '),
+  wa: I(' <path d="M7 12L17 12"/> <path d="M7 8L13 8"/> <path d="M3 20.2895V5C3 3.89543 3.89543 3 5 3H19C20.1046 3 21 3.89543 21 5V15C21 16.1046 20.1046 17 19 17H7.96125C7.35368 17 6.77906 17.2762 6.39951 17.7506L4.06852 20.6643C3.71421 21.1072 3 20.8567 3 20.2895Z"/> '),
+  ok: I(' <path d="M5 13L9 17L19 7"/> '),
+  foto: I(' <path d="M2 19V9C2 7.89543 2.89543 7 4 7H4.5C5.12951 7 5.72229 6.70361 6.1 6.2L8.32 3.24C8.43331 3.08892 8.61115 3 8.8 3H15.2C15.3889 3 15.5667 3.08892 15.68 3.24L17.9 6.2C18.2777 6.70361 18.8705 7 19.5 7H20C21.1046 7 22 7.89543 22 9V19C22 20.1046 21.1046 21 20 21H4C2.89543 21 2 20.1046 2 19Z"/> <path d="M12 17C14.2091 17 16 15.2091 16 13C16 10.7909 14.2091 9 12 9C9.79086 9 8 10.7909 8 13C8 15.2091 9.79086 17 12 17Z"/> '),
+  lib: I(' <path d="M6 6L18 6"/> <path d="M6 10H18"/> <path d="M13 14L18 14"/> <path d="M13 18L18 18"/> <path d="M2 21.4V2.6C2 2.26863 2.26863 2 2.6 2H21.4C21.7314 2 22 2.26863 22 2.6V21.4C22 21.7314 21.7314 22 21.4 22H2.6C2.26863 22 2 21.7314 2 21.4Z"/> <path d="M6 18V14H9V18H6Z"/> '),
+  nube: I(' <path d="M8 18L11 21L16 16"/> <path d="M20 17.6073C21.4937 17.0221 23 15.6889 23 13C23 9 19.6667 8 18 8C18 6 18 2 12 2C6 2 6 6 6 8C4.33333 8 1 9 1 13C1 15.6889 2.50628 17.0221 4 17.6073"/> '),
+  del: I(' <path d="M21 21L9 21"/> <path d="M15.889 14.8891L8.46436 7.46448"/> <path d="M2.8934 12.6066L12.0858 3.41421C12.8668 2.63317 14.1332 2.63317 14.9142 3.41421L19.864 8.36396C20.645 9.14501 20.645 10.4113 19.864 11.1924L10.6213 20.435C10.2596 20.7968 9.76894 21 9.25736 21C8.74577 21 8.25514 20.7968 7.8934 20.435L2.8934 15.435C2.11235 14.654 2.11235 13.3877 2.8934 12.6066Z"/> ')
 };
 
 // ---------- pantalla principal ----------
@@ -75,6 +96,7 @@ function cobros(toca, S) {
 function cierre(r) { return r.n && new Date().getHours() >= 17 && (db.cerrado || 0) < K.hoy0() ? `<button class="tira" data-a="cierre">${IC.ok}<span>${et('cierre')}</span></button>` : ''; }
 function aviso() {
   const n = db.movs.filter(m => m.t > db.respaldo).length;
+  if (N()?.Filesystem) return !db.nube && n >= 10 && Date.now() - (db.nubeNo || 0) > 30 * K.DIA ? `<button class="tira" data-a="verNube">${IC.nube}<span>${et('nubeT')}</span></button>` : '';
   if (n >= 10 && Date.now() - db.respaldo > 7 * K.DIA) return `<button class="tira" data-a="respaldo">${IC.nube}<span>${et(db.respaldo ? 'copiaVieja' : 'copiaNunca')}</span></button>`;
   return '';
 }
@@ -85,9 +107,9 @@ function lista(S, ult) {
     const ids = new Set([r.cliente, ...r.opciones].filter(Boolean).map(c => c.id));
     L = L.filter(c => ids.has(c.id) || norm(c.nombre).split(' ').some(w => w.startsWith(k)) && (norm(filtro).split(' ').length === 1 || norm(c.nombre).includes(norm(filtro).split(' ').slice(0, 2).join(' '))));
   }
-  L.sort((a, b) => (S[b.id] > 0) - (S[a.id] > 0) || (ult[b.id] || 0) - (ult[a.id] || 0));
-  if (!db.clientes.length) { caja.innerHTML = `<div class="vacio"><h2>${et('vacioS')}</h2><p>${et('ejemplo')}</p><button class="bt" data-a="pasar">${IC.lib}${et('pasar')}</button></div>`; return; }
-  caja.innerHTML = `<h2>${et('clientes')}</h2>` + (L.length ? `<ul>${L.slice(0, topeLista).map((c, i, X) => { const s = S[c.id] || 0, f = c => ult[c.id] ? cuandoC(ult[c.id]) : ''; return `<li><button class="fila" data-a="cli" data-i="${e(c.id)}"><span class="fe">${i && f(X[i - 1]) === f(c) ? '' : e(f(c))}</span><span class="cu nom">${e(c.nombre)}</span><span class="mon num ${s > 0 ? '' : 'verde'}">${s === 0 ? et('alDia') : s > 0 ? Q(s) : `${Q(-s)} ${et('aFavor')}`}</span></button></li>`; }).join('')}</ul>${L.length > topeLista ? `<button class="bt mas" data-a="mas">${et('ver')}</button>` : ''}` : `<p class="nota">${et('nada')}</p>`);
+  L.sort((a, b) => (b.id === saldado?.id) - (a.id === saldado?.id) || (S[b.id] > 0) - (S[a.id] > 0) || (ult[b.id] || 0) - (ult[a.id] || 0));
+  if (!db.clientes.length) { caja.innerHTML = `<div class="vacio"><h2>${et('vacioS')}</h2><p>${et('ejemplo')}</p><button class="bt" data-a="pasar">${IC.lib}${et('pasar')}</button><div class="leng">${idiomas()}</div></div>`; return; }
+  caja.innerHTML = `<h2>${et('clientes')}</h2>` + (L.length ? `<ul>${L.slice(0, topeLista).map((c, i, X) => { const s = S[c.id] || 0, f = c => ult[c.id] ? cuandoC(ult[c.id]) : ''; return `<li><button class="fila" data-a="cli" data-i="${e(c.id)}"><span class="fe">${i && f(X[i - 1]) === f(c) ? '' : e(f(c))}</span><span class="cu nom">${e(c.nombre)}</span><span class="mon num ${s > 0 ? '' : 'verde'}">${c.id === saldado?.id ? `<span class="tach">${Q(saldado.q)}</span>` : s === 0 ? et('alDia') : s > 0 ? Q(s) : `${Q(-s)} ${et('aFavor')}`}</span></button></li>`; }).join('')}</ul>${L.length > topeLista ? `<button class="bt mas" data-a="mas">${et('ver')}</button>` : ''}` : `<p class="nota">${et('nada')}</p>`);
 }
 
 const idiomas = () => Object.entries(IDIOMAS).map(([k, v]) => `<button type="button" class="${k === db.idioma ? 'si' : ''}" data-a="idioma" data-i="${k}">${v}</button>`).join('');
@@ -130,12 +152,16 @@ function apuntar(c, tipo, centavos, nota, nuevoCli) {
   db.movs.push(m);
   const antes = { promesa: c.promesa, avisos: c.avisos };
   if (tipo === 'pago') { c.avisos = 0; delete c.promesa; }
-  guardar(); filtro = ''; navigator.vibrate?.(30); cerrarTodo(); pintar();
-  const s = K.saldo(db, c.id);
+  const s = K.saldo(db, c.id); if (tipo === 'pago' && s === 0) saldado = { id: c.id, q: centavos };
+  guardar(); filtro = ''; navigator.vibrate?.(s === 0 ? [30, 60, 30] : 30); cerrarTodo(); pintar(); saldado = null;
+  const tachado = $('.tach'); if (tachado) trazo(tachado, { type: 'strike-through', strokeWidth: 2.5, iterations: 1 });
   decir(`<b>${e(c.nombre)}</b><br>${tipo === 'fio' ? et('fio') : et('pagoB')} ${K.dinero(centavos)}. ${s > 0 ? et('quedan', { q: K.dinero(s) }) : et('enCero')}${tras ? `<br><b class="tras">${et('tras')}</b>` : ''}`, [
     [t('deshacer'), () => { db.movs = db.movs.filter(x => x !== m); Object.assign(c, antes); if (nuevoCli && !db.movs.some(x => x.cid === c.id)) db.clientes = db.clientes.filter(x => x !== c); guardar(); pintar(); decir(et('deshecho')); }],
     ...(tipo === 'pago' ? [[t('recibo'), () => abrir({ v: 'msj', i: c.id, cual: 'recibo' })]] : [])], 7000);
 }
+// Lapicero rojo (rough-notation, MIT)
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function trazo(el, x) { annotate(el, { color: '#B3271E', animate: !quieto, animationDuration: 450, padding: 2, ...x }).show(); }
 let reloj;
 function decir(html, bot = [], ms = 4000) {
   clearTimeout(reloj); const a = $('#aviso'); a.innerHTML = `<div><span>${html}</span>${bot.map((b, i) => `<button data-n="${i}">${e(b[0])}</button>`).join('')}</div>`;
@@ -195,18 +221,21 @@ const V = {
   ajustes() {
     return cab(et('ajustes')) + `<div class="campo">${et('idioma')}</div><div class="fich">${idiomas()}</div><label class="campo">${et('tienda')}<input id="at" value="${e(db.tienda)}" maxlength="40" autocomplete="off"></label>
     <label class="inter"><span>${et('avisosL')}</span><input type="checkbox" id="av" ${db.avisos ? 'checked' : ''}></label>
-    <div class="ops"><button data-a="pasar">${et('pasar')}</button><button data-a="mes">${et('mesT')}${AD.hay() ? `<span class="sub">${et('mesS')}</span>` : ''}</button><button data-a="respaldo">${et('respaldo')}<span class="sub">${et('respaldoS')}</span></button><button data-a="restaurar">${et('restaurar')}</button></div><p class="chico">${et('privado')}</p>`;
+    ${N()?.Filesystem ? `<label class="inter"><span>${et('nubeT')}<span class="sub">${et('nubeC')}</span></span><input type="checkbox" id="nu" ${db.nube ? 'checked' : ''}></label>` : ''}
+    <div class="ops"><button data-a="pasar">${et('pasar')}</button><button data-a="mes">${et('mesT')}${AD.hay() ? `<span class="sub">${et('mesS')}</span>` : ''}</button><button data-a="respaldo">${et('respaldo')}<span class="sub">${et('respaldoS')}</span></button><button data-a="restaurar">${et('restaurar')}</button></div><p class="chico">${et(db.nube ? 'privadoN' : 'privado')} <button class="liga" data-a="licencias">${et('licencias')}</button></p>`;
   },
   cierre() {
     const r = K.resumen(db), m = K.tocaHoy(db, Date.now() + K.DIA).length;
     const ra = (Math.round((K.hoy0() - K.hoy0(new Date(db.cerrado || 0))) / K.DIA) <= 2 ? db.racha || 0 : 0) + ((db.cerrado || 0) < K.hoy0() ? 1 : 0);
-    return cab(et('hoyT')) + `<p class="racha">${ra > 1 ? et('racha', { n: ra }) : et('racha1')}</p><ul class="cuenta">${[[t('fiado'), Q(r.fio), 'rojo'], [t('cobrado'), Q(r.cobro), 'verde'], ...(K.trasMensaje(db) ? [[t('trasMes'), Q(K.trasMensaje(db)), 'verde']] : []), [t('leDeben'), Q(r.total), '']].map(([a, b, c]) => `<li><span>${e(a)}</span><span class="mon num ${c}">${b}</span></li>`).join('')}</ul>${m ? `<p class="chico">${et('manana', { n: m })}</p>` : ''}
+    return cab(et('hoyT')) + `<p class="frase">${db.oculto && K.frase(db)[0] === 'frBaja' ? et('frTodo') : et(...K.frase(db))}</p><p class="racha">${ra > 1 ? et('racha', { n: ra }) : et('racha1')}</p><ul class="cuenta">${[[t('fiado'), Q(r.fio), 'rojo'], [t('cobrado'), Q(r.cobro), 'verde'], ...(K.trasMensaje(db) ? [[t('trasMes'), Q(K.trasMensaje(db)), 'verde']] : []), [t('leDeben'), Q(r.total), '']].map(([a, b, c]) => `<li><span>${e(a)}</span><span class="mon num ${c}"><span>${b}</span></span></li>`).join('')}</ul>${m ? `<p class="chico">${et('manana', { n: m })}</p>` : ''}
     <button class="bt v" style="margin-top:12px" data-a="cierreSi">${et('listo')}</button>`;
   },
   mes() {
     const m = K.mes(db);
     return cab(et('mesT')) + `<ul class="cuenta">${[[t('fiado'), Q(m.fio), 'rojo'], [t('cobrado'), Q(m.cobro), 'verde'], [t('cobroP'), m.fio ? Math.round(m.cobro / m.fio * 100) + '%' : '0%', ''], ...(m.viejas ? [[`${t('viejas')}: ${m.viejas}`, Q(m.viejasQ), 'rojo']] : []), ...m.deben.map(x => [x.c.nombre, Q(x.s), ''])].map(([a, b, c]) => `<li><span>${e(a)}</span><span class="mon num ${c}">${b}</span></li>`).join('')}</ul><button class="bt" style="margin-top:12px" data-a="cerrar">${et('listo')}</button>`;
   },
+  nube() { return cab(et('nubeT')) + `<p>${et('nubeS')}</p><p class="chico">${et('nubeN')}</p><div class="dos"><button class="bt" data-a="nubeNo">${et('ahoraNo')}</button><button class="bt v" data-a="nubeSi">${et('activar')}</button></div>`; },
+  licencias() { return cab(et('licencias')) + `<pre class="lic">${e(P.txt || '')}</pre>`; },
   restaurar() { return cab(et('restaurar')) + `<p>${et('restaurarS')}</p><p><b>${P.d.clientes.length} ${et('clientes')}, ${K.dinero(K.resumen(P.d).total)}</b></p><div class="dos"><button class="bt" data-a="cerrar">${et('cancelar')}</button><button class="bt r" data-a="restaurarSi">${et('restaurar')}</button></div>`; }
 };
 const tope = (c, tipo, m) => c?.limite && tipo === 'fio' && K.saldo(db, c.id) + m > c.limite ? `<div class="aviso" id="tp">${et('limite', { q: K.dinero(c.limite) })}</div>` : '';
@@ -259,22 +288,24 @@ const A = {
   borrarSi() { const c = cl(P.i); db.clientes = db.clientes.filter(x => x !== c); db.movs = db.movs.filter(m => m.cid !== c.id); guardar(); cerrarTodo(); pintar(); },
   paga(i) { P.paga = i; document.querySelectorAll('[data-a=paga]').forEach(b => b.classList.toggle('si', b.dataset.i === i)); },
   mandar() { const c = cl(P.i), P0 = P.cual; const nt = $('#mn')?.value.trim(); if (nt) { if (!K.telefono(nt)) return $('#mn').focus(); c.tel = nt; } if ($('#mti')?.value.trim()) db.tienda = $('#mti').value.trim(); const txt = $('#mt').value; if (P.cual === undefined || typeof P.cual === 'number') { c.aviso = Date.now(); c.avisos = (c.avisos || 0) + 1; if (c.promesa && c.promesa <= Date.now()) delete c.promesa; } guardar(); const u = K.enlace(c.tel, txt); cerrarTodo(); pintar(); window.open(u, '_blank'); if (typeof P0 !== 'string') { const s = K.tocaHoy(db)[0]; if (s) decir('', [[t('seguir', { n: s.c.nombre }), () => abrir({ v: 'msj', i: s.c.id })]], 60000); else decir(et('yaTodos')); } },
-  cierre() { AD.preparar(db); abrir({ v: 'cierre' }); },
+  cierre() { AD.preparar(db); abrir({ v: 'cierre' }); setTimeout(() => { const x = $('.cuenta li:last-child .mon span'); if (!x) return; trazo(x, { type: 'underline', padding: 2, strokeWidth: 1.8, iterations: 1 }); trazo(x, { type: 'underline', padding: 6, strokeWidth: 1.8, iterations: 1, animationDuration: 700 }); }, 220); },
   // Pausa natural: el día ya se cerró y no hay nada a medias. Solo aquí puede salir un anuncio de pantalla completa.
   async cierreSi() { const primera = db.avisos === undefined; K.cerrar(db); guardar(); cerrarTodo(); pintar(); if (primera) await pedirAvisos(true); if (await AD.pausa(db)) guardar(); },
   // Anuncio con premio: la persona lo pide. Si no hay anuncio, el reporte se abre igual.
   async mes() { await AD.premio(); abrir({ v: 'mes' }); },
   quitaL(i) { P.L.splice(+i, 1); if (!P.L.length) P.L.push({ n: '', q: '' }); pliego(); },
   agregar() { const L = P.L.filter(vale); if (!L.length) return; for (const l of L) { const c = exacto(l.n) || crear(l.n); db.movs.push({ id: K.id(), cid: c.id, tipo: 'fio', c: cent(l.q), nota: 'Saldo del cuaderno', inicial: true, t: Date.now() }); } guardar(); cerrarTodo(); pintar(); },
+  verNube: () => abrir({ v: 'nube' }), async nubeSi() { await nube(true); cerrarTodo(); pintar(); decir(et('nubeOk')); }, nubeNo() { db.nubeNo = Date.now(); guardar(); cerrarTodo(); pintar(); },
+  async licencias() { abrir({ v: 'licencias', txt: await fetch('licencias.txt').then(r => r.text()).catch(() => '') }); },
   async restaurar() { const f = await archivo('.json,application/json'); if (!f) return; try { abrir({ v: 'restaurar', d: K.leerRespaldo(await f.text()) }); } catch { decir(et('malCopia')); } },
   restaurarSi() { db = { ...P.d, respaldo: Date.now() }; guardar(); cerrarTodo(); pintar(); decir(et('recuperado')); }
 };
 const sacudir = () => { $('#cif')?.animate?.([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], 180); };
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (b) { ev.preventDefault(); A[b.dataset.a](b.dataset.i); } else if (ev.target.classList.contains('velo')) A.cerrar(); });
 document.addEventListener('submit', ev => { if (ev.target.id !== 'fd') return; ev.preventDefault(); const c = cl(P.i); const n = $('#dn').value.trim(); if (n) c.nombre = n; c.tel = $('#dt').value.trim(); if (P.paga) c.paga = P.paga; const d = $('#dp').value; if (d) { const [y, m, x] = d.split('-').map(Number); c.promesa = new Date(y, m - 1, x).getTime(); } else delete c.promesa; const l = cent($('#dl').value.replace(/[^\d.]/g, '')); if (l) c.limite = l; else delete c.limite; guardar(); pintar(); abrir({ v: 'cli', i: c.id, cif: '', que: '' }); });
-document.addEventListener('input', ev => { const l = ev.target.dataset?.l; if (l !== undefined) { P.L[l][ev.target.dataset.c] = ev.target.value.replace(ev.target.dataset.c === 'q' ? /[^\d.]/g : /$^/, ''); ev.target.classList.remove('mal'); if (+l === P.L.length - 1) { P.L.push({ n: '', q: '' }); $('#ls').insertAdjacentHTML('beforeend', linea(P.L.at(-1), P.L.length - 1)); } $('[data-a=agregar]').textContent = t('agregar', { n: P.L.filter(vale).length }); } if (ev.target.id === 'av') pedirAvisos(ev.target.checked).then(() => { if ($('#av')) $('#av').checked = db.avisos; }); if (ev.target.id === 'mti') { const v = ev.target.value.trim(); const mt = $('#mt'); const viejo = P.firma || 'la tienda'; P.firma = v || 'la tienda'; mt.value = mt.value.replace(`Le saludamos de ${viejo}.`, `Le saludamos de ${P.firma}.`); P.txt = mt.value; } if (ev.target.id === 'mt') P.txt = ev.target.value; if (ev.target.id === 'at') { db.tienda = ev.target.value.trim(); guardar(); } });
+document.addEventListener('input', ev => { const l = ev.target.dataset?.l; if (l !== undefined) { P.L[l][ev.target.dataset.c] = ev.target.value.replace(ev.target.dataset.c === 'q' ? /[^\d.]/g : /$^/, ''); ev.target.classList.remove('mal'); if (+l === P.L.length - 1) { P.L.push({ n: '', q: '' }); $('#ls').insertAdjacentHTML('beforeend', linea(P.L.at(-1), P.L.length - 1)); } $('[data-a=agregar]').textContent = t('agregar', { n: P.L.filter(vale).length }); } if (ev.target.id === 'nu') nube(ev.target.checked); if (ev.target.id === 'av') pedirAvisos(ev.target.checked).then(() => { if ($('#av')) $('#av').checked = db.avisos; }); if (ev.target.id === 'mti') { const v = ev.target.value.trim(); const mt = $('#mt'); const viejo = P.firma || 'la tienda'; P.firma = v || 'la tienda'; mt.value = mt.value.replace(`Le saludamos de ${viejo}.`, `Le saludamos de ${P.firma}.`); P.txt = mt.value; } if (ev.target.id === 'mt') P.txt = ev.target.value; if (ev.target.id === 'at') { db.tienda = ev.target.value.trim(); guardar(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && db && !P && !oyendo && document.activeElement?.id !== 'q') pintar(); });
 
-await cargar(); db.desde ??= Date.now(); pintar(); programar(); AD.iniciar(db);
+await cargar(); db.desde ??= Date.now(); pintar(); if (volvio) decir(et('recuperado')); programar(); AD.iniciar(db);
 N()?.App?.addListener('backButton', () => { if (P) history.back(); else if (filtro) { filtro = ''; pintar(); } else N().App.exitApp(); });
 if (!N() && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });

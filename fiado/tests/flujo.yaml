@@ -5,7 +5,7 @@ appId: com.yonghokvlee.apuntemelo
 - tapOn: "Ajustes|Settings"
 - tapOn: "Español"
 - tapOn: "Cerrar"
-- extendedWaitUntil: {visible: "Aquí van sus clientes", timeout: 15000}
+- extendedWaitUntil: {visible: "Toque el micrófono.*", timeout: 15000}
 - takeScreenshot: 1-inicio
 - tapOn: {id: "q"}
 - inputText: "Beto pan 15"
