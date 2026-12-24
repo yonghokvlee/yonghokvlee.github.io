@@ -15,7 +15,7 @@ import { PORTADAS } from '../logic/hallazgos.ts';
 import { Encontro } from './Subida.tsx';
 import { Escoger } from './Bienvenida.tsx';
 
-export type Tema = { m: Materia; t: number };
+export type Tema = { m: Materia; t: number; /** Un solo subtema. */ s?: number };
 export function Hallado({ datos, salir }: { datos: Datos; salir: () => void }) {
   useAtras(salir); return <Pantalla titulo={tr('Tus hallazgos')} salir={salir}>{[...datos.morral.ids].reverse().map((x) => { const h = PORTADAS.get(x); return h ? <Encontro key={x} h={h} /> : null; })}</Pantalla>;
 }

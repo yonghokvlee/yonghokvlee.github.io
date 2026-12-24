@@ -1,26 +1,32 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SUBTEMAS } from '../data/alcance.ts';
 import { MATERIAS } from '../data/materias.ts';
 import type { Materia } from '../data/tipos.ts';
 import type { Datos } from '../guardado.ts';
-import { miles, tr } from '../idioma.ts';
+import { tr } from '../idioma.ts';
 import { verRacha } from '../logic/dias.ts';
-import { altura } from '../logic/repaso.ts';
-import { proximo } from '../logic/hallazgos.ts';
+import { contar, estados, subieron, tira, type Estado } from '../logic/alcance.ts';
 import { metasDe } from '../logic/metas.ts';
 import { cuantasCaben, EXTRA_SEG, minutos } from '../logic/ritmo.ts';
 import { C, F } from '../tema.ts';
 import { Boton, e, I, Icono, Redondo, T } from '../ui.tsx';
-import { Volcan } from '../Volcan.tsx';
+import { mover } from '../movimiento.tsx';
 
 export type Ir = 'subida' | 'extra' | 'rafaga' | 'reto' | 'simulacro' | 'avance' | 'ajustes';
 export const semanasPara = (prueba: string, hoy: Date) => { if (!/^\d{4}-\d{2}$/.test(prueba)) return null; const [a, m] = prueba.split('-').map(Number), d = (new Date(a, m - 1, 1).getTime() - hoy.getTime()) / 86400000; return d <= 0 ? null : Math.ceil(d / 7); };
-export function Inicio({ datos, dia, ir, premio }: { datos: Datos; dia: number; ir: (x: Ir) => void; premio: boolean }) {
-  const { width, height } = useWindowDimensions(), marco = useSafeAreaInsets(), r = verRacha(datos.racha, dia);
-  // Al abrir se ve el volcán donde va más abajo: es el que más conviene subir.
-  const [m, setM] = useState<Materia>(() => [...datos.mats].sort((a, b) => altura(datos.mem, a) / MATERIAS[a].metros - altura(datos.mem, b) / MATERIAS[b].metros)[0]);
-  const [juegos, setJuegos] = useState(false), hoy = metasDe(datos, dia), lista = { reto: hoy.reto, rafaga: hoy.rafaga, simulacro: false, extra: false }, caben = cuantasCaben(datos.ritmo, r.hoyHecho ? EXTRA_SEG : datos.largo), mat = MATERIAS[m], h = altura(datos.mem, m), alto = Math.max(200, Math.min(400, (height - 400) * 0.85)), espera = proximo(datos.morral, m), sem = semanasPara(datos.prueba, new Date()), reto = datos.reto.dia === dia && datos.reto.res.length === 5;
+const SABE = '#0F7A74', FALTA = '#8FA3A6';
+/** Un cuadro por subtema de la guía: vacío, a medias o lleno. */
+function Cuadro({ v, nuevo, tam = 17 }: { v: Estado; nuevo?: boolean; tam?: number }) {
+  const [z] = useState(() => new Animated.Value(nuevo ? 0 : 1)); useEffect(() => { if (nuevo) mover(z, 1, 700); }, []);
+  return <Animated.View style={{ width: tam, height: tam, borderWidth: 2, borderColor: v ? SABE : FALTA, transform: [{ scale: z.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.3, 1.5, 1] }) }] }}>{v ? <View style={{ flex: 1, width: v === 2 ? '100%' : '50%', backgroundColor: SABE }} /> : null}</Animated.View>;
+}
+/** Lo que entra en la prueba y lo que falta, de un vistazo. */
+export function Inicio({ datos, dia, ir, premio, practicar, antes }: { datos: Datos; dia: number; ir: (x: Ir) => void; premio: boolean; practicar: (x: { m: Materia; t: number; s: number }) => void; /** Estado de los subtemas antes de la última subida: lo que cambió entra con un brinco. */ antes?: string }) {
+  const marco = useSafeAreaInsets(), r = verRacha(datos.racha, dia), [abierta, setAbierta] = useState<Materia | null>(null);
+  const ahora = tira(datos.mem, datos.mats), van = contar(ahora), brinca = new Set(subieron(antes, ahora)), faltan = van.total - van.sabe;
+  const [juegos, setJuegos] = useState(false), hoy = metasDe(datos, dia), lista = { reto: hoy.reto, rafaga: hoy.rafaga, simulacro: false, extra: false }, caben = cuantasCaben(datos.ritmo, r.hoyHecho ? EXTRA_SEG : datos.largo), sem = semanasPara(datos.prueba, new Date()), reto = datos.reto.dia === dia && datos.reto.res.length === 5;
   // Un solo renglón, y solo cuando dice algo útil.
   const aviso = r.usadas ? tr('Una carpa te salvó la racha.') : hoy.n === 3 ? tr('¡Ya hiciste todo lo de hoy!') : '';
   // El botón grande siempre es lo siguiente de hoy: subida, reto, ráfaga y, al final, otra subida corta (ronda 23). Lo demás queda abajo.
@@ -34,19 +40,30 @@ export function Inicio({ datos, dia, ir, premio }: { datos: Datos; dia: number; 
       </View>
       <Redondo d={I.lista} nombre={tr('Mi avance')} testID="avance" color={C.nube} onPress={() => ir('avance')} /><Redondo d={I.ajustes} nombre={tr('Ajustes')} testID="ajustes" color={C.nube} onPress={() => ir('ajustes')} />
     </View>
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }}>
-      <View style={{ paddingHorizontal: 20, alignItems: 'center' }}><View style={e.ancho}>
-        {datos.mats.length > 1 ? <View accessibilityRole="tablist" style={[e.filas, { marginTop: 4, gap: 0, marginHorizontal: -6 }]}>{datos.mats.map((x) => <Pressable key={x} testID={`volcan-${x}`} accessibilityRole="button" accessibilityState={{ selected: x === m }} accessibilityLabel={tr(MATERIAS[x].nombre)} onPress={() => setM(x)} style={{ minHeight: 44, minWidth: 52, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderBottomWidth: 3, borderColor: x === m ? C.maiz : 'transparent' }}><T style={{ fontFamily: F.m, fontSize: 15, color: x === m ? C.nube : '#C3D6D5' }}>{tr(MATERIAS[x].nombre)}</T></Pressable>)}</View> : null}
-        <T testID="altura" style={{ fontFamily: F.g, fontSize: 64, lineHeight: 68, marginTop: 10, color: C.nube }}>{miles(h)} m</T>
-        <T style={{ fontSize: 17, lineHeight: 23, color: '#DCE8E6' }}>{tr('de {n} m · {v}', { n: miles(mat.metros), v: tr(mat.volcan) })}{espera ? `\n${espera <= h ? tr('Algo te espera en la próxima subida') : tr('Algo te espera a los {n} m', { n: miles(espera) })}` : ''}{sem ? `\n${tr('Faltan unas {n} semanas para tu prueba', { n: sem })}` : ''}</T>
+    <ScrollView style={{ flex: 1, backgroundColor: C.hoja }} contentContainerStyle={{ paddingBottom: 24 }}>
+      <View style={{ backgroundColor: C.noche, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 20, alignItems: 'center' }}><View style={e.ancho}>
+        <T testID="alcance" accessibilityRole="header" style={{ fontFamily: F.g, fontSize: 34, lineHeight: 38, color: C.nube }}>{tr(van.sabe ? 'Ya sabés {a} de los {b} temas de tu prueba' : 'Estos son los {b} temas de tu prueba', { a: van.sabe, b: van.total })}</T>
+        <T style={{ fontSize: 17, lineHeight: 23, marginTop: 6, color: '#DCE8E6' }}>{faltan ? tr('Te faltan {n}.', { n: faltan }) : tr('Ya te los sabés todos. Seguí repasando.')}{van.sigue ? ` ${tr('Estás practicando {n}.', { n: van.sigue })}` : ''}{sem && faltan ? ` ${tr('Para llegar a tu prueba: {n} por semana.', { n: Math.ceil(faltan / sem) })}` : ''}</T>
       </View></View>
-      <View style={{ flex: 1, minHeight: alto, justifyContent: 'flex-end', alignItems: 'center', backgroundColor: C.noche, overflow: 'hidden' }}><Volcan mat={m} v={h / mat.metros} ancho={Math.max(width, 360)} alto={alto} /></View>
-      <View style={{ backgroundColor: C.pino, paddingHorizontal: 20, paddingTop: 4, paddingBottom: Math.max(marco.bottom, 14) + 4, alignItems: 'center' }}><View style={[e.ancho, { gap: 10 }]}>
+      <View style={{ paddingHorizontal: 20, alignItems: 'center' }}><View style={e.ancho}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 4, paddingTop: 14, paddingBottom: 12 }}>{([[2, 'Lo sé'], [1, 'Practicando'], [0, 'Me falta']] as const).map(([v, t]) => <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Cuadro v={v} tam={15} /><T style={{ fontSize: 16, lineHeight: 21, color: C.gris }}>{tr(t)}</T></View>)}</View>
+        {datos.mats.map((m) => { const es = estados(datos.mem, m), todos = es.flat(), va = abierta === m, desde = datos.mats.slice(0, datos.mats.indexOf(m)).reduce((a, x) => a + SUBTEMAS[x].flat().length, 0), sabe = todos.filter((v) => v === 2).length;
+          return <View key={m} style={{ borderTopWidth: 1, borderColor: C.linea }}>
+            <Pressable testID={`materia-${m}`} accessibilityRole="button" accessibilityState={{ expanded: va }} accessibilityLabel={`${tr(MATERIAS[m].nombre)}: ${tr('{a} de {b}', { a: sabe, b: todos.length })}`} onPress={() => setAbierta(va ? null : m)} style={({ pressed }) => ({ paddingTop: 12, paddingBottom: 14, opacity: pressed ? 0.6 : 1 })}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 7 }}><T style={{ flex: 1, fontFamily: F.m, fontSize: 20, lineHeight: 26 }}>{tr(MATERIAS[m].nombre)}</T><T style={{ fontSize: 17, lineHeight: 23, color: C.gris }}>{`${sabe} / ${todos.length}`}</T><View style={{ transform: [{ rotate: va ? '-90deg' : '90deg' }] }}><Icono d={I.sigue} color={C.gris} tam={16} /></View></View>
+              {va ? null : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>{todos.map((v, k) => <Cuadro key={k} v={v} nuevo={brinca.has(desde + k)} />)}</View>}
+            </Pressable>
+            {va ? <View style={{ paddingBottom: 14 }}><T style={{ fontSize: 17, lineHeight: 23, color: C.gris }}>{tr('Tocá un tema para practicarlo.')}</T>{es.map((l, t) => <View key={t} style={{ marginTop: 14 }}><T style={{ fontFamily: F.m, fontSize: 18, lineHeight: 24 }}>{tr(MATERIAS[m].temas[t])}</T>
+              {l.map((v, s) => <Pressable key={s} testID={`sub-${m}-${t}-${s}`} accessibilityRole="button" accessibilityLabel={`${SUBTEMAS[m][t][s]}. ${tr(v === 2 ? 'Lo sé' : v ? 'Practicando' : 'Me falta')}`} onPress={() => practicar({ m, t, s })} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, opacity: pressed ? 0.6 : 1, borderBottomWidth: 1, borderColor: C.linea })}><Cuadro v={v} /><T style={{ flex: 1, fontSize: 18, lineHeight: 24 }}>{SUBTEMAS[m][t][s]}</T><Icono d={I.sigue} color={C.gris} tam={16} /></Pressable>)}</View>)}</View> : null}
+          </View>; })}
+        <T style={{ borderTopWidth: 1, borderColor: C.linea, paddingTop: 14, fontSize: 16, lineHeight: 22, color: C.gris }}>{tr('La lista sale de las guías del SUN; la división en temas es nuestra. La USAC no publica las preguntas reales, así que saberlos todos ayuda, pero no garantiza que ganés.')}</T>
+      </View></View>
+    </ScrollView>
+    <View style={{ backgroundColor: C.pino, paddingHorizontal: 20, paddingTop: 12, paddingBottom: Math.max(marco.bottom, 10), alignItems: 'center' }}><View style={[e.ancho, { gap: 6 }]}>
         {aviso ? <T testID="hecho" style={{ color: C.nube, textAlign: 'center' }}>{aviso}</T> : null}
         <Boton testID={sigue} texto={grande[0]} detalle={grande[1]} onPress={() => ir(sigue)} />
         {!r.hoyHecho && !juegos ? <Boton testID="mas" tono="texto" texto={tr('Más juegos')} color={C.nube} onPress={() => setJuegos(true)} /> : <View style={{ flexDirection: 'row', marginHorizontal: -6 }}>{chicos.map(([k, d, t, s], i) => <Pressable key={k} testID={k} accessibilityRole="button" accessibilityLabel={`${tr(t)}. ${s}`} onPress={() => ir(k)} style={({ pressed }) => ({ flex: 1, minHeight: 84, opacity: pressed ? 0.6 : 1, borderLeftWidth: i ? 1 : 0, borderColor: '#2F5652', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, paddingVertical: 8 })}>
           <Icono d={lista[k] ? I.si : d} color={lista[k] ? C.maiz : C.nube} tam={22} /><T style={{ fontFamily: F.m, fontSize: 17, lineHeight: 22, marginTop: 3, color: C.nube }}>{tr(t)}</T><T style={{ fontSize: 15, lineHeight: 19, color: '#C3D6D5', textAlign: 'center' }}>{s}</T></Pressable>)}</View>}
-      </View></View>
-    </ScrollView>
+    </View></View>
   </View>;
 }

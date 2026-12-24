@@ -14,6 +14,7 @@ import { conSemilla } from './src/logic/azar.ts';
 import { anotarCorte, tocaCorte } from './src/logic/cortes.ts';
 import { MAX_CARPAS, marcarDia, numDia, verRacha } from './src/logic/dias.ts';
 import { altura, armar, deTema, existe, responder } from './src/logic/repaso.ts';
+import { DE_SUBTEMA, tira } from './src/logic/alcance.ts';
 import { recoger } from './src/logic/hallazgos.ts';
 import { metasDe } from './src/logic/metas.ts';
 import { cuantasCaben, EXTRA_SEG, nuevoLargo, nuevoRitmo } from './src/logic/ritmo.ts';
@@ -43,7 +44,7 @@ export default function App() {
   if (!listo || !datos) return <View style={{ flex: 1, backgroundColor: C.noche }} />;
   const idioma = datos.idioma || idiomaDelTelefono(); ponerIdioma(idioma);
 
-  const inicio = () => { setDia(numDia(new Date())); setDonde('inicio'); };
+  const inicio = () => { if (donde !== 'fin') setFin(null); setDia(numDia(new Date())); setDonde('inicio'); };
   /** Salida de un resultado: el único lugar donde puede aparecer un anuncio de pantalla completa. */
   const cortar = async (sigue?: Ir) => { const a = Date.now(); if (tocaCorte(datos.cortes, dia, a, datos.racha.hechos) && await mostrarCorte()) cambiar({ cortes: anotarCorte(datos.cortes, dia, a) }); inicio(); if (sigue) setDonde(sigue); };
   const verTema = (x: Tema) => { setTema(x); setDonde('tema'); };
@@ -51,7 +52,7 @@ export default function App() {
     const hoy = numDia(new Date()), c = datos.curso; setDia(hoy); void (datos.racha.hechos >= 1 && prepararAnuncios());
     if (!extra && c && c.dia === hoy && c.ids.every(existe) && c.fallas.every(existe) && (c.i < c.ids.length || c.fallas.length)) { falladas.current = [...c.fallas]; setDonde('subida'); return; }
     const semilla = Date.now() % 1e6; falladas.current = [];
-    cambiar((d) => ({ curso: { dia: hoy, ids: solo ? deTema(d.mem, solo.m, solo.t, hoy, conSemilla(semilla)) : armar(d.mem, mats, hoy, conSemilla(semilla), cuantasCaben(d.ritmo, extra ? EXTRA_SEG : d.largo)), i: 0, fallas: [], bien: 0, semilla, extra, seg: 0, antes: Object.fromEntries(mats.map((m) => [m, altura(d.mem, m)])) } })); setDonde('subida');
+    cambiar((d) => ({ curso: { dia: hoy, ids: solo ? deTema(d.mem, solo.m, solo.t, hoy, conSemilla(semilla), solo.s === undefined ? undefined : DE_SUBTEMA[solo.m][solo.t][solo.s]) : armar(d.mem, mats, hoy, conSemilla(semilla), cuantasCaben(d.ritmo, extra ? EXTRA_SEG : d.largo)), i: 0, fallas: [], bien: 0, semilla, extra, seg: 0, tira: tira(d.mem, mats), antes: Object.fromEntries(mats.map((m) => [m, altura(d.mem, m)])) } })); setDonde('subida');
   };
   const ir = async (x: Ir) => { if (x === 'subida') abrirSubida(false); else if (x === 'extra') { if (hayAnuncioDePremio() && !(await mostrarPremio())) return; abrirSubida(true); } else setDonde(x); };
   const terminar = (c: NonNullable<EnCurso>) => {
@@ -73,6 +74,6 @@ export default function App() {
       : donde === 'reto' ? <Reto {...p} dia={dia} rafaga={metasDe(datos, dia).rafaga ? null : () => setDonde('rafaga')} responde={contesta} guardar={(res) => cambiar({ reto: { dia, res } })} compartir={(r) => compartir(`Satis ${new Date().getDate()}/${new Date().getMonth() + 1} · ${r.filter(Boolean).length}/5\n${r.map((x) => (x ? '🟩' : '🟥')).join('')}\n${tr('¿Me ganás?')}`)} />
       : donde === 'simulacro' ? <Simulacro {...p} tema={verTema} acabar={() => { void cortar(); }} fin={(m, n, res) => cambiar((d) => ({ notas: [...d.notas, { m, n, dia }].slice(-60), mem: res.reduce((a, x) => responder(a, x.id, x.bien, dia), d.mem) }))} />
       : donde === 'avance' ? <Avance {...p} tema={verTema} morral={() => setDonde('morral')} /> : donde === 'morral' ? <Hallado datos={datos} salir={() => setDonde('avance')} /> : donde === 'tema' ? <PantallaTema x={tema} salir={() => setDonde('avance')} practicar={() => abrirSubida(true, datos.mats, tema)} /> : donde === 'ajustes' ? <Ajustes {...p} cambiar={cambiar} idioma={idioma} avisos={(v) => { void avisos(v); }} />
-      : <Inicio key={dia} datos={datos} dia={dia} ir={(x) => { void ir(x); }} premio={hayAnuncioDePremio()} />}
+      : <Inicio key={dia} datos={datos} dia={dia} ir={(x) => { void ir(x); }} practicar={(x) => abrirSubida(true, datos.mats, x)} antes={fin?.curso.tira} premio={hayAnuncioDePremio()} />}
   </SafeAreaProvider>;
 }

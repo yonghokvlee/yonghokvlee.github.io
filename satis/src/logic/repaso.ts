@@ -1,4 +1,5 @@
 import { FIJAS, ITEMS, POR_ID, type Item } from '../data/banco.ts';
+import { subtemaDe } from '../data/alcance.ts';
 import { MATERIAS } from '../data/materias.ts';
 import type { Materia } from '../data/tipos.ts';
 import { mezclar, type Azar } from './azar.ts';
@@ -9,6 +10,9 @@ export type Memoria = Record<string, Ficha>;
 /** Días hasta el repaso según la caja: cada acierto aleja más la pregunta. */
 export const ESPERA = [1, 1, 3, 7, 16, 35];
 export const POR_SUBIDA = 12;
+const SUB = new Map(ITEMS.map((i) => [i.id, `${i.m}-${i.t}-${subtemaDe(i) ?? ''}`]));
+/** Empujón a los subtemas de la guía que nunca se han visto: la lista de la primera pantalla se llena antes. */
+const SIN_VER = 0.8;
 /** Cada cuántas preguntas vuelven las falladas dentro de la misma subida. */
 export const CADA = 4;
 /** Hasta cuánto de la subida pueden ser repasos. Con menos, lo aprendido se olvidaba antes de volver a verlo (ronda 7). */
@@ -53,7 +57,8 @@ export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas
   const elegidas: Item[] = toca.slice(0, Math.floor(cuantas * (faltan ? 0.4 : REPASOS)));
   const veces: Record<string, number> = {}, deMat: Record<string, number> = {};
   const clave = (i: Item) => `${i.m}-${i.t}`;
-  const sumar = (i: Item) => { veces[clave(i)] = (veces[clave(i)] ?? 0) + 1; deMat[i.m] = (deMat[i.m] ?? 0) + 1; };
+  const vistos = new Set(Object.keys(m).map((id) => SUB.get(id)));
+  const sumar = (i: Item) => { vistos.add(SUB.get(i.id)); veces[clave(i)] = (veces[clave(i)] ?? 0) + 1; deMat[i.m] = (deMat[i.m] ?? 0) + 1; };
   elegidas.forEach(sumar);
   const nuevas = mezclar(ITEMS.filter((i) => mats.includes(i.m) && !m[i.id]), r), temas = new Map<string, { visto: number; nivel: number; peso: number }>();
   for (const mat of mats) { const { pesos } = MATERIAS[mat], prom = pesos.reduce((a, b) => a + b, 0) / pesos.length; pesos.forEach((p, t) => temas.set(`${mat}-${t}`, { ...nivel(m, mat, t), peso: p / prom })); }
@@ -68,7 +73,7 @@ export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas
   const peso = (i: Item) => {
     const k = clave(i), { visto, nivel: n, peso: p } = temas.get(k)!, ya = veces[k] ?? 0;
     // 1) Un tema que nunca se ha visto va primero. 2) Luego los flojos que más pesan. 3) La dificultad sigue a la persona: ni regalado ni imposible.
-    return (visto + ya === 0 ? 3 : 0) + 3 * (1 - n) * p ** foco - (suave ? 0.7 : 0.4) * ya - 0.25 * (deMat[i.m] ?? 0) - 0.6 * Math.abs(i.d - (0.3 + 2.2 * n + reta * Math.max(0, n - 0.8) - suave));
+    return (visto + ya === 0 ? 3 : 0) + (vistos.has(SUB.get(i.id)) || SUB.get(i.id)!.endsWith('-') ? 0 : SIN_VER) + 3 * (1 - n) * p ** foco - (suave ? 0.7 : 0.4) * ya - 0.25 * (deMat[i.m] ?? 0) - 0.6 * Math.abs(i.d - (0.3 + 2.2 * n + reta * Math.max(0, n - 0.8) - suave));
   };
   while (elegidas.length < cuantas && nuevas.length) {
     let b = 0, mejor = -Infinity;
@@ -89,8 +94,8 @@ export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas
 
 /** Un solo tema, cuando la persona lo escoge: lo que toca repasar, luego lo nuevo de lo más fácil a lo más difícil, y al final lo que vence más pronto (ronda 27). */
 export const POR_TEMA = 5;
-export function deTema(m: Memoria, mat: Materia, t: number, hoy: number, r: Azar): string[] {
-  const l = mezclar(ITEMS.filter((i) => i.m === mat && i.t === t), r), va = (i: Item) => (!m[i.id] ? 10 + i.d : m[i.id].v <= hoy ? m[i.id].c : 100 + m[i.id].v - hoy);
+export function deTema(m: Memoria, mat: Materia, t: number, hoy: number, r: Azar, solo?: string[]): string[] {
+  const l = mezclar(ITEMS.filter((i) => i.m === mat && i.t === t && (!solo || solo.includes(i.id))), r), va = (i: Item) => (!m[i.id] ? 10 + i.d : m[i.id].v <= hoy ? m[i.id].c : 100 + m[i.id].v - hoy);
   return l.sort((a, b) => va(a) - va(b)).slice(0, POR_TEMA).sort((a, b) => a.d - b.d).map((i) => i.id);
 }
 /** Cinco preguntas del día, solo de las pruebas que lleva la persona. Quienes llevan las mismas pruebas ven las mismas cinco. */
