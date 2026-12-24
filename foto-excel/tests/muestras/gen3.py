@@ -46,7 +46,7 @@ for i in range(4):
         s=f'{R.choice(["ST","KN","W"])}{R.randint(1000,99999)}';c=R.choice(['Black','Heather Grey','Navy','White','Red']);q=R.randint(50,9000);u=round(R.uniform(1,30),2);a=round(q*u+1e-9,2);T+=a
         rows.append([s,c,f'{q:,}','$'+m2(u),'$'+m2(a)]);G.append([iso,po,s,c,q,u,a])
     MN=['January','February','March','April','May','June','July','August','September','October','November','December']
-    html=f'<div class=p><h1>PURCHASE ORDER</h1><div class=m><div>PO Number: <b>{po}</b><br>Vendor: PS Garments</div><div>Order Date: {MN[m-1]} {d}, {y}</div></div>'+tb(R.choice(['b','l']),['Style','Color','Qty','Unit Cost','Ext. Amount'],rows,{2,3,4},extra=f'<tr><td><b>Total</b></td><td></td><td></td><td></td><td class=n>${m2(T)}</td></tr>')+'</div>'
+    html=f'<div class=p><h1>PURCHASE ORDER</h1><div class=m><div>PO Number: <b>{po}</b><br>Vendor: Confecciones Demo</div><div>Order Date: {MN[m-1]} {d}, {y}</div></div>'+tb(R.choice(['b','l']),['Style','Color','Qty','Unit Cost','Ext. Amount'],rows,{2,3,4},extra=f'<tr><td><b>Total</b></td><td></td><td></td><td></td><td class=n>${m2(T)}</td></tr>')+'</div>'
     add('po-en',html,['Fecha','PO No.','Style','Color','Qty','Precio unitario','Total'],['date','text','text','text','number','number','number'],G)
 json.dump([{k:v for k,v in d.items() if k not in('html','css')} for d in docs],open(out+'/truth.json','w'),ensure_ascii=False)
 for d in docs: open(f'{out}/{d["id"]}.html','w').write(f'<meta charset=utf8><style>{d["css"]}</style>'+d['html'])

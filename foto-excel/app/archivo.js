@@ -42,6 +42,7 @@
   function noCuadra(d) { const q = col(d, "qty"), p = col(d, "price"), a = col(d, "amount"); if (q < 0 || p < 0 || a < 0) return []; const v = d.filas.map((f) => [q, p, a].map((k) => numero(f[k]))).map(([x, y, z], i) => (x === null || y === null || z === null ? null : { i, ok: Math.abs(x * y - z) <= Math.max(.0151, .006) })).filter(Boolean), mal = v.filter((x) => !x.ok); return mal.length <= v.length / 2 ? mal.map((x) => x.i) : []; }
   // 회계용 한 달 목록의 숫자: 부가세 열이 있으면 세금과 세금 뺀 금액
   function impuesto(d) { const k = col(d, "tax"); if (k < 0) return null; const v = d.filas.map((f) => numero(f[k])).filter((x) => x !== null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) * 100) / 100 : null; }
+  const numeroDe = (d) => { const i = col(d, "po"); return d.docno || (i < 0 ? "" : (d.filas.find((f) => f[i]) || [])[i] || ""); };
   const porNombre = (d, n) => { const i = d.cols.findIndex((c) => norm(c.n) === n); return i < 0 ? "" : (d.filas.find((f) => f[i]) || [])[i] || ""; };
   // 같은 물건을 산 기록. 최근 것부터
   function precios(docs, nombre) { const k = tight(nombre), o = []; if (k.length < 2) return o; for (const d of docs) d.filas.forEach((f, i) => { if (tight(nombreDe(d, f)) !== k) return; const p = precio(d, f); if (p !== null && p > 0) o.push({ d, i, p, dia: dia(d) }); }); return o.sort((a, b) => (a.dia < b.dia ? 1 : a.dia > b.dia ? -1 : b.d.at - a.d.at)); }
@@ -64,13 +65,14 @@
   const meses = (docs) => [...new Set(docs.map((d) => dia(d).slice(0, 7)))].sort().reverse();
   function mes(docs, m) {
     const L = docs.filter((d) => dia(d).slice(0, 7) === m), sumas = {}, prov = {};
-    for (const d of L) if (d.total !== null) { sumas[d.moneda] = (sumas[d.moneda] || 0) + d.total; const k = d.moneda + "|" + (tight(d.prov) || ""); (prov[k] = prov[k] || { n: d.prov, moneda: d.moneda, v: 0, c: 0 }).v += d.total; prov[k].c++; }
+    const M = [...new Set(L.filter((d) => d.total !== null && d.moneda).map((d) => d.moneda))], de = (d) => d.moneda || (M.length === 1 ? M[0] : ""); // 화폐 표시가 없는 서류는 그 달의 화폐가 하나뿐이면 그 화폐로 센다
+    for (const d of L) if (d.total !== null) { const m = de(d); sumas[m] = (sumas[m] || 0) + d.total; const k = m + "|" + (tight(d.prov) || ""); (prov[k] = prov[k] || { n: d.prov, moneda: m, v: 0, c: 0 }).v += d.total; prov[k].c++; }
     return { docs: L, filas: L.reduce((a, d) => a + d.filas.length, 0), sumas: Object.entries(sumas).map(([m, v]) => ({ m, v: Math.round(v * 100) / 100 })).sort((a, b) => b.v - a.v), prov: Object.values(prov).sort((a, b) => b.v - a.v) };
   }
   const tsv = (d) => [d.cols.map((c) => c.n), ...d.filas].map((f) => f.map((v) => String(v).replace(/[\t\n]/g, " ")).join("\t")).join("\n");
   // 쓰던 엑셀 가운데 이 서류의 제목과 더 잘 맞는 것
   function mejor(destinos, actual, rotulos, desc) { let b = null; const L = rotulos.filter(Boolean); if (L.length < 2) return null; for (const d of destinos) { if (d === actual || d.tipo === "pc") continue; let c; try { c = desc(d).columns.filter((x) => x.type !== "formula" && !x.seq); } catch { continue; } const n = L.filter((l) => c.some((k) => root.TABLA.labelScore(l, k, {}) >= .8)).length, s = n / Math.max(L.length, 1); if (n >= 2 && s >= .75 && (!b || s > b.s)) b = { d, s }; } return b && b.d; }
 
-  const api = { igualM, noCuadra, impuesto, porNombre, ficha, resumen, buscar, precios, antes, cambios, repetido, meses, mes, tsv, precio, nombreDe, dia, mejor, tipo, numero, moneda };
+  const api = { igualM, noCuadra, impuesto, porNombre, numeroDe, ficha, resumen, buscar, precios, antes, cambios, repetido, meses, mes, tsv, precio, nombreDe, dia, mejor, tipo, numero, moneda };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.ARCHIVO = api;
 })(typeof self !== "undefined" ? self : globalThis);

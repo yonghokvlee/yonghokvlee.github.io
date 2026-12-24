@@ -198,6 +198,8 @@
       if (f.length >= 3) out.ficha = f;
     }
     if (table) rellena(table);
+    // FEL: "IVA 1535.95"처럼 적힌 칸은 숫자만 남긴다. 처음 만드는 엑셀이든 쓰던 엑셀의 IVA 열이든 똑같이 들어간다
+    if (table) table.cols.forEach((h, i) => { const v = table.rows.map((f) => f[i]).filter(Boolean); if (!v.length || !v.every((x) => /^IVA\s*:?\s*Q?\.?\s*\d[\d.,]*$/i.test(x.text))) return; h.iva = true; h.num = h.dig = 1; for (const f of table.rows) if (f[i]) f[i] = { ...f[i], ...part(f[i], f[i].text.search(/\d/), 999) }; h.sample = v.slice(0, 2).map((x) => x.text.replace(/^\D+/, "")); });
     const inTable = new Set(table ? table.used : []), free = [];
     for (const r of rows) for (const c of r.cells) if (!inTable.has(c.b)) for (const k of parts(c)) free.push({ ...k, row: r });
     // 2. 표의 열을 엑셀 열에 맞추기
@@ -241,7 +243,7 @@
     // 코드의 모양이 다른 줄과 한 글자만 다른 칸("TL.277"과 "TL-210"), 인치 표시를 도로 읽은 칸(2°)은 묻는다
     for (const c of cols) if (assign.has(c.c) && c.type !== "number" && c.type !== "date") {
       const v = out.rows.map((r) => r[c.c]).filter((x) => x.text), guion = v.filter((x) => /^[A-Z]{1,4}-\d+$/.test(x.text)).length;
-      for (const x of v) { const h = guion >= 3 && /^[A-Z]{1,4}[._ ]\d+$/.test(x.text) ? x.text.replace(/[._ ]/, "-") : /\d°(?!\s?[CF]\b)/.test(x.text) ? x.text.replace(/(\d)°/g, '$1"') : ""; if (h) { x.hint = h; if (!x.flags.includes("low")) x.flags.push("low"); } }
+      for (const x of v) { const h = guion >= 3 && /^[A-Z]{1,4}[._ ]\d+$/.test(x.text) ? x.text.replace(/[._ ]/, "-") : /\d°(?!\s?[CF]\b)/.test(x.text) ? x.text.replace(/(\d)°/g, '$1"') : ""; if (h) { x.hint = x.text; x.text = h; if (!x.flags.includes("low")) x.flags.push("low"); } }
     }
     // 기준이 없는 새 열: 소수 줄이 하나도 없고 "2.258"만 있으면 쉼표를 점으로 읽은 것이다
     for (const c of cols) if (assign.has(c.c) && c.type === "number" && c.dec === undefined && (!/^(price|weight|amount|hours|extra)$/.test(concept(c.name) || "") || /단가|금액|합계/.test(c.name))) {
@@ -689,6 +691,8 @@
     }
     // 검산이 맞은 칸은 글자가 흐려도 믿을 수 있다
     for (const r of out.rows) for (const c of cols) { const x = r[c.c]; if (!x.flags) continue; if (x.ok && !x.flags.includes("math")) x.flags = x.flags.filter((f) => f !== "low" && f !== "sep"); if (c.type === "number" && c.max !== undefined && x.num !== undefined && !x.ok) { const n = N(r, c.c); if (n !== null && (n > c.max * 20 || (n > 0 && c.min > 0 && n < c.min / 20))) x.flags.push("unusual"); } }
+    // 하루에 24시간이 넘는 근무나 잔업은 잘못 적힌 것이다("2.5"를 25로)
+    for (const c of cols) if (/^(hours|extra)$/.test(concept(c.name) || "")) { const v = out.rows.map((r) => N(r, c.c)); if (v.filter((x) => x !== null && x <= 24).length >= v.length * .6) out.rows.forEach((r, i) => { if (v[i] > 24 && r[c.c].flags && !r[c.c].flags.includes("unusual")) r[c.c].flags.push("unusual"); }); }
     return out;
   }
   function alts(x, col) { // 두 번째로 가능성 있던 글자로 바꿔 본 숫자들
@@ -711,8 +715,6 @@
     const m = map(cajas, { columns: [], relations: [] }, {}), tab = m.table || (m.ficha && { cols: m.ficha.map((x) => ({ label: x.nombre.text, num: /^\s*(?:Q|\$|₩)\s*\d|^\d[\d,]*\.\d\d$/.test(x.valor.text) ? 1 : 0 })) }); if (!tab) return { columns: [], relations: [], keys: [] };
     const txt = cajas.map((b) => b.text).join(" "), L = /[가-힣]{2}/.test(txt) ? "ko" : /\b(invoice|date|quantity|description)\b/i.test(txt) && !/\b(fecha|cantidad|factura)\b/i.test(txt) ? "en" : "es";
     const extra = { es: ["Fecha", "No. documento", "Proveedor", "Orden", "Línea"], en: ["Date", "Document No.", "Supplier", "PO No.", "Line"], ko: ["날짜", "번호", "거래처", "오더번호", "라인"] }[L];
-    // FEL: "Impuestos" 칸에 "IVA 1535.95"처럼 적히면 IVA 숫자 열로 만든다
-    tab.cols.forEach((c, i) => { const v = (tab.rows || []).map((f) => f[i]?.text).filter(Boolean); if (v.length && v.every((x) => /^IVA\s*:?\s*Q?\.?\s*\d[\d.,]*$/i.test(x))) c.iva = true; });
     const heads = tab.cols.map((c, i) => ({ name: c.iva ? "IVA" : arregla(c.label).replace(/\s+/g, " ").replace(/[\s:：]+$/, "").trim() || sinNombre + " " + (i + 1), type: concept(c.label) === "date" ? "date" : c.iva || (c.num >= .7 || ((c.dig ?? 1) >= .3 && /^(debit|credit|amount|price|tax)$/.test(concept(c.label) || ""))) && !/^(code|po|docno|size|nit|style)$/.test(concept(c.label) || "") ? "number" : "text", ti: i, lab: c.label })), usados = new Set(heads.map((h) => concept(h.name)));
     const fijos = [["date", "date"], ["docno", "text"], ["party", "text"], ["po", "text"], ["line", "text"]].map(([k, type], i) => ({ name: extra[i], type, k })).filter((x) => !usados.has(x.k) && (x.k !== "line" || /(?:l[ií]nea|\bline|라인)\s*(?:no\.?)?\s*[:：]/i.test(txt)));
     if (/\bnit\s*(?:del?\s*)?emisor/i.test(txt)) for (const n of ["NIT", "Serie"]) fijos.splice(3 + (n === "Serie"), 0, { name: n, type: "text", k: n });

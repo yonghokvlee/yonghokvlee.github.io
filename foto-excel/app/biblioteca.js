@@ -12,14 +12,15 @@
 
     // 첫 화면 위쪽: 이번 달 합계
     function resumen() {
-      const m = A.dia(S.docs[0]).slice(0, 7), r = A.mes(S.docs, m), s = r.sumas[0];
+      const m = A.dia(S.docs[0]).slice(0, 7), r = A.mes(S.docs, m), s = r.sumas[0], varios = A.meses(S.docs).length > 1;
+      if (varios) return el("button", { id: "b-mes", class: "mesa", onclick: () => lista() }, el("strong", { textContent: t("nDocs", { n: S.docs.length }) }), el("span", { textContent: t("filas", { n: S.docs.reduce((a, d) => a + d.filas.length, 0) }) }));
       return el("button", { id: "b-mes", class: "mesa", onclick: () => lista(m) }, el("span", { textContent: nombreMes(m) }), el("strong", { textContent: s ? plata(s.v, s.m) : t("nDocs", { n: r.docs.length }) }), el("span", { textContent: (s ? t("nDocs", { n: r.docs.length }) + ", " : "") + t("filas", { n: r.filas }) }));
     }
     // 엑셀 하나가 서류철 하나. 저장한 서류가 위로 살짝 보인다
     const enCarpeta = (d) => S.docs.filter((x) => x.destino === d.id);
     function archivo() {
       const D = S.destinos.concat(S.enlaces).map((d) => ({ d, L: enCarpeta(d) })).filter((x) => x.L.length).sort((a, b) => b.L[0].at - a.L[0].at);
-      return el("div", { class: "archivo" }, D.slice(0, 7).map(({ d, L }) => { const r = A.mes(L.map((x) => ({ ...x, fecha: "2000-01-01" })), "2000-01").sumas[0]; return X.carpeta({ nombre: X.corto(d.nombre), color: X.colorDe((d.tipos || [""])[0] || d.nombre), hojas: L.slice(0, 2).reverse().map(carita), onclick: () => abrir(d), frente: el("span", { class: "que" }, el("b", { textContent: r ? plata(r.v, r.m) : t("filas", { n: L.reduce((a, x) => a + x.filas.length, 0) }) }), el("small", { textContent: t("nDocs", { n: L.length }) })) }); }));
+      return el("div", { class: "archivo" }, D.slice(0, 7).map(({ d, L }) => { const T = todo(L).sumas, r = T.length === 1 ? T[0] : null; return X.carpeta({ nombre: X.corto(d.nombre), color: X.colorDe((d.tipos || [""])[0] || d.nombre), hojas: L.slice(0, 2).reverse().map(carita), onclick: () => abrir(d), frente: el("span", { class: "que" }, el("b", { textContent: r ? plata(r.v, r.m) : t("filas", { n: L.reduce((a, x) => a + x.filas.length, 0) }) }), el("small", { textContent: t("nDocs", { n: L.length }) })) }); }));
     }
     function abrir(d) {
       const yo = () => abrir(d), L = enCarpeta(d); if (!L.length) return inicio(); S.donde = yo; atras(inicio); pieCon();
@@ -39,7 +40,7 @@
       const inp = el("input", { id: "q", type: "search", value: q, placeholder: t("buscarEj"), "aria-label": t("buscar"), autocomplete: "off", enterKeyHint: "search", oninput: () => { q = inp.value; pinta(); }, onkeydown: (e) => { if (e.key === "Enter") inp.blur(); } });
       const chips = el("div", { class: "meses" }), pinta = () => {
         chips.hidden = !!q.trim(); chips.replaceChildren(...["", ...ms].map((x) => el("button", { "aria-pressed": String(x === mesA), textContent: x ? nombreMes(x, ms.length > 3) : t("todos"), onclick: () => { mesA = x; pinta(); } })));
-        caja.replaceChildren(...(q.trim() ? hallazgos(q) : mesA ? delMes(mesA) : [el("ul", { class: "docs" }, S.docs.map(item)), ajustes()]).flat().filter(Boolean));
+        caja.replaceChildren(...(q.trim() ? hallazgos(q) : mesA ? delMes(mesA) : [sumaDe(todo(S.docs)), el("ul", { class: "docs" }, S.docs.map(item)), ajustes()]).flat().filter(Boolean));
       };
       poner(el("div", { class: "ancho biblio" }, el("h1", { class: "oculto", textContent: t("docs") }), el("div", { class: "campoq" }, icono("lupa"), inp), chips, caja)); pinta();
     }
@@ -51,19 +52,21 @@
         r.docs.length ? [el("h2", { textContent: t("docs") }), el("ul", { class: "docs" }, r.docs.slice(0, 30).map(item))] : null].flat();
     }
     const marcado = (s, q) => { const w = q.trim().split(/\s+/)[0], sin = (x) => x.normalize("NFC").replace(/[áéíóúüñÁÉÍÓÚÜÑ]/g, (c) => c.normalize("NFD")[0]).toLowerCase(), i = sin(s).indexOf(sin(w)); return i < 0 ? s : [s.slice(0, i), el("mark", { textContent: s.slice(i, i + w.length) }), s.slice(i + w.length)]; };
+    const sumaDe = (r) => r.sumas.length ? el("div", { class: "total" }, r.sumas.map((x) => el("strong", { textContent: plata(x.v, x.m) })), el("span", { class: "ayuda", textContent: t("sumaDocs", { n: r.docs.filter((d) => d.total !== null).length }) })) : null;
+    const todo = (L) => A.mes(L.map((x) => ({ ...x, fecha: "2000-01-01" })), "2000-01");
     function delMes(m) {
       const r = A.mes(S.docs, m), s = r.sumas[0], P = r.prov.filter((x) => s && x.moneda === s.m), top = P.slice(0, 5), otros = P.slice(5);
       if (otros.length) top.push({ n: t("otros"), moneda: s.m, v: otros.reduce((a, x) => a + x.v, 0), c: otros.reduce((a, x) => a + x.c, 0) });
-      return [r.sumas.length ? el("div", { class: "total" }, r.sumas.map((x) => el("strong", { textContent: plata(x.v, x.m) })), el("span", { class: "ayuda", textContent: t("sumaDocs", { n: r.docs.filter((d) => d.total !== null).length }) })) : null,
+      return [sumaDe(r),
         top.length > 1 ? el("ul", { class: "barras" }, top.map((x) => el("li", {}, el("span", { textContent: x.n || t("sinProv") }), el("b", { textContent: plata(Math.round(x.v * 100) / 100, x.moneda) }), el("i", { style: `width:${Math.max(1, x.v / Math.max(...top.map((y) => y.v)) * 100)}%` })))) : null,
         el("button", { id: "b-reporte", class: "seg", onclick: () => reporte(m, r) }, icono("bajar"), t("reporte")), el("ul", { class: "docs" }, r.docs.map(item))];
     }
     // 회계 담당에게 보낼 한 달 목록: 서류 한 장이 한 줄
-    async function reporte(m, r) { if (r.docs.some((d) => A.impuesto(d) !== null || A.porNombre(d, "nit"))) return conIva(m, r); const h = t("reporteCols"), b = root.XL.create(m, h, r.docs.slice().sort((a, b) => (A.dia(a) < A.dia(b) ? -1 : 1)).map((d) => [A.dia(d), d.prov, d.docno, d.moneda, d.total === null ? "" : String(d.total), String(d.filas.length), d.nombre]), ["date", "text", "text", "text", "number", "number", "text"]); await bajarBytes(b, t("docs") + " " + m + ".xlsx"); }
+    async function reporte(m, r) { if (S.docs.some((d) => A.impuesto(d) !== null || A.porNombre(d, "nit"))) return conIva(m, r); const h = t("reporteCols"), b = root.XL.create(m, h, r.docs.slice().sort((a, b) => (A.dia(a) < A.dia(b) ? -1 : 1)).map((d) => [A.dia(d), d.prov, A.numeroDe(d), d.moneda, d.total === null ? "" : String(d.total), String(d.filas.length), d.nombre]), ["date", "text", "text", "text", "number", "number", "text"]); await bajarBytes(b, t("docs") + " " + m + ".xlsx"); }
     // 세금 계산서가 있는 달: NIT, Serie, 세금 뺀 금액, IVA를 함께 적고 맨 아래에 합계를 둔다. 서류에 없는 값은 셈해서 채우지 않는다
     async function conIva(m, r) {
-      const L = r.docs.slice().sort((a, b) => (A.dia(a) < A.dia(b) ? -1 : 1)), n = (v) => (v === null ? "" : String(Math.round(v * 100) / 100)), F = L.map((d) => { const i = A.impuesto(d); return [A.dia(d), d.prov, A.porNombre(d, "nit"), A.porNombre(d, "serie"), d.docno, d.moneda, i === null || d.total === null ? "" : n(d.total - i), n(i), n(d.total), d.nombre]; });
-      if (new Set(L.filter((d) => d.total !== null).map((d) => d.moneda)).size === 1) F.push(["", t("suma"), "", "", "", "", ...[6, 7, 8].map((k) => n(F.reduce((a, f) => a + (+f[k] || 0), 0))), ""]);
+      const L = r.docs.slice().sort((a, b) => (A.dia(a) < A.dia(b) ? -1 : 1)), n = (v) => (v === null ? "" : String(Math.round(v * 100) / 100)), F = L.map((d) => { const i = A.impuesto(d); return [A.dia(d), d.prov, A.porNombre(d, "nit"), A.porNombre(d, "serie"), A.numeroDe(d), d.moneda, i === null || d.total === null ? "" : n(d.total - i), n(i), n(d.total), d.nombre]; });
+      if (r.sumas.length === 1) F.push(["", t("suma"), "", "", "", "", ...[6, 7, 8].map((k) => n(F.reduce((a, f) => a + (+f[k] || 0), 0))), ""]);
       await bajarBytes(root.XL.create(m, t("reporteIva"), F, ["date", "text", "text", "text", "text", "text", "number", "number", "number", "text"]), t("docs") + " " + m + ".xlsx");
     }
     // 물건 하나의 값이 어떻게 바뀌었나
