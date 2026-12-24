@@ -27,22 +27,23 @@ function horizonte(hasta, { desde = null } = {}) {
   const r = R.lugar(C.kmTotal(S, hasta)), a = desde && desde[2] !== r.aqui[2] ? `<div class="sale">${R.paisaje(desde[2])}</div>` : '';
   return `<div class="suelo${a ? ' llega' : ''}">${a}${R.paisaje(r.aqui[2])}${svgMoto()}</div>`;
 }
-// El mes en cuadritos: los primeros días pagan la moto, los demás son suyos
-function tira({ solo = false } = {}) {
-  const x = C.mesMoto(S, hoy()); if (!x) return ''; const m = mesT(C.aFecha(hoy())), n = x.faltan, hasta = x.celdas.length + n, tope = Math.max(x.dias, hasta);
-  const f = x.libre === hoy() ? t('libreHoy', { m }) : x.libre ? t('suyo', { q: `<b>${dinero(x.suyo)}</b>`, m }) : t('faltaQ', { q: `<b>${dinero(x.falta)}</b>`, m, d: nDias(n) });
-  return `<button class="tira" data-a="mes" data-v="${x.m}">${solo ? '' : `<span>${f}</span>`}<span class="tr">${Array.from({ length: tope }, (_, i) => { const c = x.celdas[i]; return `<i class="${c === undefined ? i < hasta && n ? 'pend' : '' : 'si'}"${c === undefined ? '' : ` style="--c:${Math.round(c * 100)}%"`}></i>`; }).join('')}</span></button>`;
-}
 const lenguaN = () => ({ es: 0, en: 1, ko: 2 })[idioma()], sitio = p => p[1][lenguaN()];
 const postalDe = v => { const [a, i] = v.split('|').map(Number), L = R.llegadas(C.todos(S)); return L.find(x => x.vuelta === a && x.i === i) || L.at(-1); };
 const uni = () => idioma() === 'ko' ? '' : ' '; const nDias = n => n === 1 ? t('dias1') : t('diasN', { n });
+
+// Cuatro ratos del día, cada uno con su cielo
+const fr = (k, c = '') => t(`fr_${k}${c}`), porH = n => t('porHs', { q: dinero(n) });
+const colum = (L, { anima = false } = {}) => { const mx = Math.max(1, ...L.map(x => x.hora || 0)); return `<div class="columnas${anima ? ' sube' : ''}">${L.map((x, i) => `<div class="co${x.hora === undefined ? ' vacia' : x.viejo ? ' vieja' : ''}" style="--i:${i}">${x.hora === undefined ? '<em>?</em>' : `<em class="n">${dinero(x.hora)}</em>`}<i class="f-${x.k}" style="height:${x.hora === undefined ? 14 : Math.max(8, x.hora / mx * 100).toFixed(1)}%"></i><span>${fr(x.k)}</span></div>`).join('')}</div>`; };
+// Requisito para comparar: el mejor rato contra el peor, de hoy o de antes
+function compara(L) {
+  const c = L.filter(x => x.hora !== undefined).sort((a, b) => b.hora - a.hora); if (c.length < 2) return null; const a = c[0], b = c.at(-1); return { a, b, dif: a.hora - b.hora, veces: b.hora > 0 ? a.hora / b.hora : 0 };
+}
 
 // ---- moverse ----
 function ir(v, { atras = false } = {}) { if (!atras) history.pushState(1, ''); V = v; pintar(); }
 const casa = (p = 'hoy') => { V = { p }; pintar(); };
 function volver() {
-  if (V.p === 'flujo' && V.i > 0) { if (V.i === 3) V.pasos.pop(); V.i--; return pintar(), true; }
-  if (V.p === 'intro' && V.i) { V.i = 0; return pintar(), true; }
+  if (V.p === 'flujo' && V.i > 0) { if (V.sub) V.sub = ''; else V.i--; return pintar(), true; }
   if (V.vuelve) { V = V.vuelve; return pintar(), true; }
   if (V.p !== 'hoy' && V.p !== 'intro' && !V.primero) { casa(); return true; } return false;
 }
@@ -81,7 +82,7 @@ function gasto() {
 // Lo que se ve en la pantalla de inicio del teléfono
 function paraWidget() {
   const l = C.lunes(hoy()), w = C.semana(S, l), r = R.lugar(C.kmTotal(S));
-  return { hasta: +C.aFecha(C.mas(l, 7)), tit: t('wTit'), val: w.n || S.oculto ? dinero(w.neto) : dinero(0), sub: t('wSub', { l: sitio(r.sig), n: km(r.falta) }), nada: dinero(0) };
+  return { hasta: +C.aFecha(C.mas(l, 7)), tit: t('wTit'), val: dinero(w.neto), sub: t('wSub', { l: sitio(r.sig), n: km(r.falta) }), nada: dinero(0) };
 }
 
 function ruta() {
@@ -89,88 +90,56 @@ function ruta() {
   return `<button class="ruta" data-a="viaje"><span class="reng"><span>${t('ruta')}</span><span class="n">${km(k)} km</span></span><span class="suelo va hora-${cielo(C.horaFin(S) ?? 12)}">${R.paisaje(r.aqui[2])}<div style="left:${(2 + r.parte * 60).toFixed(1)}%">${svgMoto()}</div></span><span class="tramo"><span>${esc(sitio(r.aqui))}</span><span>${esc(sitio(r.sig))}</span></span><u>${t('verViaje')}</u></button>`;
 }
 
-// ---- primera vez: la cuenta de un día de ejemplo, contada sola ----
-const EJ = [['gas', 45], ['motoC', 14], ['fijoC', 25]];
-const ejemplo = () => { const f = C.MONEDAS[S.moneda].f, r = n => { const e = 10 ** Math.max(0, Math.floor(Math.log10(n * f)) - 1); return Math.max(1, Math.round(n * f / e) * e); }; const ent = r(390), G = EJ.map(([k, n]) => [k, r(n)]); return { ent, G }; };
 const lenguas = () => `<div class="len" role="group" aria-label="${t('idioma')}">${Object.entries(IDIOMAS).map(([k, n]) => `<button data-a="idioma" data-v="${k}" lang="${k}" aria-pressed="${k === S.idioma}">${n}</button>`).join('')}</div>`;
-let relojes = [];
-function contarEjemplo() {
-  relojes.forEach(clearTimeout); relojes = []; const o = $('#ej'); if (!o) return;
-  const { ent, G } = ejemplo(), F = [...app.querySelectorAll('.ej')], quieto = matchMedia('(prefers-reduced-motion:reduce)').matches; let v = ent;
-  const fin = () => { $('#ejl').textContent = t('ejQueda'); };
-  if (quieto) { v -= G.reduce((a, g) => a + g[1], 0); o.textContent = dinero(v); F.forEach(x => x.classList.add('ya')); return fin(); }
-  G.forEach(([, n], i) => relojes.push(setTimeout(() => { if (!o.isConnected) return; const de = dinero(v); v -= n; o.setAttribute('aria-label', dinero(v)); o.innerHTML = odometro(dinero(v), de); F[i].classList.add('ya'); if (i === 2) fin(); }, 900 + i * 800)));
-}
-
 // Cifra sobre cada barra de la semana: sin símbolo, y 55.6k cuando no cabe
 const corto = n => new Intl.NumberFormat(S.idioma === 'ko' ? 'en' : S.idioma, Math.abs(n) >= 1e4 ? { notation: 'compact', maximumSignificantDigits: 3 } : { maximumFractionDigits: 0 }).format(n).replace(/\s/g, '').replace('mil', 'k');
 
 // ---- pantallas ----
 const P = {
   hoy() {
-    const f = hoy(), L = C.todos(S), d = L.find(x => x.f === f);
-    const cab = `<div class="cab"><b>Me Quedó</b>${S.dias.length ? `<button class="bic" data-a="ojo" aria-label="${t(S.oculto ? 'ver1' : 'ocultar')}">${S.oculto ? I.ojoNo : I.ojo}</button>` : ''}<button class="bic" data-a="ajustes" aria-label="${t('ajustes')}">${I.ajustes}</button></div>`;
-    if (S.turno) {
-      const ini = new Date(S.turno.ini), viejo = ahora() - ini > 18 * 36e5;
-      return `<div class="vista hora-${cielo(horaYa())}">${cab}<div class="cielo"><p class="frase">${t('rodando', { h: viejo ? fechaC(ini) : horaT(ini) })}</p><p style="margin-top:14px">${t(viejo ? 'viejo' : 'guarde')}</p>${horizonte()}</div><div class="camino anda"><div class="franja"></div><div class="acc"><button class="pri" data-a="termine">${t(viejo ? 'apuntarEse' : 'termine')}</button><button class="lk" data-a="nosali">${t(viejo ? 'descartar' : 'noSali')}</button></div></div></div>${nav('hoy')}`;
-    }
-    if (d) return cuadro(d, { titulo: tituloDia(d), cab, pie: pieDia(d) + tira() + `<div class="lks"><button class="lk" data-a="corregirhoy">${t('corregirHoy')}</button><button class="lk" data-a="otra">${t('otraSalida')}</button></div>`, abajo: nav('hoy') });
-    const w = C.semana(S, C.lunes(f)), px = C.proxima(S), x = C.mesMoto(S, f), mm = mesT(C.aFecha(f)), g = dinero(x.suyo);
-    const mj = C.mejorDia(S), gf = dinero(x.falta), lin = (a, v, l, q) => `<button class="lin" data-a="${a}" data-v="${v}"><span>${esc(l)}</span><b class="n">${q}</b></button>`;
-    const N = [lin('mes', x.m, t('cuestaMes', { m: mm }), dinero(x.costo)), lin('tab', 'semana', t('sem0'), dinero(w.neto))]; if (px && px.dias <= 5) N.push(lin('tab', 'moto', t(px.p.id), px.dias ? t('enN', { n: nDias(px.dias) }) : t('yaToca'))); else if (mj) N.push(lin('tab', 'semana', t('mejorL', { d: diaPl(mj.mejor.dia) }), t('porH', { q: dinero(mj.mejor.hora) })));
-    return `<div class="vista hora-${cielo(horaYa())}">${cab}<div class="cielo">${x.libre ? `<h1>${t('suyoT', { m: mm })}</h1><output class="n gran${largo(g)}">${g}</output><p>${t('suyoA')}</p>` : `<h1>${t('faltaT', { m: mm })}</h1><output class="n gran${largo(gf)}">${gf}</output><p class="exp">${t('faltaA', { d: nDias(x.faltan) })}</p>`}${tira({ solo: true })}
-    ${N.join('')}${horizonte()}</div>
-    <div class="camino"><div class="acc"><button class="pri" data-a="apuntar">${t('apuntarHoy')}</button><button class="lk" data-a="salgo">${t('salgo')}</button></div></div></div>${nav('hoy')}`;
+    const f = hoy(), T = C.todos(S), d = T.find(x => x.f === f), g = d ? C.mas(f, 1) : f, q = C.consejo(S, g), w = C.semana(S, C.lunes(f)), px = C.proxima(S), M = C.mapa(S), mx = Math.max(1, ...M.flat().map(x => x.hora || 0)), prob = M.flat().filter(x => x.n).length;
+    const cab = `<div class="cab"><b>Me Quedó</b><button class="bic" data-a="ojo" aria-label="${t(S.oculto ? 'ver1' : 'ocultar')}">${S.oculto ? I.ojoNo : I.ojo}</button><button class="bic" data-a="ajustes" aria-label="${t('ajustes')}">${I.ajustes}</button></div>`, dd = dia(C.aFecha(g), 'long');
+    const lin = (a, v, l, x) => `<button class="lin" data-a="${a}" data-v="${v}"><span>${esc(l)}</span><b class="n">${x}</b></button>`;
+    const dow = i => (i + 1) % 7, hoyD = C.aFecha(g).getDay();
+    return `<div class="vista inicio f-${q.k}">${cab}<div class="cielo"><h1>${esc(cap(t(d ? 'manana' : 'esteDia', { d: dd })))}${q.probar ? '' : ', ' + t('salga')}</h1><p class="lug">${fr(q.k, q.probar ? 'P' : '')}</p><p>${q.probar ? t('probar', { a: fr(q.otra, 'E'), q: porH(q.horaOtra) }) : t('deja', { q: porH(q.hora) }) + (q.dif > 0.5 ? ' ' + t('masQue', { q: dinero(q.dif), b: fr(q.peor, 'E') }) : '')}</p></div>
+    <div class="mapa"><div class="mt1"><b>${t('mapa')}</b><span>${t('probados', { a: prob, b: 28 })}</span></div><div class="cuad7"><span></span>${Array.from({ length: 7 }, (_, i) => `<span${dow(i) === hoyD ? ' class="ya"' : ''}>${dia(new Date(2026, 1, 2 + i), 'narrow')}</span>`).join('')}${C.FR.map((k, y) => `<span class="fl">${fr(k)}</span>${Array.from({ length: 7 }, (_, i) => { const c = M[dow(i)][y]; return `<button data-a="celda" data-v="${dow(i)}|${y}" class="f-${k}${c.n ? ' si' : ''}${dow(i) === hoyD && k === q.k ? ' reco' : ''}" aria-label="${dia(new Date(2026, 1, 2 + i), 'long')}, ${fr(k)}${c.n ? ', ' + porH(c.hora) : ''}">${c.n ? `<i style="height:${Math.max(14, c.hora / mx * 100).toFixed(0)}%"></i>` : ''}</button>`; }).join('')}`).join('')}</div>
+    ${S.dias.some(x => x.fr) ? lin('plan', '', t('plan'), t('probarla')) : ''}${d ? lin('dia', f, tituloDia(d), dinero(d.neto)) : ''}${lin('tab', 'semana', t('sem0'), dinero(w.neto))}${px && px.dias <= 5 && !d ? lin('tab', 'moto', t(px.p.id), px.dias ? t('enN', { n: nDias(px.dias) }) : t('yaToca')) : ''}</div>
+    <div class="camino"><div class="acc">${d ? `<button class="pri" data-a="otra">${t('otraSalida')}</button>` : `<button class="pri" data-a="apuntar">${t('apuntarHoy')}</button>`}</div></div></div>${nav('hoy')}`;
   },
-  // Solo la primera vez: qué es la app, en dos pantallas
   intro() {
-    if (V.i) return P.ejemplo();
-    return `<div class="vista intro hora-${cielo(horaYa())}">${V.vuelve ? cabeza('Me Quedó') : `<div class="cab"><b>Me Quedó</b>${lenguas()}</div>`}
-    <div class="cielo"><p class="frase">${t('intro')}</p>${horizonte()}</div>
-    <div class="camino"><div class="anual ola" aria-hidden="true">${Array.from({ length: 312 }, (_, i) => `<i style="--i:${i % 26 + Math.floor(i / 26) * 3}"></i>`).join('')}</div><p class="ano">${t('introA')}</p><div class="acc"><button class="pri" data-a="introfin">${t('averiguar')}</button><button class="lk" data-a="intro2">${t('verEj')}</button></div></div></div>`;
+    return `<div class="vista intro hora-dia">${V.vuelve ? cabeza('Me Quedó') : `<div class="cab"><b>Me Quedó</b>${lenguas()}</div>`}
+    <div class="cielo"><p class="frase">${t('intro')}</p><p class="ejl">${t('introA')}</p>${horizonte()}</div>
+    <div class="camino"><p class="porh">${t('apueste')}</p><div class="columnas duda">${C.FR.map((k, i) => `<button class="co" data-a="apuesta" data-v="${k}" style="--i:${i}"><em>?</em><i class="f-${k}"></i><span>${fr(k)}</span></button>`).join('')}</div><div class="acc">${V.vuelve ? '' : `<button class="lk" data-a="traer">${t('yaTengo')}</button><input type="file" id="arch" accept=".json,application/json" hidden>`}</div></div></div>`;
   },
   privacidad() {
     const x = POLITICA[S.idioma];
     return `<div class="pag">${cabeza(x.tit)}<p class="gr">${x.pie.replace('{f}', FECHA)}</p>${x.P.map(([a, b]) => `<h2 style="margin-top:22px">${a}</h2><p>${b}</p>`).join('')}${CORREO ? `<p style="margin-top:22px">${x.contacto.replace('{c}', CORREO)}</p>` : ''}</div>`;
   },
-  ejemplo() {
-    const { ent, G } = ejemplo(), x = dinero(ent);
-    return `<div class="vista ini hora-${cielo(horaYa())}">${cabeza(t('ejemploD'))}
-    <div class="cielo"><p class="frase">${t('primera')}</p><p class="ejl" id="ejl">${t('ejEntra')}</p><output class="n gran${largo(x)}" id="ej">${x}</output>${horizonte()}</div>
-    <div class="camino"><div class="ejs">${G.map(([k, n]) => `<div class="franja ej"><span>${t(k)}</span><span class="n">−${dinero(n)}</span></div>`).join('')}</div><div class="acc"><button class="pri" data-a="${V.p === 'intro' ? 'introfin' : 'volver'}">${t(V.p === 'intro' ? 'empezar' : 'miDia')}</button></div></div></div>`;
-  },
   flujo() {
-    const x = V.x, paso = V.pasos[V.i], sk = `flujo hora-${cielo(x.fin)}`, va = `<div class="suelo va">${R.paisaje(R.lugar(C.kmTotal(S, C.mas(x.f, -1))).aqui[2])}<div style="left:${[2, 30, 58, 58][V.i]}%">${svgMoto()}</div></div>`, cab = cabeza(x.f === hoy() ? t('hoy') : fechaT(C.aFecha(x.f)), { paso: V.i < 3 && `${V.i + 1} / ${V.primero ? 2 : 3}` });
-    if (paso === 'ent' && V.primero) return `<div class="${sk} primero"><div class="cab"><b>Me Quedó</b>${lenguas()}</div><div class="preg"><h1>${t('qEnt1')}</h1><p>${t(x.entT ? 'qEntA' : 'qEnt1A')}</p><div class="lks"><button class="lk" data-a="ejemplo">${t('verEj')}</button><button class="lk" data-a="traer">${t('yaTengo')}</button><input type="file" id="arch" accept=".json,application/json" hidden></div>${cifra(x.entT)}</div>${va}${teclas(t('sig'))}</div>`;
-    if (paso === 'ent') return `<div class="${sk}">${cab}<div class="preg"><h1>${t(V.junta ? 'qMas' : 'qEnt')}</h1><p>${V.junta ? t('qMasA', { q: dinero(S.dias.find(d => d.f === x.f)?.ent || 0, { ver: true }) }) : t('qEntA')}</p>${cifra(x.entT)}</div>${va}${teclas(t('sig'))}</div>`;
+    const x = V.x, L = ['fr', ...x.sel, 'gas'], paso = V.sub || L[V.i], k = x.fr[paso] ? paso : x.sel.at(-1) || 'd', sk = `flujo f-${k}`, u = V.i / Math.max(1, L.length - 1) * 58 + 2, va = `<div class="suelo va">${R.paisaje(R.lugar(C.kmTotal(S, C.mas(x.f, -1))).aqui[2])}<div style="left:${u.toFixed(0)}%">${svgMoto()}</div></div>`, cab = cabeza(x.f === hoy() ? t('hoy') : fechaT(C.aFecha(x.f)), { paso: !V.sub && x.sel.length && `${V.i + 1} / ${L.length}` });
+    if (paso === 'fr') return `<div class="flujo eleg">${V.primero ? `<div class="cab" style="padding-left:20px"><b>Me Quedó</b>${lenguas()}</div>` : cab}<div class="eh"><h1>${t(V.junta ? 'qFrM' : x.f === hoy() ? 'qFr' : 'qFrD')}</h1><p>${t('qFrA')}</p></div><div class="bandas">${C.FR.map(q => `<button data-a="franja" data-v="${q}" class="f-${q}" aria-pressed="${x.sel.includes(q)}"><b>${fr(q)}</b><small>${t('frh_' + q)}</small>${x.sel.includes(q) ? svgMoto() : ''}</button>`).join('')}</div><div class="pie asf"><button class="pri" data-a="sig">${t('sig')}</button></div></div>`;
+    if (x.fr[paso]) { const z = x.fr[paso]; return `<div class="${sk}">${cab}<div class="preg"><h1>${t('qHizo', { f: fr(paso, 'E') })}</h1><div class="cont chico"><button data-a="hora" data-v="-30" aria-label="${t('menos')}">−</button><output class="n">${t('horasN', { n: h1(z.min / 60) })}</output><button data-a="hora" data-v="30" aria-label="${t('mas')}">+</button></div>${cifra(z.t)}</div>${va}${teclas(t('sig'))}</div>`; }
     if (paso === 'gas') {
-      const n = C.sumar(x.echT), q = V.junta ? 0 : C.quedaGas(S, x.f), sug = x.dura || C.sugerirDura(S, n, x.f);
-      return `<div class="${sk}">${cab}<div class="preg"><h1>${t('qGas')}</h1>${n ? `<p>${t('dura')}</p><div class="op siete">${[1, 2, 3, 4, 5, 6, 7].map(k => `<button data-a="dura" data-v="${k}" aria-pressed="${k === sug}">${k}</button>`).join('')}</div>` : q ? `<p>${t('gasAntes', { q: dinero(q, { ver: true }) })}</p>` : ''}${cifra(x.echT)}</div>${va}${teclas(t(n ? V.primero ? 'ver' : 'sig' : 'noEche'))}</div>`;
+      const n = C.sumar(x.echT), q = V.junta ? 0 : C.quedaGas(S, x.f), sug = x.dura || C.sugerirDura(S, n, x.f), o = C.sumar(x.otroT);
+      return `<div class="${sk}">${cab}<div class="preg"><h1>${t('qGas')}</h1>${n ? `<p>${t('dura')}</p><div class="op siete">${[1, 2, 3, 4, 5, 6, 7].map(k => `<button data-a="dura" data-v="${k}" aria-pressed="${k === sug}">${k}</button>`).join('')}</div>` : `${q ? `<p>${t('gasAntes', { q: dinero(q, { ver: true }) })}</p>` : ''}<div class="lks"><button class="lk" data-a="sub" data-v="km">${km(x.km)} km. ${t('cambiar')}</button><button class="lk" data-a="sub" data-v="otro">${o ? t('otroC') + ': ' + dinero(o, { ver: true }) : t('otroG')}</button></div>`}${cifra(x.echT)}</div>${va}${teclas(t(n ? 'ver' : 'noEche'))}</div>`;
     }
-    if (paso === 'otro' || paso === 'km') return `<div class="${sk}">${cab}<div class="preg"><h1>${t(paso === 'km' ? 'qKm' : 'qOtro')}</h1>${paso === 'otro' ? `<p>${t('qOtroA')}</p>` : ''}${cifra(paso === 'km' ? x.kmT : x.otroT, paso === 'km' && 'km')}</div>${va}${teclas(t('listo'), 'subpaso')}</div>`;
-    const K = [['poco', .6], ['normal', 1], ['mucho', 1.5]].map(([k, z]) => [k, Math.round(S.km * z / 5) * 5]), o = C.sumar(x.otroT);
-    return `<div class="${sk}">${cab}<div class="preg"><h1>${t('qJor')}</h1><div class="lab">${t('horas')}</div><div class="cont"><button data-a="hora" data-v="-30" aria-label="${t('menos')}">−</button><output class="n">${t('horasN', { n: h1(x.min / 60) })}</output><button data-a="hora" data-v="30" aria-label="${t('mas')}">+</button></div>
-    <div class="lab">${t('rodo')}</div><div class="op igual">${K.map(([k, n]) => `<button data-a="km" data-v="${n}" aria-pressed="${n === x.km}">${t(k)}<small>${n} km</small></button>`).join('')}</div><div class="lks"><button class="lk" data-a="kmexacto">${K.some(k => k[1] === x.km) ? t('exacto') : km(x.km) + ' km'}</button><button class="lk" data-a="otro">${o ? t('otroC') + ': ' + dinero(o, { ver: true }) : t('otroG')}</button></div></div>${va}<div class="pie asf"><button class="pri" data-a="cerrar">${t('ver')}</button></div></div>`;
+    return `<div class="${sk}">${cab}<div class="preg"><h1>${t(paso === 'km' ? 'qKm' : 'qOtro')}</h1>${paso === 'otro' ? `<p>${t('qOtroA')}</p>` : ''}${cifra(paso === 'km' ? x.kmT : x.otroT, paso === 'km' && 'km')}</div>${va}${teclas(t('listo'), 'subfin')}</div>`;
   },
-  // El primer resultado: lo que le quedó hoy y cuántos días del año trabaja para la moto
-  primer(d) {
-    const m = C.diasMoto(d), F = [['gas', 'gas'], ['moto', 'motoC'], ['fijo', 'cuotaMoto']], neto = dinero(Math.max(0, d.neto)), q = F.flatMap(([k]) => Array(m[k]).fill(k));
-    return `<div class="vista primer hora-${cielo(d.fin)}"><div class="cab"><b>Me Quedó</b></div><div class="cielo"><h1>${tituloDia(d)}</h1><output class="n gran${largo(neto)}" id="neto">${d.neto < 0 ? dinero(d.neto) : neto}</output><p>${t('deEntro', { q: dinero(d.ent) })}</p><div class="suelo">${R.paisaje('agua')}${svgMoto()}</div></div>
-    <div class="camino">${F.filter(([k]) => k !== 'fijo' || d.fijo).map(([k, x]) => `<button class="franja c-${k}" data-a="${{ gas: 'porque', moto: 'jornada', fijo: 'fijo' }[k]}" data-v="${k}|${d.f}"><span>${t(x)}<small>${k === 'moto' ? t('contamos', { k: km(d.km) }) : k === 'fijo' ? t('entre', { q: dinero(S.fijo) }) : ''}</small></span><span class="n">−${dinero(d[k])}</span></button>`).join('')}
-    <div class="anual" data-n="${m.n}" aria-hidden="true">${Array.from({ length: m.total }, (_, i) => `<i${q[i] ? ` class="c-${q[i]}"` : ''}></i>`).join('')}</div><p class="ano">${t('alAno', { n: `<b><span id="reloj">${m.n}</span>${uni()}${t('dias')}</b>` })}</p>
-    <div class="acc">${S.fijo || S.sinCuota ? `<button class="pri" data-a="fin">${t('listo')}</button><button class="lk" data-a="compano">${t('mandar')}</button>` : `<button class="pri" data-a="fijo">${t('sumarCuota')}</button><button class="lk" data-a="sincuota">${t('noPago')}</button>`}</div></div></div>`;
+  // Armar la semana tocando ratos: cuánto quedaría, contra cómo trabaja ahora
+  plan() {
+    const E = C.espera(S), n = C.sumaPlan(S, E, V.sel), u = C.sumaPlan(S, E, C.planUsual(S)), dif = n.neto - u.neto, dow = i => (i + 1) % 7, igual = V.sel.join() === C.planUsual(S).join(), g = dinero(n.neto);
+    return `<div class="vista planea">${cabeza(t('planT'))}<div class="cielo"><h1>${t('quedarian')}</h1><output class="n gran lg${largo(g)}" id="neto">${g}</output><p>${t('horasN', { n: h1(n.horas) })}${n.horas ? ', ' + porH(n.neto / n.horas) : ''}</p><p class="dif">${igual ? t('planYa') : Math.abs(dif) < 1 ? t('planIgual') : t(dif > 0 ? 'planMas' : 'planMenos', { q: `<b>${dinero(Math.abs(dif))}</b>`, h: t('horasN', { n: h1(Math.abs(n.horas - u.horas)) }), s: n.horas > u.horas + .1 ? '+' : n.horas < u.horas - .1 ? '−' : '' })}</p></div>
+    <div class="mapa"><p class="gr">${t('planA')}</p><div class="cuad7 gr7"><span></span>${Array.from({ length: 7 }, (_, i) => `<span>${dia(new Date(2026, 1, 2 + i), 'narrow')}</span>`).join('')}${C.FR.map((k, y) => `<span class="fl">${fr(k)}</span>${Array.from({ length: 7 }, (_, i) => { const w = dow(i), e = E[w][y], c = `${w}|${y}`; return `<button data-a="pon" data-v="${c}" class="f-${k}" aria-pressed="${V.sel.includes(c)}" aria-label="${dia(new Date(2026, 1, 2 + i), 'long')}, ${fr(k)}"${e === null ? ' data-no' : ''}>${e === null ? '?' : S.oculto ? '·' : Math.round(e) > 999 ? Math.round(e / 1000) + 'k' : Math.round(e)}</button>`; }).join('')}`).join('')}</div></div>
+    <div class="camino"><div class="acc"><button class="pri" data-a="mejorplan">${t('planMejor')}</button><button class="lk" data-a="usual">${t('planUsual')}</button></div></div></div>`;
   },
+  // El resultado: cuánto dejó cada rato por hora, y qué pasaría si cambia uno por otro
   res() {
-    const d = C.todos(S).find(x => x.f === V.f); if (S.dias.length === 1) return P.primer(d); const de = R.lugar(C.kmTotal(S, V.f) - d.km), ll = R.lugar(C.kmTotal(S, V.f)).aqui !== de.aqui, cuota = !S.fijo && S.dias.length <= 3;
-    
-    const pide = Tel.puedeAvisar && S.aviso === null && S.dias.length >= 2;
-    return cuadro(d, { anima: true, hor: { desde: ll && de.aqui }, titulo: tituloDia(d), cab: '<div class="cab"></div>', pie: pieDia(d) + tira() + (cuota ? `<p><button class="lk" data-a="fijo">${t('sumarCuota')}</button></p>` : ''), abajo: `<div class="pie" style="padding-bottom:calc(16px + var(--sab))">${pide ? `<p style="margin-bottom:8px">${t('pedirAviso')}</p><div class="op igual" style="margin:0 0 10px"><button data-a="aviso" data-v="1">${t('si')}</button><button data-a="aviso" data-v="">${t('no')}</button></div>` : ''}<button class="pri" data-a="fin">${t('listo')}</button></div>` });
-  },
-  // Una vez al mes: el día en que termina de pagar la moto
-  libre() {
-    const x = C.mesMoto(S, hoy()), m = mesT(C.aFecha(hoy()));
-    return `<div class="vista libre"><div class="cab"><b>Me Quedó</b></div><div class="cielo"><p class="frase">${t('libreT')}</p><p class="luego">${t('libreA', { m, d: fechaT(C.aFecha(hoy())) })}</p><div class="tr grande">${x.celdas.map((c, i) => `<i class="si" style="--c:${Math.round(c * 100)}%;--i:${i}"></i>`).join('')}${Array.from({ length: Math.max(0, x.dias - x.celdas.length) }, (_, i) => `<i class="mio" style="--i:${i + x.celdas.length}"></i>`).join('')}</div><p class="luego">${t('libreB', { n: nDias(Math.max(1, x.dias - x.celdas.length)) })}</p><div class="suelo">${R.paisaje(R.lugar(C.kmTotal(S)).aqui[2])}${svgMoto()}</div></div>
-    <div class="camino"><div class="acc"><button class="pri" data-a="fin">${t('listo')}</button><button class="lk" data-a="mandalibre">${t('mandar')}</button></div></div></div>`;
+    const d = C.todos(S).find(x => x.f === V.f), L = C.ratos(S, V.f), c = compara(L.filter(x => !x.nuevo)), neto = dinero(d.neto), solo = L.filter(x => x.hora !== undefined).length < 2, una = L.find(x => x.hora !== undefined), n = C.novedadRato(S, V.f);
+    const fuerte = solo || !c ? t('unRato', { a: fr(una.k, 'E'), q: `<b>${dinero(una.hora)}</b>` }) : c.dif < c.a.hora * .08 ? t('parejo') : c.veces >= 1.5 && c.veces < 10 ? t('vale', { a: fr(c.a.k, 'E'), b: fr(c.b.k, 'D'), n: `<b>${c.veces.toFixed(1).replace('.0', '')}</b>` }) : t('valeMas', { a: fr(c.a.k, 'E'), b: fr(c.b.k, 'E'), q: `<b>${dinero(c.dif)}</b>` });
+    const y = S.dias.length < 4 && S.cree, hizo = y && L.find(x => x.k === y).hora !== undefined, ap = !y ? '' : solo || !c ? hizo ? '' : t('apFalta', { a: fr(y, 'E') }) : c.dif < c.a.hora * .08 ? '' : c.a.k === y ? t('apSi') : hizo ? t('apNo', { a: fr(y, 'E') }) : t('apFalta', { a: fr(y, 'E') });
+    const luego = solo || !c ? t('otroRato') : c.dif < c.a.hora * .08 ? t('parejoA') : t('cambio', { a: fr(c.a.k, 'H'), b: fr(c.b.k, 'D'), q: dinero(c.dif * 2) });
+    return `<div class="vista resu f-${d.fr ? C.FR.filter(k => d.fr[k]).at(-1) : 'd'}"><div class="cab"></div><div class="cielo"><h1>${tituloDia(d)}</h1><output class="n gran lg" id="neto">${neto}</output><p>${t('deEntro', { q: dinero(d.ent) })} <button class="lk" data-a="dia" data-v="${d.f}">${t('verGastos')}</button></p></div>
+    <div class="camino"><p class="porh">${t('porRato')}</p>${colum(L, { anima: true })}<p class="fuerte">${ap ? `<span>${ap}</span> ` : ''}${fuerte}</p><p class="luego">${n ? `<b>${esc(t(n.k, { q: porH(n.q), a: fr(n.f, 'E'), d: diaPl(C.aFecha(d.f).getDay()) }))}</b> ` : ''}${luego}</p><div class="acc"><button class="pri" data-a="fin">${t('listo')}</button><button class="lk" data-a="${!S.fijo && S.dias.length <= 2 ? 'fijo' : 'compratos'}">${t(!S.fijo && S.dias.length <= 2 ? 'sumarCuota' : 'mandarR')}</button></div></div></div>`;
   },
   semana() {
     const f = hoy(), ini = C.mas(C.lunes(f), -7 * (V.a || 0)), w = C.semana(S, ini), T = C.todos(S), D = Array.from({ length: 7 }, (_, i) => { const x = C.mas(ini, i); return { f: x, d: T.find(q => q.f === x) }; });
@@ -195,7 +164,6 @@ const P = {
     ${j.n ? `<output class="n tot${largo(g)}" style="display:block">${g}</output><p>${t('deEntro', { q: dinero(j.ent) })}. ${nDias(j.n)}</p>${cm ? `<p><b>${t(cm.dif >= 0 ? 'masMes' : 'menosMes', { q: dinero(Math.abs(cm.dif)), m: mesT(C.aFecha(ant + '-01')) })}</b>${cm.parcial ? ' ' + t('mismoDia') : ''}</p>` : ''}` : `<p class="gr">${t('mesVacio')}</p>`}
     <div class="cal">${Array.from({ length: 7 }, (_, i) => `<span>${dia(new Date(2026, 1, 2 + i), 'narrow')}</span>`).join('')}${'<i></i>'.repeat(hueco)}${Array.from({ length: N }, (_, i) => { const x = `${m}-${String(i + 1).padStart(2, '0')}`, d = L.find(q => q.f === x), c = d && Math.min(100, Math.max(8, d.ent ? d.costo / d.ent * 100 : 100)); return `<button data-a="${d ? 'dia' : x <= f ? 'nuevo' : ''}" data-v="${x}" ${x > f ? 'disabled' : ''} class="${d ? 'si hora-' + cielo(d.fin) : ''}${x === f ? ' hoy' : ''}"${d ? ` style="--c:${c.toFixed(0)}%"` : ''} aria-label="${fechaT(C.aFecha(x))}${d ? ', ' + dinero(d.neto) : ''}">${i + 1}</button>`; }).join('')}</div>
     ${L.length ? `<p class="nota" style="margin-top:8px">${t('calA')}</p>` : ''}
-    ${m === f.slice(0, 7) && S.dias.length ? (x => `<h2>${esc(t('cuestaMes', { m: mesT(p1) }))}</h2><p class="gr">${t('cuestaA', { n: x.dias })}</p>${[['gas', 'gas'], ['moto', 'motoC'], ['fijo', 'fijoC']].filter(([k]) => x[k]).map(([k, l]) => `<div class="reng fina"><span>${t(l)}</span><span class="n">${dinero(x[k])}</span></div>`).join('')}<div class="reng fina"><b>${t(x.libre ? 'pagadaEl' : 'yaLleva', { d: x.libre ? fechaC(C.aFecha(x.libre)) : '' })}</b><span class="n">${dinero(Math.min(x.hecho, x.costo))} / ${dinero(x.costo)}</span></div>`)(C.mesMoto(S, f)) : ''}
     ${G.length ? `<h2>${t('enQue')}</h2>${G.map(([k, x]) => `<div class="gst"><span>${t(x)}</span><span class="n">${dinero(j[k])}</span><div class="barra"><i style="width:${(j[k] / mx * 100).toFixed(1)}%"></i></div></div>`).join('')}` : ''}
     ${rec ? `<button class="reng" data-a="dia" data-v="${rec.f}" style="margin-top:16px"><span>${t('mejorMes')}<small>${esc(fechaT(C.aFecha(rec.f)))}</small></span><span class="n">${dinero(rec.neto)}</span></button>` : ''}
     ${ms.length > 1 ? `<h2>${t('porMes')}</h2><div class="cols meses" style="grid-template-columns:repeat(${ms.length},1fr)">${ms.map(({ x, n }) => `<button data-a="mes" data-v="${x}" class="${x === m ? 'hoy' : ''}"><em class="n">${S.oculto ? '' : corto(n)}</em><i style="height:${Math.max(2, n / mm * 90)}px"></i><span>${C.aFecha(x + '-01').toLocaleDateString(S.idioma, { month: 'short' }).replace('.', '')}</span></button>`).join('')}</div>` : ''}</div>`;
@@ -229,7 +197,7 @@ const P = {
   num() { return `<div class="flujo hora-${cielo(horaYa())}">${cabeza(V.tit || '')}<div class="preg"><h1>${t(V.q)}</h1>${V.nota ? `<p>${t(V.nota)}</p>` : ''}${cifra(V.txt, V.un)}</div><div class="suelo va">${R.paisaje(R.lugar(C.kmTotal(S)).aqui[2])}</div>${teclas(t('guardar'), 'numok')}</div>`; },
   dia() {
     const d = C.todos(S).find(x => x.f === V.f); if (!d) return V = { p: 'semana' }, P.semana();
-    return cuadro(d, { titulo: tituloDia(d), cab: cabeza(fechaT(C.aFecha(d.f))), pie: pieDia(d), abajo: `<div class="pie" style="padding-bottom:calc(12px + var(--sab))"><button class="pri" data-a="corregir">${t('corregir')}</button><button class="lk" data-a="borrar" style="width:100%;text-align:center">${t('borrar')}</button></div>` });
+    return cuadro(d, { titulo: tituloDia(d), cab: cabeza(fechaT(C.aFecha(d.f))), pie: pieDia(d) + (d.fr ? `<p>${C.FR.filter(k => d.fr[k]).map(k => `${fr(k)}: ${dinero(d.fr[k].e)}, ${t('horasN', { n: h1(d.fr[k].min / 60) })}`).join('<br>')}</p>` : ''), abajo: `<div class="pie" style="padding-bottom:calc(12px + var(--sab))"><button class="pri" data-a="corregir">${t('corregir')}</button><button class="lk" data-a="borrar" style="width:100%;text-align:center">${t('borrar')}</button></div>` });
   },
   qdia() { return `<div class="pag">${cabeza(t('apuntarOtro'))}<h1 style="font-size:30px">${t('qDia')}</h1><input type="date" id="fecha" max="${hoy()}" value="${C.mas(hoy(), -1)}" aria-label="${t('qDia')}"><button class="pri" data-a="nuevafecha" style="margin-top:16px">${t('sig')}</button></div>`; },
   todo() {
@@ -240,45 +208,43 @@ const P = {
     const op = (k, L, v) => `<div class="op">${L.map(([x, n]) => `<button data-a="${k}" data-v="${x}" aria-pressed="${x === v}">${n}</button>`).join('')}</div>`;
     return `<div class="pag">${cabeza(t('ajustes'))}<h2 style="margin-top:8px">${t('idioma')}</h2>${op('idioma', Object.entries(IDIOMAS), S.idioma)}
     <label class="reng" style="margin-top:24px"><span>${t('moneda')}</span><select id="moneda">${Object.entries(C.MONEDAS).map(([k, m]) => `<option value="${k}"${k === S.moneda ? ' selected' : ''}>${m.s} ${k}</option>`).join('')}</select></label>
-    ${Tel.puedeAvisar ? `<div class="reng" style="display:block"><b>${t('recordar')}</b><small>${t('recordarA')}</small>${op('aviso', [['1', t('si')], ['', t('no')]], S.aviso ? '1' : '')}</div>` : ''}
     ${Tel.hayWidget() ? `<button class="reng" data-a="widget"><span><u>${t('wPoner')}</u><small>${t('wPonerA')}</small></span></button>` : ''}<button class="reng" data-a="hoja"><u>${t('hoja')}</u></button><button class="reng" data-a="copia"><u>${t('copia')}</u></button><button class="reng" data-a="traer"><u>${t('traer')}</u></button><input type="file" id="arch" accept=".json,application/json" hidden>${S.dias.length ? `<button class="reng" data-a="todo"><u>${t('borrarTodo')}</u></button>` : ''}<button class="reng" data-a="verintro"><u>${t('verIntro')}</u></button><button class="reng" data-a="privacidad"><u>${t('politica')}</u></button><p class="nota">${t('privado')}</p>
     <details class="nota"><summary>${t('creditos')}</summary><p>Sofia Sans, Sofia Sans Extra Condensed © The Sofia Sans Project Authors, SIL OFL 1.1.<br>Phosphor Icons © 2023 Phosphor Icons, MIT.<br>Capacitor © Drifty Co., MIT.</p></details></div>`;
   },
 };
 const cap = x => x[0].toUpperCase() + x.slice(1);
-// Los días se van pintando uno por uno, cada gasto con su color
-function correr(espera, de = 0) {
-  const v = $('.anual'); if (!v || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const n = +v.dataset.n, o = $('#reloj'), L = [...v.children], t0 = performance.now(); L.forEach((x, i) => i >= de && x.classList.add('no')); o.textContent = de; if (!de) v.parentNode.classList.add('va1'); v.parentNode.style.setProperty('--e', espera + 'ms');
-  (function paso(a) { if (!o.isConnected) return; const p = Math.min(1, Math.max(0, (a - t0 - espera) / 2200)), k = Math.round(de + (n - de) * p); o.textContent = k; L.forEach((x, i) => (i < k || i >= n) && x.classList.remove('no')); if (p < 1) requestAnimationFrame(paso); })(t0);
-}
 function pintar() {
-  if (V.p === 'hoy' && !S.dias.length && !S.turno) V = S.visto ? { ...flujoDe(hoy()), pasos: ['ent', 'gas'], primero: true } : { p: 'intro', i: 0 }; // sin nada apuntado, la app abre en la primera pregunta
+  if (V.p === 'hoy' && !S.dias.length) V = S.visto ? { ...flujoDe(hoy()), primero: true } : { p: 'intro', i: 0 }; // sin nada apuntado, la app abre en la primera pregunta
   const y = V.y || 0; app.innerHTML = P[V.p](); const s = app.querySelector('.pag'); if (s) s.scrollTop = y;
-  if (V.p !== 'intro' || V.i) contarEjemplo(); { const a = $('.primer .anual'); if (a && V.van && a.dataset.n !== V.van) { correr(300, +V.van); V.van = a.dataset.n; } }
-  const c = V.p === 'hoy' || V.p === 'res' || V.p === 'dia' || V.p === 'postal' || V.p === 'libre' || V.p === 'ejemplo' || V.p === 'intro' ? getComputedStyle($('.vista')).getPropertyValue('--cielo').trim() : '#FFFFFF'; $('meta[name=theme-color]')?.setAttribute('content', c);
+  const c = V.p === 'hoy' || V.p === 'res' || V.p === 'dia' || V.p === 'postal' || V.p === 'intro' ? getComputedStyle($('.vista')).getPropertyValue('--cielo').trim() : '#FFFFFF'; $('meta[name=theme-color]')?.setAttribute('content', c);
 }
 
 // ---- apuntar un día ----
+const pasoYa = () => V.sub || ['fr', ...V.x.sel, 'gas'][V.i];
 function empezar(f, { junta = false } = {}) { ir({ ...flujoDe(f, junta), vuelve: { ...V } }); }
 function flujoDe(f, junta) {
-  const v = S.dias.find(d => d.f === f), e = v && !junta, ini = S.turno && new Date(S.turno.ini), pasado = ini && (ahora() - ini) / 6e4;
-  const x = { f, entT: e ? String(v.ent) : '', echT: e && v.ech ? String(v.ech) : '', dura: e && v.ech ? v.dura : 0, otroT: e && v.otro ? String(v.otro) : '', kmT: '', km: e ? v.km : Math.round(S.km / 5) * 5,
-    min: e ? v.min : pasado && pasado < 18 * 60 ? Math.max(30, Math.round(pasado / 30) * 30) : S.horas * 60, fin: e ? v.fin : f === hoy() || pasado && pasado < 18 * 60 ? ahora().getHours() : C.horaFin(S) ?? 18 };
-  return { p: 'flujo', i: 0, pasos: ['ent', 'gas', 'jor'], x, junta };
+  const v = S.dias.find(d => d.f === f), e = v && !junta, H = S.fh || {}, ult = S.dias.at(-1)?.fr, x = { f, fr: {}, sel: [], echT: e && v.ech ? String(v.ech) : '', dura: e && v.ech ? v.dura : 0, otroT: e && v.otro ? String(v.otro) : '', kmT: '', km: e ? v.km : Math.round(S.km / 5) * 5 };
+  for (const k of C.FR) { const q = e && v.fr?.[k]; x.fr[k] = { t: q ? String(q.e) : '', min: q ? q.min : H[k] || 180 }; if (e ? q : !junta && ult?.[k]) x.sel.push(k); }
+  if (e && !v.fr) { const k = C.franjaDe(v.fin); x.sel = [k]; x.fr[k] = { t: String(v.ent), min: v.min }; }
+  return { p: 'flujo', i: 0, x, junta };
 }
 function cerrarDia() {
-  const x = V.x, junta = V.junta; const ech = C.sumar(x.echT); if (!junta) S.dias = S.dias.filter(d => d.f !== x.f || (x.t = d.t, false));
-  C.apuntar(S, { f: x.f, ent: C.sumar(x.entT), ech, dura: x.dura || C.sugerirDura(S, ech, x.f), min: x.min, km: x.km, otro: C.sumar(x.otroT), fin: x.fin }, { sumar: junta, ahora: x.t || Date.now() });
-  if (S.turno && x.f === C.fecha(new Date(S.turno.ini))) { S.turno = null; Tel.avisar(null); }
-  if (V.primero) S.dias[0].sup = true; // las horas y los km del primer día son supuestos hasta que los corrija
+  const x = V.x, junta = V.junta, ech = C.sumar(x.echT), F = Object.fromEntries(x.sel.map(k => [k, { e: C.sumar(x.fr[k].t), min: x.fr[k].min }])); if (!junta) S.dias = S.dias.filter(d => d.f !== x.f || (x.t = d.t, false)); S.fh = { ...S.fh, ...Object.fromEntries(x.sel.map(k => [k, x.fr[k].min])) };
+  C.apuntar(S, { f: x.f, fr: F, ech, dura: x.dura || C.sugerirDura(S, ech, x.f), km: junta && !x.kmT ? 0 : x.km, otro: C.sumar(x.otroT) }, { sumar: junta, ahora: x.t || Date.now() });
   guardar(); V = { p: 'res', f: x.f, sig: x.f === hoy() ? 'hoy' : 'semana' }; pintar(); contar(x.f);
 }
 // Las cifras ruedan de lo que entró a lo que quedó mientras sube el camino
 function contar(f) {
   const d = C.todos(S).find(x => x.f === f), o = $('#neto'); if (S.oculto || d.neto < 0 || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  correr(1900); V.van = $('.anual')?.dataset.n; const fin = o.textContent; o.setAttribute('aria-label', fin); o.innerHTML = odometro(fin, dinero(d.ent)); setTimeout(() => { if (o.isConnected) o.textContent = fin; }, 2100);
+  const fin = o.textContent; o.setAttribute('aria-label', fin); o.innerHTML = odometro(fin, dinero(d.ent)); setTimeout(() => { if (o.isConnected) o.textContent = fin; }, 2100);
 }
 function pedirNum(q, txt, ok, o = {}) { ir({ p: 'num', q, txt: txt ? String(txt) : '', limpio: true, ok, vuelve: { ...V }, ...o }); }
+
+// El número corre de lo que había a lo nuevo
+function subeA(de, a) {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches || S.oculto || Math.abs(a - de) < 1) return; const e = $('#neto'), t0 = performance.now();
+  const paso = z => { const q = Math.min(1, (z - t0) / 700); if (!e.isConnected) return; e.textContent = dinero(de + (a - de) * (1 - (1 - q) ** 3)); if (q < 1) requestAnimationFrame(paso); }; requestAnimationFrame(paso);
+}
 
 // ---- imagen para compartir ----
 async function imagen() {
@@ -292,20 +258,14 @@ async function imagen() {
   return c.toDataURL('image/png');
 }
 
-async function imagenLibre() {
+// Sin cantidades: solo cuánto vale un rato frente a otro
+async function imagenRatos(f) {
   await document.fonts.load('700 100px Alta'); await document.fonts.load('600 40px Sofia');
-  const W = 1080, H = 1350, y = 1130, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), K = '"Noto Sans KR",sans-serif', x = C.mesMoto(S, hoy()), w = (W - 144) / Math.max(x.dias, x.celdas.length), T = t('libreT'); g.fillStyle = '#FFB400'; g.fillRect(0, 0, W, H); g.fillStyle = '#16191C';
-  let z = 230; const L = T.split(' ').reduce((a, p) => { if (a.length && (a.at(-1) + ' ' + p).length <= 11) a[a.length - 1] += ' ' + p; else a.push(p); return a; }, []); do g.font = `760 ${z -= 6}px Alta,${K}`; while (L.some(l => g.measureText(l).width > W - 140)); L.forEach((l, i) => g.fillText(l, 66, 260 + i * z * .95)); const Y = 260 + L.length * z * .95;
-  g.font = `600 44px Sofia,${K}`; g.fillText(fechaT(C.aFecha(hoy())), 72, Y); for (let i = 0; i < Math.max(x.dias, x.celdas.length); i++) { g.fillStyle = i < x.celdas.length && x.celdas[i] > .5 ? '#16191C' : '#fff'; g.fillRect(72 + i * w, Y + 50, w - 6, 90); }
-  lienzoMoto(g, W - 72 - 130 * 2.2, y, 2.2, '#16191C'); g.fillStyle = '#25292D'; g.fillRect(0, y, W, H - y); g.fillStyle = '#fff'; for (let q = 0; q < W; q += 140) g.fillRect(q, H - 112, 70, 6); g.font = `700 34px Sofia,${K}`; g.fillText('Me Quedó', 72, H - 44); return c.toDataURL('image/png');
-}
-async function imagenAno() {
-  await document.fonts.load('700 100px Alta'); await document.fonts.load('600 40px Sofia');
-  const m = C.diasMoto(C.todos(S)[0]), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), K = '"Noto Sans KR",sans-serif', q = ['gas', 'moto', 'fijo'].flatMap(k => Array(m[k]).fill(k)), col = { gas: '#FFB400', moto: '#F07A3A', fijo: '#E9503E' };
-  g.fillStyle = '#25292D'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.font = `600 46px Sofia,${K}`; g.fillText(t('anoImg'), 72, 130); g.fillStyle = '#FFB400'; g.font = `760 300px Alta,${K}`; g.fillText(`${m.n}${uni()}${t('dias')}`, 62, 390); g.fillStyle = '#fff'; g.font = `600 46px Sofia,${K}`; g.fillText(t('anoImg2'), 72, 480);
-  const w = (W - 144 + 6) / 26; for (let i = 0; i < m.total; i++) { g.fillStyle = col[q[i]] || '#4A5259'; g.fillRect(72 + i % 26 * w, 550 + Math.floor(i / 26) * 48, w - 6, 40); }
-  g.fillStyle = '#C9CED2'; g.font = `500 34px Sofia,${K}`; g.fillText(t('cuadros'), 72, 1172); lienzoMoto(g, W - 72 - 130 * 1.1, H - 40, 1.1, '#fff'); g.fillStyle = '#fff'; g.font = `700 34px Sofia,${K}`; g.fillText('Me Quedó', 72, H - 48);
-  return c.toDataURL('image/png');
+  const L = C.ratos(S, f).filter(x => x.hora !== undefined), c = compara(L), W = 1080, H = 1350, y = 1120, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), K = '"Noto Sans KR",sans-serif', mx = Math.max(1, ...L.map(x => x.hora)), w = (W - 144 + 24) / L.length;
+  g.fillStyle = '#25292D'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.font = `600 46px Sofia,${K}`; g.fillText(t('imgA'), 72, 130); g.fillStyle = '#FFB400'; g.font = `760 250px Alta,${K}`; g.fillText(fr((c?.a || L[0]).k), 64, 350);
+  g.fillStyle = '#fff'; g.font = `600 44px Sofia,${K}`; if (c && c.veces >= 1.1 && c.veces < 10) g.fillText(t('imgB', { n: c.veces.toFixed(1), b: fr(c.b.k, 'D') }), 72, 430);
+  L.forEach((x, i) => { const h = Math.max(30, x.hora / mx * 540); g.fillStyle = { m: '#F6D58E', d: '#A9D6E5', t: '#F0A987', n: '#4C74B0' }[x.k]; g.fillRect(72 + i * w, y - h, w - 24, h); g.fillStyle = '#fff'; g.font = `600 38px Sofia,${K}`; g.fillText(fr(x.k), 72 + i * w, y + 56); });
+  g.font = `700 34px Sofia,${K}`; g.fillText('Me Quedó', 72, H - 54); lienzoMoto(g, W - 72 - 130 * 1.1, H - 46, 1.1, '#fff'); return cv.toDataURL('image/png');
 }
 async function imagenPostal(x) {
   await document.fonts.load('700 100px Alta'); await document.fonts.load('600 40px Sofia');
@@ -327,21 +287,18 @@ const A = {
     if (k === 'gas') { const L = S.dias.slice(0, i + 1).filter((x, j) => x.ech && i - j < x.dura); aviso(L.map(x => t('deGas', { q: m(x.ech), d: dia(C.aFecha(x.f), 'long'), n: nDias(x.dura) })).join('. '), t('listo'), () => { }); }
     else aviso(k === 'moto' ? t('deMoto', { n: km(d.km), q: S.oculto ? '···' : C.MONEDAS[S.moneda].s + (d.moto / d.km).toPrecision(2) }) : k === 'fijo' ? t('deFijo', { q: m(S.fijo), n: Math.round(S.fijo / d.fijo) || 26 }) : t('deOtro'), t('listo'), () => { });
   },
-  tab(v) { casa(v); }, inicio() { const v = V, x = V.p === 'flujo' && V.x.entT; casa(); if (x) aviso(t('sinGuardar'), t('seguir'), () => { V = v; pintar(); }); }, volver() { history.back(); }, ajustes() { ir({ p: 'ajustes', vuelve: { p: 'hoy' } }); },
+  tab(v) { casa(v); }, inicio() { const v = V, x = V.p === 'flujo' && V.x.sel.some(k => V.x.fr[k].t); casa(); if (x) aviso(t('sinGuardar'), t('seguir'), () => { V = v; pintar(); }); }, volver() { history.back(); }, ajustes() { ir({ p: 'ajustes', vuelve: { p: 'hoy' } }); },
   ojo() { S.oculto = !S.oculto; guardar(); pintar(); },
-  salgo() { S.turno = { ini: Date.now() }; guardar(); if (S.aviso) Tel.avisar(new Date(Date.now() + (S.horas + 1) * 36e5)); pintar(); },
-  nosali() { const v = S.turno; S.turno = null; Tel.avisar(null); guardar(); pintar(); aviso(t('borrado'), t('deshacer'), () => { S.turno = v; guardar(); pintar(); }); },
-  termine() { const f = C.fecha(new Date(S.turno.ini)); empezar(f, { junta: S.dias.some(d => d.f === f) }); },
-  intro2() { ir({ ...V, i: 1 }); }, verintro() { ir({ p: 'intro', i: 0, vuelve: { ...V } }); }, privacidad() { ir({ p: 'privacidad', vuelve: { ...V } }); },
-  introfin() { S.visto = true; guardar(); casa(); },
+  verintro() { ir({ p: 'intro', i: 0, vuelve: { ...V } }); }, privacidad() { ir({ p: 'privacidad', vuelve: { ...V } }); },
+  apuesta(k) { S.cree = k; S.visto = true; guardar(); casa(); },
   mes(v) { V.p === 'mes' ? (V.m = v, V.y = 0, pintar()) : ir({ p: 'mes', m: v, vuelve: { ...V, y: app.querySelector('.pag')?.scrollTop } }); }, otromes(v) { V.m = C.otroMes(V.m, +v); pintar(); },
   viaje() { ir({ p: 'viaje', vuelve: { ...V, y: app.querySelector('.pag')?.scrollTop } }); }, todasp() { V.todas = true; V.y = app.querySelector('.pag').scrollTop; pintar(); },
   postal(v) { ir({ p: 'postal', v, vuelve: { ...V, y: app.querySelector('.pag')?.scrollTop } }); }, async mandapostal() { Tel.compartir('me-quedo-postal.png', 'image/png', await imagenPostal(postalDe(V.v))); },
   litro() { pedirNum(C.GALON.includes(S.moneda) ? 'qGalon' : 'qLitro', S.litro, n => S.litro = n, { nota: 'qLitroA' }); }, widget() { Tel.ponerWidget(); },
   corregirhoy() { empezar(hoy()); },
-  ejemplo() { ir({ p: 'ejemplo', vuelve: { ...V } }); }, apuntar() { empezar(hoy()); }, otra() { empezar(hoy(), { junta: true }); }, nuevo(v) { empezar(v); }, corregir() { empezar(V.f); },
+  apuntar() { empezar(hoy()); }, otra() { empezar(hoy(), { junta: true }); }, nuevo(v) { empezar(v); }, corregir() { empezar(V.f); },
   tecla(k) {
-    const campo = V.p === 'num' ? [V, 'txt'] : [V.x, { ent: 'entT', gas: 'echT', otro: 'otroT', km: 'kmT' }[V.pasos[V.i]]], [o, c] = campo; let x = o[c];
+    const campo = V.p === 'num' ? [V, 'txt'] : pasoYa() in V.x.fr ? [V.x.fr[pasoYa()], 't'] : [V.x, { gas: 'echT', otro: 'otroT', km: 'kmT' }[pasoYa()]], [o, c] = campo; if (!c) return; let x = o[c];
     if (k === 'x') x = o.limpio ? '' : x.slice(0, -1); else {
       if (o.limpio) x = k === '+' ? x : ''; const u = x.split('+').at(-1);
       if (k === '+') { if (!x || x.endsWith('+')) return; } else if (k === '.') { if (u.includes('.')) return; if (!u) x += '0'; } else if (u.split('.')[1]?.length >= 2 || !u.includes('.') && u.length >= 8) return; else if (u === '0') x = x.slice(0, -1);
@@ -349,17 +306,24 @@ const A = {
     }
     o.limpio = false; o[c] = x; if (c === 'echT') V.x.dura = 0; pintar();
   },
-  sig() { if (V.pasos[V.i] === 'ent' && !V.x.entT) return aviso(t('nadaEnt')); { const g = C.sumar(V.x.echT); if (V.pasos[V.i] === 'gas' && !V.junta && g / (V.x.dura || C.sugerirDura(S, g, V.x.f)) > C.sumar(V.x.entT) && V.dudo !== g) { V.dudo = g; return aviso(t('gasMucho', { q: dinero(g, { ver: true }) })); } } if (V.primero && V.i) return cerrarDia(); if (V.primero) history.pushState(1, ''); V.i++; pintar(); },
-  sincuota() { S.sinCuota = true; guardar(); pintar(); }, async mandalibre() { Tel.compartir('me-quedo-libre.png', 'image/png', await imagenLibre()); },
-  jornada() { empezar(V.f); V.i = 2; pintar(); }, async compano() { Tel.compartir('me-quedo-dias.png', 'image/png', await imagenAno()); },
-  dura(v) { V.x.dura = +v; pintar(); }, hora(v) { V.x.min = Math.min(20 * 60, Math.max(30, V.x.min + +v)); pintar(); }, km(v) { V.x.km = +v; pintar(); },
-  kmexacto() { V.x.kmT = ''; V.pasos.push('km'); V.i = 3; pintar(); }, otro() { V.pasos.push('otro'); V.i = 3; pintar(); },
-  subpaso() { const p = V.pasos.pop(); if (p === 'km' && C.sumar(V.x.kmT)) V.x.km = Math.min(1000, Math.round(C.sumar(V.x.kmT))); V.i = 2; pintar(); },
-  cerrar: cerrarDia, fin() { if (V.p === 'res' && S.dias.length > 1 && V.f === hoy() && C.mesMoto(S, hoy()).libre === hoy()) { V = { p: 'libre', sig: V.sig }; return pintar(); } casa(V.sig); },
+  sig() {
+    const x = V.x, k = pasoYa(); if (k === 'fr' && !x.sel.length) return aviso(t('escoja')); if (x.fr[k] && !x.fr[k].t) return aviso(t('nadaEnt'));
+    if (k === 'gas') { const g = C.sumar(x.echT), e = x.sel.reduce((a, q) => a + C.sumar(x.fr[q].t), 0); if (!V.junta && g / (x.dura || C.sugerirDura(S, g, x.f)) > e && V.dudo !== g) { V.dudo = g; return aviso(t('gasMucho', { q: dinero(g, { ver: true }) })); } return cerrarDia(); }
+    if (V.primero && !V.i) history.pushState(1, ''); V.i++; pintar();
+  },
+  franja(k) { const x = V.x; x.sel = C.FR.filter(q => q === k ? !x.sel.includes(q) : x.sel.includes(q)); pintar(); },
+  sub(v) { V.x[v + 'T'] = v === 'km' ? '' : V.x.otroT; V.sub = v; pintar(); }, subfin() { const n = C.sumar(V.x.kmT); if (V.sub === 'km' && n) V.x.km = Math.min(1000, Math.round(n)); V.sub = ''; pintar(); },
+  plan() { ir({ p: 'plan', sel: S.plan || C.planUsual(S), vuelve: { ...V } }); }, usual() { V.sel = C.planUsual(S); S.plan = null; guardar(); pintar(); },
+  pon(v) { const [w, y] = v.split('|'); if (C.espera(S)[w][y] === null) return aviso(t('planNo', { a: fr(C.FR[y], 'E') })); V.sel = V.sel.includes(v) ? V.sel.filter(x => x !== v) : [...V.sel, v].sort(); S.plan = V.sel; guardar(); pintar(); },
+  mejorplan() { const de = +C.sumaPlan(S, C.espera(S), V.sel).neto; V.sel = C.planMejor(S, V.sel.length || C.planUsual(S).length); S.plan = V.sel; guardar(); pintar(); subeA(de, C.sumaPlan(S, C.espera(S), V.sel).neto); },
+  celda(v) { const [d, y] = v.split('|').map(Number), c = C.mapa(S)[d][y], a = `${cap(diaPl(d))}, ${fr(C.FR[y]).toLowerCase()}`; aviso(c.n ? `${a}: ${porH(c.hora)} (${t(c.n === 1 ? 'vez' : 'veces', { n: c.n })})` : `${a}: ${t('sinProbar')}`); },
+  async compratos() { Tel.compartir('me-quedo-horas.png', 'image/png', await imagenRatos(V.f)); },
+  dura(v) { V.x.dura = +v; pintar(); }, hora(v) { const z = V.x.fr[pasoYa()]; z.min = Math.min(12 * 60, Math.max(30, z.min + +v)); pintar(); },
+  cerrar: cerrarDia, fin() { casa(V.sig); },
   dia(v) { ir({ p: 'dia', f: v, vuelve: { ...V } }); },
   todo() { ir({ p: 'todo', vuelve: { ...V } }); },
   siborrar() {
-    const v = JSON.stringify(S); S = { ...C.nuevo(S.idioma, S.moneda), visto: !!S.visto }; Tel.avisar(null); Tel.limpiar(); guardar(); casa();
+    const v = JSON.stringify(S); S = { ...C.nuevo(S.idioma, S.moneda), visto: !!S.visto }; Tel.limpiar(); guardar(); casa();
     aviso(t('todoBorrado'), t('deshacer'), () => { S = JSON.parse(v); guardar(); casa(); });
   },
   borrar() { const f = V.f, v = JSON.stringify(S.dias); S.dias = S.dias.filter(d => d.f !== f); guardar(); casa('semana'); aviso(t('borrado'), t('deshacer'), () => { S.dias = JSON.parse(v); guardar(); pintar(); }); },
@@ -375,7 +339,6 @@ const A = {
     pedirNum({ costo: 'precio', cada: 'cada', km0: 'lleva' }[k], k === 'km0' ? Math.round(x.km) : p[k], n => { if (k === 'km0') p.km0 = Math.max(-x.km, n - (x.km - p.km0)); else if (n) { p[k] = n; p.propio = true; } C.recalcularHoy(S, hoy()); }, { un: k === 'costo' ? '' : 'km', tit: t(p.id) });
   },
   numok() { const n = C.sumar(V.txt); V.ok(n); guardar(); history.back(); if (V.vuelve?.p !== 'res') aviso(t('guardado')); },
-  async aviso(v) { S.aviso = !!v && await Tel.permiso(); if (S.turno) Tel.avisar(S.aviso ? new Date(S.turno.ini + (S.horas + 1) * 36e5) : null); guardar(); if (V.p === 'res') casa(V.sig); else pintar(); },
   idioma(v) { S.idioma = v; poner(v); guardar(); pintar(); },
   async compartir() { Tel.compartir('mi-semana.png', 'image/png', await imagen()); },
   hoja() { Tel.compartir('me-quedo.csv', 'text/csv', C.csv(S, t('cab'))); }, copia() { Tel.compartir(`me-quedo-${hoy()}.json`, 'application/json', JSON.stringify(S)); }, traer() { $('#arch').click(); },
@@ -391,12 +354,12 @@ app.addEventListener('change', async e => {
 });
 document.addEventListener('keydown', e => { if (V.p !== 'num' && V.p !== 'flujo' || e.ctrlKey) return; const k = e.key === 'Backspace' ? 'x' : e.key; if (/^[0-9+.x]$/.test(k) && app.querySelector('.teclas')) { e.preventDefault(); A.tecla(k); } });
 // Cada pregunta cuenta como una pantalla para el botón atrás; solo la primera pantalla de la app no tiene a dónde volver
-addEventListener('popstate', () => { if (V.p === 'flujo' && V.i > 0 && !(V.primero && V.i === 1)) history.pushState(1, ''); volver(); });
-Tel.alAtras(() => { if (V.p === 'hoy' || (V.primero || V.p === 'intro' && !V.vuelve) && !V.i) Tel.minimizar(); else if (V.p === 'semana' || V.p === 'moto' || V.p === 'res' || V.p === 'libre') casa(); else volver(); });
+addEventListener('popstate', () => { if (V.p === 'flujo' && V.i > 0 && (V.sub || !(V.primero && V.i === 1))) history.pushState(1, ''); volver(); });
+Tel.alAtras(() => { if (V.p === 'hoy' || (V.primero || V.p === 'intro' && !V.vuelve) && !V.i) Tel.minimizar(); else if (V.p === 'semana' || V.p === 'moto' || V.p === 'res') casa(); else volver(); });
 // Al volver después de un rato, se empieza en Hoy; lo que estaba escribiendo no se pierde
 let ultimo = Date.now(); document.addEventListener('pointerdown', () => ultimo = Date.now());
-document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (V.p === 'hoy') pintar(); else if (V.primero && !V.i && (!V.x.entT || V.x.f !== hoy())) casa(); else if (Date.now() - ultimo > 6e5 && !['flujo', 'num'].includes(V.p)) casa(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (V.p === 'hoy') pintar(); else if (V.primero && !V.i && V.x.f !== hoy()) casa(); else if (Date.now() - ultimo > 6e5 && !['flujo', 'num'].includes(V.p)) casa(); });
 
 const loc = (navigator.language || 'es-GT').split('-'), I0 = { ko: 'ko', en: 'en' }[loc[0]] || 'es';
 S = await Tel.leer() || C.nuevo(I0, C.monedaDe(loc[1], Intl.DateTimeFormat().resolvedOptions().timeZone)); poner(S.idioma); pintar();
-if ('serviceWorker' in navigator && !Tel.puedeAvisar && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && !Tel.esApp && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');

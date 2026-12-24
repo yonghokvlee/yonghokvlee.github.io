@@ -1,7 +1,7 @@
-// Lo que depende del teléfono: guardar, compartir, recordatorio y botón atrás.
+// Lo que depende del teléfono: guardar, compartir y botón atrás.
 import { t } from './i18n.js';
 const K = window.Capacitor, nativo = !!K?.isNativePlatform?.(), P = n => K.registerPlugin(n);
-const Pref = nativo && P('Preferences'), Avisos = nativo && P('LocalNotifications'), Arch = nativo && P('Filesystem'), Comp = nativo && P('Share'), App = nativo && P('App'), Widget = nativo && P('Widget');
+const Pref = nativo && P('Preferences'), Arch = nativo && P('Filesystem'), Comp = nativo && P('Share'), App = nativo && P('App'), Widget = nativo && P('Widget');
 const CLAVE = 'mequedo';
 export async function leer() {
   const L = []; try { L.push(localStorage.getItem(CLAVE)); } catch { } if (nativo) try { L.unshift((await Pref.get({ key: CLAVE })).value); } catch { }
@@ -24,16 +24,6 @@ export async function limpiar() {
   if (!nativo) return;
   try { for (const f of (await Arch.readdir({ path: '', directory: 'CACHE' })).files) if (f.name.startsWith('me-quedo')) await Arch.deleteFile({ path: f.name, directory: 'CACHE' }); } catch { }
 }
-export const puedeAvisar = nativo;
-export async function permiso() { try { return (await Avisos.requestPermissions()).display === 'granted'; } catch { return false; } }
-// Un solo aviso por salida, sin sonido ni vibración: puede llegar cuando todavía va manejando.
-export async function avisar(cuando) {
-  if (!nativo) return;
-  try {
-    await Avisos.cancel({ notifications: [{ id: 1 }] }); if (!cuando) return;
-    await Avisos.createChannel({ id: 'cierre', name: t('recordar'), importance: 2, vibration: false });
-    await Avisos.schedule({ notifications: [{ id: 1, channelId: 'cierre', isExactNotification: false, title: t('avTit'), body: t('avTxt'), schedule: { at: cuando, allowWhileIdle: true } }] });
-  } catch { }
-}
+export const esApp = nativo;
 export const alAtras = f => { if (nativo) App.addListener('backButton', f); };
 export const minimizar = () => { if (nativo) App.minimizeApp(); };

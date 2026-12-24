@@ -16,7 +16,7 @@ const dosCifras = n => { const e = 10 ** Math.max(0, Math.floor(Math.log10(n)) -
 const PIEZAS = [['aceite', 90, 2500], ['trasera', 350, 12000], ['delantera', 300, 20000], ['cadena', 280, 15000], ['frenos', 90, 10000], ['servicio', 200, 6000]];
 export const piezasNuevas = moneda => PIEZAS.map(([id, q, cada]) => ({ id, costo: dosCifras(q * MONEDAS[moneda].f), cada, km0: 0, desde: 0, propio: false }));
 
-export const nuevo = (idioma, moneda) => ({ v: 1, idioma, moneda, dias: [], turno: null, km: 100, piezas: piezasNuevas(moneda), fijo: 0, meta: 0, horas: 8, oculto: false, aviso: null, visto: false, litro: 0, cambios: [] });
+export const nuevo = (idioma, moneda) => ({ v: 1, idioma, moneda, dias: [], km: 100, piezas: piezasNuevas(moneda), fijo: 0, meta: 0, horas: 8, oculto: false, visto: false, litro: 0, fh: {}, cree: '', plan: null, cambios: [] });
 
 const n2 = n => String(n).padStart(2, '0');
 export const fecha = d => `${d.getFullYear()}-${n2(d.getMonth() + 1)}-${n2(d.getDate())}`;
@@ -69,8 +69,10 @@ export function sugerirDura(S, ech, f) {
 
 // Guarda un día. Si ya existe esa fecha: sumar junta otra salida, si no la corrige.
 export function apuntar(S, x, { sumar: junta = false, ahora = Date.now() } = {}) {
-  const viejo = S.dias.find(d => d.f === x.f), d = { f: x.f, t: viejo?.t || ahora, ent: x.ent, ech: x.ech || 0, dura: x.ech ? x.dura || 1 : 1, min: x.min, km: x.km, otro: x.otro || 0, fin: x.fin ?? viejo?.fin ?? 18 };
-  if (junta && viejo) { for (const k of ['ent', 'ech', 'min', 'km', 'otro']) d[k] += viejo[k]; d.dura = Math.max(viejo.dura, d.dura); }
+  const viejo = S.dias.find(d => d.f === x.f), F = x.fr && { ...x.fr };
+  if (F && junta && viejo) { const V = viejo.fr || { [franjaDe(viejo.fin)]: { e: viejo.ent, min: viejo.min } }; for (const k in V) F[k] = { e: V[k].e + (F[k]?.e || 0), min: V[k].min + (F[k]?.min || 0) }; }
+  const L = F && FR.filter(k => F[k]), d = { f: x.f, t: viejo?.t || ahora, ent: F ? L.reduce((a, k) => a + F[k].e, 0) : x.ent, ech: x.ech || 0, dura: x.ech ? x.dura || 1 : 1, min: F ? L.reduce((a, k) => a + F[k].min, 0) : x.min, km: x.km, otro: x.otro || 0, fin: F ? FIN[L.at(-1)] : x.fin ?? viejo?.fin ?? 18 }; if (F) d.fr = F;
+  if (junta && viejo) { for (const k of F ? ['ech', 'km', 'otro'] : ['ent', 'ech', 'min', 'km', 'otro']) d[k] += viejo[k]; d.dura = Math.max(viejo.dura, d.dura); }
   d.moto = porKm(S) * d.km; S.dias = S.dias.filter(q => q.f !== x.f);
   d.fijo = S.fijo / diasPorMes(S, x.f);
   S.dias.push(d); S.dias.sort((a, b) => a.f < b.f ? -1 : 1);
@@ -110,7 +112,8 @@ export function leerCopia(texto) {
   if (!S.dias.every(d => /^\d{4}-\d\d-\d\d$/.test(d.f) && ['t', 'ent', 'ech', 'dura', 'min', 'km', 'otro', 'moto', 'fijo'].every(k => num(d[k])))) throw new Error('copia');
   const ids = PIEZAS.map(p => p[0]); if (!S.piezas.every(p => ids.includes(p.id) && num(p.costo) && p.cada > 0 && num(p.km0) && num(p.desde))) throw new Error('copia');
   const base = nuevo('es', S.moneda), r = {}; for (const k in base) r[k] = typeof S[k] === typeof base[k] || base[k] === null ? S[k] : base[k];
-  r.turno = num(S.turno?.ini) ? { ini: S.turno.ini } : null; r.aviso = [true, false].includes(S.aviso) ? S.aviso : null;
+  if (!Array.isArray(r.plan) || !r.plan.every(c => /^[0-6]\|[0-3]$/.test(c))) r.plan = null;
+  if (!S.dias.every(d => !d.fr || Object.entries(d.fr).every(([k, q]) => FR.includes(k) && num(q.e) && q.min > 0) && Object.keys(d.fr).length)) throw new Error('copia');
   r.cambios = (Array.isArray(S.cambios) ? S.cambios : []).filter(c => ids.includes(c.id) && num(c.costo) && num(c.apartado) && num(c.km) && /^\d{4}-\d\d-\d\d$/.test(c.f)); return r;
 }
 export const csv = (S, cab) => '\ufeff' + [cab.split(','), ...todos(S).map(d => [d.f, d.ent, ...[d.gas, d.moto, d.fijo, d.otro, d.neto].map(x => x.toFixed(2)), (d.min / 60).toFixed(1), d.km])].map(l => l.join(',')).join('\r\n');
@@ -149,19 +152,46 @@ export function rinde(S) {
   return xkm ? { xkm, cambio: antes ? xkm / antes - 1 : null, rinde: S.litro ? S.litro / xkm : 0 } : null;
 }
 
-// ---- qué parte del día trabajó para la moto ----
-// Días de trabajo del año que se van en gasolina, repuestos y cuota, si todos fueran como este
-export function diasMoto(d, porMes = 26) {
-  const T = porMes * 12, q = d.ent > 0 ? Math.min(1, T / d.ent) : 0, dias = k => Math.round(d[k] * q), r = { total: Math.round(T), gas: dias('gas'), moto: dias('moto'), fijo: dias('fijo') };
-  return { ...r, n: Math.min(r.total, r.gas + r.moto + r.fijo) };
+// ---- ratos del día: cuál deja más por hora ----
+export const FR = ['m', 'd', 't', 'n']; // mañana, mediodía, tarde, noche
+export const franjaDe = h => h >= 5 && h < 11 ? 'm' : h >= 11 && h < 15 ? 'd' : h >= 15 && h < 18 ? 't' : 'n';
+const FIN = { m: 11, d: 15, t: 18, n: 21 };
+const conRatos = (S, hasta = '9') => todos(S).filter(d => d.fr && d.f <= hasta).slice(-120);
+// Gasolina y desgaste por hora. Se usa el promedio para que un día de tanque lleno no castigue a su horario; la cuota no cuenta porque se paga igual
+const porHoraMoto = L => { const r = juntar(L); return r.min ? (r.gas + r.moto) / (r.min / 60) : 0; };
+const medir = (L, k, v) => { const X = L.filter(d => d.fr[k]), min = X.reduce((a, d) => a + d.fr[k].min, 0); return X.length ? { k, n: X.length, hora: X.reduce((a, d) => a + d.fr[k].e, 0) / (min / 60) - v } : { k, n: 0 }; };
+export const porRato = (S, hasta) => { const L = conRatos(S, hasta), v = porHoraMoto(L); return FR.map(k => medir(L, k, v)); };
+export function mapa(S) { const L = conRatos(S), v = porHoraMoto(L); return Array.from({ length: 7 }, (_, w) => { const X = L.filter(d => aFecha(d.f).getDay() === w); return FR.map(k => medir(X, k, v)); }); }
+// Un día contra lo de antes: lo de hoy si trabajó ese rato; si no, lo que ha dejado otras veces
+export function ratos(S, f) {
+  const P = porRato(S, f), L = conRatos(S, f), d = L.find(x => x.f === f), v = porHoraMoto(L); if (!d) return P;
+  return P.map(p => d.fr[p.k] ? { ...medir([d], p.k, v), n: p.n } : { ...p, viejo: p.n > 0 });
 }
-// La moto del mes: cuánto cuesta el mes entero y cuánto falta para pagarla con lo que va haciendo.
-// El costo se calcula con lo de antes del mes (o con el primer día) para que no se mueva; así lo que falta solo baja.
-export function mesMoto(S, hoy) {
-  const T = todos(S), u = T.slice(-30); if (!u.length) return null; const m = hoy.slice(0, 7), L = T.filter(d => d.f.startsWith(m)), antes = T.filter(d => d.f < m).slice(-30), [a, b] = m.split('-').map(Number), N = new Date(a, b, 0).getDate();
-  const g = L.findIndex(d => d.gas), base = juntar(antes.length >= 5 ? antes : [...antes, ...L.slice(0, g < 0 ? 1 : g + 1)]), ini = T[0].f.startsWith(m) ? +T[0].f.slice(8) : 1, dias = Math.max(1, Math.round((antes.length >= 5 ? diasPorMes({ dias: antes }, antes.at(-1).f) : 26) * (N - ini + 1) / N));
-  const gas = base.gas / base.n * dias, moto = base.moto / base.n * dias, fijo = S.fijo, costo = gas + moto + fijo, r = juntar(u);
-  let ac = 0, libre = null; const celdas = L.map(d => { const x = ac, e = Math.max(0, d.ent - d.otro); ac += e; if (libre === null && ac >= costo) libre = d.f; return e > 0 ? Math.min(1, Math.max(0, (costo - x) / e)) : 1; });
-  const falta = Math.max(0, costo - ac), hora = r.min ? r.ent / (r.min / 60) : 0;
-  return { m, dias, gas, moto, fijo, costo, hecho: ac, suyo: Math.max(0, ac - costo), falta, libre, faltan: libre || !r.ent ? 0 : Math.max(1, Math.ceil(falta / (r.ent / r.n))), horas: hora ? Math.max(1, Math.ceil(falta / hora)) : 0, hora, celdas };
+// Lo que se espera de cada rato: lo de ese día de la semana pesa más mientras más veces lo haya probado. null si nunca ha trabajado ese rato
+export function espera(S) { const P = porRato(S); return mapa(S).map(W => W.map((c, y) => P[y].n ? (P[y].hora * 2 + (c.hora || 0) * c.n) / (2 + c.n) : null)); }
+export function consejo(S, f) {
+  const P = porRato(S), hay = P.filter(x => x.n), w = aFecha(f).getDay(), W = mapa(S)[w], X = espera(S)[w]; if (!hay.length) return { k: 'n', probar: true, otra: 'd', horaOtra: 0 };
+  if (hay.length === 1) { const a = hay[0].k; return { k: a === 'n' ? 'd' : 'n', probar: true, otra: a, horaOtra: hay[0].hora }; }
+  const E = hay.map(p => { const y = FR.indexOf(p.k); return { k: p.k, n: W[y].n, hora: X[y] }; }).sort((a, b) => b.hora - a.hora);
+  return { k: E[0].k, hora: E[0].hora, n: E[0].n, peor: E.at(-1).k, dif: E[0].hora - E.at(-1).hora };
+}
+// Algo que contar del día: un rato nuevo en el mapa, o el mejor que ha tenido
+export function novedadRato(S, f) {
+  const L = conRatos(S, f), d = L.at(-1); if (!d || d.f !== f || L.length < 2) return null; const v = porHoraMoto(L), w = aFecha(f).getDay(), A = L.slice(0, -1), ks = FR.filter(k => d.fr[k]).map(k => ({ k, q: medir([d], k, v).hora }));
+  for (const { k, q } of ks) { const X = A.filter(x => x.fr[k]); if (X.length >= 3 && X.every(x => medir([x], k, v).hora < q)) return { k: 'mejorRato', f: k, q }; }
+  for (const { k, q } of ks) if (!A.some(x => x.fr[k] && aFecha(x.f).getDay() === w)) return { k: 'nuevoRato', f: k, q };
+  return null;
+}
+
+// ---- armar la semana ----
+// Cómo trabaja ahora: los ratos de los últimos 7 días que apuntó. Un rato se escribe "día|rato"
+export function planUsual(S) { const L = conRatos(S), f = L.at(-1)?.f; return f ? L.filter(d => d.f > mas(f, -7)).flatMap(d => FR.flatMap((k, y) => d.fr[k] ? [`${aFecha(d.f).getDay()}|${y}`] : [])).sort() : []; }
+export function sumaPlan(S, E, sel) {
+  let neto = 0, horas = 0; for (const c of sel) { const [w, y] = c.split('|').map(Number), h = (S.fh?.[FR[y]] || 180) / 60; if (E[w][y] === null) continue; neto += E[w][y] * h; horas += h; }
+  return { neto: neto - (sel.length ? S.fijo / 4.345 : 0), horas };
+}
+// La misma cantidad de ratos, en los que más dejan; nunca más de tres en un día
+export function planMejor(S, n) {
+  const E = espera(S), por = {}, r = []; const L = E.flatMap((W, w) => W.map((q, y) => ({ w, y, q }))).filter(x => x.q !== null).sort((a, b) => b.q - a.q || (a.w + 6) % 7 - (b.w + 6) % 7);
+  for (const x of L) { if (r.length >= n) break; if ((por[x.w] || 0) < 3) { por[x.w] = (por[x.w] || 0) + 1; r.push(`${x.w}|${x.y}`); } } return r.sort();
 }
