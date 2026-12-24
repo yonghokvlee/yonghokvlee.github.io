@@ -4,29 +4,35 @@
   const { concept, norm, tight } = root.TABLA || require("./tabla.js"), XL = root.XL || require("./xlsx.js");
   const numero = (s) => { const p = XL.parseNumber(String(s ?? "")); return p ? p.v : null; };
   const clase = (c) => (c.type === "date" ? "date" : concept(c.name));
-  // 화폐는 서류에 적힌 표시로만 안다. 없으면 비워 두고, 서로 다른 화폐는 더하지 않는다
-  const moneda = (textos) => { const s = textos.join("\n"); return /₩|\d\s?원(?![가-힣])/.test(s) ? "₩" : /(?:US\$|\$|\bUSD\b)\s?\d/.test(s) ? "$" : /(?:^|[\s:])(?:Q|GTQ)\.?\s?\d/m.test(s) ? "Q" : ""; };
+  // 화폐는 서류에 적힌 표시로 안다. 과테말라 세금 번호(NIT)나 SAT가 적힌 서류는 표시가 없어도 케찰로 본다. 없으면 비워 두고, 서로 다른 화폐는 더하지 않는다
+  const moneda = (textos) => { const s = textos.join("\n"); return /₩|\d\s?원(?![가-힣])/.test(s) ? "₩" : /(?:US\$|\$)\s?\d|\bUSD\b/.test(s) ? "$" : /(?:^|[\s:])(?:Q|GTQ)\.?\s?\d/m.test(s) || /\bN\.?I\.?T\b|\bSAT\b|\bGuatemala\b/i.test(s) ? "Q" : ""; };
 
   // 확인을 마친 r에서 남길 것만 뽑는다. sitios는 줄마다 사진 속 자리(네모 네 점)
-  function ficha(r, d, res, escala) {
+  function ficha(r, d, res, escala, otros) {
     const cols = r.cols.map((c) => ({ n: c.name, t: c.type, k: clase(c), c: c.c })), filas = r.m.rows.map((f) => r.cols.map((c) => String(f[c.c]?.text ?? ""))), propia = (f, c) => f[c.c]?.qs?.length && !f[c.c].shared && !f[c.c].comun;
     const sitios = r.m.rows.map((f) => { const p = r.cols.filter((c) => propia(f, c)).flatMap((c) => f[c.c].qs.flat()); if (!p.length) return null; const x = p.map((v) => v[0] * escala), y = p.map((v) => v[1] * escala); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)].map(Math.round); });
-    const dela = (k) => { const i = cols.findIndex((c) => c.k === k); return i < 0 ? "" : (filas.find((f) => f[i]) || [])[i] || ""; }, ia = cols.findIndex((c) => c.k === "amount"); let total = null;
-    if (ia >= 0) { const v = filas.map((f) => numero(f[ia])).filter((x) => x !== null), comun = filas.length > 1 && r.m.rows.every((f) => f[r.cols[ia].c]?.shared || f[r.cols[ia].c]?.comun); if (v.length) total = comun ? v[0] : Math.round(v.reduce((a, b) => a + b, 0) * 100) / 100; }
-    return { id: r.id, at: Date.now(), nombre: d.nombre, hoja: d.hoja, destino: d.id, a: res.start, b: res.end, trabajo: res.trabajo, cols, filas, sitios, prov: dela("party"), docno: dela("docno"), fecha: /^\d{4}-\d\d-\d\d$/.test(dela("date")) ? dela("date") : "", total, moneda: total === null ? "" : moneda((r.cajas || []).map((c) => c.text)) };
+    const ia = cols.findIndex((c) => c.k === "amount"), x = { id: r.id, at: Date.now(), nombre: d.nombre, hoja: d.hoja, destino: d.id, a: res.start, b: res.end, trabajo: res.trabajo, cols, filas, sitios, otros: otros || {}, moneda: ia < 0 ? "" : moneda((r.cajas || []).map((c) => c.text)) };
+    x.comun = ia >= 0 && filas.length > 1 && r.m.rows.every((f) => f[r.cols[ia].c]?.shared || f[r.cols[ia].c]?.comun); return resumen(x);
+  }
+  // 서류의 상호, 번호, 날짜, 합계를 줄에서 다시 뽑는다. 엑셀에 그 열이 없으면 서류에서 읽은 것(otros)을 찾기용으로만 쓴다
+  function resumen(x) {
+    const dela = (k) => { const i = x.cols.findIndex((c) => c.k === k); return (i < 0 ? "" : (x.filas.find((f) => f[i]) || [])[i]) || x.otros?.[k] || ""; }, ia = x.cols.findIndex((c) => c.k === "amount"), v = ia < 0 ? [] : x.filas.map((f) => numero(f[ia])).filter((n) => n !== null);
+    x.total = !v.length ? null : x.comun ? v[0] : Math.round(v.reduce((a, b) => a + b, 0) * 100) / 100; x.prov = dela("party"); x.docno = dela("docno"); x.fecha = /^\d{4}-\d\d-\d\d$/.test(dela("date")) ? dela("date") : ""; return x;
   }
   const iso = (at) => { const d = new Date(at); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const dia = (d) => d.fecha || iso(d.at);
+  const mesDe = (d) => ["es", "en", "ko"].map((l) => new Date(dia(d) + "T12:00:00").toLocaleDateString(l, { month: "long" })).join(" ");
   const col = (d, k) => d.cols.findIndex((c) => c.k === k);
   const nombreDe = (d, f) => { const i = col(d, "desc"); return i < 0 ? "" : f[i]; };
   function precio(d, f) { const p = col(d, "price"), q = col(d, "qty"), a = col(d, "amount"); if (p >= 0) return numero(f[p]); const x = q < 0 ? null : numero(f[q]), y = a < 0 ? null : numero(f[a]); return x > 0 && y !== null ? Math.round(y / x * 10000) / 10000 : null; }
 
+  const solo = (v) => String(v).replace(/[^\d.]/g, "").replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1") || "-";
   // 낱말이 모두 든 줄을 찾는다. 상호, 번호, 파일 이름만 맞으면 서류를 찾은 것으로 본다
   function buscar(docs, q) {
-    const w = norm(q).split(" ").filter(Boolean); if (!w.length) return { filas: [], docs: [] }; const filas = [], hojas = [];
+    const w = /^[\s\dQ$₩.,]+$/.test(q) && /\d/.test(q) ? [q.replace(/[^\d.]/g, "")] : norm(q).split(" ").filter(Boolean); if (!w.length) return { filas: [], docs: [] }; const filas = [], hojas = [];
     for (const d of docs) {
-      const cab = norm([d.prov, d.docno, d.nombre, dia(d)].join(" ")), todas = w.every((x) => cab.includes(x)); if (todas) hojas.push(d);
-      d.filas.forEach((f, i) => { const s = norm(f.filter((v, j) => !/^(party|docno|date)$/.test(d.cols[j].k || "")).join(" ")); if (w.every((x) => s.includes(x) || cab.includes(x)) && w.some((x) => s.includes(x))) filas.push({ d, i }); });
+      const cab = norm([d.prov, d.docno, d.nombre, dia(d), mesDe(d)].join(" ")) + " " + (d.total ?? "") + " " + tight(d.docno), todas = w.every((x) => cab.includes(x)); if (todas) hojas.push(d);
+      d.filas.forEach((f, i) => { const s = norm(f.filter((v, j) => !/^(party|docno|date)$/.test(d.cols[j].k || "")).join(" ")); if (w.every((x) => s.includes(x) || cab.includes(x) || (/\d/.test(x) && f.some((v) => solo(v) === solo(x)))) && w.some((x) => s.includes(x) || (/\d/.test(x) && f.some((v, j) => !/^(party|docno|date)$/.test(d.cols[j].k || "") && solo(v) === solo(x))))) filas.push({ d, i }); });
     }
     return { filas, docs: hojas };
   }
@@ -38,6 +44,9 @@
   function cambios(docs, max) { const o = [], ya = new Set(); for (const d of docs) for (const f of d.filas) { const n = nombreDe(d, f), k = tight(n); if (k.length < 2 || ya.has(k)) continue; ya.add(k); const p = precios(docs, n); if (p.length < 2 || p[0].d.moneda !== p[1].d.moneda || Math.abs(p[0].p / p[1].p - 1) < .01) continue; o.push({ n, p: p[0], cambio: Math.round((p[0].p / p[1].p - 1) * 100) || (p[0].p > p[1].p ? 1 : -1) }); } return o.sort((a, b) => Math.abs(b.cambio) - Math.abs(a.cambio)).slice(0, max); }
   const repetido = (docs, r) => { const c = (k) => { const x = r.cols.find((c) => concept(c.name) === k); return x ? tight(r.m.rows.map((f) => f[x.c]?.text).find(Boolean) || "") : ""; }, n = c("docno"), p = c("party"); return n.length < 3 || !p ? null : docs.find((d) => tight(d.docno) === n && tight(d.prov) === p) || null; };
 
+  // 새 엑셀의 이름: 서류 종류로 짓는다. 모르면 거래처
+  const TIPOS = [[/packing\s*list|패킹/i, ["Packing list", "Packing list", "패킹리스트"]], [/planilla|horas|hours|근무|잔업/i, ["Horas", "Hours", "근무 시간"]], [/inventario|inventory|existencia|재고/i, ["Inventario", "Inventory", "재고"]], [/factura|invoice|세금계산서/i, ["Facturas", "Invoices", "세금계산서"]], [/거래명세/i, ["Facturas", "Invoices", "거래명세서"]], [/purchase\s*order|orden de compra|발주/i, ["Órdenes", "Purchase orders", "발주서"]], [/recibo|ticket|receipt|영수증/i, ["Recibos", "Receipts", "영수증"]], [/env[ií]o|remisi[oó]n|delivery/i, ["Envíos", "Deliveries", "납품서"]]];
+  const tipo = (textos, l) => { const s = textos.join("\n"), x = TIPOS.map(([re, n]) => [s.search(re), n]).filter((v) => v[0] >= 0).sort((a, b) => a[0] - b[0])[0]; return x ? x[1][{ es: 0, en: 1, ko: 2 }[l] ?? 0] : ""; };
   const meses = (docs) => [...new Set(docs.map((d) => dia(d).slice(0, 7)))].sort().reverse();
   function mes(docs, m) {
     const L = docs.filter((d) => dia(d).slice(0, 7) === m), sumas = {}, prov = {};
@@ -48,6 +57,6 @@
   // 쓰던 엑셀 가운데 이 서류의 제목과 더 잘 맞는 것
   function mejor(destinos, actual, rotulos, desc) { let b = null; const L = rotulos.filter(Boolean); if (L.length < 2) return null; for (const d of destinos) { if (d === actual || d.tipo === "pc") continue; let c; try { c = desc(d).columns.filter((x) => x.type !== "formula" && !x.seq); } catch { continue; } const n = L.filter((l) => c.some((k) => root.TABLA.labelScore(l, k, {}) >= .8)).length, s = n / Math.max(L.length, 1); if (n >= 2 && s >= .75 && (!b || s > b.s)) b = { d, s }; } return b && b.d; }
 
-  const api = { ficha, buscar, precios, antes, cambios, repetido, meses, mes, tsv, precio, nombreDe, dia, mejor, numero, moneda };
+  const api = { ficha, resumen, buscar, precios, antes, cambios, repetido, meses, mes, tsv, precio, nombreDe, dia, mejor, tipo, numero, moneda };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.ARCHIVO = api;
 })(typeof self !== "undefined" ? self : globalThis);

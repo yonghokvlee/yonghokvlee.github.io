@@ -295,7 +295,7 @@
       if (pct && col.type === "number") col.pct = true;
       if (seq === col.c) col.seq = true;
       const vals = sample.map((r) => valueOf(book, r.cells.get(col.c)));
-      if (n >= 3 && col.type === "number") { const N = vals.filter((v) => typeof v === "number"); col.dec = Math.max(...N.map((v) => (String(+v.toFixed(6)).split(".")[1] || "").length)); col.min = Math.min(...N); col.max = Math.max(...N); }
+      if (n >= 3 && col.type === "number") { const N = vals.filter((v) => typeof v === "number"); col.dec = Math.max(...N.map((v) => (String(+v.toFixed(6)).split(".")[1] || "").length)); if (n >= 12) { col.min = Math.min(...N); col.max = Math.max(...N); } }
       if (col.type === "text") col.lex = [...uniq].slice(-300);
       if (d && col.type === "date") col.lastDate = serialToIso(Math.max(...vals.filter((v) => typeof v === "number")), book.d1904).slice(0, 10);
       col.uniq = tot >= 3 && uniq.size === tot;
@@ -501,11 +501,14 @@
     }
     sh.head = sh.head.replace(/(<dimension\b[^>]*?\bref=")([^"]*)"/, (m, a, ref) => { const [p, q] = ref.split(":"); const s = splitRef(p), e = splitRef(q || p); if (!s || !e) return m; const mr = sh.rows[sh.rows.length - 1].r; return `${a}${colName(s.c)}${s.r}:${colName(Math.max(e.c, ...cols.keys()))}${Math.max(e.r + log.inserted, mr)}"`; });
     // sst를 못 쓰게 된 값은 없다. 이 탭만 다시 쓴다
+    escribe(book, sh);
+    return { start, end, written, log, filtered: d.filtered };
+  }
+  function escribe(book, sh) {
     const body = sh.rows.map((r) => `<row ${r.attrs}>${[...r.cells.values()].map((c) => (c.inner ? `<c ${c.attrs}>${c.inner}</c>` : `<c ${c.attrs}/>`)).join("")}</row>`).join("");
     book.files[sh.info.path] = enc.encode(`${sh.head}<sheetData>${body}</sheetData>${sh.tail}`);
     delete book.cache[sh.info.path];
     recalc(book);
-    return { start, end, written, log, filtered: d.filtered };
   }
   function recalc(book) {
     // 새 수식이 생겼으니 계산 순서표를 지우고, 열 때 전체 계산하게 한다
@@ -524,6 +527,15 @@
   const save = (book) => ff.zipSync(Object.fromEntries(Object.entries(book.files).map(([k, v]) => [k, [v, { level: /\.(png|jpe?g|gif|emf|wmf|bin)$/i.test(k) ? 0 : 6 }]])));
 
   // 저장한 파일을 다시 열어, 원래 값이 그대로이고 새 값만 들어갔는지 확인한다
+  // 이미 저장한 칸 하나만 바꾼다. 그 칸에 우리가 넣은 값이 그대로 있을 때만 하고, 수식은 건드리지 않는다
+  function fix(book, name, r, col, antes, ahora) {
+    const sh = parseSheet(book, name); if (/<sheetProtection\b[^>]*\bsheet="(1|true)"/.test(sh.tail)) throw new XlsxError("protected");
+    const row = sh.byR.get(r), had = row && row.cells.get(col.c), a = toCell(col, antes, book.d1904), v = toCell(col, ahora, book.d1904), hay = had ? valueOf(book, had) : null;
+    if (!row || (had && /<f\b/.test(had.inner)) || (a ? hay !== a.v : !blank(hay))) throw new XlsxError("cambiado"); if (v && v.error) throw new XlsxError(v.error);
+    const s = had && attr(had.attrs, "s"), at = `r="${colName(col.c) + r}"${s ? ` s="${s}"` : ""}`;
+    row.cells.set(col.c, !v ? { attrs: at, inner: "" } : v.kind === "s" ? { attrs: at + ' t="inlineStr"', inner: `<is><t xml:space="preserve">${esc(v.v)}</t></is>` } : { attrs: at, inner: `<v>${v.v}</v>` });
+    row.cells = new Map([...row.cells].sort((x, y) => x[0] - y[0])); escribe(book, sh); return { r, c: col.c, v: v ? v.v : null };
+  }
   function verify(beforeBytes, afterBytes, name, res) {
     const a = open(beforeBytes), b = open(afterBytes);
     if (a.sheets.map((s) => s.name).join("\0") !== b.sheets.map((s) => s.name).join("\0")) throw new XlsxError("verify_failed", "sheets");
@@ -567,6 +579,6 @@
     return ff.zipSync(Object.fromEntries(Object.entries(f).map(([k, v]) => [k, enc.encode(v)])));
   }
 
-  const api = { open, describe, append, save, verify, create, parseNumber, toCell, serialToIso, isoToSerial, normKey, colName, XlsxError, _: { translate, shiftFormula, mapRefs, parseSheet, valueOf, formulaOf } };
+  const api = { open, describe, append, fix, save, verify, create, parseNumber, toCell, serialToIso, isoToSerial, normKey, colName, XlsxError, _: { translate, shiftFormula, mapRefs, parseSheet, valueOf, formulaOf } };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.XL = api;
 })(typeof self !== "undefined" ? self : globalThis);

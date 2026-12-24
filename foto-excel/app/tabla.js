@@ -617,10 +617,14 @@
       if (twin) { o.text = String(twin); o.flags.push("low"); return o; }
       const t = tight(raw), dg = (s) => String(s).replace(/\D/g, ""); let b = null;
       for (const l of col.lex) { const s = sim(t, tight(l)); if (!b || s > b.s) b = { s, l }; }
-      if (b.s >= .75 && dg(b.l) === dg(raw)) { o.text = String(b.l); o.known = true; if (b.s < .9 || cell.b.conf < .6) o.flags.push("low"); return o; }
+      // 쓰던 이름과 띄어쓰기나 악센트만 다르면 쓰던 대로 적는다. 글자가 다르면 흐리게 읽힌 때만 고치고 알린다. 또렷한 글자를 옛 이름으로 바꾸면 안 된다
+      if (t && t === tight(b.l)) { o.text = String(b.l); o.known = true; if (cell.b.conf < .6) o.flags.push("low"); return o; }
+      if (b.s >= .75 && dg(b.l) === dg(raw)) { const claro = cell.b.conf >= .9 && Math.min(1, ...ch.map((c) => c.p ?? 1)) >= .85; if (!claro) { o.flags.push("low"); if (cell.b.conf < T.txt) { o.text = String(b.l); o.known = true; o.hint = raw; } else o.hint = String(b.l); return o; } }
       if (/\d/.test(raw) && /\p{L}/u.test(raw) && col.lex.length > 3 && !col.lex.some((l) => /\d/.test(l))) { o.flags.push("low"); o.hint = raw.replace(/0/g, "o").replace(/1/g, "l").replace(/5/g, "s"); }
       if (b.s >= .7 && b.s < 1 && dg(b.l) !== dg(raw) && dg(b.l).length === dg(raw).length - 1) { o.flags.push("low"); o.hint = String(b.l); }
     }
+    if (/[a-záéíóúñ][A-ZÁÉÍÓÚÑ]/.test(raw.replace(/\bMa?c(?=[A-Z])/g, "")) && !/\d/.test(raw)) o.flags.push("low"); // "MariaLopez": 띄어쓰기가 사라진 자리
+    if (concept(col.name) === "size" && /^\d?x{0,4}[sml]$/i.test(raw)) o.text = raw.toUpperCase();
     // 한글은 모양이 비슷한 글자(닐/널, 줄/출)를 자신 있게 틀리기도 해서 더 엄하게 본다
     if (cell.b.conf < T.txt || minD < T.num || (/[가-힣]/.test(raw) && (cell.b.conf < .9 || minP(ch) < .8 || /[~^_|]$/.test(raw)))) o.flags.push("low");
     return o;
@@ -696,7 +700,9 @@
     const m = map(cajas, { columns: [], relations: [] }, {}), tab = m.table || (m.ficha && { cols: m.ficha.map((x) => ({ label: x.nombre.text, num: /^\s*(?:Q|\$|₩)\s*\d|^\d[\d,]*\.\d\d$/.test(x.valor.text) ? 1 : 0 })) }); if (!tab) return { columns: [], relations: [], keys: [] };
     const txt = cajas.map((b) => b.text).join(" "), L = /[가-힣]{2}/.test(txt) ? "ko" : /\b(invoice|date|quantity|description)\b/i.test(txt) && !/\b(fecha|cantidad|factura)\b/i.test(txt) ? "en" : "es";
     const extra = { es: ["Fecha", "No. documento", "Proveedor", "Orden"], en: ["Date", "Document No.", "Supplier", "PO No."], ko: ["날짜", "번호", "거래처", "오더번호"] }[L];
-    const heads = tab.cols.map((c, i) => ({ name: arregla(c.label).replace(/\s+/g, " ").replace(/[\s:：]+$/, "").trim() || sinNombre + " " + (i + 1), type: concept(c.label) === "date" ? "date" : (c.num >= .7 || ((c.dig ?? 1) >= .3 && /^(debit|credit|amount|price)$/.test(concept(c.label) || ""))) && !/^(code|po|docno|size|nit|style)$/.test(concept(c.label) || "") ? "number" : "text", ti: i, lab: c.label })), usados = new Set(heads.map((h) => concept(h.name)));
+    // FEL: "Impuestos" 칸에 "IVA 1535.95"처럼 적히면 IVA 숫자 열로 만든다
+    tab.cols.forEach((c, i) => { const v = (tab.rows || []).map((f) => f[i]?.text).filter(Boolean); if (v.length && v.every((x) => /^IVA\s*:?\s*Q?\.?\s*\d[\d.,]*$/i.test(x))) c.iva = true; });
+    const heads = tab.cols.map((c, i) => ({ name: c.iva ? "IVA" : arregla(c.label).replace(/\s+/g, " ").replace(/[\s:：]+$/, "").trim() || sinNombre + " " + (i + 1), type: concept(c.label) === "date" ? "date" : c.iva || (c.num >= .7 || ((c.dig ?? 1) >= .3 && /^(debit|credit|amount|price|tax)$/.test(concept(c.label) || ""))) && !/^(code|po|docno|size|nit|style)$/.test(concept(c.label) || "") ? "number" : "text", ti: i, lab: c.label })), usados = new Set(heads.map((h) => concept(h.name)));
     const fijos = [["date", "date"], ["docno", "text"], ["party", "text"], ["po", "text"]].map(([k, type], i) => ({ name: extra[i], type, k })).filter((x) => !usados.has(x.k));
     const nombres = new Set(), todo = fijos.concat(heads).map((x) => { let n = x.name, i = 2; while (nombres.has(n.toLowerCase())) n = x.name + " " + i++; nombres.add(n.toLowerCase()); return { ...x, name: n }; });
     const arma = (a) => ({ sheet: "Datos", headerRow: 1, columns: a.map((x, i) => ({ c: i + 1, name: x.name, type: x.type, ti: x.ti, lab: x.lab })), relations: [], keys: [], count: 0, nuevo: true });

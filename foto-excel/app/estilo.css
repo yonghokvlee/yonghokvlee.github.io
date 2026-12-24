@@ -62,11 +62,11 @@ label.campo{display:grid;gap:4px;font-size:14px;color:var(--suave)}label.campo s
 .nf{position:absolute;left:0;top:0;width:32px;line-height:48px;text-align:center;font-size:13px;font-weight:400;color:var(--suave)}
 .fila>header{display:flex;align-items:baseline;gap:8px;padding-top:13px}.fila>header span,.cuantas{font-size:14px;color:var(--suave)}.cuantas{padding-top:13px}
 .fin{display:flex;gap:8px;padding-bottom:14px}.fuera{width:48px;flex:none;display:grid;place-items:center;color:var(--suave)}.fuera .ico{width:18px}
-.celdas{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px 10px;padding:13px 0 14px}
-.celda{display:grid;align-content:start;gap:1px}.celda.duda,.celda.larga{grid-column:1/-1}
+.celdas{display:flex;flex-wrap:wrap;gap:14px 20px;padding:13px 0 14px}
+.celda{display:grid;align-content:start;gap:1px}.celda{max-width:100%}.celda.duda{flex:1 0 100%}
 .valor{min-height:44px;margin-bottom:-14px;display:flex;align-items:flex-start;text-align:left;font-size:17px;font-weight:500;color:var(--azul);white-space:nowrap}.larga .valor{white-space:normal;overflow-wrap:anywhere}
 .celda label{font-size:13px;color:var(--suave);overflow-wrap:anywhere}
-.recorte{min-height:0;height:44px;margin-top:-14px;position:relative;width:100%;overflow:hidden;display:flex;align-items:flex-end;justify-content:flex-start}.recorte canvas{height:30px;max-width:100%;object-fit:contain;object-position:left}
+.recorte{min-height:0;height:44px;min-width:44px;margin-top:-14px;position:relative;max-width:100%;overflow:hidden;display:flex;align-items:flex-end;justify-content:flex-start}.recorte canvas{height:30px;max-width:100%;object-fit:contain;object-position:left}
 .celda input{border:0;border-bottom:1.5px solid var(--azul);border-radius:0;min-height:44px;width:100%;padding:0;background:transparent;font-size:17px;font-weight:500;color:var(--azul)}
 .celda.duda{gap:6px}.celda.duda .recorte{height:48px;margin-top:-10px}.celda.duda .recorte canvas{height:38px}.celda.duda .recorte canvas{border-bottom:4px solid var(--marca)}
 .celda .por{justify-self:start;margin:2px 4px;font-size:14px}.fichas{display:flex;gap:8px;flex-wrap:wrap}.fichas button{border:1px solid var(--azul);color:var(--azul);padding:4px 14px;font-weight:500;font-size:15px}
@@ -113,3 +113,6 @@ details{border-top:1px solid var(--linea)}summary{min-height:48px;display:flex;a
 .antes{font-size:14px;color:var(--suave)}.antes.sube{color:var(--tinta);box-shadow:inset 0 -.5em var(--marca);justify-self:start}
 .ajustes{display:grid;gap:4px;justify-items:start}.marca{display:flex;align-items:center;gap:12px;min-height:48px}.marca input{width:22px;height:22px;accent-color:var(--azul)}
 @media(min-width:900px){.mia{min-height:420px;align-content:center;grid-template-columns:minmax(0,1fr) 220px;padding:30px}.mesa strong{font-size:46px}.papeles button{width:180px;height:256px}.papeles{min-height:290px}}
+.hoja td.toca{cursor:pointer;padding-block:13px;text-decoration:underline;text-decoration-color:var(--marca);text-decoration-thickness:3px;text-underline-offset:4px}.renglon{padding:18px 0}.renglon canvas{width:100%}.campo.grande{font-size:16px}.campo.grande input{font-size:24px!important;min-height:60px!important;font-weight:500;color:var(--azul)!important}#claras:empty{display:none}#claras .seg{width:100%}
+/* 의심 칸이 없는 줄은 낮게: 값은 왼쪽, 확인은 오른쪽 */
+.clara{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:0 12px}.clara .celdas{grid-column:1}.clara .fin{grid-column:2;grid-row:1;flex-direction:column;gap:0;padding:13px 0 8px;align-items:center}.fila.clara .ok{width:56px;padding:0;min-height:56px}.fila.clara .ok .ico{width:24px;height:24px}.valor{min-width:44px}.celda input{min-width:120px}
