@@ -56,3 +56,11 @@
 - `imagen`은 쇼핑몰이나 주최자가 **글로 허락한** 사진입니다. 허락이 없으면 쓰지 않습니다. 모으는 작업이 스스로 `imagen`을 넣는 일은 없습니다.
 - 허락을 받으면 사진을 `fotos/이름.webp`로 저장소에 복사하고 이렇게 적습니다: `"imagen": { "url": "https://yonghokvlee.github.io/finde/fotos/이름.webp", "credito": "쇼핑몰 이름", "permiso": "허락한 날짜" }`. 허락한 글은 저장소가 아닌 곳에 보관합니다. 앱을 새로 올리지 않아도 바로 보입니다.
 - 허락을 거두거나 행사가 끝나면 `imagen`을 지웁니다. 그러면 들어 있던 사진으로 돌아갑니다.
+
+## 나중에 틀린 것으로 드러난 내용
+
+넣은 뒤에 틀린 것을 찾으면 여기에 적고 셉니다. 자동 공개를 결정할 때 씁니다.
+
+| 찾은 날 | 무엇이 틀렸나 | 어떻게 고쳤나 |
+|---|---|---|
+| 2026-12-24 | 라 아우로라 동물원이 12월 25일과 1월 1일에 쉰다고 적었지만 두 날 모두 엶 | [CRN](https://crnnoticias.com/zoologico-la-aurora-horarios-navidad-ano-nuevo-2027/)과 [AGN](https://agn.gt/zoologico-la-aurora-anuncia-horarios-especiales-para-las-fiestas-de-fin-de-ano-en-guatemala) 기사로 고침. 공휴일에 쉰다고 추측하지 말고 확인할 것 |

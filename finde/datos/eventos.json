@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-23",
+  "actualizado": "2026-12-24",
   "eventos": [
     {
       "id": "pla-chocolateria-1226",
@@ -26,7 +26,7 @@
         "url": "https://parquelasamericas.com.gt/agenda",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "puntual": true,
       "peques": true,
       "techo": null,
@@ -67,7 +67,7 @@
         "url": "https://parquelasamericas.com.gt/agenda",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": null,
       "instagram": "https://www.instagram.com/parquelasamericas/",
@@ -106,7 +106,7 @@
         "url": "https://cayala.com/actividades/cayaland-fines-de-semana-diciembre",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "puntual": true,
       "peques": true,
       "techo": null,
@@ -494,7 +494,7 @@
         "url": "https://cayala.com/actividades/bazar-navideno-de-emprendedores",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": false,
       "techo": null,
       "instagram": "https://www.instagram.com/ciudadcayala/",
@@ -529,7 +529,7 @@
         "url": "https://www.condadoconcepcion.com/entretenimiento",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "puntual": true,
       "peques": true,
       "techo": null,
@@ -565,7 +565,7 @@
         "url": "https://www.condadoconcepcion.com/entretenimiento",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "puntual": true,
       "peques": false,
       "techo": false,
@@ -665,9 +665,7 @@
           ],
           "salvo": [
             "2026-12-24",
-            "2026-12-25",
             "2026-12-31",
-            "2027-01-01",
             "2027-03-25",
             "2027-03-26",
             "2027-03-27",
@@ -690,13 +688,13 @@
         "url": "https://www.aurorazoo.org.gt",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": false,
       "nota": {
-        "es": "Q60 adultos y Q30 niños (diciembre 2026). La Granjita está renovada: de 11 a 13 se cepillan cabras por Q5 más.",
-        "en": "Q60 adults and Q30 children (December 2026). The petting farm is renovated: goat brushing 11 to 1 for Q5 more.",
-        "ko": "어른 Q60, 아이 Q30이에요(2026년 12월). 꼬마 농장이 새로 단장했고, 11시~13시에 Q5를 더 내면 염소를 빗질할 수 있어요."
+        "es": "Q60 adultos y Q30 niños (diciembre 2026). La Granjita está renovada: de 11 a 13 se cepillan cabras por Q5 más. Abre el 25 de diciembre y el 1 de enero; cierra el 24 y el 31.",
+        "en": "Q60 adults and Q30 children (December 2026). The petting farm is renovated: goat brushing 11 to 1 for Q5 more. Open December 25 and January 1; closed on the 24th and 31st.",
+        "ko": "어른 Q60, 아이 Q30이에요(2026년 12월). 꼬마 농장이 새로 단장했고, 11시~13시에 Q5를 더 내면 염소를 빗질할 수 있어요. 12월 25일과 1월 1일은 열고, 24일과 31일은 쉬어요."
       },
       "instagram": "https://www.instagram.com/zoolaaurora/",
       "fijo": true,
@@ -1035,7 +1033,7 @@
         "url": "https://www.guatemala.com/eventos/eventos-familiares/pista-hielo-mixco-2026",
         "tipo": "prensa"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": null,
       "nota": {
@@ -2199,7 +2197,7 @@
         "url": "https://www.praderaconcepcion.com/entretenimiento/",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": true,
       "instagram": "https://www.instagram.com/pradera_concepcion/",
@@ -2735,7 +2733,7 @@
         "url": "https://interplazavillalobos.com.gt/actividades/",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -2780,7 +2778,7 @@
         "url": "https://interplazavillalobos.com.gt/actividades/",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -2820,7 +2818,7 @@
         "url": "https://interplazavillalobos.com.gt/actividades/",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -2860,7 +2858,7 @@
         "url": "https://interplazavillalobos.com.gt/actividades/",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -2905,7 +2903,7 @@
         "url": "https://interplazavillalobos.com.gt/actividades/",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -2946,7 +2944,7 @@
         "url": "https://interplazavillalobos.com.gt/actividades/",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": false,
       "techo": null,
       "ideal": [
@@ -2986,7 +2984,7 @@
         "url": "https://interplazavillalobos.com.gt/actividades/",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -3032,7 +3030,7 @@
         "url": "https://interplazavillalobos.com.gt/actividades/",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -3078,7 +3076,7 @@
         "url": "https://interplazavillalobos.com.gt/actividades/",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -3124,7 +3122,7 @@
         "url": "https://interplazavillalobos.com.gt/actividades/",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -3172,7 +3170,7 @@
         "url": "https://naranjomall.com.gt/publico/eventos/toy-land",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -3220,7 +3218,7 @@
         "url": "https://naranjomall.com.gt/publico/eventos/dream-factory-llamada-del-polo-norte",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -3268,7 +3266,7 @@
         "url": "https://naranjomall.com.gt/publico/eventos/magic-factory",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -3316,7 +3314,7 @@
         "url": "https://naranjomall.com.gt/publico/eventos/sweet-factory-tu-postre-favorito-esta-listo",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -3364,7 +3362,7 @@
         "url": "https://portales.com.gt/publico/eventos/central-station-navidad-2026",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -3412,7 +3410,7 @@
         "url": "https://portales.com.gt/publico/eventos/olis-shop-navidad-2026",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -3470,7 +3468,7 @@
         "url": "https://www.prensalibre.com/vida/escenario/sharks-museo-miraflores-presenta-una-exposicion-sobre-la-fascinante-historia-evolutiva-de-los-tiburones/",
         "tipo": "prensa"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": false,
       "techo": true,
       "ideal": [
@@ -3514,7 +3512,7 @@
         "url": "https://tikalfutura.com/",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": false,
       "techo": true,
       "ideal": [
@@ -3759,7 +3757,7 @@
         "url": "https://demuseo.com/event/presentacion-de-cuentacuentos-cuentos-y-aventuras-de-la-escuela-con-delmy-felipe/",
         "tipo": "organizador"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": true,
       "ideal": [
@@ -3800,7 +3798,7 @@
         "url": "https://demuseo.com/event/presentacion-de-cuentacuentos-cuentos-y-aventuras-de-la-escuela-con-delmy-felipe-2/",
         "tipo": "organizador"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": true,
       "ideal": [
@@ -3874,7 +3872,7 @@
         "url": "https://www.praderaconcepcion.com/entretenimiento/",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": true,
       "ideal": [
@@ -4000,7 +3998,7 @@
         "url": "https://www.guatemala.com/eventos/eventos-familiares/navi-kart-2026-experiencia-racing-ninos-guatemala",
         "tipo": "prensa"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "techo": false,
       "ideal": [
@@ -5437,7 +5435,7 @@
       "publicado": "2025-06-05"
     },
     {
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "id": "kidz-playhouse",
       "categoria": "parque",
@@ -5501,7 +5499,7 @@
       "instagram": "https://www.instagram.com/kidzplayhouse.gt/"
     },
     {
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-24",
       "peques": true,
       "id": "loops-toddler",
       "categoria": "parque",
@@ -5975,6 +5973,106 @@
       },
       "foto": "picnic",
       "publicado": "2025-06-19"
+    },
+    {
+      "id": "fraijanes-hielo",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Pista de hielo en Fraijanes",
+        "en": "Ice rink in Fraijanes",
+        "ko": "프라이하네스 아이스링크"
+      },
+      "lugar": "Parque Central de Fraijanes",
+      "zona": "Fraijanes",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-30",
+          "de": "13:00",
+          "a": "21:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/eventos/eventos-familiares/pista-de-hielo-en-fraijanes-2026",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-24",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        5,
+        10
+      ],
+      "nota": {
+        "es": "No publican el último día ni la edad mínima. Confirmá antes de ir.",
+        "en": "They don’t give the last day or a minimum age. Check before you go.",
+        "ko": "끝나는 날과 최소 나이가 안 나와 있어요. 가기 전에 확인하세요."
+      },
+      "gancho": {
+        "es": "Patinar sobre hielo en el parque",
+        "en": "Ice skating in the park",
+        "ko": "공원에서 스케이트 타기"
+      },
+      "foto": "patinar"
+    },
+    {
+      "id": "antigua-nacimiento-2026",
+      "categoria": "museo",
+      "titulo": {
+        "es": "El Nacimiento, en Antigua",
+        "en": "Nativity exhibit in Antigua",
+        "ko": "안티구아 성탄 구유 전시"
+      },
+      "lugar": "Casa de la Moneda, 5a. avenida sur",
+      "zona": "Antigua Guatemala",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2027-01-10",
+          "de": "09:00",
+          "a": "21:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/el-nacimiento-2026-los-reyes-magos-protagonizan-la-exposicion-gratuita-con-actividades-interactivas-para-toda-la-familia/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-24",
+      "peques": false,
+      "techo": true,
+      "ideal": [
+        3,
+        10
+      ],
+      "nota": {
+        "es": "Hay un área para armar un nacimiento, cantar y oler aromas de Navidad.",
+        "en": "There’s an area to help build a nativity, sing, and smell the scents of Christmas.",
+        "ko": "구유를 함께 만들고, 노래하고, 크리스마스 향기를 맡아 보는 곳이 있어요."
+      },
+      "gancho": {
+        "es": "Armen un nacimiento y canten",
+        "en": "Build a nativity and sing",
+        "ko": "구유 만들고 노래하기"
+      },
+      "foto": "adornos"
     }
   ]
 }

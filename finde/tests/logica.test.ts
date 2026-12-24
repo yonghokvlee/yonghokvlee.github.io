@@ -28,7 +28,7 @@ test('"solo ese día" y "último día" solo cuando es cierto', () => {
 });
 test('respeta días de la semana, cierres y fin', () => {
   assert.equal(periodoEn(de('zoo-aurora'), '2026-12-28'), undefined); // lunes
-  assert.equal(periodoEn(de('zoo-aurora'), '2027-01-01'), undefined);
+  assert.equal(periodoEn(de('zoo-aurora'), '2026-12-31'), undefined); assert.ok(periodoEn(de('zoo-aurora'), '2027-01-01'));
   assert.equal(proxima(de('zoo-aurora'), '2026-12-28'), '2026-12-29');
   assert.equal(proxima(de('cayaland-galletas-1227'), '2026-12-28'), null);
 });
@@ -62,8 +62,8 @@ test('mañana aparece algo distinto, pero lo de un solo día no se castiga', () 
 });
 test('si el día está flojo propone otro', () => assert.equal(otroDia(evs, ctx({ fecha: '2026-12-25' })), '2026-12-26'));
 test('avisa cuando pasó más de una semana sin revisar', () => {
-  assert.equal(sinRevisar(evs[0], '2026-12-30'), false);
-  assert.equal(sinRevisar(evs[0], '2026-12-31'), true);
+  assert.equal(sinRevisar(evs[0], sumar(evs[0].verificado, 7)), false);
+  assert.equal(sinRevisar(evs[0], sumar(evs[0].verificado, 8)), true);
 });
 test('redes sociales solo si lo mandó el organizador; enlaces solo https', () => {
   const con = (url: string, tipo: string) => errores({ ...evs[0], fuente: { nombre: 'x', url, tipo } });
