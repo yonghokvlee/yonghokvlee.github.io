@@ -135,5 +135,6 @@ def os_():
     return bpy.data.materials['hondo']
 
 JUG = ['trompo', 'campana', 'yoyo', 'maraca', 'pelota', 'pajarito', 'carrito', 'jarrito']
-for n in SOLO or [*CANICAS, *JUG, 'acero', 'fuego', 'esfera', 'tablero', 'cuna']:
+if __name__ == '__main__':
+  for n in SOLO or [*CANICAS, *JUG, 'acero', 'fuego', 'esfera', 'tablero', 'cuna']:
     (canica if n in CANICAS else juguete if n in JUG else especial if n in ('acero', 'fuego', 'esfera') else lambda n: globals()[n]())(n); bpy.context.scene.render.filepath = f'{SAL}/{n}.png'; bpy.ops.render.render(write_still=True); print('LISTO', n, flush=True)
