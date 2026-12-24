@@ -36,8 +36,8 @@ export function Ajustes({ visible, cerrar, prefs, cambiar, t }: { visible: boole
   </Modal>;
 }
 const s = StyleSheet.create({
-  velo: { flex: 1, backgroundColor: 'rgba(22,29,51,0.6)' },
-  hoja: { backgroundColor: C.blanco, padding: 16, maxHeight: '85%', borderTopLeftRadius: 8, borderTopRightRadius: 8, width: '100%', maxWidth: 592, alignSelf: 'center' },
+  velo: { flex: 1, backgroundColor: 'rgba(20,28,23,0.55)' },
+  hoja: { backgroundColor: C.blanco, padding: 20, maxHeight: '85%', borderTopLeftRadius: 16, borderTopRightRadius: 16, width: '100%', maxWidth: 560, alignSelf: 'center' },
   h: { fontFamily: F.fuerte, fontSize: 18, marginTop: 18, marginBottom: 8 },
   f: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 });

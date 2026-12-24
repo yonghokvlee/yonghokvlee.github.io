@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { elegir, evaluar, km, otroDia, semana, type Contexto } from '../src/elegir.ts';
 import { calendario } from '../src/calendario.ts';
-import { FIGURAS } from '../src/figuras.ts';
+import { existsSync } from 'node:fs';
 import { CENTROS, porCentro, porVenir } from '../src/agenda.ts';
 import { anunciosDe, errores, hoyGuate, leerAgenda, periodoEn, proxima, sinRevisar, sumar, type Evento } from '../src/logica.ts';
 const agenda = JSON.parse(readFileSync(new URL('../datos/eventos.json', import.meta.url), 'utf8'));
@@ -96,7 +96,7 @@ test('el enlace del calendario lleva la hora solo si el plan es con cita', () =>
   assert.match(u.searchParams.get('dates')!, new RegExp(`^${p.desde.replaceAll('-', '')}T${p.de!.replace(':', '')}00/`)); assert.equal(u.searchParams.get('ctz'), 'America/Guatemala');
   const abierto = evs.find((x) => !x.puntual)!; assert.match(new URL(calendario(abierto, abierto.cuando[0], '2026-12-31', 'es')).searchParams.get('dates')!, /^20261231\/20270101$/);
 });
-test('cada evento trae un dibujo que existe', () => { for (const e of evs) assert.ok(e.figura && e.figura in FIGURAS, e.id); });
+test('cada evento trae una foto que existe', () => { for (const e of evs) assert.ok(e.foto && existsSync(`assets/fotos/${e.foto}.webp`), e.id); });
 const nadie = { edad: null, zona: null, siesta: null, gratis: false };
 test('lo de un solo día sale primero aunque haya un parque al lado de la casa', () => {
   for (const zona of ['Zona 10', 'Zona 21', 'Zona 18', 'Mixco']) for (const edad of [2, 4, 6]) assert.equal(ids(ctx({ zona, edad }))[0], 'iv-circo-1226', `${zona} ${edad}`);

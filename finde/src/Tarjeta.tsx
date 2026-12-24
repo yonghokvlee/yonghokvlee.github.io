@@ -1,82 +1,44 @@
-import { useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { Barrilete, Vuelo } from './Barrilete';
-import { Boton, Icono, Rutas, rutas, T } from './base';
-import { CONTACTO } from './config';
-import type { Plan, Razon } from './elegir';
+import { Boton, Guardar, T } from './base';
+import type { Plan } from './elegir';
+import { Foto } from './Foto';
 import { diaSemana, sinRevisar, type Idioma } from './logica';
-import { C, dibujoDe, F, fondoDe } from './tema';
-import { calendario } from './calendario';
-import { fechaCorta, horario, nombreDia, precioDe, type Textos } from './textos';
+import { C, F, fotoDe } from './tema';
+import { horario, precioDe, type Textos } from './textos';
 
-/** Une las sílabas coreanas con un carácter invisible para que una palabra no se parta entre dos líneas. */
-const entero = (x: string) => x.replace(/([가-힣])(?=[가-힣])/g, '$1\u2060');
-const ORDEN: Razon[] = ['techo', 'tuZona', 'cerca'];
-/** Un plan. El primero va grande sobre el color del día, con su barrilete; los demás son renglones con un barrilete chico. */
-export function Tarjeta({ plan, numero, fecha, hoy, i, t, guardado, alGuardar, justo }: {
-  plan: Plan; numero?: number; fecha: string; hoy: string; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; justo?: boolean;
+export type Forma = 'grande' | 'cuadro' | 'fila';
+export type Opciones = { forma?: Forma; /** Lugar entre los elegidos del día. */ numero?: number; conDia?: boolean; /** Alto de la foto entre su ancho. */ alto?: number };
+/** Un plan: foto, qué es, cuándo y dónde. Al tocarlo se abre la hoja con todo lo demás. */
+export function Tarjeta({ plan, fecha, hoy, i, t, guardado, alGuardar, alAbrir, forma = 'cuadro', numero, conDia, alto = 1 }: Opciones & {
+  plan: Plan; fecha: string; hoy: string; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; alAbrir: () => void;
 }) {
-  const { width, height, fontScale } = useWindowDimensions(), corto = justo || height < 700 || fontScale > 1.15, mini = width < 340, margen = mini ? 58 : 70;
-  const [abierta, setAbierta] = useState(false), { evento: e, periodo: p } = plan, hero = numero === 1, claro = hero;
-  const chica = corto || mini, tinta = hero ? C.blanco : C.tinta, suave = hero ? C.blanco : C.gris, acento = hero ? C.blanco : C.rosa;
-  const hora = horario(p, e, t), precio = precioDe(e, t);
-  const vieja = sinRevisar(e, hoy), razon = ORDEN.find((r) => plan.razones.includes(r)), unico = (['soloHoy', 'ultimo'] as const).find((r) => plan.razones.includes(r));
-  const lugar = `${e.lugar.split(',')[0]}, ${e.zona}${plan.lejos ? ` · ≈${plan.lejos} km` : ''}`, sitio = `${e.lugar}, ${e.zona}`;
-  const ultimo = e.cuando.reduce((m, x) => (x.hasta > m ? x.hasta : m), '');
-  const donde = [vieja ? t.confirma : e.publicado ? t.viejaFuente(e.publicado.slice(0, 4)) : null, razon ? t.r[razon] : null, !numero && !unico && !e.fijo && ultimo > fecha ? `${t.hasta} ${fechaCorta(ultimo, i)}` : null].filter(Boolean).join(' · ');
-  const mensaje = `${e.titulo[i]}\n${nombreDia(fecha, i)}, ${fechaCorta(fecha, i)}, ${hora}\n${e.lugar}, ${e.zona}\n${rutas(sitio).maps}\n${precio}\n${e.fuente.url}\n${t.visto}`;
-  const mandar = `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
-  const datos = [e.edad ? `${e.edad[0]}–${e.edad[1]} ${t.anios}` : /años|edad/.test(e.nota?.es ?? '') ? null : t.edadNo, `${t.fuente}: ${e.fuente.nombre}`, `${t.revisado} ${fechaCorta(e.verificado, i)}`].filter(Boolean);
-  const reloj = <View style={s.hora}>
-    {hero && p.de && e.puntual ? <T maxFontSizeMultiplier={1.15} style={s.deHero}>{p.de}</T> : <T style={hero ? s.rango : [s.de, !p.de && { color: suave }]}>{hora}</T>}
-  </View>;
-  return <View style={hero ? s.hero : s.renglon} testID={`${numero ? 'pick' : 'evento'}-${e.id}`}>
-    <Pressable testID={`abrir-${e.id}`} accessibilityRole="button" aria-expanded={abierta} accessibilityState={{ expanded: abierta }} onPress={() => setAbierta(!abierta)} style={[{ flexDirection: 'column-reverse' }, hero ? { paddingRight: mini ? 100 : chica ? 88 : 122, minHeight: chica ? 0 : 142, justifyContent: 'flex-end' } : { marginLeft: margen }]}>
-      <View>
-        <T numberOfLines={abierta ? undefined : hero ? 3 : 2} style={[hero ? s.tituloHero : s.titulo, { color: tinta }]}>{hero && i === 'ko' ? entero(e.titulo.ko) : e.titulo[i]}</T>
-        {e.gancho && (abierta || !corto || justo) ? <T testID={`gancho-${e.id}`} numberOfLines={abierta ? undefined : hero ? 2 : 1} style={{ fontSize: hero ? 16 : 14, lineHeight: hero ? 22 : 20, color: tinta }}>{e.gancho[i]}</T> : null}
-        <T numberOfLines={abierta ? undefined : hero || fontScale > 1.15 || (unico && !corto) ? 2 : 1} style={{ fontSize: 14, lineHeight: 20, color: suave }}><T style={[s.precio, { color: tinta }]}>{precio}</T>{unico ? <T style={[s.precio, { color: acento }]}>{` · ${t.r[unico]}`}</T> : null}{donde ? ` · ${donde}` : ''}</T>
-        <T testID={`lugar-${e.id}`} numberOfLines={abierta ? undefined : hero ? 2 : 1} style={{ fontSize: 14, lineHeight: 20, color: suave }}>{abierta ? sitio : lugar}</T>
+  const { height } = useWindowDimensions(), { evento: e, periodo: p } = plan, grande = forma === 'grande', fila = forma === 'fila';
+  const unico = (['soloHoy', 'ultimo'] as const).find((r) => plan.razones.includes(r)), sitio = e.lugar.split(',')[0];
+  const cuando = [conDia ? `${inicial(fecha, i)} ${+fecha.slice(8)}` : null, horario(p, e, t)].filter(Boolean).join(' · ');
+  const aviso = sinRevisar(e, hoy) ? t.confirma : e.publicado ? t.viejaFuente(e.publicado.slice(0, 4)) : grande && unico ? t.r[unico] : null;
+  const foto = fotoDe(e), boton = <Guardar id={e.id} titulo={e.titulo[i]} guardado={guardado} onPress={alGuardar} t={t} sobre={!fila} />;
+  return <View testID={`${numero ? 'pick' : 'evento'}-${e.id}`} style={fila ? s.fila : { marginBottom: grande ? 14 : 20 }}>
+    <Pressable testID={`abrir-${e.id}`} accessibilityRole="button" accessibilityHint={t.detalles} onPress={alAbrir} style={({ pressed }) => [fila && s.filaDentro, pressed && { opacity: 0.8 }]}>
+      {grande ? <Foto cual={foto} style={{ height: Math.min(240, Math.max(96, height * 0.44 - 170)) }} /> : fila ? <Foto cual={foto} style={{ width: 76, height: 76, borderRadius: 10 }} /> : <View style={{ aspectRatio: 1 / alto }}><Foto cual={foto} style={{ height: '100%' }} /></View>}
+      <View style={fila ? { flex: 1 } : { marginTop: 8 }}>
+        <T numberOfLines={2} style={[s.titulo, grande && s.tituloGrande]}>{e.titulo[i]}</T>
+        {grande && e.gancho ? <T testID={`gancho-${e.id}`} numberOfLines={2}>{e.gancho[i]}</T> : null}
+        <T numberOfLines={2} style={s.dato}>{cuando}{' · '}<T style={[s.dato, s.precio]}>{precioDe(e, t)}{grande && aviso ? ` · ${aviso}` : ''}</T></T>
+        <T testID={`lugar-${e.id}`} numberOfLines={grande ? 2 : 1} style={s.dato}>{sitio}{grande ? `, ${e.zona}` : ''}{plan.lejos && forma !== 'cuadro' ? ` · ≈${plan.lejos} km` : ''}</T>
+        {aviso && !grande ? <T numberOfLines={2} style={[s.dato, s.precio]}>{aviso}</T> : null}
       </View>
-      {reloj}
     </Pressable>
-    <View pointerEvents="none" style={hero ? [s.barrilete, chica && { right: -34, top: mini ? 4 : -16 }] : s.chico}>{hero ? <Vuelo clave={`${e.id}${fecha}`}><Barrilete semilla={e.id} cual={dibujoDe(e)} lado={chica ? 132 : 178} evitar={fondoDe(fecha)} /></Vuelo> : <Barrilete semilla={e.id} cual={dibujoDe(e)} lado={mini ? 48 : 56} />}</View>
-    <View style={hero ? null : { marginLeft: margen, marginTop: -4 }}><Rutas pin claro={claro} color={tinta} id={e.id} lugar={sitio} etiqueta={t.mapa} /></View>
-    <View style={[s.acciones, hero ? { marginTop: 0 } : [s.pegadas, { marginLeft: margen }]]}>
-      {e.instagram ? <Boton claro={claro} testID={`insta-${e.id}`} fuerte={hero && !justo} texto={hero && !mini ? t.enInstagram : 'Instagram'} etiqueta={`Instagram: ${e.lugar}`} url={e.instagram!} /> : null}
-      <Boton claro={claro} testID={`fuente-${e.id}`} fuerte={hero && !justo && !e.instagram} texto={e.instagram ? t.fuente : t.original} etiqueta={`${t.original}: ${e.fuente.nombre}`} url={e.fuente.url} />
-      <View style={{ flex: 1, marginLeft: -18 }} />
-      <View style={s.iconos}><Icono cual="mandar" testID={`compartir-${e.id}`} etiqueta={`${t.compartir}: ${e.titulo[i]}`} color={tinta} url={mandar} />
-      <Icono cual="guardar" testID={`guardar-${e.id}`} etiqueta={`${guardado ? t.quitar : t.guardar}: ${e.titulo[i]}`} color={hero ? C.blanco : C.tinta} lleno={guardado} onPress={alGuardar} /></View>
-    </View>
-    {abierta ? <View style={[s.detalle, !hero && { marginLeft: margen }]}>
-      {vieja ? <T testID={`viejo-${e.id}`} style={{ fontFamily: F.medio, fontSize: 16, color: acento }}>{t.viejo}</T> : null}
-      {e.nota ? <T style={{ fontSize: 16, lineHeight: 22, color: tinta }}>{e.nota[i]}</T> : null}
-      <T style={{ fontSize: 14, lineHeight: 20, color: suave }}>{datos.join('. ')}.{!e.fijo && p.desde !== p.hasta && p.hasta !== fecha ? ` ${t.hasta} ${fechaCorta(p.hasta, i)}.` : ''}</T>
-      <View style={[s.acciones, { flexWrap: 'wrap' }]}>
-        <Boton claro={claro} texto={t.compartir} url={mandar} />
-        {e.reserva ? <Boton claro={claro} texto={t.reservar} url={e.reserva!} /> : null}
-        <Boton claro={claro} testID={`calendario-${e.id}`} texto={t.calendario} url={calendario(e, p, fecha, i)} />
-        {CONTACTO ? <Boton claro={claro} texto={t.reportar} url={CONTACTO} /> : null}
-      </View>
-    </View> : null}
+    {fila ? boton : <View style={s.esquina}>{boton}</View>}
+    {grande && e.instagram ? <View style={{ flexDirection: 'row', marginTop: 8 }}><Boton chico testID={`directo-${e.id}`} fuerte texto={t.enInstagram} etiqueta={`Instagram: ${e.lugar}`} url={e.instagram} /></View> : null}
   </View>;
 }
 export const inicial = (f: string, i: Idioma) => ({ es: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ko: ['일', '월', '화', '수', '목', '금', '토'] })[i][diaSemana(f)];
 const s = StyleSheet.create({
-  hero: { paddingTop: 0, paddingBottom: 8 },
-  renglon: { borderBottomWidth: 1, borderBottomColor: C.linea, paddingTop: 9, paddingBottom: 0 },
-  barrilete: { position: 'absolute', right: -62, top: -18 },
-  chico: { position: 'absolute', left: 0, top: 12 },
-  hora: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
-  deHero: { fontFamily: F.fuerte, fontSize: 32, lineHeight: 38, color: C.blanco, letterSpacing: -0.8 },
-  rango: { fontFamily: F.medio, fontSize: 18, lineHeight: 26, color: C.blanco },
-  de: { fontFamily: F.medio, fontSize: 14, lineHeight: 18, color: C.rosa },
-  tituloHero: { fontFamily: F.fuerte, fontSize: 24, lineHeight: 28, letterSpacing: -0.4 },
-  titulo: { fontFamily: F.fuerte, fontSize: 18, lineHeight: 23, letterSpacing: -0.2 },
-  precio: { fontFamily: F.medio, fontSize: 14 },
-  pegadas: { marginTop: -10 },
-  acciones: { flexDirection: 'row', alignItems: 'center', columnGap: 18 },
-  iconos: { flexDirection: 'row', marginRight: -11 },
-  detalle: { gap: 8, paddingTop: 6, paddingBottom: 10 },
+  fila: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: C.linea, paddingVertical: 10 },
+  filaDentro: { flexDirection: 'row', flex: 1, gap: 14, alignItems: 'center' },
+  titulo: { fontFamily: F.fuerte, fontSize: 16, lineHeight: 21, letterSpacing: -0.1 },
+  tituloGrande: { fontSize: 22, lineHeight: 28, letterSpacing: -0.4 },
+  dato: { fontSize: 14, lineHeight: 20, color: C.gris },
+  precio: { fontFamily: F.medio, color: C.tinta },
+  esquina: { position: 'absolute', top: 4, right: 4 },
 });

@@ -7,8 +7,8 @@ import { ZONAS, type Perfil } from './elegir';
 import { leerAgenda, type Agenda, type Idioma } from './logica';
 
 const K_AGENDA = 'finde:agenda', K_PREFS = 'finde:prefs';
-export type Prefs = Perfil & { idioma: Idioma; guardados: string[]; vistos: Record<string, string[]>; /** Preguntas iniciales ya contestadas: 0 edad, 1 zona, 2 siesta, 3 listo. */ paso: number };
-const INICIAL: Prefs = { idioma: 'es', edad: null, zona: null, siesta: null, gratis: false, guardados: [], vistos: {}, paso: -2 };
+export type Prefs = Perfil & { idioma: Idioma; guardados: string[]; vistos: Record<string, string[]>; /** 3 = ya pasó la portada. */ paso: number };
+const INICIAL: Prefs = { idioma: 'es', edad: null, zona: null, siesta: null, gratis: false, guardados: [], vistos: {}, paso: 0 };
 const lista = (x: unknown): string[] => (Array.isArray(x) ? x.filter((g): g is string => typeof g === 'string') : []);
 const base = leerAgenda(incluida)!;
 const json = async (k: string) => { try { return JSON.parse((await AsyncStorage.getItem(k)) ?? 'null'); } catch { return null; } };

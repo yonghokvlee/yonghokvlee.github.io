@@ -44,7 +44,7 @@
 ## 순서
 
 1. 위 페이지를 열어 이미 있는 행사와 비교합니다. 바뀐 날짜, 시간, 가격과 취소를 고칩니다.
-2. 새 행사를 넣습니다. `gancho`(가서 할 일 한 줄, 42자 이하)와 `figura`(`src/figuras.ts`에 있는 그림 이름)도 꼭 넣습니다. 확인하지 않은 내용은 쓰지 않습니다.
+2. 새 행사를 넣습니다. `gancho`(가서 할 일 한 줄, 42자 이하)와 `foto`(분위기 사진 이름. adornos, arbol, arbolito, barro, bazar, bicicleta, bloques, brincar, burbujas, caballo, carrusel, casita, circo, columpio, crayones, dulce, escalar, esfera, galletas, guacamaya, helado, jirafa, juegos, kart, libro, locomotora, luces, maya, monedas, museo, musica, oso, parque, patinar, pelotas, perro, picnic, pinata, pintura, puente, resbaladero, rueda, techo, textil, tiburon, tractor, volcan 가운데 하나)도 꼭 넣습니다. 확인하지 않은 내용은 쓰지 않습니다.
    구매 영수증이 있어야 하는 행사는 `precio: null`과 `compra`(최소 금액)를 함께 씁니다. 새 쇼핑몰은 `src/agenda.ts`의 `CENTROS`에도 넣습니다.
    끝난 지 7일이 넘은 행사는 지웁니다. 다시 확인한 행사는 `verificado`를 오늘로 바꿉니다.
 3. `npm run validar && npm test`를 통과해야 합니다.

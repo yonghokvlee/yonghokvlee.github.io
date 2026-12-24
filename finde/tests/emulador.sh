@@ -17,9 +17,9 @@ adb install -r android/app/build/outputs/apk/release/app-release.apk || falla "n
 adb logcat -c
 adb shell am start -W -n "$P/.MainActivity" | tee pruebas/arranque.txt
 sleep 20; ver intro
-# La primera vez sale la presentación: se salta tocando el centro del enlace.
-read -r X Y < <(grep -oE 'resource-id="intro-saltar"[^>]*bounds="[^"]+"' pruebas/intro.xml | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
-[ -n "${Y:-}" ] || { leer intro; falla "falta la presentación"; }
+# La primera vez sale la portada: se entra tocando el centro del botón.
+read -r X Y < <(grep -oE 'resource-id="empezar"[^>]*bounds="[^"]+"' pruebas/intro.xml | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
+[ -n "${Y:-}" ] || { leer intro; falla "falta la portada"; }
 adb shell input tap "$X" "$Y"; sleep 4; ver inicio
 adb logcat -d | grep -q "FATAL EXCEPTION" && falla "la app se cerró"
 grep -q "Finde Peque" pruebas/inicio.xml || falla "no se ve la pantalla de inicio"
