@@ -53,7 +53,7 @@ function pintarIntro() {
   <section><div class="vista dos"><canvas></canvas><ul>${trio}</ul></div><h1>${t('i2')}</h1><p>${t('i2b')}</p></section>
   <section><div class="vista tres"><img src="${IMG('cemento')}" alt="" width="224" height="224"><img src="${IMG('lamina')}" alt="" width="224" height="224"><img src="${IMG('b14')}" alt="" width="224" height="224"><img src="${IMG('v3')}" alt="" width="224" height="224"><img src="${IMG('arena')}" alt="" width="224" height="224"><img src="${IMG('piedrin')}" alt="" width="224" height="224"></div><h1>${t('i3')}</h1><p>${t('i3b')}</p></section></div>
   <div class="pie"><div class="puntos" aria-hidden="true"><i></i><i></i><i></i></div><button class="pri" data-a="sigue"></button><button class="enl" data-a="salta">${t('saltar')}</button></div>`;
-  const h = app.querySelector('.hojas'), ver = () => { const n = Math.round(h.scrollLeft / h.clientWidth); app.querySelectorAll('.puntos i').forEach((e, i) => e.classList.toggle('va', i === n)); app.querySelector('[data-a=sigue]').textContent = t(n > 1 ? 'empezar' : 'sigue'); app.querySelector('[data-a=salta]').style.visibility = n > 1 ? 'hidden' : ''; };
+  const h = app.querySelector('.hojas'), ver = () => { if (!h.isConnected) return; const n = Math.round(h.scrollLeft / h.clientWidth); app.querySelectorAll('.puntos i').forEach((e, i) => e.classList.toggle('va', i === n)); app.querySelector('[data-a=sigue]').textContent = t(n > 1 ? 'empezar' : 'sigue'); app.querySelector('[data-a=salta]').style.visibility = n > 1 ? 'hidden' : ''; };
   h.addEventListener('scroll', ver, { passive: true }); ver(); lienzoChico(app.querySelector('canvas'), j, 1);
 }
 const entrar = () => { S.visto = true; guardar(); vista = 'inicio'; scrollTo(0, 0); pintar(); };

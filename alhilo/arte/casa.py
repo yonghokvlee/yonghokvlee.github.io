@@ -7,27 +7,7 @@ LX, LY, P = 6.4, 4.8, 3.2
 caja(-1.35, -2.95, -.5, 8.25, 8.05, .5, M['tierra'], .16)
 caja(-.15, -.15, 0, LX + .3, LY + .3, H, M['concreto'], .015)
 
-def pared(x0, y0, largo, alto, eje, vanos=(), junta=True):
-    """alto(d) da la altura a cada distancia; vanos = (d0, d1, z0, z1)."""
-    for i in range(13):
-        z = i * .2; corr = .2 if i % 2 else 0; d = -corr
-        while d < largo - .02:
-            a, b = max(0, d), min(largo, d + .4); d += .4
-            if b - a < .05 or z + .2 > alto((a + b) / 2) + .001: continue
-            tr = [(a, b)]
-            for v in vanos:
-                if v[2] - .01 <= z < v[3] - .01: tr = [q for (p, r) in tr for q in ((p, min(r, v[0])), (max(p, v[1]), r)) if q[1] - q[0] > .05]
-            for p, r in tr:
-                L = round(r - p - .01, 3); (block(x0 + p, y0, H + z, M['block'], L) if eje == 'x' else block(x0, y0 + p, H + z, M['block'], L, eje='y'))
-                if eje == 'x': caja(x0 + p, y0 + .012, H + z + .188, r - p, .116, .012, M['junta']); caja(x0 + r - .011, y0 + .012, H + z, .012, .116, .19, M['junta'])
-                else: caja(x0 + .012, y0 + p, H + z + .188, .116, r - p, .012, M['junta']); caja(x0 + .012, y0 + r - .011, H + z, .116, .012, .19, M['junta'])
-
-def columna(x, y, alto, colado, c=.2):
-    if colado: caja(x, y, H, c, c, colado, M['concreto'], .008)
-    for a in (.035, c - .035):
-        for b in (.035, c - .035): varilla((x + a, y + b, H + max(0, colado - .1)), (x + a, y + b, H + alto), .011, M['hierro'])
-    z = colado + .1
-    while z < alto - .05: tubo([(x + a, y + b, H + z) for a, b in ((.02, .02), (c - .02, .02), (c - .02, c - .02), (.02, c - .02), (.02, .02))], .006, M['hierro']); z += .15
+pared, columna = obra(M, H)
 
 T = 2.4
 # Paredes: el lado izquierdo ya está completo; el derecho va subiendo
