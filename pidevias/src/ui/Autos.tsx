@@ -1,7 +1,9 @@
 import React from 'react';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
-import type { ClaseAuto } from '../data/tipos.ts';
+import type { ClaseAuto, Licencia } from '../data/tipos.ts';
 import { TALLA } from '../geometria.ts';
+/** El vehículo de quien estudia, según la licencia que va a sacar. */
+export const MIO: Record<Licencia, { k: ClaseAuto; color: string }> = { C: { k: 'carro', color: '#C8322B' }, M: { k: 'moto', color: '#C8322B' }, B: { k: 'pickup', color: '#C8322B' }, A: { k: 'bus', color: '#C8322B' } };
 export const PINTURA = { A: '#C8322B', B: '#2468B0', C: '#E8E6DD' };
 const osc = 'rgba(0,0,0,.22)', vid = '#24343D';
 /** Vehículos vistos desde arriba, con el frente hacia el norte. */

@@ -9,6 +9,7 @@ import { nomTema, tx } from '../textos.ts';
 import { Boton, Icono, Tx } from './Base.tsx';
 import { CalleViva } from './Calle.tsx';
 import { CruceVivo } from './Cruce.tsx';
+import { Raya } from './Raya.tsx';
 import { Otro, Senal } from './Senal.tsx';
 import { Velocimetro } from './Velocimetro.tsx';
 
@@ -54,17 +55,18 @@ export function Pregunta({ it, vez, idioma, w, h, prende, dicho, examen, alDecir
       <Velocimetro ancho={an} valor={typeof dicho === 'number' ? dicho : aguja} correcto={listo ? it.v.r : null} alMover={(v) => { if (!listo) { setAguja(v); if (examen) alDecir(v, v === it.v.r); } }} />
       {!listo && !examen && <View style={{ width: '100%', paddingHorizontal: 20, paddingTop: 18 }}><Boton id="poner" t={`${aguja} km/h. ${tx(idioma, 'ponerAhi')}`} alTocar={() => alDecir(aguja, aguja === it.v.r)} /></View>}
     </View>); }
-  if (it.f === 'senal' && it.alReves) { const s = senal(it.senal), an = Math.min(118, (w - 40 - 20) / 3); return (
+  if (it.f === 'senal' && vez % 2 === 1) { const s = senal(it.senal), an = Math.min(118, (w - 40 - 20) / 3); return (
     <View>
       <View style={e.pre}><Dos es={tx('es', 'cualSenal', { n: s.n.es })} otro={ex && tx(ex, 'cualSenal', { n: s.n[ex] })} /></View>
       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 26 }}>{(ops as string[]).map((o, i) => { const ok = listo && o === it.senal, mal = listo && dicho === o && !ok, mio = !listo && dicho === o; return <View key={o} style={{ flex: 1, alignItems: 'center', gap: 8 }}><Pressable testID={`op-${i}`} accessibilityRole="button" accessibilityLabel={'ABC'[i]} disabled={listo} onPress={() => alDecir(o, o === it.senal)} style={({ pressed }) => [e.placa, ok && { borderColor: C.verde, backgroundColor: C.verdeClaro }, mal && { borderColor: C.rojo, backgroundColor: C.rojoClaro }, (pressed || mio) && { borderColor: C.tinta }]}><Senal id={o} s={an - 18} /></Pressable>{listo && <Tx t={13.5} p={ok ? 'g' : 'n'} c={ok ? C.verde : C.gris} centro>{senal(o).n[idioma]}</Tx>}</View>; })}</View>
     </View>); }
-  const img = it.f === 'senal' ? null : it.f === 'texto' ? it.img : null;
+  const img = it.f === 'texto' ? it.img : null, raya = it.f === 'texto' ? it.raya : null, dibujo = !!img || !!raya;
   return (
     <ScrollView ref={lista} contentContainerStyle={{ paddingBottom: listo ? 250 : 24 }} showsVerticalScrollIndicator={false}>
       {it.f === 'senal' && <View style={e.poste}><View style={e.palo} /><View style={{ zIndex: 1 }}><Senal id={it.senal} s={Math.min(178, h * 0.25)} /></View></View>}
       {img && <View style={{ alignItems: 'center', paddingTop: 6 }}><Otro id={img} s={Math.min(168, h * 0.24)} prende={prende} /></View>}
-      <View style={e.pre}>{it.f === 'senal' ? <Dos es={tx('es', 'queSenal')} otro={ex && tx(ex, 'queSenal')} /> : <>{!img && <View style={e.rotulo}><Tx t={13.5} p="m" c="#fff" style={{ lineHeight: 17, paddingTop: 1 }}>{nomTema(idioma, it.t)}</Tx></View>}<Dos es={it.txt.es[0]} otro={ex && it.txt[ex][0]} t={img ? 21 : it.txt.es[0].length > 90 || h < 620 ? 22 : 26} /></>}</View>
+      {raya && <View style={{ alignItems: 'center', paddingTop: 8, paddingBottom: 4 }}><Raya k={raya} w={Math.min(w - 40, 400)} h={Math.min(150, h * 0.2)} /></View>}
+      <View style={e.pre}>{it.f === 'senal' ? <Dos es={tx('es', 'queSenal')} otro={ex && tx(ex, 'queSenal')} /> : <>{!dibujo && <View style={e.rotulo}><Tx t={13.5} p="m" c="#fff" style={{ lineHeight: 17, paddingTop: 1 }}>{nomTema(idioma, it.t)}</Tx></View>}<Dos es={it.txt.es[0]} otro={ex && it.txt[ex][0]} t={dibujo ? 21 : it.txt.es[0].length > 90 || h < 620 ? 22 : 26} /></>}</View>
       <View onLayout={(x) => { fondo.current = x.nativeEvent.layout.y; }} style={{ paddingHorizontal: 20, gap: 10, paddingTop: 4 }}>{it.f === 'senal' ? (ops as string[]).map((o, i) => fila(o, o === it.senal, <Dos es={senal(o).n.es} otro={ex && senal(o).n[ex]} t={17} p="m" />, i)) : (ops as number[]).map((o, i) => fila(o, o === 0, <Dos es={it.txt.es[1][o]} otro={ex && it.txt[ex][1][o]} t={17} p="m" />, i))}</View>
     </ScrollView>
   );

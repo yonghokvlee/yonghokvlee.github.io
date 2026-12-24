@@ -8,9 +8,7 @@
     "typecheck": "tsc --noEmit",
     "build:web": "expo export -p web --output-dir dist",
     "banco": "node --no-warnings scripts/banco.mjs",
-    "horapico": "node --no-warnings scripts/horapico.mjs",
     "recorrer": "node --no-warnings scripts/recorrer.mjs",
-    "volante": "node --no-warnings scripts/volante.mjs",
     "simular": "node --no-warnings scripts/simular.mjs"
   },
   "dependencies": {
