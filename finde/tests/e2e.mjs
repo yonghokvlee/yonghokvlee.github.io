@@ -80,8 +80,8 @@ const casos = {
   async 'los eventos se ven por fecha y por centro comercial, con mapa e Instagram a un toque'() {
     const { p, c, salio, errores } = await abrir({ escala: 2, prefs: { idioma: 'es', edad: 4, zona: 'Zona 10', paso: 3 } }); await p.getByTestId('vienen').waitFor(); await p.getByTestId('ver-eventos').click(); await p.getByTestId('evento-iv-circo-1226').waitFor(); await p.screenshot({ path: 'pruebas/eventos.png' });
     await p.getByTestId('por-lugar').click(); await p.screenshot({ path: 'pruebas/centros.png' }); await p.getByTestId('abrir-centro-Interplaza Villalobos').click(); assert.ok(await p.locator('[data-testid^="evento-iv-"]').count() >= 9);
-    for (const b of ['insta-centro-Interplaza Villalobos', 'mapa-iv-circo-1226']) { const [n] = await Promise.all([c.waitForEvent('page'), p.getByTestId(b).click()]); await n.waitForLoadState(); }
-    assert.ok(salio.includes('https://www.instagram.com/interplazavillalobos/') && salio.some((u) => u.startsWith('https://www.google.com/maps/dir/') && decodeURIComponent(u).includes('Interplaza Villalobos')), salio.join());
+    for (const b of ['insta-centro-Interplaza Villalobos', 'mapa-iv-circo-1226', 'waze-iv-circo-1226']) { const [n] = await Promise.all([c.waitForEvent('page'), p.getByTestId(b).click()]); await n.waitForLoadState(); }
+    assert.ok(salio.includes('https://www.instagram.com/interplazavillalobos/') && salio.some((u) => u.startsWith('https://www.google.com/maps/dir/') && decodeURIComponent(u).includes('Interplaza Villalobos')) && salio.some((u) => u.startsWith('https://waze.com/ul?q=Interplaza')), salio.join());
     await p.getByTestId('eventos-gratis').click(); assert.equal(await p.getByTestId('evento-iv-pinatas-1227').count(), 0); assert.deepEqual(errores, []);
   },
   async 'no hay juegos: solo hoy, eventos y guardados'() { const { p } = await abrir(); assert.deepEqual(await p.locator('[role=tab]').allInnerTexts(), ['Hoy', 'Eventos', 'Guardados']); for (const x of ['reto', 'trivia', 'tela', 'que-elija']) assert.equal(await p.getByTestId(x).count(), 0); },

@@ -1,7 +1,7 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { porCentro, type Agendado } from './agenda';
-import { Boton, Ficha, T } from './base';
+import { Boton, Ficha, Rutas, T } from './base';
 import type { Prefs } from './datos';
 import type { Plan } from './elegir';
 import type { Evento, Idioma } from './logica';
@@ -24,13 +24,13 @@ export function Eventos({ eventos, lista, hoy, ahora, prefs, cambiar, tarjeta, i
     {centros ? porCentro(eventos, prefs, hoy, ahora).map((x) => {
       const si = abierto === x.nombre;
       return <View key={x.nombre} testID={`centro-${x.nombre}`} style={s.centro}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Pressable testID={`abrir-centro-${x.nombre}`} accessibilityRole="button" aria-expanded={si} accessibilityState={{ expanded: si }} disabled={!x.planes.length} onPress={() => setAbierto(si ? '' : x.nombre)} style={{ flex: 1, minHeight: 56, justifyContent: 'center' }}>
-            <T style={s.nombre}>{x.nombre}</T>
-            <T style={s.chico}>{x.zona}{x.lejos ? ` ≈${Math.round(x.lejos)} km` : ''} · <T style={[s.chico, x.planes.length ? s.cuantos : null]}>{t.nEventos(x.planes.length)}</T></T>
-          </Pressable>
-          <Boton testID={`mapa-centro-${x.nombre}`} texto={t.mapaCorto} etiqueta={`${t.mapa}: ${x.nombre}`} url={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${x.nombre}, ${x.zona}, Guatemala`)}`} />
+        <Pressable testID={`abrir-centro-${x.nombre}`} accessibilityRole="button" aria-expanded={si} accessibilityState={{ expanded: si }} disabled={!x.planes.length} onPress={() => setAbierto(si ? '' : x.nombre)} style={{ minHeight: 50, justifyContent: 'center' }}>
+          <T style={s.nombre}>{x.nombre}</T>
+          <T style={s.chico}>{x.zona}{x.lejos ? ` ≈${Math.round(x.lejos)} km` : ''} · <T style={[s.chico, x.planes.length ? s.cuantos : null]}>{t.nEventos(x.planes.length)}</T></T>
+        </Pressable>
+        <View style={{ flexDirection: 'row', columnGap: 18 }}>
           {x.instagram ? <Boton testID={`insta-centro-${x.nombre}`} texto="Instagram" etiqueta={`Instagram: ${x.nombre}`} url={`https://www.instagram.com/${x.instagram}/`} /> : null}
+          <Rutas id={`centro-${x.nombre}`} lugar={`${x.nombre}, ${x.zona}`} etiqueta={t.mapa} />
         </View>
         {si ? x.planes.map((p, n) => <Fragment key={p.evento.id}>{x.planes[n - 1]?.fecha === p.fecha ? null : <Dia fecha={p.fecha} hoy={hoy} i={i} t={t} />}{tarjeta(p, p.fecha)}</Fragment>) : null}
       </View>;

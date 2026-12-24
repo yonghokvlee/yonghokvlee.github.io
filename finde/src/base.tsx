@@ -1,4 +1,4 @@
-import { Linking, Platform, Pressable, StyleSheet, Text, type TextProps } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Text, View, type TextProps } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { C, F } from './tema';
 const abrir = (u: string) => { Linking.openURL(u).catch(() => {}); };
@@ -29,16 +29,18 @@ export function Icono({ cual, etiqueta, onPress, url, color = C.tinta, lleno, te
     <Svg width={22} height={22} viewBox="0 0 24 24"><Path d={TRAZO[cual]} stroke={color} strokeWidth={1.8} fill={lleno ? color : 'none'} strokeLinejoin="round" /></Svg>
   </Pressable>;
 }
-/** Dónde queda. Al tocarlo se abre el mapa con la ruta. */
-export function Lugar({ texto, etiqueta, onPress, url, color, lineas = 1, testID }: { texto: string; etiqueta: string; onPress?: () => void; url?: string; color: string; lineas?: number; testID?: string }) {
-  return <Pressable testID={testID} accessibilityLabel={etiqueta} {...toque(url, onPress)} style={({ pressed }) => [s.lugar, pressed && { opacity: 0.6 }]}>
-    <Svg width={18} height={18} viewBox="0 0 24 24" style={{ flexShrink: 0 }}><Path d={TRAZO.lugar} stroke={color} strokeWidth={2} fill="none" strokeLinejoin="round" /></Svg>
-    <T numberOfLines={lineas} style={[s.lugarT, { color }]}>{texto}</T>
-  </Pressable>;
+/** Cómo llegar: Google Maps con la ruta y Waze con el lugar buscado. No usamos coordenadas, solo la dirección publicada. */
+export const rutas = (lugar: string) => ({ maps: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lugar}, Guatemala`)}`, waze: `https://waze.com/ul?q=${encodeURIComponent(`${lugar}, Guatemala`)}` });
+export function Rutas({ lugar, etiqueta, id, claro, color = C.tinta, pin }: { lugar: string; etiqueta: string; id: string; /** Sobre el color del día. */ claro?: boolean; color?: string; pin?: boolean }) {
+  const r = rutas(lugar);
+  return <View style={s.rutas}>
+    {pin ? <Svg width={18} height={18} viewBox="0 0 24 24"><Path d={TRAZO.lugar} stroke={color} strokeWidth={2} fill="none" strokeLinejoin="round" /></Svg> : null}
+    <Boton claro={claro} testID={`mapa-${id}`} texto="Google Maps" etiqueta={`${etiqueta}, Google Maps: ${lugar}`} url={r.maps} />
+    <Boton claro={claro} testID={`waze-${id}`} texto="Waze" etiqueta={`${etiqueta}, Waze: ${lugar}`} url={r.waze} />
+  </View>;
 }
 const s = StyleSheet.create({
-  lugar: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, marginLeft: -2 },
-  lugarT: { flexShrink: 1, fontSize: 14, lineHeight: 20, textDecorationLine: 'underline' },
+  rutas: { flexDirection: 'row', alignItems: 'center', columnGap: 18 },
   t: { fontFamily: F.texto, fontSize: 16, lineHeight: 23, color: C.tinta },
   ficha: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, borderRadius: 4, borderWidth: 1, borderColor: C.linea, backgroundColor: C.blanco, justifyContent: 'center', alignItems: 'center' },
   si: { backgroundColor: C.tinta, borderColor: C.tinta },
