@@ -4,7 +4,7 @@ Las fotos de la primera tabla son de ambiente: ninguna es del evento ni del luga
 
 No se usan fotos con caras reconocibles, marcas en primer plano, ni fotos de centros comerciales o de Instagram.
 
-**Pendiente antes de publicar en Play:** abrir la ficha original de cada foto en Wikimedia Commons y confirmar ahí la licencia y qué muestra. Ya revisadas: esfera (CC0, Markus Spiske) y bazar (CC0, Judgefloro; flores de madera en Filipinas, no en Guatemala). Se quitó una que parecía chocolate y eran piezas de un juego de mesa.
+**Pendiente antes de publicar en Play:** abrir la ficha original de cada foto en Wikimedia Commons y confirmar ahí la licencia y qué muestra. Ya revisadas, 4 de 47: esfera (CC0, Markus Spiske), dulce (CC0, Pixel.la), galletas (CC0, Mira Bozhko) y bazar (CC0, Judgefloro; flores de madera en Filipinas, no en Guatemala). Faltan 43: Commons limita las consultas automáticas sin contacto (tres intentos, 23 y 24 de diciembre de 2026). Se quitó una que parecía chocolate y eran piezas de un juego de mesa.
 
 | Nombre | Origen | Identificador en PD12M | Enlace |
 |---|---|---|---|
