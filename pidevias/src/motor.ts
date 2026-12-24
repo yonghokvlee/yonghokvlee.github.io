@@ -67,8 +67,10 @@ const puntos = (m: Memoria, lic: Licencia, hoy: number) => { const propia = memo
 export const notaEstimada = (m: Memoria, lic: Licencia, hoy: number) => Math.round(puntos(m, lic, hoy));
 /** Cuántas preguntas más hay que aprender para llegar a la meta, empezando por las que más valen y adivinando el resto. */
 export function faltanParaMeta(m: Memoria, lic: Licencia, hoy: number, meta = META) {
-  const propia = memoriaPropia(m); let p = puntos(m, lic, hoy), n = 0;
-  const gana = itemsDe(lic).filter((i) => nivel(m, i.id, hoy) !== 'sabida').map((i) => VALOR[lic][i.t] * (SABIDA - sabe(m[i.id], hoy, propia))).sort((a, b) => b - a);
+  // Aquí una memorizada siempre vale lo mismo: así la meta no se aleja mientras la persona avanza.
+  let p = 0, n = 0; const gana: number[] = [];
+  for (const i of itemsDe(lic)) { const v = VALOR[lic][i.t]; if (nivel(m, i.id, hoy) === 'sabida') p += v * SABIDA; else { p += v * AL_AZAR; gana.push(v * (SABIDA - AL_AZAR)); } }
+  gana.sort((a, b) => b - a);
   while (p < meta && n < gana.length) p += gana[n++];
   return n;
 }

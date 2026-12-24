@@ -10,6 +10,7 @@ import { MIO, Vehiculo } from '../ui/Autos.tsx';
 import { BotonCasa, Boton, Dejar, Icono, Tx } from '../ui/Base.tsx';
 import { cuentas, Marcador } from '../ui/Marcador.tsx';
 import { correcta, enunciado, porque, Pregunta, type Dicho } from '../ui/Pregunta.tsx';
+import { Senal } from '../ui/Senal.tsx';
 
 /** El avance es una calle: las rayas son las preguntas y el carro va por donde vas. */
 export function Avance({ w, n, de, prende, lic, alSalir }: { lic: Licencia; w: number; n: number; de: number; prende: boolean; alSalir: () => void }) {
@@ -75,7 +76,7 @@ function Fin({ examen, e, items, fallos, antes, w, prende, hoy, cambiar, alSalir
           {cruzo && <View style={{ marginBottom: 18 }}><Tx t={32} p="g" c={C.verde} testID="cruzaste">{t('cruzaste')}</Tx><Tx t={17} style={{ marginBottom: 12 }}>{t('cruzasteSub')}</Tx><Boton id="a-examen" tono="claro" t={t('examen')} icono="clipboard-check" alTocar={examen} /></View>}
           <Tx t={21} p="g">{fallos.length ? t('finBien', { a, n: items.length }) : t('perfecta')}</Tx>
           <Tx t={16} c={C.gris}>{[e.racha.n > 1 ? `${t('diasSeg', { n: e.racha.n })}.` : '', manana ? t('manana', { n: manana }) : ''].filter(Boolean).join(' ')}</Tx>
-          {fallos.length > 0 && <View style={{ marginTop: 20 }}><Tx t={18} p="g" style={{ marginBottom: 2 }}>{t('yaSabes')}</Tx>{fallos.map((id) => { const x = items.find((y) => y.id === id)!; return <View key={id} style={s.leccion}>{x.f !== 'senal' && <Tx t={15} c={C.gris}>{enunciado(x, i)}</Tx>}<Tx t={16.5} p="m">{correcta(x, i)}</Tx><Tx t={15}>{porque(x, i)}</Tx></View>; })}</View>}
+          {fallos.length > 0 && <View style={{ marginTop: 20 }}><Tx t={18} p="g" style={{ marginBottom: 2 }}>{t('yaSabes')}</Tx>{fallos.map((id) => { const x = items.find((y) => y.id === id)!; return <View key={id} style={s.leccion}>{x.f === 'senal' ? <View style={{ marginBottom: 6 }}><Senal id={x.senal} s={62} /></View> : <Tx t={15} c={C.gris}>{enunciado(x, i)}</Tx>}<Tx t={16.5} p="m">{correcta(x, i)}</Tx><Tx t={15}>{porque(x, i)}</Tx></View>; })}</View>}
         </View>
       </ScrollView>
       <View style={s.pie}><Boton id="otra" t={quedan ? t('memorizarMas', { n: LARGO }) : t('repasarHoy', { n: LARGO })} icono="arrow-right" alTocar={otra} /><Pressable testID="listo" accessibilityRole="button" onPress={alSalir} style={{ minHeight: 50, justifyContent: 'center' }}><Tx t={16.5} p="m" c={C.verde} centro>{t('aInicio')}</Tx></Pressable></View>

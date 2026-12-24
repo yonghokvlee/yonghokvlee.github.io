@@ -25,7 +25,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
-      - run: npm run typecheck && npm run banco && npm run horapico
+      - run: npm run typecheck && npm run banco
       - run: npx expo prebuild -p android --no-install
       - name: Compilar
         run: cd android && ./gradlew --no-daemon bundleRelease assembleRelease

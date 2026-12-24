@@ -4,19 +4,17 @@ Falta: correo público de contacto (lo tiene que escoger el dueño). La polític
 
 ## Español (Guatemala)
 **Título (30):** Pidevías: examen de licencia
-**Descripción corta (80):** Practicá el examen teórico de Guatemala tocando la calle. 3 minutos al día.
+**Descripción corta (80):** Memorizá las preguntas del examen teórico de Guatemala, tema por tema.
 
 **Descripción**
-¿Cuánto manejás sin que te multen? Apretá para avanzar, soltá para frenar y deslizá para cambiar de carril. Si te pasás un ALTO, te llega la boleta con lo que cuesta de verdad.
+¿Vas a sacar tu licencia? Aquí están las preguntas y respuestas de cada tema del examen teórico de Guatemala. Memorizalas de 8 en 8 y mirá cuántas te faltan para los 75 puntos.
 
-Con Pidevías te preparás para el examen teórico de la licencia de conducir de Guatemala. Aquí no solo leés preguntas: decidís quién pasa en un cruce, ponés el límite en un velocímetro y buscás el único lugar donde sí te podés parquear.
-
-• Vueltas de 8 preguntas, unos 3 minutos
-• “Hoy sacarías”: una nota estimada, para que sepás cuánto te falta
-• Examen de prueba de 25 o 50 preguntas
-• Hora pico: cruces nuevos cada vez y cada vez menos tiempo
-• Práctica por tema, con tu punto flojo señalado
-• 44 señales explicadas
+• 325 preguntas en total: 280 para carro, 263 para moto, 293 para licencia B y 306 para licencia A
+• Ordenadas por los temas de la guía de estudio, con cuántas salen de cada uno
+• La lista completa con sus respuestas, para leer o para taparlas y probarte
+• Examen de prueba de 50 preguntas con el mismo reparto por temas
+• Lo que fallás vuelve hasta que te lo sabés
+• 44 señales, cruces, velocidades y parqueos con dibujos
 • Cada respuesta dice de qué artículo o página sale
 • Preguntas en español, con traducción al inglés y al coreano
 • Funciona sin internet y sin crear cuenta
@@ -27,19 +25,17 @@ NO ES UNA APP DEL GOBIERNO. Pidevías es independiente y no representa al Depart
 
 ## English (US)
 **Title:** Pidevías: Guatemala license
-**Short:** Practice for Guatemala’s driver’s license test by tapping the street.
+**Short:** Memorize the questions for Guatemala’s driver’s license test, topic by topic.
 
 **Description**
-Who goes first? Tap the bus or the motorcycle and see if you got it right.
+Getting your license in Guatemala? Here are questions and answers for every topic on the written test. Memorize them 8 at a time and see how many are left to reach 75 points.
 
-Pidevías gets you ready for the written driver’s license test in Guatemala. You don’t just read questions: you decide who goes at an intersection, set the limit on a speedometer and find the only legal parking spot.
-
-• Laps of 8 questions, about 3 minutes
-• “You’d score”: an estimated score, so you know how far you have to go
-• Practice tests with 25 or 50 questions
-• Rush hour: new intersections every time, and less and less time
-• Practice by topic, with your weak spot marked
-• 44 road signs explained
+• 325 questions in all: 280 for cars, 263 for motorcycles, 293 for license B and 306 for license A
+• Sorted by the topics in the study guide, with how many come from each
+• The full list with answers, to read or to cover up and quiz yourself
+• A 50-question practice test with the same split by topic
+• The ones you miss come back until you know them
+• 44 road signs, plus intersections, speed limits and parking with drawings
 • Every answer shows the article or page it comes from
 • Questions in Spanish, like the real test, with English and Korean translations
 • Works offline, no account needed
@@ -50,19 +46,17 @@ NOT A GOVERNMENT APP. Pidevías is independent and doesn’t represent the Traff
 
 ## 한국어
 **제목:** Pidevías: 과테말라 운전면허
-**짧은 설명:** 도로를 눌러 보며 준비하는 과테말라 운전면허 필기시험. 하루 3분.
+**짧은 설명:** 과테말라 운전면허 필기시험 문제를 주제별로 외우세요.
 
 **설명**
-누가 먼저 갈까요? 버스나 오토바이를 눌러서 맞는지 확인해 보세요.
+과테말라 면허를 준비하세요? 필기시험 주제별 문제와 정답을 모았어요. 8문제씩 외우면서 75점까지 몇 문제가 남았는지 확인하세요.
 
-과테말라 운전면허 필기시험을 준비하는 앱이에요. 문제를 읽기만 하는 게 아니라 교차로에서 누가 먼저 가는지 고르고, 속도계에 제한속도를 맞추고, 주차해도 되는 자리를 직접 찾아요.
-
-• 한 바퀴에 8문제, 3분 정도
-• 오늘 시험을 보면 몇 점일지 알려 주는 예상 점수
-• 25문제 또는 50문제 모의시험
-• 러시아워: 매번 새로운 교차로, 점점 줄어드는 시간
-• 분야별 연습과 가장 약한 분야 표시
-• 표지판 44개 설명
+• 모두 325문제: 승용차 280, 오토바이 263, B 면허 293, A 면허 306
+• 학습 안내서의 주제 순서대로, 주제마다 몇 문항이 나오는지 표시
+• 정답이 적힌 전체 목록. 그냥 읽어도 되고, 정답을 가리고 맞혀 봐도 돼요
+• 주제별 문항 수를 똑같이 맞춘 50문제 모의시험
+• 틀린 문제는 외울 때까지 다시 나와요
+• 표지판 44개와 교차로, 제한속도, 주차 문제는 그림으로
 • 답마다 근거가 되는 조항이나 쪽 번호 표시
 • 문제는 실제 시험처럼 스페인어로 나오고 한국어와 영어 번역이 함께 보여요
 • 인터넷도 회원 가입도 필요 없어요

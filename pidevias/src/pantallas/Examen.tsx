@@ -8,6 +8,7 @@ import { C } from '../tema.ts';
 import { fuente, nomTema, tx } from '../textos.ts';
 import { BotonCasa, Barra, Boton, Dejar, Tx } from '../ui/Base.tsx';
 import { correcta, enunciado, porque, Pregunta, type Dicho } from '../ui/Pregunta.tsx';
+import { Senal } from '../ui/Senal.tsx';
 type Fijos = { e: Estado; w: number; h: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; repasar: (i: Item[]) => void };
 /** Antes de empezar se ve de qué temas salen las 50 preguntas. */
 export function Examen({ armar, ...r }: Fijos & { armar: () => Item[] }) {
@@ -42,7 +43,7 @@ function Prueba({ e, items, w, h, prende, hoy, cambiar, alSalir, repasar }: Fijo
         <View style={{ padding: 20 }}>
           <Tx t={14.5} c={C.gris}>{t('notaExamen')}</Tx>
           {fallos.length > 0 && <Tx t={20} p="g" style={{ marginTop: 20 }}>{t('fallaste')}</Tx>}
-          {fallos.map((x) => <View key={x.id} style={{ paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: C.linea }}><Tx t={15} c={C.gris}>{enunciado(x, i)}</Tx><Tx t={17} p="m">{correcta(x, i)}</Tx><Tx t={15}>{porque(x, i)}</Tx><Tx t={13} c={C.gris}>{fuente(i, x.a)}</Tx></View>)}
+          {fallos.map((x) => <View key={x.id} style={{ paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: C.linea }}>{x.f === 'senal' ? <View style={{ marginBottom: 6 }}><Senal id={x.senal} s={62} /></View> : <Tx t={15} c={C.gris}>{enunciado(x, i)}</Tx>}<Tx t={17} p="m">{correcta(x, i)}</Tx><Tx t={15}>{porque(x, i)}</Tx><Tx t={13} c={C.gris}>{fuente(i, x.a)}</Tx></View>)}
         </View>
       </ScrollView>
       <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 6, borderTopWidth: 1, borderTopColor: C.linea }}>{fallos.length > 0 && <Boton id="repasar" t={t('repasar')} alTocar={() => repasar(fallos.slice(0, 10))} />}<Pressable testID="listo" onPress={alSalir} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={17} p="m" c={C.verde} centro>{t('aInicio')}</Tx></Pressable></View>
