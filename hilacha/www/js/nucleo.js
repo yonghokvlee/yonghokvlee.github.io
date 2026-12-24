@@ -153,3 +153,27 @@ export function tope(n, est) {
   }
   return mejor;
 }
+
+/** Cuántos hilos saldrían ahora mismo al jalar cada uno. Solo los que se pueden jalar sin perder el nudo. */
+export function valores(n, est, jalados) {
+  const v = {}, a = salidos(n, reposo(n, jalados)), oc = ocupados(n, jalados);
+  for (const h of n.hilos) {
+    if (jalados.includes(h.id) || !oc.includes(h.color) && oc.length >= n.carretes) continue;
+    const jal = [...jalados, h.id]; if (est.ver(est.mascara(jal)).gana) v[h.id] = salidos(n, reposo(n, jal)) - a;
+  }
+  return v;
+}
+
+/** El camino más corto desde aquí hasta un jalón que suelte al menos `meta` hilos, o null si ya no se puede. */
+export function camino(n, est, jalados, meta) {
+  const bit = (jal) => jal.reduce((m, i) => m | 1 << i, 0), vistos = new Set([bit(jalados)]); let fila = [[]];
+  while (fila.length) {
+    const otra = [];
+    for (const paso of fila) {
+      const jal = [...jalados, ...paso], v = valores(n, est, jal);
+      for (const k in v) { if (v[k] >= meta) return [...paso, +k]; const q = bit(jal) | 1 << k; if (!vistos.has(q)) { vistos.add(q); otra.push([...paso, +k]); } }
+    }
+    fila = otra;
+  }
+  return null;
+}

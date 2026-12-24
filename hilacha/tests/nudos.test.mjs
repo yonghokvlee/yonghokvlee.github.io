@@ -19,3 +19,12 @@ test('la meta que se muestra siempre se puede lograr: tope da un golpe posible y
   assert.equal(tope(pr(C[0]), es(pr(C[0]))), 5); assert.deepEqual(golpes(pr(C[0]), [0, 1, 2, 3, 4]), [0, 0, 0, 0, 5]);
   for (let i = 0; i < 300; i++) { const n = pr(C[i]); assert.ok(tope(n, es(n)) >= 2, `nivel ${i + 1}`); }
 });
+
+test('el camino de la pista llega al golpe prometido y el número de la punta dice la verdad', async () => {
+  const { golpes, tope, valores, camino, preparar: pr, estudiar: es } = await import('../www/js/nucleo.js'); const { CAMPANA: C } = await import('../www/js/niveles.js');
+  for (let i = 3; i < 300; i += 9) {
+    const n = pr(C[i]), e = es(n), m = Math.min(5, tope(n, e)), via = camino(n, e, [], m); assert.ok(via, `nivel ${i + 1}`);
+    assert.ok(golpes(n, via).at(-1) >= m); assert.equal(valores(n, e, via.slice(0, -1))[via.at(-1)], golpes(n, via).at(-1));
+    assert.ok(e.ver(e.mascara(via)).gana, 'después del golpe grande todavía se termina');
+  }
+});

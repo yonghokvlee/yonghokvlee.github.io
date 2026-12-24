@@ -40,6 +40,8 @@ export function roce(cuantos, avance) {
   if (cuantos) { activo.b.frequency.setTargetAtTime(700 + 2100 * avance, T, 0.03); activo.l.frequency.setTargetAtTime(34 + 40 * avance, T, 0.03); }
 }
 export const suelta = (k) => { tocar(nota(k), { d: 0.7, v: 0.26 }); soplo(2600, { d: 0.05, v: 0.12 }); };
+/** Un golpe que crece: nota corta que sube con el número. */
+export const carga = (m) => { tocar(nota(m + 1), { d: 0.28, v: 0.15 }); tocar(nota(m + 3), { t: 0.08, d: 0.4, v: 0.13 }); };
 export const traba = () => { tocar(110, { d: 0.22, v: 0.34, tipo: 'sine', arm: 2.7 }); soplo(420, { d: 0.07, v: 0.3 }); };
 export const toque = () => soplo(1700, { d: 0.03, v: 0.18 });
 export const nones = () => { tocar(98, { d: 0.14, v: 0.25, tipo: 'sine' }); tocar(92, { t: 0.09, d: 0.16, v: 0.22, tipo: 'sine' }); };

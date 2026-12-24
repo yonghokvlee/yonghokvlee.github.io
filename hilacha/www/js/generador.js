@@ -1,6 +1,6 @@
 // Inventa nudos y solo entrega los que el estudio exacto puede resolver sin ayudas.
 // Lo usan la herramienta que hace la campaña y la app, para los nudos sin fin.
-import { ANCHO, ALTO, PASO, curva, preparar, estudiar, reposo } from './nucleo.js';
+import { ANCHO, ALTO, PASO, curva, preparar, estudiar, reposo, tope } from './nucleo.js';
 
 const GROSOR = 13;
 export function azar(sem) { let a = sem >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -211,9 +211,14 @@ function primero() {
 export function hacer(clase, i) {
   if (clase === 'c' && i === 0) return primero();
   const p = clase === 'c' ? plan(i) : planDiario(i), base = clase === 'c' ? 1000 + i * 101 : 9000000 + i * 131;
+  // De varios nudos buenos se queda el que permite el golpe más grande. En el teléfono (nivel 300 en adelante) basta el primero.
+  const quiere = clase === 'c' && i < 3 ? 3 : i < 8 && clase === 'c' ? 5 : i < 20 && clase === 'c' ? 6 : 7, tandas = clase === 'c' && i >= 300 ? 1 : 4; let mejor = null, van = 0;
   for (let s = 0; s < 60; s++) {
     let o = nudo(base + s * 7919, p); if (o && p.gato) o = conGato(o, azar(base + s), p.meta);
-    if (o && (clase !== 'c' || i > 2 || leccion(i, o.nv))) return { ...o.nv, d: +o.azar.toFixed(3), h: +o.hum.toFixed(2) };
+    if (o && (clase !== 'c' || i > 2 || leccion(i, o.nv))) {
+      const n = preparar(o.nv), g = tope(n, estudiar(n)); if (!mejor || g > mejor.g) mejor = { g, nv: { ...o.nv, d: +o.azar.toFixed(3), h: +o.hum.toFixed(2) } };
+      if (g >= quiere || ++van >= tandas) break;
+    }
   }
-  return null;
+  return mejor && mejor.nv;
 }
