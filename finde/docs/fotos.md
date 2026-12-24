@@ -4,11 +4,11 @@ Fotos de ambiente: ninguna es del evento ni del lugar, y la app lo dice. Salen d
 
 No se usan fotos con caras reconocibles, marcas en primer plano, ni fotos de centros comerciales o de Instagram.
 
-**Pendiente antes de publicar en Play:** abrir la ficha original de cada foto y confirmar ahí la licencia.
+**Pendiente antes de publicar en Play:** abrir la ficha original de cada foto en Wikimedia Commons y confirmar ahí la licencia y qué muestra. Ya revisadas: esfera (CC0, Markus Spiske) y bazar (CC0, Judgefloro; flores de madera en Filipinas, no en Guatemala). Se quitó una que parecía chocolate y eran piezas de un juego de mesa.
 
 | Nombre | Origen | Identificador en PD12M | Enlace |
 |---|---|---|---|
-| dulce | Wikimedia Commons | 9b97a0655b4e7874885c80875acf702f | [archivo](https://pd12m.s3.us-west-2.amazonaws.com/images/b07d7c30-669a-580c-959e-bcc94e58a54f.jpeg) |
+| dulce | Wikimedia Commons | 5b8460850babea95ea34c4ebc73a272e | [archivo](https://pd12m.s3.us-west-2.amazonaws.com/images/018cabe5-84f9-56a4-bba1-ef12f6629a34.jpeg) |
 | esfera | Wikimedia Commons | 245f61787054fca787678ec24bfee00a | [archivo](https://pd12m.s3.us-west-2.amazonaws.com/images/b5cabde3-41d2-591c-ae27-ab01ea97b15c.jpeg) |
 | bazar | Wikimedia Commons | ee31e0bfe1ed0da7cea5dbfed84c5f82 | [archivo](https://pd12m.s3.us-west-2.amazonaws.com/images/8326bb1f-efe3-5b2e-8172-918e3fef8438.jpeg) |
 | galletas | Wikimedia Commons | c368b0d676b3246770b7deb2820979a5 | [archivo](https://pd12m.s3.us-west-2.amazonaws.com/images/53334ff0-72f5-554e-9e17-aee73152c452.jpeg) |
