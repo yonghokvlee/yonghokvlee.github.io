@@ -3,20 +3,30 @@
   "use strict";
   const A = root.ARCHIVO, G = root.GUARDADO;
   function crear(X) {
-    const { S, el, poner, pieCon, atras, icono, num, fecha, aviso, hojita, inicio, descargar, estadoTrabajo, verFoto, lienzo, bajarBytes } = X, t = (...a) => X.t(...a);
+    const { S, el, poner, pieCon, atras, icono, num, fecha, aviso, hojita, inicio, descargar, enviar, estadoTrabajo, verFoto, lienzo, bajarBytes } = X, t = (...a) => X.t(...a);
     const guardar = () => G.poner("docs", S.docs), plata = (v, m) => (m === "₩" ? "₩" : m ? m + " " : "") + num2(v, m), num2 = (v, m) => v.toLocaleString(S.lang === "es" ? "es-GT" : S.lang, { minimumFractionDigits: m && m !== "₩" || !Number.isInteger(v) ? 2 : 0, maximumFractionDigits: 2 });
     const nombreMes = (m, corto) => { const d = new Date(m + "-15T12:00:00"), s = d.toLocaleDateString(S.lang === "es" ? "es-GT" : S.lang, { month: corto ? "short" : "long", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) }); return s[0].toUpperCase() + s.slice(1); };
     const quien = (d) => d.prov || [d.tipo, d.docno].filter(Boolean).join(" ") || A.nombreDe(d, d.filas[0] || []) || d.nombre, pie2 = (d) => [d.prov && d.docno, fecha(A.dia(d)), t("filas", { n: d.filas.length })].filter(Boolean).join(" · ");
     const carita = (d) => (d.mini ? el("img", { src: d.mini, alt: "", loading: "lazy" }) : el("span", { class: "sinfoto" }));
     const item = (d) => { const j = d.trabajo && S.trabajos.find((x) => x.id === d.trabajo); return el("li", {}, el("button", { class: "doc", onclick: () => ver(d) }, carita(d), el("span", { class: "que" }, el("b", { textContent: quien(d) }), el("small", { textContent: pie2(d) }), d.trabajo && el("small", { textContent: j ? estadoTrabajo(j) : t("enviado") })), d.total !== null && el("span", { class: "cuanto", textContent: plata(d.total, d.moneda) }))); };
 
-    // 첫 화면 위쪽: 이번 달의 내 서류. 예시 그림 대신 내 종이가 책상 위에 놓인다
+    // 첫 화면 위쪽: 이번 달 합계
     function resumen() {
       const m = A.dia(S.docs[0]).slice(0, 7), r = A.mes(S.docs, m), s = r.sumas[0];
-      return el("div", { class: "figura mia" }, el("button", { id: "b-mes", class: "mesa", onclick: () => lista(m) }, el("span", { class: "mes", textContent: nombreMes(m) }), el("strong", { textContent: s ? plata(s.v, s.m) : t("nDocs", { n: r.docs.length }) }), el("span", { textContent: (s ? t("nDocs", { n: r.docs.length }) + " · " : "") + t("filas", { n: r.filas }) })),
-        el("div", { class: "papeles" }, S.docs.slice(0, 3).map((d) => el("button", { "aria-label": quien(d), onclick: () => ver(d) }, carita(d)))));
+      return el("button", { id: "b-mes", class: "mesa", onclick: () => lista(m) }, el("span", { textContent: nombreMes(m) }), el("strong", { textContent: s ? plata(s.v, s.m) : t("nDocs", { n: r.docs.length }) }), el("span", { textContent: (s ? t("nDocs", { n: r.docs.length }) + ", " : "") + t("filas", { n: r.filas }) }));
     }
-    const recientes = () => [...cambiaron(), el("div", { class: "cabeza" }, el("h2", { textContent: t("docs") }), S.docs.length > 3 && el("button", { id: "b-todos", class: "plano", textContent: t("verTodos", { n: S.docs.length }), onclick: () => lista() })), el("ul", { class: "docs" }, S.docs.slice(0, 3).map(item))];
+    // 엑셀 하나가 서류철 하나. 저장한 서류가 위로 살짝 보인다
+    const enCarpeta = (d) => S.docs.filter((x) => x.destino === d.id);
+    function archivo() {
+      const D = S.destinos.concat(S.enlaces).map((d) => ({ d, L: enCarpeta(d) })).filter((x) => x.L.length).sort((a, b) => b.L[0].at - a.L[0].at);
+      return el("div", { class: "archivo" }, D.slice(0, 7).map(({ d, L }) => { const r = A.mes(L.map((x) => ({ ...x, fecha: "2000-01-01" })), "2000-01").sumas[0]; return X.carpeta({ nombre: X.corto(d.nombre), color: X.colorDe((d.tipos || [""])[0] || d.nombre), hojas: L.slice(0, 2).reverse().map(carita), onclick: () => abrir(d), frente: el("span", { class: "que" }, el("b", { textContent: r ? plata(r.v, r.m) : t("filas", { n: L.reduce((a, x) => a + x.filas.length, 0) }) }), el("small", { textContent: t("nDocs", { n: L.length }) })) }); }));
+    }
+    function abrir(d) {
+      const yo = () => abrir(d), L = enCarpeta(d); if (!L.length) return inicio(); S.donde = yo; atras(inicio); pieCon();
+      poner(el("div", { class: "tapa " + X.colorDe((d.tipos || [""])[0] || d.nombre) }, el("div", { class: "ancho" }, el("h1", { textContent: X.corto(d.nombre) }), el("p", { textContent: d.nombre + ", " + t("filas", { n: L.reduce((a, x) => a + x.filas.length, 0) }) }))), el("div", { class: "ancho biblio" }, d.bytes ? el("div", { class: "botones" }, !d.handle && el("button", { id: "b-bajar", class: "gran", onclick: () => descargar(d) }, icono("bajar"), t("bajar")), el("button", { id: "b-enviar", class: "seg", onclick: () => enviar(d) }, icono("enviar"), t("enviar"))) : null, el("ul", { class: "docs" }, L.map(item)),
+        S.destino !== d && el("button", { id: "b-aqui", class: "plano", textContent: t("aqui"), onclick: () => { X.elegirDestino(d); inicio(); } })));
+    }
+    const recientes = () => [...cambiaron(), el("button", { id: "b-todos", class: "plano", textContent: t("verTodos", { n: S.docs.length }), onclick: () => lista() })];
     // 값이 달라진 물건은 다시 열어 볼 이유가 된다
     const cambiaron = () => { const L = A.cambios(S.docs, 3); return L.length ? [el("h2", { textContent: t("cambiaron") }), el("ul", { class: "docs cosas" }, L.map((x) => el("li", {}, el("button", { class: "doc", onclick: () => cosa(x.n, inicio) }, el("span", { class: "que" }, el("b", { textContent: x.n }), el("small", { textContent: t(x.cambio > 0 ? "subioC" : "bajoC", { n: Math.abs(x.cambio) }) })), el("span", { class: "cuanto", textContent: plata(x.p.p, x.p.d.moneda) })))))] : []; };
     const buscador = () => el("button", { id: "b-buscar", class: "lupa", onclick: () => { lista(); X.$("q").focus(); } }, icono("lupa"), t("buscar"));
@@ -49,40 +59,48 @@
         el("button", { id: "b-reporte", class: "seg", onclick: () => reporte(m, r) }, icono("bajar"), t("reporte")), el("ul", { class: "docs" }, r.docs.map(item))];
     }
     // 회계 담당에게 보낼 한 달 목록: 서류 한 장이 한 줄
-    async function reporte(m, r) { const h = t("reporteCols"), b = root.XL.create(m, h, r.docs.slice().sort((a, b) => (A.dia(a) < A.dia(b) ? -1 : 1)).map((d) => [A.dia(d), d.prov, d.docno, d.moneda, d.total === null ? "" : String(d.total), String(d.filas.length), d.nombre]), ["date", "text", "text", "text", "number", "number", "text"]); await bajarBytes(b, t("docs") + " " + m + ".xlsx"); }
+    async function reporte(m, r) { if (r.docs.some((d) => A.impuesto(d) !== null || A.porNombre(d, "nit"))) return conIva(m, r); const h = t("reporteCols"), b = root.XL.create(m, h, r.docs.slice().sort((a, b) => (A.dia(a) < A.dia(b) ? -1 : 1)).map((d) => [A.dia(d), d.prov, d.docno, d.moneda, d.total === null ? "" : String(d.total), String(d.filas.length), d.nombre]), ["date", "text", "text", "text", "number", "number", "text"]); await bajarBytes(b, t("docs") + " " + m + ".xlsx"); }
+    // 세금 계산서가 있는 달: NIT, Serie, 세금 뺀 금액, IVA를 함께 적고 맨 아래에 합계를 둔다. 서류에 없는 값은 셈해서 채우지 않는다
+    async function conIva(m, r) {
+      const L = r.docs.slice().sort((a, b) => (A.dia(a) < A.dia(b) ? -1 : 1)), n = (v) => (v === null ? "" : String(Math.round(v * 100) / 100)), F = L.map((d) => { const i = A.impuesto(d); return [A.dia(d), d.prov, A.porNombre(d, "nit"), A.porNombre(d, "serie"), d.docno, d.moneda, i === null || d.total === null ? "" : n(d.total - i), n(i), n(d.total), d.nombre]; });
+      if (new Set(L.filter((d) => d.total !== null).map((d) => d.moneda)).size === 1) F.push(["", t("suma"), "", "", "", "", ...[6, 7, 8].map((k) => n(F.reduce((a, f) => a + (+f[k] || 0), 0))), ""]);
+      await bajarBytes(root.XL.create(m, t("reporteIva"), F, ["date", "text", "text", "text", "text", "text", "number", "number", "number", "text"]), t("docs") + " " + m + ".xlsx");
+    }
     // 물건 하나의 값이 어떻게 바뀌었나
     function cosa(n, volver) {
-      S.donde = () => cosa(n, volver); atras(volver || (() => lista(null))); pieCon(); const p = A.precios(S.docs, n), u = p[0], mon = u.d.moneda, L = p.filter((x) => x.d.moneda === mon), c = L[1] ? Math.round((u.p / L[1].p - 1) * 100) : null, min = Math.min(...L.map((x) => x.p)), max = Math.max(...L.map((x) => x.p));
+      S.donde = () => cosa(n, volver); atras(volver || (() => lista(null))); pieCon(); const p = A.precios(S.docs, n), u = p[0], mon = u.d.moneda, L = p.filter((x) => A.igualM(x.d.moneda, mon)), c = L[1] ? Math.round((u.p / L[1].p - 1) * 100) : null, min = Math.min(...L.map((x) => x.p)), max = Math.max(...L.map((x) => x.p));
       poner(el("div", { class: "ancho biblio" }, el("h1", { textContent: n }), el("div", { class: "total" }, el("strong", { textContent: plata(u.p, mon) }), el("span", { class: "ayuda", textContent: c === null ? "" : c ? t(c > 0 ? "subio" : "bajo", { n: Math.abs(c) }) : t("igualP") })), min < max && el("p", { class: "nota bien", textContent: t("mejorP", { v: plata(min, mon), p: L.filter((x) => x.p === min)[0].d.prov || "", f: fecha(L.filter((x) => x.p === min)[0].dia) }).replace(/ ,/g, ",").replace(/^\s+/, "") }),
-        el("ul", { class: "barras tocar" }, p.map((x) => el("li", {}, el("button", { onclick: () => ver(x.d, x.i, () => cosa(n, volver)) }, el("span", { textContent: fecha(x.dia) + (x.d.prov ? " · " + x.d.prov : "") }), el("b", { textContent: plata(x.p, x.d.moneda) }), x.d.moneda === mon && el("i", { style: `width:${x.p / max * 100}%` })))))));
+        el("ul", { class: "barras tocar" }, p.map((x) => el("li", {}, el("button", { onclick: () => ver(x.d, x.i, () => cosa(n, volver)) }, el("span", { textContent: fecha(x.dia) + (x.d.prov ? " · " + x.d.prov : "") }), el("b", { textContent: plata(x.p, x.d.moneda) }), A.igualM(x.d.moneda, mon) && el("i", { style: `width:${x.p / max * 100}%` })))))));
     }
 
+    // 줄의 자리: 네 점. 예전에 저장한 것은 네모(왼쪽, 위, 오른쪽, 아래)
+    const q4 = (s) => (Array.isArray(s[0]) ? s : [[s[0], s[1]], [s[2], s[1]], [s[2], s[3]], [s[0], s[3]]]);
     // 서류 한 장: 사진과 저장한 값. 줄을 누르면 사진의 그 자리를 보여 준다
     async function ver(d, i, volver, arregla) {
       const atr = volver || (S.donde && S.donde !== inicio ? S.donde : inicio), yo = () => ver(d, i, atr, arregla), puede = !d.trabajo && S.destinos.some((x) => x.id === d.destino && x.bytes); S.donde = yo; atras(atr); pieCon();
       const marco = el("div", { class: "leer foto" }), dest = S.destinos.find((x) => x.id === d.destino), j = d.trabajo && S.trabajos.find((x) => x.id === d.trabajo), llenas = d.cols.map((c, k) => k).filter((k) => d.filas.some((f) => f[k])), comunes = d.filas.length > 1 ? llenas.filter((k) => new Set(d.filas.map((f) => f[k])).size === 1) : [], ver1 = llenas.filter((k) => !comunes.includes(k)), T = !ver1.length ? llenas : arregla ? ver1.concat(comunes) : ver1;
-      const tabla = hojita(T.map((k) => d.cols[k].n), d.filas.map((f) => T.map((k) => f[k])), d.a || 2, T.map((k) => root.XL.colName(d.cols[k].c || k + 1))), trs = [...tabla.querySelectorAll("tbody tr:not(.tit)")]; let foto = null; const q4 = ([a, b, c, e]) => [[a, b], [c, b], [c, e], [a, e]];
+      const tabla = hojita(T.map((k) => d.cols[k].n), d.filas.map((f) => T.map((k) => f[k])), d.a || 2, T.map((k) => root.XL.colName(d.cols[k].c || k + 1))), trs = [...tabla.querySelectorAll("tbody tr:not(.tit)")]; let foto = null; 
       trs.forEach((tr, k) => { if (k === i) tr.classList.add("esta"); if (d.sitios[k]) { tr.classList.add("va"); tr.onclick = () => foto && !arregla && verFoto([q4(d.sitios[k])], foto); } if (arregla) [...tr.querySelectorAll("td")].forEach((td, z) => { td.classList.add("toca"); td.onclick = () => editar(d, k, T[z], atr); }); });
-      poner(marco, el("div", { class: "ancho biblio" }, el("div", {}, el("h1", { textContent: quien(d) }), el("p", { class: "ayuda", textContent: pie2(d) }), d.trabajo && el("p", { class: "ayuda", textContent: j ? estadoTrabajo(j) : t("enviado") })), arregla && el("p", { class: "nota", textContent: t("queCorrige") }), !arregla && d.total !== null && el("div", { class: "total" }, el("strong", { textContent: plata(d.total, d.moneda) })),
+      poner(marco, el("div", { class: "ancho biblio" }, el("div", {}, el("h1", { textContent: quien(d) }), el("p", { class: "ayuda", textContent: pie2(d) }), d.trabajo && el("p", { class: "ayuda", textContent: j ? estadoTrabajo(j) : t("enviado") })), arregla && el("p", { class: "nota", textContent: t("queCorrige") }), !arregla && A.noCuadra(d).length ? el("p", { class: "nota", textContent: t("noCuadraF", { n: A.noCuadra(d).map((k) => (d.a || 1) + k).join(", ") }) }) : null, !arregla && d.total !== null && el("div", { class: "total" }, el("strong", { textContent: plata(d.total, d.moneda) })),
         !arregla && comunes.length && ver1.length ? el("dl", { class: "datos" }, comunes.filter((k) => d.filas[0][k] !== d.prov && d.filas[0][k] !== d.docno && d.filas[0][k] !== d.fecha).map((k) => el("div", {}, el("dt", { textContent: d.cols[k].n }), el("dd", { textContent: d.cols[k].t === "date" ? fecha(d.filas[0][k]) : d.filas[0][k] })))) : null, tabla, el("p", { class: "ayuda", id: "tocafila", textContent: t("tocaFila"), hidden: true }),
-        puede && !arregla && el("button", { id: "b-corregir", class: "seg", textContent: t("corregir"), onclick: () => ver(d, undefined, atr, true) }), !arregla && dest && dest.bytes && el("button", { id: "b-bajar", class: "gran", onclick: () => descargar(dest) }, icono("bajar"), t("bajar")), el("div", { class: "dos" }, el("button", { id: "b-copiar", class: "plano", textContent: t("copiar"), onclick: () => copiar(d) }), el("button", { id: "b-borrar", class: "plano", textContent: t("borrarDoc"), onclick: (e) => { const b = e.currentTarget; if (b.dataset.si) return quitar(d); b.dataset.si = 1; b.textContent = t("borrarSi"); } })), el("p", { class: "ayuda", textContent: t("borrarNota") })));
+        puede && !arregla && el("button", { id: "b-corregir", class: "seg", textContent: t("corregir"), onclick: () => ver(d, undefined, atr, true) }), !arregla && dest && dest.bytes && !dest.handle && el("button", { id: "b-bajar", class: "gran", onclick: () => descargar(dest) }, icono("bajar"), t("bajar")), !arregla && dest && dest.bytes && el("button", { id: "b-enviar", class: "seg", onclick: () => enviar(dest) }, icono("enviar"), t("enviar")), el("div", { class: "dos" }, el("button", { id: "b-copiar", class: "plano", textContent: t("copiar"), onclick: () => copiar(d) }), el("button", { id: "b-borrar", class: "plano", textContent: t("borrarDoc"), onclick: (e) => { const b = e.currentTarget; if (b.dataset.si) return quitar(d); b.dataset.si = 1; b.textContent = t("borrarSi"); } })), el("p", { class: "ayuda", textContent: t("borrarNota") })));
       if (arregla) for (const e of vista().querySelectorAll(".dos,.dos+.ayuda")) e.hidden = true;
       const b = d.foto && await G.leer("foto." + d.id); if (S.donde !== yo) return; if (!b) return marco.replaceWith(el("p", { class: "ancho ayuda", textContent: t("sinFoto") }));
       try { foto = await lienzo(b); } catch { return marco.remove(); } if (S.donde !== yo) return; X.$("tocafila").hidden = arregla || !d.sitios.some(Boolean);
       const c = document.createElement("canvas"), k = Math.min(1, 1000 / foto.width), x = c.getContext("2d"); c.width = foto.width * k; c.height = foto.height * k; x.drawImage(foto, 0, 0, c.width, c.height); const s = i !== undefined && d.sitios[i];
-      if (s) { x.globalCompositeOperation = "multiply"; x.fillStyle = "#ffe45c"; x.fillRect(s[0] * k - 6, s[1] * k - 4, (s[2] - s[0]) * k + 12, (s[3] - s[1]) * k + 8); }
-      const bt = el("button", { id: "b-foto2", "aria-label": t("verFoto"), onclick: () => verFoto(s ? [q4(s)] : null, foto) }, c); marco.replaceChildren(bt); if (s) bt.scrollTop = Math.max(0, (s[1] * k) * (bt.clientWidth / c.width) - bt.clientHeight / 2);
+      if (s) { x.globalCompositeOperation = "multiply"; x.fillStyle = "#ffe45c"; x.beginPath(); q4(s).forEach(([a, b], z) => { const m = [(z === 0 || z === 3 ? -6 : 6), (z < 2 ? -2 : 2)]; x[z ? "lineTo" : "moveTo"](a * k + m[0], b * k + m[1]); }); x.fill(); }
+      const bt = el("button", { id: "b-foto2", "aria-label": t("verFoto"), onclick: () => verFoto(s ? [q4(s)] : null, foto) }, c); marco.replaceChildren(bt); if (s) bt.scrollTop = Math.max(0, (q4(s)[0][1] * k) * (bt.clientWidth / c.width) - bt.clientHeight / 2);
     }
     // 저장한 칸 하나 고치기: 사진의 그 줄을 보며 값을 바꾼다. 엑셀에서도 그 칸만 바뀐다
     async function editar(d, i, k, volver) {
       const atr = () => ver(d, undefined, volver, true), yo = () => editar(d, i, k, volver); S.donde = yo; atras(atr); pieCon(); const c = d.cols[k], v = d.filas[i][k], hueco = el("div", { class: "leer renglon" });
       const inp = el("input", { id: "e-valor", type: c.t === "date" ? "date" : "text", inputMode: c.t === "number" ? "decimal" : "text", value: v, autocomplete: "off", oninput: () => { b.disabled = inp.value.trim() === v; } }), b = el("button", { id: "b-cambiar", class: "gran", disabled: true, textContent: t("guardarCambio"), onclick: async () => {
         const nuevo = inp.value.trim(); if (c.t === "number" && nuevo && A.numero(nuevo) === null) return aviso(t("f_not_number")); const dest = S.destinos.find((x) => x.id === d.destino), col = { c: c.c, type: c.t }; b.disabled = true;
-        try { const antes = dest.bytes, book = root.XL.open(antes), h = root.XL.describe(book, dest.hoja, dest.fila || undefined).columns.find((x) => x.c === c.c) || col, w = root.XL.fix(book, dest.hoja, d.a + i, h, v, nuevo), bytes = root.XL.save(book), otra = root.XL.open(bytes), q = root.XL._.valueOf(otra, root.XL._.parseSheet(otra, dest.hoja).byR.get(w.r)?.cells.get(w.c)); if ((q ?? null) !== (w.v ?? null) && !(w.v === null && !q)) throw Object.assign(new Error("verify"), { code: "verify_failed" }); dest.bytes = bytes; await X.guardarDestinos(); } catch (e) { console.error(e); b.disabled = false; return aviso(X.motivo(e)); }
-        d.filas[i][k] = nuevo; A.resumen(d); await guardar(); aviso(t("cambiado")); ver(d, i, volver);
+        try { const hacer = (antes) => { const book = root.XL.open(antes), h = root.XL.describe(book, dest.hoja, dest.fila || undefined).columns.find((x) => x.c === c.c) || col, w = root.XL.fix(book, dest.hoja, d.a + i, h, v, nuevo), bytes = root.XL.save(book), otra = root.XL.open(bytes), q = root.XL._.valueOf(otra, root.XL._.parseSheet(otra, dest.hoja).byR.get(w.r)?.cells.get(w.c)); if ((q ?? null) !== (w.v ?? null) && !(w.v === null && !q)) throw Object.assign(new Error("verify"), { code: "verify_failed" }); return bytes; }; if (dest.handle) await root.DIRECTO.escribir(dest, hacer); else dest.bytes = hacer(dest.bytes); await X.guardarDestinos(); } catch (e) { console.error(e); b.disabled = false; return aviso(X.motivo(e)); }
+        d.filas[i][k] = nuevo; A.resumen(d); await guardar(); aviso(t(dest.handle ? "cambiadoD" : "cambiado")); ver(d, i, volver);
       } });
       poner(hueco, el("div", { class: "ancho biblio" }, el("label", { class: "campo grande" }, c.n, inp), b, el("p", { class: "ayuda", textContent: t("soloEse") }))); inp.focus(); inp.select?.();
-      const f = d.foto && d.sitios[i] && await G.leer("foto." + d.id); if (!f || S.donde !== yo) return hueco.remove(); const foto = await lienzo(f), s = d.sitios[i], g = (s[3] - s[1]) * .7, x0 = Math.max(0, s[0] - g), y0 = Math.max(0, s[1] - g), w = Math.min(foto.width - x0, s[2] - s[0] + 2 * g), h = s[3] - s[1] + 2 * g, l = document.createElement("canvas"); l.width = w; l.height = h; l.getContext("2d").drawImage(foto, x0, y0, w, h, 0, 0, w, h); hueco.append(l);
+      const f = d.foto && d.sitios[i] && await G.leer("foto." + d.id); if (!f || S.donde !== yo) return hueco.remove(); const foto = await lienzo(f), l = X.recorte([q4(d.sitios[i])], 40, foto); hueco.append(l); { const V = d.cols.map((_, z) => z).filter((z) => z === k || new Set(d.filas.map((f) => f[z])).size > 1), a = d.filas[i].map((v) => String(v).length + 3), n = (L) => L.reduce((s, z) => s + a[z], 0); hueco.scrollLeft = l.clientWidth * (n(V.filter((z) => z < k)) + a[k] / 2) / n(V) - hueco.clientWidth / 2; }
     }
     const vista = () => X.$("vista");
     async function copiar(d) { const s = A.tsv(d); try { await navigator.clipboard.writeText(s); } catch { const a = el("textarea", { value: s, class: "oculto" }); document.body.append(a); a.select(); const ok = document.execCommand("copy"); a.remove(); if (!ok) return aviso(t("noCopio")); } aviso(t("copiado")); }
@@ -92,13 +110,18 @@
         el("button", { id: "b-vaciar", class: "plano", textContent: t("vaciar"), onclick: (e) => { const b = e.currentTarget; if (!b.dataset.si) { b.dataset.si = 1; b.textContent = t("vaciarSi", { n: S.docs.length }); return; } for (const d of S.docs) G.quitar("foto." + d.id); S.docs = []; guardar(); inicio(); } }));
     }
 
+    // 서류철 위로 보이는 작은 그림: 책상은 빼고 글자가 있는 종이만
+    function cara(r, f) {
+      const P = (r.cajas || []).flatMap((b) => b.q); if (!P.length) return ""; const X = P.map((p) => p[0]), Y = P.map((p) => p[1]), m = f.width * .02, x = Math.max(0, Math.min(...X) - m), y = Math.max(0, Math.min(...Y) - m), w = Math.min(f.width - x, Math.max(...X) - x + m), h = Math.min(f.height - y, Math.max(...Y) - y + m), a = Math.min(h, w * 1.35), k = 230 / w, c = document.createElement("canvas"); c.width = 230; c.height = Math.round(a * k);
+      const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(f, x, y, w, a, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", .66);
+    }
     // 저장을 마친 서류를 남긴다. 자리가 모자라면 사진 없이 값만 남긴다
     async function archivar(r, d, res, tipo) {
       const f = S.foto, k = f ? Math.min(1, 1600 / Math.max(f.width, f.height)) : 1, x = A.ficha(r, d, res, k, X.otros(r)), chico = (n, ca) => { const z = n / Math.max(f.width, f.height), c = document.createElement("canvas"); c.width = Math.round(f.width * Math.min(1, z)); c.height = Math.round(f.height * Math.min(1, z)); const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(f, 0, 0, c.width, c.height); return ca ? c.toDataURL("image/jpeg", .6) : new Promise((ok) => c.toBlob(ok, "image/jpeg", .74)); };
-      x.tipo = tipo; if (f && !S.sinFotos) { x.foto = await G.poner("foto." + x.id, await chico(1600)); if (x.foto) x.mini = chico(260, true); }
+      x.tipo = tipo; if (f && !S.sinFotos) { x.foto = await G.poner("foto." + x.id, await chico(1600)); if (x.foto) x.mini = cara(r, f); }
       S.docs.unshift(x); await guardar(); return x;
     }
-    return { resumen, recientes, buscador, lista, ver, cosa, archivar, plata };
+    return { resumen, archivo, recientes, buscador, lista, ver, cosa, archivar, plata };
   }
   root.BIBLIOTECA = { crear };
 })(self);
