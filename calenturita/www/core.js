@@ -86,7 +86,7 @@ export function assess(kid, now) {
   if (span && !doc) { if (age < 24 ? span.hours >= 24 : span.hours > 72) amb.push(age < 24 ? "dur24" : "dur72"); }
   if (span && doc && span.last > doc.t + 48 * H) amb.push("sigue");
   const lastAll = ep.filter(isTemp).pop(), low = lastAll && !isFever(lastAll) && span && now - span.last <= 72 * H;
-  return { level: red.length ? "rojo" : amb.length ? "ambar" : low ? "bajo" : lastAll && isFever(lastAll) ? "verde" : "nada", why: [...red, ...amb], low: !!low, doc: !!doc, chk: !!chk && now - chk.t <= DAY, span, age, last: lastAll, ep };
+  return { level: red.length ? "rojo" : amb.length ? "ambar" : low ? "bajo" : lastAll && isFever(lastAll) ? "verde" : "nada", why: [...red, ...amb], low: !!low, doc: !!doc, chk, docT: doc?.t || 0, span, age, last: lastAll, ep };
 }
 
 // Última dosis de cada medicina en el episodio, con el tiempo pasado y las veces en 24 horas corridas (no desde medianoche).

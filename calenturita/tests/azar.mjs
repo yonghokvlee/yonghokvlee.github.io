@@ -42,13 +42,16 @@ async function familia() {
         if (await g.$('[data-a="since:0"]')) { const q = I(5); await tap("since:" + q); h.push({ t: now, k: "since", from: now - [0, 6, 24, 48, 73][q] * H }); }
         if (await g.$('[data-a="saveS"]')) await tap("home");
       } else if (w < .78) {
-        await tap("med"); const [m, name] = pick([["ace"], ["ace"], ["ibu"], ["ace", "Tempra gotas"], ["ibu", "Advil infantil"], ["asp", "Aspirina"]]); await tap("m:" + (name ? "otra" : m)); if (name) await g.fill("#mn", name); await tap("saveM");
-        const W = await g.$$eval("[data-w]", l => l.map(e => e.dataset.w)), pasó = last[m] ? (now - last[m]) / H : 99;
+        await tap("med"); const [m, name] = pick([["ace"], ["ace"], ["ibu"], ["ace", "Tempra gotas"], ["ibu", "Advil infantil"], ["asp", "Aspirina"]]); await tap("m:" + (name ? "otra" : m)); const avisos = () => g.$$eval("[data-w]", l => l.map(e => e.dataset.w)); let W = await avisos(); const pronto = W.length > 0; if (!name && !pronto && await g.$('[data-a="saveM"]') === null) fail("no se puede anotar", trace); if (name) await g.fill("#mn", name); if (!pronto) { await tap("saveM"); W = await avisos(); }
+        const pasó = last[m] ? (now - last[m]) / H : 99;
         if (pasó < (iv[m] || 24) - .02 && !W.includes("antes") && !W.includes("reciente")) fail("dosis repetida sin aviso", { pasó, m, iv, trace }); if (pasó > (iv[m] || 24) + .02 && W.some(x => x === "antes" || x === "reciente")) fail("aviso de repetición de más", { pasó, m, iv, trace });
         if (m === "ibu" && !W.includes("dengue")) fail("ibuprofeno sin aviso de dengue", trace); if (m === "asp" && !W.includes("aspirina")) fail("aspirina sin aviso", trace); if (await edad() < 3 && !W.includes("bebe")) fail("bebé sin aviso", trace);
-        if (W.length && R() < .5) await tap("home"); else { if (W.length) await tap("saveM!"); last[m] = now; h.push({ t: now, k: "m" }); if (await g.$('[data-a="ivs:6"]')) { const x = pick([0, 4, 6, 8]); await tap("ivs:" + x); iv[m] = x; } }
+        if (W.length && R() < .5) await tap("home"); else { if (W.length) await tap("saveM!"); if (pronto) await tap("saveM"); last[m] = now; h.push({ t: now, k: "m" }); if (await g.$('[data-a="ivs:6"]')) { const x = pick([0, 4, 6, 8]); await tap("ivs:" + x); iv[m] = x; } }
       } else if (w < .86) { await tap("signs"); const l = [...new Set(Array.from({ length: I(3) }, () => pick(R() < .5 ? RED : AMB)))]; for (const x of l) await tap("sg:" + x); await tap("saveS"); h.push({ t: now, k: "s", s: l }); if (R() < .1 && await g.$('[data-a="undo"]')) { await tap("undo"); h.pop(); } }
       else if (await g.$('[data-a="doc"]')) { await tap("doc"); h.push({ t: now, k: "doc" }); }
+      // Preguntas de la pantalla principal: "cuide en casa" no puede salir sin haber revisado las señales de esta medida.
+      const T = h.filter(e => e.k === "t").at(-1), rev = h.filter(e => e.k === "s").at(-1), doc = h.filter(e => e.k === "doc").at(-1), calma = await g.$(".st.verde .on"); if (calma && T && now - T.t < 6 * H && !(rev && h.indexOf(rev) > h.indexOf(T)) && !(doc && h.indexOf(doc) > h.indexOf(T))) fail("tranquiliza sin revisar señales", { trace });
+      if (R() < .5) { if (await g.$('[data-a="qB"]')) { if (R() < .5) { await tap("qB"); h.push({ t: now, k: "s", s: rev.s }); } else await tap("q0"); } else if (await g.$('[data-a="qS"]')) { await tap("qS"); h.push({ t: now, k: "s", s: [] }); } if (await g.$('[data-a="qN"]')) { while (await g.$('[data-a="qN"]')) await tap("qN"); h.push({ t: now, k: "s", s: [] }); } }
       const lv = await g.evaluate(() => document.querySelector(".st")?.dataset.lv || ""), q = juez(h, now, await edad()); tally[lv] = (tally[lv] || 0) + 1;
       if (h.length && lv !== q) fail(`dice ${lv} y debía decir ${q}`, { meses, trace });
       if (await g.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fail("se sale de ancho", trace);
