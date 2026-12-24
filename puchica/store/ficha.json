@@ -4,15 +4,25 @@
   "subtitulo": "El impostor y mímica en grupo",
   "palabrasClave": "guatemala,guate,fiesta,amigos,familia,palabras,charadas,trivia,navidad,adivina,preguntas,posada",
   "promocional": "Hecho para la Nochebuena, el convivio y la fila del tamal. Un solo teléfono alcanza para toda la familia.",
-  "descripcionCorta": "El impostor, mímica y trivia de Guate. Un teléfono para toda la familia.",
-  "descripcion": "Tres juegos para jugar en grupo con un solo teléfono, con palabras de aquí: pepián, camioneta, canchinflín, shute.\n\nEL IMPOSTOR\nTodos ven la misma palabra secreta, menos uno. Cada quien da una pista. Descubran quién está mintiendo antes de que adivine la palabra. De 3 a 12 jugadores y hasta dos impostores.\n\nEN LA FRENTE\nPonete el teléfono en la frente y adiviná lo que los demás te actúan. Incliná hacia abajo si le atinaste, hacia arriba si la pasás.\n\n¿QUÉ TAN CHAPÍN?\nDiez preguntas sobre palabras, comida, lugares y costumbres de Guatemala. Compartí tu resultado y retá a la familia.\n\nLO QUE TRAE\n• 505 palabras en 10 temas, incluida Navidad chapina\n• 64 preguntas con su explicación\n• Funciona sin internet, ideal para la carretera\n• Sin anuncios, sin cuenta y sin compras adicionales\n\nSe paga una vez y es de todos los que estén en la sala.",
+  "descripcionCorta": "¿Quién miente? Impostor, mímica y trivia con palabras de Guate. Sin internet.",
+  "descripcion": "A todos les sale “canchinflín”. A uno no le sale nada, y le toca disimular. ¿Quién es?\n\n¡Púchica! es para cuando ya comieron, ya hicieron sobremesa y alguien dice “¿y ahora qué?”. Alcanza con un solo teléfono, que va pasando de mano en mano.\n\nEL IMPOSTOR\nCada quien dice una palabra que tenga que ver con la secreta. Si sos muy obvio, le regalás la respuesta al impostor. Si sos muy raro, te echan la culpa a vos. De 3 a 12 jugadores. A veces toca dar las pistas cantando, o sin hablar.\n\nEN LA FRENTE\nTe ponés el teléfono en la frente y los demás te actúan lo que dice: tortear, colgarse de la camioneta, espantar zancudos. Incliná hacia abajo si le atinaste y hacia arriba si la pasás.\n\n¿QUÉ TAN CHAPÍN?\nDiez preguntas de comida, dichos, lugares y costumbres. El que saca menos de cuatro queda de turista perdido.\n\nTambién hay un reto de cinco preguntas al día. A todos les salen las mismas, así que se puede pelear el resultado en el grupo de la familia.\n\nTrae 505 palabras y 124 preguntas. Si hay patojos jugando, tocá “Con niños” y salen temas más fáciles. Está en español y en inglés, para los primos que crecieron en Estados Unidos.\n\nEs gratis, no trae anuncios, no pide cuenta y funciona sin señal.",
   "categoriaPrincipal": "Entertainment",
   "categoriaSecundaria": "Games",
-  "subcategoriasDeJuegos": ["Word", "Family"],
+  "subcategoriasDeJuegos": [
+    "Word",
+    "Family"
+  ],
   "edad": "4+",
-  "precioUSD": 0.99,
-  "disponibilidad": ["GT"],
+  "precioUSD": 0,
+  "disponibilidad": [
+    "GT"
+  ],
   "privacidad": "https://yonghokvlee.github.io/puchica/store/privacidad.html",
   "soporte": "https://yonghokvlee.github.io/puchica/store/soporte.html",
-  "datosRecopilados": "Ninguno"
+  "datosRecopilados": "Ninguno",
+  "en": {
+    "nombre": "¡Púchica! Guatemalan Games",
+    "descripcionCorta": "Who’s lying? Impostor, charades and trivia, straight from Guatemala. Offline.",
+    "descripcion": "Everyone gets the same word: “canchinflín”. One person gets nothing and has to fake it. Who is it?\n\n¡Púchica! is for that moment after dinner when someone says “so, now what?”. You play with one phone, passed from hand to hand.\n\nTHE IMPOSTOR\nEveryone says one word related to the secret one. Too obvious and you hand the answer to the impostor. Too weird and they blame you. For 3 to 12 players. Some rounds you have to sing your clue, or give it without talking.\n\nON YOUR HEAD\nHold the phone on your forehead while the others act it out: making tortillas, hanging off a chicken bus, swatting mosquitoes. Tilt down if you got it, up to pass.\n\nCHAPÍN QUIZ\nTen questions about Guatemalan food, slang, places and customs. Score under four and you’re a lost tourist.\n\nThere’s also a five-question daily quiz. Everyone gets the same one, so you can fight over it in the family chat.\n\nIt has 505 words and 124 questions. The words stay in Spanish, with the meaning in English underneath. Playing with kids? Tap “With kids” for easier topics.\n\nIt’s free, has no ads, needs no account and works offline."
+  }
 }

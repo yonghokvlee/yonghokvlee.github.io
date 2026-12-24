@@ -1,7 +1,9 @@
 appId: com.yonghokvlee.puchica
 ---
 - launchApp: { clearState: true }
-- extendedWaitUntil: { visible: { id: "ruta-frente" }, timeout: 60000 }
+- extendedWaitUntil: { visible: { id: "saltar" }, timeout: 60000 }
+- tapOn: { id: "saltar" }
+- extendedWaitUntil: { visible: { id: "ruta-frente" }, timeout: 10000 }
 - tapOn: { id: "ruta-frente" }
 - tapOn: { id: "arrancar" }
-- extendedWaitUntil: { visible: { id: "cabal" }, timeout: 20000 }
+- assertVisible: { id: "ensayo" }
