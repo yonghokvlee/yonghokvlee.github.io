@@ -13,6 +13,7 @@ export type Evento = {
   /** Qué van a hacer ahí, en una línea corta. */
   gancho?: Texto;
   /** Nombre de una foto de ambiente de fotos.ts; si falta, se usa la del tipo de plan. */ foto?: string;
+  /** Foto que el lugar u organizador nos dio con permiso escrito. Es una copia en nuestro sitio, nunca un enlace a la suya. */ imagen?: Imagen;
   nota?: Texto; reserva?: string;
   /** La fuente dice que es para niños. */ peques: boolean;
   /** Bajo techo; null = no se sabe. */ techo: boolean | null;
@@ -25,6 +26,7 @@ export type Evento = {
   fuente: { nombre: string; url: string; tipo: 'oficial' | 'prensa' | 'organizador' };
   verificado: string;
 };
+export type Imagen = { url: string; /** Nombre que se muestra junto a la foto. */ credito: string; /** Fecha en que dieron el permiso; la constancia se guarda fuera del repositorio. */ permiso: string };
 /** Publicidad de un negocio local. Va aparte de los eventos para que pagar nunca cambie qué se recomienda. */
 export type Patrocinio = { id: string; negocio: string; titulo: Texto; texto: Texto; url: string; desde: string; hasta: string };
 export type Agenda = { version: 1; actualizado: string; eventos: Evento[]; anuncios?: Patrocinio[] };
@@ -50,6 +52,7 @@ export const sinRevisar = (e: Evento, hoy: string) => diasEntre(e.verificado, ho
 const FECHA = /^\d{4}-\d{2}-\d{2}$/, HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 const fechaOk = (f: unknown) => typeof f === 'string' && FECHA.test(f) && !Number.isNaN(Date.parse(f)) && new Date(f).toISOString().startsWith(f);
 const textoOk = (t: any) => !!t && ['es', 'en', 'ko'].every((k) => typeof t[k] === 'string' && t[k].trim());
+const IMAGEN = /^https:\/\/yonghokvlee\.github\.io\/finde\/fotos\/[\w-]+\.(webp|jpg)$/;
 const RED_SOCIAL = /(^|\.)(instagram|facebook|fb|tiktok)\.com$/;
 export function errores(e: any): string[] {
   const m: string[] = [], https = (u: unknown) => { try { return new URL(String(u)).protocol === 'https:'; } catch { return false; } };
@@ -62,6 +65,7 @@ export function errores(e: any): string[] {
   if (typeof e.lugar !== 'string' || !e.lugar || typeof e.zona !== 'string' || !e.zona) m.push('falta lugar o zona');
   if (typeof e.peques !== 'boolean' || ![true, false, null].includes(e.techo)) m.push('falta peques o techo');
   if (e.instagram !== undefined && !/^https:\/\/www\.instagram\.com\/[\w.]+\/$/.test(e.instagram)) m.push('instagram debe ser un perfil');
+  if (e.imagen !== undefined && !(IMAGEN.test(e.imagen?.url) && typeof e.imagen.credito === 'string' && e.imagen.credito.trim() && fechaOk(e.imagen.permiso))) m.push('imagen sin permiso, sin crédito o fuera de nuestro sitio');
   if (e.publicado !== undefined && !fechaOk(e.publicado)) m.push('publicado inválido');
   if (e.ideal !== undefined && !(Array.isArray(e.ideal) && e.ideal.length === 2 && e.ideal[0] <= e.ideal[1])) m.push('ideal inválido');
   if (e.fijo !== undefined && typeof e.fijo !== 'boolean') m.push('fijo inválido');

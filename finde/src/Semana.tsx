@@ -14,7 +14,7 @@ export function Semana({ dias, alElegir, i, t }: { dias: { fecha: string; plan: 
     {dias.map(({ fecha, plan: { evento: e, periodo: p } }) => <Pressable key={fecha} testID={`semana-${fecha}`} accessibilityRole="button" onPress={() => alElegir(fecha)} style={s.fila}>
       <T style={s.dia}>{nombreDia(fecha, i)}</T>
       <View style={{ flex: 1 }}><T numberOfLines={2} style={{ fontFamily: F.medio }}>{e.titulo[i]}</T><T style={s.chico}>{horario(p, e, t)} · {precioDe(e, t)} · {e.zona}</T></View>
-      <Foto cual={fotoDe(e)} style={{ width: 52, height: 52, borderRadius: 8 }} />
+      <Foto cual={fotoDe(e)} imagen={e.imagen} style={{ width: 52, height: 52, borderRadius: 8 }} />
     </Pressable>)}
     <View style={{ flexDirection: 'row', marginTop: 8 }}><Boton fuerte testID="compartir-semana" texto={t.compartir} url={`https://wa.me/?text=${encodeURIComponent(`${t.semana}\n\n${lineas.join('\n\n')}\n\n${t.visto}`)}`} /></View>
   </View>;

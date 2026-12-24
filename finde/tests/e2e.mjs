@@ -20,6 +20,15 @@ const abrir = async ({ fecha = '2026-12-26T09:00:00-06:00', remoto = null, escal
 };
 const picks = (p) => p.locator('[data-testid^="pick-"]').evaluateAll((x) => x.map((y) => y.dataset.testid.slice(5)));
 const casos = {
+  async 'la foto dice de dónde sale: del lugar, con permiso o de ambiente'() {
+    const con = structuredClone(agenda), url = 'https://yonghokvlee.github.io/finde/fotos/prueba.webp', ev = (id) => con.eventos.find((e) => e.id === id);
+    con.actualizado = '2026-12-31'; ev('iv-circo-1226').imagen = { url, credito: 'Centro de prueba', permiso: '2026-12-24' };
+    const { p, c, salio, errores } = await abrir({ remoto: con, escala: 2, prefs: { paso: 3, guardados: ['iv-circo-1226', 'museo-ninos-fin-2026', 'iv-marimba-1227'] } }); await p.getByTestId('guardados').click();
+    const credito = async (id) => { await p.getByTestId(`abrir-${id}`).first().click(); await p.waitForTimeout(400); const x = await p.getByTestId('credito').innerText(); if (id.startsWith('museo')) { await p.screenshot({ path: 'pruebas/lugar.png' }); const [n] = await Promise.all([c.waitForEvent('page'), p.getByTestId('credito').click()]); await n.waitForLoadState(); } await p.getByTestId('cerrar-detalle').click(); return x; };
+    assert.match(await credito('iv-circo-1226'), /Foto: Centro de prueba/); assert.ok(salio.includes(url));
+    assert.match(await credito('museo-ninos-fin-2026'), /Foto del lugar.*CC BY-SA 4\.0/); assert.ok(salio.some((u) => u.startsWith('https://commons.wikimedia.org/wiki/File:')));
+    assert.match(await credito('iv-marimba-1227'), /ambiente/); assert.deepEqual(errores, []);
+  },
   async 'sin configurar nada ya hay tres planes'() { const { p, errores } = await abrir({ escala: 2 }); assert.equal((await picks(p)).length, 3); assert.deepEqual(errores, []); await p.screenshot({ path: 'pruebas/inicio.png' }); },
   async 'Instagram y la publicación original abren a un toque'() {
     const { p, c, salio } = await abrir(); const id = (await picks(p))[0]; await p.getByTestId(`abrir-${id}`).click();
@@ -89,5 +98,5 @@ const casos = {
   async 'inglés y coreano completos'() { for (const i of ['en', 'ko']) { const { p, errores } = await abrir({ escala: 2 }); await p.getByTestId(`idioma-${i}`).click(); await p.waitForTimeout(150); const t = await p.getByTestId('listo').innerText(); assert.ok(!/undefined|Gratis\b/.test(t)); assert.deepEqual(errores, []); await p.screenshot({ path: `pruebas/idioma-${i}.png` }); } },
 };
 let mal = 0;
-await Promise.all(Object.entries(casos).map(async ([n, f]) => { try { await f(); console.log('ok  ', n); } catch (e) { mal++; console.log('MAL ', n, '\n   ', e.message.split('\n').slice(0, 4).join('\n    ')); } }));
+await Promise.all(Object.entries(casos).filter(([n]) => !process.argv[2] || n.includes(process.argv[2])).map(async ([n, f]) => { try { await f(); console.log('ok  ', n); } catch (e) { mal++; console.log('MAL ', n, '\n   ', e.message.split('\n').slice(0, 4).join('\n    ')); } }));
 await nav.close(); srv.cerrar(); process.exit(mal ? 1 : 0);

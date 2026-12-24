@@ -19,7 +19,7 @@ export function Tarjeta({ plan, fecha, hoy, i, t, guardado, alGuardar, alAbrir, 
   const foto = fotoDe(e), boton = <Guardar id={e.id} titulo={e.titulo[i]} guardado={guardado} onPress={alGuardar} t={t} sobre={!fila} />;
   return <View testID={`${numero ? 'pick' : 'evento'}-${e.id}`} style={fila ? s.fila : { marginBottom: grande ? 14 : 20 }}>
     <Pressable testID={`abrir-${e.id}`} accessibilityRole="button" accessibilityHint={t.detalles} onPress={alAbrir} style={({ pressed }) => [fila && s.filaDentro, pressed && { opacity: 0.8 }]}>
-      {grande ? <Foto cual={foto} style={{ height: Math.min(240, Math.max(96, height * 0.44 - 170)) }} /> : fila ? <Foto cual={foto} style={{ width: 76, height: 76, borderRadius: 10 }} /> : <View style={{ aspectRatio: 1 / alto }}><Foto cual={foto} style={{ height: '100%' }} /></View>}
+      {grande ? <Foto cual={foto} imagen={e.imagen} style={{ height: Math.min(240, Math.max(96, height * 0.44 - 170)) }} /> : fila ? <Foto cual={foto} imagen={e.imagen} style={{ width: 76, height: 76, borderRadius: 10 }} /> : <View style={{ aspectRatio: 1 / alto }}><Foto cual={foto} imagen={e.imagen} style={{ height: '100%' }} /></View>}
       <View style={fila ? { flex: 1 } : { marginTop: 8 }}>
         <T numberOfLines={2} style={[s.titulo, grande && s.tituloGrande]}>{e.titulo[i]}</T>
         {grande && e.gancho ? <T testID={`gancho-${e.id}`} numberOfLines={2}>{e.gancho[i]}</T> : null}

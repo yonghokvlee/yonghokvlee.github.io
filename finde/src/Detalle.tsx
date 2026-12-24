@@ -1,14 +1,23 @@
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Boton, Guardar, rutas, T } from './base';
 import { calendario } from './calendario';
 import { CONTACTO } from './config';
 import type { Plan } from './elegir';
 import { Foto } from './Foto';
-import { sinRevisar, type Idioma } from './logica';
+import { sinRevisar, type Evento, type Idioma } from './logica';
+import { DEL_LUGAR } from './lugares';
 import { C, F, fotoDe } from './tema';
 import { fechaCorta, horario, nombreDia, precioDe, type Textos } from './textos';
 
+/** Dice siempre de dónde sale la foto y si muestra el lugar o solo el ambiente. */
+function Credito({ e, t }: { e: Evento; t: Textos }) {
+  const real = DEL_LUGAR[fotoDe(e)];
+  if (e.imagen) return <T testID="credito" style={s.chico}>{t.fotoDe(e.imagen.credito)}</T>;
+  if (!real) return <T testID="credito" style={s.chico}>{t.ambiente}</T>;
+  const texto = `${t.delLugar(real.anio)} ${t.fotoDe(real.autor)}, ${real.licencia}`;
+  return <Pressable testID="credito" accessibilityRole="link" accessibilityLabel={texto} onPress={() => Linking.openURL(real.url).catch(() => {})} style={{ minHeight: 44, justifyContent: 'center', marginVertical: -6 }}><T style={[s.chico, { textDecorationLine: 'underline' }]}>{texto}</T></Pressable>;
+}
 /** Todo sobre un plan en una hoja: cuándo, dónde, cuánto y cada enlace una sola vez. */
 export function Detalle({ plan, fecha, hoy, i, t, guardado, alGuardar, cerrar }: { plan: Plan; fecha: string; hoy: string; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; cerrar: () => void }) {
   const m = useSafeAreaInsets(), { evento: e, periodo: p } = plan, sitio = `${e.lugar}, ${e.zona}`, r = rutas(sitio), hora = horario(p, e, t), precio = precioDe(e, t);
@@ -19,9 +28,9 @@ export function Detalle({ plan, fecha, hoy, i, t, guardado, alGuardar, cerrar }:
     <Pressable style={s.velo} accessibilityLabel={t.cerrar} onPress={cerrar} />
     <View testID={`detalle-${e.id}`} style={s.hoja}>
       <ScrollView contentContainerStyle={{ paddingBottom: m.bottom + 16 }}>
-        <Foto cual={fotoDe(e)} style={{ height: 190, borderRadius: 0 }} />
+        <Foto cual={fotoDe(e)} imagen={e.imagen} style={{ height: 190, borderRadius: 0 }} />
         <View style={{ padding: 20, paddingTop: 10 }}>
-          <T style={s.chico}>{t.ambiente}</T>
+          <Credito e={e} t={t} />
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 8 }}><View style={{ flex: 1 }}><T role="heading" style={s.titulo}>{e.titulo[i]}</T>{e.gancho ? <T>{e.gancho[i]}</T> : null}</View><Guardar hoja id={e.id} titulo={e.titulo[i]} guardado={guardado} onPress={alGuardar} t={t} /></View>
           {sinRevisar(e, hoy) ? <T testID={`viejo-${e.id}`} style={{ fontFamily: F.medio, marginTop: 8 }}>{t.viejo}</T> : null}
           <View style={{ marginVertical: 12 }}>{datos.map(([k, v]) => <View key={k} style={s.dato}><T style={s.clave}>{k}</T><T style={{ flex: 1 }}>{v}</T></View>)}</View>

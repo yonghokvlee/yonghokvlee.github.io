@@ -4,7 +4,7 @@ import glob
 import re
 import sys
 
-RESUMEN = 'A trial of a phone app that lists family events in and around Guatemala City for children from baby to 6 years. Pick an age and area, see three plans for the day, browse events by date or by mall, and open Google Maps, Waze, the official Instagram or the source. In Spanish, English and Korean, with mood photos.'
+RESUMEN = 'A trial of a phone app that lists family events in and around Guatemala City for children from baby to 6 years. Pick an age and area, see three plans for the day, browse events by date or by mall, and open Google Maps, Waze, the official Instagram or the source. In Spanish, English and Korean, with photos.'
 
 js = open(glob.glob('dist/_expo/static/js/web/*.js')[0]).read()
 TIPOS = {'ttf': 'font/ttf', 'webp': 'image/webp'}

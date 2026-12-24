@@ -12,7 +12,7 @@
       "package": "com.yonghokvlee.findepeque",
       "versionCode": 1,
       "allowBackup": false,
-      "adaptiveIcon": { "foregroundImage": "./assets/icon-adaptable.png", "backgroundColor": "#0B6B5E" },
+      "adaptiveIcon": { "foregroundImage": "./assets/icon-adaptable.png", "backgroundColor": "#20382C" },
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
@@ -23,7 +23,7 @@
     "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
     "plugins": [
       "expo-font",
-      ["expo-splash-screen", { "image": "./assets/splash.png", "imageWidth": 200, "backgroundColor": "#0B6B5E" }],
+      ["expo-splash-screen", { "image": "./assets/splash.png", "imageWidth": 200, "backgroundColor": "#DFE6DA" }],
       ["expo-build-properties", { "android": { "enableMinifyInReleaseBuilds": true, "enableShrinkResourcesInReleaseBuilds": true } }]
     ]
   }

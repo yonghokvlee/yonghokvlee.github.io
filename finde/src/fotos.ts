@@ -1,4 +1,4 @@
-/** Fotos de ambiente (CC0), no del evento. Origen y licencia de cada una en docs/fotos.md. */
+/** Las que empiezan con «lugar» muestran el sitio de verdad (lugares.ts); las demás son de ambiente (CC0). Origen y licencia en docs/fotos.md. */
 export const FOTOS = {
   adornos: require('../assets/fotos/adornos.webp'),
   arbol: require('../assets/fotos/arbol.webp'),
@@ -27,6 +27,7 @@ export const FOTOS = {
   libro: require('../assets/fotos/libro.webp'),
   locomotora: require('../assets/fotos/locomotora.webp'),
   luces: require('../assets/fotos/luces.webp'),
+  'lugar-ninos': require('../assets/fotos/lugar-ninos.webp'),
   maya: require('../assets/fotos/maya.webp'),
   monedas: require('../assets/fotos/monedas.webp'),
   museo: require('../assets/fotos/museo.webp'),

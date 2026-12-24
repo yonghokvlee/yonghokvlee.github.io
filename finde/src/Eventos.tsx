@@ -28,7 +28,7 @@ export function Eventos({ eventos, lista, hoy, ahora, prefs, cambiar, tarjeta, i
       const si = abierto === x.nombre, r = rutas(`${x.nombre}, ${x.zona}`), primero = x.planes[0]?.evento;
       return <View key={x.nombre} testID={`centro-${x.nombre}`} style={s.centro}>
         <Pressable testID={`abrir-centro-${x.nombre}`} accessibilityRole="button" aria-expanded={si} accessibilityState={{ expanded: si }} onPress={() => setAbierto(si ? '' : x.nombre)} style={s.cabeza}>
-          {primero ? <Foto cual={fotoDe(primero)} style={s.mini} /> : <View style={[s.mini, { backgroundColor: C.hoja }]} />}
+          {primero ? <Foto cual={fotoDe(primero)} imagen={primero.imagen} style={s.mini} /> : <View style={[s.mini, { backgroundColor: C.hoja }]} />}
           <View style={{ flex: 1 }}><T style={s.nombre}>{x.nombre}</T><T style={s.chico}>{x.zona}{x.lejos ? ` · ≈${Math.round(x.lejos)} km` : ''}</T></View>
           <T style={[s.chico, x.planes.length ? s.cuantos : null]}>{t.nEventos(x.planes.length)}</T><T style={{ width: 14, textAlign: 'center' }}>{si ? '−' : '+'}</T>
         </Pressable>

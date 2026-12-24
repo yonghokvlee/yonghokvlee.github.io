@@ -1,6 +1,6 @@
 # Fotos de la app
 
-Fotos de ambiente: ninguna es del evento ni del lugar, y la app lo dice. Salen del conjunto público PD12M (Spawning, en Hugging Face), que las marca todas como **CC0 1.0** (dominio público, uso comercial permitido, sin obligación de citar). Se recortaron y achicaron.
+Las fotos de la primera tabla son de ambiente: ninguna es del evento ni del lugar, y la app lo dice. Al final están las fotos reales de los lugares. Las de ambiente salen del conjunto público PD12M (Spawning, en Hugging Face), que las marca todas como **CC0 1.0** (dominio público, uso comercial permitido, sin obligación de citar). Se recortaron y achicaron.
 
 No se usan fotos con caras reconocibles, marcas en primer plano, ni fotos de centros comerciales o de Instagram.
 
@@ -55,3 +55,11 @@ No se usan fotos con caras reconocibles, marcas en primer plano, ni fotos de cen
 | carrusel | Wikimedia Commons | 791dd41529da46ecbe5102ed88cbc899 | [archivo](https://pd12m.s3.us-west-2.amazonaws.com/images/a4a4ddd6-81bf-5cae-a640-7bdae614f5c5.jpeg) |
 | puente | Wikimedia Commons | 9667745c4e8aa88cd740ad6dcd539553 | [archivo](https://pd12m.s3.us-west-2.amazonaws.com/images/e49366f8-15e4-5d8d-a9cc-e982d0175f4a.jpeg) |
 | caballo | Wikimedia Commons | ae9b6dbc6b3bae3166838a2ec67e9b47 | [archivo](https://pd12m.s3.us-west-2.amazonaws.com/images/03ad7998-3c5c-56cf-bb73-887b3420e022.jpeg) |
+
+## Fotos reales de los lugares
+
+De Wikimedia Commons. Se recortaron y achicaron. La app muestra autor, licencia, año y enlace en la hoja de cada plan y en la lista de licencias. Solo se usan en planes de ese mismo lugar. Las recortadas de una CC BY-SA siguen siendo CC BY-SA.
+
+| Nombre | Lugar | Autor | Licencia | Año | Ficha |
+|---|---|---|---|---|---|
+| lugar-ninos | Museo de los Niños | Francisco Escalante Donis | CC BY-SA 4.0 | 2017 | [ficha](https://commons.wikimedia.org/wiki/File:Museo_de_los_Ni%C3%B1os_de_Guatemala.jpg) |

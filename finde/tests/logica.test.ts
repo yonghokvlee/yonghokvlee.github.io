@@ -1,3 +1,4 @@
+import { DEL_LUGAR } from '../src/lugares.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -97,6 +98,18 @@ test('el enlace del calendario lleva la hora solo si el plan es con cita', () =>
   const abierto = evs.find((x) => !x.puntual)!; assert.match(new URL(calendario(abierto, abierto.cuando[0], '2026-12-31', 'es')).searchParams.get('dates')!, /^20261231\/20270101$/);
 });
 test('cada evento trae una foto que existe', () => { for (const e of evs) assert.ok(e.foto && existsSync(`assets/fotos/${e.foto}.webp`), e.id); });
+test('una foto de un centro comercial solo entra con permiso, crédito y copia en nuestro sitio', () => {
+  const bien = { url: 'https://yonghokvlee.github.io/finde/fotos/ejemplo.webp', credito: 'Ejemplo', permiso: '2027-01-05' };
+  assert.deepEqual(errores({ ...evs[0], imagen: bien }), []);
+  for (const malo of [{ permiso: undefined }, { credito: ' ' }, { url: 'https://www.instagram.com/p/abc/media.jpg' }, { url: 'http://yonghokvlee.github.io/finde/fotos/ejemplo.webp' }]) assert.equal(errores({ ...evs[0], imagen: { ...bien, ...malo } }).length, 1);
+});
+test('cada foto de un lugar dice autor, año, licencia libre y ficha original', () => {
+  for (const [n, x] of Object.entries(DEL_LUGAR)) {
+    assert.ok(x, n);
+    assert.ok(existsSync(`assets/fotos/${n}.webp`), n); assert.ok(x.autor && x.titulo && /^(19|20)\d\d$/.test(x.anio), n);
+    assert.match(x.licencia, /^(CC BY(-SA)? \d\.\d|CC0|dominio público)$/); assert.match(x.url, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+  }
+});
 const nadie = { edad: null, zona: null, siesta: null, gratis: false };
 test('lo de un solo día sale primero aunque haya un parque al lado de la casa', () => {
   for (const zona of ['Zona 10', 'Zona 21', 'Zona 18', 'Mixco']) for (const edad of [2, 4, 6]) assert.equal(ids(ctx({ zona, edad }))[0], 'iv-circo-1226', `${zona} ${edad}`);
