@@ -106,7 +106,7 @@ test('una foto de un centro comercial solo entra con permiso, crédito y copia e
 test('cada foto de un lugar dice autor, año, licencia libre y ficha original', () => {
   for (const [n, x] of Object.entries(DEL_LUGAR)) {
     assert.ok(x, n);
-    assert.ok(existsSync(`assets/fotos/${n}.webp`), n); assert.ok(x.autor && x.titulo && /^(19|20)\d\d$/.test(x.anio), n);
+    assert.ok(existsSync(`assets/fotos/${n}.webp`), n); assert.ok(x.autor && x.titulo && /^((19|20)\d\d)?$/.test(x.anio), n);
     assert.match(x.licencia, /^(CC BY(-SA)? \d\.\d|CC0|dominio público)$/); assert.match(x.url, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
   }
 });

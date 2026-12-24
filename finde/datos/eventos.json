@@ -279,7 +279,7 @@
         "en": "What’s your kid’s nahual?",
         "ko": "우리 아이의 나우알은 무엇일까?"
       },
-      "foto": "maya"
+      "foto": "lugar-jaguar"
     },
     {
       "id": "historia-nacimiento-2026",
@@ -387,7 +387,7 @@
         "en": "The zoo, but at night",
         "ko": "밤에 만나는 동물원"
       },
-      "foto": "guacamaya"
+      "foto": "lugar-casa-te"
     },
     {
       "id": "arbol-gallo-2026",
@@ -709,7 +709,7 @@
         "en": "Which animal do you want to see first?",
         "ko": "어떤 동물부터 보러 갈까?"
       },
-      "foto": "jirafa"
+      "foto": "lugar-zoo"
     },
     {
       "id": "miraflores-museo",
@@ -781,7 +781,7 @@
         "en": "Maya pots and figures",
         "ko": "마야의 그릇과 조각 구경"
       },
-      "foto": "museo"
+      "foto": "lugar-miraflores"
     },
     {
       "id": "munae",
@@ -863,7 +863,7 @@
         "en": "Real Maya artifacts",
         "ko": "진짜 마야 유물 보기"
       },
-      "foto": "museo"
+      "foto": "lugar-arqueologia"
     },
     {
       "id": "historia-museo",
@@ -986,7 +986,7 @@
         "en": "Christmas lights and a stroll on La Sexta",
         "ko": "불 켜진 거리를 함께 산책"
       },
-      "foto": "luces"
+      "foto": "lugar-sexta"
     },
     {
       "id": "mixco-hielo",
@@ -1762,7 +1762,7 @@
         "en": "Old locomotives up close",
         "ko": "옛 기관차를 가까이에서"
       },
-      "foto": "locomotora"
+      "foto": "lugar-tren"
     },
     {
       "id": "kanajuyu",
@@ -1905,7 +1905,7 @@
         "en": "Pick a story and read together",
         "ko": "동화책 골라 함께 읽기"
       },
-      "foto": "libro"
+      "foto": "lugar-biblioteca"
     },
     {
       "edad": null,
@@ -2398,7 +2398,7 @@
         "en": "See tiny volcanoes",
         "ko": "작은 화산 구경"
       },
-      "foto": "volcan"
+      "foto": "lugar-relieve"
     },
     {
       "id": "museo-ixchel",
@@ -2498,7 +2498,7 @@
         "en": "Find your color in the huipiles",
         "ko": "전통 옷에서 좋아하는 색 찾기"
       },
-      "foto": "textil"
+      "foto": "lugar-ixchel"
     },
     {
       "id": "sky-city",
@@ -2664,7 +2664,7 @@
         "en": "Ride on a street with no cars",
         "ko": "차 없는 길에서 자전거 타기"
       },
-      "foto": "bicicleta"
+      "foto": "lugar-americas"
     },
     {
       "id": "iv-barro-1223",

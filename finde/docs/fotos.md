@@ -63,3 +63,14 @@ De Wikimedia Commons. Se recortaron y achicaron. La app muestra autor, licencia,
 | Nombre | Lugar | Autor | Licencia | Año | Ficha |
 |---|---|---|---|---|---|
 | lugar-ninos | Museo de los Niños | Francisco Escalante Donis | CC BY-SA 4.0 | 2017 | [ficha](https://commons.wikimedia.org/wiki/File:Museo_de_los_Ni%C3%B1os_de_Guatemala.jpg) |
+| lugar-zoo | Oso en el Zoológico La Aurora | Josué Goge | CC BY 2.0 | 2011 | [ficha](https://commons.wikimedia.org/wiki/File:Oso_-_Zool%C3%B3gico_La_Aurora.jpg) |
+| lugar-casa-te | Casa de Té, Zoológico La Aurora | Jose Fernando | CC BY-SA 2.0 | 2008 | [ficha](https://commons.wikimedia.org/wiki/File:Casa_de_t%C3%A9_-_Parque_la_Aurora,_Guatemala_2008_01.jpg) |
+| lugar-relieve | Mapa en Relieve | Rene Hernandez | CC BY-SA 2.0 | 2021 | [ficha](https://commons.wikimedia.org/wiki/File:Mapa_en_Relieve_de_Guatemala_-_51575825278.jpg) |
+| lugar-arqueologia | Museo Nacional de Arqueología y Etnología | jjmusgrove | CC BY 2.0 | 2018 | [ficha](https://commons.wikimedia.org/wiki/File:Courtyard_of_Museo_Nacional_de_Arqueolog%C3%ADa_y_Etnolog%C3%ADa_de_Guatemala_in_Guatemala_City.jpg) |
+| lugar-miraflores | Museo Miraflores | Simon Burchell | CC BY-SA 4.0 | 2022 | [ficha](https://commons.wikimedia.org/wiki/File:Museo_Miraflores_031.jpg) |
+| lugar-jaguar | Museo Miraflores | Simon Burchell | CC BY-SA 4.0 | 2022 | [ficha](https://commons.wikimedia.org/wiki/File:Museo_Miraflores_029.jpg) |
+| lugar-tren | Museo del Ferrocarril | Josué Goge | CC BY 2.0 | 2012 | [ficha](https://commons.wikimedia.org/wiki/File:Ferrocarril_-_7805723962.jpg) |
+| lugar-sexta | Paseo de la Sexta | Edgouno | CC BY-SA 4.0 | 2019 | [ficha](https://commons.wikimedia.org/wiki/File:El_Paseo_de_la_Sexta_desde_la_novena_calle.jpg) |
+| lugar-biblioteca | Biblioteca Nacional | Garin Fons | CC BY 2.0 | 2008 | [ficha](https://commons.wikimedia.org/wiki/File:Biblioteca_nacional_in_guatemala_city.jpg) |
+| lugar-ixchel | Museo Ixchel | Clau.mrossal | dominio público |  | [ficha](https://commons.wikimedia.org/wiki/File:Museo_Ixchel.JPG) |
+| lugar-americas | Avenida Las Américas | Rene Hernandez | CC BY-SA 2.0 | 2022 | [ficha](https://commons.wikimedia.org/wiki/File:Las_Am%C3%A9ricas_y_Zona_14.jpg) |

@@ -12,7 +12,7 @@ import { C, F } from './tema';
 import type { Textos } from './textos';
 
 /** Cada columna: fotos y cuánto pesa cada una. */
-const MOSAICO: [Nombre, number][][] = [[['galletas', 2], ['bazar', 3]], [['circo', 3], ['locomotora', 3]], [['helado', 3], ['crayones', 2]]];
+const MOSAICO: [Nombre, number][][] = [[['galletas', 2], ['lugar-relieve', 3]], [['lugar-arqueologia', 3], ['lugar-zoo', 3]], [['lugar-sexta', 3], ['crayones', 2]]];
 /** Solo la primera vez: una pantalla para decir la edad y la zona. Nada avanza por accidente; solo el botón. */
 export function Portada({ prefs, cambiar, t }: { prefs: Prefs; cambiar: (p: Partial<Prefs>) => void; t: Textos }) {
   const m = useSafeAreaInsets(), { width, height } = useWindowDimensions(), ancha = width >= 800, mini = height < 620 || width < 350, [zonas, setZonas] = useState(false);

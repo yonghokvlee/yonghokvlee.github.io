@@ -15,7 +15,7 @@ function Credito({ e, t }: { e: Evento; t: Textos }) {
   const real = DEL_LUGAR[fotoDe(e)];
   if (e.imagen) return <T testID="credito" style={s.chico}>{t.fotoDe(e.imagen.credito)}</T>;
   if (!real) return <T testID="credito" style={s.chico}>{t.ambiente}</T>;
-  const texto = `${t.delLugar(real.anio)} ${t.fotoDe(real.autor)}, ${real.licencia}`;
+  const texto = `${t.delLugar(real.anio)} ${t.fotoDe(real.autor)}, ${real.licencia === 'dominio público' ? t.dominio : real.licencia}`;
   return <Pressable testID="credito" accessibilityRole="link" accessibilityLabel={texto} onPress={() => Linking.openURL(real.url).catch(() => {})} style={{ minHeight: 44, justifyContent: 'center', marginVertical: -6 }}><T style={[s.chico, { textDecorationLine: 'underline' }]}>{texto}</T></Pressable>;
 }
 /** Todo sobre un plan en una hoja: cuándo, dónde, cuánto y cada enlace una sola vez. */
