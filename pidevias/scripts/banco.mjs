@@ -3,14 +3,17 @@ import { readFileSync } from 'node:fs';
 import { P1 } from '../src/data/preguntas1.ts';
 import { P2 } from '../src/data/preguntas2.ts';
 import { P3 } from '../src/data/preguntas3.ts';
+import { P4 } from '../src/data/preguntas4.ts';
 import { CALLES, CRUCES, VELOS } from '../src/data/cruces.ts';
 import { SENALES } from '../src/data/senales.ts';
 import { MULTAS } from '../src/data/multas.ts';
 import { TELEFONOS } from '../src/textos.ts';
-import { ITEMS, PRIMERA } from '../src/motor.ts';
-const malo = [], L = ['es', 'en', 'ko'], P = [...P1, ...P2, ...P3], dibujos = readFileSync('src/ui/Senal.tsx', 'utf8'), ids = ITEMS.map((i) => i.id);
+import { bloquesDe, ITEMS, itemsDe, PREGUNTAS_EXAMEN, PRIMERA, REPARTO } from '../src/motor.ts';
+const malo = [], L = ['es', 'en', 'ko'], P = [...P1, ...P2, ...P3, ...P4], dibujos = readFileSync('src/ui/Senal.tsx', 'utf8'), ids = ITEMS.map((i) => i.id);
 const no = (c, m) => { if (c) malo.push(m); };
 no(new Set(ids).size !== ids.length, 'ids repetidos'); PRIMERA.forEach((x) => no(!ids.includes(x), `primera: ${x}`));
+for (const lic of ['C', 'M', 'B', 'A']) { no(Object.values(REPARTO[lic]).reduce((a, b) => a + b, 0) !== PREGUNTAS_EXAMEN, `${lic}: el reparto no suma ${PREGUNTAS_EXAMEN}`); for (const b of bloquesDe(lic)) no(itemsDe(lic, b).length < 1.5 * REPARTO[lic][b], `${lic}: pocas preguntas de ${b}`); PRIMERA.forEach((x) => no(!itemsDe(lic).some((i) => i.id === x), `${lic}: primera sin ${x}`)); console.log(`${lic}: ${itemsDe(lic).length} preguntas`); }
+for (const i of ITEMS) no(!['C', 'M', 'B', 'A'].some((l) => itemsDe(l).includes(i)), `${i.id}: no le sale a nadie`);
 for (const i of ITEMS) no(!/^[RLM]\d+$/.test(i.a), `${i.id}: fuente ${i.a}`);
 for (const p of P) for (const l of L) { const [q, o, x] = p[l]; no(!q || !x, `${p.id} ${l}: vacío`); no(o.length !== 3 || new Set(o).size !== 3, `${p.id} ${l}: opciones`); no(q.length > 130, `${p.id} ${l}: pregunta larga (${q.length})`); no(l !== 'ko' && /[\uac00-\ud7a3]/.test(q + o + x), `${p.id} ${l}: coreano donde no va`); }
 for (const c of CRUCES) { const v = c.escena.autos.map((a) => a.id).sort().join(); no([...c.orden].sort().join() !== v, `${c.id}: orden ${c.orden} no usa todos (${v})`); for (const l of L) no(!c[l][0] || !c[l][1], `${c.id} ${l}`); }

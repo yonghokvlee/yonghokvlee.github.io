@@ -1,6 +1,5 @@
 import type { Calle, Cruce, Velo } from './tipos.ts';
 const loc = { es: 'Calle', en: 'Calle (street)', ko: 'Calle (동서 길)' }, av = { es: 'Avenida', en: 'Avenida (avenue)', ko: 'Avenida (남북 길)' };
-const art = { es: 'Arteria principal', en: 'Main arterial', ko: '주 간선도로' }, vl = { es: 'Vía local', en: 'Local street', ko: '동네 길' };
 /** `orden` es el orden en que pasan. La respuesta es el primero. Las que no son `fija` se pueden rotar. */
 export const CRUCES: Cruce[] = [
   { id: 'x1', t: 'seguridad', a: 'R181', escena: { postes: [{ b: 'S', s: 'alto' }], autos: [{ id: 'A', k: 'moto', de: 'S', a: 'N' }, { id: 'B', k: 'bus', de: 'E', a: 'O' }] }, orden: ['B', 'A'], es: ['¿Quién pasa primero?', 'A tiene ALTO. Se detiene, mira y deja pasar a B.'], en: ['Who goes first?', 'A has a STOP sign. A stops, looks and lets B through.'], ko: ['누가 먼저 갈까요?', 'A 앞에 정지 표지판이 있어요. 멈춰서 B를 먼저 보내요.'] },

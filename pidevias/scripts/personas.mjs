@@ -4,10 +4,10 @@ const p = (nombre, quien, lic, idioma, sabe, aprende, olvida, min, aguante, dias
 export const PERSONAS = [
   p('Kevin', '17 años, primera licencia, Mixco, celular sencillo', 'M', 'es', 0.3, 0.75, 1, 12, 0.5, 14, [360, 640]), p('Andrea', '18, universitaria, zona 12', 'C', 'es', 0.35, 0.85, 0.9, 10, 0.6, 21, [393, 851]),
   p('Don Rolando', '58, renueva por fin después de años sin licencia, letra grande', 'C', 'es', 0.6, 0.5, 1.4, 15, 0.8, 30, [360, 740]), p('Yesenia', '24, repartidora en moto, Villa Nueva', 'M', 'es', 0.45, 0.75, 1, 6, 0.35, 7, [360, 800]),
-  p('Marvin', '31, quiere manejar bus', 'B', 'es', 0.6, 0.65, 1.1, 15, 0.6, 20), p('Lucía', '22, le da miedo el examen práctico', 'C', 'es', 0.3, 0.8, 1, 20, 0.8, 25, [412, 915]),
+  p('Marvin', '31, quiere manejar bus', 'A', 'es', 0.6, 0.65, 1.1, 15, 0.6, 20), p('Lucía', '22, le da miedo el examen práctico', 'C', 'es', 0.3, 0.8, 1, 20, 0.8, 25, [412, 915]),
   p('Byron', '19, falló la teórica una vez', 'C', 'es', 0.4, 0.65, 1.1, 18, 0.55, 8), p('Heidy', '27, mamá, estudia cuando duerme el bebé', 'C', 'es', 0.35, 0.75, 1.2, 5, 0.45, 30, [360, 800]),
   p('Josué', '16, con permiso de su papá', 'M', 'es', 0.2, 0.75, 1, 10, 0.3, 28, [360, 780]), p('Sucely', '35, comerciante de Chimaltenango', 'C', 'es', 0.4, 0.6, 1.2, 8, 0.5, 15, [360, 640]),
-  p('Estuardo', '45, chofer de camión con 20 años de práctica', 'B', 'es', 0.75, 0.55, 1.1, 5, 0.25, 6), p('Gabriela', '20, estudia de noche en Xela', 'C', 'es', 0.3, 0.8, 1, 10, 0.6, 18, [393, 851]),
+  p('Estuardo', '45, chofer de camión con 20 años de práctica', 'A', 'es', 0.75, 0.55, 1.1, 5, 0.25, 6), p('Gabriela', '20, estudia de noche en Xela', 'C', 'es', 0.3, 0.8, 1, 10, 0.6, 18, [393, 851]),
   p('Wilmer', '23, mecánico, moto prestada', 'M', 'es', 0.55, 0.6, 1.1, 7, 0.35, 10), p('Ana Lucía', '29, contadora, muy ordenada', 'C', 'es', 0.4, 0.85, 0.9, 15, 0.9, 21, [412, 915]),
   p('Edgar', '40, trabajó en Estados Unidos y conoce otras reglas', 'C', 'es', 0.5, 0.65, 1.1, 10, 0.5, 12), p('María José', '18, compite con sus amigas', 'C', 'es', 0.3, 0.8, 1, 12, 0.4, 20, [393, 851]),
   p('Tomás', '52, k’iche’ hablante, lee despacio el español', 'M', 'es', 0.4, 0.5, 1.3, 15, 0.7, 30, [360, 640]), p('Karla', '26, atiende llamadas en inglés', 'C', 'en', 0.4, 0.8, 1, 10, 0.5, 14, [393, 851]),

@@ -3,7 +3,7 @@
 // Uso: node --no-warnings scripts/semanas.mjs [parte] [de cuántas] [archivo]   (necesita dist/)
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { azar, item, notaEstimada, NOTA_MINIMA, numDia } from '../src/motor.ts';
+import { azar, item, nivel, cuantasSabe, notaEstimada, META, numDia } from '../src/motor.ts';
 import { PERSONAS } from './personas.mjs';
 import { servir } from './servidor.mjs';
 const [parte = 0, de = 1] = process.argv.slice(2, 4).map(Number), salida = process.argv[4], { chromium } = createRequire(import.meta.url)('playwright'), srv = await servir('dist'), nav = await chromium.launch();
@@ -32,24 +32,24 @@ async function vida(p, k) {
     if (d) { await g.clock.pauseAt(INICIO + d * DIA); await g.reload(); await g.clock.resume(); }
     await t(d ? 'arrancar' : 'empezar').waitFor(); await g.clock.runFor(1500); const cuantas = d ? Math.max(1, Math.min(MAX_VUELTAS, Math.floor(p.min / 2.7))) : 1, hoy = new Set();
     for (let v = 0; v < cuantas; v++) {
-      const antes = await guardado(); if (d || v) await t(v ? 'otra' : 'arrancar').click(); else { await t('empezar').click(); await t('siguiente').click(); await g.clock.runFor(200); await t(`lic-${p.lic}`).click(); }
+      const antes = await guardado(); if (d || v) await t(v ? 'otra' : 'arrancar').click(); else { await t('empezar').click(); await g.clock.runFor(700); await t(`lic-${p.lic}`).click(); await g.clock.runFor(700); await t('arrancar').click(); }
       await g.clock.runFor(900); await t('salir').waitFor();
       for (let n = 0; n < 24; n++) {
         await g.clock.runFor(350); if (await t('fin').count()) break;
-        if (!(await t('seguir').count())) { const x = await contesta(d); if (hoy.has(x.id) && n < 8) malo.push(`día ${d}: ${x.id} repetida el mismo día`); hoy.add(x.id); }
+        if (!(await t('seguir').count())) { const x = await contesta(d); if (hoy.has(x.id) && n < 8) malo.push(`día ${d}: ${x.id} repetida el mismo día aunque ya estaba memorizada`); if (x.bien && nivel((await guardado()).mem, x.id, numDia(new Date(INICIO + d * DIA))) === 'sabida') hoy.add(x.id); }
         await g.clock.runFor(700); await t('seguir').click();
       }
       await t('fin').waitFor(); await g.clock.runFor(1800); vueltas++; if (await t('cruzaste').count()) cruces++;
       const x = await guardado(); if (!v) { racha = ultimo === d - 1 ? racha + 1 : 1; ultimo = d; } if (x.racha.n !== racha) malo.push(`día ${d}: dice ${x.racha.n} días seguidos y son ${racha}`);
-      const nota = notaEstimada(x.mem, x.lic, numDia(new Date(INICIO + d * DIA))); if (previa !== null && Math.abs(nota - previa) > 14) malo.push(`día ${d}: la nota saltó de ${previa} a ${nota}`); previa = nota; void antes;
+      const nota = notaEstimada(x.mem, x.lic, numDia(new Date(INICIO + d * DIA))); if (previa !== null && Math.abs(nota - previa) > 14) malo.push(`día ${d}: la nota saltó de ${previa} a ${nota}`); previa = nota; if (Number(await t('memorizadas').innerText()) !== cuantasSabe(x.mem, x.lic, numDia(new Date(INICIO + d * DIA)))) malo.push(`día ${d}: el marcador no coincide con la memoria`); void antes;
     }
     notas.push(previa); await t('listo').click(); await t('arrancar').waitFor();
   }
   if (cruces > 1) malo.push('celebró más de una vez');
-  await g.clock.pauseAt(INICIO + dias * DIA); await g.reload(); await g.clock.resume(); await t('ir-examen').click(); await t('corto').click(); let a = 0;
-  for (let n = 0; n < 25; n++) { await g.clock.runFor(200); a += (await contesta(dias, true)).bien; await t('seguir').click(); }
-  await t('nota-examen').waitFor(); const x = (await guardado()).notas, sale = Number((await t('nota-examen').innerText()).replace(/\D/g, '')); if (sale !== a * 4) malo.push(`examen: muestra ${sale} y sacó ${a * 4} (${JSON.stringify(x)})`);
-  decir(`${malo.length ? 'MAL' : 'bien'} | ${p.nombre} | ${dias} d, ${vueltas} vueltas | nota ${notas.join(' ')} | examen ${sale} de ${NOTA_MINIMA[p.lic]} | celebró ${cruces}${[...new Set(malo)].map((m) => `\n   ${m}`).join('')}`); await c.close();
+  await g.clock.pauseAt(INICIO + dias * DIA); await g.reload(); await g.clock.resume(); await t('ir-examen').click(); await t('examen-ir').click(); let a = 0;
+  for (let n = 0; n < 50; n++) { await g.clock.runFor(200); a += (await contesta(dias, true)).bien; await t('seguir').click(); }
+  await t('nota-examen').waitFor(); const x = (await guardado()).notas, sale = Number((await t('nota-examen').innerText()).replace(/\D/g, '')); if (sale !== a * 2) malo.push(`examen: muestra ${sale} y sacó ${a * 2} (${JSON.stringify(x)})`);
+  decir(`${malo.length ? 'MAL' : 'bien'} | ${p.nombre} | ${dias} d, ${vueltas} vueltas | nota ${notas.join(' ')} | examen ${sale} de ${META} | celebró ${cruces}${[...new Set(malo)].map((m) => `\n   ${m}`).join('')}`); await c.close();
 }
 // Si se interrumpe, sigue donde quedó.
 const ya = salida && existsSync(salida) ? readFileSync(salida, 'utf8') : '', cola = PERSONAS.map((p, k) => [p, k]).filter(([p, k]) => k % de === parte && !ya.includes(`| ${p.nombre} |`));

@@ -53,6 +53,8 @@ export type Nivel = 'nueva' | 'casi' | 'sabida';
 /** Cómo va una pregunta. Una aprendida vuelve a "casi" cuando ya toca repasarla y se está olvidando. */
 export const nivel = (m: Memoria, id: string, hoy: number): Nivel => { const x = m[id]; return !x ? 'nueva' : aprendida(x) && (x.u >= hoy || plan.get_retrievability(tarjeta(x), fecha(hoy), false) >= 0.8) ? 'sabida' : 'casi'; };
 export const cuantasSabe = (m: Memoria, lic: Licencia, hoy: number, t?: Bloque) => itemsDe(lic, t).filter((i) => nivel(m, i.id, hoy) === 'sabida').length;
+/** Las que ya se vieron y conviene repasar hoy: falladas, olvidadas o que ya tocan. */
+export const porRepasar = (m: Memoria, lic: Licencia, hoy: number) => itemsDe(lic).filter((i) => m[i.id] && (nivel(m, i.id, hoy) === 'casi' || (m[i.id].u < hoy && m[i.id].v <= hoy))).length;
 const AL_AZAR = 1 / 3, SABIDA = AL_AZAR + (2 / 3) * 0.9;
 /** Probabilidad de acertar, contando un día más de olvido y que se puede adivinar una de tres. Lo que no se ha visto cuenta solo como adivinado. */
 const sabe = (x: Marca | undefined, hoy: number, propia: number) => (x ? AL_AZAR + (2 / 3) * recuerda(x, hoy) * propia * (aprendida(x) ? 0.9 : 0.6) : AL_AZAR);
@@ -84,6 +86,8 @@ export function revolver<T>(x: readonly T[], r: Azar): T[] {
 /** La primera vuelta es fija: enseña todas las formas de contestar y trae varias que casi todos fallan. */
 export const PRIMERA = ['s-curvas', 'h3', 'x2', 'w1', 'k1', 's-te', 'e5', 'g4'];
 export const LARGO = 8;
+/** De las 8, cuántas pueden ser de repaso. Con 5 pasan más personas inventadas que con 2, 3 o 4, y con más ya no mejora (npm run simular). */
+export const REPASOS = 5;
 const separar = (x: Item[]): Item[] => {
   const y = [...x], z: Item[] = [];
   while (y.length) { const k = y.findIndex((i) => i.t !== z.at(-1)?.t); z.push(y.splice(k < 0 ? 0 : k, 1)[0]); }
@@ -99,7 +103,7 @@ export function armarVuelta(m: Memoria, lic: Licencia, hoy: number, r: Azar, tem
   const fallidas = orden(base.filter((i) => nivel(m, i.id, hoy) === 'casi')), tocan = orden(base.filter((i) => nivel(m, i.id, hoy) === 'sabida' && m[i.id].u < hoy && (cerca || m[i.id].v <= hoy)));
   const nuevas = revolver(base.filter((i) => !m[i.id]), r), sale: Item[] = [];
   const mete = (i?: Item) => { if (i && sale.length < LARGO && !sale.includes(i)) sale.push(i); };
-  [...fallidas, ...tocan].slice(0, tema ? 5 : cerca ? 7 : 4).forEach(mete);
+  [...fallidas, ...tocan].slice(0, cerca && !tema ? 7 : REPASOS).forEach(mete);
   if (!tema) {
     // Lo nuevo sale de los temas donde cada pregunta vale más en el examen, dos de cada uno para no cansar.
     const mejores = bloquesDe(lic).sort((a, b) => VALOR[lic][b] - VALOR[lic][a]);
