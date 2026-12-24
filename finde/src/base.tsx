@@ -1,7 +1,9 @@
-import { Linking, Pressable, StyleSheet, Text, type TextProps } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Text, type TextProps } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { C, F } from './tema';
-export const abrir = (u: string) => { Linking.openURL(u).catch(() => {}); };
+const abrir = (u: string) => { Linking.openURL(u).catch(() => {}); };
+/** En la web un enlace de verdad (se puede abrir en otra pestaña o copiar); en el teléfono, la app que corresponda. */
+const toque = (url?: string, onPress?: () => void): object => (!url ? { accessibilityRole: 'button', onPress } : Platform.OS === 'web' ? { href: url, hrefAttrs: { target: '_blank', rel: 'noopener' } } : { accessibilityRole: 'link', onPress: () => abrir(url) });
 const HANGUL = /[가-힣]/, PESO: Record<string, '400' | '600' | '700'> = { [F.texto]: '400', [F.medio]: '600', [F.fuerte]: '700' };
 const plano = (x: unknown): string => (Array.isArray(x) ? x.map(plano).join('') : typeof x === 'string' ? x : '');
 /** Archivo no trae coreano: ahí se usa la letra del teléfono con el mismo peso, para que los títulos no salgan delgados. */
@@ -15,19 +17,28 @@ export function Ficha({ texto, activa, onPress, testID, ancho, claro, llama }: {
   </Pressable>;
 }
 /** `fuerte`: la acción principal. `claro`: sobre el color del día. Sin ninguno: un enlace de texto. */
-export function Boton({ texto, onPress, fuerte, claro, blanco, testID, etiqueta }: { /** Enlace sobre el color del día. */ blanco?: boolean; texto: string; onPress: () => void; fuerte?: boolean; claro?: boolean; testID?: string; etiqueta?: string }) {
-  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={etiqueta ?? texto} onPress={onPress} style={({ pressed }) => [s.boton, fuerte && { backgroundColor: claro ? C.amarillo : C.tinta, paddingHorizontal: 16, alignItems: 'center' }, pressed && { opacity: 0.7 }]}>
+export function Boton({ texto, onPress, url, fuerte, claro, blanco, testID, etiqueta }: { /** Enlace sobre el color del día. */ blanco?: boolean; texto: string; onPress?: () => void; url?: string; fuerte?: boolean; claro?: boolean; testID?: string; etiqueta?: string }) {
+  return <Pressable testID={testID} accessibilityLabel={etiqueta ?? texto} {...toque(url, onPress)} style={({ pressed }) => [s.boton, fuerte && { backgroundColor: claro ? C.amarillo : C.tinta, paddingHorizontal: 16, alignItems: 'center' }, pressed && { opacity: 0.7 }]}>
     <T numberOfLines={1} style={[s.botonT, { color: blanco ? C.blanco : !!fuerte === !!claro ? C.tinta : C.blanco }, !fuerte && s.enlace]}>{texto}</T>
   </Pressable>;
 }
-const TRAZO = { mandar: 'M4 20 l1.4 -4.2 A8.5 8.5 0 1 1 8.6 18.7 Z', guardar: 'M6 4 h12 v16 l-6 -4.5 L6 20 Z' };
+const TRAZO = { lugar: 'M12 21 C8 16.5 5.5 13 5.5 9.5 a6.5 6.5 0 0 1 13 0 C18.5 13 16 16.5 12 21 Z M12 7.2 a2.4 2.4 0 1 0 0.01 0 Z', mandar: 'M4 20 l1.4 -4.2 A8.5 8.5 0 1 1 8.6 18.7 Z', guardar: 'M6 4 h12 v16 l-6 -4.5 L6 20 Z' };
 /** Un solo trazo y un solo grosor para todos los iconos. */
-export function Icono({ cual, etiqueta, onPress, color = C.tinta, lleno, testID }: { cual: keyof typeof TRAZO; etiqueta: string; onPress: () => void; color?: string; lleno?: boolean; testID?: string }) {
-  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={etiqueta} onPress={onPress} style={({ pressed }) => [s.icono, pressed && { opacity: 0.5 }]}>
+export function Icono({ cual, etiqueta, onPress, url, color = C.tinta, lleno, testID }: { cual: 'mandar' | 'guardar'; etiqueta: string; onPress?: () => void; url?: string; color?: string; lleno?: boolean; testID?: string }) {
+  return <Pressable testID={testID} accessibilityLabel={etiqueta} {...toque(url, onPress)} style={({ pressed }) => [s.icono, pressed && { opacity: 0.5 }]}>
     <Svg width={22} height={22} viewBox="0 0 24 24"><Path d={TRAZO[cual]} stroke={color} strokeWidth={1.8} fill={lleno ? color : 'none'} strokeLinejoin="round" /></Svg>
   </Pressable>;
 }
+/** Dónde queda. Al tocarlo se abre el mapa con la ruta. */
+export function Lugar({ texto, etiqueta, onPress, url, color, lineas = 1, testID }: { texto: string; etiqueta: string; onPress?: () => void; url?: string; color: string; lineas?: number; testID?: string }) {
+  return <Pressable testID={testID} accessibilityLabel={etiqueta} {...toque(url, onPress)} style={({ pressed }) => [s.lugar, pressed && { opacity: 0.6 }]}>
+    <Svg width={18} height={18} viewBox="0 0 24 24" style={{ flexShrink: 0 }}><Path d={TRAZO.lugar} stroke={color} strokeWidth={2} fill="none" strokeLinejoin="round" /></Svg>
+    <T numberOfLines={lineas} style={[s.lugarT, { color }]}>{texto}</T>
+  </Pressable>;
+}
 const s = StyleSheet.create({
+  lugar: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, marginLeft: -2 },
+  lugarT: { flexShrink: 1, fontSize: 14, lineHeight: 20, textDecorationLine: 'underline' },
   t: { fontFamily: F.texto, fontSize: 16, lineHeight: 23, color: C.tinta },
   ficha: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, borderRadius: 4, borderWidth: 1, borderColor: C.linea, backgroundColor: C.blanco, justifyContent: 'center', alignItems: 'center' },
   si: { backgroundColor: C.tinta, borderColor: C.tinta },

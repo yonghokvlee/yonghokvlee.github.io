@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { abrir, Boton, Ficha, T } from './base';
+import { Boton, Ficha, T } from './base';
 import { PRIVACIDAD_URL } from './config';
 import { Licencias } from './Licencias';
 import type { Prefs } from './datos';
@@ -9,7 +9,8 @@ import { ZONAS } from './elegir';
 import { C, F } from './tema';
 import type { Textos } from './textos';
 export const IDIOMAS = { es: 'Español', en: 'English', ko: '한국어' };
-export const EDADES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+/** Hasta antes de entrar a primaria. */
+export const EDADES = [0, 1, 2, 3, 4, 5, 6];
 export const SIESTAS = ['11-13', '12-14', '13-15', '14-16'];
 export const textoEdad = (n: number, t: Textos) => (n === 0 ? t.bebe : `${n}${t.anios === '살' ? '' : ' '}${n === 1 ? t.aniosUno : t.anios}`);
 export const textoSiesta = (s: string) => s.split('-').map((h) => `${+h}:00`).join('–');
@@ -27,7 +28,7 @@ export function Ajustes({ visible, cerrar, prefs, cambiar, t }: { visible: boole
         <View style={s.f}><Ficha texto={t.noSiesta} activa={!prefs.siesta} onPress={() => cambiar({ siesta: null })} />{SIESTAS.map((x) => <Ficha key={x} testID={`siesta-${x}`} texto={textoSiesta(x)} activa={prefs.siesta === x} onPress={() => cambiar({ siesta: x })} />)}</View>
         <T style={{ color: C.gris, fontSize: 14, marginTop: 14 }}>{t.privado}</T>
         <T style={{ color: C.gris, fontSize: 14, marginTop: 8 }}>{t.creditos}</T>
-        <Boton testID="privacidad" texto={t.privacidad} onPress={() => abrir(PRIVACIDAD_URL)} />
+        <Boton testID="privacidad" texto={t.privacidad} url={PRIVACIDAD_URL} />
         <Boton testID="licencias" texto={t.licencias} onPress={() => setLicencias(true)} />
       </ScrollView>
       <Boton testID="cerrar-ajustes" fuerte texto={t.listo} onPress={cierra} /></>}

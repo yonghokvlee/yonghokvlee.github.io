@@ -4,8 +4,7 @@ import test from 'node:test';
 import { elegir, evaluar, km, otroDia, semana, type Contexto } from '../src/elegir.ts';
 import { calendario } from '../src/calendario.ts';
 import { FIGURAS } from '../src/figuras.ts';
-import { racha, retoDe, RETOS } from '../src/retos.ts';
-import { preguntaDe, PREGUNTAS } from '../src/trivia.ts';
+import { CENTROS, porCentro, porVenir } from '../src/agenda.ts';
 import { anunciosDe, errores, hoyGuate, leerAgenda, periodoEn, proxima, sinRevisar, sumar, type Evento } from '../src/logica.ts';
 const agenda = JSON.parse(readFileSync(new URL('../datos/eventos.json', import.meta.url), 'utf8'));
 const evs: Evento[] = agenda.eventos, de = (id: string) => evs.find((e) => e.id === id)!;
@@ -86,30 +85,10 @@ test('la edad cambia los planes y a un bebé no le toca un parque de trampolines
   for (let d = 0; d < 14; d++) { const f = new Date(Date.parse('2026-12-26') + d * 864e5).toISOString().slice(0, 10), v = (edad: number) => elegir(evs, ctx({ fecha: f, hoy: f, ahora: 540, edad, lluvia: d % 2 === 0 })).map((x) => x.evento.id); assert.ok(!v(0).some((id) => id === 'air-square' || id.startsWith('skyzone'))); }
 });
 test('la semana no repite planes', () => { const s = semana(evs, ctx({ hoy: '2026-12-26', fecha: '2026-12-26' })), v = s.map((x) => x.plan.evento.id); assert.ok(v.length >= 5); assert.equal(new Set(v).size, v.length); });
-test('el juego del día cambia cada día, sirve para la edad y tarda en repetirse', () => {
-  for (const edad of [null, 0, 1, 2, 3, 5, 8, 10]) {
-    const v = Array.from({ length: 8 }, (_, n) => retoDe(sumar('2026-12-26', n), edad));
-    assert.equal(new Set(v.map((r) => r.id)).size, 8, `edad ${edad}`);
-    if (edad !== null) assert.ok(v.every((r) => edad >= r.edades[0] && edad <= r.edades[1]));
-  }
-  assert.ok(RETOS.every((r) => [r.titulo, r.como].every((t) => t.es && t.en && t.ko)));
-});
-test('la racha aguanta un día perdido por semana y no se rompe antes de que termine hoy', () => {
-  const d = (n: number) => sumar('2026-12-26', -n);
-  assert.equal(racha([], d(0)), 0); assert.equal(racha([d(0)], d(0)), 1); assert.equal(racha([d(1), d(2)], d(0)), 2);
-  assert.equal(racha([d(0), d(1), d(3), d(4)], d(0)), 4); assert.equal(racha([d(0), d(3), d(4)], d(0)), 1);
-});
 test('una descarga dañada no rompe la agenda', () => {
   assert.equal(leerAgenda(null), null);
   assert.equal(leerAgenda({ version: 2 }), null);
   assert.equal(leerAgenda({ ...agenda, eventos: [evs[0], { id: 'malo' }, null] })!.eventos.length, 1);
-});
-test('la pregunta del día: tres opciones distintas en cada idioma, hay para toda edad y no se repite en cinco días', () => {
-  for (const q of PREGUNTAS) for (const i of ['es', 'en', 'ko'] as const) { assert.equal(new Set(q.opciones[i]).size, 3, q.id); assert.ok(q.pregunta[i] && q.luego[i], q.id); }
-  for (const edad of [null, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) assert.equal(new Set([0, 1, 2, 3, 4].map((n) => preguntaDe(sumar('2026-12-26', n), edad)?.id)).size, 5, `edad ${edad}`);
-});
-test('los juegos y las preguntas alcanzan para veinte días sin repetirse, a cualquier edad', () => {
-  for (const edad of [null, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) for (const de of [(f: string) => retoDe(f, edad).id, (f: string) => preguntaDe(f, edad)?.id]) assert.equal(new Set(Array.from({ length: 20 }, (_, n) => de(sumar('2026-12-26', n)))).size, 20, `edad ${edad}`);
 });
 test('todo plan dice en una línea qué van a hacer', () => { for (const e of agenda.eventos) assert.ok(e.gancho?.es && e.gancho.en && e.gancho.ko, e.id); });
 test('el enlace del calendario lleva la hora solo si el plan es con cita', () => {
@@ -118,3 +97,21 @@ test('el enlace del calendario lleva la hora solo si el plan es con cita', () =>
   const abierto = evs.find((x) => !x.puntual)!; assert.match(new URL(calendario(abierto, abierto.cuando[0], '2026-12-31', 'es')).searchParams.get('dates')!, /^20261231\/20270101$/);
 });
 test('cada evento trae un dibujo que existe', () => { for (const e of evs) assert.ok(e.figura && e.figura in FIGURAS, e.id); });
+const nadie = { edad: null, zona: null, siesta: null, gratis: false };
+test('lo de un solo día sale primero aunque haya un parque al lado de la casa', () => {
+  for (const zona of ['Zona 10', 'Zona 21', 'Zona 18', 'Mixco']) for (const edad of [2, 4, 6]) assert.equal(ids(ctx({ zona, edad }))[0], 'iv-circo-1226', `${zona} ${edad}`);
+});
+test('lo primero que se ve trae precio y datos de este año', () => {
+  for (let d = 0; d < 21; d++) { const f = sumar('2026-12-24', d); for (const edad of [null, 0, 2, 4, 6]) for (const zona of [null, 'Zona 1', 'Zona 10', 'Zona 21', 'Mixco']) { const x = elegir(evs, ctx({ hoy: f, fecha: f, ahora: 540, edad, zona }))[0]?.evento; assert.ok(x && !x.publicado && (x.precio !== null || x.compra), `${f} ${edad} ${zona} ${x?.id}`); } }
+});
+test('la lista de eventos va por fecha, sin lo que ya pasó ni los parques de siempre', () => {
+  const v = porVenir(evs, nadie, '2026-12-26', 17 * 60), l = v.map((x) => x.plan.evento.id);
+  assert.ok(!l.includes('iv-circo-1226') && !l.includes('zoo-aurora') && l.includes('iv-pinatas-1227') && l.includes('ok-toyland'));
+  assert.deepEqual(v.map((x) => x.fecha), v.map((x) => x.fecha).sort());
+  assert.ok(porVenir(evs, { ...nadie, gratis: true }, '2026-12-26', 540).every((x) => x.plan.evento.precio === 0));
+});
+test('cada centro comercial junta lo suyo y su Instagram es el mismo que trae la agenda', () => {
+  const v = porCentro(evs, nadie, '2026-12-26', 540), iv = v.find((x) => x.nombre === 'Interplaza Villalobos')!;
+  assert.ok(iv.planes.length >= 9); assert.equal(v.length, CENTROS.length);
+  for (const x of CENTROS) if (x.instagram) assert.ok(evs.some((e) => x.en.test(e.lugar) && e.instagram === `https://www.instagram.com/${x.instagram}/`), x.nombre);
+});

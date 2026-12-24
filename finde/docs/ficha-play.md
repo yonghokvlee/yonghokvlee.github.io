@@ -14,7 +14,7 @@ Abrís la app y ahí están: tres planes para hoy en la Ciudad de Guatemala y al
 - ¿Está lloviendo? Tocá «Lluvia» y te salen planes bajo techo.
 - Cada plan trae su fuente y, si el lugar tiene Instagram, un botón para verlo.
 - En la noche ya podés ver qué hacer mañana.
-- ¿Se quedan en casa? Hay un juego distinto cada día, con cosas que ya tenés.
+- En «Eventos» ves lo que viene por fecha o por centro comercial, con mapa e Instagram oficial.
 
 No hay que crear cuenta. No somos la app oficial de ningún centro comercial ni museo; antes de salir, confirmá el horario.
 
@@ -30,7 +30,7 @@ Open the app and they’re right there: three things to do today in and around G
 - Raining? Tap “Rain” for indoor plans.
 - Every plan shows its source, plus an Instagram button when the place has one.
 - In the evening, see what’s on tomorrow.
-- Staying in? There’s a new game every day using things you already have.
+- In “Events”, see what’s coming up by date or by mall, with a map and the official Instagram.
 
 No account needed. We’re not the official app of any mall or museum, so check the hours before you go.
 
@@ -46,6 +46,6 @@ No account needed. We’re not the official app of any mall or museum, so check 
 - 비가 오면 "비 와요"를 누르세요. 실내에서 놀 곳을 보여 드려요.
 - 모든 곳에 출처가 있고, 인스타그램이 있는 곳은 바로 열 수 있어요.
 - 저녁에는 내일 갈 곳을 미리 볼 수 있어요.
-- 집에 있는 날에는 집에 있는 물건으로 하는 놀이를 매일 하나씩 알려 드려요.
+- "행사"에서 다가오는 행사를 날짜별, 쇼핑몰별로 보고 지도와 공식 인스타를 바로 열 수 있어요.
 
 가입하지 않아도 돼요. 쇼핑몰이나 박물관의 공식 앱이 아니니 가기 전에 시간을 확인하세요.

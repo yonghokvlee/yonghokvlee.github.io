@@ -7,6 +7,7 @@ export type Evento = {
   id: string; categoria: Categoria; titulo: Texto; lugar: string; zona: string; cuando: Periodo[];
   /** Quetzales por niño. 0 = gratis; null = la fuente no lo publica. */
   precio: number | null;
+  /** Se entra con una factura de compra de al menos estos quetzales. */ compra?: number;
   /** Edades que publica la fuente; null = no lo publica. */
   edad: [number, number] | null;
   /** Qué van a hacer ahí, en una línea corta. */
@@ -73,6 +74,7 @@ export function errores(e: any): string[] {
     else if ([p.de, p.a].some((h) => h !== undefined && !HORA.test(h))) m.push('hora inválida');
   }
   if (e.precio !== null && !(typeof e.precio === 'number' && e.precio >= 0)) m.push('precio inválido');
+  if (e.compra !== undefined && !(typeof e.compra === 'number' && e.compra > 0 && e.precio === null)) m.push('compra inválida');
   if (e.edad !== null && !(Array.isArray(e.edad) && e.edad.length === 2 && e.edad.every((n: unknown) => typeof n === 'number') && e.edad[0] <= e.edad[1])) m.push('edad inválida');
   if (!fechaOk(e.verificado)) m.push('falta fecha de verificación');
   if (e.reserva !== undefined && !https(e.reserva)) m.push('reserva sin https');

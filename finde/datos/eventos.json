@@ -996,7 +996,7 @@
         "en": "Ice rink",
         "ko": "아이스링크"
       },
-      "lugar": "Parque Central, Mixco",
+      "lugar": "Parque Central de Mixco",
       "zona": "Mixco",
       "cuando": [
         {
@@ -2707,7 +2707,8 @@
         "en": "Paint a clay figure",
         "ko": "점토 인형에 색칠하기"
       },
-      "figura": "jarron"
+      "figura": "jarron",
+      "compra": 50
     },
     {
       "id": "iv-duendes",
@@ -2877,7 +2878,8 @@
         "en": "An ornament made by your kid",
         "ko": "아이가 만든 트리 장식"
       },
-      "figura": "pintura"
+      "figura": "pintura",
+      "compra": 50
     },
     {
       "id": "iv-circo-1226",
@@ -2918,6 +2920,47 @@
         "ko": "입장료 없는 서커스"
       },
       "figura": "teatro"
+    },
+    {
+      "id": "iv-marimba-1227",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Tarde de marimba",
+        "en": "Marimba afternoon",
+        "ko": "마림바 공연"
+      },
+      "lugar": "Interplaza Villalobos",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-27",
+          "de": "15:00",
+          "a": "17:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": null,
+      "ideal": [
+        0,
+        10
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "gancho": {
+        "es": "Marimba en vivo para bailar juntos",
+        "en": "Live marimba to dance to",
+        "ko": "라이브 마림바에 맞춰 춤추기"
+      },
+      "figura": "musica",
+      "puntual": true
     },
     {
       "id": "iv-pinatas-1227",
@@ -2962,7 +3005,8 @@
         "en": "Decorate your own piñata",
         "ko": "나만의 피냐타 꾸미기"
       },
-      "figura": "estrella"
+      "figura": "estrella",
+      "compra": 50
     },
     {
       "id": "iv-dulcero-1230",
@@ -3007,7 +3051,8 @@
         "en": "Make a candy holder",
         "ko": "사탕 담는 통 만들기"
       },
-      "figura": "dulce"
+      "figura": "dulce",
+      "compra": 50
     },
     {
       "id": "iv-slime-0102",
@@ -3052,7 +3097,8 @@
         "en": "Slime with lots of glitter",
         "ko": "반짝이 가득 슬라임"
       },
-      "figura": "mano"
+      "figura": "mano",
+      "compra": 50
     },
     {
       "id": "iv-reyes-0102",

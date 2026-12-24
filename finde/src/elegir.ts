@@ -37,7 +37,7 @@ export function evaluar(e: Evento, c: Contexto): Plan | null {
   const r: Razon[] = [], d = c.zona ? km(c.zona, e.zona) : null;
   let n = 0;
   const ultima = !e.fijo && !proxima(e, sumar(c.fecha, 1));
-  if (ultima && e.cuando.length === 1 && p.desde === p.hasta) { n += 4; r.push('soloHoy'); } else if (ultima) { n += 1; r.push('ultimo'); }
+  if (ultima && e.cuando.length === 1 && p.desde === p.hasta) { n += 8; r.push('soloHoy'); } else if (ultima) { n += 4; r.push('ultimo'); } else if (!e.fijo) n += 2; // un evento con fecha se va; el parque de siempre sigue ahí mañana
   if (d !== null) {
     if (d === 0) { n += 3; r.push('tuZona'); } else if (d < 4) { n += 3; r.push('cerca'); } else n += d < 9 ? 1 : -1;
   }
@@ -45,9 +45,9 @@ export function evaluar(e: Evento, c: Contexto): Plan | null {
   if (e.peques) { n += 3; r.push('peques'); }
   if (c.siesta && p.de) r.push('siesta');
   if (c.edad !== null && e.ideal) n += c.edad >= e.ideal[0] && c.edad <= e.ideal[1] ? 1 : -4;
-  if (e.precio === 0) n += 1.5; else if (e.precio === null) n -= 1; else n -= Math.min(3, e.precio / 100); // sin precio publicado toca preguntar; lo caro no va de primero
+  if (e.precio === 0) n += 1.5; else if (e.precio === null) n -= e.compra ? 0.5 : 2; else n -= Math.min(3, e.precio / 100); // sin precio publicado toca preguntar; lo caro no va de primero
   n += p.de ? 1 : -3;
-  if (e.publicado) n -= 2;
+  if (e.publicado) n -= 4;
   if (e.instagram) n += 1.5; // lo que más piden: ver la publicación de un toque
   return { evento: e, periodo: p, razones: r, puntos: n, ...(d === null ? {} : { lejos: Math.round(d) }) };
 }
@@ -60,21 +60,17 @@ const repetido = (x: Plan, c: Contexto) => (x.razones.includes('soloHoy') ? 0 : 
 /** Un empujón de 0 a 2 que cambia cada día, para que no salgan siempre los mismos entre lugares parecidos. */
 const turno = (id: string, fecha: string) => ([...`${id}${fecha}`].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261) >>> 7) % 201 / 100;
 const lugar = (e: Evento) => e.lugar.split(',')[0];
+/** El primero tiene que convencer solo: con fecha, con precio y con datos de este año, si ese día hay algo así. */
+const dudas = ({ evento: e }: Plan) => (e.fijo ? 3 : 0) + (e.precio === null && !e.compra ? 6 : 0) + (e.publicado ? 6 : 0);
 /** Tres planes distintos entre sí: no repite lugar y prefiere variar el tipo. */
 export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
   const quedan = eventos.map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && recomendable(x, c)), van: Plan[] = [];
   while (van.length < cuantos && quedan.length) {
-    const nota = (x: Plan) => x.puntos + turno(x.evento.id, c.fecha) - repetido(x, c) - (van.some((v) => lugar(v.evento) === lugar(x.evento)) ? 5 : 0) - 4 * van.filter((v) => v.evento.categoria === x.evento.categoria).length;
+    const nota = (x: Plan) => x.puntos + turno(x.evento.id, c.fecha) - repetido(x, c) - (van.length ? 0 : dudas(x)) - (van.some((v) => lugar(v.evento) === lugar(x.evento)) ? 5 : 0) - 4 * van.filter((v) => v.evento.categoria === x.evento.categoria).length;
     quedan.sort((a, b) => nota(b) - nota(a) || a.evento.id.localeCompare(b.evento.id));
     van.push(quedan.shift()!);
   }
   return van;
-}
-/** Un lugar que no salió hoy ni en los últimos días, para el barrilete sorpresa. Es el mismo durante todo el día. */
-export function sorpresaDe(eventos: Evento[], c: Contexto, van: Plan[]): Plan | null {
-  const ya = new Set([...van.map((x) => x.evento.id), ...Object.entries(c.vistos ?? {}).filter(([d]) => d >= sumar(c.fecha, -3)).flatMap(([, x]) => x)]), lugares = new Set(van.map((x) => lugar(x.evento)));
-  const quedan = eventos.map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && recomendable(x, c) && !ya.has(x.evento.id) && !lugares.has(lugar(x.evento))).sort((a, b) => b.puntos - a.puntos || a.evento.id.localeCompare(b.evento.id)).slice(0, 8);
-  return quedan.length ? quedan[Math.floor(Date.parse(c.fecha) / 864e5) % quedan.length] : null;
 }
 /** Próximo día, dentro de una semana, con tres planes. */
 export function otroDia(eventos: Evento[], c: Contexto): string | null {

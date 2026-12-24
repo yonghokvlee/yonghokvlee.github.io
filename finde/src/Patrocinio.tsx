@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { abrir, Boton, T } from './base';
+import { Boton, T } from './base';
 import type { Idioma, Patrocinio } from './logica';
 import { C, F } from './tema';
 import type { Textos } from './textos';
@@ -11,7 +11,7 @@ export function Espacio({ p, i, t, lugar }: { p?: Patrocinio; i: Idioma; t: Text
     <T style={sA.marca}>{t.anuncio}</T>
     <T numberOfLines={2} style={sA.titulo}>{p.titulo[i]}</T>
     <T numberOfLines={2} style={sA.texto}>{p.negocio}. {p.texto[i]}</T>
-    <View style={{ flexDirection: 'row', marginTop: 7 }}><Boton texto={t.verAnuncio} etiqueta={`${t.verAnuncio}: ${p.negocio}`} onPress={() => abrir(p.url)} /></View>
+    <View style={{ flexDirection: 'row', marginTop: 7 }}><Boton texto={t.verAnuncio} etiqueta={`${t.verAnuncio}: ${p.negocio}`} url={p.url} /></View>
   </View>;
 }
 /** Borde y fondo distintos a los de un plan, para que nadie lo confunda con una recomendación. */

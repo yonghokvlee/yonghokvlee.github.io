@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, View } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { FIGURAS, type Dibujo } from './figuras';
@@ -47,24 +47,3 @@ export const Barrilete = memo(function Barrilete({ semilla, cual, lado, evitar }
     {cual ? <G transform={`translate(${-w / 2} ${-w / 2}) scale(${w / v})`}><Path d={d} fill={C.tinta} /></G> : <><Path d="M-13 -12a13 13 0 1 1 18 12c-4 2 -5 4 -5 9" stroke={C.tinta} strokeWidth={8} strokeLinecap="round" fill="none" /><Circle cy={24} r={5} fill={C.tinta} /></>}
   </Svg></View>;
 });
-/** El barrilete de la familia: doce gajos, uno por juego o paseo. */
-export function Gajos({ dibujos, lado, nuevo }: { dibujos: (Dibujo | undefined)[]; lado: number; nuevo?: number }) {
-  const N = 12, [crece, setCrece] = useState(1), paso = (2 * Math.PI) / N;
-  useEffect(() => {
-    if (nuevo === undefined) return;
-    let vivo = true, reloj: ReturnType<typeof setInterval> | undefined;
-    AccessibilityInfo.isReduceMotionEnabled().catch(() => false).then((quieto) => { if (!vivo || quieto) return; setCrece(0.1); reloj = setInterval(() => setCrece((x) => { if (x >= 1) clearInterval(reloj); return Math.min(1, x + 0.09); }), 40); });
-    return () => { vivo = false; clearInterval(reloj); };
-  }, [nuevo]);
-  const listo = dibujos.length === N;
-  return <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Svg width={lado} height={lado} viewBox="-100 -100 200 200">
-    {listo ? <><Path d={FLECOS[0]} fill={C.rosa} /><Path d={FLECOS[1]} fill={C.amarillo} /></> : null}
-    {Array.from({ length: N }, (_, k) => {
-      const a = k * paso, x = dibujos[k], esc = k === nuevo ? crece : 1, r = 24 + 60 * esc;
-      if (!x) return <Path key={k} d={gajo(24, 84, a + 0.02, a + paso - 0.02)} fill={PAPEL[k % PAPEL.length]} opacity={0.13} />;
-      const [v, d] = FIGURAS[x], m = a + paso / 2, w = 23;
-      return <G key={k}><Path d={gajo(24, r, a + 0.012, a + paso - 0.012)} fill={PAPEL[k % PAPEL.length]} />{esc === 1 ? <G transform={`translate(${64 * Math.sin(m) - w / 2} ${-64 * Math.cos(m) - w / 2}) scale(${w / v})`}><Path d={d} fill={PAPEL[k % PAPEL.length] === C.amarillo ? C.tinta : C.blanco} /></G> : null}</G>;
-    })}
-    <Circle r={20} fill={listo ? C.amarillo : C.blanco} stroke={C.linea} strokeWidth={listo ? 0 : 0.8} />
-  </Svg></View>;
-}
