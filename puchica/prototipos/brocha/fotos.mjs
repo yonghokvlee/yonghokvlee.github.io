@@ -1,0 +1,9 @@
+// Un robot sencillo juega y toma fotos en momentos escogidos.
+import { createRequire } from 'node:module'; const { chromium } = createRequire('/home/user/')('playwright'), sharp = createRequire('/home/user/yonghokvlee.github.io/puchica/')('sharp');
+const [,,out='/tmp/b.png',W=393,H=852,lista='0.1,1.2,3,5,8,14,20,30,45',l='es',rec='1',mal='0',tope='0']=process.argv, b=await chromium.launch(), p=await b.newPage({viewport:{width:+W,height:+H}}); p.on('pageerror',e=>console.log(String(e)));
+await p.addInitScript(r=>{ if(+r) localStorage.setItem('brocha',r); },rec); await p.goto('file:///home/user/jugar2/index.html?l='+l); await p.waitForTimeout(400); const im=[await p.screenshot()];
+await p.mouse.move(100,500); await p.mouse.down(); await p.mouse.up();
+await p.evaluate(()=>{window.requestAnimationFrame=()=>0}); await p.waitForTimeout(60); await p.evaluate(([m,t])=>{window.__mal=+m;window.__tope=+t},[mal,tope]);
+const robot=(hasta)=>{ const MAL=window.__mal===1, TOPE=window.__tope||0; const z=__z(); let n=0; while(__z().t<hasta&&n++<9000){ const z=__z(),cy=innerHeight/(Math.min(innerWidth,innerHeight*.62)/393)*.70; const pel=z.cosas.some(o=>['poste','moto','carreta'].includes(o.k)&&o.y<cy+58&&cy-o.y<(z.vel+(o.v||0))*.24+40&&!o.dio), hay=z.cosas.some(o=>'p gallina marimba'.includes(o.k)&&o.y<cy+20&&cy-o.y<z.vel*.33); __dedo(MAL||!pel&&(hay||z.cosas.some(o=>o.k==='parada'&&!o.dio&&z.torre.length>TOPE&&Math.abs(o.y-cy)<50))&&z.est==='juega'); __paso(.0167) } const q=__z(); return [q.t.toFixed(1),q.est,'pts',q.puntos,'torre',q.torre.length,'alta',q.alta,'vidas',q.vidas,'vel',q.vel|0]; };
+for(const t of lista.split(',')){console.log((await p.evaluate(robot,+t)).join(' ')); im.push(await p.screenshot())}
+await sharp({create:{width:(+W+6)*im.length,height:+H,channels:3,background:'#888'}}).composite(im.map((x,i)=>({input:x,left:i*(+W+6),top:0}))).png().toFile(out); await b.close();
