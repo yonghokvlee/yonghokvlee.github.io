@@ -12,7 +12,7 @@ export const esc = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 120); 
 { const g = new T.PMREMGenerator(ren); esc.environment = g.fromScene(new RoomEnvironment(), .03).texture; esc.environmentIntensity = .42; }
 export const sol = new T.DirectionalLight('#ffe9c8', 3.1); sol.position.set(-9, 17, -8); sol.castShadow = true; sol.shadow.mapSize.set(1536, 1536); Object.assign(sol.shadow.camera, { left: -13, right: 13, top: 14, bottom: -14, near: 2, far: 42 }); sol.shadow.bias = -.0006; sol.shadow.normalBias = .02; sol.shadow.radius = 9; const cielo = new T.HemisphereLight('#fff3df', '#6b4a34', .55); esc.add(sol, cielo);
 // Cuatro horas del día: mañana, mediodía, tarde y noche con lámpara
-const HORAS = [['#ffe9c8', 3.1, .55, '#fff3df', '#b8aa98'], ['#fff6ea', 3.4, .7, '#eef4ff', '#c4bbae'], ['#ffbf7d', 3.5, .5, '#ffd9c0', '#b89a84'], ['#ffd49a', 2.9, .32, '#8fa4d8', '#7d7f94']];
+const HORAS = [['#ffe9c8', 3.1, .55, '#fff3df', '#b8aa98'], ['#fff6ea', 3.4, .7, '#eef4ff', '#c4bbae'], ['#ffbf7d', 3.5, .5, '#ffd9c0', '#b89a84'], ['#ffd49a', 3.5, .5, '#a9b8e0', '#a3a2b2']];
 { // la ventana: solo se ve su sombra
   const m = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), g = new T.Group(), b = (x, y, w, h) => { const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(x, y, 0); o.castShadow = true; m.side = T.DoubleSide; g.add(o); };
   b(-10.6, 0, 6, 40); b(11.4, 0, 6, 40); b(0, 14.5, 40, 8); b(0, -14.5, 40, 8); g.position.copy(sol.position).multiplyScalar(.82); g.lookAt(0, 0, 0); esc.add(g);
