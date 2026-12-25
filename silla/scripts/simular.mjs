@@ -18,7 +18,7 @@ function ayuda() {
   const U = window.U = {
     hay: q => { limpia(); return !!q$(q); }, tic: () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); }),
     async tap(q, i = 0) {
-      t++; limpia(); for (const a of document.getAnimations()) a.finish(); if (!q.startsWith('#aviso')) q$('#aviso').className = '';
+      t++; limpia(); for (const a of document.getAnimations()) if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish(); if (!q.startsWith('#aviso')) q$('#aviso').className = '';
       const e = [...document.querySelectorAll(q)].at(i); if (!e) { err.push('no está: ' + q); return false; }
       e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + Math.min(r.height / 2, 20), z = document.elementFromPoint(x, y);
       if (!z || !(e.contains(z) || z.contains(e))) { err.push(`tapado: ${q} por ${z?.className || z?.tagName}`); return false; }
@@ -32,7 +32,7 @@ function ayuda() {
   };
 }
 async function alta({ p, gente, migra, INI, descansa }) {
-  const { hay, tap, pon, mide } = U; hora(INI, 450); let alta = await mide(p, async () => { if (hay('[data-a=paso]')) { await tap('[data-a=paso]'); await tap('[data-a=paso]'); } await tap(`.oficios [data-v=${p.oficio}]`); await tap('[data-a=empezar]'); }), mig = 0, mig2 = false;
+  const { hay, tap, pon, mide } = U; hora(INI, 450); let alta = await mide(p, async () => { if (hay('[data-a=paso]')) { await tap('[data-a=paso]'); } await tap(`.oficios [data-v=${p.oficio}]`); await tap('[data-a=empezar]'); }), mig = 0, mig2 = false;
   if (p.sillas > 1) { await tap('[data-a=ajustes]'); if (hay('[data-a=hoja][data-v=equipo]')) { await tap('[data-a=hoja][data-v=equipo]'); for (const n of ['Mirna', 'Rosa', 'Beto'].slice(0, p.sillas)) { pon('#eq', n); await tap('[data-a=eqOk]'); } } await tap('.cabeza [data-a=cerrar]'); }
   // La mitad aparta la hora de almuerzo y cierra un día, desde la pantalla
   if (descansa) { await tap('[data-a=ajustes]'); await tap('[data-a=hoja][data-v=horario]'); await tap('[data-a=comida]'); pon('[data-m=noDia]', descansa, 0); await tap('.cabeza [data-a=cerrar]'); }

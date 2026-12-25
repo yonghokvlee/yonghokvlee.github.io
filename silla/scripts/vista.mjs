@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const o = process.argv[2]; fs.rmSync(o, { recursive: true, force: true }); fs.cpSync('www', o, { recursive: true }); fs.rmSync(o + '/sw.js');
 fs.writeFileSync(o + '/js/vista.js', `// Solo en la vista: WhatsApp con un enlace normal, y la portada una vez más cuando cambia.
 window.open = u => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); return null; };
-try { if (localStorage.getItem('silla-vista') !== '6') { localStorage.removeItem('silla-a'); localStorage.removeItem('silla-b'); localStorage.setItem('silla-vista', '6'); } } catch { /* sin almacenamiento */ }
+try { if (localStorage.getItem('silla-vista') !== '7') { localStorage.removeItem('silla-a'); localStorage.removeItem('silla-b'); localStorage.setItem('silla-vista', '7'); } } catch { /* sin almacenamiento */ }
 await import('./app.js');
 `);
 const h = fs.readFileSync('www/index.html', 'utf8').replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n/, '').replace(/<link rel="manifest"[^>]*>\n/, '').replace('js/app.js', 'js/vista.js')
