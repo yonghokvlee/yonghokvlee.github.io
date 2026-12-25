@@ -131,17 +131,13 @@ await paso('dias', async () => {
   await p.clock.setSystemTime(new Date('2027-02-13T08:00:00-06:00')); await p.reload(); await id('saludo').waitFor(); const x = await id('titular').innerText(); await revisar('11-otro-dia'); await toque('subida'); await id('idea').waitFor(); exige('H3', await p.getByText(x, { exact: true }).count() > 0, 'el botón abre otro tema');
   await toque('practicar'); await id('pregunta').waitFor(); await hacer('dias'); const d = await datos(); exige('D5', d.racha.racha === 2 && d.racha.carpas === 0, `racha: ${JSON.stringify(d.racha)}`); await toque('listo'); await id('subida').waitFor();
 });
-await paso('reto', async () => {
-  const antes = Object.values((await datos()).mem).reduce((a, x) => a + x.n, 0); await toque('reto'); for (let i = 0; i < 5; i++) { await contestar(i !== 1); await id('explica').waitFor(); if (!i) await revisar('12-reto'); await toque('seguir'); }
-  await id('puntos').waitFor(); exige('D5', Object.values((await datos()).mem).reduce((a, x) => a + x.n, 0) === antes + 5, 'el reto no guardó lo que falta repasar'); await revisar('13-reto-fin'); exige('D5', (await id('puntos').innerText()) === '4/5', `reto ${await id('puntos').innerText()}`); await toque('listo'); await toque('reto'); await id('puntos').waitFor(); await toque('listo');
-});
 await paso('rafaga', async () => {
   await toque('rafaga'); await revisar('14-rafaga'); await toque('arrancar'); await id('pregunta').waitFor();
   for (let i = 0; i < 6; i++) { await contestar(i !== 3); if (i === 3) { await revisar('15-rafaga-mala'); await p.clock.runFor(1000); } await p.waitForTimeout(20); }
   await p.clock.runFor(62000); await id('puntos').waitFor(); await revisar('16-rafaga-fin'); exige('D5', (await id('puntos').innerText()) === '5', `ráfaga ${await id('puntos').innerText()}`); await toque('listo'); await id('subida').waitFor(); exige('D5', (await datos()).rafaga === 5, 'récord sin guardar');
 });
 await paso('simulacro', async () => {
-  await toque('nota-len'); await revisar('17-simulacro'); await toque('sim-len'); await id('pregunta').waitFor();
+  await toque('nota-len'); await revisar('17-simulacro'); await toque('empezar-sim'); await id('pregunta').waitFor();
   for (let i = 0; i < 20; i++) { await contestar(i % 4 !== 0); if (i === 1) await revisar('18-simulacro'); await toque('seguir'); await p.waitForTimeout(15); }
   await id('nota').waitFor(); await revisar('19-nota'); exige('D5', (await id('nota').innerText()) === '75', `nota ${await id('nota').innerText()}`); await toque('listo'); await id('subida').waitFor(); exige('H3', (await id('nota-len').innerText()).includes('75'), 'la nota no llega al inicio');
 });

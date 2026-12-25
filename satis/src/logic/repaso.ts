@@ -20,18 +20,12 @@ export function deTema(m: Memoria, mat: Materia, t: number, hoy: number, r: Azar
   const l = mezclar(ITEMS.filter((i) => i.m === mat && i.t === t && (!solo || solo.includes(i.id))), r), va = (i: Item) => (!m[i.id] ? 10 + i.d : m[i.id].v <= hoy ? m[i.id].c : 100 + m[i.id].v - hoy);
   return l.sort((a, b) => va(a) - va(b)).slice(0, POR_TEMA).sort((a, b) => a.d - b.d).map((i) => i.id);
 }
-/** Cinco preguntas del día, solo de las pruebas que lleva la persona. Quienes llevan las mismas pruebas ven las mismas cinco. */
-export function retoDe(dia: number, mats: Materia[], azar: (s: number) => Azar): string[] {
-  const orden = (Object.keys(MATERIAS) as Materia[]).filter((m) => mats.includes(m)), listas = orden.map((m) => mezclar(FIJAS.filter((p) => p.m === m && !p.l && p.d < 3), azar(77)));
-  // Con menos de cinco pruebas, la que recibe dos cambia cada día.
-  return Array.from({ length: 5 }, (_, k) => { const x = (k + dia) % listas.length, l = listas[x], n = Math.floor(k / listas.length); return l[(dia * Math.ceil(5 / listas.length) + n) % l.length].id; });
-}
-/** Simulacro: cada tema con el peso de la guía, sin repetir, sin las de entrada y con pocas de las sencillas: con ellas la nota salía más alta de lo que era. */
-export function simulacro(mat: Materia, r: Azar, cuantas = 20): string[] {
+/** Simulacro: cada tema con el peso de la guía, sin repetir, sin las de entrada y con pocas de las sencillas: con ellas la nota salía más alta de lo que era. Primero las que no ha visto: repetidas medirían memoria. */
+export function simulacro(mat: Materia, r: Azar, m: Memoria = {}, cuantas = 20): string[] {
   const { pesos } = MATERIAS[mat], total = pesos.reduce((a, b) => a + b, 0), cupo = pesos.map((p) => Math.floor((p / total) * cuantas));
   const falta = pesos.map((p, t) => ({ t, r: (p / total) * cuantas - cupo[t] })).sort((a, b) => b.r - a.r);
   for (let i = 0; cupo.reduce((a, b) => a + b, 0) < cuantas; i++) cupo[falta[i].t]++;
-  return cupo.flatMap((n, t) => mezclar(ITEMS.filter((i) => i.m === mat && i.t === t && !i.facil), r).map((i) => ({ i, k: r() + (i.d === 1 ? 0.5 : 0) })).sort((a, b) => a.k - b.k).slice(0, n).map(({ i }) => i.id));
+  return cupo.flatMap((n, t) => mezclar(ITEMS.filter((i) => i.m === mat && i.t === t && !i.facil), r).map((i) => ({ i, k: r() + (i.d === 1 ? 0.5 : 0) + (m[i.id] && !i.calc ? 1 : 0) })).sort((a, b) => a.k - b.k).slice(0, n).map(({ i }) => i.id));
 }
 /** Cortas, para la ráfaga: se leen de un vistazo. */
 export const CORTAS = FIJAS.filter((p) => !p.l && p.q.length <= 75 && [p.ok, ...p.no].every((o) => o.length <= 24)).map((p) => p.id);

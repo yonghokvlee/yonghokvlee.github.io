@@ -248,7 +248,7 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
   ['len', 5, 9, [
     [1, '¿Quién escribió «Cien años de soledad»?', 'Gabriel García Márquez', 'Pablo Neruda', 'Jorge Luis Borges', 'Octavio Paz', 'La novela cuenta la historia de la familia Buendía, en Macondo.'],
     [2, '¿Qué poeta chilena ganó el Nobel de Literatura en 1945?', 'Gabriela Mistral', 'Alfonsina Storni', 'Juana de Ibarbourou', 'Rosario Castellanos', 'Fue la primera persona de América Latina en ganarlo.'],
-    [3, '¿A qué movimiento pertenece Rubén Darío, autor de «Azul…»?', 'Modernismo', 'Romanticismo', 'Realismo', 'Barroco', '«Azul…», de 1888, marcó el inicio de su difusión.']]],
+    [3, '¿A qué movimiento pertenece Rubén Darío, autor de «Azul…»?', 'Modernismo', 'Romanticismo', 'Realismo', 'Barroco', '«Azul…», de 1888, se considera el punto de partida del modernismo.']]],
   // Para que ningún subtema se quede con una sola pregunta.
   ['mat', 6, 2, [
     [2, 'Simplificá (x² − 25) ÷ (x − 5).', 'x + 5', 'x − 5', 'x² − 5', 'x + 25', 'x² − 25 = (x + 5)(x − 5), y se cancela x − 5.'],

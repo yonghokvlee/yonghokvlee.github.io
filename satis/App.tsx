@@ -19,7 +19,7 @@ import { deTema, existe, responder } from './src/logic/repaso.ts';
 import { nuevoRitmo } from './src/logic/ritmo.ts';
 import { Bienvenida } from './src/screens/Bienvenida.tsx';
 import { Inicio, type Ir } from './src/screens/Inicio.tsx';
-import { Rafaga, Reto, Simulacro } from './src/screens/Juegos.tsx';
+import { Rafaga, Simulacro } from './src/screens/Juegos.tsx';
 import { Ajustes, PantallaTema, type Tema } from './src/screens/Mas.tsx';
 import { Resumen, Subida } from './src/screens/Subida.tsx';
 import { activarSonido } from './src/sonido.ts';
@@ -30,7 +30,7 @@ type Fin = { curso: NonNullable<EnCurso>; mal: { id: string; s: number }[] };
 
 export default function App() {
   const [letras, error] = useFonts({ Bar: require('@expo-google-fonts/barlow/400Regular/Barlow_400Regular.ttf'), BarM: require('@expo-google-fonts/barlow/600SemiBold/Barlow_600SemiBold.ttf'), BarG: require('@expo-google-fonts/barlow-condensed/700Bold/BarlowCondensed_700Bold.ttf') });
-  const { datos, cambiar } = useDatos(), [donde, setDonde] = useState<Ir | 'inicio' | 'fin' | 'tema'>('inicio'), [tema, setTema] = useState<Tema>({ m: 'len', t: 0 }), [dia, setDia] = useState(() => numDia(new Date())), [fin, setFin] = useState<Fin | null>(null);
+  const { datos, cambiar } = useDatos(), [donde, setDonde] = useState<Ir | 'inicio' | 'fin' | 'tema' | 'simulacro'>('inicio'), [tema, setTema] = useState<Tema>({ m: 'len', t: 0 }), [prueba, setPrueba] = useState<Materia>('len'), [dia, setDia] = useState(() => numDia(new Date())), [fin, setFin] = useState<Fin | null>(null);
   const falladas = useRef<Fin['mal']>([]), listo = (letras || !!error) && !!datos;
   useEffect(() => { if (listo) { SplashScreen.hideAsync().catch(() => {}); if (datos!.racha.hechos >= 1) void prepararAnuncios(); } }, [listo]);
   useEffect(() => { activarSonido(datos?.sonido ?? true); }, [datos?.sonido]);
@@ -66,12 +66,11 @@ export default function App() {
   return <SafeAreaProvider initialMetrics={initialWindowMetrics}><StatusBar style={!datos.mats.length || donde === 'inicio' || donde === 'fin' || donde === 'tema' ? 'light' : 'dark'} />
     {!datos.mats.length ? <Bienvenida vista={datos.presentada} verla={() => cambiar({ presentada: true })} idioma={idioma} ponerIdioma={(i) => cambiar({ idioma: i })} empezar={(carrera, mats) => { cambiar({ carrera, mats }); seguir(mats); }} />
       : donde === 'subida' && datos.curso ? <Subida curso={datos.curso} guardar={(curso) => cambiar({ curso })} responde={(id, bien) => { if (!bien) falladas.current = [...falladas.current, { id, s: datos.curso!.semilla + datos.curso!.i }]; contesta(id, bien); }} salir={inicio} terminar={terminar} />
-      : donde === 'fin' && fin ? <Resumen curso={fin.curso} mal={fin.mal} datos={datos} sigue={siguientes(datos.mem, datos.mats, dia, 1)[0]} aviso={HAY_AVISOS && !datos.avisos && !datos.preguntoAvisos ? () => { void avisos(true); } : null} listo={() => { void cortar(); }} empezar={(x) => { void cortar().then(() => verTema(x)); }}
+      : donde === 'fin' && fin ? <Resumen curso={fin.curso} otra={verTema} mal={fin.mal} datos={datos} sigue={siguientes(datos.mem, datos.mats, dia, 1)[0]} aviso={HAY_AVISOS && !datos.avisos && !datos.preguntoAvisos ? () => { void avisos(true); } : null} listo={() => { void cortar(); }} empezar={(x) => { void cortar().then(() => verTema(x)); }}
           compartir={() => compartir((({ bien, medias, total }) => tr('Ya empecé {a} de los {b} temas de mi prueba para la U, con Satis. Días seguidos: {r}.', { a: bien + medias, b: total, r: datos.racha.racha }))(contar(tira(datos.mem, datos.mats))))} />
       : donde === 'rafaga' ? <Rafaga {...p} acabar={() => { void cortar(); }} fin={(n) => cambiar((d) => ({ rafaga: Math.max(d.rafaga, n), rafagas: d.rafagas + 1 }))} />
-      : donde === 'reto' ? <Reto {...p} dia={dia} responde={contesta} guardar={(res) => cambiar({ reto: { dia, res } })} compartir={(r) => compartir(`Satis ${new Date().getDate()}/${new Date().getMonth() + 1} · ${r.filter(Boolean).length}/5\n${r.map((x) => (x ? '🟩' : '🟥')).join('')}\n${tr('¿Me ganás?')}`)} />
-      : donde === 'simulacro' ? <Simulacro {...p} tema={verTema} acabar={() => { void cortar(); }} fin={(m, n, res) => cambiar((d) => ({ notas: [...d.notas, { m, n, dia }].slice(-60), mem: res.reduce((a, x) => responder(a, x.id, x.bien, dia), d.mem) }))} />
+      : donde === 'simulacro' ? <Simulacro {...p} de={prueba} tema={verTema} acabar={() => { void cortar(); }} fin={(m, n, res) => cambiar((d) => ({ notas: [...d.notas, { m, n, dia }].slice(-60), mem: res.reduce((a, x) => responder(a, x.id, x.bien, dia), d.mem) }))} />
       : donde === 'tema' ? <PantallaTema x={tema} salir={inicio} repasos={tema.s === undefined ? 0 : (({ ids, propias }) => ids.length - propias)(practica(datos.mem, { ...tema, s: tema.s }, datos.mats, dia, conSemilla(1)))} practicar={() => practicar(tema)} /> : donde === 'ajustes' ? <Ajustes {...p} cambiar={cambiar} idioma={idioma} avisos={(v) => { void avisos(v); }} />
-      : <Inicio key={dia} datos={datos} dia={dia} ir={ir} abrirTema={verTema} antes={fin?.curso.tira} />}
+      : <Inicio key={dia} datos={datos} dia={dia} ir={ir} simulacro={(m) => { setPrueba(m); setDonde('simulacro'); }} abrirTema={verTema} antes={fin?.curso.tira} />}
   </SafeAreaProvider>;
 }

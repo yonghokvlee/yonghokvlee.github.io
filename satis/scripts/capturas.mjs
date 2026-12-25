@@ -13,12 +13,13 @@ const datos = { mats, carrera: '', mem, racha: { racha: 12, mejor: 12, ultimo: d
 const abrir = async (d) => { const c = await nav.newContext({ viewport: { width: 380, height: 700 }, deviceScaleFactor: 3, locale: 'es-GT', timezoneId: 'America/Guatemala' }); if (d) await c.addInitScript((x) => localStorage.setItem('satis:v1', JSON.stringify(x)), d); const p = await c.newPage(); await p.clock.install({ time: AHORA }); await p.goto(srv.url); await p.waitForTimeout(500); return p; };
 const t = (p, x) => p.getByTestId(x).click(), buena = new Map(FIJAS.map((x) => [`${x.q}|${x.ok}`, 1]));
 const contestar = async (p, bien = true) => { const q = await p.getByTestId('pregunta').innerText(), o = (await p.locator('[data-testid^=op-]').evaluateAll((x) => x.map((y) => y.getAttribute('aria-label')))).map((s) => s.slice(3)); const k = Math.max(0, o.findIndex((x) => buena.has(`${q}|${x}`))); await t(p, `op-${bien ? k : (k + 1) % 4}`); await p.waitForTimeout(80); };
+const seguir = async (p) => { while (await p.getByTestId('pregunta').count()) { await contestar(p, Math.random() < 0.7); await t(p, 'seguir'); await p.waitForTimeout(40); } };
 const escenas = [
-  ['Subí un volcán cada día', async () => { const p = await abrir(datos); return p.screenshot(); }],
-  ['Fallar también sirve', async () => { const p = await abrir({ ...datos, mats: ['bio'] }); await t(p, 'mas'); await t(p, 'reto'); await contestar(p, false); return p.screenshot(); }],
-  ['Empezá jugando', async () => { const p = await abrir(null); await t(p, 'ver-como'); await p.getByTestId('maya-7').waitFor(); await p.waitForTimeout(1200); return p.screenshot(); }],
-  ['Retá a tus amigos', async () => { const p = await abrir(datos); await t(p, 'mas'); await t(p, 'reto'); for (let i = 0; i < 5; i++) { await contestar(p, i !== 2); await t(p, 'seguir'); } await p.getByTestId('puntos').waitFor(); return p.screenshot(); }],
-  ['Probate con un simulacro', async () => { const p = await abrir(datos); await t(p, 'mas'); await t(p, 'simulacro'); await t(p, 'sim-len'); for (let i = 0; i < 20; i++) { await contestar(p, i % 5 > 0); await t(p, 'seguir'); } await p.getByTestId('nota').waitFor(); return p.screenshot(); }],
+  ['Contestá y mirá por dónde empezar', async () => { const p = await abrir(null); await t(p, 'ver-como'); await t(p, 'saltar'); await t(p, 'carrera-Medicina'); await t(p, 'empezar'); await seguir(p); await p.getByTestId('primer-tema').waitFor(); await p.waitForTimeout(500); return p.screenshot(); }],
+  ['Un tema a la vez, explicado', async () => { const p = await abrir(datos); await t(p, 'materia-bio'); await t(p, 'sub-bio-2-7'); await p.getByTestId('idea').waitFor(); await p.waitForTimeout(400); return p.screenshot(); }],
+  ['Fallar también enseña', async () => { const p = await abrir(datos); await t(p, 'materia-bio'); await t(p, 'sub-bio-2-7'); await t(p, 'practicar'); await contestar(p, false); await p.waitForTimeout(400); return p.screenshot(); }],
+  ['Siempre sabés qué sigue', async () => { const p = await abrir(datos); return p.screenshot(); }],
+  ['Probate con un simulacro', async () => { const p = await abrir(datos); await t(p, 'nota-len'); await t(p, 'empezar-sim'); for (let i = 0; i < 20; i++) { await contestar(p, i % 5 > 0); await t(p, 'seguir'); } await p.getByTestId('nota').waitFor(); await p.waitForTimeout(400); return p.screenshot(); }],
 ];
 const letra = readFileSync('node_modules/@expo-google-fonts/barlow-condensed/700Bold/BarlowCondensed_700Bold.ttf').toString('base64');
 await Promise.all(escenas.map(async ([frase, f], i) => {

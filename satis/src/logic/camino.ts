@@ -35,10 +35,11 @@ export function siguientes(mem: Memoria, mats: Materia[], hoy: number, cuantos =
 /** Hasta cuántos repasos acompañan a un tema. Con más, lo que se escogió quedaba enterrado. */
 export const REPASOS = 3;
 const toca = (mem: Memoria, mats: Materia[], hoy: number, r: Azar) => mezclar(Object.keys(mem).filter((id) => { const i = POR_ID.get(id); return i && mats.includes(i.m) && mem[id].v <= hoy; }), r).sort((a, b) => mem[a].c - mem[b].c);
-/** La práctica: primero todo lo del tema que dice el botón y al final unos repasos de otros días. */
+const otra = (id: string, m: Materia) => +!id.startsWith(m);
+/** La práctica: primero todo lo del tema que dice el botón y al final unos repasos de otros días, primero los de la misma prueba. */
 export function practica(mem: Memoria, x: Paso, mats: Materia[], hoy: number, r: Azar): { ids: string[]; propias: number } {
   const suyas = deTema(mem, x.m, x.t, hoy, r, DE_SUBTEMA[x.m][x.t][x.s]);
-  return { ids: [...suyas, ...toca(mem, mats, hoy, r).filter((id) => !suyas.includes(id)).slice(0, REPASOS)], propias: suyas.length };
+  return { ids: [...suyas, ...toca(mem, mats, hoy, r).filter((id) => !suyas.includes(id)).sort((a, b) => otra(a, x.m) - otra(b, x.m)).slice(0, REPASOS)], propias: suyas.length };
 }
 /** Solo repasos, para cuando ya no queda tema por empezar. Si nada toca hoy, lo que toca más pronto. */
 export function repasos(mem: Memoria, mats: Materia[], hoy: number, r: Azar, cuantos = 8): string[] {

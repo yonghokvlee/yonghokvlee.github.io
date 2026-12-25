@@ -20,7 +20,7 @@ export function Escoger({ carrera, mats, onCambio }: { carrera: string; mats: Ma
       <T style={{ flex: 1, fontFamily: F.m, fontSize: 18, lineHeight: 23 }}>{tr(n)}</T><Icono d={carrera === n ? I.si : I.sigue} color={C.gris} tam={18} /></Pressable>)}</View>}
     {pruebas ? <><T style={{ marginTop: otra ? 0 : 18, marginBottom: 8 }}>{tr(otra ? 'Escogé tus pruebas:' : 'Tus pruebas:')}</T>
       <View style={e.filas}>{ORDEN.map((m) => <Ficha key={m} testID={`mat-${m}`} texto={tr(MATERIAS[m].nombre)} activa={mats.includes(m)} onPress={() => onCambio(carrera, mats.includes(m) ? mats.filter((x) => x !== m) : ORDEN.filter((x) => x === m || mats.includes(x)))} />)}</View>
-      <T style={{ fontSize: 16, lineHeight: 22, color: C.gris, marginTop: 12 }}>{tr('Datos del ciclo 2027, Campus Central. Confirmalos en sun.usac.edu.gt.')}</T></> : null}
+      <T style={{ fontSize: 16, lineHeight: 22, color: C.gris, marginTop: 12 }}>{carrera ? `${tr('Son las que pide tu carrera. Si te piden otra, tocala.')} ` : ''}{tr('Datos del ciclo 2027, Campus Central. Confirmalos en sun.usac.edu.gt.')}</T></> : null}
     <Boton testID="otra-carrera" tono="texto" style={{ marginTop: 10 }} texto={tr(otra ? 'Ver las carreras' : carrera ? 'Cambiar de carrera' : 'Mi carrera no está aquí')} onPress={() => { if (carrera) onCambio('', []); else setOtra(!otra); }} />
   </View>;
 }
