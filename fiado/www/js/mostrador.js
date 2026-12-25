@@ -6,6 +6,7 @@ import { leer, limpiar, raiz } from './vale.js';
 import { esIngles, deIngles, esCoreano } from './idiomas.js';
 
 const NOMBRES = new Set('ana maria marta martha rosa carmen juana lucia luz vilma sandra wendy heidy aura elsa gloria irma blanca mirna yesenia karla carla ingrid floridalma candelaria petrona telma dora zoila olga silvia brenda mayra lupe lupita guadalupe claudia patricia paty sonia norma nora lidia lesbia leticia lety miriam ericka erika evelyn jessica yesica karina karen katy monica veronica vero gabriela gaby andrea sofia isabel chabela elena estela esther ester delia delmy dina doris edith elvira emilia flor francisca concepcion concha chonita josefa julia laura lorena magda magdalena marina marleny mercedes meches nancy natalia ofelia pamela paola paula petronila raquel rebeca reina ruth sara susana teresa tere tomasa valeria virginia yolanda yoli jose juan carlos luis pedro mynor byron otto selvin nery julio mario victor edgar hugo rolando chepe beto neto paco kevin brandon brayan bryan elmer wilson erick erik fredy rigoberto tomas cristian danilo marvin miguel manuel jorge francisco antonio alberto roberto ricardo raul oscar pablo ramon rafael ruben samuel santiago sergio walter william wilmer josue jonathan henry gerson gustavo felipe fernando esteban ernesto enrique edwin eduardo diego david daniel cesar arturo armando angel andres alex alejandro abel tino toño tono quique lencho moncho nando memo peter john mary john mike susan linda james robert michael'.split(' '));
+const CANT = 'dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce|\\d+';
 const DEC = 'treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa', UNID = 'uno|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve';
 const PAR = 'hij[oa]|espos[oa]|mam[aá]|pap[aá]|herman[oa]|nuera|yerno|niet[oa]|vecin[oa]|prim[oa]|sobrin[oa]|cu[ñn]ad[oa]|suegr[oa]|muchach[oa]|patoj[oa]';
 // Palabras que distinguen a dos personas con el mismo nombre: "Marta vecina" no es "Marta"
@@ -22,6 +23,11 @@ function sinDe(s) {
 }
 const orden = s => s.replace(/^(?:f[ií][ae]le|f[ií][ae]mele|ap[uú]nt[ae](?:le|me|mele)?|an[oó]t[ae](?:le|me|mele)?|p[oó]ng[ae](?:le|me)|p[oó]n(?:le|me|ele)|agr[eé]g[au]e?(?:le|me)|c[aá]rg[au]e?(?:le|me)|s[uú]m[ae](?:le|me)|[eé]ch[ae](?:le|me))(?:\s+(?:ah[ií]|por favor|porfa))*[\s,]+(?=\S)/i, '').replace(/^ah[ií][\s,]+(?=al?\s)/i, '').replace(/^al\s+(?=\p{L})/iu, 'el ').replace(/^a\s+(?=\p{L})/iu, '');
 export function pulir(s) {
+  // "tres aguas, quince las tres": quince es por todo
+  s = s.replace(I(`[\\s,]+(?:a |por |son |en )?((?:q\\s?)?\\d+(?:\\.\\d+)?|(?:(?:${DEC})(?: y (?:${UNID}))?|\\p{L}+)(?: (?:quetzales|cincuenta|veinticinco|setenta y cinco))?) (?:por )?(?:l[oa]s|ambos) (${CANT})(?=[\\s,.]*$|\\s*,|\\s+y\\s|\\s+para\\s)`), (x, n) => numero(partir(n), 0) || /^q/i.test(n) ? ' ' + n : x);
+  // "vino por cinco de tortillas", "mi primo Wicho"
+  s = s.replace(I('B<(?:vino|pas[oó]) (?:a )?(?:por|traer|llevar|comprar)>B'), 'llevó');
+  { const m = I(`^((?:\\p{L}+[\\s,]+){0,3}?)mi (?:${PAR}|amig[oa]|cuate) (\\p{L}{3,})`).exec(s); if (m && !PRODUCTO.has(norm(m[2])) && !numero(partir(m[2]), 0) && !esPago(m[2]) && !esFio(m[2]) && !FIO.has(norm(m[2]))) s = m[1] + s.slice(m[0].length - m[2].length); }
   s = sinDe(s.replace(I(`B<(?:la|el) (?=(?:${TIT})\\s+(?!del?\\s)\\p{L}{3})`), '').replace(I('B<a un[oa](?=[\\s,.]*$|\\s*,|\\s+y\\s|\\s+quetzal)'), 'a 1'));
   return s.replace(/\bc\/\s?u\b/gi, 'cada uno').replace(/(?<!\p{L})(?:al?\s+)?(?:(?:tel[eé]?fono|tel|n[uú]mero|cel)\.?\s+)?(?<!\d)(?:\d{4}[- ]\d{4}|\d{8,})(?!\d)/giu, ' ')
     .replace(/(^|\s)\.(\d)/g, '$10.$2').replace(/(\d)\s*\+\s*(?=\d)/g, '$1 y ').replace(/(?<![\d.])(\d{1,3})[ .](\d{3})(?![\d.])/g, '$1$2')
@@ -42,6 +48,8 @@ function promesa(s, X, hoy) {
 // "ayer", "antier", "el lunes": el apunte lleva esa fecha
 function fecha(s, X, hoy) {
   if (/lo mismo|igual que|same/i.test(s)) return s;
+  // "...y me debe tres de ayer": lo de hoy no fue ayer
+  if (I('B<deb(?:e|ía|ia)>B.+ de (?:ayer|antier)[\\s.]*$').test(s) && montos(partir(s)).length > 1) { X.mezcla = true; return s.replace(I('B<(?:y )?(?:me )?deb(?:e|ía|ia)>B(.+) de (?:ayer|antier)[\\s.]*$'), ', $1 de antes'); }
   const pon = (re, f) => { const r = I(re), m = r.exec(s); if (m) { X.hace = f(m); s = s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length); } return !!m; };
   pon('B<(?:antes de ayer|anteayer|antier|그저께)>B[\\s,]*', () => 2) || pon('B<(?:ayer|anoche|yesterday)>B[\\s,]*|어제\\s*', () => 1) || pon(`B<el ${DOW}(?: pasado)?>B[\\s,]*`, m => ((hoy.getDay() - DIAS.indexOf(norm(m[1])) + 7) % 7) || 7);
   return s.trim().replace(/^[\s,.]+/, '');
@@ -50,7 +58,8 @@ const NIEGA = [I('B<(?:no|ni|nunca|tampoco) (?:(?:me|le|nos|se|lo|la|ha|han|va|a
 const CORRIGE = I('B<(?:me equivoqu[eé]|equivocad[oa]|equivocaci[oó]n|b[oó]rr[ea](?:me|le|lo|la|melo|mela|selo)?|borrar|qu[ií]te(?:le|lo|me|selo)?|qu[ií]ta(?:le|lo|me|selo)|quitar|r[eé]st[ea](?:le|me|lo)?|restar|corrij\\p{L}*|corr[ií]g\\p{L}*|cambi[eé](?:le|lo)|c[aá]mbi[ea](?:le|lo)|no eran?|est[aá] mal|estaba mal|minus|delete|undo|remove|erase|wrong)>B|빼\\s?줘|빼기|지워|취소|잘못');
 
 const pal = t => t && !t.num && /\p{L}/u.test(t.k);
-const recorta = s => s.replace(/^[\s,.;]+|[\s,.;]+$/g, '').replace(/^(?:y|pero|e|and|entonces|luego|después|ya)\s+/i, '').replace(/[\s,.;]+(?:y|pero|e|and|que|se|me|le|ya|solo|sólo|nada más)$/i, '').replace(/[\s,.;]+(?:y|pero|e)$/i, '');
+const recorta = s => { let y = s; do { s = y; y = recorta1(s); } while (y !== s); return y; };
+const recorta1 = s => s.replace(/^[\s,.;]+|[\s,.;]+$/g, '').replace(/^(?:y|pero|e|and|entonces|luego|después|ya)\s+/i, '').replace(/[\s,.;]+(?:y|pero|e|and|que|se|me|le|ya|solo|sólo|nada más)$/i, '').replace(/[\s,.;]+(?:y|pero|e)$/i, '');
 const CORTE_P = /^(pag|abon|dej[oó]|dejar|dejando|dej[aá]ndo|dio|trajo|cancel|recib|entreg|deposit|transfiri|mand[oó]$|devolvi)/i;
 const esPago = w => PAGO.has(norm(w)) && CORTE_P.test(w), esFio = w => /^(llev[oó]|lleva|llevando|llevar|sac[oó]|pidi[oó]|compr[oó]|agarr[oó]|quiere|pide|debe|debía|debia)$/i.test(w);
 
@@ -171,7 +180,7 @@ const buscado = (z, clientes) => { const N = ` ${norm(z)} `, sin = n => norm(n).
 
 // Últimas revisiones: lo que no calza se marca para que la persona lo vea
 function cierra(r, s, X, clientes, texto) {
-  r = { ...r, texto }; for (const k of ['paga', 'promete']) if (X[k] !== undefined && r.tipo === 'fio') r[k] = X[k]; if (X.hace) r.hace = X.hace;
+  r = { ...r, texto }; for (const k of ['paga', 'promete']) if (X[k] !== undefined && r.tipo === 'fio') r[k] = X[k]; if (X.hace) r.hace = X.hace; if (X.mezcla) r.duda = true;
   const c = r.cliente;
   if (c && r.dicho && norm(r.dicho) !== norm(c.nombre) && !(c.alias || []).includes(norm(r.dicho))) r.parecido = true;
   // "Marta vecina 5": puede ser otra Marta

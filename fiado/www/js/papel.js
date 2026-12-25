@@ -2,7 +2,8 @@
 import { dinero } from './core.js';
 // "3 Cocas" y al lado "3 × Q12" dice el tres dos veces: si va la operación, el nombre va sin número
 export const sinNum = n => { const s = n.replace(/^(?:\d+(?:\.\d+)?|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte)\s+/i, '').replace(/\s+(?:\d+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(?:개|병|봉지|캔|판|줄|팩|장|통|잔)$/, ''); return s ? s[0].toUpperCase() + s.slice(1) : n; };
-export const cosa = x => x.u ? sinNum(x.n) : x.n;
+export const may = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+export const cosa = x => may(x.u ? sinNum(x.n) : x.n);
 const cuenta = x => x.u ? `${String(x.q).replace('.5', '½').replace(/^0½/, '½')} × ${dinero(x.u)}` : '';
 
 // Dibuja un vale o un estado de cuenta y devuelve el lienzo. d: {tienda, titulo, no, fecha, nombre, filas:[{a, b, c}], total:[texto, cantidad], pie, sello}

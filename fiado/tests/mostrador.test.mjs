@@ -33,3 +33,8 @@ for (const [t, ...L] of [['Fíale a Karla 20 de pan', ['Karla', 20]], ['fiale a 
   ['Rosa cinco panes a uno', ['Rosa', 5]], ['Karla 20 pan y 15 leche', ['Karla', 35]], ['Karla 20 pan 15 leche 8 huevos', ['Karla', 43]], ['Karla 3 cocas y 2 aguas', ['Karla', 0]], ['don Pedro se llevó cuatro cervezas y me quedó debiendo 48', ['Don Pedro', 48]], ['tres cocas', ['', 0]]])
   test(t, () => assert.deepEqual(lee(t).R.map(r => [r.cliente?.nombre || r.nombre, r.centavos / 100]), L));
 test('dos apodos con distinta seña no son la misma persona', () => { const r = atender('el chino de la refa dos cervezas a doce', [{ id: 'x', nombre: 'El Chino de la Esquina' }]).R[0]; assert.equal(r.cliente, null); assert.equal(r.nombre, 'El Chino de la Refa'); assert.equal(r.centavos, 2400); });
+// Tercer grupo
+for (const [t, ...L] of [['Mynor el del taxi dos litros de Coca, treinta y seis los dos', ['Mynor el del Taxi', 36]], ['doña Chonita se llevó 2 Tortrix, 6 los dos', ['Doña Chonita', 6]], ['Rosa tres aguas, quince las tres', ['Rosa', 15]],
+  ['mi primo Wicho se llevó un cuarto de pollo veintiocho pero ya dejó diez', ['Wicho', 28], ['Wicho', 10]], ['mi vecina Rosa una Coca de diez', ['Rosa', 10]], ['Rosa un six de Gallo setenta y dos y ya me dio cien', ['Rosa', 72], ['Rosa', 100]],
+  ['la nena de doña Lupe vino por cinco pesos de tortillas', ['La Nena de Doña Lupe', 5]]])
+  test(t, () => assert.deepEqual(lee(t).R.map(r => [r.cliente?.nombre || r.nombre, r.centavos / 100]), L));

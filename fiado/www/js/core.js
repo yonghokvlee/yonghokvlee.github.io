@@ -30,7 +30,7 @@ export function pagos(paga, ahora = Date.now()) {
 }
 // Lo que pagaron este mes en los 10 días siguientes a un mensaje
 export const trasMensaje = (db, ahora = Date.now()) => { const d = new Date(ahora), a = new Date(d.getFullYear(), d.getMonth(), 1).getTime(); return db.movs.reduce((s, m) => m.tras && !m.anulado && m.t >= a ? s + m.c : s, 0); };
-const VENTANA = 3; // el día de pago y los 3 siguientes
+const OTRA = 7; // si ya se le escribió y sigue debiendo, se vuelve a recordar a la semana
 // A quién conviene cobrarle hoy y por qué.
 export function tocaHoy(db, ahora = Date.now()) {
   const h = hoy0(new Date(ahora)), S = saldos(db), out = [];
@@ -38,12 +38,13 @@ export function tocaHoy(db, ahora = Date.now()) {
     if (!(S[c.id] > 0)) continue;
     if (db.movs.some(m => m.cid === c.id && m.tipo === 'pago' && !m.anulado && m.t >= h)) continue; // hoy ya pagó algo
     const desde = debeDesde(db, c.id), dias = Math.round((h - hoy0(new Date(desde))) / DIA), aviso = c.aviso || 0;
-    if (c.promesa) { if (hoy0(new Date(c.promesa)) > h) continue; if (aviso < hoy0(new Date(c.promesa))) { out.push({ c, s: S[c.id], por: hoy0(new Date(c.promesa)) < h ? 'promesaV' : 'promesa', dias, f: c.promesa }); continue; } }
-    const p = pagos(c.paga || 'nose', ahora).antes;
-    if (p !== null && h - p <= VENTANA * DIA && aviso < p && desde < p) out.push({ c, s: S[c.id], por: 'pago', dias });
+    if (c.promesa) { if (hoy0(new Date(c.promesa)) > h) continue; if (aviso < hoy0(new Date(c.promesa)) || ahora - aviso > OTRA * DIA) { out.push({ c, s: S[c.id], por: hoy0(new Date(c.promesa)) < h ? 'promesaV' : 'promesa', dias, f: c.promesa }); } continue; }
+    // Pasó su día de pago y no ha pagado: sigue en la lista, como atrasado, hasta que pague
+    const p = pagos(c.paga || 'nose', ahora).antes, f = p === null ? null : pagos(c.paga, desde).sigue;
+    if (f !== null) { if (f <= h && desde < p && (aviso < f || aviso < p || ahora - aviso > OTRA * DIA)) out.push({ c, s: S[c.id], por: f === h ? 'pago' : 'tarde', dias, f }); }
     else if (dias >= 30 && ahora - aviso > 14 * DIA) out.push({ c, s: S[c.id], por: 'viejo', dias });
   }
-  const orden = { promesa: 0, promesaV: 1, pago: 2, viejo: 3 }; out.sort((a, b) => orden[a.por] - orden[b.por] || (a.por === 'viejo' ? b.dias - a.dias : 0) || b.s - a.s);
+  const orden = { promesaV: 0, tarde: 0, promesa: 1, pago: 2, viejo: 3 }; out.sort((a, b) => orden[a.por] - orden[b.por] || (a.por === 'pago' || a.por === 'promesa' ? 0 : b.dias - a.dias) || b.s - a.s);
   // De las cuentas viejas, solo las cinco más atrasadas cada día: una lista de treinta no se cobra
   let v = 0; return out.filter(x => x.por !== 'viejo' || ++v <= 5);
 }
