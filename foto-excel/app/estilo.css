@@ -64,7 +64,7 @@ label.campo{display:grid;gap:4px;font-size:14px;color:var(--suave)}label.campo s
 .fila::before{content:"";position:absolute;inset:0 auto 0 0;width:32px;background:var(--margen)}
 .nf{position:absolute;left:0;top:0;width:32px;line-height:48px;text-align:center;font-size:13px;font-weight:400;color:var(--suave)}
 .fila>header{display:flex;align-items:baseline;gap:8px;padding-top:13px}.fila>header span,.cuantas{font-size:14px;color:var(--suave)}.cuantas{padding-top:13px}
-.fin{display:flex;gap:8px;padding-bottom:14px}.fuera{width:48px;flex:none;display:grid;place-items:center;color:var(--suave)}.fuera .ico{width:18px}
+.fin{display:flex;gap:8px;padding-bottom:14px}.fuera{flex:none;padding:0 6px;font-size:15px;color:var(--suave)}
 .celdas{display:flex;flex-wrap:wrap;gap:14px 20px;padding:13px 0 14px}
 .celda{display:grid;align-content:start;gap:1px}.celda{max-width:100%}.celda.duda{flex:1 0 100%}
 .valor{min-height:44px;margin-bottom:-14px;display:flex;align-items:flex-start;text-align:left;font-size:17px;font-weight:500;color:var(--azul);white-space:nowrap}.larga .valor{white-space:normal;overflow-wrap:anywhere}
@@ -81,7 +81,7 @@ details{border-top:1px solid var(--linea)}summary{min-height:48px;display:flex;a
 .mapa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}.mapa span{overflow-wrap:anywhere}
 #pie{position:sticky;bottom:0;background:var(--fondo);border-top:1px solid var(--linea);z-index:2}#pie .ancho{padding:10px 20px;gap:0}
 #visor{position:fixed;inset:0;background:#111318;z-index:9;display:flex;flex-direction:column}#visor-caja{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}#visor-cerrar{margin:10px 20px;background:#fff;color:#15171d;font-weight:600;min-height:52px}
-#aviso{position:fixed;left:20px;right:20px;top:62px;margin:0 auto;max-width:480px;background:#18181f;color:#fff;border-radius:12px;padding:0 16px;z-index:8;opacity:0;pointer-events:none;transition:opacity .2s}#aviso.ver{opacity:1;padding:12px 16px}
+#aviso{position:fixed;left:20px;right:20px;top:62px;margin:0 auto;max-width:480px;background:#18181f;color:#fff;border-radius:12px;padding:0 16px;z-index:8;opacity:0;pointer-events:none;transition:opacity .2s}#aviso.ver{opacity:1;padding:12px 16px}#aviso.toca{pointer-events:auto;display:flex;justify-content:space-between;align-items:center;gap:16px}#aviso.toca:not(.ver){pointer-events:none}#aviso button{color:var(--marca-r);font-weight:650;white-space:nowrap;padding:0 4px;min-height:44px;margin:-10px 0}
 @media(max-width:340px){.hoja td,.hoja th{padding-inline:5px}}
 @media(min-width:700px){.figura .hoja td{max-width:none}.hoja table{font-size:14px}}
 @media(min-width:900px){h1{font-size:40px}.portada{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);max-width:1120px;margin:0 auto;padding:56px 20px 24px;gap:56px;align-items:center}.portada:not(:has(.figura)){grid-template-columns:minmax(0,680px);justify-content:center}.portada .ancho{margin:0;padding:0;max-width:none}.figura{height:470px;border-radius:3px;padding-top:44px}.papel{width:400px;font-size:16px;padding:20px 24px}.papel .cab b{font-size:18px}.papel .cab span{font-size:14px}.ren{grid-template-columns:30px 1fr 64px 74px;padding:5px 0}.portada h1{font-size:46px}.ancho.amplio{max-width:960px}.fila .ok{width:auto;padding:0 28px}#pie .gran{max-width:420px}#pie .gran{margin:0 auto}}
@@ -158,3 +158,25 @@ details{border-top:1px solid var(--linea)}summary{min-height:48px;display:flex;a
 @media(max-height:700px) and (max-width:699px){.intro .figura{height:290px}}
 #b-todos,#b-aqui{justify-self:start}
 @media(max-width:699px){.biblio .botones{flex-direction:column}.biblio .botones .gran{flex:none}}
+
+/* 확인: 사진, 표, 버튼이 작은 폰에서도 한눈에 들어오게 */
+.cabeza .chapa{margin:0;flex:none;max-width:55%}.cabeza .chapa span,.chapa>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fila.abierta{background:var(--fondo);box-shadow:inset 3px 0 0 var(--azul)}.fila.abierta .celda{flex:1 1 132px}.fila.abierta .celda.larga{flex-basis:100%}
+.rejilla td{cursor:cell}#tabla{position:relative}#tabla.mas::after{content:"";position:absolute;top:0;bottom:0;right:-20px;width:26px;pointer-events:none;background:linear-gradient(90deg,transparent,light-dark(#18181f2e,#000a))}
+#b-guardar[data-paso=duda]{background:var(--marca-r);color:light-dark(#18181f,#fff)}#b-guardar[data-paso=mirar]{background:var(--margen);color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--tinta)}
+#fondo{height:1px}
+.listo h1{overflow-wrap:anywhere}.listo .chapa{justify-self:start;margin:0 0 -8px}
+.zona{display:grid;gap:12px}
+@media(max-width:699px){.ancho.amplio{padding-top:16px;gap:14px}.ancho.amplio h2{font-size:20px}.rejilla tbody td,.rejilla thead th{padding-inline:7px}.rejilla td canvas{height:22px;max-width:170px}.rejilla td span{font-size:15px}.rejilla tr>th:first-child{width:34px;min-width:34px}.rejilla tbody th button{width:34px}.rejilla td{max-width:190px}.rejilla td span{overflow:hidden;text-overflow:ellipsis}}
+@media(min-width:900px){#tabla.mas::after{right:0}}
+@media(min-width:1000px){
+  .zona{border:1.5px dashed color-mix(in srgb,var(--tinta) 32%,transparent);border-radius:16px;padding:20px 22px;gap:14px;background:var(--margen)}.zona .destino{justify-content:flex-start;background:none}.zona .gran{margin:0}.sobre .zona{border-color:var(--azul);background:color-mix(in srgb,var(--azul) 8%,var(--fondo))}
+  .fila.abierta .celda{flex:1 1 150px}.biblio{max-width:860px}
+}
+.larga .valor{margin-bottom:0;min-height:36px}
+@media(max-width:699px) and (max-height:700px){.casa h1{font-size:31px}.muestra .frente{min-height:46px;margin-top:20px;padding-bottom:16px}.casa.nueva .ancho{padding-block:16px}}
+@media(max-width:480px){#pie .botones .seg{font-size:15px}#pie .botones .gran{padding-inline:12px}}
+@media(min-width:900px){.rejilla tbody td,.rejilla thead th{padding-inline:14px}}
+.zona .ayuda{text-align:left!important}.zona #lector{margin:0;min-height:0}
+@media(min-width:1000px){.casa h1+.zona,.casa .mesa+.zona{margin-top:14px}}
+@media(max-width:480px){.cabeza .chapa small{display:none}#pie .botones .gran{gap:7px}#pie .botones .seg{padding:0 12px}}

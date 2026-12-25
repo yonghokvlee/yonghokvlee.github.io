@@ -59,6 +59,12 @@
     return docs.find((d) => { const S = d.filas.map((f) => new Set(f.map((v, j) => (d.cols[j].t === "number" ? String(numero(v) ?? "") : huella(v))))); return L.filter((f) => S.some((s) => f.every((v) => s.has(v)))).length >= Math.max(2, L.length * .8); }) || null;
   }
 
+  // 엑셀 파일 자체에 이미 같은 줄들이 있는지. 앱의 목록에서 지운 서류나 다른 곳에서 적은 줄도 잡는다
+  function enExcel(x, r) {
+    const h = (c, v) => (v === null || v === undefined || v === "" ? "" : c.type === "number" || typeof v === "number" ? String(numero(v) ?? "") : huella(String(v))), C = r.cols.filter((c) => !c.nueva), F = x.filas.slice(-3000).map((f) => Object.fromEntries(C.map((c) => [c.c, h(c, f.v[c.c])])));
+    const L = r.m.rows.map((f) => C.map((c) => [c.c, h(c, f[c.c]?.text)]).filter(([, v]) => v.length > 1)).filter((f) => f.length > 2); return L.length > 1 && L.filter((f) => F.some((g) => f.every(([c, v]) => g[c] === v))).length >= L.length * .8;
+  }
+
   // 새 엑셀의 이름: 서류 종류로 짓는다. 모르면 거래처
   const TIPOS = [[/packing\s*list|패킹/i, ["Packing list", "Packing list", "패킹리스트"]], [/planilla|horas|hours|근무|잔업/i, ["Horas", "Hours", "근무 시간"]], [/inventario|inventory|existencia|재고/i, ["Inventario", "Inventory", "재고"]], [/factura|invoice|세금계산서/i, ["Facturas", "Invoices", "세금계산서"]], [/거래명세/i, ["Facturas", "Invoices", "거래명세서"]], [/purchase\s*order|orden de compra|발주/i, ["Órdenes", "Purchase orders", "발주서"]], [/recibo|ticket|receipt|영수증/i, ["Recibos", "Receipts", "영수증"]], [/env[ií]o|remisi[oó]n|delivery/i, ["Envíos", "Deliveries", "납품서"]]];
   const tipo = (textos, l) => { const s = textos.join("\n"), x = TIPOS.map(([re, n]) => [s.search(re), n]).filter((v) => v[0] >= 0).sort((a, b) => a[0] - b[0])[0]; return x ? x[1][{ es: 0, en: 1, ko: 2 }[l] ?? 0] : ""; };
@@ -73,6 +79,6 @@
   // 쓰던 엑셀 가운데 이 서류의 제목과 더 잘 맞는 것
   function mejor(destinos, actual, rotulos, desc) { let b = null; const L = rotulos.filter(Boolean); if (L.length < 2) return null; for (const d of destinos) { if (d === actual || d.tipo === "pc") continue; let c; try { c = desc(d).columns.filter((x) => x.type !== "formula" && !x.seq); } catch { continue; } const n = L.filter((l) => c.some((k) => root.TABLA.labelScore(l, k, {}) >= .8)).length, s = n / Math.max(L.length, 1); if (n >= 2 && s >= .75 && (!b || s > b.s)) b = { d, s }; } return b && b.d; }
 
-  const api = { igualM, noCuadra, impuesto, porNombre, numeroDe, ficha, resumen, buscar, precios, antes, cambios, repetido, meses, mes, tsv, precio, nombreDe, dia, mejor, tipo, numero, moneda };
+  const api = { enExcel, igualM, noCuadra, impuesto, porNombre, numeroDe, ficha, resumen, buscar, precios, antes, cambios, repetido, meses, mes, tsv, precio, nombreDe, dia, mejor, tipo, numero, moneda };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.ARCHIVO = api;
 })(typeof self !== "undefined" ? self : globalThis);
