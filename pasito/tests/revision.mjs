@@ -1,6 +1,8 @@
 // Saca de la app los textos en español para el Excel de revisión: node tests/revision.mjs > datos.json
-import * as E from "../www/engine.js"; import * as I from "../www/i18n.js"; import * as Vc from "../www/vacunas.js"; import { LUGARES } from "../www/viaje.js";
+import { JUEGOS } from "../www/juegos.js"; import { CLAVES as T, MAT, ALERTAS } from "../www/textos.js"; import { VAC, VAC_SRC } from "../www/vacunas.js";
+const e = k => T[k][0];
 console.log(JSON.stringify({
-  a: E.ACTS.map(a => ({ id: a.id, area: I.AREA_NAMES[a.area][0], step: a.step, min: a.min, mats: a.mats.map(m => I.MAT[m][0]).join(", ") || "Nada", tags: a.tags, es: a.es })),
-  proof: Object.entries(I.PROOF).map(([k, p]) => [I.AREA_NAMES[k][0], p[0], p[3]]), red: I.KEYS.red[0], ev: I.KEYS.ev[0], tips: I.TIPS.map(x => [x[0], x[1]]), vac: Vc.VAC.map(v => [v.m, v.es]), src: Vc.VAC_SRC, cen: I.CENTERS, viaje: LUGARES.map(l => [l[1][0], l[2].map(x => x[0]).join("\n")]),
+  a: JUEGOS.map(j => ({ area: e("p_" + j.area), paso: j.paso, min: j.min, mats: j.mats.map(m => MAT[m][0]).join(", ") || "Nada", tags: j.tags, habla: j.area === "auto" ? [1, 3] : j.habla || [1, 3], cambia: j.cambia, es: j.es })),
+  frases: [...ALERTAS[0].map(x => ["Señales para consultar pronto", x]), ...["urge_h", "urge_t", "consulte", "habla_h", "habla_t", "lost_h", "lost_t", "racha_t", "no_t", "llama_t", "copia_t", "ev_t", "doc_t", "medico", "vac_warn", "vac_mito", "vac_out_t"].map(k => [{ u: "Emergencias", c: "Emergencias", h: "Oído y desarrollo", l: "Cuando pierde habilidades", r: "Después de varios días difíciles", n: "Cuando no quiso jugar", e: "Lo que la app dice de sí misma", d: "Cuándo ir al médico", m: "Primera pantalla", v: "Vacunas" }[k[0] === "l" && k !== "lost_h" && k !== "lost_t" || k === "copia_t" ? "n" : k[0]], e(k)])],
+  vac: VAC.map(v => [v.m, v.es]), src: VAC_SRC,
 }));
