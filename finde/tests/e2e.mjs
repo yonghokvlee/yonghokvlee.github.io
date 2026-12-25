@@ -31,7 +31,7 @@ const casos = {
   },
   async 'sin configurar nada ya hay tres planes'() { const { p, errores } = await abrir({ escala: 2 }); assert.equal((await picks(p)).length, 3); assert.deepEqual(errores, []); await p.screenshot({ path: 'pruebas/inicio.png' }); },
   async 'Instagram y la publicación original abren a un toque'() {
-    const { p, c, salio } = await abrir(); const id = (await picks(p))[0]; await p.getByTestId(`abrir-${id}`).click();
+    const { p, c, salio } = await abrir(); const id = (await picks(p)).find((x) => agenda.eventos.find((e) => e.id === x).instagram); await p.getByTestId(`abrir-${id}`).click();
     for (const b of ['insta', 'fuente']) { const [n] = await Promise.all([c.waitForEvent('page'), p.getByTestId(`${b}-${id}`).click()]); await n.waitForLoadState(); }
     const e = agenda.eventos.find((x) => x.id === id); assert.ok(salio.includes(e.instagram) && salio.includes(e.fuente.url), salio.join());
   },
@@ -56,7 +56,7 @@ const casos = {
   async 'sin nada gratis lo dice y muestra lo que cuesta'() { const { p } = await abrir({ remoto: { ...agenda, eventos: agenda.eventos.map((e) => (e.precio === 0 ? { ...e, precio: 5 } : e)) } }); await p.getByText('Q5').first().waitFor(); await p.getByTestId('gratis').click(); assert.equal(await p.getByTestId('pagados').count(), 1); assert.ok((await picks(p)).length); },
   async 'la agenda nueva llega sin actualizar la app'() {
     const e = { ...agenda.eventos[0], id: 'nuevo', titulo: { es: 'Plan nuevo', en: 'New', ko: '새 행사' }, zona: 'Zona 9', lugar: 'Otro lugar' };
-    const { p } = await abrir({ remoto: { ...agenda, actualizado: '2026-12-26', eventos: [e, ...agenda.eventos] } }); await p.getByText('Plan nuevo').waitFor({ timeout: 5000 });
+    const { p } = await abrir({ remoto: { ...agenda, actualizado: '2026-12-26', eventos: [e, ...agenda.eventos] } }); await p.getByTestId('ver-eventos').click(); await p.getByText('Plan nuevo').waitFor({ timeout: 5000 });
   },
   async 'el anuncio va debajo de los tres planes, dice Anuncio y no tapa los enlaces'() {
     const x = { es: 'Fiesta de prueba', en: 'Test party', ko: '테스트' }, p0 = { id: 'x', negocio: 'Negocio', titulo: x, texto: x, url: 'https://ejemplo.com/', desde: '2026-12-01', hasta: '2026-12-31' };
@@ -65,14 +65,18 @@ const casos = {
     assert.ok((await a.boundingBox()).y > (await p.getByTestId(`pick-${ids[2]}`).boundingBox()).y); await a.scrollIntoViewIfNeeded(); await p.screenshot({ path: 'pruebas/anuncio.png' });
     await p.getByTestId(`abrir-${ids[0]}`).click(); const [n] = await Promise.all([c.waitForEvent('page'), p.getByTestId(`fuente-${ids[0]}`).click()]); await n.waitForLoadState(); assert.ok(salio.includes(agenda.eventos.find((e) => e.id === ids[0]).fuente.url));
   },
-  async 'la semana se abre solo si la persona lo pide'() { const { p } = await abrir({ escala: 2 }); assert.equal(await p.locator('[data-testid^="semana-"]').count(), 0); await p.getByTestId('ver-semana').click(); await p.getByTestId('compartir-semana').scrollIntoViewIfNeeded(); assert.ok(await p.locator('[data-testid^="semana-"]').count() >= 5); await p.screenshot({ path: 'pruebas/semana.png' }); },
   async 'las licencias completas se leen sin salir de la app'() { const { p, salio } = await abrir({ prefs: { idioma: 'es', edad: 4, zona: 'Zona 10', paso: 3 } }); await p.getByTestId('perfil').click(); await p.getByTestId('licencias').click(); await p.getByText('SIL OPEN FONT LICENSE').first().waitFor({ state: 'attached' }); await p.getByTestId('volver-licencias').click(); await p.getByTestId('cerrar-ajustes').click(); assert.deepEqual(salio, []); },
   async 'los ajustes enlazan la política de privacidad'() { const { p, salio } = await abrir({ prefs: { idioma: 'es', edad: 4, zona: 'Zona 10', paso: 3 } }); await p.getByTestId('perfil').click(); const [q] = await Promise.all([p.context().waitForEvent('page'), p.getByTestId('privacidad').click()]); await q.waitForLoadState(); assert.ok(salio.some((u) => u.endsWith('/finde/privacidad.html'))); },
   async 'al lanzar no hay ningún anuncio'() { const { p } = await abrir(); assert.equal(await p.locator('[data-testid^="anuncio-"]').count(), 0); assert.ok(!/Anuncio/.test(await p.getByTestId('listo').innerText())); },
-  async 'más planes sale de diez en diez'() { const { p } = await abrir(); const n = () => p.locator('[data-testid^="evento-"]').count(), ya = await n(); await p.getByTestId('ver-mas').click(); assert.equal(await n(), ya + 10); await p.getByTestId('otra-tanda').click(); assert.equal(await n(), ya + 20); },
+  async 'los lugares de siempre salen de diez en diez y llenan la lista en febrero'() { const { p } = await abrir({ fecha: '2027-02-13T09:00:00-06:00' }); await p.getByTestId('todos-eventos').click(); await p.getByTestId('sin-eventos').waitFor(); const n = () => p.getByTestId('siempre').locator('[data-testid^="evento-"]').count(); assert.equal(await n(), 10); await p.getByTestId('otra-tanda').click(); assert.equal(await n(), 20); },
+  async 'otra idea cambia el primero, y lo que ya visitaron no vuelve a salir'() {
+    const { p, errores } = await abrir({ prefs: { idioma: 'es', edad: 4, zona: 'Zona 10', paso: 3 } }), [a] = await picks(p); await p.getByTestId('otra').click(); assert.ok(!(await picks(p)).includes(a));
+    const [b] = await picks(p); await p.getByTestId(`abrir-${b}`).click(); await p.getByTestId(`fuimos-${b}`).click(); await p.getByTestId('apartado').waitFor(); await p.getByTestId('cerrar-detalle').click(); await p.reload(); await p.getByTestId('listo').waitFor(); const v = await picks(p); assert.equal(v.length, 3); assert.ok(!v.includes(a) && !v.includes(b)); assert.deepEqual(errores, []);
+  },
+  async 'cómo llegar está a un toque en la primera tarjeta'() { const { p, c, salio } = await abrir(); const [id] = await picks(p); const [n] = await Promise.all([c.waitForEvent('page'), p.getByTestId(`ir-${id}`).click()]); await n.waitForLoadState(); assert.ok(salio.some((u) => u.startsWith('https://www.google.com/maps/dir/'))); },
   async 'un plan publicado con la app abierta aparece sin cerrarla'() {
     const remoto = { ...agenda, actualizado: '2026-12-26' }, e = { ...agenda.eventos.find((x) => x.precio === 0 && x.techo), id: 'nuevo-vivo', lugar: 'Lugar nuevo', zona: 'Zona 10', titulo: { es: 'Recién publicado', en: 'New', ko: '새 행사' }, cuando: [{ desde: '2026-12-26', hasta: '2026-12-26', de: '15:00' }], puntual: true, fijo: undefined };
-    const { p } = await abrir({ remoto, reloj: true }); assert.equal(await p.getByText('Recién publicado').count(), 0);
+    const { p } = await abrir({ remoto, reloj: true }); await p.getByTestId('ver-eventos').click(); assert.equal(await p.getByText('Recién publicado').count(), 0);
     remoto.eventos = [e, ...agenda.eventos]; await p.clock.runFor(10 * 60_000 + 500); await p.getByText('Recién publicado').waitFor({ timeout: 5000 });
   },
   async 'los eventos se ven por fecha y por centro comercial, con mapa e Instagram a un toque'() {
@@ -95,7 +99,7 @@ const casos = {
   async 'en pantalla ancha la lista usa más columnas y no se estira'() { const { p } = await abrir({ prefs: { paso: 3 } }); await p.setViewportSize({ width: 1500, height: 900 }); await p.getByTestId('ver-eventos').click(); await p.waitForTimeout(200); assert.ok((await p.getByTestId('eventos').boundingBox()).width <= 1040); assert.ok((await p.getByTestId('ver-eventos').boundingBox()).width < 200); await p.screenshot({ path: 'pruebas/ancha.png' }); },
   async 'la edad llega hasta antes de primaria'() { const { p } = await abrir({ prefs: null }); assert.equal(await p.getByTestId('p-edad-6').count(), 1); assert.equal(await p.getByTestId('p-edad-7').count(), 0); },
   async 'una agenda dañada se ignora'() { const { p, errores } = await abrir({ remoto: { version: 9 } }); await p.waitForTimeout(300); assert.equal((await picks(p)).length, 3); assert.deepEqual(errores, []); },
-  async 'inglés y coreano completos'() { for (const i of ['en', 'ko']) { const { p, errores } = await abrir({ escala: 2 }); await p.getByTestId(`idioma-${i}`).click(); await p.waitForTimeout(150); const t = await p.getByTestId('listo').innerText(); assert.ok(!/undefined|Gratis\b/.test(t)); assert.deepEqual(errores, []); await p.screenshot({ path: `pruebas/idioma-${i}.png` }); } },
+  async 'inglés y coreano completos'() { for (const i of ['en', 'ko']) { const { p, errores } = await abrir({ escala: 2 }); await p.getByTestId('perfil').click(); await p.getByTestId(`idioma-${i}`).click(); await p.getByTestId('cerrar-ajustes').click(); await p.waitForTimeout(150); const t = await p.getByTestId('listo').innerText(); assert.ok(!/undefined|Gratis\b/.test(t)); assert.deepEqual(errores, []); await p.screenshot({ path: `pruebas/idioma-${i}.png` }); } },
 };
 let mal = 0;
 await Promise.all(Object.entries(casos).filter(([n]) => !process.argv[2] || n.includes(process.argv[2])).map(async ([n, f]) => { try { await f(); console.log('ok  ', n); } catch (e) { mal++; console.log('MAL ', n, '\n   ', e.message.split('\n').slice(0, 4).join('\n    ')); } }));

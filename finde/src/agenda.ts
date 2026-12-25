@@ -24,6 +24,11 @@ export function porVenir(eventos: Evento[], p: Perfil, hoy: string, ahora: numbe
   }).sort((a, b) => a.fecha.localeCompare(b.fecha) || +b.plan.razones.includes('soloHoy') - +a.plan.razones.includes('soloHoy') || (a.plan.periodo.de ?? '99').localeCompare(b.plan.periodo.de ?? '99') || a.plan.evento.id.localeCompare(b.plan.evento.id));
 }
 
+/** Lugares que abren todo el año, del más cercano al más lejano. Así la lista nunca queda vacía entre un evento y otro. */
+export function lugares(eventos: Evento[], p: Perfil, hoy: string, ahora: number): (Plan & { fecha: string })[] {
+  const c = contexto(p, hoy, ahora);
+  return eventos.filter((e) => e.fijo && diasEntre(hoy, fin(e)) >= CERCA).flatMap((e) => siguiente(e, c) ?? []).sort((a, b) => (a.lejos ?? 0) - (b.lejos ?? 0) || b.puntos - a.puntos || a.evento.id.localeCompare(b.evento.id));
+}
 /** Centros comerciales. El Instagram es el que enlaza el sitio oficial de cada uno; sin ese enlace no se pone. */
 export const CENTROS: { nombre: string; zona: string; en: RegExp; instagram?: string }[] = [
   { nombre: 'Interplaza Villalobos', zona: 'Villa Nueva', en: /Interplaza/, instagram: 'interplazavillalobos' },

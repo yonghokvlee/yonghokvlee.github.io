@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-24",
+  "actualizado": "2026-12-25",
   "eventos": [
     {
       "id": "pla-chocolateria-1226",
@@ -40,7 +40,7 @@
         "en": "Make chocolates together",
         "ko": "함께 초콜릿 만들기"
       },
-      "foto": "dulce"
+      "foto": "chocolate"
     },
     {
       "id": "pla-santa-1226",
@@ -234,7 +234,9 @@
         "ko": "만지고 놀며 배우기"
       },
       "foto": "lugar-ninos",
-      "fijo": true
+      "fijo": true,
+      "adulto": 50,
+      "libreHasta": 2
     },
     {
       "id": "miraflores-nahual-1227",
@@ -308,7 +310,11 @@
           "desde": "2026-12-27",
           "hasta": "2026-12-27",
           "de": "10:00",
-          "a": "16:00"
+          "a": "16:00",
+          "pausa": [
+            "13:00",
+            "14:00"
+          ]
         },
         {
           "desde": "2026-12-29",
@@ -341,7 +347,7 @@
         "en": "Spot the baby in the nativity",
         "ko": "구유 속 아기 예수 찾기"
       },
-      "foto": "luces"
+      "foto": "nacimiento"
     },
     {
       "id": "zoo-noches-luna-2027",
@@ -387,7 +393,8 @@
         "en": "The zoo, but at night",
         "ko": "밤에 만나는 동물원"
       },
-      "foto": "lugar-casa-te"
+      "foto": "lugar-casa-te",
+      "adulto": 75
     },
     {
       "id": "arbol-gallo-2026",
@@ -424,7 +431,7 @@
         "en": "The city's giant Christmas tree",
         "ko": "거대한 크리스마스트리 보러 가기"
       },
-      "foto": "arbolito"
+      "foto": "arbolluz"
     },
     {
       "id": "eegsa-berlin-2026",
@@ -503,7 +510,10 @@
         "en": "Little gifts around the plaza",
         "ko": "광장에서 작은 선물 구경"
       },
-      "foto": "bazar"
+      "ideal": [
+        0,
+        10
+      ]
     },
     {
       "id": "condado-school-0117",
@@ -539,43 +549,11 @@
         "en": "Get ready for back to school",
         "ko": "새 학기를 준비하는 만들기"
       },
-      "foto": "crayones"
-    },
-    {
-      "id": "condado-doggy-0124",
-      "categoria": "aire",
-      "titulo": {
-        "es": "Doggy Sunday",
-        "en": "Doggy Sunday",
-        "ko": "강아지와 보내는 일요일"
-      },
-      "lugar": "Condado Concepción, Parque Ecológico",
-      "zona": "Carretera a El Salvador",
-      "cuando": [
-        {
-          "desde": "2027-01-24",
-          "hasta": "2027-01-24",
-          "de": "10:00"
-        }
-      ],
-      "precio": 45,
-      "edad": null,
-      "fuente": {
-        "nombre": "Condado Concepción",
-        "url": "https://www.condadoconcepcion.com/entretenimiento",
-        "tipo": "oficial"
-      },
-      "verificado": "2026-12-24",
-      "puntual": true,
-      "peques": false,
-      "techo": false,
-      "instagram": "https://www.instagram.com/condadoconcepcion/",
-      "gancho": {
-        "es": "Paseo con perritos",
-        "en": "A morning with dogs",
-        "ko": "강아지와 함께하는 나들이"
-      },
-      "foto": "perro"
+      "foto": "lapices",
+      "ideal": [
+        4,
+        10
+      ]
     },
     {
       "id": "lomas-pamplona",
@@ -681,7 +659,7 @@
           ]
         }
       ],
-      "precio": 60,
+      "precio": 30,
       "edad": null,
       "fuente": {
         "nombre": "Zoológico La Aurora",
@@ -692,9 +670,9 @@
       "peques": true,
       "techo": false,
       "nota": {
-        "es": "Q60 adultos y Q30 niños (diciembre 2026). La Granjita está renovada: de 11 a 13 se cepillan cabras por Q5 más. Abre el 25 de diciembre y el 1 de enero; cierra el 24 y el 31.",
-        "en": "Q60 adults and Q30 children (December 2026). The petting farm is renovated: goat brushing 11 to 1 for Q5 more. Open December 25 and January 1; closed on the 24th and 31st.",
-        "ko": "어른 Q60, 아이 Q30이에요(2026년 12월). 꼬마 농장이 새로 단장했고, 11시~13시에 Q5를 더 내면 염소를 빗질할 수 있어요. 12월 25일과 1월 1일은 열고, 24일과 31일은 쉬어요."
+        "es": "Q60 adultos y Q30 niños (diciembre 2026). En la Granjita, de 11 a 13 se cepillan cabras por Q5 más.",
+        "en": "Q60 adults, Q30 children (December 2026). At the petting farm you can brush goats from 11 to 1 for Q5 more.",
+        "ko": "어른 Q60, 아이 Q30이에요(2026년 12월). 꼬마 농장에서는 11시~13시에 Q5를 더 내면 염소를 빗질할 수 있어요."
       },
       "instagram": "https://www.instagram.com/zoolaaurora/",
       "fijo": true,
@@ -707,7 +685,8 @@
         "en": "Which animal do you want to see first?",
         "ko": "어떤 동물부터 보러 갈까?"
       },
-      "foto": "lugar-zoo"
+      "foto": "lugar-zoo",
+      "adulto": 60
     },
     {
       "id": "miraflores-museo",
@@ -779,7 +758,8 @@
         "en": "Maya pots and figures",
         "ko": "마야의 그릇과 조각 구경"
       },
-      "foto": "lugar-miraflores"
+      "foto": "lugar-miraflores",
+      "adulto": 35
     },
     {
       "id": "munae",
@@ -880,7 +860,6 @@
           "de": "10:00",
           "a": "16:00",
           "dias": [
-            0,
             6
           ],
           "salvo": [
@@ -896,6 +875,33 @@
             "2027-12-24",
             "2027-12-25",
             "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "16:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "pausa": [
+            "13:00",
+            "14:00"
           ]
         },
         {
@@ -945,7 +951,11 @@
         "en": "How Guatemala used to be",
         "ko": "옛 과테말라 살펴보기"
       },
-      "foto": "techo"
+      "nota": {
+        "es": "El domingo cierra de 13:00 a 14:00.",
+        "en": "Closed from 1 to 2 pm on Sundays.",
+        "ko": "일요일에는 13시~14시에 문을 닫아요."
+      }
     },
     {
       "id": "sexta-luces",
@@ -984,7 +994,7 @@
         "en": "Christmas lights and a stroll on La Sexta",
         "ko": "불 켜진 거리를 함께 산책"
       },
-      "foto": "lugar-sexta"
+      "foto": "calleluces"
     },
     {
       "id": "mixco-hielo",
@@ -1051,7 +1061,7 @@
         "en": "Ice skating in the park",
         "ko": "공원에서 스케이트 타기"
       },
-      "foto": "patinar"
+      "foto": "patines"
     },
     {
       "id": "eco-cayala",
@@ -1123,7 +1133,8 @@
         "en": "Cross a hanging bridge",
         "ko": "흔들다리 건너기"
       },
-      "foto": "escalar"
+      "adulto": 20,
+      "foto": "colgante"
     },
     {
       "id": "erick-barrondo",
@@ -1207,9 +1218,9 @@
       },
       "foto": "bicicleta",
       "nota": {
-        "es": "Horario de fin de año del Ministerio de Cultura: 24 y 31, hasta el mediodía; 25 y 1, de 9 a 17.",
-        "en": "Holiday hours from the Ministry of Culture: Dec 24 and 31 until noon; Dec 25 and Jan 1, 9 to 5.",
-        "ko": "문화체육부가 발표한 연말 시간이에요. 24일과 31일은 낮 12시까지, 25일과 1월 1일은 9시~17시."
+        "es": "En diciembre de 2026 el Ministerio de Cultura publicó sus horarios de fin de año. No encontramos el horario de cada día: confirmá si van temprano o tarde.",
+        "en": "The Ministry of Culture posted holiday hours in December 2026. We couldn’t find the everyday hours, so check first if you’re going early or late.",
+        "ko": "2026년 12월에 문화체육부가 발표한 연말 시간을 참고했어요. 평소 시간표는 찾지 못했으니, 이른 아침이나 저녁에 간다면 먼저 확인하세요."
       }
     },
     {
@@ -1360,8 +1371,7 @@
         "es": "Saltar hasta cansarse",
         "en": "Jump until you drop",
         "ko": "지칠 때까지 점프"
-      },
-      "foto": "brincar"
+      }
     },
     {
       "precio": null,
@@ -1511,8 +1521,7 @@
         "es": "Saltar hasta cansarse",
         "en": "Jump until you drop",
         "ko": "지칠 때까지 점프"
-      },
-      "foto": "brincar"
+      }
     },
     {
       "precio": null,
@@ -1662,11 +1671,10 @@
         "es": "Saltar hasta cansarse",
         "en": "Jump until you drop",
         "ko": "지칠 때까지 점프"
-      },
-      "foto": "brincar"
+      }
     },
     {
-      "precio": 2,
+      "precio": 1,
       "edad": null,
       "verificado": "2026-12-23",
       "peques": false,
@@ -1760,7 +1768,8 @@
         "en": "Old locomotives up close",
         "ko": "옛 기관차를 가까이에서"
       },
-      "foto": "lugar-tren"
+      "foto": "lugar-tren",
+      "adulto": 2
     },
     {
       "id": "kanajuyu",
@@ -1806,7 +1815,7 @@
           ]
         }
       ],
-      "precio": 10,
+      "precio": 5,
       "edad": null,
       "peques": false,
       "techo": false,
@@ -1832,7 +1841,8 @@
         "en": "Blanket, snacks and a pond",
         "ko": "돗자리, 간식, 작은 호수"
       },
-      "foto": "picnic"
+      "foto": "picnic",
+      "adulto": 10
     },
     {
       "edad": null,
@@ -1992,7 +2002,7 @@
         "en": "Stories in a quiet corner",
         "ko": "조용한 자리에서 동화 읽기"
       },
-      "foto": "libro"
+      "foto": "cuentos"
     },
     {
       "edad": null,
@@ -2112,8 +2122,7 @@
         "es": "Una hora de puros saltos",
         "en": "A full hour of jumping",
         "ko": "한 시간 내내 점프"
-      },
-      "foto": "brincar"
+      }
     },
     {
       "id": "pradera-trencito",
@@ -2211,7 +2220,8 @@
         "en": "A little train ride",
         "ko": "꼬마 기차 한 바퀴"
       },
-      "foto": "locomotora"
+      "foto": "locomotora",
+      "adulto": 20
     },
     {
       "id": "feria-libro-55",
@@ -2260,7 +2270,7 @@
         "en": "Let your kid pick a book",
         "ko": "아이가 직접 고르는 책"
       },
-      "foto": "libro"
+      "foto": "cuentos"
     },
     {
       "id": "magic-forest",
@@ -2325,7 +2335,7 @@
         "en": "Playtime at the mall",
         "ko": "쇼핑몰에서 노는 시간"
       },
-      "foto": "brincar"
+      "foto": "tobogan"
     },
     {
       "id": "mapa-relieve",
@@ -2396,7 +2406,9 @@
         "en": "See tiny volcanoes",
         "ko": "작은 화산 구경"
       },
-      "foto": "lugar-relieve"
+      "foto": "lugar-relieve",
+      "adulto": 5,
+      "libreHasta": 6
     },
     {
       "id": "museo-ixchel",
@@ -2594,7 +2606,8 @@
         "en": "Burn off some energy",
         "ko": "신나게 뛰며 에너지 쏟기"
       },
-      "foto": "juegos"
+      "adulto": 15,
+      "foto": "tobogan"
     },
     {
       "id": "pasos-pedales",
@@ -2662,7 +2675,8 @@
         "en": "Ride on a street with no cars",
         "ko": "차 없는 길에서 자전거 타기"
       },
-      "foto": "lugar-americas"
+      "foto": "lugar-americas",
+      "dudoso": true
     },
     {
       "id": "iv-barro-1223",
@@ -2705,7 +2719,6 @@
         "en": "Paint a clay figure",
         "ko": "점토 인형에 색칠하기"
       },
-      "foto": "barro",
       "compra": 50
     },
     {
@@ -2750,8 +2763,7 @@
         "es": "Conozcan a los duendes",
         "en": "Meet the elves",
         "ko": "요정들과 만나기"
-      },
-      "foto": "adornos"
+      }
     },
     {
       "id": "iv-santa",
@@ -2830,8 +2842,7 @@
         "es": "Un rincón para jugar sin prisa",
         "en": "A corner to play at your pace",
         "ko": "느긋하게 노는 공간"
-      },
-      "foto": "bloques"
+      }
     },
     {
       "id": "iv-esfera",
@@ -3049,8 +3060,8 @@
         "en": "Make a candy holder",
         "ko": "사탕 담는 통 만들기"
       },
-      "foto": "dulce",
-      "compra": 50
+      "compra": 50,
+      "foto": "chocolate"
     },
     {
       "id": "iv-slime-0102",
@@ -3095,7 +3106,6 @@
         "en": "Slime with lots of glitter",
         "ko": "반짝이 가득 슬라임"
       },
-      "foto": "burbujas",
       "compra": 50
     },
     {
@@ -3132,16 +3142,16 @@
       "instagram": "https://www.instagram.com/interplazavillalobos/",
       "puntual": true,
       "nota": {
-        "es": "En la agenda sale el 2 de enero, pero el texto dice 2 de febrero. Confirmá la fecha.",
-        "en": "Their calendar says January 2 but the text says February 2. Check the date.",
-        "ko": "사이트 목록은 1월 2일, 본문은 2월 2일이라 날짜를 꼭 확인하세요."
+        "es": "El encabezado dice sábado 2 de enero; el texto dice «2 de febrero», que no cae sábado. Confirmá la fecha.",
+        "en": "The heading says Saturday, January 2, but the text says “February 2”, which isn’t a Saturday. Check the date.",
+        "ko": "제목에는 1월 2일 토요일, 본문에는 2월 2일로 나와요. 2월 2일은 토요일이 아니에요. 가기 전에 확인하세요."
       },
       "gancho": {
         "es": "Conozcan a los Reyes Magos",
         "en": "Meet the Three Kings",
         "ko": "동방박사 만나기"
       },
-      "foto": "adornos"
+      "dudoso": true
     },
     {
       "id": "nm-toyland",
@@ -3189,7 +3199,8 @@
         "en": "Dive into the balls",
         "ko": "공 속으로 풍덩"
       },
-      "foto": "resbaladero"
+      "foto": "piscina",
+      "dudoso": true
     },
     {
       "id": "nm-dream",
@@ -3237,7 +3248,7 @@
         "en": "Santa calls your kid",
         "ko": "산타가 아이에게 전화해요"
       },
-      "foto": "adornos"
+      "dudoso": true
     },
     {
       "id": "nm-magic",
@@ -3285,7 +3296,7 @@
         "en": "Take home a toy you made",
         "ko": "직접 만든 인형 가져가기"
       },
-      "foto": "oso"
+      "dudoso": true
     },
     {
       "id": "nm-sweet",
@@ -3333,7 +3344,7 @@
         "en": "Make your own dessert",
         "ko": "나만의 디저트 만들기"
       },
-      "foto": "helado"
+      "dudoso": true
     },
     {
       "id": "po-station",
@@ -3381,7 +3392,8 @@
         "en": "Dive into the balls",
         "ko": "공 속으로 풍덩"
       },
-      "foto": "pelotas"
+      "foto": "piscina",
+      "dudoso": true
     },
     {
       "id": "po-olis",
@@ -3429,7 +3441,8 @@
         "en": "A toy made by you",
         "ko": "직접 만드는 인형"
       },
-      "foto": "oso"
+      "foto": "oso",
+      "dudoso": true
     },
     {
       "id": "miraflores-sharks",
@@ -3486,7 +3499,9 @@
         "en": "Sharks from millions of years ago",
         "ko": "수백만 년 전의 상어"
       },
-      "foto": "tiburon"
+      "foto": "tiburon",
+      "adulto": 100,
+      "libreHasta": 4
     },
     {
       "id": "tikal-villancicos-1224",
@@ -3577,7 +3592,8 @@
         "en": "Dive into the balls",
         "ko": "공 속으로 풍덩"
       },
-      "foto": "resbaladero"
+      "foto": "piscina",
+      "dudoso": true
     },
     {
       "id": "ok-jengibre",
@@ -3628,7 +3644,8 @@
         "en": "Decorate a sweet little house",
         "ko": "달콤한 과자 집 꾸미기"
       },
-      "foto": "casita"
+      "foto": "casita",
+      "dudoso": true
     },
     {
       "id": "ok-slime",
@@ -3679,7 +3696,7 @@
         "en": "Mix slime with your hands",
         "ko": "손으로 슬라임 만들기"
       },
-      "foto": "burbujas"
+      "dudoso": true
     },
     {
       "id": "ok-osito",
@@ -3730,7 +3747,8 @@
         "en": "A teddy bear made by you",
         "ko": "직접 만드는 곰인형"
       },
-      "foto": "oso"
+      "foto": "oso",
+      "dudoso": true
     },
     {
       "id": "cuentos-0108",
@@ -3771,7 +3789,7 @@
         "en": "Stories told out loud",
         "ko": "소리 내어 들려주는 이야기"
       },
-      "foto": "libro"
+      "foto": "cuentos"
     },
     {
       "id": "cuentos-0122",
@@ -3812,7 +3830,7 @@
         "en": "Stories told out loud",
         "ko": "소리 내어 들려주는 이야기"
       },
-      "foto": "libro"
+      "foto": "cuentos"
     },
     {
       "id": "epic-zone",
@@ -3826,7 +3844,7 @@
       "zona": "Carretera a El Salvador",
       "cuando": [
         {
-          "desde": "2027-01-16",
+          "desde": "2026-12-26",
           "hasta": "2027-12-31",
           "de": "12:00",
           "a": "20:00",
@@ -3835,33 +3853,105 @@
             2,
             3,
             4
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
           ]
         },
         {
-          "desde": "2027-01-16",
+          "desde": "2026-12-26",
           "hasta": "2027-12-31",
           "de": "12:00",
           "a": "21:00",
           "dias": [
             5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
           ]
         },
         {
-          "desde": "2027-01-16",
+          "desde": "2026-12-26",
           "hasta": "2027-12-31",
           "de": "10:00",
           "a": "21:00",
           "dias": [
             6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
           ]
         },
         {
-          "desde": "2027-01-16",
+          "desde": "2026-12-26",
           "hasta": "2027-12-31",
           "de": "10:00",
           "a": "20:00",
           "dias": [
             0
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
           ]
         }
       ],
@@ -3882,16 +3972,16 @@
       "fijo": true,
       "instagram": "https://www.instagram.com/pradera_concepcion/",
       "nota": {
-        "es": "Piden calcetines especiales.",
-        "en": "Special socks required.",
-        "ko": "전용 양말이 필요해요."
+        "es": "Piden calcetines especiales. El sitio da este horario hasta el 15 de enero; una nota de octubre da el mismo para el resto del año.",
+        "en": "Special socks required. The site lists these hours until January 15; an October article gives the same ones for the rest of the year.",
+        "ko": "전용 양말을 신어야 해요. 공식 사이트에는 1월 15일까지의 시간으로 나와 있고, 10월 기사에 나온 평소 시간도 같아요."
       },
       "gancho": {
         "es": "Saltar, trepar y correr",
         "en": "Jump, climb and run",
         "ko": "뛰고 오르고 달리기"
       },
-      "foto": "brincar"
+      "foto": "tobogan"
     },
     {
       "id": "palacio-nacional",
@@ -3956,8 +4046,7 @@
         "es": "Por dentro del palacio verde",
         "en": "Inside the green palace",
         "ko": "초록 궁전 안으로"
-      },
-      "foto": "techo"
+      }
     },
     {
       "id": "navi-kart-2026",
@@ -4098,7 +4187,7 @@
         "en": "Free, run by the city. They also offer classes, but you’ll need paperwork to sign up.",
         "ko": "시에서 운영하는 무료 도서관이에요. 강좌를 들으려면 서류가 필요해요."
       },
-      "foto": "libro"
+      "foto": "cuentos"
     },
     {
       "id": "muni-navidad",
@@ -4186,7 +4275,7 @@
         "en": "Free, run by the city. They also offer classes, but you’ll need paperwork to sign up.",
         "ko": "시에서 운영하는 무료 도서관이에요. 강좌를 들으려면 서류가 필요해요."
       },
-      "foto": "libro"
+      "foto": "cuentos"
     },
     {
       "id": "muni-juana-arco",
@@ -4274,7 +4363,7 @@
         "en": "Free, run by the city. They also offer classes, but you’ll need paperwork to sign up.",
         "ko": "시에서 운영하는 무료 도서관이에요. 강좌를 들으려면 서류가 필요해요."
       },
-      "foto": "libro"
+      "foto": "cuentos"
     },
     {
       "id": "hipodromo-norte",
@@ -4360,7 +4449,21 @@
           "desde": "2027-01-02",
           "hasta": "2027-12-31",
           "de": "08:00",
-          "a": "20:00"
+          "a": "20:00",
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
         }
       ],
       "precio": 0,
@@ -4379,7 +4482,7 @@
       ],
       "fijo": true,
       "publicado": "2024-09-20",
-      "foto": "columpio"
+      "foto": "columpios"
     },
     {
       "id": "paz-pescadito",
@@ -4400,8 +4503,8 @@
         {
           "desde": "2026-12-23",
           "hasta": "2027-12-31",
-          "de": "05:00",
-          "a": "22:00",
+          "de": "08:00",
+          "a": "17:00",
           "salvo": [
             "2026-12-24",
             "2026-12-25",
@@ -4461,11 +4564,11 @@
         10
       ],
       "fijo": true,
-      "foto": "parque",
+      "foto": "bomberos",
       "nota": {
-        "es": "Horario de fin de año del Ministerio de Cultura: 24 y 31, hasta el mediodía; 25 y 1, de 9 a 17.",
-        "en": "Holiday hours from the Ministry of Culture: Dec 24 and 31 until noon; Dec 25 and Jan 1, 9 to 5.",
-        "ko": "문화체육부가 발표한 연말 시간이에요. 24일과 31일은 낮 12시까지, 25일과 1월 1일은 9시~17시."
+        "es": "En diciembre de 2026 el Ministerio de Cultura publicó sus horarios de fin de año. No encontramos el horario de cada día: confirmá si van temprano o tarde.",
+        "en": "The Ministry of Culture posted holiday hours in December 2026. We couldn’t find the everyday hours, so check first if you’re going early or late.",
+        "ko": "2026년 12월에 문화체육부가 발표한 연말 시간을 참고했어요. 평소 시간표는 찾지 못했으니, 이른 아침이나 저녁에 간다면 먼저 확인하세요."
       }
     },
     {
@@ -4566,7 +4669,7 @@
           ]
         }
       ],
-      "precio": 100,
+      "precio": 50,
       "edad": null,
       "techo": false,
       "fijo": true,
@@ -4584,7 +4687,8 @@
         "en": "Q100 is for an adult without an IRTRA card. Children from 1 m to 1.40 m, Q50; under 1 m, free. Rides cost extra. Last entry is one hour before closing. Guatemala.com says it opens on December 25 and January 1; confirm the hours for those days.",
         "ko": "Q100은 IRTRA 카드가 없는 어른 요금이에요. 키 1m~1.4m 아이는 Q50, 1m 미만은 무료예요. 놀이기구는 따로 내요. 닫기 한 시간 전까지 들어가야 해요. Guatemala.com에 따르면 12월 25일과 1월 1일에도 열어요. 그날 시간은 확인하세요."
       },
-      "foto": "rueda"
+      "foto": "rueda",
+      "adulto": 100
     },
     {
       "verificado": "2026-12-23",
@@ -4649,7 +4753,7 @@
         "en": "Q20 per person, every day, according to a February 2026 article. It does not give ages.",
         "ko": "2026년 2월 기사 기준으로 매일 열고 한 명에 Q20이에요. 나이 제한은 나와 있지 않아요."
       },
-      "foto": "tractor"
+      "adulto": 20
     },
     {
       "verificado": "2026-12-23",
@@ -4746,8 +4850,7 @@
         "es": "No encontramos el horario de fin de año, por eso aparece desde el 5 de enero.",
         "en": "We found no year-end hours, so it shows from January 5.",
         "ko": "연말 운영 시간을 찾지 못해서 1월 5일부터 보여 줘요."
-      },
-      "foto": "pelotas"
+      }
     },
     {
       "verificado": "2026-12-23",
@@ -4789,7 +4892,7 @@
         "en": "The article does not say when they are switched on. You can also see them from the car.",
         "ko": "기사에 켜는 시간은 나와 있지 않아요. 차 안에서도 볼 수 있어요."
       },
-      "foto": "luces"
+      "foto": "cieloluces"
     },
     {
       "verificado": "2026-12-23",
@@ -4892,7 +4995,7 @@
         "ko": "입장은 무료지만 놀이마다 돈을 따로 내요. 시간은 2022년 기사 기준이에요."
       },
       "instagram": "https://www.instagram.com/ciudadcayala/",
-      "foto": "carrusel"
+      "dudoso": true
     },
     {
       "verificado": "2026-12-23",
@@ -4953,7 +5056,7 @@
         "en": "The site does not give ages or an end date.",
         "ko": "공식 사이트에 나이와 끝나는 날은 나와 있지 않아요."
       },
-      "foto": "carrusel"
+      "dudoso": true
     },
     {
       "verificado": "2026-12-23",
@@ -5022,7 +5125,8 @@
         "en": "Q20 per person and Q20 per car. Open on the year-end holidays, according to Guatemala.com.",
         "ko": "한 명 Q20, 차 한 대 Q20이에요. Guatemala.com에 따르면 연말 휴일에도 열어요."
       },
-      "foto": "arbol"
+      "foto": "arbol",
+      "adulto": 20
     },
     {
       "verificado": "2026-12-23",
@@ -5045,8 +5149,8 @@
         {
           "desde": "2026-12-23",
           "hasta": "2027-12-31",
-          "de": "05:00",
-          "a": "22:00",
+          "de": "08:00",
+          "a": "17:00",
           "salvo": [
             "2026-12-24",
             "2026-12-25",
@@ -5106,9 +5210,9 @@
       },
       "foto": "columpio",
       "nota": {
-        "es": "Horario de fin de año del Ministerio de Cultura: 24 y 31, hasta el mediodía; 25 y 1, de 9 a 17.",
-        "en": "Holiday hours from the Ministry of Culture: Dec 24 and 31 until noon; Dec 25 and Jan 1, 9 to 5.",
-        "ko": "문화체육부가 발표한 연말 시간이에요. 24일과 31일은 낮 12시까지, 25일과 1월 1일은 9시~17시."
+        "es": "En diciembre de 2026 el Ministerio de Cultura publicó sus horarios de fin de año. No encontramos el horario de cada día: confirmá si van temprano o tarde.",
+        "en": "The Ministry of Culture posted holiday hours in December 2026. We couldn’t find the everyday hours, so check first if you’re going early or late.",
+        "ko": "2026년 12월에 문화체육부가 발표한 연말 시간을 참고했어요. 평소 시간표는 찾지 못했으니, 이른 아침이나 저녁에 간다면 먼저 확인하세요."
       }
     },
     {
@@ -5226,7 +5330,7 @@
           ]
         }
       ],
-      "precio": 15,
+      "precio": 10,
       "edad": null,
       "techo": false,
       "fijo": true,
@@ -5239,13 +5343,14 @@
         "url": "https://www.publinews.gt/turismo/2026/07/24/cinco-parques-ecologicos-para-visitar-este-fin-de-semana-en-guatemala/",
         "tipo": "prensa"
       },
-      "foto": "arbol",
+      "foto": "sombras",
       "publicado": "2026-07-24",
       "nota": {
         "es": "Q15 adultos y Q10 niños menores de 6.",
         "en": "Q15 adults and Q10 for children under 6.",
         "ko": "어른 Q15, 6세 미만 아이 Q10이에요."
-      }
+      },
+      "adulto": 15
     },
     {
       "verificado": "2026-12-23",
@@ -5303,7 +5408,7 @@
         "url": "https://www.publinews.gt/turismo/2026/07/24/cinco-parques-ecologicos-para-visitar-este-fin-de-semana-en-guatemala/",
         "tipo": "prensa"
       },
-      "foto": "juegos",
+      "foto": "llantas",
       "publicado": "2026-07-24",
       "nota": {
         "es": "El horario viene de una nota de 2017. La de 2026 solo dice que abre de día.",
@@ -5490,13 +5595,13 @@
         "url": "https://kidzplayhousegt.com/",
         "tipo": "oficial"
       },
-      "foto": "juegos",
       "nota": {
         "es": "No publican el precio ni el horario de los asuetos. Preguntales por Instagram.",
         "en": "Price and holiday hours aren’t listed. Ask them on Instagram.",
         "ko": "가격과 휴일 시간이 안 나와 있어요. 인스타로 물어보세요."
       },
-      "instagram": "https://www.instagram.com/kidzplayhouse.gt/"
+      "instagram": "https://www.instagram.com/kidzplayhouse.gt/",
+      "foto": "tobogan"
     },
     {
       "verificado": "2026-12-24",
@@ -5639,13 +5744,13 @@
         "url": "https://www.loops.com.gt/",
         "tipo": "oficial"
       },
-      "foto": "bloques",
       "nota": {
         "es": "Q80 es el brazalete del playground; un viaje suelto cuesta Q39.",
         "en": "Q80 is the playground wristband; a single ride is Q39.",
         "ko": "Q80은 놀이터 팔찌 값이에요. 한 번 타기는 Q39예요."
       },
-      "instagram": "https://www.instagram.com/loops.gt/"
+      "instagram": "https://www.instagram.com/loops.gt/",
+      "foto": "carrito"
     },
     {
       "verificado": "2026-12-23",
@@ -5848,8 +5953,8 @@
         "en": "Coins and notes from long ago",
         "ko": "옛날 동전과 지폐 구경하기"
       },
-      "foto": "monedas",
-      "instagram": "https://www.instagram.com/banguat/"
+      "instagram": "https://www.instagram.com/banguat/",
+      "foto": "monedas"
     },
     {
       "verificado": "2026-12-23",
@@ -6016,7 +6121,7 @@
         "en": "Ice skating in the park",
         "ko": "공원에서 스케이트 타기"
       },
-      "foto": "patinar"
+      "foto": "pistahielo"
     },
     {
       "id": "antigua-nacimiento-2026",
@@ -6072,7 +6177,179 @@
         "en": "Build a nativity and sing",
         "ko": "구유 만들고 노래하기"
       },
-      "foto": "adornos"
+      "foto": "nacimiento"
+    },
+    {
+      "id": "sophos-cuentos-0110",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Cuentacuentos en Sophos",
+        "en": "Storytime at Sophos",
+        "ko": "소포스 서점 동화 시간"
+      },
+      "lugar": "Sophos, Plaza Fontabella",
+      "zona": "Zona 10",
+      "cuando": [
+        {
+          "desde": "2027-01-10",
+          "hasta": "2027-01-10",
+          "de": "15:00",
+          "a": "16:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "peques": true,
+      "techo": true,
+      "puntual": true,
+      "ideal": [
+        3,
+        9
+      ],
+      "gancho": {
+        "es": "Cuentos de Luis de Lión, en voz alta",
+        "en": "Luis de Lión’s stories, read aloud",
+        "ko": "루이스 데 리온의 이야기 듣기"
+      },
+      "nota": {
+        "es": "La librería lo anuncia en su categoría para niños; no dice desde qué edad.",
+        "en": "The bookstore lists it under kids’ events but gives no minimum age.",
+        "ko": "서점 행사 안내의 어린이 분류에 있어요. 몇 살부터인지는 나와 있지 않아요."
+      },
+      "fuente": {
+        "nombre": "Sophos",
+        "url": "https://www.sophosenlinea.com/event/cuentacuentos-el-maestro-que-traia-cuentos-las-historias-de-luis-de-lion/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-25",
+      "foto": "cuentos"
+    },
+    {
+      "id": "zoo-granjita",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Tour de la Granjita",
+        "en": "Petting farm tour",
+        "ko": "꼬마 농장 체험"
+      },
+      "lugar": "Zoológico La Aurora, la Granjita",
+      "zona": "Zona 13",
+      "cuando": [
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "14:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "peques": true,
+      "techo": false,
+      "puntual": true,
+      "fijo": true,
+      "ideal": [
+        2,
+        9
+      ],
+      "gancho": {
+        "es": "Den de comer a cabritas y conejos",
+        "en": "Feed little goats and rabbits",
+        "ko": "염소와 토끼에게 먹이 주기"
+      },
+      "nota": {
+        "es": "Dura unos 45 minutos, en grupos de 2 a 6 personas. Los menores de 2 años no pagan. Hay que pedir el lugar antes: preguntá el precio y si la entrada va aparte.",
+        "en": "About 45 minutes, groups of 2 to 6. Free under age 2. You need to book ahead; ask for the price and whether admission is extra.",
+        "ko": "45분쯤 걸리고 2~6명씩 들어가요. 2세 미만은 무료예요. 미리 신청해야 하니, 가격과 입장료가 따로인지 물어보세요."
+      },
+      "instagram": "https://www.instagram.com/zoolaaurora/",
+      "fuente": {
+        "nombre": "Zoológico La Aurora",
+        "url": "https://www.aurorazoo.org.gt/tienda",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-25",
+      "foto": "cabras"
+    },
+    {
+      "id": "finca-azotea",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Finca La Azotea",
+        "en": "La Azotea farm",
+        "ko": "라 아소테아 농장"
+      },
+      "lugar": "Finca La Azotea, Jocotenango",
+      "zona": "Antigua Guatemala",
+      "cuando": [
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "18:00",
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 10,
+      "adulto": 20,
+      "edad": null,
+      "peques": false,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "gancho": {
+        "es": "Caminar entre cafetales",
+        "en": "Walk among the coffee plants",
+        "ko": "커피나무 사이 걷기"
+      },
+      "nota": {
+        "es": "Q10 niños y Q20 adultos por entrar (octubre 2026). El recorrido guiado del café se paga aparte: Q70 y Q100.",
+        "en": "Q10 children, Q20 adults to get in (October 2026). The guided coffee tour is extra: Q70 and Q100.",
+        "ko": "입장료는 아이 Q10, 어른 Q20이에요(2026년 10월). 커피 안내 투어는 따로 아이 Q70, 어른 Q100이에요."
+      },
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/antigua/antigua-guatemala-with-kids/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-25"
     }
   ]
 }

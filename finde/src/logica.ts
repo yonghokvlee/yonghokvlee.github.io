@@ -2,17 +2,19 @@ export type Idioma = 'es' | 'en' | 'ko';
 export type Texto = Record<Idioma, string>;
 export const CATEGORIAS = ['taller', 'navidad', 'museo', 'luces', 'aire', 'bazar', 'parque'] as const;
 export type Categoria = (typeof CATEGORIAS)[number];
-export type Periodo = { desde: string; hasta: string; de?: string; a?: string; /** 0 = domingo; sin lista = todos los días. */ dias?: number[]; /** Fechas en que cierra o no se sabe. */ salvo?: string[] };
+export type Periodo = { desde: string; hasta: string; de?: string; a?: string; /** 0 = domingo; sin lista = todos los días. */ dias?: number[]; /** Fechas en que cierra o no se sabe. */ salvo?: string[]; /** Cierra al mediodía: desde y hasta. */ pausa?: [string, string] };
 export type Evento = {
   id: string; categoria: Categoria; titulo: Texto; lugar: string; zona: string; cuando: Periodo[];
   /** Quetzales por niño. 0 = gratis; null = la fuente no lo publica. */
   precio: number | null;
+  /** Lo que paga el adulto que acompaña. Sin este dato no se suma nada. */ adulto?: number;
+  /** Hasta qué edad, sin incluirla, no paga el niño. */ libreHasta?: number;
   /** Se entra con una factura de compra de al menos estos quetzales. */ compra?: number;
   /** Edades que publica la fuente; null = no lo publica. */
   edad: [number, number] | null;
   /** Qué van a hacer ahí, en una línea corta. */
   gancho?: Texto;
-  /** Nombre de una foto de ambiente de fotos.ts; si falta, se usa la del tipo de plan. */ foto?: string;
+  /** Nombre de una foto de fotos.ts. Tiene que mostrar el lugar o justo lo que se hace ahí; si no hay una así, se deja sin foto. */ foto?: string;
   /** Foto que el lugar u organizador nos dio con permiso escrito. Es una copia en nuestro sitio, nunca un enlace a la suya. */ imagen?: Imagen;
   nota?: Texto; reserva?: string;
   /** La fuente dice que es para niños. */ peques: boolean;
@@ -22,6 +24,7 @@ export type Evento = {
   /** Edad mínima que pedían en años anteriores: sirve para no recomendar, no para afirmar. */ desdeAntes?: number;
   /** Edades que creemos que más lo disfrutan: opinión nuestra, solo ordena y nunca se muestra como dato. */ ideal?: [number, number];
   /** Lugar que abre todo el año: sus fechas no son un final que haya que anunciar. */ fijo?: boolean;
+  /** La fuente se contradice o no dice hasta cuándo: se avisa en la tarjeta y nunca va de primero si hay otra cosa. */ dudoso?: boolean;
   /** Fecha de la fuente cuando es de un año anterior. */ publicado?: string;
   fuente: { nombre: string; url: string; tipo: 'oficial' | 'prensa' | 'organizador' };
   verificado: string;
@@ -46,8 +49,10 @@ export function proxima(e: Evento, hoy: string): string | null {
   return null;
 }
 
-export const DIAS_VIGENTE = 7;
-export const sinRevisar = (e: Evento, hoy: string) => diasEntre(e.verificado, hoy) > DIAS_VIGENTE;
+/** Un evento con fecha se revisa cada semana; un lugar que abre todo el año, cada mes. */
+export const sinRevisar = (e: Evento, hoy: string) => diasEntre(e.verificado, hoy) > (e.fijo ? 35 : 7);
+/** Q por un niño de esa edad y un adulto; null si la fuente no da los dos precios. */
+export const entreDos = (e: Evento, edad: number | null) => (e.precio === null || e.adulto === undefined ? null : e.adulto + (edad !== null && e.libreHasta !== undefined && edad < e.libreHasta ? 0 : e.precio));
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/, HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 const fechaOk = (f: unknown) => typeof f === 'string' && FECHA.test(f) && !Number.isNaN(Date.parse(f)) && new Date(f).toISOString().startsWith(f);
@@ -69,15 +74,18 @@ export function errores(e: any): string[] {
   if (e.publicado !== undefined && !fechaOk(e.publicado)) m.push('publicado inválido');
   if (e.ideal !== undefined && !(Array.isArray(e.ideal) && e.ideal.length === 2 && e.ideal[0] <= e.ideal[1])) m.push('ideal inválido');
   if (e.fijo !== undefined && typeof e.fijo !== 'boolean') m.push('fijo inválido');
+  if (e.dudoso !== undefined && typeof e.dudoso !== 'boolean') m.push('dudoso inválido');
   if (e.desdeAntes !== undefined && typeof e.desdeAntes !== 'number') m.push('desdeAntes inválido');
   if (!Array.isArray(e.cuando) || !e.cuando.length) m.push('faltan fechas');
   else for (const p of e.cuando) {
     if (!fechaOk(p?.desde) || !fechaOk(p?.hasta) || p.desde > p.hasta) m.push('fecha inválida');
     else if (p.dias !== undefined && !(Array.isArray(p.dias) && p.dias.every((n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < 7))) m.push('días inválidos');
     else if (p.salvo !== undefined && !(Array.isArray(p.salvo) && p.salvo.every(fechaOk))) m.push('excepciones inválidas');
+    else if (p.pausa !== undefined && !(Array.isArray(p.pausa) && p.pausa.length === 2 && p.pausa.every((h: unknown) => typeof h === 'string' && HORA.test(h)) && p.pausa[0] < p.pausa[1])) m.push('pausa inválida');
     else if ([p.de, p.a].some((h) => h !== undefined && !HORA.test(h))) m.push('hora inválida');
   }
   if (e.precio !== null && !(typeof e.precio === 'number' && e.precio >= 0)) m.push('precio inválido');
+  if ([e.adulto, e.libreHasta].some((n) => n !== undefined && !(typeof n === 'number' && n >= 0))) m.push('adulto o libreHasta inválido');
   if (e.compra !== undefined && !(typeof e.compra === 'number' && e.compra > 0 && e.precio === null)) m.push('compra inválida');
   if (e.edad !== null && !(Array.isArray(e.edad) && e.edad.length === 2 && e.edad.every((n: unknown) => typeof n === 'number') && e.edad[0] <= e.edad[1])) m.push('edad inválida');
   if (!fechaOk(e.verificado)) m.push('falta fecha de verificación');

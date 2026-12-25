@@ -1,4 +1,4 @@
-// ¿La puede usar alguien con poca vista o con lector de pantalla? Contraste, nombres de los botones y tamaño para tocar, en tres idiomas y ocho pantallas.
+// ¿La puede usar alguien con poca vista o con lector de pantalla? Contraste, nombres de los botones y tamaño para tocar, en tres idiomas y siete pantallas.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { servir } from './servidor.mjs';
@@ -6,7 +6,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const agenda = JSON.parse(readFileSync('datos/eventos.json', 'utf8')), x = { es: 'Fiestas', en: 'Parties', ko: '파티' };
 const remoto = { ...agenda, anuncios: [{ id: 'x', negocio: 'Prueba', titulo: x, texto: x, url: 'https://ejemplo.com/', desde: '2026-01-01', hasta: '2027-12-31' }] };
 const srv = await servir('dist'), nav = await chromium.launch(), fallas = new Map(); let total = 0;
-const pantallas = { inicio: async () => {}, portada: async () => {}, zonas: (p) => p.getByTestId('elegir-zona').click(), ajustes: (p) => p.getByTestId('perfil').click(), guardados: (p) => p.getByTestId('guardados').click(), semana: (p) => p.getByTestId('ver-semana').click(), mas: (p) => p.getByTestId('ver-mas').click(), eventos: (p) => p.getByTestId('ver-eventos').click(), centros: async (p) => { await p.getByTestId('ver-eventos').click(); await p.getByTestId('por-lugar').click(); await p.getByTestId('abrir-centro-Interplaza Villalobos').click(); }, abierta: (p) => p.locator('[data-testid^="abrir-"]').first().click() };
+const pantallas = { inicio: async () => {}, portada: async () => {}, zonas: (p) => p.getByTestId('elegir-zona').click(), ajustes: (p) => p.getByTestId('perfil').click(), guardados: (p) => p.getByTestId('guardados').click(), eventos: (p) => p.getByTestId('ver-eventos').click(), centros: async (p) => { await p.getByTestId('ver-eventos').click(); await p.getByTestId('por-lugar').click(); await p.getByTestId('abrir-centro-Interplaza Villalobos').click(); }, abierta: (p) => p.locator('[data-testid^="abrir-"]').first().click() };
 const uno = async (i, n) => {
   const c = await nav.newContext({ reducedMotion: 'reduce', viewport: { width: 360, height: 740 } });
   await c.route((u) => u.hostname !== '127.0.0.1', (r) => (r.request().url().endsWith('eventos.json') ? r.fulfill({ json: remoto, headers: { 'access-control-allow-origin': '*' } }) : r.abort()));

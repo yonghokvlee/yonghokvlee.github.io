@@ -2,11 +2,11 @@ import { DEL_LUGAR } from '../src/lugares.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { elegir, evaluar, km, otroDia, semana, type Contexto } from '../src/elegir.ts';
+import { elegir, espera, evaluar, km, otroDia, type Contexto } from '../src/elegir.ts';
 import { calendario } from '../src/calendario.ts';
 import { existsSync } from 'node:fs';
-import { CENTROS, porCentro, porVenir } from '../src/agenda.ts';
-import { anunciosDe, errores, hoyGuate, leerAgenda, periodoEn, proxima, sinRevisar, sumar, type Evento } from '../src/logica.ts';
+import { CENTROS, lugares, porCentro, porVenir } from '../src/agenda.ts';
+import { anunciosDe, entreDos, errores, hoyGuate, leerAgenda, periodoEn, proxima, sinRevisar, sumar, type Evento } from '../src/logica.ts';
 const agenda = JSON.parse(readFileSync(new URL('../datos/eventos.json', import.meta.url), 'utf8'));
 const evs: Evento[] = agenda.eventos, de = (id: string) => evs.find((e) => e.id === id)!;
 const ctx = (p: Partial<Contexto> = {}): Contexto => ({ edad: null, zona: null, siesta: null, gratis: false, lluvia: false, hoy: '2026-12-23', fecha: '2026-12-26', ahora: 600, ...p });
@@ -64,6 +64,7 @@ test('si el día está flojo propone otro', () => assert.equal(otroDia(evs, ctx(
 test('avisa cuando pasó más de una semana sin revisar', () => {
   assert.equal(sinRevisar(evs[0], sumar(evs[0].verificado, 7)), false);
   assert.equal(sinRevisar(evs[0], sumar(evs[0].verificado, 8)), true);
+  const z = de('zoo-aurora'); assert.equal(sinRevisar(z, sumar(z.verificado, 35)), false); assert.equal(sinRevisar(z, sumar(z.verificado, 36)), true);
 });
 test('redes sociales solo si lo mandó el organizador; enlaces solo https', () => {
   const con = (url: string, tipo: string) => errores({ ...evs[0], fuente: { nombre: 'x', url, tipo } });
@@ -85,7 +86,6 @@ test('la app no se queda vacía si pasan meses sin actualizar, y un lugar fijo n
 test('la edad cambia los planes y a un bebé no le toca un parque de trampolines', () => {
   for (let d = 0; d < 14; d++) { const f = new Date(Date.parse('2026-12-26') + d * 864e5).toISOString().slice(0, 10), v = (edad: number) => elegir(evs, ctx({ fecha: f, hoy: f, ahora: 540, edad, lluvia: d % 2 === 0 })).map((x) => x.evento.id); assert.ok(!v(0).some((id) => id === 'air-square' || id.startsWith('skyzone'))); }
 });
-test('la semana no repite planes', () => { const s = semana(evs, ctx({ hoy: '2026-12-26', fecha: '2026-12-26' })), v = s.map((x) => x.plan.evento.id); assert.ok(v.length >= 5); assert.equal(new Set(v).size, v.length); });
 test('una descarga dañada no rompe la agenda', () => {
   assert.equal(leerAgenda(null), null);
   assert.equal(leerAgenda({ version: 2 }), null);
@@ -97,7 +97,7 @@ test('el enlace del calendario lleva la hora solo si el plan es con cita', () =>
   assert.match(u.searchParams.get('dates')!, new RegExp(`^${p.desde.replaceAll('-', '')}T${p.de!.replace(':', '')}00/`)); assert.equal(u.searchParams.get('ctz'), 'America/Guatemala');
   const abierto = evs.find((x) => !x.puntual)!; assert.match(new URL(calendario(abierto, abierto.cuando[0], '2026-12-31', 'es')).searchParams.get('dates')!, /^20261231\/20270101$/);
 });
-test('cada evento trae una foto que existe', () => { for (const e of evs) assert.ok(e.foto && existsSync(`assets/fotos/${e.foto}.webp`), e.id); });
+test('la foto que nombra cada evento existe', () => { for (const e of evs) assert.ok(!e.foto || existsSync(`assets/fotos/${e.foto}.webp`), e.id); });
 test('una foto de un centro comercial solo entra con permiso, crédito y copia en nuestro sitio', () => {
   const bien = { url: 'https://yonghokvlee.github.io/finde/fotos/ejemplo.webp', credito: 'Ejemplo', permiso: '2027-01-05' };
   assert.deepEqual(errores({ ...evs[0], imagen: bien }), []);
@@ -111,8 +111,33 @@ test('cada foto de un lugar dice autor, año, licencia libre y ficha original', 
   }
 });
 const nadie = { edad: null, zona: null, siesta: null, gratis: false };
-test('lo de un solo día sale primero aunque haya un parque al lado de la casa', () => {
-  for (const zona of ['Zona 10', 'Zona 21', 'Zona 18', 'Mixco']) for (const edad of [2, 4, 6]) assert.equal(ids(ctx({ zona, edad }))[0], 'iv-circo-1226', `${zona} ${edad}`);
+test('hoy va primero algo a lo que ya se puede salir, y lo de un solo día sigue entre los tres', () => {
+  for (const zona of ['Zona 10', 'Zona 21', 'Zona 18', 'Mixco']) for (const edad of [2, 4, 6]) {
+    const c = ctx({ zona, edad, hoy: '2026-12-26', ahora: 510 }), v = elegir(evs, c);
+    assert.ok(espera(v[0].periodo, c) <= 120 && !v[0].evento.dudoso, `${zona} ${edad}`); assert.ok(v.some((x) => x.razones.includes('soloHoy')), `${zona} ${edad}`);
+  }
+});
+test('abriendo la app cuatro veces por semana hay algo nuevo cada semana hasta mediados de febrero', () => {
+  for (const [zona, edad] of [['Zona 11', 2], ['Zona 10', 3], ['Mixco', 5], ['Carretera a El Salvador', 4]] as const) {
+    const vistos: Record<string, string[]> = {}, nuevas = new Set<number>();
+    for (let k = 0; k < 49; k++) {
+      const f = sumar('2026-12-26', k); if (![0, 2, 4, 6].includes(new Date(f).getUTCDay())) continue;
+      const v = ids(ctx({ hoy: f, fecha: f, ahora: 540, edad, zona, vistos })), antes = Object.values(vistos).flat(); if (v.some((id) => !antes.includes(id))) nuevas.add(Math.floor(k / 7)); vistos[f] = v;
+    }
+    assert.equal(nuevas.size, 7, `${zona} ${edad}`);
+  }
+});
+test('lo que la familia aparta no vuelve hasta la fecha', () => {
+  const c = ctx(), a = ids(c)[0]; assert.ok(!ids({ ...c, fuera: { [a]: c.fecha } }).includes(a)); assert.ok(ids({ ...c, fuera: { [a]: '2026-12-25' } }).includes(a));
+});
+test('suma adulto y niño, y respeta la edad que no paga', () => {
+  assert.equal(entreDos(de('zoo-aurora'), 3), 90); assert.equal(entreDos(de('museo-ninos-fin-2026'), 1), 50); assert.equal(entreDos(de('museo-ninos-fin-2026'), 2), 100); assert.equal(entreDos(de('ok-toyland'), 3), null);
+});
+test('al mediodía no manda a un museo que cierra para almorzar', () => {
+  const d = '2027-01-10', p = periodoEn(de('historia-museo'), d)!; assert.deepEqual(p.pausa, ['13:00', '14:00']); assert.equal(espera(p, { fecha: d, hoy: d, ahora: 13 * 60 + 15 }), 45); assert.equal(espera(p, { fecha: d, hoy: d, ahora: 11 * 60 }), 0);
+});
+test('la lista de lugares nunca queda vacía, va de cerca a lejos y no repite eventos', () => {
+  const v = lugares(evs, { ...nadie, zona: 'Zona 10' }, '2027-02-13', 540); assert.ok(v.length > 30 && v.every((x) => x.evento.fijo)); assert.deepEqual(v.map((x) => x.lejos), v.map((x) => x.lejos!).sort((a, b) => a - b));
 });
 test('lo primero que se ve trae precio y datos de este año', () => {
   for (let d = 0; d < 21; d++) { const f = sumar('2026-12-24', d); for (const edad of [null, 0, 2, 4, 6]) for (const zona of [null, 'Zona 1', 'Zona 10', 'Zona 21', 'Mixco']) { const x = elegir(evs, ctx({ hoy: f, fecha: f, ahora: 540, edad, zona }))[0]?.evento; assert.ok(x && !x.publicado && (x.precio !== null || x.compra), `${f} ${edad} ${zona} ${x?.id}`); } }

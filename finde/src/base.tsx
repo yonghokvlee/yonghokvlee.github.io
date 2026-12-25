@@ -1,11 +1,13 @@
 import React from 'react';
-import { Linking, Platform, Pressable, StyleSheet, Text, View, type TextProps } from 'react-native';
+import { Linking, Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View, type TextProps, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { C, F } from './tema';
 import type { Textos } from './textos';
 const abrir = (u: string) => { Linking.openURL(u).catch(() => {}); };
 /** En la web un enlace de verdad (se puede abrir en otra pestaña o copiar); en el teléfono, la app que corresponda. */
 const toque = (url?: string, onPress?: () => void): object => (!url ? { accessibilityRole: 'button', onPress } : Platform.OS === 'web' ? { href: url, hrefAttrs: { target: '_blank', rel: 'noopener' } } : { accessibilityRole: 'link', onPress: () => abrir(url) });
+/** En coreano no se parte una palabra al final del renglón. */
+const ENTERAS = (Platform.OS === 'web' ? { wordBreak: 'keep-all' } : {}) as object;
 const HANGUL = /[가-힣]/, PESO: Record<string, '400' | '500' | '600'> = { [F.texto]: '400', [F.medio]: '500', [F.fuerte]: '600' };
 const plano = (x: unknown): string => (Array.isArray(x) ? x.map(plano).join('') : typeof x === 'string' ? x : '');
 /** El punto medio sale muy pegado en esta letra: lleva espacios más anchos. */
@@ -13,7 +15,7 @@ const aire = (x: React.ReactNode): React.ReactNode => (typeof x === 'string' ? x
 /** Instrument Sans no trae coreano: ahí se usa la letra del teléfono con el mismo peso, para que los títulos no salgan delgados. */
 export function T({ style, ...p }: TextProps) {
   const e = StyleSheet.flatten([s.t, style])!;
-  if (HANGUL.test(plano(p.children))) return <Text maxFontSizeMultiplier={1.4} {...p} style={{ ...e, fontFamily: undefined, fontWeight: PESO[e.fontFamily ?? F.texto] }} />;
+  if (HANGUL.test(plano(p.children))) return <Text maxFontSizeMultiplier={1.4} {...p} lineBreakStrategyIOS="hangul-word" style={{ ...e, ...ENTERAS, fontFamily: undefined, fontWeight: PESO[e.fontFamily ?? F.texto] }} />;
   return <Text maxFontSizeMultiplier={1.4} {...p} style={e}>{Array.isArray(p.children) ? React.Children.map(p.children, aire) : aire(p.children)}</Text>;
 }
 export function Ficha({ texto, activa, onPress, testID, ancho }: { texto: string; activa: boolean; onPress: () => void; testID?: string; /** Ancho mínimo, para que una cuadrícula quede pareja. */ ancho?: number }) {
@@ -34,9 +36,22 @@ export function Guardar({ id, titulo, guardado, onPress, t, sobre, hoja }: { id:
     <View style={sobre ? s.disco : null}><Svg width={sobre ? 18 : 22} height={sobre ? 18 : 22} viewBox="0 0 24 24"><Path d="M6 4 h12 v16 l-6 -4.5 L6 20 Z" stroke={C.verde} strokeWidth={1.8} fill={guardado ? C.verde : 'none'} strokeLinejoin="round" /></Svg></View>
   </Pressable>;
 }
+/** Hoja sobre la pantalla: abajo en el teléfono y va al centro en una tableta. El fondo cubre todo. */
+export function Hoja({ visible, cerrar, alVolver = cerrar, etiqueta, testID, style, children }: { visible: boolean; cerrar: () => void; /** «Atrás» de Android, si no debe cerrar. */ alVolver?: () => void; etiqueta: string; testID: string; style?: ViewStyle; children: React.ReactNode }) {
+  const { width, height } = useWindowDimensions(), centro = width >= 768;
+  return <Modal visible={visible} transparent animationType="fade" onRequestClose={alVolver}>
+    <View style={[s.capa, centro && { justifyContent: 'center' }]}>
+      <Pressable testID={`velo-${testID}`} style={s.velo} accessibilityLabel={etiqueta} onPress={cerrar} />
+      <View testID={testID} style={[s.hoja, { maxHeight: height * 0.9 }, centro && { borderRadius: 20 }, style]}>{children}</View>
+    </View>
+  </Modal>;
+}
 /** Cómo llegar: Google Maps con la ruta y Waze con el lugar buscado. No usamos coordenadas, solo la dirección publicada. */
 export const rutas = (lugar: string) => ({ maps: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lugar}, Guatemala`)}`, waze: `https://waze.com/ul?q=${encodeURIComponent(`${lugar}, Guatemala`)}` });
 const s = StyleSheet.create({
+  capa: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
+  velo: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(20,28,23,0.55)' },
+  hoja: { backgroundColor: C.blanco, width: '100%', maxWidth: 560, borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: 'hidden' },
   t: { fontFamily: F.texto, fontSize: 16, lineHeight: 23, color: C.tinta },
   ficha: { minHeight: 44, minWidth: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: C.hoja, justifyContent: 'center', alignItems: 'center' },
   fichaT: { fontFamily: F.medio, fontSize: 15 },
