@@ -11,7 +11,7 @@
   function ficha(r, d, res, escala, otros) {
     const cols = r.cols.map((c) => ({ n: c.name, t: c.type, k: clase(c), c: c.c })), filas = r.m.rows.map((f) => r.cols.map((c) => String(f[c.c]?.text ?? ""))), propia = (f, c) => f[c.c]?.qs?.length && !f[c.c].shared && !f[c.c].comun;
     const sitios = r.m.rows.map((f) => { const p = r.cols.filter((c) => propia(f, c)).flatMap((c) => f[c.c].qs.flat()); if (!p.length) return null; const qs = r.cols.filter((c) => propia(f, c)).flatMap((c) => f[c.c].qs), izq = qs.reduce((a, q) => (q[0][0] < a[0][0] ? q : a)), der = qs.reduce((a, q) => (q[1][0] > a[1][0] ? q : a)); return [izq[0], der[1], der[2], izq[3]].map((v) => v.map((n) => Math.round(n * escala))); });
-    const ia = cols.findIndex((c) => c.k === "amount"), x = { id: r.id, at: Date.now(), nombre: d.nombre, hoja: d.hoja, destino: d.id, a: res.start, b: res.end, trabajo: res.trabajo, cols, filas, sitios, otros: otros || {}, moneda: ia < 0 ? "" : moneda((r.cajas || []).map((c) => c.text)) };
+    const ia = cols.findIndex((c) => c.k === "amount"), x = { id: r.id, at: Date.now(), nombre: d.nombre, hoja: d.hoja, destino: d.id, a: res.start, b: res.end, trabajo: res.trabajo, cols, filas, sitios, celdas: r.m.rows.map((f) => r.cols.map((c) => (propia(f, c) ? [f[c.c].qs[0][0], f[c.c].qs[0][1], f[c.c].qs[0][2], f[c.c].qs[0][3]].flat().map((n) => Math.round(n * escala)) : null))), otros: otros || {}, moneda: ia < 0 ? "" : moneda((r.cajas || []).map((c) => c.text)) };
     x.comun = ia >= 0 && filas.length > 1 && r.m.rows.every((f) => f[r.cols[ia].c]?.shared || f[r.cols[ia].c]?.comun); return resumen(x);
   }
   // 서류의 상호, 번호, 날짜, 합계를 줄에서 다시 뽑는다. 엑셀에 그 열이 없으면 서류에서 읽은 것(otros)을 찾기용으로만 쓴다
@@ -39,30 +39,31 @@
   // 화폐 표시가 없는 서류는 어느 쪽과도 견줄 수 있다
   const igualM = (a, b) => !a || !b || a === b;
   // 저장한 서류에서 수량 × 단가가 금액과 맞지 않는 줄. 서류 대부분이 맞을 때만 알린다
-  function noCuadra(d) { const q = col(d, "qty"), p = col(d, "price"), a = col(d, "amount"); if (q < 0 || p < 0 || a < 0) return []; const v = d.filas.map((f) => [q, p, a].map((k) => numero(f[k]))).map(([x, y, z], i) => (x === null || y === null || z === null ? null : { i, ok: Math.abs(x * y - z) <= Math.max(.0151, .006) })).filter(Boolean), mal = v.filter((x) => !x.ok); return mal.length <= v.length / 2 ? mal.map((x) => x.i) : []; }
+  function noCuadra(d) { const q = col(d, "qty"), p = col(d, "price"), a = col(d, "amount"); if (q < 0 || p < 0 || a < 0 || col(d, "disc") >= 0) return []; const v = d.filas.map((f) => [q, p, a].map((k) => numero(f[k]))).map(([x, y, z], i) => (x === null || y === null || z === null ? null : { i, ok: Math.abs(x * y - z) <= Math.max(.0151, .006) })).filter(Boolean), mal = v.filter((x) => !x.ok); return mal.length <= v.length / 2 ? mal.map((x) => x.i) : []; }
   // 회계용 한 달 목록의 숫자: 부가세 열이 있으면 세금과 세금 뺀 금액
   function impuesto(d) { const k = col(d, "tax"); if (k < 0) return null; const v = d.filas.map((f) => numero(f[k])).filter((x) => x !== null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) * 100) / 100 : null; }
   const numeroDe = (d) => { const i = col(d, "po"); return d.docno || (i < 0 ? "" : (d.filas.find((f) => f[i]) || [])[i] || ""); };
   const porNombre = (d, n) => { const i = d.cols.findIndex((c) => norm(c.n) === n); return i < 0 ? "" : (d.filas.find((f) => f[i]) || [])[i] || ""; };
   // 같은 물건을 산 기록. 최근 것부터
-  function precios(docs, nombre) { const k = tight(nombre), o = []; if (k.length < 2) return o; for (const d of docs) d.filas.forEach((f, i) => { if (tight(nombreDe(d, f)) !== k) return; const p = precio(d, f); if (p !== null && p > 0) o.push({ d, i, p, dia: dia(d) }); }); return o.sort((a, b) => (a.dia < b.dia ? 1 : a.dia > b.dia ? -1 : b.d.at - a.d.at)); }
+  const clave = (d, f) => ["style", "code", "size"].map((k) => { const i = col(d, k); return i < 0 ? "" : tight(f[i]); }).join("|"); // 품명이 같아도 스타일이나 코드가 다르면 다른 물건이다
+  function precios(docs, nombre, cod) { const k = tight(nombre), o = []; if (k.length < 2) return o; for (const d of docs) d.filas.forEach((f, i) => { if (tight(nombreDe(d, f)) !== k || (cod !== undefined && clave(d, f) !== cod)) return; const p = precio(d, f); if (p !== null && p > 0) o.push({ d, i, p, dia: dia(d) }); }); return o.sort((a, b) => (a.dia < b.dia ? 1 : a.dia > b.dia ? -1 : b.d.at - a.d.at)); }
   // 지난번 값과 1% 넘게 다르면 알려 준다. 화폐가 다르거나 더 나중 날짜의 서류면 비교하지 않는다
-  function antes(docs, nombre, ahora, hoy, mon) { if (!(ahora > 0)) return null; const x = precios(docs, nombre).find((v) => (!hoy || v.dia <= hoy) && igualM(v.d.moneda, mon)); if (!x || Math.abs(ahora / x.p - 1) < .01) return null; return { ...x, cambio: Math.round((ahora / x.p - 1) * 100) || (ahora > x.p ? 1 : -1) }; }
+  function antes(docs, nombre, ahora, hoy, mon, cod) { if (!(ahora > 0)) return null; const x = precios(docs, nombre, cod).find((v) => (!hoy || v.dia <= hoy) && igualM(v.d.moneda, mon)); if (!x || Math.abs(ahora / x.p - 1) < .01) return null; return { ...x, cambio: Math.round((ahora / x.p - 1) * 100) || (ahora > x.p ? 1 : -1) }; }
   // 최근 서류에서 지난번과 값이 달라진 물건. 물건마다 마지막 구매 하나만
-  function cambios(docs, max) { const o = [], ya = new Set(); for (const d of docs) for (const f of d.filas) { const n = nombreDe(d, f), k = tight(n); if (k.length < 2 || ya.has(k)) continue; ya.add(k); const p = precios(docs, n); if (p.length < 2 || !igualM(p[0].d.moneda, p[1].d.moneda) || Math.abs(p[0].p / p[1].p - 1) < .01) continue; o.push({ n, p: p[0], cambio: Math.round((p[0].p / p[1].p - 1) * 100) || (p[0].p > p[1].p ? 1 : -1) }); } return o.sort((a, b) => Math.abs(b.cambio) - Math.abs(a.cambio)).slice(0, max); }
+  function cambios(docs, max) { const o = [], ya = new Set(); for (const d of docs) for (const f of d.filas) { const n = nombreDe(d, f), cod = clave(d, f), k = tight(n) + "|" + cod; if (tight(n).length < 2 || ya.has(k)) continue; ya.add(k); const p = precios(docs, n, cod); if (p.length < 2 || !igualM(p[0].d.moneda, p[1].d.moneda) || Math.abs(p[0].p / p[1].p - 1) < .01) continue; o.push({ n, p: p[0], cambio: Math.round((p[0].p / p[1].p - 1) * 100) || (p[0].p > p[1].p ? 1 : -1) }); } return o.sort((a, b) => Math.abs(b.cambio) - Math.abs(a.cambio)).slice(0, max); }
   // 같은 서류를 또 저장하려는지: 상호와 번호가 같거나, 상호가 없는 서류면 같은 종류의 엑셀에 거의 같은 줄들이 이미 있다
   const huella = (v) => tight(v).replace(/^0+(?=\d)/, "");
   function repetido(docs, r) {
     const c = (k) => { const x = r.cols.find((c) => concept(c.name) === k); return x ? tight(r.m.rows.map((f) => f[x.c]?.text).find(Boolean) || "") : ""; }, n = c("docno"), p = c("party");
     if (n.length > 2 && p) return docs.find((d) => tight(d.docno) === n && tight(d.prov) === p) || null;
     const L = r.m.rows.map((f) => r.cols.map((k) => (k.type === "number" ? String(numero(f[k.c]?.text) ?? "") : huella(f[k.c]?.text || ""))).filter((v) => v.length > 1)).filter((f) => f.length > 2); if (L.length < 2) return null;
-    return docs.find((d) => { const S = d.filas.map((f) => new Set(f.map((v, j) => (d.cols[j].t === "number" ? String(numero(v) ?? "") : huella(v))))); return L.filter((f) => S.some((s) => f.every((v) => s.has(v)))).length >= Math.max(2, L.length * .8); }) || null;
+    return docs.find((d) => { const S = d.filas.map((f) => new Set(f.map((v, j) => (d.cols[j].t === "number" ? String(numero(v) ?? "") : huella(v))))); return L.filter((f) => S.some((s) => f.every((v) => s.has(v)))).length >= Math.max(2, L.length * .6); }) || null;
   }
 
   // 엑셀 파일 자체에 이미 같은 줄들이 있는지. 앱의 목록에서 지운 서류나 다른 곳에서 적은 줄도 잡는다
   function enExcel(x, r) {
     const h = (c, v) => (v === null || v === undefined || v === "" ? "" : c.type === "number" || typeof v === "number" ? String(numero(v) ?? "") : huella(String(v))), C = r.cols.filter((c) => !c.nueva), F = x.filas.slice(-3000).map((f) => Object.fromEntries(C.map((c) => [c.c, h(c, f.v[c.c])])));
-    const L = r.m.rows.map((f) => C.map((c) => [c.c, h(c, f[c.c]?.text)]).filter(([, v]) => v.length > 1)).filter((f) => f.length > 2); return L.length > 1 && L.filter((f) => F.some((g) => f.every(([c, v]) => g[c] === v))).length >= L.length * .8;
+    const L = r.m.rows.map((f) => C.map((c) => [c.c, h(c, f[c.c]?.text)]).filter(([, v]) => v.length > 1)).filter((f) => f.length > 2); return L.length > 1 && L.filter((f) => F.some((g) => f.every(([c, v]) => g[c] === v))).length >= L.length * .6;
   }
 
   // 새 엑셀의 이름: 서류 종류로 짓는다. 모르면 거래처
