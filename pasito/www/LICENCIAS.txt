@@ -1,4 +1,4 @@
-Íconos y siluetas del tejido: Phosphor Icons, https://github.com/phosphor-icons/core
+Íconos: Phosphor Icons, https://github.com/phosphor-icons/core
 
 MIT License
 
@@ -216,3 +216,8 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+------------------------------------------------------------
+Voz: grabaciones hechas con Supertonic 3 (Supertone Inc., https://huggingface.co/Supertone/supertonic-3; código MIT, modelo OpenRAIL-M)
+por medio de sherpa-onnx (Apache 2.0, https://github.com/k2-fsa/sherpa-onnx). Es una voz creada por computadora; la app lo dice en Ayuda.
+La app solo incluye las grabaciones, no el modelo.
