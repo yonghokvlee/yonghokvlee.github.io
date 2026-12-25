@@ -9,5 +9,7 @@ const html = leer('index.html').toString()
   .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\s*/, '')
   .replace(/<link rel="icon"[^>]*><link rel="manifest"[^>]*><link rel="stylesheet"[^>]*>/, () => `<style>${css}</style>`)
   .replace(/<script type="module"[^>]*><\/script>/, () => `<script>window.FOTOS=${JSON.stringify(Object.fromEntries(readdirSync(new URL('img/', W)).map(f => [f.slice(0, -5), datos('img/' + f)])))};${js.replace(/<\/script/g, '<\\/script')}</script>`);
-const meta = 'Calculadora de materiales de construcción: se jala un hilo para cambiar el tamaño de la pared y se ven los blocks, el cemento y la arena. También piso, columna, techo, repello y cerámica, con lista para la ferretería. Español, inglés y coreano. 건축 자재 계산기.';
-writeFileSync(process.argv[2], html.replace(/<\/title>/, () => `</title><meta name="claude:search" content="${meta}">`));
+// En el visor de Claude un enlace de descarga no hace nada: la imagen se guarda con su propia función
+const guardar = `<script>(async()=>{const d=await window.claude?.use?.('downloads').catch(()=>null);addEventListener('click',e=>{const a=e.target.closest('a[download]');if(!a||!d)return;e.preventDefault();const b=Uint8Array.from(atob(a.href.split(',')[1]),x=>x.charCodeAt(0));d.save({filename:a.download,data:new Blob([b])}).catch(()=>{});},true)})()</script>`;
+const meta = 'Calculadora de materiales de construcción: un cuarto se construye a su medida y sale la lista para la ferretería: blocks, cemento, arena, hierro y lámina. Compara con lo que le pidió el albañil. Español, inglés y coreano. 건축 자재 계산기.';
+writeFileSync(process.argv[2], html.replace(/<\/title>/, () => `</title><meta name="claude:search" content="${meta}">`).replace(/<\/body>/, () => `${guardar}</body>`));
