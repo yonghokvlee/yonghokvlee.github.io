@@ -182,7 +182,7 @@ export function entender(texto, clientes = [], idioma = 'es') {
   // El nombre: el trozo que empieza con título o con un cliente; si no, el primero.
   let zi = trozos.findIndex(z => TITULO.has(z[0].k) || clientes.some(c => igual(c.nombre, z.slice(0, c.nombre.split(' ').length).map(t => t.k).join(' '))));
   if (zi < 0) zi = 0;
-  const z = trozos[zi], K = z.map(t => t.k);
+  const z = trozos[zi], K = z.map(t => t.piso ? t.o : t.k);
   const n = largoNombre(z, clientes);
   r.nombre = Tit(z.slice(0, n).map(t => t.o).join(' '));
   if (n) {
@@ -196,7 +196,7 @@ export function entender(texto, clientes = [], idioma = 'es') {
     else if (E.length === 1) { r.cliente = E[0]; r.nombre = E[0].nombre; }
     else r.opciones = E.length ? E : posibles(K.slice(0, n), clientes);
     // Un solo parecido y la única diferencia es el "Doña": es esa persona, pero se enseña antes de apuntar
-    if (!E.length && r.opciones.length === 1) { const o = r.opciones[0], sin = s => norm(s).split(' ').filter((w, i) => i || !['don', 'doña', 'seño', 'sr', 'sra', 'señor', 'señora'].includes(w)).join(' '); if (sin(o.nombre) === sin(dicho)) { r.cliente = o; r.nombre = o.nombre; r.opciones = []; r.parecido = true; } }
+    if (!E.length && r.opciones.length === 1) { const o = r.opciones[0], sin = s => norm(s).split(' ').filter((w, i) => i || !TITULO.has(w)).join(' '), solo = sin(dicho).split(' ').length === 1 && new RegExp(`^${sin(dicho)} (la|el|del|de) `).test(sin(o.nombre)); if (sin(o.nombre) === sin(dicho) || solo) { r.cliente = o; r.nombre = o.nombre; r.opciones = []; r.parecido = true; } }
   }
   r.concepto = [z.slice(n), ...trozos.filter((_, i) => i !== zi)].map(limpio).filter(q => q.length).map(q => q.map(t => t.o).join(' ')).join(' ');
   return r;
@@ -206,7 +206,7 @@ const casiApellido = k => k?.length >= 5 && !conocida(k) && !RELLENO.has(k) && [
 function largoNombre(z, clientes) {
   const K = z.map(t => t.k);
   let mejorN = 0;
-  for (const c of clientes) for (const nom of [c.nombre, ...(c.alias || [])]) { const m = nom.split(/\s+/).length; if (m > mejorN && m <= K.length && igual(nom, K.slice(0, m).join(' '))) mejorN = m; }
+  for (const c of clientes) for (const nom of [c.nombre, ...(c.alias || [])]) { const m = nom.split(/\s+/).length; if (m > mejorN && m <= K.length && igual(nom, z.slice(0, m).map(t => t.piso ? t.o : t.k).join(' '))) mejorN = m; }
   let i = TITULO.has(K[0]) ? 1 : 0;
   const corta = k => !k || PRODUCTO.has(k) || k in UNI || k in DEC || k in CEN || ARTICULO.has(k) || /^\d/.test(k);
   if (K[0] === 'la' || K[0] === 'el') i = apodo(K, 0) || i;
@@ -232,7 +232,7 @@ function apodo(K, i) {
 }
 // Parecidos que hay que preguntar: "Wilson" cuando existe "Wilson el del callejón".
 function posibles(K, clientes) {
-  const sin = a => TITULO.has(a[0]) && a.length > 1 && a[0] !== 'la' && a[0] !== 'el' ? a.slice(1) : a, k = sin(K), g = genero(K[0]);
+  const sin = a => TITULO.has(a[0]) && a.length > 1 && !['del', 'de'].includes(a[1]) ? a.slice(1) : a, k = sin(K), g = genero(K[0]);
   return clientes.map(c => { const N = norm(c.nombre).split(' '), n = sin(N), gn = genero(N[0]); if (g && gn && g !== gn && K.length > 1) return null; const m = Math.min(n.length, k.length); let p = 0; for (let i = 0; i < m; i++) { const q = parecida(n[i], k[i]); if (!q) return i && n.length > 1 && k.length > 1 ? null : null; p += q; } return m ? { c, p } : null; }).filter(Boolean).sort((a, b) => b.p - a.p).slice(0, 5).map(x => x.c);
 }
 

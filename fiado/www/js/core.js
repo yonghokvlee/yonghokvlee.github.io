@@ -39,27 +39,27 @@ export function tocaHoy(db, ahora = Date.now()) {
     if (db.movs.some(m => m.cid === c.id && m.tipo === 'pago' && !m.anulado && m.t >= h)) continue; // hoy ya pagó algo
     const desde = debeDesde(db, c.id), dias = Math.round((h - hoy0(new Date(desde))) / DIA), aviso = c.aviso || 0;
     if (c.promesa) { if (c.promesa <= h && aviso < c.promesa) out.push({ c, s: S[c.id], por: 'promesa', dias }); continue; }
-    const p = pagos(c.paga || 'quincena', ahora).antes;
+    const p = pagos(c.paga || 'nose', ahora).antes;
     if (p !== null && h - p <= VENTANA * DIA && aviso < p && desde < p) out.push({ c, s: S[c.id], por: 'pago', dias });
     else if (dias >= 30 && ahora - aviso > 14 * DIA) out.push({ c, s: S[c.id], por: 'viejo', dias });
   }
-  // Recién pasó su cuaderno: que pueda cobrar desde el primer día, empezando por las tres cuentas más grandes.
-  if (!out.length) for (const c of db.clientes.filter(c => S[c.id] > 0 && !c.aviso && !c.promesa && db.movs.some(m => m.cid === c.id && m.inicial && !m.anulado && ahora - m.t < 7 * DIA)).sort((a, b) => S[b.id] - S[a.id]).slice(0, Math.max(0, 3 - db.clientes.filter(c => (c.aviso || 0) >= h).length))) out.push({ c, s: S[c.id], por: 'cuaderno', dias: 0 });
-  const orden = { promesa: 0, pago: 1, viejo: 2, cuaderno: 3 };
+  const orden = { promesa: 0, pago: 1, viejo: 2 };
   return out.sort((a, b) => orden[a.por] - orden[b.por] || b.s - a.s);
 }
 export function resumen(db, ahora = Date.now()) {
   const h = hoy0(new Date(ahora)); let fio = 0, cobro = 0, n = 0;
-  for (const m of db.movs) if (!m.anulado && m.t >= h && !m.inicial) { n++; if (m.tipo === 'fio') fio += m.c; else cobro += m.c; }
+  for (const m of db.movs) if (!m.anulado && m.t >= h && !m.inicial) { n++; if (m.tipo === 'fio') fio += m.c; else if (!m.devol) cobro += m.c; }
   const S = saldos(db); return { fio, cobro, n, total: Object.values(S).reduce((a, b) => a + Math.max(0, b), 0) };
 }
+// Lo que sigue sin pagarse de antes de una fecha: los pagos cubren primero lo más viejo
+function atrasado(db, cid, antes) { const M = movsDe(db, cid), p = M.reduce((s, m) => m.tipo === 'pago' ? s + m.c : s, 0); return Math.max(0, M.reduce((s, m) => m.tipo === 'fio' && m.t <= antes ? s + m.c : s, 0) - p); }
 // Resumen del mes: fiado, cobrado y cuentas viejas
 export function mes(db, ahora = Date.now()) {
   const d = new Date(ahora), a = new Date(d.getFullYear(), d.getMonth(), 1).getTime(), S = saldos(db); let fio = 0, cobro = 0;
-  for (const m of db.movs) if (!m.anulado && !m.inicial && m.t >= a && m.t <= ahora) m.tipo === 'fio' ? fio += m.c : cobro += m.c;
+  for (const m of db.movs) if (!m.anulado && !m.inicial && m.t >= a && m.t <= ahora) m.tipo === 'fio' ? fio += m.c : m.devol ? 0 : cobro += m.c;
   const deben = db.clientes.filter(c => S[c.id] > 0).sort((x, y) => S[y.id] - S[x.id]);
   const viejas = deben.filter(c => ahora - debeDesde(db, c.id) > 30 * DIA);
-  return { fio, cobro, total: deben.reduce((s, c) => s + S[c.id], 0), deben: deben.slice(0, 5).map(c => ({ c, s: S[c.id] })), viejas: viejas.length, viejasQ: viejas.reduce((s, c) => s + S[c.id], 0) };
+  return { fio, cobro, total: deben.reduce((s, c) => s + S[c.id], 0), deben: deben.slice(0, 5).map(c => ({ c, s: S[c.id] })), viejas: viejas.length, viejasQ: viejas.reduce((s, c) => s + Math.min(S[c.id], atrasado(db, c.id, ahora - 30 * DIA)), 0) };
 }
 // Días seguidos cerrando el cuaderno. Se perdona un día (domingo o descanso).
 export function cerrar(db, ahora = Date.now()) {
@@ -72,7 +72,7 @@ export function avisos(db, ahora = Date.now()) {
   const h = new Date(hoy0(new Date(ahora))), S = saldos(db), out = [];
   for (let d = 0; d < 10; d++) {
     const dia = new Date(h.getFullYear(), h.getMonth(), h.getDate() + d), t0 = dia.getTime(), m = new Date(dia).setHours(8, 30), n = new Date(dia).setHours(18, 30);
-    const cobra = db.clientes.filter(c => S[c.id] > 0 && (c.promesa ? hoy0(new Date(c.promesa)) === t0 : pagos(c.paga || 'quincena', t0).antes === t0)).length;
+    const cobra = db.clientes.filter(c => S[c.id] > 0 && (c.promesa ? hoy0(new Date(c.promesa)) === t0 : pagos(c.paga || 'nose', t0).antes === t0)).length;
     if (cobra && m > ahora) out.push({ id: 100 + d, t: m, que: 'cobro', n: cobra });
     if (n > ahora && !(d === 0 && (db.cerrado || 0) >= t0) && d < 4 && db.movs.length) out.push({ id: 200 + d, t: n, que: 'cierre' });
   }
@@ -113,10 +113,10 @@ export function rescatar(textos) {
   for (const [i, s] of textos.entries()) { if (!s) continue; let r = null; try { r = sanar(JSON.parse(s)); } catch { } if (r && (i === 0 || r.db.clientes.length)) return { ...r, cual: i }; }
   return null;
 }
-// Lo que esta persona suele llevar, con el último precio: se apunta con un toque.
-export function costumbres(db, cid, n = 6) {
-  const F = {}; for (const m of db.movs.slice(-600)) if (m.tipo === 'fio' && m.nota && !m.inicial && !m.anulado) for (const y of m.items || [{ n: m.nota, c: m.c }]) { const k = y.n.toLowerCase(), x = F[k] ??= { nota: y.n, v: 0, mio: 0 }; x.v++; if (m.cid === cid) x.mio++; if (m.cid === cid || !x.mio) Object.assign(x, { c: y.c, items: m.items && [y], t: m.t }); }
-  return Object.values(F).filter(x => x.mio || x.v > 1).sort((a, b) => b.mio - a.mio || b.v - a.v || b.t - a.t).slice(0, n);
+// Lo que esta persona ha llevado más de una vez, con el último precio.
+export function costumbres(db, cid, n = 4) {
+  const F = {}; for (const m of db.movs.slice(-3000)) if (m.cid === cid && m.tipo === 'fio' && m.nota && !m.inicial && !m.anulado) for (const y of m.items || [{ n: m.nota, c: m.c }]) { const k = y.n.toLowerCase(), x = F[k] ??= { nota: y.n, v: 0 }; x.v++; Object.assign(x, { c: y.c, items: m.items && [y], t: m.t }); }
+  return Object.values(F).filter(x => x.v > 1 && x.c).sort((a, b) => b.v - a.v || b.t - a.t).slice(0, n);
 }
 export const ultimoFio = (db, cid) => movsDe(db, cid).filter(m => m.tipo === 'fio' && !m.inicial).at(-1);
 // Precio por unidad de la última vez que se fió ese producto

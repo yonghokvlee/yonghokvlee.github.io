@@ -114,14 +114,16 @@ export function leer(texto, clientes, idioma = 'es', memoria = () => 0) {
   if (sin.length) {
     // Falta el precio de una cosa: si ya se sabe, se completa; si no, manda lo que se dijo
     for (const x of sin) { const u = memoria(raiz(x.n)); if (u) { x.c = Math.round(u * x.q); if (x.q > 1) x.u = u; x.m = true; } }
-    if (sin.some(x => !x.c) || con.some(x => !x.u) && con.length === 1 && con[0] === C.at(-1)) return r;
-    return { ...r, centavos: C.reduce((a, x) => a + x.c, 0), concepto: texto2, items: pone(C), recordado: true, duda: false };
+    // "un pan y un café 15": un solo precio al final es por todo
+    if (con.some(x => !x.u) && con.length === 1 && con[0] === C.at(-1)) return r;
+    // A una cosa no se le dijo precio y nunca se ha apuntado: se enseña vacía para que la persona lo ponga
+    return { ...r, centavos: C.reduce((a, x) => a + (x.c || 0), 0), concepto: texto2, items: pone(C.map(x => x.c ? x : { ...x, c: 0 })), recordado: sin.some(x => x.m), falta: sin.some(x => !x.c), duda: false };
   }
   const suma = C.reduce((a, x) => a + x.c, 0);
   for (const x of C) if (x.a && memoria(raiz(x.n)) === x.u) delete x.a;
   if (C.length === 1 && !C[0].u) return suma === r.centavos ? { ...r, items: pone(C) } : r;
   if (r.duda && suma !== r.centavos && !C.some(x => x.u)) return r;
-  return { ...r, centavos: suma, concepto: texto2, items: pone(C), duda: C.some(x => x.a) || (suma !== r.centavos && !C.some(x => x.u)), porA: C.some(x => x.a) };
+  return { ...r, centavos: suma, concepto: texto2, items: pone(C), duda: C.some(x => x.a), porA: C.some(x => x.a) };
 }
 
 const NAT = { 한: 1, 하나: 1, 두: 2, 둘: 2, 세: 3, 셋: 3, 네: 4, 넷: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10 };
@@ -140,32 +142,10 @@ function coreano(s, clientes, crudo, memoria) {
   return { ...r, centavos: L.reduce((a, x) => a + x.c, 0), concepto: L.map(x => x.n).join(', '), items: L, duda: false };
 }
 
-// ---------- varios clientes en una frase ----------
-export function varios(texto, clientes, idioma = 'es', memoria) {
-  const s = limpiar(texto), W = s.split(/\s+/), nombres = clientes.map(c => norm(c.nombre).split(' ')).filter(n => n.join('').length > 2), limpio = w => norm(w || '');
-  const empieza = i => { const k = limpio(W[i]); if (['don', 'doña', 'seño', 'dona', 'seno'].includes(k) && limpio(W[i + 1]) && !PRODUCTO.has(limpio(W[i + 1])) && !num(partir(W[i + 1])[0])) return true; return nombres.some(n => n.every((w, j) => limpio(W[i + j]) === w)); };
-  const cortes = []; let ult = 0;
-  for (let i = 1; i < W.length; i++) {
-    if (!empieza(i) || ['a', 'de', 'para', 'del', 'con', 'hijo', 'hija', 'la', 'el', 'don', 'doña', 'seño'].includes(limpio(W[i - 1]).replace('dona', 'doña').replace('seno', 'seño'))) continue;
-    const antes = W.slice(ult, i).join(' ').replace(/[\s,;.]+(?:y|and|이고|하고)$/i, ''); const a = leer(antes, clientes, idioma, memoria);
-    if ((a.cliente || a.nombre || a.opciones.length) && (a.centavos || a.todo)) { cortes.push(antes); ult = i; }
-  }
-  if (!cortes.length) return [leer(texto, clientes, idioma, memoria)];
-  const R = [...cortes, W.slice(ult).join(' ')].map(x => leer(x, clientes, idioma, memoria)); const z = R.at(-1);
-  return z.centavos || z.todo || z.mismo || z.concepto ? R : [leer(texto, clientes, idioma, memoria)];
-}
 // Pasar el cuaderno hablando: "Marta 45, Beto 120, la del taller 30"
 export function dictado(texto, idioma = 'es') {
   let s = limpiar(texto); if (idioma === 'en') s = deIngles(s); if (esCoreano(s)) return [...s.matchAll(/([가-힣][가-힣 ]*?)\s*(\d+(?:\.\d{1,2})?)\s*(?:케찰|께찰)?/g)].map(m => ({ n: m[1].trim(), q: +m[2] }));
   const T = partir(s), out = []; let N = [];
   for (let i = 0; i < T.length;) { const g = montos(T.slice(i))[0]; if (g && g.ini === 0 && N.length) { out.push({ n: N.join(' '), q: g.c / 100 }); N = []; i += g.fin; continue; } if (pal(T[i]) && !(['y', 'debe', 'q'].includes(T[i].k) || !N.length && ['de', 'a'].includes(T[i].k))) N.push(T[i].o); i++; }
   return out.map(x => ({ n: x.n.replace(/(^|\s)(\p{L})/gu, (_, a, b) => a + b.toUpperCase()).replace(/ (De|Del|La|El) /g, m => m.toLowerCase()), q: x.q }));
-}
-
-// El reconocedor da varias versiones. Si no coinciden en la persona o el dinero, la persona lo confirma.
-export function oir(V, clientes, idioma, memoria) {
-  const L = V.map((v, i) => { const R = varios(v, clientes, idioma, memoria); return { R, p: R.reduce((a, r) => a + (r.cliente ? 3 : r.opciones.length ? 2 : r.nombre ? 1 : 0) + (r.centavos || r.todo || r.mismo ? 3 : 0) - (r.duda ? 2 : 0), 0) / R.length - i * .1 }; });
-  const b = L.reduce((a, x) => x.p > a.p ? x : a), k = R => R.map(r => [r.cliente?.id, r.tipo, r.centavos].join()).join(';');
-  const claras = L.filter(x => x.R.every(r => (r.cliente || r.nombre) && (r.centavos || r.todo)));
-  return b.R.map(r => ({ ...r, seguro: b.R.every(x => x.cliente && !x.parecido && !x.duda && !x.recordado && !x.mismo) && claras.every(x => k(x.R) === k(b.R)) }));
 }

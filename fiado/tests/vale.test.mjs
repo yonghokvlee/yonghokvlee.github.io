@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { oir, corrige, dictado } from '../www/js/vale.js'; import * as K from '../www/js/core.js';
+import { corrige, dictado } from '../www/js/vale.js'; import { oir } from '../www/js/mostrador.js'; import * as K from '../www/js/core.js';
 const C = ['Doña Marta', 'Don Chepe', 'Beto', 'Rosa López'].map((n, i) => ({ id: 'c' + i, nombre: n })), mem = k => ({ agua: 750, 물: 500 })[k] || 0;
 const v = (x, l = 'es') => oir([x], C, l, mem);
 // Frases de tres personas que probaron la app sin saber cómo estaba hecha
@@ -11,7 +11,7 @@ for (const [x, n, q, l] of [
   ['Beto three cokes at 12 each and eggs 18', 'Beto', 54, 'en'], ['Beto 콜라 3개 12케찰씩 달걀 18케찰', 'Beto', 54, 'ko'], ['Beto 물 두 개', 'Beto', 10, 'ko']]) test(x, () => { const [r] = v(x, l); assert.deepEqual([r.cliente?.nombre, r.centavos / 100, r.tipo], [n, q, 'fio']); });
 test('la Lupita del 3', () => { const [r] = v('la Lupita del 3 dos panes 4'); assert.equal(r.centavos, 400); assert.match(r.nombre, /del 3/); });
 test('dos clientes, dos vales', () => { const R = v('Doña Marta pan 5 y Don Chepe pagó 15'); assert.deepEqual(R.map(r => [r.cliente.nombre, r.tipo, r.centavos]), [['Doña Marta', 'fio', 500], ['Don Chepe', 'pago', 1500]]); assert.equal(v('abono de Don Chepe de 20').length, 1); });
-test('solo apunta sin preguntar cuando todo coincide', () => { assert.equal(v('Beto pan 5')[0].seguro, true); assert.equal(v('Marta pan 5')[0].seguro, false); assert.equal(v('Wendy pan 5')[0].seguro, false); assert.equal(v('Beto 3 jugos a 5')[0].seguro, false); assert.equal(oir(['Beto pan sesenta', 'Beto pan setenta'], C, 'es', mem)[0].seguro, false); });
+test('si las versiones del reconocedor no coinciden, se pide revisar', () => { assert.equal(oir(['Beto pan sesenta', 'Beto pan setenta'], C, 'es', mem)[0].distinto, true); assert.ok(!oir(['Beto pan 60', 'beto pan sesenta'], C, 'es', mem)[0].distinto); });
 test('lo mismo', () => { assert.equal(v('Doña Marta lo mismo de ayer')[0].mismo, true); assert.equal(v('Beto the usual', 'en')[0].mismo, true); });
 test('correcciones', () => { for (const x of ['eran veinte no quince', 'no, eran 20', 'make that 20 not 15', '15 말고 20이야']) assert.equal(corrige(x)?.centavos, 2000, x); for (const x of ['Beto pan 20', 'son 20', 'Doña Marta 20']) assert.equal(corrige(x), null, x); });
 test('dictar el cuaderno', () => { assert.deepEqual(dictado('Marta 45, Beto ciento veinte, la del taller 30 y Doña Rosa López doce cincuenta').map(x => [x.n, x.q]), [['Marta', 45], ['Beto', 120], ['La del Taller', 30], ['Doña Rosa López', 12.5]]); assert.equal(dictado('마르타 45 베토 120').length, 2); });

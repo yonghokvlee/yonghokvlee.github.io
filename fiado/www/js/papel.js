@@ -1,5 +1,8 @@
 // El vale: lo mismo en la pantalla y en la foto que se manda.
 import { dinero } from './core.js';
+// "3 Cocas" y al lado "3 × Q12" dice el tres dos veces: si va la operación, el nombre va sin número
+export const sinNum = n => { const s = n.replace(/^(?:\d+(?:\.\d+)?|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte)\s+/i, '').replace(/\s+(?:\d+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(?:개|병|봉지|캔|판|줄|팩|장|통|잔)$/, ''); return s ? s[0].toUpperCase() + s.slice(1) : n; };
+export const cosa = x => x.u ? sinNum(x.n) : x.n;
 const cuenta = x => x.u ? `${String(x.q).replace('.5', '½').replace(/^0½/, '½')} × ${dinero(x.u)}` : '';
 
 // Dibuja un vale o un estado de cuenta y devuelve el lienzo. d: {tienda, titulo, no, fecha, nombre, filas:[{a, b, c}], total:[texto, cantidad], pie, sello}
@@ -19,7 +22,7 @@ export async function dibujar(d) {
   x.fillStyle = '#173F30'; x.fillRect(M, 236, W - 2 * M, 4); let y = 326; F(700, 76); for (const n of N) { T(n, M, y); y += 84; } y -= 14;
   for (const f of filas) { F(500, 44); f.L.forEach((l, i) => T(l, M, y + 30 + i * 54)); F(600, 46); T(f.c, R, y + 30, f.v ? '#1F6A4C' : '#1B211E', 'right'); y += 30 + (f.L.length - 1) * 54; if (f.b) { F(400, 36); y += 46; T(f.b, M, y, '#5B655F'); } y += 26; x.fillStyle = '#D6E1EA'; x.fillRect(M, y, W - 2 * M, 2); y += 38; }
   y += 40; F(600, 46); T(d.total[0], M, y + 24); F(700, 92); T(d.total[1], R, y + 34, d.verde ? '#1F6A4C' : '#B3271E', 'right'); y += 116; F(400, 40); for (const l of pie) { T(l, M, y, '#5B655F'); y += 50; }
-  if (d.sello) { F(800, 66); const w = x.measureText(d.sello).width; x.save(); x.translate(R - w / 2 - 22, y + 58); x.rotate(-.09); x.strokeStyle = '#B3271E'; x.lineWidth = 7; x.strokeRect(-w / 2 - 24, -62, w + 48, 90); T(d.sello, 0, 8, '#B3271E', 'center'); x.restore(); }
+  if (d.sello) { F(800, 66); const w = x.measureText(d.sello).width; x.save(); x.translate(R - w / 2 - 22, y + 58); x.rotate(-.09); x.strokeStyle = '#1F6A4C'; x.lineWidth = 7; x.strokeRect(-w / 2 - 24, -62, w + 48, 90); T(d.sello, 0, 8, '#1F6A4C', 'center'); x.restore(); }
   return k;
 }
 export const operacion = cuenta;

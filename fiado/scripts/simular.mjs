@@ -2,7 +2,7 @@
 // No son personas reales: sirve para encontrar fallas, no para probar que la app gustará.
 // Uso: node scripts/simular.mjs [semilla] [--fallas]
 import { norm } from '../www/js/parse.js';
-import { oir } from '../www/js/vale.js';
+import { oir } from '../www/js/mostrador.js';
 // Igual que la app: si está segura apunta sin preguntar; un parecido se enseña antes de apuntar
 let solo = 0, soloMal = [], hablados = 0;
 const mejor = (V, C) => { const r = { ...oir(V, C, 'es')[0], texto: V[0] }; r.solo = r.seguro && !!r.centavos; if (r.parecido) { r.opciones = [r.cliente]; r.cliente = null; } return r; };
