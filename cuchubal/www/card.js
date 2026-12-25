@@ -7,7 +7,7 @@ const F = "'Alegreya Sans','Noto Sans KR','Noto Sans',system-ui,sans-serif", W =
 export function drawCard(cv, g, t, { names = true } = {}) {
   const n = g.turns.length, end = finished(g), soon = pending(g), some = !end && g.pays.some(p => p.r === g.round), old = debts(g), late = !end && daysLeft(g) < 0;
   const cols = n <= 15 ? 1 : n <= 34 ? 2 : 3, rows = Math.ceil(n / cols), rh = cols > 1 ? 76 : (old.length && names) || shorts(g).length ? 108 : n > 10 ? 78 : 88;
-  const foot = [...news(g), ...shortLines(g, t), ...(g.how ? [`${t.payTo}: ${g.how}`] : []), ...(!names && old.length ? [t.oldTotal(money(old.reduce((s, d) => s + d.a, 0)))] : [])];
+  const foot = [...(g.draw && !end && !g.round ? [drawText(g, t)] : []), ...news(g, names), ...shortLines(g, t), ...(g.how ? [`${t.payTo}: ${g.how}`] : []), ...(!names && old.length ? [t.oldTotal(money(old.reduce((s, d) => s + d.a, 0)))] : [])];
   const c = cv.getContext("2d"); cv.width = W;
   const font = (z, w) => { c.font = `${w} ${z}px ${F}`; };
   const fit = (s, max) => { if (c.measureText(s).width <= max) return s; while (s.length > 1 && c.measureText(s + "…").width > max) s = s.slice(0, -1); return s.trimEnd() + "…"; };
@@ -20,7 +20,7 @@ export function drawCard(cv, g, t, { names = true } = {}) {
 
   // Encabezado
   c.fillStyle = C.grana; c.fillRect(0, 0, W, HEAD); const right = 0;
-  txt(g.name, P, 82, 40, "#E9CDD4", 500, W - 2 * P - right);
+  txt(`${g.name}. ${money(g.amount)} ${t.freq[g.freq]}`, P, 82, 40, "#E9CDD4", 500, W - 2 * P, "left", 30);
   if (end) { txt(t.end, P, 180, 84, "#fff", 800, W - 2 * P, "left", 44); txt(old.length ? t.oldTotal(money(old.reduce((s, d) => s + d.a, 0))) : t.allClear, P, 244, 42, "#fff"); }
   else {
     const title = t.gets + " " + receiver(g).name; font(82, 800); const big = c.measureText(title).width <= W - 2 * P - right;
@@ -53,8 +53,7 @@ export function drawCard(cv, g, t, { names = true } = {}) {
   });
 
   let y = TOP + rows * rh + 62; for (const l of lines) { txt(l, P, y, 40); y += 50; }
-  if (g.draw && !end && !g.round) txt(drawText(g, t), P, H - 48, 32, C.ink, 500, 640, "left", 24);
-  txt(t.made, W - P, H - 48, 28, C.soft, 500, 380, "right"); return cv;
+  txt(`${t.al(new Date().toLocaleDateString(t.loc, { day: "numeric", month: "short" }))}. ${t.made}`, W - P, H - 48, 28, C.soft, 500, 700, "right", 22); return cv;
 }
 /** Una parte por persona, llena la de quien ya puso. */
 function partes(c, x, y, w, h, n, p) { const gap = n > 1 ? Math.min(8, w / n * .3) : 0, a = (w - gap * (n - 1)) / n; for (let i = 0; i < n; i++) { c.fillStyle = i < p ? "#fff" : "#9E4A60"; c.fillRect(x + i * (a + gap), y, a, h); } }

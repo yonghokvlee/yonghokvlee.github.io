@@ -64,6 +64,8 @@ export const debts = g => g.people.map(p => {
 /** De quién es el dinero que falta del turno r: null si quien organiza ya lo puso de su bolsa; undefined si es de antes de usar la app. */
 export const owedTo = (g, r) => (r < (g.from || 0) ? undefined : covered(g, r) > 0 ? null : receiver(g, r));
 /** Lo que quien organiza puso de su bolsa en un turno y todavía no recupera. */
+/** Quiénes cambiaron de fecha respecto a un orden anterior. */
+export const moved = (g, antes) => g.turns.flatMap((id, i) => (antes[i] === id ? [] : [i]));
 export const covered = (g, r) => Math.max(0, (g.out[r]?.a || 0) - received(g, r));
 /** Lo que a cada quien le falta recibir de su turno. */
 export const shorts = g => { const out = []; for (let r = g.from || 0; r < Math.min(g.round, g.turns.length); r++) { const a = pot(g) - (g.out[r]?.a || 0); if (a > .001) out.push({ r, a, p: receiver(g, r) }); } return out; };
@@ -79,11 +81,11 @@ export function add(g, id, parts, x = {}) { const k = g.pays.reduce((m, p) => Ma
 const mine = (g, id, r) => g.pays.filter(p => p.r === r && p.id === id && !p.off && !p.own && p.net === undefined);
 /** Si la cuota de este turno vino de un solo pago que no cubre nada más, otro toque la quita. Si no, hay que escoger qué pago quitar. */
 export const single = (g, id, r = g.round) => { const l = mine(g, id, r); return l.length === 1 && g.pays.filter(p => p.k === l[0].k && p.id === id).length === 1; };
-/** El dinero que quien organiza debe tener ahora en la mano, y de quién es cada parte. Negativo: lo que puso de su bolsa. */
+/** El dinero que quien organiza debe tener ahora en la mano, y de quién es cada parte. Lo que puso de su bolsa (mio) va aparte: no se resta, porque lo que hay en la mano es de otros. */
 export function inHand(g) {
   const l = []; let antes = 0; for (let r = 0; r < (g.from || 0); r++) antes += received(g, r); if (antes) l.push({ k: "antes", a: r2(antes) });
   for (let r = g.from || 0; r < g.turns.length; r++) { const a = r2(received(g, r) - (g.out[r]?.a || 0)); if (a) l.push({ k: r >= g.round ? "turno" : a > 0 ? "entregar" : "suyo", r, a }); }
-  return { a: r2(l.reduce((s, x) => s + x.a, 0)), l };
+  const suma = f => r2(l.filter(f).reduce((s, x) => s + x.a, 0)); return { a: suma(x => x.a > 0), mio: Math.abs(suma(x => x.a < 0)), l };
 }
 /** Marca o desmarca la cuota de este turno. Un toque por error, corregido en el momento, no deja huella; una corrección tardía, sí. */
 export function toggle(g, id, now = Date.now()) {

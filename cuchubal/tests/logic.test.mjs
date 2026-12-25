@@ -72,8 +72,8 @@ test("lee cuotas contadas, números dobles, día de la semana y pendientes", () 
 });
 test("lo que todavía se le debe a quien ya recibió también se le dice", () => { const g = mk(); L.close(g, 0); const m = remindText(g, "p0", es); assert.match(m, /todavía le faltan Q300/); });
 test("dice cuánto dinero debe haber en la mano y de quién es", () => {
-  const g = mk(undefined, { round: 1, from: 1, old: { 0: { p3: 200 } } }); L.pay(g, "p3", 300); eq(L.inHand(g), { a: 300, l: [{ k: "antes", a: 200 }, { k: "turno", r: 1, a: 100 }] });
-  L.close(g, 300); eq([L.inHand(g).a, g.out[1].mine], [0, 200]); L.pay(g, "p0", 100); L.pay(g, "p2", 100); eq(L.inHand(g).a, 200); assert.match(sheetText({ ...g, changes: [] }, es), /Marta/);
+  const g = mk(undefined, { round: 1, from: 1, old: { 0: { p3: 200 } } }); L.pay(g, "p3", 300); eq(L.inHand(g), { a: 300, mio: 0, l: [{ k: "antes", a: 200 }, { k: "turno", r: 1, a: 100 }] });
+  L.close(g, 300); eq([L.inHand(g).a, L.inHand(g).mio, g.out[1].mine], [200, 200, 200]); L.pay(g, "p0", 100); L.pay(g, "p2", 100); eq([L.inHand(g).a, L.inHand(g).mio], [200, 0]); assert.match(sheetText({ ...g, changes: [] }, es), /Marta/);
 });
 test("lo que el grupo ya vio no se borra sin dejar huella", () => { const g = mk(); L.toggle(g, "p1"); g.pays[0].pub = 1; L.toggle(g, "p1"); assert.ok(g.pays[0].off); eq(L.put(g, "p1"), 0); });
 test("lee faltas de ortografía y mitades", () => { const r = read("Cuchubal Q400 quincenal\n1- Mynor deve 2 cuotas\n2- Chepe debe 2\n3- Beto dio la mitad\n4- Güicho pend.\n5- Lety abonó 200"); eq(r.rows.map(x => [x.name, x.late, x.short, x.part]), [["Mynor", -2, 0, 0], ["Chepe", -2, 0, 0], ["Beto", 0, 0, -.5], ["Güicho", 0, -1, 0], ["Lety", 0, 0, 200]]); });
