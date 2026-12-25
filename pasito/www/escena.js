@@ -22,15 +22,19 @@ export function persona(P, k, p) {
     else if (ded === "abre") for (let i = -2; i < 2; i++) dedo(ang + i * .36 + .18, 1.1); else dedo(ang - 1.1 * d, .66, .32);
   };
   const brazo = (m, atras) => { const h = [hom[0] + (atras ? 5 : -3) * d, hom[1] + 5], [c, b] = codo(h, m, ...T.br, (p.codo ?? 1) * d); linea([h, c, b], T.w, atras ? som(manga) : manga); const u = Math.hypot(b[0] - c[0], b[1] - c[1]) || 1, q = [b[0] - (b[0] - c[0]) / u * T.br[1] * .42, b[1] - (b[1] - c[1]) / u * T.br[1] * .42]; linea([q, b], T.w * .74, atras ? C.sombra : piel); mano(b, Math.atan2(b[1] - c[1], b[0] - c[0]), T.w, atras ? C.sombra : piel, atras ? p.dL : p.dR); return b; };
-  const pierna = (f, atras) => { const h = [p.x + (atras ? 3 : -3) * d, p.y - 3], [c, b] = codo(h, f, ...T.pi, -(p.rod ?? 1) * d); linea([h, c, b], T.wp, atras ? som(pant) : pant); const pie = p.pieDir ?? d; local(b[0], b[1], p.pieRot || 0, 1, () => forma(q => { q.moveTo(-T.wp * .56 * pie, -T.wp * .3); q.lineTo(T.wp * .45 * pie, -T.wp * .35); q.quadraticCurveTo(T.wp * 1.25 * pie, -T.wp * .05, T.wp * 1.15 * pie, T.wp * .54); q.lineTo(-T.wp * .56 * pie, T.wp * .54); }, p.calcetin === false ? piel : k === "a" ? C.vino === p.pant ? C.crema : C.pelo : C.crema)); };
+  const pierna = (f, atras) => { const h = [p.x + (atras ? 3 : -3) * d, p.y - 3], [c, b] = codo(h, f, ...T.pi, -(p.rod ?? 1) * d); linea([h, c, b], T.wp, atras ? som(pant) : pant); const pie = p.pieDir ?? d; local(b[0], b[1], p.pieRot || 0, 1, () => forma(q => { q.moveTo(-T.wp * .56 * pie, -T.wp * .3); q.lineTo(T.wp * .45 * pie, -T.wp * .35); q.quadraticCurveTo(T.wp * 1.25 * pie, -T.wp * .05, T.wp * 1.15 * pie, T.wp * .54); q.lineTo(-T.wp * .56 * pie, T.wp * .54); }, p.calcetin === false ? piel : k === "a" ? C.vino === p.pant ? C.crema : C.pelo : C.crema)); if (!atras && p.med != null) media(b, pie, p.med); };
+  // El calcetín puesto en el pie: 1 entero, 0 casi afuera; lo que sale cuelga de la punta.
+  const media = (b, s, m) => { const y = b[1], ta = b[0] - T.wp * .6 * s, pu = b[0] + T.wp * 1.2 * s, x0 = pu + (ta - pu) * m, x1 = pu + (1 - m) * 24 * s; if (m > .9) linea([[b[0], y - 14], [b[0], y]], T.wp * 1.12, C.cielo); forma(q => { q.moveTo(x0, y - T.wp * .42); q.quadraticCurveTo(x1, y - T.wp * .5, x1 + 3 * s, y + T.wp * .1); q.quadraticCurveTo(x1, y + T.wp * .66, x0, y + T.wp * .62); }, C.cielo); linea([[m > .9 ? b[0] - 8 : x0, m > .9 ? y - 20 : y - T.wp * .42], [m > .9 ? b[0] + 8 : x0, m > .9 ? y - 20 : y + T.wp * .6]], 4, C.crema); };
   const manos = {}; if (p.FL) pierna(p.FL, 1); if (p.L) manos.L = brazo(p.L, 1); if (p.FR) pierna(p.FR, 0);
   const cab = [cue[0] + up[0] * T.cab * .92 + (p.cx || 0), cue[1] + up[1] * T.cab * .92 + (p.cy || 0)], hr = (p.head || 0) * d;
   linea([hom, [cab[0], cab[1] + 6]], T.cab * .5, C.sombra);
   // cuerpo
   const n = [-up[1], up[0]], a = T.an, cuerpo = q => { const pt = (u, v) => [p.x + up[0] * T.tor * u + n[0] * a * v, p.y + up[1] * T.tor * u + n[1] * a * v]; q.moveTo(...pt(-.12, -.98)); q.bezierCurveTo(...pt(.35, -1.05), ...pt(.8, -.9), ...pt(.98, -.42)); q.quadraticCurveTo(...pt(1.05, 0), ...pt(.98, .42)); q.bezierCurveTo(...pt(.8, .9), ...pt(.35, 1.05), ...pt(-.12, .98)); q.quadraticCurveTo(...pt(-.26, 0), ...pt(-.12, -.98)); };
   forma(cuerpo, ropa); g.save(); g.beginPath(); cuerpo(g); g.clip(); const pt = (u, v) => [p.x + up[0] * T.tor * u + n[0] * a * v, p.y + up[1] * T.tor * u + n[1] * a * v]; if (k === "n") for (const u of [.18, .42, .66]) linea([pt(u, -1.2), pt(u, 1.2)], 5, C.crema); g.restore(); if (k === "a") punt(q => { q.moveTo(...pt(.06, -.86)); q.quadraticCurveTo(...pt(-.08, 0), ...pt(.06, .86)); }, C.crema);
+  const bj = p.baja; if (bj > 1) { const y0 = hom[1] - 10, y1 = y0 + (bj - 1) * 60; g.save(); g.beginPath(); cuerpo(g); g.clip(); g.fillStyle = C.cielo; g.fillRect(p.x - 60, y0 - 20, 120, y1 - y0 + 20); for (const y of [16, 30, 44]) if (y0 + y < y1) linea([[p.x - 40, y0 + y], [p.x + 40, y0 + y]], 4, C.crema); g.restore(); }
   const alza = p.R && p.R[1] < hom[1] - 14; if (alza) manos.R = brazo(p.R, 0); // la mano levantada pasa por detrás de la cara
   // cabeza
+  const aro = bj != null && bj < 1 ? cab[1] - T.cab * 1.15 + bj * T.cab * 2.1 : null; if (aro !== null) { elipse(cab[0], aro, T.cab * 1.12, 9, 0, "#7F9DB2"); }
   local(cab[0], cab[1], hr, 1, () => { const R = T.cab, pelo = k === "a" ? C.pelo : C.pelo2; g.scale(d, 1);
     if (k === "a") { elipse(-R * .72, -R * .72, R * .46, R * .44, 0, pelo); elipse(-R * .12, -R * .1, R * 1.08, R * 1.06, 0, pelo); }
     else elipse(-R * .1, -R * .14, R * 1.06, R * 1.0, 0, pelo);
@@ -41,6 +45,7 @@ export function persona(P, k, p) {
     g.strokeStyle = C.sombra; g.lineWidth = R * .08; g.beginPath(); g.moveTo(R * .5, R * .18); g.quadraticCurveTo(R * .62, R * .3, R * .46, R * .33); g.stroke();
     const b = p.boca || "ríe"; if (b === "ríe") { g.strokeStyle = C.vino; g.lineWidth = R * .09; g.beginPath(); g.arc(R * .42, R * .38, R * .24, .16 * PI, .84 * PI); g.stroke(); } else if (b === "ja") forma(q => { q.moveTo(R * .16, R * .48); q.quadraticCurveTo(R * .42, R * .56, R * .7, R * .46); q.quadraticCurveTo(R * .62, R * .9, R * .4, R * .88); q.quadraticCurveTo(R * .2, R * .84, R * .16, R * .48); }, C.vino); else if (b === "o") elipse(R * .44, R * .6, R * .1, R * .13, 0, C.vino); else { g.strokeStyle = C.vino; g.lineWidth = R * .08; g.beginPath(); g.moveTo(R * .3, R * .58); g.lineTo(R * .56, R * .57); g.stroke(); }
   });
+  if (bj != null && bj <= 2) { const y = aro ?? hom[1] - 8, an = bj < 1 ? T.cab * 1.12 : T.cab * .72; g.save(); g.beginPath(); g.rect(cab[0] - 60, y, 120, 40); g.clip(); elipse(cab[0], y, an, bj < 1 ? 15 : 9, 0, C.cielo); g.restore(); if (bj <= 1.2) for (const q of [-1, 1]) linea([[cab[0] + q * an * .8, y + 4], [cab[0] + q * (an + 10), y + 18]], 11, C.cielo); }
   p._cab = cab; p._pec = pt(.45, .3); if (p.antes) p.antes(manos); if (p.R && !alza) manos.R = brazo(p.R, 0); return { ...manos, cab, hom };
 }
 const som = c => ({ [C.anil]: C.noche, [C.maiz]: "#CC9229", [C.crema]: "#E3D6BE", [C.grana]: C.vino, [C.vino]: "#6E0A1C" })[c] || c;
@@ -54,13 +59,18 @@ export const COSA = {
   carro(P) { P.forma(q => { q.moveTo(-15, -5); q.quadraticCurveTo(-15, -11, -8, -11); q.lineTo(-5, -18); q.lineTo(6, -18); q.lineTo(9, -11); q.quadraticCurveTo(15, -11, 15, -5); }, C.maiz); P.forma(q => q.roundRect(-3, -16, 7, 5, 1), C.crema); for (const x of [-8, 8]) { P.elipse(x, -4, 4.4, 4.4, 0, C.noche); P.elipse(x, -4, 1.6, 1.6, 0, C.crema); } },
   manga(P, o) { const l = o.l || 34; P.linea([[0, 0], [-l, 3]], 15, C.cielo); P.linea([[-l + 4, -5], [-l + 4, 11]], 4, C.crema); P.elipse(-l - 3, 3, 4.5, 8.5, 0, C.noche); },
   bola(P, o) { P.elipse(0, 0, 11, 10.5, 0, o.col || C.crema); P.g.save(); P.g.strokeStyle = C.grana; P.g.lineWidth = 2; P.g.beginPath(); P.g.arc(-4, 0, 7, -1, 1); P.g.moveTo(8, -5); P.g.arc(12, 1, 8, 3.8, 2.4, true); P.g.stroke(); P.g.restore(); },
-  calcetin(P, o) { P.linea([[0, 0], [0, 26], [17, 32]], 15, C.crema); P.linea([[-7, 3], [7, 3]], 5, C.grana); P.linea([[-7, 11], [7, 11]], 3, C.maiz); },
+  calcetin(P, o) { P.linea([[0, 0], [0, 26], [17, 32]], 15, o.col || C.crema); P.linea([[-7, 3], [7, 3]], 5, C.grana); P.linea([[-7, 11], [7, 11]], 3, C.maiz); },
   camisa(P, o) { const c = o.col || C.cielo; P.linea([[-13, 6], [-25, 20]], 11, c); P.linea([[13, 6], [25, 20]], 11, c); P.forma(q => q.roundRect(-16, 0, 32, 42, 4), c); P.forma(q => { q.moveTo(-7, 0); q.quadraticCurveTo(0, 9, 7, 0); }, C.vino); for (const y of o.rayas ? [11, 22, 33] : []) P.linea([[-14, y], [14, y]], 4, C.crema); P.punt(q => { q.moveTo(-13, 38); q.lineTo(13, 38); }, C.crema); },
   tela(P, o) { P.forma(q => { q.moveTo(-14, -6); q.quadraticCurveTo(0, -14, 15, -5); q.quadraticCurveTo(19, 14, 13, 30); q.quadraticCurveTo(0, 23, -12, 31); q.quadraticCurveTo(-19, 12, -14, -6); }, o.col || C.cielo); P.punt(q => { q.moveTo(-10, 23); q.quadraticCurveTo(0, 17, 11, 22); }, C.crema); },
   cobija(P, o) { const w = o.w || 54, h = o.h || 58; P.forma(q => { q.moveTo(-w / 2, -h / 2); q.quadraticCurveTo(0, -h / 2 - 7, w / 2, -h / 2); q.lineTo(w / 2 + 3, h / 2); q.quadraticCurveTo(0, h / 2 - 7, -w / 2 - 3, h / 2); }, o.col || C.cielo); for (const u of [.2, .32, .74]) P.linea([[-w / 2, -h / 2 + h * u], [w / 2, -h / 2 + h * u]], u === .32 ? 2.5 : 5, C.crema); },
   tapete(P, o) { P.forma(q => q.ellipse(0, 0, o.w || 140, 9, 0, 0, 7), o.col || C.cielo); P.punt(q => q.ellipse(0, 0, (o.w || 140) - 9, 5, 0, 0, 7), C.crema); },
   almohada(P, o) { P.forma(q => { q.moveTo(-32, 0); q.quadraticCurveTo(-37, -20, -26, -17); q.quadraticCurveTo(0, -24, 26, -17); q.quadraticCurveTo(37, -20, 32, 0); q.quadraticCurveTo(0, 3, -32, 0); }, o.col || C.crema); P.punt(q => { q.moveTo(-26, -4); q.quadraticCurveTo(0, -1, 26, -4); }, C.grana); },
   banano(P) { P.g.save(); P.g.lineCap = "round"; P.g.strokeStyle = C.maiz; P.g.lineWidth = 11; P.g.beginPath(); P.g.arc(0, -22, 19, .25, 1.9); P.g.stroke(); P.g.strokeStyle = "#8A5A35"; P.g.lineWidth = 5; P.g.beginPath(); P.g.arc(0, -22, 19, .06, .2); P.g.stroke(); P.g.restore(); },
+  trozo(P) { P.elipse(0, 0, 8, 7, 0, C.maiz); P.elipse(0, 0, 6, 5, 0, C.crema); },
+  pila(P) { P.forma(q => q.rect(-22, -84, 44, 84), "#E3D6BE"); P.forma(q => q.roundRect(-44, -104, 88, 24, 6), C.crema); P.punt(q => { q.moveTo(-38, -90); q.lineTo(38, -90); }, C.grana); P.linea([[-30, -104], [-30, -138], [0, -138], [0, -132]], 6, "#C3C9D3"); },
+  chorro(P, o) { if (o.v === 0) return; P.linea([[0, 0], [0, 27]], 6, C.cielo); },
+  espuma(P) { for (const [x, y, r] of [[-20, 0, 7], [-12, -7, 6], [-6, 1, 8], [8, -2, 7], [14, 4, 6], [2, -9, 5]]) P.elipse(x, y, r, r, 0, C.crema); },
+  banco(P) { P.forma(q => q.roundRect(-22, -14, 44, 7, 2), "#C99257"); for (const x of [-16, 16]) P.linea([[x, -8], [x, 0]], 6, "#B57F46"); },
   olla(P) { P.linea([[-34, -16], [34, -16]], 6, C.noche); P.forma(q => q.roundRect(-27, -26, 54, 27, 8), "#8E9AAF"); P.linea([[-28, -25], [28, -25]], 5, "#C3C9D3"); },
   bulto(P) { P.elipse(0, 0, 21, 18, 0, C.cielo); P.linea([[-6, -17], [-13, -27]], 6, C.cielo); P.linea([[5, -17], [13, -26]], 6, C.cielo); P.punt(q => q.arc(0, 0, 12, 2.6, 5.4), C.crema); },
   pared(P) { P.forma(q => q.rect(0, -260, 60, 262), C.vino); },
@@ -84,7 +94,7 @@ export function sala(P, k, x0, x1, y0) {
   const { forma, linea, elipse } = P, a = TONO[k], b = TONO2[k], sube = Math.min(0, y0 + 130);
   forma(q => q.rect(x0, 262, x1 - x0, 60), a);
   if (k === "mesa") { // repisa con trastos y sartenes colgados
-    const y = 52 + sube * .5; forma(q => q.rect(196, y, 136, 7), a); for (const [x, w, h] of [[212, 24, 22], [246, 18, 30], [274, 30, 16], [310, 16, 26]]) forma(q => q.roundRect(x, y - h, w, h, 3), a);
+    const y = 52 + sube * .85; forma(q => q.rect(196, y, 136, 7), a); for (const [x, w, h] of [[212, 24, 22], [246, 18, 30], [274, 30, 16], [310, 16, 26]]) forma(q => q.roundRect(x, y - h, w, h, 3), a);
     linea([[20, y - 22], [130, y - 22]], 4, a); for (const [x, r] of [[40, 13], [76, 17], [112, 11]]) { linea([[x, y - 22], [x, y + 8]], 4, a); elipse(x, y + 8 + r, r, r, 0, a); }
   } else if (k === "cuarto") { // ventana con luna y cortina
     const y = -16 + sube * .5; forma(q => q.roundRect(196, y, 112, 104, 4), a); elipse(262, y + 40, 20, 20, 0, b); elipse(271, y + 34, 17, 17, 0, a); linea([[252, y], [252, y + 104]], 4, b); linea([[196, y + 66], [308, y + 66]], 4, b); linea([[180, y - 8], [324, y - 8]], 5, b);
