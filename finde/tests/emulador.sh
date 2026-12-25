@@ -13,6 +13,8 @@ ver() {
 # En el registro quedan los textos: así se entiende una falla sin bajar los archivos.
 leer() { [ -f "pruebas/$1.xml" ] && grep -oE '(text|content-desc|resource-id)="[^"]+"' "pruebas/$1.xml" | sort -u | head -60; }
 falla() { echo "FALLA: $1"; leer inicio; adb shell dumpsys activity activities | grep -E "ResumedActivity" | head -3; adb logcat -d | grep -E "FATAL|AndroidRuntime|ReactNative|SoLoader|findepeque" | tail -60; exit 1; }
+# El inicio del emulador a veces se congela y su aviso tapa la app. Se ocultan esos avisos; si la que se congela es la nuestra, se ve en el registro.
+adb shell settings put global hide_error_dialogs 1
 adb install -r android/app/build/outputs/apk/release/app-release.apk || falla "no se instaló"
 adb logcat -c
 adb shell am start -W -n "$P/.MainActivity" | tee pruebas/arranque.txt
@@ -33,4 +35,5 @@ adb shell input tap "$X" "$Y"; sleep 3; ver eventos
 grep -q 'resource-id="por-lugar"' pruebas/eventos.xml || { leer eventos; falla "falta la lista de eventos"; }
 grep -qE 'text="(Anuncio|Ad)"' pruebas/*.xml && falla "hay un anuncio y no debería"
 adb logcat -d | grep -q "FATAL EXCEPTION" && falla "la app se cerró"
+adb logcat -d | grep -q "ANR in $P" && falla "la app se congeló"
 echo "todo bien"
