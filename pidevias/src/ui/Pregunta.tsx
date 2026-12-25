@@ -20,7 +20,7 @@ const tresSenales = (id: string, otras: string[], r: () => number) => { const c 
 const Dos = ({ es, otro, t = 21, p = 'g', c }: { es: string; otro?: string; t?: number; p?: 'n' | 'm' | 'g'; c?: string }) => <View style={{ flexShrink: 1 }}><Tx t={t} p={p} c={c}>{es}</Tx>{otro && <Tx t={Math.min(15.5, t - 1.5)} c={c ?? C.gris}>{otro}</Tx>}</View>;
 
 /** Una pregunta. En la vuelta se corrige al contestar; en el examen se marca y se sigue. */
-export function Pregunta({ it, vez, idioma, w, h, prende, dicho, examen, alDecir }: { it: Item; vez: number; idioma: Idioma; w: number; h: number; prende: boolean; dicho: Dicho; examen?: boolean; alDecir: (d: Dicho, bien: boolean) => void }) {
+export function Pregunta({ it, vez, idioma, w, h, prende, dicho, examen, corregida, alDecir }: { /** ya se falló y la corrección ocupa lo de abajo: solo queda la pregunta */ corregida?: boolean; it: Item; vez: number; idioma: Idioma; w: number; h: number; prende: boolean; dicho: Dicho; examen?: boolean; alDecir: (d: Dicho, bien: boolean) => void }) {
   const r = useMemo(() => azar(semillaDe(it.id) + vez * 977), [it.id, vez]), listo = dicho !== null && !examen, ex = idioma === 'es' ? undefined : idioma;
   const [aguja, setAguja] = useState(0);
   const ops = useMemo(() => (it.f === 'texto' ? revolver([0, 1, 2], r) : it.f === 'senal' ? tresSenales(it.senal, it.otras, r) : []), [it, r]);
@@ -52,25 +52,22 @@ export function Pregunta({ it, vez, idioma, w, h, prende, dicho, examen, alDecir
       {!listo && <View style={{ flex: 1 }} />}<Velocimetro ancho={an} valor={aguja || (typeof dicho === 'number' ? dicho : 0)} correcto={listo ? it.v.r : null} alMover={(v) => { if (!listo) setAguja(v); }} />
       <View style={{ flex: 1 }} />{!listo && <View style={{ width: '100%', paddingHorizontal: 20, paddingBottom: 14, opacity: aguja ? 1 : 0.45 }} pointerEvents={aguja ? 'auto' : 'none'}><Boton id="poner" t={aguja ? `${aguja} km/h. ${tx(idioma, 'ponerAhi')}` : tx(idioma, 'moverAguja')} alTocar={() => alDecir(aguja, aguja === it.v.r)} /></View>}
     </View>); }
-  if (it.f === 'senal' && vez % 2 === 1) { const s = senal(it.senal), an = Math.min(118, (w - 40 - 20) / 3); return (
-    <View>
-      <View style={e.pre}><Dos es={tx('es', 'cualSenal', { n: s.n.es })} otro={ex && tx(ex, 'cualSenal', { n: s.n[ex] })} /></View>
-      <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 26 }}>{(ops as string[]).map((o, i) => { const ok = listo && o === it.senal, mal = listo && dicho === o && !ok, mio = !listo && dicho === o; return <View key={o} style={{ flex: 1, alignItems: 'center', gap: 8 }}><Pressable testID={`op-${i}`} accessibilityRole="button" accessibilityLabel={'ABC'[i]} disabled={listo} onPress={() => alDecir(o, o === it.senal)} style={({ pressed }) => [e.placa, ok && { borderColor: C.verde, backgroundColor: C.verdeClaro }, mal && { borderColor: C.rojo, backgroundColor: C.rojoClaro }, (pressed || mio) && { borderColor: C.tinta }]}><Senal id={o} s={an - 18} /></Pressable>{listo && <Tx t={13.5} p={ok ? 'g' : 'n'} c={ok ? C.verde : C.gris} centro>{senal(o).n[idioma]}</Tx>}</View>; })}</View>
-    </View>); }
-  const img = it.f === 'texto' ? it.img : null, raya = it.f === 'texto' ? it.raya : null, dibujo = !!img || !!raya, larga = it.f === 'texto' && it.txt.es[0].length > 90, bajo = h < 620;
+  const img = it.f === 'texto' ? it.img : null, raya = it.f === 'texto' ? it.raya : null, s = it.f === 'senal' ? senal(it.senal) : null, escoge = !!s && vez % 2 === 1 && !corregida, placa = Math.max(58, Math.min(96, (h - 330) / 3)), dibujo = !!img || !!raya, larga = it.f === 'texto' && it.txt.es[0].length > 90, bajo = h < 620 || !!corregida;
   // La pregunta es un rótulo de carretera que llena lo de arriba; las opciones quedan abajo, a la altura del pulgar.
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 14 }} showsVerticalScrollIndicator={false} bounces={false}>
-      {it.f === 'senal' ? <View style={e.cielo}><View style={e.palo} /><View style={{ zIndex: 1 }}><Senal id={it.senal} s={Math.min(190, h * 0.27)} /></View></View>
+      {it.f === 'senal' && !escoge ? <View style={[e.cielo, corregida && { paddingVertical: 12 }]}><View style={e.palo} /><View style={{ zIndex: 1 }}><Senal id={it.senal} s={Math.min(190, h * (corregida ? 0.2 : 0.27))} /></View></View>
         : <View style={e.rotulo}><View style={[e.filo, { paddingVertical: bajo ? 14 : 20 }]}>
           {img && <View style={e.dibujo}><Otro id={img} s={Math.min(140, h * 0.2)} prende={prende} /></View>}{raya && <View style={{ marginBottom: 16, alignSelf: 'center' }}><Raya k={raya} w={Math.min(w - 76, 380)} h={Math.min(140, h * 0.19)} /></View>}
-          <Dos es={it.txt.es[0]} otro={ex && it.txt[ex][0]} t={dibujo ? 21 : larga || bajo ? 22 : 27} c="#fff" />
+          {it.f === 'texto' ? <Dos es={it.txt.es[0]} otro={ex && it.txt[ex][0]} t={dibujo ? 21 : larga || bajo ? 22 : it.txt.es[0].length < 60 && h > 700 ? 31 : 27} c="#fff" /> : <Dos es={tx('es', 'cualSenal', { n: s!.n.es })} otro={ex && tx(ex, 'cualSenal', { n: s!.n[ex] })} t={bajo ? 22 : 27} c="#fff" />}
         </View></View>}
-      {it.f === 'senal' && <View style={e.pre}><Dos es={tx('es', 'queSenal')} otro={ex && tx(ex, 'queSenal')} /></View>}
-      <View style={{ paddingHorizontal: 16, gap: 9, paddingTop: it.f === 'senal' ? 0 : 14 }}>{it.f === 'senal' ? (ops as string[]).map((o, i) => fila(o, o === it.senal, <Dos es={senal(o).n.es} otro={ex && senal(o).n[ex]} t={17} p="m" />, i)) : (ops as number[]).map((o, i) => fila(o, o === 0, <Dos es={it.txt.es[1][o]} otro={ex && it.txt[ex][1][o]} t={17} p="m" />, i))}</View>
+      {it.f === 'senal' && !escoge && <View style={e.pre}><Dos es={tx('es', 'queSenal')} otro={ex && tx(ex, 'queSenal')} /></View>}
+      {!corregida && <View style={{ paddingHorizontal: 16, gap: 9, paddingTop: it.f === 'senal' && !escoge ? 0 : 14 }}>{escoge ? (ops as string[]).map((o, i) => fila(o, o === s!.id, <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, marginRight: 41, justifyContent: listo ? 'flex-start' : 'center' }}><Senal id={o} s={placa} />{listo && <Tx t={15.5} p="m" style={{ flexShrink: 1 }}>{senal(o).n[idioma]}</Tx>}</View>, i)) : it.f === 'senal' ? (ops as string[]).map((o, i) => fila(o, o === it.senal, <Dos es={senal(o).n.es} otro={ex && senal(o).n[ex]} t={17} p="m" />, i)) : (ops as number[]).map((o, i) => fila(o, o === 0, <Dos es={it.txt.es[1][o]} otro={ex && it.txt[ex][1][o]} t={17} p="m" />, i))}</View>}
     </ScrollView>
   );
 }
+/** La respuesta buena como sale en el examen, en español, y debajo la traducción. */
+export function Respuesta({ it, i, t = 17, c = C.tinta }: { it: Item; i: Idioma; t?: number; c?: string }) { const es = correcta(it, 'es'), otra = correcta(it, i); return <View><Tx t={t} p="g" c={c} style={{ lineHeight: t * 1.32 }}>{es}</Tx>{otra !== es && <Tx t={t - 2} p="m" c={c} style={{ lineHeight: (t - 2) * 1.35 }}>{otra}</Tx>}</View>; }
 /** Lo que la persona escogió, en palabras. */
 export const elegida = (it: Item, d: Dicho, i: Idioma): string | null => (it.f === 'texto' ? it.txt[i][1][d as number] : it.f === 'senal' ? senal(d as string).n[i] : it.f === 'velo' ? `${d} km/h` : null);
 /** La explicación que sale al contestar. */
@@ -83,7 +80,6 @@ const e = StyleSheet.create({
   rotulo: { flexGrow: 1, margin: 8, marginBottom: 0, backgroundColor: C.verde, borderRadius: 14, padding: 5 }, filo: { flexGrow: 1, borderWidth: 2, borderColor: 'rgba(255,255,255,.92)', borderRadius: 10, paddingHorizontal: 18, justifyContent: 'center' }, dibujo: { alignItems: 'center', alignSelf: 'center', backgroundColor: '#EEF2EF', borderRadius: 10, paddingHorizontal: 22, paddingVertical: 10, marginBottom: 16 },
   op: { flexDirection: 'row', alignItems: 'center', gap: 13, borderWidth: 1.5, borderColor: '#C9D2CC', borderRadius: 10, paddingVertical: 12, paddingLeft: 13, paddingRight: 16, minHeight: 58, backgroundColor: '#fff' },
   letra: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, borderColor: C.tinta, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  placa: { width: '100%', aspectRatio: 1, borderRadius: 10, borderWidth: 1.5, borderColor: '#C9D2CC', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
   cielo: { flexGrow: 1, margin: 8, marginBottom: 0, borderRadius: 14, backgroundColor: '#DCE8EC', alignItems: 'center', justifyContent: 'center', paddingVertical: 22, overflow: 'hidden' },
   palo: { position: 'absolute', width: 9, top: 60, bottom: 0, backgroundColor: '#A6AFAA' },
 });

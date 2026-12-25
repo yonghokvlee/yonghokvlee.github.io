@@ -16,7 +16,7 @@ function Fecha({ v, alGuardar, i, id }: { v: string | null; alGuardar: (iso: str
   const [s, setS] = useState(v ? mostrarFecha(v) : ''), [mala, setMala] = useState(false), nueva = leerFecha(s);
   return (
     <View style={{ gap: 10 }}>
-      <TextInput testID={id} value={s} onChangeText={(x) => { setS(conBarras(x)); setMala(false); }} keyboardType="number-pad" placeholder="25/12/2027" placeholderTextColor="#94A09A" style={[e.campo, { fontSize: 24, fontFamily: F.m }, mala && { borderColor: C.rojo }]} />
+      <TextInput testID={id} value={s} onChangeText={(x) => { setS(conBarras(x)); setMala(false); }} keyboardType="number-pad" placeholder={tx(i, 'fechaEj')} placeholderTextColor="#94A09A" style={[e.campo, { fontSize: 24, fontFamily: F.m }, mala && { borderColor: C.rojo }]} />
       {mala && <Tx t={15} c={C.rojo}>{tx(i, 'fechaMala')}</Tx>}
       {(nueva !== v || !v) && <Boton id={`${id}-guardar`} t={tx(i, 'guardar')} alTocar={() => (nueva ? alGuardar(nueva) : setMala(true))} />}
       {v && nueva === v && <Pressable testID={`${id}-borrar`} onPress={() => { setS(''); alGuardar(null); }} style={{ minHeight: 44, justifyContent: 'center' }}><Tx t={16} p="m" c={C.rojo}>{tx(i, 'borrar')}</Tx></Pressable>}
@@ -49,7 +49,7 @@ export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estad
   if (hoja === 'dia') return (
     <View style={e.todo}><Barra t={t('pasosT')} alSalir={alSalir} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 30 }}>
-        <Tx t={20} p="g" style={{ marginTop: 4 }}>{t('fecha')}</Tx><Tx t={15.5} c={C.gris} style={{ marginBottom: 12 }}>{x === null || x < 0 ? t('fechaSub') : x === 0 ? t('planHoy') : `${x === 1 ? t('examenManana') : t('examenEn', { n: x })}. ${t('planDia', { n: rato(i, n!) })}`}</Tx>
+        <Tx t={20} p="g" style={{ marginTop: 4 }}>{t('fecha')}</Tx><Tx t={15.5} c={C.gris} style={{ marginBottom: 12 }}>{x === null || x < 0 ? t('fechaSub') : x === 0 ? t('planHoy') : `${x === 1 ? t('examenManana') : t('examenEn', { n: x })}. ${x === 1 ? t('planManana') : t('planDia', { n: rato(i, n!) })}`}</Tx>
         <Fecha key={est.examen ?? '-'} id="fecha-examen" i={i} v={est.examen} alGuardar={(examen) => cambiar((y) => ({ ...y, examen }))} />
         <View style={{ marginTop: 22 }}>{DIA.map((p, k) => <Paso key={k} n={k + 1} a={p[i][0]} b={p[i][1]} />)}</View>
         <Tx t={14} c={C.gris} style={{ marginTop: 14 }}>{t('pasosFuente')}</Tx>

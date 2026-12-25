@@ -16,17 +16,20 @@ function cabeza(p, r, sabeAntes) {
   return { sabe, contesta: (id, d) => { const s = sabe(id, d); return r() < s + (1 - s) / 3; }, leer: (ids, d) => { seg += LEER; ids.forEach((id) => aprende(id, d, p.aprende * 0.45, true)); }, estudia: (i, d, ok, nueva) => { seg += SEG[i.f] * (nueva ? 1 : 0.7) + (ok ? 0 : 8); aprende(i.id, d, p.aprende, ok); }, get seg() { return seg; } };
 }
 /** Hace lo que la app propone, como lo haría la pantalla: lo fallado vuelve unas preguntas después hasta que salga. */
+let probado = null;
 function sigue(m, p, d, r, c, faltan) {
-  const paso = siguientePaso(m, p.lic, d, r, faltan); if (paso.k === 'examen') return { m, k: 'examen' };
+  const paso = siguientePaso(m, p.lic, d, r, faltan, probado === d); if (paso.k === 'examen' && probado === d) return { m, k: 'examen' };
+  // El examen de prueba también enseña: al final se ven los fallos.
+  if (paso.k === 'examen') { probado = d; for (const i of armarExamen(p.lic, r)) { const ok = c.contesta(i.id, d); m = anotar(m, i.id, ok, d); c.estudia(i, d, ok, false); } return { m, k: 'prueba', n: PREGUNTAS_EXAMEN }; }
   if (paso.k === 'hoja' && !vistas(m, paso.h)) c.leer(paso.h.preguntas.map((i) => i.id), d);
   const cola = paso.k === 'hoja' ? paso.h.preguntas.filter((i) => !m[i.id]) : [...paso.items], ya = new Set();
-  for (let k = 0; k < cola.length; k++) { const i = cola[k], ok = c.contesta(i.id, d); m = anotar(m, i.id, ok, d); c.estudia(i, d, ok, !ya.has(i.id) && paso.k === 'hoja'); ya.add(i.id); if (!ok && cola.filter((x) => x === i).length < 4) cola.splice(k + 4, 0, i); }
+  for (let k = 0; k < cola.length; k++) { const i = cola[k], ok = c.contesta(i.id, d); m = anotar(m, i.id, ok, d); c.estudia(i, d, ok, !ya.has(i.id) && paso.k === 'hoja'); ya.add(i.id); const veces = cola.filter((x) => x === i).length; if (!ok && veces < 3) cola.splice(k + 1 + (veces > 1 ? 9 : 5), 0, i); }
   return { m, k: paso.k, n: cola.length };
 }
 const examina = (p, r, c, d) => { const n = Array.from({ length: 12 }, () => (100 * armarExamen(p.lic, r).filter((i) => c.contesta(i.id, d)).length) / PREGUNTAS_EXAMEN); return { nota: media(n), pasa: media(n.map((x) => +(x >= META))) }; };
 /** Quien no sabe nada: estudia un solo día y hace el examen de prueba a la mañana siguiente. */
 function unDia(p, semilla, minutos, manana) {
-  const r = azar(semilla), c = cabeza(p, r, 0.05); let m = {}, llega = null;
+  const r = azar(semilla), c = cabeza(p, r, 0.05); probado = null; let m = {}, llega = null;
   const dicho = minutosPara(m, p.lic, HOY);
   while (c.seg < minutos * 60) { const x = sigue(m, p, HOY, r, c, 1); m = x.m; if (llega === null && puntos(m, p.lic, HOY) >= META) llega = c.seg / 60; if (x.k === 'examen') break; }
   // Media hora de repaso la mañana del examen.

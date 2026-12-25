@@ -39,7 +39,7 @@ export const AlInicio = createContext<{ ir: () => void; nombre: string }>({ ir: 
 /** La casita de las pantallas de juego. */
 export const BotonCasa = ({ alTocar, c }: { alTocar: () => void; c?: string }) => <Pressable testID="salir" accessibilityRole="button" accessibilityLabel={useContext(AlInicio).nombre} onPress={alTocar} style={{ width: 54, height: 54, alignItems: 'center', justifyContent: 'center' }}><Icono n="home" s={26} c={c} /></Pressable>;
 export const Barra = ({ t, alSalir }: { t: string; alSalir: () => void }) => { const casa = useContext(AlInicio); return (
-  <View style={e.barra}><Pressable testID="atras" accessibilityRole="button" accessibilityLabel="←" onPress={alSalir} hitSlop={8} style={e.cuadro}><Icono n="arrow-left" s={26} /></Pressable><Tx t={t.length > 24 ? 17.5 : 21} p="g" style={{ paddingTop: 2, flex: 1 }} numberOfLines={1}>{t}</Tx><Pressable testID="a-inicio" accessibilityRole="button" accessibilityLabel={casa.nombre} onPress={casa.ir} hitSlop={6} style={e.cuadro}><Icono n="home" s={25} /></Pressable></View>
+  <View style={e.barra}><Pressable testID="atras" accessibilityRole="button" accessibilityLabel="←" onPress={alSalir} hitSlop={8} style={e.cuadro}><Icono n="arrow-left" s={26} /></Pressable><Tx t={t.length > 24 ? 17.5 : 21} p="g" style={{ paddingTop: 2, flex: 1, lineHeight: t.length > 24 ? 21 : 25 }} numberOfLines={2}>{t}</Tx><Pressable testID="a-inicio" accessibilityRole="button" accessibilityLabel={casa.nombre} onPress={casa.ir} hitSlop={6} style={e.cuadro}><Icono n="home" s={25} /></Pressable></View>
 ); };
 /** Elección entre pocas opciones, en una sola fila. */
 export function Elige<T extends string>({ v, ops, alElegir, id }: { v: T | null; ops: [T, string][]; alElegir: (v: T) => void; id: string }) {

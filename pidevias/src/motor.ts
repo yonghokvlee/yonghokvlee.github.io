@@ -57,7 +57,7 @@ export const cuantasSabe = (m: Memoria, lic: Licencia, hoy: number, t?: Bloque) 
 /** Puntos del examen que vale, en promedio, cada pregunta de un tema. Las de una licencia suman 100. */
 const VALOR = Object.fromEntries((['C', 'M', 'B', 'A'] as const).map((l) => [l, Object.fromEntries(bloquesDe(l).map((t) => [t, (100 / PREGUNTAS_EXAMEN) * (REPARTO[l][t]! / itemsDe(l, t).length)]))])) as Record<Licencia, Record<Bloque, number>>;
 /** Los puntos que la persona ya tiene ganados: la mitad al acertar una vez, todo al acertar otra. Lo que no ha visto vale cero, sin contar con la suerte. */
-export const puntos = (m: Memoria, lic: Licencia, hoy: number) => itemsDe(lic).reduce((s, i) => { const n = nivel(m, i.id, hoy); return s + VALOR[lic][i.t] * (n === 'sabida' ? 1 : n === 'casi' && seguidas(m[i.id]) ? 0.5 : 0); }, 0);
+export const puntos = (m: Memoria, lic: Licencia, hoy: number, de = itemsDe(lic)) => de.reduce((s, i) => { const n = nivel(m, i.id, hoy); return s + VALOR[lic][i.t] * (n === 'sabida' ? 1 : n === 'casi' && seguidas(m[i.id]) ? 0.5 : 0); }, 0);
 
 /** Segundos que toma leer una hoja, contestar una pregunta nueva y repasar una ya vista. Son supuestos nuestros; se ajustan con gente real. */
 export const SEGUNDOS = { hoja: 60, nueva: 11, repaso: 8 };
@@ -81,10 +81,15 @@ export const porRepasar = (m: Memoria, lic: Licencia, hoy: number) => { const en
 const RINDE = [0.45, 0.25, 0.1, 0.04], rinde = (x: Marca, hoy: number) => RINDE[Math.max(0, Math.min(3, seguidas(x)) - (x.u < hoy ? 1 : 0))];
 export type Paso = { k: 'hoja'; h: HojaLista } | { k: 'repaso'; items: Item[] } | { k: 'examen' };
 /** Qué hacer ahora. Se avanza por hojas y cada tanto se mezcla lo de antes: así se queda. */
-export function siguientePaso(m: Memoria, lic: Licencia, hoy: number, r: Azar, faltan: number | null = null): Paso {
+export function siguientePaso(m: Memoria, lic: Licencia, hoy: number, r: Azar, faltan: number | null = null, probado = false): Paso {
   const falta = hojasDe(lic).find((h) => !hecha(m, h)), repaso = (x: Item[]): Paso => ({ k: 'repaso', items: separar(revolver(x.slice(0, REPASO), r)) });
   // Una hoja a medias se termina antes de repasar.
   if (falta && vistas(m, falta) > 0) return { k: 'hoja', h: falta };
+  // Con todo visto y 75 puntos toca probarse, una vez al día.
+  if (!falta && !probado && puntos(m, lic, hoy) >= META) return { k: 'examen' };
+  // Nunca dos repasos seguidos mientras quede una hoja sin ver: a quien falla mucho también le toca avanzar.
+  const ultimas = Object.keys(m).slice(-8), deRepaso = ultimas.length === 8 && !hojasDe(lic).some((h) => { const ids = h.items.split(' '); return ultimas.every((x) => ids.includes(x)); });
+  if (falta && deRepaso) return { k: 'hoja', h: falta };
   if (faltan !== null && faltan >= 0 && faltan <= 1) {
     // Con el examen encima manda el reloj: se hace lo que más puntos da por minuto, sin repetir lo que se acaba de ver.
     const entra = new Set(itemsDe(lic).map((i) => i.id)), va = (i: Item) => VALOR[lic][i.t] * rinde(m[i.id], hoy);

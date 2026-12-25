@@ -47,7 +47,7 @@ function Adentro() {
   const vuelve = useRef(atras); vuelve.current = atras; const adentro = d.p !== 'inicio';
   useEffect(() => { if (Platform.OS !== 'web') return; const f = () => vuelve.current(); window.addEventListener('popstate', f); return () => window.removeEventListener('popstate', f); }, []);
   useEffect(() => { if (Platform.OS === 'web' && adentro) try { window.history.pushState(null, ''); } catch { /* marco sin historial */ } }, [adentro, d]);
-  const paso = useMemo(() => (e ? siguientePaso(e.mem, e.lic, hoy, azar(Date.now()), diasPara(e.examen, hoy)) : null), [e?.mem, e?.lic, e?.examen, hoy]);
+  const paso = useMemo(() => (e ? siguientePaso(e.mem, e.lic, hoy, azar(Date.now()), diasPara(e.examen, hoy), e.notas.at(-1)?.d === hoy) : null), [e?.mem, e?.lic, e?.examen, e?.notas, hoy]);
   if (!e || !letras || !paso) return <View style={{ flex: 1, backgroundColor: C.verde }} />;
   const seguir = () => setD(paso.k === 'hoja' ? { p: 'leer', h: paso.h } : paso.k === 'repaso' ? { p: 'vuelta', items: paso.items, k: Date.now() } : { p: 'examen' });
   const nuevo = !e.eligioLic && !Object.keys(e.mem).length, alto = h - m.top, lleno = d.p === 'inicio' || d.p === 'portada' || d.p === 'licencia';

@@ -5,7 +5,7 @@ import { hecha, hojasDe, type HojaLista } from '../motor.ts';
 import { C } from '../tema.ts';
 import { deTres, tx } from '../textos.ts';
 import { Barra, Boton, Tx } from '../ui/Base.tsx';
-import { correcta, enunciado, porque } from '../ui/Pregunta.tsx';
+import { enunciado, Respuesta } from '../ui/Pregunta.tsx';
 import { Emblema, Parte } from '../ui/Piezas.tsx';
 /** Una hoja: arriba lo que hay que ver de un golpe y abajo sus preguntas con la respuesta. El botón para contestarlas está siempre a la vista. */
 export function Leer({ e, h, w, alSalir, contestar }: { e: Estado; h: HojaLista; w: number; alSalir: () => void; contestar: (items: Item[]) => void }) {
@@ -18,7 +18,7 @@ export function Leer({ e, h, w, alSalir, contestar }: { e: Estado; h: HojaLista;
         <View style={{ paddingHorizontal: 20, gap: 24 }}>{h.p.map((p, k) => <Parte key={k} p={p} i={i} w={w - 40} />)}</View>
         <View style={{ backgroundColor: C.fondo, marginTop: 28, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 8 }}>
           <Tx t={20} p="g">{tx(i, 'loQuePreguntan')}</Tx><Tx t={15} c={C.gris} style={{ marginBottom: 6 }}>{tx(i, 'loQuePreguntanSub')}</Tx>
-          {h.preguntas.filter((x) => x.f !== 'senal' && x.f !== 'velo' && x.f !== 'cruce' && x.f !== 'calle').map((x) => { const r = correcta(x, 'es'); return <View key={x.id} style={{ paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.linea }}><Tx t={15.5} style={{ lineHeight: 21 }}>{enunciado(x, 'es')}</Tx>{ex && <Tx t={14} c={C.gris} style={{ lineHeight: 19 }}>{enunciado(x, ex)}</Tx>}<Tx t={16.5} p="g" c={C.verde} style={{ marginTop: 3, lineHeight: 22 }}>{r}</Tx>{ex && correcta(x, ex) !== r && <Tx t={14.5} p="m" c={C.verde} style={{ lineHeight: 19 }}>{correcta(x, ex)}</Tx>}<Tx t={14.5} c={C.gris} style={{ marginTop: 2, lineHeight: 19 }}>{porque(x, i)}</Tx></View>; })}
+          {h.preguntas.filter((x) => x.f !== 'senal' && x.f !== 'velo' && x.f !== 'cruce' && x.f !== 'calle').map((x) => <View key={x.id} style={{ paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.linea }}><Tx t={15.5} style={{ lineHeight: 21 }}>{enunciado(x, 'es')}</Tx>{ex && <Tx t={14} c={C.gris} style={{ lineHeight: 19 }}>{enunciado(x, ex)}</Tx>}<View style={{ marginTop: 3 }}><Respuesta it={x} i={i} t={16.5} c={C.verde} /></View></View>)}
         </View>
       </ScrollView>
       <View style={{ paddingHorizontal: 20, paddingVertical: 10, borderTopWidth: 1, borderTopColor: C.linea }}><Boton grande id="contestar" t={tx(i, ya ? 'otraVezHoja' : 'contestar', { n: van.length })} icono="arrow-right" alTocar={() => contestar(van)} /></View>
