@@ -7,14 +7,16 @@ export const ANIMALES = {
 const CAB = { pa: "pato", ga: "gato", sa: "sapo", mo: "mono", va: "vaca", fo: "foca", ra: "rana", lo: "loro" }, CUE = { to: "pato", po: "sapo", no: "mono", ca: "vaca", na: "rana", ro: "loro" };
 export const CABEZAS = Object.keys(CAB), CUERPOS = Object.keys(CUE);
 const NO = new Set(["papo", "moro", "loca", "mopo", "paca"]); // no salen: ofenden o confunden
-export const existe = (c, d) => c + d in ANIMALES, sirve = (c, d) => !NO.has(c + d);
+const COSAS = { moto: "moto", foto: "camara" }; // palabras de verdad que no son animales: el invitado trae la cosa
+export const OTRAS = new Set(["gano", "sano", "vano", "mona", "saca", "moca", "pana", "gana", "sana", "vana", "lona", "paro", "varo", "foro", "raro", "vato", "rapo", "rato", "loto", "sato"]); // significan otra cosa: no se piden
+export const existe = (c, d) => c + d in ANIMALES ? "animal" : c + d in COSAS ? "cosa" : "", sirve = (c, d) => !NO.has(c + d);
 const img = (n, estilo) => `<img src="img/fiesta/${n}.webp" alt="" draggable="false" style="${estilo}">`, p = n => (n * 100).toFixed(2) + "%";
 // Gola de papel plisado: tapa la unión y hace de traje de fiesta.
 const GOLA = (() => { const n = 9, ps = []; for (let i = 0; i < n; i++) { const u = (i + .5) / n * 2 - 1, X = 60 + u * 50, Y = 20 + (1 - u * u) * 7, an = 8.2 - Math.abs(u) * 1.6, al = 17 - Math.abs(u) * 4; ps.push([Math.abs(u), `<g transform="rotate(${(-u * 24).toFixed(1)} ${X.toFixed(1)} ${Y.toFixed(1)})"><ellipse cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" rx="${an.toFixed(1)}" ry="${al.toFixed(1)}" fill="#F7F8F3" stroke="#22317A" stroke-width="3"/><path d="M${X.toFixed(1)} ${(Y - al * .45).toFixed(1)}v${(al * .95).toFixed(1)}" stroke="#F4B71E" stroke-width="3.4" stroke-linecap="round"/></g>`]); } return `<svg class="gola" viewBox="0 0 120 48">${ps.sort((a, b) => b[0] - a[0]).map(x => x[1]).join("")}</svg>`; })();
 export function bicho(c, d) {
-  if (existe(c, d)) return `<span class="bicho entero">${img(c + d, "")}</span>`;
+  if (c + d in ANIMALES) return `<span class="bicho entero">${img(c + d, "")}</span>`;
   const h = CAB[c], b = CUE[d], H = ANIMALES[h], B = ANIMALES[b], e = H.e, an = Math.max(H.a[0] * e, B.a[1]) + .07, al = an * .4 * 640 / 896;
-  return `<span class="bicho">${img(b, `clip-path:inset(${p(B.b)} 0 0 0)`)}<span class="cab" style="transform-origin:${p(B.x)} ${p(B.b)}">${img(h, `clip-path:inset(0 0 ${p(1 - H.h - .02)} 0);transform-origin:${p(H.x)} ${p(H.h)};transform:translate(${p(B.x - H.x)},${p(B.b - H.h - .02)}) scale(${e})`)}</span><span class="cuello" style="left:${p(B.x - an / 2)};width:${p(an)};top:${p(B.b - al * .36)}">${GOLA}</span></span>`;
+  return `<span class="bicho">${img(b, `clip-path:inset(${p(B.b)} 0 ${c + d === "moto" ? "17%" : 0} 0)`)}<span class="cab" style="transform-origin:${p(B.x)} ${p(B.b)}">${img(h, `clip-path:inset(0 0 ${p(1 - H.h - .02)} 0);transform-origin:${p(H.x)} ${p(H.h)};transform:translate(${p(B.x - H.x)},${p(B.b - H.h - .02)}) scale(${e})`)}</span><span class="cuello" style="left:${p(B.x - an / 2)};width:${p(an)};top:${p(B.b - al * .36)}">${GOLA}</span>${COSAS[c + d] ? img(COSAS[c + d], "").replace("<img", `<img class="cosa ${c + d}"`) : ""}</span>`;
 }
 // Solo la cabeza o solo el cuerpo, para armar con dibujos en vez de sílabas.
 export function mitad(k, sil) { const n = k === "c" ? CAB[sil] : CUE[sil], A = ANIMALES[n], y0 = k === "c" ? .04 : A.b, y1 = k === "c" ? A.h : .96, an = k === "c" ? .62 : .8;

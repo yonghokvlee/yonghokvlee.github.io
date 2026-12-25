@@ -39,6 +39,7 @@ export const sinTilde = s => s.replace(/[áéíóú]/g, c => c.normalize("NFD")[
 export const escena = (q, d) => ({ q: { ...q, ...TODO.get(q.t) }, d: { ...d, ...TODO.get(d.t) } });
 const TODO = new Map(UNIDADES.flatMap(x => x.palabras.map(p => [p.t, p])));
 function haz(S, u, r, pref) {
+  if (u < 7) return null; // "está en" se puede leer desde la unidad al-el-es-en
   const sabe = new Set(palabrasHasta(u).map(p => p.t)), Q = QUIEN.filter(x => sabe.has(x.t)), O = DONDE.filter(x => sabe.has(x.t));
   // Con pocas letras, el lugar va dibujado dentro de la frase, como en las cartillas: "La mamá en [moto]".
   // Si ya salieron todas las combinaciones de lugares que sabe leer, también se dibuja.
@@ -46,7 +47,7 @@ function haz(S, u, r, pref) {
   let rebus = O.length < 5, L2 = rebus ? DONDE : O, pares = arma(L2); if (!rebus && pares.length < 2) { rebus = true; L2 = DONDE; pares = arma(L2); }
   if (!pares.length) return null; const pts = ([q, d]) => (pref.has(q.t) ? 1 : 0) + (pref.has(d.t) ? 1 : 0); pares.sort((a, b) => pts(b) - pts(a));
   const [q, d] = pares[0], x = escena(q, d), usados = new Set([x.q.e, x.d.e]), otro = l => { const o = mezcla(l, r).find(y => !usados.has(TODO.get(y.t).e)); if (o) usados.add(TODO.get(o.t).e); return o && TODO.get(o.t).e; }, dib = rebus && !sabe.has(d.t);
-  return { tipo: "haz", id: "h:" + q.t + " " + d.t, r: [x.q.e, x.d.e], q: x.q, d: x.d, dib, t: `${q.a === "la" ? "La" : "El"} ${q.t} en ${d.a} ${d.t}.`, op: mezcla([x.q.e, x.d.e, otro(Q.length > 2 ? Q : QUIEN), otro(L2)].filter(Boolean), r) };
+  return { tipo: "haz", id: "h:" + q.t + " " + d.t, r: [x.q.e, x.d.e], q: x.q, d: x.d, dib, t: `${q.a === "la" ? "La" : "El"} ${q.t} está en ${d.a} ${d.t}.`, op: mezcla([x.q.e, x.d.e, otro(Q.length > 2 ? Q : QUIEN), otro(L2)].filter(Boolean), r) };
 }
 
 // Reparte las listas para que casi nunca salgan más de dos ejercicios iguales seguidos, de oír a armar a leer.
