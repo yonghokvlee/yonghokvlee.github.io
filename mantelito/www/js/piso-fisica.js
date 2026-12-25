@@ -34,6 +34,6 @@ export function paso(m, dt, ev) {
   }
   for (let i = 0; i < P.length; i++) { const p = P[i]; if (!p.viva || (!p.vx && !p.vy && !p.gira)) continue; const b = borde(M, p.x, p.y); if (b.d <= 0) { p.viva = false; p.fx = p.vx; p.fy = p.vy; p.vx = p.vy = 0; ev?.({ t: 'cae', i, nx: b.nx, ny: b.ny, hoyo: b.hoyo }); } }
 }
-export function corre(m, dt = 1 / 120, ev) { for (let i = 0; i < 700 && !quieta(m); i++) paso(m, dt, ev); return m; }
+export function corre(m, dt = 1 / 120, ev) { for (let i = 0; i < 6 / dt && !quieta(m); i++) paso(m, dt, ev); return m; }
 // La mesa giratoria: después de cada tiro, el disco del centro da un cuarto de vuelta con lo que tenga encima.
 export function sobreDisco(m) { const g = m.mesa.gira; return g ? m.piedras.filter(p => p.viva && Math.hypot(p.x - g.x, p.y - g.y) < g.r) : []; }
