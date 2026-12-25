@@ -50,7 +50,7 @@ function torso(C, t) {
   const guarda = new Map();
   const an = y => {
     const c = Math.round(y * 2); let r = guarda.get(c); if (r) return r; y = c / 2;
-    if (y < t.yU) { const ab = suave(y, t.drop, t.yU) ** 1.3, Q = q => y <= t.drop ? mez(t.nw, t.hx, lim(y / t.drop)) : mez(t.hx, q, ab); r = porFondo(2 * Q(t.anillo ?? t.q) * mez(1.07, 1, suave(y, t.drop, t.yU)), t.b * fondoAlto(y, t.yU, t.drop)); r.Q = Q(t.q); r.Qb = Q(t.qb ?? t.q); r.parte = mez(0.5, t.parte ?? 0.5, ab); }
+    if (y < t.yU) { const ab = suave(y, t.drop, t.yU) ** (t.metido || 1.3), Q = q => y <= t.drop ? mez(t.nw, t.hx, lim(y / t.drop)) : mez(t.hx, q, ab); r = porFondo(2 * Q(t.anillo ?? t.q) * mez(1.07, 1, suave(y, t.drop, t.yU)), t.b * fondoAlto(y, t.yU, t.drop)); r.Q = Q(t.q); r.Qb = Q(t.qb ?? t.q); r.parte = mez(0.5, t.parte ?? 0.5, ab); }
     else r = t.bajo(y);
     guarda.set(c, r); return r;
   };
@@ -126,11 +126,18 @@ function tiraCuello(P, S, C, L, alto, mat, nombre) {
 }
 function cuelloCamisa(P, S, C, L) {
   const c = orillaCuello(P, S), pie = C.nino ? 24 : 32, cae = C.nino ? 40 : 52;
-  espejo(L, (s, v) => L.push(new Bulto('cuello', 0, 34, 12, (u, w) => {
+  const en = (u, w, f = 0) => {
     const p = c(u), l = Math.hypot(p[0], p[2] + 14) || 1, nx = p[0] / l, nz = (p[2] + 14) / l, ab = lim(u / 0.3), nr = C.M.cuello / 2 / PI + 5, q = pie * mez(0.4, 1, suave(ab)), acerca = Math.max(4, Math.min(24, (l - nr) * 0.8));
-    if (w < 0.4) { const k = w / 0.4; return v([p[0] - nx * acerca * k, p[1] - q * k, p[2] - nz * acerca * k], [u * 190, 70 - 30 * k]); }
-    const k = (w - 0.4) / 0.6, h = Math.sin(k * PI / 2), lar = cae * mez(1.45, 1, ab), fu = 9 * Math.sin(Math.min(1, k * 1.6) * PI / 2) + (acerca + 6) * k; return v([p[0] - nx * acerca + nx * fu + (1 - ab) * 30 * k, p[1] - q + lar * (k * k * 0.75 + k * 0.25) * h, p[2] - nz * acerca + nz * fu + (1 - ab) * 7 * k], [u * 190, 40 * (1 - k)]);
-  }, { s: -s, centro: 1 })));
+    if (w < 0.4) { const k = w / 0.4; return [p[0] - nx * acerca * k, p[1] - q * k, p[2] - nz * acerca * k]; }
+    // la hoja cae recta desde el doblez y termina en punta adelante
+    const k = (w - 0.4) / 0.6, h = Math.sin(k * PI / 2), pu = (1 - ab) ** 1.5, lar = cae * mez(1.0, 1.42, pu), fu = 9 * Math.sin(Math.min(1, k * 1.6) * PI / 2) + (acerca + 6 + 9 * (1 - pu)) * k + f; return [p[0] - nx * acerca + nx * fu + pu * 40 * k, p[1] - q + lar * (k * k * 0.75 + k * 0.25) * h, p[2] - nz * acerca + nz * fu + pu * 9 * k + f * 0.6];
+  };
+  espejo(L, (s, v) => {
+    L.push(new Bulto('cuello', 0, 34, 12, (u, w) => v(en(u, w), [u * 190, w < 0.4 ? 70 - 75 * w : 40 * (1 - (w - 0.4) / 0.6)]), { s: -s, centro: 1 }));
+    // orilla y pespunte: sin ellos la punta del cuello no se distingue de la camisa
+    L.push(new Bulto('', 1, 60, 1, (u, w) => v(en(u, 0.975 + w * 0.03, 1.2), [0, 0]), { s: -s, cinta: 1 }), new Bulto('', 1, 1, 20, (u, w) => v(en(u * 0.012, 0.42 + w * 0.58, 1.2), [0, 0]), { s: -s, cinta: 1 }));
+    for (let i = 0; i < 26; i++) L.push(new Bulto('', 2, 1, 1, (u, w) => v(en((i + 0.15 + u * 0.62) / 26 * 0.97 + 0.03, 0.86 + w * 0.03, 1.6), [0, 0]), { s: -s, cinta: 1 }));
+  });
 }
 function capuchaBaja(P, S, C, L) {
   const c = orillaCuello(P, S), g0 = C.nino ? 0.78 : 1;
@@ -208,7 +215,7 @@ function construir(prenda, r, m, o, tipo, v) {
     if (M0 && prenda !== 'capucha') { const lar = lado(M0, 'ruedo')[0][1], k = 1 - 22 / lar; for (const fr of [true, false]) for (const s of [1, -1]) for (let i = 0; i < 14; i++) L.push(new Bulto('', 2, 1, 1, (u, w) => { const p = mg.ruedo((i + 0.12 + w * 0.7) / 14, k + u * 2.2 / lar, fr); const c = mg.ruedo(0.5, k, true), c2 = mg.ruedo(0.5, k, false), z = [(c[0] + c2[0]) / 2, p[1], (c[2] + c2[2]) / 2], d = Math.hypot(p[0] - z[0], p[2] - z[2]) || 1; return { p: [(p[0] + (p[0] - z[0]) / d * 1.8) * s, p[1], p[2] + (p[2] - z[2]) / d * 1.8], f: [0, 0] }; }, { cinta: 1 })); }
     if (!cam && prenda !== 'capucha') tiraCuello(P, S, C, L, prenda === 'playera' || prenda === 'vestidoSuelto' ? 19 : 9, prenda === 'playera' ? 3 : 0, 'cuelloTira');
     if (cam) {
-      cuelloCamisa(P, S, C, L); const F = P('delantero'), fd = lado(F, 'escote')[0][1]; cintaEn(L, S, [[15, fd + 2], [15, h.y1]], false, 1, { m: 1, w: 1.8 }); cintaEn(L, S, [[20, fd + 6], [20, h.y1 - 2]], false, 1, { puntada: 1, w: 1.6 });
+      cuelloCamisa(P, S, C, L); const F = P('delantero'), fd = lado(F, 'escote')[0][1]; const enc = tipo === 'hombre' ? -1 : 1; /* en hombre el lado izquierdo queda encima */ cintaEn(L, S, [[15, fd + 2], [15, h.y1]], false, enc, { m: 1, w: 1.8 }); cintaEn(L, S, [[20, fd + 6], [20, h.y1 - 2]], false, enc, { puntada: 1, w: 1.6 });
       for (const k of F.marcas.filter(k => k.t === 'boton')) boton(S, 0.5, k.p[0][1], false);
       const b = F.marcas.find(k => k.t === 'bolsa'); if (b) { parche(L, S, b.p, false, 1); cintaEn(L, S, [...b.p, b.p[0]], false, 1, { m: 1, w: 1.6, fuera: 4.4 }); const y = b.p[0][1] + 16; cintaEn(L, S, [[b.p[0][0], y], [b.p[1][0], y]], false, 1, { puntada: 1, w: 1.6, fuera: 4.6 }); }
       const bb = F.marcas.find(k => k.baja); if (bb) { const pol = bb.p, [[x0, y], [x1]] = pol; for (const s of [1, -1]) { parche(L, S, pol, false, s); cintaEn(L, S, [...pol, pol[0]], false, s, { m: 1, w: 1.6, fuera: 4.4 }); cintaEn(L, S, [[x0, y + 24], [x1, y + 24]], false, s, { puntada: 1, w: 1.6, fuera: 4.6 }); } }
@@ -267,7 +274,7 @@ function construir(prenda, r, m, o, tipo, v) {
     const e = prenda === 'faldaElastico' || prenda === 'circular'; aro(L, r.rects.find(q => /pretina/.test(q.id))?.id || 'panelFalda', 0, a, a, y0 - al + 4, y0 + 5, 2, C.zc, 8, { frunce: e, bola: e ? 5 : 1.5 }); abajo = y0 + l; medir1 = { cintura: y0 - al / 2, cadera: C.yh };
   }
   // ---- busto de costura ----
-  const cu = [], fb = torso(C, { nw: C.nw - 6, hx: C.hx - 9, drop: C.drop + 3, yU: C.yp, q: C.H(C.yp) / 2 - 3, b: porMedio(C.H(C.yp) - 8, C.K(C.yp)).b, wf: () => 1, wb: () => 1, bajo: y => porMedio(C.H(y) - 8, C.K(y)), cae: 60 });
+  const cu = [], fb = torso(C, { nw: C.nw - 6, hx: C.hx - 9, drop: C.drop + 3, yU: C.yp, q: C.H(C.yp) / 2 - 3, b: porMedio(C.H(C.yp) - 8, C.K(C.yp)).b, wf: () => 1, wb: () => 1, bajo: y => porMedio(C.H(y) - 8, C.K(y)), cae: 60, metido: P('manga') ? 5 : 1.3 }); // con manga, el busto se mete en la sisa para no asomar en cuerpos muy anchos
   const fin = conPiernas ? C.yw - (prenda === 'pantalon' ? 14 : 18) : Math.min(C.yh + (C.nino ? 45 : 70)), ini = 3;
   if (conPiernas) {
     const H = C.M.cadera, t = { yc: C.yc - 14, yf: C.yt, H: y => C.H(y) - 8, L: tablaL([[C.yc - 14, H * 0.55], [mez(C.yc, C.yt, 0.47), H * 0.355], [mez(C.yc, C.yt, 0.62), H * 0.345], [C.yt, H * 0.235]]) }, S1 = piernas(C, t);
@@ -314,7 +321,9 @@ export function crearProbador() {
     for (let j = 0; j < b.nv; j++) for (let i = 0; i < b.nu; i++) { const A = b.v[j * w + i].p, B = b.v[(j + 1) * w + i].p, D = b.v[j * w + i + 1].p, u = [B[0] - A[0], A[1] - B[1], B[2] - A[2]], v = [D[0] - A[0], A[1] - D[1], D[2] - A[2]]; d += (u[1] * v[2] - u[2] * v[1]) * (A[0] - c[0]) - (u[2] * v[0] - u[0] * v[2]) * (A[1] - c[1]) + (u[0] * v[1] - u[1] * v[0]) * (A[2] - c[2]); }
     b.op.s = d >= 0 ? 1 : -1;
   }
-  function malla(b, m) { alDerecho(b); const g = new T.BufferGeometry(), p = pos(b), uv = new Float32Array(b.v.length * 2); b.v.forEach((q, i) => { uv[i * 2] = q.f[0]; uv[i * 2 + 1] = -q.f[1]; }); g.setAttribute('position', new T.BufferAttribute(p.slice(), 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(indices(b)); normales(g, b); const o = new T.Mesh(g, m); o.castShadow = !b.op.cinta; o.receiveShadow = true; o.frustumCulled = false; return { o, b, meta: p, cur: p.slice(), base: null }; }
+  // La tela estampada no se ve al revés en la mitad que sale del doblez: si la malla quedó volteada, el dibujo corre para el otro lado
+  const lado1 = b => { const I = indices(b); let s = 0; for (let k = 0; k < I.length; k += 3) { const [A, B, D] = [0, 1, 2].map(z => b.v[I[k + z]].f); s += (B[0] - A[0]) * (A[1] - D[1]) - (D[0] - A[0]) * (A[1] - B[1]); } return s < 0 ? -1 : 1; };
+  function malla(b, m) { alDerecho(b); const g = new T.BufferGeometry(), p = pos(b), uv = new Float32Array(b.v.length * 2), vo = m === amarilla ? 1 : lado1(b); b.v.forEach((q, i) => { uv[i * 2] = q.f[0] * vo; uv[i * 2 + 1] = -q.f[1]; }); g.setAttribute('position', new T.BufferAttribute(p.slice(), 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(indices(b)); normales(g, b); const o = new T.Mesh(g, m); o.castShadow = !b.op.cinta; o.receiveShadow = true; o.frustumCulled = false; return { o, b, vo, meta: p, cur: p.slice(), base: null }; }
   const vaciar = g => { for (const c of [...g.children]) { c.geometry.dispose(); g.remove(c); } };
   function fijo(d) {
     if (d.boton) { const o = new T.Mesh(new T.CylinderGeometry(d.R * E, d.R * E, 2.6 * E, 24), nacar), u = new T.Vector3(d.u[0], -d.u[1], d.u[2]).normalize(), w = new T.Vector3(d.w[0], -d.w[1], d.w[2]).normalize(), n = u.clone().cross(w).normalize(); if (n.z < 0) n.negate(); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), n); o.position.set(d.p[0] * E, -d.p[1] * E, d.p[2] * E); o.castShadow = true; return o; }
@@ -323,7 +332,7 @@ export function crearProbador() {
   function poner(d) { // {prenda,r,m,o,tipo,v,tela}
     const n = construir(d.prenda, d.r, d.m, d.o, d.tipo, d.v), forma = n.telas.filter(b => b.v).map(b => b.v.length).join(), igual = act && forma === act.forma && d.prenda === act.prenda;
     const ct = JSON.stringify(d.tela).slice(0, 4000); if (ct !== claveTela) { claveTela = ct; mat[0].map?.dispose(); const t = lienzoTela(d.tela, pide); mat[0].map = mat[3].map = t; mat[0].needsUpdate = mat[3].needsUpdate = true; mat[2].color.set(d.tela.c === 6 && d.tela.d === 'lisa' ? '#b9b2a0' : '#fffdf4'); }
-    if (igual) n.telas.filter(b => b.v).forEach((b, i) => { mallas[i].b = b; mallas[i].meta = pos(b); const uv = mallas[i].o.geometry.attributes.uv; b.v.forEach((q, j) => uv.setXY(j, q.f[0], -q.f[1])); uv.needsUpdate = true; });
+    if (igual) n.telas.filter(b => b.v).forEach((b, i) => { mallas[i].b = b; mallas[i].meta = pos(b); const uv = mallas[i].o.geometry.attributes.uv; b.v.forEach((q, j) => uv.setXY(j, q.f[0] * mallas[i].vo, -q.f[1])); uv.needsUpdate = true; });
     else { vaciar(grupoT); mallas = n.telas.filter(b => b.v).map(b => malla(b, mat[b.tela])); mallas.forEach(x => grupoT.add(x.o)); }
     grupoT.children.filter(c => c.userData.fijo).forEach(c => { c.geometry.dispose(); grupoT.remove(c); });
     n.telas.filter(b => !b.v).forEach(b => { const o = fijo(b); o.userData.fijo = 1; o.visible = abierto === 0; grupoT.add(o); });
@@ -332,7 +341,7 @@ export function crearProbador() {
     if (marco) { clearTimeout(tEnc); tEnc = setTimeout(() => { if (act) { encuadrar(); pide(); } }, 900); } else encuadrar(true); medida(medidaK); if (abierto) suelta(); tMov = 1; pide(); // la vista espera quieta mientras se mueve la cinta, para que se note el cambio
   }
   function encuadrar(ya) { // se deja aire arriba y abajo; al soltar la cinta la vista se acomoda
-    const a = act.conPiernas ? act.arriba - 25 : Math.min(act.arriba, 0) - 25, b = Math.max(act.piso + 12, act.abajo + 40), foco = act.conPiernas ? [a, b] : [a, act.abajo + 55]; quiere = { y: -(foco[0] + foco[1]) / 2 * E, h: (foco[1] - foco[0]) * E, w: 0 };
+    const a = act.conPiernas ? act.C.yw - 75 : Math.min(act.arriba, 0) - 25, b = Math.max(act.piso + 12, act.abajo + 40), foco = act.conPiernas ? [a, act.abajo + 45] : [a, act.abajo + 55]; quiere = { y: -(foco[0] + foco[1]) / 2 * E, h: (foco[1] - foco[0]) * E, w: 0 };
     let x = 0; for (const m of mallas) for (let i = 0; i < m.meta.length; i += 9) x = Math.max(x, Math.abs(m.meta[i])); quiere.w = x * 2.15; if (ya) marco = { ...quiere };
   }
   function medida(k) {

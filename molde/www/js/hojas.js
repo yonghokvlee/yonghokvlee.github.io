@@ -159,7 +159,7 @@ export function pdfMolde(r, papel, s, T, datos, letras) {
       for (const l of R.lugares) D.linea(l.p.corte.map(mover(l)).map(q => [x0 + q[0] * k, y + q[1] * k]), { g: 0.8, cerrar: true });
       for (const c of R.hojas) { const X = x0 + (c[1] + 0.5) * R.tw * k, Y = y + (c[0] + 0.5) * R.th * k, t = Math.min(6, R.tw * k * 0.3), a = t * 0.85, b = t * 0.62; D.linea([[X - a, Y - b], [X + a, Y - b], [X + a, Y + b], [X - a, Y + b]], { g: 0, relleno: 1 }); D.texto(nombreHoja(c), X, Y + t * 0.35, t, { negrita: true, centro: true }); }
       let yy = y + 4; const xt = x0 + R.C * R.tw * k + 8;
-      for (const t of [T.t('pegar1'), T.t('pegar2'), T.t('pegar3')]) { for (const l of partir(doc, t, 4, MARGEN + A - xt)) { D.texto(l, xt, yy, 4); yy += 5.6; } yy += 2; }
+      for (const t of R.hojas.length > 1 ? [T.t('pegar1'), T.t('pegar2'), T.t('pegar3')] : []) { for (const l of partir(doc, t, 4, MARGEN + A - xt)) { D.texto(l, xt, yy, 4); yy += 5.6; } yy += 2; }
       // comprobación de 10 cm ya corregida
       yy += 4; const c10 = 100 / s[0]; const xc = MARGEN + A - c10; y = Math.max(tope + R.F * R.th * k, yy) + 12;
       D.linea([[MARGEN, y], [MARGEN + c10, y]], { g: 0.6 }).linea([[MARGEN, y - 4], [MARGEN, y + 4]], { g: 0.6 }).linea([[MARGEN + c10, y - 4], [MARGEN + c10, y + 4]], { g: 0.6 }); D.texto(T.t('diez'), MARGEN + c10 + 4, y + 1.5, 4); y += 9; D.texto(T.t('al100'), MARGEN, y, 4.4, { negrita: true }); y += 9;

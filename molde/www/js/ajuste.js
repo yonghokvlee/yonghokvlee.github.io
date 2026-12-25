@@ -61,20 +61,16 @@ const mover = (p, aj) => {
     const r = q.map((z, j) => { if (j) s += dist(q[j - 1], z); const u = s / L, v = curvo ? suave(u) : u, w = Math.sin(Math.PI * u), e = N.length ? local(u) : [0, 0]; U.push(u); return [0, 1].map(k => z[k] + a[k] * (1 - v) + b[k] * v + c[k] * w + e[k]); }); // en una curva la otra punta conserva su dirección
     pares.push([q, r]); return { ...l, u: U, p: r };
   });
+  // El pedacito de costado que quedó en la bolsa va con la prenda: su punta de arriba sigue a la cintura y la de abajo, a la boca
+  let fuera = p.fuera; if (fuera) { const d0 = en('e0'), d1 = en('e' + p.lados.findIndex(l => l.n === 'bocaBolsa')), L = largo(fuera) || 1; let s = 0; const q = fuera.map((z, j) => { if (j) s += dist(fuera[j - 1], z); return [0, 1].map(k => z[k] + d0[k] * (1 - s / L) + d1[k] * s / L); }); pares.push([fuera, q]); fuera = q; }
   const costura = contorno(lados), corte = lineaDeCorte(lados);
-  const de = arrastre(pares); return { ...p, ...llevaMarcas(p, de), lados, costura, corte, caja: caja(corte), de };
+  const de = arrastre(pares); return { ...p, ...llevaMarcas(p, de), lados, costura, corte, caja: caja(corte), de, ...(fuera ? { fuera } : {}) };
 };
 const buena = p => [...p.corte, ...p.costura].flat().every(Number.isFinite) && !seCruza(p.costura) && !seCruza(p.corte);
 export const hay = aj => Object.values(aj || {}).some(p => Object.values(p).some(q => q[0] || q[1]));
 // Lo que mide la cintura ya con las pinzas cosidas
 export const neta = (p, n) => medida(p, n) - (n !== 'cintura' ? 0 : p.marcas.filter(k => k.t === 'pinza').reduce((s, { p: [a, , b] }) => { const l = p.lados.find(z => z.n === n)?.p; if (!l) return s; const en = q => l.reduce((m, z, i) => dist(z, q) < dist(l[m], q) ? i : m, 0), [i, j] = [en(a), en(b)].sort((x, y) => x - y); return s + largo(l.slice(i, j + 1)); }, 0));
-export const medida = (p, n) => p ? p.lados.filter(l => l.n === n).reduce((s, l) => s + largo(l.p), 0) : 0;
-// Cuánto creció la cintura. Con bolsa inclinada, la esquina de la bolsa solo destapa la pieza de abajo: cuenta la otra punta
-const crece = (a, b, n) => {
-  if (!a.lados.some(l => l.n === 'bocaBolsa')) return neta(b, n) - neta(a, n);
-  const p = a.lados.find(l => l.n === n).p, z = b.lados.find(l => l.n === n).p.at(-1), q = p.at(-1), L = dist(p[0], q) || 1, boca = x => x.marcas.filter(k => k.t === 'pinza').reduce((s, k) => s + dist(k.p[0], k.p[2]), 0);
-  return ((z[0] - q[0]) * (q[0] - p[0][0]) + (z[1] - q[1]) * (q[1] - p[0][1])) / L - boca(b) + boca(a);
-};
+export const medida = (p, n) => p ? p.lados.filter(l => l.n === n).reduce((s, l) => s + largo(l.p), n === 'costado' && p.fuera ? largo(p.fuera) : 0) : 0;
 // Devuelve el molde con los cambios. Una pieza que quedaría con líneas cruzadas vuelve a su forma original.
 export function aplicar(r, aj) {
   if (!hay(aj)) return r;
@@ -83,7 +79,7 @@ export function aplicar(r, aj) {
   const piezas = r.piezas.map(p => { if (!p.sobre) return ya[p.id]; const { de } = ya[p.sobre] || {}, q = de ? llevar(p, de) : p; return cambia(de && buena(q) ? q : p); }), de = id => [r.piezas, piezas].map(a => a.find(p => p.id === id));
   const rects = r.rects.map(q => { if (!q.sigue) return q; const [n, k, de0 = ['delantero', 'trasero']] = q.sigue, d = de0.reduce((s, id) => { const [a, b] = de(id); return s + neta(b, n) - neta(a, n); }, 0); if (!q.tramos) return d ? { ...q, w: q.w + k * d } : q;
     // las marcas de la pretina se corren con el pedazo de cintura que les toca
-    const X = [q.tramos.ini], Y = [q.tramos.ini]; for (const id of q.tramos.de) { const [a, b] = de(id); const L = a.cinturaNeta ?? neta(a, n); X.push(X.at(-1) + L); Y.push(Y.at(-1) + L + crece(a, b, n)); }
+    const X = [q.tramos.ini], Y = [q.tramos.ini]; for (const id of q.tramos.de) { const [a, b] = de(id); const L = a.cinturaNeta ?? neta(a, n); X.push(X.at(-1) + L); Y.push(Y.at(-1) + L + neta(b, n) - neta(a, n)); }
     if (X.every((x, i) => Math.abs(x - Y[i]) < 0.05)) return q; const va = x => { if (x <= X[0]) return x; for (let i = 1; i < X.length; i++) if (x <= X[i] + 0.01) return Y[i - 1] + (x - X[i - 1]) * (Y[i] - Y[i - 1]) / (X[i] - X[i - 1]); return x + Y.at(-1) - X.at(-1); };
     return { ...q, w: q.w + Y.at(-1) - X.at(-1), cruces: q.cruces.map(va) }; });
   // la manga es pareja, pero si la sisa cambió solo de un lado, sus cruces ya no son iguales adelante y atrás
@@ -91,7 +87,9 @@ export function aplicar(r, aj) {
   if (iM >= 0 && Sx.every(Boolean) && (Math.abs(Sx[0].L - Sx[1].L) > 3 || Math.abs(Sx[0].q - Sx[1].q) > 3)) { const M = piezas[iM], cab = M.lados.find(z => z.n === 'sisa').p, rev = [...cab].reverse(), H = largo(cab), co = Math.max(0, Math.abs(Sx[0].L - Sx[1].L) / 2), marcas = [[enLargo(cab, Math.min(co, H * 0.4)), Sx[0].L > Sx[1].L ? 'pzHombroAtras' : 'pzHombroAdel'], [enLargo(rev, Sx[0].q), 'pzSisaAdel'], [enLargo(rev, Sx[1].q), 'pzSisaAtras']]; piezas[iM] = { ...M, piquetes: marcas.map(z => z[0]), letras: marcas.map(([q, t]) => ({ q, t })) }; }
   // si la bolsa cambió de tamaño, su marca en la prenda también
   const [b0, b1] = de('bolsa'); if (b0 && !b0.sobre && b1 !== b0) { const [A, B] = [b0, b1].map(p => caja(p.costura)), kx = B.w / A.w, ky = B.h / A.h; piezas.forEach((p, i) => { if (p.id !== 'bolsa' && p.marcas.some(m => m.t === 'bolsa' && !m.baja)) piezas[i] = { ...p, marcas: p.marcas.map(m => { if (m.t !== 'bolsa' || m.baja) return m; const c = caja(m.p), x = p.doblez ? 0 : (c.x0 + c.x1) / 2; return { ...m, p: m.p.map(q => [x + (q[0] - x) * kx, c.y0 + (q[1] - c.y0) * ky]) }; }) }; }); }
-  return { ...r, piezas, rects, base0: r, parte };
+  // si la abertura de adelante cambió de largo, el zíper y la tapa también
+  const [z0, z1] = de('vistaBragueta'), dz = z0 && z1 !== z0 ? medida(z1, 'tiro') - medida(z0, 'tiro') : 0;
+  return { ...r, piezas, rects: Math.abs(dz) < 1 ? rects : rects.map(q => q.id === 'tapaBragueta' ? { ...q, h: q.h + dz } : q), extra: Math.abs(dz) < 5 ? r.extra : r.extra.map(e => e.t === 'cierre' ? { ...e, v: Math.round((e.v + dz) / 10) * 10 } : e), base0: r, parte };
 }
 export const cabe = (r, aj, id) => buena(mover(r.piezas.find(p => p.id === id), aj[id] || {}));
 
@@ -108,7 +106,9 @@ export function emparejar(r, aj, u, tocada) {
   const ks = p.lados.map((l, i) => i).filter(i => p.lados[i].n === lado); let i = -1, fin = true;
   // en un pantalón se corrige arriba, para que el ruedo quede a nivel; pero si lo que se movió fue el ruedo, el otro lo sigue abajo y el tiro no se toca
   const fu = alreves ? u.b[0][0] : u.a[0][0], fp = r.piezas.find(x => x.id === fu), nf = fp.lados.length, bajo = Object.entries(aj[fu] || {}).some(([k, z]) => k[0] === 'e' && Math.hypot(...z) > 0.5 && [+k.slice(1), (+k.slice(1) + nf - 1) % nf].some(j => fp.lados[j]?.n === 'ruedo'));
-  for (const x of p.lados.some(l => l.n === 'tiro') && !bajo ? ['tiro', 'cintura', 'ruedo'] : ['ruedo', 'sisa', 'lado', 'orilla', 'punta']) for (const k of ks) for (const [v, f] of [[(k + 1) % N, true], [(k + N - 1) % N, false]]) if (p.lados[v].n === x && i < 0) { i = k; fin = f; }
+  // la corrección va en la misma esquina que la persona movió: si bajó la axila de adelante, baja la de atrás
+  const ln = alreves ? u.b[0][1] : u.a[0][1], movidas = fp.lados.flatMap((l, j) => l.n !== ln ? [] : [[j, (j + nf - 1) % nf], [(j + 1) % nf, (j + 1) % nf]].map(([e, v]) => ({ d: Math.hypot(...(aj[fu]?.['e' + e] || [0, 0])), n: fp.lados[v].n }))).filter(z => z.d > 0.5 && z.n !== ln).sort((x, y) => y.d - x.d).map(z => z.n === 'bocaBolsa' ? 'cintura' : z.n);
+  for (const x of [...movidas, ...(p.lados.some(l => l.n === 'tiro') && !bajo ? ['tiro', 'cintura', 'ruedo'] : ['ruedo', 'sisa', 'lado', 'orilla', 'punta'])]) for (const k of ks) for (const [v, f] of [[(k + 1) % N, true], [(k + N - 1) % N, false]]) if (p.lados[v].n === x && i < 0) { i = k; fin = f; }
   if (i < 0) return aj;
   const m = mover(p, aj[pid] || {}).lados[i].p, a = fin ? m[m.length - 2] : m[1], b = fin ? m[m.length - 1] : m[0], L = dist(a, b) || 1, t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], asa = 'e' + (fin ? (i + 1) % N : i), z0 = aj[pid]?.[asa] || [0, 0];
   const con = x => ({ ...aj, [pid]: { ...aj[pid], [asa]: [z0[0] + t[0] * x, z0[1] + t[1] * x] } }), medir = x => descuadreDe(r, con(x), u);
