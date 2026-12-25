@@ -3,7 +3,7 @@ import { CAMPANA, DIARIOS } from './niveles.js';
 import { TONOS, tono, GROSOR, mezclilla, hebra, encima, boton, alfiler, gata, carrete, pespunte, remache } from './pintura.js';
 import { pintarPrenda, enLasAgujas, piezaDe } from './prendas.js';
 import { cargar, cargarMapa } from './lana.js';
-import { CAPS, capDe, capNum, prendaDe, recuerdoDe, fieltro, altoCap, sitio, pintarCap, nivelEn } from './mundo.js';
+import { CAPS, capDe, capNum, prendaDe, recuerdoDe, DIBUJOS, cosasDe, cosaDe, color, recorte, recorteCrudo, tejido, pintarLugar, nudoDe as pieDe } from './mundo.js';
 import { ocultosDe, doradoDe, tapado, LLENO, PARCHES, regaloNum, pintarParche, pintarCaja } from './sorpresas.js';
 import { gataVestida, poner, quitar } from './vestida.js';
 import { nudoSinFin } from './sinfin.js';
@@ -17,7 +17,7 @@ const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- Lo guardado ---------- */
 const CLAVE = 'hebra1';
-const VACIO = { niv: 0, limpios: {}, dias: {}, sonido: true, musica: true, vibra: true, sinfin: null, cuantos: {}, pend: null, locaMax: 0, loca: false, lang: null, vistos: {}, curso: null, puesta: {}, estilo: 'alegre', regalo: 0, parches: {}, accs: [], diarias: [], finCap: null, seguidos: 0, seguidosMax: 0 };
+const VACIO = { niv: 0, limpios: {}, dias: {}, sonido: true, musica: true, vibra: true, sinfin: null, cuantos: {}, pend: null, locaMax: 0, loca: false, lang: null, vistos: {}, curso: null, puesta: {}, estilo: 'alegre', regalo: 0, parches: {}, accs: [], diarias: [], mapaNiv: 0, finCap: null, seguidos: 0, seguidosMax: 0 };
 let D; try { D = { ...VACIO, ...JSON.parse(localStorage.getItem(CLAVE) || '{}') }; } catch { D = { ...VACIO }; }
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(D)); } catch { /* sin espacio */ } };
 const idiomaTel = () => { const l = (navigator.language || 'es').slice(0, 2); return T[l] ? l : 'es'; };
@@ -390,15 +390,19 @@ function prendaLista(px) {
 }
 /** Al terminar, la prenda se muestra en grande y luego la gata la estrena, al centro. */
 let gataC = null;
-/** Dos dibujos del lugar detrás de la gata, para que no esté parada en la nada. */
-function escenario(g, cx, piso, alto, i) { const d = capDe(i).dib, t = alto * 0.42, x = Math.min(alto * 0.42, cx - t * 0.5); g.fillStyle = 'rgba(8,16,36,.2)'; g.beginPath(); g.ellipse(cx, piso - 2, Math.min(alto * 0.62, cx - 6), alto * 0.05, 0, 0, 7); g.fill(); fieltro(g, d[0], cx - x, piso - t * 0.47, t); fieltro(g, d[1], cx + x, piso - t * 0.47, t); }
+/** Detrás de la gata: la cosa del mapa que se está tiñendo (con su color subiendo) y la que sigue o la anterior. */
+function escenario(g, cx, piso, alto, i, va = 1) {
+  const q = cosaDe(i), L = cosasDe(capDe(i)), o = L[q.k ? q.k - 1 : 1], t = alto * 0.42, x = Math.min(alto * 0.42, cx - t * 0.5), de = color(q, i), a = color(q, i + 1);
+  g.fillStyle = 'rgba(8,16,36,.2)'; g.beginPath(); g.ellipse(cx, piso - 2, Math.min(alto * 0.62, cx - 6), alto * 0.05, 0, 0, 7); g.fill();
+  tejido(g, o.id, cx + x, piso - t * 0.47, t, q.k ? 1 : 0); tejido(g, q.id, cx - x, piso - t * 0.47, t, de + (a - de) * va);
+}
 const finY = () => sa + (H < 620 ? 98 : 122), altoFin = () => Math.min(W * 1.1, H - finY() - (H < 620 ? 224 : 262)), tamFin = () => Math.min(W * 0.74, altoFin() * 0.84);
 const ESTRENO = 1.9;
 function gataFinal(u) {
   const alto = altoFin(), px = Math.ceil(alto * dpr);
   if (!gataC || gataC.J !== J || gataC.px !== px) { const l = document.createElement('canvas'); l.width = Math.ceil(px * 0.94); l.height = Math.ceil(px * 1.16); gataVestida(l.getContext('2d'), l.width / 2, l.height * 0.988, px, D.puesta, tono); gataC = { J, px, l }; }
   const e = 1 - (1 - u) ** 3, salto = quieto ? 0 : Math.sin(u * Math.PI) * alto * 0.07, w = gataC.l.width / dpr, h = gataC.l.height / dpr;
-  g.save(); g.globalAlpha = Math.min(1, u * 2.2); escenario(g, W / 2, finY() + alto, alto, J.idx ?? D.niv); g.translate(W / 2, finY() + alto + 6 - salto); g.scale(1 + (1 - e) * 0.12, 0.88 + e * 0.12); g.drawImage(gataC.l, -w / 2, -h, w, h); g.restore();
+  g.save(); g.globalAlpha = Math.min(1, u * 2.2); { const w = Math.max(0, Math.min(1, ((J.meneo || 0) - ESTRENO - 0.7) / 0.9)); escenario(g, W / 2, finY() + alto, alto, J.idx ?? D.niv, J.idx === null ? 0 : quieto ? 1 : w); if (w >= 1 && !J.tenido && J.idx !== null) { J.tenido = 1; S.color(3); } } g.translate(W / 2, finY() + alto + 6 - salto); g.scale(1 + (1 - e) * 0.12, 0.88 + e * 0.12); g.drawImage(gataC.l, -w / 2, -h, w, h); g.restore();
 }
 function pintarPrendaArriba() {
   const t0 = prendaT(), x0 = (W - t0) / 2, y0 = sa + 50; let x = x0, y = y0, tt = t0, rot = 0, alfa = 1;
@@ -586,6 +590,8 @@ function alEntrar() {
     else if (J.n.nivel.p && !D.vistos.alf0) { D.vistos.alf0 = 1; guardar(); avisar(t('alf'), 4600); } else if (J.gata && !D.vistos.gata) { D.vistos.gata = 1; guardar(); avisar(t('gata', { n: J.n.gato[2] }), 5200); } else if (conAgujas() && !D.vistos.agu) { D.vistos.agu = 1; guardar(); avisar(t('agu0'), 6000); quebrar(AGUJAS); } else if (J.idx === 1) avisar(t('a2', { n: J.meta }), 6000); else if (J.idx === 10 && !D.vistos.sinNum) { D.vistos.sinNum = 1; guardar(); avisar(t('sinNum'), 5600); } else if (J.idx === 2) avisar(t('b1', { n: J.n.carretes }), 6000);
   }
 }
+/** Qué le pasó al pueblo con este nivel. */
+function avance(i) { const q = cosaDe(i), k = i + 1 - q.ini, n = q.fin - q.ini, o = T[lang].dib[q.id]; return k >= n ? t('tenida', { o }) : t('faltan', { o, n: n - k }); }
 function ganar() {
   const dia = J.dia !== null; quitarAviso(); S.triunfo(); vibra([20, 40, 20, 40, 60]);
   const nuevoN = dia ? !D.dias[hoyClave()] : J.idx >= D.niv, cap = dia ? null : capDe(J.idx), acaba = nuevoN && !dia && J.idx === cap.ini + cap.n - 1;
@@ -593,9 +599,9 @@ function ganar() {
   if (dia) { D.dias[hoyClave()] = J.limpio ? 2 : 1; if (nuevoN) D.diarias = [{ id: J.prenda.id, c: J.n.colores.map(C) }, ...D.diarias].slice(0, 60); } else { if (J.logro) D.limpios[J.idx] = 1; D.niv = Math.max(D.niv, J.idx + 1); if (J.idx >= CAMPANA.length) D.cuantos[J.idx] = J.n.colores.length; prepararSiguiente(J.idx + 1); }
   if (nuevoN && !dia && J.idx > 1) { D.seguidos = J.limpio ? D.seguidos + 1 : 0; D.seguidosMax = Math.max(D.seguidosMax, D.seguidos); }
   const regalo = nuevoN && (acaba || D.pend); D.curso = null; D.puesta = poner(D.puesta, { id: J.prenda.id, c: J.n.colores.map(C) }); J.estrena = true; guardar();
-  const det = [J.oroOk ? t('oroOk') : '', t(sobra ? 'sobra' : 'metaOk', { n: J.mejorCadena }), nuevoN && D.seguidos > 1 ? t('seguidos', { n: D.seguidos }) : ''].filter(Boolean).slice(0, H < 620 ? 1 : 2).join(' · ');
+  const lista = !dia && J.idx + 1 === cosaDe(J.idx).fin, det = dia || lista || !(J.oroOk || sobra) ? '' : J.oroOk ? t('oroOk') : t('sobra', { n: J.mejorCadena });
   const n = racha(), loca = !dia && J.idx % 10 === 4; if (loca) { D.loca = true; guardar(); }
-  capa.innerHTML = `<div class="gana" style="top:${finY() + altoFin() + 12}px"><h1>${T[lang].pr[J.prenda.id]}</h1><p>${dia ? (n > 1 ? t('racha', { n }) : t('racha1')) : det || t('listo')}</p>${dia ? `<div style="margin-top:12px">${semana()}</div>` : ''}</div>
+  capa.innerHTML = `<div class="gana" style="top:${finY() + altoFin() + 12}px"><h1>${T[lang].pr[J.prenda.id]}</h1><p class="${dia ? '' : 'pueblo'}">${dia ? (n > 1 ? t('racha', { n }) : t('racha1')) : [det, avance(J.idx)].filter(Boolean).join(' · ')}</p>${dia ? `<div style="margin-top:12px">${semana()}</div>` : ''}</div>
   <div class="cual">${dia ? t('hoy') : t('nudo', { n: J.idx + 1 })}${nuevoN ? `<div class="cajita"><canvas id="caj"></canvas>${Array.from({ length: LLENO }, (_, i) => `<i class="${D.pend || i < D.regalo ? 'si' : ''}"></i>`).join('')}</div>` : ''}</div>
   <div class="fondo tarda"><button class="eti" id="sig" disabled>${D.pend && regalo ? t('abrirRegalo') : acaba ? t('verRecuerdo') : dia ? t('seguir') : t('siguiente')}</button><div class="fila"><button class="eti chica" id="ves" disabled>${t('vestir')}</button>${loca ? `<button class="liso" id="lok" disabled>${t('loca').split(':')[0]}</button>` : `<button class="liso" id="com" disabled>${t('compartir')}</button>`}</div></div>`;
   J.tapado = true; const k = $('#caj'); if (k) { k.width = k.height = 44 * dpr; const q = k.getContext('2d'); q.scale(dpr, dpr); pintarCaja(q, 22, 20, 46); }
@@ -642,22 +648,52 @@ function abrirRegalo(acc, parche, despues, tit = t('regalo')) {
   $('#cer', hoja).onclick = () => { if (u < 1) { acabar(); return; } cerrarHoja(); if (J?.fin) pintarInicio(); };
 }
 /* ---------- Mapa ---------- */
-/** El viaje completo, de abajo hacia arriba. Con llega = capítulo recién terminado, Dedal camina al siguiente. */
+/** El pueblo de lana: un lugar por pantalla, de abajo hacia arriba. Lo que se jugó desde la última visita se tiñe a la vista. */
 function abrirMapa(llega = null) {
-  const kA = capDe(D.niv).k, tope = Math.max(CAPS.length - 1, kA + 1), A = Math.min(W, 520); let h = ''; for (let k = tope; k >= 0; k--) h += `<canvas data-c="${k}" style="height:${altoCap(capNum(k))}px" aria-label="${T[lang].caps[capNum(k).id]}"></canvas>`;
-  abrirHoja(t('mapa'), `<div class="mapa" style="width:${A}px">${h}<canvas id="ged"></canvas></div><div class="pie"><button class="eti" id="sig2">${llega !== null ? t('vamos', { l: T[lang].caps[capNum(llega + 1).id] }) : t('jugar', { n: D.niv + 1 })}</button>${llega !== null ? '' : `<button class="eti chica" id="par">${t('parchesT')}</button>`}</div>`);
-  hoja.classList.add('conMapa', 'tela'); const caja = $('.mapa', hoja), lienzo = (k) => $(`[data-c="${k}"]`, hoja);
-  const pinta = (c) => { const q = capNum(+c.dataset.c), e = Math.min(2, dpr); c.width = A * e; c.height = altoCap(q) * e; const k = c.getContext('2d'); k.scale(e, e); pintarCap(k, q, A, D.niv, { nombre: T[lang].caps[q.id], num: t('capitulo', { n: q.k + 1 }) }); };
-  // Solo existen los pedazos que se ven; los demás sueltan su memoria.
-  const ve = new IntersectionObserver((l) => { for (const e of l) { if (e.isIntersecting) { if (e.target.dataset.v) continue; e.target.dataset.v = 1; pinta(e.target); } else if (e.target.dataset.v) { delete e.target.dataset.v; e.target.width = e.target.height = 0; } } }, { root: hoja, rootMargin: '500px' });
-  for (const c of hoja.querySelectorAll('[data-c]')) { ve.observe(c); c.onclick = (e) => { const b = c.getBoundingClientRect(), i = nivelEn(capNum(+c.dataset.c), A, e.clientX - b.left, e.clientY - b.top); if (i === null) return; if (i > D.niv || !nudoDe(i)) { S.nones(); decir(t('cerrado', { n: D.niv + 1 })); return; } S.toque(); cerrarHoja(); if (i === D.niv) seguirJugando(); else nuevo(nudoDe(i), { idx: i }); }; }
-  { const h = hoja; mapaListo.then(() => { if (hoja === h) for (const c of h.querySelectorAll('[data-v]')) pinta(c); }); }
-  const ged = $('#ged', hoja), al = 92; ged.width = 80 * dpr; ged.height = 100 * dpr; { const k = ged.getContext('2d'); k.scale(dpr, dpr); gataVestida(k, 40, 97, al, D.puesta, tono, { feliz: llega !== null }); }
-  const lugar = (i) => { const q = capDe(i), [x, y] = sitio(q, i, A); return [x, lienzo(q.k).offsetTop + y]; };
-  const alLado = (p) => p[0] + (p[0] < A / 2 ? 18 : -98), poner1 = (p) => { ged.style.left = alLado(p) + 'px'; ged.style.top = p[1] - 78 + 'px'; }, centro = (p) => p[1] - hoja.clientHeight * 0.55;
-  const B = lugar(D.niv), Z = llega !== null ? lugar(D.niv - 1) : B; poner1(Z); hoja.scrollTop = centro(Z);
-  if (llega !== null) { if (quieto || window.hebra.mano) { poner1(B); hoja.scrollTop = centro(B); } else setTimeout(() => { if (!ged.isConnected) return; S.miau(); const n = 34; ged.animate(Array.from({ length: n + 1 }, (_, i) => { const u = i / n; return { left: alLado(Z) + (alLado(B) - alLado(Z)) * u + 'px', top: Z[1] + (B[1] - Z[1]) * u - 78 - Math.abs(Math.sin(u * Math.PI * 4)) * 16 + 'px' }; }), { duration: 1700 }); poner1(B); hoja.scrollTo({ top: centro(B), behavior: 'smooth' }); }, 650); }
-  $('#sig2', hoja).onclick = () => { cerrarHoja(); seguirJugando(); }; if (llega === null) $('#par', hoja).onclick = abrirParches; else $('#cer', hoja).onclick = () => { cerrarHoja(); pintarInicio(); };
+  const kA = capDe(D.niv).k, tope = Math.max(CAPS.length - 1, kA + 1), A = Math.min(W, 520), antes = Math.min(D.mapaNiv, D.niv); D.mapaNiv = D.niv; guardar();
+  const Hs = Math.round(Math.max(380, Math.min(A * 1.72, H - sa - sb - 56 - 108))), u = A / 100, v = Hs / 140, m = Math.min(u, v), img = (n) => window.IMAGENES?.[n] || `img/${n}.webp`;
+  let h = ''; for (let k = tope; k >= 0; k--) {
+    const c = capNum(k), L = cosasDe(c), ya = D.niv >= c.ini, hechas = L.filter((q) => D.niv >= q.fin).length;
+    h += `<section class="lugar" data-c="${k}" style="height:${Hs}px"><canvas></canvas>${k === kA ? '<canvas class="crudo"></canvas>' : ''}${[...L].sort((a, b) => a.y - b.y).map((q) => `<button class="cosa ${D.niv >= q.ini && D.niv < q.fin ? 'toca' : ''}" data-q="${q.k}" aria-label="${T[lang].dib[q.id]}, ${t('nudo', { n: q.ini + 1 })}" style="left:${q.x * u - q.t * m * 0.53}px;top:${q.y * v - q.t * m * 1.0}px;width:${q.t * m * 1.06}px;height:${q.t * m * 1.06}px"><img loading="lazy" alt="" src="${img('c-' + q.id)}"><img loading="lazy" alt="" class="tinte" src="${img('d-' + q.id)}" style="clip-path:${recorte(color(q, antes))}">${D.niv >= q.ini && D.niv < q.fin ? `<img alt="" class="sueno" src="${img('d-' + q.id)}">` : ''}</button>`).join('')}
+      ${L.map((q) => { const [x, y] = pieDe(q), aqui = D.niv >= q.ini && D.niv < q.fin, ok = D.niv >= q.fin; return `<i class="nodo ${ok ? 'ok' : aqui ? 'aqui' : ''}" style="left:${x * u}px;top:${y * v}px">${ok ? '' : aqui ? D.niv + 1 : ''}</i>`; }).join('')}
+      <div class="letrero"><small>${t('capitulo', { n: k + 1 })}</small>${T[lang].caps[c.id]}${ya ? `<em>${hechas}/${L.length}</em>` : ''}</div>${k === kA && D.niv >= 8 ? `<button class="focos" aria-label="${t('hoy')}">${focos()}${D.dias[hoyClave()] ? '' : `<b>${t('prende')}</b>`}</button>` : ''}</section>`;
+  }
+  abrirHoja(t('mapa'), `<div class="mapa" style="width:${A}px">${h}<canvas id="ged"></canvas></div><div class="pie">${llega !== null ? '' : `<p>${t('faltan', { o: T[lang].dib[cosaDe(D.niv).id], n: cosaDe(D.niv).fin - D.niv })}</p>`}<button class="eti" id="sig2">${llega !== null ? t('vamos', { l: T[lang].caps[capNum(llega + 1).id] }) : t('jugar', { n: D.niv + 1 })}</button>${llega !== null ? '' : `<button class="eti chica" id="par">${t('parchesT')}</button>`}</div>`);
+  hoja.classList.add('conMapa', 'tela'); const hj = hoja, lugarEl = (k) => $(`[data-c="${k}"]`, hj);
+  const pinta = (el) => { const q = capNum(+el.dataset.c), e = Math.min(2, dpr); el.querySelectorAll('canvas').forEach((c, j) => { c.width = A * e; c.height = Hs * e; const k = c.getContext('2d'); k.scale(e, e); pintarLugar(k, q, A, Hs, D.niv, j ? true : undefined); }); };
+  // Solo existen los fondos que se ven; los demás sueltan su memoria.
+  mapaListo.then(() => { if (hoja !== hj) return; const ve = new IntersectionObserver((l) => { for (const { isIntersecting: si, target: el } of l) { if (si && !el.dataset.v) { el.dataset.v = 1; pinta(el); } else if (!si && el.dataset.v) { delete el.dataset.v; el.querySelectorAll('canvas').forEach((c) => { c.width = c.height = 0; }); } } }, { root: hj, rootMargin: '300px' }); hj.querySelectorAll('.lugar').forEach((el) => ve.observe(el)); });
+  const jugar = (i) => { S.toque(); cerrarHoja(); if (i === D.niv) seguirJugando(); else nuevo(nudoDe(i), { idx: i }); };
+  for (const el of hj.querySelectorAll('.cosa')) el.onclick = () => {
+    const q = cosasDe(capNum(+el.closest('.lugar').dataset.c))[+el.dataset.q]; S.despertar(); $('.elige', hj)?.remove();
+    if (D.niv < q.ini) { S.nones(); decir(t('cerrado', { n: q.ini })); return; }
+    S.suelta(q.k); vibra(8); if (!quieto) el.animate([{ transform: 'none' }, { transform: 'scale(1.1,.9)' }, { transform: 'scale(.94,1.1) rotate(-3deg)' }, { transform: 'scale(1.03,.98) rotate(2deg)' }, { transform: 'none' }], 480);
+    const l = []; for (let i = q.ini; i < Math.min(q.fin, D.niv + 1); i++) if (nudoDe(i)) l.push(i);
+    const d = document.createElement('div'); d.className = 'elige'; d.innerHTML = `<b>${T[lang].dib[q.id]}</b>${l.map((i) => `<button data-i="${i}" class="${i === D.niv ? 'va' : ''}">${i + 1}</button>`).join('')}`; hj.append(d); for (const b of d.querySelectorAll('button')) b.onclick = () => jugar(+b.dataset.i);
+  };
+  $('.mapa', hj).addEventListener('click', (e) => { if (!e.target.closest('.cosa')) $('.elige', hj)?.remove(); });
+  const f = $('.focos', hj); if (f) f.onclick = () => { if (D.dias[hoyClave()]) { S.color(2); decir(t('focoYa')); } else { cerrarHoja(); jugarDia(); } };
+  // Dedal espera junto a lo que toca teñir.
+  const ged = $('#ged', hj), al = Math.round(21 * m), gw = Math.round(al * 0.94); ged.width = gw * dpr; ged.height = (al + 8) * dpr; ged.style.cssText = `width:${gw}px;height:${al + 8}px`; { const k = ged.getContext('2d'); k.scale(dpr, dpr); gataVestida(k, gw / 2, al + 4, al, D.puesta, tono, { feliz: llega !== null }); }
+  const lugar = (i) => { const c = capDe(i), q = cosaDe(i), [x, y] = pieDe(q); return [x * u + (q.x < 50 ? 10 : -10 - gw), lugarEl(c.k).offsetTop + y * v - al + 6]; };
+  const B = lugar(D.niv), Z = llega !== null ? lugar(D.niv - 1) : B, poner1 = (p) => { ged.style.left = p[0] + 'px'; ged.style.top = p[1] + 'px'; }, ver = (k) => lugarEl(k).offsetTop;
+  poner1(Z); hj.scrollTop = ver(llega ?? kA); const crudo = $('.crudo', hj); crudo.style.clipPath = recorteCrudo(0); if (llega === null) crudo.remove();
+  const tenir = () => { hj.querySelectorAll('.cosa').forEach((el) => { const q = cosasDe(capNum(+el.closest('.lugar').dataset.c))[+el.dataset.q]; $('.tinte', el).style.clipPath = recorte(color(q, D.niv)); }); };
+  if (quieto || window.hebra.mano) { tenir(); poner1(B); hj.scrollTop = ver(kA); crudo.remove(); }
+  else {
+    setTimeout(() => { if (hoja !== hj) return; if (antes < D.niv) S.color(3); tenir(); }, 450);
+    if (llega !== null) {
+      // El lugar terminado festeja: cada cosa brinca con su nota y se le cose el letrero.
+      setTimeout(() => { if (hoja !== hj) return; const sec = lugarEl(llega), L = [...sec.querySelectorAll('.cosa')].sort((a, b) => a.dataset.q - b.dataset.q); L.forEach((el, i) => { setTimeout(() => S.suelta(i % 8), i * 90); el.animate([{ transform: 'none' }, { transform: 'scale(1.12,.86)' }, { transform: 'translateY(-16px) scale(.95,1.1)' }, { transform: 'scale(1.05,.95)' }, { transform: 'none' }], { duration: 520, delay: i * 90 }); }); const b = document.createElement('div'); b.className = 'cosido'; b.textContent = t('lugarListo', { l: T[lang].caps[capNum(llega).id] }); sec.append(b); S.dorado(); vibra([12, 40, 12, 40, 30]); }, 1650);
+      setTimeout(() => { if (hoja !== hj) return; S.miau(); const n = 34; ged.animate(Array.from({ length: n + 1 }, (_, i) => { const w = i / n; return { left: Z[0] + (B[0] - Z[0]) * w + 'px', top: Z[1] + (B[1] - Z[1]) * w - Math.abs(Math.sin(w * Math.PI * 4)) * 16 + 'px' }; }), { duration: 1700 }); poner1(B); hj.scrollTo({ top: ver(kA), behavior: 'smooth' }); crudo.style.clipPath = recorteCrudo(1); setTimeout(() => S.dorado(), 1500); }, 3900); }
+  }
+  $('#sig2', hj).onclick = () => { cerrarHoja(); seguirJugando(); }; if (llega === null) $('#par', hj).onclick = abrirParches; else $('#cer', hj).onclick = () => { cerrarHoja(); pintarInicio(); };
+}
+/** La guirnalda de la semana: cada pedido del día prende un foco. */
+function focos() {
+  const d = new Date(), h = d.getDay(), C1 = ['#D9402F', '#F6BE33', '#3E93C4', '#F08DAF', '#3C9A66', '#EE8233', '#8E62C4']; d.setDate(d.getDate() - h); let s = '';
+  for (let i = 0; i < 7; i++) { const x = 20 + i * 30, y = 7 + Math.sin(((i + 0.5) / 7) * Math.PI) * 11, si = D.dias[hoyClave(d)]; s += `<g class="${si ? 'si' : ''} ${i === h ? 'hoy' : ''}"><rect x="${x - 3}" y="${y}" width="6" height="6" fill="#2B3042"/><ellipse cx="${x}" cy="${y + 18}" rx="12.5" ry="14" fill="${si ? C1[i] : '#F3EEDF'}"/><text x="${x}" y="${y + 22.5}">${T[lang].dias[i]}</text></g>`; d.setDate(d.getDate() + 1); }
+  return `<svg viewBox="0 0 220 54"><path d="M0 4Q110 38 220 4" fill="none" stroke="#F3EEDF" stroke-width="3.4"/>${s}</svg>`;
 }
 function abrirParches() {
   abrirHoja(t('parchesT'), `<p>${t('parches', { n: PARCHES.filter((d) => D.parches[d]).length, m: PARCHES.length })}</p><section class="album">${CAPS.map((c) => { const d = c.dib.at(-1); return `<figure><canvas data-d="${d}"></canvas><figcaption>${D.parches[d] ? T[lang].dib[d] : T[lang].caps[c.id]}</figcaption></figure>`; }).join('')}</section>`);
@@ -740,5 +776,5 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { S.r
 window.hebra = { mapa: abrirMapa, parches: abrirParches, vestir: () => abrirVestidor(), mano: false, punta: () => titulo.punta, aPantalla: (i, s) => aTela(punto(J.n.hilos[i], s)), get J() { return J; }, get D() { return D; }, jalar, deshacer, darPista, tic, ir: (i) => nuevo(nudoDe(i), { idx: i, entrada: false }), postal, sinFin: nudoSinFin, dia: jugarDia, loca: rondaLoca, get escena() { return escena; } };
 document.documentElement.lang = lang;
 document.fonts?.ready.then(() => { sucio = true; });
-const mapaListo = new Promise((si) => { setTimeout(() => cargarMapa([...new Set(CAPS.flatMap((c) => c.dib))]).then(si, si), 0); });
+const mapaListo = new Promise((si) => { setTimeout(() => cargarMapa(DIBUJOS).then(si, si), 0); });
 cargar().then(() => { pintarInicio(); window.hebra.lista = true; requestAnimationFrame(cuadro); });

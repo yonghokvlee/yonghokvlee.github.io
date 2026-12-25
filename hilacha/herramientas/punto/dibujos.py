@@ -15,3 +15,5 @@ for p in json.load(open(D + '/dibujos.json'))[k::n]:
         rad = min(ancho, 9); H = np.where(m, z + np.sqrt(np.clip(1 - (1 - np.clip(d / rad, 0, 1)) ** 2, 0, 1)) * min(6, rad * .9) + r * (.35 if fino else 1.25), H); z += .8; todo |= m; col[q & (m | todo)] = tonos; col[m & (col.sum((-1, -2)) == 0)] = tonos
     f = f"{D}/_d.{k}.png"; ilumina(H, todo, 4, f, 20); L = np.asarray(Image.open(f)).astype(float)
     Image.fromarray(np.concatenate([tinte(L[..., 0] / 255, col), L[..., 3:]], -1).clip(0, 255).astype('uint8'), 'RGBA').save(f"{D}/d-{p['id']}.png")
+    # La misma pieza en lana cruda, antes de que el jugador le devuelva el color.
+    cr = np.broadcast_to(np.stack([hexa(x) for x in ('#dccba9', '#6b5836', '#fff6e2')]), col.shape); Image.fromarray(np.concatenate([tinte(L[..., 0] / 255, cr), L[..., 3:]], -1).clip(0, 255).astype('uint8'), 'RGBA').save(f"{D}/c-{p['id']}.png")

@@ -40,42 +40,61 @@ export function fieltro(g, id, x, y, t, { alfa = 1 } = {}) {
   g.save(); g.globalAlpha *= alfa; g.imageSmoothingQuality = 'high'; g.shadowColor = 'rgba(12,16,34,.38)'; g.shadowBlur = t * 0.035 * m; g.shadowOffsetY = t * 0.03 * m; g.drawImage(i, x - t * 0.53, y - t * 0.53, t * 1.06, t * 1.06); g.restore();
 }
 
-/* ---------- Mapa ---------- */
-const PASO = 42, PIE = 158, CIMA = 24;
-export const altoCap = (c) => c.n * PASO - PASO + PIE + CIMA;
-/** Lugar del nivel i dentro del dibujo de su capítulo c (sirve también para los vecinos). */
-export function sitio(c, i, W) { const A = Math.min(W * 0.31, 150); return [W / 2 + A * Math.sin(i * 0.62 + 0.4), altoCap(c) - PIE - (i - c.ini) * PASO + (i < c.ini ? CIMA + PIE - PASO : 0) - (i >= c.ini + c.n ? CIMA + PIE - PASO : 0)]; }
-const radio = (c, i) => (i === c.ini + c.n - 1 ? 24 : 17);
-
-export function pintarCap(g, c, W, niv, { nombre, num }) {
-  const H = altoCap(c), sig = capNum(c.k + 1), claro = !['bosque', 'feria', 'cielo'].includes(c.id);
-  g.fillStyle = c.mapa; g.fillRect(0, 0, W, H);
-  // Trama suave del fieltro.
-  g.strokeStyle = claro ? 'rgba(70,40,10,.07)' : 'rgba(255,255,255,.06)'; g.lineWidth = 1; g.beginPath(); for (let k = 0; k < (W * H) / 260; k++) { const a = (k * 97.3) % W, b = (k * 61.7) % H, r = k * 2.4; g.moveTo(a, b); g.lineTo(a + Math.cos(r) * 7, b + Math.sin(r) * 7); } g.stroke();
-  // Dibujos en el lado libre de cada curva.
-  let v = 0; for (let i = c.ini; i < c.ini + c.n; i++) { const s = (j) => Math.sin(j * 0.62 + 0.4); if (Math.abs(s(i)) < Math.abs(s(i - 1)) || Math.abs(s(i)) < Math.abs(s(i + 1))) continue; const [x, y] = sitio(c, i, W), t = Math.min(132, W * 0.33); fieltro(g, c.dib[v++ % c.dib.length], x > W / 2 ? W * 0.21 : W * 0.79, y + 4, t); }
-  // Orilla cortada en zigzag del lugar que sigue.
-  g.fillStyle = 'rgba(12,16,34,.22)'; const zig = (dy) => { g.beginPath(); g.moveTo(0, 0); for (let x = 0; x <= W + 12; x += 12) { g.lineTo(x, 5 + dy); g.lineTo(x + 6, 12 + dy); } g.lineTo(W, 0); g.fill(); }; zig(3); g.fillStyle = sig.mapa; zig(-2);
-  // El camino es un hilo: cosido hasta donde se llegó, tiza de ahí en adelante.
-  const pts = []; for (let i = c.ini - 1; i < c.ini + c.n; i++) { if (i < 0) continue; const a = sitio(c, i, W), b = sitio(c, i + 1, W); for (let u = 0; u < 12; u++) { const e = u / 12; const s = Math.min(W * 0.31, 150) * Math.sin((i + e) * 0.62 + 0.4); pts.push([W / 2 + s, a[1] + (b[1] - a[1]) * e, i + e]); } }
-  const corte = pts.findIndex((p) => p[2] >= niv), fin = corte < 0 ? pts.length - 1 : corte;
-  g.setLineDash([9, 9]); g.lineCap = 'round'; g.lineWidth = 4; g.strokeStyle = claro ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.55)'; g.beginPath(); for (let k = fin; k < pts.length; k++) g[k === fin ? 'moveTo' : 'lineTo'](pts[k][0], pts[k][1]); g.stroke(); g.setLineDash([]);
-  if (fin > 0) hebra(g, pts, 0, fin, tono(c.id === 'mercado' || c.id === 'taller' ? 0 : 1), 12);
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  for (let i = c.ini; i < c.ini + c.n; i++) {
-    const [x, y] = sitio(c, i, W), r = radio(c, i), hecho = i < niv, aqui = i === niv;
-    g.fillStyle = 'rgba(12,16,34,.32)'; g.beginPath(); g.arc(x + 1, y + 3, r, 0, 7); g.fill();
-    g.fillStyle = aqui ? '#E8933A' : hecho ? '#F7F1E4' : claro ? '#FFFFFF' : '#C9CFE2'; g.globalAlpha = hecho || aqui ? 1 : 0.62; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalAlpha = 1;
-    g.strokeStyle = hecho || aqui ? '#13213b' : 'rgba(19,33,59,.45)'; g.lineWidth = 1.4; g.setLineDash([3, 2.6]); g.beginPath(); g.arc(x, y, r - 3, 0, 7); g.stroke(); g.setLineDash([]);
-    g.fillStyle = hecho || aqui ? '#13213b' : 'rgba(19,33,59,.8)'; g.font = `700 ${i > 98 ? 12.5 : 15}px Zilla`; g.fillText(i + 1, x, y + 1);
-    if (r > 20 && !hecho) fieltro(g, c.dib.at(-1), x + (x > W / 2 ? -48 : 48), y - 4, 44, { alfa: aqui ? 1 : 0.8 });
-  }
-  // Etiqueta del lugar.
-  g.font = '700 24px Zilla, Hahm, serif'; const w = Math.min(W - 24, Math.max(150, g.measureText(nombre).width + 44)), y = H - 148;
-  const [xx] = sitio(c, c.ini, W), ex = Math.max(12, Math.min(W - 12 - w, xx > W / 2 ? 12 : W - 12 - w));
-  g.fillStyle = 'rgba(12,16,34,.3)'; g.fillRect(ex + 1, y - 1, w, 54); g.fillStyle = '#F7F1E4'; g.fillRect(ex, y - 4, w, 54); g.strokeStyle = '#E8933A'; g.lineWidth = 2; g.setLineDash([6, 5]); g.strokeRect(ex + 5, y + 1, w - 10, 44); g.setLineDash([]);
-  g.fillStyle = '#7A5A35'; g.font = '700 13px Zilla, Hahm, serif'; g.fillText(num, ex + w / 2, y + 12); g.fillStyle = '#13213b'; g.font = '700 22px Zilla, Hahm, serif'; g.fillText(nombre, ex + w / 2, y + 31);
-  g.textBaseline = 'alphabetic';
+/* ---------- Mapa: un pueblo de lana cruda que recupera su color ---------- */
+/*
+ * Cada lugar cabe en una pantalla de 100 x 140. cosas: [dibujo, x, y de la base, tamaño], en el orden en que
+ * el jugador las tiñe, de abajo hacia arriba. alto: hasta dónde llega el cielo.
+ */
+const ESCENA = {
+  taller: { alto: 62, cielo: '#7FA8D8', lejos: '#C98F55', cerca: '#E0AE72', cosas: [['maquina', 31, 121, 46], ['alfiletero', 73, 94, 36], ['tijeras', 30, 72, 32]] },
+  azotea: { alto: 60, cielo: '#F6B26B', lejos: '#C95B3E', cerca: '#E07A52', cosas: [['maceta', 22, 125, 30], ['tendedero', 68, 119, 48], ['tinaco', 22, 90, 34], ['casa', 71, 80, 38], ['barrilete', 30, 48, 32]] },
+  mercado: { alto: 56, cielo: '#8FD0EC', lejos: '#E3A32E', cerca: '#F2C14E', cosas: [['canasta', 21, 125, 29], ['puesto', 68, 122, 46], ['sandia', 21, 98, 27], ['pina', 50, 82, 25], ['elote', 82, 80, 26], ['banderines', 34, 52, 46]] },
+  parque: { alto: 50, cielo: '#A6DBF0', lejos: '#5FA85C', cerca: '#83C46C', cosas: [['banca', 23, 125, 32], ['carrito', 73, 122, 36], ['arbol', 19, 95, 36], ['fuente', 54, 96, 34], ['kiosco', 84, 82, 32], ['arbol', 40, 63, 28], ['globo', 72, 42, 21]] },
+  lago: { alto: 60, cielo: '#F7C9A0', lejos: '#2F93B5', cerca: '#4FB3CF', cosas: [['muelle', 23, 125, 36], ['pato', 62, 122, 25], ['tul', 88, 108, 30], ['pez', 30, 95, 23], ['lancha', 63, 90, 32], ['volcan', 24, 63, 44], ['volcan', 72, 61, 36], ['nube', 46, 28, 28]] },
+  bosque: { alto: 44, cielo: '#9CCFC0', lejos: '#2E7059', cerca: '#4B9A72', cosas: [['hongo', 16, 125, 21], ['fogata', 47, 124, 24], ['tienda', 81, 120, 36], ['pino', 17, 99, 36], ['buho', 49, 95, 23], ['pino', 80, 85, 34], ['pino', 28, 67, 30], ['hongo', 56, 67, 17], ['nube', 72, 36, 28]] },
+  montana: { alto: 60, cielo: '#7FB0E4', lejos: '#A9BEE0', cerca: '#DCE7F5', cosas: [['trineo', 20, 125, 28], ['muneco', 52, 124, 30], ['oveja', 84, 119, 25], ['cabana', 21, 97, 35], ['oveja', 55, 92, 21], ['pino', 85, 90, 30], ['cerro', 28, 66, 42], ['pino', 56, 70, 23], ['cerro', 82, 62, 32], ['copo', 50, 34, 19]] },
+  playa: { alto: 48, cielo: '#8ADBE6', lejos: '#2FA9B8', cerca: '#F0CF8C', cosas: [['cubeta', 16, 125, 21], ['castillo', 48, 124, 33], ['cangrejo', 84, 120, 25], ['palmera', 16, 98, 40], ['sombrilla', 51, 95, 29], ['pelota', 81, 94, 18], ['concha', 34, 78, 15], ['palmera', 86, 72, 32], ['lancha', 50, 56, 24], ['sol', 30, 40, 27]] },
+  feria: { alto: 58, cielo: '#6B4AA0', lejos: '#A14F9C', cerca: '#C46BB4', cosas: [['helado', 14, 125, 25], ['manzana', 39, 124, 23], ['tiro', 64, 123, 26], ['algodon', 89, 120, 25], ['carrusel', 24, 95, 36], ['carpa', 67, 94, 38], ['globo', 92, 78, 17], ['rueda', 32, 63, 44], ['banderines', 74, 62, 32], ['luces', 72, 38, 30], ['estrella', 50, 26, 13]] },
+  cielo: { alto: 140, cielo: '#2B3C80', lejos: '#2B3C80', cerca: '#3B4F9C', cosas: [['cohete', 19, 125, 31], ['nube', 52, 123, 27], ['aerostatico', 83, 119, 33], ['estrella', 43, 102, 15], ['planeta', 18, 90, 26], ['nube', 59, 86, 24], ['estrella', 87, 78, 15], ['aerostatico', 45, 72, 26], ['cometa', 76, 60, 25], ['estrella', 18, 58, 15], ['nube', 54, 42, 24], ['luna', 26, 40, 30]] },
+};
+export const DIBUJOS = [...new Set([...CAPS.flatMap((c) => c.dib), ...Object.values(ESCENA).flatMap((e) => e.cosas.map((q) => q[0]))])];
+/** Las cosas de un lugar con sus niveles: [ini, fin). */
+export function cosasDe(c) { const l = ESCENA[c.id].cosas, K = l.length; return l.map(([id, x, y, t], k) => ({ id, x, y, t, k, ini: c.ini + Math.ceil((k * c.n) / K), fin: c.ini + Math.ceil(((k + 1) * c.n) / K) })); }
+export const cosaDe = (i) => cosasDe(capDe(i)).find((q) => i < q.fin);
+/** Cuánto color tiene una cosa cuando ya se hicieron `niv` niveles. */
+export const color = (q, niv) => Math.max(0, Math.min(1, (niv - q.ini) / (q.fin - q.ini)));
+/** Orilla dentada del tejido a la altura `av` (0 abajo, 1 arriba), en partes de 1. */
+export function orilla(av) { const y = 1.04 - av * 1.1, p = [[0, 1.1]]; for (let i = 0; i <= 24; i++) p.push([i / 24, y + (i % 2 ? 0.022 : -0.022)]); p.push([1, 1.1]); return p; }
+export const recorte = (av) => `polygon(${orilla(av).map(([x, y]) => `${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%`).join(',')})`;
+/** Lo que falta destapar de un lugar nuevo: la misma orilla, subiendo. */
+export const recorteCrudo = (w) => { const p = ['0% -5%']; for (let i = 0; i <= 24; i++) p.push(`${((i / 24) * 100).toFixed(1)}% ${((1.03 - w * 1.08) * 100 + (i % 2 ? 1.2 : -1.2)).toFixed(1)}%`); p.push('100% -5%'); return `polygon(${p.join(',')})`; };
+/** Una cosa a medio teñir: lana cruda arriba, color hasta donde va. */
+export function tejido(g, id, x, y, t, av) {
+  const a = dibujo('c-' + id), b = dibujo('d-' + id); if (!b?.naturalWidth) return; const m = t * 1.06; g.save(); g.translate(x - m / 2, y - m / 2); g.imageSmoothingQuality = 'high';
+  if (av < 1 && a?.naturalWidth) g.drawImage(a, 0, 0, m, m);
+  if (av > 0) { if (av < 1) { g.beginPath(); orilla(av).forEach(([u, v], i) => g[i ? 'lineTo' : 'moveTo'](u * m, v * m)); g.clip(); } g.drawImage(b, 0, 0, m, m); } g.restore();
 }
-/** ¿Qué nivel hay en ese punto del capítulo? */
-export function nivelEn(c, W, x, y) { for (let i = c.ini; i < c.ini + c.n; i++) { const p = sitio(c, i, W); if ((p[0] - x) ** 2 + (p[1] - y) ** 2 < 24 ** 2) return i; } return null; }
+const CRUDO = { cielo: '#EFE6D2', lejos: '#DCCFB2', cerca: '#E8DCC2' };
+/** El fondo tejido de un lugar, su camino de hilo y la sombra de cada cosa. */
+export function pintarLugar(g, c, W, H, niv, crudo = niv < c.ini) {
+  const e = ESCENA[c.id], p = crudo ? CRUDO : e, u = W / 100, v = H / 140, t = dibujo('suelo'), L = cosasDe(c), m = Math.min(u, v);
+  const capa = (col, traza) => { g.save(); g.beginPath(); traza(); g.closePath(); g.shadowColor = 'rgba(12,16,34,.28)'; g.shadowBlur = 12; g.shadowOffsetY = -2; g.fillStyle = col; g.fill(); g.shadowColor = 'transparent'; g.clip(); if (t?.naturalWidth) { const q = g.createPattern(t, 'repeat'); q.setTransform(new DOMMatrix().scale(0.5)); g.globalAlpha = 0.62; g.fillStyle = q; g.fillRect(0, 0, W, H); } g.restore(); };
+  capa(p.cielo, () => g.rect(0, 0, W, H));
+  if (e.alto < 140) {
+    capa(p.lejos, () => { g.moveTo(0, e.alto * v); g.bezierCurveTo(W * 0.25, (e.alto - 9) * v, W * 0.4, (e.alto + 5) * v, W * 0.62, (e.alto - 1) * v); g.bezierCurveTo(W * 0.8, (e.alto - 7) * v, W * 0.9, (e.alto - 2) * v, W, (e.alto + 1) * v); g.lineTo(W, H); g.lineTo(0, H); });
+    capa(p.cerca, () => { const y = e.alto + 26; g.moveTo(0, (y + 3) * v); g.bezierCurveTo(W * 0.3, (y + 9) * v, W * 0.55, (y - 9) * v, W, (y + 2) * v); g.lineTo(W, H); g.lineTo(0, H); });
+  }
+  // El camino: hilo hasta donde se llegó, puntadas de ahí en adelante.
+  const pts = senda(c).map(([x, y, i]) => [x * u, y * v, i]), corte = pts.findIndex((q) => q[2] > niv), fin = corte < 0 ? pts.length - 1 : Math.max(0, corte - 1);
+  g.lineCap = 'round'; g.setLineDash([7, 10]); for (const [w, s] of [[4.5, 'rgba(30,24,40,.16)'], [3, crudo ? '#C6B590' : 'rgba(255,252,240,.62)']]) { g.lineWidth = w; g.strokeStyle = s; g.beginPath(); for (let k = fin; k < pts.length; k++) g[k === fin ? 'moveTo' : 'lineTo'](pts[k][0], pts[k][1]); g.stroke(); } g.setLineDash([]);
+  if (fin > 0 && !crudo) hebra(g, pts, 0, fin, tono(1), 11);
+  for (const q of L) if (q.y > e.alto) { g.fillStyle = 'rgba(12,16,34,.22)'; g.beginPath(); g.ellipse(q.x * u, q.y * v - 1, q.t * m * 0.42, q.t * m * 0.07, 0, 0, 7); g.fill(); }
+}
+/** Puntos del camino con el nivel al que corresponde cada uno. */
+function senda(c) {
+  const L = cosasDe(c), P = [[50, 142, c.ini - 1], ...L.map((q) => [...nudoDe(q), q.ini]), [50, -4, c.ini + c.n]], s = [];
+  for (let i = 0; i < P.length - 1; i++) { const a = P[Math.max(0, i - 1)], b = P[i], d = P[i + 1], f = P[Math.min(P.length - 1, i + 2)]; for (let k = 0; k < 16; k++) { const w = k / 16, q = (j) => 0.5 * (2 * b[j] + (d[j] - a[j]) * w + (2 * a[j] - 5 * b[j] + 4 * d[j] - f[j]) * w * w + (3 * b[j] - a[j] - 3 * d[j] + f[j]) * w ** 3); s.push([Math.max(3, Math.min(97, q(0))), q(1), b[2] + (d[2] - b[2]) * w]); } }
+  return s;
+}
+/** El botón de cada cosa va al pie, del lado del centro. */
+export const nudoDe = (q) => [q.x + (q.x < 50 ? 1 : -1) * q.t * 0.3, q.y + 3];

@@ -6,7 +6,7 @@ const I = {};
 const traer = (l) => Promise.all(l.map(async (n) => { const i = new Image(); i.src = window.IMAGENES?.[n] || `img/${n}.webp`; I[n] = i; await i.decode(); }));
 export const cargar = () => traer(NOMBRES);
 /** Los dibujos del mapa llegan después, sin hacer esperar a la portada. */
-export const cargarMapa = (l) => traer(l.map((n) => 'd-' + n));
+export const cargarMapa = (l) => traer(['suelo', ...l.flatMap((n) => ['d-' + n, 'c-' + n])]);
 export const dibujo = (n) => I[n];
 
 /** Pixeles de una imagen al lado pedido. Los mapas no se suavizan: sus números no se pueden mezclar. */

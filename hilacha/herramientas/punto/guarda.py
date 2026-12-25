@@ -8,4 +8,6 @@ for f in sorted(glob.glob(D + '/*-luz.png')):
 for n, e in (('cola', .72), ('cuerpo', .72), ('pies', .72), ('cabeza', .72), ('feliz', .72), ('dormida', .6), ('despierta', .6), ('caja', .8), ('tapa', .8), ('madera', .72), ('hilo', .72)):
     i = Image.open(f'{D}/g-{n}.png').convert('RGBA'); i.resize((round(i.width * e), round(i.height * e)), Image.LANCZOS).save(f'{S}/{n}.webp', quality=78, method=6)
 for f in sorted(glob.glob(D + '/d-*.png')): Image.open(f).resize((264, 264), Image.LANCZOS).save(f"{S}/{os.path.basename(f)[:-4]}.webp", quality=72, method=6)
+for f in sorted(glob.glob(D + '/c-*.png')): Image.open(f).resize((200, 200), Image.LANCZOS).save(f"{S}/{os.path.basename(f)[:-4]}.webp", quality=62, method=6)
+Image.open(D + '/suelo.png').save(S + '/suelo.webp', quality=80, method=6)
 print(sum(os.path.getsize(f) for f in glob.glob(S + '/*')) // 1024, 'KB')
