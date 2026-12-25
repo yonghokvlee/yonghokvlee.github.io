@@ -13,7 +13,7 @@ export function vanos(j) {
   for (const l of 'abcd') { const hueco = (lados[l] - usa[l]) / (en[l].length + 1); let x = 0; for (const v of en[l]) { x += hueco; v.x = +x.toFixed(2); x += v.ancho; } }
   return en;
 }
-export const caben = j => Object.values(vanos(j)).flat().length === j.puertas + j.ventanas;
+export const puestos = j => { const v = Object.values(vanos(j)).flat(), p = v.filter(o => !o.y).length; return { puertas: p, ventanas: v.length - p }; };
 // Las cuatro paredes, cada una con su silueta: a = frente, b = derecha, c = atrás, d = izquierda
 export function paredes(j) {
   const s = subida(j), f = Math.round(s / 0.2) * 0.2, G = grosor(j), A = j.ancho - 2 * G, v = vanos(j);

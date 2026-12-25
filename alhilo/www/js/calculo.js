@@ -118,7 +118,8 @@ export function calcular(t) {
   } else if (t.tipo === 'columna') {
     d.volumen = t.a * t.b / 1e4 * t.largo * t.piezas;
     mezclar(m, t.mezcla, d.volumen * extra('concreto'));
-    if (t.varilla && t.varillas) hierro(m, t.varilla, t.varillas * t.largo * t.piezas * (1 + MERMA.hierro / 100));
+    // Una columna no se arma con pedacitos: de cada varilla de 6 m salen tramos enteros. Soleras y cimientos van corridos.
+    if (t.varilla && t.varillas) { const tramos = Math.floor(VARILLA_M / t.largo + 1e-6), n = t.varillas * t.piezas; hierro(m, t.varilla, (t.que || 'columna') === 'columna' && tramos ? Math.ceil(n / tramos - 1e-6) * VARILLA_M : n * t.largo * (1 + MERMA.hierro / 100)); }
     if (t.estribo && t.cada) {
       d.estribos = (Math.floor(t.largo * 100 / t.cada + 1e-6) + 1) * t.piezas;
       d.estriboM = Math.max(0.2, (2 * (t.a + t.b) - 8 * 2.5 + 15) / 100); // 2.5 cm de recubrimiento y dos ganchos de 7.5 cm
@@ -166,7 +167,7 @@ export const NUEVO = {
   cuarto: () => NUEVO_CUARTO(),
   pared: () => ({ tipo: 'pared', largo: 4, alto: 2.4, block: 'b14', mezcla: 'm13', vanos: [], medios: false }),
   piso: () => ({ tipo: 'piso', largo: 4, ancho: 3, grueso: 8, mezcla: 'c123', varilla: '', cada: 0 }),
-  columna: () => ({ tipo: 'columna', a: 15, b: 20, largo: 3, piezas: 4, mezcla: 'c122', varilla: '', varillas: 0, estribo: '', cada: 0 }),
+  columna: () => ({ tipo: 'columna', que: 'columna', a: 15, b: 20, largo: 3, piezas: 4, mezcla: 'c122', varilla: '', varillas: 0, estribo: '', cada: 0 }),
   techo: () => ({ tipo: 'techo', largo: 5, ancho: 3.5, lamina: 'ond', cada: 100 }),
   repello: () => ({ tipo: 'repello', largo: 4, alto: 2.4, caras: 2, grueso: 1.5, mezcla: 'm14' }),
   ceramica: () => ({ tipo: 'ceramica', largo: 4, ancho: 3, pieza: 45 }),

@@ -40,7 +40,7 @@ test('sin hierro puesto por la persona, no se inventa hierro', () => {
 });
 test('columna: 4 varillas de 3 m en 4 columnas y estribos enteros por varilla', () => {
   const { m, d } = C.calcular({ ...C.NUEVO.columna(), varilla: 'v4', varillas: 4, estribo: 'v2', cada: 15 });
-  cerca(m.v4, 48 * 1.07 / 6, 1e-9); assert.equal(d.estribos, 84); cerca(d.estriboM, 0.65, 1e-9); cerca(m.v2, 84 / 9, 1e-9);
+  cerca(m.v4, 8, 1e-9); assert.equal(d.estribos, 84); cerca(d.estriboM, 0.65, 1e-9); cerca(m.v2, 84 / 9, 1e-9);
 });
 test('un quintal de 3/8 son 13 a 14 varillas de 6 m', () => cerca(C.QUINTAL_KG / (0.56 * 6), 13.5, 0.05));
 test('la lista junta antes de redondear', () => {
@@ -82,4 +82,8 @@ test('el cuarto: blocks, piso y techo cuadran con la cuenta a mano', () => {
 test('las puertas y ventanas del cuarto no se enciman y caben en su pared', async () => {
   const K = await import('../www/js/cuarto.js');
   for (const largo of [2, 4, 12]) for (let p = 0; p < 5; p++) for (let v = 0; v < 6; v++) { const j = { ...C.NUEVO.cuarto(), largo, puertas: p, ventanas: v }, en = K.vanos(j); for (const [l, ls] of Object.entries(en)) ls.forEach((q, i) => { const tope = 'ac'.includes(l) ? j.largo : j.ancho - 0.28; assert.ok(q.x >= 0 && q.x + q.ancho <= tope + 0.01 && (!i || q.x >= ls[i - 1].x + ls[i - 1].ancho)); }); }
+});
+test('hierro de columna: de una varilla salen tramos enteros; la solera va corrida', () => {
+  const c = { ...C.NUEVO.columna(), largo: 2.4, piezas: 4, varilla: 'v4', varillas: 4 };
+  cerca(C.calcular(c).m.v4, 8, 1e-9); cerca(C.calcular({ ...c, que: 'solera', piezas: 1, largo: 12 }).m.v4, 4 * 12 * 1.07 / 6, 1e-9); cerca(C.calcular({ ...c, largo: 7 }).m.v4, 16 * 7 * 1.07 / 6, 1e-9);
 });
