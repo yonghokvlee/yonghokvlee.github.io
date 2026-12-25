@@ -27,7 +27,7 @@ export function paso(m, dt, ev) {
     for (let j = i + 1; j < P.length; j++) {
       const b = P[j]; if (!b.viva) continue; const dx = b.x - a.x, dy = b.y - a.y, s = a.r + b.r, q = dx * dx + dy * dy; if (q >= s * s) continue;
       const d = Math.sqrt(q) || .001, nx = dx / d, ny = dy / d, h = s - d, w = a.m + b.m; a.x -= nx * h * b.m / w; a.y -= ny * h * b.m / w; b.x += nx * h * a.m / w; b.y += ny * h * a.m / w;
-      const v = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; if (v <= 0) continue; const J = 1.88 * v / (1 / a.m + 1 / b.m); a.vx -= J / a.m * nx; a.vy -= J / a.m * ny; b.vx += J / b.m * nx; b.vy += J / b.m * ny; ev?.({ t: 'choque', v, i, j, nx, ny });
+      const v = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; if (v <= 0) continue; const J = 1.62 * v / (1 / a.m + 1 / b.m); a.vx -= J / a.m * nx; a.vy -= J / a.m * ny; b.vx += J / b.m * nx; b.vy += J / b.m * ny; ev?.({ t: 'choque', v, i, j, nx, ny });
     }
     for (const t of M.tazas || []) { const dx = a.x - t.x, dy = a.y - t.y, s = a.r + t.r, d = Math.hypot(dx, dy) || .001; if (d >= s) continue; const nx = dx / d, ny = dy / d; a.x = t.x + nx * s; a.y = t.y + ny * s; const v = -(a.vx * nx + a.vy * ny); if (v > 0) { a.vx += 1.8 * v * nx; a.vy += 1.8 * v * ny; ev?.({ t: 'taza', v, i, taza: t }); } }
   }

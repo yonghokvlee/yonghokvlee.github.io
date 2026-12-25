@@ -1,4 +1,0 @@
-let A;const ctx=()=>{A||=new(window.AudioContext||webkitAudioContext)();if(A.state==='suspended')A.resume();return A};
-export const NOTAS=[0,2,4,7,9,12,14,16,19,21,24,26,28];
-export function marimba(n,v=.22,d=0){try{const c=ctx(),t=c.currentTime+d,f=262*2**(n/12);for(const[m,g,l]of[[1,1,.5],[3.93,.28,.12],[9.2,.08,.05]]){const o=c.createOscillator(),k=c.createGain();o.frequency.value=f*m;k.gain.setValueAtTime(0,t);k.gain.linearRampToValueAtTime(v*g,t+.004);k.gain.exponentialRampToValueAtTime(.0008,t+l);o.connect(k).connect(c.destination);o.start(t);o.stop(t+l+.05)}}catch{}}
-export function golpe(v=.1){try{const c=ctx(),t=c.currentTime,o=c.createOscillator(),k=c.createGain();o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(70,t+.08);k.gain.setValueAtTime(v,t);k.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(k).connect(c.destination);o.start(t);o.stop(t+.12)}catch{}}
