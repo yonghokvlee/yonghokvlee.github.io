@@ -48,7 +48,7 @@ const LEN: [number, ...Fila][] = [
   [2, 2, '¿Cuál oración usa bien «haber» o «a ver»?', 'Vamos a ver qué pasa', 'Vamos haber qué pasa', 'Debe a ver una salida', 'Tiene que a ver paz', '«A ver» es del verbo ver; «haber», existir.'],
   [3, 3, '¿Cuál oración es correcta?', 'Había muchas personas', 'Habían muchas personas', 'Hubieron muchas personas', 'Habíamos muchas personas', 'Haber, cuando indica existencia, va siempre en singular.'],
   [3, 3, '¿Cuál oración es correcta?', 'Estoy seguro de que vendrá', 'Estoy seguro en que vendrá', 'Pienso de que vendrá', 'Me dijo de que vendrá', 'Se está seguro de algo; se piensa algo.'],
-  [3, 2, '¿Cuál oración es correcta?', 'La mayoría de los alumnos llegó', 'La mayoría de los alumnos llegaste', 'La mayoría de los alumnos llego', 'La mayoría de los alumnos llegás', 'El verbo concuerda con «la mayoría».'],
+  [3, 2, '¿Cuál oración es correcta?', 'La mayoría de los alumnos llegó', 'La mayoría de los alumnos llegaste', 'La mayoría de los alumnos llego', 'La mayoría de los alumnos llegás', 'Con «la mayoría de…» vale «llegó» y también «llegaron». Las otras formas son de «vos», «tú» y «yo».'],
   [3, 3, '«Lloviendo, salieron a jugar.» ¿Qué expresa el gerundio?', 'Una acción al mismo tiempo', 'Una acción futura', 'Una orden', 'Una acción ya terminada', 'El gerundio indica simultaneidad.'],
   [3, 2, '¿Cuál oración es compuesta?', 'Llegué y me dormí', 'Mi hermana mayor canta', 'El perro negro corre rápido', 'Hoy hace mucho frío', 'Tiene dos verbos conjugados.'],
   [3, 3, '«El libro que leí es largo.» ¿Qué función cumple «que leí»?', 'Modifica a «libro», como un adjetivo', 'Es el sujeto', 'Es el objeto directo', 'Indica tiempo', 'Es una subordinada adjetiva: dice cuál libro.'],

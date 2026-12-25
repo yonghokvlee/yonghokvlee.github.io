@@ -52,7 +52,7 @@ export const LENGUAJE: Fila[][] = [
     [1, '¿Dónde está bien usada la coma?', 'Compré pan, leche y huevos', 'Compré, pan leche y huevos', 'Compré pan leche, y huevos', 'Compré pan, leche, y, huevos', 'La coma separa los elementos de una lista, pero no va antes de la «y» final.'],
     [3, '¿Cuál oración necesita coma?', 'Ana vení a comer', 'Ana viene a comer', 'La niña come pan', 'Mi tía llegó ayer', 'Cuando se llama a alguien (vocativo) se separa con coma: Ana, vení a comer.'],
     [1, '¿Cuál oración usa bien las mayúsculas?', 'Viajé a Cobán en abril', 'Viajé a cobán en Abril', 'Viajé a Cobán en Abril', 'viajé a Cobán en abril', 'Los nombres propios van con mayúscula; los meses, con minúscula.'],
-    [2, '¿Cuál es la abreviatura correcta de «kilogramo»?', 'kg', 'Kg.', 'KG', 'kgs', 'Los símbolos de unidades no llevan punto ni plural.'],
+    [2, '¿Cuál es el símbolo correcto de «kilogramo»?', 'kg', 'Kg.', 'KG', 'kgs', 'Los símbolos de unidades no llevan punto ni plural.'],
   ],
   [ // Gramática y vocabulario
     [1, '«Los niños juegan en el parque.» ¿Cuál es el sujeto?', 'Los niños', 'juegan', 'en el parque', 'el parque', 'El sujeto es de quien se habla: ¿quiénes juegan? Los niños.'],
@@ -69,7 +69,7 @@ export const LENGUAJE: Fila[][] = [
     [3, 'La palabra «paraguas» se formó por…', 'composición', 'derivación', 'parasíntesis', 'abreviación', 'Une dos palabras: para + aguas.'],
     [2, 'La palabra «panadero» se formó por…', 'derivación', 'composición', 'acronimia', 'onomatopeya', 'A la raíz «pan» se le agregó un sufijo.'],
     [2, '«No te quedés en la puerta, pasá ___.»', 'adelante', 'delante', 'delante de', 'adelante de', '«Adelante» indica movimiento; «delante» indica lugar: está delante de mí.'],
-    [2, '«Banco» (asiento) y «banco» (de dinero) son palabras…', 'homónimas', 'sinónimas', 'antónimas', 'parónimas', 'Se escriben igual pero significan cosas distintas.'],
+    [2, '«Vino» (la bebida) y «vino» (de venir) son palabras…', 'homónimas', 'sinónimas', 'antónimas', 'parónimas', 'Se escriben igual pero significan cosas distintas.'],
     [3, '«Actitud» y «aptitud» son palabras…', 'parónimas', 'homónimas', 'sinónimas', 'antónimas', 'Las parónimas se parecen en sonido o escritura, pero no son iguales.'],
   ],
   [ // Exposición oral y escrita

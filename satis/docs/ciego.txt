@@ -41,7 +41,6 @@ len-5-1yro2nz Las_personas_lo_transformaron
 len-0-f6y9q Metalingüística
 mat-8-c77oue complementarios
 len-2-11xf2lb a_/_Hay
-len-3-1hkh9tn descuidado
 bio-6-1rn6eid El_uracilo
 len-5-wthf5q Conviene_repartir_el_estudio
 fis-2-1n6uv5t La_velocidad_tiene_dirección
@@ -152,7 +151,6 @@ len-3-fz7va1 muchos
 len-2-1eov5kj Teléfono
 len-4-tith44 El_moderador
 len-1-dyxobs Coloquial
-len-2-15ohmws kg
 len-3-10jfduo floreciente
 len-5-6s3dn5 onomatopeya
 len-1-1d1g2ld gestual
@@ -311,7 +309,6 @@ len-1-u941kw dialecto
 bio-2-1k101r4 La_mitocondria
 len-2-o0ij39 Grave
 fis-2-1r7e0h2 cero
-len-3-1pblavo homónimas
 len-2-vkc4ur Esdrújula
 qui-5-iu95uv La_cantidad_real_de_átomos
 bio-3-iefo86 Homo_sapiens
@@ -343,7 +340,6 @@ bio-8-nc1v79 Los_descomponedores
 len-3-jrqc2z Hubo_muchos_temblores
 mat-1-1kzkcc0 ¬p_∨_¬q
 mat-3-9nf8ye 50_m
-len-1-z72vic chispa
 fis-5-ktk6ua actúan_sobre_cuerpos_distintos
 mat-4-1bz8aj2 x⁶
 len-2-x4pd40 Sobresdrújula
@@ -419,7 +415,6 @@ len-0-cfvqwx Anfibología
 mat-9-1b3z5r8 1/2
 bio-1-pn3xm8 Célula,_tejido,_órgano,_sistema
 bio-1-1opojqa Carbono,_hidrógeno,_oxígeno_y_nitrógeno
-len-1-7nt68b jerga
 len-2-evncxq Ana_vení_a_comer
 len-3-1diag46 evidente
 mat-10-1etpmtd 1/4
@@ -524,7 +519,6 @@ mat-9-1kr5up2 90°
 mat-3-9idluw Q40
 fis-3-1ed1gpc parábola
 mat-9-1hymiv2 Hipotenusa
-mat-3-1y8w2sc 50_%
 len-3-1qs8986 correr
 mat-1-1ehv4yf Hoy_no_es_lunes
 mat-6-wpk9mg 5(x_+_y)
@@ -542,7 +536,6 @@ fis-6-1l8yfrh Cinética
 fis-7-bw26mp Un_camión
 fis-4-19f8med La_gravedad
 len-0-kmrq96 emisor
-fis-2-1tmasfg 0_m/s
 fis-0-nj1o0y 120
 mat-7-136oy47 3
 len-4-h064r0 además
@@ -664,20 +657,13 @@ mat-5-1ucq3l3 Ninguna
 len-3-r31hik tacaño
 len-2-p97b49 Desahucio
 len-5-x93nka Causa_y_consecuencia
-len-5-1lc1m1y Porque_llovía
 len-0-vr4kgb Ana
-qui-1-nxb441 Con_un_termómetro
 qui-3-18mnn9a Oxígeno
 bio-3-8w6ahb Un_pino
 qui-0-1m1nibb H₂O
 len-2-19sahtn Con_mayúscula
-bio-4-1mxv8rt Con_los_pulmones
-len-1-13ki9bi Detenerse
 bio-4-16qr3fi El_corazón
 qui-2-j5v1l8 sólido
-bio-8-u5jn5h Luz_del_sol
-len-3-1l9gz8f bajo
-bio-5-1mst8a6 Lavarse_las_manos
 qui-2-1r69csi gas
 len-3-7daf5o que_está_debajo_u_oculto
 len-5-1al0t94 A_las_dos_ruedas
@@ -994,3 +980,19 @@ bio-8-qqtump La_fotosíntesis
 bio-8-1nks82k Algunas_bacterias
 bio-8-32h76o Crecen_demasiadas_algas
 bio-8-yyjaiw El_petróleo
+len-1-1ag1u8p jerga
+len-1-fo2o3w Ese_niño_es_una_chispa
+len-3-1ap9ee8 homónimas
+len-2-1smme9b kg
+len-3-ia29pl estéril
+mat-6-16wh2wn x_+_5
+mat-6-jiwiay 2x
+mat-6-ncclbl 7
+mat-6-12izpcp 3/x
+bio-3-131zo0x Las_angiospermas
+bio-3-irqa8c No_tienen_vasos_que_suban_el_agua
+bio-3-11ffsm3 Gimnosperma
+bio-4-1nt255l Se_contrae_y_baja
+bio-8-kszwno 200
+bio-8-z90ajs Se_pierde_energía_en_cada_nivel
+bio-4-1hrs9wu Por_la_tráquea

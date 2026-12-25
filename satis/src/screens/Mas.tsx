@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { ITEMS } from '../data/banco.ts';
+import { LECCIONES } from '../data/lecciones.ts';
 import { CLAVES } from '../data/claves.ts';
 import { MATERIAS } from '../data/materias.ts';
 import type { Materia } from '../data/tipos.ts';
@@ -12,24 +13,20 @@ import { DE_SUBTEMA } from '../logic/alcance.ts';
 import { POR_TEMA } from '../logic/repaso.ts';
 import { C, F } from '../tema.ts';
 import { Barra, Boton, e, Ficha, H, I, Icono, Pantalla, T, useAtras } from '../ui.tsx';
-import { PORTADAS } from '../logic/hallazgos.ts';
-import { Encontro } from './Subida.tsx';
 import { Escoger } from './Bienvenida.tsx';
 
 export type Tema = { m: Materia; t: number; /** Un solo subtema. */ s?: number };
-export function Hallado({ datos, salir }: { datos: Datos; salir: () => void }) {
-  useAtras(salir); return <Pantalla titulo={tr('Tus hallazgos')} salir={salir}>{[...datos.morral.ids].reverse().map((x) => { const h = PORTADAS.get(x); return h ? <Encontro key={x} h={h} /> : null; })}</Pantalla>;
-}
 export function Renglon({ id, nombre, v, color, dato, tocar }: { id: string; nombre: string; v: number; color: string; dato?: string; tocar: () => void }) {
   return <Pressable testID={`tema-${id}`} accessibilityRole="button" accessibilityLabel={dato ? `${nombre}. ${dato}` : nombre} onPress={tocar} style={({ pressed }) => [{ minHeight: 52, justifyContent: 'center', paddingVertical: 6 }, pressed && { opacity: 0.6 }]}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}><T style={{ flex: 1, fontSize: 17, lineHeight: 23 }}>{nombre}</T>{dato ? <T style={{ fontFamily: F.m, fontSize: 17 }}>{dato}</T> : null}<Icono d={I.sigue} color={C.gris} tam={16} /></View><Barra v={v} color={color} /></Pressable>;
 }
-/** Un tema: lo básico en tres renglones y cinco preguntas. Las otras apps dejan escoger tema; aquí faltaba (ronda 27). */
-export function PantallaTema({ x: { m, t, s }, salir, practicar }: { x: Tema; salir: () => void; practicar: () => void }) {
+/** Un subtema: la idea, un ejemplo y sus preguntas. Desde el simulacro se abre la unidad completa. */
+export function PantallaTema({ x: { m, t, s }, repasos, salir, practicar }: { x: Tema; /** Cuántas de otros días vienen al final. */ repasos: number; salir: () => void; practicar: () => void }) {
   useAtras(salir);
-  return <Pantalla titulo={s === undefined ? tr(MATERIAS[m].nombre) : `${tr(MATERIAS[m].nombre)}: ${tr(MATERIAS[m].temas[t])}`} salir={salir} pie={<Boton testID="practicar" texto={tr('Practicar este tema')} detalle={tr('{n} preguntas', { n: s === undefined ? POR_TEMA : Math.min(POR_TEMA, DE_SUBTEMA[m][t][s].length) })} onPress={practicar} />} banda={<H style={{ color: C.nube, fontSize: 36, lineHeight: 40, marginTop: 8 }}>{s === undefined ? tr(MATERIAS[m].temas[t]) : SUBTEMAS[m][t][s]}</H>}>
+  return <Pantalla titulo={s === undefined ? tr(MATERIAS[m].nombre) : `${tr(MATERIAS[m].nombre)}: ${tr(MATERIAS[m].temas[t])}`} salir={salir} pie={<Boton testID="practicar" texto={tr('Practicar')} detalle={tr(repasos ? '{n} preguntas y {r} de repaso' : '{n} preguntas', { r: repasos, n: s === undefined ? POR_TEMA : Math.min(POR_TEMA, DE_SUBTEMA[m][t][s].length) })} onPress={practicar} />} banda={<H style={{ color: C.nube, fontSize: 36, lineHeight: 40, marginTop: 8 }}>{s === undefined ? tr(MATERIAS[m].temas[t]) : SUBTEMAS[m][t][s]}</H>}>
     <H style={{ fontSize: 21, lineHeight: 27, marginTop: 6 }}>{tr('Lo básico')}</H>
-    {CLAVES[m][t].map((c) => <T key={c} style={{ paddingVertical: 12, borderBottomWidth: 1, borderColor: C.linea }}>{c}</T>)}
+    {s === undefined ? CLAVES[m][t].map((c) => <T key={c} style={{ paddingVertical: 12, borderBottomWidth: 1, borderColor: C.linea }}>{c}</T>)
+      : <><T testID="idea" style={{ fontSize: 20, lineHeight: 29, marginTop: 6 }}>{LECCIONES[m][t][s][0]}</T><View style={{ marginTop: 18, paddingLeft: 14, borderLeftWidth: 3, borderColor: C.tinta }}><T style={{ fontFamily: F.m, fontSize: 17, lineHeight: 23, color: C.gris }}>{tr('Por ejemplo')}</T><T style={{ fontSize: 20, lineHeight: 29 }}>{LECCIONES[m][t][s][1]}</T></View></>}
   </Pantalla>;
 }
 export function meses(hoy: Date): { k: string; t: Date }[] { return Array.from({ length: 11 }, (_, i) => { const t = new Date(hoy.getFullYear(), hoy.getMonth() + 1 + i, 1); return { k: `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`, t }; }); }

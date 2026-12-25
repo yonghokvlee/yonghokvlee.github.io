@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CARRERAS, MATERIAS, ORDEN } from '../data/materias.ts';
 import type { Materia } from '../data/tipos.ts';
 import { IDIOMAS, tr, type Idioma } from '../idioma.ts';
+import { CUANTAS } from '../logic/camino.ts';
+import { minutos } from '../logic/ritmo.ts';
 import { andar } from '../movimiento.tsx';
 import { sonar } from '../sonido.ts';
 import { C, F } from '../tema.ts';
@@ -32,20 +34,22 @@ function Portada({ idioma, ponerIdioma, vista, seguir, saltar }: { idioma: Idiom
   const meta = bien ? 0.62 : 0.14; useEffect(() => andar(desde.current, meta, bien ? 1300 : 900, (x) => { desde.current = x; setV(x); }), [meta]);
   const alto = Math.max(190, height * (height > 760 ? 0.52 : vista ? 0.45 : 0.38)), titulo = { color: C.nube, fontSize: width < 390 ? 36 : 40, lineHeight: width < 390 ? 40 : 44, marginTop: 16 }, elegir = (n: number) => { setR(n); sonar(n === 7 ? 'cabal' : 'paso'); };
   return <View style={{ flex: 1, backgroundColor: C.noche }}><ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-    <View style={{ paddingTop: m.top + 6, paddingHorizontal: 20, alignItems: 'center' }}>{vista ? null : <Idiomas idioma={idioma} poner={ponerIdioma} />}<View style={e.ancho}>{vista ? <H style={[titulo, { fontSize: width < 390 ? 30 : 34, lineHeight: width < 390 ? 35 : 39 }]}>{tr('Acertás y Canche sube.\nFallás y la pregunta vuelve.')}</H> : <><H style={titulo}>{tr('Practicá para la prueba\nde la USAC,\n5 minutos al día')}</H><T style={{ marginTop: 6, fontSize: 16, lineHeight: 22, color: '#DCE8E6' }}>{tr('App independiente, no oficial')}</T></>}</View></View>
+    <View style={{ paddingTop: m.top + 6, paddingHorizontal: 20, alignItems: 'center' }}>{vista ? null : <Idiomas idioma={idioma} poner={ponerIdioma} />}<View style={e.ancho}>{vista ? <H style={[titulo, { fontSize: width < 390 ? 30 : 34, lineHeight: width < 390 ? 35 : 39 }]}>{tr('Contestás unas preguntas\ny te decimos por dónde empezar.')}</H> : <><H style={titulo}>{tr('Practicá para la prueba\nde la USAC,\n5 minutos al día')}</H><T style={{ marginTop: 6, fontSize: 16, lineHeight: 22, color: '#DCE8E6' }}>{tr('App independiente, no oficial')}</T></>}</View></View>
     <View style={{ flex: 1, minHeight: alto * 0.72, justifyContent: 'flex-end', alignItems: 'center', overflow: 'hidden' }}><Volcan mat="len" v={v} ancho={Math.max(width, 360)} alto={alto} /></View>
     <View style={{ backgroundColor: C.pino, marginTop: -1, paddingHorizontal: 20, paddingTop: 2, paddingBottom: Math.max(m.bottom, 8), alignItems: 'center' }}><View style={[e.ancho, { gap: 14 }]}>
       {vista ? <><View style={{ flexDirection: 'row', alignItems: 'center', gap: 20, minHeight: 56 }}><Siete /><T testID="pregunta-maya" accessibilityRole="header" style={{ flex: 1, fontFamily: F.m, fontSize: 21, lineHeight: 27, color: C.nube }}>{tr(bien ? '¡Cabal! La barra vale 5 y cada punto, 1.' : r >= 0 ? 'La barra vale 5 y cada punto, 1. Probá otra vez.' : 'Probá: ¿qué número maya es?')}</T></View>
-      {bien ? <Boton testID="a-carrera" texto={tr('Escoger mi carrera')} onPress={seguir} /> : <View style={{ flexDirection: 'row', gap: 10 }}>{[3, 7, 11].map((n) => <Boton key={n} testID={`maya-${n}`} style={{ flex: 1, opacity: r === n ? 0.45 : 1 }} texto={String(n)} onPress={() => elegir(n)} />)}</View>}</> : <><T style={{ fontFamily: F.m, fontSize: 21, lineHeight: 27, minHeight: 56, color: C.nube }}>{tr('Preguntas cortas de lo que pide tu carrera. Gratis y sin internet.')}</T><Boton testID="ver-como" texto={tr('Empezar')} onPress={seguir} /></>}
+      {bien ? <Boton testID="a-carrera" texto={tr('Escoger mi carrera')} onPress={seguir} /> : <View style={{ flexDirection: 'row', gap: 10 }}>{[3, 7, 11].map((n) => <Boton key={n} testID={`maya-${n}`} style={{ flex: 1, opacity: r === n ? 0.45 : 1 }} texto={String(n)} onPress={() => elegir(n)} />)}</View>}</> : <><T style={{ fontFamily: F.m, fontSize: 21, lineHeight: 27, minHeight: 56, color: C.nube }}>{tr('Un tema al día, explicado y con preguntas. Gratis y sin internet.')}</T><Boton testID="ver-como" texto={tr('Empezar')} onPress={seguir} /></>}
       <Pressable testID="saltar" accessibilityRole="button" disabled={bien} onPress={saltar} style={{ minHeight: 44, marginTop: -8, alignItems: 'center', justifyContent: 'center', opacity: bien ? 0 : 1 }}><T style={{ fontSize: 17, lineHeight: 22, color: '#DCE8E6' }}>{tr('Saltar')}</T></Pressable>
     </View></View>
   </ScrollView></View>;
 }
-/** Al escoger la carrera ya empieza la primera subida. Las pruebas se ven y se cambian en Ajustes. */
+/** Al escoger la carrera se ven sus pruebas y para qué son las primeras preguntas, antes de empezar. */
 export function Bienvenida({ empezar, idioma, ponerIdioma, vista, verla }: { /** Ya se le presentó la app: abre en las carreras. */ vista: boolean; verla: () => void; idioma: Idioma; ponerIdioma: (i: Idioma) => void; empezar: (carrera: string, mats: Materia[]) => void }) {
   const [c, setC] = useState(''), [m, setM] = useState<Materia[]>([]), [paso, setPaso] = useState<0 | 1 | 2>(vista ? 2 : 0), [primera] = useState(!vista), ir = (x: 1 | 2) => { verla(); setPaso(x); };
   if (paso < 2) return <Portada idioma={idioma} ponerIdioma={ponerIdioma} vista={paso ? 1 : 0} seguir={() => ir(paso ? 2 : 1)} saltar={() => ir(2)} />;
-  return <Pantalla salir={primera ? () => setPaso(0) : undefined} titulo=" " banda={<H style={{ color: C.nube, fontSize: 36, lineHeight: 40 }}>{tr('¿Qué querés estudiar en la USAC?')}</H>} pie={!c && m.length ? <Boton testID="empezar" texto={tr('Empezar')} detalle={tr('{n} preguntas, unos {m} minutos', { n: 12, m: 5 })} onPress={() => empezar(c, m)} /> : null}>
-    <Escoger carrera={c} mats={m} onCambio={(a, b) => { if (a && !c) { empezar(a, b); return; } setC(a); setM(b); }} />
+  const n = m.length ? CUANTAS[m.length - 1] : 0;
+  return <Pantalla vista={c || String(m.length > 0)} salir={c ? () => { setC(''); setM([]); } : primera ? () => setPaso(0) : undefined} titulo=" " banda={<H style={{ color: C.nube, fontSize: 36, lineHeight: 40 }}>{c ? tr('Primero, {n} preguntas para saber por dónde empezar', { n }) : tr('¿Qué querés estudiar en la USAC?')}</H>} pie={n ? <Boton testID="empezar" texto={tr('Empezar')} detalle={tr('{n} preguntas, unos {m} minutos', { n, m: minutos(n) })} onPress={() => empezar(c, m)} /> : null}>
+    {c ? <T style={{ marginTop: 6, marginBottom: 14 }}>{tr('No es un examen ni te pone nota. Si no sabés una, escogé la que te suene mejor.')}</T> : null}
+    <Escoger carrera={c} mats={m} onCambio={(a, b) => { setC(a); setM(b); }} />
   </Pantalla>;
 }

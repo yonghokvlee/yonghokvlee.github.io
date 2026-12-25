@@ -1,6 +1,6 @@
 /** Una frase de la vida diaria por palabra. Antes la explicación solo repetía la respuesta y no ayudaba a recordarla (ronda 25). */
 const EJEMPLOS: Record<string, string> = {
-  optimista: 'El optimista ve el vaso medio lleno; el pesimista, medio vacío.', humilde: 'El humilde escucha; el soberbio cree que ya lo sabe todo.', prolijo: 'Un cuaderno prolijo está ordenado y sin manchas.', escasez: 'Hay escasez de agua cuando no alcanza para todos.',
+  optimista: 'El optimista ve el vaso medio lleno; el pesimista, medio vacío.', humilde: 'El humilde escucha; el soberbio cree que ya lo sabe todo.', fértil: 'En tierra fértil todo crece; en la estéril, nada.', escasez: 'Hay escasez de agua cuando no alcanza para todos.',
   avaro: 'El avaro guarda hasta lo que le sobra; el generoso lo comparte.', 'dócil': 'Un caballo dócil se deja guiar; uno rebelde bota al jinete.', cobarde: 'El cobarde huye del problema; el valiente lo enfrenta.', opaco: 'Una puerta de madera es opaca: no deja pasar la luz.',
   'efímero': 'Una flor de un día es efímera: dura muy poco.', ascender: 'Ascendés cuando subís al volcán y descendés cuando bajás.', aceptar: 'Aceptás una invitación si vas; la rechazás si decís que no.', 'unánime': 'Si todos votan igual, el voto es unánime.',
   novato: 'El novato apenas empieza; el experto ya tiene años.', sutil: 'Una pista sutil casi no se nota.', ficticio: 'Un personaje ficticio es inventado, no existió.', 'homogéneo': 'En una mezcla homogénea no se distinguen las partes.',

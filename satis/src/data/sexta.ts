@@ -227,7 +227,7 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
   ['len', 2, 8, [
     [1, '¿Cómo se escribe 22 con letras?', 'veintidós', 'veinte y dos', 'veintidos', 'ventidós', 'Va en una sola palabra y con tilde.'],
     [2, '¿Cuál es el ordinal de 11?', 'undécimo', 'onceavo', 'décimo uno', 'once', '«Onceavo» es una parte de once. También se acepta «decimoprimero».'],
-    [3, '«Le tocó la ___ parte de la herencia (1/12).»', 'doceava', 'duodécimo', 'docena', 'doceño', 'Una parte de doce iguales es un doceavo o una doceava parte.']]],
+    [3, '«Le tocó la ___ parte de la herencia (1/12).»', 'doceava', 'docena', 'doce', 'doceño', 'Una parte de doce iguales es un doceavo o una doceava parte.']]],
   ['len', 3, 5, [
     [1, 'Decir «este…, este…» a cada rato al hablar es usar una…', 'muletilla', 'metáfora', 'sigla', 'rima', 'Es una palabra de relleno que se repite por costumbre.'],
     [2, '¿En cuál oración hay una muletilla?', 'Fui, o sea, a la tienda, o sea, ayer', 'Fui a la tienda ayer', 'Ayer fui a la tienda y compré pan', 'La tienda abre mañana', '«O sea» no aclara nada ahí. Solo rellena.'],
@@ -237,7 +237,7 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
     [2, '¿Cuál palabra NO pertenece al mismo campo semántico?', 'martillo', 'violín', 'marimba', 'guitarra', 'Las otras tres son instrumentos musicales.'],
     [3, 'Pan, panadero, panadería y panecillo forman…', 'una familia de palabras', 'un campo semántico', 'una lista de sinónimos', 'un grupo de parónimos', 'Comparten la raíz. Un campo semántico comparte solo el tema.']]],
   ['len', 4, 0, [
-    [1, '¿Cuál saludo es adecuado para una carta a una directora?', 'Estimada directora:', '¡Hola, vos!', '¿Qué onda?', 'Mi amor:', 'La carta es formal y va para una autoridad.'],
+    [1, '¿Cuál saludo es adecuado para una carta a una directora?', 'Estimada directora:', '¡Hola, vos!', 'Querida seño:', 'A quien lea esto:', 'La carta es formal y va para una autoridad.'],
     [2, 'Un texto es adecuado cuando…', 'se ajusta al lector y a la situación', 'es muy largo', 'usa palabras difíciles', 'no tiene título', 'No se escribe igual a un amigo que a un juez.'],
     [2, 'En un informe científico, ¿cuál frase es adecuada?', 'La muestra pesó 12 g', 'La cosa esa pesó un montón', '¡Qué pesadota estaba!', 'Pesaba como un elefante', 'Un informe pide datos exactos y lenguaje neutral.']]],
   ['len', 4, 4, [
@@ -249,4 +249,20 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
     [1, '¿Quién escribió «Cien años de soledad»?', 'Gabriel García Márquez', 'Pablo Neruda', 'Jorge Luis Borges', 'Octavio Paz', 'La novela cuenta la historia de la familia Buendía, en Macondo.'],
     [2, '¿Qué poeta chilena ganó el Nobel de Literatura en 1945?', 'Gabriela Mistral', 'Alfonsina Storni', 'Juana de Ibarbourou', 'Rosario Castellanos', 'Fue la primera persona de América Latina en ganarlo.'],
     [3, '¿A qué movimiento pertenece Rubén Darío, autor de «Azul…»?', 'Modernismo', 'Romanticismo', 'Realismo', 'Barroco', '«Azul…», de 1888, marcó el inicio de su difusión.']]],
+  // Para que ningún subtema se quede con una sola pregunta.
+  ['mat', 6, 2, [
+    [2, 'Simplificá (x² − 25) ÷ (x − 5).', 'x + 5', 'x − 5', 'x² − 5', 'x + 25', 'x² − 25 = (x + 5)(x − 5), y se cancela x − 5.'],
+    [2, 'Simplificá (6x²) ÷ (3x).', '2x', '2x²', '3x', '18x³', '6 ÷ 3 = 2 y x² ÷ x = x.'],
+    [3, '¿Para qué valor de x no existe (x + 1) ÷ (x − 7)?', '7', '−7', '1', '−1', 'Con x = 7 el denominador es 0, y no se divide entre 0.'],
+    [3, '¿Cuánto es 1/x + 2/x?', '3/x', '3/(2x)', '3/x²', '2/x²', 'Con el mismo denominador se suman solo los numeradores.']]],
+  ['bio', 3, 3, [
+    [2, '¿Qué plantas tienen flor y fruto?', 'Las angiospermas', 'Las gimnospermas', 'Los helechos', 'Los musgos', 'El fruto protege la semilla, como en el mango.'],
+    [2, '¿Por qué los musgos son bajitos?', 'No tienen vasos que suban el agua', 'No hacen fotosíntesis', 'No tienen células', 'No necesitan agua', 'Sin xilema ni floema, el agua pasa de célula en célula.'],
+    [3, 'Un pino da semillas, pero no fruto. ¿Qué es?', 'Gimnosperma', 'Angiosperma', 'Helecho', 'Musgo', 'Gimnosperma quiere decir «semilla desnuda».']]],
+  ['bio', 4, 1, [
+    [2, '¿Por dónde pasa el aire entre la laringe y los bronquios?', 'Por la tráquea', 'Por el esófago', 'Por los alvéolos', 'Por la aorta', 'La tráquea es un tubo con anillos de cartílago, que la mantienen abierta.'],
+    [2, '¿Qué hace el diafragma cuando inhalás?', 'Se contrae y baja', 'Se relaja y sube', 'Se queda quieto', 'Se llena de aire', 'Al bajar deja más espacio y el aire entra a los pulmones.']]],
+  ['bio', 8, 8, [
+    [3, 'Las plantas de un lugar guardan 20,000 kcal. ¿Cuántas llegan, más o menos, a quien se come al herbívoro?', '200', '2,000', '20', '10,000', 'Pasa cerca del 10 % en cada nivel: 20,000, 2,000 y 200.'],
+    [2, '¿Por qué hay menos gavilanes que ratones?', 'Se pierde energía en cada nivel', 'Los gavilanes comen plantas', 'Los ratones viven más años', 'Los gavilanes hacen fotosíntesis', 'Arriba de la cadena queda poca energía y alcanza para menos animales.']]],
 ];
