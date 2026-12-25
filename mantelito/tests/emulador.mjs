@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict'; import { sirven, pareja } from '../www/js/juegos.js'; const paso = process.argv[2];
 const t = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(x => x.type === 'page'), w = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => w.onopen = r); let n = 0;
 const js = e => new Promise((ok, no) => { const id = ++n, f = m => { const d = JSON.parse(m.data); if (d.id !== id) return; w.removeEventListener('message', f); d.result.exceptionDetails ? no(new Error(JSON.stringify(d.result.exceptionDetails).slice(0, 500))) : ok(d.result.result.value); }; w.addEventListener('message', f); w.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: e, awaitPromise: true, returnByValue: true } })); });
-const zz = ms => new Promise(r => setTimeout(r, ms)), toca = async s => { assert.ok(await js(`(()=>{const x=document.querySelector(${JSON.stringify(s)});x?.click();return !!x})()`), 'no está ' + s); await zz(400); };
+// Un emulador lento tarda en pintar: se espera hasta 20 s a que aparezca el botón.
+const zz = ms => new Promise(r => setTimeout(r, ms)), toca = async s => { let hay; for (let k = 0; k < 40 && !(hay = await js(`(()=>{const x=document.querySelector(${JSON.stringify(s)});x?.click();return !!x})()`)); k++) await zz(500); assert.ok(hay, 'no está ' + s); await zz(400); };
 const S = async () => JSON.parse(await js('localStorage.mantelito'));
 async function juego(rondas = 99) {
   for (let t = 0; t < 400; t++) {
