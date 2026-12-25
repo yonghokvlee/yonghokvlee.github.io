@@ -40,7 +40,7 @@ export function Intro({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; cam
 const Pregunta = ({ rotulo, children }: { rotulo: string; children: React.ReactNode }) => <View style={s.pregunta}><T style={{ color: C.tenue, fontSize: 17, lineHeight: 21 }}>{rotulo}</T>{children}</View>;
 /** El rótulo de la calle con los límites de esta semana en la capital. */
 const Rotulo = ({ t, d, bajo }: { t: Textos; d: Datos; bajo: boolean }) => <View style={s.dibujo}>
-  <View style={s.rotulo}>{([0, 1, 2] as Comb[]).map((c) => <View key={c} style={[s.renglon, bajo && { paddingVertical: 4 }, c > 0 && { borderTopWidth: 2 }]}>
+  <View style={s.rotulo}>{([0, 1, 2] as Comb[]).map((c) => <View key={c} style={[s.renglon, bajo && { paddingVertical: 5 }, bajo && { paddingVertical: 4 }, c > 0 && { borderTopWidth: 2 }]}>
     <T maxFontSizeMultiplier={1} style={s.comb}>{t.comb[c]}</T><Cifra valor={veredicto(d, { dep: 'Guatemala', mun: 'Guatemala' }, c, 'a', 30).limite} />
   </View>)}</View>
   <View style={{ flexDirection: 'row', gap: 120 }}><View style={[s.poste, bajo && { height: 16 }]} /><View style={[s.poste, bajo && { height: 16 }]} /></View>
@@ -49,7 +49,7 @@ const Rotulo = ({ t, d, bajo }: { t: Textos; d: Datos; bajo: boolean }) => <View
 const Cifra = ({ valor }: { valor: number }) => <View style={s.vidrio}><T accessibilityLabel={q(valor)} maxFontSizeMultiplier={1} style={s.cifra}>{useCorrido(valor).toFixed(2).padStart(5, '0')}</T></View>;
 const s = StyleSheet.create({
   todo: { flexGrow: 1, width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: M },
-  pie: { width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: M },
+  pie: { paddingTop: 10, width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: M },
   cabeza: { minHeight: 48, justifyContent: 'center' },
   dibujo: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 12 },
   ejemplo: { fontSize: 16, lineHeight: 21, color: C.tenue, marginTop: 8, textAlign: 'center' },
