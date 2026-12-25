@@ -12,5 +12,5 @@ await tap("form .go"); ok(await ev("document.querySelector('[data-d=amount]').va
 await a("create"); await wait(1500); ok(await ev("!!document.querySelector('dialog')"), "ofrece avisos una vez"); await tap("dialog .go"); await wait(2500);
 const n = await ev("capacitorExports.registerPlugin('LocalNotifications').getPending().then(r=>r.notifications.length)"); ok(n >= 7 && n <= 8, "avisos solo en días de cobro: " + n);
 await a("group"); ok(await ev("document.querySelectorAll('.mem li').length") === 4, "cuatro personas sin internet"); for (const i of [0, 1, 2]) await a("pay:p" + i);
-await a("close"); await tap("dialog .yes"); ok(await ev("document.querySelectorAll('.mem em.due').length") === 1 || await ev("JSON.parse(localStorage['cuchubal.v2']).groups[0].out[0].a") === 2000, "la entrega y la deuda quedan anotadas");
-await a("send"); await wait(500); await a("share"); await wait(4000); console.log(bad ? "FALLÓ" : "TODO BIEN"); process.exit(bad ? 1 : 0);
+await a("close"); await tap("dialog .yes"); ok(await ev("(({ out, pays, round }) => round === 1 && out[0].a === 1500 && pays.length === 3)(JSON.parse(localStorage['cuchubal.v2']).groups[0])"), "la entrega queda anotada con el dinero que había");
+await wait(500); ok(await ev("!!document.querySelector('#cv')"), "la imagen queda lista para el grupo"); await a("share"); await wait(4000); console.log(bad ? "FALLÓ" : "TODO BIEN"); process.exit(bad ? 1 : 0);
