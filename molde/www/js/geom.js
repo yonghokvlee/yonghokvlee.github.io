@@ -1,6 +1,8 @@
 // Geometría de los moldes. Todo en milímetros; x a la derecha, y hacia abajo.
 export const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 export const largo = p => { let s = 0; for (let i = 1; i < p.length; i++) s += dist(p[i - 1], p[i]); return s; };
+// Punto a una distancia `d` del principio, medida sobre la línea
+export const enLargo = (p, d) => { for (let i = 1; i < p.length; i++) { const l = dist(p[i - 1], p[i]); if (d <= l) return [0, 1].map(j => p[i - 1][j] + (p[i][j] - p[i - 1][j]) * d / (l || 1)); d -= l; } return p[p.length - 1]; };
 export const inverso = p => [...p].reverse();
 export const recta = (a, b) => [a, b];
 export function curva(a, b, c, d, n = 24) {
