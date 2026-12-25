@@ -47,7 +47,7 @@ const armarMolde = (p, c = 10) => partir(aplicar(crear(p.prenda, completas(p), p
 const enteroDe = p => { try { const r = armarMolde(p); return r.entero || r; } catch (e) { console.warn(e); return crear(p.prenda, medidasIniciales(p.prenda, p.tipo, p.v, p.o), p.o, p, 10); } }; // para dibujar la prenda: nunca debe dejar la portada en blanco
 const papelEsc = () => G.esc[G.papel] || null;
 function recalcular() {
-  P.r = armarMolde(P, G.costura); P.av = avisos(P.prenda, P.m, P.r); P.metros = tela(P.r);
+  T.bajo = /^(pantalon|falda)/.test(P.prenda); P.r = armarMolde(P, G.costura); P.av = avisos(P.prenda, P.m, P.r); P.metros = tela(P.r);
   const { r } = P, pl = G.papel, s = papelEsc()?.s || [1, 1]; // acomodar las hojas tarda: se hace solo cuando alguien pregunta
   Object.defineProperty(P, 'plan', { configurable: true, enumerable: false, get() { const v = repartir(enPapel(r), pl, s); Object.defineProperty(P, 'plan', { configurable: true, enumerable: false, value: v }); return v; } });
   const g = P.id && G.moldes.find(x => x.id === P.id); // un molde guardado se actualiza solo
@@ -541,7 +541,7 @@ function hojaCreditos() { abrirHoja(`<h2>${t('creditos')}</h2><p>${t('creditosNo
 let borrado = null;
 const PANT = { prenda, medidas, salida, impresion, trazo, pasos: verPasos, tallas: pantTallas, editar, proyector };
 function pintar() { alMover = {}; if (intro >= 0) verIntro(); else if (!P) inicio(); else PANT[P.pant](); document.documentElement.lang = idioma(); }
-const ir = p => { P.pant = p; pintar(); scrollTo(0, 0); history.pushState({ p }, ''); };
+const ir = p => { $('#aviso').className = ''; P.pant = p; pintar(); scrollTo(0, 0); history.pushState({ p }, ''); };
 function atras() { if (saltar) { saltar--; return; } if (hoja.className) return cerrarHoja(true); if (intro > 0) { intro--; return pintar(); } if (!P) { if (intro < 0 && history.state) history.back(); return; } /* pantallas de una prenda ya cerrada */ const de = P.pant; if (de === 'impresion' && P.medir) { if (P.paso === 2) P.paso = 1; else P.medir = false; impresion(); history.pushState({ p: de }, ''); return; } P.medir = false; if (de === 'prenda') P = null; else if (de === 'editar') { E = null; P.pant = 'prenda'; } else if (de === 'tallas') P.pant = 'salida'; else if (de === 'proyector') { P.pant = 'salida'; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } else if (de === 'impresion' && P.varias) { P.varias = null; P.pant = 'tallas'; } else if (de === 'medidas') P.pant = 'prenda'; else if (de === 'salida' || quePedir()) P.pant = 'medidas'; else P.pant = 'salida'; pintar(); scrollTo(0, 0); }
 const acc = {
   compartir: async () => { try { const b = await tarjeta(); await enviar(b, archivo(), '', 'jpg'); if (!enNativo()) decir(t('enDescargas')); } catch (e) { if (e?.name !== 'AbortError') { console.error(e); decir(t('noFoto')); } } },

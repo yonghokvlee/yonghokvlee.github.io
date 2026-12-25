@@ -395,14 +395,15 @@ export function avisos(prenda, m, r) {
 export function crear(prenda, m, o = {}, ctx = { tipo: 'nino', v: 110 }, costura = 10) { MC = costura; return { ...PRENDAS[prenda].crear(mm(m), o, ctx), mc: costura }; }
 
 // Hacia dónde corre el hilo en las piezas rectas: las tiras a lo largo, los resortes atravesados (así estiran) y el bies a 45°
-const TIRAS = ['pretina', 'pretinaElastico', 'tiraCuello', 'tiraCintura', 'trabas', 'vivo'];
+const TIRAS = ['pretina', 'tiraCuello', 'tiraCintura', 'trabas', 'vivo'];
 export const hiloRect = q => q.nota === 'bies' ? 'sesgo' : TIRAS.includes(q.id) ? 'largo' : 'alto';
 // Piezas que no salen de la tela principal
 export const deForro = p => ['bolsaAtras', 'bolsaAdelante', 'bolsaTrasera', 'forroDelantero'].includes(p.id.replace(/\d+$/, ''));
 
 // Cómo acomodar las piezas en la tela, y cuánta hace falta. La tela va doblada a lo largo; cada franja se dobla de una de dos formas:
 // una sola vez por la mitad, o las dos orillas hacia el centro (así caben dos piezas "al doblez" lado a lado, una en cada doblez).
-export function tela(r, ancho = 1500) {
+export function tela(r, ancho = 1500) { const a = acomodar(r, ancho, false), b = acomodar(r, ancho, true); return b.cabe && b.largo < a.largo ? b : a; }
+function acomodar(r, ancho, tiraSuelta) {
   const medio = ancho / 2, cen = medio / 2, G = 5, todo = []; let cabe = true;
   const pon = (x, veces, dob) => { if (x.w > medio) cabe = false; for (let i = 0; i < veces; i++) todo.push({ ...x, dob }); };
   for (const p of r.piezas) if (!deForro(p)) pon({ p, id: p.id, w: p.caja.w, h: p.caja.h }, p.doblez ? p.copias : Math.ceil(p.copias / 2), p.doblez);
@@ -411,6 +412,7 @@ export function tela(r, ancho = 1500) {
     if (q.panos) for (const x of q.panos) pon({ id: q.id, w: x / 2, h }, 1, true);
     else if (hilo === 'sesgo') { const l = (q.w + q.h) / Math.SQRT2; pon({ id: q.id, w: l, h: l, sesgo: q }, Math.ceil(q.copias / 2), false); }
     else if (q.copias % 2 === 0 && w <= medio) pon({ id: q.id, w, h }, q.copias / 2, false);
+    else if (hilo === 'largo' && q.copias === 1 && tiraSuelta) pon({ id: q.id, w, h }, 1, false); // sale una de más, pero cabe junto a otra pieza
     else pon({ id: q.id, w: w / 2, h }, q.copias, true);
   }
   if (!cabe) return { largo: Math.ceil(todo.reduce((s, x) => s + x.h * Math.ceil(x.w / medio), 0) / 50) * 50, cabe, franjas: [], medio };
