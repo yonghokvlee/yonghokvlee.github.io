@@ -23,10 +23,11 @@ jobs:
         with: { node-version: 24, cache: npm, cache-dependency-path: siempre/package-lock.json }
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v5
       - run: npm ci
       - run: npm test
       - run: npm run android
-      - run: cd android && ./gradlew --no-daemon assembleDebug
+      - run: cd android && { ./gradlew --no-daemon assembleDebug || { sleep 60; ./gradlew --no-daemon assembleDebug; }; }
       - run: |
           mkdir -p pruebas
           A=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
