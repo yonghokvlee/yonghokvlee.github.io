@@ -56,3 +56,10 @@ export const desinfla = () => { ruido(0.7, 2600, 500, 0.5, 2.5); silbo(520, 110,
 export const reventar = () => { for (let i = 0; i < 14; i++) setTimeout(() => { ruido(0.03, 1400 + Math.random() * 1500, 500, 0.8, 3); silbo(500 + Math.random() * 500, 200, 0.04, 0.2); }, i * 45 + Math.random() * 30); };
 export const lata = () => { for (const f of [820, 1310, 2140]) silbo(f, f * 0.99, 0.4, 0.13, 'triangle'); };
 export const resorte = () => { for (let i = 0; i < 5; i++) setTimeout(() => silbo(190 + (i % 2) * 130, 260 + (i % 2) * 150, 0.08, 0.25 - i * 0.04), i * 75); };
+
+export const cuac = () => { silbo(620, 430, 0.09, 0.3, 'square'); setTimeout(() => silbo(560, 330, 0.14, 0.3, 'square'), 90); };
+export const cloc = () => { silbo(520, 760, 0.06, 0.25, 'triangle'); setTimeout(() => silbo(760, 480, 0.16, 0.3, 'triangle'), 80); };
+export const mecha = () => ruido(1.05, 6200, 7400, 0.35, 0.6);
+export const trueno = () => { ruido(0.5, 900, 70, 1.2, 0.6); silbo(150, 34, 0.5, 0.6); for (let i = 0; i < 6; i++) setTimeout(() => ruido(0.05, 2600, 700, 0.6, 1), 60 + i * 70); };
+export const campana = () => { for (const [f, v] of [[523, 0.3], [1046, 0.2], [1396, 0.12], [2093, 0.08]]) silbo(f, f * 0.995, 1.5, v, 'sine'); };
+export const baile = () => [64, 67, 71, 72, 71, 67, 64, 67, 72, 76, 72, 67].forEach((n, i) => { tabla(n, 0.24, i * 0.21); tabla(n - 12, 0.14, i * 0.21); });
