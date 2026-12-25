@@ -41,12 +41,12 @@ export function diasPorMes(S, hoy) {
   return Math.min(30, Math.max(8, n / v * 30.4));
 }
 
-// La gasolina de cada día: lo que se echó, repartido entre los días de trabajo que alcanza
-export function gasolina(S) {
-  const g = S.dias.map(() => 0);
-  S.dias.forEach((d, i) => { if (d.ech) for (let k = 0; k < (d.dura || 1) && i + k < g.length; k++) g[i + k] += d.ech / d.dura; });
-  return g;
+// La gasolina de cada día. Al echar, lo que quedaba del tanque se junta con lo nuevo y todo se reparte en los días que va a alcanzar
+export function tanque(S) {
+  let q = 0, n = 0, pri = 0, ant = 0; // lo que queda, para cuántos días, y de qué día viene
+  return S.dias.map((d, i) => { if (d.ech) { ant = n ? q : 0; q = ant + d.ech; n = d.dura || 1; pri = i; } const g = n ? q / n : 0; if (n) { q -= g; n--; } return { g, pri, ant, queda: n ? q / n : 0 }; });
 }
+export const gasolina = S => tanque(S).map(x => x.g);
 export function resumen(S, i, g = gasolina(S)) {
   const d = S.dias[i], costo = g[i] + d.moto + d.fijo + d.otro, neto = d.ent - costo;
   return { ...d, gas: g[i], costo, neto, hora: d.min ? neto / (d.min / 60) : 0, parte: d.ent ? neto / d.ent : 0 };
@@ -60,10 +60,7 @@ export function juntar(L) {
 export const semana = (S, ini) => juntar(todos(S).filter(d => d.f >= ini && d.f <= mas(ini, 6)));
 
 // ¿Queda gasolina pagada de antes para el día nuevo?
-export const quedaGas = (S, f) => {
-  const L = S.dias.filter(d => d.f < f); let q = 0;
-  L.forEach((d, i) => { if (d.ech && L.length - i < d.dura) q += d.ech / d.dura; }); return q;
-};
+export const quedaGas = (S, f) => tanque({ dias: S.dias.filter(d => d.f < f) }).at(-1)?.queda || 0;
 // Cuántos días alcanza lo que se echó, según lo que la persona gasta por día
 export function sugerirDura(S, ech, f) {
   const L = S.dias.filter(d => d.f < f && d.ech), dias = L.reduce((a, d) => a + d.dura, 0); if (!ech) return 1;
@@ -179,7 +176,8 @@ export function consejo(S, f) {
   const T = porRato(S).filter(x => x.n); if (!T.length) return { k: 'd', vacio: true }; if (T.length === 1) return { k: T[0].k, hora: T[0].hora, probar: true };
   const w = aFecha(f).getDay(), { L, v, P } = grupo(S, w), X = espera(S)[w], hay = P.map((p, y) => ({ ...p, hora: X[y] })).filter(x => x.n), firme = L => L.filter(x => x.n >= 2).length > 1 ? L.filter(x => x.n >= 2) : L, propio = hay.filter(x => x.n >= 2).length > 1, E = firme(propio ? hay : T).sort((a, b) => b.hora - a.hora), [a, b] = E;
   const va = k => { const q = L.filter(d => d.fr[k]).map(d => medir([d], k, v).hora), m = q.reduce((x, y) => x + y, 0) / q.length; return q.reduce((x, y) => x + (y - m) ** 2, 0) / (q.length - 1) / q.length; };
-  return { k: a.k, hora: a.hora, n: a.n, otra: b.k, horaOtra: b.hora, nOtra: b.n, propio, finde: finde(w), seguro: propio && a.n >= 4 && b.n >= 4 && a.hora - b.hora > 2 * Math.sqrt(va(a.k) + va(b.k)) };
+  const M = mapa(S)[w], de = k => M[FR.indexOf(k)], reves = propio && de(a.k).n > 0 && de(b.k).n > 0 && de(a.k).hora < de(b.k).hora;
+  return { reves, k: a.k, hora: a.hora, n: a.n, otra: b.k, horaOtra: b.hora, nOtra: b.n, propio, finde: finde(w), seguro: propio && a.n >= 4 && b.n >= 4 && a.hora - b.hora > 2 * Math.sqrt(va(a.k) + va(b.k)) };
 }
 // El rato de hoy contra los mismos ratos de antes: el que más se salió de lo normal
 export function contraSiempre(S, f) {

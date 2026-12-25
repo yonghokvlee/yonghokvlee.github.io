@@ -169,3 +169,4 @@ input[type=date]{width:100%;min-height:56px;border:1.5px solid #8B9399;border-ra
 .condet{background:var(--papel)}.condet .cielo{flex:none;padding-bottom:16px;background:var(--cielo)}.condet .camino{flex:none;height:auto!important}.condet>.cab{background:var(--cielo)}.condet .cielo{color:var(--sobre)}
 .resu .camino{flex:1 1 auto}.resu .columnas{flex:1 1 130px;height:auto;min-height:118px;max-height:280px}
 @media(max-height:600px){.resu .cielo p{display:block;font-size:15px}.cuad7:not(.gr7) button{font-size:17px}}
+.cal .si.mal{color:#fff}

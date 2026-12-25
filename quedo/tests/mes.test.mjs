@@ -40,3 +40,8 @@ test('la primera gasolina no se reparte sola, y el plan sale solo con una semana
   const u = C.planUsual(S), E = C.espera(S), a = C.sumaPlan(S, E, u), m = C.planMejor(S, u), b = C.sumaPlan(S, E, m), real = C.juntar(C.todos(S).filter(d => d.f > '2026-12-01'));
   assert.ok(Math.abs(a.neto - real.neto) < .01, 'el punto de partida es lo que de verdad quedó'); assert.ok(Math.abs(a.horas - b.horas) < .01, 'mismas horas'); assert.ok(b.neto >= a.neto); assert.ok(m.every(c => u.some(q => q[0] === c[0])), 'no pone trabajo en sus días de descanso');
 });
+
+test('echar antes de acabar el tanque junta lo que quedaba, sin cobrar dos veces ni perder nada', () => {
+  const S = C.nuevo('es', 'GTQ'); rato(S, '2026-12-01', { m: { e: 120, min: 240 } }, { ech: 70, dura: 2 }); rato(S, '2026-12-03', { m: { e: 70, min: 240 } }, { ech: 50, dura: 2 }); rato(S, '2026-12-04', { m: { e: 90, min: 240 } });
+  assert.deepEqual(C.gasolina(S), [35, 42.5, 42.5]); assert.equal(C.quedaGas(S, '2026-12-04'), 42.5); assert.equal(C.quedaGas(S, '2026-12-05'), 0);
+});
