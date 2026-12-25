@@ -9,6 +9,7 @@ import { ITEMS } from '../src/data/banco.ts';
 import { CLAVES } from '../src/data/claves.ts';
 import { contar, DE_SUBTEMA, estado, salen, subieron, tira } from '../src/logic/alcance.ts';
 import { aLaPrimera, CUANTAS, practica, REPASOS, repasos, siguientes, ubicacion } from '../src/logic/camino.ts';
+import { DETALLES } from '../src/data/detalles.ts';
 import { LECCIONES } from '../src/data/lecciones.ts';
 import { SUBTEMAS } from '../src/data/alcance.ts';
 import { CARRERAS, MATERIAS } from '../src/data/materias.ts';
@@ -60,6 +61,13 @@ test('Ritmo: dice los minutos según lo que tarda cada quien', () => {
 });
 test('Cada subtema trae su lección y sus preguntas', () => {
   for (const m of TODAS) SUBTEMAS[m].forEach((l, t) => { assert.equal(LECCIONES[m][t].length, l.length, `${m}-${t}`); l.forEach((n, s) => { assert.ok(LECCIONES[m][t][s].every((x) => x.length > 10 && x.length < 240), n); assert.ok(DE_SUBTEMA[m][t][s].length >= 2, `${n} trae ${DE_SUBTEMA[m][t][s].length}`); }); });
+});
+test('Lo que se agrega a una lección es de un subtema que existe', () => {
+  for (const m of TODAS) for (const k in DETALLES[m]) { const [t, s] = k.split('.').map(Number); assert.ok(SUBTEMAS[m][t]?.[s], `${m} ${k}`); assert.ok(DETALLES[m][k].every((x) => x.length > 10 && x.length < 260), `${m} ${k}`); }
+});
+test('Acertar el mismo día lo que se acaba de fallar no deja el tema bien; otro día sí', () => {
+  const ids = DE_SUBTEMA.qui[0][0]; let m: Memoria = {}; for (const b of [false, true]) for (const id of ids) m = responder(m, id, b, 7);
+  assert.equal(estado(m, ids), 0); assert.ok(ids.every((id) => m[id].v === 8), 'no vuelven mañana'); for (const id of ids) m = responder(m, id, true, 8); assert.equal(estado(m, ids), 2);
 });
 test('La ubicación es pareja, sin repetir y sin lecturas, para todas las carreras', () => {
   for (const [, mats] of CARRERAS) for (let k = 0; k < 20; k++) { const l = ubicacion(mats, conSemilla(k)); assert.equal(l.length, CUANTAS[mats.length - 1]); assert.equal(new Set(l).size, l.length); const n = mats.map((m) => l.filter((x) => x.startsWith(m)).length); assert.ok(Math.max(...n) - Math.min(...n) <= 1); }

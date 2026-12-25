@@ -76,7 +76,7 @@ const LLAVES: Record<string, string> = {
   'mat-9': 'c3 c6||1hymiv2 c1 c2 c7 d1|1l9uxeu 1b3z5r8 1nh158 dxs531 1xun06q lxg3f2 1o4euwk 2lyfjv c5|1bhns6c',
   'mat-10': 'p1a7kv|1p5dkdv 1ns42at pfwy29 c1 c2 c6 c8 c10|1a6dklm|c7|uodoex 1by4zyn jxxsy3 1etpmtd uypckt 102ue8g 1e43pl9 c3 d1|c4 c9|1s64iza c5',
   'fis-0': '53utfp 1qutnc3|i3vgt0|c1',
-  'fis-1': 'wilmkx tw66sg||if99h9 c3|6va7n9 rbt78d ko8csp 1q5jqup c1 c2|rdc0ra 1ihqkal',
+  'fis-1': 'wilmkx tw66sg||if99h9 c3|13w2l1q rbt78d ko8csp 1q5jqup c1 c2|rdc0ra 1ihqkal',
   'fis-2': '8w52o6 rgj1cv|1n6uv5t 1d1rxs7 10osree c1 c2 d1||1r7e0h2 hg9mok 1yb0p2a c3 c4 c5',
   'fis-3': 'op2s4w|1i4212c 2v3s1o c2|1vd8req q9majx 1you9fw 1ed1gpc 108tp5 c1|',
   'fis-4': '15bti5l 1qv3i77 n17g4r c1 c2 c3 d1|l36kt1 gy8ifc 19f8med',

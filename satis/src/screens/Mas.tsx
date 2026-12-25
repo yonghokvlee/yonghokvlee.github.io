@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { ITEMS } from '../data/banco.ts';
+import { DETALLES } from '../data/detalles.ts';
 import { LECCIONES } from '../data/lecciones.ts';
+import { Dibujo } from '../Dibujo.tsx';
 import { CLAVES } from '../data/claves.ts';
 import { MATERIAS } from '../data/materias.ts';
 import type { Materia } from '../data/tipos.ts';
@@ -26,7 +28,7 @@ export function PantallaTema({ x: { m, t, s }, repasos, salir, practicar }: { x:
   return <Pantalla titulo={s === undefined ? tr(MATERIAS[m].nombre) : `${tr(MATERIAS[m].nombre)}: ${tr(MATERIAS[m].temas[t])}`} salir={salir} pie={<Boton testID="practicar" texto={tr('Practicar')} detalle={tr(repasos ? '{n} preguntas y {r} de repaso' : '{n} preguntas', { r: repasos, n: s === undefined ? POR_TEMA : Math.min(POR_TEMA, DE_SUBTEMA[m][t][s].length) })} onPress={practicar} />} banda={<H style={{ color: C.nube, fontSize: 36, lineHeight: 40, marginTop: 8 }}>{s === undefined ? tr(MATERIAS[m].temas[t]) : SUBTEMAS[m][t][s]}</H>}>
     <H style={{ fontSize: 21, lineHeight: 27, marginTop: 6 }}>{tr('Lo básico')}</H>
     {s === undefined ? CLAVES[m][t].map((c) => <T key={c} style={{ paddingVertical: 12, borderBottomWidth: 1, borderColor: C.linea }}>{c}</T>)
-      : <><T testID="idea" style={{ fontSize: 20, lineHeight: 29, marginTop: 6 }}>{LECCIONES[m][t][s][0]}</T><View style={{ marginTop: 18, paddingLeft: 14, borderLeftWidth: 3, borderColor: C.tinta }}><T style={{ fontFamily: F.m, fontSize: 17, lineHeight: 23, color: C.gris }}>{tr('Por ejemplo')}</T><T style={{ fontSize: 20, lineHeight: 29 }}>{LECCIONES[m][t][s][1]}</T></View></>}
+      : <><T testID="idea" style={{ fontSize: 20, lineHeight: 29, marginTop: 6 }}>{LECCIONES[m][t][s][0]}</T><Dibujo m={m} t={t} s={s} /><View style={{ marginTop: 18, paddingLeft: 14, borderLeftWidth: 3, borderColor: C.tinta }}><T style={{ fontFamily: F.m, fontSize: 17, lineHeight: 23, color: C.gris }}>{tr('Por ejemplo')}</T><T style={{ fontSize: 20, lineHeight: 29 }}>{LECCIONES[m][t][s][1]}</T></View>{DETALLES[m][`${t}.${s}`] ? <View testID="detalles" style={{ marginTop: 22 }}><H style={{ fontSize: 21, lineHeight: 27 }}>{tr('También entra')}</H>{DETALLES[m][`${t}.${s}`].map((d) => <T key={d} style={{ fontSize: 19, lineHeight: 27, paddingVertical: 11, borderBottomWidth: 1, borderColor: C.linea }}>{d}</T>)}</View> : null}</>}
   </Pantalla>;
 }
 export function meses(hoy: Date): { k: string; t: Date }[] { return Array.from({ length: 11 }, (_, i) => { const t = new Date(hoy.getFullYear(), hoy.getMonth() + 1 + i, 1); return { k: `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`, t }; }); }

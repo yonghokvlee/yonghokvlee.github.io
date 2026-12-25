@@ -49,7 +49,7 @@ export function Bienvenida({ empezar, idioma, ponerIdioma, vista, verla }: { /**
   if (paso < 2) return <Portada idioma={idioma} ponerIdioma={ponerIdioma} vista={paso ? 1 : 0} seguir={() => ir(paso ? 2 : 1)} saltar={() => ir(2)} />;
   const n = m.length ? CUANTAS[m.length - 1] : 0;
   return <Pantalla vista={c || String(m.length > 0)} salir={c ? () => { setC(''); setM([]); } : primera ? () => setPaso(0) : undefined} titulo=" " banda={<H style={{ color: C.nube, fontSize: 36, lineHeight: 40 }}>{c ? tr('Primero, {n} preguntas para saber por dónde empezar', { n }) : tr('¿Qué querés estudiar en la USAC?')}</H>} pie={n ? <Boton testID="empezar" texto={tr('Empezar')} detalle={tr('{n} preguntas, unos {m} minutos', { n, m: minutos(n) })} onPress={() => empezar(c, m)} /> : null}>
-    {c ? <T style={{ marginTop: 6, marginBottom: 14 }}>{tr('No es un examen ni te pone nota. Si no sabés una, escogé la que te suene mejor.')}</T> : null}
+    {c ? <T style={{ marginTop: 6, marginBottom: 14 }}>{tr('No es un examen ni te pone nota. Si no sabés una, tocá «No sé».')}</T> : null}
     <Escoger carrera={c} mats={m} onCambio={(a, b) => { setC(a); setM(b); }} />
   </Pantalla>;
 }

@@ -9,7 +9,7 @@ export const FISICA: Fila[][] = [
     [1, '¿Cuál es una cantidad vectorial?', 'La fuerza', 'La masa', 'El tiempo', 'La temperatura', 'Un vector tiene magnitud y dirección.'],
     [1, '¿Cuál es una cantidad escalar?', 'La masa', 'La velocidad', 'La aceleración', 'El desplazamiento', 'Un escalar solo tiene magnitud.'],
     [2, 'El producto punto de dos vectores perpendiculares vale…', '0', '1', 'el producto de sus magnitudes', '−1', 'A·B = AB cos 90° = 0.'],
-    [2, 'Dos vectores de 5 y 3 en la misma dirección suman…', '8', '2', '15', '4', 'En la misma dirección, las magnitudes se suman.'],
+    [2, 'Dos vectores de 5 y 3 hacia el mismo lado suman…', '8', '2', '15', '4', 'Hacia el mismo lado, las magnitudes se suman. En contra se restarían.'],
     [3, 'El producto cruz de dos vectores da como resultado…', 'un vector perpendicular a ambos', 'un número', 'un vector paralelo a ambos', 'siempre cero', 'El producto punto da un número; el cruz da un vector.'],
   ],
   [ // Movimiento en una dimensión

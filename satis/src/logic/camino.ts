@@ -25,7 +25,7 @@ export function siguientes(mem: Memoria, mats: Materia[], hoy: number, cuantos =
       const vistas = ids.filter((id) => mem[id]), reciente = vistas.filter((id) => hoy - dia(mem[id]) < DESCANSO).length, practicado = vistas.length >= Math.min(2, ids.length);
       if (estado(mem, ids) === 2 || (practicado && reciente)) return;
       const mal = vistas.filter((id) => mem[id].e).length, p = (2 * nivel + vistas.length - mal) / (2 + vistas.length);
-      l.push({ m, t, s, mal, vio: vistas.length, v: (pesos[t] / total / ss.length) * (1 - p) * urge * (mal && !practicado ? 2 : 1) });
+      l.push({ m, t, s, mal, vio: vistas.length, v: (pesos[t] / total / ss.length) * (1 - p) * urge * (mal && !practicado ? 3 : 1) });
     }));
   }
   l.sort((a, b) => b.v - a.v); const ya = new Set<string>(), sale: (Paso & { mal: number; vio: number })[] = [];

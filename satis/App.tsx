@@ -19,7 +19,7 @@ import { deTema, existe, responder } from './src/logic/repaso.ts';
 import { nuevoRitmo } from './src/logic/ritmo.ts';
 import { Bienvenida } from './src/screens/Bienvenida.tsx';
 import { Inicio, type Ir } from './src/screens/Inicio.tsx';
-import { Rafaga, Simulacro } from './src/screens/Juegos.tsx';
+import { Simulacro } from './src/screens/Juegos.tsx';
 import { Ajustes, PantallaTema, type Tema } from './src/screens/Mas.tsx';
 import { Resumen, Subida } from './src/screens/Subida.tsx';
 import { activarSonido } from './src/sonido.ts';
@@ -68,8 +68,7 @@ export default function App() {
       : donde === 'subida' && datos.curso ? <Subida curso={datos.curso} guardar={(curso) => cambiar({ curso })} responde={(id, bien) => { if (!bien) falladas.current = [...falladas.current, { id, s: datos.curso!.semilla + datos.curso!.i }]; contesta(id, bien); }} salir={inicio} terminar={terminar} />
       : donde === 'fin' && fin ? <Resumen curso={fin.curso} otra={verTema} mal={fin.mal} datos={datos} sigue={siguientes(datos.mem, datos.mats, dia, 1)[0]} aviso={HAY_AVISOS && !datos.avisos && !datos.preguntoAvisos ? () => { void avisos(true); } : null} listo={() => { void cortar(); }} empezar={(x) => { void cortar().then(() => verTema(x)); }}
           compartir={() => compartir((({ bien, medias, total }) => tr('Ya empecé {a} de los {b} temas de mi prueba para la U, con Satis. Días seguidos: {r}.', { a: bien + medias, b: total, r: datos.racha.racha }))(contar(tira(datos.mem, datos.mats))))} />
-      : donde === 'rafaga' ? <Rafaga {...p} acabar={() => { void cortar(); }} fin={(n) => cambiar((d) => ({ rafaga: Math.max(d.rafaga, n), rafagas: d.rafagas + 1 }))} />
-      : donde === 'simulacro' ? <Simulacro {...p} de={prueba} tema={verTema} acabar={() => { void cortar(); }} fin={(m, n, res) => cambiar((d) => ({ notas: [...d.notas, { m, n, dia }].slice(-60), mem: res.reduce((a, x) => responder(a, x.id, x.bien, dia), d.mem) }))} />
+      : donde === 'simulacro' ? <Simulacro {...p} de={prueba} tema={verTema} acabar={() => { void cortar(); }} fin={(m, n, res, sim) => cambiar((d) => ({ sims: { ...d.sims, [m]: sim }, notas: [...d.notas, { m, n, dia }].slice(-60), mem: res.reduce((a, x) => responder(a, x.id, x.bien, dia), d.mem) }))} />
       : donde === 'tema' ? <PantallaTema x={tema} salir={inicio} repasos={tema.s === undefined ? 0 : (({ ids, propias }) => ids.length - propias)(practica(datos.mem, { ...tema, s: tema.s }, datos.mats, dia, conSemilla(1)))} practicar={() => practicar(tema)} /> : donde === 'ajustes' ? <Ajustes {...p} cambiar={cambiar} idioma={idioma} avisos={(v) => { void avisos(v); }} />
       : <Inicio key={dia} datos={datos} dia={dia} ir={ir} simulacro={(m) => { setPrueba(m); setDonde('simulacro'); }} abrirTema={verTema} antes={fin?.curso.tira} />}
   </SafeAreaProvider>;

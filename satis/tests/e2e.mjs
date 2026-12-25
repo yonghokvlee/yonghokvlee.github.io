@@ -114,7 +114,7 @@ await paso('bienvenida', async () => {
   await toque('carrera-Medicina'); await toque('empezar'); await id('pregunta').waitFor(); await revisar('03-pregunta');
 });
 await paso('ubicacion', async () => {
-  await contestar(); await toque('seguir'); await contestar(); await toque('seguir'); await p.reload(); await id('subida').waitFor(); await revisar('04-a-medias'); exige('D5', (await datos()).curso.i === 2, 'no se guardó dónde iba');
+  await toque('no-se'); await id('explica').waitFor(); await correctaALaVista('no-se'); await revisar('03b-no-se'); await toque('seguir'); await contestar(); await toque('seguir'); await p.reload(); await id('subida').waitFor(); await revisar('04-a-medias'); exige('D5', (await datos()).curso.i === 2, 'no se guardó dónde iba');
   // Al otro día sigue donde iba.
   await p.clock.setSystemTime(new Date('2027-02-11T08:00:00-06:00')); await p.reload(); await toque('subida'); const n = await hacer('05-ubicacion', true, (k) => k % 2 === 1); exige('D5', n === 14, `la ubicación siguió con ${n} preguntas, no 14`);
   await revisar('06-ubicacion-fin'); exige('H3', (await id('siguiente-tema').innerText()).includes(await id('primer-tema').innerText()), 'el botón no dice el tema');
@@ -131,15 +131,10 @@ await paso('dias', async () => {
   await p.clock.setSystemTime(new Date('2027-02-13T08:00:00-06:00')); await p.reload(); await id('saludo').waitFor(); const x = await id('titular').innerText(); await revisar('11-otro-dia'); await toque('subida'); await id('idea').waitFor(); exige('H3', await p.getByText(x, { exact: true }).count() > 0, 'el botón abre otro tema');
   await toque('practicar'); await id('pregunta').waitFor(); await hacer('dias'); const d = await datos(); exige('D5', d.racha.racha === 2 && d.racha.carpas === 0, `racha: ${JSON.stringify(d.racha)}`); await toque('listo'); await id('subida').waitFor();
 });
-await paso('rafaga', async () => {
-  await toque('rafaga'); await revisar('14-rafaga'); await toque('arrancar'); await id('pregunta').waitFor();
-  for (let i = 0; i < 6; i++) { await contestar(i !== 3); if (i === 3) { await revisar('15-rafaga-mala'); await p.clock.runFor(1000); } await p.waitForTimeout(20); }
-  await p.clock.runFor(62000); await id('puntos').waitFor(); await revisar('16-rafaga-fin'); exige('D5', (await id('puntos').innerText()) === '5', `ráfaga ${await id('puntos').innerText()}`); await toque('listo'); await id('subida').waitFor(); exige('D5', (await datos()).rafaga === 5, 'récord sin guardar');
-});
 await paso('simulacro', async () => {
   await toque('nota-len'); await revisar('17-simulacro'); await toque('empezar-sim'); await id('pregunta').waitFor();
   for (let i = 0; i < 20; i++) { await contestar(i % 4 !== 0); if (i === 1) await revisar('18-simulacro'); await toque('seguir'); await p.waitForTimeout(15); }
-  await id('nota').waitFor(); await revisar('19-nota'); exige('D5', (await id('nota').innerText()) === '75', `nota ${await id('nota').innerText()}`); await toque('listo'); await id('subida').waitFor(); exige('H3', (await id('nota-len').innerText()).includes('75'), 'la nota no llega al inicio');
+  await id('nota').waitFor(); await revisar('19-nota'); exige('D5', (await id('nota').innerText()) === '75', `nota ${await id('nota').innerText()}`); await toque('listo'); await id('subida').waitFor(); exige('H3', (await id('nota-len').innerText()).includes('75'), 'la nota no llega al inicio'); await toque('nota-len'); exige('H3', await id('falladas').count() === 1, 'lo fallado en el simulacro no se puede volver a ver'); await revisar('19b-otra-vez'); await toque('atras'); await id('subida').waitFor();
 });
 await paso('otras', async () => {
   await toque('materia-len'); await id('sub-len-2-0').waitFor(); await revisar('20-lista'); await toque('sub-len-2-0'); await id('practicar').waitFor(); await toque('atras'); await id('ajustes').waitFor(); await toque('ajustes'); await revisar('21-ajustes'); await toque('mes-2027-05'); await toque('mat-bio'); await toque('atras'); await id('subida').waitFor(); await revisar('22-inicio-prueba'); exige('D5', (await datos()).mats.length === 5, 'no guardó las pruebas');
