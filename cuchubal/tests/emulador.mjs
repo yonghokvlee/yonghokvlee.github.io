@@ -7,11 +7,10 @@ const tap = async s => { if (!await ev(`(()=>{const e=document.querySelector(${J
 const ok = (c, m) => { console.log(c ? "✓" : "✗", m); bad ||= !c; };
 ok(await ev("Capacitor.isNativePlatform()"), "nativo");
 if (await ev("!!document.querySelector('[data-a=\"lang:es\"]')")) await a("lang:es");
-ok(await ev("!!document.querySelector('#prueba canvas')"), "rueda de muestra la primera vez"); await a("new");
-await ev(`(()=>{const t=document.querySelector("[name=who]");t.value="Ana 5555 1234\\nLuis\\nMarta\\nDon Beto";t.dispatchEvent(new Event("input",{bubbles:true}))})()`); ok(await ev("typeof MediaRecorder==='function'&&MediaRecorder.isTypeSupported('video/mp4;codecs=avc1.42E01F')") !== undefined, "graba video mp4: " + await ev("typeof MediaRecorder==='function'&&MediaRecorder.isTypeSupported('video/mp4;codecs=avc1.42E01F')"));
-await tap("button[value='1']"); if (await ev("!!document.querySelector('.draw')")) { await tap(".draw"); await tap(".draw"); ok(await ev("!!document.querySelector('.won')"), "sorteo con rueda"); await wait(7000); ok(true, "video listo: " + await ev("!!document.querySelector('.won .link:not([disabled])')")); await tap(".won .go"); }
-await a("amt:500"); await a("create"); await wait(6000); execSync("adb shell input keyevent 4"); await wait(2500); ok(await ev("!!document.querySelector('[data-aviso]')"), "ofrece avisos una vez"); await tap("[data-aviso] .go"); await wait(2500); ok(await ev("document.querySelectorAll('.mem li').length") === 4, "cuatro personas sin internet");
+await a("new"); await ev(`(()=>{const e=document.querySelector("#who");e.value="Cuchubal oficina Q500 quincenal\\n1. Ana 5555 1234\\n2. Luis\\n3. Marta\\n4. Don Beto";e.dispatchEvent(new Event("input",{bubbles:true}))})()`);
+await tap("form .go"); ok(await ev("document.querySelector('[data-d=amount]').value") === "500", "leyó la cuota"); await a("draw"); await wait(4000); ok(await ev("document.querySelectorAll('.turns li:not(.tapado)').length") === 4, "sorteo");
+await a("create"); await wait(1500); ok(await ev("!!document.querySelector('dialog')"), "ofrece avisos una vez"); await tap("dialog .go"); await wait(2500);
 const n = await ev("capacitorExports.registerPlugin('LocalNotifications').getPending().then(r=>r.notifications.length)"); ok(n >= 7 && n <= 8, "avisos solo en días de cobro: " + n);
-await a("payall"); await a("close"); await tap('dialog button[value="1"]'); await wait(600); ok(await ev("!!document.querySelector('[data-entrega]')"), "celebra la entrega"); await tap("[data-entrega] .link"); await wait(400);
-await a("mio"); await ev(`(()=>{const s=document.querySelector("[data-c=me]");s.value="m3";s.dispatchEvent(new Event("change",{bubbles:true}))})()`); await tap('main [data-a="listo"]'); ok(await ev("!!document.querySelector('[data-falta]')"), "cuenta los días para su turno");
-await a("pay:m0"); await a("share"); await wait(4000); console.log(bad ? "FALLÓ" : "TODO BIEN"); process.exit(bad ? 1 : 0);
+await a("group"); ok(await ev("document.querySelectorAll('.mem li').length") === 4, "cuatro personas sin internet"); for (const i of [0, 1, 2]) await a("pay:p" + i);
+await a("close"); await tap("dialog .yes"); ok(await ev("document.querySelectorAll('.mem em.due').length") === 1 || await ev("JSON.parse(localStorage['cuchubal.v2']).groups[0].out[0].a") === 2000, "la entrega y la deuda quedan anotadas");
+await a("send"); await wait(500); await a("share"); await wait(4000); console.log(bad ? "FALLÓ" : "TODO BIEN"); process.exit(bad ? 1 : 0);

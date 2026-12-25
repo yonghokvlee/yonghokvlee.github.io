@@ -3,7 +3,7 @@ name: cuchubal-sim
 on:
   push:
     branches: ["claude/project-thread-osu8z7"]
-    paths: ["cuchubal/www/**", "cuchubal/tests/sim.mjs", "cuchubal/tests/personas.mjs", "cuchubal/tests/puntaje.mjs", ".github/workflows/cuchubal-sim.yml"]
+    paths: ["cuchubal/www/**", "cuchubal/tests/sim.mjs", "cuchubal/tests/personas.mjs", ".github/workflows/cuchubal-sim.yml"]
   workflow_dispatch:
 permissions:
   contents: read
