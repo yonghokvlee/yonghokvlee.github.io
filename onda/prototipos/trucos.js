@@ -1,14 +1,14 @@
 // Doce trucos, uno por animal, cada uno con un principio distinto. Ninguno espía: la explicación que da el juego es la verdadera.
 // Cada truco devuelve "gana" si la persona le ganó al animal sin tener que explicar el truco.
-import { cara } from "./cara.js"; import * as Son from "./sfx.js"; import { azar, revuelve, $ } from "./escena.js"; import { fig, carta, sobre, NOMBRES, TINTA } from "./figuras.js"; import { cham } from "./cham.js"; import { COSAS } from "./txt-cosas.js";
+import { cara, patas } from "./cara.js"; import * as Son from "./sfx.js"; import { azar, revuelve, $ } from "./escena.js"; import { fig, carta, sobre, NOMBRES, TINTA } from "./figuras.js"; import { cham } from "./cham.js"; import { COSAS } from "./txt-cosas.js";
 const rango = (a, b) => Array.from({ length: b - a }, (_, i) => a + i), memo = {};
 
 /* 2 tigre: seis cartas; vuelven cinco, todas distintas. Uno solo se acuerda de la suya. */
 async function tigre(E, t) {
   const F = ["flor", "luna", "pez", "hoja"], nums = revuelve(rango(1, 13)), A6 = nums.slice(0, 6).map((n, i) => [n, F[i % 4], (i + 1) % 4]), B5 = nums.slice(6, 11).map((n, i) => [n, F[(i + 2) % 4], i % 4]);
-  memo.tigre = [A6, B5]; const mesa = (l, c = "") => E.z.innerHTML = `<div class="cartas ${c}">${l.map(x => `<span class="vol"><i></i>${carta(x)}</span>`).join("")}</div>`;
-  mesa(A6); E.di(t.a); await E.botones([t.ya]); E.di(t.b); E.pose("asusta"); await E.espera(1700); E.di(t.c); E.pose("pillo"); E.z.firstChild.classList.add("tapa2"); Son.papel(); await E.espera(900); await E.redoble();
-  mesa(B5, "tapa2"); await E.espera(60); E.z.firstChild.classList.remove("tapa2"); Son.papel(); E.pose("pillo"); E.di(t.d); await E.espera(1500);
+  memo.tigre = [A6, B5]; const mesa = (l, c = "") => E.z.innerHTML = `${patas(2)}<div class="cartas ${c}">${l.map(x => `<span class="vol"><i></i>${carta(x)}</span>`).join("")}</div>`;
+  E.z.classList.add("tela"); mesa(A6); E.di(t.a); await E.botones([t.ya]); E.di(t.b); E.pose("asusta"); await E.espera(1700); E.di(t.c); E.pose("pillo"); E.z.querySelector(".cartas").classList.add("tapa2"); Son.papel(); await E.espera(900); await E.redoble();
+  mesa(B5, "tapa2"); await E.espera(60); E.z.querySelector(".cartas").classList.remove("tapa2"); Son.papel(); E.pose("pillo"); E.di(t.d); await E.espera(1500);
   if (await E.botones([t.noesta, t.siesta])) { E.pose("asusta"); E.di(t.mentira); await E.espera(1800); }
 }
 /* 6 caballo: tablero de tres por tres. Cada paso cambia de color, así que el número de pasos dice en qué color está. */
@@ -36,7 +36,7 @@ async function caballo(E, t) {
 /* 5 serpiente: el sobre ya tiene el dibujo. Según lo que toque la persona, lo tocado se queda o se va. */
 async function serpiente(E, t) {
   const l = revuelve(NOMBRES).slice(0, 4), meta = azar(l), c = Object.fromEntries(l.map((n, i) => [n, TINTA[i]])); let quedan = [...l];
-  E.z.innerHTML = `${sobre(`<span class="dentro">${fig(meta, c[meta])}</span>`)}<div class="cuatro">${l.map(n => `<button data-f="${n}">${fig(n, c[n])}</button>`).join("")}</div>`; const caja = E.z.querySelector(".cuatro"), b = n => caja.querySelector(`[data-f=${n}]`), va = n => { b(n).classList.add("fuera"); b(n).disabled = true; };
+  E.z.classList.add("tela"); E.z.innerHTML = `${sobre(`<span class="dentro">${fig(meta, c[meta])}</span>`)}<div class="cuatro">${l.map(n => `<button data-f="${n}">${fig(n, c[n])}</button>`).join("")}</div>`; const caja = E.z.querySelector(".cuatro"), b = n => caja.querySelector(`[data-f=${n}]`), va = n => { b(n).classList.add("fuera"); b(n).disabled = true; };
   E.di(t.a); await E.espera(2300); E.di(t.b); const dos = [];
   while (dos.length < 2) { const x = await E.toca(caja, "button:not(.el)"); x.classList.add("el"); dos.push(x.dataset.f); }
   await E.espera(350); const queda = dos.includes(meta); E.di(queda ? t.quedan : t.fuera2); quedan = quedan.filter(n => dos.includes(n) === queda); l.filter(n => !quedan.includes(n)).forEach(va); caja.querySelectorAll(".el").forEach(x => x.classList.remove("el")); await E.espera(1500);
@@ -89,7 +89,7 @@ async function perro(E, t) {
 /* 4 dragón: la tabla es una suma de filas y columnas; cuatro casillas en filas y columnas distintas siempre suman lo mismo. */
 async function dragon(E, t) {
   const n4 = () => revuelve(rango(1, 9)).slice(0, 4), f = n4(), c = revuelve([0, 3, 7, 11]).map(x => x + azar([0, 1])), total = [...f, ...c].reduce((a, b) => a + b, 0); memo.dragon = [f, c];
-  E.z.innerHTML = `${sobre(`<span class="dentro num">${total}</span>`)}<div class="cuadro">${rango(0, 16).map(i => `<button data-i="${i}">${f[Math.floor(i / 4)] + c[i % 4]}</button>`).join("")}</div>`; const caja = E.z.querySelector(".cuadro"); let suma = 0; E.di(t.a); await E.espera(2400); E.di(t.b);
+  E.z.classList.add("tela"); E.z.innerHTML = `${sobre(`<span class="dentro num">${total}</span>`)}<div class="cuadro">${rango(0, 16).map(i => `<button data-i="${i}">${f[Math.floor(i / 4)] + c[i % 4]}</button>`).join("")}</div>`; const caja = E.z.querySelector(".cuadro"); let suma = 0; E.di(t.a); await E.espera(2400); E.di(t.b);
   for (let k = 0; k < 4; k++) { const x = await E.toca(caja, "button"), i = +x.dataset.i; suma += +x.textContent; x.classList.add("el"); x.disabled = true; caja.querySelectorAll("button:not(.el)").forEach((y, j) => { const q = +y.dataset.i; if (Math.floor(q / 4) === Math.floor(i / 4) || q % 4 === i % 4) { y.disabled = true; y.classList.add("fuera"); } }); E.di(k < 3 ? t.van.replace("{s}", suma).replace("{n}", 3 - k) : t.total.replace("{s}", suma)); }
   await E.espera(1700); E.di(t.c); await E.botones([t.abrir]); await E.redoble(); E.z.querySelector(".sobre").classList.add("abre"); E.pose("pillo rie"); Son.triunfo(true); E.di(t.fin.replace("{s}", total)); await E.espera(1700);
 }

@@ -14,25 +14,25 @@ async function juega(i, libre = false) {
   A.dataset.i = i; const nuevo = !G.vistos.length, E = escena(i, nuevo ? lenguas() : puntos()), t = T().t[i]; if (q.has("prueba")) window.__E = E;
   try {
     const r = await TRUCO[i](E, t, G, TX[lang]); if (!G.vistos.includes(i)) G.vistos.push(i); guarda(); $(".len")?.remove();
-    if (r === "fallo") return secreto(i);
+    if (r === "fallo") { if (!libre && !G.gan.includes(i)) G.gan.push(i); guarda(); return secreto(i); }
     if ([0, 6, 10, 11].includes(i) && await E.botones([U().cabal, U().noera])) { E.pose("asusta"); E.di(U().cuenta); await E.espera(2300); return juega(i, libre); }
-    if (r === "gana" && !libre && !G.gan.includes(i)) { await E.espera(900); return descubre(E, i, U().gana); }
+    if (r === "gana" && !libre && !G.gan.includes(i)) { await E.espera(900); return descubre(E, i, U().gana, true); }
     if (libre || G.gan.includes(i)) return await E.botones([U().otra, U().todos]) ? casa() : juega(i, libre);
     if (await E.botones([U().descubri, U().otra])) { return juega(i); }
     await adivina(E, i);
   } catch (e) { if (e !== FUERA) throw e; }
 }
 async function adivina(E, i) {
-  const t = T().t[i], l = revuelve([0, 1, 2]); E.z.innerHTML = ""; $(".gran")?.remove(); E.di(U().como); E.pose("pillo"); const r = l[await E.botones(l.map(k => t.como[k]), "tres")];
+  const t = T().t[i], l = revuelve([0, 1, 2]); E.z.innerHTML = ""; E.z.className = "z"; $(".gran")?.remove(); E.di(U().como); E.pose("pillo"); const r = l[await E.botones(l.map(k => t.como[k]), "tres")];
   if (r === 0) return descubre(E, i, U().bien);
   E.pose("pillo rie"); Son.burla(); E.di(azar(U().mal)); await E.espera(1100); E.z.innerHTML = `<div class="papel"><p>${t.pista}</p></div>`; await E.botones([U().otra]); juega(i);
 }
 /* Descubierto: un martillazo, el secreto y la prueba sobre la mesa. */
-async function descubre(E, i, grito) {
-  E.z.innerHTML = ""; E.di(grito); await E.golpe(); await E.golpe(); Son.triunfo(true); if (!G.gan.includes(i)) G.gan.push(i); guarda(); await E.espera(500); secreto(i);
+async function descubre(E, i, grito, gano) {
+  E.z.innerHTML = ""; E.di(grito); await E.golpe(); await E.golpe(); Son.triunfo(true); if (!G.gan.includes(i)) G.gan.push(i); guarda(); await E.espera(500); secreto(i, false, gano);
 }
-function secreto(i, mago) {
-  const s = siguiente(), t = T().t[i]; vista(`${fondo(i)}${puntos()}<div class="esc corta" id="e">${cara(i, "golpe")}</div><div class="papel secreto"><small>${mago ? U().hacelo : U().secreto}</small><p>${mago ? t.hacelo : t.secreto}</p>${mago ? "" : PRUEBA[i]?.() ?? ""}</div><div class="ab"><div class="bts"><button class="go" ${s === undefined ? "data-casa" : `data-j="${s}"`}>${s === undefined ? U().todos : pon(U().sigue, { x: T().animales[s] })}</button><button class="seg" data-reta="${i}">${U().mandar}</button></div></div>`, i);
+function secreto(i, mago, gano) {
+  const s = siguiente(), t = T().t[i]; vista(`${fondo(i)}${puntos()}<div class="esc corta" id="e">${cara(i, "golpe")}</div><div class="papel secreto"><small>${mago ? U().hacelo : U().secreto}</small><p>${mago ? t.hacelo : gano && t.ganaste || t.secreto}</p>${mago ? "" : PRUEBA[i]?.() ?? ""}</div><div class="ab"><div class="bts"><button class="go" ${s === undefined ? "data-casa" : `data-j="${s}"`}>${s === undefined ? U().todos : pon(U().sigue, { x: T().animales[s] })}</button><button class="seg" data-reta="${i}">${U().mandar}</button></div></div>`, i);
   for (let n = 0; n < 3; n++) chichon($(".cara"), n);
 }
 function casa() {
@@ -43,7 +43,10 @@ function casa() {
 A.addEventListener("click", async e => {
   const x = e.target.closest("button"); if (!x) return; const d = x.dataset;
   if (d.l) { lang = d.l; document.documentElement.lang = lang; A.dataset.i === "" ? casa() : juega(+A.dataset.i); } else if (d.j) juega(+d.j); else if (d.s) { secreto(+d.s, true); $(".ab .bts").innerHTML = `<button class="go" data-libre="${d.s}">${U().probar}</button><button class="seg" data-casa>${U().todos}</button>`; } else if (d.libre) juega(+d.libre, true); else if ("casa" in d) casa();
-  else if (d.reta) { const s = T().t[d.reta].reta; if (navigator.share) navigator.share({ text: s }).catch(() => {}); else if (lang !== "ko") open("https://wa.me/?text=" + encodeURIComponent(s), "_blank", "noopener"); else { try { await navigator.clipboard.writeText(s); } catch {} x.textContent = U().copiado; } }
+  else if (d.reta) { const s = T().t[d.reta].reta; let listo = false;
+    if (navigator.share) try { await navigator.share({ text: s }); listo = true; } catch (e) { listo = e.name === "AbortError"; }
+    // Sin menú de compartir: se copia; si tampoco deja, el texto queda a la vista en el botón
+    if (!listo) { try { await navigator.clipboard.writeText(s); x.textContent = U().copiado; } catch { x.textContent = s; } } }
 });
 document.documentElement.lang = lang; G.vistos.length ? casa() : juega(ORDEN[0]);
 if (q.has("prueba")) Object.assign(window, { __juega: juega, __G: G, __casa: casa, __secreto: secreto });
