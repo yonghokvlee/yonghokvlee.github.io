@@ -2,88 +2,88 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import type { Estado } from '../guardado.ts';
 import type { Item, Licencia } from '../data/tipos.ts';
-import { anotar, cuantasSabe, LARGO, nivel, sumarDia } from '../motor.ts';
+import { anotar, META, minutosPara, puntos, sumarDia, type HojaLista, type Paso } from '../motor.ts';
 import { sonar } from '../sonido.ts';
 import { C, NATIVO } from '../tema.ts';
-import { fuente, tx } from '../textos.ts';
+import { deTres, fuente, rato, tx } from '../textos.ts';
 import { MIO, Vehiculo } from '../ui/Autos.tsx';
-import { BotonCasa, Boton, Dejar, Icono, Tx } from '../ui/Base.tsx';
-import { cuentas, Marcador } from '../ui/Marcador.tsx';
-import { correcta, enunciado, porque, Pregunta, type Dicho } from '../ui/Pregunta.tsx';
+import { BotonCasa, Boton, Icono, Tx } from '../ui/Base.tsx';
+import { Marcador } from '../ui/Marcador.tsx';
+import { Emblema } from '../ui/Piezas.tsx';
+import { correcta, elegida, enunciado, porque, Pregunta, type Dicho } from '../ui/Pregunta.tsx';
 import { Senal } from '../ui/Senal.tsx';
+import { rotuloDe } from './Inicio.tsx';
 
-/** El avance es una calle: las rayas son las preguntas y el carro va por donde vas. */
-export function Avance({ w, n, de, prende, lic, alSalir }: { lic: Licencia; w: number; n: number; de: number; prende: boolean; alSalir: () => void }) {
+/** El avance es una calle: el carro va por donde vas. */
+function Avance({ w, n, de, prende, lic, alSalir }: { lic: Licencia; w: number; n: number; de: number; prende: boolean; alSalir: () => void }) {
   const largo = w - 58 - 16, x = useRef(new Animated.Value(0)).current, mio = MIO[lic], paso = (largo - 46) / de;
   useEffect(() => { Animated.timing(x, { toValue: n * paso, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVO }).start(); }, [n, paso, x]);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', height: 54 }}>
       <BotonCasa alTocar={alSalir} />
       <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: de, now: n }} style={{ width: largo, height: 30, borderRadius: 6, backgroundColor: C.asfalto, justifyContent: 'center' }}>
-        <View style={{ flexDirection: 'row', paddingHorizontal: 9, gap: 7 }}>{Array.from({ length: de }, (_, i) => <View key={i} style={{ flex: 1, height: 3, backgroundColor: i < n ? C.ambar : 'rgba(255,255,255,.6)' }} />)}</View>
+        <View style={{ flexDirection: 'row', paddingHorizontal: 9, gap: de > 16 ? 4 : 7 }}>{Array.from({ length: de }, (_, i) => <View key={i} style={{ flex: 1, height: 3, backgroundColor: i < n ? C.ambar : 'rgba(255,255,255,.6)' }} />)}</View>
         <Animated.View style={{ position: 'absolute', left: 2, width: 42, height: 30, alignItems: 'center', justifyContent: 'center', transform: [{ translateX: x }, { rotate: '90deg' }] }}><Vehiculo k={mio.k} color={mio.color} escala={mio.k === 'bus' ? 0.48 : 0.72} prende={prende} /></Animated.View>
       </View>
     </View>
   );
 }
-/** La flecha del pidevías: parpadea cuando acertás. */
-const Pide = ({ prende }: { prende: boolean }) => <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: prende ? C.ambar : '#0A4A30', alignItems: 'center', justifyContent: 'center' }}><Icono n="arrow-right" s={21} c={prende ? '#3A2600' : '#4D7D67'} g={3.4} /></View>;
-
-export function Vuelta({ e, items, w, h, prende, hoy, cambiar, alSalir, otra, examen }: { examen: () => void; e: Estado; items: Item[]; w: number; h: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; otra: () => void }) {
-  const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v);
-  const [cola, setCola] = useState(items), [n, setN] = useState(0), [dicho, setDicho] = useState<Dicho>(null), [bien, setBien] = useState(false), [quiere, setQuiere] = useState(false), [fin, setFin] = useState(false), [primera] = useState(!Object.keys(e.mem).length);
-  // Cómo venía cada una antes de esta respuesta, para decir si ya quedó memorizada.
-  const antes = useRef(cuantasSabe(e.mem, e.lic, hoy)), fallos = useRef<string[]>([]), [paso, setPaso] = useState<'nueva' | 'casi' | null>(null), sube = useRef(new Animated.Value(0)).current;
-  const it = cola[n], vez = useMemo(() => (e.mem[it.id]?.n ?? 0) + (n >= items.length ? 1 : 0), [it.id, n]);
+type Props = { e: Estado; items: Item[]; hoja?: HojaLista; w: number; h: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; paso: Paso; seguir: () => void };
+/** Una ronda de preguntas. Lo que sale bien pasa solo; lo que se falla se explica y vuelve unas preguntas después, hasta que salga. */
+export function Vuelta(p: Props) {
+  const { e, items, w, h, prende, hoy, cambiar, alSalir } = p, i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v);
+  const [cola, setCola] = useState(items), [n, setN] = useState(0), [dicho, setDicho] = useState<Dicho>(null), [bien, setBien] = useState(false), [fin, setFin] = useState(false);
+  const antes = useRef(puntos(e.mem, e.lic, hoy)), fallos = useRef<string[]>([]), sube = useRef(new Animated.Value(0)).current;
+  const it = cola[n], vez = useMemo(() => e.mem[it.id]?.n ?? 0, [it.id, n]), lenta = it.f === 'cruce' || it.f === 'calle';
+  const seguir = () => { if (n + 1 < cola.length) { setN(n + 1); setDicho(null); return; } cambiar((x) => ({ ...x, racha: sumarDia(x.racha, hoy) })); sonar('fin'); setFin(true); };
   const decir = (d: Dicho, ok: boolean) => {
     if (dicho !== null) return;
-    setDicho(d); setBien(ok); sonar(ok ? 'bien' : 'mal');
-    // Lo que se falla vuelve una vez más al final de la vuelta.
-    if (!ok && !fallos.current.includes(it.id)) { fallos.current.push(it.id); setCola((c) => [...c, it]); }
-    const mem = anotar(e.mem, it.id, ok, hoy), era = nivel(e.mem, it.id, hoy), queda = nivel(mem, it.id, hoy);
-    setPaso(!ok ? null : queda !== 'sabida' ? 'casi' : era !== 'sabida' ? 'nueva' : null); cambiar((x) => ({ ...x, mem: anotar(x.mem, it.id, ok, hoy) }));
-    sube.setValue(0); Animated.timing(sube, { toValue: 1, duration: 280, delay: it.f === 'cruce' || it.f === 'calle' ? 350 : 60, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVO }).start();
+    setDicho(d); setBien(ok); sonar(ok ? 'bien' : 'mal'); cambiar((x) => ({ ...x, mem: anotar(x.mem, it.id, ok, hoy) }));
+    if (!ok) { if (!fallos.current.includes(it.id)) fallos.current.push(it.id); if (cola.filter((x) => x.id === it.id).length < 4) setCola((c) => [...c.slice(0, n + 4), it, ...c.slice(n + 4)]); }
+    if (!ok || lenta) { sube.setValue(0); Animated.timing(sube, { toValue: 1, duration: 280, delay: lenta ? 350 : 60, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVO }).start(); }
   };
-  const seguir = () => { if (n + 1 < cola.length) { setN(n + 1); setDicho(null); return; } cambiar((x) => ({ ...x, racha: sumarDia(x.racha, hoy) })); sonar('fin'); setFin(true); };
-  if (fin) return <Fin examen={examen} e={e} items={items} fallos={fallos.current} antes={antes.current} w={w} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={alSalir} otra={otra} />;
+  useEffect(() => { if (dicho === null || !bien || lenta || fin) return; const id = setTimeout(seguir, 750); return () => clearTimeout(id); }, [dicho, bien, n]);
+  if (fin) return <Fin {...p} fallos={fallos.current} antes={antes.current} />;
+  const mal = dicho !== null && !bien, dijo = mal ? elegida(it, dicho, i) : null;
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
-      <Avance w={w} n={n + (dicho !== null ? 1 : 0)} de={cola.length} prende={prende} lic={e.lic} alSalir={() => (n === 0 && dicho === null ? alSalir() : setQuiere(true))} />
-      {primera && n === 0 && <Tx t={15} p="m" c={C.verde} style={{ paddingHorizontal: 20, paddingTop: 4 }}>{t('calienta')}</Tx>}
+      <Avance w={w} n={n + (dicho !== null ? 1 : 0)} de={cola.length} prende={prende} lic={e.lic} alSalir={alSalir} />
       <View style={{ flex: 1 }}><Pregunta key={`${it.id}-${n}`} it={it} vez={vez} idioma={i} w={w} h={h} prende={prende} dicho={dicho} alDecir={decir} /></View>
-      {dicho !== null && <Animated.View style={[s.panel, { backgroundColor: bien ? C.verde : '#fff', borderTopColor: bien ? C.verde : C.rojo, transform: [{ translateY: sube.interpolate({ inputRange: [0, 1], outputRange: [320, 0] }) }] }]}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 6 }}>{bien && <Pide prende={prende} />}<Tx t={23} p="g" c={bien ? '#fff' : C.rojo} style={{ paddingTop: 3, flexShrink: 1 }}>{bien ? t('cabal') : t('casi')}</Tx>{paso && <Tx testID="paso" t={16} p="g" c={C.ambar} style={{ flex: 1, textAlign: 'right', lineHeight: 20, paddingTop: 2 }}>{t(paso === 'nueva' ? 'masUna' : 'otraVez')}</Tx>}</View>
-        {(it.f === 'cruce' || (!bien && it.f !== 'calle')) && <Tx t={16.5} p="m" c={bien ? '#fff' : C.tinta}>{correcta(it, i)}</Tx>}
-        <Tx t={16} c={bien ? '#EAF5EF' : C.tinta}>{porque(it, i)}</Tx>
+      {dicho !== null && (mal || lenta) && <Animated.View style={[s.panel, { backgroundColor: bien ? C.verde : '#fff', borderTopColor: bien ? C.verde : C.rojo, transform: [{ translateY: sube.interpolate({ inputRange: [0, 1], outputRange: [360, 0] }) }] }]}>
+        <Tx t={23} p="g" c={bien ? '#fff' : C.rojo} style={{ marginBottom: 6 }}>{bien ? t('cabal') : t('casi')}</Tx>
+        {dijo && <Tx t={15} c={C.gris} style={{ marginBottom: 5 }}>{t('elegiste', { n: dijo })}</Tx>}
+        {(it.f === 'cruce' || (!bien && it.f !== 'calle')) && <Tx t={19} p="g" c={bien ? '#fff' : C.verde} style={{ lineHeight: 25, marginBottom: 3 }}>{correcta(it, i)}</Tx>}
+        <Tx t={16.5} c={bien ? '#EAF5EF' : C.tinta}>{porque(it, i)}</Tx>
         <Tx t={13} c={bien ? '#B7D6C6' : C.gris} style={{ marginTop: 5, marginBottom: 13 }}>{fuente(i, it.a)}</Tx>
         <Boton id="seguir" t={t('seguir')} tono={bien ? 'claro' : 'verde'} alTocar={seguir} />
       </Animated.View>}
-      {quiere && <Dejar titulo={t('salirQ')} sub={t('salirSub')} seguir={t('quedarme')} salir={t('salir')} alSeguir={() => setQuiere(false)} alSalir={alSalir} />}
     </View>
   );
 }
-function Fin({ examen, e, items, fallos, antes, w, prende, hoy, cambiar, alSalir, otra }: { examen: () => void; e: Estado; items: Item[]; fallos: string[]; antes: number; w: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; otra: () => void }) {
-  const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), { n, de, faltan } = cuentas(e.mem, e.lic, hoy), mas = n - antes, a = items.length - fallos.length;
+/** El final: cuántos puntos se ganaron, a dónde llegó el carro y un solo botón para lo que sigue. */
+function Fin({ e, items, hoja, w, prende, hoy, cambiar, alSalir, paso, seguir, fallos, antes }: Props & { fallos: string[]; antes: number }) {
+  const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), ahora = puntos(e.mem, e.lic, hoy), va = Math.floor(ahora), mas = va - Math.floor(antes), [ve, setVe] = useState(false), [titulo, sub] = rotuloDe(paso, e, t);
   // Se celebra una sola vez, al cruzar la línea.
-  const [cruzo] = useState(!e.cruzo && faltan === 0);
-  useEffect(() => { if (cruzo) cambiar((x) => ({ ...x, cruzo: true })); }, []);
-  const manana = Object.values(e.mem).filter((m) => m.v <= hoy + 1).length, quedan = de - n;
+  const [cruzo] = useState(!e.cruzo && ahora >= META), entra = useRef(new Animated.Value(0)).current;
+  useEffect(() => { if (cruzo) cambiar((x) => ({ ...x, cruzo: true })); Animated.spring(entra, { toValue: 1, friction: 6, tension: 60, useNativeDriver: NATIVO }).start(); }, []);
   return (
-    <View style={{ flex: 1, backgroundColor: '#fff' }}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
-        <View style={{ backgroundColor: C.verde, paddingTop: 2, paddingBottom: 2 }}><Marcador m={e.mem} lic={e.lic} hoy={hoy} idioma={i} w={w} prende={prende} antes={antes} cabeza={<Tx testID="fin" t={25} p="g" c={C.ambar} style={{ lineHeight: 31 }}>{mas > 1 ? t('sumaste', { n: mas }) : mas === 1 ? t('sumasteUna') : t('ninguna')}</Tx>} /></View>
-        <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
-          {cruzo && <View style={{ marginBottom: 18 }}><Tx t={32} p="g" c={C.verde} testID="cruzaste">{t('cruzaste')}</Tx><Tx t={17} style={{ marginBottom: 12 }}>{t('cruzasteSub')}</Tx><Boton id="a-examen" tono="claro" t={t('examen')} icono="clipboard-check" alTocar={examen} /></View>}
-          <Tx t={21} p="g">{fallos.length ? t('finBien', { a, n: items.length }) : t('perfecta')}</Tx>
-          <Tx t={16} c={C.gris}>{[e.racha.n > 1 ? `${t('diasSeg', { n: e.racha.n })}.` : '', manana ? t('manana', { n: manana }) : ''].filter(Boolean).join(' ')}</Tx>
-          {fallos.length > 0 && <View style={{ marginTop: 20 }}><Tx t={18} p="g" style={{ marginBottom: 2 }}>{t('yaSabes')}</Tx>{fallos.map((id) => { const x = items.find((y) => y.id === id)!; return <View key={id} style={s.leccion}>{x.f === 'senal' ? <View style={{ marginBottom: 6 }}><Senal id={x.senal} s={62} /></View> : <Tx t={15} c={C.gris}>{enunciado(x, i)}</Tx>}<Tx t={16.5} p="m">{correcta(x, i)}</Tx><Tx t={15}>{porque(x, i)}</Tx></View>; })}</View>}
-        </View>
+    <View style={{ flex: 1, backgroundColor: C.verde }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 16 }}>
+        <Animated.View style={{ flexGrow: 1, justifyContent: 'center', transform: [{ scale: entra.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }] }}>
+          {hoja && <View style={{ marginBottom: 16, alignSelf: 'flex-start', borderRadius: 14, padding: 9, backgroundColor: '#fff' }}><Emblema h={hoja} s={76} /></View>}
+          <Tx testID="fin" t={21} p="m" c="#fff">{cruzo ? t('cruzaste') : hoja ? `${t('hojaLista', { n: hoja.n })}. ${hoja.t[deTres(i)]}` : t('repasoListo')}</Tx>
+          <Tx t={mas > 0 ? 72 : 40} p="g" c={C.ambar} style={{ letterSpacing: -2, marginTop: 2 }}>{mas > 0 ? t('masPuntos', { n: mas }) : t('igualPuntos')}</Tx>
+          <Tx t={18} p="m" c="#fff" style={{ marginTop: 4, marginBottom: 22 }}>{`${va} ${t('dePuntos')}. ${va >= META ? t('yaLinea') : t('faltaTiempo', { m: rato(i, minutosPara(e.mem, e.lic, hoy)) })}`}</Tx>
+          <Marcador p={ahora} antes={antes} lic={e.lic} idioma={i} w={w - 40} prende={prende} />
+        </Animated.View>
+        {fallos.length > 0 && <Pressable testID="ver-fallos" accessibilityRole="button" accessibilityState={{ expanded: ve }} onPress={() => setVe(!ve)} style={{ minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18 }}><Tx t={16.5} p="m" c="#fff">{fallos.length > 1 ? t('fallasteN', { n: fallos.length }) : t('fallasteUna')}</Tx><View style={{ transform: [{ rotate: ve ? '90deg' : '0deg' }] }}><Icono n="chevron-right" s={19} c="#fff" /></View></Pressable>}
+        {ve && <View style={{ backgroundColor: '#fff', borderRadius: 10, paddingHorizontal: 16, paddingTop: 12 }}><Tx t={14.5} c={C.gris}>{t('vuelveA')}</Tx>{fallos.map((id) => { const x = items.find((y) => y.id === id)!; return <View key={id} style={s.leccion}>{x.f === 'senal' ? <View style={{ marginBottom: 6 }}><Senal id={x.senal} s={62} /></View> : <Tx t={15} c={C.gris}>{enunciado(x, i)}</Tx>}<Tx t={16.5} p="m">{correcta(x, i)}</Tx><Tx t={15}>{porque(x, i)}</Tx></View>; })}</View>}
       </ScrollView>
-      <View style={s.pie}><Boton id="otra" t={quedan ? t('memorizarMas', { n: LARGO }) : t('repasarHoy', { n: LARGO })} icono="arrow-right" alTocar={otra} /><Pressable testID="listo" accessibilityRole="button" onPress={alSalir} style={{ minHeight: 50, justifyContent: 'center' }}><Tx t={16.5} p="m" c={C.verde} centro>{t('aInicio')}</Tx></Pressable></View>
+      <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 4 }}><Tx t={15} p="m" c="#CFE6DA" style={{ marginBottom: 7 }}>{t('sigue')}</Tx><Boton grande tono="claro" id="otra" t={titulo} sub={sub} icono="arrow-right" alTocar={seguir} /><Pressable testID="listo" accessibilityRole="button" onPress={alSalir} style={{ minHeight: 50, justifyContent: 'center' }}><Tx t={16.5} p="m" c="#fff" centro>{t('aInicio')}</Tx></Pressable></View>
     </View>
   );
 }
 const s = StyleSheet.create({
-  panel: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 18, borderTopWidth: 5 },
-  leccion: { paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.linea }, pie: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 6, borderTopWidth: 1, borderTopColor: C.linea },
+  panel: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 14, borderTopWidth: 5, boxShadow: '0px -6px 20px rgba(10,20,15,.14)' },
+  leccion: { paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.linea },
 });

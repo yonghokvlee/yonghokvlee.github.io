@@ -46,12 +46,12 @@ const Brazos = React.memo(function Brazos({ e }: { e: Escena }) {
     </>
   );
 });
-const LETRERO = { NS: { left: '50%', top: 10 }, EO: { left: 8, top: '50%' } } as const;
+const LETRERO = (x: 'NS' | 'EO', corta: number) => (x === 'NS' ? { left: '50%', top: 10 + corta } as const : { left: 8 + corta, top: '50%' } as const);
 /** El cruce vacío, para el juego de dirigir el tránsito. */
 export const Fondo = React.memo(({ lado, ancho }: { lado: number; ancho: number }) => { const k = lado / LADO; return <Svg width={ancho} height={lado} viewBox={`${(LADO - ancho / k) / 2} 0 ${ancho / k} ${LADO}`}><Manzanas /><Brazos e={VACIO} /></Svg>; });
 const VACIO: Escena = { autos: [] };
 export type EstadoCruce = 'espera' | 'bien' | 'mal';
-export function CruceVivo({ e, orden, lado, ancho = lado, idioma, estado, toque, alTocar, prende, llama }: { e: Escena; orden: Auto['id'][]; lado: number; ancho?: number; idioma: Idioma; estado: EstadoCruce; toque: string | null; alTocar: (id: Auto['id']) => void; prende: boolean; llama?: boolean }) {
+export function CruceVivo({ e, orden, lado, ancho = lado, idioma, estado, toque, alTocar, prende, llama, numera, corta = 0 }: { /** en vez de letras, enseña en qué orden pasan */ numera?: boolean; /** lo que tapa el marco por cada lado */ corta?: number; e: Escena; orden: Auto['id'][]; lado: number; ancho?: number; idioma: Idioma; estado: EstadoCruce; toque: string | null; alTocar: (id: Auto['id']) => void; prende: boolean; llama?: boolean }) {
   const k = lado / LADO, rutas = useMemo(() => e.autos.map((v) => camino(e, v)), [e]);
   const avance = useRef(e.autos.map(() => new Animated.Value(0))).current, entra = useRef(new Animated.Value(0)).current, vuelve = useRef(new Animated.Value(1)).current;
   const [salio, setSalio] = useState(false);
@@ -71,7 +71,7 @@ export function CruceVivo({ e, orden, lado, ancho = lado, idioma, estado, toque,
       {e.autos.map((v, i) => {
         const r = rutas[i], [, h] = TALLA[v.k], pasos = r.map((_, j) => j / (r.length - 1)), x = avance[i];
         const giro = (['S', 'O', 'N', 'E'].indexOf(v.a) - ['S', 'O', 'N', 'E'].indexOf(v.de) + 4) % 4, pide = v.k === 'peaton' || v.k === 'bici' || e.glorieta ? undefined : giro === 1 ? 'izq' : giro === 3 ? 'der' : undefined;
-        const errado = estado === 'mal' && toque === v.id, bueno = estado !== 'espera' && orden[0] === v.id, dentro = Math.max(h, 46) * k, atras = enBrazo(v.de, 0, 60), sx = (atras.x - enBrazo(v.de, 0, 0).x) * k, sy = (atras.y - enBrazo(v.de, 0, 0).y) * k;
+        const pasa = orden.indexOf(v.id), errado = estado === 'mal' && toque === v.id, bueno = numera ? pasa === 0 : estado !== 'espera' && orden[0] === v.id, dentro = Math.max(h, 46) * k, atras = enBrazo(v.de, 0, 60), sx = (atras.x - enBrazo(v.de, 0, 0).x) * k, sy = (atras.y - enBrazo(v.de, 0, 0).y) * k;
         // La zona que se toca llega solo hasta la mitad del camino al vecino: tocar uno nunca marca al de al lado.
         const m = dentro / 2 + 10, z = { l: m, r: m, t: m, b: m };
         rutas.forEach((o, j) => { if (j === i) return; const dx = (o[0].x - r[0].x) * k, dy = (o[0].y - r[0].y) * k; const [l, d] = Math.abs(dx) >= Math.abs(dy) ? [dx < 0 ? 'l' : 'r', Math.abs(dx)] as const : [dy < 0 ? 't' : 'b', Math.abs(dy)] as const; z[l] = Math.min(z[l], d / 2); });
@@ -80,14 +80,14 @@ export function CruceVivo({ e, orden, lado, ancho = lado, idioma, estado, toque,
           <Animated.View key={v.id} pointerEvents="box-none" style={{ position: 'absolute', left: -dentro / 2, top: -dentro / 2, width: dentro, height: dentro, alignItems: 'center', justifyContent: 'center', opacity: vuelve, zIndex: v.k === 'peaton' ? 3 : 2, transform: [{ translateX: x.interpolate({ inputRange: pasos, outputRange: r.map((p) => p.x * k) }) }, { translateY: x.interpolate({ inputRange: pasos, outputRange: r.map((p) => p.y * k) }) }, { translateX: entra.interpolate({ inputRange: [0, 1], outputRange: [sx * quieto, 0] }) }, { translateY: entra.interpolate({ inputRange: [0, 1], outputRange: [sy * quieto, 0] }) }] }}>
             <View pointerEvents="none" style={{ width: dentro, height: dentro, alignItems: 'center', justifyContent: 'center' }}>
               <Animated.View style={{ transform: [{ rotate: x.interpolate({ inputRange: pasos, outputRange: r.map((p) => `${p.g}deg`) }) }] }}><Vehiculo k={v.k} color={v.color ?? (v.k === 'bus' ? PINTURA.A : PINTURA[v.id])} escala={k} pide={pide} prende={prende} sirena={v.k === 'ambulancia'} /></Animated.View>
-              <View style={{ position: 'absolute', ...(v.k === 'peaton' || v.k === 'bici' || v.k === 'moto' ? { left: dentro / 2 - 11 * k - 23 } : {}), width: 23, height: 23, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: errado ? C.rojo : bueno ? C.verde : elegido ? C.tinta : '#fff', borderWidth: 1.5, transform: [{ scale: llama && prende ? 1.22 : 1 }], borderColor: errado || bueno || elegido ? '#fff' : C.tinta }}><Text allowFontScaling={false} style={{ fontFamily: F.g, fontSize: 13, lineHeight: 17, color: errado || bueno || elegido ? '#fff' : C.tinta }}>{v.id}</Text></View>
+              <View style={{ position: 'absolute', ...(numera || v.k === 'peaton' || v.k === 'bici' || v.k === 'moto' ? { left: dentro / 2 - 11 * k - 23 } : {}), width: 23, height: 23, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: errado ? C.rojo : bueno ? C.verde : elegido ? C.tinta : '#fff', borderWidth: 1.5, transform: [{ scale: llama && prende ? 1.22 : 1 }], borderColor: errado || bueno || elegido ? '#fff' : C.tinta }}><Text allowFontScaling={false} style={{ fontFamily: F.g, fontSize: 13, lineHeight: 17, color: errado || bueno || elegido ? '#fff' : C.tinta }}>{numera ? pasa + 1 : v.id}</Text></View>
             </View>
             <Pressable testID={`auto-${v.id}`} accessibilityRole="button" accessibilityLabel={v.id} disabled={estado !== 'espera'} onPress={() => alTocar(v.id)} style={{ position: 'absolute', left: dentro / 2 - z.l, top: dentro / 2 - z.t, width: z.l + z.r, height: z.t + z.b }} />
           </Animated.View>
         );
       })}
       {e.postes?.map((p) => { const q = enBrazo(p.b, 254, 284), s = 50 * k, sem = p.s !== 'alto' && p.s !== 'ceda'; return <View key={p.b} pointerEvents="none" style={{ position: 'absolute', left: q.x * k - s / 2, top: q.y * k - s / 2, zIndex: 4 }}>{sem ? <Semaforo s={s} cual={p.s.startsWith('rojo') ? 0 : p.s === 'verde' ? 2 : 1} apagado={p.s.endsWith('Int') && !prende} /> : <Senal id={p.s} s={s * 0.86} />}</View>; })}
-      {(['NS', 'EO'] as const).map((x) => e.nombres?.[x] && <View key={x} pointerEvents="none" style={{ position: 'absolute', zIndex: 5, ...LETRERO[x], transform: x === 'NS' ? [{ translateX: '-50%' }] : [{ translateY: '-50%' }], backgroundColor: C.verde, borderRadius: 4, padding: 2 }}><View style={{ borderWidth: 1, borderColor: '#fff', borderRadius: 3, paddingHorizontal: 6, paddingTop: 3, paddingBottom: 1 }}><Text allowFontScaling={false} style={{ fontFamily: F.g, fontSize: 11.5, lineHeight: 15, color: '#fff' }}>{e.nombres[x]![idioma]}</Text></View></View>)}
+      {(['NS', 'EO'] as const).map((x) => e.nombres?.[x] && <View key={x} pointerEvents="none" style={{ position: 'absolute', zIndex: 5, ...LETRERO(x, corta), transform: x === 'NS' ? [{ translateX: '-50%' }] : [{ translateY: '-50%' }], backgroundColor: C.verde, borderRadius: 4, padding: 2 }}><View style={{ borderWidth: 1, borderColor: '#fff', borderRadius: 3, paddingHorizontal: 6, paddingTop: 3, paddingBottom: 1 }}><Text allowFontScaling={false} style={{ fontFamily: F.g, fontSize: 11.5, lineHeight: 15, color: '#fff' }}>{e.nombres[x]![numera ? 'es' : idioma]}</Text></View></View>)}
     </View></View>
   );
 }

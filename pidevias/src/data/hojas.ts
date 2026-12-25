@@ -1,0 +1,195 @@
+import type { Raya } from './tipos.ts';
+/** Todo el temario repartido en hojas: primero se lee la hoja y enseguida se contestan sus preguntas. */
+export type Trio = [string, string, string];
+export type Pieza =
+  /** Lo que hay que ver de un golpe: a la izquierda el dato, a la derecha qué es. */
+  | { k: 'tabla'; t?: Trio; f: [string | Trio, Trio][] }
+  | { k: 'senales'; ids: string[] }
+  | { k: 'rayas'; f: [Raya, Trio][] }
+  | { k: 'colores'; f: [string, Trio, Trio][] }
+  | { k: 'cruces'; f: [string, Trio][] }
+  | { k: 'dibujos'; f: [string, Trio][] }
+  /** Una frase para que se quede. */
+  | { k: 'truco'; x: Trio };
+export type Hoja = { id: string; t: Trio; /** señal o dibujo que la identifica en la lista */ icono: string; items: string; p: Pieza[] };
+const S = (ids: string) => ids.split(' ').map((x) => `s-${x}`).join(' ');
+const MANDAN = 'alto ceda noEstacionar horario silencio velMax pesoMax alturaMax anchoMax noDerecha noIzquierda noVuelta';
+const CAMINO = 'curvaCerrada curva curvas curvasPron ye te cruce lateral lateralInc estrecho puente';
+const PELIGRO = 'tren trenBarrera resbaloso pendiente derrumbes peatones escuela ninos ganado alturaProx anchoProx';
+const GUIAN = 'hospital primeros gasolinera mecanico restaurante telefono parada aeropuerto turicentro silla';
+export const HOJAS: Hoja[] = [
+  { id: 'mandan', t: ['Señales que mandan', 'Signs that give orders', '지시하는 표지판'], icono: 'alto', items: `${S(MANDAN)} y3 y4 y8 y10`, p: [
+    { k: 'senales', ids: MANDAN.split(' ') },
+    { k: 'truco', x: ['Rectángulo blanco de pie: te manda. Fondo rojo: si no hacés caso, el accidente es grave.', 'Upright white rectangle: it’s an order. Red background: ignore it and the crash is serious.', '세로로 긴 흰 네모는 명령이에요. 빨간 바탕은 어기면 큰 사고가 나는 곳이에요.'] },
+  ] },
+  { id: 'pintura', t: ['Lo pintado en la calle', 'What’s painted on the road', '길바닥의 선'], icono: 'raya', items: 'h1 h2 h3 h4 h5 h6 h8 h9 h10 h11 e5 h7', p: [
+    { k: 'rayas', f: [
+      ['amarilla', ['Amarilla continua: vienen de frente y no se rebasa', 'Solid yellow: oncoming traffic, no passing', '노란 실선: 맞은편에서 차가 와요. 추월 금지']],
+      ['amarillaD', ['Amarilla cortada: rebasás si el otro carril está libre', 'Broken yellow: pass if the other lane is clear', '노란 점선: 맞은편이 비면 추월할 수 있어요']],
+      ['blanca', ['Blanca continua: van con vos, no cambiés de carril', 'Solid white: same direction, stay in your lane', '흰 실선: 같은 방향. 차로를 바꾸면 안 돼요']],
+      ['blancaD', ['Blanca cortada: podés cambiar de carril', 'Broken white: you may change lanes', '흰 점선: 차로를 바꿔도 돼요']],
+      ['alto', ['Blanca ancha: hasta aquí llegás para detenerte', 'Wide white line: stop here', '굵은 흰 선: 여기까지 와서 멈춰요']],
+      ['cebra', ['Cebra: nadie se estaciona encima', 'Crosswalk: nobody parks on it', '횡단보도: 그 위에는 누구도 주차 못 해요']],
+    ] },
+    { k: 'colores', f: [
+      ['#C4161C', ['Orilla roja', 'Red curb', '빨간 가장자리'], ['No estacionar, las 24 horas', 'No parking, 24 hours a day', '24시간 주차 금지']],
+      ['#1B5FAA', ['Parqueo azul', 'Blue parking', '파란 주차 칸'], ['Discapacidad, embarazadas y tercera edad', 'People with disabilities, pregnant women, the elderly', '장애인, 임산부, 노인 자리']],
+    ] },
+    { k: 'truco', x: ['Continua no se cruza. Cortada sí.', 'Solid: don’t cross. Broken: you can.', '이어진 선은 넘지 않고, 끊긴 선은 넘어도 돼요.'] },
+  ] },
+  { id: 'alcohol', t: ['Alcohol, sueño y teléfono', 'Alcohol, sleep and phone', '술, 졸음, 휴대폰'], icono: 'bottle', items: 'f2 f1 f3 f4 f5 f6 f7 f12 f9 f8 b19 p10 f11', p: [
+    { k: 'tabla', t: ['Los 3 riesgos principales', 'The 3 main risks', '3대 위험 요인'], f: [
+      ['1', ['Velocidad: la que más choques causa', 'Speed: causes the most crashes', '속도: 사고를 가장 많이 내요']], ['2', ['Alcohol', 'Alcohol', '술']], ['3', ['Distractores: adentro, comer. Afuera, una valla. El sueño también.', 'Distractions: inside, eating. Outside, a billboard. Sleepiness too.', '주의 분산: 차 안은 음식, 차 밖은 광고판. 졸음도 포함돼요.']],
+    ] },
+    { k: 'tabla', t: ['Lo que hace el alcohol', 'What alcohol does', '술을 마시면'], f: [
+      [['Vista', 'Sight', '시력'], ['Borrosa y con menos campo', 'Blurry, with a narrower field', '흐려지고 시야가 좁아져요']], [['Reacción', 'Reaction', '반응'], ['Tardás más', 'You take longer', '느려져요']], [['Euforia', 'Euphoria', '들뜸'], ['Creés que hay menos peligro', 'You think there’s less danger', '위험을 작게 느껴요']],
+    ] },
+    { k: 'tabla', t: ['Manejar ebrio, aunque no choqués', 'Driving drunk, even with no crash', '음주 운전 (사고가 없어도)'], f: [
+      ['1 a 2', ['Años sin licencia', 'Years of suspension', '년 면허 정지']], ['Q5,000', ['Multa mínima. Llega a Q25,000.', 'Minimum fine. Goes up to Q25,000.', '최소 벌금. 최고 Q25,000']], ['4', ['Cosas consignadas: licencia, tarjeta, vehículo y conductor', 'Things taken: license, registration card, vehicle and driver', '가지를 가져가요: 면허, 등록증, 차, 운전자까지']],
+    ] },
+  ] },
+  { id: 'velocidad', t: ['Velocidad y distancia', 'Speed and distance', '속도와 거리'], icono: 'velMax', items: 'k1 k2 k3 k4 k5 k6 k7 k8 k9 k10 v2 v3 v4 v1 v7 f10 d8 v5 v6 u11', p: [
+    { k: 'tabla', t: ['En la ciudad: subí de 10 en 10', 'In town: go up by tens', '시내: 10씩 올라가요'], f: [
+      ['30', ['Zona escolar', 'School zone', '학교 구역']], ['40', ['Vía local', 'Local street', '동네 길']], ['50', ['Arteria secundaria', 'Secondary arterial', '보조 간선도로']], ['60', ['Arteria principal', 'Main arterial', '주 간선도로']], ['80', ['Vía rápida (aquí salta el 70)', 'Expressway (70 is skipped)', '고속화도로 (70은 없어요)']], ['90', ['Autopista', 'Freeway', '고속도로']],
+    ] },
+    { k: 'tabla', t: ['Fuera de la ciudad', 'Outside town', '시외'], f: [
+      ['100', ['Autopista: el más alto', 'Freeway: the highest', '고속도로: 가장 높아요']], ['80', ['Carretera principal', 'Main highway', '주요 국도']], ['60', ['Carretera secundaria', 'Secondary highway', '보조 국도']], ['40', ['Camino, como los de terracería', 'Minor road, such as a dirt road', '비포장길 같은 좁은 길']],
+    ] },
+    { k: 'tabla', t: ['Los otros números', 'The other numbers', '나머지 숫자'], f: [
+      ['60', ['Mínima en autopista y vía rápida', 'Minimum on freeways and expressways', '고속도로 최저 속도']], ['−10', ['Pesado o con remolque, en la ciudad', 'Heavy or towing, in town', '대형차·견인차, 시내']], ['−20', ['Pesado, en autopista y carretera principal', 'Heavy, on freeways and main highways', '대형차, 고속도로와 주요 국도']], ['3 s', ['Distancia con el de adelante. Pesado, 7 s.', 'Gap to the car ahead. Heavy: 7 s.', '앞차와의 간격. 대형차는 7초']], ['50', ['Con gente en la palangana', 'With people in the pickup bed', '짐칸에 사람을 태웠을 때']],
+    ] },
+  ] },
+  { id: 'camino', t: ['Señales de curvas y cruces', 'Signs for curves and junctions', '커브와 교차로 표지판'], icono: 'curvas', items: `y1 y2 ${S(CAMINO)}`, p: [
+    { k: 'senales', ids: CAMINO.split(' ') },
+    { k: 'truco', x: ['Rombo amarillo con dibujo negro: te avisa. El dibujo es el camino visto desde arriba.', 'Yellow diamond, black drawing: a warning. The drawing is the road seen from above.', '노란 마름모에 검은 그림은 주의 표지예요. 그림은 위에서 본 길 모양이에요.'] },
+  ] },
+  { id: 'paso', t: ['¿Quién pasa primero?', 'Who goes first?', '누가 먼저 갈까?'], icono: 'ceda', items: 'x1 x15 x2 x3 x4 x5 x7 x8 x9 g1 g3 g14 g12 e14 a3 b10 r12 r22', p: [
+    { k: 'tabla', t: ['En este orden', 'In this order', '이 순서예요'], f: [
+      ['1', ['Emergencia con sirena, aunque tenga rojo', 'Emergency vehicle with siren, even on red', '사이렌 켠 긴급 차량 (빨간불이어도)']], ['2', ['Peatón', 'Person on foot', '보행자']], ['3', ['Bicicleta', 'Bicycle', '자전거']], ['4', ['Vehículos de motor', 'Motor vehicles', '자동차와 오토바이']],
+    ] },
+    { k: 'cruces', f: [
+      ['x2', ['Sin señal, vías locales: la avenida va antes que la calle', 'No signs, local streets: the avenida goes before the calle', '표지판 없는 동네 길: 아베니다가 카예보다 먼저']],
+      ['x3', ['Vías iguales: pasa el que viene por tu derecha', 'Equal roads: whoever comes from your right', '같은 급의 길: 내 오른쪽에서 오는 차가 먼저']],
+      ['x4', ['Redondel: pasa el que ya está adentro', 'Roundabout: whoever is already inside', '회전교차로: 이미 안에 있는 차가 먼저']],
+      ['x9', ['Virar a la izquierda: esperás al que viene de frente', 'Turning left: wait for oncoming traffic', '좌회전: 맞은편 차를 먼저 보내요']],
+    ] },
+    { k: 'truco', x: ['El que se mueve, espera: virar, cambiar de carril o salir del parqueo. El pidevías avisa, no da la vía.', 'Whoever makes a move waits: turning, changing lanes, leaving a parking spot. The turn signal informs; it doesn’t give you priority.', '움직임을 바꾸는 쪽이 기다려요. 회전, 차로 변경, 주차 자리에서 나올 때 모두요. 깜빡이는 알림일 뿐 우선권이 아니에요.'] },
+  ] },
+  { id: 'averia', t: ['Equipo, averías y choques', 'Equipment, breakdowns, crashes', '장비, 고장, 사고'], icono: 'triangle', items: 'n1 c4 n2 n3 n4 n5 d6 c11 d4 d5 d1 d2 c1 c2 c3 e9 d3 c16 e10 b8', p: [
+    { k: 'tabla', t: ['Lo que el carro lleva por ley', 'What the car must carry', '차에 꼭 있어야 하는 것'], f: [
+      ['4', ['Pidevías, uno en cada esquina', 'Turn signals, one per corner', '방향지시등, 모서리마다 하나']], ['2', ['Luces de freno atrás', 'Brake lights at the back', '뒤쪽 브레이크등']], ['2', ['Triángulos reflectivos', 'Reflective triangles', '반사 삼각대']], ['2', ['Placas: adelante y atrás. La de atrás, iluminada.', 'Plates: front and back. The back one lit.', '번호판: 앞과 뒤. 뒤쪽은 조명 필수']], ['1', ['Llanta de repuesto con su herramienta', 'Spare tire with its tools', '예비 타이어와 공구']], ['+', ['Retrovisores: interior y exterior', 'Mirrors: inside and outside', '거울: 실내와 실외']],
+    ] },
+    { k: 'tabla', t: ['Si se te arruina', 'If it breaks down', '차가 고장 나면'], f: [
+      ['2 h', ['Para repararlo en la ciudad', 'To fix it in town', '시내에서 고칠 수 있는 시간']], ['12 h', ['En carretera. Después, grúa.', 'On the highway. Then, tow truck.', '국도에서. 그다음은 견인']], ['2 min', ['Parado en un túnel: apagá el motor', 'Stopped in a tunnel: engine off', '터널에 멈췄을 때 시동 끄기까지']],
+    ] },
+    { k: 'truco', x: ['Choque: 1 parar con luces de emergencia, 2 triángulos, 3 limpiar la vía. En doble vía, un triángulo hacia cada lado.', 'Crash: 1 stop with hazards on, 2 triangles, 3 clear the road. On a two-way road, one triangle facing each way.', '사고가 나면 1 비상등 켜고 정지, 2 삼각대, 3 길 치우기. 양방향 길이면 삼각대를 양쪽에 하나씩.'] },
+  ] },
+  { id: 'manda', t: ['Agente, semáforo y señales', 'Officer, lights and signs', '경찰, 신호등, 표지판'], icono: 'semRojo', items: 'x14 w15 w17 w16 w18 l8 l9 l10 w29 w26 w27 w28 r7 w24 w25', p: [
+    { k: 'tabla', t: ['Si se contradicen, manda el de arriba', 'If they disagree, the top one wins', '서로 다르면 위쪽을 따라요'], f: [
+      ['1', ['Agente', 'Officer', '교통경찰']], ['2', ['Señal de obras', 'Roadworks sign', '공사 표지판']], ['3', ['Semáforo', 'Traffic light', '신호등']], ['4', ['Señal vertical', 'Road sign', '세운 표지판']], ['5', ['Pintura en la calle', 'Road marking', '길바닥 표시']],
+    ] },
+    { k: 'dibujos', f: [
+      ['semRojoInt', ['Rojo que parpadea: alto completo, después cedés', 'Flashing red: full stop, then yield', '빨간불 깜빡임: 완전히 멈추고 양보']], ['semAmarilloInt', ['Amarillo que parpadea: pasás con cuidado', 'Flashing amber: go with care', '노란불 깜빡임: 조심해서 통과']], ['semAmarillo', ['Amarillo fijo: parás, salvo que ya no alcancés a frenar', 'Steady amber: stop, unless you can’t brake in time', '노란불: 멈춰요. 이미 너무 가까우면 조심해서 통과']], ['semVerdeInt', ['Verde que parpadea: se acaba el tiempo', 'Flashing green: time is running out', '초록불 깜빡임: 시간이 다 됐어요']],
+    ] },
+    { k: 'truco', x: ['En rojo no se vira a la derecha, salvo que una señal lo permita.', 'No right turn on red, unless a sign allows it.', '빨간불에는 우회전도 안 돼요. 허용 표지판이 있을 때만 돼요.'] },
+  ] },
+  { id: 'parqueo', t: ['Dónde no te parqueás', 'Where you can’t park', '주차하면 안 되는 곳'], icono: 'noEstacionar', items: 'e2 e1 b6 b5 b4 b3 b7 e4 e7 e8 e6 e12 q1 q2 q3 e3 a6', p: [
+    { k: 'tabla', t: ['Los metros que dejás libres', 'Meters to keep clear', '비워 둬야 하는 거리'], f: [
+      ['25 cm', ['Lo más lejos del bordillo', 'The farthest from the curb', '인도 턱과의 최대 거리']], ['5 m', ['Esquina', 'Corner', '길모퉁이']], ['10 m', ['Antes del paso de peatones', 'Before a crosswalk', '횡단보도 앞']], ['30 m', ['De otro parqueado enfrente, en doble vía', 'From a car parked across a two-way street', '왕복 2차로 건너편에 주차된 차에서']], ['50 m', ['Curvas y cuestas sin vista', 'Curves and blind hills', '커브와 안 보이는 언덕']], ['80 m', ['Antes del tren', 'Before a railway', '철길 앞']], ['100 m', ['Túneles y puentes', 'Tunnels and bridges', '터널과 다리']],
+    ] },
+    { k: 'tabla', f: [
+      ['2 min', ['Menos de dos minutos es parar. Más, es estacionar.', 'Under two minutes is stopping. More is parking.', '2분 미만은 정차, 넘으면 주차예요.']], [['Nunca', 'Never', '금지'], ['Doble fila, hidrante, banqueta, entrada, rampa, parada de bus', 'Double row, hydrant, sidewalk, driveway, ramp, bus stop', '이중 주차, 소화전, 인도, 차고 입구, 경사로, 버스 정류장']], [['Al dejarlo', 'Leaving it', '세울 때'], ['Motor apagado, freno de mano y en primera o reversa', 'Engine off, handbrake on, in first or reverse', '시동 끄고, 주차 브레이크, 기어는 1단이나 후진']],
+    ] },
+  ] },
+  { id: 'peligro', t: ['Señales de peligro', 'Danger signs', '위험 표지판'], icono: 'ganado', items: `y5 y9 ${S(PELIGRO)} c13`, p: [
+    { k: 'senales', ids: PELIGRO.split(' ') },
+    { k: 'truco', x: ['Están antes del peligro, para darte tiempo. Tren sin barrera: mirás a los dos lados.', 'They stand before the danger, to give you time. Railway without a barrier: look both ways.', '위험한 곳보다 앞에 세워서 준비할 시간을 줘요. 차단기 없는 철길에서는 양쪽을 살펴요.'] },
+  ] },
+  { id: 'rebasar', t: ['Rebasar, virar y retroceder', 'Passing, turning, reversing', '추월, 회전, 후진'], icono: 'noIzquierda', items: 'r1 r2 b1 b2 r4 r5 r6 r15 r16 r3 r18 r13 r19 r8 r11 r10 c9 b11 a7', p: [
+    { k: 'tabla', t: ['No se rebasa', 'No passing', '추월 금지'], f: [
+      ['50 m', ['Antes y encima de un paso de peatones', 'Before and on a crosswalk', '횡단보도 앞과 그 위']], ['80 m', ['Antes y encima de la línea del tren', 'Before and on the railway', '철길 앞과 그 위']], [['Sin vista', 'No view', '안 보일 때'], ['Curvas, cuestas o detrás de un bus', 'Curves, hills or behind a bus', '커브, 언덕, 버스 뒤']], [['Cruce', 'Junction', '교차로'], ['Salvo dos carriles o más por sentido', 'Unless there are two or more lanes each way', '한 방향 2차로 이상이면 예외']],
+    ] },
+    { k: 'tabla', t: ['Cómo se hace', 'How to do it', '하는 법'], f: [
+      [['Rebasar', 'Pass', '추월'], ['Por la izquierda. Por la derecha, si el de adelante va a virar a la izquierda.', 'On the left. On the right only if the car ahead is turning left.', '왼쪽으로. 앞차가 좌회전할 때만 오른쪽으로']], [['Te rebasan', 'Being passed', '추월당할 때'], ['Pegate a la derecha y no acelerés', 'Keep right and don’t speed up', '오른쪽에 붙고 속도를 내지 않아요']], [['Derecha', 'Right turn', '우회전'], ['Desde el carril derecho, pegado al bordillo', 'From the right lane, close to the curb', '오른쪽 차로에서 인도에 붙어서']], [['Izquierda', 'Left turn', '좌회전'], ['Pegado a la línea del centro, en tu lado', 'By the center line, on your side', '내 쪽 중앙선에 붙어서']], ['20 m', ['Lo más que podés retroceder', 'The farthest you can reverse', '후진할 수 있는 최대 거리']],
+    ] },
+  ] },
+  { id: 'luces', t: ['Luces y señas con el brazo', 'Lights and arm signals', '전조등과 손 신호'], icono: 'brazoArriba', items: 'l3 a5 b9 l16 l12 a4 l13 l14 l1 l5 l4 l2 l15 l6', p: [
+    { k: 'dibujos', f: [
+      ['brazoArriba', ['Arriba: voy a la derecha', 'Up: turning right', '위로: 오른쪽으로 가요']], ['brazoAbajo', ['Abajo: voy a la izquierda', 'Down: turning left', '아래로: 왼쪽으로 가요']], ['brazoFreno', ['Recto, mano arriba y abajo: voy a frenar', 'Straight, hand up and down: braking', '옆으로 뻗고 손을 위아래로: 멈춰요']], ['brazoAtras', ['Recto, palma hacia atrás: voy a retroceder', 'Straight, palm facing back: reversing', '옆으로 뻗고 손바닥을 뒤로: 후진해요']],
+    ] },
+    { k: 'tabla', f: [
+      [['Siempre', 'Always', '항상'], ['Del ocaso al amanecer, y en túneles. En moto, también de día.', 'Sunset to sunrise, and in tunnels. Motorcycles, by day too.', '해 질 때부터 뜰 때까지, 그리고 터널. 오토바이는 낮에도']], [['Baja', 'Low beam', '하향등'], ['Si viene alguien de frente, y con lluvia fuerte', 'When someone’s coming, and in heavy rain', '맞은편에서 차가 올 때, 폭우일 때']], [['Emergencia', 'Hazards', '비상등'], ['Detenido en una vía rápida', 'Stopped on an expressway', '고속화도로에 멈췄을 때']], [['Blanca atrás', 'White, rear', '뒤쪽 흰 불'], ['Va a retroceder', 'It’s going to reverse', '후진한다는 뜻']], [['Bocina', 'Horn', '경적'], ['Solo para evitar un accidente', 'Only to avoid an accident', '사고를 막을 때만']],
+    ] },
+  ] },
+  { id: 'guian', t: ['Señales que guían y colores', 'Guide signs and colors', '안내 표지판과 색깔'], icono: 'hospital', items: `y6 ${S(GUIAN)} w19 w21 w22 w23 y7 b13`, p: [
+    { k: 'colores', f: [
+      ['#C4161C', ['Rojo', 'Red', '빨강'], ['Peligro', 'Danger', '위험']], ['#F2B51D', ['Amarillo', 'Yellow', '노랑'], ['Precaución', 'Caution', '주의']], ['#00623A', ['Verde', 'Green', '초록'], ['Seguridad', 'Safety', '안전']], ['#1B5FAA', ['Azul', 'Blue', '파랑'], ['Información', 'Information', '정보']], ['#F07C1B', ['Naranja', 'Orange', '주황'], ['Emergencia. También las obras.', 'Emergency. Roadworks too.', '비상. 공사 표지판도']],
+    ] },
+    { k: 'senales', ids: GUIAN.split(' ') },
+  ] },
+  { id: 'pie', t: ['A pie', 'On foot', '걸을 때'], icono: 'peatones', items: 'g16 b12 g2 t8 b14 t9 g9 t7 t5 t6', p: [
+    { k: 'tabla', f: [
+      [['Cruzar', 'Cross', '건널 때'], ['En la esquina y recto. Con amarillo ya no se empieza.', 'At the corner, straight across. Don’t start on amber.', '길모퉁이에서 곧게. 노란불이면 시작하지 않아요']], [['Jamás', 'Never', '금지'], ['En una curva, ni por delante o detrás de un bus', 'On a curve, or in front of or behind a bus', '커브, 그리고 버스 바로 앞이나 뒤']], [['Carretera', 'Highway', '국도'], ['Por la orilla, de frente a los carros', 'On the edge, facing traffic', '길 가장자리로, 차를 마주 보고']], [['De noche', 'At night', '밤'], ['Ropa clara o brillante', 'Light or bright clothes', '밝은 옷']],
+    ] },
+    { k: 'truco', x: ['Quien empuja su moto apagada o va en silla de ruedas también es peatón. El pasajero participa de forma indirecta.', 'Someone pushing a switched-off motorcycle or in a wheelchair is a pedestrian too. A passenger takes part indirectly.', '시동 끈 오토바이를 밀거나 휠체어를 탄 사람도 보행자예요. 승객은 교통에 간접적으로 참여해요.'] },
+  ] },
+  { id: 'adentro', t: ['Pasajeros, niños y carga', 'Passengers, children, cargo', '승객, 아이, 짐'], icono: 'users', items: 't11 t12 t10 g11 g5 g6 d7 g13 b15 b16 t13 d10 d9 c12', p: [
+    { k: 'tabla', f: [
+      ['70 %', ['Más posibilidad de vivir con cinturón', 'Better odds of surviving with a seat belt', '안전벨트를 매면 높아지는 생존 가능성']], ['8', ['Años: hasta ahí, silla para niños', 'Years: use a child seat until then', '살까지 어린이 카시트']], ['½', ['Plaza: así cuenta un menor de 12 en el bus', 'Seat: how a child under 12 counts on a bus', '명: 버스에서 12살 미만을 세는 법']], ['12', ['Personas en palangana corta. En larga, 16.', 'People in a short pickup bed. Long bed: 16.', '명: 짧은 짐칸. 긴 짐칸은 16명']], [['Rojo', 'Red', '빨강'], ['Bandera en la carga que sobresale de día', 'Flag on cargo that sticks out by day', '낮에 튀어나온 짐에 다는 깃발']],
+    ] },
+    { k: 'truco', x: ['¿Quién responde por los pasajeros, el cinturón y la carga? Siempre el conductor.', 'Who answers for passengers, seat belts and cargo? Always the driver.', '승객, 안전벨트, 짐은 누구 책임일까요? 언제나 운전자예요.'] },
+  ] },
+  { id: 'papeles', t: ['Licencias, multas y autoridades', 'Licenses, fines, authorities', '면허, 범칙금, 기관'], icono: 'id', items: 'p1 t19 b17 p2 t18 p3 p4 p5 p12 b18 p6 p7 p8 p9 p13 p14 p11 t14 t16 t17 t15', p: [
+    { k: 'tabla', t: ['Qué maneja cada licencia', 'What each license covers', '면허별로 몰 수 있는 차'], f: [
+      ['A', ['Todo, también cabezales', 'Everything, tractor-trailers too', '트레일러까지 전부']], ['B', ['Cobrando, menos cabezales', 'For pay, except tractor-trailers', '돈 받고 운전. 트레일러는 제외']], ['C', ['Hasta 3.5 toneladas, sin cobrar', 'Up to 3.5 metric tons, not for pay', '3.5톤까지, 돈은 못 받아요']], ['M', ['Motos', 'Motorcycles', '오토바이']], ['E', ['Maquinaria agrícola e industrial', 'Farm and industrial machinery', '농업·산업용 기계']],
+    ] },
+    { k: 'tabla', t: ['Números', 'Numbers', '숫자'], f: [
+      ['16', ['Años para C o M, con autorización', 'Years old for C or M, with authorization', '살부터 C·M종 (허락 필요)']], ['1 a 5', ['Años que dura la licencia', 'Years a license lasts', '년: 면허 기간']], ['Q200', ['No portarla. Vencida, Q300. Sin tener, Q400.', 'Not carrying it. Expired, Q300. None at all, Q400.', '면허 미소지. 만료는 Q300, 무면허는 Q400']], ['25 %', ['Descuento si pagás en 5 días hábiles', 'Discount if you pay within 5 business days', '할인: 영업일 5일 안에 내면']], ['3', ['Multas en un año: te la pueden suspender', 'Fines in a year: it can be suspended', '번: 1년에 이만큼 걸리면 정지될 수 있어요']],
+    ] },
+    { k: 'truco', x: ['La licencia la da el Departamento de Tránsito de la PNC, nunca la municipalidad. La PMT solo manda en su municipio.', 'Licenses come from the PNC’s Traffic Department, never the town hall. The PMT only has authority in its own town.', '면허는 경찰(PNC) 교통국이 줘요. 시청은 못 줘요. 시 교통경찰(PMT)은 그 시 안에서만 권한이 있어요.'] },
+  ] },
+  { id: 'calle', t: ['Partes de la calle', 'Parts of the road', '도로의 각 부분'], icono: 'road', items: 'w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 t1 t2 t3 t4 t20', p: [
+    { k: 'tabla', f: [
+      [['Avenida', 'Avenida', '아베니다'], ['Norte a sur', 'North to south', '남북']], [['Calle', 'Calle', '카예'], ['Este a oeste', 'East to west', '동서']], [['Calzada', 'Calzada', '칼사다'], ['Donde circulan los carros. Se divide en carriles.', 'Where cars travel. It’s split into lanes (carriles).', '차가 다니는 부분. 차로(carril)로 나뉘어요']], [['Arcén', 'Arcén', '아르센'], ['Hombro, solo para emergencias', 'Shoulder, for emergencies only', '갓길. 비상시에만']], [['Acera', 'Acera', '아세라'], ['Banqueta, para peatones', 'Sidewalk, for people on foot', '인도. 보행자용']], [['Refugio', 'Refugio', '레푸히오'], ['Zona para peatones a media calzada', 'Safe spot for people mid-road', '길 가운데 보행자 대피 공간']], [['Mediana', 'Mediana', '메디아나'], ['Camellón: separa las calzadas', 'Median: separates the roadways', '중앙 분리대']], [['Isleta', 'Isleta', '이슬레타'], ['Encauza a los carros en el cruce', 'Channels cars at a junction', '교차로에서 차를 유도하는 섬']], [['Bahía', 'Bahía', '바이아'], ['Para detenerse sin estorbar', 'To stop without blocking', '길을 막지 않고 멈추는 자리']],
+    ] },
+    { k: 'tabla', t: ['Los 4 factores del tránsito', 'The 4 factors of traffic', '교통의 4요소'], f: [
+      ['80 %', ['Humano: causa la mayoría', 'Human: causes most crashes', '사람: 사고 원인의 대부분']], [['Vehicular', 'Vehicle', '차량'], ['El carro', 'The car', '자동차']], [['Vial', 'Road', '도로'], ['La calle: diseño y señales', 'The road: design and signs', '길의 설계와 표지']], [['Entorno', 'Environment', '환경'], ['Lluvia, neblina, geografía', 'Rain, fog, terrain', '비, 안개, 지형']],
+    ] },
+  ] },
+  { id: 'motor', t: ['Cómo funciona el carro', 'How the car works', '자동차의 구조'], icono: 'engine', items: 'm4 c8 m5 m3 m17 m11 m1 m2 a1 a2 m12 m13 m14 m18', p: [
+    { k: 'tabla', f: [
+      [['Transmisión', 'Transmission', '변속 장치'], ['Lleva el movimiento a las ruedas', 'Takes the motion to the wheels', '엔진의 힘을 바퀴로 전해요']], [['Radiador', 'Radiator', '라디에이터'], ['Enfría el motor', 'Cools the engine', '엔진을 식혀요']], [['Aceite', 'Oil', '엔진 오일'], ['Reduce el desgaste', 'Reduces wear', '부품이 닳는 것을 줄여요']], [['Batería', 'Battery', '배터리'], ['Sistema eléctrico, con bujías y fusibles', 'Electrical system, with spark plugs and fuses', '전기 장치. 점화 플러그, 퓨즈도']], [['Suspensión', 'Suspension', '서스펜션'], ['Estabilidad, absorbe baches', 'Stability, absorbs bumps', '차를 안정시키고 충격을 흡수해요']], [['Llantas', 'Tires', '타이어'], ['Lo único que toca el suelo', 'The only part touching the ground', '땅에 닿는 유일한 부분']],
+    ] },
+    { k: 'tabla', t: ['Frenar', 'Braking', '브레이크'], f: [
+      [['Pie', 'Foot', '발'], ['Freno de servicio, para ir parando', 'Service brake, to slow and stop', '달리다 멈출 때 쓰는 브레이크']], [['Mano', 'Hand', '손'], ['Con el carro ya detenido', 'Once the car has stopped', '이미 멈춘 차를 고정할 때']], [['Normal', 'Normal', '보통'], ['Embrague y después freno', 'Clutch, then brake', '클러치 먼저, 그다음 브레이크']], [['Rápido', 'Fast', '고속'], ['En dos tiempos', 'In two stages', '두 번에 나눠 밟아요']],
+    ] },
+    { k: 'truco', x: ['Hasta 3.5 toneladas es ligero. Más, como un bus, es pesado.', 'Up to 3.5 metric tons is light. More, like a bus, is heavy.', '3.5톤까지는 소형, 버스처럼 넘으면 대형이에요.'] },
+  ] },
+  { id: 'revision', t: ['Seguridad y revisión del carro', 'Car safety and checks', '안전 장치와 점검'], icono: 'tool', items: 'm6 m7 c7 m9 m10 c5 c6 m15 m16 i1 i2 i3 i4 i5 i6 i7', p: [
+    { k: 'tabla', f: [
+      [['Activa', 'Active', '능동 안전'], ['Evita el choque: frenos, luces, llantas, dirección', 'Prevents the crash: brakes, lights, tires, steering', '사고를 막아요: 브레이크, 조명, 타이어, 핸들']], [['Pasiva', 'Passive', '수동 안전'], ['Reduce el daño: cinturón, bolsa de aire, apoyacabezas', 'Reduces harm: seat belt, airbag, headrest', '피해를 줄여요: 안전벨트, 에어백, 머리 받침']],
+    ] },
+    { k: 'tabla', t: ['Todo se revisa en frío', 'Check everything cold', '모두 식었을 때 점검해요'], f: [
+      [['Llantas', 'Tires', '타이어'], ['La presión, antes de circular', 'Pressure, before driving', '운전 전에 공기압']], [['Aceite', 'Oil', '오일'], ['Motor apagado, varilla limpia. Color ámbar.', 'Engine off, clean dipstick. Amber color.', '시동을 끄고 깨끗한 막대로. 호박색이 정상']], [['Radiador', 'Radiator', '라디에이터'], ['Caliente te quema', 'Hot, it will burn you', '뜨거울 때 열면 데어요']],
+    ] },
+    { k: 'truco', x: ['El apoyacabezas cuida el cuello. La bolsa de aire no reemplaza al cinturón.', 'The headrest protects your neck. An airbag doesn’t replace the seat belt.', '머리 받침은 목을 지켜요. 에어백이 있어도 벨트는 매야 해요.'] },
+  ] },
+  { id: 'moto', t: ['Lo propio de la moto', 'Motorcycle rules', '오토바이 규칙'], icono: 'helmet', items: 'g8 g7 j1 j7 j6 j2 j3 j4 j5 j10 g4 j8 j9', p: [
+    { k: 'tabla', f: [
+      [['Casco', 'Helmet', '헬멧'], ['Los dos, abrochado y con el número de placa', 'Both riders, fastened, with the plate number', '두 사람 모두. 번호판 번호를 붙여요']], [['Chaleco', 'Vest', '조끼'], ['Anaranjado, franjas plateadas y la placa atrás, a la vista', 'Orange, silver bands, plate number on the back, visible', '주황색에 은색 띠, 등에 번호. 가리면 안 돼요']], [['Luz baja', 'Low beam', '하향등'], ['Siempre encendida. Si no, Q200.', 'Always on. If not, Q200.', '항상 켜요. 안 켜면 Q200']], [['Freno', 'Brake light', '브레이크등'], ['Rojo', 'Red', '빨강']], [['Pidevías', 'Turn signals', '방향지시등'], ['Ámbar adelante. Atrás, ámbar o rojo.', 'Amber in front. Amber or red at the back.', '앞은 주황. 뒤는 주황이나 빨강']], [['Carril', 'Lane', '차로'], ['Uno completo. Entre carriles, Q500.', 'A whole one. Between lanes, Q500.', '한 차로를 다 써요. 사이로 다니면 Q500']],
+    ] },
+  ] },
+  { id: 'carga', t: ['Vehículos pesados y carga', 'Heavy vehicles and cargo', '대형차와 화물'], icono: 'truck', items: 'n7 n8 n9 n10 u1 u2 u3 u4 u5 u6 u7 u8 u9 u10', p: [
+    { k: 'tabla', t: ['Equipo de un pesado', 'Heavy vehicle equipment', '대형차 장비'], f: [
+      [['Extinguidor', 'Extinguisher', '소화기'], ['En condiciones de uso', 'Ready to use', '쓸 수 있는 상태로']], [['Cintas', 'Tape', '반사 띠'], ['Reflectivas, a los lados y atrás', 'Reflective, on the sides and back', '옆과 뒤']], [['Gálibo', 'Clearance lights', '차폭등'], ['Marcan lo más alto', 'Mark the highest parts', '가장 높은 곳을 표시해요']], [['Buses', 'Buses', '버스'], ['Intermitentes: ámbar adelante, rojas atrás', 'Flashers: amber in front, red at the back', '점멸등: 앞은 주황, 뒤는 빨강']],
+    ] },
+    { k: 'tabla', t: ['Carga', 'Cargo', '화물'], f: [
+      [['Tara', 'Tare', '공차 중량'], ['Peso sin gente ni carga', 'Weight without people or cargo', '사람과 짐이 없는 무게']], [['Peso bruto', 'Gross weight', '총중량'], ['Tara, ocupantes y carga', 'Tare, occupants and cargo', '차, 사람, 짐을 합친 무게']], ['3 m', ['Lo que puede salir atrás. Adelante, 2.', 'How far it may stick out behind. In front, 2.', '뒤로 나올 수 있는 길이. 앞은 2m']], ['40 cm', ['A cada lado', 'On each side', '양옆']], ['2 min', ['Mercancía en la calzada', 'Goods left on the road', '짐을 길에 둘 수 있는 시간']],
+    ] },
+  ] },
+  { id: 'pasajeros', t: ['Manejar un bus', 'Driving a bus', '버스 운전'], icono: 'parada', items: 'z1 z2 z3 z4 z5 z6 z7 z8 z9', p: [
+    { k: 'tabla', f: [
+      ['30 cm', ['Lo más lejos de la banqueta al parar', 'The farthest from the curb when stopping', '정차할 때 인도와의 최대 거리']], [['Derecho', 'Right', '오른쪽'], ['Tu carril, si no hay uno exclusivo', 'Your lane, if there’s no bus lane', '전용 차로가 없으면 이 차로로']], [['Parada', 'Stop', '정류장'], ['El único lugar para subir y bajar gente. Primero el que llegó antes.', 'The only place to load and unload. First come, first served.', '승객은 여기서만 타고 내려요. 먼저 온 버스가 먼저']], [['A la vista', 'On display', '보이는 곳에'], ['Identificación del conductor y teléfono de reclamos', 'Driver’s ID and a complaints number', '운전자 신분증과 불만 접수 전화번호']], ['2 a 4', ['Años suspendido si manejás ebrio', 'Years suspended for driving drunk', '년 면허 정지: 음주 운전']],
+    ] },
+  ] },
+];

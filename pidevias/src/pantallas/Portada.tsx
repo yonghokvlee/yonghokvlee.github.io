@@ -1,47 +1,60 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, Pressable, ScrollView, View } from 'react-native';
 import type { Licencia } from '../data/tipos.ts';
 import type { Estado } from '../guardado.ts';
-import { C } from '../tema.ts';
-import { tx } from '../textos.ts';
-import { Boton, Fila, Icono, Tx } from '../ui/Base.tsx';
-import { Camino } from '../ui/Camino.tsx';
-import { Carnet } from '../ui/Carnet.tsx';
-type Comun = { e: Estado; w: number; h: number; arriba: number; prende: boolean; alSalir?: () => void };
-const Volver = ({ arriba, n, id, alTocar, icono }: { arriba: number; n: string; id: string; alTocar: () => void; icono: 'home' | 'arrow-left' }) => <Pressable testID={id} accessibilityRole="button" accessibilityLabel={n} onPress={alTocar} style={{ position: 'absolute', left: 12, top: arriba + 10, width: 48, height: 48, borderRadius: 24, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}><Icono n={icono} s={24} /></Pressable>;
-/** Solo la primera vez: qué es la app. De aquí se pasa a escoger la licencia. */
-export function Portada({ e, w, h, arriba, prende, alSalir, alEmpezar, ajustes }: Comun & { alEmpezar: () => void; ajustes?: () => void }) {
-  const alto = Math.max(230, h - 372), t = (k: Parameters<typeof tx>[1]) => tx(e.idioma, k), cw = Math.min(230, w * 0.6), [sale, setSale] = useState(false);
+import { hojasDe } from '../motor.ts';
+import { C, NATIVO } from '../tema.ts';
+import { nomLic, tx } from '../textos.ts';
+import { MIO, Vehiculo } from '../ui/Autos.tsx';
+import { Boton, Icono, Tx } from '../ui/Base.tsx';
+import { Raya } from '../ui/Raya.tsx';
+import { Senal } from '../ui/Senal.tsx';
+type Comun = { e: Estado; w: number; h: number; arriba: number; alSalir?: () => void };
+const Redondo = ({ n, id, alTocar, icono }: { n: string; id: string; alTocar: () => void; icono: 'home' | 'settings' }) => <Pressable testID={id} accessibilityRole="button" accessibilityLabel={n} onPress={alTocar} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><Icono n={icono} s={26} c="#fff" /></Pressable>;
+/** Tres hojas de verdad, repartidas sobre la mesa como apuntes. */
+function Apuntes({ w, h }: { w: number; h: number }) {
+  const an = Math.min(196, w * 0.46), al = Math.min(h - 46, an * 1.36), entra = useRef([0, 1, 2].map(() => new Animated.Value(0))).current;
+  useEffect(() => { Animated.stagger(170, entra.map((x) => Animated.timing(x, { toValue: 1, duration: 520, easing: Easing.out(Easing.back(1.1)), useNativeDriver: NATIVO }))).start(); }, [entra]);
+  const hoja = (k: number, x: number, y: number, g: string, cuerpo: React.ReactNode) => <Animated.View key={k} style={{ position: 'absolute', left: x, top: y, width: an, height: al, borderRadius: 7, backgroundColor: '#fff', padding: 13, overflow: 'hidden', boxShadow: '0px 5px 16px rgba(5,25,15,.34)', opacity: entra[k], transform: [{ translateY: entra[k].interpolate({ inputRange: [0, 1], outputRange: [h, 0] }) }, { rotate: g }] }}>{cuerpo}</Animated.View>;
   return (
-    <View style={{ flex: 1 }}><ScrollView style={{ flex: 1, backgroundColor: '#fff' }} contentContainerStyle={{ flexGrow: 1 }} bounces={false} showsVerticalScrollIndicator={false}>
-      <Camino w={w} h={alto} sube={h < 700 ? 53 : 64} prende={prende} arranca={sale} rotulo={t('queEs')} />
-      <Carnet w={cw} style={{ position: 'absolute', left: (w - cw) / 2 - w * 0.1, top: Math.max(arriba + 40, alto - cw * 0.63 - 26) }} />
-      <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 14 }}>
-        <Tx testID="titular" t={33} p="g" style={{ letterSpacing: -0.5 }}>{t('titular')}</Tx>
-        <Tx t={17} c={C.gris} style={{ marginTop: 9, marginBottom: 16 }}>{t('titularSub')}</Tx>
-        <View style={{ flex: 1 }} />
-        <Boton grande id="empezar" t={t('empezar')} icono="arrow-right" alTocar={() => { if (sale) return; setSale(true); setTimeout(alEmpezar, 480); }} />
-        <Tx t={14} c={C.gris} centro style={{ marginTop: 12 }}>{t('noOficial')}</Tx>
-      </View>
-    </ScrollView>
-      {ajustes && <Pressable testID="ajustes" accessibilityRole="button" accessibilityLabel={t('ajustes')} onPress={ajustes} style={{ position: 'absolute', right: 12, top: arriba + 10, width: 48, height: 48, borderRadius: 24, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}><Icono n="settings" s={24} /></Pressable>}
-      {alSalir && <Volver id="volver" arriba={arriba} n={t('aInicio')} icono="home" alTocar={alSalir} />}
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: w, height: h, overflow: 'hidden' }}>
+      {hoja(0, -an * 0.16, 26, '-7deg', <View style={{ gap: 9 }}>{(['amarilla', 'blancaD', 'cebra'] as const).map((k) => <Raya key={k} k={k} w={an - 26} h={Math.max(44, (al - 48) / 3)} />)}</View>)}
+      {hoja(1, w - an * 0.84, 22, '6deg', <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>{['alto', 'ganado', 'curvas', 'ceda', 'derrumbes', 'hospital'].map((k) => <Senal key={k} id={k} s={(an - 38) / 2} />)}</View>)}
+      {hoja(2, (w - an) / 2, 6, '-1.5deg', <View>{[['30', 'Zona escolar'], ['40', 'Vía local'], ['60', al < 170 ? 'Arteria' : 'Arteria principal'], ['80', 'Vía rápida'], ['100', 'Autopista']].map(([v, x], k) => <View key={v} style={{ flexDirection: 'row', alignItems: 'center', height: (al - 26) / 5, borderTopWidth: k ? 1 : 0, borderTopColor: C.linea, gap: 9 }}><Tx t={an * 0.155} p="g" c={C.verde} maxFontSizeMultiplier={1} style={{ width: an * 0.29, letterSpacing: -1 }}>{v}</Tx><Tx t={an * 0.075} p="m" maxFontSizeMultiplier={1} style={{ flex: 1, lineHeight: an * 0.095 }}>{x}</Tx></View>)}</View>)}
     </View>
   );
 }
-/** Qué licencia se va a sacar. De eso depende qué preguntas hay que memorizar. */
-export function PideLicencia({ e, w, h, arriba, prende, alSalir, alEscoger }: Comun & { alEscoger: (lic: Licencia) => void }) {
-  const [sale, setSale] = useState(false), t = (k: Parameters<typeof tx>[1]) => tx(e.idioma, k), escoger = (lic: Licencia) => { if (sale) return; setSale(true); setTimeout(() => alEscoger(lic), 480); };
+/** Solo la primera vez: qué es la app. De aquí se pasa a escoger la licencia. */
+export function Portada({ e, w, h, arriba, alSalir, alEmpezar, ajustes }: Comun & { alEmpezar: () => void; ajustes?: () => void }) {
+  const t = (k: Parameters<typeof tx>[1], v?: Record<string, number>) => tx(e.idioma, k, v);
   return (
-    <View style={{ flex: 1 }}><ScrollView style={{ flex: 1, backgroundColor: '#fff' }} contentContainerStyle={{ flexGrow: 1 }} bounces={false} showsVerticalScrollIndicator={false}>
-      <Camino w={w} h={Math.max(170, h - 490)} sube={53} prende={prende} arranca={sale} rotulo={t('queEs')} />
-      <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 14 }}>
-        <Tx t={25} p="g" style={{ letterSpacing: -0.3 }}>{t('licTitulo')}</Tx>
-        <Tx t={16} c={C.gris} style={{ marginTop: 4, marginBottom: 8 }}>{t('licPortada')}</Tx>
-        {(['C', 'M', 'B', 'A'] as const).map((l, k) => <Fila key={l} id={`lic-${l}`} t={t(`lic${l}`)} alTocar={() => escoger(l)} ultima={k === 3} />)}
+    <ScrollView style={{ flex: 1, backgroundColor: C.verde }} contentContainerStyle={{ flexGrow: 1, paddingTop: arriba }} bounces={false} showsVerticalScrollIndicator={false}>
+      <View style={{ height: 52, flexDirection: 'row', alignItems: 'center', paddingLeft: alSalir ? 4 : 20, paddingRight: 4 }}>{alSalir && <Redondo id="volver" n={t('aInicio')} icono="home" alTocar={alSalir} />}<Tx t={16} p="m" c="#fff" style={{ flex: 1 }}>{t('queEs')}</Tx>{ajustes && <Redondo id="ajustes" n={t('ajustes')} icono="settings" alTocar={ajustes} />}</View>
+      <Apuntes w={w} h={Math.max(170, Math.min(320, h - arriba - 420))} />
+      <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 14 }}>
+        <View style={{ flex: 1 }} />
+        <Tx testID="titular" t={37} p="g" c="#fff" style={{ letterSpacing: -0.7 }}>{t('titular', { n: hojasDe(e.lic).length })}</Tx>
+        <Tx t={17.5} c="#DCEBE3" style={{ marginTop: 10, marginBottom: 20 }}>{t('titularSub')}</Tx>
+        <Boton grande tono="claro" id="empezar" t={t('empezar')} icono="arrow-right" alTocar={alEmpezar} />
+        <Tx t={15} p="m" c="#fff" centro style={{ marginTop: 13 }}>{t('gratis')}</Tx>
+        <Tx t={14} c="#B7D6C6" centro style={{ marginTop: 3 }}>{t('noOficial')}</Tx>
       </View>
     </ScrollView>
-      {alSalir && <Volver id="volver" arriba={arriba} n={t('aInicio')} icono="home" alTocar={alSalir} />}
-    </View>
+  );
+}
+/** Qué licencia se va a sacar. De eso dependen las hojas. */
+export function PideLicencia({ e, w, h, arriba, prende, alSalir, alEscoger }: Comun & { prende: boolean; alEscoger: (lic: Licencia) => void }) {
+  const t = (k: Parameters<typeof tx>[1]) => tx(e.idioma, k), an = (w - 40 - 12) / 2, al = Math.max(104, Math.min(138, (h - arriba - 346) / 2));
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: C.verde }} contentContainerStyle={{ flexGrow: 1, paddingTop: arriba, paddingBottom: 20 }} bounces={false} showsVerticalScrollIndicator={false}>
+      <View style={{ height: 52, paddingLeft: 4 }}>{alSalir && <Redondo id="volver" n={t('aInicio')} icono="home" alTocar={alSalir} />}</View>
+      <View style={{ paddingHorizontal: 20, paddingTop: 14 }}>
+        <Tx t={33} p="g" c="#fff" style={{ letterSpacing: -0.5 }}>{t('licTitulo')}</Tx><Tx t={16.5} c="#DCEBE3" style={{ marginTop: 6, marginBottom: 22 }}>{t('licPortada')}</Tx>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{(['C', 'M', 'B', 'A'] as const).map((l) => <Pressable key={l} testID={`lic-${l}`} accessibilityRole="button" accessibilityLabel={nomLic(e.idioma, l)} onPress={() => alEscoger(l)} style={({ pressed }) => ({ width: an, borderRadius: 12, backgroundColor: '#fff', padding: 5, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+          <View style={{ height: al - 5, borderRadius: 8, backgroundColor: C.asfalto, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}><View style={{ position: 'absolute', left: 0, right: 0, bottom: 14, flexDirection: 'row', gap: 12, paddingHorizontal: 6 }}>{[0, 1, 2, 3].map((x) => <View key={x} style={{ flex: 1, height: 3, backgroundColor: 'rgba(255,255,255,.75)' }} />)}</View><View style={{ width: 130, height: 130, marginTop: -16, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '90deg' }] }}><Vehiculo k={MIO[l].k} color={MIO[l].color} escala={l === 'A' ? 1.5 : 2} prende={prende} pide={l === 'M' ? undefined : 'der'} /></View></View>
+          <View style={{ paddingHorizontal: 8, paddingTop: 8, paddingBottom: 6, minHeight: 58 }}><Tx t={16.5} p="g" style={{ lineHeight: 21 }}>{nomLic(e.idioma, l).split(', ')[0]}</Tx><Tx t={14.5} c={C.gris} style={{ lineHeight: 19 }}>{nomLic(e.idioma, l).split(', ')[1]}</Tx></View>
+        </Pressable>)}</View>
+      </View>
+    </ScrollView>
   );
 }

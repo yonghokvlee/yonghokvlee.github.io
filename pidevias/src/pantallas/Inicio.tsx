@@ -1,43 +1,50 @@
 import { Pressable, ScrollView, View } from 'react-native';
-import type { Bloque } from '../data/tipos.ts';
 import type { Estado } from '../guardado.ts';
-import { bloquesDe, cuantasSabe, itemsDe, LARGO, nivel, porRepasar, rachaViva, REPARTO, REPASOS } from '../motor.ts';
-import { diasPara, vueltasPorDia } from '../plan.ts';
+import { hecha, hojasDe, META, minutosHoja, minutosPara, nivel, puntos, type HojaLista, type Paso } from '../motor.ts';
+import { diasPara, minutosPorDia } from '../plan.ts';
 import { C } from '../tema.ts';
-import { nomLic, nomTema, tx } from '../textos.ts';
+import { deTres, nomLic, rato, tx } from '../textos.ts';
 import { Boton, Fila, Icono, Tx } from '../ui/Base.tsx';
-import { Celdas, Marcador, TINTE } from '../ui/Marcador.tsx';
-export type Ir = 'examen' | 'lista' | 'senales' | 'guantera' | 'ajustes' | 'dia';
-/** Todo lo que hay que memorizar, en una sola pantalla: cuántas van, cuántas faltan y de qué tema. */
-export function Inicio({ e, w, arriba, prende, hoy, memorizar, verTema, ir }: { e: Estado; w: number; arriba: number; prende: boolean; hoy: number; memorizar: () => void; verTema: (t: Bloque) => void; ir: (a: Ir) => void }) {
-  const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), d = diasPara(e.examen, hoy), v = vueltasPorDia(e, hoy), racha = rachaViva(e.racha, hoy);
-  const empezo = Object.keys(e.mem).length > 0, repaso = Math.min(REPASOS, porRepasar(e.mem, e.lic, hoy)), nuevas = Math.min(LARGO - repaso, itemsDe(e.lic).filter((x) => !e.mem[x.id]).length), quedan = itemsDe(e.lic).filter((x) => nivel(e.mem, x.id, hoy) !== 'sabida').length;
+import { Marcador } from '../ui/Marcador.tsx';
+import { Emblema } from '../ui/Piezas.tsx';
+export type Ir = 'examen' | 'guantera' | 'ajustes' | 'licencia-pasos';
+type T = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => string;
+/** Cómo se llama lo que sigue y cuánto toma. Lo usan el inicio y el final de cada ronda. */
+export function rotuloDe(p: Paso, e: Estado, t: T): [string, string] {
+  if (p.k === 'examen') return [t('examen'), t('examenSub')];
+  if (p.k === 'repaso') return [t('repasoN', { n: p.items.length }), t('repasoSub')];
+  const v = p.h.preguntas.filter((x) => e.mem[x.id]).length;
+  return [p.h.t[deTres(e.idioma)], v ? t('hojaSigue', { n: p.h.preguntas.length - v }) : t('hojaSub', { n: p.h.n, m: minutosHoja(p.h), p: Math.round(p.h.vale) })];
+}
+/** Los puntos ganados, lo que sigue y todas las hojas. */
+export function Inicio({ e, w, arriba, prende, hoy, paso, seguir, abrir, ir }: { e: Estado; w: number; arriba: number; prende: boolean; hoy: number; paso: Paso; seguir: () => void; abrir: (h: HojaLista) => void; ir: (a: Ir) => void }) {
+  const i = e.idioma, t: T = (k, v) => tx(i, k, v), d = diasPara(e.examen, hoy), p = Math.floor(puntos(e.mem, e.lic, hoy)), hojas = hojasDe(e.lic), listas = hojas.filter((h) => hecha(e.mem, h)).length, [titulo, sub] = rotuloDe(paso, e, t), dia = minutosPorDia(e, hoy);
   return (
-    <View style={{ flex: 1, backgroundColor: C.verde }}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, backgroundColor: '#fff' }} bounces={false}>
-        <View style={{ backgroundColor: C.verde, paddingTop: arriba, paddingBottom: 18 }}>
-          <Marcador m={e.mem} lic={e.lic} hoy={hoy} idioma={i} w={w} prende={prende} cabeza={<View style={{ flexDirection: 'row', alignItems: 'center' }}><Tx t={16} p="m" c="#fff" style={{ flex: 1, paddingRight: 8 }} numberOfLines={1}>{nomLic(i, e.lic)}</Tx><Pressable testID="ajustes" accessibilityRole="button" accessibilityLabel={t('ajustes')} onPress={() => ir('ajustes')} style={{ width: 44, height: 44, marginRight: -9, marginTop: -5, alignItems: 'center', justifyContent: 'center' }}><Icono n="settings" s={25} c="#fff" /></Pressable></View>} />
-          <View style={{ paddingHorizontal: 8, marginTop: 4 }}><Boton grande tono="claro" id="arrancar" t={quedan ? t(empezo ? 'memorizarMas' : 'empezarPrimeras', { n: LARGO }) : t('repasarHoy', { n: LARGO })} sub={empezo && repaso && nuevas ? t('conRepaso', { r: repaso, n: nuevas }) : t('tresMin')} icono="arrow-right" alTocar={memorizar} /></View>
+    <ScrollView style={{ backgroundColor: '#fff' }} showsVerticalScrollIndicator={false} bounces={false}>
+      <View style={{ backgroundColor: C.verde, paddingTop: arriba + 6, paddingBottom: 20, paddingHorizontal: 20 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}><Tx t={16} p="m" c="#fff" style={{ flex: 1, paddingRight: 8 }} numberOfLines={1}>{nomLic(i, e.lic)}</Tx><Pressable testID="ajustes" accessibilityRole="button" accessibilityLabel={t('ajustes')} onPress={() => ir('ajustes')} style={{ width: 48, height: 48, marginRight: -11, alignItems: 'center', justifyContent: 'center' }}><Icono n="settings" s={25} c="#fff" /></Pressable></View>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}><Tx testID="puntos" t={92} p="g" c="#fff" style={{ lineHeight: 98, letterSpacing: -3 }}>{p}</Tx><View style={{ marginLeft: 11, paddingBottom: 14, flexShrink: 1 }}><Tx t={20} p="g" c="#fff" style={{ lineHeight: 25 }}>{t('dePuntos')}</Tx><Tx t={16} p="m" c="#CFE6DA" style={{ lineHeight: 21 }}>{p >= META ? t('yaLinea') : t('faltaTiempo', { m: rato(i, minutosPara(e.mem, e.lic, hoy)) })}</Tx></View></View>
+        <Marcador p={p} lic={e.lic} idioma={i} w={w - 40} prende={prende} />
+        <View style={{ marginTop: 18 }}><Boton grande tono="claro" id="arrancar" t={titulo} sub={sub} icono="arrow-right" alTocar={seguir} /></View>
+      </View>
+      <View style={{ paddingHorizontal: 20, paddingBottom: 26 }}>
+        <Pressable testID="ir-dia" accessibilityRole="button" onPress={() => ir('licencia-pasos')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.linea, opacity: pressed ? 0.55 : 1 })}><Icono n="calendar" s={25} c={C.verde} /><View style={{ flex: 1 }}><Tx t={17} p="m">{d === null || d < 0 ? t('fecha') : d === 0 ? t('examenHoy') : d === 1 ? t('examenManana') : t('examenEn', { n: d })}</Tx><Tx t={14.5} c={C.gris}>{dia === null ? t('fechaSub') : d === 0 ? t('planHoy') : t('planDia', { n: rato(i, dia) })}</Tx></View><Icono n="chevron-right" s={20} c="#94A09A" /></Pressable>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10, marginTop: 24, marginBottom: 3 }}><Tx t={21} p="g" style={{ flex: 1 }}>{t('todoEn', { n: hojas.length })}</Tx><Tx t={16} p="g" c={C.verde}>{`${listas}/${hojas.length}`}</Tx></View>
+        <Tx t={15} c={C.gris} style={{ marginBottom: 4 }}>{t('todoEnSub')}</Tx>
+        {hojas.map((h) => { const n = h.preguntas.length, bien = h.preguntas.filter((x) => nivel(e.mem, x.id, hoy) === 'sabida').length, casi = h.preguntas.filter((x) => e.mem[x.id]).length - bien, toda = bien === n; return (
+          <Pressable key={h.id} testID={`hoja-${h.id}`} accessibilityRole="button" onPress={() => abrir(h)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.linea, opacity: pressed ? 0.55 : 1 })}>
+            <Emblema h={h} s={50} />
+            <View style={{ flex: 1 }}><Tx t={17} p="m" style={{ lineHeight: 22 }}>{h.t[deTres(i)]}</Tx>{bien + casi ? <View accessibilityLabel={`${bien}/${n}`} style={{ flexDirection: 'row', height: 7, borderRadius: 3.5, overflow: 'hidden', backgroundColor: '#DDE4DF', marginTop: 7, marginBottom: 4 }}><View style={{ flex: bien, backgroundColor: C.verde }} /><View style={{ flex: casi, backgroundColor: C.ambar }} /><View style={{ flex: n - bien - casi }} /></View> : <Tx t={14.5} c={C.gris} style={{ lineHeight: 19 }}>{t('hojaFila', { n, p: Math.round(h.vale) })}</Tx>}</View>
+            {toda ? <Icono n="check" s={24} c={C.verde} g={3} /> : <Icono n="chevron-right" s={20} c="#94A09A" />}
+          </Pressable>); })}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 4, marginTop: 12 }}>{([['casi', C.ambar], ['sabida', C.verde]] as const).map(([x, c]) => <View key={x} style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><View style={{ width: 20, height: 7, borderRadius: 3.5, backgroundColor: c }} /><Tx t={14} c={C.gris}>{t(`ley_${x}`)}</Tx></View>)}</View>
+        <View style={{ marginTop: 22 }}>
+          <Fila id="ir-examen" icono="clipboard-check" t={t('examen')} sub={e.prueba?.lic === e.lic ? t('examenMedias', { n: e.prueba.r.length }) : e.notas.length ? `${t('tuNota')}: ${e.notas.at(-1)!.n}` : t('examenSub')} alTocar={() => ir('examen')} />
+          <Fila id="ir-pasos" icono="certificate" t={t('pasosT')} sub={t('pasosSub')} alTocar={() => ir('licencia-pasos')} />
+          <Fila id="ir-guantera" icono="receipt" t={t('guantera')} sub={t('guanteraSub')} alTocar={() => ir('guantera')} ultima />
         </View>
-        <View style={{ paddingHorizontal: 20, paddingBottom: 26 }}>
-          <Pressable testID="ir-dia" accessibilityRole="button" onPress={() => ir('dia')} style={{ minHeight: 52, justifyContent: 'center', paddingTop: 12, paddingBottom: 6 }}><Tx t={15} p="m" c={C.verde} centro>{d === null || d < 0 ? `${racha > 1 ? `${t('diasSeg', { n: racha })}. ` : ''}${t('fecha')}` : d === 0 ? t('examenHoy') : `${t('examenEn', { n: d })}. ${v > 1 ? t('plan', { n: t('vueltas', { n: v }) }) : t('planSolo')}`}</Tx></Pressable>
-          <Tx t={21} p="g" style={{ marginTop: 10 }}>{t('temasT')}</Tx>
-          <Tx t={15} c={C.gris} style={{ marginTop: 2 }}>{t('temasSub')}</Tx>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 4, marginTop: 9, marginBottom: 4 }}>{(['sabida', 'casi', 'nueva'] as const).map((x) => <View key={x} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 13, height: 11, borderRadius: 2.5, backgroundColor: TINTE[x] }} /><Tx t={14} c={C.gris}>{t(`ley_${x}`)}</Tx></View>)}</View>
-          {bloquesDe(e.lic).map((b) => (
-            <Pressable key={b} testID={`tema-${b}`} accessibilityRole="button" onPress={() => verTema(b)} style={({ pressed }) => ({ paddingTop: 13, paddingBottom: 15, borderBottomWidth: 1, borderBottomColor: C.linea, opacity: pressed ? 0.55 : 1 })}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 9 }}><Tx t={17} p="m" style={{ flexShrink: 1 }}>{nomTema(i, b)}</Tx><Tx t={14.5} c={C.gris} style={{ flex: 1 }}>{`${cuantasSabe(e.mem, e.lic, hoy, b)}/${itemsDe(e.lic, b).length}`}</Tx><Tx t={15} p="g" c={C.verde}>{t('salen', { n: REPARTO[e.lic][b]! })}</Tx><Icono n="chevron-right" s={18} c="#94A09A" /></View>
-              <Celdas m={e.mem} lic={e.lic} hoy={hoy} t={b} w={w - 40} />
-            </Pressable>
-          ))}
-          <View style={{ marginTop: 14 }}>
-            <Fila id="ir-examen" icono="clipboard-check" t={t('examen')} sub={e.notas.length ? `${t('tuNota')}: ${e.notas.at(-1)!.n}` : t('examenSub')} alTocar={() => ir('examen')} />
-            <Fila id="ir-lista" icono="list-check" t={t('listaT')} sub={t('listaSub')} alTocar={() => ir('lista')} />
-            <Fila id="ir-guantera" icono="receipt" t={t('guantera')} sub={`${t('multas').replace(/[¿?]/g, '')}, ${t('miLic').toLowerCase()}, ${t('choque').split(',')[0].replace('¿', '').toLowerCase()}`} alTocar={() => ir('guantera')} ultima />
-          </View>
-          <Tx t={16} p="m" style={{ marginTop: 20 }}>{t('comoSale')}</Tx><Tx t={14.5} c={C.gris} style={{ marginTop: 4 }}>{`${t('comoSaleR')} ${t('noOficial')}`}</Tx>
-        </View>
-      </ScrollView>
-    </View>
+        <Tx t={16} p="m" style={{ marginTop: 20 }}>{t('comoSale')}</Tx><Tx t={14.5} c={C.gris} style={{ marginTop: 4 }}>{`${t('comoSaleR')} ${t('noOficial')}`}</Tx>
+      </View>
+    </ScrollView>
   );
 }

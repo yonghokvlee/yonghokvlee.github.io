@@ -4,11 +4,11 @@ import { pedirAvisos } from '../avisos';
 import { MULTAS } from '../data/multas.ts';
 import { conBarras, leerFecha, mostrarFecha } from '../fechas.ts';
 import type { Estado } from '../guardado.ts';
-import { diasPara, vueltasPorDia } from '../plan.ts';
+import { diasPara, minutosPorDia } from '../plan.ts';
 import { C, F } from '../tema.ts';
-import { DIA, fuente, PASOS, PRECIOS, TELEFONOS, tx } from '../textos.ts';
+import { DIA, fuente, PASOS, PRECIOS, rato, TELEFONOS, tx } from '../textos.ts';
 import { Barra, Boton, Fila, Icono, Tx } from '../ui/Base.tsx';
-export type Hoja = 'guantera' | 'multas' | 'choque' | 'dia' | 'milic';
+export type Parte = 'guantera' | 'multas' | 'choque' | 'dia' | 'milic';
 const plano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const Q = (n: number) => `Q${n.toLocaleString('en-US')}`;
 /** Fecha escrita con teclado de números; las barras se ponen solas. */
@@ -23,8 +23,8 @@ function Fecha({ v, alGuardar, i, id }: { v: string | null; alGuardar: (iso: str
     </View>
   );
 }
-export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estado; hoja: Hoja; ir: (h: Hoja) => void; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void }) {
-  const i = est.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), [q, setQ] = useState(''), d = diasPara(est.vence, hoy), x = diasPara(est.examen, hoy), n = vueltasPorDia(est, hoy);
+export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estado; hoja: Parte; ir: (h: Parte) => void; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void }) {
+  const i = est.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), [q, setQ] = useState(''), d = diasPara(est.vence, hoy), x = diasPara(est.examen, hoy), n = minutosPorDia(est, hoy);
   if (hoja === 'multas') {
     const palabras = plano(q).split(/\s+/).filter(Boolean), sale = MULTAS.filter((m) => { const s = plano(`${m.es} ${m.en} ${m.ko} ${m.b}`); return palabras.every((p) => s.includes(p.length > 4 ? p.slice(0, -1) : p)); });
     return (
@@ -47,11 +47,12 @@ export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estad
       </ScrollView></View>
   );
   if (hoja === 'dia') return (
-    <View style={e.todo}><Barra t={t('dia')} alSalir={alSalir} />
+    <View style={e.todo}><Barra t={t('pasosT')} alSalir={alSalir} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 30 }}>
-        <Tx t={20} p="g" style={{ marginTop: 4 }}>{t('fecha')}</Tx><Tx t={15.5} c={C.gris} style={{ marginBottom: 12 }}>{x === null || x < 0 ? t('fechaSub') : x === 0 ? t('examenHoy') : `${t('examenEn', { n: x })}. ${n > 1 ? t('plan', { n: t('vueltas', { n }) }) : t('planSolo')}`}</Tx>
+        <Tx t={20} p="g" style={{ marginTop: 4 }}>{t('fecha')}</Tx><Tx t={15.5} c={C.gris} style={{ marginBottom: 12 }}>{x === null || x < 0 ? t('fechaSub') : x === 0 ? t('planHoy') : `${x === 1 ? t('examenManana') : t('examenEn', { n: x })}. ${t('planDia', { n: rato(i, n!) })}`}</Tx>
         <Fecha key={est.examen ?? '-'} id="fecha-examen" i={i} v={est.examen} alGuardar={(examen) => cambiar((y) => ({ ...y, examen }))} />
-        <View style={{ marginTop: 20 }}>{DIA.map((p, k) => <Paso key={k} n={k + 1} a={p[i][0]} b={p[i][1]} />)}</View>
+        <View style={{ marginTop: 22 }}>{DIA.map((p, k) => <Paso key={k} n={k + 1} a={p[i][0]} b={p[i][1]} />)}</View>
+        <Tx t={14} c={C.gris} style={{ marginTop: 14 }}>{t('pasosFuente')}</Tx>
       </ScrollView></View>
   );
   if (hoja === 'milic') return (
@@ -69,8 +70,7 @@ export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estad
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20 }}>
         <Fila id="hoja-multas" icono="receipt" t={t('multas')} sub={t('multasSub')} alTocar={() => ir('multas')} />
         <Fila id="hoja-choque" icono="car-crash" t={t('choque')} sub={t('choqueSub')} alTocar={() => ir('choque')} />
-        <Fila id="hoja-milic" icono="id" t={t('miLic')} sub={d === null ? t('venceSub') : d < 0 ? t('vencida') : t('faltan', { n: d })} alTocar={() => ir('milic')} />
-        <Fila id="hoja-dia" icono="calendar" t={t('dia')} sub={x !== null && x > 0 ? t('examenEn', { n: x }) : t('diaSub')} alTocar={() => ir('dia')} ultima />
+        <Fila id="hoja-milic" icono="id" t={t('miLic')} sub={d === null ? t('venceSub') : d < 0 ? t('vencida') : t('faltan', { n: d })} alTocar={() => ir('milic')} ultima />
       </ScrollView></View>
   );
 }

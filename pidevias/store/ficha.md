@@ -4,14 +4,14 @@ Falta: correo público de contacto (lo tiene que escoger el dueño). La polític
 
 ## Español (Guatemala)
 **Título (30):** Pidevías: examen de licencia
-**Descripción corta (80):** Memorizá las preguntas del examen teórico de Guatemala, tema por tema.
+**Descripción corta (80):** Los temas del examen teórico de Guatemala en hojas cortas, con preguntas.
 
 **Descripción**
-¿Vas a sacar tu licencia? Aquí están las preguntas y respuestas de cada tema del examen teórico de Guatemala. Memorizalas de 8 en 8 y mirá cuántas te faltan para los 75 puntos.
+¿Vas a sacar tu licencia? Aquí están todos los temas de la guía de estudio del examen teórico de Guatemala, resumidos en hojas con dibujos y tablas. Leés una hoja, contestás sus preguntas y ves cuántos puntos llevás de los 75.
 
-• 325 preguntas en total: 280 para carro, 263 para moto, 293 para licencia B y 306 para licencia A
-• Ordenadas por los temas de la guía de estudio, con cuántas salen de cada uno
-• La lista completa con sus respuestas, para leer o para taparlas y probarte
+• 19 hojas y 292 preguntas para carro. También para moto (276), licencia B (305) y licencia A (318)
+• Primero las hojas que más puntos dan, y la app te dice qué sigue
+• Los pasos para sacar tu licencia, con costos y papeles
 • Examen de prueba de 50 preguntas con el mismo reparto por temas
 • Lo que fallás vuelve hasta que te lo sabés
 • 44 señales, cruces, velocidades y parqueos con dibujos
@@ -25,14 +25,14 @@ NO ES UNA APP DEL GOBIERNO. Pidevías es independiente y no representa al Depart
 
 ## English (US)
 **Title:** Pidevías: Guatemala license
-**Short:** Memorize the questions for Guatemala’s driver’s license test, topic by topic.
+**Short:** Every topic on Guatemala’s written driving test in short sheets with questions.
 
 **Description**
-Getting your license in Guatemala? Here are questions and answers for every topic on the written test. Memorize them 8 at a time and see how many are left to reach 75 points.
+Getting your license in Guatemala? Here is every topic in the study guide for the written test, summed up in sheets with drawings and tables. Read a sheet, answer its questions and see how many of the 75 points you have.
 
-• 325 questions in all: 280 for cars, 263 for motorcycles, 293 for license B and 306 for license A
-• Sorted by the topics in the study guide, with how many come from each
-• The full list with answers, to read or to cover up and quiz yourself
+• 19 sheets and 292 questions for cars. Also motorcycles (276), license B (305) and license A (318)
+• The sheets worth the most points come first, and the app tells you what’s next
+• The steps to get your license, with costs and paperwork
 • A 50-question practice test with the same split by topic
 • The ones you miss come back until you know them
 • 44 road signs, plus intersections, speed limits and parking with drawings
@@ -46,14 +46,14 @@ NOT A GOVERNMENT APP. Pidevías is independent and doesn’t represent the Traff
 
 ## 한국어
 **제목:** Pidevías: 과테말라 운전면허
-**짧은 설명:** 과테말라 운전면허 필기시험 문제를 주제별로 외우세요.
+**짧은 설명:** 과테말라 운전면허 필기시험 범위를 짧은 요약 장과 문제로 정리했어요.
 
 **설명**
-과테말라 면허를 준비하세요? 필기시험 주제별 문제와 정답을 모았어요. 8문제씩 외우면서 75점까지 몇 문제가 남았는지 확인하세요.
+과테말라 면허를 준비하세요? 학습 안내서에 나온 필기시험 주제를 그림과 표가 있는 요약 장으로 정리했어요. 한 장을 읽고 문제를 풀면 75점까지 얼마나 왔는지 보여요.
 
-• 모두 325문제: 승용차 280, 오토바이 263, B 면허 293, A 면허 306
-• 학습 안내서의 주제 순서대로, 주제마다 몇 문항이 나오는지 표시
-• 정답이 적힌 전체 목록. 그냥 읽어도 되고, 정답을 가리고 맞혀 봐도 돼요
+• 승용차는 19장, 292문제. 오토바이(276), B 면허(305), A 면허(318)도 있어요
+• 점수를 많이 주는 장부터 나오고, 다음에 할 것을 앱이 알려줘요
+• 면허 따는 순서와 비용, 필요한 서류
 • 주제별 문항 수를 똑같이 맞춘 50문제 모의시험
 • 틀린 문제는 외울 때까지 다시 나와요
 • 표지판 44개와 교차로, 제한속도, 주차 문제는 그림으로

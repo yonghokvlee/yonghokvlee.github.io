@@ -6,5 +6,8 @@ export function leerFecha(s: string): string | null {
 }
 export const mostrarFecha = (iso: string) => iso.split('-').reverse().join('/');
 export const aFecha = (iso: string, hora = 9) => { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d, hora); };
-/** Pone las barras mientras se escribe. */
-export const conBarras = (s: string) => { const n = s.replace(/\D/g, '').slice(0, 8); return n.length > 4 ? `${n.slice(0, 2)}/${n.slice(2, 4)}/${n.slice(4)}` : n.length > 2 ? `${n.slice(0, 2)}/${n.slice(2)}` : n; };
+/** Pone las barras mientras se escribe. Si la persona escribe la barra después de un solo número, se le pone el cero: "5/1/2027" queda "05/01/2027". */
+export const conBarras = (s: string) => {
+  const x = s.replace(/[^\d/]/g, '').split('/'), n = x.map((y, k) => (k < Math.min(2, x.length - 1) && y.length === 1 ? `0${y}` : y)).join('').slice(0, 8);
+  return n.length > 4 ? `${n.slice(0, 2)}/${n.slice(2, 4)}/${n.slice(4)}` : n.length > 2 ? `${n.slice(0, 2)}/${n.slice(2)}` : s.endsWith('/') && n.length === 2 ? `${n}/` : n;
+};

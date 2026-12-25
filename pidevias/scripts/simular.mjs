@@ -1,50 +1,49 @@
-// Corre el motor de verdad con las 34 personas. Mide si aprenden, si la nota que ven es cierta y si se repite.
-// Lo que NO mide: si divierte o si se ve bien. Eso se revisa a ojo y con gente de verdad. Uso: npm run simular [-- repeticiones]
-import { anotar, armarExamen, armarVuelta, azar, bloquesDe, cuantasSabe, faltanParaMeta, itemsDe, LARGO, META, notaEstimada, PREGUNTAS_EXAMEN, probabilidad, REPARTO } from '../src/motor.ts';
-import { vueltasPorDia } from '../src/plan.ts';
+// Corre el motor de verdad con las 34 personas: hojas, repasos y examen de prueba. Uso: npm run simular [-- repeticiones]
+// Son personas inventadas y los números de memoria y de tiempo son supuestos nuestros: sirve para comparar versiones, no para prometer nada.
+import { anotar, armarExamen, azar, hojasDe, itemsDe, META, minutosPara, porRepasar, PREGUNTAS_EXAMEN, puntos, REPASO, siguientePaso, vistas } from '../src/motor.ts';
 import { PERSONAS } from './personas.mjs';
-const REP = Number(process.argv[2] ?? 30), HOY = 20000, media = (x) => x.reduce((a, b) => a + b, 0) / (x.length || 1);
-const DIFICIL = { via: -0.08, vertical: 0.12, horizontal: 0, deberes: 0, transito: 0.02, seguridad: -0.05, riesgo: 0.1, vehiculo: 0, moto: 0, equipo: 0, revision: 0.05, carga: -0.08, pasajeros: 0.02 }, SEG = { texto: 19, senal: 9, cruce: 17, velo: 13, calle: 13 };
+const REP = Number(process.argv[2] ?? 12), HOY = 20000, media = (x) => x.reduce((a, b) => a + b, 0) / (x.length || 1);
+const DIFICIL = { via: -0.08, vertical: 0.12, deberes: 0, seguridad: -0.05, riesgo: 0.1, transito: 0.02, revision: 0.05, carga: -0.08, pasajeros: 0.02 };
+/** Segundos por pregunta la primera vez. Repetirla toma menos; fallarla, ocho más para leer la explicación. */
+const SEG = { texto: 13, senal: 7, cruce: 11, velo: 8, calle: 11 }, LEER = 60;
+/** Cuánto queda de lo aprendido al pasar un rato el mismo día, según las veces que se ha visto. */
+const QUEDA = [0, 0.72, 0.86, 0.93];
+function cabeza(p, r, sabeAntes) {
+  const base = {}, f = {}; for (const i of itemsDe(p.lic)) base[i.id] = r() < (sabeAntes ?? Math.max(0.05, Math.min(0.95, p.sabe + (DIFICIL[i.t] ?? 0))));
+  let seg = 0;
+  const sabe = (id, d) => { if (base[id]) return 0.95; const x = f[id]; if (!x) return 0; const rato = seg - x.t > 300 || d > x.d ? QUEDA[Math.min(3, x.n)] : 1; return x.k * rato * 0.5 ** (((d - x.d) * p.olvida) / x.m); };
+  const aprende = (id, d, cuanto, ok) => { if (base[id]) return; const x = f[id], s = sabe(id, d); f[id] = { k: Math.min(0.97, 1 - (1 - s) * (1 - cuanto)), d, t: seg, n: (x && (x.t < seg - 300 || x.d < d) ? x.n + 1 : (x?.n ?? 1)), m: Math.min(60, x ? (x.d < d ? x.m * (ok ? 1.8 : 1.2) : x.m) : 4) }; };
+  return { sabe, contesta: (id, d) => { const s = sabe(id, d); return r() < s + (1 - s) / 3; }, leer: (ids, d) => { seg += LEER; ids.forEach((id) => aprende(id, d, p.aprende * 0.45, true)); }, estudia: (i, d, ok, nueva) => { seg += SEG[i.f] * (nueva ? 1 : 0.7) + (ok ? 0 : 8); aprende(i.id, d, p.aprende, ok); }, get seg() { return seg; } };
+}
+/** Hace lo que la app propone, como lo haría la pantalla: lo fallado vuelve unas preguntas después hasta que salga. */
+function sigue(m, p, d, r, c, faltan) {
+  const paso = siguientePaso(m, p.lic, d, r, faltan); if (paso.k === 'examen') return { m, k: 'examen' };
+  if (paso.k === 'hoja' && !vistas(m, paso.h)) c.leer(paso.h.preguntas.map((i) => i.id), d);
+  const cola = paso.k === 'hoja' ? paso.h.preguntas.filter((i) => !m[i.id]) : [...paso.items], ya = new Set();
+  for (let k = 0; k < cola.length; k++) { const i = cola[k], ok = c.contesta(i.id, d); m = anotar(m, i.id, ok, d); c.estudia(i, d, ok, !ya.has(i.id) && paso.k === 'hoja'); ya.add(i.id); if (!ok && cola.filter((x) => x === i).length < 4) cola.splice(k + 4, 0, i); }
+  return { m, k: paso.k, n: cola.length };
+}
+const examina = (p, r, c, d) => { const n = Array.from({ length: 12 }, () => (100 * armarExamen(p.lic, r).filter((i) => c.contesta(i.id, d)).length) / PREGUNTAS_EXAMEN); return { nota: media(n), pasa: media(n.map((x) => +(x >= META))) }; };
+/** Quien no sabe nada: estudia un solo día y hace el examen de prueba a la mañana siguiente. */
+function unDia(p, semilla, minutos, manana) {
+  const r = azar(semilla), c = cabeza(p, r, 0.05); let m = {}, llega = null;
+  const dicho = minutosPara(m, p.lic, HOY);
+  while (c.seg < minutos * 60) { const x = sigue(m, p, HOY, r, c, 1); m = x.m; if (llega === null && puntos(m, p.lic, HOY) >= META) llega = c.seg / 60; if (x.k === 'examen') break; }
+  // Media hora de repaso la mañana del examen.
+  const noche = c.seg; while (c.seg < noche + manana * 60) { const x = sigue(m, p, HOY + 1, r, c, 0); m = x.m; if (x.k === 'examen') break; }
+  return { ...examina(p, r, c, HOY + 1), bolsa: puntos(m, p.lic, HOY), min: c.seg / 60, llega, dicho, hojas: hojasDe(p.lic).filter((h) => vistas(m, h) === h.preguntas.length).length / hojasDe(p.lic).length };
+}
+/** La persona con sus días y su paciencia, haciendo cada día lo que le toca. */
 function vida(p, semilla) {
-  const r = azar(semilla), fuerza = {}, base = {}; for (const i of itemsDe(p.lic)) base[i.id] = r() < Math.max(0.05, Math.min(0.95, p.sabe + DIFICIL[i.t]));
-  // Cabeza de la persona: cada repaso suma a lo que ya quedaba; curva de olvido propia, distinta de la que usa la app para programar.
-  const sabe = (id, dia) => { if (base[id]) return 0.95; const f = fuerza[id]; return f ? f.k * Math.pow(0.5, ((dia - f.d) * p.olvida) / f.m) : 0; };
-  const contesta = (id, dia) => { const s = sabe(id, dia); return r() < s + (1 - s) / 3; };
-  let m = {}, seg = 0, vueltas = 0, repes = 0, vistasHoy, animo = 1, dejo = null; const curva = [], formas = [];
-  const examen = p.dias + HOY, dias = [];
-  for (let d = HOY; d < examen; d++) {
-    if (d > HOY && r() < 0.12 + 0.2 * (1 - p.aguante)) continue; // hay días en que no se puede
-    const quiere = Math.min(vueltasPorDia({ examen: new Date(examen * 864e5 + 6e7).toISOString().slice(0, 10), mem: m, lic: p.lic }, d), Math.max(1, Math.floor(p.min / 2.7))); vistasHoy = new Set();
-    for (let v = 0; v < quiere; v++) {
-      const items = armarVuelta(m, p.lic, d, r, undefined, examen - d); vueltas++; formas.push(new Set(items.map((i) => i.f)).size); let bien = 0;
-      for (const i of [...items]) { const ok = contesta(i.id, d); seg += SEG[i.f]; if (vistasHoy.has(i.id)) repes++; vistasHoy.add(i.id); m = anotar(m, i.id, ok, d); bien += ok; const f = fuerza[i.id]; if (!base[i.id]) fuerza[i.id] = { k: Math.min(0.97, 1 - (1 - sabe(i.id, d)) * (1 - p.aprende)), d, m: Math.min(60, (f ? f.m * (ok ? 2 : 1.25) : 4)) }; }
-      const pct = bien / items.length; // cansa fallar mucho y también que todo sea fácil
-      animo += pct < 0.45 ? -0.05 : pct > 0.95 ? -0.01 : 0.01;
-    }
-    dias.push(d); curva.push(notaEstimada(m, p.lic, d)); if (animo < 0.55 * (1 - p.aguante) + 0.2) { dejo = d - HOY; break; }
+  const r = azar(semilla), c = cabeza(p, r); let m = {}, dias = 0; const ex = HOY + p.dias;
+  for (let d = HOY; d < ex; d++) {
+    if (d > HOY && r() < 0.12 + 0.2 * (1 - p.aguante)) continue; dias++;
+    const toca = Math.min(p.min, Math.max(4, minutosPara(m, p.lic, d, 90) / (ex - d))), fin = c.seg + toca * 60;
+    while (c.seg < fin) { const x = sigue(m, p, d, r, c, ex - d); m = x.m; if (x.k === 'examen') break; }
   }
-  // Lo que sacaría de verdad: el mismo reparto por temas del examen.
-  const pesada = (f) => bloquesDe(p.lic).reduce((s, t) => s + (REPARTO[p.lic][t] / PREGUNTAS_EXAMEN) * media(itemsDe(p.lic, t).map(f)), 0) * 100, real = (dia) => pesada((i) => { const s = sabe(i.id, dia); return s + (1 - s) / 3; });
-  if (process.env.VER) { const g = {}; for (const i of itemsDe(p.lic)) { const s2 = sabe(i.id, examen), v = m[i.id] ? (m[i.id].n > 1 ? 'repasada' : 'una vez') : 'no vista'; (g[v] ??= []).push(s2 + (1 - s2) / 3); } for (const k in g) (globalThis.G ??= {})[k] = [...(globalThis.G[k] ?? []), ...g[k]]; const e = {}; for (const i of itemsDe(p.lic)) if (m[i.id]) (e[m[i.id].n > 1 ? 'repasada' : 'una vez'] ??= []).push(probabilidad(m, i.id, examen)); e['p'] = Object.values(m).map((x) => x.p); for (const k in e) (globalThis.E ??= {})[k] = [...(globalThis.E[k] ?? []), ...e[k]]; }
-  const sinApp = pesada((i) => (base[i.id] ? 0.967 : 1 / 3));
-  const examenes = Array.from({ length: 8 }, () => { const e = armarExamen(p.lic, r); return (100 * e.filter((i) => contesta(i.id, examen)).length) / PREGUNTAS_EXAMEN; });
-  return { sinApp, real: real(examen), dicha: notaEstimada(m, p.lic, examen), pasa: media(examenes.map((n) => +(n >= META))), min: seg / 60, vueltas, repes: repes / (vueltas * LARGO), formas: media(formas), vistas: Object.keys(m).length / itemsDe(p.lic).length, sabidas: cuantasSabe(m, p.lic, examen) / itemsDe(p.lic).length, primera: curva[0], dejo, dias: dias.length };
+  return { ...examina(p, r, c, ex), bolsa: puntos(m, p.lic, ex), min: c.seg / 60, dias };
 }
-// La promesa de la app: ¿pasa quien memoriza todo?, ¿y quien se detiene en la línea? Cada quien estudia sin límite de días hasta llegar y hace el examen al día siguiente.
-function hasta(p, semilla, donde) {
-  const r = azar(semilla), sabeYa = {}, f = {}; for (const i of itemsDe(p.lic)) sabeYa[i.id] = r() < Math.max(0.05, Math.min(0.95, p.sabe + DIFICIL[i.t]));
-  const sabe = (id, d) => (sabeYa[id] ? 0.95 : f[id] ? f[id].k * 0.5 ** (((d - f[id].d) * p.olvida) / f[id].m) : 0), contesta = (id, d) => { const s = sabe(id, d); return r() < s + (1 - s) / 3; };
-  let m = {}, vueltas = 0, d = HOY; const listo = () => (donde === 'todo' ? cuantasSabe(m, p.lic, d) >= itemsDe(p.lic).length * 0.97 : faltanParaMeta(m, p.lic, d, META + 10) === 0);
-  for (; d < HOY + 90; d++) { for (let v = 0; v < 5 && !listo(); v++) { vueltas++; const cola = armarVuelta(m, p.lic, d, r), n = cola.length; for (let k = 0; k < cola.length; k++) { const i = cola[k], ok = contesta(i.id, d); m = anotar(m, i.id, ok, d); if (!ok && k < n) cola.push(i); if (!sabeYa[i.id]) f[i.id] = { k: Math.min(0.97, 1 - (1 - sabe(i.id, d)) * (1 - p.aprende)), d, m: Math.min(60, f[i.id] ? f[i.id].m * (ok ? 1.6 : 1.2) : 4) }; } } if (listo()) break; }
-  const notas = Array.from({ length: 10 }, () => 2 * armarExamen(p.lic, r).filter((i) => contesta(i.id, d + 1)).length);
-  return { llego: +listo(), vueltas, dias: d - HOY + 1, nota: media(notas), pasa: media(notas.map((n) => +(n >= META))) };
-}
-if (process.env.SOLO !== 'vida') for (const donde of ['linea', 'todo']) { const x = PERSONAS.map((p, k) => { const y = Array.from({ length: 6 }, (_, s) => hasta(p, 7000 + 50 * k + s, donde)); return { p, llego: media(y.map((z) => z.llego)), vueltas: media(y.map((z) => z.vueltas)), dias: media(y.map((z) => z.dias)), nota: media(y.map((z) => z.nota)), pasa: media(y.map((z) => z.pasa)) }; }), g = (k) => media(x.map((y) => y[k])), peor = [...x].sort((a, b) => a.pasa - b.pasa).slice(0, 3); console.log(donde === 'todo' ? 'MEMORIZA TODO' : 'SE DETIENE EN LA LÍNEA', { llegan: `${(g('llego') * 100).toFixed(0)}%`, vueltas: +g('vueltas').toFixed(0), dias: +g('dias').toFixed(0), nota: +g('nota').toFixed(1), pasan: `${(g('pasa') * 100).toFixed(0)}%`, peores: peor.map((y) => `${y.p.nombre} ${(y.pasa * 100).toFixed(0)}%`).join(', ') }); }
-if (process.env.SOLO === 'promesa') process.exit(0);
-const t0 = Date.now(), filas = PERSONAS.map((p, k) => { const x = Array.from({ length: REP }, (_, s) => vida(p, 1000 * k + s + 1)); return { p, sinApp: media(x.map((y) => y.sinApp)), real: media(x.map((y) => y.real)), dicha: media(x.map((y) => y.dicha)), error: media(x.map((y) => Math.abs(y.dicha - y.real))), pasa: media(x.map((y) => y.pasa)), min: media(x.map((y) => y.min)), repes: media(x.map((y) => y.repes)), formas: media(x.map((y) => y.formas)), vistas: media(x.map((y) => y.vistas)), sabidas: media(x.map((y) => y.sabidas)), primera: media(x.map((y) => y.primera)), dejo: media(x.map((y) => +(y.dejo !== null))) }; });
-const f = (x, d = 0) => x.toFixed(d).padStart(5);
-console.log('sin  | real | dicha| error| pasa%| min  | vistas| memor| dejó%');
-for (const x of filas) console.log(f(x.sinApp), '|', f(x.real), '|', f(x.dicha), '|', f(x.error, 1), '|', f(x.pasa * 100), '|', f(x.min), '|', f(x.vistas * 100), '|', f(x.sabidas * 100), '|', f(x.dejo * 100), ' ', x.p.nombre, `(${x.p.lic}, ${x.p.dias} d, ${x.p.min} min)`);
-const M = (k) => media(filas.map((x) => x[k]));
-console.log('\nPROMEDIO', { sinApp: +M('sinApp').toFixed(1), real: +M('real').toFixed(1), dicha: +M('dicha').toFixed(1), errorNota: +M('error').toFixed(1), pasan: +(M('pasa') * 100).toFixed(0), minutos: +M('min').toFixed(0), repetidasMismoDia: +(M('repes') * 100).toFixed(1), formasPorVuelta: +M('formas').toFixed(2), bancoVisto: +(M('vistas') * 100).toFixed(0), memorizado: +(M('sabidas') * 100).toFixed(0), primeraNota: +M('primera').toFixed(0) }, `${((Date.now() - t0) / 1000).toFixed(0)} s`);
-if (process.env.VER) for (const [n, o] of [['real', globalThis.G], ['dicha', globalThis.E]]) console.log(n, Object.fromEntries(Object.entries(o).map(([k, x]) => [k, +media(x).toFixed(3)])));
+const junta = (g) => PERSONAS.map((p, k) => { const x = Array.from({ length: REP }, (_, s) => g(p, 1000 * k + s + 1)); return { p, ...Object.fromEntries(Object.keys(x[0]).map((q) => [q, media(x.map((y) => y[q]).filter((y) => y !== null))])) }; });
+const pinta = (t, x) => { const g = (k) => media(x.map((y) => y[k]).filter((y) => !Number.isNaN(y))); console.log(t, { pasan: `${(100 * g('pasa')).toFixed(0)}%`, nota: +g('nota').toFixed(1), puntosEnLaApp: +g('bolsa').toFixed(0), minutos: +g('min').toFixed(0), ...(x[0].hojas !== undefined && { hojas: `${(100 * g('hojas')).toFixed(0)}%`, minutosA75: +g('llega').toFixed(0), dicho: +g('dicho').toFixed(0) }), peores: [...x].sort((a, b) => a.pasa - b.pasa).slice(0, 4).map((y) => `${y.p.nombre} ${(100 * y.pasa).toFixed(0)}%`).join(', ') }); };
+if (process.env.SOLO !== 'vida') for (const min of [60, 90, 120, 150, 180, 240]) pinta(`NO SABE NADA, UN DÍA, ${min} MIN EN TOTAL`, junta((p, s) => unDia(p, s, min - 30, 30)));
+if (process.env.SOLO !== 'dia') { const x = junta(vida); pinta('CON SUS DÍAS', x); if (process.env.VER) for (const y of x) console.log(y.nota.toFixed(0), (100 * y.pasa).toFixed(0) + '%', y.min.toFixed(0) + ' min', y.p.nombre, y.p.lic, y.p.dias + ' d', y.p.min + ' min/d'); }

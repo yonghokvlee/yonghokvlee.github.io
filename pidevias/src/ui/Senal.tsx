@@ -81,12 +81,17 @@ const luz = (cual: 0 | 1 | 2) => ['#E4252B', '#FFB21A', '#1FA45B'].map((c, i) =>
 export const Semaforo = ({ cual, s = 100, apagado }: { cual: 0 | 1 | 2; s?: number; apagado?: boolean }) => <Svg width={s} height={s} viewBox="0 0 100 100"><Rect x="33" y="5" width="34" height="90" rx="9" fill="#1C2124" />{luz(apagado ? (9 as 0) : cual)}</Svg>;
 /** Otros dibujos que acompañan una pregunta. */
 export function Otro({ id, s = 160, prende }: { id: string; s?: number; prende: boolean }) {
-  if (id.startsWith('sem')) return <Semaforo s={s} cual={id.includes('Rojo') ? 0 : 1} apagado={id.endsWith('Int') && !prende} />;
+  if (id.startsWith('sem')) return <Semaforo s={s} cual={id.includes('Rojo') ? 0 : id.includes('Verde') ? 2 : 1} apagado={id.endsWith('Int') && !prende} />;
   if (id === 'lineaRoja') return (
     <Svg width={s * 1.7} height={s} viewBox="0 0 170 100"><Rect width="170" height="100" rx="8" fill="#3E4447" /><Path d="M0 0H162Q170 0 170 8V30H0V8Q0 0 8 0Z" fill="#D3D4CD" /><Path d="M0 15H170M42 0V30M85 0V30M128 0V30" stroke="#BFC1B9" strokeWidth="1" /><Rect y="30" width="170" height="8" fill="#C4161C" /><Path d="M8 88H36M54 88H82M100 88H128M146 88H166" stroke="#F4F4EF" strokeWidth="3" /></Svg>
   );
-  // brazoArriba: el carro visto de atrás, con el brazo del piloto por la ventana.
+  // El carro visto de atrás, con el brazo del piloto por la ventana.
+  const piel = '#B9773F', linea = (d: string) => <Path d={d} stroke={piel} strokeWidth="8" strokeLinejoin="round" strokeLinecap="round" fill="none" />, flecha = (d: string) => <Path d={d} stroke="#14201B" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />;
+  const brazo = id === 'brazoAbajo' ? <>{linea('M46 43H22V66')}<Circle cx="22" cy="71" r="6.500" fill={piel} /></>
+    : id === 'brazoFreno' ? <>{linea('M46 43H17')}<Circle cx="13" cy="43" r="6.500" fill={piel} />{flecha('M13 31V18M8 23L13 18L18 23M13 55V68M8 63L13 68L18 63')}</>
+      : id === 'brazoAtras' ? <>{linea('M46 43H19')}<Rect x="6" y="34" width="14" height="17" rx="5" fill={piel} /><Path d="M10 34V25M14.500 34V23M19 35V26" stroke={piel} strokeWidth="3.600" strokeLinecap="round" /></>
+        : <>{linea('M46 43H22V20')}<Circle cx="22" cy="15" r="6.500" fill={piel} /></>;
   return (
-    <Svg width={s * 1.3} height={s} viewBox="0 0 130 100"><Path d="M40 48L48 26Q50 21 56 21H92Q98 21 100 26L108 48V84H40Z" fill="#1B5FAA" /><Path d="M49 46L54 30Q55 28 58 28H90Q93 28 94 30L99 46Z" fill="#CFE0EE" /><Rect x="44" y="82" width="12" height="11" rx="3" fill="#15181A" /><Rect x="92" y="82" width="12" height="11" rx="3" fill="#15181A" /><Rect x="43" y="54" width="13" height="9" rx="2" fill="#E4252B" /><Rect x="92" y="54" width="13" height="9" rx="2" fill="#E4252B" /><Rect x="62" y="64" width="24" height="10" rx="1.500" fill="#fff" /><Path d="M46 43H22V20" stroke="#B9773F" strokeWidth="8" strokeLinejoin="round" strokeLinecap="round" fill="none" /><Circle cx="22" cy="15" r="6.500" fill="#B9773F" /><Path d="M47 43H36" stroke="#F4F4EF" strokeWidth="9.500" /></Svg>
+    <Svg width={s * 1.3} height={s} viewBox="0 0 130 100"><Path d="M40 48L48 26Q50 21 56 21H92Q98 21 100 26L108 48V84H40Z" fill="#1B5FAA" /><Path d="M49 46L54 30Q55 28 58 28H90Q93 28 94 30L99 46Z" fill="#CFE0EE" /><Rect x="44" y="82" width="12" height="11" rx="3" fill="#15181A" /><Rect x="92" y="82" width="12" height="11" rx="3" fill="#15181A" /><Rect x="43" y="54" width="13" height="9" rx="2" fill="#E4252B" /><Rect x="92" y="54" width="13" height="9" rx="2" fill="#E4252B" /><Rect x="62" y="64" width="24" height="10" rx="1.500" fill="#fff" />{brazo}<Path d="M47 43H36" stroke="#F4F4EF" strokeWidth="9.500" /></Svg>
   );
 }
