@@ -1,6 +1,6 @@
 // Cambios a mano, varias tallas y DXF: nada se cruza, lo que se une vuelve a medir igual y el archivo conserva los milímetros.
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { ORDEN, PRENDAS, TALLAS, crear, medidasIniciales } from '../www/js/moldes.js';
+import { ORDEN, PRENDAS, TALLAS, crear, medidasIniciales, tela, deForro, RANGO } from '../www/js/moldes.js';
 import { aplicar, asas, cabe, descuadres, emparejar, mitades, partir } from '../www/js/ajuste.js'; import { juntar, pdfMolde, pdfPliego } from '../www/js/hojas.js'; import { dxf, abrir } from '../www/js/dxf.js';
 import { seCruza, area, caja, largo } from '../www/js/geom.js'; import { azar } from './util.mjs';
 const deTalla = (g, tipo, v, o = {}) => crear(g, medidasIniciales(g, tipo, v, o), o, { tipo, v });
@@ -49,4 +49,25 @@ test('puntos nuevos y piezas partidas: nada se pierde ni se cruza', () => {
     }
   }
   assert.ok(partidas > total * 0.4, `${partidas} de ${total}`);
+});
+
+test('la tela: están todas las piezas, sin encimarse ni salirse', () => {
+  for (const g of ORDEN) for (const tipo of PRENDAS[g].tipos) for (const v of tipo === 'nino' ? [80, 110, 160] : ['S', 'M', 'XXL']) {
+    const r = deTalla(g, tipo, v), z = tela(r); if (!z.cabe) continue;
+    const ids = new Set(z.franjas.flatMap(f => f.L.map(i => i.id))), van = [...r.piezas, ...r.rects].filter(p => !deForro(p)).map(p => p.id); assert.deepEqual([...ids].sort(), [...new Set(van)].sort(), `${g} ${tipo} ${v}`);
+    for (const f of z.franjas) for (const [i, a] of f.L.entries()) {
+      assert.ok(a.x >= -0.1 && a.x + a.w <= z.medio + 0.1 && a.y >= -0.1 && a.y + a.h <= f.h + 0.1, `${g} ${v} ${a.id} se sale`);
+      if (a.dob) assert.ok(a.lado === 'd' ? f.dos && Math.abs(a.x + a.w - z.medio) < 0.1 : a.x < 0.1, `${g} ${v} ${a.id} no toca el doblez`);
+      for (const b of f.L.slice(i + 1)) assert.ok(a.x + a.w <= b.x + 0.1 || b.x + b.w <= a.x + 0.1 || a.y + a.h <= b.y + 0.1 || b.y + b.h <= a.y + 0.1, `${g} ${v} ${a.id} sobre ${b.id}`);
+    }
+  }
+});
+test('paletones: la unión de los paños cae escondida', () => {
+  for (const v of [80, 110, 150]) { const r = deTalla('paletones', 'nino', v), q = r.rects[0], { paso, vis } = r.pal; let x = 0; for (const w of q.panos.slice(0, -1)) { x += w - 20; const d = x % paso; assert.ok(d > vis + 5 && d < paso - 5, `${v} ${d} ${vis} ${paso}`); assert.ok(w <= 1480); } assert.ok(Math.abs(q.panos.reduce((s, w) => s + w - 20, 20) - q.w) < 0.1); }
+});
+test('el DXF no trae cortes de ida y vuelta en el doblez', () => {
+  for (const g of ORDEN) for (const p of deTalla(g, PRENDAS[g].tipos[0], PRENDAS[g].tipos[0] === 'nino' ? 110 : 'M').piezas.filter(p => p.doblez)) { const a = abrir(p.corte); assert.ok(!a.some((q, i) => { const m = a.at(i - 1), n = a[(i + 1) % a.length], u = [q[0] - m[0], q[1] - m[1]], w = [n[0] - q[0], n[1] - q[1]], l = Math.hypot(...u) * Math.hypot(...w); return l > 0.01 && (u[0] * w[0] + u[1] * w[1]) / l < -0.999; }), g + ' ' + p.id); }
+});
+test('todo lo que la app acepta como medida se puede dibujar', () => {
+  for (const g of ORDEN) for (const tipo of PRENDAS[g].tipos) { const v = tipo === 'nino' ? 110 : 'M', m = medidasIniciales(g, tipo, v); for (const k in m) for (const z of RANGO[k]) crear(g, { ...m, [k]: z }, {}, { tipo, v }); }
 });

@@ -2,6 +2,7 @@
 // Si la impresora encoge todo al 94 %, el molde se dibuja 1/0.94 más grande y sale del tamaño correcto.
 import { PDF } from './pdf.js';
 import { caja, lineaDeCoser, orilla } from './geom.js';
+import { deForro } from './moldes.js';
 export const PAPEL = { carta: [215.9, 279.4], a4: [210, 297], oficio: [215.9, 330.2] };
 export const MARGEN = 13, TRASLAPE = 10, PT = 72 / 25.4;
 export const PRUEBA = { cm: [150, 200], in: [152.4, 203.2] }; // largo de las dos líneas de la hoja de prueba, mm
@@ -89,14 +90,14 @@ function dibujarPieza(D, l, T, info, cel) {
   for (const { q, t } of p.letras || []) { const [x, y] = mv([q[0], q[1] + 9]), s = T.t(t); D.texto(s, x, y, 3.6, { centro: true, ang: l.g ? Math.PI / 2 : 0 }); }
   const [h0, h1] = M(p.hilo); D.linea([h0, h1], { g: 0.5 }); fle(h0, h1); fle(h1, h0);
   // Rótulo junto al hilo, siempre dentro de la pieza
-  let an = Math.atan2(h1[1] - h0[1], h1[0] - h0[0]); if (Math.abs(an) > Math.PI / 2 + 0.01) an += Math.PI;
+  let an = Math.atan2(h1[1] - h0[1], h1[0] - h0[0]); if (Math.abs(an) > Math.PI / 2 + 0.01) an += Math.PI; if (p.centro) an = l.g ? Math.PI / 2 : 0;
   const len = Math.hypot(h1[0] - h0[0], h1[1] - h0[1]);
-  const lin = [T.pieza(p.id), `${T.t('cortar')} ${p.copias}${p.doblez ? ' · ' + T.t('enDoblez') : ''}`, info].filter(Boolean);
+  const lin = [T.pieza(p.id), `${T.t('cortar')} ${p.copias}${deForro(p) ? ' ' + T.t(p.id === 'forroDelantero' ? 'deForroF' : 'deForro') : ''}${p.doblez ? ' · ' + T.t('enDoblez') : ''}`, info].filter(Boolean);
   const tira = Math.min(p.caja.w, p.caja.h) < 45; if (tira) lin.splice(0, lin.length, lin.slice(0, 2).join(' · ')); // en una tira angosta, todo en un renglón
   let tam = Math.min(tira ? 3.4 : 7, len / 6); for (const s of lin) tam = Math.min(tam, tam * Math.max(len, 60) * 0.94 / Math.max(D.d.ancho(s, tam, true), 1)); tam = Math.max(2.6, tam);
   let fuera = [0, 0];
   { // el rótulo no debe pisar la línea de coser: en piezas angostas o inclinadas se corre a un lado y, si no basta, se achica
-    const P = M(p.costura), u = [Math.cos(an), Math.sin(an)], v = [-u[1], u[0]], c = [(h0[0] + h1[0]) / 2, (h0[1] + h1[1]) / 2], dentro = q => { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > q[1]) !== (P[j][1] > q[1]) && q[0] < (P[j][0] - P[i][0]) * (q[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) d = !d; return d; };
+    const P = M(p.costura), u = [Math.cos(an), Math.sin(an)], v = [-u[1], u[0]], c = p.centro ? mv(p.centro) : [(h0[0] + h1[0]) / 2, (h0[1] + h1[1]) / 2], dentro = q => { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > q[1]) !== (P[j][1] > q[1]) && q[0] < (P[j][0] - P[i][0]) * (q[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) d = !d; return d; };
     const cabe = () => lin.every((s, i) => { const g = D.d.ancho(s, i ? tam * 0.8 : tam, !i) / 2, k = i ? tam * (0.55 + i * 0.95) : -tam * 0.45; return [-g, 0, g].every(a => [k - tam * 0.7, k].every(b => dentro([c[0] + fuera[0] + u[0] * a + v[0] * b, c[1] + fuera[1] + u[1] * a + v[1] * b]))); });
     const halla = () => [0, 3.2, -3.2, 4.5, -4.5, 6, -6, 8, -8].some(k => [0, 12, -12, 24, -24, 40, -40, 60, -60].some(d => { fuera = [u[0] * d + v[0] * k * tam, u[1] * d + v[1] * k * tam]; return cabe(); }));
     while (!halla() && tam > 2.6) tam *= 0.92;
@@ -104,7 +105,7 @@ function dibujarPieza(D, l, T, info, cel) {
   }
   // el rótulo se corre a lo largo del hilo para caer completo en una sola hoja
   const n = [-Math.sin(an), Math.cos(an)], lg = Math.max(...lin.map((s, i) => D.d.ancho(s, i ? tam * 0.8 : tam, !i))) / 2 + 2, en = k => [h0[0] + (h1[0] - h0[0]) * k, h0[1] + (h1[1] - h0[1]) * k], junto = q => { const e = [-lg, lg].flatMap(a => [-tam * 1.5, tam * 3].map(b => [q[0] + Math.cos(an) * a + n[0] * b, q[1] + Math.sin(an) * a + n[1] * b])); return [0, 1].every(j => { const v = e.map(z => Math.floor(z[j] / cel[j])); return v.every(x => x === v[0]); }); };
-  let m = en(0.5); if (cel) for (const d of [0, 0.06, -0.06, 0.12, -0.12, 0.18, -0.18, 0.24, -0.24, 0.3, -0.3]) if (junto(en(0.5 + d))) { m = en(0.5 + d); break; }
+  let m = p.centro ? mv(p.centro) : en(0.5); if (cel && !p.centro) for (const d of [0, 0.06, -0.06, 0.12, -0.12, 0.18, -0.18, 0.24, -0.24, 0.3, -0.3]) if (junto(en(0.5 + d))) { m = en(0.5 + d); break; }
   m = [m[0] + fuera[0], m[1] + fuera[1]]; lin.forEach((s, i) => { const k = i === 0 ? -tam * 0.45 : tam * (0.55 + i * 0.95); D.texto(s, m[0] + n[0] * k, m[1] + n[1] * k, i ? tam * 0.8 : tam, { negrita: !i, centro: true, ang: an }); });
   if (p.doblez) {
     const d = p.lados.find(k => k.n === 'doblez').p, a = mv(d[0]), b = mv(d[d.length - 1]), A = Math.atan2(b[1] - a[1], b[0] - a[0]), c = caja(M(p.corte)), cen = [(c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2];

@@ -111,3 +111,4 @@ table thead td{border:0}
 .comparte{position:absolute;right:4px;top:4px;color:#fff}.tomas{-webkit-mask:linear-gradient(90deg,#000 90%,#0003);mask:linear-gradient(90deg,#000 90%,#0003)}#app.proy:has(.mando.fuera) .mapa{display:none}
 .lista{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:15px;color:var(--tinta)}
 @media(max-height:700px){.tablero #mesa{height:clamp(200px,calc(100dvh - 408px),300px)}.tablero #mesa:has(.nums){min-height:200px}.tablero #mesa:has(.nums) .mesa{height:200px}}
+.fijo{position:sticky}.lupa{position:absolute;right:4px;top:8px;color:#fff}#hoja .grande{overflow:auto;max-height:74dvh;margin:0 -16px;background:var(--mesa)}.grande svg{display:block;width:max(100%,760px);max-height:none!important;height:auto!important}td small{display:block;font-weight:400;color:var(--suave)}
