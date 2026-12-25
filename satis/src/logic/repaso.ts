@@ -5,7 +5,7 @@ import type { Materia } from '../data/tipos.ts';
 import { mezclar, type Azar } from './azar.ts';
 
 /** c: caja 0-5, v: día en que toca repasar, n: veces vista. */
-export type Ficha = { c: number; v: number; n: number; /** Se falló y todavía no se ha acertado sin ayuda. */ e?: 1 };
+export type Ficha = { c: number; v: number; n: number; /** Se falló y todavía no se ha acertado sin ayuda. */ e?: 1; /** Cómo le fue la primera vez que la vio. */ p?: 0 | 1 };
 export type Memoria = Record<string, Ficha>;
 /** Días hasta el repaso según la caja: cada acierto aleja más la pregunta. */
 export const ESPERA = [1, 1, 3, 7, 16, 35];
@@ -22,7 +22,7 @@ export function responder(m: Memoria, id: string, bien: boolean, hoy: number): M
   const f = m[id] ?? { c: 0, v: 0, n: 0 };
   // Acertar algo por primera vez cuenta como que ya lo sabía a medias; fallar baja una caja, nunca todo el avance.
   const c = bien ? Math.min(5, f.n ? f.c + 1 : 2) : Math.max(0, f.c - 1);
-  return { ...m, [id]: { c, v: hoy + ESPERA[c], n: f.n + 1, ...(bien ? {} : { e: 1 as const }) } };
+  return { ...m, [id]: { c, v: hoy + ESPERA[c], n: f.n + 1, ...(f.n ? (f.p === undefined ? {} : { p: f.p }) : { p: bien ? 1 as const : 0 as const }), ...(bien ? {} : { e: 1 as const }) } };
 }
 const VALE = [0, 0.3, 0.55, 0.8, 1, 1];
 /** Preguntas dominadas que hacen falta para dar por subido un tema. */
@@ -46,7 +46,7 @@ function nivel(m: Memoria, mat: Materia, t: number): { visto: number; nivel: num
 }
 
 /** Las preguntas de hoy: primero lo que toca repasar y luego lo nuevo, empezando por los temas más flojos. */
-export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas = POR_SUBIDA): string[] {
+export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas = POR_SUBIDA, /** Subtemas por donde conviene empezar. */ foco3: Set<string> = new Set()): string[] {
   // Quien vuelve después de una semana o más empieza por lo que mejor sabía: regresar y fallar casi todo desanima (ronda 16).
   let ultimo = -Infinity; for (const f of Object.values(m)) ultimo = Math.max(ultimo, f.v - ESPERA[f.c]);
   const vuelve = hoy - ultimo >= 7 ? -1 : 1;
@@ -58,7 +58,7 @@ export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas
   const veces: Record<string, number> = {}, deMat: Record<string, number> = {};
   const clave = (i: Item) => `${i.m}-${i.t}`;
   const vistos = new Set(Object.keys(m).map((id) => SUB.get(id)));
-  const sumar = (i: Item) => { vistos.add(SUB.get(i.id)); veces[clave(i)] = (veces[clave(i)] ?? 0) + 1; deMat[i.m] = (deMat[i.m] ?? 0) + 1; };
+  const sumar = (i: Item) => { vistos.add(SUB.get(i.id)); veces[SUB.get(i.id)!] = (veces[SUB.get(i.id)!] ?? 0) + 1; veces[clave(i)] = (veces[clave(i)] ?? 0) + 1; deMat[i.m] = (deMat[i.m] ?? 0) + 1; };
   elegidas.forEach(sumar);
   const nuevas = mezclar(ITEMS.filter((i) => mats.includes(i.m) && !m[i.id]), r), temas = new Map<string, { visto: number; nivel: number; peso: number }>();
   for (const mat of mats) { const { pesos } = MATERIAS[mat], prom = pesos.reduce((a, b) => a + b, 0) / pesos.length; pesos.forEach((p, t) => temas.set(`${mat}-${t}`, { ...nivel(m, mat, t), peso: p / prom })); }
@@ -73,7 +73,7 @@ export function armar(m: Memoria, mats: Materia[], hoy: number, r: Azar, cuantas
   const peso = (i: Item) => {
     const k = clave(i), { visto, nivel: n, peso: p } = temas.get(k)!, ya = veces[k] ?? 0;
     // 1) Un tema que nunca se ha visto va primero. 2) Luego los flojos que más pesan. 3) La dificultad sigue a la persona: ni regalado ni imposible.
-    return (visto + ya === 0 ? 3 : 0) + (vistos.has(SUB.get(i.id)) || SUB.get(i.id)!.endsWith('-') ? 0 : SIN_VER) + 3 * (1 - n) * p ** foco - (suave ? 0.7 : 0.4) * ya - 0.25 * (deMat[i.m] ?? 0) - 0.6 * Math.abs(i.d - (0.3 + 2.2 * n + reta * Math.max(0, n - 0.8) - suave));
+    return (visto + ya === 0 ? 3 : 0) + (vistos.has(SUB.get(i.id)) || SUB.get(i.id)!.endsWith('-') ? 0 : SIN_VER) + (foco3.has(SUB.get(i.id)!) ? 4 - 1.2 * (veces[SUB.get(i.id)!] ?? 0) : 0) + 3 * (1 - n) * p ** foco - (suave ? 0.7 : 0.4) * ya - 0.25 * (deMat[i.m] ?? 0) - 0.6 * Math.abs(i.d - (0.3 + 2.2 * n + reta * Math.max(0, n - 0.8) - suave));
   };
   while (elegidas.length < cuantas && nuevas.length) {
     let b = 0, mejor = -Infinity;

@@ -102,7 +102,7 @@ const LLAVES: Record<string, string> = {
   'bio-7': 'ockz65 12kyop3|vbifld yy0om2|x8g0h3 1s768ff|||lrsg8q 1wap9o2',
   'bio-8': 'bnrovs|nclvd9||||1oj11et l5q8n1 nc1v79|uoi7p0 jg73ft||n80lg1 u5jn5h|eesxca|mv9ha3',
 };
-const NUEVAS = new Map(SEXTA.flatMap(([m, t, s, fs]) => fs.map((f) => [`${m}-${t}-${f[1]}${f[2]}`, s] as const)));
-const VIEJAS = new Map(Object.entries(LLAVES).flatMap(([k, v]) => v.split('|').flatMap((l, s) => l.split(' ').filter(Boolean).map((x) => [`${k}-${x}`, s] as const))));
+const NUEVAS = new Map<string, number>(SEXTA.flatMap(([m, t, s, fs]) => fs.map((f) => [`${m}-${t}-${f[1]}${f[2]}`, s] as const)));
+const VIEJAS = new Map<string, number>(Object.entries(LLAVES).flatMap(([k, v]) => v.split('|').flatMap((l, s) => l.split(' ').filter(Boolean).map((x) => [`${k}-${x}`, s] as const))));
 /** El subtema de una pregunta, o undefined si no es de la guía. */
 export const subtemaDe = (i: { id: string; m: Materia; t: number; fija?: { q: string; ok: string } }) => VIEJAS.get(i.id) ?? (i.fija && NUEVAS.get(`${i.m}-${i.t}-${i.fija.q}${i.fija.ok}`));

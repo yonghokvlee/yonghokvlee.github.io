@@ -23,12 +23,12 @@ export type Item = { id: string; m: Materia; t: number; d: 1 | 2 | 3; calc?: Cal
 const SUAVES = new Set(FACILES.map(([m, t, , q, ok]) => `${m}-${t}-${llave(q + ok)}`));
 export const ITEMS: Item[] = [...FIJAS.map((p) => ({ id: p.id, m: p.m, t: p.t, d: p.d, fija: p, facil: SUAVES.has(p.id) })), ...CALCULOS.map((c) => ({ id: c.id, m: c.m, t: c.t, d: c.d, calc: c }))];
 export const POR_ID = new Map(ITEMS.map((i) => [i.id, i]));
-export type Vista = Pregunta & { op: string[] };
+export type Vista = Pregunta & { op: string[]; /** Números de una pregunta de cálculo, para el paso a paso. */ v?: Record<string, number> };
 /** La pregunta lista para mostrar, con sus opciones revueltas. La misma semilla da siempre la misma. */
 export function abrir(id: string, semilla: number): Vista {
   const i = POR_ID.get(id)!, r = conSemilla(semilla ^ parseInt(llave(id), 36));
-  let p = i.fija;
-  if (i.calc) { const h = i.calc.hacer(r); p = { id, m: i.m, t: i.t, d: i.d, q: h.q, ok: h.ok, no: h.no as [string, string, string], x: h.x }; }
+  let p = i.fija, v: Vista['v'];
+  if (i.calc) { const h = i.calc.hacer(r); v = h.v; p = { id, m: i.m, t: i.t, d: i.d, q: h.q, ok: h.ok, no: h.no as [string, string, string], x: h.x }; }
   // Espacio duro en las operaciones: «13 − 6» no se parte entre dos renglones.
-  return { ...p!, x: p!.x.replace(/ ([−+×÷]) /g, '\u00a0$1\u00a0'), op: mezclar([p!.ok, ...p!.no], r) };
+  return { ...p!, v, x: p!.x.replace(/ ([−+×÷]) /g, '\u00a0$1\u00a0'), op: mezclar([p!.ok, ...p!.no], r) };
 }

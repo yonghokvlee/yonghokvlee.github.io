@@ -8,7 +8,7 @@ import { SIN_METAS, type Metas } from './logic/metas.ts';
 import { META_SEG, RITMO_INICIAL } from './logic/ritmo.ts';
 
 const CLAVE = 'satis:v1';
-export type EnCurso = { dia: number; ids: string[]; i: number; fallas: string[]; bien: number; semilla: number; extra: boolean; seg: number; antes: Record<string, number>; /** Falladas otro día y acertadas hoy a la primera. */ ganadas?: string[]; /** Aciertos seguidos. */ van?: number; /** Estado de los subtemas al empezar. */ tira?: string } | null;
+export type EnCurso = { dia: number; ids: string[]; i: number; fallas: string[]; bien: number; semilla: number; extra: boolean; seg: number; /** Falladas otro día y acertadas hoy a la primera. */ ganadas?: string[]; /** Aciertos seguidos. */ van?: number; /** Estado de los subtemas al empezar. */ tira?: string; /** Las primeras preguntas, para ubicar a la persona. */ diag?: boolean } | null;
 export type Datos = {
   mats: Materia[]; carrera: string; mem: Memoria; racha: Racha; rafaga: number; rafagas: number; reto: { dia: number; res: boolean[] }; notas: { m: Materia; n: number; dia: number }[];
   /** Ya vio la presentación. */ presentada: boolean; idioma: '' | 'es' | 'en' | 'ko'; sonido: boolean; avisos: boolean; preguntoAvisos: boolean; prueba: string; curso: EnCurso; ritmo: number; largo: number; metas: Metas; cortes: { dia: number; n: number; hora: number }; morral: Morral;
