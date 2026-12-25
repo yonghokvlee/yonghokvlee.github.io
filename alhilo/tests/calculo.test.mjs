@@ -91,3 +91,10 @@ test('piso 4 × 4 a cada 20 cm: 42 varillas enteras, porque de cada una sale un 
   cerca(C.calcular({ ...C.NUEVO.piso(), largo: 4, ancho: 4, varilla: 'v3', cada: 20 }).m.v3, 42, 1e-9);
   cerca(C.calcular({ ...C.NUEVO.piso(), largo: 3, ancho: 3, varilla: 'v3', cada: 20 }).m.v3, 16, 1e-9);
 });
+test('costaneras: una fila por apoyo, en piezas de 6 m', () => {
+  cerca(C.calcular({ ...C.NUEVO.techo(), largo: 4.6, ancho: 3.6 }).m.costanera, 5, 1e-9); cerca(C.calcular({ ...C.NUEVO.techo(), largo: 3, ancho: 3.6 }).m.costanera, 3, 1e-9); cerca(C.calcular({ ...C.NUEVO.techo(), largo: 12, ancho: 3.6 }).m.costanera, 5 * 2 * 1.07, 1e-9);
+});
+test('un campo vacío no inventa medidas; 1,250 es mil doscientos cincuenta en precios', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('../www/js/app.js', import.meta.url), 'utf8'), leer = new Function(src.match(/export (function leer[^\n]*)/)[1] + '; return leer;')();
+  for (const x of ['', 'abc', '-3']) assert.equal(leer(x, 'largo'), null); assert.equal(leer('1,250', '').v, 1250); assert.equal(leer('1.250,50', '').v, 1250.5); assert.equal(leer('3,5', 'largo').v, 3.5); assert.deepEqual(leer('250', 'largo'), { v: 2.5, cm: true });
+});

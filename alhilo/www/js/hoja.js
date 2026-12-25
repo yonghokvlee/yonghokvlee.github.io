@@ -6,9 +6,9 @@ const N = '"Big Shoulders","Noto Sans KR","Noto Sans CJK KR",sans-serif', T = '"
 // Parte un texto en renglones que caben
 export function renglones(c, texto, ancho) { const o = []; let r = ''; for (const p of texto.split(' ')) { const s = r ? `${r} ${p}` : p; if (r && c.measureText(s).width > ancho) { o.push(r); r = p; } else r = s; } return r ? [...o, r] : o; }
 
-export async function imagen({ titulo, trabajos, fecha, filas, notas, pie, dibujo }) {
+export async function imagen({ titulo, obra, trabajos, fecha, filas, notas, pie, dibujo, altoDibujo = 520 }) {
   const fotos = await Promise.all(filas.map(f => foto(f.img))), k = document.createElement('canvas'), c = k.getContext('2d');
-  c.font = `400 34px ${T}`; const tr = trabajos.flatMap(t => renglones(c, t, W - 2 * M)), nt = notas.flatMap(n => renglones(c, n, W - 2 * M)), alto = 128, hd = dibujo ? 520 : 0;
+  c.font = `400 34px ${T}`; if (obra) trabajos = [obra, ...trabajos]; const tr = trabajos.flatMap(t => renglones(c, t, W - 2 * M)), nt = notas.flatMap(n => renglones(c, n, W - 2 * M)), alto = 128, hd = dibujo ? altoDibujo : 0;
   const y1 = M + 96 + tr.length * 46 + 26; k.width = W; k.height = y1 + hd + filas.length * alto + nt.length * 44 + 150;
   c.fillStyle = '#fff'; c.fillRect(0, 0, W, k.height); c.textBaseline = 'alphabetic';
   letra(c, titulo, M, M + 62, `800 78px ${N}`); letra(c, fecha, W - M, M + 56, `400 32px ${T}`, SUAVE, 'right'); c.fillStyle = HILO; c.fillRect(M, M + 82, W - 2 * M, 6);

@@ -133,6 +133,8 @@ export function calcular(t) {
     d.area = t.largo * t.ancho; d.filas = filas;
     for (const p of corte) sumar(m, 'l' + p, filas);
     d.apoyos = Math.ceil(t.ancho * 100 / t.cada - 1e-6) + 1; sumar(m, 'tornillo', filas * l.tornillos * d.apoyos * extra('techo'));
+    // Costaneras de 6 m: de cada una salen tramos enteros; si el techo es más largo, van empalmadas
+    const tramos = Math.floor(VARILLA_M / t.largo + 1e-6); sumar(m, 'costanera', tramos ? Math.ceil(d.apoyos / tramos - 1e-6) : d.apoyos * t.largo / VARILLA_M * (1 + MERMA.hierro / 100));
   } else if (t.tipo === 'ceramica') {
     d.area = t.largo * t.ancho;
     sumar(m, 'ceramica', d.area * extra('ceramica'));
@@ -149,7 +151,7 @@ function hierro(m, id, metros) { sumar(m, id, metros / VARILLA_M); sumar(m, 'ala
 export const comprar = (id, n) => techo(n, id === 'arena' || id === 'piedrin' ? 0.5 : id === 'ceramica' ? 0.1 : 1);
 export const quintales = m => Object.keys(HIERRO).reduce((s, v) => s + comprar(v, m[v] || 0) * VARILLA_M * HIERRO[v], 0) / QUINTAL_KG;
 
-export const ORDEN = ['b14', 'b14m', 'b19', 'b19m', 'b9', 'b9m', 'cemento', 'arena', 'piedrin', 'v2', 'v3', 'v4', 'v5', 'v6', 'alambre', ...PIES.map(p => 'l' + p), 'tornillo', 'ceramica', 'pegamento'];
+export const ORDEN = ['b14', 'b14m', 'b19', 'b19m', 'b9', 'b9m', 'cemento', 'arena', 'piedrin', 'v2', 'v3', 'v4', 'v5', 'v6', 'alambre', ...PIES.map(p => 'l' + p), 'costanera', 'tornillo', 'ceramica', 'pegamento'];
 export function juntar(trabajos) {
   const s = {};
   for (const t of trabajos) for (const [id, n] of Object.entries(calcular(t).m)) s[id] = (s[id] || 0) + n * (t.veces || 1);

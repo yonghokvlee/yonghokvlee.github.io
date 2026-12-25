@@ -21,16 +21,16 @@ export function paredes(j) {
   return { a: colocar(j.largo, j.alto, v.a), b: corte(colocar(A, j.alto + s, v.b)), c: colocar(j.largo, j.alto + f, v.c), d: corte(colocar(A, j.alto + s, v.d)), v };
 }
 export function calcularCuarto(j) {
-  const ps = paredes(j), todas = [...ps.a, ...ps.b, ...ps.c, ...ps.d], c = contar(todas), m = {}, suma = o => { for (const [k, n] of Object.entries(o)) m[k] = (m[k] || 0) + n; };
+  const ps = paredes(j), todas = [...ps.a, ...ps.b, ...ps.c, ...ps.d], c = contar(todas), m = {}, cemento = {}, suma = (o, de) => { if (de) cemento[de] = o.cemento; for (const [k, n] of Object.entries(o)) m[k] = (m[k] || 0) + n; };
   const area = todas.reduce((s, p) => s + p.w * p.h, 0), G = grosor(j), li = j.largo - 2 * G, ai = j.ancho - 2 * G;
   // El cemento y la arena de la sabieta salen de la misma cuenta que una pared con esa área
   const w = calcular({ tipo: 'pared', largo: 10, alto: 2, block: j.block, mezcla: 'm13', vanos: [] }).m;
-  suma({ [j.block]: (c.enteros + c.deCortes + c.medios / 2) * (1 + MERMA.block / 100), cemento: w.cemento * area / 20, arena: w.arena * area / 20 });
-  if (j.piso) suma(calcular({ tipo: 'piso', largo: li, ancho: ai, grueso: 8, mezcla: 'c123', varilla: '', cada: 0 }).m);
-  if (j.repello) suma(calcular({ tipo: 'repello', largo: area, alto: 1, caras: 2, grueso: 1.5, mezcla: 'm14' }).m);
+  suma({ [j.block]: (c.enteros + c.deCortes + c.medios / 2) * (1 + MERMA.block / 100), cemento: w.cemento * area / 20, arena: w.arena * area / 20 }, 'paredes');
+  if (j.piso) suma(calcular({ tipo: 'piso', largo: li, ancho: ai, grueso: 8, mezcla: 'c123', varilla: '', cada: 0 }).m, 'piso');
+  if (j.repello) suma(calcular({ tipo: 'repello', largo: area, alto: 1, caras: 2, grueso: 1.5, mezcla: 'm14' }).m, 'repello');
   if (j.ceramica) suma(calcular({ tipo: 'ceramica', largo: li, ancho: ai, pieza: 45 }).m);
   if (j.techo) suma(calcular({ tipo: 'techo', largo: j.largo + 2 * ALERO, ancho: Math.hypot(j.ancho + 2 * ALERO, (j.ancho + 2 * ALERO) * PEND), lamina: 'ond', cada: 100 }).m);
-  return { m, d: { area, techo: j.techo ? { filas: Math.floor((j.ancho + 2 * ALERO) / 1 - 1e-6) + 2, largo: j.largo + 2 * ALERO } : null } };
+  return { m, d: { area, cemento } };
 }
 
 export function encuadreCuarto(j, W, H) {

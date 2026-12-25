@@ -45,6 +45,13 @@ def tornillo(M):
         for o in ps: o.parent = g
         g.rotation_euler = (1.45, 0, a); g.location = (x, y, .0085); g.scale = (1.15,) * 3
     return (0, -.025, .005), .125
+def costanera(M):
+    # Perfil C de lámina doblada
+    def c(x, y, z, L=1.5, b=.05, h=.1, e=.004, l=.014):
+        for dx, dy, dz, w, d, k in ((0, 0, 0, L, e, h), (0, 0, 0, L, b, e), (0, 0, h - e, L, b, e), (0, b - e, 0, L, e, l), (0, b - e, h - l, L, e, l)): caja(x + dx, y + dy, z + dz, w, d, k, M['costanera'], .001)
+    for i in range(3): c(-.42 + .03 * (i % 2), -.12 + i * .075, 0, .84)
+    for i in range(2): c(-.40 + .03 * i, -.085 + i * .075, .104, .84)
+    return (0, 0, .07), .95
 def ceramica(M):
     for k in range(5): caja(.004 * (k % 2), .003 * (k % 3), k * .017, .45, .45, .015, M['loza'], .003)
     o = caja(-.02, -.10, .02, .45, .45, .015, M['loza2'], .003); o.rotation_euler = (math.radians(68), 0, 0); o.location = (.24, -.03, .20)
@@ -53,7 +60,7 @@ def ceramica(M):
 def icono(M):
     block(-.195, -.07, 0, M['block']); tubo([(-.6, -.085, .205), (.6, -.085, .205)], .0085, M['naranja']); return (0, -.02, .10), .56
 COSAS = {'icono': icono, 'b14': lambda M: b_pila(.14, M), 'b19': lambda M: b_pila(.19, M), 'b9': lambda M: b_pila(.09, M), 'medio': lambda M: b_medio(.14, M), 'cemento': cemento, 'pegamento': pegamento, 'arena': arena, 'piedrin': piedrin, 'agua': agua, 'cubeta': cubeta_, 'cubetap': cubetap,
-         'v2': hierro(.0064), 'v3': hierro(.0095), 'v4': hierro(.0127), 'v5': hierro(.0159), 'v6': hierro(.019), 'alambre': alambre, 'lamina': lam, 'tornillo': tornillo, 'ceramica': ceramica}
+         'v2': hierro(.0064), 'v3': hierro(.0095), 'v4': hierro(.0127), 'v5': hierro(.0159), 'v6': hierro(.019), 'alambre': alambre, 'lamina': lam, 'tornillo': tornillo, 'costanera': costanera, 'ceramica': ceramica}
 if __name__ == '__main__':
     lado = int(sys.argv[2]) if len(sys.argv) > 2 else 240
     for n in sys.argv[3:] or COSAS:

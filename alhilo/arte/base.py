@@ -46,7 +46,7 @@ def materiales():
         tierra=mat('tierra', '#B5603C', 1, .7, 5, color2='#A2512F'), pasto=mat('pasto', '#7E9A4B', 1, .8, 12, color2='#6B873C'),
         arena=mat('arena', '#DDBB84', 1, .8, 60, color2='#CFA96E'), piedra=mat('piedra', '#8C9094', .9, .3, 8, vario=.28),
         hierro=mat('hierro', '#7A4A34', .55, .3, 60, metal=.55, color2='#5C3627'), alambre=mat('alambre', '#3E3A38', .4, metal=.8),
-        lamina=mat('lamina', '#C9D3D8', .28, metal=.75), madera=mat('madera', '#C99A5F', .7, .2, 6, vario=.1, color2='#B98749'),
+        costanera=mat('costanera', '#9C3B2C', .5, .15, 30, color2='#8A3226'), lamina=mat('lamina', '#C9D3D8', .28, metal=.75), madera=mat('madera', '#C99A5F', .7, .2, 6, vario=.1, color2='#B98749'),
         saco=mat('saco', '#D9C3A0', .85, .15, 20, color2='#D2BA94'), franja=mat('franja', '#FF4A1C', .7), blanco=mat('blanco', '#F4F1EA', .6),
         oscuro=mat('oscuro', '#2A2E31', .6), naranja=mat('naranja', '#F2541F', .45), loza=mat('loza', '#F1EBDF', .18, vario=.03), loza2=mat('loza2', '#DCC9AC', .2, vario=.05),
         agua=mat('agua', '#5FB4D6', .08), acero=mat('acero', '#B9BEC2', .3, metal=.9), cubeta=mat('cubeta', '#F5F3EC', .4))
