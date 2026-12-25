@@ -1,7 +1,7 @@
 // Figuras de fieltro recortado: dos personas con articulaciones y las cosas de la casa. Todo se dibuja en el teléfono.
 export const C = { grana: "#B4122F", vino: "#8E0D25", anil: "#17244F", noche: "#0F1836", crema: "#FBF3E4", maiz: "#EDB13C", piel: "#C98A5E", piel2: "#D79A6C", sombra: "#A86D45", pelo: "#2B1A1C", pelo2: "#3A2320", rosa: "#E8907C", cielo: "#A9C4D6", hoja: "#4F7A5B" };
-const PI = Math.PI, lerp = (a, b, k) => Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * k) : typeof a === "number" && b !== null ? a + (b - a) * k : k < .5 ? a : b, suave = k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
-export const valor = (pista, t) => { if (t <= pista[0][0]) return pista[0][1]; for (let i = 1; i < pista.length; i++) if (t <= pista[i][0]) { const [t0, a] = pista[i - 1], [t1, b] = pista[i]; return lerp(a, b, suave((t - t0) / (t1 - t0 || 1))); } return pista[pista.length - 1][1]; };
+const PI = Math.PI, lerp = (a, b, k) => Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * k) : typeof a === "number" ? a + (b - a) * k : k < .5 ? a : b, suave = k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+export const valor = (pista, t) => { if (t <= pista[0][0]) return pista[0][1]; for (let i = 1; i < pista.length; i++) if (t <= pista[i][0]) { const [t0, a] = pista[i - 1], [t1, b] = pista[i]; if (a === null || b === null) return t < t1 ? a : b; return lerp(a, b, suave((t - t0) / (t1 - t0 || 1))); } return pista[pista.length - 1][1]; };
 // Dos huesos: codo o rodilla a partir de hombro y mano.
 const codo = (a, b, l1, l2, lado) => { let dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || .01; const m = (l1 + l2) * .995; if (d > m) { b = [a[0] + dx / d * m, a[1] + dy / d * m]; dx = b[0] - a[0]; dy = b[1] - a[1]; d = m; } const q = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))), g = Math.atan2(dy, dx) + q * lado; return [[a[0] + Math.cos(g) * l1, a[1] + Math.sin(g) * l1], b]; };
 export function pincel(g) {
@@ -35,7 +35,6 @@ export function persona(P, k, p) {
   const bj = p.baja; if (bj > 1) { const y0 = hom[1] - 10, y1 = y0 + (bj - 1) * 60; g.save(); g.beginPath(); cuerpo(g); g.clip(); g.fillStyle = C.cielo; g.fillRect(p.x - 60, y0 - 20, 120, y1 - y0 + 20); for (const y of [16, 30, 44]) if (y0 + y < y1) linea([[p.x - 40, y0 + y], [p.x + 40, y0 + y]], 4, C.crema); g.restore(); }
   const alza = p.R && p.R[1] < hom[1] - 14; if (alza) manos.R = brazo(p.R, 0); // la mano levantada pasa por detrás de la cara
   // cabeza
-  const aro = bj != null && bj < 1 ? cab[1] - T.cab * 1.15 + bj * T.cab * 2.1 : null; if (aro !== null) { elipse(cab[0], aro, T.cab * 1.12, 9, 0, "#7F9DB2"); }
   local(cab[0], cab[1], hr, 1, () => { const R = T.cab, pelo = k === "a" ? C.pelo : C.pelo2; g.scale(d, 1);
     if (k === "a") { elipse(-R * .72, -R * .72, R * .46, R * .44, 0, pelo); elipse(-R * .12, -R * .1, R * 1.08, R * 1.06, 0, pelo); }
     else { if (NINA) { elipse(-R * 1.02, R * .42, R * .3, R * .52, .35, pelo); elipse(-R * .96, -R * .06, R * .17, R * .17, 0, C.grana); } elipse(-R * .1, -R * .14, R * 1.06, R * 1.0, 0, pelo); }
@@ -46,7 +45,8 @@ export function persona(P, k, p) {
     g.strokeStyle = C.sombra; g.lineWidth = R * .08; g.beginPath(); g.moveTo(R * .5, R * .18); g.quadraticCurveTo(R * .62, R * .3, R * .46, R * .33); g.stroke();
     const b = p.boca || "ríe"; if (b === "ríe") { g.strokeStyle = C.vino; g.lineWidth = R * .09; g.beginPath(); g.arc(R * .42, R * .38, R * .24, .16 * PI, .84 * PI); g.stroke(); } else if (b === "ja") forma(q => { q.moveTo(R * .16, R * .48); q.quadraticCurveTo(R * .42, R * .56, R * .7, R * .46); q.quadraticCurveTo(R * .62, R * .9, R * .4, R * .88); q.quadraticCurveTo(R * .2, R * .84, R * .16, R * .48); }, C.vino); else if (b === "o") elipse(R * .44, R * .6, R * .1, R * .13, 0, C.vino); else { g.strokeStyle = C.vino; g.lineWidth = R * .08; g.beginPath(); g.moveTo(R * .3, R * .58); g.lineTo(R * .56, R * .57); g.stroke(); }
   });
-  if (bj != null && bj <= 2) { const y = aro ?? hom[1] - 8, an = bj < 1 ? T.cab * 1.12 : T.cab * .72; g.save(); g.beginPath(); g.rect(cab[0] - 60, y, 120, 40); g.clip(); elipse(cab[0], y, an, bj < 1 ? 15 : 9, 0, C.cielo); g.restore(); if (bj <= 1.2) for (const q of [-1, 1]) linea([[cab[0] + q * an * .8, y + 4], [cab[0] + q * (an + 10), y + 18]], 11, C.cielo); }
+  // Camisa que baja: tapa la cara hasta que la cabeza asoma por el cuello; luego se acomoda en los hombros.
+  if (bj != null && bj < 1.9) { const q = Math.min(1, bj), y = lerp(cab[1] - T.cab * 1.5, hom[1] - 9, q), al = lerp(58, 30, q) * (bj > 1 ? 1 - (bj - 1) * .5 : 1), an = lerp(24, 23, q), x = cab[0]; for (const i of [-1, 1]) linea([[x + i * (an - 3), y + 9], [x + i * (an + 13), y + al * .62]], 13, "#8FB3C8"); forma(z => { z.moveTo(x - 10, y); z.quadraticCurveTo(x, y + 7, x + 10, y); z.quadraticCurveTo(x + an, y, x + an + 2, y + 10); z.lineTo(x + an + 5, y + al); z.quadraticCurveTo(x, y + al + 6, x - an - 5, y + al); z.lineTo(x - an - 2, y + 10); z.quadraticCurveTo(x - an, y, x - 10, y); }, C.cielo); for (const u of [.4, .66, .9]) linea([[x - an - 2, y + al * u + 2], [x + an + 2, y + al * u + 2]], 4, C.crema); }
   p._cab = cab; p._pec = pt(.45, .3); if (p.antes) p.antes(manos); if (p.R && !alza) manos.R = brazo(p.R, 0); return { ...manos, cab, hom };
 }
 const som = c => ({ [C.anil]: C.noche, [C.maiz]: "#CC9229", [C.crema]: "#E3D6BE", [C.grana]: C.vino, [C.vino]: "#6E0A1C" })[c] || c;
@@ -58,7 +58,7 @@ export const COSA = {
   vaso(P, o) { P.forma(q => { q.moveTo(-12, -28); q.lineTo(12, -28); q.lineTo(9, 0); q.lineTo(-9, 0); }, o.col || C.cielo); P.linea([[-12, -27], [12, -27]], 3.4, C.crema); P.punt(q => { q.moveTo(-9, -10); q.lineTo(9, -10); }, C.crema); },
   caja(P, o) { if (o.parte !== "f") { P.forma(q => q.rect(-30, -36, 60, 14), "#8A5A35"); } if (o.parte !== "a") { P.forma(q => q.roundRect(-32, -30, 64, 30, 2), "#C99257"); P.forma(q => q.rect(-6, -30, 12, 30), "#B57F46"); } },
   carro(P) { P.forma(q => { q.moveTo(-15, -5); q.quadraticCurveTo(-15, -11, -8, -11); q.lineTo(-5, -18); q.lineTo(6, -18); q.lineTo(9, -11); q.quadraticCurveTo(15, -11, 15, -5); }, C.maiz); P.forma(q => q.roundRect(-3, -16, 7, 5, 1), C.crema); for (const x of [-8, 8]) { P.elipse(x, -4, 4.4, 4.4, 0, C.noche); P.elipse(x, -4, 1.6, 1.6, 0, C.crema); } },
-  manga(P, o) { const l = o.l || 34; P.linea([[0, 0], [-l, 3]], 15, C.cielo); P.linea([[-l + 4, -5], [-l + 4, 11]], 4, C.crema); P.elipse(-l - 3, 3, 4.5, 8.5, 0, C.noche); },
+  manga(P, o) { const l = o.l || 34; P.linea([[0, 0], [-l, 3]], 15, C.cielo); P.linea([[-l + 4, -5], [-l + 4, 11]], 4, C.crema); P.elipse(-l - 3, 3, 3.4, 7.6, 0, "#7F9DB2"); }, nada() {},
   bola(P, o) { P.elipse(0, 0, 11, 10.5, 0, o.col || C.crema); P.g.save(); P.g.strokeStyle = C.grana; P.g.lineWidth = 2; P.g.beginPath(); P.g.arc(-4, 0, 7, -1, 1); P.g.moveTo(8, -5); P.g.arc(12, 1, 8, 3.8, 2.4, true); P.g.stroke(); P.g.restore(); },
   calcetin(P, o) { P.linea([[0, 0], [0, 26], [17, 32]], 15, o.col || C.crema); P.linea([[-7, 3], [7, 3]], 5, C.grana); P.linea([[-7, 11], [7, 11]], 3, C.maiz); },
   camisa(P, o) { const c = o.col || C.cielo; P.linea([[-13, 6], [-25, 20]], 11, c); P.linea([[13, 6], [25, 20]], 11, c); P.forma(q => q.roundRect(-16, 0, 32, 42, 4), c); P.forma(q => { q.moveTo(-7, 0); q.quadraticCurveTo(0, 9, 7, 0); }, C.vino); for (const y of o.rayas ? [11, 22, 33] : []) P.linea([[-14, y], [14, y]], 4, C.crema); P.punt(q => { q.moveTo(-13, 38); q.lineTo(13, 38); }, C.crema); },
@@ -71,14 +71,14 @@ export const COSA = {
   flecha(P) { P.linea([[-26, 0], [22, 0]], 5, C.maiz); P.linea([[12, -9], [23, 0], [12, 9]], 5, C.maiz); },
   trozo(P) { P.elipse(0, 0, 8, 7, 0, C.maiz); P.elipse(0, 0, 6, 5, 0, C.crema); },
   pila(P) { P.forma(q => q.rect(-22, -84, 44, 84), "#E3D6BE"); P.forma(q => q.roundRect(-44, -104, 88, 24, 6), C.crema); P.punt(q => { q.moveTo(-38, -90); q.lineTo(38, -90); }, C.grana); P.linea([[-30, -104], [-30, -138], [0, -138], [0, -132]], 6, "#C3C9D3"); },
-  chorro(P, o) { if (o.v === 0) return; P.linea([[0, 0], [0, 27]], 6, C.cielo); },
+  chorro(P, o) { if (o.v === 0) return; P.linea([[0, 0], [0, 26]], 3.2, "#E4F0F6"); },
   espuma(P) { for (const [x, y, r] of [[-20, 0, 7], [-12, -7, 6], [-6, 1, 8], [8, -2, 7], [14, 4, 6], [2, -9, 5]]) P.elipse(x, y, r, r, 0, C.crema); },
   banco(P) { P.forma(q => q.roundRect(-22, -14, 44, 7, 2), "#C99257"); for (const x of [-16, 16]) P.linea([[x, -8], [x, 0]], 6, "#B57F46"); },
   olla(P, o) { if (o.parte === "a") { P.linea([[-34, -16], [34, -16]], 6, C.noche); P.elipse(0, -26, 27, 7, 0, "#6B768C"); return; } if (!o.parte) P.linea([[-34, -16], [34, -16]], 6, C.noche); P.forma(q => q.roundRect(-27, -26, 54, 27, 8), "#8E9AAF"); P.linea([[-28, -25], [28, -25]], 5, "#C3C9D3"); },
   bulto(P) { P.elipse(0, 0, 21, 18, 0, C.cielo); P.linea([[-6, -17], [-13, -27]], 6, C.cielo); P.linea([[5, -17], [13, -26]], 6, C.cielo); P.punt(q => q.arc(0, 0, 12, 2.6, 5.4), C.crema); },
   pared(P) { P.forma(q => q.rect(0, -420, 90, 422), "#174B53"); P.forma(q => q.rect(0, -420, 6, 422), "#286B75"); P.forma(q => q.rect(0, -12, 90, 14), "#286B75"); },
   luz(P, o) { P.elipse(0, 0, 24, 24, 0, C.noche); P.elipse(0, 0, 18, 18, 0, o.va > .5 ? "#6FBF73" : "#FF6B57"); if (o.va > .5) { P.linea([[-9, 0], [8, 0]], 4, C.crema); P.linea([[1, -8], [9, 0], [1, 8]], 4, C.crema); } else P.forma(q => q.rect(-7, -7, 14, 14), C.crema); },
-  num(P, o) { const n = Math.floor(o.n); if (n < 1) return; P.elipse(0, 0, 21, 21, 0, C.crema); P.g.fillStyle = C.grana; P.g.font = "700 26px 'Atkinson Hyperlegible',sans-serif"; P.g.textAlign = "center"; P.g.textBaseline = "middle"; P.g.fillText(n, 0, 1.5); },
+  num(P, o) { const n = Math.floor(o.n); if (n < 1) return; P.elipse(0, 0, 21, 21, 0, C.crema); P.g.fillStyle = C.grana; P.g.font = "700 26px Atkinson,'Atkinson Hyperlegible',sans-serif"; P.g.textAlign = "center"; P.g.textBaseline = "middle"; P.g.fillText(n, 0, 1.5); },
   ondas(P, o) { if (!o.v) return; P.g.save(); P.g.strokeStyle = o.col || C.maiz; P.g.lineWidth = 3.4; P.g.lineCap = "round"; for (const i of [0, 1, 2]) { P.g.globalAlpha = Math.max(0, Math.min(1, o.v * 3 - i)) * Math.min(1, (1 - o.v) * 6); P.g.beginPath(); P.g.arc(0, 0, 11 + i * 9, -.75, .75); P.g.stroke(); } P.g.restore(); },
   nota(P, o) { P.g.globalAlpha = o.v ?? 1; P.elipse(-4, 0, 6, 4.6, -.3, C.maiz); P.linea([[1.4, -1], [1.4, -22], [10, -17]], 2.8, C.maiz); P.g.globalAlpha = 1; },
   chispa(P, o) { if (!o.v) return; for (let i = 0; i < 8; i++) { const a = i * PI / 4, r = 10 + o.v * 20; P.g.globalAlpha = Math.min(1, (1 - o.v) * 3); P.linea([[Math.cos(a) * r, Math.sin(a) * r], [Math.cos(a) * (r + 8), Math.sin(a) * (r + 8)]], 3.6, o.col || C.maiz); } P.g.globalAlpha = 1; },

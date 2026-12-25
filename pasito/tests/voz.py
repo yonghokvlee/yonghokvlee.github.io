@@ -26,4 +26,5 @@ if __name__ == "__main__":
     p = f"{OUT}/indice.json"; I = json.load(open(p)) if os.path.exists(p) else {"es": {}, "en": {}, "ko": {}}; I.setdefault("fa", {})
     with Pool(os.cpu_count()) as P:
         for l, k, ix in P.imap_unordered(uno, q): I[l][k] = ix
+    for k in [k for k in I["fa"] if k not in J["fa"]]: del I["fa"][k]; os.remove(f"{OUT}/fa-{k}.mp3")  # ya no cambia para una hija
     json.dump(I, open(p, "w"), separators=(",", ":"))
