@@ -1,5 +1,6 @@
 // Lo que pasa sobre la mesa, visto desde arriba. Sin dibujo ni sonido, para poder probarlo solo.
-export const R = .74, VMAX = 21, FRENO = 13;
+export const R = .74, VMAX = 21, FRENO = 13, SIGUE = .28; // la piedra que tira sigue rodando tras el golpe: si se pasa de fuerza, se va detrás
+
 export const rrect = (w, h, r, n = 10) => { const p = []; for (const [x, y, a] of [[w - r, h - r, 0], [r - w, h - r, 1], [r - w, r - h, 2], [w - r, r - h, 3]]) for (let i = 0; i <= n; i++) { const t = (a + i / n) * Math.PI / 2; p.push([x + r * Math.cos(t), y + r * Math.sin(t)]); } return p; };
 export const polar = (f, n = 96) => Array.from({ length: n }, (_, i) => { const t = i / n * 2 * Math.PI, r = f(t); return [r * Math.cos(t), r * Math.sin(t)]; });
 export const circulo = (r, x = 0, y = 0, n = 56) => polar(() => r, n).map(p => [p[0] + x, p[1] + y]);
@@ -27,7 +28,7 @@ export function paso(m, dt, ev) {
     for (let j = i + 1; j < P.length; j++) {
       const b = P[j]; if (!b.viva) continue; const dx = b.x - a.x, dy = b.y - a.y, s = a.r + b.r, q = dx * dx + dy * dy; if (q >= s * s) continue;
       const d = Math.sqrt(q) || .001, nx = dx / d, ny = dy / d, h = s - d, w = a.m + b.m; a.x -= nx * h * b.m / w; a.y -= ny * h * b.m / w; b.x += nx * h * a.m / w; b.y += ny * h * a.m / w;
-      const v = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; if (v <= 0) continue; const J = 1.62 * v / (1 / a.m + 1 / b.m); a.vx -= J / a.m * nx; a.vy -= J / a.m * ny; b.vx += J / b.m * nx; b.vy += J / b.m * ny; ev?.({ t: 'choque', v, i, j, nx, ny });
+      const v = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; if (v <= 0) continue; const J = 1.62 * v / (1 / a.m + 1 / b.m); a.vx -= J / a.m * nx; a.vy -= J / a.m * ny; b.vx += J / b.m * nx; b.vy += J / b.m * ny; for (const [p, s] of [[a, 1], [b, -1]]) if (p.sigue) { p.sigue = 0; p.vx += nx * v * SIGUE * s; p.vy += ny * v * SIGUE * s; } ev?.({ t: 'choque', v, i, j, nx, ny });
     }
     for (const t of M.tazas || []) { const dx = a.x - t.x, dy = a.y - t.y, s = a.r + t.r, d = Math.hypot(dx, dy) || .001; if (d >= s) continue; const nx = dx / d, ny = dy / d; a.x = t.x + nx * s; a.y = t.y + ny * s; const v = -(a.vx * nx + a.vy * ny); if (v > 0) { a.vx += 1.8 * v * nx; a.vy += 1.8 * v * ny; ev?.({ t: 'taza', v, i, taza: t }); } }
   }
