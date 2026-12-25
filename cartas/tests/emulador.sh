@@ -19,7 +19,8 @@ foto 3-despues
 # WhatsApp sale de la app hacia el enlace
 node tests/emulador.mjs mandar | tee -a pruebas/resultado.txt || true
 sleep 4; adb shell dumpsys activity activities | grep -m3 -iE "wa\.me|topResumed" | tee pruebas/whatsapp.txt || true; foto 4-whatsapp
-adb logcat -d | grep -E "FATAL EXCEPTION|Uncaught" | tee pruebas/errores.txt || true
+# "Uncaught remote exception" de JavaBinder viene de los servicios del sistema (sale al abrir Chrome), no de esta app
+adb logcat -d | grep -E "FATAL EXCEPTION|Uncaught" | grep -v "JavaBinder: .*Uncaught remote exception" | tee pruebas/errores.txt || true
 test ! -s pruebas/errores.txt
 test "$(grep -c 'TODO BIEN' pruebas/resultado.txt)" = 3
 ! grep -q "topResumed.*$P" pruebas/whatsapp.txt
