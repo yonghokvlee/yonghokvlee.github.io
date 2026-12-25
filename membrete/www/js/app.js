@@ -1,4 +1,4 @@
-import { MONEDAS, plata, crudo, leeMonto, leeCant, cant, importe, totales, letras, leeLista, memoria, busca, recibido, vacia, normal } from './core.js';
+import { MONEDAS, plata, crudo, casilla, leeMonto, leeCant, cant, importe, totales, letras, leeLista, memoria, busca, recibido, vacia, normal } from './core.js';
 import { UI, HOJA, OFICIOS, DE_QUE, plazo, impuesto, pct, fecha, fechaCorta, mesAnio } from './textos.js';
 import { cuadra, TINTAS, acomodar, cargar, lienzo, pdf, tramoSvg, queToco } from './hoja.js';
 import { ico } from './iconos.js';
@@ -25,7 +25,7 @@ let ra; function aviso(s, accion) { clearTimeout(ra); $('#aviso').innerHTML = `<
 
 // ---- Pantallas con botón Atrás del teléfono
 // history.back() tarda un instante. Lo que toque el historial mientras tanto espera su turno, para que los toques rápidos no lo enreden
-let ignora = 0; const pend = [], historia = f => { if (ignora || pend.length) pend.push(f); else f(); };
+let listaY = 0, ignora = 0; const pend = [], historia = f => { if (ignora || pend.length) pend.push(f); else f(); };
 const ir = (v, reemplaza) => { cerrarCapa(); historia(() => history[reemplaza ? 'replaceState' : 'pushState'](v, '')); V = v; pintar(); scrollTo(0, 0); };
 const ENTRADA = ['bienvenida']; // solo la primera vez: después, Atrás se las salta
 let alCerrar = null;
@@ -33,7 +33,7 @@ const abrir = (html, fin) => { $('#aviso').innerHTML = ''; if (!capa.innerHTML) 
 function cerrarCapa() { if (capa.innerHTML) { capa.innerHTML = ''; alCerrar = null; } }
 // Cierra al instante y luego limpia el historial, para que un toque rápido no pierda lo escrito
 const cierra = () => { if (!capa.innerHTML) return; alCerrar?.(); cerrarCapa(); pintar(true); historia(() => { ignora++; history.back(); }); };
-addEventListener('popstate', e => { if (ignora) { ignora--; while (pend.length && !ignora) pend.shift()(); return; } if (capa.innerHTML) { alCerrar?.(); cerrarCapa(); pintar(true); return; } const v = e.state || { p: 'inicio' }; if (v.capa || E.listo && ENTRADA.includes(v.p)) return history.back(); if (V.p === 'editar') dejar(); V = v; if (V.id && !doc()) V = { p: 'inicio' }; pintar(); });
+addEventListener('popstate', e => { if (ignora) { ignora--; while (pend.length && !ignora) pend.shift()(); return; } if (capa.innerHTML) { alCerrar?.(); cerrarCapa(); pintar(true); return; } const v = e.state || { p: 'inicio' }; if (v.capa || E.listo && ENTRADA.includes(v.p)) return history.back(); if (V.p === 'editar') dejar(); V = v; if (V.id && !doc()) V = { p: 'inicio' }; pintar(); scrollTo(0, V.p === 'inicio' ? listaY : 0); listaY = 0; });
 function dejar() { const d = doc(); if (d && !d.env && (!d.ed || vacia(d))) E.docs = E.docs.filter(x => x !== d); salvar(); }
 
 const idiomas = () => `<div class="op idis">${Object.keys(UI).map(l => `<button data-a="idioma" data-i="${l}" lang="${l}" aria-pressed="${E.idioma === l}">${{ es: 'Español', en: 'English', ko: '한국어' }[l]}</button>`).join('')}</div>`;
@@ -96,7 +96,7 @@ async function armarPortada() {
 function bienvenida() {
   const n = E.neg;
   return barra(idiomas()) + `<div class="papel" ${tinta()}><div class="cab"><div class="nom gr ${n.letra}" id="muestra">${h(n.nombre || t.letra0)}</div></div>
-  <h1 class="preg">${t.bien1}</h1><label class="campo"><textarea class="gr" id="nombre" data-n="nombre" rows="1" placeholder="${t.bien1p}" aria-label="${t.bien1}" autocomplete="organization" autocapitalize="words" enterkeyhint="next" maxlength="70">${h(n.nombre)}</textarea></label>
+  <h1 class="preg">${t.bien1}</h1><label class="campo"><textarea class="gr" id="nombre" data-n="nombre" rows="1" placeholder="${t.bien1p}" aria-label="${t.bien1}" autocomplete="organization" autocapitalize="words" enterkeyhint="next" maxlength="110">${h(n.nombre)}</textarea></label>
   <label class="campo"><span>${t.telO}</span><input id="tel" data-n="tel" type="tel" value="${h(n.tel)}" autocomplete="tel" maxlength="40"></label></div>${pieNuevo('margin-top:20px')}`;
 }
 const pieNuevo = (x = '') => `<div class="pie" style="${x}"><button class="bot lleno" data-a="nuevo" data-i="cot">${t.cotizar}</button><button class="bot" data-a="nuevo" data-i="rec">${t.darRec}</button></div>`;
@@ -125,10 +125,10 @@ function filas() {
 const sinCopia = () => E.docs.filter(d => d.mod > E.copia).length;
 function inicio() {
   const n = E.neg, s = sinCopia();
-  const m = hoy().slice(0, 7), rm = E.docs.filter(d => d.tipo === 'rec' && d.env && d.mon === E.mon && d.fecha.startsWith(m)).reduce((a, d) => a + d.monto, 0);
+  const m = hoy().slice(0, 7), rm = E.docs.filter(d => d.tipo === 'rec' && (d.env || d.hecho) && d.mon === E.mon && d.fecha.startsWith(m)).reduce((a, d) => a + d.monto, 0);
   const cob = E.docs.some(d => d.mon === E.mon && porCobrar(d)), np = E.docs.length ? lista().length : 0;
-  return `<div class="techo" ${tinta()}><div class="barra">${idiomas()}</div><button class="neg" data-a="membrete"><span class="${n.letra}">${h(n.nombre || t.letra0)}</span><small>${rm ? h(t.mesRec(mesAnio(hoy(), E.idioma), $$(rm))) : t.membrete}</small>${ico('ajuste')}</button></div>
-  <div class="papel lista">${s >= 15 ? `<div class="recado"><span>${t.copiaAviso(s)}</span><button class="lisa" data-a="sacar">${t.sacar}</button></div>` : ''}${E.docs.length ? (cob || np ? `<div class="par">${cob ? `<button data-a="vercob" aria-pressed="${!!V.cob}"><small>${t.cobrar}</small><b>${$$(debe())}</b></button>` : ''}${np ? `<button data-a="verprecios"><small>${t.precios}</small><b>${np}</b></button>` : ''}</div>` : '') + (E.docs.length > 7 ? `<input class="busca" id="busca" type="search" value="${h(q)}" placeholder="${t.buscar}" aria-label="${t.buscar}">` : '') + `<div id="filas">${filas()}</div>` : `<div class="vacio"><h1 style="font-size:20px">${t.vacio}</h1><p>${t.vacio2}</p></div><div class="ejemplo" id="ejemplo" aria-hidden="true"></div>`}</div>
+  return `<div class="techo" ${tinta()}><div class="barra">${idiomas()}</div><button class="neg" data-a="membrete"><span class="${n.letra}">${h(n.nombre || t.letra0)}</span><small>${t.membrete}</small>${ico('ajuste')}</button></div>
+  <div class="papel lista">${s >= 15 ? `<div class="recado"><span>${t.copiaAviso(s)}</span><button class="lisa" data-a="sacar">${t.sacar}</button></div>` : ''}${E.docs.length ? (cob || np ? `<div class="par">${cob ? `<button data-a="vercob" aria-pressed="${!!V.cob}"><small>${t.cobrar}</small><b>${$$(debe())}</b></button>` : ''}${np ? `<button data-a="verprecios"><small>${t.precios}</small><b>${np}</b></button>` : ''}</div>` : '') + (rm ? `<p class="mes">${h(t.mesRec(mesAnio(hoy(), E.idioma), $$(rm)))}</p>` : '') + (E.docs.length > 7 ? `<input class="busca" id="busca" type="search" value="${h(q)}" placeholder="${t.buscar}" aria-label="${t.buscar}">` : '') + `<div id="filas">${filas()}</div>` : `<div class="vacio"><h1 style="font-size:20px">${t.vacio}</h1><p>${t.vacio2}</p></div><div class="ejemplo" id="ejemplo" aria-hidden="true"></div>`}</div>
   ${pieNuevo()}`;
 }
 const siguiente = tipo => Math.max(E.sig[tipo], ...E.docs.filter(d => d.tipo === tipo).map(d => d.num + 1));
@@ -143,12 +143,12 @@ function crear(tipo, base = {}) {
 const lista = () => memoria(E.docs, E.precios).renglones.filter(x => x.p != null && x.mon === E.mon).sort((a, b) => a.d.localeCompare(b.d, E.idioma));
 function precios() {
   const l = lista();
-  return barra() + `<div class="papel lista"><div class="vacio" style="padding-bottom:16px"><h1 style="font-size:22px">${t.precios}</h1><p>${t.preciosP}</p></div>${l.map(x => `<button class="r pr" data-a="precio" data-i="${h(x.d)}"><span>${h(x.d)}</span><span class="v">${$$(x.p)}</span></button>`).join('')}<button class="mas pr" data-a="precio" data-i="">${ico('mas')}${t.precioN}</button></div><div style="height:28px"></div>`;
+  return barra() + `<div class="papel lista"><div class="vacio" style="padding:22px 20px 16px"><h1 style="font-size:22px">${t.precios}</h1><p>${t.preciosP}</p></div>${l.map(x => `<button class="r pr" data-a="precio" data-i="${h(x.d)}"><span>${h(x.d)}</span><span class="v">${$$(x.p)}</span></button>`).join('')}<button class="mas pr" data-a="precio" data-i="">${ico('mas')}${t.precioN}</button></div><div style="height:28px"></div>`;
 }
 let viejo = '';
 function precio(i) {
   const x = lista().find(y => y.d === i); viejo = i;
-  abrir(`<label class="campo" style="padding-top:0"><span>${t.desc}</span><textarea id="pd" rows="1" maxlength="300" autocapitalize="sentences">${h(i)}</textarea></label><label class="campo"><span>${t.precio}</span><input id="pp" inputmode="decimal" value="${crudo(x?.p)}" placeholder="${MONEDAS[E.mon].s.trim()}" maxlength="15" autocomplete="off" enterkeyhint="done"></label><div class="bots">${i ? `<button class="bot" data-a="pquita">${t.quitarL}</button>` : ''}<button class="bot lleno" data-a="cierra">${t.listo}</button></div>`, guardaPrecio);
+  abrir(`<label class="campo" style="padding-top:0"><span>${t.desc}</span><textarea id="pd" rows="1" maxlength="300" autocapitalize="sentences">${h(i)}</textarea></label><label class="campo"><span>${t.precio}</span><input id="pp" inputmode="decimal" value="${casilla(x?.p)}" placeholder="${MONEDAS[E.mon].s.trim()}" maxlength="15" autocomplete="off" enterkeyhint="done"></label><div class="bots">${i ? `<button class="bot" data-a="pquita">${t.quitarL}</button>` : ''}<button class="bot lleno" data-a="cierra">${t.listo}</button></div>`, guardaPrecio);
   crecer(); $(i ? '#pp' : '#pd').focus(); if (i) $('#pp').select();
 }
 function guardaPrecio() { const d = $('#pd')?.value.replace(/\s+/g, ' ').trim(), p = leeMonto($('#pp')?.value); if (!d || !p) return; if (viejo && normal(viejo) !== normal(d)) E.precios[normal(viejo)] = { x: Date.now() }; E.precios[normal(d)] = { d, p, mon: E.mon }; salvar(); }
@@ -172,7 +172,7 @@ const valor = (d, k) => { const s = k === 'ant' ? (d.c.ant?.m ? $$(d.c.ant.m, d.
 function editarRec(d) {
   const s = d.tot ? d.tot - (d.antes || 0) : 0, ant = d.ant && !d.antes ? d.ant : 0;
   return barra() + `<div class="papel" ${tinta()}>${cabeza(d)}${quien(d, t.recibi)}
-  <label class="campo"><span>${t.cantidad}</span><input id="monto" data-m="monto" inputmode="decimal" style="font-size:30px;min-height:58px" value="${crudo(d.monto)}" placeholder="${MONEDAS[d.mon].s.trim()} 0" autocomplete="off" maxlength="15"></label>
+  <label class="campo"><span>${t.cantidad}</span><input id="monto" data-m="monto" inputmode="decimal" style="font-size:30px;min-height:58px" value="${casilla(d.monto)}" placeholder="${MONEDAS[d.mon].s.trim()} 0" autocomplete="off" maxlength="15"></label>
   ${s > 0 ? `<div class="op">${[ant && ant < s ? [ant, t.elAnt] : 0, [s, d.antes ? t.elSaldo : t.todo]].filter(Boolean).map(([c, n]) => `<button data-a="monto" data-i="${c}">${n}: ${$$(c, d.mon)}</button>`).join('')}</div>` : ''}
   <div class="letras" id="letras">${d.monto ? h(letras(d.monto, d.mon, E.idioma)) : ''}</div><div class="aj" id="pasa">${pasa(d)}</div>
   <label class="campo"><span>${t.concepto}</span><textarea class="gr" id="concepto" data-d="concepto" rows="1" placeholder="${t.conceptoP}" autocapitalize="sentences" maxlength="160">${h(d.concepto || '')}</textarea></label>
@@ -188,7 +188,7 @@ let R = null;
 function renglon(i, pide = '') {
   const d = doc(), l = d.lineas[i]; R = { i, d: l?.d || '', c: l?.c ?? 1, p: l?.p ?? null };
   abrir(`<button class="nada" data-a="rnada">${i < 0 ? t.noAgrega : t.cancelar}</button>${pide && `<p class="pide" role="alert">${h(pide)}</p>`}<label class="campo" style="padding-top:0"><span>${t.desc}</span><textarea id="rd" rows="1" maxlength="300" autocapitalize="sentences" placeholder="${t.agregarP}">${h(R.d)}</textarea></label><div class="sug" id="sug"></div>
-  <div class="dos"><label class="campo"><span>${t.cant}</span><input id="rc" inputmode="decimal" value="${cant(R.c).replace(/,/g, '')}" maxlength="10" autocomplete="off"></label><label class="campo" style="flex:1.6"><span id="etp">${R.c === 1 ? t.precio : t.precioU}</span><input id="rp" inputmode="decimal" value="${crudo(R.p)}" placeholder="${MONEDAS[d.mon].s.trim()}" maxlength="15" autocomplete="off" enterkeyhint="done"></label></div>
+  <div class="dos"><label class="campo"><span>${t.cant}</span><input id="rc" inputmode="decimal" value="${cant(R.c)}" maxlength="10" autocomplete="off"></label><label class="campo" style="flex:1.6"><span id="etp">${R.c === 1 ? t.precio : t.precioU}</span><input id="rp" inputmode="decimal" value="${casilla(R.p)}" placeholder="${MONEDAS[d.mon].s.trim()}" maxlength="15" autocomplete="off" enterkeyhint="done"></label></div>
   <div class="imp"><span id="rn">${t.sinPrecio}</span><b id="ri"></b></div>
   <div class="bots">${i < 0 ? `<button class="bot" data-a="rotro">${t.otro}</button>` : `<button class="bot" data-a="rquita">${t.quitar}</button>`}<button class="bot lleno" data-a="rlisto">${t.listo}</button></div>`, meter);
   crecer(); sugerir(); sumar(); if (i < 0) $('#rd').focus();
@@ -214,10 +214,10 @@ function sinPrecio(d) { const i = d.tipo === 'cot' ? d.lineas.findIndex(l => l.p
 const PLAZOS = { ent: ['1d', '3d', '5d', '8d', '15d', '1m'], val: ['8d', '15d', '1m'], gar: ['1m', '3m', '6m', '1a'], imp: ['1i', '0i'] };
 function cond(k) {
   const d = doc(), v = d.c[k];
-  if (k === 'desc') { abrir(`<h2>${t.descuento}</h2><label class="campo"><input id="cx" data-k="desc" inputmode="decimal" placeholder="${MONEDAS[d.mon].s.trim()} 0" value="${d.descp ? '' : crudo(d.desc || null)}" autocomplete="off" aria-label="${t.descuento}" maxlength="15"></label><div class="op">${[5, 10, 15].map(p => `<button data-a="descp" data-i="${p}" aria-pressed="${d.descp === p}">${pct(p, E.idioma)}</button>`).join('')}<button data-a="descp" data-i="0" aria-pressed="${!d.descp && !d.desc}">${t.sinDesc}</button></div><div class="bots"><button class="bot lleno" data-a="cierra">${t.listo}</button></div>`); return $('#cx').focus(); }
+  if (k === 'desc') { abrir(`<h2>${t.descuento}</h2><label class="campo"><input id="cx" data-k="desc" inputmode="decimal" placeholder="${MONEDAS[d.mon].s.trim()} 0" value="${d.descp ? '' : casilla(d.desc || null)}" autocomplete="off" aria-label="${t.descuento}" maxlength="15"></label><div class="op">${[5, 10, 15].map(p => `<button data-a="descp" data-i="${p}" aria-pressed="${d.descp === p}">${pct(p, E.idioma)}</button>`).join('')}<button data-a="descp" data-i="0" aria-pressed="${!d.descp && !d.desc}">${t.sinDesc}</button></div><div class="bots"><button class="bot lleno" data-a="cierra">${t.listo}</button></div>`); return $('#cx').focus(); }
   const ops = k === 'ant' ? [30, 40, 50, 60, 70, 100].map(p => [p, pct(p, E.idioma), v === p]) : (E.idioma === 'en' && { ent: ['1d', '3d', '5d', '1s', '2s', '1m'], val: ['1s', '2s', '1m'] }[k] || PLAZOS[k]).map(s => { const x = { n: parseInt(s), u: s.at(-1) }; return [s, plazo(x, E.idioma), v?.n === x.n && v?.u === x.u]; });
   abrir(`<h2>${t[k] || impuesto(d.mon, E.idioma)}</h2><div class="op" style="margin-top:8px">${ops.map(([i, s, on]) => `<button data-a="ponc" data-k="${k}" data-i="${i}" aria-pressed="${!!on}">${s}</button>`).join('')}<button data-a="ponc" data-k="${k}" data-i="" aria-pressed="${!v}">${t.no}</button></div>
-  ${k === 'imp' ? '' : k === 'ant' ? `<label class="campo"><span>${t.cantM}</span><input id="cx" data-k="ant" inputmode="decimal" value="${crudo(v?.m)}" placeholder="${MONEDAS[d.mon].s.trim()}" maxlength="15" autocomplete="off"></label>` : `<label class="campo"><span>${t.otroTexto}</span><input id="cx" data-k="${k}" value="${h(v?.t || '')}" maxlength="60" autocomplete="off"></label>`}<div class="bots"><button class="bot lleno" data-a="cierra">${t.listo}</button></div>`);
+  ${k === 'imp' ? '' : k === 'ant' ? `<label class="campo"><span>${t.cantM}</span><input id="cx" data-k="ant" inputmode="decimal" value="${casilla(v?.m)}" placeholder="${MONEDAS[d.mon].s.trim()}" maxlength="15" autocomplete="off"></label>` : `<label class="campo"><span>${t.otroTexto}</span><input id="cx" data-k="${k}" value="${h(v?.t || '')}" maxlength="60" autocomplete="off"></label>`}<div class="bots"><button class="bot lleno" data-a="cierra">${t.listo}</button></div>`);
 }
 
 // Cambiar una sola cosa sin salir de la hoja terminada
@@ -230,7 +230,7 @@ function cambiar(z) {
     trabajo: () => `<label class="campo"><span>${t.trabajo}</span><textarea class="gr" id="trabajo" data-d="trabajo" rows="1" autocapitalize="sentences" maxlength="120">${h(d.trabajo)}</textarea></label>`,
     concepto: () => `<label class="campo"><span>${t.concepto}</span><textarea class="gr" id="concepto" data-d="concepto" rows="1" autocapitalize="sentences" maxlength="160">${h(d.concepto || '')}</textarea></label>`,
     nota: () => `<label class="campo"><span>${t.nota}</span><textarea data-d="nota" rows="1" maxlength="900">${h(d.nota)}</textarea></label>`,
-    monto: () => `<label class="campo"><span>${t.cantidad}</span><input id="monto" data-m="monto" inputmode="decimal" style="font-size:30px;min-height:58px" value="${crudo(d.monto)}" autocomplete="off" maxlength="15"></label><div class="op">${ops}</div><div class="letras" id="letras">${h(letras(d.monto || 0, d.mon, E.idioma))}</div><div class="aj" id="pasa">${pasa(d)}</div>`,
+    monto: () => `<label class="campo"><span>${t.cantidad}</span><input id="monto" data-m="monto" inputmode="decimal" style="font-size:30px;min-height:58px" value="${casilla(d.monto)}" autocomplete="off" maxlength="15"></label><div class="op">${ops}</div><div class="letras" id="letras">${h(letras(d.monto || 0, d.mon, E.idioma))}</div><div class="aj" id="pasa">${pasa(d)}</div>`,
     forma: () => `<div class="campo"><span>${t.forma}</span></div><div class="op">${Object.entries(HOJA[E.idioma].formas).map(([k, n]) => `<button data-a="forma" data-i="${k}" aria-pressed="${d.forma === k}">${n}</button>`).join('')}</div>`,
     fecha: () => `<div class="cond"><label class="fecha"><span>${t.fecha}</span><span>${fecha(d.fecha, E.idioma)}<input type="date" data-f="1" value="${d.fecha}" aria-label="${t.fecha}"></span></label></div>`,
   }[z];
@@ -247,7 +247,9 @@ const clave = d => [d.id, d.mod, d.idioma, JSON.stringify({ ...E.neg, logo: E.ne
 // Si ya se había mandado y cambió, la hoja lleva «Versión 2»
 function version(d) { if (!d.tocado) return; d.envRev ||= d.rev || 1; d.rev = d.envRev + 1; d.tocado = 0; d.mod = Date.now(); salvar(); }
 function vista() {
-  const d = doc(); version(d); const r = d.tipo === 'cot' ? recibido(E.docs, d) : 0, pend = d.tipo === 'cot' && r < totales(d).total;
+  const d = doc(), co = d.de && E.docs.find(x => x.id === d.de), an = co && recibido(E.docs, co, d.num);
+  if (co && an !== (d.antes || 0)) { d.antes = an; conc(d); tocar(d); } // se corrigió o se borró un recibo anterior: este ya no dice la verdad
+  version(d); const r = d.tipo === 'cot' ? recibido(E.docs, d) : 0, pend = d.tipo === 'cot' && r < totales(d).total;
   const falta = !E.neg.nombre.trim() ? t.faltaNombre : !E.neg.tel.trim() ? t.faltaTel : '', ant = (d.hist || []).filter(x => x.rev !== d.rev);
   return barra(`<span class="tip">${t.tocaCambia}</span>`) + `<div class="vista" id="vista"><div class="hueco"></div></div>
   <div class="hechos">${cambio(d) ? `<p class="falta">${t.cambioP}</p>` : ''}${falta ? `<button class="falta" data-a="membrete">${ico('ajuste')}<span>${falta}</span></button>` : ''}${d.env && pend && !r && !d.acepta ? `<button class="${acepto(d) ? '' : 's'}" data-a="acepto">${ico('listo')}${acepto(d) ? t.noAcepto : t.yaAcepto}</button>` : ''}${d.env && pend ? `<button class="s" data-a="cobrar">${ico('cobro')}${r ? t.otroRec : t.aceptoRec}</button>` : ''}${d.tipo === 'cot' && !d.acepta ? `<button data-a="firmacli">${ico('firma')}${t.firmaCli}</button>` : ''}<button data-a="duplicar">${ico('otra')}${t.duplicar}</button>${ant.map(x => `<button data-a="anterior" data-i="${x.rev}">${ico('hoja')}<span>${h(t.version(x.rev, $$(x.total, d.mon), fechaCorta(x.f, E.idioma)))}</span></button>`).join('')}
@@ -297,7 +299,7 @@ function enTexto(d) {
 function membrete() {
   const n = E.neg, c = (k, et, x = '') => `<label class="campo"><span>${et}</span><input data-n="${k}" value="${h(n[k])}" maxlength="90" ${x}></label>`;
   return barra() + `<div class="papel" ${tinta()}><div class="cab"><div class="nom gr ${n.letra}" id="muestra">${h(n.nombre || t.letra0)}</div>${n.logo ? `<img src="${n.logo.src}" alt="" style="max-width:96px;max-height:56px">` : ''}</div>
-  <label class="campo"><span>${t.negocio}</span><textarea class="gr" data-n="nombre" rows="1" autocapitalize="words" maxlength="70">${h(n.nombre)}</textarea></label>${c('giro', t.giro)}${c('tel', t.tel, 'type="tel"')}${c('dir', t.dir)}<label class="campo"><span>${t.cuenta}</span><textarea data-n="cuenta" rows="1" placeholder="${t.cuentaP}" maxlength="160">${h(n.cuenta || '')}</textarea></label>${letrasBot()}
+  <label class="campo"><span>${t.negocio}</span><textarea class="gr" data-n="nombre" rows="1" autocapitalize="words" maxlength="110">${h(n.nombre)}</textarea></label>${c('giro', t.giro)}${c('tel', t.tel, 'type="tel"')}${c('dir', t.dir)}<label class="campo"><span>${t.cuenta}</span><textarea data-n="cuenta" rows="1" placeholder="${t.cuentaP}" maxlength="160">${h(n.cuenta || '')}</textarea></label>${letrasBot()}
   <div class="campo"><span>${t.tinta}</span></div><div class="tinta">${Object.entries(TINTAS).map(([k, v]) => `<button data-a="tinta" data-i="${k}" aria-pressed="${n.tinta === k}" aria-label="${t.tintas[k]}"><i style="background:${v}"></i></button>`).join('')}</div>
   <div class="campo"><span>${t.logo}</span></div><div class="lin">${n.logo ? `<img src="${n.logo.src}" alt="${t.logo}">` : ''}<button class="azul" data-a="logo">${n.logo ? t.cambiar : t.poner}</button>${n.logo ? `<button class="azul" data-a="sinlogo">${t.quitarL}</button>` : ''}</div>
   <div class="campo"><span>${t.firma}</span></div><div class="lin">${n.firma ? dibujo(n.firma) : ''}<button class="azul" data-a="firmar">${n.firma ? t.cambiar : t.firmar}</button>${n.firma ? `<button class="azul" data-a="sinfirma">${t.quitarL}</button>` : ''}</div>
@@ -360,16 +362,16 @@ const A = {
   poner: () => { ir({ p: 'bienvenida' }); $('#nombre').focus(); }, masc: () => { V.masc = !V.masc; pintar(true); },
   vercob: () => { V.cob = !V.cob; pintar(true); }, verprecios: () => ir({ p: 'precios' }), precio, pquita: () => { E.precios[normal(viejo)] = { x: Date.now() }; alCerrar = null; salvar(); cierra(); }, acepto: () => { const d = doc(); d.si = acepto(d) ? 0 : totales(d).total; salvar(); pintar(true); if (d.si) aviso(t.aceptoP); }, anterior,
   membrete: () => ir({ p: 'membrete' }), mas: () => { V.mas = 1; pintar(true); },
-  nuevo: i => { const uno = !E.listo; E.listo = 1; E.neg.of ||= Object.keys(DE_QUE).find(k => DE_QUE[k].test(normal(E.neg.nombre))) || ''; ir({ p: 'editar', id: crear(i).id }, uno); if (uno) ya(); $('#cli').focus(); }, abre: i => { const d = E.docs.find(x => x.id === i); ir({ p: d.env ? 'hoja' : 'editar', id: i }); },
+  nuevo: i => { listaY = 0; const uno = !E.listo; E.listo = 1; E.neg.of ||= Object.keys(DE_QUE).find(k => DE_QUE[k].test(normal(E.neg.nombre))) || ''; ir({ p: 'editar', id: crear(i).id }, uno); if (uno) ya(); $('#cli').focus(); }, abre: i => { const d = E.docs.find(x => x.id === i); listaY = scrollY; ir({ p: d.env ? 'hoja' : 'editar', id: i }); },
   cliente: i => { const d = doc(); d.cli.n = i; tocar(d); $('#cli').value = i; $('#sugcli').innerHTML = ''; },
   renglon: i => renglon(+i), cond, editar: () => ir({ p: 'editar', id: V.id }, 1),
-  pon: (i, b) => { $('#rd').value = i; if (b.dataset.p) $('#rp').value = crudo(+b.dataset.p); crecer(); $('#sug').innerHTML = ''; sumar(); $('#rp').focus(); $('#rp').select(); },
+  pon: (i, b) => { $('#rd').value = i; if (b.dataset.p) $('#rp').value = casilla(+b.dataset.p); crecer(); $('#sug').innerHTML = ''; sumar(); $('#rp').focus(); $('#rp').select(); },
   rlisto: () => bien() && cierra(), rotro: () => { if (!bien()) return; poner(leerR()); renglon(-1); }, rnada: () => { alCerrar = null; R = null; cierra(); },
   rquita: () => { const d = doc(), i = R.i, l = d.lineas[i]; d.lineas.splice(i, 1); R = null; tocar(d); cierra(); aviso(l.d, () => { d.lineas.splice(i, 0, l); tocar(d); pintar(true); }); },
   ponc: (i, b) => { const d = doc(), k = b.dataset.k; if (!i) delete d.c[k]; else d.c[k] = k === 'ant' ? +i : { n: parseInt(i), u: i.at(-1) }; tocar(d); cierra(); },
   descp: i => { const d = doc(); d.descp = +i; d.desc = 0; tocar(d); cierra(); },
   monto: i => { const d = doc(); d.monto = +i; conc(d); tocar(d); capa.innerHTML ? cierra() : pintar(true); }, forma: i => { const d = doc(); d.forma = d.forma === i ? null : i; tocar(d); capa.innerHTML ? cierra() : pintar(true); },
-  ver: () => { const d = doc(); if (d.tipo === 'cot' && !d.lineas.length) return renglon(-1, t.faltaReng); if (d.tipo === 'rec' && !d.monto) { $('#monto').focus(); return aviso(t.faltaMonto); } if (sinPrecio(d)) return; const ab = d.tipo === 'rec' ? abiertas(d) : []; if (ab.length) return abrir(`<h2>${t.deCual}</h2><div class="cuales">${ab.map(c => `<button data-a="liga" data-i="${c.id}"><span>${h(deQue(c))}</span><small>${t.nuevaCot} ${c.num}, ${h(t.queda1($$(totales(c).total - recibido(E.docs, c), c.mon)))}</small></button>`).join('')}<button data-a="liga" data-i=""><span>${t.aparte}</span></button></div>`); if (d.tipo === 'rec') { d.hecho = 1; d.ed = 1; } version(d); ya(); ir({ p: 'hoja', id: d.id }, 1); },
+  ver: () => { const d = doc(); if (d.tipo === 'cot' && !d.lineas.length) return renglon(-1, t.faltaReng); if (d.tipo === 'rec' && !d.monto) { $('#monto').focus(); return $('#pasa').textContent = t.faltaMonto; } if (sinPrecio(d)) return; const ab = d.tipo === 'rec' ? abiertas(d) : []; if (ab.length) return abrir(`<h2>${t.deCual}</h2><div class="cuales">${ab.map(c => `<button data-a="liga" data-i="${c.id}"><span>${h(deQue(c))}</span><small>${h(c.cli.n)}, ${t.nuevaCot} ${c.num}, ${h(t.queda1($$(totales(c).total - recibido(E.docs, c), c.mon)))}</small></button>`).join('')}<button data-a="liga" data-i=""><span>${t.aparte}</span></button></div>`); if (d.tipo === 'rec') { d.hecho = 1; d.ed = 1; } version(d); ya(); ir({ p: 'hoja', id: d.id }, 1); },
   hojai: i => { const d = doc(); d.idioma = i; E.hojaIdioma = i; hechaClave = ''; salvar(); pintar(true); },
   mandar: () => sinPrecio(doc()) || abrir(`<h2>${t.mandarT}</h2><p class="gris">${t.mandarP}</p><div class="bots col"><button class="bot lleno" data-a="enviar">${ico('enviar')}${t.enviar}</button><button class="bot" data-a="foto">${ico('foto')}${t.comoFoto}</button><button class="bot" data-a="texto">${ico('chat')}${t.comoTexto}</button></div>`),
   enviar: () => mandar('enviar'), foto: () => mandar('foto'), texto: () => mandar('texto'),
@@ -385,7 +387,8 @@ const A = {
   sacar, traer: () => elegir('.json,application/json,text/plain,application/octet-stream', traer),
 };
 // Un recibo suelto de un cliente que tiene algo por pagar: se pregunta una vez de cuál es, para que la cuenta baje
-const abiertas = d => d.de || d.preg || !d.cli.n.trim() ? [] : E.docs.filter(c => c.tipo === 'cot' && c.env && c.mon === d.mon && normal(c.cli.n) === normal(d.cli.n) && totales(c).total > recibido(E.docs, c)).slice(-4);
+const mismo = (a, b) => { a = normal(a); b = normal(b); return a === b || Math.min(a.length, b.length) > 2 && (a.startsWith(b) || b.startsWith(a)); };
+const abiertas = d => d.de || d.preg || !d.cli.n.trim() ? [] : E.docs.filter(c => c.tipo === 'cot' && c.env && c.mon === d.mon && mismo(c.cli.n, d.cli.n) && totales(c).total > recibido(E.docs, c)).slice(-4);
 const deQue = c => { const x = c.lineas.map(l => l.d).join(', '); return c.trabajo || (x.length <= 70 ? x : '') || HOJA[c.idioma].ref(c.num); };
 // El concepto se escribe solo mientras la persona no lo cambie
 function conc(d) { if (!d.base || d.suyo) return; const L = HOJA[d.idioma], s = d.tot - (d.antes || 0); d.concepto = (d.monto >= s ? (d.antes ? L.concSal : L.concTot) : !d.antes && d.monto === d.ant ? L.concAnt : L.concAbo)(d.base); }
@@ -410,6 +413,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') return cierr
 // Si ya estaba seleccionado, Chrome lo suelta después del toque: por eso se suelta antes, al apoyar el dedo.
 let entro = null; document.addEventListener('focusin', e => { entro = e.target; }); document.addEventListener('mousedown', e => { if (entro === e.target && e.target.inputMode === 'decimal') e.target.setSelectionRange(0, 0); }); document.addEventListener('click', e => { if (entro !== e.target) return; if (e.target.inputMode === 'decimal') e.target.select(); entro = null; }); document.addEventListener('input', () => { entro = null; });
 
+history.scrollRestoration = 'manual';
 (async () => {
   try { const s = await leer('membrete'); if (s) { const x = JSON.parse(s); Object.assign(E, x, { neg: { ...E.neg, ...x.neg } }); } } catch (e) { console.warn(e); }
   // Al volver de la página de privacidad se sigue donde estaba; si no, se empieza en el inicio

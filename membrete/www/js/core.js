@@ -19,6 +19,8 @@ export function plata(c, mon = 'GTQ') {
 }
 // Texto para volver a escribir en una casilla: sin símbolo ni ceros de más
 export const crudo = c => c == null ? '' : c % 100 ? (c / 100).toFixed(2) : String(c / 100);
+// Lo mismo, con comas de miles, para mostrarlo ya puesto en una casilla
+export const casilla = c => crudo(c).replace(/^\d+/, n => miles(n, ','));
 // "1,500.50", "1.500,50", "Q 1500", "1.500" → centavos. null si no se entiende.
 export function leeMonto(x, tope = 1e12) {
   let s = String(x ?? '').replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
@@ -30,12 +32,13 @@ export function leeMonto(x, tope = 1e12) {
 }
 // Cantidad: el punto siempre es decimal; la coma con tres cifras detrás son miles
 export function leeCant(x) {
-  let s = String(x ?? '').replace(/[½¼¾⅓⅔⅛]/g, c => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8' }[c]}`).trim(); const f = s.match(/^(?:(\d+)(?:\s+|[-+]))?(\d+)\s*\/\s*(\d+)$/); if (f && +f[3]) return Math.round(((+f[1] || 0) + f[2] / f[3]) * 1000) / 1000;
+  let s = String(x ?? '').replace(/[½¼¾⅓⅔⅛]/g, c => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8' }[c]}`).trim(); const f = s.match(/^(?:(\d+)(?:\s+|[-+]))?(\d+)\s*\/\s*(\d+)$/); if (f && +f[3]) return (+f[1] || 0) + f[2] / f[3] || null; // 1/3 se guarda entero, no como 0.333
   s = s.replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
   s = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
   const n = Math.round(parseFloat(s) * 1000) / 1000; return Number.isFinite(n) && n < 1e7 ? n : null;
 }
-export const cant = n => miles(Math.floor(n), ',') + (n % 1 ? String(Math.round((n % 1) * 1000) / 1000).slice(1) : '');
+// Los decimales van con punto; un tercio, que no cabe en decimales, se escribe 1/3
+export const cant = n => { const e = Math.floor(n + 1e-9), x = n - e; if (Math.abs(x) < 1e-9) return miles(e, ','); if (Math.abs(x * 1000 - Math.round(x * 1000)) < 1e-6) return miles(e, ',') + String(Math.round(x * 1000) / 1000).slice(1); for (let q = 3; q < 65; q++) if (Math.abs(x * q - Math.round(x * q)) < 1e-9) return `${e ? miles(e, ',') + ' ' : ''}${Math.round(x * q)}/${q}`; return miles(e, ',') + String(Math.round(x * 1000) / 1000).slice(1); };
 export const importe = l => l.p == null ? 0 : Math.round(l.p * (l.c ?? 1));
 export function totales(d) {
   const sub = d.lineas.reduce((a, l) => a + importe(l), 0), desc = Math.min(d.descp ? Math.round(sub * d.descp / 100) : d.desc || 0, sub), total = sub - desc, a = d.c?.ant;
