@@ -63,7 +63,8 @@ export const quedaGas = (S, f) => {
 };
 // Cuántos días alcanza lo que se echó, según lo que la persona gasta por día
 export function sugerirDura(S, ech, f) {
-  const L = S.dias.filter(d => d.f < f && d.ech), dias = L.reduce((a, d) => a + d.dura, 0); if (!L.length || !ech) return 1;
+  const L = S.dias.filter(d => d.f < f && d.ech), dias = L.reduce((a, d) => a + d.dura, 0); if (!ech) return 1;
+  if (!L.length) return Math.min(7, Math.max(1, Math.round(ech / (S.km * .22 * MONEDAS[S.moneda].f)))); // sin historia: unos 40 km por litro, solo para proponer
   return Math.min(7, Math.max(1, Math.round(ech / (L.reduce((a, d) => a + d.ech, 0) / dias))));
 }
 
@@ -166,13 +167,21 @@ export function ratos(S, f) {
   const P = porRato(S, f), L = conRatos(S, f), d = L.find(x => x.f === f), v = porHoraMoto(L); if (!d) return P;
   return P.map(p => d.fr[p.k] ? { ...medir([d], p.k, v), n: p.n } : { ...p, viejo: p.n > 0 });
 }
-// Lo que se espera de cada rato: lo de ese día de la semana pesa más mientras más veces lo haya probado. null si nunca ha trabajado ese rato
-export function espera(S) { const P = porRato(S); return mapa(S).map(W => W.map((c, y) => P[y].n ? (P[y].hora * 2 + (c.hora || 0) * c.n) / (2 + c.n) : null)); }
+// Lo que se espera de cada rato. Entre semana y viernes a domingo se miran aparte, porque la calle es otra.
+// Lo de ese mismo día de la semana pesa más mientras más veces lo haya probado; un día suelto casi no mueve la cuenta. null si nunca lo ha probado
+const finde = w => w === 0 || w >= 5, grupo = (S, w) => { const T = conRatos(S), v = porHoraMoto(T), L = T.filter(d => finde(aFecha(d.f).getDay()) === finde(w)); return { L, v, P: FR.map(k => medir(L, k, v)) }; };
+export function espera(S) { const G = [grupo(S, 1), grupo(S, 5)]; return mapa(S).map((W, w) => { const { P } = G[finde(w) ? 1 : 0]; return W.map((c, y) => P[y].n ? (P[y].hora * 5 + (c.hora || 0) * c.n) / (5 + c.n) : null); }); }
+// Qué rato conviene un día, y si ya hay con qué asegurarlo: al menos 4 veces cada uno y una diferencia que no sea pura suerte
 export function consejo(S, f) {
-  const P = porRato(S), hay = P.filter(x => x.n), w = aFecha(f).getDay(), W = mapa(S)[w], X = espera(S)[w]; if (!hay.length) return { k: 'n', probar: true, otra: 'd', horaOtra: 0 };
-  if (hay.length === 1) { const a = hay[0].k; return { k: a === 'n' ? 'd' : 'n', probar: true, otra: a, horaOtra: hay[0].hora }; }
-  const E = hay.map(p => { const y = FR.indexOf(p.k); return { k: p.k, n: W[y].n, hora: X[y] }; }).sort((a, b) => b.hora - a.hora);
-  return { k: E[0].k, hora: E[0].hora, n: E[0].n, peor: E.at(-1).k, dif: E[0].hora - E.at(-1).hora };
+  const T = porRato(S).filter(x => x.n); if (!T.length) return { k: 'n', vacio: true }; if (T.length === 1) return { k: T[0].k === 'n' ? 'd' : 'n', probar: true, otra: T[0].k, horaOtra: T[0].hora };
+  const w = aFecha(f).getDay(), { L, v, P } = grupo(S, w), X = espera(S)[w], hay = P.map((p, y) => ({ ...p, hora: X[y] })).filter(x => x.n), propio = hay.length > 1, E = (propio ? hay : T).sort((a, b) => b.hora - a.hora), [a, b] = E;
+  const va = k => { const q = L.filter(d => d.fr[k]).map(d => medir([d], k, v).hora), m = q.reduce((x, y) => x + y, 0) / q.length; return q.reduce((x, y) => x + (y - m) ** 2, 0) / (q.length - 1) / q.length; };
+  return { k: a.k, hora: a.hora, n: a.n, otra: b.k, horaOtra: b.hora, nOtra: b.n, seguro: propio && a.n >= 4 && b.n >= 4 && a.hora - b.hora > 2 * Math.sqrt(va(a.k) + va(b.k)) };
+}
+// El rato de hoy contra los mismos ratos de antes: el que más se salió de lo normal
+export function contraSiempre(S, f) {
+  const L = conRatos(S, f), d = L.at(-1), v = porHoraMoto(L); if (d?.f !== f) return null; const A = L.slice(0, -1);
+  return FR.filter(k => d.fr[k]).map(k => { const u = medir(A, k, v); return { k, n: u.n, dif: medir([d], k, v).hora - u.hora, base: Math.abs(u.hora) }; }).filter(x => x.n >= 2).sort((a, b) => Math.abs(b.dif) - Math.abs(a.dif))[0] || null;
 }
 // Algo que contar del día: un rato nuevo en el mapa, o el mejor que ha tenido
 export function novedadRato(S, f) {
@@ -197,9 +206,9 @@ export function planMejor(S, sel) {
 }
 
 // ---- desde cuánto conviene un pedido ----
-// Un pedido conviene si deja por minuto al menos lo que ya deja su hora promedio, después de la gasolina y el desgaste de esos km.
-// Minutos supuestos: 12 de recoger y entregar, y 3 por km.
-export function minimo(S) {
-  const r = juntar(conRatos(S).slice(-30)); if (!r.min || !r.km || r.ent - r.gas - r.moto <= 0) return null;
-  const base = { hora: (r.ent - r.gas - r.moto) / (r.min / 60), km: (r.gas + r.moto) / r.km }, f = k => { const min = Math.round((12 + 3 * k) / 5) * 5; return { min, q: Math.ceil(base.hora * min / 60 + base.km * k) }; }; f.base = base; return f;
+// Un pedido conviene si deja por minuto al menos lo que ya deja una hora de ese rato, después de la gasolina y el desgaste de esos km.
+// Minutos supuestos: 12 de recoger y entregar, y 3 por km. Sin k, el promedio de todas sus horas.
+export function minimo(S, k) {
+  const L = todos(S).filter(d => d.min && !d.sup).slice(-30), r = juntar(L), hora = k ? porRato(S).find(x => x.k === k).hora : r.min && (r.ent - r.gas - r.moto) / (r.min / 60); if (!r.km || !(hora > 0)) return null;
+  const base = { hora, km: (r.gas + r.moto) / r.km }, f = q => { const min = 12 + 3 * q; return { min, q: Math.ceil(hora * min / 60 + base.km * q) }; }; f.base = base; return f;
 }

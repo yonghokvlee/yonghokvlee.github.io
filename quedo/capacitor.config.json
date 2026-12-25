@@ -1,1 +1,14 @@
-{"appId":"com.yonghokvlee.mequedo","appName":"Me Quedó","webDir":"www","backgroundColor":"#25292D","android":{"allowMixedContent":false},"plugins":{"SystemBars":{"initialViewportFitValueHint":"cover"},"LocalNotifications":{"iconColor":"#25292D"}}}
+{
+  "appId": "com.yonghokvlee.mequedo",
+  "appName": "Me Quedó",
+  "webDir": "www",
+  "backgroundColor": "#25292D",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}
