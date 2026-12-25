@@ -156,7 +156,7 @@ function guardaPrecio() { const d = $('#pd')?.value.replace(/\s+/g, ' ').trim(),
 // ---- La hoja que se llena
 const nombres = (d, id) => { const s = busca(memoria(E.docs.filter(x => x !== d)).clientes, d.cli.n, 'n').slice(0, 3); return d.cli.n.trim() && s.length ? s.map(c => `<button data-a="cliente" data-i="${h(c.n)}">${h(c.n)}</button>`).join('') : ''; };
 const cabeza = d => `<button class="cab" data-a="membrete"><span class="nom ${E.neg.letra}">${h(E.neg.nombre || t.letra0)}</span><span class="num"><b>${t[d.tipo === 'cot' ? 'nuevaCot' : 'nuevoRec']}</b>${HOJA[E.idioma].no} ${d.num}</span></button>`;
-const quien = (d, et) => `<label class="campo"><span>${et}</span><textarea class="gr" id="cli" data-c="n" rows="1" placeholder="${t.clienteP}" autocomplete="off" autocapitalize="words" maxlength="80" enterkeyhint="next">${h(d.cli.n)}</textarea></label><div class="sug" id="sugcli"></div>`;
+const quien = (d, et) => `<label class="campo"><span>${et}</span><textarea class="gr" id="cli" data-c="n" rows="1" placeholder="${t.clienteP}" autocomplete="off" autocapitalize="words" maxlength="120" enterkeyhint="next">${h(d.cli.n)}</textarea></label><div class="sug" id="sugcli"></div>`;
 function editar() {
   const d = doc(); if (d.tipo === 'rec') return editarRec(d); const T = totales(d), mas = V.masc, ks = ['ant', 'ent', 'val', 'gar', 'imp'];
   const cs = k => `<button data-a="cond" data-i="${k}"><span>${t[k] || impuesto(d.mon, E.idioma)}</span>${valor(d, k)}</button>`, trab = `<label class="campo"><span>${t.trabajo}</span><textarea class="gr" id="trabajo" data-d="trabajo" rows="1" placeholder="${t.trabajoP}" autocapitalize="sentences" maxlength="120">${h(d.trabajo)}</textarea></label>`, nota = `<label class="campo"><span>${t.nota}</span><textarea data-d="nota" rows="1" placeholder="${t.notaP}" maxlength="900">${h(d.nota)}</textarea></label>`, fecho = `<label class="fecha"><span>${t.fecha}</span><span>${fecha(d.fecha, E.idioma)}<input type="date" data-f="1" value="${d.fecha}" aria-label="${t.fecha}"></span></label>`;
@@ -181,7 +181,7 @@ function editarRec(d) {
   <div class="pie" style="margin-top:20px"><button class="bot lleno" data-a="ver">${t.ver}</button></div>`;
 }
 const pasa = d => { const x = d.tot ? (d.monto || 0) + (d.antes || 0) - d.tot : 0; return x > 0 ? t.sepasa($$(x, d.mon)) : ''; };
-function tocar(d) { if (d.de) { const c = E.docs.find(x => x.id === d.de); if (c) d.antes = recibido(E.docs, c, d.num); } d.mod = Date.now(); d.ed = 1; if (d.env) d.tocado = 1; if (d.acepta) { d.acepta = null; aviso(t.sinFirma); } hechaClave = ''; salvar(); }
+function tocar(d) { if (d.de) { const c = E.docs.find(x => x.id === d.de); if (c) d.antes = recibido(E.docs, c, d.num); } d.mod = Date.now(); d.ed = 1; if (d.env || d.acepta) d.tocado = 1; if (d.acepta) { d.acepta = null; aviso(t.sinFirma); } hechaClave = ''; salvar(); }
 
 // ---- Renglón
 let R = null;
@@ -245,7 +245,11 @@ document.addEventListener('click', async e => {
 let hecha = null, hechaClave = '';
 const clave = d => [d.id, d.mod, d.idioma, JSON.stringify({ ...E.neg, logo: E.neg.logo?.src.length })].join('|');
 // Si ya se había mandado y cambió, la hoja lleva «Versión 2»
-function version(d) { if (!d.tocado) return; d.envRev ||= d.rev || 1; d.rev = d.envRev + 1; d.tocado = 0; d.mod = Date.now(); salvar(); }
+function version(d) {
+  if (d.tocado) { d.envRev ||= d.rev || 1; d.rev = d.envRev + 1; d.tocado = 0; d.mod = Date.now(); salvar(); }
+  // Si ya le pagaron una parte, la cotización corregida lo dice: la que ya se mandó o firmó no se toca
+  if (d.tipo === 'cot' && d.rev > 1 && d.envRev !== d.rev && !d.acepta) { const r = recibido(E.docs, d); if (r !== (d.reci || 0)) { d.reci = r; d.mod = Date.now(); salvar(); } }
+}
 function vista() {
   const d = doc(), co = d.de && E.docs.find(x => x.id === d.de), an = co && recibido(E.docs, co, d.num);
   if (co && an !== (d.antes || 0)) { d.antes = an; conc(d); tocar(d); } // se corrigió o se borró un recibo anterior: este ya no dice la verdad
@@ -258,7 +262,8 @@ function vista() {
 }
 // Lo que ya se le mandó al cliente no se pierde aunque la hoja cambie después
 async function anterior(rev) { const d = doc(), x = d.hist.find(y => y.rev === +rev); abrir(`<h2>${h(t.version(x.rev, $$(x.total, d.mon), fechaCorta(x.f, E.idioma)))}</h2><div class="vista" style="padding:14px 0 0"></div><div class="bots"><button class="bot lleno" data-a="cierra">${t.listo}</button></div>`); const v = JSON.parse(x.h), a = acomodar({ ...v, fotosV: await cargarFotos(v) }, E.neg), cs = []; for (let i = 0; i < a.pags.length; i++) cs.push(await lienzo(a, i, 900)); $('#capa .vista')?.replaceChildren(...cs); }
-function enviada(d) { const { hist, acepta, ...x } = d; d.env ||= Date.now(); d.envRev = d.rev; d.tocado = 0; d.hist = [...(hist || []).filter(y => y.rev !== d.rev), { rev: d.rev, f: hoy(), total: d.tipo === 'rec' ? d.monto : totales(d).total, h: JSON.stringify(x) }].slice(-8); E.sig[d.tipo] = Math.max(E.sig[d.tipo], d.num + 1); }
+function archiva(d) { const { hist, ...x } = d; d.hist = [...(hist || []).filter(y => y.rev !== d.rev), { rev: d.rev, f: hoy(), total: d.tipo === 'rec' ? d.monto : totales(d).total, h: JSON.stringify(x) }].slice(-8); }
+function enviada(d) { archiva(d); d.env ||= Date.now(); d.envRev = d.rev; d.tocado = 0; E.sig[d.tipo] = Math.max(E.sig[d.tipo], d.num + 1); }
 async function cargarFotos(d) { for (const k of d?.fotos || []) if (!F[k]) try { F[k] = JSON.parse(await leerFoto(k)); } catch { } return (d?.fotos || []).map(k => F[k]).filter(Boolean); }
 function preparar(d) {
   const k = clave(d); if (hechaClave === k) return hecha; hechaClave = k;
@@ -291,7 +296,7 @@ async function mandar(como) {
 function enTexto(d) {
   const L = HOJA[d.idioma], m = c => $$(c, d.mon), o = [E.neg.nombre && `*${E.neg.nombre.trim()}*`, `${L[d.tipo]} ${L.no} ${d.num}${d.rev > 1 ? `, ${L.ver} ${d.rev}` : ''}, ${fecha(d.fecha, d.idioma)}`, d.cli.n && `${d.tipo === 'rec' ? L.recibi : L.para}: ${d.cli.n}`];
   if (d.tipo === 'rec') { o.push('', `*${m(d.monto)}*`, d.concepto && `${L.concepto}: ${d.concepto}`, d.forma && `${L.forma}: ${L.formas[d.forma]}`); const s = d.tot ? d.tot - (d.antes || 0) - d.monto : 0; if (s > 0) o.push(`${L.saldo}: ${m(s)}`); }
-  else { const T = totales(d), c = d.c; o.push(d.trabajo && `${L.trabajo}: ${d.trabajo}`, '', ...d.lineas.map(l => `- ${l.d}${(l.c ?? 1) !== 1 ? ` (${cant(l.c)}${l.p == null ? '' : ` × ${m(l.p)}`})` : ''}: ${l.p == null ? L.incluido : m(importe(l))}`), ''); if (T.desc) o.push(`${L.descu}${d.descp ? ` (${pct(d.descp, d.idioma)})` : ''}: ${m(-T.desc)}`); o.push(`*${L.total}: ${m(T.total)}*`, c.ant && `${L.ant}${c.ant.m ? '' : ` (${pct(c.ant, d.idioma)})`}: ${m(T.anticipo)}`, ...['ent', 'val', 'gar', 'imp'].map(k => c[k] && `${L[k === 'imp' ? '' : k] || impuesto(d.mon, d.idioma)}: ${plazo(c[k], d.idioma)}`), d.nota?.trim() && '\n' + d.nota.trim(), E.neg.cuenta?.trim() && `\n${L.cuenta}:\n${E.neg.cuenta.trim()}`); }
+  else { const T = totales(d), c = d.c; o.push(d.trabajo && `${L.trabajo}: ${d.trabajo}`, '', ...d.lineas.map(l => `- ${l.d}${(l.c ?? 1) !== 1 ? ` (${cant(l.c)}${l.p == null ? '' : ` × ${m(l.p)}`})` : ''}: ${l.p == null ? L.incluido : m(importe(l))}`), ''); if (T.desc) o.push(`${L.descu}${d.descp ? ` (${pct(d.descp, d.idioma)})` : ''}: ${m(-T.desc)}`); o.push(`*${L.total}: ${m(T.total)}*`, ...(d.reci ? [`${L.antes}: ${m(d.reci)}`, T.total > d.reci && `${L.saldo}: ${m(T.total - d.reci)}`] : []), !d.reci && c.ant && `${L.ant}${c.ant.m ? '' : ` (${pct(c.ant, d.idioma)})`}: ${m(T.anticipo)}`, ...['ent', 'val', 'gar', 'imp'].map(k => c[k] && `${L[k === 'imp' ? '' : k] || impuesto(d.mon, d.idioma)}: ${plazo(c[k], d.idioma)}`), d.nota?.trim() && '\n' + d.nota.trim(), E.neg.cuenta?.trim() && `\n${L.cuenta}:\n${E.neg.cuenta.trim()}`); }
   return [...o, '', `_${d.tipo === 'rec' ? L.pieRec : L.pieCot}_`].filter(x => x != null && x !== false && (x !== '' || 1) && x !== undefined).filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
 }
 
@@ -323,7 +328,7 @@ function guardaFirma() {
   for (const m of svg.matchAll(/<circle r="([\d.]+)" cx="([-\d.]+)" cy="([-\d.]+)"/g)) { const [z, x, y] = n(m.slice(1, 4)); tr.push([x, y, x, y, x, y, x + .1, y, z * 2]); }
   if (tr.length < 4) return cierra(); const X = tr.flatMap(a => [a[0], a[6]]), Y = tr.flatMap(a => [a[1], a[7]]), x = Math.min(...X), y = Math.min(...Y), r = v => Math.round(v * 100) / 100;
   const f = { w: r(Math.max(...X) - x) || 1, h: r(Math.max(...Y) - y) || 1, tr: tr.map(a => a.map((v, i) => r(i === 8 ? v : i % 2 ? v - y : v - x))) };
-  if (paraCli) { const d = doc(); d.acepta = f; hechaClave = ''; d.mod = Date.now(); } else E.neg.firma = f; ya(); cierra();
+  if (paraCli) { const d = doc(); d.acepta = { ...f, f: hoy() }; hechaClave = ''; d.mod = Date.now(); archiva(d); } else E.neg.firma = f; ya(); cierra();
 }
 const elegir = (tipo, fn) => { const i = document.createElement('input'); i.type = 'file'; i.accept = tipo; i.id = 'archivo'; i.hidden = true; $('#archivo')?.remove(); document.body.append(i); i.onchange = () => { if (i.files[0]) fn(i.files[0]); i.remove(); }; i.click(); };
 async function ponLogo(f) {
@@ -342,7 +347,8 @@ async function ponFoto(f) {
     const id = 'f' + Date.now().toString(36), v = { src: c.toDataURL('image/jpeg', .74), w: c.width, h: c.height }; await guardarFoto(id, JSON.stringify(v)); F[id] = v; (d.fotos ||= []).push(id); tocar(d); pintar(true);
   } catch (e) { console.warn(e); aviso(t.noGuardo); }
 }
-async function sacar() { const s = { ...E, copia: Date.now(), membrete: 1, fotos: {} }; for (const d of E.docs) for (const k of d.fotos || []) { const v = F[k] || JSON.parse(await leerFoto(k) || 'null'); if (v) s.fotos[k] = v; } try { const r = await compartir(new Blob([JSON.stringify(s)], { type: 'application/json' }), `Hoja-Firmada-${hoy()}.json`, `Hoja Firmada ${hoy()}`); if (r === 'vista') aviso(t.soloVista); else if (r !== 'no') { E.copia = s.copia; await ya(); pintar(true); if (r === 'descargado') aviso(t.descargado); } } catch { aviso(t.noGuardo); } }
+const fotosDe = d => [...new Set([...(d.fotos || []), ...(d.hist || []).flatMap(x => JSON.parse(x.h).fotos || [])])]; // también las de versiones ya mandadas
+async function sacar() { const s = { ...E, copia: Date.now(), membrete: 1, fotos: {} }; for (const d of E.docs) for (const k of fotosDe(d)) { const v = F[k] || JSON.parse(await leerFoto(k) || 'null'); if (v) s.fotos[k] = v; } try { const r = await compartir(new Blob([JSON.stringify(s)], { type: 'application/json' }), `Hoja-Firmada-${hoy()}.json`, `Hoja Firmada ${hoy()}`); if (r === 'vista') aviso(t.soloVista); else if (r !== 'no') { E.copia = s.copia; await ya(); pintar(true); if (r === 'descargado') aviso(t.descargado); } } catch { aviso(t.noGuardo); } }
 const sana = d => d && typeof d.id === 'string' && /^\w+$/.test(d.id) && ['cot', 'rec'].includes(d.tipo) && Number.isInteger(d.num) && /^\d{4}-\d\d-\d\d$/.test(d.fecha) && d.cli && typeof d.cli.n === 'string' && Array.isArray(d.lineas) && d.lineas.every(l => typeof l.d === 'string' && (l.p == null || Number.isInteger(l.p) && l.p >= 0) && (l.c == null || l.c > 0)) && (d.monto == null || Number.isInteger(d.monto)) && (d.desc == null || d.desc >= 0) && d.c && HOJA[d.idioma] && MONEDAS[d.mon];
 async function traer(f) {
   try {
@@ -378,12 +384,12 @@ const A = {
   liga: i => { const d = doc(), c = E.docs.find(x => x.id === i); d.preg = 1; if (c) { const T = totales(c); Object.assign(d, { de: c.id, tot: T.total, antes: recibido(E.docs, c, d.num), ant: T.anticipo, base: deQue(c) }); conc(d); } salvar(); cierra(); A.ver(); },
   mismas: () => { const d = doc(); Object.assign(d.c, structuredClone(reglas())); tocar(d); pintar(true); },
   cobrar: () => { const c = doc(), T = totales(c), antes = recibido(E.docs, c); const r = crear('rec', { de: c.id, cli: { ...c.cli }, idioma: c.idioma, mon: c.mon, tot: T.total, antes, ant: T.anticipo, base: deQue(c) }); r.monto = !antes && r.ant ? r.ant : r.tot - antes; conc(r); ir({ p: 'editar', id: r.id }); },
-  duplicar: () => { const o = doc(), { id, num, fecha, mod, env, rev, tocado, ed, suyo, acepta, fotos, si, hist, envRev, hecho, preg, ...x } = structuredClone(o); const d = crear(o.tipo, { ...x, ...(o.tipo === 'rec' ? { de: undefined, tot: undefined, antes: undefined, ant: undefined } : { cli: { n: '' } }) }); ir({ p: 'editar', id: d.id }, 1); },
+  duplicar: () => { const o = doc(), { id, num, fecha, mod, env, rev, tocado, ed, suyo, acepta, fotos, si, hist, envRev, hecho, reci, preg, ...x } = structuredClone(o); const d = crear(o.tipo, { ...x, ...(o.tipo === 'rec' ? { de: undefined, tot: undefined, antes: undefined, ant: undefined } : { cli: { n: '' } }) }); ir({ p: 'editar', id: d.id }, 1); },
   borrar: () => abrir(`<h2>${t.borrarSeg}</h2><div class="bots"><button class="bot" data-a="cierra">${t.cancelar}</button><button class="bot lleno" data-a="borraya">${t.si}</button></div>`),
   borraya: () => { const d = doc(); E.docs = E.docs.filter(x => x !== d); ya(); cerrarCapa(); 
      ir({ p: 'inicio' }, 1); aviso(t.borrada, () => { E.docs.push(d); ya(); pintar(); }); },
   logo: () => elegir('image/*', ponLogo), sinlogo: () => { delete E.neg.logo; ya(); pintar(true); }, firmar: () => firmar(), firmacli: () => firmar(true), sinfirma: () => { delete E.neg.firma; ya(); pintar(true); }, limpia: () => firmar(paraCli), fguarda: guardaFirma,
-  foto1: () => elegir('image/*', ponFoto), quitafoto: i => { const d = doc(); d.fotos = d.fotos.filter(k => k !== i); tocar(d); pintar(true); borrarFoto(i); aviso(t.fotos, () => { guardarFoto(i, JSON.stringify(F[i])); d.fotos.push(i); tocar(d); pintar(true); }); },
+  foto1: () => (doc().fotos?.length || 0) >= 6 ? aviso(t.maxFotos) : elegir('image/*', ponFoto), quitafoto: i => { const d = doc(); d.fotos = d.fotos.filter(k => k !== i); tocar(d); pintar(true); if (!fotosDe(d).includes(i)) borrarFoto(i); aviso(t.sinFoto, () => { guardarFoto(i, JSON.stringify(F[i])); d.fotos.push(i); tocar(d); pintar(true); }); },
   sacar, traer: () => elegir('.json,application/json,text/plain,application/octet-stream', traer),
 };
 // Un recibo suelto de un cliente que tiene algo por pagar: se pregunta una vez de cuál es, para que la cuenta baje
@@ -411,7 +417,7 @@ document.addEventListener('paste', e => { if (e.target.id !== 'rd') return; cons
 document.addEventListener('keydown', e => { if (e.key === 'Escape') return cierra(); if (e.key !== 'Enter' || e.isComposing) return; const i = e.target.id; if (['nombre', 'cli'].includes(i) || e.target.dataset.n === 'nombre') e.preventDefault(); if (i === 'nombre' && V.p === 'bienvenida') return $('#tel').focus(); if (i === 'cli' && !capa.innerHTML && doc().tipo === 'cot' && !doc().lineas.length) return renglon(-1); if (i === 'pd') { e.preventDefault(); return $('#pp').focus(); } if (i === 'rd') { e.preventDefault(); $('#rc').focus(); $('#rc').select(); } else if (i === 'trabajo' || i === 'concepto') { e.preventDefault(); e.target.closest('#capa') ? cierra() : e.target.blur(); } else if (i === 'rc') $('#rp').focus(); else if (i === 'rp') { e.preventDefault(); A.rlisto(); } else if (e.target.tagName === 'INPUT' || i === 'cli' || e.target.dataset.n === 'nombre') e.target.closest('#capa') ? cierra() : e.target.blur(); });
 // Al entrar a una casilla de número se selecciona todo, en el mismo toque: lo que se escribe reemplaza lo que había, no se le pega detrás. Con un temporizador, en un teléfono lento la selección llegaba tarde y el precio caía en la cantidad
 // Si ya estaba seleccionado, Chrome lo suelta después del toque: por eso se suelta antes, al apoyar el dedo.
-let entro = null; document.addEventListener('focusin', e => { entro = e.target; }); document.addEventListener('mousedown', e => { if (entro === e.target && e.target.inputMode === 'decimal') e.target.setSelectionRange(0, 0); }); document.addEventListener('click', e => { if (entro !== e.target) return; if (e.target.inputMode === 'decimal') e.target.select(); entro = null; }); document.addEventListener('input', () => { entro = null; });
+let entro = null; document.addEventListener('focusin', e => { entro = e.target; }); document.addEventListener('mousedown', e => { if (entro === e.target && e.target.inputMode === 'decimal') e.target.setSelectionRange(0, 0); }); document.addEventListener('click', e => { if (entro !== e.target) return; if (e.target.inputMode === 'decimal') e.target.select(); entro = null; }); document.addEventListener('input', e => { entro = null; if (e.target.maxLength >= 40 && e.target.value.length >= e.target.maxLength) aviso(t.tope(e.target.maxLength)); });
 
 history.scrollRestoration = 'manual';
 (async () => {

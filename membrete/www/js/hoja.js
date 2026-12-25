@@ -54,7 +54,7 @@ export function acomodar(d, neg) {
   const ln = (x1, yy, x2, g = 0.5, c = RAYA) => p.push({ t: 'l', x1, y1: yy, x2, y2: yy, g, c }), re = (x, yy, w, alto, c) => p.push({ t: 'r', x, y: yy, w, h: alto, c });
   const una = (s, w, z = 10.5) => { const a = partir(s, 'R', z, w); return a.length > 1 ? a[0].slice(0, -1).trimEnd() + '…' : a[0] || ''; };
   const cabe = (s, f, z, w) => { while (medir(s, f, z) > w && z > 9) z -= .5; return z; };
-  const numero = `${L[d.tipo]} ${L.no} ${d.num}`;
+  const numero = `${L[d.tipo]} ${L.no} ${d.num}${d.rev > 1 ? `, ${L.ver} ${d.rev}` : ''}`;
   p = []; pags.push(p);
 
   // ---- Membrete: una franja de su tinta con su propio grabado
@@ -67,7 +67,7 @@ export function acomodar(d, neg) {
     zn = 'neg'; if (!datos.length && nl.length === 1) q = B / 2 + z * .34; nl.forEach((s, i) => tx(M, q + i * z * 1.06, s, neg.letra, z, '#ffffff'));
     let yy = (datos.length ? base : 0) + 7; for (const s of datos) { yy += 16; tx(M, yy, s, 'R', 12, SOBRE); }
     if (lg) { const w = lg.w * k, alto = lg.h * k; re(X - w - 14, B / 2 - alto / 2 - 7, w + 14, alto + 14, '#ffffff'); p.push({ t: 'i', x: X - w - 7, y: B / 2 - alto / 2, w, h: alto, src: lg.src }); }
-    zn = 'fecha'; y = B + 27; tx(M, y, numero + (d.rev > 1 ? `, ${L.ver} ${d.rev}` : ''), 'S', 12.5); tx(X, y, fecha(d.fecha, d.idioma), 'R', 11.5, GRIS, 'r');
+    zn = 'fecha'; y = B + 27; tx(M, y, numero, 'S', 12.5); tx(X, y, fecha(d.fecha, d.idioma), 'R', 11.5, GRIS, 'r');
   }
   const nueva = () => { p.H = Math.max(ALMAX, Math.ceil(y + PIE + 6)); p = []; pags.push(p); zn = 'neg'; tx(M, 34, una(neg.nombre || '', X - M - medir(numero, 'S', 11.5) - 20, 11.5), 'R', 11.5, GRIS); zn = 'fecha'; tx(X, 34, numero, 'S', 11.5, TX, 'r'); zn = ''; ln(M, 46, X, 1.5, color); y = 46; };
   const tope = ALMAX - PIE, estira = 1300 - PIE; // la última hoja puede alargarse: mejor eso que otra hoja casi vacía
@@ -94,13 +94,14 @@ export function acomodar(d, neg) {
     for (const [g, hh] of gs) { if (y + hh > estira) { nueva(); y += 12; } let xf = M; for (const f of g) { const w = f.w / f.h * hh; p.push({ t: 'i', x: xf, y, w, h: hh, src: f.src }); xf += w + 10; } y += hh + 10; }
     function cierre(solo) {
       const c = d.c || {}, cs = [[L.ent, plazo(c.ent, d.idioma), 'ent'], [L.val, plazo(c.val, d.idioma), 'val'], [L.gar, plazo(c.gar, d.idioma), 'gar'], [impuesto(d.mon, d.idioma), plazo(c.imp, d.idioma), 'imp']].filter(a => a[1]);
-      const nt = d.nota?.trim() ? partir(d.nota.trim(), 'R', 12.5, X - M) : [], cu = neg.cuenta?.trim() ? partir(neg.cuenta.trim(), 'S', 12.5, X - M) : [], qa = `${L.acepta} ${d.cli.n}`.trim(), hf = neg.firma || d.acepta ? 82 + 13 * Math.max(neg.firma ? partir(neg.nombre, 'R', 10.5, 160).length : 1, d.acepta ? partir(qa, 'R', 10.5, 164).length : 1) : 0, ant = c.ant && T.total && T.anticipo < T.total, sig = !d.acepta && neg.tel ? partir(L.acuerdo(telef(neg.tel).replace(/\s+/g, '\u00a0')), 'S', 13, X - M) : [];
-      const panel = 62 + (T.desc ? 44 : 0) + (ant ? 48 : 0);
+      const nt = d.nota?.trim() ? partir(d.nota.trim(), 'R', 12.5, X - M) : [], cu = neg.cuenta?.trim() ? partir(neg.cuenta.trim(), 'S', 12.5, X - M) : [], qa = `${L.acepta} ${d.cli.n}`.trim() + (d.acepta?.f ? `, ${fecha(d.acepta.f, d.idioma)}` : ''), hf = neg.firma || d.acepta ? 82 + 13 * Math.max(neg.firma ? partir(neg.nombre, 'R', 10.5, 160).length : 1, d.acepta ? partir(qa, 'R', 10.5, 164).length : 1) : 0, falta = Math.max(0, T.total - (d.reci || 0)), ant = !d.reci && c.ant && T.total && T.anticipo < T.total, sig = !d.acepta && neg.tel ? partir(L.acuerdo(telef(neg.tel).replace(/\s+/g, '\u00a0')), 'S', 13, X - M) : [];
+      const panel = 62 + (T.desc ? 44 : 0) + (ant ? 48 : 0) + (d.reci ? falta ? 48 : 28 : 0);
       if (solo) return panel + 8;
       re(0, y, W, panel, CLARO); ln(0, y, W, 1.5, color); const y0 = y; y += 6;
       if (T.desc) { zn = 'desc'; for (const [a, b] of [[L.sub, $(T.sub)], [d.descp ? `${L.descu} (${pct(d.descp, d.idioma)})` : L.descu, $(-T.desc)]]) { y += 20; tx(M, y, a, 'R', 12.5, GRIS); tx(X, y, b, 'R', 13, TX, 'r'); } y += 4; }
       zn = ''; y += 38; const st = $(T.total); tx(M, y, L.total, 'S', 15); tx(X, y, st, 'TN', cabe(st, 'TN', 34, X - M - medir(L.total, 'S', 15) - 18), color, 'r');
       if (ant) { zn = 'ant'; y += 26; tx(M, y, c.ant.m ? L.ant : `${L.ant} (${pct(c.ant, d.idioma)})`, 'R', 12.5); tx(X, y, $(T.anticipo), 'S', 13.5, TX, 'r'); y += 20; tx(M, y, L.resto, 'R', 12.5, GRIS); tx(X, y, $(T.total - T.anticipo), 'R', 13, GRIS, 'r'); }
+      if (d.reci) { zn = 'reci'; y += 26; tx(M, y, L.antes, 'R', 12.5, GRIS); tx(X, y, $(d.reci), 'R', 13, GRIS, 'r'); if (falta) { y += 20; tx(M, y, L.saldo, 'S', 12.5); tx(X, y, $(falta), 'S', 13.5, TX, 'r'); } }
       y = y0 + panel;
       // Condiciones, nota, cuenta y firma van siempre juntas
       if (y + cs.reduce((a, k) => a + partir(k[1], 'S', 12.5, X - M - 128).length * 16.5 + 12, 0) + nt.length * 17 + cu.length * 17 + hf + sig.length * 17 + 60 > estira) nueva();
@@ -204,5 +205,6 @@ export function cuadra(a, d) {
     const m = Number(BigInt(Math.round((l.c ?? 1) * 1e6)) * BigInt(l.p)) / 1e6; if (!(Math.abs(lee(v.s) - m) <= 0.51 + l.p / 1e6)) return false; suma += lee(v.s);
   }
   const de = x.filter(o => o.q === 'desc' && /^[−-]/.test(o.s)), debe = Math.min(d.descp ? Math.round(suma * d.descp / 100) : d.desc || 0, suma); if (de.length !== (debe ? 1 : 0) || debe && lee(de[0].s) !== -debe) return false; suma -= debe;
+  if (d.reci) { const e = x.filter(o => o.q === 'reci' && o.a === 'r').map(o => lee(o.s)); if (e[0] !== d.reci || (e[1] ?? 0) !== Math.max(0, suma - d.reci)) return false; }
   return grande.length === 1 && lee(grande[0].s) === suma;
 }
