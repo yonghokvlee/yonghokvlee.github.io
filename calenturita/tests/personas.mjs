@@ -28,7 +28,7 @@ export const PERSONAS = [
   P("Brenda, niño con leucemia", 80, "es", 11, 180, 1.4, "axila", [[0, "t", "381", "verde"], [0.1, "s", ["defensas"], "ambar"]]),
   P("Telma, cuatro días de calentura", 55, "es", 8, 140, 1.8, "axila", [[0, "t", "384", "verde"], [0, "d", 4, "ambar"]]),
   P("Fredy, un año con calentura desde ayer", 12, "es", 7, 160, 1.5, "axila", [[0, "t", "383", "verde"], [0, "d", 2, "ambar"]]),
-  P("Aura, jarabe para la gripe", 44, "es", 20, 130, 1.8, "axila", [[0, "t", "379", "verde"], [0, "m", "otra:Jarabe gripe", ["mezcla"]], [1, "m", "ace", []]]),
+  P("Aura, jarabe para la gripe", 44, "es", 20, 130, 1.8, "axila", [[0, "t", "379", "verde"], [0, "m", "otra:Jarabe gripe", ["mezcla"]], [1, "m", "ace", ["mezcla"]]]),
   P("Vilma, usa dipirona de la tienda", 28, "es", 15, 120, 2, "axila", [[0, "t", "39", "verde"], [0, "m", "otra:Neo-Melubrina", ["dipirona"]]]),
   P("Estuardo, escribe mal el número", 62, "es", 22, 170, 1.1, "axila", [[0, "malo", "835", ""], [0, "malo", "4500", ""], [0, "t", "385", "verde"]]),
   P("Niñera Carmen, no sabe cuándo nació exacto", 14, "es", 12, 110, 2.2, "axila", [[0, "t", "386", "verde"], [0, "m", "ace", []], [5, "ve", 0, "verde"]]),

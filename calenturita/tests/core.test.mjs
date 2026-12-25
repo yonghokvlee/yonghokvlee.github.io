@@ -29,6 +29,16 @@ test("avisos de medicina", () => {
   // Anotar tarde una dosis vieja también se compara con las que vienen después.
   assert.deepEqual(ids(K(old, [M(1, "ace")], { ace: 6 }), M(3, "ace")), ["antes"]);
 });
+test("tope del día, antigripal y horas del ibuprofeno", () => {
+  const ids = (l, d, iv = {}) => C.medWarnings(K(old, l, iv), { t: N, ...d }, N).map(w => w.id);
+  assert.deepEqual(ids([M(22, "ace"), M(17, "ace"), M(12, "ace"), M(7, "ace")], M(0, "ace"), { ace: 6 }), ["tope"]); assert.deepEqual(ids([M(23, "ibu"), M(15, "ibu"), M(7, "ibu")], M(0, "ibu"), { ibu: 6 }), ["tope", "dengue"]);
+  assert.deepEqual(ids([M(2, "otra", "Virogrip")], M(0, "ace")), ["mezcla"]); assert.equal(C.horas(K(old, [], { ibu: 4, ace: 4 }), "ibu"), 6); assert.equal(C.horas(K(old, [], { ace: 4 }), "ace"), 4);
+});
+test("el bebé con calentura sigue en rojo hasta que lo vea el médico", () => { assert.equal(A("2026-10", T(30, 38.4)).level, "rojo"); assert.equal(A("2026-10", T(30, 38.4), { i: "d", k: "doc", t: N - H }).level !== "rojo", true); });
+test("volvió después de más de un día sin calentura", () => {
+  assert.deepEqual(A(old, T(40, 38.5), T(20, 36.8), T(0, 38.4)).why, ["volvio"]); assert.equal(A(old, T(22, 38.5), T(10, 36.8), T(0, 38.4)).level, "verde"); assert.equal(A(old, T(30, 38.5), T(0, 38.4)).level, "verde");
+  assert.equal(A(old, T(90, 38.5), T(80, 36.8), T(0, 38.4)).level, "ambar"); assert.equal(A(old, T(200, 38.5), T(190, 36.8), T(0, 38.4)).level, "verde");
+});
 test("marcas al ingrediente", () => { for (const [a, b] of [["Panadol niños", "ace"], ["TEMPRA", "ace"], ["paracetamol", "ace"], ["Advil", "ibu"], ["Ácido acetilsalicílico", "asp"], ["Neo-Melubrina", "dip"], ["타이레놀", "ace"], ["Amoxicilina", "otra"]]) assert.equal(C.ingredient(a), b); });
 test("las 24 horas son corridas, no desde medianoche", () => { const m = C.meds(K(old, [M(25, "ace"), M(10, "ace"), M(4, "ace")], { ace: 6 }), N)[0]; assert.equal(m.n24, 2); assert.equal(m.next, N + 2 * H); });
 test("pasar registro: ida, vuelta y datos malos", () => {

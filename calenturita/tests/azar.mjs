@@ -10,34 +10,37 @@ function juez(h, now, meses) {
   const hot = e => e.k === "t" && (e.v === "hot" || e.v >= (e.w === "axila" ? 37.5 : e.w === "boca" ? 37.8 : 38)), doc = Math.max(-1, ...h.filter(e => e.k === "doc").map(e => e.t)), z = h.filter(e => e.t > doc), hoy = z.filter(e => e.k === "t" && now - e.t <= 24 * H);
   const ult = z.filter(e => e.k === "s").at(-1)?.s || [], sig = new Set([...ult, ...(z.some(e => e.k === "s" && e.s.includes("conv")) ? ["conv"] : [])]);
   const T = h.filter(e => e.k === "t"), fin = T.at(-1), f = h.filter(hot), zt = z.filter(e => e.k === "t").at(-1);
-  if ([...sig].some(x => RED.includes(x)) || (meses < 3 && hoy.some(hot)) || (meses < 60 && zt && zt.v < 36 && now - zt.t <= 24 * H) || (meses >= 3 && meses < 6 && hoy.some(e => e.v >= 39)) || hoy.filter(e => e.v >= 40).length >= 2) return "rojo";
-  if ([...sig].some(x => AMB.includes(x)) || hoy.some(e => e.v >= 40) || (meses >= 3 && meses < 6 && hoy.some(hot))) return "ambar";
+  if ([...sig].some(x => RED.includes(x)) || (meses < 3 && z.some(hot)) || (meses < 60 && zt && zt.v < 36 && now - zt.t <= 24 * H) || (meses >= 3 && meses < 6 && z.some(e => e.v >= 39)) || hoy.filter(e => e.v >= 40).length >= 2) return "rojo";
+  if ([...sig].some(x => AMB.includes(x)) || hoy.some(e => e.v >= 40) || (meses >= 3 && meses < 6 && z.some(hot))) return "ambar";
   if (f.length) {
     let i = f.length - 1; while (i && f[i].t - f[i - 1].t <= 24 * H) i--;
     const t0 = i ? f[i].t : Math.min(f[0].t, h.filter(e => e.k === "since").at(-1)?.from ?? Infinity), hasta = hot(fin) && now - fin.t <= 24 * H ? now : f.at(-1).t, horas = (hasta - t0) / H;
     if (doc < 0 ? (meses < 24 ? horas >= 24 : horas > 72) : f.at(-1).t > doc + 48 * H) return "ambar";
   }
+  // Volvió: la última racha empezó más de un día después de otra calentura de la misma semana, con una medida normal en medio.
+  if (hot(fin || {})) { let i = f.length - 1; while (i && f[i].t - f[i - 1].t <= 24 * H) i--; const a = f[i - 1], c = f[i]; if (a && c.t - a.t <= 168 * H && T.some(e => e.t > a.t && e.t < c.t && !hot(e)) && !(doc >= c.t)) return "ambar"; }
   return !fin ? "nada" : hot(fin) ? "verde" : f.length && now - f.at(-1).t <= 72 * H ? "bajo" : "nada";
 }
 async function familia() {
   const cx = await b.newContext({ viewport: { width: pick([320, 360, 412]), height: pick([600, 740, 900]) }, locale: lang, timezoneId: "America/Guatemala", serviceWorkers: "block" }), g = await cx.newPage(); g.setDefaultTimeout(8000);
   let now = +new Date("2026-06-01T00:00:00-06:00") + I(300 * 24) * H + I(60) * 6e4; const h = [], last = {}, iv = {}, trace = []; let meses = pick([0, 1, 2, 3, 4, 5, 8, 14, 23, 30, 60, 120]);
   g.on("pageerror", e => fail("error de la página: " + e.message, trace));
-  const tap = async a => { trace.push(a); await g.click(`[data-a="${a}"]`); };
+  const tap = async a => { if (["med", "temp"].includes(a) && await g.$('[data-a="luego"],[data-a="qA"]')) { while (await g.$('[data-a="qA"]')) await g.click('[data-a="qA"]'); await g.click('[data-a="luego"]'); } trace.push(a); await g.click(`[data-a="${a}"]`); };
   try {
     await g.clock.install({ time: now }); await g.goto(url);
     // Día 1 de un mes conocido: la app cuenta los meses desde el último día posible, así que se suma uno.
     const [Y, M] = await g.evaluate(() => [new Date().getFullYear(), new Date().getMonth()]), fin = await g.evaluate(() => { const d = new Date(), n = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); return d.getDate() === n; });
     if (meses === 0 || fin) { /* la edad exacta es la del mes */ } let bm = M - meses - (fin || meses === 0 ? 0 : 1), by = Y; while (bm < 0) { bm += 12; by--; }
-    await g.click('[data-a="first"]'); await g.selectOption("#bm", String(bm + 1)); await g.selectOption("#by", String(by)); await tap("kid"); await tap("home");
+    await tap("temp"); await tap("med"); await tap("first"); await g.selectOption("#bm", String(bm + 1)); await g.selectOption("#by", String(by)); await tap("kid"); await tap("home");
     const nace = { by, bm }, edad = async () => g.evaluate(({ by, bm }) => { const d = new Date(), n = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); return Math.max(0, (d.getFullYear() - by) * 12 + d.getMonth() - bm - (d.getDate() < n ? 1 : 0)); }, nace);
     for (let i = 0, n = 6 + I(16); i < n; i++) {
       now += Math.round(pick([.1, .5, 1, 2, 4, 6, 9, 13, 20, 26, 40]) * H * (.6 + R() * .8)); if (h.length && now - h.at(-1).t > 70 * H) now = h.at(-1).t + 60 * H;
       await g.clock.setSystemTime(now); if (R() < .15) { await g.reload(); trace.push("recarga"); } else await g.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
       const w = R(); steps++;
       if (w < .55) {
-        await tap("temp"); const donde = pick(["axila", "axila", "frente", "oido", "boca", "recto"]); await g.selectOption("#wh0", donde); let v;
-        if (R() < .08) { v = "hot"; await tap("hot"); } else { const c = 35.4 + R() * 5.2; if (R() < .2) { const f = Math.round((c * 1.8 + 32) * 10) / 10; v = Math.round((f - 32) / 1.8 * 10) / 10; for (const d of f.toFixed(1).replace(".", "")) await tap("k:" + d); } else { v = Math.round(c * 10) / 10; for (const d of v.toFixed(1).replace(".", "")) await tap("k:" + d); } await tap("saveT"); }
+        if (!await g.$(".pad")) await tap("temp"); const donde = pick(["axila", "axila", "frente", "oido", "boca", "recto"]); await g.selectOption("#wh0", donde); let v;
+        if (R() < .08) { v = "hot"; await tap("hot"); } else { const c = 35.4 + R() * 5.2; if (R() < .2) { const f = Math.round((c * 1.8 + 32) * 10) / 10; v = Math.round((f - 32) / 1.8 * 10) / 10; for (const d of f.toFixed(1).replace(".", "")) await tap("k:" + d); } else { v = Math.round(c * 10) / 10; for (const d of v.toFixed(1).replace(".", "")) await tap("k:" + d); } if (await g.$('[data-a="saveT"]:enabled')) await tap("saveT"); }
+        if (await g.$('[data-a="rS"]')) await tap("rS");
         h.push({ t: now, k: "t", v, w: donde }); trace.push(`[${v} ${donde}]`);
         if (await g.$('[data-a="since:0"]')) { const q = I(5); await tap("since:" + q); h.push({ t: now, k: "since", from: now - [0, 6, 24, 48, 73][q] * H }); }
         if (await g.$('[data-a="saveS"]')) await tap("home");
@@ -46,9 +49,9 @@ async function familia() {
         const pasó = last[m] ? (now - last[m]) / H : 99;
         if (pasó < (iv[m] || 24) - .02 && !W.includes("antes") && !W.includes("reciente")) fail("dosis repetida sin aviso", { pasó, m, iv, trace }); if (pasó > (iv[m] || 24) + .02 && W.some(x => x === "antes" || x === "reciente")) fail("aviso de repetición de más", { pasó, m, iv, trace });
         if (m === "ibu" && !W.includes("dengue")) fail("ibuprofeno sin aviso de dengue", trace); if (m === "asp" && !W.includes("aspirina")) fail("aspirina sin aviso", trace); if (await edad() < 3 && !W.includes("bebe")) fail("bebé sin aviso", trace);
-        if (W.length && R() < .5) await tap("home"); else { if (W.length) await tap("saveM!"); if (pronto) await tap("saveM"); last[m] = now; h.push({ t: now, k: "m" }); if (await g.$('[data-a="ivs:6"]')) { const x = pick([0, 4, 6, 8]); await tap("ivs:" + x); iv[m] = x; } }
-      } else if (w < .86) { await tap("signs"); const l = [...new Set(Array.from({ length: I(3) }, () => pick(R() < .5 ? RED : AMB)))]; for (const x of l) await tap("sg:" + x); await tap("saveS"); h.push({ t: now, k: "s", s: l }); if (R() < .1 && await g.$('[data-a="undo"]')) { await tap("undo"); h.pop(); } }
-      else if (await g.$('[data-a="doc"]')) { await tap("doc"); h.push({ t: now, k: "doc" }); }
+        if (W.length && R() < .5) await tap("home"); else { if (W.length) await tap("saveM!"); if (pronto) await tap("saveM"); last[m] = now; h.push({ t: now, k: "m" }); if (await g.$('[data-a="ivs:6"]')) { const x = pick(m === "ibu" ? [0, 6, 8] : [0, 4, 6, 8]); await tap("ivs:" + x); iv[m] = x; } }
+      } else if (w < .86) { await tap("signs"); const l = [...new Set(Array.from({ length: I(3) }, () => pick(R() < .5 ? RED : AMB)))]; for (const x of RED.concat(AMB)) if ((await g.getAttribute(`[data-a="sg:${x}"]`, "aria-checked") === "true") !== l.includes(x)) await tap("sg:" + x); await tap("saveS"); h.push({ t: now, k: "s", s: l }); if (R() < .1 && await g.$('[data-a="undo"]')) { await tap("undo"); h.pop(); } }
+      else if (await g.$('[data-a="doc"]')) { await tap("doc"); await tap("visto:0"); h.push({ t: now, k: "doc" }); }
       // Preguntas de la pantalla principal: "cuide en casa" no puede salir sin haber revisado las señales de esta medida.
       const T = h.filter(e => e.k === "t").at(-1), rev = h.filter(e => e.k === "s").at(-1), doc = h.filter(e => e.k === "doc").at(-1), calma = await g.$(".st.verde .on"); if (calma && T && now - T.t < 6 * H && !(rev && h.indexOf(rev) > h.indexOf(T)) && !(doc && h.indexOf(doc) > h.indexOf(T))) fail("tranquiliza sin revisar señales", { trace });
       if (R() < .5) { if (await g.$('[data-a="qB"]')) { if (R() < .5) { await tap("qB"); h.push({ t: now, k: "s", s: rev.s }); } else await tap("q0"); } else if (await g.$('[data-a="qS"]')) { await tap("qS"); h.push({ t: now, k: "s", s: [] }); } if (await g.$('[data-a="qN"]')) { while (await g.$('[data-a="qN"]')) await tap("qN"); h.push({ t: now, k: "s", s: [] }); } }

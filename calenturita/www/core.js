@@ -65,8 +65,18 @@ export function feverSpan(ep, now) {
   const last = f[f.length - 1], temps = ep.filter(isTemp), open = temps[temps.length - 1] === last && now - last.t <= DAY;
   const since = ep.filter(e => e.k === "since").pop();
   const from = since && a === 0 ? Math.min(since.from, f[0].t) : f[a].t;
-  return { from, last: last.t, hours: ((open ? now : last.t) - from) / H };
+  return { from, first: f[a].t, aprox: from < f[a].t, last: last.t, hours: ((open ? now : last.t) - from) / H };
 }
+
+// Se le había quitado más de 24 horas (con una medida sin calentura o el episodio cerrado) y le volvió en menos de una semana.
+export function volvio(log, t, now) {
+  const l = sorted(log).filter(e => e.t < t && e.t <= now), f = l.filter(isFever).pop();
+  return !!f && t - f.t > DAY && t - f.t <= 7 * DAY && l.some(e => e.t > f.t && (e.k === "fin" || (isTemp(e) && !isFever(e))));
+}
+// Horas que anotó la familia. El ibuprofeno nunca baja de 6 (HealthyChildren: cada 6 a 8 horas).
+export const horas = (kid, key) => { const h = kid.iv?.[key] || 0; return h && key === "ibu" ? Math.max(6, h) : h; };
+// Veces en 24 horas: acetaminofén 4, ibuprofeno 3 (NHS).
+export const TOPE = { ace: 4, ibu: 3 };
 
 // Nivel: rojo (vaya ya), ambar (consulte hoy), verde (cuidado en casa), bajo (bajó: 48 h de vigilancia), nada.
 export function assess(kid, now) {
@@ -77,15 +87,18 @@ export function assess(kid, now) {
   if (chk) for (const s of chk.s) (RED.includes(s) ? red : amb).push(s);
   // Una convulsión sigue siendo motivo de consulta aunque ya haya pasado.
   if (checks.some(c => c.s.includes("conv")) && !red.includes("conv")) red.push("conv");
-  if (age < 3 && day.some(isFever)) red.push("bebe");
+  // Lo del bebé no caduca solo: sigue hasta que lo vea un médico o termine el episodio.
+  if (age < 3 && after.some(isFever)) red.push("bebe");
   if (age < 60 && last && !last.hot && last.v < 36 && now - last.t <= DAY) red.push("frio");
   const high = day.filter(e => e.v >= 40).length;
   if (high > 1) red.push("alta2"); else if (high) amb.push("alta1");
-  if (age >= 3 && age < 6) { if (day.some(e => e.v >= 39)) red.push("bebe39"); else if (day.some(isFever)) amb.push("bebe6"); }
+  if (age >= 3 && age < 6) { if (after.some(e => e.v >= 39)) red.push("bebe39"); else if (after.some(isFever)) amb.push("bebe6"); }
   const span = feverSpan(ep, now);
   if (span && !doc) { if (age < 24 ? span.hours >= 24 : span.hours > 72) amb.push(age < 24 ? "dur24" : "dur72"); }
   if (span && doc && span.last > doc.t + 48 * H) amb.push("sigue");
-  const lastAll = ep.filter(isTemp).pop(), low = lastAll && !isFever(lastAll) && span && now - span.last <= 72 * H;
+  const lastAll = ep.filter(isTemp).pop(), vuelve = lastAll && isFever(lastAll) && span && volvio(kid.log, span.first, now);
+  if (vuelve && !(doc && doc.t >= span.first)) amb.push("volvio");
+  const low = lastAll && !isFever(lastAll) && span && now - span.last <= 72 * H;
   return { level: red.length ? "rojo" : amb.length ? "ambar" : low ? "bajo" : lastAll && isFever(lastAll) ? "verde" : "nada", why: [...red, ...amb], low: !!low, doc: !!doc, chk, docT: doc?.t || 0, span, age, last: lastAll, ep };
 }
 
@@ -94,31 +107,32 @@ export function meds(kid, now) {
   const m = new Map();
   for (const e of sorted(kid.log)) if (e.k === "m" && e.t <= now + 6e4 && now - e.t <= 72 * H) m.set(medKey(e), e);
   return [...m].map(([key, e]) => {
-    const iv = kid.iv?.[key] || 0;
+    const iv = horas(kid, key);
     return { key, e, ago: now - e.t, iv, next: iv ? e.t + iv * H : 0, n24: kid.log.filter(x => x.k === "m" && medKey(x) === key && x.t <= now + 6e4 && now - x.t < DAY).length };
   }).sort((a, b) => b.e.t - a.e.t);
 }
 
 // Avisos ANTES de anotar una medicina. "alto" pide confirmar; "ojo" solo informa.
 export function medWarnings(kid, d, now) {
-  const w = [], t = d.t ?? now, age = ageMonths(kid.b, now), iv = kid.iv?.[medKey(d)] || 0;
+  const w = [], t = d.t ?? now, age = ageMonths(kid.b, now), iv = horas(kid, medKey(d));
   const others = kid.log.filter(e => e.k === "m" && e.i !== d.i);
   const near = others.filter(e => sameMed(e, d)).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0];
   if (near) { const gap = Math.abs(near.t - t); if (gap < (iv || 24) * H - 6e4) w.push({ id: iv ? "antes" : "reciente", hi: 1, gap, at: near.t, iv }); }
+  const n = others.filter(e => sameMed(e, d) && e.t <= t && t - e.t < DAY).length; if (n >= TOPE[d.m]) w.push({ id: "tope", hi: 1, n });
   if (d.m === "asp") w.push({ id: "aspirina", hi: 1 });
   if (d.m === "dip") w.push({ id: "dipirona", hi: 1 });
   if (age < 3) w.push({ id: "bebe", hi: 1 });
   else if (d.m === "ibu" && age < 6) w.push({ id: "ibu6", hi: 1 });
   if (d.m === "ibu") w.push({ id: "dengue", hi: 1 });
   if (["ace", "ibu"].includes(d.m) && others.some(e => ["ace", "ibu"].includes(e.m) && e.m !== d.m && Math.abs(e.t - t) < DAY)) w.push({ id: "alternar" });
-  if (d.m === "otra") w.push({ id: "mezcla" });
+  if (d.m === "otra" || (d.m === "ace" && others.some(e => e.m === "otra" && Math.abs(e.t - t) < DAY))) w.push({ id: "mezcla" });
   return w;
 }
 
 // Paquete para pasar el registro a otra persona. Va después de # y no llega a ningún servidor.
 const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const un64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)));
-export const pack = (kid, now) => b64(JSON.stringify({ id: kid.id, n: kid.n, b: kid.b, iv: kid.iv, log: (current(kid.log, now) || []) }));
+export const pack = (kid, now) => b64(JSON.stringify({ id: kid.id, n: kid.n, b: kid.b, r: kid.r, rt: kid.rt, iv: kid.iv, log: (current(kid.log, now) || []) }));
 const num = (x, a, b) => typeof x === "number" && isFinite(x) && x >= a && x <= b, str = (x, n) => (typeof x === "string" ? x.slice(0, n) : "");
 export function cleanEntry(e, now) {
   if (!e || typeof e !== "object" || !/^[a-z0-9]{1,24}$/.test(e.i) || !num(e.t, 1.5e12, now + 6e5)) return null;
@@ -135,7 +149,7 @@ export function unpack(s, now) {
   try {
     const k = JSON.parse(un64(s)); if (!/^[a-z0-9]{1,24}$/.test(k.id) || !/^20\d\d-(0[1-9]|1[0-2])$/.test(k.b) || !Array.isArray(k.log)) return null;
     const iv = {}; for (const [m, h] of Object.entries(k.iv || {}).slice(0, 20)) if (num(h, 1, 48)) iv[m.slice(0, 60)] = h;
-    return { id: k.id, n: str(k.n, 24), b: k.b, iv, log: k.log.slice(0, 500).map(e => cleanEntry(e, now)).filter(Boolean) };
+    return { id: k.id, n: str(k.n, 24), b: k.b, ...(num(k.r, 0, 4) && num(k.rt, 1.5e12, now + 6e5) ? { r: Math.round(k.r), rt: k.rt } : {}), iv, log: k.log.slice(0, 500).map(e => cleanEntry(e, now)).filter(Boolean) };
   } catch { return null; }
 }
 // Última cantidad anotada de la misma medicina, para no escribirla otra vez.
