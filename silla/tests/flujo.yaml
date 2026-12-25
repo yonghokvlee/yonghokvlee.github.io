@@ -8,14 +8,14 @@ appId: com.yonghokvlee.sillallena
 - tapOn: "Siguiente"
 - takeScreenshot: 1-oficio
 - tapOn: "Abrir mi agenda"
-- tapOn: "Nueva cita"
+- tapOn: "Apuntar"
+- takeScreenshot: 2-horas
+- tapOn: {text: "(8|9|10|11|12|1|2|3|4|5):(00|30)( (am|pm))?", index: 1}
 - tapOn: {id: "nom"}
 - inputText: "Karla Mendez"
 - hideKeyboard
 - tapOn: "Gel"
-- swipe: {start: "50%, 70%", end: "50%, 35%"}
 - takeScreenshot: 2-nueva
-- tapOn: {text: ".*(8|9|10|11|12|1|2|3|4|5):[0-9]{2} (am|pm)", index: 0}
 - tapOn: "Guardar cita"
-- extendedWaitUntil: {visible: "Cita apuntada", timeout: 8000}
+- extendedWaitUntil: {visible: ".*Karla Mendez.*Gel.*", timeout: 8000}
 - takeScreenshot: 3-guardada

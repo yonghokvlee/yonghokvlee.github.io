@@ -81,3 +81,21 @@ test('cuánto cabe en un rato y a qué hora empieza', () => {
   const { s } = conGente(); assert.equal(C.cabe(s, 30), 0); assert.equal(C.cabe(s, 60), 150); assert.equal(C.cabe(s, 105), 225); assert.equal(C.cabe(s, 0), 0);
   assert.equal(C.horaEn(610, 720, 60, 700), 660); assert.equal(C.horaEn(610, 660, 60), null);
 });
+
+test('la tabla de horas dice qué está libre, cuánto queda y quién ocupa', () => {
+  const s = base(); pon(s, 'Ana', MIE, 660, 75); const l = C.tabla(s, { d: MIE, dur: 60 }, hoy), en = h => l.find(q => q.h === h);
+  assert.equal(l[0].h, 600); assert.equal(en(600).min, 60); assert.equal(en(630).min, 30); assert.equal(en(660).con.h, 660); assert.equal(en(660).fin, 735); assert.equal(en(690), undefined); assert.equal(en(720), undefined); assert.equal(en(735).min, 345); assert.equal(C.tabla(s, { d: '2026-12-27', dur: 60 }, hoy).length, 0);
+  s.eq = [{ id: 'a', n: 'A' }, { id: 'b', n: 'B' }]; s.cit[0].eq = 'a'; assert.equal(C.tabla(s, { d: MIE, dur: 60 }, hoy).find(q => q.h === 660).min, 420); assert.ok(C.tabla(s, { d: MIE, dur: 60, eq: 'a' }, hoy).find(q => q.h === 660).con);
+});
+test('los ratos para mandar no callan ninguna hora en que se puede empezar', () => {
+  const s = base(); pon(s, 'Ana', MIE, 720, 60); pon(s, 'Bea', MIE, 960, 60); assert.deepEqual(C.ratos(s, MIE, 60), [[540, 660], [780, 900], 1020]); assert.deepEqual(C.ratos(s, MIE, 60, 850), [855, 1020]);
+});
+test('una cita que pasa la medianoche ocupa el día siguiente', () => {
+  const s = base(); s.cfg.horas = Array(7).fill([0, 1440]); pon(s, 'Ana', '2026-12-31', 1380, 120); assert.equal(C.choca(s, { d: '2027-01-01', h: 15, dur: 45 }).length, 1); assert.equal(C.libres(s, '2027-01-01')[0][0], 60);
+  const z = base(); pon(z, 'Bea', '2027-01-01', 15, 45); assert.equal(C.choca(z, { d: '2026-12-31', h: 1380, dur: 120 }).length, 1);
+});
+test('esperar dos días distintos son dos esperas, y una cita solo quita la suya', () => {
+  const s = base(), c = C.ponCliente(s, 'Sofi'); for (const d of ['2026-12-28', '2026-12-29', '2026-12-29']) C.espera(s, { cli: c.id, srv: [], dur: 60, d }); assert.equal(s.esp.length, 2);
+  pon(s, 'Sofi', '2027-02-10', 600, 60, { hoy: MIE }); assert.equal(s.esp.length, 2); pon(s, 'Sofi', '2026-12-29', 600, 60, { hoy: MIE }); assert.deepEqual(s.esp.map(q => q.d), ['2026-12-28']);
+});
+test('al cambiar de día una cita de quien no llegó, vuelve a estar pendiente', () => { const s = base(), c = pon(s, 'K', MIE, 600, 60, { e: 'falto' }); C.guardaCita(s, { ...c, d: C.mas(MIE, 2) }); assert.equal(s.cit[0].e, ''); });

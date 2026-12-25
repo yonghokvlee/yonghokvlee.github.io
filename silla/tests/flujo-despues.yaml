@@ -1,10 +1,10 @@
 appId: com.yonghokvlee.sillallena
 ---
-- extendedWaitUntil: {visible: "Nueva cita", timeout: 60000}
+- extendedWaitUntil: {visible: "Apuntar", timeout: 60000}
 - tapOn: "Clientela"
 - assertVisible: ".*Karla Mendez.*"
 - takeScreenshot: 4-despues-de-cerrar
-- tapOn: "Volver"
+- tapOn: "Día"
 - tapOn: "Ajustes"
 - tapOn: "한국어"
 - assertVisible: "영업시간"

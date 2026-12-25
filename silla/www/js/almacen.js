@@ -37,7 +37,7 @@ export function guarda(s) {
     turno = k === 'a' ? 'b' : 'a';
   });
   cola = p.catch(() => {});
-  if (nativo) { clearTimeout(reloj); reloj = setTimeout(() => copiaDiaria(t), 2500); pendiente = t; }
+  if (nativo && !s.cfg.demo) { clearTimeout(reloj); reloj = setTimeout(() => copiaDiaria(t), 2500); pendiente = t; }
   return p;
 }
 

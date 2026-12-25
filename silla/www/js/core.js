@@ -52,20 +52,22 @@ export function buscar(s, q) {
 
 /** Quienes atienden. Con menos de dos, la agenda es de una sola persona y nada de esto se ve. */
 export const equipo = s => { const l = (s.eq || []).filter(q => !q.off); return l.length > 1 ? l : []; };
+/** Columnas de un día: quienes atienden y quien ya no está pero dejó citas ese día. */
+export const columnas = (s, d) => { const g = equipo(s); if (!g.length) return g; const l = delDia(s, d); return (s.eq || []).filter(q => !q.off || l.some(c => c.eq === q.id)); };
 /** ¿Esta cita ocupa a `q`? Lo que no tiene persona (un bloqueo general) ocupa a todos. */
-const ocupa = (s, c, q) => !q || !c.eq || c.eq === q || !equipo(s).some(e => e.id === c.eq);
+const ocupa = (c, q) => !q || !c.eq || c.eq === q;
 
 /** Horario de ese día; null si no se atiende, por ser día de descanso o por una fecha cerrada (feriado, viaje). */
 export const jornada = (s, d) => s.cfg.no?.includes(d) ? null : s.cfg.horas[diaSem(d)];
 /** Lo que ocupa tiempo ese día: citas, ratos bloqueados y el almuerzo de siempre. */
-const ocupado = (s, d) => { const a = s.cfg.comida, l = delDia(s, d); return a && jornada(s, d) ? [...l, { id: 'comida', com: 1, d, h: a[0], dur: a[1] - a[0] }].sort((x, y) => x.h - y.h) : l; };
+const ocupado = (s, d) => { const a = s.cfg.comida, ay = mas(d, -1), l = [...s.cit.filter(c => c.d === ay && c.h + c.dur > 1440).map(c => ({ ...c, h: c.h - 1440 })), ...delDia(s, d)]; return a && jornada(s, d) ? [...l, { id: 'comida', com: 1, d, h: a[0], dur: a[1] - a[0] }].sort((x, y) => x.h - y.h) : l; };
 
 /** Tramos libres dentro del horario. `desde` corta lo que ya pasó. */
 export function libres(s, d, { desde = 0, min = 15, sin, eq } = {}) {
   const j = jornada(s, d); if (!j) return [];
   const r = []; let p = Math.max(j[0], desde);
   for (const c of ocupado(s, d)) {
-    if (c.id === sin || !ocupa(s, c, eq)) continue;
+    if (c.id === sin || !ocupa(c, eq)) continue;
     if (c.h - p >= min && Math.min(c.h, j[1]) - p >= min) r.push([p, Math.min(c.h, j[1])]);
     p = Math.max(p, c.h + c.dur);
   }
@@ -84,10 +86,23 @@ export function inicios(s, d, dur, op = {}) {
   return r;
 }
 
-/** Hasta `n` horas repartidas entre mañana y tarde: ofrecer muchas confunde. */
-export function repartir(l, n) {
-  if (l.length <= n) return l;
-  return Array.from({ length: n }, (_, i) => l[Math.round(i * (l.length - 1) / (n - 1))]);
+/** La agenda de un día en casillas de media hora: { h, min } si está libre (cuánto queda hasta lo siguiente) o { h, con } si alguien la ocupa. */
+export function tabla(s, c, t) {
+  const j = jornada(s, c.d); if (!j) return [];
+  const g = equipo(s), quienes = g.length ? c.eq ? [c.eq] : g.map(q => q.id) : [''], l = ocupado(s, c.d).filter(x => x.id !== c.id), hs = new Set([j[0]]);
+  for (let h = sube(j[0], 30); h < j[1]; h += 30) hs.add(h);
+  for (const x of l) { const f = x.h + x.dur; if (f > j[0] && f < j[1] && f % 15 === 0) hs.add(f); }
+  return [...hs].sort((a, b) => a - b).filter(h => c.d !== t.d || h > t.h - 10).map(h => {
+    const en = quienes.map(q => l.find(x => ocupa(x, q) && x.h <= h && h < x.h + x.dur)), min = Math.max(0, ...quienes.map((q, i) => en[i] ? 0 : Math.min(j[1], ...l.filter(x => ocupa(x, q) && x.h > h).map(x => x.h)) - h));
+    return min ? { h, min } : { h, con: en[0], fin: en[0].h + en[0].dur };
+  }).filter((q, i, a) => q.min || !(i && a[i - 1].con?.id === q.con.id)); // cada cita ocupa una sola casilla
+}
+
+/** Horas en que se puede empezar ese día: una hora suelta, o [desde, hasta] cuando hay un rato largo. */
+export function ratos(s, d, dur, desde = 0) {
+  const g = equipo(s), l = (g.length ? g.map(q => q.id) : ['']).flatMap(eq => libres(s, d, { desde, min: dur, eq })).map(([a, b]) => [sube(a, 15), b - dur]).filter(([a, z]) => z >= a).sort((a, b) => a[0] - b[0]), r = [];
+  for (const [a, z] of l) { const u = r.at(-1); if (u && a <= u[1]) u[1] = Math.max(u[1], z); else r.push([a, z]); }
+  return r.map(([a, z]) => z - a < 60 ? a : [a, z]);
 }
 
 /** Próximos días con lugar para ese servicio. */
@@ -97,10 +112,10 @@ export function diasConLugar(s, hoy, dur, n = 3, max = 21) {
   return r;
 }
 
-export const choca = (s, c) => ocupado(s, c.d).filter(x => x.id !== c.id && (!x.eq || !c.eq || x.eq === c.eq || !equipo(s).length) && x.h < c.h + c.dur && c.h < x.h + x.dur);
+export const choca = (s, c) => [...ocupado(s, c.d), ...(c.h + c.dur > 1440 ? delDia(s, mas(c.d, 1)).map(x => ({ ...x, h: x.h + 1440 })) : [])].filter(x => x.id !== c.id && (!x.eq || !c.eq || x.eq === c.eq || !equipo(s).length) && x.h < c.h + c.dur && c.h < x.h + x.dur);
 
-/** A quién le queda libre esa hora. */
-export const quienPuede = (s, c) => equipo(s).find(q => !choca(s, { ...c, eq: q.id }).length)?.id || '';
+/** A quién le queda libre esa hora; entre varias personas, la que tiene menos trabajo ese día. */
+export const quienPuede = (s, c) => { const l = delDia(s, c.d), n = q => l.filter(x => x.eq === q.id && x.id !== c.id).reduce((t, x) => t + x.dur, 0); return equipo(s).filter(q => !choca(s, { ...c, eq: q.id }).length).sort((a, b) => n(a) - n(b))[0]?.id || ''; };
 
 /** Citas encimadas van lado a lado. Devuelve [cita, carril, carriles]. */
 export function carriles(l) {
@@ -165,7 +180,7 @@ export function proxima(s, cit) {
 
 /** Quienes esperan un espacio. Con día, solo sirve ese día; sin día, cualquiera. */
 export const enEspera = (s, hoy) => (s.esp || []).filter(e => cliente(s, e.cli) && (!e.d || e.d >= hoy.d));
-export function espera(s, e) { s.esp = (s.esp || []).filter(q => q.cli !== e.cli); s.esp.push(e); return e; }
+export function espera(s, e) { s.esp = (s.esp || []).filter(q => q.cli !== e.cli || (q.d || '') !== (e.d || '')); s.esp.push(e); return e; }
 
 /** Personas para un rato libre de ese día: primero quien espera, luego a quien ya le toca. A quien ya se le escribió hoy va al final. */
 export function candidatos(s, hoy, d) {
@@ -204,9 +219,10 @@ export const suma = l => Math.round(l.filter(vale).reduce((t, c) => t + (c.q || 
 /** Citas que salieron de escribirle a alguien o de la lista de espera. */
 export const ganadas = (s, m) => s.cit.filter(c => c.gan && c.d.startsWith(m) && vale(c));
 export function mes(s, m, hoy) {
-  const l = s.cit.filter(c => c.d.startsWith(m) && c.cli && pasada(c, hoy)), por = new Map();
-  for (const c of l) if (c.e !== 'falto') for (const x of c.srv) por.set(x, (por.get(x) || 0) + 1);
-  return { citas: l.filter(vale).length, faltas: l.length - l.filter(vale).length, total: suma(l), por: [...por].sort((a, b) => b[1] - a[1]) };
+  const l = s.cit.filter(c => c.d.startsWith(m) && c.cli && pasada(c, hoy)), v = l.filter(vale), por = new Map(), eq = new Map();
+  for (const c of v) for (const [k, g] of [[c.srv.join('+'), por], [c.eq || '', eq]]) { const a = g.get(k) || [0, 0]; g.set(k, [a[0] + 1, a[1] + (c.q || 0)]); }
+  const ord = g => [...g].map(([k, [n, q]]) => [k, n, q]).sort((a, b) => b[2] - a[2] || b[1] - a[1]);
+  return { citas: v.length, faltas: l.length - v.length, total: suma(l), sin: v.filter(c => !c.q).length, falta: suma(s.cit.filter(c => c.d.startsWith(m) && !pasada(c, hoy))), por: ord(por), eq: ord(eq) };
 }
 
 /* Cambios */
@@ -216,12 +232,12 @@ export function ponCliente(s, n, tel = '') {
 }
 export function guardaCita(s, c) {
   const i = c.id && s.cit.findIndex(x => x.id === c.id);
-  if (c.id && i >= 0) { const v = s.cit[i]; if (v.d !== c.d || v.h !== c.h) c.e = c.e === 'falto' ? c.e : ''; s.cit[i] = c; } else {
+  if (c.id && i >= 0) { const v = s.cit[i]; if (v.d !== c.d || v.h !== c.h) c.e = ''; s.cit[i] = c; } else {
     c.id = id(s);
     if (c.cli) { // si se le escribió hace poco o estaba esperando, ese espacio se llenó gracias a eso
-      const k = cliente(s, c.cli), e = (s.esp || []).find(q => q.cli === c.cli);
+      const k = cliente(s, c.cli), e = (s.esp || []).find(q => q.cli === c.cli && (!q.d || q.d === c.d));
       if (e || c.hoy && k?.esc && entre(k.esc, c.hoy) <= 14) { c.gan = 1; if (k) delete k.esc; }
-      if (e) s.esp = s.esp.filter(q => q !== e);
+      if (e) s.esp = s.esp.filter(q => q.cli !== c.cli || q.d && q.d !== c.d);
     }
     delete c.hoy; s.cit.push(c);
   }
