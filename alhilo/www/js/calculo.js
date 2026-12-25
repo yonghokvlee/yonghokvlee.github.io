@@ -107,18 +107,20 @@ export function calcular(t) {
     } else sumar(m, t.block, (c.enteros + c.deCortes + c.medios / 2) * extra('block'));
     // Sabieta a todo el ancho del block, en la cama y en una cabeza. Los blocks huecos gastan menos: ese margen cubre lo que se cae.
     d.sabieta = d.area / (MODULO.largo * MODULO.alto) * b.ancho * 0.01 * (MODULO.largo + 0.19);
+    // Hiladas entre el cimiento y el piso: van completas, sin puertas
+    const bajo = (t.bajo || 0) * t.largo / MODULO.largo; sumar(m, t.block, bajo * extra('block')); d.sabieta += bajo * b.ancho * 0.01 * (MODULO.largo + 0.19);
     mezclar(m, t.mezcla, d.sabieta * extra('block'));
   } else if (t.tipo === 'piso') {
     d.area = t.largo * t.ancho; d.volumen = d.area * t.grueso / 100;
     mezclar(m, t.mezcla, d.volumen * extra('concreto'));
     if (t.varilla && t.cada) {
       const a = Math.floor(t.ancho * 100 / t.cada + 1e-6) + 1, b = Math.floor(t.largo * 100 / t.cada + 1e-6) + 1;
-      barras(m, t.varilla, a, t.largo); barras(m, t.varilla, b, t.ancho);
+      barras(m, t.varilla, a, t.largo, false, t.traslape); barras(m, t.varilla, b, t.ancho, false, t.traslape);
     }
   } else if (t.tipo === 'columna') {
     d.volumen = t.a * t.b / 1e4 * t.largo * t.piezas;
     mezclar(m, t.mezcla, d.volumen * extra('concreto'));
-    if (t.varilla && t.varillas) barras(m, t.varilla, t.varillas * t.piezas, t.largo, (t.que || 'columna') !== 'columna');
+    if (t.varilla && t.varillas) barras(m, t.varilla, t.varillas * t.piezas, t.largo + ((t.que || 'columna') === 'columna' ? (t.traslape || 0) / 100 : 0), (t.que || 'columna') !== 'columna', t.traslape);
     if (t.estribo && t.cada) {
       d.estribos = (Math.floor(t.largo * 100 / t.cada + 1e-6) + 1) * t.piezas;
       // Eslabón recto de cimiento: de lado a lado menos el recubrimiento. Estribo cerrado: la vuelta completa
@@ -145,7 +147,11 @@ export function calcular(t) {
 }
 // Un hierro de piso o de columna no se arma con pedacitos: de cada varilla de 6 m salen tramos enteros.
 // Soleras, cimientos y tramos de más de 6 m van corridos, con 7% de más por los cortes.
-function barras(m, id, n, largo, corrido) { const tramos = Math.floor(VARILLA_M / largo + 1e-6); hierro(m, id, tramos && !corrido ? Math.ceil(n / tramos - 1e-6) * VARILLA_M : n * largo * (1 + MERMA.hierro / 100)); }
+// El traslape solo cuenta donde un hierro se empalma con otro; en las columnas, una vez con el hierro del cimiento.
+function barras(m, id, n, largo, corrido, traslape = 0) {
+  const tramos = Math.floor(VARILLA_M / largo + 1e-6), util = largo > VARILLA_M ? VARILLA_M / (VARILLA_M - traslape / 100) : 1;
+  hierro(m, id, tramos && !corrido ? Math.ceil(n / tramos - 1e-6) * VARILLA_M : n * largo * util * (1 + MERMA.hierro / 100));
+}
 function hierro(m, id, metros) { sumar(m, id, metros / VARILLA_M); sumar(m, 'alambre', metros * HIERRO[id] / QUINTAL_KG * 5); }
 
 // Lo que se pide en la ferretería: siempre hacia arriba, arena y piedrín por medio metro.

@@ -105,3 +105,14 @@ test('cimiento: el eslabón recto mide el ancho menos el recubrimiento y el cerr
   assert.equal(recto.d.estribos, 91); cerca(recto.d.estriboM, 0.35, 1e-9); cerca(recto.m.v3, 91 / 17, 1e-9);
   cerca(cerrado.d.estriboM, 1.15, 1e-9); assert.ok(cerrado.m.v3 > recto.m.v3);
 });
+
+test('hiladas bajo el piso: suman el contorno completo, sin puertas', () => {
+  const j = C.NUEVO.cuarto(), a = C.calcular(j), b = C.calcular({ ...j, bajo: 3 });
+  cerca(b.m.b14 - a.m.b14, 2 * (4 + 3 - 0.28) / 0.4 * 3 * 1.05, 0.02 * a.m.b14); assert.ok(b.d.cemento.paredes > a.d.cemento.paredes); assert.equal(C.calcular({ ...j, bajo: 0 }).m.cemento, a.m.cemento);
+  const p = C.NUEVO.pared(); cerca(C.calcular({ ...p, bajo: 2 }).m.b14 - C.calcular(p).m.b14, 2 * 10 * 1.05, 1e-6);
+});
+test('traslape: solo cuenta en los empalmes de 6 m y al pie de la columna', () => {
+  const s = { ...C.NUEVO.columna(), que: 'solera', largo: 22, piezas: 1, varilla: 'v3', varillas: 4 };
+  cerca(C.calcular({ ...s, traslape: 40 }).m.v3, 88 * 1.07 / 5.6, 1e-9); cerca(C.calcular(s).m.v3, 88 * 1.07 / 6, 1e-9); assert.equal(C.calcular({ ...s, largo: 5, traslape: 40 }).m.v3, C.calcular({ ...s, largo: 5 }).m.v3);
+  const c = { ...C.NUEVO.columna(), largo: 2.85, piezas: 4, varilla: 'v4', varillas: 4 }; cerca(C.calcular(c).m.v4, 8, 1e-9); cerca(C.calcular({ ...c, traslape: 40 }).m.v4, 16, 1e-9);
+});

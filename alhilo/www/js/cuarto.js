@@ -1,7 +1,7 @@
 // Un cuarto completo a su medida: cuentas y dibujo isométrico. El paredón de atrás y el de la derecha suben con el techo.
 import { colocar, contar, calcular, BLOCKS, LAMINAS, MERMA } from './calculo.js';
 const ALERO = 0.3; export const PEND = 0.15;
-export const NUEVO_CUARTO = () => ({ tipo: 'cuarto', largo: 4, ancho: 3, alto: 2.4, block: 'b14', puertas: 1, ventanas: 1, piso: true, techo: true, repello: false, ceramica: false });
+export const NUEVO_CUARTO = () => ({ tipo: 'cuarto', largo: 4, ancho: 3, alto: 2.4, block: 'b14', puertas: 1, ventanas: 1, bajo: 0, piso: true, techo: true, repello: false, ceramica: false });
 export const subida = j => (j.techo ? j.ancho * PEND : 0);
 const grosor = j => BLOCKS[j.block].ancho;
 const PUERTA = { y: 0, ancho: 0.9, alto: 2.1 }, VENTANA = { y: 1, ancho: 1.2, alto: 1 };
@@ -26,6 +26,8 @@ export function calcularCuarto(j) {
   // El cemento y la arena de la sabieta salen de la misma cuenta que una pared con esa área
   const w = calcular({ tipo: 'pared', largo: 10, alto: 2, block: j.block, mezcla: 'm13', vanos: [] }).m;
   suma({ [j.block]: (c.enteros + c.deCortes + c.medios / 2) * (1 + MERMA.block / 100), cemento: w.cemento * area / 20, arena: w.arena * area / 20 }, 'paredes');
+  // Hiladas entre el cimiento y el piso, completas en todo el contorno
+  if (j.bajo) { const b = calcular({ tipo: 'pared', largo: 2 * (j.largo + ai), alto: 0.2 * j.bajo, block: j.block, mezcla: 'm13', vanos: [] }).m; suma(b); cemento.paredes += b.cemento; }
   if (j.piso) suma(calcular({ tipo: 'piso', largo: li, ancho: ai, grueso: 8, mezcla: 'c123', varilla: '', cada: 0 }).m, 'piso');
   if (j.repello) suma(calcular({ tipo: 'repello', largo: area, alto: 1, caras: 2, grueso: 1.5, mezcla: 'm14' }).m, 'repello');
   if (j.ceramica) suma(calcular({ tipo: 'ceramica', largo: li, ancho: ai, pieza: 45 }).m);
