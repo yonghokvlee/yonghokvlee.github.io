@@ -1,6 +1,6 @@
 // Lotería de gestos: el teléfono en medio, un lado frente al otro. Uno ve su carta en secreto y la actúa; el primero que la toca de su lado se la lleva.
 import * as V from "./sonido.js"; import * as M from "./marimba.js"; import * as N from "./nativo.js"; import * as J from "./juego.js";
-import { CARTAS } from "./cartas.js"; import { PAPEL } from "./papel.js"; import { TURNO, APURO, nuevo, dos, toca, pasa } from "./gestos-reglas.js"; import { lluvia, escampa } from "./lluvia.js";
+import { CARTAS } from "./cartas.js"; import { PAPEL } from "./papel.js"; import { TURNO, VENTAJA, APURO, nuevo, dos, toca, pasa } from "./gestos-reglas.js"; import { lluvia, escampa } from "./lluvia.js";
 
 let X, G = null, turno = 0, quedan = 0, reloj = null, listo = false, sale = 0;
 const app = document.getElementById("app"), $ = q => app.querySelector(q), dormir = ms => new Promise(r => setTimeout(r, ms)), POR = Object.fromEntries(CARTAS.map(c => [c.id, c]));
@@ -18,26 +18,28 @@ export function iniciar(x) {
 }
 export function parar() { turno++; listo = false; clearInterval(reloj); V.callar(); M.parar(); }
 /** Pantalla secreta: las dos cartas llegan boca abajo; quien actúa se aparta, las voltea y escoge una. */
-let volteada = 0;
+let volteada = 0, espera = 0;
 export function ver() {
   parar(); escampa(); const T = X.T; M.golpe("carta");
-  X.pintar(`${equis("salirGestos")}<div class="medio secreta tapada" data-a="voltear"><h2>${T.apartese}</h2><div class="par">${dos(G).map(k => { const id = G.car[k]; return `<button class="carta${osc(id)}" data-a="actuar" data-v="${k}" style="--papel:${PAPEL[id]}"><div class="fig">${X.img(id, false)}</div><div class="nom">${solo(id)}</div></button>`; }).join("")}</div><p>${T.sinHablar}</p></div><div class="pie"><button class="btn grande" data-a="voltear">${T.verMias}</button></div>`);
+  X.pintar(`${equis("salirGestos")}<div class="medio secreta tapada a${G.act}" data-a="voltear"><h2>${T.apartese}</h2><div class="par">${dos(G).map(k => { const id = G.car[k]; return `<button class="carta${osc(id)}" data-a="actuar" data-v="${k}" style="--papel:${PAPEL[id]}"><div class="fig">${X.img(id, false)}</div><div class="nom">${solo(id)}</div></button>`; }).join("")}</div><p>${T.sinHablar}</p></div><div class="pie"><button class="btn grande" data-a="voltear">${T.verMias}</button></div>`);
 }
 export function voltear() { const e = $(".tapada"); if (!e) return; e.classList.remove("tapada"); delete e.dataset.a; $(".pie").style.visibility = "hidden"; e.querySelector("h2").textContent = X.T.escojaGes; volteada = performance.now(); M.golpe("carta"); }
 /** Ya escogió: deja el teléfono en medio y a los tres segundos corre el tiempo para los dos lados. */
 export async function actuar(k) {
   if (!G || G.k != null || performance.now() - volteada < 600) return; G.k = k; // el dedo que volteó no escoge
   const t = ++turno, T = X.T; await V.despertar(); if (t !== turno) return;
-  mesa(`<div class="pon"><b class="tres">3</b><span>${T.enLaMesa}</span></div>`); $(".mesa2").classList.add("quieta"); for (const l of [0, 1]) tapa(l, `${ficha(l)}<b>${T.equipos[l]}</b><small>${l === G.act ? T.sinTocar : T.unToque}</small>`, "lado");
-  for (const n of [3, 2, 1]) { const e = $(".tres"); e.textContent = n; e.animate([{ transform: "scale(1.6)" }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,1.7,.4,1)" }); M.nota(60 + (3 - n) * 4, 1); await dormir(900); if (t !== turno) return; }
-  $(".mesa2").classList.remove("quieta"); for (const l of [0, 1]) tapa(l, ""); $(".medianera").innerHTML = `<div class="tiempo"><i></i><b>${TURNO}</b></div>${equis("salirGestos")}`; M.nota(79, 1.2); N.vibra(); listo = true; quedan = TURNO * 1000; if (X.S.musica !== false) M.empezar();
+  mesa(`<div class="pon"><b class="tres">4</b><span>${T.enLaMesa}</span></div>`); $(".mesa2").classList.add("quieta"); for (const l of [0, 1]) tapa(l, `${ficha(l)}<b>${T.equipos[l]}</b><small>${l === G.act ? T.sinTocar : T.unToque}</small>`, "lado");
+  for (const n of [4, 3, 2, 1]) { const e = $(".tres"); e.textContent = n; e.animate([{ transform: "scale(1.6)" }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,1.7,.4,1)" }); M.nota(60 + (4 - n) * 4, 1); await dormir(900); if (t !== turno) return; }
+  $(".mesa2").classList.remove("quieta"); tapa(G.act, ""); espera = VENTAJA; aguarda(); $(".medianera").innerHTML = `<div class="tiempo"><i></i><b>${TURNO}</b></div>${equis("salirGestos")}`; M.nota(79, 1.2); N.vibra(); listo = true; quedan = TURNO * 1000; if (X.S.musica !== false) M.empezar();
   let antes = performance.now(), ult = TURNO; clearInterval(reloj); reloj = setInterval(() => {
     const a = performance.now(); if (!document.hidden && !document.querySelector(".velo")) quedan -= Math.min(400, a - antes); antes = a; if (t !== turno) return clearInterval(reloj);
     const s = Math.max(0, Math.ceil(quedan / 1000)), e = $(".tiempo"); e.querySelector("i").style.transform = `scaleX(${Math.max(0, quedan / TURNO / 1000)})`;
-    if (s !== ult) { ult = s; e.querySelector("b").textContent = s; if (s <= 10) { e.classList.add("poco"); M.tension(true); if (s) M.nota(72, .7); } } if (quedan <= 0) tarde(t);
+    if (s !== ult) { ult = s; if (espera) { espera--; aguarda(); } e.querySelector("b").textContent = s; if (s <= 10) { e.classList.add("poco"); M.tension(true); if (s) M.nota(72, .7); } } if (quedan <= 0) tarde(t);
   }, 100);
 }
 const tapa = (l, html, cl = "") => { const e = $(`.mitad.l${l} .tapa`); e.className = "tapa " + cl; e.innerHTML = html; e.hidden = !html; };
+/** El lado que no actúa ve su cartón, pero no puede tocarlo hasta que se acabe la ventaja. */
+const aguarda = () => { tapa(1 - G.act, espera ? `<b>${espera}</b><small>${X.T.robenla}</small>` : "", "robo"); if (!espera) M.nota(67, 1); };
 /** Le toca actuar al otro lado: el botón queda viendo hacia ellos. */
 const siguiente = () => { pasa(G); const l = G.act; $(".medianera").innerHTML = equis("salirGestos"); tapa(l, `${ficha(l)}<b>${X.T.lesToca}</b><button class="btn" data-a="verGestos">${X.T.tomarlo}</button>`, "toca"); tapa(1 - l, ""); };
 const nadie = async (t, x) => { listo = false; clearInterval(reloj); M.parar(); V.efecto("pierde"); for (const l of [0, 1]) tapa(l, `<b>${x}</b>`, "fue"); await destapa(G.k, null, t); if (t === turno) siguiente(); };
@@ -50,9 +52,9 @@ async function destapa(k, l, t) {
 }
 const tarde = t => listo && nadie(t, X.T.seAcabo);
 export async function tocar(l, p) {
-  if (!listo || G.fuera[l] || document.querySelector(".velo") || G.de[G.ord[l][p]] != null) return; const e = $(`.mitad.l${l} [data-p="${p}"]`), t = turno, T = X.T, r = toca(G, l, p);
+  if (!listo || espera && l !== G.act || G.fuera[l] || document.querySelector(".velo") || G.de[G.ord[l][p]] != null) return; const e = $(`.mitad.l${l} [data-p="${p}"]`), t = turno, T = X.T, r = toca(G, l, p);
   if (!r.bien) { // un solo toque por carta: ese lado se queda viendo y el otro puede tomarse su tiempo
-    V.efecto("no"); N.vibra(false); e.classList.add("mal"); tapa(l, `<b>${T.noEra}</b><small>${T.quedaViendo}</small>`, "no"); quedan = Math.min(quedan, APURO * 1000); if (r.nadie) { listo = false; clearInterval(reloj); await dormir(700); if (t === turno) nadie(t, T.deNadie); } return;
+    V.efecto("no"); N.vibra(false); e.classList.add("mal"); tapa(l, `<b>${T.noEra}</b><small>${T.quedaViendo}</small>`, "no"); quedan = Math.min(quedan, APURO * 1000); if (espera) { espera = 0; aguarda(); } if (r.nadie) { listo = false; clearInterval(reloj); await dormir(700); if (t === turno) nadie(t, T.deNadie); } return;
   }
   listo = false; clearInterval(reloj); M.parar(); M.nota(76, 1.2); M.nota(81, 1.2); N.vibra(true); e.classList.add("bien"); tapa(l, `${ficha(l)}<b>${T.esa}</b>`, "si fue"); tapa(1 - l, `<b>${T.ganaron}</b>`, "fue");
   await destapa(r.k, l, t); if (t !== turno) return; tapa(0, ""); tapa(1, ""); if (r.gana) return gana(l, r, t); siguiente();

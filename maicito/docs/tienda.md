@@ -17,45 +17,51 @@
 
 ## Español (Guatemala)
 
-- Nombre: `Maicito: cantar lotería`
-- Descripción corta: `Canta la lotería y el bingo en voz alta. Ustedes ponen los maicitos.`
+- Nombre: `Maicito: lotería con mímica`
+- Descripción corta: `Uno hace la mímica, su lado toca la carta y el otro se la quiere robar.`
 
-> ¿Quién va a cantar hoy? El teléfono, para que todos puedan jugar.
+> Pongan el teléfono en medio de la mesa. Uno ve una carta en secreto y la actúa sin hablar. Su lado tiene cinco segundos para encontrarla; después, el otro lado se la puede robar. Cada lado tiene un solo toque, y gana el primero que haga tres en línea. De 4 a 10 personas, con un solo teléfono.
+>
+> ¿Prefieren la lotería de siempre? Que cante el teléfono.
 >
 > Maicito canta las 54 cartas de la lotería, una por una y en voz alta. Si algo interrumpe el sonido, se detiene y repite la carta, para que nadie se la pierda. Los nombres y los números son los de siempre, así que sirven los cartones que ya tiene en casa.
 >
 > También canta bingo de 75 y de 90 números.
 >
-> ¿No tiene cartones? Imprima ocho distintos o mándelos por mensaje. ¿Está solo? Juegue la feria del día contra los vecinos y llene su álbum.
+> ¿No tiene cartones? Imprima ocho distintos o mándelos por mensaje. Las cartas que salgan se guardan en su álbum.
 >
 > Funciona sin internet. Sin cuenta y sin apuestas.
 
 ## English
 
-- Name: `Maicito: Lotería Caller`
-- Short description: `Calls lotería and bingo out loud, so everyone gets to play.`
+- Name: `Maicito: Act-It-Out Lotería`
+- Short description: `One person acts, their side taps the card, the other side tries to steal it.`
 
-> Who's calling tonight? Let your phone do it, so everyone can play.
+> Put the phone in the middle of the table. One person secretly sees a card and acts it out without a word. Their side gets five seconds to find it, then the other side can steal it. One tap per side, first to three in a row wins. For 4 to 10 people on a single phone.
+>
+> In the mood for classic lotería? Let the phone call the cards.
 >
 > Maicito calls all 54 lotería cards out loud, in Spanish, with the English name on screen. If something cuts off the sound, it stops and calls that card again, so nobody misses one. Card names and numbers are the traditional ones, so the boards you already own will work.
 >
 > It calls 75-ball and 90-ball bingo too.
 >
-> No boards? Print eight different ones or send them to your family. On your own? Play today's game against the neighbors and fill your album.
+> No boards? Print eight different ones or send them to your family. Every card you win goes in your album.
 >
 > Works offline. No account, no betting.
 
 ## 한국어
 
-- 이름: `Maicito: 로테리아 그림 빙고`
-- 짧은 설명: `그림 빙고 로테리아와 숫자 빙고를 소리 내어 불러 주는 앱`
+- 이름: `Maicito: 몸으로 하는 그림 빙고`
+- 짧은 설명: `한 명이 흉내 내면 우리 편이 찾고, 늦으면 상대가 뺏어 가요`
 
+> 휴대폰을 탁자 가운데 놓으세요. 한 명이 카드를 몰래 보고 말없이 흉내 내요. 같은 편은 5초 먼저 찾을 수 있고, 그다음부터는 상대편도 뺏을 수 있어요. 기회는 편마다 한 번, 세 칸을 먼저 이으면 이겨요. 휴대폰 한 대로 4명부터 10명까지 놀 수 있어요.
+>
 > 로테리아는 과테말라에서 온 가족이 즐기는 그림 빙고예요. 원래는 한 사람이 카드를 불러야 하지만, 이제 휴대폰이 대신 불러 줘요.
 >
 > 카드 54장을 스페인어로 또박또박 불러 주고, 화면에는 우리말 뜻이 나와요. 소리가 끊기면 멈췄다가 그 카드를 다시 불러 주니 놓칠 걱정이 없어요.
 >
 > 75개, 90개 숫자 빙고도 불러 줘요.
 >
-> 놀이판이 없으면 서로 다른 판 8장을 인쇄하거나 메시지로 보내세요. 혼자라면 오늘의 게임에서 이웃들과 겨루며 앨범을 채워 보세요.
+> 놀이판이 없으면 서로 다른 판 8장을 인쇄하거나 메시지로 보내세요. 놀면서 나온 카드는 앨범에 모여요.
 >
 > 인터넷 없이도 돼요. 가입도, 돈 내기도 없어요.
