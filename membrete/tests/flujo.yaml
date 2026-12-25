@@ -5,14 +5,10 @@ appId: com.yonghokvlee.hojafirmada
 - tapOn: "Español"
 - takeScreenshot: 0-portada
 - tapOn: "Empezar"
-- extendedWaitUntil: {visible: "Escriba el trabajo y el precio.", timeout: 10000}
-- takeScreenshot: 0b-intro
-- tapOn: "Saltar"
+- extendedWaitUntil: {visible: "¿Cómo se llama su negocio.*", timeout: 10000}
 - inputText: "Muebles Avila"
 - hideKeyboard
 - takeScreenshot: 1-membrete
-- tapOn: "Siguiente"
-- tapOn: "Carpintería"
 - tapOn: "Cotizar"
 - tapOn: {id: "cli"}
 - inputText: "Marta Estrada"

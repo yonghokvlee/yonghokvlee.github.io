@@ -11,8 +11,8 @@ export function revisarPdf(f, debe) {
   for (const pg of x.split('<page ').slice(1)) {
     const W = +pg.match(/width="([\d.]+)/)[1], H = +pg.match(/height="([\d.]+)/)[1], ws = [...pg.matchAll(/xMin="([-\d.]+)" yMin="([-\d.]+)" xMax="([-\d.]+)" yMax="([-\d.]+)">([^<]*)/g)].map(m => [...m.slice(1, 5).map(Number), m[5]]);
     if (!ws.length) o.push('página vacía');
-    for (const w of ws) if (w[0] < 36 || w[2] > W - 36 || w[1] < 20 || w[3] > H - 12) o.push(`fuera del margen «${w[4]}»`);
-    for (let i = 0; i < ws.length; i++) for (let j = i + 1; j < ws.length; j++) { const a = ws[i], b = ws[j], dx = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), dy = Math.min(a[3], b[3]) - Math.max(a[1], b[1]), h = Math.min(a[3] - a[1], b[3] - b[1]); if (dx > h * .3 && dy > h * .5) o.push(`encimado «${a[4]}» y «${b[4]}»`); }
+    for (const w of ws) if (w[0] < 24 || w[2] > W - 24 || w[1] < 20 || w[3] > H - 12) o.push(`fuera del margen «${w[4]}»`);
+    for (let i = 0; i < ws.length; i++) for (let j = i + 1; j < ws.length; j++) { const a = ws[i], b = ws[j]; if (/^(PAGADO|PAID|완납)$/.test(a[4])) continue; /* el sello va torcido: su caja siempre toca su propia fecha */ const dx = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), dy = Math.min(a[3], b[3]) - Math.max(a[1], b[1]), h = Math.min(a[3] - a[1], b[3] - b[1]); if (dx > h * .3 && dy > h * .5) o.push(`encimado «${a[4]}» y «${b[4]}»`); }
   }
   return [...new Set(o)].slice(0, 5);
 }

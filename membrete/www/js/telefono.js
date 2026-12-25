@@ -19,3 +19,11 @@ export async function compartir(blob, nombre, texto) {
   if (navigator.canShare?.({ files: [f] })) try { await navigator.share({ files: [f], text: texto }); return 'enviado'; } catch (e) { if (e.name === 'AbortError') return 'no'; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return 'descargado';
 }
+// El mismo contenido, escrito como mensaje
+export async function mandaTexto(texto) {
+  if (window.SOLO_VISTA) return 'vista'; const no = e => e?.name === 'AbortError' || /cancel/i.test(e?.message || e);
+  if (nativo) try { await N.comp.share({ text: texto }); return 'enviado'; } catch (e) { if (no(e)) return 'no'; throw e; }
+  if (navigator.share) try { await navigator.share({ text: texto }); return 'enviado'; } catch (e) { if (no(e)) return 'no'; }
+  try { await navigator.clipboard.writeText(texto); } catch { const x = document.createElement('textarea'); x.value = texto; document.body.append(x); x.select(); const ok = document.execCommand('copy'); x.remove(); if (!ok) throw new Error('copiar'); }
+  return 'copiado';
+}
