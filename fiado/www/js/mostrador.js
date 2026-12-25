@@ -26,6 +26,7 @@ export function pulir(s) {
   // "tres aguas, quince las tres": quince es por todo
   s = s.replace(I(`[\\s,]+(?:a |por |son |en )?((?:q\\s?)?\\d+(?:\\.\\d+)?|(?:(?:${DEC})(?: y (?:${UNID}))?|\\p{L}+)(?: (?:quetzales|cincuenta|veinticinco|setenta y cinco))?) (?:por )?(?:l[oa]s|ambos) (${CANT})(?=[\\s,.]*$|\\s*,|\\s+y\\s|\\s+para\\s)`), (x, n) => numero(partir(n), 0) || /^q/i.test(n) ? ' ' + n : x);
   // "vino por cinco de tortillas", "mi primo Wicho"
+  s = s.replace(I('B<(?:vino|pas[oó]) a (?:pagar|abonar|dejar|cancelar)(?:me|le)?>B'), 'pagó');
   s = s.replace(I('B<(?:vino|pas[oó]) (?:a )?(?:por|traer|llevar|comprar)>B'), 'llevó');
   { const m = I(`^((?:\\p{L}+[\\s,]+){0,3}?)mi (?:${PAR}|amig[oa]|cuate) (\\p{L}{3,})`).exec(s); if (m && !PRODUCTO.has(norm(m[2])) && !numero(partir(m[2]), 0) && !esPago(m[2]) && !esFio(m[2]) && !FIO.has(norm(m[2]))) s = m[1] + s.slice(m[0].length - m[2].length); }
   s = sinDe(s.replace(I(`B<(?:la|el) (?=(?:${TIT})\\s+(?!del?\\s)\\p{L}{3})`), '').replace(I('B<a un[oa](?=[\\s,.]*$|\\s*,|\\s+y\\s|\\s+quetzal)'), 'a 1'));
@@ -123,9 +124,9 @@ function persona(s, orig, clientes, idioma, memoria) {
 
 // La última versión de lo dicho: "dos cervezas, no, tres cervezas de a quince"
 function retracta(s) {
-  const m = I('^(.*?)[\\s,.]+(?:no|digo|perd[oó]n|mejor|mejor dicho|sorry|i mean)[\\s,.]+(.+)$').exec(s); if (!m) return s;
+  const m = I('^(.*?)[\\s,.]+(?:(?:no|digo|perd[oó]n|mejor dicho|mejor|sorry|i mean)[\\s,.]+)+(.+)$').exec(s); if (!m) return s;
   const A = m[1].split(/\s+/), B = partir(m[2]); const n = numero(B, 0) || (/^(un|una)$/.test(B[0]?.k) ? { fin: 1 } : null), p = n && B[n.fin]; if (!pal(p)) return s;
-  for (let i = A.length - 1; i > 0; i--) if (raiz(A[i]) === raiz(p.o)) { let j = i; while (j > 0 && numero(partir(A[j - 1]), 0)) j--; return [...A.slice(0, j), m[2]].join(' '); }
+  for (let i = A.length - 1; i > 0; i--) if (raiz(A[i]) === raiz(p.o)) { let j = i; while (j > 0 && numero(partir(A[j - 1]), 0)) j--; const cola = montos(B).some(g => g.ini > n.fin) ? '' : A.slice(i + 1).join(' '); return [...A.slice(0, j), m[2], cola].filter(Boolean).join(' '); }
   return s;
 }
 // "3 leches a 10 para Don Otto": el nombre al final pasa adelante
@@ -164,7 +165,7 @@ export function atender(texto, clientes, idioma = 'es', memoria = () => 0, hoy =
   s = s.replace(I('[\\s,]+(?:y |pero )?(?:todav[ií]a )?no (?:me )?(?:pag[oó]|dio|dej[oó])(?: nada)?$'), x => montos(partir(s)).length ? '' : x);
   const quien = z => { const r = entender(z.replace(CORRIGE, ' ').replace(I('B<(?:ay|uy|no|eso|esa|ese|lo|la cuenta|perd[oó]n|a|de|eran?|es|fue|son|sorry|that|it was)>B(?=\\s)'), ' ').replace(/\s+/g, ' ').trim(), clientes, idioma); const c = r.cliente || buscado(z, clientes); return { cliente: c, nombre: c?.nombre || '', opciones: c ? [] : r.opciones }; };
   if (NIEGA.some((re, i) => { re.lastIndex = 0; return re.test(i === 2 ? crudo : s); }) && !/quiere\s+\d|no debe/i.test(s)) return { ...base, que: 'nada', ...quien(s) };
-  CORRIGE.lastIndex = 0; if (CORRIGE.test(s) || I('B<menos \\d').test(s) && !I('B<(?:tod[oa]|descuento|rebaja)>B').test(s) || idioma === 'en' && I('B<(?:minus|wrong|delete|undo)>B').test(crudo)) { const G = montos(partir(s)); return { ...base, que: 'corrige', ...quien(s), centavos: G.at(-1)?.c || 0 }; }
+  CORRIGE.lastIndex = 0; if (CORRIGE.test(s) || I('^(?:(?:ay|uy|no|perd[oó]n|disculpe)[\\s,]+)+.*B<(?:eran?|es|son|fue|fueron)>B').test(s) || I('B<menos \\d').test(s) && !I('B<(?:tod[oa]|descuento|rebaja)>B').test(s) || idioma === 'en' && I('B<(?:minus|wrong|delete|undo)>B').test(crudo)) { const G = montos(partir(s)); return { ...base, que: 'corrige', ...quien(s), centavos: G.at(-1)?.c || 0 }; }
   if (I('B<no debe (?:ya |nada)|B<ya no (?:me )?debe>B').test(s) && !I('debe>B.+debe>B').test(s)) return { ...base, que: 'nada', ...quien(s) };
   s = alFrente(retracta(s), clientes);
   const P = personas(s, clientes, idioma, memoria);
@@ -181,6 +182,7 @@ const buscado = (z, clientes) => { const N = ` ${norm(z)} `, sin = n => norm(n).
 // Últimas revisiones: lo que no calza se marca para que la persona lo vea
 function cierra(r, s, X, clientes, texto) {
   r = { ...r, texto }; for (const k of ['paga', 'promete']) if (X[k] !== undefined && r.tipo === 'fio') r[k] = X[k]; if (X.hace) r.hace = X.hace; if (X.mezcla) r.duda = true;
+  if (r.tipo === 'pago' && /^(?:ya|me|y|que|\s)+$/i.test(r.concepto || '')) r.concepto = '';
   const c = r.cliente;
   if (c && r.dicho && norm(r.dicho) !== norm(c.nombre) && !(c.alias || []).includes(norm(r.dicho))) r.parecido = true;
   // "Marta vecina 5": puede ser otra Marta

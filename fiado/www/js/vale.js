@@ -59,7 +59,7 @@ export function cosas(T) {
 }
 
 // ---------- muletillas ----------
-const INI = /^(?:(?:mire|miren|m[ií]r[ae]|f[ií]jate|f[ií]jese|oiga|oye|vos|vea|pues|bueno|eh+|ah+|mm+|ey|ok|okay|este|entonces|ah[ií]|a ver|ya|hola|um+|uh+|hey|so|well|저기요?|음+|어+|아+|그)(?=[\s,.]|$)[\s,.]*(?:que(?=\s)[\s,]*)?)+/i;
+const INI = /^(?:(?:muy buen[oa]s(?: tardes| d[ií]as| noches)?|buen[oa]s (?:tardes|d[ií]as|noches)|buenas|buen d[ií]a|qu[eé] tal|disculpe|con permiso|good (?:morning|afternoon|evening)|안녕하세요|mire|miren|m[ií]r[ae]|f[ií]jate|f[ií]jese|oiga|oye|vos|vea|pues|bueno|eh+|ah+|mm+|ey|ok|okay|este|entonces|ah[ií]|a ver|ya|hola|um+|uh+|hey|so|well|저기요?|음+|어+|아+|그)(?=[\s,.]|$)[\s,.]*(?:que(?=\s)[\s,]*)?)+/i;
 const DIA = '(?:a la quincena|para la quincena|en la quincena|a fin de mes|el (?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)|ma[ñn]ana|pasado ma[ñn]ana|despu[eé]s|luego|otro d[ií]a)';
 const FIN = [new RegExp(`[\\s,.]+(?:(?:que|y|pero|dice que|me|lo|la|se|los)\\s+)*(?:paga|pagar[aá]|pago|va a pagar|cancela|cancelo)\\s+(?:hasta\\s+)?${DIA}$`, 'i'), new RegExp(`[\\s,.]+(?:hasta\\s+)?${DIA.replace('|después|luego|otro d[ií]a', '')}$`, 'i'), /[\s,.]+(?:por\s?fa(?:vor)?|porfa|(?:muchas )?gracias|dios se lo pague|que dios (?:le|lo|la) bendiga|vos|vaa?|oye|no m[aá]s|nada m[aá]s|nom[aá]s|verdad|eh|please|thanks|thank you|부탁해요?|고마워요?|감사합니다)$/i];
 export function limpiar(s) {

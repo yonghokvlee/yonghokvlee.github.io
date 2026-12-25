@@ -188,6 +188,8 @@ export function entender(texto, clientes = [], idioma = 'es') {
   if (n) {
     const dicho = K.slice(0, n).join(' '); r.dicho = z.slice(0, n).map(t => t.o).join(' ');
     const ex = clientes.filter(c => norm(c.nombre) === norm(dicho)); const E = ex.length ? ex : clientes.filter(c => suenaIgual(c.nombre, dicho) || (c.alias || []).some(a => norm(a) === norm(dicho)));
+    // "el hijo de Marta" es "El Hijo de Doña Marta"
+    if (!E.length) { const f = s => norm(s).split(' ').filter(w => !TITULO.has(w) && w !== 'de' && w !== 'del').join(' '), a = f(dicho), L = a.includes(' ') && / del? /.test(` ${norm(dicho)} `) ? clientes.filter(c => f(c.nombre) === a) : []; if (L.length === 1) { E.push(L[0]); r.parecido = true; } }
     // "Ana chic huevos" cuando existen Ana y Ana Choc: mejor preguntar
     const w = K[n], otras = E.length === 1 && w && !conocida(w) ? clientes.filter(c => { const N = norm(c.nombre).split(' '), M = norm(E[0].nombre).split(' '); return N.length > M.length && M.every((x, i) => x === N[i]) && lev(N[M.length], w) < 2; }) : [];
     if (otras.length) r.opciones = [...otras, E[0]];

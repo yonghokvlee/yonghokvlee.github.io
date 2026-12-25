@@ -38,3 +38,8 @@ for (const [t, ...L] of [['Mynor el del taxi dos litros de Coca, treinta y seis 
   ['mi primo Wicho se llevó un cuarto de pollo veintiocho pero ya dejó diez', ['Wicho', 28], ['Wicho', 10]], ['mi vecina Rosa una Coca de diez', ['Rosa', 10]], ['Rosa un six de Gallo setenta y dos y ya me dio cien', ['Rosa', 72], ['Rosa', 100]],
   ['la nena de doña Lupe vino por cinco pesos de tortillas', ['La Nena de Doña Lupe', 5]]])
   test(t, () => assert.deepEqual(lee(t).R.map(r => [r.cliente?.nombre || r.nombre, r.centavos / 100]), L));
+// Cuarto revisor
+for (const [t, ...L] of [['buenas tardes Toño vino a dejar veinte', ['Toño', 'pago', 20]], ['Buenos días, a Rosa una coca de 8', ['Rosa', 'fio', 8]], ['Rosa tres tamales a 8 no perdón cuatro tamales', ['Rosa', 'fio', 32]], ['Rosa ya me pagó 5', ['Rosa', 'pago', 5]]])
+  test(t, () => assert.deepEqual(lee(t).R.map(r => [r.cliente?.nombre || r.nombre, r.tipo, r.centavos / 100]), L));
+test('"perdón, el queso era de 15" corrige, no crea a Perdón', () => { const x = lee('ay no perdón el queso era de 15'); assert.equal(x.que, 'corrige'); assert.equal(x.centavos, 1500); });
+test('el hijo de Marta es El Hijo de Doña Marta', () => assert.equal(atender('el hijo de Marta pagó 8', [{ id: 'x', nombre: 'El Hijo de Doña Marta' }, { id: 'y', nombre: 'Doña Marta' }]).R[0].cliente?.id, 'x'));
