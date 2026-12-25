@@ -2,7 +2,7 @@ import { cara } from "./cara.js"; import * as Son from "./sfx.js"; import { A, $
 const q = new URLSearchParams(location.search), idioma = navigator.language.slice(0, 2); let lang = q.get("l") || (["ko", "en"].includes(idioma) ? idioma : "es");
 const T = () => TT[lang], U = () => T().ui, pon = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
 // El primer día hay seis animales; cada día que se abre la app llegan dos más.
-const ORDEN = [2, 6, 5, 3, 0, 1, 11, 10, 8, 4, 9, 7], hoy = () => new Date().toLocaleDateString("sv");
+const ORDEN = [2, 6, 1, 3, 5, 8, 4, 0, 7, 9, 10, 11], hoy = () => new Date().toLocaleDateString("sv");
 let G = { h: [], dichas: {}, gan: [], dias: [], vistos: [] }; try { G = { ...G, ...JSON.parse(localStorage.getItem("doce")) }; } catch {}
 const guarda = () => { try { localStorage.setItem("doce", JSON.stringify(G)); } catch {} }; if (!G.dias.includes(hoy())) G.dias.push(hoy()); guarda();
 const abiertos = () => ORDEN.slice(0, q.has("todos") ? 12 : 4 + 2 * G.dias.length), siguiente = () => abiertos().find(i => !G.gan.includes(i));
@@ -14,8 +14,10 @@ async function juega(i, libre = false) {
   A.dataset.i = i; const nuevo = !G.vistos.length, E = escena(i, nuevo ? lenguas() : puntos()), t = T().t[i]; if (q.has("prueba")) window.__E = E;
   try {
     const r = await TRUCO[i](E, t, G, TX[lang]); if (!G.vistos.includes(i)) G.vistos.push(i); guarda(); $(".len")?.remove();
+    if (r === "fallo") return secreto(i);
+    if ([0, 6, 10, 11].includes(i) && await E.botones([U().cabal, U().noera])) { E.pose("asusta"); E.di(U().cuenta); await E.espera(2300); return juega(i, libre); }
+    if (r === "gana" && !libre && !G.gan.includes(i)) { await E.espera(900); return descubre(E, i, U().gana); }
     if (libre || G.gan.includes(i)) return await E.botones([U().otra, U().todos]) ? casa() : juega(i, libre);
-    if (r === "gana") { await E.espera(900); return descubre(E, i, U().gana); }
     if (await E.botones([U().descubri, U().otra])) { return juega(i); }
     await adivina(E, i);
   } catch (e) { if (e !== FUERA) throw e; }
@@ -29,18 +31,18 @@ async function adivina(E, i) {
 async function descubre(E, i, grito) {
   E.z.innerHTML = ""; E.di(grito); await E.golpe(); await E.golpe(); Son.triunfo(true); if (!G.gan.includes(i)) G.gan.push(i); guarda(); await E.espera(500); secreto(i);
 }
-function secreto(i) {
-  const s = siguiente(), t = T().t[i]; vista(`${fondo(i)}${puntos()}<div class="esc corta" id="e">${cara(i, "golpe")}</div><div class="papel secreto"><small>${U().secreto}</small><p>${t.secreto}</p>${PRUEBA[i]?.() ?? ""}</div><div class="ab"><div class="bts"><button class="go" ${s === undefined ? "data-casa" : `data-j="${s}"`}>${s === undefined ? U().todos : pon(U().sigue, { x: T().animales[s] })}</button><button class="seg" data-reta="${i}">${U().mandar}</button></div></div>`, i);
+function secreto(i, mago) {
+  const s = siguiente(), t = T().t[i]; vista(`${fondo(i)}${puntos()}<div class="esc corta" id="e">${cara(i, "golpe")}</div><div class="papel secreto"><small>${mago ? U().hacelo : U().secreto}</small><p>${mago ? t.hacelo : t.secreto}</p>${mago ? "" : PRUEBA[i]?.() ?? ""}</div><div class="ab"><div class="bts"><button class="go" ${s === undefined ? "data-casa" : `data-j="${s}"`}>${s === undefined ? U().todos : pon(U().sigue, { x: T().animales[s] })}</button><button class="seg" data-reta="${i}">${U().mandar}</button></div></div>`, i);
   for (let n = 0; n < 3; n++) chichon($(".cara"), n);
 }
 function casa() {
   const ab = abiertos(), n = G.gan.length, s = siguiente(); A.dataset.i = "";
-  vista(`${lenguas()}<h1>${U().casa}</h1><p class="sub">${n ? pon(U().van, { n }) : U().sub}</p><div class="doce">${ORDEN.map(i => { const ok = ab.includes(i), g = G.gan.includes(i); return `<button ${ok ? `data-${g ? "s" : "j"}="${i}"` : "disabled"} class="${ok ? g ? "gan" : i === s ? "sig" : "" : "no"}" style="background:${ok ? COL[i][0] : "#ffffff14"}" aria-label="${T().animales[i]}">${cara(i, g ? "golpe" : "")}${ok ? "" : `<b>${U().manana}</b>`}</button>`; }).join("")}</div>${s === undefined ? `<p class="sub">${n === 12 ? U().fin : U().hoy}</p>` : `<button class="go" data-j="${s}">${pon(U().sigue, { x: T().animales[s] })}</button>`}`, 2, "lista");
+  vista(`${lenguas()}<h1>${U().casa}</h1><p class="sub">${n ? pon(U().van, { n }) : U().sub}</p><div class="doce">${ORDEN.map(i => { const ok = ab.includes(i), g = G.gan.includes(i); return `<button ${ok ? `data-${g ? "s" : "j"}="${i}"` : "disabled"} class="${ok ? g ? "gan" : i === s ? "sig" : "" : "no"}" style="background:${ok ? COL[i][0] : "#ffffff14"}" aria-label="${T().animales[i]}">${cara(i, g ? "golpe" : "")}<em>${T().animales[i].replace(/^(el|la|the) /, "")}</em>${ok ? "" : `<b>${ORDEN.indexOf(i) < ab.length + 2 ? U().manana : U().pronto}</b>`}</button>`; }).join("")}</div>${s === undefined ? `<p class="sub">${n === 12 ? U().fin : U().hoy}</p>` : `<button class="go" data-j="${s}">${pon(U().sigue, { x: T().animales[s] })}</button>`}`, 2, "lista");
   A.querySelectorAll(".gan .cara").forEach(k => chichon(k, 0));
 }
 A.addEventListener("click", async e => {
   const x = e.target.closest("button"); if (!x) return; const d = x.dataset;
-  if (d.l) { lang = d.l; document.documentElement.lang = lang; A.dataset.i === "" ? casa() : juega(+A.dataset.i); } else if (d.j) juega(+d.j); else if (d.s) { secreto(+d.s); $(".ab .bts").innerHTML = `<button class="go" data-libre="${d.s}">${U().probar}</button><button class="seg" data-casa>${U().todos}</button>`; } else if (d.libre) juega(+d.libre, true); else if ("casa" in d) casa();
+  if (d.l) { lang = d.l; document.documentElement.lang = lang; A.dataset.i === "" ? casa() : juega(+A.dataset.i); } else if (d.j) juega(+d.j); else if (d.s) { secreto(+d.s, true); $(".ab .bts").innerHTML = `<button class="go" data-libre="${d.s}">${U().probar}</button><button class="seg" data-casa>${U().todos}</button>`; } else if (d.libre) juega(+d.libre, true); else if ("casa" in d) casa();
   else if (d.reta) { const s = T().t[d.reta].reta; if (navigator.share) navigator.share({ text: s }).catch(() => {}); else if (lang !== "ko") open("https://wa.me/?text=" + encodeURIComponent(s), "_blank", "noopener"); else { try { await navigator.clipboard.writeText(s); } catch {} x.textContent = U().copiado; } }
 });
 document.documentElement.lang = lang; G.vistos.length ? casa() : juega(ORDEN[0]);

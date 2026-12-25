@@ -140,7 +140,7 @@ const V = {
   },
   priv() {
     const x = PRIV[D.lang];
-    return `<main><header class="tit"><h1>${x.t}</h1><p>${FECHA}</p></header><section class="ley">${x.s.map(([h, y]) => `<h2>${h}</h2><p>${y}</p>`).join("")}<p>${x.c} ${CORREO ? `<a href="mailto:${CORREO}">${CORREO}</a>` : x.falta}</p></section><section class="fin">${b("atras", t("volver"), "sec")}</section></main>`;
+    return `<main><div class="av"><button data-a="atras" class="eq" aria-label="${t("volver")}">${ic("x")}</button></div><header class="tit"><h1>${x.t}</h1><p>${FECHA}</p></header><section class="ley">${x.s.map(([h, y]) => `<h2>${h}</h2><p>${y}</p>`).join("")}<p>${x.c} ${CORREO ? `<a href="mailto:${CORREO}">${CORREO}</a>` : x.falta}</p></section><section class="fin">${b("atras", t("volver"), "sec")}</section></main>`;
   },
   comp() {
     const p = mio(), q = ui.tmp || D.gente.find(g => g.id === ui.id), z = deEl(q), c = L.compat(p, z), T1 = T(), yo = D.nom || T1.animales[p.d % 12], dos = L.quien(p, z, ui.w || 0, T1.dos.length).map(x => [T1.dos[x.i], x.yo ? yo : q.n]);
