@@ -1,51 +1,47 @@
 appId: com.yonghokvlee.alhilo
 ---
 - launchApp: {clearState: true}
-- extendedWaitUntil: {visible: "Siguiente|Next|다음", timeout: 60000}
+- extendedWaitUntil: {visible: "Hacer mi lista|Make my list|살 것 목록 만들기", timeout: 60000}
+- tapOn: "Ajustes|Settings|설정"
 - tapOn: "Español"
-- extendedWaitUntil: {visible: "Siguiente", timeout: 10000}
-- takeScreenshot: 0-presentacion
-- tapOn: "Siguiente"
 - waitForAnimationToEnd
-- takeScreenshot: 0-presentacion-2
-- tapOn: "Saltar"
-- extendedWaitUntil: {visible: "¿Qué va a hacer.*", timeout: 10000}
-- takeScreenshot: 1-inicio
-- tapOn: "Pared de block"
-- extendedWaitUntil: {visible: "Agregar a mi lista", timeout: 10000}
+- back
+- extendedWaitUntil: {visible: "Hacer mi lista", timeout: 10000}
 - waitForAnimationToEnd
-- takeScreenshot: 2-pared
-- scrollUntilVisible: {element: "Puerta", direction: DOWN}
-- tapOn: "Puerta"
-- waitForAnimationToEnd
-- takeScreenshot: 2-puerta
-- tapOn: "Agregar a mi lista"
-- tapOn: "Ver lista"
+- takeScreenshot: 1-cuarto
+- tapOn: "Largo: .*"
+- extendedWaitUntil: {visible: "¿Cuánto mide.*", timeout: 10000}
+- takeScreenshot: 1-medidas
+- tapOn: "Listo"
+- extendedWaitUntil: {visible: "Hacer mi lista", timeout: 10000}
+- tapOn: "Hacer mi lista"
 - extendedWaitUntil: {visible: "Enviar lista", timeout: 10000}
-- takeScreenshot: 3-lista
+- takeScreenshot: 2-lista
 - tapOn: "Enviar lista"
+- extendedWaitUntil: {visible: "Mandar", timeout: 10000}
+- waitForAnimationToEnd
+- takeScreenshot: 3-hoja
+- tapOn: "Mandar"
 - waitForAnimationToEnd
 - takeScreenshot: 4-compartir
 - back
+- extendedWaitUntil: {visible: "Mandar", timeout: 10000}
+- back
 - extendedWaitUntil: {visible: "Enviar lista", timeout: 10000}
 - back
-- extendedWaitUntil: {visible: "¿Qué va a hacer.*", timeout: 10000}
-- tapOn: "Ajustes"
-- waitForAnimationToEnd
-- takeScreenshot: 4-ajustes
-- back
-- extendedWaitUntil: {visible: "¿Qué va a hacer.*", timeout: 10000}
+- extendedWaitUntil: {visible: "Otro trabajo", timeout: 10000}
+- tapOn: "Otro trabajo"
 - tapOn: "Hacer la mezcla"
 - extendedWaitUntil: {visible: "Sacos de cemento.*", timeout: 10000}
 - takeScreenshot: 5-mezcla
 - back
-- extendedWaitUntil: {visible: "¿Qué va a hacer.*", timeout: 10000}
+- extendedWaitUntil: {visible: "Otro trabajo", timeout: 10000}
 - back
-- extendedWaitUntil: {notVisible: "¿Qué va a hacer.*", timeout: 10000}
+- extendedWaitUntil: {notVisible: "Otro trabajo", timeout: 10000}
 - takeScreenshot: 5-afuera
 - stopApp
 - launchApp
-- extendedWaitUntil: {visible: "¿Qué va a hacer.*", timeout: 60000}
+- extendedWaitUntil: {visible: "Otro trabajo", timeout: 60000}
 - tapOn: "Mi lista.*"
 - extendedWaitUntil: {visible: "Enviar lista", timeout: 10000}
 - takeScreenshot: 6-guardado

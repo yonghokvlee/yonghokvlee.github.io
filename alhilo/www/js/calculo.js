@@ -1,6 +1,8 @@
 // Cuentas de materiales. Sin pantalla y sin idioma: solo números.
 // De dónde sale cada valor: fuentes.js. Aquí no se decide nada estructural: medidas y hierro los pone la persona.
 
+import { calcularCuarto, NUEVO_CUARTO } from './cuarto.js';
+
 export const SACO_KG = 42.5, PIE3_L = 28.3, CUBETA_L = 18.9, QUINTAL_KG = 45.36, VARILLA_M = 6;
 
 // Paño de 40 × 20 cm con la junta de 1 cm incluida
@@ -92,6 +94,7 @@ const mezclar = (o, mezcla, m3) => {
 };
 
 export function calcular(t) {
+  if (t.tipo === 'cuarto') return calcularCuarto(t);
   const m = {}, d = {}, extra = k => 1 + (t.merma ?? MERMA[k]) / 100;
   if (t.tipo === 'pared') {
     const b = BLOCKS[t.block], piezas = colocar(t.largo, t.alto, t.vanos), c = contar(piezas);
@@ -104,7 +107,7 @@ export function calcular(t) {
     } else sumar(m, t.block, (c.enteros + c.deCortes + c.medios / 2) * extra('block'));
     // Sabieta a todo el ancho del block, en la cama y en una cabeza. Los blocks huecos gastan menos: ese margen cubre lo que se cae.
     d.sabieta = d.area / (MODULO.largo * MODULO.alto) * b.ancho * 0.01 * (MODULO.largo + 0.19);
-    mezclar(m, t.mezcla, d.sabieta);
+    mezclar(m, t.mezcla, d.sabieta * extra('block'));
   } else if (t.tipo === 'piso') {
     d.area = t.largo * t.ancho; d.volumen = d.area * t.grueso / 100;
     mezclar(m, t.mezcla, d.volumen * extra('concreto'));
@@ -160,6 +163,7 @@ export function tanda(mezcla, sacos) {
 }
 
 export const NUEVO = {
+  cuarto: () => NUEVO_CUARTO(),
   pared: () => ({ tipo: 'pared', largo: 4, alto: 2.4, block: 'b14', mezcla: 'm13', vanos: [], medios: false }),
   piso: () => ({ tipo: 'piso', largo: 4, ancho: 3, grueso: 8, mezcla: 'c123', varilla: '', cada: 0 }),
   columna: () => ({ tipo: 'columna', a: 15, b: 20, largo: 3, piezas: 4, mezcla: 'c122', varilla: '', varillas: 0, estribo: '', cada: 0 }),

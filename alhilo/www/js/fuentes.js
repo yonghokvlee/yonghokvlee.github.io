@@ -15,4 +15,4 @@ export const F = {
   costanera: { v: ['Costaneras a 1 m como máximo', 'Purlins 1 m apart at most', '받침대 간격은 최대 1m'], de: 'Ferromax, Guía de instalación de techo', url: 'https://grupoferromax.com/wp-content/uploads/Guia-de-instalacion-de-techo-Guatemala.pdf' },
   merma: { v: ['Desperdicio: cámbielo abajo según su obra', 'Waste: change it below to suit your job', '여유분: 아래에서 현장에 맞게 바꾸세요'], est: 1 },
 };
-export const USA = { pared: ['block', 'm13', 'sabieta', 'morteros', 'merma'], piso: ['c122', 'c123', 'hierro', 'hierro2', 'traslape', 'merma'], columna: ['c122', 'c123', 'hierro', 'hierro2', 'traslape', 'merma'], repello: ['m14', 'morteros', 'merma'], techo: ['lamina', 'costanera', 'merma'], ceramica: ['pegamento', 'merma'] };
+export const USA = { cuarto: ['block', 'm13', 'sabieta', 'c123', 'morteros', 'pegamento', 'lamina', 'costanera'], pared: ['block', 'm13', 'sabieta', 'morteros', 'merma'], piso: ['c122', 'c123', 'hierro', 'hierro2', 'traslape', 'merma'], columna: ['c122', 'c123', 'hierro', 'hierro2', 'traslape', 'merma'], repello: ['m14', 'morteros', 'merma'], techo: ['lamina', 'costanera', 'merma'], ceramica: ['pegamento', 'merma'] };

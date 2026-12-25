@@ -70,3 +70,16 @@ test('el saco de otro peso cambia los sacos, no el cemento', () => {
   C.ponerSaco(42.5);
   for (const [k, a] of kg) { assert.ok(Math.abs(k - kg[0][0]) < 1e-9); assert.ok(Math.abs(a - kg[0][1]) < 1e-9); }
 });
+
+test('el cuarto: blocks, piso y techo cuadran con la cuenta a mano', () => {
+  for (const [largo, ancho, alto] of [[4, 3, 2.4], [6, 4, 2.6], [10, 8, 3], [2.4, 2.4, 2.2]]) {
+    const j = { ...C.NUEVO.cuarto(), largo, ancho, alto, techo: false }, { m } = C.calcular(j), area = 2 * (largo + ancho - 0.28) * alto - 0.9 * 2.1 - 1.2;
+    assert.ok(Math.abs(m.b14 - area * 12.5 * 1.05) < area * 12.5 * 0.05 + 12, `${largo}: ${m.b14} y a mano ${area * 13.125}`);
+    cerca(m.piedrin, C.calcular({ ...C.NUEVO.piso(), largo: largo - 0.28, ancho: ancho - 0.28, grueso: 8, mezcla: 'c123' }).m.piedrin, 1e-9);
+  }
+  const con = C.calcular(C.NUEVO.cuarto()).m, sin = C.calcular({ ...C.NUEVO.cuarto(), techo: false }).m; assert.ok(con.b14 > sin.b14, 'el techo inclinado pide pared más alta atrás'); assert.ok(!sin.tornillo && con.tornillo > 0);
+});
+test('las puertas y ventanas del cuarto no se enciman y caben en su pared', async () => {
+  const K = await import('../www/js/cuarto.js');
+  for (const largo of [2, 4, 12]) for (let p = 0; p < 5; p++) for (let v = 0; v < 6; v++) { const j = { ...C.NUEVO.cuarto(), largo, puertas: p, ventanas: v }, en = K.vanos(j); for (const [l, ls] of Object.entries(en)) ls.forEach((q, i) => { const tope = 'ac'.includes(l) ? j.largo : j.ancho - 0.28; assert.ok(q.x >= 0 && q.x + q.ancho <= tope + 0.01 && (!i || q.x >= ls[i - 1].x + ls[i - 1].ancho)); }); }
+});

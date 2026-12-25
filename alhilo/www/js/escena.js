@@ -6,6 +6,7 @@ const gris = (n, k = 0) => { const c = 150 + Math.round(n * 30) + k; return `rgb
 // Fotos de Blender (arte/frente.py). Hasta que cargan se dibuja con trazos.
 let caras = null, herr = null;
 export function cargar(url, alListo) { [caras, herr] = ['caras', 'herramienta'].map(n => { const i = new Image(); i.onload = () => { clave = ''; alListo(); }; i.src = url(n); return i; }); }
+export const carasDe = () => caras;
 let grano;
 function patron(ctx) {
   if (!grano) {
