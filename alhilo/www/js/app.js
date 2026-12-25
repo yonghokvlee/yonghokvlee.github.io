@@ -127,7 +127,7 @@ function mosaico() {
   for (const li of u.children) { const id = li.dataset.id, n = C.comprar(id, m[id]), b = li.querySelector('b'), h = `${cantidad(id, n)}<i> ${unidad(id, n)}</i>`; if (b.dataset.h !== h) { b.className = n > 999 ? 'mil' : ''; b.innerHTML = b.dataset.h = h; } }
 }
 function encajar() {
-  const z = app.querySelector('.plano'), a = { ...QC }, n = K.encuadreCuarto(T(), z.clientWidth, z.clientHeight), yo = ++vezC, t0 = performance.now(); etapa = 4; if (quieto()) { QC = n; trazarCuarto(); return; }
+  const z = app.querySelector('.plano'); if (!z) return; const a = { ...QC }, n = K.encuadreCuarto(T(), z.clientWidth, z.clientHeight), yo = ++vezC, t0 = performance.now(); etapa = 4; if (quieto()) { QC = n; trazarCuarto(); return; }
   const f = h => { if (yo !== vezC || !z.isConnected) return; const k = Math.min(1, Math.max(0, h - t0) / 320), s = 1 - (1 - k) ** 3; for (const q in n) QC[q] = a[q] + (n[q] - a[q]) * s; trazarCuarto(); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
 }
 function ponerTiras() {
