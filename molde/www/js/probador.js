@@ -126,7 +126,8 @@ function capuchaBaja(P, S, C, L) {
   const c = orillaCuello(P, S), g0 = C.nino ? 0.78 : 1;
   espejo(L, (s, v) => L.push(new Bulto('capucha', 0, 40, 26, (u, w) => {
     const p = c(u), l = Math.hypot(p[0], p[2] + 14) || 1, nx = p[0] / l, nz = (p[2] + 14) / l, at = suave(u, 0.08, 1), R = mez(11, 62, at) * g0, a = -0.5 + w * PI * 1.62, on = 1 + 0.05 * Math.sin(u * 17 + w * 6) * at, h = mez(1, 1.25, at);
-    return v([p[0] + nx * (R * 0.35 - R * Math.cos(a) * 0.95 + R * 0.25) * on, p[1] - (Math.sin(a) + 0.45) * R * h * on + at * 14, p[2] + nz * (R * 0.35 - R * Math.cos(a) * 0.95 + R * 0.25) * on], [u * 226, w * 330]);
+    const gr = mez(1, 0.62, suave(u, 0.45, 1)), cu = Math.max(0, -Math.sin(a - 0.25)), pico = suave(u, 0.62, 1) * cu ** 1.5 * 78 * g0, d = R * (0.6 - Math.cos(a) * 0.95) * gr * on - pico * 0.12;
+    return v([p[0] + nx * d, p[1] - (Math.sin(a) + 0.45) * R * h * on * mez(1, 0.86, suave(u, 0.45, 1)) + at * 14 + pico, p[2] + nz * d], [u * 226, w * 330]);
   }, { s, centro: 1 })));
 }
 
@@ -153,6 +154,7 @@ function plisada(C, L, r, largo, y0) {
   const p = r.pal, q = r.rects[0], m = p.n, yh = C.yh - y0;
   const R = k => { const y = largo * k, H = tabla([[0, m * p.visC / 2], [Math.min(yh, largo * 0.6), m * p.vis / 2 + 4], [largo, m * p.vis / 2 * 1.16 + 6]], y); return porMedio(Math.max(H, C.H(Math.min(C.yh, y0 + y)) + 12), mez(C.K(y0), 0.84, k)); };
   for (let i = 0; i < m; i++) L.push(new Bulto(q.id, 0, 3, 18, (u, v) => { const g = (i + u * 1.12) / m * 2 * PI, a = R(v), f = 3 + mez(1, 17, suave(v, 0, 0.9)) * (1 - u) + 4 * Math.sin(i * 2.3) * v * (1 - u); return { p: [(a.a + f) * Math.sin(g), y0 + largo * v, (a.b + f) * Math.cos(g) + C.zc(Math.min(C.yh, y0))], f: [i * p.paso + u * p.vis, v * q.h] }; }, { s: 1 }));
+  for (let i = 0; i < m; i++) L.push(new Bulto('', 1, 1, 14, (u, v) => { const g = (i + (u - 0.5) * 0.07) / m * 2 * PI, a = R(v), f = 5 + mez(1, 17, suave(v, 0, 0.9)) + 4 * Math.sin(i * 2.3) * v; return { p: [(a.a + f) * Math.sin(g), y0 + largo * v, (a.b + f) * Math.cos(g) + C.zc(Math.min(C.yh, y0))], f: [0, 0] }; }, { s: 1, cinta: 1 }));
 }
 
 // ---- pantalones ----
@@ -161,8 +163,8 @@ function piernas(C, t) { // t: yc, yf, H(y), L(y), k; x>0; fracción 0 centro de
   // La cadera es medio anillo. Al llegar al tiro, sus dos puntas se cierran por dentro en un cuarto de círculo.
   const cadera = (f, r, s, fuera, y) => { const e = r.b * s, T = r.H + 2 * e, d = f * T; if (d < e) return [0, r.b * (1 - s) + d + fuera + C.zc(y)]; if (d > T - e) return [0, -(r.b * (1 - s) + T - d) - fuera + C.zc(y)]; const g = angulo(r, d - e); return [(r.a + fuera) * Math.sin(g), (r.b + fuera) * Math.cos(g) + C.zc(y)]; };
   return (f, y, fuera = 0) => {
-    if (y <= t.yc) { const k = lim((y - t.yc + hondo) / hondo), q = cadera(f, an(y), 1 - Math.sqrt(1 - k * k), fuera, y); return [q[0], y, q[1]]; }
-    const L = t.L(y), a = L / (2 * PI), bajo = lim((y - t.yc) / Math.max(1, C.yt - t.yc)), k = suave(bajo, -0.02, 0.27), cx = Math.max(a + 1.5, mez(rc.a, C.pie + a, bajo) - a), g = f * 2 * PI;
+    if (y <= t.yc) { const k = lim((y - t.yc + hondo) / hondo), q = cadera(f, an(y), k ** 2.4, fuera, y); return [q[0], y, q[1]]; }
+    const L = t.L(y), a = L / (2 * PI), bajo = lim((y - t.yc) / Math.max(1, C.yt - t.yc)), k = suave(bajo, 0, 0.27), cx = Math.max(a + 1.5, mez(rc.a, C.pie + a, bajo) - a), g = f * 2 * PI;
     const ra = t.raya ? 1 + t.raya * Math.exp(-(((Math.abs(Math.sin(g)) - 1) / 0.055) ** 2)) * suave(bajo, 0, 0.3) : 1, on = t.ar ? 1 + t.ar * Math.sin(y / 34 + g * 2) * Math.sin(PI * bajo) : 1;
     const q = [cx - (a + fuera) * Math.cos(g) * on, (a * ra + fuera) * Math.sin(g) * on + C.zc(C.yh)], A = cadera(f, rc, 1, fuera, t.yc); return [mez(A[0], q[0], k), y, mez(A[1], q[1], k)];
   };
@@ -173,10 +175,11 @@ function pantalon(C, r, P, L, y0, vestir) {
   // en la cintura trasera la pieza sube: se toma el ancho a la altura donde ya está completa
   const an = y => { const a = ff(y), b = fb(Math.max(y, 30)); return [a[1] - a[0], b[1] - b[0]]; }, alto = y => { const [a, b] = an(Math.min(y, yc * 0.72)); return Math.max(a + b, C.H(y0 + y) + 16); };
   const yC = y0 + Math.max(yc, C.yc - y0), t = { yc: yC, yf: y0 + ym, H: y => alto(y - y0), L: y => { const [a, b] = an(Math.max(y - y0, yc + 6)); return a + b; }, raya: vestir ? 0.11 : 0, ar: vestir ? 0.006 : 0.016 }, S = piernas(C, t), Y = y => y0 + (y <= yc ? y * (yC - y0) / yc : mez(yC - y0, ym, (y - yc) / (ym - yc)));
-  const deF = (x, y) => { const [a, b] = ff(y), [p, q] = an(Math.min(y, y < yc ? yc * 0.72 : y)); return lim((b - x) / (b - a || 1)) * p / (p + q); }, deB = (x, y) => { const [a, b] = fb(y), [p, q] = an(Math.min(y, y < yc ? yc * 0.72 : y)); return 1 - lim((b - x) / (b - a || 1)) * q / (p + q); };
+  const partF = y => { const de = y => { const [p, q] = an(y); return p / (p + q); }; return y < yc ? de(Math.min(y, yc * 0.72)) : mez(de(yc * 0.72), de(y), suave(y, yc, yc + 140)); }; // qué parte de la vuelta cubre el delantero
+  const deF = (x, y) => { const [a, b] = ff(y); return lim((b - x) / (b - a || 1)) * partF(y); }, deB = (x, y) => { const [a, b] = fb(y); return 1 - lim((b - x) / (b - a || 1)) * (1 - partF(y)); };
   for (const at of [0, 1]) espejo(L, (s, v) => L.push(new Bulto(at ? 'trasero' : 'delantero', 0, 26, 74, (u, w) => {
-    const yy = w < 0.45 ? yc * w / 0.45 : mez(yc, ym, (w - 0.45) / 0.55), [a, b] = at ? fb(yy) : ff(yy), x = mez(b, a, u), y = at && yy < yc ? mez(y0b * (x - fb(30)[0]) / (fb(30)[1] - fb(30)[0]), ycb, yy / yc) : yy;
-    return v(S(at ? deB(x, yy) : deF(x, yy), Y(yy), arruga(x * s, yy, at) * (vestir ? 0.4 : 1) * (1 - u ** 8)), [x, y], !u && yy < yc * 0.8 ? 'c' : 0);
+    const yy = w < 0.45 ? yc * w / 0.45 : mez(yc, ym, (w - 0.45) / 0.55), [a, b] = at ? fb(yy) : ff(yy), x = mez(b, a, u), y = at && yy < yc ? mez(y0b * (x - fb(30)[0]) / (fb(30)[1] - fb(30)[0]), ycb, yy / yc) : at ? mez(ycb, ym, (yy - yc) / (ym - yc)) : yy;
+    return v(S(at ? deB(x, yy) : deF(x, yy), Y(yy), arruga(x * s, yy, at) * (vestir ? 0.4 : 1) * (1 - u ** 8) * suave(u, 0, 0.1)), [x, y], !u && yy < yc * 0.8 ? 'c' : 0);
   }, { s: at ? -s : s, centro: 1 })));
   const capa = at => ({ punto: (x, y, _, f) => S(at ? deB(x, Math.max(y, 0)) : deF(x, Math.max(y, 0)), Y(Math.max(y, 0)), f - arruga(x, y, at) * (vestir ? 0.6 : 0)) });
   const ani = y => porMedio(t.H(y0 + y), C.K(C.yh));
@@ -252,7 +255,7 @@ function construir(prenda, r, m, o, tipo, v) {
   const fin = conPiernas ? C.yw - (prenda === 'pantalon' ? 14 : 18) : Math.min(C.yh + (C.nino ? 45 : 70)), ini = 3;
   if (conPiernas) {
     const H = C.M.cadera, t = { yc: C.yc - 14, yf: C.yt, H: y => C.H(y) - 8, L: tablaL([[C.yc - 14, H * 0.55], [mez(C.yc, C.yt, 0.47), H * 0.355], [mez(C.yc, C.yt, 0.62), H * 0.345], [C.yt, H * 0.235]]) }, S1 = piernas(C, t);
-    for (const s of [1, -1]) cu.push(new Bulto('', 5, 40, 60, (u, w) => { const p = S1(u, mez(fin, C.yt, w)); return { p: [p[0] * s, p[1], p[2]], f: [u * 300, w * 900], o: 0 }; }, { s: -s }));
+    for (const s of [1, -1]) cu.push(new Bulto('', 5, 40, 60, (u, w) => { const p = S1(u, mez(Math.min(Math.max(fin, abajo - 70), C.yt - 10), C.yt, w)) /* solo lo que asoma: lo tapado se colaba por las costuras */; return { p: [p[0] * s, p[1], p[2]], f: [u * 300, w * 900], o: 0 }; }, { s: -s }));
   }
   { const fin = conPiernas ? C.yw - 6 : Math.min(C.yh + (C.nino ? 45 : 70)); // el busto también se ve arriba de un pantalón
     for (const s of [1, -1]) cu.push(new Bulto('', 5, 32, 70, (u, w) => { const y = mez(ini, fin, w), g = u; const p = fb.punto(g < 0.5 ? (y < C.yp ? fb.an(y).Q * g * 2 : 2 * g) : (y < C.yp ? fb.an(y).Q * (2 - 2 * g) : 2 - 2 * g), y, g >= 0.5); return { p: [p[0] * s, p[1], p[2]], f: [u * 300, y], o: u === 0 || u === 1 ? 'c' : 0 }; }, { s: -s, centro: 1 }));
