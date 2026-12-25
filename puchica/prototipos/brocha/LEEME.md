@@ -1,8 +1,7 @@
 # El Brocha (버스 조수), 시험판
 
-2026-12-23 보류 상태로 저장. 사용자가 다시 시작하라고 할 때까지 멈춤.
-
-- `juego.js`, `arma.mjs`: 평면 그림판. 동작함. AI 채점 60, 62, 63점(그 뒤에 닭, 바구니, 마림바 잔치를 더했고 다시 채점하지 않음).
-- `logica.js` + `render.js` + `fin.js`, `arma3.mjs`: three.js(MIT) 입체판. 묶이기는 하지만 화면을 아직 확인하지 않음. 로봇이 6초 동안 손님을 태우지 못했으니 `salto`(첫 손님이 나오는 거리)부터 볼 것.
-- `figuras.json`은 원래 `/tmp/figuras.json`에서 읽음. 만드는 파일의 경로는 `/home/user/brocha`와 `/home/user/jugar2`, `jugar3`로 적혀 있음.
-- 다음 일: 입체판 화면 확인, 허접함 관문(Crossy Road, Stack, Subway Surfers와 비교), 재미와 흔한 게임 관문, 통과하면 링크 보내기.
+- 입체판(three.js, MIT): `logica.js`(규칙, 소리) + `render.js`(그림) + `fin.js`(입력). `arma3.mjs`가 HTML 한 파일로 묶음. 만드는 파일의 경로는 `/home/user/brocha`, `/home/user/jugar3`으로 적혀 있음(글꼴은 `arma.mjs`로 만든 `/home/user/jugar2/index.html`에서 가져옴).
+- `flujo.mjs`: 원하는 시각의 화면을 찍음. `sim.mjs`: 반응이 늦은 로봇으로 판 길이와 빈 시간을 잼(재미의 증거가 아님).
+- `corea.ttf`: Black Han Sans(OFL)에서 쓰는 글자만 남긴 것. 한국어 문구를 바꾸면 다시 만들 것.
+- `juego.js`: 예전 평면판. 더 고치지 않음.
+- 하지 않는 것: 강도·갈취 농담, 사람이 다치는 장면(부딪히면 손님이 스스로 내림), 실존 버스 회사 이름.
