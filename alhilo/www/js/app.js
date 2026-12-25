@@ -94,7 +94,7 @@ function pintarCuarto() {
   medirCuarto(); ponerTiras(); mosaico(); construir(0);
 }
 function medirCuarto() {
-  const z = app.querySelector('.plano'); if (!z) return; const c = z.querySelector('canvas'), k = Math.min(3, devicePixelRatio || 1), W = z.clientWidth, H = z.clientHeight; if (!W) return;
+  const z = app.querySelector('.plano'); if (!z) return; const c = z.querySelector('canvas'), k = Math.min(2, devicePixelRatio || 1), W = z.clientWidth, H = z.clientHeight; if (!W) return;
   c.width = W * k; c.height = H * k; c.getContext('2d').setTransform(k, 0, 0, k, 0, 0); QC = K.encuadreCuarto(T(), W, H); ps = null; trazarCuarto();
 }
 function trazarCuarto() {
@@ -109,13 +109,13 @@ function trazarCuarto() {
 // Levanta la casa desde una etapa: piso, paredes, repello y techo
 function construir(desde) {
   const yo = ++vezC, j = T(), tramos = [[0, j.piso ? 450 : 1], [1, 1100], [2, j.repello ? 600 : 1], [3, j.techo ? 700 : 1]].filter(([e]) => e >= desde); if (quieto()) { etapa = 4; trazarCuarto(); return; }
-  const t0 = performance.now(); const f = h => { if (yo !== vezC || !app.querySelector('.plano')) return; let r = Math.max(0, h - t0); etapa = 4; for (const [e, d] of tramos) { if (r < d) { etapa = e + r / d; break; } r -= d; } trazarCuarto(); if (etapa < 4) requestAnimationFrame(f); else if (!S.visto) demostrar(yo); }; requestAnimationFrame(f);
+  const t0 = performance.now(); let antes = 0; const f = h => { if (yo !== vezC || !app.querySelector('.plano')) return; if (h - antes < 30) { requestAnimationFrame(f); return; } antes = h; let r = Math.max(0, h - t0); etapa = 4; for (const [e, d] of tramos) { if (r < d) { etapa = e + r / d; break; } r -= d; } trazarCuarto(); if (etapa < 4) requestAnimationFrame(f); else if (!S.visto) demostrar(yo); }; requestAnimationFrame(f);
 }
 // La primera vez la casa crece sola un momento: así se ve qué hacen los botones
 function demostrar(yo) {
   const j = T(), l0 = j.largo, b = app.querySelector('.tira[data-k=largo]'); b.classList.add('muestra'); const t0 = performance.now() + 350;
   const fin = () => { j.largo = l0; ps = null; b.classList.remove('muestra'); };
-  const f = h => { if (yo !== vezC || !b.isConnected) return fin(); const s = Math.max(0, h - t0) / 1900; if (s >= 1) { fin(); mosaico(); trazarCuarto(); S.visto = true; guardar(); return; } const v = +(l0 + 0.8 * Math.sin(Math.PI * s)).toFixed(1); if (v !== j.largo) { j.largo = v; ps = null; mosaico(); } trazarCuarto(); requestAnimationFrame(f); }; requestAnimationFrame(f);
+  const f = h => { if (yo !== vezC || !b.isConnected) return fin(); const s = Math.max(0, h - t0) / 1900; if (s >= 1) { fin(); mosaico(); trazarCuarto(); S.visto = true; guardar(); return; } const v = +(l0 + 0.8 * Math.sin(Math.PI * s)).toFixed(1); if (v !== j.largo) { j.largo = v; ps = null; mosaico(); trazarCuarto(); } requestAnimationFrame(f); }; requestAnimationFrame(f);
 }
 const LIMC = { largo: [1, 30], ancho: [1, 20], alto: [1, 6] };
 const ponerC = (k, v) => { T()[k] = +Math.min(LIMC[k][1], Math.max(LIMC[k][0], v)).toFixed(2); ps = null; };
