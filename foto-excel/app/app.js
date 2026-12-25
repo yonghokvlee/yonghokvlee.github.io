@@ -97,7 +97,7 @@
     const cuadro = [() => el("div", { class: "visor" }, papel()), () => el("div", { class: "pares" }, pareja(filas[1][1], filas[1][1]), pareja(filas[1][2], sinQ(filas[1][2]), 1), pareja(filas[1][3], sinQ(filas[1][3]))), () => el("div", { class: "archivo" }, carpeta({ nombre: t("tipos")[2], color: "rosa", hojas: [papelito(0)], frente: hojita(EJEMPLO[S.lang], filas.map((f) => f.map(sinQ)), 2) }))][k]();
     const [titulo, texto] = t("intro")[k], ultimo = k === 2;
     poner(el("section", { class: "portada intro" }, el("figure", { class: "figura f" + k, "aria-hidden": "true" }, cuadro), el("div", { class: "ancho" }, el("p", { class: "ayuda", textContent: t("paso", { n: k + 1 }) }), el("h1", { textContent: titulo }), el("p", { textContent: texto.replace("{a}", aparato()) }),
-      el("button", { id: "b-intro", class: "gran", textContent: t(ultimo ? "empezar" : "sigue"), onclick: ultimo ? fin : () => intro(k + 1) }), !ultimo && el("button", { id: "b-saltar", class: "plano", textContent: t("saltar"), onclick: fin }))));
+      el("div", { class: "botones" }, el("button", { id: "b-intro", class: "gran", textContent: t(ultimo ? "empezar" : "sigue"), onclick: ultimo ? fin : () => intro(k + 1) }), el("button", { id: "b-saltar", class: "plano" + (ultimo ? " hueco" : ""), textContent: t("saltar"), onclick: fin })))));
     pieCon();
   }
   function privacidad() {
@@ -350,7 +350,8 @@
   function avisos(r) {
     const caja = el("div", { id: "avisos", class: "filas" }), nom = (c) => r.cols.find((k) => k.c === c)?.name || "";
     const n1 = r.m.failed ? 0 : filasDe(r).filter((f) => Object.values(f).some((x) => x.ok)).length; if (n1 > 1 && !(r.m.sums || []).some((s) => s.ok && s.doc)) caja.append(el("p", { class: "cuadra" }, icono("si"), t("cuentasOk", { n: n1 })));
-    for (const s of r.m.sums || []) if (s.ok) s.doc && caja.append(el("p", { class: "cuadra" }, icono("si"), t("sumaOk", { c: nom(s.c), v: s.doc.toLocaleString(S.lang === "es" ? "es-GT" : S.lang, { minimumFractionDigits: Number.isInteger(s.doc) ? 0 : 2, maximumFractionDigits: 2 }) }))); else if (s.sum !== null) caja.append(el("div", { class: "nota" }, el("b", { textContent: t(s.doc === null ? "sumaNo" : "sumaMal", { c: nom(s.c), s: num(s.sum), v: num(s.doc) }) }), r.sumaVista ? null : el("div", { class: "fichas" }, el("button", { class: "si", textContent: t("sumaVi"), onclick: () => { r.sumaVista = true; pintaAvisos(r); cuentaPie(r); } }))));
+    const bien = (r.m.sums || []).filter((s) => s.ok && s.doc); if (bien.length > 2) caja.append(el("p", { class: "cuadra" }, icono("si"), t("sumasOk", { n: bien.length })));
+    for (const s of r.m.sums || []) if (s.ok) s.doc && bien.length < 3 && caja.append(el("p", { class: "cuadra" }, icono("si"), t("sumaOk", { c: nom(s.c), v: s.doc.toLocaleString(S.lang === "es" ? "es-GT" : S.lang, { minimumFractionDigits: Number.isInteger(s.doc) ? 0 : 2, maximumFractionDigits: 2 }) }))); else if (s.sum !== null) caja.append(el("div", { class: "nota" }, el("b", { textContent: t(s.doc === null ? "sumaNo" : "sumaMal", { c: nom(s.c), s: num(s.sum), v: num(s.doc) }) }), r.sumaVista ? null : el("div", { class: "fichas" }, el("button", { class: "si", textContent: t("sumaVi"), onclick: () => { r.sumaVista = true; pintaAvisos(r); cuentaPie(r); } }))));
     const d = duplicado(r), y = yaGuardado(r); if (d || y) caja.append(el("div", { class: "nota" }, el("b", { textContent: d ? t("dup", { v: d }) : y.docno && y.prov ? t("dup2", { v: y.docno, f: fecha(ARCHIVO.dia(y)) }) : t("dup3", { f: y.nombre }) }), r.dupVista ? null : el("div", { class: "fichas" }, el("button", { class: "si", textContent: t("dupVi"), onclick: () => { r.dupVista = true; pintaAvisos(r); cuentaPie(r); } }), el("button", { id: "b-nodup", textContent: t("dupNo"), onclick: () => { S.r = null; S.borrador = null; clearTimeout(borradorT); G.quitar("borrador"); if (S.cola.length) sigueCola(S.cola.shift()); else inicio(); } }))));
     return caja;
   }
@@ -365,8 +366,10 @@
     b.onclick = () => (faltan(r) ? siguiente(r) : !r.mirada ? bajaUno() : guardar(r)); b.dataset.paso = n ? "duda" : r.mirada ? "listo" : "mirar"; if (b.dataset.paso !== "listo") r.pausa = 0; else if (antes && antes !== "listo") { r.pausa = Date.now() + 700; setTimeout(() => { if (S.r === r && $("b-guardar")) cuentaPie(r); }, 720); } b.disabled = !k || Date.now() < (r.pausa || 0); b.textContent = n ? t("quedan", { n }) : t(r.mirada ? "guardarN" : "compararN", { n: k });
   }
   // 서류에는 있는데 쓰던 엑셀에는 자리가 없는 값. 답을 들어야 저장한다. 한 번 "없이 계속"을 고르면 그 엑셀에서는 다시 묻지 않는다
+  // 엑셀이 수식으로 계산하는 열("Total" = 수량 x 단가)은 빠진 열이 아니다
+  const conFormula = (r, h) => r.desc.columns.some((c) => c.type === "formula" && TABLA.labelScore(h.label, c, {}) >= .8);
   function sinLugar(r) {
-    if (!r.destino || r.desc.nuevo) return []; if (r.lugares) return r.lugares; const L = r.m.header.filter((h) => !h.col && /^(qty|price|amount|desc|color|size|po|style|hours|extra|name|weight|cartons|unit|tax)$/.test(TABLA.concept(h.label) || "")).map((h) => h.label);
+    if (!r.destino || r.desc.nuevo) return []; if (r.lugares) return r.lugares; const L = r.m.header.filter((h) => !h.col && !conFormula(r, h) && /^(qty|price|amount|desc|color|size|po|style|hours|extra|name|weight|cartons|unit|tax)$/.test(TABLA.concept(h.label) || "")).map((h) => h.label);
     if (!r.cols.some((c) => c.type === "date" || TABLA.concept(c.name) === "date") && r.cajas.some((c) => TABLA.findDate(c.text))) L.push(t("fechaDoc")); return (r.lugares = [...new Set(L)]);
   }
   const preguntaLugar = (r) => (r.visto || r.mejor ? [] : sinLugar(r).filter((x) => !(r.mem.sin || []).includes(x)));
@@ -375,7 +378,7 @@
     const nuevo = TABLA.nuevo(r.cajas, t("columnas")), c0 = XL.libre(XL.open(r.destino.bytes), r.destino.hoja, r.desc.headerRow) + r.desc.columns.filter((c) => c.nueva).length, de = (n) => (n === t("fechaDoc") ? "date" : nuevo.columns.find((c) => TABLA.tight(c.name) === TABLA.tight(n))?.type || "auto"); r.desc.columns.push(...L.map((name, i) => ({ c: c0 + i, name, type: de(name), nueva: true }))); rehacer(r);
   }
   function mapa(r) {
-    const filas = r.m.header.filter((h) => h.label || h.sample.length), sobra = r.desc.nuevo ? [] : filas.filter((h) => !h.col).map((h) => h.label || h.sample[0]);
+    const filas = r.m.header.filter((h) => h.label || h.sample.length), sobra = r.desc.nuevo ? [] : filas.filter((h) => !h.col && !conFormula(r, h)).map((h) => h.label || h.sample[0]);
     const cambiar = (h, v) => { const mem = r.mem; mem.aliases = mem.aliases || {}; const k = TABLA.tight(h.label), col = r.cols.find((c) => c.c === +v); for (const a of Object.keys(mem.aliases)) if (col && mem.aliases[a] === col.name) delete mem.aliases[a]; mem.aliases[k] = col ? col.name : null; for (const o of filas) if (o !== h && col && o.col === col.c) mem.aliases[TABLA.tight(o.label)] = null; rehacer(r); };
     return el("details", { id: "mapa" }, el("summary", { textContent: t("mapa") + (sobra.length ? ". " + t("sobra", { l: sobra.join(", ") }) : "") }), el("div", { class: "filas" }, r.desc.nuevo
       ? r.cols.map((c) => el("div", { class: "mapa" }, el("span", { class: "ayuda", textContent: filasDe(r)[0]?.[c.c]?.text || "" }), el("input", { "aria-label": t("nombreCol"), value: c.name, onchange: (e) => { c.name = e.target.value.trim() || c.name; pintaTodo(r); } }), el("button", { class: "plano ayuda", textContent: t("quitarCol"), onclick: () => { if (r.cols.length < 2) return; r.desc.columns = r.desc.columns.filter((x) => x !== c); r.cols = editables(r.desc); pintaTodo(r); } })))
