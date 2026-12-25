@@ -64,7 +64,7 @@ export const quedaGas = (S, f) => {
 // Cuántos días alcanza lo que se echó, según lo que la persona gasta por día
 export function sugerirDura(S, ech, f) {
   const L = S.dias.filter(d => d.f < f && d.ech), dias = L.reduce((a, d) => a + d.dura, 0); if (!ech) return 1;
-  if (!L.length) return Math.min(7, Math.max(1, Math.round(ech / (S.km * .22 * MONEDAS[S.moneda].f)))); // sin historia: unos 40 km por litro, solo para proponer
+  if (!L.length) return 0; // la primera vez lo dice la persona
   return Math.min(7, Math.max(1, Math.round(ech / (L.reduce((a, d) => a + d.ech, 0) / dias))));
 }
 
@@ -173,10 +173,10 @@ const finde = w => w === 0 || w >= 5, grupo = (S, w) => { const T = conRatos(S),
 export function espera(S) { const G = [grupo(S, 1), grupo(S, 5)]; return mapa(S).map((W, w) => { const { P } = G[finde(w) ? 1 : 0]; return W.map((c, y) => P[y].n ? (P[y].hora * 5 + (c.hora || 0) * c.n) / (5 + c.n) : null); }); }
 // Qué rato conviene un día, y si ya hay con qué asegurarlo: al menos 4 veces cada uno y una diferencia que no sea pura suerte
 export function consejo(S, f) {
-  const T = porRato(S).filter(x => x.n); if (!T.length) return { k: 'n', vacio: true }; if (T.length === 1) return { k: T[0].k === 'n' ? 'd' : 'n', probar: true, otra: T[0].k, horaOtra: T[0].hora };
+  const T = porRato(S).filter(x => x.n); if (!T.length) return { k: 'd', vacio: true }; if (T.length === 1) return { k: T[0].k, hora: T[0].hora, probar: true };
   const w = aFecha(f).getDay(), { L, v, P } = grupo(S, w), X = espera(S)[w], hay = P.map((p, y) => ({ ...p, hora: X[y] })).filter(x => x.n), propio = hay.length > 1, E = (propio ? hay : T).sort((a, b) => b.hora - a.hora), [a, b] = E;
   const va = k => { const q = L.filter(d => d.fr[k]).map(d => medir([d], k, v).hora), m = q.reduce((x, y) => x + y, 0) / q.length; return q.reduce((x, y) => x + (y - m) ** 2, 0) / (q.length - 1) / q.length; };
-  return { k: a.k, hora: a.hora, n: a.n, otra: b.k, horaOtra: b.hora, nOtra: b.n, seguro: propio && a.n >= 4 && b.n >= 4 && a.hora - b.hora > 2 * Math.sqrt(va(a.k) + va(b.k)) };
+  return { k: a.k, hora: a.hora, n: a.n, otra: b.k, horaOtra: b.hora, nOtra: b.n, propio, finde: finde(w), seguro: propio && a.n >= 4 && b.n >= 4 && a.hora - b.hora > 2 * Math.sqrt(va(a.k) + va(b.k)) };
 }
 // El rato de hoy contra los mismos ratos de antes: el que más se salió de lo normal
 export function contraSiempre(S, f) {
@@ -192,17 +192,20 @@ export function novedadRato(S, f) {
 }
 
 // ---- armar la semana ----
-// Cómo trabaja ahora: los ratos de los últimos 7 días que apuntó. Un rato se escribe "día|rato"
-export function planUsual(S) { const L = conRatos(S), f = L.at(-1)?.f; return f ? L.filter(d => d.f > mas(f, -7)).flatMap(d => FR.flatMap((k, y) => d.fr[k] ? [`${aFecha(d.f).getDay()}|${y}`] : [])).sort() : []; }
+// El punto de partida es lo que de verdad pasó en los últimos 7 días apuntados. Un rato se escribe "día|rato"
+const ultimos = S => { const L = conRatos(S), f = L.at(-1)?.f; return f ? L.filter(d => d.f > mas(f, -7)) : []; };
+export const hayPlan = S => { const L = conRatos(S); return L.length >= 5 && L[0].f <= mas(L.at(-1).f, -6); };
+export const planUsual = S => ultimos(S).flatMap(d => FR.flatMap((k, y) => d.fr[k] ? [`${aFecha(d.f).getDay()}|${y}`] : [])).sort();
+// Solo se suma o se resta lo que cambia; cada rato que se mueve dura lo mismo, para comparar las mismas horas
 export function sumaPlan(S, E, sel) {
-  let neto = 0, horas = 0; for (const c of sel) { const [w, y] = c.split('|').map(Number), h = (S.fh?.[FR[y]] || 180) / 60; if (E[w][y] === null) continue; neto += E[w][y] * h; horas += h; }
-  return { neto: neto - (sel.length ? S.fijo / 4.345 : 0), horas };
+  const r = juntar(ultimos(S)), u = planUsual(S), h = u.length ? r.min / 60 / u.length : 3, q = L => L.reduce((a, c) => { const [w, y] = c.split('|').map(Number); return a + (E[w][y] ?? 0); }, 0);
+  return sel.length ? { neto: r.neto + (q(sel) - q(u)) * h, horas: r.min / 60 + (sel.length - u.length) * h } : { neto: 0, horas: 0 };
 }
-// Los mismos ratos y los mismos días de descanso, puestos donde más dejan; nunca más de tres ratos en un día
+// La misma cantidad de ratos en los mismos días, puestos donde más dejan; nunca más de tres en un día
 export function planMejor(S, sel) {
-  const E = espera(S), por = {}, r = [], tope = new Set(sel.map(c => c[0])).size, L = E.flatMap((W, w) => W.map((q, y) => ({ w, y, q }))).filter(x => x.q !== null).sort((a, b) => b.q - a.q || (a.w + 6) % 7 - (b.w + 6) % 7);
-  const dias = E.map((W, w) => ({ w, q: W.filter(q => q !== null).sort((a, b) => b - a).slice(0, 3).reduce((a, q) => a + q, 0) })).sort((a, b) => b.q - a.q || (a.w + 6) % 7 - (b.w + 6) % 7).slice(0, tope).map(x => x.w);
-  for (const x of L) { if (r.length >= sel.length) break; if (dias.includes(x.w) && (por[x.w] || 0) < 3) { por[x.w] = (por[x.w] || 0) + 1; r.push(`${x.w}|${x.y}`); } } return r.sort();
+  const E = espera(S), por = {}, r = [], dias = new Set(sel.map(c => +c[0])), L = E.flatMap((W, w) => W.map((q, y) => ({ w, y, q }))).filter(x => x.q !== null && dias.has(x.w)).sort((a, b) => b.q - a.q || (a.w + 6) % 7 - (b.w + 6) % 7);
+  for (const w of dias) { const x = L.find(q => q.w === w); if (x) { por[w] = 1; r.push(`${w}|${x.y}`); } }
+  for (const x of L) { const c = `${x.w}|${x.y}`; if (r.length >= sel.length) break; if (!r.includes(c) && por[x.w] < 3) { por[x.w]++; r.push(c); } } return r.sort();
 }
 
 // ---- desde cuánto conviene un pedido ----

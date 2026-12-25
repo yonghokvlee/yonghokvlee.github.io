@@ -49,11 +49,11 @@ async function vida_(q, semilla, dame) {
     for (const [k, m, e] of L) {
       if (await p.locator(`[data-a=rato][data-v=${k}]`).getAttribute('aria-pressed') !== 'true') await toca('rato', k); if (o.cierres.length < 2) await leer();
       let r = e; const T = []; for (let i = 1; i < partes; i++) { const x = Math.round(r * (.3 + R() * .3)); T.push(x); r -= x; } T.push(r); await teclea(T.join('+'));
-      const H = Math.floor(m / 60), txt = `${H}${m % 60 ? '½' : ''}`; for (let v = 0; v < 3 && await p.locator(`[data-a=hora][data-v="${H}"]`).innerText() + (await p.locator(`[data-a=hora][data-v="${H}"]`).getAttribute('aria-pressed')) !== txt + 'true'; v++) await toca('hora', H);
+      const H = Math.floor(m / 60); if (await p.locator(`[data-a=hora][data-v="${H}"]`).getAttribute('aria-pressed') !== 'true') await toca('hora', H); if ((await p.locator('[data-a=media]').getAttribute('aria-pressed') === 'true') !== m % 60 > 0) await toca('media');
     }
     await toca('rato', 'gas'); if (o.cierres.length < 2) await leer();
     if (q.quien.includes('Excel')) { await toca('sub', 'km'); await teclea(Math.round(j.km)); await toca('subfin'); await p.waitForTimeout(25); } if (j.otro) { await toca('sub', 'otro'); await leer(); await teclea(Math.round(j.otro)); await toca('subfin'); await p.waitForTimeout(25); }
-    if (j.ech) { await teclea(Math.round(j.ech)); const sug = await p.locator('[data-a=dura][aria-pressed=true]').getAttribute('data-v'), quiere = Math.min(7, Math.max(1, Math.round(j.dura + g() * .6))); if (+sug !== quiere && R() < .8) await toca('dura', quiere); }
+    if (j.ech) { await teclea(Math.round(j.ech)); const Q = p.locator('[data-a=dura][aria-pressed=true]'), sug = await Q.count() ? await Q.getAttribute('data-v') : 0, quiere = Math.min(7, Math.max(1, Math.round(j.dura + g() * .6))); if (+sug !== quiere && (!sug || R() < .8)) await toca('dura', quiere); }
     await toca('sig'); if (await hay('.hoja')) await toca('sig'); const seg1 = seg - s0; const x = await leer(); if (primera || /Hasta ahora no|menos por hora|más por hora que|mejor marca|less an hour|more an hour than|best yet|더 남았어요|덜 남았어요|최고 기록/.test(x)) o.nuevas = (o.nuevas || 0) + 1; o.cierres.push({ toques: toques - t0, seg: seg1, d: j.d });
     if (q.fijo && await hay('.vista [data-a=fijo]')) { await toca('fijo'); await leer(); await teclea(Math.round(q.fijo * F)); await toca('numok'); await p.waitForTimeout(25); } await toca('fin'); return x;
   }
