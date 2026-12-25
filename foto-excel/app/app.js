@@ -240,7 +240,8 @@
   const yaGuardado = (r) => (r.muestra || duplicado(r) ? null : ARCHIVO.repetido(S.docs, r) || (enLibro(r) ? { nombre: r.destino.nombre } : null));
   const libros = new WeakMap(), enLibro = (r) => { if (!r.destino || !r.destino.bytes || r.desc.nuevo) return false; if (!libros.has(r)) { let x = null; try { x = XL.filas(XL.open(r.destino.bytes), r.destino.hoja, r.desc.headerRow); } catch { /* 못 읽으면 견주지 않는다 */ } libros.set(r, x); } const x = libros.get(r); return !!x && ARCHIVO.enExcel(x, r); };
   const dudasComun = (r) => r.cols.filter((c) => esComun(r, c) && seria(filasDe(r)[0][c.c]));
-  const filasMal = (r) => filasDe(r).map((_, i) => i).filter((i) => dudasFila(r, i).length || !colsFila(r).some((c) => filasDe(r)[i][c.c].text));
+  const filaVacia = (r, i) => { const cs = colsFila(r); return cs.length > 0 && !cs.some((c) => filasDe(r)[i][c.c].text); }; // 한 장짜리 양식처럼 모든 값이 위에 있으면 줄은 비어 있어도 된다
+  const filasMal = (r) => filasDe(r).map((_, i) => i).filter((i) => dudasFila(r, i).length || filaVacia(r, i));
   // 저장하기 전에 풀어야 할 것의 수: 의심되는 칸이 남은 줄, 모든 줄에 같은 값, 안 맞는 합계, 겹친 서류, 엑셀에 없는 열
   const faltan = (r) => filasMal(r).length + (dudasComun(r).length ? 1 : 0) + (sumasMal(r).length && !r.sumaVista ? 1 : 0) + ((duplicado(r) || yaGuardado(r)) && !r.dupVista ? 1 : 0) + (preguntaLugar(r).length ? 1 : 0);
 
@@ -282,7 +283,7 @@
   }
   const colsFila = (r) => r.cols.filter((c) => !esComun(r, c) && !esVacia(r, c)), dudasFila = (r, i) => colsFila(r).filter((c) => seria(filasDe(r)[i][c.c]));
   // 카드로 크게 보여 줄 줄: 의심 칸이 남은 줄과 사람이 고치려고 연 줄. 나머지는 아래 표에 모인다
-  const enTarjeta = (r, i) => r.abierta === i || dudasFila(r, i).length > 0 || !colsFila(r).some((c) => filasDe(r)[i][c.c].text);
+  const enTarjeta = (r, i) => r.abierta === i || dudasFila(r, i).length > 0 || filaVacia(r, i);
   const chica = (x, c) => [x.qs && x.qs.length ? recorte(x.qs, innerWidth < 900 ? 25 : 28) : el("i", { class: "hueco" }), el("span", { textContent: c.type === "date" && x.text ? fecha(x.text) : x.text })];
   const abrirFila = (r, i, c) => { const antes = r.abierta; r.abierta = i; if (S.marcar) S.marcar(i); pintaFilas(r); cuentaPie(r); const f = $("fila-" + i); if (antes === i) return; f.scrollIntoView({ block: "center" }); const x = c && $("c" + c.c + "-" + i); if (x) { x.focus({ preventScroll: true }); x.type === "text" && x.select(); } };
   // 의심되는 칸이 있는 줄은 그 칸만 크게 보여 준다. 사람이 누른 줄은 모든 칸을 바로 고칠 수 있게 연다
@@ -294,7 +295,7 @@
   }
   // 또렷한 줄은 엑셀처럼 한 표에 모은다. 칸마다 위에는 사진에서 오린 글자, 아래에는 엑셀에 들어갈 값
   function tablaFilas(r) {
-    const I = filasDe(r).map((_, i) => i).filter((i) => !enTarjeta(r, i)), cols = colsFila(r); if (!I.length) return el("div", { id: "tabla" });
+    const I = filasDe(r).map((_, i) => i).filter((i) => !enTarjeta(r, i)), cols = colsFila(r); if (!I.length || !cols.length) return el("div", { id: "tabla" });
     const suma = (c) => { const v = filasDe(r).map((f) => ARCHIVO.numero(f[c.c].text)); return c.type === "number" && filasDe(r).length > 2 && /^(qty|amount|cartons|weight|hours|extra|tax|debit|credit)$/.test(TABLA.concept(c.name) || "") && v.every((x) => x !== null) ? Math.round(v.reduce((a, b) => a + b, 0) * 100) / 100 : null; }, sumas = cols.map(suma);
     return el("div", { id: "tabla" }, el("div", { class: "rejilla", tabIndex: 0, role: "region", "aria-label": t("columnas") }, el("table", {}, el("thead", {}, el("tr", {}, el("th", {}), cols.map((c) => el("th", { class: c.type === "number" ? "n" : "", textContent: c.name })))), el("tbody", {}, I.flatMap((i) => { const f = filasDe(r)[i], p = cols.find((c) => TABLA.concept(c.name) === "price"), a = p && precioAntes(r, f); return [
       el("tr", { id: "fila-" + i, onclick: (e) => abrirFila(r, i, cols[e.target.closest("td")?.cellIndex - 1]) }, el("th", {}, el("button", { "aria-label": t("cambiarFila", { n: i + 1 }), title: t("cambiarFila", { n: i + 1 }) }, String(i + 1))), cols.map((c) => el("td", { class: c.type === "number" ? "n" : "" }, chica(f[c.c], c)))),
@@ -331,7 +332,8 @@
   const fondo = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting && S.r && $("fondo") === e.target) { fondo.disconnect(); S.r.mirada = true; cuentaPie(S.r); } }, { rootMargin: "0px 0px -70px" });
   function cuentaPie(r) {
     const n = faltan(r), k = filasDe(r).length; let b = $("b-guardar"); if (!b) { b = el("button", { id: "b-guardar", class: "gran" }); pieCon(b); }
-    b.onclick = () => (faltan(r) ? siguiente(r) : !r.mirada ? ira($("fondo"), "end") : guardar(r)); b.dataset.paso = n ? "duda" : r.mirada ? "listo" : "mirar"; b.disabled = !k; b.textContent = n ? t("quedan", { n }) : t(r.mirada ? "guardarN" : "compararN", { n: k });
+    const antes = b.dataset.paso; // 다른 말이 적혀 있던 자리가 저장 버튼으로 바뀌는 순간에 누른 것은 저장이 아니다
+    b.onclick = () => (faltan(r) ? siguiente(r) : !r.mirada ? ira($("fondo"), "end") : guardar(r)); b.dataset.paso = n ? "duda" : r.mirada ? "listo" : "mirar"; if (b.dataset.paso !== "listo") r.pausa = 0; else if (antes && antes !== "listo") { r.pausa = Date.now() + 700; setTimeout(() => { if (S.r === r && $("b-guardar")) cuentaPie(r); }, 720); } b.disabled = !k || Date.now() < (r.pausa || 0); b.textContent = n ? t("quedan", { n }) : t(r.mirada ? "guardarN" : "compararN", { n: k });
   }
   // 서류에는 있는데 쓰던 엑셀에는 자리가 없는 값. 답을 들어야 저장한다. 한 번 "없이 계속"을 고르면 그 엑셀에서는 다시 묻지 않는다
   function sinLugar(r) {

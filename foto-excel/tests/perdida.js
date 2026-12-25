@@ -27,6 +27,9 @@ const MIME = { html: "text/html", js: "text/javascript", css: "text/css", wasm: 
     const [c, p] = await nuevo(); await pon(p, F[0]); await p.goBack(); await p.waitForSelector("#b-seguir"); await p.click("#b-seguir"); await p.waitForSelector("#b-guardar"); await p.goBack(); await p.waitForSelector("#b-seguir"); assert.equal(p.url(), url); await c.close();
   }, "사진이 아니면 무엇이 문제인지 말하고 다음 사진으로 간다": async () => {
     const [c, p] = await nuevo(); await p.setInputFiles("#galeria", [{ name: "x.jpg", mimeType: "image/jpeg", buffer: Buffer.from("no") }, F[0]]); await p.waitForSelector("#b-salta"); assert(/JPG/.test(await p.innerText("main"))); await p.click("#b-salta"); await p.waitForSelector("#b-guardar", { timeout: 60000 }); await c.close();
+  }, "표 없이 칸만 있는 한 장짜리 양식도 저장된다": async () => {
+    await h.setContent(`<body style="font:24px sans-serif;padding:40px"><h2>BOLETA DE DEPOSITO</h2>${[["Fecha", "02/11/2026"], ["Boleta", "37606302"], ["Nombre", "Ana Paz"], ["Cuenta", "87-8043-7633"], ["Monto", "Q 10,475.87"]].map(([a, v]) => `<p>${a}: <b>${v}</b></p>`).join("")}`); const x = { name: "boleta.jpg", mimeType: "image/jpeg", buffer: await h.screenshot({ type: "jpeg", quality: 88 }) };
+    const [c, p] = await nuevo(); await pon(p, x); await guarda(p); assert.equal(await filas(p), 1); await c.close();
   }, "첫 읽기 전에 인터넷이 끊겨도 사진이 남는다": async () => {
     const c = await b.newContext({ locale: "es-GT", viewport: { width: 390, height: 780 } }), p = await c.newPage(); p.setDefaultTimeout(20000); await p.goto(url); await c.setOffline(true); await p.click("#b-saltar"); await p.setInputFiles("#galeria", F[0]); await p.waitForSelector("#b-salta"); assert(/internet/.test(await p.innerText("main"))); await c.setOffline(false); await p.click("#b-salta"); await p.waitForSelector("#b-guardar", { timeout: 60000 }); await c.close();
   } };

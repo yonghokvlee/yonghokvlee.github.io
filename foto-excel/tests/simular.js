@@ -36,7 +36,7 @@ async function usuario(nav, url, u, i) {
     const chicos = [...document.querySelectorAll("button,select,summary,input")].filter((e) => ve(e) && e.type !== "file" && Math.min(e.getBoundingClientRect().height, e.getBoundingClientRect().width) < 40).map((e) => (e.className || e.id || e.tagName) + Math.round(e.getBoundingClientRect().width) + "x" + Math.round(e.getBoundingClientRect().height));
     const palidos = [...document.querySelectorAll("main *,footer *,header *")].filter((e) => ve(e) && !e.disabled && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())).filter((e) => { const f = fondo(e); if (!f) return false; const a = lum(rgb(getComputedStyle(e).color)), b = lum(f); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05) < 4.5; }).map((e) => e.className + ":" + e.textContent.slice(0, 20));
     return { donde, ancho: document.documentElement.scrollWidth <= innerWidth, chicos: [...new Set(chicos)], palidos: [...new Set(palidos)], hueco: /undefined|null|\{[a-z]\}|NaN/.test(document.body.innerText) };
-  }, donde)); await mira("inicio"); let toques = 0; const toca = async (s) => { await p.click(s); toques++; };
+  }, donde)); await mira("inicio"); let toques = 0; const toca = async (s) => { if (s) await p.click(s); toques++; };
   if (u.destino === "tel") { await toca("#b-destino"); await p.setInputFiles("#archivo", ruta); await toca("#b-usar"); }
   if (u.destino === "pc") { await toca("#b-destino"); await p.waitForSelector(".opcion:has-text('Registro')"); await toca(".opcion:has-text('Registro')"); }
   R.preparar = toques;
