@@ -42,5 +42,5 @@ export function pintarCaja(g, x, y, t, u = 0) {
   const c = dibujo('caja'), p = dibujo('tapa'), w = t * 0.78, h = (w * c.height) / c.width, a = t * 0.86, b = (a * p.height) / p.width, e = Math.max(0, Math.min(1, u));
   g.save(); g.translate(x, y); g.imageSmoothingQuality = 'high'; g.fillStyle = 'rgba(12,16,34,.28)'; g.beginPath(); g.ellipse(0, h * 0.99, w * 0.5, t * 0.05, 0, 0, 7); g.fill();
   g.globalAlpha = 1 - Math.max(0, e - 0.7) / 0.3; g.drawImage(c, -w / 2, 0, w, h);
-  g.translate(e * t * 0.34, -Math.sin(e * Math.PI * 0.6) * t * 0.6); g.rotate(e * 0.9); g.globalAlpha = 1 - Math.max(0, e - 0.5) * 2; g.drawImage(p, -a / 2, -b * 0.86, a, b); g.restore();
+  g.translate(e * t * 0.2, -Math.sin(e * Math.PI * 0.6) * t * 0.24); g.rotate(e * 0.5); g.globalAlpha = 1 - Math.max(0, Math.min(1, (e - 0.3) * 2)); g.drawImage(p, -a / 2, -b * 0.86, a, b); g.restore();
 }

@@ -103,7 +103,7 @@ export function remache(g, x, y, r = 6) {
 export function encima(g, pts, centro, medio, desde, t, w = GROSOR, brillo = 0) {
   const a = Math.max(desde, centro - medio), b = Math.min(pts.length - 1, centro + medio), k = medio * 0.62;
   if (b <= a) return;
-  if (centro - k > a) { camino(g, pts, centro - k, Math.min(b, centro + k)); g.lineCap = 'butt'; g.strokeStyle = 'rgba(5,11,26,.2)'; g.lineWidth = w * 1.6; g.stroke(); g.lineWidth = w * 1.3; g.stroke(); }
+  if (centro - k > a) { camino(g, pts, centro - k, Math.min(b, centro + k)); g.lineCap = 'butt'; g.strokeStyle = 'rgba(5,11,26,.22)'; g.lineWidth = w * 1.62; g.stroke(); g.lineWidth = w * 1.34; g.stroke(); g.strokeStyle = t.oscuro; g.globalAlpha = 0.75; g.lineWidth = w * 1.14; g.stroke(); g.globalAlpha = 1; }
   hebra(g, pts, a, b, t, w, { sombra: null, tope: 'butt', brillo });
 }
 
