@@ -45,6 +45,15 @@ test('avisos: antes de cada cita y la noche anterior solo si mañana hay citas',
   assert.equal(C.avisos(base(), hoy).length, 0);
 });
 test('WhatsApp: código de país', () => { const s = base(); assert.equal(C.telWa(s, '5555-1234'), '50255551234'); assert.equal(C.telWa(s, '+502 5555 1234'), '50255551234'); assert.equal(C.telWa(s, ''), ''); });
+test('la copia del día sigue en el mismo archivo y nunca saca a los días anteriores', () => {
+  const d = '2026-12-25', n = 'silla-llena-' + d;
+  assert.deepEqual(C.nombresCopia([], d, 480), [`${n}.json`, `${n}-0480.json`]);
+  assert.deepEqual(C.nombresCopia([`${n}.json`, `${n}-0480.json`], d, 481), [`${n}-0480.json`, `${n}-0481.json`]);
+  assert.equal(C.nombresCopia([`${n}-0480.json`], d, 480)[1], `${n}-0481.json`);
+  assert.equal(C.nombresCopia(['silla-llena-2026-12-24-0900.json'], d, 480)[0], `${n}.json`);
+  const hay = ['silla-llena-2026-12-23.json', 'silla-llena-2026-12-24.json', `${n}.json`, `${n}-0480.json`, `${n}-0481.json`, 'otra cosa.json'];
+  assert.deepEqual(C.copiasViejas(hay, 2), ['silla-llena-2026-12-23.json']); assert.deepEqual(C.copiasViejas(hay, 3), []);
+});
 test('una copia cortada o cambiada no se acepta', () => {
   const s = base(); pon(s, 'Ñandú', MIE, 600); const t = C.empaca(s, 'x'); assert.deepEqual(C.abre(t).s.cit, s.cit);
   for (const n of [0, 5, t.length >> 1, t.length - 1]) assert.equal(C.abre(t.slice(0, n)), null); assert.equal(C.abre(t.replace('150', '151')), null);

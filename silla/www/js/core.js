@@ -274,3 +274,16 @@ export function abre(t) {
     const b = nuevo(); return { s: { ...b, ...s, cfg: { ...b.cfg, ...s.cfg } }, cuando: o.cuando };
   } catch { return null; }
 }
+
+/* ---- copias de cada día en Documentos ---- */
+const COPIA = /^silla-llena-(\d{4}-\d\d-\d\d)(?:-(\d{4}))?\.json$/;
+/** Dónde va la copia de hoy: sobre la última de hoy o, si Android no deja escribirla, en una nueva que quede después de esa. */
+export function nombresCopia(hay, d, h) {
+  const n = Math.max(-1, ...hay.map(f => COPIA.exec(f)).filter(m => m?.[1] === d && m[2]).map(m => +m[2])), pon = q => `silla-llena-${d}${q < 0 ? '' : '-' + String(q).padStart(4, '0')}.json`;
+  return [pon(n), pon(Math.max(h, n + 1))];
+}
+/** Las copias que ya sobran: se cuentan días, no archivos. */
+export function copiasViejas(hay, dias) {
+  const l = hay.map(f => COPIA.exec(f)).filter(Boolean), quedan = new Set([...new Set(l.map(m => m[1]))].sort().slice(-dias));
+  return l.filter(m => !quedan.has(m[1])).map(m => m[0]);
+}

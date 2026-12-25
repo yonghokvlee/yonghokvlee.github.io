@@ -1,6 +1,6 @@
 // Guardado. Dos archivos que se turnan: si el teléfono se apaga a medio escribir, el otro sigue entero.
 // Además, una copia por día en Documentos, que no se borra al desinstalar la app.
-import { abre, empaca, nuevo, ahora } from './core.js';
+import { abre, empaca, nuevo, ahora, nombresCopia, copiasViejas } from './core.js';
 
 const cap = globalThis.Capacitor, nativo = !!cap?.isNativePlatform?.();
 const Fs = nativo && cap.registerPlugin('Filesystem'), Sh = nativo && cap.registerPlugin('Share');
@@ -45,13 +45,13 @@ let pendiente = '';
 async function copiaDiaria(t) {
   pendiente = ''; const d = ahora().d;
   try {
-    const pon = n => Fs.writeFile({ path: `${DOC}/silla-llena-${n}.json`, directory: 'DOCUMENTS', data: t, encoding: 'utf8', recursive: true });
-    // Android no deja escribir encima de un archivo que dejó otra instalación: entonces va con la hora en el nombre
-    try { await pon(d); } catch (e) { console.warn('copia: ' + (e?.message || e)); await pon(`${d}-${String(ahora().h).padStart(4, '0')}`); }
+    const mira = async () => (await Fs.readdir({ path: DOC, directory: 'DOCUMENTS' })).files.map(f => f.name);
+    const [misma, otra] = nombresCopia(await mira().catch(() => []), d, ahora().h);
+    const pon = n => Fs.writeFile({ path: `${DOC}/${n}`, directory: 'DOCUMENTS', data: t, encoding: 'utf8', recursive: true });
+    // Android no deja escribir encima de un archivo que dejó otra instalación: entonces va con la hora en el nombre, y las que siguen van sobre esa
+    try { await pon(misma); } catch (e) { console.warn('copia: ' + (e?.message || e)); await pon(otra); }
     Object.assign(estadoCopia, { dia: d, mal: false });
-    const { files } = await Fs.readdir({ path: DOC, directory: 'DOCUMENTS' });
-    const viejas = files.map(f => f.name).filter(n => /^silla-llena-\d{4}-\d\d-\d\d(-\d{4})?\.json$/.test(n)).sort().slice(0, -DIAS);
-    for (const n of viejas) await Fs.deleteFile({ path: `${DOC}/${n}`, directory: 'DOCUMENTS' }).catch(() => {});
+    for (const n of copiasViejas(await mira(), DIAS)) await Fs.deleteFile({ path: `${DOC}/${n}`, directory: 'DOCUMENTS' }).catch(() => {});
   } catch { estadoCopia.mal = true; }
 }
 export const alSalir = () => { if (pendiente) { clearTimeout(reloj); return copiaDiaria(pendiente); } };

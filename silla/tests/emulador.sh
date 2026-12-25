@@ -23,6 +23,7 @@ if ! ( cd pruebas && maestro test ../tests/flujo-despues.yaml ); then
 fi
 echo "== avisos programados"; adb shell dumpsys alarm | grep -c "$APP" | tee pruebas/alarmas.txt; [ "$(cat pruebas/alarmas.txt)" -gt 0 ] || falla
 echo "== copia en Documentos después de desinstalar"; sleep 4; adb uninstall $APP; adb shell ls -l "/sdcard/Documents/Silla\ Llena/" | tee pruebas/copia.txt
-F=$(adb shell ls "/sdcard/Documents/Silla\ Llena/" | tr -d '\r' | tail -1); adb pull "/sdcard/Documents/Silla Llena/$F" pruebas/copia.json
+# La última escrita: si Android no dejó escribir encima de la primera, hay otra con la hora en el nombre
+F=$(adb shell ls -t "/sdcard/Documents/Silla\ Llena/" | tr -d '\r' | head -1); adb pull "/sdcard/Documents/Silla Llena/$F" pruebas/copia.json
 node -e "import('./www/js/core.js').then(C=>{const o=C.abre(require('fs').readFileSync('pruebas/copia.json','utf8'));if(!o||!o.s.cli.some(c=>c.n==='Karla Mendez')||!o.s.cit.length)throw new Error('copia mala');console.log('copia entera:',o.s.cit.length,'cita,',o.s.cli.length,'persona')})"
 adb logcat -d | grep -E "FATAL|Uncaught" > pruebas/errores.txt || true; cat pruebas/errores.txt; ! grep FATAL pruebas/errores.txt
