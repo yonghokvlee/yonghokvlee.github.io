@@ -41,3 +41,14 @@ h1{font-size:28px;line-height:1.2;font-weight:400;text-wrap:balance}.sub{opacity
 .doce{margin:4px 0 16px}.doce .cara{scale:1.45}.doce span:nth-child(even) .cara{translate:0 5px}
 #a:lang(ko) .boca{font-size:27px}
 .mano{transition:height .25s}.primera .mano{height:252px}@media(max-height:680px){.primera .mano{height:200px}}
+/* Los faroles con palabras: cada uno es un botón entero. */
+.fas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 -12px;transition:transform .2s,opacity .2s}.fas.sale{transform:translateY(40px);opacity:0}
+.fa{display:flex;flex-direction:column;align-items:stretch;font-family:D,K,sans-serif;font-size:17px;line-height:1.1;color:#fff;text-align:center;transition:transform .14s;animation:cuelga .45s cubic-bezier(.2,1.4,.4,1) both}.fa:nth-child(2){animation-delay:.06s}.fa:nth-child(3){animation-delay:.12s}@keyframes cuelga{from{transform:translateY(-26px) rotate(-3deg);opacity:0}}
+.fa span{background:var(--f);padding:0 3px;height:35px;display:flex;align-items:center;justify-content:center;border-bottom:2px solid #0002}.fa i{display:block;height:11px;background:#4A2A1C;margin:0 18px}.fa i+span{clip-path:polygon(16% 0,84% 0,100% 100%,0 100%);height:39px;padding-top:4px}.fa span:nth-last-child(2){clip-path:polygon(0 0,100% 0,84% 100%,16% 100%);height:39px;padding-bottom:4px;border:0}
+.f0{--f:#C93227}.f1{--f:#17766A}.f2{--f:#23509E}.fa:active,.fa.va{transform:scale(1.05) translateY(-6px)}.fa.va{filter:brightness(1.15)}
+.fas.uno .fa span.fa,.fas.uno span{height:84px;padding:0 14px;clip-path:polygon(16% 0,84% 0,100% 22%,100% 78%,84% 100%,16% 100%,0 78%,0 22%)}
+.toca{text-align:center;margin:0 0 8px;font-family:D,K,sans-serif;font-size:19px;color:#fff;-webkit-text-stroke:5px var(--ce);paint-order:stroke fill}.boca.alta{margin-top:40px;min-height:66px}
+.gran{position:absolute;z-index:6;left:50%;bottom:8%;font-family:D,K,sans-serif;font-size:62px;line-height:1;color:#F6C445;-webkit-text-stroke:12px #16181A;paint-order:stroke fill;white-space:nowrap;translate:-50% 0;animation:gran .5s cubic-bezier(.2,1.7,.4,1);transition:.3s}@keyframes gran{from{transform:scale(.1) rotate(-12deg)}}.gran.chica{bottom:auto;top:0;font-size:44px}
+.dos2 small{display:block;font-size:17px;line-height:1.4;margin:12px 0 16px}.dos2 p{min-height:0}.pie{display:flex;gap:14px;position:relative;z-index:2}.pie .lk{width:auto;flex:1;font-size:15.5px;line-height:1.25}.man h1{margin-bottom:8px}
+@media(max-height:680px){.fa{font-size:15.5px}.fa span{height:29px}.fa i+span,.fa span:nth-last-child(2){height:33px}.gran{font-size:52px}.boca.alta{margin-top:34px;min-height:52px}}
+.lee .esc{margin-bottom:210px;transition:margin .3s}.lee .gran{display:none}.lee #b{min-height:50px}.dos2 .go{margin-top:14px}.dos2 small{margin-bottom:0}@media(max-height:680px){.lee .esc{margin-bottom:190px}}

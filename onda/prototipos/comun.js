@@ -1,4 +1,0 @@
-import { animal } from "../www/animales.js"; import * as S from "../www/saju.js"; import * as Son from "../www/sonido.js";
-export { animal, S, Son }; export const $ = s => document.querySelector(s), A = document.getElementById("a"), espera = ms => new Promise(r => setTimeout(r, ms));
-export const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"], DIA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"], NOM = ["rata", "buey", "tigre", "conejo", "dragón", "serpiente", "caballo", "cabra", "mono", "gallo", "perro", "cerdo"];
-export const barajar = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [l[i], l[k]] = [l[k], l[i]]; } return l; };
