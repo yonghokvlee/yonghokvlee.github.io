@@ -1,4 +1,5 @@
 // PDF mínimo: líneas, texto Helvetica e imágenes de 1 bit para letras que Helvetica no tiene (coreano).
+import { comprime } from './comprime.js';
 const AN = '278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584'.split(' ').map(Number);
 const base = c => c.normalize('NFD')[0];
 export const anchoTexto = (s, t) => [...s].reduce((a, c) => { const k = base(c).charCodeAt(0); return a + (k > 0x2e80 ? 1000 : AN[k - 32] ?? 556); }, 0) * t / 1000;
@@ -37,8 +38,8 @@ export class PDF {
   imagen(s, neg) {
     const k = (neg ? 'b' : 'n') + s; if (this.im.has(k)) return this.im.get(k);
     const m = this.letras ? this.letras(s, neg) : { w: 8, h: 1, bits: new Uint8Array(1), razon: s.length, alto: 1, baja: 0.2 };
-    let hex = ''; for (const b of m.bits) hex += b.toString(16).padStart(2, '0');
-    const n = this.nuevo(`<</Type/XObject/Subtype/Image/ImageMask true/Width ${m.w}/Height ${m.h}/BitsPerComponent 1/Decode[1 0]/Filter/ASCIIHexDecode/Length ${hex.length + 1}>>stream\n${hex}>\nendstream`);
+    let z = ''; for (const b of comprime(m.bits)) z += String.fromCharCode(b);
+    const n = this.nuevo(`<</Type/XObject/Subtype/Image/ImageMask true/Width ${m.w}/Height ${m.h}/BitsPerComponent 1/Decode[1 0]/Filter/FlateDecode/Length ${z.length}>>stream\n${z}\nendstream`);
     const r = { ...m, id: 'I' + n, n }; this.im.set(k, r); return r;
   }
   dibujo() { return new Dibujo(this); }

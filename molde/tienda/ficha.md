@@ -16,7 +16,8 @@ Tome la cinta, ponga las medidas y Molde Cabal le dibuja el molde a la medida, e
 • ¿Quiere otro escote o un ruedo más abierto? Cambie las líneas con el dedo.
 • Saque hasta 5 tallas juntas, o un archivo DXF para el taller.
 • La costura ya va incluida: usted escoge cuánta.
-• Los pasos para coser, uno por uno.
+• Vea la prenda en 3D y cuánta tela necesita.
+• Los pasos para coser, uno por uno, con dibujos.
 
 No pide cuenta y funciona sin internet. Sus medidas se quedan en su teléfono.
 
@@ -35,7 +36,8 @@ Outgrown uniform? A dress in mind but no pattern? Grab a tape measure, enter a f
 • Want a deeper neckline or a wider hem? Drag the lines with your finger.
 • Nest up to 5 sizes in one pattern, or export a DXF file for pattern CAD.
 • Seam allowance is built in, and you choose how wide.
-• Step-by-step sewing instructions.
+• See the garment in 3D, and how much fabric to buy.
+• Step-by-step sewing instructions with drawings.
 
 No account needed, and it works offline. Your measurements stay on your phone.
 
@@ -54,7 +56,8 @@ Patterns are calculated from your measurements. Always sew a test version in che
 • 목둘레나 밑단을 바꾸고 싶으면 손가락으로 선을 끌어 고치세요.
 • 사이즈 5개까지 한 장에 겹쳐 뽑거나, 공장용 DXF 파일로 내보낼 수 있어요.
 • 시접이 들어 있고, 폭은 직접 고를 수 있어요.
-• 만드는 순서를 한 단계씩 알려 드려요.
+• 완성된 옷을 3D로 보고, 원단이 얼마나 필요한지 알 수 있어요.
+• 만드는 순서를 그림과 함께 한 단계씩 알려 드려요.
 
 가입하지 않아도 되고 인터넷 없이도 쓸 수 있어요. 치수는 내 휴대전화에만 저장돼요.
 

@@ -341,7 +341,7 @@ export function crearProbador() {
     if (marco) { clearTimeout(tEnc); tEnc = setTimeout(() => { if (act) { encuadrar(); pide(); } }, 900); } else encuadrar(true); medida(medidaK); if (abierto) suelta(); tMov = 1; pide(); // la vista espera quieta mientras se mueve la cinta, para que se note el cambio
   }
   function encuadrar(ya) { // se deja aire arriba y abajo; al soltar la cinta la vista se acomoda
-    const a = act.conPiernas ? act.C.yw - 75 : Math.min(act.arriba, 0) - 25, b = Math.max(act.piso + 12, act.abajo + 40), foco = act.conPiernas ? [a, act.abajo + 45] : [a, act.abajo + 55]; quiere = { y: -(foco[0] + foco[1]) / 2 * E, h: (foco[1] - foco[0]) * E, w: 0 };
+    const a = act.conPiernas ? act.C.yw - 75 : Math.min(act.arriba, 0) - 25, b = Math.max(act.piso + 12, act.abajo + 40), foco = act.conPiernas ? [a, act.abajo + 35] : [a + 12, act.abajo + 32]; quiere = { y: -(foco[0] + foco[1]) / 2 * E, h: (foco[1] - foco[0]) * E, w: 0 };
     let x = 0; for (const m of mallas) for (let i = 0; i < m.meta.length; i += 9) x = Math.max(x, Math.abs(m.meta[i])); quiere.w = x * 2.15; if (ya) marco = { ...quiere };
   }
   function medida(k) {

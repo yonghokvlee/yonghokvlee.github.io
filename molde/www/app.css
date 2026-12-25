@@ -110,7 +110,7 @@ table thead td{border:0}
 .mapah{display:block;width:100%;max-height:300px;margin:4px 0 16px}.mapah rect{fill:#fff;stroke:var(--linea);stroke-width:1;vector-effect:non-scaling-stroke}.mapah path{fill:#FFC62940;stroke:var(--tinta);stroke-width:1.4;vector-effect:non-scaling-stroke}.mapah text{font-family:C,sans-serif;font-weight:600;fill:var(--suave)}
 .comparte{position:absolute;right:4px;top:4px;color:#fff}.tomas{-webkit-mask:linear-gradient(90deg,#000 90%,#0003);mask:linear-gradient(90deg,#000 90%,#0003)}#app.proy:has(.mando.fuera) .mapa{display:none}
 .lista{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:15px;color:var(--tinta)}
-@media(max-height:700px){.tablero #mesa{height:clamp(190px,calc(100dvh - 444px),300px)}.tablero #mesa:has(.nums){min-height:200px}.tablero #mesa:has(.nums) .mesa{height:200px}}
+@media(max-height:700px){.tablero #mesa{height:clamp(190px,calc(100dvh - 418px),300px)}.tablero #mesa:has(.nums){min-height:200px}.tablero #mesa:has(.nums) .mesa{height:200px}}
 .fijo{position:sticky}.lupa{position:absolute;right:4px;top:8px;color:#fff}#hoja .grande{overflow:auto;max-height:74dvh;margin:0 -16px;background:var(--mesa)}.grande svg{display:block;width:max(100%,600px);max-height:none!important;height:auto!important}td small{display:block;font-weight:400;color:var(--suave)}
 .cambio{margin:0 0 12px;padding:10px 12px;background:#FFF3C9;font-size:16px}.cambio p{margin:0 0 2px}.cambio .lk{margin-right:18px}
 #hoja .panel{z-index:2}
