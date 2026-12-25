@@ -6,8 +6,8 @@ appId: com.yonghokvlee.apuntemelo
 - tapOn: {id: "q"}
 - inputText: "Beto pan 5"
 - pressKey: Enter
-- assertVisible: "Fiado Q5"
-- tapOn: "Apuntar"
+# Cliente conocido y todo claro: queda apuntado sin otro toque
+- extendedWaitUntil: {visible: ".*Queda debiendo Q20.*", timeout: 10000}
 - extendedWaitUntil: {visible: ".*Cerrar el día.*", timeout: 10000}
 - tapOn: ".*Cerrar el día.*"
 - assertVisible: "Su día"

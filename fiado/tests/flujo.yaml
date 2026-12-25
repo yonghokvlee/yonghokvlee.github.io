@@ -8,10 +8,10 @@ appId: com.yonghokvlee.apuntemelo
 - tapOn: {id: "q"}
 - inputText: "Beto pan 15"
 - pressKey: Enter
-- assertVisible: "Fiado Q15"
+- extendedWaitUntil: {visible: ".*Queda debiendo Q15.*", timeout: 10000}
 - takeScreenshot: 2-confirmar
 - tapOn: "Apuntar"
-- extendedWaitUntil: {visible: "Clientes", timeout: 10000}
+- extendedWaitUntil: {visible: ".*Beto.*", timeout: 10000}
 - takeScreenshot: 3-lista
 - stopApp
 - launchApp

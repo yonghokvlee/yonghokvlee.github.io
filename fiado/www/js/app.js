@@ -128,7 +128,7 @@ const portada = () => `<header class="pasta"><div class="cab"><div class="leng">
     <div class="etiqueta"><div><b>¡Apúntemelo!</b><input id="pt" value="${e(db.tienda)}" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="${et('tienda')}" placeholder="${et('suTienda')}"></div></div></header>
     <main><h1>${et('promesaA')}</h1><div class="dice" aria-hidden="true">${IC.mic}<span id="dice"></span></div>
     <div class="prueba" aria-label="${et('ejemplo')}" data-ej="${et('muestraT')}">${valeH({ ...MUESTRA[db.idioma], tipo: 'fio', no: 1 })}</div>
-    <button class="liga pasa" data-a="pasar">${et('yaTengo')}</button></main>`;
+    <button class="liga pasa" data-a="pasar">${et('yaTengo')}</button>${window.ejemploListo ? `<button class="liga pasa" data-a="ejemplo">${window.ejemploListo[db.idioma]}</button>` : ''}</main>`;
 // La muestra enseña la app en segundos: se dice como en el mostrador, la app hace la cuenta y, al pagar, se sella.
 const MUESTRA = {
   es: { nombre: 'Doña Marta', items: [{ n: '3 Cocas', q: 3, u: 1200, c: 3600 }, { n: 'un cartón de huevos', q: 1, c: 3800 }], voz: ['Doña Marta, 3 Cocas de a 12 y un cartón de huevos 38', 'Doña Marta pagó todo'] },
@@ -261,7 +261,7 @@ async function compartir() {
   const n = N(), f = `${norm(P.c.nombre).replace(/ /g, '-')}.png`;
   try {
     if (n?.Filesystem) { const r = await n.Filesystem.writeFile({ path: f, data: P.img.split(',')[1], directory: 'CACHE' }); await n.Share.share({ files: [r.uri] }); }
-    else { const b = await (async () => { const s = atob(P.img.split(',')[1]); return new Blob([Uint8Array.from(s, x => x.charCodeAt(0))], { type: 'image/png' }); })(), a = new File([b], f, { type: 'image/png' }); if (navigator.canShare?.({ files: [a] })) await navigator.share({ files: [a] }); else { const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = f; l.click(); } }
+    else { const b = await (async () => { const s = atob(P.img.split(',')[1]); return new Blob([Uint8Array.from(s, x => x.charCodeAt(0))], { type: 'image/png' }); })(), a = new File([b], f, { type: 'image/png' }); if (window.guardarArchivo) await window.guardarArchivo(f, b); else if (navigator.canShare?.({ files: [a] })) await navigator.share({ files: [a] }); else { const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = f; l.click(); } }
   } catch { return; }
   cerrarTodo(); pintar();
 }
@@ -419,6 +419,7 @@ async function respaldo() {
 const A = {
   ocultar() { db.oculto = !db.oculto; guardar(); pintar(); }, mic: hablar, cerrar: () => { cola2 = []; cerrarTodo(); pintar(); }, mas() { topeLista += 200; pintar(); },
   hoy: () => abrir({ v: 'hoy' }), semana(i) { P.sem = +i; const y = $('.pliego').scrollTop; pliego(); $('.pliego').style.animation = 'none'; $('.pliego').scrollTop = y; },
+  ejemplo() { db = { ...K.nuevo(), ...window.datosEjemplo(), idioma: db.idioma, desde: db.desde }; guardar(); pintar(); scrollTo(0, 0); },
   cobrar: () => abrir({ v: 'cobrar' }), ver: i => abrir({ v: 'ver', m: i }), cambia: () => cambiar(db.movs.find(x => x.id === P.m)), mandaV: () => mandarV(db.movs.find(x => x.id === P.m)), compartir,
   repite(i) { const x = K.costumbres(db, P.i)[i], c = cl(P.i); if (tope(c, 'fio', x.c) && !P.paso) { P.paso = true; return decir(et('limite', { q: K.dinero(c.limite) })); } apuntar(c, 'fio', x.c, x.nota, x.items); },
   nuevo: tipo => abrir({ v: 'num', i: P.i, tipo, cif: '', que: '' }), todo() { const c = cl(P.i); apuntar(c, 'pago', K.saldo(db, c.id), ''); },
@@ -448,7 +449,7 @@ const A = {
   anular(i) { abrir({ v: 'anular', m: i }); }, anularSi() { const m = db.movs.find(x => x.id === P.m); m.anulado = Date.now(); guardar(); cerrarTodo(); pintar(); decir(et('deshecho'), [[t('deshacer'), () => { delete m.anulado; guardar(); pintar(); }]], 7000); },
   borrarSi() { const c = cl(P.i); db.clientes = db.clientes.filter(x => x !== c); db.movs = db.movs.filter(m => m.cid !== c.id); guardar(); cerrarTodo(); pintar(); },
   paga(i) { P.paga = i; document.querySelectorAll('[data-a=paga]').forEach(b => b.classList.toggle('si', b.dataset.i === i)); },
-  mandar() { const c = cl(P.i), de = P.de; const nt = $('#mn')?.value.trim(); if (nt) { if (!K.telefono(nt)) return $('#mn').focus(); c.tel = nt; } if ($('#mti')?.value.trim()) db.tienda = $('#mti').value.trim(); const txt = $('#mt').value; if (P.cual === undefined || typeof P.cual === 'number') { c.aviso = Date.now(); c.avisos = (c.avisos || 0) + 1; if (c.promesa && c.promesa <= Date.now()) delete c.promesa; } guardar(); const u = K.enlace(c.tel, txt); if (!de) cerrarTodo(); pintar(); if (de) abrir({ v: 'cobrar' }); window.open(u, '_blank'); },
+  mandar() { const c = cl(P.i), de = P.de; const nt = $('#mn')?.value.trim(); if (nt) { if (!K.telefono(nt)) return $('#mn').focus(); c.tel = nt; } if ($('#mti')?.value.trim()) db.tienda = $('#mti').value.trim(); const txt = $('#mt').value; if (P.cual === undefined || typeof P.cual === 'number') { c.aviso = Date.now(); c.avisos = (c.avisos || 0) + 1; if (c.promesa && c.promesa <= Date.now()) delete c.promesa; } guardar(); const u = K.enlace(c.tel, txt); if (!de) cerrarTodo(); pintar(); if (de) abrir({ v: 'cobrar' }); const l = document.createElement('a'); l.href = u; l.target = '_blank'; l.rel = 'noopener'; l.click(); },
   cierre() { AD.preparar(db); abrir({ v: 'cierre' }); setTimeout(() => { const x = $('.cuenta li:last-child .mon span'); if (!x) return; trazo(x, { type: 'underline', padding: 2, strokeWidth: 1.8, iterations: 1 }); trazo(x, { type: 'underline', padding: 6, strokeWidth: 1.8, iterations: 1, animationDuration: 700 }); }, 220); },
   // Pausa natural: el día ya se cerró y no hay nada a medias. Solo aquí puede salir un anuncio de pantalla completa.
   async cierreSi() { const primera = db.avisos === undefined; K.cerrar(db); guardar(); cerrarTodo(); pintar(); if (primera) await pedirAvisos(true); if (await AD.pausa(db)) guardar(); },
