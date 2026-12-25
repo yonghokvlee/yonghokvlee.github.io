@@ -3,7 +3,7 @@ import * as S from '../src/sonido.js';
 export { S };
 export const W = 390, H = 780, cv = document.querySelector('canvas'), x = cv.getContext('2d'), I = {};
 export const borde = { x: 0, y: 0 }; // lo que sobra de pantalla a cada lado
-const esc = () => { const d = Math.min(3, devicePixelRatio || 1), k = Math.min(innerWidth / W, innerHeight / H); borde.x = Math.min(60, (innerWidth / k - W) / 2); borde.y = Math.min(90, (innerHeight / k - H) / 2); const w = (W + 2 * borde.x) * k, h = (H + 2 * borde.y) * k; cv.width = w * d; cv.height = h * d; cv.style.width = w + 'px'; cv.style.height = h + 'px'; K = k * d; }; let K = 1; addEventListener('resize', esc); esc();
+const esc = () => { const d = Math.min(2, devicePixelRatio || 1), k = Math.min(innerWidth / W, innerHeight / H); borde.x = Math.min(60, (innerWidth / k - W) / 2); borde.y = Math.min(90, (innerHeight / k - H) / 2); const w = (W + 2 * borde.x) * k, h = (H + 2 * borde.y) * k; cv.width = w * d; cv.height = h * d; cv.style.width = w + 'px'; cv.style.height = h + 'px'; K = k * d; }; let K = 1; addEventListener('resize', esc); esc();
 export const cargar = () => Promise.all([document.fonts.load('40px Poetsen'), document.fonts.load('40px DoHyeon', '가'), ...Object.entries(window.ARTE).map(([n, u]) => new Promise(ya => { const i = new Image(); i.onload = () => { I[n] = i; ya(); }; i.onerror = ya; i.src = u; }))]);
 export const az = (a, b) => a + Math.random() * (b - a), de = l => l[Math.random() * l.length | 0], lim = (v, a, b) => Math.max(a, Math.min(b, v)), mez = (a, b, t) => a + (b - a) * t;
 export const rebote = t => t >= 1 ? 1 : 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
