@@ -66,3 +66,26 @@ export const DIB = {
   planeta: [[o(50, 50, 30), N], ['M22 42Q50 52 78 40L80 50Q50 62 21 52z', '#F8C98A'], ['M4 66Q50 84 96 34L92 26Q88 34 76 44L78 50Q50 70 24 66L20 58Q10 60 4 66z', A]],
   cometa: [['M36 44Q66 20 98 8Q80 34 56 64z', Z], ['M40 52Q66 32 90 24Q72 44 54 62z', '#8FD0EC'], [estrella(32, 66, 30, 15), A]],
 };
+
+// Los vecinos que llegan uno por día. Todos comparten el cuerpo con suéter; cambian la cabeza y los colores.
+const vecino = (piel, sueter, puno, { atras = [], cara = [], pies = piel, ojos = [40, 60, 36] }) => [...atras,
+  [o(39, 94, 10, 5), pies], [o(61, 94, 10, 5), pies], [o(27, 73, 7, 13), sueter], [o(73, 73, 7, 13), sueter], [o(27, 85, 6), piel], [o(73, 85, 6), piel],
+  [o(50, 75, 22, 18), sueter], [q(29, 76, 42, 6), puno], [q(37, 58, 26, 7, 3), puno], [o(50, 36, 30, 25), piel], ...cara,
+  [o(ojos[0], ojos[2], 4, 4.6), K], [o(ojos[1], ojos[2], 4, 4.6), K]];
+const oreja = (x, y, r, s, c, d) => [[o(x, y, r, s), c], [o(100 - x, y, r, s), c], [o(x, y + 1, r * 0.52, s * 0.6), d], [o(100 - x, y + 1, r * 0.52, s * 0.6), d]];
+export const VECINOS = {
+  conejo: vecino('#F2C6D0', Z, C, { atras: oreja(36, 16, 8, 15, '#F2C6D0', P), cara: [[o(50, 45, 9, 6), C], [o(50, 42, 3.4, 2.6), '#D9668C']] }),
+  pollito: vecino(A, R, C, { pies: N, atras: [['M50 16Q40 0 32 4Q36 12 46 18zM50 16Q54 -2 62 2Q62 12 54 18z', A]], cara: [['M41 42Q50 36 59 42Q50 54 41 42z', N]] }),
+  rana: vecino('#5DB075', P, C, { atras: [[o(33, 14, 12), '#5DB075'], [o(67, 14, 12), '#5DB075'], [o(33, 13, 8), C], [o(67, 13, 8), C]], cara: [['M30 42Q50 58 70 42Q50 51 30 42z', VO], [o(29, 40, 4, 3), P], [o(71, 40, 4, 3), P]], ojos: [34, 66, 13] }),
+  zorro: vecino(N, ZO, A, { pies: K, atras: [['M24 32L20 2L46 18z', N], ['M76 32L80 2L54 18z', N], ['M27 22L25 10L37 17z', K], ['M73 22L75 10L63 17z', K]], cara: [['M21 40Q34 38 50 50Q66 38 79 40Q72 62 50 61Q28 62 21 40z', C], [o(50, 48, 4.4, 3.4), K]] }),
+  oso: vecino('#A36B3F', A, R, { atras: oreja(27, 15, 10, 10, '#A36B3F', '#D9B07C'), cara: [[o(50, 46, 12, 9), '#E8C795'], [o(50, 42, 4.6, 3.4), K]] }),
+  perro: vecino('#E6BD85', V, C, { cara: [[o(23, 34, 8, 19), M], [o(77, 34, 8, 19), M], [o(61, 34, 10, 11), M], [o(50, 47, 11, 8), C], [o(50, 43, 4.6, 3.6), K], [q(47.6, 51, 5, 9, 2), R]] }),
+  cerdito: vecino('#F4A3BD', Z, A, { atras: [['M26 26L24 6L44 15zM74 26L76 6L56 15z', '#E57FA3']], cara: [[o(50, 45, 12, 8), '#E57FA3'], [o(46, 45, 2.2, 3), '#8F3357'], [o(54, 45, 2.2, 3), '#8F3357']] }),
+  vaca: vecino('#FDF7EA', R, A, { pies: K, atras: [['M34 16Q22 12 24 0Q34 4 42 13zM66 16Q78 12 76 0Q66 4 58 13z', '#D9B07C'], [o(18, 28, 9, 6), K], [o(82, 28, 9, 6), K]], cara: [['M50 12Q80 12 80 38Q62 46 54 32Q48 22 50 12z', K], [o(50, 50, 19, 10), P], [o(43, 49, 2.6), '#A8436B'], [o(57, 49, 2.6), '#A8436B'], [o(61, 35, 7), C]] }),
+  quetzal: vecino('#2E9E78', R, '#1D7A5C', { pies: A, atras: [['M62 70Q84 78 92 99L82 97Q72 86 58 84z', '#1D7A5C'], ['M50 14Q28 12 34 0Q42 4 46 8Q46 0 52 -1Q54 4 54 8Q62 0 68 3Q68 12 50 14z', '#5CC49A']], cara: [['M42 40Q50 33 58 40L50 53z', A]] }),
+  pinguino: vecino(K, Z, C, { pies: N, cara: [['M50 24Q58 12 70 20Q80 34 68 50Q50 62 32 50Q20 34 30 20Q42 12 50 24z', C], ['M42 42Q50 37 58 42L50 51z', N], [o(31, 44, 4, 3), P], [o(69, 44, 4, 3), P]] }),
+  mapache: vecino('#8C97AB', N, C, { pies: K, atras: oreja(27, 14, 9, 10, '#5B6476', C), cara: [['M21 32Q38 24 50 34Q62 24 79 32Q78 48 62 46Q54 44 50 40Q46 44 38 46Q22 48 21 32z', K], [o(50, 50, 11, 8), C], [o(50, 46, 4.4, 3.4), K], [o(40, 36, 6.5), C], [o(60, 36, 6.5), C]] }),
+  leon: vecino('#F2C15A', V, C, { atras: [[estrella(50, 37, 37, 31, 13), '#B5602B']], cara: [[o(50, 47, 11, 8), C], [o(50, 43, 5, 3.6), '#8A3D1E']] }),
+  koala: vecino('#A3AEC2', MO, A, { atras: oreja(19, 24, 15, 15, '#A3AEC2', C), cara: [[o(50, 42, 6.5, 9), K], [o(30, 45, 5, 3.4), P], [o(70, 45, 5, 3.4), P]] }),
+  elefante: vecino('#86A9CE', A, R, { atras: [[o(16, 36, 15, 20), '#86A9CE'], [o(84, 36, 15, 20), '#86A9CE'], [o(17, 37, 9, 13), P], [o(83, 37, 9, 13), P]], cara: [['M43 38H57Q58 56 66 58Q72 58 71 52L78 52Q80 66 66 67Q44 66 43 38z', '#6D92BA']] }),
+};

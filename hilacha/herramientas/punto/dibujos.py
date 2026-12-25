@@ -1,4 +1,4 @@
-"""Teje los dibujos del mapa a partir de sus piezas de color. Uso: python3 dibujos.py <carpeta> [parte total]"""
+"""Teje los dibujos del mapa a partir de sus piezas de color. Uso: python3 dibujos.py <carpeta> [parte total [ids]]"""
 import sys, json, base64, numpy as np
 from PIL import Image
 from scipy.ndimage import distance_transform_edt as dist
@@ -6,7 +6,8 @@ from luz import ilumina
 sys.argv, args = sys.argv[:2] + ['ninguna'], sys.argv[1:]
 from gata import punto, tinte, hexa, Hoja
 D = args[0]; k, n = map(int, args[1:3]) if len(args) > 2 else (0, 1); N = 424; h = Hoja(106, 106, 4); px, py, r = punto(h, 3.4, 2.8, 53)
-for p in json.load(open(D + '/dibujos.json'))[k::n]:
+solo = args[3].split(',') if len(args) > 3 else None
+for p in [x for x in json.load(open(D + '/dibujos.json')) if not solo or x['id'] in solo][k::n]:
     H = np.zeros((N, N), np.float32); todo = np.zeros((N, N), bool); col = np.zeros((N, N, 3, 3)); z = 0
     for m, c in p['p']:
         m = np.frombuffer(base64.b64decode(m), np.uint8).reshape(N, N) > 127; d = dist(m) / 4; ancho = d.max(); b = hexa(c); tonos = np.array([b, b * .5, b + (255 - b) * .55])

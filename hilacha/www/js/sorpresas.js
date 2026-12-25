@@ -4,6 +4,8 @@ import { CAPS, fieltro } from './mundo.js';
 import { ACCESORIOS } from './prendas.js';
 import { dibujo } from './lana.js';
 
+/** Los vecinos, en el orden en que llegan. */
+export const VECINOS = ['pollito', 'conejo', 'rana', 'oso', 'cerdito', 'zorro', 'vaca', 'perro', 'pinguino', 'koala', 'mapache', 'elefante', 'leon', 'quetzal'];
 const azar = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 /** Hilos que empiezan sin enseñar su color. Solo los que tienen algo encima: así siempre se pueden destapar. */
 export function ocultosDe(n, i) {
