@@ -10,6 +10,7 @@ export async function compartirImagen(url, texto) {
   if (navigator.canShare?.({ files: [f] })) return navigator.share({ files: [f], text: texto });
   const a = document.createElement('a'); a.href = url; a.download = 'te-cache.png'; a.click();
 }
+export async function compartirFoto(url, texto) { const { uri } = await Q.Filesystem.writeFile({ path: 'te-cache.jpg', data: url.split(',')[1], directory: 'CACHE' }); return Q.Share.share({ text: texto, files: [uri] }); }
 export async function permiso() { try { return (await Q.LocalNotifications.requestPermissions()).display === 'granted'; } catch { return false; } }
 // isExactNotification: false evita que Android abra la pantalla de ajustes "Alarmas y recordatorios".
 // Siete días de recordatorios con la pregunta de cada día. Si la persona no vuelve en una semana, se callan solos.

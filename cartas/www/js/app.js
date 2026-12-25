@@ -19,7 +19,7 @@ const pais = (navigator.language || '').split('-')[1]?.toUpperCase();
 // Fuera de Guatemala, la tabla sobre Guatemala va al final.
 const orden = () => (pais && pais !== 'GT' && L === 'es' ? [...M.ORDEN.filter(x => x !== 'chapin'), 'chapin'] : M.ORDEN).filter(x => C.T[x]);
 const guardar = () => { try { localStorage.cartas = JSON.stringify(S); } catch { } tel.guardar(S); };
-function idiomaInicial() { const n = (navigator.language || 'es').toLowerCase(); return n.startsWith('ko') ? 'ko' : n.startsWith('en') ? 'en' : 'es'; }
+function idiomaInicial() { let e; try { e = JSON.parse(localStorage.id || 'null'); } catch { } const n = (e || navigator.language || 'es').toLowerCase(); return n.startsWith('ko') ? 'ko' : n.startsWith('en') ? 'en' : 'es'; }
 function tratoInicial() { return pais && !VOSEO.includes(pais) && idiomaInicial() === 'es' ? 'tu' : 'vos'; }
 async function cargar() {
   L = S.idioma; const [t, m, n] = await Promise.all([import(`./tests-${L}.js`), import(`./mas-${L}.js`), import(`./hondo-${L}.js`)]);
@@ -74,7 +74,7 @@ const P = {
     const i = M.preguntaDe(hoy), d = C.dias[i], ya = S.dias[hoy], k = M.racha(S, hoy), ab = orden().slice(0, M.abiertos(S.usos.length));
     const vuelve = M.regresan(S, hoy), pend = ab.filter(x => !S.tests[x] || (C.T[x].diario && S.tests[x].f !== hoy)), hechos = M.ORDEN.filter(x => S.tests[x] && !pend.includes(x) && !vuelve.includes(x)), [uno, ...resto] = pend;
     const op = M.mezclar([0, 1], M.rng('o' + hoy)), t = uno && C.T[uno];
-    return `<header class="barra"><h1 class="t">${h(X.app)}</h1>${k ? `<span class="racha">${h(k === 1 ? X.racha1 : T('racha', { n: k }))}</span>` : ''}<button class="len" data-a="ajustes" aria-label="${h(X.idioma)}, ${h(X.ajustes)}">${h(X.lengua)}</button></header>
+    return `<header class="barra"><h1 class="t"><a href="./" style="color:inherit">${h(X.app)}</a></h1>${k ? `<span class="racha">${h(k === 1 ? X.racha1 : T('racha', { n: k }))}</span>` : ''}<button class="len" data-a="ajustes" aria-label="${h(X.idioma)}, ${h(X.ajustes)}">${h(X.lengua)}</button></header>
     ${t ? grande(t) : ''}<section class="dia">${ya ? `<div class="sal"><div><p class="yo">${h(d.o[ya.r])}</p><p class="que">${h(d.r[ya.r])}</p></div>${dib(elDe(i + '|' + ya.r), 1.1, S.recien ? 'salta' : '')}</div><div class="pied"><small>${h(S.nota || X.manana)}</small><button class="en" data-a="wdia">${WA}${h(X.mandarc)}</button></div>`
       : `<div class="preg"><h2>${h(d.q)}</h2>${dib(elDe('q' + i), 1.1)}</div><div class="dos">${op.map(o => `<button class="op" data-a="dia" data-i="${o}">${h(d.o[o])}</button>`).join('')}</div>`}</section>
     ${franjaPref()}<div class="rejas">${fichas(resto)}</div><div class="lista">${hechos.length && S.juego[hoy] == null ? filaJuego() : ''}${vuelve.map(filaVuelve).join('')}${filaConoce()}${S.juego[hoy] != null ? filaJuego() : ''}</div>
@@ -305,6 +305,6 @@ function abrirEnlace(s) {
   let g = null; try { g = JSON.parse(localStorage.cartas || 'null'); } catch { } g ||= await tel.leer();
   hoy = M.fecha(); S = g?.v === 2 ? g : { ...M.nuevo(hoy), idioma: idiomaInicial(), trato: tratoInicial() }; hoy = ''; await cargar(); nuevoDia();
   const s = new URLSearchParams(location.search).get('v'); s ? abrirEnlace(s) : ir(g ? { v: 'hoy' } : { v: 'intro', n: 0 }, true);
-  tel.atras(() => document.querySelector('.velo') ? A.cerrar() : V.v === 'hoy' || (V.v === 'intro' && !V.n) ? tel.cerrar() : V.v === 'yo' ? A.tab('hoy') : A.atras());
+  tel.atras(() => document.querySelector('.velo') ? A.cerrar() : V.v === 'hoy' || (V.v === 'intro' && !V.n) ? location.assign('./') : V.v === 'yo' ? A.tab('hoy') : A.atras());
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !tel.nativo) navigator.serviceWorker.register('sw.js').catch(() => { });
 })();

@@ -56,3 +56,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .cam>.sal{background:#fff;box-shadow:inset 0 0 0 3px var(--k);border-radius:99px;text-decoration:none;padding:0 14px!important;min-height:44px;font-size:16px;right:14px}.cam>.sal.iz{left:14px}
 .hoja blockquote{min-width:0;flex:1}.hoja blockquote u{display:block;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400;font-size:15px}
 .cam>.sal.iz{right:auto}
+
+.mues.hoy{display:block;width:100%}.mues.hoy:active canvas{transform:scale(.98)}a.mas{min-height:30px;padding:2px;font-size:16px}.tb{margin-top:10px;font-size:16px}
+.cam.giro{background:repeating-conic-gradient(from 0deg at 50% 60%,var(--maiz) 0 10deg,#fff 10deg 20deg)}.fig.huye{height:62%;transition:left .3s cubic-bezier(.3,1.4,.6,1),bottom .3s;cursor:pointer;touch-action:manipulation}.dos.largo .bt.gr{font-size:20px;padding:6px 10px}
+.par{display:grid;gap:6px}@media(max-height:700px){.par{grid-template-columns:1.35fr 1fr;align-items:center}.par .bt{padding:6px 8px;font-size:17px;min-height:50px}}
