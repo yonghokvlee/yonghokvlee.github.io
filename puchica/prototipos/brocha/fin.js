@@ -2,7 +2,7 @@ const dedos = new Set(), pausa = () => { suelta(); if (z.est === 'juega') { z.pa
 const baja = (e) => { e.preventDefault(); audio(); const qx = ((e.clientX ?? innerWidth / 2) - (innerWidth - W) / 2) / S, qy = (e.clientY ?? innerHeight / 2) / S, alto = H / S, casa = qx < 66 && qy < 66;
   if (z.est === 'portada') { if (qx > 325 && qy < 66) { G.mudo = G.mudo ? 0 : 1; guarda(); if (ac) G.mudo ? ac.suspend() : ac.resume(); return; } if (abiertos() > 1 && Math.abs(qy - alto + 142) < 26) { const n = abiertos(); z.bus = G.bus = (z.bus + (qx < 196 ? n - 1 : 1)) % n; guarda(); z.golpe = 1; suena('cabal', 1.2, 0.5); return; } nueva('juega'); suena('bocina', 1.1, 0.6); return; }
   if (z.est === 'fin') { if (casa) nueva('portada'); else if (z.fin > (z.gano > 0 ? 1.7 : 1.1)) { nueva('juega'); suena('bocina', 1.1, 0.6); } return; }
-  if (z.pausa) { if (casa) { const v = z.gente + z.bono; G.tot += v - z.yaTot; guarda(); nueva('portada'); } else if (Math.abs(qy - alto * 0.45 - 34) < 60) z.pausa = 0; return; }
+  if (z.pausa) { if (casa) { suelta(); nueva('portada'); } else if (Math.abs(qy - alto * 0.45 - 34) < 60) z.pausa = 0; return; }
   if (qx < 60 && qy > 60 && qy < 112) { pausa(); return; }
   dedos.add(e.pointerId ?? 'tecla'); if (!dedo) zum(320, 760, 0.14, 0.1); dedo = true; };
 const sube = (e) => { audio(); dedos.delete(e.pointerId ?? 'tecla'); if (z.est !== 'portada' && !dedos.size) { if (dedo && z.r > 0.2) zum(700, 260, 0.1, 0.08); dedo = false; } };
