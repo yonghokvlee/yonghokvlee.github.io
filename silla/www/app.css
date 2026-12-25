@@ -347,3 +347,10 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
 .estrena .dosligas { margin-top: 10px; flex-wrap: wrap; column-gap: 18px; } .preg { margin-top: 0; } .queda1.falta { padding: 14px 0; text-align: center; }
 /* En una computadora: una sola columna, separada del fondo */
 @media (min-width: 640px) { html, body { background: #E9E4E6; } #app { background: #fff; max-width: 480px; } .papel { max-width: 480px; } #aviso div { max-width: 456px; } }
+.pie { position: sticky; bottom: 0; z-index: 6; margin-top: 0; padding: 8px 16px; background: #fff; } .pie b { font-size: 16px; }
+.precio { margin-top: 12px; } .chip small { color: var(--gris); font-size: 13px; } .chip.si small { color: inherit; } .menu em { font-style: normal; color: var(--brasa); font-weight: 650; }
+.horas + .b { width: 100%; margin-top: 14px; }
+/* Sin servicios de uñas, las muestras son redondas */
+.sinunas .una { height: 14px; border-radius: 50%; } .sinunas .chip .una, .sinunas .renglon .una { width: 12px; height: 12px; } .sinunas .cita.corta .una { height: 12px; margin-top: -6px; } .sinunas .cara { height: 40px; width: 40px; border-radius: 50%; } .sinunas .cara.grande { width: 52px; height: 52px; }
+/* En teléfonos bajitos la barra de abajo no le quita lugar al día */
+@media (max-height: 640px) { .pie > button small { display: none; } .pie { padding: 6px 16px; } }

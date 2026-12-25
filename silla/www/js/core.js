@@ -222,7 +222,7 @@ export function mes(s, m, hoy) {
   const l = s.cit.filter(c => c.d.startsWith(m) && c.cli && pasada(c, hoy)), v = l.filter(vale), por = new Map(), eq = new Map();
   for (const c of v) for (const [k, g] of [[c.srv.join('+'), por], [c.eq || '', eq]]) { const a = g.get(k) || [0, 0]; g.set(k, [a[0] + 1, a[1] + (c.q || 0)]); }
   const ord = g => [...g].map(([k, [n, q]]) => [k, n, q]).sort((a, b) => b[2] - a[2] || b[1] - a[1]);
-  return { citas: v.length, faltas: l.length - v.length, total: suma(l), sin: v.filter(c => !c.q).length, falta: suma(s.cit.filter(c => c.d.startsWith(m) && !pasada(c, hoy))), por: ord(por), eq: ord(eq) };
+  return { van: s.cit.filter(c => c.cli && c.d.startsWith(m) && !pasada(c, hoy)).length, citas: v.length, faltas: l.length - v.length, total: suma(l), sin: s.cit.filter(c => c.cli && c.d.startsWith(m) && c.e !== 'falto' && !c.q).length, falta: suma(s.cit.filter(c => c.d.startsWith(m) && !pasada(c, hoy))), por: ord(por), eq: ord(eq) };
 }
 
 /* Cambios */
