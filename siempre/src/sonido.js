@@ -44,3 +44,15 @@ export const derrumbe = () => { silbo(420, 90, 0.7, 0.25, 'triangle'); for (let 
 export const llamarada = () => ruido(0.8, 500, 1600, 0.9, 0.6);
 export const eructo = () => { silbo(130, 62, 0.42, 0.35, 'sawtooth'); };
 export const claxon = () => { silbo(392, 380, 0.16, 0.3, 'square'); setTimeout(() => silbo(392, 380, 0.24, 0.3, 'square'), 210); };
+
+// ---------- lo que hace cada cosa cuando se aprieta ----------
+export const aplastar = () => { ruido(0.16, 900, 180, 1, 0.8); silbo(220, 60, 0.14, 0.4); setTimeout(() => ruido(0.1, 1600, 400, 0.5, 1.4), 40); };
+export const partir = () => { ruido(0.05, 2600, 900, 1, 0.8); silbo(300, 50, 0.22, 0.6, 'triangle'); setTimeout(aplastar, 60); };
+export const chorro = () => { ruido(0.55, 2400, 5200, 0.55, 0.6); silbo(300, 1100, 0.18, 0.18); };
+export const cuerdas = () => [52, 59, 64, 68, 71, 76].forEach((n, i) => { tabla(n, 0.24, i * 0.035); setTimeout(() => silbo(hz(n), hz(n) * 0.995, 0.7, 0.1, 'sawtooth'), i * 35); });
+export const motor = () => { for (let i = 0; i < 7; i++) setTimeout(() => silbo(70 + i * 16, 48 + i * 12, 0.11, 0.35, 'sawtooth'), i * 85); };
+export const pito = () => { silbo(700, 1500, 0.09, 0.22, 'square'); setTimeout(() => silbo(1400, 520, 0.22, 0.2, 'square'), 100); };
+export const desinfla = () => { ruido(0.7, 2600, 500, 0.5, 2.5); silbo(520, 110, 0.7, 0.18, 'sawtooth'); };
+export const reventar = () => { for (let i = 0; i < 14; i++) setTimeout(() => { ruido(0.03, 1400 + Math.random() * 1500, 500, 0.8, 3); silbo(500 + Math.random() * 500, 200, 0.04, 0.2); }, i * 45 + Math.random() * 30); };
+export const lata = () => { for (const f of [820, 1310, 2140]) silbo(f, f * 0.99, 0.4, 0.13, 'triangle'); };
+export const resorte = () => { for (let i = 0; i < 5; i++) setTimeout(() => silbo(190 + (i % 2) * 130, 260 + (i % 2) * 150, 0.08, 0.25 - i * 0.04), i * 75); };
