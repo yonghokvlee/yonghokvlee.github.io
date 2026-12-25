@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1d1712"><title>¡Al piso!</title>
+<style>
+@font-face{font-family:Alegreya;src:url(fonts/alegreya-800.woff2);font-weight:800}@font-face{font-family:Gowun;src:url(fonts/gowun-piso.woff2);font-weight:700}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#1d1712;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;font:800 24px Alegreya,Gowun,serif;color:#FFF4DC}
+#c{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}.ya #c{opacity:1}
+body:before,body:after{content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none;height:190px}body:before{top:0;background:linear-gradient(rgba(22,12,6,.82),rgba(22,12,6,0))}body:after{bottom:0;height:260px;background:linear-gradient(rgba(22,12,6,0),rgba(22,12,6,.86))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+#ini,#fin,#barra{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}#ini.si,#fin.si,#barra.si{opacity:1;visibility:visible}#ini.si button,#fin.si button,#barra.si button{pointer-events:auto}
+#titulo{position:absolute;top:max(44px,7.4vh);width:100%;text-align:center;font-size:clamp(52px,16.5vw,76px);line-height:1;letter-spacing:-.01em;text-shadow:0 3px 22px rgba(0,0,0,.55)}
+.pie{position:absolute;left:0;right:0;bottom:max(26px,4.6vh);display:flex;flex-direction:column;align-items:center;gap:4px}
+.gr{min-width:232px;height:74px;padding:0 34px 4px;border-radius:37px;background:#FFF1D2;color:#38200F;font-size:31px;box-shadow:0 8px 26px rgba(0,0,0,.42);transition:transform .12s}.gr:active{transform:scale(.96)}.ch{height:58px;padding:0 26px;font-size:23px}
+#nmesa{font-size:19px;opacity:.9;height:26px;margin-bottom:4px}
+#barra{display:flex;justify-content:space-between;align-items:center;padding:0 8px;inset:max(10px,env(safe-area-inset-top)) 0 auto;height:56px}#barra button{width:56px;height:56px;display:grid;place-items:center}#barra svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}#mesa{font-size:20px;text-align:center}#son .o{display:none}#son.no .o{display:inline}#son.no .w{display:none}
+#aviso{position:absolute;z-index:2;left:0;right:0;bottom:max(30px,5.4vh);text-align:center;font-size:29px;opacity:0;transition:opacity .25s;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.6)}#aviso.si{opacity:1}#aviso.otro{opacity:.72}#aviso.arriba{bottom:auto;top:max(74px,11vh);rotate:180deg}
+#letra{position:absolute;z-index:2;left:0;right:0;top:12.5%;text-align:center;font-size:clamp(50px,16vw,76px);opacity:0;pointer-events:none;text-shadow:0 4px 26px rgba(20,8,0,.75)}#letra.si{animation:sale 1.15s cubic-bezier(.2,1.3,.4,1) both}@keyframes sale{0%{opacity:0;transform:scale(.5)}18%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(1.04)}}
+#t1{position:absolute;top:max(60px,9.5vh);width:100%;text-align:center;font-size:clamp(50px,15vw,70px);line-height:1;text-shadow:0 3px 22px rgba(0,0,0,.6)}#t2{position:absolute;top:calc(max(60px,9.5vh) + clamp(56px,17vw,80px));width:100%;text-align:center;font-size:23px;text-shadow:0 2px 12px rgba(0,0,0,.6)}#fin.si #t1{animation:entra .5s cubic-bezier(.2,1.3,.4,1)}@keyframes entra{0%{transform:translateY(-26px)}}
+#mano{position:absolute;z-index:2;left:0;top:0;width:62px;opacity:0;pointer-events:none;transform-origin:20px 6px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+</style></head><body><canvas id="c"></canvas>
+<svg id="mano" viewBox="0 0 62 76"><path d="M15 10c0-8 12-8 12 0v22c1-5 11-5 11 1 1-5 11-4 11 2 1-4 9-3 9 3v15c0 14-7 22-20 22-10 0-16-4-21-12L5 45c-4-6 4-12 9-6l1 2z" fill="#FFF4DF" stroke="#4A2A16" stroke-width="2.6" stroke-linejoin="round"/></svg>
+<div id="letra"></div><div id="aviso"></div>
+<div id="barra"><button id="casa"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="mesa"></div><button id="son"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="o" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
+<div id="ini"><div id="titulo"></div><div class="pie"><div id="nmesa"></div><button id="bj" class="gr"></button><button id="b2" class="ch"></button></div></div>
+<div id="fin"><div id="t1"></div><div id="t2"></div><div class="pie"><button id="bs" class="gr"></button></div></div>
+<script type="module" src="js/piso-junto.js"></script></body></html>
