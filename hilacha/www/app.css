@@ -96,3 +96,4 @@ a.op{color:inherit;text-decoration:none}
 .peligro{color:#a3271c}
 @media(max-height:620px){.gana p{white-space:nowrap}.cajita{margin-top:0}}
 .regalo{margin:0 -20px}.regalo canvas{margin:0 auto}.regalo h3,.regalo p{padding:0 20px}
+.derecha{display:flex;align-items:center}.agujas{display:flex;gap:3px}.agujas i{display:block;width:13px;height:30px;color:#f3eedf;transform-origin:50% 90%}.agujas svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 1px rgba(5,11,26,.5))}.agujas .rota{opacity:.28;clip-path:polygon(0 0,100% 0,100% 46%,0 60%)}
