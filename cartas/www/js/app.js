@@ -223,11 +223,11 @@ const A = {
     if (tel.nativo && !S.aviso && S.usos.length === 2) A.ajustes();
   },
   hacer(i) { empezar(i); }, comenzar() { ir({ ...V, v: 'test' }, true); }, abrirRes(i) { ir({ v: 'res', id: i }); }, otravez() { empezar(V.id); },
-  resp(i, b) { if (V.oc) return; V.oc = 1; b.classList.add('si'); setTimeout(() => { delete V.oc; V.resp.push(+i); if (V.resp.length < C.T[V.id].q.length) { S.medio = { id: V.id, resp: V.resp }; guardar(); history.replaceState(V, ''); pintar(); scrollTo(0, 0); } else terminar(V.id, { r: M.resultado(C.T[V.id], V.resp), resp: V.resp }, V.reto); }, 190); },
+  resp(i, b) { if (V.oc) return; const en = V; V.oc = 1; b.classList.add('si'); setTimeout(() => { delete en.oc; if (V !== en) return; V.resp.push(+i); if (V.resp.length < C.T[V.id].q.length) { S.medio = { id: V.id, resp: V.resp }; guardar(); history.replaceState(V, ''); pintar(); scrollTo(0, 0); } else terminar(V.id, { r: M.resultado(C.T[V.id], V.resp), resp: V.resp }, V.reto); }, 190); },
   juego() { ir({ v: 'juego', f: hoy, ronda: 0, r: S.juego[hoy] != null && S.jr ? S.jr : [] }); },
   ronda() { ir({ v: 'juego', f: hoy, ronda: V.ronda + 1, r: [] }, true); },
-  jug(i, b) { if (V.oc) return; V.oc = 1; const j = M.juego(V.f, V.ronda)[V.r.length], bien = +i === j.r; document.querySelectorAll('.quien').forEach(x => x.classList.add(+x.dataset.i === j.r ? 'bien' : 'no')); if (!bien) b.classList.add('err');
-    setTimeout(() => { delete V.oc; V.r.push(+i); if (V.r.length === 5 && !V.ronda && S.juego[V.f] == null) { S.juego[V.f] = quizde(V.r).filter(Boolean).length; S.jr = V.r; guardar(); } history.replaceState(V, ''); pintar(); scrollTo(0, 0); }, bien ? 700 : 1300); },
+  jug(i, b) { if (V.oc) return; const en = V; V.oc = 1; const j = M.juego(V.f, V.ronda)[V.r.length], bien = +i === j.r; document.querySelectorAll('.quien').forEach(x => x.classList.add(+x.dataset.i === j.r ? 'bien' : 'no')); if (!bien) b.classList.add('err');
+    setTimeout(() => { delete en.oc; if (V !== en) return; V.r.push(+i); if (V.r.length === 5 && !V.ronda && S.juego[V.f] == null) { S.juego[V.f] = quizde(V.r).filter(Boolean).length; S.jr = V.r; guardar(); } history.replaceState(V, ''); pintar(); scrollTo(0, 0); }, bien ? 700 : 1300); },
   sigIntro() { ir({ v: 'intro', n: V.n + 1 }); },
   entrar() { S.visto = 1; guardar(); ir({ v: 'hoy' }, true); },
   priv() { ir({ v: 'privado' }); },
@@ -265,7 +265,7 @@ const A = {
   async lenguaS(i) { S.idioma = i; guardar(); await cargar(); pintar(); tel.recordar(S, C.dias, X); A.ajustes(); },
   borrar(_, b) { if (!b.dataset.s) { b.dataset.s = 1; b.textContent = X.borrarsi; return; } const { idioma, trato } = S; S = { ...M.nuevo(hoy), idioma, trato }; M.entrar(S, hoy); guardar(); tel.recordar(S, C.dias, X); ir({ v: 'hoy' }, true); },
 };
-function paso(i, b) { if (V.oc) return; V.oc = 1; b.classList.add('si'); setTimeout(() => { delete V.oc; V.r.push(i); history.replaceState(V, ''); pintar(); scrollTo(0, 0); }, 190); }
+function paso(i, b) { if (V.oc) return; const en = V; V.oc = 1; b.classList.add('si'); setTimeout(() => { delete en.oc; if (V !== en) return; V.r.push(i); history.replaceState(V, ''); pintar(); scrollTo(0, 0); }, 190); }
 function textoRes() {
   const t = C.T[V.id], z = S.tests[V.id], u = enlace(['t', M.ORDEN.indexOf(t.id)]);
   if (t.tipo === 'tabla') return T('wtab', { k: z.m.length, t: t.t, c: t.n[M.nivel(z.m.length)].n }) + '\n' + u;

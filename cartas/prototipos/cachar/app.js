@@ -4,7 +4,7 @@ const $ = document.getElementById('app'), q = s => $.querySelector(s), esc = s =
 const mem = { lee: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
 let L = mem.lee('id') || ({ ko: 'ko', en: 'en' }[navigator.language.slice(0, 2)] || 'es'), X = T[L];
 const COL = ['#CDEB45', '#8FC1FF', '#FFC02E', '#FF8064'], K = '#17150F', al = a => a[Math.floor(Math.random() * a.length)], baraja = a => a.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-const clase = i => Math.floor(i / POR), espera = ms => new Promise(r => setTimeout(r, ms)), f = (s, d) => s.replace(/\{(\w)\}/g, (_, k) => d[k]);
+const PROPIA = 99, clase = i => i === PROPIA ? 3 : Math.floor(i / POR), cosa = (d, i) => i === PROPIA ? [d.x, X.propiaExc, d.x, d.x, f(X.propiaLee, d)] : X.c[i], espera = ms => new Promise(r => setTimeout(r, ms)), f = (s, d) => s.replace(/\{(\w)\}/g, (_, k) => d[k]);
 
 // ---- sonido: todo sintetizado, sin archivos
 let ac; const nota = (a, b, d, v, tipo = 'sine') => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = tipo; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(); o.stop(t + d); } catch { } };
@@ -20,7 +20,7 @@ const CAJA = { cuerpo: [30, -122, 800, 1058], cara: [160, -60, 660, 660], ropa: 
 function gente(d, cara, caja = CAJA.cuerpo) { const [h, a, v, b] = d.map((i, j) => PARTES[j][i]); return `<svg viewBox="${caja.join(' ')}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><style>.k{fill:${K};fill-rule:evenodd}.b{fill:#fff}</style>${P['b_' + b]}<g transform="translate(225 0)">${P['h_' + h]}${P['f_' + cara]}${v ? P['v_' + v] : ''}${a ? P['a_' + a] : ''}</g></svg>`; }
 const SUSTO = ['Explaining', 'ConcernedFear', 'Concerned', 'Tired'], ALIVIO = ['Cheeky', 'LoveGrin', 'SmileLol', 'Cute'], QUIETO = ['Suspicious', 'Calm', 'Blank', 'Smile'];
 // La cara de la foto depende de la maña que ganó.
-const CARAS = 'Cheeky Smile Tired ConcernedFear EyesClosed SmileTeeth Driven Cute Suspicious Blank Explaining Blank Concerned Explaining Contempt SmileBig Cheeky SmileTeeth Contempt Suspicious ConcernedFear SmileBig Explaining Cute LoveGrin Cheeky VeryAngry Explaining LoveGrinTeeth SmileLol Solemn Explaining'.split(' '), rostro = d => d.g.length ? CARAS[d.t] : 'Cute';
+const CARAS = 'Cheeky Smile Tired ConcernedFear EyesClosed SmileTeeth Driven Cute Suspicious Blank Explaining Blank Concerned Explaining Contempt SmileBig Cheeky SmileTeeth Contempt Suspicious ConcernedFear SmileBig Explaining Cute LoveGrin Cheeky VeryAngry Explaining LoveGrinTeeth SmileLol Solemn Explaining'.split(' '), rostro = d => d.g.length ? CARAS[d.t] || 'Contempt' : 'Cute';
 
 // ---- la foto que se manda, dibujada en un lienzo para que sea una sola imagen
 const imagen = s => new Promise((r, e) => { const i = new Image(); i.onload = () => r(i); i.onerror = e; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); });
@@ -37,8 +37,8 @@ async function foto(d) {
   // sello
   g.save(); g.translate(1030, 96); g.rotate(.09); g.font = `${pes} 66px ${tit}`; const sw = g.measureText(sel).width + 60; g.translate(-sw / 2, 0); g.fillStyle = K; g.beginPath(); g.roundRect(-sw / 2 - 8, -64, sw + 16, 128, 26); g.fill(); g.fillStyle = col === COL[3] ? COL[0] : COL[3]; g.beginPath(); g.roundRect(-sw / 2, -56, sw, 112, 20); g.fill(); g.fillStyle = K; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sel, 0, 4); g.restore();
   g.fillStyle = K; g.fillRect(0, A, W, 9); g.fillStyle = '#fff'; g.fillRect(0, A + 9, W, H - A - 9); g.fillStyle = K; g.textBaseline = 'alphabetic';
-  const ap = d.g.length ? X.c[d.t][2] : X.limpio; let z = 112, l; const corto = d.g.length > 1; do { g.font = `${pes} ${z}px ${tit}`; l = parte(g, ap, 970); z -= 4; } while (l.length > 2 || l.length === 2 && z > (corto ? 70 : 88) || l.some(x => g.measureText(x).width > 970)); let y = A + 40; for (const x of l) { y += z * 1.02; g.fillText(x, 52, y); }
-  y += 26; const resto = d.g.filter(i => i !== d.t), linea = d.g.length ? X.c[d.t][0] : f(X.limpioTxt, d); g.font = `600 50px ${cuer}`; for (const x of parte(g, linea, 970).slice(0, 3)) { y += 58; g.fillText(x, 54, y); }
+  const ap = d.g.length ? cosa(d, d.t)[2] : X.limpio; let z = 112, l; const corto = d.g.length > 1; do { g.font = `${pes} ${z}px ${tit}`; l = parte(g, ap, 970); z -= 4; } while (l.length > 2 || l.length === 2 && z > (corto ? 70 : 88) || l.some(x => g.measureText(x).width > 970)); let y = A + 40; for (const x of l) { y += z * 1.02; g.fillText(x, 52, y); }
+  y += 26; const resto = d.g.filter(i => i !== d.t), linea = d.g.length ? (d.t === PROPIA ? f(X.propiaDesc, d) : X.c[d.t][0]) : f(X.limpioTxt, d); g.font = `600 50px ${cuer}`; for (const x of parte(g, linea, 970).slice(0, 3)) { y += 58; g.fillText(x, 54, y); }
   if (resto.length && y < H - 215) { y += 64; g.font = `800 44px ${cuer}`; g.fillText(X.otras(resto.length), 54, y); }
   { const pie = !d.g.length ? X.pieLimpio : d.yo ? X.pieYo : X.castigo + ': ' + X.penas[d.p]; g.fillStyle = col; g.fillRect(0, H - 128, W, 128); g.fillStyle = K; g.fillRect(0, H - 136, W, 9); let s = 46; do g.font = `800 ${--s}px ${cuer}`; while (g.measureText(pie).width > 970); g.fillText(pie, 54, H - 48); }
   return c;
@@ -56,23 +56,26 @@ async function inicio() {
 }
 function arma({ yo = 0, n: previo = '' } = {}) {
   const d = [Math.floor(Math.random() * 20), 0, 0, Math.floor(Math.random() * 8)], pista = yo ? X.nombreYo : X.nombre; let tab = 0;
-  pinta(`<div class="top"><h2>${yo ? X.quienYo : X.quien}</h2><button class="in">${X.inicio}</button></div><div class="cam"><div class="fig"></div><label class="pla"><input maxlength="12" autocomplete="off" aria-label="${pista}" placeholder="${pista}" value="${esc(previo)}"></label></div><div class="arma"><p>${X.parecido}</p><div class="tabs" role="tablist">${X.tabs.map((t, i) => `<button role="tab" data-t="${i}">${t}</button>`).join('')}</div><div class="tira"></div><div class="pie"><button class="bt ok">${X.listo}</button></div></div>`);
+  pinta(`<div class="top"><h2>${yo ? X.quienYo : X.quien}</h2><button class="in">${X.inicio}</button></div><div class="cam"><div class="fig"></div><label class="pla"><input maxlength="14" autocomplete="off" aria-label="${pista}" placeholder="${pista}" value="${esc(previo)}"></label></div><div class="arma"><p>${yo ? X.parecidoYo : X.parecido}</p><div class="tabs" role="tablist">${X.tabs.map((t, i) => `<button role="tab" data-t="${i}">${t}</button>`).join('')}</div><div class="tira"></div><div class="pie"><button class="bt ok">${yo ? X.listoYo : X.listo}</button></div></div>`);
   const fig = () => { q('.fig').innerHTML = gente(d, 'Suspicious'); }, tira = () => { $.querySelectorAll('.tabs button').forEach((b, i) => b.setAttribute('aria-selected', i === tab)); const t = q('.tira'); t.innerHTML = PARTES[tab].map((n, i) => `<button class="cu" data-i="${i}" aria-label="${n || X.sin[tab]}" aria-pressed="${d[tab] === i}">${n ? gente(d.map((x, j) => j === tab ? i : x), 'Calm', tab === 3 ? CAJA.ropa : CAJA.cara) : X.sin[tab]}</button>`).join(''); t.scrollLeft = 0; t.querySelectorAll('button').forEach(b => b.onclick = () => { d[tab] = +b.dataset.i; son.tic(); fig(); t.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); repite(q('.fig'), 'brinca'); }); };
   fig(); tira(); $.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = +b.dataset.t; son.tic(); tira(); }); q('.in').onclick = inicio;
-  const inp = q('input'), ancho = () => { inp.style.fontSize = inp.value.length > 7 ? `${Math.max(.6, 7.5 / inp.value.length)}em` : ''; }; inp.oninput = ancho; ancho(); inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
+  const inp = q('input'), ancho = () => { inp.style.fontSize = inp.value.length > 7 ? `${Math.max(.6, 7.5 / inp.value.length)}em` : ''; }; inp.oninput = () => { ancho(); if (inp.value.trim()) q('.pla').classList.remove('mal'); }; ancho(); inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
   q('.ok').onclick = () => { const n = inp.value.trim(); if (!n) { inp.focus(); inp.placeholder = X.falta; q('.pla').classList.add('mal'); repite(q('.pla'), 'susto'); return; } son.tic(); if (yo) mem.pon('yo', n); caza({ n, d, g: [], ...(yo && { yo }) }); };
 }
 // Escenario común: la persona arriba y una frase abajo con dos respuestas. "otro": quien contesta es la persona que cachó.
 async function escenas(d, lista, { si, no, rot, cara, alSi, alNo, feliz, sello, otro }) {
-  pinta(`<div class="cam"><div class="fig"></div><div class="pla">${esc(d.n)}</div><div class="paso" role="progressbar" aria-valuemax="${lista.length}">${lista.map(() => '<i></i>').join('')}</div></div><div class="caso"></div><div class="pie bl"><div class="dos"><button class="bt gr cl b0">${no}</button><button class="bt gr si b1">${si}</button></div></div>`);
-  const cam = q('.cam'), fig = q('.fig'), pasos = $.querySelectorAll('.paso i'), dichos = [];
+  pinta(`<div class="cam"><div class="fig"></div><div class="pla">${esc(d.n)}</div><div class="paso" role="progressbar" aria-valuemax="${lista.length}">${lista.map(() => '<i></i>').join('')}</div><button class="sal ${otro ? 'iz' : ''}">${X.inicio}</button></div><div class="caso"></div><div class="pie bl"><div class="dos"><button class="bt gr cl b0">${no}</button><button class="bt gr si b1">${si}</button></div></div>`);
+  q('.sal').onclick = inicio; const cam = q('.cam'), fig = q('.fig'), pasos = $.querySelectorAll('.paso i'), dichos = [];
+  const sigue = () => cam.isConnected ? 0 : new Promise(() => { }); // si se fue al inicio, la partida se queda ahí
   for (const [k, i] of lista.entries()) {
-    $.style.setProperty('--c', COL[clase(i)]); q('.caso').innerHTML = `${rot ? `<small>${rot}</small>` : ''}<h2>${esc(X.c[i][cara])}</h2>`; fig.innerHTML = gente(d.d, QUIETO[k % 4]); pasos[k].className = 'va';
-    const v = await new Promise(r => { q('.b0').onclick = () => r(0); q('.b1').onclick = () => r(1); }); q('.b0').onclick = q('.b1').onclick = null;
+    await sigue();
+    $.style.setProperty('--c', COL[clase(i)]); q('.caso').innerHTML = `${rot ? `<small>${rot}</small>` : ''}<h2>${esc(cosa(d, i)[cara])}</h2>`; fig.innerHTML = gente(d.d, QUIETO[k % 4]); pasos[k].className = 'va';
+    await espera(k ? 320 : 0); await sigue(); const v = await new Promise(r => { q('.b0').onclick = () => r(0); q('.b1').onclick = () => r(1); }); q('.b0').onclick = q('.b1').onclick = null;
     const b = document.createElement('div'); b.className = 'dice' + (otro ? ' otro' : ''); pasos[k].className = v ? 'si' : 'no';
     if (v) { dichos.push(i); son.sello(); if (sello) { const s = document.createElement('div'); s.className = 'sel'; s.textContent = sello; cam.append(s); } } else son.pasa();
-    fig.innerHTML = gente(d.d, al(feliz(v) ? ALIVIO : SUSTO)); repite(fig, v ? 'susto' : 'brinca'); await espera(v && sello ? 430 : 120); q('.sel')?.remove(); b.innerHTML = (otro ? `<small>${esc(otro)}</small>` : '') + esc(v ? alSi(i) : alNo(k)); cam.append(b);
-    await new Promise(r => { const t = setTimeout(r, 900 + b.textContent.length * 45); $.onpointerdown = () => { clearTimeout(t); r(); }; }); $.onpointerdown = null; b.remove(); fig.className = 'fig';
+    fig.innerHTML = gente(d.d, al(feliz(v) ? ALIVIO : SUSTO)); repite(fig, v ? 'susto' : 'brinca'); await espera(v && sello ? 430 : 120); await sigue(); q('.sel')?.remove(); b.innerHTML = esc(v ? alSi(i) : alNo(k)); cam.append(b);
+    // Un toque adelanta la respuesta, pero nunca contesta la siguiente.
+    await new Promise(r => { const fin = () => { clearTimeout(t); $.removeEventListener('click', salta, true); r(); }, t = setTimeout(fin, 900 + b.textContent.length * 45), desde = Date.now(), salta = e => { if (e.target.matches('.sal')) return; e.stopPropagation(); if (Date.now() - desde > 450) fin(); }; $.addEventListener('click', salta, true); }); b.remove(); fig.className = 'fig';
   }
   return dichos;
 }
@@ -81,30 +84,51 @@ function reparte() { let v = mem.lee('vistas') || []; const o = baraja([0, 1, 2,
 async function caza(d) {
   const sal = baraja(X.salva), yo = d.yo;
   d.g = await escenas(d, reparte(), { si: yo ? X.acepto : X.si, no: yo ? X.noYo : X.no, cara: yo ? 3 : 0, alSi: i => X.c[i][1], alNo: k => sal[k], feliz: v => !v, sello: yo ? X.sello : X.si });
-  if (d.g.length) { d.t = d.g.length > 1 ? await escoge(yo ? X.peorYo : X.peor, d.g.map(i => [i, X.c[i][yo ? 3 : 0]])) : d.g[0]; if (!yo) d.p = await escoge(X.pena, baraja(X.penas.map((p, i) => [i, p])).slice(0, 3), clase(d.t), d); } else d.t = 0;
+  if (!d.g.length) { d.t = 0; return resultado(d, true); }
+  d.t = await escoge(yo ? X.peorYo : X.peor, d.g.map(i => [i, X.c[i][yo ? 3 : 0]]), { d, propia: 1 }); if (d.t === PROPIA) d.g.push(PROPIA);
+  if (!yo) {
+    const c = clase(d.t), suya = [5, 1, 6, 7][c], tres = l => baraja(l).slice(0, 3), de = l => l.map((x, i) => [i, x]);
+    d.p = await escoge(X.pena, baraja([[suya, X.penas[suya]], ...baraja(de(X.penas).filter(([i]) => i !== suya)).slice(0, 2)]), { d, c, cara: 'ConcernedFear' });
+    d.b = await escoge(X.bueno, tres(de(X.amor)), { d, c, cara: 'Cute' });
+  }
   mem.pon('presos', [d, ...presos()].slice(0, 30)); resultado(d, true);
 }
-const escoge = (t, o, c = 0, d) => new Promise(r => { pinta(`${d ? `<div class="cam"><div class="fig">${gente(d.d, 'ConcernedFear')}</div><div class="pla">${esc(d.n)}</div></div>` : ''}<div class="esc ${d ? 'baja' : ''}"><h2>${t}</h2>${o.map(([i, x]) => `<button class="op" data-i="${i}">${esc(x)}</button>`).join('')}</div>`, c); $.querySelectorAll('.op').forEach(b => b.onclick = () => { son.sello(); r(+b.dataset.i); }); });
-const cariño = d => X.amor[clase(d.t)][d.t % 2];
+const escoge = (t, o, { d, c = 0, cara, propia }) => new Promise(r => {
+  pinta(`${cara ? `<div class="cam"><div class="fig">${gente(d.d, cara)}</div><div class="pla">${esc(d.n)}</div><button class="sal">${X.inicio}</button></div>` : `<div class="top"><span></span><button class="sal">${X.inicio}</button></div>`}<div class="esc ${cara ? 'baja' : ''}"><h2>${t}</h2>${o.map(([i, x]) => `<button class="op" data-i="${i}">${esc(x)}</button>`).join('')}${propia ? `<form class="op prp"><label>${X.propia}<input maxlength="50" autocomplete="off" placeholder="${X.propiaPh}"></label><button class="bt" hidden>${X.seguir}</button></form>` : ''}</div>`, c);
+  q('.sal').onclick = inicio; $.querySelectorAll('button.op').forEach(b => b.onclick = () => { son.sello(); r(+b.dataset.i); });
+  if (propia) { const i = q('.prp input'); i.oninput = () => { q('.prp .bt').hidden = !i.value.trim(); }; q('.prp').onsubmit = e => { e.preventDefault(); if (!i.value.trim()) return; d.x = i.value.trim(); son.sello(); r(PROPIA); }; }
+});
+const bonito = (d, mio) => d.b == null ? '' : `<p class="am"><small>${mio ? X.dije : X.dijo}</small>${X.amor[d.b]}</p>`;
+// Todo cabe en el enlace: no hay servidor. En la versión de prueba dentro de Claude no se pone, porque nadie más podría abrirlo.
+const SOLA = window.self === window.top, liga = d => SOLA ? location.href.split('#')[0] + (d ? '#c=' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([L, d.n, d.d, d.g, d.t, d.p, d.b, d.x || '', quienSoy()])))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : '') : '';
+function abre() {
+  try {
+    const [l, n, ds, g, t, p, b, x, s] = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(3).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))), ent = (v, m) => Number.isInteger(v) && v >= 0 && v < m, val = i => i === PROPIA ? !!x : ent(i, X.c.length);
+    if (!T[l] || !n || ds.length !== 4 || !ds.every((v, i) => ent(v, PARTES[i].length)) || !g.length || g.length > 9 || !g.every(val) || !g.includes(t) || !ent(p, X.penas.length) || !ent(b, X.amor.length)) return null;
+    return [{ n: String(n).slice(0, 14), d: ds, g, t, p, b, x: String(x).slice(0, 50) }, String(s || '').slice(0, 14), l];
+  } catch { return null; }
+}
 async function resultado(d, nuevo) {
   const c = await foto(d), hay = d.g.length, img = c.toDataURL('image/jpeg', .9);
-  pinta(`<div class="res ${hay ? '' : 'solo'}"><div class="top"><span></span><button class="in">${X.inicio}</button></div><div class="afi"><img alt="${esc(d.n)}: ${esc(hay ? X.c[d.t][2] : X.limpio)}" src="${img}"></div>${hay ? `<div class="txt">${d.yo ? `<small>${X.espalda}</small>` : ''}<p>${esc(X.c[d.t][4])}</p><p class="am">${cariño(d)}</p></div>` : ''}</div><div class="pie bl"><button class="bt ma">${esc(d.yo ? X.mandarYo : f(X.mandar, d))}</button>${d.yo || !hay ? `<button class="bt tx em">${X.empezar}</button>` : `<button class="bt tx ve">${esc(f(X.ver, d))}</button>`}</div>`, color(d));
+  pinta(`<div class="res ${hay ? '' : 'solo'}"><div class="top"><span></span><button class="in">${X.inicio}</button></div><div class="afi"><img alt="${esc(d.n)}: ${esc(hay ? cosa(d, d.t)[2] : X.limpio)}" src="${img}"></div>${hay ? `<div class="txt">${d.yo ? `<small>${X.espalda}</small>` : ''}<p>${esc(cosa(d, d.t)[4])}</p>${bonito(d, true)}</div>` : ''}</div><div class="pie bl"><button class="bt ma">${esc(d.yo ? X.mandarYo : f(X.mandar, d))}</button>${d.yo || !hay ? `<button class="bt tx em">${X.empezar}</button>` : `<button class="bt tx ve">${esc(f(X.ver, d))}</button>`}</div>`, color(d));
   if (nuevo) { son.foto(); const x = document.createElement('div'); x.className = 'flash'; $.append(x); setTimeout(() => x.remove(), 600); }
   q('.in').onclick = inicio; const ve = q('.ve'); if (ve) ve.onclick = () => { son.tic(); recibe(d); }; const em = q('.em'); if (em) em.onclick = () => { son.tic(); arma(); };
-  const frase = i => { const x = X.c[i][3]; return x[0].toUpperCase() + x.slice(1); };
-  q('.ma').onclick = () => { son.tic(); manda(() => d.yo && hay ? f(X.msjYo, { a: X.c[d.t][2] }) : hay ? f(X.msj, { n: d.n, y: frase(d.t), p: X.penas[d.p].replace(/^./, c => c.toLowerCase()) }) : f(X.msjLimpio, d), img, !d.yo && hay); };
+  const frase = i => { if (i === PROPIA) return `“${d.x}”`; const x = cosa(d, i)[3]; return x[0].toUpperCase() + x.slice(1); };
+  q('.ma').onclick = () => { son.tic(); manda(() => d.yo && hay ? f(X.msjYo, { a: cosa(d, d.t)[2] }) : hay ? f(X.msj, { n: d.n, y: frase(d.t), p: X.penas[d.p].replace(/^./, c => c.toLowerCase()) }) : f(X.msjLimpio, d), img, !d.yo, d); };
 }
-function manda(texto, img, firma) {
-  const v = document.createElement('div'); v.className = 'velo'; v.innerHTML = `<div class="hoja"><div class="env">${img ? `<img alt="" src="${img}">` : ''}<blockquote></blockquote></div>${img ? `<small>${X.guarda}</small>` : ''}${firma ? `<label class="fir">${X.firma}<input maxlength="12" autocomplete="off" placeholder="${X.firmaPh}" value="${esc(quienSoy())}"></label>` : ''}<a class="bt" target="_blank" rel="noopener">${X.wa}</a><button class="bt cl co">${X.copiar}</button><button class="bt tx ce">${X.cerrar}</button></div>`; $.append(v);
-  const t = () => texto() + (firma && quienSoy() ? ` - ${quienSoy()}` : ''), pon = () => { v.querySelector('blockquote').textContent = t(); v.querySelector('a').href = 'https://wa.me/?text=' + encodeURIComponent(t()); }; pon(); const i = v.querySelector('input'); if (i) i.oninput = () => { mem.pon('yo', i.value.trim()); pon(); };
-  v.onclick = async e => { if (e.target === v || e.target.matches('.ce')) v.remove(); else if (e.target.matches('.co')) { let ok = true; try { await navigator.clipboard.writeText(t()); } catch { const a = document.createElement('textarea'); a.value = t(); v.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); } if (ok) e.target.textContent = X.copiado; } };
+function manda(texto, img, firma, d) {
+  let archivo; if (img) { const b = atob(img.split(',')[1]); archivo = new File([Uint8Array.from(b, c => c.charCodeAt(0))], 'foto.jpg', { type: 'image/jpeg' }); } const compartir = SOLA && archivo && navigator.canShare?.({ files: [archivo] });
+  const v = document.createElement('div'); v.className = 'velo'; v.innerHTML = `<div class="hoja"><div class="env">${img ? `<img alt="" src="${img}">` : ''}<blockquote></blockquote></div>${img ? `<small>${compartir ? X.liga : X.guarda}</small>` : ''}${firma ? `<label class="fir">${X.firma}<input maxlength="14" autocomplete="off" placeholder="${X.firmaPh}" value="${esc(quienSoy())}"></label>` : ''}${compartir ? `<button class="bt fo">${X.foto}</button>` : ''}<a class="bt ${compartir ? 'cl' : ''}" target="_blank" rel="noopener">${X.wa}</a><button class="bt cl co">${X.copiar}</button><button class="bt tx ce">${X.cerrar}</button></div>`; $.append(v);
+  const t = () => texto() + (firma && quienSoy() ? ` - ${quienSoy()}` : '') + (SOLA ? '\n' + liga(d && !d.yo && d.g.length ? d : null) : ''), pon = () => { const [txt, url] = t().split('\n'), bq = v.querySelector('blockquote'); bq.textContent = txt; if (url) { const u = document.createElement('u'); u.textContent = url.replace(/^https?:\/\//, ''); bq.append(u); } v.querySelector('a').href = 'https://wa.me/?text=' + encodeURIComponent(t()); }; pon(); const i = v.querySelector('input'); if (i) i.oninput = () => { mem.pon('yo', i.value.trim()); v.querySelector('.co').textContent = X.copiar; pon(); };
+  v.onclick = async e => { if (e.target === v || e.target.matches('.ce')) v.remove(); else if (e.target.matches('.fo')) navigator.share({ files: [archivo], text: t() }).catch(() => { }); else if (e.target.matches('.co')) { let ok = true; try { await navigator.clipboard.writeText(t()); } catch { const a = document.createElement('textarea'); a.value = t(); v.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); } if (ok) e.target.textContent = X.copiado; } };
 }
 // Lo que ve quien recibe la foto: quién lo cachó, la foto, contesta una por una y se desquita.
-async function recibe(d) {
-  const s = quienSoy() || X.anon, vuelve = () => { q('.in').onclick = () => { son.tic(); resultado(d, false); }; }, arr = `<div class="top"><span></span><button class="in">${X.volver}</button></div>`, c = await foto(d);
+async function recibe(d, de) {
+  const quien = de ?? quienSoy(), s = quien || X.anon, vuelve = () => { q('.in').onclick = () => { son.tic(); de != null ? inicio() : resultado(d, false); }; }, arr = `<div class="top"><span></span><button class="in">${de != null ? X.inicio : X.volver}</button></div>`, c = await foto(d);
   pinta(`${arr}<div class="por lle"><h1>${esc(f(X.llega, { s })).replace('\n', '<br>')}</h1></div><div class="mues"><img alt="" src="${c.toDataURL('image/jpeg', .9)}"></div><p class="lp">${esc(f(X.llegaP, d))}</p><div class="pie"><button class="bt ab">${X.defender}</button></div>`, color(d)); vuelve(); son.foto(); await new Promise(r => q('.ab').onclick = r);
   const a = baraja([0, 1, 2, 3]); let k = 0; const n = (await escenas(d, [...d.g.filter(i => i !== d.t), d.t], { si: X.acepto, no: X.niego, rot: X.cargo, cara: 3, alSi: () => X.alAceptar[a[k++ % 4]], alNo: () => X.alNegar[a[k++ % 4]], feliz: v => v, otro: s })).length, m = d.g.length;
-  pinta(`${arr}<div class="cam"><div class="fig">${gente(d.d, n ? 'Cheeky' : 'Angry')}</div><div class="pla">${esc(d.n)}</div></div><div class="caso fin"><h2>${X.fin(n, m)}</h2><p>${X.finT[n === m ? 0 : n ? 1 : 2]}</p><p class="am"><small>${esc(f(X.ademas, { s }))}</small>${cariño(d)}</p></div><div class="pie bl"><button class="bt vg">${esc(f(X.venganza, { s }))}</button><button class="bt tx re">${X.responder}</button></div>`, color(d)); vuelve(); son.sello();
-  q('.vg').onclick = () => { son.tic(); arma({ n: quienSoy() }); }; q('.re').onclick = () => { son.tic(); manda(() => X.resp(n, m)); };
+  pinta(`${arr}<div class="cam"><div class="fig">${gente(d.d, n ? 'Cheeky' : 'Angry')}</div><div class="pla">${esc(d.n)}</div></div><div class="caso fin"><h2>${X.fin(n, m)}</h2><p>${X.finT[n === m ? 0 : n ? 1 : 2]}</p>${bonito(d)}</div><div class="pie bl"><button class="bt vg">${esc(quien ? f(X.venganza, { s }) : X.toca)}</button><button class="bt tx re">${X.responder}</button></div>`, color(d)); vuelve(); son.sello();
+  q('.vg').onclick = () => { son.tic(); arma({ n: quien }); }; q('.re').onclick = () => { son.tic(); manda(() => X.resp(n, m)); };
 }
-inicio();
+const llego = location.hash.startsWith('#c=') && abre();
+if (llego) { history.replaceState(null, '', location.pathname); if (!mem.lee('id')) { L = llego[2]; X = T[L]; } recibe(llego[0], llego[1]); } else inicio();
