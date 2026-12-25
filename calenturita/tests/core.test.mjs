@@ -54,3 +54,13 @@ test("corregir: no se compara consigo misma y gana la corrección más nueva", (
 });
 
 test("medicinas mal escritas", () => { for (const [n, m] of [["asetaminofen", "ace"], ["Acetaminofeno jarabe", "ace"], ["parasetamol", "ace"], ["Tylenol", "ace"], ["ibuprofreno", "ibu"], ["hibuprofeno", "ibu"], ["Asprina", "asp"], ["Amoxicilina", "otra"], ["Loratadina", "otra"], ["Virogrip", "otra"], ["Suero", "otra"], ["Ambroxol", "otra"], ["Salbutamol", "otra"], ["Azitromicina", "otra"], ["Tabcin", "otra"]]) assert.equal(C.ingredient(n), m, n); });
+
+test("un día sin anotar no reinicia la cuenta ni borra el inicio", () => { const l = [T(30, 39.2), { i: "z", k: "since", t: N - 30 * H, from: N - 103 * H }, T(0, 39.3)]; assert.deepEqual(A(old, ...l).why, ["dur72"]); assert.equal(A(old, ...l).span.from, N - 103 * H); });
+test("lo dado de más sigue en pantalla hasta que pase el día o lo vea el médico", () => {
+  assert.deepEqual(A(old, T(3, 38.5), M(2, "ace"), M(1, "ace")).why, ["demas"]); assert.deepEqual(A(old, T(5, 38.5), M(4.5, "ace"), M(0.2, "ace")).why, []); assert.deepEqual(A(old, T(5, 38.5), M(4.5, "ibu"), M(0.2, "ibu")).why, ["demas"]);
+  assert.deepEqual(A(old, T(3, 38.5), M(2, "ace"), M(1, "ace"), { i: "d", k: "doc", t: N - H / 2 }).why, []); assert.deepEqual(A(old, T(3, 38.5), M(2, "asp")).why, ["aspirina"]); assert.ok(A("2026-10", T(3, 38.5), M(2, "ibu")).why.includes("medbebe"));
+  assert.deepEqual(A(old, T(23, 38.5), M(22, "ace"), M(17, "ace"), M(12, "ace"), M(7, "ace"), M(1, "ace")).why, ["demas"]);
+});
+test("40 después de la consulta, si ya había llegado antes, es emergencia", () => { const d = { i: "d", k: "doc", t: N - 6 * H }; assert.equal(A(old, T(8, 40.2), d).level, "verde"); assert.equal(A(old, T(8, 40.2), d, T(0, 40.4)).level, "rojo"); assert.equal(A(old, T(8, 38.2), d, T(0, 40.4)).level, "ambar"); });
+test("bebé frío: otra medida normal no quita la emergencia", () => { assert.equal(A("2026-10", T(1, 35.3), T(0, 37)).level, "rojo"); assert.equal(A(old, T(1, 35.3), T(0, 37)).level, "nada"); });
+test("diclofenaco y parecidos", () => { const w = C.medWarnings(K(old, [M(3, "ibu")]), { t: N, ...M(0, "otra", "Diclofenaco") }, N); assert.deepEqual(w.map(x => x.id), ["aine"]); assert.equal(w[0].con.m, "ibu"); });

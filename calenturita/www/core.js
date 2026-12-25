@@ -2,8 +2,8 @@
 // Las fuentes de cada regla están en docs/fuentes.md.
 export const H = 36e5, DAY = 24 * H;
 export const WHERE = ["axila", "frente", "oido", "boca", "recto"];
-export const RED = ["conv", "dorm", "beber", "vomita", "resp", "cuello", "piel", "manchas", "seco", "sangre", "barriga", "irrit", "manda"]; // manda: el médico los mandó a la emergencia
-export const AMB = ["orina", "ronchas", "dolor", "peor", "defensas", "preocupa"];
+export const RED = ["conv", "dorm", "beber", "vomita", "resp", "cuello", "piel", "manchas", "seco", "sangre", "barriga", "irrit", "defensas", "manda"]; // manda: el médico los mandó a la emergencia
+export const AMB = ["orina", "ronchas", "dolor", "peor", "preocupa"];
 
 // Axila 37.5 (OPS, AIEPI). Recto, oído y frente 38, boca 37.8 (HealthyChildren).
 export const feverAt = w => ({ axila: 37.5, boca: 37.8 })[w] || 38;
@@ -49,6 +49,7 @@ function lejos(a, b) {
   for (let i = 1; i <= a.length; i++) { const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(n[j - 1] + 1, r[j] + 1, r[j - 1] + (a[i - 1] !== b[j - 1])); r = n; }
   return r[b.length];
 }
+const AINE = /diclof|catafla|voltar|naprox|ketopro|ketorol|nimesul|piroxic|meloxic|mefenam/;
 const sameMed = (a, b) => a.m === b.m && (a.m !== "otra" || NORM(a.n || "") === NORM(b.n || ""));
 export const medKey = e => (e.m === "otra" ? "otra:" + NORM(e.n || "") : e.m);
 
@@ -67,10 +68,10 @@ export function current(log, now) {
   return !ep || ep[ep.length - 1].k === "fin" || now - ep[ep.length - 1].t > 72 * H ? null : ep;
 }
 
-// Desde cuándo tiene calentura sin un descanso de más de 24 horas.
+// Desde cuándo tiene calentura. Solo se corta si pasó más de 24 horas sin calentura y hay una medida que lo muestre: un día sin anotar no es un día sin calentura.
 export function feverSpan(ep, now) {
   const f = ep.filter(isFever); if (!f.length) return null;
-  let a = f.length - 1; while (a > 0 && f[a].t - f[a - 1].t <= DAY) a--;
+  let a = f.length - 1; while (a > 0 && !(f[a].t - f[a - 1].t > DAY && ep.some(e => isTemp(e) && !isFever(e) && e.t > f[a - 1].t && e.t < f[a].t))) a--;
   const last = f[f.length - 1], temps = ep.filter(isTemp), open = temps[temps.length - 1] === last && now - last.t <= DAY;
   const since = ep.filter(e => e.k === "since").pop();
   const from = since && a === 0 ? Math.min(since.from, f[0].t) : f[a].t;
@@ -87,6 +88,20 @@ export const horas = (kid, key) => { const h = kid.iv?.[key] || 0; return h && k
 // Veces en 24 horas: acetaminofén 4, ibuprofeno 3 (NHS).
 export const TOPE = { ace: 4, ibu: 3 };
 
+// Lo mínimo entre dos dosis de lo mismo: acetaminofén 4 horas (NHS), ibuprofeno 6 (HealthyChildren), y lo que anotó la familia para las demás.
+const MIN = { ace: 4, ibu: 6 };
+// Medicinas de las últimas 24 horas que ya se dieron de más o que no debían darse. La alerta sigue en pantalla después de anotarlas.
+export function deMas(kid, desde, now) {
+  const l = kid.log.filter(e => e.k === "m" && e.t > desde && e.t <= now + 6e4 && now - e.t < DAY), age = ageMonths(kid.b, now), w = new Set();
+  for (const e of l) {
+    const x = kid.log.filter(o => o !== e && o.k === "m" && sameMed(o, e) && o.t <= e.t && e.t - o.t < DAY && (o.t < e.t || o.i < e.i)), min = MIN[e.m] || horas(kid, medKey(e)) || 0;
+    if (x.some(o => e.t - o.t < min * H - 10 * 6e4) || x.length >= (TOPE[e.m] || 99)) w.add("demas");
+    if (age < 3) w.add("medbebe"); else if (e.m === "ibu" && age < 6) w.add("ibu6");
+    if (e.m === "asp") w.add("aspirina");
+  }
+  return [...w];
+}
+
 // Nivel: rojo (vaya ya), ambar (consulte hoy), verde (cuidado en casa), bajo (bajó: 48 h de vigilancia), nada.
 export function assess(kid, now) {
   const ep = current(kid.log, now); if (!ep) return { level: "nada", why: [] };
@@ -98,15 +113,17 @@ export function assess(kid, now) {
   if (checks.some(c => c.s.includes("conv")) && !red.includes("conv")) red.push("conv");
   // Lo del bebé no caduca solo: sigue hasta que lo vea un médico o termine el episodio.
   if (age < 3 && after.some(isFever)) red.push("bebe");
-  if (age < 60 && last && !last.hot && last.v < 36 && now - last.t <= DAY) red.push("frio");
-  const high = day.filter(e => e.v >= 40).length;
-  if (high > 1) red.push("alta2"); else if (high) amb.push("alta1");
+  if (age < 60 && last && !last.hot && last.v < 36 && now - last.t <= DAY) red.push("frio"); else if (age < 3 && day.some(e => !e.hot && e.v < 36)) red.push("frio");
+  // La consulta no borra los 40 de antes: si después vuelve a llegar, es "varias veces".
+  const high = day.filter(e => e.v >= 40).length, todas = ep.filter(e => isTemp(e) && e.v >= 40 && now - e.t <= DAY).length;
+  if (high && todas > 1) red.push("alta2"); else if (high) amb.push("alta1");
   if (age >= 3 && age < 6) { if (after.some(e => e.v >= 39)) red.push("bebe39"); else if (after.some(isFever)) amb.push("bebe6"); }
   const span = feverSpan(ep, now);
   if (span && !doc) { if (age < 24 ? span.hours >= 24 : span.hours > 72) amb.push(age < 24 ? "dur24" : "dur72"); }
   if (span && doc && span.last > doc.t + 48 * H) amb.push("sigue");
   const lastAll = ep.filter(isTemp).pop(), vuelve = lastAll && isFever(lastAll) && span && volvio(kid.log, span.first, now);
   if (vuelve && !(doc && doc.t >= span.first)) amb.push("volvio");
+  amb.unshift(...deMas(kid, doc?.t || 0, now));
   const low = lastAll && !isFever(lastAll) && span && now - span.last <= 72 * H;
   return { level: red.length ? "rojo" : amb.length ? "ambar" : low ? "bajo" : lastAll && isFever(lastAll) ? "verde" : "nada", why: [...red, ...amb], low: !!low, doc: !!doc, chk, docT: doc?.t || 0, span, age, last: lastAll, ep };
 }
@@ -133,9 +150,12 @@ export function medWarnings(kid, d, now) {
   if (age < 3) w.push({ id: "bebe", hi: 1 });
   else if (d.m === "ibu" && age < 6) w.push({ id: "ibu6", hi: 1 });
   if (d.m === "ibu") w.push({ id: "dengue", hi: 1 });
-  if (["ace", "ibu"].includes(d.m) && others.some(e => ["ace", "ibu"].includes(e.m) && e.m !== d.m && Math.abs(e.t - t) < DAY)) w.push({ id: "alternar" });
-  const con = others.filter(e => (d.m === "otra" ? e.m === "ace" : d.m === "ace" && e.m === "otra") && Math.abs(e.t - t) < DAY).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0];
-  if (con) w.push({ id: "mezcla", hi: 1, con, at: con.t }); else if (d.m === "otra") w.push({ id: "mezcla" });
+  const cerca = f => others.filter(e => f(e) && Math.abs(e.t - t) < DAY).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0], alt = ["ace", "ibu"].includes(d.m) && cerca(e => ["ace", "ibu"].includes(e.m) && e.m !== d.m);
+  if (alt) w.push({ id: "alternar", hi: 1, con: alt, at: alt.t });
+  // Diclofenaco, naproxeno y parecidos: de la familia del ibuprofeno.
+  const aine = d.m === "otra" && AINE.test(NORM(d.n || "")), par = aine && cerca(e => e.m === "ibu"); if (aine) w.push({ id: "aine", hi: 1, ...(par ? { con: par, at: par.t } : {}) });
+  const con = !aine && cerca(e => (d.m === "otra" ? e.m === "ace" : d.m === "ace" && e.m === "otra" && !AINE.test(NORM(e.n || ""))));
+  if (con) w.push({ id: "mezcla", hi: 1, con, at: con.t }); else if (d.m === "otra" && !aine) w.push({ id: "mezcla" });
   return w;
 }
 

@@ -3,22 +3,23 @@
 import { servir, navegador } from "./servidor.mjs";
 const [min = 1, seed = 1, lang = "es"] = process.argv.slice(2), { s, url } = await servir(), b = await navegador().launch(), end = Date.now() + min * 6e4, H = 36e5;
 let S = +seed * 7919; const R = () => { S = S + 0x6D2B79F5 | 0; let t = Math.imul(S ^ S >>> 15, 1 | S); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }, I = n => Math.floor(R() * n), pick = a => a[I(a.length)];
-const RED = ["conv", "dorm", "beber", "vomita", "resp", "cuello", "piel", "manchas", "seco", "sangre", "barriga", "irrit"], AMB = ["orina", "ronchas", "dolor", "peor", "defensas", "preocupa"], tally = {}, fails = new Map(); let fam = 0, steps = 0;
+const RED = ["conv", "dorm", "beber", "vomita", "resp", "cuello", "piel", "manchas", "seco", "sangre", "barriga", "irrit", "defensas"], AMB = ["orina", "ronchas", "dolor", "peor", "preocupa"], tally = {}, fails = new Map(); let fam = 0, steps = 0;
 const fail = (k, d) => { if (!fails.has(k)) { fails.set(k, { n: 0, d }); console.log("FALLA", k, "|", JSON.stringify(d).slice(0, 900)); } fails.get(k).n++; };
 // Historia: [{t,k,...}]. Devuelve el nivel mínimo aceptable.
 function juez(h, now, meses) {
   const hot = e => e.k === "t" && (e.v === "hot" || e.v >= (e.w === "axila" ? 37.5 : e.w === "boca" ? 37.8 : 38)), doc = Math.max(-1, ...h.filter(e => e.k === "doc").map(e => e.t)), z = h.filter(e => e.t > doc), hoy = z.filter(e => e.k === "t" && now - e.t <= 24 * H);
   const ult = z.filter(e => e.k === "s").at(-1)?.s || [], sig = new Set([...ult, ...(z.some(e => e.k === "s" && e.s.includes("conv")) ? ["conv"] : [])]);
   const T = h.filter(e => e.k === "t"), fin = T.at(-1), f = h.filter(hot), zt = z.filter(e => e.k === "t").at(-1);
-  if ([...sig].some(x => RED.includes(x)) || (meses < 3 && z.some(hot)) || (meses < 60 && zt && zt.v < 36 && now - zt.t <= 24 * H) || (meses >= 3 && meses < 6 && z.some(e => e.v >= 39)) || hoy.filter(e => e.v >= 40).length >= 2) return "rojo";
+  if ([...sig].some(x => RED.includes(x)) || (meses < 3 && z.some(hot)) || (meses < 60 && zt && zt.v < 36 && now - zt.t <= 24 * H) || (meses >= 3 && meses < 6 && z.some(e => e.v >= 39)) || (meses < 3 && hoy.some(e => e.v < 36)) || (hoy.some(e => e.v >= 40) && h.filter(e => e.k === "t" && e.v >= 40 && now - e.t <= 24 * H).length >= 2)) return "rojo";
+  const M = h.filter(e => e.k === "m"), mal = M.some((e, i) => e.t > doc && now - e.t < 24 * H && (meses < 3 || e.m === "asp" || (e.m === "ibu" && meses < 6) || (e.m !== "asp" && (M.slice(0, i).some(o => o.m === e.m && (e.t - o.t) / H < (e.m === "ace" ? 4 : 6) - 1 / 6) || M.slice(0, i).filter(o => o.m === e.m && e.t - o.t < 24 * H).length >= (e.m === "ace" ? 4 : 3))))); if (mal) return "ambar";
   if ([...sig].some(x => AMB.includes(x)) || hoy.some(e => e.v >= 40) || (meses >= 3 && meses < 6 && z.some(hot))) return "ambar";
   if (f.length) {
-    let i = f.length - 1; while (i && f[i].t - f[i - 1].t <= 24 * H) i--;
+    let i = f.length - 1; while (i && (f[i].t - f[i - 1].t <= 24 * H || !T.some(e => !hot(e) && e.t > f[i - 1].t && e.t < f[i].t))) i--;
     const t0 = i ? f[i].t : Math.min(f[0].t, h.filter(e => e.k === "since").at(-1)?.from ?? Infinity), hasta = hot(fin) && now - fin.t <= 24 * H ? now : f.at(-1).t, horas = (hasta - t0) / H;
     if (doc < 0 ? (meses < 24 ? horas >= 24 : horas > 72) : f.at(-1).t > doc + 48 * H) return "ambar";
   }
   // Volvió: la última racha empezó más de un día después de otra calentura de la misma semana, con una medida normal en medio.
-  if (hot(fin || {})) { let i = f.length - 1; while (i && f[i].t - f[i - 1].t <= 24 * H) i--; const a = f[i - 1], c = f[i]; if (a && c.t - a.t <= 168 * H && T.some(e => e.t > a.t && e.t < c.t && !hot(e)) && !(doc >= c.t)) return "ambar"; }
+  if (hot(fin || {})) { let i = f.length - 1; while (i && (f[i].t - f[i - 1].t <= 24 * H || !T.some(e => !hot(e) && e.t > f[i - 1].t && e.t < f[i].t))) i--; const a = f[i - 1], c = f[i]; if (a && c.t - a.t <= 168 * H && T.some(e => e.t > a.t && e.t < c.t && !hot(e)) && !(doc >= c.t)) return "ambar"; }
   return !fin ? "nada" : hot(fin) ? "verde" : f.length && now - f.at(-1).t <= 72 * H ? "bajo" : "nada";
 }
 async function familia() {
@@ -49,7 +50,7 @@ async function familia() {
         const pasó = last[m] ? (now - last[m]) / H : 99;
         if (pasó < (iv[m] || 24) - .02 && !W.includes("antes") && !W.includes("reciente")) fail("dosis repetida sin aviso", { pasó, m, iv, trace }); if (pasó > (iv[m] || 24) + .02 && W.some(x => x === "antes" || x === "reciente")) fail("aviso de repetición de más", { pasó, m, iv, trace });
         if (m === "ibu" && !W.includes("dengue")) fail("ibuprofeno sin aviso de dengue", trace); if (m === "asp" && !W.includes("aspirina")) fail("aspirina sin aviso", trace); if (await edad() < 3 && !W.includes("bebe")) fail("bebé sin aviso", trace);
-        if (W.length && R() < .5) await tap("home"); else { if (W.length) await tap("saveM!"); if (pronto) await tap("saveM"); last[m] = now; h.push({ t: now, k: "m" }); if (await g.$('[data-a="ivs:6"]')) { const x = pick(m === "ibu" ? [0, 6, 8] : [0, 4, 6, 8]); await tap("ivs:" + x); iv[m] = x; } }
+        if (W.length && R() < .5) await tap("home"); else { if (W.length) await tap("saveM!"); if (pronto) await tap("saveM"); last[m] = now; h.push({ t: now, k: "m", m }); trace.push(`[${m} +${((now - h[0].t) / H).toFixed(1)}h]`); if (await g.$('[data-a="ivs:6"]')) { const x = pick(m === "ibu" ? [0, 6, 8] : [0, 4, 6, 8]); await tap("ivs:" + x); iv[m] = x; } }
       } else if (w < .86) { await tap("signs"); const l = [...new Set(Array.from({ length: I(3) }, () => pick(R() < .5 ? RED : AMB)))]; for (const x of RED.concat(AMB)) if ((await g.getAttribute(`[data-a="sg:${x}"]`, "aria-checked") === "true") !== l.includes(x)) await tap("sg:" + x); await tap("saveS"); h.push({ t: now, k: "s", s: l }); if (R() < .1 && await g.$('[data-a="undo"]')) { await tap("undo"); h.pop(); } }
       else if (await g.$('[data-a="doc"]')) { await tap("doc"); await tap("visto:0"); h.push({ t: now, k: "doc" }); }
       // Preguntas de la pantalla principal: "cuide en casa" no puede salir sin haber revisado las señales de esta medida.

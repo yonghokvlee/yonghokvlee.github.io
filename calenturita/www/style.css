@@ -71,3 +71,4 @@ button,.call a,.s{-webkit-tap-highlight-color:transparent}button:active,a:active
 @media(max-height:700px){.li .row{min-height:48px;padding:6px 0;font-size:18px}}
 @media(max-width:260px){.toast{flex-wrap:wrap;gap:0 12px}.toast span{flex:1 1 100%}}
 @media(max-height:700px){.toast{bottom:calc(58px + env(safe-area-inset-bottom))}}
+.otro{display:block;margin:0 -24px;padding:14px 24px;min-height:52px;line-height:1.25}.otro.rojo{background:var(--red);color:#fff}.night .otro.rojo{background:#A81B28}.otro.ambar{background:var(--yel);color:#17191B}.otro+.st{margin-top:12px}

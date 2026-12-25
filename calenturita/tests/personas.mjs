@@ -25,7 +25,7 @@ export const PERSONAS = [
   P("Edgar, niño que vomita", 33, "es", 0, 150, 1.6, "axila", [[0, "t", "383", "verde"], [1, "s", ["vomita"], "rojo"], [2, "s", [], "verde"]]),
   P("Ingrid, orina poco", 9, "es", 14, 170, 1.4, "axila", [[0, "t", "385", "verde"], [3, "s", ["orina"], "ambar"]]),
   P("Walter, sarpullido", 38, "es", 17, 150, 1.6, "frente", [[0, "t", "382", "verde"], [1, "s", ["ronchas"], "ambar"]]),
-  P("Brenda, niño con leucemia", 80, "es", 11, 180, 1.4, "axila", [[0, "t", "381", "verde"], [0.1, "s", ["defensas"], "ambar"]]),
+  P("Brenda, niño con leucemia", 80, "es", 11, 180, 1.4, "axila", [[0, "t", "381", "verde"], [0.1, "s", ["defensas"], "rojo"]]),
   P("Telma, cuatro días de calentura", 55, "es", 8, 140, 1.8, "axila", [[0, "t", "384", "verde"], [0, "d", 4, "ambar"]]),
   P("Fredy, un año con calentura desde ayer", 12, "es", 7, 160, 1.5, "axila", [[0, "t", "383", "verde"], [0, "d", 2, "ambar"]]),
   P("Aura, jarabe para la gripe", 44, "es", 20, 130, 1.8, "axila", [[0, "t", "379", "verde"], [0, "m", "otra:Jarabe gripe", ["mezcla"]], [1, "m", "ace", ["mezcla"]]]),
