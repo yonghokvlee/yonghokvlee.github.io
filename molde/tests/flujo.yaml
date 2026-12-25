@@ -4,9 +4,9 @@ appId: com.yonghokvlee.moldecabal
 - extendedWaitUntil: {visible: "Saltar|Skip", timeout: 60000}
 - takeScreenshot: 0-intro
 - tapOn: "Saltar|Skip"
-- extendedWaitUntil: {visible: "Sacar este molde|Get this pattern", timeout: 15000}
+- extendedWaitUntil: {visible: "Hacer esta prenda|Make this one", timeout: 15000}
 - tapOn: "Español"
-- extendedWaitUntil: {visible: "Sacar este molde", timeout: 10000}
+- extendedWaitUntil: {visible: "Hacer esta prenda", timeout: 10000}
 - tapOn: "Ajustes"
 - tapOn: "Centímetros"
 - tapOn: "Listo"
@@ -22,11 +22,12 @@ appId: com.yonghokvlee.moldecabal
 - extendedWaitUntil: {visible: ".*Sofia.*", timeout: 10000}
 - waitForAnimationToEnd
 - tapOn: "Seguir"
-- tapOn: "Medir una por una"
 - waitForAnimationToEnd
 - takeScreenshot: 2b-medida
-- tapOn: "Siguiente: hombro a hombro"
-- back
+- tapOn: {text: "Pecho.*"}
+- eraseText: 6
+- inputText: "72"
+- hideKeyboard
 - extendedWaitUntil: {visible: "Sacar el molde", timeout: 10000}
 - tapOn: "Sacar el molde"
 - tapOn: "Imprimir en hojas.*"

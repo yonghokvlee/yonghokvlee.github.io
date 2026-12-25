@@ -377,7 +377,7 @@ export function medidasIniciales(prenda, tipo, v, op = {}) {
 export function avisos(prenda, m, r) {
   const a = [];
   for (const k in m) { const R = RANGO[k]; if (R && (m[k] < R[0] || m[k] > R[1])) a.push({ k, t: 'rango' }); }
-  if (m.cintura && m.cadera && m.cintura > m.cadera * 1.12) a.push({ k: 'cintura', t: 'cinturaMayor' });
+  if (prenda === 'pantalonVestir' && m.cintura > m.cadera) a.push({ k: 'cintura', t: 'panza' }); else if (m.cintura && m.cadera && m.cintura > m.cadera * 1.12) a.push({ k: 'cintura', t: 'cinturaMayor' });
   if (m.cintura && m.cadera && m.cintura < m.cadera * 0.55) a.push({ k: 'cintura', t: 'cinturaChica' });
   if (r?.espaldaAncha || (m.espalda && m.pecho && m.espalda > m.pecho * 0.56)) a.push({ k: 'espalda', t: 'espaldaAncha' });
   if (m.espalda && m.pecho && m.espalda < m.pecho * 0.28) a.push({ k: 'espalda', t: 'espaldaChica' });

@@ -33,7 +33,7 @@ const enLargo = (p, k) => { const L = [0]; for (let i = 1; i < p.length; i++) L.
 
 // ---- el cuerpo ----
 function medir(tipo, v, m) {
-  const c = { ...cuerpo(tipo, v), ...m }, M = Object.fromEntries(Object.entries(c).map(([k, x]) => [k, x * 10])), nino = tipo === 'nino';
+  const c = { ...cuerpo(tipo, v), ...m }; c.cadera = Math.max(c.cadera, m.panza || 0); const M = Object.fromEntries(Object.entries(c).map(([k, x]) => [k, x * 10])), nino = tipo === 'nino';
   const base = cuerpo(tipo, v);
   const yw = nino ? base.talle * 10 + 15 : base.torso * (tipo === 'hombre' ? 6.3 : 6.7), yU = M.pecho / 5 + 34, yp = Math.min(yU + 8, yw * 0.72), yh = yw + M.tiro * 0.74, yc = yw + M.tiro + 12, yt = yw + base.pierna * 10;
   const nw = M.cuello / 6 + 8, hx = M.espalda / 2, drop = (hx - nw) * 0.34, k = nino ? 0.8 : 0.72;
@@ -207,7 +207,7 @@ function construir(prenda, r, m, o, tipo, v) {
       const q = r.rects.find(x => x.id === 'panelFalda'), G = q.w - 20, yb = h.y1 - 6, a = S.an(h.y1 - 6); falda(C, L, { ancho: () => G, largo: M.largo, y0: yb, base: a.H, nombre: 'panelFalda', n: 9, fr: 1, tope: 0.9, plano: (u, k) => [q.w / 2 * (1 + u) - 10 * u, k * q.h] }); abajo = yb + M.largo;
       aro(L, '', 1, a, a, yb - 1.5, yb + 1.5, 3, C.zc, 1);
     } else for (const at of [false, true]) for (const s of [1, -1]) cintaEn(L, S, [[0, enX(lado(P(at ? 'trasero' : 'delantero'), 'ruedo'), 0) - 22], [wr * 0.5, enX(lado(P(at ? 'trasero' : 'delantero'), 'ruedo'), wr * 0.5) - 22], [wr - 3, enX(lado(P(at ? 'trasero' : 'delantero'), 'ruedo'), wr) - 22]], at, s, { puntada: 1, w: 1.8 });
-    medir1 = { pecho: C.yp, cintura: C.yw, cadera: C.yh, sobrePecho: C.yU * 0.86 };
+    medir1 = { pecho: C.yp, cintura: C.yw, cadera: C.yh, panza: C.yh, sobrePecho: C.yU * 0.86 };
   } else if (prenda === 'pantalon' || prenda === 'pantalonVestir') {
     conPiernas = true; const ve = prenda === 'pantalonVestir', y0 = C.yw + (ve ? 6 : 0), h = pantalon(C, r, P, L, y0, ve); abajo = y0 + h.ym; const a = h.ani(2);
     if (ve) {

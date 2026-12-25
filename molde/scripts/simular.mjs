@@ -56,16 +56,14 @@ async function persona(b, P, R) {
     }
     await tocar('[data-a=aMedidas]'); await revisar('medidas');
     // en la primera prenda mide parte del cuerpo; en la siguiente, solo lo que falta
-    const faltan = primera ? lista.slice(0, Math.round(lista.length * P.mide)) : await g.evaluate(() => [...document.querySelectorAll('[data-a=medida]')].filter(b => /típica|typical|평균 치수/.test(b.textContent)).map(b => b.dataset.v)).then(a => P.mide ? a : []);
-    let abierta = false;
+    const faltan = primera ? lista.slice(0, Math.round(lista.length * P.mide)) : P.mide ? await g.evaluate(() => [...document.querySelectorAll('.med:not(.mia) [data-med]')].map(b => b.dataset.med)) : [];
     for (const q of faltan) {
-      const v = Math.round((real[q] + (R() - 0.5) * 1.6) * 2) / 2; if (!abierta || !(await g.locator(`.panel [data-a=medidaOk][data-v=${q}]`).count())) { if (await g.locator('.panel').count()) { await g.locator('.cx').click(); await g.waitForTimeout(30); } await tocar(`[data-a=medida][data-v=${q}]`); }
-      if (!abierta && primera) await revisar('medida'); abierta = true;
+      const v = Math.round((real[q] + (R() - 0.5) * 1.6) * 2) / 2, i = g.locator(`[data-med=${q}]`);
       if (P.un !== 'in' && P.id === 'es' && R() < 0.1 && v < 100) { // leyó el lado de las pulgadas
-        await g.fill('#vm', String(Math.round(v / 2.54 * 8) / 8)); const o = g.locator('[data-a=otraUnidad]'); if (await o.count()) await tocar(o); else k.pulg = (k.pulg || 0) + 1;
-      } else await g.fill('#vm', String(P.un === 'in' ? Math.round(v / 2.54 * 8) / 8 : v)); k.seg += toque * 2; await tocar('[data-a=medidaOk]');
+        await i.fill(String(Math.round(v / 2.54 * 8) / 8)); const o = g.locator('[data-a=otraUnidad]'); if (await o.count()) await tocar(o.first()); else k.pulg = (k.pulg || 0) + 1;
+      } else await i.fill(String(P.un === 'in' ? Math.round(v / 2.54 * 8) / 8 : v)); k.seg += toque * 2; await i.press('Enter');
     }
-    if (await g.locator('.panel').count()) { await g.locator('.cx').click(); await g.waitForTimeout(30); }
+    if (primera) await revisar('medidas llenas');
     await tocar('[data-a=sacar]');
     await revisar(quiere + ' salida');
     if (P.taller && await g.locator('[data-a=irTallas]').count()) { // gente de taller: junta tallas y se lleva el DXF
