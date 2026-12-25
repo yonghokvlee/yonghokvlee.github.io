@@ -1,5 +1,5 @@
 import { MONEDAS, plata, crudo, leeMonto, leeCant, cant, importe, totales, letras, leeLista, memoria, busca, recibido, vacia, normal } from './core.js';
-import { UI, HOJA, OFICIOS, DE_QUE, plazo, impuesto, fecha, fechaCorta, mesAnio } from './textos.js';
+import { UI, HOJA, OFICIOS, DE_QUE, plazo, impuesto, pct, fecha, fechaCorta, mesAnio } from './textos.js';
 import { cuadra, TINTAS, acomodar, cargar, lienzo, pdf, tramoSvg, queToco } from './hoja.js';
 import { ico } from './iconos.js';
 import SignaturePad from '../vendor/signature_pad.min.js';
@@ -18,7 +18,9 @@ const doc = () => E.docs.find(d => d.id === V.id), $$ = (c, m = E.mon) => plata(
 let reloj, cola = Promise.resolve();
 function salvar() { clearTimeout(reloj); reloj = setTimeout(ya, 200); }
 function ya() { clearTimeout(reloj); const s = JSON.stringify(E); cola = cola.then(() => guardar('membrete', s)).catch(() => aviso(t.noGuardo)); return cola; }
-document.addEventListener('visibilitychange', () => document.hidden && ya()); addEventListener('pagehide', ya);
+// Al salir de la app, el renglón que se estaba escribiendo también se guarda
+const sale = () => { const r = leerR(); if (r && (r.d || r.p != null)) { poner(r); if (R.i < 0) R.i = doc().lineas.length - 1; } ya(); };
+document.addEventListener('visibilitychange', () => document.hidden && sale()); addEventListener('pagehide', sale);
 let ra; function aviso(s, accion) { clearTimeout(ra); $('#aviso').innerHTML = `<span>${h(s)}</span>` + (accion ? `<button>${h(t.deshacer)}</button>` : ''); if (accion) $('#aviso button').onclick = () => { $('#aviso').innerHTML = ''; accion(); }; ra = setTimeout(() => $('#aviso').innerHTML = '', accion ? 7000 : 3500); }
 
 // ---- Pantallas con botón Atrás del teléfono
@@ -41,7 +43,7 @@ const tinta = () => `style="--ink:${TINTAS[E.neg.tinta]}"`;
 function pintar(quieto) {
   t = UI[E.idioma]; document.documentElement.lang = E.idioma; const y = scrollY; clearInterval(vuelta);
   app.innerHTML = { inicio, bienvenida, editar, hoja: vista, membrete, precios, portada }[V.p === 'inicio' && !E.listo ? 'portada' : V.p]();
-  if (V.p === 'hoja') mostrar(); else if (V.p === 'editar') cargarFotos(doc()).then(() => document.querySelectorAll('[data-foto]').forEach(x => { x.src ||= F[x.dataset.foto]?.src; })); if (quieto) scrollTo(0, y); crecer(); encajar(); mirar(); ejemplo(); contar(); armarPortada(); color();
+  if (V.p === 'hoja') mostrar(); else if (V.p === 'editar') cargarFotos(doc()).then(() => document.querySelectorAll('[data-foto]').forEach(x => { x.src ||= F[x.dataset.foto]?.src; })); if (quieto) scrollTo(0, y); crecer(); encajar(); mirar(); ejemplo(); armarPortada(); color();
 }
 // Hojas de verdad en pequeño, dibujadas solo cuando se asoman
 const minis = new Map(), ojo = new IntersectionObserver(es => es.forEach(async e => { if (!e.isIntersecting) return; ojo.unobserve(e.target); const x = e.target, d = E.docs.find(y => y.id === x.dataset.mini); if (!d) return; const k = clave(d); try { let c = minis.get(k); if (!c) { await cargar(JSON.stringify([d, E.neg.nombre])); c = await lienzo(acomodar(d, E.neg), 0, 150); minis.set(k, c); } x.replaceChildren(c); } catch (y) { console.warn(y); } }), { rootMargin: '200px' });
@@ -51,10 +53,8 @@ async function ejemplo() {
   const d = { tipo: 'cot', num: 1, fecha: hoy(), cli: { n: { es: 'Doña Marta Estrada', en: 'Martha Evans', ko: '김민수' }[E.idioma] }, trabajo: o[2], lineas: [{ d: o[1], c: 2, p: 85000 * k }, { d: o[2], c: 1, p: 140000 * k }, { d: o[5], c: 1, p: null }], c: { ant: 50, ent: { n: 8, u: 'd' } }, idioma: E.idioma, mon: E.mon };
   const neg = { ...E.neg, nombre: E.neg.nombre || t.letra0 }; await cargar(JSON.stringify([d, neg.nombre]) + (E.idioma === 'ko' ? '가' : '')); const c = await lienzo(acomodar(d, neg), 0, 1000); if (x.isConnected) x.replaceChildren(c);
 }
-let totAntes = null; // el total sube contando cuando se agrega un renglón
-function contar() { const b = $('.tot b'), d = doc(); if (!b || !d) { totAntes = null; return; } const a = totAntes, z = totales(d).total; totAntes = z; if (a == null || a === z || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const t0 = performance.now(), paso = n => { const k = Math.min(1, (n - t0) / 380); if (!b.isConnected) return; b.textContent = $$(k < 1 ? Math.round((a + (z - a) * (1 - (1 - k) ** 3)) / 100) * 100 : z, d.mon); if (k < 1) requestAnimationFrame(paso); }; requestAnimationFrame(paso); }
 // Baja la letra hasta que quepa la palabra más larga (nombres) o todo el renglón (casillas)
-function encajar() { document.querySelectorAll('.nom,.neg span,#nombre,#cli,.tot b').forEach(x => { x.style.fontSize = ''; x.style.overflowWrap = 'normal'; let n = parseFloat(getComputedStyle(x).fontSize); const alto = x.matches('.neg span') ? 2.6 : x.matches('.gr') ? 3.6 : 9; while ((x.scrollWidth > x.clientWidth + 1 || x.offsetHeight > n * alto) && n > 14) x.style.fontSize = --n + 'px'; x.style.overflowWrap = ''; }); }
+function encajar() { document.querySelectorAll('.nom,.neg span,.tot b,.par b').forEach(x => { x.style.fontSize = ''; x.style.overflowWrap = 'normal'; let n = parseFloat(getComputedStyle(x).fontSize); const alto = x.matches('.neg span') ? 2.6 : x.matches('.gr') ? 3.6 : 9; while ((x.scrollWidth > x.clientWidth + 1 || x.offsetHeight > n * alto) && n > 14) x.style.fontSize = --n + 'px'; x.style.overflowWrap = ''; }); }
 const crecer = () => document.querySelectorAll('textarea').forEach(x => { x.style.height = 'auto'; x.style.height = x.scrollHeight + 2 + 'px'; });
 
 // ---- Portada: solo antes de la primera hoja. Hojas de verdad, dibujadas aquí mismo, de tres oficios distintos.
@@ -96,7 +96,7 @@ async function armarPortada() {
 function bienvenida() {
   const n = E.neg;
   return barra(idiomas()) + `<div class="papel" ${tinta()}><div class="cab"><div class="nom gr ${n.letra}" id="muestra">${h(n.nombre || t.letra0)}</div></div>
-  <h1 class="preg">${t.bien1}</h1><label class="campo"><input id="nombre" data-n="nombre" value="${h(n.nombre)}" placeholder="${t.bien1p}" aria-label="${t.bien1}" autocomplete="organization" enterkeyhint="next" maxlength="70"></label>
+  <h1 class="preg">${t.bien1}</h1><label class="campo"><textarea class="gr" id="nombre" data-n="nombre" rows="1" placeholder="${t.bien1p}" aria-label="${t.bien1}" autocomplete="organization" autocapitalize="words" enterkeyhint="next" maxlength="70">${h(n.nombre)}</textarea></label>
   <label class="campo"><span>${t.telO}</span><input id="tel" data-n="tel" type="tel" value="${h(n.tel)}" autocomplete="tel" maxlength="40"></label></div>${pieNuevo('margin-top:20px')}`;
 }
 const pieNuevo = (x = '') => `<div class="pie" style="${x}"><button class="bot lleno" data-a="nuevo" data-i="cot">${t.cotizar}</button><button class="bot" data-a="nuevo" data-i="rec">${t.darRec}</button></div>`;
@@ -105,31 +105,37 @@ const letrasBot = () => `<div class="campo"><span>${t.letra}</span></div><div cl
 // ---- Inicio
 const orden = () => [...E.docs].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.mod - a.mod);
 const cambio = d => d.env && (d.tocado || d.envRev && d.envRev !== d.rev);
+// «Ya aceptó» vale para el total de ese momento: si el precio cambia, hay que volver a preguntarle
+const acepto = d => d.acepta || d.si && d.si === totales(d).total;
 // Lo que falta cobrar de una cotización: solo cuenta si el cliente ya dijo que sí o ya dio algo
-const porCobrar = d => { if (d.tipo !== 'cot' || !d.env) return 0; const r = recibido(E.docs, d); return r || d.acepta || d.si ? Math.max(0, totales(d).total - r) : 0; };
+const porCobrar = d => { if (d.tipo !== 'cot' || !d.env) return 0; const r = recibido(E.docs, d); return r || acepto(d) ? Math.max(0, totales(d).total - r) : 0; };
 function estado(d) {
-  if (!d.env) return `<span class="falta">${t.borrador}</span>`; if (cambio(d)) return `<span class="falta">${t.cambio}</span>`; if (d.tipo === 'rec') return t.nuevoRec;
-  const r = recibido(E.docs, d), T = totales(d).total; return !r ? (d.acepta || d.si ? t.aceptada : t.enviada) : r >= T ? t.pagada : h(t.queda1($$(T - r, d.mon)));
+  if (V.cob) return h(t.queda1($$(porCobrar(d), d.mon))); if (!d.env) return `<span class="falta">${t.borrador}</span>`; if (cambio(d)) return `<span class="falta">${t.cambio}</span>`; if (d.tipo === 'rec') return t.nuevoRec;
+  const r = recibido(E.docs, d), T = totales(d).total; return !r ? (acepto(d) ? t.aceptada : t.enviada) : r >= T ? t.pagada : h(t.queda1($$(T - r, d.mon)));
 }
+const cuanto = d => d.tipo === 'rec' ? d.monto || 0 : totales(d).total;
+const halla = (d, k) => !k || normal([d.cli.n, d.trabajo, d.concepto, d.num, $$(cuanto(d), d.mon), crudo(cuanto(d)), mesAnio(d.fecha, E.idioma), ...(d.lineas || []).map(l => l.d)].join(' ')).includes(k);
+// Con un nombre en el buscador, el total por cobrar es solo el de ese cliente
+const debe = () => E.docs.filter(d => d.mon === E.mon && halla(d, normal(q))).reduce((a, d) => a + porCobrar(d), 0);
 function filas() {
-  const k = normal(q), monto = d => d.tipo === 'rec' ? d.monto || 0 : totales(d).total; let ds = orden().filter(d => (!V.cob || porCobrar(d)) && (!k || normal([d.cli.n, d.trabajo, d.concepto, d.num, $$(monto(d), d.mon), crudo(monto(d)), mesAnio(d.fecha, E.idioma), ...(d.lineas || []).map(l => l.d)].join(' ')).includes(k))); const todo = ds.length; ds = ds.slice(0, V.mas ? 1e9 : 60);
-  let m = ''; return ds.map(d => { const x = mesAnio(d.fecha, E.idioma), c = x !== m ? `<h2>${m = x}</h2>` : '', que = d.cli.n && d.trabajo || d.concepto || d.lineas?.[0]?.d; return c + `<button class="fila" data-a="abre" data-i="${d.id}"><i class="mini" data-mini="${d.id}"></i><div><span><span class="n">${h(d.cli.n || d.trabajo || t.sinNombre)}</span><span class="m">${$$(monto(d), d.mon)}</span></span>${que ? `<small class="q">${h(que)}</small>` : ''}<span><small>${HOJA[E.idioma][d.tipo]} ${d.num}, ${fechaCorta(d.fecha, E.idioma)}</small><small>${estado(d)}</small></span></div></button>`; }).join('') + (todo > ds.length ? `<button class="fila" data-a="mas">+ ${todo - ds.length}</button>` : '') || `<div class="vacio"><p>${t.nada}</p></div>`;
+  const cb = $('[data-a=vercob] b'); if (cb) cb.textContent = $$(debe());
+  const k = normal(q); let ds = orden().filter(d => (!V.cob || porCobrar(d)) && halla(d, k)); const todo = ds.length; ds = ds.slice(0, V.mas ? 1e9 : 60);
+  let m = ''; return ds.map(d => { const x = mesAnio(d.fecha, E.idioma), c = x !== m ? `<h2>${m = x}</h2>` : '', que = d.cli.n && d.trabajo || d.concepto || d.lineas?.[0]?.d; return c + `<button class="fila" data-a="abre" data-i="${d.id}"><i class="mini" data-mini="${d.id}"></i><div><span><span class="n">${h(d.cli.n || d.trabajo || t.sinNombre)}</span><span class="m">${$$(cuanto(d), d.mon)}</span></span>${que ? `<small class="q">${h(que)}</small>` : ''}<span><small>${HOJA[E.idioma][d.tipo]} ${d.num}, ${fechaCorta(d.fecha, E.idioma)}</small><small>${estado(d)}</small></span></div></button>`; }).join('') + (todo > ds.length ? `<button class="fila" data-a="mas">+ ${todo - ds.length}</button>` : '') || `<div class="vacio"><p>${t.nada}</p></div>`;
 }
 const sinCopia = () => E.docs.filter(d => d.mod > E.copia).length;
 function inicio() {
   const n = E.neg, s = sinCopia();
   const m = hoy().slice(0, 7), rm = E.docs.filter(d => d.tipo === 'rec' && d.env && d.mon === E.mon && d.fecha.startsWith(m)).reduce((a, d) => a + d.monto, 0);
-  const cob = E.docs.filter(d => d.mon === E.mon).reduce((a, d) => a + porCobrar(d), 0), np = E.docs.length ? lista().length : 0;
+  const cob = E.docs.some(d => d.mon === E.mon && porCobrar(d)), np = E.docs.length ? lista().length : 0;
   return `<div class="techo" ${tinta()}><div class="barra">${idiomas()}</div><button class="neg" data-a="membrete"><span class="${n.letra}">${h(n.nombre || t.letra0)}</span><small>${rm ? h(t.mesRec(mesAnio(hoy(), E.idioma), $$(rm))) : t.membrete}</small>${ico('ajuste')}</button></div>
-  ${s >= 15 ? `<div class="recado"><span>${t.copiaAviso(s)}</span><button class="lisa" data-a="sacar">${t.sacar}</button></div>` : ''}
-  <div class="papel lista">${E.docs.length ? (cob || np ? `<div class="par">${cob ? `<button data-a="vercob" aria-pressed="${!!V.cob}"><small>${t.cobrar}</small><b>${$$(cob)}</b></button>` : ''}${np ? `<button data-a="verprecios"><small>${t.precios}</small><b>${np}</b></button>` : ''}</div>` : '') + (E.docs.length > 7 ? `<input class="busca" id="busca" type="search" value="${h(q)}" placeholder="${t.buscar}" aria-label="${t.buscar}">` : '') + `<div id="filas">${filas()}</div>` : `<div class="vacio"><h1 style="font-size:20px">${t.vacio}</h1><p>${t.vacio2}</p></div><div class="ejemplo" id="ejemplo" aria-hidden="true"></div>`}</div>
+  <div class="papel lista">${s >= 15 ? `<div class="recado"><span>${t.copiaAviso(s)}</span><button class="lisa" data-a="sacar">${t.sacar}</button></div>` : ''}${E.docs.length ? (cob || np ? `<div class="par">${cob ? `<button data-a="vercob" aria-pressed="${!!V.cob}"><small>${t.cobrar}</small><b>${$$(debe())}</b></button>` : ''}${np ? `<button data-a="verprecios"><small>${t.precios}</small><b>${np}</b></button>` : ''}</div>` : '') + (E.docs.length > 7 ? `<input class="busca" id="busca" type="search" value="${h(q)}" placeholder="${t.buscar}" aria-label="${t.buscar}">` : '') + `<div id="filas">${filas()}</div>` : `<div class="vacio"><h1 style="font-size:20px">${t.vacio}</h1><p>${t.vacio2}</p></div><div class="ejemplo" id="ejemplo" aria-hidden="true"></div>`}</div>
   ${pieNuevo()}`;
 }
 const siguiente = tipo => Math.max(E.sig[tipo], ...E.docs.filter(d => d.tipo === tipo).map(d => d.num + 1));
+// Las reglas del negocio (anticipo, vigencia, impuesto) de la última cotización enviada. No se ponen solas: se ofrecen
+const reglas = () => { const u = E.docs.filter(d => d.tipo === 'cot' && d.env).sort((a, b) => b.env - a.env)[0]; return Object.fromEntries(['ant', 'val', 'imp'].filter(k => u?.c[k] && !u.c[k].m).map(k => [k, u.c[k]])); };
 function crear(tipo, base = {}) {
-  const u = E.docs.filter(d => d.tipo === 'cot' && d.env).sort((a, b) => b.env - a.env)[0];
-  // Del último trabajo solo se heredan las reglas del negocio (anticipo, vigencia, impuesto). Entrega y garantía son de cada trabajo
-  const d = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tipo, num: siguiente(tipo), fecha: hoy(), mod: Date.now(), cli: { n: '' }, trabajo: '', lineas: [], c: u ? structuredClone(Object.fromEntries(['ant', 'val', 'imp'].filter(k => u.c[k]).map(k => [k, u.c[k]]))) : {}, desc: 0, nota: '', idioma: E.hojaIdioma || E.idioma, mon: E.mon, rev: 1, ...base };
+  const d = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tipo, num: siguiente(tipo), fecha: hoy(), mod: Date.now(), cli: { n: '' }, trabajo: '', lineas: [], c: {}, desc: 0, nota: '', idioma: E.hojaIdioma || E.idioma, mon: E.mon, rev: 1, ...base };
   E.docs.push(d); salvar(); return d;
 }
 
@@ -150,19 +156,19 @@ function guardaPrecio() { const d = $('#pd')?.value.replace(/\s+/g, ' ').trim(),
 // ---- La hoja que se llena
 const nombres = (d, id) => { const s = busca(memoria(E.docs.filter(x => x !== d)).clientes, d.cli.n, 'n').slice(0, 3); return d.cli.n.trim() && s.length ? s.map(c => `<button data-a="cliente" data-i="${h(c.n)}">${h(c.n)}</button>`).join('') : ''; };
 const cabeza = d => `<button class="cab" data-a="membrete"><span class="nom ${E.neg.letra}">${h(E.neg.nombre || t.letra0)}</span><span class="num"><b>${t[d.tipo === 'cot' ? 'nuevaCot' : 'nuevoRec']}</b>${HOJA[E.idioma].no} ${d.num}</span></button>`;
-const quien = (d, et) => `<label class="campo"><span>${et}</span><input id="cli" data-c="n" value="${h(d.cli.n)}" placeholder="${t.clienteP}" autocomplete="off" autocapitalize="words" maxlength="80" enterkeyhint="next"></label><div class="sug" id="sugcli"></div>`;
+const quien = (d, et) => `<label class="campo"><span>${et}</span><textarea class="gr" id="cli" data-c="n" rows="1" placeholder="${t.clienteP}" autocomplete="off" autocapitalize="words" maxlength="80" enterkeyhint="next">${h(d.cli.n)}</textarea></label><div class="sug" id="sugcli"></div>`;
 function editar() {
   const d = doc(); if (d.tipo === 'rec') return editarRec(d); const T = totales(d), mas = V.masc, ks = ['ant', 'ent', 'val', 'gar', 'imp'];
   const cs = k => `<button data-a="cond" data-i="${k}"><span>${t[k] || impuesto(d.mon, E.idioma)}</span>${valor(d, k)}</button>`, trab = `<label class="campo"><span>${t.trabajo}</span><textarea class="gr" id="trabajo" data-d="trabajo" rows="1" placeholder="${t.trabajoP}" autocapitalize="sentences" maxlength="120">${h(d.trabajo)}</textarea></label>`, nota = `<label class="campo"><span>${t.nota}</span><textarea data-d="nota" rows="1" placeholder="${t.notaP}" maxlength="900">${h(d.nota)}</textarea></label>`, fecho = `<label class="fecha"><span>${t.fecha}</span><span>${fecha(d.fecha, E.idioma)}<input type="date" data-f="1" value="${d.fecha}" aria-label="${t.fecha}"></span></label>`;
   return barra() + `<div class="papel" ${tinta()}>${cabeza(d)}${quien(d, t.para)}${d.trabajo ? trab : ''}
   <div class="reng">${d.lineas.map((l, i) => `<button class="r" data-a="renglon" data-i="${i}"><span>${h(l.d)}${(l.c ?? 1) !== 1 ? `<small>${cant(l.c)}${l.p == null ? '' : ` × ${$$(l.p, d.mon)}`}</small>` : ''}</span><span class="v">${l.p == null ? `<span class="g">${t.incluido}</span>` : $$(importe(l), d.mon)}</span></button>`).join('')}
   <button class="mas" data-a="renglon" data-i="-1">${ico('mas')}${t.agregar}${d.lineas.length ? '' : `<small>${t.agregarP}</small>`}</button></div>
-  ${T.desc ? `<button class="r" data-a="cond" data-i="desc"><span>${t.descuento}</span><span class="v">${$$(-T.desc, d.mon)}</span></button>` : ''}<div class="tot"><span>${t.total}</span><b>${$$(T.total, d.mon)}</b></div>
-  ${ks.some(k => d.c[k]) ? `<div class="cond">${ks.filter(k => d.c[k]).map(cs).join('')}</div>` : ''}${d.nota ? nota : ''}${d.fotos?.length ? `<div class="fotos">${d.fotos.map(k => `<button data-a="quitafoto" data-i="${k}" aria-label="${t.quitarL}"><img data-foto="${k}" src="${F[k]?.src || ''}" alt="${t.fotos}"></button>`).join('')}</div>` : ''}
+  ${T.desc ? `<button class="r" data-a="cond" data-i="desc"><span>${t.descuento}${d.descp ? ` (${pct(d.descp, E.idioma)})` : ''}</span><span class="v">${$$(-T.desc, d.mon)}</span></button>` : ''}<div class="tot"><span>${t.total}</span><b>${$$(T.total, d.mon)}</b></div>
+  ${ks.some(k => d.c[k]) ? `<div class="cond">${ks.filter(k => d.c[k]).map(cs).join('')}</div>` : ''}${!ks.some(k => d.c[k]) && d.lineas.length && Object.keys(reglas()).length ? `<button class="mas mism" data-a="mismas">${ico('otra')}${t.mismas}<small>${h(Object.entries(reglas()).map(([k, v]) => `${t[k] || impuesto(d.mon, E.idioma)} ${k === 'ant' ? pct(v, E.idioma) : plazo(v, E.idioma)}`).join(', '))}</small></button>` : ''}${d.nota ? nota : ''}${d.fotos?.length ? `<div class="fotos">${d.fotos.map(k => `<button data-a="quitafoto" data-i="${k}" aria-label="${t.quitarL}"><img data-foto="${k}" src="${F[k]?.src || ''}" alt="${t.fotos}"></button>`).join('')}</div>` : ''}
   <button class="mas plega" data-a="masc" aria-expanded="${!!mas}">${ico(mas ? 'atras' : 'mas')}${mas ? t.menosC : t.masC}<small>${mas ? '' : t.masCp}</small></button>${mas ? `${d.trabajo ? '' : trab}<div class="cond">${ks.filter(k => !d.c[k]).map(cs).join('')}${T.desc ? '' : `<button data-a="cond" data-i="desc"><span>${t.descuento}</span><span class="no">+</span></button>`}<button data-a="foto1"><span>${t.fotos}</span><span class="no">+</span></button>${fecho}</div>${d.nota ? '' : nota}` : ''}</div>
   <div class="pie" style="margin-top:20px"><button class="bot lleno" data-a="ver">${t.ver}</button></div>`;
 }
-const valor = (d, k) => { const s = k === 'ant' ? (d.c.ant ? `${d.c.ant} %` + (totales(d).total ? `, ${$$(totales(d).anticipo, d.mon)}` : '') : '') : plazo(d.c[k], E.idioma); return s ? `<span>${h(s)}</span>` : '<span class="no">+</span>'; };
+const valor = (d, k) => { const s = k === 'ant' ? (d.c.ant?.m ? $$(d.c.ant.m, d.mon) : d.c.ant ? pct(d.c.ant, E.idioma) + (totales(d).total ? `, ${$$(totales(d).anticipo, d.mon)}` : '') : '') : plazo(d.c[k], E.idioma); return s ? `<span>${h(s)}</span>` : '<span class="no">+</span>'; };
 function editarRec(d) {
   const s = d.tot ? d.tot - (d.antes || 0) : 0, ant = d.ant && !d.antes ? d.ant : 0;
   return barra() + `<div class="papel" ${tinta()}>${cabeza(d)}${quien(d, t.recibi)}
@@ -175,13 +181,13 @@ function editarRec(d) {
   <div class="pie" style="margin-top:20px"><button class="bot lleno" data-a="ver">${t.ver}</button></div>`;
 }
 const pasa = d => { const x = d.tot ? (d.monto || 0) + (d.antes || 0) - d.tot : 0; return x > 0 ? t.sepasa($$(x, d.mon)) : ''; };
-function tocar(d) { d.mod = Date.now(); d.ed = 1; if (d.env) d.tocado = 1; if (d.acepta) { d.acepta = null; aviso(t.sinFirma); } hechaClave = ''; salvar(); }
+function tocar(d) { if (d.de) { const c = E.docs.find(x => x.id === d.de); if (c) d.antes = recibido(E.docs, c, d.num); } d.mod = Date.now(); d.ed = 1; if (d.env) d.tocado = 1; if (d.acepta) { d.acepta = null; aviso(t.sinFirma); } hechaClave = ''; salvar(); }
 
 // ---- Renglón
 let R = null;
 function renglon(i, pide = '') {
   const d = doc(), l = d.lineas[i]; R = { i, d: l?.d || '', c: l?.c ?? 1, p: l?.p ?? null };
-  abrir(`${pide && `<p class="pide" role="alert">${h(pide)}</p>`}<label class="campo" style="padding-top:0"><span>${t.desc}</span><textarea id="rd" rows="1" maxlength="300" autocapitalize="sentences" placeholder="${t.agregarP}">${h(R.d)}</textarea></label><div class="sug" id="sug"></div>
+  abrir(`<button class="nada" data-a="rnada">${i < 0 ? t.noAgrega : t.cancelar}</button>${pide && `<p class="pide" role="alert">${h(pide)}</p>`}<label class="campo" style="padding-top:0"><span>${t.desc}</span><textarea id="rd" rows="1" maxlength="300" autocapitalize="sentences" placeholder="${t.agregarP}">${h(R.d)}</textarea></label><div class="sug" id="sug"></div>
   <div class="dos"><label class="campo"><span>${t.cant}</span><input id="rc" inputmode="decimal" value="${cant(R.c).replace(/,/g, '')}" maxlength="10" autocomplete="off"></label><label class="campo" style="flex:1.6"><span id="etp">${R.c === 1 ? t.precio : t.precioU}</span><input id="rp" inputmode="decimal" value="${crudo(R.p)}" placeholder="${MONEDAS[d.mon].s.trim()}" maxlength="15" autocomplete="off" enterkeyhint="done"></label></div>
   <div class="imp"><span id="rn">${t.sinPrecio}</span><b id="ri"></b></div>
   <div class="bots">${i < 0 ? `<button class="bot" data-a="rotro">${t.otro}</button>` : `<button class="bot" data-a="rquita">${t.quitar}</button>`}<button class="bot lleno" data-a="rlisto">${t.listo}</button></div>`, meter);
@@ -192,23 +198,26 @@ function sugerir() {
   const s = R.i >= 0 && normal(v) === normal(R.d) ? [] : busca([...m, ...of].filter(x => !d.lineas.some(l => normal(l.d) === normal(x.d))), v, 'd').slice(0, 4);
   $('#sug').innerHTML = s.map(x => `<button data-a="pon" data-i="${h(x.d)}" data-p="${x.mon === d.mon && x.p != null ? x.p : ''}">${h(x.d)}<small>${x.mon === d.mon && x.p != null ? $$(x.p, d.mon) : ''}</small></button>`).join('');
 }
-function sumar() { const p = leeMonto($('#rp').value), c = leeCant($('#rc').value) || 1; $('#etp').textContent = c === 1 ? t.precio : t.precioU; $('#ri').textContent = p == null ? '' : $$(importe({ p, c }), doc().mon); $('#rn').textContent = p == null ? t.sinPrecio : t.total; }
+// Lo que no se entiende se dice ahí mismo; nunca pasa callado como «incluido»
+const malo = () => { const p = $('#rp').value, c = $('#rc').value, pp = leeMonto(p), cc = leeCant(c); return p.trim() && pp == null || pp && importe({ p: pp, c: cc || 1 }) > 1e13 ? t.malP : c.trim() && !cc ? t.malC : ''; };
+function sumar() { const m = malo(), p = leeMonto($('#rp').value), c = leeCant($('#rc').value) || 1; $('#etp').textContent = c === 1 ? t.precio : t.precioU; $('#ri').textContent = p == null || m ? '' : $$(importe({ p, c }), doc().mon); $('#rn').textContent = m || (p == null ? t.sinPrecio : t.total); $('#rn').className = m ? 'aj' : ''; }
 // Al cerrar de cualquier forma (Listo, Atrás o tocar afuera) lo escrito pasa a la hoja
 function meter() { const r = leerR(); if (r) poner(r); R = null; }
-function leerR() { const x = $('#rd'); return x && R ? { i: R.i, d: x.value.replace(/\s+/g, ' ').trim(), c: leeCant($('#rc').value) || 1, p: leeMonto($('#rp').value) || null } : null; }
-function poner(r) { const d = doc(); if (!d) return; if (!r.d && r.p == null) return; const l = { d: r.d || d.trabajo || HOJA[d.idioma].trabajo, c: r.c, p: r.p }; if (r.i < 0) d.lineas.push(l); else { const a = d.lineas[r.i]; if (a.d === l.d && a.c === l.c && a.p === l.p) return; d.lineas[r.i] = l; } tocar(d); }
+function leerR() { const x = $('#rd'); return x && R ? { i: R.i, d: x.value.replace(/\s+/g, ' ').trim(), c: leeCant($('#rc').value) || 1, p: malo() ? null : leeMonto($('#rp').value) || null, x: malo() ? 1 : 0 } : null; }
+function poner(r) { const d = doc(); if (!d) return; if (!r.d && r.p == null) return; const l = { d: r.d || d.trabajo || HOJA[d.idioma].trabajo, c: r.c, p: r.p, ...(r.x && { x: 1 }) }; if (r.i < 0) d.lineas.push(l); else { const a = d.lineas[r.i]; if (a.d === l.d && a.c === l.c && a.p === l.p) return; d.lineas[r.i] = l; } tocar(d); }
 
+const bien = () => { if (!malo()) return true; $(malo() === t.malC ? '#rc' : '#rp').focus(); return false; };
 // Cantidad sin precio: casi siempre es un olvido. Se pregunta una vez; si lo deja así, sale como incluido
-function sinPrecio(d) { const i = d.tipo === 'cot' ? d.lineas.findIndex(l => l.p == null && (l.c ?? 1) !== 1 && !l.ok) : -1; if (i < 0) return false; d.lineas[i].ok = 1; salvar(); renglon(i, t.faltaPrecio(d.lineas[i].d)); $('#rp').focus(); return true; }
+function sinPrecio(d) { const i = d.tipo === 'cot' ? d.lineas.findIndex(l => l.p == null && ((l.c ?? 1) !== 1 || l.x) && !l.ok) : -1; if (i < 0) return false; d.lineas[i].ok = 1; salvar(); renglon(i, t.faltaPrecio(d.lineas[i].d)); $('#rp').focus(); return true; }
 
 // ---- Condiciones
 const PLAZOS = { ent: ['1d', '3d', '5d', '8d', '15d', '1m'], val: ['8d', '15d', '1m'], gar: ['1m', '3m', '6m', '1a'], imp: ['1i', '0i'] };
 function cond(k) {
   const d = doc(), v = d.c[k];
-  if (k === 'desc') { abrir(`<h2>${t.descuento}</h2><label class="campo"><input id="cx" data-k="desc" inputmode="decimal" placeholder="${MONEDAS[d.mon].s.trim()} 0" value="${crudo(d.desc || null)}" autocomplete="off" aria-label="${t.descuento}" maxlength="15"></label><div class="op">${[5, 10, 15].map(p => `<button data-a="descp" data-i="${p}">${p} %</button>`).join('')}<button data-a="descp" data-i="0">${t.no}</button></div><div class="bots"><button class="bot lleno" data-a="cierra">${t.listo}</button></div>`); return $('#cx').focus(); }
-  const ops = k === 'ant' ? [30, 40, 50, 60, 70, 100].map(p => [p, `${p} %`, v === p]) : PLAZOS[k].map(s => { const x = { n: parseInt(s), u: s.at(-1) }; return [s, plazo(x, E.idioma), v?.n === x.n && v?.u === x.u]; });
+  if (k === 'desc') { abrir(`<h2>${t.descuento}</h2><label class="campo"><input id="cx" data-k="desc" inputmode="decimal" placeholder="${MONEDAS[d.mon].s.trim()} 0" value="${d.descp ? '' : crudo(d.desc || null)}" autocomplete="off" aria-label="${t.descuento}" maxlength="15"></label><div class="op">${[5, 10, 15].map(p => `<button data-a="descp" data-i="${p}" aria-pressed="${d.descp === p}">${pct(p, E.idioma)}</button>`).join('')}<button data-a="descp" data-i="0" aria-pressed="${!d.descp && !d.desc}">${t.sinDesc}</button></div><div class="bots"><button class="bot lleno" data-a="cierra">${t.listo}</button></div>`); return $('#cx').focus(); }
+  const ops = k === 'ant' ? [30, 40, 50, 60, 70, 100].map(p => [p, pct(p, E.idioma), v === p]) : (E.idioma === 'en' && { ent: ['1d', '3d', '5d', '1s', '2s', '1m'], val: ['1s', '2s', '1m'] }[k] || PLAZOS[k]).map(s => { const x = { n: parseInt(s), u: s.at(-1) }; return [s, plazo(x, E.idioma), v?.n === x.n && v?.u === x.u]; });
   abrir(`<h2>${t[k] || impuesto(d.mon, E.idioma)}</h2><div class="op" style="margin-top:8px">${ops.map(([i, s, on]) => `<button data-a="ponc" data-k="${k}" data-i="${i}" aria-pressed="${!!on}">${s}</button>`).join('')}<button data-a="ponc" data-k="${k}" data-i="" aria-pressed="${!v}">${t.no}</button></div>
-  ${k === 'ant' || k === 'imp' ? '' : `<label class="campo"><span>${t.otroTexto}</span><input id="cx" data-k="${k}" value="${h(v?.t || '')}" maxlength="60" autocomplete="off"></label>`}<div class="bots"><button class="bot lleno" data-a="cierra">${t.listo}</button></div>`);
+  ${k === 'imp' ? '' : k === 'ant' ? `<label class="campo"><span>${t.cantM}</span><input id="cx" data-k="ant" inputmode="decimal" value="${crudo(v?.m)}" placeholder="${MONEDAS[d.mon].s.trim()}" maxlength="15" autocomplete="off"></label>` : `<label class="campo"><span>${t.otroTexto}</span><input id="cx" data-k="${k}" value="${h(v?.t || '')}" maxlength="60" autocomplete="off"></label>`}<div class="bots"><button class="bot lleno" data-a="cierra">${t.listo}</button></div>`);
 }
 
 // Cambiar una sola cosa sin salir de la hoja terminada
@@ -241,7 +250,7 @@ function vista() {
   const d = doc(); version(d); const r = d.tipo === 'cot' ? recibido(E.docs, d) : 0, pend = d.tipo === 'cot' && r < totales(d).total;
   const falta = !E.neg.nombre.trim() ? t.faltaNombre : !E.neg.tel.trim() ? t.faltaTel : '', ant = (d.hist || []).filter(x => x.rev !== d.rev);
   return barra(`<span class="tip">${t.tocaCambia}</span>`) + `<div class="vista" id="vista"><div class="hueco"></div></div>
-  <div class="hechos">${cambio(d) ? `<p class="falta">${t.cambioP}</p>` : ''}${falta ? `<button class="falta" data-a="membrete">${ico('ajuste')}<span>${falta}</span></button>` : ''}${d.env && pend && !r && !d.acepta && !d.si ? `<button class="s" data-a="acepto">${ico('listo')}${t.yaAcepto}</button>` : ''}${d.env && pend ? `<button class="s" data-a="cobrar">${ico('cobro')}${r ? t.otroRec : t.aceptoRec}</button>` : ''}${d.tipo === 'cot' && !d.acepta ? `<button data-a="firmacli">${ico('firma')}${t.firmaCli}</button>` : ''}<button data-a="duplicar">${ico('otra')}${t.duplicar}</button>${ant.map(x => `<button data-a="anterior" data-i="${x.rev}">${ico('hoja')}<span>${h(t.version(x.rev, $$(x.total, d.mon), fechaCorta(x.f, E.idioma)))}</span></button>`).join('')}
+  <div class="hechos">${cambio(d) ? `<p class="falta">${t.cambioP}</p>` : ''}${falta ? `<button class="falta" data-a="membrete">${ico('ajuste')}<span>${falta}</span></button>` : ''}${d.env && pend && !r && !d.acepta ? `<button class="${acepto(d) ? '' : 's'}" data-a="acepto">${ico('listo')}${acepto(d) ? t.noAcepto : t.yaAcepto}</button>` : ''}${d.env && pend ? `<button class="s" data-a="cobrar">${ico('cobro')}${r ? t.otroRec : t.aceptoRec}</button>` : ''}${d.tipo === 'cot' && !d.acepta ? `<button data-a="firmacli">${ico('firma')}${t.firmaCli}</button>` : ''}<button data-a="duplicar">${ico('otra')}${t.duplicar}</button>${ant.map(x => `<button data-a="anterior" data-i="${x.rev}">${ico('hoja')}<span>${h(t.version(x.rev, $$(x.total, d.mon), fechaCorta(x.f, E.idioma)))}</span></button>`).join('')}
   <div class="idi"><span>${t.idiomaHoja}</span><div class="op">${Object.keys(UI).map(l => `<button data-a="hojai" data-i="${l}" aria-pressed="${d.idioma === l}">${t.lenguas[l]}</button>`).join('')}</div></div><button class="rojo" data-a="borrar">${ico('borrar')}${t.borrar}</button></div>
   <div class="pie"><button class="bot" data-a="editar">${ico('cambiar')}${t.editar}</button><button class="bot lleno" data-a="mandar">${ico('enviar')}${t.mandar}</button></div>`;
 }
@@ -280,7 +289,7 @@ async function mandar(como) {
 function enTexto(d) {
   const L = HOJA[d.idioma], m = c => $$(c, d.mon), o = [E.neg.nombre && `*${E.neg.nombre.trim()}*`, `${L[d.tipo]} ${L.no} ${d.num}${d.rev > 1 ? `, ${L.ver} ${d.rev}` : ''}, ${fecha(d.fecha, d.idioma)}`, d.cli.n && `${d.tipo === 'rec' ? L.recibi : L.para}: ${d.cli.n}`];
   if (d.tipo === 'rec') { o.push('', `*${m(d.monto)}*`, d.concepto && `${L.concepto}: ${d.concepto}`, d.forma && `${L.forma}: ${L.formas[d.forma]}`); const s = d.tot ? d.tot - (d.antes || 0) - d.monto : 0; if (s > 0) o.push(`${L.saldo}: ${m(s)}`); }
-  else { const T = totales(d), c = d.c; o.push(d.trabajo && `${L.trabajo}: ${d.trabajo}`, '', ...d.lineas.map(l => `- ${l.d}${(l.c ?? 1) !== 1 ? ` (${cant(l.c)}${l.p == null ? '' : ` × ${m(l.p)}`})` : ''}: ${l.p == null ? L.incluido : m(importe(l))}`), ''); if (T.desc) o.push(`${L.descu}: ${m(-T.desc)}`); o.push(`*${L.total}: ${m(T.total)}*`, c.ant && `${L.ant} (${c.ant} %): ${m(T.anticipo)}`, ...['ent', 'val', 'gar', 'imp'].map(k => c[k] && `${L[k === 'imp' ? '' : k] || impuesto(d.mon, d.idioma)}: ${plazo(c[k], d.idioma)}`), d.nota?.trim() && '\n' + d.nota.trim(), E.neg.cuenta?.trim() && `\n${L.cuenta}:\n${E.neg.cuenta.trim()}`); }
+  else { const T = totales(d), c = d.c; o.push(d.trabajo && `${L.trabajo}: ${d.trabajo}`, '', ...d.lineas.map(l => `- ${l.d}${(l.c ?? 1) !== 1 ? ` (${cant(l.c)}${l.p == null ? '' : ` × ${m(l.p)}`})` : ''}: ${l.p == null ? L.incluido : m(importe(l))}`), ''); if (T.desc) o.push(`${L.descu}${d.descp ? ` (${pct(d.descp, d.idioma)})` : ''}: ${m(-T.desc)}`); o.push(`*${L.total}: ${m(T.total)}*`, c.ant && `${L.ant}${c.ant.m ? '' : ` (${pct(c.ant, d.idioma)})`}: ${m(T.anticipo)}`, ...['ent', 'val', 'gar', 'imp'].map(k => c[k] && `${L[k === 'imp' ? '' : k] || impuesto(d.mon, d.idioma)}: ${plazo(c[k], d.idioma)}`), d.nota?.trim() && '\n' + d.nota.trim(), E.neg.cuenta?.trim() && `\n${L.cuenta}:\n${E.neg.cuenta.trim()}`); }
   return [...o, '', `_${d.tipo === 'rec' ? L.pieRec : L.pieCot}_`].filter(x => x != null && x !== false && (x !== '' || 1) && x !== undefined).filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
 }
 
@@ -288,14 +297,14 @@ function enTexto(d) {
 function membrete() {
   const n = E.neg, c = (k, et, x = '') => `<label class="campo"><span>${et}</span><input data-n="${k}" value="${h(n[k])}" maxlength="90" ${x}></label>`;
   return barra() + `<div class="papel" ${tinta()}><div class="cab"><div class="nom gr ${n.letra}" id="muestra">${h(n.nombre || t.letra0)}</div>${n.logo ? `<img src="${n.logo.src}" alt="" style="max-width:96px;max-height:56px">` : ''}</div>
-  ${c('nombre', t.negocio)}${c('giro', t.giro)}${c('tel', t.tel, 'type="tel"')}${c('dir', t.dir)}<label class="campo"><span>${t.cuenta}</span><textarea data-n="cuenta" rows="1" placeholder="${t.cuentaP}" maxlength="160">${h(n.cuenta || '')}</textarea></label>${letrasBot()}
+  <label class="campo"><span>${t.negocio}</span><textarea class="gr" data-n="nombre" rows="1" autocapitalize="words" maxlength="70">${h(n.nombre)}</textarea></label>${c('giro', t.giro)}${c('tel', t.tel, 'type="tel"')}${c('dir', t.dir)}<label class="campo"><span>${t.cuenta}</span><textarea data-n="cuenta" rows="1" placeholder="${t.cuentaP}" maxlength="160">${h(n.cuenta || '')}</textarea></label>${letrasBot()}
   <div class="campo"><span>${t.tinta}</span></div><div class="tinta">${Object.entries(TINTAS).map(([k, v]) => `<button data-a="tinta" data-i="${k}" aria-pressed="${n.tinta === k}" aria-label="${t.tintas[k]}"><i style="background:${v}"></i></button>`).join('')}</div>
   <div class="campo"><span>${t.logo}</span></div><div class="lin">${n.logo ? `<img src="${n.logo.src}" alt="${t.logo}">` : ''}<button class="azul" data-a="logo">${n.logo ? t.cambiar : t.poner}</button>${n.logo ? `<button class="azul" data-a="sinlogo">${t.quitarL}</button>` : ''}</div>
   <div class="campo"><span>${t.firma}</span></div><div class="lin">${n.firma ? dibujo(n.firma) : ''}<button class="azul" data-a="firmar">${n.firma ? t.cambiar : t.firmar}</button>${n.firma ? `<button class="azul" data-a="sinfirma">${t.quitarL}</button>` : ''}</div>
   <div class="campo"><span>${t.bien2}</span></div><div class="oficios">${Object.entries(OFICIOS).map(([k, v]) => `<button data-a="oficio" data-i="${k}" aria-pressed="${n.of === k}">${v[E.idioma][0]}</button>`).join('')}</div>
   <div class="sec"><h2>${t.copia}</h2><p>${t.copiaP}</p><div class="lin"><button class="azul" data-a="sacar">${t.sacar}</button><button class="azul" data-a="traer">${t.traer}</button></div></div>
   <div class="sec"><span class="s">${t.moneda}</span><div class="op">${Object.keys(MONEDAS).map(m => `<button data-a="moneda" data-i="${m}" aria-pressed="${E.mon === m}">${MONEDAS[m].s.trim()} ${m}</button>`).join('')}</div>
-  <div class="dos"><label class="campo"><span>${t.numero}: ${t.nuevaCot}</span><input data-s="cot" inputmode="numeric" value="${siguiente('cot')}" maxlength="7"></label><label class="campo"><span>${t.numero}: ${t.nuevoRec}</span><input data-s="rec" inputmode="numeric" value="${siguiente('rec')}" maxlength="7"></label></div>
+  <div class="dos"><label class="campo"><span>${t.proxC}</span><input data-s="cot" inputmode="numeric" value="${siguiente('cot')}" maxlength="7"></label><label class="campo"><span>${t.proxR}</span><input data-s="rec" inputmode="numeric" value="${siguiente('rec')}" maxlength="7"></label></div>
   <div class="campo"><span>${t.idioma}</span></div>${idiomas()}</div>
   <div class="sec"><p>${t.aviso}</p><p class="cred">Public Sans, Libre Caslon, Barlow, Pretendard (OFL). Phosphor Icons, pdf-lib, fontkit, signature_pad, Capacitor (MIT).</p><a class="lisa" href="privacidad.html#${E.idioma}">${t.privacidad}</a></div></div><div style="height:28px"></div>`;
 }
@@ -332,7 +341,7 @@ async function ponFoto(f) {
   } catch (e) { console.warn(e); aviso(t.noGuardo); }
 }
 async function sacar() { const s = { ...E, copia: Date.now(), membrete: 1, fotos: {} }; for (const d of E.docs) for (const k of d.fotos || []) { const v = F[k] || JSON.parse(await leerFoto(k) || 'null'); if (v) s.fotos[k] = v; } try { const r = await compartir(new Blob([JSON.stringify(s)], { type: 'application/json' }), `Hoja-Firmada-${hoy()}.json`, `Hoja Firmada ${hoy()}`); if (r === 'vista') aviso(t.soloVista); else if (r !== 'no') { E.copia = s.copia; await ya(); pintar(true); if (r === 'descargado') aviso(t.descargado); } } catch { aviso(t.noGuardo); } }
-const sana = d => d && typeof d.id === 'string' && /^\w+$/.test(d.id) && ['cot', 'rec'].includes(d.tipo) && Number.isInteger(d.num) && /^\d{4}-\d\d-\d\d$/.test(d.fecha) && d.cli && typeof d.cli.n === 'string' && Array.isArray(d.lineas) && d.lineas.every(l => typeof l.d === 'string') && d.c && HOJA[d.idioma] && MONEDAS[d.mon];
+const sana = d => d && typeof d.id === 'string' && /^\w+$/.test(d.id) && ['cot', 'rec'].includes(d.tipo) && Number.isInteger(d.num) && /^\d{4}-\d\d-\d\d$/.test(d.fecha) && d.cli && typeof d.cli.n === 'string' && Array.isArray(d.lineas) && d.lineas.every(l => typeof l.d === 'string' && (l.p == null || Number.isInteger(l.p) && l.p >= 0) && (l.c == null || l.c > 0)) && (d.monto == null || Number.isInteger(d.monto)) && (d.desc == null || d.desc >= 0) && d.c && HOJA[d.idioma] && MONEDAS[d.mon];
 async function traer(f) {
   try {
     const x = JSON.parse(await f.text()); if (!x.membrete || !Array.isArray(x.docs) || !x.docs.every(sana)) throw 0;
@@ -349,23 +358,25 @@ const A = {
   letra: i => { E.neg.letra = i; salvar(); pintar(true); }, tinta: i => { E.neg.tinta = i; salvar(); pintar(true); }, moneda: i => { E.mon = i; salvar(); pintar(true); },
   oficio: i => { E.neg.of = i; E.neg.giro = i === 'serv' ? '' : OFICIOS[i][E.idioma][0]; salvar(); pintar(true); },
   poner: () => { ir({ p: 'bienvenida' }); $('#nombre').focus(); }, masc: () => { V.masc = !V.masc; pintar(true); },
-  vercob: () => { V.cob = !V.cob; pintar(true); }, verprecios: () => ir({ p: 'precios' }), precio, pquita: () => { E.precios[normal(viejo)] = { x: Date.now() }; alCerrar = null; salvar(); cierra(); }, acepto: () => { doc().si = 1; salvar(); pintar(true); aviso(t.aceptoP); }, anterior,
+  vercob: () => { V.cob = !V.cob; pintar(true); }, verprecios: () => ir({ p: 'precios' }), precio, pquita: () => { E.precios[normal(viejo)] = { x: Date.now() }; alCerrar = null; salvar(); cierra(); }, acepto: () => { const d = doc(); d.si = acepto(d) ? 0 : totales(d).total; salvar(); pintar(true); if (d.si) aviso(t.aceptoP); }, anterior,
   membrete: () => ir({ p: 'membrete' }), mas: () => { V.mas = 1; pintar(true); },
   nuevo: i => { const uno = !E.listo; E.listo = 1; E.neg.of ||= Object.keys(DE_QUE).find(k => DE_QUE[k].test(normal(E.neg.nombre))) || ''; ir({ p: 'editar', id: crear(i).id }, uno); if (uno) ya(); $('#cli').focus(); }, abre: i => { const d = E.docs.find(x => x.id === i); ir({ p: d.env ? 'hoja' : 'editar', id: i }); },
   cliente: i => { const d = doc(); d.cli.n = i; tocar(d); $('#cli').value = i; $('#sugcli').innerHTML = ''; },
   renglon: i => renglon(+i), cond, editar: () => ir({ p: 'editar', id: V.id }, 1),
   pon: (i, b) => { $('#rd').value = i; if (b.dataset.p) $('#rp').value = crudo(+b.dataset.p); crecer(); $('#sug').innerHTML = ''; sumar(); $('#rp').focus(); $('#rp').select(); },
-  rlisto: cierra, rotro: () => { poner(leerR()); renglon(-1); },
+  rlisto: () => bien() && cierra(), rotro: () => { if (!bien()) return; poner(leerR()); renglon(-1); }, rnada: () => { alCerrar = null; R = null; cierra(); },
   rquita: () => { const d = doc(), i = R.i, l = d.lineas[i]; d.lineas.splice(i, 1); R = null; tocar(d); cierra(); aviso(l.d, () => { d.lineas.splice(i, 0, l); tocar(d); pintar(true); }); },
   ponc: (i, b) => { const d = doc(), k = b.dataset.k; if (!i) delete d.c[k]; else d.c[k] = k === 'ant' ? +i : { n: parseInt(i), u: i.at(-1) }; tocar(d); cierra(); },
-  descp: i => { const d = doc(); d.desc = Math.round(totales({ ...d, desc: 0 }).sub * i / 100); tocar(d); cierra(); },
+  descp: i => { const d = doc(); d.descp = +i; d.desc = 0; tocar(d); cierra(); },
   monto: i => { const d = doc(); d.monto = +i; conc(d); tocar(d); capa.innerHTML ? cierra() : pintar(true); }, forma: i => { const d = doc(); d.forma = d.forma === i ? null : i; tocar(d); capa.innerHTML ? cierra() : pintar(true); },
-  ver: () => { const d = doc(); if (d.tipo === 'cot' && !d.lineas.length) return renglon(-1, t.faltaReng); if (d.tipo === 'rec' && !d.monto) { $('#monto').focus(); return aviso(t.faltaMonto); } if (sinPrecio(d)) return; version(d); ya(); ir({ p: 'hoja', id: d.id }, 1); },
+  ver: () => { const d = doc(); if (d.tipo === 'cot' && !d.lineas.length) return renglon(-1, t.faltaReng); if (d.tipo === 'rec' && !d.monto) { $('#monto').focus(); return aviso(t.faltaMonto); } if (sinPrecio(d)) return; const ab = d.tipo === 'rec' ? abiertas(d) : []; if (ab.length) return abrir(`<h2>${t.deCual}</h2><div class="cuales">${ab.map(c => `<button data-a="liga" data-i="${c.id}"><span>${h(deQue(c))}</span><small>${t.nuevaCot} ${c.num}, ${h(t.queda1($$(totales(c).total - recibido(E.docs, c), c.mon)))}</small></button>`).join('')}<button data-a="liga" data-i=""><span>${t.aparte}</span></button></div>`); if (d.tipo === 'rec') { d.hecho = 1; d.ed = 1; } version(d); ya(); ir({ p: 'hoja', id: d.id }, 1); },
   hojai: i => { const d = doc(); d.idioma = i; E.hojaIdioma = i; hechaClave = ''; salvar(); pintar(true); },
   mandar: () => sinPrecio(doc()) || abrir(`<h2>${t.mandarT}</h2><p class="gris">${t.mandarP}</p><div class="bots col"><button class="bot lleno" data-a="enviar">${ico('enviar')}${t.enviar}</button><button class="bot" data-a="foto">${ico('foto')}${t.comoFoto}</button><button class="bot" data-a="texto">${ico('chat')}${t.comoTexto}</button></div>`),
   enviar: () => mandar('enviar'), foto: () => mandar('foto'), texto: () => mandar('texto'),
-  cobrar: () => { const c = doc(), T = totales(c), antes = recibido(E.docs, c); const r = crear('rec', { de: c.id, cli: { ...c.cli }, idioma: c.idioma, mon: c.mon, tot: T.total, antes, ant: T.anticipo, base: c.trabajo || c.lineas[0]?.d || HOJA[c.idioma].ref(c.num) }); r.monto = !antes && r.ant ? r.ant : r.tot - antes; conc(r); ir({ p: 'editar', id: r.id }); },
-  duplicar: () => { const o = doc(), { id, num, fecha, mod, env, rev, tocado, ed, suyo, acepta, fotos, si, hist, envRev, ...x } = structuredClone(o); const d = crear(o.tipo, { ...x, ...(o.tipo === 'rec' ? { de: undefined, tot: undefined, antes: undefined, ant: undefined } : { cli: { n: '' } }) }); ir({ p: 'editar', id: d.id }, 1); },
+  liga: i => { const d = doc(), c = E.docs.find(x => x.id === i); d.preg = 1; if (c) { const T = totales(c); Object.assign(d, { de: c.id, tot: T.total, antes: recibido(E.docs, c, d.num), ant: T.anticipo, base: deQue(c) }); conc(d); } salvar(); cierra(); A.ver(); },
+  mismas: () => { const d = doc(); Object.assign(d.c, structuredClone(reglas())); tocar(d); pintar(true); },
+  cobrar: () => { const c = doc(), T = totales(c), antes = recibido(E.docs, c); const r = crear('rec', { de: c.id, cli: { ...c.cli }, idioma: c.idioma, mon: c.mon, tot: T.total, antes, ant: T.anticipo, base: deQue(c) }); r.monto = !antes && r.ant ? r.ant : r.tot - antes; conc(r); ir({ p: 'editar', id: r.id }); },
+  duplicar: () => { const o = doc(), { id, num, fecha, mod, env, rev, tocado, ed, suyo, acepta, fotos, si, hist, envRev, hecho, preg, ...x } = structuredClone(o); const d = crear(o.tipo, { ...x, ...(o.tipo === 'rec' ? { de: undefined, tot: undefined, antes: undefined, ant: undefined } : { cli: { n: '' } }) }); ir({ p: 'editar', id: d.id }, 1); },
   borrar: () => abrir(`<h2>${t.borrarSeg}</h2><div class="bots"><button class="bot" data-a="cierra">${t.cancelar}</button><button class="bot lleno" data-a="borraya">${t.si}</button></div>`),
   borraya: () => { const d = doc(); E.docs = E.docs.filter(x => x !== d); ya(); cerrarCapa(); 
      ir({ p: 'inicio' }, 1); aviso(t.borrada, () => { E.docs.push(d); ya(); pintar(); }); },
@@ -373,24 +384,28 @@ const A = {
   foto1: () => elegir('image/*', ponFoto), quitafoto: i => { const d = doc(); d.fotos = d.fotos.filter(k => k !== i); tocar(d); pintar(true); borrarFoto(i); aviso(t.fotos, () => { guardarFoto(i, JSON.stringify(F[i])); d.fotos.push(i); tocar(d); pintar(true); }); },
   sacar, traer: () => elegir('.json,application/json,text/plain,application/octet-stream', traer),
 };
+// Un recibo suelto de un cliente que tiene algo por pagar: se pregunta una vez de cuál es, para que la cuenta baje
+const abiertas = d => d.de || d.preg || !d.cli.n.trim() ? [] : E.docs.filter(c => c.tipo === 'cot' && c.env && c.mon === d.mon && normal(c.cli.n) === normal(d.cli.n) && totales(c).total > recibido(E.docs, c)).slice(-4);
+const deQue = c => { const x = c.lineas.map(l => l.d).join(', '); return c.trabajo || (x.length <= 70 ? x : '') || HOJA[c.idioma].ref(c.num); };
 // El concepto se escribe solo mientras la persona no lo cambie
 function conc(d) { if (!d.base || d.suyo) return; const L = HOJA[d.idioma], s = d.tot - (d.antes || 0); d.concepto = (d.monto >= s ? (d.antes ? L.concSal : L.concTot) : !d.antes && d.monto === d.ant ? L.concAnt : L.concAbo)(d.base); }
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.i, b); else if (e.target === capa) cierra(); });
+// Un doble toque no le da también a lo que apareció debajo del dedo
+let ultimo = null; document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (e.detail > 1 && b !== ultimo) return; ultimo = b; if (b && !b.disabled) A[b.dataset.a](b.dataset.i, b); else if (e.target === capa) cierra(); });
 document.addEventListener('input', e => {
   const x = e.target, D = x.dataset, v = x.value, d = doc();
-  if (D.n) { E.neg[D.n] = v; if (D.n === 'nombre') { $('#muestra').textContent = v || t.letra0; encajar(); } salvar(); }
+  if (D.n) { E.neg[D.n] = D.n === 'cuenta' ? v : v.replace(/\n/g, ' '); if (D.n === 'nombre') { $('#muestra').textContent = v || t.letra0; encajar(); } salvar(); }
   else if (D.s) { const n = parseInt(v.replace(/\D/g, '')); if (n > 0) { E.sig[D.s] = n; salvar(); } }
-  else if (D.c) { d.cli.n = v; tocar(d); $('#sugcli').innerHTML = nombres(d); }
+  else if (D.c) { d.cli.n = v.replace(/\n/g, ' '); tocar(d); $('#sugcli').innerHTML = nombres(d); }
   else if (D.d) { d[D.d] = D.d === 'nota' ? v : v.replace(/\n/g, ' '); if (D.d === 'concepto') d.suyo = v.trim() ? 1 : 0; tocar(d); }
   else if (D.f) { if (/^\d{4}-\d\d-\d\d$/.test(v)) { d.fecha = v; tocar(d); x.previousSibling.textContent = fecha(v, E.idioma); } }
   else if (D.m) { d.monto = leeMonto(v); conc(d); tocar(d); if (!d.suyo && d.base && $('#concepto')) { $('#concepto').value = d.concepto; crecer(); } $('#letras').textContent = d.monto ? letras(d.monto, d.mon, E.idioma) : ''; $('#pasa').textContent = pasa(d); if ($('#queda')) $('#queda').textContent = $$(Math.max(0, d.tot - (d.antes || 0) - (d.monto || 0)), d.mon); }
-  else if (D.k) { if (D.k === 'desc') d.desc = leeMonto(v) || 0; else if (v.trim()) d.c[D.k] = { t: v.trim() }; else delete d.c[D.k]; tocar(d); }
+  else if (D.k) { if (D.k === 'desc') { const p = v.match(/^\s*(\d+(?:[.,]\d+)?)\s*%/); d.descp = p ? Math.min(100, +p[1].replace(',', '.')) : 0; d.desc = p ? 0 : leeMonto(v) || 0; } else if (D.k === 'ant') { const m = leeMonto(v); if (m) d.c.ant = { m }; else delete d.c.ant; } else if (v.trim()) d.c[D.k] = { t: v.trim() }; else delete d.c[D.k]; tocar(d); }
   else if (x.id === 'busca') { q = v; $('#filas').innerHTML = filas(); mirar(); }
-  else if (x.id === 'rd') sugerir(); else if (x.id === 'rc' || x.id === 'rp') sumar();
+  else if (x.id === 'rd') { sugerir(); $('.pide')?.remove(); } else if (x.id === 'rc' || x.id === 'rp') sumar();
   if (x.tagName === 'TEXTAREA') crecer();
 });
 document.addEventListener('paste', e => { if (e.target.id !== 'rd') return; const s = e.clipboardData.getData('text'); const ls = leeLista(s); if (ls.length < 2) return; e.preventDefault(); const d = doc(); d.lineas.push(...ls); R = null; tocar(d); cierra(); aviso(t.pegadas(ls.length)); });
-document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; const i = e.target.id; if (i === 'nombre' && V.p === 'bienvenida') return $('#tel').focus(); if (i === 'cli' && !capa.innerHTML && doc().tipo === 'cot' && !doc().lineas.length) return renglon(-1); if (i === 'pd') { e.preventDefault(); return $('#pp').focus(); } if (i === 'rd') { e.preventDefault(); $('#rc').focus(); $('#rc').select(); } else if (i === 'trabajo' || i === 'concepto') { e.preventDefault(); e.target.closest('#capa') ? cierra() : e.target.blur(); } else if (i === 'rc') $('#rp').focus(); else if (i === 'rp') { e.preventDefault(); A.rlisto(); } else if (e.target.tagName === 'INPUT') e.target.closest('#capa') ? cierra() : e.target.blur(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') return cierra(); if (e.key !== 'Enter' || e.isComposing) return; const i = e.target.id; if (['nombre', 'cli'].includes(i) || e.target.dataset.n === 'nombre') e.preventDefault(); if (i === 'nombre' && V.p === 'bienvenida') return $('#tel').focus(); if (i === 'cli' && !capa.innerHTML && doc().tipo === 'cot' && !doc().lineas.length) return renglon(-1); if (i === 'pd') { e.preventDefault(); return $('#pp').focus(); } if (i === 'rd') { e.preventDefault(); $('#rc').focus(); $('#rc').select(); } else if (i === 'trabajo' || i === 'concepto') { e.preventDefault(); e.target.closest('#capa') ? cierra() : e.target.blur(); } else if (i === 'rc') $('#rp').focus(); else if (i === 'rp') { e.preventDefault(); A.rlisto(); } else if (e.target.tagName === 'INPUT' || i === 'cli' || e.target.dataset.n === 'nombre') e.target.closest('#capa') ? cierra() : e.target.blur(); });
 // Al entrar a una casilla de número se selecciona todo, en el mismo toque: lo que se escribe reemplaza lo que había, no se le pega detrás. Con un temporizador, en un teléfono lento la selección llegaba tarde y el precio caía en la cantidad
 // Si ya estaba seleccionado, Chrome lo suelta después del toque: por eso se suelta antes, al apoyar el dedo.
 let entro = null; document.addEventListener('focusin', e => { entro = e.target; }); document.addEventListener('mousedown', e => { if (entro === e.target && e.target.inputMode === 'decimal') e.target.setSelectionRange(0, 0); }); document.addEventListener('click', e => { if (entro !== e.target) return; if (e.target.inputMode === 'decimal') e.target.select(); entro = null; }); document.addEventListener('input', () => { entro = null; });

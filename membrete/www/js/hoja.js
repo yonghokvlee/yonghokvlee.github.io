@@ -1,7 +1,7 @@
 // Dibuja la hoja. acomodar() decide dónde va cada cosa y devuelve páginas con trazos simples;
 // lienzo() las pinta en pantalla y pdf() las escribe en el archivo. Por eso lo que se ve es lo que llega.
 import { plata, cant, importe, totales, letras, leeMonto, normal } from './core.js';
-import { HOJA, plazo, impuesto, fecha } from './textos.js';
+import { HOJA, plazo, impuesto, fecha, pct } from './textos.js';
 import { COBERTURA } from './cobertura.js';
 export const TINTAS = { negro: '#15171C', azul: '#1B3C8C', verde: '#1D5740', vino: '#7B1E33', cobre: '#8F4A1E' };
 const GRIS = '#5E646C', RAYA = '#C9CDD2', TX = '#15171C';
@@ -22,7 +22,7 @@ function partir(s, f, z, w) {
   const o = [];
   for (const par of String(s).split('\n')) {
     let l = '';
-    for (let p of par.split(/(?<=\s)|(?<=[\u1100-\uffdc])(?=[\u1100-\uffdc])/)) {
+    for (let p of par.split(/(?<=[^\S\u00a0])|(?<=[\u1100-\uffdc])(?=[\u1100-\uffdc])/)) {
       if (medir(l + p.trimEnd(), f, z) <= w) { l += p; continue; }
       if (l.trim()) { o.push(l.trim()); l = ''; }
       while (medir(p.trimEnd(), f, z) > w) { let n = p.length - 1; while (n > 1 && medir(p.slice(0, n), f, z) > w) n--; o.push(p.slice(0, n)); p = p.slice(n); }
@@ -87,33 +87,34 @@ export function acomodar(d, neg) {
     });
     if (y + fin > tope && y > 60 && fin < tope - 60) nueva();
     cierre(false); zn = 'fotos';
-    // Fotos: una sola va grande; si hay más, de dos en dos
-    const fs = d.fotosV || [], de = fs.length === 1 ? 1 : 2, af = (X - M - 10 * (de - 1)) / de; if (fs.length) { y += 14; }
+    // Fotos: una sola va grande; si hay más, de dos en dos y a la misma altura, para que no queden huecos
+    const fs = d.fotosV || [], de = fs.length === 1 ? 1 : 2; if (fs.length) { y += 14; }
     for (let i = 0; i < fs.length; i += de) {
-      const g = fs.slice(i, i + de).map(f => { const k = Math.min(af / f.w, 230 / f.h); return { ...f, w: f.w * k, h: f.h * k }; }), hh = Math.max(...g.map(f => f.h));
+      const par = fs.slice(i, i + de), hh = Math.min(par.length > 1 ? 210 : 260, (X - M - 10 * (par.length - 1)) / par.reduce((a, f) => a + f.w / f.h, 0)); let xf = M; const g = par.map(f => { const v = { ...f, w: f.w / f.h * hh, h: hh, x: xf }; xf += v.w + 10; return v; });
       if (y + hh + (i ? 10 : 26) > tope) { nueva(); y += 12; } if (!i) { tx(M, y + 10, L.fotos, 'R', 11, GRIS); y += 18; }
-      g.forEach((f, k) => p.push({ t: 'i', x: M + k * (af + 10), y, w: f.w, h: f.h, src: f.src })); y += hh + 10;
+      g.forEach(f => p.push({ t: 'i', x: f.x, y, w: f.w, h: f.h, src: f.src })); y += hh + 10;
     }
     function cierre(solo) {
       const c = d.c || {}, cs = [[L.ent, plazo(c.ent, d.idioma), 'ent'], [L.val, plazo(c.val, d.idioma), 'val'], [L.gar, plazo(c.gar, d.idioma), 'gar'], [impuesto(d.mon, d.idioma), plazo(c.imp, d.idioma), 'imp']].filter(a => a[1]);
-      const nt = d.nota?.trim() ? partir(d.nota.trim(), 'R', 12.5, X - M) : [], cu = neg.cuenta?.trim() ? partir(neg.cuenta.trim(), 'S', 12.5, X - M) : [], hf = neg.firma || d.acepta ? 92 : 0, ant = c.ant && T.total && T.anticipo < T.total, sig = !d.acepta && neg.tel ? partir(L.acuerdo(neg.tel), 'S', 13, X - M) : [];
+      const nt = d.nota?.trim() ? partir(d.nota.trim(), 'R', 12.5, X - M) : [], cu = neg.cuenta?.trim() ? partir(neg.cuenta.trim(), 'S', 12.5, X - M) : [], hf = neg.firma || d.acepta ? 104 : 0, ant = c.ant && T.total && T.anticipo < T.total, sig = !d.acepta && neg.tel ? partir(L.acuerdo(neg.tel.trim().replace(/\s+/g, '\u00a0')), 'S', 13, X - M) : [];
       const panel = 62 + (T.desc ? 44 : 0) + (ant ? 48 : 0);
-      if (solo) return panel + cs.reduce((a, r) => a + partir(r[1], 'S', 12.5, X - M - 128).length * 16.5 + 12, 0) + (nt.length ? nt.length * 17 + 14 : 0) + (cu.length ? cu.length * 17 + 30 : 0) + hf + (sig.length ? sig.length * 17 + 14 : 0) + 10;
+      if (solo) return panel + 8;
+      const cabeBloque = h => { if (y + h > tope && y > 60) nueva(); };
       re(0, y, W, panel, CLARO); ln(0, y, W, 1.5, color); const y0 = y; y += 6;
-      if (T.desc) { zn = 'desc'; for (const [a, b] of [[L.sub, $(T.sub)], [L.descu, $(-T.desc)]]) { y += 20; tx(M, y, a, 'R', 12.5, GRIS); tx(X, y, b, 'R', 13, TX, 'r'); } y += 4; }
+      if (T.desc) { zn = 'desc'; for (const [a, b] of [[L.sub, $(T.sub)], [d.descp ? `${L.descu} (${pct(d.descp, d.idioma)})` : L.descu, $(-T.desc)]]) { y += 20; tx(M, y, a, 'R', 12.5, GRIS); tx(X, y, b, 'R', 13, TX, 'r'); } y += 4; }
       zn = ''; y += 38; const st = $(T.total); tx(M, y, L.total, 'S', 15); tx(X, y, st, 'TN', cabe(st, 'TN', 34, X - M - medir(L.total, 'S', 15) - 18), color, 'r');
-      if (ant) { zn = 'ant'; y += 26; tx(M, y, `${L.ant} (${c.ant} %)`, 'R', 12.5); tx(X, y, $(T.anticipo), 'S', 13.5, TX, 'r'); y += 20; tx(M, y, L.resto, 'R', 12.5, GRIS); tx(X, y, $(T.total - T.anticipo), 'R', 13, GRIS, 'r'); }
+      if (ant) { zn = 'ant'; y += 26; tx(M, y, c.ant.m ? L.ant : `${L.ant} (${pct(c.ant, d.idioma)})`, 'R', 12.5); tx(X, y, $(T.anticipo), 'S', 13.5, TX, 'r'); y += 20; tx(M, y, L.resto, 'R', 12.5, GRIS); tx(X, y, $(T.total - T.anticipo), 'R', 13, GRIS, 'r'); }
       y = y0 + panel;
-      for (const [a, b, z] of cs) dato(a, b, z);
-      zn = 'nota'; if (nt.length) { y += 6; nt.forEach(s => { y += 17; tx(M, y, s, 'R', 12.5); }); y += 8; }
-      zn = 'neg'; if (cu.length) { y += 21; tx(M, y, L.cuenta, 'R', 11, GRIS); cu.forEach(s => { y += 17; tx(M, y, s, 'S', 12.5); }); y += 9; }
-      if (hf) { if (neg.firma) firma(neg.firma, neg.nombre, M, y + 14, 160); zn = ''; if (d.acepta) firma(d.acepta, `${L.acepta} ${d.cli.n}`.trim(), neg.firma ? X - 164 : M, y + 14, 164); y += hf; }
-      zn = 'neg'; if (sig.length) { y += 8; sig.forEach(s => { y += 17; tx(M, y, s, 'S', 13, color); }); y += 6; }
+      for (const [a, b, z] of cs) { cabeBloque(partir(b, 'S', 12.5, X - M - 128).length * 16.5 + 12); dato(a, b, z); }
+      zn = 'nota'; if (nt.length) { cabeBloque(Math.min(nt.length, 6) * 17 + 14); y += 6; nt.forEach(s => { if (y + 17 > tope) { nueva(); zn = 'nota'; } y += 17; tx(M, y, s, 'R', 12.5); }); y += 8; }
+      zn = 'neg'; if (cu.length) { cabeBloque(cu.length * 17 + 30); y += 21; tx(M, y, L.cuenta, 'R', 11, GRIS); cu.forEach(s => { y += 17; tx(M, y, s, 'S', 12.5); }); y += 9; }
+      if (hf) { cabeBloque(hf + (sig.length ? sig.length * 17 + 14 : 0)); if (neg.firma) firma(neg.firma, neg.nombre, M, y + 14, 160); zn = ''; if (d.acepta) firma(d.acepta, `${L.acepta} ${d.cli.n}`.trim(), neg.firma ? X - 164 : M, y + 14, 164); y += hf; }
+      zn = 'neg'; if (sig.length) { cabeBloque(sig.length * 17 + 14); zn = 'neg'; y += 8; sig.forEach(s => { y += 17; tx(M, y, s, 'S', 13, color); }); y += 6; }
     }
   }
   function firma(f, quien, x, yy, w) {
     const h = 48, k = Math.min(w * .9 / f.w, h / f.h), r = v => Math.round(v * 100) / 100, dy = yy + h - f.h * k; p.push({ t: 't', tr: f.tr.map(a => [...a.slice(0, 8).map((v, i) => r(i % 2 ? dy + v * k : x + 6 + v * k)), r(Math.max(.5, a[8] * k))]), c: '#1B2A55' });
-    ln(x, yy + h + 5, x + w, 0.75, TX); tx(x, yy + h + 19, una(quien, w), 'R', 10.5, GRIS);
+    ln(x, yy + h + 5, x + w, 0.75, TX); partir(quien, 'R', 10.5, w).slice(0, 2).forEach((s, i) => tx(x, yy + h + 19 + i * 13, s, 'R', 10.5, GRIS));
   }
   function recibo() {
     par(L.recibi, d.cli.n, 17, 'cli'); zn = 'monto'; y += 18;
@@ -121,9 +122,9 @@ export function acomodar(d, neg) {
     re(0, y, W, panel, CLARO); ln(0, y, W, 1.5, color); const y0 = y; y += 44; tx(M, y, st, 'TN', cabe(st, 'TN', 38, X - M), color); y += 5; le.forEach(r => { y += 16.5; tx(M, y, r, 'R', 12.5); }); y = y0 + panel;
     dato(L.concepto, d.concepto, 'concepto'); dato(L.forma, d.forma ? L.formas[d.forma] : '', 'forma');
     if (d.tot) { zn = 'monto'; for (const [a, b] of [[L.tot, $(d.tot)], ...(d.antes ? [[L.antes, $(d.antes)]] : []), [L.este, st], ...(s > 0 ? [[L.saldo, $(s)]] : [])]) { const u = a === L.saldo; tx(M, y + 19, a, u ? 'S' : 'R', 12, u ? TX : GRIS); tx(X, y + 19, b, u ? 'S' : 'R', 12.5, TX, 'r'); y += 28; ln(M, y, X); } }
-    zn = 'neg'; const yf = Math.max(y + 16, AL - PIE - 84); if (neg.firma) firma(neg.firma, neg.nombre, M, yf, 160); else { ln(M, yf + 53, M + 160, 0.75, TX); tx(M, yf + 67, una(neg.nombre || L.firma, 160), 'R', 10.5, GRIS); }
+    zn = 'neg'; const yf = Math.max(y + 16, AL - PIE - 94); if (neg.firma) firma(neg.firma, neg.nombre, M, yf, 160); else { ln(M, yf + 53, M + 160, 0.75, TX); partir(neg.nombre || L.firma, 'R', 10.5, 160).slice(0, 2).forEach((s, i) => tx(M, yf + 67 + i * 13, s, 'R', 10.5, GRIS)); }
     if (s <= 0) { const w = Math.max(medir(L.sello, 'T3', 30), medir(fecha(d.fecha, d.idioma), 'R', 8)) + 30; p.push({ t: 's', x: X - w / 2 - 4, y: yf + 36, w, s: L.sello, f: fecha(d.fecha, d.idioma) }); }
-    y = yf + 76;
+    y = yf + 88;
   }
   p.H = Math.ceil(Math.max(AL, y + PIE + 6));
   zn = null; pags.forEach((q, i) => { p = q; const b = p.H - 20; ln(M, b - 15, X); tx(M, b, rec ? L.pieRec : L.pieCot, 'R', cabe(rec ? L.pieRec : L.pieCot, 'R', 9.5, X - M - (pags.length > 1 ? 70 : 0)), GRIS); if (pags.length > 1) tx(X, b, L.pag(i + 1, pags.length), 'R', 9.5, GRIS, 'r'); });
@@ -194,7 +195,7 @@ export async function pdf(h, d, neg) {
 // Segunda cuenta, aparte de totales(): suma lo que quedó escrito en la hoja, renglón por renglón, y lo compara con el total impreso.
 // Si no coincide, la hoja no se muestra ni se manda.
 export function cuadra(a, d) {
-  const x = a.pags.flat().filter(o => o.t === 'x'), lee = s => (/^[−-]/.test(s) ? -1 : 1) * (leeMonto(s) ?? NaN), grande = x.filter(o => o.f === 'TN');
+  const x = a.pags.flat().filter(o => o.t === 'x'), lee = s => (/^[−-]/.test(s) ? -1 : 1) * (leeMonto(s, 1e15) ?? NaN), grande = x.filter(o => o.f === 'TN');
   if (d.tipo === 'rec') return grande.some(o => lee(o.s) === (d.monto || 0));
   let suma = 0;
   for (let i = 0; i < d.lineas.length; i++) {
@@ -203,6 +204,6 @@ export function cuadra(a, d) {
     // cantidad × precio con enteros: milésimas por centavos
     const m = Number(BigInt(Math.round((l.c ?? 1) * 1000)) * BigInt(l.p)) / 1000; if (!(Math.abs(lee(v.s) - m) <= 0.51)) return false; suma += lee(v.s);
   }
-  const de = x.filter(o => o.q === 'desc' && /^[−-]/.test(o.s)); if (d.desc && suma && de.length !== 1) return false; if (de.length) suma += lee(de[0].s);
+  const de = x.filter(o => o.q === 'desc' && /^[−-]/.test(o.s)), debe = Math.min(d.descp ? Math.round(suma * d.descp / 100) : d.desc || 0, suma); if (de.length !== (debe ? 1 : 0) || debe && lee(de[0].s) !== -debe) return false; suma -= debe;
   return grande.length === 1 && lee(grande[0].s) === suma;
 }

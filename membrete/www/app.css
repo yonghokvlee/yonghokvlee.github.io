@@ -39,7 +39,7 @@ main{max-width:560px;margin:auto;min-height:100dvh;display:flex;flex-direction:c
 .fila .falta{color:var(--pluma)}
 .busca{width:100%;min-height:52px;padding:0 20px;border-bottom:1px solid var(--raya)}
 .vacio{padding:26px 24px 22px}.vacio p{color:var(--gris);margin-top:6px;max-width:30ch}
-.recado{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 20px 10px;font-size:15px}.recado button{white-space:nowrap}
+.recado{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 20px;font-size:15px;border-bottom:1px solid var(--raya)}.recado button{white-space:nowrap}
 /* hoja que se llena */
 .cab{display:flex;justify-content:space-between;gap:14px;border-bottom:2.5px solid var(--ink,#15171C);padding-bottom:14px;width:100%;align-items:flex-start}
 .cab .nom{font-size:23px;line-height:1.12;color:var(--ink,#15171C);overflow-wrap:anywhere;min-width:0}.cab .num{text-align:right;font-size:14px;color:var(--gris);white-space:nowrap}.cab .num b{display:block;color:var(--tx)}
@@ -107,3 +107,5 @@ main{max-width:560px;margin:auto;min-height:100dvh;display:flex;flex-direction:c
 .par{display:flex;border-bottom:1px solid var(--raya)}.par button{flex:1;min-width:0;padding:13px 20px 14px}.par button+button{border-left:1px solid var(--raya);flex:0 1 38%}.par small{display:block;font-size:14px;color:var(--gris)}.par b{font:21px/1.2 mTN,hKS;white-space:nowrap}.par [aria-pressed=true]{background:var(--tx);color:#fff}.par [aria-pressed=true] small{color:#ffffffc7}
 .pr{padding-left:20px;padding-right:20px}.lista .mas.pr{border-bottom:0}
 .fila div>span:last-child{flex-wrap:wrap;gap:0 14px}
+.nada{display:block;margin:-10px 0 0 auto;color:var(--gris);font-size:15px}.imp .aj{padding:0;white-space:normal}.mism{border-bottom:0;margin-top:12px}
+.cuales{margin-top:10px}.cuales button{display:block;width:100%;padding:10px 0;border-top:1px solid var(--raya);color:var(--pluma)}.cuales small{display:block;color:var(--gris);font-size:14px}

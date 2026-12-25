@@ -5,7 +5,7 @@ const b = await chromium.launch(), p = await abrir(b), r = await p.evaluate(asyn
   const az = k => Math.floor(Math.random() * k), mon = Object.keys(MONEDAS), neg = { nombre: 'Taller', letra: 'T1', tinta: 'azul', giro: '', tel: '', dir: '' }; let buenas = 0, malas = 0, pasaron = 0; const ej = [];
   for (let i = 0; i < n; i++) {
     const m = mon[az(mon.length)], lineas = Array.from({ length: 1 + az(i % 9 ? 6 : 40) }, (_, k) => ({ d: 'Cosa ' + k, c: az(3) ? 1 + az(30) : (1 + az(9000)) / 1000, p: az(8) ? az(MONEDAS[m].d ? 900000 : 9000) * (MONEDAS[m].d ? 1 : 100) : null }));
-    const d = { id: 'x', tipo: 'cot', num: 1, fecha: '2026-12-23', idioma: ['es', 'en', 'ko'][i % 3], mon: m, cli: { n: 'Ana' }, trabajo: 'Obra', nota: '', c: { ant: 50 }, lineas, desc: az(3) ? 0 : az(50000) }, a = acomodar(d, neg);
+    const d = { id: 'x', tipo: 'cot', num: 1, fecha: '2026-12-23', idioma: ['es', 'en', 'ko'][i % 3], mon: m, cli: { n: 'Ana' }, trabajo: 'Obra', nota: '', c: { ant: 50 }, lineas, desc: az(3) ? 0 : az(50000), descp: az(4) ? 0 : 1 + az(100) }, a = acomodar(d, neg);
     if (cuadra(a, d)) buenas++; else ej.push(JSON.stringify([m, lineas, d.desc]));
     // Se quita un renglón, se cambia un precio o se cambia el total impreso
     const con = lineas.filter(l => l.p != null && Math.round(l.p * l.c) > 100); if (!con.length) continue; const l = con[az(con.length)]; let a2 = structuredClone(a), d2 = structuredClone(d); const q = 'r' + lineas.indexOf(l);

@@ -39,7 +39,7 @@ async function una(P, i) {
     const sub = await renglones(P.muchos ? ent(12, 34) : ent(1, 5), !vez); let desc = 0; const hayC = await p.locator('[data-a=cond][data-i=ent]').count();
     if (P.desc && !vez) { await toca('[data-a=cond][data-i=desc]'); await toca(`[data-a=descp][data-i="${P.desc}"]`); desc = Math.round(sub * P.desc / 100); await p.waitForTimeout(50); }
     if (hayC && !vez && az(1) < .7) { await toca('[data-a=cond][data-i=ant]'); await toca('[data-a=ponc][data-i="50"]'); await p.waitForTimeout(50); }
-    if (hayC && !vez && az(1) < .6) { await toca('[data-a=cond][data-i=ent]'); await toca('[data-a=ponc][data-i="8d"]'); await p.waitForTimeout(50); }
+    if (hayC && !vez && az(1) < .6) { await toca('[data-a=cond][data-i=ent]'); await toca(`[data-a=ponc][data-i="${l === 'en' ? '1s' : '8d'}"]`); await p.waitForTimeout(50); }
     if (hayC && !vez && az(1) < .4) { const si = az(1) < .5; await toca('[data-a=cond][data-i=imp]'); await toca(`[data-a=ponc][data-i="${si ? '1i' : '0i'}"]`); espera.push(impuesto(mon, P.hoja || l), plazo({ n: +si, u: 'i' }, P.hoja || l).split(' ')[0]); await p.waitForTimeout(50); }
     if (P.largo && !vez) await escribe('[data-d=nota]', EXTRA.slice(2).repeat(3));
     if (hayC && !vez && az(1) < .3) { await p.fill('[data-f]', '2026-12-20'); toques += 2; seg += 2 * TT; espera.push({ es: '20 de diciembre', en: 'December 20', ko: '12월 20일' }[P.hoja || l]); }

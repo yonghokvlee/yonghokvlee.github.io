@@ -20,17 +20,17 @@ export function plata(c, mon = 'GTQ') {
 // Texto para volver a escribir en una casilla: sin símbolo ni ceros de más
 export const crudo = c => c == null ? '' : c % 100 ? (c / 100).toFixed(2) : String(c / 100);
 // "1,500.50", "1.500,50", "Q 1500", "1.500" → centavos. null si no se entiende.
-export function leeMonto(x) {
+export function leeMonto(x, tope = 1e12) {
   let s = String(x ?? '').replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
   const u = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
   if (u >= 0 && s.length - u - 1 !== 3) s = s.slice(0, u).replace(/[.,]/g, '') + '.' + s.slice(u + 1);
   else s = s.replace(/[.,]/g, '');
   const n = Math.round(parseFloat(s) * 100);
-  return Number.isFinite(n) && n <= 99999999999 ? n : null;
+  return Number.isFinite(n) && n <= tope ? n : null;
 }
 // Cantidad: el punto siempre es decimal; la coma con tres cifras detrás son miles
 export function leeCant(x) {
-  let s = String(x ?? '').trim().replace(/\s/g, ''); const f = s.match(/^(?:(\d+)[-+])?(\d+)\/(\d+)$/); if (f && +f[3]) return Math.round(((+f[1] || 0) + f[2] / f[3]) * 1000) / 1000;
+  let s = String(x ?? '').replace(/[½¼¾⅓⅔⅛]/g, c => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8' }[c]}`).trim(); const f = s.match(/^(?:(\d+)(?:\s+|[-+]))?(\d+)\s*\/\s*(\d+)$/); if (f && +f[3]) return Math.round(((+f[1] || 0) + f[2] / f[3]) * 1000) / 1000;
   s = s.replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
   s = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
   const n = Math.round(parseFloat(s) * 1000) / 1000; return Number.isFinite(n) && n < 1e7 ? n : null;
@@ -38,8 +38,8 @@ export function leeCant(x) {
 export const cant = n => miles(Math.floor(n), ',') + (n % 1 ? String(Math.round((n % 1) * 1000) / 1000).slice(1) : '');
 export const importe = l => l.p == null ? 0 : Math.round(l.p * (l.c ?? 1));
 export function totales(d) {
-  const sub = d.lineas.reduce((a, l) => a + importe(l), 0), desc = Math.min(d.desc || 0, sub), total = sub - desc;
-  return { sub, desc, total, anticipo: d.c?.ant ? Math.round(total * d.c.ant / 100) : 0 };
+  const sub = d.lineas.reduce((a, l) => a + importe(l), 0), desc = Math.min(d.descp ? Math.round(sub * d.descp / 100) : d.desc || 0, sub), total = sub - desc, a = d.c?.ant;
+  return { sub, desc, total, anticipo: !a ? 0 : a.m ? Math.min(a.m, total) : Math.round(total * a / 100) };
 }
 
 // ---- Cantidad en letras
@@ -71,7 +71,7 @@ function ko(n) {
 export function letras(c, mon, lang) {
   const n = Math.floor(c / 100), cen = c % 100, m = MONEDAS[mon], may = s => s[0].toUpperCase() + s.slice(1), cc = String(cen).padStart(2, '0') + '/100';
   if (lang === 'ko') return `금 ${ko(n)} ${m.ko}` + (cen ? ` ${cc}` : ' 정');
-  if (lang === 'en') return may(en(n)) + ' ' + m.en[n === 1 ? 0 : 1] + (cen ? ' and ' + cc : ' exactly');
+  if (lang === 'en') return may(en(n)) + ' ' + m.en[n === 1 ? 0 : 1] + (cen ? ' and ' + cc : ' and 00/100');
   return may(apoc(es(n))) + (n >= 1e6 && n % 1e6 === 0 ? ' de ' : ' ') + m.es[n === 1 ? 0 : 1] + (cen ? ' con ' + cc : ' exactos').replace('exactos', n === 1 ? 'exacto' : 'exactos');
 }
 
@@ -100,5 +100,6 @@ export function memoria(docs, fijos = {}) {
 }
 export const busca = (lista, q, campo) => { q = normal(q); if (!q) return lista; const a = [], b = []; for (const x of lista) { const s = normal(x[campo]); if (s === q) continue; if (s.startsWith(q)) a.push(x); else if (s.includes(' ' + q)) b.push(x); } return [...a, ...b]; };
 
-export const recibido = (docs, cot) => docs.filter(r => r.tipo === 'rec' && r.de === cot.id && r.env).reduce((a, r) => a + (r.monto || 0), 0);
+// Un recibo cuenta desde que se crea, aunque no se mande: el dinero ya se recibió. antes: solo los anteriores a ese número
+export const recibido = (docs, cot, antes = Infinity) => docs.filter(r => r.tipo === 'rec' && r.de === cot.id && (r.env || r.hecho) && r.num < antes).reduce((a, r) => a + (r.monto || 0), 0);
 export const vacia = d => !d.cli.n.trim() && !(d.lineas || []).length && !d.trabajo?.trim() && !d.monto && !d.concepto?.trim() && !d.nota?.trim();

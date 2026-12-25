@@ -2,7 +2,7 @@
 # Usa el APK de verdad: hace y comparte un PDF, lo revisa, y comprueba que las hojas vuelven tras desinstalar.
 set -ex; export PATH="$PATH:$HOME/.maestro/bin"; mkdir -p pruebas; APP=com.yonghokvlee.hojafirmada; APK=android/app/build/outputs/apk/debug/app-debug.apk
 # Los avisos del propio sistema («Pixel Launcher no responde») tapan la app en el emulador recién encendido
-adb shell settings put global hide_error_dialogs 1; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
+adb shell cmd alarm set-timezone America/Guatemala || true; adb shell settings put global hide_error_dialogs 1; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
 falla() { adb shell uiautomator dump /sdcard/v.xml && adb shell cat /sdcard/v.xml | grep -oE '(text|content-desc)="[^"]+"' | head -60 || true; adb exec-out screencap -p > pruebas/falla.png || true; adb logcat -d | grep -E "$APP|Capacitor|chromium|FATAL|BackupManager" | tail -60 | cut -c1-260; exit 1; }
 adb install -r $APK; adb logcat -c || true
 ( cd pruebas && maestro test ../tests/flujo.yaml ) || falla

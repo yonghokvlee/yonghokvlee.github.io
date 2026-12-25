@@ -12,7 +12,7 @@ await mide('buscar un cliente', 800, async () => { await p.fill('#busca', 'numer
 await mide('empezar cotización', 1000, async () => { await p.click('[data-a=nuevo][data-i=cot]'); await p.waitForSelector('#cli'); });
 await mide('escribir 20 letras', 2500, async () => { await p.locator('#cli').pressSequentially('Doña Marta Estrada G'); });
 await p.click('[data-a=renglon]'); await mide('escribir 12 letras con sugerencias', 2000, async () => { await p.locator('#rd').pressSequentially('Pieza de mad'); });
-await p.fill('#rd', 'Puerta'); await p.fill('#rp', '2000'); await p.click('[data-a=rlisto]'); await mide('armar la hoja', 4000, async () => { await p.click('[data-a=ver]'); await p.waitForSelector('#vista canvas'); });
+await p.fill('#rd', 'Puerta'); await p.fill('#rp', '2000'); await p.click('[data-a=rlisto]'); await p.waitForTimeout(200); await p.click('[data-a=mismas]'); await mide('armar la hoja', 4000, async () => { await p.click('[data-a=ver]'); await p.waitForSelector('#vista canvas'); });
 await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
 // Enredos: anticipo, luego sube el precio, luego saldo, luego se borra la cotización
 const manda = async () => { await Promise.all([p.waitForEvent('download'), p.click('[data-a=mandar]').then(() => p.click('[data-a=enviar]'))]); await p.waitForTimeout(350); }, datos = () => p.evaluate(() => JSON.parse(localStorage.membrete)), ultimo = async () => (await datos()).docs.at(-1);
