@@ -2,7 +2,7 @@
  * 큰 도구(pdfjs.js, Mozilla pdf.js 4.10.38, Apache-2.0)는 PDF를 고른 때에만 받는다. 파일은 기기 밖으로 나가지 않는다. */
 (function (root) {
   "use strict";
-  const MAX = 20;
+  const MAX = 100;
   // 글자 조각을 줄 상자로 잇는다. 넓은 틈은 다른 칸이다
   function cajas(items, T) {
     const P = items.filter((i) => i.str && i.str.trim()).map((i) => {
@@ -21,11 +21,11 @@
       return { q: [q(-2, -.92 * o.h), q(o.w + 2, -.92 * o.h), q(o.w + 2, .3 * o.h), q(-2, .3 * o.h)], gap: false, text: ch.map((c) => c.ch).join(""), conf: 1, min: 1, chars: ch };
     }).filter((b) => b.text);
   }
-  async function paginas(file) {
+  async function paginas(file, avisa) {
     const L = await import("./pdfjs.js"); L.GlobalWorkerOptions.workerSrc = new URL("pdfjs-worker.js", document.baseURI).href;
     const doc = await L.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false, useSystemFonts: true }).promise, out = [];
     for (let n = 1; n <= Math.min(MAX, doc.numPages); n++) {
-      const pg = await doc.getPage(n), v1 = pg.getViewport({ scale: 1 }), k = Math.min(4, 2200 / Math.max(v1.width, v1.height)), v = pg.getViewport({ scale: k }), c = document.createElement("canvas"); c.width = Math.round(v.width); c.height = Math.round(v.height);
+      avisa && avisa(n, Math.min(MAX, doc.numPages), doc.numPages); const pg = await doc.getPage(n), v1 = pg.getViewport({ scale: 1 }), k = Math.min(4, 2200 / Math.max(v1.width, v1.height)), v = pg.getViewport({ scale: k }), c = document.createElement("canvas"); c.width = Math.round(v.width); c.height = Math.round(v.height);
       const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: v }).promise;
       const T = (m) => L.Util.transform(v.transform, m); T.k = k; const b = cajas((await pg.getTextContent()).items, T);
       out.push({ blob: await new Promise((ok) => c.toBlob(ok, "image/jpeg", .92)), cajas: b.length >= 6 ? b : null });

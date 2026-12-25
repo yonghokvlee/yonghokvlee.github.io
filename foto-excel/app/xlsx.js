@@ -242,7 +242,7 @@
       }
       return false;
     };
-    let last = headerRow, footer = null; const data = [], filled = [];
+    let last = headerRow, footer = null, total = false; const data = [], filled = [];
     let seq = null;
     const seqCheck = () => {
       if (data.length < 2) return null;
@@ -258,7 +258,7 @@
     for (const row of after) {
       if (row.r > limit) { footer = footer || (table.totals ? table.r2 : null); break; }
       const inp = inputs(row);
-      if (isTotal(row)) { footer = row.r; break; }
+      if (isTotal(row)) { footer = row.r; total = true; break; }
       if (!inp.length) {
         const other = [...row.cells].some(([c, cell]) => !cset.includes(c) && !/<f\b/.test(cell.inner) && !blank(valueOf(book, cell)));
         if (other && row.r > last + 1) { footer = row.r; break; }
@@ -306,7 +306,7 @@
     const idRe = /factura|invoice|serie|\bn(?:[º°.]|o\b)|n[uú]m\b|n[uú]mero|folio|recibo|\bpo\b|orden|번호|오더|\bdte\b|code|c[oó]digo/i;
     const keyCol = cols.find((x) => !x.seq && x.type !== "formula" && x.type !== "date" && idRe.test(x.name) && data.length) || null;
     const keys = keyCol ? data.slice(-1500).map((r) => normKey(showCell(book, r.cells.get(keyCol.c)))).filter(Boolean) : [];
-    return { sheet: name, headerRow, columns: cols, count: data.length, lastRow: last, footer, table: !!table, examples, keyCol: keyCol && keyCol.c, keys, relations: relations(book, data, cols) };
+    return { sheet: name, headerRow, columns: cols, count: data.length, lastRow: last, footer, total: total || !!(table && table.totals), table: !!table, examples, keyCol: keyCol && keyCol.c, keys, relations: relations(book, data, cols) };
   }
   const normKey = (s) => String(s).toLowerCase().replace(/[\s\-_.]/g, "").replace(/^0+(?=\d)/, "");
 
@@ -431,7 +431,7 @@
     const modelF = new Map(); if (model) for (const c of model.cells.keys()) { const f = formulaOf(sh, d.lastRow, c); if (f && !f.special) modelF.set(c, f.text); }
     // 합계 위 빈 줄이 모자라면 그만큼 끼워 넣는다
     if (d.footer) {
-      const free = d.footer - start;
+      const free = Math.max(0, d.footer - start - (d.total || d.footer === start ? 0 : 1)); // 아래에 다른 표가 있으면 사이의 빈 줄을 하나 남긴다. 붙어 버리면 다음 서류가 그 표 밑으로 들어간다
       if (free < need) { insertRows(book, name, d.footer, need - free); log.inserted = need - free; }
     }
     const end = start + need - 1;
@@ -491,6 +491,9 @@
         if (g !== f.text) { cell.inner = `<f>${esc(g)}</f>`; log.sums++; }
       }
     }
+    // 표의 마지막 줄까지 걸려 있던 조건부 서식, 목록 상자, 필터도 새 줄까지 늘린다
+    const crece = (v) => v.split(" ").map((x) => { const [p, q] = x.split(":"), a = splitRef(p), b = splitRef(q || p); return a && b && a.r >= d.headerRow && a.r <= d.lastRow && b.r >= d.lastRow && b.r < end ? `${colName(a.c)}${a.r}:${colName(b.c)}${end}` : x; }).join(" ");
+    if (d.count) sh.tail = sh.tail.replace(/<(autoFilter|conditionalFormatting|dataValidation)\b([^>]*?)(\/?)>/g, (m, tag, a, z) => { for (const n of ["ref", "sqref"]) { const v = attr(a, n); if (v && !v.includes("$")) a = setAttr(a, n, crece(v)); } return `<${tag}${a}${z}>`; });
     // 다른 탭의 합계와 차트가 이 표의 끝까지를 가리키면 새 줄까지 늘린다
     const grow = (f) => mapRefs(f, (a, b, i) => i.prefix && prefixSheet(i.prefix) === name && b && a <= d.headerRow + 1 && a >= d.headerRow && b === d.lastRow && a <= b ? [a, end] : null);
     for (const p of Object.keys(book.files)) {
@@ -504,6 +507,15 @@
     escribe(book, sh);
     return { start, end, written, log, filtered: d.filtered };
   }
+  // 표 오른쪽의 빈 자리에 제목을 더한다. 서류에는 있는데 엑셀에는 없던 열을 함께 저장할 때 쓴다
+  function libre(book, name, headerRow) { const sh = parseSheet(book, name); let c = 0; for (const r of sh.rows) if (r.r >= headerRow) for (const [k, cell] of r.cells) if (cell.inner && k > c) c = k; for (const m of sh.merges) if (m.r2 >= headerRow && m.c2 > c) c = m.c2; return c + 1; }
+  function addColumns(book, name, headerRow, cols) {
+    const sh = parseSheet(book, name), row = sh.byR.get(headerRow); if (!row || tableOf(book, sh, headerRow)) throw new XlsxError("no_header"); if (/<sheetProtection\b[^>]*\bsheet="(1|true)"/.test(sh.tail)) throw new XlsxError("protected");
+    const c0 = libre(book, name, headerRow), s = attr(row.cells.get(Math.max(...[...row.cells].filter(([, x]) => x.inner).map(([c]) => c)))?.attrs || "", "s");
+    cols.forEach((x, i) => { const c = c0 + i; row.cells.set(c, { attrs: `r="${colName(c)}${headerRow}"${s ? ` s="${s}"` : ""} t="inlineStr"`, inner: `<is><t xml:space="preserve">${esc(x.name)}</t></is>` }); }); row.attrs = row.attrs.replace(/\s*\bspans="[^"]*"/, ""); escribe(book, sh); return c0;
+  }
+  // 표에 이미 있는 줄들(화면에 보이는 글자 그대로). 같은 서류를 두 번 넣는 것을 막는 데 쓴다
+  function filas(book, name, headerRow) { const d = describe(book, name, headerRow), sh = parseSheet(book, name), o = []; for (const r of sh.rows) if (r.r > d.headerRow && r.r <= d.lastRow) o.push({ r: r.r, v: Object.fromEntries(d.columns.map((c) => { const v = valueOf(book, r.cells.get(c.c)); return [c.c, typeof v === "number" && c.type === "date" ? serialToIso(v, book.d1904).slice(0, 10) : v]; })) }); return { columns: d.columns, filas: o }; }
   function escribe(book, sh) {
     const body = sh.rows.map((r) => `<row ${r.attrs}>${[...r.cells.values()].map((c) => (c.inner ? `<c ${c.attrs}>${c.inner}</c>` : `<c ${c.attrs}/>`)).join("")}</row>`).join("");
     book.files[sh.info.path] = enc.encode(`${sh.head}<sheetData>${body}</sheetData>${sh.tail}`);
@@ -531,7 +543,7 @@
   function fix(book, name, r, col, antes, ahora) {
     const sh = parseSheet(book, name); if (/<sheetProtection\b[^>]*\bsheet="(1|true)"/.test(sh.tail)) throw new XlsxError("protected");
     const row = sh.byR.get(r), had = row && row.cells.get(col.c), a = toCell(col, antes, book.d1904), v = toCell(col, ahora, book.d1904), hay = had ? valueOf(book, had) : null;
-    if (!row || (had && /<f\b/.test(had.inner)) || (a ? hay !== a.v : !blank(hay))) throw new XlsxError("cambiado"); if (v && v.error) throw new XlsxError(v.error);
+    if (!row || (had && /<f\b/.test(had.inner)) || (a ? hay !== a.v : !blank(hay))) throw new XlsxError("cambiado");
     const s = had && attr(had.attrs, "s"), at = `r="${colName(col.c) + r}"${s ? ` s="${s}"` : ""}`;
     row.cells.set(col.c, !v ? { attrs: at, inner: "" } : v.kind === "s" ? { attrs: at + ' t="inlineStr"', inner: `<is><t xml:space="preserve">${esc(v.v)}</t></is>` } : { attrs: at, inner: `<v>${v.v}</v>` });
     row.cells = new Map([...row.cells].sort((x, y) => x[0] - y[0])); escribe(book, sh); return { r, c: col.c, v: v ? v.v : null };
@@ -566,19 +578,21 @@
     const safe = (name || "Datos").replace(/[\\/?*[\]:]/g, " ").replace(/^'+|'+$/g, "").trim().slice(0, 31) || "Datos";
     const str = (ref, v, s) => `<c r="${ref}"${s ? ` s="${s}"` : ""} t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
     const w = headers.map((h, i) => Math.min(42, Math.max(9, ...[h, ...rows.map((r) => r[i])].map((v) => [...String(v ?? "")].reduce((n, ch) => n + (ch > "\u1100" ? 2 : 1), 0) + 2))));
+    // 소수가 하나라도 있는 열은 모두 소수 둘째 자리까지 보여 준다(78과 135.50이 섞이지 않게)
+    const deci = headers.map((h, i) => rows.some((r) => { const v = toCell({ type: (types && types[i]) || "auto" }, r[i]); return v && v.kind === "n" && !Number.isInteger(v.v); }));
     let body = `<row r="1">${headers.map((h, i) => str(colName(i + 1) + 1, h, 1)).join("")}</row>`;
-    rows.forEach((r, k) => { body += `<row r="${k + 2}">${headers.map((h, i) => { const v = toCell({ type: (types && types[i]) || "auto" }, r[i]), ref = colName(i + 1) + (k + 2); return !v ? "" : v.kind === "s" ? str(ref, v.v) : `<c r="${ref}"${v.kind === "d" ? ' s="2"' : Number.isInteger(v.v) ? "" : ' s="3"'}><v>${v.v}</v></c>`; }).join("")}</row>`; });
+    rows.forEach((r, k) => { body += `<row r="${k + 2}">${headers.map((h, i) => { const v = toCell({ type: (types && types[i]) || "auto" }, r[i]), ref = colName(i + 1) + (k + 2); return !v ? "" : v.kind === "s" ? str(ref, v.v) : `<c r="${ref}"${v.kind === "d" ? ' s="2"' : /%\s*$/.test(String(r[i])) ? ' s="4"' : deci[i] ? ' s="3"' : ""}><v>${v.v}</v></c>`; }).join("")}</row>`; });
     const f = {
       "[Content_Types].xml": `${H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
       "_rels/.rels": `${H}<Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
       "xl/workbook.xml": `${H}<workbook ${ns} xmlns:r="${R}"><sheets><sheet name="${esc(safe)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
       "xl/_rels/workbook.xml.rels": `${H}<Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`,
-      "xl/styles.xml": `${H}<styleSheet ${ns}><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF00463C"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf xfId="0"/><xf fontId="1" fillId="2" applyFont="1" applyFill="1" xfId="0"/><xf numFmtId="14" applyNumberFormat="1" xfId="0"/><xf numFmtId="4" applyNumberFormat="1" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
+      "xl/styles.xml": `${H}<styleSheet ${ns}><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF00463C"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf xfId="0"/><xf fontId="1" fillId="2" applyFont="1" applyFill="1" xfId="0"/><xf numFmtId="14" applyNumberFormat="1" xfId="0"/><xf numFmtId="4" applyNumberFormat="1" xfId="0"/><xf numFmtId="10" applyNumberFormat="1" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
       "xl/worksheets/sheet1.xml": `${H}<worksheet ${ns}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${w.map((x, i) => `<col min="${i + 1}" max="${i + 1}" width="${x}" customWidth="1"/>`).join("")}</cols><sheetData>${body}</sheetData></worksheet>`,
     };
     return ff.zipSync(Object.fromEntries(Object.entries(f).map(([k, v]) => [k, enc.encode(v)])));
   }
 
-  const api = { open, describe, append, fix, save, verify, create, parseNumber, toCell, serialToIso, isoToSerial, normKey, colName, XlsxError, _: { translate, shiftFormula, mapRefs, parseSheet, valueOf, formulaOf } };
+  const api = { libre, addColumns, filas, open, describe, append, fix, save, verify, create, parseNumber, toCell, serialToIso, isoToSerial, normKey, colName, XlsxError, _: { translate, shiftFormula, mapRefs, parseSheet, valueOf, formulaOf } };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.XL = api;
 })(typeof self !== "undefined" ? self : globalThis);
