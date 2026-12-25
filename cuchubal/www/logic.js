@@ -59,13 +59,13 @@ export const received = (g, r = g.round) => g.pays.reduce((s, p) => p.r === r &&
 /** Lo que cada quien debe de turnos que ya se entregaron. */
 export const debts = g => g.people.map(p => {
   const rounds = []; for (let r = 0; r < Math.min(g.round, g.turns.length); r++) { const a = lack(g, p.id, r); if (a) rounds.push({ r, a }); }
-  return { p, rounds, a: rounds.reduce((s, x) => s + x.a, 0) };
+  return { p, rounds, a: r2(rounds.reduce((s, x) => s + x.a, 0)) };
 }).filter(d => d.a);
 /** De quién es el dinero que falta del turno r: null si quien organiza ya lo puso de su bolsa; undefined si es de antes de usar la app. */
 export const owedTo = (g, r) => (r < (g.from || 0) ? undefined : covered(g, r) > 0 ? null : receiver(g, r));
-/** Lo que quien organiza puso de su bolsa en un turno y todavía no recupera. */
 /** Quiénes cambiaron de fecha respecto a un orden anterior. */
 export const moved = (g, antes) => g.turns.flatMap((id, i) => (antes[i] === id ? [] : [i]));
+/** Lo que quien organiza puso de su bolsa en un turno y todavía no recupera. */
 export const covered = (g, r) => Math.max(0, (g.out[r]?.a || 0) - received(g, r));
 /** Lo que a cada quien le falta recibir de su turno. */
 export const shorts = g => { const out = []; for (let r = g.from || 0; r < Math.min(g.round, g.turns.length); r++) { const a = pot(g) - (g.out[r]?.a || 0); if (a > .001) out.push({ r, a, p: receiver(g, r) }); } return out; };
@@ -104,9 +104,9 @@ export function payments(g, id) {
   const m = new Map(); for (const p of g.pays) if ((!id || p.id === id) && p.at) { const c = p.id + ":" + p.k + ":" + (p.own ? "o" : ""); if (m.has(c)) { const x = m.get(c); x.a = r2(x.a + p.a); x.parts.push(p); } else m.set(c, { ...p, parts: [p] }); }
   return [...m.values()].sort((a, b) => b.at - a.at);
 }
-/** Reparte un pago: primero lo más atrasado, después este turno y, si sobra, los que vienen. */
+/** Reparte un pago: primero lo más atrasado, después este turno y, si sobra, los que vienen. Se redondea en cada paso para no dejar un pago de Q0.00. */
 export function split(g, id, amount) {
-  const parts = []; for (let r = 0; r < g.turns.length && amount > 0; r++) { const a = Math.min(amount, lack(g, id, r)); if (a) { parts.push({ r, a }); amount -= a; } }
+  const parts = []; for (let r = 0; r < g.turns.length && amount > 0; r++) { const a = Math.min(amount, lack(g, id, r)); if (a) { parts.push({ r, a }); amount = r2(amount - a); } }
   return parts;
 }
 export function pay(g, id, amount, when = Date.now(), now = Date.now(), note = "") {

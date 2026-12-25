@@ -79,3 +79,6 @@ test("lo que el grupo ya vio no se borra sin dejar huella", () => { const g = mk
 test("lee faltas de ortografía y mitades", () => { const r = read("Cuchubal Q400 quincenal\n1- Mynor deve 2 cuotas\n2- Chepe debe 2\n3- Beto dio la mitad\n4- Güicho pend.\n5- Lety abonó 200"); eq(r.rows.map(x => [x.name, x.late, x.short, x.part]), [["Mynor", -2, 0, 0], ["Chepe", -2, 0, 0], ["Beto", 0, 0, -.5], ["Güicho", 0, -1, 0], ["Lety", 0, 0, 200]]); });
 test("el turno de hoy sale de las fechas", () => assert.equal(turnToday({ start: "2026-11-30", freq: "q" }, 8, now), 2));
 test("los tres idiomas tienen las mismas claves", () => { const k = o => Object.entries(o).flatMap(([a, v]) => (v && typeof v === "object" && !Array.isArray(v) ? Object.keys(v).map(b => a + "." + b) : [a])).sort(); eq(k(LANGS.en), k(es)); eq(k(LANGS.ko), k(es)); });
+test("pagar varias cuotas con centavos no deja un pago de cero", () => {
+  const g = mk(undefined, { amount: 333.33 }); eq(L.split(g, "p1", 999.99).map(x => [x.r, x.a]), [[0, 333.33], [1, 333.33], [2, 333.33]]);
+});
