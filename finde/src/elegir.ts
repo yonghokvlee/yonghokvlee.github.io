@@ -62,11 +62,11 @@ export function evaluar(e: Evento, c: Contexto): Plan | null {
 const recomendable = (x: Plan, c: Contexto) => !!x.periodo.de && !(c.lluvia && x.evento.techo === false) && !(c.edad !== null && c.edad < Math.max(x.evento.desdeAntes ?? 0, (x.evento.ideal?.[0] ?? 0) - 2));
 /** Cuántos días se recuerda lo que ya salió: lo que nunca ha salido es nuevo para la familia. */
 export const MEMORIA = 120;
-/** Un lugar de siempre descansa unas tres semanas después de salir; un evento con fecha se va pronto, así que casi no descansa. El mismo día no cuenta: los tres no cambian al reabrir. */
+/** Un lugar de siempre descansa unas tres semanas después de salir; un evento de varios días, una semana. El mismo día no cuenta: los tres no cambian al reabrir. */
 function repetido({ evento: e, razones }: Plan, c: Contexto): number {
   if (razones.includes('soloHoy')) return 0;
   const n = Array.from({ length: 28 }, (_, k) => k + 1).find((k) => c.vistos?.[sumar(c.fecha, -k)]?.includes(e.id));
-  return !n ? 0 : e.fijo ? 20 - n / 2 : n === 1 ? 4 : 2;
+  return !n ? 0 : e.fijo ? 20 - n / 2 : Math.max(2, 9 - n);
 }
 const visto = (id: string, c: Contexto) => Object.entries(c.vistos ?? {}).some(([d, x]) => d < c.fecha && x.includes(id));
 /** Un empujón de 0 a 2 que cambia cada día, para que no salgan siempre los mismos entre lugares parecidos. */
@@ -74,7 +74,7 @@ const turno = (id: string, fecha: string) => ([...`${id}${fecha}`].reduce((a, c)
 const lugar = (e: Evento) => e.lugar.split(',')[0];
 const MANANA = 8 * 60 + 30; // para otro día se supone que salen por la mañana
 /** El primero tiene que resolver la salida solo: se puede ir ya, queda a mano, dice cuánto cuesta y tiene datos de este año. */
-const dudas = ({ evento: e, periodo: p, lejos }: Plan, c: Contexto) => (espera(p, c.fecha === c.hoy ? c : { fecha: c.fecha, hoy: c.fecha, ahora: MANANA }) > YA ? 14 : 0) + ((lejos ?? 0) > 9 ? 5 : 0) + (e.precio === null ? 6 : 0) + (e.publicado ? 6 : 0) + (e.dudoso ? 6 : 0) + (c.edad !== null && c.edad < (e.ideal?.[0] ?? 0) ? 5 : 0) + (e.foto || e.imagen ? 0 : 3);
+const dudas = ({ evento: e, periodo: p, lejos }: Plan, c: Contexto) => (espera(p, c.fecha === c.hoy ? c : { fecha: c.fecha, hoy: c.fecha, ahora: MANANA }) > YA ? 40 : 0) + Math.max(0, (lejos ?? 0) - 4) * 0.8 + (e.precio === null ? 6 : 0) + (e.publicado ? 6 : 0) + (e.dudoso ? 6 : 0) + (c.edad !== null && c.edad < (e.ideal?.[0] ?? 0) ? 5 : 0) + (e.foto || e.imagen ? 0 : 3);
 /** Tres planes distintos entre sí: no repite lugar y prefiere variar el tipo. Los lugares nuevos se reparten de uno en uno para que alcancen semanas. */
 export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
   const quedan = eventos.filter((e) => !(c.fuera?.[e.id] && c.fuera[e.id] >= c.fecha)).map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && recomendable(x, c)), van: Plan[] = [];
@@ -89,6 +89,12 @@ export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
     van.push(nuevo(x) ? { ...x, razones: [...x.razones, 'nuevo'] } : x);
   }
   return van;
+}
+/** Los tres de un día que todavía no llega: cuenta lo que saldría antes, para que al ver la semana no se repita siempre lo mismo. */
+export function elegirDia(eventos: Evento[], c: Contexto, desde: string): Plan[] {
+  const vistos = { ...c.vistos };
+  for (let f = desde; f < c.fecha; f = sumar(f, 1)) vistos[f] ??= elegir(eventos, { ...c, fecha: f, lluvia: false, vistos }).map((x) => x.evento.id);
+  return elegir(eventos, { ...c, vistos });
 }
 /** Próximo día, dentro de una semana, con tres planes. */
 export function otroDia(eventos: Evento[], c: Contexto): string | null {

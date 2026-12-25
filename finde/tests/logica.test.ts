@@ -2,7 +2,7 @@ import { DEL_LUGAR } from '../src/lugares.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { elegir, espera, evaluar, km, otroDia, type Contexto } from '../src/elegir.ts';
+import { elegir, elegirDia, espera, evaluar, km, otroDia, type Contexto } from '../src/elegir.ts';
 import { calendario } from '../src/calendario.ts';
 import { existsSync } from 'node:fs';
 import { CENTROS, lugares, porCentro, porVenir } from '../src/agenda.ts';
@@ -112,7 +112,7 @@ test('cada foto de un lugar dice autor, año, licencia libre y ficha original', 
 });
 const nadie = { edad: null, zona: null, siesta: null, gratis: false };
 test('hoy va primero algo a lo que ya se puede salir, y lo de un solo día sigue entre los tres', () => {
-  for (const zona of ['Zona 10', 'Zona 21', 'Zona 18', 'Mixco']) for (const edad of [2, 4, 6]) {
+  for (const zona of ['Zona 1', 'Zona 10', 'Zona 21', 'Zona 18', 'Mixco', 'Fraijanes']) for (const edad of [2, 4, 6]) {
     const c = ctx({ zona, edad, hoy: '2026-12-26', ahora: 510 }), v = elegir(evs, c);
     assert.ok(espera(v[0].periodo, c) <= 120 && !v[0].evento.dudoso, `${zona} ${edad}`); assert.ok(v.some((x) => x.razones.includes('soloHoy')), `${zona} ${edad}`);
   }
@@ -126,6 +126,9 @@ test('abriendo la app cuatro veces por semana hay algo nuevo cada semana hasta m
     }
     assert.equal(nuevas.size, 7, `${zona} ${edad}`);
   }
+});
+test('al ver la semana entera, el primero cambia de un día a otro', () => {
+  for (const zona of ['Zona 1', 'Zona 7', 'Zona 18']) { const v = Array.from({ length: 7 }, (_, k) => elegirDia(evs, ctx({ hoy: '2027-01-16', fecha: sumar('2027-01-16', k), ahora: 540, edad: 2, zona }), '2027-01-16')[0].evento.id); assert.ok(new Set(v).size >= 6, `${zona} ${v}`); }
 });
 test('lo que la familia aparta no vuelve hasta la fecha', () => {
   const c = ctx(), a = ids(c)[0]; assert.ok(!ids({ ...c, fuera: { [a]: c.fecha } }).includes(a)); assert.ok(ids({ ...c, fuera: { [a]: '2026-12-25' } }).includes(a));

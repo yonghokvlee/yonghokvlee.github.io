@@ -79,8 +79,7 @@
         "es": "La foto con Santa de este año",
         "en": "This year's Santa photo",
         "ko": "올해의 산타 사진 남기기"
-      },
-      "foto": "esfera"
+      }
     },
     {
       "id": "cayaland-galletas-1227",
@@ -2802,8 +2801,7 @@
         "es": "La foto con Santa de este año",
         "en": "This year's Santa photo",
         "ko": "올해의 산타 사진 남기기"
-      },
-      "foto": "esfera"
+      }
     },
     {
       "id": "iv-rincon-juego",
@@ -2887,7 +2885,7 @@
         "en": "An ornament made by your kid",
         "ko": "아이가 만든 트리 장식"
       },
-      "foto": "pintura",
+      "foto": "esfera",
       "compra": 50
     },
     {

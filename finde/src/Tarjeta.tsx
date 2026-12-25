@@ -22,14 +22,13 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, i, t, guardado, alGuard
   const lejos = plan.lejos ? `≈${plan.lejos} km` : null, papel = !fila && !hay;
   return <View testID={`${numero ? 'pick' : 'evento'}-${e.id}`} style={fila ? s.fila : { marginBottom: grande ? 16 : 20 }}>
     <Pressable testID={`abrir-${e.id}`} accessibilityRole="button" accessibilityHint={t.detalles} onPress={alAbrir} style={({ pressed }) => [fila && s.filaDentro, papel && s.papel, pressed && { opacity: 0.8 }]}>
-      {hay && !fila && !grande ? <View style={{ aspectRatio: 1 / alto }}><Foto cual={foto} imagen={imagen} style={{ height: '100%' }} /></View> : hay ? <Foto cual={foto} imagen={imagen} style={fila ? s.mini : { height: Math.min(260, Math.max(96, height * 0.44 - 170)) }} /> : fila ? <View style={[s.mini, s.sello]}><T maxFontSizeMultiplier={1} style={s.selloT}>{lejos ?? e.zona.replace('Zona ', 'Z').split(' ')[0]}</T></View> : null}
+      {hay && !fila && !grande ? <View style={{ aspectRatio: 1 / alto }}><Foto cual={foto} imagen={imagen} style={{ height: '100%' }} /></View> : hay ? <Foto cual={foto} imagen={imagen} style={fila ? s.mini : { height: Math.min(260, Math.max(96, height * 0.44 - 170)) }} /> : fila ? <View style={[s.mini, s.sello]}><T maxFontSizeMultiplier={1} numberOfLines={3} style={s.selloT}>{e.zona}</T></View> : null}
       <View style={fila ? { flex: 1 } : { marginTop: hay ? 8 : 0 }}>
-        <T numberOfLines={papel ? 3 : 2} style={[s.titulo, papel && s.tituloPapel, grande && s.tituloGrande]}>{e.titulo[i]}</T>
-        {(grande || papel) && e.gancho ? <T testID={`gancho-${e.id}`} numberOfLines={2} style={papel && !grande ? s.dato : null}>{e.gancho[i]}</T> : null}
+        <T numberOfLines={4} style={[s.titulo, papel && s.tituloPapel, grande && s.tituloGrande]}>{e.titulo[i]}</T>
+        {(grande || papel) && e.gancho ? <T testID={`gancho-${e.id}`} numberOfLines={3} style={papel && !grande ? s.dato : null}>{e.gancho[i]}</T> : null}
         {cuando ? <T testID={`cuando-${e.id}`} numberOfLines={2} style={[s.dato, s.fuerte, grande && { fontSize: 16, lineHeight: 22, color: C.verde, fontFamily: F.fuerte, marginTop: 2 }]}>{cuando}</T> : null}
-        {precio || aviso ? <T numberOfLines={2} style={[s.dato, s.fuerte]}>{[precio, grande ? aviso : null].filter(Boolean).join(' · ') || aviso}</T> : null}
-        <T testID={`lugar-${e.id}`} numberOfLines={2} style={s.dato}>{sitio}{grande ? `, ${e.zona}` : ''}{lejos && (hay || !fila) && forma !== 'cuadro' ? ` · ${lejos}` : ''}</T>
-        {aviso && !grande && precio ? <T numberOfLines={2} style={[s.dato, s.fuerte]}>{aviso}</T> : null}
+        {precio || aviso ? <T style={[s.dato, s.fuerte]}>{[precio, aviso].filter(Boolean).join(' · ')}</T> : null}
+        <T testID={`lugar-${e.id}`} numberOfLines={3} style={s.dato}>{sitio}{grande ? `, ${e.zona}` : ''}{lejos ? ` · ${lejos}` : ''}</T>
       </View>
     </Pressable>
     {fila ? boton : <View style={s.esquina}>{boton}</View>}
@@ -45,7 +44,7 @@ const s = StyleSheet.create({
   filaDentro: { flexDirection: 'row', flex: 1, gap: 14, alignItems: 'center' },
   mini: { width: 76, height: 76, borderRadius: 10 },
   sello: { backgroundColor: C.hoja, alignItems: 'center', justifyContent: 'center' },
-  selloT: { fontFamily: F.medio, fontSize: 15, color: C.verde },
+  selloT: { fontFamily: F.medio, fontSize: 13, lineHeight: 17, color: C.verde, textAlign: 'center', paddingHorizontal: 4 },
   papel: { backgroundColor: C.hoja, borderRadius: 12, padding: 14, paddingTop: 44 },
   titulo: { fontFamily: F.fuerte, fontSize: 16, lineHeight: 21, letterSpacing: -0.1 },
   tituloPapel: { fontSize: 19, lineHeight: 24, letterSpacing: -0.3, color: C.verde, marginBottom: 4 },

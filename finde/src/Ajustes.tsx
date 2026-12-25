@@ -31,7 +31,7 @@ export function Ajustes({ visible, cerrar, prefs, cambiar, t }: { visible: boole
         <Boton testID="privacidad" texto={t.privacidad} url={PRIVACIDAD_URL} />
         <Boton testID="licencias" texto={t.licencias} onPress={() => setLicencias(true)} />
       </ScrollView>
-      <Boton testID="cerrar-ajustes" fuerte texto={t.listo} onPress={cierra} /></>}
+      <View style={{ paddingTop: 10 }}><Boton testID="cerrar-ajustes" fuerte texto={t.listo} onPress={cierra} /></View></>}
   </Hoja>;
 }
 const s = StyleSheet.create({

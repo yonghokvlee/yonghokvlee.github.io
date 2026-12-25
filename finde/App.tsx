@@ -12,7 +12,7 @@ import { Detalle } from './src/Detalle';
 import { Rejilla } from './src/Rejilla';
 import { Eventos } from './src/Eventos';
 import { porVenir } from './src/agenda';
-import { elegir, MEMORIA, otroDia, type Contexto, type Plan } from './src/elegir';
+import { elegirDia, MEMORIA, otroDia, type Contexto, type Plan } from './src/elegir';
 import { anunciosDe, hoyGuate, periodoEn, proxima, sumar } from './src/logica';
 import { Espacio } from './src/Patrocinio';
 import { inicial, Tarjeta, type Opciones } from './src/Tarjeta';
@@ -35,15 +35,15 @@ const NOCHE = 19 * 60; // desde las siete ya no se sale con peques: lo útil es 
 type Vista = 'hoy' | 'eventos' | 'guardados';
 function Inicio() {
   const m = useSafeAreaInsets(), { hoy, ahora } = useAhora(), agenda = useAgenda(), { prefs, cambiar } = usePrefs();
-  const [elegida, setElegida] = useState<string | null>(null), [vista, setVista] = useState<Vista>('hoy'), [lluvia, setLluvia] = useState(false), [ajustes, setAjustes] = useState(false), [detalle, setDetalle] = useState<{ plan: Plan; fecha: string } | null>(null), { width } = useWindowDimensions();
+  const [elegida, setElegida] = useState<string | null>(null), [vista, setVista] = useState<Vista>('hoy'), [lluvia, setLluvia] = useState(false), [ajustes, setAjustes] = useState(false), [previo, setPrevio] = useState<string | null>(null), [detalle, setDetalle] = useState<{ plan: Plan; fecha: string } | null>(null), { width } = useWindowDimensions();
   const noche = ahora >= NOCHE, base = noche ? sumar(hoy, 1) : hoy, fecha = elegida && elegida >= hoy ? elegida : base;
   const { tres, otro, pagados } = useMemo(() => {
     if (!prefs) return { tres: [], otro: null, pagados: false };
-    const c: Contexto = { ...prefs, fecha, hoy, ahora, lluvia }, gratis = elegir(agenda.eventos, c), pagados = c.gratis && !gratis.length,
+    const c: Contexto = { ...prefs, fecha, hoy, ahora, lluvia }, gratis = elegirDia(agenda.eventos, c, base), pagados = c.gratis && !gratis.length,
       // Si nada gratis sirve ese día, mejor mostrar lo que cuesta (y decirlo) que una pantalla vacía.
-      tres = pagados ? elegir(agenda.eventos, { ...c, gratis: false }) : gratis;
+      tres = pagados ? elegirDia(agenda.eventos, { ...c, gratis: false }, base) : gratis;
     return { tres, otro: tres.length < 3 ? otroDia(agenda.eventos, c) : null, pagados: pagados && tres.length > 0 };
-  }, [prefs, agenda, fecha, hoy, ahora, lluvia]);
+  }, [prefs, agenda, fecha, base, hoy, ahora, lluvia]);
   // Anota lo que salió hoy, y lo guarda un mes, para que mañana aparezca algo distinto.
   useEffect(() => {
     if (!prefs || fecha !== base) return;
@@ -60,6 +60,8 @@ function Inicio() {
   const i = prefs.idioma, t = TEXTOS[i];
   if (prefs.paso < 3) return <View style={{ flex: 1 }} testID="listo"><StatusBar style="dark" /><Portada prefs={prefs} cambiar={cambiar} t={t} /></View>;
   const aparta = (id: string, dias: number) => { const { [id]: _, ...fuera } = prefs.fuera; cambiar({ fuera: dias ? { ...fuera, [id]: sumar(hoy, dias) } : fuera }); };
+  /** Pasa al siguiente por una semana; tras una docena se vuelve a empezar, para no quedarse sin nada. */
+  const otra = (id: string) => { const cortas = Object.entries(prefs.fuera).filter(([, d]) => d <= sumar(hoy, 7)); cambiar({ fuera: { ...(cortas.length < 12 ? prefs.fuera : Object.fromEntries(Object.entries(prefs.fuera).filter(([, d]) => d > sumar(hoy, 7)))), [id]: sumar(hoy, 7) } }); setPrevio(id); };
   const guarda = (id: string) => { const si = prefs.guardados.includes(id); return { guardado: si, alGuardar: () => cambiar({ guardados: si ? prefs.guardados.filter((x) => x !== id) : [...prefs.guardados, id] }) }; };
   const tarjeta = (plan: Plan, f: string, o: Opciones = {}) => <Tarjeta key={plan.evento.id} {...o} {...guarda(plan.evento.id)} plan={plan} fecha={f} hoy={hoy} ahora={ahora} edad={prefs.edad} i={i} t={t} alAbrir={() => setDetalle({ plan, fecha: f })} />;
   const perfil = [prefs.edad !== null && textoEdad(prefs.edad, t), prefs.zona?.replace('Zona ', 'Z').replace('Carretera a', 'Carr.'), ].filter(Boolean).join(' · ');
@@ -67,7 +69,7 @@ function Inicio() {
   const agendados = porVenir(agenda.eventos, prefs, hoy, ahora), pronto = agendados.filter((x) => !x.largo && x.fecha > fecha && !tres.some((y) => y.evento.id === x.plan.evento.id)).slice(0, 3), sinFoto = repetidas([...tres.map((x) => x.evento), ...pronto.map((x) => x.plan.evento)]);
   const [primero, ...resto] = tres;
   const [ad] = anunciosDe(agenda, hoy, 1);
-  const amplio = vista !== 'hoy' && width >= 680 ? { maxWidth: 1040 } : { maxWidth: 560 }; // en pantallas anchas la lista usa más columnas
+  const amplio = { maxWidth: width >= 1100 && vista !== 'hoy' ? 1040 : width >= 680 ? 760 : 560 }; // en pantallas anchas la lista usa más columnas
   const cuando = fecha === hoy ? null : fecha === sumar(hoy, 1) ? t.manana : nombreDia(fecha, i);
   return <View style={{ flex: 1, backgroundColor: C.blanco }} testID="listo">
     <StatusBar style="dark" />
@@ -93,7 +95,8 @@ function Inicio() {
         {pagados ? <T testID="pagados" style={{ marginBottom: 8 }}>{t.sinGratisHay}</T> : null}
         {primero ? tarjeta(primero, fecha, { forma: 'grande', numero: 1 }) : <T style={{ fontSize: 16, lineHeight: 25, paddingVertical: 12 }} testID="vacio">{cuando ? t.nada : t.nadaHoy}</T>}
         <View style={s.filtros}>
-          {primero ? <Ficha testID="otra" texto={t.otra} activa={false} onPress={() => aparta(primero.evento.id, 7)} /> : null}
+          {primero ? <Ficha testID="otra" texto={t.otra} activa={false} onPress={() => otra(primero.evento.id)} /> : null}
+          {previo && prefs.fuera[previo] ? <Ficha testID="previo" texto={t.volver} activa={false} onPress={() => { aparta(previo, 0); setPrevio(null); }} /> : null}
           <Ficha testID="gratis" texto={t.gratis} activa={prefs.gratis} onPress={() => cambiar({ gratis: !prefs.gratis })} />
           <Ficha testID="lluvia" texto={t.llueve} activa={lluvia} onPress={() => setLluvia(!lluvia)} />
         </View>

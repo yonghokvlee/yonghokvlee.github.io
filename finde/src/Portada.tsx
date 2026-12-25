@@ -15,7 +15,7 @@ import type { Textos } from './textos';
 const MOSAICO: [Nombre, number][][] = [[['galletas', 2], ['lugar-relieve', 3]], [['lugar-arqueologia', 3], ['lugar-zoo', 3]], [['lugar-sexta', 3], ['crayones', 2]]];
 /** Solo la primera vez: una pantalla para decir la edad y la zona. Nada avanza por accidente; solo el botón. */
 export function Portada({ prefs, cambiar, t }: { prefs: Prefs; cambiar: (p: Partial<Prefs>) => void; t: Textos }) {
-  const m = useSafeAreaInsets(), { width, height } = useWindowDimensions(), ancha = width >= 800, mini = height < 620 || width < 350, [zonas, setZonas] = useState(false);
+  const m = useSafeAreaInsets(), { width, height } = useWindowDimensions(), ancha = width >= 800 && width > height, mini = height < 620 || width < 350, [zonas, setZonas] = useState(false);
   const arriba = zonas ? <ScrollView style={{ flex: 1 }} contentContainerStyle={[s.zonas, { paddingTop: m.top + 16 }]} testID="portada-zonas">
     {Object.keys(ZONAS).map((z) => <Ficha key={z} ancho={52} testID={`p-zona-${z}`} texto={z} activa={prefs.zona === z} onPress={() => { cambiar({ zona: z }); setZonas(false); }} />)}
     <Ficha testID="p-zona-no" texto={t.sinZona} activa={false} onPress={() => { cambiar({ zona: null }); setZonas(false); }} />
@@ -25,7 +25,7 @@ export function Portada({ prefs, cambiar, t }: { prefs: Prefs; cambiar: (p: Part
   return <View testID="portada" style={[s.todo, ancha && { flexDirection: 'row' }]}>
     <View style={{ flex: 1, minHeight: 120 }}>{arriba}</View>
     <View style={[s.panel, ancha && s.panelAncho, { paddingBottom: m.bottom + 16 }, mini && { paddingTop: 4 }]}>
-      <View style={{ marginLeft: -10 }}><Idiomas i={prefs.idioma} alElegir={(idioma) => cambiar({ idioma })} /></View>
+      <View style={{ marginLeft: -5 }}><Idiomas i={prefs.idioma} alElegir={(idioma) => cambiar({ idioma })} /></View>
       <T role="heading" testID="lema" style={[s.titulo, mini && { fontSize: 25, lineHeight: 30 }]}>{t.lema}</T>
       <T style={{ fontSize: 15, lineHeight: 21, color: C.verde, marginTop: 4 }}>{t.introQue}</T>
       <T style={[s.rotulo, mini && { marginTop: 8 }]}>{t.edadCorta}</T>
