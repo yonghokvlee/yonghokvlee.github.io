@@ -155,9 +155,10 @@ function techo(c, W, H, t, { e, x0, y0 }, s) {
 }
 function columna(c, W, H, t, q, s) {
   // Un tramo de 1.10 m: colado a la izquierda, armado a la vista a la derecha
-  const L = 1.1, a = t.a / 100, b = t.b / 100, e = Math.min((W - (mudo ? 14 : 60)) / ((L + a) * 0.866), (H - (mudo ? 12 : 74)) / ((L + a) * 0.5 + b), 330);
-  const x0 = (W - (L + a) * 0.866 * e) / 2 + a * 0.866 * e, y0 = (H - ((L + a) * 0.5 + b) * e) / 2 + b * e;
-  const P = (x, y, z) => [x0 + (x - y) * 0.866 * e, y0 + (x + y) * 0.5 * e - z * e], k = suave(s.prog), hay = t.varilla && t.varillas, lx = Math.max(0.01, L * (hay || t.estribo ? 0.45 : 0.8) * k);
+  const de = (t.que || 'columna') === 'columna', L = de ? 0.9 : 1.1, a = t.a / 100, b = t.b / 100, e = de ? Math.min((W - 80) / ((a + b) * 0.866), (H - 56) / ((a + b) * 0.5 + L), 330) : Math.min((W - (mudo ? 14 : 60)) / ((L + a) * 0.866), (H - (mudo ? 12 : 74)) / ((L + a) * 0.5 + b), 330);
+  const x0 = de ? W / 2 - (b - a) * 0.433 * e : (W - (L + a) * 0.866 * e) / 2 + a * 0.866 * e, y0 = de ? (H - ((a + b) * 0.5 + L) * e) / 2 + L * e - 8 : (H - ((L + a) * 0.5 + b) * e) / 2 + b * e;
+  // La columna va parada; la solera y el cimiento, acostados
+  const P = (x, y, z) => (de ? [x0 + (z - y) * 0.866 * e, y0 + (z + y) * 0.5 * e - x * e] : [x0 + (x - y) * 0.866 * e, y0 + (x + y) * 0.5 * e - z * e]), k = suave(s.prog), hay = t.varilla && t.varillas, lx = Math.max(0.01, L * (hay || t.estribo ? 0.45 : 0.8) * k);
   poli(c, [P(-0.03, -0.03, 0), P(L + 0.03, -0.03, 0), P(L + 0.03, a + 0.03, 0), P(-0.03, a + 0.03, 0)], MADERA); poli(c, [P(0, -0.02, 0), P(L, -0.02, 0), P(L, -0.02, b), P(0, -0.02, b)], '#C29C6C', MADERA2);
   const r = 0.03, y1 = Math.min(r, a / 3), y2 = a - y1, z1 = Math.min(r, b / 3), z2 = b - z1;
   if (t.estribo && t.cada) { c.strokeStyle = '#6E4632'; c.lineWidth = Math.max(1.6, 0.007 * e); for (let x = 0.04; x < L; x += Math.max(0.03, t.cada / 100)) { c.beginPath(); [[y1, z1], [y2, z1], [y2, z2], [y1, z2]].forEach(([y, z], i) => i ? c.lineTo(...P(x, y, z)) : c.moveTo(...P(x, y, z))); c.closePath(); c.stroke(); } }
@@ -169,5 +170,6 @@ function columna(c, W, H, t, q, s) {
   poli(c, [P(0, a, b), P(lx, a, b), P(lx, a, 0), P(0, a, 0)], '#979C98'); poli(c, [P(0, a, b), P(lx, a, b), P(lx, a, 0), P(0, a, 0)], patron(c));
   poli(c, [P(lx, 0, b), P(lx, a, b), P(lx, a, 0), P(lx, 0, 0)], '#7E837F'); poli(c, [P(0, 0, b), P(lx, 0, b), P(lx, a, b), P(0, a, b)], '#B7BBB6');
   for (let i = 0; i < 46; i++) { const [x, y] = P(lx, a * (0.06 + ruido(i, 1) * 0.88), b * (0.05 + ruido(i, 2) * 0.9)); c.fillStyle = ruido(i, 3) > 0.5 ? '#BCC0BB' : '#575C5A'; c.beginPath(); c.arc(x, y, 1 + ruido(i, 4) * 2.4, 0, 7); c.fill(); }
+  if (de) { const m = P(0, a / 2, b), n = P(0, a, b / 2); cota(c, `${t.a} cm`, m[0] + 24, m[1] + 15); cota(c, `${t.b} cm`, n[0] - 24, n[1] + 15); return; }
   const m = P(0, a / 2, b), n = P(0, a, b / 2); cota(c, `${t.a} cm`, m[0] - 6, m[1] - 17, -Math.PI / 6); cota(c, `${t.b} cm`, Math.max(14, n[0] - 15), n[1], -Math.PI / 2);
 }

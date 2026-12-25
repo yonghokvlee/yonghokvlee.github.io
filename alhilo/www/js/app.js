@@ -17,7 +17,7 @@ try {
   if (g && Array.isArray(g.lista)) { S = { ...S, ...g, t: { ...S.t, ...g.t } }; S.lista = S.lista.filter(x => x && TIPOS.includes(x.t?.tipo)); }
 } catch { /* datos dañados: se empieza limpio */ }
 const guardar = () => { const x = enlazado(); if (x) x.t = structuredClone(T()); try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch { /* sin espacio */ } };
-poner(S.lang); ponerPais(S.pais); C.ponerSaco(S.saco);
+S.ed = {}; poner(S.lang); ponerPais(S.pais); C.ponerSaco(S.saco);
 
 let vista = 'inicio', prog = 0, vibra = 0, cuadro = null, Q = null;
 const T = () => S.t[S.activo];
@@ -38,7 +38,9 @@ function unidad(id, n) {
   const k = 'u_' + (esVar(id) ? 'varilla' : esLam(id) ? 'lam' : id); return t(n === 1 ? k + '1' : k);
 }
 const cantidad = (id, n) => (id === 'arena' || id === 'piedrin' ? medio(n) : miles(+n.toFixed(1)));
-const detalle = id => (esBlock(id) ? t('d_block', id.endsWith('m') ? C.BLOCKS[base(id)].medida.replace('39', '19') : C.BLOCKS[id].medida) : id === 'cemento' ? t('d_cemento', S.saco) : esVar(id) ? t('d_varilla') : id === 'pegamento' || id === 'tornillo' ? t('d_' + id) : id === 'ceramica' ? piezas() : '');
+const detalle = id => (esBlock(id) ? t('d_block', id.endsWith('m') ? C.BLOCKS[base(id)].medida.replace('39', '19') : C.BLOCKS[id].medida) : id === 'cemento' ? t('d_cemento', S.saco) : esVar(id) ? t('d_varilla') : id === 'pegamento' || id === 'tornillo' ? t('d_' + id) : id === 'ceramica' ? piezas() : esLam(id) ? clase() : '');
+// Ondulada o acanalada: la ferretería lo pregunta
+const clase = () => [...new Set(S.lista.filter(x => x.t.techo || x.t.tipo === 'techo').map(x => t(x.t.lamina || 'ond').toLowerCase()))].join(', ');
 // Cuántas piezas de cerámica son, por tamaño
 function piezas() {
   const o = {}; for (const x of S.lista) if (x.t.tipo === 'ceramica' || x.t.ceramica) { const l = x.t.pieza || 45; o[l] = (o[l] || 0) + (C.calcular(x.t).m.ceramica || 0) * x.n; }
@@ -75,7 +77,7 @@ function pintarCuarto() {
   const j = T();
   app.innerHTML = `${cima()}<div class="plano"><canvas aria-hidden="true"></canvas>${['largo', 'ancho', 'alto'].map(k => `<button class="tira" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true" class="f-${k}"><path d="M4 12h16M9 7l-5 5l5 5M15 7l5 5l-5 5"/></svg><b></b></button>`).join('')}</div>
   <p class="jale">${t(enlazado() ? 'solo' : 'jale')}</p>
-  <section class="compra"><h2>${t('comprar')}</h2><p class="sin">${t('sincorto')}</p><ul class="mosaico"></ul></section>
+  <section class="compra"><h2>${t('comprar')}</h2><p class="sin">${falta([...S.lista.filter(x => x !== enlazado()).map(x => x.t), j], true)}</p><ul class="mosaico"></ul><button class="enl" data-a="comparar">${t('comparar')}</button></section>
   <section class="campos otras"><fieldset><legend>${t('lleva')}</legend><div class="lleva">${['piso', 'techo', 'repello', 'ceramica'].map(k => `<button data-a="parte" data-v="${k}" aria-pressed="${!!j[k]}">${icono('visto')}${t('p_' + k)}</button>`).join('')}</div><p class="nota" id="n-alta"></p></fieldset>
   <div class="par">${campo('puertas', j.puertas, '', 1)}${campo('ventanas', j.ventanas, '', 1)}</div><p class="nota ojo2" id="n-caben" role="status"></p>
   <fieldset><legend>${t('tipoblock')}</legend>${opciones('block', [['b14', '14 cm'], ['b19', '19 cm']], j.block)}</fieldset>
@@ -142,7 +144,7 @@ function acomodar() {
   if (r.some((a, i) => a.left < x0 + 4 || a.right > x0 + w - 4 || r.some((b, k) => k > i && a.left < b.right + 2 && b.left < a.right + 2 && a.top < b.bottom + 2 && b.top < a.bottom + 2))) o.classList.add('abajo');
 }
 function pintarCalcular() {
-  app.innerHTML = `${vista === 'inicio' ? cima() : cabeza(t(S.activo))}
+  app.innerHTML = `${vista === 'inicio' ? cima() : cabeza(t(S.activo === 'columna' ? 'q_' + (T().que || 'columna') : S.activo))}
   <section class="obra"><div class="lienzo"><canvas></canvas><div class="vanos"></div>
     <button class="asa" aria-label="${t('hilo')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M10.500 7H17v6.500M13.500 17H7v-6.500"/></svg></button></div>
     ${S.jalo || S.activo === 'columna' ? '' : `<p class="pista${C.NUEVO[S.activo]().alto ? '' : ' clara'}">${t('hilo')}</p>`}</section>
@@ -161,16 +163,16 @@ function campos() {
   const j = T(), m = (k, p = 0.1, r) => campo(k, j[k].toFixed(2), 'm', p, r); let med, ver = [], mas = [];
   if (S.activo === 'pared') {
     med = `<div class="par">${m('largo')}${m('alto', 0.2)}</div><p class="nota" id="n-corte"></p>`;
-    ver = [`<div class="fila"><button data-a="vano" data-v="puerta">${icono('mas')}${t('puerta')}</button><button data-a="vano" data-v="ventana">${icono('mas')}${t('ventana')}</button></div>`,
+    ver = [`<div class="fila"><button data-a="vano" data-v="puerta">${icono('mas')}${t('puerta')}</button><button data-a="vano" data-v="ventana">${icono('mas')}${t('ventana')}</button></div><p class="nota ojo2" id="n-vanos" role="status"></p>`,
       `<fieldset><legend>${t('tipoblock')}</legend>${opciones('block', ['b14', 'b19', 'b9'].map(b => [b, { b14: '14 cm', b19: '19 cm', b9: '9 cm' }[b]]), j.block)}${j.block === 'b9' ? `<p class="nota">${t('nocarga')}</p>` : ''}</fieldset>`,
       `${masEstructura()}<button class="enl" data-a="repellar">${t('repellarla')}</button>`];
     mas = [mezclas(['m13', 'm14']), `<label class="sino"><input type="checkbox" data-c="medios" ${j.medios ? 'checked' : ''}><span></span>${t('medios')}</label>`];
   } else if (S.activo === 'piso') {
     med = `<div class="par">${m('largo')}${m('ancho')}${campo('grueso', num(j.grueso), 'cm', 1)}</div>`;
-    ver = [`<fieldset><legend>${t('hierrop')}</legend><p class="nota">${t('hierrot')}</p>${varillas('varilla')}${j.varilla ? campo('cada', j.cada || '', 'cm', 5) : ''}</fieldset>`]; mas = [mezclas(['c123', 'c122', 'c133'])];
+    ver = [`<fieldset><legend>${t('hierrop')}</legend><p class="nota">${t('hierrot')} ${t('sintraslape')}</p>${varillas('varilla')}${j.varilla ? campo('cada', j.cada || '', 'cm', 5) : ''}</fieldset>`]; mas = [mezclas(['c123', 'c122', 'c133'])];
   } else if (S.activo === 'columna') {
-    med = `${opciones('que', ['columna', 'solera', 'cimiento'].map(q => [q, t('q_' + q)]), j.que || 'columna')}<p class="nota">${t('ejemplo')}</p><div class="par">${campo('a', j.a, 'cm', 1, t('ancho'))}${campo('b', j.b, 'cm', 1, t('alto'))}</div><div class="par">${m('largo')}${campo('piezas', j.piezas, '', 1)}</div>`;
-    ver = [`<fieldset><legend>${t('hierrop')}</legend><p class="nota">${t('hierrot')}</p>${varillas('varilla', 1)}${j.varilla ? campo('varillas', j.varillas || '', '', 1, t('cuantas')) : ''}</fieldset><fieldset><legend>${t('estribo')}</legend>${varillas('estribo').replace(/<button[^>]*data-v="v[456]"[\s\S]*?<\/button>/g, '')}${j.estribo ? campo('cada', j.cada || '', 'cm', 1, t('estribocada')) : ''}</fieldset>`]; mas = [mezclas(['c122', 'c123'])];
+    med = `${opciones('que', ['columna', 'solera', 'cimiento'].map(q => [q, t('q_' + q)]), j.que || 'columna')}<p class="nota">${t('ejemplo')}</p><div class="par">${campo('a', j.a, 'cm', 1, t('ancho'))}${campo('b', j.b, 'cm', 1, t((j.que || 'columna') === 'columna' ? 'grueso' : 'alto'))}</div><div class="par">${m('largo', 0.1, t((j.que || 'columna') === 'columna' ? 'alto' : 'largo'))}${campo('piezas', j.piezas, '', 1)}</div>`;
+    ver = [`<fieldset><legend>${t('hierrop')}</legend><p class="nota">${t('hierrot')} ${t('sintraslape')}</p>${varillas('varilla', 1)}${j.varilla ? campo('varillas', j.varillas || '', '', 1, t('cuantas')) : ''}</fieldset><fieldset><legend>${t('estribo')}</legend>${varillas('estribo').replace(/<button[^>]*data-v="v[456]"[\s\S]*?<\/button>/g, '')}${j.estribo ? campo('cada', j.cada || '', 'cm', 1, t('estribocada')) : ''}</fieldset>`]; mas = [mezclas(['c122', 'c123'])];
   } else if (S.activo === 'techo') {
     med = `<div class="par">${m('largo')}${m('ancho', 0.1, t('caida'))}</div><p class="nota">${t('techonota')}</p>`;
     ver = [`<fieldset><legend>${t('lamina')}</legend>${opciones('lamina', ['ond', 'aca'].map(l => [l, t(l), t('util', C.LAMINAS[l].util * 100)]), j.lamina)}</fieldset>`]; mas = [campo('cada', j.cada, 'cm', 5, t('costanera'))];
@@ -188,6 +190,7 @@ function resultado() {
   const j = T(), { m, d } = C.calcular(j), p = principal(m), cif = app.querySelector('.cifra'); if (!cif) return;
   const n = C.comprar(p, m[p] || 0); cif.innerHTML = renglon(p, n).replace('<b>', '<strong>').replace('</b>', '</strong>');
   app.querySelector('.resto').innerHTML = C.ORDEN.filter(id => m[id] && id !== p).map(id => `<div>${renglon(id, C.comprar(id, m[id]))}</div>`).join('');
+  const nv = $('#n-vanos'); if (nv) nv.textContent = j.fuera?.length ? t('nocaben', j.fuera.length) : '';
   const nc = $('#n-corte'); if (nc) nc.textContent = d.cortado ? t('corte', (Math.floor(j.alto / 0.2 + 1e-6) * 0.2).toFixed(2), (Math.ceil(j.alto / 0.2 - 1e-6) * 0.2).toFixed(2)) : '';
 }
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -209,7 +212,16 @@ function animar(desde0) {
   const f = h => { if (yo !== vez) return; const s = Math.max(0, h - t0) / 1000; if (desde0) prog = Math.min(1, s / 1.5); vibra = desde0 ? Math.max(0, s - 1.5) : s; trazar(); if (s < (desde0 ? 2.5 : 1)) requestAnimationFrame(f); else { vibra = 0; trazar(); } }; requestAnimationFrame(f);
 }
 const acotar = (k, v) => { const [a, b] = LIM[k] || [0, 1e4]; return Math.min(b, Math.max(a, v)); };
-function ajustarVanos() { const j = T(); if (!j.vanos) return; for (const v of j.vanos) { v.ancho = Math.min(v.ancho, j.largo); v.x = Math.min(v.x, j.largo - v.ancho); v.alto = +Math.min(v.alto, Math.max(0.3, j.alto - 0.2)).toFixed(2); v.y = +Math.min(v.y, j.alto - v.alto).toFixed(2); } }
+// Lo que la persona pidió no se pierde si la pared se achica un momento: solo se calcula lo que cabe
+function ajustarVanos() {
+  const j = T(); if (!j.vanos) return; j.pide ??= structuredClone(j.vanos); j.vanos = []; j.fuera = [];
+  for (const p of j.pide) {
+    const v = { ...p, y: p.y > 0 ? Math.min(p.y, +(j.alto - p.alto).toFixed(2)) : 0 }, libre = x => x >= 0 && x + v.ancho <= j.largo + 1e-6 && j.vanos.every(o => x + v.ancho <= o.x + 1e-6 || x >= o.x + o.ancho - 1e-6); let x = Math.min(p.x, j.largo - v.ancho);
+    if (!libre(x)) { x = null; for (let q = 0; q + v.ancho <= j.largo + 1e-6; q += 0.05) if (libre(q)) { x = q; break; } }
+    if (x === null || v.y < 0 || v.y + v.alto > j.alto + 1e-6) j.fuera.push(p); else { v.x = +x.toFixed(2); j.vanos.push(v); }
+  }
+}
+const pedir = () => { const j = T(); if (j.vanos) j.pide = [...j.vanos.map(v => ({ ...v })), ...(j.fuera || [])]; };
 function cambio(re = true) { if (S.activo === 'cuarto') { const j = T(); j.puertas = Math.min(9, Math.max(0, Math.round(j.puertas))); j.ventanas = Math.min(9, Math.max(0, Math.round(j.ventanas))); ps = null; guardar(); mosaico(); encajar(); return; } ajustarVanos(); guardar(); if (re) medir(); resultado(); animar(false); }
 
 function ponerAsa() {
@@ -228,20 +240,21 @@ function ponerAsa() {
   const vs = app.querySelector('.vanos'); let v = null;
   vs.onpointerdown = e => { const x = e.target.closest('button'); if (!x) return; x.setPointerCapture(e.pointerId); v = { i: +x.dataset.i, x: e.clientX, x0: T().vanos[x.dataset.i].x, m: 0 }; };
   vs.onpointermove = e => { if (!v) return; const o = T().vanos[v.i], dx = e.clientX - v.x; v.m = Math.max(v.m, Math.abs(dx)); if (v.m < 6) return; o.x = +Math.min(T().largo - o.ancho, Math.max(0, Math.round((v.x0 + dx / Q.e) * 20) / 20)).toFixed(2); resultado(); trazar(); };
-  vs.onpointerup = () => { if (v && v.m >= 6) guardar(); };
+  vs.onpointerup = () => { if (v && v.m >= 6) { pedir(); cambio(false); } };
   vs.onclick = e => { const x = e.target.closest('button'); if (x && !(v && v.m >= 6)) hojaVano(+x.dataset.i); v = null; };
 }
 function llenar() { for (const i of app.querySelectorAll('.campos input[data-k]')) if (i !== document.activeElement) { const v = T()[i.dataset.k]; i.value = ['largo', 'alto', 'ancho'].includes(i.dataset.k) ? v.toFixed(2) : num(v || 0); } }
 // 250 en una medida en metros casi siempre quiso decir centímetros
-export function leer(txt, k) { let v = parseFloat(String(txt).replace(',', '.').replace(/[^\d.-]/g, '')); if (!Number.isFinite(v) || v < 0) return null; let cm = false; if (['largo', 'alto', 'ancho'].includes(k) && v >= 100) { v /= 100; cm = true; } return { v, cm }; }
+export function leer(txt, k) { let v = parseFloat(String(txt).trim().replace(k ? /^$/ : /^(\d{1,3})[.,](\d{3})(?=$|[.,]\d{1,2}$)/, '$1$2').replace(',', '.').replace(/[^\d.-]/g, '')); if (!Number.isFinite(v) || v < 0) return null; let cm = false; if (['largo', 'alto', 'ancho'].includes(k) && v >= 100) { v /= 100; cm = true; } return { v, cm }; }
 // Si la medida se tiene que cambiar, se dice por qué junto al campo
-function decir(i, txt) { const c = i.closest('.campo'); if (!c) return; let n = c.querySelector('.dicho'); if (!n) { n = document.createElement('small'); n.className = 'dicho'; n.setAttribute('role', 'status'); c.append(n); } n.textContent = txt; }
+let dicho = '';
+function decir(i, txt) { const c = i.closest('.campo'); if (!c) return; let n = c.querySelector('.dicho'); if (!n) { n = document.createElement('small'); n.className = 'dicho'; n.setAttribute('role', 'status'); c.append(n); } n.textContent = txt; dicho = hoja.contains(i) ? txt : ''; }
 
 // ---------- Hojas ----------
 let foco = null;
 function abrir(html, titulo) { $('#aviso').className = ''; foco = document.activeElement; hoja.innerHTML = `<div class="velo" data-a="cerrar"></div><div class="papel" role="dialog" aria-modal="true" aria-label="${esc(titulo)}"><div class="tit"><h2>${titulo}</h2><button class="ic" data-a="cerrar" aria-label="${t('listo')}">${icono('cerrar')}</button></div>${html}</div>`; hoja.className = 'abierta'; if (history.state?.hoja !== 1) history.pushState({ hoja: 1 }, ''); hoja.querySelector('.papel').tabIndex = -1; hoja.querySelector('.papel').focus(); }
 const cerrar = () => { if (hoja.className) history.back(); };
-addEventListener('popstate', () => { if (hoja.className) { hoja.className = ''; hoja.innerHTML = ''; foco?.focus?.(); } else if (vista !== 'inicio') ir('inicio', false); });
+addEventListener('popstate', () => { if (hoja.className) { hoja.className = ''; hoja.innerHTML = ''; foco?.focus?.(); if (dicho) { aviso(dicho); dicho = ''; } } else if (vista !== 'inicio') ir('inicio', false); });
 function hojaVano(i) {
   const v = T().vanos[i], f = (k, val, p, r) => campo(k, val.toFixed(2), 'm', p, r).replaceAll('data-k', `data-n="${i}" data-k`);
   abrir(`<div class="par">${f('ancho', v.ancho, 0.1, t('ancho'))}${f('alto', v.alto, 0.1, t('alto'))}</div><div class="fila"><button data-a="sinvano" data-v="${i}">${icono('borrar')}${t('quitar')}</button><button class="pri" data-a="cerrar">${t('listo')}</button></div>`, t(v.y > 0 ? 'ventana' : 'puerta'));
@@ -275,15 +288,17 @@ function nombre(x) {
   if (j.tipo === 'columna') return `${t('q_' + (j.que || 'columna'))} ${j.a} × ${j.b} cm, ${met(j.largo)} m${j.piezas > 1 ? ` (${t('son', j.piezas)})` : ''}`;
   if (j.tipo === 'cuarto') { for (const k of ['piso', 'techo', 'repello', 'ceramica']) if (j[k]) v.push(t('p_' + k).toLowerCase()); const q = K.puestos(j); n('puerta', q.puertas); n('ventana', q.ventanas); return `${t('cuarto')} ${met(j.largo)} × ${met(j.ancho)} × ${met(j.alto)} m${v.length ? ': ' + v.join(', ') : ''}`; }
   for (const k of ['puerta', 'ventana']) n(k, (j.vanos || []).filter(o => (o.y > 0) === (k === 'ventana')).length);
+  if (j.grueso) v.push(`${met(j.grueso)} cm`); if (j.mezcla && j.mezcla !== C.NUEVO[j.tipo]().mezcla) v.push(prop(j.mezcla));
   return `${t(j.tipo)} ${met(j.largo)} × ${met(j.alto ?? j.ancho)} m${v.length ? ': ' + v.join(', ') : ''}`;
 }
 const signo = () => (S.pais === 'gt' ? 'Q' : '');
 const trabajos = () => S.lista.map(x => ({ ...x.t, veces: x.n }));
 // Lo que la cuenta no trae: se dice en la pantalla, en la lista y en lo que se manda
-function falta(ls = S.lista.map(x => x.t)) {
+function falta(ls = S.lista.map(x => x.t), corto = false) {
   const hay = q => ls.some(j => j.tipo === 'columna' && (j.que || 'columna') === q), o = []; if (!ls.some(j => ['cuarto', 'pared'].includes(j.tipo))) return '';
-  if (!hay('cimiento')) o.push('cimiento'); if (!hay('columna')) o.push('columnas'); if (!hay('solera')) o.push('soleras'); if (!ls.some(j => j.varilla)) o.push('hierrof'); if (ls.some(j => j.tipo === 'techo' || j.techo)) o.push('costaneras'); if (ls.some(j => j.tipo === 'cuarto' && j.puertas + j.ventanas || j.vanos?.length)) o.push('vanos');
-  return o.length ? t('noentra', o.map(k => t('f_' + k)).join(', ')) : '';
+  if (!hay('cimiento')) o.push('cimiento'); if (!hay('columna')) o.push('columnas'); if (!hay('solera') && !corto) o.push('soleras'); if (!ls.some(j => j.varilla)) o.push('hierrof'); if (ls.some(j => j.tipo === 'techo' || j.techo)) o.push('costaneras'); if (!corto && ls.some(j => j.tipo === 'cuarto' && j.puertas + j.ventanas || j.vanos?.length)) o.push('vanos');
+  const lomas = ls.filter(j => j.techo || j.tipo === 'techo').map(j => { const d = C.calcular(j).d, q = d.techo || { filas: d.apoyos, largo: j.largo }; return t('filas', q.filas, met(q.largo)); });
+  return o.length ? t(corto ? 'sinesto' : 'noentra', o.map(k => (corto ? t('f_' + k).replace(/\(.*\)/, '') : t('f_' + k)) + (k === 'costaneras' && !corto ? ` (${lomas.join(' + ')})` : '')).join(', ')) : '';
 }
 const masEstructura = (ls = [...S.lista.filter(x => x !== enlazado()).map(x => x.t), T()]) => { const hay = q => ls.some(j => j.tipo === 'columna' && (j.que || 'columna') === q), qs = ['cimiento', 'columna', 'solera'].filter(q => !hay(q)), f = falta(ls); return f ? `<div class="ojo"><p>${f} ${t('segunplano')}</p>${qs.length ? `<div class="mases">${qs.map(q => `<button data-a="estructura" data-v="${q}">${icono('mas')}${t('q_' + q)}</button>`).join('')}</div>` : ''}</div>` : ''; };
 const lineaPide = (id, n) => { const p = S.pide[id]; if (!p) return ''; const d = p - n, u = `${cantidad(id, Math.abs(d))}`; return Math.abs(d) <= Math.max(n * 0.07, id === 'arena' || id === 'piedrin' ? 0.5 : 1) ? t('parecido') : t(d > 0 ? 'demas' : 'demenos', u); };
@@ -295,20 +310,20 @@ function sumar() {
 }
 function pintarLista() {
   const cab = cabeza(t('lista'));
-  if (!S.lista.length) { app.innerHTML = `${cab}<section class="vacia"><h2>${t('vacia')}</h2><p>${t('vacia2')}</p><button class="pri" data-a="ir" data-v="inicio">${t('empezar')}</button></section>`; return; }
+  if (!S.lista.length) { app.innerHTML = `${cab}<section class="vacia"><div class="trio">${['b14', 'cemento', 'arena'].map(foto).join('')}</div><h2>${t('vacia')}</h2><p>${t('vacia2')}</p><button class="pri" data-a="ir" data-v="inicio">${t('empezar')}</button></section>`; return; }
   const m = C.juntar(trabajos()), ids = C.ORDEN.filter(id => m[id]), q = C.quintales(m);
   const filas = ids.map((id, i) => {
     const n = C.comprar(id, m[id]), ya = S.comprado[id] || 0, hecho = ya >= n - 1e-6;
-    return `<li class="${hecho ? 'hecho' : ''}"><button class="chq" role="checkbox" aria-checked="${hecho}" data-a="tengo" data-v="${id}" data-n="${n}" aria-label="${t('comprado')}: ${nom(id)}">${icono('visto')}</button>${foto(id)}<div class="mat"><span>${nom(id)}</span><small>${detalle(id)}${ya && !hecho ? ` <mark>${t('faltan', cantidad(id, n - ya))}</mark>` : ''}</small></div><div class="cant"><b>${cantidad(id, n)}</b><i>${unidad(id, n)}</i></div>${S.verPide ? `<div class="pre"><label for="q-${id}">${t('lepidieron')}</label><span class="caja"><input id="q-${id}" data-q="${id}" data-n="${n}" inputmode="decimal" autocomplete="off" enterkeyhint="${i < ids.length - 1 ? 'next' : 'done'}" value="${S.pide[id] || ''}"></span><b>${lineaPide(id, n)}</b></div>` : ''}${S.verPrecio ? `<div class="pre"><label for="p-${id}">${t('preciode', unidad(id, 1) || t('pieza1'))}</label><span class="caja"><i>${signo()}</i><input id="p-${id}" data-p="${id}" data-n="${n}" inputmode="decimal" autocomplete="off" enterkeyhint="${i < ids.length - 1 ? 'next' : 'done'}" value="${S.precio[id] || ''}"></span><b>${lineaPrecio(id, n)}</b></div>` : ''}</li>`;
+    return `<li class="${hecho ? 'hecho' : ''}"><button class="chq" role="checkbox" aria-checked="${hecho}" data-a="tengo" data-v="${id}" data-n="${n}" aria-label="${t('comprado')}: ${nom(id)}">${icono('visto')}</button>${foto(id)}<div class="mat"><span>${nom(id)}</span><small>${detalle(id)}${ya && !hecho ? ` <mark>${t('faltan', cantidad(id, n - ya))}</mark>` : ''}</small></div><div class="cant"><b>${cantidad(id, n)}</b><i>${unidad(id, n)}</i></div>${S.verPide ? `<div class="pre"><label for="q-${id}">${t('lepidieron')}</label><span class="caja"><input id="q-${id}" data-q="${id}" data-n="${n}" inputmode="decimal" autocomplete="off" enterkeyhint="${i < ids.length - 1 ? 'next' : 'done'}" value="${S.pide[id] || ''}"></span><b>${lineaPide(id, n)}</b></div>` : ''}${S.verPrecio ? `<div class="pre din"><label for="p-${id}">${t('preciode', unidad(id, 1) || t('pieza1'))}</label><span class="caja"><i>${signo()}</i><input id="p-${id}" data-p="${id}" data-n="${n}" inputmode="decimal" autocomplete="off" enterkeyhint="${i < ids.length - 1 ? 'next' : 'done'}" value="${S.precio[id] || ''}"></span><b>${lineaPrecio(id, n)}</b></div>` : ''}</li>`;
   }).join('');
   app.innerHTML = `${cab}<ul class="trab">${S.lista.map(x => `<li><button data-a="editar" data-v="${x.id}">${nombre(x)}</button><div class="num chico"><button data-a="veces" data-v="${x.id}" data-n="-1" aria-label="${t(x.n > 1 ? 'menos' : 'quitar')}: ${nombre(x)}">${icono(x.n > 1 ? 'menos' : 'borrar')}</button><span>${x.n}</span><button data-a="veces" data-v="${x.id}" data-n="1" aria-label="${t('mas')}: ${nombre(x)}">${icono('mas')}</button></div></li>`).join('')}</ul>
-  <p class="nota marque">${t('marque')}</p><ul class="mats${S.verPrecio ? ' conp' : ''}">${filas}</ul>${S.verPrecio ? `<p class="total" aria-live="polite">${sumar()}</p>` : ''}
+  <p class="nota marque">${t(S.verPide ? 'ojopide' : 'marque')}</p><ul class="mats${S.verPrecio ? ' conp' : ''}">${filas}</ul>${S.verPrecio ? `<p class="total" aria-live="polite">${sumar()}</p>` : ''}
   ${masEstructura(S.lista.map(x => x.t))}${q && S.pais === 'gt' ? `<p class="nota">${t('quintales', num(q, 1))}</p>` : ''}
-  <div class="enlaces"><button class="enl" data-a="ir" data-v="inicio">${t('otrotrabajo')}</button><button class="enl" data-a="verpide">${t(S.verPide ? 'sincomparar' : 'comparar')}</button><button class="enl" data-a="verprecio">${t(S.verPrecio ? 'sinprecios' : 'conprecio')}</button><button class="enl" data-a="borrar">${t('borrar')}</button></div><div class="accion"><button class="pri" data-a="enviar">${icono('enviar')}${t('enviar')}</button></div>`;
+  <div class="enlaces"><button class="enl" data-a="otrotrabajo">${t('otrotrabajo')}</button><button class="enl" data-a="verpide">${t(S.verPide ? 'sincomparar' : 'comparar')}</button><button class="enl" data-a="verprecio">${t(S.verPrecio ? 'sinprecios' : 'conprecio')}</button></div><button class="borra" data-a="borrar">${icono('borrar')}${t('borrar')}</button><div class="accion"><button class="pri" data-a="enviar">${icono('enviar')}${t('enviar')}</button></div>`;
 }
 const porComprar = () => { const m = C.juntar(trabajos()); return C.ORDEN.filter(id => m[id]).map(id => [id, C.comprar(id, m[id]) - (S.comprado[id] || 0)]).filter(([, n]) => n > 1e-6); };
 const renglonTexto = ([id, n]) => { const d = detalle(id), u = unidad(id, n); return `${cantidad(id, n)} ${u ? u + ' · ' : ''}${nom(id)}${d ? ` (${d.replace(/^de /, '')})` : ''}`; };
-const textoLista = () => en(() => [`*${t('s_titulo')}*`, ...S.lista.map(x => (x.n > 1 ? `${x.n} × ` : '') + nombre(x)), '', ...porComprar().map(renglonTexto), '', ...(falta() ? [falta(), ''] : []), t('s_fin')].join('\n'));
+const textoLista = () => en(() => [`*${t('s_titulo')}*`, ...S.lista.map(x => (x.n > 1 ? `${x.n} × ` : '') + nombre(x)), '', ...(Object.keys(S.comprado).length ? [t('faltacomprar')] : []), ...porComprar().map(renglonTexto), '', ...(falta() ? [falta(), ''] : []), t('s_fin')].join('\n'));
 // En Guatemala la ferretería lee español, aunque la app esté en otro idioma
 const paraQuien = () => (S.lang === 'es' ? 'es' : S.envio || (S.pais === 'gt' ? 'es' : S.lang));
 function en(f) { const l = S.lang; S.lang = paraQuien(); poner(S.lang); try { return f(); } finally { S.lang = l; poner(l); } }
@@ -325,10 +340,13 @@ async function enviar() {
   })));
   dibujoHoja = lienzo.toDataURL('image/jpeg', 0.9); archivo = new File([bytes(dibujoHoja)], 'materiales.jpg', { type: 'image/jpeg' });
   const puede = window.Capacitor?.isNativePlatform?.() || navigator.share, q = paraQuien();
-  abrir(`${S.lang === 'es' ? '' : `<div class="ops" role="group" aria-label="${t('idiomalista')}">${[['es', 'Español'], S.lang === 'ko' ? ['ko', '한국어'] : ['en', 'English']].map(([v, n]) => `<button data-a="envio" data-v="${v}" aria-pressed="${v === q}"><b>${n}</b></button>`).join('')}</div>`}<div class="previa" tabindex="0"><img src="${dibujoHoja}" alt="${esc(textoLista())}" width="${lienzo.width}" height="${lienzo.height}"></div><div class="fila pega"><button data-a="copiar">${t('copiar')}</button>${puede ? `<button class="pri" data-a="mandar">${icono('enviar')}${t('mandar')}</button>` : `<a class="pri" href="${dibujoHoja}" download="materiales.jpg">${t('bajar')}</a>`}</div>`, t('asisale'));
+  abrir(`${S.lang === 'es' ? '' : `<div class="ops" role="group" aria-label="${t('idiomalista')}">${[['es', 'Español'], S.lang === 'ko' ? ['ko', '한국어'] : ['en', 'English']].map(([v, n]) => `<button data-a="envio" data-v="${v}" aria-pressed="${v === q}"><b>${n}</b></button>`).join('')}</div>`}<div class="previa" tabindex="0"><img src="${dibujoHoja}" alt="${esc(textoLista())}" width="${lienzo.width}" height="${lienzo.height}"></div><p class="nota">${t('conmensaje')} «${en(() => t('s_fin'))}»${q === S.lang ? '' : ` (${t('s_fin')})`}</p><div class="fila pega"><button data-a="copiar">${t('copiar')}</button>${puede ? `<button class="pri" data-a="mandar">${icono('enviar')}${t('mandar')}</button>` : `<a class="pri" href="${dibujoHoja}" download="materiales.jpg">${t('bajar')}</a>`}</div>`, t('asisale'));
 }
 const bytes = d => Uint8Array.from(atob(d.split(',')[1]), x => x.charCodeAt(0));
-const copiar = async () => { try { await navigator.clipboard.writeText(textoLista()); aviso(t('copiado')); } catch { aviso(t('nocopia')); } };
+const copiar = async () => {
+  const x = textoLista(); try { await navigator.clipboard.writeText(x); } catch { const a = document.createElement('textarea'); a.value = x; a.style.cssText = 'position:fixed;opacity:0'; hoja.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); if (!ok) { aviso(t('nocopia')); return; } }
+  aviso(t('copiado'));
+};
 async function mandar() {
   const text = textoLista(), cap = window.Capacitor;
   try {
@@ -341,45 +359,46 @@ async function mandar() {
 // La opción elegida siempre queda a la vista en las filas que se deslizan.
 function centrar() { const b = app.querySelector('.uso [aria-pressed=true]'), f = b?.parentElement; if (f) f.scrollLeft = b.offsetLeft - f.offsetLeft - (f.clientWidth - b.offsetWidth) / 2; }
 function pintar() { if (vista === 'calcular' && S.activo === 'cuarto') vista = 'inicio'; ({ inicio: pintarInicio, calcular: pintarCalcular, mezcla: pintarMezcla, lista: pintarLista })[vista](); centrar(); app.dataset.v = vista; }
-function ir(v, h = true) { if (v === vista) return; $('#aviso').className = ''; if (h && vista === 'inicio') history.pushState({ v }, ''); vista = v; scrollTo(0, 0); pintar(); }
+function ir(v, h = true) { if (v === vista) return; $('#aviso').className = ''; if (h && vista === 'inicio') history.pushState({ v }, ''); vista = v; scrollTo(0, 0); pintar(); app.classList.remove('entra'); void app.offsetWidth; app.classList.add('entra'); }
 const quieroScroll = () => { const y = scrollY; pintar(); scrollTo(0, y); };
 const otraVez = () => { guardar(); pintar(); hoja.innerHTML = ''; hojaAjustes(); };
 // Medidas de ejemplo para empezar: las de verdad van según el plano
 const MEDIDAS = { columna: { a: 15, b: 15 }, solera: { a: 15, b: 20 }, cimiento: { a: 40, b: 20 } };
-function meter() { if (enlazado()) return; const id = Date.now().toString(36) + S.lista.length; S.lista.push({ id, n: 1, t: structuredClone(T()) }); S.ed[S.activo] = id; guardar(); }
+function meter() { if (enlazado()) return; const igual = !S.nueva && S.lista.find(x => JSON.stringify(x.t) === JSON.stringify(T())); S.nueva = false; if (igual) { S.ed[S.activo] = igual.id; guardar(); return; } const id = Date.now().toString(36) + S.lista.length; S.lista.push({ id, n: 1, t: structuredClone(T()) }); S.ed[S.activo] = id; guardar(); }
 const A = {
   ir: v => ir(v), ajustes: hojaAjustes, cerrar, como: hojaComo, priv: () => { hoja.innerHTML = ''; abrir(`<p>${t('priv1')}</p><p>${t('priv2')}</p>`, t('privacidad')); }, enviar, mandar, copiar, envio: v => { S.envio = v; guardar(); enviar(); },
   pais: v => { S.pais = v; ponerPais(v); otraVez(); }, saco: v => { S.saco = +v; C.ponerSaco(S.saco); delete S.comprado.cemento; delete S.precio.cemento; otraVez(); },
-  tipo: v => { if (v === 'pared' || v === 'cuarto') { S.modo = v; S.activo = v; guardar(); if (vista === 'inicio') pintar(); else { vista = 'inicio'; pintar(); } return; } S.activo = v; abierto = false; guardar(); if (vista === 'calcular') pintar(); else ir('calcular'); },
-  pon: (v, b) => { const k = b.dataset.k, j = T(); j[k] = typeof j[k] === 'number' ? +v : v; if (S.activo === 'cuarto') { app.querySelectorAll(`[data-a=pon][data-k=${k}]`).forEach(q => q.setAttribute('aria-pressed', q === b)); cambio(); return; } if (k === 'que') Object.assign(j, MEDIDAS[v], ['cimiento', 'solera'].includes(v) ? { piezas: 1 } : {}); campos(); cambio(); app.querySelector(`[data-a=pon][data-k=${k}][data-v="${v}"]`)?.focus({ preventScroll: true }); },
-  paso: (v, b) => { const k = b.dataset.k, n = b.dataset.n, o = n !== undefined ? T().vanos[n] : T(); let x = +(((o[k] || 0) + +v)).toFixed(2); const min = { puertas: 0, ventanas: 0, sinRepello: 0, varillas: 0, cada: 0, piezas: 1, grueso: 0.5, a: 5, b: 5 }[k]; if (k === 'cada' && S.activo === 'techo') x = Math.max(20, x); x = n !== undefined ? Math.max(0.3, x) : min !== undefined ? Math.max(min, x) : acotar(k, x); fijar(o, k, x); },
-  vano: v => { const j = T(), d = v === 'puerta' ? { y: 0, ancho: 0.9, alto: 2.1 } : { y: 1, ancho: 1.2, alto: 1 }; d.ancho = Math.min(d.ancho, j.largo); let x = null; for (let q = 0.4; q + d.ancho <= j.largo + 1e-6; q += 0.2) if (j.vanos.every(o => q + d.ancho <= o.x - 0.15 || q >= o.x + o.ancho + 0.15)) { x = q; break; } j.vanos.push({ x: +(x ?? Math.max(0, (j.largo - d.ancho) / 2)).toFixed(2), ...d }); prog = 1; cambio(); app.querySelector('.obra').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
-  sinvano: v => { T().vanos.splice(+v, 1); app.querySelector('.vanos').innerHTML = ''; cerrar(); cambio(); },
+  tipo: v => { if (v === 'pared' || v === 'cuarto') { S.modo = v; S.activo = v; guardar(); if (vista === 'inicio') pintar(); else { vista = 'inicio'; pintar(); } return; } delete S.ed[v]; S.activo = v; abierto = false; guardar(); if (vista === 'calcular') pintar(); else ir('calcular'); },
+  otrotrabajo: () => { S.ed = {}; guardar(); ir('inicio'); }, comparar: () => { meter(); S.verPide = true; S.verPrecio = false; ir('lista'); app.querySelector('[data-q]')?.focus({ preventScroll: true }); },
+  pon: (v, b) => { const k = b.dataset.k, j = T(); if (k === 'que') { if (v === (j.que || 'columna')) return; delete S.ed.columna; S.tramos = { ...S.tramos, [j.que || 'columna']: { ...j } }; S.t.columna = S.tramos[v] || { ...C.NUEVO.columna(), que: v, ...MEDIDAS[v], piezas: v === 'columna' ? 4 : 1 }; guardar(); pintar(); return; } j[k] = typeof j[k] === 'number' ? +v : v; if (S.activo === 'cuarto') { app.querySelectorAll(`[data-a=pon][data-k=${k}]`).forEach(q => q.setAttribute('aria-pressed', q === b)); cambio(); return; }  campos(); cambio(); app.querySelector(`[data-a=pon][data-k=${k}][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  paso: (v, b) => { const k = b.dataset.k, n = b.dataset.n, o = n !== undefined ? T().vanos[n] : T(); let x = +(((o[k] || 0) + +v)).toFixed(2); const min = { puertas: 0, ventanas: 0, sinRepello: 0, varillas: 0, cada: 0, piezas: 1, grueso: 0.5, a: 5, b: 5 }[k]; if (k === 'cada' && S.activo === 'techo') x = Math.max(20, x); if (['puertas', 'ventanas'].includes(k)) x = Math.min(9, x); x = n !== undefined ? Math.max(0.3, x) : min !== undefined ? Math.max(min, x) : acotar(k, x); fijar(o, k, x); },
+  vano: v => { const j = T(), d = v === 'puerta' ? { y: 0, ancho: 0.9, alto: 2.1 } : { y: 1, ancho: 1.2, alto: 1 }; d.ancho = Math.min(d.ancho, j.largo); let x = null; for (let q = 0.4; q + d.ancho <= j.largo + 1e-6; q += 0.2) if (j.vanos.every(o => q + d.ancho <= o.x - 0.15 || q >= o.x + o.ancho + 0.15)) { x = q; break; } j.vanos.push({ x: +(x ?? Math.max(0, (j.largo - d.ancho) / 2)).toFixed(2), ...d }); pedir(); prog = 1; cambio(); app.querySelector('.obra').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
+  sinvano: v => { T().vanos.splice(+v, 1); pedir(); app.querySelector('.vanos').innerHTML = ''; cerrar(); cambio(); },
   merma: v => { T().merma = +v; hoja.querySelectorAll('[data-a=merma]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); cambio(false); },
-  modo: v => { S.modo = v; if (v !== 'otro') S.activo = v; abierto = false; guardar(); scrollTo(0, 0); pintar(); },
-  parte: (v, b) => { T()[v] = !T()[v]; b.setAttribute('aria-pressed', T()[v]); ps = null; guardar(); mosaico(); QC = K.encuadreCuarto(T(), app.querySelector('.plano').clientWidth, app.querySelector('.plano').clientHeight); scrollTo({ top: 0, behavior: quieto() ? 'auto' : 'smooth' }); construir({ piso: 0, ceramica: 0, repello: 2, techo: 3 }[v]); },
+  modo: v => { if (v !== S.modo) S.ed = {}; S.modo = v; if (v !== 'otro') S.activo = v; abierto = false; guardar(); scrollTo(0, 0); pintar(); },
+  parte: (v, b) => { T()[v] = !T()[v]; b.setAttribute('aria-pressed', T()[v]); ps = null; guardar(); mosaico(); app.querySelector('.sin').textContent = falta([...S.lista.filter(x => x !== enlazado()).map(x => x.t), T()], true); QC = K.encuadreCuarto(T(), app.querySelector('.plano').clientWidth, app.querySelector('.plano').clientHeight); scrollTo({ top: 0, behavior: quieto() ? 'auto' : 'smooth' }); construir({ piso: 0, ceramica: 0, repello: 2, techo: 3 }[v]); },
   estructura: v => {
     const de = vista === 'lista' ? (S.lista.find(x => x.t.tipo === 'cuarto') || S.lista.find(x => x.t.tipo === 'pared')).t : T(), c = de.tipo === 'cuarto', vuelta = +(c ? 2 * (de.largo + de.ancho) : de.largo).toFixed(2);
-    if (vista !== 'lista') meter(); delete S.ed.columna; S.t.columna = { ...C.NUEVO.columna(), que: v, ...MEDIDAS[v], ...(v === 'columna' ? { largo: de.alto, piezas: c ? 4 : 2 } : { largo: vuelta, piezas: 1 }) }; A.tipo('columna'); scrollTo(0, 0);
+    if (vista !== 'lista') meter(); delete S.ed.columna; S.t.columna = { ...C.NUEVO.columna(), que: v, ...MEDIDAS[v], ...(v === 'columna' ? { largo: +(de.alto + (c ? K.subida(de) : 0)).toFixed(2), piezas: c ? 4 : 2 } : { largo: vuelta, piezas: 1 }) }; A.tipo('columna'); scrollTo(0, 0); aviso(t('quedo', t(de.tipo)));
   },
-  otro: () => { delete S.ed[S.activo]; guardar(); pintar(); aviso(t('nuevo')); },
+  otro: () => { delete S.ed[S.activo]; S.nueva = true; guardar(); pintar(); aviso(t('nuevo')); },
   lang: v => { S.lang = v; poner(v); otraVez(); },
   agregar: () => {
     // Hierro elegido sin cantidad: antes se perdía callado
     const j = T(), falta = j.varilla && 'varillas' in j && !j.varillas ? 'varillas' : (j.estribo || (S.activo === 'piso' && j.varilla)) && !j.cada ? 'cada' : '';
-    if (falta) { const i = $(`#c-${falta}`); i.scrollIntoView({ block: 'center' }); i.focus({ preventScroll: true }); decir(i, t(falta === 'varillas' ? 'faltavar' : 'faltacada')); return; }
+    if (falta) { const i = $(`#c-${falta}`); i.scrollIntoView({ block: 'center' }); i.focus({ preventScroll: true }); decir(i, t(falta === 'varillas' ? 'faltavar' : 'faltacada')); aviso(t('nosabe'), t('sinhierro'), () => { if (falta === 'varillas' || S.activo === 'piso') j.varilla = ''; if (falta === 'cada') j.estribo = ''; A.agregar(); }); return; }
     meter(); S.visto = true; guardar(); ir('lista');
   },
   editar: v => { const x = S.lista.find(q => q.id === v), k = x.t.tipo; S.activo = k; S.t[k] = structuredClone(x.t); S.ed[k] = v; if (k === 'cuarto' || k === 'pared') { S.modo = k; ir('inicio'); } else ir('calcular'); },
   mez: v => { S.mezcla = v; guardar(); quieroScroll(); }, sacos: v => { S.sacos = Math.min(10, Math.max(0.5, S.sacos + +v)); guardar(); quieroScroll(); },
   tengo: (v, b) => { if ((S.comprado[v] || 0) >= +b.dataset.n - 1e-6) delete S.comprado[v]; else S.comprado[v] = +b.dataset.n; navigator.vibrate?.(8); guardar(); quieroScroll(); },
-verpide: () => { S.verPide = !S.verPide; guardar(); quieroScroll(); if (S.verPide) app.querySelector('.pre input')?.focus(); }, verprecio: () => { S.verPrecio = !S.verPrecio; guardar(); quieroScroll(); if (S.verPrecio) app.querySelector('.pre input')?.focus(); },
+verpide: () => { S.verPide = !S.verPide; S.verPrecio = false; guardar(); pintar(); scrollTo(0, 0); app.querySelector('[data-q]')?.focus({ preventScroll: true }); }, verprecio: () => { S.verPrecio = !S.verPrecio; S.verPide = false; guardar(); pintar(); scrollTo(0, 0); app.querySelector('[data-p]')?.focus({ preventScroll: true }); },
   repellar: () => { const j = T(); meter(); delete S.ed.repello; S.t.repello = { ...C.NUEVO.repello(), largo: j.largo, alto: j.alto, sinRepello: +j.vanos.reduce((a, v) => a + v.ancho * v.alto, 0).toFixed(2) }; A.tipo('repello'); scrollTo(0, 0); },
   veces: (v, b) => { const i = S.lista.findIndex(q => q.id === v), x = S.lista[i]; x.n += +b.dataset.n; if (x.n < 1) { S.lista.splice(i, 1); aviso(t('quitado'), t('deshacer'), () => { x.n = 1; S.lista.splice(i, 0, x); guardar(); if (vista === 'lista') pintar(); }); } guardar(); quieroScroll(); },
   borrar: () => { const a = S.lista, c = S.comprado, e = S.ed; S.lista = []; S.comprado = {}; S.ed = {}; guardar(); pintar(); aviso(t('borrado'), t('deshacer'), () => { S.lista = a; S.comprado = c; S.ed = e; guardar(); pintar(); }); },
 };
 const ENTEROS = ['piezas', 'varillas', 'puertas', 'ventanas'], limite = (o, k) => (S.activo === 'cuarto' ? LIMC[k] : LIM[k]);
-function fijar(o, k, x) { const l = limite(o, k); if (l) x = Math.min(l[1], Math.max(l[0], x)); o[k] = x; const i = document.querySelector(`${o === T() && !hoja.className ? '#app' : '#hoja'} input[data-k=${k}]`); if (i) i.value = ['largo', 'alto', 'ancho'].includes(k) ? x.toFixed(2) : num(x); if (o !== T()) { o.x = Math.min(o.x, Math.max(0, T().largo - o.ancho)); if (o.y > 0) o.y = Math.max(0.2, Math.min(1, +(2.1 - o.alto).toFixed(2))); } prog = 1; cambio(); }
+function fijar(o, k, x) { const l = limite(o, k); if (l) x = Math.min(l[1], Math.max(l[0], x)); o[k] = x; const i = document.querySelector(`${o === T() && !hoja.className ? '#app' : '#hoja'} input[data-k=${k}]`); if (i) i.value = ['largo', 'alto', 'ancho'].includes(k) ? x.toFixed(2) : num(x); if (o !== T()) { o.x = Math.min(o.x, Math.max(0, T().largo - o.ancho)); if (o.y > 0) o.y = Math.max(0.2, Math.min(1, +(2.1 - o.alto).toFixed(2))); } if (o !== T()) pedir(); prog = 1; cambio(); }
 document.addEventListener('toggle', e => { if (e.target.matches?.('.otras details')) abierto = e.target.open; }, true);
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) A[b.dataset.a]?.(b.dataset.v, b); });
 // Se selecciona al instante: con un retraso, en un teléfono lento se borraba lo ya escrito
@@ -392,7 +411,7 @@ document.addEventListener('input', e => {
   const i = e.target; if (i.dataset.q) { const r = leer(i.value, ''); if (r && r.v > 0) S.pide[i.dataset.q] = r.v; else delete S.pide[i.dataset.q]; guardar(); i.closest('.pre').querySelector('b').textContent = lineaPide(i.dataset.q, +i.dataset.n); return; }
   if (i.dataset.p) { const r = leer(i.value, ''); if (r && r.v > 0) S.precio[i.dataset.p] = r.v; else delete S.precio[i.dataset.p]; guardar(); i.closest('.pre').querySelector('b').textContent = lineaPrecio(i.dataset.p, +i.dataset.n); app.querySelector('.total').innerHTML = sumar(); return; }
   const k = i.dataset.k; if (!k) return; const r = leer(i.value, k); if (!r || !r.v) return; const o = i.dataset.n !== undefined ? T().vanos[i.dataset.n] : T(), l = limite(o, k); decir(i, '');
-  o[k] = l ? Math.min(l[1], Math.max(S.activo === 'cuarto' ? l[0] : 0.05, r.v)) : ENTEROS.includes(k) ? Math.min(999, Math.round(r.v)) : Math.min(500, r.v); if (S.activo === 'techo') T().cada = Math.max(20, T().cada); prog = 1; cambio();
+  o[k] = l ? Math.min(l[1], Math.max(S.activo === 'cuarto' ? l[0] : 0.05, r.v)) : ENTEROS.includes(k) ? Math.min(999, Math.round(r.v)) : Math.min(500, r.v); if (S.activo === 'techo') T().cada = Math.max(20, T().cada); if (o !== T()) pedir(); prog = 1; cambio();
 });
 document.addEventListener('change', e => {
   const i = e.target; if (i.dataset.c) { T()[i.dataset.c] = i.checked; cambio(false); return; }

@@ -87,3 +87,7 @@ test('hierro de columna: de una varilla salen tramos enteros; la solera va corri
   const c = { ...C.NUEVO.columna(), largo: 2.4, piezas: 4, varilla: 'v4', varillas: 4 };
   cerca(C.calcular(c).m.v4, 8, 1e-9); cerca(C.calcular({ ...c, que: 'solera', piezas: 1, largo: 12 }).m.v4, 4 * 12 * 1.07 / 6, 1e-9); cerca(C.calcular({ ...c, largo: 7 }).m.v4, 16 * 7 * 1.07 / 6, 1e-9);
 });
+test('piso 4 × 4 a cada 20 cm: 42 varillas enteras, porque de cada una sale un solo tramo de 4 m', () => {
+  cerca(C.calcular({ ...C.NUEVO.piso(), largo: 4, ancho: 4, varilla: 'v3', cada: 20 }).m.v3, 42, 1e-9);
+  cerca(C.calcular({ ...C.NUEVO.piso(), largo: 3, ancho: 3, varilla: 'v3', cada: 20 }).m.v3, 16, 1e-9);
+});

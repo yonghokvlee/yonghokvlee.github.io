@@ -30,7 +30,7 @@ export function calcularCuarto(j) {
   if (j.repello) suma(calcular({ tipo: 'repello', largo: area, alto: 1, caras: 2, grueso: 1.5, mezcla: 'm14' }).m);
   if (j.ceramica) suma(calcular({ tipo: 'ceramica', largo: li, ancho: ai, pieza: 45 }).m);
   if (j.techo) suma(calcular({ tipo: 'techo', largo: j.largo + 2 * ALERO, ancho: Math.hypot(j.ancho + 2 * ALERO, (j.ancho + 2 * ALERO) * PEND), lamina: 'ond', cada: 100 }).m);
-  return { m, d: { area } };
+  return { m, d: { area, techo: j.techo ? { filas: Math.floor((j.ancho + 2 * ALERO) / 1 - 1e-6) + 2, largo: j.largo + 2 * ALERO } : null } };
 }
 
 export function encuadreCuarto(j, W, H) {

@@ -113,13 +113,12 @@ export function calcular(t) {
     mezclar(m, t.mezcla, d.volumen * extra('concreto'));
     if (t.varilla && t.cada) {
       const a = Math.floor(t.ancho * 100 / t.cada + 1e-6) + 1, b = Math.floor(t.largo * 100 / t.cada + 1e-6) + 1;
-      hierro(m, t.varilla, (a * t.largo + b * t.ancho) * (1 + MERMA.hierro / 100));
+      barras(m, t.varilla, a, t.largo); barras(m, t.varilla, b, t.ancho);
     }
   } else if (t.tipo === 'columna') {
     d.volumen = t.a * t.b / 1e4 * t.largo * t.piezas;
     mezclar(m, t.mezcla, d.volumen * extra('concreto'));
-    // Una columna no se arma con pedacitos: de cada varilla de 6 m salen tramos enteros. Soleras y cimientos van corridos.
-    if (t.varilla && t.varillas) { const tramos = Math.floor(VARILLA_M / t.largo + 1e-6), n = t.varillas * t.piezas; hierro(m, t.varilla, (t.que || 'columna') === 'columna' && tramos ? Math.ceil(n / tramos - 1e-6) * VARILLA_M : n * t.largo * (1 + MERMA.hierro / 100)); }
+    if (t.varilla && t.varillas) barras(m, t.varilla, t.varillas * t.piezas, t.largo, (t.que || 'columna') !== 'columna');
     if (t.estribo && t.cada) {
       d.estribos = (Math.floor(t.largo * 100 / t.cada + 1e-6) + 1) * t.piezas;
       d.estriboM = Math.max(0.2, (2 * (t.a + t.b) - 8 * 2.5 + 15) / 100); // 2.5 cm de recubrimiento y dos ganchos de 7.5 cm
@@ -141,6 +140,9 @@ export function calcular(t) {
   }
   return { m, d };
 }
+// Un hierro de piso o de columna no se arma con pedacitos: de cada varilla de 6 m salen tramos enteros.
+// Soleras, cimientos y tramos de más de 6 m van corridos, con 7% de más por los cortes.
+function barras(m, id, n, largo, corrido) { const tramos = Math.floor(VARILLA_M / largo + 1e-6); hierro(m, id, tramos && !corrido ? Math.ceil(n / tramos - 1e-6) * VARILLA_M : n * largo * (1 + MERMA.hierro / 100)); }
 function hierro(m, id, metros) { sumar(m, id, metros / VARILLA_M); sumar(m, 'alambre', metros * HIERRO[id] / QUINTAL_KG * 5); }
 
 // Lo que se pide en la ferretería: siempre hacia arriba, arena y piedrín por medio metro.
