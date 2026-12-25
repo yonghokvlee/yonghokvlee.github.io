@@ -3,7 +3,7 @@ import { barajar } from "./motor.js";
 
 /** Familias que se confunden al actuarlas. El cartón junta tres de cada una: ahí están la duda y la risa. */
 export const FAMILIAS = { aves: ["gallo", "garza", "pajaro", "cotorro"], musica: ["bandolon", "violoncello", "arpa", "tambor", "musico"], agua: ["camaron", "pescado", "sirena", "chalupa", "rana"], gente: ["dama", "catrin", "borracho", "soldado", "valiente"], susto: ["muerte", "calavera", "diablito", "arana", "alacran", "venado"], cielo: ["sol", "luna", "mundo", "estrella", "palma"], cosas: ["paraguas", "botella", "campana", "escalera", "corona", "bota"] };
-export const TURNO = 30, VENTAJA = 5, APURO = 8; // los de quien actúa buscan solos cinco segundos; después el otro lado se la puede robar. Si un lado falla, al otro le quedan ocho
+export const TURNO = 30, VENTAJA = 5, APURO = 10; // los de quien actúa buscan solos cinco segundos; después el otro lado se la puede robar. Si un lado falla, al otro le quedan diez
 export const LINEAS = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 /** Actúa un lado y después el otro (act). Cada lado tiene un solo toque por carta (fuera): si falla, queda viendo. car: las nueve cartas. ord[lado][casilla]: cuál de ellas va ahí. de[carta]: de qué lado es, o null. */
 export function nuevo(rnd = Math.random, act = 0) {
