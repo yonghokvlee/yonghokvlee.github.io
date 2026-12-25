@@ -55,3 +55,4 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .prp input{display:block;width:100%;margin-top:6px;border:0;border-bottom:3px solid var(--k);padding:6px 0;font:inherit;font-weight:600;background:none;color:var(--k);outline-offset:6px}.prp .bt{margin-top:10px}[hidden]{display:none!important}
 .cam>.sal{background:#fff;box-shadow:inset 0 0 0 3px var(--k);border-radius:99px;text-decoration:none;padding:0 14px!important;min-height:44px;font-size:16px;right:14px}.cam>.sal.iz{left:14px}
 .hoja blockquote{min-width:0;flex:1}.hoja blockquote u{display:block;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400;font-size:15px}
+.cam>.sal.iz{right:auto}

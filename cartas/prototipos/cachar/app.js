@@ -4,7 +4,7 @@ const $ = document.getElementById('app'), q = s => $.querySelector(s), esc = s =
 const mem = { lee: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
 let L = mem.lee('id') || ({ ko: 'ko', en: 'en' }[navigator.language.slice(0, 2)] || 'es'), X = T[L];
 const COL = ['#CDEB45', '#8FC1FF', '#FFC02E', '#FF8064'], K = '#17150F', al = a => a[Math.floor(Math.random() * a.length)], baraja = a => a.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-const PROPIA = 99, clase = i => i === PROPIA ? 3 : Math.floor(i / POR), cosa = (d, i) => i === PROPIA ? [d.x, X.propiaExc, d.x, d.x, f(X.propiaLee, d)] : X.c[i], espera = ms => new Promise(r => setTimeout(r, ms)), f = (s, d) => s.replace(/\{(\w)\}/g, (_, k) => d[k]);
+const PROPIA = 99, clase = i => i === PROPIA ? 3 : Math.floor(i / POR), cosa = (d, i) => i === PROPIA ? [d.x, X.propiaExc, d.x, `“${d.x}”`, f(X.propiaLee, d)] : X.c[i], espera = ms => new Promise(r => setTimeout(r, ms)), f = (s, d) => s.replace(/\{(\w)\}/g, (_, k) => d[k]);
 
 // ---- sonido: todo sintetizado, sin archivos
 let ac; const nota = (a, b, d, v, tipo = 'sine') => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = tipo; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(); o.stop(t + d); } catch { } };
@@ -45,7 +45,9 @@ async function foto(d) {
 }
 
 // ---- pantallas
-const pinta = (h, c = 0) => { $.innerHTML = h; $.style.setProperty('--c', COL[c]); document.documentElement.lang = L; document.title = X.marca; };
+// Tras cambiar de pantalla se ignoran los toques un instante: el segundo de un doble toque no debe elegir nada.
+let cambio = 0; $.addEventListener('click', e => { if (Date.now() - cambio < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+const pinta = (h, c = 0) => { cambio = Date.now(); $.innerHTML = h; $.style.setProperty('--c', COL[c]); document.documentElement.lang = L; document.title = X.marca; };
 const presos = () => mem.lee('presos') || [], quienSoy = () => mem.lee('yo') || '', color = d => d.g.length ? clase(d.t) : 0, repite = (e, c) => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
 async function inicio() {
   const ya = presos();
@@ -114,11 +116,11 @@ async function resultado(d, nuevo) {
   if (nuevo) { son.foto(); const x = document.createElement('div'); x.className = 'flash'; $.append(x); setTimeout(() => x.remove(), 600); }
   q('.in').onclick = inicio; const ve = q('.ve'); if (ve) ve.onclick = () => { son.tic(); recibe(d); }; const em = q('.em'); if (em) em.onclick = () => { son.tic(); arma(); };
   const frase = i => { if (i === PROPIA) return `“${d.x}”`; const x = cosa(d, i)[3]; return x[0].toUpperCase() + x.slice(1); };
-  q('.ma').onclick = () => { son.tic(); manda(() => d.yo && hay ? f(X.msjYo, { a: cosa(d, d.t)[2] }) : hay ? f(X.msj, { n: d.n, y: frase(d.t), p: X.penas[d.p].replace(/^./, c => c.toLowerCase()) }) : f(X.msjLimpio, d), img, !d.yo, d); };
+  q('.ma').onclick = () => { son.tic(); manda(() => d.yo && hay ? f(X.msjYo, { a: cosa(d, d.t)[2] }) : hay ? f(X.msj, { n: d.n, y: frase(d.t), p: X.penas[d.p].replace(/^./, c => c.toLowerCase()) }) : d.yo ? X.msjYoLimpio : f(X.msjLimpio, d), img, !d.yo, d); };
 }
 function manda(texto, img, firma, d) {
   let archivo; if (img) { const b = atob(img.split(',')[1]); archivo = new File([Uint8Array.from(b, c => c.charCodeAt(0))], 'foto.jpg', { type: 'image/jpeg' }); } const compartir = SOLA && archivo && navigator.canShare?.({ files: [archivo] });
-  const v = document.createElement('div'); v.className = 'velo'; v.innerHTML = `<div class="hoja"><div class="env">${img ? `<img alt="" src="${img}">` : ''}<blockquote></blockquote></div>${img ? `<small>${compartir ? X.liga : X.guarda}</small>` : ''}${firma ? `<label class="fir">${X.firma}<input maxlength="14" autocomplete="off" placeholder="${X.firmaPh}" value="${esc(quienSoy())}"></label>` : ''}${compartir ? `<button class="bt fo">${X.foto}</button>` : ''}<a class="bt ${compartir ? 'cl' : ''}" target="_blank" rel="noopener">${X.wa}</a><button class="bt cl co">${X.copiar}</button><button class="bt tx ce">${X.cerrar}</button></div>`; $.append(v);
+  const v = document.createElement('div'); v.className = 'velo'; cambio = Date.now(); v.innerHTML = `<div class="hoja"><div class="env">${img ? `<img alt="" src="${img}">` : ''}<blockquote></blockquote></div>${img ? `<small>${compartir ? X.liga : X.guarda}</small>` : ''}${firma ? `<label class="fir">${X.firma}<input maxlength="14" autocomplete="off" placeholder="${X.firmaPh}" value="${esc(quienSoy())}"></label>` : ''}${compartir ? `<button class="bt fo">${X.foto}</button>` : ''}<a class="bt ${compartir ? 'cl' : ''}" target="_blank" rel="noopener">${X.wa}</a><button class="bt cl co">${X.copiar}</button><button class="bt tx ce">${X.cerrar}</button></div>`; $.append(v);
   const t = () => texto() + (firma && quienSoy() ? ` - ${quienSoy()}` : '') + (SOLA ? '\n' + liga(d && !d.yo && d.g.length ? d : null) : ''), pon = () => { const [txt, url] = t().split('\n'), bq = v.querySelector('blockquote'); bq.textContent = txt; if (url) { const u = document.createElement('u'); u.textContent = url.replace(/^https?:\/\//, ''); bq.append(u); } v.querySelector('a').href = 'https://wa.me/?text=' + encodeURIComponent(t()); }; pon(); const i = v.querySelector('input'); if (i) i.oninput = () => { mem.pon('yo', i.value.trim()); v.querySelector('.co').textContent = X.copiar; pon(); };
   v.onclick = async e => { if (e.target === v || e.target.matches('.ce')) v.remove(); else if (e.target.matches('.fo')) navigator.share({ files: [archivo], text: t() }).catch(() => { }); else if (e.target.matches('.co')) { let ok = true; try { await navigator.clipboard.writeText(t()); } catch { const a = document.createElement('textarea'); a.value = t(); v.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); } if (ok) e.target.textContent = X.copiado; } };
 }
@@ -126,9 +128,9 @@ function manda(texto, img, firma, d) {
 async function recibe(d, de) {
   const quien = de ?? quienSoy(), s = quien || X.anon, vuelve = () => { q('.in').onclick = () => { son.tic(); de != null ? inicio() : resultado(d, false); }; }, arr = `<div class="top"><span></span><button class="in">${de != null ? X.inicio : X.volver}</button></div>`, c = await foto(d);
   pinta(`${arr}<div class="por lle"><h1>${esc(f(X.llega, { s })).replace('\n', '<br>')}</h1></div><div class="mues"><img alt="" src="${c.toDataURL('image/jpeg', .9)}"></div><p class="lp">${esc(f(X.llegaP, d))}</p><div class="pie"><button class="bt ab">${X.defender}</button></div>`, color(d)); vuelve(); son.foto(); await new Promise(r => q('.ab').onclick = r);
-  const a = baraja([0, 1, 2, 3]); let k = 0; const n = (await escenas(d, [...d.g.filter(i => i !== d.t), d.t], { si: X.acepto, no: X.niego, rot: X.cargo, cara: 3, alSi: () => X.alAceptar[a[k++ % 4]], alNo: () => X.alNegar[a[k++ % 4]], feliz: v => v, otro: s })).length, m = d.g.length;
+  const a = baraja([0, 1, 2, 3]); let k = 0; const dichas = await escenas(d, [...d.g.filter(i => i !== d.t), d.t], { si: X.acepto, no: X.niego, rot: X.cargo, cara: 3, alSi: () => X.alAceptar[a[k++ % 4]], alNo: () => X.alNegar[a[k++ % 4]], feliz: v => v, otro: s }), n = dichas.length, m = d.g.length, apodos = l => l.map(i => cosa(d, i)[2]).join(' · ');
   pinta(`${arr}<div class="cam"><div class="fig">${gente(d.d, n ? 'Cheeky' : 'Angry')}</div><div class="pla">${esc(d.n)}</div></div><div class="caso fin"><h2>${X.fin(n, m)}</h2><p>${X.finT[n === m ? 0 : n ? 1 : 2]}</p>${bonito(d)}</div><div class="pie bl"><button class="bt vg">${esc(quien ? f(X.venganza, { s }) : X.toca)}</button><button class="bt tx re">${X.responder}</button></div>`, color(d)); vuelve(); son.sello();
-  q('.vg').onclick = () => { son.tic(); arma({ n: quien }); }; q('.re').onclick = () => { son.tic(); manda(() => X.resp(n, m)); };
+  q('.vg').onclick = () => { son.tic(); arma({ n: quien }); }; q('.re').onclick = () => { son.tic(); manda(() => X.resp(n, m) + (n ? ` ✓ ${apodos(dichas)}.` : '') + (n < m ? ` ✗ ${apodos(d.g.filter(i => !dichas.includes(i)))}.` : '')); };
 }
 const llego = location.hash.startsWith('#c=') && abre();
 if (llego) { history.replaceState(null, '', location.pathname); if (!mem.lee('id')) { L = llego[2]; X = T[L]; } recibe(llego[0], llego[1]); } else inicio();
