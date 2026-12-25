@@ -1,5 +1,6 @@
 #!/bin/bash
 # Abre el juego en el emulador, juega un poco, lo cierra y revisa que no se caiga.
+. tests/firme.sh
 set -e; A=com.yonghokvlee.lodesiempre; mkdir -p pruebas; adb install -r android/app/build/outputs/apk/debug/app-debug.apk; adb logcat -b all -c || true
 adb shell settings put global hide_error_dialogs 1; adb shell wm size 720x1600; adb shell wm density 320; # como un telefono barato, y liviano para la maquina de pruebas
  read -r W H < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')
