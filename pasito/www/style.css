@@ -52,10 +52,12 @@ a{color:var(--anil);display:inline-flex;align-items:center;min-height:44px;font-
 .puntosl,.pasos{padding-left:22px}.puntosl li,.pasos li{margin-bottom:10px}.cred{margin-top:32px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--crema);border-top:1px solid var(--raya);padding-bottom:env(safe-area-inset-bottom)}nav div{max-width:520px;margin:auto;display:grid;grid-template-columns:1fr 1fr}nav button{min-height:61px;text-align:center;color:var(--mid)}nav [aria-current]{color:var(--grana);font-weight:700}
 dialog{width:min(100% - 40px,440px);margin:auto;padding:26px 22px 22px;border:0;color:var(--anil);background:var(--crema)}dialog::backdrop{background:rgba(15,24,54,.6)}dialog h2{margin:0 0 8px;font-size:1.5625rem}
-@media (max-height:640px){.cuida{font-size:1rem;margin-top:6px}.paso{font-size:1.4375rem}h1{font-size:1.6875rem}.diga{font-size:1.3125rem}.rojo .escena{height:46vh;min-height:200px;margin-bottom:10px;margin-top:-54px!important}.rojo.fin .escena{height:174px;min-height:0}.rojo.casa1.v-hoy .escena{height:42vh}.ops{min-height:52px;margin-bottom:7px}.go{min-height:56px}.top{min-height:54px}body{font-size:1.0625rem}}
+@media (max-height:640px){.cuida{font-size:1rem;margin-top:6px}.paso{font-size:1.4375rem}h1{font-size:1.6875rem}.diga{font-size:1.3125rem}.rojo .escena{height:46vh;min-height:200px;margin-bottom:10px;margin-top:-54px!important}.rojo.fin .escena{height:174px;min-height:0}.v-hoy .rojo.casa1 .escena{height:37vh}.ops{min-height:52px;margin-bottom:7px}.go{min-height:56px}.top{min-height:54px}body{font-size:1.0625rem}}
 @media (max-height:460px){.rojo .escena,.rojo.fin .escena{height:calc(42vh + 54px);min-height:164px}.rojo footer{position:static}}
 @media (max-width:345px){.rojo .sal span{display:none}}
 @media (max-height:600px) and (min-height:461px){.rojo .escena{height:calc(31vh + 54px);min-height:0;margin-bottom:8px}.rojo.casa1 .escena{height:calc(28vh + 54px)}.rojo footer{padding-top:8px}}
 @media (max-height:600px){.rojo.fin footer{position:static}}
 @media (max-width:240px){.mosaico{grid-template-columns:1fr}}
 .grande .rojo footer,.grande .pegado{position:static}
+.casa1:has(+.bajo:not(:empty)){min-height:calc(100vh - 118px);min-height:calc(100dvh - 118px - env(safe-area-inset-bottom))}
+@media (max-height:700px){.v-hoy .rojo.casa1:has(+.bajo:not(:empty)) .escena{height:31vh;min-height:0}.v-hoy .rojo.casa1:has(+.bajo:not(:empty)) footer{padding-top:4px;padding-bottom:0}.casa1:has(+.bajo:not(:empty)){padding-bottom:4px}}
