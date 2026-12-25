@@ -9,9 +9,12 @@ const LUEGO = [[/\b(pasado manana|day after tomorrow)\b|모레/, 2], [/\b(manana
 const NUM = { una: 1, one: 1, dos: 2, two: 2, tres: 3, three: 3, cuatro: 4, four: 4, cinco: 5, five: 5, seis: 6, six: 6, siete: 7, seven: 7, ocho: 8, eight: 8, nueve: 9, nine: 9, diez: 10, ten: 10, once: 11, eleven: 11, doce: 12, twelve: 12 };
 const N = `(\\d{1,2}|${Object.keys(NUM).join('|')})`, MED = '(am|pm|a\\. ?m\\.?|p\\. ?m\\.?|(?:de|en|por) la (?:manana|tarde|noche)|in the (?:morning|afternoon|evening))';
 const FALTAN = [new RegExp(`(?:\\ba las? )?\\b${N} menos (cuarto|\\d{1,2})(?: ${MED})?(?![a-z\\d])`), new RegExp(`\\b(?:a )?(cuarto|\\d{1,2}) para las? ${N}(?: ${MED})?(?![a-z\\d])`)];
-const HORAS = [new RegExp(`(?:\\ba las?|\\bat|@) ?${N}(?:[:.](\\d{2})| y (media|cuarto))?(?: ?${MED})?(?![a-z\\d/])`), new RegExp(`\\b${N}[:.](\\d{2})()(?: ?${MED})?(?![a-z\\d])`), new RegExp(`\\b${N}(?: y (media|cuarto))? ?${MED}(?![a-z\\d])`)];
+const HORAS = [new RegExp(`(?:\\ba las?|\\bat|@) ?${N}(?:[:.](\\d{2})| y (media|cuarto))?(?: ?${MED})?(?![a-z\\d/])`), new RegExp(`\\b${N}[:.](\\d{2})()(?: ?${MED})?(?![a-z\\d])`), new RegExp(`\\b${N}(?: y (media|cuarto))? ?${MED}(?![a-z\\d])`), new RegExp(`\\b${N} y (media|cuarto)(?![a-z\\d])`)];
 const COREANA = /(오전|오후|아침|낮|저녁|밤)? ?(\d{1,2})시(?!간)(?: ?(반)| ?(\d{1,2})분)?(에)?/;
-const SOBRA = /^(para|con|cita|de|del|el|la|a|y|por|for|with|on|book|the|예약|님|에)$/, NOSE = /\b(ayer|antier|anteayer|yesterday|proximo|proxima|siguiente|que viene|que entra|next|menos|horas?|hours?|cada|every|semanas?|weeks?)\b|어제|다음|지난/;
+const SOBRA = /^(para|con|cita|unas|nails|de|del|el|la|a|y|por|for|with|on|book|the|예약|님|에)$/, NOSE = /\b(ayer|antier|anteayer|yesterday|proximo|proxima|siguiente|que viene|que entra|next|menos|horas?|hours?|cada|every|semanas?|weeks?)\b|어제|다음|지난/;
+
+/** «acrílicas» y «acrílico» son lo mismo; «pedicura» y «pedicure», también. */
+const raiz = w => w.replace(/[aeo]?s?$/, '');
 
 /** Con el día sabido, la hora que cae dentro del horario; si no hay forma de saber, de 7 de la mañana a 6 de la tarde. */
 function acomoda(s, d, h, m, med) {
@@ -22,7 +25,13 @@ function acomoda(s, d, h, m, med) {
 }
 
 /** { n, d, h, srv, tel, q, dur, eq }, { duda } si hay algo de fecha u hora que no se entiende, o null si es solo un nombre. `d` es el día que se está viendo. */
-export function lee(s, texto, d, t) {
+export function lee(s, texto, d, t) { const r = analiza(s, texto, d, t); return r?.duda ? { duda: true, n: comienzo(texto) } : r; }
+/** Aunque el día no se entienda, el nombre es lo que va antes de la primera fecha u hora. */
+function comienzo(texto) {
+  const l = texto.trim().split(/\s+/), f = l.findIndex(w => /\d/.test(w) || SEMANA.some(r => r.test(normal(w).replace(/[.,]/g, ''))) || NOSE.test(normal(w)) || LUEGO.some(([r]) => r.test(normal(w)))), n = f < 0 ? l : l.slice(0, f);
+  while (n.length && SOBRA.test(normal(n[0]))) n.shift(); while (n.length && SOBRA.test(normal(n.at(-1)))) n.pop(); return n.join(' ').replace(/[.,]+$/, '');
+}
+function analiza(s, texto, d, t) {
   let q = ' ' + normal(texto) + ' ', h = null, m = 0, med = '', dia = null, dicho = false, tel = '', precio = 0, dur = 0, eq = '';
   const quita = r => { const k = r.exec(q); if (k) q = q.slice(0, k.index) + ' · ' + q.slice(k.index + k[0].length); return k; };
   const num = v => NUM[v] || +v, min = v => v === 'media' ? 30 : v === 'cuarto' ? 15 : +v || 0, duda = { duda: true };
@@ -33,7 +42,7 @@ export function lee(s, texto, d, t) {
   for (const p of equipo(s)) if (!eq && quita(new RegExp(` (?:con|with) ${normal(p.n).replace(/[^\p{L}\p{N} ]/gu, '.')}(?= )`, 'u'))) eq = p.id;
   // Fechas con mes: «28 de diciembre», «December 28», «12월 28일», «28/12»
   if ((k = quita(/(\d{1,2})월 ?(\d{1,2})일/))) { dia = fecha(+k[2], +k[1]); if (!dia) return duda; } else if ((k = quita(new RegExp(`(?:\\b(?:el|dia) )?\\b(\\d{1,2})(?:st|nd|rd|th)? (?:de |of )?(${MES})\\b`)))) { dia = fecha(+k[1], numMes(k[2])); if (!dia) return duda; } else if ((k = quita(new RegExp(`(?:\\bon )?\\b(${MES}) (\\d{1,2})(?:st|nd|rd|th)?\\b(?![:.]\\d| ?[ap]m)`)))) { dia = fecha(+k[2], numMes(k[1])); if (!dia) return duda; } else if ((k = quita(/(?<= )(\d{1,2})\/(\d{1,2})(?= )/))) { dia = s.cfg.lang === 'en' || s.cfg.lang === 'ko' ? fecha(+k[2], +k[1]) : fecha(+k[1], +k[2]); if (!dia) return duda; }
-  if ((k = quita(FALTAN[0]))) { h = num(k[1]); m = -min(k[2]); med = k[3] || ''; } else if ((k = quita(FALTAN[1]))) { h = num(k[2]); m = -min(k[1]); med = k[3] || ''; } else if ((k = quita(COREANA))) { h = +k[2]; m = k[3] ? 30 : +k[4] || 0; med = k[1] || ''; } else if ((k = quita(HORAS[0]))) { h = num(k[1]); m = min(k[2] || k[3]); med = k[4] || ''; } else if ((k = quita(HORAS[1]))) { h = num(k[1]); m = min(k[2]); med = k[4] || ''; } else if ((k = quita(HORAS[2]))) { h = num(k[1]); m = min(k[2]); med = k[3]; }
+  if ((k = quita(FALTAN[0]))) { h = num(k[1]); m = -min(k[2]); med = k[3] || ''; } else if ((k = quita(FALTAN[1]))) { h = num(k[2]); m = -min(k[1]); med = k[3] || ''; } else if ((k = quita(COREANA))) { h = +k[2]; m = k[3] ? 30 : +k[4] || 0; med = k[1] || ''; } else if ((k = quita(HORAS[0]))) { h = num(k[1]); m = min(k[2] || k[3]); med = k[4] || ''; } else if ((k = quita(HORAS[1]))) { h = num(k[1]); m = min(k[2]); med = k[4] || ''; } else if ((k = quita(HORAS[2]))) { h = num(k[1]); m = min(k[2]); med = k[3]; } else if ((k = quita(HORAS[3]))) { h = num(k[1]); m = min(k[2]); }
   if ((k = quita(/(?<= )(\d{1,2})(?:[.,](5))? ?(?:horas?|hours?|hrs?|시간)( y media)?(?= )/))) dur = +k[1] * 60 + (k[2] || k[3] ? 30 : 0); if ((k = quita(/(?<= )(\d{1,3}) ?(?:min|minutos|minutes|mins|분)(?= )/))) dur += +k[1];
   if (h !== null) dicho = true;
   for (const [r, n] of LUEGO) if (dia === null && quita(r)) dia = mas(t.d, n);
@@ -51,7 +60,7 @@ export function lee(s, texto, d, t) {
   // Servicios: el nombre completo en cualquier lugar, o su comienzo si no es la primera palabra
   const srv = []; let r = ' ' + p.join(' ') + ' ';
   for (const v of s.srv.filter(v => !v.off).sort((a, b) => b.n.length - a.n.length)) { const n = normal(v.n), en = r.indexOf(' ' + n + ' '); if (en >= 0) { srv.push(v.id); r = r.slice(0, en) + ' · ' + r.slice(en + n.length + 1); } }
-  p = r.split(' ').filter(Boolean); p.forEach((w, z) => { if (!z || w.length < 3 || srv.length) return; const v = s.srv.find(v => !v.off && normal(v.n).startsWith(w)); if (v) { srv.push(v.id); p[z] = '·'; } });
+  p = r.split(' ').filter(Boolean); p.forEach((w, z) => { if (!z || w.length < 3 || srv.length) return; const v = s.srv.find(v => !v.off && normal(v.n).startsWith(w)) || w.length > 4 && s.srv.find(v => !v.off && raiz(normal(v.n)) === raiz(w)); if (v) { srv.push(v.id); p[z] = '·'; } });
   // Lo que queda junto es el nombre, tal como se escribió. Si quedan dos pedazos, algo no se entendió
   const tramos = p.join(' ').split('·').map(z => { const w = z.trim().split(' ').filter(Boolean); while (w.length && SOBRA.test(w[0])) w.shift(); while (w.length && SOBRA.test(w.at(-1))) w.pop(); return w.join(' ').replace(/^[.,]+|[.,]+$/g, ''); }).filter(Boolean), nn = tramos[0] || '';
   if (tramos.length > 1 || /\d/.test(nn)) return duda;

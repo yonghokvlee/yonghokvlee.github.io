@@ -329,3 +329,11 @@ input[type=search]::-webkit-search-cancel-button { display: none; }
 @media (max-width: 340px) { .hr.oc b { font-size: 11px; } .tabla { gap: 5px; } }
 .accion .b[data-c] { flex-basis: 100%; }
 .toca { left: calc(var(--l) + 16px); width: auto; right: 24px; background: none; }
+/* Cantidad y dinero, cada uno en su columna */
+dd { display: flex; } dd small { min-width: 28px; text-align: right; } dd span { min-width: 68px; text-align: right; font-variant-numeric: tabular-nums; }
+.personas b { white-space: normal; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.nadie { position: absolute; z-index: 1; top: 24px; left: 0; right: 0; text-align: center; color: var(--gris); font-size: 16px; }
+.queda1 small { display: block; } .tres.dos { grid-template-columns: 1fr 1fr; margin-bottom: 12px; }
+@media (max-width: 340px) { .dosligas { flex-direction: column; align-items: center; } .dosligas .liga { min-height: 40px; padding: 4px 0; } }
+@media (max-height: 600px) { .portada .oficios { margin-top: 6px; } .portada .oficios h2 { margin-bottom: 0; } .portada .oficios button { min-height: 44px; } .portada > .b { min-height: 48px; margin-top: 10px; } .portada nav button { min-height: 40px; } }
+.libre.ido { background: none; pointer-events: auto; }

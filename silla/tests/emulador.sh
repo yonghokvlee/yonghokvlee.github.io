@@ -5,6 +5,8 @@ falla() { adb exec-out screencap -p > pruebas/falla.png || true; adb logcat -d >
 adb root; sleep 3; adb wait-for-device; adb shell setprop persist.sys.timezone America/Guatemala
 # A las 8 de la mañana: más tarde, el aviso de la primera cita del día ya habría pasado
 adb shell settings put global auto_time 0; adb shell date "$(date +%m%d)0800$(date +%Y)"; adb shell date
+# El emulador lento a veces tapa todo con «Pixel Launcher isn't responding»; los cierres de la app se siguen buscando en el registro
+adb shell settings put global hide_error_dialogs 1
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk; adb logcat -c || true
 ( cd pruebas && maestro test ../tests/flujo.yaml ) || falla
 # Se abre con am start, que dice si la app arrancó: launchApp de Maestro volvió al inicio sin arrancarla y sin avisar
