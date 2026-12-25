@@ -1,6 +1,6 @@
 // Inventa nudos y solo entrega los que el estudio exacto puede resolver sin ayudas.
 // Lo usan la herramienta que hace la campaña y la app, para los nudos sin fin.
-import { ANCHO, ALTO, PASO, curva, preparar, estudiar, reposo, tope } from './nucleo.js';
+import { ANCHO, ALTO, PASO, curva, preparar, estudiar, reposo, tope, valores } from './nucleo.js';
 
 const GROSOR = 13;
 export function azar(sem) { let a = sem >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -162,8 +162,7 @@ export function nudo(sem, { hilos, colores, carretes, lmin = 170, lmax = 360, me
 
 /** Plan de la campaña: sube, da un respiro, vuelve a subir. */
 export function plan(i) {
-  if (i === 1) return { hilos: 4, colores: 3, carretes: 2, lmin: 220, lmax: 340, meta: 0.9 };
-  if (i === 2) return { hilos: 5, colores: 3, carretes: 2, lmin: 200, lmax: 340, meta: 0.9 };
+  if (i === 2) return { hilos: 4, colores: 3, carretes: 2, lmin: 220, lmax: 340, meta: 0.9 };
   // Sube despacio: casi todo sale solo hasta el 10, y las olas crecen poco a poco hasta el 125.
   const t = Math.min(1, i / 170), ola = Math.min(1, 0.04 + i / 130), fase = i % 10;
   const pico = [0.1, 0.25, 0.5, 0.2, 0.55, 0.75, 0.3, 0.65, 1, 0.45][fase] * ola;
@@ -195,30 +194,53 @@ function conGato(o, r, meta) {
   return mejor && mejor.v < 0.35 ? mejor : null;
 }
 
-/** El segundo y el tercero enseñan una regla cada uno; deben dar pie a verla. */
-function leccion(i, nv) {
-  const n = preparar(nv), e = estudiar(n), sale = (h) => reposo(n, [h.id])[h.id] >= h.largo;
-  if (i === 1) return e.azar < 1 && n.hilos.filter(sale).length === 1; // dos carretes, tres colores: se puede atascar
-  return n.colores.some((c) => { const hs = n.hilos.filter((h) => h.color === c), p = reposo(n, hs.map((h) => h.id)); return hs.length > 1 && hs.every((h) => p[h.id] >= h.largo); }); // un color de dos hilos que sale completo
+/** El tercero enseña los carretes: con dos para tres colores, se puede atascar. */
+function leccion(nv) {
+  const n = preparar(nv), e = estudiar(n); return e.azar < 1 && n.hilos.filter((h) => reposo(n, [h.id])[h.id] >= h.largo).length === 1;
 }
 /** El primer nudo está hecho a mano: cuatro hilos sujetos por uno solo. Al quitarlo salen los cuatro juntos. */
 function primero() {
-  const q = [[0, [318, 92, 262, 78, 204, 96, 146, 82, 92, 98, 40, 84]], [1, [326, 172, 268, 188, 208, 168, 150, 186, 96, 170, 36, 188]], [0, [316, 262, 260, 246, 202, 266, 144, 250, 90, 268, 42, 252]], [1, [324, 340, 264, 356, 206, 336, 148, 354, 94, 338, 38, 352]], [2, [214, 420, 236, 372, 222, 310, 240, 248, 220, 186, 238, 124, 222, 66, 234, 24]]];
-  const P = q.map((t) => curva(t[1])), x = []; for (let i = 0; i < 4; i++) for (const c of cruces(P[4], P[i], false)) x.push([4, Math.round(c.sa), i, Math.round(c.sb)]);
-  return { k: 3, t: q, x, d: 1, h: 1 };
+  const q = [[0, [318, 92, 262, 78, 204, 96, 146, 82, 92, 98, 40, 84]], [1, [326, 172, 268, 188, 208, 168, 150, 186, 96, 170, 36, 188]], [0, [316, 262, 260, 246, 202, 266, 144, 250, 90, 268, 42, 252]], [1, [324, 340, 264, 356, 206, 336, 148, 354, 94, 338, 38, 352]], [2, [234, 24, 222, 66, 238, 124, 220, 186, 240, 248, 222, 310, 236, 372, 214, 420]]];
+  return aMano(q, 4, [0, 1, 2, 3]);
 }
+/** El segundo también: tres hilos bajo uno, y uno suelto. Quien jala primero el de encima aprende a dejarlo para el final. */
+function segundo() {
+  const q = [[0, [86, 346, 70, 290, 92, 232, 74, 172, 90, 112, 78, 54]], [1, [176, 52, 192, 110, 170, 170, 190, 232, 172, 292, 186, 348]], [0, [282, 348, 266, 290, 288, 232, 268, 172, 286, 112, 272, 54]], [2, [26, 214, 80, 196, 134, 214, 188, 194, 242, 212, 296, 196, 338, 206]], [1, [66, 412, 124, 398, 182, 414, 240, 398, 300, 410]]];
+  return aMano(q, 3, [0, 1, 2]);
+}
+function aMano(q, encima, debajo) {
+  const P = q.map((t) => curva(t[1])), x = []; for (const i of debajo) for (const c of cruces(P[encima], P[i], false)) x.push([encima, Math.round(c.sa), i, Math.round(c.sb)]);
+  const nv = { k: 3, t: q, x, d: 1, h: 1 }, n = preparar(nv); return { ...nv, m: tope(n, estudiar(n)) };
+}
+/**
+ * La meta del nivel: cuántos hilos hay que soltar de un jalón. Se prueba con alguien que casi siempre deja hilos
+ * esperando pero no planea; se queda la más grande que esa persona logra al menos `facil` de las veces.
+ */
+export function metaDe(n, est, facil, sem = 1) {
+  const r = azar(sem), T = tope(n, est); let m = Math.min(3, T);
+  for (let g = m + 1; g <= Math.min(T, 8); g++) {
+    let ok = 0; for (let q = 0; q < 60; q++) for (let jal = []; ;) {
+      const v = valores(n, est, jal), k = Object.keys(v); if (!k.length) break; if (k.some((h) => v[h] >= g)) { ok++; break; }
+      const z = k.filter((h) => v[h] === 0), u = z.length && r() < 0.7 ? z : k; jal = [...jal, +u[Math.floor(r() * u.length)]];
+    }
+    if (ok / 60 >= facil) m = g;
+  }
+  return m;
+}
+/** Qué tan seguido debe salir a la primera: muy seguido al empezar, con un pico en el último de cada diez. */
+export const facilDe = (i) => (i < 8 ? 0.75 : i < 40 ? 0.62 : i < 120 ? 0.52 : 0.42) - (i > 8 && i % 10 === 9 ? 0.2 : i > 8 && i % 5 === 4 ? 0.1 : 0);
 /** Prueba semillas hasta obtener un nudo que cumple. Mismo índice, mismo nudo. */
 export function hacer(clase, i) {
-  if (clase === 'c' && i === 0) return primero();
+  if (clase === 'c' && i < 2) return i ? segundo() : primero();
   const p = clase === 'c' ? plan(i) : planDiario(i), base = clase === 'c' ? 1000 + i * 101 : 9000000 + i * 131;
   // De varios nudos buenos se queda el que permite el golpe más grande. En el teléfono (nivel 300 en adelante) basta el primero.
   const quiere = clase === 'c' && i < 3 ? 3 : i < 8 && clase === 'c' ? 5 : i < 20 && clase === 'c' ? 6 : 7, tandas = clase === 'c' && i >= 300 ? 1 : 4; let mejor = null, van = 0;
   for (let s = 0; s < 60; s++) {
     let o = nudo(base + s * 7919, p); if (o && p.gato) o = conGato(o, azar(base + s), p.meta);
-    if (o && (clase !== 'c' || i > 2 || leccion(i, o.nv))) {
+    if (o && (clase !== 'c' || i > 2 || leccion(o.nv))) {
       const n = preparar(o.nv), g = tope(n, estudiar(n)); if (!mejor || g > mejor.g) mejor = { g, nv: { ...o.nv, d: +o.azar.toFixed(3), h: +o.hum.toFixed(2) } };
       if (g >= quiere || ++van >= tandas) break;
     }
   }
-  return mejor && mejor.nv;
+  if (!mejor) return null; const n = preparar(mejor.nv); return { ...mejor.nv, m: metaDe(n, estudiar(n), clase === 'c' ? facilDe(i) : 0.5, base) };
 }

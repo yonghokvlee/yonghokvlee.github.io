@@ -1,0 +1,5 @@
+FluidR3 GM SoundFont, by Frank Wen.
+Converted to MP3 by Benjamin Gleitzman (https://github.com/gleitz/midi-js-soundfonts).
+Licensed under the Creative Commons Attribution 3.0 United States License:
+https://creativecommons.org/licenses/by/3.0/us/
+Changes: 37 single notes were trimmed, mixed to mono and re-encoded.

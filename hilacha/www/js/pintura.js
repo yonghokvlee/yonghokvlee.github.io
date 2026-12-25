@@ -1,4 +1,5 @@
 // Todo lo que se dibuja en el lienzo: mezclilla, hilos torcidos, botones y carretes.
+import { dibujo, bobina } from './lana.js';
 export const TONOS = [
   { base: '#E8372C', claro: '#FF8A78', oscuro: '#8E130F' }, // rojo
   { base: '#FFC52B', claro: '#FFE999', oscuro: '#A66A00' }, // amarillo
@@ -11,7 +12,7 @@ export const TONOS = [
   { base: '#93A0B5', claro: '#D5DCE8', oscuro: '#4C586D' }, // color escondido
 ];
 export const tono = (c) => TONOS[c];
-export const GROSOR = 16;
+export const GROSOR = 19;
 
 export function mezclilla(lado = 256, { base, pana } = { base: [31, 52, 88] }) {
   const c = document.createElement('canvas'); c.width = c.height = lado;
@@ -77,28 +78,13 @@ export function alfiler(g, x, y, c, r = 8.5) {
 
 /** Carrete de madera visto de frente. lleno 0..1, giro en radianes. */
 export function carrete(g, x, y, h, c, lleno, giro = 0) {
-  const w = h * 0.72, al = h * 0.13, cx = x, arriba = y - h / 2;
-  g.save();
-  g.fillStyle = 'rgba(5,11,26,.4)'; g.beginPath(); g.ellipse(cx + 3, y + h / 2 + 2, w * 0.52, h * 0.09, 0, 0, 7); g.fill();
-  const madera = (yy) => {
-    g.fillStyle = '#A9713A'; g.beginPath(); g.roundRect(cx - w / 2, yy, w, al, al * 0.4); g.fill();
-    g.fillStyle = '#E5B174'; g.beginPath(); g.roundRect(cx - w / 2, yy, w, al * 0.62, al * 0.35); g.fill();
-  };
-  g.fillStyle = '#C88F54'; g.fillRect(cx - w * 0.17, arriba + al, w * 0.34, h - al * 2);
-  g.fillStyle = 'rgba(80,40,10,.35)'; g.fillRect(cx + w * 0.06, arriba + al, w * 0.11, h - al * 2);
-  if (c !== null && lleno > 0) {
-    const t = tono(c), an = w * (0.36 + 0.5 * Math.min(1, lleno)), y0 = arriba + al, hh = h - al * 2;
-    g.save(); g.beginPath(); g.roundRect(cx - an / 2, y0, an, hh, an * 0.12); g.clip();
-    g.fillStyle = t.base; g.fillRect(cx - an / 2, y0, an, hh);
-    g.fillStyle = t.claro; g.globalAlpha = 0.5; g.fillRect(cx - an * 0.3, y0, an * 0.16, hh);
-    g.fillStyle = t.oscuro; g.globalAlpha = 0.35; g.fillRect(cx + an * 0.28, y0, an * 0.24, hh);
-    g.globalAlpha = 0.55; g.strokeStyle = t.oscuro; g.lineWidth = Math.max(1, h * 0.022); g.beginPath();
-    const p = h * 0.085, f = ((giro * p) / 3) % p;
-    for (let q = -p + f; q < hh + p; q += p) { g.moveTo(cx - an / 2, y0 + q); g.lineTo(cx + an / 2, y0 + q + p * 0.55); } g.stroke();
-    g.restore();
-  }
-  madera(arriba); madera(arriba + h - al);
-  g.restore();
+  const u = h / 100, d = dibujo('madera');
+  g.fillStyle = 'rgba(5,11,26,.4)'; g.beginPath(); g.ellipse(x + 2 * u, y + 52 * u, 38 * u, 7 * u, 0, 0, 7); g.fill();
+  g.drawImage(d, x - 40 * u, y - 56 * u, 80 * u, 112 * u);
+  if (c === null || lleno <= 0) return;
+  // El hilo engorda al llenarse; correr la imagen una vuelta (6 unidades) hace que gire.
+  const b = bobina(tono(c)), k = b.width / 80, an = (17 + 14 * Math.min(1, lleno)) * u, corre = 6 + (((giro * 2) % 6) + 6) % 6;
+  g.save(); g.beginPath(); g.roundRect(x - an, y - 37.5 * u, an * 2, 75 * u, 5 * u); g.clip(); g.drawImage(b, 9 * k, corre * k, 62 * k, 75 * k, x - an, y - 37.5 * u, an * 2, 75 * u); g.restore();
 }
 
 export function pespunte(g, x0, y0, x1, y1, w = 2.4) {
@@ -123,22 +109,7 @@ export function encima(g, pts, centro, medio, desde, t, w = GROSOR, brillo = 0) 
 
 /** Dedal, la gata del taller, dormida (sueno 1) o despierta (sueno 0). Centro x,y; mide unas 60 unidades. */
 export function gata(g, x, y, { e = 1, t = 0, sueno = 1, mira = 1 } = {}) {
-  const resp = 1 + Math.sin(t * 1.9) * 0.022 * sueno, B = '#F7F1E6', N = '#3A3331', O = '#E58B3C', L = '#2a2422';
-  g.save(); g.translate(x, y); g.fillStyle = 'rgba(5,11,26,.38)'; g.beginPath(); g.ellipse(3 * e, 7 * e, 31 * e, 23 * e, 0, 0, 7); g.fill();
-  g.scale(e * mira, e); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = L; g.lineWidth = 2;
-  // cuerpo enrollado
-  g.save(); g.scale(resp, resp); g.fillStyle = B; g.beginPath(); g.ellipse(2, 1, 29, 21.5, 0.06, 0, 7); g.fill(); g.save(); g.clip();
-  g.fillStyle = O; g.beginPath(); g.ellipse(19, -11, 17, 14, 0.5, 0, 7); g.fill(); g.fillStyle = N; g.beginPath(); g.ellipse(-3, -19, 13, 9, -0.2, 0, 7); g.fill(); g.beginPath(); g.ellipse(27, 13, 11, 9, 0, 0, 7); g.fill(); g.restore();
-  g.beginPath(); g.ellipse(2, 1, 29, 21.5, 0.06, 0, 7); g.stroke(); g.restore();
-  // cola
-  const c = Math.sin(t * (sueno ? 0.9 : 6)) * (sueno ? 1.5 : 6); const cola = () => { g.beginPath(); g.moveTo(28, 9); g.bezierCurveTo(27, 25 + c, 2, 29 + c, -10, 19 + c); };
-  cola(); g.strokeStyle = L; g.lineWidth = 12; g.stroke(); g.strokeStyle = O; g.lineWidth = 8.5; g.stroke(); g.strokeStyle = N; g.lineWidth = 8.5; g.beginPath(); g.moveTo(-6, 21.5 + c); g.lineTo(-10, 19 + c); g.stroke();
-  // cabeza
-  g.save(); g.translate(-15, 2 - (1 - sueno) * 9); g.rotate(sueno ? 0.16 : 0); g.strokeStyle = L; g.lineWidth = 2;
-  for (const [q, col] of [[-1, N], [1, O]]) { g.fillStyle = col; g.beginPath(); g.moveTo(q * 4, -11); g.lineTo(q * 12.5, -20); g.lineTo(q * 14, -4); g.closePath(); g.fill(); g.stroke(); }
-  g.fillStyle = B; g.beginPath(); g.ellipse(0, 0, 15, 12.5, 0, 0, 7); g.fill(); g.save(); g.clip(); g.fillStyle = N; g.beginPath(); g.ellipse(-11, -9, 11, 9, 0.4, 0, 7); g.fill(); g.fillStyle = O; g.beginPath(); g.ellipse(12, -9, 9, 9, 0, 0, 7); g.fill(); g.restore(); g.beginPath(); g.ellipse(0, 0, 15, 12.5, 0, 0, 7); g.stroke();
-  if (sueno) { g.lineWidth = 1.8; for (const q of [-1, 1]) { g.strokeStyle = q < 0 ? '#fff' : L; g.beginPath(); g.arc(q * 6.5, -1, 3.2, 0.25, Math.PI - 0.25); g.stroke(); } }
-  else for (const q of [-1, 1]) { g.fillStyle = '#BFE36B'; g.beginPath(); g.arc(q * 6, -1, 4, 0, 7); g.fill(); g.lineWidth = 1.2; g.strokeStyle = L; g.stroke(); g.fillStyle = L; g.beginPath(); g.ellipse(q * 6, -1, 1.5, 3.2, 0, 0, 7); g.fill(); }
-  g.fillStyle = '#E8798B'; g.beginPath(); g.moveTo(-2, 3.5); g.lineTo(2, 3.5); g.lineTo(0, 5.8); g.fill();
-  g.strokeStyle = L; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, 5.8); g.quadraticCurveTo(-1.5, 8.5, -4, 7.5); g.moveTo(0, 5.8); g.quadraticCurveTo(1.5, 8.5, 4, 7.5); g.stroke(); g.restore(); g.restore();
+  const r = 1 + Math.sin(t * 1.9) * 0.022 * sueno, k = 0.88 * e;
+  g.save(); g.translate(x, y); g.fillStyle = 'rgba(5,11,26,.36)'; g.beginPath(); g.ellipse(3 * e, 6 * e, 32 * e, 24 * e, 0, 0, 7); g.fill();
+  g.scale(k * r * mira, k * r); g.drawImage(dibujo(sueno ? 'dormida' : 'despierta'), -47, -37, 88, 72); g.restore();
 }

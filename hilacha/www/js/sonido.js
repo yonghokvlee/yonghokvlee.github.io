@@ -1,4 +1,4 @@
-// Sonidos hechos con Web Audio: nada grabado, nada que descargar.
+// Los efectos se hacen con Web Audio. La música se toca aquí mismo, nota por nota, con instrumentos grabados (www/son).
 let ac, sal, ruido, prendido = true, activo = null;
 export const sonar = (v) => { prendido = v; if (sal) sal.gain.value = v ? 0.55 : 0; };
 export function despertar() {
@@ -56,22 +56,34 @@ export function miau() {
   g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(0.32, T + 0.06); g.gain.setValueAtTime(0.3, T + 0.26); g.gain.linearRampToValueAtTime(0, T + 0.48); o.connect(b); b.connect(g); g.connect(sal); o.start(T); o.stop(T + 0.5);
 }
 
-/* ---------- Música inventada nota por nota: marimba con ritmo de cumbia, o calimba tranquila ---------- */
-let conMusica = true, mus = null, sigT = 0, compas = 0, voz = 4, estilo = 'alegre', amb = { id: 'taller' }, tema = null;
-const ACORDES = [[0, 4, 7, 11], [9, 12, 16, 19], [5, 9, 12, 16], [7, 11, 14, 17]], PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+/* ---------- Música propia: cumbia alegre, o guitarra y calimba tranquilas ---------- */
+let conMusica = true, mus = null, sigT = 0, compas = 0, estilo = 'alegre', amb = { id: 'taller' }, tema = null;
 // Vueltas de acordes [grado, menor]. Cada lugar usa una.
 const VUELTAS = [[[0, 0], [5, 0], [7, 0], [0, 0]], [[9, 1], [5, 0], [0, 0], [7, 0]], [[0, 0], [9, 1], [5, 0], [7, 0]], [[9, 1], [7, 0], [5, 0], [4, 0]], [[0, 0], [7, 0], [9, 1], [5, 0]]];
 export function musica(v) { conMusica = v; if (mus) mus.gain.setTargetAtTime(v ? 1 : 0, ac.currentTime, 0.4); }
 /** Cambia el ánimo: cual = 'alegre' o 'calma'; lugar = { id, tono, vel, menor, lleno } del capítulo. */
 export function ambiente(cual, lugar = amb) { if (cual !== estilo || lugar.id !== amb.id) { tema = null; compas = 0; } estilo = cual; amb = lugar; }
-function lamina(f, T, v, dur = 1) {
-  for (const [m, a, d] of [[1, 1, 1.9 * dur], [5.4, 0.1, 0.12], [2, 0.12, 0.8 * dur]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v * a, T + 0.006); g.gain.exponentialRampToValueAtTime(0.0006, T + d); o.connect(g); g.connect(mus); o.start(T); o.stop(T + d + 0.05); }
+/* Cada instrumento tiene pocas notas grabadas; las demás salen de la más cercana. */
+const FUERZA = { marimba: 4, bass: 1.7, guitar: 3.2, accordion: 4.4, kalimba: 6, tom: 1.8, woodblock: 2, agogo: 2 };
+const NOTAS = { marimba: [60, 63, 66, 69, 72, 75, 78, 81, 84], bass: [36, 40, 44, 48], guitar: [48, 52, 56, 60, 64, 68, 72], accordion: [60, 64, 68, 72, 76, 80, 84], kalimba: [60, 64, 68, 72, 76, 80], tom: [48, 57], woodblock: [72], agogo: [72] }, son = {};
+async function cargarNotas(ctx) {
+  await Promise.all(Object.entries(NOTAS).flatMap(([i, ms]) => ms.map(async (m) => {
+    const n = `${i}-${m}`; try { const r = await fetch(window.SONIDOS?.[n] || `son/${n}.mp3`), b = await ctx.decodeAudioData(await r.arrayBuffer()), d = b.getChannelData(0); let k = 0; while (k < d.length && Math.abs(d[k]) < 0.012) k++; son[n] = { b, desde: k / b.sampleRate }; } catch { /* sin esa nota la música sigue */ }
+  })));
 }
-function colchon(ac0, T, d, k) { for (const s of ac0.slice(0, 3)) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 131 * k * 2 ** (s / 12); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(0.028, T + d * 0.4); g.gain.linearRampToValueAtTime(0, T + d * 1.15); o.connect(g); g.connect(mus); o.start(T); o.stop(T + d * 1.2); } }
-function marimba(f, T, v) { for (const [m, a, d] of [[1, 1, 0.42], [4, 0.28, 0.1], [9.2, 0.07, 0.04]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v * a, T + 0.003); g.gain.exponentialRampToValueAtTime(0.0005, T + d); o.connect(g); g.connect(mus); o.start(T); o.stop(T + d + 0.02); } }
-function bajo(f, T, d) { const o = ac.createOscillator(), b = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; b.type = 'lowpass'; b.frequency.value = 520; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(0.15, T + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, T + d); o.connect(b); b.connect(g); g.connect(mus); o.start(T); o.stop(T + d + 0.02); }
+/** Toca una nota (hz) con un instrumento. pan: de -1 a 1. */
+function taner(ins, f, T, v, d = 1, pan = 0) {
+  const m = 69 + 12 * Math.log2(f / 440), c = NOTAS[ins].reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a)), q = son[`${ins}-${c}`]; if (!q) return;
+  const s = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner(); s.buffer = q.b; s.playbackRate.value = 2 ** ((m - c) / 12); p.pan.value = pan; v *= FUERZA[ins];
+  g.gain.setValueAtTime(v, T); g.gain.setValueAtTime(v, T + d); g.gain.exponentialRampToValueAtTime(0.0008, T + d + 0.09); s.connect(g); g.connect(p); p.connect(mus); s.start(T, q.desde); s.stop(T + d + 0.12);
+}
 function golpe(f0, f1, T, d, v) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f0, T); o.frequency.exponentialRampToValueAtTime(f1, T + d * 0.5); g.gain.setValueAtTime(v, T); g.gain.exponentialRampToValueAtTime(0.0008, T + d); o.connect(g); g.connect(mus); o.start(T); o.stop(T + d + 0.02); }
-function guiro(T, d, v) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = ruido; b.type = 'bandpass'; b.frequency.value = 5200; b.Q.value = 1.4; g.gain.setValueAtTime(0.0008, T); g.gain.linearRampToValueAtTime(v, T + d * 0.35); g.gain.exponentialRampToValueAtTime(0.0006, T + d); s.connect(b); b.connect(g); g.connect(mus); s.start(T, Math.random() * 0.8); s.stop(T + d + 0.02); }
+function guiro(T, d, v) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = ruido; b.type = 'bandpass'; b.frequency.value = 5200; b.Q.value = 1.4; g.gain.setValueAtTime(0.0008, T); g.gain.linearRampToValueAtTime(v, T + d * 0.35); g.gain.exponentialRampToValueAtTime(0.0006, T + d); s.connect(b); b.connect(g); g.connect(mus); s.start(T, (T * 7.3) % 0.8); s.stop(T + d + 0.02); }
+/** Qué tan lleno está el jalón que se prepara, de 0 a 1: la banda se va sumando. */
+let animo = 0, fiestaHasta = -1;
+export const tension = (x) => { animo = x; };
+/** El jalón grande: un silencio cortito y entra toda la banda por cuatro compases. */
+export function estallar() { if (!ac || estilo !== 'alegre') return; compas = Math.ceil(compas / 32) * 32; fiestaHasta = compas + 32; animo = 0; if (ac.state === 'running') sigT = Math.max(sigT, ac.currentTime + 0.45); }
 /** La tonada de cada lugar: siempre la misma para ese lugar, así se vuelve conocida. */
 function componer() {
   let s = [...(amb.id || 'x')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 99991, 7) + 3; const az = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -79,27 +91,45 @@ function componer() {
   const r1 = RIT[Math.floor(az() * 5)], r2 = RIT[Math.floor(az() * 5)], a = frase(r1, 5), b = [...a.slice(0, 10), ...frase(r1, 4).slice(10)], c = frase(r2, 7);
   return { vuelta: VUELTAS[amb.menor ? 3 : Math.floor(az() * 5)], frases: [a, b, a, c] };
 }
+const GRADOS = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+/** Cumbia: bajo, güira y guitarra a contratiempo siempre; la melodía pasa de la marimba al acordeón y de regreso. */
 function pasoAlegre(T, c, k) {
-  tema ||= componer(); const p = compas % 16, bloque = compas >> 4, parte = (bloque >> 2) % 6, [gr, men] = tema.vuelta[bloque % 4], q = p % 8, base = 131 * k * 2 ** ((gr > 6 ? gr - 12 : gr) / 12), suave = parte === 3; // un descanso cada tanto
-  if (q === 0) bajo(base / 2, T, c * 3); if (q === 4) bajo(base / 2 * 2 ** ((men ? 3 : 4) / 12), T, c * 1.8); if (q === 6) bajo(base / 2 * 2 ** (7 / 12), T, c * 1.8);
-  if (!suave) { if (q % 4 === 0) golpe(118, 48, T, 0.17, 0.2); if (q === 3 || q === 6 || q === 7) golpe(q === 3 ? 330 : 262, q === 3 ? 230 : 190, T, 0.11, 0.055); }
-  if (q % 2 === 0) guiro(T, c * 0.95, suave ? 0.016 : 0.034); else { guiro(T, c * 0.32, suave ? 0.01 : 0.022); guiro(T + c * 0.5, c * 0.3, suave ? 0.008 : 0.017); }
-  if (q % 2 === 1) for (const s of [men ? 3 : 4, 7, 12]) marimba(base * 2 ** ((s + 12) / 12), T, 0.026);
-  const n = parte === 5 && bloque % 2 ? null : tema.frases[bloque % 4][p]; if (n === null || n === undefined) return;
-  const gra = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21], ajuste = q === 0 ? [0, men ? 3 : 4, 7].map((x) => (gr + x) % 12) : null; let s = gra[n]; if (ajuste && !ajuste.includes(s % 12)) s = [1, -1, 2, -2].map((d) => s + d).find((x) => ajuste.includes((x + 12) % 12)) ?? s;
-  marimba(262 * k * 2 ** (s / 12), T, 0.1); if (parte === 2 || parte === 4) marimba(262 * k * 2 ** ((gra[Math.max(0, n - 2)]) / 12), T, 0.05);
+  tema ||= componer(); const p = compas % 16, bloque = compas >> 4, fiesta = compas < fiestaHasta, parte = fiesta ? 9 : [0, 1, 2, 0, 3, 1][(bloque >> 2) % 6], [gr, men] = tema.vuelta[bloque % 4], q = p % 8, base = 131 * k * 2 ** ((gr > 6 ? gr - 12 : gr) / 12), ter = men ? 3 : 4, hz = (s) => base * 2 ** (s / 12);
+  const calla = parte === 3, sube = fiesta ? 1 : animo;
+  // Bajo: raíz, tercera y quinta; al final de la vuelta camina hacia el siguiente acorde.
+  if (q === 0) taner('bass', hz(-12), T, 0.62, c * 2.4); if (q === 4) taner('bass', hz(ter - 12), T, 0.5, c * 1.5); if (q === 6) taner('bass', hz(-5), T, 0.54, c * 1.5); if (sube > 0.6 && q === 7) taner('bass', hz(-3), T, 0.4, c * 0.8);
+  if (q % 4 === 0) golpe(118, 48, T, 0.17, calla ? 0.1 : 0.2);
+  if (!calla) { if (q === 3) taner('tom', 262, T, 0.3, 0.3, 0.25); if (q === 6 || q === 7) taner('tom', q === 6 ? 196 : 220, T, 0.26, 0.25, 0.25); }
+  if (q % 2 === 0) guiro(T, c * 0.95, calla ? 0.02 : 0.045); else { guiro(T, c * 0.32, 0.028); guiro(T + c * 0.5, c * 0.3, 0.022); }
+  if (q % 2 === 1) [0, ter, 7, 12].forEach((s, i) => taner('guitar', hz(s + (gr > 6 ? 12 : 0)), T + i * 0.008, calla ? 0.1 : 0.17, c * 0.7, -0.35));
+  // Con hilos esperando entra la campana; casi llenos, la clave.
+  if (sube > 0.3 && q % 2 === 0) taner('agogo', q % 4 ? 659 : 523, T, 0.05 + 0.05 * sube, 0.2, 0.4);
+  if (sube > 0.7 && [0, 3, 6, 10, 12].includes(p)) taner('woodblock', 523, T, 0.22, 0.15, -0.2);
+  if (sube > 0.45 && !fiesta && q % 2 === 0) taner('marimba', hz([12, 12 + ter, 19, 12 + ter][q / 2]), T, 0.1 + 0.08 * sube, 0.3, 0.3);
+  const n = tema.frases[bloque % 4][p]; if (n === null || n === undefined || (calla && bloque % 2)) return;
+  const ajuste = q === 0 ? [0, ter, 7].map((x) => (gr + x) % 12) : null; let s = GRADOS[n]; if (ajuste && !ajuste.includes(s % 12)) s = [1, -1, 2, -2].map((d) => s + d).find((x) => ajuste.includes((x + 12) % 12)) ?? s;
+  const f = 262 * k * 2 ** (s / 12), dos = 262 * k * 2 ** (GRADOS[Math.max(0, n - 2)] / 12);
+  if (parte === 1 || fiesta) { taner('accordion', f, T, 0.2, c * 1.35, 0.1); if (bloque % 2 || fiesta) taner('accordion', dos, T, 0.12, c * 1.35, 0.1); }
+  if (parte !== 1) taner('marimba', f, T, calla ? 0.3 : 0.42, 0.6); if (parte === 2 || fiesta) taner('marimba', dos, T, 0.24, 0.6, -0.15);
 }
+/** Tranquila: guitarra en arpegio y una calimba que contesta. */
 function pasoCalma(T, c, k) {
-  const p = compas % 16, A = ACORDES[(compas >> 4) % 4]; if (p === 0) colchon(A, T, c * 16, k);
-  if (p % 8 === 0) lamina(131 * k * 2 ** (A[p ? 2 : 0] / 12), T, 0.13);
-  else if (Math.random() < (p % 4 === 0 ? 0.75 : p % 2 === 0 ? 0.5 : 0.16) * (amb.lleno || 1)) { voz = Math.max(0, Math.min(9, voz + [-2, -1, -1, 1, 1, 2][Math.random() * 6 | 0])); lamina(262 * k * 2 ** (PENTA[voz] / 12), T + Math.random() * 0.012, 0.07 + Math.random() * 0.035); }
+  tema ||= componer(); const p = compas % 16, bloque = compas >> 4, [gr, men] = tema.vuelta[bloque % 4], base = 131 * k * 2 ** ((gr > 6 ? gr - 12 : gr) / 12), ter = men ? 3 : 4;
+  if (p % 2 === 0) taner('guitar', base * 2 ** ([0, 7, 12, 12 + ter, 19, 12 + ter, 12, 7][p / 2] / 12), T, p ? 0.2 : 0.28, 1.1, -0.2);
+  if (p === 0) taner('bass', base / 2, T, 0.34, 1); const n = tema.frases[bloque % 4][p]; if (n !== null && n !== undefined && p % 2 === 0 && (bloque >> 2) % 3 !== 2) taner('kalimba', 262 * k * 2 ** (GRADOS[n] / 12), T, 0.3, 1.4, 0.2);
 }
 function planear() {
   if (!ac || ac.state !== 'running' || !conMusica) { sigT = 0; return; }
   if (!sigT || sigT < ac.currentTime) sigT = ac.currentTime + 0.1;
-  const alegre = estilo === 'alegre', c = 60 / (alegre ? 92 + ((amb.vel || 76) - 76) * 0.4 : amb.vel || 76) / 2, k = 2 ** ((amb.tono > 5 ? amb.tono - 12 : amb.tono || 0) / 12);
+  const alegre = estilo === 'alegre', c = 60 / (alegre ? 100 + ((amb.vel || 76) - 76) * 0.4 : amb.vel || 76) / 2, k = 2 ** ((amb.tono > 5 ? amb.tono - 12 : amb.tono || 0) / 12);
   while (sigT < ac.currentTime + 0.6) { (alegre ? pasoAlegre : pasoCalma)(sigT, c, k); sigT += c; compas++; }
 }
-function prenderMusica() { if (mus) return; mus = ac.createGain(); mus.gain.value = conMusica ? 1 : 0; mus.connect(ac.destination); setInterval(planear, 200); planear(); }
+function prenderMusica() { if (mus) return; mus = ac.createGain(); mus.gain.value = conMusica ? 1 : 0; const co = ac.createDynamicsCompressor(); mus.connect(co); co.connect(ac.destination); cargarNotas(ac).then(() => { setInterval(planear, 200); planear(); }); }
+/** Para revisar la música sin oírla: la toca en un archivo. Devuelve los dos canales. */
+export async function grabar(seg, lugar, cual, animos = () => 0, golpeEn = -1) {
+  const de = [ac, mus, ruido], o = new OfflineAudioContext(2, 32000 * seg, 32000); ac = o; mus = o.createGain(); mus.connect(o.destination); ruido = o.createBuffer(1, 32000, 32000); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  await cargarNotas(o); ambiente(cual, lugar); tema = null; compas = 0; fiestaHasta = -1; const c = 60 / 100 / 2, k = 2 ** ((lugar.tono || 0) / 12); for (let T = 0.05; T < seg - 1; T += c) { animo = animos(T); if (golpeEn >= 0 && T >= golpeEn) { golpeEn = -1; compas = Math.ceil(compas / 32) * 32; fiestaHasta = compas + 32; T += 0.45; } (cual === 'alegre' ? pasoAlegre : pasoCalma)(T, c, k); compas++; }
+  const b = await o.startRendering(); [ac, mus, ruido] = de; return [b.getChannelData(0), b.getChannelData(1)];
+}
 export const regalo = () => { [0, 2, 4, 7, 9].forEach((k, i) => tocar(nota(k, 330), { t: 0.05 * i, d: 0.9, v: 0.2 })); soplo(5200, { t: 0.02, d: 0.25, v: 0.1 }); };
 export const dorado = () => [5, 7, 9].forEach((k, i) => tocar(nota(k, 392), { t: 0.07 * i, d: 0.8, v: 0.16, tipo: 'sine', arm: 2.01 }));
