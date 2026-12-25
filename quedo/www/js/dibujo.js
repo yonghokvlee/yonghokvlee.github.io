@@ -31,3 +31,10 @@ export const I = {
 
 // Cifras que ruedan como un odómetro. La idea de animar cada dígito por separado viene de NumberFlow (MIT, github.com/barvian/number-flow).
 export const odometro = (txt, desde) => { const a = desde.replace(/\D/g, ''), n = txt.replace(/\D/g, '').length; let i = a.length - n; return [...txt].map(c => /\d/.test(c) ? `<i class="od" style="--a:${a[i++] ?? 0};--b:${c}"><b>${'0123456789'.split('').join('<br>')}</b></i>` : `<span>${c}</span>`).join(''); };
+
+// La vista desde la capital hacia el suroeste: el Agua a la izquierda; el Fuego en punta y el Acatenango a la derecha. El suelo está en y=160
+const volcan = (x, w, h) => `M${x - w} 160C${x - w * .55} 150 ${x - w * .3} ${160 - h * .55} ${x - w * .075} ${160 - h}L${x - w * .02} ${163 - h}L${x + w * .07} ${160 - h}C${x + w * .32} ${160 - h * .5} ${x + w * .6} 150 ${x + w} 160Z`;
+const caja = (x, w, h, y = 160) => `M${x} ${y}V${y - h}H${x + w}V${y}Z`;
+const HUMO = '<path class="humo" d="M183 77c-6-8 4-12 0-20-5-10 6-16 14-14 2-9 16-11 20-3 9-2 14 8 8 14-6 7-16 2-22 8-5 5-6 9-9 15Z"/>';
+export const trazos = [volcan(76, 150, 118) + volcan(191, 74, 82) + volcan(230, 104, 91) + volcan(249, 90, 84), caja(0, 24, 22) + caja(24, 14, 34) + caja(42, 28, 18) + caja(74, 12, 40) + caja(86, 20, 26) + caja(110, 30, 15) + caja(144, 14, 28) + caja(160, 40, 13) + caja(262, 22, 24) + caja(290, 40, 15) + caja(340, 16, 30)];
+export const paisaje = `<svg class="pais" viewBox="0 0 400 160" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><circle class="sol" cx="146" cy="44" r="19"/>${HUMO}<path d="${trazos[0]}"/><path d="${trazos[1]}"/></svg>`;

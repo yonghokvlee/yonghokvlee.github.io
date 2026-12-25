@@ -2,14 +2,13 @@ import { POLITICA, CORREO, FECHA } from './privacidad.js';
 import * as C from './cuentas.js';
 import { t, poner, idioma, IDIOMAS, dia, diaPl, fechaT, fechaC, mesT, horaT } from './i18n.js';
 import * as Tel from './telefono.js';
-import { svgMoto, lienzoMoto, odometro, I } from './dibujo.js';
-import * as R from './ruta.js';
+import { svgMoto, lienzoMoto, odometro, paisaje, trazos, I } from './dibujo.js';
 
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let S, V = { p: 'hoy' };
 const ahora = () => new Date(), hoy = () => C.fecha(ahora());
-const guardar = () => Tel.guardar(S, paraWidget());
+const guardar = () => Tel.guardar(S);
 
 // ---- números ----
 function dinero(n, { ver = false, dec = false } = {}) {
@@ -22,18 +21,12 @@ const km = n => Math.round(n).toLocaleString('en-US');
 const h1 = n => String(Math.round(n * 2) / 2);
 const cielo = h => h >= 18.5 || h < 5 ? 'noche' : h >= 16.5 ? 'tarde' : 'dia';
 const horaYa = () => ahora().getHours() + ahora().getMinutes() / 60;
-// El horizonte va cambiando con los km. Al llegar a un lugar nuevo, el paisaje de antes se va y entra el otro.
-function horizonte(hasta, { desde = null } = {}) {
-  const r = R.lugar(C.kmTotal(S, hasta)), a = desde && desde[2] !== r.aqui[2] ? `<div class="sale">${R.paisaje(desde[2])}</div>` : '';
-  return `<div class="suelo${a ? ' llega' : ''}">${a}${R.paisaje(r.aqui[2])}${svgMoto()}</div>`;
-}
-const lenguaN = () => ({ es: 0, en: 1, ko: 2 })[idioma()], sitio = p => p[1][lenguaN()];
-const postalDe = v => { const [a, i] = v.split('|').map(Number), L = R.llegadas(C.todos(S)); return L.find(x => x.vuelta === a && x.i === i) || L.at(-1); };
+const horizonte = () => `<div class="suelo">${paisaje}${svgMoto()}</div>`;
 const uni = () => idioma() === 'ko' ? '' : ' '; const nDias = n => n === 1 ? t('dias1') : t('diasN', { n });
 
 // Cuatro ratos del día, cada uno con su cielo
 const fr = (k, c = '') => t(`fr_${k}${c}`), porH = n => t('porHs', { q: dinero(n) });
-const colum = (L, { anima = false } = {}) => { const mx = Math.max(1, ...L.map(x => x.hora || 0)); return `<div class="columnas${anima ? ' sube' : ''}">${L.map((x, i) => `<div class="co${x.hora === undefined ? ' vacia' : x.viejo ? ' vieja' : ''}" style="--i:${i}">${x.hora === undefined ? '<em>?</em>' : `<em class="n">${dinero(x.hora)}</em>`}<i class="f-${x.k}" style="height:${x.hora === undefined ? 14 : Math.max(8, x.hora / mx * 100).toFixed(1)}%"></i><span>${fr(x.k)}</span></div>`).join('')}</div>`; };
+const colum = (L, { anima = false } = {}) => { const mx = Math.max(1, ...L.map(x => x.hora || 0)); return `<div class="columnas${anima ? ' sube' : ''}">${L.map((x, i) => `<div class="co${x.hora === undefined ? ' vacia' : x.viejo ? ' vieja' : ''}" style="--i:${i}">${x.hora === undefined ? '<em>?</em>' : `<em class="n">${dinero(x.hora)}</em>`}<i class="f-${x.k}" style="--h:${x.hora === undefined ? .14 : Math.max(.05, x.hora / mx).toFixed(3)}"></i><span>${fr(x.k)}</span></div>`).join('')}</div>`; };
 // Requisito para comparar: el mejor rato contra el peor, de hoy o de antes
 function compara(L) {
   const c = L.filter(x => x.hora !== undefined).sort((a, b) => b.hora - a.hora); if (c.length < 2) return null; const a = c[0], b = c.at(-1); return { a, b, dif: a.hora - b.hora, veces: b.hora > 0 ? a.hora / b.hora : 0 };
@@ -43,7 +36,7 @@ function compara(L) {
 function ir(v, { atras = false } = {}) { if (!atras) history.pushState(1, ''); V = v; pintar(); }
 const casa = (p = 'hoy') => { V = { p }; pintar(); };
 function volver() {
-  if (V.p === 'flujo' && V.i > 0) { if (V.sub) V.sub = ''; else V.i--; return pintar(), true; }
+  if (V.sub) { V.sub = ''; return pintar(), true; }
   if (V.vuelve) { V = V.vuelve; return pintar(), true; }
   if (V.p !== 'hoy' && V.p !== 'intro' && !V.primero) { casa(); return true; } return false;
 }
@@ -60,10 +53,10 @@ const teclas = (texto, listo = true) => `<div class="teclas">${['1', '2', '3', '
 const cifra = (x, unidad) => { const n = C.sumar(x), s = unidad ? km(n) + ' ' + unidad : dinero(n, { ver: true, dec: true }); return `<div class="cifra"><small>${x.includes('+') ? esc(x.replaceAll('+', ' + ')) : ''}</small><output class="n${largo(s)}${x ? '' : ' cero'}">${s}</output></div>`; };
 
 // El cielo es lo que queda; el camino, lo que se gastó. Las dos partes ocupan la pantalla en su proporción real.
-function cuadro(d, { titulo, pie = '', abajo = '', cab = '', anima = false, hor = {} }) {
+function cuadro(d, { titulo, pie = '', abajo = '', cab = '', anima = false }) {
   const F = [['gas', 'gas'], ['moto', 'motoC'], ['fijo', 'fijoC'], ['otro', 'otroC']].filter(([k]) => d[k] >= 0.5);
   const parte = Math.min(.66, Math.max(d.ent ? d.costo / d.ent : 1, .06 + F.length * .078)), neto = dinero(d.neto);
-  return `<div class="vista hora-${cielo(d.fin)}${anima ? ' cuenta' : ''}" style="--alto:${Math.round(parte * 100)}vh">${cab}<div class="cielo"><h1>${esc(titulo)}</h1><output class="n gran${largo(neto)}" id="neto">${neto}</output>${pie}${horizonte(d.f, hor)}</div>
+  return `<div class="vista hora-${cielo(d.fin)}${anima ? ' cuenta' : ''}" style="--alto:${Math.round(parte * 100)}vh">${cab}<div class="cielo"><h1>${esc(titulo)}</h1><output class="n gran${largo(neto)}" id="neto">${neto}</output>${pie}${horizonte()}</div>
   <div class="camino cuenta-c" style="min-height:${F.length * 44 + 10}px;height:${(parte * 78).toFixed(1)}%">${F.map(([k, x]) => `<button class="franja" data-a="porque" data-v="${k}|${d.f}" style="flex-grow:${(d[k] / d.costo).toFixed(3)}"><span>${t(x)}${k === 'moto' && S.piezas.every(p => !p.propio) ? ` <small>${t('estimado')}</small>` : ''}</span><span class="n">${dinero(d[k])}</span></button>`).join('')}</div></div>${abajo}`;
 }
 const tituloDia = d => d.neto < 0 ? t(d.f === hoy() ? 'puso' : 'pusoDia') : d.f === hoy() ? t('quedoHoy') : t('quedo');
@@ -79,17 +72,6 @@ function gasto() {
   return `<h2>${t('gasT')}</h2>${r ? `<div class="reng" style="border:0"><span>${t('porKm')}<small>${c === null ? t('rindeEsp') : hay ? t(c > 0 ? 'rindeMas' : 'rindeMenos', { n: Math.round(Math.abs(c) * 100) }) : t('rindeIgual')}</small></span><span class="n">${S.oculto ? '···' : C.MONEDAS[S.moneda].s + (r.xkm >= 10 ? Math.round(r.xkm) : r.xkm.toPrecision(2))}</span></div>${c > .12 ? `<p class="nota">${t('rindeOjo')}</p>` : ''}` : `<p class="gr">${t('rindeFalta', { n: nDias(Math.max(1, 5 - S.dias.length)) })}</p>`}
     ${r ? `<button class="reng" data-a="litro"><span>${t('rindeT')}<small>${S.litro ? t('precioDe', { u, q: dinero(S.litro, { dec: true }) }) : t('rindeA', { u })}</small></span>${r.rinde ? `<span class="n">${Math.round(r.rinde)} km/${gal ? 'gal' : 'L'}</span>` : `<u>${t('agregar')}</u>`}</button>` : ''}<div style="height:22px"></div>`;
 }
-// Lo que se ve en la pantalla de inicio del teléfono
-function paraWidget() {
-  const l = C.lunes(hoy()), w = C.semana(S, l), r = R.lugar(C.kmTotal(S));
-  return { hasta: +C.aFecha(C.mas(l, 7)), tit: t('wTit'), val: dinero(w.neto), sub: t('wSub', { l: sitio(r.sig), n: km(r.falta) }), nada: dinero(0) };
-}
-
-function ruta() {
-  const k = C.kmTotal(S), r = R.lugar(k);
-  return `<button class="ruta" data-a="viaje"><span class="reng"><span>${t('ruta')}</span><span class="n">${km(k)} km</span></span><span class="suelo va hora-${cielo(C.horaFin(S) ?? 12)}">${R.paisaje(r.aqui[2])}<div style="left:${(2 + r.parte * 60).toFixed(1)}%">${svgMoto()}</div></span><span class="tramo"><span>${esc(sitio(r.aqui))}</span><span>${esc(sitio(r.sig))}</span></span><u>${t('verViaje')}</u></button>`;
-}
-
 const lenguas = () => `<div class="len" role="group" aria-label="${t('idioma')}">${Object.entries(IDIOMAS).map(([k, n]) => `<button data-a="idioma" data-v="${k}" lang="${k}" aria-pressed="${k === S.idioma}">${n}</button>`).join('')}</div>`;
 // Cifra sobre cada barra de la semana: sin símbolo, y 55.6k cuando no cabe
 const corto = n => new Intl.NumberFormat(S.idioma === 'ko' ? 'en' : S.idioma, Math.abs(n) >= 1e4 ? { notation: 'compact', maximumSignificantDigits: 3 } : { maximumFractionDigits: 0 }).format(n).replace(/\s/g, '').replace('mil', 'k');
@@ -97,49 +79,53 @@ const corto = n => new Intl.NumberFormat(S.idioma === 'ko' ? 'en' : S.idioma, Ma
 // ---- pantallas ----
 const P = {
   hoy() {
-    const f = hoy(), T = C.todos(S), d = T.find(x => x.f === f), g = d ? C.mas(f, 1) : f, q = C.consejo(S, g), w = C.semana(S, C.lunes(f)), px = C.proxima(S), M = C.mapa(S), mx = Math.max(1, ...M.flat().map(x => x.hora || 0)), prob = M.flat().filter(x => x.n).length;
+    const f = hoy(), T = C.todos(S), d = T.find(x => x.f === f), g = d ? C.mas(f, 1) : f, q = C.consejo(S, g), px = C.proxima(S), M = C.mapa(S), mx = Math.max(1, ...M.flat().map(x => x.hora || 0)), prob = M.flat().filter(x => x.n).length, pe = C.minimo(S);
     const cab = `<div class="cab"><b>Me Quedó</b><button class="bic" data-a="ojo" aria-label="${t(S.oculto ? 'ver1' : 'ocultar')}">${S.oculto ? I.ojoNo : I.ojo}</button><button class="bic" data-a="ajustes" aria-label="${t('ajustes')}">${I.ajustes}</button></div>`, dd = dia(C.aFecha(g), 'long');
     const lin = (a, v, l, x) => `<button class="lin" data-a="${a}" data-v="${v}"><span>${esc(l)}</span><b class="n">${x}</b></button>`;
     const dow = i => (i + 1) % 7, hoyD = C.aFecha(g).getDay();
     return `<div class="vista inicio f-${q.k}">${cab}<div class="cielo"><h1>${esc(cap(t(d ? 'manana' : 'esteDia', { d: dd })))}${q.probar ? '' : ', ' + t('salga')}</h1><p class="lug">${fr(q.k, q.probar ? 'P' : '')}</p><p>${q.probar ? t('probar', { a: fr(q.otra, 'E'), q: porH(q.horaOtra) }) : t('deja', { q: porH(q.hora) }) + (q.dif > 0.5 ? ' ' + t('masQue', { q: dinero(q.dif), b: fr(q.peor, 'E') }) : '')}</p></div>
     <div class="mapa"><div class="mt1"><b>${t('mapa')}</b><span>${t('probados', { a: prob, b: 28 })}</span></div><div class="cuad7"><span></span>${Array.from({ length: 7 }, (_, i) => `<span${dow(i) === hoyD ? ' class="ya"' : ''}>${dia(new Date(2026, 1, 2 + i), 'narrow')}</span>`).join('')}${C.FR.map((k, y) => `<span class="fl">${fr(k)}</span>${Array.from({ length: 7 }, (_, i) => { const c = M[dow(i)][y]; return `<button data-a="celda" data-v="${dow(i)}|${y}" class="f-${k}${c.n ? ' si' : ''}${dow(i) === hoyD && k === q.k ? ' reco' : ''}" aria-label="${dia(new Date(2026, 1, 2 + i), 'long')}, ${fr(k)}${c.n ? ', ' + porH(c.hora) : ''}">${c.n ? `<i style="height:${Math.max(14, c.hora / mx * 100).toFixed(0)}%"></i>` : ''}</button>`; }).join('')}`).join('')}</div>
-    ${S.dias.some(x => x.fr) ? lin('plan', '', t('plan'), t('probarla')) : ''}${d ? lin('dia', f, tituloDia(d), dinero(d.neto)) : ''}${lin('tab', 'semana', t('sem0'), dinero(w.neto))}${px && px.dias <= 5 && !d ? lin('tab', 'moto', t(px.p.id), px.dias ? t('enN', { n: nDias(px.dias) }) : t('yaToca')) : ''}</div>
-    <div class="camino"><div class="acc">${d ? `<button class="pri" data-a="otra">${t('otraSalida')}</button>` : `<button class="pri" data-a="apuntar">${t('apuntarHoy')}</button>`}</div></div></div>${nav('hoy')}`;
+    ${pe ? lin('minimo', '', t('minL'), dinero(pe(5).q)) : ''}${S.dias.some(x => x.fr) ? `<button class="lin" data-a="plan"><span>${t('plan')}</span>${I.sig}</button>` : ''}${d ? lin('dia', f, tituloDia(d), dinero(d.neto)) : ''}${px && px.dias <= 5 && !d ? lin('tab', 'moto', t(px.p.id), px.dias ? t('enN', { n: nDias(px.dias) }) : t('yaToca')) : ''}</div>
+    <div class="camino"><div class="acc">${d ? `<button class="pri" data-a="apuntar">${t('otraSalida')}</button>` : `<button class="pri" data-a="apuntar">${t('apuntarHoy')}</button>`}</div></div></div>${nav('hoy')}`;
   },
   intro() {
-    return `<div class="vista intro hora-dia">${V.vuelve ? cabeza('Me Quedó') : `<div class="cab"><b>Me Quedó</b>${lenguas()}</div>`}
+    return `<div class="vista intro f-d">${V.vuelve ? cabeza('Me Quedó') : `<div class="cab"><b>Me Quedó</b>${lenguas()}</div>`}
     <div class="cielo"><p class="frase">${t('intro')}</p><p class="ejl">${t('introA')}</p>${horizonte()}</div>
-    <div class="camino"><p class="porh">${t('apueste')}</p><div class="columnas duda">${C.FR.map((k, i) => `<button class="co" data-a="apuesta" data-v="${k}" style="--i:${i}"><em>?</em><i class="f-${k}"></i><span>${fr(k)}</span></button>`).join('')}</div><div class="acc">${V.vuelve ? '' : `<button class="lk" data-a="traer">${t('yaTengo')}</button><input type="file" id="arch" accept=".json,application/json" hidden>`}</div></div></div>`;
+    <div class="camino"><p class="porh">${t('ejHora')}</p>${colum([30, 55, 34, 85].map((q, i) => ({ k: C.FR[i], hora: q * C.MONEDAS[S.moneda].f })), { anima: true })}<div class="acc"><button class="pri" data-a="introfin">${t(V.vuelve ? 'listo' : 'empezar')}</button>${V.vuelve ? '' : `<button class="lk" data-a="traer">${t('yaTengo')}</button><input type="file" id="arch" accept=".json,application/json" hidden>`}</div></div></div>`;
   },
   privacidad() {
     const x = POLITICA[S.idioma];
     return `<div class="pag">${cabeza(x.tit)}<p class="gr">${x.pie.replace('{f}', FECHA)}</p>${x.P.map(([a, b]) => `<h2 style="margin-top:22px">${a}</h2><p>${b}</p>`).join('')}${CORREO ? `<p style="margin-top:22px">${x.contacto.replace('{c}', CORREO)}</p>` : ''}</div>`;
   },
+  // Todo el día en una sola hoja: se toca un rato, se teclea y ya
   flujo() {
-    const x = V.x, L = ['fr', ...x.sel, 'gas'], paso = V.sub || L[V.i], k = x.fr[paso] ? paso : x.sel.at(-1) || 'd', sk = `flujo f-${k}`, u = V.i / Math.max(1, L.length - 1) * 58 + 2, va = `<div class="suelo va">${R.paisaje(R.lugar(C.kmTotal(S, C.mas(x.f, -1))).aqui[2])}<div style="left:${u.toFixed(0)}%">${svgMoto()}</div></div>`, cab = cabeza(x.f === hoy() ? t('hoy') : fechaT(C.aFecha(x.f)), { paso: !V.sub && x.sel.length && `${V.i + 1} / ${L.length}` });
-    if (paso === 'fr') return `<div class="flujo eleg">${V.primero ? `<div class="cab" style="padding-left:20px"><b>Me Quedó</b>${lenguas()}</div>` : cab}<div class="eh"><h1>${t(V.junta ? 'qFrM' : x.f === hoy() ? 'qFr' : 'qFrD')}</h1><p>${t('qFrA')}</p></div><div class="bandas">${C.FR.map(q => `<button data-a="franja" data-v="${q}" class="f-${q}" aria-pressed="${x.sel.includes(q)}"><b>${fr(q)}</b><small>${t('frh_' + q)}</small>${x.sel.includes(q) ? svgMoto() : ''}</button>`).join('')}</div><div class="pie asf"><button class="pri" data-a="sig">${t('sig')}</button></div></div>`;
-    if (x.fr[paso]) { const z = x.fr[paso]; return `<div class="${sk}">${cab}<div class="preg"><h1>${t('qHizo', { f: fr(paso, 'E') })}</h1><div class="cont chico"><button data-a="hora" data-v="-30" aria-label="${t('menos')}">−</button><output class="n">${t('horasN', { n: h1(z.min / 60) })}</output><button data-a="hora" data-v="30" aria-label="${t('mas')}">+</button></div>${cifra(z.t)}</div>${va}${teclas(t('sig'))}</div>`; }
-    if (paso === 'gas') {
-      const n = C.sumar(x.echT), q = V.junta ? 0 : C.quedaGas(S, x.f), sug = x.dura || C.sugerirDura(S, n, x.f), o = C.sumar(x.otroT);
-      return `<div class="${sk}">${cab}<div class="preg"><h1>${t('qGas')}</h1>${n ? `<p>${t('dura')}</p><div class="op siete">${[1, 2, 3, 4, 5, 6, 7].map(k => `<button data-a="dura" data-v="${k}" aria-pressed="${k === sug}">${k}</button>`).join('')}</div>` : `${q ? `<p>${t('gasAntes', { q: dinero(q, { ver: true }) })}</p>` : ''}<div class="lks"><button class="lk" data-a="sub" data-v="km">${km(x.km)} km. ${t('cambiar')}</button><button class="lk" data-a="sub" data-v="otro">${o ? t('otroC') + ': ' + dinero(o, { ver: true }) : t('otroG')}</button></div>`}${cifra(x.echT)}</div>${va}${teclas(t(n ? 'ver' : 'noEche'))}</div>`;
-    }
-    return `<div class="${sk}">${cab}<div class="preg"><h1>${t(paso === 'km' ? 'qKm' : 'qOtro')}</h1>${paso === 'otro' ? `<p>${t('qOtroA')}</p>` : ''}${cifra(paso === 'km' ? x.kmT : x.otroT, paso === 'km' && 'km')}</div>${va}${teclas(t('listo'), 'subfin')}</div>`;
+    const x = V.x, a = x.a; if (V.sub) return `<div class="flujo f-n">${cabeza(t('gasolinaT'))}<div class="preg"><h1>${t(V.sub === 'km' ? 'qKm' : 'qOtro')}</h1>${V.sub === 'otro' ? `<p>${t('qOtroA')}</p>` : ''}${cifra(x[V.sub + 'T'], V.sub === 'km' && 'km')}</div>${teclas(t('listo'), 'subfin')}</div>`;
+    const n = C.sumar(x.echT), o = C.sumar(x.otroT), sug = x.dura || C.sugerirDura(S, n, x.f), q = C.quedaGas(S, x.f), num = v => { const z = dinero(C.sumar(v), { ver: true, dec: true }); return `<output class="n${largo(z)}${v ? '' : ' cero'}">${z}</output>`; }, suma = v => v.includes('+') ? `<small class="sum">${esc(v.replaceAll('+', ' + '))}</small>` : '', sg = siguiente();
+    return `<div class="flujo hoja">${V.primero ? `<div class="cab" style="padding-left:20px"><b>Me Quedó</b>${lenguas()}</div>` : cabeza(x.f === hoy() ? t('hoy') : fechaT(C.aFecha(x.f)))}<div class="eh"><h1>${t(x.f === hoy() ? 'qHoja' : 'qHojaD')}</h1></div>
+    <div class="bandas">${C.FR.map(k => { const z = x.fr[k]; return `<div class="f-${k}${a === k ? ' act' : z.t ? ' si' : ''}"><button data-a="rato" data-v="${k}" aria-pressed="${a === k}"><span><b>${fr(k)}</b><small>${z.t && a !== k ? t('horasN', { n: h1(z.min / 60) }) : t('frh_' + k)}</small></span>${a === k || z.t ? num(z.t) : '<i>+</i>'}</button>${a === k ? `<div class="det">${suma(z.t)}<button data-a="hora" data-v="-30" aria-label="${t('menos')}">−</button><output class="n">${t('horasN', { n: h1(z.min / 60) })}</output><button data-a="hora" data-v="30" aria-label="${t('mas')}">+</button></div>` : ''}</div>`; }).join('')}
+    <div class="gas${a === 'gas' ? ' act' : x.echT ? ' si' : ''}"><button data-a="rato" data-v="gas" aria-pressed="${a === 'gas'}"><span><b>${t('gasolinaT')}</b>${a === 'gas' ? `<small>${n ? t('dura') : q ? t('gasAntes', { q: dinero(q, { ver: true }) }) : t('qGas')}</small>` : ''}</span>${a === 'gas' || x.echT ? num(x.echT) : '<i>+</i>'}</button>${a === 'gas' ? n ? `<div class="det op siete">${[1, 2, 3, 4, 5, 6, 7].map(k => `<button data-a="dura" data-v="${k}" aria-pressed="${k === sug}">${k}</button>`).join('')}</div>` : `<div class="det"><button class="lk" data-a="sub" data-v="km">${km(x.km)} km</button><button class="lk" data-a="sub" data-v="otro">${o ? t('otroC') + ': ' + dinero(o, { ver: true }) : t('otroG')}</button></div>` : ''}</div></div>${teclas(sg ? t('sigA', { x: sg === 'gas' ? t('gasolinaT') : fr(sg) }) : t(n ? 'listo' : 'noEche'))}</div>`;
   },
   // Armar la semana tocando ratos: cuánto quedaría, contra cómo trabaja ahora
   plan() {
     const E = C.espera(S), n = C.sumaPlan(S, E, V.sel), u = C.sumaPlan(S, E, C.planUsual(S)), dif = n.neto - u.neto, dow = i => (i + 1) % 7, igual = V.sel.join() === C.planUsual(S).join(), g = dinero(n.neto);
-    return `<div class="vista planea">${cabeza(t('planT'))}<div class="cielo"><h1>${t('quedarian')}</h1><output class="n gran lg${largo(g)}" id="neto">${g}</output><p>${t('horasN', { n: h1(n.horas) })}${n.horas ? ', ' + porH(n.neto / n.horas) : ''}</p><p class="dif">${igual ? t('planYa') : Math.abs(dif) < 1 ? t('planIgual') : t(dif > 0 ? 'planMas' : 'planMenos', { q: `<b>${dinero(Math.abs(dif))}</b>`, h: t('horasN', { n: h1(Math.abs(n.horas - u.horas)) }), s: n.horas > u.horas + .1 ? '+' : n.horas < u.horas - .1 ? '−' : '' })}</p></div>
-    <div class="mapa"><p class="gr">${t('planA')}</p><div class="cuad7 gr7"><span></span>${Array.from({ length: 7 }, (_, i) => `<span>${dia(new Date(2026, 1, 2 + i), 'narrow')}</span>`).join('')}${C.FR.map((k, y) => `<span class="fl">${fr(k)}</span>${Array.from({ length: 7 }, (_, i) => { const w = dow(i), e = E[w][y], c = `${w}|${y}`; return `<button data-a="pon" data-v="${c}" class="f-${k}" aria-pressed="${V.sel.includes(c)}" aria-label="${dia(new Date(2026, 1, 2 + i), 'long')}, ${fr(k)}"${e === null ? ' data-no' : ''}>${e === null ? '?' : S.oculto ? '·' : Math.round(e) > 999 ? Math.round(e / 1000) + 'k' : Math.round(e)}</button>`; }).join('')}`).join('')}</div></div>
+    return `<div class="vista planea">${cabeza(t('planT'))}<div class="cielo"><h1>${t('quedarian')}</h1><output class="n gran lg${largo(g)}" id="neto">${g}</output><p>${t('horasN', { n: h1(n.horas) })}${n.horas ? ', ' + porH(n.neto / n.horas) : ''}</p><p class="dif">${igual ? t('planYa') : Math.abs(dif) < 1 ? t('planIgual') : t(dif > 0 ? 'planMas' : 'planMenos', { q: `<b>${dinero(Math.abs(dif))}</b>`, h: Math.abs(n.horas - u.horas) < .1 ? t('mismasH') : (n.horas > u.horas ? '+' : '−') + t('horasN', { n: h1(Math.abs(n.horas - u.horas)) }) })}</p></div>
+    <div class="mapa"><p class="gr">${t('planA')} ${t('planDe', { d: nDias(S.dias.filter(d => d.fr).length) })}</p><div class="cuad7 gr7"><span></span>${Array.from({ length: 7 }, (_, i) => `<span>${dia(new Date(2026, 1, 2 + i), 'narrow')}</span>`).join('')}${C.FR.map((k, y) => `<span class="fl">${fr(k)}</span>${Array.from({ length: 7 }, (_, i) => { const w = dow(i), e = E[w][y], c = `${w}|${y}`; return `<button data-a="pon" data-v="${c}" class="f-${k}" aria-pressed="${V.sel.includes(c)}" aria-label="${dia(new Date(2026, 1, 2 + i), 'long')}, ${fr(k)}"${e === null ? ' data-no' : ''}>${e === null ? '?' : S.oculto ? '·' : Math.round(e) > 999 ? Math.round(e / 1000) + 'k' : Math.round(e)}</button>`; }).join('')}`).join('')}</div></div>
     <div class="camino"><div class="acc"><button class="pri" data-a="mejorplan">${t('planMejor')}</button><button class="lk" data-a="usual">${t('planUsual')}</button></div></div></div>`;
   },
-  // El resultado: cuánto dejó cada rato por hora, y qué pasaría si cambia uno por otro
+  // El resultado: cuánto dejó cada rato por hora y desde cuánto le conviene un pedido
   res() {
-    const d = C.todos(S).find(x => x.f === V.f), L = C.ratos(S, V.f), c = compara(L.filter(x => !x.nuevo)), neto = dinero(d.neto), solo = L.filter(x => x.hora !== undefined).length < 2, una = L.find(x => x.hora !== undefined), n = C.novedadRato(S, V.f);
-    const fuerte = solo || !c ? t('unRato', { a: fr(una.k, 'E'), q: `<b>${dinero(una.hora)}</b>` }) : c.dif < c.a.hora * .08 ? t('parejo') : c.veces >= 1.5 && c.veces < 10 ? t('vale', { a: fr(c.a.k, 'E'), b: fr(c.b.k, 'D'), n: `<b>${c.veces.toFixed(1).replace('.0', '')}</b>` }) : t('valeMas', { a: fr(c.a.k, 'E'), b: fr(c.b.k, 'E'), q: `<b>${dinero(c.dif)}</b>` });
-    const y = S.dias.length < 4 && S.cree, hizo = y && L.find(x => x.k === y).hora !== undefined, ap = !y ? '' : solo || !c ? hizo ? '' : t('apFalta', { a: fr(y, 'E') }) : c.dif < c.a.hora * .08 ? '' : c.a.k === y ? t('apSi') : hizo ? t('apNo', { a: fr(y, 'E') }) : t('apFalta', { a: fr(y, 'E') });
-    const luego = solo || !c ? t('otroRato') : c.dif < c.a.hora * .08 ? t('parejoA') : t('cambio', { a: fr(c.a.k, 'H'), b: fr(c.b.k, 'D'), q: dinero(c.dif * 2) });
-    return `<div class="vista resu f-${d.fr ? C.FR.filter(k => d.fr[k]).at(-1) : 'd'}"><div class="cab"></div><div class="cielo"><h1>${tituloDia(d)}</h1><output class="n gran lg" id="neto">${neto}</output><p>${t('deEntro', { q: dinero(d.ent) })} <button class="lk" data-a="dia" data-v="${d.f}">${t('verGastos')}</button></p></div>
-    <div class="camino"><p class="porh">${t('porRato')}</p>${colum(L, { anima: true })}<p class="fuerte">${ap ? `<span>${ap}</span> ` : ''}${fuerte}</p><p class="luego">${n ? `<b>${esc(t(n.k, { q: porH(n.q), a: fr(n.f, 'E'), d: diaPl(C.aFecha(d.f).getDay()) }))}</b> ` : ''}${luego}</p><div class="acc"><button class="pri" data-a="fin">${t('listo')}</button><button class="lk" data-a="${!S.fijo && S.dias.length <= 2 ? 'fijo' : 'compratos'}">${t(!S.fijo && S.dias.length <= 2 ? 'sumarCuota' : 'mandarR')}</button></div></div></div>`;
+    const d = C.todos(S).find(x => x.f === V.f), L = C.ratos(S, V.f), hay = L.filter(x => x.hora !== undefined), hoyL = L.filter(x => x.hora !== undefined && !x.viejo), deHoy = hoyL.length > 1, c = compara(deHoy ? hoyL : L), neto = dinero(d.neto), n = C.novedadRato(S, V.f), pe = C.minimo(S);
+    const fuerte = (deHoy && d.f === hoy() ? t('soloHoy') + ' ' : '') + (!c ? t('unRato', { a: fr(hay[0].k, 'E'), q: `<b>${dinero(hay[0].hora)}</b>` }) : c.dif < c.a.hora * .08 ? t('parejo') : c.veces >= 1.5 && c.veces < 10 ? t('vale', { a: fr(c.a.k, 'E'), b: fr(c.b.k, 'D'), n: `<b>${c.veces.toFixed(1).replace('.0', '')}</b>` }) : t('valeMas', { a: fr(c.a.k, 'E'), b: fr(c.b.k, 'E'), q: `<b>${dinero(c.dif)}</b>` }));
+    return `<div class="vista resu f-${d.fr ? C.FR.filter(k => d.fr[k]).at(-1) : 'd'}"><div class="cab"><b>${tituloDia(d)}</b><button class="lk" data-a="dia" data-v="${d.f}">${t('verGastos')}</button></div><div class="cielo"><output class="n gran lg" id="neto">${neto}</output><p>${t('deEntro', { q: dinero(d.ent) })}</p></div>
+    <div class="camino"><p class="porh">${t('porRato')}</p>${colum(L, { anima: true })}<p class="fuerte">${fuerte.replace(/^./, x => x.toUpperCase())}</p>${n?.k === 'mejorRato' ? `<p class="luego"><b>${esc(t(n.k, { q: porH(n.q), a: fr(n.f, 'E') }))}</b></p>` : ''}
+    ${pe ? `<div class="pedidos"><p>${t('minT')}</p><div>${[3, 5, 10].map(k => `<span><small>${k} km</small><b class="n">${dinero(pe(k).q)}</b><small>${t('minutos', { n: pe(k).min })}</small></span>`).join('')}</div></div>` : ''}</div>
+    <div class="acc fijo"><button class="pri" data-a="fin">${t('listo')}</button>${!S.fijo && S.dias.length <= 2 ? `<button class="lk" data-a="fijo">${t('sumarCuota')}</button>` : `<button class="lk" data-a="compratos">${t('mandarR')}</button>`}</div></div>`;
+  },
+  // Desde cuánto conviene un pedido. Se mira antes de salir: aquí no hay nada que teclear en la calle
+  minimo() {
+    const pe = C.minimo(S), b = pe.base;
+    return `<div class="pag">${cabeza(t('minP'))}<p class="fr2">${t('minA')}</p><div class="tab3">${[2, 3, 5, 7, 10, 15].map(k => `<div class="reng"><span>${k} km<small>${t('minutos', { n: pe(k).min })}</small></span><span class="n">${dinero(pe(k).q)}</span></div>`).join('')}</div>
+    <h2>${t('minDe')}</h2><p>${t('minDeA', { h: porH(b.hora), k: S.oculto ? '···' : C.MONEDAS[S.moneda].s + (b.km >= 10 ? Math.round(b.km) : b.km.toPrecision(2)) })}</p><p class="nota">${t('minNo')}</p></div>`;
   },
   semana() {
     const f = hoy(), ini = C.mas(C.lunes(f), -7 * (V.a || 0)), w = C.semana(S, ini), T = C.todos(S), D = Array.from({ length: 7 }, (_, i) => { const x = C.mas(ini, i); return { f: x, d: T.find(q => q.f === x) }; });
@@ -150,7 +136,6 @@ const P = {
     <div class="ley"><span>${t('quedo')} <b class="n">${dinero(w.neto)}</b></span><span>${t('gastos')} <b class="n">${dinero(w.costo)}</b></span></div>
     ${V.a ? '' : S.meta ? `<button class="reng" data-a="meta" style="display:block;margin-top:20px"><b>${t('meta')}</b><div class="barra b2"><i style="width:${Math.min(100, Math.max(0, w.neto / S.meta * 100))}%"></i></div><small>${S.oculto ? '' : w.neto >= S.meta ? t('cumplida', { m: dinero(S.meta) }) : t('faltan', { q: dinero(S.meta - w.neto), m: dinero(S.meta) })}</small></button>` : S.dias.length ? `<button class="reng" data-a="meta" style="margin-top:20px"><span>${t('meta')}</span><u>${t('ponerMeta')}</u></button>` : ''}
     ${S.dias.length && !V.a ? `<button class="reng" data-a="mes" data-v="${m0}"><span>${esc(cap(mesT(C.aFecha(f))))}<small><u>${t('verMes')}</u></small></span><span class="n">${dinero(mes.neto)}</span></button>` : ''}
-    ${S.dias.length && !V.a ? ruta() : ''}
     ${mj ? `<div class="reng"><span>${esc(cap(t('mejor', { a: diaPl(mj.mejor.dia), b: diaPl(mj.peor.dia), q: dinero(mj.mejor.hora), r: dinero(mj.peor.hora) })))}</span></div>` : ''}
     ${w.n >= 2 && w.parte > 0 ? `<button class="sec" data-a="compartir" style="margin-top:20px">${t('compartir')}</button><p class="nota" style="margin-top:8px">${t('sinMontos')}</p>` : ''}
     <button class="lk" data-a="qdia" style="margin-top:12px">${t('apuntarOtro')}</button></div>${nav('semana')}`;
@@ -167,19 +152,6 @@ const P = {
     ${G.length ? `<h2>${t('enQue')}</h2>${G.map(([k, x]) => `<div class="gst"><span>${t(x)}</span><span class="n">${dinero(j[k])}</span><div class="barra"><i style="width:${(j[k] / mx * 100).toFixed(1)}%"></i></div></div>`).join('')}` : ''}
     ${rec ? `<button class="reng" data-a="dia" data-v="${rec.f}" style="margin-top:16px"><span>${t('mejorMes')}<small>${esc(fechaT(C.aFecha(rec.f)))}</small></span><span class="n">${dinero(rec.neto)}</span></button>` : ''}
     ${ms.length > 1 ? `<h2>${t('porMes')}</h2><div class="cols meses" style="grid-template-columns:repeat(${ms.length},1fr)">${ms.map(({ x, n }) => `<button data-a="mes" data-v="${x}" class="${x === m ? 'hoy' : ''}"><em class="n">${S.oculto ? '' : corto(n)}</em><i style="height:${Math.max(2, n / mm * 90)}px"></i><span>${C.aFecha(x + '-01').toLocaleDateString(S.idioma, { month: 'short' }).replace('.', '')}</span></button>`).join('')}</div>` : ''}</div>`;
-  },
-  // El viaje: lo que falta, y una postal por cada lugar al que ya llegó
-  viaje() {
-    const T = C.todos(S), k = C.kmTotal(S), r = R.lugar(k), L = R.llegadas(T).reverse(), i = R.PARADAS.indexOf(r.aqui), prox = R.PARADAS.slice(i + 1), ver = V.todas ? prox : prox.slice(0, 4), n = Math.max(1, Math.ceil(r.falta / S.km));
-    return `<div class="pag viaje">${cabeza(t('viaje'))}<output class="n tot${largo(km(k) + ' km')}" style="display:block">${km(k)} km</output><p>${t('viajeA')}</p>
-    <div class="suelo va hora-${cielo(horaYa())}" style="margin-top:18px!important">${R.paisaje(r.aqui[2])}<div style="left:${(2 + r.parte * 60).toFixed(1)}%">${svgMoto()}</div></div><p class="sigue"><b>${esc(sitio(r.sig))}</b><span>${t('faltaKm', { n: km(r.falta), d: nDias(n) })}</span></p>
-    <h2>${t('postales', { a: new Set(L.map(x => x.i)).size, b: R.PARADAS.length })}</h2><div class="post">${L.map(x => `<button data-a="postal" data-v="${x.vuelta}|${x.i}" class="hora-${cielo(x.fin)}">${R.paisaje(x.p[2])}<span><b>${esc(sitio(x.p))}</b><small>${x.f ? fechaC(C.aFecha(x.f)) : ''}</small></span></button>`).join('')}</div>
-    ${ver.length ? `<h2>${t('adelante')}</h2><ol class="adel">${ver.map(p => `<li><span>${esc(sitio(p))}</span><span>${km(p[0] - R.PARADAS[i][0] - (r.sig[0] - R.PARADAS[i][0] - r.falta))} km</span></li>`).join('')}</ol>${prox.length > ver.length ? `<button class="lk" data-a="todasp">${t('verRuta', { n: prox.length })}</button>` : ''}` : ''}</div>`;
-  },
-  postal() {
-    const x = postalDe(V.v);
-    return `<div class="vista postal hora-${cielo(x.fin)}">${cabeza('')}<div class="cielo"><h1>${x.n ? t('llegoD', { d: esc(fechaT(C.aFecha(x.f))) }) : t('salioD')}</h1><p class="lug">${esc(sitio(x.p))}</p><p class="dato">${esc(x.p[3][lenguaN()])}</p><div class="suelo">${R.paisaje(x.p[2])}${svgMoto()}</div></div>
-    <div class="camino"><div class="franja"><span class="n">${km(x.vuelta * R.FIN + x.p[0])} km</span><span>${x.n ? t('enNDias', { d: nDias(x.n) }) : ''}</span></div><div class="acc"><button class="pri" data-a="mandapostal">${t('compPostal')}</button></div></div></div>`;
   },
   moto() {
     const L = S.piezas.map(p => ({ p, ...C.pieza(S, p) })).sort((a, b) => a.dias - b.dias), q = dinero(L.reduce((a, x) => a + x.apartado, 0));
@@ -208,7 +180,7 @@ const P = {
     const op = (k, L, v) => `<div class="op">${L.map(([x, n]) => `<button data-a="${k}" data-v="${x}" aria-pressed="${x === v}">${n}</button>`).join('')}</div>`;
     return `<div class="pag">${cabeza(t('ajustes'))}<h2 style="margin-top:8px">${t('idioma')}</h2>${op('idioma', Object.entries(IDIOMAS), S.idioma)}
     <label class="reng" style="margin-top:24px"><span>${t('moneda')}</span><select id="moneda">${Object.entries(C.MONEDAS).map(([k, m]) => `<option value="${k}"${k === S.moneda ? ' selected' : ''}>${m.s} ${k}</option>`).join('')}</select></label>
-    ${Tel.hayWidget() ? `<button class="reng" data-a="widget"><span><u>${t('wPoner')}</u><small>${t('wPonerA')}</small></span></button>` : ''}<button class="reng" data-a="hoja"><u>${t('hoja')}</u></button><button class="reng" data-a="copia"><u>${t('copia')}</u></button><button class="reng" data-a="traer"><u>${t('traer')}</u></button><input type="file" id="arch" accept=".json,application/json" hidden>${S.dias.length ? `<button class="reng" data-a="todo"><u>${t('borrarTodo')}</u></button>` : ''}<button class="reng" data-a="verintro"><u>${t('verIntro')}</u></button><button class="reng" data-a="privacidad"><u>${t('politica')}</u></button><p class="nota">${t('privado')}</p>
+    <button class="reng" data-a="hoja"><u>${t('hoja')}</u></button><button class="reng" data-a="copia"><u>${t('copia')}</u></button><button class="reng" data-a="traer"><u>${t('traer')}</u></button><input type="file" id="arch" accept=".json,application/json" hidden>${S.dias.length ? `<button class="reng" data-a="todo"><u>${t('borrarTodo')}</u></button>` : ''}<button class="reng" data-a="verintro"><u>${t('verIntro')}</u></button><button class="reng" data-a="privacidad"><u>${t('politica')}</u></button><p class="nota">${t('privado')}</p>
     <details class="nota"><summary>${t('creditos')}</summary><p>Sofia Sans, Sofia Sans Extra Condensed © The Sofia Sans Project Authors, SIL OFL 1.1.<br>Phosphor Icons © 2023 Phosphor Icons, MIT.<br>Capacitor © Drifty Co., MIT.</p></details></div>`;
   },
 };
@@ -220,17 +192,19 @@ function pintar() {
 }
 
 // ---- apuntar un día ----
-const pasoYa = () => V.sub || ['fr', ...V.x.sel, 'gas'][V.i];
-function empezar(f, { junta = false } = {}) { ir({ ...flujoDe(f, junta), vuelve: { ...V } }); }
-function flujoDe(f, junta) {
-  const v = S.dias.find(d => d.f === f), e = v && !junta, H = S.fh || {}, ult = S.dias.at(-1)?.fr, x = { f, fr: {}, sel: [], echT: e && v.ech ? String(v.ech) : '', dura: e && v.ech ? v.dura : 0, otroT: e && v.otro ? String(v.otro) : '', kmT: '', km: e ? v.km : Math.round(S.km / 5) * 5 };
-  for (const k of C.FR) { const q = e && v.fr?.[k]; x.fr[k] = { t: q ? String(q.e) : '', min: q ? q.min : H[k] || 180 }; if (e ? q : !junta && ult?.[k]) x.sel.push(k); }
-  if (e && !v.fr) { const k = C.franjaDe(v.fin); x.sel = [k]; x.fr[k] = { t: String(v.ent), min: v.min }; }
-  return { p: 'flujo', i: 0, x, junta };
+const campoYa = () => V.sub ? [V.x, V.sub + 'T'] : V.x.a === 'gas' ? [V.x, 'echT'] : [V.x.fr[V.x.a], 't'];
+// A dónde lleva el botón: el próximo rato de siempre que falte, luego la gasolina, y al final guarda
+function siguiente() { const x = V.x, i = C.FR.indexOf(x.a); return x.a === 'gas' ? null : C.FR.find((k, j) => j > i && x.usual.includes(k) && !x.fr[k].t) || 'gas'; }
+function empezar(f) { ir({ ...flujoDe(f), vuelve: { ...V } }); }
+function flujoDe(f) {
+  const d = S.dias.find(q => q.f === f), H = S.fh || {}, ult = S.dias.at(-1)?.fr, usual = !d && ult ? C.FR.filter(k => ult[k]) : [], x = { f, usual, fr: {}, echT: d?.ech ? String(d.ech) : '', dura: d?.ech ? d.dura : 0, otroT: d?.otro ? String(d.otro) : '', kmT: '', km: d ? d.km : Math.round(S.km / 5) * 5 };
+  for (const k of C.FR) { const q = d?.fr?.[k]; x.fr[k] = { t: q ? String(q.e) : '', min: q ? q.min : H[k] || 180 }; }
+  if (d && !d.fr) x.fr[C.franjaDe(d.fin)] = { t: String(d.ent), min: d.min };
+  x.a = usual[0] || (f === hoy() ? C.franjaDe(horaYa()) : 'd'); if (d) x.a = C.FR.find(k => x.fr[k].t); return { p: 'flujo', x };
 }
 function cerrarDia() {
-  const x = V.x, junta = V.junta, ech = C.sumar(x.echT), F = Object.fromEntries(x.sel.map(k => [k, { e: C.sumar(x.fr[k].t), min: x.fr[k].min }])); if (!junta) S.dias = S.dias.filter(d => d.f !== x.f || (x.t = d.t, false)); S.fh = { ...S.fh, ...Object.fromEntries(x.sel.map(k => [k, x.fr[k].min])) };
-  C.apuntar(S, { f: x.f, fr: F, ech, dura: x.dura || C.sugerirDura(S, ech, x.f), km: junta && !x.kmT ? 0 : x.km, otro: C.sumar(x.otroT) }, { sumar: junta, ahora: x.t || Date.now() });
+  const x = V.x, L = C.FR.filter(k => x.fr[k].t), ech = C.sumar(x.echT), F = Object.fromEntries(L.map(k => [k, { e: C.sumar(x.fr[k].t), min: x.fr[k].min }])), v = S.dias.find(d => d.f === x.f); S.dias = S.dias.filter(d => d !== v); S.fh = { ...S.fh, ...Object.fromEntries(L.map(k => [k, x.fr[k].min])) };
+  C.apuntar(S, { f: x.f, fr: F, ech, dura: x.dura || C.sugerirDura(S, ech, x.f), km: x.km, otro: C.sumar(x.otroT) }, { ahora: v?.t || Date.now() });
   guardar(); V = { p: 'res', f: x.f, sig: x.f === hoy() ? 'hoy' : 'semana' }; pintar(); contar(x.f);
 }
 // Las cifras ruedan de lo que entró a lo que quedó mientras sube el camino
@@ -251,7 +225,7 @@ async function imagen() {
   await document.fonts.load('700 100px Alta'); await document.fonts.load('600 40px Sofia');
   const ini = C.mas(C.lunes(hoy()), -7 * (V.a || 0)), w = C.semana(S, ini), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   const base = C.MONEDAS[S.moneda].f >= 50 ? 1000 : 100, q = Math.max(1, Math.round(w.parte * base)), y = Math.round(H * Math.min(.86, Math.max(.52, w.parte))), h = C.horaFin(S), noche = cielo(h) === 'noche';
-  g.fillStyle = { dia: '#A9D6E5', tarde: '#F0B79A', noche: '#22344F' }[cielo(h)]; g.fillRect(0, 0, W, H); { const e = 2.9; g.save(); g.beginPath(); g.rect(0, 0, W, y); g.clip(); g.translate(0, y - 160 * e); g.scale(e, e); g.fillStyle = noche ? '#fff' : '#16191C'; R.trazos(R.lugar(C.kmTotal(S)).aqui[2]).forEach((d, i) => { g.globalAlpha = i ? .17 : .1; g.fill(new Path2D(d)); }); g.restore(); } g.fillStyle = '#25292D'; g.fillRect(0, y, W, H - y); g.fillStyle = '#16191C'; g.fillRect(0, y, W, 8);
+  g.fillStyle = { dia: '#A9D6E5', tarde: '#F0B79A', noche: '#22344F' }[cielo(h)]; g.fillRect(0, 0, W, H); { const e = 2.9; g.save(); g.beginPath(); g.rect(0, 0, W, y); g.clip(); g.translate(0, y - 160 * e); g.scale(e, e); g.fillStyle = noche ? '#fff' : '#16191C'; trazos.forEach((d, i) => { g.globalAlpha = i ? .17 : .1; g.fill(new Path2D(d)); }); g.restore(); } g.fillStyle = '#25292D'; g.fillRect(0, y, W, H - y); g.fillStyle = '#16191C'; g.fillRect(0, y, W, 8);
   g.fillStyle = noche ? '#fff' : '#16191C'; const K = '"Noto Sans KR",sans-serif'; g.font = `600 54px Sofia,${K}`; g.fillText(t('cien', { c: dinero(base, { ver: true }) }), 72, 140);
   g.font = `760 420px Alta,${K}`; g.fillText(dinero(q, { ver: true }), 60, 480); lienzoMoto(g, W - 72 - 130 * 2.2, y, 2.2, noche ? '#fff' : '#16191C');
   g.fillStyle = '#fff'; g.font = `500 40px Sofia,${K}`; g.fillText(t('cienPie'), 72, y + 86); for (let x = 0; x < W; x += 140) g.fillRect(x, H - 92, 70, 6); g.font = `700 34px Sofia,${K}`; g.fillText('Me Quedó', 72, H - 34);
@@ -267,18 +241,6 @@ async function imagenRatos(f) {
   L.forEach((x, i) => { const h = Math.max(30, x.hora / mx * 540); g.fillStyle = { m: '#F6D58E', d: '#A9D6E5', t: '#F0A987', n: '#4C74B0' }[x.k]; g.fillRect(72 + i * w, y - h, w - 24, h); g.fillStyle = '#fff'; g.font = `600 38px Sofia,${K}`; g.fillText(fr(x.k), 72 + i * w, y + 56); });
   g.font = `700 34px Sofia,${K}`; g.fillText('Me Quedó', 72, H - 54); lienzoMoto(g, W - 72 - 130 * 1.1, H - 46, 1.1, '#fff'); return cv.toDataURL('image/png');
 }
-async function imagenPostal(x) {
-  await document.fonts.load('700 100px Alta'); await document.fonts.load('600 40px Sofia');
-  const W = 1080, H = 1350, y = 1090, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), h = cielo(x.fin), claro = h === 'noche' ? '#fff' : '#16191C', K = '"Noto Sans KR",sans-serif', e = 3.1;
-  g.fillStyle = { dia: '#A9D6E5', tarde: '#F0B79A', noche: '#22344F' }[h]; g.fillRect(0, 0, W, H); g.fillStyle = { dia: '#FFDF7E', tarde: '#E5674A', noche: '#F1EBD3' }[h]; g.beginPath(); g.arc(800, 700, 78, 0, 7); g.fill();
-  g.save(); g.beginPath(); g.rect(0, 0, W, y); g.clip(); g.translate(0, y - 160 * e); g.scale(e, e); g.fillStyle = claro; R.trazos(x.p[2]).forEach((d, i) => { g.globalAlpha = i ? .3 : .15; g.fill(new Path2D(d)); }); g.restore();
-  g.fillStyle = claro; g.font = `600 46px Sofia,${K}`; g.fillText(t('postalImg'), 72, 130); let z = 230; const n = sitio(x.p); do g.font = `760 ${z -= 6}px Alta,${K}`; while (g.measureText(n).width > W - 140); g.fillText(n, 66, 150 + z * .9);
-  g.font = `500 40px Sofia,${K}`; const pal = x.p[3][lenguaN()].split(' '); let l = '', Y = 150 + z * .9 + 84; for (const w of pal) { if (g.measureText(l + w).width > W - 150) { g.fillText(l, 72, Y); Y += 52; l = ''; } l += w + ' '; } g.fillText(l, 72, Y);
-  lienzoMoto(g, W - 72 - 130 * 2.2, y, 2.2, claro); g.fillStyle = '#25292D'; g.fillRect(0, y, W, H - y); g.fillStyle = '#16191C'; g.fillRect(0, y, W, 8);
-  g.fillStyle = '#fff'; g.font = `760 92px Alta,${K}`; g.fillText(`${km(x.vuelta * R.FIN + x.p[0])} km`, 70, y + 118); for (let q = 0; q < W; q += 140) g.fillRect(q, H - 92, 70, 6); g.font = `700 34px Sofia,${K}`; g.fillText('Me Quedó', 72, H - 34);
-  return c.toDataURL('image/png');
-}
-
 // ---- toques ----
 const A = {
   // De dónde sale cada gasto
@@ -287,18 +249,16 @@ const A = {
     if (k === 'gas') { const L = S.dias.slice(0, i + 1).filter((x, j) => x.ech && i - j < x.dura); aviso(L.map(x => t('deGas', { q: m(x.ech), d: dia(C.aFecha(x.f), 'long'), n: nDias(x.dura) })).join('. '), t('listo'), () => { }); }
     else aviso(k === 'moto' ? t('deMoto', { n: km(d.km), q: S.oculto ? '···' : C.MONEDAS[S.moneda].s + (d.moto / d.km).toPrecision(2) }) : k === 'fijo' ? t('deFijo', { q: m(S.fijo), n: Math.round(S.fijo / d.fijo) || 26 }) : t('deOtro'), t('listo'), () => { });
   },
-  tab(v) { casa(v); }, inicio() { const v = V, x = V.p === 'flujo' && V.x.sel.some(k => V.x.fr[k].t); casa(); if (x) aviso(t('sinGuardar'), t('seguir'), () => { V = v; pintar(); }); }, volver() { history.back(); }, ajustes() { ir({ p: 'ajustes', vuelve: { p: 'hoy' } }); },
+  tab(v) { casa(v); }, inicio() { const v = V, x = V.p === 'flujo' && C.FR.some(k => V.x.fr[k].t); casa(); if (x) aviso(t('sinGuardar'), t('seguir'), () => { V = v; pintar(); }); }, volver() { history.back(); }, ajustes() { ir({ p: 'ajustes', vuelve: { p: 'hoy' } }); },
   ojo() { S.oculto = !S.oculto; guardar(); pintar(); },
   verintro() { ir({ p: 'intro', i: 0, vuelve: { ...V } }); }, privacidad() { ir({ p: 'privacidad', vuelve: { ...V } }); },
-  apuesta(k) { S.cree = k; S.visto = true; guardar(); casa(); },
+  introfin() { if (V.vuelve) return history.back(); S.visto = true; guardar(); casa(); },
   mes(v) { V.p === 'mes' ? (V.m = v, V.y = 0, pintar()) : ir({ p: 'mes', m: v, vuelve: { ...V, y: app.querySelector('.pag')?.scrollTop } }); }, otromes(v) { V.m = C.otroMes(V.m, +v); pintar(); },
-  viaje() { ir({ p: 'viaje', vuelve: { ...V, y: app.querySelector('.pag')?.scrollTop } }); }, todasp() { V.todas = true; V.y = app.querySelector('.pag').scrollTop; pintar(); },
-  postal(v) { ir({ p: 'postal', v, vuelve: { ...V, y: app.querySelector('.pag')?.scrollTop } }); }, async mandapostal() { Tel.compartir('me-quedo-postal.png', 'image/png', await imagenPostal(postalDe(V.v))); },
-  litro() { pedirNum(C.GALON.includes(S.moneda) ? 'qGalon' : 'qLitro', S.litro, n => S.litro = n, { nota: 'qLitroA' }); }, widget() { Tel.ponerWidget(); },
+  litro() { pedirNum(C.GALON.includes(S.moneda) ? 'qGalon' : 'qLitro', S.litro, n => S.litro = n, { nota: 'qLitroA' }); },
   corregirhoy() { empezar(hoy()); },
-  apuntar() { empezar(hoy()); }, otra() { empezar(hoy(), { junta: true }); }, nuevo(v) { empezar(v); }, corregir() { empezar(V.f); },
+  apuntar() { empezar(hoy()); }, nuevo(v) { empezar(v); }, corregir() { empezar(V.f); },
   tecla(k) {
-    const campo = V.p === 'num' ? [V, 'txt'] : pasoYa() in V.x.fr ? [V.x.fr[pasoYa()], 't'] : [V.x, { gas: 'echT', otro: 'otroT', km: 'kmT' }[pasoYa()]], [o, c] = campo; if (!c) return; let x = o[c];
+    const [o, c] = V.p === 'num' ? [V, 'txt'] : campoYa(); let x = o[c];
     if (k === 'x') x = o.limpio ? '' : x.slice(0, -1); else {
       if (o.limpio) x = k === '+' ? x : ''; const u = x.split('+').at(-1);
       if (k === '+') { if (!x || x.endsWith('+')) return; } else if (k === '.') { if (u.includes('.')) return; if (!u) x += '0'; } else if (u.split('.')[1]?.length >= 2 || !u.includes('.') && u.length >= 8) return; else if (u === '0') x = x.slice(0, -1);
@@ -307,18 +267,17 @@ const A = {
     o.limpio = false; o[c] = x; if (c === 'echT') V.x.dura = 0; pintar();
   },
   sig() {
-    const x = V.x, k = pasoYa(); if (k === 'fr' && !x.sel.length) return aviso(t('escoja')); if (x.fr[k] && !x.fr[k].t) return aviso(t('nadaEnt'));
-    if (k === 'gas') { const g = C.sumar(x.echT), e = x.sel.reduce((a, q) => a + C.sumar(x.fr[q].t), 0); if (!V.junta && g / (x.dura || C.sugerirDura(S, g, x.f)) > e && V.dudo !== g) { V.dudo = g; return aviso(t('gasMucho', { q: dinero(g, { ver: true }) })); } return cerrarDia(); }
-    if (V.primero && !V.i) history.pushState(1, ''); V.i++; pintar();
+    const x = V.x, sg = siguiente(), e = C.FR.reduce((a, k) => a + C.sumar(x.fr[k].t), 0); if (!e) return aviso(t('nadaEnt')); if (sg) { x.a = sg; return pintar(); }
+    const g = C.sumar(x.echT); if (g / (x.dura || C.sugerirDura(S, g, x.f)) > e && V.dudo !== g) { V.dudo = g; return aviso(t('gasMucho', { q: dinero(g, { ver: true }) })); } cerrarDia();
   },
-  franja(k) { const x = V.x; x.sel = C.FR.filter(q => q === k ? !x.sel.includes(q) : x.sel.includes(q)); pintar(); },
-  sub(v) { V.x[v + 'T'] = v === 'km' ? '' : V.x.otroT; V.sub = v; pintar(); }, subfin() { const n = C.sumar(V.x.kmT); if (V.sub === 'km' && n) V.x.km = Math.min(1000, Math.round(n)); V.sub = ''; pintar(); },
+  rato(k) { V.x.a = k; pintar(); }, minimo() { ir({ p: 'minimo', vuelve: { ...V } }); },
+  sub(v) { if (v === 'km') V.x.kmT = ''; V.sub = v; history.pushState(1, ''); pintar(); }, subfin() { const n = C.sumar(V.x.kmT); if (V.sub === 'km' && n) V.x.km = Math.min(1000, Math.round(n)); history.back(); },
   plan() { ir({ p: 'plan', sel: S.plan || C.planUsual(S), vuelve: { ...V } }); }, usual() { V.sel = C.planUsual(S); S.plan = null; guardar(); pintar(); },
   pon(v) { const [w, y] = v.split('|'); if (C.espera(S)[w][y] === null) return aviso(t('planNo', { a: fr(C.FR[y], 'E') })); V.sel = V.sel.includes(v) ? V.sel.filter(x => x !== v) : [...V.sel, v].sort(); S.plan = V.sel; guardar(); pintar(); },
-  mejorplan() { const de = +C.sumaPlan(S, C.espera(S), V.sel).neto; V.sel = C.planMejor(S, V.sel.length || C.planUsual(S).length); S.plan = V.sel; guardar(); pintar(); subeA(de, C.sumaPlan(S, C.espera(S), V.sel).neto); },
+  mejorplan() { const de = +C.sumaPlan(S, C.espera(S), V.sel).neto; V.sel = C.planMejor(S, V.sel.length ? V.sel : C.planUsual(S)); S.plan = V.sel; guardar(); pintar(); subeA(de, C.sumaPlan(S, C.espera(S), V.sel).neto); },
   celda(v) { const [d, y] = v.split('|').map(Number), c = C.mapa(S)[d][y], a = `${cap(diaPl(d))}, ${fr(C.FR[y]).toLowerCase()}`; aviso(c.n ? `${a}: ${porH(c.hora)} (${t(c.n === 1 ? 'vez' : 'veces', { n: c.n })})` : `${a}: ${t('sinProbar')}`); },
   async compratos() { Tel.compartir('me-quedo-horas.png', 'image/png', await imagenRatos(V.f)); },
-  dura(v) { V.x.dura = +v; pintar(); }, hora(v) { const z = V.x.fr[pasoYa()]; z.min = Math.min(12 * 60, Math.max(30, z.min + +v)); pintar(); },
+  dura(v) { V.x.dura = +v; pintar(); }, hora(v) { const z = V.x.fr[V.x.a]; z.min = Math.min(12 * 60, Math.max(30, z.min + +v)); pintar(); },
   cerrar: cerrarDia, fin() { casa(V.sig); },
   dia(v) { ir({ p: 'dia', f: v, vuelve: { ...V } }); },
   todo() { ir({ p: 'todo', vuelve: { ...V } }); },
@@ -353,12 +312,11 @@ app.addEventListener('change', async e => {
   }
 });
 document.addEventListener('keydown', e => { if (V.p !== 'num' && V.p !== 'flujo' || e.ctrlKey) return; const k = e.key === 'Backspace' ? 'x' : e.key; if (/^[0-9+.x]$/.test(k) && app.querySelector('.teclas')) { e.preventDefault(); A.tecla(k); } });
-// Cada pregunta cuenta como una pantalla para el botón atrás; solo la primera pantalla de la app no tiene a dónde volver
-addEventListener('popstate', () => { if (V.p === 'flujo' && V.i > 0 && (V.sub || !(V.primero && V.i === 1))) history.pushState(1, ''); volver(); });
-Tel.alAtras(() => { if (V.p === 'hoy' || (V.primero || V.p === 'intro' && !V.vuelve) && !V.i) Tel.minimizar(); else if (V.p === 'semana' || V.p === 'moto' || V.p === 'res') casa(); else volver(); });
+addEventListener('popstate', () => { volver(); });
+Tel.alAtras(() => { if (V.p === 'hoy' || (V.primero || V.p === 'intro' && !V.vuelve) && !V.sub) Tel.minimizar(); else if (V.p === 'semana' || V.p === 'moto' || V.p === 'res') casa(); else volver(); });
 // Al volver después de un rato, se empieza en Hoy; lo que estaba escribiendo no se pierde
 let ultimo = Date.now(); document.addEventListener('pointerdown', () => ultimo = Date.now());
-document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (V.p === 'hoy') pintar(); else if (V.primero && !V.i && V.x.f !== hoy()) casa(); else if (Date.now() - ultimo > 6e5 && !['flujo', 'num'].includes(V.p)) casa(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (V.p === 'hoy') pintar(); else if (V.primero && V.x.f !== hoy()) casa(); else if (Date.now() - ultimo > 6e5 && !['flujo', 'num'].includes(V.p)) casa(); });
 
 const loc = (navigator.language || 'es-GT').split('-'), I0 = { ko: 'ko', en: 'en' }[loc[0]] || 'es';
 S = await Tel.leer() || C.nuevo(I0, C.monedaDe(loc[1], Intl.DateTimeFormat().resolvedOptions().timeZone)); poner(S.idioma); pintar();

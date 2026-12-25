@@ -1,16 +1,14 @@
 // Lo que depende del teléfono: guardar, compartir y botón atrás.
 import { t } from './i18n.js';
 const K = window.Capacitor, nativo = !!K?.isNativePlatform?.(), P = n => K.registerPlugin(n);
-const Pref = nativo && P('Preferences'), Arch = nativo && P('Filesystem'), Comp = nativo && P('Share'), App = nativo && P('App'), Widget = nativo && P('Widget');
+const Pref = nativo && P('Preferences'), Arch = nativo && P('Filesystem'), Comp = nativo && P('Share'), App = nativo && P('App');
 const CLAVE = 'mequedo';
 export async function leer() {
   const L = []; try { L.push(localStorage.getItem(CLAVE)); } catch { } if (nativo) try { L.unshift((await Pref.get({ key: CLAVE })).value); } catch { }
   for (const x of L) try { const S = JSON.parse(x); if (S?.v) return S; } catch { }
   return null;
 }
-export const guardar = (S, w) => { const x = JSON.stringify(S); try { localStorage.setItem(CLAVE, x); } catch { } if (nativo) Pref.set({ key: CLAVE, value: x }).then(() => Pref.set({ key: 'widget', value: JSON.stringify(w) })).then(() => Widget.refrescar()).catch(() => { }); };
-let widgetOk = false; if (nativo) Widget.puede().then(r => widgetOk = r.si).catch(() => { });
-export const hayWidget = () => widgetOk, ponerWidget = () => Widget.poner().catch(() => { });
+export const guardar = S => { const x = JSON.stringify(S); try { localStorage.setItem(CLAVE, x); } catch { } if (nativo) Pref.set({ key: CLAVE, value: x }); };
 
 export async function compartir(nombre, tipo, datos) { // datos: texto o data:url
   const url = datos.startsWith('data:'), b64 = url ? datos.split(',')[1] : btoa(String.fromCharCode(...new TextEncoder().encode(datos)).toString());

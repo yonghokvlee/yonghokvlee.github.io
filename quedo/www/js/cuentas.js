@@ -16,7 +16,7 @@ const dosCifras = n => { const e = 10 ** Math.max(0, Math.floor(Math.log10(n)) -
 const PIEZAS = [['aceite', 90, 2500], ['trasera', 350, 12000], ['delantera', 300, 20000], ['cadena', 280, 15000], ['frenos', 90, 10000], ['servicio', 200, 6000]];
 export const piezasNuevas = moneda => PIEZAS.map(([id, q, cada]) => ({ id, costo: dosCifras(q * MONEDAS[moneda].f), cada, km0: 0, desde: 0, propio: false }));
 
-export const nuevo = (idioma, moneda) => ({ v: 1, idioma, moneda, dias: [], km: 100, piezas: piezasNuevas(moneda), fijo: 0, meta: 0, horas: 8, oculto: false, visto: false, litro: 0, fh: {}, cree: '', plan: null, cambios: [] });
+export const nuevo = (idioma, moneda) => ({ v: 1, idioma, moneda, dias: [], km: 100, piezas: piezasNuevas(moneda), fijo: 0, meta: 0, horas: 8, oculto: false, visto: false, litro: 0, fh: {}, plan: null, cambios: [] });
 
 const n2 = n => String(n).padStart(2, '0');
 export const fecha = d => `${d.getFullYear()}-${n2(d.getMonth() + 1)}-${n2(d.getDate())}`;
@@ -118,7 +118,6 @@ export function leerCopia(texto) {
 }
 export const csv = (S, cab) => '\ufeff' + [cab.split(','), ...todos(S).map(d => [d.f, d.ent, ...[d.gas, d.moto, d.fijo, d.otro, d.neto].map(x => x.toFixed(2)), (d.min / 60).toFixed(1), d.km])].map(l => l.join(',')).join('\r\n');
 
-export const kmTotal = (S, hasta = '9') => S.dias.reduce((a, d) => a + (d.f <= hasta ? d.km : 0), 0);
 // Lo más interesante que se puede decir de este día. Solo cosas ciertas; si no hay nada, null.
 export function novedad(S, f) {
   const L = todos(S), i = L.findIndex(d => d.f === f), d = L[i], antes = L.slice(0, i).filter(x => x.min); if (!d || d.neto <= 0) return null;
@@ -190,8 +189,17 @@ export function sumaPlan(S, E, sel) {
   let neto = 0, horas = 0; for (const c of sel) { const [w, y] = c.split('|').map(Number), h = (S.fh?.[FR[y]] || 180) / 60; if (E[w][y] === null) continue; neto += E[w][y] * h; horas += h; }
   return { neto: neto - (sel.length ? S.fijo / 4.345 : 0), horas };
 }
-// La misma cantidad de ratos, en los que más dejan; nunca más de tres en un día
-export function planMejor(S, n) {
-  const E = espera(S), por = {}, r = []; const L = E.flatMap((W, w) => W.map((q, y) => ({ w, y, q }))).filter(x => x.q !== null).sort((a, b) => b.q - a.q || (a.w + 6) % 7 - (b.w + 6) % 7);
-  for (const x of L) { if (r.length >= n) break; if ((por[x.w] || 0) < 3) { por[x.w] = (por[x.w] || 0) + 1; r.push(`${x.w}|${x.y}`); } } return r.sort();
+// Los mismos ratos y los mismos días de descanso, puestos donde más dejan; nunca más de tres ratos en un día
+export function planMejor(S, sel) {
+  const E = espera(S), por = {}, r = [], tope = new Set(sel.map(c => c[0])).size, L = E.flatMap((W, w) => W.map((q, y) => ({ w, y, q }))).filter(x => x.q !== null).sort((a, b) => b.q - a.q || (a.w + 6) % 7 - (b.w + 6) % 7);
+  const dias = E.map((W, w) => ({ w, q: W.filter(q => q !== null).sort((a, b) => b - a).slice(0, 3).reduce((a, q) => a + q, 0) })).sort((a, b) => b.q - a.q || (a.w + 6) % 7 - (b.w + 6) % 7).slice(0, tope).map(x => x.w);
+  for (const x of L) { if (r.length >= sel.length) break; if (dias.includes(x.w) && (por[x.w] || 0) < 3) { por[x.w] = (por[x.w] || 0) + 1; r.push(`${x.w}|${x.y}`); } } return r.sort();
+}
+
+// ---- desde cuánto conviene un pedido ----
+// Un pedido conviene si deja por minuto al menos lo que ya deja su hora promedio, después de la gasolina y el desgaste de esos km.
+// Minutos supuestos: 12 de recoger y entregar, y 3 por km.
+export function minimo(S) {
+  const r = juntar(conRatos(S).slice(-30)); if (!r.min || !r.km || r.ent - r.gas - r.moto <= 0) return null;
+  const base = { hora: (r.ent - r.gas - r.moto) / (r.min / 60), km: (r.gas + r.moto) / r.km }, f = k => { const min = Math.round((12 + 3 * k) / 5) * 5; return { min, q: Math.ceil(base.hora * min / 60 + base.km * k) }; }; f.base = base; return f;
 }
