@@ -1,7 +1,11 @@
 // 32 tenderos inventados usan el lector y las cuentas reales de la app durante 30 días.
 // No son personas reales: sirve para encontrar fallas, no para probar que la app gustará.
 // Uso: node scripts/simular.mjs [semilla] [--fallas]
-import { mejor, entender, norm } from '../www/js/parse.js';
+import { norm } from '../www/js/parse.js';
+import { oir } from '../www/js/vale.js';
+// Igual que la app: si está segura apunta sin preguntar; un parecido se enseña antes de apuntar
+let solo = 0, soloMal = [], hablados = 0;
+const mejor = (V, C) => { const r = { ...oir(V, C, 'es')[0], texto: V[0] }; r.solo = r.seguro && !!r.centavos; if (r.parecido) { r.opciones = [r.cliente]; r.cliente = null; } return r; };
 import * as K from '../www/js/core.js';
 const semilla = +(process.argv[2] || 1), verFallas = process.argv.includes('--fallas');
 let x = semilla * 2654435761 >>> 0; const R = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
@@ -44,6 +48,7 @@ for (const [nom, edad, nc, dia, voz, ru, tecla, miedo, priv] of P) {
       let tm = v ? toque + 1 + f.length * .065 + 1 + mirar + toque : toque + f.length * tecla + toque + mirar + toque;
       let cual = r.cliente?.id, pregunto = r.opciones.length > 0; if (pregunto) { preg++; tm += mirar + toque; cual = r.opciones.some(o => o.id === idr) ? idr : undefined; if (cual) { tm -= mirar + toque; const k = db.clientes.find(o => o.id === cual), a = norm(r.nombre); if (a && a !== norm(k.nombre)) { for (const o of db.clientes) if (o.alias) o.alias = o.alias.filter(z => z !== a); (k.alias ??= []).push(a); } } }
       const okCli = idr ? cual === idr : !cual && norm(r.nombre) === norm(c.nombre), okMon = r.centavos === m && r.tipo === tipo;
+      hablados++; if (r.solo) { solo++; tm -= mirar + toque; if (!okCli || !okMon) soloMal.push(`${r.texto} => ${r.nombre} ${r.centavos} ${r.tipo} (era ${c.nombre} ${m} ${tipo})`); }
       // Lo peor: cuenta de otra persona ya existente, sin preguntar
       const silencio = !okCli && cual && cual !== idr;
       if (!okCli || !okMon) { tm += mirar + 4 * toque + (okCli ? 0 : 6 * tecla); const k = silencio ? 'otra persona' : !okCli ? 'nombre' : r.tipo !== tipo ? 'tipo' : 'cantidad'; (fallas[k] ??= []).push(`${r.texto} => ${r.nombre}|${r.concepto}|${r.centavos}|${r.tipo} (era ${c.nombre} ${m} ${tipo})`); }
@@ -60,5 +65,6 @@ for (const [nom, edad, nc, dia, voz, ru, tecla, miedo, priv] of P) {
 }
 const pr = f => tot.reduce((s, o) => s + f(o), 0) / tot.length, p1 = v => (v * 100).toFixed(1);
 if (process.argv.includes('--tabla')) for (const o of tot) console.log(o.nom.padEnd(20), 'bien', p1(o.bien), 'otra', p1(o.otra), 'app', o.app.toFixed(1), 'cuaderno', o.cua.toFixed(1), 'cobros', o.cobros);
-console.log(JSON.stringify({ semilla, bien: +p1(pr(o => o.bien)), otraPersona: +p1(pr(o => o.otra)), pregunta: +p1(pr(o => o.preg)), sinConcepto: +p1(pr(o => o.sinNota)), segApp: +pr(o => o.app).toFixed(1), segCuaderno: +pr(o => o.cua).toFixed(1), masRapidos: tot.filter(o => o.vel > 1).length + '/' + tot.length, peor: tot.reduce((a, b) => a.bien < b.bien ? a : b).nom }));
+console.log(JSON.stringify({ semilla, bien: +p1(pr(o => o.bien)), otraPersona: +p1(pr(o => o.otra)), pregunta: +p1(pr(o => o.preg)), sinConcepto: +p1(pr(o => o.sinNota)), segApp: +pr(o => o.app).toFixed(1), segCuaderno: +pr(o => o.cua).toFixed(1), masRapidos: tot.filter(o => o.vel > 1).length + '/' + tot.length, solaPct: +p1(solo / hablados), solaMal: soloMal.length, peor: tot.reduce((a, b) => a.bien < b.bien ? a : b).nom }));
+if (verFallas) console.log('\n## apuntó sola y mal\n  ', soloMal.slice(0, 20).join('\n   '));
 if (verFallas) for (const [k, v] of Object.entries(fallas)) { console.log('\n##', k, v.length); for (let i = 0; i < 16; i++) console.log('  ', v[Math.floor(i * v.length / 16)]); }

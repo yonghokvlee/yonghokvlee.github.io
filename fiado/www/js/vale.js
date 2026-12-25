@@ -1,0 +1,171 @@
+// De lo que se dice en el mostrador a un vale: qué cosas, cuántas, a cómo y de quién.
+import { entender, conocida, NUMERO, lev, partir, montos, numero, norm, PRODUCTO, MEDIDA, TITULO, FIO, PAGO } from './parse.js';
+import { esIngles, deIngles, esCoreano } from './idiomas.js';
+
+const num = t => t && (t.num || !!numero([t], 0));
+const pal = t => t && !t.num && /\p{L}/u.test(t.k);
+const SEPARA = new Set([',', '.', ';', ':', '\n', 'y', 'mas']);
+const UNO = new Set(['un', 'una', 'uno']);
+// Nombre de producto sin plural, para reconocer "agua" en "dos aguas"
+export const raiz = s => norm(s).split(' ').filter(w => !['un', 'una', 'de', 'el', 'la', 'los', 'las'].includes(w)).map(w => w.replace(/([rlndj])es$/, '$1').replace(/([aeiou])s$/, '$1')).join(' ');
+
+// Lee "3 Cocas de a 12 y una docena de huevos a 18". Devuelve [{n, q, u, c, a}] o null si algo no calza.
+// a: el precio se dijo con "a" y sin "cada uno"; casi siempre es por unidad, pero se confirma.
+export function cosas(T) {
+  const G = montos(T), en = i => G.find(g => g.ini === i && !(UNO.has(T[i].k) && !g.moneda && g.fin === i + 1)), out = []; let i = 0;
+  if (T.some(t => PAGO.has(t.k))) return null;
+  while (i < T.length) {
+    if (SEPARA.has(T[i].k)) { i++; continue; }
+    let q = null, dicho = '', words = []; const g0 = en(i);
+    // "quince quetzales de pan", "5 de queso"
+    if (g0 && (g0.moneda || T[g0.fin]?.k === 'de') && T[g0.fin]?.k === 'de' && pal(T[g0.fin + 1])) {
+      let j = g0.fin + 1; while (j < T.length && pal(T[j]) && !SEPARA.has(T[j].k) && !en(j)) words.push(T[j++].o);
+      if (j < T.length && !SEPARA.has(T[j].k)) { if (g0.moneda) return null; words = []; } else { out.push({ n: words.join(' '), q: 1, c: g0.c }); i = j; continue; }
+    }
+    if (['medio', 'media'].includes(T[i].k)) { q = .5; dicho = T[i].o; i++; }
+    else if (UNO.has(T[i].k)) { q = 1; dicho = T[i].o; i++; }
+    else if (g0) { if (g0.moneda || g0.c % 100) return null; q = g0.c / 100; dicho = T.slice(g0.ini, g0.fin).map(t => t.o).join(' '); i = g0.fin; if (T[i]?.k === 'de' && pal(T[i + 1])) i++; }
+    if (q !== null && ['medio', 'media'].includes(T[i]?.k)) q *= .5;
+    while (i < T.length && !SEPARA.has(T[i].k)) {
+      const k = T[i].k, g = en(i);
+      if (g || k === 'q') break;
+      if (['a', 'por', 'son', 'en', 'total', 'vale', 'valen', 'cuesta', 'cuestan'].includes(k) && en(i + 1)) break;
+      if (k === 'de' && T[i + 1]?.k === 'a' && en(i + 2)) break;
+      // "recarga de diez diez": el primer diez es parte del nombre; "recarga de diez" es el precio
+      if (k === 'de' && en(i + 1)) { const h = en(i + 1); if (en(h.fin) || MEDIDA.has(T[h.fin]?.k)) { words.push(...T.slice(i, h.fin).map(t => t.o)); i = h.fin; continue; } i++; break; }
+      if (!pal(T[i])) return null;
+      words.push(T[i].o); i++;
+    }
+    if (!words.length) return null;
+    // "sopas 4 a 5": la cantidad va después
+    if (q === null && en(i) && !en(i).moneda && T[en(i).fin]?.k === 'a' && en(en(i).fin + 1)) { q = en(i).c / 100; dicho = T[i].o; i = en(i).fin; }
+    let porUno = false, conA = false, suelto = false;
+    if (T[i]?.k === 'de' && T[i + 1]?.k === 'a' && en(i + 2)) { porUno = true; i += 2; }
+    else if (T[i]?.k === 'a' && en(i + 1)) { conA = true; i++; }
+    else if (['por', 'son', 'en', 'total', 'vale', 'valen', 'cuesta', 'cuestan'].includes(T[i]?.k) && en(i + 1)) i++;
+    else suelto = true;
+    const g = en(i), x = { n: words.join(' '), q: q ?? 1, dicho };
+    if (g) {
+      i = g.fin; if (T[i]?.k === 'cada') { porUno = true; i++; if (pal(T[i]) && !SEPARA.has(T[i].k)) i++; }
+      const varias = x.q > 1 && Number.isInteger(x.q);
+      if ((porUno || conA) && varias) { x.u = g.c; x.c = g.c * x.q; if (!porUno) x.a = true; } else x.c = g.c;
+      if (T[i] && !SEPARA.has(T[i].k) && !en(i) && !pal(T[i])) return null;
+      // "llnva tres cervezas": un número pegado a otra palabra solo es precio si las dos cosas se conocen
+      if (suelto && !g.moneda && !porUno && pal(T[i]) && !SEPARA.has(T[i].k) && !(x.n.split(' ').some(w => PRODUCTO.has(norm(w))) && PRODUCTO.has(T[i].k))) return null;
+    }
+    out.push(x);
+  }
+  return out.length ? out : null;
+}
+
+// ---------- muletillas ----------
+const INI = /^(?:(?:mire|miren|m[ií]r[ae]|f[ií]jate|f[ií]jese|oiga|oye|vos|vea|pues|bueno|eh+|ah+|mm+|ey|ok|okay|este|entonces|ah[ií]|a ver|ya|hola|um+|uh+|hey|so|well|저기요?|음+|어+|아+|그)(?=[\s,.]|$)[\s,.]*(?:que(?=\s)[\s,]*)?)+/i;
+const DIA = '(?:a la quincena|para la quincena|en la quincena|a fin de mes|el (?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)|ma[ñn]ana|pasado ma[ñn]ana|despu[eé]s|luego|otro d[ií]a)';
+const FIN = [new RegExp(`[\\s,.]+(?:(?:que|y|pero|dice que|me|lo|la|se|los)\\s+)*(?:paga|pagar[aá]|pago|va a pagar|cancela|cancelo)\\s+(?:hasta\\s+)?${DIA}$`, 'i'), new RegExp(`[\\s,.]+(?:hasta\\s+)?${DIA.replace('|después|luego|otro d[ií]a', '')}$`, 'i'), /[\s,.]+(?:por\s?fa(?:vor)?|porfa|(?:muchas )?gracias|dios se lo pague|que dios (?:le|lo|la) bendiga|vos|vaa?|oye|no m[aá]s|nada m[aá]s|nom[aá]s|verdad|eh|please|thanks|thank you|부탁해요?|고마워요?|감사합니다)$/i];
+export function limpiar(s) {
+  s = s.trim().replace(/[¡!¿?]+/g, ' ').replace(/\s+/g, ' ').trim().replace(INI, '');
+  s = s.replace(/([\s,])(?:eh+|mm+|este|o sea|digamos|f[ií]jate|pues|vos|uh+|um+)(?=[\s,])[\s,]*/gi, '$1').replace(/([\s,])(?:otra vez|de nuevo|again|또)(?=[\s,]|$)/gi, '$1');
+  for (let k = 0; k < 3; k++) for (const r of FIN) s = s.replace(r, '');
+  return s.replace(/\s+/g, ' ').replace(/^[\s,.]+|[\s,]+$/g, '') || s;
+}
+// "quince, no, veinte" / "quince, digo, veinte": vale lo último
+function retractar(s) {
+  return s.replace(/^(.*?)[\s,.]+(?:no|perd[oó]n|digo|mejor dicho|sorry|i mean|아니)[\s,.]+(.+)$/i, (todo, a, b) => {
+    const A = partir(a), B = partir(b), ga = montos(A).at(-1), gb = montos(B); return ga && ga.fin === A.length && gb.length === 1 && gb[0].ini === 0 && gb[0].fin === B.length ? A.slice(0, ga.ini).map(t => t.o).join(' ') + ' ' + b : todo;
+  });
+}
+// "Eran veinte, no quince": corrige el último apunte
+const CORR = [/^(?:(?:no|perdon|ay|uy|me equivoque|esta mal|estaba mal) )*(eran|era|son|fueron|corrijalo a|corrija a|cambielo a|corregir a) (.+)$/, /^(?:(?:no|sorry|oops|wait) )*(it was|that was|make that|make it|change it to|change that to|should be) (.+)$/];
+export function corrige(texto) {
+  const s = norm(texto).normalize('NFC').replace(/ /g, ' ');
+  const ko = /^(?:아니 |아니야 |잘못 적었어 )*(\S+?)(?: ?케찰)? ?(?:말고|아니고|아니라) (.+?)(?: ?케찰)?(?:이야|야|이에요|예요|이요|요|로 고쳐줘|로 고쳐)?$/.exec(s);
+  if (ko) { const r = entender('가 ' + ko[2].replace(/ /g, '') + ' 케찰', []); return r.centavos && !r.concepto ? { centavos: r.centavos } : null; }
+  for (const re of CORR) { const m = re.exec(s); if (!m) continue; let [b, no] = m[2].split(/ (?:y )?(?:no|not|en vez de|instead of) /); if (esIngles(b)) b = deIngles(b); const T = partir(b.replace(/(\d) (\d\d)$/, '$1.$2')), G = montos(T); if (G.length === 1 && G[0].ini === 0 && G[0].fin === T.length && (no || /^(?:no|perdon|ay|uy|me|esta|sorry|oops|wait|corr|camb|chan|make)/.test(s))) return { centavos: G[0].c }; }
+  return null;
+}
+const MISMO = /[\s,]+(?:(?:se llev[oó]|llev[oó]|lleva|quiere|took|got|gets)\s+)?(?:lo mismo|lo de siempre|lo de ayer|igual que ayer|lo mismito|the usual|the same(?: thing)?|same (?:thing|as)|같은 ?거|똑같이|똑같은 ?거|늘 가져가던 ?거|지난번이랑 같이|지난번처럼)(?:\s+(?:de|que|as|el|la)?\s*(?:ayer|siempre|la vez pasada|la otra vez|la semana pasada|antes|yesterday|last time|usual|always))*(?:\s*(?:로|요|줘))?$/i;
+
+// ---------- un apunte ----------
+// memoria(raíz del producto) -> precio por unidad de la última vez, en centavos
+export function leer(texto, clientes, idioma = 'es', memoria = () => 0) {
+  const crudo = texto; let s = retractar(limpiar(texto));
+  if (MISMO.test(s)) { const r = entender(s.replace(MISMO, ''), clientes, idioma); if ((r.cliente || r.opciones.length) && !r.centavos && !r.concepto) return { ...r, texto: crudo, mismo: true, tipo: 'fio' }; }
+  const ko = esCoreano(s); if (ko) return coreano(s, clientes, crudo, memoria);
+  const en = idioma === 'en' && esIngles(s) ? deIngles(s) : s; const r = { ...entender(s, clientes, idioma), texto: crudo };
+  // "doe cincuenta": puede ser "doce cincuenta" mal oído
+  if (r.centavos && !r.duda) { const X = partir(en), g = montos(X).find(g => g.c === r.centavos && g.ini > 1), w = g && X[g.ini - (X[g.ini - 1].k === 'con' ? 2 : 1)]; if (w && [25, 50, 75].includes(g.c / 100) && pal(w) && !conocida(w.k) && w.k.length < 7 && !(r.dicho || '').includes(w.o) && NUMERO.some(n => lev(n, w.k) < 3)) r.duda = true; }
+  if (r.tipo !== 'fio' || r.todo || !(r.nombre || r.cliente) || r.partido) return r;
+  // Lo que queda sin el nombre ni los verbos son las cosas
+  let T = partir(en); const N = norm(r.dicho || r.nombre).split(' '); let p = T.findIndex((t, i) => N.every((w, k) => norm(T[i + k]?.o || '') === w)); if (p < 0) return r;
+  T = [...T.slice(0, p), { k: ',', o: ',' }, ...T.slice(p + N.length)].filter(t => !(FIO.has(t.k) && !(t.k === 'saco')) && !['le', 'me', 'se', 'que'].includes(t.k));
+  while (T.length && (SEPARA.has(T[0].k) || ['a', 'para', 'por'].includes(T[0].k) && !num(T[1]))) T.shift();
+  T.forEach((t, i) => { if (['la', 'el'].includes(t.k) && MEDIDA.has(T[i + 1]?.k) && num(T[i - 1]) && T.slice(0, i).some(x => x.k === 'a')) t.k = 'cada'; });
+  const C = T.length ? cosas(T) : null; if (!C) return r;
+  const con = C.filter(x => x.c), sin = C.filter(x => !x.c), texto2 = C.map(x => [x.dicho, x.n].filter(Boolean).join(' ')).join(', ');
+  const pone = L => L.map(({ n, q, u, c, a, m, dicho }) => ({ n: [dicho, n].filter(Boolean).join(' '), p: raiz(n), q, ...(u ? { u } : {}), c, ...(a ? { a } : {}), ...(m ? { m } : {}) }));
+  if (!con.length) {
+    if (r.centavos && r.duda) return r;
+    // "dos aguas" sin precio: el dos no es dinero. Se propone el precio de la última vez.
+    const cuenta = C.every(x => !x.dicho || x.q < 1 || UNO.has(norm(x.dicho)) || (x.q <= 30 && /s$/.test(norm(x.n).split(' ')[0]))); if (!cuenta) return r;
+    for (const x of C) { const u = memoria(raiz(x.n)); if (u) { x.c = Math.round(u * x.q); if (x.q > 1) x.u = u; x.m = true; } }
+    if (C.every(x => x.c)) return { ...r, centavos: C.reduce((a, x) => a + x.c, 0), concepto: texto2, items: pone(C), recordado: true, duda: false };
+    return { ...r, centavos: 0, concepto: texto2, duda: false };
+  }
+  if (sin.length) {
+    // Falta el precio de una cosa: si ya se sabe, se completa; si no, manda lo que se dijo
+    for (const x of sin) { const u = memoria(raiz(x.n)); if (u) { x.c = Math.round(u * x.q); if (x.q > 1) x.u = u; x.m = true; } }
+    if (sin.some(x => !x.c) || con.some(x => !x.u) && con.length === 1 && con[0] === C.at(-1)) return r;
+    return { ...r, centavos: C.reduce((a, x) => a + x.c, 0), concepto: texto2, items: pone(C), recordado: true, duda: false };
+  }
+  const suma = C.reduce((a, x) => a + x.c, 0);
+  for (const x of C) if (x.a && memoria(raiz(x.n)) === x.u) delete x.a;
+  if (C.length === 1 && !C[0].u) return suma === r.centavos ? { ...r, items: pone(C) } : r;
+  if (r.duda && suma !== r.centavos && !C.some(x => x.u)) return r;
+  return { ...r, centavos: suma, concepto: texto2, items: pone(C), duda: C.some(x => x.a) || (suma !== r.centavos && !C.some(x => x.u)), porA: C.some(x => x.a) };
+}
+
+const NAT = { 한: 1, 하나: 1, 두: 2, 둘: 2, 세: 3, 셋: 3, 네: 4, 넷: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10 };
+// "콜라 3개 12케찰씩 달걀 18케찰": 씩 es por unidad
+function coreano(s, clientes, crudo, memoria) {
+  const re = /([가-힣]+)\s+(\d+|한|하나|두|둘|세|셋|네|넷|다섯|여섯|일곱|여덟|아홉|열)\s*(개|병|봉지|캔|판|줄|팩|장|통|잔)?\s*(?:에\s*)?(\d+(?:\.\d+)?)\s*(?:케찰|께찰|q)?\s*씩/gi, C = [];
+  const s2 = s.replace(re, (_, n, q, cu, u) => { const k = NAT[q] || +q, c = Math.round(parseFloat(u) * 100); C.push({ n: `${n} ${q}${cu ? (NAT[q] ? ' ' : '') + cu : ''}`, p: raiz(n), q: k, u: c, c: c * k }); return ` \u0000 `; });
+  if (!C.length) {
+    const r = { ...entender(s, clientes), texto: crudo };
+    if (r.cliente && r.tipo === 'fio' && !/케찰|께찰/.test(s) && /^([가-힣]+)\s+(\d+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(개|병|봉지|캔|판|줄|팩|장|통|잔)$/.test(r.concepto)) { if (/\d|[일이삼사오육칠팔구십백]{2}/.test(s.replace(r.concepto, '').replace(r.dicho || r.nombre, ''))) return r; const [, n, q] = r.concepto.match(/^([가-힣]+)\s+(\d+|[가-힣]+?)\s*(?:개|병|봉지|캔|판|줄|팩|장|통|잔)$/), u = memoria(raiz(n)), k = NAT[q] || +q; if (u && k) return { ...r, centavos: u * k, items: [{ n: r.concepto, p: raiz(n), q: k, u, c: u * k, m: true }], recordado: true, duda: false }; r.centavos = 0; }
+    return r;
+  }
+  const resto = s2.replace(/\s*\u0000\s*(?:하고|이랑|랑|와|과|,)?\s*/g, ' ').trim(), m = /^(.*?)([가-힣][^\d]*?)\s*(\d+(?:\.\d+)?)\s*(?:케찰|께찰)?$/.exec(resto);
+  const r = { ...entender(resto, clientes), texto: crudo }; if (r.tipo !== 'fio' || r.todo) return r;
+  if (r.centavos) C.push({ n: r.concepto || '외상', q: 1, c: r.centavos }); const L = C;
+  return { ...r, centavos: L.reduce((a, x) => a + x.c, 0), concepto: L.map(x => x.n).join(', '), items: L, duda: false };
+}
+
+// ---------- varios clientes en una frase ----------
+export function varios(texto, clientes, idioma = 'es', memoria) {
+  const s = limpiar(texto), W = s.split(/\s+/), nombres = clientes.map(c => norm(c.nombre).split(' ')).filter(n => n.join('').length > 2), limpio = w => norm(w || '');
+  const empieza = i => { const k = limpio(W[i]); if (['don', 'doña', 'seño', 'dona', 'seno'].includes(k) && limpio(W[i + 1]) && !PRODUCTO.has(limpio(W[i + 1])) && !num(partir(W[i + 1])[0])) return true; return nombres.some(n => n.every((w, j) => limpio(W[i + j]) === w)); };
+  const cortes = []; let ult = 0;
+  for (let i = 1; i < W.length; i++) {
+    if (!empieza(i) || ['a', 'de', 'para', 'del', 'con', 'hijo', 'hija', 'la', 'el', 'don', 'doña', 'seño'].includes(limpio(W[i - 1]).replace('dona', 'doña').replace('seno', 'seño'))) continue;
+    const antes = W.slice(ult, i).join(' ').replace(/[\s,;.]+(?:y|and|이고|하고)$/i, ''); const a = leer(antes, clientes, idioma, memoria);
+    if ((a.cliente || a.nombre || a.opciones.length) && (a.centavos || a.todo)) { cortes.push(antes); ult = i; }
+  }
+  if (!cortes.length) return [leer(texto, clientes, idioma, memoria)];
+  const R = [...cortes, W.slice(ult).join(' ')].map(x => leer(x, clientes, idioma, memoria)); const z = R.at(-1);
+  return z.centavos || z.todo || z.mismo || z.concepto ? R : [leer(texto, clientes, idioma, memoria)];
+}
+// Pasar el cuaderno hablando: "Marta 45, Beto 120, la del taller 30"
+export function dictado(texto, idioma = 'es') {
+  let s = limpiar(texto); if (idioma === 'en') s = deIngles(s); if (esCoreano(s)) return [...s.matchAll(/([가-힣][가-힣 ]*?)\s*(\d+(?:\.\d{1,2})?)\s*(?:케찰|께찰)?/g)].map(m => ({ n: m[1].trim(), q: +m[2] }));
+  const T = partir(s), out = []; let N = [];
+  for (let i = 0; i < T.length;) { const g = montos(T.slice(i))[0]; if (g && g.ini === 0 && N.length) { out.push({ n: N.join(' '), q: g.c / 100 }); N = []; i += g.fin; continue; } if (pal(T[i]) && !(['y', 'debe', 'q'].includes(T[i].k) || !N.length && ['de', 'a'].includes(T[i].k))) N.push(T[i].o); i++; }
+  return out.map(x => ({ n: x.n.replace(/(^|\s)(\p{L})/gu, (_, a, b) => a + b.toUpperCase()).replace(/ (De|Del|La|El) /g, m => m.toLowerCase()), q: x.q }));
+}
+
+// El reconocedor da varias versiones. Si no coinciden en la persona o el dinero, la persona lo confirma.
+export function oir(V, clientes, idioma, memoria) {
+  const L = V.map((v, i) => { const R = varios(v, clientes, idioma, memoria); return { R, p: R.reduce((a, r) => a + (r.cliente ? 3 : r.opciones.length ? 2 : r.nombre ? 1 : 0) + (r.centavos || r.todo || r.mismo ? 3 : 0) - (r.duda ? 2 : 0), 0) / R.length - i * .1 }; });
+  const b = L.reduce((a, x) => x.p > a.p ? x : a), k = R => R.map(r => [r.cliente?.id, r.tipo, r.centavos].join()).join(';');
+  const claras = L.filter(x => x.R.every(r => (r.cliente || r.nombre) && (r.centavos || r.todo)));
+  return b.R.map(r => ({ ...r, seguro: b.R.every(x => x.cliente && !x.parecido && !x.duda && !x.recordado && !x.mismo) && claras.every(x => k(x.R) === k(b.R)) }));
+}

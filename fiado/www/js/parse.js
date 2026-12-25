@@ -6,37 +6,39 @@ const DEC = { treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70
 const CEN = { cien: 100, ciento: 100, doscientos: 200, trescientos: 300, cuatrocientos: 400, quinientos: 500, seiscientos: 600, setecientos: 700, ochocientos: 800, novecientos: 900 };
 const MONEDA = new Set(['quetzal', 'quetzales', 'quetzalitos', 'q', 'varas', 'pesos', 'gtq']);
 const CENTAVO = new Set(['centavo', 'centavos', 'len', 'lenes']);
-const PAGO = new Set(['pago', 'pagó', 'abono', 'abonó', 'abona', 'paga', 'pagaron', 'cancelo', 'canceló', 'dio', 'trajo', 'pagando', 'abonando', 'pagar', 'abonar', 'cancelar', 'cancelando', 'pagado', 'abonado', 'pego', 'abon', 'abno', 'dejo', 'dejar', 'recibi', 'deposito', 'transfirio', 'dejando', 'dejandome', 'pagandome', 'entrego', 'devolvio']);
-const FIO = new Set(['fio', 'fie', 'fiele', 'fiado', 'fiar', 'apunte', 'apuntale', 'apuntele', 'apuntame', 'apunta', 'anote', 'anotale', 'anotele', 'anota', 'debe', 'llevo', 'lleva', 'agregue', 'agregale', 'agreguele', 'sacó', 'saco', 'pidio', 'quiere', 'deben', 'compro', 'pide', 'llevando', 'llevar', 'agarro', 'ponga', 'pongale', 'ponle', 'pon', 'poneme', 'cobrele', 'cargue', 'carguele', 'sumele', 'fiame', 'fieme']);
+export const PAGO = new Set(['pago', 'pagó', 'abono', 'abonó', 'abona', 'paga', 'pagaron', 'cancelo', 'canceló', 'dio', 'trajo', 'pagando', 'abonando', 'pagar', 'abonar', 'cancelar', 'cancelando', 'pagado', 'abonado', 'pego', 'abon', 'abno', 'dejo', 'dejar', 'recibi', 'deposito', 'transfirio', 'dejando', 'dejandome', 'pagandome', 'entrego', 'devolvio']);
+export const FIO = new Set(['fio', 'fie', 'fiele', 'fiado', 'fiar', 'apunte', 'apuntale', 'apuntele', 'apuntame', 'apunta', 'anote', 'anotale', 'anotele', 'anota', 'debe', 'llevo', 'lleva', 'agregue', 'agregale', 'agreguele', 'sacó', 'saco', 'pidio', 'quiere', 'deben', 'compro', 'pide', 'llevando', 'llevar', 'agarro', 'ponga', 'pongale', 'ponle', 'pon', 'poneme', 'cobrele', 'cargue', 'carguele', 'sumele', 'fiame', 'fieme', 'ponele', 'sacale', 'sacame', 'echele', 'echale', 'dele', 'deme', 'demele', 'saquele']);
 const TODO = new Set(['todo', 'toda', 'completo']);
-const TITULO = new Set(['don', 'doña', 'seño', 'sr', 'sra', 'señora', 'señor', 'nia', 'niña', 'tia', 'tio', 'la', 'el', 'compadre', 'comadre', 'dona', 'seno', 'profe', 'maestro', 'doctor', 'doctora', 'hermano', 'hermana', 'canche']);
+export const TITULO = new Set(['don', 'doña', 'seño', 'sr', 'sra', 'señora', 'señor', 'nia', 'niña', 'tia', 'tio', 'la', 'el', 'compadre', 'comadre', 'dona', 'seno', 'profe', 'maestro', 'doctor', 'doctora', 'hermano', 'hermana', 'canche']);
 const RELLENO = new Set(['a', 'le', 'por', 'favor', 'me', 'que', 'se', 'son', 'total', 'para', 'su', 'cuenta', 'de', 'en', 'y', 'con', 'fueron', 'seria', 'serian']);
-const PRODUCTO = new Set(('pan panes agua aguas gaseosa gaseosas coca cocas cocacola pepsi leche leches huevo huevos carton cartones medio media libra libras frijol frijoles arroz azucar aceite sal cafe jabon jabones papel tortilla tortillas tortrix chucherias chucheria recarga recargas saldo cigarro cigarros cerveza cervezas gallo queso quesos crema jamon salchicha salchichas pollo carne masa maiz candela candelas fosforos detergente cloro pañal pañales galleta galletas dulce dulces helado helados atol sopa sopas maruchan consome tomate tomates cebolla cebollas papa papas fruta verdura verduras bolsa bolsas libreta cuaderno lapicero shampoo pasta gas hielo jugo jugos rapidito fideos espagueti margarina mantequilla mosh incaparina avena chile chiles limon limones platano platanos banano bananos aguacate aguacates suavitel desodorante veladora veladoras tigo claro movistar pavo pala tamal tamales chuchito chuchitos mango mangos fresa fresas piña melon sandia naranja naranjas manzana manzanas chicle chicles mayonesa ketchup salsa vela velas escoba trapeador fosforo encendedor bombillo baterias pilas toalla toallas afeitadora').split(' '));
+export const PRODUCTO = new Set(('pan panes agua aguas gaseosa gaseosas coca cocas cocacola pepsi leche leches huevo huevos carton cartones medio media libra libras frijol frijoles arroz azucar aceite sal cafe jabon jabones papel tortilla tortillas tortrix chucherias chucheria recarga recargas saldo cigarro cigarros cerveza cervezas gallo queso quesos crema jamon salchicha salchichas pollo carne masa maiz candela candelas fosforos detergente cloro pañal pañales galleta galletas dulce dulces helado helados atol sopa sopas maruchan consome tomate tomates cebolla cebollas papa papas fruta verdura verduras bolsa bolsas libreta cuaderno lapicero shampoo pasta gas hielo jugo jugos rapidito fideos espagueti margarina mantequilla mosh incaparina avena chile chiles limon limones platano platanos banano bananos aguacate aguacates suavitel desodorante veladora veladoras tigo claro movistar pavo pala tamal tamales chuchito chuchitos mango mangos fresa fresas piña melon sandia naranja naranjas manzana manzanas chicle chicles mayonesa ketchup salsa vela velas escoba trapeador fosforo encendedor bombillo baterias pilas toalla toallas afeitadora').split(' '));
 
 // Apellidos frecuentes en Guatemala: separan "Rosa Cifuentes" de "Rosa champurradas"
 const APELLIDO = new Set('lopez garcia perez hernandez morales mendez cux tzoc chavez ramirez castillo aju xicay barrios leon coc choc juarez cifuentes sical gonzalez rodriguez martinez vasquez velasquez gomez diaz reyes cruz flores estrada ruiz ortiz alvarez castro ramos aguilar mejia ajanel tzul batz ixcoy caal chub pop tot xol tum tzunun chuc cumez guzman santos soto rivera orellana monterroso arriola marroquin montenegro pineda salazar solares lemus franco guerra contreras escobar figueroa fuentes gutierrez herrera jimenez lima maldonado mazariegos medina molina monzon najera ochoa oliva ordoñez pacheco paz portillo quiñonez recinos rosales salguero samayoa sandoval sosa toledo torres trujillo valdez vargas vega villatoro yac yos zepeda zamora quiej quino sacalxot sis tuy toj tujab ical ixchop camey canel calel calderon cabrera carrera cano chacon corado cordon dubon duarte enriquez espinoza funes galindo godinez granados ixcot jerez linares lux macario miranda muñoz nij osorio palencia patzan peralta poou raxon rosas rojas simon son suarez sul tecun tiu valenzuela veliz vicente yoc zapeta'.split(' '));
-const MEDIDA = new Set('medio media libra libras lb lbs onza onzas oz litro litros lt ml gramo gramos g kilo kilos kg bolsa bolsas carton cartones caja cajas unidad unidades docena docenas paquete paquetes botella botellas lata latas pounds pound liters liter ounces ounce bags bag packs pack boxes box cans can bottles bottle dozen'.split(' '));
+export const MEDIDA = new Set('medio media libra libras lb lbs onza onzas oz litro litros lt ml gramo gramos g kilo kilos kg bolsa bolsas carton cartones caja cajas unidad unidades docena docenas paquete paquetes botella botellas lata latas pounds pound liters liter ounces ounce bags bag packs pack boxes box cans can bottles bottle dozen'.split(' '));
 const ARTICULO = new Set(['un', 'una', 'unos', 'unas', 'lo']);
 
 const quitar = s => s.toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0001/g, 'ñ').normalize('NFC');
 export const norm = s => quitar(s).replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
 
-function partir(texto) {
+export function partir(texto) {
   const t = texto
     .replace(/\d+\s*%/g, ' ').replace(/(\d):(\d\d)(?!\d)/g, '$1.$2').replace(/[$]/g, 'Q').replace(/\bQ\.?\s*(?=\d)/gi, ' Q ')
     .replace(/(\d),(\d{3})(?!\d)/g, '$1$2').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2')
     .replace(/(\d)([a-zñ])/gi, '$1 $2');
   const L = (t.match(/\d+(?:\.\d+)?|[\p{L}]+|[,;:.\n]/gu) || []).map(o => ({ o, k: /\d/.test(o) ? o : quitar(o), num: /^\d/.test(o) }));
   for (const x of L) if (!x.num) { if (/^[qkc]u?et[sz]a/.test(x.k)) x.k = 'quetzales'; else if (x.k === 'dona') { x.k = 'doña'; x.o = 'Doña'; } else if (x.k === 'seno') { x.k = 'seño'; x.o = 'Seño'; } else if (x.k.length >= 5 && !conocida(x.k)) { const c = CORREGIBLE.filter(w => Math.abs(w.length - x.k.length) < 2 && lev(w, x.k) === 1); if (c.length === 1) x.k = c[0]; } }
+  // "la Lupita del 3": ese 3 es de la dirección, no una cantidad
+  L.forEach((x, i) => { if (x.k === 'del' && i && i < 4 && !PRODUCTO.has(L[i - 1].k) && L[i + 1] && (L[i + 1].num || L[i + 1].k in UNI) && L.length > i + 2) { L[i + 1].num = false; L[i + 1].k = 'n' + L[i + 1].k; L[i + 1].piso = true; } });
   return L;
 }
 // Palabras clave que el teléfono pudo oír con una letra mal
 const CORREGIBLE = [...Object.keys(DEC), ...Object.keys(CEN).filter(w => w.length > 6), 'quince', 'veinte', 'veinticinco', 'catorce', 'quetzales', 'quetzal', 'abono'];
-const NUMERO = Object.keys(UNI).filter(w => UNI[w] > 1);
-const conocida = k => k in UNI || k in DEC || k in CEN || MONEDA.has(k) || CENTAVO.has(k) || PAGO.has(k) || FIO.has(k) || TITULO.has(k) || PRODUCTO.has(k) || APELLIDO.has(k) || k === 'panes';
+export const NUMERO = Object.keys(UNI).filter(w => UNI[w] > 1);
+export const conocida = k => k in UNI || k in DEC || k in CEN || MONEDA.has(k) || CENTAVO.has(k) || PAGO.has(k) || FIO.has(k) || TITULO.has(k) || PRODUCTO.has(k) || APELLIDO.has(k) || k === 'panes';
 
 // Lee un número que empieza en i. Devuelve {v, fin} o null.
-function numero(T, i) {
+export function numero(T, i) {
   const t = T[i]; if (!t) return null;
   if (t.num) {
     let v = parseFloat(t.k), fin = i + 1;
@@ -63,7 +65,7 @@ function numero(T, i) {
 }
 
 // Encuentra todos los grupos numéricos con su moneda y centavos.
-function montos(T) {
+export function montos(T) {
   const G = [];
   for (let i = 0; i < T.length;) {
     if (['talla', 'etapa', 'numero', 'marca'].includes(T[i].k)) { const n = numero(T, i + 1); if (n) { i = n.fin; continue; } }
@@ -119,7 +121,7 @@ export function entender(texto, clientes = [], idioma = 'es') {
   const mitad = /^(.+?\d.*?|.+?)[\s,;.]+(?:(?:y|pero|solo|s[oó]lo|me|and|but|only)\s+)*(?:pag[oó]|abon[oó]|dej[oó]|dio)\s+(.+)$/i.exec(texto);
   if (mitad) {
     const A = partir(mitad[1]), B = montos(partir(mitad[2]));
-    if ((idioma === 'en' || A.some((t, i) => i && PRODUCTO.has(t.k))) && B.length === 1) { const a = entender(mitad[1], clientes); if (a.concepto && !/\b(owe|debt|tab|balance|deb[ií]a|the|he|she|los)\b/i.test(a.concepto) && a.tipo === 'fio' && a.centavos && (a.cliente || a.nombre)) { const d = a.centavos - B[0].c; return { ...a, tipo: d < 0 ? 'pago' : 'fio', centavos: Math.abs(d), concepto: `${a.concepto} ${a.centavos / 100}, ${idioma === 'en' ? 'paid' : 'pagó'} ${B[0].c / 100}`, duda: true }; } }
+    if ((idioma === 'en' || A.some((t, i) => i && PRODUCTO.has(t.k))) && B.length === 1) { const a = entender(mitad[1], clientes); if (a.concepto && !/\b(owe|debt|tab|balance|deb[ií]a|the|he|she|los)\b/i.test(a.concepto) && a.tipo === 'fio' && a.centavos && (a.cliente || a.nombre)) { const d = a.centavos - B[0].c; return { ...a, tipo: d < 0 ? 'pago' : 'fio', partido: true, centavos: Math.abs(d), concepto: `${a.concepto} ${a.centavos / 100}, ${idioma === 'en' ? 'paid' : 'pagó'} ${B[0].c / 100}`, duda: true }; } }
   }
   let T = partir(texto).map((t, i) => ({ ...t, i }));
   // "abona 30 y queda debiendo 15": lo que queda no es el pago
@@ -184,7 +186,7 @@ export function entender(texto, clientes = [], idioma = 'es') {
   const n = largoNombre(z, clientes);
   r.nombre = Tit(z.slice(0, n).map(t => t.o).join(' '));
   if (n) {
-    const dicho = K.slice(0, n).join(' ');
+    const dicho = K.slice(0, n).join(' '); r.dicho = z.slice(0, n).map(t => t.o).join(' ');
     const ex = clientes.filter(c => norm(c.nombre) === norm(dicho)); const E = ex.length ? ex : clientes.filter(c => suenaIgual(c.nombre, dicho) || (c.alias || []).some(a => norm(a) === norm(dicho)));
     // "Ana chic huevos" cuando existen Ana y Ana Choc: mejor preguntar
     const w = K[n], otras = E.length === 1 && w && !conocida(w) ? clientes.filter(c => { const N = norm(c.nombre).split(' '), M = norm(E[0].nombre).split(' '); return N.length > M.length && M.every((x, i) => x === N[i]) && lev(N[M.length], w) < 2; }) : [];
@@ -193,6 +195,8 @@ export function entender(texto, clientes = [], idioma = 'es') {
     else if (idioma === 'es' && E.length === 1 && norm(E[0].nombre).split(' ').length === 1 && w?.length > 2 && !conocida(w) && !RELLENO.has(w) && [...APELLIDO].some(a => a.length > 3 && lev(a, w) === 1)) r.opciones = E;
     else if (E.length === 1) { r.cliente = E[0]; r.nombre = E[0].nombre; }
     else r.opciones = E.length ? E : posibles(K.slice(0, n), clientes);
+    // Un solo parecido y la única diferencia es el "Doña": es esa persona, pero se enseña antes de apuntar
+    if (!E.length && r.opciones.length === 1) { const o = r.opciones[0], sin = s => norm(s).split(' ').filter((w, i) => i || !['don', 'doña', 'seño', 'sr', 'sra', 'señor', 'señora'].includes(w)).join(' '); if (sin(o.nombre) === sin(dicho)) { r.cliente = o; r.nombre = o.nombre; r.opciones = []; r.parecido = true; } }
   }
   r.concepto = [z.slice(n), ...trozos.filter((_, i) => i !== zi)].map(limpio).filter(q => q.length).map(q => q.map(t => t.o).join(' ')).join(' ');
   return r;
@@ -207,6 +211,7 @@ function largoNombre(z, clientes) {
   const corta = k => !k || PRODUCTO.has(k) || k in UNI || k in DEC || k in CEN || ARTICULO.has(k) || /^\d/.test(k);
   if (K[0] === 'la' || K[0] === 'el') i = apodo(K, 0) || i;
   else { if (corta(K[i])) return Math.max(mejorN, i ? 0 : 0); i++; }
+  if (K[i] === 'del' && K[i + 1] && !corta(K[i + 1]) && i) i += 2;
   for (let v = 0; v < 2; v++) {
     if (APELLIDO.has(K[i]) || casiApellido(K[i])) i++;
     else if (K[i] === 'de' && APELLIDO.has(K[i + 1])) i += 2;

@@ -30,7 +30,8 @@ test('pagó todo', () => { const r = entender('Kevin pagó todo', C); assert.ok(
 test('canceló', () => assert.ok(entender('Doña Marta canceló', C).todo));
 test('Marta a secas pregunta cuál', () => { const r = entender('Marta pan 5', C); assert.equal(r.cliente, null); assert.equal(r.opciones.length, 2); });
 test('elige la mejor versión', () => assert.equal(mejor(['don chepa de quince', 'don chepe quince quetzales'], C).cliente.nombre, 'Don Chepe'));
-test('no confunde personas: pregunta', () => { for (const f of ['Kevin López pan 5', 'don Kevin pan 5', 'Juan pan 5', 'juan el de la iglesia pan 5']) { const r = entender(f, C); assert.equal(r.cliente, null, f); } });
+test('no confunde personas: pregunta', () => { for (const f of ['Kevin López pan 5', 'Juan pan 5', 'juan el de la iglesia pan 5']) { const r = entender(f, C); assert.equal(r.cliente, null, f); } });
+test('solo cambia el Doña o Don: es esa persona, pero se enseña antes', () => { const r = entender('don Kevin pan 5', C); assert.equal(r.parecido, true); assert.ok(r.cliente); });
 test('apodo aprendido', () => assert.equal(entender('juanito pan 5', [{ id: 'z', nombre: 'Juan el del taller', alias: ['juanito'] }]).cliente.id, 'z'));
 for (const [f, c] of [['kevin 7 de un cuarto de crema', 700], ['kevin 36 de tres cervezas', 3600], ['kevin un ciento de tortillas 25', 2500], ['kevin cien cincuenta', 10050], ['kevin 5 de un pan', 500]]) test(f, () => assert.equal(entender(f, C).centavos, c));
 test('vino a pagar', () => { const r = entender('Kevin vino a pagar 20', C); assert.equal(r.tipo, 'pago'); assert.equal(r.concepto, ''); });

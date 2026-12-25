@@ -36,6 +36,7 @@ export function tocaHoy(db, ahora = Date.now()) {
   const h = hoy0(new Date(ahora)), S = saldos(db), out = [];
   for (const c of db.clientes) {
     if (!(S[c.id] > 0)) continue;
+    if (db.movs.some(m => m.cid === c.id && m.tipo === 'pago' && !m.anulado && m.t >= h)) continue; // hoy ya pagó algo
     const desde = debeDesde(db, c.id), dias = Math.round((h - hoy0(new Date(desde))) / DIA), aviso = c.aviso || 0;
     if (c.promesa) { if (c.promesa <= h && aviso < c.promesa) out.push({ c, s: S[c.id], por: 'promesa', dias }); continue; }
     const p = pagos(c.paga || 'quincena', ahora).antes;
@@ -79,7 +80,7 @@ export function avisos(db, ahora = Date.now()) {
 }
 const saludo = d => d.getHours() < 12 ? 'Buenos días' : d.getHours() < 19 ? 'Buenas tardes' : 'Buenas noches';
 // En el mensaje va el nombre, no el apodo del cuaderno: "Juan el del taller" -> "Juan"; "La de la esquina" -> sin nombre.
-export const trato = n => /^(la|el)\s/i.test(n) ? '' : n.replace(/\s+(la|el)\s+.*$/i, '').trim();
+export const trato = n => /^(?:(la|el)\s|(hij[oa]|espos[oa]|mam[aá]|pap[aá]|niet[oa]|herman[oa]|suegr[oa]|cuñad[oa]|sobrin[oa]|prim[oa]|vecin[oa]|muchach[oa]|yerno|nuera|se[ñn]ora)\s+del?\s)/i.test(n) ? '' : n.replace(/\s+(la|el)\s+.*$/i, '').trim();
 const firma = db => db.tienda ? `Le saludamos de ${db.tienda}.` : 'Le saludamos de la tienda.';
 // Tono según cuántas veces ya se le escribió desde su último pago.
 export function mensaje(db, c, cual, ahora = Date.now()) {
@@ -91,11 +92,36 @@ export function mensaje(db, c, cual, ahora = Date.now()) {
   if (n === 1) return `${i} Con mucha pena le molesto por su cuenta de ${Q}. ¿Será que me puede ayudar esta semana, aunque sea con un abono? Se lo voy a agradecer mucho.`;
   return `${i} Le escribo por su cuenta de ${Q}. Necesito surtir la tienda y su pago me ayudaría bastante. ¿Qué día le quedaría bien pasar? Gracias por su comprensión.`;
 }
+const MES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
+export const fechaLarga = t => { const d = new Date(t); return `${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}`; };
 export const fechaCorta = t => { const d = new Date(t); return `${d.getDate()}/${d.getMonth() + 1}`; };
 // Los números de Guatemala tienen 8 dígitos.
 export function telefono(s) { let n = String(s || '').replace(/\D/g, ''); if (n.startsWith('00')) n = n.slice(2); if (n.length === 8) return '502' + n; return n.length >= 10 && n.length <= 15 ? n : ''; }
 // Sin número, WhatsApp muestra la lista de contactos y la persona escoge
 export const enlace = (tel, txt) => `https://wa.me/${telefono(tel)}?text=${encodeURIComponent(txt)}`;
+// Cuaderno dañado: se rescata lo que sí se puede leer, en vez de no abrir.
+export function sanar(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.clientes) || !Array.isArray(d.movs)) return null;
+  const clientes = d.clientes.filter(c => c && typeof c.id === 'string' && typeof c.nombre === 'string'), ids = new Set(clientes.map(c => c.id));
+  const movs = d.movs.filter(m => m && ids.has(m.cid) && Number.isInteger(m.c) && m.c > 0 && ['fio', 'pago'].includes(m.tipo) && Number.isFinite(m.t));
+  for (const m of movs) if (m.items && !(Array.isArray(m.items) && m.items.every(x => x && typeof x.n === 'string' && Number.isFinite(x.c)))) delete m.items;
+  const x = { ...nuevo(), ...d, clientes, movs }; for (const k of ['tienda', 'dueno']) if (typeof x[k] !== 'string') x[k] = ''; if (!['es', 'en', 'ko'].includes(x.idioma)) x.idioma = 'es';
+  return { db: x, perdidos: d.clientes.length - clientes.length + d.movs.length - movs.length };
+}
+// De varias versiones guardadas, la primera que abre; las que no, se devuelven para no botarlas.
+export function rescatar(textos) {
+  for (const [i, s] of textos.entries()) { if (!s) continue; let r = null; try { r = sanar(JSON.parse(s)); } catch { } if (r && (i === 0 || r.db.clientes.length)) return { ...r, cual: i }; }
+  return null;
+}
+// Lo que esta persona suele llevar, con el último precio: se apunta con un toque.
+export function costumbres(db, cid, n = 6) {
+  const F = {}; for (const m of db.movs.slice(-600)) if (m.tipo === 'fio' && m.nota && !m.inicial && !m.anulado) for (const y of m.items || [{ n: m.nota, c: m.c }]) { const k = y.n.toLowerCase(), x = F[k] ??= { nota: y.n, v: 0, mio: 0 }; x.v++; if (m.cid === cid) x.mio++; if (m.cid === cid || !x.mio) Object.assign(x, { c: y.c, items: m.items && [y], t: m.t }); }
+  return Object.values(F).filter(x => x.mio || x.v > 1).sort((a, b) => b.mio - a.mio || b.v - a.v || b.t - a.t).slice(0, n);
+}
+export const ultimoFio = (db, cid) => movsDe(db, cid).filter(m => m.tipo === 'fio' && !m.inicial).at(-1);
+// Precio por unidad de la última vez que se fió ese producto
+export function precio(db, p) { for (let i = db.movs.length - 1; i >= 0; i--) { const m = db.movs[i]; if (m.anulado || !m.items) continue; const x = m.items.find(x => x.p === p && x.q > 0); if (x) return x.u || Math.round(x.c / x.q); } return 0; }
+
 export function leerRespaldo(txt) {
   const d = JSON.parse(txt);
   if (!d || d.v !== 1 || !Array.isArray(d.clientes) || !Array.isArray(d.movs)) throw new Error('formato');
