@@ -1,6 +1,6 @@
 // Lo que dice la voz entre un paso y otro, fuera de los juegos.
 export const GUIA = {
-  es: ["Está bien. Probemos algo más fácil.", "¡Lo hizo! ¿Quieren uno un poquito más difícil?", "Está bien parar. No lo obligue.", "Listo por hoy.", "Haga lo mismo que su hijo está haciendo. Si golpea, golpee. Si hace un sonido, hágalo también. Un minuto, sin pedirle nada."],
-  en: ["That's okay. Let's try something easier.", "They did it! Want one that's a little harder?", "It's okay to stop. Don't push it.", "That's it for today.", "Do exactly what your child is doing. If they tap, you tap. If they make a sound, make it too. One minute, without asking for anything."],
-  ko: ["괜찮아요. 더 쉽게 해 볼게요.", "해냈어요! 조금 더 어렵게 해 볼까요?", "그만해도 괜찮아요. 억지로 시키지 마세요.", "오늘은 여기까지예요.", "아이가 지금 하는 것을 그대로 따라 하세요. 두드리면 같이 두드리고, 소리를 내면 같은 소리를 내요. 일 분 동안 아무것도 시키지 마세요."],
+  es: ["Está bien. Probemos algo más fácil.", "¡Lo hizo!", "Está bien parar. No lo obligue.", "No lo llame otra vez. Siéntese cerca y haga el juego usted, como si se divirtiera mucho.", "Copie su juego un minuto. Si mueve un carrito, mueva otro. No le pida nada."],
+  en: ["That's okay. Let's try something easier.", "They did it!", "It's okay to stop. Don't push it.", "Don't call them again. Sit close by and play it yourself, as if it were great fun.", "Copy their play for one minute. If they push a car, push another one. Don't ask for anything."],
+  ko: ["괜찮아요. 더 쉽게 해 볼게요.", "해냈어요!", "그만해도 괜찮아요. 억지로 시키지 마세요.", "다시 부르지 마세요. 아이 가까이에 앉아서, 혼자 아주 재미있게 해 보세요.", "일 분 동안 아이의 놀이를 따라 해 보세요. 자동차를 굴리면 같이 굴려요. 아무것도 시키지 마세요."],
 };

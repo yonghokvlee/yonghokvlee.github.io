@@ -20,6 +20,6 @@ export function addMonths(iso, m) {
   return Math.floor(Date.UTC(y, t, Math.min(d, last)) / 864e5);
 }
 export function vacPlan(birth, done = [], today) {
-  return VAC.map(v => { const d = addMonths(birth, v.m), ok = done.includes(v.id); return { ...v, d, st: ok ? "ok" : d > today ? "next" : "ask" }; });
+  return VAC.map(v => { const d = addMonths(birth, v.m), ok = done.includes(v.id); return { ...v, d, st: ok ? "ok" : d >= today ? "next" : "ask" }; });
 }
 export const ageMonths = (birth, today) => { let m = 0; while (addMonths(birth, m + 1) <= today) m++; return m; };
