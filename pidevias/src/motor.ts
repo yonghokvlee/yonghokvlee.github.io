@@ -43,7 +43,8 @@ const seguidas = (x: Marca) => x.c ?? (x.k === undefined ? x.p : x.k * 2);
 const RECIEN = 25;
 export function anotar(m: Memoria, id: string, bien: boolean, hoy: number): Memoria {
   // La recién contestada pasa al final: el orden de las llaves dice qué se vio hace más rato.
-  const { [id]: x, ...resto } = m, recien = x && Object.keys(m).slice(-RECIEN).includes(id) && seguidas(x) > 0;
+  // Si el reloj del teléfono estaba adelantado y se corrigió, lo contestado "en el futuro" cuenta como de hoy.
+  const { [id]: antes, ...resto } = m, x = antes && antes.u > hoy ? { ...antes, u: hoy } : antes, recien = x && Object.keys(m).slice(-RECIEN).includes(id) && seguidas(x) > 0;
   if (x && bien && x.u === hoy) return { ...resto, [id]: { ...x, n: x.n + 1, c: seguidas(x) + (recien ? 0 : 1) } };
   const c = plan.next(x ? tarjeta(x) : createEmptyCard(fecha(hoy)), fecha(hoy), bien ? Rating.Good : Rating.Again).card;
   return { ...resto, [id]: { s: +c.stability.toFixed(3), d: +c.difficulty.toFixed(3), u: hoy, v: bien ? Math.max(hoy + 1, Math.round(c.due.getTime() / 864e5)) : hoy + 1, n: (x?.n ?? 0) + 1, p: x ? x.p : bien ? 1 : 0, c: bien ? (x ? seguidas(x) : 0) + 1 : 0, ...(x && { k: bien ? 1 as const : 0 as const }) } };
