@@ -389,18 +389,31 @@ export function avisos(prenda, m, r) {
 }
 export function crear(prenda, m, o = {}, ctx = { tipo: 'nino', v: 110 }, costura = 10) { MC = costura; return { ...PRENDAS[prenda].crear(mm(m), o, ctx), mc: costura }; }
 
-// Tela necesaria (estimación): acomoda cajas sobre la tela doblada a lo largo.
+// Cómo acomodar las piezas en la tela, y cuánta hace falta. La tela va doblada a lo largo; cada franja se dobla de una de dos formas:
+// una sola vez por la mitad, o las dos orillas hacia el centro (así caben dos piezas "al doblez" lado a lado, una en cada doblez).
 export function tela(r, ancho = 1500) {
-  const medio = ancho / 2, it = []; let cabe = true;
-  for (const p of r.piezas) { const veces = p.doblez ? p.copias : Math.ceil(p.copias / 2); for (let i = 0; i < veces; i++) it.push([p.caja.w, p.caja.h]); if (p.caja.w > medio) cabe = false; }
-  for (const q of r.rects) for (let i = 0; i < q.copias; i++) {
-    if (q.id === 'telaPaletones') { let w = q.w; const n = Math.ceil(w / (ancho - 20)); for (let k = 0; k < n; k++) it.push([medio, q.h]); }
-    else if (q.h <= 90) it.push([Math.min(medio, q.w / 2), q.h * Math.ceil(q.w / ancho)]);
-    else if (q.w / 2 <= medio) it.push([q.w / 2, q.h]); else cabe = false;
+  const medio = ancho / 2, cen = medio / 2, dob = [], suel = []; let cabe = true;
+  const pon = (x, veces, doblez) => { for (let i = 0; i < veces; i++) (doblez ? dob : suel).push({ ...x }); };
+  for (const p of r.piezas) { const x = { p, id: p.id, w: p.caja.w, h: p.caja.h }; pon(x, p.doblez ? p.copias : Math.ceil(p.copias / 2), p.doblez); if (x.w > medio) cabe = false; }
+  for (const q of r.rects) {
+    if (q.id === 'telaPaletones') pon({ id: q.id, w: medio, h: q.h }, Math.ceil(q.w / (ancho - 20)), true);
+    else if (q.copias % 2 === 0 && q.w <= medio) pon({ id: q.id, w: q.w, h: q.h }, q.copias / 2, false);
+    else if (q.h <= 100) pon({ id: q.id, w: Math.min(medio, q.w / 2), h: q.h }, q.copias * Math.ceil(q.w / ancho), true);
+    else if (q.w / 2 <= medio) pon({ id: q.id, w: q.w / 2, h: q.h }, q.copias, true); else cabe = false;
   }
-  it.sort((a, b) => b[1] - a[1]); const fil = [];
-  for (const [w, h] of it) { const f = fil.find(f => f.x + w <= medio); if (f) f.x += w + 5; else fil.push({ x: w + 5, h }); }
-  return { largo: Math.ceil(fil.reduce((s, f) => s + f.h + 5, 0) * 1.05 / 50) * 50, cabe };
+  const alto = (a, b) => b.h - a.h; dob.sort(alto); suel.sort(alto); const fil = [], G = 5;
+  while (dob.length) {
+    const a = dob.shift(), i = a.w <= cen ? dob.findIndex(z => z.w <= cen) : -1; a.lado = 'i'; a.x = 0;
+    if (i < 0) fil.push({ h: a.h, L: [a], libre: [[a.w + G, medio]] });
+    else { const b = dob.splice(i, 1)[0]; b.lado = 'd'; b.x = medio - b.w; fil.push({ h: a.h, dos: true, L: [a, b], libre: [[a.w + G, cen], [cen, medio - b.w - G]] }); }
+  }
+  for (const s of suel) {
+    let f = fil.find(f => s.h <= f.h && f.libre.some(([a, b]) => b - a >= s.w));
+    if (!f) { f = { h: s.h, L: [], libre: [[0, medio]] }; fil.push(f); }
+    const l = f.libre.find(([a, b]) => b - a >= s.w); s.x = l[0]; l[0] += s.w + G; f.L.push(s);
+  }
+  fil.sort((a, b) => !!b.dos - !!a.dos || b.h - a.h); let y = 0; for (const f of fil) { f.y = y; y += f.h + G; }
+  return { largo: Math.ceil(y * 1.05 / 50) * 50, cabe, franjas: fil, medio };
 }
 // Puntos para trazar a mano: distancia desde la esquina superior izquierda de la caja de corte.
 export function puntos(p, conMargen = true) {
