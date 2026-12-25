@@ -42,7 +42,7 @@ async function persona(b, P, R) {
     z.aha = k.seg - z.t0;
     if (R() < 0.7) { const te = g.locator('[data-a=tela]'); await tocar(te.nth(Math.floor(R() * await te.count()))); z.gusto++; const co = g.locator('[data-a=color]'); if (R() < 0.5 && await co.count()) { await tocar(co.nth(Math.floor(R() * await co.count()))); z.gusto++; } } await revisar(quiere);
     // cuerpo real y medidas tomadas con error de cinta
-    const real = medidasIniciales(quiere, P.tipo, P.v, await g.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-a^="op:"][aria-pressed=true]')].map(b => [b.dataset.a.slice(3), b.dataset.v])))); for (const q in real) real[q] *= P.des[q] || 1;
+    const real = medidasIniciales(quiere, P.tipo, P.v, await g.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-a^="op:"][aria-pressed=true]')].map(b => [b.dataset.a.slice(3), b.dataset.v])))); for (const q in real) real[q] *= P.des[q] || (q === 'panza' && P.des.cadera) || 1;
     const lista = PRENDAS[quiere].medidas;
     if (primera) { await tocar('[data-a=guardar]'); await g.fill('#nom', P.id === 'ko' ? '하준' : 'Sofía'); k.seg += 5; await tocar('[data-a=guardarYa]'); await g.waitForTimeout(60); }
     if (P.taller && await g.locator('[data-a=lado]').count()) { // cambia una línea y empareja la costura que se une con ella
@@ -100,7 +100,7 @@ async function persona(b, P, R) {
       for (let i = 0; i < 4 && !(await g.locator('[data-a=pasos],[data-a=hecho]').count()); i++) await g.goBack(); if (await g.locator('[data-a=pasos]').count()) await tocar('[data-a=pasos]');
       const h = g.locator('[data-a=hecho]'); for (let i = 0; i < await h.count(); i++) await tocar(h.nth(i)); await tocar('[data-a=terminar]'); await revisar('final'); z.gusto += 2; await tocar('[data-a=aCasa]'); }
     // ¿le queda? comparar con el cuerpo real
-    if (z.M?.prenda === quiere) { const m = z.M.m; z.queda = Object.keys(real).every(q => { const d = m[q] - real[q], T = { pecho: [-4, 7], cintura: [-3, 6], cadera: [-4, 8], tiro: [-1.5, 4], cuello: [-1.2, 3], espalda: [-2.5, 3.5], largo: [-3, 4], manga: [-3, 4], talle: [-2, 3], sobrePecho: [-4, 5], altoBusto: [-2, 2] }[q]; return d >= T[0] && d <= T[1]; }); if (!z.queda) z.mal = Object.keys(real).map(q => [q, +(m[q] - real[q]).toFixed(1)]).filter(a => Math.abs(a[1]) > 1.5).join(' '); }
+    if (z.M?.prenda === quiere) { const m = z.M.m; z.queda = Object.keys(real).every(q => { const d = m[q] - real[q], T = { pecho: [-4, 7], cintura: [-3, 6], cadera: [-4, 8], panza: [-4, 8], tiro: [-1.5, 4], cuello: [-1.2, 3], espalda: [-2.5, 3.5], largo: [-3, 4], manga: [-3, 4], talle: [-2, 3], sobrePecho: [-4, 5], altoBusto: [-2, 2] }[q]; return d >= T[0] && d <= T[1]; }); if (!z.queda) z.mal = Object.keys(real).map(q => [q, +(m[q] - real[q]).toFixed(1)]).filter(a => Math.abs(a[1]) > 1.5).join(' '); }
     z.seg = k.seg - z.t0; primera = false;
     for (let i = 0; i < 4 && !(await g.locator('.prendas').count()); i++) { await g.goBack(); await g.waitForTimeout(40); }
   }

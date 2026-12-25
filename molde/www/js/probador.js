@@ -112,7 +112,7 @@ function mangas(C, r, P, S, L, op) {
 const orillaCuello = (P, S) => { const f = lado(P('delantero'), 'escote').filter(q => q[0] >= 0), b = lado(P('trasero'), 'escote').filter(q => q[0] >= 0); return u => u < 0.6 ? S.punto(...enLargo(f, u / 0.6), false, 1) : S.punto(...enLargo(b, 1 - (u - 0.6) / 0.4), true, 1); };
 function tiraCuello(P, S, C, L, alto, mat, nombre) {
   const c = orillaCuello(P, S), ce = [0, 0, C.zc(0) + 4];
-  espejo(L, (s, v) => L.push(new Bulto(nombre, mat, 40, 6, (u, w) => { const p = c(u), dx = ce[0] - p[0], dz = ce[2] - p[2], l = Math.hypot(dx, dz) || 1, g = w * PI * 0.62, in1 = alto * 0.72 * Math.sin(g) / l, sube = alto * 0.95 * (1 - Math.cos(g)) * 0.62 * mez(0.55, 1, suave(u, 0.1, 0.6)), fo = 2.4 * Math.sin(PI * w); return v([p[0] + dx * in1 - dx / l * fo * 0.6, p[1] - sube - fo * 0.4, p[2] + dz * in1 - dz / l * fo], [u * 200, w * alto]); }, { s: -s, centro: 1 })));
+  espejo(L, (s, v) => L.push(new Bulto(nombre, mat, 40, 6, (u, w) => { const p = c(u), dx = ce[0] - p[0], dz = ce[2] - p[2], l = Math.hypot(dx, dz) || 1, g = w * PI * 0.62, in1 = alto * 0.72 * Math.sin(g) / l, sube = alto * 0.95 * (1 - Math.cos(g)) * 0.62 * mez(0.55, 1, suave(u, 0.1, 0.6)), fo = (alto < 12 ? 3.6 : 2.4) * Math.sin(PI * (0.12 + 0.88 * w)); return v([p[0] + dx * in1 - dx / l * fo * 0.6, p[1] - sube - fo * 0.4, p[2] + dz * in1 - dz / l * fo], [u * 200, w * alto]); }, { s: -s, centro: 1 })));
 }
 function cuelloCamisa(P, S, C, L) {
   const c = orillaCuello(P, S), pie = C.nino ? 24 : 32, cae = C.nino ? 40 : 52;
