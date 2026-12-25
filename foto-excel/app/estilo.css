@@ -173,7 +173,7 @@ details{border-top:1px solid var(--linea)}summary{min-height:48px;display:flex;a
   .zona{border:1.5px dashed color-mix(in srgb,var(--tinta) 32%,transparent);border-radius:16px;padding:20px 22px;gap:14px;background:var(--margen)}.zona .destino{justify-content:flex-start;background:none}.zona .gran{margin:0}.sobre .zona{border-color:var(--azul);background:color-mix(in srgb,var(--azul) 8%,var(--fondo))}
   .fila.abierta .celda{flex:1 1 150px}.biblio{max-width:860px}
 }
-.larga .valor{margin-bottom:0;min-height:36px}
+.larga .valor{margin-bottom:-8px}
 @media(max-width:699px) and (max-height:700px){.casa h1{font-size:31px}.muestra .frente{min-height:46px;margin-top:20px;padding-bottom:16px}.casa.nueva .ancho{padding-block:16px}}
 @media(max-width:480px){#pie .botones .seg{font-size:15px}#pie .botones .gran{padding-inline:12px}}
 @media(min-width:900px){.rejilla tbody td,.rejilla thead th{padding-inline:14px}}
