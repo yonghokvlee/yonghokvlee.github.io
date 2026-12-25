@@ -10,7 +10,8 @@ export function pincel(g) {
   const elipse = (x, y, a, b, r, col) => forma(q => q.ellipse(x, y, a, b, r, 0, 7), col), local = (x, y, r, s, f) => { g.save(); g.translate(x, y); g.rotate(r * PI / 180); g.scale(s, Math.abs(s)); f(); g.restore(); };
   return { g, linea, forma, punt, elipse, local };
 }
-let NINA = false; export const esNina = v => { NINA = v; };
+let NINA = false;
+export const esNina = v => { NINA = v; };
 const TAM = { a: { s: 1, br: [35, 33], pi: [46, 44], w: 15, wp: 21, cab: 30, tor: 78, an: 27 }, n: { s: .7, br: [22, 21], pi: [27, 26], w: 12, wp: 16, cab: 27, tor: 47, an: 20 } };
 // p: x,y = cadera; dir = hacia dónde mira; lean = inclinación; R/L = manos; FR/FL = pies
 export function persona(P, k, p) {
