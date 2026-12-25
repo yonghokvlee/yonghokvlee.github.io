@@ -25,9 +25,6 @@ export class Lector {
     }
     if (r() < P.torpeza) bien = false; return { bien, ayuda, seg, seguro };
   }
-  // Qué tan bien lee la pista del teatro, y lo que practica al armar un renglón.
-  sabeRenglon(p) { const ss = [p.q, p.d].flatMap(t => PAL.get(t) || []); return Math.pow(prom(ss.map(s => this.k(s))), 1.1); }
-  practica(q, d) { [q, d].flatMap(t => PAL.get(t) || []).forEach(s => { if (this.k(s) > .1) this.aprende(s, .25); }); }
   sondeo() { let n = 0; for (; n < M.SONDEO.length; n++) { const x = M.sondeo(n), q = x.ej.p.s.reduce((a, s) => a * (.1 + .9 * this.k(s)), 1); if (this.r() > q + (1 - q) / x.ej.op.length) break; } return n; }
   domina(u) { const v = [...new Set(UNIDADES.slice(0, Math.max(1, u)).flatMap(x => x.sil))]; return prom(v.map(s => this.k(s) > .6 ? 1 : 0)); }
 }

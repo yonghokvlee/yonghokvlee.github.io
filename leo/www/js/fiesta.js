@@ -19,7 +19,7 @@ const FLECHA = `<svg viewBox="0 0 24 12" aria-hidden="true"><path d="M2 10 12 2l
 const OREJA = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 24v16h11l15 13V11L19 24z" fill="#22317A"/><path d="M43 22c6 5 6 15 0 20M50 14c11 9 11 27 0 36" fill="none" stroke="#22317A" stroke-width="5" stroke-linecap="round"/></svg>`;
 // Cada fiesta suma vecinos y cambia la pista del que falta: su foto, su sombra, su voz o su nombre escrito.
 const VECINOS = [[["ga", "mo", "pa", "sa"], ["to", "no", "po"]], [["va"], ["ca"]], [["fo"], []], [["ra"], ["na"]], [["lo"], ["ro"]]];
-const PISTAS = [["foto", "foto", "sombra"], ["voz", "voz", "sombra", "voz"], ["letrero", "letrero", "voz", "letrero"], ["sombra", "letrero", "voz", "letrero"]];
+const PISTAS = [["foto", "letrero", "letrero"], ["voz", "voz", "sombra", "voz"], ["letrero", "letrero", "voz", "letrero"], ["sombra", "letrero", "voz", "letrero"]];
 const barrio = n => VECINOS.slice(0, n + 1).reduce((a, [c, d]) => [[...a[0], ...c], [...a[1], ...d]], [[], []]);
 const nombre = x => x.c + x.d, saludo = x => ["hola-" + nombre(x), "son-" + x.c];
 const anima = (e, c) => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
@@ -32,14 +32,15 @@ export function portada(raiz, { idioma = "es", idiomas = [], elige, empezar, let
   $(".gran").onclick = () => { clearInterval(rel); empezar?.(); }; if (letras) $(".enlace").onclick = () => { clearInterval(rel); letras(); }; $(".idiomas").onclick = e => { const b = e.target.closest("[data-i]"); if (b) { clearInterval(rel); elige?.(b.dataset.i); } };
 }
 
-export function fiesta(raiz, { idioma = "es", vuelta = 0, salir, fin } = {}) {
+export function fiesta(raiz, { idioma = "es", vuelta = 0, salir, fin, otra } = {}) {
   const t = T[idioma] || T.es, [cab, cue] = barrio(vuelta), pistas = PISTAS[Math.min(vuelta, PISTAS.length - 1)];
-  let vivos = [], cerrado = false, fase = "libre", honor = null, tipo = "foto", hallados = 0, fallos = 0, apura = () => {}, corte = Promise.resolve();
+  const oidas = new Set(); // sílabas que ya sonaron: solo con ellas se pide leer sin voz
+  const salieron = new Set(); let ayuda = false, vivos = [], cerrado = false, fase = "libre", honor = null, tipo = "foto", hallados = 0, fallos = 0, apura = () => {}, corte = Promise.resolve();
   let g = vuelta ? { c: azar(cab), d: azar(cue) } : { c: "ga", d: "to" }; while (!sirve(g.c, g.d)) g.d = azar(cue);
-  raiz.innerHTML = `<main class="fiesta"><section class="calle"><div class="casa-f"><img src="img/fiesta/casa.webp" alt=""><div class="cola" aria-hidden="true"></div><button class="vano" aria-label="${t.toque}"><span class="quien-f"></span><i class="hoja arriba"></i><i class="hoja abajo"></i></button><p class="rotulo" lang="es"></p></div>
+  raiz.innerHTML = `<main class="casona"><section class="calle"><div class="casa-f"><img src="img/fiesta/casa.webp" alt=""><div class="cola" aria-hidden="true"></div><button class="vano" aria-label="${t.toque}"><span class="quien-f"></span><i class="hoja arriba"></i><i class="hoja abajo"></i></button><p class="rotulo" lang="es"></p></div>
     <button class="sale-f" aria-label="${t.salir}">${EQUIS}</button><button class="falta" hidden></button></section><section class="mando"><p class="dice-f"></p><div class="juego"><button class="silaba" data-s="c"></button><button class="silaba" data-s="d"></button></div></section></main>`;
   const $ = s => raiz.querySelector(s), calle = $(".calle"), vano = $(".vano"), quien = $(".quien-f"), rot = $(".rotulo"), dice = $(".dice-f"), juego = $(".juego"), cola = $(".cola"), falta = $(".falta");
-  const di = async (...k) => !cerrado && await voz(...k), esta = x => vivos.find(v => nombre(v) === nombre(x)), dibujos = () => honor && tipo === "letrero";
+  const di = async (...k) => { if (cerrado) return false; k.forEach(x => (cab.includes(x) || cue.includes(x)) && oidas.add(x)); return voz(...k); }, esta = x => vivos.find(v => nombre(v) === nombre(x)), dibujos = () => honor && tipo === "letrero";
   const puerta = (a, b) => { vano.classList.toggle("a1", !!a); vano.classList.toggle("a2", !!b); };
   const escribe = (x, m = 0) => { rot.innerHTML = !m && dibujos() ? `<b>?</b>` : `<b class="${m & 1 ? "ya" : ""}">${x.c}</b><b class="${m & 2 ? "ya" : ""}">${x.d}</b>`; };
   const cara = k => { const b = juego.querySelector(`[data-s=${k}]`); b.innerHTML = `${FLECHA}<b lang="es">${dibujos() ? mitad(k, g[k]) : g[k]}</b>${FLECHA}`; b.setAttribute("aria-label", `${t.sube}: ${g[k]}`); b.classList.toggle("dibujo", !!dibujos()); };
@@ -48,21 +49,23 @@ export function fiesta(raiz, { idioma = "es", vuelta = 0, salir, fin } = {}) {
   function cambia(k, hacia) { // la sílaba gira y se oye; quién vive detrás se sabe hasta que abre
     if (cerrado || fase === "abre") return; const l = k === "c" ? cab : cue; let i = l.indexOf(g[k]), x; do { i = (i + hacia + l.length) % l.length; x = { ...g, [k]: l[i] }; } while (!sirve(x.c, x.d)); g = x; apura();
     const b = juego.querySelector(`[data-s=${k}]`); b.classList.remove("sube", "baja"); cara(k); anima(b, hacia > 0 ? "sube" : "baja"); if (fase === "libre") { escribe(g); llama("puerta"); } ruido("pop"); if (!dibujos()) di(g[k]); }
-  const pista = async solo => { if (!honor) return; if (tipo === "voz") return di(...(solo ? [] : ["escuche", 80]), nombre(honor)); if (solo && tipo === "letrero") { falta.classList.add("lee"); await di(honor.c, 60, honor.d); return falta.classList.remove("lee"); } return di({ foto: "falta", sombra: "sombra", letrero: "lea" }[tipo]); };
+  const pista = async solo => { if (!honor) return; if (tipo === "voz") return di(...(solo ? [] : ["escuche", 80]), nombre(honor)); if (solo && tipo === "letrero") { ayuda = true; falta.classList.add("lee"); await di(honor.c, 60, honor.d); return falta.classList.remove("lee"); } return di({ foto: "falta", sombra: "sombra", letrero: "lea" }[tipo]); };
+  // Para leer sin voz: un animal de verdad que no haya salido, con sílabas ya oídas si se puede.
+  const porLeer = () => cab.flatMap(c => cue.map(d => ({ c, d }))).filter(x => existe(x.c, x.d) && !salieron.has(nombre(x))).map(x => [oidas.has(x.c) + oidas.has(x.d) - (x.c === g.c && x.d === g.d ? 3 : 0) + Math.random() * .5, x]).sort((a, b) => b[0] - a[0])[0]?.[1];
   function llega() { // aparece el cartel del que falta
-    tipo = pistas[hallados]; let n = 0; do honor = { c: azar(cab), d: azar(cue) }; while (n++ < 99 && (!sirve(honor.c, honor.d) || existe(honor.c, honor.d) || esta(honor) || honor.c === g.c || honor.d === g.d)); fallos = 0;
+    tipo = pistas[hallados]; honor = tipo === "letrero" ? porLeer() : null; let n = 0; if (!honor) do honor = { c: azar(cab), d: azar(cue) }; while (n++ < 99 && (!sirve(honor.c, honor.d) || existe(honor.c, honor.d) || esta(honor) || honor.c === g.c || honor.d === g.d)); fallos = 0; ayuda = false;
     falta.hidden = false; falta.className = "falta t-" + tipo; falta.innerHTML = `<span class="cinta" lang="${idioma}">${t.falta}</span><span class="medio">${tipo === "voz" ? OREJA : tipo === "letrero" ? `<span class="nombre" lang="es"><b>${honor.c}</b><b>${honor.d}</b></span>` : bicho(honor.c, honor.d)}</span>`; anima(falta, "entra"); cara("c"); cara("d"); escribe(g); pide("p_" + tipo); llama(""); pista(); }
 
   async function toca() {
-    if (cerrado || fase === "abre") return; if (fase === "baila") return apura(); fase = "abre"; llama(""); calle.classList.add("ocupada"); const x = { ...g }, ya = esta(x), es = honor && nombre(honor) === nombre(x); dice.textContent = "";
+    if (cerrado || fase === "abre") return; if (fase === "baila") return apura(); fase = "abre"; llama(""); salieron.add(nombre(g)); calle.classList.add("ocupada"); const x = { ...g }, ya = esta(x), es = honor && nombre(honor) === nombre(x); dice.textContent = "";
     calla(); voz(); toc(); anima(calle, "golpea"); await espera(430); if (cerrado) return;
     quien.className = "quien-f dentro" + (ya ? " alreves" : ""); quien.innerHTML = bicho(x.c, x.d); if (ya) cola.children[vivos.indexOf(ya)]?.classList.add("salio");
     escribe(x, 1); crujido(); puerta(1, 0); await di(x.c); if (cerrado) return; escribe(x, 3); crujido(); puerta(1, 1); await di(x.d); if (cerrado) return;
     corte = new Promise(r => { apura = r; }); fase = "baila"; quien.className = `quien-f baila m-${x.d}${ya ? " alreves" : ""}`; golpe(existe(x.c, x.d) || es);
     if (es) { falta.classList.add("vino"); confeti(calle); ruido("sorpresa"); cola.classList.add("saltan"); }
-    await Promise.race([corte, di(40, ...(es ? ["si"] : ya ? ["otravez"] : []), ...(ya ? ["son-" + x.c] : saludo(x))).then(() => espera(200))]); if (cerrado) return; apura = () => {};
+    await Promise.race([corte, di(40, ...(es ? [tipo === "letrero" && !ayuda ? "leyo" : "si"] : ya ? ["otravez"] : []), ...(ya ? ["son-" + x.c] : saludo(x))).then(() => espera(200))]); if (cerrado) return; apura = () => {};
     quien.className = "quien-f seva" + (ya ? " alreves" : ""); await espera(330); if (cerrado) return; quien.innerHTML = ""; cola.classList.remove("saltan"); cola.querySelectorAll(".salio").forEach(e => e.classList.remove("salio"));
-    if (!ya) { if (vivos.length >= 4) { const v = vivos.findIndex(z => !z.h); if (v >= 0) { vivos.splice(v, 1); cola.children[v].remove(); } } vivos.push({ ...x, h: es }); cola.insertAdjacentHTML("beforeend", `<span>${bicho(x.c, x.d)}</span>`); ruido("pop"); }
+    if (!ya) { if (vivos.length >= 5) { const v = vivos.findIndex(z => !z.h); if (v >= 0) { vivos.splice(v, 1); cola.children[v].remove(); } } vivos.push({ ...x, h: es }); cola.insertAdjacentHTML("beforeend", `<span>${bicho(x.c, x.d)}</span>`); ruido("pop"); }
     puerta(0, 0); crujido(); escribe(g); calle.classList.remove("ocupada"); fase = "libre";
     if (es) { honor = null; if (++hallados >= pistas.length) { fase = "abre"; await espera(500); return cerrado || todos(); } falta.hidden = true; return llega(); }
     if (honor) { const c = x.c === honor.c, d = x.d === honor.d; if (c) falta.classList.add("c-ok"); if (d) falta.classList.add("d-ok"); fallos++; pide("p_" + tipo); if (c || d) di("casi"); else if (fallos % 2 === 0) pista(true); return; }
@@ -71,14 +74,14 @@ export function fiesta(raiz, { idioma = "es", vuelta = 0, salir, fin } = {}) {
   // Ya vinieron todos: bailan. Aquí termina, sin contador ni prisa por seguir.
   async function todos() {
     const l = [...vivos].slice(-5), alto = l.length;
-    raiz.innerHTML = `<main class="fiesta festejo"><section class="pista-f n${alto}"><button class="sale-f" aria-label="${t.salir}">${EQUIS}</button>${l.map((x, i) => `<button class="inv i${i} baila m-${x.d}" data-i="${i}" lang="es">${bicho(x.c, x.d)}<b>${nombre(x)}</b></button>`).join("")}</section><div class="mando"><p class="dice-f entra">${t.foto}</p><button class="gran otra">${t.otra}</button></div></main>`;
+    raiz.innerHTML = `<main class="casona festejo"><section class="pista-f n${alto}"><button class="sale-f" aria-label="${t.salir}">${EQUIS}</button>${l.map((x, i) => `<button class="inv i${i} baila m-${x.d}" data-i="${i}" lang="es">${bicho(x.c, x.d)}<b>${nombre(x)}</b></button>`).join("")}</section><div class="mando"><p class="dice-f entra">${t.foto}</p><button class="gran otra">${t.otra}</button></div></main>`;
     confeti($(".pista-f")); $(".pista-f").onclick = e => { if (e.target.closest(".sale-f")) return cierra(); const b = e.target.closest(".inv"); if (!b) return; const x = l[b.dataset.i]; anima(b, "brinco"); di(nombre(x), 60, "son-" + x.c); };
-    $(".otra").onclick = () => { calladita(); cerrado = true; fiesta(raiz, { idioma, vuelta: vuelta + 1, salir, fin }); }; fin?.(vuelta + 1, l.map(nombre)); await di("fiesta"); if (!cerrado) marimba.toca();
+    $(".otra").onclick = () => { para(); otra?.(); }; fin?.(vuelta + 1, l.map(nombre)); await di("fiesta"); if (!cerrado) marimba.toca();
   }
-  const cierra = () => { cerrado = true; calladita(); salir?.(); };
+  const para = () => { cerrado = true; calladita(); }, cierra = () => { para(); salir?.(); };
   $(".sale-f").onclick = cierra; vano.onclick = toca; falta.onclick = () => { if (fase === "libre") { anima(falta, "entra"); pista(true); } }; let y0 = null, movio = false;
   juego.onpointerdown = e => { y0 = e.clientY; movio = false; }; juego.onpointerup = e => { const b = e.target.closest(".silaba"); if (b && y0 !== null && Math.abs(e.clientY - y0) > 22) { movio = true; cambia(b.dataset.s, e.clientY < y0 ? 1 : -1); } y0 = null; };
   juego.onclick = e => { const b = e.target.closest(".silaba"); if (!b) return; if (movio) { movio = false; return; } const r = b.getBoundingClientRect(); cambia(b.dataset.s, e.clientY > r.top + r.height * .72 ? -1 : 1); };
   cara("c"); cara("d"); escribe(g); if (vuelta) setTimeout(() => cerrado || llega(), 350); else { pide("toque"); llama("puerta"); setTimeout(() => { if (!cerrado && fase === "libre") di("quien"); }, 450); }
-  return { cierra, get estado() { return { g, vivos, honor, tipo, fase, hallados }; } };
+  return { para, get estado() { return { g, vivos, honor, tipo, fase, hallados }; } };
 }
