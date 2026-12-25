@@ -11,7 +11,7 @@ function juez(h, now, meses) {
   const ult = z.filter(e => e.k === "s").at(-1)?.s || [], sig = new Set([...ult, ...(z.some(e => e.k === "s" && e.s.includes("conv")) ? ["conv"] : [])]);
   const T = h.filter(e => e.k === "t"), fin = T.at(-1), f = h.filter(hot), zt = z.filter(e => e.k === "t").at(-1);
   if ([...sig].some(x => RED.includes(x)) || (meses < 3 && z.some(hot)) || (meses < 60 && zt && zt.v < 36 && now - zt.t <= 24 * H) || (meses >= 3 && meses < 6 && z.some(e => e.v >= 39)) || (meses < 3 && hoy.some(e => e.v < 36)) || (hoy.some(e => e.v >= 40) && h.filter(e => e.k === "t" && e.v >= 40 && now - e.t <= 24 * H).length >= 2)) return "rojo";
-  const M = h.filter(e => e.k === "m"), mal = M.some((e, i) => e.t > doc && now - e.t < 24 * H && (meses < 3 || e.m === "asp" || (e.m === "ibu" && meses < 6) || (e.m !== "asp" && (M.slice(0, i).some(o => o.m === e.m && (e.t - o.t) / H < (e.m === "ace" ? 4 : 6) - 1 / 6) || M.slice(0, i).filter(o => o.m === e.m && e.t - o.t < 24 * H).length >= (e.m === "ace" ? 4 : 3))))); if (mal) return "ambar";
+  const M = h.filter(e => e.k === "m"), mal = M.some((e, i) => e.t > doc && now - e.t < 72 * H && ((doc < 0 && (meses < 3 || e.m === "asp" || (e.m === "ibu" && meses < 6))) || (e.m !== "asp" && (M.slice(0, i).some(o => o.m === e.m && (e.t - o.t) / H < (e.m === "ace" ? 4 : 6) - 1 / 6) || M.slice(0, i).filter(o => o.m === e.m && e.t - o.t < 24 * H).length >= (e.m === "ace" ? 4 : 3))))); if (mal) return "ambar";
   if ([...sig].some(x => AMB.includes(x)) || hoy.some(e => e.v >= 40) || (meses >= 3 && meses < 6 && z.some(hot))) return "ambar";
   if (f.length) {
     let i = f.length - 1; while (i && (f[i].t - f[i - 1].t <= 24 * H || !T.some(e => !hot(e) && e.t > f[i - 1].t && e.t < f[i].t))) i--;

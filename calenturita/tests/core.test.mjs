@@ -61,6 +61,7 @@ test("lo dado de más sigue en pantalla hasta que pase el día o lo vea el médi
   assert.deepEqual(A(old, T(3, 38.5), M(2, "ace"), M(1, "ace"), { i: "d", k: "doc", t: N - H / 2 }).why, []); assert.deepEqual(A(old, T(3, 38.5), M(2, "asp")).why, ["aspirina"]); assert.ok(A("2026-10", T(3, 38.5), M(2, "ibu")).why.includes("medbebe"));
   assert.deepEqual(A(old, T(23, 38.5), M(22, "ace"), M(17, "ace"), M(12, "ace"), M(7, "ace"), M(1, "ace")).why, ["demas"]);
 });
+test("la alerta de dosis no caduca al día siguiente y una cantidad enorme también alerta", () => { assert.deepEqual(A(old, T(30, 38.5), M(29, "ace"), M(28, "ace"), T(0, 38.6)).why, ["demas"]); assert.deepEqual(A(old, T(1, 38.5), { ...M(0.5, "ace"), q: "500 ml" }).why, ["mucho"]); assert.equal(C.ml("250 mg"), 0); assert.equal(C.ml("7,5 ml"), 7.5); });
 test("40 después de la consulta, si ya había llegado antes, es emergencia", () => { const d = { i: "d", k: "doc", t: N - 6 * H }; assert.equal(A(old, T(8, 40.2), d).level, "verde"); assert.equal(A(old, T(8, 40.2), d, T(0, 40.4)).level, "rojo"); assert.equal(A(old, T(8, 38.2), d, T(0, 40.4)).level, "ambar"); });
 test("bebé frío: otra medida normal no quita la emergencia", () => { assert.equal(A("2026-10", T(1, 35.3), T(0, 37)).level, "rojo"); assert.equal(A(old, T(1, 35.3), T(0, 37)).level, "nada"); });
 test("diclofenaco y parecidos", () => { const w = C.medWarnings(K(old, [M(3, "ibu")]), { t: N, ...M(0, "otra", "Diclofenaco") }, N); assert.deepEqual(w.map(x => x.id), ["aine"]); assert.equal(w[0].con.m, "ibu"); });

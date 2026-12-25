@@ -50,6 +50,7 @@ function lejos(a, b) {
   return r[b.length];
 }
 const AINE = /diclof|catafla|voltar|naprox|ketopro|ketorol|nimesul|piroxic|meloxic|mefenam/;
+export const aine = n => AINE.test(NORM(n || ""));
 const sameMed = (a, b) => a.m === b.m && (a.m !== "otra" || NORM(a.n || "") === NORM(b.n || ""));
 export const medKey = e => (e.m === "otra" ? "otra:" + NORM(e.n || "") : e.m);
 
@@ -90,12 +91,20 @@ export const TOPE = { ace: 4, ibu: 3 };
 
 // Lo mínimo entre dos dosis de lo mismo: acetaminofén 4 horas (NHS), ibuprofeno 6 (HealthyChildren), y lo que anotó la familia para las demás.
 const MIN = { ace: 4, ibu: 6 };
-// Medicinas de las últimas 24 horas que ya se dieron de más o que no debían darse. La alerta sigue en pantalla después de anotarlas.
+// ¿Esta dosis se dio antes de tiempo o pasó de las veces que caben en 24 horas?
+export function pronto(kid, e) {
+  const x = kid.log.filter(o => o !== e && o.k === "m" && sameMed(o, e) && o.t <= e.t && e.t - o.t < DAY && (o.t < e.t || o.i < e.i)), min = MIN[e.m] || horas(kid, medKey(e)) || 0;
+  return x.some(o => e.t - o.t < min * H - 10 * 6e4) || x.length >= (TOPE[e.m] || 99);
+}
+// Mililitros escritos, si se entienden ("5 ml", "7.5", "10cc").
+export const ml = q => { const m = (q || "").replace(",", ".").match(/(\d+(?:\.\d+)?)\s*(?:ml|cc|밀리|$)/i); return m && !/mg/i.test(q) ? +m[1] : 0; };
+// Medicinas que ya se dieron de más o que no debían darse. La alerta sigue en pantalla hasta que lo vea el médico, se corrija o termine el episodio.
 export function deMas(kid, desde, now) {
-  const l = kid.log.filter(e => e.k === "m" && e.t > desde && e.t <= now + 6e4 && now - e.t < DAY), age = ageMonths(kid.b, now), w = new Set();
+  const l = kid.log.filter(e => e.k === "m" && e.t > desde && e.t <= now + 6e4 && now - e.t < 3 * DAY), age = ageMonths(kid.b, now), w = new Set();
   for (const e of l) {
-    const x = kid.log.filter(o => o !== e && o.k === "m" && sameMed(o, e) && o.t <= e.t && e.t - o.t < DAY && (o.t < e.t || o.i < e.i)), min = MIN[e.m] || horas(kid, medKey(e)) || 0;
-    if (x.some(o => e.t - o.t < min * H - 10 * 6e4) || x.length >= (TOPE[e.m] || 99)) w.add("demas");
+    if (pronto(kid, e)) w.add("demas");
+    if (["ace", "ibu"].includes(e.m) && ml(e.q) > 30) w.add("mucho");
+    if (desde) continue; // Ya lo vio un médico: pudo recetarla.
     if (age < 3) w.add("medbebe"); else if (e.m === "ibu" && age < 6) w.add("ibu6");
     if (e.m === "asp") w.add("aspirina");
   }
@@ -125,7 +134,7 @@ export function assess(kid, now) {
   if (vuelve && !(doc && doc.t >= span.first)) amb.push("volvio");
   amb.unshift(...deMas(kid, doc?.t || 0, now));
   const low = lastAll && !isFever(lastAll) && span && now - span.last <= 72 * H;
-  return { level: red.length ? "rojo" : amb.length ? "ambar" : low ? "bajo" : lastAll && isFever(lastAll) ? "verde" : "nada", why: [...red, ...amb], low: !!low, doc: !!doc, chk, docT: doc?.t || 0, span, age, last: lastAll, ep };
+  return { level: red.length ? "rojo" : amb.length ? "ambar" : low ? "bajo" : lastAll && isFever(lastAll) ? "verde" : "nada", why: [...red, ...amb], low: !!low, doc: !!doc, chk, docT: doc?.t || 0, hosp: !!doc && doc.r === 3 && !after.some(e => e.t > doc.t), antes: doc ? (ep.filter(e => e.k === "s" && e.t <= doc.t).pop()?.s || []).filter(s => RED.includes(s) && s !== "manda") : [], span, age, last: lastAll, ep };
 }
 
 // Última dosis de cada medicina en el episodio, con el tiempo pasado y las veces en 24 horas corridas (no desde medianoche).
@@ -153,9 +162,9 @@ export function medWarnings(kid, d, now) {
   const cerca = f => others.filter(e => f(e) && Math.abs(e.t - t) < DAY).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0], alt = ["ace", "ibu"].includes(d.m) && cerca(e => ["ace", "ibu"].includes(e.m) && e.m !== d.m);
   if (alt) w.push({ id: "alternar", hi: 1, con: alt, at: alt.t });
   // Diclofenaco, naproxeno y parecidos: de la familia del ibuprofeno.
-  const aine = d.m === "otra" && AINE.test(NORM(d.n || "")), par = aine && cerca(e => e.m === "ibu"); if (aine) w.push({ id: "aine", hi: 1, ...(par ? { con: par, at: par.t } : {}) });
-  const con = !aine && cerca(e => (d.m === "otra" ? e.m === "ace" : d.m === "ace" && e.m === "otra" && !AINE.test(NORM(e.n || ""))));
-  if (con) w.push({ id: "mezcla", hi: 1, con, at: con.t }); else if (d.m === "otra" && !aine) w.push({ id: "mezcla" });
+  const esAine = d.m === "otra" && aine(d.n), par = esAine && cerca(e => e.m === "ibu"); if (esAine) w.push({ id: "aine", hi: 1, ...(par ? { con: par, at: par.t } : {}) });
+  const con = !esAine && cerca(e => (d.m === "otra" ? e.m === "ace" : d.m === "ace" && e.m === "otra" && !aine(e.n)));
+  if (con) w.push({ id: "mezcla", hi: 1, con, at: con.t }); else if (d.m === "otra" && !esAine) w.push({ id: "mezcla" });
   return w;
 }
 
@@ -172,7 +181,8 @@ export function cleanEntry(e, now) {
   else if (e.k === "s") { if (!Array.isArray(e.s)) return null; o.s = e.s.filter(x => RED.includes(x) || AMB.includes(x)); }
   else if (e.k === "since") { if (!num(e.from, 1.5e12, now + 6e5)) return null; o.from = e.from; if (num(e.q, 0, 4)) o.q = Math.round(e.q); }
   else if (e.k === "n") o.x = str(e.x, 200);
-  else if (!["doc", "fin"].includes(e.k)) return null;
+  else if (e.k === "doc") { if (e.r === 0 || e.r === 3) o.r = e.r; }
+  else if (!["fin"].includes(e.k)) return null;
   return o;
 }
 export function unpack(s, now) {
