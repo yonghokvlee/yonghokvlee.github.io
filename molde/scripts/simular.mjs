@@ -87,7 +87,7 @@ async function persona(b, P, R) {
         const d = g.waitForEvent('download'); await tocar('[data-a=impMolde]'); const bytes = fs.readFileSync(await (await d).path());
         const G = await g.evaluate(() => JSON.parse(localStorage.getItem('moldecabal'))), M = G.moldes[0], r = partir(aplicar(crear(M.prenda, M.m, M.o, M, G.costura), M.aj), M.cortes), s = G.esc[G.papel].s, pl = repartir(enPapel(r), G.papel, s), m = medirMolde(bytes, pl, s);
         if (m.faltan) k.err.push(`${quiere}: ${m.faltan}/${m.vistos} puntos fuera de lugar`);
-        z.hojas = pl.hojas.length + 1; z.errMM = Math.max(Math.abs(P.imp[0] / s[0] - 1), Math.abs(P.imp[1] / s[1] - 1)) * 500; z.sinCorr = Math.abs(P.imp[1] - 1) * 500; z.via = 'impreso'; z.M = M; if (primera) z.gusto++;
+        z.hojas = pl.hojas.length + 2; z.errMM = Math.max(Math.abs(P.imp[0] / s[0] - 1), Math.abs(P.imp[1] / s[1] - 1)) * 500; z.sinCorr = Math.abs(P.imp[1] - 1) * 500; z.via = 'impreso'; z.M = M; if (primera) z.gusto++;
       }
       await g.goBack(); await g.waitForTimeout(40);
     } else {

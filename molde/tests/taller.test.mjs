@@ -1,6 +1,6 @@
 // Cambios a mano, varias tallas y DXF: nada se cruza, lo que se une vuelve a medir igual y el archivo conserva los milímetros.
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { ORDEN, PRENDAS, TALLAS, crear, medidasIniciales, tela, deForro, RANGO } from '../www/js/moldes.js';
+import { ORDEN, PRENDAS, TALLAS, crear, medidasIniciales, tela, deForro, RANGO, chocan, dibujoTela } from '../www/js/moldes.js';
 import { aplicar, asas, cabe, descuadres, emparejar, mitades, partir } from '../www/js/ajuste.js'; import { juntar, pdfMolde, pdfPliego } from '../www/js/hojas.js'; import { dxf, abrir } from '../www/js/dxf.js';
 import { seCruza, area, caja, largo } from '../www/js/geom.js'; import { azar } from './util.mjs';
 const deTalla = (g, tipo, v, o = {}) => crear(g, medidasIniciales(g, tipo, v, o), o, { tipo, v });
@@ -9,7 +9,7 @@ test('mover puntos al azar', () => {
   for (let i = 0; i < 4000; i++) {
     const g = ORDEN[i % ORDEN.length], tipo = PRENDAS[g].tipos[Math.floor(R() * PRENDAS[g].tipos.length)], v = tipo === 'nino' ? 80 + Math.floor(R() * 80) : TALLAS[Math.floor(R() * 5)], r = deTalla(g, tipo, v); if (!r.piezas.length) continue;
     const p = r.piezas[Math.floor(R() * r.piezas.length)], A = asas(p), a = A[Math.floor(R() * A.length)], z = [a.fijoX ? 0 : (R() - 0.5) * 60, (R() - 0.5) * 60]; let aj = { [p.id]: { [a.id]: z } };
-    if (!cabe(r, aj, p.id)) { fuera++; assert.equal(aplicar(r, aj).piezas.find(x => x.id === p.id), p); continue; } n++;
+    if (!cabe(r, aj, p.id)) { fuera++; const q = aplicar(r, aj); assert.ok(q.parte[p.id] < 1); /* cabe solo una parte, y queda avisado */ assert.ok(!seCruza(q.piezas.find(x => x.id === p.id).corte)); continue; } n++;
     for (const u of descuadres(r, aj)) { dis++; const b = emparejar(r, aj, u, p.id); if (b !== aj) { bien++; aj = b; assert.ok(!descuadres(r, aj).some(x => x.t === u.t), `${g} ${u.t} sigue distinto`); } }
     for (const q of aplicar(r, aj).piezas) { assert.ok(!seCruza(q.corte) && !seCruza(q.costura), `${g} ${q.id} se cruza`); assert.ok(Math.abs(area(q.corte)) > Math.abs(area(q.costura)), g + q.id); }
   }
@@ -70,4 +70,20 @@ test('el DXF no trae cortes de ida y vuelta en el doblez', () => {
 });
 test('todo lo que la app acepta como medida se puede dibujar', () => {
   for (const g of ORDEN) for (const tipo of PRENDAS[g].tipos) { const v = tipo === 'nino' ? 110 : 'M', m = medidasIniciales(g, tipo, v); for (const k in m) for (const z of RANGO[k]) crear(g, { ...m, [k]: z }, {}, { tipo, v }); }
+});
+
+test('la campana ancha se corta doblada a lo ancho y cabe', () => {
+  const m = { ...medidasIniciales('circular', 'mujer', 'XL', { vuelo: 'entera' }), cintura: 96, cadera: 134, largo: 75 }, r = crear('circular', m, { vuelo: 'entera' }, { tipo: 'mujer', v: 'XL' }), z = tela(r), d = dibujoTela(z);
+  assert.ok(z.cabe && z.traves.length === 1 && r.piezas[0].caja.h <= z.ancho); assert.ok(z.largo >= 4 * r.piezas[0].caja.w); assert.equal(d.ley.length, 2); assert.ok(d.lin.flatMap(l => l.p).every(q => q.every(Number.isFinite) && q[0] <= d.W + 1));
+});
+test('con panza, el tiro de adelante crece', () => {
+  for (const g of ['pantalon', 'pantalonVestir']) { const L = c => { const r = crear(g, { ...medidasIniciales(g, 'hombre', 'XL'), cintura: c, cadera: 112, tiro: 28 }, {}, { tipo: 'hombre', v: 'XL' }), p = r.piezas[0].lados.find(l => l.n === 'tiro').p; return p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0); }; assert.ok(L(122) - L(90) > 12, g); assert.ok(L(135) > L(122), g); }
+});
+test('dos medidas que no son de la misma persona se avisan; las típicas nunca', () => {
+  for (const g of ORDEN) for (const t of PRENDAS[g].tipos) for (const v of t === 'nino' ? [80, 110, 160] : TALLAS) { const m = medidasIniciales(g, t, v); assert.equal(chocan(m, Object.keys(m)).length, 0, g + t + v); }
+  assert.equal(chocan({ pecho: 92, espalda: 58 }, ['pecho', 'espalda']).length, 1); assert.equal(chocan({ pecho: 92, espalda: 58 }, ['pecho']).length, 0);
+});
+test('al cambiar la cintura de la campana o la bolsa, lo que va con ellas también cambia', () => {
+  const r = deTalla('circular', 'mujer', 'M'), n = aplicar(r, { panelCircular: { e0: [15, 0], e1: [0, 0] } }); assert.ok(n === r || n.rects[0].w !== r.rects[0].w);
+  const c = deTalla('camisa', 'hombre', 'M'), b = c.piezas.find(p => p.id === 'bolsa'), aj = { bolsa: Object.fromEntries(asas(b).filter(a => a.id[0] === 'e').map(a => [a.id, [a.q[0] > (b.caja.x0 + b.caja.x1) / 2 ? 10 : -10, 0]])) }, q = aplicar(c, aj), w = z => { const m = z.piezas.find(p => p.id === 'delantero').marcas.find(k => k.t === 'bolsa').p.map(p => p[0]); return Math.max(...m) - Math.min(...m); }; assert.ok(Math.abs(w(q) - w(c) - 20) < 3, `${w(c)} ${w(q)}`);
 });

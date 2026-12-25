@@ -70,10 +70,13 @@ export const medida = (p, n) => p ? p.lados.filter(l => l.n === n).reduce((s, l)
 // Devuelve el molde con los cambios. Una pieza que quedaría con líneas cruzadas vuelve a su forma original.
 export function aplicar(r, aj) {
   if (!hay(aj)) return r;
-  const cambia = p => { if (!hay({ x: aj[p.id] || {} })) return p; const q = mover(p, aj[p.id]); return buena(q) ? q : p; }, ya = Object.fromEntries(r.piezas.filter(p => !p.sobre).map(p => [p.id, cambia(p)]));
+  const parte = {}; // cuánto del cambio cupo en cada pieza, cuando no cupo todo
+  const cambia = p => { if (!hay({ x: aj[p.id] || {} })) return p; for (const k of [1, 0.75, 0.5, 0.25]) { const q = mover(p, k === 1 ? aj[p.id] : Object.fromEntries(Object.entries(aj[p.id]).map(([a, z]) => [a, z.map(n => n * k)]))); if (buena(q)) { if (k < 1) parte[p.id] = k; return q; } } parte[p.id] = 0; return p; }, ya = Object.fromEntries(r.piezas.filter(p => !p.sobre).map(p => [p.id, cambia(p)]));
   const piezas = r.piezas.map(p => { if (!p.sobre) return ya[p.id]; const { de } = ya[p.sobre] || {}, q = de ? llevar(p, de) : p; return cambia(de && buena(q) ? q : p); }), de = id => [r.piezas, piezas].map(a => a.find(p => p.id === id));
-  const rects = r.rects.map(q => { if (!q.sigue) return q; const [n, k] = q.sigue, d = ['delantero', 'trasero'].reduce((s, id) => { const [a, b] = de(id); return s + medida(b, n) - medida(a, n); }, 0); return d ? { ...q, w: q.w + k * d } : q; });
-  return { ...r, piezas, rects, base0: r };
+  const rects = r.rects.map(q => { if (!q.sigue) return q; const [n, k, de0 = ['delantero', 'trasero']] = q.sigue, d = de0.reduce((s, id) => { const [a, b] = de(id); return s + medida(b, n) - medida(a, n); }, 0); return d ? { ...q, w: q.w + k * d } : q; });
+  // si la bolsa cambió de tamaño, su marca en la prenda también
+  const [b0, b1] = de('bolsa'); if (b0 && !b0.sobre && b1 !== b0) { const [A, B] = [b0, b1].map(p => caja(p.costura)), kx = B.w / A.w, ky = B.h / A.h; piezas.forEach((p, i) => { if (p.id !== 'bolsa' && p.marcas.some(m => m.t === 'bolsa')) piezas[i] = { ...p, marcas: p.marcas.map(m => { if (m.t !== 'bolsa') return m; const c = caja(m.p), x = p.doblez ? 0 : (c.x0 + c.x1) / 2; return { ...m, p: m.p.map(q => [x + (q[0] - x) * kx, c.y0 + (q[1] - c.y0) * ky]) }; }) }; }); }
+  return { ...r, piezas, rects, base0: r, parte };
 }
 export const cabe = (r, aj, id) => buena(mover(r.piezas.find(p => p.id === id), aj[id] || {}));
 

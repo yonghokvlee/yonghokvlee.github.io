@@ -9,8 +9,8 @@ export function paginas(bytes) {
 }
 // Para puntos de la línea de corte: ¿hay tinta en el lugar físico correcto? Devuelve el peor error en mm.
 export function medirMolde(bytes, R, real) {
-  const pg = paginas(bytes).slice(1); let vistos = 0, faltan = 0;
-  if (pg.length !== R.hojas.length) throw new Error(`hojas ${pg.length} y ${R.hojas.length}`);
+  const todas = paginas(bytes), guia = todas.length - R.hojas.length, pg = todas.slice(guia); let vistos = 0, faltan = 0; // una o dos hojas de guía y después el molde
+  if (guia !== 1 && guia !== 2) throw new Error(`hojas ${todas.length} para ${R.hojas.length} del molde`);
   for (const l of R.lugares) {
     const c = l.p.corte, pos = q => l.g ? [l.p.caja.y1 - q[1] + l.x, q[0] - l.p.caja.x0 + l.y] : [q[0] - l.p.caja.x0 + l.x, q[1] - l.p.caja.y0 + l.y];
     for (let i = 0; i < c.length; i += Math.max(1, Math.floor(c.length / 60))) for (const t of [0.3, 0.7]) {
