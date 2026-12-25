@@ -21,11 +21,14 @@ tocar intro-saltar lamina
 for _ in 1 2 3; do sleep 3; ver inicio; grep -q 'resource-id="limite"' pruebas/inicio.xml && break; done
 # Marca el límite que la misma app muestra, así la prueba sirve con cualquier precio
 P4=$(grep -o '<node[^>]*resource-id="limite"[^>]*' pruebas/inicio.xml | grep -o 'Q[0-9][0-9]\.[0-9][0-9]' | head -1 | tr -dc 0-9); echo "precio: $P4"; [ ${#P4} -eq 4 ]
-# Con el permiso dado y un punto en la capital, dice cuál conviene
-adb shell pm grant "$P" android.permission.ACCESS_COARSE_LOCATION
-adb emu geo fix -90.51 14.61 || true
-tocar cerca inicio; sleep 14; ver cerca
-grep -qE 'resource-id="(mejor|sin-ubicacion)"' pruebas/cerca.xml
+# Pide el permiso al tocar el botón y, con un punto en la capital, dice cuál conviene
+adb shell cmd location set-location-enabled true || true
+tocar cerca inicio; sleep 2; ver ubicacion
+grep -q 'permission_allow_foreground_only_button' pruebas/ubicacion.xml
+( for _ in $(seq 25); do adb emu geo fix -90.51 14.61 >/dev/null 2>&1; sleep 1; done ) &
+tocar 'com.android.permissioncontroller:id/permission_allow_foreground_only_button' ubicacion
+sleep 14; ver cerca; wait
+grep -q 'resource-id="mejor"' pruebas/cerca.xml || { adb shell dumpsys location | head -60; exit 1; }
 tocar ir-revisar cerca; ver teclado
 for t in $(echo "$P4" | grep -o .); do tocar "t-$t" teclado; done
 ver respuesta
