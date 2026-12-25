@@ -191,4 +191,3 @@
 🏹|arco,flecha|bow,arrow,bow and arrow|활,화살
 🪶|pluma|feather|깃털
 🪺|nido,huevos|nest,eggs|둥지,알
-🌶️|chile,ají,picante|chili|고추

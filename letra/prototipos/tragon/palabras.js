@@ -191,6 +191,5 @@ export default [
 ["1f9ca",["hielo","cubo"],["ice","ice cube"],["얼음"]],
 ["1f3f9",["arco","flecha"],["bow","arrow","bow and arrow"],["활","화살"]],
 ["1fab6",["pluma"],["feather"],["깃털"]],
-["1faba",["nido","huevos"],["nest","eggs"],["둥지","알"]],
-["1f336",["chile","ají","picante"],["chili"],["고추"]]
+["1faba",["nido","huevos"],["nest","eggs"],["둥지","알"]]
 ];
