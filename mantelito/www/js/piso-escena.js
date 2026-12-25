@@ -3,25 +3,28 @@ import * as T from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { R, borde } from './piso-fisica.js';
 import { ALTO } from './piso-cuerpo.js';
-export const PISO = -2.7; const GR = .5, F = window.PISO_FOTOS || {}, cargador = new T.TextureLoader(), tex = {};
+export const PISO = -3.7; const GR = .5, F = window.PISO_FOTOS || {}, cargador = new T.TextureLoader(), tex = {};
 function foto(n, rep) { const t = tex[n] ||= cargador.load(F[n] || `piso/${n}.webp`); t.colorSpace = T.SRGBColorSpace; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; } t.anisotropy = 4; return t; }
 function mancha(paradas, n = 128) { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); paradas.forEach(([p, k]) => r.addColorStop(p, k)); g.fillStyle = r; g.fillRect(0, 0, n, n); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
 export const ren = new T.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, powerPreference: 'high-performance' });
 ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap; ren.toneMapping = T.NeutralToneMapping; ren.toneMappingExposure = 1.05;
 export const esc = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 120); esc.background = new T.Color('#1d1712');
 { const g = new T.PMREMGenerator(ren); esc.environment = g.fromScene(new RoomEnvironment(), .03).texture; esc.environmentIntensity = .42; }
-const sol = new T.DirectionalLight('#ffe9c8', 3.1); sol.position.set(-9, 17, -8); sol.castShadow = true; sol.shadow.mapSize.set(1536, 1536); Object.assign(sol.shadow.camera, { left: -13, right: 13, top: 14, bottom: -14, near: 2, far: 42 }); sol.shadow.bias = -.0006; sol.shadow.normalBias = .02; sol.shadow.radius = 5; esc.add(sol, new T.HemisphereLight('#fff3df', '#6b4a34', .55));
+export const sol = new T.DirectionalLight('#ffe9c8', 3.1); sol.position.set(-9, 17, -8); sol.castShadow = true; sol.shadow.mapSize.set(1536, 1536); Object.assign(sol.shadow.camera, { left: -13, right: 13, top: 14, bottom: -14, near: 2, far: 42 }); sol.shadow.bias = -.0006; sol.shadow.normalBias = .02; sol.shadow.radius = 9; const cielo = new T.HemisphereLight('#fff3df', '#6b4a34', .55); esc.add(sol, cielo);
+// Cuatro horas del día: mañana, mediodía, tarde y noche con lámpara
+const HORAS = [['#ffe9c8', 3.1, .55, '#fff3df', '#b8aa98'], ['#fff6ea', 3.4, .7, '#eef4ff', '#c4bbae'], ['#ffbf7d', 3.5, .5, '#ffd9c0', '#b89a84'], ['#ffd49a', 2.9, .32, '#8fa4d8', '#7d7f94']];
 { // la ventana: solo se ve su sombra
   const m = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), g = new T.Group(), b = (x, y, w, h) => { const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(x, y, 0); o.castShadow = true; m.side = T.DoubleSide; g.add(o); };
-  b(-10.6, 0, 6, 40); b(11.4, 0, 6, 40); b(0, 14.5, 40, 8); b(0, -14.5, 40, 8); b(-2.6, 0, .34, 40); b(3.3, 0, .34, 40); b(0, 4.6, 40, .34); b(0, -4.9, 40, .34); g.position.copy(sol.position).multiplyScalar(.82); g.lookAt(0, 0, 0); esc.add(g);
+  b(-10.6, 0, 6, 40); b(11.4, 0, 6, 40); b(0, 14.5, 40, 8); b(0, -14.5, 40, 8); g.position.copy(sol.position).multiplyScalar(.82); g.lookAt(0, 0, 0); esc.add(g);
 }
-const matPiso = new T.MeshStandardMaterial({ map: foto('losetas', 1), roughness: .5, envMapIntensity: .5, color: '#b8aa98' }); { const g = new T.PlaneGeometry(64, 64), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 64 / 13 + .06, u.getY(i) * 64 / 13 + .1); const p = new T.Mesh(g, matPiso); p.rotation.x = -Math.PI / 2; p.position.y = PISO; p.receiveShadow = true; esc.add(p); }
-const sombra = mancha([[0, 'rgba(20,9,3,.85)'], [.55, 'rgba(20,9,3,.5)'], [1, 'rgba(20,9,3,0)']]), halo = mancha([[0, 'rgba(255,214,120,0)'], [.62, 'rgba(255,214,120,0)'], [.72, 'rgba(255,220,140,.95)'], [.8, 'rgba(255,196,90,.45)'], [1, 'rgba(255,190,80,0)']], 256);
+const matPiso = new T.MeshStandardMaterial({ map: foto('losetas', 1), roughness: .5, envMapIntensity: .5, color: '#b8aa98' }); { const g = new T.PlaneGeometry(64, 64), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 64 / 16 + .06, u.getY(i) * 64 / 16 + .1); const p = new T.Mesh(g, matPiso); p.rotation.x = -Math.PI / 2; p.position.y = PISO; p.receiveShadow = true; esc.add(p); }
+const sombra = mancha([[0, 'rgba(20,9,3,.9)'], [.55, 'rgba(20,9,3,.5)'], [1, 'rgba(20,9,3,0)']]), halo = mancha([[0, 'rgba(255,214,120,0)'], [.62, 'rgba(255,214,120,0)'], [.72, 'rgba(255,220,140,.95)'], [.8, 'rgba(255,196,90,.45)'], [1, 'rgba(255,190,80,0)']], 256);
 const plano = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 const MM = { arriba: [0, 1].map(k => new T.MeshPhysicalMaterial({ map: foto('nogal', 1), color: k ? '#ffc9a0' : '#ffffff', roughness: .42, clearcoat: .55, clearcoatRoughness: .22, envMapIntensity: .8 })), canto: new T.MeshPhysicalMaterial({ map: foto('canto', 1), roughness: .35, clearcoat: .8, clearcoatRoughness: .15 }), laton: new T.MeshStandardMaterial({ color: '#e2b45c', metalness: 1, roughness: .26, envMapIntensity: 2.2 }), vidrio: new T.MeshPhysicalMaterial({ color: '#7fb5a6', roughness: .04, transparent: true, opacity: .42, clearcoat: 1, envMapIntensity: 1.6 }), cantoVidrio: new T.MeshPhysicalMaterial({ color: '#2f7f6c', roughness: .1, transparent: true, opacity: .85, envMapIntensity: 1.5 }), barro: new T.MeshPhysicalMaterial({ color: '#b1532a', roughness: .38, clearcoat: .7, clearcoatRoughness: .2 }), choco: new T.MeshPhysicalMaterial({ color: '#3d1a0c', roughness: .12, clearcoat: 1 }) };
 const forma = P => new T.Shape(P.map(p => new T.Vector2(...p)));
 const cinta = (P, a, b) => { const n = P.length, v = [], ix = []; const nor = i => { const [x0, y0] = P[(i + n - 1) % n], [x1, y1] = P[(i + 1) % n], l = Math.hypot(x1 - x0, y1 - y0) || 1; return [-(y1 - y0) / l, (x1 - x0) / l]; }; P.forEach(([x, y], i) => { const [nx, ny] = nor(i); v.push(x + nx * a, 0, -(y + ny * a), x + nx * b, 0, -(y + ny * b)); const j = (i + 1) % n; ix.push(2 * i, 2 * j, 2 * i + 1, 2 * j, 2 * j + 1, 2 * i + 1); }); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; };
 const uvPlano = (g, k) => { const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) * k + .5, p.getY(i) * k + .5); };
+export function hora(k, piso) { const [a, b, c, d, e] = HORAS[k]; sol.color.set(a); sol.intensity = b; cielo.intensity = c; cielo.color.set(d); matPiso.color.set(e); matPiso.map = foto(['losetas', 'barro', 'damero'][piso], 1); esc.environmentIntensity = k === 3 ? .3 : .42; }
 let mesa; export let disco = null;
 export function ponMesa(M) {
   if (mesa) { esc.remove(mesa); mesa.traverse(o => o.geometry?.dispose()); } mesa = new T.Group(); disco = null; esc.add(mesa);
@@ -44,15 +47,16 @@ export function ponPiedra(p, k) {
 }
 // Flecha de tiro: se dibuja sobre la mesa, más larga que el dedo.
 const fg = new T.BufferGeometry(); fg.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(21), 3)); fg.setIndex([0, 1, 2, 1, 3, 2, 4, 5, 6]);
-export const flecha = new T.Mesh(fg, new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .95, side: T.DoubleSide, depthTest: false, toneMapped: false })); flecha.renderOrder = 5; flecha.frustumCulled = false; flecha.visible = false;
-const anillo = new T.Mesh(new T.RingGeometry(.9, 1, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#fff6e0', transparent: true, opacity: .75, depthTest: false, toneMapped: false })); anillo.renderOrder = 5; anillo.visible = false;
+export const flecha = new T.Mesh(fg, new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .95, side: T.DoubleSide, depthWrite: false, toneMapped: false })); flecha.renderOrder = 5; flecha.frustumCulled = false; flecha.visible = false;
+const anillo = new T.Mesh(new T.RingGeometry(.9, 1, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#fff6e0', transparent: true, opacity: .8, depthWrite: false, toneMapped: false })); anillo.renderOrder = 5; anillo.visible = false;
 const puntos = Array.from({ length: 26 }, () => { const o = new T.Mesh(new T.CircleGeometry(.075, 16).rotateX(-Math.PI / 2), anillo.material); o.renderOrder = 5; o.visible = false; return o; }); esc.add(flecha, anillo, ...puntos);
 const c0 = new T.Color('#fff3d2'), c1 = new T.Color('#ffc247'), c2 = new T.Color('#ff6a3a');
 export function apunta(p, a, f, hasta) { // hasta: { d, golpe:{x,y,r,a} }
-  const v = flecha.visible = !!p; anillo.visible = v && !!hasta?.golpe; puntos.forEach(o => o.visible = false); if (!v) return;
-  const L = p.r + .5 + f * 4.4, w = .13 + f * .12, y = .1, c = Math.cos(a), s = Math.sin(a), q = fg.attributes.position, P = (i, u, k) => q.setXYZ(i, p.x + c * u - s * k, y, -(p.y + s * u + c * k)); P(0, p.r + .1, w * .45); P(1, p.r + .1, -w * .45); P(2, L, w); P(3, L, -w); P(4, L - .02, w * 2.5); P(5, L - .02, -w * 2.5); P(6, L + w * 4.2, 0); q.needsUpdate = true; flecha.material.color.copy(c0).lerp(f < .5 ? c1 : c1, Math.min(1, f * 2)); if (f > .5) flecha.material.color.lerp(c2, f * 2 - 1);
-  let n = 0; for (let u = L + w * 4.2 + .3; u < hasta.d && n < 18; u += .42) { const o = puntos[n++]; o.visible = true; o.position.set(p.x + c * u, y, -(p.y + s * u)); }
-  if (hasta.golpe) { const g = hasta.golpe; anillo.position.set(g.x, y, -g.y); anillo.scale.setScalar(p.r); for (let k = 0; k < 6; k++) { const o = puntos[n++]; if (!o) break; o.visible = true; o.position.set(g.x2 + Math.cos(g.a) * (g.r + .3 + k * .36), y, -(g.y2 + Math.sin(g.a) * (g.r + .3 + k * .36))); } }
+  const v = flecha.visible = !!p; anillo.visible = v && !!(hasta?.golpe || hasta?.cae); puntos.forEach(o => o.visible = false); if (!v) return;
+  const w = .1 + f * .17, y = .045, L = Math.max(p.r + .25, Math.min(p.r + .5 + f * 4.4, hasta.d + (hasta.golpe ? 0 : -.1) - w * 3.4)), c = Math.cos(a), s = Math.sin(a), q = fg.attributes.position, P = (i, u, k) => q.setXYZ(i, p.x + c * u - s * k, y, -(p.y + s * u + c * k)); P(0, p.r + .1, w * .45); P(1, p.r + .1, -w * .45); P(2, L, w); P(3, L, -w); P(4, L - .02, w * 2.1); P(5, L - .02, -w * 2.1); P(6, L + w * 3.4, 0); q.needsUpdate = true; flecha.material.color.copy(c0).lerp(f < .5 ? c1 : c1, Math.min(1, f * 2)); if (f > .5) flecha.material.color.lerp(c2, f * 2 - 1);
+  let n = 0; for (let u = L + w * 3.4 + .25; u < hasta.d && n < 18; u += .42) { const o = puntos[n++]; o.visible = true; o.position.set(p.x + c * u, y, -(p.y + s * u)); }
+  anillo.material.color.set(hasta.cae ? '#ff7a55' : '#fff6e0'); if (hasta.cae) { anillo.position.set(p.x + c * hasta.d, y, -(p.y + s * hasta.d)); anillo.scale.setScalar(p.r); }
+  if (hasta.golpe) { const g = hasta.golpe; anillo.position.set(g.x, y, -g.y); anillo.scale.setScalar(p.r); for (let k = 0; k < (hasta.corta ? 2 : 6); k++) { const o = puntos[n++]; if (!o) break; o.visible = true; o.position.set(g.x2 + Math.cos(g.a) * (g.r + .3 + k * .36), y, -(g.y2 + Math.sin(g.a) * (g.r + .3 + k * .36))); } }
 }
 // Polvito al chocar
 const nube = Array.from({ length: 40 }, () => { const o = new T.Mesh(plano, new T.MeshBasicMaterial({ map: mancha([[0, 'rgba(255,246,224,.9)'], [1, 'rgba(255,246,224,0)']], 32), transparent: true, depthWrite: false })); o.visible = false; esc.add(o); return { o, t: 9 }; }); let in_ = 0;
@@ -61,7 +65,7 @@ export function polvoPaso(dt) { for (const n of nube) if (n.o.visible) { n.t += 
 // Cámara
 const ray = new T.Raycaster(), pl = new T.Plane(new T.Vector3(0, 1, 0), 0), pt = new T.Vector3(); export let W = 1, H = 1; const base = { p: new T.Vector3(), l: new T.Vector3() }; let caja = { ax: 4, ay: 6 }, inclina = 1.1, holgura = 0;
 export function encuadra(c = caja, ang = inclina, h = holgura) {
-  caja = c; inclina = ang; holgura = h; W = innerWidth; H = innerHeight; cam.aspect = W / H; cam.fov = 30; cam.updateProjectionMatrix(); const v = new T.Vector3(); let lo = 14, hi = 90; const mx = holgura ? .66 : .84, my = holgura ? (H < 640 ? .34 : .42) : .6, zc = holgura ? (H < 640 ? 1.5 : .9) : .2;
+  caja = c; inclina = ang; holgura = h; W = innerWidth; H = innerHeight; cam.aspect = W / H; cam.fov = 30; cam.updateProjectionMatrix(); const v = new T.Vector3(); let lo = 14, hi = 90; const mx = holgura ? .68 : .82, my = holgura ? (H < 640 ? .34 : .42) : .58, zc = holgura ? (H < 640 ? 1.5 : .9) : .5;
   for (let i = 0; i < 24; i++) { const D = (lo + hi) / 2; cam.position.set(0, Math.sin(ang) * D, Math.cos(ang) * D); cam.lookAt(0, 0, zc); cam.updateMatrixWorld(); let ok = true; for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const [a, b] of [[1, .7], [.6, 1]]) { v.set(sx * c.ax * a, 0, sz * c.ay * b).project(cam); if (Math.abs(v.x) > mx || Math.abs(v.y) > my) ok = false; } if (ok) hi = D; else lo = D; }
   base.p.copy(cam.position); base.l.set(0, 0, zc);
 }
@@ -71,4 +75,4 @@ export function enMesa(px, py, y = .3) { ray.setFromCamera({ x: px / W * 2 - 1, 
 export function enPantalla(x, y, z) { pt.set(x, y, z).project(cam); return { x: (pt.x + 1) / 2 * W, y: (1 - pt.y) / 2 * H, nx: pt.x, ny: pt.y }; }
 let cal = Math.min(devicePixelRatio || 1, 2); export function tam() { ren.setPixelRatio(cal); ren.setSize(innerWidth, innerHeight, false); encuadra(); } export const baja = () => { if (cal <= .75) return false; cal = Math.max(.75, cal - .35); if (cal < 1.2) { sol.shadow.mapSize.set(768, 768); sol.shadow.map?.dispose(); sol.shadow.map = null; } tam(); return true; };
 export const pinta = () => ren.render(esc, cam);
-export const lista = Promise.all(['nogal', 'canto', 'losetas', 'jade', 'marfil', 'coral', 'noche', 'miel', 'lapis'].map(k => new Promise(r => { const t = foto(k), i = setInterval(() => { if (t.image?.complete !== false && t.image) { clearInterval(i); r(); } }, 20); setTimeout(r, 4000); })));
+export const lista = Promise.all(['nogal', 'canto', 'losetas', 'barro', 'damero', 'jade', 'marfil', 'coral', 'miel', 'lapis'].map(k => new Promise(r => { const t = foto(k), i = setInterval(() => { if (t.image?.complete !== false && t.image) { clearInterval(i); r(); } }, 20); setTimeout(r, 4000); })));

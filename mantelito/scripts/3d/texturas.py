@@ -32,7 +32,6 @@ def piedra(n, cs, esc=1.5, tor=1.4, veta=None, fv=.5): # se calcula sobre la esf
 piedra('jade', ['#0B5A3E', '#1C8259', '#2E9E6C', '#66C596'], 1.6, 1.8, '#B9E8CB', .45)
 piedra('marfil', ['#E2D2B4', '#F2E8D3', '#FBF6EA'], 1.1, 1.0, '#C9B48E', .4)
 piedra('coral', ['#A32A1C', '#CC4028', '#E2603C'], 1.4, 1.5, '#F6C9A6', .5)
-piedra('noche', ['#12151C', '#1D222D', '#2C3444'], 1.4, 1.5, '#C9D2DE', .6)
 piedra('miel', ['#B8650F', '#DE9322', '#F2BB4C'], 1.3, 1.6, '#FFE7A8', .5)
 piedra('lapis', ['#12296B', '#1E3F9A', '#2D5AC2'], 1.6, 1.8, '#E2C477', .55)
 def losetas(n=256, K=4, C=('#DACDB4', '#5F7F7C', '#B27663', '#C9A76E')):
@@ -46,5 +45,13 @@ def losetas(n=256, K=4, C=('#DACDB4', '#5F7F7C', '#B27663', '#C9A76E')):
         for x in range(4): f = random.uniform(.88, 1.03); o.paste(l.rotate(90 * random.randrange(4)).point(lambda v: int(min(255, v * f))), (x * n, y * n))
     d = ImageDraw.Draw(o)
     for i in range(0, 4 * n + 1, n): d.line([(i, 0), (i, 4 * n)], fill='#8D8068', width=4); d.line([(0, i), (4 * n, i)], fill='#8D8068', width=4)
-    g = np.asarray(o.filter(ImageFilter.GaussianBlur(1.6)), 'f4'); y, x = np.mgrid[0:4 * n, 0:4 * n].astype('f4') / (4 * n) * 32; g = g * (.84 + .3 * fbm(x, y, x * 0, 5))[..., None]; guarda(g, 'losetas', 80)
+    g = np.asarray(o.filter(ImageFilter.GaussianBlur(1.6)), 'f4'); y, x = np.mgrid[0:4 * n, 0:4 * n].astype('f4') / (4 * n) * 32; g = g * (.84 + .3 * fbm(x, y, x * 0, 5))[..., None]; m = g.mean((0, 1)); guarda(m + (g - m) * .62, 'losetas', 80)
 losetas()
+def lisas(nombre, cs, n=256, junta='#6b5847', fuerza=.3): # barro cocido y damero, loseta por loseta
+    N = 4 * n; o = np.zeros((N, N, 3), 'f4'); y, x = np.mgrid[0:n, 0:n].astype('f4') / n
+    for j in range(4):
+        for i in range(4):
+            q = fbm(x * 5 + i * 9, y * 5 + j * 7, x * 0 + i + j * 4, 5); w = fbm(x * 1.4 + i * 3, y * 1.4 + j * 5, x * 0 + 3, 3); c = h(cs[(i + j) % len(cs)]); b = np.minimum(np.minimum(x, 1 - x), np.minimum(y, 1 - y)); t = np.clip(b * 60 - .5, 0, 1)[..., None]
+            o[j * n:(j + 1) * n, i * n:(i + 1) * n] = (c * (1 + fuerza * (q - .5) + fuerza * (w - .5) + R.uniform(-.06, .06))[..., None] * (.86 + .14 * np.clip(b * 14, 0, 1)[..., None])) * t + h(junta) * (1 - t)
+    guarda(o, nombre, 80)
+lisas('barro', ['#A8623F', '#B06B46', '#9F5B3B'], fuerza=.42); lisas('damero', ['#CFC3AC', '#5A6660'], junta='#4b4840')
