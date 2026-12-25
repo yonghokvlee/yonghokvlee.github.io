@@ -6,7 +6,7 @@ const U = (id, nuevas, muestra, sil, palabras, frases) => ({ id, nuevas: nuevas.
 
 export const UNIDADES = [
   U("m", "a e i o u m", "m", "ma me mi mo mu a e i o u", "ma-má|👩 a-mo|❤️ mi-mo|🤗 o-í|👂",
-    `Mi mamá.|👩|🍎|🐶
+    `Amo a mamá.|👩|🍎|🐶
      Amo a mi mamá.|👩|🚗|🐟
      Mi mamá me ama.|👩|🏠|⚽`),
   U("l", "l", "l", "la le li lo lu", "a-la|🪽 o-la|🌊 lo-mo|🥩 lo-ma|⛰️ le-o|📖 mu-la|🫏 ma-lo|😈",
