@@ -1,0 +1,9 @@
+// Une la app en un solo HTML para probarla con un enlace: node tests/unico.mjs salida.html
+import fs from "fs";
+const r = f => fs.readFileSync("www/" + f, "utf8"), b64 = f => fs.readFileSync("www/" + f).toString("base64");
+const css = r("style.css").replace(/url\((fonts\/[^)]+)\)/g, (_, f) => `url(data:font/woff2;base64,${b64(f)})`);
+// Cada módulo queda en su propia función; los import se vuelven lecturas de M.
+const mod = f => { const s = r(f), ex = [...s.matchAll(/^export (?:async )?(?:const|function|let) (\w+)/gm)].map(m => m[1]); return `M[${JSON.stringify(f.split("/").pop())}] = (() => {\n${s.replace(/^import \* as (\w+) from "(.*?)";$/gm, (_, n, p) => `const ${n} = M["${p.split("/").pop()}"];`).replace(/^import \{(.*?)\} from "(.*?)";$/gm, (_, n, p) => `const {${n}} = M["${p.split("/").pop()}"];`).replace(/^export /gm, "").replace(/^if \("serviceWorker".*$/m, "")}\nreturn { ${ex.join(", ")} };\n})();`; };
+const js = "const M = {};\n" + ["juegos.js", "motor.js", "escena.js", "escenas.js", "textos.js", "voz/indice.js", "sonido.js", "iconos.js", "vacunas.js", "app.js"].map(mod).join("\n");
+const voz = Object.fromEntries(fs.readdirSync("www/voz").filter(f => f.endsWith(".mp3")).map(f => [f.slice(0, -4), b64("voz/" + f)]));
+fs.writeFileSync(process.argv[2], `<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pasito</title><meta name="claude:search" content="App de prueba: juegos guiados de 5 minutos para niños con autismo, TDAH o retraso del desarrollo, con cosas de la casa. Muestra cada paso con una escena que se mueve y lo dice en voz alta, en español, inglés o coreano."><style>${css}</style></head><body><div id="app"></div><script>globalThis.PASITO_DEMO = 1; globalThis.PASITO_VOZ = ${JSON.stringify(voz)}</script><script type="module">${js.replace(/<\/script/g, "<\\/script")}</script></body></html>`);
