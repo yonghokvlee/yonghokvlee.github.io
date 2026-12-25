@@ -21,3 +21,4 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 @keyframes cae { from { transform: scale(.4); opacity: 0; } }
 #fin .ca { display: flex; align-items: center; gap: 8px; font: 400 20px Alfa, Jua; } #fin img { width: 44px; height: 44px; }
 @media (max-height: 660px) { #fin { padding-top: calc(env(safe-area-inset-top) + 46px); } #fin h1 { font-size: 72px; } #fin button { margin-top: 10px; min-height: 56px; } #fin p { margin-top: 4px; } }
+#fin .pr { margin-top: 12px; display: flex; align-items: center; gap: 8px; font: 400 18px Alfa, Jua; } #fin .pr i { width: 130px; height: 14px; border-radius: 7px; background: linear-gradient(90deg, #2a1330 var(--a), #0003 var(--a)); }
