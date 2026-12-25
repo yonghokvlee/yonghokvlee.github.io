@@ -160,11 +160,11 @@ function columna(c, W, H, t, q, s) {
   // La columna va parada; la solera y el cimiento, acostados
   const P = (x, y, z) => (de ? [x0 + (z - y) * 0.866 * e, y0 + (z + y) * 0.5 * e - x * e] : [x0 + (x - y) * 0.866 * e, y0 + (x + y) * 0.5 * e - z * e]), k = suave(s.prog), hay = t.varilla && t.varillas, lx = Math.max(0.01, L * (hay || t.estribo ? 0.45 : 0.8) * k);
   poli(c, [P(-0.03, -0.03, 0), P(L + 0.03, -0.03, 0), P(L + 0.03, a + 0.03, 0), P(-0.03, a + 0.03, 0)], MADERA); poli(c, [P(0, -0.02, 0), P(L, -0.02, 0), P(L, -0.02, b), P(0, -0.02, b)], '#C29C6C', MADERA2);
-  const r = 0.03, y1 = Math.min(r, a / 3), y2 = a - y1, z1 = Math.min(r, b / 3), z2 = b - z1;
-  if (t.estribo && t.cada) { c.strokeStyle = '#6E4632'; c.lineWidth = Math.max(1.6, 0.007 * e); for (let x = 0.04; x < L; x += Math.max(0.03, t.cada / 100)) { c.beginPath(); [[y1, z1], [y2, z1], [y2, z2], [y1, z2]].forEach(([y, z], i) => i ? c.lineTo(...P(x, y, z)) : c.moveTo(...P(x, y, z))); c.closePath(); c.stroke(); } }
+  const r = 0.03, y1 = Math.min(r, a / 3), y2 = a - y1, z1 = Math.min(r, b / 3), z2 = b - z1, recto = t.que === 'cimiento' && t.forma !== 'cerrado'; // el armado recto va en una sola cama
+  if (t.estribo && t.cada) { c.strokeStyle = '#6E4632'; c.lineWidth = Math.max(1.6, 0.007 * e); for (let x = 0.04; x < L; x += Math.max(0.03, t.cada / 100)) { c.beginPath(); (recto ? [[y1, z1], [y2, z1]] : [[y1, z1], [y2, z1], [y2, z2], [y1, z2], [y1, z1]]).forEach(([y, z], i) => i ? c.lineTo(...P(x, y, z)) : c.moveTo(...P(x, y, z))); c.stroke(); } }
   if (hay) {
     c.strokeStyle = '#4E2F21'; c.lineWidth = Math.max(2.4, { v2: 6, v3: 9.5, v4: 12.7, v5: 15.9, v6: 19 }[t.varilla] / 1000 * e); const v = t.varillas, esq = [[y1, z1], [y2, z1], [y1, z2], [y2, z2]], pos = [];
-    for (let i = 0; i < v; i++) pos.push(i < 4 ? esq[i] : [i % 2 ? y1 : y2, z1 + (z2 - z1) * (Math.floor((i - 4) / 2) + 1) / (Math.ceil((v - 4) / 2) + 1)]);
+    for (let i = 0; i < v; i++) pos.push(recto ? [v > 1 ? y1 + (y2 - y1) * i / (v - 1) : a / 2, z1] : i < 4 ? esq[i] : [i % 2 ? y1 : y2, z1 + (z2 - z1) * (Math.floor((i - 4) / 2) + 1) / (Math.ceil((v - 4) / 2) + 1)]);
     for (const [y, z] of pos) { c.beginPath(); c.moveTo(...P(0, y, z)); c.lineTo(...P(L, y, z)); c.stroke(); }
   }
   poli(c, [P(0, a, b), P(lx, a, b), P(lx, a, 0), P(0, a, 0)], '#979C98'); poli(c, [P(0, a, b), P(lx, a, b), P(lx, a, 0), P(0, a, 0)], patron(c));

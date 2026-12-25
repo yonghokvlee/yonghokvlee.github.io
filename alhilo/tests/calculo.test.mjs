@@ -98,3 +98,10 @@ test('un campo vacío no inventa medidas; 1,250 es mil doscientos cincuenta en p
   const src = (await import('node:fs')).readFileSync(new URL('../www/js/app.js', import.meta.url), 'utf8'), leer = new Function(src.match(/export (function leer[^\n]*)/)[1] + '; return leer;')();
   for (const x of ['', 'abc', '-3']) assert.equal(leer(x, 'largo'), null); assert.equal(leer('1,250', '').v, 1250); assert.equal(leer('1.250,50', '').v, 1250.5); assert.equal(leer('3,5', 'largo').v, 3.5); assert.deepEqual(leer('250', 'largo'), { v: 2.5, cm: true });
 });
+
+test('cimiento: el eslabón recto mide el ancho menos el recubrimiento y el cerrado da la vuelta', () => {
+  const c = { ...C.NUEVO.columna(), que: 'cimiento', a: 40, b: 20, largo: 18, piezas: 1, estribo: 'v3', cada: 20 };
+  const recto = C.calcular(c), cerrado = C.calcular({ ...c, forma: 'cerrado' });
+  assert.equal(recto.d.estribos, 91); cerca(recto.d.estriboM, 0.35, 1e-9); cerca(recto.m.v3, 91 / 17, 1e-9);
+  cerca(cerrado.d.estriboM, 1.15, 1e-9); assert.ok(cerrado.m.v3 > recto.m.v3);
+});

@@ -121,7 +121,8 @@ export function calcular(t) {
     if (t.varilla && t.varillas) barras(m, t.varilla, t.varillas * t.piezas, t.largo, (t.que || 'columna') !== 'columna');
     if (t.estribo && t.cada) {
       d.estribos = (Math.floor(t.largo * 100 / t.cada + 1e-6) + 1) * t.piezas;
-      d.estriboM = Math.max(0.2, (2 * (t.a + t.b) - 8 * 2.5 + 15) / 100); // 2.5 cm de recubrimiento y dos ganchos de 7.5 cm
+      // Eslabón recto de cimiento: de lado a lado menos el recubrimiento. Estribo cerrado: la vuelta completa
+      d.estriboM = t.que === 'cimiento' && t.forma !== 'cerrado' ? Math.max(0.1, (t.a - 5) / 100) : Math.max(0.2, (2 * (t.a + t.b) - 8 * 2.5 + 15) / 100); // 2.5 cm de recubrimiento y dos ganchos de 7.5 cm
       const porVarilla = Math.floor(VARILLA_M / d.estriboM);
       hierro(m, t.estribo, (porVarilla ? d.estribos / porVarilla : d.estribos * d.estriboM / VARILLA_M) * VARILLA_M);
     }
