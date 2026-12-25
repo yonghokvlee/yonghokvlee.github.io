@@ -8,8 +8,8 @@ const teclas = async x => { for (const k of x) await toca('tecla', k); };
 if (paso === 'apuntar') {
   assert.equal(await js('Capacitor.isNativePlatform()'), true);
   const z = await js("[parseFloat(getComputedStyle(document.querySelector('.cab')).paddingTop), parseFloat(getComputedStyle(document.querySelector('.acc')).paddingBottom), innerWidth, innerHeight, screen.height]"); console.log('zona segura', z.join(' ')); assert.ok(z[0] > 25 || z[3] < z[4] - 25, 'la barra de estado tapa la app');
-  await toca('idioma', 'ko'); await toca('idioma', 'es'); await toca('introfin'); await toca('rato', 'd'); await teclas('180'); await toca('hora', '3'); await toca('rato', 'n'); await teclas('200'); await toca('hora', '2'); await toca('rato', 'gas'); await teclas('40'); await toca('sig'); await zz(1500); await toca('fijo'); await teclas('90'); await toca('numok'); await zz(1500);
-  const s = await S(); assert.equal(s.dias[0].ent, 380); assert.equal(s.dias[0].fr.n.min, 120); assert.equal(s.fijo, 90); assert.equal((await nat()).dias.length, 1);
+  await toca('idioma', 'ko'); await toca('idioma', 'es'); await toca('introfin'); await toca('rato', 'd'); await teclas('180'); await toca('hora', '3'); await toca('rato', 'n'); await teclas('200'); await toca('hora', '2'); await toca('rato', 'gas'); await teclas('40'); await toca('dura', '2'); await toca('sig'); await teclas('90'); await toca('subfin'); await zz(1500); await toca('fijo'); await teclas('90'); await toca('numok'); await zz(1500);
+  const s = await S(); assert.equal(s.dias[0].ent, 380); assert.equal(s.dias[0].km, 90); assert.equal(s.dias[0].fr.n.min, 120); assert.equal(s.fijo, 90); assert.equal((await nat()).dias.length, 1);
 } else if (paso === 'volver') { // al abrir otra vez, el día sigue ahí y se puede corregir
   assert.equal((await S()).dias[0].ent, 380); await toca('apuntar'); await toca('rato', 'd');
 } else if (paso === 'atras') { assert.equal(await js("!!document.querySelector('.hoja')"), false, 'atrás debe salir de la hoja'); assert.equal(await js('document.visibilityState'), 'visible'); assert.equal((await S()).dias[0].ent, 380); await toca('minimo'); await toca('volver'); }

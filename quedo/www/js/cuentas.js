@@ -16,7 +16,7 @@ const dosCifras = n => { const e = 10 ** Math.max(0, Math.floor(Math.log10(n)) -
 const PIEZAS = [['aceite', 90, 2500], ['trasera', 350, 12000], ['delantera', 300, 20000], ['cadena', 280, 15000], ['frenos', 90, 10000], ['servicio', 200, 6000]];
 export const piezasNuevas = moneda => PIEZAS.map(([id, q, cada]) => ({ id, costo: dosCifras(q * MONEDAS[moneda].f), cada, km0: 0, desde: 0, propio: false }));
 
-export const nuevo = (idioma, moneda) => ({ v: 1, idioma, moneda, dias: [], km: 100, piezas: piezasNuevas(moneda), fijo: 0, meta: 0, horas: 8, oculto: false, visto: false, litro: 0, fh: {}, plan: null, cambios: [] });
+export const nuevo = (idioma, moneda) => ({ v: 1, idioma, moneda, dias: [], km: 100, kmH: 8, kmOk: false, piezas: piezasNuevas(moneda), fijo: 0, meta: 0, horas: 8, oculto: false, visto: false, litro: 0, fh: {}, plan: null, cambios: [] });
 
 const n2 = n => String(n).padStart(2, '0');
 export const fecha = d => `${d.getFullYear()}-${n2(d.getMonth() + 1)}-${n2(d.getDate())}`;
@@ -29,6 +29,9 @@ export const sumar = t => Math.round(String(t).split('+').reduce((a, x) => a + (
 
 // Desgaste de la moto por kilómetro, según lo que cuesta y dura cada pieza
 export const porKm = S => S.piezas.reduce((a, p) => a + p.costo / p.cada, 0);
+
+// Km de un día según las horas: se preguntan una vez y de ahí van parejos con lo trabajado
+export const kmDe = (S, min) => Math.max(5, Math.round(S.km / (S.kmH || 8) * min / 300) * 5);
 
 // Días de trabajo por mes, para repartir la cuota: 26 mientras no haya historia
 export function diasPorMes(S, hoy) {
@@ -170,11 +173,11 @@ export function ratos(S, f) {
 // Lo que se espera de cada rato. Entre semana y viernes a domingo se miran aparte, porque la calle es otra.
 // Lo de ese mismo día de la semana pesa más mientras más veces lo haya probado; un día suelto casi no mueve la cuenta. null si nunca lo ha probado
 const finde = w => w === 0 || w >= 5, grupo = (S, w) => { const T = conRatos(S), v = porHoraMoto(T), L = T.filter(d => finde(aFecha(d.f).getDay()) === finde(w)); return { L, v, P: FR.map(k => medir(L, k, v)) }; };
-export function espera(S) { const G = [grupo(S, 1), grupo(S, 5)]; return mapa(S).map((W, w) => { const { P } = G[finde(w) ? 1 : 0]; return W.map((c, y) => P[y].n ? (P[y].hora * 5 + (c.hora || 0) * c.n) / (5 + c.n) : null); }); }
+export function espera(S, veces = 1) { const G = [grupo(S, 1), grupo(S, 5)]; return mapa(S).map((W, w) => { const { P } = G[finde(w) ? 1 : 0]; return W.map((c, y) => P[y].n >= veces ? (P[y].hora * 5 + (c.hora || 0) * c.n) / (5 + c.n) : null); }); }
 // Qué rato conviene un día, y si ya hay con qué asegurarlo: al menos 4 veces cada uno y una diferencia que no sea pura suerte
 export function consejo(S, f) {
   const T = porRato(S).filter(x => x.n); if (!T.length) return { k: 'd', vacio: true }; if (T.length === 1) return { k: T[0].k, hora: T[0].hora, probar: true };
-  const w = aFecha(f).getDay(), { L, v, P } = grupo(S, w), X = espera(S)[w], hay = P.map((p, y) => ({ ...p, hora: X[y] })).filter(x => x.n), propio = hay.length > 1, E = (propio ? hay : T).sort((a, b) => b.hora - a.hora), [a, b] = E;
+  const w = aFecha(f).getDay(), { L, v, P } = grupo(S, w), X = espera(S)[w], hay = P.map((p, y) => ({ ...p, hora: X[y] })).filter(x => x.n), firme = L => L.filter(x => x.n >= 2).length > 1 ? L.filter(x => x.n >= 2) : L, propio = hay.filter(x => x.n >= 2).length > 1, E = firme(propio ? hay : T).sort((a, b) => b.hora - a.hora), [a, b] = E;
   const va = k => { const q = L.filter(d => d.fr[k]).map(d => medir([d], k, v).hora), m = q.reduce((x, y) => x + y, 0) / q.length; return q.reduce((x, y) => x + (y - m) ** 2, 0) / (q.length - 1) / q.length; };
   return { k: a.k, hora: a.hora, n: a.n, otra: b.k, horaOtra: b.hora, nOtra: b.n, propio, finde: finde(w), seguro: propio && a.n >= 4 && b.n >= 4 && a.hora - b.hora > 2 * Math.sqrt(va(a.k) + va(b.k)) };
 }
@@ -196,15 +199,17 @@ export function novedadRato(S, f) {
 const ultimos = S => { const L = conRatos(S), f = L.at(-1)?.f; return f ? L.filter(d => d.f > mas(f, -7)) : []; };
 export const hayPlan = S => { const L = conRatos(S); return L.length >= 5 && L[0].f <= mas(L.at(-1).f, -6); };
 export const planUsual = S => ultimos(S).flatMap(d => FR.flatMap((k, y) => d.fr[k] ? [`${aFecha(d.f).getDay()}|${y}`] : [])).sort();
+export const PROBADO = 3; // veces que hay que haber trabajado un rato para meterlo en el plan
 // Solo se suma o se resta lo que cambia; cada rato que se mueve dura lo mismo, para comparar las mismas horas
 export function sumaPlan(S, E, sel) {
-  const r = juntar(ultimos(S)), u = planUsual(S), h = u.length ? r.min / 60 / u.length : 3, q = L => L.reduce((a, c) => { const [w, y] = c.split('|').map(Number); return a + (E[w][y] ?? 0); }, 0);
+  const r = juntar(ultimos(S)), u = planUsual(S), h = u.length ? r.min / 60 / u.length : 3, q = L => L.reduce((a, c) => { const [w, y] = c.split('|').map(Number); return a + (E[w][y] ?? r.hora); }, 0);
   return sel.length ? { neto: r.neto + (q(sel) - q(u)) * h, horas: r.min / 60 + (sel.length - u.length) * h } : { neto: 0, horas: 0 };
 }
 // La misma cantidad de ratos en los mismos días, puestos donde más dejan; nunca más de tres en un día
 export function planMejor(S, sel) {
-  const E = espera(S), por = {}, r = [], dias = new Set(sel.map(c => +c[0])), L = E.flatMap((W, w) => W.map((q, y) => ({ w, y, q }))).filter(x => x.q !== null && dias.has(x.w)).sort((a, b) => b.q - a.q || (a.w + 6) % 7 - (b.w + 6) % 7);
-  for (const w of dias) { const x = L.find(q => q.w === w); if (x) { por[w] = 1; r.push(`${w}|${x.y}`); } }
+  const E = espera(S, PROBADO), por = {}, r = sel.filter(c => E[c[0]][c[2]] === null), dias = new Set(sel.map(c => +c[0])), L = E.flatMap((W, w) => W.map((q, y) => ({ w, y, q }))).filter(x => x.q !== null && dias.has(x.w)).sort((a, b) => b.q - a.q || (a.w + 6) % 7 - (b.w + 6) % 7);
+  for (const c of r) por[c[0]] = (por[c[0]] || 0) + 1;
+  for (const w of dias) if (!por[w]) { const x = L.find(q => q.w === w); if (x) { por[w] = 1; r.push(`${w}|${x.y}`); } }
   for (const x of L) { const c = `${x.w}|${x.y}`; if (r.length >= sel.length) break; if (!r.includes(c) && por[x.w] < 3) { por[x.w]++; r.push(c); } } return r.sort();
 }
 
