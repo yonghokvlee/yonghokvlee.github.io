@@ -21,7 +21,7 @@ export function paso(m, h, cx) {
       if (p.y > PISO - R) { p.y = PISO - R; p.x += (p.ox - p.x) * 0.3; } for (const s of [0, 1]) { const g = s ? 1 : -1, l = ladoPared(m, s, p.y) - R, f = (p.x - cx) * g - l; if (f > 0) { p.x -= g * f; if (p.y > m.boca) { const k = Math.min(N, Math.max(0, Math.round((p.y - m.boca) / m.ph))); m.pe[s][k] += f; } } } }
     for (const c of m.cs) forma(c, it === 3 && H ? 0.1 : 0);
   }
-  for (const c of m.cs) if (!c.rota) c.S = c.S.map((v, i) => v + ((i % 3 ? 0 : 1) - v) * 0.0025); // poco a poco se repone
+  for (const c of m.cs) if (!c.rota) c.S = c.S.map((v, i) => v + ((i % 3 ? 0 : 1) - v) * 0.0005); // poco a poco se repone
   for (const c of m.cs) for (const p of c.ps) { p.vx = Math.max(-900, Math.min(900, (p.x - p.ox) / h)); p.vy = Math.max(-900, Math.min(900, (p.y - p.oy) / h)); }
   let to = 0; for (const s of [0, 1]) { const P = m.pared[s], e = m.pe[s]; for (let i = 0; i <= N; i++) { const en = i === N ? 0.35 : 1, meta = Math.min(60, (e[i] * 2 + (e[i - 1] || 0) + (e[i + 1] || 0)) * 2.4 * en); P[i] += (meta - P[i]) * (meta > P[i] ? 0.05 : 0.02); } for (let i = 1; i < N; i++) P[i] += ((P[i - 1] + P[i + 1]) / 2 - P[i]) * 0.3; for (let i = 0; i <= N; i++) to += P[i]; } m.estira = to / (2 * N + 2);
 }
