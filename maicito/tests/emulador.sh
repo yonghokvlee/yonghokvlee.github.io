@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Instala Maicito en el emulador, sin internet, y lo usa a través del WebView.
 set -euo pipefail
+. tests/firme.sh
 mkdir -p pruebas; P=com.yonghokvlee.maicito
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 if grep -q "permission.INTERNET" pruebas/paquete.txt; then echo "la app pide internet"; exit 1; fi
@@ -20,10 +21,10 @@ node tests/emulador.mjs vuelve | tee pruebas/vuelve.txt
 # Se cierra a la fuerza: al abrir ofrece seguir la partida.
 adb shell am force-stop $P; sleep 2; conectar 10
 node tests/emulador.mjs retoma | tee pruebas/retoma.txt
-node tests/emulador.mjs feria | tee pruebas/feria.txt
-adb exec-out screencap -p > pruebas/feria.png
+node tests/emulador.mjs gestos | tee pruebas/gestos.txt
+adb exec-out screencap -p > pruebas/gestos.png
 node tests/emulador.mjs manda | tee pruebas/manda.txt
 adb exec-out screencap -p > pruebas/compartir.png
 adb shell dumpsys activity activities | grep -iE "chooser|resolver" | head -3 | tee pruebas/compartir.txt
-for f in canta vuelve retoma feria manda; do grep -q "TODO BIEN" pruebas/$f.txt; done
+for f in canta vuelve retoma gestos manda; do grep -q "TODO BIEN" pruebas/$f.txt; done
 test -s pruebas/compartir.txt && test -s pruebas/pantalla.txt

@@ -4,7 +4,6 @@ import { Cantador, azar, barajar, letra, JUEGOS } from "./motor.js";
 import * as V from "./sonido.js";
 import * as Voz from "./voces.js";
 import * as J from "./juego.js";
-import * as Solo from "./solo.js";
 import * as Ges from "./gestos.js";
 import { TXT } from "./textos.js";
 import * as N from "./nativo.js";
@@ -158,9 +157,9 @@ async function graba() {
   if (r === "ok") { N.vibra(); S.voz = S.voz !== false; Voz.encender(S.voz); guardar(); voces(yo.n); V.decir(["n" + yo.n]); } else voces(yo.n, r === "permiso" ? T.vozPermiso : T.vozNada);
 }
 
-/* ---------- Jugar solo: la cadena (solo.js) ---------- */
+/* ---------- Lotería de gestos (gestos.js) ---------- */
 const casilla = (n, i, a) => { const c = POR_N[n]; return `<button class="cas${osc(c.id) ? " osc" : ""}" data-a="${a}" data-v="${i}" ${papel(c.id)} aria-label="${c.nombre}">${img(c.id)}<small>${corto(c)}</small></button>`; };
-const presta = () => ({ S, T, guardar, pintar, barra, img, tra, quitarHoja, vista: x => { vista = x; } }), solo = () => Solo.iniciar(presta());
+const presta = () => ({ S, T, guardar, pintar, barra, img, tra, quitarHoja, vista: x => { vista = x; } });
 
 /* ---------- Cartones ---------- */
 let C = null; // 9 o 16 figuras, o 25 casillas de bingo con la del centro libre
@@ -208,7 +207,7 @@ function ajustes() {
 
 async function privacidad() { // el mismo archivo sirve como página pública para la tienda
   const d = new DOMParser().parseFromString(await (await fetch("privacidad.html")).text(), "text/html");
-  hoja(`<div class="texto">${d.getElementById(S.idioma).innerHTML}</div><button class="btn" data-a="ajustes">${T.atras}</button>`);
+  hoja(`<button class="liga vuelve" data-a="ajustes">${T.atras}</button><div class="texto">${d.getElementById(S.idioma).innerHTML}</div><button class="btn" data-a="ajustes">${T.atras}</button>`);
 }
 
 /* ---------- Toques ---------- */
@@ -228,10 +227,7 @@ const A = {
   vozUsa: e => { S.voz = S.voz === false; Voz.encender(S.voz); for (let n = 1; n < 55; n++) V.olvidar(n); e.setAttribute("aria-checked", S.voz); guardar(); }, vozBorrar: () => hoja(`<h2>${T.vozSeguro}</h2><div class="fila"><button class="btn b2" data-a="siVozBorrar">${T.si}</button><button class="btn" data-a="cerrarHoja">${T.no}</button></div>`), siVozBorrar: async () => { await Voz.borrarTodo(); for (let n = 1; n < 55; n++) V.olvidar(n); voces(); },
   otraCanto: async () => { quitarHoja(); otraFigura(); await alTerminar(); K.nueva(); ultima = 0; canto(); N.despierta(true); K.seguir(); }, terminar: async () => { quitarHoja(); await alTerminar(); K.nueva(); S.canto = null; guardar(); inicio(); },
   cerrarCanto: () => { K.pausar(); inicio(); },
-  gestos: () => { S.visto = true; guardar(); V.despertar(); Ges.iniciar(presta()); }, pasarGestos: () => Ges.pasar(), verGestos: () => Ges.ver(), actuar: e => Ges.actuar(+e.dataset.v), tocarGestos: e => Ges.tocar(+e.dataset.v), dejarGestos: () => { Ges.parar(); inicio(); }, finGestos: async () => { await alTerminar(); inicio(); }, otraGestos: async () => { await alTerminar(); Ges.pasar(); },
-  feria: () => { S.visto = true; V.despertar(); solo(); }, canta: e => Solo.canta(+e.dataset.v), pista: Solo.pista, verSolucion: Solo.verSolucion, otraRonda: Solo.otra, finSolo: Solo.final,
-  dejar: () => { Solo.parar(); inicio(); }, inicioSolo: async () => { await alTerminar(); inicio(); }, otraSolo: async () => { await alTerminar(); solo(); },
-  compartir: async () => { const r = await N.compartirTexto(T.share(...Solo.resumen())); if (r) avisar("OK"); },
+  gestos: () => { S.visto = true; guardar(); V.despertar(); Ges.iniciar(presta()); }, verGestos: () => Ges.ver(), voltear: () => Ges.voltear(), salirGestos: () => hoja(`<h2>${T.salirGes}</h2><div class="fila"><button class="btn b2" data-a="dejarGestos">${T.siSalir}</button><button class="btn" data-a="cerrarHoja">${T.seguirGes}</button></div>`), actuar: e => Ges.actuar(+e.dataset.v), dejarGestos: () => { Ges.parar(); quitarHoja(); inicio(); }, finGestos: async () => { await alTerminar(); inicio(); }, otraGestos: async () => { await alTerminar(); Ges.iniciar(presta()); },
   tam: e => { C = { c: repartirCarton(+e.dataset.v) }; cartones(false); }, otroCarton: () => cartones(true), usar, mandar: () => hoja(`<h2>${T.mandar}</h2><button class="btn" data-a="mandar1">${T.uno}</button><button class="btn" data-a="mandarPdf">${T.ocho}</button><button class="btn b2" data-a="cerrarHoja">${T.atras}</button>`), mandar1: async () => { await N.compartir((await lienzo(C.c)).toDataURL("image/png"), "carton-maicito.png", T.mandarTxt); quitarHoja(); },
   mandarPdf: async e => { e.disabled = true; e.textContent = T.preparando; try { await N.compartir(await impresos(), "cartones-maicito.pdf", T.mandarTxt); } catch { avisar(T.noPdf); } quitarHoja(); },
   grano: e => { const g = e.querySelector(".grano"); if (g) g.remove(); else { e.insertAdjacentHTML("beforeend", '<span class="grano"></span>'); V.efecto("maiz"); N.vibra(); } if (app.querySelectorAll(".grano").length === C.c.length) { V.efecto("gana"); lluvia(); avisar(T.ganaste); } }, limpiar: () => app.querySelectorAll(".grano").forEach(g => g.remove()),
@@ -246,8 +242,8 @@ N.botonAtras(() => {
   if (vista === "inicio" || vista === "intro") return false; app.querySelector(".ico")?.click(); return true;
 });
 // Si entra una llamada o se abre WhatsApp, se detiene; al volver repite la última carta y sigue sola.
-N.alVolver(() => { if (K.estado === "cantando") { mandoVolver = true; K.pausar(); } if (vista === "solo" || vista === "gestos") { V.callar(); M.parar(); } },
-  async () => { if (mandoVolver) { mandoVolver = false; await V.despertar(); K.oida = false; if (vista === "canto") K.seguir(); } if (vista === "solo" || vista === "gestos") { await V.despertar(); if (S.musica !== false && (vista === "solo" || Ges.prueba.listo)) M.empezar(); } });
+N.alVolver(() => { if (K.estado === "cantando") { mandoVolver = true; K.pausar(); } if (vista === "gestos") { V.callar(); M.parar(); } },
+  async () => { if (mandoVolver) { mandoVolver = false; await V.despertar(); K.oida = false; if (vista === "canto") K.seguir(); } if (vista === "gestos") { await V.despertar(); if (S.musica !== false && Ges.prueba.listo) M.empezar(); } });
 if (VOCES) { Voz.encender(S.voz !== false); Voz.leer(); }
 if (S.visto) inicio(); else intro();
-window.maicito = { K, V, S, Voz, Solo: Solo.prueba, Ges: Ges.prueba, get vista() { return vista; } }; // para las pruebas
+window.maicito = { K, V, S, Voz, Ges: Ges.prueba, get vista() { return vista; } }; // para las pruebas

@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict"; import { existsSync, readFileSync } from "node:fs";
-import { CARTAS } from "../www/cartas.js"; import { PAPEL } from "../www/papel.js"; import { Cantador, barajar, JUEGOS, letra } from "../www/motor.js"; import * as J from "../www/juego.js"; import { TXT } from "../www/textos.js"; import * as C from "../www/cadena.js"; import * as GE from "../www/gestos-reglas.js";
+import { CARTAS } from "../www/cartas.js"; import { PAPEL } from "../www/papel.js"; import { Cantador, barajar, JUEGOS, letra } from "../www/motor.js"; import * as J from "../www/juego.js"; import { TXT } from "../www/textos.js"; import * as GE from "../www/gestos-reglas.js";
 const ya = async () => {};
 const armar = (voz, x = {}) => new Cantador({ voz: { callar() {}, revivir: async () => true, ...voz }, esperar: ya, ...x });
 
@@ -35,13 +35,14 @@ test("la privacidad está completa en los tres idiomas y dice lo que hace la app
   for (const p of partes) assert.equal(p.match(/<h3>/g).length, 5);
   for (const f of ["app.js", "sonido.js", "nativo.js", "motor.js", "anuncios.js"]) assert.doesNotMatch(readFileSync(new URL("../www/" + f, import.meta.url), "utf8"), /fetch\(["'`]https?:|XMLHttpRequest|sendBeacon/); // si algún día manda datos, hay que cambiar la página
 });
-test("la cadena: la primera ronda siempre es la misma y el sol la deja casi llena", () => { const E = C.ronda(0, J.semilla("a"), true), r = C.canta(E, C.PRIMERO.indexOf("sol")); assert.ok(r.nuevas >= 12); assert.ok(C.solucion(E, 4)); });
-test("la cadena: toda ronda se puede ganar con los cantos que da", () => { const rnd = J.semilla("rondas"); for (let k = 0; k < 160; k++) { const E = C.ronda(k % 16, rnd); assert.ok(E, "sin ronda " + k); const s = C.solucion(E, E.c); assert.ok(s && s.length <= E.c, "ronda " + k); let e = E, llena = false; for (const x of s) { const r = C.canta(e, x); e = r.E; llena = r.llena; } assert.ok(llena); } });
-test("la cadena: cada rival habla en los tres idiomas y cada figura sabe a dónde tira", () => { for (const t of Object.values(TXT)) for (const r of C.RIVALES) { const id = r.id || r; assert.ok(t.nombres[id] && t.reglas[id], id); } for (const f of C.PRIMERO) assert.ok(C.FIG[f]); });
-test("la cadena: al repetir la ronda sale la misma", () => { for (let k = 0; k < 24; k++) { const a = C.ronda(k % 12, J.semilla("r" + k)), b = C.ronda(k % 12, J.semilla("r" + k)); assert.deepEqual(a, b); } });
-test("gestos: toda partida termina, el que se equivoca regala la carta y siempre hay dos libres para escoger", () => {
-  const rnd = J.semilla("gestos"); let turnos = 0, lineas = 0; const ids = new Set(CARTAS.map(c => c.id)); assert.ok(GE.ACTUABLES.every(x => ids.has(x)) && new Set(GE.ACTUABLES).size === GE.ACTUABLES.length);
-  for (let q = 0; q < 600; q++) { const G = GE.nuevo(rnd, q % 2); assert.equal(new Set(G.car).size, 16); let n = 0; while (true) { n++; assert.ok(n < 200); const libres = G.de.map((x, k) => x == null ? k : -1).filter(k => k >= 0), o = GE.dos(G.de, G.eq, rnd); assert.equal(new Set(o).size, Math.min(2, libres.length)); assert.ok(o.every(k => libres.includes(k)));
-      G.k = o[Math.floor(rnd() * o.length)]; if (rnd() < .1) { G.eq = 1 - G.eq; continue; } const bien = rnd() < .75 || libres.length < 2, r = GE.toca(G, bien ? G.k : libres.find(k => k !== G.k)); assert.equal(r.duena, bien ? G.eq : 1 - G.eq); if (r.linea || r.llena) { if (r.linea) lineas++; break; } G.eq = 1 - G.eq; } turnos += n; }
-  console.log("gestos: turnos por partida", (turnos / 600).toFixed(1), "· terminan en línea", (lineas / 6).toFixed(0) + "%");
+test("gestos: los dos lados tienen las mismas nueve cartas, siempre hay carta que escoger y toda partida la gana alguien", () => {
+  const rnd = J.semilla("gestos"), ids = new Set(CARTAS.map(c => c.id)), F = Object.values(GE.FAMILIAS).flat(); let turnos = 0, lineas = 0; assert.ok(F.every(x => ids.has(x)) && new Set(F).size === F.length && Object.values(GE.FAMILIAS).every(f => f.length >= 3));
+  for (let q = 0; q < 600; q++) {
+    const G = GE.nuevo(rnd); assert.equal(new Set(G.car).size, 9); for (const o of G.ord) assert.deepEqual([...o].sort(), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    for (let n = 1; ; n++) {
+      assert.ok(n < 10); const o = GE.dos(G, rnd); assert.ok(o.length && new Set(o).size === o.length && o.every(k => G.de[k] == null)); G.k = o[Math.floor(rnd() * o.length)]; const l = rnd() < .5 ? 0 : 1, p = G.ord[l].indexOf(G.k), antes = G.de.join();
+      const mal = rnd() < .5; if (mal) assert.deepEqual(GE.toca(G, 1 - l, (G.ord[1 - l].indexOf(G.k) + 1) % 9), { bien: false, nadie: false }); assert.equal(G.de.join(), antes); const de = G.act, r = GE.toca(G, l, p); GE.pasa(G); assert.equal(G.act, 1 - de); assert.ok(r.bien && G.de[r.k] === l); if (r.gana) { turnos += n; if (r.linea) lineas++; break; }
+    }
+  }
+  console.log("gestos: cartas por partida", (turnos / 600).toFixed(1), "· terminan en línea", (lineas / 6).toFixed(0) + "%");
 });

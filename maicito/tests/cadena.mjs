@@ -1,9 +1,0 @@
-// ¿Se gana por saber o por suerte? Compara a quien toca sin pensar, a quien busca la cadena más larga y a quien piensa el canto que sigue. Sin ayudas.
-import * as C from "../www/cadena.js"; const M = +process.argv[2] || 60, H = 16, az = Math.random;
-const elige = { "sin pensar": E => E.mano[Math.floor(az() * E.mano.length)], "la más larga": E => E.mano.map(k => [C.canta(E, k).nuevas, k]).sort((a, b) => b[0] - a[0])[0][1],
-  "piensa dos": E => E.mano.map(k => { const r = C.canta(E, k); if (r.llena) return [99, k]; if (!r.E.c) return [-20, k]; const f = Math.min(...r.E.mano.map(j => C.libres(C.canta(r.E, j).E).length)); return [-f, k]; }).sort((a, b) => b[0] - a[0])[0][1] };
-const g = {}, x = Array.from({ length: H }, () => ({ ms: 0, max: 0, una: 0, fin: 0, malas: 0 })); for (const t in elige) g[t] = Array(H).fill(0);
-for (let i = 0; i < H; i++) for (let q = 0; q < M; q++) { const a = performance.now(), E0 = C.ronda(i, az), d = performance.now() - a, X = x[i]; X.ms += d / M; X.max = Math.max(X.max, d); X.una += Math.max(...E0.mano.map(k => C.canta(E0, k).golpes)) / M; X.malas += E0.mano.filter(k => { const r = C.canta(E0, k); return !r.llena && !C.suerte(r.E); }).length / M; let e = E0, r; for (const k of E0.sol) { r = C.canta(e, k); e = r.E; } X.fin += r.golpes / M;
-  for (const t in elige) { let E = E0, r; do { r = C.canta(E, elige[t](E)); E = r.E; } while (!r.llena && E.c > 0); if (r.llena) g[t][i]++; } }
-for (const t in g) console.log(t.padEnd(13), "gana %", g[t].map(n => String(Math.round(n / M * 100)).padStart(3)).join(" "));
-for (const [k, d] of [["una", "primera cadena más larga"], ["fin", "última cadena"], ["malas", "primeras que ya pierden"], ["ms", "ms para armarla"], ["max", "lo más que tardó"]]) console.log(d.padEnd(25), x.map(v => v[k].toFixed(k[0] === "m" && k !== "malas" ? 0 : 1).padStart(4)).join(" "));
