@@ -20,7 +20,7 @@ const GUIAN = 'hospital primeros gasolinera mecanico restaurante telefono parada
 export const HOJAS: Hoja[] = [
   { id: 'mandan', t: ['Señales que mandan', 'Signs that give orders', '지시하는 표지판'], icono: 'alto', items: `${S(MANDAN)} y3 y4 y8 y10`, p: [
     { k: 'senales', ids: MANDAN.split(' ') },
-    { k: 'truco', x: ['Rectángulo blanco de pie: te manda. Fondo rojo: si no hacés caso, el accidente puede ser grave.', 'Upright white rectangle: it’s an order. Red background: ignoring it can cause a serious crash.', '세로로 긴 흰 네모는 명령이에요. 빨간 바탕은 어기면 큰 사고가 날 수 있다는 뜻이에요.'] },
+    { k: 'truco', x: ['Casi todas las que mandan son un rectángulo blanco de pie. ALTO va en rojo porque no hacerle caso puede causar un accidente grave.', 'Most signs that give orders are upright white rectangles. The stop sign is red because ignoring it can cause a serious crash.', '지시하는 표지판은 대부분 세로로 긴 흰 네모예요. ALTO가 빨간 것은 어기면 큰 사고가 날 수 있기 때문이에요.'] },
   ] },
   { id: 'pintura', t: ['Lo pintado en la calle', 'What’s painted on the road', '길바닥의 선'], icono: 'raya', items: 'h1 h2 h3 h4 h5 h6 h8 h9 h10 h11 e5 h7', p: [
     { k: 'rayas', f: [
@@ -39,13 +39,13 @@ export const HOJAS: Hoja[] = [
   ] },
   { id: 'alcohol', t: ['Alcohol, sueño y teléfono', 'Alcohol, sleep and phone', '술, 졸음, 휴대폰'], icono: 'bottle', items: 'f2 f1 f3 f4 f5 f6 f7 f12 f9 f8 b19 p10 f11', p: [
     { k: 'tabla', t: ['Los 3 riesgos principales', 'The 3 main risks', '3대 위험 요인'], f: [
-      ['1', ['Velocidad: la que más choques causa', 'Speed: causes the most crashes', '속도: 사고를 가장 많이 내요']], ['2', ['Alcohol', 'Alcohol', '술']], ['3', ['Distractores: adentro, comer. Afuera, una valla. El sueño también.', 'Distractions: inside, eating. Outside, a billboard. Sleepiness too.', '주의 분산: 차 안은 음식, 차 밖은 광고판. 졸음도 포함돼요.']],
+      ['1', ['Velocidad: la que más choques causa', 'Speed: causes the most crashes', '속도: 사고를 가장 많이 내요']], ['2', ['Alcohol', 'Alcohol', '술']], ['3', ['Distractores. Adentro del carro: comer. Afuera: una valla publicitaria. El sueño también cuenta.', 'Distractions. Inside the car: eating. Outside: a billboard. Sleepiness counts too.', '주의 분산: 차 안은 음식, 차 밖은 광고판. 졸음도 포함돼요.']],
     ] },
     { k: 'tabla', t: ['Lo que hace el alcohol', 'What alcohol does', '술을 마시면'], f: [
       [['Vista', 'Sight', '시력'], ['Borrosa y con menos campo', 'Blurry, with a narrower field', '흐려지고 시야가 좁아져요']], [['Reacción', 'Reaction', '반응'], ['Tardás más', 'You take longer', '느려져요']], [['Euforia', 'Euphoria', '들뜸'], ['Creés que hay menos peligro', 'You think there’s less danger', '위험을 작게 느껴요']],
     ] },
     { k: 'tabla', t: ['Manejar ebrio, aunque no choqués', 'Driving drunk, even with no crash', '음주 운전 (사고가 없어도)'], f: [
-      [['1 a 2', '1 to 2', '1~2'], ['Años sin licencia', 'Years of suspension', '년 면허 정지']], ['Q5,000', ['Multa mínima. Llega a Q25,000.', 'Minimum fine. Goes up to Q25,000.', '최소 벌금. 최고 Q25,000']], ['4', ['Consignan licencia, tarjeta, vehículo y hasta al conductor', 'They take the license, registration card, vehicle and even the driver', '면허, 등록증, 차를 압수하고 운전자까지 데려가요']],
+      [['1 a 2', '1 to 2', '1~2'], ['Años sin licencia', 'Years of suspension', '년 면허 정지']], ['Q5,000', ['Multa mínima. Llega a Q25,000.', 'Minimum fine. Goes up to Q25,000.', '최소 벌금. 최고 Q25,000']], [['Todo', 'All', '전부'], ['Consignan licencia, tarjeta, vehículo y hasta al conductor', 'They take the license, registration card, vehicle and even the driver', '면허, 등록증, 차를 압수하고 운전자까지 데려가요']],
     ] },
   ] },
   { id: 'velocidad', t: ['Velocidad y distancia', 'Speed and distance', '속도와 거리'], icono: 'velMax', items: 'k1 k2 k3 k4 k5 k6 k7 k8 k9 k10 v2 v3 v4 v1 v7 f10 d8 v5 v6 u11', p: [

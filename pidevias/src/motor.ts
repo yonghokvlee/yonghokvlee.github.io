@@ -57,8 +57,10 @@ export const nivel = (m: Memoria, id: string, hoy: number): Nivel => { const x =
 export const cuantasSabe = (m: Memoria, lic: Licencia, hoy: number, t?: Bloque) => itemsDe(lic, t).filter((i) => nivel(m, i.id, hoy) === 'sabida').length;
 /** Puntos del examen que vale, en promedio, cada pregunta de un tema. Las de una licencia suman 100. */
 const VALOR = Object.fromEntries((['C', 'M', 'B', 'A'] as const).map((l) => [l, Object.fromEntries(bloquesDe(l).map((t) => [t, (100 / PREGUNTAS_EXAMEN) * (REPARTO[l][t]! / itemsDe(l, t).length)]))])) as Record<Licencia, Record<Bloque, number>>;
-/** Los puntos que la persona ya tiene ganados: la mitad al acertar una vez, todo al acertar otra. Lo que no ha visto vale cero, sin contar con la suerte. */
-export const puntos = (m: Memoria, lic: Licencia, hoy: number, de = itemsDe(lic)) => de.reduce((s, i) => { const n = nivel(m, i.id, hoy); return s + VALOR[lic][i.t] * (n === 'sabida' ? 1 : n === 'casi' && seguidas(m[i.id]) ? 0.5 : 0); }, 0);
+/** Acertar una vez da tres cuartos del punto y repasarla, el resto: así las hojas llevan a 75 y el repaso a 100. En la simulación, quien aquí llega a 75 saca cerca de 75 en el examen del día siguiente. */
+export const PRIMERA = 0.75;
+/** Los puntos que la persona ya tiene ganados. Lo que no ha visto vale cero, sin contar con la suerte. */
+export const puntos = (m: Memoria, lic: Licencia, hoy: number, de = itemsDe(lic)) => de.reduce((s, i) => { const n = nivel(m, i.id, hoy); return s + VALOR[lic][i.t] * (n === 'sabida' ? 1 : n === 'casi' && seguidas(m[i.id]) ? PRIMERA : 0); }, 0);
 
 /** Segundos que toma leer una hoja, contestar una pregunta nueva y repasar una ya vista. Son supuestos nuestros; se ajustan con gente real. */
 export const SEGUNDOS = { hoja: 60, nueva: 11, repaso: 8 };
@@ -73,6 +75,8 @@ const HOJAS_DE = Object.fromEntries((['C', 'M', 'B', 'A'] as const).map((l) => {
 export const minutosHoja = (h: HojaLista) => Math.ceil((SEGUNDOS.hoja + h.preguntas.reduce((s, i) => s + TARDA[i.f], 0)) / 60);
 /** Las hojas que caben en media hora, contando que quien empieza falla y repite: unos 20 minutos si todo sale bien. Van por puntos por minuto, así que son las que más rinden. */
 export const primeras = (lic: Licencia) => { let s = 0; return HOJAS_DE[lic].filter((h) => (s += minutosHoja(h)) <= 20); };
+/** Los puntos que da una hoja la primera vez, si todo sale bien. Se redondea para abajo: nunca se promete de más. */
+export const da = (...h: HojaLista[]) => Math.floor(PRIMERA * h.reduce((s, x) => s + x.vale, 0));
 export const hojasDe = (lic: Licencia) => HOJAS_DE[lic];
 export const vistas = (m: Memoria, h: HojaLista) => h.preguntas.filter((i) => m[i.id]).length;
 export const hecha = (m: Memoria, h: HojaLista) => vistas(m, h) === h.preguntas.length;
@@ -80,6 +84,8 @@ export const hecha = (m: Memoria, h: HojaLista) => vistas(m, h) === h.preguntas.
 export const REPASO = 20, JUNTAS = 50;
 /** Lo que conviene repasar: lo fallado, lo acertado una sola vez y lo que ya se está olvidando. Lo que se vio hace más rato va primero. */
 export const porRepasar = (m: Memoria, lic: Licencia, hoy: number) => { const entra = new Set(itemsDe(lic).map((i) => i.id)); return Object.keys(m).filter((id) => entra.has(id) && (nivel(m, id, hoy) === 'casi' || (m[id].u < hoy && m[id].v <= hoy))).map(item); };
+/** Lo que ya se puede repasar para ganar el resto de sus puntos: lo recién contestado todavía no cuenta. */
+export const repasables = (m: Memoria, lic: Licencia, hoy: number) => { const fresca = new Set(Object.keys(m).slice(-RECIEN)); return porRepasar(m, lic, hoy).filter((i) => !fresca.has(i.id)); };
 /** Cuánto sube la nota al volver a ver una pregunta, según las veces que salió bien seguidas. Si es de otro día, vale como si se supiera menos. */
 const RINDE = [0.45, 0.25, 0.1, 0.04], rinde = (x: Marca, hoy: number) => RINDE[Math.max(0, Math.min(3, seguidas(x)) - (x.u < hoy ? 1 : 0))];
 export type Paso = { k: 'hoja'; h: HojaLista } | { k: 'repaso'; items: Item[] } | { k: 'examen' };
@@ -89,7 +95,7 @@ export function siguientePaso(m: Memoria, lic: Licencia, hoy: number, r: Azar, f
   // Una hoja a medias se termina antes de repasar.
   if (falta && vistas(m, falta) > 0) return { k: 'hoja', h: falta };
   // Con todo visto y 75 puntos toca probarse, una vez al día.
-  if (!falta && !probado && puntos(m, lic, hoy) >= META) return { k: 'examen' };
+  if (!falta && !probado && puntos(m, lic, hoy) >= META - 0.01) return { k: 'examen' };
   // Nunca dos repasos seguidos mientras quede una hoja sin ver: a quien falla mucho también le toca avanzar.
   const ultimas = Object.keys(m).slice(-8), deRepaso = ultimas.length === 8 && !hojasDe(lic).some((h) => { const ids = h.items.split(' '); return ultimas.every((x) => ids.includes(x)); });
   if (falta && deRepaso) return { k: 'hoja', h: falta };
@@ -108,10 +114,10 @@ export function siguientePaso(m: Memoria, lic: Licencia, hoy: number, r: Azar, f
 /** Minutos de estudio que faltan, más o menos, para llegar a unos puntos: hojas nuevas y repasos, intercalados. */
 export function minutosPara(m: Memoria, lic: Licencia, hoy: number, meta = META) {
   let p = puntos(m, lic, hoy), s = 0; const cola: Item[] = porRepasar(m, lic, hoy).filter((i) => nivel(m, i.id, hoy) === 'casi');
-  const repasa = (n: number) => { for (const i of cola.splice(0, n)) { if (p >= meta) return; p += VALOR[lic][i.t] * (seguidas(m[i.id] ?? { c: 1 } as Marca) || !m[i.id] ? 0.5 : 1); s += SEGUNDOS.repaso; } };
+  const repasa = (n: number) => { for (const i of cola.splice(0, n)) { if (p >= meta) return; p += VALOR[lic][i.t] * (seguidas(m[i.id] ?? { c: 1 } as Marca) || !m[i.id] ? 1 - PRIMERA : 1); s += SEGUNDOS.repaso; } };
   for (const h of hojasDe(lic)) {
     const nuevas = h.preguntas.filter((i) => !m[i.id]); if (!nuevas.length) continue; if (p >= meta) break;
-    s += SEGUNDOS.hoja; for (const i of nuevas) { p += VALOR[lic][i.t] * 0.5; s += SEGUNDOS.nueva; cola.push(i); }
+    s += SEGUNDOS.hoja; for (const i of nuevas) { p += VALOR[lic][i.t] * PRIMERA; s += SEGUNDOS.nueva; cola.push(i); }
     while (cola.length >= JUNTAS && p < meta) repasa(REPASO);
   }
   repasa(cola.length);

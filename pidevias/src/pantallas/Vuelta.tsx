@@ -80,9 +80,9 @@ function Fin({ e, items, hoja, w, h, prende, hoy, cambiar, alSalir, paso, seguir
           {hoja && h > 660 && <View style={{ marginBottom: 16, alignSelf: 'flex-start', borderRadius: 14, padding: 9, backgroundColor: '#fff' }}><Emblema h={hoja} s={76} /></View>}
           <Tx testID="fin" t={21} p="m" c="#fff">{cruzo ? t('cruzaste') : hoja ? `${t('hojaLista', { n: hoja.n })}. ${hoja.t[deTres(i)]}` : t('repasoListo')}</Tx>
           <Tx t={mas > 0 ? (w < 380 ? 54 : 72) : 40} p="g" c={C.ambar} style={{ letterSpacing: -2, marginTop: 2 }}>{mas > 0 ? t(mas === 1 ? 'masPunto' : 'masPuntos', { n: mas }) : fallos.length ? t('buenasDe', { a: items.length - fallos.length, b: items.length }) : t('igualPuntos')}</Tx>
-          <Tx t={18} p="m" c="#fff" style={{ marginTop: 4 }}>{`${va} ${t('dePuntos')}. ${rumbo(e, hoy)}`}</Tx>
+          <Tx t={18} p="m" c="#fff" style={{ marginTop: 4 }}>{`${va} ${t('dePuntos')}\n${rumbo(e, hoy)}`}</Tx>
           {!hoja && fallos.length > 0 && <Tx t={15.5} c="#CFE6DA" style={{ marginTop: 6 }}>{t('porQueNo')}</Tx>}
-          {hoja && tiene < vale && <Tx t={15.5} c="#CFE6DA" style={{ marginTop: 6 }}>{t('restoHoja', { a: tiene, b: vale })}</Tx>}
+          {hoja && tiene < vale && <Tx t={15.5} c="#CFE6DA" style={{ marginTop: 6 }}>{t('restoHoja', { b: dec(vale - tiene) })}</Tx>}
           <View style={{ height: 22 }} /><Marcador p={ahora} antes={antes} lic={e.lic} idioma={i} w={w - 40} prende={prende} />
         </Animated.View>
         {fallos.length > 0 && <Pressable testID="ver-fallos" onLayout={(ev) => { alto.current = ev.nativeEvent.layout.y; }} accessibilityRole="button" accessibilityState={{ expanded: ve }} onPress={() => { setVe(!ve); if (!ve) setTimeout(() => rollo.current?.scrollTo({ y: alto.current, animated: true }), 60); }} style={{ minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18 }}><Tx t={16.5} p="m" c="#fff">{fallos.length > 1 ? t('fallasteN', { n: fallos.length }) : t('fallasteUna')}</Tx><View style={{ transform: [{ rotate: ve ? '90deg' : '0deg' }] }}><Icono n="chevron-right" s={19} c="#fff" /></View></Pressable>}

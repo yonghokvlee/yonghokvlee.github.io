@@ -40,7 +40,7 @@ export const P3: Escrita[] = [
   p('g16', 'transito', 'R58', ['Vas a pie y no hay cebra, semáforo ni pasarela. ¿Por dónde cruzás?', ['Por la esquina', 'Por la mitad de la cuadra', 'En diagonal, por lo más corto'], 'Se cruza en la esquina y en línea recta. Ahí tenés prioridad.'],
     ['You’re on foot and there’s no crosswalk, light or footbridge. Where do you cross?', ['At the corner', 'Halfway down the block', 'Diagonally, the short way'], 'Cross at the corner, straight across. You have priority there.'],
     ['걸어가는데 횡단보도도 신호등도 육교도 없어요. 어디로 건널까요?', ['길모퉁이에서', '블록 한가운데에서', '가장 짧게 대각선으로'], '모퉁이에서 곧게 건너요. 거기서는 보행자가 먼저예요.']),
-  p('p14', 'deberes', 'R175', ['¿Por cuál de estas razones sí te retienen la licencia?', ['Porque está vencida', 'Porque debés una multa', 'Porque sos de otro departamento'], 'También si está alterada o si en el choque hubo heridos.'],
+  p('p14', 'deberes', 'R175', ['¿Por cuál de estas razones sí te retienen la licencia?', ['Por estar vencida', 'Por tener una multa sin pagar', 'Por ser de otro departamento'], 'También si está alterada o si en el choque hubo heridos.'],
     ['For which of these reasons can they hold your license?', ['Because it has expired', 'Because you owe a fine', 'Because you live in another department'], 'Also if it was altered, or if someone was hurt in the crash.'],
     ['다음 중 면허증을 실제로 압수당하는 경우는?', ['기한이 지났을 때', '범칙금을 안 냈을 때', '다른 주에 살 때'], '위조했거나 사고에서 다친 사람이 있을 때도 그래요.']),
   p('c13', 'seguridad', 'R155', ['Cruce de tren sin barrera ni luces. ¿Qué hacés?', ['Miro a los dos lados antes de cruzar', 'Cruzo sin parar si va un carro adelante', 'Paro solo si oigo el tren'], 'Sin barrera, el único que puede avisar sos vos.'],

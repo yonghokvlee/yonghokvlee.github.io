@@ -56,7 +56,7 @@ function Adentro() {
       <StatusBar style={lleno ? 'light' : 'dark'} />
       <View style={{ width: w, flex: 1, paddingTop: lleno ? 0 : m.top, paddingBottom: m.bottom }}>
         {d.p === 'inicio' && (nuevo ? <Portada e={e} w={w} h={h} arriba={m.top} alEmpezar={() => setD({ p: 'licencia' })} ajustes={() => setD({ p: 'ajustes' })} />
-          : <Inicio e={e} w={w} arriba={m.top} prende={prende} hoy={hoy} paso={paso} seguir={seguir} abrir={(h) => setD({ p: 'leer', h })} ir={(a) => (a === 'guantera' || a === 'licencia-pasos' ? setD({ p: 'guantera', hoja: a === 'guantera' ? a : 'dia', directo: a !== 'guantera' }) : setD({ p: a }))} />)}
+          : <Inicio e={e} w={w} arriba={m.top} prende={prende} hoy={hoy} paso={paso} seguir={seguir} repasar={(items) => setD({ p: 'vuelta', items, k: Date.now() })} abrir={(h) => setD({ p: 'leer', h })} ir={(a) => (a === 'guantera' || a === 'licencia-pasos' ? setD({ p: 'guantera', hoja: a === 'guantera' ? a : 'dia', directo: a !== 'guantera' }) : setD({ p: a }))} />)}
         {d.p === 'leer' && <Leer key={d.h.id} e={e} h={d.h} w={w} alSalir={inicio} contestar={(items) => setD({ p: 'vuelta', items, hoja: d.h, k: Date.now() })} />}
         {d.p === 'vuelta' && <Vuelta key={d.k} e={e} items={d.items} hoja={d.hoja} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} paso={paso} seguir={seguir} />}
         {d.p === 'examen' && <Examen e={e} armar={() => armarExamen(e.lic, azar(Date.now()))} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} repasar={(items) => setD({ p: 'vuelta', items, k: Date.now() })} />}

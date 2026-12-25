@@ -41,7 +41,7 @@ function vida(p, semilla) {
   const r = azar(semilla), c = cabeza(p, r); let m = {}, dias = 0; const ex = HOY + p.dias;
   for (let d = HOY; d < ex; d++) {
     if (d > HOY && r() < 0.12 + 0.2 * (1 - p.aguante)) continue; dias++;
-    const toca = Math.min(p.min, Math.max(4, minutosPara(m, p.lic, d, 90) / (ex - d))), fin = c.seg + toca * 60;
+    const toca = Math.min(p.min, Math.max(4, minutosPara(m, p.lic, d, 95) / (ex - d))), fin = c.seg + toca * 60;
     while (c.seg < fin) { const x = sigue(m, p, d, r, c, ex - d); m = x.m; if (x.k === 'examen') break; }
   }
   return { ...examina(p, r, c, ex), bolsa: puntos(m, p.lic, ex), min: c.seg / 60, dias };
