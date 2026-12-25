@@ -6,7 +6,8 @@ import { P3 } from '../src/data/preguntas3.ts';
 import { P4 } from '../src/data/preguntas4.ts';
 import { P5 } from '../src/data/preguntas5.ts';
 import { CALLES, CRUCES, VELOS } from '../src/data/cruces.ts';
-import { SENALES } from '../src/data/senales.ts';
+import { OTRAS } from '../src/data/otras.ts';
+import { MANDA, SENALES } from '../src/data/senales.ts';
 import { MULTAS } from '../src/data/multas.ts';
 import { TELEFONOS } from '../src/textos.ts';
 import { bloquesDe, ITEMS, itemsDe, PREGUNTAS_EXAMEN, REPARTO } from '../src/motor.ts';
@@ -23,6 +24,8 @@ for (const c of CRUCES) { const v = c.escena.autos.map((a) => a.id).sort().join(
 for (const v of VELOS) no(v.r % 10 || v.r < 20 || v.r > 110, `${v.id}: ${v.r}`);
 for (const k of CALLES) no(k.lugares.filter((x) => x === 'libre').length !== 1 || k.lugares.length !== 3, `${k.id}: lugares`);
 for (const s of SENALES) { no(!new RegExp(`\\b${s.id}: \\(\\) =>`).test(dibujos), `señal sin dibujo: ${s.id}`); (s.parecida ?? []).forEach((x) => no(!SENALES.some((y) => y.id === x) || x === s.id, `${s.id}: parecida ${x}`)); }
+for (const p of P) no(!OTRAS[p.id] || OTRAS[p.id] === p.es[0], `${p.id}: falta la pregunta con otras palabras`); for (const [k, x] of Object.entries(OTRAS)) no(!P.some((p) => p.id === k) || x.length > 130, `otras: ${k}`);
+for (const [k, x] of Object.entries(MANDA)) for (const l of L) no(!SENALES.some((s) => s.id === k) || x[l].length !== 3 || new Set(x[l]).size !== 3, `manda ${k} ${l}`);
 for (const m of MULTAS) { const nivel = { 100: 'R180', 200: 'R181', 300: 'R182', 400: 'R183', 500: 'R184' }[m.q]; no(nivel && nivel !== m.a, `multa ${m.es}: Q${m.q} no es ${m.a}`); }
 no(new Set(TELEFONOS.map((t) => t[1])).size !== TELEFONOS.length, 'teléfonos repetidos');
 // Si la correcta fuera siempre la más larga, se podría adivinar sin leer.

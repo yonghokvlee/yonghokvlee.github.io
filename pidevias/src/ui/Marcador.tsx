@@ -14,7 +14,7 @@ export function Marcador({ p, antes = p, lic, idioma, w, prende }: { p: number; 
   return (
     <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(p) }} style={{ height: 74, width: w }}>
       <View style={{ position: 'absolute', left: Math.min(w - ancho, meta - ancho / 2), top: 0, width: ancho, height: 27, borderRadius: 5, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}><Tx t={14.5} p="g" c={C.verde} maxFontSizeMultiplier={1.05} numberOfLines={1} style={{ lineHeight: 18, paddingTop: 2 }}>{tx(idioma, 'puntos', { n: META })}</Tx></View>
-      <Svg width={w} height={74} style={{ position: 'absolute' }}><Rect y="38" width={w} height="36" rx="7" fill={C.asfaltoOsc} /><Path d={`M9 56H${w - 9}`} stroke="rgba(255,255,255,.55)" strokeWidth="3" strokeDasharray="13 9" /><Path d={`M${meta} 27V74`} stroke="#fff" strokeWidth="4" /></Svg>
+      <Svg width={w} height={74} style={{ position: 'absolute' }}><Rect y="38" width={w} height="36" rx="7" fill={C.asfaltoOsc} /><Path d={`M9 56H${w - 9}`} stroke="rgba(255,255,255,.55)" strokeWidth="3" strokeDasharray="13 9" />{[25, 50].map((n) => <Path key={n} d={`M${paso(n) + 48} 38V74`} stroke="rgba(255,255,255,.45)" strokeWidth="2.5" />)}<Path d={`M${meta} 27V74`} stroke="#fff" strokeWidth="4" /></Svg>
       <Animated.View style={{ position: 'absolute', left: 0, top: 38, width: 46, height: 36, alignItems: 'center', justifyContent: 'center', transform: [{ translateX: x }, { rotate: '90deg' }] }}><Vehiculo k={mio.k} color={mio.color} escala={mio.k === 'bus' ? 0.53 : 0.8} prende={prende} pide={mio.k === 'moto' ? undefined : 'izq'} /></Animated.View>
     </View>
   );

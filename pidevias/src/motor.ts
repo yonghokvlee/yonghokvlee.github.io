@@ -71,6 +71,8 @@ const porMinuto = (h: { preguntas: Item[]; vale: number }) => h.vale / (SEGUNDOS
 const HOJAS_DE = Object.fromEntries((['C', 'M', 'B', 'A'] as const).map((l) => { const entra = new Set(POR_LIC[l].map((i) => i.id)); return [l, HOJAS.map((h) => ({ ...h, preguntas: h.items.split(' ').filter((x) => entra.has(x)).map(item) })).filter((h) => h.preguntas.length > 2).map((h) => ({ ...h, vale: h.preguntas.reduce((s, i) => s + VALOR[l][i.t], 0) })).sort((a, b) => porMinuto(b) - porMinuto(a)).map((h, k): HojaLista => ({ ...h, n: k + 1 }))]; })) as Record<Licencia, HojaLista[]>;
 /** Minutos que toma leer una hoja y contestarla. */
 export const minutosHoja = (h: HojaLista) => Math.ceil((SEGUNDOS.hoja + h.preguntas.reduce((s, i) => s + TARDA[i.f], 0)) / 60);
+/** Las hojas que caben en media hora, contando que quien empieza falla y repite: unos 20 minutos si todo sale bien. Van por puntos por minuto, así que son las que más rinden. */
+export const primeras = (lic: Licencia) => { let s = 0; return HOJAS_DE[lic].filter((h) => (s += minutosHoja(h)) <= 20); };
 export const hojasDe = (lic: Licencia) => HOJAS_DE[lic];
 export const vistas = (m: Memoria, h: HojaLista) => h.preguntas.filter((i) => m[i.id]).length;
 export const hecha = (m: Memoria, h: HojaLista) => vistas(m, h) === h.preguntas.length;

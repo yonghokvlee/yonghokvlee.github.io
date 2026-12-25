@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { senal, SENALES } from '../data/senales.ts';
+import { OTRAS } from '../data/otras.ts';
+import { MANDA, senal, SENALES } from '../data/senales.ts';
 import type { Idioma, Item } from '../data/tipos.ts';
 import { rotar } from '../geometria.ts';
 import { azar, revolver } from '../motor.ts';
@@ -23,7 +24,7 @@ const Dos = ({ es, otro, t = 21, p = 'g', c }: { es: string; otro?: string; t?: 
 export function Pregunta({ it, vez, idioma, w, h, prende, dicho, examen, corregida, alDecir }: { /** ya se falló y la corrección ocupa lo de abajo: solo queda la pregunta */ corregida?: boolean; it: Item; vez: number; idioma: Idioma; w: number; h: number; prende: boolean; dicho: Dicho; examen?: boolean; alDecir: (d: Dicho, bien: boolean) => void }) {
   const r = useMemo(() => azar(semillaDe(it.id) + vez * 977), [it.id, vez]), listo = dicho !== null && !examen, ex = idioma === 'es' ? undefined : idioma;
   const [aguja, setAguja] = useState(0);
-  const ops = useMemo(() => (it.f === 'texto' ? revolver([0, 1, 2], r) : it.f === 'senal' ? tresSenales(it.senal, it.otras, r) : []), [it, r]);
+  const ops = useMemo(() => (it.f === 'texto' || (it.f === 'senal' && MANDA[it.senal]) ? revolver([0, 1, 2], r) : it.f === 'senal' ? tresSenales(it.senal, it.otras, r) : []), [it, r]);
   const escena = useMemo(() => (it.f === 'cruce' ? rotar(it.c.escena, vez === 0 ? 0 : vez % 4) : null), [it, vez]);
   const lado = Math.min(w, h - (ex ? 262 : 236));
   const fila = (k: string | number, bien: boolean, cuerpo: React.ReactNode, i: number) => {
@@ -52,28 +53,28 @@ export function Pregunta({ it, vez, idioma, w, h, prende, dicho, examen, corregi
       {!listo && <View style={{ flex: 1 }} />}<Velocimetro ancho={an} valor={aguja || (typeof dicho === 'number' ? dicho : 0)} correcto={listo ? it.v.r : null} alMover={(v) => { if (!listo) setAguja(v); }} />
       <View style={{ flex: 1 }} />{!listo && <View style={{ width: '100%', paddingHorizontal: 20, paddingBottom: 14, opacity: aguja ? 1 : 0.45 }} pointerEvents={aguja ? 'auto' : 'none'}><Boton id="poner" t={aguja ? `${aguja} km/h. ${tx(idioma, 'ponerAhi')}` : tx(idioma, 'moverAguja')} alTocar={() => alDecir(aguja, aguja === it.v.r)} /></View>}
     </View>); }
-  const img = it.f === 'texto' ? it.img : null, raya = it.f === 'texto' ? it.raya : null, s = it.f === 'senal' ? senal(it.senal) : null, escoge = !!s && vez % 2 === 1 && !corregida, placa = Math.max(58, Math.min(96, (h - 330) / 3)), dibujo = !!img || !!raya, larga = it.f === 'texto' && it.txt.es[0].length > 90, bajo = h < 620 || !!corregida;
+  const img = it.f === 'texto' ? it.img : null, raya = it.f === 'texto' ? it.raya : null, s = it.f === 'senal' ? senal(it.senal) : null, manda = s ? MANDA[s.id] : undefined, escoge = !!s && !manda && vez % 2 === 1 && !corregida, placa = Math.max(58, Math.min(96, (h - 330) / 3)), dibujo = !!img || !!raya, dice = it.f !== 'texto' ? '' : (examen || (vez > 1 && vez % 2 === 0)) && OTRAS[it.id] || it.txt.es[0], larga = dice.length > 90, bajo = h < 620 || !!corregida;
   // La pregunta es un rótulo de carretera que llena lo de arriba; las opciones quedan abajo, a la altura del pulgar.
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 14 }} showsVerticalScrollIndicator={false} bounces={false}>
       {it.f === 'senal' && !escoge ? <View style={[e.cielo, corregida && { paddingVertical: 12 }]}><View style={e.palo} /><View style={{ zIndex: 1 }}><Senal id={it.senal} s={Math.min(190, h * (corregida ? 0.2 : 0.27))} /></View></View>
         : <View style={e.rotulo}><View style={[e.filo, { paddingVertical: bajo ? 14 : 20 }]}>
           {img && <View style={e.dibujo}><Otro id={img} s={Math.min(140, h * 0.2)} prende={prende} /></View>}{raya && <View style={{ marginBottom: 16, alignSelf: 'center' }}><Raya k={raya} w={Math.min(w - 76, 380)} h={Math.min(140, h * 0.19)} /></View>}
-          {it.f === 'texto' ? <Dos es={it.txt.es[0]} otro={ex && it.txt[ex][0]} t={dibujo ? 21 : larga || bajo ? 22 : it.txt.es[0].length < 60 && h > 700 ? 31 : 27} c="#fff" /> : <Dos es={tx('es', 'cualSenal', { n: s!.n.es })} otro={ex && tx(ex, 'cualSenal', { n: s!.n[ex] })} t={bajo ? 22 : 27} c="#fff" />}
+          {it.f === 'texto' ? <Dos es={dice} otro={ex && it.txt[ex][0]} t={dibujo ? 21 : larga || bajo ? 22 : dice.length < 60 && h > 700 ? 31 : 27} c="#fff" /> : <Dos es={tx('es', 'cualSenal', { n: s!.n.es })} otro={ex && tx(ex, 'cualSenal', { n: s!.n[ex] })} t={bajo ? 22 : 27} c="#fff" />}
         </View></View>}
-      {it.f === 'senal' && !escoge && <View style={e.pre}><Dos es={tx('es', 'queSenal')} otro={ex && tx(ex, 'queSenal')} /></View>}
-      {!corregida && <View style={{ paddingHorizontal: 16, gap: 9, paddingTop: it.f === 'senal' && !escoge ? 0 : 14 }}>{escoge ? (ops as string[]).map((o, i) => fila(o, o === s!.id, <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, marginRight: 41, justifyContent: listo ? 'flex-start' : 'center' }}><Senal id={o} s={placa} />{listo && <Tx t={15.5} p="m" style={{ flexShrink: 1 }}>{senal(o).n[idioma]}</Tx>}</View>, i)) : it.f === 'senal' ? (ops as string[]).map((o, i) => fila(o, o === it.senal, <Dos es={senal(o).n.es} otro={ex && senal(o).n[ex]} t={17} p="m" />, i)) : (ops as number[]).map((o, i) => fila(o, o === 0, <Dos es={it.txt.es[1][o]} otro={ex && it.txt[ex][1][o]} t={17} p="m" />, i))}</View>}
+      {it.f === 'senal' && !escoge && <View style={e.pre}><Dos es={tx('es', manda ? 'queManda' : 'queSenal')} otro={ex && tx(ex, manda ? 'queManda' : 'queSenal')} /></View>}
+      {!corregida && <View style={{ paddingHorizontal: 16, gap: 9, paddingTop: it.f === 'senal' && !escoge ? 0 : 14 }}>{escoge ? (ops as string[]).map((o, i) => fila(o, o === s!.id, <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, marginRight: 41, justifyContent: listo ? 'flex-start' : 'center' }}><Senal id={o} s={placa} />{listo && <Tx t={15.5} p="m" style={{ flexShrink: 1 }}>{senal(o).n[idioma]}</Tx>}</View>, i)) : manda ? (ops as number[]).map((o, i) => fila(o, o === 0, <Dos es={manda.es[o]} otro={ex && manda[ex][o]} t={17} p="m" />, i)) : it.f === 'senal' ? (ops as string[]).map((o, i) => fila(o, o === it.senal, <Dos es={senal(o).n.es} otro={ex && senal(o).n[ex]} t={17} p="m" />, i)) : (ops as number[]).map((o, i) => fila(o, o === 0, <Dos es={it.txt.es[1][o]} otro={ex && it.txt[ex][1][o]} t={17} p="m" />, i))}</View>}
     </ScrollView>
   );
 }
 /** La respuesta buena como sale en el examen, en español, y debajo la traducción. */
 export function Respuesta({ it, i, t = 17, c = C.tinta }: { it: Item; i: Idioma; t?: number; c?: string }) { const es = correcta(it, 'es'), otra = correcta(it, i); return <View><Tx t={t} p="g" c={c} style={{ lineHeight: t * 1.32 }}>{es}</Tx>{otra !== es && <Tx t={t - 2} p="m" c={c} style={{ lineHeight: (t - 2) * 1.35 }}>{otra}</Tx>}</View>; }
 /** Lo que la persona escogió, en palabras. */
-export const elegida = (it: Item, d: Dicho, i: Idioma): string | null => (it.f === 'texto' ? it.txt[i][1][d as number] : it.f === 'senal' ? senal(d as string).n[i] : it.f === 'velo' ? `${d} km/h` : null);
+export const elegida = (it: Item, d: Dicho, i: Idioma): string | null => (it.f === 'texto' ? it.txt[i][1][d as number] : it.f === 'senal' ? (typeof d === 'number' ? MANDA[it.senal][i][d] : senal(d as string).n[i]) : it.f === 'velo' ? `${d} km/h` : null);
 /** La explicación que sale al contestar. */
 export const porque = (it: Item, i: Idioma): string => it.f === 'texto' ? it.txt[i][2] : it.f === 'senal' ? senal(it.senal).h[i] : it.f === 'cruce' ? it.c[i][1] : it.f === 'velo' ? it.v[i][1] : it.k[i][1];
 /** La respuesta correcta en pocas palabras. */
-export const correcta = (it: Item, i: Idioma): string => it.f === 'texto' ? it.txt[i][1][0] : it.f === 'senal' ? senal(it.senal).n[i] : it.f === 'cruce' ? (it.c.orden.length > 1 ? tx(i, 'orden', { n: it.c.orden.join(', ') }) : it.c.orden[0]) : it.f === 'velo' ? `${it.v.r} km/h` : 'ABC'[it.k.lugares.indexOf('libre')];
+export const correcta = (it: Item, i: Idioma): string => it.f === 'texto' ? it.txt[i][1][0] : it.f === 'senal' ? (MANDA[it.senal]?.[i][0] ?? senal(it.senal).n[i]) : it.f === 'cruce' ? (it.c.orden.length > 1 ? tx(i, 'orden', { n: it.c.orden.join(', ') }) : it.c.orden[0]) : it.f === 'velo' ? `${it.v.r} km/h` : 'ABC'[it.k.lugares.indexOf('libre')];
 export const enunciado = (it: Item, i: Idioma): string => it.f === 'texto' ? it.txt[i][0] : it.f === 'senal' ? senal(it.senal).n[i] : it.f === 'cruce' ? it.c[i][0] : it.f === 'velo' ? it.v[i][0] : it.k[i][0];
 const e = StyleSheet.create({
   pre: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 },

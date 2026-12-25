@@ -2,22 +2,24 @@ import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import type { Estado } from '../guardado.ts';
 import type { Item, Licencia } from '../data/tipos.ts';
-import { anotar, META, minutosPara, puntos, sumarDia, type HojaLista, type Paso } from '../motor.ts';
+import { anotar, META, puntos, sumarDia, type HojaLista, type Paso } from '../motor.ts';
 import { sonar } from '../sonido.ts';
 import { C, NATIVO } from '../tema.ts';
-import { deTres, fuente, rato, tx } from '../textos.ts';
+import { deTres, fuente, tx } from '../textos.ts';
 import { MIO, Vehiculo } from '../ui/Autos.tsx';
 import { BotonCasa, Boton, Icono, Tx } from '../ui/Base.tsx';
 import { Marcador } from '../ui/Marcador.tsx';
 import { Emblema } from '../ui/Piezas.tsx';
 import { elegida, enunciado, porque, Pregunta, Respuesta, type Dicho } from '../ui/Pregunta.tsx';
 import { Senal } from '../ui/Senal.tsx';
-import { rotuloDe } from './Inicio.tsx';
+import { rotuloDe, rumbo } from './Inicio.tsx';
 
+const dec = (x: number) => Math.round(x * 10) / 10;
 /** El avance es una calle: el carro va por donde vas. */
-function Avance({ w, n, de, prende, lic, alSalir }: { lic: Licencia; w: number; n: number; de: number; prende: boolean; alSalir: () => void }) {
-  const largo = w - 58 - 16, x = useRef(new Animated.Value(0)).current, mio = MIO[lic], paso = (largo - 46) / de;
+function Avance({ w, n, de, prende, lic, gana, alSalir }: { /** puntos ganados en esta ronda */ gana: number; lic: Licencia; w: number; n: number; de: number; prende: boolean; alSalir: () => void }) {
+  const largo = w - 58 - 78, salta = useRef(new Animated.Value(0)).current, x = useRef(new Animated.Value(0)).current, mio = MIO[lic], paso = (largo - 46) / de;
   useEffect(() => { Animated.timing(x, { toValue: n * paso, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVO }).start(); }, [n, paso, x]);
+  useEffect(() => { if (!gana) return; salta.setValue(1); Animated.spring(salta, { toValue: 0, friction: 4, tension: 90, useNativeDriver: NATIVO }).start(); }, [gana, salta]);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', height: 54 }}>
       <BotonCasa alTocar={alSalir} />
@@ -25,6 +27,7 @@ function Avance({ w, n, de, prende, lic, alSalir }: { lic: Licencia; w: number; 
         <View style={{ flexDirection: 'row', paddingHorizontal: 9, gap: de > 16 ? 4 : 7 }}>{Array.from({ length: de }, (_, i) => <View key={i} style={{ flex: 1, height: 3, backgroundColor: i < n ? C.ambar : 'rgba(255,255,255,.6)' }} />)}</View>
         <Animated.View style={{ position: 'absolute', left: 2, width: 42, height: 30, alignItems: 'center', justifyContent: 'center', transform: [{ translateX: x }, { rotate: '90deg' }] }}><Vehiculo k={mio.k} color={mio.color} escala={mio.k === 'bus' ? 0.48 : 0.72} prende={prende} /></Animated.View>
       </View>
+      <Animated.View testID="gana" style={{ flex: 1, alignItems: 'center', transform: [{ scale: salta.interpolate({ inputRange: [0, 1], outputRange: [1, 1.35] }) }] }}><Tx t={20} p="g" c={gana ? C.verde : '#94A09A'} maxFontSizeMultiplier={1.1} style={{ paddingTop: 3 }}>{`+${gana}`}</Tx></Animated.View>
     </View>
   );
 }
@@ -46,10 +49,11 @@ export function Vuelta(p: Props) {
   };
   useEffect(() => { if (dicho === null || !bien || lenta || fin) return; const id = setTimeout(seguir, 750); return () => clearTimeout(id); }, [dicho, bien, n]);
   if (fin) return <Fin {...p} fallos={fallos.current} antes={antes.current} />;
+  const gana = Math.max(0, dec(puntos(e.mem, e.lic, hoy) - antes.current));
   const mal = dicho !== null && !bien, junto = mal && (it.f === 'texto' || it.f === 'senal'), dijo = mal ? elegida(it, dicho, i) : null;
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
-      <Avance w={w} n={n + (dicho !== null ? 1 : 0)} de={cola.length} prende={prende} lic={e.lic} alSalir={alSalir} />
+      <Avance w={w} n={n + (dicho !== null ? 1 : 0)} de={cola.length} prende={prende} lic={e.lic} gana={gana} alSalir={alSalir} />
       <View style={{ flex: 1 }}><Pregunta key={`${it.id}-${n}`} it={it} vez={vez} idioma={i} w={w} h={h} prende={prende} dicho={dicho} corregida={junto} alDecir={decir} /></View>
       {dicho !== null && (mal || lenta) && <Animated.View style={[s.panel, !junto && s.encima, { backgroundColor: bien ? C.verde : '#fff', borderTopColor: bien ? C.verde : C.rojo, transform: [{ translateY: sube.interpolate({ inputRange: [0, 1], outputRange: [360, 0] }) }] }]}>
         <Tx t={23} p="g" c={bien ? '#fff' : C.rojo} style={{ marginBottom: 6 }}>{bien ? t('cabal') : t('casi')}</Tx>
@@ -64,8 +68,8 @@ export function Vuelta(p: Props) {
 }
 /** El final: cuántos puntos se ganaron, a dónde llegó el carro y un solo botón para lo que sigue. */
 function Fin({ e, items, hoja, w, h, prende, hoy, cambiar, alSalir, paso, seguir, fallos, antes }: Props & { fallos: string[]; antes: number }) {
-  const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), ahora = puntos(e.mem, e.lic, hoy), va = Math.floor(ahora), mas = va - Math.floor(antes), [ve, setVe] = useState(false), rollo = useRef<ComponentRef<typeof ScrollView>>(null), alto = useRef(0), [titulo, sub] = rotuloDe(paso, e, t);
-  const tiene = hoja ? Math.max(mas, Math.round(puntos(e.mem, e.lic, hoy, hoja.preguntas))) : 0, vale = hoja ? Math.round(hoja.vale) : 0;
+  const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), ahora = puntos(e.mem, e.lic, hoy), va = Math.floor(ahora), mas = dec(ahora - antes), [ve, setVe] = useState(false), rollo = useRef<ComponentRef<typeof ScrollView>>(null), alto = useRef(0), [titulo, sub] = rotuloDe(paso, e, t);
+  const tiene = hoja ? Math.max(mas, dec(puntos(e.mem, e.lic, hoy, hoja.preguntas))) : 0, vale = hoja ? dec(hoja.vale) : 0;
   // Se celebra una sola vez, al cruzar la línea.
   const [cruzo] = useState(!e.cruzo && ahora >= META), entra = useRef(new Animated.Value(0)).current;
   useEffect(() => { if (cruzo) cambiar((x) => ({ ...x, cruzo: true })); Animated.spring(entra, { toValue: 1, friction: 6, tension: 60, useNativeDriver: NATIVO }).start(); }, []);
@@ -76,7 +80,7 @@ function Fin({ e, items, hoja, w, h, prende, hoy, cambiar, alSalir, paso, seguir
           {hoja && h > 660 && <View style={{ marginBottom: 16, alignSelf: 'flex-start', borderRadius: 14, padding: 9, backgroundColor: '#fff' }}><Emblema h={hoja} s={76} /></View>}
           <Tx testID="fin" t={21} p="m" c="#fff">{cruzo ? t('cruzaste') : hoja ? `${t('hojaLista', { n: hoja.n })}. ${hoja.t[deTres(i)]}` : t('repasoListo')}</Tx>
           <Tx t={mas > 0 ? (w < 380 ? 54 : 72) : 40} p="g" c={C.ambar} style={{ letterSpacing: -2, marginTop: 2 }}>{mas > 0 ? t(mas === 1 ? 'masPunto' : 'masPuntos', { n: mas }) : fallos.length ? t('buenasDe', { a: items.length - fallos.length, b: items.length }) : t('igualPuntos')}</Tx>
-          <Tx t={18} p="m" c="#fff" style={{ marginTop: 4 }}>{`${va} ${t('dePuntos')}. ${va >= META ? t('yaLinea') : t('faltaTiempo', { m: rato(i, minutosPara(e.mem, e.lic, hoy)) })}`}</Tx>
+          <Tx t={18} p="m" c="#fff" style={{ marginTop: 4 }}>{`${va} ${t('dePuntos')}. ${rumbo(e, hoy)}`}</Tx>
           {!hoja && fallos.length > 0 && <Tx t={15.5} c="#CFE6DA" style={{ marginTop: 6 }}>{t('porQueNo')}</Tx>}
           {hoja && tiene < vale && <Tx t={15.5} c="#CFE6DA" style={{ marginTop: 6 }}>{t('restoHoja', { a: tiene, b: vale })}</Tx>}
           <View style={{ height: 22 }} /><Marcador p={ahora} antes={antes} lic={e.lic} idioma={i} w={w - 40} prende={prende} />
