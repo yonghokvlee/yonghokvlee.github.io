@@ -33,7 +33,9 @@ const enLargo = (p, k) => { const L = [0]; for (let i = 1; i < p.length; i++) L.
 
 // ---- el cuerpo ----
 function medir(tipo, v, m) {
-  const c = { ...cuerpo(tipo, v), ...m }; c.cadera = Math.max(c.cadera, m.panza || 0); const M = Object.fromEntries(Object.entries(c).map(([k, x]) => [k, x * 10])), nino = tipo === 'nino';
+  const b0 = cuerpo(tipo, v), da = ['pecho', 'cintura', 'cadera'].filter(k => m[k]), ra = da.reduce((s, k) => s + m[k] / b0[k], 0) / (da.length || 1) || 1, c = { ...b0, ...m };
+  // lo que la prenda no pide se supone parecido a lo que sí pide: un pecho grande no va sobre una cintura chica
+  for (const k of ['pecho', 'cintura', 'cadera']) if (!m[k]) c[k] = b0[k] * mez(1, ra, k === 'pecho' ? 0.85 : 0.95); for (const k of ['espalda', 'cuello']) if (!m[k]) c[k] = b0[k] * mez(1, ra, 0.35); c.cadera = Math.max(c.cadera, m.panza || 0); const M = Object.fromEntries(Object.entries(c).map(([k, x]) => [k, x * 10])), nino = tipo === 'nino';
   const base = cuerpo(tipo, v);
   const yw = nino ? base.talle * 10 + 15 : base.torso * (tipo === 'hombre' ? 6.3 : 6.7), yU = M.pecho / 5 + 34, yp = Math.min(yU + 8, yw * 0.72), yh = yw + M.tiro * 0.74, yc = yw + M.tiro + 12, yt = yw + base.pierna * 10;
   const nw = M.cuello / 6 + 8, hx = M.espalda / 2, drop = (hx - nw) * 0.34, k = nino ? 0.8 : 0.72;
@@ -110,7 +112,9 @@ function mangas(C, r, P, S, L, op) {
     const q = enLargo(cab, u), si = enLargo(fr ? F : B, u), A = S.punto(...si, !fr, 0), t = tubo(u, v, fr), k = suave(v, 0, bl), h = Math.sin(PI * Math.min(1, v / bl)) * 5;
     return vv([mez(A[0], t[0], k) + h * o[0] * Math.cos(PI * u), mez(A[1], t[1], k), mez(A[2], t[2], k)], [mez(q[0], u * wb, v), mez(q[1], lar, v)]);
   }, { s: s * (fr ? 1 : -1) })));
-  if (fin) for (const fr of [true, false]) espejo(L, (s, vv) => L.push(new Bulto('puno', 3, 12, 6, (u, v) => { const l = len + fin * v, R = mez(wb * 0.94, wb * 0.8, suave(v, 0, 0.3)) / PI, a = PI * u; return vv([C0[0] + d[0] * l + o[0] * R * Math.cos(a) + 0.3 * R, C0[1] + d[1] * l + o[1] * R * Math.cos(a), C0[2] + 34 + (fr ? 1 : -1) * R * 0.92 * Math.sin(a)], [u * wb, v * fin * 2]); }, { s: s * (fr ? 1 : -1) })));
+  if (fin) for (const fr of [true, false]) espejo(L, (s, vv) => L.push(new Bulto('puno', 3, 12, 6, (u, v) => { const l = len + fin * v, R = mez(wb * 0.94, wb * 0.8, suave(v, 0, 0.3)) / PI, a = PI * u; return vv([C0[0] + d[0] * l + o[0] * R * Math.cos(a) + 0.3 * R, C0[1] + d[1] * l + o[1] * R * Math.cos(a), C0[2] + (larga ? 34 : 0) + (fr ? 1 : -1) * R * 0.92 * Math.sin(a)], [u * wb, v * fin * 2]); }, { s: s * (fr ? 1 : -1) })));
+  // por la boca de la manga no debe verse el busto, que no tiene brazos: un fondo de la misma tela
+  if (!larga) for (const fr of [true, false]) espejo(L, (s, vv) => L.push(new Bulto('', 0, 14, 4, (u, w) => { const p = tubo(u, 0.82, fr), a = tubo(0, 0.82, fr), b = tubo(1, 0.82, fr), c = [0, 1, 2].map(i => (a[i] + b[i]) / 2); return vv(p.map((x, i) => mez(c[i], x, w * 0.97)), [u * wb, w * 40]); }, { s: s * (fr ? 1 : -1), cinta: 1 })));
   return { ruedo: (u, v, fr) => tubo(u, v, fr) };
 }
 
@@ -207,7 +211,7 @@ function construir(prenda, r, m, o, tipo, v) {
       cuelloCamisa(P, S, C, L); const F = P('delantero'), fd = lado(F, 'escote')[0][1]; cintaEn(L, S, [[15, fd + 2], [15, h.y1]], false, 1, { m: 1, w: 1.8 }); cintaEn(L, S, [[20, fd + 6], [20, h.y1 - 2]], false, 1, { puntada: 1, w: 1.6 });
       for (const k of F.marcas.filter(k => k.t === 'boton')) boton(S, 0.5, k.p[0][1], false);
       const b = F.marcas.find(k => k.t === 'bolsa'); if (b) { parche(L, S, b.p, false, 1); cintaEn(L, S, [...b.p, b.p[0]], false, 1, { m: 1, w: 1.6, fuera: 4.4 }); const y = b.p[0][1] + 16; cintaEn(L, S, [[b.p[0][0], y], [b.p[1][0], y]], false, 1, { puntada: 1, w: 1.6, fuera: 4.6 }); }
-      if (prenda === 'bata') { const q = r.rects.find(x => x.id === 'bolsaBaja'), w = q.w - 20, U = lado(F, 'costado')[0], x0 = U[0] * 0.55 - w / 2, y = U[1] + (h.y1 - U[1]) * 0.42, pol = [[x0, y], [x0 + w, y], [x0 + w, y + w * 1.1], [x0, y + w * 1.1]]; for (const s of [1, -1]) { parche(L, S, pol, false, s); cintaEn(L, S, [...pol, pol[0]], false, s, { m: 1, w: 1.6, fuera: 4.4 }); cintaEn(L, S, [[x0, y + 20], [x0 + w, y + 20]], false, s, { puntada: 1, w: 1.6, fuera: 4.6 }); } }
+      const bb = F.marcas.find(k => k.baja); if (bb) { const pol = bb.p, [[x0, y], [x1]] = pol; for (const s of [1, -1]) { parche(L, S, pol, false, s); cintaEn(L, S, [...pol, pol[0]], false, s, { m: 1, w: 1.6, fuera: 4.4 }); cintaEn(L, S, [[x0, y + 24], [x1, y + 24]], false, s, { puntada: 1, w: 1.6, fuera: 4.6 }); } }
     }
     if (prenda === 'blusa') { const [a, p] = P('delantero').marcas[0].p; for (const s of [1, -1]) cintaEn(L, S, [[a[0] - 8, a[1]], p], false, s, { m: 1, w: 1 }); }
     if (prenda === 'capucha') {

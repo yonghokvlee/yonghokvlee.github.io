@@ -8,7 +8,7 @@ const GUIA = {
   faldaElastico: ['r.panelFalda:lados', 'r.panelFalda:jareta', 'r.panelFalda:elastico', 'r.panelFalda:dobladillo'], gabacha: ['r.bolsa:arriba delantal:#bolsa', 'delantal:sisa', 'delantal:arriba,orilla,ruedo', 'r.tiraCuello r.tiraCintura'],
   pantalon: ['delantero:costado,entrepierna trasero:costado,entrepierna', 'delantero:tiro trasero:tiro', CI, RU], playera: PU, vestidoSuelto: PU,
   paletones: ['r.telaPaletones:abajo', 'r.telaPaletones', 'r.telaPaletones:lados', 'r.telaPaletones:arriba r.pretina:abajo'], camisa: ['bolsa:arriba delantero:#bolsa', 'delantero:vista', HO, 'cuello:orilla,punta', 'cuello:pie ' + ES, MA, RU + ' manga:ruedo', 'delantero:#boton,vista'],
-  vestido: [HO + ' ' + ES, MA, CC + ' r.panelFalda:lados', CI + ' r.panelFalda:arriba', 'trasero:cierre r.panelFalda:abajo'], bata: ['r.bolsaBaja:arriba delantero:#bolsa', 'delantero:vista', 'cuello:pie ' + ES, MA, RU + ' manga:ruedo'],
+  vestido: [HO + ' ' + ES, MA, CC + ' r.panelFalda:lados', CI + ' r.panelFalda:arriba', 'trasero:cierre r.panelFalda:abajo'], bata: ['r.bolsaBaja:arriba bolsa:arriba delantero:#bolsa', 'delantero:vista', HO, 'cuello:orilla,punta', 'cuello:pie ' + ES, MA, RU + ' manga:ruedo', 'delantero:#boton,vista'],
   circular: ['panelCircular:costado', 'panelCircular:cintura r.pretinaElastico', 'r.pretinaElastico', 'panelCircular:ruedo'], faldaRecta: ['delantero:#pinza trasero:#pinza', 'trasero:cierre', CC, CI + ' r.pretina', RU],
 };
 // Las piezas del paso, una junto a otra y a la misma escala, con la costura en rojo

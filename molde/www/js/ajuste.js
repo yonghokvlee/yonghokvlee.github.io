@@ -1,7 +1,7 @@
 // Cambios a mano sobre las líneas de coser. Se guardan como desplazamientos en mm, así sobreviven a un cambio de talla.
 // Asas: 'eN' es la esquina donde empieza el lado N; 'cN', el centro del lado N (para curvarlo);
 // 'pN@u', un punto que la persona agregó en el lado N, a la fracción `u` de su largo.
-import { largo, dist, contorno, lineaDeCorte, caja, seCruza, resolver } from './geom.js';
+import { largo, enLargo, dist, contorno, lineaDeCorte, caja, seCruza, resolver } from './geom.js';
 export const TOPE = 150;
 const esDoblez = l => l.n === 'doblez';
 const mitad = p => { const L = largo(p); let s = 0; for (let i = 1; i < p.length; i++) { const d = dist(p[i - 1], p[i]); if (s + d >= L / 2) { const k = (L / 2 - s) / (d || 1); return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k]; } s += d; } return p[p.length - 1]; };
@@ -66,16 +66,31 @@ const mover = (p, aj) => {
 };
 const buena = p => [...p.corte, ...p.costura].flat().every(Number.isFinite) && !seCruza(p.costura) && !seCruza(p.corte);
 export const hay = aj => Object.values(aj || {}).some(p => Object.values(p).some(q => q[0] || q[1]));
+// Lo que mide la cintura ya con las pinzas cosidas
+export const neta = (p, n) => medida(p, n) - (n !== 'cintura' ? 0 : p.marcas.filter(k => k.t === 'pinza').reduce((s, { p: [a, , b] }) => { const l = p.lados.find(z => z.n === n)?.p; if (!l) return s; const en = q => l.reduce((m, z, i) => dist(z, q) < dist(l[m], q) ? i : m, 0), [i, j] = [en(a), en(b)].sort((x, y) => x - y); return s + largo(l.slice(i, j + 1)); }, 0));
 export const medida = (p, n) => p ? p.lados.filter(l => l.n === n).reduce((s, l) => s + largo(l.p), 0) : 0;
+// Cuánto creció la cintura. Con bolsa inclinada, la esquina de la bolsa solo destapa la pieza de abajo: cuenta la otra punta
+const crece = (a, b, n) => {
+  if (!a.lados.some(l => l.n === 'bocaBolsa')) return neta(b, n) - neta(a, n);
+  const p = a.lados.find(l => l.n === n).p, z = b.lados.find(l => l.n === n).p.at(-1), q = p.at(-1), L = dist(p[0], q) || 1, boca = x => x.marcas.filter(k => k.t === 'pinza').reduce((s, k) => s + dist(k.p[0], k.p[2]), 0);
+  return ((z[0] - q[0]) * (q[0] - p[0][0]) + (z[1] - q[1]) * (q[1] - p[0][1])) / L - boca(b) + boca(a);
+};
 // Devuelve el molde con los cambios. Una pieza que quedaría con líneas cruzadas vuelve a su forma original.
 export function aplicar(r, aj) {
   if (!hay(aj)) return r;
   const parte = {}; // cuánto del cambio cupo en cada pieza, cuando no cupo todo
   const cambia = p => { if (!hay({ x: aj[p.id] || {} })) return p; for (const k of [1, 0.75, 0.5, 0.25]) { const q = mover(p, k === 1 ? aj[p.id] : Object.fromEntries(Object.entries(aj[p.id]).map(([a, z]) => [a, z.map(n => n * k)]))); if (buena(q)) { if (k < 1) parte[p.id] = k; return q; } } parte[p.id] = 0; return p; }, ya = Object.fromEntries(r.piezas.filter(p => !p.sobre).map(p => [p.id, cambia(p)]));
   const piezas = r.piezas.map(p => { if (!p.sobre) return ya[p.id]; const { de } = ya[p.sobre] || {}, q = de ? llevar(p, de) : p; return cambia(de && buena(q) ? q : p); }), de = id => [r.piezas, piezas].map(a => a.find(p => p.id === id));
-  const rects = r.rects.map(q => { if (!q.sigue) return q; const [n, k, de0 = ['delantero', 'trasero']] = q.sigue, d = de0.reduce((s, id) => { const [a, b] = de(id); return s + medida(b, n) - medida(a, n); }, 0); return d ? { ...q, w: q.w + k * d } : q; });
+  const rects = r.rects.map(q => { if (!q.sigue) return q; const [n, k, de0 = ['delantero', 'trasero']] = q.sigue, d = de0.reduce((s, id) => { const [a, b] = de(id); return s + neta(b, n) - neta(a, n); }, 0); if (!q.tramos) return d ? { ...q, w: q.w + k * d } : q;
+    // las marcas de la pretina se corren con el pedazo de cintura que les toca
+    const X = [q.tramos.ini], Y = [q.tramos.ini]; for (const id of q.tramos.de) { const [a, b] = de(id); const L = a.cinturaNeta ?? neta(a, n); X.push(X.at(-1) + L); Y.push(Y.at(-1) + L + crece(a, b, n)); }
+    if (X.every((x, i) => Math.abs(x - Y[i]) < 0.05)) return q; const va = x => { if (x <= X[0]) return x; for (let i = 1; i < X.length; i++) if (x <= X[i] + 0.01) return Y[i - 1] + (x - X[i - 1]) * (Y[i] - Y[i - 1]) / (X[i] - X[i - 1]); return x + Y.at(-1) - X.at(-1); };
+    return { ...q, w: q.w + Y.at(-1) - X.at(-1), cruces: q.cruces.map(va) }; });
+  // la manga es pareja, pero si la sisa cambió solo de un lado, sus cruces ya no son iguales adelante y atrás
+  const iM = piezas.findIndex(p => p.id === 'manga'), Sx = ['delantero', 'trasero'].map(id => { const [a, b] = de(id), l = b?.lados.find(z => z.n === 'sisa')?.p, q = b?.piquetes[0]; if (!l || !q) return null; const j = l.reduce((m, z, i) => dist(z, q) < dist(l[m], q) ? i : m, 0); return { d: medida(b, 'sisa') - medida(a, 'sisa'), L: largo(l), q: largo(l.slice(j)) }; });
+  if (iM >= 0 && Sx.every(Boolean) && (Math.abs(Sx[0].L - Sx[1].L) > 3 || Math.abs(Sx[0].q - Sx[1].q) > 3)) { const M = piezas[iM], cab = M.lados.find(z => z.n === 'sisa').p, rev = [...cab].reverse(), H = largo(cab), co = Math.max(0, Math.abs(Sx[0].L - Sx[1].L) / 2), marcas = [[enLargo(cab, Math.min(co, H * 0.4)), Sx[0].L > Sx[1].L ? 'pzHombroAtras' : 'pzHombroAdel'], [enLargo(rev, Sx[0].q), 'pzSisaAdel'], [enLargo(rev, Sx[1].q), 'pzSisaAtras']]; piezas[iM] = { ...M, piquetes: marcas.map(z => z[0]), letras: marcas.map(([q, t]) => ({ q, t })) }; }
   // si la bolsa cambió de tamaño, su marca en la prenda también
-  const [b0, b1] = de('bolsa'); if (b0 && !b0.sobre && b1 !== b0) { const [A, B] = [b0, b1].map(p => caja(p.costura)), kx = B.w / A.w, ky = B.h / A.h; piezas.forEach((p, i) => { if (p.id !== 'bolsa' && p.marcas.some(m => m.t === 'bolsa')) piezas[i] = { ...p, marcas: p.marcas.map(m => { if (m.t !== 'bolsa') return m; const c = caja(m.p), x = p.doblez ? 0 : (c.x0 + c.x1) / 2; return { ...m, p: m.p.map(q => [x + (q[0] - x) * kx, c.y0 + (q[1] - c.y0) * ky]) }; }) }; }); }
+  const [b0, b1] = de('bolsa'); if (b0 && !b0.sobre && b1 !== b0) { const [A, B] = [b0, b1].map(p => caja(p.costura)), kx = B.w / A.w, ky = B.h / A.h; piezas.forEach((p, i) => { if (p.id !== 'bolsa' && p.marcas.some(m => m.t === 'bolsa' && !m.baja)) piezas[i] = { ...p, marcas: p.marcas.map(m => { if (m.t !== 'bolsa' || m.baja) return m; const c = caja(m.p), x = p.doblez ? 0 : (c.x0 + c.x1) / 2; return { ...m, p: m.p.map(q => [x + (q[0] - x) * kx, c.y0 + (q[1] - c.y0) * ky]) }; }) }; }); }
   return { ...r, piezas, rects, base0: r, parte };
 }
 export const cabe = (r, aj, id) => buena(mover(r.piezas.find(p => p.id === id), aj[id] || {}));
@@ -91,8 +106,9 @@ export function descuadres(r, aj) {
 export function emparejar(r, aj, u, tocada) {
   const [id, n] = u.b[0], alreves = u.a.length === 1 && tocada === id, [pid, lado] = alreves ? u.a[0] : [id, n], p = r.piezas.find(x => x.id === pid), N = p.lados.length;
   const ks = p.lados.map((l, i) => i).filter(i => p.lados[i].n === lado); let i = -1, fin = true;
-  // en un pantalón se corrige arriba, para que el ruedo quede a nivel
-  for (const x of p.lados.some(l => l.n === 'tiro') ? ['tiro', 'cintura', 'ruedo'] : ['ruedo', 'sisa', 'lado', 'orilla', 'punta']) for (const k of ks) for (const [v, f] of [[(k + 1) % N, true], [(k + N - 1) % N, false]]) if (p.lados[v].n === x && i < 0) { i = k; fin = f; }
+  // en un pantalón se corrige arriba, para que el ruedo quede a nivel; pero si lo que se movió fue el ruedo, el otro lo sigue abajo y el tiro no se toca
+  const fu = alreves ? u.b[0][0] : u.a[0][0], fp = r.piezas.find(x => x.id === fu), nf = fp.lados.length, bajo = Object.entries(aj[fu] || {}).some(([k, z]) => k[0] === 'e' && Math.hypot(...z) > 0.5 && [+k.slice(1), (+k.slice(1) + nf - 1) % nf].some(j => fp.lados[j]?.n === 'ruedo'));
+  for (const x of p.lados.some(l => l.n === 'tiro') && !bajo ? ['tiro', 'cintura', 'ruedo'] : ['ruedo', 'sisa', 'lado', 'orilla', 'punta']) for (const k of ks) for (const [v, f] of [[(k + 1) % N, true], [(k + N - 1) % N, false]]) if (p.lados[v].n === x && i < 0) { i = k; fin = f; }
   if (i < 0) return aj;
   const m = mover(p, aj[pid] || {}).lados[i].p, a = fin ? m[m.length - 2] : m[1], b = fin ? m[m.length - 1] : m[0], L = dist(a, b) || 1, t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], asa = 'e' + (fin ? (i + 1) % N : i), z0 = aj[pid]?.[asa] || [0, 0];
   const con = x => ({ ...aj, [pid]: { ...aj[pid], [asa]: [z0[0] + t[0] * x, z0[1] + t[1] * x] } }), medir = x => descuadreDe(r, con(x), u);
@@ -113,12 +129,12 @@ export function mitades(p, c, mc) {
   const r = dos.map((lados, k) => {
     if (lados.length < 3) return null; const costura = contorno(lados), corte = lineaDeCorte(lados), g = caja(costura), dob = p.doblez && lados.some(esDoblez), x = (g.x0 + g.x1) / 2, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], toca = q => costura.some((z, i) => { const w = costura[(i + 1) % costura.length], d = [w[0] - z[0], w[1] - z[1]], t = Math.max(0, Math.min(1, ((q[0] - z[0]) * d[0] + (q[1] - z[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2 || 1))); return Math.hypot(z[0] + d[0] * t - q[0], z[1] + d[1] * t - q[1]) < 0.5; });
     const cen = lados.slice(0, -1).flatMap(l => l.p).reduce((s, q) => s + (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]), 0);
-    return { ...p, id: `${p.id}-${k + 1}`, de: p.id, signo: Math.sign(cen), linea: [a, b], lados, costura, corte, caja: caja(corte), doblez: dob, copias: p.doblez && !dob ? p.copias * 2 : p.copias, hilo: [[x, g.y0 + g.h * 0.25], [x, g.y1 - g.h * 0.2]], marcas: p.marcas.flatMap(z => recortada(z, costura)), piquetes: [...p.piquetes.filter(toca), m] };
+    return { ...p, id: `${p.id}-${k + 1}`, de: p.id, signo: Math.sign(cen), linea: [a, b], lados, costura, corte, caja: caja(corte), letras: p.letras?.filter(z => toca(z.q)), doblez: dob, copias: p.doblez && !dob ? p.copias * 2 : p.copias, hilo: [[x, g.y0 + g.h * 0.25], [x, g.y1 - g.h * 0.2]], marcas: p.marcas.flatMap(z => recortada(z, costura)), piquetes: [...p.piquetes.filter(toca), m] };
   });
   return r.every(q => q && buena(q) && Math.abs(q.caja.w * q.caja.h) > 900) ? r : null;
 }
 export function partir(r, cortes) {
   if (!cortes?.length) return r; let algo = false;
-  const piezas = r.piezas.flatMap(p => { const c = cortes.find(x => x.id === p.id), d = c && mitades(p, c, r.mc ?? 10); if (d) algo = true; return d || [p]; });
-  return algo ? { ...r, piezas, entero: r } : r;
+  const sinCorte = [], piezas = r.piezas.flatMap(p => { const c = cortes.find(x => x.id === p.id), d = c && p.lados[c.a[0]] && p.lados[c.b[0]] && mitades(p, c, r.mc ?? 10); if (d) algo = true; else if (c) sinCorte.push(p.id); return d || [p]; });
+  return algo ? { ...r, piezas, entero: r, sinCorte } : { ...r, sinCorte };
 }

@@ -25,6 +25,8 @@ function pieza(id, lados, d) {
   const cos = contorno(lados), corte = lineaDeCorte(lados), b = caja(corte);
   return { id, lados, costura: cos, corte, caja: b, marcas: [], piquetes: [], copias: 2, doblez: false, ...d };
 }
+// Cuánta tela de resorte se compra para tiras del mismo alto, puestas a lo ancho de la tela
+function resorte(anchos, alto, A = 1500) { const fil = []; for (const w of anchos.flatMap(w => w > A ? [w / 2 + MC, w / 2 + MC] : [w]).sort((a, b) => b - a)) { const i = fil.findIndex(f => f + w <= A); i < 0 ? fil.push(w) : (fil[i] += w); } return Math.ceil(fil.length * alto * 1.05 / 50) * 50; }
 const rect = (id, w, h, copias, nota) => ({ id, w, h, copias, nota });
 let MC = 10; // margen de costura en mm; lo fija crear()
 export const COSTURAS = [0, 7, 10, 15];
@@ -171,7 +173,7 @@ export const PRENDAS = {
       ], { copias: 2, hilo: [[c.q * 0.35, c.ad], [c.q * 0.35, l - 25]], piquetes: [enSisa(c.sisaF), aMitad(cos)] });
       const n = Math.max(5, Math.round((l - c.fd) / (bata ? 150 : 85))), y0 = c.fd + 12, y1 = l - Math.max(60, l * (bata ? 0.24 : 0.12));
       for (let i = 0; i < n; i++) del.marcas.push({ t: 'boton', p: [[0, y0 + (y1 - y0) * i / (n - 1)]] });
-      del.marcas.push({ t: 'centro', p: [[0, c.fd], [0, lc]] });
+      del.marcas.push({ t: 'centro', p: [[0, c.fd], [0, lc]] }); del.letras = [{ q: [-X, c.ad + 40], t: 'doblaAqui', v: 1 }, { q: [0, c.ad + 170], t: 'centroBotones', v: 1 }];
       const bw = m.pecho < 700 ? m.pecho * 0.14 : m.pecho * 0.118, bh = bw * 1.12, bx = Math.max(c.hx * 0.32, 18), by = c.ad - bh * 0.25;
       del.marcas.push({ t: 'bolsa', p: [[bx, by], [bx + bw, by], [bx + bw, by + bh * 0.85], [bx + bw / 2, by + bh], [bx, by + bh * 0.85]] });
       const tra = pieza('trasero', [
@@ -192,12 +194,14 @@ export const PRENDAS = {
   bata: {
     adulto: 'mujer', nivel: 3, tipos: ['mujer', 'hombre', 'nino'], medidas: ['pecho', 'panza', 'espalda', 'cuello', 'largo', 'manga'], largoDe: 'torso', largoK: 1.5, opciones: { mangas: ['larga', 'corta'] },
     crear(m, o, ctx) {
-      const r = PRENDAS.camisa.crear(m, o, ctx, true), b = Math.max(130, m.pecho * 0.17);
-      r.rects.push(rect('bolsaBaja', b + 2 * MC, b * 1.1 + 30 + MC, 2)); return r;
+      const r = PRENDAS.camisa.crear(m, o, ctx, true), D = r.piezas[0], [U, ...cos] = D.lados.find(l => l.n === 'costado').p, l = cos.at(-1)[1], arriba = Math.max(...D.marcas.find(k => k.t === 'bolsa').p.map(q => q[1])) + 25;
+      const b = Math.round(Math.min(Math.max(130, m.pecho * 0.17), U[0] - 60)), h = Math.round(Math.min(b * 1.1, l - 35 - arriba)); if (h < 80) return r; // muy corta: no caben abajo
+      const x = Math.max(45, U[0] * 0.55 - b / 2), y = Math.max(arriba, Math.min(U[1] + (l - U[1]) * 0.42, l - 35 - h)); D.marcas.push({ t: 'bolsa', baja: true, p: [[x, y], [x + b, y], [x + b, y + h], [x, y + h]] });
+      r.rects.push({ ...rect('bolsaBaja', b + 2 * MC, h + 30 + MC, 2), orillas: { arriba: 30 } }); return r;
     },
   },
   vestido: {
-    nivel: 2, tipos: ['nino'], medidas: ['pecho', 'cintura', 'espalda', 'cuello', 'talle', 'largo'], largoDe: 'rodilla', opciones: { mangas: ['sin', 'corta'] },
+    nivel: 3, tipos: ['nino'], medidas: ['pecho', 'cintura', 'espalda', 'cuello', 'talle', 'largo'], largoDe: 'rodilla', opciones: { mangas: ['sin', 'corta'] },
     crear(m, o) {
       const con = o.mangas === 'corta', c = cuerpoSuperior(m, { holgura: 60, sisa: con ? 10 : -5, escoteMas: 45 }), l = Math.max(m.talle, c.ad + 30);
       const wq = Math.min(c.q, Math.max(m.cintura + 50, m.pecho * 0.9) / 4), lad = recta(c.U, [wq, l - 4]);
@@ -260,7 +264,7 @@ export const PRENDAS = {
       const bw = c.q * 0.62, bh = Math.min((l - c.ad) * 0.62, m.pecho * 0.21), y0 = l - bh, bo = [[0, 0], [bw * 0.6, 0], [bw, bh * 0.62], [bw, bh], [0, bh]];
       const K = pieza('canguro', [L([bo[0], bo[1]], MC, 'arriba'), L([bo[1], bo[2]], 20, 'boca'), L([bo[2], bo[3]], MC, 'orilla'), L([bo[3], bo[4]], MC, 'ruedo'), L([bo[4], bo[0]], 0, 'doblez')], { copias: 1, doblez: true, hilo: [[bw * 0.3, bh * 0.15], [bw * 0.3, bh * 0.85]] });
       F.marcas.push({ t: 'bolsa', p: bo.map(([a, b]) => [a, b + y0]) });
-      return { piezas: [F, B, Mg, C, K], rects: [{ ...rect('bandaRuedo', xb * 4 * 0.86 + 2 * MC, 2 * (banda + MC), 1, 'elastica'), sigue: ['ruedo', 1.72] }, rect('puno', wb * 2 * 0.8 + 2 * MC, 2 * (banda + MC), 2, 'elastica')], extra: [], escote: 2 * N, espaldaAncha: m.espalda / 2 > c.q };
+      return { piezas: [F, B, Mg, C, K], rects: [{ ...rect('bandaRuedo', xb * 4 * 0.86 + 2 * MC, 2 * (banda + MC), 1, 'elastica'), aparte: true, sigue: ['ruedo', 1.72] }, { ...rect('puno', wb * 2 * 0.8 + 2 * MC, 2 * (banda + MC), 2, 'elastica'), aparte: true, sigue: ['ruedo', 1.6, ['manga']] }], extra: [{ t: 'resorte', v: resorte([xb * 4 * 0.86 + 2 * MC, wb * 1.6 + 2 * MC, wb * 1.6 + 2 * MC], 2 * (banda + MC), ctx.ancho) }], escote: 2 * N, espaldaAncha: m.espalda / 2 > c.q };
     },
   },
   pantalonVestir: {
@@ -320,9 +324,9 @@ export const PRENDAS = {
       const piezas = [conCintura(F), conCintura(B), vista, atras, adel, brag], largoP = 2 * (F0.cinturaNeta + B.cinturaNeta);
       if (o.forro === 'rodilla') { const yk = yr + 50, fc = corta(cost, yk, false), fe = corta(entF.p, yk, false); piezas.push(pieza('forroDelantero', [L(recta([s, 0], W), MC, 'cintura'), tir, L(fe, MC, 'entrepierna'), L([fe[fe.length - 1], fc[fc.length - 1]], 0, 'ruedo'), L(inverso(fc), MC, 'costado')], { copias: 2, hilo: [[F0.hilo[0][0], D * 0.5], [F0.hilo[0][0], yk - 40]] })); piezas[piezas.length - 1].sobre = 'delantero'; }
       const tb = nino ? 5 : 7;
-      return { piezas, rects: [nino ? { ...rect('pretina', largoP + 40 + 2 * MC, 60 + 2 * MC, 1), sigue: ['cintura', 2], doblada: true, cruces: [0, tF, F0.cinturaNeta, F0.cinturaNeta + B.cinturaNeta - tB, F0.cinturaNeta + B.cinturaNeta, F0.cinturaNeta + B.cinturaNeta + tB, F0.cinturaNeta + 2 * B.cinturaNeta, largoP - tF, largoP], letras: ['cAdelante', 'cTraba', 'cCostado', 'cTraba', 'cAtras', 'cTraba', 'cCostado', 'cTraba', 'cAdelante'] }
+      return { piezas, rects: [nino ? { ...rect('pretina', largoP + 40 + 2 * MC, 60 + 2 * MC, 1), sigue: ['cintura', 2], doblada: true, cruces: [0, tF, F0.cinturaNeta, F0.cinturaNeta + B.cinturaNeta - tB, F0.cinturaNeta + B.cinturaNeta, F0.cinturaNeta + B.cinturaNeta + tB, F0.cinturaNeta + 2 * B.cinturaNeta, largoP - tF, largoP], letras: ['cAdelante', 'cTraba', 'cCostado', 'cTraba', 'cAtras', 'cTraba', 'cCostado', 'cTraba', 'cAdelante'], tramos: { ini: 0, de: ['delantero', 'trasero', 'trasero', 'delantero'] } }
         // de adulto va en dos mitades: la costura de atrás se puede soltar si la persona engorda
-        : { ...rect('pretina', largoP / 2 + 40 + 2 * MC + 20, 76 + 2 * MC, 2), sigue: ['cintura', 1], doblada: true, cruces: [40, 40 + tF, 40 + F0.cinturaNeta, 40 + largoP / 2 - tB, 40 + largoP / 2], letras: ['cAdelante', 'cTraba', 'cCostado', 'cTraba', 'cAtras'] }, rect('tapaBragueta', 2 * zw + 2 * MC, zip + 30, 1), rect('vivo', aw + 40, 40 + 2 * MC, 4), rect('bolsaTrasera', aw + 40, 2 * (nino ? 120 : 165) + 2 * MC, 2), rect('trabas', tb * (nino ? 65 : 85), 30, 1)], extra: [{ t: 'cierre', v: zip }, { t: 'boton1', v: 1 }, { t: 'entretela', v: 0 }, { t: 'forroTela', v: 0 }], enCadera: 2 * (Fq + Bq), esquina: [...inverso(sup), [bx, 0]], largoSup, linea: { s, bx, by, zip, tb } };
+        : { ...rect('pretina', largoP / 2 + 40 + 2 * MC + 20, 76 + 2 * MC, 2), sigue: ['cintura', 1], doblada: true, cruces: [40, 40 + tF, 40 + F0.cinturaNeta, 40 + largoP / 2 - tB, 40 + largoP / 2], letras: ['cAdelante', 'cTraba', 'cCostado', 'cTraba', 'cAtras'], tramos: { ini: 40, de: ['delantero', 'trasero'] } }, rect('tapaBragueta', 2 * zw + 2 * MC, zip + 30, 1), rect('vivo', aw + 40, 40 + 2 * MC, 4), rect('bolsaTrasera', aw + 40, 2 * (nino ? 120 : 165) + 2 * MC, 2), rect('trabas', tb * (nino ? 65 : 85), 30, 1)], extra: [{ t: 'cierre', v: zip }, { t: 'boton1', v: 1 }, { t: 'entretela', v: 0 }, { t: 'forroTela', v: 0 }], enCadera: 2 * (Fq + Bq), esquina: [...inverso(sup), [bx, 0]], largoSup, linea: { s, bx, by, zip, tb } };
     },
   },
   paletones: {
@@ -354,7 +358,7 @@ export const PRENDAS = {
       // El costado de atrás se iguala al de adelante
       const cos = p => largo(p.lados[1].p), B = at(resolver(y => cos(at(y)) - cos(F), 0, 45));
       const zip = nino ? 150 : 180, ab = !nino && l > 500 ? Math.round(Math.min(220, l * 0.3)) : 0; B.piquetes.push([0, zip]); if (ab) B.piquetes.push([0, l - ab]);
-      return { abre: zip, piezas: [conCintura(F), conCintura(B)], rects: [{ ...rect('pretina', m.cintura + 20 + 30 + 2 * MC, 60 + 2 * MC, 1), sigue: ['cintura', 2], ...cuartos(m.cintura + 20), cruces: [0, 2 * B.cinturaNeta / 2, m.cintura / 2 + 10, m.cintura + 20 - B.cinturaNeta, m.cintura + 20] }], extra: [{ t: 'cierre', v: zip }, { t: 'boton1', v: 1 }, ...(ab ? [{ t: 'abertura', v: ab }] : [])] };
+      return { abre: zip, piezas: [conCintura(F), conCintura(B)], rects: [{ ...rect('pretina', m.cintura + 20 + 30 + 2 * MC, 60 + 2 * MC, 1), sigue: ['cintura', 2], ...cuartos(m.cintura + 20), cruces: [0, 2 * B.cinturaNeta / 2, m.cintura / 2 + 10, m.cintura + 20 - B.cinturaNeta, m.cintura + 20], tramos: { ini: 0, de: ['trasero', 'delantero', 'delantero', 'trasero'] } }], extra: [{ t: 'cierre', v: zip }, { t: 'boton1', v: 1 }, ...(ab ? [{ t: 'abertura', v: ab }] : [])] };
     },
   },
   circular: {
@@ -365,7 +369,7 @@ export const PRENDAS = {
       const A = Math.PI / 2 - a, i0 = arco(0, 0, r, Math.PI / 2, A), R = r + Math.max(m.largo - 30, 60), e0 = arco(0, 0, R, A, Math.PI / 2, 60);
       const p = pieza('panelCircular', [L(i0, MC, 'cintura'), L(recta(i0[i0.length - 1], e0[0]), MC, 'costado'), L(e0, 15, 'ruedo'), L(recta(e0[e0.length - 1], i0[0]), 0, 'doblez')], { copias: 2, doblez: true, hilo: [[r * 0.25, r + (R - r) * 0.25], [r * 0.25, r + (R - r) * 0.85]], piquetes: [i0[0]] });
       if (p.caja.w > (ctx?.ancho || 1500) / 2) { p.traves = true; const y = r + (R - r) * 0.55; p.hilo = [[R * 0.12, y], [R * 0.12 + Math.min(260, R * 0.35), y]]; } // no cabe con la tela doblada a lo largo: se dobla a lo ancho y sale sin uniones
-      return { piezas: [p], rects: [{ ...rect('pretinaElastico', base + 2 * MC, 60 + 2 * MC, 1), sigue: ['cintura', 4, ['panelCircular']], ...cuartos(base) }], extra: [{ t: 'elastico', v: m.cintura * 0.93 }], radio: r, base };
+      return { piezas: [p], rects: [{ ...rect('pretinaElastico', base + 2 * MC, 60 + 2 * MC, 1), sigue: ['cintura', 4, ['panelCircular']], ...cuartos(base), tramos: { ini: 0, de: Array(4).fill('panelCircular') } }], extra: [{ t: 'elastico', v: m.cintura * 0.93 }], radio: r, base };
     },
   },
 };
@@ -427,7 +431,7 @@ export function dibujoTela(z) {
       if (i.lado === 'd') q = q.map(([x, y]) => [i.w - x, y]);
       lin.push({ t: 'pieza', p: q.map(([x, y]) => [x + i.x, y + a + i.y]) }); num.push({ x: i.x + i.w * 0.42, y: a + i.y + i.h * 0.55, n: n(i.id), f: Math.min(34, i.h * 0.9) });
     }
-    v(0, 'doblez'); if (f.dos) { v(medio, 'doblez'); v(medio / 2, 'orilla'); } else v(medio, 'orilla');
+    v(0, 'doblez'); if (f.dos) { v(medio, 'doblez'); v(f.c, 'orilla'); } else v(medio, 'orilla');
   }
   const ys = lin.flatMap(l => l.p.map(q => q[1])); return { W: medio, H: Math.max(0, ...ys), lin, num, ley };
 }
@@ -436,7 +440,7 @@ function acomodar(r, ancho, tiraSuelta) {
   const pon = (x, veces, dob) => { if (x.w > medio) cabe = false; for (let i = 0; i < veces; i++) todo.push({ ...x, dob }); };
   for (const p of r.piezas) if (!deForro(p)) pon({ p, id: p.id, w: p.caja.w, h: p.caja.h }, p.doblez ? p.copias : Math.ceil(p.copias / 2), p.doblez);
   for (const q of r.rects) {
-    if (deForro(q)) continue; const hilo = q.id === 'pretinaElastico' && q.w / 2 > medio ? 'largo' : hiloRect(q), [w, h] = hilo === 'largo' ? [q.h, q.w] : [q.w, q.h];
+    if (deForro(q) || q.aparte) continue; const hilo = q.id === 'pretinaElastico' && q.w / 2 > medio ? 'largo' : hiloRect(q), [w, h] = hilo === 'largo' ? [q.h, q.w] : [q.w, q.h];
     if (q.panos) for (const x of q.panos) pon({ id: q.id, w: x / 2, h }, 1, true);
     else if (hilo === 'sesgo') { const l = (q.w + q.h) / Math.SQRT2; pon({ id: q.id, w: l, h: l, sesgo: q }, Math.ceil(q.copias / 2), false); }
     else if (q.copias % 2 === 0 && w <= medio) pon({ id: q.id, w, h }, q.copias / 2, false);
@@ -452,8 +456,8 @@ function acomodar(r, ancho, tiraSuelta) {
 function franjasDe(q, pares, medio, cen, G) {
   const fil = []; let y = 0;
   while (q.length) {
-    const a = q.shift(), i = pares && a.dob && a.w <= cen ? q.findIndex(z => z.dob && z.w <= cen && z.h > a.h * 0.6) : -1, f = { h: a.h, L: [], dos: i >= 0, libre: [] };
-    f.libre = f.dos ? [{ x: 0, y: 0, w: cen, h: a.h, iz: 1 }, { x: cen, y: 0, w: cen, h: a.h, de: 1 }] : [{ x: 0, y: 0, w: medio, h: a.h, iz: 1 }];
+    const a = q.shift(), i = pares && a.dob ? q.findIndex(z => z.dob && a.w + z.w + 10 <= medio && z.h > a.h * 0.6) : -1, f = { h: a.h, L: [], dos: i >= 0, libre: [] }, b = q[i]; if (b) { const M = Math.max(a.w, b.w), N = Math.min(a.w, b.w); f.c = [cen, ...fil.map(z => z.c), Math.ceil(M / 10) * 10].find(c => c && Math.max(c, medio - c) >= M && Math.min(c, medio - c) >= N) ?? M; } // las dos orillas no siempre se topan en el centro
+    f.libre = f.dos ? [{ x: 0, y: 0, w: f.c, h: a.h, iz: 1 }, { x: f.c, y: 0, w: medio - f.c, h: a.h, de: 1 }] : [{ x: 0, y: 0, w: medio, h: a.h, iz: 1 }];
     const pone = z => {
       const cabeEn = r => z.w <= r.w && (!z.dob || r.iz || r.de) && (z.h <= r.h || (!r.y && r.h === f.h && z.h <= f.h * 1.06 + 12)), op = f.libre.filter(cabeEn); if (!op.length) return false;
       const r = op.sort((m, n) => (z.dob ? 0 : !!(m.iz || m.de) - !!(n.iz || n.de)) || m.w * m.h - n.w * n.h)[0];

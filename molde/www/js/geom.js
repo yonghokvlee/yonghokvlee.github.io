@@ -34,7 +34,11 @@ export const area = p => { let s = 0; for (let i = 0; i < p.length; i++) { const
 export const contorno = lados => { const r = []; for (const l of lados) for (const q of l.p) if (!r.length || dist(r[r.length - 1], q) > 0.01) r.push(q); if (dist(r[0], r[r.length - 1]) < 0.01) r.pop(); return r; };
 
 // La línea de coser, sin la orilla que va al doblez: ahí no se cose ni se corta
-export const lineaDeCoser = p => { if (!p.doblez) return [{ p: p.costura, cerrada: true }]; const n = p.lados.length, k = p.lados.findIndex(l => l.n === 'doblez'); if (k < 0) return [{ p: p.costura, cerrada: true }]; return [{ p: Array.from({ length: n - 1 }, (_, i) => p.lados[(k + 1 + i) % n]).filter(l => l.n !== 'doblez').flatMap(l => l.p), cerrada: false }]; };
+// Los lados que solo se doblan (ruedos, frente) salen aparte, para dibujarlos distinto: ahí tampoco se cose
+export const lineaDeCoser = p => {
+  const n = p.lados.length, no = l => l.n === 'doblez', L = p.lados, k = L.findIndex((l, i) => no(l) || !!l.espejo !== !!L[(i + n - 1) % n].espejo); if (k < 0) return [{ p: p.costura, cerrada: true }];
+  const r = []; let a = null; for (let i = 0; i < n; i++) { const l = L[(k + i) % n]; if (no(l)) { a = null; continue; } if (!a || !!a.dobla !== !!l.espejo) r.push(a = { p: [], cerrada: false, dobla: !!l.espejo }); a.p.push(...l.p); } return r;
+};
 // El punto del contorno más cercano a `q`, con la dirección hacia adentro
 export function orilla(P, q) { let m = null; const s = area(P) > 0 ? 1 : -1; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], d = [b[0] - a[0], b[1] - a[1]], l = d[0] ** 2 + d[1] ** 2; if (l < 1e-6) continue; const k = Math.max(0, Math.min(1, ((q[0] - a[0]) * d[0] + (q[1] - a[1]) * d[1]) / l)), e = [a[0] + d[0] * k, a[1] + d[1] * k], D = Math.hypot(e[0] - q[0], e[1] - q[1]); if (!m || D < m.D) m = { D, e, n: [-d[1] * s / Math.sqrt(l), d[0] * s / Math.sqrt(l)] }; } return [...m.e, m.n]; }
 
