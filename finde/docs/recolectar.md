@@ -21,6 +21,7 @@
 | Kidz Playhouse | https://kidzplayhousegt.com |
 | Loops | https://loops.com.gt |
 | Ministerio de Cultura (parques y museos) | https://noticias.mcd.gob.gt |
+| Ministerio de Cultura, agenda cultural | https://agendacultural.mcd.gob.gt/ |
 | Municipalidad de Guatemala, Navidad | https://gis.muniguate.com/navidad/ |
 | Banco de Guatemala, museo | https://banguat.gob.gt/page/museo-numismatico-de-guatemala |
 | Publinews, turismo | https://www.publinews.gt/turismo/ |
