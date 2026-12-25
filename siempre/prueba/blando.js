@@ -13,7 +13,7 @@ function forma(c, plas) {
   if (plas && c.max > 0 && plas > 0) { const E = [co * T[0] + se * T[2] - 1, co * T[1] + se * T[3], -se * T[0] + co * T[2], -se * T[1] + co * T[3] - 1]; const g = plas; let S = c.S, D = [1 + E[0] * g, E[1] * g, E[2] * g, 1 + E[3] * g]; S = [D[0] * S[0] + D[1] * S[2], D[0] * S[1] + D[1] * S[3], D[2] * S[0] + D[3] * S[2], D[2] * S[1] + D[3] * S[3]]; const l = Math.hypot(S[0] - 1, S[1], S[2], S[3] - 1), k = l > c.max ? c.max / l : 1; c.S = [1 + (S[0] - 1) * k, S[1] * k, S[2] * k, 1 + (S[3] - 1) * k]; c.q = c.q0.map(([u, v]) => [(c.S[0] * u + c.S[1] * v) * c.chico, (c.S[2] * u + c.S[3] * v) * c.chico]); inversa(c); }
 }
 export function paso(m, h, cx) {
-  const T = []; for (const c of m.cs) for (const p of c.ps) { p.vy += 1500 * (c.peso ?? 1) * h; p.vx *= 0.985; p.vy *= 0.985; p.ox = p.x; p.oy = p.y; p.x += p.vx * h; p.y += p.vy * h; T.push(p); } m.pe[0].fill(0); m.pe[1].fill(0); m.carga = 0; for (const c of m.cs) c.pr = 0;
+  const T = []; for (const c of m.cs) for (const p of c.ps) { p.vy += (m.grav || 1500) * (c.peso ?? 1) * h; p.vx *= m.roce || 0.985; p.vy *= m.roce || 0.985; p.v0 = p.vy; p.ox = p.x; p.oy = p.y; p.x += p.vx * h; p.y += p.vy * h; T.push(p); } m.pe[0].fill(0); m.pe[1].fill(0); m.carga = 0; for (const c of m.cs) c.pr = 0;
   for (let it = 0; it < 4; it++) {
     T.sort((a, b) => a.x - b.x); for (let i = 0; i < T.length; i++) { const p = T[i]; for (let j = i + 1; j < T.length && T[j].x - p.x < 2 * R; j++) { const q = T[j]; if (q.c === p.c) continue; const dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy; if (d2 >= 4 * R * R || d2 < 1e-6) continue; const d = Math.sqrt(d2), z = (2 * R - d) / d * 0.42; { const u = 2 * R - d; p.c.pr += u; q.c.pr += u; } p.x -= dx * z; p.y -= dy * z; q.x += dx * z; q.y += dy * z; } }
     const H = m.mano; for (const p of T) { if (H) { const dx = p.x - H.x, dy = p.y - H.y, d = Math.hypot(dx, dy), r = H.r + R; if (d < r && d > 0.01) { const z = (r - d) / d; p.x += dx * z; p.y += dy * z; m.carga += r - d; p.c.pr += (r - d) * 0.8; } }
@@ -23,7 +23,7 @@ export function paso(m, h, cx) {
   }
   for (const c of m.cs) c.pre = (c.pre || 0) * 0.9 + c.pr / c.ps.length * 0.1; // cuánto la aprietan las demás
   for (const c of m.cs) if (!c.rota) c.S = c.S.map((v, i) => v + ((i % 3 ? 0 : 1) - v) * 0.0005); // poco a poco se repone
-  for (const c of m.cs) for (const p of c.ps) { p.vx = Math.max(-900, Math.min(900, (p.x - p.ox) / h)); p.vy = Math.max(-900, Math.min(900, (p.y - p.oy) / h)); }
+  for (const c of m.cs) for (const p of c.ps) { p.vx = Math.max(-900, Math.min(900, (p.x - p.ox) / h)); p.vy = Math.max(-900, Math.min(900, (p.y - p.oy) / h)); if (m.bota && !m.mano && p.v0 > 260 && p.y > PISO - R - 1) for (const q of c.ps) q.vy = Math.min(q.vy, -p.v0 * m.bota); }
   let to = 0; for (const s of [0, 1]) { const P = m.pared[s], e = m.pe[s]; for (let i = 0; i <= N; i++) { const en = i === N ? 0.35 : 1, meta = Math.min(60, (e[i] * 2 + (e[i - 1] || 0) + (e[i + 1] || 0)) * 2.4 * en); P[i] += (meta - P[i]) * (meta > P[i] ? 0.05 : 0.02); } for (let i = 1; i < N; i++) P[i] += ((P[i - 1] + P[i + 1]) / 2 - P[i]) * 0.3; for (let i = 0; i <= N; i++) to += P[i]; } m.estira = to / (2 * N + 2);
 }
 export const cima = m => { let y = PISO; for (const c of m.cs) for (const p of c.ps) y = Math.min(y, p.y - R); return y; };
