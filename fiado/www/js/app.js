@@ -136,9 +136,9 @@ const portada = () => `<header class="pasta"><div class="cab"><div class="leng">
     <button class="liga pasa" data-a="pasar">${et('yaTengo')}</button>${window.ejemploListo ? `<button class="liga pasa" data-a="ejemplo">${window.ejemploListo[db.idioma]}</button>` : ''}</main>`;
 // La muestra enseña la app en segundos: se dice como en el mostrador, la app hace la cuenta y, al pagar, se sella.
 const MUESTRA = {
-  es: { nombre: 'Doña Marta', items: [{ n: '3 Cocas', q: 3, u: 1200, c: 3600 }, { n: 'un cartón de huevos', q: 1, c: 3800 }], voz: ['Doña Marta, 3 Cocas de a 12 y un cartón de huevos 38', 'Doña Marta pagó todo'] },
-  en: { nombre: 'Martha', items: [{ n: '3 Cokes', q: 3, u: 1200, c: 3600 }, { n: 'eggs', q: 1, c: 3800 }], voz: ['Martha, 3 Cokes at 12 each and eggs 38', 'Martha paid it all'] },
-  ko: { nombre: '마르타', items: [{ n: '콜라 3개', q: 3, u: 1200, c: 3600 }, { n: '달걀 한 판', q: 1, c: 3800 }], voz: ['마르타 콜라 3개 12케찰씩, 달걀 한 판 38케찰', '마르타 다 갚았어'] }
+  es: { nombre: 'Doña Marta', items: [{ n: '3 aguas', q: 3, u: 500, c: 1500 }, { n: 'un cartón de huevos', q: 1, c: 3800 }], voz: ['Doña Marta, 3 aguas de a 5 y un cartón de huevos 38', 'Doña Marta pagó todo'] },
+  en: { nombre: 'Martha', items: [{ n: '3 waters', q: 3, u: 500, c: 1500 }, { n: 'eggs', q: 1, c: 3800 }], voz: ['Martha, 3 waters at 5 each and eggs 38', 'Martha paid it all'] },
+  ko: { nombre: '마르타', items: [{ n: '물 3개', q: 3, u: 500, c: 1500 }, { n: '달걀 한 판', q: 1, c: 3800 }], voz: ['마르타 물 3개 5케찰씩, 달걀 한 판 38케찰', '마르타 다 갚았어'] }
 };
 let vuelta = 0;
 async function muestra() {
