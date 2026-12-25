@@ -1,0 +1,47 @@
+name: emulador-firme
+# Prueba herramientas/emulador/firme.sh y las versiones nuevas de las acciones con el código actual de dos apps, sin tocar sus ramas.
+on:
+  push:
+    branches: ["claude/project-thread-guunke"]
+    paths: ["herramientas/emulador/**", ".github/workflows/emulador-firme.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: emulador-firme
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: membrete, rama: claude/project-thread-ut1xzq }
+          - { app: siempre, rama: claude/project-thread-u0su4i }
+    steps:
+      - uses: actions/checkout@v5
+        with: { path: yo }
+      - uses: actions/checkout@v5
+        with: { ref: "${{ matrix.rama }}", path: app }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm, cache-dependency-path: "app/${{ matrix.app }}/package-lock.json" }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Armar el APK
+        working-directory: app/${{ matrix.app }}
+        run: |
+          npm ci && npm run android && cd android
+          # Maven Central a veces contesta 429: se espera y se intenta una vez más
+          ./gradlew --no-daemon assembleDebug || { sleep 60; ./gradlew --no-daemon assembleDebug; }
+      - run: |
+          cp yo/herramientas/emulador/firme.sh app/${{ matrix.app }}/tests/firme.sh
+          sed -i '0,/^set -e/s/^set -e/. tests\/firme.sh\nset -e/' app/${{ matrix.app }}/tests/emulador.sh; head -6 app/${{ matrix.app }}/tests/emulador.sh | cut -c1-200
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          if [ ${{ matrix.app }} = membrete ]; then sudo apt-get install -y -qq poppler-utils && curl -fsSL https://get.maestro.mobile.dev | bash; fi
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, working-directory: "app/${{ matrix.app }}", script: bash tests/emulador.sh }
+      - if: always()
+        uses: actions/upload-artifact@v6
+        with: { name: "firme-${{ matrix.app }}", path: "app/${{ matrix.app }}/pruebas", if-no-files-found: ignore }
