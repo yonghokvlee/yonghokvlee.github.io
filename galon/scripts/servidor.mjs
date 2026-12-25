@@ -19,3 +19,5 @@ export const entrar = async (p) => {
   if (await p.getByTestId('intro').count()) await p.getByTestId('intro-saltar').click();
   await p.getByTestId('listo').waitFor();
 };
+/** Como si la persona ya hubiera contestado las preguntas del principio. */
+export const conPrefs = (p, x) => p.addInitScript((v) => { if (!localStorage.getItem('galon:prefs')) localStorage.setItem('galon:prefs', v); }, JSON.stringify({ visto: true, elegido: true, ...x }));

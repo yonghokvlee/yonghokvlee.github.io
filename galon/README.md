@@ -1,6 +1,6 @@
 # Galón Justo
 
-App para saber, parado frente a la bomba, si el precio del galón está caro, y si esta semana subió o bajó. Guatemala, Android y web, en español, inglés y coreano. Nombre provisional.
+App para saber hasta cuánto pagar por el galón, en qué gasolinera conviene echar y si el precio del rótulo está caro. Guatemala, Android y web, en español, inglés y coreano. Nombre provisional.
 
 ```
 npm ci
@@ -20,7 +20,9 @@ Pide `pdftotext` (paquete `poppler-utils`) para leer los PDF.
 
 - Promedio semanal de la capital (autoservicio).
 - Promedio por departamento, autoservicio y servicio completo.
+- Precio mínimo y máximo por departamento, para saber cuánto cuesta elegir mal.
 - Precio de referencia por municipio (autoservicio).
+- Las 30 gasolineras más baratas de la capital y alrededores, con nombre y dirección. Fuera de la capital el Ministerio no publica nombres. `datos/lugares.json` les pone un punto aproximado; una gasolinera que no esté ahí se ubica por zona y no muestra distancia.
 
 La referencia suele salir días después que el promedio de la capital. Mientras tanto se le suma el cambio de la capital y la app la llama "estimada". El servicio completo suma Q1.00, la diferencia aproximada que indica el informe ejecutivo.
 
@@ -33,9 +35,15 @@ La referencia suele salir días después que el promedio de la capital. Mientras
 | Algo caro | hasta Q1.00 sobre ese mismo tope |
 | Está caro | más que eso |
 
+`veredicto()` es la única fuente de esos números: “No pagués más de” es el tope de Normal, y “Caro desde” empieza donde termina Algo caro.
+
 Avisos: si la última semana se movió Q1 o más, o el dato tiene de 7 a 13 días, dice que es aproximado. Con 14 días o más no da veredicto.
 
 `cambia` en `datos/precios.json` es el día en que una ley mueve todos los precios de golpe. Desde ese día y hasta el siguiente informe de la capital, la app no da veredicto. Hoy vale 2027-07-01, fin de la exención del impuesto (Decreto 31-2026). Si la prorrogan, basta cambiar la fecha ahí.
+
+## Ubicación
+
+Opcional y aproximada (`ACCESS_COARSE_LOCATION`; la precisa está bloqueada en `app.json`). Se pide solo al tocar “¿Cuál me conviene desde aquí?”, vive en memoria y no se guarda ni se envía. El ahorro que muestra ya descuenta la gasolina de ir y volver: distancia en línea recta por 1.3, con el rendimiento que la persona haya puesto.
 
 ## Anuncios
 

@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Switch, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { activarAvisos, HAY_AVISOS } from './aviso';
-import { Boton, Enlace, Opciones, T } from './base';
-import type { Adivinas, Prefs } from './datos';
-import { fecha, q, serie, type Comb, type Datos, type Estacion, type Servicio } from './logica';
-import { Proxima, Resultados } from './Proxima';
+import { Opciones, T } from './base';
+import type { Prefs } from './datos';
+import { fecha, frescura, q, serie, suele, veredicto, type Comb, type Datos } from './logica';
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
 
@@ -44,36 +43,20 @@ function Grafica({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
     <T style={s.linea}>{l.some((o) => o.est) ? t.trazoEst : t.tocaGrafica}</T>
   </View>;
 }
-const mapa = (e: Estacion) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`gasolinera ${e[0]} ${e[1]}, ${e[2]}, ${e[3]}, Guatemala`)}`;
-function Baratas({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
-  const [serv, setServ] = useState<Servicio>(p.servicio), [todas, setTodas] = useState(false);
-  if (!d.baratas) return null;
-  const l = d.baratas[serv].filter((e) => e[4 + p.comb] !== null).sort((a, b) => (a[4 + p.comb] as number) - (b[4 + p.comb] as number));
-  return <View testID="baratas" style={s.bloque}>
-    <T accessibilityRole="header" style={s.titulo}>{t.baratas}</T>
-    <T style={s.gris}>{t.baratasSub(fecha(d.baratas.fecha, p.idioma))}</T>
-    <Opciones<Servicio> activa={serv} elegir={setServ} lista={[{ k: 'a', id: 'baratas-a', texto: t.auto }, { k: 'c', id: 'baratas-c', texto: t.completo }]} />
-    {l.slice(0, todas ? 99 : 5).map((e, i) => <Enlace key={i} testID={`estacion-${i}`} url={mapa(e)} style={s.estacion}>
-      <View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{e[1].replace(/^Estaci[oó]n (de Servicio )?/i, '').replace(/^./, (x) => x.toUpperCase())}</T><T style={s.gris}>{e[0]}, {e[2]}, {e[3]}</T></View><T style={s.precio}>{q(e[4 + p.comb] as number)}</T>
-    </Enlace>)}
-    <View style={{ flexDirection: 'row', marginTop: 12 }}><Boton testID="ver-todas" texto={todas ? t.verMenos : t.verTodas(l.length)} onPress={() => setTodas(!todas)} /></View>
-  </View>;
-}
-export function Precios({ d, p, t, cambiar, adivinas }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; adivinas: Adivinas }) {
-  const [no, setNo] = useState(false);
+export function Precios({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void }) {
+  const [no, setNo] = useState(false), h = frescura(d, Date.now()).estado === 'viejo' ? null : suele(d, p.comb);
   const avisos = async (si: boolean) => { const bien = await activarAvisos(si, t.canal, d); setNo(si && !bien); cambiar({ avisos: si && bien }); };
   return <View testID="precios" style={{ flexGrow: 1 }}>
-    <Resultados t={t} adivinas={adivinas} />
     <View style={s.pantalla}>
       <Opciones<Comb> oscuro activa={p.comb} elegir={(comb) => cambiar({ comb })} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `comb-${c}`, texto: t.comb[c] }))} />
+      {p.servicio === 'c' && frescura(d, Date.now()).estado !== 'viejo' && <T testID="en-completo" style={{ color: C.blanco, marginTop: 6 }}>{t.enCompleto(q(veredicto(d, p, p.comb, 'c', 30).techo))}</T>}
       <Grafica d={d} p={p} t={t} />
     </View>
-    <Proxima d={d} p={p} t={t} adivinas={adivinas} />
+    {h && <View style={[s.bloque, s.raya]}><T testID="suele">{t.suele(h.de10, h.veces, h.va === 'sube')}</T></View>}
     {HAY_AVISOS && <View style={[s.bloque, s.raya]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{t.avisar}</T><T style={s.gris}>{t.avisarSub}</T></View><Switch testID="avisos" accessibilityLabel={t.avisar} value={p.avisos} onValueChange={avisos} trackColor={{ true: C.bajo, false: C.gris }} thumbColor={C.blanco} style={{ minHeight: 44 }} /></View>
       {no && <Pressable testID="ajustes" accessibilityRole="button" onPress={() => { Linking.openSettings().catch(() => {}); }} style={{ minHeight: 44, justifyContent: 'center' }}><T>{t.avisarNo} <T style={{ fontFamily: F.fuerte, textDecorationLine: 'underline' }}>{t.ajustes}</T></T></Pressable>}
     </View>}
-    <Baratas d={d} p={p} t={t} />
   </View>;
 }
 const s = StyleSheet.create({
@@ -88,8 +71,5 @@ const s = StyleSheet.create({
   linea: { fontSize: 17, lineHeight: 22, color: C.tenue, marginTop: 2 },
   bloque: { paddingHorizontal: M, paddingVertical: 14 },
   raya: { borderBottomWidth: 1, borderColor: C.linea },
-  titulo: { fontFamily: F.fuerte, fontSize: 24, lineHeight: 30 },
   gris: { fontSize: 16, lineHeight: 21, color: C.gris },
-  estacion: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderColor: C.linea },
-  precio: { fontFamily: F.fuerte, fontSize: 21, lineHeight: 26 },
 });

@@ -10,6 +10,7 @@ from pathlib import Path
 
 BASE = 'https://mem.gob.gt/wp-content/uploads/'
 SALIDA = Path(__file__).parent.parent / 'datos' / 'precios.json'
+LUGARES = SALIDA.with_name('lugares.json')  # rumbo y posición aproximada de cada licencia, hecho a mano
 DIAS = 371  # un año de gráfica y una semana de margen
 DOCS = {
     'ejecutivo': 'INFORME-EJECUTIVO-DE-PRECIOS-DE-LOS-COMBUSTIBLES-{}.pdf',
@@ -56,9 +57,11 @@ def leer_ejecutivo(t):
 
 
 def leer_departamentos(t):
-    """{departamento: {'a': [súper, regular, diésel], 'c': [...]}}, promedios; a = autoservicio, c = servicio completo."""
+    """{departamento: {'a': [súper, regular, diésel], 'c': [...], 'ra': [[mínimo, máximo] por combustible], 'rc': [...]}}; a = autoservicio, c = servicio completo.
+
+    a y c son promedios. Un rango que no contiene a su promedio se deja en None."""
     t = t.split('MÁXIMOS Y MÍNIMOS', 1)[1]
-    r, dep = {}, None
+    r, extremos, dep = {}, {}, None
     for l in t.splitlines():
         if l.strip() in DEPTOS:
             dep = l.strip()
@@ -66,7 +69,14 @@ def leer_departamentos(t):
         if m and dep:
             v = [num(x) for x in m.groups()]
             r[dep] = {'a': v[:3], 'c': v[3:]}
+        m = re.match(r'\s*Precio (Máximo|Mínimo)\s+' + r'\s+'.join([Q] * 6), l)
+        if m and dep:
+            extremos.setdefault(dep, {})[m[1]] = [num(x) for x in m.groups()[1:]]
     assert len(r) == 22 and all(all(map(valido, x['a'])) for x in r.values()), f'{len(r)} departamentos'
+    for dep, x in r.items():
+        lo, hi, medio = extremos.get(dep, {}).get('Mínimo', [None] * 6), extremos.get(dep, {}).get('Máximo', [None] * 6), x['a'] + x['c']
+        v = [[a, b] if valido(a) and valido(b) and valido(m) and a <= m <= b else None for a, b, m in zip(lo, hi, medio)]
+        x['ra'], x['rc'] = v[:3], v[3:]
     return r
 
 
@@ -85,8 +95,34 @@ def leer_referencia(t):
     return r
 
 
+ARREGLOS = [(r'\bCombuestiles\b', 'Combustibles'), (r'\bZaona\b', 'Zona'), (r'\bColnina\b', 'Colonia'), (r'\bEm (?=[Cc]arretera)', ''), (r'\bEstacion\b', 'Estación'), (r'\bCristobal\b', 'Cristóbal'), (r'\bKil[oó]metro\b', 'Km'),
+            (r'\bNumero\b', 'Número'), (r'\bRaul\b', 'Raúl'), (r'\bMaria\b', 'María'), (r'\bAmatitlan\b', 'Amatitlán'), (r'\bLandivar\b', 'Landívar'), (r'\bTrebol\b', 'Trébol'), (r'\bCotio\b', 'Cotió'), (r'\bMartin\b', 'Martín'), (r'\bJose\b', 'José'),
+            (r'\b[Aa]ve?\.(?=\S)', 'Avenida '), (r'\bAve?\b\.?', 'Avenida'), (r'(\d+)[aA]\. ?(?=Avenida|Calle)', r'\1 '), (r'"([a-z])"', lambda m: m[1].upper()), (r'\bApartamento a\b', 'Apartamento A'), (r'\bQue Conduce\b', 'que conduce'), (r'\s+', ' ')]
+
+
+def limpiar(s):
+    """Corrige errores de digitación y tildes que el informe repite, sin tocar números."""
+    for a, b in ARREGLOS:
+        s = re.sub(a, b, s)
+    return s.strip(' ,"')
+
+
+# Rumbos para una estación que todavía no está en lugares.json, por municipio o por zona de la capital
+POR_MUN = {'Mixco': 'roosevelt', 'San Miguel Petapa': 'petapa', 'Villa Nueva': 'villanueva', 'Villa Canales': 'villanueva', 'Amatitlán': 'villanueva', 'Santa Catarina Pinula': 'salvador', 'Fraijanes': 'salvador', 'San José Pinula': 'salvador', 'Palencia': 'atlantico', 'San José del Golfo': 'atlantico'}
+POR_ZONA = {1: 'centro', 2: 'centro', 3: 'centro', 4: 'centro', 5: 'centro', 6: 'atlantico', 7: 'roosevelt', 8: 'centro', 9: 'zona10', 10: 'zona10', 11: 'batres', 12: 'petapa', 13: 'zona10', 14: 'zona10', 15: 'zona10', 16: 'zona10', 17: 'atlantico', 18: 'atlantico', 19: 'roosevelt', 21: 'petapa', 24: 'atlantico', 25: 'atlantico'}
+
+
+def ubicar(e, lugares):
+    """[rumbo, longitud, latitud]; la posición es None si no se conoce y el rumbo es '' si no hay cómo saberlo."""
+    if e[7] in lugares:
+        return (lugares[e[7]] + [None, None])[:3]
+    texto, zona = simple(f'{e[1]} {e[2]}'), re.search(r'Zona (\d+)', e[2])
+    rumbo = 'sancristobal' if 'cristobal' in texto else 'batres' if 'batres' in texto else 'petapa' if 'petapa' in texto else POR_MUN.get(e[3]) or (POR_ZONA.get(int(zona[1]), '') if zona and e[3] == 'Guatemala' else '')
+    return [rumbo, None, None]
+
+
 def leer_baratas(t):
-    """Las 15 estaciones más baratas de la capital y alrededores en cada servicio: {'a': [[marca, nombre, dirección, municipio, súper, regular, diésel], ...], 'c': [...]}.
+    """Las 15 estaciones más baratas de la capital y alrededores en cada servicio: {'a': [[marca, nombre, dirección, municipio, súper, regular, diésel, licencia], ...], 'c': [...]}.
 
     Lee la salida de `pdftotext -bbox`: con la posición de cada palabra se separan columnas que en el texto corrido quedan pegadas."""
     ps = [(float(m[1]), float(m[2]), html.unescape(m[4])) for m in re.finditer(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)"[^>]*>([^<]*)</word>', t)]
@@ -119,8 +155,9 @@ def leer_baratas(t):
             fin = sorted((x for x, yy, _ in ws if dir_ <= x < pre and abs(yy - y) < 2.5))[-len(mun.split())]
             precios = re.findall(r'\d+\.\d+|--|N/?[VD]', une(pre - 25, 1e9, True))
             assert len(precios) == 3, precios
-            lista.append([titulo(une(lic + 1, nom)), titulo(une(nom, dir_).strip('" ')), titulo(une(dir_, fin)), mun, *map(num, precios)])
-        assert all(all(x[:4]) and any(x[4:]) and all(v is None or valido(v) for v in x[4:]) for x in lista), 'estación incompleta'
+            codigo = next(p for x, yy, p in ws if p.startswith('ES-') and yy == y)
+            lista.append([titulo(une(lic + 1, nom)), limpiar(titulo(une(nom, dir_).strip('" '))), limpiar(titulo(une(dir_, fin))), mun, *map(num, precios), codigo])
+        assert all(all(x[:4]) and any(x[4:7]) and all(v is None or valido(v) for v in x[4:7]) for x in lista), 'estación incompleta'
         r[k] = lista
     return r
 
@@ -162,6 +199,7 @@ def bajar(doc, fecha):
 def main():
     d = json.loads(SALIDA.read_text()) if SALIDA.exists() else {'version': 1, 'capital': {}, 'departamentos': {}, 'referencia': {'fecha': '', 'municipios': {}}}
     antes = json.dumps(d, sort_keys=True)
+    lugares = json.loads(LUGARES.read_text())
     ahora = dt.datetime.now(dt.timezone(dt.timedelta(hours=-6)))
     hoy = ahora.date()
     tope = dt.date.fromisoformat(sys.argv[sys.argv.index('--desde') + 1]) if '--desde' in sys.argv else hoy - dt.timedelta(days=16)
@@ -187,7 +225,10 @@ def main():
                 if not any(abs((dt.date.fromisoformat(f) - dt.date.fromisoformat(y)).days) <= 2 for y in d['capital']):
                     d['capital'][f] = x['Guatemala']['a']
             elif doc == 'baratas':
-                d['baratas'] = {'fecha': f, **x}
+                d['baratas'] = {'fecha': f, **{k: [[*e[:7], *ubicar(e, lugares)] for e in l] for k, l in x.items()}}
+                nuevas = [e[7] for l in x.values() for e in l if e[7] not in lugares]
+                if nuevas:
+                    print('::notice::sin posición en lugares.json:', *sorted(set(nuevas)))
             else:
                 d['referencia'] = {'fecha': f, 'municipios': x}
             print('nuevo:', doc, f)
@@ -196,9 +237,10 @@ def main():
             print('::warning::', doc, f, type(e).__name__, e)
     for k in ('capital', 'departamentos'):
         d[k] = {f: x for f, x in sorted(d[k].items()) if f >= (hoy - dt.timedelta(days=DIAS)).isoformat()}
-    for f in list(d['departamentos'])[:-1]:  # del pasado solo se usa el autoservicio, para la gráfica
+    for f in list(d['departamentos'])[:-1]:  # del pasado solo se usa el promedio de autoservicio, para la gráfica
         for x in d['departamentos'][f].values():
-            x.pop('c', None)
+            for k in ('c', 'ra', 'rc'):
+                x.pop(k, None)
     if json.dumps(d, sort_keys=True) != antes:
         d['actualizado'] = ahora.isoformat(timespec='minutes')
         SALIDA.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')) + '\n')

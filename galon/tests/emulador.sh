@@ -18,13 +18,16 @@ trap 'r=$?; [ $r -eq 0 ] || { echo "== falló con $r; en pantalla:"; for f in pr
 for _ in 1 2 3 4 5 6; do sleep 8; ver lamina; grep -q 'resource-id="intro-saltar"' pruebas/lamina.xml && break; done
 grep -q 'resource-id="intro-saltar"' pruebas/lamina.xml
 tocar intro-saltar lamina
-for _ in 1 2 3; do sleep 3; ver inicio; grep -q 'resource-id="semana-cambio"' pruebas/inicio.xml && break; done
-grep -q 'resource-id="semana-cambio"' pruebas/inicio.xml
-# Marca el promedio que la misma app muestra, así la prueba sirve con cualquier precio
-P4=$(grep -o '<node[^>]*resource-id="semana-precio"[^>]*' pruebas/inicio.xml | grep -o 'Q[0-9][0-9]\.[0-9][0-9]' | head -1 | tr -dc 0-9); echo "precio: $P4"; [ ${#P4} -eq 4 ]
-for t in $(echo "$P4" | grep -o .); do tocar "t-$t" inicio; done
-ver primera
-tocar primera-a primera
+for _ in 1 2 3; do sleep 3; ver inicio; grep -q 'resource-id="limite"' pruebas/inicio.xml && break; done
+# Marca el límite que la misma app muestra, así la prueba sirve con cualquier precio
+P4=$(grep -o '<node[^>]*resource-id="limite"[^>]*' pruebas/inicio.xml | grep -o 'Q[0-9][0-9]\.[0-9][0-9]' | head -1 | tr -dc 0-9); echo "precio: $P4"; [ ${#P4} -eq 4 ]
+# Con el permiso dado y un punto en la capital, dice cuál conviene
+adb shell pm grant "$P" android.permission.ACCESS_COARSE_LOCATION
+adb emu geo fix -90.51 14.61 || true
+tocar cerca inicio; sleep 14; ver cerca
+grep -qE 'resource-id="(mejor|sin-ubicacion)"' pruebas/cerca.xml
+tocar ir-revisar cerca; ver teclado
+for t in $(echo "$P4" | grep -o .); do tocar "t-$t" teclado; done
 ver respuesta
 adb logcat -d | grep -E "FATAL EXCEPTION|ReactNativeJS" | tail -30 > pruebas/registro.txt || true
 ! grep -q "FATAL EXCEPTION" pruebas/registro.txt

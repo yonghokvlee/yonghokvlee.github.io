@@ -7,7 +7,7 @@ import { mov } from './movimiento';
 const punto = (r: number, g: number) => { const a = (g * Math.PI) / 180; return `${(60 + r * Math.sin(a)).toFixed(1)} ${(60 - r * Math.cos(a)).toFixed(1)}`; };
 const MARCAS = Array.from({ length: 13 }, (_, i) => -78 + i * 13);
 /** Grados de la aguja: cada veredicto tiene su tramo y dentro de él se mueve con la diferencia por galón. */
-const TRAMO: Record<Nivel, [number, number, number, number]> = { bueno: [-1.5, 0.1, -72, -26], normal: [0, 1.5, -10, 10], algo: [0.1, 1.5, 24, 44], caro: [1, 4, 54, 74] };
+const TRAMO: Record<Nivel, [number, number, number, number]> = { bueno: [-1.5, 0.1, -72, -26], normal: [-0.2, 0.2, -10, 10], algo: [0.2, 1, 24, 44], caro: [1, 4, 54, 74] };
 /** Aguja como la del tanque: a la izquierda barato, a la derecha caro. Arranca en vacío, sube y se pasa un poco, como una de verdad. */
 export function Medidor({ dif, nivel, color, k = 1 }: { dif: number; nivel: Nivel; color: string; k?: number }) {
   const [a, b, x0, x1] = TRAMO[nivel], g = x0 + Math.max(0, Math.min(1, (dif - a) / (b - a))) * (x1 - x0), giro = useRef(new Animated.Value(-78)).current;

@@ -13,9 +13,10 @@ import { MisCargas } from './src/Cargas';
 import { Precios } from './src/Precios';
 import { Intro } from './src/Intro';
 import { Consulta } from './src/Consulta';
-import { useAdivina, useCargas, useDatos, usePrefs } from './src/datos';
+import { Hoy } from './src/Hoy';
+import { useCargas, useDatos, usePrefs } from './src/datos';
 import { preguntarMovimiento } from './src/movimiento';
-import { IDIOMAS, Lugar } from './src/Lugar';
+import { Ajustes, Lugar } from './src/Lugar';
 import { C, F, M } from './src/tema';
 import { TEXTOS } from './src/textos';
 
@@ -24,7 +25,7 @@ const FUENTE = 'https://mem.gob.gt/que-hacemos/hidrocarburos/comercializacion-do
 
 export default function App() {
   const [letra, error] = useFonts({ [F.medio]: BarlowCondensed_500Medium, [F.fuerte]: BarlowCondensed_700Bold, [F.bomba]: require('./assets/letra/DSEG7Classic-Bold.ttf') });
-  const { datos: d, leidos } = useDatos(), { prefs: p, cambiar } = usePrefs(), [lugar, setLugar] = useState(false), [mira, setMira] = useState(false), [sec, setSec] = useState<Seccion>('revisar'), cargas = useCargas(), adivinas = useAdivina(d);
+  const { datos: d, leidos } = useDatos(), { prefs: p, cambiar } = usePrefs(), [hoja, setHoja] = useState<'' | 'lugar' | 'ajustes'>(''), [mira, setMira] = useState(false), [sec, setSec] = useState<Seccion>('hoy'), cargas = useCargas();
   const rollo = useRef<ScrollViewInstance>(null);
   useEffect(() => { preguntarMovimiento().then(() => setMira(true)); }, []);
   const listo = (letra || !!error) && !!p && mira && leidos;
@@ -32,23 +33,26 @@ export default function App() {
   if (!listo) return null;
   const t = TEXTOS[p.idioma];
   if (!p.visto) return <SafeAreaProvider><Intro d={d} p={p} t={t} cambiar={cambiar} /></SafeAreaProvider>;
+  const ir = (x: Seccion) => { setSec(x); rollo.current?.scrollTo({ y: 0, animated: false }); };
   return <SafeAreaProvider><SafeAreaView testID="listo" style={{ flex: 1, backgroundColor: C.papel }}>
     <StatusBar style="dark" />
     <ScrollView ref={rollo} keyboardShouldPersistTaps="handled" contentContainerStyle={s.cuerpo}>
       <View style={[s.cabeza, !p.elegido && { backgroundColor: C.ambar }]}>
-        <Pressable testID="abrir-lugar" accessibilityRole="button" accessibilityLabel={`${p.mun}, ${t.tanque(p.tanque)}. ${t.cambiar}`} onPress={() => setLugar(true)} style={s.lugar}>
+        <Pressable testID="abrir-lugar" accessibilityRole="button" accessibilityLabel={`${p.mun}. ${t.cambiar}`} onPress={() => setHoja('lugar')} style={s.lugar}>
           {!p.elegido && <T testID="donde">{t.donde}</T>}<T style={s.mun}>{p.mun}</T><Icono de="abajo" tam={20} />
         </Pressable>
-        <Pressable testID="abrir-idioma" accessibilityRole="button" accessibilityLabel="Español, English, 한국어" onPress={() => setLugar(true)} style={s.idioma}><T style={s.idiomaT}>{IDIOMAS.find((x) => x.k === p.idioma)!.texto}</T></Pressable>
+        <Pressable testID="abrir-ajustes" accessibilityRole="button" onPress={() => setHoja('ajustes')} style={s.idioma}><T style={s.idiomaT}>{t.ajustesT}</T></Pressable>
       </View>
-      {sec === 'revisar' ? <Consulta d={d} p={p} t={t} cambiar={cambiar} elegirLugar={() => setLugar(true)} cargas={cargas} ir={setSec} />
-        : sec === 'precios' ? <Precios d={d} p={p} t={t} cambiar={cambiar} adivinas={adivinas} />
+      {sec === 'hoy' ? <Hoy d={d} p={p} t={t} cambiar={cambiar} ir={ir} />
+        : sec === 'revisar' ? <Consulta d={d} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} />
+        : sec === 'precios' ? <Precios d={d} p={p} t={t} cambiar={cambiar} />
         : sec === 'calcular' ? <Calcular d={d} p={p} t={t} cambiar={cambiar} />
-        : <MisCargas p={p} t={t} cargas={cargas} ir={setSec} />}
-      <Enlace testID="fuente" url={FUENTE} style={s.pie}><T style={s.pieT}>{t.manejo} {t.fuente} <T style={[s.pieT, { textDecorationLine: 'underline' }]}>{t.verFuente}</T></T></Enlace>
+        : <MisCargas p={p} t={t} cargas={cargas} ir={ir} />}
+      {sec === 'hoy' && <Enlace testID="fuente" url={FUENTE} style={s.pie}><T style={s.pieT}>{t.manejo} {t.fuente} <T style={[s.pieT, { textDecorationLine: 'underline' }]}>{t.verFuente}</T></T></Enlace>}
     </ScrollView>
-    <Barra t={t} nuevo={adivinas.lista.some((x) => x.fue && !x.vista)} activa={sec} ir={(x) => { setSec(x); rollo.current?.scrollTo({ y: 0, animated: false }); }} />
-    {lugar && <Lugar d={d} p={p} t={t} cambiar={cambiar} cerrar={() => setLugar(false)} />}
+    <Barra t={t} activa={sec} ir={ir} />
+    {hoja === 'lugar' && <Lugar d={d} p={p} t={t} cambiar={cambiar} cerrar={() => setHoja('')} />}
+    {hoja === 'ajustes' && <Ajustes p={p} t={t} cambiar={cambiar} cerrar={() => setHoja('')} />}
   </SafeAreaView></SafeAreaProvider>;
 }
 const s = StyleSheet.create({

@@ -2,18 +2,18 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import incluidos from '../datos/precios.json';
-import { hoyEs, leerDatos, resolver, type Adivina, type Carga, type Comb, type Datos, type Idioma, type Lugar, type Servicio } from './logica';
+import { hoyEs, leerDatos, type Carga, type Comb, type Datos, type Idioma, type Lugar, type Servicio } from './logica';
 
 /** Se publica con el sitio: los precios cambian sin subir otra versión a Play. */
 const URL_DATOS = 'https://yonghokvlee.github.io/galon/datos/precios.json';
 export const URL_PRIVACIDAD = 'https://yonghokvlee.github.io/galon/tienda/privacidad.html';
-const K_DATOS = 'galon:datos', K_PREFS = 'galon:prefs', K_CARGAS = 'galon:cargas', K_ADIVINA = 'galon:adivina';
-export type Prefs = Lugar & { idioma: Idioma; comb: Comb; servicio: Servicio; tanque: number; elegido: boolean; visto: boolean; rinde: number; avisos: boolean };
-const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, elegido: false, visto: false, rinde: 0, avisos: false };
+const K_DATOS = 'galon:datos', K_PREFS = 'galon:prefs', K_CARGAS = 'galon:cargas';
+export type Prefs = Lugar & { idioma: Idioma; comb: Comb; servicio: Servicio; tanque: number; elegido: boolean; visto: boolean; rinde: number; avisos: boolean; area: string };
+const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, elegido: false, visto: false, rinde: 0, avisos: false, area: '' };
 export const TANQUE = { min: 1, max: 60 };
-/** Tamaños aproximados para empezar; se ajustan galón por galón en la pantalla del lugar. */
+/** Tamaños aproximados para empezar; se ajustan galón por galón en los ajustes. */
 export const AUTOS = [['moto', 3], ['carro', 12], ['pickup', 18]] as const;
-/** La primera vez usa el idioma del teléfono; se cambia en la pantalla del lugar. */
+/** La primera vez usa el idioma del teléfono; se cambia en los ajustes. */
 const delTelefono = (): Idioma => { try { const l = Intl.DateTimeFormat().resolvedOptions().locale.slice(0, 2); return l === 'ko' || l === 'en' ? l : 'es'; } catch { return 'es'; } };
 /** Kilómetros por galón comunes para empezar, según el tamaño del tanque. Son una idea; la persona pone el suyo. */
 export const rindeDe = (p: Prefs) => p.rinde || (p.tanque <= 5 ? 110 : p.tanque <= 15 ? 38 : 28);
@@ -50,7 +50,7 @@ export function usePrefs() {
         idioma: ['es', 'en', 'ko'].includes(x?.idioma) ? x.idioma : delTelefono(),
         dep: hay ? x.dep : INICIAL.dep, mun: hay ? x.mun : INICIAL.mun,
         comb: [0, 1, 2].includes(x?.comb) ? x.comb : INICIAL.comb,
-        elegido: x?.elegido === true, rinde: x?.rinde > 0 && x?.rinde <= 400 ? x.rinde : 0, avisos: x?.avisos === true, visto: x?.visto === true || x?.elegido === true,
+        elegido: x?.elegido === true, rinde: x?.rinde > 0 && x?.rinde <= 400 ? x.rinde : 0, avisos: x?.avisos === true, visto: x?.visto === true || x?.elegido === true, area: typeof x?.area === 'string' ? x.area : '',
         servicio: x?.servicio === 'c' ? 'c' : 'a',
         tanque: x?.tanque >= TANQUE.min && x?.tanque <= TANQUE.max ? x.tanque : INICIAL.tanque,
       });
@@ -63,6 +63,7 @@ export function usePrefs() {
   });
   return { prefs, cambiar };
 }
+const galDe = (monto: number, precio: number) => Math.round((monto / precio) * 1e4) / 1e4;
 /** Las cargas anotadas, de la más nueva a la más vieja. Se quedan en el teléfono. */
 export function useCargas() {
   const [lista, setLista] = useState<Carga[]>([]);
@@ -70,24 +71,12 @@ export function useCargas() {
   const poner = (f: (l: Carga[]) => Carga[]) => setLista((l) => { const n = f(l).sort((a, b) => b.id - a.id).slice(0, 1000); AsyncStorage.setItem(K_CARGAS, JSON.stringify(n)).catch(() => {}); return n; });
   return {
     lista,
-    anotar: (x: Omit<Carga, 'id' | 'f'>) => { const id = Date.now(); poner((l) => [{ ...x, id, f: hoyEs(id) }, ...l]); },
-    cambiarGal: (id: number, gal: number) => poner((l) => l.map((x) => (x.id === id ? { ...x, gal: Math.round(Math.min(TANQUE.max, Math.max(0.5, gal)) * 10) / 10 } : x))),
+    /** Con `monto`, los galones salen de lo que pagó. */
+    anotar: ({ monto, ...x }: Omit<Carga, 'id' | 'f' | 'gal'> & ({ gal: number; monto?: never } | { monto: number; gal?: never })) => { const id = Date.now(); const gal = x.gal ?? galDe(monto!, x.precio); poner((l) => [{ ...x, gal, id, f: hoyEs(id) }, ...l]); },
+    /** Corrige lo que se pagó; los galones salen de ahí. */
+    corregir: (id: number, monto: number) => poner((l) => l.map((x) => (x.id === id && monto > 0 ? { ...x, gal: galDe(monto, x.precio) } : x))),
     quitar: (id: number) => poner((l) => l.filter((x) => x.id !== id)),
     devolver: (x: Carga) => poner((l) => [x, ...l]),
   };
 }
 export type Cargas = ReturnType<typeof useCargas>;
-/** Las apuestas sin dinero sobre la próxima semana. Se resuelven solas cuando llega el informe. */
-export function useAdivina(d: Datos) {
-  const [lista, setLista] = useState<Adivina[]>([]), [leida, setLeida] = useState(false);
-  const guardar = (l: Adivina[]) => { AsyncStorage.setItem(K_ADIVINA, JSON.stringify(l)).catch(() => {}); return l; };
-  useEffect(() => { json(K_ADIVINA).then((x) => { if (Array.isArray(x)) setLista(x.filter((y) => typeof y?.base === 'string' && [0, 1, 2].includes(y?.comb) && ['sube', 'igual', 'baja'].includes(y?.va))); setLeida(true); }); }, []);
-  useEffect(() => { if (leida) setLista((l) => { const n = resolver(l, d); return n === l ? l : guardar(n); }); }, [d, leida]);
-  const base = Object.keys(d.capital).sort().at(-1)!;
-  return {
-    lista, base,
-    elegir: (x: Omit<Adivina, 'base'>) => setLista((l) => guardar([{ ...x, base }, ...l.filter((y) => y.fue || y.base !== base || y.comb !== x.comb)].slice(0, 200))),
-    ver: () => setLista((l) => (l.some((x) => x.fue && !x.vista) ? guardar(l.map((x) => (x.fue ? { ...x, vista: true } : x))) : l)),
-  };
-}
-export type Adivinas = ReturnType<typeof useAdivina>;

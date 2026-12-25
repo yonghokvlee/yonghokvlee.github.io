@@ -2,15 +2,19 @@ import type { ReactNode } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type TextProps, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { C, F } from './tema';
+/** En coreano la línea se corta entre palabras, no en medio de una: un carácter invisible une las sílabas. */
+const unir = (x: ReactNode): ReactNode => (Array.isArray(x) ? x.map(unir) : typeof x === 'string' ? x.replace(/([가-힣])(?=[가-힣])/g, '$1\u2060') : x);
 const hangul = (x: ReactNode): boolean => (Array.isArray(x) ? x.some(hangul) : typeof x === 'string' && /[가-힣]/.test(x));
 /** La letra de la app no trae coreano: en ese caso usa la del sistema, para que las negritas sigan siendo negritas. */
-export function T({ style, ...p }: TextProps) {
+export function T({ style, children, ...p }: TextProps) {
   const e = StyleSheet.flatten([s.t, style])!;
-  return <Text maxFontSizeMultiplier={1.3} {...p} style={hangul(p.children) ? { ...e, fontFamily: undefined, fontWeight: e.fontFamily === F.fuerte ? '700' : '400', fontSize: Math.round(e.fontSize! * 0.88) } : e} />;
+  const ko = hangul(children);
+  return <Text maxFontSizeMultiplier={1.3} {...p} style={ko ? { ...e, fontFamily: undefined, fontWeight: e.fontFamily === F.fuerte ? '700' : '400', fontSize: Math.round(e.fontSize! * 0.88), ...(Platform.OS === 'web' && { wordBreak: 'keep-all' as never }) } : e}>{ko ? (Platform.OS === 'web' ? children : unir(children)) : children}</Text>;
 }
 
 /** Trazos de Iconoir (MIT, ver CREDITOS.md); el de borrar es propio, con el mismo grosor. */
-const TRAZOS = { abajo: 'M6 9L12 15L18 9', borrar: 'M8.5 5.5H20V18.5H8.5L3 12Z M11.5 9.5L16.5 14.5M16.5 9.5L11.5 14.5', listo: 'M5 13L9 17L19 7', mas: 'M6 12H18M12 6V18', menos: 'M6 12H18',
+const TRAZOS = { abajo: 'M6 9L12 15L18 9', derecha: 'M9 6L15 12L9 18',
+  hoy: 'M20 10C20 14.4183 12 22 12 22C12 22 4 14.4183 4 10C4 5.58172 7.58172 2 12 2C16.4183 2 20 5.58172 20 10ZM12 11C12.5523 11 13 10.5523 13 10C13 9.44772 12.5523 9 12 9C11.4477 9 11 9.44772 11 10C11 10.5523 11.4477 11 12 11Z', borrar: 'M8.5 5.5H20V18.5H8.5L3 12Z M11.5 9.5L16.5 14.5M16.5 9.5L11.5 14.5', listo: 'M5 13L9 17L19 7', mas: 'M6 12H18M12 6V18', menos: 'M6 12H18',
   revisar: 'M12 4L12 8M4 8L6.5 10.5M17.5 10.5L20 8M3 17H6M12 17L13 11M18 17H21M8.5 20.001H4C2.74418 18.3295 2 16.2516 2 14C2 8.47715 6.47715 4 12 4C17.5228 4 22 8.47715 22 14C22 16.2516 21.2558 18.3295 20 20.001L15.5 20M12 23C13.6569 23 15 21.6569 15 20C15 18.3431 13.6569 17 12 17C10.3431 17 9 18.3431 9 20C9 21.6569 10.3431 23 12 23Z',
   precios: 'M20 20H4V4M4 16.5L12 9L15 12L19.5 7.5',
   calcular: 'M1 21V3C1 1.89543 1.89543 1 3 1H21C22.1046 1 23 1.89543 23 3V21C23 22.1046 22.1046 23 21 23H3C1.89543 23 1 22.1046 1 21ZM15 7L17 7H19M15 15.5H17L19 15.5M15 18.5H17H19M5 7H7M9 7H7M7 7V5M7 7V9M5.58609 18.4142L7.0003 17M8.41452 15.5858L7.0003 17M7.0003 17L5.58609 15.5858M7.0003 17L8.41452 18.4142',
@@ -26,17 +30,26 @@ export function Opciones<K extends string | number>({ lista, activa, elegir, osc
 }
 /** Abre una página fuera de la app. En la web es un enlace de verdad, para que el navegador no lo bloquee. */
 export const Enlace = ({ url, testID, style, children }: { url: string; testID: string; style?: StyleProp<ViewStyle>; children: ReactNode }) => <Pressable testID={testID} accessibilityRole="link" style={style} {...(Platform.OS === 'web' ? { href: url, hrefAttrs: { target: '_blank', rel: 'noopener' } } : { onPress: () => { Linking.openURL(url).catch(() => {}); } })}>{children}</Pressable>;
+/** Un precio con los segmentos apagados detrás, como en la bomba. */
+export const Bomba = ({ id, texto, lee, bajo }: { id: string; texto: string; lee: string; bajo?: boolean }) => <View testID={id} accessible accessibilityLabel={lee} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+  <T maxFontSizeMultiplier={1} style={s.moneda}>Q</T>
+  <View><T aria-hidden maxFontSizeMultiplier={1} style={[s.numero, s.fantasma, bajo && s.bajo]}>{'88.88'}</T><T maxFontSizeMultiplier={1} style={[s.numero, bajo && s.bajo]}>{texto}</T></View>
+</View>;
 export function Boton({ texto, onPress, fuerte, testID }: { texto: string; onPress: () => void; fuerte?: boolean; testID: string }) {
   return <Pressable testID={testID} accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.boton, fuerte ? { backgroundColor: C.noche } : { borderColor: C.tinta, borderWidth: 1.5 }, pressed && { opacity: 0.7 }]}>
     <T style={[s.botonT, fuerte && { color: C.blanco }]}>{texto}</T>
   </Pressable>;
 }
 const s = StyleSheet.create({
+  moneda: { fontFamily: F.fuerte, fontSize: 34, lineHeight: 40, color: C.ambar },
+  numero: { fontFamily: F.bomba, fontSize: 46, lineHeight: 68, letterSpacing: 0, color: C.ambar },
+  bajo: { lineHeight: 58 },
+  fantasma: { position: 'absolute', right: 0, color: '#22312D' },
   t: { fontFamily: F.medio, fontSize: 18, lineHeight: 24, color: C.tinta },
   fila: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24 },
   opcion: { minHeight: 44, minWidth: 44, justifyContent: 'center' },
   raya: { borderBottomWidth: 3, borderColor: 'transparent', paddingTop: 3 },
   opcionT: { fontSize: 19, lineHeight: 24 },
-  boton: { flex: 1, minHeight: 52, paddingHorizontal: 12, borderRadius: 3, justifyContent: 'center', alignItems: 'center' },
+  boton: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minHeight: 52, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 3, justifyContent: 'center', alignItems: 'center' },
   botonT: { fontFamily: F.fuerte, fontSize: 19, lineHeight: 24, textAlign: 'center' },
 });

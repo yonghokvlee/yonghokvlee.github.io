@@ -3,10 +3,15 @@ export type Trio = [number, number, number];
 export type Servicio = 'a' | 'c';
 /** Índice en cada trío: 0 súper, 1 regular, 2 diésel. */
 export type Comb = 0 | 1 | 2;
-/** `c` solo viene en el informe más reciente. */
-type DatosDepto = { a: Trio; c?: (number | null)[] };
-/** [marca, nombre, dirección, municipio, súper, regular, diésel] */
-export type Estacion = [string, string, string, string, number | null, number | null, number | null];
+/** El más barato y el más caro que encontró el Ministerio, por combustible. */
+type Rangos = ([number, number] | null)[];
+/** `c` y los rangos (`ra` autoservicio, `rc` servicio completo) solo vienen en el informe más reciente. */
+type DatosDepto = { a: Trio; c?: (number | null)[]; ra?: Rangos; rc?: Rangos };
+/** Rumbos de la capital, con las calles que la gente usa para ubicarse. */
+export const RUMBOS = ['centro', 'zona10', 'atlantico', 'roosevelt', 'sancristobal', 'batres', 'petapa', 'villanueva', 'salvador'] as const;
+export type Rumbo = (typeof RUMBOS)[number];
+/** [marca, nombre, dirección, municipio, súper, regular, diésel, rumbo, longitud, latitud]. La posición es aproximada y puede faltar. */
+export type Estacion = [string, string, string, string, number | null, number | null, number | null, string, number | null, number | null];
 export type Datos = {
   version: 1;
   actualizado: string;
@@ -34,7 +39,7 @@ export function leerDatos(x: any): Datos | null {
     if (deps.length !== 22 || !deps.every((d) => x.referencia.municipios[d].length && x.referencia.municipios[d].every((m: any) => typeof m[0] === 'string' && trio(m.slice(1))))) return null;
     if (!Object.keys(x.departamentos).length || !Object.values(x.departamentos).every((s: any) => deps.every((d) => trio(s[d]?.a)))) return null;
     // La lista de estaciones es un extra: si viene rota se quita, sin perder los precios
-    const est = (l: any) => Array.isArray(l) && l.length > 0 && l.every((e) => Array.isArray(e) && e.length === 7 && e.slice(0, 4).every((t) => typeof t === 'string') && e.slice(4).every((n) => n === null || (typeof n === 'number' && n > 10 && n < 80)));
+    const est = (l: any) => Array.isArray(l) && l.length > 0 && l.every((e) => Array.isArray(e) && e.length === 10 && [...e.slice(0, 4), e[7]].every((t) => typeof t === 'string') && e.slice(4, 7).every((n) => n === null || (typeof n === 'number' && n > 10 && n < 80)) && e.slice(8).every((n) => n === null || typeof n === 'number'));
     if (x.baratas && !(typeof x.baratas.fecha === 'string' && est(x.baratas.a) && est(x.baratas.c))) { const { baratas, ...y } = x; return y; }
     return x;
   } catch { return null; }
@@ -89,7 +94,8 @@ export function noticia(w: Semana, tanque: number): { de: 'semana' | 'mes' | 'na
 }
 
 export type Nivel = 'bueno' | 'normal' | 'algo' | 'caro';
-export type Veredicto = { nivel: Nivel; justo: number; promedio: number; dif: number; estimado: boolean; fecha: string };
+/** `techo` es lo que se cobra en la zona: lo mayor entre la referencia y el promedio. `limite` es hasta dónde sigue siendo normal; pasado `caro`, está caro. `dif` va contra el techo. */
+export type Veredicto = { nivel: Nivel; justo: number; promedio: number; techo: number; limite: number; caro: number; dif: number; estimado: boolean; fecha: string };
 /** Compara un precio con la referencia oficial del municipio y con el promedio que se cobra en el departamento. */
 export function veredicto(d: Datos, l: Lugar, c: Comb, s: Servicio, precio: number): Veredicto {
   const m = d.referencia.municipios[l.dep].find((x) => x[0] === l.mun) ?? d.referencia.municipios[l.dep][0];
@@ -97,22 +103,19 @@ export function veredicto(d: Datos, l: Lugar, c: Comb, s: Servicio, precio: numb
   const justo = r2((m[c + 1] as number) + mov + (s === 'c' ? EXTRA_COMPLETO : 0));
   const f = ultima(d.departamentos), x = d.departamentos[f][l.dep];
   const promedio = r2((s === 'c' ? x.c?.[c] ?? x.a[c] + EXTRA_COMPLETO : x.a[c]) + movido(d, f, c));
-  const techo = Math.max(justo, promedio);
-  const nivel: Nivel = precio <= justo + 0.1 ? 'bueno' : precio <= techo + 0.2 ? 'normal' : precio <= techo + 1 ? 'algo' : 'caro';
-  return { nivel, justo, promedio, dif: r2(precio - justo), estimado: ultima(d.capital) > d.referencia.fecha, fecha: d.referencia.fecha };
+  const techo = Math.max(justo, promedio), limite = r2(techo + 0.2), caro = r2(techo + 1);
+  const nivel: Nivel = precio <= justo + 0.1 ? 'bueno' : precio <= limite ? 'normal' : precio <= caro ? 'algo' : 'caro';
+  return { nivel, justo, promedio, techo, limite, caro, dif: r2(precio - techo), estimado: ultima(d.capital) > d.referencia.fecha, fecha: ultima(d.capital) };
 }
-const alto = (n: Nivel) => n === 'algo' || n === 'caro';
-/** Si con el otro servicio la conclusión cambia de cara a no caro (o al revés), devuelve ese otro nivel para preguntar. */
+/** Si con el otro servicio la conclusión sería otra, la devuelve: el mismo precio puede ser caro si uno se sirve y normal si lo atienden. */
 export function conOtroServicio(d: Datos, l: Lugar, c: Comb, s: Servicio, precio: number): Nivel | null {
   const n = veredicto(d, l, c, s === 'a' ? 'c' : 'a', precio).nivel;
-  return alto(n) !== alto(veredicto(d, l, c, s, precio).nivel) ? n : null;
+  return n !== veredicto(d, l, c, s, precio).nivel ? n : null;
 }
 /** ¿Se escribió mal? Más de 35 % lejos del precio esperado. */
 export const raro = (v: Veredicto, precio: number) => Math.abs(precio / v.justo - 1) > 0.35;
 
 export const q = (n: number) => `Q${Math.abs(n).toFixed(2)}`;
-/** Monto de un año llenando una vez por semana, redondeado: es una idea del tamaño, no una cuenta exacta. */
-export const anual = (porTanque: number) => `Q${(Math.round((Math.abs(porTanque) * 52) / 10) * 10).toLocaleString('en-US')}`;
 const MES = { es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
 export function fecha(f: string, i: Idioma, conAno = false) {
   const [a, m, d] = f.split('-').map(Number);
@@ -156,36 +159,44 @@ export function avisoDe(d: Datos, p: Lugar & { comb: Comb; tanque: number }, avi
   return { fecha: w.fecha, titulo: t.avisoT(t.comb[p.comb], q(w.cambio), sube), cuerpo: t.avisoC(p.tanque, q(w.cambio * p.tanque), sube, p.dep, q(w.precio)) };
 }
 
-export type Rumbo = 'sube' | 'igual' | 'baja';
-export const rumbo = (n: number): Rumbo => (Math.abs(n) < 0.05 ? 'igual' : n > 0 ? 'sube' : 'baja');
+/** Las estaciones más baratas de la capital que venden ese combustible, de menor a mayor precio. Con lista de dos semanas o más no hay ninguna. */
+export function estaciones(d: Datos, c: Comb, s: Servicio, ahora: number): Estacion[] {
+  if (!d.baratas || dias(d.baratas.fecha, ahora) >= 14) return [];
+  return d.baratas[s].filter((e) => e[4 + c] !== null).sort((a, b) => precioDe(a, c) - precioDe(b, c));
+}
+export const precioDe = (e: Estacion, c: Comb) => e[4 + c] as number;
+/** El precio más bajo de cada rumbo que tiene alguna estación en la lista. */
+export const porRumbo = (l: Estacion[], c: Comb) => RUMBOS.flatMap((r) => { const v = l.filter((e) => e[7] === r).map((e) => precioDe(e, c)); return v.length ? [{ r, v: Math.min(...v), n: v.length }] : []; });
+/** Las de la lista de servicio completo que cobran igual que lo usual en autoservicio. */
+export const atiendenIgual = (d: Datos, l: Lugar, c: Comb, ahora: number) => { const a = veredicto(d, l, c, 'a', 30).techo; return estaciones(d, c, 'c', ahora).filter((e) => precioDe(e, c) <= a + 0.05); };
+export type Aqui = { lon: number; lat: number };
+/** Kilómetros por calle, aproximados: la línea recta más un 30 %. */
+const trecho = (a: Aqui, lon: number, lat: number) => Math.max(0.1, Math.hypot((lon - a.lon) * 111.3 * Math.cos((a.lat * Math.PI) / 180), (lat - a.lat) * 110.6) * 1.3);
+export const km = (yo: Aqui, e: Estacion) => (e[8] === null || e[9] === null ? null : trecho(yo, e[8], e[9]));
+/** [departamento, cabecera, longitud, latitud], para saber cuál le queda más cerca a quien está fuera de la capital. */
+const CABECERAS: [string, string, number, number][] = [['Alta Verapaz', 'Cobán', -90.371, 15.47], ['Baja Verapaz', 'Salamá', -90.318, 15.103], ['Chimaltenango', 'Chimaltenango', -90.819, 14.661], ['Chiquimula', 'Chiquimula', -89.545, 14.8], ['El Progreso', 'Guastatoya', -90.069, 14.854], ['Escuintla', 'Escuintla', -90.785, 14.305], ['Guatemala', 'Guatemala', -90.513, 14.628], ['Huehuetenango', 'Huehuetenango', -91.471, 15.32], ['Izabal', 'Puerto Barrios', -88.595, 15.728], ['Jalapa', 'Jalapa', -89.989, 14.634], ['Jutiapa', 'Jutiapa', -89.896, 14.291], ['Petén', 'Flores', -89.893, 16.93], ['Quetzaltenango', 'Quetzaltenango', -91.518, 14.845], ['Quiché', 'Santa Cruz del Quiché', -91.149, 15.03], ['Retalhuleu', 'Retalhuleu', -91.677, 14.536], ['Sacatepéquez', 'Antigua Guatemala', -90.734, 14.557], ['San Marcos', 'San Marcos', -91.795, 14.965], ['Santa Rosa', 'Cuilapa', -90.299, 14.278], ['Sololá', 'Sololá', -91.183, 14.772], ['Suchitepéquez', 'Mazatenango', -91.503, 14.534], ['Totonicapán', 'Totonicapán', -91.361, 14.911], ['Zacapa', 'Zacapa', -89.53, 14.972]];
+export const cabeceraCerca = (yo: Aqui): Lugar => { const [dep, mun] = [...CABECERAS].sort((a, b) => trecho(yo, a[2], a[3]) - trecho(yo, b[2], b[3]))[0]; return { dep, mun }; };
+/** Lo que queda del ahorro después de pagar la gasolina de ir y volver. Primero la que más conviene; si a ninguna vale la pena desviarse, la más cercana. */
+export function convienen(l: Estacion[], c: Comb, yo: Aqui, usual: number, tanque: number, rinde: number, minimo: number) {
+  const r = l.map((e) => { const k = km(yo, e); return { e, km: k, neto: k === null ? null : r2((usual - precioDe(e, c)) * tanque - ((2 * k) / rinde) * usual) }; }), vale = r.some((x) => x.neto !== null && x.neto >= minimo);
+  return { vale, orden: r.sort((a, b) => (vale ? (b.neto ?? -1e9) - (a.neto ?? -1e9) : (a.km ?? 1e9) - (b.km ?? 1e9))) };
+}
+/** El más barato, el promedio y el más caro del departamento en el último informe, más lo que se movió la capital desde entonces, igual que el límite. */
+export function rango(d: Datos, dep: string, c: Comb, s: Servicio): { min: number; medio: number; max: number; fecha: string; estimado: boolean } | null {
+  const f = ultima(d.departamentos), x = d.departamentos[f][dep], v = (s === 'c' ? x.rc : x.ra)?.[c], medio = (s === 'c' ? x.c : x.a)?.[c], m = r2(movido(d, f, c));
+  return Array.isArray(v) && v.length === 2 && v.every((n) => n > 10 && n < 80) && medio ? { min: r2(v[0] + m), medio: r2(medio + m), max: r2(v[1] + m), fecha: ultima(d.capital), estimado: f < ultima(d.capital) } : null;
+}
+/** Municipios del departamento con la referencia más baja, contra la del municipio de la persona. */
+export const vecinos = (d: Datos, l: Lugar, c: Comb) => { const ms = d.referencia.municipios[l.dep], mio = (ms.find((m) => m[0] === l.mun) ?? ms[0])[c + 1] as number; return ms.map((m) => ({ mun: m[0], dif: r2((m[c + 1] as number) - mio) })).filter((x) => x.dif <= -0.05).sort((a, b) => a.dif - b.dif); };
+
 /** Qué pasó la semana siguiente, desde 2022, cuando el promedio de la capital se movió Q0.30 o más: [subió, siguió igual, bajó], por combustible y según hubiera subido o bajado. Sale de tests/historial.json. */
 const DESPUES: Record<Comb, { sube: [number, number, number]; baja: [number, number, number] }> = { 0: { sube: [39, 15, 18], baja: [15, 9, 55] }, 1: { sube: [43, 14, 18], baja: [17, 8, 54] }, 2: { sube: [42, 16, 17], baja: [15, 9, 65] } };
 /** Hacia dónde suele ir la próxima semana y en cuántas de cada diez veces. Con un cambio chico el historial no dice nada útil y devuelve null. */
-export function suele(d: Datos, c: Comb): { va: Rumbo; de10: number; veces: number; vino: 'sube' | 'baja' } | null {
+export function suele(d: Datos, c: Comb): { va: 'sube' | 'baja'; de10: number; veces: number; vino: 'sube' | 'baja' } | null {
   const f = Object.keys(d.capital).sort(), x = d.capital[f.at(-1)!][c] - d.capital[f.at(-2)!][c];
   if (Math.abs(x) < 0.295) return null;
   const vino = x > 0 ? 'sube' : 'baja', t = DESPUES[c][vino], veces = t[0] + t[1] + t[2], n = vino === 'sube' ? t[0] : t[2];
   return { va: vino, de10: Math.round((n / veces) * 10), veces, vino };
-}
-/** Una apuesta sin dinero sobre el próximo informe de la capital. `app` es lo que decía el historial ese día. */
-export type Adivina = { base: string; comb: Comb; va: Rumbo; app: Rumbo | null; fue?: Rumbo; cambio?: number; vista?: boolean };
-/** Resuelve las que ya tienen informe nuevo. Devuelve la misma lista si no hay nada que resolver. */
-export function resolver(l: Adivina[], d: Datos): Adivina[] {
-  const f = Object.keys(d.capital).sort();
-  let cambia = false;
-  const n = l.map((x) => {
-    const sig = x.fue || !d.capital[x.base] ? undefined : f.find((y) => Date.parse(y) - Date.parse(x.base) >= 4 * 864e5);
-    if (!sig) return x;
-    cambia = true;
-    const cambio = r2(d.capital[sig][x.comb] - d.capital[x.base][x.comb]);
-    return { ...x, fue: rumbo(cambio), cambio };
-  });
-  return cambia ? n : l;
-}
-/** Aciertos de la persona y del historial, y cuántas lleva seguidas. La lista va de la más nueva a la más vieja. */
-export function marcador(l: Adivina[]) {
-  const h = l.filter((x) => x.fue), falla = h.findIndex((x) => x.va !== x.fue), a = h.filter((x) => x.app);
-  return { total: h.length, bien: h.filter((x) => x.va === x.fue).length, seguidas: falla < 0 ? h.length : falla, app: a.filter((x) => x.app === x.fue).length, appTotal: a.length };
 }
 /** Lo gastado en cada uno de los últimos seis meses, del más viejo al actual. */
 export function porMes(l: Carga[], hoy: string): { mes: number; total: number }[] {

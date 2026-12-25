@@ -1,16 +1,16 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import type { Seccion } from './Barra';
-import { Boton, Icono, T } from './base';
+import { Boton, T } from './base';
 import type { Cargas, Prefs } from './datos';
 import { fecha, hoyEs, nombreMes, pagado, porMes, q, resumen, type Carga } from './logica';
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
 
 const plata = (n: number) => `Q${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-/** Lo gastado en el mes y cada carga. Tocar una la abre para corregir los galones o borrarla. */
+/** Lo gastado en el mes y cada carga. Tocar una la abre para corregir lo pagado o borrarla. */
 export function MisCargas({ p, t, cargas, ir }: { p: Prefs; t: Textos; cargas: Cargas; ir: (x: Seccion) => void }) {
-  const [abierta, setAbierta] = useState(0), [borrada, setBorrada] = useState<Carga | null>(null), { lista } = cargas, m = resumen(lista, hoyEs(Date.now())), meses = porMes(lista, hoyEs(Date.now())), tope = Math.max(1, ...meses.map((x) => x.total)), alto = m.dif > 1, bajo = m.dif < -1;
+  const [abierta, setAbierta] = useState(0), [monto, setMonto] = useState(''), [borrada, setBorrada] = useState<Carga | null>(null), { lista } = cargas, m = resumen(lista, hoyEs(Date.now())), meses = porMes(lista, hoyEs(Date.now())), tope = Math.max(1, ...meses.map((x) => x.total)), alto = m.dif > 1, bajo = m.dif < -1;
   const deshacer = borrada && <View style={s.fila}><T style={{ flex: 1 }}>{t.borrada}</T><Pressable testID="deshacer" accessibilityRole="button" onPress={() => { cargas.devolver(borrada); setBorrada(null); }} style={s.enlace}><T style={s.enlaceT}>{t.deshacer}</T></Pressable></View>;
   if (!lista.length) return <View testID="cargas" style={[s.cuerpo, { flexGrow: 1, paddingTop: 24, gap: 12 }]}>
     <T accessibilityRole="header" style={s.titulo}>{t.sinCargas}</T><T>{t.sinCargasSub}</T><View style={{ flexDirection: 'row' }}><Boton testID="ir-a-revisar" fuerte texto={t.revisar} onPress={() => ir('revisar')} /></View>{deshacer}
@@ -25,15 +25,13 @@ export function MisCargas({ p, t, cargas, ir }: { p: Prefs; t: Textos; cargas: C
     {meses.filter((x) => x.total).length > 1 && <View testID="meses" style={[s.cuerpo, { paddingTop: 16 }]}><T accessibilityRole="header" style={{ fontFamily: F.fuerte }}>{t.seisMeses}</T><View style={s.barras}>{meses.map((x, i) => <View key={i} accessible accessibilityLabel={`${nombreMes(x.mes, p.idioma)}, ${plata(x.total)}`} style={s.columna}>
       <T maxFontSizeMultiplier={1} style={s.gris}>{x.total ? Math.round(x.total) : ''}</T><View style={{ width: '70%', height: Math.max(2, (x.total / tope) * 84), backgroundColor: i === 5 ? C.ambar : C.tinta }} /><T maxFontSizeMultiplier={1} style={[s.gris, i === 5 && { color: C.tinta, fontFamily: F.fuerte }]}>{nombreMes(x.mes, p.idioma)}</T>
     </View>)}</View></View>}
-    <View style={s.cuerpo}>{deshacer}{lista.map((x, i) => <View key={x.id} style={s.carga}>
-      <Pressable testID={`carga-${i}`} accessibilityRole="button" accessibilityState={{ expanded: abierta === x.id }} aria-expanded={abierta === x.id} onPress={() => setAbierta(abierta === x.id ? 0 : x.id)} style={s.fila}>
-        <View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{fecha(x.f, p.idioma)}, {x.mun}</T><T style={s.gris}>{t.comb[x.comb]} {q(x.precio)}, {x.gal} {t.gal}</T></View><T style={s.pagado}>{plata(pagado(x))}</T>
+    <View style={s.cuerpo}>{deshacer}<T style={[s.gris, { paddingTop: 14 }]}>{t.tocaCarga}</T>{lista.map((x, i) => <View key={x.id} style={s.carga}>
+      <Pressable testID={`carga-${i}`} accessibilityRole="button" accessibilityState={{ expanded: abierta === x.id }} aria-expanded={abierta === x.id} onPress={() => { setAbierta(abierta === x.id ? 0 : x.id); setMonto(pagado(x).toFixed(2)); }} style={s.fila}>
+        <View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{fecha(x.f, p.idioma)}, {x.mun}</T><T style={s.gris}>{t.comb[x.comb]} {q(x.precio)}, {Math.round(x.gal * 100) / 100} {t.gal}</T></View><T style={s.pagado}>{plata(pagado(x))}</T>
       </Pressable>
       {abierta === x.id && <View style={s.fila}>
-        <T style={{ flex: 1 }}>{t.galones}</T>
-        <Pressable testID="gal-menos" accessibilityRole="button" accessibilityLabel={`${t.galones} -0.5`} onPress={() => cargas.cambiarGal(x.id, x.gal - 0.5)} style={s.paso}><Icono de="menos" /></Pressable>
-        <T testID="gal" style={s.gal}>{x.gal}</T>
-        <Pressable testID="gal-mas" accessibilityRole="button" accessibilityLabel={`${t.galones} +0.5`} onPress={() => cargas.cambiarGal(x.id, x.gal + 0.5)} style={s.paso}><Icono de="mas" /></Pressable>
+        <T>{t.pague}</T>
+        <View style={s.caja}><T style={{ fontFamily: F.fuerte }}>Q</T><TextInput testID="corregir-monto" value={monto} onChangeText={(v) => { const n = v.replace(/[^\d.]/g, '').slice(0, 7); setMonto(n); cargas.corregir(x.id, Number(n)); }} keyboardType="decimal-pad" selectTextOnFocus accessibilityLabel={t.pague} maxFontSizeMultiplier={1.2} style={s.entrada} /></View>
         <Pressable testID="quitar" accessibilityRole="button" onPress={() => { cargas.quitar(x.id); setBorrada(x); setAbierta(0); }} style={s.enlace}><T style={s.enlaceT}>{t.quitar}</T></Pressable>
       </View>}
     </View>)}</View>
@@ -51,8 +49,8 @@ const s = StyleSheet.create({
   fila: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 },
   gris: { fontSize: 16, lineHeight: 21, color: C.gris },
   pagado: { fontFamily: F.fuerte, fontSize: 21, lineHeight: 26 },
-  paso: { width: 46, height: 48, alignItems: 'center', justifyContent: 'center' },
-  gal: { fontFamily: F.fuerte, fontSize: 22, lineHeight: 28, minWidth: 40, textAlign: 'center' },
+  caja: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1.5, borderColor: C.tinta, borderRadius: 3, paddingHorizontal: 10, backgroundColor: C.blanco },
+  entrada: { flex: 1, minWidth: 0, minHeight: 46, outlineWidth: 0, outlineColor: 'transparent', fontFamily: F.fuerte, fontSize: 20, color: C.tinta, padding: 0 },
   enlace: { minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'flex-end' },
   enlaceT: { fontFamily: F.fuerte, textDecorationLine: 'underline' },
 });

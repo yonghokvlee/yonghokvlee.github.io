@@ -5,41 +5,45 @@ import { readFileSync } from 'node:fs';
 import { entrar, servir } from '../scripts/servidor.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const base = JSON.parse(readFileSync('datos/precios.json', 'utf8')), srv = await servir('dist'), nav = await chromium.launch();
-const abrir = async (cuerpo, cuando = '2026-12-23T11:00:00-06:00') => {
+const nueva = async (cuerpo, cuando) => {
   const c = await nav.newContext({ reducedMotion: 'reduce', locale: 'es-GT', viewport: { width: 360, height: 740 } }), p = await c.newPage();
   await c.route((u) => u.hostname !== '127.0.0.1', (r) => (cuerpo === null ? r.abort() : r.fulfill({ body: cuerpo, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } })));
-  await p.clock.setFixedTime(new Date(cuando)); await p.goto(srv.url); await entrar(p); await p.waitForTimeout(150);
-  return { c, p, texto: (s) => p.getByTestId(s).textContent(), marcar: async (n) => { for (const k of n) await p.getByTestId(`t-${k}`).click(); } };
+  await p.clock.setFixedTime(new Date(cuando)); await p.goto(srv.url);
+  const id = (s) => p.getByTestId(s), tocar = async (...n) => { for (const k of n) await id(k).click(); };
+  return { c, p, id, tocar, texto: async (s) => (await id(s).textContent()).replace('88.88', ''), marcar: async (n) => { await tocar('ir-revisar'); for (const k of n) await tocar(`t-${k}`); } };
 };
+const abrir = async (cuerpo, cuando = '2026-12-23T11:00:00-06:00') => { const a = await nueva(cuerpo, cuando); await entrar(a.p); await a.p.waitForTimeout(150); return a; };
 const nuevo = structuredClone(base); nuevo.actualizado = '2099-01-01T00:00-06:00'; nuevo.capital['2026-12-28'] = [30.49, 27.5, 34];
 let a = await abrir(JSON.stringify(nuevo), '2026-12-28T12:00:00-06:00');
-assert.match(await a.texto('semana-cambio'), /^Q24\.00 más/); assert.match(await a.texto('semana-fecha'), /28 dic/); assert.match(await a.texto('semana-tanque'), /semana pasada.*\+Q2\.00/);
-await a.c.close();
-for (const roto of [null, '<html>', '{"version":1}']) { a = await abrir(roto); assert.match(await a.texto('semana-precio'), /^Q\d\d\.\d\d$/); await a.c.close(); }
-a = await abrir(null, '2027-02-01T12:00:00-06:00'); assert.match(await a.texto('semana-tanque'), /hace \d+ días/); assert.match(await a.texto('semana-cambio'), /Sin precio nuevo/); await a.marcar('2850'); await a.p.getByTestId('primera-a').click(); await a.p.getByTestId('sin-datos').waitFor(); await a.c.close();
-a = await abrir(null);
-await a.marcar('8240'); await a.p.getByTestId('raro').waitFor(); await a.p.getByTestId('corregir').click();
-await a.marcar('284'); await a.p.getByTestId('t-borrar').click(); await a.marcar('99'); await a.p.getByTestId('primera-a').click(); await a.p.getByTestId('respuesta').waitFor(); assert.equal(await a.texto('visor'), 'Q28.99');
-await a.p.getByTestId('otro').click(); assert.equal(await a.p.getByTestId('visor').count(), 0); await a.p.getByTestId('t-0').waitFor();
-await a.p.getByTestId('abrir-lugar').click(); await a.p.getByTestId('mas').click(); await a.p.getByTestId('buscar').fill('xela'); await a.p.getByTestId('mun-Quetzaltenango-Quetzaltenango').click();
-await a.p.getByTestId('abrir-lugar').click(); await a.p.getByTestId('idioma-ko').click(); await a.p.getByTestId('cerrar').click(); await a.p.reload(); await entrar(a.p);
-const cuerpo = await a.p.evaluate(() => document.body.innerText); assert.match(cuerpo, /Quetzaltenango/); assert.match(cuerpo, /13갤런/); assert.equal(await a.p.getByTestId('donde').count(), 0);
-await a.marcar('285'); await a.p.getByTestId('t-ok').click(); assert.equal(await a.texto('visor'), 'Q28.50'); assert.equal(await a.p.getByTestId('aviso').count(), 0); await a.c.close();
-a = await abrir(null, '2026-12-28T09:00:00-06:00'); await a.marcar('2850'); await a.p.getByTestId('primera-a').click(); assert.match(await a.texto('aviso'), /aproximado/);
-await a.c.close();
+assert.match(await a.texto('semana'), /subió Q2\.00 el galón: Q24\.00 más/); assert.equal(await a.texto('limite'), 'Q30.69'); assert.match(await a.texto('hoy'), /28 dic/); await a.id('aviso').waitFor(); await a.c.close();
+for (const roto of [null, '<html>', '{"version":1}']) { a = await abrir(roto); assert.match(await a.texto('limite'), /^Q\d\d\.\d\d$/); await a.c.close(); }
+// Con datos de hace más de dos semanas no da límite, ni lista, ni veredicto
+a = await abrir(null, '2027-02-01T12:00:00-06:00'); assert.match(await a.texto('sin-datos'), /hace \d+ días/); for (const k of ['limite', 'mapa', 'baratas', 'rango']) assert.equal(await a.id(k).count(), 0); await a.marcar('2850'); await a.id('sin-datos').waitFor(); await a.c.close();
+// El límite del inicio es el mismo que usa la respuesta
+a = await abrir(null); const limite = (await a.texto('limite')).replace(/\D/g, '');
+await a.marcar(limite); await a.id('nivel-normal').waitFor(); await a.tocar('otro'); await a.marcar(String(Number(limite) + 1)); await a.id('nivel-algo').waitFor(); await a.tocar('otro');
+await a.marcar('08240'); await a.id('raro').waitFor(); await a.tocar('corregir');
+await a.marcar('284'); await a.tocar('t-borrar', 't-9', 't-9'); await a.id('respuesta').waitFor(); assert.equal(await a.texto('visor'), 'Q28.99'); await a.tocar('otro'); assert.equal(await a.texto('visor'), 'Q--.--');
+// Mapa: un rumbo filtra la lista y queda elegido; servicio completo muestra el ahorro
+await a.tocar('ir-hoy'); assert.equal(await a.p.locator('[data-testid^=estacion-]').count(), 5); await a.tocar('ver-todas'); assert.equal(await a.p.locator('[data-testid^=estacion-]').count(), 15);
+const antes = await a.texto('limite'); await a.tocar('atienden'); assert.match(await a.texto('baratas'), /12 que atienden/); assert.equal(await a.texto('limite'), antes); assert.equal(await a.id('serv-a').getAttribute('aria-pressed'), 'true');
+await a.tocar('atienden', 'cerca'); await a.id('sin-ubicacion').waitFor(); await a.c.grantPermissions(['geolocation']); await a.c.setGeolocation({ latitude: 14.5858, longitude: -90.5806 }); await a.tocar('cerca'); assert.match(await a.texto('mejor'), /La más cercana: Uno, San Cristóbal/); await a.tocar('atienden'); assert.match(await a.texto('mejor'), /Power OilA unos 0\.1 km/); await a.tocar('cerca'); assert.equal(await a.id('mejor').count(), 0);
+{ const b = await abrir(null); await b.c.grantPermissions(['geolocation']); await b.c.setGeolocation({ latitude: 14.84, longitude: -91.52 }); await b.tocar('cerca'); await b.id('lejos').waitFor(); await b.tocar('cambiar-a'); assert.equal(await b.id('rango').count(), 1); assert.match(await b.texto('abrir-lugar'), /Quetzaltenango/); await b.c.close(); }
+await a.tocar('serv-c'); assert.match(await a.texto('ahorro'), /Q13\.68/); await a.tocar('rumbo-petapa'); assert.match(await a.texto('baratas'), /por Petapa/); const n = await a.p.locator('[data-testid^=estacion-]').count(); assert.ok(n > 0 && n < 15);
+assert.match(await a.id('estacion-0').getAttribute('href'), /^https:\/\/www\.google\.com\/maps/);
+await a.p.reload(); await entrar(a.p); assert.match(await a.texto('baratas'), /por Petapa/); await a.tocar('rumbo-petapa'); assert.match(await a.texto('baratas'), /Las 15/);
+// Otro departamento: rango en lugar de mapa, y la capital a un toque
+await a.tocar('abrir-lugar'); await a.id('buscar').fill('xela'); await a.tocar('mun-Quetzaltenango-Quetzaltenango'); await a.id('rango').waitFor(); assert.equal(await a.id('mapa').count(), 0); await a.tocar('a-capital'); await a.id('mapa').waitFor(); await a.tocar('a-capital'); assert.equal(await a.id('mapa').count(), 0);
+await a.tocar('abrir-ajustes', 'mas', 'idioma-ko', 'cerrar'); await a.p.reload(); await entrar(a.p); assert.match(await a.p.evaluate(() => document.body.innerText), /Quetzaltenango[\s\S]*설정/); assert.equal(await a.id('donde').count(), 0); await a.tocar('abrir-ajustes'); assert.match(await a.texto('galones'), /13갤런/); await a.tocar('cerrar', 'serv-a');
+await a.marcar('285'); await a.tocar('t-ok'); assert.equal(await a.texto('visor'), 'Q28.50'); assert.equal(await a.id('aviso').count(), 0); await a.c.close();
+a = await abrir(null, '2026-12-28T09:00:00-06:00'); await a.marcar('2850'); assert.match(await a.texto('aviso'), /aproximado/); await a.c.close();
 // Anotar una carga, corregirla, borrarla y deshacer; la gráfica y la calculadora
-a = await abrir(null); await a.p.getByTestId('ir-cargas').click(); await a.p.getByTestId('ir-a-revisar').click(); await a.marcar('2850'); await a.p.getByTestId('primera-a').click(); await a.p.getByTestId('anotar').click(); await a.p.getByTestId('ver-cargas').click();
-assert.equal(await a.texto('mes-total'), 'Q342.00'); await a.p.getByTestId('carga-0').click(); await a.p.getByTestId('gal-menos').click(); assert.equal(await a.texto('mes-total'), 'Q327.75');
-await a.p.reload(); await entrar(a.p); await a.p.getByTestId('ir-cargas').click(); assert.equal(await a.texto('mes-total'), 'Q327.75'); await a.p.getByTestId('carga-0').click(); await a.p.getByTestId('quitar').click(); await a.p.getByTestId('deshacer').click(); assert.equal(await a.texto('mes-total'), 'Q327.75');
-await a.p.getByTestId('ir-precios').click(); assert.match(await a.texto('grafica-fecha'), /21 dic/); const g = await a.p.getByTestId('grafica-toque').boundingBox(); await a.p.mouse.click(g.x + 1, g.y + 60); assert.match(await a.texto('grafica-fecha'), /22 dic 2025/); assert.equal(await a.p.locator('[data-testid^=estacion-]').count(), 5);
-await a.p.getByTestId('ir-calcular').click(); await a.p.getByTestId('calc-precio').fill('25'); await a.p.getByTestId('calc-dinero').fill('200'); await a.p.getByTestId('calc-rinde').fill('40'); await a.p.getByTestId('calc-viaje').fill('80'); assert.match(await a.texto('calc-galones'), /^8\.00/); assert.match(await a.texto('calc-km'), /320/); assert.equal(await a.texto('calc-costo'), 'Q50.00'); await a.c.close();
-// Adivinar, y al salir el informe siguiente ver el resultado una sola vez
-{ const c = await nav.newContext({ reducedMotion: 'reduce', locale: 'es-GT', viewport: { width: 360, height: 740 } }), p = await c.newPage(); let cuerpo = null; await c.route((u) => u.hostname !== '127.0.0.1', (r) => (cuerpo ? r.fulfill({ body: cuerpo, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }) : r.abort()));
-  await p.clock.setFixedTime(new Date('2026-12-23T11:00:00-06:00')); await p.goto(srv.url); await entrar(p); await p.getByTestId('ir-precios').click(); await p.getByTestId('adivina-baja').click(); await p.getByTestId('adivina-sube').click(); assert.match(await p.getByTestId('adivina-estado').textContent(), /sube/);
-  cuerpo = JSON.stringify(nuevo); await p.clock.setFixedTime(new Date('2026-12-28T18:00:00-06:00')); await p.reload(); await entrar(p); await p.getByTestId('hay-nuevo').waitFor(); await p.getByTestId('ir-precios').click(); assert.match(await p.getByTestId('resultado').textContent(), /Le atinaste.*subió Q2\.00/); assert.match(await p.getByTestId('marcador').textContent(), /1 de 1/);
-  await p.getByTestId('ir-calcular').click(); assert.equal(await p.getByTestId('hay-nuevo').count(), 0); await p.getByTestId('ir-precios').click(); assert.equal(await p.getByTestId('resultado').count(), 0); await c.close(); }
-// Las láminas salen solo la primera vez, cambian de idioma y no vuelven
-{ const c = await nav.newContext({ reducedMotion: 'reduce', locale: 'es-GT', viewport: { width: 360, height: 740 } }), p = await c.newPage(); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
-  await p.goto(srv.url); await p.getByTestId('intro').waitFor(); await p.getByTestId('idioma-ko').click(); await p.getByTestId('intro-sigue').click(); assert.match(await p.getByTestId('intro').textContent(), /시작하기/); await p.getByTestId('intro-sigue').click(); await p.getByTestId('listo').waitFor();
-  await p.reload(); await p.getByTestId('listo').waitFor(); assert.equal(await p.getByTestId('intro').count(), 0); await c.close(); }
+a = await abrir(null); await a.tocar('ir-cargas', 'ir-a-revisar'); await a.marcar('2850'); await a.tocar('anotar', 'echo-100', 'ver-cargas'); assert.equal(await a.texto('mes-total'), 'Q100.00'); await a.tocar('carga-0', 'quitar');
+await a.marcar('2850'); await a.tocar('anotar', 'dejarlo', 'anotar', 'echo-lleno', 'ver-cargas'); assert.equal(await a.texto('mes-total'), 'Q342.00'); await a.tocar('carga-0'); await a.id('corregir-monto').fill('200'); assert.equal(await a.texto('mes-total'), 'Q200.00');
+await a.p.reload(); await entrar(a.p); await a.tocar('ir-cargas'); assert.equal(await a.texto('mes-total'), 'Q200.00'); await a.tocar('carga-0', 'quitar', 'deshacer'); assert.equal(await a.texto('mes-total'), 'Q200.00');
+await a.tocar('ir-precios'); assert.match(await a.texto('grafica-fecha'), /21 dic/); const g = await a.id('grafica-toque').boundingBox(); await a.p.mouse.click(g.x + 1, g.y + 60); assert.match(await a.texto('grafica-fecha'), /22 dic 2025/);
+await a.tocar('ir-calcular'); for (const [k, v] of [['calc-precio', '25'], ['calc-dinero', '200'], ['calc-rinde', '40'], ['calc-viaje', '80']]) await a.id(k).fill(v); assert.match(await a.texto('calc-galones'), /^8\.00/); assert.match(await a.texto('calc-km'), /320/); assert.equal(await a.texto('calc-costo'), 'Q50.00'); await a.id('calc-dinero').fill('0'); assert.equal(await a.id('calc-km').count(), 0); await a.c.close();
+// Las preguntas del principio salen solo la primera vez, cambian de idioma y lo elegido queda
+a = await nueva(null, '2026-12-23T11:00:00-06:00'); await a.id('intro').waitFor(); await a.tocar('idioma-ko', 'intro-sigue', 'sitio-otro'); await a.id('buscar').fill('barrios'); await a.tocar('mun-Izabal-Puerto Barrios', 'auto-moto', 'comb-1', 'serv-c'); assert.match(await a.texto('intro'), /시작하기/); await a.tocar('intro-sigue'); await a.id('listo').waitFor();
+await a.p.reload(); await a.id('rango').waitFor(); assert.equal(await a.id('intro').count(), 0); assert.equal(await a.id('donde').count(), 0); assert.equal(await a.id('serv-c').getAttribute('aria-pressed'), 'true'); await a.c.close();
 await nav.close(); srv.cerrar(); console.log('e2e: bien');
