@@ -18,6 +18,10 @@ export const PRENDAS = [
   { id: 'falda', bot: [[50, 17, 2.2]] },
 ];
 
+/** Accesorios de los regalos: no se tejen en los niveles. En el orden en que van saliendo. */
+export const ACCESORIOS = ['mono', 'lentes', 'corona', 'alas', 'flor', 'capa', 'collar', 'bolsa'].map((id) => ({ id, bot: id === 'bolsa' ? [[73, 76, 3]] : undefined }));
+export const piezaDe = (id) => PRENDAS.find((p) => p.id === id) || ACCESORIOS.find((p) => p.id === id);
+
 /** Lee la prenda al tamaño pedido: brillo, transparencia, color y turno de cada pixel. */
 const leidas = new Map();
 function leer(p, n) {

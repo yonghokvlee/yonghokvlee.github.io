@@ -25,6 +25,8 @@ PATRON = {
     'mochila': [z([1], 1), z([2], 2), m(ZIG, 24, 3, 6, 2), z([3], 3), z([4], 4), z([5], 5), u(COR, 50, 69, 6, 1), m(LINEA, 21, 7, 1, 2)],
     'tenis': [m(PUNTO, 44, 5, 4), z([3], 3), z([4], 4), z([2], 2), z([1], 1), z([6], 6), u(CORCHICO, 17.5, 50, 7, 3)],
     'falda': [m(LINEA, 26, 7, 1), m(CORCHICO, 31, 5, 7), m(LINEA, 44, 7, 1), b(48, 63, 4), m(ZIG, 50, 6, 6, 4), z([2], 2), z([3], 3), z([1], 1)],
+    'mono': [m(PUNTO, 26, 1, 4), z([1], 1)], 'corona': [m(PUNTO, 50, 1, 4), z([1], 1), z([2], 1)], 'flor': [z([1], 1)], 'lentes': [z([1], 1)],
+    'capa': [m(CORCHICO, 34, 1, 8), m(CORCHICO, 58, 1, 8, 0, 4), z([1], 1)], 'alas': [z([1], 1)], 'collar': [z([1], 1)], 'bolsa': [u(CORCHICO, 73, 80, 1), z([1], 1)],
 }
 
 def pinta(ops, zonas, c, f, FI, np):

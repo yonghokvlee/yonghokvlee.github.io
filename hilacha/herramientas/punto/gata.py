@@ -97,3 +97,9 @@ def carrete():
     P = 6.0; v = np.mod(Y / P + X * .012, 1) * 2 - 1; lado = np.sqrt(np.clip(1 - v ** 2, 0, 1)); tor = np.sin((X * .16 + Y / P * 1.2) * 2 * np.pi) * .22
     ilumina((cil(32) * .7 + lado * 2.6 + tor * lado).astype(np.float32), np.abs(X) < 31.5, 4, f'{D}/g-hilo.png')
 if not quiero or 'carrete' in quiero: carrete(); print('carrete')
+
+# Caja de regalo, con listón. La tapa va aparte para que salte.
+ROJO, ORO = [[hexa(x) for x in q] for q in (('#e2382d', '#8a1512', '#ff8f7c'), ('#ffc22e', '#b06c00', '#ffe9a0'))]
+j = Hoja(100, 60, 5); capa('caja', j, [(j.pol([9, 2, 91, 2, 87, 56, 13, 56]), 7, 9, 0, ROJO, []), (j.pol([43, 0, 57, 0, 56, 58, 44, 58]), 3, 2.4, 9, ORO, [])], cx=50, ca=3.6, alto=1.5)
+t = Hoja(100, 56, 5); lazo = lambda q: t.linea(np.concatenate([bez([50, 30, 50 + q * 12, 2, 50 + q * 36, 2, 50 + q * 30, 20]), bez([50 + q * 30, 20, 50 + q * 26, 30, 50 + q * 14, 32, 50, 30])]), 7)
+capa('tapa', t, [(t.pol([4, 32, 96, 32, 96, 53, 4, 53]), 7, 9, 0, ROJO, []), (t.pol([43, 32, 57, 32, 57, 54, 43, 54]), 3, 2.4, 8, ORO, []), (lazo(-1), 3.5, 5, 12, ORO, []), (lazo(1), 3.5, 5, 12, ORO, []), (t.eli(50, 29, 7, 6), 5, 5, 16, ORO, [])], cx=50, ca=3.6, alto=1.5)
