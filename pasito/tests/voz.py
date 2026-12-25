@@ -3,12 +3,12 @@ import json, subprocess, sys, os
 import numpy as np, sherpa_onnx as so
 from multiprocessing import Pool
 M, SRC, OUT = sys.argv[1:4]
-SID = {"es": 4, "en": 3, "ko": 3}; SR = 24000
+SID = {"es": 4, "en": 3, "ko": 3, "fa": 4}; SR = 24000
 def tts():
     m = so.OfflineTtsSupertonicModelConfig(duration_predictor=f"{M}/duration_predictor.int8.onnx", text_encoder=f"{M}/text_encoder.int8.onnx", vector_estimator=f"{M}/vector_estimator.int8.onnx", vocoder=f"{M}/vocoder.int8.onnx", tts_json=f"{M}/tts.json", unicode_indexer=f"{M}/unicode_indexer.bin", voice_style=f"{M}/voice.bin")
     return so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(supertonic=m, num_threads=1)))
 def di(T, l, frase):
-    g = so.GenerationConfig(); g.sid = SID[l]; g.num_steps = 12; g.speed = .95; g.extra = {"lang": l}
+    g = so.GenerationConfig(); g.sid = SID[l]; g.num_steps = 12; g.speed = .95; g.extra = {"lang": "es" if l == "fa" else l}
     a = T.generate(frase, g); x = np.asarray(a.samples, np.float32); n = np.where(np.abs(x) > .01)[0]
     x = x[max(0, n[0] - 800): n[-1] + 2500]; x = x * min(4, .1 / np.sqrt((x ** 2).mean() + 1e-9)); return np.clip(x, -.97, .97), a.sample_rate
 def uno(q):
@@ -23,7 +23,7 @@ def uno(q):
     return l, k, ix
 if __name__ == "__main__":
     J = json.load(open(SRC)); sel = sys.argv[4:]; q = [(l, k, f) for l in J for k, f in J[l].items() if not sel or k in sel or f"{l}-{k}" in sel]
-    p = f"{OUT}/indice.json"; I = json.load(open(p)) if os.path.exists(p) else {"es": {}, "en": {}, "ko": {}}
+    p = f"{OUT}/indice.json"; I = json.load(open(p)) if os.path.exists(p) else {"es": {}, "en": {}, "ko": {}}; I.setdefault("fa", {})
     with Pool(os.cpu_count()) as P:
         for l, k, ix in P.imap_unordered(uno, q): I[l][k] = ix
     json.dump(I, open(p, "w"), separators=(",", ":"))

@@ -22,7 +22,7 @@ addEventListener("visibilitychange", () => { if (!c) return; if (document.hidden
 const trae = async k => {
   if (!packs[k]) packs[k] = (async () => {
     const d = globalThis.PASITO_VOZ?.[k]; // la versión de una sola página trae la voz adentro
-    const b = d ? Uint8Array.from(atob(d), x => x.charCodeAt(0)).buffer : await (await fetch(`voz/${k}.mp3`)).arrayBuffer();
+    const b = d ? Uint8Array.from(atob(d), x => x.charCodeAt(0)).buffer : await (await fetch(`voz/${k}.mp3`, { signal: AbortSignal.timeout?.(6000) })).arrayBuffer();
     return c.decodeAudioData(b);
   })().catch(() => { delete packs[k]; return null; });
   return packs[k];
