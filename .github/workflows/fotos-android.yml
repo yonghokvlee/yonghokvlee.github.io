@@ -1,0 +1,22 @@
+name: fotos-android
+# Revisa que las pruebas de Android que pasaron no hayan dejado pantallas vacías. Los artefactos van en herramientas/fotos.txt.
+on:
+  push:
+    branches: ["claude/project-thread-guunke"]
+    paths: ["herramientas/fotos*", ".github/workflows/fotos-android.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          pip install -q pillow
+          while read -r app id; do
+            mkdir -p "f/$app"; gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > a.zip && unzip -qo a.zip -d "f/$app/$id" || echo "NO SE BAJÓ $app"
+          done < herramientas/fotos.txt
+          python3 herramientas/fotos.py f
