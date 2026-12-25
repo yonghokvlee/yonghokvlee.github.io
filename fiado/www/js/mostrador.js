@@ -13,7 +13,16 @@ const CALIF = new RegExp(`^(?:${PAR}|grande|chiquit[oa]|gord[oa]|flac[oa]|viej[o
 const I = s => new RegExp(s.replace(/B</g, '(?<![\\p{L}\\d])').replace(/>B/g, '(?![\\p{L}\\d])'), 'giu');
 
 // Números y abreviaturas como se escriben o se dicen de verdad
+const TIT = 'nia|ni[ñn]a|se[ñn]o|se[ñn]ora|se[ñn]or|do[ñn]a|don|profe|doctora|doctor|t[ií]a|t[ií]o|comadre|compadre';
+// "Karla 20 pan y 15 leche": un número con la cosa en singular es dinero, no cantidad
+function sinDe(s) {
+  const m = /^(.*?\p{L}[\s,]+)((?:\d+(?:\.\d+)?\s+\p{L}+(?:\s*,\s*|\s+y\s+|\s+|$)){2,})$/iu.exec(s); if (!m) return s;
+  const L = [...m[2].matchAll(/(\d+(?:\.\d+)?)\s+(\p{L}+)/gu)]; if (!L.every(x => PRODUCTO.has(norm(x[2]))) || !L.some(x => +x[1] > 1 && !/s$/i.test(x[2]))) return s;
+  return m[1] + L.map(x => `${x[1]} de ${x[2]}`).join(' y ');
+}
+const orden = s => s.replace(/^(?:f[ií][ae]le|f[ií][ae]mele|ap[uú]nt[ae](?:le|me|mele)?|an[oó]t[ae](?:le|me|mele)?|p[oó]ng[ae](?:le|me)|p[oó]n(?:le|me|ele)|agr[eé]g[au]e?(?:le|me)|c[aá]rg[au]e?(?:le|me)|s[uú]m[ae](?:le|me)|[eé]ch[ae](?:le|me))(?:\s+(?:ah[ií]|por favor|porfa))*[\s,]+(?=\S)/i, '').replace(/^ah[ií][\s,]+(?=al?\s)/i, '').replace(/^al\s+(?=\p{L})/iu, 'el ').replace(/^a\s+(?=\p{L})/iu, '');
 export function pulir(s) {
+  s = sinDe(s.replace(I(`B<(?:la|el) (?=(?:${TIT})\\s+(?!del?\\s)\\p{L}{3})`), '').replace(I('B<a un[oa](?=[\\s,.]*$|\\s*,|\\s+y\\s|\\s+quetzal)'), 'a 1'));
   return s.replace(/\bc\/\s?u\b/gi, 'cada uno').replace(/(?<!\p{L})(?:al?\s+)?(?:(?:tel[eé]?fono|tel|n[uú]mero|cel)\.?\s+)?(?<!\d)(?:\d{4}[- ]\d{4}|\d{8,})(?!\d)/giu, ' ')
     .replace(/(^|\s)\.(\d)/g, '$10.$2').replace(/(\d)\s*\+\s*(?=\d)/g, '$1 y ').replace(/(?<![\d.])(\d{1,3})[ .](\d{3})(?![\d.])/g, '$1$2')
     .replace(I(`B<(${DEC}) (${UNID})(?=[\\s,.]*$|\\s+quetzal|\\s+varas|\\s+pesos)`), '$1 y $2').replace(I(`B<veinte (${UNID})(?=[\\s,.]*$|\\s+quetzal)`), (_, u) => 20 + ({ un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9 })[u.toLowerCase()] + '')
@@ -83,7 +92,11 @@ const TOTAL = I('B<(?:me |nos )?(?:debe|deben|deb[ií]an?|qued[oó] debiendo|que
 function persona(s, orig, clientes, idioma, memoria) {
   let queda = 0, m;
   // "...y me queda debiendo siete": no es otro fiado, sirve para revisar la cuenta
-  if ((m = I('[\\s,.]+(?:y |ya |entonces )*(?:me |le |nos )?(?:queda|qued[oó]|resta|restan|quedan)(?: a)?(?: debiendo| pendientes?)?(?: (.+))?$').exec(s)) && (!m[1] || montos(partir(m[1]))[0]?.ini === 0) && (montos(partir(s.slice(0, m.index))).length || !m[1])) { queda = m[1] ? montos(partir(m[1]))[0].c : 0; s = s.slice(0, m.index); }
+  if ((m = I('[\\s,.]+(?:y |ya |entonces )*(?:me |le |nos )?(?:queda|qued[oó]|resta|restan|quedan)(?: a)?(?: debiendo| pendientes?)?(?: (.+))?$').exec(s)) && (!m[1] || montos(partir(m[1]))[0]?.ini === 0) && (montos(partir(s.slice(0, m.index))).length || !m[1])) {
+    // "se llevó cuatro cervezas y me quedó debiendo 48": sin otro precio, eso es lo que cuesta
+    const antes = s.slice(0, m.index), r = m[1] && leer(antes, clientes, idioma, memoria);
+    if (r && r.tipo === 'fio' && !r.centavos && !r.todo && r.concepto) s = `${antes} ${m[1]}`; else { queda = m[1] ? montos(partir(m[1]))[0].c : 0; s = antes; }
+  }
   s = s.replace(I('[\\s,.]+(?:y |pero )(?:me lo |me la |me los |me )?(?:debe|no (?:me )?(?:lo )?pag[oó](?: nada)?|no (?:me )?dio nada|qued[oó] debiendo)$'), '');
   // "no debe 330, debe 80"
   let otra = false; const nd = I('B<(?:ya )?no (?:me )?debe>B(.+?)(?:debe|son|eran?|es)>B').exec(s); if (nd) { s = s.slice(0, nd.index) + ' debe ' + s.slice(nd.index + nd[0].length); otra = true; }
@@ -137,7 +150,7 @@ export function atender(texto, clientes, idioma = 'es', memoria = () => 0, hoy =
   const X = {}; let s = pulir(limpiar0(texto)); const base = { dicho: texto };
   if (esCoreano(s)) return coreano(s, texto, clientes, memoria, X, hoy);
   const crudo = s; if (idioma === 'en' && esIngles(s)) s = pulir(deIngles(s));
-  s = promesa(s, X, hoy); s = fecha(s, X, hoy); s = recorta(limpiar(s)) || s;
+  s = promesa(s, X, hoy); s = fecha(s, X, hoy); s = recorta(limpiar(s)) || s; s = orden(s);
   s = s.replace(I(`,\\s*(?:la|el|es)\\s+(?:${PAR}|se[ñn]ora)(?: del?(?: la| el)? [^,\\d]+?)?\\s*,`), ', ');
   s = s.replace(I('[\\s,]+(?:y |pero )?(?:todav[ií]a )?no (?:me )?(?:pag[oó]|dio|dej[oó])(?: nada)?$'), x => montos(partir(s)).length ? '' : x);
   const quien = z => { const r = entender(z.replace(CORRIGE, ' ').replace(I('B<(?:ay|uy|no|eso|esa|ese|lo|la cuenta|perd[oó]n|a|de|eran?|es|fue|son|sorry|that|it was)>B(?=\\s)'), ' ').replace(/\s+/g, ' ').trim(), clientes, idioma); const c = r.cliente || buscado(z, clientes); return { cliente: c, nombre: c?.nombre || '', opciones: c ? [] : r.opciones }; };
@@ -147,6 +160,8 @@ export function atender(texto, clientes, idioma = 'es', memoria = () => 0, hoy =
   s = alFrente(retracta(s), clientes);
   const P = personas(s, clientes, idioma, memoria);
   let R = P.pares ? P.pares.flatMap(x => persona(x, crudo, clientes, idioma, memoria)).map(r => P.cada ? r : pide(r)) : P.L.flatMap(x => persona(x, crudo, clientes, idioma, memoria));
+  // "tres cocas", sin decir quién: el tres no es dinero
+  if (R.length === 1 && !R[0].nombre && !R[0].cliente && !R[0].opciones.length && (numero(partir(s), 0) || PRODUCTO.has(partir(s)[0]?.k))) { const y = leer(`Zutana, ${s}`, [], idioma, memoria); if (y.nombre === 'Zutana') R = [{ ...y, nombre: '', dicho: '' }]; }
   if (R.length > 1) R = R.filter(r => r.centavos || r.todo || r.mismo || r.cliente || r.concepto);
   X.solo = P.pares || P.L.length > 1 ? 2 : 1;
   return { ...base, que: 'apunte', R: R.map(r => cierra(r, s, X, clientes, texto)) };

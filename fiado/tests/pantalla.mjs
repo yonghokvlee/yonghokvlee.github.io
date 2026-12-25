@@ -5,14 +5,14 @@ const tipo = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const srv = http.createServer((q, r) => { const f = path.join(raiz, q.url === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': tipo[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); }).listen(0); const U = `http://localhost:${srv.address().port}/`;
 const b = await chromium.launch(), fallas = [];
 async function sesion(o = {}) {
-  const c = await b.newContext({ viewport: { width: o.w || 360, height: o.h || 720 }, locale: o.l || 'es-GT', timezoneId: 'America/Guatemala', reducedMotion: 'reduce', deviceScaleFactor: o.d || 1 }); const p = await c.newPage(); const clic = p.click.bind(p); p.click = async (...a) => { await new Promise(ok => setTimeout(ok, 460)); return clic(...a); }; // la app ignora un segundo toque en el mismo lugar antes de 450 ms
+  const c = await b.newContext({ viewport: { width: o.w || 360, height: o.h || 720 }, locale: o.l || 'es-GT', timezoneId: 'America/Guatemala', reducedMotion: 'reduce', deviceScaleFactor: o.d || 1 }); const p = await c.newPage(); const clic = p.click.bind(p); p.click = async (...a) => { await new Promise(ok => setTimeout(ok, 620)); return clic(...a); }; // la app ignora un segundo toque en el mismo lugar antes de 600 ms
   p.on('pageerror', e => fallas.push('error: ' + e.message)); p.on('console', m => m.type() === 'error' && fallas.push('consola: ' + m.text()));
   await p.clock.install({ time: new Date(o.t || '2026-12-15T10:00:00-06:00') });
   if (o.nativo) { await p.addInitScript(o.nativo); await p.route('**/capacitor.js', r => r.fulfill({ contentType: 'text/javascript', body: '' })); }
   await p.goto(U); await p.waitForSelector('#q'); if (!o.nuevo) { await p.click('[data-a=ajustes]'); if (o.i) await p.click(`.pliego [data-i=${o.i}]`); await p.fill('#at', 'Tienda Rosita'); await p.click('[data-a=cerrar]'); await p.waitForTimeout(60); } return p;
 }
 // Nada se apunta sin ver el vale y tocar Apuntar
-const ap = async p => { await p.waitForTimeout(460); await p.waitForSelector('[data-a=apuntar]'); await p.click('[data-a=apuntar]'); };
+const ap = async p => { await p.waitForTimeout(620); await p.waitForSelector('[data-a=apuntar]'); await p.click('[data-a=apuntar]'); };
 const di = async (p, x) => { await p.fill('#q', x); await p.press('#q', 'Enter'); };
 const pausa = p => p.waitForTimeout(60);
 async function revisar(p, n) {
@@ -118,9 +118,9 @@ for (const i of ['es', 'ko']) { const p = await sesion({ w: 320, h: 568, i }); a
 { const p = await sesion(), S = () => saldo(p), T = () => p.textContent('.pliego');
   await di(p, 'Doña Marta gas 50'); await ap(p); await pausa(p);
   // Paga y lleva; cada vale se puede cambiar antes de apuntar
-  await di(p, 'Doña Marta me abonó veinte y se lleva una libra de azúcar de seis'); await revisar(p, '55-paga-y-lleva'); assert.equal(await S(), 'Q50'); await p.click('[data-a=uno][data-i="1"]'); await p.click('[data-a=tec][data-i="8"]'); await revisar(p, '56-cambiar-uno'); await p.click('[data-a=apuntar]'); await p.waitForTimeout(460); await p.click('[data-a=variosSi]'); await pausa(p); assert.equal(await S(), 'Q38');
+  await di(p, 'Doña Marta me abonó veinte y se lleva una libra de azúcar de seis'); await revisar(p, '55-paga-y-lleva'); assert.equal(await S(), 'Q50'); await p.click('[data-a=uno][data-i="1"]'); await p.click('[data-a=tec][data-i="8"]'); await revisar(p, '56-cambiar-uno'); await p.click('[data-a=apuntar]'); await p.waitForTimeout(620); await p.click('[data-a=variosSi]'); await pausa(p); assert.equal(await S(), 'Q38');
   // "La Marta" es Doña Marta; decir que no es ella deja escoger
-  await di(p, 'la Marta me dio ocho'); await revisar(p, '57-es-ella'); assert.match(await T(), /Doña Marta/); await p.click('[data-a=quien]'); await revisar(p, '58-de-quien'); await p.goBack(); await pausa(p);
+  await di(p, 'la Marta me dio ocho'); await revisar(p, '57-es-ella'); assert.match(await T(), /Doña Marta/); await p.click('[data-a=quien]'); await revisar(p, '58-de-quien'); await p.goBack(); await pausa(p); await p.goBack(); await pausa(p);
   // Falta un precio
   await di(p, 'Doña Marta dos aguas de a cinco, una libra de frijol'); await revisar(p, '59-falta'); await p.click('[data-a=apuntar]'); await pausa(p); assert.equal(await S(), 'Q38'); await p.fill('[data-falta]', '9'); assert.match(await p.textContent('#vt'), /Q19/); await p.click('[data-a=apuntar]'); await pausa(p); assert.equal(await S(), 'Q57');
   // Debe 40: ¿en total o más?
@@ -132,9 +132,9 @@ for (const i of ['es', 'ko']) { const p = await sesion({ w: 320, h: 568, i }); a
   await di(p, 'ayer Don Chepe llevó pan 5'); await revisar(p, '63-ayer'); assert.match(await T(), /ayer/); await ap(p); await pausa(p); await p.click('#lista button:has-text("Don Chepe")'); await p.click('.libro [data-a=ver]'); await revisar(p, '64-ver'); await p.click('[data-a=fecha]'); await revisar(p, '65-fecha'); await p.click('[data-a=fechaSi][data-i="3"]'); await pausa(p); assert.match(await p.textContent('#lista'), /hace 3 días/);
   await p.click('#lista button:has-text("Don Chepe")'); await p.click('.libro [data-a=ver]'); await p.click('[data-a=deOtra]'); await p.click('[data-a=esDe]'); await pausa(p); assert.match(await p.textContent('#lista li:has-text("Doña Marta")'), /Q45/); await p.click('#aviso button'); await pausa(p); assert.match(await p.textContent('#lista li:has-text("Doña Marta")'), /Q40/);
   // Mismo nombre: se ofrece juntar
-  await p.click('#lista button:has-text("Don Chepe")'); await p.click('[data-a=datos]'); await p.fill('#dn', 'Doña Marta'); await p.click('#fd .bt'); await revisar(p, '66-juntar'); await p.waitForTimeout(460); await p.click('[data-a=unirSi]'); await pausa(p); await p.goBack(); await pausa(p); assert.equal(await p.locator('#lista li').count(), 1); assert.equal(await S(), 'Q45');
+  await p.click('#lista button:has-text("Don Chepe")'); await p.click('[data-a=datos]'); await p.fill('#dn', 'Doña Marta'); await p.click('#fd .bt'); await revisar(p, '66-juntar'); await p.waitForTimeout(620); await p.click('[data-a=unirSi]'); await pausa(p); assert.equal(await p.locator('#lista li').count(), 1); assert.equal(await S(), 'Q45');
   // Borrar un cliente se puede deshacer
-  await p.click('#lista [data-a=cli]'); await p.click('[data-a=datos]'); await p.click('[data-a=borrar]'); await p.waitForTimeout(460); await p.click('[data-a=borrarSi]'); await pausa(p); await p.click('#aviso button'); await pausa(p); assert.equal(await S(), 'Q45');
+  await p.click('#lista [data-a=cli]'); await p.click('[data-a=datos]'); await p.click('[data-a=borrar]'); await p.waitForTimeout(620); await p.click('[data-a=borrarSi]'); await pausa(p); await p.click('#aviso button'); await pausa(p); assert.equal(await S(), 'Q45');
   // Dos toques seguidos en Apuntar no encienden el micrófono ni tocan lo de abajo
   await di(p, 'Beto pan 7'); const q = await p.locator('[data-a=apuntar]').boundingBox(); await p.mouse.click(q.x + 40, q.y + 30); await p.waitForTimeout(150); await p.mouse.click(q.x + 40, q.y + 30); await pausa(p); assert.equal(await p.locator('.mic.on').count(), 0); assert.equal(await S(), 'Q52'); assert.equal(await p.locator('#aviso .vale').count(), 1);
   // Deshacer sigue ahí después de despachar
@@ -142,4 +142,24 @@ for (const i of ['es', 'ko']) { const p = await sesion({ w: 320, h: 568, i }); a
 // 11. Pantalla chica con lo nuevo, y el micrófono se apaga al irse a otra parte
 for (const i of ['es', 'en', 'ko']) { const p = await sesion({ w: 320, h: 568, i }); await di(p, 'Doña Marta gas 50'); await ap(p); await pausa(p); await di(p, i === 'ko' ? 'Doña Marta 20 갚고 5 가져감' : i === 'en' ? 'Doña Marta paid 20 and took bread 5' : 'Doña Marta pagó 20 y llevó pan 5'); await revisar(p, `68-varios-${i}`); await p.click('[data-a=variosSi]'); await pausa(p); await revisar(p, `69-dos-${i}`); assert.equal(await saldo(p), 'Q35'); await p.click('#lista [data-a=cli]'); await revisar(p, `70-cliente-${i}`); await p.click('.libro [data-a=ver]'); await revisar(p, `71-ver-${i}`); await p.click('[data-a=fecha]'); await revisar(p, `72-fecha-${i}`); await p.goBack(); await pausa(p); await p.click('[data-a=ajustes]'); await p.click('[data-a=mes]'); await pausa(p); await revisar(p, `73-mes-${i}`); }
 { const c = await b.newContext({ viewport: { width: 360, height: 700 }, locale: 'es-GT' }), p = await c.newPage(); await p.addInitScript(() => { window.SpeechRecognition = class { start() { window.voz = this; } abort() { window.apagado = true; } }; }); await p.goto(U); await p.waitForSelector('#q'); await di(p, 'Juan pan 5'); await ap(p); await pausa(p); await p.click('[data-a=mic]'); await p.click('#lista [data-a=cli]'); await p.evaluate(() => voz.onresult({ results: [[{ transcript: 'Juan pan 77' }]] })); await pausa(p); assert.equal(await p.evaluate(() => window.apagado), true); assert.equal(await p.locator('[data-a=nuevo]').count(), 2); }
+// 12. Lo que rompió el segundo grupo de revisores
+{ const p = await sesion(), S = () => saldo(p), T = () => p.textContent('.pliego'); await di(p, 'Doña Marta gas 50'); await ap(p); await pausa(p);
+  // La franja de Deshacer nunca queda encima de un vale abierto, aunque pase el tiempo; al cerrarlo, regresa
+  await di(p, 'Doña Marta 20 de pan y 15 de leche'); await p.clock.runFor(20000); await revisar(p, '74-sin-franja'); assert.equal(await p.locator('#aviso button').count(), 0); await p.click('[data-a=apuntar]'); await pausa(p); assert.equal(await S(), 'Q85');
+  // Tocar afuera no bota lo que se dijo; cerrarlo deja volver
+  await di(p, 'Doña Marta me dio diez'); await p.mouse.click(180, 30); await pausa(p); assert.equal(await p.locator('.p-conf').count(), 1); await p.click('[data-a=quien]'); await p.goBack(); await pausa(p); assert.match(await T(), /Q10/); await p.goBack(); await pausa(p); await revisar(p, '75-no-quedo'); await p.click('#aviso button'); await ap(p); await pausa(p); assert.equal(await S(), 'Q75');
+  // Pago sin nombre: al escribir "Marta" se propone a Doña Marta
+  await di(p, 'me pagó diez'); await p.fill('#cn', 'Marta'); await revisar(p, '76-sugiere'); await p.click('.sug'); await revisar(p, '77-sugerida'); await ap(p); await pausa(p); assert.equal(await S(), 'Q65'); assert.equal(await p.locator('#lista li').count(), 1);
+  // Otra persona con el mismo nombre: hay que distinguirla
+  await di(p, 'Doña Marta 90 de carne'); await p.click('[data-a=quien]'); await p.click('[data-a=esNuevo]'); await revisar(p, '78-distinga'); await p.click('[data-a=apuntar]'); await pausa(p); assert.equal(await p.locator('.p-conf').count(), 1); await p.fill('#cn', 'Doña Marta de la esquina'); await p.click('[data-a=apuntar]'); await pausa(p); assert.equal(await p.locator('#lista li').count(), 2); assert.equal(await S(), 'Q155');
+  // Debe tanto y pagó tanto: las dos cosas
+  await di(p, 'Beto pan 5'); await ap(p); await pausa(p); await di(p, 'Beto me debe 100 y pagó 40'); await p.click('[data-a=totalSi]'); await pausa(p); await ap(p); await pausa(p); assert.match(await p.textContent('#lista li:has-text("Beto")'), /Q60/);
+  // Sin cantidad se dice qué falta; lo corregido después de un rato deja huella
+  await p.click('#lista button:has-text("Beto")'); await p.click('[data-a=nuevo][data-i=fio]'); await p.click('[data-a=mov]'); await revisar(p, '79-falta-cantidad'); assert.match(await T(), /Ponga la cantidad/); await p.goBack(); await pausa(p); await p.clock.runFor(7e5); await p.click('#lista button:has-text("Beto")'); await p.click('.libro li:last-child [data-a=ver]'); await p.click('[data-a=cambia]'); await p.click('[data-a=tec][data-i="9"]'); await p.click('[data-a=apuntar]'); await pausa(p); await p.click('#lista button:has-text("Beto")'); await p.click('.libro li:last-child [data-a=ver]'); await revisar(p, '80-corregido'); assert.match(await T(), /Antes decía Q5/); await p.goBack(); await pausa(p);
+  // Tapado se explica
+  await p.click('[data-a=ocultar]'); await revisar(p, '81-tapado'); await p.click('button.total'); await pausa(p); assert.match(await S(), /^Q\d/);
+  // Juntar se puede deshacer
+  await p.click('#lista button:has-text("Beto")'); await p.click('[data-a=datos]'); await p.fill('#dn', 'Doña Marta'); await p.click('#fd .bt'); await p.waitForTimeout(620); await p.click('[data-a=unirSi]'); await pausa(p); assert.equal(await p.locator('#lista li').count(), 2); await p.click('#aviso button'); await pausa(p); assert.equal(await p.locator('#lista li').count(), 3);
+  // Promesa vencida
+  await di(p, 'Ana pan 12 paga el sábado'); await ap(p); await pausa(p); await p.clock.setSystemTime(new Date('2027-01-10T09:00:00-06:00')); await p.reload(); await p.waitForSelector('#q'); await p.click('[data-a=cobrar]'); await revisar(p, '82-vencida'); assert.match(await T(), /Quedó de pagar el 19\/12/); await p.click('li:has-text("Ana") [data-a=recordar]'); await revisar(p, '83-mensaje'); assert.match(await p.inputValue('#mt'), /19\/12/); }
 await b.close(); srv.close(); console.log(fallas.length ? 'FALLAS\n' + [...new Set(fallas)].join('\n') : 'todo bien'); process.exit(fallas.length ? 1 : 0);

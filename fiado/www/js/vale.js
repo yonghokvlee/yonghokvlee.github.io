@@ -142,10 +142,14 @@ function coreano(s, clientes, crudo, memoria) {
   return { ...r, centavos: L.reduce((a, x) => a + x.c, 0), concepto: L.map(x => x.n).join(', '), items: L, duda: false };
 }
 
+const MES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], MESES = /^(.*?)(?:desde|de)\s+(?:el mes de\s+)?(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)(.*)$/i;
 // Pasar el cuaderno hablando: "Marta 45, Beto 120, la del taller 30"
 export function dictado(texto, idioma = 'es') {
   let s = limpiar(texto); if (idioma === 'en') s = deIngles(s); if (esCoreano(s)) return [...s.matchAll(/([가-힣][가-힣 ]*?)\s*(\d+(?:\.\d{1,2})?)\s*(?:케찰|께찰)?/g)].map(m => ({ n: m[1].trim(), q: +m[2] }));
   const T = partir(s), out = []; let N = [];
   for (let i = 0; i < T.length;) { const g = montos(T.slice(i))[0]; if (g && g.ini === 0 && N.length) { out.push({ n: N.join(' '), q: g.c / 100 }); N = []; i += g.fin; continue; } if (pal(T[i]) && !(['y', 'debe', 'q'].includes(T[i].k) || !N.length && ['de', 'a'].includes(T[i].k))) N.push(T[i].o); i++; }
-  return out.map(x => ({ n: x.n.replace(/(^|\s)(\p{L})/gu, (_, a, b) => a + b.toUpperCase()).replace(/ (De|Del|La|El) /g, m => m.toLowerCase()), q: x.q }));
+  // "Beto 120 desde octubre": el mes es de lo que se acaba de decir
+  for (let i = 0; i < out.length; i++) { const m = MESES.exec(out[i].n); if (!m || !i && !m[1]) continue; const k = MES3.indexOf(m[2].slice(0, 3).toLowerCase()); if (m[1].trim()) out[i].mes = k; else out[i - 1].mes = k; out[i].n = (m[1] + m[3]).replace(/\s+/g, ' ').trim(); }
+  const cola = MESES.exec(N.join(' ')); if (cola && out.length && !cola[1].trim()) out.at(-1).mes = MES3.indexOf(cola[2].slice(0, 3).toLowerCase());
+  return out.map(x => ({ n: x.n.replace(/(^|\s)(\p{L})/gu, (_, a, b) => a + b.toUpperCase()).replace(/ (De|Del|La|El) /g, m => m.toLowerCase()), q: x.q, ...(x.mes >= 0 ? { mes: x.mes } : {}) }));
 }

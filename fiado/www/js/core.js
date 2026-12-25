@@ -38,13 +38,14 @@ export function tocaHoy(db, ahora = Date.now()) {
     if (!(S[c.id] > 0)) continue;
     if (db.movs.some(m => m.cid === c.id && m.tipo === 'pago' && !m.anulado && m.t >= h)) continue; // hoy ya pagó algo
     const desde = debeDesde(db, c.id), dias = Math.round((h - hoy0(new Date(desde))) / DIA), aviso = c.aviso || 0;
-    if (c.promesa) { if (c.promesa <= h && aviso < c.promesa) out.push({ c, s: S[c.id], por: 'promesa', dias }); continue; }
+    if (c.promesa) { if (hoy0(new Date(c.promesa)) > h) continue; if (aviso < hoy0(new Date(c.promesa))) { out.push({ c, s: S[c.id], por: hoy0(new Date(c.promesa)) < h ? 'promesaV' : 'promesa', dias, f: c.promesa }); continue; } }
     const p = pagos(c.paga || 'nose', ahora).antes;
     if (p !== null && h - p <= VENTANA * DIA && aviso < p && desde < p) out.push({ c, s: S[c.id], por: 'pago', dias });
     else if (dias >= 30 && ahora - aviso > 14 * DIA) out.push({ c, s: S[c.id], por: 'viejo', dias });
   }
-  const orden = { promesa: 0, pago: 1, viejo: 2 };
-  return out.sort((a, b) => orden[a.por] - orden[b.por] || b.s - a.s);
+  const orden = { promesa: 0, promesaV: 1, pago: 2, viejo: 3 }; out.sort((a, b) => orden[a.por] - orden[b.por] || (a.por === 'viejo' ? b.dias - a.dias : 0) || b.s - a.s);
+  // De las cuentas viejas, solo las cinco más atrasadas cada día: una lista de treinta no se cobra
+  let v = 0; return out.filter(x => x.por !== 'viejo' || ++v <= 5);
 }
 export function resumen(db, ahora = Date.now()) {
   const h = hoy0(new Date(ahora)); let fio = 0, cobro = 0, n = 0;
@@ -88,6 +89,7 @@ export function mensaje(db, c, cual, ahora = Date.now()) {
   if (cual === 'recibo') { const p = movsDe(db, c.id).filter(m => m.tipo === 'pago').at(-1), s = saldo(db, c.id); return `${i} Recibí su pago de ${dinero(p ? p.c : 0)}. ${s > 0 ? `Le quedan pendientes ${Q}.` : 'Su cuenta queda en cero.'} ¡Muchas gracias!`; }
   if (cual === 'cuenta') { const M = movsDe(db, c.id).slice(-8); return `${i} Le comparto su cuenta:\n${M.map(m => `${fechaCorta(m.t)}  ${m.tipo === 'fio' ? (m.nota || 'Fiado') : 'Su pago'}  ${m.tipo === 'fio' ? '' : '-'}${dinero(m.c)}`).join('\n')}\nTotal: ${Q}`; }
   const n = cual ?? Math.min(c.avisos || 0, 2);
+  if (n === 0 && c.promesa && hoy0(new Date(c.promesa)) < hoy0(d)) return `${i} Habíamos quedado para el ${fechaCorta(c.promesa)} con su cuenta de ${Q}. ¿Será que puede pasar estos días? ¡Muchas gracias!`;
   if (n === 0) return `${i} Fíjese que tiene ${Q} pendientes en su cuenta. Cuando tenga un tiempito, aquí le esperamos. ¡Muchas gracias!`;
   if (n === 1) return `${i} Con mucha pena le molesto por su cuenta de ${Q}. ¿Será que me puede ayudar esta semana, aunque sea con un abono? Se lo voy a agradecer mucho.`;
   return `${i} Le escribo por su cuenta de ${Q}. Necesito surtir la tienda y su pago me ayudaría bastante. ¿Qué día le quedaría bien pasar? Gracias por su comprensión.`;

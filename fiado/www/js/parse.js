@@ -7,7 +7,7 @@ const CEN = { cien: 100, ciento: 100, doscientos: 200, trescientos: 300, cuatroc
 const MONEDA = new Set(['quetzal', 'quetzales', 'quetzalitos', 'q', 'varas', 'pesos', 'gtq']);
 const CENTAVO = new Set(['centavo', 'centavos', 'len', 'lenes']);
 export const PAGO = new Set(['pago', 'pagó', 'abono', 'abonó', 'abona', 'paga', 'pagaron', 'cancelo', 'canceló', 'dio', 'trajo', 'pagando', 'abonando', 'pagar', 'abonar', 'cancelar', 'cancelando', 'pagado', 'abonado', 'pego', 'abon', 'abno', 'dejo', 'dejar', 'recibi', 'deposito', 'transfirio', 'dejando', 'dejandome', 'pagandome', 'entrego', 'devolvio']);
-export const FIO = new Set(['fio', 'fie', 'fiele', 'fiado', 'fiar', 'apunte', 'apuntale', 'apuntele', 'apuntame', 'apunta', 'anote', 'anotale', 'anotele', 'anota', 'debe', 'llevo', 'lleva', 'agregue', 'agregale', 'agreguele', 'sacó', 'saco', 'pidio', 'quiere', 'deben', 'compro', 'pide', 'llevando', 'llevar', 'agarro', 'ponga', 'pongale', 'ponle', 'pon', 'poneme', 'cobrele', 'cargue', 'carguele', 'sumele', 'fiame', 'fieme', 'ponele', 'sacale', 'sacame', 'echele', 'echale', 'dele', 'deme', 'demele', 'saquele']);
+export const FIO = new Set(['fiale', 'fiamele', 'fiemele', 'fio', 'fie', 'fiele', 'fiado', 'fiar', 'apunte', 'apuntale', 'apuntele', 'apuntame', 'apunta', 'anote', 'anotale', 'anotele', 'anota', 'debe', 'llevo', 'lleva', 'agregue', 'agregale', 'agreguele', 'sacó', 'saco', 'pidio', 'quiere', 'deben', 'compro', 'pide', 'llevando', 'llevar', 'agarro', 'ponga', 'pongale', 'ponle', 'pon', 'poneme', 'cobrele', 'cargue', 'carguele', 'sumele', 'fiame', 'fieme', 'ponele', 'sacale', 'sacame', 'echele', 'echale', 'dele', 'deme', 'demele', 'saquele']);
 const TODO = new Set(['todo', 'toda', 'completo']);
 export const TITULO = new Set(['don', 'doña', 'seño', 'sr', 'sra', 'señora', 'señor', 'nia', 'niña', 'tia', 'tio', 'la', 'el', 'compadre', 'comadre', 'dona', 'seno', 'profe', 'maestro', 'doctor', 'doctora', 'hermano', 'hermana', 'canche']);
 const RELLENO = new Set(['a', 'le', 'por', 'favor', 'me', 'que', 'se', 'son', 'total', 'para', 'su', 'cuenta', 'de', 'en', 'y', 'con', 'fueron', 'seria', 'serian']);
@@ -209,9 +209,10 @@ function largoNombre(z, clientes) {
   for (const c of clientes) for (const nom of [c.nombre, ...(c.alias || [])]) { const m = nom.split(/\s+/).length; if (m > mejorN && m <= K.length && igual(nom, z.slice(0, m).map(t => t.piso ? t.o : t.k).join(' '))) mejorN = m; }
   let i = TITULO.has(K[0]) ? 1 : 0;
   const corta = k => !k || PRODUCTO.has(k) || k in UNI || k in DEC || k in CEN || ARTICULO.has(k) || /^\d/.test(k);
-  if (K[0] === 'la' || K[0] === 'el') i = apodo(K, 0) || i;
+  if (K[0] === 'la' || K[0] === 'el') { i = apodo(K, 0) || i; i = seña(K, i, corta); }
   else { if (corta(K[i])) return Math.max(mejorN, i ? 0 : 0); i++; }
   if (K[i] === 'del' && K[i + 1] && !corta(K[i + 1]) && i) i += 2;
+  const par = pariente(K, i, corta); if (par > i) return Math.max(mejorN, par);
   for (let v = 0; v < 2; v++) {
     if (APELLIDO.has(K[i]) || casiApellido(K[i])) i++;
     else if (K[i] === 'de' && APELLIDO.has(K[i + 1])) i += 2;
@@ -221,6 +222,17 @@ function largoNombre(z, clientes) {
     else break;
   }
   return Math.max(mejorN, Math.min(i, K.length));
+}
+// "el chino" + "de la refa": la seña es parte de quién es, si después ya vienen las cosas
+function seña(K, i, corta) {
+  let j = i; if (K[j] === 'del') j++; else if (K[j] === 'de' && ['la', 'los', 'las', 'el'].includes(K[j + 1])) j += 2; else return i;
+  return K[j] && !corta(K[j]) && (j + 1 >= K.length || corta(K[j + 1])) ? j + 1 : i;
+}
+// "doña Mari la mamá del Kevin"
+const PARIENTE = /^(hij[oa]|espos[oa]|mama|papa|herman[oa]|nuera|yerno|niet[oa]|vecin[oa]|prim[oa]|sobrin[oa]|cuñad[oa]|suegr[oa])$/;
+function pariente(K, i, corta) {
+  if (!i || !['la', 'el'].includes(K[i]) || !PARIENTE.test(K[i + 1] || '') || !['de', 'del'].includes(K[i + 2])) return i;
+  let j = i + 3; if (['la', 'el', 'don', 'doña'].includes(K[j])) j++; return K[j] && !corta(K[j]) ? j + 1 : i;
 }
 // "la de la esquina", "el del taller", "el del segundo nivel", "la seca"
 function apodo(K, i) {

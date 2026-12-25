@@ -11,7 +11,7 @@ export async function dibujar(d) {
   const W = 1080, M = 84, k = document.createElement('canvas'), x = k.getContext('2d'), F = (p, t, s = 100) => { x.font = `${p} ${t}px Archivo, sans-serif`; try { x.fontStretch = s < 90 ? 'condensed' : 'normal'; } catch { } };
   const parte = (s, ancho) => { const L = ['']; for (const w of String(s).split(' ')) { const y = (L.at(-1) + ' ' + w).trim(); if (x.measureText(y).width > ancho && L.at(-1)) L.push(w); else L[L.length - 1] = y; } return L; };
   F(500, 44); const filas = d.filas.map(f => ({ ...f, L: parte(f.a, W - 2 * M - 260) }));
-  F(700, 76); const N = parte(d.nombre, W - 2 * M); F(400, 40); const pie = parte(d.pie || '', W - 2 * M);
+  F(700, 76); const N = parte(d.nombre, W - 2 * M); F(400, 40); const pie = [...(d.corr ? parte(d.corr, W - 2 * M) : []), ...parte(d.pie || '', W - 2 * M)];
   const H = 330 + N.length * 84 + filas.reduce((s, f) => s + f.L.length * 54 + (f.b ? 46 : 0) + 40, 0) + 190 + pie.length * 50 + (d.sello ? 180 : 80);
   k.width = W; k.height = H; x.fillStyle = '#173F30'; x.fillRect(0, 0, W, H);
   // Papel con la orilla picada del talonario

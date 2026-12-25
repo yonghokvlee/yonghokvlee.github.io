@@ -27,3 +27,9 @@ test('marcas para revisar', () => {
   assert.deepEqual(r('Marta vecina 5').opciones.map(c => c.nombre), ['Marta']); assert.equal(r('Marta -5').duda, true); assert.equal(r('Don Chepe devolvió un cartón de huevos 38').devol, true);
 });
 test('coreano: paga y lleva', () => assert.deepEqual(lee('마르타 10 갚고 5 가져감', 'ko').R.map(r => [r.tipo, r.centavos]), [['pago', 1000], ['fio', 500]]));
+// Segundo grupo de revisores
+for (const [t, ...L] of [['Fíale a Karla 20 de pan', ['Karla', 20]], ['fiale a la yoli un jabon ocho', ['La Yoli', 8]], ['apuntame ahi a don beto dos litros de coca a dieciocho', ['Don Beto', 36]], ['apúntale 15 de pan a la Rosa', ['Rosa', 15]],
+  ['el muchacho de la moto 5 de pan', ['El Muchacho de la Moto', 5]], ['fijese que la nia tomasa quiere una bolsa de detergente quince y un aceite veintidos', ['Nia Tomasa', 37]], ['doña lupe la mama del kevin diez pesos de pan', ['Doña Lupe la Mama del Kevin', 10]],
+  ['Rosa cinco panes a uno', ['Rosa', 5]], ['Karla 20 pan y 15 leche', ['Karla', 35]], ['Karla 20 pan 15 leche 8 huevos', ['Karla', 43]], ['Karla 3 cocas y 2 aguas', ['Karla', 0]], ['don Pedro se llevó cuatro cervezas y me quedó debiendo 48', ['Don Pedro', 48]], ['tres cocas', ['', 0]]])
+  test(t, () => assert.deepEqual(lee(t).R.map(r => [r.cliente?.nombre || r.nombre, r.centavos / 100]), L));
+test('dos apodos con distinta seña no son la misma persona', () => { const r = atender('el chino de la refa dos cervezas a doce', [{ id: 'x', nombre: 'El Chino de la Esquina' }]).R[0]; assert.equal(r.cliente, null); assert.equal(r.nombre, 'El Chino de la Refa'); assert.equal(r.centavos, 2400); });
