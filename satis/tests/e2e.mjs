@@ -133,7 +133,10 @@ await paso('dias', async () => {
 });
 await paso('simulacro', async () => {
   await toque('nota-len'); await revisar('17-simulacro'); await toque('empezar-sim'); await id('pregunta').waitFor();
-  for (let i = 0; i < 20; i++) { await contestar(i % 4 !== 0); if (i === 1) await revisar('18-simulacro'); await toque('seguir'); await p.waitForTimeout(15); }
+  // Si el teléfono cierra la app a medio simulacro, se sigue donde iba y con el tiempo que quedaba.
+  for (let i = 0; i < 3; i++) { await contestar(true); await toque('seguir'); } const quedaba = await id('reloj').innerText(); await p.reload(); await toque('nota-len'); await revisar('17b-retomar'); await toque('retomar-sim'); await id('pregunta').waitFor();
+  exige('H3', (await p.getByText('4/20').count()) === 1, 'el simulacro no sigue donde iba'); exige('H3', Math.abs(parseInt(await id('reloj').innerText()) - parseInt(quedaba)) <= 1, 'el simulacro no guarda el tiempo');
+  for (let i = 3; i < 20; i++) { await contestar(i % 4 !== 0 && i !== 3); if (i === 4) await revisar('18-simulacro'); await toque('seguir'); await p.waitForTimeout(15); }
   await id('nota').waitFor(); await revisar('19-nota'); exige('D5', (await id('nota').innerText()) === '75', `nota ${await id('nota').innerText()}`); await toque('listo'); await id('subida').waitFor(); exige('H3', (await id('nota-len').innerText()).includes('75'), 'la nota no llega al inicio'); await toque('nota-len'); exige('H3', await id('falladas').count() === 1, 'lo fallado en el simulacro no se puede volver a ver'); await revisar('19b-otra-vez'); await toque('atras'); await id('subida').waitFor();
 });
 await paso('otras', async () => {

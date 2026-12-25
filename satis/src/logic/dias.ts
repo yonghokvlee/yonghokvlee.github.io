@@ -16,3 +16,5 @@ export function marcarDia(r: Racha, hoy: number): Racha & { gano: boolean } {
   const racha = v.viva + 1, gano = racha % CADA === 0 && v.carpas < MAX_CARPAS;
   return { racha, mejor: Math.max(r.mejor, racha), ultimo: hoy, carpas: v.carpas + (gano ? 1 : 0), hechos: r.hechos + 1, gano };
 }
+/** Días que faltan para el primero del mes de la prueba. 0: ya es ese mes. null: no lo puso o ya pasó. */
+export const diasPara = (prueba: string, hoy: Date) => { if (!/^\d{4}-\d{2}$/.test(prueba)) return null; const [a, m] = prueba.split('-').map(Number), d = (new Date(a, m - 1, 1).getTime() - hoy.getTime()) / 86400000; return d > 0 ? Math.ceil(d) : a === hoy.getFullYear() && m === hoy.getMonth() + 1 ? 0 : null; };

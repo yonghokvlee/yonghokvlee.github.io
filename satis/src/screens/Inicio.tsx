@@ -6,18 +6,16 @@ import { MATERIAS } from '../data/materias.ts';
 import type { Materia } from '../data/tipos.ts';
 import type { Datos } from '../guardado.ts';
 import { tr } from '../idioma.ts';
-import { contar, estados, salen, subieron, tira, type Estado } from '../logic/alcance.ts';
+import { contar, estados, subieron, tira, type Estado } from '../logic/alcance.ts';
 import { conSemilla } from '../logic/azar.ts';
 import { practica, siguientes, type Paso } from '../logic/camino.ts';
-import { verRacha } from '../logic/dias.ts';
+import { diasPara, verRacha } from '../logic/dias.ts';
 import { minutos } from '../logic/ritmo.ts';
 import { mover } from '../movimiento.tsx';
 import { C, F } from '../tema.ts';
 import { Boton, e, I, Icono, Redondo, T } from '../ui.tsx';
 
 export type Ir = 'subida' | 'ajustes';
-/** Días que faltan para el primero del mes de la prueba. */
-export const diasPara = (prueba: string, hoy: Date) => { if (!/^\d{4}-\d{2}$/.test(prueba)) return null; const [a, m] = prueba.split('-').map(Number), d = (new Date(a, m - 1, 1).getTime() - hoy.getTime()) / 86400000; return d <= 0 ? null : Math.ceil(d); };
 const SABE = '#0F7A74', FALTA = '#8FA3A6', SUAVE = '#C3D6D5';
 /** Un cuadro por subtema de la guía: vacío, a medias o lleno. */
 export function Cuadro({ v, nuevo, tam = 17 }: { v: Estado; nuevo?: boolean; tam?: number }) {
@@ -51,14 +49,14 @@ export function Inicio({ datos, dia, ir, abrirTema, simulacro, antes }: { simula
     <View style={{ paddingHorizontal: 20, alignItems: 'center' }}><View style={e.ancho}>
       {sigue.length && !ubica ? <View style={{ paddingTop: 18 }}><Titulo>{tr('Después')}</Titulo>{sigue.map((y, k) => <Fila key={`${y.m}${y.t}${y.s}`} id={`despues-${k}`} t={SUBTEMAS[y.m][y.t][y.s]} s={porque(y)} tocar={() => abrirTema(y)} />)}</View> : null}
       <View style={{ paddingTop: 24 }}><View testID="alcance"><Titulo>{tr('Tus pruebas: {b} temas', { b: van.total })}</Titulo></View>
-        <T testID="cuenta" style={{ fontSize: 17, lineHeight: 23, marginTop: 2 }}>{tr('Ya te salen {n} preguntas. Temas practicados: {a}.', { n: salen(datos.mem, datos.mats), a: van.bien })}</T>
+        <T testID="cuenta" style={{ fontSize: 17, lineHeight: 23, marginTop: 2 }}>{tr('Practicados: {a}. Empezados: {b}.', { a: van.bien, b: van.medias })}</T>
         <T style={{ fontSize: 17, lineHeight: 23, marginTop: 6, color: C.gris }}>{tr('La USAC pide 61 en cada una. Tu nota sale del simulacro.')}</T>
-        {faltan ? <Pressable testID="mes" accessibilityRole="button" onPress={() => ir('ajustes')} style={{ minHeight: 44, justifyContent: 'center' }}><T style={{ fontSize: 17, lineHeight: 23, textDecorationLine: dias ? 'none' : 'underline' }}>{!dias ? tr('Poné el mes de tu prueba') : tr(faltan > dias * 2 ? 'Para verlos todos antes de tu prueba: {a} temas al día. Si hacés 2, llegás a {b}: van primero los que más pesan.' : faltan > dias ? 'Con 2 temas al día los ves todos antes de tu prueba.' : 'Con 1 tema al día los ves todos antes de tu prueba.', { a: Math.ceil(faltan / dias), b: dias * 2 })}</T></Pressable> : null}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 4, paddingTop: 6, paddingBottom: 12 }}>{([2, 1, 0] as const).map((v) => <View key={v} style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Cuadro v={v} tam={15} /><T style={{ fontSize: 16, lineHeight: 21, color: C.gris }}>{tr(ESTADO[v])}</T></View>)}</View></View>
+        {faltan ? <Pressable testID="mes" accessibilityRole="button" onPress={() => ir('ajustes')} style={{ minHeight: 44, justifyContent: 'center' }}><T style={{ fontSize: 17, lineHeight: 23, textDecorationLine: dias === null ? 'underline' : 'none' }}>{dias === null ? tr('Poné el mes de tu prueba') : !dias ? tr('Tu prueba es este mes. Seguí con el tema de arriba, que es lo que más te sirve, y hacé un simulacro de cada una.') : tr(faltan > dias * 2 ? 'Para verlos todos antes de tu prueba: {a} temas al día. Si hacés 2, llegás a {b}: van primero los que más pesan.' : faltan > dias ? 'Con 2 temas al día los ves todos antes de tu prueba.' : 'Con 1 tema al día los ves todos antes de tu prueba.', { a: Math.ceil(faltan / dias), b: dias * 2 })}</T></Pressable> : null}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 4, paddingTop: 6, paddingBottom: 12 }}>{([2, 1, 0] as const).map((v) => <View key={v} style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Cuadro v={v} tam={15} /><T style={{ fontSize: 16, lineHeight: 21, color: C.gris }}>{tr(ESTADO[v])}</T></View>)}</View><T style={{ fontSize: 16, lineHeight: 21, color: C.gris, paddingBottom: 12 }}>{tr('Practicado: te salieron 3 preguntas distintas y casi todas las que viste.')}</T></View>
       {datos.mats.map((m, k) => { const es = estados(datos.mem, m), todos = es.flat(), va = abierta === m, n = nota(m), desde = datos.mats.slice(0, k).reduce((a, y) => a + SUBTEMAS[y].flat().length, 0), bien = todos.filter((v) => v === 2).length;
         return <View key={m} style={{ borderTopWidth: 1, borderColor: C.linea }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}><T style={{ flex: 1, fontFamily: F.m, fontSize: 21, lineHeight: 27 }}>{tr(MATERIAS[m].nombre)}</T>
-            <Pressable testID={`nota-${m}`} accessibilityRole="button" accessibilityLabel={`${tr('Simulacro')}: ${tr(MATERIAS[m].nombre)}${n === undefined ? '' : `. ${n}`}`} onPress={() => simulacro(m)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 50, paddingLeft: 12, opacity: pressed ? 0.6 : 1 })}><T style={{ fontSize: 17, lineHeight: 23, color: C.gris }}>{tr(n === undefined ? 'Hacer simulacro' : 'Tu nota')}</T>{n === undefined ? null : <T style={{ fontFamily: F.g, fontSize: 26, lineHeight: 31, color: n >= 61 ? C.bien : C.tinta }}>{n}</T>}<Icono d={I.sigue} color={C.gris} tam={16} /></Pressable></View>
+            <Pressable testID={`nota-${m}`} accessibilityRole="button" accessibilityLabel={`${tr('Simulacro')}: ${tr(MATERIAS[m].nombre)}${n === undefined ? '' : `. ${n}`}`} onPress={() => simulacro(m)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 50, paddingLeft: 12, opacity: pressed ? 0.6 : 1 })}><T style={{ fontSize: 17, lineHeight: 23, color: C.gris }}>{tr(datos.simu?.m === m ? 'Seguir simulacro' : n === undefined ? 'Hacer simulacro' : 'Tu nota')}</T>{n === undefined || datos.simu?.m === m ? null : <T style={{ fontFamily: F.g, fontSize: 26, lineHeight: 31, color: n >= 61 ? C.bien : C.tinta }}>{n}</T>}<Icono d={I.sigue} color={C.gris} tam={16} /></Pressable></View>
           <Pressable testID={`materia-${m}`} accessibilityRole="button" accessibilityState={{ expanded: va }} accessibilityLabel={`${tr(MATERIAS[m].nombre)}: ${tr('{a} de {b}', { a: bien, b: todos.length })}`} onPress={() => setAbierta(va ? null : m)} style={({ pressed }) => ({ paddingBottom: 14, minHeight: 44, opacity: pressed ? 0.6 : 1 })}>
             {va ? null : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>{todos.map((v, j) => <Cuadro key={j} v={v} nuevo={brinca.has(desde + j)} />)}</View>}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: va ? 8 : 9 }}><T style={{ fontSize: 16, lineHeight: 21, color: C.gris }}>{tr(va ? 'Cerrar la lista' : 'Ver los {n} temas', { n: todos.length })}</T><View style={{ transform: [{ rotate: va ? '-90deg' : '90deg' }] }}><Icono d={I.sigue} color={C.gris} tam={14} /></View></View>

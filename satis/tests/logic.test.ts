@@ -4,16 +4,16 @@ import { sanear } from '../src/guardado.ts';
 import { conSemilla } from '../src/logic/azar.ts';
 import { proximos } from '../src/logic/avisos.ts';
 import { anotarCorte, MAX_DIA, tocaCorte } from '../src/logic/cortes.ts';
-import { marcarDia, MAX_CARPAS, numDia, SIN_RACHA, verRacha } from '../src/logic/dias.ts';
-import { ITEMS } from '../src/data/banco.ts';
+import { diasPara, marcarDia, MAX_CARPAS, numDia, SIN_RACHA, verRacha } from '../src/logic/dias.ts';
+import { ITEMS, POR_ID } from '../src/data/banco.ts';
 import { CLAVES } from '../src/data/claves.ts';
-import { contar, DE_SUBTEMA, estado, salen, subieron, tira } from '../src/logic/alcance.ts';
+import { contar, DE_SUBTEMA, estado, subieron, tira } from '../src/logic/alcance.ts';
 import { aLaPrimera, CUANTAS, practica, REPASOS, repasos, siguientes, ubicacion } from '../src/logic/camino.ts';
 import { DETALLES } from '../src/data/detalles.ts';
 import { LECCIONES } from '../src/data/lecciones.ts';
 import { SUBTEMAS } from '../src/data/alcance.ts';
 import { CARRERAS, MATERIAS } from '../src/data/materias.ts';
-import { deTema, type Memoria, responder, simulacro } from '../src/logic/repaso.ts';
+import { deTema, type Memoria, parecidas, responder, simulacro } from '../src/logic/repaso.ts';
 import { minutos, nuevoRitmo, RITMO_INICIAL } from '../src/logic/ritmo.ts';
 import type { Materia } from '../src/data/tipos.ts';
 
@@ -60,14 +60,14 @@ test('Ritmo: dice los minutos según lo que tarda cada quien', () => {
   assert.equal(minutos(16), 6); assert.equal(minutos(0), 1); assert.equal(minutos(8, NaN), 3); let r = RITMO_INICIAL; for (let i = 0; i < 12; i++) r = nuevoRitmo(r, 40 * 8, 8); assert.ok(Math.abs(r - 40) < 1); assert.equal(nuevoRitmo(20, 0, 8), 20);
 });
 test('Cada subtema trae su lección y sus preguntas', () => {
-  for (const m of TODAS) SUBTEMAS[m].forEach((l, t) => { assert.equal(LECCIONES[m][t].length, l.length, `${m}-${t}`); l.forEach((n, s) => { assert.ok(LECCIONES[m][t][s].every((x) => x.length > 10 && x.length < 240), n); assert.ok(DE_SUBTEMA[m][t][s].length >= 2, `${n} trae ${DE_SUBTEMA[m][t][s].length}`); }); });
+  for (const m of TODAS) SUBTEMAS[m].forEach((l, t) => { assert.equal(LECCIONES[m][t].length, l.length, `${m}-${t}`); l.forEach((n, s) => { assert.ok(LECCIONES[m][t][s].every((x) => x.length > 10 && x.length < 240), n); assert.ok(DE_SUBTEMA[m][t][s].length >= 3, `${n} trae ${DE_SUBTEMA[m][t][s].length}`); }); });
 });
 test('Lo que se agrega a una lección es de un subtema que existe', () => {
   for (const m of TODAS) for (const k in DETALLES[m]) { const [t, s] = k.split('.').map(Number); assert.ok(SUBTEMAS[m][t]?.[s], `${m} ${k}`); assert.ok(DETALLES[m][k].every((x) => x.length > 10 && x.length < 260), `${m} ${k}`); }
 });
 test('Acertar el mismo día lo que se acaba de fallar no deja el tema bien; otro día sí', () => {
   const ids = DE_SUBTEMA.qui[0][0]; let m: Memoria = {}; for (const b of [false, true]) for (const id of ids) m = responder(m, id, b, 7);
-  assert.equal(estado(m, ids), 0); assert.ok(ids.every((id) => m[id].v === 8), 'no vuelven mañana'); for (const id of ids) m = responder(m, id, true, 8); assert.equal(estado(m, ids), 2);
+  assert.equal(estado(m, ids), 1); assert.ok(ids.every((id) => m[id].v === 8), 'no vuelven mañana'); for (const id of ids) m = responder(m, id, true, 8); assert.equal(estado(m, ids), 2);
 });
 test('La ubicación es pareja, sin repetir y sin lecturas, para todas las carreras', () => {
   for (const [, mats] of CARRERAS) for (let k = 0; k < 20; k++) { const l = ubicacion(mats, conSemilla(k)); assert.equal(l.length, CUANTAS[mats.length - 1]); assert.equal(new Set(l).size, l.length); const n = mats.map((m) => l.filter((x) => x.startsWith(m)).length); assert.ok(Math.max(...n) - Math.min(...n) <= 1); }
@@ -76,9 +76,19 @@ test('La práctica empieza con todo lo del tema escogido; los repasos van al fin
   let m: Memoria = {}; for (const id of ubicacion(TODAS, conSemilla(1))) m = responder(m, id, false, 0);
   for (const x of siguientes(m, TODAS, 3)) { const { ids, propias } = practica(m, x, TODAS, 3, conSemilla(2)), suyas = DE_SUBTEMA[x.m][x.t][x.s]; assert.equal(propias, Math.min(5, suyas.length)); assert.ok(ids.slice(0, propias).every((id) => suyas.includes(id))); assert.ok(ids.slice(propias).every((id) => !suyas.includes(id))); assert.ok(ids.length - propias <= REPASOS); assert.equal(new Set(ids).size, ids.length); }
 });
+test('En una práctica no salen dos preguntas casi iguales si hay otras', () => {
+  for (const m of TODAS) DE_SUBTEMA[m].forEach((l, t) => l.forEach((ids, s) => {
+    const sale = deTema({}, m, t, 0, conSemilla(3), ids).map((id) => POR_ID.get(id)!), quedan = ids.filter((id) => !sale.some((x) => x.id === id)).map((id) => POR_ID.get(id)!);
+    const doble = sale.some((a, i) => sale.slice(i + 1).some((b) => parecidas(a, b)));
+    assert.ok(!doble || quedan.every((q) => sale.some((x) => parecidas(x, q))), `${m}-${t}-${s}`);
+  }));
+});
+test('El mes de la prueba no se olvida cuando llega', () => {
+  assert.equal(diasPara('2028-01', new Date(2028, 0, 5)), 0); assert.equal(diasPara('2028-01', new Date(2028, 1, 1)), null); assert.equal(diasPara('2028-01', new Date(2027, 11, 31)), 1);
+});
 test('Un tema va bien al acertar tres distintas; fallar dos lo regresa', () => {
   const ids = DE_SUBTEMA.len[0][0]; let m: Memoria = {}; assert.equal(estado(m, ids), 0); m = responder(m, ids[0], true, 0); assert.equal(estado(m, ids), 1); for (const id of ids) m = responder(m, id, true, 0); assert.equal(estado(m, ids), 2);
-  const a = tira(m, ['len']); assert.equal(salen(m, ['len']), ids.length); m = responder(m, ids[0], false, 1); assert.equal(estado(m, ids), ids.length >= 4 ? 2 : 1, 'un tropiezo entre cuatro no borra lo ganado'); assert.equal(estado(responder({}, ids[0], false, 0), ids), 0, 'fallar no llena nada'); m = responder(m, ids[1], false, 1); assert.equal(estado(m, ids), 1); assert.deepEqual(subieron(tira(m, ['len']), a), [0]); assert.equal(contar(a).bien, 1); assert.equal(aLaPrimera(m, ['len']).len.bien, ids.length, 'fallar después no cambia la primera vez');
+  const a = tira(m, ['len']); m = responder(m, ids[0], false, 1); assert.equal(estado(m, ids), ids.length >= 4 ? 2 : 1, 'un tropiezo entre cuatro no borra lo ganado'); assert.equal(estado(responder({}, ids[0], false, 0), ids), 1, 'lo contestado ya no es «Sin ver»'); m = responder(m, ids[1], false, 1); assert.equal(estado(m, ids), 1); assert.deepEqual(subieron(tira(m, ['len']), a), [0]); assert.equal(contar(a).bien, 1); assert.equal(aLaPrimera(m, ['len']).len.bien, ids.length, 'fallar después no cambia la primera vez');
 });
 test('Practicando a diario se avanza: nunca sale dos veces el mismo tema el mismo día y se va abriendo la lista', () => {
   for (const [acierta, minimo] of [[0.9, 0.7], [0.6, 0.6]]) {

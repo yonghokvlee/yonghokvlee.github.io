@@ -1,7 +1,7 @@
 /** Textos de la app. La llave es el texto en español. Las preguntas no se traducen. */
 const X: Record<string, [string, string]> = {
   'Sin ver': ['Not started', '아직'], 'Empezado': ['Started', '시작함'], 'Practicado': ['Practiced', '연습함'], 'Tema practicado': ['Topic practiced', '이 주제는 연습했어요'], 'Tema empezado': ['Topic started', '이 주제를 시작했어요'],
-  'Ya te salen {n} preguntas. Temas practicados: {a}.': ['You can answer {n} questions. Topics practiced: {a}.', '맞힐 수 있는 문제 {n}개, 연습한 주제 {a}개예요.'], 'Otro día te las preguntamos de nuevo. Si las acertás, queda como practicado.': ['We’ll ask you again another day. Get them right then and it counts as practiced.', '다른 날 다시 물어볼게요. 그때도 맞히면 연습한 주제로 바뀌어요.'],
+  'Otro día te las preguntamos de nuevo. Si las acertás, queda como practicado.': ['We’ll ask you again another day. Get them right then and it counts as practiced.', '다른 날 다시 물어볼게요. 그때도 맞히면 연습한 주제로 바뀌어요.'],
   'Para verlos todos antes de tu prueba: {a} temas al día. Si hacés 2, llegás a {b}: van primero los que más pesan.': ['To cover them all before your test: {a} topics a day. At 2 a day you’ll reach {b}, with the ones that count most first.', '시험 전에 모두 보려면 하루 {a}개씩 해야 해요. 하루 2개면 {b}개까지 볼 수 있고, 비중이 큰 주제부터 나와요.'], 'Con 1 tema al día los ves todos antes de tu prueba.': ['At 1 topic a day you’ll cover them all before your test.', '하루에 한 주제씩 하면 시험 전에 모두 볼 수 있어요.'],
   'Medicina no pide Biología en las básicas: entra en su prueba específica.': ['Medicine doesn’t ask for Biology in the basic tests: it’s in its specific test.', '의학은 기초시험에 생물이 없고, 전공별 시험에 나와요.'],
   'No sé': ['I don’t know', '모르겠어요'], 'Es esta': ['It’s this one', '정답은 이거예요'], 'También entra': ['Also on the test', '이것도 나와요'], 'esta vez': ['this time', '이번에 맞혔어요'], 'Hoy ya te salieron': ['You got them today', '오늘은 다 맞혔어요'],
@@ -18,7 +18,7 @@ const X: Record<string, [string, string]> = {
   'Recordame mañana a las 7 p. m.': ['Remind me tomorrow at 7 p.m.', '내일 저녁 7시에 알림 받기'],
   'Esta no era': ['Not this one', '이건 아니에요'], 
   '20 preguntas, {n} minutos, sin pistas': ['20 questions, {n} minutes, no hints', '20문제, {n}분, 힌트 없음'], 'Al final ves tu nota. En la prueba real necesitás 61 o más. El SUN no publica cuántas preguntas trae ni cuánto dura, así que esto es solo para practicar.': ['You’ll get a score at the end. On the real test you need 61 or higher. SUN doesn’t publish how many questions it has or how long it lasts, so this is just for practice.', '다 풀면 점수가 나와요. 실제 시험은 61점부터 합격이에요. SUN이 문항 수와 시간을 공개하지 않아서, 이 모의시험은 연습용이에요.'],
-  'Con esta nota pasarías': ['You’d pass with this score', '이 점수면 합격이에요'], 'Todavía no llegás a 61': ['Not at 61 yet', '61점까지 조금 더 가야 해요'], 'Las que no te salieron': ['The ones you didn’t get', '못 맞힌 문제'], 'Seguir el simulacro': ['Keep going', '계속 풀기'], 'Dejarlo': ['Quit', '그만두기'], '¿Querés dejar el simulacro?': ['Quit the practice test?', '모의시험을 그만둘까요?'], 'No se va a guardar la nota.': ['Your score won’t be saved.', '점수는 저장되지 않아요.'], 'Anterior': ['Previous', '이전'], 'Entregar': ['Submit', '제출하기'], 'Saltar': ['Skip', '건너뛰기'], 'Siguiente': ['Next', '다음'],
+  'Todavía no llegás a 61': ['Not at 61 yet', '61점까지 조금 더 가야 해요'], 'Las que no te salieron': ['The ones you didn’t get', '못 맞힌 문제'], 'Seguir el simulacro': ['Keep going', '계속 풀기'], 'Dejarlo': ['Quit', '그만두기'], '¿Querés dejar el simulacro?': ['Quit the practice test?', '모의시험을 그만둘까요?'], 'Anterior': ['Previous', '이전'], 'Entregar': ['Submit', '제출하기'], 'Saltar': ['Skip', '건너뛰기'], 'Siguiente': ['Next', '다음'],
   'vistas': ['seen', '푼 문제'], 'Tus pruebas': ['Your tests', '시험 과목'], '¿En qué mes es tu prueba?': ['What month is your test?', '시험이 몇 월인가요?'], 'Todavía no sé': ['I don’t know yet', '아직 몰라요'], 'Recordatorio diario, 7 p. m.': ['Daily reminder, 7 p.m.', '매일 저녁 7시 알림'], 'Recordatorio diario': ['Daily reminder', '매일 알림'], 'Sonido': ['Sound', '소리'], 'Idioma': ['Language', '언어'],
   'Las preguntas siempre salen en español, como en la prueba.': ['Questions are always in Spanish, just like the real test.', '문제는 실제 시험처럼 항상 스페인어로 나와요.'], 'Sobre Satis': ['About Satis', 'Satis에 대해'], 'Satis es una app independiente. No es de la USAC ni del SUN, y no garantiza ningún resultado. Las {n} preguntas son originales y siguen los temas de las guías que publica el SUN.': ['Satis is an independent app. It isn’t affiliated with USAC or SUN and can’t guarantee any result. All {n} questions are original and follow the topics in SUN’s published guides.', 'Satis는 개인이 만든 앱이에요. USAC나 SUN의 공식 앱이 아니며, 합격을 보장하지 않아요. 문제 {n}개는 SUN이 공개한 출제 범위에 맞춰 모두 새로 만들었어요.'], 'Ir a la página oficial del SUN': ['Go to SUN’s official site', 'SUN 공식 사이트 가기'], 'Reportar un error en una pregunta': ['Report a mistake in a question', '문제 오류 신고하기'],
   'enero': ['January', '1월'], 'febrero': ['February', '2월'], 'marzo': ['March', '3월'], 'abril': ['April', '4월'], 'mayo': ['May', '5월'], 'junio': ['June', '6월'], 'julio': ['July', '7월'], 'agosto': ['August', '8월'], 'septiembre': ['September', '9월'], 'octubre': ['October', '10월'], 'noviembre': ['November', '11월'], 'diciembre': ['December', '12월'],
@@ -76,7 +76,6 @@ const X: Record<string, [string, string]> = {
   'Cerrar la lista': ['Close the list', '목록 닫기'],
   'Ver los {n} temas': ['See all {n} topics', '주제 {n}개 보기'],
   'Tus notas: {x}': ['Your scores: {x}', '내 점수: {x}'],
-  'Con 20 preguntas la nota puede variar unos 15 puntos de un simulacro a otro. Hacé varios antes de confiarte.': ['With 20 questions, your score can swing about 15 points from one try to the next. Take several before you trust it.', '20문제라서 볼 때마다 15점쯤 달라질 수 있어요. 여러 번 보고 판단하세요.'],
   'Leer la idea y probar otra vez': ['Read the idea and try again', '핵심을 읽고 다시 풀기'],
   'Tu primer tema:': ['Your first topic:', '첫 주제'],
   'Repasos: {a} de {b}': ['Review: {a} of {b}', '복습 {b}문제 중 {a}개'],
@@ -84,8 +83,22 @@ const X: Record<string, [string, string]> = {
   'Lo escogimos por lo que fallaste y por lo que más pesa en las guías. Así te fue:': ['We picked it from what you missed and what weighs most in the guides. Here’s how you did:', '틀린 문제와 안내서 비중을 보고 골랐어요. 결과는 이래요.'],
   'Son pocas para saber tu nota. Para eso está el simulacro.': ['Too few to know your score. That’s what the practice exam is for.', '점수를 알기에는 문제가 적어요. 점수는 모의시험으로 확인하세요.'],
   'Este tema todavía no sale': ['This topic isn’t there yet', '이 주제는 아직 어려워요'],
-  'Ya te salen {n} preguntas en total.': ['You can now answer {n} questions in total.', '이제 모두 {n}문제를 맞힐 수 있어요.'],
-  'Lo que fallaste te vuelve a salir de repaso. Ya te salen {n} preguntas en total.': ['What you missed will come back as review. You can now answer {n} questions in total.', '틀린 문제는 복습으로 다시 나와요. 이제 모두 {n}문제를 맞힐 수 있어요.'],
+  
+  'Practicados: {a}. Empezados: {b}.': ['Practiced: {a}. Started: {b}.', '연습한 주제 {a}개, 시작한 주제 {b}개예요.'],
+  'Practicado: te salieron 3 preguntas distintas y casi todas las que viste.': ['Practiced: you got 3 different questions right, and most of the ones you saw.', '연습함: 서로 다른 문제 3개를 맞히고, 본 문제도 거의 다 맞힌 주제예요.'],
+  'Ya te salieron 3 preguntas distintas. Vuelven de repaso otro día.': ['You’ve gotten 3 different questions right. They’ll come back for review another day.', '서로 다른 문제 3개를 맞혔어요. 다른 날 복습으로 다시 나와요.'],
+  'Queda como practicado cuando te salgan 3 preguntas distintas y casi todas las que viste.': ['It counts as practiced once you get 3 different questions right, and most of the ones you’ve seen.', '서로 다른 문제 3개를 맞히고, 본 문제도 거의 다 맞히면 연습한 주제가 돼요.'],
+  'Lo que fallaste te lo preguntamos otro día.': ['We’ll ask you the ones you missed another day.', '틀린 문제는 다른 날 다시 물어볼게요.'],
+  'Tu prueba es este mes. Seguí con el tema de arriba, que es lo que más te sirve, y hacé un simulacro de cada una.': ['Your test is this month. Keep going with the topic above, since it helps you most, and take a practice test for each subject.', '시험이 이번 달이에요. 위에 나온 주제부터 이어서 하고, 과목마다 모의시험을 한 번씩 보세요.'],
+  'Seguir simulacro': ['Resume practice test', '모의시험 이어서 보기'],
+  'Empezar otro': ['Start a new one', '새로 시작하기'],
+  'Pregunta {a} de {b}, quedan {t}': ['Question {a} of {b}, {t} left', '{b}문제 중 {a}번, {t} 남음'],
+  'Llegaste a 61 o más': ['You reached 61 or more', '61점 이상이에요'],
+  'Se acabó el tiempo.': ['Time ran out.', '시간이 끝났어요.'],
+  'Dejaste 1 pregunta sin contestar.': ['You left 1 question blank.', '답하지 않은 문제가 1개 있어요.'],
+  'Dejaste {n} preguntas sin contestar.': ['You left {n} questions blank.', '답하지 않은 문제가 {n}개 있어요.'],
+  'Estas preguntas son nuestras y las reales pueden ser más difíciles. Además, con 20 preguntas la nota puede variar unos 15 puntos. Hacé varios antes de confiarte.': ['We wrote these questions, and the real ones may be harder. Also, with only 20 questions your score can swing about 15 points. Take several before you trust it.', '이 문제는 저희가 만든 것이라 실제 시험이 더 어려울 수 있어요. 또 20문제라서 점수가 15점쯤 오르내릴 수 있어요. 여러 번 본 뒤에 판단하세요.'],
+  'Podés seguirlo después, con el tiempo que te queda.': ['You can pick it up later with the time you have left.', '남은 시간 그대로 나중에 이어서 볼 수 있어요.'],
 };
 export const EN = Object.fromEntries(Object.entries(X).map(([k, v]) => [k, v[0]])) as Record<string, string>;
 export const KO = Object.fromEntries(Object.entries(X).map(([k, v]) => [k, v[1]])) as Record<string, string>;
