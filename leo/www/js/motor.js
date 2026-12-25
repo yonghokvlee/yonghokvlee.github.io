@@ -19,9 +19,10 @@ const palabrasHasta = u => UNIDADES.slice(0, u + 1).flatMap(x => x.palabras);
 const silabasHasta = u => [...new Set(UNIDADES.slice(0, u + 1).flatMap(x => x.sil))];
 
 // Opciones que de verdad obligan a leer: primero las que se parecen a la respuesta.
+const CARINO = new Set(["amo", "mimo"]); // el abrazo y el corazón se confunden
 function parecidas(p, lista, n, r) {
   const pts = q => (q.t[0] === p.t[0] ? 3 : 0) + (q.s.length === p.s.length ? 2 : 0) + q.s.filter(s => p.s.includes(s)).length * 2 + r();
-  return mezcla(lista.filter(q => q.t !== p.t && q.e !== p.e), r).sort((a, b) => pts(b) - pts(a)).filter((q, i, l) => l.findIndex(x => x.e === q.e) === i).slice(0, n);
+  return mezcla(lista.filter(q => q.t !== p.t && q.e !== p.e && !(CARINO.has(p.t) && CARINO.has(q.t))), r).sort((a, b) => pts(b) - pts(a)).filter((q, i, l) => l.findIndex(x => x.e === q.e) === i).slice(0, n);
 }
 function silParecidas(s, lista, n, r) {
   const pts = q => (q[0] === s[0] ? 2 : 0) + (q.slice(-1) === s.slice(-1) ? 1 : 0) + r();
@@ -32,7 +33,7 @@ export const sonido = s => s.replace(/^c([ei])/, "s$1").replace(/^z/, "s").repla
 export const igual = (a, b) => sonido(a) === sonido(b);
 
 // Lo que se presenta en las tres primeras lecciones.
-const INICIO = [["ma", "a", "mo"], ["mi", "o", "i", "me"], ["mu", "e", "u"]];
+const INICIO = [["ma", "má", "a", "mo"], ["mi", "o", "i", "me"], ["mu", "e", "u"]];
 export const sinTilde = s => s.replace(/[áéíóú]/g, c => c.normalize("NFD")[0]);
 
 // Haz lo que dice: "El sapo en la moto". El niño lee y arma la escena; no se repite una reciente.
