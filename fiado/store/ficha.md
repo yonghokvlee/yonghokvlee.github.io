@@ -25,7 +25,7 @@ Su cuaderno se queda en su teléfono. Si quiere, active la copia en su cuenta de
 **Short description:** Say who took what and how much. Your customers' tabs are written down.
 
 **Description:**
-Still keeping customer tabs in a paper notebook? Just say it: "Martha, two waters, fifteen." It's written down.
+Still keeping customer tabs in a paper notebook? Just say it: "Martha, two sodas, fifteen." It's written down.
 
 - See who owes you and how much at a glance.
 - Bring in your paper notebook with a photo, or type the names.
@@ -43,7 +43,7 @@ Apúntemelo doesn't lend money or collect it for you. It only keeps track of wha
 **짧은 설명:** 누가 무엇을 얼마에 가져갔는지 말만 하세요. 외상이 바로 적혀요.
 
 **설명:**
-아직 공책에 외상을 적으세요? "마르타 물 두 개 15케찰"이라고 말하면 바로 적혀요.
+아직 공책에 외상을 적으세요? "마르타 음료수 두 개 15케찰"이라고 말하면 바로 적혀요.
 
 - 누가 얼마를 갚아야 하는지 한눈에 보여요.
 - 쓰던 공책은 사진을 찍거나 이름을 적어서 옮겨요.
