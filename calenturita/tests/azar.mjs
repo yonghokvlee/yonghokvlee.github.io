@@ -3,7 +3,7 @@
 import { servir, navegador } from "./servidor.mjs";
 const [min = 1, seed = 1, lang = "es"] = process.argv.slice(2), { s, url } = await servir(), b = await navegador().launch(), end = Date.now() + min * 6e4, H = 36e5;
 let S = +seed * 7919; const R = () => { S = S + 0x6D2B79F5 | 0; let t = Math.imul(S ^ S >>> 15, 1 | S); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }, I = n => Math.floor(R() * n), pick = a => a[I(a.length)];
-const RED = ["conv", "dorm", "beber", "vomita", "resp", "cuello", "piel", "manchas", "seco", "sangre", "barriga", "irrit"], AMB = ["orina", "ronchas", "dolor", "peor", "defensas"], tally = {}, fails = new Map(); let fam = 0, steps = 0;
+const RED = ["conv", "dorm", "beber", "vomita", "resp", "cuello", "piel", "manchas", "seco", "sangre", "barriga", "irrit"], AMB = ["orina", "ronchas", "dolor", "peor", "defensas", "preocupa"], tally = {}, fails = new Map(); let fam = 0, steps = 0;
 const fail = (k, d) => { if (!fails.has(k)) { fails.set(k, { n: 0, d }); console.log("FALLA", k, "|", JSON.stringify(d).slice(0, 900)); } fails.get(k).n++; };
 // Historia: [{t,k,...}]. Devuelve el nivel mínimo aceptable.
 function juez(h, now, meses) {

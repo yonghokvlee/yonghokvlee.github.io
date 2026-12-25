@@ -2,8 +2,8 @@
 // Las fuentes de cada regla están en docs/fuentes.md.
 export const H = 36e5, DAY = 24 * H;
 export const WHERE = ["axila", "frente", "oido", "boca", "recto"];
-export const RED = ["conv", "dorm", "beber", "vomita", "resp", "cuello", "piel", "manchas", "seco", "sangre", "barriga", "irrit"];
-export const AMB = ["orina", "ronchas", "dolor", "peor", "defensas"];
+export const RED = ["conv", "dorm", "beber", "vomita", "resp", "cuello", "piel", "manchas", "seco", "sangre", "barriga", "irrit", "manda"]; // manda: el médico los mandó a la emergencia
+export const AMB = ["orina", "ronchas", "dolor", "peor", "defensas", "preocupa"];
 
 // Axila 37.5 (OPS, AIEPI). Recto, oído y frente 38, boca 37.8 (HealthyChildren).
 export const feverAt = w => ({ axila: 37.5, boca: 37.8 })[w] || 38;
@@ -38,7 +38,16 @@ export function ingredient(name) {
   if (/dipiron|metamizol|melubrina/.test(s)) return "dip";
   if (/acetamin|paracetam|panadol|tempra|tylenol|winasorb/.test(s) || /아세트아미노펜|타이레놀/.test(name)) return "ace";
   if (/ibuprof|advil|motrin/.test(s) || /이부프로펜|부루펜/.test(name)) return "ibu";
+  // Mal escrito también cuenta ("asetaminofen", "ibuprofreno"): si no, se perdería el aviso de doble dosis.
+  for (const p of s.split(/[^a-z]+/).map(SUENA)) for (const [m, l] of PARECE) if (l.some(x => p.length > 4 && lejos(p, x) <= (x.length < 8 ? 1 : 2))) return m;
   return "otra";
+}
+const SUENA = s => s.replace(/ph/g, "f").replace(/h/g, "").replace(/c(?=[ei])|z/g, "s").replace(/v/g, "b").replace(/y/g, "i").replace(/(.)\1/g, "$1");
+const PARECE = [["ace", ["asetaminofen", "parasetamol", "panadol", "tempra", "tilenol", "winasorb"]], ["ibu", ["ibuprofeno", "adbil", "motrin"]], ["asp", ["aspirina"]], ["dip", ["dipirona", "metamisol"]]];
+function lejos(a, b) {
+  let r = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(n[j - 1] + 1, r[j] + 1, r[j - 1] + (a[i - 1] !== b[j - 1])); r = n; }
+  return r[b.length];
 }
 const sameMed = (a, b) => a.m === b.m && (a.m !== "otra" || NORM(a.n || "") === NORM(b.n || ""));
 export const medKey = e => (e.m === "otra" ? "otra:" + NORM(e.n || "") : e.m);
@@ -125,7 +134,8 @@ export function medWarnings(kid, d, now) {
   else if (d.m === "ibu" && age < 6) w.push({ id: "ibu6", hi: 1 });
   if (d.m === "ibu") w.push({ id: "dengue", hi: 1 });
   if (["ace", "ibu"].includes(d.m) && others.some(e => ["ace", "ibu"].includes(e.m) && e.m !== d.m && Math.abs(e.t - t) < DAY)) w.push({ id: "alternar" });
-  if (d.m === "otra" || (d.m === "ace" && others.some(e => e.m === "otra" && Math.abs(e.t - t) < DAY))) w.push({ id: "mezcla" });
+  const con = others.filter(e => (d.m === "otra" ? e.m === "ace" : d.m === "ace" && e.m === "otra") && Math.abs(e.t - t) < DAY).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0];
+  if (con) w.push({ id: "mezcla", hi: 1, con, at: con.t }); else if (d.m === "otra") w.push({ id: "mezcla" });
   return w;
 }
 
@@ -140,7 +150,7 @@ export function cleanEntry(e, now) {
   if (e.k === "t") { o.w = WHERE.includes(e.w) ? e.w : "axila"; if (e.hot === 1) o.hot = 1; else if (num(e.v, 33, 43)) o.v = e.v; else return null; }
   else if (e.k === "m") { if (!["ace", "ibu", "asp", "dip", "otra"].includes(e.m)) return null; o.m = e.m; o.n = str(e.n, 40); o.q = str(e.q, 40); }
   else if (e.k === "s") { if (!Array.isArray(e.s)) return null; o.s = e.s.filter(x => RED.includes(x) || AMB.includes(x)); }
-  else if (e.k === "since") { if (!num(e.from, 1.5e12, now + 6e5)) return null; o.from = e.from; }
+  else if (e.k === "since") { if (!num(e.from, 1.5e12, now + 6e5)) return null; o.from = e.from; if (num(e.q, 0, 4)) o.q = Math.round(e.q); }
   else if (e.k === "n") o.x = str(e.x, 200);
   else if (!["doc", "fin"].includes(e.k)) return null;
   return o;

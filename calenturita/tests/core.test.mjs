@@ -52,3 +52,5 @@ test("corregir: no se compara consigo misma y gana la corrección más nueva", (
   const nu = { ...k, log: [{ ...m, q: "4 ml", u: N }] }; assert.equal(C.merge([k], C.unpack(C.pack(nu, N), N))[0].log[0].q, "4 ml"); assert.equal(C.merge([nu], C.unpack(C.pack(k, N), N))[0].log[0].q, "4 ml");
   assert.equal(C.lastQty([{ ...m, q: "5 ml" }, M(0, "ibu")], "ace"), "5 ml");
 });
+
+test("medicinas mal escritas", () => { for (const [n, m] of [["asetaminofen", "ace"], ["Acetaminofeno jarabe", "ace"], ["parasetamol", "ace"], ["Tylenol", "ace"], ["ibuprofreno", "ibu"], ["hibuprofeno", "ibu"], ["Asprina", "asp"], ["Amoxicilina", "otra"], ["Loratadina", "otra"], ["Virogrip", "otra"], ["Suero", "otra"], ["Ambroxol", "otra"], ["Salbutamol", "otra"], ["Azitromicina", "otra"], ["Tabcin", "otra"]]) assert.equal(C.ingredient(n), m, n); });

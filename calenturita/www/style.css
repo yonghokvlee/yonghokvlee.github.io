@@ -1,5 +1,6 @@
 /* Termómetro esmaltado: blanco, negro y rojo mercurio. El rojo solo significa calentura o urgencia. */
 @font-face{font-family:B;src:url(fonts/b4.woff2);font-weight:400}@font-face{font-family:B;src:url(fonts/b6.woff2);font-weight:600}@font-face{font-family:BC;src:url(fonts/bc5.woff2);font-weight:500}
+html{color-scheme:light}html.night{color-scheme:dark}
 :root{--bg:#FBFCFC;--ink:#17191B;--soft:#5C6266;--line:#D9DDDF;--red:#C31F2E;--yel:#F3C63A;--key:#EEF0F1;--merc:var(--red);--amb:#C9791B}
 .night{--bg:#0F1113;--ink:#ECEEEF;--soft:#9BA2A7;--line:#2C3135;--red:#F0525C;--yel:#E3B52E;--key:#1A1D20;--amb:#E09A3C}
 *{box-sizing:border-box;margin:0;padding:0}html{background:var(--bg);-webkit-text-size-adjust:100%}
@@ -27,7 +28,7 @@ button,input,select{font:inherit;color:inherit;background:none;border:0;border-r
 .lang{display:flex;gap:22px}.lang button{min-height:48px;color:var(--soft)}.lang [aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
 .warn{font-size:22px;line-height:1.32;font-weight:600;border-inline-start:5px solid var(--red);padding-inline-start:16px}.warn.lo{border-color:var(--yel);font-size:18px;font-weight:400}
 .md{display:grid;gap:4px;padding:20px 0 16px}.md+.md{border-top:1px solid var(--line)}.md p:first-child{font-size:21px;line-height:1.25}
-.toast{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));margin:0 -24px;padding:0 24px;background:var(--key);display:flex;align-items:center;min-height:54px}.toast span{flex:1}.toast button{min-height:48px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.toast{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));margin:0 -24px;padding:0 24px;background:var(--key);display:flex;align-items:center;min-height:54px}.toast{gap:12px}.toast span{flex:1;min-width:0;overflow-wrap:anywhere}.bar button:disabled{background:var(--key);color:var(--soft)}.toast button{min-height:48px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 svg.g{width:100%;height:auto;display:block}.g text{font:500 13px BC,system-ui;fill:var(--soft)}
 table{border-collapse:collapse;width:100%}td{padding:9px 0;border-top:1px solid var(--line);vertical-align:top}td:first-child{color:var(--soft);white-space:nowrap;padding-inline-end:16px;width:1%}
 textarea{border:0;border-bottom:1.5px solid var(--ink);padding:8px 0}.hrs{display:block;width:100%;height:auto;margin:10px 0 6px;overflow:visible}.hrs text{fill:var(--soft)}
@@ -63,6 +64,10 @@ button,.call a,.s{-webkit-tap-highlight-color:transparent}button:active,a:active
 /* Preguntas y señales */
 .top .kid span{display:grid;line-height:1.15}.top .kid small{margin:0;font-size:14px}.preg{gap:10px}.mini{font-weight:600}.mini b{font:500 40px/1 BC,system-ui;margin-inline-end:8px}.mini .f{color:var(--red)}.rojo .mini .f,.ambar .mini .f{color:inherit}.preg .ask{border:0;padding-top:8px}.preg h2 small{display:block;font:400 16px B,system-ui;letter-spacing:0;color:var(--soft);margin-top:4px}.li{list-style:none;font-size:20px}.st .li li{font-weight:400;padding:11px 0;border-top:1px solid var(--line)}
 .bar:has(.sec+:not(.sec)){gap:0}.preg~.bar button{font-size:22px}.alerta{background:var(--red);color:#fff;padding:14px 24px 0;gap:12px}.night .alerta{background:#A81B28}.alerta>div{display:grid;gap:10px}.alerta h2{font-size:22px}.alerta>button{margin:0 -24px}.pg .no{font-weight:600}
-.toast{margin-top:auto}.toast+.bar{margin-top:0}.toast:last-child{bottom:0}
+.toast{margin-top:auto}.toast+.bar{margin-top:0}.toast:last-child{margin-bottom:72px}.pg:has(+.toast:last-child){padding-bottom:90px}
 @media(max-height:700px){.li{font-size:18px}.st .li li{padding:7px 0}.alerta .sm{display:none}.alerta{gap:8px;padding-top:10px}}
 @media(max-height:700px){#app:has(.ask) .toast{display:none}#app:has(.ask) .bar{margin-top:auto}}
+.ch{flex:none;color:var(--soft)}.li .row{min-height:52px;padding:9px 0;font-size:20px}.tec #wt,.say+#wt{font-size:17px}
+@media(max-height:700px){.li .row{min-height:48px;padding:6px 0;font-size:18px}}
+@media(max-width:260px){.toast{flex-wrap:wrap;gap:0 12px}.toast span{flex:1 1 100%}}
+@media(max-height:700px){.toast{bottom:calc(58px + env(safe-area-inset-bottom))}}
