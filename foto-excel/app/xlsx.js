@@ -543,7 +543,7 @@
   function fix(book, name, r, col, antes, ahora) {
     const sh = parseSheet(book, name); if (/<sheetProtection\b[^>]*\bsheet="(1|true)"/.test(sh.tail)) throw new XlsxError("protected");
     const row = sh.byR.get(r), had = row && row.cells.get(col.c), a = toCell(col, antes, book.d1904), v = toCell(col, ahora, book.d1904), hay = had ? valueOf(book, had) : null;
-    if (!row || (had && /<f\b/.test(had.inner)) || (a ? hay !== a.v : !blank(hay))) throw new XlsxError("cambiado"); if (v && v.error) throw new XlsxError(v.error);
+    if (!row || (had && /<f\b/.test(had.inner)) || (a ? hay !== a.v : !blank(hay))) throw new XlsxError("cambiado");
     const s = had && attr(had.attrs, "s"), at = `r="${colName(col.c) + r}"${s ? ` s="${s}"` : ""}`;
     row.cells.set(col.c, !v ? { attrs: at, inner: "" } : v.kind === "s" ? { attrs: at + ' t="inlineStr"', inner: `<is><t xml:space="preserve">${esc(v.v)}</t></is>` } : { attrs: at, inner: `<v>${v.v}</v>` });
     row.cells = new Map([...row.cells].sort((x, y) => x[0] - y[0])); escribe(book, sh); return { r, c: col.c, v: v ? v.v : null };

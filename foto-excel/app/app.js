@@ -272,6 +272,10 @@
     for (let i = 0; i < n; i++) { const v = [], a = Math.floor(i * w / n), b = Math.max(a + 1, Math.floor((i + 1) * w / n)); for (let y = 0; y < h; y += 2) for (let q = a; q < b; q += 2) { const o = (y * w + q) * 4; v.push(d[o] * .3 + d[o + 1] * .6 + d[o + 2] * .1); } v.sort((a, b) => a - b); P.push(v[Math.floor(v.length * .8)]); }
     if (Math.max(...P) < 95) return; const base = P.slice().sort((a, b) => a - b)[n >> 1];
     for (let q = 0; q < w; q++) { const u = Math.max(0, Math.min(n - 1, q * n / w - .5)), i = Math.floor(u), l = P[i] + ((P[i + 1] ?? P[i]) - P[i]) * (u - i), k = 247 / Math.max(l, base * .7, 60); for (let y = 0; y < h; y++) { const o = (y * w + q) * 4; d[o] *= k; d[o + 1] *= k; d[o + 2] *= k; } }
+    // 조각 가장자리에 걸린 표의 선은 지운다. 위에서 아래까지(또는 옆으로 끝까지) 이어진 것만 선으로 본다
+    const osc = (q, y) => { const o = (y * w + q) * 4; return d[o] * .3 + d[o + 1] * .6 + d[o + 2] * .1 < 190; }, borra = (q, y) => { const o = (y * w + q) * 4; d[o] = 251; d[o + 1] = 246; d[o + 2] = 234; }, mx = Math.min(w * .2, h * .6), my = h * .2;
+    for (let q = 0; q < w; q++) if (q < mx || q > w - mx) { let v = 0; for (let y = 0; y < h; y++) if (osc(q, y) || (q && osc(q - 1, y)) || (q < w - 1 && osc(q + 1, y))) v++; if (v > h * .93) for (let y = 0; y < h; y++) borra(q, y); }
+    for (let y = 0; y < h; y++) if (y < my || y > h - my) { let v = 0; for (let q = 0; q < w; q++) if (osc(q, y) || (y && osc(q, y - 1)) || (y < h - 1 && osc(q, y + 1))) v++; if (v > w * .8) for (let q = 0; q < w; q++) borra(q, y); }
     x.putImageData(D, 0, 0);
   }
   function verFoto(qs, foto) {
@@ -299,7 +303,7 @@
     if (mal) {
       const pon = (v, extra) => () => { extra && extra(); fijar(r, filas, c, v, true); repinta(); };
       if (x.flags.includes("date_order") && /^\d{4}-/.test(x.text)) { const [y, m, d] = x.text.split("-"), otra = `${y}-${d}-${m}`; fichas.push(el("button", { textContent: fecha(x.text), onclick: pon(x.text, () => (r.mem.dateOrder = r.mem.dateOrder || "dmy")) }), el("button", { textContent: fecha(otra), onclick: pon(otra, () => (r.mem.dateOrder = r.mem.dateOrder === "mdy" ? "dmy" : "mdy")) })); }
-      else { if (x.hint !== undefined && x.hint !== x.text) fichas.push(el("button", { textContent: x.hint, onclick: pon(x.hint) })); if (!suave && !(x.tocado && x.flags.includes("not_number"))) fichas.push(el("button", { class: "si", textContent: t("esta"), onclick: () => { for (const g of filas) { g[c.c].seguro = true; if (g[c.c].flags.includes("math")) for (const k of r.cols) { const y = g[k.c]; if (y.flags && y.flags.length && y.flags.every((q) => q === "math")) y.seguro = true; } } guardarBorrador(); repinta(); } })); }
+      else { if (x.hint !== undefined && x.hint !== x.text) fichas.push(el("button", { textContent: x.hint, onclick: pon(x.hint) })); if (!suave) fichas.push(el("button", { class: "si", textContent: t("esta"), onclick: () => { for (const g of filas) { g[c.c].seguro = true; if (g[c.c].flags.includes("math")) for (const k of r.cols) { const y = g[k.c]; if (y.flags && y.flags.length && y.flags.every((q) => q === "math")) y.seguro = true; } } guardarBorrador(); repinta(); } })); }
     }
     const a = filas.length === 1 && TABLA.concept(c.name) === "price" ? precioAntes(r, filas[0]) : null;
     return el("div", { class: "celda" + (mal ? " duda" : "") + (largo || a ? " larga" : ""), "data-duda": mal && !suave ? "1" : undefined }, el("label", { htmlFor: id, textContent: c.name }), x.qs && x.qs.length ? el("button", { class: "recorte", "aria-label": t("verFoto") + ": " + c.name, onclick: () => verFoto(x.qs) }, recorte(x.qs)) : null, abierta ? (mal && x.flags.includes("date_order") && x.text ? null : inp) : ver, mal ? rayar(el("span", { class: "por raya", textContent: t("f_" + f) })) : null, a ? el("span", { class: "antes" + (a.cambio > 0 ? " sube" : ""), textContent: textoAntes(a) }) : null, fichas.length ? el("div", { class: "fichas" }, fichas) : null);
@@ -353,10 +357,12 @@
   const pintaAvisos = (r) => $("avisos")?.replaceWith(avisos(r));
   // 표 끝까지 한 번은 눈에 들어와야 저장 버튼이 된다
   const fondo = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting && S.r && $("fondo") === e.target) { fondo.disconnect(); S.r.mirada = true; cuentaPie(S.r); } }, { rootMargin: "0px 0px -70px" });
+  // 끝으로 건너뛰지 않고 한 화면씩 내려간다. 모든 줄이 눈앞을 지나가야 한다
+  const bajaUno = () => scrollBy({ top: Math.max(160, innerHeight - 56 - $("pie").offsetHeight - 110), behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
   function cuentaPie(r) {
     const n = faltan(r), k = filasDe(r).length; let b = $("b-guardar"); if (!b) { b = el("button", { id: "b-guardar", class: "gran" }); pieCon(b); }
     const antes = b.dataset.paso; // 다른 말이 적혀 있던 자리가 저장 버튼으로 바뀌는 순간에 누른 것은 저장이 아니다
-    b.onclick = () => (faltan(r) ? siguiente(r) : !r.mirada ? ira($("fondo"), "end") : guardar(r)); b.dataset.paso = n ? "duda" : r.mirada ? "listo" : "mirar"; if (b.dataset.paso !== "listo") r.pausa = 0; else if (antes && antes !== "listo") { r.pausa = Date.now() + 700; setTimeout(() => { if (S.r === r && $("b-guardar")) cuentaPie(r); }, 720); } b.disabled = !k || Date.now() < (r.pausa || 0); b.textContent = n ? t("quedan", { n }) : t(r.mirada ? "guardarN" : "compararN", { n: k });
+    b.onclick = () => (faltan(r) ? siguiente(r) : !r.mirada ? bajaUno() : guardar(r)); b.dataset.paso = n ? "duda" : r.mirada ? "listo" : "mirar"; if (b.dataset.paso !== "listo") r.pausa = 0; else if (antes && antes !== "listo") { r.pausa = Date.now() + 700; setTimeout(() => { if (S.r === r && $("b-guardar")) cuentaPie(r); }, 720); } b.disabled = !k || Date.now() < (r.pausa || 0); b.textContent = n ? t("quedan", { n }) : t(r.mirada ? "guardarN" : "compararN", { n: k });
   }
   // 서류에는 있는데 쓰던 엑셀에는 자리가 없는 값. 답을 들어야 저장한다. 한 번 "없이 계속"을 고르면 그 엑셀에서는 다시 묻지 않는다
   function sinLugar(r) {
@@ -379,7 +385,12 @@
   async function aOtro(r, d) { const desc = descDe(d), mem = (await G.leer("mem." + d.id)) || {}; mem.dateOrder = mem.dateOrder || r.mem.dateOrder; const m = TABLA.map(r.cajas, desc, mem); if (!m.rows.length) return; elegirDestino(d); S.r = nuevaRevision({ m, desc, cajas: r.cajas, mem, destino: d, muestra: false, pega: r.pega }); guardarBorrador(); revisar(); }
   // 스스로 옮긴 것을 되돌리면, 그 엑셀은 이 종류의 서류도 받는 것으로 기억한다
   async function volverA(r) { const d = S.destinos.concat(S.enlaces).find((x) => x.id === r.cambio.id), k = ARCHIVO.tipo(r.cajas.map((c) => c.text), "es"); if (!d) return; if (k && d.tipos) d.tipos = [...new Set(d.tipos.concat(k))]; guardarDestinos(); await aOtro(r, d); }
-  function rehacer(r) { const m = TABLA.map(r.cajas, r.desc, r.mem); if (!m.rows.length) return; const n = nuevaRevision({ m, desc: r.desc, cajas: r.cajas, mem: r.mem, destino: r.destino, muestra: r.muestra, pega: r.pega }); S.r = n; guardarBorrador(); revisar(); }
+  // 새 엑셀: 표 위에 적힌 다른 항목(담당자, 교대)도 열로 넣을 수 있게 한다
+  function tambien(r) {
+    if (r.destino || r.muestra || !r.desc.nuevo) return null; const L = (r.mas ??= TABLA.rotulos(r.cajas, r.desc)); if (!L.length) return null;
+    return el("p", { class: "tambien" }, el("span", { textContent: t("tambien", { l: L.join(", ") }) + " " }), el("button", { id: "b-mas", class: "plano", textContent: t("agregarMas"), onclick: () => { const c0 = Math.max(...r.desc.columns.map((c) => c.c)); r.desc.columns.push(...L.map((name, i) => ({ c: c0 + 1 + i, name, type: "text" }))); rehacer(r); } }));
+  }
+  function rehacer(r) { const m = TABLA.map(r.cajas, r.desc, r.mem); if (!m.rows.length) return; const n = nuevaRevision({ m, desc: r.desc, cajas: r.cajas, mem: r.mem, destino: r.destino, muestra: r.muestra, pega: r.pega }); if (r.m.rows.length === m.rows.length) r.m.rows.forEach((f, i) => { for (const c of n.cols) { const x = f[c.c]; if (x && (x.tocado || x.seguro) && n.m.rows[i][c.c]) n.m.rows[i][c.c] = x; } }); revisa(n); S.r = n; guardarBorrador(); revisar(); }
   // PC: 사진을 왼쪽에 붙여 두고, 표의 줄에 마우스를 올리면 사진의 그 자리를 표시한다
   function ladoFoto(r) {
     if (!S.foto || innerWidth < 1000) return null; const c = mini(S.foto), ns = "http://www.w3.org/2000/svg", luz = document.createElementNS(ns, "svg"), poli = document.createElementNS(ns, "polygon"); luz.setAttribute("viewBox", `0 0 ${S.foto.width} ${S.foto.height}`); luz.append(poli);
@@ -397,7 +408,7 @@
       r.cambio && !r.vistoCambio ? el("div", { class: "nota" }, el("b", { textContent: t(r.destino ? "seFueA" : "seFueNuevo", { f: r.destino ? r.destino.nombre : "", v: (S.destinos.concat(S.enlaces).find((x) => x.id === r.cambio.id) || {}).nombre || "" }) }), r.cambio.sirve ? el("div", { class: "fichas" }, el("button", { id: "b-volver", textContent: t("mejorAhi"), onclick: () => volverA(r) })) : null) : null,
       mejor ? el("div", { class: "nota" }, el("b", { textContent: t("otroMejor", { f: mejor.nombre }) }), el("div", { class: "fichas" }, el("button", { id: "b-mejor", textContent: t("otroAhi"), onclick: () => aOtro(r, mejor) }), el("button", { class: "si", textContent: t("esteNo"), onclick: () => { r.mejor = ""; r.otro = false; pintaTodo(r); } }))) : r.otro ? el("div", { class: "nota" }, el("b", { textContent: t("otroTipo", { f: nombreDestino(r.destino) }) }), el("div", { class: "fichas" }, el("button", { id: "b-otro", textContent: t("otroNuevo"), onclick: () => aNuevo(r) }), el("button", { class: "si", textContent: t("esteNo"), onclick: () => { r.otro = false; pintaTodo(r); } }))) : null,
       L.length ? el("div", { class: "nota", id: "lugar" }, el("b", { textContent: t("sobra", { l: L.join(", ") }) }), el("div", { class: "fichas" }, puede ? el("button", { id: "b-columnas", class: "si", textContent: t("ponerCols", { n: L.length }), onclick: () => ponerColumnas(r, L) }) : null, el("button", { id: "b-sin", class: puede ? "" : "si", textContent: t("sinEsos"), onclick: () => { r.visto = true; r.mem.sin = [...new Set((r.mem.sin || []).concat(L))]; pintaTodo(r); siguiente(r); } }))) : null,
-      avisos(r), el("div", { class: "filas" }, tarjetaComun(r)), listaFilas(r), tablaFilas(r), el("div", { id: "fondo" }),
+      avisos(r), el("div", { class: "filas" }, tarjetaComun(r)), tambien(r), listaFilas(r), tablaFilas(r), el("div", { id: "fondo" }),
       el("div", { class: "dos" }, el("button", { class: "plano", textContent: t("agregar"), onclick: () => agregarFila(r) }), r.quitadas.length ? el("button", { class: "plano", textContent: t("deshacer"), onclick: () => deshacer(r) }) : null, el("button", { class: "plano", textContent: t("verFoto"), onclick: () => verFoto() })),
       vacias.length ? el("details", {}, el("summary", { textContent: t("vacias") + ": " + vacias.map((c) => c.name).join(", ") }), el("div", { class: "celdas" }, vacias.map((c) => celda(r, c, filasDe(r), () => { if (filasDe(r)[0][c.c].text) { filasDe(r).forEach((f) => { f[c.c].comun = true; }); pintaTodo(r); } })))) : null,
       mapa(r)));

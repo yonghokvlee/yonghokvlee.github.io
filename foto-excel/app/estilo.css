@@ -183,3 +183,4 @@ details{border-top:1px solid var(--linea)}summary{min-height:48px;display:flex;a
 .recorte canvas,.rejilla td canvas{border-radius:4px}.celda input:focus{outline-offset:0;border-bottom-color:transparent}.celda:not(.duda)>.recorte+input{margin-top:8px}
 .leer.renglon.una{display:flex;justify-content:center;padding:22px}
 .listo .datos{gap:10px 18px}
+.tambien{margin:0;font-size:15px;color:var(--suave)}.tambien .plano{font-size:15px;min-height:44px}
