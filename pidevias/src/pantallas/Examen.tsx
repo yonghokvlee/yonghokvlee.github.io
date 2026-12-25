@@ -12,7 +12,7 @@ import { Senal } from '../ui/Senal.tsx';
 type Fijos = { e: Estado; w: number; h: number; prende: boolean; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; repasar: (i: Item[]) => void };
 /** Antes de empezar se ve de qué temas salen las 50 preguntas. Si quedó uno a medias, se puede seguir. */
 export function Examen({ armar, ...r }: Fijos & { armar: () => Item[] }) {
-  const [va, setVa] = useState(false), i = r.e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), lic = r.e.lic, medias = r.e.prueba?.lic === lic ? r.e.prueba : undefined;
+  const [va, setVa] = useState(false), [seguro, setSeguro] = useState(false), i = r.e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), lic = r.e.lic, medias = r.e.prueba?.lic === lic ? r.e.prueba : undefined;
   const nueva = () => { r.cambiar((x) => ({ ...x, prueba: { lic, vez: x.notas.length + 1, ids: armar().map((y) => y.id), r: [] } })); setVa(true); };
   if (va) return <Prueba {...r} />;
   return (
@@ -21,7 +21,7 @@ export function Examen({ armar, ...r }: Fijos & { armar: () => Item[] }) {
         <Tx t={26} p="g">{t('examenT')}</Tx><Tx t={16} c={C.gris} style={{ marginTop: 5, marginBottom: 14 }}>{t('examenExp')}</Tx>
         {bloquesDe(lic).map((b) => <View key={b} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 40, borderBottomWidth: 1, borderBottomColor: C.linea }}><Tx t={16} style={{ flex: 1 }}>{nomTema(i, b)}</Tx><View style={{ flexDirection: 'row', gap: 3 }}>{Array.from({ length: REPARTO[lic][b]! }, (_, k) => <View key={k} style={{ width: 6, height: 14, borderRadius: 1.5, backgroundColor: C.verde }} />)}</View><Tx t={17} p="g" style={{ width: 26, textAlign: 'right' }}>{REPARTO[lic][b]!}</Tx></View>)}
       </ScrollView>
-      <View style={{ paddingHorizontal: 20, paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.linea }}><Boton grande id="examen-ir" t={t(medias ? 'examenSeguir' : 'examenIr')} sub={medias && t('examenMedias', { n: medias.r.length })} icono="arrow-right" alTocar={() => (medias ? setVa(true) : nueva())} />{medias && <Pressable testID="examen-nuevo" accessibilityRole="button" onPress={nueva} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={16.5} p="m" c={C.verde} centro>{t('examenNuevo')}</Tx></Pressable>}</View>
+      <View style={{ paddingHorizontal: 20, paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.linea }}><Boton grande id="examen-ir" t={t(medias ? 'examenSeguir' : 'examenIr')} sub={medias && t('examenMedias', { n: medias.r.length })} icono="arrow-right" alTocar={() => (medias ? setVa(true) : nueva())} />{medias && <Pressable testID="examen-nuevo" accessibilityRole="button" onPress={() => (seguro || !medias.r.length ? nueva() : setSeguro(true))} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={16.5} p="m" c={seguro ? C.rojo : C.verde} centro>{seguro ? t('examenBorra', { n: medias.r.length }) : t('examenNuevo')}</Tx></Pressable>}</View>
     </View>
   );
 }

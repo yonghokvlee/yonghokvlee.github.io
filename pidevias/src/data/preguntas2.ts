@@ -60,7 +60,7 @@ export const P2: Escrita[] = [
     ko: ['하교 시간에 학교 구역에 들어왔어요. 어떻게 해야 할까요?', ['속도를 줄이고 아이들에게 양보한다', '학생들이 인도에서 기다리도록 경적을 울린다', '차가 밀리지 않게 속도를 유지한다'], '학생에게 양보하지 않으면 Q400이에요.'] },
   { id: 'g11', t: 'transito', a: 'M112', es: ['¿Hasta qué edad recomienda el Manual usar silla especial para niños?', ['Hasta los 8 años', 'Hasta los 2 años', 'Hasta los 12 años'], 'La silla va según el peso y la estatura. Después de los 8, cinturón.'],
     en: ['Up to what age does the Manual recommend a child seat?', ['Up to 8 years', 'Up to 2 years', 'Up to 12 years'], 'The seat depends on weight and height. After 8, the seat belt.'],
-    ko: ['교재에서는 카시트를 몇 살까지 쓰라고 할까요?', ['8세 전까지', '2세 전까지', '12세 전까지'], '카시트는 몸무게와 키에 맞춰요. 8세부터는 안전벨트를 매요.'] },
+    ko: ['교재에서는 카시트를 몇 살까지 쓰라고 할까요?', ['8세까지', '2세까지', '12세까지'], '카시트는 몸무게와 키에 맞춰요. 8세부터는 안전벨트를 매요.'] },
   { id: 'g12', t: 'deberes', a: 'R127', es: ['Oís una sirena atrás. ¿Qué hacés?', ['Me aparto a la derecha o me detengo', 'Acelero para no estorbarle hasta el próximo cruce', 'Sigo igual si tengo verde'], 'No darle paso a un vehículo de emergencia cuesta Q25,000.'],
     en: ['You hear a siren behind you. What do you do?', ['Move right or stop', 'Speed up to stay ahead of it until the next junction', 'Keep going if I have green'], 'Not letting an emergency vehicle through costs Q25,000.'],
     ko: ['뒤에서 사이렌이 들려요. 어떻게 할까요?', ['오른쪽으로 비키거나 멈춘다', '방해되지 않게 다음 교차로까지 속도를 낸다', '초록불이면 그대로 간다'], '긴급 차량에 길을 내주지 않으면 범칙금이 Q25,000이에요.'] },
