@@ -2,7 +2,7 @@
 
 | Qué | De dónde | Licencia | Dónde se usa |
 |---|---|---|---|
-| Iconos | [Phosphor Icons](https://github.com/phosphor-icons/core) | MIT, © 2023 Phosphor Icons | `src/iconos.ts`: botones y hallazgos |
+| Iconos | [Phosphor Icons](https://github.com/phosphor-icons/core) | MIT, © 2023 Phosphor Icons | `src/iconos.ts`: botones |
 | Curvas de nivel | [d3-contour](https://github.com/d3/d3-contour) | ISC, © Mike Bostock | `src/curvas.ts`: fondo de las franjas oscuras. El terreno es inventado |
 | Contorno de los cinco volcanes | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), relieve SRTM de NASA y USGS | Dominio público (gobierno de EE. UU.). Cortesía del U.S. Geological Survey | `src/siluetas.ts`, hecho con `scripts/siluetas.mjs`. La altura está exagerada |
 | Letras Barlow y Barlow Condensed | [jpt/barlow](https://github.com/jpt/barlow) | SIL Open Font License 1.1 | Toda la app |

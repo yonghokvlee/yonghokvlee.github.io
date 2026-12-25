@@ -19,7 +19,7 @@ export function responder(m: Memoria, id: string, bien: boolean, hoy: number): M
 /** Un solo tema, cuando la persona lo escoge: lo que toca repasar, luego lo nuevo de lo más fácil a lo más difícil, y al final lo que vence más pronto (ronda 27). */
 export const POR_TEMA = 5;
 export function deTema(m: Memoria, mat: Materia, t: number, hoy: number, r: Azar, solo?: string[]): string[] {
-  const l = mezclar(ITEMS.filter((i) => i.m === mat && i.t === t && (!solo || solo.includes(i.id))), r), va = (i: Item) => (!m[i.id] ? 10 + i.d : m[i.id].v <= hoy ? m[i.id].c : 100 + m[i.id].v - hoy);
+  const l = mezclar(ITEMS.filter((i) => i.m === mat && i.t === t && (!solo || solo.includes(i.id))), r), nuevas = new Map(l.map((i) => [i.id, 10 + r() + (i.d === 1 ? 0.6 : 0) + (i.facil ? 1 : 0)])), va = (i: Item) => (!m[i.id] ? nuevas.get(i.id)! : m[i.id].v <= hoy ? m[i.id].c : 100 + m[i.id].v - hoy);
   return l.sort((a, b) => va(a) - va(b)).slice(0, POR_TEMA).sort((a, b) => a.d - b.d).map((i) => i.id);
 }
 /** Simulacro: cada tema con el peso de la guía, sin repetir, sin las de entrada y con pocas de las sencillas: con ellas la nota salía más alta de lo que era. Primero las que no ha visto: repetidas medirían memoria. */

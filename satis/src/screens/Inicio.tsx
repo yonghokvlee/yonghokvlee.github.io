@@ -16,14 +16,15 @@ import { C, F } from '../tema.ts';
 import { Boton, e, I, Icono, Redondo, T } from '../ui.tsx';
 
 export type Ir = 'subida' | 'ajustes';
-export const semanasPara = (prueba: string, hoy: Date) => { if (!/^\d{4}-\d{2}$/.test(prueba)) return null; const [a, m] = prueba.split('-').map(Number), d = (new Date(a, m - 1, 1).getTime() - hoy.getTime()) / 86400000; return d <= 0 ? null : Math.ceil(d / 7); };
+/** Días que faltan para el primero del mes de la prueba. */
+export const diasPara = (prueba: string, hoy: Date) => { if (!/^\d{4}-\d{2}$/.test(prueba)) return null; const [a, m] = prueba.split('-').map(Number), d = (new Date(a, m - 1, 1).getTime() - hoy.getTime()) / 86400000; return d <= 0 ? null : Math.ceil(d); };
 const SABE = '#0F7A74', FALTA = '#8FA3A6', SUAVE = '#C3D6D5';
 /** Un cuadro por subtema de la guía: vacío, a medias o lleno. */
 export function Cuadro({ v, nuevo, tam = 17 }: { v: Estado; nuevo?: boolean; tam?: number }) {
   const [z] = useState(() => new Animated.Value(nuevo ? 0 : 1)); useEffect(() => { if (nuevo) mover(z, 1, 700); }, []);
   return <Animated.View style={{ width: tam, height: tam, borderWidth: 2, borderColor: v ? SABE : FALTA, transform: [{ scale: z.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.3, 1.5, 1] }) }] }}>{v ? <View style={{ flex: 1, width: v === 2 ? '100%' : '50%', backgroundColor: SABE }} /> : null}</Animated.View>;
 }
-export const ESTADO = ['Por aprender', 'A medias', 'Bien'] as const;
+export const ESTADO = ['Sin ver', 'Empezado', 'Practicado'] as const;
 const Titulo = ({ children }: { children: string }) => <T accessibilityRole="header" style={{ fontFamily: F.g, fontSize: 28, lineHeight: 33 }}>{children}</T>;
 const Fila = ({ id, t, s, tocar }: { id: string; t: string; s: string; tocar: () => void }) => <Pressable testID={id} accessibilityRole="button" onPress={tocar} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 62, paddingVertical: 8, borderBottomWidth: 1, borderColor: C.linea, opacity: pressed ? 0.6 : 1 })}><View style={{ flex: 1 }}><T style={{ fontFamily: F.m, fontSize: 19, lineHeight: 25 }}>{t}</T><T style={{ fontSize: 16, lineHeight: 21, color: C.gris }}>{s}</T></View><Icono d={I.sigue} color={C.gris} tam={18} /></Pressable>;
 
@@ -31,7 +32,7 @@ const Fila = ({ id, t, s, tocar }: { id: string; t: string; s: string; tocar: ()
 export function Inicio({ datos, dia, ir, abrirTema, simulacro, antes }: { simulacro: (m: Materia) => void; datos: Datos; dia: number; ir: (x: Ir) => void; abrirTema: (x: Paso) => void; /** Estado de los subtemas antes de la última práctica: lo que cambió entra con un brinco. */ antes?: string }) {
   const marco = useSafeAreaInsets(), r = verRacha(datos.racha, dia), [abierta, setAbierta] = useState<Materia | null>(null), c = datos.curso;
   const ubica = !!c?.diag, medias = !!c && (ubica || (c.dia === dia && c.i > 0)), [x, ...sigue] = siguientes(datos.mem, datos.mats, dia), faltaDiag = ubica ? c.ids.length - c.i : 0;
-  const ahora = tira(datos.mem, datos.mats), van = contar(ahora), brinca = new Set(subieron(antes, ahora)), faltan = van.total - van.bien, sem = semanasPara(datos.prueba, new Date());
+  const ahora = tira(datos.mem, datos.mats), van = contar(ahora), brinca = new Set(subieron(antes, ahora)), faltan = van.total - van.bien, dias = diasPara(datos.prueba, new Date());
   const [cuantas, deRepaso] = x ? (({ ids, propias }) => [propias, ids.length - propias])(practica(datos.mem, x, datos.mats, dia, conSemilla(1))) : [0, 0], porque = (y: NonNullable<typeof x>) => `${tr(MATERIAS[y.m].nombre)}. ${y.mal ? tr(y.mal === 1 ? 'Fallaste una pregunta' : 'Fallaste {a} preguntas', { a: y.mal }) : tr(y.vio ? 'Lo dejaste a medias' : 'Todavía no lo viste')}`;
   const nota = (m: Materia) => { const l = datos.notas.filter((y) => y.m === m).slice(-3); return l.length ? Math.round(l.reduce((a, y) => a + y.n, 0) / l.length) : undefined; }, saludo = r.usadas ? tr('Faltaste, pero no perdiste tu racha.') : datos.racha.hechos && !r.viva ? tr('Qué bueno verte de nuevo.') : '';
   const [kicker, titulo, bajo] = ubica ? [tr('Para escoger tu primer tema'), tr(faltaDiag === 1 ? 'Te falta 1 pregunta' : 'Te faltan {n} preguntas', { n: faltaDiag }), ''] : medias && c ? [tr('Lo dejaste a medias'), c.tema ? SUBTEMAS[c.tema.m][c.tema.t][c.tema.s] : tr('Repaso'), tr('Vas en la {a} de {b}', { a: Math.min(c.i + 1, c.ids.length), b: c.ids.length })] : x ? [tr(r.hoyHecho ? 'Tu siguiente tema' : 'Tu tema de hoy'), SUBTEMAS[x.m][x.t][x.s], porque(x)] : [tr('Hoy ya no hay temas pendientes'), tr('Repaso'), tr('Lo que toca volver a ver')];
@@ -50,9 +51,9 @@ export function Inicio({ datos, dia, ir, abrirTema, simulacro, antes }: { simula
     <View style={{ paddingHorizontal: 20, alignItems: 'center' }}><View style={e.ancho}>
       {sigue.length && !ubica ? <View style={{ paddingTop: 18 }}><Titulo>{tr('Después')}</Titulo>{sigue.map((y, k) => <Fila key={`${y.m}${y.t}${y.s}`} id={`despues-${k}`} t={SUBTEMAS[y.m][y.t][y.s]} s={porque(y)} tocar={() => abrirTema(y)} />)}</View> : null}
       <View style={{ paddingTop: 24 }}><View testID="alcance"><Titulo>{tr('Tus pruebas: {b} temas', { b: van.total })}</Titulo></View>
-        <T testID="cuenta" style={{ fontSize: 17, lineHeight: 23, marginTop: 2 }}>{tr('Ya te salen {n} preguntas. Temas bien: {a}.', { n: salen(datos.mem, datos.mats), a: van.bien })}</T>
+        <T testID="cuenta" style={{ fontSize: 17, lineHeight: 23, marginTop: 2 }}>{tr('Ya te salen {n} preguntas. Temas practicados: {a}.', { n: salen(datos.mem, datos.mats), a: van.bien })}</T>
         <T style={{ fontSize: 17, lineHeight: 23, marginTop: 6, color: C.gris }}>{tr('La USAC pide 61 en cada una. Tu nota sale del simulacro.')}</T>
-        {faltan ? <Pressable testID="mes" accessibilityRole="button" onPress={() => ir('ajustes')} style={{ minHeight: 44, justifyContent: 'center' }}><T style={{ fontSize: 17, lineHeight: 23, textDecorationLine: sem ? 'none' : 'underline' }}>{!sem ? tr('Poné el mes de tu prueba') : faltan > sem * 14 ? tr('Con 2 temas al día llegás a {n} antes de tu prueba. Van primero los que más pesan y los que fallaste.', { n: sem * 14 }) : faltan > sem * 7 ? tr('Con 2 temas al día los ves todos antes de tu prueba.') : tr('Para llegar a tu prueba: {n} temas por semana.', { n: Math.ceil(faltan / sem) })}</T></Pressable> : null}
+        {faltan ? <Pressable testID="mes" accessibilityRole="button" onPress={() => ir('ajustes')} style={{ minHeight: 44, justifyContent: 'center' }}><T style={{ fontSize: 17, lineHeight: 23, textDecorationLine: dias ? 'none' : 'underline' }}>{!dias ? tr('Poné el mes de tu prueba') : tr(faltan > dias * 2 ? 'Para verlos todos antes de tu prueba: {a} temas al día. Si hacés 2, llegás a {b}: van primero los que más pesan.' : faltan > dias ? 'Con 2 temas al día los ves todos antes de tu prueba.' : 'Con 1 tema al día los ves todos antes de tu prueba.', { a: Math.ceil(faltan / dias), b: dias * 2 })}</T></Pressable> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 4, paddingTop: 6, paddingBottom: 12 }}>{([2, 1, 0] as const).map((v) => <View key={v} style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Cuadro v={v} tam={15} /><T style={{ fontSize: 16, lineHeight: 21, color: C.gris }}>{tr(ESTADO[v])}</T></View>)}</View></View>
       {datos.mats.map((m, k) => { const es = estados(datos.mem, m), todos = es.flat(), va = abierta === m, n = nota(m), desde = datos.mats.slice(0, k).reduce((a, y) => a + SUBTEMAS[y].flat().length, 0), bien = todos.filter((v) => v === 2).length;
         return <View key={m} style={{ borderTopWidth: 1, borderColor: C.linea }}>
