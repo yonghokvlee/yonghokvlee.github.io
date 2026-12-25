@@ -63,7 +63,7 @@ const pages = {
     ${marks && d.ask ? `<fieldset><legend>${t.marksL(marks)}</legend>${seg("marks", [["paid", t.marksPaid], ["got", t.marksGot]], d.marks)}</fieldset>` : ""}
     ${k ? `<fieldset><legend>${t.oldL}</legend><p class="hint">${t.oldHint}</p><div class="chips">${uniq(d.rows).map(r => `<button type="button" data-a="late:${d.rows.indexOf(r)}" aria-pressed="${!!r.late}">${esc(r.name)}${r.late ? " " + (r.late > 0 ? L.money(r.late) : v ? L.money(-r.late * v * d.rows.filter(x => same(x, r)).length) : "") : ""}</button>`).join("")}</div></fieldset>` : ""}
     <section class="order"><div class="bar"><h2>${t.orderH}</h2>${k || n < 3 ? "" : btn("draw", d.draw ? t.again2 : t.raffle, "link")}</div>${k || n < 3 || d.draw ? "" : `<label class="chk"><input type="checkbox" data-d="keep" ${d.keep ? "checked" : ""}><span>${t.keep(esc(d.rows[0].name))}</span></label>`}<p class="hint">${d.sel === undefined ? `${t.editHint} ${d.draw ? t.drawnAs(d.draw.n) : t.swapHint}` : t.swapWith(esc(d.rows[d.sel].name))}</p>${order(d.rows.map((r, i) => ({ name: r.name, sub: wday(g, i), got: i < k, now: i === k })), k, d.sel, true)}</section>
-    <label>${t.nameL}<input data-d="name" maxlength="40" value="${esc(d.name)}" placeholder="${esc(mes(d))}" autocomplete="off"></label>
+    <label>${t.nameL}<input data-d="name" maxlength="60" value="${esc(d.name)}" placeholder="${esc(mes(d))}" autocomplete="off"></label>
     <label class="chk"><input type="checkbox" data-d="self" ${d.self ? "checked" : ""}><span>${t.self}</span></label>
     <div class="foot">${btn("create", t.create, "go")}</div></main>`;
   },
@@ -103,7 +103,7 @@ const pages = {
   },
   opts() {
     const g = grp();
-    return `${head(t.opts, "group")}<main>${langs()}<label>${t.nameL}<input data-c="gname" maxlength="40" value="${esc(g.name)}" autocomplete="off"></label>${L.started(g) ? (L.finished(g) ? "" : `<label>${t.dateFix(esc(L.receiver(g).name))}<input data-c="gdate" type="date" value="${L.isoDate(L.turnDate(g, g.round))}"></label>`) : btn("fix", t.fix, "alt")}${native() ? `<label class="chk"><input type="checkbox" data-c="alarm" ${S.alarm ? "checked" : ""}><span>${t.alarm}</span></label>` : ""}
+    return `${head(t.opts, "group")}<main>${langs()}<label>${t.nameL}<input data-c="gname" maxlength="60" value="${esc(g.name)}" autocomplete="off"></label>${L.started(g) ? (L.finished(g) ? "" : `<label>${t.dateFix(esc(L.receiver(g).name))}<input data-c="gdate" type="date" value="${L.isoDate(L.turnDate(g, g.round))}"></label>`) : btn("fix", t.fix, "alt")}${native() ? `<label class="chk"><input type="checkbox" data-c="alarm" ${S.alarm ? "checked" : ""}><span>${t.alarm}</span></label>` : ""}
     <section><h3>${t.backupH}</h3><p class="hint">${t.backupHint}${S.backup ? " " + t.backupLast(stamp(S.backup)) : ""}</p></section><div class="two">${btn("backup", t.backup, "alt")}${btn("restore", t.restore2, "alt")}</div><hr>${btn("del", t.del, "danger")}<p class="fine">${btn("priv", t.priv)} ${btn("lic", t.lic)}</p></main>`;
   },
   priv: () => `${head(t.priv, view.from)}<main class="doc">${view.txt[S.lang]}</main>`,

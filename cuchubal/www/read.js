@@ -57,9 +57,9 @@ export function readList(text, now = new Date()) {
     const d = !k && takeDate(s); if (d) { if (/empie|empez|inici|start|begin|desde|시작/iu.test(s) || !startDate) startDate = d; s = d.rest; hit = true; }
     const list = s.match(/(?:participantes|integrantes|somos|members|명단)\s*:?\s*(.+)/iu);
     if (list && /,|\sy\s/.test(list[1])) return list[1].split(/\s*,\s*|\s+[ye]\s+/u).forEach(x => addRow(x, l));
-    const t = tidy(s.replace(/(?:cuota|aporte)s?(?:\s+de)?|cada (?:quien|uno)(?: pone)?|^\s*lista(?: del?)?(?=\s)|(?<!\p{L})(?:starts?|begins?|시작)(?!\p{L}).*$|\bde\s*$/giu, " ")); // lo que queda puede ser el nombre del cuchubal
+    const t = tidy(s.replace(/[,.\s]+(?:empie[zc]|empe[zc]|inici)\p{L}*.*$/iu, " ").replace(/(?:cuota|aporte)s?(?:\s+de)?|cada (?:quien|uno)(?: pone)?|^\s*lista(?: del?)?(?=\s)|(?<!\p{L})(?:starts?|begins?|시작)(?!\p{L}).*$|\bde\s*$/giu, " ")); // lo que queda puede ser el nombre del cuchubal
     if (!useNum && t.split(",").length > 2) return t.split(/\s*,\s*|\s+[ye]\s+(?=\p{Lu})/u).forEach(x => addRow(x, l));
-    if (!r.name && !k && (i === 0 || /cuch[uú]|tanda/iu.test(t)) && !/hola|buen[oa]s|empie|empez|somos|le toca|pagar/iu.test(t) && t.length > 2 && t.length <= 40) r.name = t[0].toUpperCase() + (t === t.toUpperCase() ? t.slice(1).toLowerCase() : t.slice(1)); else if (!hit && !r.rows.length) r.skipped.push(l);
+    if (!r.name && !k && (i === 0 || /cuch[uú]|tanda/iu.test(t)) && !/hola|buen[oa]s|empie|empez|somos|le toca|pagar/iu.test(t) && t.length > 2 && t.length <= 60) r.name = t[0].toUpperCase() + (t === t.toUpperCase() ? t.slice(1).toLowerCase() : t.slice(1)); else if (!hit && !r.rows.length) r.skipped.push(l);
   }
   function addRow(s, raw) {
     const row = { name: "", phone: "", paid: false, late: 0, short: 0, part: 0, got: false }, note = /^(?:ojo|nota|pd|p\.d\.|note|참고)\s*[:,.]?\s*/iu.test(s); s = s.replace(/^(?:ojo|nota|pd|p\.d\.|note|참고)\s*[:,.]?\s*/iu, "");
