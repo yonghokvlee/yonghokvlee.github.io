@@ -228,7 +228,7 @@ export function mes(s, m, hoy) {
 /* Cambios */
 export function ponCliente(s, n, tel = '') {
   n = n.trim().replace(/\s+/g, ' ');
-  const c = { id: id(s), n, tel: tel.replace(/\D/g, ''), nota: '' }; s.cli.push(c); return c;
+  const c = { id: id(s), n, tel: tel.replace(/\D/g, ''), nota: '', f: Math.random().toString(36).slice(2, 12) }; s.cli.push(c); return c;
 }
 export function guardaCita(s, c) {
   const i = c.id && s.cit.findIndex(x => x.id === c.id);

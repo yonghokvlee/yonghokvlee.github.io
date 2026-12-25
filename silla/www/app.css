@@ -330,7 +330,7 @@ input[type=search]::-webkit-search-cancel-button { display: none; }
 .accion .b[data-c] { flex-basis: 100%; }
 .toca { left: calc(var(--l) + 16px); width: auto; right: 24px; background: none; }
 /* Cantidad y dinero, cada uno en su columna */
-dd { display: flex; } dd small { min-width: 28px; text-align: right; } dd span { min-width: 68px; text-align: right; font-variant-numeric: tabular-nums; }
+dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-align: right; } dd span { min-width: 68px; text-align: right; }
 .personas b { white-space: normal; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .nadie { position: absolute; z-index: 1; top: 24px; left: 0; right: 0; text-align: center; color: var(--gris); font-size: 16px; }
 .queda1 small { display: block; } .tres.dos { grid-template-columns: 1fr 1fr; margin-bottom: 12px; }
