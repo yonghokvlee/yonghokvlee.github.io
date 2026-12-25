@@ -79,13 +79,22 @@ export function add(g, id, parts, x = {}) { const k = g.pays.reduce((m, p) => Ma
 const mine = (g, id, r) => g.pays.filter(p => p.r === r && p.id === id && !p.off && !p.own && p.net === undefined);
 /** Si la cuota de este turno vino de un solo pago que no cubre nada más, otro toque la quita. Si no, hay que escoger qué pago quitar. */
 export const single = (g, id, r = g.round) => { const l = mine(g, id, r); return l.length === 1 && g.pays.filter(p => p.k === l[0].k && p.id === id).length === 1; };
+/** El dinero que quien organiza debe tener ahora en la mano, y de quién es cada parte. Negativo: lo que puso de su bolsa. */
+export function inHand(g) {
+  const l = []; let antes = 0; for (let r = 0; r < (g.from || 0); r++) antes += received(g, r); if (antes) l.push({ k: "antes", a: r2(antes) });
+  for (let r = g.from || 0; r < g.turns.length; r++) { const a = r2(received(g, r) - (g.out[r]?.a || 0)); if (a) l.push({ k: r >= g.round ? "turno" : a > 0 ? "entregar" : "suyo", r, a }); }
+  return { a: r2(l.reduce((s, x) => s + x.a, 0)), l };
+}
 /** Marca o desmarca la cuota de este turno. Un toque por error, corregido en el momento, no deja huella; una corrección tardía, sí. */
 export function toggle(g, id, now = Date.now()) {
   if (finished(g)) return; const a = lack(g, id);
   if (a) return void add(g, id, [{ r: g.round, a }], { at: now });
   const p = single(g, id) && mine(g, id, g.round)[0]; if (!p) return;
-  if ((p.by || p.at) > now - 10 * 60e3) g.pays = g.pays.filter(x => x !== p); else p.off = now;
+  if (fresh(p, now)) g.pays = g.pays.filter(x => x !== p); else p.off = now;
 }
+/** Recién anotado y todavía no visto por el grupo. */
+export const fresh = (p, now = Date.now()) => !p.pub && (p.by || p.at) > now - 10 * 60e3;
+export const tapped = (g, id) => mine(g, id, g.round)[0];
 /** Quita un pago entero, con todas sus partes. Siempre queda a la vista en los movimientos. */
 export function unpay(g, id, k, now = Date.now()) { for (const p of g.pays) if (p.k === k && p.id === id && !p.off) p.off = now; }
 /** Los pagos de una persona, uno por uno, el más reciente primero. */
@@ -99,7 +108,7 @@ export function split(g, id, amount) {
   return parts;
 }
 export function pay(g, id, amount, when = Date.now(), now = Date.now(), note = "") {
-  const parts = split(g, id, amount); if (parts.length) add(g, id, parts, { at: when, ...(when === now ? {} : { by: now }), ...(note ? { note } : {}) });
+  const parts = split(g, id, amount); if (parts.length) add(g, id, parts, { at: when, by: now, ...(note ? { note } : {}) });
   return parts;
 }
 
@@ -113,7 +122,7 @@ export function close(g, cash, now = Date.now(), discount = false) {
   if (d) add(g, id, d.rounds, { at: now, net: r });
   if (falta) add(g, id, [{ r, a: falta }], { at: now, own: 1 });
   const own = Math.max(0, Math.min(falta, r2(pot(g) - cash - net))); // si se le dio el total completo, es que sí la había puesto
-  g.out[r] = { a: r2(cash + own + net), at: now, ...(own ? { own } : {}), ...(net ? { net } : {}) }; g.round++;
+  g.out[r] = { a: r2(cash + own + net), at: now, ...(own ? { own } : {}), ...(net ? { net } : {}) }; const m = covered(g, r); if (m) g.out[r].mine = m; g.round++;
 }
 /** Lo que de verdad se le puso en la mano. */
 export const gave = o => r2(o.a - (o.own || 0) - (o.net || 0));
@@ -175,8 +184,8 @@ export function cleanBackup(x) {
     if (n < 2 || n > 60 || turns.includes(undefined)) return null;
     const round = int(g.round, 0, n), from = int(g.from, 0, round), old = {}, res = {};
     for (const [r, l] of Object.entries(g.old || {})) if (+r < from && l && typeof l === "object") old[+r] = Object.fromEntries(Object.entries(l).filter(([i, a]) => ids.has(i) && a > 0).map(([i, a]) => [ids.get(i), Number(a)]));
-    for (const [r, o] of Object.entries(g.out || {})) if (+r >= 0 && +r < round && o?.a >= 0) res[+r] = { a: Number(o.a), at: Number(o.at) || 0, ...(o.net > 0 ? { net: Number(o.net) } : {}), ...(o.own > 0 ? { own: Number(o.own) } : {}), ...(Array.isArray(o.more) ? { more: o.more.filter(m => m?.a > 0).map(m => ({ a: Number(m.a), at: Number(m.at) || 0 })) } : {}) };
-    const pays = (Array.isArray(g.pays) ? g.pays : []).filter(p => ids.has(p?.id) && p.r >= 0 && p.r < n && p.a > 0).map((p, i) => ({ r: Math.floor(p.r), id: ids.get(p.id), a: Number(p.a), at: Number(p.at) || 0, k: Math.floor(p.k) || 1e6 + i, ...(p.off > 0 ? { off: Number(p.off) } : {}), ...(p.note ? { note: str(p.note, 60) } : {}), ...(p.own ? { own: 1 } : {}), ...(p.net >= 0 ? { net: Number(p.net) } : {}), ...(p.by > 0 ? { by: Number(p.by) } : {}) }));
+    for (const [r, o] of Object.entries(g.out || {})) if (+r >= 0 && +r < round && o?.a >= 0) res[+r] = { a: Number(o.a), at: Number(o.at) || 0, ...(o.net > 0 ? { net: Number(o.net) } : {}), ...(o.mine > 0 ? { mine: Number(o.mine) } : {}), ...(o.own > 0 ? { own: Number(o.own) } : {}), ...(Array.isArray(o.more) ? { more: o.more.filter(m => m?.a > 0).map(m => ({ a: Number(m.a), at: Number(m.at) || 0 })) } : {}) };
+    const pays = (Array.isArray(g.pays) ? g.pays : []).filter(p => ids.has(p?.id) && p.r >= 0 && p.r < n && p.a > 0).map((p, i) => ({ r: Math.floor(p.r), id: ids.get(p.id), a: Number(p.a), at: Number(p.at) || 0, k: Math.floor(p.k) || 1e6 + i, ...(p.pub ? { pub: 1 } : {}), ...(p.off > 0 ? { off: Number(p.off) } : {}), ...(p.note ? { note: str(p.note, 60) } : {}), ...(p.own ? { own: 1 } : {}), ...(p.net >= 0 ? { net: Number(p.net) } : {}), ...(p.by > 0 ? { by: Number(p.by) } : {}) }));
     out.push({ id: newId(), name: str(g.name, 60) || "Cuchubal", amount: Number(g.amount), freq: g.freq, start: g.start, ...(g.day >= 1 && g.day <= 31 ? { day: Math.floor(g.day) } : {}), selfPays: !!g.selfPays, people, turns, round, from, old, pays, out: res, how: str(g.how, 120), changes: [], rem: {}, sent: 1, swaps: (Array.isArray(g.swaps) ? g.swaps : []).filter(w => ids.has(w?.a) && ids.has(w.b) && turns[w.r] && turns[w.q]).map(w => ({ at: Number(w.at) || 0, a: ids.get(w.a), r: Math.floor(w.r), b: ids.get(w.b), q: Math.floor(w.q) })), ...(g.draw?.at > 0 ? { draw: { at: Number(g.draw.at), n: int(g.draw.n, 1, 99), moved: !!g.draw.moved } } : {}) });
   }
   return out;

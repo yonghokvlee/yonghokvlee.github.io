@@ -24,7 +24,7 @@ const BARE = /(?<![\d/])(\d[\d,]*(?:\.\d{1,2})?)\s*(?:c\/u|cada|por persona|each
 const PART = /(?:pag[oó]|puso|abon[oó]|di[oó]|paid)\s*(?:Q\.?\s*)?(\d[\d,]*(?:\.\d{1,2})?)|(?:Q\.?\s*)?(\d[\d,]*(?:\.\d{1,2})?)\s*냄/iu, GOT = /(?<!\p{L})(?:ya\s+)?(?:recibid[oa]|recib[ií]|recibi[oó]|entregad[oa]|cobr[oó]|cobrad[oa]|received|got it|받음|받았음)(?!\p{L})/iu;
 const NUM = /^\s*(?:#|n[°ºo]\.?\s*)?(\d{1,2})\s*(?:\uFE0F?\u20E3|[.)°º-]|:)?\s*(?=[^\d\s/월])/iu;
 const META = /cuch[uú]|쿠추발|tanda|quiniela|junta|(?<!\p{L})(?:lista|turnos?|cuotas?|aportes?|empieza|empezamos|empez[oó]|iniciamos|inicia|inicio|fechas?|total|participantes|integrantes|somos|le toca|toca a|sigue|recuerd|grupo|para pagar|pagar a|cuenta|dep[oó]sito|ya pagaron|pagaron|cada quien|cada uno|gracias|buen[oa]s|hola|savings|members|starts?|begins?|turns?|pay to|their turn|list|each)(?!\p{L})|명단|모임|순서|시작|받는|보낼 곳|냈어요/iu;
-const LATER = /[.,;:–-]?\s*(?:\(?\s*)(?:todav[ií]a\s+|me\s+|nos\s+)*(de antes debe|debe de antes|debe|falta(?:n)?|pendiente|owes(?: from before)?|still owes|due|short|missing|지난 회차 밀림|밀린 돈|밀림|안 낸 돈|남은 돈|남음)(?!\p{L})[\s:]*(?:(una|dos|tres|cuatro|one|two|three|\d)\s*(?:cuotas?|turnos?|quincenas?|semanas?|mes(?:es)?|pagos?|shares?|회차?)(?!\p{L})|(?:Q\.?\s*)?(\d[\d,]*(?:\.\d+)?))?(?:\s+(?:del?|desde|from|since|of)\s+[^.,;()]*|\s*\((?!rec|받)[^)]*\))?/iu;
+const LATER = /[.,;:–-]?\s*(?:\(?\s*)(?:todav[ií]a\s+|me\s+|nos\s+)*(de antes debe|debe de antes|de[bv]e|falta(?:n)?|pendiente|pend\.?|owes(?: from before)?|still owes|due|short|missing|지난 회차 밀림|밀린 돈|밀림|안 낸 돈|남은 돈|남음)(?!\p{L})[\s:]*(?:(una|dos|tres|cuatro|one|two|three|\d)\s*(?:cuotas?|turnos?|quincenas?|semanas?|mes(?:es)?|pagos?|shares?|회차?)(?!\p{L})|(?:Q\.?\s*)?(\d[\d,]*(?:\.\d+)?))?(?:\s+(?:del?|desde|from|since|of)\s+[^.,;()]*|\s*\((?!rec|받)[^)]*\))?/iu;
 
 /** "debe dos cuotas": un número negativo son cuotas completas, no quetzales. */
 const CUANTAS = s => ({ una: 1, one: 1, dos: 2, two: 2, tres: 3, three: 3, cuatro: 4 })[s.toLowerCase()] || +s;
@@ -63,7 +63,8 @@ export function readList(text, now = new Date()) {
   }
   function addRow(s, raw) {
     const row = { name: "", phone: "", paid: false, late: 0, short: 0, part: 0, got: false }, note = /^(?:ojo|nota|pd|p\.d\.|note|참고)\s*[:,.]?\s*/iu.test(s); s = s.replace(/^(?:ojo|nota|pd|p\.d\.|note|참고)\s*[:,.]?\s*/iu, "");
-    let m; while ((m = s.match(LATER))) { const n = m[2] ? -CUANTAS(m[2]) : toNumber(m[3] || ""); if (/falta|pendiente|due|short|missing|안 낸|남/iu.test(m[1])) row.short = n || -1; else row.late = n || -1; s = s.replace(m[0], " "); }
+    let m; while ((m = s.match(LATER))) { const n = m[2] ? -CUANTAS(m[2]) : toNumber(m[3] || ""); if (/falta|pend|due|short|missing|안 낸|남/iu.test(m[1])) row.short = n || -1; else row.late = (n > 0 && n < 10 && !/q/iu.test(m[0]) ? -n : n) || -1; s = s.replace(m[0], " "); }
+    if ((m = s.match(/(?:dio|puso|pag[oó]|abon[oó]|paid|gave)\s+(?:la\s+)?(?:mitad|half)|(?:mitad|half)(?=\s*$)|절반(?:만)?\s*냄?/iu))) { row.part = -.5; s = s.replace(m[0], " "); }
     if ((m = s.match(PART))) { row.part = toNumber(m[1] || m[2]); s = s.replace(m[0], " ").replace(TICK, " "); }
     s = s.replace(/(?:por recibir|still to receive|받을 돈)\s*(?:Q\.?\s*)?[\d,.]*|le toc[oó](?!\p{L})/giu, " ");
     if (!/recibi[oó]\s+\d/iu.test(s) && GOT.test(s)) { row.got = true; s = s.replace(GOT, " "); }
