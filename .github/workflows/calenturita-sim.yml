@@ -1,0 +1,27 @@
+name: calenturita-sim
+# Familias ficticias usan Calenturita en un navegador real: 3 minutos por idioma en cada cambio y los que se pidan (130) al lanzarla a mano.
+on:
+  push:
+    branches: ["claude/project-thread-lqdfuk"]
+    paths: ["calenturita/www/**", "calenturita/tests/**", ".github/workflows/calenturita-sim.yml"]
+  workflow_dispatch:
+    inputs: { minutos: { description: "Minutos por idioma", default: "130" } }
+permissions:
+  contents: read
+concurrency:
+  group: calenturita-sim-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  familias:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 160
+    strategy:
+      fail-fast: false
+      matrix: { idioma: [es, en, ko] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm i --no-save --prefix calenturita playwright@1.56.1 && cd calenturita && npx playwright install --with-deps --only-shell chromium
+      - run: cd calenturita && node --test tests/core.test.mjs && node tests/simular.mjs && node tests/corregir.mjs
+      - run: cd calenturita && node tests/azar.mjs ${{ inputs.minutos || 3 }} ${{ github.run_number }} ${{ matrix.idioma }}
