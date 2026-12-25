@@ -45,9 +45,9 @@ export function album(raiz, { idioma = "es", vinieron = [], leidas = [], atras }
   raiz.querySelector(".sale-f").onclick = () => { calladita(); atras?.(); }; raiz.querySelector(".cromos").onclick = e => { const b = e.target.closest("[data-n]"); if (!b) return; anima(b, "brinco"); const n = b.dataset.n; voz(n, 60, "son-" + n.slice(0, 2)); };
 }
 
-export function fiesta(raiz, { idioma = "es", vuelta = 0, sigue, antes = [], salir, fin, otra } = {}) {
+export function fiesta(raiz, { idioma = "es", vuelta = 0, sigue, antes = [], conocidos = [], salir, fin, otra } = {}) {
   const t = T[idioma] || T.es, [cab, cue] = barrio(vuelta), pistas = [...(sigue?.pistas || PISTAS[vuelta < PISTAS.length ? vuelta : 1 + (Math.random() * (PISTAS.length - 1) | 0)])];
-  const oidas = new Set(sigue?.oidas), vistas = new Set(sigue?.vistas); // sílabas que ya sonaron y que ya salieron por la puerta: solo con ellas se pide leer sin voz
+  const oidas = new Set(sigue?.oidas), vistas = new Set([...(sigue?.vistas || []), ...conocidos.flatMap(n => [n.slice(0, 2), n.slice(2)])]); // sílabas que ya sonaron y que ya salieron por la puerta: solo con ellas se pide leer sin voz
   const salieron = new Set(sigue?.salieron), leidas = [...(sigue?.leidas || [])]; let vivos = sigue?.vivos || [], hallados = sigue?.hallados || 0;
   let ayuda = false, cerrado = false, fase = "libre", honor = null, tipo = "foto", fallos = 0, extra = 0, debe = false, corte = Promise.resolve(), apura = () => {}, ocio = 0, veces = 0, lista = { c: cab, d: cue };
   let g = vuelta || vivos.length ? { c: azar(cab), d: azar(cue) } : { c: "ga", d: "to" }; while (!sirve(g.c, g.d)) g.d = azar(cue);
@@ -71,7 +71,7 @@ export function fiesta(raiz, { idioma = "es", vuelta = 0, sigue, antes = [], sal
     di(g[k], ...(debe && tipo === "voz" ? [160, nombre(honor)] : [])).then(si => { if (si) debe = false; }); }
   const pista = async solo => { if (!honor) return; if (tipo === "voz") { debe = true; if (await di(...(solo ? [] : ["escuche", 80]), nombre(honor))) debe = false; return; } if (solo && tipo === "letrero") { ayuda = true; falta.classList.add("lee"); await di(honor.c, 60, honor.d); return falta.classList.remove("lee"); } return di({ foto: "falta", sombra: "sombra", letrero: "lea" }[tipo]); };
   // Para leer sin voz: alguien que no haya salido, hecho de sílabas que ya se oyeron y ya se vieron; primero las palabras de verdad.
-  const porLeer = () => { const l = lista.c.flatMap(c => lista.d.map(d => ({ c, d }))).filter(x => sirve(x.c, x.d) && !salieron.has(nombre(x)) && x.c !== g.c && x.d !== g.d), p = x => (vistas.has(x.c) + vistas.has(x.d)) * 4 + (antes.includes(nombre(x)) ? 0 : es(x) ? 3 : 2) - (OTRAS.has(nombre(x)) ? 3 : 0) + Math.random(); return l.map(x => [p(x), x]).sort((a, b) => b[0] - a[0])[0]?.[1]; };
+  const porLeer = () => { const l = lista.c.flatMap(c => lista.d.map(d => ({ c, d }))).filter(x => sirve(x.c, x.d) && !salieron.has(nombre(x)) && x.c !== g.c && x.d !== g.d), p = x => (vistas.has(x.c) + vistas.has(x.d)) * 4 + (antes.includes(nombre(x)) ? 0 : es(x) ? 3 : 2) - (OTRAS.has(nombre(x)) ? 6 : 0) + Math.random(); return l.map(x => [p(x), x]).sort((a, b) => b[0] - a[0])[0]?.[1]; };
   // Las otras pistas presentan sílabas nuevas y nunca usan una palabra que signifique otra cosa.
   const porHallar = () => { const p = x => (!vistas.has(x.c) + !vistas.has(x.d)) * 3 + ((x.c === "pa" && x.d === "no") ? 1 : 0) + Math.random(); return cab.flatMap(c => cue.map(d => ({ c, d }))).filter(x => sirve(x.c, x.d) && es(x) !== "animal" && !OTRAS.has(nombre(x)) && !salieron.has(nombre(x)) && x.c !== g.c && x.d !== g.d).map(x => [p(x), x]).sort((a, b) => b[0] - a[0])[0]?.[1]; };
   function llega() { // aparece el cartel del que falta
@@ -104,7 +104,7 @@ export function fiesta(raiz, { idioma = "es", vuelta = 0, sigue, antes = [], sal
   async function todos() {
     clearTimeout(ocio); const l = [...vivos].slice(-6), nueva = VECINOS[vuelta + 1]?.[0][0]; const atras = l.length > 3 ? l.length - 3 : 0;
     const inv = (x, i) => `<button class="inv baila m-${x.d}" data-i="${i}" lang="es" style="animation-delay:-${i * .17}s">${bicho(x.c, x.d)}<b class="${leidas.includes(nombre(x)) ? "ya" : ""}">${propio(x)}</b></button>`;
-    raiz.innerHTML = `<main class="casona festejo"><section class="pista-f"><button class="sale-f" aria-label="${t.salir}">${EQUIS}</button>${nueva ? `<div class="viene t-sombra"><span class="cinta">${t.viene}</span><span class="medio">${mitad("c", nueva)}</span></div>` : ""}<div class="fila-i">${l.slice(0, atras).map(inv).join("")}</div><div class="fila-i delante">${l.slice(atras).map((x, i) => inv(x, i + atras)).join("")}</div></section><div class="mando"><p class="dice-f entra">${leidas.length ? `${t.leyo} <span lang="es">${leidas.join(", ")}</span>` : t.foto}</p><button class="gran otra">${t.otra}</button></div></main>`;
+    raiz.innerHTML = `<main class="casona festejo"><section class="pista-f"><button class="sale-f" aria-label="${t.salir}">${EQUIS}</button>${nueva ? `<div class="viene t-sombra"><span class="cinta">${t.viene}</span><span class="medio">${mitad("c", nueva)}</span></div>` : ""}<div class="fila-i">${l.slice(0, atras).map(inv).join("")}</div><div class="fila-i delante">${l.slice(atras).map((x, i) => inv(x, i + atras)).join("")}</div></section><div class="mando"><p class="dice-f entra">${leidas.length ? `${t.leyo} <span lang="es">${leidas.map(n => propio({ c: n.slice(0, 2), d: n.slice(2) })).join(", ")}</span>` : t.foto}</p><button class="gran otra">${t.otra}</button></div></main>`;
     confeti($(".pista-f")); $(".pista-f").onclick = e => { if (e.target.closest(".sale-f")) return cierra(true); const b = e.target.closest(".inv"); if (!b) return; const x = l[b.dataset.i]; anima(b, "brinco"); di(nombre(x), 60, "son-" + x.c); };
     $(".otra").onclick = () => { para(); otra?.(); }; fin?.({ vuelta: vuelta + 1, vinieron: [...salieron], leidas }); await di("fiesta"); if (!cerrado) marimba.toca();
   }

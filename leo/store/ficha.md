@@ -5,57 +5,54 @@ Nombre elegido por la persona dueña de la app el 2026-12-23. No prometer «sin 
 ## Español
 **Nombre (30):** Primer Renglón: a leer
 
-**Descripción corta (80):** Lea, y lo que lee pasa. De las letras a los cuentos, sílaba por sílaba.
+**Descripción corta (80):** Cambie una sílaba y vea quién sale. Leer en español, sílaba por sílaba.
 
 **Descripción completa**
 
-«El pato en la cama.» Léalo, y el pato se sube a la cama.
+Cambie «pa» por «ga», toque la puerta y vea quién sale: cabeza de gato, cuerpo de pato.
 
-En Primer Renglón cada lección dura unos cuatro minutos. Primero se oyen las sílabas, después se arman palabras y pronto se leen frases con dibujos que se mueven.
+En Primer Renglón cada sílaba trae la mitad de un animal. Primero se oye. Al final de cada fiesta el nombre viene escrito y sin voz: hay que leerlo para armar al invitado.
 
-• Todas las letras están abiertas desde el primer día.
+• Cada fiesta dura unos dos minutos y se puede dejar cuando quiera.
+• Los invitados que llegan se quedan en un álbum.
+• Hay lecciones de todas las letras, abiertas desde el primer día.
 • Las letras se escriben con el dedo, trazo por trazo.
-• Solo aparecen letras que ya se vieron. Nada de palabras imposibles.
-• Al terminar cada letra hay un cuento corto.
-• Lo que cuesta vuelve a salir otro día.
 • Las consonantes van en el orden de la guía de primero primaria de Guatemala.
 
-Funciona sin internet y sin crear una cuenta. Sirve para niños que empiezan, y también para adultos que quieren aprender a leer. Los menús están en español, inglés y coreano.
+Funciona sin internet y sin crear una cuenta. Los menús están en español, inglés y coreano. Los animales y la voz de la fiesta se hicieron con inteligencia artificial.
 
 ## English
 **Title (30):** Primer Renglón: Read Spanish
 
-**Short description (80):** Read a sentence and watch it happen. Spanish reading, one syllable at a time.
+**Short description (80):** Swap a syllable and see who comes out. Learn to read in Spanish.
 
 **Full description**
 
-“El pato en la cama.” Read it, and the duck hops into bed.
+Swap “pa” for “ga”, knock on the door and see who comes out: a cat's head on a duck's body.
 
-Each lesson takes about four minutes. Kids hear the syllables, build words, and soon they're reading silly sentences that play out on screen.
+In Primer Renglón every Spanish syllable brings half an animal. First you hear it. By the end of each party the name is only written down, so you have to read it to build the guest.
 
-• Every letter is open from day one.
+• A party takes about two minutes, and you can stop any time.
+• The guests you meet stay in an album.
+• Lessons for every letter, all open from day one.
 • Trace letters with a finger, stroke by stroke.
-• New words only use letters they've already learned.
-• Every letter ends with a short story.
-• Tricky words come back another day.
 
-Works offline, with no account to create. Good for bilingual families, dual-language classrooms and adults learning to read. Menus in English, Spanish and Korean; the reading and the voice are always in Spanish.
+Works offline, with no account to create. Menus in English, Spanish and Korean; the reading and the voice are always in Spanish. The animals and the party voice were made with AI.
 
 ## 한국어
 **이름 (30):** Primer Renglón: 스페인어 읽기
 
-**짧은 설명 (80):** 읽으면 그림이 그대로 움직여요. 음절부터 배우는 스페인어 읽기.
+**짧은 설명 (80):** 음절을 바꾸면 다른 동물이 나와요. 놀면서 배우는 스페인어 읽기.
 
 **자세한 설명**
 
-“El pato en la cama.” 이 문장을 읽으면 오리가 정말 침대로 올라가요.
+pa를 ga로 바꾸고 문을 두드려 보세요. 고양이 머리에 오리 몸을 한 손님이 나와요.
 
-한 번에 4분쯤 걸려요. 소리를 듣고, 단어를 만들고, 금방 짧은 문장까지 읽게 돼요.
+음절 하나에 동물 반쪽이 들어 있어요. 처음에는 소리로 듣고, 파티가 끝날 때쯤에는 글자만 보고 손님을 만들어요.
 
-• 모든 글자가 처음부터 열려 있어요.
+• 파티 한 번은 2분쯤 걸리고, 언제든 그만둘 수 있어요.
+• 만난 손님은 앨범에 남아요.
+• 모든 글자 수업이 처음부터 열려 있어요.
 • 손가락으로 획 순서대로 글자를 따라 써요.
-• 아직 안 배운 글자는 나오지 않아요.
-• 글자 하나를 마치면 짧은 이야기를 읽어요.
-• 어려웠던 단어는 다른 날 다시 나와요.
 
-인터넷도 회원 가입도 필요 없어요. 스페인어 학교에 다니는 아이, 처음 스페인어를 읽어 보는 어른 모두에게 맞아요. 메뉴는 한국어로 볼 수 있고, 읽는 글과 목소리는 스페인어예요.
+인터넷이 없어도 되고, 회원 가입도 없어요. 메뉴는 한국어, 영어, 스페인어로 볼 수 있고, 읽을 글과 목소리는 늘 스페인어예요. 동물 그림과 파티 목소리는 AI로 만들었어요.
