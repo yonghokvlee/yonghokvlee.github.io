@@ -137,3 +137,9 @@ test('un anticipo sin precio cuenta igual al marcar que vino, y corregir la hora
   C.guardaCita(s, { ...c, h: 570 }); assert.equal(s.cit[0].e, 'vino'); C.guardaCita(s, { ...s.cit[0], d: C.mas(MIE, 1) }); assert.equal(s.cit[0].e, '');
 });
 test('el dinero escrito con comas o puntos', () => { for (const [t, n] of [['45.000', 45000], ['1,500', 1500], ['1.500,50', 1500.5], ['50.5', 50.5], ['Q 75', 75], ['', 0], ['1,234,567', 1234567]]) assert.equal(C.plata(t), n, t); });
+
+test('nadie recibe un servicio que no hace, y si nadie lo hace no se queda sin quien', () => {
+  const s = base(); s.eq = [{ id: 'a', n: 'Yo' }, { id: 'b', n: 'Paola', no: ['p'] }]; pon(s, 'A', MIE, 540, 540, { eq: 'a' });
+  assert.deepEqual(C.inicios(s, MIE, 45, { srv: ['p'] }), []); assert.ok(C.inicios(s, MIE, 60, { srv: ['g'] }).length); assert.equal(C.quienPuede(s, { d: MIE, h: 600, dur: 45, srv: ['p'] }), ''); assert.equal(C.quienPuede(s, { d: MIE, h: 600, dur: 45, srv: ['g'] }), 'b'); assert.equal(C.hacen(s, ['p', 'g']).length, 1); s.eq[0].no = ['p']; assert.equal(C.hacen(s, ['p']).length, 2);
+});
+test('Año Nuevo y Navidad no se ofrecen solos', () => { const s = base(), l = C.diasConLugar(s, { d: '2026-12-31', h: 600 }, 60, 3).map(q => q[0]); assert.deepEqual(l, ['2026-12-31', '2027-01-02', '2027-01-04']); });

@@ -13,7 +13,7 @@ export const paisDe = (z = Intl.DateTimeFormat().resolvedOptions().timeZone || '
 // [clave, minutos, días en que suele tocar volver, color]
 export const OFICIOS = {
   unas: [['gel', 60, 21, 0], ['acrilico', 120, 21, 2], ['retoque', 90, 21, 1], ['mani', 45, 15, 3], ['pedi', 60, 30, 5]],
-  cabello: [['corte', 45, 42, 4], ['tinte', 120, 42, 7], ['secado', 45, 0, 3], ['trata', 60, 30, 6]],
+  cabello: [['corte', 45, 42, 4], ['tinte', 120, 42, 7], ['secado', 45, 0, 3], ['trata', 60, 30, 6], ['mechas', 150, 70, 1], ['alisado', 150, 90, 5], ['peinado', 60, 0, 2]],
   barberia: [['corteh', 30, 21, 4], ['barba', 20, 15, 6], ['corteb', 45, 21, 0]],
   pestanas: [['ext', 120, 21, 5], ['retoquep', 60, 21, 1], ['cejas', 30, 30, 2], ['lifting', 60, 45, 3]],
 };
@@ -56,6 +56,8 @@ export function buscar(s, q) {
 
 /** Quienes atienden. Con menos de dos, la agenda es de una sola persona y nada de esto se ve. */
 export const equipo = s => { const l = (s.eq || []).filter(q => !q.off); return l.length > 1 ? l : []; };
+/** Quienes hacen esos servicios. `no` guarda lo que cada persona no hace: un servicio nuevo lo hacen todas mientras no se diga. */
+export const hacen = (s, srv = []) => { const g = equipo(s), l = g.filter(q => !srv.some(i => q.no?.includes(i))); return l.length ? l : g; };
 /** Columnas de un día: quienes atienden y quien ya no está pero dejó citas ese día. */
 export const columnas = (s, d) => { const g = equipo(s); if (!g.length) return g; const l = delDia(s, d); return (s.eq || []).filter(q => !q.off || l.some(c => c.eq === q.id)); };
 /** ¿Esta cita ocupa a `q`? Lo que no tiene persona (un bloqueo general) ocupa a todos. */
@@ -84,7 +86,7 @@ const sube = (h, n) => Math.ceil(h / n) * n;
 /** Horas de inicio pegadas a lo ya ocupado, para no dejar ratos que nadie puede usar. */
 export function inicios(s, d, dur, op = {}) {
   dur = Math.max(5, +dur || 60); // mientras se escribe, puede venir vacío o en cero
-  const g = equipo(s); if (g.length && !op.eq) return [...new Set(g.flatMap(q => inicios(s, d, dur, { ...op, eq: q.id })))].sort((a, b) => a - b);
+  const g = hacen(s, op.srv); if (g.length && !op.eq) return [...new Set(g.flatMap(q => inicios(s, d, dur, { ...op, eq: q.id })))].sort((a, b) => a - b);
   const r = [];
   for (const [a, b] of libres(s, d, { ...op, min: 1 })) for (let h = sube(a, 15); h + dur <= b; h = sube(h + dur, 15)) r.push(h);
   return r;
@@ -93,7 +95,7 @@ export function inicios(s, d, dur, op = {}) {
 /** La agenda de un día en casillas de media hora: { h, min } si está libre (cuánto queda hasta lo siguiente) o { h, con } si alguien la ocupa. */
 export function tabla(s, c, t) {
   const j = jornada(s, c.d); if (!j) return [];
-  const g = equipo(s), quienes = g.length ? c.eq ? [c.eq] : g.map(q => q.id) : [''], l = ocupado(s, c.d).filter(x => x.id !== c.id), hs = new Set([j[0]]);
+  const g = hacen(s, c.srv), quienes = g.length ? c.eq ? [c.eq] : g.map(q => q.id) : [''], l = ocupado(s, c.d).filter(x => x.id !== c.id), hs = new Set([j[0]]);
   for (let h = sube(j[0], 30); h < j[1]; h += 30) hs.add(h);
   if (c.d === t.d && t.h > j[0] && t.h < j[1]) hs.add(sube(t.h, 5)); // quien llega sin cita se sienta ahora
   for (const x of l) { const f = x.h + x.dur; if (f > j[0] && f < j[1] && f % 15 === 0) hs.add(f); }
@@ -104,23 +106,24 @@ export function tabla(s, c, t) {
 }
 
 /** Horas en que se puede empezar ese día: horas sueltas, o [desde, hasta] cuando hay un rato largo. */
-export function ratos(s, d, dur, desde = 0) {
-  const g = equipo(s), l = (g.length ? g.map(q => q.id) : ['']).flatMap(eq => libres(s, d, { desde, min: dur, eq })).map(([a, b]) => [sube(a, 15), b - dur]).filter(([a, z]) => z >= a).sort((a, b) => a[0] - b[0]), r = [];
+export function ratos(s, d, dur, desde = 0, { srv, eq } = {}) {
+  const g = hacen(s, srv), l = (eq ? [eq] : g.length ? g.map(q => q.id) : ['']).flatMap(eq => libres(s, d, { desde, min: dur, eq })).map(([a, b]) => [sube(a, 15), b - dur]).filter(([a, z]) => z >= a).sort((a, b) => a[0] - b[0]), r = [];
   for (const [a, z] of l) { const u = r.at(-1); if (u && a <= u[1]) u[1] = Math.max(u[1], z); else r.push([a, z]); }
   return r.flatMap(([a, z]) => z - a < 30 ? [a] : z - a < 60 ? [a, a + 30] : [[a, z]]);
 }
 
 /** Próximos días con lugar para ese servicio. */
-export function diasConLugar(s, hoy, dur, n = 3, max = 21) {
+export function diasConLugar(s, hoy, dur, n = 3, { srv, eq, max = 21 } = {}) {
   const r = [];
-  for (let i = 0; i <= max && r.length < n; i++) { const d = mas(hoy.d, i), l = inicios(s, d, dur, { desde: i ? 0 : hoy.h + 15 }); if (l.length) r.push([d, l]); }
+  for (let i = 0; i <= max && r.length < n; i++) { const d = mas(hoy.d, i); if (i && /-(01-01|12-25)$/.test(d) && !delDia(s, d).some(q => q.cli)) continue; // Navidad y Año Nuevo no se ofrecen solos
+    const l = inicios(s, d, dur, { desde: i ? 0 : hoy.h + 15, srv, eq }); if (l.length) r.push([d, l]); }
   return r;
 }
 
 export const choca = (s, c) => [...ocupado(s, c.d), ...(c.h + c.dur > 1440 ? delDia(s, mas(c.d, 1)).map(x => ({ ...x, h: x.h + 1440 })) : [])].filter(x => x.id !== c.id && (!x.eq || !c.eq || x.eq === c.eq || !equipo(s).length) && x.h < c.h + c.dur && c.h < x.h + x.dur);
 
 /** A quién le queda libre esa hora; entre varias personas, la que tiene menos trabajo ese día. */
-export const quienPuede = (s, c) => { const l = delDia(s, c.d), n = q => l.filter(x => x.eq === q.id && x.id !== c.id).reduce((t, x) => t + x.dur, 0); return equipo(s).filter(q => !choca(s, { ...c, eq: q.id }).length).sort((a, b) => n(a) - n(b))[0]?.id || ''; };
+export const quienPuede = (s, c) => { const l = delDia(s, c.d), n = q => l.filter(x => x.eq === q.id && x.id !== c.id).reduce((t, x) => t + x.dur, 0); return hacen(s, c.srv).filter(q => !choca(s, { ...c, eq: q.id }).length).sort((a, b) => n(a) - n(b))[0]?.id || ''; };
 
 /** Citas encimadas van lado a lado. Devuelve [cita, carril, carriles]. */
 export function carriles(l) {
