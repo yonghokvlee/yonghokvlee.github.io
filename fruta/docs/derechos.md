@@ -30,7 +30,13 @@
 | persecucion | Wakka Wakka | Bryan Teoh | Public Domain in 2020 | de261ef809e92732 |
 | club | Funkeriffic | Kevin MacLeod | Dedicated to the Public Domain December 2016 | e30cdab0e7e3c0d9 |
 | sueno | And Just Like That | Bryan Teoh | Public Domain in 2020 | 75e6438a8d6d1dcb |
-| victoria | 직접 지음 | (이 프로젝트) | VCSL 악기 소리 사용 | |
+| zona4 | Managing Mischief | Bryan Teoh | Public Domain in 2020 | bd4edf542d4875e7 |
+| zona5 | Wisdom in the Sun | Kevin MacLeod | Dedicated to the Public Domain Feb 28, 2014 | 07ac4ab1f6d54893 |
+| zona7 | Honor Bound | Bryan Teoh | Public Domain in 2020 | d9d592d5bc2b1bb7 |
+| zona8 | Spring Chicken | Bryan Teoh | Public Domain in 2020 | cb6e536674d7cade |
+| jefe | Busybody | Bryan Teoh | Public Domain in 2020 | 5170e23bc9a24f87 |
+| viaje | Inventing Flight | Bryan Teoh | Public Domain in 2020 | 916e736efa3caed4 |
+| zona2, zona3, zona6, victoria | 직접 지음(`sonido/fuente/propias.py`, `efectos.py`) | (이 프로젝트) | VCSL 악기 소리(CC0) 사용 | |
 
 레이맨 곡은 쓰지도, 듣고 따라 만들지도 않았다. 고칠 때 한 일: 되풀이 구간 자르기, 이음새 겹치기, 소리 크기 맞추기(`sonido/fuente/musica.py`).
 곡 이름(Wakka Wakka 등)은 게임 화면에 크게 쓰지 말고 출처 화면에만 적는다.
@@ -45,7 +51,14 @@
 - 그림: 24-2의 설명과 첫 묶음의 동물 그림을 봤다. 모두 코드로 직접 그렸다고 적혀 있고, 동물 네 마리에서 알려진 캐릭터와 겹치는 점은 못 찾았다. 새 묶음이 나오면 다시 본다.
 - 계속 피할 것: 떠 있는 손발, 넥타이 맨 고릴라, 나무통 대포, 과일을 반으로 베는 연출을 간판으로 삼기, 마야 직물 무늬.
 - PixiJS, Capacitor: MIT. 앱 안 "출처" 화면에 라이선스 글을 넣는다.
-- 글꼴: 아직 안 정해짐. OFL 글꼴만 쓰고 OFL 원문을 앱에 넣는다. 한글 글꼴도 같다.
+- 글꼴(2026-12-25 확인): 네 가지 모두 OFL 1.1, 상업용 가능. 구글 글꼴 저장소의 라이선스 파일과 글꼴 안의 표시를 대조했다. 저작권 줄 네 개와 OFL 원문을 앱의 출처 화면에 넣어야 한다.
+
+| 글꼴 | 저작권 | 예약된 이름 |
+|---|---|---|
+| Titan One | 2011 Rodrigo Fuenzalida | **Titan.** 글자를 줄인 파일은 이 이름을 쓰면 안 된다. `renombra-titulo.py`로 이름을 바꾼다 |
+| Baloo 2 | 2019 The Baloo 2 Project Authors | 없음 |
+| Jua | 2018 The Jua Project Authors | 없음 |
+| Dongle | 2021 The Dongle Project Authors | 없음 |
 
 ### 출처 화면에 넣을 글
 > Music: Kevin MacLeod, Bryan Teoh (FreePD, CC0). Sounds: Versilian Community Sample Library, Kenney (CC0). Made with PixiJS and Capacitor (MIT).
@@ -65,8 +78,8 @@
 
 ## 6. 출시 전에 다시 볼 것
 - [ ] 이름을 스토어와 상표 등록부에서 다시 찾기(멕시코, WIPO, 한국 포함)
-- [ ] 글꼴 라이선스
-- [ ] 2구역 이후 새 그림과 새 음악
+- [ ] 앱 안의 글꼴: 줄인 Titan One의 이름을 바꿨는지, OFL 원문이 들어갔는지
+- [ ] 2구역 이후 새 그림(음악은 확인함)
 - [ ] 앱 안 출처 화면
 - [ ] Google Play 게임즈와 어린이 정책에 대한 구글의 답
 - [ ] 사람이 음악과 효과음을 직접 들어 보기(지금까지는 파형과 소리 분류 모델로만 점검)

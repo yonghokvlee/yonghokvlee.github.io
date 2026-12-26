@@ -35,7 +35,9 @@ const sueltasDe = (c) => Object.keys(L.sueltas).filter((k) => k.startsWith(c + '
 export const arbolDe = (z) => (z > 1 ? 'arbol' + z : 'arbol');
 export const cargarAnimal = (id) => Promise.all([lamina(id), ...sueltasDe(id)]);
 export const cargarInicio = () => Promise.all([lamina('inicio'), ...sueltasDe('inicio')]);
-export const cargarBase = () => una('base', async () => { await Promise.all([lamina('frutas'), lamina('gente'), cargarFondo(1)]); dibujitos(); });
+export const cargarBase = () => una('base', async () => { await Promise.all([lamina('frutas'), lamina('gente'), lamina('cosas'), lamina('sombreros'), lamina('vecino1'), ...sueltasDe('zonas'), cargarFondo(1)]); dibujitos(); });
+// Lo propio de una zona: vecino, jefe y vehículos, solo cuando hacen falta.
+export const cargarZona = (z, n) => Promise.all([cargarFondo(z), lamina('vecino' + z), n?.jefe || n?.fuga && z > 1 ? Promise.all([lamina('jefe' + z), lamina('gestos')]) : 0, n?.viaje || n?.ambiente.paraguas ? lamina('viajes') : 0]);
 export const cargarFondo = (z) => una('fondo' + z, async () => { const c = arbolDe(z); await Promise.all([lamina('zona' + z), ...sueltasDe(c), ...sueltasDe('fondo' + z)]); palidas(c, z); });
 
 // Hojas del fondo lejano: la misma silueta, lavada con el color del aire.

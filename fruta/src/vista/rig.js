@@ -93,6 +93,7 @@ export class Marioneta {
     const f = r.caras[q.cara] || r.caras.normal, hm = M.cabeza;
     if (this.nombreCara !== q.cara) { this.nombreCara = q.cara; this.cara.texture = T[`${this.id}/${f.img}`]; }
     this.cara.setFromMatrix(hm); this.cara.pivot.set(f.px, f.py); this.cara.position.set(hm.tx, hm.ty);
+    if (this.sombrero) { const c = this.sombreroEn, cr = Math.cos(c.rot), sr = Math.sin(c.rot), k = c.escala; M.x.set(cr * k, sr * k, -sr * k, cr * k, c.x, c.y).prepend(hm); this.sombrero.setFromMatrix(M.x); this.sombrero.pivot.copyFrom(this.sombrero.pivot0 ||= this.sombrero.pivot.clone()); this.sombrero.position.set(M.x.tx, M.x.ty); this.sombrero.visible = !e.melena; }
     this.permanente.visible = !!e.melena;
     if (e.melena) { const pp = datos['frutas/frutas'].gestos.permanente; this.permanente.setFromMatrix(hm); this.permanente.pivot.set(pp.px, pp.py + 42); this.permanente.position.set(hm.tx, hm.ty); }
     if (this.cola) this.moverCola(dt, q, e);
@@ -134,12 +135,14 @@ export class Vecino {
       const s = new Sprite(T[`${id}/${p.img}`]); s.pivot.set(p.px, p.py); s.zIndex = p.z; this.raiz.addChild(s); this.p[k] = { s, p, m: new Matrix(), rot: 0, sx: 1, sy: 1, dx: 0, dy: 0 };
     }
     if (this.r.rostro && rostro !== false) {
-      const G = datos['frutas/frutas'].gestos, ro = this.r.rostro, e = ro.escala * 1.4;
-      const pon = (k) => { const q = G[k], s = new Sprite(T['frutas/' + q.img]); s.pivot.set(q.px, q.py); s.zIndex = 5.5; this.raiz.addChild(s); return s; };
-      this.cara = { ro, e, ojos: ro.ojos.map(() => pon('ojo')), pup: ro.ojos.map(() => { const s = pon('pupila'); s.zIndex = 5.6; return s; }), boca: pon('boca_nervios') }; this.boca = 'boca_nervios';
+      const grande = id.startsWith('jefe'), G = grande ? datos['gestos_grandes/gestos'].gestos : datos['frutas/frutas'].gestos, ro = this.r.rostro, e = ro.escala * (grande ? 1 : 1.4); this.G = G; this.gd = grande ? 'gestos_grandes/' : 'frutas/';
+      const pon = (k) => { const q = G[k], s = new Sprite(T[this.gd + q.img]); s.pivot.set(q.px, q.py); s.zIndex = grande ? 3.5 : 5.5; this.raiz.addChild(s); return s; };
+      this.cara = { ro, e, ojos: ro.ojos.map(() => pon('ojo')), pup: ro.ojos.map(() => { const s = pon('pupila'); s.zIndex = grande ? 3.6 : 5.6; return s; }), boca: pon('boca_nervios') }; this.boca = 'boca_nervios';
     }
   }
-  bocaA(k) { if (this.boca === k || !this.cara) return; this.boca = k; const q = datos['frutas/frutas'].gestos[k]; this.cara.boca.texture = T['frutas/' + q.img]; this.cara.boca.pivot.set(q.px, q.py); }
+  // Caras de los vecinos del mapa: normal, parpadeo, feliz, guau, dormido
+  cara2(k) { const c = this.r.caras?.[k]; if (!c || this.nc === k) return; this.nc = k; const s = (this.cs ||= this.raiz.addChild(new Sprite())); s.texture = T[`${this.id}/${c.img}`]; s.zIndex = this.r.partes[this.r.cara_en].z + 0.05; this.csp = c; }
+  bocaA(k) { if (this.boca === k || !this.cara) return; this.boca = k; const q = this.G[k]; this.cara.boca.texture = T[this.gd + q.img]; this.cara.boca.pivot.set(q.px, q.py); }
   aplicar(mira = [0, 0]) {
     for (const k in this.p) this.p[k].listo = false;
     const mat = (k) => {
@@ -150,6 +153,7 @@ export class Vecino {
       return o.m;
     };
     for (const k in this.p) { const o = this.p[k], m = mat(k); o.s.setFromMatrix(m); o.s.pivot.set(o.p.px, o.p.py); o.s.position.set(m.tx, m.ty); }
+    if (this.cs) { const m = this.p[this.r.cara_en].m; this.cs.setFromMatrix(m); this.cs.pivot.set(this.csp.px, this.csp.py); this.cs.position.set(m.tx, m.ty); }
     if (this.cara) {
       const m = this.p.cuerpo.m, { ro, e } = this.cara, pon = (s, x, y, ey = 1) => { s.position.set(m.a * x + m.c * y + m.tx, m.b * x + m.d * y + m.ty); s.rotation = Math.atan2(m.b, m.a); s.scale.set(e, e * ey); };
       const parp = this.t % 3.4 > 3.28 ? 0.12 : 1;
@@ -160,6 +164,12 @@ export class Vecino {
     const t = (this.t += dt), S = Math.sin, p = this.p, r = S(t * 2.2);
     if (this.id === 'tuca') { if (p.cabeza) p.cabeza.rot = S(t * 1.3) * 0.05 + (e.habla ? S(t * 9) * 0.05 : 0); if (p.pico_inferior) p.pico_inferior.rot = e.habla ? 0.12 + Math.abs(S(t * 13)) * 0.22 : 0.02; if (p.ala) p.ala.rot = e.habla ? S(t * 7) * 0.3 : r * 0.04; p.cuerpo.sy = 1 + r * 0.014; }
     else if (this.id === 'tortuga') { if (p.caparazon) p.caparazon.sy = 1.02 + r * 0.02; if (p.cabeza) p.cabeza.dy = r * 1.4; }
+    else if (this.r.caras) {
+      if (!e.fija) this.cara2(e.habla ? (S(t * 12) > 0 ? 'feliz' : 'normal') : e.feliz ? 'feliz' : t % 3.7 > 3.55 ? 'parpadeo' : 'normal');
+      p.cuerpo.sy = 1 + r * 0.016; if (p.cabeza) p.cabeza.rot = S(t * 1.4) * 0.05 + (e.habla ? S(t * 9) * 0.06 : 0);
+      for (const [k, a] of [['brazo_i', 1], ['brazo_d', -1], ['ala_i', 1], ['ala_d', -1]]) if (p[k]) p[k].rot = this.id === 'colibri' || this.id === 'murcielago' ? S(t * 24) * 0.4 * a : e.habla ? S(t * 7) * 0.3 * a : r * 0.05 * a;
+      if (this.id === 'colibri') p.cuerpo.dy = -26 + S(t * 3) * 6;
+    }
     else if (this.id === 'pepinos') {
       const c = p.cuerpo;
       if (e.aturdido) { c.sy = lerp(c.sy, 0.5, 0.3); c.sx = lerp(c.sx, 1.35, 0.3); this.bocaA('boca_grita'); p.brazo_i.rot = 0.7; p.brazo_d.rot = -0.7; }

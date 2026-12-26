@@ -19,7 +19,7 @@ export function nivel(d) {
     x0: 0, x1: d.ancho, y0: y(d.alto), y1: y(d.fondo ?? -10), ancho: d.ancho, alto: d.alto,
     inicio: [d.inicio[0], y(d.inicio[1] ?? 0) - 2], ambiente: d.ambiente || {}, lema: d.lema,
     superficies: [], colgantes: [], bloques: [], zonas: [], andantes: [], cosas: [], musica: d.musica, troncos: d.troncos || [[d.ancho / 2, 1]],
-    guia: d.guia || [], puertas: [], gente: [],
+    puertas: [], gente: [],
   };
   n.superficies.push({ tipo: 'suelo', p: (d.suelo || [[0, 0], [d.ancho, 0]]).map(([x, h]) => [x, y(h)]) });
   for (const [x1, h1, x2, h2, op] of d.ramas || []) {
@@ -37,7 +37,10 @@ export function nivel(d) {
   for (const [x, h, destino, op] of d.puertas || []) n.puertas.push({ x, y: y(h), destino, ...op });
   for (const [quien, x, h, op] of d.gente || []) n.gente.push({ quien, x, y: y(h), ...op });
   for (const [cosa, x, h, op] of d.cosas || []) n.cosas.push({ cosa, x, y: y(h), ...op });
-  if (d.resorte ?? n.tipo === 'arbol') { const x = d.resorte ?? d.inicio[0] + 130; n.resorte = [x]; }
+  if (d.resorte !== null && (d.resorte ?? n.tipo === 'arbol')) { const x = d.resorte ?? d.inicio[0] + 130; n.resorte = [x]; }
+  if (d.marea) n.marea = { ...d.marea, y0: y(d.marea.h0 ?? -260), tope: d.marea.tope === undefined ? undefined : y(d.marea.tope) };
+  if (d.jefe) n.jefe = { ...d.jefe, x: d.jefe.x, y: y(d.jefe.h), cx: d.jefe.x, cy: y(d.jefe.h), vidas0: d.jefe.vidas || 3, puestos: (d.jefe.puestos || []).map(([a, b]) => [a, y(b)]) };
+  for (const k of ['objetivo', 'pedido', 'vigia', 'vuelos', 'ritmo', 'pierde', 'rival', 'modo', 'viaje', 'reto', 'grande', 'guia']) if (d[k] !== undefined) n[k] = d[k];
   if (d.fuga) n.fuga = d.fuga;
   if (d.troncoAlto) n.troncoAlto = d.troncoAlto;
   if (d.vuelta) n.vuelta = d.vuelta;

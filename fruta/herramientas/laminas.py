@@ -5,6 +5,7 @@ from PIL import Image
 os.chdir(os.path.join(os.path.dirname(__file__), '..'))
 shutil.rmtree('laminas', ignore_errors=True); os.makedirs('laminas')
 REPITE = {'tronco.webp', 'pasto.webp', 'tierra.webp', 'rama.webp'}
+FRANJAS = {'agua.webp', 'lava.webp', 'niebla.webp', 'espina.webp', 'cuerda.webp'}
 hojas, sueltas, datos = {}, {}, {}
 
 def lamina(nombre, rutas, res, ancho=2048):
@@ -29,6 +30,10 @@ for a in ['coati', 'capibara', 'rana', 'jaguar', 'armadillo', 'perezoso']:
     lamina(a, [r for r in de(a) if not r.endswith('cola.webp')], 4)
     if a + '/cola.webp' in todo: suelta(a + '/cola.webp', 4, False)
 lamina('frutas', de('frutas'), 2)
+lamina('cosas', [r for r in de('zonas') + de('bloques') + de('puertas') if os.path.basename(r) not in FRANJAS], 2)
+for r in de('zonas'):
+    if os.path.basename(r) in FRANJAS: suelta(r, 2, True)
+lamina('sombreros', de('sombreros'), 3)
 lamina('gente', de('tuca') + de('tortuga') + de('pepinos'), 3)
 for z in range(1, 9):
     c = 'arbol' if z == 1 else f'arbol{z}'

@@ -46,6 +46,60 @@
    "archivo": "musica/victoria.mp3",
    "bpm": 132,
    "duracion": 4.28
+  },
+  "jefe": {
+   "archivo": "musica/jefe.mp3",
+   "bpm": 139.3,
+   "bucle_inicio": 0.3,
+   "bucle_fin": 86.5297
+  },
+  "viaje": {
+   "archivo": "musica/viaje.mp3",
+   "bpm": 145,
+   "bucle_inicio": 0.3,
+   "bucle_fin": 46.642
+  },
+  "zona2": {
+   "archivo": "musica/zona2.mp3",
+   "bpm": 116,
+   "bucle_inicio": 0.3,
+   "bucle_fin": 66.5069
+  },
+  "zona3": {
+   "archivo": "musica/zona3.mp3",
+   "bpm": 96,
+   "bucle_inicio": 0.3,
+   "bucle_fin": 60.3
+  },
+  "zona4": {
+   "archivo": "musica/zona4.mp3",
+   "bpm": 96,
+   "bucle_inicio": 0.3,
+   "bucle_fin": 80.301
+  },
+  "zona5": {
+   "archivo": "musica/zona5.mp3",
+   "bpm": 133.1,
+   "bucle_inicio": 0.3,
+   "bucle_fin": 57.9988
+  },
+  "zona6": {
+   "archivo": "musica/zona6.mp3",
+   "bpm": 126,
+   "bucle_inicio": 0.3,
+   "bucle_fin": 61.2524
+  },
+  "zona7": {
+   "archivo": "musica/zona7.mp3",
+   "bpm": 166.67,
+   "bucle_inicio": 0.3,
+   "bucle_fin": 69.42
+  },
+  "zona8": {
+   "archivo": "musica/zona8.mp3",
+   "bpm": 174,
+   "bucle_inicio": 0.3,
+   "bucle_fin": 88.5758
   }
  },
  "efectos": {
@@ -184,6 +238,74 @@
   "voz_jaguar_puaj": {
    "archivo": "efectos/voz_jaguar_puaj.mp3",
    "duracion": 0.57
+  },
+  "voz_armadillo_uy": {
+   "archivo": "efectos/voz_armadillo_uy.mp3",
+   "duracion": 0.37
+  },
+  "voz_armadillo_yupi": {
+   "archivo": "efectos/voz_armadillo_yupi.mp3",
+   "duracion": 0.61
+  },
+  "voz_armadillo_puaj": {
+   "archivo": "efectos/voz_armadillo_puaj.mp3",
+   "duracion": 0.57
+  },
+  "voz_perezoso_uy": {
+   "archivo": "efectos/voz_perezoso_uy.mp3",
+   "duracion": 0.56
+  },
+  "voz_perezoso_yupi": {
+   "archivo": "efectos/voz_perezoso_yupi.mp3",
+   "duracion": 0.93
+  },
+  "voz_perezoso_puaj": {
+   "archivo": "efectos/voz_perezoso_puaj.mp3",
+   "duracion": 0.77
+  },
+  "viento": {
+   "archivo": "efectos/viento.mp3",
+   "duracion": 4.2,
+   "bucle_inicio": 0.1,
+   "bucle_fin": 4.1
+  },
+  "agua": {
+   "archivo": "efectos/agua.mp3",
+   "duracion": 0.88
+  },
+  "burbuja": {
+   "archivo": "efectos/burbuja.mp3",
+   "duracion": 0.19
+  },
+  "lava": {
+   "archivo": "efectos/lava.mp3",
+   "duracion": 5.2,
+   "bucle_inicio": 0.1,
+   "bucle_fin": 5.1
+  },
+  "jefe_golpe": {
+   "archivo": "efectos/jefe_golpe.mp3",
+   "duracion": 0.7
+  },
+  "jefe_fin": {
+   "archivo": "efectos/jefe_fin.mp3",
+   "duracion": 3.04
+  },
+  "pedido_si": {
+   "archivo": "efectos/pedido_si.mp3",
+   "duracion": 1.13
+  },
+  "pedido_no": {
+   "archivo": "efectos/pedido_no.mp3",
+   "duracion": 0.56
+  },
+  "viaje_salto": {
+   "archivo": "efectos/viaje_salto.mp3",
+   "duracion": 0.29
+  },
+  "sombrero": {
+   "archivo": "efectos/sombrero.mp3",
+   "duracion": 2.03
   }
  }
 }

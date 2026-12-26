@@ -3,6 +3,7 @@ import { Container, Sprite, TilingSprite, Graphics, Text } from 'pixi.js';
 import { T, datos, arbolDe } from './cargar.js';
 import { Cinta, relleno } from './malla.js';
 import { Marioneta } from './rig.js';
+import { Extras, caja } from './extras.js';
 import { alturaEn, balanceo, apuntar, FRUTAS } from '../motor/mundo.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -24,6 +25,7 @@ export class Escena {
     this.guia = new Graphics(); this.cFx.addChild(this.guia);
     this.jug = new Marioneta(mundo.animal); this.cJug.addChild(this.jug.raiz);
     this.brillo = new Sprite(T.luz); this.brillo.anchor.set(0.5); this.brillo.visible = false; this.cJug.addChildAt(this.brillo, 0);
+    this.ex = new Extras(this);
     this.reaccion = null; this.tr = 0; this.dr = 0; this.giro = 0; this.vGiro = 0;
     this.sueltas = new Map(); this.medir();
     this.camara(1, true);
@@ -49,6 +51,7 @@ export class Escena {
   armarArbol(az) {
     const m = this.m, n = m.nivel, A = { ...datos['arbol/arbol'].piezas, ...datos[this.ar + 'arbol'].piezas }; this.ramas = [];
     this.pieza = (nombre, x, y, esc, cont, espejo) => { const p = A[nombre], s = new Sprite(T[this.ar + p.img] || T['arbol/' + p.img]); s.pivot.set(p.px, p.py); s.position.set(x, y); s.scale.set(esc * (espejo ? -1 : 1), esc); cont.addChild(s); return s; };
+    this.cosa = (nombre, x, y, esc, cont) => { const g = datos['bloques/bloques'].piezas[nombre] ? 'bloques' : 'puertas', p = datos[`${g}/${g}`].piezas[nombre], s = new Sprite(T[`${g}/${p.img}`]); s.pivot.set(p.px, p.py); s.position.set(x, y); s.scale.set(esc); cont.addChild(s); return s; };
     const suelo = m.sup[0], ySuelo = (x) => alturaEn(suelo, Math.max(n.x0, Math.min(n.x1, x))) ?? 0;
     const cima = n.y0 - 500;
     // Copas lejanas: hojas grandes teñidas, para que el árbol no flote en el cielo vacío
@@ -93,10 +96,8 @@ export class Escena {
     }
     // Bloques
     this.bloques = m.bloques.map((b) => {
-      const c = new Container(), g = new Graphics(); c.position.set(b.x, b.y);
-      g.roundRect(0, 0, b.w, b.h, 14).fill({ color: b.fragil ? 0xb9824e : 0x7a5238 }).stroke({ width: 4, color: 0x4a2618 });
-      if (b.fragil) { g.moveTo(b.w * 0.2, 6).lineTo(b.w * 0.42, b.h * 0.4).lineTo(b.w * 0.33, b.h * 0.6).lineTo(b.w * 0.55, b.h - 8).moveTo(b.w * 0.42, b.h * 0.4).lineTo(b.w * 0.8, b.h * 0.25).stroke({ width: 4, color: 0x4a2618, cap: 'round', join: 'round' }); }
-      c.addChild(g); this.cCosas.addChild(c); return { b, c, sac: 0 };
+      const c = new Container(); c.position.set(b.x, b.y);
+      const q = b.golpeable ? this.cosa('tocon', b.w / 2, b.h + 4, 1.1, c) : caja(b.fragil ? 'fragil' : 'bloque', Math.max(60, b.w), Math.max(60, b.h)); if (!b.golpeable) c.addChild(q); this.cCosas.addChild(c); return { b, c, sac: 0 };
     });
     if (n.resorte) { const x = n.resorte[0]; this.resorte = new Container(); this.resorte.position.set(x, ySuelo(x) + 4); this.cCosas.addChild(this.resorte); const h = this.pieza('arbusto', 0, 6, 1.05, this.resorte), f = this.pieza('flor', 0, -34, 1.5, this.resorte); this.rFlor = f; this.rAbre = 0; h.zIndex = 0; }
     if (n.cosas) for (const c of n.cosas) if (A[c.cosa]) this.pieza(c.cosa, c.x, c.y + 4, c.esc || 1, this.cCosas);
@@ -159,7 +160,7 @@ export class Escena {
       const g = (u) => { const v = r.desde ? 1 - u : u; return 1 - v * 0.45; };
       r.c.poner(pts, () => 2, (u) => 40 * g(u)); r.g.alpha = s.roto > 1 ? 1 - cae : 1;
       if (r.extra) { const e = r.extra, q = r.desde ? r.N - 1 : 0, xa = pts[q * 2], ya = pts[q * 2 + 1], pe = e.pts ||= new Float32Array(e.n * 2); for (let i = 0; i < e.n; i++) { const u = i / (e.n - 1); pe[i * 2] = lerp(xa, e.x0, u); pe[i * 2 + 1] = ya + 2 + (e.y0 - ya) * u * u; } if (e.x0 < xa) { for (let i = 0; i < e.n / 2; i++) { const k = e.n - 1 - i; for (const d of [0, 1]) { const v = pe[i * 2 + d]; pe[i * 2 + d] = pe[k * 2 + d]; pe[k * 2 + d] = v; } } } e.c.poner(pe, () => 2, () => 42); }
-      for (const h of r.hojas) { h.h.rotation = Math.sin(t * 1.3 + h.f) * 0.03; h.h.y = h.y + s.hundido * 0.8; }
+      const mx = s.base ? s.p[0][0] - s.base[0][0] : 0, my = s.base ? s.p[0][1] - s.base[0][1] : 0; for (const h of r.hojas) { h.h.rotation = Math.sin(t * 1.3 + h.f) * 0.03; h.h.x = h.x + mx; h.h.y = h.y + my + s.hundido * 0.8; }
     }
     this.dibujarColgantes(dt, t);
     for (const b of this.bloques) if (b.b.roto && b.c.visible) { b.c.visible = false; }
@@ -194,6 +195,7 @@ export class Escena {
       if (u >= 1) { o.t.destroy(); this.textos.splice(i, 1); continue; }
       const k = u < 0.18 ? 0.4 + (u / 0.18) * 0.85 : u < 0.3 ? 1.25 - ((u - 0.18) / 0.12) * 0.25 : 1; o.t.scale.set(k); o.t.rotation = o.rot * (1 - u); o.t.y = o.y - u * 46; o.t.alpha = Math.min(1, (1 - u) * 4);
     }
+    this.ex.dibujar(dt);
     if (this.flor && this.florece) { this.florece += dt; const u = Math.min(1, this.florece / 0.7), k = 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2); this.flor.scale.set(k * 5); this.flor.rotation = Math.sin(t) * 0.08; }
     this.camara(dt);
   }
@@ -201,7 +203,8 @@ export class Escena {
     const m = this.m, cam = this.cam, j = m.j, alto = this.vh / cam.z;
     for (const o of this.colg) {
       const c = o.c, cerca = Math.abs(c.y - cam.y) < alto * 0.5 + 260;
-      o.g.visible = o.r.malla.visible = o.h[0].visible = cerca; if (!cerca) continue;
+      const suelta = !!m.nivel.viaje; o.g.visible = cerca; o.r.malla.visible = o.h[0].visible = cerca && !suelta; if (!cerca) continue;
+      if (suelta && c.tomado) { o.g.visible = false; continue; }
       const vaiven = Math.sin(t * 1.4 + o.f) * 3, tx = c.x + c.dx + (j.colg === c ? 0 : vaiven), ty = c.y + c.dy - 26, N = o.N, p = o.pts;
       // La rama entera se dobla: más cuanto más cerca de la punta
       const izq = o.x0 < tx, x0 = o.x0, y0 = o.y0, px = lerp(x0, c.x, 0.55), py = c.y - 26 - 14 + c.dy * 0.25;
@@ -211,7 +214,9 @@ export class Escena {
       o.g.position.set(tx, ty); o.g.rotation = (j.colg === c ? -c.vx * 0.0009 : Math.sin(t * 1.9 + o.f) * 0.07 - c.vx * 0.002);
       if (c.clase === 'fruta') {
         const falta = c.tomado || c.suelta; o.s.visible = !falta; o.b.visible = falta; if (o.luz) { o.luz.visible = !falta; o.luz.scale.set(1.1 + Math.sin(t * 4) * 0.15); }
-        o.sal = lerp(o.sal, 1, 1 - Math.exp(-9 * dt)); const est = j.colg === c ? Math.max(-0.1, Math.min(0.2, c.vy * 0.0004)) : 0; o.s.scale.set((1 - est) * o.sal, (1 + est) * o.sal);
+        o.sal = lerp(o.sal, 1, 1 - Math.exp(-9 * dt)); const verde = c.orden && c.orden > m.orden + 1, sig = c.orden && c.orden === m.orden + 1; o.s.tint = verde ? 0x8fc07a : c.dorada ? 0xfff0a0 : 0xffffff; o.s.alpha = verde ? 0.75 : 1;
+        const late = m.nivel.ritmo ? 1 + 0.2 * Math.max(0, 1 - ((m.t + (m.fase || 0)) % m.nivel.ritmo) / 0.25) : sig ? 1.12 + Math.sin(t * 7) * 0.1 : verde ? 0.72 : 1; o.g.scale.set(1.18 * late);
+        const est = j.colg === c ? Math.max(-0.1, Math.min(0.2, c.vy * 0.0004)) : 0; o.s.scale.set((1 - est) * o.sal, (1 + est) * o.sal);
         if (falta) { o.ap = Math.min(1, o.ap + dt * 5); o.b.scale.set(o.ap); o.b.tint = FRUTAS[c.fruta].cae ? 0xffd9a8 : FRUTAS[c.fruta].rayo ? 0xffff9a : 0xffffff; } else o.ap = 0;
       } else this.gesto(o, c, j, t);
     }
@@ -235,17 +240,22 @@ export class Escena {
     for (const [o, s] of this.sueltas) if (!vivos.has(o)) { s.destroy(); this.sueltas.delete(o); }
   }
   dibujarGuia(entrada) {
+    this.mira = null;
     const g = this.guia, m = this.m, j = m.j; g.clear();
     if (j.estado !== 'colgado' || this.sinGuia) return;
     const largo = this.op.guiaLarga, { p, c, justo } = apuntar(m, entrada || { x: 0 }, largo ? 30 : 16), color = justo ? 0xffe14d : 0xffffff;
     for (let i = 0; i < p.length; i += 4) g.circle(p[i], p[i + 1], (justo ? 8.5 : 6.5) - (i / p.length) * 3).fill({ color, alpha: 0.95 - (i / p.length) * 0.45 }).stroke({ width: 2, color: 0x4a2618, alpha: 0.35 });
+    this.mira = [p[p.length - 2], p[p.length - 1]];
     // Aro sobre la fruta a la que se llega
     if (c && c.clase === 'fruta') { const r = 40 + Math.sin(this.t * 9) * 4; g.circle(c.x, c.y, r).stroke({ width: 9, color: 0x4a2618, alpha: 0.5 }).circle(c.x, c.y, r).stroke({ width: 5, color }); }
   }
   camara(dt, ya) {
     const m = this.m, j = m.j, c = this.cam, n = m.nivel; c.z = lerp(c.z, c.tz, 1 - Math.exp(-(c.vel || 6) * dt));
     const vw = this.vw / c.z, vh = this.vh / c.z;
-    const mx = j.x + j.mira * 50 + j.vx * 0.12, my = j.y - 90 - vh * 0.1 + Math.max(-40, Math.min(150, j.vy * 0.13));
+    let mx = j.x + j.mira * 50 + j.vx * 0.12, my = j.y - 90 - vh * 0.1 + Math.max(-40, Math.min(150, j.vy * 0.13));
+    // Al apuntar, la cámara se adelanta hacia donde se va a caer.
+    const lz = this.luz2 ||= { x: 0, y: 0, z: 1 }, k3 = 1 - Math.exp(-3.5 * dt), q = this.mira, lx = q ? Math.max(-150, Math.min(150, (q[0] - j.x) * 0.38)) : 0, ly = q ? Math.max(-190, Math.min(120, (q[1] - j.y + 80) * 0.38)) : 0;
+    lz.x = lerp(lz.x, lx, k3); lz.y = lerp(lz.y, ly, k3); mx += lz.x; my += lz.y;
     c.x = ya ? mx : lerp(c.x, mx, 1 - Math.exp(-4.2 * dt)); c.y = ya ? my : lerp(c.y, my, 1 - Math.exp(-(j.vy > 500 ? 9 : 5) * dt));
     const lim = (v, a, b) => (a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)));
     c.x = lim(c.x, n.x0 - 40 + vw / 2, n.x1 + 40 - vw / 2);

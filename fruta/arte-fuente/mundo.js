@@ -98,8 +98,8 @@ export function platanera(g, x, y, h, c, seed, o = {}) { const R = rng(seed); G(
   for (const [a, l] of [[-2.75, .55], [-.4, .55], [-2.3, .66], [-.85, .66], [-1.85, .72], [-1.3, .72]]) { const w = h * .1; const L = curve([[x, y - h * .5], [x + Math.cos(a) * h * l * .55, y - h * .5 + Math.sin(a) * h * l * .75], [x + Math.cos(a) * h * l * 1.05, y - h * .5 + Math.sin(a) * h * l * .72]], 12); const n = L.length;
     const p = ribbon(L, t => w * Math.pow(Math.sin(Math.PI * clamp(t * .94 + .03)), .6)); G(g, p, mix(c, R() < .5 ? '#d8f060' : '#0c5a50', R() * .18), { seed: seed + n, k: h * .06, dir: a, ...o }); g.strokeStyle = 'rgba(240,250,160,.55)'; g.lineWidth = h * .012; trace(g, L, false); g.stroke(); } }
 export const nube = (x, y, w, h, seed) => { // Union de bolas sobre una base plana y suave.
-  const R = rng(seed), n = 7, B = Array.from({ length: n }, (_, i) => { const t = (i + .5) / n, H = Math.sin(t * Math.PI), r = w * (.07 + .075 * H) * (.85 + R() * .3); return [x - w / 2 + w * .08 + t * w * .84, y - r * .7 - h * .38 * H * R(), r]; }), p = [];
-  const A = B[0][0] - B[0][2] * .93, Z = B[n - 1][0] + B[n - 1][2] * .93;
+  const R = rng(seed), n = 7, B = Array.from({ length: n }, (_, i) => { const t = (i + .5) / n, H = Math.sin(t * Math.PI), r = w * (.07 + .075 * H) * (.85 + R() * .3); const o = i % (n - 1) ? .7 : .12; return [x - w / 2 + w * .08 + t * w * .84, y - r * o - h * .38 * H * R(), r]; }), p = []; // Las bolas de los extremos se apoyan en la base: puntas redondas.
+  const A = B[0][0] - B[0][2], Z = B[n - 1][0] + B[n - 1][2];
   for (let i = 0; i <= 150; i++) { const X = A + i / 150 * (Z - A); let Y = y; for (const [bx, by, r] of B) { const d = r * r - (X - bx) ** 2; if (d > 0) Y = Math.min(Y, by - Math.sqrt(d)); } p.push([X, Y]); }
   for (let i = 150; i >= 0; i -= 5) { const t = i / 150; p.push([A + t * (Z - A), y + Math.pow(Math.sin(t * Math.PI), .5) * h * .17 + 3 * Math.sin(t * 21)]); } return p; };
 export const FONDOS = {
