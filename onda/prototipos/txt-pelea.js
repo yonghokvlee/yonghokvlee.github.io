@@ -1,7 +1,7 @@
 // Palabras de la entrada, la pelea y la carrera, escritas aparte en cada idioma.
 export default {
   es: {
-    tmeta: "Aguantá {n} y {x} viene hoy mismo.", tcasi: "Te faltaron {n} para que viniera {x}.", tcasi1: "¡Te faltó uno para que viniera {x}!", tllega: "¡Lo lograste! Ya llegó {x}.", conoce: "Que pase {x}",
+    tmeta: "Pasá {n} retos y {x} viene hoy mismo.", tcasi: "Te faltaron {n} para que viniera {x}.", tcasi1: "¡Te faltó uno para que viniera {x}!", tllega: "¡Lo lograste! Ya llegó {x}.", conoce: "Que pase {x}",
     pasa: "Pasar el teléfono", pasale: "Pasale el teléfono. Salen los mismos animales, en el mismo orden. Hay que pasar de {n}.", listo: "Ya lo tengo", duelo: ["Se queda con la marca quien la tenía.", "¡Marca nueva!", "¡Empate!"], marcas: "Antes {a} · Ahora {b}",
     cobro: ["Trato es trato…", "Adiviné. Ya sabés qué sigue.", "Vení, acercate un poquito…", "Esta va con cariño."],
     leo: "Yo sé en qué estás pensando.",

@@ -6,8 +6,8 @@ export default {
       lee: [["Te acordás de algo que dijiste hace años y todavía te da pena.", "Decís «estoy bien» cuando te da pereza explicar.", "Tenés algo guardado «por si acaso» y nunca lo has usado."], ["Hay alguien a quien le debés una respuesta desde hace días.", "Hay una foto tuya que no querés que nadie vea.", "Cuando algo te sale bien, pensás que fue suerte."]],
       // Por nivel: [le queda a casi cualquiera, solo a algunos].
       pares: [
-        [["A veces comés sin hambre", "Dormís con casco"], ["Has dicho «ya voy» sin haber salido", "Tu perro maneja un taxi"], ["Has buscado el celular con el celular en la mano", "Naciste en un barco pirata"], ["Te has reído sin entender el chiste", "Desayunás clavos"], ["Abrís la refri y la cerrás sin sacar nada", "Tenés siete abuelas"]],
-        [["Has hecho como que te acordabas de alguien", "Tocás el violín los domingos"], ["Te cae mal alguien que casi no conocés", "Tenés una hermana gemela"], ["Has cantado una canción sin saberte la letra", "Coleccionás estampillas"], ["Leíste un mensaje y se te olvidó contestar", "Has ganado una maratón"], ["Guardás un cable que ya no sabés de qué es", "Sabés manejar un tractor"]],
+        [["A veces comés sin hambre", "Has dormido con casco"], ["Has dicho «ya voy» sin haber salido", "Tu perro maneja un taxi"], ["Has buscado el celular con el celular en la mano", "Naciste en un barco pirata"], ["Te has reído sin entender el chiste", "Has desayunado clavos"], ["Abrís la refri y la cerrás sin sacar nada", "Tenés siete abuelas"]],
+        [["Has hecho como que te acordabas de alguien", "Has tocado el violín en un teatro"], ["Te cae mal alguien que casi no conocés", "Tenés una hermana gemela"], ["Has cantado una canción sin saberte la letra", "Coleccionás estampillas"], ["Leíste un mensaje y se te olvidó contestar", "Has ganado una maratón"], ["Guardás un cable que ya no sabés de qué es", "Sabés manejar un tractor"]],
         [["Te cuesta empezar, pero ya que empezás, seguís", "Te encanta madrugar"], ["Hay días en que no querés hablar con nadie", "Nunca llegás tarde"], ["La respuesta perfecta se te ocurre cuando ya es tarde", "No te gusta el chocolate"], ["A veces dudás si hiciste bien", "Te gusta hablar en público"], ["Sentís más de lo que dejás ver", "Nunca te enojás"]],
       ],
     },
@@ -26,8 +26,8 @@ export default {
     dragon: {
       lee: [["Something you said years ago still makes you cringe.", "You say “I'm fine” when explaining feels like too much work.", "You're keeping something “just in case,” and you've never used it."], ["There's someone you've owed a reply for days.", "There's a photo of you that you hope nobody finds.", "When something goes well, you figure you just got lucky."]],
       pares: [
-        [["You've eaten when you weren't hungry", "You sleep in a helmet"], ["You've said “on my way” from the couch", "Your dog drives a taxi"], ["You've looked for your phone while holding it", "You were born on a pirate ship"], ["You've laughed without getting the joke", "You eat nails for breakfast"], ["You open the fridge, look, and close it", "You have seven grandmothers"]],
-        [["You've pretended to remember someone", "You play the violin on Sundays"], ["There's someone you dislike and barely know", "You have a twin sister"], ["You've sung along without knowing the words", "You collect stamps"], ["You've read a text and forgotten to answer", "You've won a marathon"], ["You own a cable and have no idea what it's for", "You can drive a tractor"]],
+        [["You've eaten when you weren't hungry", "You've slept in a helmet"], ["You've said “on my way” from the couch", "Your dog drives a taxi"], ["You've looked for your phone while holding it", "You were born on a pirate ship"], ["You've laughed without getting the joke", "You've had nails for breakfast"], ["You open the fridge, look, and close it", "You have seven grandmothers"]],
+        [["You've pretended to remember someone", "You've played the violin on a stage"], ["There's someone you dislike and barely know", "You have a twin sister"], ["You've sung along without knowing the words", "You collect stamps"], ["You've read a text and forgotten to answer", "You've won a marathon"], ["You own a cable and have no idea what it's for", "You can drive a tractor"]],
         [["Starting is hard, but once you start, you keep going", "You love getting up early"], ["Some days you'd rather not talk to anyone", "You're never late"], ["The perfect comeback always comes to you too late", "You don't like chocolate"], ["Sometimes you wonder if you did the right thing", "You enjoy speaking in public"], ["You feel more than you let on", "You never get angry"]],
       ],
     },
@@ -46,8 +46,8 @@ export default {
     dragon: {
       lee: [["몇 년 전에 한 말이 갑자기 떠올라서 이불을 찬 적이 있어요.", "설명하기 귀찮을 때 그냥 괜찮다고 해요.", "언젠가 쓸 것 같아서 못 버린 물건이 있어요."], ["며칠째 답장을 미루고 있는 사람이 있어요.", "아무한테도 보여 주기 싫은 내 사진이 있어요.", "일이 잘되면 그냥 운이 좋았다고 생각해요."]],
       pares: [
-        [["배도 안 고픈데 먹은 적 있다", "잘 때 헬멧을 쓴다"], ["집에서 “거의 다 왔어”라고 한 적 있다", "우리 집 개는 택시를 몬다"], ["폰을 손에 들고 폰을 찾은 적 있다", "해적선에서 태어났다"], ["농담을 못 알아듣고 그냥 웃은 적 있다", "아침으로 못을 먹는다"], ["냉장고를 열어 보고 그냥 닫는다", "할머니가 일곱 분이다"]],
-        [["누군지 모르면서 아는 척한 적 있다", "일요일마다 바이올린을 켠다"], ["잘 모르는데 괜히 싫은 사람이 있다", "쌍둥이다"], ["가사도 모르면서 따라 부른 적 있다", "우표를 모은다"], ["카톡을 읽고 답장을 깜빡한 적 있다", "마라톤에서 우승한 적 있다"], ["어디에 쓰는지 모르는 충전선이 있다", "트랙터를 몰 줄 안다"]],
+        [["배도 안 고픈데 먹은 적 있다", "헬멧을 쓰고 잔 적 있다"], ["집에서 “거의 다 왔어”라고 한 적 있다", "우리 집 개는 택시를 몬다"], ["폰을 손에 들고 폰을 찾은 적 있다", "해적선을 타고 출근한 적 있다"], ["농담을 못 알아듣고 그냥 웃은 적 있다", "아침으로 못을 먹은 적 있다"], ["냉장고를 열어 보고 그냥 닫는다", "할머니가 일곱 분이다"]],
+        [["누군지 모르면서 아는 척한 적 있다", "무대에서 바이올린을 켠 적 있다"], ["잘 모르는데 괜히 싫은 사람이 있다", "쌍둥이다"], ["가사도 모르면서 따라 부른 적 있다", "산에서 길을 잃고 잔 적 있다"], ["카톡을 읽고 답장을 깜빡한 적 있다", "마라톤에서 우승한 적 있다"], ["어디에 쓰는지 모르는 충전선이 있다", "트랙터를 몰아 본 적이 있다"]],
         [["시작이 힘들지, 시작하면 또 한다", "일찍 일어나는 게 좋다"], ["아무하고도 말하기 싫은 날이 있다", "약속에 늦은 적이 없다"], ["할 말이 꼭 나중에 떠오른다", "초콜릿을 싫어한다"], ["내가 잘한 건가 싶을 때가 있다", "사람들 앞에서 말하는 게 좋다"], ["겉으로 보이는 것보다 마음이 여리다", "절대 화를 안 낸다"]],
       ],
     },

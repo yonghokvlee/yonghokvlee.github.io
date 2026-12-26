@@ -19,8 +19,8 @@ async function juega(i, libre = false) {
   try {
     const r = await TRUCO[i](E, t, G, TX[lang], S()); if (!G.vistos.includes(i)) G.vistos.push(i); guarda(); 
     if (r === "fallo") { if (libre !== "premio" && !G.gan.includes(i)) return pelea(i); return secreto(i); }
-    if (r === "pillada" && !libre && !G.gan.includes(i)) return await victoria(E, i);
-    if ([6, 10, 11].includes(i) && await E.botones([U().cabal, U().noera], "dos")) { E.pose("asusta"); E.di(U().cuenta); await E.espera(2300); G.vistos = G.vistos.filter(x => x !== i); return juega(i, libre); }
+    if ((r === "pillada" || r?.pillada) && !libre && !G.gan.includes(i)) return await victoria(E, i, r.pillada && { i, w: r.w, s: r.s });
+    if ([6, 11].includes(i) && await E.botones([U().cabal, U().noera], "dos")) { E.pose("asusta"); E.di(U().cuenta); await E.espera(2300); G.vistos = G.vistos.filter(x => x !== i); return juega(i, libre); }
     for (const y of [r].flat()) if (y?.p >= 0) { await suelta(E, y); E.z.className = "z"; }
     if (r === "gana" && !libre && !G.gan.includes(i)) { E.di(U().gana); E.pose("asusta"); await E.espera(1300); E.pose("pillo"); E.di(D().picado); await E.botones([D().dale]); return await pelea(i); }
     $(".ab").className = "ab"; if (libre === "premio") { if (!G.gan.includes(i)) G.gan.push(i); guarda(); await E.espera(300); return secreto(i, false); } if (libre === "hoy") { G.leyo = hoy(); guarda(); return retratoDe(); } if (libre || G.gan.includes(i)) return await E.botones([U().otra, U().todos]) ? casa() : juega(i, libre);
@@ -29,7 +29,7 @@ async function juega(i, libre = false) {
   } catch (e) { if (e !== FUERA) throw e; }
 }
 // La frase que se queda: el animal dice algo de la persona, no del truco. Si le atinó, pasa a su retrato.
-const apunta = x => { G.yo = [x, ...G.yo.filter(y => dicho(y) !== dicho(x))].slice(0, 60); guarda(); }, dicho = x => x.p >= 0 ? (([a, b]) => `${lang === "es" ? `“${a}”` : `‘${a}’`}. ${b}`)(x.i ? S().serpiente[x.q][1][x.p] : S().rata[x.p]) : x.h ? pon(T().t[8].h[x.h], x) : x.v === 4 ? L().lento : x.k ? TX[lang][x.k][x.v] : pon(L().d[x.i][x.v], { s: x.s });
+const apunta = x => { G.yo = [x, ...G.yo.filter(y => dicho(y) !== dicho(x))].slice(0, 60); guarda(); }, dicho = x => x.p >= 0 ? (([a, b]) => `${lang === "ko" ? `‘${a}’.` : lang === "en" ? `“${a}.”` : `“${a}”.`} ${b}`)(x.i ? S().serpiente[x.q][1][x.p] : S().rata[x.p]) : x.h ? pon(T().t[8].h[x.h], x) : x.w >= 0 ? pon(L().pilla[x.i][x.w], { s: x.s }) : x.v === 4 ? L().lento : x.k ? TX[lang][x.k][x.v] : pon(L().d[x.i][x.v], { s: x.s });
 async function suelta(E, y) {
   $(".gran")?.remove(); $("#e").className = "esc"; E.z.className = "z"; E.z.innerHTML = `<div class="papel dicho"><p>${y.p >= 0 ? (y.i ? S().serpiente[y.q][1] : S().rata)[y.p][1] : dicho(y)}</p></div>`; E.di(""); E.pose("pillo"); Son.papel(); await E.espera(900);
   const no = await E.botones([T().t[1].si, T().t[1].no], "dos"); if (!no) apunta(y); else { G.nego = [...new Set([...(G.nego ?? []), y.i])]; guarda(); } E.z.innerHTML = ""; E.pose(no ? "asusta" : "pillo rie"); E.di(azar(no ? I().no : I().si)); await E.espera(1200);
@@ -101,21 +101,21 @@ async function victoria(E, i, y) {
 }
 /* Los doce de hoy: todos los animales, en un orden que cambia cada día, hasta el tercer golpe. */
 const semilla = s => () => (s = Math.imul(s ^ s >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0, (s >>> 0) / 4294967296);
-const corren = () => ORDEN.filter(i => G.gan.includes(i)), filaHoy = (vez = 0) => { const az = semilla(+hoy().replaceAll("-", "") + vez * 977); return corren().map(i => [az(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]); };
+const corren = () => ORDEN.filter(i => G.gan.includes(i)), filaHoy = (vez = 0, vuelta = 0) => { const az = semilla(+hoy().replaceAll("-", "") + vez * 977 + vuelta * 31337); return corren().map(i => [az(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]); };
 // Con rival, otra persona corre la misma fila en el mismo teléfono; esos aciertos no cuentan para el récord ni para la meta.
-let pista = [];
+let pista = 0;
 async function torre(rival) {
-  A.dataset.i = "t"; const vez = G.torre.dia === hoy() ? G.torre.vez ?? 0 : 0, fila = rival ? pista : pista = filaHoy(vez); let n = 0, vidas = 3, h = [], ult = fila[0];
+  A.dataset.i = "t"; const vez = G.torre.dia === hoy() ? G.torre.vez ?? 0 : 0, cual = rival ? pista : pista = vez, vueltas = [], turnoDe = k => { const n = corren().length, v = Math.floor(k / n); return (vueltas[v] ??= filaHoy(cual, v))[k % n]; }, fila = corren(); let n = 0, vidas = 3, h = [], ult = turnoDe(0);
   try {
-    if (rival) { const E = escena(fila[0], puntos()); E.pose("pillo"); E.di(pon(D().pasale, { n: rival.n })); await E.botones([D().listo]); } pulso.arranca(540);
+    if (rival) { const E = escena(ult, puntos()); E.pose("pillo"); E.di(pon(D().pasale, { n: rival.n })); await E.botones([D().listo]); } pulso.arranca(540);
     for (let k = 0; vidas > 0; k++) {
-      const i = ult = fila[k % fila.length], E = escena(i, `<div class="arriba"><button class="casa" data-casa aria-label="${U().todos}">${X}</button><span></span><b class="cuantos">${n}</b></div>`); if (q.has("prueba")) window.__E = E; marca(0, 0, vidas); await E.espera(350);
+      const i = ult = turnoDe(k), E = escena(i, `<div class="arriba"><button class="casa" data-casa aria-label="${U().todos}">${X}</button><span></span><b class="cuantos">${n}</b></div>`); if (q.has("prueba")) window.__E = E; marca(0, 0, vidas); await E.espera(350); if (!k && !rival && (G.corridas = (G.corridas ?? 0) + 1) < 3) { E.di(L().correr); E.pose("pillo"); await E.espera(2200); }
       if (k && k % 4 === 0) { E.di(L().mas); Son.triunfo(true); pulso.ritmo(Math.max(300, 540 - k * 14)); await E.espera(900); if (vidas < 3 && k % 8 === 0) { vidas++; marca(0, 0, vidas); E.di(L().vida); await E.espera(800); } }
-      const r = await turno(E, i, Math.min(2, Math.floor(k / 4)), Math.max(.5, 1 - Math.max(0, k - 7) * .025)); h.push({ ...r, i }); r.bien ? n++ : vidas--; $(".cuantos").textContent = n; marca(0, 0, vidas); if (q.has("prueba")) window.__n = n;
+      const r = await turno(E, i, Math.min(2, Math.floor(k / 4)), Math.max(.5, 1 - Math.max(0, k - 7) * .025)); h.push({ ...r, i }); G.tipo = { ...G.tipo, [i]: r.bien ? r.ms / 1000 < PAUSA[i] ? 1 : 2 : r.tarde ? 4 : r.raro ? 3 : 0 }; r.bien ? n++ : vidas--; $(".cuantos").textContent = n; marca(0, 0, vidas); if (q.has("prueba")) window.__n = n;
     }
     pulso.para(); if (rival) { const v = n === rival.n ? 2 : +(n > rival.n), m = Math.max(n, rival.n); Son.triunfo(v === 1); return vista(`${fondo(ult)}${puntos()}<div class="esc corta" id="e">${cara(ult, "pillo")}</div><div class="papel secreto fin"><small>${D().duelo[v]}</small><strong>${pon(D().tfin, { n })}</strong><em>${pon(D().marcas, { a: rival.n, b: n })}</em></div><div class="ab"><div class="bts"><button class="go" data-rival="${m}">${D().revancha}</button><button class="seg" data-casa>${U().todos}</button></div></div>`, ult); }
     const hy = hoy(), t = G.torre, rec = t.mejor && n > t.mejor; G.torre = { dia: hy, vez: vez + 1, hoy: Math.max(n, t.dia === hy ? t.hoy : 0), mejor: Math.max(n, t.mejor ?? 0) }; guarda(); const sig = falta(), meta = metaHoy(), llega = sig !== undefined && n >= meta; if (llega) { G.extra = (G.extra ?? 0) + 1; G.llego = { dia: hy, n: (G.llego?.dia === hy ? G.llego.n : 0) + 1 }; guarda(); } if (rec || llega) Son.triunfo(true);
-    const i = llega ? sig : ult, bu = h.filter(x => x.bien && ![0, 5, 9].includes(x.i)).sort((a, b) => a.ms / PAUSA[a.i] - b.ms / PAUSA[b.i])[0], ma = fila.map(i => [h.filter(x => x.i === i && !x.bien).length, i]).sort((a, b) => b[0] - a[0])[0], an = i => T().animales[i], hechos = [bu && pon(L().mejor, { x: an(bu.i), s: seg(bu.ms / 1000) }), ma[0] > 1 && pon(L().peor, { x: an(ma[1]), n: ma[0] })].filter(Boolean);
+    const i = llega ? sig : ult, bu = h.filter(x => x.bien && ![0, 5, 9, ult].includes(x.i)).sort((a, b) => a.ms / PAUSA[a.i] - b.ms / PAUSA[b.i])[0], ma = fila.map(i => [h.filter(x => x.i === i && !x.bien).length, i]).sort((a, b) => b[0] - a[0])[0], an = i => T().animales[i], hechos = [bu && pon(L().mejor, { x: an(bu.i), s: seg(bu.ms / 1000) }), ma[0] > 1 && pon(L().peor, { x: an(ma[1]), n: ma[0] })].filter(Boolean);
     vista(`${fondo(i)}${puntos()}<div class="esc corta" id="e">${cara(i, "pillo")}</div><div class="papel secreto fin"><small>${rec ? D().trec : pon(D().saco, { x: T().animales[ult] })}</small><strong>${pon(D().tfin, { n })}</strong>${sig === undefined ? "" : `<p class="meta">${llega ? pon(D().tllega, { x: T().animales[sig] }) : pon(meta - n === 1 ? D().tcasi1 : D().tcasi, { n: meta - n, x: T().animales[sig] })}</p>`}${hechos.slice(0, 1).map(x => `<p>${x}</p>`).join("")}<em>${pon(D().tmarca, { h: G.torre.hoy, m: G.torre.mejor })}</em></div><div class="ab"><div class="bts">${llega ? `<button class="go" data-j="${sig}">${pon(D().conoce, { x: T().animales[sig] })}</button>` : `<button class="go" data-torre>${D().revancha}</button>`}<button class="seg" data-rival="${n}">${D().pasa}</button><button class="tex" data-manda="${n}">${D().tmanda}</button></div></div>`, i);
   } catch (e) { pulso.para(); if (e !== FUERA) throw e; }
 }

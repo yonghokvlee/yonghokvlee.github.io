@@ -8,7 +8,7 @@ export default {
     retrato: "Tu retrato, según ellos", vacio: "Cuando un animal te atine, queda aquí.", manda: "«{x}» Me lo dijo {a}. ¿A vos también te queda?", toca: "Tocá una para mandársela a alguien.", van: "Te han atinado: {n}", lee: "Hoy {x} te quiere leer",
   },
   en: {
-    tipo: ["Confidently Wrong", "Answers Before Thinking", "Thinks It Over Twice", "Falls for Every Prank", "Still Choosing"], tipoes: "Your type", tipocon: "It showed with {a} of {b} animals.",
+    tipo: ["Confidently Wrong", "Answers Before Thinking", "Thinks Twice", "Falls for Every Prank", "Still Choosing"], tipoes: "Your type", tipocon: "It showed with {a} of {b} animals.",
     foto: "Send my portrait", titulo: "Me, according to twelve animals", guarda: "Press and hold the picture to save it.", cierra: "Done",
     nego: "You said: “not at all.”",
     si: ["Knew it!", "Mm-hm.", "It shows.", "And I was being nice."], no: ["Hmm. Ask your best friend.", "Everyone says that at first.", "You'll admit it tomorrow."],

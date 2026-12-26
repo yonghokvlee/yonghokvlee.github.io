@@ -3,10 +3,13 @@
 // d[animal] = [si falló, si fue rápida y sin fallar, si fue sin fallar pero despacio]. {s} son segundos de verdad. El buey usa txt-cosas.js.
 export default {
   es: {
+    correr: "Un reto tras otro. A los tres errores, se acaba.",
+    // Lo que dicen los que se dejaron agarrar: [si fue rápido, si tardó].
+    pilla: { 4: ["Te dije que no y aguantaste {s} segundos. Con los letreros de «pintura fresca» te ha de pasar igual.", "Aguantaste {s} segundos sin tocarla. Sos de los que piden permiso para abrir una refri ajena."], 2: ["Viste la carta antes de que yo dijera nada. En tu familia ya nadie quiere jugar contra vos.", "Perdiste tres seguidas antes de sospechar. A vos sí te llega el «ganaste un iPhone»."], 10: ["Me agarraste sin fallar ni una. Oís una bolsa de papalinas desde el otro cuarto.", "Me comí varias antes de que abrieras los ojos. A vos te dicen «fue el perro» y lo creés."] },
     llegue: "¡Llegué primero!", ojo: ["Voy para donde miro.", "Ahora es al revés de donde miro.", "Si pongo cara de travieso, es al revés."], lado: "¿Para dónde?",
     veloz: ["¡{s} segundos! ¿Cómo?", "¡Ni parpadeaste!", "Ni me diste tiempo.", "¡Epa! ¿Ya?"], penso: ["{s} segundos, pero le atinaste.", "Te costó, ¿eh?", "Ya me estaba durmiendo.", "Dudaste. Te vi."], ahorasi: ["Ah, ahora sí.", "Mirá, aprendiste.", "Ya te despertaste."], dosmal: ["Dos seguidas. Respirá.", "¿Otra vez?"], primero_: "Primero ganame. Después te hago un truco.", mejor: "Tu respuesta más rápida: {x}, en {s} segundos.", peor: "Quien más te costó: {x}. Fallaste {n}.",
     tarde: "¡Se acabó el tiempo!", mas: "¡Más rápido!", vida: "¡Una vida más!", frio: "Frío…", tibio: "Tibio…", caliente: "¡Caliente!", ahi: "¡Ahí, ahí, ahí!", pasaste: "Te pasaste.", primero: "Está en esta…", luego: "…y ahora en esta. ¿Cuál es?", mira: "Mirá bien…", cuenta: "Contá…", sale: "¡Salen!", pon: "Poné el dedo aquí", no: ["¡Tomá!", "¡Te di!", "¡Pum!"],
-    pide: ["¡Parala en el queso!", "¿En qué palabra pienso?", "¿Cuál carta cambié?", "¡No perdás la zanahoria!", "¿Cuál le pasa a casi todo el mundo?", "¡Dame cuando asome! Solo a mí.", "¡Corré! Pisá el color que sigue.", "¡Tocá el color, no la palabra!", "¿Para dónde volteo?", "Soltá cuando diga ¡quiquiriquí!", "Frotá la tierra. Soltá en lo rojo.", "¿Cuántas monedas quedaron?"],
+    pide: ["¡Parame en el queso!", "¿En qué palabra pienso?", "¿Cuál carta cambié?", "¡No perdás la zanahoria!", "¿Cuál le pasa a casi todo el mundo?", "¡Dame cuando asome! Solo a mí.", "¡Corré! Pisá el color que sigue.", "¡Tocá el color, no la palabra!", "¿Para dónde volteo?", "Soltá cuando diga ¡quiquiriquí!", "Pasá el dedo por la tierra. Soltalo cuando diga «¡ahí!».", "¿Cuántas monedas quedaron?"],
     falso: ["¡Quince!", "¡Quizás!", "¡Quieto!", "¡Quién sabe!"], canta: "¡Quiquiriquí!",
     lento: "Se te acabó el tiempo pensando. Así se te va también la hora de almuerzo.",
     d: [
@@ -25,10 +28,13 @@ export default {
     ],
   },
   en: {
+    correr: "One challenge after another. Three misses and it's over.",
+    // Lo que dicen los que se dejaron agarrar: [si fue rápido, si tardó].
+    pilla: { 4: ["I said don't, and you lasted {s} seconds. “Wet paint” signs must be torture for you.", "You held out for {s} seconds. You ask permission before you open a friend's fridge."], 2: ["You spotted the card before I said a word. Nobody in your family will play against you anymore.", "You lost three in a row before you got suspicious. You'd click on “You won an iPhone.”"], 10: ["You caught me without a single miss. You can hear a bag of chips from two rooms away.", "I got a few cookies in before you looked. You're the one who believes “the dog ate it.”"] },
     llegue: "I got here first!", ojo: ["I go where I look.", "Now I go the other way.", "If I look sly, go the other way."], lado: "Which way?",
     veloz: ["{s} seconds! How?", "You didn't even blink!", "I wasn't ready!", "Whoa. Already?"], penso: ["{s} seconds, but you got it.", "That one hurt, huh?", "I was falling asleep.", "You hesitated. I saw it."], ahorasi: ["Ah, there it is.", "Look who's learning.", "Good morning."], dosmal: ["Two in a row. Breathe.", "Again?"], primero_: "Beat me first. Then I'll show you a trick.", mejor: "Your fastest answer: {x}, in {s} seconds.", peor: "Hardest for you: {x}. You missed {n}.",
     tarde: "Time's up!", mas: "Faster!", vida: "Extra life!", frio: "Cold…", tibio: "Warm…", caliente: "Hot!", ahi: "There, there, there!", pasaste: "Too much.", primero: "It's in this one…", luego: "…and now it's in this one. Which word?", mira: "Watch closely…", cuenta: "Keep count…", sale: "Some are leaving!", pon: "Hold your finger here", no: ["Take that!", "Gotcha!", "Bonk!"],
-    pide: ["Stop it on the cheese!", "What word am I thinking of?", "Which card did I change?", "Don't lose the carrot!", "Which is true of almost everyone?", "Whack me when I pop up! Only me.", "Run! Step on the next color.", "Tap the color, not the word!", "Which way will I turn?", "Let go when I say cock-a-doodle-doo!", "Rub the dirt. Let go on red.", "How many coins are left?"],
+    pide: ["Stop me on the cheese!", "What word am I thinking of?", "Which card did I change?", "Don't lose the carrot!", "Which is true of almost everyone?", "Whack me when I pop up! Only me.", "Run! Step on the next color.", "Tap the color, not the word!", "Which way will I turn?", "Let go when I say cock-a-doodle-doo!", "Drag your finger through the dirt. Let go when I say “there!”", "How many coins are left?"],
     falso: ["Cookie!", "Cuckoo!", "Cooked!", "Couldn't say!"], canta: "Cock-a-doodle-doo!",
     lento: "You ran out of time thinking. That's how your lunch breaks go, too.",
     d: [
@@ -47,15 +53,18 @@ export default {
     ],
   },
   ko: {
+    correr: "쉬지 않고 나와요. 세 번 틀리면 끝!",
+    // Lo que dicen los que se dejaron agarrar: [si fue rápido, si tardó].
+    pilla: { 4: ["하지 말라니까 {s}초 만에 했네요. ‘칠 주의’라고 써 있으면 꼭 만져 보죠?", "{s}초나 참았네요. 친구 집 냉장고도 물어보고 여는 사람이죠?"], 2: ["말도 꺼내기 전에 알아챘네요. 명절에 아무도 같이 고스톱 안 치려고 하죠?", "세 판을 지고 나서야 의심했네요. ‘아이폰 당첨’ 문자도 눌러 봤죠?"], 10: ["한 번도 안 놓치고 잡았네요. 옆방에서 과자 봉지 뜯는 소리도 다 듣죠?", "눈 뜨기 전에 몇 개 먹었어요. “강아지가 먹었어” 하면 진짜 믿죠?"] },
     llegue: "내가 먼저 왔어요!", ojo: ["내가 보는 쪽으로 가요.", "이번엔 보는 쪽 반대로!", "능글맞게 웃으면 반대쪽!"], lado: "어느 쪽?",
     veloz: ["{s}초! 어떻게 했어요?", "눈도 깜빡 안 했네!", "잠깐, 벌써요?", "준비도 안 했는데!"], penso: ["{s}초나 걸렸네요. 그래도 정답!", "고민 좀 했네요?", "기다리다 졸 뻔했어요.", "방금 망설였죠? 다 봤어요."], ahorasi: ["아, 이제 되네요.", "배우는 게 빠르네요.", "이제 잠 깼네요."], dosmal: ["두 번 연속 틀렸네요. 숨 좀 돌려요.", "또요?"], primero_: "먼저 나를 이겨 봐요. 그럼 마술 하나 보여 줄게요.", mejor: "제일 잘한 상대는 {x}. {s}초 만에 맞혔네요.", peor: "제일 어려웠던 상대는 {x}. {n}번 놓쳤어요.",
     tarde: "시간 끝!", mas: "더 빨리!", vida: "목숨 하나 더!", frio: "차가워요…", tibio: "미지근해요…", caliente: "뜨거워요!", ahi: "거기, 거기, 거기!", pasaste: "넘었어요.", primero: "여기 있어요…", luego: "이번엔 여기 있어요. 뭘까요?", mira: "잘 봐요…", cuenta: "세어 봐요…", sale: "나갑니다!", pon: "여기를 꾹 누르고 있어요", no: ["땡!", "틀렸어요!", "받아라!"],
-    pide: ["치즈에서 멈춰요!", "내가 생각한 단어는?", "어느 카드가 바뀌었게요?", "당근을 놓치지 마요!", "거의 누구한테나 맞는 말은?", "내가 나오면 때려요! 나만요.", "달려요! 다음 색을 밟아요.", "글자 말고 색을 눌러요!", "내가 어느 쪽으로 돌게요?", "'꼬끼오' 하면 손을 떼요!", "땅을 문질러요. 빨개지면 손을 떼요.", "엽전이 몇 개 남았게요?"],
+    pide: ["치즈에서 멈춰요!", "내가 생각한 단어는?", "어느 카드가 바뀌었게요?", "당근을 놓치지 마요!", "거의 누구한테나 맞는 말은?", "내가 나오면 때려요! 나만요.", "달려요! 다음 색을 밟아요.", "글자 말고 색을 눌러요!", "내가 어느 쪽으로 돌게요?", "'꼬끼오' 하면 손을 떼요!", "땅을 문질러요. ‘거기!’ 하면 손을 떼요.", "엽전이 몇 개 남았게요?"],
     falso: ["꼬마!", "꼬치!", "꼬리!", "꼬불꼬불!"], canta: "꼬끼오!",
     lento: "고민하다 시간이 다 갔네요. 점심시간도 메뉴 고르다 다 가죠?",
     d: [
       ["아깝게 놓쳤네요. 뛰어갔는데 눈앞에서 버스 문 닫히는 사람이죠?", "한 바퀴 만에 잡았네요. 아침에 알람도 그렇게 끄죠? 눈 감고 한 번에.", "딱 좋은 때를 기다리다가 치즈를 그냥 보냈네요. 아직 못 보낸 그 카톡처럼요.", "치즈랑 한참 먼 데서 멈췄는데 아주 당당했네요. “나 거기 어딘지 알아” 하는 사람이죠?"],
-      ["틀렸는데 아주 당당했네요. “응, 이해했어” 할 때도 그러죠?", "내 생각을 {s}초 만에 읽었네요. 근데 “저녁 뭐 먹을래?”는 한 시간 걸리죠?", "단어 하나에 {s}초. 제일 좋아하는 영화 물어봐도 그렇게 멈추죠?"],
+      ["틀렸는데 아주 당당했네요. “응, 이해했어” 할 때도 그러죠?", "소 마음을 {s}초 만에 읽었네요. 근데 “저녁 뭐 먹을래?”는 한 시간 걸리죠?", "단어 하나에 {s}초. 제일 좋아하는 영화 물어봐도 그렇게 멈추죠?"],
       ["틀린 카드를 아주 자신 있게 골랐네요. 길도 그렇게 알려 주죠?", "{s}초 만에 알아챘네요. 근데 친구가 머리 자르고 온 건 왜 몰라요?", "카드는 {s}초나 살펴보네요. 약관은 한 번도 안 읽었으면서."],
       ["눈앞에 있던 당근을 놓쳤네요. 지금 이어폰 한 짝은 어디 있어요?", "컵에서 눈을 한 번도 안 뗐네요. 회의 때는 안 그러면서.", "알면서 {s}초나 망설였죠? 처음 찍은 답을 고쳤다가 틀려 본 사람이네요."],
       ["다들 그런 줄 알았네요. “다 그러지 않아?” 했다가 조용해진 적 있죠?", "누구한테나 맞는 말을 {s}초 만에 알아보네요. 근데 오늘의 운세는 왜 자꾸 눌러 봐요?", "한 마디 한 마디 따져 봤네요. “ㅇㅇ”이라고만 온 카톡도 그렇게 읽죠?", "그럴듯한 말에 넘어갔네요. 옷 가게에서 “잘 어울리세요” 한마디면 사죠?"],
