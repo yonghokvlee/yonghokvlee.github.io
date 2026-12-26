@@ -156,3 +156,4 @@ body::after { content: ""; position: fixed; inset: 0; background: url(cartas/pap
 .mio.final { width: min(36vw, 18dvh, 170px); margin: 0; } .mio.final .fi:not(.puesta) img { opacity: .22 !important; } .mio.final .fi.puesta { opacity: 1; } .mio.final .fi.puesta img { opacity: 1; } .mio.final .fic { width: 50%; height: 50%; } .tapa.si { background: #EDBB45F5 !important; } .l1 .tapa.si { background: #D9C3A6F7 !important; }
 details.nota summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
 @media (max-height: 640px) { .tapa.revancha, .tapa.si:not(.fue) { gap: 7px; font-size: 36px; } }
+@media (max-height: 640px) { .secreta .quien { margin-bottom: 0; } .secreta.con h2 { font-size: 27px; } }

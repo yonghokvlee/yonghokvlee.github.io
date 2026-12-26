@@ -84,7 +84,7 @@
         var e = i < 0 ? document.body : l[i], s = getComputedStyle(e); if (s.display !== 'flex' && s.display !== 'inline-flex') continue;
         var gx = parseFloat(s.columnGap) || 0, gy = parseFloat(s.rowGap) || 0; if (!gx && !gy) continue;
         var col = s.flexDirection.indexOf('column') === 0, rev = s.flexDirection.indexOf('reverse') > 0, h = [];
-        for (var k = 0; k < e.children.length; k++) { var c = e.children[k], q = getComputedStyle(c); if (q.display !== 'none' && q.position !== 'absolute' && q.position !== 'fixed') h.push(c); }
+        (function mete(x) { for (var k = 0; k < x.children.length; k++) { var c = x.children[k], q = getComputedStyle(c); if (q.display === 'contents') mete(c); else if (q.display !== 'none' && q.position !== 'absolute' && q.position !== 'fixed') h.push(c); } })(e); // lo que va dentro de `display: contents` también es hijo de la caja
         tarea.push([h, col, rev, gx, gy, s.flexWrap !== 'nowrap' && !col]);
       }
       tarea.forEach(function (t) {
