@@ -2,7 +2,8 @@
 window.guardarArchivo = async (filename, data) => { const d = await window.claude?.use?.('downloads'); if (!d) throw new Error('sin descarga'); await d.save({ filename, data }); };
 window.ejemploListo = { es: 'Ver un cuaderno ya lleno (ejemplo)', en: 'See a filled-in notebook (sample)', ko: '이미 쓰고 있는 장부 보기 (예시)' };
 window.datosEjemplo = () => {
-  const D = 864e5, h = new Date(); h.setHours(9, 0, 0, 0); let n = 0; const clientes = [], movs = [], t = (d, m = 0) => h.getTime() - d * D + m * 6e4;
+  const D = 864e5, h = new Date(); if (h.getHours() >= 9) h.setHours(9, 0, 0, 0); // antes de las 9, lo de «hoy» no puede quedar en el futuro
+   let n = 0; const clientes = [], movs = [], t = (d, m = 0) => h.getTime() - d * D + m * 6e4;
   const c = (nombre, paga = 'quincena') => { const x = { id: 'e' + clientes.length, nombre, tel: '', paga }; clientes.push(x); return x.id; };
   const fio = (cid, d, m, ...I) => { const items = I.map(([n, q, u]) => ({ n, p: n.replace(/^(\d+|un|una|dos|tres|media) /, '').replace(/s$/, ''), q, ...(q > 1 ? { u } : {}), c: Math.round(q * u) })); movs.push({ id: 'm' + ++n, no: n, cid, tipo: 'fio', c: items.reduce((a, x) => a + x.c, 0), nota: items.map(x => x.n).join(', '), items, t: t(d, m) }); };
   const pago = (cid, d, m, q) => movs.push({ id: 'm' + ++n, no: n, cid, tipo: 'pago', c: q * 100, nota: '', t: t(d, m) });
