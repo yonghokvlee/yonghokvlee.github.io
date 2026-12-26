@@ -1,14 +1,15 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { pedirAvisos } from '../avisos';
 import { MULTAS } from '../data/multas.ts';
 import { conBarras, leerFecha, mostrarFecha } from '../fechas.ts';
 import type { Estado } from '../guardado.ts';
+import { da, primeras } from '../motor.ts';
 import { diasPara, minutosPorDia } from '../plan.ts';
 import { C, F } from '../tema.ts';
 import { DIA, fuente, PASOS, PRECIOS, rato, TELEFONOS, tx } from '../textos.ts';
 import { Barra, Boton, Fila, Icono, Tx } from '../ui/Base.tsx';
-export type Parte = 'guantera' | 'multas' | 'choque' | 'dia' | 'milic';
+export type Parte = 'guantera' | 'multas' | 'choque' | 'fecha' | 'pasos' | 'milic';
 const plano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const Q = (n: number) => `Q${n.toLocaleString('en-US')}`;
 /** Fecha escrita con teclado de números; las barras se ponen solas. */
@@ -24,7 +25,7 @@ function Fecha({ v, alGuardar, i, id }: { v: string | null; alGuardar: (iso: str
   );
 }
 export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estado; hoja: Parte; ir: (h: Parte) => void; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void }) {
-  const i = est.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), [q, setQ] = useState(''), d = diasPara(est.vence, hoy), x = diasPara(est.examen, hoy), n = minutosPorDia(est, hoy);
+  const i = est.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), [q, setQ] = useState(''), [abierto, setAbierto] = useState(0), d = diasPara(est.vence, hoy), x = diasPara(est.examen, hoy), n = minutosPorDia(est, hoy);
   if (hoja === 'multas') {
     const palabras = plano(q).split(/\s+/).filter(Boolean), sale = MULTAS.filter((m) => { const s = plano(`${m.es} ${m.en} ${m.ko} ${m.b}`); return palabras.every((p) => s.includes(p.length > 4 ? p.slice(0, -1) : p)); });
     return (
@@ -46,12 +47,18 @@ export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estad
         <Tx t={13.5} c={C.gris} style={{ marginTop: 14 }}>{`${t('art', { n: '95, 96' })}. ${t('consejo')}`}</Tx>
       </ScrollView></View>
   );
-  if (hoja === 'dia') return (
-    <View style={e.todo}><Barra t={t('pasosT')} alSalir={alSalir} />
+  if (hoja === 'fecha') return (
+    <View style={e.todo}><Barra t={t('fechaCorta')} alSalir={alSalir} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 30 }}>
-        <Tx t={20} p="g" style={{ marginTop: 4 }}>{t('fecha')}</Tx><Tx t={15.5} c={C.gris} style={{ marginBottom: 12 }}>{x === null || x < 0 ? t('fechaSub') : x === 0 ? t('planHoy') : `${x === 1 ? t('examenManana') : t('examenEn', { n: x })}. ${x === 1 ? t('planManana') : t('planDia', { n: rato(i, n!) })}`}</Tx>
+        <Tx t={x === null || x < 0 ? 20 : 27} p="g" c={x === null || x < 0 ? C.tinta : C.verde} style={{ marginTop: 4 }}>{x === null || x < 0 ? t('fecha') : x === 0 ? t('examenHoy') : x === 1 ? t('examenManana') : t('examenEn', { n: x })}</Tx><Tx t={x === null || x < 0 ? 15.5 : 18} p={x === null || x < 0 ? 'n' : 'm'} c={x === null || x < 0 ? C.gris : C.tinta} style={{ marginTop: 4, marginBottom: 16 }}>{x === null || x < 0 ? t('fechaSub') : x === 0 ? t('planHoy') : x === 1 ? t('planManana', { n: primeras(est.lic).length, p: da(...primeras(est.lic)) }) : t('planDia', { n: rato(i, n!) })}</Tx>
         <Fecha key={est.examen ?? '-'} id="fecha-examen" i={i} v={est.examen} alGuardar={(examen) => cambiar((y) => ({ ...y, examen }))} />
-        <View style={{ marginTop: 22 }}>{DIA.map((p, k) => <Paso key={k} n={k + 1} a={p[i][0]} b={p[i][1]} />)}</View>
+      </ScrollView></View>
+  );
+  // Los pasos caben en una pantalla: se ve la lista y se abre el que interesa.
+  if (hoja === 'pasos') return (
+    <View style={e.todo}><Barra t={t('pasosT')} alSalir={alSalir} />
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 }}>
+        {DIA.map((p, k) => <Fragment key={k}>{k === 6 && <Tx t={18} p="g" style={{ marginTop: 20 }}>{t('casos')}</Tx>}<Pressable testID={`paso-${k}`} accessibilityRole="button" accessibilityState={{ expanded: abierto === k }} onPress={() => setAbierto(abierto === k ? -1 : k)}><Paso n={k < 6 ? k + 1 : undefined} a={p[i][0]} b={abierto === k ? p[i][1] : undefined} abre={abierto !== k} /></Pressable></Fragment>)}
         <Tx t={14} c={C.gris} style={{ marginTop: 14 }}>{t('pasosFuente')}</Tx>
       </ScrollView></View>
   );
@@ -74,7 +81,7 @@ export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estad
       </ScrollView></View>
   );
 }
-const Paso = ({ n, a, b }: { n: number; a: string; b: string }) => <View style={{ flexDirection: 'row', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.linea }}><Tx t={24} p="g" c={C.verde} style={{ width: 22, paddingTop: 2 }}>{n}</Tx><View style={{ flex: 1 }}><Tx t={17.5} p="m">{a}</Tx><Tx t={15.5} c={C.gris}>{b}</Tx></View></View>;
+const Paso = ({ n, a, b, abre }: { n?: number; a: string; b?: string; /** se abre al tocarlo */ abre?: boolean }) => <View style={{ flexDirection: 'row', gap: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.linea }}>{n && <Tx t={24} p="g" c={C.verde} style={{ width: 22, lineHeight: 26 }}>{n}</Tx>}<View style={{ flex: 1 }}><Tx t={17.5} p="m">{a}</Tx>{b && <Tx t={15.5} c={C.gris}>{b}</Tx>}</View>{abre && <View style={{ alignSelf: 'center', transform: [{ rotate: '90deg' }] }}><Icono n="chevron-right" s={20} c="#94A09A" /></View>}</View>;
 const e = StyleSheet.create({
   todo: { flex: 1, backgroundColor: '#fff' },
   campo: { height: 54, borderWidth: 1.5, borderColor: '#B9C4BD', borderRadius: 10, paddingHorizontal: 14, fontFamily: F.n, fontSize: 17, color: C.tinta, backgroundColor: '#fff' },

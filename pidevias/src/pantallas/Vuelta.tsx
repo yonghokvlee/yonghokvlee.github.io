@@ -2,7 +2,7 @@ import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import type { Estado } from '../guardado.ts';
 import type { Item, Licencia } from '../data/tipos.ts';
-import { anotar, META, puntos, sumarDia, type HojaLista, type Paso } from '../motor.ts';
+import { anotar, hecha, META, puntos, sumarDia, type HojaLista, type Paso } from '../motor.ts';
 import { sonar } from '../sonido.ts';
 import { C, NATIVO } from '../tema.ts';
 import { deTres, fuente, tx } from '../textos.ts';
@@ -58,7 +58,7 @@ export function Vuelta(p: Props) {
         {dijo && <Tx t={15} c={C.gris} style={{ marginBottom: 5 }}>{t('elegiste', { n: dijo })}</Tx>}
         {(it.f === 'cruce' || (!bien && it.f !== 'calle')) && <View style={{ marginBottom: 4 }}><Respuesta it={it} i={i} t={19} c={bien ? '#fff' : C.verde} /></View>}
         <Tx t={16.5} c={bien ? '#EAF5EF' : C.tinta}>{porque(it, i)}</Tx>
-        <Tx t={13} c={bien ? '#B7D6C6' : C.gris} style={{ marginTop: 5, marginBottom: 13 }}>{fuente(i, it.a)}</Tx>
+        <Tx t={13} c={bien ? '#B7D6C6' : C.gris} style={{ marginTop: 5, marginBottom: 13 }}>{`${fuente(i, it.a)}${!bien && cola.slice(n + 1).some((x) => x.id === it.id) ? `. ${t('vuelveLuego')}` : ''}`}</Tx>
         <Boton id="seguir" t={t('seguir')} tono={bien ? 'claro' : 'verde'} alTocar={seguir} />
       </Animated.View>}
     </View>
@@ -67,7 +67,7 @@ export function Vuelta(p: Props) {
 /** El final: cuántos puntos se ganaron, a dónde llegó el carro y un solo botón para lo que sigue. */
 function Fin({ e, items, hoja, w, h, prende, hoy, cambiar, alSalir, paso, seguir, fallos, antes }: Props & { fallos: string[]; antes: number }) {
   const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), ahora = puntos(e.mem, e.lic, hoy), va = Math.floor(ahora), mas = va - Math.floor(antes), [ve, setVe] = useState(false), rollo = useRef<ComponentRef<typeof ScrollView>>(null), alto = useRef(0), [titulo, sub] = rotuloDe(paso, e, t);
-  const falta = !!hoja && puntos(e.mem, e.lic, hoy, hoja.preguntas) < hoja.vale - 0.1;
+  const falta = !!hoja && hecha(e.mem, hoja) && puntos(e.mem, e.lic, hoy, hoja.preguntas) < hoja.vale - 0.1;
   // Se celebra una sola vez, al cruzar la línea.
   const [cruzo] = useState(!e.cruzo && ahora >= META), entra = useRef(new Animated.Value(0)).current;
   useEffect(() => { if (cruzo) cambiar((x) => ({ ...x, cruzo: true })); Animated.spring(entra, { toValue: 1, friction: 6, tension: 60, useNativeDriver: NATIVO }).start(); }, []);
@@ -76,7 +76,7 @@ function Fin({ e, items, hoja, w, h, prende, hoy, cambiar, alSalir, paso, seguir
       <ScrollView ref={rollo} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 16 }}>
         <Animated.View style={{ flexGrow: 1, justifyContent: 'center', transform: [{ scale: entra.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }] }}>
           {hoja && h > 660 && <View style={{ marginBottom: 16, alignSelf: 'flex-start', borderRadius: 14, padding: 9, backgroundColor: '#fff' }}><Emblema h={hoja} s={76} /></View>}
-          <Tx testID="fin" t={21} p="m" c="#fff">{cruzo ? t('cruzaste') : hoja ? `${t('hojaLista', { n: hoja.n })}. ${hoja.t[deTres(i)]}` : t('repasoListo')}</Tx>
+          <Tx testID="fin" t={21} p="m" c="#fff">{cruzo ? t('cruzaste') : hoja ? `${hecha(e.mem, hoja) ? t('hojaLista', { n: hoja.n }) : t('hojaMitad', { n: hoja.n })}. ${hoja.t[deTres(i)]}` : t('repasoListo')}</Tx>
           <Tx t={mas > 0 ? (w < 380 ? 54 : 72) : 40} p="g" c={C.ambar} style={{ letterSpacing: -2, marginTop: 2 }}>{mas > 0 ? t(mas === 1 ? 'masPunto' : 'masPuntos', { n: mas }) : fallos.length ? t('buenasDe', { a: items.length - fallos.length, b: items.length }) : t('igualPuntos')}</Tx>
           <Tx t={18} p="m" c="#fff" style={{ marginTop: 4 }}>{`${t('dePuntosVas', { n: va })}\n${rumbo(e, hoy).replace('\n', ' ')}`}</Tx>
           {!hoja && fallos.length > 0 && <Tx t={15.5} c="#CFE6DA" style={{ marginTop: 6 }}>{mas < 0 ? t('bajaron', { n: -mas }) : t('porQueNo')}</Tx>}

@@ -79,6 +79,8 @@ export const primeras = (lic: Licencia) => { let s = 0; return HOJAS_DE[lic].fil
 export const da = (...h: HojaLista[]) => Math.floor(PRIMERA * h.reduce((s, x) => s + x.vale, 0));
 export const hojasDe = (lic: Licencia) => HOJAS_DE[lic];
 export const vistas = (m: Memoria, h: HojaLista) => h.preguntas.filter((i) => m[i.id]).length;
+/** Un tema largo se contesta en dos partes, para poder parar a la mitad. */
+export const tanda = (x: Item[]) => (x.length > 12 ? x.slice(0, Math.ceil(x.length / 2)) : x);
 export const hecha = (m: Memoria, h: HojaLista) => vistas(m, h) === h.preguntas.length;
 /** Cuántas preguntas trae un repaso y cuántas tienen que juntarse para que toque uno antes de seguir con otra hoja (npm run simular). */
 export const REPASO = 20, JUNTAS = 50;

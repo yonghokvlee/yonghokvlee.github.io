@@ -35,7 +35,7 @@ export const HOJAS: Hoja[] = [
       ['#C4161C', ['Orilla roja', 'Red curb', '빨간 가장자리'], ['No estacionar, las 24 horas', 'No parking, 24 hours a day', '24시간 주차 금지']],
       ['#1B5FAA', ['Parqueo azul', 'Blue parking', '파란 주차 칸'], ['Discapacidad, embarazadas y tercera edad', 'People with disabilities, pregnant women, the elderly', '장애인, 임산부, 노인 자리']],
     ] },
-    { k: 'truco', x: ['Continua no se cruza. Cortada sí.', 'Solid: don’t cross. Broken: you can.', '이어진 선은 넘지 않고, 끊긴 선은 넘어도 돼요.'] },
+    { k: 'truco', x: ['Continua no se cruza, cortada sí. Todo lo pintado en el pavimento son señales horizontales.', 'Solid: don’t cross. Broken: you can. Anything painted on the road is a “horizontal sign”.', '이어진 선은 넘지 않고, 끊긴 선은 넘어도 돼요. 길바닥에 칠한 것은 모두 “수평 표시”라고 해요.'] },
   ] },
   { id: 'alcohol', t: ['Alcohol, sueño y teléfono', 'Alcohol, sleep and phone', '술, 졸음, 휴대폰'], icono: 'bottle', items: 'f2 f1 f3 f4 f5 f6 f7 f12 f9 f8 b19 p10 f11 p9 d1', p: [
     { k: 'tabla', t: ['Los 3 riesgos principales', 'The 3 main risks', '3대 위험 요인'], f: [
