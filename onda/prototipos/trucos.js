@@ -60,11 +60,11 @@ async function buey(E, t, G, X) {
 }
 /* 0 rata: del cuarto toque en adelante va del doce para atrás. Quien cuenta hasta dieciséis cae en el suyo. */
 async function rata(E, t, G, X, S) {
-  E.z.className = "z tela"; E.z.innerHTML = `<div class="frases">${rango(1, 13).map(n => `<span data-h="${n}"><b>${n}</b>${S.rata[n - 1][0]}</span>`).join("")}</div>`;
+  E.z.className = "z tela"; E.z.innerHTML = `<div class="frases">${revuelve(rango(1, 13)).map(n => `<span data-h="${n}"><b>${n}</b>${S.rata[n - 1][0]}</span>`).join("")}</div>`;
   E.di(t.a); await E.botones([t.ya]); E.di(t.b); await E.botones([t.dale]); E.di(t.c); let alto = false, k = 0, u = 0; E.ab.innerHTML = `<div class="bts"><button class="go" data-alto>${t.alto}</button></div>`; E.toca(E.ab, "[data-alto]").then(() => { alto = true; }).catch(() => {});
   await E.espera(900);
   while (!alto && k < 15) { k++; const n = k < 4 ? azar(rango(1, 13).filter(x => x !== u)) : 16 - k; u = n; E.z.querySelector(".tac")?.classList.remove("tac"); E.z.querySelector(`[data-h="${n}"]`).classList.add("tac"); Son.tambor(k % 2); for (let i = 0; i < 9 && !alto; i++) await E.espera(E.lento ? 60 : 105); }
-  for (let i = 0; !alto && i < 25; i++) await E.espera(100); E.ab.innerHTML = ""; if (k < 4) { E.pose("pillo"); E.di(t.antes); await E.espera(2400); return rata(E, t, G, X, S); }
+  for (let i = 0; !alto && i < 60; i++) await E.espera(100); E.ab.innerHTML = ""; if (k < 4) { E.pose("pillo"); E.di(t.antes); await E.espera(2400); return rata(E, t, G, X, S); }
   E.di(t.d); await E.redoble(); const x = E.z.querySelector(".tac"); x.classList.add("aqui"); E.pose("pillo rie"); Son.triunfo(true); E.di(t.fin); await E.espera(1600); return { i: 0, p: x.dataset.h - 1 };
 }
 /* 3 conejo: el cielo cambia de color tan despacio que casi nadie lo nota. */

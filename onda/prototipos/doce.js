@@ -23,26 +23,28 @@ async function juega(i, libre = false) {
     for (const y of [r].flat()) if (y?.p >= 0) { await suelta(E, y); E.z.className = "z"; }
     if (r === "gana" && !libre && !G.gan.includes(i)) { E.di(U().gana); E.pose("asusta"); await E.espera(1300); E.pose("pillo"); E.di(D().picado); await E.botones([D().dale]); return await pelea(i); }
     $(".ab").className = "ab"; if (libre === "premio") { if (!G.gan.includes(i)) G.gan.push(i); guarda(); await E.espera(300); return secreto(i, false); } if (libre === "hoy") { G.leyo = hoy(); guarda(); return retratoDe(); } if (libre || G.gan.includes(i)) return await E.botones([U().otra, U().todos]) ? casa() : juega(i, libre);
-    const uno = !G.gan.length; if (uno) await cobra(E, i); else { E.pose("pillo"); E.di(D().otra[G.gan.length % 4]); } if (await E.botones([uno ? D().pelear : D().toca, D().verotra])) { G.vistos = G.vistos.filter(x => x !== i); return juega(i); }
+    const uno = !G.gan.length; if (uno) await cobra(E, i); else { E.pose("pillo"); E.di(nueva(D().otra)); } if (await E.botones([uno ? D().pelear : D().toca, D().verotra])) { G.vistos = G.vistos.filter(x => x !== i); return juega(i); }
     await pelea(i);
   } catch (e) { if (e !== FUERA) throw e; }
 }
 // La frase que se queda: el animal dice algo de la persona, no del truco. Si le atinó, pasa a su retrato.
-const apunta = x => { G.yo = [x, ...G.yo.filter(y => dicho(y) !== dicho(x))].slice(0, 60); guarda(); }, dicho = x => x.p >= 0 ? x.i ? S().serpiente[x.q][1][x.p].join(". ") : `${lang === "es" ? `“${S().rata[x.p][0]}”` : `‘${S().rata[x.p][0]}’`}. ${S().rata[x.p][1]}` : x.h ? pon(T().t[8].h[x.h], x) : x.v === 4 ? L().lento : x.k ? TX[lang][x.k][x.v] : pon(L().d[x.i][x.v], { s: x.s });
+const apunta = x => { G.yo = [x, ...G.yo.filter(y => dicho(y) !== dicho(x))].slice(0, 60); guarda(); }, dicho = x => x.p >= 0 ? (([a, b]) => `${lang === "es" ? `“${a}”` : `‘${a}’`}. ${b}`)(x.i ? S().serpiente[x.q][1][x.p] : S().rata[x.p]) : x.h ? pon(T().t[8].h[x.h], x) : x.v === 4 ? L().lento : x.k ? TX[lang][x.k][x.v] : pon(L().d[x.i][x.v], { s: x.s });
 async function suelta(E, y) {
   $(".gran")?.remove(); $("#e").className = "esc"; E.z.className = "z"; E.z.innerHTML = `<div class="papel dicho"><p>${y.p >= 0 ? (y.i ? S().serpiente[y.q][1] : S().rata)[y.p][1] : dicho(y)}</p></div>`; E.di(""); E.pose("pillo"); Son.papel(); await E.espera(900);
   const no = await E.botones([T().t[1].si, T().t[1].no], "dos"); if (!no) apunta(y); else { G.nego = [...new Set([...(G.nego ?? []), y.i])]; guarda(); } E.z.innerHTML = ""; E.pose(no ? "asusta" : "pillo rie"); E.di(azar(no ? I().no : I().si)); await E.espera(1200);
 }
+// Cómo es la persona según cómo jugó: lo que más se repitió entre los animales con los que ya peleó. Hace falta haber peleado con tres.
+const tipo = () => { const l = Object.values(G.tipo ?? {}); if (l.length < 3) return null; const c = [0, 1, 2, 3, 4].map(v => l.filter(x => x === v).length), a = Math.max(...c); return { v: c.indexOf(a), a, b: l.length }; };
 /* El retrato: todas las verdades que la persona aceptó, para verse o para mandarlas. */
 function retratoDe() {
-  A.dataset.i = "r"; vista(`<div class="arriba"><button class="casa" data-casa aria-label="${U().todos}">${X}</button><span></span><b></b></div><h1>${I().retrato}</h1><p class="sub">${G.yo.length ? I().toca : I().vacio}</p><div class="dichos">${G.yo.map((x, k) => `<button data-dicho="${k}" style="background:${COL[x.i][0]}${x.i ? "" : ";color:#16181A"}">${cara(x.i, "pillo")}<span>${dicho(x)}</span></button>`).join("")}${ORDEN.filter(i => !G.yo.some(y => y.i === i)).map(i => `<div class="falta">${cara(i)}<span>${G.nego?.includes(i) ? `<small>${I().nego}</small>` : "…"}</span></div>`).join("")}</div><button class="go" data-${G.yo.length ? "foto" : "casa"}>${G.yo.length ? I().foto : U().todos}</button>`, 2, "lista");
+  A.dataset.i = "r"; vista(`<div class="arriba"><button class="casa" data-casa aria-label="${U().todos}">${X}</button><span></span><b></b></div><h1>${I().retrato}</h1>${(t => t ? `<div class="soy"><small>${I().tipoes}</small><strong>${I().tipo[t.v]}</strong><p>${pon(I().tipocon, t)}</p></div>` : "")(tipo())}<p class="sub">${G.yo.length ? I().toca : I().vacio}</p><div class="dichos">${G.yo.map((x, k) => `<button data-dicho="${k}" style="background:${COL[x.i][0]}${x.i ? "" : ";color:#16181A"}">${cara(x.i, "pillo")}<span>${dicho(x)}</span></button>`).join("")}${ORDEN.filter(i => !G.yo.some(y => y.i === i)).map(i => `<div class="falta">${cara(i)}<span>${G.nego?.includes(i) ? `<small>${I().nego}</small>` : "…"}</span></div>`).join("")}</div><button class="go" data-${G.yo.length ? "foto" : "casa"}>${G.yo.length ? I().foto : U().todos}</button>`, 2, "lista");
 }
 // El retrato como imagen: hasta cuatro frases de animales distintos. Solo lleva frases del juego, ningún dato de la persona.
 async function foto() {
-  const l = G.yo.filter((y, k, t) => t.findIndex(z => z.i === y.i) === k).slice(0, 4), W = 1080, alto = 236, H = 300 + l.length * (alto + 22) + 96, c = document.createElement("canvas"), x = c.getContext("2d"), letra = getComputedStyle($("h1")).fontFamily; c.width = W; c.height = H;
-  x.fillStyle = "#1B2A66"; x.fillRect(0, 0, W, H); x.fillStyle = "#F6C445"; x.beginPath(); x.arc(W - 120, 90, 210, 0, 7); x.fill(); ["#E8302A", "#F6C445", "#1F9E8F", "#fff", "#2F7DC9", "#E5437A"].forEach((k, n) => { x.fillStyle = k; x.fillRect(n * 180, 0, 180, 22); });
+  const soy = tipo(), l = [...G.yo].sort((a, b) => (b.p >= 0 || !!b.k) - (a.p >= 0 || !!a.k)).filter((y, k, t) => t.findIndex(z => z.i === y.i) === k).slice(0, 4), W = 1080, alto = 236, H = 300 + l.length * (alto + 22) + 96, c = document.createElement("canvas"), x = c.getContext("2d"), letra = getComputedStyle($("h1")).fontFamily; c.width = W; c.height = H;
+  x.fillStyle = "#1B2A66"; x.fillRect(0, 0, W, H); x.fillStyle = "#F6C445"; x.beginPath(); x.arc(W - 70, 70, 150, 0, 7); x.fill(); ["#E8302A", "#F6C445", "#1F9E8F", "#fff", "#2F7DC9", "#E5437A"].forEach((k, n) => { x.fillStyle = k; x.fillRect(n * 180, 0, 180, 22); });
   const parte = (s, w) => s.split(" ").reduce((r, p) => { const u = r.at(-1); if (u !== undefined && x.measureText(`${u} ${p}`).width <= w) r[r.length - 1] = `${u} ${p}`; else r.push(p); return r; }, []);
-  x.fillStyle = "#fff"; x.textBaseline = "alphabetic"; x.font = `76px ${letra}`; parte(I().titulo, 800).slice(0, 2).forEach((s, k) => x.fillText(s, 56, 140 + k * 84));
+  x.fillStyle = "#fff"; x.textBaseline = "alphabetic"; x.font = `40px ${letra}`; x.fillStyle = "#F6C445"; x.fillText(soy ? I().tipoes : "", 56, 104); x.fillStyle = "#fff"; x.font = `76px ${letra}`; parte(soy ? I().tipo[soy.v] : I().titulo, 800).slice(0, 2).forEach((s, k) => x.fillText(s, 56, 184 + k * 80));
   for (const [k, y] of l.entries()) {
     const t = 300 + k * (alto + 22); x.fillStyle = COL[y.i][0]; x.beginPath(); x.roundRect(40, t, W - 80, alto, 34); x.fill();
     const img = await cabeza(y.i); x.save(); x.beginPath(); x.roundRect(40, t, W - 80, alto, 34); x.clip(); x.drawImage(img, 44, t + 14, 260, 285); x.restore();
@@ -87,14 +89,14 @@ async function pelea(i) {
     marca(ok, 3, 3); for (let k = 0; k < ok; k++) chichon($("#e .cara"), k); await E.espera(400); if (!ok && ANTES.includes(i) && !G.vistos.includes(i)) { E.di(L().primero_); E.pose("pillo"); await E.espera(1700); } pulso.arranca(560);
     while (ok < 3 && vidas) { const r = await turno(E, i, ok, 1, h); h.push(r); r.bien ? ok++ : vidas--; G.lleva[i] = ok % 3; guarda(); marca(ok, 3, vidas); pulso.ritmo(560 - ok * 50); }
     pulso.para(); const b = h.filter(x => x.bien), s = b.reduce((a, x) => a + x.ms, 0) / b.length / 1000, f = h.findLast(x => !x.bien), y = { i, v: f ? f.tarde ? 4 : f.raro ? 3 : 0 : s < PAUSA[i] ? 1 : 2, s: b.length ? seg(s) : "" };
-    if (ok === 3) return await victoria(E, i, y);
+    G.tipo = { ...G.tipo, [i]: y.v }; guarda(); if (ok === 3) return await victoria(E, i, y);
     E.z.className = "z"; E.z.innerHTML = ""; E.pose("pillo rie"); E.di(azar(D().perdiste)); if (await E.botones([D().revancha, D().luego])) casa(); else pelea(i);
   } catch (e) { pulso.para(); if (e !== FUERA) throw e; }
 }
 async function victoria(E, i, y) {
   const premio = ANTES.includes(i) && !G.vistos.includes(i); if (!premio && !G.gan.includes(i)) G.gan.push(i); guarda(); E.z.className = "z"; E.z.innerHTML = ""; E.di(""); E.a.insertAdjacentHTML("beforeend", `<div class="papeles">${Array.from({ length: 46 }, () => `<i style="left:${Math.random() * 100}%;background:${azar(["#E8302A", "#F6C445", "#fff", "#69B7F2", "#E5437A", "#1F9E8F"])}"></i>`).join("")}</div><b class="gano">${D().ganaste}</b>`);
   $(".papeles").childNodes.forEach(p => p.animate([{ transform: "none" }, { transform: `translate(${Math.random() * 120 - 60}px, 105vh) rotate(${Math.random() * 900}deg)` }], { duration: 1300 + Math.random() * 1300, delay: Math.random() * 500, fill: "forwards", easing: "cubic-bezier(.3,.1,.7,1)" }));
-  E.pose("golpe rie"); Son.triunfo(true); await E.espera(1500); $(".gano").remove(); $(".papeles").remove(); await suelta(E, y); E.di(azar(D().gane)); await E.espera(1000); if (premio) return juega(i, "premio"); secreto(i, false);
+  E.pose("golpe rie"); Son.triunfo(true); await E.espera(1500); $(".gano").remove(); $(".papeles").remove(); await suelta(E, y); E.di(premio ? D().cobro[0] : nueva(D().gane)); await E.espera(1000); if (premio) return juega(i, "premio"); secreto(i, false);
 }
 /* Los doce de hoy: todos los animales, en un orden que cambia cada día, hasta el tercer golpe. */
 const semilla = s => () => (s = Math.imul(s ^ s >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0, (s >>> 0) / 4294967296);
@@ -116,7 +118,7 @@ async function torre() {
 async function entrada() {
   A.dataset.i = 1; const E = escena(1, lenguas()); if (q.has("prueba")) window.__E = E; const d = D();
   try {
-    E.a.insertAdjacentHTML("beforeend", `<h1 class="nombre">Doce Animales</h1>`); E.a.classList.add("duelo", "intro"); E.z.className = "z ring"; E.z.innerHTML = `${patas(1)}<div class="yo">${YO}<b></b></div>`; $("#e .mazo").remove(); E.a.insertAdjacentHTML("beforeend", mazoDe(1)); const mz = $(".suyo"), yo = $(".yo");
+    E.a.insertAdjacentHTML("beforeend", `<h1 class="nombre">Doce Animales${lang === "es" ? "" : `<small>${U().casa}</small>`}</h1>`); E.a.classList.add("duelo", "intro"); E.z.className = "z ring"; E.z.innerHTML = `${patas(1)}<div class="yo">${YO}<b></b></div>`; $("#e .mazo").remove(); E.a.insertAdjacentHTML("beforeend", mazoDe(1)); const mz = $(".suyo"), yo = $(".yo");
     const boton = E.botones([d.aver]); (async () => { await E.espera(700); E.di(d.leo); E.pose("pillo"); await E.espera(1300); E.di(d.siacierto); E.pose("late"); await E.espera(1100); mz.style.setProperty("--l", 0); mz.classList.add("cae"); Son.aire(); await E.espera(130); Son.pio(); E.di(d.toma1); E.pose("pillo rie"); yo.classList.add("dolor"); yo.querySelector("b").innerHTML = "<i></i>"; E.a.classList.add("sacude"); })().catch(e => { if (e !== FUERA) throw e; });
     await boton; juega(1);
   } catch (e) { if (e !== FUERA) throw e; }

@@ -30,7 +30,7 @@ export default {
     tsub: "Un reto tras otro, con los animales que ya venciste.",
   },
   en: {
-    tmeta: "Last {n} and {x} comes today.", tcasi: "{n} short. {x} was about to come.", tcasi1: "One short! {x} was at the door.", tllega: "You did it! Look who came: {x}.", conoce: "Meet {x}",
+    tmeta: "Clear {n} to meet {x} today.", tcasi: "{n} more and you'd have met {x}.", tcasi1: "One more and you'd have met {x}!", tllega: "You did it! Look who came: {x}.", conoce: "Meet {x}",
     cobro: ["A deal's a deal…", "I was right. You know what's next.", "Come a little closer…", "This one's with love."],
     leo: "I know what you're thinking.",
     siacierto: "If I'm right…",

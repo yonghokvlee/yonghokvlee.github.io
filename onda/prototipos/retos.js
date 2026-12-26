@@ -48,7 +48,7 @@ async function conejo(E, n, L, X, r) {
 /* 4 dragón: dos montones de perlas; a ojo, dónde hay más. Desde la segunda ronda las grandes engañan. */
 const perlas = (n, g) => `<svg viewBox="0 0 150 150" aria-hidden="true">${revuelve(rango(0, 25)).slice(0, n).map(k => { const x = k % 5 * 28 + 19 + entre(-3, 3), y = (k / 5 | 0) * 28 + 19 + entre(-3, 3), t = g * (.85 + Math.random() * .3); return `<g transform="translate(${x} ${y}) scale(${t}) rotate(${entre(0, 80)})"><path fill="#F2F1EA" d="M-6-14L6-14 14-6 14 6 6 14-6 14-14 6-14-6Z"/><path fill="#A9CDBD" d="M6-14L14-6 14 6 6 14-6 14 4 4Z"/><path fill="#fff" d="M-8-6L-3-10 0-7-5-3Z"/></g>`; }).join("")}</svg>`;
 async function dragon(E, n, L, X, r) {
-  const N = [3, 3, 4][n]; let k = 0, mas, grande, c;
+  const N = [2, 3, 3][n]; let k = 0, mas, grande, c;
   const otra = () => { const a = entre(...[[5, 8], [7, 12], [10, 17]][n]), b = Math.max(a + 2, Math.round(a * [1.7, 1.45, 1.3][n])), lia = n && Math.random() < .7; mas = entre(0, 1); grande = lia ? 1 - mas : -1; c = mas ? [a, b] : [b, a]; E.z.querySelector(".montones").innerHTML = [0, 1].map(i => `<button data-m="${i}">${perlas(c[i], i === grande ? .98 : lia ? .6 : .8)}</button>`).join(""); E.z.querySelectorAll(".puntos i").forEach((x, i) => x.classList.toggle("on", i < k)); sol(`[data-m="${mas}"]`); };
   mesa(E, 4, `<div class="puntos">${"<i></i>".repeat(N)}</div><div class="montones"></div>`); E.di(L.pide[4]); await pasa(E, 700); otra();
   const R = await turno(E, [7, 7, 8][n] * r, fin => toca(E, ".montones button", x => { if (+x.dataset.m !== mas) return fin(false, { raro: +x.dataset.m === grande }); if (++k === N) return fin(true); otra(); }));
@@ -76,9 +76,9 @@ async function cabra(E, n, L, X, r, T) {
 }
 /* 8 mono: ahora es uno quien lo lee a él. Mira para un lado antes de voltear; primero dice la verdad, después al revés y al final depende de la cara. */
 async function mono(E, n, L, X, r) {
-  const N = 3; let k = 0, suma = 0, bien = true, tarde = 0; mesa(E, 8, `<div class="lados">${flecha("i")}<div class="puntos">${"<i></i>".repeat(N)}</div>${flecha("d")}</div>`); E.pose(""); E.di(L.pide[8]); if (!n) await pasa(E, 900); E.di(L.ojo[n]); await pasa(E, [1300, 1500, 1800][n], r); if (E.lento) await E.espera(2500);
+  const N = [2, 2, 3][n], cara2 = revuelve([true, false, Math.random() < .5]); let k = 0, suma = 0, bien = true, tarde = 0; mesa(E, 8, `<div class="lados">${flecha("i")}<div class="puntos">${"<i></i>".repeat(N)}</div>${flecha("d")}</div>`); E.pose(""); E.di(L.pide[8]); if (!n) await pasa(E, 900); E.di(L.ojo[n]); await pasa(E, [1300, 1500, 1800][n], r); if (E.lento) await E.espera(2500);
   while (bien && k < N) {
-    const mira = azar([-1, 1]), miente = n === 2 && Math.random() < .5, va = n === 1 || miente ? -mira : mira; E.pose(miente ? "pillo" : ""); E.gira(0); await E.espera(260 * r); Son.tambor(false); E.gira(mira * .75); await pasa(E, [620, 560, 640][n], r); if (E.lento) await E.espera(4000); if (!E.lento) E.gira(0); Son.tambor(true); E.di(L.lado); sol(`.fl.${va > 0 ? "d" : "i"}`);
+    const mira = azar([-1, 1]), miente = n === 2 && cara2[k], va = n === 1 || miente ? -mira : mira; E.pose(miente ? "pillo" : ""); E.gira(0); await E.espera(260 * r); Son.tambor(false); E.gira(mira * .75); await pasa(E, [620, 560, 640][n], r); if (E.lento) await E.espera(4000); if (!E.lento) E.gira(0); Son.tambor(true); E.di(L.lado); sol(`.fl.${va > 0 ? "d" : "i"}`);
     const R = await turno(E, [2.6, 2.2, 2][n] * r, fin => toca(E, ".fl", x => { x.classList.add("va"); fin(x.classList.contains("d") === va > 0); })); suma += R.ms; bien = R.bien; tarde = R.tarde; sol(null); E.gira(va); E.z.querySelectorAll(".puntos i")[k].classList.add(bien ? "on" : "mal"); if (bien) k++; await E.espera(bien ? 420 : 300); E.z.querySelectorAll(".fl").forEach(x => x.classList.remove("va"));
   }
   E.gira(0); return { bien, ms: suma / Math.max(1, k + !bien), tarde, raro: !bien && !k };
