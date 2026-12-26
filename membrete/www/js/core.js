@@ -99,7 +99,8 @@ export function memoria(docs, fijos = {}) {
     if (d.cli?.n) { const k = normal(d.cli.n), v = cli.get(k); if (!v) cli.set(k, { n: d.cli.n }); }
     for (const l of d.lineas || []) if (l.d) { const k = normal(l.d), v = reng.get(k); if (fijos[k]?.x > d.mod) continue; if (v) { v.v++; if (v.p == null && l.p != null) { v.p = l.p; v.mon = d.mon; v.u = l.u; } } else reng.set(k, { d: l.d, p: l.p, mon: d.mon, u: l.u, v: 1 }); }
   }
-  for (const [k, f] of Object.entries(fijos)) if (f.d) reng.set(k, { ...f, u: f.u, v: (reng.get(k)?.v || 0) + 1 });
+  // s: precio de un renglón que se quitó de una hoja; vale mientras no haya otro más nuevo
+  for (const [k, f] of Object.entries(fijos)) if (f.d && !(f.s && reng.get(k)?.p != null)) reng.set(k, { ...f, u: f.u, v: (reng.get(k)?.v || 0) + 1 });
   return { renglones: [...reng.values()], clientes: [...cli.values()] };
 }
 export const busca = (lista, q, campo) => { q = normal(q); if (!q) return lista; const a = [], b = []; for (const x of lista) { const s = normal(x[campo]); if (s === q) continue; if (s.startsWith(q)) a.push(x); else if (s.includes(' ' + q)) b.push(x); } return [...a, ...b]; };
