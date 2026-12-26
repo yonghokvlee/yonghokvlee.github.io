@@ -1,0 +1,37 @@
+name: chompi-android
+# Chompi Bus en el WebView de un Android viejo y de uno nuevo.
+on:
+  push:
+    branches: ["claude/project-thread-aiytjm"]
+    paths: ["puchica/prototipos/brocha/index.html", "puchica/prototipos/brocha/emulador.sh", ".github/workflows/chompi-android.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: chompi-android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  emulador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 34]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - name: Permitir KVM
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim
+          working-directory: puchica/prototipos/brocha
+          script: bash emulador.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "chompi-android-${{ matrix.api }}", path: puchica/prototipos/brocha/pruebas }
