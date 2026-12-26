@@ -12,10 +12,3 @@ export function adivina(h) {
   for (const v of voces) { let ok = 1, n = 2; for (let i = cola; i < h.length; i++) { ok += (v(h.slice(0, i)) > .5) === (h[i].d > 0) ? 1 : 0; n++; } const q = v(h); s += Math.log(q / (1 - q)) * Math.max(.1, ok / n - .3); }
   return Math.abs(s) < .02 ? (Math.random() < .5 ? -1 : 1) : s > 0 ? 1 : -1;
 }
-// La maña más marcada de la partida, con la cuenta real.
-export function mania(h) {
-  const m = (k, f) => { let a = 0, b = 0; h.forEach((x, i) => { const r = f(x, h[i - 1], i); if (r === null) return; b++; if (r) a++; }); return { k, a, b, z: b < 3 ? -9 : (a / b - .5) * Math.sqrt(b) }; };
-  const pr = (g, igual) => (x, y) => !y || y.g !== g ? null : (x.d === y.d) === igual;
-  const l = [m("repite", pr(1, true)), m("inquieto", pr(1, false)), m("cambia", pr(0, false)), m("terco", pr(0, true)), m("izq", x => x.d < 0), m("der", x => x.d > 0), m("zigzag", (x, y) => y ? x.d !== y.d : null)].filter(x => x.a / x.b >= .65).sort((a, b) => b.z - a.z);
-  return l[0] && l[0].z > .3 ? l[0] : { k: "nada", a: 0, b: h.length };
-}

@@ -43,18 +43,18 @@ async function caballo(E, t) {
 const COLA = `<svg viewBox="0 0 90 120" aria-hidden="true"><path fill="#16181A" opacity=".25" d="M26 124L20 78 34 48 58 40 66 50 46 60 40 82 50 124Z" transform="translate(4 3)"/><path fill="#5E7D3E" d="M22 124L18 76 32 46 58 38 64 50 44 60 38 82 48 124Z"/><path fill="#9FB56F" d="M22 124L18 76 24 62 30 84 36 124Z"/><path fill="#F6C445" d="M44 14L54 10 72 56 62 60Z"/><path fill="#E5437A" d="M44 14L54 10 51 2 41 6Z"/><path fill="#F2F1EA" d="M62 60L72 56 71 68Z"/><path fill="#16181A" d="M68 65L72 63 71 68Z"/></svg>`;
 async function serpiente(E, t, G, X, S) {
   const n = S.serpiente.length, dio = []; let pescas = 0, falla = 0; E.z.className = "z tela baja2"; E.di(t.a); await E.espera(2300);
-  for (let k = 0; pescas < 2; k++) {
+  for (let k = 0; pescas < 2 && k < 3; k++) {
     const q = G.duda = ((G.duda ?? -1) + 1) % n; E.z.innerHTML = `<div class="tres"><span class="sobre">${sobre("")}</span></div><div class="hoja"></div>`; const so = E.z.querySelector(".sobre"), hoja = E.z.querySelector(".hoja"); E.di(t.escribe[k % 4]); E.pose("pillo"); await E.espera(250); so.classList.add("llega"); Son.papel(); await E.espera(1200);
-    E.pose(""); E.di(S.serpiente[q][0]); hoja.innerHTML = `<div class="frases cuatro2">${S.serpiente[q][1].map((x, i) => `<button data-f="${i}">${x[0]}</button>`).join("")}</div>`; const x = await E.toca(hoja, "button"), p = +x.dataset.f; x.classList.add("el"); hoja.querySelectorAll("button").forEach(b => (b.disabled = true)); dio.push(p); E.pose("td"); E.gira(azar([-1, 1]) * .8); if (falla) E.di(falla > 1 ? t.guia : t.pista[0]);
-    const lado = azar([0, 1, 2]); E.z.insertAdjacentHTML("beforeend", `<button class="cola" style="left:${[4, 38, 72][lado]}%" aria-label="?">${COLA}</button>`); const c = E.z.querySelector(".cola"); Son.papel(); let si = false; await Promise.race([E.toca(E.z, ".cola").then(() => { si = true; }), E.espera(E.lento ? 9000 : 2300 + falla * 900)]);
+    E.pose(""); E.di(S.serpiente[q][0]); hoja.innerHTML = `<div class="frases cuatro2">${S.serpiente[q][1].map((x, i) => `<button data-f="${i}">${x[0]}</button>`).join("")}</div>`; const x = await E.toca(hoja, "button"), p = +x.dataset.f; x.classList.add("el"); hoja.querySelectorAll("button").forEach(b => (b.disabled = true)); dio.push(p); E.pose("td"); E.gira(azar([-1, 1]) * .8); const fija = k === 2 && !pescas; if (falla) E.di(fija ? t.guia : t.pista[0]);
+    const lado = azar([0, 1, 2]); E.z.insertAdjacentHTML("beforeend", `<button class="cola" style="left:${[4, 38, 72][lado]}%" aria-label="?">${COLA}</button>`); const c = E.z.querySelector(".cola"); Son.papel(); let si = false; await Promise.race([E.toca(E.z, ".cola").then(() => { si = true; }), E.espera(fija ? 9e5 : E.lento ? 9000 : 2300 + falla * 900)]);
     E.gira(0); if (si) { c.classList.add("zas"); E.di(t.cola[pescas++]); await E.golpe(); E.pose("asusta"); await E.espera(900); } else falla++; c.classList.add("baja3"); await E.espera(250);
     E.z.className = "z"; E.di(si ? "" : t.ve[(falla - 1) % 3]); E.pose("pillo"); E.z.innerHTML = `<div class="papel dicho"><small>${S.cita(S.serpiente[q][1][p][0])}</small><p>${S.serpiente[q][1][p][1]}</p></div>`; if (!await E.botones([S.si, S.no], "dos")) G.yo = [{ i: 5, q, p }, ...G.yo.filter(y => y.i !== 5 || y.q !== q || y.p !== p)].slice(0, 60); E.z.className = "z tela baja2"; E.z.innerHTML = "";
   }
-  E.z.className = "z"; E.di(t.fin); await E.golpe(); E.pose("td"); await E.espera(1700); return "pillada";
+  E.z.className = "z"; E.di(t.fin); for (; pescas < 3; pescas++) await E.golpe(); E.pose("td"); await E.espera(1700); return "pillada";
 }
-/* 1 buey: dieciocho palabras en tres faroles; cada respuesta deja 6, 2 y 1. */
+/* 1 buey: doce palabras en tres faroles; cada respuesta deja 4, 2 (o 1) y 1. */
 async function buey(E, t, G, X) {
-  const orden = revuelve(COSAS), dentro = [0, 1, 2].map(() => revuelve([0, 1, 2])), donde = orden.map((k, i) => { const a = Math.floor(i / 6), b = i % 3; return { k, en: [a, b, (Math.floor(i % 6 / 3) + a + b) % 3].map((v, r) => dentro[r][v]) }; }), dio = [];
+  const viejas = Object.entries(G.dichas).filter(([, n]) => n % 3).map(([k]) => k), orden = [...revuelve(COSAS.filter(k => !viejas.includes(k))), ...viejas].slice(0, 12), dentro = [0, 1, 2].map(() => revuelve([0, 1, 2])), donde = orden.map((k, i) => { const a = Math.floor(i / 4), b = i % 4; return { k, en: [a, (a + b) % 3, (b + (b > 2) + 2 * a) % 3].map((v, r) => dentro[r][v]) }; }), dio = [];
   E.di(t.a);
   while (dio.length < 3) {
     E.z.className = "z tela alta"; E.z.innerHTML = `${patas(1)}<div class="fas">${revuelve(donde).reduce((l, x) => (l[x.en[dio.length]].push(x.k), l), [[], [], []]).map((l, i) => `<button class="fa f${i}" data-f="${i}"><i></i>${l.map(k => `<span>${X[k][0]}</span>`).join("")}<i></i></button>`).join("")}</div>`;
@@ -134,11 +134,11 @@ async function cabra(E, t) {
 async function gallo(E, t) {
   E.di(t.a); await E.botones([t.ya]); $("#e").classList.add("nada"); E.z.innerHTML = `<div class="ciego"><b>+</b>${cara(9)}</div>`; E.di(t.b); let v = await E.botones([t.fue, t.sigue]); if (v) { E.di(t.ayuda); v = await E.botones([t.fue, t.sigue]); } $("#e").classList.remove("nada"); E.z.innerHTML = ""; E.pose(v ? "asusta" : "pillo rie"); Son.triunfo(!v); E.di(v ? t.nada : t.fin); await E.espera(v ? 2200 : 1700); if (v) return "fallo";
 }
-export const TRUCO = [rata, buey, tigre, conejo, dragon, serpiente, caballo, cabra, async (E, t, G) => await cham(E, t, G) ? "gana" : null, gallo, perro, cerdo];
+export const TRUCO = [rata, buey, tigre, conejo, dragon, serpiente, caballo, cabra, cham, gallo, perro, cerdo];
 
 // La prueba: se ve en la mesa cómo se hizo, con lo que la persona acaba de jugar.
 export const PRUEBA = {
-  1: () => `<div class="orden gr3"><span>18</span><span>6</span><span>2</span><span class="on">1</span></div>`,
+  1: () => `<div class="orden gr3"><span>12</span><span>4</span><span>2</span><span class="on">1</span></div>`,
   6: () => `<div class="patio mini">${rango(0, 9).map(i => `<span class="${i % 2 ? "az" : "ro"}"><i></i></span>`).join("")}</div>`,
   11: () => memo.tabla ? memo.tabla.replace('class="tabla"', 'class="tabla ver"') : "",
 };
