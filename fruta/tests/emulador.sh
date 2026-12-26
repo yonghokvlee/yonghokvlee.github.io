@@ -43,6 +43,6 @@ adb shell dumpsys gfxinfo $A reset >/dev/null || true
 for v in 1 2 3 4 5 6; do toca 80 70; sleep 1; toca 80 70; sleep 1; done; foto juega
 adb shell dumpsys gfxinfo $A | grep -E "Total frames|Janky|percentile" | tee pruebas-android/cuadros.txt || true
 adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am start -n $A/.MainActivity; sleep 3; foto vuelve
-adb shell input keyevent KEYCODE_BACK; sleep 2; foto atras; adb shell dumpsys activity activities | grep ResumedActivity | grep -q $A || { echo "ATRÁS CERRÓ EL JUEGO"; exit 1; }
+adb shell input keyevent KEYCODE_BACK; sleep 2; foto atras; adb shell dumpsys activity activities | grep ResumedActivity | grep -q $A || { echo "ATRÁS CERRÓ EL JUEGO"; adb logcat -d | grep -iE "capacitor|chromium|ActivityTaskManager.*plucoco" | tail -40; exit 1; }
 adb logcat -d > pruebas-android/log.txt; if grep -E "chromium.*(Uncaught|ERROR:CONSOLE)" pruebas-android/log.txt; then exit 1; fi
 ! adb logcat -d -b events | grep -E "am_anr|am_crash" | grep $A

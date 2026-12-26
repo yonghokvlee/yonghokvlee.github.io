@@ -1,5 +1,7 @@
 import 'pixi.js/unsafe-eval'; // sin eval: algunas páginas y aplicaciones lo prohíben
 import { Application } from 'pixi.js';
+import { Capacitor } from '@capacitor/core';
+import { App as Aparato } from '@capacitor/app';
 import { cargarBase, datos } from './vista/cargar.js';
 import { Portada, Intro, Elegir, Final } from './vista/portada.js';
 import { Control } from './control.js';
@@ -31,9 +33,9 @@ ui.alJugar = () => {
   ui.telon(async () => { let ido = false; const sigue = () => { if (ido) return; ido = true; ui.telon(elegir); }; const e = await Intro.abrir(app, sigue); cambiar(e); ui.poner('<button style="position:absolute;inset:0;width:100%" aria-label="Seguir"></button>').addEventListener('click', () => { if (e.t > 0.6) sigue(); }); });
 };
 // Botón de atrás del teléfono: cierra lo que esté abierto o pone pausa; desde la portada, sale.
-window.Capacitor?.Plugins?.App?.addListener('backButton', () => {
+if (Capacitor.isNativePlatform()) Aparato.addListener('backButton', () => {
   if (ui.hablo) return; if (juego.escena && !juego.pausa) return ui.pausa();
-  const v = ui.capa.querySelector('#v'); if (juego.escena && v) return v.click(); if (juego.escena) return; window.Capacitor.Plugins.App.exitApp();
+  const v = ui.capa.querySelector('#v'); if (juego.escena && v) return v.click(); if (juego.escena) return; Aparato.exitApp();
 });
 cambiar(await Portada.abrir(app, G.animal || 'coati')); ui.portada(); tocar('portada');
 if (import.meta.env.DEV || location.hash === '#prueba') Object.assign(window, { app, juego, ui, G, control });
