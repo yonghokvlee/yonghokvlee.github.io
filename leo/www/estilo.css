@@ -204,3 +204,6 @@ summary { min-height: 48px; line-height: 48px; text-decoration: underline; text-
 @media (max-width: 350px) { .festejo .bandeja button { font-size: 18px; } .festejo .bandeja .mas { flex-basis: 38px; } .festejo .bandeja { gap: 5px; } }
 @keyframes paseo-b { 0%, 50%, 100% { translate: 0 -24%; } 25% { translate: 45% -28%; } 75% { translate: -45% -28%; } } .festejo .h-paseo .lleva { animation-name: paseo-c; } @keyframes paseo-c { 0%, 50%, 100% { translate: 0 0; } 25% { translate: 45% -4%; } 75% { translate: -45% -4%; } }
 .h-duerme:has(.l-pies) .bicho { position: relative; z-index: 1; translate: 0 -12%; } .festejo .fila-i.delante { height: 45cqh; }
+.llevada.palabra { width: auto; height: auto; padding: 6px 12px 10px; font: 400 26px/1 Leer, sans-serif; background: var(--papel); border: 3px solid var(--anil); white-space: nowrap; } .llevada.palabra b { font-weight: 400; } .bandeja button { touch-action: none; }
+.llama-o { animation: llama 1.6s infinite; } .inv.h-vuela .bicho { animation: vuela-h 2.6s infinite ease-in-out; } @keyframes vuela-h { 0%, 100% { transform: translateY(-18%) rotate(-6deg); } 50% { transform: translateY(-48%) rotate(6deg); } }
+.festejo .viene[hidden][hidden] { display: none !important; } .festejo .pedido .inv .bicho { height: 74%; }

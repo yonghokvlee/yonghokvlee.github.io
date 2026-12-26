@@ -5,7 +5,7 @@ const L = s => new Set(s.split(" ")), CASOS = [
   [L("café"), { v: "toma", h: "corre", donde: "boca" }], [L("limón sal"), { v: "prueba", h: "pica", donde: "boca" }], [L("barco tren"), { v: "va en", h: "paseo", donde: "pies" }],
   [L("globo barrilete nube"), { v: "vuela con", h: "vuela", donde: "alto" }], [L("guitarra"), { v: "baila con", h: "baila", donde: "lado" }], [L("nota"), { v: "canta", h: "baila", donde: "alto" }],
   [L("pelota"), { v: "juega con", h: "salta", donde: "lado" }], [L("sombrero corona casco"), { v: "usa", h: "luce", donde: "cabeza" }], [L("maleta paquete"), { v: "abre", h: "abre", donde: "lado" }],
-  [L("dado"), { v: "tira", h: "tira", donde: "lado" }], [L("cama"), { v: "duerme en", h: "duerme", donde: "pies" }], [L("luna sol"), { v: "ve", h: "luce", donde: "alto" }]
+  [L("dado"), { v: "tira", h: "tira", donde: "lado" }], [L("cama"), { v: "duerme en", h: "duerme", donde: "pies" }], [L("mapa llave"), { v: "busca", h: "paseo", donde: "lado" }], [L("casa"), { v: "vive en", h: "luce", donde: "alto" }], [L("moneda copa"), { v: "gana", h: "salta", donde: "alto" }], [L("rosa"), { v: "cuida", h: "luce", donde: "lado" }], [L("luna sol"), { v: "ve", h: "luce", donde: "alto" }]
 ], TIENE = { v: "tiene", h: "luce", donde: "lado" };
 export const pasa = w => CASOS.find(([s]) => s.has(w))?.[1] || TIENE;
 export const frase = w => [pasa(w).v, pasa(w).v === "va en" || w === "café" ? "" : articulo(w), w].filter(Boolean).join(" "); // "come sopa", "va en barco", "usa un sombrero"
