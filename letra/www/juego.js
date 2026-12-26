@@ -1,3 +1,4 @@
+import "./antes.js";
 import V, { TRAGON, visita, hoy } from "./vecinos.js"; import { T as TT, VEC, PRENDAS, nombreVisita, diceVisita } from "./textos.js"; import * as Re from "./reglas.js"; import { crea, lugar, recientes } from "./duelo.js";
 import { cabeza, bocaDe, decora, TINTA, mezcla } from "./caras.js"; import { cosa, prepara, texto, rayos, lengua, tragon, lonchera, CACHE } from "./pinta.js"; import * as So from "./sonido.js"; import { S } from "./sonido.js"; import { hojaAjustes, hojaPrivacidad, hojaCreditos } from "./hojas.js";
 const $ = q => document.querySelector(q), cv = $("#c"), x = cv.getContext("2d"), M = Math, R = M.random, Q = new URLSearchParams(location.search), lim = (v, a, b) => M.max(a, M.min(b, v)), mez = (a, b, t) => a + (b - a) * t, el = a => a[R() * a.length | 0], f = (s, ...a) => a.reduce((s, v) => s.replace("{}", v), s);
@@ -181,8 +182,10 @@ export const atras = () => { if (!$("#hoja").hidden) { cierra(); return true; } 
 // Android: el botón de atrás hace lo mismo que la casita, y desde el edificio sale de la app.
 const nativa = globalThis.Capacitor?.isNativePlatform?.() && globalThis.capacitorExports.registerPlugin("App"); if (nativa) nativa.addListener("backButton", () => { if (!atras()) nativa.exitApp(); });
 So.calla(G.mudo); So.ponMusica(G.musica);
-await Promise.all([document.fonts.load("20px Alfa", "A"), document.fonts.load("20px Jua", "가A"), document.fonts.load("700 20px Atk", "A")]).catch(() => {}); mide(); for (const k of ["1f336", "1f381"]) prepara(k);
+Promise.all([document.fonts.load("20px Alfa", "A"), document.fonts.load("20px Jua", "가A"), document.fonts.load("700 20px Atk", "A")]).catch(() => {}).then(() => { // sin «await» suelto: los WebView viejos no lo entienden
+mide(); for (const k of ["1f336", "1f381"]) prepara(k);
 G.piso || G.perd[1] ? edificio(camDe(sig())) : portada(); const calienta = () => { const o = Re.COSAS.find(o => !CACHE[o.k]); if (o) { prepara(o.k); setTimeout(calienta, 14); } }; setTimeout(calienta, 400);
 window.__J = { paso, dibuja, toca, d: () => d, pant: () => pant, G: () => G, puerta: n => puerta(V[n - 1], n), pelea, visita: () => puerta(deHoy(), 0), geo, camara, edificio };
 let u0 = performance.now(), lentos = 0; if (!Q.has("m")) { const c = a => { const dt = M.min(.05, (a - u0) / 1000); u0 = a; if (nit > 1.1 && tp > 1 && (lentos = M.max(0, lentos + (dt > .028 ? 1 : -1))) > 40) { lentos = 0; nit = nit > 1.5 ? 1.4 : 1; mide(); } // teléfono lento: menos nitidez, más fluidez
     paso(dt); dibuja(); requestAnimationFrame(c); }; requestAnimationFrame(c); } else { paso(.01); dibuja(); }
+});
