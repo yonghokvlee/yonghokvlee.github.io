@@ -12,7 +12,7 @@
       "web"
     ],
     "android": {
-      "package": "com.yonghokvlee.pidevias",
+      "package": "app.patiolila.pidevias",
       "versionCode": 1,
       "allowBackup": false,
       "adaptiveIcon": {

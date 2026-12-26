@@ -1,4 +1,4 @@
-appId: com.yonghokvlee.pidevias
+appId: app.patiolila.pidevias
 ---
 - launchApp: { clearState: true }
 - extendedWaitUntil: { visible: { id: "empezar" }, timeout: 60000 }

@@ -15,9 +15,9 @@ al_salir() {
 }
 trap al_salir EXIT
 sleep 5; maestro test tests/maestro/recorrer.yaml --test-output-dir pruebas
-for _ in 1 2 3 4 5; do adb shell am start -S -W com.yonghokvlee.pidevias/.MainActivity | grep TotalTime; sleep 3; done | tee pruebas/arranque.txt
+for _ in 1 2 3 4 5; do adb shell am start -S -W app.patiolila.pidevias/.MainActivity | grep TotalTime; sleep 3; done | tee pruebas/arranque.txt
 # Letra del teléfono al 130 %
-adb shell settings put system font_scale 1.3; adb shell am force-stop com.yonghokvlee.pidevias; adb shell monkey -p com.yonghokvlee.pidevias -c android.intent.category.LAUNCHER 1; sleep 7
+adb shell settings put system font_scale 1.3; adb shell am force-stop app.patiolila.pidevias; adb shell monkey -p app.patiolila.pidevias -c android.intent.category.LAUNCHER 1; sleep 7
 adb exec-out screencap -p > pruebas/7-letra-grande.png
 test -z "$(adb logcat -d -b crash)"
-test -z "$(adb logcat -d | grep 'ANR in com.yonghokvlee.pidevias')"
+test -z "$(adb logcat -d | grep 'ANR in app.patiolila.pidevias')"
