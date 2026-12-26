@@ -29,7 +29,7 @@ jobs:
       - run: |
           mkdir -p pruebas
           A=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
-          "$A" dump badging android/app/build/outputs/apk/debug/app-debug.apk | grep -E "^(package|uses-permission|targetSdk|minSdk|application-label)" | tee pruebas/paquete.txt
+          "$A" dump badging android/app/build/outputs/apk/debug/app-debug.apk | grep -E "^(package|uses-permission|targetSdk|minSdk|application-label(-en|-ko|-es)?:)" | tee pruebas/paquete.txt
           ! grep -iE "AD_ID|ADSERVICES" pruebas/paquete.txt
           ls -l android/app/build/outputs/apk/debug/app-debug.apk | tee -a pruebas/paquete.txt
       - uses: actions/upload-artifact@v6

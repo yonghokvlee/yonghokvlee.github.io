@@ -4,7 +4,7 @@
 🍋|limón|lemon|레몬
 🍌|banano,plátano,guineo,banana|banana|바나나
 🍉|sandía|watermelon|수박
-🍇|uvas|grapes|포도
+🍇|uvas,moras|grapes,blackberries|포도
 🍓|fresa|strawberry|딸기
 🍒|cerezas|cherries|체리
 🥭|mango|mango|망고
@@ -36,7 +36,7 @@
 🍫|chocolate|chocolate,candy bar|초콜릿
 🍰|pastel,torta,queque|cake,shortcake,slice|케이크
 🍯|miel|honey,pot|꿀
-🥛|leche,vaso|milk,glass|우유
+🥛|leche,vaso,agua|milk,glass,water|우유,물,컵,잔
 ☕|café,taza|coffee,cup,tea,mug|커피,찻잔,차
 🍜|sopa,ramen,fideos,caldo|noodles,ramen,soup|라면,국수,우동
 🍣|sushi|sushi|초밥,스시
@@ -88,7 +88,7 @@
 🦥|perezoso|sloth|나무늘보
 🦔|erizo,puercoespín|hedgehog,porcupine|고슴도치
 🐿️|ardilla|squirrel,chipmunk|다람쥐,청설모
-🦎|lagartija,iguana,cutete,lagarto,reptil|lizard,gecko,reptile|도마뱀,이구아나,파충류
+🦎|lagartija,iguana,cutete,lagarto,salamandra,reptil|lizard,gecko,salamander,newt,reptile|도마뱀,도롱뇽,이구아나,파충류
 🦖|dinosaurio,tiranosaurio|dinosaur,t-rex|공룡,티라노사우루스
 🐉|dragón|dragon|용,드래곤
 🚗|carro,auto,coche|car|자동차,차
@@ -171,7 +171,7 @@
 🔔|campana|bell|종,방울,벨
 ⚽|pelota,balón|ball,soccer ball,football|축구공,공
 🏀|pelota,balón|basketball,ball|농구공,공
-🎲|dado|dice,die|주사위
+🎲|dado|die,dice|주사위
 🧸|oso,peluche,muñeco,juguete|teddy bear,bear|곰인형,인형,테디베어,곰
 🪁|barrilete,cometa,papalote,volantín|kite|연
 🤖|robot|robot|로봇

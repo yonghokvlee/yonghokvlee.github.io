@@ -20,7 +20,7 @@ export const clase = (g, o) => {
   if (g.tipo === "letra") return conL(g.l, o);
   if (g.tipo === "fin") { const b = o.n.map(w => final(w) === g.f), t = b.filter(Boolean).length; return t === b.length ? 1 : t ? null : 0; }
   if (g.tipo === "menos") return o.l.every(a => a === g.l) ? 0 : conL(g.l, o) === 0 ? 1 : null;
-  if (g.tipo === "cat") return enCat(g.cat, o);
+  if (g.tipo === "cat") return enCat(g.cat, o); if (g.tipo === "menosC") { const q = enCat(g.cat, o); return q === null ? null : 1 - q; }
   const a = conL(g.l, o), b = g.tipo === "dos" ? conL(g.l2, o) : enCat(g.cat, o);
   if (g.tipo === "dos") return a === 1 || b === 1 ? 1 : a === null || b === null ? null : 0;
   return a === null || b === null ? null : a && b;
@@ -35,10 +35,10 @@ export const antojo = (tipos, usadas = [], facil = false, r = Math.random) => {
   const el = a => a[r() * a.length | 0];
   for (let k = 0; k < 200; k++) {
     const tipo = el(tipos), libres = LETRAS.filter(l => k > 60 || !usadas.includes(l)), f = facil ? libres.filter(l => FACIL[L].includes(l)) : libres, l = el(f.length ? f : LETRAS), g = { tipo: tipo === "color" ? "cat" : tipo, l, l2: el(LETRAS), f: el(FINES[L]), cat: el(tipo === "catL" ? ["animal", "comida"] : Object.keys(CATS).filter(c => (tipo === "color") === ["rojo", "amarillo", "verde"].includes(c))), o: el(COSAS.filter(o => L === "ko" ? o.n[0].length > 1 && o.n[0].length < 6 && !FEAS.has(esqueleto(o.n[0])) : /^\p{L}{5,9}$/u.test(o.n[0]) && !FEAS.has(esqueleto(o.n[0])))) };
-    if (tipo === "dos" && (g.l === g.l2 || FEAS.has(g.l + g.l2))) continue; if (["cat", "color"].includes(tipo) && k < 60 && usadas.includes(g.cat)) continue;
-    g.id = { cat: g.cat, color: g.cat, fin: "f" + g.f, catL: g.cat + g.l, nombre: g.o.k, grande: "grande", dos: g.l + g.l2 }[tipo] || g.l; if (k < 60 && usadas.includes(g.id)) continue;
+    if (tipo === "dos" && (g.l === g.l2 || FEAS.has(g.l + g.l2))) continue; if (tipo === "menosC" && !["animal", "comida", "ropa"].includes(g.cat)) continue; if (["cat", "color", "menosC"].includes(tipo) && k < 60 && usadas.includes(g.cat)) continue;
+    g.id = { cat: g.cat, color: g.cat, menosC: g.cat, fin: "f" + g.f, catL: g.cat + g.l, nombre: g.o.k, grande: "grande", dos: g.l + g.l2 }[tipo] || g.l; if (k < 60 && usadas.includes(g.id)) continue;
     if (tipo === "grande") return { ...g, si: COSAS, no: COSAS };
-    const si = COSAS.filter(o => clase(g, o) === 1), no = COSAS.filter(o => clase(g, o) === 0); if (tipo !== "nombre" && (si.length < (tipo === "catL" ? 4 : 5) || no.length < 5)) continue;
+    const si = COSAS.filter(o => o.k !== "1f4a9" && clase(g, o) === 1), no = COSAS.filter(o => clase(g, o) === 0); if (tipo !== "nombre" && (si.length < (tipo === "catL" ? 4 : 5) || no.length < 5)) continue;
     return { ...g, si, no };
   }
   throw new Error("sin antojo");
