@@ -46,6 +46,8 @@ export async function tocar(n, forzar) {
   } catch { /* sin música se juega igual */ }
 }
 // Segundos de música desde que empezó, contando lo que tarda el parlante. Sirve para los árboles con ritmo.
+// En el frenesí la canción también corre.
+export function acelerar(k) { if (musica) musica.s.playbackRate.setTargetAtTime(k, ctx.currentTime, 0.12); }
 export const compas = () => (musica && ctx?.state === 'running' ? ctx.currentTime - musica.t0 - (ctx.outputLatency || ctx.baseLatency || 0) : null);
 // Ambiente que suena mientras se está dentro de algo: viento, lava, agua.
 const lazos = {};

@@ -1,10 +1,13 @@
 // Escenas cortas sin reglas: la portada, el cuarto del pepino y la elección de animal.
 import { Container, Sprite, TilingSprite, Text, Graphics } from 'pixi.js';
-import { T, datos, cargarAnimal, cargarFondo, cargarInicio, cargarFinal } from './cargar.js';
+import { T, datos, cargarAnimal, cargarFondo, cargarInicio, cargarFinal, cargarMesa } from './cargar.js';
 import { Cinta } from './malla.js';
 import { Marioneta, Vecino } from './rig.js';
-import { verduraViva } from './extras.js';
-import { son } from '../sonido.js';
+import { verduraViva, VECINO, ponerSombrero } from './extras.js';
+import { PLATOS, platoDe } from '../platos.js';
+import { ZONAS } from '../niveles/recetas.js';
+import { G } from '../guardar.js';
+import { son, nota } from '../sonido.js';
 import { L } from '../textos.js';
 
 const S = Math.sin;
@@ -99,5 +102,45 @@ export class Final extends Base {
     const t = this.t, u = Math.min(1, t / 17), e = u * u * (3 - 2 * u), x = 30 + (this.W - this.vw - 60) * e; this.g.x = -x; for (const [s, f] of this.capas) s.tilePosition.x = -x * f; for (const o of this.bailan) o.f(dt, t);
     const k = Math.min(3, Math.floor(t / 5)), tx = k < 3 ? L.x.final[k] : L.x.fin; if (this.txt.text !== tx) { this.txt.text = tx; this.tt = t; if (k === 3) { this.txt.style.fontSize = 44; son('flor', { v: 0.9 }); this.fin(); } } this.txt.scale.set(Math.min(1, 0.7 + (t - this.tt) * 2.2));
     for (const p of this.petalos) { p.y = (p.y + p.v * dt) % 1; p.s.position.set((p.x + S(t + p.x * 9) * 0.03) * this.vw, p.y * this.vh); p.s.rotation = t * 2 + p.x * 9; }
+  }
+}
+
+// La mesa de cada región: un plato por árbol. El que se acaba de ganar cae del cielo y los invitados lo celebran.
+export const LUGAR = (i) => { const f = i < 5 ? 0 : i < 10 ? 1 : 2, n = f === 2 ? 4 : 5; return [((i - f * 5) - (n - 1) / 2) * (f === 2 ? 100 : 83), 236 - f * 118, f]; };
+export class Mesa extends Base {
+  static async abrir(app, op) { const otros = ['capibara', 'rana', 'jaguar', 'coati'].filter((a) => a !== op.animal); await cargarMesa(op.z, [op.animal, otros[op.z % 3]]); return new Mesa(app, op, otros[op.z % 3]); }
+  // z: región · nuevo: árbol que se acaba de terminar · hechos: función · sigue: el próximo árbol · jefe: ya se venció
+  constructor(app, { z, animal, nuevo, hechos, sigue, jefe }, otro) {
+    super(app); this.z = z; this.capas = []; this.nuevo = nuevo; const dat = datos['platos/platos'].piezas, P = PLATOS[z], ids = P.map((_, i) => `r${z}a${i + 1}`), n = this.n = ids.filter(hechos).length;
+    for (const [c, f] of z === 1 ? [['cielo', 0], ['mar', 0.3], ['selva', 0.28]] : [['cielo', 0], ['lejos', 0.09], ['medio', 0.25]]) { const t = T[`fondo${z}/${c}.webp`]; if (!t) continue; const s = new TilingSprite({ texture: t, width: 3000, height: t.height }); s.tilePosition.x = -340; this.raiz.addChild(s); this.capas.push([s, f, c]); }
+    const g = this.g = new Container(), a = (z > 1 ? 'arbol' + z : 'arbol') + '/'; this.raiz.addChild(g);
+    const ti = new TilingSprite({ texture: T[a + 'tierra.webp'], width: 3000, height: 900 }), pa = new TilingSprite({ texture: T[a + 'pasto.webp'], width: 3000, height: 80 }); ti.position.set(-1500, 304); pa.position.set(-1500, 252); g.addChild(ti, pa);
+    // Invitados: llegan de a poco y asoman detrás de la mesa
+    this.inv = []; const V = ZONAS[z].V, lista = [[1, 'v', VECINO[z]], [3, 'a', otro], [5, 'v', 'tortuga'], [jefe ? 0 : 99, 'h', V[0]], [8, 'v', 'tuca'], [jefe ? 11 : 99, 'h', V[1]]].filter(([k]) => n >= k), X = [0, -150, 150, -76, 78, 210];
+    lista.forEach(([k, t, id], i) => { let o; if (t === 'a') { const m = new Marioneta(id); o = { r: m.raiz, f: (dt, w) => m.animar(dt, { estado: 'suelo', vx: 0, vy: 0, quieto: 0, reaccion: w ? 'fiesta' : null, tr: this.t, dr: 1e9, cara: w ? 'feliz' : undefined }) }; } else if (t === 'v') { const v = new Vecino(id); o = { r: v.raiz, f: (dt, w) => v.mover(dt, { feliz: w, habla: w && id === 'tuca' }) }; } else { const v = verduraViva(id); o = { r: v.raiz, f: (dt, w) => v.bailar(w ? this.t * 9 + i : this.t * 1.7 + i) }; } o.y = (i % 2 ? 4 : 16) - (id === 'tortuga' ? 40 : 0) - (n > 10 ? 40 : 0); o.x = X[i]; o.r.position.set(o.x, o.y); g.addChild(o.r); if (k === n && nuevo) { o.entra = 1; o.r.visible = false; } this.inv.push(o); });
+    // Mesa de tres pisos con mantel
+    const m = new Graphics(), C = [[0xff9a2e, 0x55b85c], [0x5cc4c0, 0xfff4dc], [0xe8705a, 0xffd84a], [0x8f7fd8, 0xff8ac0], [0xffa0c0, 0xfff4dc], [0xff5cae, 0xffd84a], [0xff7a3d, 0x7d1420], [0x9be36a, 0xffe14d]][z - 1];
+    for (const [y, w] of [[0, 222], [118, 226], [236, 230]]) { m.roundRect(-w + 12, y + 8, 18, y === 236 ? 62 : 118, 5).fill(0x7a4526).stroke({ width: 4.5, color: 0x4a2618 }).roundRect(w - 30, y + 8, 18, y === 236 ? 62 : 118, 5).fill(0x7a4526).stroke({ width: 4.5, color: 0x4a2618 }); }
+    this.pisos = m; g.addChild(m); for (const [y, w] of [[0, 222], [118, 226], [236, 230]]) { for (let i = 0, d = (w * 2) / 11; i < 11; i++) m.poly([-w + i * d, y + 9, -w + (i + 1) * d, y + 9, -w + (i + 0.5) * d, y + 30]).fill(C[i % 2]).stroke({ width: 3.5, color: 0x4a2618, join: 'round' }); m.roundRect(-w - 4, y - 5, w * 2 + 8, 17, 8).fill(0xfff4dc).stroke({ width: 5, color: 0x4a2618 }); }
+    // Los platos
+    this.platos = []; ids.forEach((id, i) => { const [o, f] = P[i], q = dat[`${o}_${f}`], [x, y] = LUGAR(i), ya = hechos(id), si = id === sigue; if (!ya && !si) { const v = new Graphics(); v.ellipse(x, y - 8, 27, 6).fill({ color: 0x4a2618, alpha: 0.16 }); g.addChild(v); return; }
+      const s = new Sprite(T['platos/' + q.img]); s.pivot.set(q.px, q.py); s.position.set(x, y - 3); s.k0 = Math.min(0.92, 104 / q.h, 86 / q.w); s.scale.set(s.k0); if (!ya) { s.tint = 0x3a1a10; s.alpha = 0.5; this.sombra = s; } g.addChild(s); const w = { s, x, y: y - 3, f: i * 1.7 }; this.platos.push(w); if (id === nuevo) { this.cae = w; s.visible = false; this.plato = L.x.plato(o, f); } });
+    this.mar = new Marioneta(animal); ponerSombrero(this.mar, G.sombrero); this.mar.raiz.position.set(-120, 384); this.mar.raiz.scale.set(1.3); g.addChild(this.mar.raiz);
+    this.txt = new Text({ text: '', style: { fontFamily: 'Titulo', fontSize: 36, fill: 0xffe14d, stroke: { color: 0x4a2618, width: 8, join: 'round' }, align: 'center', wordWrap: true, wordWrapWidth: 400, lineHeight: 38 }, resolution: 2 }); this.txt.anchor.set(0.5); this.raiz.addChild(this.txt); this.dice = new Text({ text: '', style: { fontFamily: 'Titulo', fontSize: 21, fill: 0xfff4dc, stroke: { color: 0x4a2618, width: 6, join: 'round' }, align: 'center', wordWrap: true, wordWrapWidth: 300 }, resolution: 2 }); this.dice.anchor.set(0.5, 1); this.raiz.addChild(this.dice); this.lleno = n === ids.length; this.ch = [];
+    if (!nuevo) this.txt.text = this.lleno ? L.x.mesaLlena : L.regiones[z]; this.medir();
+  }
+  medir() { super.medir(); const k = Math.min(1, this.vh / 860, this.vw / 480); this.k = k; this.g?.scale.set(k); this.cx = this.vw > this.vh ? this.vw * 0.33 : this.vw / 2; this.g?.position.set(this.cx, this.vh * 0.42); this.txt?.position.set(this.cx, this.vh * 0.13); for (const [s, , c] of this.capas || []) { if (c === 'cielo') { s.y = 0; const q = Math.max(1, this.vh / 1024); s.height = 1024 * q; s.tileScale.set(q); } else s.y = this.vh * 0.42 + 300 * k - s.height; } }
+  confeti(x, y, n) { for (let i = 0; i < n; i++) { const s = new Sprite(T[i % 3 ? 'estrella' : 'hojita']); s.anchor.set(0.5); s.tint = [0xffe14d, 0xff8ac0, 0xffffff, 0x9be36a][i % 4]; s.position.set(x, y); this.g.addChild(s); const a = Math.random() * 6.3, v = 120 + Math.random() * 300; this.ch.push({ s, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 180, t: 0 }); } }
+  cuadro(dt) {
+    const t = this.t, c = this.cae, fiesta = c ? t > 0.95 && t < 4.5 : t < 1.6 || this.lleno;
+    for (const p of this.platos) if (p !== c) p.s.scale.y = p.s.k0 * (1 + S(t * 2 + p.f) * 0.012 + (this.golpe > 0 ? S(t * 40 + p.f) * 0.05 * this.golpe : 0)); this.golpe = Math.max(0, (this.golpe || 0) - dt * 2);
+    if (this.sombra) this.sombra.y = this.platos.find((p) => p.s === this.sombra).y - Math.abs(S(t * 2.4)) * 5;
+    if (c) { const u = (t - 0.45) / 0.5; if (u > 0) { c.s.visible = true; if (u < 1) { c.s.y = c.y - (1 - u * u) * 620; c.s.scale.set(c.s.k0 * 0.92, c.s.k0 * 1.12); } else { const w = t - 0.95, q = Math.exp(-w * 6) * Math.cos(w * 24); c.s.y = c.y; c.s.scale.set(c.s.k0 * (1.12 + q * 0.25), c.s.k0 * (1.12 - q * 0.3)); c.s.rotation = S(w * 5) * 0.06 * Math.exp(-w * 1.5);
+      if (!this.cayo) { this.cayo = 1; this.golpe = 1; son('coco_golpe', { v: 0.7 }); son('hoja', { v: 0.8, espera: 0.05 }); [0, 2, 4, 5].forEach((q, i) => setTimeout(() => nota(q + 1, 0.8), 90 * i)); son(`voz_${this.mar.id}_yupi`, { v: 0.8, espera: 0.15 }); this.confeti(c.x, c.y - 50, 26); this.txt.text = this.plato + '!'; if (L.idioma === 'Español') this.txt.text = '¡' + this.plato + '!'; this.tt = t; for (const o of this.inv) o.salta = t + Math.random() * 0.25; if (this.lleno) setTimeout(() => { if (!this.raiz.destroyed) { this.txt.text = L.x.mesaLlena; this.tt = this.t; son('flor', { v: 1 }); for (let i = -2; i < 3; i++) this.confeti(i * 90, 0, 16); } }, 1500); } } } }
+    this.txt.scale.set(this.tt === undefined ? 1 : t - this.tt < 0.2 ? 0.5 + (t - this.tt) * 3.4 : Math.max(1, 1.18 - (t - this.tt - 0.2) * 1.4));
+    for (const o of this.inv) { if (o.entra && t > 1.5) { o.r.visible = true; if (!o.ya) { o.ya = t; son('secreto', { v: 0.35, tono: 6 }); } } const w = o.salta !== undefined ? t - o.salta : 9, j = w > 0 && w < 1.6 ? Math.abs(S(w * 7.8)) * 26 * (1 - w / 1.6) : 0, e = o.ya ? Math.max(0, 1 - (t - o.ya) * 4) * 90 : 0; o.f(dt, fiesta); o.r.y = o.y - j + e; }
+    this.mar.animar(dt, { estado: 'suelo', vx: 0, vy: 0, quieto: 0, reaccion: fiesta ? 'fiesta' : null, tr: t, dr: 1e9 });
+    if (t > (c ? 2.3 : 0.8) && !this.hablo1 && this.inv.length) { this.hablo1 = 1; const i = (this.n * 3) % this.inv.length; this.qh = this.inv[i]; this.dice.text = L.x.mesaPide[this.n % L.x.mesaPide.length]; } if (this.qh) { const m = this.dice.width / 2 + 10; this.dice.position.set(Math.max(m, Math.min(this.vw - m, this.cx + this.qh.x * this.k)), this.vh * 0.42 + (this.qh.y - 112) * this.k); }
+    for (const p of this.ch) { p.t += dt; p.vy += 700 * dt; p.s.x += p.vx * dt; p.s.y += p.vy * dt; p.s.rotation += 6 * dt; p.s.alpha = Math.max(0, 1.5 - p.t); }
   }
 }

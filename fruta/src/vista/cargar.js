@@ -38,6 +38,7 @@ export const cargarInicio = () => Promise.all([lamina('inicio'), ...sueltasDe('i
 export const cargarBase = () => una('base', async () => { await Promise.all([lamina('frutas'), lamina('gente'), lamina('cosas'), lamina('sombreros'), lamina('vecino1'), ...sueltasDe('zonas'), cargarFondo(1)]); dibujitos(); });
 // Lo propio de una zona: vecino, jefe y vehículos, solo cuando hacen falta.
 export const cargarZona = (z, n) => Promise.all([cargarFondo(z), lamina('vecino' + z), n?.jefe || (n?.fuga && z > 1) ? Promise.all([lamina('jefe' + z), lamina('gestos')]) : 0, n?.viaje || n?.tipo === 'arbol' || n?.tipo === 'mapa' ? lamina('viajes') : 0]);
+export const cargarMesa = (z, animales) => Promise.all([cargarFondo(z), lamina('platos' + z), lamina('vecino' + z), ...animales.map(cargarAnimal)]);
 export const cargarFinal = () => Promise.all([cargarFondo(8), ...[2, 3, 4, 5, 6, 7, 8].map((z) => lamina('vecino' + z)), ...['coati', 'capibara', 'rana', 'jaguar', 'armadillo', 'perezoso'].map(cargarAnimal)]);
 export const cargarFondo = (z) => una('fondo' + z, async () => { const c = arbolDe(z); await Promise.all([lamina('zona' + z), ...sueltasDe(c), ...sueltasDe('fondo' + z)]); palidas(c, z); });
 

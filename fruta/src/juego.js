@@ -8,7 +8,7 @@ import { ponerSombrero, verduraViva } from './vista/extras.js';
 import { Escena, JUGO } from './vista/escena.js';
 import { Vecino, Marioneta } from './vista/rig.js';
 import { T, datos, cargarAnimal, cargarZona } from './vista/cargar.js';
-import { son, nota, tocar, agachar, compas, lazo, sinLazos } from './sonido.js';
+import { son, nota, tocar, agachar, acelerar, compas, lazo, sinLazos } from './sonido.js';
 import { G, guardar } from './guardar.js';
 import { L, nombreNivel } from './textos.js';
 
@@ -163,6 +163,10 @@ export class Juego {
       case 'rescate': son('hoja', { v: 0.8 }); son(`voz_${animal}_yupi`, { v: 0.6, espera: 0.2 }); e.estallido('hojita', v.x, v.y - 40, 10, 300, { color: 0xffffff, d: 0.8, g: 300 }); break;
       case 'geiser': if (Math.abs(v.z.y + v.z.h - j.y) < 700) son('caer', { v: 0.45, tono: -8 }); break;
       case 'hongo': son('salto', { v: 0.8, tono: -4 }); e.estallido('estrella', v.x, v.y, 8, 260, { color: 0xff8fa0, d: 0.4 }); e.vGiro = j.mira * 12; break;
+      case 'jugoLleno': son('hoja', { v: 0.9, tono: 5 }); break;
+      case 'frenesi': son('secreto', { v: 0.8, tono: 4 }); son(`voz_${animal}_yupi`, { v: 1, espera: 0.1 }); if (!m.nivel.ritmo) acelerar(1.16); e.cam.tz = 0.84; e.cam.vel = 5; e.cam.golpe = 1; this.congela = 0.12; this.camaraLenta(0.3, 0.35); e.reaccionar('fiesta', 9); this.ui.grito(L.x.frenesi); e.estallido('estrella', v.x, v.y, 34, 760, { color: 0xffe14d, d: 0.9, e0: 1.5, roce: 1.6 }); break;
+      case 'frenesiFin': acelerar(1); if (!this.fin) e.cam.tz = 1; e.reaccion = null; if (v.n > 2) { son('pedido_si', { v: 0.8 }); e.letrero(L.x.deUnJalon(v.n), j.x, j.y - 170, { tam: 50, color: 0xffe14d, d: 1.5 }); } break;
+      case 'boing': son('salto', { v: 0.9, tono: 2 }); son('puaj', { v: 0.45, tono: 8 }); nota(m.combo); e.letrero(L.x.boing[Math.floor(Math.random() * 3)], v.x, v.y - 60, { tam: 32, color: 0xb8ffb0, d: 0.9 }); e.estallido('gota', v.x, v.y, 10, 420, { color: JUGO[v.verdura] || 0x6fbf4a, g: 900, d: 0.6 }); e.cam.golpe = 0.6; this.huye(v); break;
       case 'sudor': son('sudor', { v: 0.35 }); break;
       case 'puaj': {
         const t = L.puaj[v.verdura] || L.puaj.pepino; son('mordida', { v: 0.7 }); son('puaj', { v: 0.8, espera: 0.08 }); son(`voz_${animal}_puaj`, { v: 0.8, espera: 0.15 });
@@ -212,6 +216,7 @@ export class Juego {
     e.letrero(`+${v.pts}`, v.x + 40, v.y - 10, { tam: 24 + Math.min(v.combo, 10) * 2, color: v.justo ? 0xffe14d : 0xffffff });
     if (v.c.dorada) { son('hoja', { v: 0.8 }); e.estallido('estrella', v.x, v.y, 24, 480, { color: 0xffe14d, d: 0.9, roce: 1.4 }); if (m.nivel.tipo === 'mapa') { G.doradas[m.nivel.id + v.c.i] = 1; guardar(); } this.ui.dorada(m.doradas, v); if (m.nivel.tipo === 'mapa' && m.colg.every((c) => !c.dorada || c.tomado)) setTimeout(() => this.escena === e && this.vig.dar(5), 900); }
     const dur = { limon: 1.25, coco: 0.9, mango: 1.3 }[f] || 0.8; e.reaccionar(f, dur);
+    if (m.frenesi > 0) { e.reaccionar('fiesta', 9); this.ui.salta(); return; }
     if (f === 'limon') { son('acido', { v: 0.6, espera: 0.05 }); this.mostrarCara('limon', 0xd7ee4a, 1.15); e.letrero(L.comer.limon, j.x - j.mira * 120, j.y - 30, { tam: 42, color: 0xeaff6a, d: 0.9 }); }
     if (!G.probadas[f] && m.nivel.tipo === 'arbol') {
       // La primera vez que se prueba una fruta, el mundo se detiene a mirar la cara

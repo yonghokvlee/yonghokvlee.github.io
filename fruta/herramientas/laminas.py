@@ -42,6 +42,8 @@ for z in range(1, 9):
     for r in de(c):
         if os.path.basename(r) in REPITE: suelta(r, 2, True)
     for r in de(f'fondo{z}'): suelta(r, 1.5, True)
+platos = json.load(open('arte/platos/platos.json'))['piezas']
+for z in range(1, 9): lamina(f'platos{z}', [f"platos/{p['img']}" for p in platos.values() if p['zona'] == z], 2)
 VECINOS = [['cangrejo', 'puercoespin'], ['cabra'], ['nutria'], ['murcielago'], ['colibri'], ['tapir'], ['iguana'], ['buho']]
 for z, cs in enumerate(VECINOS, 1): lamina(f'vecino{z}', sum((de(c) for c in cs), []), 3)
 lamina('viajes', sum((de(c) for c in ['balsa', 'tuca_vuelo', 'canoa', 'sandia', 'hamaca', 'teleferico', 'vagoneta', 'cohete', 'paraguas']), []), 2)

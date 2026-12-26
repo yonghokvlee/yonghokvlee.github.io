@@ -2,6 +2,7 @@
 import { Container, Sprite, TilingSprite, NineSliceSprite, Graphics, AlphaFilter, Texture, Rectangle } from 'pixi.js';
 import { T, datos } from './cargar.js';
 import { Marioneta, Vecino } from './rig.js';
+import { animarJefe } from './jefes.js';
 import { alturaEn, fase } from '../motor/mundo.js';
 
 const lerp = (a, b, t) => a + (b - a) * t, S = Math.sin;
@@ -97,14 +98,14 @@ export class Extras {
   moverJefe(dt, t) {
     const { e, m } = this, q = m.jefe, z = m.nivel.region, vs = this.jefe, vivo = Math.max(0, q.vidas), esc = q.esc || 1.5;
     vs.forEach((v, i) => {
-      const c = v.p.cuerpo, juntos = vs.length > 1, mio = !juntos || i === Math.min(2, Math.floor((q.vidas0 - vivo) / 2)); v.raiz.visible = !(juntos && i < Math.floor((q.vidas0 - vivo) / 2)) && !(q.vidas <= 0 && q.golpe <= 0.2);
+      const juntos = vs.length > 1, mio = !juntos || i === Math.min(2, Math.floor((q.vidas0 - vivo) / 2)); v.raiz.visible = !(juntos && i < Math.floor((q.vidas0 - vivo) / 2)) && !(q.vidas <= 0 && q.golpe <= 0.2);
       const x = mio ? q.x : q.cx + (i - 1) * 300, y = mio ? q.y : (alturaEn(m.sup[0], q.cx + (i - 1) * 300) ?? q.cy);
       v.raiz.position.set(x, y); v.raiz.scale.set(esc * (m.j.x < x || z === 2 || z === 8 ? 1 : -1), esc);
-      const g = q.golpe > 0 && mio ? q.golpe : 0; c.sy = lerp(c.sy, g > 1 ? 0.55 : 1 + S(t * 4 + i) * 0.03, 0.3); c.sx = lerp(c.sx, g > 1 ? 1.35 : 1, 0.3); c.rot = g ? S(t * 40) * 0.08 : S(t * 2.2 + i) * 0.05; v.raiz.alpha = q.oculto ? 0.12 : 1; v.raiz.tint = mio && q.guardia > 0 && q.golpe <= 0 ? (S(t * 18) > 0 ? 0xff9a80 : 0xffd0b8) : 0xffffff; if (mio && q.guardia > 0 && q.golpe <= 0 && Math.random() < dt * 8) e.chispa('humo', x + (Math.random() - 0.5) * 80, y - q.alto, { color: 0xffffff, vy: -170, d: 0.5, e0: 0.5, e1: 1, a: 0.8 }); v.t += dt;
-      for (const [k, a] of [['brazo_i', 1], ['brazo_d', -1]]) if (v.p[k]) v.p[k].rot = S(t * 7 + i) * 0.35 * a + (q.tiro < 0.4 ? a * 0.9 : 0); if (v.p.sogas) { v.p.sogas.rot = -c.rot * 1.4 + S(t * 1.7) * 0.05; }
-      if (z === 8) { const ab = Math.floor((q.vidas0 - vivo) / 2); for (let k = 1; k <= 3; k++) { const h = 3 - k < ab ? 1 : 0; for (const [l, s] of [['i', -1], ['d', 1]]) { const o = v.p[`capa${k}_${l}`]; if (o) { o.rot = lerp(o.rot, h * s * 0.9, 0.08); o.dx = lerp(o.dx, h * s * 46, 0.08); } } } for (const k of ['puerta', 'bandera_i', 'bandera_d']) if (v.p[k]) v.p[k].s.alpha = lerp(v.p[k].s.alpha, ab ? 0 : 1, 0.1); }
+      v.raiz.alpha = q.oculto ? 0.12 : 1; v.raiz.tint = mio && q.guardia > 0 && q.golpe <= 0 ? (S(t * 18) > 0 ? 0xff9a80 : 0xffd0b8) : 0xffffff; if (mio && q.guardia > 0 && q.golpe <= 0 && Math.random() < dt * 8) e.chispa('humo', x + (Math.random() - 0.5) * 80, y - q.alto, { color: 0xffffff, vy: -170, d: 0.5, e0: 0.5, e1: 1, a: 0.8 }); v.t += dt;
+      const f = m.j.x < x || z === 2 || z === 8 ? 1 : -1, r = m.nivel.ritmo, pulso = r ? Math.max(0, 1 - ((m.t + (m.fase || 0)) % r) / 0.3) : 0;
+      animarJefe(v, q, { dt, t, i, z, mio, f, hacia: Math.sign(m.j.x - x) || 1, pulso, abierto: Math.floor((q.vidas0 - vivo) / 2) });
       if (z === 2) { if (v.p.parche) v.p.parche.s.visible = vivo < 4; if (v.p.parche_2) v.p.parche_2.s.visible = vivo < 2; }
-      v.bocaA(g ? 'boca_grita' : 'boca_contenta'); v.aplicar([Math.sign(m.j.x - x) * (m.j.x < x || z === 2 || z === 8 ? 1 : -1), S(t) * 0.4]);
+      v.aplicar([Math.sign(m.j.x - x) * (m.j.x < x || z === 2 || z === 8 ? 1 : -1), S(t) * 0.4]);
     });
   }
   moverCarro(dt, t) {

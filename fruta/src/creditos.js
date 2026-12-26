@@ -10,9 +10,10 @@ Sounds: Versilian Community Sample Library, Kenney
 Fonts: Titan One, Baloo 2, Jua, Dongle
 (SIL Open Font License 1.1)
 
-Engine: PixiJS (MIT)`;
-export const LICENCIAS = `PixiJS — The MIT License
+Engine: PixiJS (MIT), Capacitor (MIT)`;
+export const LICENCIAS = `PixiJS, Capacitor — The MIT License
 Copyright (c) 2013-present Mathew Groves, Chad Engler
+Copyright (c) 2017-present Drifty Co.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 

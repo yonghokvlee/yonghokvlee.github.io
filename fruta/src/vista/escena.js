@@ -155,13 +155,16 @@ export class Escena {
       const N = 12, r = new Cinta(T[this.ar + 'rama.webp'], N, {}); r.malla.zIndex = 0; this.cRamitas.addChild(r.malla);
       const g = new Container(); g.scale.set(1.18); this.cFrutas.addChild(g); // el dibujo es un poco mayor que el agarre: se ve mejor en pantallas chicas
       const o = { c, r, N, dir, dist, g, x0: t[0], y0: c.y + Math.min(150, 30 + dist * 0.28), pts: new Float32Array(N * 2), f: az() * 9, sal: 1, ap: 0 };
-      if (dist < 90) { o.x0 = t[0] - dir * 30; o.y0 = c.y + 60; }
+      if (dist < 100 * t[1] && this.m.nivel.troncos.length) { // sobre el tronco: un brote que nace de la corteza, delante de ella, con sus hojas
+        const q = Math.abs(Math.round(c.x * 3 + c.y)), lado = dist < 20 ? (q % 2 ? -1 : 1) : -dir; o.x0 = c.x + lado * 56; o.y0 = c.y + 6; o.brote = true;
+        o.mata = [[lado * 4, -30, 0.5], [lado * 54, 2, 0.4]].map(([x, y, e], i) => this.pieza('hojas' + (1 + ((q + i * 2) % 6)), c.x + x, c.y + y, e, this.cCosas, (q + i) % 3 === 0)); this.cCosas.addChild(r.malla);
+      }
       if (c.clase === 'fruta') {
         if (c.dorada) { const e = new Graphics(), P = []; for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, r = i % 2 ? 47 : 64; P.push(Math.cos(a) * r, Math.sin(a) * r); } e.poly(P).fill(0xffd02e).stroke({ width: 6, color: 0x4a2618, join: 'round' }); e.circle(0, 0, 40).fill(0xfff3b0); e.position.y = 24; o.sol = e; const l = new Sprite(T.luz); l.anchor.set(0.5); l.tint = 0xffe27a; l.scale.set(1.1); l.position.y = 24; g.addChild(l, e); o.luz = l; }
         o.s = this.frutaSprite(c.fruta); if (c.dorada) o.s.tint = 0xfff0a0; g.addChild(o.s);
         o.b = new Sprite(T.brote); o.b.anchor.set(0.5, 0.05); o.b.visible = false; g.addChild(o.b);
       } else this.verdura(o, g);
-      o.h = [this.pieza('hojas' + (1 + Math.floor(az() * 6)), 0, 0, 0.34 + az() * 0.1, this.cRamitas, az() > 0.5)];
+      o.h = [this.pieza('hojas' + (1 + Math.floor(az() * 6)), 0, 0, 0.34 + az() * 0.1, o.brote ? this.cCosas : this.cRamitas, az() > 0.5)];
       return o;
     });
   }
@@ -238,7 +241,7 @@ export class Escena {
     if (j.rayo > 0) this.chispa('raya', j.x - j.mira * 30, j.y - 30 - Math.random() * 60, { color: 0xe8ff8a, rot: j.mira > 0 ? 0 : Math.PI, d: 0.3, e0: 2, e1: 0.5 });
     if (j.efecto === 'resbala' && Math.random() < dt * 14) this.chispa('gota', j.x + (Math.random() - 0.5) * 40, j.y - Math.random() * 70, { color: 0xa6e07a, vy: 40, g: 500, d: 0.5, e0: 0.8 });
     if (this.estela && j.estado === 'aire' && Math.hypot(j.vx, j.vy) > 420) this.chispa('estrella', j.x + (Math.random() - 0.5) * 24, j.y - 30 - Math.random() * 40, { color: this.estela, d: 0.5, e0: 0.9, giro: 4 });
-    this.dibujarGuia(entrada);
+    this.dibujarGuia(entrada); this.fiesta(dt);
     // Chispas y letreros
     for (let i = this.chispas.length - 1; i >= 0; i--) {
       const p = this.chispas[i]; p.t += dt; const u = p.t / p.d;
@@ -260,7 +263,7 @@ export class Escena {
     const toca = m.maxOrden ? turno(m) : null;
     for (const o of this.colg) {
       const c = o.c, cerca = Math.abs(c.y - cam.y) < alto * 0.5 + 260;
-      const suelta = !!m.nivel.viaje; o.g.visible = cerca; o.r.malla.visible = o.h[0].visible = cerca && !suelta; if (!cerca) continue;
+      const suelta = !!m.nivel.viaje; o.g.visible = cerca; o.r.malla.visible = o.h[0].visible = cerca && !suelta; if (o.mata) o.mata.forEach((h, i) => { h.visible = cerca && !suelta; h.rotation = Math.sin(t * 1.5 + o.f + i) * 0.05 + c.dy * 0.0015; }); if (!cerca) continue;
       if (suelta && c.tomado) { o.g.visible = false; continue; }
       const vaiven = Math.sin(t * 1.4 + o.f) * 3, tx = c.x + c.dx + (j.colg === c ? 0 : vaiven), ty = c.y + c.dy - 26, N = o.N, p = o.pts;
       // La rama entera se dobla: más cuanto más cerca de la punta
@@ -279,14 +282,21 @@ export class Escena {
       } else this.gesto(o, c, j, t);
     }
   }
+  // El frenesí: el cielo da vueltas de colores y el animal deja un rastro de jugo.
+  fiesta(dt) {
+    const f = this.m.frenesi > 0, j = this.m.j; this.fA = lerp(this.fA || 0, f ? Math.min(1, this.m.frenesi * 1.5) : 0, 1 - Math.exp(-(f ? 12 : 6) * dt)); if (this.fA < 0.02) { if (this.rayos) this.rayos.visible = false; return; }
+    if (!this.rayos) { const g = this.rayos = new Graphics(), N = 14; for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, b = a + Math.PI / N; g.poly([0, 0, Math.cos(a) * 1500, Math.sin(a) * 1500, Math.cos(b) * 1500, Math.sin(b) * 1500]).fill([0xffe14d, 0xff8ac0, 0xff9a2e, 0xb6e34a][i % 4]); } this.fondo.addChild(g); }
+    const [x, y] = this.aPantalla(j.x, j.y - 60), g = this.rayos; g.visible = true; g.alpha = this.fA * 0.62; g.rotation = this.t * 0.9; g.position.set(x / this.esc, y / this.esc);
+    if (f) { const C = [0xffe14d, 0xff8ac0, 0xffffff, 0xb6e34a, 0xff9a2e]; for (let i = 0; i < 2; i++) this.chispa(i ? 'estrella' : 'punto', j.x + (Math.random() - 0.5) * 44, j.y - 20 - Math.random() * 80, { color: C[Math.floor(Math.random() * 5)], vx: -j.vx * 0.12, vy: -j.vy * 0.12, d: 0.55, e0: 1.5, giro: 6 }); this.jug.cont.tint = Math.sin(this.t * 22) > 0 ? 0xffffff : 0xfff0a0; }
+  }
   gesto(o, c, j, t) {
     o.g.visible = !c.fuera || c.fuera < 0.001;
     if (c.fuera > 0) { return; }
-    const dx = j.x - c.x, dy = j.y - 60 - c.y, d = Math.hypot(dx, dy), nervio = d < 260;
+    const dx = j.x - c.x, dy = j.y - 60 - c.y, d = Math.hypot(dx, dy), nervio = d < 260, panico = this.m.frenesi > 0 && d < 700; if (o.disf.visible === panico) { o.disf.visible = !panico; o.real.visible = panico; }
     const cierra = Math.sin(t * 0.9 + o.f * 3) > (c.torpe ? 0.97 : 0.2) && !nervio;
     o.pup.forEach((p, i) => { const [x, y] = o.ro.ojos[i]; p.position.set(x + (dx / (d + 1)) * 2.4 * o.ro.escala, y + (dy / (d + 1)) * 2.4 * o.ro.escala); p.visible = !cierra; });
     o.ojos.forEach((p) => { p.scale.y = o.ro.escala * 1.15 * (cierra ? 0.15 : nervio ? 1.2 : 1); });
-    const boca = nervio ? 'boca_nervios' : 'boca_disimula'; if (o.nb !== boca) { o.nb = boca; const p = datos['frutas/frutas'].gestos[boca]; o.boca.texture = T['frutas/' + p.img]; o.boca.pivot.set(p.px, p.py); }
+    const boca = panico ? 'boca_grita' : nervio ? 'boca_nervios' : 'boca_disimula'; if (o.nb !== boca) { o.nb = boca; const p = datos['frutas/frutas'].gestos[boca]; o.boca.texture = T['frutas/' + p.img]; o.boca.pivot.set(p.px, p.py); }
     o.sud.visible = nervio; if (nervio) { const u = (t * 1.3) % 1; o.sud.y = o.ro.ojos[1][1] - 8 + u * 22; o.sud.alpha = 1 - u; o.g.rotation = Math.sin(t * 38) * 0.05; }
   }
   dibujarSueltas() {
@@ -300,7 +310,7 @@ export class Escena {
   dibujarGuia(entrada) {
     this.mira = null;
     const g = this.guia, m = this.m, j = m.j; g.clear();
-    if (j.estado !== 'colgado' || this.sinGuia) return;
+    if (j.estado !== 'colgado' || this.sinGuia || m.frenesi > 0) return;
     const largo = this.op.guiaLarga, { p, c, justo } = apuntar(m, entrada || { x: 0 }, largo ? 30 : 16), color = justo ? 0xffe14d : 0xffffff;
     for (let i = 0; i < p.length; i += 4) g.circle(p[i], p[i + 1], (justo ? 8.5 : 6.5) - (i / p.length) * 3).fill({ color, alpha: 0.95 - (i / p.length) * 0.35 }).stroke({ width: 3, color: 0x4a2618, alpha: 0.7 });
     this.miraC = c; this.mira = [p[p.length - 2], p[p.length - 1]];

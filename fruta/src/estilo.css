@@ -133,7 +133,7 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 
 /* WebView anterior a la 123: el borde taparía la letra (no conoce paint-order en HTML), así que se dibuja con sombras. */
 .sin-orden * { -webkit-text-stroke: 0 !important; }
-.sin-orden .logo span, .sin-orden .papel-g h2, .sin-orden .elige h1, .sin-orden .quien .t, .sin-orden .cuenta, .sin-orden .pts, .sin-orden .combo, .sin-orden .vue, .sin-orden .cartel .t { text-shadow: 0.085em 0.000em 0 var(--tinta), 0.079em 0.033em 0 var(--tinta), 0.060em 0.060em 0 var(--tinta), 0.033em 0.079em 0 var(--tinta), 0.000em 0.085em 0 var(--tinta), -0.033em 0.079em 0 var(--tinta), -0.060em 0.060em 0 var(--tinta), -0.079em 0.033em 0 var(--tinta), -0.085em 0.000em 0 var(--tinta), -0.079em -0.033em 0 var(--tinta), -0.060em -0.060em 0 var(--tinta), -0.033em -0.079em 0 var(--tinta), -0.000em -0.085em 0 var(--tinta), 0.033em -0.079em 0 var(--tinta), 0.060em -0.060em 0 var(--tinta), 0.079em -0.033em 0 var(--tinta); } .sin-orden .pts small { text-shadow: none; }
+.sin-orden .logo span, .sin-orden .papel-g h2, .sin-orden .elige h1, .sin-orden .quien .t, .sin-orden .cuenta, .sin-orden .pts, .sin-orden .combo, .sin-orden .vue, .sin-orden .cartel .t, .sin-orden .grito { text-shadow: 0.085em 0.000em 0 var(--tinta), 0.079em 0.033em 0 var(--tinta), 0.060em 0.060em 0 var(--tinta), 0.033em 0.079em 0 var(--tinta), 0.000em 0.085em 0 var(--tinta), -0.033em 0.079em 0 var(--tinta), -0.060em 0.060em 0 var(--tinta), -0.079em 0.033em 0 var(--tinta), -0.085em 0.000em 0 var(--tinta), -0.079em -0.033em 0 var(--tinta), -0.060em -0.060em 0 var(--tinta), -0.033em -0.079em 0 var(--tinta), -0.000em -0.085em 0 var(--tinta), 0.033em -0.079em 0 var(--tinta), 0.060em -0.060em 0 var(--tinta), 0.079em -0.033em 0 var(--tinta); } .sin-orden .pts small { text-shadow: none; }
 
 /* Cuarta vuelta: la meta de puntos es una barra que se llena, no un número que asusta */
 .pts { display: flex; align-items: center; gap: 5px; } .met { width: 46px; height: 11px; border-radius: 6px 7px 6px 5px; border: 2.5px solid var(--tinta); background: rgba(255, 244, 220, .3); overflow: hidden; flex: none; } .met b { display: block; height: 100%; width: 0; background: var(--sol); transition: width .25s; } .pts img { height: 19px; filter: brightness(0) opacity(.5); } .pts.lleno img { filter: none; animation: hoja .4s; }
@@ -147,3 +147,22 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 .aro10 { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 74px); right: 14px; width: 62px; height: 62px; border-radius: 50%; border: 3px solid var(--tinta); display: grid; place-items: center; background: conic-gradient(#ffd23f calc(var(--u) * 360deg), #6b4636 0); } .aro10::before { content: ''; position: absolute; top: 6px; left: 6px; right: 6px; bottom: 6px; border-radius: 50%; background: #fff4dc; } .aro10 img { position: absolute; width: 24px; top: 7px; } .aro10 b { position: relative; margin-top: 20px; font-size: 20px; color: var(--tinta); }
 .muchos button { width: min(17vw, 60px); border-radius: 18px 15px 19px 14px; } .quien:has(.muchos) .t { font-size: 32px; }
 .sec.abajo { position: fixed; bottom: calc(var(--sb) + 10px); display: flex; align-items: center; gap: 10px; padding: 4px 18px 8px; } .sec.abajo img { height: 40px; } .sec.abajo .t { font-size: 24px; }
+
+/* El vaso de jugo y el grito del frenesí */
+.arriba .placa { position: relative; }
+.vaso { position: absolute; left: 6px; top: calc(100% + 8px); width: 50px; height: 64px; overflow: visible; filter: drop-shadow(0 3px 0 rgba(74, 38, 24, .35)); }
+.vaso .jugo { transform: translateY(calc((1 - var(--j, 0)) * 42px)); transition: transform .3s; }
+.vaso.sorbo { animation: sorbo .3s; } @keyframes sorbo { 40% { transform: scale(1.16) rotate(-5deg); } }
+.vaso.lleno { animation: hierve .5s ease-in-out infinite; } .vaso.lleno .jugo { fill: #ffd84a; }
+@keyframes hierve { 0%, 100% { transform: scale(1.12) rotate(-6deg); } 50% { transform: scale(1.2) rotate(6deg); } }
+.grito { position: absolute; left: 0; right: 0; top: 24%; text-align: center; font-family: Titulo; font-size: min(12.4vw, 84px); line-height: 1; color: var(--sol); -webkit-text-stroke: .16em var(--tinta); paint-order: stroke fill; animation: grito 1.1s both; pointer-events: none; }
+@keyframes grito { 0% { transform: scale(.2) rotate(-14deg); opacity: 0; } 18% { transform: scale(1.14) rotate(-6deg); opacity: 1; } 30% { transform: scale(1) rotate(-4deg); } 78% { transform: scale(1) rotate(-4deg); opacity: 1; } 100% { transform: scale(1.5) rotate(-4deg); opacity: 0; } }
+
+.combo { margin-left: 62px; }
+
+.pieMesa { position: absolute; left: 0; right: 0; bottom: calc(var(--sb) + 3.5vh); display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 16px; pointer-events: none !important; }
+.pieMesa .b { pointer-events: auto; } .pieMesa .fila { display: flex; gap: 12px; justify-content: center; }
+.pieMesa p { margin: 0; padding: 5px 16px 7px; background: rgba(58, 28, 18, .72); color: var(--crema); border-radius: 16px 18px 15px 19px; font-size: 17px; }
+
+.pieMesa p b { color: var(--sol); margin-left: 4px; }
+@media (orientation: landscape) { .pieMesa { left: 60%; bottom: 26vh; } }

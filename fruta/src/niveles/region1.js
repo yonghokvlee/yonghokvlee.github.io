@@ -4,7 +4,7 @@ import { nivel, porPisos, B, C, L, M } from './taller.js';
 export default [
   // 1. Aprender: saltar, colgarse, soltarse. Un pepino muy mal disfrazado.
   nivel({
-    id: 'r1a1', ancho: 1100, alto: 2300, inicio: [180, 0], meta: 12000, tiempo: 90,
+    id: 'r1a1', jugo: 1.7, ancho: 1100, alto: 2300, inicio: [180, 0], meta: 12000, tiempo: 90,
     suelo: [[0, 0], [330, 0], [520, 34], [760, 34], [1100, 0]],
     // Las seis primeras cuelgan en fila: quien se suelta a tiempo, sin apuntar, llega de una a otra.
     frutas: [[B, 370, 232], [B, 392, 410], [B, 350, 588], [B, 398, 766], [B, 345, 944], [B, 370, 1118],
