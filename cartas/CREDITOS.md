@@ -12,3 +12,5 @@
 Las licencias completas están junto a cada archivo. Los textos de los tests, los resultados y las preguntas son propios.
 
 Los animales de la pantalla principal (`www/js/cachar/animales.js` y `cara.js`) son dibujo propio, hecho para esta app.
+
+La música de fondo (`js/cachar/musica.js`) y los sonidos se generan en la app, nota por nota; no usan archivos ni obras de terceros.
