@@ -115,6 +115,8 @@ function jalar(i, solo = false) {
   if (!puedeJalar(n, J.jal, i)) {
     S.nones(); vibra([20, 40, 20]); J.tiembla = 1; avisar(t('lleno'), 2200); { const oc = ocupados(n, J.jal, J.pos); for (const h of n.hilos) if (oc.includes(h.color) && !J.van.includes(h.id)) J.brillo[h.id] = 1.6; } sucio = true; return;
   }
+  // Con la pista a la vista, el de la estrella todavía no se deja jalar: seguirla nunca cuesta una aguja.
+  if (!solo && J.sugerido !== null && J.llega && J.plan.length > 1 && i === J.plan[J.plan.length - 1]) { S.nones(); vibra([20, 30, 20]); if (!quieto) J.tiron[i] = 0; sucio = true; return; }
   // En los dos primeros niveles, y con la meta ya lograda, un mal jalón solo se siente: el hilo no cede.
   const mal = !solo && pierde(i); if (mal && (J.hecho || (J.idx !== null && J.idx < 2))) { S.nones(); vibra([20, 30, 20]); if (!quieto) J.tiron[i] = 0; J.brillo[i] = 1.2; if (!J.hecho) avisar(t('guarda'), 3600); sucio = true; return; }
   if (!solo) { J.remateT = 0; J.falla = null; }
@@ -367,7 +369,7 @@ function pintarReglas() {
     lazo(g, n.hilos[a].pts[0], n.hilos[b].pts[0], 1.2);
   }
   // Una pinza de ropa en cada hilo que ya se jaló y espera: así se ve cuáles están en marcha.
-  for (const i of J.van) { const h = n.hilos[i], m = J.marcas[i]; if (!m || m.tr.gato !== undefined || J.corre[i] || h.color === GLOBO || J.vis[i] >= h.largo) continue; const s = Math.min(h.largo - 6, J.vis[i] + 9), p = punto(h, s), q = punto(h, Math.min(h.largo, s + 6)); pinza(g, p, Math.atan2(q[1] - p[1], q[0] - p[0]), quieto ? 1 : Math.min(1, m.t / 0.25)); }
+  for (const i of J.van) { const h = n.hilos[i], m = J.marcas[i]; if (!m || m.tr.gato !== undefined || J.corre[i] || h.color === GLOBO || J.vis[i] >= h.largo) continue; const s = Math.min(h.largo - 6, J.vis[i] + 9), p = punto(h, s), q = punto(h, Math.min(h.largo, s + 6)); pinza(g, p, Math.atan2(q[1] - p[1], q[0] - p[0]), 0.8 * (quieto ? 1 : Math.min(1, m.t / 0.25))); }
   if (n.tijera && J.vis[n.tijera[0]] < n.hilos[n.tijera[0]].largo && J.vis[n.tijera[1]] < n.hilos[n.tijera[1]].largo) { const [a, b] = n.tijera, p = n.hilos[a].pts.at(-1); corteAqui(g, J.cortes, n.hilos[b].pts, quieto ? 0 : reloj); tijeras(g, p[0], p[1] + vaiven(2) * 0.5, 44, quieto ? 0.4 : 0.4 + 0.12 * Math.sin(reloj * 4)); }
   if (J.tijeretazo) { const { p, t: u } = J.tijeretazo; g.globalAlpha = Math.min(1, (1 - u) * 3); tijeras(g, p[0], p[1], 62, 0.7 * Math.abs(Math.cos(u * 9))); g.globalAlpha = 1; }
   if (n.ovillo && !J.van.includes(n.ovillo.id)) { const h = n.hilos[n.ovillo.id], p = punto(h, J.vis[h.id]); ovillo(g, p[0], p[1] + vaiven(3) * 0.4, 17, tono(CH(h))); }
@@ -426,8 +428,9 @@ function destino(h) { if (h.color >= ARCO) return [W / 2, sa + 50 + prendaT() * 
 function pintarEspera() { for (const i of J.van) { const h = J.n.hilos[i], m = J.marcas[i]; if (J.vis[i] >= h.largo || !m || J.corre[i] || m.t < 0.28 || h.color === GLOBO) continue; const q = destino(h); if (q) hebraEnEspera(aTela(punto(h, J.vis[i])), q, tono(C(h.color))); } }
 /** Hilo que quedó trabado: sigue tirante hasta su carrete y tiembla, listo para salir. */
 function hebraEnEspera(P, Q, tn) {
+  g.globalAlpha = 0.6; // no compite con los hilos de la mesa
   const dx = Q[0] - P[0], dy = Q[1] - P[1], L = Math.hypot(dx, dy) || 1, f = 1 + Math.max(0, (J.maxVale || 1) - 1) * 0.3, a = quieto ? 0 : Math.sin(reloj * 38 + P[0]) * f; g.lineCap = 'round';
-  for (const [w, c, y, d] of [[6, 'rgba(75,40,95,0.14)', 5], [6, tn.oscuro, 0], [4.6, tn.base, 0], [3.4, tn.claro, -0.3, [1.6, 3.6]]]) { g.strokeStyle = c; g.lineWidth = w * Math.min(1.2, esc); if (d) { g.setLineDash(d); g.lineCap = 'butt'; } g.beginPath(); g.moveTo(P[0], P[1] + y); g.quadraticCurveTo((P[0] + Q[0]) / 2 - (dy / L) * a, (P[1] + Q[1]) / 2 + (dx / L) * a + y, Q[0], Q[1]); g.stroke(); } g.setLineDash([]);
+  for (const [w, c, y, d] of [[6, 'rgba(75,40,95,0.14)', 5], [6, tn.oscuro, 0], [4.6, tn.base, 0], [3.4, tn.claro, -0.3, [1.6, 3.6]]]) { g.strokeStyle = c; g.lineWidth = w * Math.min(1.2, esc); if (d) { g.setLineDash(d); g.lineCap = 'butt'; } g.beginPath(); g.moveTo(P[0], P[1] + y); g.quadraticCurveTo((P[0] + Q[0]) / 2 - (dy / L) * a, (P[1] + Q[1]) / 2 + (dx / L) * a + y, Q[0], Q[1]); g.stroke(); } g.setLineDash([]); g.globalAlpha = 1;
 }
 function puntaSuelta(h, s, b) {
   // La punta se levanta de la tela con una vuelta corta y las fibras abiertas.
