@@ -11,7 +11,7 @@ const alea = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 export const JUGO = { banana: 0xffd23f, coco: 0xfff3e0, limon: 0xb6e34a, mango: 0xff8a3d, pina: 0xffd84d, maracuya: 0xc05bd0, sandia: 0xff4d5e, pitaya: 0xff4fa0, papaya: 0xff8b4a, guayaba: 0xff8fa0, carambola: 0xffe55c, guanabana: 0xf2ffe0, pepino: 0x6fbf4a, brocoli: 0x3f9a44 };
 
 // mediodía, amanecer, nublado, dorada, atardecer, casi noche · noche: luna, azul, feria, verde
-const HORAS = { dia: [0xffffff, 0xffd2c0, 0xd2dcee, 0xffe8a0, 0xe8a8d0, 0x9aa8e6], noche: [0xffffff, 0xa8c4ff, 0xffb8d8, 0xa8f0d8] };
+const HORAS = { dia: [0xffffff, 0xffd2c0, 0xd2dcee, 0xffe8a0, 0xe8a8d0, 0x9aa8e6], ocre: [0xffffff, 0xffd2c0, 0xffe8a0, 0xe8a8d0, 0xffc8e8, 0xb8a0f0], noche: [0xffffff, 0xa8c4ff, 0xffb8d8, 0xa8f0d8] };
 
 export class Escena {
   constructor(app, mundo, op = {}) {
@@ -51,7 +51,7 @@ export class Escena {
     else { poner('cielo', 0.02, 0, this.fondo); poner('lejos', 0.09, 'abajo', this.fondo); poner('medio', 0.22, 'abajo', this.fondo); }
     poner(r === 1 ? 'cerca_abajo' : 'cerca', 1.35, 0, this.frente);
     // Cada árbol tiene su hora del día: dos vecinos nunca comparten la misma luz.
-    const i = +(/a(\d+)/.exec(this.m.nivel.id)?.[1] || /x(\d+)/.exec(this.m.nivel.id)?.[1] || 1), H = HORAS[r === 4 || r === 6 ? 'noche' : 'dia']; this.hora = this.m.nivel.tipo === 'arbol' ? H[(i - 1) % H.length] : 0xffffff;
+    const i = +(/a(\d+)/.exec(this.m.nivel.id)?.[1] || /x(\d+)/.exec(this.m.nivel.id)?.[1] || 1), H = HORAS[r === 4 || r === 6 ? 'noche' : r === 3 ? 'ocre' : 'dia']; this.hora = this.m.nivel.tipo === 'arbol' ? H[(i - 1) % H.length] : 0xffffff;
     for (const c of this.capasF) if (c.n !== 'cerca' && c.n !== 'cerca_abajo') c.s.tint = this.hora;
   }
   armarArbol(az) {
@@ -119,14 +119,16 @@ export class Escena {
   // Un objeto grande por árbol, en un hueco sin fruta ni verdura, para recordar cuál era.
   armarSenas(m, tr) {
     const n = m.nivel, P = Object.values(datos['senas/senas'].piezas).filter((p) => p.zona === n.region), i = +(/[ax](\d+)/.exec(n.id)?.[1] || 1); this.senas = [];
-    const libre = (x0, y0, x1, y1) => m.colg.every((c) => c.x < x0 - 45 || c.x > x1 + 45 || c.y < y0 - 50 || c.y > y1 + 50) && this.senas.every((q) => Math.abs(q.s.y - y0) > 900) && m.bloques.every((b) => b.x > x1 || b.x + b.w < x0 || b.y > y1 || b.y + b.h < y0);
-    const pon = (p) => {
+    const lejosDe = (c, x0, y0, x1, y1) => { const ax = 45 + (c.mov?.ax || 0) + Math.abs(c.alt?.[0] || 0), ay = 50 + (c.mov?.ay || 0) + Math.abs(c.alt?.[1] || 0); return c.x < x0 - ax || c.x > x1 + ax || c.y < y0 - ay || c.y > y1 + ay; };
+    const libre = (x0, y0, x1, y1) => m.colg.every((c) => lejosDe(c, x0, y0, x1, y1)) && m.bloques.every((b) => b.x > x1 || b.x + b.w < x0 || b.y > y1 || b.y + b.h < y0);
+    const sinRama = (x0, y0, x1, y1) => m.sup.every((s) => s.tipo === 'suelo' || s.p.at(-1)[0] < x0 - 40 || s.p[0][0] > x1 + 40 || s.p[0][1] < y0 - 40 || s.p[0][1] > y1);
+    const pon = (p, holgado) => {
       const sitios = p.modo === 'tronco' ? n.troncos.flatMap(([x]) => Array.from({ length: 80 }, (_, k) => [x, -420 - k * 80])).filter((q) => q[1] > n.y0 + 100)
         : m.sup.filter((s) => s.tipo === 'rama' && !s.quiebra && !s.alt && s.p.at(-1)[0] - s.p[0][0] > 200).flatMap((s) => [0.5, 0.3, 0.7].map((u) => { const x = s.p[0][0] + (s.p.at(-1)[0] - s.p[0][0]) * u; return [x, alturaEn(s, x) + 6]; }));
-      const bien = sitios.filter(([x, y]) => y < -330 && libre(x - p.px, y - p.py, x - p.px + p.w, y - p.py + p.h)).sort((a, b) => b[1] - a[1]); if (!bien.length) return false;
-      const [x, y] = bien[0], s = new Sprite(T['senas/' + p.img]); s.pivot.set(p.px, p.py); s.position.set(x, y); this.cTronco.addChild(s); this.senas.push({ s, cuelga: p.modo === 'colgado', f: x }); return true;
+      const bien = sitios.filter(([x, y]) => y < -330 && libre(x - p.px, y - p.py, x - p.px + p.w, y - p.py + p.h) && (holgado || sinRama(x - p.px, y - p.py + (p.modo === 'tronco' ? -20 : 30), x - p.px + p.w, y - p.py + p.h + 10))).sort((a, b) => b[1] - a[1]); if (!bien.length) return false;
+      const [x, y] = bien[(i * 3) % Math.min(bien.length, 9)], s = new Sprite(T['senas/' + p.img]); s.pivot.set(p.px, p.py); s.position.set(x, y); this.cTronco.addChild(s); this.senas.push({ s, cuelga: p.modo === 'colgado', f: x }); return true;
     };
-    const a = P[(i - 1) % 2], b = P[i % 2]; if (!pon(a) || n.y0 < -2600) pon(b);
+    for (let k = 0; k < P.length * 2; k++) if (pon(P[(i - 1 + k) % P.length], k >= P.length)) break;
   }
   frutaSprite(nombre) {
     const p = datos['frutas/frutas'].items[nombre], s = new Sprite(T['frutas/' + p.img]); s.pivot.set(p.px, p.py); return s;
