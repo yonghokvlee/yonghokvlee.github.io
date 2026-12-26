@@ -32,6 +32,7 @@ for (let n = 0; n < 60; n++) {
 }
 ok(await ev("LEO.P.v") === "fin", "lección completa: " + [...vistos].join(", ")); foto("fin");
 await toca("aviso:18"); await espera(1500); const pend = await ev("(globalThis.capacitorExports||Capacitor).registerPlugin('LocalNotifications').getPending().then(r=>r.notifications.length)").catch(e => e.message); ok(pend >= 6, "avisos programados: " + pend);
-await toca("casa"); foto("casa"); await toca("libro"); await espera(700); adb("input keyevent 4"); for (let i = 0; i < 24 && await ev("LEO.P.v") !== "casa"; i++) await espera(250); ok(await ev("LEO.P.v") === "casa", "el botón atrás vuelve a la casa");
+await toca("casa"); foto("casa"); await toca("libro"); await espera(700); adb("input keyevent 4"); for (let i = 0; i < 24 && await ev("LEO.P.v") !== "casa"; i++) await espera(250); if (await ev("LEO.P.v") !== "casa") { console.log("  quedó en:", await ev("LEO.P.v"), "| foco:", execSync("adb shell dumpsys window | grep mCurrentFocus || true").toString().trim()); foto("atras"); }
+ok(await ev("LEO.P.v") === "casa", "el botón atrás vuelve a la casa");
 ok(await ev("JSON.parse(localStorage['leo.v1']).ninos[0].s.leidas.length>0"), "avance guardado");
 console.log(mal ? "FALLÓ" : "TODO BIEN"); process.exit();
