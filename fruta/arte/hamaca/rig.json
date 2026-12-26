@@ -1,0 +1,83 @@
+{
+ "figura": "hamaca",
+ "unidad": "1 = 1 px del juego; imagenes a 2x",
+ "partes": {
+  "sogas": {
+   "img": "sogas.webp",
+   "w": 109.5,
+   "h": 115,
+   "px": 54.5,
+   "py": 132.5,
+   "x": 0,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "farol_1": {
+   "img": "farol_1.webp",
+   "w": 46,
+   "h": 51,
+   "px": 22.5,
+   "py": 41.5,
+   "x": -47.5,
+   "y": -115,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 2
+  },
+  "farol_2": {
+   "img": "farol_2.webp",
+   "w": 46,
+   "h": 50.5,
+   "px": 23,
+   "py": 41.5,
+   "x": 47.5,
+   "y": -115,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 2.2
+  },
+  "farol_3": {
+   "img": "farol_3.webp",
+   "w": 46,
+   "h": 50.5,
+   "px": 23,
+   "py": 44,
+   "x": 0,
+   "y": -130,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 2.4
+  },
+  "detras": {
+   "img": "detras.webp",
+   "w": 112,
+   "h": 30,
+   "px": 56,
+   "py": 23.5,
+   "x": 0,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 3
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 115.5,
+   "h": 47,
+   "px": 57.5,
+   "py": 27,
+   "x": 0,
+   "y": -10,
+   "rot": 0,
+   "padre": null,
+   "z": 6
+  }
+ },
+ "asiento": {
+  "nota": "pies del animal desde el eje de cuerpo; el animal va con z 5",
+  "x": 0,
+  "y": 0
+ }
+}

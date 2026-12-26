@@ -4,17 +4,17 @@ import { pinta, brush, TINTA } from './tinta.js';
 
 const CREMA = '#ffecc4';
 // Extremidad recta que cuelga del hombro o la cadera; el extremo de arriba es redondo para girar sin huecos.
-function brazo(x, y, largo, w, c, mano, o = {}) {
+export function brazo(x, y, largo, w, c, mano, o = {}) {
   const h = w / 2, m = o.mano ?? h * 1.18;
   return g => { pinta(g, blob([[x - h * .7, y - h * .7], [x, y - h], [x + h * .7, y - h * .7], [x + h, y], [x + h * .96, y + largo * .55], [x + m, y + largo - m * .6], [x + m * .6, y + largo + m * .3], [x - m * .6, y + largo + m * .3], [x - m, y + largo - m * .6], [x - h * .96, y + largo * .55], [x - h, y]]), c,
     { size: w * 1.25, line: 6, on: mano && [{ p: oval(x, y + largo - m * .1, m * 1.5, m * 1.02), color: mano }], detail: k => { if (o.dedos !== 0) for (const d of [-.32, .32]) brush(k, curve([[x + d * m, y + largo - m * .1], [x + d * m, y + largo + m * .4]], 4), 4.5, 'rgba(59,26,28,.75)'); } }); };
 }
-function pierna(x, y, w, c, pie, o = {}) {
+export function pierna(x, y, w, c, pie, o = {}) {
   const h = w / 2, f = o.pie ?? 1;
   return g => pinta(g, blob([[x - h * .7, y - h * .7], [x, y - h], [x + h * .7, y - h * .7], [x + h, y], [x + h * .95, -27], [x + h + 13 * f, -21], [x + h + 21 * f, -9], [x + h + 13 * f, -1], [x, 0], [x - h - 3, -1], [x - h - 6, -13], [x - h, -27]]), c,
     { size: w * 1.2, line: 6, on: pie && [{ p: oval(x + 8, 2, w * 1.1, 24), color: pie }], detail: k => { for (const d of [4, 15]) brush(k, curve([[x + h + d - 5, -13], [x + h + d - 7, -3]], 4), 4.5, 'rgba(59,26,28,.75)'); } });
 }
-const cola = (x, y, largo, w0, w1, c, on, o = {}) => g => pinta(g, ribbon(curve([[x, y], [x - largo * .33, y], [x - largo * .66, y], [x - largo, y]]), t => (w0 + (w1 - w0) * t) / 2), c, { size: 40, line: 6, on, ...o });
+export const cola = (x, y, largo, w0, w1, c, on, o = {}) => g => pinta(g, ribbon(curve([[x, y], [x - largo * .33, y], [x - largo * .66, y], [x - largo, y]]), t => (w0 + (w1 - w0) * t) / 2), c, { size: 40, line: 6, on, ...o });
 // Brazo estirado hacia arriba para colgarse: pasa por detras de la cabeza y la mano asoma encima.
 export const ALTO = 296;
 const brazoAlto = (x, y, w, c, mano, incl) => g => { const h = w / 2, X = x + incl, Y = y - ALTO;
@@ -25,7 +25,7 @@ const brazoAlto = (x, y, w, c, mano, incl) => g => { const h = w / 2, X = x + in
   pinta(g, blob([[X - h * 1.1, Y + 24], [X - h * 1.2, Y - 2], [X - h * .5, Y - h * 1.1], [X + h * .6, Y - h * 1.1], [X + h * 1.25, Y - 1], [X + h * 1.05, Y + 24], [X, Y + 31]]), mano, { size: w * 1.4, line: 6, detail: k => { for (const d of [-.4, .1, .6]) brush(k, curve([[X + d * h, Y - h], [X + d * h, Y - 2]], 4), 4.5, 'rgba(59,26,28,.75)'); } }); };
 export const colgado = (a, w, c, mano, xi, xd, y) => { a.colgado = { w, c, mano };
   a.altos = { brazo_d_alto: { padre: 'cuerpo', z: 5.4, eje: [xd, y], mano: [xd - 22, y - ALTO], pinta: brazoAlto(xd, y, w, c, mano, -22) }, brazo_i_alto: { padre: 'cuerpo', z: 5.5, eje: [xi, y], mano: [xi + 24, y - ALTO], pinta: brazoAlto(xi, y, w, c, mano, 24) } }; };
-const oreja = (p, c, on) => g => pinta(g, blob(p), c, { line: 7, on });
+export const oreja = (p, c, on) => g => pinta(g, blob(p), c, { line: 7, on });
 const lado = (p, dx) => p.map(([x, y]) => [x + dx, y]);
 
 /* ---------- Nuno, coati ---------- */

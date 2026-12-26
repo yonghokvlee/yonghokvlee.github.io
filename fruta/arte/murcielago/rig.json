@@ -1,0 +1,152 @@
+{
+ "figura": "murcielago",
+ "unidad": "1 = 1 px del juego; imagenes a 3x",
+ "partes": {
+  "ala_i": {
+   "img": "ala_i.webp",
+   "w": 47.67,
+   "h": 42.67,
+   "px": 43,
+   "py": 23.67,
+   "x": -12.5,
+   "y": -19,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "ala_d": {
+   "img": "ala_d.webp",
+   "w": 47.67,
+   "h": 42.67,
+   "px": 4,
+   "py": 23.67,
+   "x": 12.5,
+   "y": -19,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "pierna_d": {
+   "img": "pierna_d.webp",
+   "w": 18,
+   "h": 18.33,
+   "px": 6.83,
+   "py": 5,
+   "x": 7,
+   "y": 2,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 2
+  },
+  "pierna_i": {
+   "img": "pierna_i.webp",
+   "w": 18,
+   "h": 18.67,
+   "px": 7,
+   "py": 5,
+   "x": -6.5,
+   "y": 2,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 3
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 37,
+   "h": 41.67,
+   "px": 18.5,
+   "py": 30.33,
+   "x": 0,
+   "y": -13,
+   "rot": 0,
+   "padre": null,
+   "z": 4
+  },
+  "farol": {
+   "img": "farol.webp",
+   "w": 21.33,
+   "h": 31.67,
+   "px": 10.5,
+   "py": 3.67,
+   "x": 36.5,
+   "y": 2,
+   "rot": 0,
+   "padre": "ala_d",
+   "z": 5
+  },
+  "oreja_i": {
+   "img": "oreja_i.webp",
+   "w": 28,
+   "h": 38,
+   "px": 20.33,
+   "py": 29,
+   "x": -17,
+   "y": -40.5,
+   "rot": 0,
+   "padre": "cabeza",
+   "z": 6
+  },
+  "oreja_d": {
+   "img": "oreja_d.webp",
+   "w": 28,
+   "h": 37.67,
+   "px": 9.17,
+   "py": 28.5,
+   "x": 17.5,
+   "y": -41,
+   "rot": 0,
+   "padre": "cabeza",
+   "z": 6
+  },
+  "cabeza": {
+   "img": "cabeza.webp",
+   "w": 65,
+   "h": 56.67,
+   "px": 32,
+   "py": 50.83,
+   "x": 0.5,
+   "y": -24.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 7
+  }
+ },
+ "cara_en": "cabeza",
+ "caras": {
+  "normal": {
+   "img": "cara_normal.webp",
+   "w": 57,
+   "h": 30.33,
+   "px": 26.33,
+   "py": 33.83
+  },
+  "parpadeo": {
+   "img": "cara_parpadeo.webp",
+   "w": 57,
+   "h": 22,
+   "px": 26.33,
+   "py": 25.5
+  },
+  "feliz": {
+   "img": "cara_feliz.webp",
+   "w": 58.33,
+   "h": 37,
+   "px": 27,
+   "py": 32.17
+  },
+  "guau": {
+   "img": "cara_guau.webp",
+   "w": 57,
+   "h": 44.33,
+   "px": 26.33,
+   "py": 41.17
+  },
+  "dormido": {
+   "img": "cara_dormido.webp",
+   "w": 57,
+   "h": 22,
+   "px": 26.33,
+   "py": 24.5
+  }
+ }
+}

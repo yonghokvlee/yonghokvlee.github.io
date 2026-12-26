@@ -7,7 +7,7 @@ export const hoja = (g, x, y, l, a, c = '#3fae49') => { g.save(); g.translate(x,
 const brillo = (k, x, y, rx, ry, a = -.6) => { k.fillStyle = 'rgba(255,255,255,.8)'; k.beginPath(); k.ellipse(x, y, rx, ry, a, 0, TAU); k.fill(); };
 
 const fibras = (k, cx, cy, r, n = 34) => { const R = rng(4); for (let i = 0; i < n; i++) { const a = R() * TAU, d = Math.sqrt(R()) * r * .9, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d; brush(k, curve([[x - 12, y - 5 + R() * 8], [x, y], [x + 12, y + 3 + R() * 6]], 4), 4, R() < .5 ? 'rgba(255,205,140,.4)' : 'rgba(70,25,20,.4)', .3); } };
-const cascara = (g, p, o = {}) => pinta(g, p, '#9a5a34', { size: 150, line: 7, ...o, detail: k => { fibras(k, 0, 122, 100); o.detail?.(k); } });
+const cascara = (g, p, o = {}) => pinta(g, p, '#c4793f', { size: 150, line: 7, ...o, detail: k => { fibras(k, 0, 122, 100); o.detail?.(k); } });
 
 const arbolito = (g, s, dy) => { // Copa del brocoli.
   const c = [[-66, 12, 40], [66, 10, 40], [-38, -30, 44], [40, -32, 44], [0, -50, 46], [0, 8, 50], [-30, 30, 34], [34, 30, 34]];

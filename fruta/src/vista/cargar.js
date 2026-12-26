@@ -13,7 +13,7 @@ const imagen = (src) => new Promise((ok, mal) => {
 
 export function texturaDe(lienzo, res, repite) {
   const source = new CanvasSource({ resource: lienzo, resolution: res, autoDetectResolution: false,
-    addressMode: repite ? 'repeat' : 'clamp-to-edge', scaleMode: 'linear', autoGenerateMipmaps: !repite, alphaMode: 'premultiply-alpha-on-upload' });
+    addressMode: repite ? 'repeat' : 'clamp-to-edge', scaleMode: 'linear', autoGenerateMipmaps: true, alphaMode: 'premultiply-alpha-on-upload' });
   return new Texture({ source });
 }
 

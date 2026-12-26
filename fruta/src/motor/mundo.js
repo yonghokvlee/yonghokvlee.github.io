@@ -169,6 +169,21 @@ function afinar(m, s) {
   return mejor ? { ...s, vx: mejor.vx, vy: mejor.vy } : s;
 }
 
+// Lo que de verdad pasará al soltarse ahora: camino y fruta a la que llega (la pantalla lo dibuja).
+export function apuntar(m, entrada, n = 30, dt = 0.028) {
+  const s = afinar(m, salida(m, entrada)), [hx, hy] = manos(m.j), r = F.radio * m.hab.radio * 0.9;
+  let p;
+  if (s.rayo) {
+    p = []; let x = hx, y = hy, vy = s.vy;
+    for (let i = 0; i < n; i++) { const t = i * dt; vy = Math.min(vy + F.g * (t < s.rayo ? 0.12 : 1) * dt, F.caidaMax); x += s.vx * dt; y += vy * dt; p.push(x, y); }
+  } else p = trayecto(m, hx, hy, s.vx, s.vy, s.flota, n, dt);
+  for (let i = 0; i < p.length; i += 2) for (const c of m.colg) {
+    if (c === m.j.colg || c.fuera || c.suelta || c.sinBrote || (c.tomado && (i < 2 || p[i + 1] < p[i - 1]))) continue;
+    if (Math.hypot(p[i] - c.x, p[i + 1] - c.y) < (c.clase === 'verdura' ? 34 : c.tomado ? r * 0.8 : r)) return { p: p.slice(0, i + 2), c, justo: s.justo };
+  }
+  return { p, c: null, justo: s.justo };
+}
+
 function cosechar(m, c, justo) {
   const f = FRUTAS[c.fruta];
   c.tomado = true;
@@ -215,6 +230,9 @@ function perderFrutas(m, n) {
   m.combo = 0;
 }
 
+// Al principio un tropiezo cuesta una fruta; más adelante, hasta tres.
+const pierde = (m) => m.nivel.pierde ?? (m.nivel.region === 1 ? 1 : m.nivel.region < 5 ? 2 : 3);
+
 function morderVerdura(m, c) {
   const j = m.j, v = VERDURAS[c.verdura];
   c.fuera = 5; m.puaj++;
@@ -226,7 +244,7 @@ function morderVerdura(m, c) {
   if (v.efecto === 'fuego') { j.vx = j.mira * 700; j.vy = -500; }
   const seg = m.seguidas[c.verdura];
   // A la tercera seguida ya no duele: es a propósito y abre un secreto.
-  if (seg < 2) perderFrutas(m, 3); else { m.combo = 0; }
+  if (seg < 2) perderFrutas(m, pierde(m)); else { m.combo = 0; }
   ev(m, 'puaj', { c, verdura: c.verdura, seguidas: seg, x: c.x, y: c.y });
   if (seg === 3) ev(m, 'secreto', { cual: c.verdura });
 }
@@ -236,7 +254,7 @@ function golpear(m, x) {
   if (j.invul > 0 || j.viaje) return;
   if (j.colg) soltarColgante(m);
   j.invul = 1.3; j.estado = 'aire'; j.vy = -620; j.vx = (j.x < x ? -1 : 1) * 330; j.tAire = 9; j.flota = 0; j.rayo = 0;
-  perderFrutas(m, 3);
+  perderFrutas(m, pierde(m));
   ev(m, 'golpe', { x: j.x, y: j.y - 40 });
 }
 

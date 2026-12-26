@@ -1,0 +1,188 @@
+{
+ "figura": "cabra",
+ "unidad": "1 = 1 px del juego; imagenes a 3x",
+ "partes": {
+  "colita": {
+   "img": "colita.webp",
+   "w": 17.67,
+   "h": 19,
+   "px": 13.33,
+   "py": 11,
+   "x": -16.5,
+   "y": -8,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 0.5
+  },
+  "brazo_d": {
+   "img": "brazo_d.webp",
+   "w": 13,
+   "h": 23,
+   "px": 6.23,
+   "py": 5.17,
+   "x": 14.73,
+   "y": -17.5,
+   "rot": -0.42,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "pierna_d": {
+   "img": "pierna_d.webp",
+   "w": 20.33,
+   "h": 20.33,
+   "px": 8.1,
+   "py": 6.17,
+   "x": 7.6,
+   "y": 1.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 2
+  },
+  "pierna_i": {
+   "img": "pierna_i.webp",
+   "w": 20.33,
+   "h": 20.33,
+   "px": 8.38,
+   "py": 6.17,
+   "x": -7.12,
+   "y": 1.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 3
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 43,
+   "h": 42.33,
+   "px": 21.5,
+   "py": 30.33,
+   "x": 0,
+   "y": -13,
+   "rot": 0,
+   "padre": null,
+   "z": 4
+  },
+  "brazo_i": {
+   "img": "brazo_i.webp",
+   "w": 12.67,
+   "h": 23.67,
+   "px": 6.01,
+   "py": 5.17,
+   "x": -12.82,
+   "y": -17.5,
+   "rot": 0.26,
+   "padre": "cuerpo",
+   "z": 5
+  },
+  "cuernos": {
+   "img": "cuernos.webp",
+   "w": 50.67,
+   "h": 29.67,
+   "px": 31.83,
+   "py": 23.83,
+   "x": -0.5,
+   "y": -45,
+   "rot": 0,
+   "padre": "cabeza",
+   "z": 6
+  },
+  "panuelo": {
+   "img": "panuelo.webp",
+   "w": 67.33,
+   "h": 16.33,
+   "px": 45.5,
+   "py": 6.5,
+   "x": 0,
+   "y": -23.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 6.5
+  },
+  "oreja_i": {
+   "img": "oreja_i.webp",
+   "w": 30,
+   "h": 20.67,
+   "px": 23.67,
+   "py": 8,
+   "x": -22,
+   "y": -31.5,
+   "rot": 0,
+   "padre": "cabeza",
+   "z": 6.5
+  },
+  "oreja_d": {
+   "img": "oreja_d.webp",
+   "w": 24,
+   "h": 17.67,
+   "px": 5.5,
+   "py": 7.33,
+   "x": 22.5,
+   "y": -32.5,
+   "rot": 0,
+   "padre": "cabeza",
+   "z": 6.5
+  },
+  "cabeza": {
+   "img": "cabeza.webp",
+   "w": 60.33,
+   "h": 74.67,
+   "px": 29,
+   "py": 55.83,
+   "x": 0.5,
+   "y": -24.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 7
+  },
+  "gafas": {
+   "img": "gafas.webp",
+   "w": 62.67,
+   "h": 20,
+   "px": 31.5,
+   "py": 8.67,
+   "x": -0.5,
+   "y": -41.5,
+   "rot": 0,
+   "padre": "cabeza",
+   "z": 8
+  }
+ },
+ "cara_en": "cabeza",
+ "caras": {
+  "normal": {
+   "img": "cara_normal.webp",
+   "w": 55,
+   "h": 31.33,
+   "px": 24,
+   "py": 33.5
+  },
+  "parpadeo": {
+   "img": "cara_parpadeo.webp",
+   "w": 55,
+   "h": 24,
+   "px": 24,
+   "py": 26.17
+  },
+  "feliz": {
+   "img": "cara_feliz.webp",
+   "w": 56.33,
+   "h": 39,
+   "px": 24.67,
+   "py": 32.5
+  },
+  "guau": {
+   "img": "cara_guau.webp",
+   "w": 55,
+   "h": 45.67,
+   "px": 24,
+   "py": 40.83
+  },
+  "dormido": {
+   "img": "cara_dormido.webp",
+   "w": 62,
+   "h": 24,
+   "px": 24,
+   "py": 25.17
+  }
+ }
+}

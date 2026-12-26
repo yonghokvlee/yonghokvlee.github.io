@@ -1,0 +1,152 @@
+{
+ "figura": "puercoespin",
+ "unidad": "1 = 1 px del juego; imagenes a 3x",
+ "partes": {
+  "espalda": {
+   "img": "espalda.webp",
+   "w": 30.67,
+   "h": 53,
+   "px": 28.5,
+   "py": 29.5,
+   "x": -5,
+   "y": -9.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 0.5
+  },
+  "brazo_d": {
+   "img": "brazo_d.webp",
+   "w": 13,
+   "h": 23,
+   "px": 6.23,
+   "py": 5.17,
+   "x": 14.73,
+   "y": -17.5,
+   "rot": -0.42,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "pierna_d": {
+   "img": "pierna_d.webp",
+   "w": 20.33,
+   "h": 20.33,
+   "px": 8.1,
+   "py": 6.17,
+   "x": 7.6,
+   "y": 1.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 2
+  },
+  "pierna_i": {
+   "img": "pierna_i.webp",
+   "w": 20.33,
+   "h": 20.33,
+   "px": 8.38,
+   "py": 6.17,
+   "x": -7.12,
+   "y": 1.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 3
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 43,
+   "h": 42.33,
+   "px": 21.5,
+   "py": 30.33,
+   "x": 0,
+   "y": -13,
+   "rot": 0,
+   "padre": null,
+   "z": 4
+  },
+  "brazo_i": {
+   "img": "brazo_i.webp",
+   "w": 12.67,
+   "h": 23.67,
+   "px": 6.01,
+   "py": 5.17,
+   "x": -12.82,
+   "y": -17.5,
+   "rot": 0.26,
+   "padre": "cuerpo",
+   "z": 5
+  },
+  "pua": {
+   "img": "pua.webp",
+   "w": 72.67,
+   "h": 70.67,
+   "px": 39.33,
+   "py": 40.5,
+   "x": -8,
+   "y": -25,
+   "rot": 0,
+   "padre": "cabeza",
+   "z": 6
+  },
+  "cabeza": {
+   "img": "cabeza.webp",
+   "w": 74,
+   "h": 55,
+   "px": 31.67,
+   "py": 48.83,
+   "x": 0.5,
+   "y": -24.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 7
+  },
+  "gorro": {
+   "img": "gorro.webp",
+   "w": 70.33,
+   "h": 42.33,
+   "px": 43.5,
+   "py": 34.5,
+   "x": -0.5,
+   "y": -42,
+   "rot": 0,
+   "padre": "cabeza",
+   "z": 8
+  }
+ },
+ "cara_en": "cabeza",
+ "caras": {
+  "normal": {
+   "img": "cara_normal.webp",
+   "w": 54,
+   "h": 25.33,
+   "px": 18,
+   "py": 29.17
+  },
+  "parpadeo": {
+   "img": "cara_parpadeo.webp",
+   "w": 54,
+   "h": 22,
+   "px": 18,
+   "py": 24.17
+  },
+  "feliz": {
+   "img": "cara_feliz.webp",
+   "w": 55,
+   "h": 37,
+   "px": 18.67,
+   "py": 30.5
+  },
+  "guau": {
+   "img": "cara_guau.webp",
+   "w": 54,
+   "h": 43.67,
+   "px": 18,
+   "py": 38.83
+  },
+  "dormido": {
+   "img": "cara_dormido.webp",
+   "w": 61.33,
+   "h": 22,
+   "px": 18,
+   "py": 23.17
+  }
+ }
+}

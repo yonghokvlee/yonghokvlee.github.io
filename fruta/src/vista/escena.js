@@ -3,7 +3,7 @@ import { Container, Sprite, TilingSprite, Graphics, Text } from 'pixi.js';
 import { T, datos, arbolDe } from './cargar.js';
 import { Cinta, relleno } from './malla.js';
 import { Marioneta } from './rig.js';
-import { alturaEn, balanceo, salida, trayecto, F, FRUTAS } from '../motor/mundo.js';
+import { alturaEn, balanceo, apuntar, FRUTAS } from '../motor/mundo.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const alea = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -109,7 +109,7 @@ export class Escena {
     this.colg = this.m.colg.map((c) => {
       const t = this.troncoDe(c.x), dir = c.x < t[0] ? -1 : 1, dist = Math.abs(c.x - t[0]);
       const N = 12, r = new Cinta(T[this.ar + 'rama.webp'], N, {}); r.malla.zIndex = 0; this.cRamitas.addChild(r.malla);
-      const g = new Container(); this.cFrutas.addChild(g);
+      const g = new Container(); g.scale.set(1.18); this.cFrutas.addChild(g); // el dibujo es un poco mayor que el agarre: se ve mejor en pantallas chicas
       const o = { c, r, N, dir, dist, g, x0: t[0], y0: c.y + Math.min(150, 30 + dist * 0.28), pts: new Float32Array(N * 2), f: az() * 9, sal: 1, ap: 0 };
       if (dist < 90) { o.x0 = t[0] - dir * 30; o.y0 = c.y + 60; }
       if (c.clase === 'fruta') {
@@ -237,11 +237,10 @@ export class Escena {
   dibujarGuia(entrada) {
     const g = this.guia, m = this.m, j = m.j; g.clear();
     if (j.estado !== 'colgado' || this.sinGuia) return;
-    const s = salida(m, entrada || { x: 0 }), n = this.op.guiaLarga ? 15 : 8;
-    let vx = s.vx, vy = s.vy, x = j.x, y = j.y - F.manos;
-    if (s.rayo) { for (let i = 1; i < n; i++) { const u = i * 0.05; const px = x + vx * u, py = y + vy * u + (u > 0.26 ? 1250 * (u - 0.26) ** 2 : 0); g.circle(px, py, 7 - i * 0.3).fill({ color: 0xeaff9a, alpha: 0.9 - i * 0.04 }); } return; }
-    const p = trayecto(m, x, y, vx, vy, s.flota, n * 2, 0.028);
-    for (let i = 0; i < p.length; i += 4) g.circle(p[i], p[i + 1], (s.justo ? 8.5 : 6.5) - (i / p.length) * 4).fill({ color: s.justo ? 0xffe14d : 0xffffff, alpha: 0.95 - (i / p.length) * 0.6 }).stroke({ width: 2, color: 0x4a2618, alpha: 0.35 });
+    const largo = this.op.guiaLarga, { p, c, justo } = apuntar(m, entrada || { x: 0 }, largo ? 30 : 16), color = justo ? 0xffe14d : 0xffffff;
+    for (let i = 0; i < p.length; i += 4) g.circle(p[i], p[i + 1], (justo ? 8.5 : 6.5) - (i / p.length) * 3).fill({ color, alpha: 0.95 - (i / p.length) * 0.45 }).stroke({ width: 2, color: 0x4a2618, alpha: 0.35 });
+    // Aro sobre la fruta a la que se llega
+    if (c && c.clase === 'fruta') { const r = 40 + Math.sin(this.t * 9) * 4; g.circle(c.x, c.y, r).stroke({ width: 9, color: 0x4a2618, alpha: 0.5 }).circle(c.x, c.y, r).stroke({ width: 5, color }); }
   }
   camara(dt, ya) {
     const m = this.m, j = m.j, c = this.cam, n = m.nivel; c.z = lerp(c.z, c.tz, 1 - Math.exp(-(c.vel || 6) * dt));

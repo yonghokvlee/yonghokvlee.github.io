@@ -1,0 +1,160 @@
+{
+ "figura": "jefe5_berenjena",
+ "unidad": "1 = 1 px del juego; imagenes a 3x",
+ "partes": {
+  "cola_cinta": {
+   "img": "cola_cinta.webp",
+   "w": 45.67,
+   "h": 34,
+   "px": 38.83,
+   "py": 8.17,
+   "x": -26,
+   "y": -53,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 0
+  },
+  "cuchara": {
+   "img": "cuchara.webp",
+   "w": 85.33,
+   "h": 90,
+   "px": 48.5,
+   "py": 54,
+   "x": 0,
+   "y": -37.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 0
+  },
+  "brazo_d": {
+   "img": "brazo_d.webp",
+   "w": 18.67,
+   "h": 31,
+   "px": 8.5,
+   "py": 4.5,
+   "x": 27,
+   "y": -25,
+   "rot": -0.9,
+   "padre": "cuerpo",
+   "z": 0
+  },
+  "pierna_i": {
+   "img": "pierna_i.webp",
+   "w": 23.67,
+   "h": 20,
+   "px": 10.17,
+   "py": 4.5,
+   "x": -11,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "pierna_d": {
+   "img": "pierna_d.webp",
+   "w": 23.67,
+   "h": 20,
+   "px": 10.5,
+   "py": 4.5,
+   "x": 11,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 68,
+   "h": 90.33,
+   "px": 33.5,
+   "py": 81.83,
+   "x": 0,
+   "y": -12.5,
+   "rot": 0,
+   "padre": null,
+   "z": 2
+  },
+  "cinta": {
+   "img": "cinta.webp",
+   "w": 64.67,
+   "h": 18.33,
+   "px": 32.17,
+   "py": 6.83,
+   "x": 0,
+   "y": -53,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 3
+  },
+  "caliz": {
+   "img": "caliz.webp",
+   "w": 55,
+   "h": 49.67,
+   "px": 27.5,
+   "py": 29.83,
+   "x": 0,
+   "y": -75,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 4
+  },
+  "brazo_i": {
+   "img": "brazo_i.webp",
+   "w": 18.33,
+   "h": 30.33,
+   "px": 8.5,
+   "py": 4.5,
+   "x": -27,
+   "y": -25,
+   "rot": 0.9,
+   "padre": "cuerpo",
+   "z": 5
+  },
+  "mascara": {
+   "img": "mascara.webp",
+   "w": 68,
+   "h": 25,
+   "px": 33.83,
+   "py": 4.17,
+   "x": 0,
+   "y": -25,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 6
+  }
+ },
+ "rostro": {
+  "nota": "desde el eje de cuerpo; usar gestos_grandes, dibujado con z 3.5",
+  "ojos": [
+   [
+    -9.5,
+    -35
+   ],
+   [
+    9.5,
+    -35
+   ]
+  ],
+  "boca": [
+   0,
+   -16.5
+  ],
+  "escala": 1.55
+ },
+ "extra": {
+  "estrella_hoja": {
+   "img": "estrella_hoja.webp",
+   "w": 32.67,
+   "h": 32.67,
+   "px": 16.33,
+   "py": 16.33
+  },
+  "humo": {
+   "img": "humo.webp",
+   "w": 58,
+   "h": 43,
+   "px": 29,
+   "py": 23.67
+  }
+ }
+}
