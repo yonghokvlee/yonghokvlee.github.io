@@ -170,6 +170,8 @@ export class Escena {
   }
   verdura(o, g) {
     const v = o.c.verdura, I = datos['frutas/frutas'], G = I.gestos;
+    // Un resplandor lila pálido detrás de cada verdura: se distingue de la fruta y del follaje sin leerle la cara.
+    const l = new Sprite(T.luz); l.anchor.set(0.5); l.tint = 0xe9dcff; l.scale.set(0.95); l.position.y = 34; l.alpha = 0.95; g.addChild(l);
     o.disf = this.frutaSprite(I.items[v + '_disfraz'] ? v + '_disfraz' : v); o.real = this.frutaSprite(v); o.real.visible = false; g.addChild(o.disf, o.real);
     const ro = I.items[v + '_disfraz']?.rostro || I.items[v].rostro; o.ro = ro;
     const pon = (k, x, y, e) => { const p = G[k], s = new Sprite(T['frutas/' + p.img]); s.pivot.set(p.px, p.py); s.position.set(x, y); s.scale.set(e); g.addChild(s); return s; };
@@ -319,7 +321,7 @@ export class Escena {
     if (c && c.clase === 'fruta' && justo) { const r = 40 + Math.sin(this.t * 9) * 4; g.circle(c.x, c.y, r).stroke({ width: 9, color: 0x4a2618, alpha: 0.5 }).circle(c.x, c.y, r).stroke({ width: 5, color }); }
   }
   camara(dt, ya) {
-    const m = this.m, j = m.j, c = this.cam, n = m.nivel; let zJ = 1; const J = m.jefe && !m.terminado && m.jefe.vidas > 0 && !(this.ver?.t > 0) && !m.adios ? m.jefe : null; if (J) zJ = Math.max(0.7, Math.min(1, this.vw / (Math.abs(J.x - j.x) + 330))); c.z = lerp(c.z, c.tz * zJ, 1 - Math.exp(-(c.vel || 6) * dt));
+    const m = this.m, j = m.j, c = this.cam, n = m.nivel; let zJ = 1; const J = m.jefe && !m.terminado && m.jefe.vidas > 0 && !(this.ver?.t > 0) && !m.adios ? m.jefe : null; if (J) zJ = Math.max(0.6, Math.min(1, this.vw / (Math.abs(J.x - j.x) + 330), this.vh / (Math.abs(J.y - j.y) + 430))); c.z = lerp(c.z, c.tz * zJ, 1 - Math.exp(-(c.vel || 6) * dt));
     const vw = this.vw / c.z, vh = this.vh / c.z;
     let mx = j.x + j.mira * 50 + j.vx * 0.12, my = j.y - 90 - vh * 0.1 + Math.max(-40, Math.min(150, j.vy * 0.13));
     if (J) mx += Math.max(-1, Math.min(1, (J.x - j.x) / 400)) * vw * 0.22; // el jefe siempre a la vista

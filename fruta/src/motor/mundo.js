@@ -712,13 +712,16 @@ function moverFuga(m, dt) {
     f.susto = gap < 230 && gap > -40 && !f.cansado ? (f.susto || 0) + dt : Math.max(0, (f.susto || 0) - dt * 0.5);
     if (f.susto > 1.3 + f.i * 0.12 + (m.nivel.region === 1 ? -0.1 : 0)) { f.cansado = 1.9; f.susto = 0; ev(m, 'cansancio', { f }); }
     if (f.cansado > 0) f.cansado -= dt; else f.cansado = 0;
-    const meta = f.x >= fin - f.i * 70 ? 0 : gap < -40 ? 470 : f.cansado ? (m.nivel.region === 1 ? 130 : 200) : gap > (m.nivel.region === 1 ? 430 : 620) ? (gap > 1100 ? 90 : 210) : gap < 230 ? (m.nivel.region === 1 ? 420 : 460) : 335 + f.i * 14;
+    const meta = f.x >= fin - f.i * 70 ? 0 : gap < -40 ? 470 : f.cansado ? (m.nivel.region === 1 ? 130 : 200) : gap > (m.nivel.region === 1 ? 430 : 620) ? (gap > 1100 ? 90 : 190) : gap < 230 ? (m.nivel.region === 1 ? 420 : 395) : m.nivel.region === 1 ? 335 + f.i * 14 : 280;
     f.v = hacia(f.v, meta, 900 * dt); f.x += f.v * dt;
     const piso = alturaEn(m.sup[0], f.x) ?? 0;
     f.brinco -= dt; if (!f.tren && !f.vagon && f.brinco < 0 && f.y >= piso - 1 && f.v > 100) { f.vy = -520; f.brinco = 1.4 + ((f.i * 7 + Math.floor(m.t)) % 5) * 0.35; }
     f.vy += F.g * dt; f.y += f.vy * dt; if (f.y > piso) { f.y = piso; f.vy = 0; }
     if (f.i < m.fuga.length - 1 && f.tren !== undefined || f.vagon !== undefined) { const sig = m.fuga.slice(f.i + 1).some((q) => !q.atrapado); if (sig) continue; }
-    if (Math.abs(f.x - j.x) < (f.tren || f.vagon ? 95 : 54) && Math.abs(f.y - 40 - (j.y - 45)) < 95) {
+    // A los vagones hay que caerles encima; quien solo corre contra ellos rebota un poco.
+    if ((f.tren || f.vagon) && Math.abs(f.x - j.x) < 95 && f.y - j.y < 95 && !(j.estado === 'aire' && j.vy > 0)) { if (j.estado === 'suelo' && j.x < f.x) { j.vx = Math.min(j.vx, f.v - 160); j.x = Math.min(j.x, f.x - 92); } continue; }
+    if (Math.abs(f.x - j.x) < (f.tren || f.vagon ? 95 : 54) && Math.abs(f.y - 40 - (j.y - 45)) < (f.tren || f.vagon ? 125 : 95)) {
+      if (f.vagon) for (const q of m.fuga) if (!q.atrapado && q !== f) { q.v = 640; q.susto = 0; q.cansado = 0; } // los demás salen disparados del susto
       f.atrapado = true; f.t = m.t; m.puntos += 1500; if (j.estado === 'aire') { j.vy = -700; } ev(m, 'atrapa', { f, x: f.x, y: f.y, n: m.fuga.filter((q) => q.atrapado).length });
       if (m.fuga.every((q) => q.atrapado)) { m.terminado = true; m.tFin = m.t; ev(m, 'completo', {}); }
     }
