@@ -106,7 +106,7 @@ export class Final extends Base {
 }
 
 // La mesa de cada región: un plato por árbol. El que se acaba de ganar cae del cielo y los invitados lo celebran.
-export const LUGAR = (i) => { const f = i < 5 ? 0 : i < 10 ? 1 : 2, n = f === 2 ? 4 : 5; return [((i - f * 5) - (n - 1) / 2) * (f === 2 ? 100 : 83), 236 - f * 118, f]; };
+export const LUGAR = (i) => { const f = i < 6 ? 0 : i < 12 ? 1 : 2, n = f === 2 ? 5 : 6; return [((i - f * 6) - (n - 1) / 2) * (f === 2 ? 83 : 71), 236 - f * 118, f]; };
 export class Mesa extends Base {
   static async abrir(app, op) { const otros = ['capibara', 'rana', 'jaguar', 'coati'].filter((a) => a !== op.animal); await cargarMesa(op.z, [op.animal, otros[op.z % 3]]); return new Mesa(app, op, otros[op.z % 3]); }
   // z: región · nuevo: árbol que se acaba de terminar · hechos: función · sigue: el próximo árbol · jefe: ya se venció
@@ -124,7 +124,7 @@ export class Mesa extends Base {
     this.pisos = m; g.addChild(m); for (const [y, w] of [[0, 222], [118, 226], [236, 230]]) { for (let i = 0, d = (w * 2) / 11; i < 11; i++) m.poly([-w + i * d, y + 9, -w + (i + 1) * d, y + 9, -w + (i + 0.5) * d, y + 30]).fill(C[i % 2]).stroke({ width: 3.5, color: 0x4a2618, join: 'round' }); m.roundRect(-w - 4, y - 5, w * 2 + 8, 17, 8).fill(0xfff4dc).stroke({ width: 5, color: 0x4a2618 }); }
     // Los platos
     this.platos = []; ids.forEach((id, i) => { const [o, f] = P[i], q = dat[`${o}_${f}`], [x, y] = LUGAR(i), ya = hechos(id), si = id === sigue; if (!ya && !si) { const v = new Graphics(); v.ellipse(x, y - 8, 27, 6).fill({ color: 0x4a2618, alpha: 0.16 }); g.addChild(v); return; }
-      const s = new Sprite(T['platos/' + q.img]); s.pivot.set(q.px, q.py); s.position.set(x, y - 3); s.k0 = Math.min(0.92, 104 / q.h, 86 / q.w); s.scale.set(s.k0); if (!ya) { s.tint = 0x3a1a10; s.alpha = 0.5; this.sombra = s; } g.addChild(s); const w = { s, x, y: y - 3, f: i * 1.7, nombre: `${L.x.plato(o, f)}\n${nombreNivel(id)}` }; this.platos.push(w); if (id === nuevo) { this.cae = w; s.visible = false; this.plato = L.x.plato(o, f); } });
+      const s = new Sprite(T['platos/' + q.img]); s.pivot.set(q.px, q.py); s.position.set(x, y - 3); s.k0 = Math.min(0.92, 104 / q.h, 76 / q.w); s.scale.set(s.k0); if (!ya) { s.tint = 0x3a1a10; s.alpha = 0.5; this.sombra = s; } g.addChild(s); const w = { s, x, y: y - 3, f: i * 1.7, nombre: `${L.x.plato(o, f)}\n${nombreNivel(id)}` }; this.platos.push(w); if (id === nuevo) { this.cae = w; s.visible = false; this.plato = L.x.plato(o, f); } });
     this.mar = new Marioneta(animal); ponerSombrero(this.mar, G.sombrero); this.mar.raiz.position.set(-120, 384); this.mar.raiz.scale.set(1.3); g.addChild(this.mar.raiz);
     this.txt = new Text({ text: '', style: { fontFamily: 'Titulo', fontSize: 36, fill: 0xffe14d, stroke: { color: 0x4a2618, width: 8, join: 'round' }, align: 'center', wordWrap: true, wordWrapWidth: 400, lineHeight: 38 }, resolution: 2 }); this.txt.anchor.set(0.5); this.raiz.addChild(this.txt); this.dice = new Text({ text: '', style: { fontFamily: 'Titulo', fontSize: 21, fill: 0xfff4dc, stroke: { color: 0x4a2618, width: 6, join: 'round' }, align: 'center', wordWrap: true, wordWrapWidth: 300 }, resolution: 2 }); this.dice.anchor.set(0.5, 1); this.raiz.addChild(this.dice); this.lleno = n === ids.length; this.ch = [];
     if (!nuevo) this.txt.text = this.lleno ? L.x.mesaLlena : L.regiones[z]; this.medir();

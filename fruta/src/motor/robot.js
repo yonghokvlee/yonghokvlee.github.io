@@ -44,7 +44,7 @@ function recorte(nivel, y) {
   const R = nivel.recortes ||= new Map(), k = Math.round(y / 300); if (R.has(k)) return R.get(k);
   const cerca = (v, r = 1500) => Math.abs(v - k * 300) < r, colgantes = nivel.colgantes.map((c, id) => ({ ...c, id })).filter((c) => cerca(c.y, 1300));
   const superficies = nivel.superficies.map((s, id) => ({ ...s, id })).filter((s) => cerca(s.p[0][1]) || s.tipo === 'suelo'), bloques = nivel.bloques.map((b, id) => ({ ...b, id })).filter((b) => cerca(b.y + b.h / 2, 1500 + b.h / 2));
-  const n = { ...nivel, colgantes, superficies, bloques, andantes: [], fuga: null, jefe: null, marea: null, vigia: null, resorte: null, pedido: null, torre: null, ladron: 0, madura: 0, sombra: 0, vuelos: 0, puertas: [], gente: [] }; R.set(k, n); return n;
+  const n = { ...nivel, colgantes, superficies, bloques, andantes: [], fuga: null, jefe: null, marea: null, vigia: null, resorte: null, pedido: null, torre: null, ladron: 0, madura: 0, sombra: 0, hambre: 0, racha: 0, tormenta: 0, vuelos: 0, puertas: [], gente: [] }; R.set(k, n); return n;
 }
 function poner(nivel0, animal, nodo, tomadas) {
   const cy = nodo.colg !== undefined ? nivel0.colgantes[nodo.colg].y : nodo.y, nivel = recorte(nivel0, cy);
@@ -167,7 +167,7 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
     if (cuelga && madurez(m, j.colg) === 'verde' && !j.colg.extra && azar() < 0.97) { correr({ x: 0, salto: false }, DT * 6); continue; } // espera a que madure
     { const k = nodoDe(m); visitas.set(k, (visitas.get(k) || 0) + 1); }
     const seña = m.frutas * 1000 + (m.torre ? m.torre.length * 0.3 : 0) + (m.ladrones ? m.ladrones.reduce((s, l) => s + l.saco.length * 0.3 + (l.c?.i || 0) * 0.0001, 0) : 0) + m.pedido * 50 + m.bloques.filter((b) => b.roto).length + (m.ultima ? 7 : 0) + m.doradas * 0.1 + (n0.renacen ? m.colg.filter((c) => c.tomado).length * 0.001 : 0);
-    if (antes !== seña) { antes = seña; const av = m.frutas + (m.torre ? m.torre.length * 0.6 : 0) + m.pedido * 3 + m.bloques.filter((b) => b.roto).length * 3 + (nivel.objetivo === 'cima' ? -(m.cima?.p[0][1] ?? 0) / 300 : 0); if (av > tope0 + 0.5) { tope0 = av; tAvance = m.t; } visitas.clear(); dists = distancias(grafos, metasDe(m, grafos)); nada = Math.max(25, ...dists.values()) + 6; }
+    if (antes !== seña) { antes = seña; const av = m.frutas + (m.torre ? m.torre.length * 0.6 : 0) + (nivel.racha ? m.collares * 40 + m.combo : 0) + m.pedido * 3 + m.bloques.filter((b) => b.roto).length * 3 + (nivel.objetivo === 'cima' ? -(m.cima?.p[0][1] ?? 0) / 300 : 0); if (av > tope0 + 0.5) { tope0 = av; tAvance = m.t; } visitas.clear(); dists = distancias(grafos, metasDe(m, grafos)); nada = Math.max(25, ...dists.values()) + 6; }
     let mejor = null;
     const ops = cuelga ? TIROS.filter(() => azar() < 0.6) : [...SALTOS, ...(nivel.mueve ? [0.5, 1, 1.6, 2.3].flatMap((espera) => SALTOS.filter((q) => !q.carrera && q.largo > 0.2).map((q) => ({ ...q, espera }))) : []), ...[0.08, 0.3, 0.8, 1.6].flatMap((t) => [{ camina: 1, t }, { camina: -1, t }])];
     for (const o of ops) {

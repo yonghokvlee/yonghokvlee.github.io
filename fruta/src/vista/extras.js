@@ -3,7 +3,7 @@ import { Container, Sprite, TilingSprite, NineSliceSprite, Graphics, AlphaFilter
 import { T, datos } from './cargar.js';
 import { Marioneta, Vecino } from './rig.js';
 import { animarJefe } from './jefes.js';
-import { alturaEn, fase } from '../motor/mundo.js';
+import { alturaEn, fase, RAYO } from '../motor/mundo.js';
 import { donde } from '../fantasma.js';
 
 const lerp = (a, b, t) => a + (b - a) * t, S = Math.sin;
@@ -43,6 +43,8 @@ export class Extras {
     if (n.ambiente.oscuro) {
       this.osc = new Container(); this.osc.filters = [new AlphaFilter({ alpha: 1 })]; this.oscF = new Graphics(); this.osc.addChild(this.oscF); this.luces = []; e.raiz.addChild(this.osc); e.sobre = new Container(); e.raiz.addChild(e.sobre); e.sobre.addChild(e.cTexto); // los letreros no se oscurecen
     }
+    if (m.panza !== undefined) { this.pan = new Graphics(); (e.sobre || e.cFrente).addChild(this.pan); this.pv = 1; }
+    if (m.nube) { this.ray = new Graphics(); this.ray.blendMode = 'add'; this.nub = this.pintarNube(); e.sobre.addChildAt(this.ray, 0); e.sobre.addChild(this.nub); this.nub.visible = false; }
     if (n.rival) { const L = ['jaguar', 'rana', 'capibara', 'coati'], id = n.rival.quien || L.find((a) => a !== m.animal); this.rival = new Marioneta(id); this.rival.raiz.alpha = 0.82; e.cJug.addChildAt(this.rival.raiz, 0); this.rivalN = id; }
     if (m.vigia) { const v = (this.guardia = new Vecino(VECINO[n.region])); this.gC = new Container(); this.gLuz = new Graphics(); this.gC.addChild(this.gLuz, v.raiz); e.raiz.addChild(this.gC); }
     if (m.jefe) this.armarJefe(n.region);
@@ -89,6 +91,7 @@ export class Extras {
     if (this.carro) this.moverCarro(dt, t);
     this.dibujarTiros();
     if (this.torre) this.dibujarTorre(dt, t); if (this.ladr) this.dibujarLadrones(dt, t); if (this.som) this.dibujarSombra(dt, t);
+    if (this.pan) this.dibujarPanza(dt); if (this.ray) this.dibujarNube(dt);
     if (this.osc) this.dibujarNoche(t);
   }
   ponerFantasma(f) { const q = (this.fan = new Marioneta(f.a)); this.fanD = f; q.raiz.alpha = 0.42; q.raiz.tint = 0xbfe8ff; this.e.cJug.addChildAt(q.raiz, 0); }
@@ -100,6 +103,25 @@ export class Extras {
     const { m } = this, r = m.nivel.rival, k = Math.min(r.p.length / 3 - 1.001, (m.t * (r.v || 1) * 120) / 15), i = Math.floor(k), u = k - i, p = r.p, x = lerp(p[i * 3], p[i * 3 + 3] ?? p[i * 3], u), y = lerp(p[i * 3 + 1], p[i * 3 + 4] ?? p[i * 3 + 1], u), q = this.rival, vx = (x - (this.rx ?? x)) / (dt || 1), vy = (y - (this.ry ?? y)) / (dt || 1);
     this.rx = x; this.ry = y; const est = ['aire', 'suelo', 'colgado'][p[i * 3 + 2]], fin = k >= r.p.length / 3 - 1.1; if (Math.abs(vx) > 30) this.rd = Math.sign(vx);
     q.animar(dt, { estado: est, vx, vy, quieto: 0, reaccion: fin ? 'fiesta' : null, tr: this.t, dr: 1e9 }); q.raiz.position.set(x, y); q.raiz.scale.x = this.rd || 1;
+  }
+  // La panza: un aro junto a la cabeza que se vacía; con hambre se pone rojo y tiembla.
+  dibujarPanza(dt) {
+    const { m, e } = this, j = m.j, g = this.pan; g.visible = !m.terminado && !m.fallo; if (!g.visible) return; this.pv = lerp(this.pv, m.panza, 1 - Math.exp(-14 * dt));
+    const mal = m.panza < 0.32, u = Math.max(0.01, Math.min(1, this.pv)), a0 = -Math.PI / 2, k = mal ? 1.12 + S(this.t * 16) * 0.1 : 1, col = mal ? 0xff4a2a : u < 0.6 ? 0xffc928 : 0x7fd64a, [x, y] = e.aPantalla ? [j.x - j.mira * 62, j.y - 128] : [0, 0];
+    this.gx = lerp(this.gx ?? x, x, 1 - Math.exp(-18 * dt)); g.position.set(this.gx + (mal ? S(this.t * 43) * 2.5 : 0), y); g.scale.set(k);
+    g.clear().circle(0, 0, 25).fill(0x4a2618).circle(0, 0, 20).fill(0xfff4dc).moveTo(0, 0).arc(0, 0, 20, a0, a0 + u * Math.PI * 2).lineTo(0, 0).fill(col).circle(0, 0, 10.5).fill(0xfff4dc);
+    g.moveTo(-4.500, -3).lineTo(-4.500, 6).moveTo(-7, -6).lineTo(-7, -3).lineTo(-2, -3).lineTo(-2, -6).moveTo(4.500, 6).lineTo(4.500, -6).stroke({ width: 2.4, color: 0x4a2618, cap: 'round', join: 'round' }); // tenedor y cuchillo
+  }
+  pintarNube() {
+    const c = new Container(), g = new Graphics(), B = [[-62, 6, 30], [-28, -14, 38], [18, -18, 42], [58, 4, 32], [0, 14, 40]]; for (const [x, y, r] of B) g.circle(x, y, r + 5); g.fill(0x2a1a4a); for (const [x, y, r] of B) g.circle(x, y, r); g.fill(0x8f86c8); for (const [x, y, r] of B.slice(0, 4)) g.circle(x - 4, y - 6, r * 0.7); g.fill(0xb4acdf);
+    const f = new Graphics().ellipse(-20, 4, 6, 9).ellipse(24, 4, 6, 9).fill(0x2a1a4a).circle(-18, 1, 2.2).circle(26, 1, 2.2).fill(0xffffff).moveTo(-36, -13).lineTo(-12, -5).moveTo(40, -13).lineTo(16, -5).stroke({ width: 5, color: 0x2a1a4a, cap: 'round' }).moveTo(-8, 24).quadraticCurveTo(2, 15, 12, 24).stroke({ width: 4, color: 0x2a1a4a, cap: 'round' }); c.addChild(g, f); return c;
+  }
+  // La nube apunta con una columna de luz que se cierra; luego cae el rayo y se ve todo el árbol.
+  dibujarNube(dt) {
+    const { m, e } = this, q = m.nube, g = this.ray, y0 = e.cam.y - e.vh * 0.5, y1 = e.cam.y + e.vh * 0.6; g.clear(); this.nx = lerp(this.nx ?? m.j.x, q.marca || q.cae > 0 ? q.x : m.j.x, 1 - Math.exp(-(q.marca ? 16 : 1.6) * dt)); this.ny = lerp(this.ny ?? 0, q.marca || q.cae > 0.3 ? 1 : 0, 1 - Math.exp(-7 * dt));
+    this.nub.visible = this.ny > 0.02; this.nub.position.set(this.nx + (q.marca ? S(this.t * 38) * 3 : 0), y0 + e.vh * (0.02 + this.ny * 0.13)); const yn = this.nub.y + 40;
+    if (q.marca) { const u = Math.min(1, (q.t - (m.nivel.tormenta - RAYO.avisa)) / RAYO.avisa), w = RAYO.ancho, p = 0.16 + 0.1 * S(this.t * (14 + u * 22)); g.rect(q.x - w, yn, w * 2, y1 - yn).fill({ color: 0xffe14d, alpha: p }); for (const s of [-1, 1]) g.rect(q.x + s * w - 2.5, yn, 5, y1 - yn).fill({ color: 0xfff0a0, alpha: 0.75 }); const c = w * (1 - Math.max(0, u)); g.rect(q.x - c, yn, c * 2, y1 - yn).fill({ color: 0xffa02a, alpha: 0.16 }); }
+    if (q.cae > 0.55) { if (!this.zig) { this.zig = [[q.x, yn]]; for (let y = yn; y < y1; y += 70) this.zig.push([q.x + (Math.random() - 0.5) * 110, y + 50]); } const a = (q.cae - 0.55) / 0.45; for (const [w, c] of [[46, 0x8f7fff], [20, 0xffe98a], [8, 0xffffff]]) { g.moveTo(...this.zig[0]); for (const p of this.zig.slice(1)) g.lineTo(...p); g.stroke({ width: w * a, color: c, alpha: w > 40 ? 0.45 * a : a, join: 'round' }); } } else this.zig = null;
   }
   // El guardia asoma arriba; cuando abre los ojos, todo se tiñe y hay que colgar quieto.
   moverGuardia(dt) {
@@ -154,7 +176,7 @@ export class Extras {
   }
   dibujarNoche(t) {
     const { e, m } = this, w = e.app.screen.width, h = e.app.screen.height, R = m.nivel.ambiente.oscuro * (m.j.luz > 0 ? 1.8 : 1) * (1 + S(t * 3) * 0.02); this.r = lerp(this.r || R, R, 0.08);
-    this.oscF.clear().rect(0, 0, w, h).fill({ color: 0x1a1140, alpha: 0.8 }); const puntos = [[m.j.x, m.j.y - 55, this.r, 1], ...m.luces.map((l) => [l.x, l.y, 230, Math.min(1, l.t)])]; let i = 0;
+    this.oscF.clear().rect(0, 0, w, h).fill({ color: 0x1a1140, alpha: 0.8 * (m.nube ? 1 - Math.min(1, m.nube.cae * 1.6) * 0.9 : 1) }); const puntos = [[m.j.x, m.j.y - 55, this.r, 1], ...m.luces.map((l) => [l.x, l.y, 230, Math.min(1, l.t)])]; let i = 0;
     for (const c of m.colg) if (c.fruta === 'pitaya' && !c.tomado) puntos.push([c.x, c.y + 10, 110, 0.8]); for (const c of m.colg) if (c.dorada && !c.tomado) puntos.push([c.x, c.y + 10, 90, 0.7]);
     const cerca = m.colg.filter((c) => c.clase === 'fruta' && !c.tomado && !c.dorada && c.fruta !== 'pitaya' && Math.hypot(c.x - m.j.x, c.y - m.j.y) < 760).sort((a, b) => Math.hypot(a.x - m.j.x, a.y - m.j.y) - Math.hypot(b.x - m.j.x, b.y - m.j.y)).slice(0, 4); for (const c of cerca) puntos.push([c.x, c.y + 12, 80, 0.5]); // las cuatro más cercanas se insinúan
     if (m.jefe && !m.jefe.oculto) puntos.push([m.jefe.x, m.jefe.y - m.jefe.alto * 0.5, 190, 0.85]);

@@ -2,7 +2,8 @@
 // Para cada receta prueba semillas hasta que: toda fruta se alcanza y dos robots torpes lo terminan.
 // Modos: normal, cajas (soltar cocos), pedido (en el orden que piden), marea (algo sube), carrera (contra un vecino), vuelos (pocos saltos),
 // torre (la fruta va en la cabeza hasta una canasta), ladron (un pepino roba), madura (verde, lista, pasada), sombra (el propio camino persigue),
-// orden (maduran por turnos), suelo (abajo hay niebla), bajada (de arriba abajo con paraguas), noche, impostor, vigia (luz roja), ritmo, vivo (las ramas se mueven).
+// orden (maduran por turnos), suelo (abajo hay niebla), bajada (de arriba abajo con paraguas), noche, impostor, vigia (luz roja), ritmo, vivo (las ramas se mueven),
+// hambre (hay que comer seguido hasta llegar arriba), racha (enlazar una cadena sin cortarla), tormenta (de noche, con rayos que apuntan a uno).
 import { fork } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import fs from 'node:fs'; import { cpus } from 'node:os';
 import { ZONAS, RECETAS, salasDe } from '../src/niveles/recetas.js'; import { armar, azar } from '../src/niveles/salas.js'; import { nivel } from '../src/niveles/taller.js';
 const aqui = fileURLToPath(new URL('.', import.meta.url)), DIR = aqui + '../src/niveles/bosque/';
@@ -29,6 +30,9 @@ export function hacer(z, i, semilla) {
   if (modo === 'ladron') n.ladron = ex.n;
   if (modo === 'madura') n.madura = ex.per;
   if (modo === 'sombra') n.sombra = ex.per;
+  if (modo === 'hambre') { n.objetivo = 'cima'; extra(); n.hambre = ex.per; n.resorte = null; n.frutas.forEach((f) => { f[3] = { ...f[3], renace: 7 }; }); }
+  if (modo === 'racha') { n.objetivo = 'racha'; extra(); n.racha = ex.n; n.frutas.forEach((f) => { f[3] = { ...f[3], renace: 4 }; }); }
+  if (modo === 'tormenta') { n.tormenta = ex.per; n.ambiente.oscuro = 330 - z * 6; }
   if (modo === 'vuelos') { n.vuelos = 99; n.verduras = n.verduras.slice(0, 1); n.doradas = []; }
   if (ex.reto) n.reto = 1; if (ex.grande) { n.grande = 1; n.modo = 'altura'; n.objetivo = 'cima'; extra(); n.marea = { v: 0, espera: 0, tipo: 'niebla', h0: -900, sigue: 700 }; n.resorte = null; } // el árbol más alto se gana llegando arriba
   const fr = n.frutas.length; n.meta = Math.round((fr * 620 + 2000) * (1 + z * 0.04) / 500) * 500; n.musica = Z.musica || undefined; return n;

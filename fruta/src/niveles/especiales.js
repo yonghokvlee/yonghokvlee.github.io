@@ -10,7 +10,7 @@ export const JEFES = {
   2: { // Brócoli en globo: se sube con el viento y se le cae encima
     ancho: 1300, alto: 1250, inicio: [200, 0], ambiente: { paraguas: 1 }, ramas: pisos(1300, [[40, 330, 420], [970, 1260, 420], [470, 830, 300]]), hongos: [],
     zonas: [{ tipo: 'viento', x: 60, h0: 440, h1: 1050, w: 200, vy: -4300, tope: 560 }, { tipo: 'viento', x: 1040, h0: 440, h1: 1050, w: 200, vy: -4300, tope: 560 }],
-    frutas: [['banana', 420, 235, R], ['pina', 900, 235, R], ['mango', 330, 900, R], ['mango', 970, 900, R], ['banana', 650, 540, R]], jefe: { x: 650, h: 480, ruta: 'flota', rx: 330, ry: 60, esc: 1.25, alto: 330, ancho: 250, vidas: 4, tira: 'brocoli', lento: 1, cada: 2.6 } },
+    frutas: [['banana', 420, 235, R], ['pina', 900, 235, R], ['mango', 330, 900, R], ['mango', 970, 900, R], ['banana', 650, 540, R]], jefe: { x: 650, h: 480, ruta: 'flota', rx: 330, ry: 60, esc: 1.25, alto: 330, ancho: 250, vidas: 4, tira: 'brocoli', lento: 1, cada: 3.4 } },
   3: { ancho: 1500, alto: 1000, inicio: [170, 0], ramas: pisos(1500, [[60, 340, 330], [1160, 1440, 330], [600, 900, 430]]), frutas: [['sandia', 450, 235, R], ['maracuya', 1050, 235, R], ['banana', 520, 600, R], ['banana', 980, 600, R], ['mango', 750, 680, R]],
     jefe: { x: 750, h: 0, ruta: 'brinca', rx: 520, ry: 250, esc: 1.7, alto: 165, ancho: 150, vidas: 5, tira: 'cebolla', cada: 2.8 } },
   4: { ancho: 1400, alto: 1050, inicio: [170, 0], ambiente: { oscuro: 330 }, ramas: pisos(1400, [[60, 360, 360], [1040, 1340, 360], [540, 860, 480]]), frutas: [['pitaya', 430, 235, R], ['pitaya', 970, 235, R], ['pina', 470, 650, R], ['pina', 930, 650, R], ['pitaya', 700, 730, R]],

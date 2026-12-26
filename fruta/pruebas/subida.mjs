@@ -2,7 +2,7 @@
 // Mide pisos, minutos y qué los termina. Los platos se eligen al azar: el mejor caso lo pone quien juega de verdad.
 import { fork } from 'node:child_process'; import { serialize, deserialize } from 'node:v8'; import { tmpdir } from 'node:os'; import { createHash } from 'node:crypto'; import fs from 'node:fs'; import { fileURLToPath } from 'node:url';
 import { ponerBosque, nivelDe } from '../src/niveles/indice.js'; import { azar } from '../src/niveles/salas.js'; import { GENTE } from './personas.mjs';
-import { nueva, preparar, ofrecer, comer, sumar, mundoDe, PODERES, INICIALES } from '../src/sinfin.js';
+import { pelear } from './peleador.mjs'; import { nueva, preparar, ofrecer, comer, sumar, mundoDe, PODERES, INICIALES } from '../src/sinfin.js';
 const DIR = new URL('../src/niveles/bosque/', import.meta.url), bosque = {}; for (const f of fs.readdirSync(DIR)) Object.assign(bosque, JSON.parse(fs.readFileSync(new URL(f, DIR)))); ponerBosque(bosque);
 const Z = (process.argv[3] || '1,2,3,4,5,6,7,8').split(',').map(Number).filter((z) => bosque[`t${z}n8`]);
 if (process.send) {
@@ -13,7 +13,7 @@ if (process.send) {
     const p = GENTE[q], az = azar(q * 77 + k * 13 + 5), c = preparar(nueva(Z, q * 1009 + k)); let t = 0, fin = 'corazones'; const muere = {};
     while (c.piso < 26) {
       const m = mundoDe(c, p.animal), g = grafo(c.id), cor = m.cor;
-      jugar(m.nivel, { ...p, azar: az, tope: 150, atasco: 70, grafos: g, mundo: m }); t += m.t; muere.salta = (muere.salta || 0) + (m.yaSalvo && !c.salvo ? 1 : 0); muere.salvado = (muere.salvado || 0) + (m.yaSalvo && !c.salvo && m.cor > 0 ? 1 : 0); muere.quema = (muere.quema || 0) + (m.quemadas || 0); muere.verdura = (muere.verdura || 0) + m.puaj; muere.cura = (muere.cura || 0) + (m.curas || 0); muere.pisos = (muere.pisos || 0) + 1; muere.fruta = (muere.fruta || 0) + (m.comidas || 0); muere.otros = (muere.otros || 0) + Math.max(0, cor - m.cor + (m.curas || 0) - m.puaj - (m.quemadas || 0));
+      if (m.jefe) pelear(m, az, 120, 120 + p.error * 900); else jugar(m.nivel, { ...p, azar: az, tope: 150, atasco: 70, grafos: g, mundo: m }); t += m.t; muere.salta = (muere.salta || 0) + (m.yaSalvo && !c.salvo ? 1 : 0); muere.salvado = (muere.salvado || 0) + (m.yaSalvo && !c.salvo && m.cor > 0 ? 1 : 0); muere.quema = (muere.quema || 0) + (m.quemadas || 0); muere.verdura = (muere.verdura || 0) + m.puaj; muere.cura = (muere.cura || 0) + (m.curas || 0); muere.pisos = (muere.pisos || 0) + 1; muere.fruta = (muere.fruta || 0) + (m.comidas || 0); muere.otros = (muere.otros || 0) + Math.max(0, cor - m.cor + (m.curas || 0) - m.puaj - (m.quemadas || 0));
       if (!m.terminado) { if (m.cor > 0) fin = 'atasco ' + c.id; break; }
       sumar(c, m); c.piso++; preparar(c); const l = ofrecer(c, Object.keys(PODERES).filter((k) => INICIALES.includes(k) || q % 2)); comer(c, l[Math.floor(az() * l.length)]);
     }

@@ -34,7 +34,7 @@ export const INICIALES = ['corazon', 'brinco', 'calma', 'cascara', 'iman', 'dobl
 const PRIMEROS = ['doble', 'iman', 'cadena', 'rebote', 'sombrilla', 'fiesta', 'bomba']; // el primer plato siempre cambia cómo se juega
 
 // Cosas raras que pueden pasar en un piso. El quinto de cada cinco es un descanso: nada sube y todo se come.
-export const RAROS = ['noche', 'prisa', 'lluvia', 'ladron', 'pepinos'];
+export const RAROS = ['noche', 'prisa', 'lluvia', 'ladron', 'pepinos', 'panza', 'trueno'];
 // Cada diez pisos no se descansa: espera un jefe ya conocido.
 export const esDescanso = (p) => p % 5 === 0;
 const JEFES = [2, 3, 4, 5, 6], conJefe = (c) => c.piso % 10 === 0 && !c.enc && JEFES.filter((z) => c.zonas.includes(z + 1));
@@ -71,7 +71,9 @@ export function comer(c, k) { c.platos.push(k); if (k === 'corazon') { c.tope = 
 export function mundoDe(c, animal) {
   const base = nivelDe(c.id), n = { ...base, sinfin: c.piso, ambiente: { ...base.ambiente } }, raro = c.raro;
   const E = encargo(c), duro = c.piso + (E?.duro || 0);
-  n.marea = raro === 'descanso' || raro === 'jefe' ? undefined : { ...base.marea, h0: -190, espera: Math.max(2, 5 - c.piso * 0.5), v: velocidad(duro) * (raro === 'prisa' ? 1.35 : 1) };
+  n.marea = raro === 'descanso' || raro === 'jefe' || raro === 'panza' ? undefined : { ...base.marea, h0: -190, espera: Math.max(2, 5 - c.piso * 0.5), v: velocidad(duro) * (raro === 'prisa' ? 1.35 : 1) };
+  if (raro === 'panza') { n.hambre = Math.max(4.8, 8 - c.piso * 0.18); n.colgantes = n.colgantes.map((q) => (q.clase === 'fruta' && !q.dorada ? { ...q, renace: 7 } : q)); } // nada sube: lo que apura es el hambre
+  if (raro === 'trueno') { n.tormenta = Math.max(4.4, 6.8 - c.piso * 0.12); n.ambiente.oscuro = 360; }
   if (raro === 'noche') n.ambiente.oscuro = 340; if (raro === 'lluvia') n.ambiente.lluvia = 1; if (raro === 'ladron') n.ladron = 1;
   if (raro === 'descanso') { n.colgantes = n.colgantes.filter((q) => q.clase !== 'verdura'); n.andantes = []; }
   if (raro === 'pepinos') n.colgantes = n.colgantes.map((q, i) => (q.clase === 'verdura' || q.dorada || i % 5 ? q : { ...q, dorada: true, extra: true })); // algunos se volvieron dorados
