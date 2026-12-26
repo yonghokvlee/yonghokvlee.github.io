@@ -53,9 +53,10 @@ jobs:
         with: { name: membrete-apk, path: membrete/android/app/build/outputs/apk/debug }
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: sudo apt-get install -y -qq poppler-utils && curl -fsSL https://get.maestro.mobile.dev | bash
+      # La hora de Guatemala va desde el encendido, como en un teléfono de verdad: el WebView viejo no se entera si cambia después
       - uses: reactivecircus/android-emulator-runner@v2
         env: { CORTO: 1 }
-        with: { api-level: 30, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, working-directory: membrete, script: bash tests/emulador.sh }
+        with: { api-level: 30, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -timezone America/Guatemala", working-directory: membrete, script: bash tests/emulador.sh }
       - if: always()
         uses: actions/upload-artifact@v6
         with: { name: membrete-pruebas-viejo, path: membrete/pruebas }
