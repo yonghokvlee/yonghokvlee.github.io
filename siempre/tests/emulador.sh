@@ -13,4 +13,8 @@ adb shell dumpsys gfxinfo $A reset >/dev/null || true
 for v in 1 2 3 4 5; do for i in 1 2 3; do for x in 72 195 318; do toca $x 636; done; done; foto "llena-$v"; empuja 120 380; empuja 270 380; sleep 1; toca 195 728; sleep 3; toca 195 690; sleep 1; done
 foto juega; adb shell dumpsys gfxinfo $A | grep -E "Total frames|Janky|percentile" | tee pruebas/cuadros.txt || true
 adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am start -n $A/.MainActivity; sleep 3; foto vuelve
-adb logcat -d > pruebas/log.txt; grep -E "chromium.*(Uncaught|ERROR:CONSOLE)" pruebas/log.txt && exit 1; ! adb logcat -d -b events | grep -E "am_anr|am_crash" | grep $A
+# Si la pantalla no cambió entre la portada, la primera y la última bolsa, el juego está quieto aunque la app siga abierta.
+[ "$(md5sum pruebas/abre-3.png pruebas/llena-1.png pruebas/llena-5.png | cut -d' ' -f1 | sort -u | wc -l)" = 3 ] || QUIETO=1
+adb logcat -d > pruebas/log.txt; adb shell dumpsys webviewupdate | grep -i "current webview" || true; grep -iE "CONSOLE|Capacitor/Console" pruebas/log.txt | cut -c1-300 | sort | uniq -c | head -8 || true
+[ -z "${QUIETO:-}" ] || { echo "PANTALLA QUIETA"; exit 1; }
+ grep -E "chromium.*(Uncaught|ERROR:CONSOLE)" pruebas/log.txt && exit 1; ! adb logcat -d -b events | grep -E "am_anr|am_crash" | grep $A

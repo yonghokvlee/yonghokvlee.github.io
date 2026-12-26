@@ -14,12 +14,11 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    # Temporal: el dibujante por programa del emulador (SwiftShader) se cae con este juego, también con la versión de antes. Cuál aguanta.
+    # swangle: con el dibujante normal (swiftshader_indirect) el emulador de Android 14 se cae solo. Android 11 trae un WebView viejo.
     strategy:
       fail-fast: false
       matrix:
-        vez: [1, 2]
-        emu: [{ api: 34, gpu: swangle_indirect }, { api: 34, gpu: lavapipe }, { api: 35, gpu: swiftshader_indirect }, { api: 30, gpu: swiftshader_indirect }]
+        emu: [{ api: 34, gpu: swangle_indirect }, { api: 30, gpu: swiftshader_indirect }]
     defaults:
       run:
         working-directory: siempre

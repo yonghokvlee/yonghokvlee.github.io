@@ -1,4 +1,5 @@
 // "Apretado": todo lo que pidió el vecino tiene que caber en una bolsa que se estira. Se mete y se empuja con la mano; si se fuerza, se rompe.
+import './antes.js';
 import {
   borde,
   S,
