@@ -212,3 +212,4 @@ summary { min-height: 48px; line-height: 48px; text-decoration: underline; text-
 @keyframes paseo-b { 0%, 100% { translate: 0 -24%; } 45% { translate: 420% -28%; } 45.1% { translate: -420% -28%; } } @keyframes paseo-c { 0%, 100% { translate: 0 0; } 45% { translate: 420% -4%; } 45.1% { translate: -420% -4%; } } .festejo .h-paseo .bicho, .festejo .h-paseo .lleva { animation-duration: 5s; animation-iteration-count: 2; }
 .h-paseo .lleva.l-pies { width: 112%; } .hechos b { font-size: 17px; overflow-wrap: anywhere; }
 .festejo .pedido .h-paseo .bicho { animation: none; translate: 0 -18%; } .festejo .pedido .h-paseo .lleva { animation: none; } .festejo .pedido .h-paseo:not(:has(.l-pies)) .bicho { translate: none; }
+@keyframes paseo-m { 0%, 100% { translate: 0 0; } 25% { translate: 40% -3%; } 75% { translate: -40% -3%; } } .festejo .fila-i .h-paseo:not(:has(.l-pies)) .bicho, .festejo .fila-i .h-paseo:not(:has(.l-pies)) .lleva { animation-name: paseo-m; }

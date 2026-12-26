@@ -520,7 +520,7 @@ https://huggingface.co/hexgrad/Kokoro-82M
 
 
 Invitados, casa y cosas de la fiesta: hechos con Z-Image-Turbo (Tongyi-MAI, Alibaba), Apache License 2.0.
-Voz de la fiesta: hecha con Qwen3-TTS (Qwen, Alibaba), Apache License 2.0. Es una voz inventada.
+Voz de la fiesta y de casi todas las lecciones: hecha con Qwen3-TTS (Qwen, Alibaba), Apache License 2.0. Es una voz inventada.
 Los dibujos y la voz son obra de esos programas; los programas no van dentro de la app.
 
 
