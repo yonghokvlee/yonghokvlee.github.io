@@ -33,7 +33,9 @@ jobs:
         with: { name: maicito-apk, path: maicito/android/app/build/outputs/apk/debug/app-debug.apk }
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, working-directory: maicito, script: bash tests/emulador.sh }
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, ram-size: 4096M, disable-animations: true, working-directory: maicito, script: bash tests/emulador.sh }
+      - if: failure() # si el emulador se apaga solo, aquí queda por qué: falta de memoria o un fallo suyo
+        run: free -m; df -h / | tail -1; sudo dmesg | grep -iE "oom|out of memory|segfault|traps|killed process" | tail -15 || true
       - if: always()
         uses: actions/upload-artifact@v6
         with: { name: pruebas-maicito, path: maicito/pruebas }
