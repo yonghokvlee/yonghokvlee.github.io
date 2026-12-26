@@ -41,6 +41,9 @@ await Promise.all([
   toma('30-senales', usado, async (t, p) => { await t('ir-senales').click(); await p.waitForTimeout(400); }),
   toma('31-senal-grande', usado, async (t, p) => { await t('ir-senales').click(); await t('senal-alto').or(p.locator('[data-testid^=senal-]').first()).first().click(); await p.waitForTimeout(600); }),
   toma('32-multas', usado, async (t, p) => { await t('ir-mas').click(); await t('ir-guantera').click(); await t('hoja-multas').click(); await p.waitForTimeout(400); }),
+  toma('34-calle', usado, async (t, p) => { await tema(t, 'hoja-calle'); await t('pasar').click(); await p.waitForTimeout(400); }),
+  toma('35-manda', usado, async (t, p) => { await tema(t, 'hoja-manda'); await p.waitForTimeout(400); }),
+  toma('36-motor', usado, async (t, p) => { await tema(t, 'hoja-motor'); await p.waitForTimeout(400); }),
   toma('33-carretera', usado, async (t, p) => { await tema(t, 'hoja-carretera'); await p.waitForTimeout(400); }),
 ]);
 await nav.close(); srv.cerrar();

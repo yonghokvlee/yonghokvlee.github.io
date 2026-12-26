@@ -9,7 +9,7 @@ Falta: correo público de contacto (lo tiene que escoger el dueño). La polític
 **Descripción**
 ¿Vas a sacar tu licencia? Aquí están todos los temas de la guía de estudio del examen teórico de Guatemala, resumidos con dibujos y tablas. Leés un tema corto, contestás sus preguntas y ves cuántos puntos llevás de los 75.
 
-• 19 temas y 291 preguntas para carro. También para moto (275), licencia B (304) y licencia A (317)
+• 21 temas y 347 preguntas para carro. También para moto (326), licencia B (360) y licencia A (377)
 • Primero los temas que más puntos dan, y la app te dice qué sigue
 • Los pasos para sacar tu licencia, con costos y papeles
 • Examen de prueba de 50 preguntas con el mismo reparto por temas
@@ -30,7 +30,7 @@ NO ES UNA APP DEL GOBIERNO. Pidevías es independiente y no representa al Depart
 **Description**
 Getting your license in Guatemala? Here is every topic in the study guide for the written test, summed up in sheets with drawings and tables. Read a sheet, answer its questions and see how many of the 75 points you have.
 
-• 19 sheets and 291 questions for cars. Also motorcycles (275), license B (304) and license A (317)
+• 21 topics and 347 questions for cars. Also motorcycles (326), license B (360) and license A (377)
 • The sheets worth the most points come first, and the app tells you what’s next
 • The steps to get your license, with costs and paperwork
 • A 50-question practice test with the same split by topic
@@ -51,7 +51,7 @@ NOT A GOVERNMENT APP. Pidevías is independent and doesn’t represent the Traff
 **설명**
 과테말라 면허를 준비하세요? 학습 안내서에 나온 필기시험 주제를 그림과 표가 있는 요약 장으로 정리했어요. 한 장을 읽고 문제를 풀면 75점까지 얼마나 왔는지 보여요.
 
-• 승용차는 19장, 291문제. 오토바이(275), B 면허(304), A 면허(317)도 있어요
+• 승용차는 주제 21개, 347문제. 오토바이(326), B 면허(360), A 면허(377)도 있어요
 • 점수를 많이 주는 장부터 나오고, 다음에 할 것을 앱이 알려줘요
 • 면허 따는 순서와 비용, 필요한 서류
 • 주제별 문항 수를 똑같이 맞춘 50문제 모의시험

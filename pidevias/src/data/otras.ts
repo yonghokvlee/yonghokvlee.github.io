@@ -312,5 +312,13 @@ export const OTRAS: Record<string, string> = {
   o22: '¿Puede una motocicleta sujetarse a otro vehículo en marcha?',
   o13: 'Un vehículo pesado estacionado en pendiente debe quedar asegurado, además, con…',
   o14: 'Las dimensiones de su vehículo no permiten virar de la forma normal. ¿Qué puede hacer?',
+  o34: 'En una vía dividida por un arriate central, el conductor utiliza…',
+  o35: 'Los carriles auxiliares paralelos a la calzada principal sirven…',
+  o36: 'Para virar a la izquierda desde una vía de un solo sentido, el vehículo se posiciona…',
+  o37: 'El mecanismo del embrague…',
+  o38: '¿Se permite instalar torretas de colores en un vehículo particular?',
+  o39: '¿Se permite circular con un vehículo de volante al lado derecho?',
+  o40: 'Si dos señales del mismo tipo están en contradicción, se obedece…',
+  o41: 'No respetar la señal de altura máxima se sanciona con…',
   o15: 'Fuera de poblado, un vehículo pesado puede rebasar utilizando…',
 };

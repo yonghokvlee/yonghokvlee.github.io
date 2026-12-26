@@ -23,7 +23,9 @@ export const Emblema = memo(function Emblema({ h, s }: { h: Pick<Hoja, 'icono'>;
 });
 /** Fuera del español, la frase va también en español chiquito: así se llega al examen conociendo las palabras. */
 const Doble = ({ x, i, t = 16.5, st }: { x: readonly [string, string, string]; i: Idioma; t?: number; st?: object }) => <View style={[{ flex: 1 }, st]}><Tx t={t} style={{ lineHeight: t * 1.34 }}>{x[deTres(i)]}</Tx>{i !== 'es' && x[0] !== x[deTres(i)] && <Tx t={13.5} c={C.gris} style={{ lineHeight: 18 }}>{x[0]}</Tx>}</View>;
-const Titulo = ({ t }: { t: string }) => <Tx t={19} p="g" style={{ marginBottom: 6 }}>{t}</Tx>;
+/** Lo que separa un pedazo del siguiente dentro de la misma parte. */
+export const ENTRE: Record<Pieza['k'], number> = { tabla: 1, senales: 16, cruces: 12, rayas: 12, colores: 8, dibujos: 10, truco: 0 };
+export const Titulo = ({ t }: { t: string }) => <Tx t={19} p="g" style={{ marginBottom: 6 }}>{t}</Tx>;
 /** En cuántos pedazos se puede cortar una parte: por fila, o por renglón de dibujos. */
 export const pedazos = (p: Pieza) => (p.k === 'truco' ? 1 : p.k === 'senales' ? Math.ceil(p.ids.length / 3) : p.k === 'cruces' ? Math.ceil(p.f.length / 2) : p.f.length);
 /** Una parte de la hoja: tabla, señales, calle pintada, colores, cruces, dibujos o una frase para recordar. */
