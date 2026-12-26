@@ -18,5 +18,5 @@ grep -q VIBRATE $A
 # La versión que se ve en Play sale de package.json; el versionCode lo pone el flujo android-play.
 V=$(node -p "require('./package.json').version"); sed -i "s/versionName \"1.0\"/versionName \"$V\"/" android/app/build.gradle
 grep -q "versionName \"$V\"" android/app/build.gradle
-# Se apunta a Android 16, lo que pide Play y lo que se prueba en el emulador.
-sed -i -E 's/targetSdkVersion = [0-9]+/targetSdkVersion = 36/' android/variables.gradle; grep -q 'targetSdkVersion = 36' android/variables.gradle
+# Se apunta a Android 16, lo que pide Play y lo que se prueba en el emulador. La plantilla no lo dice y Gradle tomaría el 37.
+sed -i -E '/targetSdkVersion /d; s/^( *)minSdkVersion .*/&\n\1targetSdkVersion 36/' android/app/build.gradle; grep -q 'targetSdkVersion 36' android/app/build.gradle

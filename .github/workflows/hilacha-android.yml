@@ -63,7 +63,7 @@ jobs:
           "$B/apksigner" sign --ks prueba.jks --ks-pass pass:prueba1 pruebas/publicable.apk
           "$B/aapt2" dump badging pruebas/publicable.apk | grep -E "^(package|uses-permission|targetSdk|minSdk|application)" | tee pruebas/publicable.txt
           ! grep -q "permission.INTERNET" pruebas/publicable.txt; ! grep -q application-debuggable pruebas/publicable.txt
-          grep -q "versionName='1.0.0'" pruebas/publicable.txt; [ "$(sed -n "s/^targetSdkVersion:'\([0-9]*\)'.*/\1/p" pruebas/publicable.txt)" -ge 36 ]
+          grep -q "versionName='1.0.0'" pruebas/publicable.txt; [ "$(sed -n "s/^targetSdkVersion:'\([0-9]*\)'.*/\1/p" pruebas/publicable.txt)" = 36 ]
           ls -l android/app/build/outputs/bundle/release/ pruebas/publicable.apk
       - uses: actions/upload-artifact@v4
         with: { name: hilacha-aab-sin-firmar, path: hilacha/android/app/build/outputs/bundle/release/app-release.aab, if-no-files-found: error }
