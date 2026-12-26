@@ -57,7 +57,7 @@ const T = {
   choque: ['Choqué, ¿qué hago?', 'I had a crash. What now?', '사고가 났어요'], choqueSub: ['Los pasos en orden y a quién llamar', 'What to do, in order, and who to call', '할 일 순서와 전화번호'], llamar: ['Llamar', 'Call', '전화'],  
   fecha: ['¿Cuándo es tu examen?', 'When’s your test?', '시험은 언제예요?'], fechaSub: ['Poné la fecha y te digo cuánto estudiar', 'Add it and I’ll tell you how much to study a day', '날짜를 넣으면 하루 공부량을 알려 줘요'], examenEn: ['Días para tu examen: {n}', 'Days until your test: {n}', '시험까지 {n}일'], examenHoy: ['Tu examen es hoy. ¡Suerte!', 'Your test is today. Good luck!', '오늘이 시험날이에요. 잘 보세요!'],   
   idioma: ['Idioma', 'Language', '언어'], sonido: ['Sonido', 'Sound', '소리'], avisos: ['Recordarme practicar', 'Remind me to practice', '연습 알림'], avisosSub: ['Un aviso al día, con una pregunta que estás por olvidar. Si ya practicaste, no te aviso. Después de tu examen se acaba.', 'One reminder a day, with a question you’re about to forget. Skipped if you already practiced. It stops after your test.', '잊을 만한 문제를 하루에 하나 보내요. 공부한 날에는 보내지 않고, 시험이 끝나면 멈춰요.'], licencia: ['Licencia', 'License', '면허 종류'], fuentes: ['Fuentes y aviso', 'Sources and notice', '출처와 안내'],
-  noOficial: ['App independiente, no es del gobierno.', 'Independent app, not run by the government.', '정부와 관계없는 독립 앱이에요.'], traduc: ['El examen es en español', 'The real test is in Spanish', '실제 시험은 스페인어로 나와요'],
+  noOficial: ['No es una app del gobierno. Fuente: transito.gob.gt', 'Not a government app. Source: transito.gob.gt', '정부 앱이 아니에요. 자료 출처: transito.gob.gt'], verLey: ['Ver la ley en transito.gob.gt', 'Read the law at transito.gob.gt', 'transito.gob.gt에서 법령 보기'], traduc: ['El examen es en español', 'The real test is in Spanish', '실제 시험은 스페인어로 나와요'],
   art: ['Reglamento, art. {n}', 'Regulation, art. {n}', '시행령 {n}조'], ley: ['Ley de Tránsito, art. {n}', 'Traffic Law, art. {n}', '교통법 {n}조'], man: ['Manual del Conductor, pág. {n}', 'Driver’s Manual, p. {n}', '운전자 교재 {n}쪽'],
   guia: ['Guía de estudio, pág. {n}', 'Study guide, p. {n}', '학습 안내서 {n}쪽'],
   avisoVenceT: ['Tu licencia vence pronto', 'Your license expires soon', '면허가 곧 만료돼요'], avisoVenceD: ['Vence el {n}. Revisá qué papeles necesitás antes de ir.', 'It expires on {n}. Check what you need before you go.', '만료일은 {n}이에요. 가기 전에 준비물을 확인하세요.'], 
@@ -83,6 +83,8 @@ export const PASOS: Paso[] = [
   { es: ['Despejá la vía', 'Si nadie salió herido, quitá los restos y orillá el carro.'], en: ['Clear the road', 'If nobody is hurt, remove debris and pull over.'], ko: ['길을 비우세요', '다친 사람이 없으면 파편을 치우고 차를 길가로 옮기세요.'] },
 ];
 export const TELEFONOS: [string, string][] = [['Bomberos Voluntarios', '122'], ['Bomberos Municipales', '123'], ['Policía Nacional Civil', '110'], ['PROVIAL', '1520'], ['Cruz Roja', '125']];
+/** La página oficial de donde sale todo. Play pide que la fuente se pueda abrir. */
+export const LEY_WEB = 'https://transito.gob.gt/legislacion-en-materia-de-transito/';
 /** En orden. Costos y requisitos publicados entre abril y octubre de 2026; se confirman antes de ir. */
 export const DIA: Paso[] = [
   { es: ['Llegá a 75 puntos aquí', 'Y hacé al menos un examen de prueba completo.'], en: ['Reach 75 points here', 'And take at least one full practice test.'], ko: ['여기서 75점 만들기', '모의시험도 한 번은 끝까지 풀어 보세요.'] },

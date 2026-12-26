@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { ScrollView, Switch, View } from 'react-native';
+import { Linking, ScrollView, Switch, View } from 'react-native';
 import { HAY_AVISOS, pedirAvisos } from '../avisos';
 import type { Idioma, Licencia } from '../data/tipos.ts';
 import type { Estado } from '../guardado.ts';
 import { C } from '../tema.ts';
-import { FUENTES, tx } from '../textos.ts';
-import { Barra, Elige, Fila, Tx } from '../ui/Base.tsx';
+import { FUENTES, LEY_WEB, tx } from '../textos.ts';
+import { Barra, Boton, Elige, Fila, Tx } from '../ui/Base.tsx';
 import { EligeHora, Muestra } from './Invita.tsx';
 export function Ajustes({ e, hoy, cambiar, alSalir, verPrivacidad, verLicencias, verPortada, verFuentes }: { e: Estado; hoy: number; cambiar: (f: (e: Estado) => Estado) => void; alSalir: () => void; verPrivacidad: () => void; verLicencias: () => void; verPortada: () => void; verFuentes: () => void }) {
   const i = e.idioma, t = (k: Parameters<typeof tx>[1]) => tx(i, k), [negado, setNegado] = useState(false);
@@ -32,5 +32,6 @@ export const Fuentes = ({ i, alSalir }: { i: Idioma; alSalir: () => void }) => (
     <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 30 }}>
       <Tx t={18} p="g" style={{ marginBottom: 5 }}>{tx(i, 'comoSale')}</Tx><Tx t={15.5} style={{ marginBottom: 18 }}>{tx(i, 'comoSaleR')}</Tx>
       {FUENTES[i].map((p) => <Tx key={p} t={15} c={C.gris} style={{ marginBottom: 11 }}>{p}</Tx>)}
+      <Boton id="ver-ley" t={tx(i, 'verLey')} icono="arrow-right" alTocar={() => { Linking.openURL(LEY_WEB).catch(() => {}); }} />
     </ScrollView></View>
 );

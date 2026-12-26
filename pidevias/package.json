@@ -9,6 +9,7 @@
     "build:web": "expo export -p web --output-dir dist",
     "banco": "node --no-warnings scripts/banco.mjs",
     "avisos": "node --no-warnings scripts/avisos.mjs",
+    "ficha": "node --no-warnings scripts/ficha.mjs",
     "recorrer": "node --no-warnings scripts/recorrer.mjs",
     "simular": "node --no-warnings scripts/simular.mjs"
   },

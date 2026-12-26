@@ -8,5 +8,5 @@ export function idiomaDelTelefono(): Idioma { try { const l = Intl.DateTimeForma
 /** La última nota de la licencia que está escogida. */
 export const ultimaNota = (e: Pick<Estado, 'notas' | 'lic'>) => e.notas.filter((x) => !x.lic || x.lic === e.lic).at(-1);
 export const nuevo = (): Estado => ({ idioma: idiomaDelTelefono(), lic: 'C', eligioLic: false, mem: {}, racha: { n: 0, ultimo: -9, mejor: 0 }, notas: [], examen: null, vence: null, sonido: true, avisos: false });
-export async function leer(): Promise<Estado> { try { const s = await AsyncStorage.getItem(LLAVE); return s ? { ...nuevo(), ...(JSON.parse(s) as Partial<Estado>) } : nuevo(); } catch { return nuevo(); } }
+export async function leer(): Promise<Estado> { try { const s = await AsyncStorage.getItem(LLAVE); if (!s) return nuevo(); const e = { ...nuevo(), ...(JSON.parse(s) as Partial<Estado>) }; return { ...e, idioma: ['es', 'en', 'ko'].includes(e.idioma) ? e.idioma : 'es', lic: ['C', 'M', 'B', 'A'].includes(e.lic) ? e.lic : 'C' }; } catch { return nuevo(); } }
 export const guardar = (e: Estado) => { AsyncStorage.setItem(LLAVE, JSON.stringify(e)).catch(() => {}); };
