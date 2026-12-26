@@ -22,10 +22,10 @@ export const SUBTEMAS: Record<Materia, string[][]> = {
     ['Polinomios', 'Productos notables', 'Binomio de Newton', 'Triángulo de Pascal'],
     ['Primer grado', 'Segundo grado', 'Inecuaciones', 'Intervalos', 'Despejar fórmulas', 'Problemas con ecuaciones', 'Valor absoluto'],
     ['Factor común y cuadrados', 'División de polinomios', 'Fracciones algebraicas', 'Trinomios', 'Cubos y agrupación'],
-    ['Qué es una función', 'Dominio y rango', 'Función lineal', 'Función cuadrática', 'Gráficas', 'Función inversa'],
+    ['Qué es una función', 'Dominio y rango', 'Función lineal', 'Función cuadrática', 'Gráficas de funciones', 'Función inversa'],
     ['Rectas y elementos', 'Polígonos', 'Ángulos', 'Círculo y π', 'Sólidos', 'Ángulos en el círculo'],
     ['Semejanza', 'Congruencia', 'Pitágoras', 'Razones trigonométricas', 'Ley de senos y cosenos'],
-    ['Recolección de datos', 'Media, mediana y moda', 'Gráficas', 'Espacio muestral', 'Probabilidad', 'Permutaciones', 'Combinaciones', 'Datos agrupados'],
+    ['Recolección de datos', 'Media, mediana y moda', 'Gráficas de datos', 'Espacio muestral', 'Probabilidad', 'Permutaciones', 'Combinaciones', 'Datos agrupados'],
   ],
   fis: [
     ['Cifras significativas', 'Operar con cifras', 'Notación científica'],

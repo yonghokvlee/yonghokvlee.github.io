@@ -14,7 +14,7 @@ import { cuentaDe, porque } from '../src/logic/porque.ts';
 import { CLAVES } from '../src/data/claves.ts';
 import { contar, DE_SUBTEMA, estado, SUBTEMA, tira } from '../src/logic/alcance.ts';
 import { FORMULAS, partir } from '../src/data/formulas.ts';
-import { baseDe, costo,CUANTAS, FOCO, peorDe, primeroDe, REPASOS, aLaPrimera, clave, descansar, otraDeUbicar, practica, repasos, siguientes, type Hechos, type Paso, type Sugerido} from '../src/logic/camino.ts';
+import { baseDe, costo,CUANTAS, FOCO, peorDe, primeroDe, REPASOS, aLaPrimera, clave, descansar, otraDeUbicar, practica, repasos, siguientes, trasTema, type Hechos, type Paso, type Sugerido} from '../src/logic/camino.ts';
 import { DETALLES } from '../src/data/detalles.ts';
 import { LECCIONES } from '../src/data/lecciones.ts';
 import { SUBTEMAS } from '../src/data/alcance.ts';
@@ -87,7 +87,14 @@ test('La ubicación encuentra la unidad floja mucho más seguido que al azar', (
 });
 test('La práctica empieza con lo del tema escogido y guarda preguntas para otro día; los repasos van al final y son pocos', () => {
   let m: Memoria = {}; for (const x of TODAS) [, m] = ubicar(x, conSemilla(1), () => false, m);
-  for (const x of siguientes(m, TODAS, 3)) { const { ids, propias } = practica(m, x, TODAS, 3, conSemilla(2), LEIDOS), suyas = DE_SUBTEMA[x.m][x.t][x.s]; assert.ok(propias >= 3 && propias <= 5); if (!suyas.some((id) => POR_ID.get(id)!.calc)) assert.equal(propias, Math.max(3, Math.min(5, suyas.length - 2)), 'quedan dos sin ver para los repasos'); assert.ok(ids.slice(0, propias).every((id) => suyas.includes(id))); assert.ok(ids.slice(propias).every((id) => !suyas.includes(id))); assert.ok(ids.length - propias <= REPASOS); assert.equal(new Set(ids).size, ids.length); }
+  for (const x of siguientes(m, TODAS, 3)) { const { [clave(x)]: _, ...sinEste } = LEIDOS, { ids, propias } = practica(m, x, TODAS, 3, conSemilla(2), sinEste), suyas = DE_SUBTEMA[x.m][x.t][x.s]; assert.equal(practica(m, x, TODAS, 3, conSemilla(2), LEIDOS).propias, Math.min(5, suyas.length), 'al volver al tema salen también las guardadas'); assert.ok(propias >= 3 && propias <= 5); if (!suyas.some((id) => POR_ID.get(id)!.calc)) assert.equal(propias, Math.max(3, Math.min(5, suyas.length - 2)), 'quedan dos sin ver para los repasos'); assert.ok(ids.slice(0, propias).every((id) => suyas.includes(id))); assert.ok(ids.slice(propias).every((id) => !suyas.includes(id))); assert.ok(ids.length - propias <= REPASOS); assert.equal(new Set(ids).size, ids.length); }
+});
+test('Después de una tanda va la prueba que ubicó y no ha empezado; luego de todo un poco, y otra tanda de la que más cuesta', () => {
+  let m: Memoria = {}; [, m] = ubicar('mat', conSemilla(1), () => false, m); const mats: Materia[] = ['mat', 'fis', 'qui'], hechos: Hechos = { 'mat-2-4': 1, 'mat-2-0': 1, 'mat-2-7': 2 };
+  assert.deepEqual(trasTema({ m: 'mat', n: 3 }, m, mats, ['mat'], hechos), { m: 'mat', n: 2 });
+  assert.deepEqual(trasTema({ m: 'mat', n: 3 }, m, mats, ['mat'], hechos, 'fis'), { m: 'mat', n: 3 }, 'lo de otra prueba no gasta la tanda');
+  let f = trasTema({ m: 'mat', n: 1 }, m, mats, ['mat'], hechos); assert.equal(f.n, 0, 'con una sola prueba ubicada, descansa'); let k = 0; while (!f.n && k++ < 20) f = trasTema(f, m, mats, ['mat'], hechos); assert.deepEqual([f.m, f.n, k], ['mat', FOCO, FOCO]);
+  const [, dos] = ubicar('qui', conSemilla(2), () => false, m); assert.deepEqual(trasTema({ m: 'mat', n: 1 }, dos, mats, ['mat', 'qui'], hechos), { m: 'qui', n: FOCO });
 });
 test('En una práctica no salen dos preguntas casi iguales si hay otras', () => {
   for (const m of TODAS) DE_SUBTEMA[m].forEach((l, t) => l.forEach((ids, s) => {

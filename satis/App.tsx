@@ -14,7 +14,7 @@ import { conSemilla } from './src/logic/azar.ts';
 import { anotarCorte, tocaCorte } from './src/logic/cortes.ts';
 import { diasPara, marcarDia, numDia, verRacha } from './src/logic/dias.ts';
 import { contar, tira } from './src/logic/alcance.ts';
-import { clave, descansar, FOCO, otraDeUbicar, practica, repasos, siguientes, peorDe } from './src/logic/camino.ts';
+import { clave, descansar, FOCO, otraDeUbicar, practica, repasos, siguientes, trasTema, peorDe } from './src/logic/camino.ts';
 import { deTema, existe, POR_TEMA, responder } from './src/logic/repaso.ts';
 import { nuevoRitmo } from './src/logic/ritmo.ts';
 import { Bienvenida } from './src/screens/Bienvenida.tsx';
@@ -62,7 +62,7 @@ export default function App() {
     const hoy = numDia(new Date()), racha = marcarDia(datos.racha, hoy);
     // Lo que el inicio anunciaba como «Después» se cumple: antes la lista cambiaba al terminar y parecía otra app.
     const luego = c.tema ? (({ m, t, s }) => ({ m, t, s }))(siguientes(datos.mem, datos.mats, hoy, 3, datos.hechos, datos.foco, diasPara(datos.prueba, new Date())).find((x) => clave(x) !== clave(c.tema!)) ?? c.tema) : undefined;
-    cambiar({ racha, foco: c.diag ? (datos.foco.m && datos.foco.m !== c.diag && datos.foco.n > 0 && datos.foco.n < FOCO ? datos.foco : { m: c.diag, n: FOCO }) : c.tema ? { m: datos.foco.m, n: Math.max(0, datos.foco.n - 1), ...(datos.foco.x && clave(datos.foco.x) !== clave(c.tema) ? { x: datos.foco.x } : luego && clave(luego) !== clave(c.tema) ? { x: luego } : {}) } : datos.foco, curso: null, hechos: c.tema ? { ...datos.hechos, [clave(c.tema)]: hoy } : datos.hechos, ubicadas: c.diag && !datos.ubicadas.includes(c.diag) ? [...datos.ubicadas, c.diag] : datos.ubicadas, ritmo: nuevoRitmo(datos.ritmo, c.seg, c.ids.length) }); setFin({ curso: c, mal: falladas.current }); setDonde('fin');
+    cambiar({ racha, foco: c.diag ? (datos.foco.m && datos.foco.m !== c.diag && datos.foco.n > 0 && datos.foco.n < FOCO ? datos.foco : { m: c.diag, n: FOCO }) : c.tema ? { ...trasTema(datos.foco, datos.mem, datos.mats, datos.ubicadas, { ...datos.hechos, [clave(c.tema)]: hoy }, c.tema.m), ...(datos.foco.x && clave(datos.foco.x) !== clave(c.tema) ? { x: datos.foco.x } : luego && clave(luego) !== clave(c.tema) ? { x: luego } : {}) } : datos.foco, curso: null, hechos: c.tema ? { ...datos.hechos, [clave(c.tema)]: hoy } : datos.hechos, ubicadas: c.diag && !datos.ubicadas.includes(c.diag) ? [...datos.ubicadas, c.diag] : datos.ubicadas, ritmo: nuevoRitmo(datos.ritmo, c.seg, c.ids.length) }); setFin({ curso: c, mal: falladas.current }); setDonde('fin');
     if (racha.hechos === 5 && !hoyHecho && Platform.OS !== 'web') setTimeout(() => { StoreReview.requestReview().catch(() => {}); }, 2500);
   };
   const compartir = async (texto: string) => { try { await Share.share({ message: `${texto}\n${TIENDA}` }); } catch { try { await (globalThis as { navigator?: { clipboard?: { writeText(s: string): Promise<void> } } }).navigator?.clipboard?.writeText(`${texto}\n${TIENDA}`); } catch { /* nada que hacer */ } } };

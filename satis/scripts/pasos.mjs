@@ -11,7 +11,7 @@ export function revisarPasos(veces = 200) {
     if (!tienePasos(c.id)) { if (!/^qui-(6-n|7-b)/.test(c.id)) sin.push(c.id); continue; }
     for (let k = 0; k < veces; k++) {
       const h = c.hacer(conSemilla(k * 31 + 7)), l = pasosDe(c.id, h.v), no = (x) => mal.push(`${c.id} #${k}: ${x} | ${h.q}`); let malo = false;
-      if (!l.length || /NaN|undefined|Infinity/.test(JSON.stringify(l))) { no(`dato roto ${JSON.stringify(l).slice(0, 200)}`); break; }
+      if (!l.length || /NaN|undefined|Infinity|\d\.\d{5,}/.test(JSON.stringify(l))) { no(`dato roto ${JSON.stringify(l).slice(0, 200)}`); break; }
       for (const { e } of l) { if (/[>→,]/.test(e.replace(/\d,\d{3}/g, '')) || !e.includes('=')) continue; const v = e.split(' = ').map(valor); if (v.every((x) => x !== null) && v.some((x) => Math.abs(x - v[0]) > 1e-6 * Math.max(1, Math.abs(v[0])))) { no(`igualdad falsa: ${e}`); malo = true; } }
       const fin = pelar(l.map((x) => `${x.e} ${x.t}`).join(' ')); if (!fin.includes(pelar(h.ok).replace(/[mshJNWK]$/, ''))) { no(`no llega a ${h.ok}: ${l.at(-1).e}`); malo = true; } if (malo) break;
     }

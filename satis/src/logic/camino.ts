@@ -72,7 +72,18 @@ export type Sugerido = Paso & { mal: number; vio: number; /** Va primero porque 
 /** Cuántos temas seguidos se queda en la prueba recién ubicada, o recién hecha en un simulacro. Sin esto, al segundo día ya tocaba otra y lo que se acababa de encontrar quedaba a medias. */
 export const FOCO = 5;
 /** `x`: el tema con el que hay que empezar, por lo que falló en el simulacro. */
-export type Foco = { m: Materia | ''; n: number; x?: Paso };
+export type Foco = { m: Materia | ''; n: number; x?: Paso; /** Temas vistos de todo un poco desde que terminó la última tanda. */ libre?: number };
+/** Desde qué parte acertada a la primera una prueba ya no necesita tandas propias. */
+const VA_BIEN = 0.75;
+/** Cómo sigue la concentración después de un tema. Al terminar una tanda va la prueba que ubicó y todavía no ha empezado; si no hay, unos temas de todo un poco, y otra tanda de la que más le cuesta. Antes, después de cinco temas se perdía: quien dijo que le costaba Matemática no volvía a ver una semana suya, y la que ubicó después esperaba quince días. */
+export function trasTema(foco: Foco, mem: Memoria, mats: Materia[], ubicadas: Materia[], hechos: Hechos, /** De qué prueba fue el tema que acaba de terminar. */ hizo: Materia | '' = foco.m): Foco {
+  // Un tema de otra prueba no gasta la tanda: si no, la de Química se iba en Biología y Física.
+  if (foco.n && hizo !== foco.m) return { m: foco.m, n: foco.n };
+  if (foco.n > 1) return { m: foco.m, n: foco.n - 1 };
+  const pr = aLaPrimera(mem, mats), temas = (m: Materia) => Object.keys(hechos).filter((k) => k.startsWith(m)).length, tasa = (m: Materia) => pr[m].bien / Math.max(1, pr[m].n), cuesta = mats.filter((m) => ubicadas.includes(m) && tasa(m) < VA_BIEN);
+  const nueva = cuesta.find((m) => m !== foco.m && temas(m) < 2), libre = foco.n ? 0 : (foco.libre ?? 0) + 1, otra = libre >= FOCO ? [...cuesta].sort((a, b) => temas(a) * (tasa(a) + 0.3) - temas(b) * (tasa(b) + 0.3))[0] : undefined, va = nueva ?? otra;
+  return va ? { m: va, n: FOCO } : { m: foco.m, n: 0, libre };
+}
 /** Después de un simulacro: de la unidad donde se perdieron más puntos y que más pesa, el primer tema que falló. Con solo el porcentaje, una de una fallada en «Otras culturas» le ganaba a dos de dos en ecuaciones. Una sugerencia que no se preguntó ahí parecía un error. */
 export function peorDe(m: Materia, res: { id: string; bien: boolean }[]): Paso | undefined {
   const u = MATERIAS[m].pesos.map((peso, t) => { const l = res.filter((x) => POR_ID.get(x.id)?.t === t && SUBTEMA.has(x.id)), mal = l.filter((x) => !x.bien); return { mal, v: mal.length ? peso * (mal.length + mal.length / l.length) : 0 }; }).sort((a, b) => b.v - a.v)[0];
@@ -118,7 +129,9 @@ export function siguientes(mem: Memoria, mats: Materia[], hoy: number, cuantos =
   // Aun concentrada en una prueba, ninguna otra pasa muchos días sin tocarse: a los tres de empezar ya vio algo de todas, y después vuelve cada semana.
   const sola = (m: Materia) => { const d = Object.keys(hechos).filter((k) => k.startsWith(m)).map((k) => hechos[k]); return d.length ? hoy - Math.max(...d) >= CADA : hoy - primero >= ESTRENO; };
   const va = (x: Sugerido & { v: number }) => (x.v === 99 ? 3 : sola(x.m) ? 2 : +(foco.n > 0 && x.m === foco.m));
-  l.sort((a, b) => va(b) - va(a) || b.v - a.v); for (let i = l.length - 1; i > 0; i--) if (l.slice(0, i).some((x) => clave(x) === clave(l[i]))) l.splice(i, 1);
+  // De la prueba que toca por turno entra un solo tema: con tres seguidos parecía que se había olvidado la que más cuesta.
+  const una = new Set<Materia>(), rango = new Map(l.sort((a, b) => b.v - a.v).map((x) => { let k = va(x); if (k === 2) { if (una.has(x.m)) k = +(foco.n > 0 && x.m === foco.m); una.add(x.m); } return [x, k] as const; }));
+  l.sort((a, b) => rango.get(b)! - rango.get(a)! || b.v - a.v); for (let i = l.length - 1; i > 0; i--) if (l.slice(0, i).some((x) => clave(x) === clave(l[i]))) l.splice(i, 1);
   // La última sugerencia es de otra prueba: se insiste en la floja, pero las demás también piden 61.
   const sale = l.slice(0, cuantos), ajena = l.find((x) => x.m !== sale[0].m); if (ajena && cuantos > 1 && sale.every((x) => x.m === sale[0].m)) sale[sale.length - 1] = ajena;
   return sale.map(({ v: _, ...x }) => x);
@@ -157,7 +170,7 @@ export function practica(mem: Memoria, x: Paso, mats: Materia[], hoy: number, r:
   // Lo que acertó hoy mismo, al ubicarse o en un simulacro, ya se vio: preguntarlo otra vez a los minutos no enseña nada.
   const todas = DE_SUBTEMA[x.m][x.t][x.s], quedan = todas.filter((id) => !(mem[id] && !mem[id].e && visto(mem[id]) === hoy));
   // Guarda dos sin mostrar para los repasos: si el primer día salen todas, después solo se puede preguntar lo mismo. Con números que cambian no hace falta.
-  const cuantas = todas.some(cambia) ? POR_TEMA : Math.max(3, Math.min(POR_TEMA, todas.length - 2));
+  const cuantas = todas.some(cambia) ? POR_TEMA : hechos[clave(x)] !== undefined ? POR_TEMA : Math.max(3, Math.min(POR_TEMA, todas.length - 2)); // Al volver al tema ya salen también las guardadas: con las mismas tres se aprendía la respuesta.
   const suyas = deTema(mem, x.m, x.t, hoy, r, quedan.length >= 3 ? quedan : todas, cuantas);
   const rep = cambiados(mem, toca(mem, mats, hoy, r, hechos).filter((id) => SUBTEMA.get(id) !== clave(x)).sort((a, b) => otra(a, x.m) - otra(b, x.m)), REPASOS, hoy, suyas);
   return { ids: [...suyas, ...rep.ids], propias: suyas.length, por: rep.por };

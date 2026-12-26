@@ -30,7 +30,9 @@ appId: com.yonghokvlee.satis
 - scrollUntilVisible: { element: { id: "avisar" }, direction: DOWN }
 - tapOn: { id: "avisar" }
 - tapOn: { id: "listo" }
-- extendedWaitUntil: { visible: { id: "subida" }, timeout: 20000 }
+# «Ver todos los temas» baja hasta la prueba abierta: el botón grande queda arriba.
+- extendedWaitUntil: { visible: { id: "materia-len" }, timeout: 20000 }
+- scrollUntilVisible: { element: { id: "subida" }, direction: UP }
 - takeScreenshot: 4-inicio
 # El botón abre la lección del tema.
 - tapOn: { id: "subida" }

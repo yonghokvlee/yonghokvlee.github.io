@@ -50,7 +50,7 @@ export const SEPTIMA: typeof SEXTA = [
     [3, '¿Cuántas onzas hay en 2 libras y media?', '40', '32', '36', '25', '2.5 × 16 = 40.']]],
   ['mat', 2, 7, [
     [2, '¿Cuánto es 5/6 − 1/4?', '7/12', '4/2', '1/6', '2/3', 'Con denominador común 12: 10/12 − 3/12 = 7/12.'],
-    [3, '¿Cuál es la fracción mayor?', '5/8', '1/2', '3/5', '7/12', '5/8 = 0.625, 3/5 = 0.6, 7/12 ≈ 0.583 y 1/2 = 0.5.']]],
+    [3, '¿Cuál es la fracción mayor?', '5/8', '1/2', '3/5', '7/12', 'Con denominador común 120: 5/8 = 75/120, 3/5 = 72/120, 7/12 = 70/120 y 1/2 = 60/120.']]],
   ['mat', 4, 3, [
     [3, '¿Qué fila sigue después de 1, 4, 6, 4, 1?', '1, 5, 10, 10, 5, 1', '1, 5, 9, 9, 5, 1', '1, 5, 10, 5, 1', '1, 6, 15, 15, 6, 1', 'Se suman vecinos: 1 + 4 = 5 y 4 + 6 = 10.'],
     [3, '¿Cuánto suman los números de la fila 1, 4, 6, 4, 1?', '16', '15', '8', '20', 'La fila n suma 2ⁿ: 2⁴ = 16.']]],
