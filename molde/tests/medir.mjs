@@ -19,8 +19,8 @@ export function medirMolde(bytes, R, real) {
       if (n < 0 && x - k * R.tw < 10 && en(f, k - 1) >= 0) n = en(f, --k); else if (n < 0 && y - f * R.th < 10 && en(f - 1, k) >= 0) n = en(--f, k); // está en la franja para pegar de la hoja anterior
       if (n < 0) { const fx = x - k * R.tw, fy = y - f * R.th; if (Math.min(fx, fy, R.tw - fx, R.th - fy) > 1) faltan++; continue; } // al ras de la hoja: sale en la franja de la vecina
       // punto físico en el papel -> posición en la página del PDF antes de que la impresora encoja
-      const X = MARGEN + (x - k * R.tw) / real[0], Y = MARGEN + (y - f * R.th) / real[1], im = pg[n], cx = Math.round(X / MM), cy = Math.round(Y / MM); let ok = false;
-      for (let v = -4; v <= 4 && !ok; v++) for (let u = -4; u <= 4; u++) if (im.px[(cy + v) * im.w + cx + u] < 140) { ok = true; break; }
+      const hay = (f, k) => { const n = en(f, k); if (n < 0) return false; const cx = Math.round((MARGEN + (x - k * R.tw) / real[0]) / MM), cy = Math.round((MARGEN + (y - f * R.th) / real[1]) / MM), im = pg[n]; for (let v = -4; v <= 4; v++) for (let u = -4; u <= 4; u++) if (im.px[(cy + v) * im.w + cx + u] < 140) return true; return false; };
+      const ok = hay(f, k) || (x - k * R.tw < 1 && hay(f, k - 1)) || (y - f * R.th < 1 && hay(f - 1, k)); // justo en la unión: la línea sale en la franja para pegar de la hoja anterior
       if (!ok) faltan++;
     }
   }
