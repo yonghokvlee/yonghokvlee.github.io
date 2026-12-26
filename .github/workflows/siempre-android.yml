@@ -27,7 +27,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run android
-      - run: cd android && { ./gradlew --no-daemon assembleDebug || { sleep 60; ./gradlew --no-daemon assembleDebug; }; }
+      - run: cd android && for espera in 60 150 0; do ./gradlew --no-daemon assembleDebug && break; [ $espera = 0 ] && exit 1; sleep $espera; done # Maven a veces responde 429
       - run: |
           mkdir -p pruebas
           A=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
