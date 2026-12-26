@@ -237,7 +237,7 @@ function salirVolando(m, entrada) {
   if (Math.abs(s.vx) > 40) j.mira = Math.sign(s.vx);
   j.estado = 'aire'; j.tAire = 9; j.saltando = false;
   c.vy = -520; c.vx = -s.vx * 0.35;
-  if (s.justo) { m.zas++; ev(m, 'zas', { x: j.x, y: j.y - F.manos }); }
+  if (s.justo) { m.zas++; ev(m, 'zas', { x: j.x, y: j.y - F.manos, brote: era }); }
   ev(m, 'vuelo', { c, brote: era, fuerza: Math.hypot(s.vx, s.vy), rayo: !!s.rayo });
   if (!era) {
     cosechar(m, c, s.justo);
@@ -262,7 +262,7 @@ function perderFrutas(m, n) {
 }
 
 // Al principio un tropiezo cuesta una fruta; más adelante, dos.
-const pierde = (m) => m.nivel.pierde ?? (m.nivel.region === 1 ? 1 : 2);
+const pierde = (m) => m.ultima ? 0 : m.nivel.pierde ?? (m.nivel.region === 1 ? 1 : 2);
 
 function morderVerdura(m, c) {
   const j = m.j, v = VERDURAS[c.verdura];
@@ -756,7 +756,7 @@ export function resultado(m) {
   const n = m.nivel;
   const tiempo = Math.max(0, Math.round((n.tiempo - m.tFin) * 20));
   const limpio = m.puaj === 0 ? 1000 : 0;
-  const puntos = m.puntos + tiempo + limpio, comidas = n.viaje ? m.colg.filter((c) => c.clase === 'fruta' && c.tomado && !c.perdida).length : 0, pide = n.viaje ? Math.ceil(m.colg.filter((c) => c.clase === 'fruta' && !c.dorada).length * 0.6) : 0; // en los viajes la primera hoja se gana comiendo
+  const puntos = m.puntos + tiempo + limpio, comidas = n.viaje ? m.colg.filter((c) => c.clase === 'fruta' && c.tomado && !c.perdida && !c.dorada).length : 0, pide = n.viaje ? Math.ceil(m.colg.filter((c) => c.clase === 'fruta' && !c.dorada).length * 0.6) : 0; // en los viajes la primera hoja se gana comiendo
   return { puntos, base: m.puntos, tiempo, limpio, comboMax: m.comboMax, zas: m.zas, segundos: m.tFin, puaj: m.puaj,
     doradas: m.doradas, casi: m.casi, pide, hojas: [comidas >= pide, m.totalDoradas ? m.doradas >= m.totalDoradas : m.puaj === 0, puntos >= n.meta] };
 }

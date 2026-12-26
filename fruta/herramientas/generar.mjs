@@ -16,7 +16,7 @@ export function hacer(z, i, semilla) {
     for (const b of n.bloques) if (b[4]?.fragil) { const c = n.frutas.filter((f) => f[3]?.renace && f[2] > b[1] + b[3] + 60).sort((p, q) => Math.abs(p[1] - b[0] - b[2] / 2) + (p[2] - b[1]) * 0.6 - Math.abs(q[1] - b[0] - b[2] / 2) - (q[2] - b[1]) * 0.6)[0]; if (c && Math.abs(c[1] - b[0] - b[2] / 2) > 100) b[0] = c[1] - b[2] / 2 + (az() - 0.5) * 80; } }
   if (modo === 'marea') { n.objetivo = 'cima'; extra(); n.marea = { v: ex.v, espera: 3.5, tipo: ex.tipo, h0: -330 }; n.resorte = null; }
   if (modo === 'pedido') { n.objetivo = 'pedido'; extra(); const T = [...new Set(n.frutas.map((f) => f[0]))]; n.pedido = Array.from({ length: ex.n }, (_, k) => T[(Math.floor(az() * (T.length - 1)) + k) % T.length]); }
-  if (modo === 'orden') { const F = n.frutas, D = 0.5 + z * 0.18; F.map((f, k) => [k + az() * D * 2, f]).sort((a, b) => a[0] - b[0]).map((q) => q[1]).forEach((f, k) => { f[3] = { ...f[3], orden: k + 1 }; }); n.verduras = n.verduras.slice(0, 2); }
+  if (modo === 'orden') { const F = n.frutas, D = Math.min(0.95, 0.5 + z * 0.12); F.map((f, k) => [k + az() * D * 2, f]).sort((a, b) => a[0] - b[0]).map((q) => q[1]).forEach((f, k) => { f[3] = { ...f[3], orden: k + 1 }; }); n.verduras = n.verduras.slice(0, 2); }
   if (modo === 'suelo') { // el piso queda muy abajo, tapado por la niebla: se empieza en una rama
     n.suelo = [[0, -420], [n.ancho, -420]]; n.fondo = -430; n.marea = { v: 0, espera: 0, tipo: ex.tipo || 'niebla', h0: -170 }; n.ramas.unshift([n.inicio[0] - 210, 0, n.inicio[0] + 210, 4]); n.andantes.forEach((a) => { a[1]++; }); n.inicio[1] = 10; n.resorte = null; }
   if (modo === 'bajada') { const u = n.ramas.at(-1); n.inicio = [(u[0] + u[2]) / 2, u[1] + 20]; }

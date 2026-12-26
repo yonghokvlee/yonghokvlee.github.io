@@ -15,6 +15,12 @@ export function ponerSombrero(mar, id) {
   const s = new Sprite(T['sombreros/' + p.img]); s.pivot.set(p.px, p.py); s.zIndex = 9; mar.cont.addChild(s); s.pivot0 = s.pivot.clone(); mar.sombrero = s; mar.sombreroEn = c;
 }
 
+// Franja de colores que se funden de arriba abajo; `lados` desvanece también los bordes.
+const degrada = (ancho, alto, paradas, lados = 0) => {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d'), d = g.createLinearGradient(0, 0, 0, 256); paradas.forEach(([u, col]) => d.addColorStop(u, col)); g.fillStyle = d; g.fillRect(0, 0, 64, 256);
+  if (lados) { g.globalCompositeOperation = 'destination-in'; const h = g.createLinearGradient(0, 0, 64, 0); h.addColorStop(0, 'rgba(0,0,0,0)'); h.addColorStop(lados, '#000'); h.addColorStop(1 - lados, '#000'); h.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = h; g.fillRect(0, 0, 64, 256); }
+  const s = new Sprite(Texture.from(c)); s.scale.set(ancho / 64, alto / 256); return s;
+};
 export class Extras {
   constructor(e) {
     this.e = e; const m = (this.m = e.m), n = m.nivel, Z = datos['zonas/zonas'].piezas; this.t = 0; this.zonas = [];
@@ -24,16 +30,16 @@ export class Extras {
       const o = { z, sale: 0 }; this.zonas.push(o);
       if (z.tipo === 'agua') { o.fondo = new Graphics().rect(z.x, z.y + 70, z.w, z.h - 66).fill({ color: 0x2696be, alpha: 0.55 }); e.cCosas.addChildAt(o.fondo, 0); e.cFrente.addChild(new Graphics().rect(z.x, z.y + 70, z.w, z.h - 66).fill({ color: 0x9fe6ff, alpha: 0.1 })); o.s = cola('agua', z.x, z.w, z.y, e.cFrente); o.s.alpha = 0.85; }
       if (z.tipo === 'rio') { e.cSuelo.visible = false; e.cSuelo.y = 0; e.cCosas.visible = false; for (const c of [...e.cTronco.children]) c.visible = false; const h = new Graphics(); [0x2391ba, 0x1e83ae, 0x19749f, 0x15668f, 0x115880].forEach((col, i) => { const y = z.y + 60 + i * 95, P = [z.x, y + 900]; for (let x = z.x; x <= z.x + z.w; x += 60) P.push(x, y + (i ? S(x * 0.006 + i * 1.7) * 13 : 0)); P.push(z.x + z.w, y + 900); h.poly(P).fill({ color: col }); }); e.cFrente.addChild(h); o.s = cola('agua', z.x, z.w, z.y + 6, e.cFrente); o.rio = 1; }
-      if (z.tipo === 'burbuja') { o.fondo = new Graphics().roundRect(z.x, z.y, z.w, z.h, 90).fill({ color: 0xbff2ff, alpha: 0.2 }).stroke({ width: 5, color: 0xffffff, alpha: 0.3 }); e.cRamitas.addChildAt(o.fondo, 0); }
+      if (z.tipo === 'burbuja') { o.fondo = degrada(z.w, z.h + 60, [[0, 'rgba(214,248,255,0)'], [0.18, 'rgba(214,248,255,.42)'], [0.85, 'rgba(190,240,255,.5)'], [1, 'rgba(190,240,255,0)']], 0.3); o.fondo.position.set(z.x, z.y - 30); e.cRamitas.addChildAt(o.fondo, 0); }
       if (z.geiser) { const b = new Graphics().ellipse(z.x + z.w / 2, z.y + z.h + 6, z.w * 0.46, 15).fill(0x4a2618).ellipse(z.x + z.w / 2, z.y + z.h + 5, z.w * 0.36, 9).fill(0xff7a3d); e.cCosas.addChild(b); }
       if (z.tipo === 'espina') cola('espina', z.x, z.w, z.y + z.h + 4, e.cCosas);
     }
     if (m.marea) {
       const q = m.marea.tipo === 'niebla' ? 'niebla' : m.marea.tipo === 'lava' ? 'lava' : 'agua', w = n.ancho + 1400; this.mar = new Container(); e.cFrente.addChild(this.mar);
-      this.mar.addChild(new Graphics().rect(-700, 70, w, n.alto + 2400).fill({ agua: { color: 0x2696be, alpha: 0.8 }, lava: { color: 0xd8321e }, niebla: { color: 0xe2f0f0, alpha: 0.98 } }[q])); this.marS = cola(q, -700, w, 0, this.mar); this.marQ = q;
+      this.mar.addChild(new Graphics().rect(-700, 70, w, n.alto + 2400).fill({ agua: { color: 0x2696be, alpha: 0.8 }, lava: { color: 0xd8321e }, niebla: { color: 0xe2f0f0, alpha: 0.98 } }[q])); if (q === 'lava') { const g = degrada(w, 520, [[0, '#d8331b'], [0.2, '#d8331b'], [0.6, '#b3221c'], [1, '#7d1420']]); g.position.set(-700, 66); this.mar.addChild(g, new Graphics().rect(-700, 580, w, n.alto + 2000).fill(0x7d1420)); const M = new Graphics(); for (let x = -650, i = 0; x < w - 800; x += 170 + Math.random() * 150, i++) { const y = 150 + (i % 3) * 95 + Math.random() * 40, r = 26 + Math.random() * 34; M.ellipse(x, y, r * 1.5, r * 0.42).fill({ color: 0x6a1420, alpha: 0.4 }); } this.mar.addChild(M); } this.marS = cola(q, -700, w, 0, this.mar); this.marQ = q;
     }
     if (n.ambiente.oscuro) {
-      this.osc = new Container(); this.osc.filters = [new AlphaFilter({ alpha: 1 })]; this.oscF = new Graphics(); this.osc.addChild(this.oscF); this.luces = []; e.raiz.addChild(this.osc);
+      this.osc = new Container(); this.osc.filters = [new AlphaFilter({ alpha: 1 })]; this.oscF = new Graphics(); this.osc.addChild(this.oscF); this.luces = []; e.raiz.addChild(this.osc); e.sobre = new Container(); e.raiz.addChild(e.sobre); e.sobre.addChild(e.cTexto); // los letreros no se oscurecen
     }
     if (n.rival) { const L = ['jaguar', 'rana', 'capibara', 'coati'], id = n.rival.quien || L.find((a) => a !== m.animal); this.rival = new Marioneta(id); this.rival.raiz.alpha = 0.82; e.cJug.addChildAt(this.rival.raiz, 0); this.rivalN = id; }
     if (m.vigia) { const v = (this.guardia = new Vecino(VECINO[n.region])); this.gC = new Container(); this.gLuz = new Graphics(); this.gC.addChild(this.gLuz, v.raiz); e.raiz.addChild(this.gC); }

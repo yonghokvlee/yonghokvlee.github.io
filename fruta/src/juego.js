@@ -156,7 +156,8 @@ export class Juego {
         e.estallido('raya', j.x, j.y - 80, 6, 420, { dir: a + Math.PI, abre: 0.9, color: 0xffffff, d: 0.25, e0: 1.1, e1: 0.3 }); e.vGiro = v.rayo ? 0 : j.mira * 11; e.giro = 0; e.jug.pose.ey = 1.3; e.jug.pose.ex = 0.78; if (!v.brote) this.congela = 0.035;
         break; }
       case 'fruta': this.comer(v); break;
-      case 'zas': son('zas', { v: 0.8 }); if (e.miraC?.clase !== 'verdura') e.letrero(L.zas, v.x - j.mira * 130, v.y + 10, { tam: 54, color: 0xffe14d, d: 0.7 }); e.estallido('estrella', v.x, v.y, 14, 520, { color: 0xffe14d, d: 0.55, e0: 1.2, roce: 2 }); e.cam.golpe = 0.8; this.congela = 0.07; break;
+      case 'zas': if (v.brote) { son('zas', { v: 0.35 }); e.estallido('estrella', v.x, v.y, 5, 320, { color: 0xffe14d, d: 0.4, e0: 0.8, roce: 2 }); break; } // en una ramita ya cortada solo ayuda a subir
+        son('zas', { v: 0.8 }); if (e.miraC?.clase !== 'verdura') e.letrero(L.zas, v.x - j.mira * 130, v.y + 10, { tam: 54, color: 0xffe14d, d: 0.7 }); e.estallido('estrella', v.x, v.y, 14, 520, { color: 0xffe14d, d: 0.55, e0: 1.2, roce: 2 }); e.cam.golpe = 0.8; this.congela = 0.07; break;
       case 'resorteListo': break;
       case 'resorte': son('salto', { v: 1, tono: -7 }); son('caer', { v: 0.5, tono: 5 }); son(`voz_${animal}_yupi`, { v: 0.7, espera: 0.1 }); e.estallido('hojita', v.x, v.y - 30, 18, 520, { color: 0xffa0c0, d: 1, dir: -1.57, abre: 1.6, g: 500 }); e.cam.golpe = 0.6; break;
       case 'rescate': son('hoja', { v: 0.8 }); son(`voz_${animal}_yupi`, { v: 0.6, espera: 0.2 }); e.estallido('hojita', v.x, v.y - 40, 10, 300, { color: 0xffffff, d: 0.8, g: 300 }); break;
@@ -177,7 +178,7 @@ export class Juego {
       case 'comboFin': if (v.combo > 4) son(`voz_${animal}_yupi`, { v: 0.6 }); break;
       case 'comboRoto': if (m.sueltas.length) e.letrero('−1', m.j.x, m.j.y - 130, { tam: 46, color: 0xff8a6a, d: 1.1 }); son('frutas_ruedan', { v: 0.7 }); break;
       case 'casi': son('viaje_salto', { v: 0.5, tono: 4 }); e.letrero(L.x.casi, v.x, v.y - 40, { tam: 26, color: 0xb8ffb0, d: 0.7 }); break;
-      case 'propina': son('hoja', { v: 0.7 }); this.ui.cartel(L.x.propina, '', 1.6); break;
+      case 'propina': son('hoja', { v: 0.7 }); this.ui.cartel(L.x.propina, '', 1.6); this.ui.cuenta(); break;
       case 'pedidoSi': son('pedido_si', { v: 0.8 }); this.ui.pedido(m, 1); break;
       case 'pedidoNo': son('pedido_no', { v: 0.6 }); this.ui.pedido(m, -1); break;
       case 'falla': son(`voz_${animal}_uy`, { v: 0.9 }); this.ui.cartel(L.x.seAcabo[m.nivel.ladoB] || L.x.otraVez, '', 1.4); setTimeout(() => { if (this.m === m && !this.pausa) this.ui.telon(() => this.abrir(m.nivel.id)); }, 1100); break;

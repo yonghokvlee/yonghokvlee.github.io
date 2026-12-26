@@ -90,7 +90,7 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 .pedido.bien { animation: pop .3s; } .pedido.mal { animation: no .35s; } @keyframes no { 25%, 75% { transform: translateX(-7px); } 50% { transform: translateX(7px); } }
 .vue { font-family: Titulo; font-size: 34px; line-height: 1; color: #bff2ff; -webkit-text-stroke: 6px var(--tinta); paint-order: stroke fill; padding-left: 6px; margin-top: 3px; } .vue.poco { color: #ff8f7a; }
 .barra { position: relative; height: 9px; margin: 12px 14px 8px 16px; width: 104px; border-radius: 6px; background: rgba(255, 244, 220, .5); } .barra i { position: absolute; top: 50%; width: 30px; height: 30px; margin: -17px 0 0 -15px; background: center / contain no-repeat; transition: left .15s linear; } .barra .el { filter: grayscale(.35) brightness(.85); }
-.cartel { position: absolute; left: 50%; top: calc(var(--st) + 24vh); transform: translateX(-50%); width: max-content; max-width: 88vw; text-align: center; animation: cartel var(--d) both; } .cartel .t { font-size: 34px; line-height: 1.05; color: var(--sol); -webkit-text-stroke: 8px var(--tinta); paint-order: stroke fill; text-wrap: balance; } .cartel p { display: inline-block; margin: 8px 0 0; background: var(--crema); border: var(--linea); border-radius: 20px 18px 22px 17px; padding: 6px 18px 9px; font-size: 19px; line-height: 1.15; text-wrap: balance; }
+.cartel { position: absolute; left: 50%; top: calc(var(--st) + 24vh); transform: translateX(-50%); width: max-content; max-width: 88vw; text-align: center; animation: cartel var(--d) both; } .cartel .t { font-size: 31px; line-height: 1; color: var(--sol); -webkit-text-stroke: 8px var(--tinta); paint-order: stroke fill; text-wrap: balance; } .cartel p { display: inline-block; margin: 8px 0 0; background: var(--crema); border: var(--linea); border-radius: 20px 18px 22px 17px; padding: 6px 18px 9px; font-size: 19px; line-height: 1.15; text-wrap: balance; }
 @keyframes cartel { 0% { opacity: 0; transform: translateX(-50%) scale(.6); } 9% { opacity: 1; transform: translateX(-50%) scale(1.06); } 13%, 88% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; transform: translateX(-50%) translateY(-20px); } }
 .globo svg { width: 20px; height: 20px; flex: none; } .globo { flex-wrap: wrap; } .globo small { width: 100%; } .globo.papel { font-size: 17px; }
 .dicho { text-align: left; } .dicho b { font-size: 19px; }
@@ -121,7 +121,7 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 .enlaces a { min-height: 48px; display: grid; place-items: center; color: inherit; font-size: 16px; }
 
 /* Tercera vuelta: nada tapa la fruta */
-.cartel { top: auto; bottom: calc(var(--sb) + 5vh); }
+.cartel { top: auto; bottom: calc(var(--sb) + 2.5vh); }
 .placa { transition: opacity .2s; } .placa.tenue { opacity: .28; }
 .pts small { font-size: .62em; opacity: .8; margin-left: 3px; color: var(--crema); -webkit-text-stroke: 0; }
 .placa:not(.zona) { min-width: 0; width: max-content; max-width: calc(100vw - 92px); } .arriba .bots { flex: none; } .cuenta small { flex: none; }
@@ -144,3 +144,4 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 
 /* WebView 83: sin `gap` en filas ni `aspect-ratio` */
 .sin-hueco .fila > * + *, .sin-hueco .bots > * + *, .sin-hueco .cuatro > * + *, .sin-hueco .lenguas > * + *, .sin-hueco .estelas > * + *, .sin-hueco .pest > * + * { margin-left: 7px; }.sin-hueco .papel-g > * + *, .sin-hueco .rumores > * + *, .sin-hueco .ajustes > * + * { margin-top: 9px; } .sin-hueco .gorros > * { height: 64px; }
+.aro10 { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 74px); right: 14px; width: 62px; height: 62px; border-radius: 50%; border: 3px solid var(--tinta); display: grid; place-items: center; background: conic-gradient(#ffd23f calc(var(--u) * 360deg), #6b4636 0); } .aro10::before { content: ''; position: absolute; top: 6px; left: 6px; right: 6px; bottom: 6px; border-radius: 50%; background: #fff4dc; } .aro10 img { position: absolute; width: 24px; top: 7px; } .aro10 b { position: relative; margin-top: 20px; font-size: 20px; color: var(--tinta); }

@@ -110,7 +110,7 @@ export class Escena {
     this.cSuelo.addChild(relleno(T[this.ar + 'tierra.webp'], linea, 900, 256));
     const p = new Cinta(T[this.ar + 'pasto.webp'], linea.length, { largoTex: 512 }); p.poner(linea.flat(), () => 26, () => 54, true); this.cSuelo.addChild(p.malla);
     const tapado = n.marea && !n.marea.v; // la niebla cubre el piso: nada asoma a través
-    if (tapado) this.frente.visible = false;
+    if (n.marea) this.frente.visible = false;
     for (let x = n.x0 - 300; x < n.x1 + 300 && !tapado; x += 150 + az() * 260) {
       if (m.sup.some((q) => q.tipo === 'hongo' && Math.abs((q.p[0][0] + q.p[1][0]) / 2 - x) < 130) || n.puertas.some((q) => Math.abs(q.x - x) < 130)) continue;
       const k = az() < 0.5 ? 'arbusto' : az() < 0.6 ? 'piedra' : 'hongo';
@@ -185,6 +185,7 @@ export class Escena {
   letrero(txt, x, y, { tam = 34, color = 0xffffff, d = 0.8, borde = 0x4a2618, ancho = 0 } = {}) {
     const t = new Text({ text: txt, style: { fontFamily: this.op.letra || 'Titulo', fontSize: tam, fill: color, stroke: { color: borde, width: tam * 0.2, join: 'round' }, align: 'center', wordWrap: !!ancho, wordWrapWidth: ancho || 100, lineHeight: tam * 1.05 }, resolution: 2 });
     const mitad = this.vw / Math.max(this.cam.z, this.cam.tz) / 2 - t.width * 0.56 - 12; if (mitad < 0) t.scale.set((this.vw / Math.max(this.cam.z, this.cam.tz) - 40) / (t.width * 1.12)); x = mitad > 0 ? Math.max(this.cam.x - mitad, Math.min(this.cam.x + mitad, x)) : this.cam.x;
+    for (let i = 0; i < 4 && this.textos.some((q) => q.vida < 0.5 && Math.abs(q.t.x - x) < (q.t.width + t.width) / 2 && Math.abs(q.t.y - y) < (q.t.height + t.height) * 0.42); i++) y -= tam * 0.9; // dos letreros no se enciman
     const s0 = t.scale.x; t.anchor.set(0.5); t.position.set(x, y); this.cTexto.addChild(t); this.textos.push({ t, s0, vida: 0, d, y, rot: (Math.random() - 0.5) * 0.2 });
   }
   reaccionar(r, d) { this.reaccion = r; this.tr = 0; this.dr = d; }
@@ -319,6 +320,7 @@ export class Escena {
     const bajo = (this.piso = lerp(this.piso ?? 0, alturaEn(m.sup[0], Math.max(n.x0, Math.min(n.x1, c.x))) ?? 0, ya ? 1 : 0.1)) + 205 - vh / 2; c.y = Math.max(n.y0 - 260 + vh / 2, Math.min(bajo, c.y));
     c.golpe = Math.max(0, c.golpe - dt * 3); const k = c.golpe * c.golpe * 14, sx = Math.sin(this.t * 71) * k, sy = Math.cos(this.t * 83) * k;
     const e = this.esc * c.z;
+    this.sobre?.scale.set(e); this.sobre?.position.set(this.app.screen.width / 2 - (c.x + sx) * e, this.app.screen.height / 2 - (c.y + sy) * e);
     this.mundo.scale.set(e); this.mundo.position.set(this.app.screen.width / 2 - (c.x + sx) * e, this.app.screen.height / 2 - (c.y + sy) * e);
     for (const f of this.capasF) {
       f.s.tilePosition.x = -c.x * f.factor;
