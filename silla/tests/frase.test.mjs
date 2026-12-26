@@ -1,3 +1,4 @@
+import { mes } from '../www/js/core.js';
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { lee } from '../www/js/frase.js'; import * as C from '../www/js/core.js'; import { T } from '../www/js/textos.js';
 const t = { d: '2026-12-23', h: 680 }, salon = l => { const s = C.nuevo(); for (const [k, m] of C.OFICIOS.unas) s.srv.push({ id: k, n: T[l].srv[k], dur: m }); return s; };
@@ -8,7 +9,7 @@ const casos = {
 };
 test('una línea se entiende en los tres idiomas', () => { for (const [l, x] of Object.entries(casos)) for (const [f, n, d, h, k] of x) { const r = lee(salon(l), f, t.d, t); assert.deepEqual([r.n, r.d, r.h, r.srv[0]], [n, d, h, k], f); } });
 test('un nombre solo no se toma por otra cosa', () => { for (const n of ['Karla', 'Man', 'María del Mar', 'Ana López', '김서연', 'Karla 2', 'Karla 10', 'Julio', 'Abril López', '', '  ', '💅']) assert.equal(lee(salon('es'), n, t.d, t), null, n); });
-test('lo que no se entiende no se adivina', () => { for (const f of ['Karla ayer 3 gel', 'Luz miércoles 23 a las 8', 'Ana el 31 de febrero a las 3', 'Ana martes 24 a las 3', 'Rosa el próximo jueves 3', 'Doña Marta hoy 3 gel tía de Rosa', 'Karla jueves 3 gel 45', 'Karla jueves a las 12 de la noche', '김서연 목요일 밤 12시', 'Ana 22 de diciembre a las 3']) assert.ok(lee(salon('es'), f, t.d, t)?.duda, f); });
+test('lo que no se entiende no se adivina', () => { for (const f of ['Karla ayer 3 gel', 'Luz miércoles 23 a las 8', 'Ana el 31 de febrero a las 3', 'Ana martes 24 a las 3', 'Rosa el próximo jueves 3', 'Karla jueves 3 gel 45', 'Karla jueves a las 12 de la noche', '김서연 목요일 밤 12시', 'Ana 22 de diciembre a las 3']) assert.ok(lee(salon('es'), f, t.d, t)?.duda, f); });
 test('precio, duración y quién atiende', () => { const s = salon('es'); s.eq = [{ id: 'a', n: 'Lola' }, { id: 'b', n: 'Mimi' }]; const r = lee(s, 'Doña Marta hoy 3 gel Q1,100.50 con Mimi 1 hora y media', t.d, t); assert.deepEqual([r.n, r.d, r.h, r.srv[0], r.q, r.eq, r.dur], ['Doña Marta', t.d, 900, 'gel', 1100.5, 'b', 90]); });
 
 import { leeVarias } from '../www/js/frase.js'; import { nuevo as vacia } from '../www/js/core.js';
@@ -62,4 +63,42 @@ test('canceladas, anticipos, quién atiende y letras de los días', () => {
     ['Tomorrow\n11 Wednesday Addams\nnoon Mia cut\n230p Ann\n10a-12p Bea\nquarter to 6 Cat w/ Karina\nFri the 8th\n11 Lucy gel 555 123 4567', ['12-31 11 Wednesday Addams', '12-31 12 Mia corte', '12-31 14.5 Ann', '12-31 10 Bea', '12-31 17.75 Cat @k', '01-08 11 Lucy gel'], 'en'],
     ['1월 6일 수\n10시 김지현 젤 (취소)\n14:00 이수진 선불 200\n2027. 1. 8.\n9시 김하나\n담주 화\n3시 송가은', ['tacha', '01-06 14 이수진 a200', '01-08 9 김하나', '01-05 15 송가은'], 'ko'],
   ]) assert.deepEqual(V(t, l), q, t);
+});
+
+test('día entre paréntesis, quien atiende antes del día, fichas y mensajes copiados: nada desaparece', () => {
+  const s = LIBRO(); s.srv = [['gel', 'Gel'], ['corte', 'Corte'], ['mani', 'Manicure'], ['acrilico', 'Acrílico'], ['r', 'Retiro']].map(([k, n]) => ({ id: k, k, n, dur: 45, col: 4, q: 0 })); s.eq = [{ id: 'y', n: 'Yesi' }, { id: 'k', n: 'Karina' }];
+  const V = (txt, l = 'es') => { s.cfg.lang = l; return leeVarias(s, txt, '2026-12-30', { d: '2026-12-30', h: 795 }).map(c => c.falta || [c.d.slice(5), c.h / 60, c.n, c.srv.join('+'), c.eq && '@' + c.eq, c.q && 'Q' + c.q, c.ant && 'a' + c.ant, c.tel, c.nota].filter(Boolean).join(' ')); };
+  for (const [t, q, l] of [
+    ['1/4(월) 10시 강소라 담당 Karina 12만원\n1/5(화) 11시 백지영', ['01-04 10 강소라 @k Q120000', '01-05 11 백지영'], 'ko'], ['Jue 7/1 (jueves) 11am Ana corte', ['01-07 11 Ana corte']],
+    ['YESI\nLunes\n9 Ana\nMartes\n10 Eva\n<KARINA>\nLunes\n11 Sol\nMartes\n9 Luz', ['01-04 9 Ana @y', '01-05 10 Eva @y', '01-04 11 Sol @k', '01-05 9 Luz @k']],
+    ['Lunes 4\nYESI\n9 Ana\nKARINA\n9 Eva\nMartes 5\n9 Sol', ['01-04 9 Ana @y', '01-04 9 Eva @k', '01-05 9 Sol']],
+    ['[8:15 p. m., 30/12/2026] Mi salón: mañana 4pm Brenda acrílicas', ['12-31 16 Brenda acrilico']], ['Nombre: Alba Morataya\nTel: 5530-7712\nServicio: acrílicas\nDía: lunes 4 de enero\nHora: 10:00 am\nPrecio: Q250', ['01-04 10 Alba Morataya acrilico Q250 55307712']],
+    ['Lunes 4\n9 Ana gel mani\n10 Eva acrilcas 250\n11 Sol retiro de acrilicas\n12 Karina atiende a Luz corte\n1 Bea gel, total 280, dejó 100, resta 180\n2 Isa corte 75.00\n3 Ana Cortez gel', ['01-04 9 Ana gel', '01-04 10 Eva acrilico Q250', '01-04 11 Sol r Retiro de acrilicas', '01-04 12 Luz corte @k', '01-04 13 Bea gel Q280 a100', '01-04 14 Isa corte Q75', '01-04 15 Ana Cortez gel']],
+    ['Mon Jan 4\n9am Vanessa gel mani no show last time\n10am Erin fill cxl\n11 Jo cut $60, $20 deposit paid\n3pm Whitney gel $160 dep $40 owes $120\nOFF', ['01-04 9 Vanessa gel No show last time', 'tacha', '01-04 11 Jo corte Q60 a20', '01-04 15 Whitney gel Q160 a40', 'tacha'], 'en'],
+  ]) assert.deepEqual(V(t, l), q, t);
+});
+test('el mes explica los anticipos sin fecha y los de quien no llegó', () => {
+  const s = LIBRO(); const c = (id, x) => ({ id, d: '2026-12-10', h: 600, dur: 60, cli: id, srv: [], q: 150, e: 'vino', ...x }); s.cli = ['a', 'b'].map(id => ({ id, n: id, tel: '' })); s.cit = [c('a', { ant: 40, ab: [{ d: '', q: 40 }] }), c('b', { h: 700, e: 'falto', ant: 80, ab: [{ d: '2026-12-02', q: 80 }] })];
+  const m = mes(s, '2026-12', { d: '2026-12-30', h: 795 }); assert.deepEqual([m.total, m.viejo, m.queda, m.ant], [190, 40, 80, 0]);
+});
+
+test('lo que sobra y no confunde va a la nota, a la vista', () => { const r = lee(salon('es'), 'Doña Marta hoy 3 gel tía de Rosa', t.d, t); assert.deepEqual([r.n, r.h, r.srv.length, r.nota], ['Doña Marta', 900, 1, 'Tía de Rosa']); });
+
+test('hoja de cálculo, un día de corrido, dictado y listas con guiones', () => {
+  const s = LIBRO(); s.srv = [['gel', 'Gel'], ['corte', 'Corte'], ['mani', 'Manicure'], ['pedi', 'Pedicure'], ['acrilico', 'Acrílico'], ['tinte', 'Tinte']].map(([k, n]) => ({ id: k, k, n, dur: 45, col: 4, q: 0 })); s.eq = [{ id: 'y', n: 'Yesi' }, { id: 'k', n: 'Karina' }];
+  const V = (txt, l = 'es') => { s.cfg.lang = l; return leeVarias(s, txt, '2026-12-30', { d: '2026-12-30', h: 795 }).map(c => c.falta || [c.d.slice(5), c.h / 60, c.n, c.srv.join('+'), c.eq && '@' + c.eq, c.q && 'Q' + c.q, c.ant && 'a' + c.ant, c.tel, c.nota].filter(Boolean).join(' ')); };
+  for (const [t, q, l] of [
+    ['Fecha\tHora\tCliente\tServicio\tPrecio\tAnticipo\tTeléfono\n04/01/2027\t09:00\tFernanda Arriaza\tAcrílicas\t275\t100\t5561-3380\n04/01/2027\t14:30\tLucrecia Méndez\tCorte\t60\t\t4733-0192', ['01-04 9 Fernanda Arriaza acrilico Q275 a100 55613380', '01-04 14.5 Lucrecia Méndez corte Q60 47330192']],
+    ['Lunes 4: a las 9 viene Verónica para gelish, a las 11 Flor pedicure Q120, después del almuerzo a las 2 Corina tinte Q280 y a las 5 Sheny gel.', ['01-04 9 Verónica gel', '01-04 11 Flor pedi Q120', '01-04 14 Corina tinte Q280', '01-04 17 Sheny gel']],
+    ["Friday the 8th I've got Marissa at 9 for a pedicure ($70), Joy at 11:30 for a manicure, and Corinne at 3 for a gel mani with Yesi.", ['01-08 9 Marissa pedi Q70', '01-08 11.5 Joy mani', '01-08 15 Corinne gel @y'], 'en'],
+    ['el lunes cuatro a las tres de la tarde Sonia corte\nel jueves siete de enero a las nueve de la mañana viene Catalina para un pedicure\nel viernes 8 a las 10 Norma tinte le cobro trescientos quetzales', ['01-04 15 Sonia corte', '01-07 9 Catalina pedi', '01-08 10 Norma tinte Q300 Le cobro']],
+    ['Gelish – Luz Marina – martes 5 de enero – 3:00 p.m. – Q140', ['01-05 15 Luz Marina gel Q140']], ['CITAS LUNES 4\n09:00 hrs / Rebeca / Corte de cabello / Karina / 4209-6633\n13:00 hrs / ALMUERZO', ['01-04 9 Rebeca corte @k 42096633', 'tacha']],
+    ['Con Karina:\nLunes 4\n9 Zulma gel color vino\n10 Ana acrilicas cortas 300 tel 4417 0926\n11 Miriam tinte 1/2 cabello Q400', ['01-04 9 Zulma gel @k Color vino', '01-04 10 Ana acrilico @k Q300 44170926 Cortas', '01-04 11 Miriam tinte @k Q400 Medio cabello']],
+  ]) assert.deepEqual(V(t, l), q, t);
+});
+
+test('un encabezado con fecha que no se entiende detiene lo de abajo, no lo manda a otro día', () => {
+  const s = LIBRO(), V = (x, l) => { s.cfg.lang = l; return leeVarias(s, x, '2026-12-30', { d: '2026-12-30', h: 795 }).map(c => c.falta || c.d.slice(5)); };
+  assert.deepEqual(V('2027년 1월 6일 (수) 예약 현황\n09:00 / 강지영 / 010-3150-8824\n10:00 윤미선', 'ko'), ['01-06', '01-06']);
+  assert.deepEqual(V('Lo del salón nuevo miércoles 6 de enero turno largo\n9 Ana\n10 Eva', 'es'), ['dia', 'dia', 'dia']);
 });

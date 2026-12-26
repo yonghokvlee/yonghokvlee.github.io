@@ -10,7 +10,9 @@ async function abre({ l = 'es', w = 360, h = 720, equipo, vacia } = {}) {
   p.dedo = async (tipo, x, y) => { const c = p.cdp ||= await cx.newCDPSession(p); await c.send('Input.dispatchTouchEvent', { type: tipo, touchPoints: tipo === 'touchEnd' ? [] : [{ x, y }] }); };
   return p;
 }
-const caso = async (n, f) => { if (process.env.SOLO && !n.includes(process.env.SOLO)) return; try { await f(); bien++; console.log('bien:', n); } catch (e) { ERR.push(n + ': ' + e.message.split('\n').slice(0, 6).join(' ')); } };
+// PARTE=1/3 corre solo una de cada tres pruebas: así se reparten en tres procesos a la vez
+let nCaso = 0; const [PA, DE] = (process.env.PARTE || '1/1').split('/').map(Number);
+const caso = async (n, f) => { if (nCaso++ % DE !== PA - 1 || process.env.SOLO && !n.includes(process.env.SOLO)) return; try { await f(); bien++; console.log('bien:', n); } catch (e) { ERR.push(n + ': ' + e.message.split('\n').slice(0, 6).join(' ')); } };
 const centro = async (p, q) => { const r = await p.locator(q).first().boundingBox(); return [r.x + r.width / 2, r.y + Math.min(20, r.height / 2)]; };
 
 await Promise.all([
@@ -231,8 +233,18 @@ await Promise.all([
     await p.click('.nav [data-a=ajustes]'); await p.click('[data-v=pegar]'); await p.fill('#pega', 'Lunes 28\n9 Rosa gel\n9 Eva gel\n11 Sol gel'); assert.match(await p.innerText('#pegadas'), /Queda con Yesi/); await p.click('[data-a=pegaOk]'); await p.waitForTimeout(60); s = await p.lee(); assert.deepEqual(s.cit.slice(2).map(c => c.eq === y), [false, true, false]);
   }),
   caso('en una computadora la semana va en siete columnas y nada se sale', async () => {
-    const p = await abre({ w: 1280, h: 800 }); await p.click('.nav [data-a=semana]'); const x = await p.evaluate(() => [...document.querySelectorAll('.sem article')].map(a => Math.round(a.getBoundingClientRect().left))); assert.equal(new Set(x).size, 7); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 1280);
-    await p.click('.nav [data-a=nueva]'); await p.waitForTimeout(500); const [a, b] = await p.evaluate(() => { const r = document.querySelector('.papel').getBoundingClientRect(); return [r.top, r.bottom]; }); assert.ok(a > 20 && b < 780);
+    const p = await abre({ w: 1280, h: 800 }); await p.click('.nav [data-a=semana]'); const x = await p.evaluate(() => [...document.querySelectorAll('.sem .cold')].map(a => Math.round(a.getBoundingClientRect().left))); assert.equal(new Set(x).size, 7); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 1280);
+    await p.click('.nav [data-a=nueva]'); await p.waitForFunction(() => document.querySelector('.papel').getBoundingClientRect().bottom < 780); const [a, b] = await p.evaluate(() => { const r = document.querySelector('.papel').getBoundingClientRect(); return [r.top, r.bottom]; }); assert.ok(a > 20 && b < 780);
+  }),
+  caso('en una computadora el aviso con «Deshacer» se ve y funciona, con hoja y sin hoja', async () => {
+    const p = await abre({ w: 1280, h: 800 }), ve = () => p.evaluate(() => { const r = document.querySelector('#aviso button').getBoundingClientRect(), q = document.elementFromPoint(r.left + 5, r.top + r.height / 2); return r.top > 0 && r.bottom <= innerHeight && !!q.closest('#aviso'); });
+    await p.click('.nav [data-a=clientela]'); const n = (await p.lee()).esp.length; await p.click('[data-a=noEspera]'); await p.waitForTimeout(60); assert.equal((await p.lee()).esp.length, n - 1); assert.ok(await ve(), 'sin hoja'); await p.click('#aviso button'); await p.waitForTimeout(60); assert.equal((await p.lee()).esp.length, n);
+    await p.click('.nav [data-a=agenda]'); await p.click('.pie [data-a=cierre]'); await p.waitForFunction(() => document.querySelector('.papel').getBoundingClientRect().bottom < 780); await p.click('[data-a=todosVino]'); await p.waitForTimeout(60); assert.ok(await ve(), 'con hoja'); assert.ok((await p.lee()).cit.some(c => c.e === 'vino')); const v = (await p.lee()).cit.filter(c => c.e === 'vino').length; await p.click('#aviso button'); await p.waitForTimeout(60); assert.ok((await p.lee()).cit.filter(c => c.e === 'vino').length < v);
+  }),
+  caso('con ratón la cita se arrastra y al soltarla no se abre', async () => {
+    const p = await abre({ w: 1280, h: 800 }); const c0 = await p.lee(), q = p.locator('.cita:not(.ya):not(.bloq)').first(), i = await q.getAttribute('data-c'), r = await q.boundingBox(), h0 = c0.cit.find(c => c.id === i).h;
+    await p.mouse.move(r.x + 60, r.y + 12); await p.mouse.down(); await p.mouse.move(r.x + 60, r.y + 40, { steps: 3 }); await p.mouse.move(r.x + 60, r.y + 12 - 36, { steps: 3 }); await p.mouse.move(r.x + 60, r.y + 12, { steps: 3 }); await p.mouse.up(); await p.waitForTimeout(60);
+    assert.equal(await p.locator('#hoja .papel').count(), 0); assert.equal((await p.lee()).cit.find(c => c.id === i).h, h0); await p.mouse.click(r.x + 60, r.y + 12); assert.equal(await p.locator('#hoja .papel').count(), 1);
   }),
   caso('nada se pierde callado: nota al deslizar, texto pegado, otra copia desde el rescate y guardado que falla', async () => {
     const p = await abre(); await p.click('.nav [data-a=clientela]'); await p.click('.nom'); await p.click('[data-a=edPer]'); await p.fill('[data-m="p.nota"]', 'alergia al gel'); await p.keyboard.press('Escape'); await p.waitForTimeout(60); assert.ok((await p.lee()).cli.some(c => c.nota === 'alergia al gel'));

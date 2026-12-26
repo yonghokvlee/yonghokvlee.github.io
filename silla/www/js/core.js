@@ -251,10 +251,10 @@ export function borraCli(s, i, hoy, nombre) {
 export const ganadas = (s, m) => s.cit.filter(c => c.gan && c.d.startsWith(m) && vale(c));
 export function mes(s, m, hoy) {
   // El total es la suma de los cierres de cada día: solo lo marcado como cobrado y los anticipos recibidos
-  const l = s.cit.filter(c => c.d.startsWith(m) && c.cli), v = l.filter(c => c.e === 'vino'), sinM = l.filter(c => pasada(c, hoy) && !cerrada(c)), van = l.filter(c => !pasada(c, hoy) && !cerrada(c)), resta = g => r2(g.reduce((t, c) => t + falta(c), 0)), ant = r2(movs(s).reduce((t, a) => t + (a.d.startsWith(m) ? a.q : 0), 0)), hecho = suma(v), total = r2(resta(v) + ant), por = new Map(), eq = new Map();
+  const l = s.cit.filter(c => c.d.startsWith(m) && c.cli), v = l.filter(c => c.e === 'vino'), sinM = l.filter(c => pasada(c, hoy) && !cerrada(c)), van = l.filter(c => !pasada(c, hoy) && !cerrada(c)), resta = g => r2(g.reduce((t, c) => t + falta(c), 0)), ant = r2(movs(s).reduce((t, a) => t + (a.d.startsWith(m) ? a.q : 0), 0)), hecho = suma(v), total = r2(resta(v) + ant), viejo = r2(v.reduce((t, c) => t + abonos(c).reduce((a, q) => a + (q.d ? 0 : q.q), 0), 0)), queda = r2(movs(s).reduce((t, a) => t + (a.d.startsWith(m) && a.c.e === 'falto' ? a.q : 0), 0)), por = new Map(), eq = new Map();
   for (const c of v) for (const [k, g] of [[c.srv.join('+'), por], [c.eq || '', eq]]) { const a = g.get(k) || [0, 0]; g.set(k, [a[0] + 1, a[1] + (c.q || 0)]); }
   const ord = g => [...g].map(([k, [n, q]]) => [k, n, q]).sort((a, b) => b[2] - a[2] || b[1] - a[1]);
-  return { sinM, qSinM: resta(sinM), van: van.length, citas: v.length, faltas: l.filter(c => c.e === 'falto').length, total, ant: r2(total - hecho), sin: l.filter(c => c.e !== 'falto' && !c.q).length, falta: resta(van), por: ord(por), eq: ord(eq) };
+  return { sinM, qSinM: resta(sinM), van: van.length, citas: v.length, faltas: l.filter(c => c.e === 'falto').length, total, viejo, queda, ant: r2(total - hecho + viejo - queda), sin: l.filter(c => c.e !== 'falto' && !c.q).length, falta: resta(van), por: ord(por), eq: ord(eq) };
 }
 
 /* Cambios */

@@ -398,3 +398,23 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
 @media (min-width: 900px) { #app:has(> .nav) { position: relative; } #hoja .papel { overflow: hidden; } }
 #pegadas .renglon small { padding-left: 83px; }
 @media (min-width: 900px) { #app > .nav .mas.aqui { outline: 3px solid var(--tinta); outline-offset: 3px; animation: none; } }
+
+/* Ratón: la mano dice que la cita se arrastra */
+@media (hover: hover) { #rueda:not(.sem) .cita:not(.ayer) { cursor: grab; } .cita > i { cursor: ns-resize; } .moviendo, .moviendo .cita { cursor: grabbing !important; } .hueca:hover { background: #FBF8F9; } }
+/* Lo de abajo del día siempre va abajo, aunque el día sea corto */
+#rueda:not(.lista):not(.sem) { display: flex; flex-direction: column; } #rueda:not(.lista):not(.sem) > * { flex: none; } #rueda:not(.lista):not(.sem) > .pie { margin-top: auto; }
+@media (min-width: 900px) {
+  html, body { background: #fff; } #app:has(> .nav) { max-width: none; } .con-hoja #app > .nav { z-index: auto; }
+  #app > .nav button { gap: 12px; } #app > .nav .mas svg { margin: 0; } #app > .nav .mas { justify-content: center; gap: 8px; } #app > .nav .mas svg { width: 22px; flex: none; } #app > .nav .mas span { flex: none; width: auto; margin: 0; }
+  .lista > * { max-width: 760px; } #app > header .busca { max-width: 728px; }
+  .rueda.sem.rej { display: flex; flex-direction: column; } .rej > * { flex: none; }
+  .rej .cabs { position: sticky; top: 0; z-index: 7; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding-left: 62px; background: #fff; border-bottom: 1px solid var(--raya); } .rej .fecha { width: auto; padding: 8px 0; grid-auto-flow: column; justify-content: center; align-items: baseline; gap: 7px; min-height: 48px; } .rej .fecha.es-hoy b { color: var(--brasa); }
+  .rej .dia { overflow: hidden; --l: 62px; } .rej .cols { position: absolute; inset: 0 0 0 62px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); } .cold { position: relative; border-left: 1px solid var(--raya); --l: -2px; } .cold.cerrado { background: rgb(27 24 26 / .035); }
+  .cold > .hueca { position: absolute; left: 0; right: 0; } .cold .comida { left: 0; right: 0; width: auto; pointer-events: none; } .cold .ahora { left: 0; z-index: 3; }
+  .rej .pie { margin-top: auto; }
+}
+.portada .oficios + .b, .portada > .b { margin-top: 12px; }
+.pie .b { flex: none; } .pie > button:first-child { overflow: hidden; }
+@media (max-width: 400px) { .cierre .nom b, .cierre .nom span { white-space: normal; overflow-wrap: anywhere; } }
+@media (max-width: 340px) { .horas button { min-width: 0; gap: 7px; font-size: 14px; } .horas input { width: 82px; flex: none; padding: 8px 3px; font-size: 13px; text-align: center; } }
+@media (min-width: 900px) { body:not(.con-hoja) #aviso { padding: 10px 16px 10px 200px; } #aviso div { max-width: 480px; } }
