@@ -7,8 +7,8 @@ import { anotarCorte, MAX_DIA, tocaCorte } from '../src/logic/cortes.ts';
 import { diasPara, marcarDia, MAX_CARPAS, numDia, SIN_RACHA, verRacha } from '../src/logic/dias.ts';
 import { ITEMS, POR_ID } from '../src/data/banco.ts';
 import { CLAVES } from '../src/data/claves.ts';
-import { contar, DE_SUBTEMA, estado, subieron, tira } from '../src/logic/alcance.ts';
-import { aLaPrimera, CUANTAS, practica, REPASOS, repasos, siguientes, ubicacion } from '../src/logic/camino.ts';
+import { contar, DE_SUBTEMA, estado, SUBTEMA, subieron, tira } from '../src/logic/alcance.ts';
+import { aLaPrimera, CUANTAS, practica, REPASOS, repasos, siguientes, otraDeUbicar } from '../src/logic/camino.ts';
 import { DETALLES } from '../src/data/detalles.ts';
 import { LECCIONES } from '../src/data/lecciones.ts';
 import { SUBTEMAS } from '../src/data/alcance.ts';
@@ -69,11 +69,17 @@ test('Acertar el mismo día lo que se acaba de fallar no deja el tema bien; otro
   const ids = DE_SUBTEMA.qui[0][0]; let m: Memoria = {}; for (const b of [false, true]) for (const id of ids) m = responder(m, id, b, 7);
   assert.equal(estado(m, ids), 1); assert.ok(ids.every((id) => m[id].v === 8), 'no vuelven mañana'); for (const id of ids) m = responder(m, id, true, 8); assert.equal(estado(m, ids), 2);
 });
-test('La ubicación es pareja, sin repetir y sin lecturas, para todas las carreras', () => {
-  for (const [, mats] of CARRERAS) for (let k = 0; k < 20; k++) { const l = ubicacion(mats, conSemilla(k)); assert.equal(l.length, CUANTAS[mats.length - 1]); assert.equal(new Set(l).size, l.length); const n = mats.map((m) => l.filter((x) => x.startsWith(m)).length); assert.ok(Math.max(...n) - Math.min(...n) <= 1); }
+/** Una persona de mentira contesta la ubicación de una prueba. */
+const ubicar = (m: Materia, r: () => number, sabe: (id: string) => boolean, antes: Memoria = {}): [string[], Memoria] => { let mem = antes; const l: string[] = []; for (let id; (id = otraDeUbicar(mem, m, l, r)); ) { l.push(id); mem = responder(mem, id, sabe(id), 0); } return [l, mem]; };
+test('La ubicación trae 12 de una sola prueba, sin repetir tema ni unidad seguida', () => {
+  for (const m of TODAS) for (let k = 0; k < 40; k++) { const r = conSemilla(k), [l] = ubicar(m, r, () => r() < 0.6); assert.equal(l.length, CUANTAS); assert.ok(l.every((id) => id.startsWith(m))); assert.equal(new Set(l.map((id) => SUBTEMA.get(id))).size, CUANTAS); assert.ok(l.every((id, i) => !i || POR_ID.get(id)!.t !== POR_ID.get(l[i - 1])!.t)); }
+});
+test('La ubicación encuentra la unidad floja mucho más seguido que al azar', () => {
+  // Quien acierta 3 de cada 10 en una unidad y 3 de cada 4 en las demás. Antes: 39 de 100 en Lenguaje sola y 5 de 100 con cuatro pruebas.
+  for (const m of TODAS) { const r = conSemilla(9), n = MATERIAS[m].pesos.length, N = 300; let primero = 0, entre3 = 0; for (let k = 0; k < N; k++) { const u = Math.floor(r() * n), [, mem] = ubicar(m, r, (id) => r() < (POR_ID.get(id)!.t === u ? 0.3 : 0.75)), l = siguientes(mem, [m], 0); primero += +(l[0].t === u); entre3 += +l.some((x) => x.t === u); } console.log(`# ${m}: la floja sale primera ${Math.round(primero / N * 100)} de 100 y entre las tres ${Math.round(entre3 / N * 100)}; al azar, ${Math.round(100 / n)}`); assert.ok(primero / N >= 0.33 && primero / N > 3 / n, `${m} ${primero / N}`); assert.ok(entre3 / N >= 0.5, `${m} ${entre3 / N}`); }
 });
 test('La práctica empieza con todo lo del tema escogido; los repasos van al final y son pocos', () => {
-  let m: Memoria = {}; for (const id of ubicacion(TODAS, conSemilla(1))) m = responder(m, id, false, 0);
+  let m: Memoria = {}; for (const x of TODAS) [, m] = ubicar(x, conSemilla(1), () => false, m);
   for (const x of siguientes(m, TODAS, 3)) { const { ids, propias } = practica(m, x, TODAS, 3, conSemilla(2)), suyas = DE_SUBTEMA[x.m][x.t][x.s]; assert.equal(propias, Math.min(5, suyas.length)); assert.ok(ids.slice(0, propias).every((id) => suyas.includes(id))); assert.ok(ids.slice(propias).every((id) => !suyas.includes(id))); assert.ok(ids.length - propias <= REPASOS); assert.equal(new Set(ids).size, ids.length); }
 });
 test('En una práctica no salen dos preguntas casi iguales si hay otras', () => {
@@ -93,7 +99,7 @@ test('Un tema va bien al acertar tres distintas; fallar dos lo regresa', () => {
 test('Practicando a diario se avanza: nunca sale dos veces el mismo tema el mismo día y se va abriendo la lista', () => {
   for (const [acierta, minimo] of [[0.9, 0.7], [0.6, 0.6]]) {
     const r = conSemilla(5); let m: Memoria = {}; const mats: Materia[] = ['len', 'mat'], total = tira(m, mats).length; let vistas = 0; const distintas = new Set<string>();
-    for (const id of ubicacion(mats, r)) m = responder(m, id, r() < acierta, 0);
+    for (const x of mats) [, m] = ubicar(x, r, () => r() < acierta, m);
     for (let d = 1; d <= 60; d++) { const hoy = new Set<string>(); for (let k = 0; k < 3; k++) { const [x] = siguientes(m, mats, d); if (!x) { for (const id of repasos(m, mats, d, r)) m = responder(m, id, r() < acierta, d); continue; } const l = `${x.m}-${x.t}-${x.s}`; assert.ok(!hoy.has(l), `${l} dos veces el día ${d}`); hoy.add(l); for (const id of practica(m, x, mats, d, r).ids) { m = responder(m, id, r() < acierta, d); vistas++; distintas.add(id); } } }
     const c = contar(tira(m, mats)); console.log(`# acierta ${acierta}: a los 60 días ${c.bien} bien y ${c.medias} a medias de ${total}; ${distintas.size} preguntas distintas en ${vistas}`); assert.ok((acierta > 0.8 ? c.bien : c.bien + c.medias) / total >= minimo, `${c.bien} y ${c.medias} de ${total}`);
   }

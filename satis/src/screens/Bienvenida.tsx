@@ -12,6 +12,7 @@ import { C, F } from '../tema.ts';
 import { Boton, e, Ficha, H, I, Icono, Pantalla, T } from '../ui.tsx';
 import { Volcan } from '../Volcan.tsx';
 
+const Renglon = ({ id, texto, tocar }: { id: string; texto: string; tocar: () => void }) => <Pressable testID={id} accessibilityRole="button" accessibilityLabel={texto} onPress={tocar} style={({ pressed }) => [e.renglon, { minHeight: 56, paddingVertical: 8 }, pressed && { backgroundColor: '#EEF3F3' }]}><T style={{ flex: 1, fontFamily: F.m, fontSize: 20, lineHeight: 25 }}>{texto}</T><Icono d={I.sigue} color={C.gris} tam={18} /></Pressable>;
 export function Escoger({ carrera, mats, onCambio }: { carrera: string; mats: Materia[]; onCambio: (c: string, m: Materia[]) => void }) {
   // Primero una sola pregunta: la carrera. Las pruebas aparecen cuando ya hay algo que mostrar.
   const [otra, setOtra] = useState(!carrera && mats.length > 0), pruebas = otra || mats.length > 0;
@@ -44,12 +45,18 @@ function Portada({ idioma, ponerIdioma, vista, seguir, saltar }: { idioma: Idiom
   </ScrollView></View>;
 }
 /** Al escoger la carrera se ven sus pruebas y para qué son las primeras preguntas, antes de empezar. */
-export function Bienvenida({ empezar, idioma, ponerIdioma, vista, verla }: { /** Ya se le presentó la app: abre en las carreras. */ vista: boolean; verla: () => void; idioma: Idioma; ponerIdioma: (i: Idioma) => void; empezar: (carrera: string, mats: Materia[]) => void }) {
-  const [c, setC] = useState(''), [m, setM] = useState<Materia[]>([]), [paso, setPaso] = useState<0 | 1 | 2>(vista ? 2 : 0), [primera] = useState(!vista), ir = (x: 1 | 2) => { verla(); setPaso(x); };
+export function Bienvenida({ empezar, idioma, ponerIdioma, vista, verla }: { /** Ya se le presentó la app: abre en las carreras. */ vista: boolean; verla: () => void; idioma: Idioma; ponerIdioma: (i: Idioma) => void; /** `m`: la prueba con la que empieza. */ empezar: (carrera: string, mats: Materia[], m: Materia) => void }) {
+  const [c, setC] = useState(''), [m, setM] = useState<Materia[]>([]), [paso, setPaso] = useState<0 | 1 | 2>(vista ? 2 : 0), [primera] = useState(!vista), [cual, setCual] = useState(false), ir = (x: 1 | 2) => { verla(); setPaso(x); };
   if (paso < 2) return <Portada idioma={idioma} ponerIdioma={ponerIdioma} vista={paso ? 1 : 0} seguir={() => ir(paso ? 2 : 1)} saltar={() => ir(2)} />;
-  const n = m.length ? CUANTAS[m.length - 1] : 0;
-  return <Pantalla vista={c || String(m.length > 0)} salir={c ? () => { setC(''); setM([]); } : primera ? () => setPaso(0) : undefined} titulo=" " banda={<H style={{ color: C.nube, fontSize: 36, lineHeight: 40 }}>{c ? tr('Primero, {n} preguntas para saber por dónde empezar', { n }) : tr('¿Qué querés estudiar en la USAC?')}</H>} pie={n ? <Boton testID="empezar" texto={tr('Empezar')} detalle={tr('{n} preguntas, unos {m} minutos', { n, m: minutos(n) })} onPress={() => empezar(c, m)} /> : null}>
-    {c ? <T style={{ marginTop: 6, marginBottom: 14 }}>{tr('No es un examen ni te pone nota. Si no sabés una, tocá «No sé».')}</T> : null}
+  const cuanto = tr('{n} preguntas, unos {m} minutos', { n: CUANTAS, m: minutos(CUANTAS) });
+  // Una prueba a la vez: con 12 preguntas repartidas entre cuatro no se encuentra nada.
+  if (cual) return <Pantalla vista="cual" salir={() => setCual(false)} titulo=" " banda={<H style={{ color: C.nube, fontSize: 36, lineHeight: 40 }}>{tr('¿Cuál se te hace más difícil?')}</H>}>
+    <T style={{ marginTop: 6, marginBottom: 14 }}>{tr('Empezamos por esa. Las demás las ves otros días.')} {cuanto}. {tr('Si no sabés una, tocá «No sé».')}</T>
+    <View style={{ borderTopWidth: 1, borderColor: C.linea }}>{m.map((x) => <Renglon key={x} id={`dificil-${x}`} texto={tr(MATERIAS[x].nombre)} tocar={() => empezar(c, m, x)} />)}<Renglon id="dificil-no-se" texto={tr('No sé, escogé vos')} tocar={() => empezar(c, m, m.includes('mat') ? 'mat' : m[0])} /></View>
+  </Pantalla>;
+  const una = m.length === 1;
+  return <Pantalla vista={c || String(m.length > 0)} salir={c ? () => { setC(''); setM([]); } : primera ? () => setPaso(0) : undefined} titulo=" " banda={<H style={{ color: C.nube, fontSize: 36, lineHeight: 40 }}>{c ? una ? tr('Primero, {n} preguntas para saber por dónde empezar', { n: CUANTAS }) : tr('Estas son tus pruebas') : tr('¿Qué querés estudiar en la USAC?')}</H>} pie={m.length ? <Boton testID="empezar" texto={tr(una ? 'Empezar' : 'Seguir')} detalle={una ? cuanto : undefined} onPress={() => (una ? empezar(c, m, m[0]) : setCual(true))} /> : null}>
+    {c ? <T style={{ marginTop: 6, marginBottom: 14 }}>{tr(una ? 'No es un examen ni te pone nota. Si no sabés una, tocá «No sé».' : 'Vamos de una en una, para no enredarnos.')}</T> : null}
     <Escoger carrera={c} mats={m} onCambio={(a, b) => { setC(a); setM(b); }} />
   </Pantalla>;
 }

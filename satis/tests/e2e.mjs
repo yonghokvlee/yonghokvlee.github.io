@@ -111,12 +111,12 @@ await paso('bienvenida', async () => {
   await toque('ver-como'); await id('maya-7').waitFor(); await p.waitForTimeout(100); await revisar('01-juego'); await toque('maya-3'); exige('D5', await id('a-carrera').count() === 0, 'la portada deja pasar con una falla');
   await toque('maya-7'); await id('a-carrera').waitFor(); await p.waitForTimeout(100); await revisar('01-portada-bien'); await toque('a-carrera'); await id('carrera-Medicina').waitFor(); await revisar('02-carreras');
   await toque('otra-carrera'); await id('mat-fis').waitFor(); await revisar('02b-otra'); await toque('otra-carrera'); await toque('carrera-Medicina'); await id('empezar').waitFor(); await revisar('02c-antes'); await toque('atras'); await id('carrera-Derecho').waitFor();
-  await toque('carrera-Medicina'); await toque('empezar'); await id('pregunta').waitFor(); await revisar('03-pregunta');
+  await toque('carrera-Medicina'); await toque('empezar'); await id('dificil-no-se').waitFor(); await revisar('02d-dificil'); await toque('atras'); await toque('empezar'); await toque('dificil-len'); await id('pregunta').waitFor(); await revisar('03-pregunta');
 });
 await paso('ubicacion', async () => {
   await toque('no-se'); await id('explica').waitFor(); await correctaALaVista('no-se'); await revisar('03b-no-se'); await toque('seguir'); await contestar(); await toque('seguir'); await p.reload(); await id('subida').waitFor(); await revisar('04-a-medias'); exige('D5', (await datos()).curso.i === 2, 'no se guardó dónde iba');
   // Al otro día sigue donde iba.
-  await p.clock.setSystemTime(new Date('2027-02-11T08:00:00-06:00')); await p.reload(); await toque('subida'); const n = await hacer('05-ubicacion', true, (k) => k % 2 === 1); exige('D5', n === 14, `la ubicación siguió con ${n} preguntas, no 14`);
+  await p.clock.setSystemTime(new Date('2027-02-11T08:00:00-06:00')); await p.reload(); await toque('subida'); const n = await hacer('05-ubicacion', true, (k) => k % 2 === 1); exige('D5', n === 10, `la ubicación siguió con ${n} preguntas, no 10`);
   await revisar('06-ubicacion-fin'); exige('H3', (await id('siguiente-tema').innerText()).includes(await id('primer-tema').innerText()), 'el botón no dice el tema');
   exige('D5', (await datos()).racha.racha === 1 && (await datos()).curso === null, 'la ubicación no cerró bien'); exige('ADS', (await cortes()) === 0, 'hubo anuncio en la primera');
 });
@@ -130,6 +130,11 @@ await paso('tema', async () => {
 await paso('dias', async () => {
   await p.clock.setSystemTime(new Date('2027-02-13T08:00:00-06:00')); await p.reload(); await id('saludo').waitFor(); const x = await id('titular').innerText(); await revisar('11-otro-dia'); await toque('subida'); await id('idea').waitFor(); exige('H3', await p.getByText(x, { exact: true }).count() > 0, 'el botón abre otro tema');
   await toque('practicar'); await id('pregunta').waitFor(); await hacer('dias'); const d = await datos(); exige('D5', d.racha.racha === 2 && d.racha.carpas === 0, `racha: ${JSON.stringify(d.racha)}`); await toque('listo'); await id('subida').waitFor();
+});
+await paso('segunda prueba', async () => {
+  // Después de un día de aprender, el botón grande ofrece ubicar otra prueba; las demás quedan en la lista.
+  await p.waitForTimeout(800); exige('H3', await id('ubicar-qui').count() === 1 && await id('ubicar-len').count() === 0, 'no ofrece las otras pruebas'); await revisar('12-otra-prueba'); await toque('subida'); await id('pregunta').waitFor(); await hacer('segunda', false, (k) => k < 3); await revisar('13-segunda-fin');
+  const d = await datos(); exige('D5', d.ubicadas.join() === 'len,fis', `ubicadas: ${d.ubicadas}`); await toque('otro-0'); await id('idea').waitFor(); await toque('atras'); await id('subida').waitFor();
 });
 await paso('simulacro', async () => {
   await toque('nota-len'); await revisar('17-simulacro'); await toque('empezar-sim'); await id('pregunta').waitFor();
@@ -149,7 +154,7 @@ await paso('otras', async () => {
 // Con movimiento encendido, lo que entra aparece de a poco.
 await paso('movimiento', async () => {
   const c2 = await nav.newContext({ viewport: { width: W, height: H } }), q = await c2.newPage(); await q.goto(srv.url); await q.getByTestId('saltar').click(); await q.getByTestId('carrera-Medicina').waitFor(); await q.reload(); await q.getByTestId('carrera-Medicina').waitFor(); exige('D5', await q.getByTestId('ver-como').count() === 0 && await q.getByTestId('atras').count() === 0, 'la presentación sale otra vez'); await q.waitForTimeout(400);
-  const v = await q.evaluate(async () => { document.querySelector('[data-testid="carrera-Medicina"]').click(); await new Promise((r) => setTimeout(r, 300)); document.querySelector('[data-testid="empezar"]').click(); const l = []; for (let i = 0; i < 40; i++) { await new Promise(requestAnimationFrame); const x = document.querySelector('[data-testid="diag"]') && document.querySelectorAll('[data-testid="entra"]'); if (x?.length) l.push(+getComputedStyle(x[0]).opacity); } return l; });
+  const v = await q.evaluate(async () => { document.querySelector('[data-testid="carrera-Medicina"]').click(); await new Promise((r) => setTimeout(r, 300)); document.querySelector('[data-testid="empezar"]').click(); await new Promise((r) => setTimeout(r, 300)); document.querySelector('[data-testid="dificil-len"]').click(); const l = []; for (let i = 0; i < 40; i++) { await new Promise(requestAnimationFrame); const x = document.querySelector('[data-testid="diag"]') && document.querySelectorAll('[data-testid="entra"]'); if (x?.length) l.push(+getComputedStyle(x[0]).opacity); } return l; });
   exige('P1', v.some((o) => o < 0.9) && v.at(-1) === 1, `opacidad ${v.slice(0, 5)} … ${v.at(-1)}`); await c2.close();
 });
 exige('D5', !errores.length, `errores: ${[...new Set(errores)].slice(0, 3)}`); exige('D5', !externas.length, `pedidos afuera: ${externas.slice(0, 3)}`);
