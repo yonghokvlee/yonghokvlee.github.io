@@ -6,6 +6,10 @@ export const PAISES = {
   NI: ['C$', '505', 8], CR: ['₡', '506', 8], CO: ['$', '57', 10], US: ['$', '1', 10], KR: ['₩', '82', 10],
 };
 
+const ZONAS = { Guatemala: 'GT', Mexico_City: 'MX', Monterrey: 'MX', Tijuana: 'MX', El_Salvador: 'SV', Tegucigalpa: 'HN', Managua: 'NI', Costa_Rica: 'CR', Bogota: 'CO', New_York: 'US', Chicago: 'US', Denver: 'US', Phoenix: 'US', Los_Angeles: 'US', Seoul: 'KR' };
+/** El país que dice el reloj del aparato; se cambia en Ajustes. */
+export const paisDe = (z = Intl.DateTimeFormat().resolvedOptions().timeZone || '') => ZONAS[z.split('/').pop()] || 'GT';
+
 // [clave, minutos, días en que suele tocar volver, color]
 export const OFICIOS = {
   unas: [['gel', 60, 21, 0], ['acrilico', 120, 21, 2], ['retoque', 90, 21, 1], ['mani', 45, 15, 3], ['pedi', 60, 30, 5]],

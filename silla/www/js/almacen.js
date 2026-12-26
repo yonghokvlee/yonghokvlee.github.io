@@ -90,6 +90,9 @@ export async function miraCopia() {
 
 /** Manda la copia a donde la persona elija. Devuelve si salió. */
 export const mandaCopia = (s, titulo) => manda(empaca(s, new Date().toISOString()), titulo, `silla-llena-${ahora().d}.json`);
+/** Un mensaje, a la app que la persona escoja en su aparato. */
+export const sabeCompartir = nativo || !!globalThis.navigator?.share;
+export async function comparte(text) { try { await (nativo ? Sh : navigator).share({ text }); return true; } catch { return false; } }
 /** El archivo dañado, tal como está, para que alguien más lo revise. */
 export const mandaRoto = (l, titulo) => manda(l.join('\n\n'), titulo, `silla-llena-${ahora().d}-danado.json`);
 async function manda(t, titulo, nombre) {

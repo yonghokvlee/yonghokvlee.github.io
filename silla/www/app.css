@@ -241,7 +241,7 @@ dl + .gris { margin-top: 12px; } .cuerpo > p + dl { margin-top: 14px; }
 .oficios button { display: flex; align-items: center; justify-content: space-between; }
 @media (max-height: 600px) { .portada .sub { font-size: 15px; margin-top: 2px; } .portada h1, :lang(en) .portada h1 { font-size: 28px; } .portada > .letrero { margin-top: 6px; } .portada .oficios { margin-top: 12px; } .portada .oficios button { min-height: 48px; font-size: 17px; } }
 .portada h1:focus { outline: 0; } .portada .sub { line-height: 1.35; } .portada .cuadro { margin-block: 8px; }
-.rato { animation: velo .4s .55s backwards; }
+
 .charla { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 18px; margin: 0 -20px; }
 .charla p { font-size: 18px; line-height: 1.4; padding: 16px 20px; animation: llega .5s .25s cubic-bezier(.32, .72, 0, 1) backwards; }
 .charla p:first-child { background: #fff; align-self: flex-start; max-width: 80%; transform: rotate(-3deg); }
@@ -418,3 +418,36 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
 @media (max-width: 400px) { .cierre .nom b, .cierre .nom span { white-space: normal; overflow-wrap: anywhere; } }
 @media (max-width: 340px) { .horas button { min-width: 0; gap: 7px; font-size: 14px; } .horas input { width: 82px; flex: none; padding: 8px 3px; font-size: 13px; text-align: center; } }
 @media (min-width: 900px) { body:not(.con-hoja) #aviso { padding: 10px 16px 10px 200px; } #aviso div { max-width: 480px; } }
+
+/* Portada: la pregunta, el día pintado y la respuesta ya escrita */
+.escena { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 16px; }
+.escena blockquote { flex: none; width: fit-content; max-width: 88%; margin: 0; padding: 10px 14px; font-size: 16px; line-height: 1.35; }
+.escena .pide { background: #fff; border-radius: 14px 14px 14px 3px; animation: velo .3s .1s backwards; }
+.escena .da { align-self: flex-end; background: var(--tinta); color: #fff; border-radius: 14px 14px 3px 14px; animation: velo .35s 2.2s backwards; }
+.estrena label { display: block; margin: 8px 0 10px; font-size: 17px; line-height: 1.4; }
+.renglon1 { display: flex; border-bottom: 2px solid var(--tinta); margin-bottom: 16px; } .renglon1 input { flex: 1; min-width: 0; height: 52px; border: 0; padding: 0; background: none; font-size: 20px; } .renglon1 button { flex: none; width: 48px; display: grid; place-items: center; }
+.resumen li { display: flex; gap: 12px; } .resumen svg { flex: none; width: 22px; height: 22px; } .resumen blockquote { margin: 8px 0 0; padding: 10px 12px; font-size: 15px; color: var(--tinta); }
+:lang(ko) .portada.p0 h1 { font-size: clamp(25px, 8vw, 34px); word-break: keep-all; } :lang(es) .portada.p0 h1, :lang(en) .portada.p0 h1 { font-size: clamp(26px, 9vw, 38px); }
+.portada.p0 .sub { margin-top: 10px; } .portada.p0 .cuadro { margin-block: 10px 4px; }
+.fijo b { white-space: nowrap; font-size: clamp(14px, 4.4vw, 17px); }
+
+.semana .cae { background: var(--tinta); border-radius: var(--r); } .semana .cae b, .semana .cae small { color: #fff; }
+.titulo span { display: flex; gap: 6px; } .titulo span b { min-width: 0; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+#ht::first-letter { text-transform: uppercase; }
+.uno { margin: 0 0 10px; } .accion .falta { flex: 1; margin: 0; }
+.cita.fina b { -webkit-line-clamp: var(--nl, 2); } .cita.fina span:not([hidden]) { display: -webkit-box; -webkit-line-clamp: var(--sl, 2); -webkit-box-orient: vertical; } .cita [hidden] { display: none; }
+.nombres b { padding: 8px; } .nombres b:nth-last-child(n+3), .nombres b:nth-last-child(n+3) ~ b { font-size: 13px; line-height: 1.2; padding: 7px 5px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pie span small { font-weight: 400; } .pie > .b:only-child { margin-left: auto; }
+@media (max-width: 899px) { .rueda.sem { display: flex; flex-direction: column; } .rueda.sem > * { flex: none; } .rueda.sem > .pie { margin-top: auto; } .pie > .b:only-child { flex: 1; } }
+@media (hover: hover) { .rej .cita { cursor: grab; } } .rej .moviendo .cita, .rej.moviendo .cold { pointer-events: auto; } .rej .cita.alzada { z-index: 9; }
+@media (min-width: 900px) {
+  #aviso.flota { padding: 0 0 0 184px; } #aviso.flota div, #aviso.flota .dos { display: flex; width: fit-content; max-width: min(680px, 100vw - 184px - 460px); padding: 4px 18px; min-height: 48px; } #aviso.flota .dos p { gap: 20px; }
+  /* Portada: a la izquierda qué es, a la derecha la conversación */
+  #app:has(> .portada) { max-width: none; background: var(--coral); }
+  .portada.p0 { display: grid; grid-template: 72px 1fr auto auto auto auto 1fr / minmax(0, 1fr) minmax(0, 1.05fr); column-gap: 72px; width: 100%; max-width: 1180px; margin: auto; padding: 16px 48px 24px; }
+  .portada.p0 nav { grid-area: 1 / 1 / 2 / 3; } .portada.p0 h1 { grid-area: 3 / 1; font-size: 52px !important; } .portada.p0 .sub { grid-area: 4 / 1; font-size: 20px; margin-top: 18px; } .portada.p0 > .b { grid-area: 5 / 1; width: 320px; margin-top: 30px; } .portada.p0 > .liga { grid-area: 6 / 1; justify-self: start; margin-top: 6px; }
+  .portada.p0 .escena { grid-area: 2 / 2 / 8 / 3; align-self: center; margin: 0; } .portada.p0 .escena blockquote { font-size: 19px; padding: 14px 18px; } .portada.p0 .cuadro { flex: none; width: 100%; height: auto; margin: 18px 0; overflow: visible; }
+  .portada.p1 { width: 100%; max-width: 480px; margin: auto; }
+}
+
+.dia > .hora { transform: translate(var(--sx, 0), -50%); } .nombres ~ .dia > .hora { z-index: 3; background: linear-gradient(90deg, #fff 84%, transparent); } .rueda > .pie { transform: translateX(var(--sx, 0)); }

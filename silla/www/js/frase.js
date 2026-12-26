@@ -14,7 +14,7 @@ const COREANA = /(오전|오후|아침|낮|저녁|밤)? ?(\d{1,2})시(?!간)(?: 
 const SOBRA = /^(&|\+|n|un|una|d|su|w|viene|vienen|tambien|also|just|got|has|금액|지정|and|e|후|및|고객님|손님|este|esta|this|이번|이번주|para|con|cita|unas|nails|de|del|el|la|a|y|por|for|with|on|book|the|tel|cel|telefono|celular|numero|예약|님|에)$/, NOSE = /\b(ayer|antier|anteayer|yesterday|proximo|proxima|siguiente|que viene|que entra|next|menos|horas?|hours?|cada|every|semanas?|weeks?)\b|어제|다음|지난/;
 
 /** Sin comas, sin el punto de «jue.» y sin la partícula coreana pegada al día. */
-const limpia = t => normal(t).replace(/[,;](?!\d)/g, ' ').replace(/(^| )(\p{L}{3,6})\.(?= |$)/gu, (m, a, w) => SEMANA.some(r => r.test(w)) ? a + w : m).replace(/(요일|오늘|내일|모레)(에는|에|날)(?= |$)/g, '$1').replace(/\s+/g, ' ').trim();
+const limpia = t => normal(t).replace(/내일 ?모레/g, '모레').replace(/[,;](?!\d)/g, ' ').replace(/(^| )(\p{L}{3,6})\.(?= |$)/gu, (m, a, w) => SEMANA.some(r => r.test(w)) ? a + w : m).replace(/(요일|오늘|내일|모레)(에는|에|날)(?= |$)/g, '$1').replace(/\s+/g, ' ').trim();
 /** «acrílicas» y «acrílico» son lo mismo; «pedicura» y «pedicure», también. */
 const raiz = w => w.replace(/[aeo]?s?$/, '');
 
