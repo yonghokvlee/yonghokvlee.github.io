@@ -104,3 +104,4 @@ button.pregunta{display:flex;align-items:center;justify-content:center;gap:8px}b
 .obras.compras.elige .chq{flex:none;width:44px}.elige li.fuera label,.elige li.fuera .caja{opacity:.4}
 .pre .antes{grid-column:1/-1;font-size:15px;color:var(--suave)}
 .elige [aria-checked=true]::before{background:var(--tinta);border-color:var(--tinta)}.elige [aria-checked=true] svg{opacity:1;color:#fff}.elige+.campo{margin-top:16px}.elige~.pri{margin-top:12px;position:sticky;bottom:0}
+.glosa{margin:16px 0}.glosa dt{font-weight:700;margin-top:8px}.glosa dd{margin:0 0 8px;color:var(--suave)}.glosa[open] summary svg{transform:rotate(180deg)}
