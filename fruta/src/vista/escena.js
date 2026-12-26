@@ -4,7 +4,7 @@ import { T, datos, arbolDe } from './cargar.js';
 import { Cinta, relleno } from './malla.js';
 import { Marioneta } from './rig.js';
 import { Extras, caja } from './extras.js';
-import { alturaEn, balanceo, apuntar, fase, turno, FRUTAS } from '../motor/mundo.js';
+import { alturaEn, balanceo, apuntar, fase, turno, FRUTAS, madurez } from '../motor/mundo.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const alea = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -275,8 +275,8 @@ export class Escena {
       o.g.position.set(tx + (cansa ? Math.sin(t * 55) * Math.min(5, cansa * 5) : 0), ty); o.g.rotation = (j.colg === c ? -c.vx * 0.0009 : Math.sin(t * 1.9 + o.f) * 0.07 - c.vx * 0.002);
       if (c.clase === 'fruta') {
         const falta = c.tomado || c.suelta; o.s.visible = !falta; o.b.visible = falta; if (o.luz) { o.luz.visible = o.sol.visible = !falta; o.sol.rotation = t * 0.5;  o.luz.scale.set(1.1 + Math.sin(t * 4) * 0.15); }
-        o.sal = lerp(o.sal, 1, 1 - Math.exp(-9 * dt)); const verde = c.orden && c.orden > m.orden + 1, sig = c.orden && c === toca; o.s.tint = verde ? 0x8fc07a : c.dorada ? 0xfff0a0 : 0xffffff; o.s.alpha = verde ? 0.75 : 1;
-        const late = m.nivel.ritmo ? 1 + 0.2 * Math.max(0, 1 - ((m.t + (m.fase || 0)) % m.nivel.ritmo) / 0.25) : sig ? 1.12 + Math.sin(t * 7) * 0.1 : verde ? 0.72 : 1; o.g.scale.set(1.18 * late);
+        o.sal = lerp(o.sal, 1, 1 - Math.exp(-9 * dt)); const pu = m.nivel.madura && !falta ? madurez(m, c) : null, mal = pu === 'pasada', verde = pu === 'verde' || (c.orden && c.orden > m.orden + 1), sig = c.orden && c === toca; if (pu && pu !== o.pu) { if (o.pu && Math.random() < 0.5) this.estallido(mal ? 'gota' : pu === 'lista' ? 'estrella' : 'hojita', c.x, c.y, 4, 150, { color: mal ? 0x8a5a34 : pu === 'lista' ? 0xffe14d : 0x7ccb4a, d: 0.5, e0: 0.7 }); o.pu = pu; } o.s.tint = pu === 'verde' ? 0x7fd06a : mal ? 0x8a6a4a : verde ? 0x8fc07a : c.dorada ? 0xfff0a0 : 0xffffff; o.s.alpha = verde && !pu ? 0.75 : 1; if (mal && Math.random() < dt * 5) this.chispa('punto', c.x + (Math.random() - 0.5) * 60, c.y + (Math.random() - 0.5) * 40, { color: 0x3a2418, vx: (Math.random() - 0.5) * 120, vy: (Math.random() - 0.5) * 120, d: 0.5, e0: 0.45, e1: 0.4 });
+        const late = m.nivel.ritmo ? 1 + 0.2 * Math.max(0, 1 - ((m.t + (m.fase || 0)) % m.nivel.ritmo) / 0.25) : sig ? 1.12 + Math.sin(t * 7) * 0.1  : pu === 'lista' ? 1.1 + Math.sin(t * 6 + o.f) * 0.06 : mal ? 0.94 : verde ? 0.72 : 1; o.g.scale.set(1.18 * late);
         const est = j.colg === c ? Math.max(-0.1, Math.min(0.2, c.vy * 0.0004)) : 0; o.s.scale.set((1 - est) * o.sal, (1 + est) * o.sal);
         if (falta) { o.ap = Math.min(1, o.ap + dt * 5); o.b.scale.set(o.ap); o.b.tint = FRUTAS[c.fruta].cae ? 0xffd9a8 : FRUTAS[c.fruta].rayo ? 0xffff9a : 0xffffff; } else o.ap = 0;
       } else this.gesto(o, c, j, t);
@@ -286,8 +286,8 @@ export class Escena {
   fiesta(dt) {
     const f = this.m.frenesi > 0, j = this.m.j; this.fA = lerp(this.fA || 0, f ? Math.min(1, this.m.frenesi * 1.5) : 0, 1 - Math.exp(-(f ? 12 : 6) * dt)); if (this.fA < 0.02) { if (this.rayos) this.rayos.visible = false; return; }
     if (!this.rayos) { const g = this.rayos = new Graphics(), N = 14; for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, b = a + Math.PI / N; g.poly([0, 0, Math.cos(a) * 1500, Math.sin(a) * 1500, Math.cos(b) * 1500, Math.sin(b) * 1500]).fill([0xffe14d, 0xff8ac0, 0xff9a2e, 0xb6e34a][i % 4]); } this.fondo.addChild(g); }
-    const [x, y] = this.aPantalla(j.x, j.y - 60), g = this.rayos; g.visible = true; g.alpha = this.fA * 0.62; g.rotation = this.t * 0.9; g.position.set(x / this.esc, y / this.esc);
-    if (f) { const C = [0xffe14d, 0xff8ac0, 0xffffff, 0xb6e34a, 0xff9a2e]; for (let i = 0; i < 2; i++) this.chispa(i ? 'estrella' : 'punto', j.x + (Math.random() - 0.5) * 44, j.y - 20 - Math.random() * 80, { color: C[Math.floor(Math.random() * 5)], vx: -j.vx * 0.12, vy: -j.vy * 0.12, d: 0.55, e0: 1.5, giro: 6 }); this.jug.cont.tint = Math.sin(this.t * 22) > 0 ? 0xffffff : 0xfff0a0; }
+    const [x, y] = this.aPantalla(j.x, j.y - 60), g = this.rayos; g.visible = true; g.alpha = this.fA * 0.34; g.rotation = this.t * 0.9; g.position.set(x / this.esc, y / this.esc);
+    if (f) { const C = [0xffe14d, 0xff8ac0, 0xffffff, 0xb6e34a, 0xff9a2e]; this.nCh = (this.nCh || 0) + 1; if (this.nCh % 2) this.chispa('estrella', j.x - j.vx * 0.06 + (Math.random() - 0.5) * 30, j.y - 40 - j.vy * 0.06, { color: C[Math.floor(Math.random() * 5)], vx: -j.vx * 0.12, vy: -j.vy * 0.12, d: 0.55, e0: 1.5, giro: 6 }); this.jug.cont.tint = 0xffffff; this.brillo.visible = true; this.brillo.position.set(j.x, j.y - 50); this.brillo.tint = 0xffffff; this.brillo.alpha = 0.95; this.brillo.scale.set(300 / this.brillo.texture.width); }
   }
   gesto(o, c, j, t) {
     o.g.visible = !c.fuera || c.fuera < 0.001;

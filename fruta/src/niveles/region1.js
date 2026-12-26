@@ -102,7 +102,7 @@ export default [
     })(),
     hongos: [[1500, 92], [3900, 100], [6500, 48]],
     verduras: [['pepino', 1760, 480], ['pepino', 3560, 470], ['brocoli', 5450, 460], ['pepino', 7150, 420]],
-    fuga: [{ x: 760 }, { x: 900 }, { x: 1040 }],
+    fuga: [{ x: 400 }, { x: 500 }, { x: 610 }],
   }),
   // Secreto 1: el club de los pepinos, debajo del árbol.
   nivel({

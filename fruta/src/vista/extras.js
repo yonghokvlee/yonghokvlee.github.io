@@ -49,6 +49,9 @@ export class Extras {
     if (n.tipo === 'arbol') { this.tuc = new Vecino('tuca_vuelo'); this.tuc.raiz.visible = false; e.cJug.addChildAt(this.tuc.raiz, 0); }
     if (n.viaje) { this.carro = new Vecino(n.viaje.en); this.carro.raiz.sortableChildren = true; if (n.viaje.en === 'teleferico') { this.cable = new Graphics(); e.cJug.addChildAt(this.cable, 0); } if (n.viaje.en === 'vagoneta') { const g = new Graphics(); for (let x = -600; x < n.ancho + 600; x += 58) g.rect(x, 3, 22, 15).fill(0x6a3a22).stroke({ width: 3, color: 0x3a1a10 }); g.rect(-700, -3, n.ancho + 1400, 8).fill(0xb9b0c4).stroke({ width: 3, color: 0x3a1a10 }); e.cCosas.addChild(g); } e.cJug.addChildAt(this.carro.raiz, 0); }
     this.tir = [];
+    if (m.torre) { this.torre = new Container(); e.cJug.addChild(this.torre); this.pila = []; this.vuelan = []; for (const s of m.sup) if (s.cesto) { const x = (s.p[0][0] + s.p.at(-1)[0]) / 2, c = e.pieza('canasta', x, (alturaEn(s, x) ?? s.p[0][1]) + 6, 1.35, e.cCosas); s.vista = c; c.e0 = c.scale.x; } }
+    if (m.ladrones) this.ladr = m.ladrones.map(() => { const v = verduraViva('pepino'), g = new Graphics(), c = v.raiz.children[0], I = datos['frutas/frutas'].items.pepino, ro = I.rostro; if (ro) { const ox = I.px - I.w / 2, oy = I.py - I.h, a = ro.ojos[0], b = ro.ojos[1]; g.roundRect(Math.min(a[0], b[0]) + ox - 13, Math.min(a[1], b[1]) + oy - 9, Math.abs(a[0] - b[0]) + 26, 18, 9).fill(0x2a1a30); c.addChildAt(g, 1); } const saco = new Container(); saco.addChild(new Graphics().poly([-9, -46, 9, -46, 13, -36, 28, -12, 20, 6, -20, 6, -28, -12, -13, -36]).fill(0xc99a5b).stroke({ width: 5, color: 0x4a2618, join: 'round' }).moveTo(-13, -36).lineTo(13, -36).stroke({ width: 5, color: 0x7a4526 })); saco.position.set(-34, -26); v.raiz.addChildAt(saco, 0); v.raiz.visible = false; e.cJug.addChild(v.raiz); return { v, saco }; });
+    if (m.rastro) { this.som = new Marioneta(m.animal); this.som.raiz.visible = false; this.som.cont.tint = 0x7a3fc0; const h = new Sprite(T.luz); h.anchor.set(0.5); h.y = -48; h.scale.set(170 / h.texture.width * 1.4); h.tint = 0xb06aff; h.alpha = 0.7; this.som.raiz.addChildAt(h, 0); e.cJug.addChildAt(this.som.raiz, 0); }
   }
   armarJefe(z) {
     const e = this.e, id = JEFE[z]; this.jefe = []; const sin = (q, l) => l.flat().filter((k) => !q.includes(k));
@@ -81,6 +84,7 @@ export class Extras {
     if (this.tuc) { const v = this.tuc, va = !!j.viaje?.tuca; this.tq = lerp(this.tq || 0, va ? 1 : 0, 1 - Math.exp((va ? -14 : -3) * dt)); v.raiz.visible = this.tq > 0.03; if (va) this.td = [j.x, j.y, j.mira]; if (v.raiz.visible) { const [x, y, d] = this.td; for (const k of ['ala_cerca', 'ala_lejos']) if (v.p[k]) v.p[k].rot = S(t * 26) * 0.7; v.raiz.position.set(x + (va ? 0 : d * (1 - this.tq) * 700), y + (va ? 14 : -(1 - this.tq) * 500)); v.raiz.scale.set(d * 0.95, 0.95); v.aplicar(); } }
     if (this.carro) this.moverCarro(dt, t);
     this.dibujarTiros();
+    if (this.torre) this.dibujarTorre(dt, t); if (this.ladr) this.dibujarLadrones(dt, t); if (this.som) this.dibujarSombra(dt, t);
     if (this.osc) this.dibujarNoche(t);
   }
   moverRival(dt) {
@@ -115,6 +119,21 @@ export class Extras {
     for (const k of ['ala_cerca', 'ala_lejos']) if (v.p[k]) v.p[k].rot = j.vy < 0 ? S(t * 26) * 0.7 : S(t * 5) * 0.2; if (v.p.fuego) { v.p.fuego.sx = 0.8 + S(t * 40) * 0.25; if (Math.random() < dt * 20) this.e.chispa('humo', j.x - 70, j.y - 30, { color: 0xffe0b0, vx: -160, d: 0.5, e0: 0.5, e1: 1 }); }
     if (this.cable) { this.cable.clear(); const top = j.y - 150; this.cable.moveTo(j.x - 900, top - 90).quadraticCurveTo(j.x - 300, top, j.x, top).quadraticCurveTo(j.x + 300, top, j.x + 900, top - 90).stroke({ width: 6, color: 0x4a2618 }); }
     v.aplicar(); this.asiento = [a.x, cy + a.y - (v.id === 'vagoneta' ? 38 : 0)];
+  }
+  // La torre se bambolea: cada fruta sigue a la de abajo con un poco de retraso.
+  dibujarTorre(dt, t) {
+    const { m, e } = this, T = m.torre, P = this.pila, j = m.j; while (P.length > T.length) { P.pop().destroy(); }
+    while (P.length < T.length) { const s = e.frutaSprite(T[P.length].fruta); const q = datos['frutas/frutas'].items[T[P.length].fruta]; s.pivot.set(q.w / 2, q.h); s.e = Math.min(0.62, 44 / q.h); s.k = 1.7; s.alto = q.h * s.e * 0.74; s.dx = 0; this.torre.addChild(s); P.push(s); }
+    let y = j.y - (j.estado === 'colgado' ? 92 : 96), x = j.x; const f = -j.vx * 0.016; P.forEach((s, i) => { s.dx = lerp(s.dx, (f + S(t * 4 + i * 0.6) * 0.9) * Math.min(6, i + 1) * 0.55, 1 - Math.exp(-(11 - Math.min(8, i)) * dt)); x += s.dx * 0.42; s.k = lerp(s.k, 1, 1 - Math.exp(-12 * dt)); s.position.set(x, y); s.scale.set(s.e * s.k); s.rotation = s.dx * 0.02; y -= s.alto; });
+    for (const s of m.sup) if (s.vista) { const cerca = T.length && Math.abs(j.y - s.p[0][1]) < 700; s.vista.golpe = Math.max(0, (s.vista.golpe || 0) - dt * 5); s.vista.scale.set(s.vista.e0 * (1 + s.vista.golpe * 0.16 + (cerca ? Math.max(0, S(t * 5)) * 0.06 : 0)), s.vista.e0 * (1 - s.vista.golpe * 0.12 + (cerca ? Math.max(0, S(t * 5)) * 0.06 : 0))); }
+    for (let i = this.vuelan.length - 1; i >= 0; i--) { const o = this.vuelan[i]; o.u += dt * 4.5; if (o.u >= 1) { o.s.destroy(); this.vuelan.splice(i, 1); o.c.golpe = 1; continue; } o.s.position.set(lerp(o.x, o.c.x, o.u), lerp(o.y, o.c.y - 50, o.u) - S(o.u * Math.PI) * 110); o.s.rotation += dt * 9; }
+  }
+  alCesto(v) { const s = this.e.frutaSprite(v.fruta); s.scale.set(0.6); this.e.cFx.addChild(s); this.vuelan.push({ s, x: v.x, y: v.y - 120, u: 0, c: v.s.vista }); }
+  dibujarLadrones(dt, t) {
+    this.m.ladrones.forEach((l, i) => { const { v, saco } = this.ladr[i], r = v.raiz; r.visible = l.est !== 'fuera'; if (!r.visible) return; r.scale.set(1.2); const apuro = l.est === 'cuelga' && l.t < 1.1 && !l.c?.tomado; v.bailar(l.est === 'cuelga' ? (apuro ? t * 26 : t * 3) : 0); r.position.set(l.x, l.y + 108); r.rotation = l.est === 'cae' ? t * 9 : l.est === 'vuela' ? S(t * 9) * 0.15 : 0; saco.scale.set(0.7 + l.saco.length * 0.22); if (apuro && Math.random() < dt * 9) this.e.chispa('hojita', l.x, l.y - 10, { color: 0x7ccb4a, vy: -60, g: 500, d: 0.6, e0: 0.8 }); });
+  }
+  dibujarSombra(dt, t) {
+    const s = this.m.sombra, q = this.som; q.raiz.visible = !!s; if (!s) return; q.animar(dt, { estado: s.est, vx: s.vx, vy: s.vy, quieto: 0, reaccion: null, tr: t, dr: 1e9 }); q.raiz.position.set(s.x, s.y); q.raiz.scale.x = s.mira || 1; const d = Math.hypot(s.x - this.m.j.x, s.y - this.m.j.y); q.raiz.alpha = d < 260 ? 0.95 : 0.74; if (Math.random() < dt * 16) this.e.chispa('humo', s.x + (Math.random() - 0.5) * 40, s.y - 40 - Math.random() * 40, { color: 0x4a2470, vy: -60, d: 0.6, e0: 0.7, e1: 1.3, a: 0.6 });
   }
   dibujarTiros() {
     const { m, e } = this; m.tiros.forEach((o, i) => {
