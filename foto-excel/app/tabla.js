@@ -15,6 +15,8 @@
   // 같은 뜻의 제목들(스페인어, 영어, 한국어). 위에서부터 먼저 맞는 것을 쓴다
   const CONCEPT = [
     ["qty", /\b(?:pza?s?|piezas|pcs|cant|cantidad|qty|quantity)\b.*\b(?:orden|order(?:ed)?|pedid[oa]s?)\b/],
+    // "Caja No."는 상자 번호이고 "Cartons"와 "Cant. Cajas"는 상자 수다. 서로 바뀌면 안 된다
+    ["boxno", /^(?:cajas?|cartons?|ctns?|bultos?|box) (?:no|num|numero|number|#)$|^(?:no|num|numero|#)(?: de)? (?:caja|carton|ctn|bulto|box)$|^(?:caja|carton|ctn|box)#$/], ["cartons", /^(?:qty|cant|cantidad|total)(?: de)? (?:ctns|cartons|cajas|bultos)$/],
     ["pack", /^(?:pcs|pzas?|piezas|unid(?:ades)?|units?|qty|cant)(?: por| per| x)? (?:ctns?|cartons?|cajas?|box|bultos?)$/], ["price", /^(?:us|usd|q|gtq)(?: por| per| x)? (?:yds?|yardas?|kgs?|lbs?|mts?|metros?|pcs?|pzas?|und?|doc|docena)$/],
     ["amount", /\bla (?:cantidad|suma) de\b/], ["party", /\b(?:paguese|pagar|pagado|paguen?) a\b|\bbeneficiario\b|\bpay(?:ment)? to\b|\bpaid to\b|\bpayee\b|지급처|받는 ?분/],
     ["extra", /\bextras?\b|overtime|잔업|연장/], ["hours", /\bhoras?\b|\bhrs?\b|\bhours?\b|시간|ordinari/],
@@ -292,6 +294,8 @@
     // 어떤 행에도 없던 빈칸은 원래 빈칸일 수 있다: 절반 넘게 비면 표시하지 않는다
     // 입금과 출금처럼 둘 중 하나만 적는 열은 짝이 차 있으면 빈칸이 맞다
     for (const [u, w] of [["debit", "credit"], ["in", "out"]]) { const deb = cols.find((c) => concept(c.name) === u && assign.has(c.c)), cre = cols.find((c) => concept(c.name) === w && assign.has(c.c)), sal = cols.find((c) => concept(c.name) === "final"); if (deb && cre) for (const o of out.rows) if (u === "in" && !o[deb.c].text && !o[cre.c].text && sal && o[sal.c].text) o[deb.c].flags = o[cre.c].flags = []; if (deb && cre) for (const o of out.rows) for (const [x, y] of [[deb, cre], [cre, deb]]) if (!o[x.c].text && o[y.c].text) o[x.c].flags = o[x.c].flags.filter((f) => f !== "empty"); }
+    // 비고 칸은 비어 있는 것이 보통이다
+    for (const c of cols) if (concept(c.name) === "note") out.rows.forEach((r) => (r[c.c].flags = r[c.c].flags.filter((f) => f !== "empty")));
     for (const c of cols) if (assign.has(c.c)) { const e = out.rows.filter((r) => r[c.c].flags.includes("empty")).length; if ((e === out.rows.length || (e >= 5 && e >= out.rows.length * .7)) && !(c.type === "number" && /^(qty|price|amount)$/.test(concept(c.name) || ""))) out.rows.forEach((r) => (r[c.c].flags = r[c.c].flags.filter((f) => f !== "empty"))); }
     for (const c of cols) if (assign.has(c.c) && c.type !== "number" && c.type !== "date") {
       const v = out.rows.map((r) => r[c.c]).filter((x) => x.text), al = v.filter((x) => /\p{L}/u.test(x.text));
