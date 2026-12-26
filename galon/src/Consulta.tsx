@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import type { Seccion } from './Barra';
 import { Bomba, Boton, Icono, Opciones, T } from './base';
@@ -15,6 +15,9 @@ const TECLAS = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['<', '0', 'o
 export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cargas: Cargas; ir: (x: Seccion) => void }) {
   const [n, setN] = useState(''), [paso, setPaso] = useState<'nada' | 'cuanto' | 'guardado'>('nada'), [monto, setMonto] = useState(''), [marca, setMarca] = useState(''), [sitio, setSitio] = useState(''), alto = useWindowDimensions().height, chico = alto < 660, holgado = alto >= 700;
   const listo = n.length === 4, precio = Number(n) / 100, v = veredicto(d, p, p.comb, p.servicio, precio), mal = raro(v, precio), fr = frescura(d, Date.now()), tono = NIVEL[v.nivel].texto;
+  // La respuesta sale sola al cuarto dígito y «Ver otro precio» queda donde estaba el ✓: un toque de costumbre borraba lo marcado
+  const asentada = useRef(false);
+  useEffect(() => { asentada.current = false; if (!listo) return; const x = setTimeout(() => { asentada.current = true; }, 700); return () => clearTimeout(x); }, [listo]);
   const tecla = (k: string) => setN((x) => (k === '<' ? x.slice(0, -1) : k === 'ok' ? (x.length > 1 ? x.padEnd(4, '0') : x) : x.length < 4 && (x || k !== '0') ? x + k : x));
   const conocidas = [...new Set(cargas.lista.flatMap((x) => (x.est ? [x.est] : [])))].slice(0, 3), est = conocidas.includes(marca) ? marca : [marca === OTRA ? '' : marca, sitio.trim()].filter(Boolean).join(', ');
   // En la capital «Tus gasolineras» queda debajo de la lista oficial; lo recién guardado se ve antes en las notas
@@ -33,7 +36,7 @@ export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs;
     <Pressable testID="dejarlo" accessibilityRole="button" onPress={() => setPaso('nada')} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}><T style={s.enlace}>{t.dejarlo}</T></Pressable>
   </View> : <View style={s.fila}>
     {paso === 'guardado' ? <Boton testID="ver-cargas" texto={`${t.guardado}. ${aHoy ? t.verMias : t.verCargas}`} onPress={() => ir(aHoy ? 'hoy' : 'cargas')} /> : <Boton testID="anotar" texto={t.guardar} onPress={() => setPaso('cuanto')} />}
-    <Boton testID="otro" fuerte texto={t.otro} onPress={limpiar} />
+    <Boton testID="otro" fuerte texto={t.otro} onPress={() => { if (asentada.current) limpiar(); }} />
   </View>;
   return <View testID="consulta" style={{ flexGrow: 1 }}>
     <View style={s.tablero}>
@@ -57,7 +60,7 @@ export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs;
           <T testID="tanque" style={{ color: tono, fontSize: 20, lineHeight: 26, fontFamily: F.fuerte }}>{v.nivel === 'normal' || Math.abs(v.dif) < 0.1 ? t.igual : v.dif > 0 ? t.mas(q(v.dif * p.tanque)) : t.menos(q(v.dif * p.tanque))}</T>
         </View>
         <View style={s.cuerpo}>
-          {paso !== 'cuanto' && <T testID="nota" style={s.nota}>{t.nota(p.mun, q(v.techo), q(v.limite), fecha(v.fecha, p.idioma), v.estimado)}{fr.estado === 'espera' || movida(d, p.comb) ? <T testID="aviso" style={s.nota}> {fr.estado === 'espera' ? t.esperaNuevo : t.espera}</T> : null}</T>}
+          {paso !== 'cuanto' && <T testID="nota" style={s.nota}>{t.nota(p.mun, q(v.techo), fecha(v.fecha, p.idioma), v.estimado)}{fr.estado === 'espera' || movida(d, p.comb) ? <T testID="aviso" style={s.nota}> {fr.estado === 'espera' ? t.esperaNuevo : t.espera}</T> : null}</T>}
           {anotar}
         </View>
       </View>}

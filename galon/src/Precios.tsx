@@ -38,7 +38,7 @@ function Grafica({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
       <View style={[s.meses, { width: der }]}>{[l[0], l[l.length >> 1], hoy].map((o, k) => <T key={k} maxFontSizeMultiplier={1} style={s.eje}>{corta(o.f)}</T>)}</View></View>
     </View>
     <Opciones oscuro activa={largo} elegir={setLargo} lista={t.periodo.map((texto, k) => ({ k, id: `periodo-${k}`, texto }))} />
-    <T testID="grafica-cambio" style={s.fuerte}>{t.hoyVs(q(dif), dif, corta((i === l.length - 1 ? l[0] : a).f))}</T>
+    <T testID="grafica-cambio" style={s.fuerte}>{t.hoyVs(q(dif), dif, corta((i === l.length - 1 ? l[0] : a).f), corta(hoy.f))}</T>
     <T testID="grafica-rango" style={s.linea}>{t.entre(q(min), q(max))}</T>
     <T style={s.linea}>{l.some((o) => o.est) ? t.trazoEst : t.tocaGrafica}</T>
   </View>;
@@ -49,7 +49,7 @@ export function Precios({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; c
   return <View testID="precios" style={{ flexGrow: 1 }}>
     <View style={s.pantalla}>
       <Opciones<Comb> oscuro activa={p.comb} elegir={(comb) => cambiar({ comb })} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `comb-${c}`, texto: t.comb[c] }))} />
-      {p.servicio === 'c' && frescura(d, Date.now()).estado !== 'viejo' && <T testID="en-completo" style={{ color: C.blanco, marginTop: 6 }}>{t.enCompleto(q(veredicto(d, p, p.comb, 'c', 30).techo))}</T>}
+      {p.servicio === 'c' && <T testID="en-completo" style={{ color: C.blanco, marginTop: 6 }}>{t.enCompleto(q(veredicto(d, p, p.comb, 'c', 30).techo), fecha(veredicto(d, p, p.comb, 'c', 30).fecha, p.idioma))}</T>}
       <Grafica d={d} p={p} t={t} />
     </View>
     {h && <View style={[s.bloque, s.raya]}><T testID="suele">{t.suele(h.de10, h.veces, h.va === 'sube')}</T></View>}

@@ -68,7 +68,7 @@ async function uno(g) {
     if (await hay('sin-datos')) { fin = 'no se'; break; }
     if (await hay('raro')) { await tocar('corregir'); continue; }
     if (!(await hay('respuesta'))) { if (bien) break; if (corto && v === tx.slice(0, 3)) break; while ((await hay('visor')) && ((await id('visor').textContent()).replace('88.88', '').match(/\d/g) ?? []).length && (await hay('t-borrar'))) { await id('t-borrar').click(); toques++; } continue; }
-    if (!bien && suerte()[0] < g.revisa) { await id('otro').click(); toques++; continue; }
+    if (!bien && suerte()[0] < g.revisa) { await p.waitForTimeout(750); await id('otro').click(); toques++; continue; }
     fin = await p.evaluate(() => document.querySelector('[data-testid^="nivel-"]')?.dataset.testid.slice(6));
     if (!bien) causas.push('cifra mal marcada');
   }

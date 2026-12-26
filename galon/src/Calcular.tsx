@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { Opciones, T } from './base';
 import { rindeDe, type Prefs } from './datos';
-import { q, veredicto, type Comb, type Datos } from './logica';
+import { fecha, q, veredicto, type Comb, type Datos } from './logica';
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
 
@@ -16,10 +16,11 @@ const Campo = ({ id, rotulo, antes, despues, valor, poner }: { id: string; rotul
 </View>;
 export function Calcular({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void }) {
   const [propio, setPropio] = useState<string | null>(null), [dinero, setDinero] = useState('100'), [km, setKm] = useState('100'), [rinde, setRinde] = useState(String(rindeDe(p)));
-  const texto = propio ?? veredicto(d, p, p.comb, p.servicio, 30).techo.toFixed(2), precio = num(texto), r = num(rinde), gal = precio ? num(dinero) / precio : 0, viaje = r ? num(km) / r : 0;
+  const v = veredicto(d, p, p.comb, p.servicio, 30), texto = propio ?? v.techo.toFixed(2), precio = num(texto), r = num(rinde), gal = precio ? num(dinero) / precio : 0, viaje = r ? num(km) / r : 0;
   return <View testID="calcular" style={s.todo}>
     <Opciones<Comb> activa={p.comb} elegir={(comb) => { cambiar({ comb }); setPropio(null); }} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `comb-${c}`, texto: t.comb[c] }))} />
     <Campo id="calc-precio" rotulo={`${t.conPrecio}, ${(p.servicio === 'c' ? t.completo : t.auto).toLowerCase()}`} antes="Q" valor={texto} poner={setPropio} />
+    {propio === null && <T testID="calc-fecha" style={s.gris}>{t.calcFecha(fecha(v.fecha, p.idioma))}</T>}
     <Campo id="calc-rinde" rotulo={t.rinde} despues={t.porGal} valor={rinde} poner={(x) => { setRinde(x); const n = num(x); if (n >= 1 && n <= 400) cambiar({ rinde: n }); }} />
     {!p.rinde && <T style={s.gris}>{t.rindeNota}</T>}
     <T accessibilityRole="header" style={s.titulo}>{t.alcanza}</T>

@@ -9,7 +9,7 @@ const nueva = async (cuerpo, cuando) => {
   const c = await nav.newContext({ reducedMotion: 'reduce', locale: 'es-GT', viewport: { width: 360, height: 740 } }), p = await c.newPage();
   await c.route((u) => u.hostname !== '127.0.0.1', (r) => (cuerpo === null ? r.abort() : r.fulfill({ body: cuerpo, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } })));
   await p.clock.setFixedTime(new Date(cuando)); await p.goto(srv.url);
-  const id = (s) => p.getByTestId(s), tocar = async (...n) => { for (const k of n) await id(k).click(); };
+  const id = (s) => p.getByTestId(s), tocar = async (...n) => { for (const k of n) { if (k === 'otro') await p.waitForTimeout(750); await id(k).click(); } };
   return { c, p, id, tocar, texto: async (s) => (await id(s).textContent()).replace('88.88', ''), marcar: async (n) => { await tocar('ir-revisar'); for (const k of n) await tocar(`t-${k}`); } };
 };
 const abrir = async (cuerpo, cuando = '2026-12-23T11:00:00-06:00') => { const a = await nueva(cuerpo, cuando); await entrar(a.p); await a.p.waitForTimeout(150); return a; };
@@ -27,7 +27,7 @@ a = await abrir(null); await a.c.grantPermissions(['geolocation']); await a.c.se
 a = await abrir(null, '2027-02-01T12:00:00-06:00'); assert.match(await a.texto('sin-datos'), /pasaron \d+ días/); for (const k of ['limite', 'mapa', 'baratas', 'rango', 'eran']) assert.equal(await a.id(k).count(), 0); await a.marcar('2850'); await a.id('sin-datos').waitFor(); await a.c.close();
 // El límite del inicio es el mismo que usa la respuesta
 a = await abrir(null); const limite = (await a.texto('limite')).replace(/\D/g, '');
-await a.marcar(limite); await a.id('nivel-normal').waitFor(); await a.tocar('otro'); await a.marcar(String(Number(limite) + 1)); await a.id('nivel-algo').waitFor(); await a.tocar('otro');
+await a.marcar(limite); await a.id('nivel-normal').waitFor(); await a.id('otro').click(); await a.id('nivel-normal').waitFor(); await a.tocar('otro'); await a.marcar(String(Number(limite) + 1)); await a.id('nivel-algo').waitFor(); await a.tocar('otro');
 await a.marcar('08240'); await a.id('raro').waitFor(); await a.tocar('corregir');
 await a.marcar('284'); await a.tocar('t-borrar', 't-9', 't-9'); await a.id('respuesta').waitFor(); assert.equal(await a.texto('visor'), 'Q28.99'); await a.tocar('otro'); assert.equal(await a.texto('visor'), 'Q--.--');
 // Mapa: un rumbo filtra la lista y queda elegido; servicio completo muestra el ahorro

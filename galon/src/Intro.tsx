@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Opciones, T } from './base';
 import { AUTOS, type Prefs } from './datos';
 import { COMUNES, IDIOMAS, Lugar } from './Lugar';
-import { q, veredicto, type Comb, type Datos, type Servicio } from './logica';
+import { fecha, frescura, q, veredicto, type Comb, type Datos, type Servicio } from './logica';
 import { useCorrido } from './movimiento';
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
@@ -20,7 +20,7 @@ export function Intro({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; cam
     <ScrollView contentContainerStyle={s.todo}>
       {i === 0 ? <>
         <View style={s.cabeza}><Opciones oscuro lista={IDIOMAS} activa={p.idioma} elegir={(idioma) => cambiar({ idioma })} /></View>
-        <Rotulo t={t} d={d} bajo={bajo} />
+        <Rotulo t={t} d={d} p={p} bajo={bajo} />
         <T accessibilityRole="header" style={s.titulo}>{titulo}</T><T style={s.texto}>{texto}</T>
       </> : <>
         <T accessibilityRole="header" style={[s.titulo, { marginTop: 20, marginBottom: 6 }]}>{titulo}</T>
@@ -39,12 +39,12 @@ export function Intro({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; cam
 }
 const Pregunta = ({ rotulo, children }: { rotulo: string; children: React.ReactNode }) => <View style={s.pregunta}><T style={{ color: C.tenue, fontSize: 17, lineHeight: 21 }}>{rotulo}</T>{children}</View>;
 /** El rótulo de la calle con los límites de esta semana en la capital. */
-const Rotulo = ({ t, d, bajo }: { t: Textos; d: Datos; bajo: boolean }) => <View style={s.dibujo}>
+const Rotulo = ({ t, d, p, bajo }: { t: Textos; d: Datos; p: Prefs; bajo: boolean }) => <View style={s.dibujo}>
   <View style={s.rotulo}>{([0, 1, 2] as Comb[]).map((c) => <View key={c} style={[s.renglon, bajo && { paddingVertical: 5 }, bajo && { paddingVertical: 4 }, c > 0 && { borderTopWidth: 2 }]}>
     <T maxFontSizeMultiplier={1} style={s.comb}>{t.comb[c]}</T><Cifra valor={veredicto(d, { dep: 'Guatemala', mun: 'Guatemala' }, c, 'a', 30).limite} />
   </View>)}</View>
   <View style={{ flexDirection: 'row', gap: 120 }}><View style={[s.poste, bajo && { height: 16 }]} /><View style={[s.poste, bajo && { height: 16 }]} /></View>
-  <T style={s.ejemplo}>{t.hoyEn(t.capital)}</T>
+  <T style={s.ejemplo}>{(frescura(d, Date.now()).estado === 'viejo' ? (f: string) => `${t.capital}, ${f}` : t.hoyEn)(fecha(veredicto(d, { dep: 'Guatemala', mun: 'Guatemala' }, 0, 'a', 30).fecha, p.idioma))}</T>
 </View>;
 const Cifra = ({ valor }: { valor: number }) => <View style={s.vidrio}><T accessibilityLabel={q(valor)} maxFontSizeMultiplier={1} style={s.cifra}>{useCorrido(valor).toFixed(2).padStart(5, '0')}</T></View>;
 const s = StyleSheet.create({
