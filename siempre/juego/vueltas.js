@@ -1,0 +1,271 @@
+// Lo que cambia en cada fiesta: atrapar lo que tiran, empujar sin hacer bulla y aguantar los baches.
+import { S, W, x, az, lim, rebote, dib, txt, caja, temblar, chispas } from './lienzo.js';
+import { PISO, R } from './blando.js';
+const BX = W / 2;
+export function renglones(s, px, py, t, an) {
+  x.font = `${t}px Poetsen, DoHyeon`;
+  const l = [''];
+  for (const p of s.split(' ')) {
+    const q = l.at(-1) ? l.at(-1) + ' ' + p : p;
+    if (x.measureText(q).width > an) l.push(p);
+    else l[l.length - 1] = q;
+  }
+  l.forEach((q, i) => txt(q, px, py + (i - (l.length - 1) / 2) * t * 1.3, t, '#2a1c3a', { g: 0 }));
+}
+// ---- atrapar ----
+export function lluvia(g, l) {
+  g.cielo = { l: l.splice(0), cae: [], t: -1.1, x: BX };
+  g.dx = g.meta = 0;
+}
+export const enElCielo = g => (g.cielo ? g.cielo.l.length + g.cielo.cae.length : 0);
+const alcance = g => W / 2 - g.w.ancho * 0.62;
+export function bajaDedo(g, px) {
+  if (!enElCielo(g)) return false;
+  g.lleva = { px, dx: g.meta };
+  return true;
+}
+export function mueveDedo(g, px) {
+  if (!g.lleva) return false;
+  g.meta = lim(g.lleva.dx + (px - g.lleva.px) * 1.2, -alcance(g), alcance(g));
+  return true;
+}
+// ---- baches ----
+const CADA = 1.55,
+  CUANTOS = 4;
+export function viaje(g) {
+  g.viaje = { t: -0.7, n: 0 };
+}
+// ---- cohetes que tapan la bulla ----
+const CICLO = 3.4,
+  SUBE = 0.95,
+  TAPA = 1.35;
+export function simular(g, dt, { mano, echarDirecto, perder, desperto }) {
+  const c = g.cielo;
+  if (c) {
+    const va = g.dx;
+    g.dx += (g.meta - g.dx) * (1 - Math.exp(-16 * dt));
+    const vel = (g.dx - va) / Math.max(dt, 0.001);
+    g.w.lado += lim(((g.vel || 0) - vel) * 9, -2600, 2600);
+    g.vel = vel;
+    c.t += dt;
+    if (c.t > 0 && c.l.length) {
+      const k = c.l.shift(),
+        r = alcance(g) + 22;
+      c.x = lim(c.x + az(70, 150) * (Math.random() < 0.5 ? -1 : 1), BX - r, BX + r);
+      c.cae.push({ k, x: c.x, y: -50, v: 0, t: 0, giro: az(-2, 2) });
+      c.t = -Math.max(0.95, 1.35 - g.n * 0.01);
+      S.silbo?.();
+    }
+    for (const o of [...c.cae]) {
+      o.t += dt;
+      if (o.t < 0.45) continue; // se asoma antes de caer
+      o.v = Math.min(430, o.v + 900 * dt);
+      o.y += o.v * dt;
+      const d = o.x - BX - g.dx;
+      if (!o.no && o.y > g.boca - 30) {
+        if (Math.abs(d) < g.w.ancho + 4) {
+          c.cae.splice(c.cae.indexOf(o), 1);
+          echarDirecto({ k: o.k, lugar: 0, x: o.x, y: o.y, r: 0, s: 1 }, o.x - g.dx);
+          S.nota(g.w.cs.length * 2);
+          chispas(o.x, g.boca - 10, 12, { v: 240 });
+        } else o.no = 1;
+      }
+      if (o.no && o.y > PISO + 50) {
+        c.cae.splice(c.cae.indexOf(o), 1);
+        perder(o, o.x, PISO + 50);
+      }
+    }
+    if (!enElCielo(g)) g.meta = 0;
+    if (!enElCielo(g) && Math.abs(g.dx) < 1) {
+      g.dx = 0;
+      g.cielo = null;
+    }
+  }
+  if (g.rara === 'calla' && g.fase === 'mete') {
+    const q = (g.cohetero ||= { t: 0.4, x: 280, bum: 0 });
+    q.t += dt;
+    if (q.bum > 0) q.bum -= dt;
+    if (q.t > SUBE && !q.ya) {
+      q.ya = 1;
+      q.bum = TAPA;
+      S.reventar();
+      temblar(5);
+      for (const [n, v] of [
+        [40, 420],
+        [26, 260],
+      ])
+        chispas(q.x, 110, n, { v, sube: 0, g: 260, d: 1.3, gota: 1, c: q.c || ['#ffd23f', '#ff4f8b', '#ffffff'] });
+    }
+    if (q.t > CICLO) {
+      q.t = 0;
+      q.ya = 0;
+      q.x = az(230, 350);
+      q.c = [
+        ['#ffd23f', '#ffffff', '#ff7a3d'],
+        ['#2ec4a6', '#ffffff', '#8fdcff'],
+        ['#ff4f8b', '#ffffff', '#ffd23f'],
+      ][(Math.random() * 3) | 0];
+    }
+    const empuja = mano && g.w.carga > 8;
+    g.bulla = lim((g.bulla || 0) + (empuja && q.bum <= 0 ? dt * (0.55 + g.w.carga / 260) : -dt * 0.3), 0, 1.02);
+    if (g.bulla >= 1) return desperto();
+  }
+  const v = g.viaje;
+  if (v) {
+    v.t += dt;
+    const k = Math.floor(v.t / CADA);
+    if (v.t > 0 && k > v.n - 1 && v.n < CUANTOS && v.t > (v.n + 0.9) * CADA) {
+      v.n++;
+      v.salta = 0.35;
+      temblar(11);
+      S.derrumbe();
+      navigator.vibrate?.(30);
+      for (const c of g.w.cs) {
+        const e = lim(1 - (c.y - g.boca) / 300, 0.25, 1);
+        for (const p of c.ps) {
+          p.vy -= 760 * e;
+          p.vx += az(-70, 70);
+        }
+      }
+    }
+    if (v.salta > 0) v.salta -= dt;
+    for (const c of [...g.w.cs])
+      if (!mano && c.y < g.boca - 34) {
+        g.w.cs.splice(g.w.cs.indexOf(c), 1);
+        g.vuela1 = { c, x: c.x, y: c.y, vx: c.x < BX ? -380 : 380, vy: -420, r: 0 };
+        perder(c, c.x, g.boca - 30);
+      }
+    if (v.n >= CUANTOS && v.t > (CUANTOS + 0.6) * CADA) g.viaje = null;
+  }
+}
+export function fondo(g, T, dt, pinta) {
+  const v = g.viaje;
+  g.rueda = (g.rueda || 0) + ((v ? 1 : 0) - (g.rueda || 0)) * Math.min(1, dt * 3);
+  g.via = (g.via || 0) + g.rueda * dt * 260;
+  if (g.via > 1) {
+    // la calle pasa de ida y vuelta para no enseñar la orilla del dibujo
+    const s = Math.sin(g.via / 170) * 60;
+    x.save();
+    x.translate(s, Math.sin(T * 30) * 2 * g.rueda);
+    pinta();
+    x.restore();
+  } else pinta();
+  if (g.noche0 && !g.desperto) {
+    x.fillStyle = g.cohetero?.bum > 0.9 ? '#2a2f7a80' : '#141a4aa8';
+    x.fillRect(-90, -200, 580, 1200);
+  }
+}
+export function encima(g, T, { C, sil, brillo, L }) {
+  const c = g.cielo;
+  if (c)
+    for (const o of c.cae) {
+      const s = sil(o.k),
+        asoma = o.t < 0.45,
+        y = asoma ? 20 + Math.sin(o.t * 40) * 3 : o.y;
+      if (!o.no) {
+        x.fillStyle = '#0b3a3450';
+        x.beginPath();
+        x.ellipse(o.x, PISO + 52, 46, 9, 0, 0, 7);
+        x.fill();
+      }
+      if (o.k === g.jefe) brillo(o.x, y, 76);
+      dib(C[o.k][0], o.x, y, s.w * 0.9, { r: o.giro * (asoma ? 0 : o.t - 0.45) });
+    }
+  if (g.rara === 'calla' && g.fase === 'mete' && !g.desperto) {
+    const q = g.cohetero,
+      b = g.bulla || 0;
+    if (q && q.t < SUBE) {
+      const k = q.t / SUBE,
+        y = 640 - 530 * k;
+      x.strokeStyle = '#ffd23f';
+      x.lineWidth = 5;
+      x.lineCap = 'round';
+      x.beginPath();
+      x.moveTo(q.x, y);
+      x.lineTo(q.x + Math.sin(T * 40) * 3, y + 46);
+      x.stroke();
+      x.lineCap = 'butt';
+      chispas(q.x, y + 40, 1, { v: 60, d: 0.4, s: 0.9 });
+    }
+    // quien duerme y cuánto falta para que despierte
+    const col = b > 0.6 ? '#ff5a3a' : q?.bum > 0 ? '#4fd08a' : '#ffd23f';
+    caja(BX - 96, 636, 192, 34, 17, '#2a1c3a');
+    caja(BX - 36, 645, 120, 16, 8, '#6b5a80');
+    if (b > 0.03) caja(BX - 36, 645, 120 * Math.max(0.14, Math.min(1, b)), 16, 8, col);
+    txt(b > 0.6 ? '!' : 'Zzz', BX - 64, 653, 22, b > 0.6 ? '#ff8a6b' : '#cfe0ff', { g: 0, r: Math.sin(T * 2) * 0.08 });
+    if (q?.bum > 0) txt(L.ya, BX, 700, 34, '#4fd08a', { e: 1 + 0.06 * Math.sin(T * 16) });
+  }
+  if (g.rueda > 0.02) carro(g, T);
+  const v = g.viaje;
+  if (v && v.n < CUANTOS && v.t > 0) {
+    const f = v.t - (v.n + 0.9) * CADA; // segundos para el bache (negativo)
+    if (f > -0.55) txt(L.bache, BX, 575, 46, '#ffd23f', { e: rebote(lim((f + 0.55) / 0.2, 0, 1)) });
+    for (let i = 0; i < CUANTOS; i++) {
+      x.fillStyle = i < v.n ? '#4fd08a' : '#ffffff60';
+      x.beginPath();
+      x.arc(BX + (i - 1.5) * 24, 706, 7, 0, 7);
+      x.fill();
+    }
+  }
+}
+
+// La palangana del picop: sale por abajo mientras dura el camino.
+function carro(g, T) {
+  const e = g.rueda,
+    y = PISO + 14 + (1 - e) * 280,
+    v = g.viaje,
+    brinco = v?.salta > 0 ? Math.sin((v.salta / 0.35) * Math.PI) * 12 : 0;
+  x.fillStyle = '#5b5470'; // la calle
+  x.fillRect(-90, y + 74, 580, 400);
+  x.fillStyle = '#ffe9a8';
+  for (let i = -1; i < 6; i++) x.fillRect(i * 110 - ((g.via * 1.3) % 110), y + 142, 58, 8);
+  if (v && v.n < CUANTOS && v.t > 0) {
+    const px = BX - (v.t - (v.n + 0.9) * CADA) * 330;
+    x.fillStyle = '#8a5a34';
+    x.strokeStyle = '#2a1c3a';
+    x.lineWidth = 5;
+    x.beginPath();
+    x.moveTo(px - 56, y + 118);
+    x.quadraticCurveTo(px, y + 62, px + 56, y + 118);
+    x.closePath();
+    x.fill();
+    x.stroke();
+  }
+  x.save();
+  x.translate(0, -brinco);
+  const q = x.createLinearGradient(0, y, 0, y + 76);
+  q.addColorStop(0, '#ff7a5a');
+  q.addColorStop(0.2, '#ef4a34');
+  q.addColorStop(1, '#b52a22');
+  x.fillStyle = q;
+  x.beginPath();
+  x.roundRect(-40, y, W + 80, 78, 14);
+  x.fill();
+  x.fillStyle = '#ffd9b8';
+  x.fillRect(-40, y + 34, W + 80, 7);
+  for (const px of [70, W - 70]) {
+    x.fillStyle = '#7a1a1c';
+    x.beginPath();
+    x.arc(px, y + 78, 56, Math.PI, 0);
+    x.fill();
+    x.fillStyle = '#2a1c3a';
+    x.beginPath();
+    x.arc(px, y + 82, 44, 0, 7);
+    x.fill();
+    x.save();
+    x.translate(px, y + 82);
+    x.rotate(g.via / 30);
+    x.fillStyle = '#f4efe6';
+    x.beginPath();
+    x.arc(0, 0, 21, 0, 7);
+    x.fill();
+    x.fillStyle = '#9a90ac';
+    for (let i = 0; i < 5; i++) {
+      x.beginPath();
+      x.arc(Math.cos(i * 1.257) * 12, Math.sin(i * 1.257) * 12, 4, 0, 7);
+      x.fill();
+    }
+    x.restore();
+  }
+  x.restore();
+}
