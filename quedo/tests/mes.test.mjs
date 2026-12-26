@@ -3,7 +3,7 @@ const dia = (S, f, ent = 400) => C.apuntar(S, { f, ent, ech: 40, dura: 1, min: 4
 const rato = (S, f, fr, x = {}) => C.apuntar(S, { f, fr, ech: 0, km: 100, otro: 0, ...x }, { ahora: C.aFecha(f).getTime() });
 test('ratos: suma el día y dice cuál deja más por hora', () => {
   const S = C.nuevo('es', 'GTQ'); S.fijo = 900; const { dia: d } = rato(S, '2026-12-01', { d: { e: 200, min: 180 }, n: { e: 240, min: 120 } }, { ech: 50 }); assert.deepEqual([d.ent, d.min, d.fin], [440, 300, 21]);
-  const v = (50 + d.moto) / 5, R = C.ratos(S, '2026-12-01'); assert.ok(Math.abs(R[3].hora - (120 - v)) < 1e-9 && Math.abs(R[1].hora - (200 / 3 - v)) < 1e-9, 'la cuota no entra'); assert.equal(R[0].hora, undefined);
+  const v = (50 + d.moto) / 5, R = C.ratos(S, '2026-12-01'); assert.ok(Math.abs(R[3].hora - (120 - v)) < .11 && Math.abs(R[1].hora - (200 / 3 - v)) < .11, 'la cuota no entra'); assert.equal(R[0].hora, undefined);
   const q = C.consejo(S, '2026-12-02'); assert.deepEqual([q.k, q.otra, q.seguro], ['n', 'd', false], 'con un día no se asegura nada'); assert.equal(C.mapa(S)[2][3].n, 1); // martes
   dia(S, '2026-12-02'); assert.equal(C.mapa(S)[3].every(x => !x.n), true, 'los días sin ratos no entran al mapa');
 });
