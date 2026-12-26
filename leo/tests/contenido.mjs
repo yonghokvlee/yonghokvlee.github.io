@@ -16,4 +16,5 @@ for (const u of UNIDADES) {
 }
 const letras = "abcdefghijklmnñopqrstuvwxyz"; for (const l of letras) if (!sabe.has(l)) err("falta la letra " + l);
 const escritas = new Set(Object.values(TRAZA).flat()); for (const l of letras) { if (!TRAZOS[l]) err("sin trazo " + l); if (!escritas.has(l)) err("no se escribe la " + l); }
+const ocultas = fs.readFileSync("www/js/app.js", "utf8").match(/NUEVAS = (\[.*?\])/)[1]; const salen = new Set(UNIDADES.flatMap(u => [...u.palabras.map(p => p.t), ...u.frases.flatMap(f => f.t.toLowerCase().match(/[a-záéíóúüñ]+/g))]).concat(Object.values(CUENTOS).flat().flatMap(x => x.t.toLowerCase().match(/[a-záéíóúüñ]+/g)), fs.readFileSync("www/js/regalos.js", "utf8").match(/[a-záéíóúüñ]+/g))); for (const w of JSON.parse(ocultas)) if (salen.has(w)) err(`${w} ya sale en la app: no sirve para la prueba de palabras nuevas`);
 console.log(`${UNIDADES.length} unidades, ${vistas.size} palabras, ${UNIDADES.reduce((a, u) => a + u.frases.length, 0)} frases, ${new Set(UNIDADES.flatMap(u => u.sil)).size} sílabas. Errores: ${mal}`); process.exit(mal ? 1 : 0);

@@ -1,6 +1,6 @@
 // Usa la app de verdad (navegador, audios y tiempos reales) con los lectores inventados, varios a la vez.
 // node tests/pantalla.mjs minutos paralelos salida.jsonl   LEO_VEL=1 es tiempo real.
-import { createRequire } from "module"; import fs from "fs"; import { sirve } from "./servidor.mjs"; import { Lector } from "./lector.mjs"; import { PERSONAS } from "./personas.mjs"; import * as M from "../www/js/motor.js";
+import { createRequire } from "module"; import fs from "fs"; import { aAdulto, aLetras, sirve } from "./servidor.mjs"; import { Lector } from "./lector.mjs"; import { PERSONAS } from "./personas.mjs"; import * as M from "../www/js/motor.js";
 const { chromium } = createRequire(import.meta.url)("playwright"), MIN = +(process.argv[2] || 10), PAR = +(process.argv[3] || 8), SAL = process.argv[4] || "/tmp/pantalla.jsonl", VEL = +(process.env.LEO_VEL || 1);
 const w = await sirve(), b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required", "--mute-audio"] }), fin = Date.now() + MIN * 6e4, r = M.azar(Date.now() % 1e6), T = [[360, 640], [390, 844], [412, 915], [320, 568], [768, 1024]];
 const apunta = o => fs.appendFileSync(SAL, JSON.stringify({ t: new Date().toISOString(), ...o }) + "\n"), dorm = ms => new Promise(x => setTimeout(x, ms / VEL)); let turno = Math.floor(r() * 32), ses = 0, fallas = 0;
@@ -12,11 +12,11 @@ async function juega(P, idioma) {
   const toca = a => p.click(`[data-a="${a}"]`), ej = () => p.evaluate(() => LEO.P.v === "leccion" ? { ...LEO.L.ej[LEO.L.i], i: LEO.L.i, otraVez: !!LEO.L.ej[LEO.L.i].otra } : null);
   const mide = async n => { const m = await p.evaluate(() => { const a = document.documentElement, ch = [...document.querySelectorAll("button")].filter(x => { const q = x.getBoundingClientRect(); return q.width && (q.width < 40 || q.height < 40); }).map(x => x.dataset.a), corta = [...document.querySelectorAll(".palabra,.oracion,.fichas,.fotos,.huecos,.hoyleyo button,.gran,.chip")].filter(x => x.scrollWidth > x.clientWidth + 2).map(x => x.className + ":" + x.textContent.slice(0, 30)); return { x: a.scrollWidth - innerWidth, y: a.scrollHeight - innerHeight, ch, corta }; }); if (m.x > 0) falla(P, `${n} se sale ${m.x}px (${ancho})`); if (m.y > 0 && /oye|arma|lee|frase|conoce|traza|haz|cuento/.test(n)) falla(P, `${n} hay que bajar ${m.y}px (${ancho}x${alto})`); if (m.corta.length) falla(P, `${n} cortado ${m.corta} (${ancho})`); if (m.ch.length) falla(P, `${n} botón chico ${m.ch}`); };
   try {
-    await p.goto(w.url); await mide("inicio"); if (N.r() < .3) { await p.click(".escena-c"); await dorm(1500); } await p.click("[data-v=letras]"); await mide("casa"); const t00 = Date.now(); let aha = null;
-    if (P.sabe >= 2) { await toca("adulto"); await toca("sondeo"); let e, n = 0; while ((e = await ej())) { const q = e.p.s.reduce((a, s) => a * (.1 + .9 * N.k(s)), 1), bien = N.r() < q + (1 - q) / e.op.length; await dorm(1500); await toca("foto:" + e.op.findIndex(o => (o === e.r) === bien)); await dorm(200); if (++n > 12) break; } apunta({ n: P.n, nivel: await p.evaluate(() => LEO.S?.u ?? LEO.D.ninos[0].s.u), sabe: P.sabe }); await mide("casa"); await toca("leer"); }
+    await p.goto(w.url); await mide("inicio"); if (N.r() < .3) { await p.click(".escena-c"); await dorm(1500); } await aLetras(p); await mide("casa"); const t00 = Date.now(); let aha = null;
+    if (P.sabe >= 2) { await aAdulto(p); await toca("sondeo"); let e, n = 0; while ((e = await ej())) { const q = e.p.s.reduce((a, s) => a * (.1 + .9 * N.k(s)), 1), bien = N.r() < q + (1 - q) / e.op.length; await dorm(1500); await toca("foto:" + e.op.findIndex(o => (o === e.r) === bien)); await dorm(200); if (++n > 12) break; } apunta({ n: P.n, nivel: await p.evaluate(() => LEO.S?.u ?? LEO.D.ninos[0].s.u), sabe: P.sabe }); await mide("casa"); await toca("leer"); }
     else await toca("leer");
     for (dia = 0; dia < 4 && Date.now() < fin; dia++) {
-      if (dia) { N.noche(); await p.evaluate(d => { sessionStorage.dia = d; }, dia); await p.reload(); await p.click("[data-v=letras]"); await mide("casa"); await toca("leer"); }
+      if (dia) { N.noche(); await p.evaluate(d => { sessionStorage.dia = d; }, dia); await p.reload(); await aLetras(p); await mide("casa"); await toca("leer"); }
       const t0 = Date.now(); let e, bien = 0, tot = 0, errores = 0, porTipo = {}, ult = null, seg = 0, malSeg = 0, salio = false;
       while ((e = await ej())) {
         const ti = Date.now(), a = N.responde(e); if (ult !== e.tipo) await mide(e.tipo); ult = e.tipo;
@@ -39,7 +39,7 @@ async function juega(P, idioma) {
       }
       const g = await p.evaluate(() => { const s = LEO.D.ninos[0].s; return { u: s.u, l: s.l, tam: s.tam, leidas: s.leidas.length }; }); ses++; apunta({ n: P.n, dia, min: +((Date.now() - t0) / 6e4).toFixed(2), aha: dia ? undefined : aha && +aha.toFixed(1), bien, tot, errores, salio, ...g, porTipo });
       if (!salio) { await mide("fin"); if (N.r() < .3) { await toca("otra"); await mide((await ej()).tipo); await toca("cerrar"); } else await toca("casa"); }
-      await toca("libro"); await mide("libro"); await toca("casa"); await toca("adulto"); await mide("adulto"); await toca("casa"); await mide("casa");
+      await toca("libro"); await mide("libro"); await toca("casa"); await aAdulto(p); await mide("adulto"); await toca("casa"); await mide("casa");
       if (N.r() < .3) { const k = Math.floor(N.r() * 26); await toca("ver:" + k); await mide("letra"); await toca("letra:" + k); await dorm(300); await mide(await p.evaluate(() => LEO.L.ej[0].tipo)); await toca("cerrar"); }
     }
   } catch (x) { if (Date.now() > fin + 3e4) return ctx.close(); falla(P, "se atoró: " + x.message.split("\n").slice(0, 3).join(" ") + " " + await p.evaluate(() => JSON.stringify([LEO.P, LEO.L?.i, LEO.L?.ej?.[LEO.L.i]])).catch(() => "")); }
