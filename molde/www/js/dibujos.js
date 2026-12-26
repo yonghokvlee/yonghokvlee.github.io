@@ -1,3 +1,4 @@
+import { DEL_CUELLO } from './moldes.js';
 // Figura de cuerpo con la cinta puesta donde se mide.
 export function figura(k, tipo, prenda) {
   const n = tipo === 'nino', H = tipo === 'hombre';
@@ -10,7 +11,7 @@ export function figura(k, tipo, prenda) {
   const brazo = s => `M${X(s, W.ho * 0.86)} ${Y.ho}Q${X(s, W.ho + 4)} ${Y.ho} ${X(s, W.ho + 5)} ${Y.ho + 10}L${X(s, W.ho + 10)} ${Y.ci}L${X(s, W.ho + 13)} ${Y.en - 2}Q${X(s, W.ho + 11)} ${Y.en + 6} ${X(s, W.ho + 8)} ${Y.en - 1}L${X(s, W.ho + 4)} ${Y.ci + 1}L${X(s, W.pe + 1)} ${Y.pe - 6}Z`;
   const cuerpo = [1, -1].map(s => `M60 ${Y.cu - 8}L${mitad(s)[0]}${mitad(s)[1]}Z`).join(''), borde = [1, -1].map(s => 'M' + mitad(s).join('')).join('');
   const vuelta = (y, w) => `M${60 - w} ${y}Q60 ${y + 7} ${60 + w} ${y}`, baja = (x, a, b) => `M${x} ${a}V${b}`;
-  const arriba = ['camisa', 'playera', 'bata', 'vestidoSuelto', 'blusa', 'capucha'].includes(prenda);
+  const arriba = DEL_CUELLO.includes(prenda);
   const L = { pecho: vuelta(Y.pe, W.pe), sobrePecho: vuelta(Y.pe - 9, W.pe + 1), altoBusto: baja(60 + W.cu + 3, Y.cu, Y.pe + 2), cintura: vuelta(Y.ci, W.ci), cadera: vuelta(Y.ca, W.ca), panza: vuelta(Y.ca - 8, W.ca), cuello: vuelta(Y.cu, W.cu), espalda: `M${60 - W.ho} ${Y.ho + 1}H${60 + W.ho}`, tiro: baja(60 + W.ca + 2, Y.ci, Y.en), talle: baja(60 + W.cu + 2, Y.cu, Y.ci), manga: `M${60 + W.ho} ${Y.ho + 2}Q${60 + W.ho + 6} ${Y.pe} ${60 + W.ho + 9} ${Y.ci}`, largo: prenda === 'gabacha' ? baja(60, Y.pe - 6, Y.ro) : arriba ? baja(60 + W.cu + 2, Y.cu, prenda === 'bata' || prenda === 'vestidoSuelto' ? Y.ro - 8 : Y.ca + 4) : baja(60 + W.ca + 2, Y.ci, prenda === 'pantalon' ? Y.pi : Y.ro) }[k];
   // se acerca a la parte que se mide
   const [a, b] = { largo: arriba || prenda === 'gabacha' ? [Y.cu - 14, Y.ro] : [Y.ci - 12, Y.pi + 3], manga: [Y.cu - 8, Y.en + 8], tiro: [Y.ci - 22, Y.ro - 12], cadera: [Y.ci - 26, Y.ro - 12], panza: [Y.ci - 26, Y.ro - 12], cintura: [Y.pe - 14, Y.en + 10], talle: [Y.cu - 12, Y.en] }[k] || [Y.cu - 20, Y.ci + 10], h = Math.max(b - a, 72), w = h * 0.86;

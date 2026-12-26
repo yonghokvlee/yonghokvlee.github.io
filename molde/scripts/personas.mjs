@@ -41,5 +41,8 @@ export default [
   p('Mirna, modista de blusas', 47, 'es', ['blusa', 'faldaRecta'], 'mujer', 'L', { pecho: 1.05 }, null, 1, 420, { taller: true }),
   p('Óscar, muestrista de fábrica', 41, 'es', ['pantalonVestir', 'camisa'], 'hombre', 'L', {}, [0.97, 0.97], 1, 420, { taller: true }),
   p('Denise, sews for her teens', 44, 'en', ['capucha', 'pantalon'], 'nino', 150, {}, [0.96, 0.96], 0.5, 300, { un: 'in' }),
+  p('Ingrid, enfermera que cose', 33, 'es', ['filipina', 'pantalon'], 'mujer', 'L', { panza: 1.05 }, [0.96, 0.96], 0.6, 260),
+  p('Lucía, estudiante de corte y confección', 21, 'es', ['basico', 'faldaRecta'], 'mujer', 'M', { cintura: 0.96 }, null, 1, 360, { taller: true }),
+  p('Aury, hace uniformes de colegio', 49, 'es', ['jumper', 'camisa'], 'nino', 134, { cintura: 1.1 }, [0.97, 0.97], 1, 360),
   p('수진, 옷 만들기 취미', 36, 'ko', ['blusa', 'capucha'], 'mujer', 'M', { pecho: 1.04 }, [0.98, 0.98], 1, 360, { papel: 'a4', taller: true }),
 ];

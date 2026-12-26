@@ -6,7 +6,7 @@ const interp = (xs, ys, x) => { if (x <= xs[0]) return ys[0]; for (let i = 1; i 
 const EST = [80, 100, 120, 140, 160];
 const NINO = { pecho: [51, 57.5, 64, 72, 83], cintura: [50, 53, 56.5, 62, 69], cadera: [53, 59.5, 66.5, 75.5, 89], espalda: [22, 26, 30, 34.5, 38.5], cuello: [24.5, 26.5, 28.5, 31, 34], tiro: [15, 17.5, 20, 22.5, 26], pierna: [44, 58, 72, 85, 98], rodilla: [26, 34, 42, 49, 56], torso: [32, 40, 48, 56, 63], brazo: [27, 36, 44, 51.5, 58], talle: [22.5, 25.5, 29.5, 34, 40] };
 const TALLAS = ['S', 'M', 'L', 'XL', 'XXL'];
-const MUJER = { pecho: [86, 92, 98, 106, 114], sobrePecho: [82, 87.5, 93, 100, 107], altoBusto: [25.5, 27, 28.5, 30, 31.5], cintura: [68, 74, 81, 90, 100], cadera: [92, 98, 104, 111, 119], espalda: [37, 38, 39.5, 41, 42.5], cuello: [34, 35, 36.5, 38, 40], tiro: [25.5, 26, 27, 28, 29], pierna: [93, 94, 95, 96, 97], rodilla: [54, 54, 55, 55, 56], torso: [59, 60, 62, 64, 66], brazo: [54, 55, 55, 56, 56] };
+const MUJER = { pecho: [86, 92, 98, 106, 114], sobrePecho: [82, 87.5, 93, 100, 107], altoBusto: [25.5, 27, 28.5, 30, 31.5], cintura: [68, 74, 81, 90, 100], cadera: [92, 98, 104, 111, 119], espalda: [37, 38, 39.5, 41, 42.5], cuello: [34, 35, 36.5, 38, 40], tiro: [25.5, 26, 27, 28, 29], pierna: [93, 94, 95, 96, 97], rodilla: [54, 54, 55, 55, 56], torso: [59, 60, 62, 64, 66], brazo: [54, 55, 55, 56, 56], talle: [42, 43, 44, 45.5, 47] };
 const HOMBRE = { pecho: [90, 96, 104, 112, 120], cintura: [76, 82, 90, 99, 108], cadera: [90, 95, 101, 108, 115], espalda: [42, 44, 46, 48, 50], cuello: [37, 38.5, 40.5, 42.5, 44.5], tiro: [25, 25.5, 26.5, 27.5, 28.5], pierna: [97, 98, 100, 101, 102], rodilla: [55, 56, 57, 58, 58], torso: [68, 70, 72, 74, 76], brazo: [57, 58, 59, 60, 61] };
 export const TIPOS = ['nino', 'mujer', 'hombre'];
 export { TALLAS };
@@ -94,6 +94,40 @@ function conPuno(c, m, chico) {
   p.marcas.push({ t: 'abertura', solo: 1, p: [[x, lar - ab], [x, lar]] });
   if (pl > 4) for (let i = 0; i < n; i++) for (const k of [0, pl]) { const q = x - 12 - i * (pl + 8) - k; p.marcas.push({ t: 'pliegue', solo: 1, p: [[q, lar - 25], [q, lar]] }); }
   return { pieza: p, rects: [{ ...rect('punoCamisa', vuelta + 2 * MC, 2 * (alto + MC), 2), sigue: ['ruedo', 2, ['manga']] }, { ...rect('tiraAbertura', 2 * (ab + MC) + 10, 35, 2), m: 6 }] };
+}
+
+// Pinza del busto: la boca sale en el costado y el costado de adelante, ya cosida la pinza, mide lo mismo que el de atrás (LE)
+function pinzaBusto({ m, c, copa, uF, qF, pz, yb, LE, l }) {
+  // pinza: sale del costado y apunta al busto; la boca queda 3 cm más abajo que la punta
+  const A = [73 + (m.pecho - 760) * 0.043, yb], busto = [c.q + copa / 2, yb + 30], th = 2 * Math.asin(pz / 2 / dist(A, busto)), gira = (p, a, o = A) => { const x = p[0] - o[0], y = p[1] - o[1]; return [o[0] + x * Math.cos(a) - y * Math.sin(a), o[1] + x * Math.sin(a) + y * Math.cos(a)]; };
+  const D1 = busto, D2 = gira(D1, th), M = [(D1[0] + D2[0]) / 2, (D1[1] + D2[1]) / 2], arriba = largo([uF, D1]);
+  const abajo = y => curva(D2, [D2[0], D2[1] + (y - D2[1]) * 0.3], [qF, y - (y - D2[1]) * 0.3], [qF, y], 16), yh = resolver(y => arriba + largo(abajo(y)) - LE, D2[1] + 20, l + pz + 200), cosF = abajo(yh);
+  // tapa: al doblar la pinza hacia abajo, su orilla cae justo sobre la costura del costado
+  const e = [A[0] - D1[0], A[1] - D1[1]], el = Math.hypot(...e), u = [e[0] / el, e[1] / el], v0 = gira([cosF[1][0] - D2[0], cosF[1][1] - D2[1]], -th, [0, 0]), pr = v0[0] * u[0] + v0[1] * u[1], w = [2 * pr * u[0] - v0[0], 2 * pr * u[1] - v0[1]], g = [M[0] - A[0], M[1] - A[1]], k = w[0] * g[1] - w[1] * g[0], T = Math.abs(k) < 1e-6 ? M : (z => [D1[0] + w[0] * z, D1[1] + w[1] * z])(((A[0] - D1[0]) * g[1] - (A[1] - D1[1]) * g[0]) / k);
+  const antes = (25 + Math.max(0, m.pecho - 880) * 0.06) / dist(A, M), pun = [A[0] + (M[0] - A[0]) * antes, A[1] + (M[1] - A[1]) * antes]; // la costura para antes de la punta del busto: 2.5 cm, y más en bustos grandes
+  return { A, D1, D2, M, T, yh, cosF, pun };
+}
+// Pinzas de cintura en una pieza que termina en la cintura: la orilla baja un poco dentro de cada una, para que al doblarla quede pareja
+const cinturaConPinzas = (w, ks) => inverso(ks.reduce((q, k) => conPinza(q, k), inverso(w)));
+const pinzaCintura = (w, x, y, v) => { const en = z => { for (let i = 1; i < w.length; i++) if ((w[i - 1][0] - z) * (w[i][0] - z) <= 0) { const k = (z - w[i - 1][0]) / (w[i][0] - w[i - 1][0] || 1); return [z, w[i - 1][1] + (w[i][1] - w[i - 1][1]) * k]; } return [z, w.at(-1)[1]]; }; return [en(x - v / 2), [x, y], en(x + v / 2)]; };
+const bajoCurvo = (x, y, y0) => curva([x, y], [x * 0.7, y + (y0 - y) * 0.8], [x * 0.35, y0], [0, y0]);
+
+// Escote en V: baja hasta que la abertura entera dé `boca`, y llega a escuadra del hombro
+function escoteV(c, boca, min) {
+  const V = f => curva([0, f], [c.nw * 0.42, f * 0.58], [c.nw - f * 0.3 * CAE, f * 0.3], [c.nw, 0]);
+  const fd = Math.max(min, boca ? resolver(f => 2 * (largo(V(f)) + largo(c.escE)) - boca, 40, 420) : 0); return { fd, linea: V(fd) };
+}
+// Vista del escote: copia la orilla del escote y entra por el hombro lo que mide `a`
+const vista = (id, c, esc, a, y0) => { const P2 = [c.nw + a, a * CAE]; return pieza(id, [
+  L(esc, MC, 'escote'), L(recta([c.nw, 0], P2), MC, 'hombro'), L(curva(P2, [P2[0] - (y0 - P2[1]) * 0.45 * CAE, P2[1] + (y0 - P2[1]) * 0.45], [P2[0] * 0.55, y0], [0, y0]), 0, 'orilla'), L(recta([0, y0], [0, esc[0][1]]), 0, 'doblez'),
+], { copias: 1, doblez: true, hilo: [[Math.min(18, c.nw * 0.3), esc[0][1] + 8], [Math.min(18, c.nw * 0.3), y0 - 6]] }); };
+
+// Tela de los paletones para una cintura `cin` y un contorno de cadera `F`
+function telaPlisada(cin, F, ancho, alto) {
+  const n = Math.max(8, Math.round(F / (ancho * 10))), vis = F / n, visC = cin / n, fondo = vis, paso = vis + 2 * fondo, W = n * paso + 2 * MC;
+  // La falda no cabe en un solo ancho de tela: los paños se unen a media vuelta de un paletón, donde la costura no se ve
+  const panos = [], k = Math.floor((1480 - 2 * MC + fondo) / paso); let va = 0; for (let i = k; i < n; i += k) { const x = MC + i * paso - fondo; panos.push(x - va + MC); va = x - MC; } panos.push(W - va);
+  return { tela: { ...rect('telaPaletones', W, alto, 1, 'unir'), panos }, pal: { n, vis, visC, fondo, paso, cin, F } };
 }
 
 // Cruces de la pretina: abre atrás y casa con costados y centro de adelante
@@ -238,16 +272,10 @@ export const PRENDAS = {
       const bajo = (x, y, y0) => curva([x, y], [x * 0.7, y + (y0 - y) * 0.8], [x * 0.35, y0], [0, y0]);
       const sF = u => c.sisaC(18, u, uF), sisaF = sF(0.36), sisaE = c.sisaC(8, resolver(u => largo(c.sisaC(8, u)) - largo(sisaF), 0.1, 0.98));
       const costE = curva([c.q, c.ad], [c.q, c.ad + (l - c.ad) * 0.3], [qB, l - 90], [qB, l], 16), LE = largo(costE);
-      // pinza: sale del costado y apunta al busto; la boca queda 3 cm más abajo que la punta
-      const A = [73 + (m.pecho - 760) * 0.043, yb], busto = [c.q + copa / 2, yb + 30], th = 2 * Math.asin(pz / 2 / dist(A, busto)), gira = (p, a, o = A) => { const x = p[0] - o[0], y = p[1] - o[1]; return [o[0] + x * Math.cos(a) - y * Math.sin(a), o[1] + x * Math.sin(a) + y * Math.cos(a)]; };
-      const D1 = busto, D2 = gira(D1, th), M = [(D1[0] + D2[0]) / 2, (D1[1] + D2[1]) / 2], arriba = largo([uF, D1]);
-      const abajo = y => curva(D2, [D2[0], D2[1] + (y - D2[1]) * 0.3], [qF, y - (y - D2[1]) * 0.3], [qF, y], 16), yh = resolver(y => arriba + largo(abajo(y)) - LE, D2[1] + 20, l + pz + 200), cosF = abajo(yh);
-      // tapa: al doblar la pinza hacia abajo, su orilla cae justo sobre la costura del costado
-      const e = [A[0] - D1[0], A[1] - D1[1]], el = Math.hypot(...e), u = [e[0] / el, e[1] / el], v0 = gira([cosF[1][0] - D2[0], cosF[1][1] - D2[1]], -th, [0, 0]), pr = v0[0] * u[0] + v0[1] * u[1], w = [2 * pr * u[0] - v0[0], 2 * pr * u[1] - v0[1]], g = [M[0] - A[0], M[1] - A[1]], k = w[0] * g[1] - w[1] * g[0], T = Math.abs(k) < 1e-6 ? M : (z => [D1[0] + w[0] * z, D1[1] + w[1] * z])(((A[0] - D1[0]) * g[1] - (A[1] - D1[1]) * g[0]) / k);
+      const { A, D1, D2, M, T, yh, cosF, pun } = pinzaBusto({ m, c, copa, uF, qF, pz, yb, LE, l });
       const F = pieza('delantero', [
         L(c.escF, MC, 'escote'), L(recta([c.nw, 0], c.S), MC, 'hombro'), L(sisaF, MC, 'sisa'), L([uF, D1], MC, 'costado'), L([D1, T, D2], MC, 'pinza', false, true), L(cosF, MC, 'costado'), L(bajo(qF, yh, l + pz * 0.6), 20, 'ruedo'), L(recta([0, l + pz * 0.6], [0, c.fd]), 0, 'doblez'),
       ], { copias: 1, doblez: true, hilo: [[A[0] * 0.45, c.ad], [A[0] * 0.45, l - 40]], piquetes: [enSisa(sisaF), enLargo(inverso(cosF), 90)] });
-      const antes = (25 + Math.max(0, m.pecho - 880) * 0.06) / dist(A, M), pun = [A[0] + (M[0] - A[0]) * antes, A[1] + (M[1] - A[1]) * antes]; // la costura para antes de la punta del busto: 2.5 cm, y más en bustos grandes
       F.marcas.push({ t: 'pinza', p: [D1, pun, D2], v: pz });
       const B = pieza('trasero', [
         L(c.escE, MC, 'escote'), L(recta([c.nw, 0], c.S), MC, 'hombro'), L(sisaE, MC, 'sisa'), L(costE, MC, 'costado'), L(bajo(qB, l, l), 20, 'ruedo'), L(recta([0, l], [0, c.bd]), 0, 'doblez'),
@@ -255,6 +283,56 @@ export const PRENDAS = {
       const orilla = largo(sisaF) + largo(sisaE), piezas = [F, B];
       if (!sin) piezas.push(manga({ sisaF, sisaE }, m, { alto: 0.27, embebido: 12, larga: o.mangas === 'larga', puno: Math.max(m.sobrePecho * 0.13, 105), ruedo: 20 }));
       return { piezas, rects: [{ ...rect('biesEscote', 1.94 * (largo(c.escF) + largo(c.escE)) + 2 * MC, 2 * MC + 20, 1, 'bies'), sigue: ['escote', 1.94] }, ...(sin ? [{ ...rect('bies', orilla * 0.97 + 2 * MC, 2 * MC + 20, 2, 'bies'), sigue: ['sisa', 0.97] }] : [])], extra: [], escote: 2 * (largo(c.escF) + largo(c.escE)), enBusto: 2 * (c.q + c.q + copa / 2), pinza: pz, espaldaAncha: m.espalda / 2 > c.q - 12 };
+    },
+  },
+  basico: {
+    adulto: 'mujer', nivel: 2, tipos: ['mujer'], medidas: ['pecho', 'sobrePecho', 'altoBusto', 'cintura', 'espalda', 'cuello', 'talle', 'manga'], mangaLarga: true, opciones: {},
+    crear(m) {
+      // Molde base pegado al cuerpo: 5 cm de holgura en el busto y 4 en la cintura. Lo que sobra en la cintura se reparte entre costado y pinzas.
+      const copa = Math.max(0, m.pecho - m.sobrePecho), c = cuerpoSuperior({ ...m, pecho: m.sobrePecho }, { holgura: 50, sisa: 0, escoteMas: 10 });
+      const l = Math.max(m.talle, c.ad + 110), pz = Math.min(100, Math.max(18, copa * 0.6 + 8)), yb = Math.min(Math.max(m.altoBusto, c.ad + 25), l - 95), qB = c.q, qF = c.q + copa / 2, media = (m.cintura + 40) / 2, sobra = qB + qF - media;
+      let lado = sobra < 24 ? sobra : Math.min(60, sobra * 0.3), dF = Math.max(0, sobra - lado) * 0.56, dB = Math.max(0, sobra - lado) * 0.44; const mas = Math.max(0, dF - 58) + Math.max(0, dB - 46); dF = dF > 8 ? Math.min(dF, 58) : 0; dB = dB > 8 ? Math.min(dB, 46) : 0; lado += mas;
+      const uF = [c.q + copa * 0.2, c.ad], sF = u => c.sisaC(18, u, uF), sisaF = sF(0.36), sisaE = c.sisaC(8, resolver(u => largo(c.sisaC(8, u)) - largo(sisaF), 0.1, 0.98));
+      const l0 = l + pz * 0.6, conLado = x => { const costE = recta([c.q, c.ad], [qB - x / 2, l - 6]), P = pinzaBusto({ m, c, copa, uF, qF: qF - x / 2, pz, yb, LE: largo(costE), l }); return { costE, ...P, bF: bajoCurvo(qF - x / 2, P.yh, l0), bB: bajoCurvo(qB - x / 2, l - 6, l) }; };
+      let q = conLado(lado); for (let i = 0; i < 4; i++) { lado += largo(q.bF) + largo(q.bB) - dF - dB - media; q = conLado(lado); } // la cintura va en curva: se mide y se corrige, para que cierre justo
+      const { costE, A, D1, D2, T, cosF, pun, bF, bB } = q, kF = dF && pinzaCintura(bF, A[0], Math.min(A[1] + 25, l0 - 60), dF), kB = dB && pinzaCintura(bB, c.q * 0.46, c.ad + 5, dB);
+      const F = pieza('delantero', [
+        L(c.escF, MC, 'escote'), L(recta([c.nw, 0], c.S), MC, 'hombro'), L(sisaF, MC, 'sisa'), L([uF, D1], MC, 'costado'), L([D1, T, D2], MC, 'pinza', false, true), L(cosF, MC, 'costado'), L(kF ? cinturaConPinzas(bF, [kF]) : bF, MC, 'cintura'), L(recta([0, l0], [0, c.fd]), 0, 'doblez'),
+      ], { copias: 1, doblez: true, hilo: [[A[0] * 0.4, c.ad * 0.8], [A[0] * 0.4, l0 - 25]], piquetes: [enSisa(sisaF), enLargo(inverso(cosF), Math.min(70, largo(cosF) * 0.5))] });
+      F.marcas.push({ t: 'pinza', p: [D1, pun, D2], v: pz }); if (kF) F.marcas.push({ t: 'pinza', p: kF, v: dF });
+      const B = pieza('trasero', [
+        L(c.escE, MC, 'escote'), L(recta([c.nw, 0], c.S), MC, 'hombro'), L(sisaE, MC, 'sisa'), L(costE, MC, 'costado'), L(kB ? cinturaConPinzas(bB, [kB]) : bB, MC, 'cintura'), L(recta([0, l], [0, c.bd]), 20, 'cierre'),
+      ], { copias: 2, hilo: [[c.q * 0.24, c.ad * 0.8], [c.q * 0.24, l - 25]], piquetes: [enSisa(sisaE), enLargo(inverso(costE), Math.min(70, largo(cosF) * 0.5))] });
+      if (kB) B.marcas.push({ t: 'pinza', p: kB, v: dB });
+      const Mg = manga({ sisaF, sisaE }, m, { alto: 0.27, embebido: 15, larga: true, puno: Math.max(m.sobrePecho * 0.125, 105), ruedo: 20 }), neta = (w, d) => largo(w) - d;
+      return { piezas: [F, B, Mg], rects: [], extra: [{ t: 'manta', v: 0 }], enCintura: 2 * (neta(bF, kF ? dF : 0) + neta(bB, kB ? dB : 0)), enBusto: 2 * (qB + qF), pinza: pz, menos: [{ y: l0, v: 2 * (kF ? dF : 0), de: A[1] + 25 }, { y: l, v: 2 * (kB ? dB : 0), de: c.ad + 5 }], espaldaAncha: m.espalda / 2 > c.q - 12 };
+    },
+  },
+  filipina: {
+    adulto: 'mujer', nivel: 2, tipos: ['mujer', 'hombre'], medidas: ['pecho', 'panza', 'espalda', 'cuello', 'largo', 'manga'], largoDe: 'torso', largoK: 1.08, opciones: { mangas: ['corta', 'larga'] },
+    crear(m, o, ctx) {
+      const c = cuerpoSuperior(m, { holgura: holgar(170, 0.165, m.pecho), sisa: 20 + sisaDe(ctx), escoteMas: 90 }), l = Math.max(m.largo, c.ad + 200), cos = costadoDe(c, l, m.panza + 100), xb = cos.at(-1)[0], V = escoteV(c, 620, c.fd + 50), raja = Math.min(90, (l - c.ad) * 0.25);
+      const cu = (id, esc, sisa) => pieza(id, [
+        L(esc, MC, 'escote'), L(recta([c.nw, 0], c.S), MC, 'hombro'), L(sisa, MC, 'sisa'), L(cos, MC, 'costado'), L(recta([xb, l], [0, l]), 25, 'ruedo', true), L(recta([0, l], [0, esc[0][1]]), 0, 'doblez'),
+      ], { copias: 1, doblez: true, hilo: [[c.q * 0.12, c.ad + 60], [c.q * 0.12, l - 40]], piquetes: [enSisa(sisa), enLargo(inverso(cos), raja)] });
+      const F = cu('delantero', V.linea, c.sisaF), B = cu('trasero', c.escE, c.sisaE), larga = o.mangas === 'larga';
+      const bw = m.pecho * 0.115, bh = bw * 1.15, bx = Math.max(c.hx * 0.38, 40), by = Math.max(V.fd * 0.8, c.ad - bh * 0.55), W = Math.min(170, c.q * 0.62), H = Math.min(W * 1.12, l - 60 - by - bh - 30), X = Math.max(25, c.q * 0.52 - W / 2), Y = l - 45 - H;
+      const caja4 = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]; F.marcas.push({ t: 'bolsa', solo: 1, p: caja4(bx, by, bw, bh) }, { t: 'bolsa', baja: true, p: caja4(X, Y, W, H) });
+      return { piezas: [F, B, manga(c, m, { alto: 0.23, embebido: 6, larga, puno: Math.max(m.pecho * 0.135, 125), ruedo: 25 }), vista('vistaEscote', c, V.linea, 50, V.fd + 60), vista('vistaEscoteAtras', c, c.escE, 50, c.bd + 60)],
+        rects: [{ ...rect('bolsa', bw + 2 * MC, bh + 30 + MC, 1), orillas: { arriba: 30 } }, { ...rect('bolsaBaja', W + 2 * MC, H + 30 + MC, 2), orillas: { arriba: 30 } }], extra: [{ t: 'entretelaVista', v: 0 }], abre: raja, escote: 2 * (largo(V.linea) + largo(c.escE)), espaldaAncha: m.espalda / 2 > c.q - 12 };
+    },
+  },
+  jumper: {
+    nivel: 3, tipos: ['nino', 'mujer'], medidas: ['pecho', 'cintura', 'cadera', 'espalda', 'cuello', 'talle', 'largo'], largoDe: 'rodilla', opciones: { paleton: ['3', '4', '5'] },
+    crear(m, o) {
+      // Va encima de una camisa: más ancho de pecho, sisa más honda y hombro 1.5 cm más corto que el del cuerpo
+      const c = cuerpoSuperior({ ...m, espalda: m.espalda - 30 }, { holgura: Math.max(holgar(100, 0.1, m.pecho), m.cintura + 70 - m.pecho), sisa: 12, escoteMas: 50 }), V = escoteV(c, 0, c.ad * 0.88), l = Math.max(m.talle, c.ad + 40);
+      const meta = Math.min(c.q, (m.cintura + 60) / 4), dif = c.q - meta, d = dif > 30 ? Math.min(45, dif - 24) : 0, wq = meta + d, lad = recta(c.U, [wq, l - 5]), w = bajoCurvo(wq, l - 5, l), k = d && pinzaCintura(w, wq * 0.48, Math.max(c.ad * 0.95, l - 150), d);
+      const cu = (id, esc, sisa, atras) => { const p = pieza(id, [
+        L(esc, MC, 'escote'), L(recta([c.nw, 0], c.S), MC, 'hombro'), L(sisa, MC, 'sisa'), L(lad, MC, 'costado'), L(k ? cinturaConPinzas(w, [k]) : w, MC, 'cintura'), L(recta([0, l], [0, esc[0][1]]), atras ? 20 : 0, atras ? 'cierre' : 'doblez'),
+      ], { copias: atras ? 2 : 1, doblez: !atras, hilo: [[wq * 0.2, Math.max(esc[0][1] + 15, c.ad * 0.75)], [wq * 0.2, l - 15]], piquetes: [enSisa(sisa), aMitad(lad)] }); if (k) p.marcas.push({ t: 'pinza', p: k, v: d }); return p; };
+      const F = cu('delantero', V.linea, c.sisaF, false), B = cu('trasero', c.escE, c.sisaE, true), cin = 4 * (largo(w) - d), { tela, pal } = telaPlisada(cin, Math.max(m.cadera + 40, m.cintura + 40, cin), Number(o.paleton || 4), m.largo + MC + 40), zip = Math.round((l - c.bd + 160) / 50) * 50;
+      return { piezas: [F, B], rects: [tela, { ...rect('biesEscote', 1.94 * (largo(V.linea) + largo(c.escE)) + 2 * MC, 2 * MC + 20, 1, 'bies'), sigue: ['escote', 1.94] }, { ...rect('bies', (largo(c.sisaF) + largo(c.sisaE)) * 0.97 + 2 * MC, 2 * MC + 20, 2, 'bies'), sigue: ['sisa', 0.97] }], extra: [{ t: 'cierre', v: zip }], abre: zip - (l - c.bd), cinturaTotal: cin, pal, menos: k ? [{ y: l, v: 4 * d, de: k[1][1] }] : [], espaldaAncha: false };
     },
   },
   capucha: {
@@ -344,11 +422,8 @@ export const PRENDAS = {
   paletones: {
     nivel: 2, tipos: ['nino', 'mujer'], medidas: ['cintura', 'cadera', 'largo'], largoDe: 'rodilla', opciones: { paleton: ['3', '4', '5'] },
     crear(m, o) {
-      const F = Math.max(m.cadera, m.cintura) + 40, cin = m.cintura + 20, n = Math.max(8, Math.round(F / (Number(o.paleton || 4) * 10)));
-      const vis = F / n, visC = cin / n, fondo = vis, paso = vis + 2 * fondo, W = n * paso + 2 * MC;
-      // La falda no cabe en un solo ancho de tela: los paños se unen a media vuelta de un paletón, donde la costura no se ve
-      const panos = [], k = Math.floor((1480 - 2 * MC + fondo) / paso); let va = 0; for (let i = k; i < n; i += k) { const x = MC + i * paso - fondo; panos.push(x - va + MC); va = x - MC; } panos.push(W - va);
-      return { piezas: [], rects: [{ ...rect('telaPaletones', W, m.largo - 30 + MC + 40, 1, 'unir'), panos }, { ...rect('pretina', cin + 30 + 2 * MC, 60 + 2 * MC, 1), ...cuartos(cin) }], extra: [{ t: 'cierre', v: 180 }, { t: 'boton1', v: 1 }], abre: 180, pal: { n, vis, visC, fondo, paso, cin, F } };
+      const cin = m.cintura + 20, { tela, pal } = telaPlisada(cin, Math.max(m.cadera, m.cintura) + 40, Number(o.paleton || 4), m.largo - 30 + MC + 40);
+      return { piezas: [], rects: [tela, { ...rect('pretina', cin + 30 + 2 * MC, 60 + 2 * MC, 1), ...cuartos(cin) }], extra: [{ t: 'cierre', v: 180 }, { t: 'boton1', v: 1 }], abre: 180, pal };
     },
   },
   faldaRecta: {
@@ -385,7 +460,10 @@ export const PRENDAS = {
     },
   },
 };
-export const ORDEN = ['paletones', 'camisa', 'pantalonVestir', 'faldaElastico', 'gabacha', 'pantalon', 'vestido', 'capucha', 'blusa', 'vestidoSuelto', 'playera', 'circular', 'faldaRecta', 'bata'];
+export const ORDEN = ['paletones', 'camisa', 'jumper', 'pantalonVestir', 'filipina', 'faldaElastico', 'gabacha', 'pantalon', 'vestido', 'capucha', 'blusa', 'vestidoSuelto', 'playera', 'circular', 'faldaRecta', 'bata', 'basico'];
+// Prendas que cubren el torso, y de ellas las que se miden del cuello para abajo
+export const TORSO = ['playera', 'vestidoSuelto', 'camisa', 'bata', 'vestido', 'blusa', 'capucha', 'basico', 'filipina', 'jumper'];
+export const DEL_CUELLO = TORSO.filter(x => !['vestido', 'jumper', 'basico'].includes(x));
 
 export function medidasIniciales(prenda, tipo, v, op = {}) {
   const P = PRENDAS[prenda], c = cuerpo(tipo, v), r = {};

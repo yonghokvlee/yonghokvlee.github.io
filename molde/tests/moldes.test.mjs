@@ -42,6 +42,22 @@ export function revisar(g, m, o, ctx, r = crear(g, m, o, ctx)) {
     cerca(dist(a, p), dist(p, b), 0.5, id + ' lados de la pinza'); cerca(dist(a, b), r.pinza, 0.5, id + ' pinza'); assert.ok(r.enBusto >= e10('pecho') + 50, id + ' busto'); assert.ok(r.escote >= 600, id + ' no pasa la cabeza ' + r.escote);
     for (const [P, n] of [[F, 'F'], [B, 'B']]) assert.ok(P.costura.every(q => q[1] >= -1), id + n);
   }
+  if (g === 'basico') {
+    const F = pz(r, 'delantero'), B = pz(r, 'trasero'), M = pz(r, 'manga');
+    cerca(lado(F, 'hombro'), lado(B, 'hombro'), 0.1, id); cerca(lado(F, 'costado'), lado(B, 'costado'), 0.5, id + ' costado'); cerca(2 * lado(M, 'sisa'), lado(F, 'sisa') + lado(B, 'sisa') + 15, 1, id + ' manga');
+    cerca(r.enCintura, e10('cintura') + 40, 3, id + ' cintura'); assert.ok(r.enBusto >= Math.max(e10('pecho'), e10('sobrePecho')) + 45, id + ' busto');
+    for (const p of [F, B]) for (const k of p.marcas) cerca(dist(k.p[0], k.p[1]), dist(k.p[1], k.p[2]), 6, id + ' lados de la pinza');
+  }
+  if (g === 'filipina') {
+    const F = pz(r, 'delantero'), B = pz(r, 'trasero'), M = pz(r, 'manga'), Vf = pz(r, 'vistaEscote'), Vb = pz(r, 'vistaEscoteAtras');
+    cerca(lado(F, 'costado'), lado(B, 'costado'), 0.1, id); cerca(2 * lado(M, 'sisa'), lado(F, 'sisa') + lado(B, 'sisa') + 6, 1, id + ' manga'); cerca(lado(Vf, 'escote'), lado(F, 'escote'), 0.1, id + ' vista'); cerca(lado(Vb, 'escote'), lado(B, 'escote'), 0.1, id + ' vista'); cerca(lado(Vf, 'hombro'), lado(Vb, 'hombro'), 0.1, id + ' vistas');
+    assert.ok(r.escote >= 615, id + ' no pasa la cabeza ' + r.escote); assert.ok(4 * F.lados.find(l => l.n === 'ruedo').p[0][0] >= e10('panza') + 60, id + ' panza');
+    const by = F.marcas.map(k => k.p.map(q => q[1])); assert.ok(Math.max(...by[0]) < Math.min(...by[1]), id + ' bolsas encimadas'); for (const k of F.marcas) assert.ok(k.p[1][0] < F.lados.find(l => l.n === 'costado').p[0][0] - 5, id + ' bolsa fuera');
+  }
+  if (g === 'jumper') {
+    const F = pz(r, 'delantero'), B = pz(r, 'trasero'); cerca(lado(F, 'costado'), lado(B, 'costado'), 0.1, id); cerca(lado(F, 'hombro'), lado(B, 'hombro'), 0.1, id); assert.ok(lado(F, 'hombro') > 25, id + ' hombro');
+    assert.ok(r.cinturaTotal >= e10('cintura') + 35, id + ' cintura ' + r.cinturaTotal); const p = r.pal; cerca(p.n * p.visC, r.cinturaTotal, 0.1, id + ' falda en talle'); assert.ok(p.F >= e10('cadera') + 39, id + ' cadera'); assert.ok(F.lados[0].p[0][1] < F.lados.find(l => l.n === 'cintura').p.at(-1)[1] - 30, id + ' V muy honda');
+  }
   if (g === 'capucha') {
     const F = pz(r, 'delantero'), B = pz(r, 'trasero'), M = pz(r, 'manga'), C = pz(r, 'capucha');
     cerca(lado(F, 'costado'), lado(B, 'costado'), 0.1, id); cerca(2 * lado(M, 'sisa'), lado(F, 'sisa') + lado(B, 'sisa'), 1, id + ' manga'); cerca(lado(C, 'pie'), lado(F, 'escote') + lado(B, 'escote'), 1, id + ' capucha en escote');
@@ -68,7 +84,7 @@ export function revisar(g, m, o, ctx, r = crear(g, m, o, ctx)) {
 const angulo = (p, a, b) => { const A = p.lados.find(l => l.n === a).p, B = p.lados.find(l => l.n === b).p, fin = A.at(-1), u = [A.at(-2)[0] - fin[0], A.at(-2)[1] - fin[1]], v = [B[1][0] - B[0][0], B[1][1] - B[0][1]]; return Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)) * 180 / Math.PI; };
 const UNE = { escote: ['escote', 'hombro'], hombro: ['hombro', 'sisa'], axila: ['sisa', 'costado'], ruedo: ['costado', 'ruedo'], tiro: ['tiro', 'entrepierna'], cintura: ['cintura', 'costado'] };
 test('las esquinas que se unen siguen sin pico y los piquetes casan', () => {
-  const uniones = { playera: ['escote', 'hombro', 'axila', 'ruedo'], camisa: ['escote', 'hombro', 'axila', 'ruedo'], bata: ['escote', 'hombro', 'axila', 'ruedo'], capucha: ['escote', 'hombro', 'axila', 'ruedo'], blusa: ['escote', 'hombro'], vestido: ['escote', 'hombro'], pantalon: ['tiro'], pantalonVestir: ['tiro'], faldaRecta: ['cintura'] };
+  const uniones = { playera: ['escote', 'hombro', 'axila', 'ruedo'], camisa: ['escote', 'hombro', 'axila', 'ruedo'], bata: ['escote', 'hombro', 'axila', 'ruedo'], capucha: ['escote', 'hombro', 'axila', 'ruedo'], blusa: ['escote', 'hombro'], basico: ['escote', 'hombro'], filipina: ['hombro', 'axila', 'ruedo'], jumper: ['hombro'], vestido: ['escote', 'hombro'], pantalon: ['tiro'], pantalonVestir: ['tiro'], faldaRecta: ['cintura'] };
   for (const g in uniones) for (const tipo of PRENDAS[g].tipos) for (const v of tipo === 'nino' ? [85, 110, 140] : ['S', 'M', 'XXL']) for (const mas of [0, 14]) {
     const m = medidasIniciales(g, tipo, v); if (m.panza) m.panza += mas; const r = crear(g, m, {}, { tipo, v }), F = pz(r, 'delantero'), B = pz(r, 'trasero');
     for (const u of uniones[g]) { const x = angulo(F, ...UNE[u]) + angulo(B, ...UNE[u]); assert.ok(Math.abs(x - 180) <= 15, `${g} ${tipo} ${v} ${u}: ${x.toFixed(0)}°`); }
