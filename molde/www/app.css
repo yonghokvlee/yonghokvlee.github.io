@@ -141,3 +141,7 @@ details.mas summary{min-height:56px;display:flex;align-items:center;font-weight:
 details.tablas{margin-top:18px}
 @media(max-height:660px){.inicio .lema2{display:none}.escena{height:158px}}
 .ancha th{padding-left:10px}
+.unid{display:flex;margin-left:auto}.unid button{min-width:48px;min-height:48px;font:600 17px C,sans-serif;color:var(--suave)}.unid [aria-pressed=true]{color:var(--tinta);box-shadow:inset 0 -3px 0 var(--cinta)}
+.fracs button{white-space:nowrap;padding:0}.med i,.talla,td{white-space:nowrap}.cost{margin:10px 0 0}.cost .lk{min-height:44px}
+@media(max-width:350px){.fracs{flex-wrap:wrap}.fracs button{flex:1 0 25%}.fracs button:nth-child(5){border-left:0}}
+#vh,.fila output{white-space:nowrap}

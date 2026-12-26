@@ -81,6 +81,11 @@ export function lineaDeCorte(lados) {
         const N = nor(A.espejo ? dd : dd), nn = dv[0] * N[0] + dv[1] * N[1];
         if (nn > 0.2) {
           const r = [-dv[0] + 2 * nn * N[0], -dv[1] + 2 * nn * N[1]], Q = [P[0] + r[0] * ML / nn, P[1] + r[1] * ML / nn];
+          if (A.n === 'vista') { // la vista se dobla sobre el escote: su orilla de arriba lo copia en espejo
+            const E = q => { const k = (q[0] - P[0]) * N[0] + (q[1] - P[1]) * N[1]; return [q[0] - 2 * k * N[0], q[1] - 2 * k * N[1]]; }, hondo = q => -((q[0] - P[0]) * N[0] + (q[1] - P[1]) * N[1]), V = [P];
+            for (let v = 1; v < b.length; v++) { const h0 = hondo(v > 1 ? b[v - 1] : P), h1 = hondo(b[v]); if (h1 <= h0) break; const de = v > 1 ? b[v - 1] : P; if (h1 >= ML) { const k = (ML - h0) / (h1 - h0); V.push([de[0] + (b[v][0] - de[0]) * k, de[1] + (b[v][1] - de[1]) * k]); break; } V.push(b[v]); }
+            if (hondo(V.at(-1)) > ML - 0.01) { const R = V.map(E).reverse(); a[a.length - 1] = R[0]; extra[i] = [...R.slice(1, -1), P]; b[0] = P; continue; }
+          }
           if (A.espejo) { a[a.length - 1] = Q; extra[i] = [P]; b[0] = P; } else { a[a.length - 1] = P; b[0] = Q; }
           continue;
         }

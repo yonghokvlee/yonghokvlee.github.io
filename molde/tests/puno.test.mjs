@@ -13,7 +13,7 @@ test('puño de camisa: la manga con los pliegues doblados mide lo mismo que el p
   }
 });
 test('la playera de adulto de poco pecho deja pasar la cabeza', () => {
-  for (const pecho of [74, 80, 86]) { const m = { ...medidasIniciales('playera', 'mujer', 'S', { ajuste: 'normal', mangas: 'corta' }), pecho }, r = crear('playera', m, { ajuste: 'normal', mangas: 'corta' }, { tipo: 'mujer', v: 'S' }); assert.ok((r.rects[0].w - 2 * r.mc) * 1.6 >= 560, String(pecho)); }
+  for (const pecho of [74, 80, 86]) { const m = { ...medidasIniciales('playera', 'mujer', 'S', { ajuste: 'normal', mangas: 'corta' }), pecho }, r = crear('playera', m, { ajuste: 'normal', mangas: 'corta' }, { tipo: 'mujer', v: 'S' }); assert.ok((r.rects[0].w - 2 * r.mc) * 1.42 >= 560, String(pecho)); }
 });
 import { aplicar, cambioContorno, asas } from '../www/js/ajuste.js';
 import { rectPieza } from '../www/js/moldes.js';

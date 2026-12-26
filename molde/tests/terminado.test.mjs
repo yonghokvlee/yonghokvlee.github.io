@@ -8,7 +8,7 @@ const cada = f => { for (const g of ORDEN) for (const tipo of PRENDAS[g].tipos) 
 test('la prenda terminada mide más que el cuerpo (menos en licra) y todo tiene nombre en tres idiomas', () => cada((g, tipo, v) => {
   const m = medidasIniciales(g, tipo, v), L = terminadas(g, crear(g, m, {}, { tipo, v }), m), de = k => L.find(z => z.k === k)?.v; assert.ok(L.length >= 2, g);
   for (const z of L) { assert.ok(z.v > 0 && z.v < 9000, `${g} ${z.k} ${z.v}`); assert.equal(X[z.k]?.length, 3, z.k); }
-  if (TORSO.includes(g)) assert.ok(de('tPecho') > m.pecho * 10 + 15, `${g} ${tipo} ${v} pecho ${de('tPecho')}`);
+  if (TORSO.includes(g)) assert.ok((de('tPecho') || de('tBusto')) > m.pecho * 10 + 15, `${g} ${tipo} ${v} pecho ${de('tPecho')} ${de('tBusto')}`);
   if (de('tCadera')) assert.ok(g === 'licra' ? de('tCadera') < m.cadera * 10 : de('tCadera') > m.cadera * 10 + 20, `${g} cadera ${de('tCadera')}`);
   if (de('tManga')) assert.ok(de('tManga') > m.manga * 10 - 6 && de('tManga') < m.manga * 10 + 30, `${g} manga ${de('tManga')} ${m.manga}`);
 }));
