@@ -9,7 +9,7 @@ export const ANIMALES = {
 const CAB = { pa: "pato", ga: "gato", sa: "sapo", mo: "mono", va: "vaca", fo: "foca", ra: "rana", lo: "loro", pu: "puma", mu: "mula", po: "pollo", zo: "zorro" }, CUE = { to: "pato", po: "sapo", no: "mono", ca: "vaca", na: "rana", ro: "loro", ma: "puma", la: "mula", llo: "pollo", rro: "zorro" };
 export const cabezaDe = c => CAB[c], cuerpoDe = d => CUE[d]; // de qué animal es cada mitad
 export const CABEZAS = Object.keys(CAB), CUERPOS = Object.keys(CUE);
-const OFENDE = new Set(["papo", "moro", "loca", "mopo", "paca", "mona", "puto", "poto", "popo", "porro", "forro", "zopo", "zorra", "follo"]); // estos nunca salen
+const OFENDE = new Set(["vato", "papo", "moro", "loca", "mopo", "paca", "mona", "puto", "poto", "popo", "porro", "forro", "zopo", "zorra", "follo"]); // estos nunca salen
 const NO = new Set(["papo", "moro", "loca", "mopo", "paca", "gano", "sano", "vano", "mona", "saca", "moca", "pana", "gana", "sana", "vana", "lona", "paro", "varo", "foro", "raro", "vato", "rapo", "rato", "loto", "puto", "poto", "popo", "porro", "forro", "zopo", "poca", "poro", "zona", "puro", "puna", "pona", "muro", "pala", "gala", "sala", "rala", "mola", "lola", "vala", "loma", "rama", "gama", "fama", "sama", "vama", "poma", "gallo", "fallo", "vallo", "rallo", "mollo", "parro", "sarro", "morro", "garro", "varro", "muca"]); // no salen: ofenden o ya quieren decir otra cosa
 const COSAS = { moto: "moto", foto: "camara" }; // palabras de verdad que no son animales: el invitado trae la cosa
 export const existe = (c, d) => c + d in ANIMALES ? "animal" : c + d in COSAS ? "cosa" : "", sirve = (c, d) => !NO.has(c + d) && !OFENDE.has(c + d), cabe = (c, d) => !OFENDE.has(c + d);
