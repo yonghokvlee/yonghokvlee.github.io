@@ -4,7 +4,7 @@ import { crearMundo, paso, DT, resultado, F } from './motor/mundo.js';
 import { nivelDe } from './niveles/indice.js';
 import { abierta, hecho, siguiente, zonaAbierta } from './progreso.js';
 import { Vigilante, FIRMA, SOMBRERO, ESTELA } from './secretos.js';
-import { ponerSombrero } from './vista/extras.js';
+import { ponerSombrero, verduraViva } from './vista/extras.js';
 import { Escena, JUGO } from './vista/escena.js';
 import { Vecino, Marioneta } from './vista/rig.js';
 import { T, datos, cargarAnimal, cargarZona } from './vista/cargar.js';
@@ -37,7 +37,7 @@ export class Juego {
     this.escena.cam.z = nivel.tipo === 'arbol' && !mundo ? 0.72 : 1; this.escena.cam.vel = 1.8;
   }
   vestir() { if (this.escena) { ponerSombrero(this.escena.jug, G.sombrero); ponerSombrero(this.cara.mar, G.sombrero); this.escena.estela = ESTELA[G.estela] || 0; } }
-  cerrar() { sinLazos(); if (this.escena) { this.escena.destruir(); this.escena = null; } this.cara?.cont.destroy({ children: true }); this.cara = null; this.vineta = null; this.velo = null; this.rayos = null; }
+  cerrar() { sinLazos(); this.focos = null; if (this.escena) { this.escena.destruir(); this.escena = null; } this.cara?.cont.destroy({ children: true }); this.cara = null; this.vineta = null; this.velo = null; this.rayos = null; }
   // Vecinos, puertas y pepinos que caminan
   gente() {
     const e = this.escena, n = this.m.nivel; this.vecinos = [];
@@ -54,18 +54,11 @@ export class Juego {
       const hojas = G.niveles[p.destino]?.hojas; if (hojas) hojas.forEach((h, i) => { const s = e.pieza('hoja_premio', (i - 1) * 40, -196 - (i === 1 ? 10 : 0), 0.75, c); if (!h) { s.tint = 0x2a1a12; s.alpha = 0.55; } });
     }
     for (const q of n.gente) {
-      const v = q.quien === 'pepino' ? pepino(this.vecinos.length) : q.quien === 'verdura' ? this.verdura(q.cual) : new Vecino(q.quien);
+      const v = q.quien === 'pepino' ? pepino(this.vecinos.length) : q.quien === 'verdura' ? verduraViva(q.cual) : new Vecino(q.quien);
       poner(v, q.x, q.y, q.quien === 'tortuga' ? 1.25 : q.quien === 'tuca' ? 1.1 : 1); this.vecinos.push({ v, ...q });
     }
     this.andan = this.m.andantes.map((a, i) => poner(pepino(i), a.x, a.y, 0.95));
     this.corren = this.m.fuga.map((f, i) => { const v = poner(f.tren ? new Vecino('jefe7_tren') : f.vagon ? new Vecino('jefe7_vagon') : pepino(i), f.x, f.y, f.tren ? 1.15 : 1.05); if (f.tren || f.vagon) return v; if (i === 1) { const c = e.pieza('canasta', 0, -92, 0.95, v.raiz); c.zIndex = 9; } return v; });
-  }
-  // Una verdura suelta que baila, con cara: sirve para los clubes
-  verdura(cual) {
-    const e = this.escena, I = datos['frutas/frutas'], G2 = I.gestos, raiz = new Container(), s = e.frutaSprite(cual), p = I.items[cual], ro = p.rostro, c = new Container(); s.pivot.set(p.w / 2, p.h); raiz.addChild(c); c.addChild(s); c.scale.set(1.6);
-    const pon = (k, x, y) => { const q = G2[k], t = new Sprite(T['frutas/' + q.img]); t.pivot.set(q.px, q.py); t.position.set(x + p.px - p.w / 2, y + p.py - p.h); t.scale.set(ro.escala * 1.15); c.addChild(t); return t; };
-    if (ro) { ro.ojos.forEach((o) => pon('ojo', ...o)); ro.ojos.forEach((o) => pon('pupila', ...o)); pon(G2.boca_contenta ? 'boca_contenta' : 'boca_disimula', ...ro.boca); }
-    return { raiz, suelta: 1, mover: () => {}, aplicar: () => {}, bailar: (t) => { c.y = -Math.abs(Math.sin(t)) * 22; c.rotation = Math.sin(t) * 0.22; c.scale.y = 1.6 * (1 + Math.cos(t * 2) * 0.06); } };
   }
   ambiente() {
     const a = this.m.nivel.ambiente, e = this.escena; if (!a.club && !a.sueno) return;
@@ -227,14 +220,14 @@ export class Juego {
     if (k === 0 && !zonaAbierta(z)) return; const cuarto = k === 0 ? `r${z}s1` : k === 1 ? `r${z}s2` : null; if (!nuevo && k > 2) return;
     son('secreto', { v: 1 }); agachar(1.6, 0.2); e.estallido('estrella', m.j.x, m.j.y - 60, 30, 620, { color: 0xd9a0ff, d: 1, roce: 1.2 });
     const h = SOMBRERO[id]; if (h && nuevo) { G.sombreros[h] = 1; G.sombrero = h; guardar(); this.vestir(); son('sombrero', { v: 0.8, espera: 0.5 }); } if (k === 5 && nuevo) { G.estelas[z] = 1; G.estela = z; guardar(); this.vestir(); }
-    this.ui.secreto(L.secretos[z][k][0], nuevo, h && nuevo ? `${L.x.nuevoSombrero}: ${L.sombreros[h]}` : k === 5 ? L.x.estela : '', h);
+    if (m.terminado) this.espera = 1; this.ui.secreto(L.secretos[z][k][0], nuevo, h && nuevo ? `${L.x.nuevoSombrero}: ${L.sombreros[h]}` : k === 5 ? L.x.estela : '', h);
     if (k === 2) { m.lluvia = 9; m.lluviaDe = FIRMA[z]; if (z === 1) { e.jug.trabada = 9; this.mostrarCara('limon', 0xd7ee4a, 2.4); } return; }
     if (!cuarto || m.nivel.tipo === 'secreto') return;
     this.camaraLenta(0.25, 1.4); m.j.invul = 9;
     setTimeout(() => { if (this.m !== m) return; m.j.invul = 1; this.pila.push(m); this.ui.telon(() => this.abrir(cuarto)); }, 1300);
   }
   completar() {
-    this.fin = 0.001; this.mostro = false; const e = this.escena, m = this.m; son('flor', { v: 1 }); son(`voz_${m.animal}_yupi`, { v: 0.9, espera: 0.3 }); tocar(null); son('hoja', { espera: 0.5 });
+    this.fin = this.espera ? -1.6 : 0.001; this.espera = 0; this.mostro = false; const e = this.escena, m = this.m; son('flor', { v: 1 }); son(`voz_${m.animal}_yupi`, { v: 0.9, espera: 0.3 }); tocar(null); son('hoja', { espera: 0.5 });
     this.camaraLenta(0.35, 0.8); e.cam.tz = 1.35; e.cam.vel = 3; e.florece = 0.01; e.sinGuia = true; e.letrero({ fuga: L.x.vencido, jefe: L.x.vencido, viaje: L.x.llegaste }[m.nivel.tipo] || { cima: L.x.llegaste, cajas: L.x.rotas, pedido: L.x.servido }[m.nivel.objetivo] || L.todas, m.j.x, m.j.y - 170, { tam: 56, color: 0xffe14d, d: 1.8 });
     const llover = () => { if (this.escena !== e || this.mostro) return; for (let i = 0; i < 4; i++) e.chispa('hojita', e.cam.x + (Math.random() - 0.5) * 700, e.cam.y - 480, { color: [0xffa0c0, 0xffe14d, 0xffffff, 0x9be36a][i], vx: (Math.random() - 0.5) * 120, vy: 180 + Math.random() * 120, d: 2.6, e0: 1.3, e1: 1, giro: 5 }); if (m.j.estado === 'suelo') { e.reaccionar('fiesta', 9); } setTimeout(llover, 90); }; llover();
   }

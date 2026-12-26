@@ -92,7 +92,7 @@ export class UI {
     const m = jg.m, j = m.j, id = m.nivel.id, g = L.guia, V = G.vistos; jg.tGuia += dt;
     if (jg.fin || jg.cara?.cont.visible || this.tCartel > 0) return this.decir('');
     if (id === 'r1a1' && !V.guia) {
-      if (j.estado === 'colgado' && !j.colg.tomado) { jg.sinZas = 0; if (m.frutas < 2) return this.decir(g.suelta, m.justoYa ? 'd' : ''); if (m.frutas >= 6 && !V.inclina && jg.colgadoT > 1.4) { return this.decir(g.inclina, 'i'); } return this.decir(''); }
+      if (j.estado === 'colgado' && !j.colg.tomado) { jg.sinZas = 0; if (m.frutas < 2) return this.decir(g.suelta, 'd'); if (m.frutas >= 6 && !V.inclina && j.tColg > 1.4) { return this.decir(g.inclina, 'i'); } return this.decir(''); }
       if (m.frutas >= 8) { V.guia = 1; guardar(); }
       if (m.frutas === 0) { const x = m.colg.find((c) => c.clase === 'fruta')?.x || 300, cerca = Math.abs(j.x - x) < 60; return this.decir(cerca ? g.salta : g.mueve, cerca ? 'd' : 'i'); }
       return this.decir('');

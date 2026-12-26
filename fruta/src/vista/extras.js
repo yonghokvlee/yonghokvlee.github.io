@@ -116,3 +116,11 @@ export class Extras {
   }
 }
 export function caja(nombre, w, h) { const p = datos['bloques/bloques'].piezas[nombre], b = p.borde; return new NineSliceSprite({ texture: T[`bloques/${nombre}.webp`], leftWidth: b, rightWidth: b, topHeight: b, bottomHeight: b, width: w, height: h }); }
+
+// Una verdura suelta, con cara, que baila: para los clubes y la fiesta.
+export function verduraViva(cual) {
+  const I = datos['frutas/frutas'], G = I.gestos, raiz = new Container(), p = I.items[cual], ro = p.rostro, c = new Container(), s = new Sprite(T['frutas/' + p.img]); s.position.set(-p.w / 2, -p.h); raiz.addChild(c); c.addChild(s); c.scale.set(1.6);
+  const pon = (k, x, y) => { const q = G[k], t = new Sprite(T['frutas/' + q.img]); t.pivot.set(q.px, q.py); t.position.set(x + p.px - p.w / 2, y + p.py - p.h); t.scale.set(ro.escala * 1.15); c.addChild(t); };
+  if (ro) { ro.ojos.forEach((o) => pon('ojo', ...o)); ro.ojos.forEach((o) => pon('pupila', ...o)); pon(G.boca_contenta ? 'boca_contenta' : 'boca_disimula', ...ro.boca); }
+  return { raiz, mover: () => {}, aplicar: () => {}, bailar: (t) => { c.y = -Math.abs(S(t)) * 22; c.rotation = S(t) * 0.22; c.scale.y = 1.6 * (1 + Math.cos(t * 2) * 0.06); } };
+}

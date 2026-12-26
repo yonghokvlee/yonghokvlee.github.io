@@ -29,7 +29,7 @@ export class Vigilante {
       case 'casi': if (z === 7 && m.casi === 6) this.dar(3); break;
       case 'pedidoNo': c.extra++; break;
       case 'completo': if (n.tipo !== 'arbol') break;
-        if (z === 1 && c.pies && m.total > 5) this.dar(3); if (z === 4 && m.vigia && !m.vigia.pillado) this.dar(3); if (z === 6 && n.modo === 'pedido' && !c.extra) this.dar(4);
+        if (z === 1 && c.pies && n.id !== 'r1a1') this.dar(3); if (z === 4 && m.vigia && !m.vigia.pillado) this.dar(3); if (z === 6 && n.modo === 'pedido' && !c.extra) this.dar(4);
         if (z === 7 && m.marea?.tipo === 'lava' && m.marea.v && !m.quemadas) this.dar(4); if (z === 8 && !m.zas && m.vuelos > 5) this.dar(4); break;
     }
   }

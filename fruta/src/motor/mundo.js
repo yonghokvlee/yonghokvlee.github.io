@@ -449,7 +449,8 @@ function moverJugador(m, e, dt) {
 function moverColgantes(m, dt) {
   const j = m.j; if (m.nivel.viaje) return;
   for (const c of m.colg) {
-    if (c.descanso > 0) c.descanso -= dt;
+    if (!c.mov && !c.alt && !c.descanso && !c.fuera && !c.vuelve && !c.vx && !c.vy && !c.dx && !c.dy) continue; // quieta: nada que mover
+    if (c.descanso > 0) { c.descanso -= dt; if (c.descanso < 0) c.descanso = 0; }
     if (c.fuera > 0) { c.fuera -= dt; if (c.fuera <= 0) { c.fuera = 0; ev(m, 'reaparece', { c }); } }
     if (c.vuelve > 0 && c.tomado && j.colg !== c) { c.vuelve -= dt; if (c.vuelve <= 0) { c.tomado = false; ev(m, 'rebrota', { c }); } }
     if (c.alt) { const q = m.turno % 2; c.alto = hacia(c.alto || 0, q, dt * 2.6); const u = c.alto * c.alto * (3 - 2 * c.alto); c.x = c.bx + c.alt[0] * u; c.y = c.by + c.alt[1] * u; }
@@ -467,6 +468,7 @@ function moverColgantes(m, dt) {
   const [hx, hy] = manos(j), r = F.radio * m.hab.radio;
   let mejor = null, dm = 1e9;
   for (const c of m.colg) {
+    if (Math.abs(c.y - hy) > 460) { if (c.sudor) c.sudor = 0; if (c.cerca === 1) c.cerca = 0; continue; }
     if (c.descanso > 0 || c.fuera > 0) continue;
     const d = Math.hypot(c.x + c.dx - hx, (c.y + c.dy - hy) * (c.y > hy ? 0.8 : 1));
     if (c.clase === 'verdura') {
@@ -613,7 +615,7 @@ export function paso(m, e, dt = DT) {
   for (const s of m.sup) {
     if (s.alt) moverRama(m, s, dt);
     if (s.flex || s.tipo === 'hongo') {
-      const carga = j.sup === s ? 1500 * m.hab.peso : 0;
+      const carga = j.sup === s ? 1500 * m.hab.peso : 0; if (!carga && !s.roto && Math.abs(s.hundido) < 0.01 && Math.abs(s.vh) < 0.1) { s.hundido = s.vh = 0; continue; }
       s.vh += (carga - 170 * s.hundido - 9 * s.vh) * dt; s.hundido += s.vh * dt;
     }
     if (s.roto) {

@@ -131,7 +131,7 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
     return v;
   };
   const correr = (e, t) => { for (let i = 0; i < t / DT && !m.terminado; i++) { cinta.push({ x: e.x, salto: !!e.salto }); paso(m, e); for (const x of m.eventos) if (['fruta', 'puaj', 'golpe', 'marea', 'secreto', 'completo'].includes(x.tipo)) historia.push([+x.t.toFixed(1), x.tipo]); limpia(m); } };
-  let tAvance = 0;
+  let tAvance = 0, tope0 = -1;
   while (!m.terminado && m.t < tope && m.t - tAvance < atasco) {
     if (j.estado === 'suelo' && j.sup.tipo === 'suelo' && m.resorte && azar() > 0.1) {
       // Quien se cae usa la flor para volver arriba
@@ -151,7 +151,7 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
     const cuelga = j.estado === 'colgado';
     { const k = nodoDe(m); visitas.set(k, (visitas.get(k) || 0) + 1); }
     const seña = m.frutas * 1000 + m.pedido * 50 + m.bloques.filter((b) => b.roto).length + (m.ultima ? 7 : 0) + m.doradas * 0.1 + (n0.renacen ? m.colg.filter((c) => c.tomado).length * 0.001 : 0);
-    if (antes !== seña) { antes = seña; tAvance = m.t; visitas.clear(); dists = distancias(grafos, metasDe(m, grafos)); }
+    if (antes !== seña) { antes = seña; const av = m.frutas + m.pedido * 3 + m.bloques.filter((b) => b.roto).length * 3 + (nivel.objetivo === 'cima' ? -(m.cima?.p[0][1] ?? 0) / 300 : 0); if (av > tope0 + 0.5) { tope0 = av; tAvance = m.t; } visitas.clear(); dists = distancias(grafos, metasDe(m, grafos)); }
     let mejor = null;
     const ops = cuelga ? TIROS : [...SALTOS, ...[0.08, 0.3, 0.8, 1.6].flatMap((t) => [{ camina: 1, t }, { camina: -1, t }])];
     for (const o of ops) {

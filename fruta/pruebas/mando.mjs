@@ -15,7 +15,7 @@ if (a !== 'servir') {
   await pg.goto(`http://localhost:4173/#prueba`); await pg.waitForSelector('body[data-listo]', { timeout: 60000 });
   await pg.evaluate(() => { app.ticker.stop(); window.reloj = performance.now(); });
   // Avanza el juego a 60 cuadros por segundo sin depender de la velocidad de esta máquina
-  const avanza = (s) => pg.evaluate(async (s) => { const n = Math.round(s * 60); for (let i = 0; i < n; i++) { reloj += 1000 / 60; const pinta = i === n - 1; if (!pinta) app.render = () => {}; else delete app.render; app.ticker.update(reloj); if (i % 6 === 5) await new Promise((r) => setTimeout(r, 0)); } }, s);
+  const avanza = (s) => pg.evaluate(async (s) => { const n = Math.round(s * 60); for (let i = 0; i < n; i++) { reloj += 1000 / 60; const pinta = i === n - 1; if (!pinta) app.renderer.render = () => {}; else delete app.renderer.render; app.ticker.update(reloj); if (i % 6 === 5) await new Promise((r) => setTimeout(r, 0)); } }, s);
   const junta = await nav.newPage();
   http.createServer(async (q, r) => {
     let t = ''; for await (const x of q) t += x; const fotos = []; const foto = async () => fotos.push((await pg.screenshot({ type: 'jpeg', quality: 80 })).toString('base64'));

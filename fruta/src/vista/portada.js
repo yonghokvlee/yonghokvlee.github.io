@@ -1,8 +1,9 @@
 // Escenas cortas sin reglas: la portada, el cuarto del pepino y la elección de animal.
 import { Container, Sprite, TilingSprite, Text, Graphics } from 'pixi.js';
-import { T, datos, cargarAnimal, cargarFondo, cargarInicio } from './cargar.js';
+import { T, datos, cargarAnimal, cargarFondo, cargarInicio, cargarFinal } from './cargar.js';
 import { Cinta } from './malla.js';
 import { Marioneta, Vecino } from './rig.js';
+import { verduraViva } from './extras.js';
 import { son } from '../sonido.js';
 import { L } from '../textos.js';
 
@@ -75,4 +76,28 @@ export class Elegir extends Base {
   async cambiar(a) { await cargarAnimal(a); if (!this.raiz.destroyed) this.poner(a); }
   poner(a) { this.mar?.raiz.destroy({ children: true }); this.mar = new Marioneta(a); this.mar.raiz.scale.set(2.7); this.mar.raiz.y = 4; this.g.addChild(this.mar.raiz); this.tb = 0; }
   cuadro(dt) { this.tb += dt; this.mar.animar(dt, { estado: 'suelo', vx: 0, vy: 0, quieto: 0, reaccion: this.tb % 6 < 3.3 ? 'fiesta' : null, tr: this.tb % 6, dr: 3.3 }); }
+}
+
+// La Gran Merienda: una sola mesa larga y nadie afuera. La cámara la recorre de punta a punta.
+export class Final extends Base {
+  static async abrir(app, animal, fin) { await cargarFinal(); return new Final(app, animal, fin); }
+  constructor(app, animal, fin) {
+    super(app); this.fin = fin; this.capas = [];
+    for (const [c, f] of [['cielo', 0], ['lejos', 0.09], ['medio', 0.25]]) { const t = T[`fondo8/${c}.webp`]; if (!t) continue; const s = new TilingSprite({ texture: t, width: 3000, height: t.height }); this.raiz.addChild(s); this.capas.push([s, f, c]); }
+    this.g = new Container(); this.raiz.addChild(this.g); this.bailan = []; const F = datos['frutas/frutas'].items, W = (this.W = 2360);
+    const ti = new TilingSprite({ texture: T['arbol8/tierra.webp'], width: W + 1200, height: 700 }), pa = new TilingSprite({ texture: T['arbol8/pasto.webp'], width: W + 1200, height: 80 }); ti.position.set(-600, 26); pa.position.set(-600, -26); this.g.addChild(ti, pa);
+    const L1 = [['v', 'tortuga'], ['a', 'coati'], ['h', 'pepino'], ['v', 'cangrejo'], ['h', 'brocoli'], ['v', 'cabra'], ['a', 'capibara'], ['h', 'cebolla'], ['v', 'nutria'], ['a', 'armadillo'], ['h', 'remolacha'], ['v', 'murcielago'], ['v', 'tuca'], ['h', 'repollo'], ['a', 'rana'], ['v', 'tapir'], ['h', 'berenjena'], ['a', 'perezoso'], ['v', 'colibri'], ['h', 'chile'], ['a', 'jaguar'], ['v', 'iguana'], ['h', 'zanahoria'], ['v', 'buho']];
+    L1.forEach(([k, id], i) => { const x = 90 + (i * (W - 180)) / (L1.length - 1), y = i % 2 ? -34 : -4; let o; if (k === 'a') { const m = new Marioneta(id); o = { raiz: m.raiz, f: (dt, t) => m.animar(dt, { estado: 'suelo', vx: 0, vy: 0, quieto: 0, reaccion: (t + i) % 5 < 3 ? 'fiesta' : null, tr: (t + i) % 5, dr: 3 }) }; } else if (k === 'v') { const v = new Vecino(id); o = { raiz: v.raiz, f: (dt) => v.mover(dt, { feliz: true }) }; } else { const v = verduraViva(id); o = { raiz: v.raiz, f: (dt, t) => v.bailar(t * 5.9 + i) }; } o.raiz.position.set(x, y); this.g.addChild(o.raiz); this.bailan.push(o); });
+    // La mesa, con mantel y fruta de todas las regiones
+    const m = new Graphics(); for (let x = 60; x < W; x += 240) m.roundRect(x, -6, 20, 66, 6).fill(0x7a4526).stroke({ width: 5, color: 0x4a2618 }); m.roundRect(0, -46, W, 42, 14).fill(0xfff4dc).stroke({ width: 6, color: 0x4a2618 }); for (let x = 20; x < W - 30; x += 48) m.poly([x, -7, x + 48, -7, x + 24, 16]).fill(x % 96 < 48 ? 0xff9a2e : 0x55b85c).stroke({ width: 4, color: 0x4a2618, join: 'round' }); this.g.addChild(m);
+    const fr = ['banana', 'coco', 'limon', 'mango', 'pina', 'maracuya', 'sandia', 'pitaya', 'papaya', 'guayaba', 'carambola', 'guanabana']; for (let i = 0; i < 34; i++) { const n = fr[(i * 5) % 12], p = F[n], s = new Sprite(T['frutas/' + p.img]); s.pivot.set(p.w / 2, p.h); s.position.set(40 + i * 68, -38); s.rotation = S(i * 7) * 0.16; s.scale.set(0.95); this.g.addChild(s); }
+    this.petalos = []; for (let i = 0; i < 26; i++) { const s = new Sprite(T.hojita); s.tint = [0xffa0c0, 0xffffff, 0xffe14d][i % 3]; this.raiz.addChild(s); this.petalos.push({ s, x: Math.random(), y: Math.random(), v: 0.06 + Math.random() * 0.08 }); }
+    this.txt = new Text({ text: '', style: { fontFamily: 'Titulo', fontSize: 27, fill: 0xfff4dc, stroke: { color: 0x4a2618, width: 7, join: 'round' }, align: 'center', wordWrap: true, wordWrapWidth: 390 }, resolution: 2 }); this.txt.anchor.set(0.5); this.raiz.addChild(this.txt); this.medir();
+  }
+  medir() { super.medir(); this.g?.position.set(0, this.vh * 0.68); this.txt?.position.set(this.vw / 2, this.vh * 0.24); for (const [s, , c] of this.capas || []) s.y = c === 'cielo' ? 0 : this.vh * 0.72 - s.height; for (const [s, , c] of this.capas || []) if (c === 'cielo') { const k = Math.max(1, this.vh / 1024); s.height = 1024 * k; s.tileScale.set(k); } }
+  cuadro(dt) {
+    const t = this.t, u = Math.min(1, t / 17), e = u * u * (3 - 2 * u), x = 30 + (this.W - this.vw - 60) * e; this.g.x = -x; for (const [s, f] of this.capas) s.tilePosition.x = -x * f; for (const o of this.bailan) o.f(dt, t);
+    const k = Math.min(3, Math.floor(t / 5)), tx = k < 3 ? L.x.final[k] : L.x.fin; if (this.txt.text !== tx) { this.txt.text = tx; this.tt = t; if (k === 3) { this.txt.style.fontSize = 44; son('flor', { v: 0.9 }); this.fin(); } } this.txt.scale.set(Math.min(1, 0.7 + (t - this.tt) * 2.2));
+    for (const p of this.petalos) { p.y = (p.y + p.v * dt) % 1; p.s.position.set((p.x + S(t + p.x * 9) * 0.03) * this.vw, p.y * this.vh); p.s.rotation = t * 2 + p.x * 9; }
+  }
 }

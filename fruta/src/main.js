@@ -1,12 +1,12 @@
 import 'pixi.js/unsafe-eval'; // sin eval: algunas páginas y aplicaciones lo prohíben
 import { Application } from 'pixi.js';
 import { cargarBase, datos } from './vista/cargar.js';
-import { Portada, Intro, Elegir } from './vista/portada.js';
+import { Portada, Intro, Elegir, Final } from './vista/portada.js';
 import { Control } from './control.js';
 import { Juego } from './juego.js';
 import { UI, prepararCabezas } from './ui.js';
 import { abrir, G, guardar } from './guardar.js';
-import { ponerIdioma, idiomaInicial, NOMBRE } from './textos.js';
+import { L, ponerIdioma, idiomaInicial, NOMBRE } from './textos.js';
 import { despertar, tocar, volumen, callar } from './sonido.js';
 
 document.title = NOMBRE;
@@ -24,6 +24,7 @@ if (document.fonts) document.fonts.load('20px Titulo', '가').catch(() => {});
 const elegir = async () => { juego.cerrar(); const e = await Elegir.abrir(app, G.animal || 'coati'); cambiar(e); ui.hudEl.innerHTML = ''; tocar('portada');
   ui.elegir(G.animal || 'coati', (a) => e.cambiar(a), (a) => { const nuevo = !G.niveles.r1a1?.hecho; G.animal = a; guardar(); ui.telon(async () => { cambiar(null); await juego.abrir(nuevo ? 'r1a1' : `r${G.mapa || 1}m`); }); }); };
 ui.alElegir = elegir;
+ui.alFinal = async () => { juego.cerrar(); ui.hudEl.innerHTML = ''; ui.limpiar(); tocar('portada'); cambiar(await Final.abrir(app, G.animal, () => { ui.poner(`<div class="portada"><i></i><div class="pie"><button class="b" id="j">${L.seguir}</button></div></div>`); ui.al('#j', () => ui.telon(async () => { cambiar(null); await juego.abrir('r8m'); })); })); };
 ui.alJugar = () => {
   if (G.animal) return ui.telon(async () => { cambiar(null); await juego.abrir(G.niveles.r1a1?.hecho ? `r${G.mapa || 1}m` : 'r1a1'); });
   ui.telon(async () => { let ido = false; const sigue = () => { if (ido) return; ido = true; ui.telon(elegir); }; const e = await Intro.abrir(app, sigue); cambiar(e); ui.poner('<button style="position:absolute;inset:0;width:100%" aria-label="Seguir"></button>').addEventListener('click', () => { if (e.t > 0.6) sigue(); }); });

@@ -11,7 +11,7 @@ for (const q of lista.split(/\s+/)) {
   try {
     await pg.evaluate(async ([id, x, y, extra]) => {
       ui.limpiar(); await juego.abrir(id); const j = juego.m.j; if (x !== undefined && !Number.isNaN(x)) { j.x = x; j.y = -(y || 0) - 5; j.vy = 0; if (juego.m.marea) juego.m.marea.y = j.y + 330; }
-      const n = extra?.startsWith('t') ? +extra.slice(1) * 60 : 70; for (let i = 0; i < n; i++) { reloj += 1000 / 60; app.render = () => {}; if (i === n - 1) delete app.render; app.ticker.update(reloj); } if (extra === 'pausa') ui.pausa(); if (extra?.startsWith('f:')) 0;
+      const n = extra?.startsWith('t') ? +extra.slice(1) * 60 : 70; for (let i = 0; i < n; i++) { reloj += 1000 / 60; app.renderer.render = () => {}; if (i === n - 1) delete app.renderer.render; app.ticker.update(reloj); } if (extra === 'pausa') ui.pausa(); if (extra?.startsWith('f:')) 0;
     }, [id, x, y, extra]);
     await pg.waitForTimeout(150); fotos.push([q, (await pg.screenshot({ type: 'jpeg', quality: 85 })).toString('base64')]);
   } catch (e) { err.push(id + ' ' + String(e).slice(0, 300)); }
