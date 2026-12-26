@@ -85,6 +85,7 @@ export function mapa(z) {
     if (t === 3) { fr('coco', a, h + 245); fr('banana', a - 60, h + 560); ramas.push([a - 330, h + 660, a - 90, h + 666], [a + 60, h + 700, a + 280, h + 706]); if (oro) doradas.push([a + 170, h + 950]); }
     x += 760;
   });
+  puertas.push([130, H0 + 1, 'sinfin']); troncos.push([130, 1.5]); // el árbol sin fin está desde el principio, a la izquierda
   pon(x + 300, 0); const W = x + 300;
   // Un estanque (3), burbujas (3 y 8)…
   if (z === 8) zonas.push({ tipo: 'burbuja', x: 1500, h0: 0, h1: 700, w: 220 });

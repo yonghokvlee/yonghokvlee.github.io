@@ -117,8 +117,8 @@ function metasDe(m, grafos) {
 }
 
 // Juega un árbol: en cada parada prueba tiros en una copia y elige el que lleva a algo nuevo.
-export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.12, demora = 0.35, tope = 900, atasco = 1e9, justo = 0.35, grafos } = {}) {
-  const m = crearMundo(nivel, animal), j = m.j;
+export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.12, demora = 0.35, tope = 900, atasco = 1e9, justo = 0.35, grafos, mundo } = {}) {
+  const m = mundo || crearMundo(nivel, animal), j = m.j;
   const cinta = [], historia = [], visitas = new Map();
   grafos ||= [alcance(nivel, 'coati', false), alcance(nivel, 'coati', true)];
   let dists = null, antes = -1, nada = 25;
@@ -136,7 +136,7 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
   let tAvance = 0, tope0 = -1, tOrilla = -9, orilla = 1;
   // Ante un guardia, una persona no se lanza si ya casi abre los ojos.
   let tFlota = 0; const yaMira = () => m.vigia && (m.vigia.t % m.vigia.per) > m.vigia.per - m.vigia.abre - 1.1;
-  while (!m.terminado && m.t < tope && m.t - tAvance < atasco) {
+  while (!m.terminado && m.cor !== 0 && m.t < tope && m.t - tAvance < atasco) {
     if (j.estado !== 'aire' && yaMira() && !j.viaje) { correr({ x: 0, salto: false }, DT * 4); continue; }
     if (m.jugo >= 1 && !(m.frenesi > 0) && !m.ultima && j.estado !== 'aire' && !j.viaje && !yaMira() && azar() < 0.35) { correr({ x: 0, salto: false, rescate: 2 }, DT); continue; }
     if (m.rescate?.fruta && j.estado === 'suelo' && azar() < 0.3) { correr({ x: 0, salto: false, rescate: 1 }, DT); while (j.viaje && !m.terminado) correr({ x: 0, salto: false }, DT); continue; }

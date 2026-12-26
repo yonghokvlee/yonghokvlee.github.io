@@ -4,9 +4,7 @@
 import { fork } from 'node:child_process'; import fs from 'node:fs'; import { cpus } from 'node:os'; import { fileURLToPath } from 'node:url';
 import { arboles, nivelDe, ponerBosque } from '../src/niveles/indice.js'; import { azar } from '../src/niveles/salas.js';
 const DIR = new URL('../src/niveles/bosque/', import.meta.url), bosque = {}; for (const f of fs.readdirSync(DIR)) Object.assign(bosque, JSON.parse(fs.readFileSync(new URL(f, DIR)))); ponerBosque(bosque);
-// error: cuánto falla la palanca · demora: segundos que piensa antes de soltar · justo: cuántas veces busca el ¡ZAS! · paciencia: segundos que aguanta en un árbol
-const TIPOS = [['niña de 6', 0.32, 1.1, 0.1, 240], ['niño de 9', 0.2, 0.6, 0.25, 300], ['adolescente', 0.08, 0.25, 0.6, 420], ['mamá en el bus', 0.16, 0.7, 0.3, 240], ['papá que casi no juega', 0.26, 0.9, 0.15, 200], ['abuela', 0.34, 1.4, 0.05, 300], ['jugadora de siempre', 0.05, 0.2, 0.75, 600], ['oficinista en el almuerzo', 0.14, 0.5, 0.35, 260], ['estudiante distraído', 0.18, 0.4, 0.3, 220]];
-export const GENTE = ['coati', 'capibara', 'rana', 'jaguar'].flatMap((animal, a) => TIPOS.map(([n, error, demora, justo, paciencia], i) => ({ n: `${n} · ${animal}`, animal, error: error * (0.85 + a * 0.1), demora, justo, paciencia, s: a * 9 + i })));
+import { GENTE } from './personas.mjs';
 if (process.send) {
   const { alcance, jugar } = await import('../src/motor/robot.js'); const { resultado } = await import('../src/motor/mundo.js');
   process.on('message', ({ id, quienes }) => {

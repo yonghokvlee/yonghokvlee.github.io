@@ -39,6 +39,12 @@ export const cargarBase = () => una('base', async () => { await Promise.all([lam
 // Lo propio de una zona: vecino, jefe y vehículos, solo cuando hacen falta.
 export const cargarZona = (z, n) => Promise.all([cargarFondo(z), lamina('vecino' + z), n?.jefe || (n?.fuga && z > 1) ? Promise.all([lamina('jefe' + z), lamina('gestos')]) : 0, n?.viaje || n?.tipo === 'arbol' || n?.tipo === 'mapa' ? lamina('viajes') : 0]);
 export const cargarMesa = (z, animales) => Promise.all([cargarFondo(z), lamina('platos' + z), lamina('vecino' + z), ...animales.map(cargarAnimal)]);
+// Un plato suelto como imagen, para los menús.
+const iconos = new Map();
+export async function iconoPlato(z, k) {
+  if (iconos.has(k)) return iconos.get(k); await lamina('platos' + z); const t = T['platos/' + datos['platos/platos'].piezas[k].img], f = t.frame, r = t.source.resolution, c = lienzo(Math.round(f.width * r), Math.round(f.height * r));
+  c.getContext('2d').drawImage(t.source.resource, f.x * r, f.y * r, f.width * r, f.height * r, 0, 0, c.width, c.height); const u = c.toDataURL(); iconos.set(k, u); return u;
+}
 export const cargarFinal = () => Promise.all([cargarFondo(8), ...[2, 3, 4, 5, 6, 7, 8].map((z) => lamina('vecino' + z)), ...['coati', 'capibara', 'rana', 'jaguar', 'armadillo', 'perezoso'].map(cargarAnimal)]);
 export const cargarFondo = (z) => una('fondo' + z, async () => { const c = arbolDe(z); await Promise.all([lamina('zona' + z), ...sueltasDe(c), ...sueltasDe('fondo' + z)]); palidas(c, z); });
 

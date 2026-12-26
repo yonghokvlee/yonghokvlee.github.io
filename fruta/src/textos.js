@@ -2,6 +2,7 @@
 import { origenDe } from './niveles/indice.js';
 import { RECETAS } from './niveles/recetas.js';
 import { HISTORIA } from './historia.js';
+import { SINFIN } from './historia_sinfin.js';
 export const NOMBRE = 'Plucoco';
 const es = {
   jugar: 'Jugar', seguir: 'Seguir', idioma: 'Español',
@@ -59,6 +60,7 @@ for (const [k, t] of Object.entries({ es, en, ko })) { const h = HISTORIA[k]; Ob
 export const IDIOMAS = { es, en, ko };
 export let L = es, cod = 'es';
 export function nombreNivel(id) {
+  if (id === 'sinfin') return SINFIN[cod].nombre;
   if (id[0] === 'h' || id[0] === 'e') return nombreNivel(origenDe(id)); const z = id[1], q = id.slice(2); if (id === 'r1a1') return L.primero; if (q === 'c') return L.jefes[z]; if (q === 'v') return L.viajes[z]; if (q === 'm') return L.regiones[z]; if (q[0] === 's') return L.secretos[z][q[1] - 1][0];
   const r = RECETAS[z]?.[q.slice(1) - 1]; return r?.[{ es: 2, en: 3, ko: 4 }[cod]] || id;
 }

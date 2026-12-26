@@ -13,6 +13,7 @@ export const zonas = () => Array.from({ length: ZONAS_N }, (_, i) => i + 1).filt
 
 // Siempre hay dos árboles abiertos: si uno se atora, el otro espera.
 export function abierta(id) {
+  if (id === 'sinfin') return hecho('r1c');
   const z = regionDe(id), q = id.slice(2); if (!zonaAbierta(z)) return false;
   if (q[0] === 'a') { const i = +q.slice(1) - 1; if (reto(z, i)) return hecho(`r${z}c`); return i === 0 || (i === 1 ? hecho(`r${z}a1`) : cuantos(z) >= i - 1); }
   if (q === 'c') return cuantos(z) >= PARA_JEFE; if (q === 'v') return hecho(`r${z}c`); return true;
@@ -24,7 +25,7 @@ export function siguiente(id) {
   if (l.includes(`r${z}c`)) return `r${z}c`; if (hecho(`r${z}c`) && l.includes(`r${z}v`)) return `r${z}v`;
   return l.find((k) => orden(z).indexOf(k) > i) || l[0] || null;
 }
-export const falta = (id) => { const z = regionDe(id), q = id.slice(2); if (q === 'c') return ['arboles', PARA_JEFE - cuantos(z)]; if (q === 'v' || (q[0] === 'a' && reto(z, +q.slice(1) - 1))) return ['jefe', 0]; const i = +q.slice(1) - 1; return ['arboles', Math.max(1, (i === 1 ? 1 : i - 1) - cuantos(z))]; };
+export const falta = (id) => { if (id === 'sinfin') return ['jefe', 0]; const z = regionDe(id), q = id.slice(2); if (q === 'c') return ['arboles', PARA_JEFE - cuantos(z)]; if (q === 'v' || (q[0] === 'a' && reto(z, +q.slice(1) - 1))) return ['jefe', 0]; const i = +q.slice(1) - 1; return ['arboles', Math.max(1, (i === 1 ? 1 : i - 1) - cuantos(z))]; };
 export const conLadoB = (id) => id[2] === 'a' && hecho(id) && hecho(`r${id[1]}c`) && enBosque(id);
 // Al vencer al jefe, cada árbol estrena su otro lado y la región tiene más hojas por ganar.
 const conHojas = (z) => (hecho(`r${z}c`) ? [...orden(z), ...arboles(z).filter(enBosque).map(ladoB)] : orden(z));

@@ -1,7 +1,7 @@
 import mano from './region1.js';
 import { ZONAS, RECETAS } from './recetas.js';
 import { nivel } from './taller.js';
-import { arbolDeHoy, otroLado, CAMBIOS } from './diario.js';
+import { arbolDeHoy, otroLado, espejo, CAMBIOS } from './diario.js';
 import { jefe, tren, viaje, club, sueno, mapa, VIAJES } from './especiales.js';
 
 const B = import.meta.env ? import.meta.glob('./bosque/*.json', { eager: true, import: 'default' }) : {};
@@ -14,6 +14,8 @@ export function nivelDe(id) {
   if (hechos.has(id)) return hechos.get(id);
   const z = +id[1], q = id.slice(2); let n;
   if (id[0] === 'h') n = nivel(arbolDeHoy(bosque[origenDe(id)], id, cambioDe(id)));
+  else if (id[0] === 't') n = bosque[id] && nivel(bosque[id]);
+  else if (id[0] === 'u') { const d = bosque['t' + id.slice(1)]; n = d && nivel({ ...espejo(d), id }); } // un piso del árbol sin fin, en espejo
   else if (id[0] === 'e') { const o = origenDe(id); n = bosque[o] && nivel(otroLado(bosque[o], id, +o.slice(3))); }
   else if (q[0] === 'a') n = bosque[id] && nivel(bosque[id]);
   else if (q === 'c') n = z === 7 ? tren() : jefe(z);
