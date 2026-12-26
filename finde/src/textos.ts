@@ -16,7 +16,7 @@ const es = {
   confirma: 'Confirmá antes de ir', reportar: '¿Viste un error? Avisanos',
   vacioG: 'Todavía no has guardado nada. Tocá el marcador de un plan y aquí lo vas a encontrar.',
   aviso: 'No somos la app oficial de ningún centro comercial, museo ni medio. Los horarios cambian: antes de salir, revisá la publicación original.',
-  actualizada: 'Planes actualizados el', anuncio: 'Anuncio', verAnuncio: 'Ver anuncio', nadaHoy: 'Para hoy no tenemos ningún plan confirmado.', privacidad: 'Política de privacidad', creditos: 'Las fotos de ambiente son de dominio público (CC0) y vienen de la colección PD12M. Letra: Instrument Sans (OFL).', verPlanes: 'Ver los planes de hoy', visto: 'Lo vi en Finde Peque',
+  actualizada: 'Planes actualizados el', anuncio: 'Anuncio', verAnuncio: 'Ver anuncio', nadaHoy: 'Para hoy no tenemos ningún plan confirmado.', privacidad: 'Política de privacidad', creditos: 'Las fotos de ambiente son de dominio público (CC0) y vienen de Wikimedia Commons. Letra: Instrument Sans (OFL).', verPlanes: 'Ver los planes de hoy', visto: 'Lo vi en Finde Peque',
 };
 export type Textos = typeof es;
 const en: Textos = {
@@ -35,7 +35,7 @@ const en: Textos = {
   confirma: 'Check before you go', reportar: 'Spot a mistake? Let us know',
   vacioG: 'Nothing saved yet. Tap the bookmark on any place and you’ll find it here.',
   aviso: 'We’re not the official app of any mall, museum or news outlet. Times can change, so check the original post before you go.',
-  actualizada: 'Last updated', anuncio: 'Ad', verAnuncio: 'See ad', nadaHoy: 'Nothing confirmed for today.', privacidad: 'Privacy policy', creditos: 'Mood photos are public domain (CC0), from the PD12M collection. Typeface: Instrument Sans (OFL).', verPlanes: 'See today’s places', visto: 'Found on Finde Peque',
+  actualizada: 'Last updated', anuncio: 'Ad', verAnuncio: 'See ad', nadaHoy: 'Nothing confirmed for today.', privacidad: 'Privacy policy', creditos: 'Mood photos are public domain (CC0), from Wikimedia Commons. Typeface: Instrument Sans (OFL).', verPlanes: 'See today’s places', visto: 'Found on Finde Peque',
 };
 const ko: Textos = {
   porLugar: '쇼핑몰별', idiomas: '언어', tuPeque: '나이와 동네', titulo: (dia: string | null, edad: string | null) => `${dia ?? '오늘'}, ${edad ? `${edad} 아이랑` : '아이랑'}`, tituloBebe: (dia: string | null) => `${dia ?? '오늘'}, 아기랑`,
@@ -53,7 +53,7 @@ const ko: Textos = {
   confirma: '가기 전에 확인하세요', reportar: '틀린 내용이 있으면 알려 주세요',
   vacioG: '아직 저장한 곳이 없어요. 마음에 드는 곳의 책갈피를 누르면 여기서 볼 수 있어요.',
   aviso: '쇼핑몰, 박물관, 언론사의 공식 앱이 아니에요. 시간이 바뀔 수 있으니 가기 전에 원문을 확인하세요.',
-  actualizada: '마지막 업데이트', anuncio: '광고', verAnuncio: '광고 보기', nadaHoy: '오늘은 확인된 곳이 없어요.', privacidad: '개인정보처리방침', creditos: '분위기 사진은 모두 저작권이 풀린 사진(CC0)으로 PD12M 모음에서 골랐어요. 글꼴: Instrument Sans (OFL).', verPlanes: '오늘 갈 곳 보기', visto: 'Finde Peque에서 봤어요',
+  actualizada: '마지막 업데이트', anuncio: '광고', verAnuncio: '광고 보기', nadaHoy: '오늘은 확인된 곳이 없어요.', privacidad: '개인정보처리방침', creditos: '분위기 사진은 모두 저작권이 풀린 사진(CC0)으로 위키미디어 공용에서 골랐어요. 글꼴: Instrument Sans (OFL).', verPlanes: '오늘 갈 곳 보기', visto: 'Finde Peque에서 봤어요',
 };
 export const TEXTOS: Record<Idioma, Textos> = { es, en, ko };
 const DIAS: Record<Idioma, string[]> = {

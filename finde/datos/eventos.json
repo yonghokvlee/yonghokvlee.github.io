@@ -345,8 +345,7 @@
         "es": "Busquen al niño en el nacimiento",
         "en": "Spot the baby in the nativity",
         "ko": "구유 속 아기 예수 찾기"
-      },
-      "foto": "nacimiento"
+      }
     },
     {
       "id": "zoo-noches-luna-2027",
@@ -1060,7 +1059,7 @@
         "en": "Ice skating in the park",
         "ko": "공원에서 스케이트 타기"
       },
-      "foto": "patines"
+      "foto": "pistahielo"
     },
     {
       "id": "eco-cayala",
@@ -4096,8 +4095,7 @@
         "es": "Su primera vuelta de carreras",
         "en": "Their first race lap",
         "ko": "생애 첫 경주 한 바퀴"
-      },
-      "foto": "kart"
+      }
     },
     {
       "id": "muni-colon",
@@ -6174,8 +6172,7 @@
         "es": "Armen un nacimiento y canten",
         "en": "Build a nativity and sing",
         "ko": "구유 만들고 노래하기"
-      },
-      "foto": "nacimiento"
+      }
     },
     {
       "id": "sophos-cuentos-0110",

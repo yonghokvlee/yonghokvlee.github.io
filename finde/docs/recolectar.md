@@ -50,7 +50,7 @@
 ## 순서
 
 1. 위 페이지를 열어 이미 있는 행사와 비교합니다. 바뀐 날짜, 시간, 가격과 취소를 고칩니다.
-2. 새 행사를 넣습니다. `gancho`(가서 할 일 한 줄, 42자 이하)와 `foto`(분위기 사진 이름. arbol, arbolluz, bicicleta, bomberos, caballo, cabras, calleluces, carrito, casita, chocolate, cieloluces, circo, colgante, columpio, columpios, crayones, cuentos, esfera, galletas, kart, lapices, llantas, locomotora, luces, monedas, musica, nacimiento, oso, parque, patines, picnic, pinata, pintura, piscina, pistahielo, puente, resbaladero, rueda, sombras, tiburon, tobogan, tractor 가운데 하나)를 넣습니다. **그 장소나 활동이 실제로 보이는 사진이 없으면 `foto`를 넣지 않습니다.** 글자 카드로 나옵니다. 확인하지 않은 내용은 쓰지 않습니다.
+2. 새 행사를 넣습니다. `gancho`(가서 할 일 한 줄, 42자 이하)와 `foto`(분위기 사진 이름. arbol, arbolluz, bicicleta, bomberos, caballo, cabras, calleluces, carrito, casita, chocolate, cieloluces, circo, colgante, columpio, columpios, crayones, cuentos, esfera, galletas, lapices, llantas, locomotora, luces, monedas, musica, oso, parque, picnic, pinata, pintura, piscina, pistahielo, puente, resbaladero, rueda, sombras, tiburon, tobogan, tractor 가운데 하나)를 넣습니다. **그 장소나 활동이 실제로 보이는 사진이 없으면 `foto`를 넣지 않습니다.** 글자 카드로 나옵니다. 확인하지 않은 내용은 쓰지 않습니다.
    구매 영수증이 있어야 하는 행사는 `precio: null`과 `compra`(최소 금액)를 함께 씁니다. 새 쇼핑몰은 `src/agenda.ts`의 `CENTROS`에도 넣습니다.
    어른 값이 따로 있으면 `adulto`, 몇 살까지 무료인지 알면 `libreHasta`, 점심에 닫으면 그 기간에 `pausa: ["12:00", "14:00"]`, 근거가 약하거나 서로 다르면 `dudoso: true`를 씁니다.
    끝난 지 7일이 넘은 행사는 지웁니다. 다시 확인한 행사는 `verificado`를 오늘로 바꿉니다.
