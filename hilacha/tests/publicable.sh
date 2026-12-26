@@ -22,5 +22,7 @@ if adb logcat -d | grep -E "ANR in $P|FATAL EXCEPTION|chromium.*Uncaught"; then 
 cambia() { convert "pruebas/pub-$1.png" -gravity north -chop 0x8% a.png; convert "pruebas/pub-$2.png" -gravity north -chop 0x8% b.png; n=$(compare -metric AE -fuzz 5% a.png b.png null: 2>&1 | awk '{ printf "%.0f", $1 }' || true); echo "$1 y $2: $n puntos distintos"; [ "$n" -gt 50000 ] || { echo "PANTALLA QUIETA"; exit 1; }; }
 # Las fotos, chiquitas, también en el registro: así se pueden ver sin bajar el artefacto.
 for f in pruebas/pub-*.png; do echo "FOTO $(basename "$f") $(convert "$f" -resize 270x -quality 60 jpg:- | base64 -w0)"; done
+# Una pantalla casi negra es un cuadro sin pintar.
+for f in 1-inicio 2-juego 3-jugado 4-ganado 5-atras; do l=$(convert "pruebas/pub-$f.png" -colorspace Gray -format '%[fx:int(100*mean)]' info:); echo "$f: luz $l"; [ "$l" -gt 25 ] || { echo "PANTALLA NEGRA"; exit 1; }; done
 cambia 1-inicio 2-juego; cambia 2-juego 3-jugado; cambia 3-jugado 4-ganado
 echo "TODO BIEN"

@@ -52,7 +52,8 @@ function medir() {
   const css = getComputedStyle(document.documentElement); const m = document.createElement('div'); m.style.cssText = 'position:fixed;top:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)'; document.body.append(m);
   sa = parseFloat(getComputedStyle(m).paddingTop) || 0; sb = parseFloat(getComputedStyle(m).paddingBottom) || 0; m.remove(); void css;
   W = innerWidth; H = innerHeight; dpr = Math.min(lento ? 1.25 : 2, devicePixelRatio || 1);
-  tela.width = W * dpr; tela.height = H * dpr;
+  // Cambiar el tamaño borra el lienzo a negro: solo si de verdad cambió.
+  const an = Math.floor(W * dpr), al = Math.floor(H * dpr); if (tela.width !== an || tela.height !== al) { tela.width = an; tela.height = al; }
   hMuelle = Math.max(104, Math.min(140, H * 0.155)) + sb; yMuelle = H - hMuelle;
   const arriba = mesaY(), libre = yMuelle - arriba - 8;
   // El enredo se acerca hasta llenar la mesa, aunque tenga pocos hilos.
@@ -606,7 +607,7 @@ function tic(dt) {
   let vivo = false; reloj += dt;
   if (escena === 'inicio') {
     if (titulo.nueva && titulo.u < CUENTO.fin) { titulo.u += dt; if (titulo.u >= CUENTO.fin && titulo.capa) titulo.capa.viva = null; }
-    if (titulo.jala) { const n = titulo.pts.length - 1; titulo.v = Math.min(1500, titulo.v + dt * 5000); titulo.s = Math.min(n, titulo.s + titulo.v * dt); S.roce(1, titulo.s / n); if (titulo.s >= n) { S.roce(0, 0); S.color(2); seguirJugando(); return; } }
+    if (titulo.jala) { const n = titulo.pts.length - 1; titulo.v = Math.min(1500, titulo.v + dt * 5000); titulo.s = Math.min(n, titulo.s + titulo.v * dt); S.roce(1, titulo.s / n); if (titulo.s >= n) { S.roce(0, 0); S.color(2); seguirJugando(); tic(0); return; } }
     vivo = !quieto || titulo.jala;
   } else if (escena === 'juego') vivo = avanzar(dt);
   if (!vivo && !sucio) { if (escena !== 'juego' || quieto || (reloj * 20 | 0) % 2) return; }
