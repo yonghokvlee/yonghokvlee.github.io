@@ -65,6 +65,8 @@ export function usePrefs() {
   });
   return { prefs, cambiar };
 }
+/** Lo escrito en un campo de dinero, hasta Q9999.99; si no cabe, se queda lo anterior. */
+export const montoDe = (x: string, antes: string) => { const n = x.replace(/[^\d.]/g, ''); return /^\d{0,4}(\.\d{0,2})?$/.test(n) ? n : antes; };
 /** Galones que alcanzan con ese dinero. */
 export const galDe = (monto: number, precio: number) => Math.round((monto / precio) * 1e4) / 1e4;
 /** Las cargas anotadas, de la más nueva a la más vieja. Se quedan en el teléfono. */

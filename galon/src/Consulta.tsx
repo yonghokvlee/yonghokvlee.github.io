@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import type { Seccion } from './Barra';
 import { Bomba, Boton, Icono, Opciones, T } from './base';
-import { galDe, type Cargas, type Prefs } from './datos';
+import { galDe, montoDe, type Cargas, type Prefs } from './datos';
 import { fecha, frescura, movida, q, raro, veredicto, type Comb, type Datos, type Servicio } from './logica';
 import { Medidor } from './Medidor';
 import { C, F, M, NIVEL } from './tema';
@@ -36,7 +36,7 @@ export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs;
       <Pressable testID="dejarlo" accessibilityRole="button" onPress={() => { cargas.quitar(nota.id); setNota(null); setSitio(''); setEcho(''); }} style={{ minHeight: 44, justifyContent: 'center' }}><T style={s.enlace}>{t.deshacer}</T></Pressable></View>
     {(nota.marca === OTRA || MARCAS.includes(nota.marca)) && <View style={s.fila}><View style={s.caja}><TextInput testID="en-sitio" value={sitio} onChangeText={ubicar} placeholder={nota.marca === OTRA ? t.cualNombre : t.porDonde} placeholderTextColor={C.gris} accessibilityLabel={nota.marca === OTRA ? t.cualNombre : t.porDonde} maxFontSizeMultiplier={1.2} style={s.entrada} /></View></View>}
     {!echo && <><T style={{ fontFamily: F.fuerte }}>{t.cuanto}</T><View style={s.marcas}><Pressable testID="echo-lleno" accessibilityRole="button" onPress={() => llenar(p.tanque, t.tanqueDe(p.tanque))} style={s.marca}><T>{t.lleno}, {t.tanqueDe(p.tanque)}</T></Pressable>{[50, 100, 200].map((x) => <Pressable key={x} testID={`echo-${x}`} accessibilityRole="button" onPress={() => llenar(galDe(x, precio), `Q${x}`)} style={s.marca}><T>Q{x}</T></Pressable>)}</View>
-    <View style={s.fila}><View style={s.caja}><T style={s.titulo}>Q</T><TextInput testID="echo-otro" value={monto} onChangeText={(x) => setMonto(x.replace(/[^\d.]/g, '').slice(0, 7))} keyboardType="decimal-pad" placeholder={t.otraCantidad} placeholderTextColor={C.gris} accessibilityLabel={t.otraCantidad} maxFontSizeMultiplier={1.2} style={s.entrada} /></View>{Number(monto) > 0 && <Boton testID="echo-guardar" fuerte texto={t.guardarlo} onPress={() => llenar(galDe(Number(monto), precio), `Q${monto}`)} />}</View></>}
+    <View style={s.fila}><View style={s.caja}><T style={s.titulo}>Q</T><TextInput testID="echo-otro" value={monto} onChangeText={(x) => setMonto(montoDe(x, monto))} keyboardType="decimal-pad" placeholder={t.otraCantidad} placeholderTextColor={C.gris} accessibilityLabel={t.otraCantidad} maxFontSizeMultiplier={1.2} style={s.entrada} /></View>{Number(monto) > 0 && <Boton testID="echo-guardar" fuerte texto={t.guardarlo} onPress={() => llenar(galDe(Number(monto), precio), `Q${monto}`)} />}</View></>}
     <View style={s.fila}><Boton testID="ver-cargas" texto={aHoy ? t.verMias : t.verCargas} onPress={() => ir(aHoy ? 'hoy' : 'cargas')} />{otroPrecio}</View>
   </View>;
   return <View testID="consulta" style={{ flexGrow: 1 }}>

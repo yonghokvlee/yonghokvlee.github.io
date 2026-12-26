@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import type { Seccion } from './Barra';
 import { Boton, Icono, T } from './base';
-import type { Cargas, Prefs } from './datos';
+import { montoDe, type Cargas, type Prefs } from './datos';
 import { contra, fecha, hoyEs, nombreMes, pagado, porMes, q, resumen, type Carga } from './logica';
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
@@ -31,7 +31,7 @@ export function MisCargas({ p, t, cargas, ir }: { p: Prefs; t: Textos; cargas: C
       </Pressable>
       {abierta === x.id && <View style={[s.fila, s.abierta]}>
         <T>{t.pague}</T>
-        <View style={s.caja}><T style={{ fontFamily: F.fuerte }}>Q</T><TextInput testID="corregir-monto" value={monto} onChangeText={(v) => { const n = v.replace(/[^\d.]/g, '').slice(0, 7); setMonto(n); cargas.corregir(x.id, Number(n)); }} keyboardType="decimal-pad" selectTextOnFocus accessibilityLabel={t.pague} maxFontSizeMultiplier={1.2} style={s.entrada} /></View>
+        <View style={s.caja}><T style={{ fontFamily: F.fuerte }}>Q</T><TextInput testID="corregir-monto" value={monto} onChangeText={(v) => { const n = montoDe(v, monto); setMonto(n); cargas.corregir(x.id, Number(n)); }} keyboardType="decimal-pad" selectTextOnFocus accessibilityLabel={t.pague} maxFontSizeMultiplier={1.2} style={s.entrada} /></View>
         <Pressable testID="quitar" accessibilityRole="button" onPress={() => { cargas.quitar(x.id); setBorrada(x); setAbierta(0); }} style={s.enlace}><T style={s.enlaceT}>{t.quitar}</T></Pressable>
       </View>}
     </View>)}<View style={[s.fila, { marginVertical: 18 }]}><Boton testID="otra-nota" fuerte texto={t.marcarUno} onPress={() => ir('revisar')} /></View></View>

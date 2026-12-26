@@ -17,18 +17,22 @@ const Campo = ({ id, rotulo, antes, despues, valor, poner }: { id: string; rotul
 export function Calcular({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void }) {
   const [propio, setPropio] = useState<string | null>(null), [dinero, setDinero] = useState('100'), [km, setKm] = useState('100'), [rinde, setRinde] = useState(String(rindeDe(p)));
   const v = veredicto(d, p, p.comb, p.servicio, 30), texto = propio ?? v.techo.toFixed(2), precio = num(texto), r = num(rinde), gal = precio ? num(dinero) / precio : 0, viaje = r ? num(km) / r : 0;
+  // El aviso va debajo del campo que hay que corregir
+  const falta = (id: string) => <T testID={`falta-${id}`} accessibilityLiveRegion="polite" style={s.falta}>{t.falta}</T>;
   return <View testID="calcular" style={s.todo}>
     <Opciones<Comb> activa={p.comb} elegir={(comb) => { cambiar({ comb }); setPropio(null); }} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `comb-${c}`, texto: t.comb[c] }))} />
     <Campo id="calc-precio" rotulo={`${t.conPrecio}, ${(p.servicio === 'c' ? t.completo : t.auto).toLowerCase()}`} antes="Q" valor={texto} poner={setPropio} />
-    {propio === null && <T testID="calc-fecha" style={s.gris}>{t.calcFecha(fecha(v.fecha, p.idioma))}</T>}
+    {!precio ? falta('calc-precio') : propio === null && <T testID="calc-fecha" style={s.gris}>{t.calcFecha(fecha(v.fecha, p.idioma))}</T>}
     <Campo id="calc-rinde" rotulo={t.rinde} despues={t.porGal} valor={rinde} poner={(x) => { setRinde(x); const n = num(x); if (n >= 1 && n <= 400) cambiar({ rinde: n }); }} />
-    {!p.rinde && <T style={s.gris}>{t.rindeNota}</T>}
+    {!r ? falta('calc-rinde') : !p.rinde && <T style={s.gris}>{t.rindeNota}</T>}
     <T accessibilityRole="header" style={s.titulo}>{t.alcanza}</T>
     <Campo id="calc-dinero" rotulo={t.dinero} antes="Q" valor={dinero} poner={setDinero} />
-    {gal && r ? <View accessibilityLiveRegion="polite" style={s.resultado}><T style={s.claro}>{t.alcanzaPara}</T><T testID="calc-km" style={s.grande}>{t.resKm(Math.round(gal * r).toLocaleString('en-US'))}</T><T testID="calc-galones" style={s.claro}>{t.resGal(gal.toFixed(2))}</T></View> : <T style={s.falta}>{t.falta}</T>}
+    {!num(dinero) && falta('calc-dinero')}
+    {gal && r ? <View accessibilityLiveRegion="polite" style={s.resultado}><T style={s.claro}>{t.alcanzaPara}</T><T testID="calc-km" style={s.grande}>{t.resKm(Math.round(gal * r).toLocaleString('en-US'))}</T><T testID="calc-galones" style={s.claro}>{t.resGal(gal.toFixed(2))}</T></View> : null}
     <T accessibilityRole="header" style={s.titulo}>{t.viaje}</T>
     <Campo id="calc-viaje" rotulo={t.km} despues="km" valor={km} poner={setKm} />
-    {viaje && precio ? <View accessibilityLiveRegion="polite" style={s.resultado}><T testID="calc-costo" style={s.grande}>{q(viaje * precio)}</T><T style={s.claro}>{t.resViaje(viaje.toFixed(2))}</T></View> : <T style={s.falta}>{t.falta}</T>}
+    {!num(km) && falta('calc-viaje')}
+    {viaje && precio ? <View accessibilityLiveRegion="polite" style={s.resultado}><T testID="calc-costo" style={s.grande}>{q(viaje * precio)}</T><T style={s.claro}>{t.resViaje(viaje.toFixed(2))}</T></View> : null}
   </View>;
 }
 const s = StyleSheet.create({
