@@ -1,0 +1,20 @@
+appId: com.yonghokvlee.apuntemelo
+---
+# Cinco días después, a las 6 de la tarde: los datos siguen, se cierra el día y pide permiso para avisar.
+- launchApp
+- extendedWaitUntil: {visible: ".*Beto.*", timeout: 60000}
+- tapOn: {id: "q"}
+- inputText: "Beto pan 5"
+- pressKey: Enter
+- extendedWaitUntil: {visible: ".*Queda debiendo Q20.*", timeout: 10000}
+- tapOn: "Apuntar"
+- extendedWaitUntil: {visible: ".*Cerrar el día.*", timeout: 10000}
+- tapOn: ".*Cerrar el día.*"
+- assertVisible: "Su día"
+- waitForAnimationToEnd: {timeout: 12000}
+- tapOn: "Listo"
+- waitForAnimationToEnd: {timeout: 5000}
+- takeScreenshot: 5-cierre
+- tapOn: {text: "Allow|Permitir", optional: true}
+- extendedWaitUntil: {visible: ".*Q20.*", timeout: 10000}
+- takeScreenshot: 6-final

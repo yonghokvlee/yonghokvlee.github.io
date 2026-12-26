@@ -1,0 +1,30 @@
+Doña Julia necesita un galón de aceite, sesenta y ocho quetzales|Doña Julia|aceite|6800|fio
+don Meme agarró una gaseosa grande dieciocho|Don Meme|gaseosa|1800|fio
+don Meme vino a pagar todo|Don Meme|||pago
+Don Meme le quedan 20|Don Meme||2000|fio
+Jeimy compró fiado un shampoo sachet dos quetzales|Jeimy|shampoo|200|fio
+yeimi dos sachets a uno veinticinco|Jeimy|sachets|125|fio
+Jeimy me pagó diez y me quedó debiendo cinco|Jeimy||1000|pago
+la vecina de enfrente azúcar once|La vecina de enfrente|azúcar|1100|fio
+la vecina de enfrente abonó veinte pesos|La vecina de enfrente||2000|pago
+Oscar mi primo media docena de panes seis|Oscar mi primo|panes|600|fio
+Doña Julia pañal etapa 3 cuarenta y dos|Doña Julia|pañal|4200|fio
+Doña Julia pañal talla 4, 45 quetzales|Doña Julia|pañal|4500|fio
+Doña Julia 100 quetzales efectivo prestado|Doña Julia|prestado|10000|fio
+don Meme le presté cincuenta|Don Meme||5000|fio
+Doña Julia pagó cien de los doscientos que debía|Doña Julia||10000|pago
+Doña Julia arroz, frijol, azúcar y aceite: ochenta y tres quetzales con veinticinco centavos|Doña Julia|arroz|8325|fio
+Jeimy Q0.75 de chicle|Jeimy|chicle|75|fio
+Jeimy un quetzal de cilantro|Jeimy|cilantro|100|fio
+Oscar mi primo una coca de tres litros veintiocho|Oscar mi primo|coca|2800|fio
+Oscar mi primo dio cuarenta quetzales|Oscar mi primo||4000|pago
+don Meme cinco quetzales de queso y tres de crema|Don Meme|queso|800|fio
+don Meme huevos 12.00|Don Meme|huevos|1200|fio
+Doña Julia ciento cinco con cincuenta|Doña Julia||10550|fio
+Doña Julia ochocientos noventa y nueve|Doña Julia||89900|fio
+don Meme pan dulce diez quetzales y café cinco quetzales|Don Meme|pan dulce|1500|fio
+Seño Paty hielo tres quetzales|Seño Paty|hielo|300|fio
+seño Pati una veladora ocho|Seño Paty|veladora|800|fio
+Seño Paty se llevó el pan de hoy siete cincuenta|Seño Paty|pan|750|fio
+abono don Meme quince|Don Meme||1500|pago
+que pagó Jeimy treinta|Jeimy||3000|pago

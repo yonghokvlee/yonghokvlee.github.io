@@ -1,0 +1,32 @@
+appId: com.yonghokvlee.apuntemelo
+---
+# Pone la clave, cierra la app de verdad, la abre con la clave y la quita.
+- launchApp
+- extendedWaitUntil: {visible: ".*Beto.*", timeout: 60000}
+- tapOn: "Ajustes"
+- tapOn: {id: "cv"}
+- extendedWaitUntil: {visible: "Escoja 4 números", timeout: 10000}
+- tapOn: "1"
+- tapOn: "2"
+- tapOn: "3"
+- tapOn: "4"
+- extendedWaitUntil: {visible: "Repita los 4 números", timeout: 10000}
+- tapOn: "1"
+- tapOn: "2"
+- tapOn: "3"
+- tapOn: "4"
+- extendedWaitUntil: {visible: ".*Beto.*", timeout: 10000}
+- stopApp
+- launchApp
+- extendedWaitUntil: {visible: "Ponga su clave", timeout: 60000}
+- assertNotVisible: ".*Beto.*"
+- takeScreenshot: 9-clave
+- tapOn: "1"
+- tapOn: "2"
+- tapOn: "3"
+- tapOn: "4"
+- extendedWaitUntil: {visible: ".*Beto.*", timeout: 10000}
+- tapOn: "Ajustes"
+- tapOn: {id: "cv"}
+- tapOn: "Cerrar"
+- assertVisible: ".*Beto.*"
