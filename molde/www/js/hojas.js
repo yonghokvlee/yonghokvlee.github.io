@@ -178,7 +178,7 @@ export function partir(doc, s, t, ancho) { if (s.includes('\n')) return s.split(
 
 // La letra se achica hasta donde todavía se lee en la mesa (3.6 mm); si aun así no cabe, sigue en otra hoja
 function escribir(doc, g, bloques, y, A, numerados, otra) {
-  let { D } = g; const alto = z => bloques.reduce((h, [, ls]) => h + z * 2.7 + ls.reduce((q, x) => q + partir(doc, x, z, A - 5).length * z * 1.4 + (numerados ? z * 0.35 : 0), 0), 0), z = [4.6, 4.3, 4, 3.8, 3.6, 3.45, 3.3, 3.15, 3.05, 2.95, 2.85].find(z => y + alto(z) <= g.H - MARGEN) || 3.9, cabe = h => { if (y + h > g.H - MARGEN) { g = otra(g); D = g.D; y = MARGEN + 18; } };
+  let { D } = g; const alto = z => bloques.reduce((h, [, ls]) => h + z * 2.7 + ls.reduce((q, x) => q + partir(doc, x, z, A - 5).length * z * 1.4 + (numerados ? z * 0.35 : 0), 0), 0), z = [4.6, 4.3, 4, 3.8, 3.6, 3.45].find(z => y + alto(z) <= g.H - MARGEN) || 3.9, cabe = h => { if (y + h > g.H - MARGEN) { g = otra(g); D = g.D; y = MARGEN + 18; } };
   for (const [tit, ls] of bloques) {
     cabe(z * 5); D.texto(tit, MARGEN, y, z * 1.25, { negrita: true }); y += z * 1.7;
     for (const x of ls) { cabe((partir(doc, x, z, A - 5).length - 1) * z * 1.4 + 2); if (!numerados) D.texto('-', MARGEN, y, z); for (const l of partir(doc, x, z, A - 5)) { D.texto(l, MARGEN + (numerados ? 0 : 4), y, z); y += z * 1.4; } if (numerados) y += z * 0.35; } y += z;

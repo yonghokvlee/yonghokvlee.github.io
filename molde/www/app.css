@@ -150,3 +150,10 @@ details.tablas{margin-top:18px}
 body.conhoja #aviso{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
 .proy .mando .alerta{color:#FF9DA8}
 .tablero .viva{padding:6px 0 0;width:100%;height:calc(100% - 48px);max-height:none;align-self:start}.tablero #mesa{grid-template-rows:100%}.tablero #mesa.connum{grid-template-rows:auto}
+.pri.no{opacity:.45}
+button.fila{width:100%;color:inherit;text-align:left}button.fila #hn{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffffff80}
+.cosida{margin:14px 0;font-size:17px}.pide{margin:8px 0 0;color:var(--suave)}.que small{display:block;color:var(--suave);font-size:15px;margin-bottom:2px}#traza .tztab{margin:0 0 8px}
+@media(max-height:520px){.dib{min-height:96px}.intro .lema{font-size:26px;margin-top:0}.toma #fig{display:none}}
+@media(max-height:660px){.nuevo .escena{height:118px}}
+details.pide{margin:10px 0 0}
+@media(max-height:700px) and (orientation:portrait){.trz{height:200px!important}#traza .cuan{margin:4px 0}#traza .tztab{margin:0 0 4px}}

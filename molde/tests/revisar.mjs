@@ -14,6 +14,7 @@ export function revisar(g, m, o, ctx, r = crear(g, m, o, ctx)) {
     assert.ok(!seCruza(p.costura), id + ' costura cruzada ' + p.id); assert.ok(!seCruza(p.corte), id + ' corte cruzado ' + p.id);
     assert.ok(Math.abs(area(p.corte)) - Math.abs(area(p.costura)) > (r.mc ? 0 : -1), id + ' corte menor ' + p.id);
     assert.ok(puntos(p).pts.length >= 4, id);
+    p.lados.forEach((l, i) => assert.ok(dist(l.p.at(-1), p.lados[(i + 1) % p.lados.length].p[0]) < 0.05, `${id} ${p.id}: el lado ${l.n} no llega al siguiente`)); // si no, falta un tramo de la línea de coser
   }
   const e10 = k => m[k] * 10;
   if (g === 'pantalon') {
@@ -43,7 +44,7 @@ export function revisar(g, m, o, ctx, r = crear(g, m, o, ctx)) {
     cerca(lado(F, 'hombro'), lado(Y, 'hombro'), 0.1, id + ' canesú adelante'); cerca(lado(B, 'canesu') - r.tabla, lado(Y, 'canesu'), 0.1, id + ' canesú atrás'); cerca(lado(F, 'costado'), lado(B, 'costado'), 0.5, id + ' costado');
     cerca(2 * lado(M, 'sisa'), lado(F, 'sisa') + lado(B, 'sisa') + lado(Y, 'sisa') + 10, 1.5, id + ' manga en sisa'); cerca(lado(S, 'pie'), lado(F, 'escote') + lado(Y, 'escote'), 1, id + ' pie en escote'); cerca(lado(C, 'pie'), lado(S, 'union'), 1, id + ' cuello en pie');
     const abrochado = 2 * lado(S, 'pie') - 30; assert.ok(abrochado >= e10('cuello') + 5 && abrochado <= e10('cuello') + 40, id + ' cuello ' + abrochado); assert.ok(Y.costura.every(q => q[1] >= -40) && lado(Y, 'doblez') > 50 && lado(Y, 'sisa') > 40, id + ' canesú');
-    const b = F.marcas.filter(k => k.t === 'boton').map(k => k.p[0][1]); for (let i = 1; i < b.length; i++) assert.ok(b[i] - b[i - 1] > 60 && b[i] - b[i - 1] < 115, id + ' botones'); const V = vestida(r); assert.ok(Math.max(...V.piezas[0].costura.map(q => q[0])) * 2 + Math.max(...V.piezas[1].costura.map(q => q[0])) * 2 >= e10('pecho') + 14, id + ' pecho');
+    const b = F.marcas.filter(k => k.t === 'boton').map(k => k.p[0][1]); for (let i = 1; i < b.length; i++) assert.ok(b[i] - b[i - 1] > 57 && b[i] - b[i - 1] < 115, id + ' botones'); const V = vestida(r); assert.ok(Math.max(...V.piezas[0].costura.map(q => q[0])) * 2 + Math.max(...V.piezas[1].costura.map(q => q[0])) * 2 >= e10('pecho') + 14, id + ' pecho');
   }
   if (g === 'blusa') {
     const F = pz(r, 'delantero'), B = pz(r, 'trasero'), M = pz(r, 'manga'), [a, p, b] = F.marcas[0].p;
@@ -76,7 +77,7 @@ export function revisar(g, m, o, ctx, r = crear(g, m, o, ctx)) {
   if (g === 'capucha') {
     const F = pz(r, 'delantero'), B = pz(r, 'trasero'), M = pz(r, 'manga'), C = pz(r, 'capucha');
     cerca(lado(F, 'costado'), lado(B, 'costado'), 0.1, id); cerca(2 * lado(M, 'sisa'), lado(F, 'sisa') + lado(B, 'sisa'), 1, id + ' manga'); cerca(lado(C, 'pie'), lado(F, 'escote') + lado(B, 'escote'), 1, id + ' capucha en escote');
-    assert.ok(r.escote * 1.25 >= Math.min(585, 485 + (e10('pecho') - 510) * 0.2) - 1, id + ' no pasa la cabeza'); assert.ok(2 * lado(C, 'orilla') > 520 && 2 * lado(C, 'orilla') < 760, id + ' abertura ' + 2 * lado(C, 'orilla'));
+    assert.ok(r.escote * 1.1 >= Math.min(585, 485 + (e10('pecho') - 510) * 0.2) - 1, id + ' no pasa la cabeza'); assert.ok(2 * lado(C, 'orilla') > 520 && 2 * lado(C, 'orilla') < 760, id + ' abertura ' + 2 * lado(C, 'orilla'));
   }
   if (g === 'chumpa') {
     const F = pz(r, 'delantero'), B = pz(r, 'trasero'), M = pz(r, 'manga'), K = pz(r, 'canguro'), C = pz(r, 'capucha'), q = n => r.rects.find(x => x.id === n), esc = lado(F, 'escote') + lado(B, 'escote');
@@ -105,7 +106,7 @@ export function revisar(g, m, o, ctx, r = crear(g, m, o, ctx)) {
   if (g === 'circular') { const C = r.piezas[0]; cerca(4 * lado(C, 'cintura'), r.base, 3, id + ' cintura'); assert.ok(r.base > e10('cadera')); }
   // la costura del tiro no puede ser más corta que el cuerpo (cintura a cintura, estimado con tiro y cadera)
   if (g === 'pantalon' && ctx.tipo !== 'nino') { const T = r.piezas.reduce((x, p) => x + lado(p, 'tiro'), 0); assert.ok(T >= (2 * e10('tiro') + 0.2 * e10('cadera')) * 0.99, `${id} tiro corto ${T.toFixed(0)}`); }
-  if (g === 'paletones') { const p = r.pal; cerca(p.n * p.paso + 2 * p.orilla, r.rects[0].w, 0.1, id); cerca(p.n * p.visC, e10('cintura') + 20, 0.1, id); assert.ok(p.F >= e10('cadera') + 39); }
+  if (g === 'paletones') { const p = r.pal; cerca(p.n * p.vis + (p.n - 1) * 2 * p.fondo + 2 * p.orilla, r.rects[0].w, 0.1, id); cerca(p.n * p.visC, e10('cintura') + 20, 0.1, id); assert.ok(p.F >= e10('cadera') + 39); }
   if (g === 'faldaPisos') { const W = r.rects.map(q => (q.w - 2 * r.mc) * q.copias); assert.ok(W[0] >= e10('cadera') * 1.2 && r.rects.every(q => q.w <= 740 && q.copias % 2 === 0), id); for (let i = 1; i < W.length; i++) cerca(W[i] / W[i - 1], 1.5, 0.01, id); cerca(r.rects.reduce((s, q) => s + q.h, 0) - 65 - 2 * r.mc * (W.length - 1), e10('largo'), 0.1, id + ' largo'); }
   if (g === 'faldaElastico') assert.ok(2 * (r.rects[0].w - 2 * r.mc) >= e10('cadera') * 1.2, id);
   const L = tela(r).largo; assert.ok(L > 0 && L < 9000, id + ' tela ' + L);

@@ -13,7 +13,7 @@ appId: com.yonghokvlee.moldecabal
 - takeScreenshot: 1-inicio
 - scrollUntilVisible: {element: "Camisa escolar.*", direction: DOWN}
 - tapOn: "Camisa escolar.*"
-- extendedWaitUntil: {visible: "Seguir", timeout: 60000}
+- extendedWaitUntil: {visible: "Poner medidas", timeout: 60000}
 - takeScreenshot: 2-camisa
 - tapOn: "Guardar"
 - tapOn: "Nombre de la persona"
@@ -21,7 +21,7 @@ appId: com.yonghokvlee.moldecabal
 - pressKey: Enter
 - extendedWaitUntil: {visible: ".*Sofia.*", timeout: 10000}
 - waitForAnimationToEnd
-- tapOn: "Seguir"
+- tapOn: "Poner medidas"
 - waitForAnimationToEnd
 - takeScreenshot: 2b-medida
 - tapOn: {text: "Pecho.*"}
