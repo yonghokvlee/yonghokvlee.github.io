@@ -142,10 +142,10 @@ test('el hierro de las columnas se compra con el cimiento', () => {
   assert.ok(repartir(con, C.juntar(con)).base.v3 > 0); assert.ok(!repartir(sin, C.juntar(sin)).base?.v3);
 });
 
-test('lo comprado por partes llena cada etapa y nunca se pierde', () => {
-  const pide = { base: { cemento: 14, b14: 107 }, paredes: { cemento: 18, b14: 309 }, piso: { cemento: 8 } }, todo = { cemento: 39, b14: 416 };
-  assert.deepEqual(comprado([{ et: 'base', id: 'cemento', n: 10 }], pide, todo).base, { cemento: 10 });
-  assert.deepEqual(comprado([{ id: 'cemento', n: 20 }], pide, todo), { base: { cemento: 14 }, paredes: { cemento: 6 }, piso: {} });
-  assert.deepEqual(comprado([{ id: 'cemento', n: 39 }], pide, todo).piso, { cemento: 8 });
-  assert.deepEqual(comprado([{ et: 'piso', id: 'cemento', n: 8 }, { id: 'cemento', n: 5 }], pide, todo), { base: { cemento: 5 }, paredes: {}, piso: { cemento: 8 } });
+test('lo comprado por partes llena cada etapa y lo que sobra sirve para la siguiente', () => {
+  const pide = { base: { cemento: 14, b14: 107 }, paredes: { cemento: 18, b14: 309 }, piso: { cemento: 8 } };
+  assert.deepEqual(comprado([{ et: 'base', id: 'cemento', n: 10 }], pide).base, { cemento: 10 });
+  assert.deepEqual(comprado([{ id: 'cemento', n: 20 }], pide), { base: { cemento: 14 }, paredes: { cemento: 6 }, piso: {} });
+  assert.deepEqual(comprado([{ et: 'base', id: 'cemento', n: 18 }], pide), { base: { cemento: 14 }, paredes: { cemento: 4 }, piso: {} });
+  assert.deepEqual(comprado([{ et: 'piso', id: 'cemento', n: 8 }, { id: 'cemento', n: 5 }, { et: 'base', id: '', n: 1, p: 90 }], pide), { base: { cemento: 5 }, paredes: {}, piso: { cemento: 8 } });
 });

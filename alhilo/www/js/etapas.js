@@ -39,15 +39,13 @@ export function repartir(trabajos, total) {
   }
   return Object.fromEntries(ETAPAS.filter(k => r[k]).map(k => [k, r[k]]));
 }
-// Las compras anotadas ({ et, id, n }) repartidas por etapa. Las que no dicen etapa llenan la obra en orden
-export function comprado(compras, pide, entero) {
-  const ks = Object.keys(pide), r = Object.fromEntries(ks.map(k => [k, {}])), sueltas = {};
-  for (const { et, id, n } of compras) if (pide[et]?.[id]) r[et][id] = (r[et][id] || 0) + n; else sueltas[id] = (sueltas[id] || 0) + n;
-  for (const [id, n] of Object.entries(sueltas)) {
-    const de = ks.filter(k => pide[k][id]); let queda = n;
-    // Compró la lista completa de una vez: alcanza, aunque por etapas se redondee más
-    if (de.every(k => !r[k][id]) && n >= entero[id] - 1e-6) { for (const k of de) r[k][id] = pide[k][id]; continue; }
-    for (const k of de) { const q = Math.min(queda, Math.max(0, pide[k][id] - (r[k][id] || 0))); if (q > 1e-6) { r[k][id] = (r[k][id] || 0) + q; queda -= q; } }
+// Las compras anotadas ({ et, id, n }) repartidas por etapa. Lo que sobra de una, o no dice etapa, sirve para las que siguen
+export function comprado(compras, pide) {
+  const ks = Object.keys(pide), r = Object.fromEntries(ks.map(k => [k, {}])), libre = {};
+  for (const { et, id, n } of compras) {
+    const cabe = Math.min(n, Math.max(0, (pide[et]?.[id] || 0) - (r[et]?.[id] || 0))); if (cabe) r[et][id] = (r[et][id] || 0) + cabe;
+    if (id && n > cabe) libre[id] = (libre[id] || 0) + n - cabe;
   }
+  for (const [id, n] of Object.entries(libre)) { let queda = n; for (const k of ks) { const q = Math.min(queda, (pide[k][id] || 0) - (r[k][id] || 0)); if (q > 1e-6) { r[k][id] = +((r[k][id] || 0) + q).toFixed(2); queda -= q; } } }
   return r;
 }
