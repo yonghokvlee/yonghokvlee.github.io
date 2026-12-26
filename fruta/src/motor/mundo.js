@@ -159,6 +159,8 @@ export function salida(m, entrada) {
 
 const libre = (m, c) => c.clase === 'fruta' && !c.fuera;
 // En los árboles con orden, la fruta verde sirve para impulsarse, pero no se corta hasta su turno.
+// La que toca ahora: la de número más bajo entre las que faltan (puede ser una que se cayó y volvió a brotar).
+export const turno = (m) => m.colg.reduce((a, c) => (c.orden && !c.tomado && (!a || c.orden < a.orden) ? c : a), null);
 export const verde = (m, c) => !!c.orden && !c.tomado && c.orden > m.orden + 1;
 
 // Corrige un poco el ángulo si hay una fruta cerca del camino: en pantalla táctil hace falta.
@@ -293,7 +295,7 @@ function pisar(m, s, vy) {
   const j = m.j, alto = m.refugio;
   // Tras una caída larga, Tuca se ofrece a subir a quien quiera volver a la última rama. Nunca lo hace sola: a veces se baja a propósito.
   if (alto && m.nivel.tipo === 'arbol' && m.nivel.modo !== 'bajada' && !m.terminado && s.tipo !== 'hongo' && j.y - alto[1] > 420) m.rescate ||= { x: alto[0], y: alto[1], t: 8 };
-  else if (m.rescate && j.y < m.rescate.y + 200) m.rescate = null;
+  else if (m.rescate && !m.rescate.fruta && j.y < m.rescate.y + 200) m.rescate = null;
   if (s.tipo === 'rama' && !s.quiebra && !s.alt && !s.pulso && !m.rescate) m.refugio = [j.x, j.y];
   if (s.tipo === 'hongo') {
     j.vy = -(s.fuerza || 1350); j.estado = 'aire'; j.tAire = 9; j.flota = 0; s.vh = 900; s.pisada = m.t;
@@ -352,10 +354,15 @@ function moverJugador(m, e, dt) {
   const j = m.j, n = m.nivel, dentro = m.zonas;
   if (n.viaje) { if (m.terminado) { j.x += j.vx * dt; return; } moverCarro(m, e, dt); return; }
   if (j.viaje) { viajar(m, dt); return; }
+  // Quedan pocas y llevan rato sin caer: Tuca se ofrece a llevar hasta la que falta, para no recorrer todo el árbol otra vez.
+  if (!m.rescate && j.estado === 'suelo' && m.t - m.ultimaFruta > 15 && m.t > (m.tBusca || 0) && !m.terminado && !m.ultima && n.tipo === 'arbol' && (n.objetivo || 'todas') === 'todas' && !n.vuelos) {
+    m.tBusca = m.t + 1; const f = m.colg.filter((c) => c.clase === 'fruta' && !c.extra && !c.dorada && !c.tomado && (!m.maxOrden || c === turno(m))).sort((a, b) => Math.abs(a.y - j.y) - Math.abs(b.y - j.y));
+    if (f.length && (m.maxOrden || f.length <= 4) && Math.hypot(f[0].x - j.x, f[0].y - j.y) > 380) { m.rescate = { x: f[0].x, y: f[0].y + F.manos - 70, t: 9, fruta: f[0].fruta }; m.tBusca = m.t + 20; }
+  }
   if (m.rescate) {
     const q = m.rescate; q.t -= dt;
-    if (e.rescate && j.estado !== 'colgado') { j.viaje = { t: 0, d: 0.9 + (j.y - q.y) / 1500, x0: j.x, y0: j.y, x1: q.x, y1: q.y - 12, yc: (j.y + q.y) / 2, tuca: 1 }; j.estado = 'aire'; j.sup = null; j.mira = Math.sign(q.x - j.x) || 1; m.rescate = null; m.rescates = (m.rescates || 0) + 1; ev(m, 'rescate', { x: j.x, y: j.y }); return; }
-    if (q.t <= 0) { m.rescate = null; m.refugio = j.sup?.tipo === 'rama' ? [j.x, j.y] : null; }
+    if (e.rescate && j.estado !== 'colgado') { j.viaje = { t: 0, d: 0.9 + Math.abs(j.y - q.y) / 1500, x0: j.x, y0: j.y, x1: q.x, y1: q.y - 12, yc: (j.y + q.y) / 2, tuca: 1 }; j.estado = 'aire'; j.sup = null; j.mira = Math.sign(q.x - j.x) || 1; m.rescate = null; m.rescates = (m.rescates || 0) + 1; ev(m, 'rescate', { x: j.x, y: j.y }); return; }
+    if (q.t <= 0) { m.rescate = null; if (!q.fruta) m.refugio = j.sup?.tipo === 'rama' ? [j.x, j.y] : null; }
   }
   if (m.resorte && j.estado === 'suelo' && j.sup.tipo === 'suelo' && Math.abs(j.x - n.resorte[0]) < 70) {
     const s = m.cima, f = m.altoFruta, ys = s ? s.p[0][1] : 1e9;

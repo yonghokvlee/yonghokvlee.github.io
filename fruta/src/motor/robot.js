@@ -1,5 +1,5 @@
 // Robots de prueba: buscan qué frutas se alcanzan y juegan un árbol entero con errores humanos.
-import { crearMundo, paso, balanceo, DT, F } from './mundo.js';
+import { crearMundo, paso, balanceo, turno, DT, F } from './mundo.js';
 
 const TIROS = [];
 for (const x of [0, 0.35, -0.35, 0.7, -0.7, 1, -1]) for (const justo of [false, true]) for (const luego of ['igual', 'nada', 'vuelve']) TIROS.push({ x, justo, luego });
@@ -110,7 +110,7 @@ function metasDe(m, grafos) {
   if (o === 'pedido') return col((c) => c.fruta === m.nivel.pedido[m.pedido]);
   if (o === 'cima') { const i = m.sup.findIndex((s) => s.meta), k = new Set(); for (const g of grafos) for (const q of g.keys()) if (q.startsWith(`s${i}:`)) k.add(q); return [...k]; }
   if (o === 'cajas') return col((c) => c.renace && m.bloques.some((b) => b.fragil && !b.roto && Math.abs(b.x + b.w / 2 - c.x) < 150 && b.y > c.y));
-  if (m.maxOrden) return col((c) => c.orden === m.orden + 1);
+  if (m.maxOrden) { const q = turno(m); return col((c) => c === q); }
   const f = col((c) => !c.extra); return f.length ? f : col((c) => c.dorada);
 }
 
@@ -133,10 +133,11 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
   const correr = (e, t) => { for (let i = 0; i < t / DT && !m.terminado; i++) { cinta.push({ x: e.x, salto: !!e.salto, rescate: e.rescate }); paso(m, e); for (const x of m.eventos) if (['fruta', 'puaj', 'golpe', 'marea', 'secreto', 'completo'].includes(x.tipo)) historia.push([+x.t.toFixed(1), x.tipo]); limpia(m); } };
   let tAvance = 0, tope0 = -1, tOrilla = -9, orilla = 1;
   // Ante un guardia, una persona no se lanza si ya casi abre los ojos.
-  const yaMira = () => m.vigia && (m.vigia.t % m.vigia.per) > m.vigia.per - m.vigia.abre - 1.1;
+  let tFlota = 0; const yaMira = () => m.vigia && (m.vigia.t % m.vigia.per) > m.vigia.per - m.vigia.abre - 1.1;
   while (!m.terminado && m.t < tope && m.t - tAvance < atasco) {
     if (j.estado !== 'aire' && yaMira() && !j.viaje) { correr({ x: 0, salto: false }, DT * 4); continue; }
-    if (m.rescate && j.estado === 'suelo' && azar() < 0.2) { const y = m.rescate.y, f = metasDe(m, grafos).filter((k) => k[0] === 'c').map((k) => m.colg[+k.slice(1)]); if (!f.length || f.filter((c) => c.y < j.y - 420).length >= f.length * 0.5 || f.every((c) => c.y < y + 300)) { correr({ x: 0, salto: false, rescate: 1 }, DT); while (j.viaje && !m.terminado) correr({ x: 0, salto: false }, DT); continue; } }
+    if (m.rescate?.fruta && j.estado === 'suelo' && azar() < 0.3) { correr({ x: 0, salto: false, rescate: 1 }, DT); while (j.viaje && !m.terminado) correr({ x: 0, salto: false }, DT); continue; }
+    if (m.rescate && !m.rescate.fruta && j.estado === 'suelo' && azar() < 0.2) { const y = m.rescate.y, f = metasDe(m, grafos).filter((k) => k[0] === 'c').map((k) => m.colg[+k.slice(1)]); if (!f.length || f.filter((c) => c.y < j.y - 420).length >= f.length * 0.5 || f.every((c) => c.y < y + 300)) { correr({ x: 0, salto: false, rescate: 1 }, DT); while (j.viaje && !m.terminado) correr({ x: 0, salto: false }, DT); continue; } }
     if (j.estado === 'suelo' && j.sup.tipo === 'suelo' && m.resorte && azar() > 0.1 && !(!nivel.objetivo && !m.maxOrden && m.colg.some((c) => c.clase === 'fruta' && !c.extra && !c.tomado && !c.dorada && c.y > j.y - 800) && azar() < 0.85)) {
       // Quien se cae usa la flor para volver arriba
       for (let i = 0; i < 1500 && !j.viaje && j.estado === 'suelo'; i++) correr({ x: yaMira() ? 0 : Math.sign(nivel.resorte[0] - j.x), salto: false }, DT);
@@ -150,11 +151,13 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
         // Solo cuenta la fruta que está dentro; si no queda, nada o vuela hacia la orilla más cercana al siguiente destino.
         const z = m.zonas.find((k) => ['agua', 'burbuja', 'viento'].includes(k.tipo) && j.x >= k.x && j.x <= k.x + k.w && j.y - 40 >= k.y - 160 && j.y - 60 <= k.y + k.h), meta = new Set(metasDe(m, grafos));
         let q = null, d = 1e9; if (z) for (const c of m.colg) if (meta.has('c' + c.i) && (z.tipo === 'agua' || c.y < j.y + 60) && c.x > z.x - 60 && c.x < z.x + z.w + 60 && c.y > z.y - 130 && c.y < z.y + z.h) { const e = Math.hypot(c.x - j.x, (c.y - j.y + 112) * (c.y > j.y ? 2 : 1)); if (e < d) { d = e; q = c; } }
+        if (m.t - tFlota > 6) q = null; if (m.t - tFlota > 12) tFlota = m.t; // no se alcanza: sale por la orilla, como haría cualquiera
         if (q) { x = Math.abs(q.x - j.x) > 25 ? Math.sign(q.x - j.x) : 0; salto = (m.t % 0.5) < 0.1 && q.y < j.y - 60; }
         else if (z) { if (tOrilla < m.t - 3) { tOrilla = m.t; let px = null, pd = 1e9; for (const c of m.colg) if (meta.has('c' + c.i)) { const e = Math.abs(c.y - j.y + 200) + Math.abs(c.x - j.x) * 0.3; if (e < pd) { pd = e; px = c.x; } } if (px === null && dists) for (const [k, v] of dists) { const p = k[0] === 'c' ? m.colg[+k.slice(1)] : null, u = p ? null : /^[sb](\d+):(-?\d+)/.exec(k), q = p || (u && k[0] === 's' && m.sup[+u[1]]?.p ? { x: +u[2] * 120, y: m.sup[+u[1]].p[0][1] } : null); if (q && q.y > j.y - 480 && q.y < j.y + 40 && (q.x < z.x || q.x > z.x + z.w) && v < pd) { pd = v; px = q.x; } } orilla = px !== null && azar() < 0.75 ? Math.sign(px - j.x) || 1 : azar() < 0.5 ? -1 : 1; } const alto = z.tipo !== 'agua' || j.y < z.y + 110; x = alto ? orilla : 0; salto = (m.t % 0.34) < 0.1; }
       }
-      correr({ x, salto }, DT * 4); continue;
+      correr({ x, salto }, DT * 4); if (j.estado !== 'aire') tFlota = m.t; continue;
     }
+    tFlota = m.t;
     const cuelga = j.estado === 'colgado';
     { const k = nodoDe(m); visitas.set(k, (visitas.get(k) || 0) + 1); }
     const seña = m.frutas * 1000 + m.pedido * 50 + m.bloques.filter((b) => b.roto).length + (m.ultima ? 7 : 0) + m.doradas * 0.1 + (n0.renacen ? m.colg.filter((c) => c.tomado).length * 0.001 : 0);

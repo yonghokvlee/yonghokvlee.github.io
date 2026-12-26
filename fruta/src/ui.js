@@ -1,4 +1,5 @@
 // Menús y marcadores en HTML, encima del lienzo.
+import { turno } from './motor/mundo.js';
 import { L, cod, ponerIdioma, IDIOMAS, NOMBRE, nombreNivel } from './textos.js';
 import { G, guardar, borrar, anotar } from './guardar.js';
 import { son, tocar, volumen, ajustar, nota } from './sonido.js';
@@ -84,7 +85,7 @@ export class UI {
     if (n.tipo !== 'mapa' && (this.nT = (this.nT || 0) + 1) % 12 === 0) { const [px, py] = jg.escena.aPantalla(j.x, j.y - 60), q = this.hudEl.querySelector('.placa')?.getBoundingClientRect(); if (q) this.hudEl.querySelector('.placa').classList.toggle('tenue', (px < q.right + 40 && py < q.bottom + 70) || m.colg.some((c) => c.clase === 'fruta' && !c.tomado && !c.fuera && (([x, y]) => x > q.left - 10 && x < q.right + 10 && y > q.top - 10 && y < q.bottom + 10)(jg.escena.aPantalla(c.x, c.y)))); }
     if (this.nEl) { const v = { fuga: () => m.fuga.filter((f) => f.atrapado).length, cajas: () => m.bloques.filter((b) => b.fragil && b.roto).length, frutas: () => m.frutas }[this.modo]?.() ?? m.colg.filter((c) => c.clase === 'fruta' && c.tomado && !c.perdida).length; if (v !== this.vN) this.nEl.textContent = this.vN = v; }
     if (this.pEl && m.puntos !== this.vP) { this.vP = m.puntos; this.pEl.textContent = m.puntos ? num(m.puntos) : ''; const k = this.hudEl.querySelector('.met b'); if (k) { const u = Math.min(1, m.puntos / n.meta); k.style.width = u * 100 + '%'; k.parentNode.parentNode.classList.toggle('lleno', u >= 1); } }
-    if (!!m.rescate !== !!this.sEl) { this.sEl?.remove(); this.sEl = null; if (m.rescate && !jg.fin) { this.hudEl.insertAdjacentHTML('beforeend', `<button class="b sube"><img src="${TUCA}" alt="">${L.x.sube}</button>`); this.sEl = this.hudEl.lastElementChild; this.sEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); jg.pideTuca = 1; }); } }
+    if (!!m.rescate !== !!this.sEl) { this.sEl?.remove(); this.sEl = null; if (m.rescate && !jg.fin) { this.hudEl.insertAdjacentHTML('beforeend', `<button class="b sube"><img src="${TUCA}" alt="">${m.rescate.fruta ? `<img src="${img('frutas/' + m.rescate.fruta)}" alt="">` : ''}${m.rescate.fruta ? L.x.llevame : L.x.sube}</button>`); this.sEl = this.hudEl.lastElementChild; this.sEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); jg.pideTuca = 1; }); } }
     if (this.vEl) { const v = Math.max(0, n.limite ? Math.ceil(n.limite - m.t) : n.caidas ? n.caidas - (m.caidas || 0) : n.vuelos - m.vuelos); if (v !== this.vV) { this.vV = v; this.vEl.textContent = n.limite ? reloj(v) : v; this.vEl.classList.toggle('poco', v < (n.limite ? 11 : n.caidas ? 1 : 4)); } }
     if (this.modo === 'jefe' && m.jefe.vidas !== this.vV) { this.vV = m.jefe.vidas; this.hudEl.querySelectorAll('.vidas i').forEach((i, k) => i.classList.toggle('no', k >= m.jefe.vidas)); }
     if (this.bEl) { const alto = Math.abs(n.y0 - n.inicio[1]) - 400, p = n.viaje ? j.x / (n.x1 - 500) : n.rival ? m.frutas / m.total : (n.inicio[1] - j.y) / alto; this.bEl.children[0].style.left = Math.max(0, Math.min(1, p)) * 100 + '%'; if (n.rival) this.bEl.children[1].style.left = Math.min(1, m.t / n.rival.t) * 100 + '%'; }
@@ -114,7 +115,7 @@ export class UI {
     else if (n.tipo === 'mapa') { const s = siguiente(`r${n.region}a0`), p = s && n.puertas.find((q) => q.destino === s); if (p) meta = { x: p.x, y: p.y - 60, i: 'banana' }; }
     else if (n.objetivo === 'cajas') { if (m.t - m.ultimaFruta > 10) cerca(m.bloques.filter((b) => b.fragil && !b.roto), (b) => ({ x: b.x + b.w / 2, y: b.y, i: 'coco' })); }
     else if (n.objetivo === 'pedido') { const f = n.pedido[m.pedido]; if (m.t - m.ultimaFruta > 5) cerca(m.colg.filter((c) => c.fruta === f && !c.tomado && !c.dorada), (c) => ({ x: c.x, y: c.y, i: f })); }
-    else if (m.maxOrden) { cerca(m.colg.filter((c) => c.orden === m.orden + 1 && !c.tomado), (c) => ({ x: c.x, y: c.y, i: c.fruta })); }
+    else if (m.maxOrden) { cerca([turno(m)].filter(Boolean), (c) => ({ x: c.x, y: c.y, i: c.fruta })); }
     else if (!n.viaje && n.objetivo !== 'cima' && n.objetivo !== 'jefe') { const falta = m.colg.filter((c) => c.clase === 'fruta' && !c.extra && !c.tomado); if (falta.length && (falta.length <= 3 || m.t - m.ultimaFruta > (n.id === 'r1a1' ? 4 : 10))) cerca(falta, (c) => ({ x: c.x, y: c.y, i: c.fruta })); }
     let oc = true;
     if (meta && !jg.fin) { const [x, y] = jg.escena.aPantalla(meta.x, meta.y), w = innerWidth, h = innerHeight, M = 38, arriba = this.hudEl.firstElementChild.getBoundingClientRect().bottom + 40; oc = x > 10 && x < w - 10 && y > 60 && y < h - 20;

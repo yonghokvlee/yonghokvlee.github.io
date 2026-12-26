@@ -109,10 +109,11 @@ export class Extras {
   }
   moverCarro(dt, t) {
     const v = this.carro, j = this.m.j, a = v.r.asiento, c = v.p.cuerpo, cy = c.p.y; v.t += dt; const incl = j.estado === 'suelo' ? S(t * 8) * 0.03 : Math.max(-0.35, Math.min(0.35, j.vy * 0.0005)); this.inc = lerp(this.inc || 0, incl, 0.2);
+    if (v.id === 'vagoneta') { v.raiz.scale.set(1.5); const p = v.raiz.parent; if (p.children.at(-1) !== v.raiz) p.setChildIndex(v.raiz, p.children.length - 1); } // se viaja metido en la vagoneta
     v.raiz.position.set(j.x, j.y); v.raiz.rotation = this.inc; for (const k in v.p) if (k.startsWith('rueda')) v.p[k].rot += dt * 9; if (v.id === 'sandia') c.rot += dt * 6;
     for (const k of ['ala_cerca', 'ala_lejos']) if (v.p[k]) v.p[k].rot = j.vy < 0 ? S(t * 26) * 0.7 : S(t * 5) * 0.2; if (v.p.fuego) { v.p.fuego.sx = 0.8 + S(t * 40) * 0.25; if (Math.random() < dt * 20) this.e.chispa('humo', j.x - 70, j.y - 30, { color: 0xffe0b0, vx: -160, d: 0.5, e0: 0.5, e1: 1 }); }
     if (this.cable) { this.cable.clear(); const top = j.y - 150; this.cable.moveTo(j.x - 900, top - 90).quadraticCurveTo(j.x - 300, top, j.x, top).quadraticCurveTo(j.x + 300, top, j.x + 900, top - 90).stroke({ width: 6, color: 0x4a2618 }); }
-    v.aplicar(); this.asiento = [a.x, cy + a.y];
+    v.aplicar(); this.asiento = [a.x, cy + a.y - (v.id === 'vagoneta' ? 38 : 0)];
   }
   dibujarTiros() {
     const { m, e } = this; m.tiros.forEach((o, i) => {

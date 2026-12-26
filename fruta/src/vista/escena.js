@@ -4,7 +4,7 @@ import { T, datos, arbolDe } from './cargar.js';
 import { Cinta, relleno } from './malla.js';
 import { Marioneta } from './rig.js';
 import { Extras, caja } from './extras.js';
-import { alturaEn, balanceo, apuntar, fase, FRUTAS } from '../motor/mundo.js';
+import { alturaEn, balanceo, apuntar, fase, turno, FRUTAS } from '../motor/mundo.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const alea = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -257,6 +257,7 @@ export class Escena {
   }
   dibujarColgantes(dt, t) {
     const m = this.m, cam = this.cam, j = m.j, alto = this.vh / cam.z;
+    const toca = m.maxOrden ? turno(m) : null;
     for (const o of this.colg) {
       const c = o.c, cerca = Math.abs(c.y - cam.y) < alto * 0.5 + 260;
       const suelta = !!m.nivel.viaje; o.g.visible = cerca; o.r.malla.visible = o.h[0].visible = cerca && !suelta; if (!cerca) continue;
@@ -271,7 +272,7 @@ export class Escena {
       o.g.position.set(tx + (cansa ? Math.sin(t * 55) * Math.min(5, cansa * 5) : 0), ty); o.g.rotation = (j.colg === c ? -c.vx * 0.0009 : Math.sin(t * 1.9 + o.f) * 0.07 - c.vx * 0.002);
       if (c.clase === 'fruta') {
         const falta = c.tomado || c.suelta; o.s.visible = !falta; o.b.visible = falta; if (o.luz) { o.luz.visible = o.sol.visible = !falta; o.sol.rotation = t * 0.5;  o.luz.scale.set(1.1 + Math.sin(t * 4) * 0.15); }
-        o.sal = lerp(o.sal, 1, 1 - Math.exp(-9 * dt)); const verde = c.orden && c.orden > m.orden + 1, sig = c.orden && c.orden === m.orden + 1; o.s.tint = verde ? 0x8fc07a : c.dorada ? 0xfff0a0 : 0xffffff; o.s.alpha = verde ? 0.75 : 1;
+        o.sal = lerp(o.sal, 1, 1 - Math.exp(-9 * dt)); const verde = c.orden && c.orden > m.orden + 1, sig = c.orden && c === toca; o.s.tint = verde ? 0x8fc07a : c.dorada ? 0xfff0a0 : 0xffffff; o.s.alpha = verde ? 0.75 : 1;
         const late = m.nivel.ritmo ? 1 + 0.2 * Math.max(0, 1 - ((m.t + (m.fase || 0)) % m.nivel.ritmo) / 0.25) : sig ? 1.12 + Math.sin(t * 7) * 0.1 : verde ? 0.72 : 1; o.g.scale.set(1.18 * late);
         const est = j.colg === c ? Math.max(-0.1, Math.min(0.2, c.vy * 0.0004)) : 0; o.s.scale.set((1 - est) * o.sal, (1 + est) * o.sal);
         if (falta) { o.ap = Math.min(1, o.ap + dt * 5); o.b.scale.set(o.ap); o.b.tint = FRUTAS[c.fruta].cae ? 0xffd9a8 : FRUTAS[c.fruta].rayo ? 0xffff9a : 0xffffff; } else o.ap = 0;
