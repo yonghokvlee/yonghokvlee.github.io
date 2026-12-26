@@ -103,6 +103,7 @@ export class UI {
   flecha(jg) {
     const m = jg.m, j = m.j, n = m.nivel; let meta = null; const cerca = (l, f) => { let d = 1e9; for (const c of l) { const q = Math.hypot(c.x - j.x, c.y - j.y); if (q < d) { d = q; meta = f(c); } } };
     if (n.tipo === 'fuga') cerca(m.fuga.filter((f, i) => !f.atrapado && (n.region === 1 || !m.fuga.slice(i + 1).some((q) => !q.atrapado))), (f) => ({ x: f.x, y: f.y - 60, i: n.region === 1 ? 'pepino' : 'zanahoria' }));
+    else if (m.jefe) { if (!m.jefe.oculto) meta = { x: m.jefe.x, y: m.jefe.y - m.jefe.alto * 0.5, i: ['', '', 'brocoli', 'cebolla', 'remolacha', 'berenjena', 'chile', 'zanahoria', 'repollo'][n.region] }; }
     else if (n.tipo === 'mapa') { const s = siguiente(`r${n.region}a0`), p = s && n.puertas.find((q) => q.destino === s); if (p) meta = { x: p.x, y: p.y - 60, i: 'banana' }; }
     else if (n.objetivo === 'cajas') { if (m.t - m.ultimaFruta > 10) cerca(m.bloques.filter((b) => b.fragil && !b.roto), (b) => ({ x: b.x + b.w / 2, y: b.y, i: 'coco' })); }
     else if (n.objetivo === 'pedido') { const f = n.pedido[m.pedido]; if (m.t - m.ultimaFruta > 5) cerca(m.colg.filter((c) => c.fruta === f && !c.tomado && !c.dorada), (c) => ({ x: c.x, y: c.y, i: f })); }
@@ -150,7 +151,7 @@ export class UI {
     this.al('[data-i]', (b) => { ponerIdioma(b.dataset.i); G.idioma = cod; guardar(); this.pausa(); });
     this.al('#c', () => this.creditos()); this.al('#b', () => { this.hoja(L.seguro, `<div class="fila"><button class="b papel" id="s">${L.si}</button><button class="b" id="n">${L.no}</button></div>`, ''); this.al('#n', () => this.pausa()); this.al('#s', () => { borrar(); location.reload(); }); });
   }
-  creditos(largo) { this.hoja(largo ? L.licencias : L.creditos, `<div class="cred"></div>${largo ? '' : `<div class="enlaces"><button id="l">${L.licencias}</button></div>`}`); $('.cred').textContent = largo ? LICENCIAS : CREDITOS; this.al('#v', () => (largo ? this.creditos() : this.pausa())); this.al('#l', () => this.creditos(1)); }
+  creditos(largo) { this.hoja(largo ? L.licencias : L.creditos, `<div class="cred"></div>${largo ? '' : `<div class="enlaces"><button id="l">${L.licencias}</button><a href="privacidad.html?${cod}">${L.privacidad}</a></div>`}`); $('.cred').textContent = largo ? LICENCIAS : CREDITOS; this.al('#v', () => (largo ? this.creditos() : this.pausa())); this.al('#l', () => this.creditos(1)); }
   gorros() {
     const S = Object.keys(L.sombreros), E = Object.keys(ESTELA).filter((z) => G.estelas[z]);
     this.hoja(L.x.sombreros, `<div class="gorros"><button data-g="" aria-pressed="${!G.sombrero}" aria-label="${L.x.ninguno}"><img src="${cabezas[G.animal]}" alt=""></button>${S.map((s) => (G.sombreros[s] ? `<button data-g="${s}" aria-pressed="${G.sombrero === s}" aria-label="${L.sombreros[s]}"><img src="${img('sombreros/' + s)}" alt=""></button>` : '<span>?</span>')).join('')}</div>${E.length ? `<div class="estelas"><button data-e="0" aria-pressed="${!G.estela}"></button>${E.map((z) => `<button data-e="${z}" aria-pressed="${G.estela == z}" style="--c:#${ESTELA[z].toString(16).padStart(6, '0')}"></button>`).join('')}</div>` : ''}`);

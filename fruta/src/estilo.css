@@ -85,7 +85,7 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 .placa.zona { padding: 7px 15px 9px; color: var(--crema); max-width: 46vw; } .placa.zona b { font-family: Titulo; font-weight: 400; font-size: 19px; line-height: 1.05; display: block; text-wrap: balance; } .hj { display: flex; align-items: center; gap: 4px; font-size: 16px; } .hj img { height: 20px; }
 .bots { display: flex; gap: 7px; }
 .placa .dor img { filter: brightness(0) opacity(.45) drop-shadow(0 0 1px #fff4dc) drop-shadow(0 0 1px #fff4dc); } .placa .dor img.si { filter: none; }
-.vidas { display: flex; gap: 5px; padding: 6px 4px 5px 6px; } .vidas i { width: 25px; height: 25px; border-radius: 50%; background: #ff5a4a; border: 4px solid var(--tinta); box-shadow: inset 0 -4px 0 #c2281c; transition: .3s; } .vidas i.no { background: #4a2618; box-shadow: none; transform: scale(.8); }
+.vidas { display: flex; gap: 5px; padding: 6px 4px 5px 6px; } .vidas i { flex: none; width: 25px; height: 25px; border-radius: 50%; background: #ff5a4a; border: 4px solid var(--tinta); box-shadow: inset 0 -4px 0 #c2281c; transition: .3s; } .vidas i.no { background: #4a2618; box-shadow: none; transform: scale(.8); }
 .pedido { display: flex; align-items: center; gap: 3px; padding: 2px 0 2px 4px; } .pedido img { height: 27px; opacity: .75; } .pedido img.ya { height: 46px; opacity: 1; filter: drop-shadow(0 0 3px #ffd84a) drop-shadow(0 0 3px #ffd84a); margin-right: 5px; } .pedido small { color: var(--crema); font-size: 15px; margin-left: 4px; }
 .pedido.bien { animation: pop .3s; } .pedido.mal { animation: no .35s; } @keyframes no { 25%, 75% { transform: translateX(-7px); } 50% { transform: translateX(7px); } }
 .vue { font-family: Titulo; font-size: 34px; line-height: 1; color: #bff2ff; -webkit-text-stroke: 6px var(--tinta); paint-order: stroke fill; padding-left: 6px; margin-top: 3px; } .vue.poco { color: #ff8f7a; }
@@ -113,3 +113,9 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 .mes b { font-size: 12px; opacity: .65; } .mes span { aspect-ratio: 1.12; display: grid; place-items: center; border-radius: 9px; background: #f5dfb4; }
 .mes span.hoy { box-shadow: inset 0 0 0 3px #4a2314; } .mes span.si { background: #cfeea0; } .mes img { width: 78%; }
 .hoyr, .hoyn { margin: 0; text-align: center; font-size: 15px; }
+/* En teléfonos angostos el calendario baja a una segunda fila: el nombre de la región se lee entero. */
+@media (max-width: 400px) { .bots { flex-wrap: wrap; justify-content: flex-end; width: 170px; flex: none; } #hoy { order: 1; } .placa.zona { max-width: none; flex: 0 1 auto; } }
+@media (max-width: 360px) { .bots { width: 154px; } }
+@media (max-width: 400px) { .vidas { gap: 3px; } .vidas i { width: 21px; height: 21px; border-width: 3px; } }
+.placa:not(.zona) { min-width: max-content; }
+.enlaces a { min-height: 48px; display: grid; place-items: center; color: inherit; font-size: 16px; }

@@ -1,17 +1,21 @@
 {
-  "name": "fruta",
+  "name": "plucoco",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "alcance": "node pruebas/alcance.mjs"
+    "alcance": "node pruebas/alcance.mjs",
+    "test": "node pruebas/primero.mjs",
+    "android": "bash android-extra/preparar.sh"
   },
   "dependencies": {
     "pixi.js": "^8.24.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "sharp": "^0.35.6",
     "vite": "^8.4.6",
     "vite-plugin-singlefile": "^2.3.4"
   }

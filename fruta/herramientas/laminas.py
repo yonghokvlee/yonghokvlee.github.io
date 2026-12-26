@@ -45,7 +45,7 @@ VECINOS = [['cangrejo', 'puercoespin'], ['cabra'], ['nutria'], ['murcielago'], [
 for z, cs in enumerate(VECINOS, 1): lamina(f'vecino{z}', sum((de(c) for c in cs), []), 3)
 lamina('viajes', sum((de(c) for c in ['balsa', 'tuca_vuelo', 'canoa', 'sandia', 'hamaca', 'teleferico', 'vagoneta', 'cohete', 'paraguas']), []), 2)
 lamina('gestos', de('gestos_grandes'), 6)
-for z in range(2, 9): lamina(f'jefe{z}', [r for r in todo if r.startswith(f'jefe{z}_')], 2)
+for z in range(2, 9): lamina(f'jefe{z}', [r for r in todo if r.startswith(f'jefe{z}_')], 3 if 3 <= z <= 6 else 2)
 lamina('inicio', [r for r in de('inicio') if not r.endswith('cuarto.webp')], 2); suelta('inicio/cuarto.webp', 1.5, False)
 for j in glob.glob('arte/**/*.json', recursive=True): datos[j[5:-5]] = json.load(open(j))
 json.dump({'hojas': hojas, 'sueltas': sueltas, 'datos': datos}, open('laminas/laminas.json', 'w'), separators=(',', ':'))

@@ -1,0 +1,46 @@
+#!/bin/bash
+# Abre el juego en el emulador, juega un poco, lo cierra y revisa que no se caiga.
+. tests/firme.sh
+set -e; A=com.yonghokvlee.plucoco; mkdir -p pruebas-android
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk; adb logcat -b all -c || true
+read -r W H < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')
+foto() { adb exec-out screencap -p > "pruebas-android/$1.png"; echo "$1 $(stat -c %s "pruebas-android/$1.png")"; }
+toca() { adb shell input tap $(( $1 * W / 100 )) $(( $2 * H / 100 )); }
+for k in 1 2 3; do
+  adb shell am start -W -n $A/.MainActivity | grep -E "Status|TotalTime"; sleep 10
+  adb shell dumpsys activity activities | grep ResumedActivity | grep -q $A || { echo "SE CERRÓ $k"; adb logcat -d | grep -E "FATAL|AndroidRuntime|$A" | tail -40; exit 1; }
+  foto "abre-$k"; if [ $k -lt 3 ]; then adb shell am force-stop $A; sleep 1; fi
+done
+B=$(python3 - pruebas-android/abre-3.png <<'P'
+# Busca el botón naranja: el centro de los píxeles naranjas de la mitad de abajo.
+import struct, sys, zlib
+d = open(sys.argv[1], 'rb').read(); w, h, _, tipo = struct.unpack('>IIBB', d[16:26]); n = 4 if tipo == 6 else 3; i = 8; z = b''
+while i < len(d):
+    l, t = struct.unpack('>I4s', d[i:i + 8]); z += d[i + 8:i + 8 + l] if t == b'IDAT' else b''; i += 12 + l
+r = zlib.decompress(z); a = bytearray(w * n); X = Y = c = 0
+for y in range(h):
+    f = r[y * (w * n + 1)]; x = bytearray(r[y * (w * n + 1) + 1:(y + 1) * (w * n + 1)])
+    for k in range(w * n):
+        p = x[k - n] if k >= n else 0; u = a[k]; q = a[k - n] if k >= n else 0
+        if f == 1: x[k] = x[k] + p & 255
+        elif f == 2: x[k] = x[k] + u & 255
+        elif f == 3: x[k] = x[k] + (p + u >> 1) & 255
+        elif f == 4:
+            e = p + u - q; A, B, C = abs(e - p), abs(e - u), abs(e - q); x[k] = x[k] + (p if A <= B and A <= C else u if B <= C else q) & 255
+    a = x
+    if y > h // 2 and y % 6 == 0:
+        for k in range(0, w, 6):
+            R, G, B = x[k * n], x[k * n + 1], x[k * n + 2]
+            if R > 235 and 125 < G < 175 and B < 80: X += k; Y += y; c += 1
+print(X // c, Y // c) if c > 40 else print(0, 0)
+P
+); echo "botón: $B"; [ "$B" != "0 0" ]
+adb shell input tap $B; sleep 5; foto intro; toca 50 50; sleep 6; foto elegir; toca 50 91; sleep 6; foto arbol
+# Mano derecha: saltar y soltar, unas cuantas veces.
+adb shell dumpsys gfxinfo $A reset >/dev/null || true
+for v in 1 2 3 4 5 6; do toca 80 70; sleep 1; toca 80 70; sleep 1; done; foto juega
+adb shell dumpsys gfxinfo $A | grep -E "Total frames|Janky|percentile" | tee pruebas-android/cuadros.txt || true
+adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am start -n $A/.MainActivity; sleep 3; foto vuelve
+adb shell input keyevent KEYCODE_BACK; sleep 2; foto atras; adb shell dumpsys activity activities | grep ResumedActivity | grep -q $A || { echo "ATRÁS CERRÓ EL JUEGO"; exit 1; }
+adb logcat -d > pruebas-android/log.txt; if grep -E "chromium.*(Uncaught|ERROR:CONSOLE)" pruebas-android/log.txt; then exit 1; fi
+! adb logcat -d -b events | grep -E "am_anr|am_crash" | grep $A

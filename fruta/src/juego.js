@@ -34,6 +34,7 @@ export class Juego {
     this.nivel = nivel; this.pausa = false; this.resto = 0; this.fin = 0; this.pasoGuia = 0; this.tGuia = 0;
     tocar(nivel.musica || (this.alternar++ % 2 ? 'arbol2' : 'arbol1'));
     this.ui.hud(this); if (nivel.tipo !== 'mapa' && nivel.tipo !== 'secreto' && !mundo && id !== 'r1a1') this.ui.regla(nivel);
+    if (m.jefe && !mundo) this.escena.ver = { o: m.jefe, t: 1.9 };
     this.escena.cam.z = nivel.tipo === 'arbol' && !mundo ? 0.72 : 1; this.escena.cam.vel = 1.8;
   }
   vestir() { if (this.escena) { ponerSombrero(this.escena.jug, G.sombrero); ponerSombrero(this.cara.mar, G.sombrero); this.escena.estela = ESTELA[G.estela] || 0; } }

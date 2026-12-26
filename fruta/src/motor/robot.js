@@ -131,7 +131,7 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
     return v;
   };
   const correr = (e, t) => { for (let i = 0; i < t / DT && !m.terminado; i++) { cinta.push({ x: e.x, salto: !!e.salto }); paso(m, e); for (const x of m.eventos) if (['fruta', 'puaj', 'golpe', 'marea', 'secreto', 'completo'].includes(x.tipo)) historia.push([+x.t.toFixed(1), x.tipo]); limpia(m); } };
-  let tAvance = 0, tope0 = -1;
+  let tAvance = 0, tope0 = -1, tOrilla = -9, orilla = 1;
   while (!m.terminado && m.t < tope && m.t - tAvance < atasco) {
     if (j.estado === 'suelo' && j.sup.tipo === 'suelo' && m.resorte && azar() > 0.1) {
       // Quien se cae usa la flor para volver arriba
@@ -143,8 +143,11 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
       // Flotando en agua, burbujas o viento: va hacia la fruta que falta y sale por un lado si ya no hay.
       let x = 0, salto = false;
       if (m.zonas.length && enZona(m, ['agua', 'burbuja', 'viento'])) {
-        let q = null, d = 1e9; for (const c of m.colg) if (c.clase === 'fruta' && !c.tomado && !c.extra) { const e = Math.hypot(c.x - j.x, (c.y - j.y + 112) * (c.y > j.y ? 2 : 1)); if (e < d) { d = e; q = c; } }
+        // Solo cuenta la fruta que está dentro; si no queda, nada o vuela hacia la orilla más cercana al siguiente destino.
+        const z = m.zonas.find((k) => ['agua', 'burbuja', 'viento'].includes(k.tipo) && j.x >= k.x && j.x <= k.x + k.w && j.y - 40 >= k.y - 160 && j.y - 60 <= k.y + k.h), meta = new Set(metasDe(m, grafos));
+        let q = null, d = 1e9; if (z) for (const c of m.colg) if (meta.has('c' + c.i) && c.x > z.x - 60 && c.x < z.x + z.w + 60 && c.y > z.y - 130 && c.y < z.y + z.h) { const e = Math.hypot(c.x - j.x, (c.y - j.y + 112) * (c.y > j.y ? 2 : 1)); if (e < d) { d = e; q = c; } }
         if (q) { x = Math.abs(q.x - j.x) > 25 ? Math.sign(q.x - j.x) : 0; salto = (m.t % 0.5) < 0.1 && q.y < j.y - 60; }
+        else if (z) { if (tOrilla < m.t - 3) { tOrilla = m.t; let px = null, pd = 1e9; for (const c of m.colg) if (meta.has('c' + c.i)) { const e = Math.abs(c.y - j.y + 200) + Math.abs(c.x - j.x) * 0.3; if (e < pd) { pd = e; px = c.x; } } orilla = px !== null && azar() < 0.75 ? Math.sign(px - j.x) || 1 : azar() < 0.5 ? -1 : 1; } const alto = z.tipo !== 'agua' || j.y < z.y + 110; x = alto ? orilla : 0; salto = (m.t % 0.34) < 0.1; }
       }
       correr({ x, salto }, DT * 4); continue;
     }

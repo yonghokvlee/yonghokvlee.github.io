@@ -69,7 +69,7 @@ export class Escena {
     this.troncoDe = tr;
     // Ramas para pisar
     for (const s of m.sup) {
-      if (s.tipo === 'hongo') { const sp = this.pieza('hongo', (s.p[0][0] + s.p[1][0]) / 2, s.p[0][1] + 50, 3.1, this.cCosas); this.ramas.push({ s, hongo: sp }); continue; }
+      if (s.tipo === 'hongo') { const sp = this.pieza('hongo', (s.p[0][0] + s.p[1][0]) / 2, s.p[0][1] + 8, 3.1, this.cCosas); this.ramas.push({ s, hongo: sp }); continue; }
       if (s.tipo !== 'rama') continue;
       const N = 13, c = new Cinta(T[this.ar + 'rama.webp'], N, {}); const g = new Container(); g.addChild(c.malla); this.cRamas.addChild(g);
       const [a, b] = [s.p[0], s.p[s.p.length - 1]], t = tr((a[0] + b[0]) / 2), desde = t[0] < (a[0] + b[0]) / 2 ? 0 : 1;
@@ -264,6 +264,7 @@ export class Escena {
     // Al apuntar, la cámara se adelanta hacia donde se va a caer.
     const lz = this.luz2 ||= { x: 0, y: 0, z: 1 }, k3 = 1 - Math.exp(-3.5 * dt), q = this.mira, lx = q ? Math.max(-150, Math.min(150, (q[0] - j.x) * 0.38)) : 0, ly = q ? Math.max(-190, Math.min(120, (q[1] - j.y + 80) * 0.38)) : 0;
     lz.x = lerp(lz.x, lx, k3); lz.y = lerp(lz.y, ly, k3); mx += lz.x; my += lz.y;
+    if (this.ver?.t > 0) { this.ver.t -= dt; mx = this.ver.o.x; my = this.ver.o.y - 120; } // presenta al jefe
     c.x = ya ? mx : lerp(c.x, mx, 1 - Math.exp(-4.2 * dt)); c.y = ya ? my : lerp(c.y, my, 1 - Math.exp(-(j.vy > 500 ? 9 : 5) * dt));
     const lim = (v, a, b) => (a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)));
     c.x = lim(c.x, n.x0 - 40 + vw / 2, n.x1 + 40 - vw / 2);

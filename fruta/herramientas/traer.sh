@@ -3,6 +3,7 @@
 set -e
 cd "$(dirname "$0")/.."
 O=/mnt/project-files/fruta/
+# La carpeta compartida es lenta: si solo cambiaron unas piezas, cópialas a mano y corre laminas.py.
 rm -rf arte sonido arte-fuente
 mkdir -p arte sonido arte-fuente
 (cd "$O"arte && tar cf - --exclude=./fuente --exclude='*.png' --exclude='*.md' .) | tar xf - -C arte

@@ -17,7 +17,8 @@ export function hacer(z, i, semilla) {
   if (modo === 'marea') { n.objetivo = 'cima'; extra(); n.marea = { v: ex.v, espera: 3.5, tipo: ex.tipo, h0: -330 }; n.resorte = null; }
   if (modo === 'pedido') { n.objetivo = 'pedido'; extra(); const T = [...new Set(n.frutas.map((f) => f[0]))]; n.pedido = Array.from({ length: ex.n }, (_, k) => T[(Math.floor(az() * (T.length - 1)) + k) % T.length]); }
   if (modo === 'orden') { const F = n.frutas, D = 0.5 + z * 0.35; F.map((f, k) => [k + az() * D * 2, f]).sort((a, b) => a[0] - b[0]).map((q) => q[1]).forEach((f, k) => { f[3] = { ...f[3], orden: k + 1 }; }); n.verduras = n.verduras.slice(0, 2); }
-  if (modo === 'suelo') { n.marea = { v: 0, espera: 0, tipo: ex.tipo || 'niebla', h0: 60 }; n.ramas.unshift([n.inicio[0] - 190, 130, n.inicio[0] + 190, 134]); n.andantes.forEach((a) => { a[1]++; }); n.inicio[1] = 140; n.resorte = null; }
+  if (modo === 'suelo') { // el piso queda muy abajo, tapado por la niebla: se empieza en una rama
+    n.suelo = [[0, -420], [n.ancho, -420]]; n.fondo = -430; n.marea = { v: 0, espera: 0, tipo: ex.tipo || 'niebla', h0: -170 }; n.ramas.unshift([n.inicio[0] - 210, 0, n.inicio[0] + 210, 4]); n.andantes.forEach((a) => { a[1]++; }); n.inicio[1] = 10; n.resorte = null; }
   if (modo === 'bajada') { const u = n.ramas.at(-1); n.inicio = [(u[0] + u[2]) / 2, u[1] + 20]; }
   if (modo === 'noche') n.ambiente.oscuro = 300 - z * 6;
   if (modo === 'vigia') n.vigia = { per: ex.per, abre: ex.abre };

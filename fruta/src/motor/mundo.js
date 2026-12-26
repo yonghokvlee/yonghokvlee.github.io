@@ -287,7 +287,7 @@ function golpear(m, x) {
 }
 
 function pisar(m, s, vy) {
-  const j = m.j;
+  const j = m.j; if (s.tipo === 'rama' && !s.quiebra && !s.alt) m.refugio = [j.x, j.y];
   if (s.tipo === 'hongo') {
     j.vy = -(s.fuerza || 1350); j.estado = 'aire'; j.tAire = 9; j.flota = 0; s.vh = 900; s.pisada = m.t;
     ev(m, 'hongo', { s, x: j.x, y: j.y });
@@ -395,6 +395,7 @@ function moverJugador(m, e, dt) {
   } else if (j.tMemoria < F.memoria && j.doble && j.estado === 'aire') {
     j.vy = -880; j.doble = false; j.tMemoria = 9; ev(m, 'doble', { x: j.x, y: j.y });
   }
+  if (j.saltando && dentro.length && dentro.some((z) => z.tipo === 'agua' && j.x > z.x && j.x < z.x + z.w && j.y - 40 > z.y && j.y - 40 < z.y + z.h)) j.saltando = false; // en el agua un toque es una brazada entera
   if (j.saltando && !e.salto && j.vy < -200) { j.vy *= F.corte; j.saltando = false; }
   if (j.vy >= 0) j.saltando = false;
 
@@ -409,7 +410,7 @@ function moverJugador(m, e, dt) {
     for (const z of dentro) {
       if (j.x < z.x || j.x > z.x + z.w || j.y - 40 < z.y || j.y - 40 > z.y + z.h) continue;
       if (z.tipo === 'viento') { j.vx += (z.vx || 0) * dt; if (z.vy) { g += z.vy; max = 500; if (j.vy < -(z.tope || 620)) g = F.g * 0.4; } }
-      if (z.tipo === 'agua') { g = 620; max = 210; j.vx *= 1 - 1.4 * dt; j.vy *= 1 - 1.6 * dt; if (j.tMemoria < F.memoria) { j.vy = j.y - 40 < z.y + 90 ? -820 : -560; j.tMemoria = 9; ev(m, 'nada', { x: j.x, y: j.y }); } }
+      if (z.tipo === 'agua') { g = 620; max = 210; j.vx *= 1 - 1.4 * dt; j.vy *= 1 - 1.6 * dt; if (j.tMemoria < F.memoria) { j.vy = j.y - 40 < z.y + 90 ? -1000 : -560; j.tMemoria = 9; ev(m, 'nada', { x: j.x, y: j.y }); } }
       if (z.tipo === 'burbuja') { g = -600; max = 200; if (j.vy < -330) j.vy = -330; }
     }
     j.vy = Math.min(j.vy + g * dt, max);
@@ -660,8 +661,9 @@ function moverMarea(m, dt) {
     if (j.colg) soltarColgante(m); j.estado = 'aire'; j.sup = null; j.vx = 0; j.tAire = 9; j.rayo = 0; j.flota = 0; j.invul = 0.9; q.y += q.v ? 150 : 0; q.freno = 1.6;
     // Sale disparado hacia la rama seca más cercana: el susto cuesta tiempo, no el árbol.
     let mejor = null, d = 1e9; for (const s of m.sup) { if (s.tipo !== 'rama' || s.quiebra || s.meta) continue; const x = (s.p[0][0] + s.p.at(-1)[0]) / 2, y = alturaEn(s, x), e = Math.abs(x - j.x) * 0.5 + (q.y - y); if (y < q.y - 90 && e < d) { d = e; mejor = [x, y]; } }
+    if (!q.v && m.refugio) mejor = m.refugio; // niebla quieta: devuelve a la última rama pisada
     if (mejor) j.viaje = { t: 0, d: 0.7 + d / 3000, x0: j.x, y0: j.y, x1: mejor[0], y1: mejor[1] - 12, yc: Math.min(j.y, mejor[1]) - 380 }; else j.vy = -1500;
-    perderFrutas(m, pierde(m)); m.quemadas = (m.quemadas || 0) + 1; ev(m, 'marea', { x: j.x, y: j.y });
+    perderFrutas(m, q.v ? pierde(m) : 1); m.quemadas = (m.quemadas || 0) + 1; ev(m, 'marea', { x: j.x, y: j.y });
   }
 }
 
