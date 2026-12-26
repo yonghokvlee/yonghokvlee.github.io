@@ -1,13 +1,13 @@
 // La hoja del cuchubal: una sola imagen con todo lo que el grupo pregunta. A quién le toca, cuándo recibe cada quien, quién puso y quién falta.
-import { due, lack, put, debts, person, receiver, turnDate, pot, money, finished, payers, paidList, received, daysLeft, shorts } from "./logic.js";
-import { pending, news, drawText, debtText, shortLines, day } from "./msg.js";
+import { debts, receiver, pot, money, finished, received, daysLeft, shorts, seats, tally, fee } from "./logic.js";
+import { pending, news, drawText, debtText, shortLines, day, nombre as rotulo, idos } from "./msg.js";
 const C = { ink: "#221A1D", soft: "#6B5E62", line: "#E3DADD", grana: "#7A1730", pale: "#F7EEF0", off: "#E3DADD", ok: "#1E6B45", due: "#9A4A00" };
 const F = "'Alegreya Sans','Noto Sans KR','Noto Sans',system-ui,sans-serif", W = 1080, P = 64;
 
 export function drawCard(cv, g, t, { names = true } = {}) {
   const n = g.turns.length, end = finished(g), soon = pending(g), some = !end && g.pays.some(p => p.r === g.round), old = debts(g), late = !end && daysLeft(g) < 0;
-  const cols = n <= 12 ? 1 : n <= 34 ? 2 : 3, rows = Math.ceil(n / cols), rh = cols > 1 ? 88 : (old.length && names) || shorts(g).length ? 124 : n > 10 ? 92 : 104;
-  const foot = [...(g.draw && !end && !g.round ? [drawText(g, t)] : []), ...news(g, names), ...shortLines(g, t), ...(g.how ? [`${t.payTo}: ${g.how}`] : []), ...(!names && old.length ? [t.oldTotal(money(old.reduce((s, d) => s + d.a, 0)))] : [])];
+  const cols = n <= 12 ? 1 : n <= 34 ? 2 : 3, rows = Math.ceil(n / cols), rh = cols > 1 ? 100 : (old.length && names) || shorts(g).length ? 124 : n > 10 ? 92 : 104;
+  const foot = [...(g.draw && !end && !g.round ? [drawText(g, t)] : []), ...news(g, names, t), ...shortLines(g, t), ...(names ? idos(g, t) : []), ...(g.how ? [`${t.payTo}: ${g.how}`] : []), ...(!names && old.length ? [t.oldTotal(money(old.reduce((s, d) => s + d.a, 0)))] : [])];
   const c = cv.getContext("2d"); cv.width = W;
   const font = (z, w) => { c.font = `${w} ${z}px ${F}`; };
   const fit = (s, max) => { if (c.measureText(s).width <= max) return s; while (s.length > 1 && c.measureText(s + "…").width > max) s = s.slice(0, -1); return s.trimEnd() + "…"; };
@@ -20,40 +20,39 @@ export function drawCard(cv, g, t, { names = true } = {}) {
 
   // Encabezado
   c.fillStyle = C.grana; c.fillRect(0, 0, W, HEAD); const right = 0;
-  txt(`${g.name}. ${money(g.amount)} ${t.freq[g.freq]}`, P, 78, 44, "#E9CDD4", 500, W - 2 * P, "left", 34);
+  txt(`${g.name}. ${money(end ? g.amount : fee(g))} ${t.freq[g.freq]}`, P, 78, 44, "#E9CDD4", 500, W - 2 * P, "left", 34);
   if (end) { txt(t.end, P, 180, 84, "#fff", 800, W - 2 * P, "left", 44); txt(old.length ? t.oldTotal(money(old.reduce((s, d) => s + d.a, 0))) : t.allClear, P, 244, 42, "#fff"); }
   else {
     const title = t.gets + " " + receiver(g).name; font(92, 800); const big = c.measureText(title).width <= W - 2 * P - right;
-    if (big) txt(title, P, 176, 92, "#fff", 800, W - 2 * P - right); else { txt(t.gets, P, 130, 40, "#fff"); txt(receiver(g).name, P, 184, 64, "#fff", 800, W - 2 * P - right, "left", 34); }
+    if (big) txt(title, P, 176, 92, "#fff", 800, W - 2 * P - right); else { txt(t.gets, P, 128, 42, "#fff"); txt(receiver(g).name, P, 192, 64, "#fff", 800, W - 2 * P - right, "left", 34); }
     txt(`${money(pot(g))}, ${day(g, g.round, t, { weekday: "long", day: "numeric", month: "long" })}`, P, 254, 56, "#fff", 500, W - 2 * P - right, "left", 38);
-    if (some) { const a = payers(g).length, b = paidList(g).length; txt(`${t.paidOf(b, a)}. ${t.gathered(money(received(g)), money(pot(g)))}`, P, 332, 52, "#fff", 800, W - 2 * P, "left", 34); partes(c, P, 358, W - 2 * P, 16, a, b); }
+    if (some) { const { n: a, p: b, d } = tally(g); txt(`${t.paidOf(b, a, d)}. ${t.gathered(money(received(g)), money(pot(g)))}`, P, 332, 52, "#fff", 800, W - 2 * P, "left", 34); partes(c, P, 358, W - 2 * P, 16, a, b); }
   }
 
   // La lista
   const gap = 40, cw = (W - 2 * P - gap * (cols - 1)) / cols, one = cols === 1, z = one ? 54 : cols === 2 ? 40 : 30, SW = 230, DX = SW + 20;
   for (let k = 0; k < cols; k++) if (one) { txt(t.colGets, P + cw - (some || soon ? DX : 0), HEAD + 56, 38, C.soft, 500, 240, "right"); if (some || soon) txt(t.cuota, P + cw, HEAD + 56, 38, C.soft, 500, SW, "right", 24); }
-  const said = new Set();
-  g.turns.forEach((id, i) => {
-    const X = P + Math.floor(i / rows) * (cw + gap), Y = TOP + (i % rows) * rh, b = Y + rh * .64, p = person(g, id), first = !said.has(id); said.add(id);
-    const d = names && first && old.find(x => x.p.id === id), falta = !end && first ? lack(g, id) : 0, corto = shorts(g).find(h => h.r === i), puso = !end && first && due(g, id) > 0 && !falta;
+  if (!one) txt(t.fechaCol, P, HEAD + 56, 36, C.soft);
+  for (const s of seats(g)) {
+    const { i, q, first, falta, parte, varios, ok: puso } = s, quien = rotulo(s, t), X = P + Math.floor(i / rows) * (cw + gap), Y = TOP + (i % rows) * rh, b = Y + rh * .64;
+    const d = names && first && old.find(x => x.p === q), corto = shorts(g).find(h => h.r === i), dice = falta && names && soon;
     if (i === g.round) { c.fillStyle = C.pale; c.fillRect(X - 20, Y, cw + 40, rh); }
     txt(String(i + 1), X, b, z, C.grana, 800); const x = X + z * 1.4;
     if (one) {
-      const dx = some || soon ? DX : 0, nameMax = cw - dx - 185 - z * 1.4; nombre(p.name, x, b, z, nameMax, i === g.round ? 800 : 500, !!(d || corto));
+      const dx = some || soon ? DX : 0, nameMax = cw - dx - 185 - z * 1.4; nombre(quien, x, b, z, nameMax, i === g.round ? 800 : 500, !!(d || corto));
       if (d) txt(debtText(g, d, t), x, b + 28, 40, C.due, 800, nameMax + 170, "left", 32); else if (corto) txt(t.porRecibir(money(corto.a)), x, b + 28, 40, C.ink, 500, nameMax, "left", 32);
       txt(day(g, i, t), X + cw - dx, b - (d ? 16 : 0), 46, i < g.round ? C.soft : C.ink, 500, 175, "right", 34);
-      if (puso) tick(c, X + cw - 50, b - 17, 46, C.ok); else if (falta && names && soon) txt(put(g, id) || due(g, id) > g.amount ? t.missing(money(falta)) : t.solo, X + cw, b, 46, late ? C.due : C.soft, late ? 800 : 500, SW, "right", 34); else if (falta && names && put(g, id)) txt(t.putP(money(put(g, id))), X + cw, b, 44, C.soft, 500, SW, "right", 34);
+      if (puso) tick(c, X + cw - 50, b - 17, 46, C.ok); else if (dice) txt(parte || varios ? t.missing(money(falta)) : t.solo, X + cw, b, 46, late ? C.due : C.soft, late ? 800 : 500, SW, "right", 34); else if (names && parte) txt(t.putP(money(parte)), X + cw, b, 44, C.soft, 500, SW, "right", 34);
     } else {
-      const st = d ? money(d.a + falta) : falta && names && soon ? (put(g, id) || due(g, id) > g.amount ? money(falta) : t.solo) : "", dt = turnDate(g, i).toLocaleDateString(t.loc, { day: "numeric", month: "short" });
-      font(z * .84, 500); const dw = c.measureText(dt).width, sw = puso && !st ? 40 : st ? c.measureText(st).width + 12 : 0;
-      txt(p.name, x, b - 14, z, C.ink, i === g.round ? 800 : 500, cw - z * 1.4 - sw, "left", z * .75); txt(dt, x, b + 18, z * .8, C.soft, 500, dw);
-      if (puso && !st) tick(c, X + cw - 34, b - 12, 30, C.ok); else if (st) txt(st, X + cw, b - 2, z * .9, d || late ? C.due : C.soft, 800, sw, "right");
+      const st = d ? t.debeC(money(d.a + (dice || daysLeft(g) <= 0 ? falta : 0))) : dice ? (parte || varios ? t.missing(money(falta)) : t.solo) : names && parte ? t.putP(money(parte)) : "", dt = day(g, i, t), z2 = z * .86;
+      txt(quien, x, b - 14, z, C.ink, i === g.round ? 800 : 500, cw - z * 1.4 - (puso ? 44 : 0), "left", z * .75); if (puso) tick(c, X + cw - 34, b - 20, 30, C.ok);
+      const dw = txt(dt, x, b + 21, z2, C.soft, 500, cw * .4, "left", z * .7); if (st) txt(st, X + cw, b + 21, z2, d || late ? C.due : C.soft, d || late ? 800 : 500, cw - z * 1.4 - dw - 14, "right", z * .65);
     }
     c.fillStyle = C.line; c.fillRect(X, Y + rh - 2, cw, 2);
-  });
+  }
 
   let y = TOP + rows * rh + 62; for (const l of lines) { txt(l, P, y, 46); y += 58; }
-  txt(`${t.al(new Date().toLocaleDateString(t.loc, { day: "numeric", month: "short" }))}. ${t.made}`, W - P, H - 48, 28, C.soft, 500, 700, "right", 22); return cv;
+  txt(`${t.al(new Date().toLocaleDateString(t.loc, { day: "numeric", month: "short" }))}. ${t.made}`, W - P, H - 46, 34, C.soft, 500, 700, "right", 22); return cv;
 }
 /** Una parte por persona, llena la de quien ya puso. */
 function partes(c, x, y, w, h, n, p) { const gap = n > 1 ? Math.min(8, w / n * .3) : 0, a = (w - gap * (n - 1)) / n; for (let i = 0; i < n; i++) { c.fillStyle = i < p ? "#fff" : "#9E4A60"; c.fillRect(x + i * (a + gap), y, a, h); } }
