@@ -1,0 +1,908 @@
+import * as C from './calculo.js';
+import { t, poner, ponerPais, palabras, LENGUAS, textos } from './i18n.js';
+import { icono } from './iconos.js';
+import { dibujar, cargar, olvidar, encuadre, asa, carasDe } from './escena.js';
+import { F, USA } from './fuentes.js';
+import * as K from './cuarto.js';
+import { imagen } from './hoja.js';
+import { repartir, comprado } from './etapas.js';
+import { vale, sinValor, gasto, cosas, reunir, desmarcar, ponerPrecio, alDia } from './libro.js';
+
+const $ = s => document.querySelector(s), app = $('#app'), hoja = $('#hoja'), CLAVE = 'alhilo1';
+const TIPOS = Object.keys(C.NUEVO), LIM = { largo: [0.4, 60], alto: [0.2, 12], ancho: [0.4, 60] };
+// es-MX o es-CO dicen otro país; "es", es-US y es-419 no dicen nada y se quedan en Guatemala
+const paisDe = l => (/^es-(?!GT|US|419)/i.test(l) ? 'otro' : 'gt');
+const inicial = () => ({ modo: 'cuarto', ed: {}, pais: paisDe(navigator.language || ''), saco: /^es-MX/i.test(navigator.language || '') ? 50 : 42.5, lang: LENGUAS.find(l => (navigator.language || '').startsWith(l)) || 'es', activo: 'cuarto', t: Object.fromEntries(TIPOS.map(k => [k, C.NUEVO[k]()])), lista: [], precio: {}, pide: {}, mezcla: 'm13', sacos: 1, jalo: false });
+let S = inicial();
+try {
+  const g = JSON.parse(localStorage.getItem(CLAVE));
+  if (g && Array.isArray(g.lista)) { S = { ...S, ...g, t: { ...S.t, ...g.t } }; S.lista = S.lista.filter(x => x && TIPOS.includes(x.t?.tipo)); }
+} catch { /* datos dañados: se empieza limpio */ }
+// Lo que alguien revisó vale para esas medidas: si cambian, el tramo vuelve a ser de ejemplo hasta preguntar otra vez
+const huella = o => { const b = S.lista.find(x => x.id === o.para), { a, b: b2, largo, piezas, varilla, varillas, estribo, cada, traslape, forma } = o; return [a, b2, largo, piezas / (b?.n || 1), varilla, varillas, estribo, cada, traslape, forma || 'recto', o.que === 'cimiento' ? b?.t.bajo : 0, (o.que || 'columna') === 'columna' && b ? [b.t.largo, b.t.ancho] : ''].join(); };
+const marcar = (o, v) => { if (v) { delete o.ej; o.vio = v; o.visto = huella(o); } else { o.ej = true; delete o.vio; delete o.visto; } delete o.vuelve; };
+function caducar() { let n = 0; for (const x of S.lista) if (x.t.vuelve?.visto === huella(x.t)) { marcar(x.t, x.t.vuelve.vio); if (S.ed.columna === x.id) marcar(S.t.columna, x.t.vio); } else if (x.t.vio && x.t.visto !== huella(x.t)) { const { vio, visto } = x.t; marcar(x.t); x.t.vuelve = { vio, visto }; n++; if (S.ed.columna === x.id) { marcar(S.t.columna); const c = document.querySelector('[data-c=mia]'); if (c) c.checked = false; } } if (n) setTimeout(() => aviso(t('caduco')), 60); }
+const guardar = () => { const x = enlazado(); if (x) { const antes = x.t; x.t = structuredClone(T()); seguir(x, antes); } caducar(); const ob = S.obras?.find(o => o.id === S.obra); if (ob) Object.assign(ob, { lista: S.lista, pide: S.pide }); try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch { /* sin espacio */ } };
+S.ed ??= {}; poner(S.lang); ponerPais(S.pais); C.ponerSaco(S.saco);
+
+let vista = 'inicio', prog = 0, vibra = 0, cuadro = null, Q = null;
+const T = () => S.t[S.activo];
+// Lo que ya está en la lista se sigue ajustando solo: no hay que volver a agregarlo
+function enlazado() { const id = S.ed?.[S.activo]; return id && S.lista.find(x => x.id === id); }
+// Al volver a abrir la app o cambiar de obra, el cuarto y la pared en pantalla son los de la lista: así no se cuentan dos veces
+function retomar() { for (const k of ['cuarto', 'pared']) { const x = S.lista.find(q => q.id === S.ed[k]) || S.lista.findLast(q => q.t.tipo === k); if (x) { S.ed[k] = x.id; S.t[k] = structuredClone(x.t); } else delete S.ed[k]; } }
+// Si cambia el cuarto, cambian con él su cimiento, sus soleras y sus columnas, menos lo que la persona escribió a mano
+function seguir(x, antes, n0 = x.n) {
+  if (!esBase(x)) return; for (const o of S.lista.filter(q => esTramo(q) && q.t.para === x.id)) { o.t = seguido(o.t, x, antes, x.t, n0); if (S.ed.columna === o.id) S.t.columna = structuredClone(o.t); }
+}
+function seguido(o, x, antes, ahora, n0 = x.n) {
+  const q = o.que || 'columna', a = tramoPara(q, { id: x.id, t: antes }), b = tramoPara(q, { id: x.id, t: ahora }), v = o.piezas / n0, r = { ...o, piezas: Math.round((v === a.piezas ? b.piezas : v) * x.n) || 1 };
+  if (o.largo === a.largo) r.largo = b.largo; for (const k of ['a', 'b']) if (o[k] === a[k]) r[k] = b[k]; return r;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const num = (n, d = 2) => String(+n.toFixed(d));
+const miles = n => { const [e, d] = String(n).split('.'); return e.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (d ? '.' + d : ''); };
+const medio = n => (n % 1 ? (n > 1 ? Math.floor(n) : '') + '½' : miles(n));
+const cuarto = n => { const r = Math.round(n * 4) / 4, e = Math.floor(r), f = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[r - e] || ''; return (e || !f ? e : '') + f; };
+
+const esLam = id => /^l\d/.test(id), nom = id => (esLam(id) ? t('lam', id.slice(1)) : t(id === 'costanera' ? 'costaneras' : id));
+const esBlock = id => id[0] === 'b', base = id => id.replace('m', ''), esVar = id => /^v\d$/.test(id);
+function unidad(id, n) {
+  if (esBlock(id)) return t(n === 1 ? 'u_block1' : 'u_block');
+  if (id === 'arena' || id === 'piedrin') return t('u_m3');
+  if (id === 'ceramica') return t('u_m2');
+  const k = 'u_' + (esVar(id) ? 'varilla' : esLam(id) ? 'lam' : id); return t(n === 1 ? k + '1' : k);
+}
+const cantidad = (id, n) => (id === 'arena' || id === 'piedrin' ? medio(n) : miles(+n.toFixed(1)));
+const detalle = id => (esBlock(id) ? t('d_block', id.endsWith('m') ? C.BLOCKS[base(id)].medida.replace('39', '19') : C.BLOCKS[id].medida) : id === 'cemento' ? t('d_cemento', S.saco) : esVar(id) || id === 'costanera' ? t(id === 'costanera' ? 'd_costanera' : 'd_varilla') : id === 'pegamento' || id === 'tornillo' ? t('d_' + id) : id === 'ceramica' ? piezas() : esLam(id) ? `${num(id.slice(1) * 0.3048)} m, ${clase()}` : '') + especie(id);
+// Lo que la ferretería siempre pregunta: calibre, medida de la costanera, grado del hierro y cuánto trae la caja de piso
+const ESP = { cal: ['0.45 mm (26)', '0.31 mm (28)', '0.23 mm (28 milimétrica)'], cos: ['3 × 2"', '4 × 2"', '5 × 2"', '6 × 2"'], grado: ['40', '60'] };
+const queEs = id => (esLam(id) ? 'cal' : id === 'costanera' ? 'cos' : /^v[3-6]$/.test(id) ? 'grado' : id === 'ceramica' ? 'caja' : ''), esp = () => (obra().esp ??= {});
+function especie(id) { const k = queEs(id), v = k && esp()[k]; if (!v) return ''; if (k !== 'caja') return ', ' + t('e_' + k, v); const n = pedido()[id] || 0; return ', ' + t('e_caja', Math.ceil(n / v - 1e-6), num(v)); }
+// Ondulada o acanalada: la ferretería lo pregunta
+const clase = () => [...new Set(S.lista.filter(x => x.t.techo || x.t.tipo === 'techo').map(x => t(x.t.lamina || 'ond').toLowerCase()))].join(', ');
+// Cuántas piezas de cerámica son, por tamaño
+function piezas() {
+  const o = {}; for (const x of S.lista) if (x.t.tipo === 'ceramica' || x.t.ceramica) { const l = x.t.pieza || 45; o[l] = (o[l] || 0) + (C.calcular(x.t).m.ceramica || 0) * x.n; }
+  return Object.entries(o).map(([l, m2]) => t('d_piezas', miles(Math.ceil(m2 / (l / 100) ** 2 - 1e-6)), l)).join(', ');
+}
+
+// ---------- Calcular ----------
+const ajustesB = () => `<button class="ic" data-a="ajustes" aria-label="${t('ajustes')}">${icono('ajustes')}</button>`;
+const cabeza = titulo => `<header><button class="ic atras" data-a="ir" data-v="${vuelta ? 'lista' : 'inicio'}" aria-label="${t('volver')}">${icono('atras')}</button><h1>${titulo}</h1>${ajustesB()}</header>`;
+function lienzoChico(c, j, p) { const k = Math.min(3, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== w * k) { c.width = w * k; c.height = h * k; } const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); dibujar(g, w, h, j, encuadre(j, w, h, true), { prog: p, mudo: true }); }
+const IMG = f => window.FOTOS?.[f] || `img/${f}.webp`;
+const cubetas = (n, f) => { let h = ''; for (let i = 0; i < Math.ceil(n - 0.01); i++) h += `<img src="${IMG(f)}" alt="" width="54" height="54" ${n - i < 0.99 ? 'class="parte"' : ''}>`; return h; };
+const FOTO = id => (esLam(id) ? 'lamina' : esBlock(id) && id.endsWith('m') ? 'medio' : id);
+const foto = id => `<img src="${IMG(FOTO(id))}" alt="" width="56" height="56">`;
+
+// ---------- Inicio ----------
+// Cimiento, columnas y soleras de un cuarto no cuentan como otro trabajo
+const cuantosTrabajos = () => S.lista.filter(x => !(esTramo(x) && S.lista.some(b => b.id === x.t.para))).length;
+const cima = () => `<header><b class="marca">Al Hilo</b>${S.obras.length > 1 ? `<button class="enobra" data-a="obras"><span>${esc(nombreObra(obra()))}</span>${icono('abajo')}</button>` : ''}<button class="ic lis" data-a="ir" data-v="lista" aria-label="${t('lista')}">${icono('lista')}${S.lista.length ? `<em>${cuantosTrabajos()}</em>` : ''}</button>${ajustesB()}</header>
+  <div class="modos" role="group" aria-label="${t('que')}">${['cuarto', 'pared', 'otro'].map(m => `<button data-a="modo" data-v="${m}" aria-pressed="${m === S.modo}">${t('m_' + m)}</button>`).join('')}</div>${filaSigue()}${filaOtras()}`;
+function pintarInicio() {
+  if (S.modo === 'otro') pintarOtro(); else { S.activo = S.modo; if (S.modo === 'cuarto') pintarCuarto(); else pintarCalcular(); }
+}
+// Dónde va cada letrero sobre el dibujo, en % (arte/casa.py)
+const PUNTOS = { techo: [45, 21], repello: [66, 38], ceramica: [72, 52], columna: [83, 68], solera: [70, 25], cimiento: [38, 60], piso: [57, 82], mezcla: [18, 72] };
+function pintarOtro() {
+  app.innerHTML = `${cima()}<p class="que2">${t('que2')}</p>
+  <div class="obra3"><img class="casa" src="${IMG('casa')}" alt="" width="1080" height="939">${Object.entries(PUNTOS).map(([k, [x, y]]) => `<button data-a="${k === 'mezcla' ? 'ir' : 'tipo'}" data-v="${k}" style="left:${x}%;top:${y}%" aria-label="${t(PARTES.includes(k) ? 'q_' + k : k)}"><b>${t(PARTES.includes(k) ? 'q_' + k : 'c_' + k)}</b></button>`).join('')}</div>`;
+  acomodar();
+}
+const barra = () => (enlazado() ? `<div class="accion dos"><button class="sec" data-a="otro">${t('aparte')}</button><button class="pri" data-a="agregar">${t('verlista')}</button></div>` : `<div class="accion"><button class="pri" data-a="agregar">${t('hacerlista')}</button></div>`);
+
+// ---------- El cuarto a la medida ----------
+let QC = null, etapa = 4, ps = null, vezC = 0;
+function pintarCuarto() {
+  const j = T();
+  app.innerHTML = `${cima()}<div class="plano"><canvas aria-hidden="true"></canvas>${['largo', 'ancho', 'alto'].map(k => `<button class="tira" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true" class="f-${k}"><path d="M4 12h16M9 7l-5 5l5 5M15 7l5 5l-5 5"/></svg><b></b></button>`).join('')}</div>
+  <p class="jale"></p>
+  <section class="compra"><h2>${t('comprar')}</h2><div class="ops entero" role="group">${[1, 0].map(v => `<button data-a="entero" data-v="${v}"><b>${t(v ? 'entero' : 'sinestr')}</b><small></small></button>`).join('')}</div><button class="sin" data-a="verfaltas"></button><ul class="mosaico"></ul><button class="enl" data-a="comparar">${t('comparar')}</button></section>
+  <section class="campos otras"><fieldset><legend>${t('lleva')}</legend><div class="lleva">${['piso', 'techo', 'repello', 'ceramica'].map(k => `<button data-a="parte" data-v="${k}" aria-pressed="${!!j[k]}">${icono('visto')}${t('p_' + k)}</button>`).join('')}</div><p class="nota" id="n-alta"></p></fieldset>
+  <div class="par">${campo('puertas', j.puertas, '', 1)}${campo('ventanas', j.ventanas, '', 1)}</div><p class="nota ojo2" id="n-caben" role="status"></p>
+  <fieldset><legend>${t('tipoblock')}</legend>${opciones('block', [['b14', '14 cm'], ['b19', '19 cm']], j.block)}</fieldset>${campo('bajo', j.bajo || 0, '', 1)}<p class="nota" id="n-bajo"></p>
+  <div class="faltas"></div><button class="enl" data-a="como">${t('como')}</button></section>${barra()}`;
+  medirCuarto(); ponerTiras(); mosaico(); construir(0);
+}
+function medirCuarto() {
+  const z = app.querySelector('.plano'); if (!z) return; const c = z.querySelector('canvas'), k = Math.min(2, devicePixelRatio || 1), W = z.clientWidth, H = z.clientHeight; if (!W) return;
+  c.width = W * k; c.height = H * k; c.getContext('2d').setTransform(k, 0, 0, k, 0, 0); QC = K.encuadreCuarto(T(), W, H); ps = null; trazarCuarto();
+}
+function trazarCuarto() {
+  const z = app.querySelector('.plano'); if (!z || !QC) return; const c = z.querySelector('canvas'), W = z.clientWidth, H = z.clientHeight, k = c.width / W, j = T(); ps ??= K.paredes(j);
+  K.ponerBase(k); K.ponerCaras(carasDe()); K.dibujarCuarto(c.getContext('2d'), W, H, j, QC, etapa, { ps, est: estructura() });
+  // Cada medida junto a su lado; en pantallas chicas o con letra grande se separan para no encimarse
+  const a = K.asas(j, QC), bs = Object.fromEntries([...z.querySelectorAll('.tira')].map(b => [b.dataset.k, b])), an = {}, al = bs.largo.offsetHeight;
+  for (const k in bs) { bs[k].lastChild.textContent = `${j[k].toFixed(2)} m`; bs[k].setAttribute('aria-label', `${t(k)}: ${j[k].toFixed(2)} m`); an[k] = bs[k].offsetWidth / 2; a[k] = [Math.min(W - an[k] - 6, Math.max(an[k] + 6, a[k][0])), Math.min(H - al / 2 - 4, Math.max(al / 2 + 4, a[k][1]))]; }
+  const cruza = an.largo + an.ancho + 6 - (a.ancho[0] - a.largo[0]); if (cruza > 0) { a.largo[0] = Math.max(an.largo + 6, a.largo[0] - cruza / 2); a.ancho[0] = Math.min(W - an.ancho - 6, a.largo[0] + an.largo + an.ancho + 6); }
+  a.alto[1] = Math.max(al / 2 + 4, Math.min(a.alto[1], a.ancho[1] - al - 4)); for (const k in bs) bs[k].style.transform = `translate(-50%,-50%) translate(${a[k][0]}px,${a[k][1]}px)`;
+}
+// Levanta la casa desde una etapa: piso, paredes, repello y techo
+function construir(desde) {
+  const yo = ++vezC, j = T(), tramos = [[0, j.piso ? 450 : 1], [1, 1100], [2, j.repello ? 600 : 1], [3, j.techo ? 700 : 1]].filter(([e]) => e >= desde); if (quieto()) { etapa = 4; trazarCuarto(); return; }
+  const t0 = performance.now(); let antes = 0; const f = h => { if (yo !== vezC || !app.querySelector('.plano')) return; if (h - antes < 30) { requestAnimationFrame(f); return; } antes = h; let r = Math.max(0, h - t0); etapa = 4; for (const [e, d] of tramos) { if (r < d) { etapa = e + r / d; break; } r -= d; } trazarCuarto(); if (etapa < 4) requestAnimationFrame(f); else if (!S.visto) demostrar(yo); }; requestAnimationFrame(f);
+}
+// La primera vez la casa crece sola un momento: así se ve qué hacen los botones
+function demostrar(yo) {
+  const j = T(), l0 = j.largo, y0 = scrollY, b = app.querySelector('.tira[data-k=largo]'); b.classList.add('muestra'); const t0 = performance.now() + 350;
+  const fin = () => { j.largo = l0; ps = null; b.classList.remove('muestra'); };
+  const f = h => { if (yo !== vezC || !b.isConnected) return fin(); if (Math.abs(scrollY - y0) > 8) { fin(); mosaico(); trazarCuarto(); S.visto = true; return; } const s = Math.max(0, h - t0) / 1900; if (s >= 1) { fin(); mosaico(); trazarCuarto(); S.visto = true; guardar(); return; } const v = +(l0 + 0.8 * Math.sin(Math.PI * s)).toFixed(1); if (v !== j.largo) { j.largo = v; ps = null; mosaico(); trazarCuarto(); } requestAnimationFrame(f); }; requestAnimationFrame(f);
+}
+const LIMC = { largo: [1, 30], ancho: [1, 20], alto: [1, 6] };
+const ponerC = (k, v) => { T().medida = true; T()[k] = +Math.min(LIMC[k][1], Math.max(LIMC[k][0], v)).toFixed(2); ps = null; };
+function mosaico() {
+  const u = app.querySelector('.mosaico'); if (!u) return; const xs = conjunto(), m = cuenta(xs), me = deEjemplo(xs), sola = enlazado() && compras().length && S.lista.every(x => x.id === enlazado().id || x.t.para === enlazado().id), queda = sola && porComprar('').length ? resta('') : null, ids = C.ORDEN.filter(i => m[i]), firma = ids.join();
+  const h2 = app.querySelector('.compra h2'); if (h2) h2.textContent = t(queda ? 'lefalta' : sola ? 'lista' : compras().length ? 'lleva' : 'comprar');
+  const es = estado(), solo = cuenta([{ id: '-', n: enlazado()?.n || 1, t: { ...T(), entero: false, bajo: es ? 0 : T().bajo } }], {}).cemento || 0, lleno = es === 1 ? m.cemento : cuenta(conjunto(true)).cemento;
+  for (const b of app.querySelectorAll('.entero button')) { const n = +b.dataset.v ? lleno : solo; b.setAttribute('aria-pressed', +b.dataset.v === es); b.lastChild.textContent = sola ? '' : t('desacos', n, unidad('cemento', n)); }
+  const si = app.querySelector('.sigue'); if (si) si.outerHTML = filaSigue();
+  if (u.dataset.f !== firma) { u.dataset.f = firma; u.innerHTML = ids.map(id => `<li data-id="${id}">${foto(id)}<b></b><span>${nom(id)}</span></li>`).join(''); }
+  const e = enlazado(), con = e && [...new Set(S.lista.filter(x => x.t.para === e.id).map(x => t('q_' + (x.t.que || 'columna')).toLowerCase()))].join(', '), em = app.querySelector('.lis em'); const co = cortas()[0], ja = app.querySelector('.jale'); ja.classList.toggle('ojo2', !!co); ja.textContent = co ? t('crecio', t('el_' + co), porComprar(co).map(cosa).join(', ')) : t(con ? 'solotodo' : e ? 'solo' : 'jale', con); if (em) em.textContent = cuantosTrabajos();
+  avisarFalta(); const p = K.puestos(T()), j = T(), c = $('#n-caben'), al = $('#n-alta'); if (c) c.textContent = p.puertas < j.puertas || p.ventanas < j.ventanas ? t('caben', p.puertas, p.ventanas) : '';
+  if (al) al.textContent = j.techo ? t('alta', num(j.alto + K.subida(j))) + (techoLargo(j) ? ' ' + t('techolargo') : '') : '';
+  for (const li of u.children) { const id = li.dataset.id; li.className = me[id] ? 'ej' : ''; const n = queda ? queda[id] || 0 : m[id], b = li.querySelector('b'), h = !n ? icono('visto') : `${cantidad(id, n)}<i> ${unidad(id, n)}</i>`; if (b.dataset.h !== h) { b.className = n > 999 ? 'mil' : ''; b.innerHTML = b.dataset.h = h; } }
+}
+function encajar() {
+  const z = app.querySelector('.plano'); if (!z) return; const a = { ...QC }, n = K.encuadreCuarto(T(), z.clientWidth, z.clientHeight), yo = ++vezC, t0 = performance.now(); etapa = 4; if (quieto()) { QC = n; trazarCuarto(); return; }
+  const f = h => { if (yo !== vezC || !z.isConnected) return; const k = Math.min(1, Math.max(0, h - t0) / 320), s = 1 - (1 - k) ** 3; for (const q in n) QC[q] = a[q] + (n[q] - a[q]) * s; trazarCuarto(); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
+}
+function ponerTiras() {
+  for (const b of app.querySelectorAll('.tira')) {
+    const k = b.dataset.k; let d = null, movio = false;
+    b.onpointerdown = e => { b.setPointerCapture(e.pointerId); vezC++; etapa = 4; S.visto = true; app.querySelector('.muestra')?.classList.remove('muestra'); trazarCuarto(); d = { x: e.clientX, y: e.clientY, v: T()[k] }; movio = false; };
+    b.onpointermove = e => {
+      if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (!movio && Math.hypot(dx, dy) < 7) return; movio = true; b.classList.add('jala');
+      const paso = k === 'alto' ? 0.2 : 0.1, v = d.v + (k === 'largo' ? dx * 0.866 + dy * 0.5 : k === 'ancho' ? dx * 0.866 - dy * 0.5 : -dy) * 0.6 / QC.e, antes = T()[k], f0 = K.punto(QC, T().largo, T().ancho); ponerC(k, Math.round(v / paso) * paso); if (T()[k] === antes) return;
+      if (k === 'ancho') { const f1 = K.punto(QC, T().largo, T().ancho); QC.x0 += f0[0] - f1[0]; QC.y0 += f0[1] - f1[1]; } navigator.vibrate?.(4); mosaico(); trazarCuarto();
+    };
+    b.onpointerup = b.onpointercancel = () => { if (!d) return; d = null; b.classList.remove('jala'); if (movio) { guardar(); encajar(); } };
+    b.onclick = () => { if (!movio) hojaMedidas(k); };
+    b.onkeydown = e => { const s = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!s) return; e.preventDefault(); ponerC(k, T()[k] + s * (k === 'alto' ? 0.2 : 0.1)); mosaico(); guardar(); encajar(); };
+  }
+}
+function hojaMedidas(k) { const j = T(); abrir(`<div class="tresm">${['largo', 'ancho', 'alto'].map(q => campo(q, j[q].toFixed(2), 'm', q === 'alto' ? 0.2 : 0.1)).join('')}</div><button class="pri" data-a="cerrar">${t('listo')}</button>`, t('mide')); $(`#hoja #c-${k}`).focus(); }
+
+// Con letra muy grande los letreros chocarían: entonces pasan a una cuadrícula debajo del dibujo.
+function acomodar() {
+  const o = app.querySelector('.obra3'); if (!o) return; o.classList.remove('abajo'); const w = o.clientWidth;
+  const r = [...o.querySelectorAll('button b')].map(b => b.getBoundingClientRect()), x0 = o.getBoundingClientRect().left;
+  if (r.some((a, i) => a.left < x0 + 4 || a.right > x0 + w - 4 || r.some((b, k) => k > i && a.left < b.right + 2 && b.left < a.right + 2 && a.top < b.bottom + 2 && b.top < a.bottom + 2))) o.classList.add('abajo');
+}
+function pintarCalcular() {
+  app.innerHTML = `${vista === 'inicio' ? cima() : cabeza(t(S.activo === 'columna' ? 'q_' + (T().que || 'columna') : S.activo))}
+  <section class="obra"><div class="lienzo"><canvas></canvas><div class="vanos"></div>
+    <button class="asa" aria-label="${t('hilo')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M10.500 7H17v6.500M13.500 17H7v-6.500"/></svg></button></div>
+    ${S.jalo || S.activo === 'columna' ? '' : `<p class="pista${C.NUEVO[S.activo]().alto ? '' : ' clara'}">${t('hilo')}</p>`}</section>
+  ${enlazado() ? `<p class="jale">${t('solo')}</p>` : T().para && S.lista.some(b => b.id === T().para) ? `<p class="jale">${t('parade', corta(S.lista.find(b => b.id === T().para)))}</p>` : ''}<section class="campos medidas"></section>
+  <section class="compra"><h2>${t(compras().length ? 'lleva' : 'comprar')}</h2><div class="cifra" aria-live="polite"></div><div class="resto"></div></section><section class="campos otras"></section>
+  ${barra()}`;
+  cuadro = app.querySelector('canvas'); ponerAsa(); campos(); medir(); resultado(); animar(true);
+}
+const campo = (k, valor, uni, paso, rotulo = t(k)) => `<div class="campo"><label for="c-${k}">${rotulo}</label><div class="num"><button data-a="paso" data-k="${k}" data-v="${-paso}" aria-label="${t('menos')}: ${rotulo}">${icono('menos')}</button><span class="caja"><input id="c-${k}" data-k="${k}" placeholder="0" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${valor}"><i>${uni}</i></span><button data-a="paso" data-k="${k}" data-v="${paso}" aria-label="${t('mas')}: ${rotulo}">${icono('mas')}</button></div></div>`;
+const opciones = (k, ls, actual) => `<div class="ops${ls.length > 4 ? ' tres' : ''}" role="group">${ls.map(([v, n, s]) => `<button data-a="pon" data-k="${k}" data-v="${v}" aria-pressed="${String(v) === String(actual)}"><b>${n}</b>${s ? `<small>${s}</small>` : ''}</button>`).join('')}</div>`;
+const prop = m => C.MEZCLAS[m].partes.join(':');
+const mezclas = ls => `<fieldset><legend>${t('proporcion')} <small>${t(ls[0][0] === 'm' ? 'pr3' : 'pr4')}</small></legend>${opciones('mezcla', ls.map(m => [m, prop(m), t('k_' + m)]), T().mezcla)}</fieldset>`;
+const varillas = (k, desde = 0) => opciones(k, [['', t('sin')], ...['v2', 'v3', 'v4', 'v5', 'v6'].slice(desde).map(v => [v, PULG[v]])], T()[k]);
+let abierto = false;
+function campos() {
+  const j = T(), m = (k, p = 0.1, r) => campo(k, j[k].toFixed(2), 'm', p, r); let med, ver = [], mas = [];
+  if (S.activo === 'pared') {
+    med = `<div class="par">${m('largo')}${m('alto', 0.2)}</div><p class="nota" id="n-corte"></p>`;
+    ver = [`<div class="fila"><button data-a="vano" data-v="puerta">${icono('mas')}${t('puerta')}</button><button data-a="vano" data-v="ventana">${icono('mas')}${t('ventana')}</button></div><p class="nota ojo2" id="n-vanos" role="status"></p>`,
+      `<fieldset><legend>${t('tipoblock')}</legend>${opciones('block', ['b14', 'b19', 'b9'].map(b => [b, { b14: '14 cm', b19: '19 cm', b9: '9 cm' }[b]]), j.block)}${j.block === 'b9' ? `<p class="nota">${t('nocarga')}</p>` : ''}</fieldset>`,
+      `${campo('bajo', j.bajo || 0, '', 1)}<p class="nota" id="n-bajo"></p>`, `<div class="faltas"></div><button class="enl" data-a="repellar">${t('repellarla')}</button>`];
+    mas = [mezclas(['m13', 'm14']), `<label class="sino"><input type="checkbox" data-c="medios" ${j.medios ? 'checked' : ''}><span></span>${t('medios')}</label>`];
+  } else if (S.activo === 'piso') {
+    med = `<div class="par">${m('largo')}${m('ancho')}${campo('grueso', num(j.grueso), 'cm', 1)}</div>`;
+    ver = [`<fieldset><legend>${t('hierrop')}</legend><p class="nota">${t('hierrot')}</p>${varillas('varilla')}${j.varilla ? campo('cada', j.cada || '', 'cm', 5) : ''}${j.varilla ? campo('traslape', j.traslape || 0, 'cm', 5) + `<p class="nota">${t('traslape0')}</p>` : ''}</fieldset>`]; mas = [mezclas(['c123', 'c122', 'c133'])];
+  } else if (S.activo === 'columna') {
+    med = `${opciones('que', ['columna', 'solera', 'cimiento'].map(q => [q, t('q_' + q)]), j.que || 'columna')}<p class="nota">${t(S.mio?.[j.que || 'columna'] ? 'comoantes' : 'ejemplo')}</p><div class="par">${campo('a', j.a, 'cm', 1, t((j.que || 'columna') === 'columna' ? 'alolargo' : 'ancho'))}${campo('b', j.b, 'cm', 1, t((j.que || 'columna') === 'columna' ? 'gruesopared' : 'alto'))}</div><div class="par">${m('largo', 0.1, t((j.que || 'columna') === 'columna' ? 'alto' : 'largo'))}${campo('piezas', j.piezas, '', 1)}</div>`;
+    ver = [`<fieldset><legend>${t('hierrop')}</legend><p class="nota">${t('hierrot')}</p>${varillas('varilla', 1)}${j.varilla ? campo('varillas', j.varillas || '', '', 1, t('cuantas')) : ''}${j.varilla ? campo('traslape', j.traslape || 0, 'cm', 5) + `<p class="nota">${t('traslape0')}</p>` : ''}</fieldset><fieldset><legend>${t('estribo')}</legend>${varillas('estribo').replace(/<button[^>]*data-v="v[456]"[\s\S]*?<\/button>/g, '')}${j.estribo ? `${j.que === 'cimiento' ? opciones('forma', [['recto', t('recto')], ['cerrado', t('cerrado')]], j.forma || 'recto') : ''}${campo('cada', j.cada || '', 'cm', 1, t('estribocada'))}<p class="nota" id="n-estribo"></p>` : ''}</fieldset><label class="sino"><input type="checkbox" data-c="mia" ${j.vio ? 'checked' : ''}><span></span>${t('mia')}</label>`]; mas = [mezclas(['c122', 'c123'])];
+  } else if (S.activo === 'techo') {
+    med = `<div class="par">${m('largo')}${m('ancho', 0.1, t('caida'))}</div><p class="nota">${t('techonota')}</p>`;
+    ver = [`<fieldset><legend>${t('lamina')}</legend>${opciones('lamina', ['ond', 'aca'].map(l => [l, t(l), t('util', C.LAMINAS[l].util * 100)]), j.lamina)}</fieldset>`]; mas = [campo('cada', j.cada, 'cm', 5, t('costanera'))];
+  } else if (S.activo === 'repello') {
+    med = `<div class="par">${m('largo')}${m('alto')}</div><fieldset><legend>${t('caras')}</legend>${opciones('caras', [[1, t('uno')], [2, t('dos')]], j.caras)}</fieldset>`;
+    ver = [campo('sinRepello', num(j.sinRepello || 0), 'm²', 0.5, t('sinrepello'))]; mas = [campo('grueso', num(j.grueso), 'cm', 0.5), mezclas(['m14', 'm13', 'm15'])];
+  } else { med = `<div class="par">${m('largo')}${m('ancho')}</div>`; ver = [`<fieldset><legend>${t('pieza')}</legend>${opciones('pieza', [30, 45, 60].map(p => [p, `${p} × ${p}`, 'cm']), j.pieza)}</fieldset>`]; }
+  app.querySelector('.medidas').innerHTML = `<h2>${t('mide')}</h2>${med}`;
+  app.querySelector('.otras').innerHTML = `${ver.join('')}${mas.length ? `<details ${abierto ? 'open' : ''}><summary>${t('masop')}${icono('abajo')}</summary>${mas.join('')}</details>` : ''}<button class="enl" data-a="como">${t('como')}</button>`;
+}
+function principal(m) { return S.activo === 'pared' ? j0(m, T().block) : S.activo === 'ceramica' ? 'ceramica' : S.activo === 'techo' ? C.ORDEN.find(id => esLam(id) && m[id]) : 'cemento'; }
+const j0 = (m, b) => (m[b] ? b : b + 'm');
+const renglon = (id, n) => `${foto(id)}<span>${nom(id)}</span><p><b>${cantidad(id, n)}</b> <i>${unidad(id, n)}</i></p>`;
+function resultado() {
+  const j = T(), { m, d } = C.calcular(j), p = principal(m), cif = app.querySelector('.cifra'); if (!cif) return;
+  const n = C.comprar(p, m[p] || 0); cif.innerHTML = renglon(p, n).replace('<b>', '<strong>').replace('</b>', '</strong>');
+  app.querySelector('.resto').innerHTML = C.ORDEN.filter(id => m[id] && id !== p).map(id => `<div>${renglon(id, C.comprar(id, m[id]))}</div>`).join('');
+  avisarFalta(); const nv = $('#n-vanos'); if (nv) nv.textContent = j.fuera?.length ? t('nocaben', j.fuera.length) : '';
+  const ne = $('#n-estribo'); if (ne) ne.textContent = d.estribos ? t('largoestribo', d.estribos, Math.round(d.estriboM * 100)) : '';
+  const nc = $('#n-corte'); if (nc) nc.textContent = d.cortado ? t('corte', (Math.floor(j.alto / 0.2 + 1e-6) * 0.2).toFixed(2), (Math.ceil(j.alto / 0.2 - 1e-6) * 0.2).toFixed(2)) : '';
+}
+const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function medir() {
+  if (!cuadro) return; const r = cuadro.parentElement.getBoundingClientRect(), k = Math.min(3, devicePixelRatio || 1);
+  if (!r.width) return; cuadro.width = r.width * k; cuadro.height = r.height * k; cuadro.getContext('2d').setTransform(k, 0, 0, k, 0, 0); Q = encuadre(T(), r.width, r.height);
+}
+function trazar() {
+  if (!cuadro?.isConnected || !Q) return; const r = cuadro.parentElement, W = r.clientWidth, H = r.clientHeight;
+  dibujar(cuadro.getContext('2d'), W, H, T(), Q, { prog, vibra });
+  const a = asa(T(), Q), b = app.querySelector('.asa'); b.hidden = !a; if (a) b.style.transform = `translate(${Math.min(W - 24, Math.max(24, a[0] + (S.activo === 'pared' || S.activo === 'repello' ? 13 : 0)))}px,${Math.min(H - 22, Math.max(22, a[1] - 3))}px)`;
+  const v = app.querySelector('.vanos'); if (S.activo !== 'pared') { v.innerHTML = ''; return; }
+  const vs = T().vanos; if (v.children.length !== vs.length) v.innerHTML = vs.map((x, i) => `<button data-i="${i}" aria-label="${t('mover', t(x.y > 0 ? 'ventana' : 'puerta'))}"></button>`).join('');
+  vs.forEach((x, i) => { v.children[i].style.cssText = `left:${Q.x0 + x.x * Q.e}px;top:${Q.y0 - (x.y + x.alto) * Q.e}px;width:${x.ancho * Q.e}px;height:${x.alto * Q.e}px`; });
+}
+let vez = 0;
+function animar(desde0) {
+  const yo = ++vez; if (quieto()) { prog = 1; vibra = 0; trazar(); return; } const t0 = performance.now(); if (desde0) prog = 0;
+  const f = h => { if (yo !== vez || !cuadro?.isConnected) return; const s = Math.max(0, h - t0) / 1000; if (desde0) prog = Math.min(1, s / 1.5); vibra = desde0 ? Math.max(0, s - 1.5) : s; trazar(); if (s < (desde0 ? 2.5 : 1)) requestAnimationFrame(f); else { vibra = 0; trazar(); } }; requestAnimationFrame(f);
+}
+const acotar = (k, v) => { const [a, b] = LIM[k] || [0, 1e4]; return Math.min(b, Math.max(a, v)); };
+// Lo que la persona pidió no se pierde si la pared se achica un momento: solo se calcula lo que cabe
+function ajustarVanos() {
+  const j = T(); if (!j.vanos) return; j.pide ??= structuredClone(j.vanos); j.vanos = []; j.fuera = [];
+  for (const p of j.pide) {
+    const v = { ...p, y: p.y > 0 ? Math.min(p.y, +(j.alto - p.alto).toFixed(2)) : 0 }, libre = x => x >= 0 && x + v.ancho <= j.largo + 1e-6 && j.vanos.every(o => x + v.ancho <= o.x + 1e-6 || x >= o.x + o.ancho - 1e-6); let x = Math.min(p.x, j.largo - v.ancho);
+    if (!libre(x)) { x = null; for (let q = 0; q + v.ancho <= j.largo + 1e-6; q += 0.05) if (libre(q)) { x = q; break; } }
+    if (x === null || v.y < 0 || v.y + v.alto > j.alto + 1e-6) j.fuera.push(p); else { v.x = +x.toFixed(2); j.vanos.push(v); }
+  }
+}
+const pedir = () => { const j = T(); if (j.vanos) j.pide = [...j.vanos.map(v => ({ ...v })), ...(j.fuera || [])]; };
+function cambio(re = true) { tocado = true; if (S.activo === 'cuarto') { const j = T(); j.bajo = Math.min(10, Math.max(0, Math.round(j.bajo || 0))); j.puertas = Math.min(9, Math.max(0, Math.round(j.puertas))); j.ventanas = Math.min(9, Math.max(0, Math.round(j.ventanas))); ps = null; guardar(); mosaico(); encajar(); return; } ajustarVanos(); guardar(); if (re) medir(); resultado(); animar(false); }
+
+function ponerAsa() {
+  const b = app.querySelector('.asa'), L = app.querySelector('.lienzo'); let d = null;
+  const segundo = () => (S.activo === 'pared' || S.activo === 'repello' ? 'alto' : 'ancho');
+  b.onpointerdown = e => { b.setPointerCapture(e.pointerId); d = { x: e.clientX, y: e.clientY, l: T().largo, a: T()[segundo()] }; b.classList.add('jala'); prog = 1; };
+  b.onpointermove = e => {
+    if (!d) return; const dx = (e.clientX - d.x) / Q.e, dy = (e.clientY - d.y) / Q.e, j = T(), k = segundo(); let l, a;
+    if (k === 'alto') { l = d.l + dx; a = d.a - dy; } else { const u = dx / 1.732 + dy, w = dy - dx / 1.732; l = d.l + u; a = d.a + w; }
+    const r = L.getBoundingClientRect(), max = k === 'alto' ? (r.width - Q.x0 - 14) / Q.e : 60, maxA = k === 'alto' ? (Q.y0 - 20) / Q.e : 60;
+    l = acotar('largo', Math.min(max, Math.round(l * 10) / 10)); a = acotar(k, Math.min(maxA, Math.round(a / (S.activo === 'pared' ? 0.2 : 0.1)) * (S.activo === 'pared' ? 0.2 : 0.1)));
+    l = +l.toFixed(2); a = +a.toFixed(2); if (l === j.largo && a === j[k]) return; j.largo = l; j[k] = a; ajustarVanos(); navigator.vibrate?.(4); resultado(); trazar(); llenar();
+  };
+  b.onpointerup = b.onpointercancel = () => { if (!d) return; d = null; b.classList.remove('jala'); if (!S.jalo) { S.jalo = true; app.querySelector('.pista')?.remove(); } cambio(); };
+  b.onkeydown = e => { const m = { ArrowRight: ['largo', 0.1], ArrowLeft: ['largo', -0.1], ArrowUp: [segundo(), 0.2], ArrowDown: [segundo(), -0.2] }[e.key]; if (!m) return; e.preventDefault(); T()[m[0]] = +acotar(m[0], T()[m[0]] + m[1]).toFixed(2); llenar(); cambio(); };
+  const vs = app.querySelector('.vanos'); let v = null;
+  vs.onpointerdown = e => { const x = e.target.closest('button'); if (!x) return; x.setPointerCapture(e.pointerId); v = { i: +x.dataset.i, x: e.clientX, x0: T().vanos[x.dataset.i].x, m: 0 }; };
+  vs.onpointermove = e => { if (!v) return; const o = T().vanos[v.i], dx = e.clientX - v.x; v.m = Math.max(v.m, Math.abs(dx)); if (v.m < 6) return; o.x = +Math.min(T().largo - o.ancho, Math.max(0, Math.round((v.x0 + dx / Q.e) * 20) / 20)).toFixed(2); resultado(); trazar(); };
+  vs.onpointerup = () => { if (v && v.m >= 6) { pedir(); cambio(false); } };
+  vs.onclick = e => { const x = e.target.closest('button'); if (x && !(v && v.m >= 6)) hojaVano(+x.dataset.i); v = null; };
+}
+function llenar() { for (const i of app.querySelectorAll('.campos input[data-k]')) if (i !== document.activeElement) { const v = T()[i.dataset.k]; i.value = ['largo', 'alto', 'ancho'].includes(i.dataset.k) ? v.toFixed(2) : num(v || 0); } }
+// 250 en una medida en metros casi siempre quiso decir centímetros
+export function leer(txt, k) { let v = parseFloat(String(txt).trim().replace(k ? /(?!)/ : /^(\d{1,3})[.,](\d{3})(?=$|[.,]\d{1,2}$)/, '$1$2').replace(',', '.').replace(/[^\d.-]/g, '')); if (!Number.isFinite(v) || v < 0) return null; let cm = false; if (['largo', 'alto', 'ancho'].includes(k) && v >= 100) { v /= 100; cm = true; } return { v, cm }; }
+// Si la medida se tiene que cambiar, se dice por qué junto al campo
+let dicho = '';
+function decir(i, txt) { const c = i.closest('.campo'); if (!c) return; let n = c.querySelector('.dicho'); if (!n) { n = document.createElement('small'); n.className = 'dicho'; n.setAttribute('role', 'status'); c.append(n); } n.textContent = txt; dicho = hoja.contains(i) ? txt : ''; }
+
+// ---------- Hojas ----------
+let foco = null;
+function abrir(html, titulo) { $('#aviso').className = ''; foco = document.activeElement; hoja.innerHTML = `<div class="velo" data-a="cerrar"></div><div class="papel" role="dialog" aria-modal="true" aria-label="${esc(titulo)}"><div class="tit"><h2>${titulo}</h2><button class="ic" data-a="cerrar" aria-label="${t('listo')}">${icono('cerrar')}</button></div>${html}</div>`; hoja.className = 'abierta'; if (history.state?.hoja !== 1) history.pushState({ hoja: 1 }, ''); hoja.querySelector('.papel').tabIndex = -1; hoja.querySelector('.papel').focus(); }
+const cerrar = () => { if (hoja.className) history.back(); };
+// Si sale sin agregar lo que escribió, se le avisa y se agrega con un toque
+function sinAgregar() {
+  if (hoja.className || vista !== 'calcular' || !tocado || enlazado()) return; const j = structuredClone(T()), que = t(j.tipo === 'columna' ? 'q_' + (j.que || 'columna') : j.tipo); tocado = false;
+  setTimeout(() => aviso(t('sinagregar', que), t('agregarlo'), () => { S.lista.push({ id: Date.now().toString(36) + S.lista.length, n: 1, t: j }); guardar(); pintar(); }), 60);
+}
+// Mirar las medidas no es pedir la lista: si solo miró, no queda guardada
+let provisional = '', dePaso = '';
+function sinMirar() {
+  if (dePaso && vista === 'calcular' && S.activo === 'columna') { const id = dePaso; dePaso = ''; if (!tocado && !S.lista.some(x => x.t.para === id)) { S.lista = S.lista.filter(x => x.id !== id); for (const k of ['cuarto', 'pared']) if (S.ed[k] === id) delete S.ed[k]; guardar(); } }
+  const id = provisional; provisional = ''; if (!id || !S.lista.some(x => x.id === id) || S.lista.some(x => x.t.para === id && x.t.vio)) return; S.lista = S.lista.filter(x => x.id !== id && x.t.para !== id); delete S.ed.cuarto; guardar(); quieroScroll(); }
+addEventListener('popstate', () => { sinMirar(); sinAgregar(); if (hoja.className) { hoja.className = ''; hoja.innerHTML = ''; foco?.focus?.(); if (dicho) { aviso(dicho); dicho = ''; } } else if (vuelta && vista !== 'lista') { vuelta = false; history.pushState({ v: 'lista' }, ''); ir('lista', false); } else if (vista !== 'inicio') ir('inicio', false); });
+function hojaVano(i) {
+  const v = T().vanos[i], f = (k, val, p, r) => campo(k, val.toFixed(2), 'm', p, r).replaceAll('data-k', `data-n="${i}" data-k`);
+  abrir(`<div class="par">${f('ancho', v.ancho, 0.1, t('ancho'))}${f('alto', v.alto, 0.1, t('alto'))}</div><div class="fila"><button data-a="sinvano" data-v="${i}">${icono('borrar')}${t('quitar')}</button><button class="pri" data-a="cerrar">${t('listo')}</button></div>`, t(v.y > 0 ? 'ventana' : 'puerta'));
+}
+function hojaComo() {
+  const k = { pared: 'block', piso: 'concreto', columna: 'concreto', repello: 'repello', ceramica: 'ceramica', techo: 'techo' }[S.activo], g = LENGUAS.indexOf(S.lang), v = T().merma ?? C.MERMA[k];
+  const sum = S.activo === 'cuarto' || S.activo === 'pared' ? cuenta(conjunto()) : null, m = sum ? todo(conjunto()) : C.calcular(T()).m, usa = C.ORDEN.filter(id => m[id] && /cemento|arena|piedrin/.test(id)).map(id => { const n = sum ? sum[id] : C.comprar(id, m[id]); return `<li>${t('usa', t(id), num(m[id], id !== 'cemento' || m[id] < 1 || +m[id].toFixed(1) === Math.floor(m[id]) ? 2 : 1), cantidad(id, n), unidad(id, n))}</li>`; }).join('') + (sum && Object.values(sum).length ? `<li>${t('redondeo')}</li>` : '');
+  abrir(`<p class="seguro">${t('seguro')}</p><ul class="fuentes">${usa}${USA[S.activo].map(f => F[f]).map(f => `<li>${palabras(f.v[g])}<br>${f.est ? `<em>${t('estimado')}</em>` : `<a href="${f.url}" target="_blank" rel="noopener">${f.de}</a>`}</li>`).join('')}</ul>${S.activo === 'cuarto' ? '' : `<fieldset><legend>${t('merma')}</legend><div class="ops tres">${[0, 3, 5, 7, 10, 15].map(n => `<button data-a="merma" data-v="${n}" aria-pressed="${n === v}"><b>${n}%</b></button>`).join('')}</div></fieldset>`}`, t('como'));
+}
+function hojaAjustes() { abrir(`<fieldset><legend>${t('idioma')}</legend><div class="ops">${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([v, n]) => `<button data-a="lang" data-v="${v}" aria-pressed="${v === S.lang}"><b>${n}</b></button>`).join('')}</div></fieldset><fieldset><legend>${t('pais')}</legend><div class="ops">${['gt', 'otro'].map(v => `<button data-a="pais" data-v="${v}" aria-pressed="${v === S.pais}"><b>${t(v)}</b></button>`).join('')}</div></fieldset><fieldset><legend>${t('pesosaco')}</legend><div class="ops">${C.SACOS.map(v => `<button data-a="saco" data-v="${v}" aria-pressed="${v === S.saco}"><b>${v} kg</b></button>`).join('')}</div></fieldset><p class="seguro">${t('seguro')}</p><button class="enl" data-a="priv">${t('privacidad')}</button><p class="nota">${t('licencias')}</p>`, t('ajustes')); }
+let reloj;
+function aviso(txt, accion, fn) { const a = $('#aviso'); a.innerHTML = `<span>${txt}</span>${accion ? `<button>${accion}</button>` : ''}`; const ba = app.querySelector('.accion'); a.style.bottom = ba ? ba.offsetHeight + 14 + 'px' : ''; a.className = 've'; if (accion) a.querySelector('button').onclick = () => { a.className = ''; fn(); }; clearTimeout(reloj); reloj = setTimeout(() => { a.className = ''; }, accion ? 9000 : 2600); }
+
+// ---------- Mezcla ----------
+function pintarMezcla() {
+  const z = C.tanda(S.mezcla, S.sacos), con = S.mezcla[0] === 'c';
+  const fila = (id, n, extra = '') => `<div class="ing"><div><b>${cuarto(n)}</b><span>${t(id)}<small>${n > 0.87 && n < 1.13 ? t('cubeta1') : t('cubetas')}${extra}</small></span></div><div class="cubs">${n <= 16 ? cubetas(Math.round(n * 4) / 4, { arena: 'cubeta', piedrin: 'cubetap', agua: 'agua' }[id]) : ''}</div></div>`;
+  const rinde = S.mezcla === 'm13' ? t('r_m13', Math.floor(z.rinde / (0.14 * 0.01 * 0.59) / 5) * 5) : con ? t('r_c', num(z.rinde)) : t('r_m', num(z.rinde / 0.015, 1));
+  app.innerHTML = `${cabeza(t('mezcla'))}<h2 class="sub">${t('parque')}</h2>
+  <div class="uso">${['m13', 'm14', 'c123', 'c122', 'c133', 'm15'].map(m => `<button data-a="mez" data-v="${m}" aria-pressed="${m === S.mezcla}"><b>${t('k_' + m)}</b><small>${prop(m)}</small></button>`).join('')}</div>
+  <section class="batea"><div class="saco"><div class="num"><button data-a="sacos" data-v="-0.5" aria-label="${t('menos')}: ${t('sacos')}">${icono('menos')}</button><strong>${medio(S.sacos)}</strong><button data-a="sacos" data-v="0.5" aria-label="${t('mas')}: ${t('sacos')}">${icono('mas')}</button></div><span>${t('sacos')}<small>${t('d_cemento', S.saco)}</small></span></div>
+  ${fila('arena', z.arena)}${con ? fila('piedrin', z.piedrin) + fila('agua', z.agua) : ''}</section>
+  <p class="rinde"><span>${t('rinde')}</span><b>${rinde}</b></p><p class="nota">${t('misma')}</p><p class="nota">${t(con ? 'aguan' : 'aguam')}</p>`;
+  centrar();
+}
+
+// ---------- Lista ----------
+const PULG = { v2: '1/4"', v3: '3/8"', v4: '1/2"', v5: '5/8"', v6: '3/4"' };
+const met = n => String(+n.toFixed(2));
+// corto: sin el hierro, para la lista y la hoja; completo, para revisar y preguntar
+function nombre(x, corto) {
+  const j = x.t, v = [], n = (k, q) => { if (q) v.push(S.lang === 'ko' ? `${t(k)} ${q}개` : `${q} ${t(q === 1 ? k : k + 's').toLowerCase()}`); };
+  if (j.tipo === 'columna') { const q = j.que || 'columna', h = j.varilla ? `, ${t('conhierro', j.varillas, PULG[j.varilla])}` : '', e = j.estribo && j.cada ? `, ${t(q === 'cimiento' && j.forma !== 'cerrado' ? 'coneslabon' : 'conestribo', PULG[j.estribo], j.cada)}` : ''; return `${j.piezas > 1 ? t('varias_' + q, j.piezas) : t('q_' + q)} ${j.a} × ${j.b} cm, ${(j.que || 'columna') !== 'columna' && S.lista.some(b => b.id === j.para && b.t.tipo === 'cuarto') ? t('contorno', met(j.largo)) : met(j.largo) + ' m'}${corto === true ? '' : h + e}${corto !== true && j.traslape && j.varilla ? `, ${t('contraslape', j.traslape)}` : ''}${S.lista.filter(esBase).length > 1 && S.lista.some(b => b.id === j.para) ? ` (${corta(S.lista.find(b => b.id === j.para))})` : ''}`; }
+  if (j.tipo === 'cuarto') { for (const k of ['piso', 'techo', 'repello', 'ceramica']) if (j[k]) v.push(t('p_' + k).toLowerCase()); if (j.bajo) v.push(t('conbajo', j.bajo)); const q = K.puestos(j); n('puerta', q.puertas); n('ventana', q.ventanas); return `${t('cuarto')} ${met(j.largo)} × ${met(j.ancho)} × ${met(j.alto)} m${v.length ? ': ' + v.join(', ') : ''}`; }
+  for (const k of ['puerta', 'ventana']) n(k, (j.vanos || []).filter(o => (o.y > 0) === (k === 'ventana')).length);
+  if (j.tipo === 'pared' && j.block) v.push(t(j.block).toLowerCase()); if (j.tipo === 'pared' && j.bajo) v.push(t('conbajo', j.bajo)); if (j.grueso) v.push(t('degrueso', met(j.grueso))); if (j.varilla) v.push(t('hierrocada', PULG[j.varilla], j.cada)); if (j.mezcla && j.mezcla !== C.NUEVO[j.tipo]().mezcla) v.push(prop(j.mezcla));
+  return `${t(j.tipo)} ${met(j.largo)} × ${met(j.alto ?? j.ancho)} m${v.length ? ': ' + v.join(', ') : ''}`;
+}
+const cuantos = x => (esTramo(x) ? x.t.piezas * x.n : x.n);
+// Cada obra guarda su lista aparte; los precios son los mismos para todas
+const vacia = nombre => ({ id: Date.now().toString(36), nombre, lista: [], compras: [], pide: {} });
+const nombreObra = o => o.nombre || t('obra', S.obras.indexOf(o) + 1), obra = () => S.obras.find(o => o.id === S.obra);
+if (!S.obras?.length) { S.obras = [vacia('')]; S.obra = S.obras[0].id; }
+for (const o of S.obras) { o.compras = alDia(o); delete o.comprado; delete o.ya; } delete S.comprado;
+function guardarObra() { Object.assign(obra(), { lista: S.lista, pide: S.pide }); }
+function cambiarObra(id) { guardarObra(); S.obra = id; for (const k of ['cuarto', 'pared']) S.t[k] = C.NUEVO[k](); const o = obra(); Object.assign(S, { lista: o.lista, pide: o.pide, ed: {} }); retomar(); guardar(); }
+function nuevaObra() { const o = vacia(''); S.obras.push(o); cambiarObra(o.id); S.t = Object.fromEntries(TIPOS.map(k => [k, C.NUEVO[k]()])); S.modo = S.activo = 'cuarto'; guardar(); }
+function copiaObra() { guardarObra(); const de = obra(), o = { ...vacia(t('copiade', nombreObra(de))), lista: structuredClone(de.lista), pide: { ...de.pide }, ...(de.pideDe === undefined ? {} : { pideDe: de.pideDe }), esp: { ...de.esp }, ...(de.descuenta === undefined ? {} : { descuenta: de.descuenta }) }; S.obras.push(o); cambiarObra(o.id); }
+function quitarObra() { const i = S.obras.indexOf(obra()), [o] = S.obras.splice(i, 1); if (!S.obras.length) S.obras.push(vacia('')); const n = S.obras[Math.max(0, i - 1)]; S.obra = n.id; Object.assign(S, { lista: n.lista, pide: n.pide, ed: {} }); retomar(); guardar(); setTimeout(() => aviso(t('obraquitada', o.nombre || t('obra', i + 1)), t('deshacer'), () => { guardarObra(); S.obras.splice(i, 0, o); cambiarObra(o.id); pintar(); }), 60); }
+function hojaObras() {
+  guardarObra(); abrir(`<div class="campo"><label for="c-obra">${t('nombreobra')}</label><div class="caja sola"><input id="c-obra" data-obra="1" autocomplete="off" maxlength="40" enterkeyhint="done" placeholder="${esc(nombreObra(obra()))}" value="${esc(obra().nombre)}"></div></div>
+  <ul class="obras">${S.obras.map(o => { const [q, a] = enObra(o, () => [queFalta(), avance()]); return `<li><button data-a="obra" data-v="${o.id}" aria-pressed="${o.id === S.obra}"><b>${esc(nombreObra(o))}</b><small>${o.lista.length ? [a && q ? `${t('faltacorto')} ${q}` : q, a && `<strong>${a}</strong>`].filter(Boolean).join(' · ') : t('sintrabajos')}</small></button></li>`; }).join('')}</ul>
+  ${S.obras.filter(o => o.lista.length).length > 1 ? `<button class="sec" data-a="juntas">${t('juntas')}</button>` : ''}<button class="pri" data-a="nuevaobra">${t('nuevaobra')}</button><div class="fila"><button data-a="copiaobra">${t('copiaobra')}</button><button data-a="quitaobra">${icono('borrar')}${t('quitaobra')}</button></div>`, t('misobras'));
+}
+const signo = () => (S.pais === 'gt' ? 'Q' : '');
+// Todo junto, ya con los blocks de columnas y soleras descontados si la persona lo pidió
+const juntos = xs => C.juntar(xs.map(x => ({ ...x.t, veces: x.n }))), descuenta = (xs, o = obra()) => o.descuenta ?? xs.some(x => x.t.entero || (x.t.para && x.t.que !== 'cimiento'));
+const todo = (xs = S.lista, o = obra()) => { const m = juntos(xs); return descuenta(xs, o) ? restar(m, xs) : m; };
+// Donde va una columna o solera no hay block ni sabieta
+function restar(m, xs) {
+  for (const [id, q] of Object.entries(huecos(xs))) if (m[id]) m[id] -= Math.min(q, m[id] - 1);
+  const s = sinSabieta(xs); for (const id of ['cemento', 'arena']) if (m[id]) m[id] = Math.max(0.01, m[id] - s[id]); return m;
+}
+function sinSabieta(xs = S.lista) {
+  const r = { cemento: 0, arena: 0 };
+  for (const b of xs.filter(esBase)) {
+    const q = huecoDe(b, xs); if (!q) continue; const { m, d } = C.calcular(b.t), w = C.calcular({ tipo: 'pared', largo: 4, alto: 2, block: b.t.block, mezcla: b.t.mezcla || 'm13', vanos: [] }).m, c = (d.cemento?.paredes ?? m.cemento) * Math.min(1, q / b.n / (m[b.t.block] || 1)) * b.n;
+    r.cemento += c; r.arena += c * w.arena / w.cemento;
+  } return r;
+}
+// Lo que la cuenta no trae: se dice en la pantalla, en la lista y en lo que se manda. Cada cuarto o pared se revisa por separado
+const PARTES = ['cimiento', 'columna', 'solera'], esBase = x => ['cuarto', 'pared'].includes(x.t.tipo), esTramo = x => x.t.tipo === 'columna';
+const corta = x => `${t(x.t.tipo === 'pared' ? 'm_pared' : x.t.tipo).toLowerCase()} ${met(x.t.largo)} × ${met(x.t.ancho ?? x.t.alto)}`;
+function carece(xs, q) { const bs = xs.filter(esBase), ts = xs.filter(x => esTramo(x) && (x.t.que || 'columna') === q); let sueltos = ts.filter(x => !bs.some(b => b.id === x.t.para)).length; return bs.filter(b => !ts.some(x => x.t.para === b.id) && !(sueltos-- > 0)); }
+// Las costaneras miden 6 m: si el techo es más largo hace falta algo que las sostenga en medio, y eso no va en la cuenta
+const techoLargo = j => (j.tipo === 'cuarto' && j.techo ? j.largo + 0.6 : j.tipo === 'techo' ? j.largo : 0) > C.VARILLA_M + 1e-6;
+function falta(xs = S.lista, corto = false) {
+  const bs = xs.filter(esBase), ts = xs.filter(esTramo), sin = ts.filter(x => !x.t.varilla), o = [];
+  if (bs.length) for (const q of PARTES) { const c = carece(xs, q), n = t({ cimiento: 'f_cimiento', columna: 'f_columnas', solera: 'f_soleras' }[q]); if (c.length) o.push(c.length < bs.length ? `${n} (${c.map(corta).join(', ')})` : n); }
+  if (sin.length && sin.length < ts.length) o.push(t('hierrode', [...new Set(sin.map(x => t('q_' + (x.t.que || 'columna')).toLowerCase()))].join(', '))); else if (sin.length || (bs.length && !ts.length)) o.push(t('f_hierrof'));
+  if (!corto && xs.some(x => x.t.varilla && !x.t.traslape)) o.push(t('f_traslapes'));
+  if (!corto && bs.some(x => !x.t.bajo)) o.push(t('f_bajo'));
+  if (xs.some(x => techoLargo(x.t))) o.push(t('f_viga'));
+  if (!corto && ts.length) o.push(t('f_formaleta'));
+  if (!corto) for (const [k, q] of [['techo', 'f_fija'], ['piso', 'f_selecto'], ['ceramica', 'f_estuque']]) if (xs.some(x => x.t[k] || x.t.tipo === k)) o.push(t(q));
+  if (!corto && xs.some(x => x.t.tipo === 'cuarto' ? x.t.puertas + x.t.ventanas : x.t.vanos?.length)) o.push(t('f_vanos'));
+  return o.length ? t(corto ? 'sinesto' : 'noentra', o.map(x => (corto ? x.replace(/\(solera\)/, '') : x)).join(', ')) : '';
+}
+// Los blocks no se descuentan donde van columnas y soleras: se dice cuántos podrían sobrar
+// Lo que ocupan columnas y soleras se descuenta del block de su propio cuarto
+const huecoDe = (b, xs) => xs.filter(x => esTramo(x) && x.t.que !== 'cimiento' && x.t.para === b.id).reduce((a, x) => a + ((x.t.que || 'columna') === 'columna' ? x.t.a : x.t.b) / 100 * x.t.largo * x.t.piezas * x.n / 0.08, 0);
+function huecos(xs = S.lista) { const r = {}; for (const b of xs.filter(esBase)) r[b.t.block] = (r[b.t.block] || 0) + huecoDe(b, xs); for (const k in r) r[k] = Math.floor(r[k]); return r; }
+const sobranBlocks = (xs = S.lista) => Object.values(huecos(xs)).reduce((a, n) => a + n, 0);
+function masEstructura(xs) { const f = falta(xs), qs = xs.some(esBase) ? PARTES.filter(q => carece(xs, q).length) : []; return f ? `<div class="ojo"><p>${f} ${t('segunplano')}</p>${qs.length ? `<div class="mases">${qs.map(q => `<button data-a="estructura" data-v="${q}">${icono('mas')}${t('q_' + q)}</button>`).join('')}</div>` : ''}</div>` : ''; }
+// En las pantallas de cálculo solo cuenta lo que se está viendo y los tramos que se hicieron para eso
+const aqui = () => { const e = enlazado(); return S.activo === 'cuarto' && !e ? conjunto() : [e || { id: '', t: T() }, ...(e ? S.lista.filter(x => esTramo(x) && (x.t.para === e.id || !S.lista.some(b => b.id === x.t.para))) : [])]; };
+function avisarFalta() { const nb = $('#n-bajo'); if (nb) nb.textContent = T().bajo ? t('altobajo', num(T().bajo * 0.2)) : t('bajo0', hilada(T())); const c = app.querySelector('.faltas'), k = app.querySelector('.sin'), h = masEstructura(aqui()); if (c && c.dataset.h !== h) { c.innerHTML = h; c.dataset.h = h; } if (k) { const e = S.activo === 'cuarto' && conjunto().some(x => x.t.ej); k.textContent = e ? t(conjunto().filter(x => x.t.ej).every(usual) ? 'miolinea' : 'ejlinea') : falta(aqui(), true); k.classList.toggle('grises', e); k.hidden = !k.textContent; } }
+// Un tramo para una pared o un cuarto: el largo sale de sus medidas, el grueso es un ejemplo
+function tramoPara(q, x) { const j = x?.t, c = j?.tipo === 'cuarto', n = { ...C.NUEVO.columna(), que: q, ...MEDIDAS[q], ...(j?.block === 'b19' && q !== 'cimiento' ? { [q === 'columna' ? 'b' : 'a']: 20 } : {}), ...(!S.mio?.[q]?.bl || S.mio[q].bl === j?.block ? S.mio?.[q] : {}), ej: true, piezas: q === 'columna' ? 4 : 1 }, k = x?.n || 1; delete n.bl; delete n.vio; if (!j) return n; return { ...n, para: x.id, ...(q === 'columna' ? { largo: +(j.alto + (c ? K.subida(j) : 0) + (j.bajo || 0) * 0.2).toFixed(2), piezas: (c ? K.columnas(j) : Math.ceil(j.largo / 2 - 1e-6) + 1) * k } : { piezas: (q === 'solera' ? 2 : 1) * k, largo: +(c ? 2 * (j.largo + j.ancho) : j.largo).toFixed(2) }) }; }
+// La obra completa trae desde el principio cimiento, columnas y soleras con medidas de ejemplo; quedan marcadas hasta que la persona las confirma
+const parteDe = (q, b) => ({ id: Date.now().toString(36) + q[0] + S.lista.length, n: 1, t: tramoPara(q, b) });
+function conjunto(entero) {
+  const e = enlazado(), b = e ? { ...e, t: T() } : { id: '-', n: 1, t: T() }; if (T().tipo !== 'cuarto') return [b];
+  const xs = e ? S.lista.filter(x => esTramo(x) && x.t.para === e.id).map(o => ({ ...o, t: seguido(o.t, e, e.t, T()) })) : [];
+  if (entero) b.t = { ...b.t, entero: true, bajo: b.t.bajo || b.t.bajoE || BAJO }; if (entero || (!e && T().entero)) for (const q of PARTES) if (!xs.some(x => (x.t.que || 'columna') === q)) xs.push({ id: '-' + q, n: 1, t: tramoPara(q, b) });
+  return [b, ...xs];
+}
+// 1: completa, 0: sin estructura, 2: solo una parte
+const estado = () => { const n = new Set(conjunto().slice(1).map(x => x.t.que || 'columna')).size; return n === 3 ? 1 : n ? 2 : 0; };
+const deEjemplo = xs => juntos(xs.filter(x => x.t.ej));
+const estructura = () => { const o = {}; for (const x of conjunto().slice(1)) o[x.t.que || 'columna'] = x.t; return o; };
+// Blocks que lleva una hilada completa alrededor, con lo que se quiebra
+const hilada = j => Math.round((j.tipo === 'cuarto' ? 2 * (j.largo + j.ancho) - 4 * C.BLOCKS[j.block].ancho : j.largo) / 0.4 * (1 + (j.merma ?? C.MERMA.block) / 100));
+// De dónde sale el cemento: sirve para comparar con lo que le pidieron
+const cementoLista = () => pedido('').cemento || 0;
+// Lo que suele estar en la cuenta de otro y no en esta: repello y cimiento
+function aparteCemento() {
+  const o = [], b = S.lista.filter(x => x.t.tipo === 'cuarto' && !x.t.repello), de = q => { const c = carece(S.lista, q)[0]; return c ? C.calcular(tramoPara(q, c)).m.cemento : 0; };
+  if (de('cimiento')) o.push([t('q_cimiento').toLowerCase(), de('cimiento'), 1]);
+  if (de('columna') + de('solera')) o.push([['columna', 'solera'].filter(de).map(q => t(q === 'columna' ? 'f_columnas' : 'f_soleras')).join(', '), de('columna') + de('solera'), 1]);
+  if (b.length) o.push([t('g_repello'), b.reduce((a, x) => a + (C.calcular({ ...x.t, repello: true }).m.cemento - C.calcular(x.t).m.cemento) * x.n, 0)]);
+  return o;
+}
+function desgloseHierro(id) {
+  const o = PARTES.map(q => [q, juntos(S.lista.filter(x => esTramo(x) && (x.t.que || 'columna') === q))[id]]).filter(([, n]) => n > 0.5); if (!o.length) return '';
+  const ahorro = o.reduce((a, [, n]) => a + Math.round(n), 0) - C.comprar(id, todo()[id]); return `<p class="desglose">${t('esta')} ${o.map(([q, n]) => `${t('q_' + q).toLowerCase()} ${num(n, 1)}`).join(' · ')}${ahorro > 0 ? '. ' + t('pedazos', ahorro) : ''}</p>`;
+}
+function desglose() {
+  const o = {}, suma = (k, n) => { if (n) o[k] = (o[k] || 0) + n; }, u = S.lang === 'ko' ? '포' : ''; for (const x of S.lista) { const { m, d } = C.calcular(x.t); if (d.cemento) for (const [k, n] of Object.entries(d.cemento)) suma(t('g_' + k), n * x.n); else suma(t(esTramo(x) ? 'q_' + (x.t.que || 'columna') : x.t.tipo === 'pared' ? 'g_paredes' : x.t.tipo === 'piso' || x.t.tipo === 'repello' ? 'g_' + x.t.tipo : x.t.tipo).toLowerCase(), (m.cemento || 0) * x.n); }
+  const sp = descuenta(S.lista) ? sinSabieta().cemento : 0; if (o[t('g_paredes')]) o[t('g_paredes')] -= sp; suma(t('g_redondeo'), Math.max(0, Math.round((cementoLista() - (todo().cemento || 0)) * 10) / 10));
+  return `<p class="desglose">${t('esta')} ${Object.entries(o).map(([k, n]) => `${k} ${num(n, 1)}${u}`).join(' · ')}</p><p class="veredicto" aria-live="polite">${veredicto()}</p>`;
+}
+// Qué quiere decir la diferencia: con qué trabajos cuadraría lo que le pidieron
+function veredicto(corto) { const v = veredicto0(corto), e = deEjemplo(S.lista).cemento; return v && !corto && e ? `${v} ${t('v_ej', C.comprar('cemento', e))}` : v; }
+function veredicto0(corto) {
+  if (viejo()) return '';
+  const p = S.pide.cemento, n = cementoLista(), ex = aparteCemento(); if (!p || !n || (corto && (!ex.length || p <= n))) return '';
+  const N = k => C.comprar('cemento', k), suma = q => q.reduce((a, [, c]) => a + c, n), los = q => { const k = q.flatMap(x => x[0].split(', ')); return k.length > 1 ? k.slice(0, -1).join(', ') + t('y') + k.at(-1) : k[0]; }, ej = q => (q.some(x => x[2]) ? ' ' + t('v_ejemplo') : '');
+  const sobra = q => { const d = p - N(suma(q)); return d > Math.max(1, N(suma(q)) * 0.03) ? ' ' + t('b_quedan', conUnidad('cemento', d)) : ''; }, lejos = q => Math.abs(p - N(suma(q))), cerca = q => lejos(q) <= Math.max(1, N(suma(q)) * 0.07); if (cerca([])) { if (corto) return ''; const f = PARTES.filter(q => carece(S.lista, q).length).map(q => t({ cimiento: 'f_cimiento', columna: 'f_columnas', solera: 'f_soleras' }[q])); return f.length ? t('v_igualfalta', f.join(', ')) : t('v_igual'); }
+  const grupos = [...Array(2 ** ex.length).keys()].slice(1).map(b => ex.filter((_, i) => b >> i & 1)), g = grupos.filter(cerca).sort((a, b) => a.length - b.length || lejos(a) - lejos(b))[0];
+  if (corto) return g || p > n ? t('p_con', los(g || ex), N(suma(g || ex))) + (sobra(g || ex) ? ' ' + t('p_quedan', conUnidad('cemento', p - N(suma(g || ex)))) : '') : '';
+  if (g) return t(sobra(g) ? 'v_con' : 'v_cuadra', los(g), N(suma(g))) + sobra(g) + ej(g); if (p < n) { const de = dentroCemento(), r = q => n - q.reduce((a, [, c]) => a + c, 0), h = [...Array(2 ** de.length).keys()].slice(1).map(b => de.filter((_, i) => b >> i & 1)).filter(q => r(q) > 0.5 && Math.abs(p - N(r(q))) <= Math.max(1, N(r(q)) * 0.07)).sort((a, b) => a.length - b.length || Math.abs(p - r(a)) - Math.abs(p - r(b)))[0]; return h ? t('v_fuera', los(h), N(r(h))) : t('v_poco'); } if (!ex.length) return t('v_mas');
+  return t(p < suma(ex) ? 'v_entre' : 'v_mucho', los(ex), N(suma(ex))) + ej(ex);
+}
+const aCasillas = k => { const i = app.querySelector(`[data-${k}]`), m = app.querySelector(viejo() ? '.ejs + .ejs, .ejs' : '.marque'); scrollTo(0, i && m ? m.getBoundingClientRect().top + scrollY - (app.querySelector('header')?.offsetHeight || 64) - 8 : 0); i?.focus({ preventScroll: true }); };
+const basesDe = id => S.lista.filter(x => esBase(x) && x.t.block === id);
+const hils = k => t(k === 1 ? 'hil1' : 'hils', k);
+// Muchos no descuentan el espacio de columnas y soleras: si con eso cuadra, la diferencia no es de paredes
+const sinDescontar = (id, n) => { const o = obra(), d = o.descuenta, et = o.pideEt || '', p = S.pide[id]; if (!p || !descuenta(S.lista)) return 0; const con = pedido(et)[id] || 0; o.descuenta = false; const q = n + (pedido(et)[id] || 0) - con; if (d === undefined) delete o.descuenta; else o.descuenta = d; return q - n > 4 && p >= q * 0.93 ? q : 0; };
+// Lo que ni así se explica, en hiladas si son bastantes
+const restoBlock = (id, q) => { const d = S.pide[id] - q, h = basesDe(id).reduce((a, x) => a + hilada(x.t) * x.n, 0), k = Math.round(d / h * 2) / 2; return d > Math.max(4, q * 0.02) ? [conUnidad(id, d), k === 1 ? hils(1) : k > 1 ? hils(medio(k)) : ''] : null; };
+// Los blocks de más casi siempre son hiladas: las que van bajo el piso o una pared más alta
+function veredictoBlock(id, n) { const p = S.pide[id], bs = basesDe(id); if (!p || viejo() || lineaPide(id, n) === t('parecido') || !bs.length) return ''; const h = bs.reduce((a, x) => a + hilada(x.t) * x.n, 0), k = Math.max(1, Math.round(Math.abs(p - n) / h)), sc = sinDescontar(id, n); if (sc) { const re = restoBlock(id, sc); return t(re ? 'b_hasta' : 'b_columnas', conUnidad(id, sc)) + (re ? ' ' + t('b_quedan', re[0]) + (re[1] ? ' ' + t('b_quehil', re[1]) : '') : ''); } if (obra().pideEt || !contraTodo()) return ''; return p > n ? t('b_mas', hils(k), h) + (descuenta(S.lista) && huecos()[id] > 4 ? ' ' + t('b_quitados', huecos()[id]) : '') + (bs.some(x => !x.t.bajo) ? ' ' + t('b_bajo') : '') : t('b_menos', hils(k), h) + (bs.some(x => x.t.bajo && Math.abs(n - p - hilada(x.t) * x.t.bajo * x.n) < hilada(x.t) * x.n) ? ' ' + t('b_sinbajo') : ''); }
+// Con compras hechas, la cuenta ajena puede ser de todo o solo de lo que falta: la persona dice cuál
+const contraTodo = () => !compras().length || (obra().pideTodo ?? !obra().pideEt), contra = () => (contraTodo() ? pedido(obra().pideEt || '') : resta(obra().pideEt || ''));
+// Una pregunta ya escrita, en el idioma de quien hizo la cuenta
+// Si se comparó una etapa o lo que falta, la pregunta lleva esos mismos números
+const columnasPreg = (id, n) => { const q = sinDescontar(id, n), re = restoBlock(id, q); return '. ' + t('p_columnas', cantidad(id, q)) + (re ? ' ' + t('p_quedan', re[0]) : ''); }, antesPreg = id => { const d = dichoAntes(id); return d ? ' ' + t('p_antes', dia(d.f), conUnidad(id, d.n)) : ''; };
+const preguntaEtapa = () => { const et = obra().pideEt || '', m = contra(), partes = S.lista.filter(esTramo), ids = C.ORDEN.filter(id => m[id] && S.pide[id] && lineaPide(id, m[id]) !== t('parecido')); return [t('p_hola', S.lista.filter(x => !esTramo(x)).map(nombre).join('; ')), et ? t(contraTodo() ? 'p_etapa' : 'p_etapaf', t('et_' + et).toLowerCase()) : t('p_falta'), '', ...ids.map(id => `${nom(id)}: ${t('usteddijo', conUnidad(id, S.pide[id]), conUnidad(id, m[id]))}${esBlock(id) && sinDescontar(id, m[id]) ? columnasPreg(id, m[id]) : antesPreg(id) ? '.' : ''}${antesPreg(id)}`), '', ...(ids.some(id => S.pide[id] > m[id]) ? [t('p_resto')] : []), ...(ids.some(id => S.pide[id] < m[id]) ? [t('p_fuera')] : []), ...(partes.length ? ['', t(partes.some(x => x.t.ej) ? 'p_use' : 'p_use2'), ...partes.map(x => `• ${nombre(x)}${x.t.ej ? ` (${t('ejemplo1').toLowerCase()})` : ''}`)] : [])].join('\n'); };
+const textoPregunta = () => en(() => { if (!contraTodo() || obra().pideEt) return preguntaEtapa(); const m = pedido(''), ls = C.ORDEN.filter(id => m[id] && S.pide[id] && lineaPide(id, C.comprar(id, m[id])) !== t('parecido')).map(id => { const n = C.comprar(id, m[id]); return `${nom(id)}: ${t('usteddijo', cantidad(id, S.pide[id]), cantidad(id, n))}${sinDescontar(id, n) ? columnasPreg(id, n) : basesDe(id).length ? ` (${t(S.pide[id] > n ? 'p_hmas' : 'p_hmenos', hils(Math.max(1, Math.round(Math.abs(S.pide[id] - n) / basesDe(id).reduce((a, x) => a + hilada(x.t) * x.n, 0)))))})` : ''}${antesPreg(id) && !sinDescontar(id, n) ? '.' : ''}${antesPreg(id)}`; }), ex = aparteCemento().map(([k]) => k), dif = S.pide.cemento && lineaPide('cemento', C.comprar('cemento', m.cemento || 0)) !== t('parecido') ? S.pide.cemento - m.cemento : C.ORDEN.reduce((a, id) => a + (m[id] && S.pide[id] ? Math.sign(S.pide[id] - C.comprar(id, m[id])) : 0), 0); if (S.lista.some(x => esBase(x) && !x.t.bajo)) ex.push(t('f_bajo')); const partes = S.lista.filter(x => esTramo(x)), sinN = Object.keys(S.pide).length > 1 ? C.ORDEN.filter(id => /^v\d/.test(id) && m[id] && !S.pide[id]).map(nom) : []; return [t('p_hola', S.lista.filter(x => !esTramo(x)).map(nombre).join('; ')), '', ...ls, ...(veredicto(true) ? [veredicto(true)] : []), '', ...(porRevisar().length || new Set(C.ORDEN.filter(id => m[id] && S.pide[id]).map(id => Math.sign(S.pide[id] - C.comprar(id, m[id]))).filter(Boolean)).size > 1 ? [t('p_medidas')] : []), dif < 0 ? t('p_fuera') : ex.length ? t('p_incluye', ex.join(', ')) : t('p_resto'), ...(sinN.length ? [t('p_sinhierro', sinN.join(', '))] : []), ...(partes.length ? ['', t(porRevisar().length ? 'p_use' : 'p_use2'), ...partes.map(x => `• ${nombre(x)}${x.t.ej ? ` (${t('ejemplo1').toLowerCase()})` : ''}`)] : [])].join('\n'); });
+// Cemento que sí está en esta cuenta y que el otro pudo dejar fuera
+function dentroCemento() {
+  const o = [], c = xs => juntos(xs).cemento || 0, ts = q => S.lista.filter(x => esTramo(x) && q.includes(x.t.que || 'columna')), a = c(ts(['cimiento'])), b = c(ts(['columna', 'solera'])); if (a) o.push([t('q_cimiento').toLowerCase(), a]); if (b) o.push([['columna', 'solera'].filter(q => ts([q]).length).map(q => t(q === 'columna' ? 'f_columnas' : 'f_soleras')).join(', '), b]);
+  for (const k of ['piso', 'repello']) { const n = S.lista.reduce((s, x) => s + (x.t.tipo === 'cuarto' ? C.calcular(x.t).d.cemento[k] || 0 : 0) * x.n, 0); if (n) o.push([t('g_' + k), n]); } return o;
+}
+const hayDiferencia = () => { if (viejo()) return false; const m = pedido(''); if (S.pide.cemento && aparteCemento().length) return true; return C.ORDEN.some(id => m[id] && S.pide[id] && lineaPide(id, C.comprar(id, m[id])) !== t('parecido')); };
+const medidas = () => S.lista.filter(esBase).map(({ t: j, n }) => [j.largo, j.ancho, j.alto, j.block, n].join()).join('|');
+const viejo = () => Object.keys(S.pide).length > 0 && obra().pideDe !== undefined && obra().pideDe !== medidas();
+const lineaPide = (id, n) => { const p = S.pide[id]; if (!p || viejo()) return ''; const d = p - n, u = `${cantidad(id, Math.abs(d))}`; return Math.abs(d) <= Math.max(n * 0.07, id === 'arena' || id === 'piedrin' ? 0.3 : 1) ? t('parecido') : t(d > 0 ? 'demas' : 'demenos', u, unidad(id, Math.abs(d))); };
+const lineaPrecio = (id, n) => { const p = S.precio[id]; return p && n ? signo() + miles((p * n).toFixed(2)) : ''; };
+function sumar() {
+  const m = resta(), sin = Object.keys(m).filter(id => !S.precio[id]).length, tot = Object.keys(m).length, q = porComprar().reduce((a, [id, n]) => a + n * (S.precio[id] || 0), 0), g = gastado();
+  return `<span>${sin ? t(g ? 'parcialf' : 'parcial', tot - sin, tot) : t(g ? 'faltacosto' : falta() ? 'totalsin' : 'total')}${g ? `<small>${t('llevag', dinero(g))}</small>` : ''}</span><b>${sin === tot && tot ? '' : dinero(q)}</b>`;
+}
+// ---------- Por etapas ----------
+// Casi nadie compra la obra entera: se compra el cimiento, después las paredes, y así según alcance el dinero
+const guardadas = new Map();
+function porEtapa(lista, o = obra()) {
+  const k = JSON.stringify([lista.map(x => [x.id, x.t, x.n]), descuenta(lista, o), S.saco]); if (guardadas.has(k)) return guardadas.get(k);
+  const xs = lista.map(x => { const b = lista.find(q => q.id === x.t.para); return { ...x.t, veces: x.n, ...(b ? { cuartos: b.n, enterrado: (b.t.bajo || 0) * 0.2 } : {}) }; }), r = lista.length ? repartir(xs, todo(lista, o)) : {};
+  if (guardadas.size > 40) guardadas.clear(); guardadas.set(k, r); return r;
+}
+const etapas = () => porEtapa(S.lista), enOrden = m => Object.fromEntries(C.ORDEN.filter(id => m[id] > 1e-6).map(id => [id, +m[id].toFixed(2)]));
+const sumarEtapas = es => { const m = {}; for (const e of es) for (const [id, n] of Object.entries(e)) m[id] = (m[id] || 0) + n; return enOrden(m); };
+// La lista completa es siempre la suma de sus etapas: así no cambia cuando se empieza a comprar por partes
+const cuenta = (xs, o) => sumarEtapas(Object.values(porEtapa(xs, o)));
+const nombresEtapas = () => Object.keys(etapas()), hayEtapas = () => S.lista.some(esBase) && nombresEtapas().length > 1;
+// Al comparar con lo que pidió el albañil se ve toda la obra: su cuenta no viene por etapas
+const etapaVista = () => (!S.verPide && hayEtapas() && etapas()[obra().et] ? obra().et : '');
+const compras = () => (obra().compras ??= []), deEstaObra = () => reunir(cosas(compras(), S.saco));
+const pedido = (et = etapaVista()) => (et ? etapas()[et] || {} : cuenta(S.lista));
+const yaTiene = et => (et ? comprado(cosas(compras(), S.saco), etapas())[et] || {} : deEstaObra());
+// Si cambió el peso del saco, lo comprado ya no da sacos enteros: menos de un saco no se vuelve a pedir
+const otroSaco = () => compras().some(c => c.xs.some(x => x.kg && x.kg !== S.saco));
+const resta = (et = etapaVista()) => {
+  const m = pedido(et), ya = yaTiene(et), r = Object.fromEntries(Object.entries(m).map(([id, n]) => [id, n - (ya[id] || 0)]));
+  if (r.cemento && otroSaco()) r.cemento = !et && hayEtapas() ? nombresEtapas().reduce((a, k) => a + (resta(k).cemento || 0), 0) : r.cemento < 1 ? 0 : Math.ceil(r.cemento - 0.05);
+  return enOrden(r);
+};
+const hecha = et => !porComprar(et).length, empezada = et => Object.keys(yaTiene(et)).length > 0;
+// A una etapa a la que le faltan pocas piezas no se vuelve: se sigue con la otra y el resto se avisa aparte
+const casi = et => { const m = pedido(et), q = porComprar(et); return q.length > 0 && !(obra().hechas || []).includes(et) && q.every(([id, n]) => n <= m[id] * 0.1); };
+const siguiente = () => nombresEtapas().find(k => !hecha(k) && !casi(k)) || nombresEtapas().find(k => !hecha(k)), rezagadas = () => nombresEtapas().filter(k => k !== siguiente() && casi(k));
+const hoy = () => new Date().toLocaleDateString('sv'), comoCompra = (id, n, et, p = S.precio[id]) => ({ id, n, et, ...(p ? { p } : {}), ...(id === 'cemento' ? { kg: S.saco } : {}) });
+// Qué etapas quedaron completas: si después cambia el tamaño, se avisa que a esas les falta algo
+const completas = () => { obra().hechas = nombresEtapas().filter(hecha); };
+const anotar = (k, et, xs, pago) => { compras().push({ f: hoy(), k, et, xs, ...(pago === undefined ? {} : { pago }) }); completas(); };
+const gastado = () => gasto(compras()), sinPrecio = () => compras().filter(sinValor).length;
+const recibido = () => (obra().recibos || []).reduce((a, r) => a + r.q, 0);
+const cortas = () => (hayEtapas() ? (obra().hechas || []).filter(k => etapas()[k] && !hecha(k)) : []);
+// Material que ya se compró y que la lista ya no pide, porque cambió el tamaño
+const deMas = () => { const m = pedido(''), ya = deEstaObra(); return C.ORDEN.filter(id => ya[id] && !m[id]).map(id => [id, ya[id]]); };
+const enObra = (o, f) => { const yo = S.obra, v = S.verPide; guardarObra(); S.obra = o.id; S.lista = o.lista; S.verPide = false; try { return f(); } finally { S.obra = yo; S.lista = obra().lista; S.verPide = v; } };
+const avance = () => (!compras().length || !hayEtapas() ? '' : siguiente() ? t('sigue', t('et_' + siguiente())) : t('etfin'));
+const queFalta = () => { const m = resta(''), n = ['b14', 'b19', 'b9'].reduce((a, id) => a + (m[id] || 0), 0); return [n && `${miles(n)} ${unidad('b14', n)}`, m.cemento && conUnidad('cemento', m.cemento)].filter(Boolean).join(' · '); };
+// Los trabajos que tocan en cada etapa
+const deEtapa = (et = etapaVista()) => (!et ? S.lista : S.lista.filter(x => { const q = x.t.que || 'columna', k = x.t.tipo; return esTramo(x) ? (et === 'base' ? q !== 'solera' : et === 'paredes' && q !== 'cimiento') : k === 'cuarto' ? C.calcular(x.t).d.etapas[et] : k === 'pared' ? et === 'paredes' || (et === 'base' && x.t.bajo) : k === et; }));
+const tiraEtapas = () => (hayEtapas() ? `<div class="etapas" role="group" aria-label="${t('etapas')}">${['', ...nombresEtapas()].map(k => `<button data-a="etapa" data-v="${k}" aria-pressed="${k === (S.verPide ? obra().pideEt || '' : etapaVista())}" class="${k && hecha(k) ? 'lista' : ''}"><b>${t('et_' + (k || 'todo'))}</b>${k && hecha(k) ? `<span class="solo">${t('etcomprada')}</span>` : ''}</button>`).join('')}</div>${etapaVista() || S.verPide || compras().length ? '' : `<p class="nota pista2">${t('poretapas')}</p>`}` : '');
+const cabezaEtapa = et => { const ks = nombresEtapas(), n = porComprar(et).length, c = costo(et); return `<div class="etapa">${obraDibujo() ? '<canvas aria-hidden="true"></canvas>' : ''}<div><small>${t('etapade', ks.indexOf(et) + 1, ks.length)}</small><h2>${t('et_' + et)}</h2><p>${n ? (n === 1 ? t('faltacosa1') : t(empezada(et) ? 'faltacosasm' : 'faltacosas', n)) + (c.q ? `<br>${t('porpagar')} <b>${dinero(c.q)}</b>${c.sin.length ? `<br><small>${t('ysin', c.sin.length)}</small>` : ''}` : '') : t('etcomprada')}</p></div></div>${textos['n_' + et] && n && (et !== 'base' || S.lista.some(x => esTramo(x) && (x.t.que || 'columna') === 'columna')) ? `<p class="nota pista2">${t('n_' + et)}</p>` : ''}`; };
+const notasEtapa = et => { const o = { base: S.lista.some(x => x.t.que === 'solera') ? ['f_formaleta'] : [], paredes: [...(S.lista.some(esTramo) ? ['f_formaleta'] : []), 'f_vanos', ...(S.lista.some(x => x.t.techo) ? ['f_fija'] : [])], piso: ['f_selecto'], techo: ['f_fija', ...(S.lista.some(x => techoLargo(x.t)) ? ['f_viga'] : [])], ceramica: ['f_estuque'] }[et] || []; const debe = { base: ['cimiento', 'columna'], paredes: ['columna', 'solera'] }[et] || [], bs = S.lista.filter(esBase).length, f = debe.map(q => [q, carece(S.lista, q)]).filter(([, c]) => c.length).map(([q, c]) => t({ cimiento: 'f_cimiento', columna: 'f_columnas', solera: 'f_soleras' }[q]) + (c.length < bs ? ` (${c.map(corta).join(', ')})` : '')), xs = [...f, ...o.map(k => t(k))]; return xs.length ? t('noentra', xs.join(', ')) : ''; };
+let verTrab = false;
+const titulosTrabajos = () => {
+  const bs = S.lista.filter(esBase), partes = b => PARTES.filter(q => S.lista.some(x => x.t.para === b.id && (x.t.que || 'columna') === q)).map(q => t({ cimiento: 'f_cimiento', columna: 'f_columnas', solera: 'f_soleras' }[q])), sueltos = S.lista.filter(x => !esBase(x) && !(esTramo(x) && bs.some(b => b.id === x.t.para)));
+  return [...bs, ...sueltos].map(x => { const ps = esBase(x) ? partes(x) : []; return `<b>${x.n > 1 ? `${x.n} × ` : ''}${esTramo(x) ? nombre(x, true) : `${t(x.t.tipo)} ${met(x.t.largo)} × ${met(x.t.ancho ?? x.t.alto)} m`}</b>${ps.length ? ` ${t('conpartes', juntar(ps))}` : ''}`; }).join('; ');
+};
+// La obra dibujada hasta donde llega esa etapa
+const obraDibujo = () => [...S.lista].sort((a, b) => pesoTrabajo(b) - pesoTrabajo(a)).find(x => x.t.tipo === 'cuarto' && pesoTrabajo(x));
+function pintarObra(g, w, h, x, et) {
+  const j = { ...x.t, ...(et === 'base' ? { piso: false, ceramica: false } : et === 'paredes' || et === 'techo' ? { piso: false, ceramica: false, repello: false } : et === 'piso' ? { ceramica: false, repello: false } : {}) };
+  K.ponerCaras(carasDe()); K.dibujarCuarto(g, w, h, j, K.encuadreCuarto(j, w, h), { base: 0.9, paredes: 2.99, piso: 2.99, ceramica: 3.5 }[et] || 4, { base: et === 'base', est: Object.fromEntries(S.lista.filter(q => esTramo(q) && q.t.para === x.id).map(q => [q.t.que || 'columna', { ...q.t, piezas: q.t.piezas / x.n }])) });
+}
+function dibujarEtapa(et) { const c = app.querySelector('.etapa canvas'), x = c && obraDibujo(); if (!x) return; const k = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight, g = c.getContext('2d'); c.width = w * k; c.height = h * k; g.setTransform(k, 0, 0, k, 0, 0); K.ponerBase(k); pintarObra(g, w, h, x, et); }
+// Al abrir la app con algo ya comprado, lo primero es en qué quedó la obra
+const filaOtras = () => { const os = S.obras.filter(o => o.id !== S.obra && o.lista?.length && enObra(o, () => porComprar('').length)); return os.length ? `<button class="sigue deotras" data-a="obras"><b>${t('faltaen', juntar(os.map(o => esc(nombreObra(o)))))}</b>${icono('sigue')}</button>` : ''; };
+const filaSigue = () => { if (!hayEtapas() || !compras().length) { const q = S.modo === 'otro' && S.lista.length && vista === 'inicio' ? queFalta() : ''; return q ? `<button class="sigue" data-a="ir" data-v="lista"><b>${t('lefalta')}: ${q}</b>${icono('sigue')}</button>` : ''; } const k = siguiente(); return `<button class="sigue" data-a="sigue" data-v="${k || ''}"><span class="hilo" aria-hidden="true">${nombresEtapas().map(q => `<i class="${hecha(q) || casi(q) ? 'lista' : ''}"></i>`).join('')}</span><b>${k ? t('sigue', t('et_' + k)) : t('etfin')}${recibido() ? `<small>${t(recibido() >= gastado() ? 'queda' : 'debe')} ${dinero(Math.abs(recibido() - gastado()))}</small>` : ''}${rezagadas().map(q => `<small>${rezago(q)}</small>`).join('')}</b>${k ? icono('sigue') : ''}</button>`; };
+
+// ---------- Lo que se va comprando ----------
+const dia = f => (f ? new Date(f + 'T12:00').toLocaleDateString({ es: 'es-GT', en: 'en-US', ko: 'ko-KR' }[S.lang], { day: 'numeric', month: 'short' }) : '');
+const conPeso = x => conUnidad(x.id, x.n) + (x.kg && x.kg !== S.saco ? ` (${x.kg} kg)` : '');
+const deQue = c => (c.xs.length > 1 ? c.xs.map(x => cosa([x.id, x.n]) + (x.kg && x.kg !== S.saco ? ` (${x.kg} kg)` : '')).join(', ') : conPeso(c.xs[0]));
+const filaCompra = (c, i) => `<li><button data-a="corregir" data-v="${i}"><b>${c.xs.length > 1 ? t('et_' + (c.et || 'todo')) : nom(c.xs[0].id)}</b><small>${[dia(c.f), c.xs.length === 1 && c.et && t('et_' + c.et), deQue(c)].filter(Boolean).join(' · ')}</small><u>${t('cambiar')}</u></button><button class="valor" data-a="corregir" data-v="${i}" tabindex="-1" aria-hidden="true"><strong>${sinValor(c) && !vale(c) ? t('sinpre') : dinero(vale(c)) + (sinValor(c) ? ' +' : '')}</strong></button><button class="ic" data-a="nocompra" data-v="${i}" aria-label="${t('quitar')}: ${nom(c.xs[0].id)}">${icono('borrar')}</button></li>`;
+const filasCompras = cs => `<ul class="obras compras">${cs.map(([c, i]) => filaCompra(c, i)).join('')}</ul>`;
+function hojaCompra(id, cual) {
+  const et = etapaVista(), c = compras()[cual], x = c?.xs[0], falta = resta(et)[id] || 0, hay = pedido(et)[id] || 0, cs = c ? [] : compras().map((q, i) => [q, i]).filter(([q]) => q.xs.some(z => z.id === id)).reverse(), u = unidad(id, 2), n0 = c ? x.n : falta, p0 = c ? x.p : S.precio[id];
+  abrir(`<p>${c ? [dia(c.f), c.et && t('et_' + c.et)].filter(Boolean).join(' · ') : falta ? t(falta < hay ? 'c_falta' : 'c_nec', conUnidad(id, hay), conUnidad(id, falta)) : t('etcomprada')}</p>
+  <div class="par"><div class="campo"><label for="c-compro">${t('cuantocompro')}</label><div class="caja sola"><input id="c-compro" inputmode="decimal" autocomplete="off" enterkeyhint="next" value="${c ? x.n : falta || ''}"><i>${u}</i></div></div>
+  <div class="campo"><label for="c-costo">${t('preciode', unidad(id, 1) || t('pieza1'))}</label><div class="caja sola"><i>${signo()}</i><input id="c-costo" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${p0 || ''}"></div></div></div>
+  <div class="campo"><label for="c-total">${t('totalde', nom(id).toLowerCase())}</label><div class="caja sola"><i>${signo()}</i><input id="c-total" inputmode="decimal" autocomplete="off" enterkeyhint="done" data-manda="${c?.pago !== undefined ? 1 : ''}" value="${c?.pago ?? (p0 ? +(p0 * n0).toFixed(2) || '' : '')}"></div></div>
+  <button class="pri" data-a="anotar" data-v="${id}" data-n="${c ? cual : ''}">${t(c ? 'listo' : 'anotar')}</button>${cs.length ? filasCompras(cs) : ''}`, nom(id));
+}
+// Precio y total van juntos: el que se escribe manda y el otro se calcula, para copiar el recibo tal como viene
+function cuadrarCompra(i) {
+  const v = q => leer($(q).value, '')?.v || 0, tot = $('#c-total'), pre = $('#c-costo'), n = v('#c-compro'), txt = q => (q > 0 ? String(+q.toFixed(2)) : '');
+  if (i === tot) tot.dataset.manda = tot.value.trim() ? 1 : ''; if (i === pre) tot.dataset.manda = '';
+  if (tot.dataset.manda) pre.value = n ? txt(v('#c-total') / n) : ''; else tot.value = txt(v('#c-costo') * n);
+}
+// Un recibo con varias cosas: el total y cuánto de cada una
+function hojaRecibo(i) {
+  const c = compras()[i]; abrir(`<p>${dia(c.f)}</p><div class="campo"><label for="c-pago">${t('pago2')}</label><div class="caja sola"><i>${signo()}</i><input id="c-pago" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${c.pago ?? (sinValor(c) ? '' : +vale(c).toFixed(2))}"></div></div>
+  <ul class="obras compras">${c.xs.map((x, k) => `<li><label for="r-${k}">${nom(x.id)}</label><span class="caja"><input id="r-${k}" data-r="${k}" inputmode="decimal" autocomplete="off" value="${x.n}"><i>${unidad(x.id, 2)}</i></span></li>`).join('')}</ul><button class="pri" data-a="recibo" data-v="${i}">${t('listo')}</button>`, t('et_' + (c.et || 'todo')));
+}
+// Un recibo trae varias cosas y un solo total: vienen marcadas las de la etapa y se quita lo que no se compró
+function hojaPago() {
+  const et = etapaVista(); abrir(`<div data-hoja="pago"><p>${t('pago1')}</p><ul class="obras compras elige">${porComprar(et).map(([id, n]) => `<li><button class="chq" role="checkbox" aria-checked="true" data-a="enrecibo" aria-label="${nom(id)}">${icono('visto')}</button><label for="t-${id}">${nom(id)}</label><span class="caja"><input id="t-${id}" data-t="${id}" inputmode="decimal" autocomplete="off" value="${n}"><i>${unidad(id, 2)}</i></span></li>`).join('')}</ul><div class="campo"><label for="c-pago">${t('pago2')}</label><div class="caja sola"><i>${signo()}</i><input id="c-pago" inputmode="decimal" autocomplete="off" enterkeyhint="done"></div></div><button class="pri" data-a="pago" data-v="1">${t('anotar')}</button><button class="enl" data-a="pago">${t('pagonose')}</button></div>`, t('recibode', t('et_' + et))); estimarRecibo();
+}
+const delRecibo = () => [...hoja.querySelectorAll('[data-t]')].filter(i => i.closest('li').querySelector('.chq').getAttribute('aria-checked') === 'true').map(i => [i.dataset.t, +(leer(i.value, '')?.v || 0).toFixed(2)]).filter(([, n]) => n);
+// Mientras no se escriba lo pagado, se propone lo que darían los precios
+function estimarRecibo() { const i = $('#c-pago'), xs = delRecibo(); if (!i.dataset.mio) i.value = xs.length && xs.every(([id]) => S.precio[id]) ? +xs.reduce((a, [id, n]) => a + n * S.precio[id], 0).toFixed(2) : ''; }
+// Las cuentas: lo que mandaron, lo que se gastó y lo que queda
+function hojaCompras(quitada) {
+  const cs = compras().map((c, i) => [c, i]).reverse(), g = gastado(), s = sinPrecio(), re = recibido();
+  abrir(`${quitada ? `<p class="ojo quit">${t('compraquitada')} <button class="enl" data-a="devolver">${t('deshacer')}</button></p>` : ''}<dl class="cuentas">${re ? `<div><dt>${t('recibido')}</dt><dd>${dinero(re)}</dd></div>` : ''}<div><dt>${t('gastado')}${s ? `<small>${t('faltanpre', s)}</small>` : ''}</dt><dd>${dinero(g)}</dd></div>${re ? `<div class="q"><dt>${t(re >= g ? 'queda' : 'debe')}</dt><dd>${dinero(Math.abs(re - g))}</dd></div>` : ''}</dl>
+  ${g || re ? `<button class="pri" data-a="enviar" data-v="1">${icono('enviar')}${t('mandaraquien')}</button>` : ''}
+  <div class="fila recibi"><span class="caja"><i>${signo()}</i><input id="c-recibi" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="${t('recibi')}" placeholder="0"></span><button data-a="recibi">${t('recibi')}</button></div>
+  ${cs.length ? filasCompras(cs) : `<p>${t('sincompras')}</p>`}${obra().recibos?.length ? `<ul class="obras compras">${obra().recibos.map((r, i) => `<li><p><b>${t('recibido')}</b><small>${dia(r.f)}</small></p><strong>${dinero(r.q)}</strong><button class="ic" data-a="norecibi" data-v="${i}" aria-label="${t('quitar')}: ${dinero(r.q)}">${icono('borrar')}</button></li>`).reverse().join('')}</ul>` : ''}`, t('miscompras'));
+}
+// Varias obras a la vez: lo que sigue en cada una, en un solo pedido
+// De cada obra se elige qué entra: la etapa que sigue, otra, todo o nada
+let elegidas = {};
+const queSigue = o => enObra(o, () => { const ks = hayEtapas() ? nombresEtapas().filter(k => !hecha(k)) : [], e = elegidas[o.id], k = e === 'no' || e === 'todo' ? '' : ks.includes(e) ? e : ks.length ? siguiente() : ''; return { o, ks, e: e === 'no' || e === 'todo' ? e : k || 'todo', nombre: nombreObra(o), k, xs: e === 'no' ? [] : porComprar(k) }; });
+function juntarObras() { const todas = S.obras.filter(o => o.lista.length).map(queSigue).filter(q => q.xs.length || q.e === 'no'), os = todas.filter(q => q.xs.length), m = {}; for (const { xs } of os) for (const [id, n] of xs) m[id] = (m[id] || 0) + n; return { todas, os, total: Object.entries(enOrden(m)) }; }
+const textoJuntas = () => en(() => { const { os, total } = juntarObras(); return [t('s_fin'), '', `*${os.length > 1 ? t('juntas1') : os[0].nombre}*`, ...total.map(([id, n]) => `${nom(id)}: ${conUnidad(id, n)}${vende(id) ? ` (${vende(id).replace(/^de /, '')})` : ''}`), '', ...os.map(({ o, nombre: q, k, xs }) => `${q}${k ? ` (${t('et_' + k)})` : ''}${o.lugar ? `, ${t('entrega', o.lugar)}` : ''}: ${xs.map(cosa).join(', ')}`)].join('\n'); });
+function hojaJuntas() {
+  const { todas, total } = juntarObras(), alto = hoja.querySelector('.papel')?.scrollTop || 0; hoja.innerHTML = '';
+  abrir(`<ul class="obras compras eligeobra">${todas.map(q => `<li><label for="j-${q.o.id}">${esc(q.nombre)}</label><select id="j-${q.o.id}" data-j="${q.o.id}">${[...q.ks.map(k => [k, t('et_' + k)]), ['todo', t('et_todo')], ['no', t('juntasno')]].map(([k, x]) => `<option value="${k}" ${k === q.e ? 'selected' : ''}>${x}</option>`).join('')}</select></li>`).join('')}</ul>${total.length ? `<ul class="obras compras">${total.map(([id, n]) => `<li><p><b>${nom(id)}</b></p><strong>${conUnidad(id, n)}</strong></li>`).join('')}</ul><button class="pri" data-a="copiajuntas">${t('copiar')}</button><button class="sec pregunta" data-a="comprejuntas">${icono('visto')}${t('juntasya')}</button>` : `<p>${t('juntasnada')}</p>`}`, t('juntas')); const p = hoja.querySelector('.papel'); if (p) p.scrollTop = alto;
+}
+// Se compró el pedido completo: cada obra se queda con lo suyo
+function compreJuntas() {
+  const { os } = juntarObras(), antes = os.map(({ o }) => [o, structuredClone(o.compras || []), o.hechas]);
+  for (const { o, k } of os) enObra(o, () => anotar('etapa', k, k || !hayEtapas() ? porComprar(k).map(([id, n]) => comoCompra(id, n, k)) : nombresEtapas().flatMap(e => porComprar(e).map(([id, n]) => comoCompra(id, n, e)))));
+  guardar(); quieroScroll(); cerrar(); setTimeout(() => aviso(t(os.length > 1 ? 'juntaslisto' : 'anotado', os.length), t('deshacer'), () => { for (const [o, c, h] of antes) { o.compras = c; o.hechas = h; } guardar(); if (vista === 'lista') quieroScroll(); else pintar(); }), 90);
+}
+
+// ---------- Para la familia que paga ----------
+let paraFam = false;
+const costo = et => { const xs = porComprar(et); return { q: xs.reduce((a, [id, n]) => a + n * (S.precio[id] || 0), 0), sin: xs.filter(([id]) => !S.precio[id]).map(([id]) => id) }; };
+const dinero = n => { const q = Math.round(n * 100) / 100; return signo() + miles(q % 1 ? q.toFixed(2) : q); };
+const GRANDES = /^(b\d+|cemento|l\d+|ceramica|v3)$/;
+const conUnidad = (id, n) => `${cantidad(id, n)}${S.lang === 'ko' ? '' : ' '}${unidad(id, n)}`.trim(), cosa = ([id, n]) => `${esBlock(id) && S.lang !== 'ko' ? '' : nom(id).toLowerCase() + ' '}${conUnidad(id, n)}`, varias = ids => { const k = ids.map(id => nom(id).toLowerCase()); return k.length > 4 ? k.slice(0, 4).join(', ') + t('ymas') : juntar(k); };
+const resumen = xs => { const g = xs.filter(([id]) => GRANDES.test(id)); const k = (g.length ? g : xs).slice(0, 3); return k.map(cosa).join(', ') + (xs.length > k.length ? t('ymas') : ''); };
+const porCuanto = (id, n) => `${conUnidad(id, n)}${S.precio[id] ? ` × ${signo()}${miles(S.precio[id] % 1 ? S.precio[id].toFixed(2) : S.precio[id])}` : ''}`;
+// Lo que toca ahora va renglón por renglón, con su precio, para que se pueda revisar; las otras etapas, en una línea
+const toca = () => { const v = etapaVista(); return hayEtapas() ? (v && !hecha(v) ? v : siguiente()) : ''; };
+function filasFamilia() {
+  const sig = toca(), ks = nombresEtapas(), o = []; const parte = k => o.push({ parte: t(k) }); if (porComprar('').length) parte('p_ahora'); if (porComprar('').length) for (const [id, n] of porComprar(sig || '')) o.push({ img: FOTO(id), nom: nom(id), det: porCuanto(id, n), n: S.precio[id] ? dinero(n * S.precio[id]) : t('sinpre') });
+  if (sig && ks.some(k => k !== sig && !hecha(k))) parte('p_luego'); if (sig) for (const et of ks) if (et !== sig && !hecha(et)) { const c = costo(et); o.push({ img: ICONO_ET[et], nom: t('et_' + et), det: resumen(porComprar(et)), n: c.q ? dinero(c.q) + (c.sin.length ? ' +' : '') : t('sinpre') }); }
+  if (compras().length) parte('p_comprado'); for (const c of compras()) o.push({ ya: true, img: c.xs.length > 1 ? ICONO_ET[c.et || ''] : FOTO(c.xs[0].id), nom: dia(c.f), det: deQue1(c), n: vale(c) || !sinValor(c) ? dinero(vale(c)) : t('sinpre') });
+  if (obra().recibos?.length) parte('p_recibido'); for (const r of obra().recibos || []) o.push({ ya: true, img: '', nom: dia(r.f), det: '', n: dinero(r.q) });
+  return o;
+}
+const deQue1 = c => [c.xs.length > 1 && c.et && t('et_' + c.et), c.xs.length > 1 ? c.xs.map(x => cosa([x.id, x.n])).join(', ') : cosa([c.xs[0].id, c.xs[0].n])].filter(Boolean).join(': ');
+const nombresBase = () => S.lista.filter(x => esBase(x) || !S.lista.some(esBase)).map(x => (x.n > 1 ? `${x.n} × ` : '') + nombre(x, true)).join('; ');
+// Lo primero que quiere saber quien manda el dinero: cuánto hace falta ahora, para qué, y cuánto se ha gastado
+// Lo comprado sin precio también se gastó: si se sabe cuánto cuesta, se descuenta un aproximado y se dice
+function sinAnotar() { const cs = compras().filter(sinValor), xs = cs.flatMap(c => c.xs).filter(x => x.p === undefined); return { cs, q: xs.reduce((a, x) => a + x.n * (S.precio[x.id] || 0), 0), sin: [...new Set(xs.filter(x => !S.precio[x.id]).map(x => x.id))] }; }
+const nombres = ids => juntar(ids.map(id => nom(id).toLowerCase()));
+function ahoraFamilia() {
+  const et = toca(), c = costo(et), g = gastado(), re = recibido(), nota = sinAnotar(), queda = re - g - nota.q, v = laVezPasada(), saldo = (q, antes = '') => `${t((q >= 0 ? 'fam_quedan' : 'fam_deben') + antes)} ${dinero(Math.abs(q))}`;
+  const ks = hayEtapas() ? nombresEtapas() : [''], para = et ? t('el_' + et) : t('fam_todo'), manda = re ? c.q - queda : c.q, luego = ks.reduce((a, k) => a + costo(k).q, 0) - c.q, despues = [...new Set(ks.filter(k => k !== et).flatMap(k => costo(k).sin))].filter(id => !c.sin.includes(id));
+  // Si ya se le había mandado una cuenta, esta empieza donde terminó aquella: saldo + recibido − gastado ± correcciones = saldo
+  const nuevo = v?.cs ? gasto(conNumero().filter(c => !v.cs.some(a => a.i === c.i))) : g - (v?.g || 0), ajuste = v ? nuevo - (g - v.g) : 0;
+  const cuentas = re ? [v ? (v.r === re && v.g === g ? t('fam_igual', dia(v.f), saldo(re - g)) : [t('fam_desde', dia(v.f), saldo(v.r - v.g, 'a')), t('fam_entro', dinero(re - v.r), dinero(nuevo)), Math.abs(ajuste) > 0.004 && t(ajuste > 0 ? 'fam_ajuste' : 'fam_ajustem', dinero(Math.abs(ajuste))), t('fam_ya', saldo(re - g)), t('fam_total', dinero(re), dinero(g))].filter(Boolean).join(' ')) : t('fam_caja', dinero(re), dinero(g), saldo(re - g))] : g ? [t('fam_gasto', dinero(g))] : [];
+  if (nota.cs.length) cuentas.push(t(nota.q ? 'fam_unos' : 'fam_mudas', juntar(nota.cs.map(c => `${c.xs.length > 1 && c.et ? t('el_' + c.et) : nom(c.xs[0].id).toLowerCase()} (${dia(c.f)})`)), dinero(nota.q), saldo(queda)));
+  if (!porComprar('').length) return [re && queda < -0.004 ? t('fam_manda', dinero(-queda), t('fam_bolsa')) : t('fam_fin'), ...cuentas];
+  const k2 = ks.find(k => k !== et && !hecha(k)), prox = manda < 0 && k2 ? costo(k2).q + manda : 0;
+  // Primero cuánto mandar; debajo, la resta que lo explica
+  const faltan = [...new Set([...c.sin, ...nota.sin])], menudo = faltan.every(id => /alambre|tornillo/.test(id)), cabeza = !c.q ? t('fam_sinp', para) + (g > re ? ' ' + t('fam_puse', dinero(g - re)) : '') : manda > 0.004 ? t(c.sin.length ? 'fam_mandap' : 'fam_manda', dinero(manda), para) : !faltan.length ? (prox > 0.004 ? t('fam_alcanzaprox', t('el_' + k2), dinero(prox)) : t('fam_alcanza')) : t(menudo ? 'fam_casi' : 'fam_nose', nombres(faltan));
+  const resta1 = !c.q ? '' : !re ? '' : manda > 0.004 ? (Math.abs(queda) < 0.005 ? '' : t(queda > 0 ? 'fam_menos' : 'fam_mas', para, dinero(c.q), dinero(Math.abs(queda)), dinero(manda))) : t(c.sin.length ? 'fam_sobra' : 'fam_sobra2', para, dinero(c.q), dinero(queda), dinero(-manda));
+  const aparteDe = t('fam_sincontar', '\u0000').split('\u0000')[0];
+  return [cabeza, resta1, v?.pedi > 0.004 && c.q ? t('fam_pedi', dia(v.f), dinero(v.pedi)) : '', ...cambios(), c.q && c.sin.length && manda > 0.004 ? t('fam_sincontar', nombres(c.sin)) : '', prox > 0.004 && faltan.length ? t('fam_prox', t('el_' + k2), dinero(prox)) : '', ...cuentas, luego > 0.004 ? t(despues.length ? 'fam_final' : 'fam_final2', dinero(luego)) : '', despues.length ? t('fam_luegosin', nombres(despues)) : ''].filter(Boolean).reduce((a, x) => { for (const y of a) { const i = y.indexOf(aparteDe); if (i >= 0 && aparteDe && x.includes(y.slice(i))) x = x.replace(y.slice(i), '').trim(); } return x ? [...a, x] : a; }, []);
+}
+// Lo que se le contó la última vez que se mandó la cuenta; lo del mismo día no cuenta como otra vez
+const laVezPasada = () => { const v = obra().visto; return v?.m ? (v.f === hoy() ? v.antes : v) : null; };
+// Todo lo que cuesta el material de la obra: lo pagado más lo que falta, a los precios de hoy
+function costoObra() { const cs = (hayEtapas() ? nombresEtapas() : ['']).map(costo), n = sinAnotar(); return { q: gastado() + n.q + cs.reduce((a, c) => a + c.q, 0), sin: [...new Set([...n.sin, ...cs.flatMap(c => c.sin)])] }; }
+const conNumero = () => { for (const c of compras()) c.i ??= Math.random().toString(36).slice(2); return structuredClone(compras()); };
+const contado = () => { const { antes, ...v } = obra().visto?.m ? obra().visto : {}; obra().visto = { f: hoy(), r: recibido(), g: gastado(), x: en(partesObra), m: pedido(''), p: { ...S.precio }, cs: conNumero(), t: costoObra(), pedi: Math.max(0, costo(toca()).q - (recibido() ? recibido() - gastado() - sinAnotar().q : 0)), antes: v.f === hoy() ? antes : v.m ? v : null }; };
+// Todo lo que cambió desde la última cuenta: tamaño, precios y compras corregidas
+function cambios() {
+  const v = laVezPasada(), o = []; if (!v?.t) return o; const ahora = partesObra(), m = pedido(''), cs = conNumero(), cuanto = c => (sinValor(c) && !vale(c) ? t('sinpre') : dinero(vale(c))), que = c => (c.xs.length > 1 ? t('et_' + (c.et || 'todo')) : cosa([c.xs[0].id, c.xs[0].n]));
+  if (v.x.join() !== ahora.join()) {
+    // Cuánto más (o menos) hay que comprar por el tamaño: lo que ya se compró no se ahorra
+    const ya = deEstaObra(), dif = [...new Set([...Object.keys(m), ...Object.keys(v.m)])].map(id => [id, Math.max(0, (m[id] || 0) - (ya[id] || 0)) - Math.max(0, (v.m[id] || 0) - (ya[id] || 0))]).filter(([, n]) => Math.abs(n) > 0.004), q = dif.reduce((a, [id, n]) => a + n * (S.precio[id] || 0), 0), sin = dif.filter(([id]) => !S.precio[id] && m[id]).map(([id]) => id);
+    o.push([t('fam_cambio', juntar(v.x.filter(x => !ahora.includes(x))) || t('fam_nada'), juntar(ahora.filter(x => !v.x.includes(x))) || t('fam_nada')), q > 0.004 || (q < -0.004 && !sin.length) ? t(q > 0 ? 'fam_sube' : 'fam_baja', dinero(Math.abs(q))) : '', sin.length ? t('fam_sincontar', nombres(sin)) : ''].filter(Boolean).join(' '));
+  }
+  const tocadas = new Set();
+  for (const a of v.cs) {
+    const c = cs.find(q => q.i === a.i); if (!c) { o.push(t('fam_quito', dia(a.f), que(a), cuanto(a))); continue; } if (JSON.stringify([c.xs, c.pago]) === JSON.stringify([a.xs, a.pago])) continue;
+    for (const x of a.xs) tocadas.add(x.id); o.push(sinValor(a) && que(a) === que(c) ? t('fam_puso', dia(a.f), que(c), cuanto(c)) : t('fam_corrigio', dia(a.f), `${que(a)} = ${cuanto(a)}`, `${que(c)} = ${cuanto(c)}`));
+  }
+  const ps = Object.keys(m).filter(id => !tocadas.has(id) && v.p[id] && S.precio[id] && v.p[id] !== S.precio[id]).map(id => `${nom(id).toLowerCase()} ${dinero(v.p[id])} → ${dinero(S.precio[id])}`); if (ps.length) o.push(t('fam_precios', ps.join(', ')));
+  // Lo pagado distinto de lo calculado se dice: es lo que quien paga no puede adivinar
+  for (const c of cs) if (c.e && c.pago && Math.abs(c.pago - c.e) >= 1 && !v.cs.some(a => a.i === c.i && a.pago === c.pago)) o.push(t(c.pago > c.e ? 'fam_costomas' : 'fam_costomenos', que(c), dinero(c.pago), dinero(Math.abs(c.pago - c.e)), dinero(c.e)));
+  const k = costoObra(), nuevo = k.sin.filter(id => !v.t.sin.includes(id)), ya = v.t.sin.filter(id => !k.sin.includes(id) && S.precio[id]);
+  if (v.t.sin.length < 4 && (Math.abs(k.q - v.t.q) > 0.004 || nuevo.length || ya.length)) o.push(t('fam_obra', dinero(v.t.q), dinero(k.q)) + (ya.length ? ' ' + t('fam_yaprecio', juntar(ya.map(id => m[id] ? `${nom(id).toLowerCase()} (${dinero(m[id] * S.precio[id])})` : nom(id).toLowerCase()))) : '') + (k.sin.length ? ' ' + t('fam_sincontar', nombres(k.sin)) : ''));
+  return o;
+}
+const partesObra = () => S.lista.map(x => (x.n > 1 ? `${x.n} × ` : '') + (x.t.tipo === 'cuarto' ? corta(x) : x.t.para && esTramo(x) ? `${x.t.piezas > 1 ? t('varias_' + (x.t.que || 'columna'), x.t.piezas) : t('q_' + (x.t.que || 'columna')).toLowerCase()} ${x.t.a} × ${x.t.b} cm` : nombre(x, true)));
+function notasFamilia() {
+  const abiertas = nombresEtapas().filter(k => !hecha(k)), ej = S.lista.filter(x => deMuestra(x) && (!hayEtapas() || abiertas.some(k => deEtapa(k).includes(x)))), hay = porComprar('').length;
+  return [hay ? t('fam_solo') : '', hay && ej.length ? t('fam_ej', partesEj(ej)) : ''].filter(Boolean);
+}
+const textoFamilia = () => en(() => { const [uno, ...mas] = ahoraFamilia(); return [`*${uno}*`, '', t('fam_hola', rotulo() || nombresBase()), ...mas.map(x => `- ${x}`), ...filasFamilia().map(f => (f.parte ? `\n*${f.parte}*` : `${f.ya ? '✓' : '•'} ${f.nom}${f.det ? `: ${f.det}` : ''}${f.n ? ` = ${f.n.replace(' +', ' ' + t('omas'))}` : ''}`)), '', ...notasFamilia()].join('\n').trim(); });
+const ICONO_ET = { base: 'piedrin', paredes: 'b14', techo: 'lamina', piso: 'cemento', repello: 'arena', ceramica: 'ceramica', '': 'b14' };
+
+function pintarLista() {
+  const cab = cabeza(`<button class="nomobra" data-a="obras" aria-label="${t('misobras')}: ${esc(nombreObra(obra()))}"><span>${S.obras.length > 1 || obra().nombre ? esc(nombreObra(obra())) : t('lista')}</span>${icono('abajo')}</button>`);
+  if (!S.lista.length) { app.innerHTML = `${cab}<section class="vacia"><div class="trio">${['b14', 'cemento', 'arena'].map(foto).join('')}</div><h2>${t('vacia')}</h2><p>${t('vacia2')}</p><button class="pri" data-a="ir" data-v="inicio">${t('empezar')}</button>${compras().length || obra().recibos?.length ? `<button class="enl" data-a="compras">${t('miscompras')}: ${dinero(gastado())}</button>` : ''}</section>`; return; }
+  const acabo = compras().length && !S.verPide && !porComprar('').length;
+  const et = etapaVista(), m = todo(), aparte = S.verPide && (!contraTodo() || obra().pideEt), pide = S.verPide ? contra() : pedido(et), tiene = S.verPide ? {} : yaTiene(et), queda = S.verPide ? pide : resta(et), mios = S.lista.filter(x => x.t.ej).every(usual), gris = deEjemplo(S.lista), me = et || aparte ? {} : gris, ids = C.ORDEN.filter(id => pide[id]), elige = [...new Set(ids.map(queEs).filter(Boolean))];
+  const filas = ids.map((id, i) => {
+    const n = pide[id], ya = tiene[id] || 0, f = queda[id] || 0, hecho = !f;
+    return `<li class="${hecho ? 'hecho' : ''}"><button class="chq" role="checkbox" aria-checked="${hecho}" data-a="tengo" data-v="${id}" data-n="${n}" aria-label="${t('comprado')}: ${nom(id)}">${icono('visto')}</button>${foto(id)}<button class="mat" ${S.verPide ? 'disabled' : ''} data-a="compra" data-v="${id}" aria-label="${t('anotarde', nom(id))}"><span>${nom(id)}</span><small>${detalle(id)}${menos(id)}${me[id] && !ya && (id === 'cemento' || mios) ? ` <em>${t(mios ? 'pormio' : me[id] > m[id] - 0.01 ? 'todoej' : 'parteej', cantidad(id, C.comprar(id, me[id])), unidad(id, C.comprar(id, me[id])))}</em>` : ''}${ya && !hecho ? ` <mark>${S.verPide ? t(f === 1 ? 'falta1' : 'faltan', cantidad(id, f) + (S.lang === 'ko' ? unidad(id, f) : '')) : t('yatiene', cantidad(id, ya) + (S.lang === 'ko' ? unidad(id, ya) : ''), cantidad(id, n) + (S.lang === 'ko' ? unidad(id, n) : ''))}</mark>` : hecho && ya > n + 1e-6 ? ` <mark>${t(ya - n === 1 ? 'sobra1' : 'sobran', cantidad(id, ya - n))}</mark>` : ''}</small></button><div class="cant${gris[id] ? ' ej' : ''}"><b>${cantidad(id, hecho || S.verPide ? n : f)}</b><i>${unidad(id, hecho || S.verPide ? n : f)}</i></div>${S.verPide ? `<div class="pre"><label for="q-${id}">${t('lepidieron')}</label><span class="caja"><input id="q-${id}" data-q="${id}" data-n="${n}" inputmode="decimal" autocomplete="off" enterkeyhint="${i < ids.length - 1 ? 'next' : 'done'}" value="${S.pide[id] || ''}"></span><b>${lineaPide(id, n)}</b>${dichoAntes(id) ? `<p class="antes">${t('antesdijo', dia(dichoAntes(id).f), conUnidad(id, dichoAntes(id).n))}</p>` : ''}${aparte ? (esBlock(id) ? `<p class="veredicto" data-b="${id}" aria-live="polite">${veredictoBlock(id, n)}</p>` : '') : id === 'cemento' ? desglose() : esBlock(id) ? `<p class="veredicto" data-b="${id}" aria-live="polite">${veredictoBlock(id, n)}</p>` : /^v\d/.test(id) ? desgloseHierro(id) : ''}</div>` : ''}${S.verPrecio ? `<div class="pre din"><label for="p-${id}">${t('preciode', unidad(id, 1) || t('pieza1'))}</label><span class="caja"><i>${signo()}</i><input id="p-${id}" data-p="${id}" data-n="${f}" inputmode="decimal" autocomplete="off" enterkeyhint="${i < ids.length - 1 ? 'next' : 'done'}" value="${S.precio[id] || ''}"></span><b>${lineaPrecio(id, f)}</b></div>` : ''}</li>`;
+  }).join('');
+  app.innerHTML = `${cab}${tiraEtapas()}${et ? cabezaEtapa(et) : `${S.lista.length > 1 ? `<details class="trabs" ${verTrab ? 'open' : ''}><summary><span>${titulosTrabajos()}</span>${icono('abajo')}</summary>` : ''}<ul class="trab">${S.lista.map(x => `<li><button data-a="editar" data-v="${x.id}">${nombre(x, true)}${deMuestra(x) ? ` <mark>${t(usual(x) ? 'deantes' : 'ejemplo1')}</mark>` : ''}</button><div class="num chico"><button data-a="veces" data-v="${x.id}" data-n="-1" aria-label="${t(cuantos(x) > 1 ? 'menos' : 'quitar')}: ${nombre(x)}">${icono(cuantos(x) > 1 ? 'menos' : 'borrar')}</button><span>${cuantos(x)}</span><button data-a="veces" data-v="${x.id}" data-n="1" aria-label="${t('mas')}: ${nombre(x)}">${icono('mas')}</button></div></li>`).join('')}</ul>${S.lista.length > 1 ? '</details>' : ''}`}
+  ${cajaEjemplo()}${S.verPide && viejo() ? `<div class="ojo ejs"><p>${t('viejo')}</p><div class="mases"><button data-a="pidesirve">${t('viejo_si')}</button><button data-a="pideborra">${t('viejo_no')}</button></div></div>` : ''}${S.verPide ? `${compras().length ? `<fieldset class="cuentade marque"><legend>${t('cuentade')}</legend><div class="ops"><button data-a="contra" data-v="1" aria-pressed="${contraTodo()}">${t(obra().pideEt ? 'c_etapa' : 'c_todo')}</button><button data-a="contra" data-v="" aria-pressed="${!contraTodo()}">${t('c_resto')}</button></div></fieldset>` : ''}<p class="nota marque">${t('ojopide')}</p>` : '<p class="marque"></p>'}<ul class="mats${S.verPrecio ? ' conp' : ''}${S.verPide ? ' compara' : ''}">${filas}</ul>${et && !S.verPide ? notaRezago(et) : ''}${S.verPide || S.verPrecio ? '' : `<p class="nota">${t('marque')}</p>`}${deMas().length && (!et || et === 'techo') ? `<p class="nota">${t('demasya', deMas().map(cosa).join(', '))}</p>` : ''}${et ? `${porComprar().length ? `<button class="sec pregunta" data-a="yacompre">${icono('visto')}${t('yacompre')}</button>` : ''}` : ''}
+  ${!et && sobranBlocks() > 4 ? `<label class="sino"><input type="checkbox" data-c="descuenta" ${descuenta(S.lista) ? 'checked' : ''}><span></span>${t('nodescuenta', sobranBlocks())}</label>` : ''}${S.verPide ? `<button class="sec pregunta" data-a="preguntar" ${hayDiferencia() ? '' : 'hidden'}>${t('preguntar')}</button>` : ''}${et ? '' : masEstructura(S.lista)}${elige.length ? `<button class="sec pregunta" data-a="ferre">${t(elige.some(k => !esp()[k]) ? 'ferre' : 'ferre2')}</button>` : ''}${pesoHierro() ? `<p class="nota">${pesoHierro()}</p>` : ''}${et && notasEtapa(et) ? `<p class="nota">${notasEtapa(et)}</p>` : ''}${S.lista.some(x => x.t.tipo === 'cuarto' && x.n > 1) ? `<p class="nota">${t('pegados')}</p>` : ''}
+  <div class="enlaces">${compras().length ? `<button class="enl" data-a="compras">${t('miscompras')}${gastado() ? ': ' + dinero(gastado()) : ''}</button>` : `<button class="enl" data-a="compras">${t('miscompras')}</button>`}<button class="enl" data-a="otrotrabajo">${t('otrotrabajo')}</button><button class="enl" data-a="verpide">${t(S.verPide ? 'sincomparar' : 'comparar')}</button><button class="enl" data-a="verprecio">${t(S.verPrecio ? 'sinprecios' : 'conprecio')}</button></div>${et ? '' : `<button class="borra" data-a="borrar">${icono('borrar')}${t('borrar')}</button>`}<div class="accion">${S.verPrecio && !acabo && !(et && hecha(et)) ? `<p class="total" aria-live="polite">${sumar()}</p>` : ''}${et && hecha(et) && siguiente() ? `<button class="pri" data-a="sigue" data-v="${siguiente()}">${t('sigue', t('et_' + siguiente()))}${icono('sigue')}</button>` : `<button class="pri" data-a="enviar" data-v="${acabo ? 1 : ''}">${icono('enviar')}${t(acabo ? 'mandarcuentas' : et ? 'enviaretapa' : 'enviar')}</button>`}</div>`;
+  dibujarEtapa(et);
+}
+const notaRezago = et => rezagadas().filter(q => q !== et).map(q => `<p class="nota"><b>${rezago(q)}</b></p>`).join('');
+const rezago = q => t('rezago', t('et_' + q), porComprar(q).map(([id, n]) => `${conUnidad(id, n)} (${nom(id).toLowerCase()})`).join(', '));
+// Lo que va con medidas de ejemplo: se revisa en una sola hoja
+const porRevisar = () => S.lista.filter(x => x.t.ej), deEstructura = () => S.lista.filter(x => x.t.ej || x.t.vio);
+// El cuarto con que abre la app también es un ejemplo hasta que alguien lo toca o dice que es el suyo
+const sinMedir = x => x.t.tipo === 'cuarto' && !x.t.medida && x.t.largo === 4 && x.t.ancho === 3 && x.t.alto === 2.4, deMuestra = x => x.t.ej || sinMedir(x);
+const juntar = k => (k.length > 1 ? k.slice(0, -1).join(', ') + t('y') + k.at(-1) : k[0] || '');
+// Al confirmar se dice cuántas columnas son: ese número no puede pasar sin verse
+const conCuantas = xs => juntar(xs.map(x => (x.t.tipo === 'cuarto' ? t('f_medcuarto') : nombre(x, true))));
+function partesEj(xs = S.lista.filter(deMuestra)) {
+  const de = ys => juntar([...(ys.some(esBase) ? [t('f_medcuarto')] : []), ...PARTES.filter(q => ys.some(x => esTramo(x) && (x.t.que || 'columna') === q)).map(q => t({ cimiento: 'f_cimiento', columna: 'f_columnas', solera: 'f_soleras' }[q]))]), bs = S.lista.filter(esBase);
+  if (bs.length < 2) return de(xs);
+  const suelto = xs.filter(x => esTramo(x) && !bs.some(b => b.id === x.t.para));
+  return [...bs.map(b => [corta(b), xs.filter(x => x === b || x.t.para === b.id)]).filter(([, y]) => y.length).map(([k, y]) => `${k} (${de(y)})`), ...(suelto.length ? [de(suelto)] : [])].join('; ');
+}
+// Las medidas que la persona ya confirmó en otra obra: basta con decir que sirven también para esta
+const usual = x => { const q = x.t.que || 'columna', m = S.mio?.[q]; return !!(x.t.ej && m?.vio && ['a', 'b', 'varilla', 'varillas', 'estribo', 'cada'].every(k => m[k] === x.t[k])); };
+const cajaEjemplo = () => { const de = deEtapa(), ej = de.filter(deMuestra), mio = ej.filter(usual); return mio.length && mio.length === ej.filter(esTramo).length ? `<div class="ojo ejs"><p>${t(mio.some(x => x.t.vuelve) ? 'cambiocaja' : 'miocaja', conCuantas(mio))}</p><div class="mases"><button data-a="miosi">${t('miosi')}</button><button data-a="revisar">${t('revisar')}</button></div></div>` : ej.length ? `<div class="ojo ejs"><p>${t(etapaVista() && hecha(etapaVista()) ? 'ejcaja2' : S.soyAlb ? 'ejcajaa' : 'ejcaja', partesEj(ej))}</p><button class="enl" data-a="revisar">${t('revisar')}</button></div>` : deEstructura().some(x => de.includes(x)) ? `<div class="ojo ejs"><p>${sello()}</p><button class="enl" data-a="revisar">${t('revisar')}</button></div>` : ''; };
+// Lo que la ferretería lee arriba: de ejemplo, o quién dijo que esas son
+const sello = (de = deEtapa()) => [de.some(deMuestra) ? t('s_ejemplo', partesEj(de.filter(deMuestra))) : '', ...['alb', 'ing'].map(v => { const xs = de.filter(x => x.t.vio === v); return xs.length ? t('s_vio_' + v, partesEj(xs)) : ''; })].filter(Boolean).join(' ');
+const tieneEjemplo = x => { const b = S.lista.find(q => q.id === x.t.para), q = x.t.que || 'columna'; if (!b) return true; const m = S.mio; S.mio = {}; const e = tramoPara(q, b); S.mio = m; return ['a', 'b', 'varilla', 'varillas', 'estribo', 'cada'].every(k => e[k] === x.t[k]); };
+const renglonTrabajo = x => (x.n > 1 ? `${x.n} × ` : '') + nombre(x, true) + (deMuestra(x) ? ` (${t('ejemplo1').toLowerCase()})` : '');
+const hierroDe = x => { const c = nombre(x, true), k = c.match(/ \([^()]*\)$/)?.[0].length || 0, l = nombre(x); return l.slice(c.length - k, l.length - k).replace(/^, /, ''); };
+const bajoDe = x => { if (x.t.que !== 'cimiento') return ''; const b = S.lista.find(q => q.id === x.t.para); return b?.t.bajo ? `, ${t('conbajo', b.t.bajo)}` : ''; };
+// Quien no es del oficio no conoce estas palabras, y son las que usa el albañil
+const palabrasObra = () => (S.lista.some(esTramo) ? `<details class="glosa"><summary>${t('glosa')}${icono('abajo')}</summary><dl>${['solera', 'estribo', 'traslape', 'costanera'].map(k => `<dt>${t('gl_' + k)}</dt><dd>${t('gd_' + k)}</dd>`).join('')}</dl></details>` : '');
+function hojaRevisar() {
+  const ej = porRevisar(), quien = x => `<fieldset><legend>${t('quien')}</legend><div class="ops" role="group">${['', 'alb', 'ing'].map(v => `<button data-a="quien" data-k="${x.id}" data-v="${v}" aria-pressed="${v === (x.t.vio || '')}"><b>${t('vio_' + v)}</b></button>`).join('')}</div></fieldset>`;
+  const fila = (x, det, pie) => `<li><p><b>${nombre(x, true)}</b>${det}</p><button class="enl" data-a="cambiarla" data-v="${x.id}" aria-label="${t('cambiar')}: ${nombre(x, true)}">${t('cambiar')}</button>${pie}</li>`;
+  abrir(`${ej.length ? (S.soyAlb || ej.every(usual) ? `<button class="pri" data-a="soyalb">${t('confirmatodas')}</button>` : `<p>${t('revisar1')}</p><button class="pri" data-a="consulta">${t('consulta')}</button>${ej.length ? `<button class="enl" data-a="soyalb">${t('soyalb')}</button>` : ''}`) : ''}<ul class="revs">${S.lista.filter(sinMedir).map(x => fila(x, t('demuestra'), `<button class="sec" data-a="esmia" data-v="${x.id}">${t('esmia')}</button>`)).join('')}${deEstructura().map(x => fila(x, hierroDe(x) + bajoDe(x), quien(x))).join('')}</ul>${palabrasObra()}<button class="sec" data-a="cerrar">${t('listo')}</button>`, t('revisar'));
+}
+const textoConsulta = () => en(() => [t('c_hola', S.lista.filter(b => porRevisar().some(x => x.t.para === b.id)).map(nombre).join('; ')), '', ...porRevisar().map(x => `• ${nombre(x)}${bajoDe(x)}`), '', t('c_fin')].join('\n'));
+const menos = id => (esBlock(id) && descuenta(S.lista) && huecos()[id] > 4 ? ', ' + t('yamenos') : '');
+const vende = id => detalle(id) + menos(id) + (queEs(id) && !esp()[queEs(id)] ? ', ' + t('nose_' + queEs(id)) : '');
+const notas = () => [pesoHierro(), ...(etapaVista() ? [t('s_etapa', t('et_' + etapaVista()).toLowerCase()), notasEtapa(etapaVista())] : [falta()])].filter(Boolean), tituloLista = () => t('s_titulo') + (etapaVista() ? ` · ${t('et_' + etapaVista())}` : '');
+const pesoHierro = () => { const q = C.quintales(Object.fromEntries(porComprar(S.verPide ? obra().pideEt || '' : undefined))); return q && S.pais === 'gt' ? t(num(q, 1) === '1' ? 'quintal1' : 'quintales', num(q, 1)) : ''; };
+// La pregunta se lee antes de copiarla; quien no usa español ve también lo que dice en su idioma
+let pregunta = '';
+function hojaPregunta(f) {
+  paraFam = false;  pregunta = f(); const q = paraQuien(), e = S.envio; S.envio = S.lang; const propia = f(); S.envio = e; hoja.innerHTML = '';
+  abrir(`${q === S.lang ? '' : `<p>${t('enespanol')}</p>`}<blockquote lang="${q}">${esc(pregunta)}</blockquote>${q === S.lang ? '' : `<details><summary>${t('quedice')}${icono('abajo')}</summary><blockquote>${esc(propia)}</blockquote></details>`}<button class="pri" data-a="copiapreg">${t('copiarpreg')}</button>`, t('consulta'));
+}
+let deEnviar = false;
+function hojaFerre(v) { deEnviar = v === 'enviar'; hoja.innerHTML = '';
+  const ks = [...new Set(Object.keys(pedido()).map(queEs).filter(Boolean))];
+  abrir(`<p class="nota">${t('ferre1')}</p><div class="campo"><label for="c-lugar">${t('lugar')}</label><div class="caja sola"><input id="c-lugar" data-lugar="1" autocomplete="off" maxlength="60" enterkeyhint="done" placeholder="${t('lugarej')}" value="${esc(obra().lugar || '')}"></div></div>${ks.map(k => (k === 'caja' ? `<div class="campo"><label for="c-caja">${t('t_caja')}</label><div class="caja sola"><input id="c-caja" data-esp="caja" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="1.50" value="${esp().caja || ''}"><i>m²</i></div></div>` : `<fieldset><legend>${t('t_' + k)}</legend><div class="ops${ESP[k].length > 2 ? ' dosc' : ''}" role="group">${ESP[k].concat('').map(v => `<button data-a="esp" data-k="${k}" data-v="${esc(v)}" aria-pressed="${(esp()[k] || '') === v}"><b>${v || t('nose')}</b></button>`).join('')}</div></fieldset>`)).join('')}<button class="pri" data-a="${deEnviar ? 'enviar' : 'cerrar'}">${t('listo')}</button>`, t('ferre'));
+}
+const rotulo = () => (S.obras.length > 1 ? nombreObra(obra()) : obra().nombre);
+const porComprar = et => Object.entries(resta(et));
+const renglonTexto = ([id, n]) => { const d = vende(id), u = unidad(id, n); return `${cantidad(id, n)} ${u ? u + ' · ' : ''}${nom(id)}${d ? ` (${d.replace(/^de /, '')})` : ''}`; };
+// Si ya mandó una lista de esta obra y cambió, el mensaje lo dice: así la ferretería no cotiza las dos
+// Cada etapa se manda por su lado: pedir las paredes no corrige lo que se pidió para el cimiento
+const firma = () => JSON.stringify(Object.entries(pedido())), mandados = () => (typeof obra().mandado === 'object' && obra().mandado) || {}, saludo = () => (mandados()[etapaVista()] && mandados()[etapaVista()] !== firma() ? t('s_corr') : t('s_fin')) + (obra().lugar ? ' ' + t('entrega', obra().lugar) : '');
+const mandado = () => { if (paraFam) contado(); else obra().mandado = { ...mandados(), [etapaVista()]: firma() }; guardar(); };
+const textoLista = () => en(() => [saludo(), '', `*${tituloLista()}${rotulo() ? ': ' + rotulo() : ''}*`, ...(sello() ? [sello(), ''] : []), ...deEtapa().map(renglonTrabajo), '', ...(Object.keys(yaTiene(etapaVista())).length ? [t('faltacomprar')] : []), ...porComprar().map(renglonTexto), '', ...notas()].join('\n').trim());
+// En Guatemala la ferretería lee español, aunque la app esté en otro idioma
+const paraQuien = () => (S.lang === 'es' ? 'es' : paraFam ? S.envioFam || S.lang : S.envio || (S.pais === 'gt' ? 'es' : S.lang));
+function en(f) { const l = S.lang; S.lang = paraQuien(); poner(S.lang); try { return f(); } finally { S.lang = l; poner(l); } }
+// La hoja que recibe la ferretería: primero se ve, después se manda
+let archivo = null, dibujoHoja = null;
+const pesoTrabajo = x => { const m = C.calcular(x.t).m; return x.t.tipo === 'cuarto' || x.t.tipo === 'pared' ? (m.b14 || m.b19 || m.b9 || 0) * x.n : 0; };
+const fecha = () => new Date().toLocaleDateString({ es: 'es-GT', en: 'en-US', ko: 'ko-KR' }[S.lang], { day: 'numeric', month: 'long' });
+const dibujoHojaDe = (x, et) => (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; K.ponerBase(1); pintarObra(c.getContext('2d'), w, h, x, et); return c; };
+async function enviar() {
+  if (!paraFam && !porComprar().length) { if (!compras().length) { aviso(t('todocomprado')); return; } paraFam = true; } const x = [...S.lista].sort((a, b) => pesoTrabajo(b) - pesoTrabajo(a)).find(pesoTrabajo);
+  await Promise.all(['800 40px "Big Shoulders"', '400 34px "Hanken Grotesk"', '700 40px "Hanken Grotesk"'].map(f => document.fonts?.load(f)));
+  const lienzo = await imagen(en(() => (paraFam ? {
+    titulo: t('fam_tit'), obra: rotulo(), fecha: fecha(), trabajos: [nombresBase()], grande: ahoraFamilia()[0], sello: ahoraFamilia().slice(1), filas: filasFamilia().map(f => ({ ...f, img: f.img && IMG(f.img), u: '' })), notas: notasFamilia(), pie: 'Al Hilo', altoDibujo: 520, dibujo: x?.t.tipo === 'cuarto' && dibujoHojaDe(x, toca() || ''),
+  } : {
+    titulo: etapaVista() ? t('et_' + etapaVista()) : t('s_titulo'), obra: rotulo(), fecha: fecha(), trabajos: deEtapa().map(renglonTrabajo),
+    filas: porComprar().map(([id, n]) => ({ img: IMG(FOTO(id)), nom: nom(id), det: vende(id), n: cantidad(id, n), u: unidad(id, n) })), notas: [...notas(), obra().lugar && t('entrega', obra().lugar)].filter(Boolean), sello: sello(), pie: 'Al Hilo',
+    altoDibujo: x?.t.tipo === 'pared' ? 330 : 520, dibujo: x && ((w, h) => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h; if (x.t.tipo === 'cuarto') return dibujoHojaDe(x, etapaVista())(w, h); else { g.scale(2.6, 2.6); dibujar(g, w / 2.6, h / 2.6, x.t, encuadre(x.t, w / 2.6, h / 2.6), { prog: 1, mudo: true }); } return c; }),
+  })));
+  dibujoHoja = lienzo.toDataURL('image/jpeg', 0.9); archivo = new File([bytes(dibujoHoja)], 'materiales.jpg', { type: 'image/jpeg' });
+  const puede = window.Capacitor?.isNativePlatform?.() || navigator.share, q = paraQuien(), completa = paraFam || !([...new Set(porComprar().map(([id]) => queEs(id)))].some(k => k && !esp()[k]) || !obra().lugar);
+  abrir(`<div class="ops" role="group">${[0, 1].map(k => `<button data-a="parafam" data-v="${k}" aria-pressed="${paraFam === !!k}"><b>${t(k ? 'para_c' : 'para_f')}</b></button>`).join('')}</div>${S.lang === 'es' ? '' : `<div class="ops" role="group" aria-label="${t('idiomalista')}">${[['es', 'Español'], S.lang === 'ko' ? ['ko', '한국어'] : ['en', 'English']].map(([v, n]) => `<button data-a="envio" data-v="${v}" aria-pressed="${v === q}"><b>${n}</b></button>`).join('')}</div>`}${paraFam || q === 'es' || S.pais !== 'gt' ? '' : `<p class="nota">${t('nolee')}</p>`}<div class="previa${completa ? '' : ' corta'}" tabindex="0"><img src="${dibujoHoja}" alt="${esc(paraFam ? textoFamilia() : textoLista())}" width="${lienzo.width}" height="${lienzo.height}"></div>${paraFam ? '' : `<p class="nota">${t('conmensaje')} ${S.lang === 'es' ? '«' : '“'}${en(saludo)}${S.lang === 'es' ? '»' : '”'}${q === S.lang ? '' : ` (${saludo()})`}</p>`}${completa ? '' : `<button class="enl" data-a="ferre" data-v="enviar">${t('completar')}</button>`}<div class="fila pega"><button data-a="copiar">${t('copiar')}</button>${puede ? `<button class="pri" data-a="mandar">${icono('enviar')}${t('mandar')}</button>` : `<a class="pri" href="${dibujoHoja}" download="materiales.jpg">${t('bajar')}</a>`}</div>`, t(paraFam ? 'fam_asi' : 'asisale'));
+}
+const bytes = d => Uint8Array.from(atob(d.split(',')[1]), x => x.charCodeAt(0));
+const copiar = async (x = paraFam ? textoFamilia() : textoLista(), bien = 'copiado') => {
+  try { await navigator.clipboard.writeText(x); } catch { const a = document.createElement('textarea'); a.value = x; a.style.cssText = 'position:fixed;opacity:0'; hoja.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); if (!ok) { aviso(t('nocopia')); return; } }
+  if (paraFam && bien === 'copiado') { contado(); guardar(); } aviso(t(paraFam && bien === 'copiado' ? 'cuentascopia' : bien));
+};
+async function mandar() {
+  const text = paraFam ? textoFamilia() : textoLista(), cap = window.Capacitor;
+  try {
+    if (cap?.isNativePlatform?.()) { const { uri } = await cap.nativePromise('Filesystem', 'writeFile', { path: 'materiales.jpg', data: dibujoHoja.split(',')[1], directory: 'CACHE' }); await cap.nativePromise('Share', 'share', { text, files: [uri] }); mandado(); return; }
+    await navigator.share(navigator.canShare?.({ files: [archivo] }) ? { text, files: [archivo] } : { text }); mandado();
+  } catch (e) { if (!/abort|cancel/i.test(e?.name + e?.message)) copiar(); }
+}
+
+// ---------- Navegación y toques ----------
+// La opción elegida siempre queda a la vista en las filas que se deslizan.
+function centrar() { const b = app.querySelector('.uso [aria-pressed=true]'), f = b?.parentElement; if (f) f.scrollLeft = b.offsetLeft - f.offsetLeft - (f.clientWidth - b.offsetWidth) / 2; }
+function pintar() { if (vista === 'calcular' && S.activo === 'cuarto') vista = 'inicio'; ({ inicio: pintarInicio, calcular: pintarCalcular, mezcla: pintarMezcla, lista: pintarLista })[vista](); centrar(); app.dataset.v = vista; }
+let vuelta = false;
+function ir(v, h = true) { if (v === vista) return; if (v === 'lista') { h = h && !vuelta; vuelta = false; } $('#aviso').className = ''; if (h && vista === 'inicio') history.pushState({ v }, ''); vista = v; scrollTo(0, 0); pintar(); app.classList.remove('entra'); void app.offsetWidth; app.classList.add('entra'); }
+const quieroScroll = () => { const y = scrollY; pintar(); scrollTo(0, y); };
+const otraVez = () => { guardar(); pintar(); hoja.innerHTML = ''; hojaAjustes(); };
+// Medidas de ejemplo para empezar: las de verdad van según el plano
+// Salen de la norma guatemalteca para vivienda pequeña y del manual de AGIES (fuentes.js), no de una cuenta de esta app
+const BAJO = 3, MEDIDAS = { columna: { a: 15, b: 15, varilla: 'v3', varillas: 4, estribo: 'v2', cada: 15, traslape: 40 }, solera: { a: 15, b: 20, varilla: 'v3', varillas: 4, estribo: 'v2', cada: 20, traslape: 40 }, cimiento: { a: 40, b: 20, varilla: 'v3', varillas: 3, estribo: 'v3', cada: 20, traslape: 40, forma: 'recto' } };
+// El grueso y el hierro que la persona usa: el próximo tramo igual ya los trae puestos
+const recordar = () => { if (S.activo === 'columna' && !T().ej) aprender(T()); };
+function aprender(j) { const { que = 'columna', a, b, varilla, varillas, estribo, cada, traslape, forma } = j, bl = S.lista.find(x => x.id === j.para)?.t.block; S.mio = { ...S.mio, [que]: { ...(bl ? { bl } : {}), a, b, varilla, varillas, estribo, cada, ...(traslape ? { traslape } : {}), ...(forma ? { forma } : {}), ...(j.vio ? { vio: j.vio } : {}) } }; guardar(); }
+function meter() { if (enlazado()) return; const igual = !S.nueva && S.lista.find(x => JSON.stringify(x.t) === JSON.stringify(T())); S.nueva = false; if (igual) { S.ed[S.activo] = igual.id; guardar(); return; } const id = Date.now().toString(36) + S.lista.length; S.lista.push({ id, n: 1, t: structuredClone(T()) }); S.ed[S.activo] = id; if (S.activo === 'cuarto' && T().entero) for (const q of PARTES) S.lista.push(parteDe(q, S.lista.find(x => x.id === id))); guardar(); recordar(); }
+// Lo que se cambió y todavía no está en la lista
+let tocado = false;
+function meterTramos() {
+  const mio = S.t.columna.que || 'columna'; for (const [q, g] of Object.entries(S.tramos || {})) if (q !== mio && g.tocado && !S.lista.some(x => x.id === g.ed)) { const j = structuredClone(g.t); if (!j.varillas) j.varilla = ''; if (!j.cada) j.estribo = ''; g.ed = Date.now().toString(36) + S.lista.length; S.lista.push({ id: g.ed, n: 1, t: j }); }
+}
+const irA = k => { tocado = false; S.activo = k; abierto = false; guardar(); scrollTo(0, 0); if (vista === 'calcular') pintar(); else ir('calcular'); };
+// Lo comprado sin precio se queda sin precio hasta que la persona diga que costó lo mismo
+function preguntarPrecio(id) { const p = S.precio[id], xs = compras().filter(c => c.pago === undefined).flatMap(c => c.xs).filter(x => x.id === id && x.p === undefined); if (!p || !xs.length) return false; aviso(t('tambien', conUnidad(id, xs.reduce((a, x) => a + x.n, 0)), dinero(p)), t('si'), () => { ponerPrecio(compras(), id, p); guardar(); if (vista === 'lista') quieroScroll(); }); return true; }
+// Se compara la etapa que se estaba viendo; lo escrito para otra se guarda aparte
+function compararEtapa(et = etapaVista()) {
+  const o = obra(), de = o.pideEt || ''; if (de === et) return;
+  (o.pides ??= {})[de] = { ...S.pide }; for (const k of Object.keys(S.pide)) delete S.pide[k]; Object.assign(S.pide, o.pides[et]); o.pideEt = et; delete o.pideTodo;
+}
+// Lo que le dijeron cada día, para ver si la cuenta cambió
+function apuntarDicho(id) { const o = obra(), et = o.pideEt || '', f = hoy(), n = S.pide[id]; o.dichos = (o.dichos || []).filter(d => !(d.f === f && d.et === et && d.id === id)); if (n) o.dichos.push({ f, et, id, n }); }
+const dichoAntes = id => { const d = (obra().dichos || []).findLast(q => q.id === id && q.et === (obra().pideEt || '') && q.f < hoy() && q.n !== S.pide[id]); return d || null; };
+let borrada = null;
+const A = {
+  ir: v => { if (v === 'inicio') sinAgregar(); ir(v); }, obras: hojaObras, obra: v => { cambiarObra(v); if (!S.lista.length) { cerrar(); pintar(); return; } const b = S.lista.find(esBase); if (b) S.modo = S.activo = b.t.tipo; guardar(); addEventListener('popstate', () => setTimeout(() => (vista === 'lista' ? pintar() : ir('lista')), 0), { once: true }); cerrar(); }, nuevaobra: () => { nuevaObra(); cerrar(); setTimeout(() => (vista === 'inicio' ? pintar() : ir('inicio')), 0); }, copiaobra: () => { copiaObra(); cerrar(); pintar(); }, quitaobra: () => { quitarObra(); cerrar(); pintar(); }, ajustes: hojaAjustes, cerrar, como: hojaComo, priv: () => { hoja.innerHTML = ''; abrir(`<p>${t('priv1')}</p><p>${t('priv2')}</p>`, t('privacidad')); }, enviar: v => { paraFam = v === '1'; hoja.innerHTML = ''; enviar(); }, mandar, copiar: () => copiar(), preguntar: () => hojaPregunta(textoPregunta), copiapreg: () => copiar(pregunta, 'copiada'), envio: v => { S[paraFam ? 'envioFam' : 'envio'] = v; guardar(); enviar(); },
+  pais: v => { S.pais = v; ponerPais(v); otraVez(); }, saco: v => { const antes = S.saco; S.saco = +v; C.ponerSaco(S.saco); S.porSaco = { ...S.porSaco, [antes]: S.precio.cemento }; if (S.porSaco[v]) S.precio.cemento = S.porSaco[v]; else delete S.precio.cemento; otraVez(); },
+  tipo: v => { if (v === 'pared' || v === 'cuarto') { S.modo = v; S.activo = v; guardar(); if (vista === 'inicio') pintar(); else { vista = 'inicio'; pintar(); } return; } if (PARTES.includes(v)) { S.tramos = {}; S.base = ''; delete S.ed.columna; const de = carece(S.lista, v)[0]; S.base = de?.id || ''; S.t.columna = tramoPara(v, de); irA('columna'); return; } delete S.ed[v]; irA(v); },
+  otrotrabajo: () => { S.modo = 'otro'; guardar(); vuelta = false; ir('inicio'); }, comparar: () => { meter(); compararEtapa(); S.verPide = true; S.verPrecio = false; ir('lista'); aCasillas('q'); },
+  pon: (v, b) => { const k = b.dataset.k, j = T(); if (k === 'que') {
+      // Cada tramo guarda lo suyo: al ir y volver no se pierde ni se suelta de la lista
+      const de = j.que || 'columna'; if (v === de) return; S.tramos = { ...S.tramos, [de]: { t: { ...j }, ed: S.ed.columna, tocado } }; const g = S.tramos[v]; tocado = !!g?.tocado; delete S.ed.columna; const ya = !g && j.para && S.lista.find(x => esTramo(x) && x.t.para === j.para && (x.t.que || 'columna') === v); S.t.columna = g?.t || (ya ? structuredClone(ya.t) : tramoPara(v, S.lista.find(x => x.id === (S.base || j.para)))); if (g?.ed || ya) S.ed.columna = g?.ed || ya.id; guardar(); pintar(); return; } j[k] = typeof j[k] === 'number' ? +v : v; if (S.activo === 'cuarto') { app.querySelectorAll(`[data-a=pon][data-k=${k}]`).forEach(q => q.setAttribute('aria-pressed', q === b)); cambio(); return; }  campos(); cambio(); app.querySelector(`[data-a=pon][data-k=${k}][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  paso: (v, b) => { const k = b.dataset.k, n = b.dataset.n, o = n !== undefined ? T().vanos[n] : T(); if (!o) { cerrar(); return; } let x = +(((o[k] || 0) + +v)).toFixed(2); const min = { bajo: 0, traslape: 0, puertas: 0, ventanas: 0, sinRepello: 0, varillas: 0, cada: 0, piezas: 1, grueso: 0.5, a: 5, b: 5 }[k]; if (k === 'cada' && S.activo === 'techo') x = Math.max(20, x); if (['puertas', 'ventanas'].includes(k)) x = Math.min(9, x); x = n !== undefined ? Math.max(0.3, x) : min !== undefined ? Math.max(min, x) : acotar(k, x); fijar(o, k, x); },
+  vano: v => { const j = T(), d = v === 'puerta' ? { y: 0, ancho: 0.9, alto: 2.1 } : { y: 1, ancho: 1.2, alto: 1 }; d.ancho = Math.min(d.ancho, j.largo); let x = null; for (let q = 0.4; q + d.ancho <= j.largo + 1e-6; q += 0.2) if (j.vanos.every(o => q + d.ancho <= o.x - 0.15 || q >= o.x + o.ancho + 0.15)) { x = q; break; } j.vanos.push({ x: +(x ?? Math.max(0, (j.largo - d.ancho) / 2)).toFixed(2), ...d }); pedir(); prog = 1; cambio(); app.querySelector('.obra').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
+  sinvano: v => { T().vanos.splice(+v, 1); pedir(); app.querySelector('.vanos').innerHTML = ''; cerrar(); cambio(); },
+  merma: v => { T().merma = +v; hoja.querySelectorAll('[data-a=merma]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); cambio(false); },
+  entero: v => {
+    const j = T(), e = enlazado(); if (+v === estado()) return; const antes = structuredClone(S.lista), t0 = structuredClone(j); if (+v) { j.entero = true; j.bajo = j.bajo || j.bajoE || BAJO; } else { j.entero = false; j.bajoE = j.bajo; j.bajo = 0; if (e) { S.lista = S.lista.filter(x => x.t.para !== e.id); e.tr = { t: t0, n: e.n, xs: antes.filter(x => x.t.para === e.id) }; } }
+    guardar(); if (e && +v) { $('#aviso').className = ''; for (const o of e.tr?.xs || []) { o.t = seguido(o.t, e, e.tr.t, e.t, e.tr.n); S.lista.push(o); } delete e.tr; for (const q of PARTES) if (!S.lista.some(x => esTramo(x) && x.t.para === e.id && (x.t.que || 'columna') === q)) S.lista.push(parteDe(q, e)); S.lista = S.lista.filter(x => !(esTramo(x) && S.lista.some(b => esBase(b) && b.id === x.t.para))).flatMap(b => [b, ...S.lista.filter(x => esTramo(x) && esBase(b) && x.t.para === b.id)]); }
+    else if (e) { aviso(t('quitoestr'), t('deshacer'), () => { S.lista = antes; S.t.cuarto = t0; guardar(); if (vista === 'inicio') pintar(); }); }
+    const i = $('#c-bajo'); if (i) i.value = j.bajo; ps = null; guardar(); mosaico(); encajar();
+  },
+  revisar: hojaRevisar, soyalb: (v, b) => { if (!v) { b.outerHTML = `<fieldset><legend>${t('todastal', conCuantas(porRevisar()))}</legend><div class="mases"><button data-a="soyalb" data-v="1">${t('talcual_si')}</button><button data-a="revisar">${t('todasno')}</button></div></fieldset>`; return; } S.soyAlb = true; for (const x of S.lista.filter(sinMedir)) { x.t.medida = true; if (S.ed.cuarto === x.id) S.t.cuarto.medida = true; } for (const x of porRevisar()) { marcar(x.t, 'alb'); if (S.ed.columna === x.id) S.t.columna = structuredClone(x.t); aprender(x.t); } guardar(); quieroScroll(); hojaRevisar(); }, esmia: v => { provisional = ''; const x = S.lista.find(q => q.id === v); x.t.medida = true; if (S.ed.cuarto === v) S.t.cuarto.medida = true; guardar(); quieroScroll(); hojaRevisar(); }, quien: (v, b) => { const x = S.lista.find(q => q.id === b.dataset.k); if (v && x.t.ej && !b.dataset.si && tieneEjemplo(x)) { b.closest('fieldset').innerHTML = `<legend>${t('talcual_' + v)}</legend><div class="mases"><button data-a="quien" data-si="1" data-k="${x.id}" data-v="${v}">${t('talcual_si')}</button><button data-a="cambiarla" data-v="${x.id}">${t('talcual_no')}</button></div>`; return; } if (b.dataset.si) setTimeout(hojaRevisar, 0); marcar(x.t, v); if (S.ed.columna === x.id) S.t.columna = structuredClone(x.t); if (v) aprender(x.t); b.parentElement.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); guardar(); quieroScroll(); },
+  cambiarla: v => { provisional = ''; addEventListener('popstate', () => { const x = S.lista.find(q => q.id === v); if (!esTramo(x)) { A.editar(v); return; } vuelta = vista === 'lista'; tocado = false; S.tramos = {}; S.base = x.t.para || ''; S.t.columna = structuredClone(x.t); S.ed.columna = v; irA('columna'); }, { once: true }); cerrar(); },
+  consulta: () => hojaPregunta(textoConsulta), ferre: hojaFerre,
+  esp: (v, b) => { esp()[b.dataset.k] = v; b.parentElement.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); guardar(); quieroScroll(); },
+  verfaltas: () => { if (conjunto().some(x => x.t.ej)) { const nuevo = !enlazado(); meter(); if (nuevo) provisional = enlazado().id; quieroScroll(); hojaRevisar(); return; } const c = app.querySelector('.faltas'); c.scrollIntoView({ block: 'center', behavior: quieto() ? 'auto' : 'smooth' }); c.querySelector('button')?.focus({ preventScroll: true }); },
+  modo: v => { S.modo = v; if (v !== 'otro') S.activo = v; abierto = false; guardar(); scrollTo(0, 0); pintar(); },
+  parte: (v, b) => { T()[v] = !T()[v]; b.setAttribute('aria-pressed', T()[v]); ps = null; guardar(); mosaico(); QC = K.encuadreCuarto(T(), app.querySelector('.plano').clientWidth, app.querySelector('.plano').clientHeight); scrollTo({ top: 0, behavior: quieto() ? 'auto' : 'smooth' }); construir({ piso: 0, ceramica: 0, repello: 2, techo: 3 }[v]); },
+  estructura: v => { if (vista === 'lista') vuelta = true; else { const nuevo = !enlazado(); meter(); if (nuevo) dePaso = enlazado().id; } const de = vista === 'lista' ? carece(S.lista, v)[0] : enlazado(); delete S.ed.columna; S.tramos = {}; if (v === 'cimiento' && de.t.tipo === 'pared' && !de.t.bajo) { de.t.bajo = BAJO; if (S.ed.pared === de.id) S.t.pared.bajo = BAJO; setTimeout(() => aviso(t('sumobajo', BAJO), t('deshacer'), () => { de.t.bajo = 0; if (S.ed.pared === de.id) S.t.pared.bajo = 0; guardar(); }), 80); } S.t.columna = tramoPara(v, de); S.base = de.id; guardar(); irA('columna'); },
+  otro: () => { delete S.ed[S.activo]; S.nueva = true; guardar(); pintar(); aviso(t('nuevo')); },
+  lang: v => { S.lang = v; poner(v); otraVez(); },
+  agregar: () => {
+    // Hierro elegido sin cantidad: antes se perdía callado
+    const j = T(), falta = j.varilla && 'varillas' in j && !j.varillas ? 'varillas' : (j.estribo || (S.activo === 'piso' && j.varilla)) && !j.cada ? 'cada' : '';
+    if (falta) { const i = $(`#c-${falta}`); i.scrollIntoView({ block: 'center' }); i.focus({ preventScroll: true }); decir(i, t(falta === 'varillas' ? 'faltavar' : 'faltacada')); aviso(t('nosabe'), t(falta === 'cada' && S.activo !== 'piso' ? 'sinestribo' : 'sinhierro'), () => { if (falta === 'varillas' || S.activo === 'piso') j.varilla = ''; if (falta === 'cada') j.estribo = ''; A.agregar(); }); return; }
+    meter(); recordar(); if (S.activo === 'columna') meterTramos(); S.visto = true; if (compras().length && hayEtapas()) obra().et = cortas()[0] || siguiente() || ''; guardar(); ir('lista');
+  },
+  editar: v => { vuelta = true; tocado = false; S.tramos = {}; S.base = S.lista.find(q => q.id === v).t.para || ''; const x = S.lista.find(q => q.id === v), k = x.t.tipo; S.activo = k; S.t[k] = structuredClone(x.t); S.ed[k] = v; if (k === 'cuarto' || k === 'pared') { S.modo = k; ir('inicio'); } else ir('calcular'); },
+  mez: v => { S.mezcla = v; guardar(); quieroScroll(); }, sacos: v => { S.sacos = Math.min(10, Math.max(0.5, S.sacos + +v)); guardar(); quieroScroll(); },
+  // Marcar anota lo que faltaba; desmarcar quita solo la última compra
+  tengo: (v, b) => {
+    const et = etapaVista(), q = resta(et)[v], cs = compras();
+    if (q) { const xs = et ? [comoCompra(v, q, et)] : hayEtapas() ? nombresEtapas().filter(k => resta(k)[v]).map(k => comoCompra(v, resta(k)[v], k)) : [comoCompra(v, q, '')]; compras().push({ f: hoy(), k: 'marca', et, xs }); completas(); }
+    else { const de = desmarcar(cs, v); if (de === cs) { hojaCompra(v); return; } obra().compras = de; completas(); setTimeout(() => aviso(t('compraquitada'), t('deshacer'), () => { obra().compras = cs; completas(); guardar(); if (vista === 'lista') quieroScroll(); }), 30); }
+    navigator.vibrate?.(8); guardar(); quieroScroll();
+  },
+  // Si ya está comprado y no se sabe cuánto costó, al tocarlo se completa esa compra en vez de anotar otra
+  compra: v => { const i = resta()[v] ? -1 : compras().findLastIndex(c => sinValor(c) && c.xs.some(x => x.id === v && x.p === undefined)); if (i < 0) hojaCompra(v); else A.corregir(i); }, corregir: v => { const c = compras()[v]; hoja.innerHTML = ''; if (c.xs.length > 1) hojaRecibo(+v); else hojaCompra(c.xs[0].id, +v); }, compras: () => hojaCompras(),
+  anotar: (v, b) => {
+    const i = $('#c-compro'), n = leer(i.value, ''), p = leer($('#c-costo').value, ''), c = compras()[b.dataset.n], q0 = resta()[v] || 0, pago = $('#c-total').dataset.manda ? leer($('#c-total').value, '')?.v : undefined; if (!n || !n.v) { i.focus(); return; }
+    if (!c && q0 && n.v > q0 * 2 && i.dataset.si !== String(n.v)) { i.dataset.si = String(n.v); decir(i, t('segurocompro', conUnidad(v, q0))); b.textContent = t('sicompre', conUnidad(v, n.v)); return; }
+    const pa = S.precio[v], ip = $('#c-costo'); if (p && p.v > 0 && pa && (p.v > pa * 1.6 || p.v < pa * 0.6) && ip.dataset.si !== String(p.v)) { ip.dataset.si = String(p.v); decir(ip, t('seguroprecio', dinero(pa))); b.textContent = t('siprecio', dinero(p.v)); return; }
+    const antes = structuredClone(compras());
+    if (c) { const x = c.xs[0]; x.n = +n.v.toFixed(2); if (p && p.v > 0) x.p = p.v; else delete x.p; if (pago !== undefined) c.pago = pago; else delete c.pago; if (x.p && (!S.precio[v] || compras().findLast(k => k.xs.some(z => z.id === v)) === c)) S.precio[v] = x.p; completas(); } else { if (p && p.v > 0) S.precio[v] = p.v; anotar('parte', etapaVista(), [comoCompra(v, +n.v.toFixed(2), etapaVista(), p && p.v > 0 ? p.v : null)], pago); }
+    guardar(); const q = resta()[v]; quieroScroll(); cerrar();
+    setTimeout(() => { if (!preguntarPrecio(v)) aviso(t(q ? (c ? 'corregidaf' : 'anotadof') : c ? 'corregida' : 'anotado', q && conUnidad(v, q)), t('deshacer'), () => { obra().compras = antes; if (pa) S.precio[v] = pa; else delete S.precio[v]; completas(); guardar(); if (vista === 'lista') quieroScroll(); }); }, 90);
+  },
+  recibo: v => { const c = compras()[v], p = leer($('#c-pago').value, ''); if (p) c.pago = p.v; else delete c.pago; hoja.querySelectorAll('[data-r]').forEach(i => { const n = leer(i.value, ''); if (n) c.xs[i.dataset.r].n = +n.v.toFixed(2); }); c.xs = c.xs.filter(x => x.n); if (!c.xs.length) compras().splice(+v, 1); completas(); guardar(); quieroScroll(); hoja.innerHTML = ''; hojaCompras(); },
+  nocompra: v => { [borrada] = compras().splice(+v, 1); completas(); guardar(); quieroScroll(); hoja.innerHTML = ''; hojaCompras(true); },
+  devolver: () => { if (borrada) compras().push(borrada); borrada = null; completas(); guardar(); quieroScroll(); hoja.innerHTML = ''; hojaCompras(); },
+  recibi: () => { const q = leer($('#c-recibi').value, ''); if (!q || !q.v) { $('#c-recibi').focus(); return; } (obra().recibos ??= []).push({ f: hoy(), q: q.v }); guardar(); quieroScroll(); hoja.innerHTML = ''; hojaCompras(); }, norecibi: v => { obra().recibos.splice(+v, 1); guardar(); hoja.innerHTML = ''; hojaCompras(); },
+  juntas: hojaJuntas, comprejuntas: compreJuntas, copiajuntas: () => copiar(textoJuntas(), 'pedidoya'),
+pidesirve: () => { obra().pideDe = medidas(); guardar(); quieroScroll(); }, pideborra: () => { for (const k of Object.keys(S.pide)) delete S.pide[k]; delete obra().pides; delete obra().pideDe; guardar(); quieroScroll(); }, verpide: () => { if (!S.verPide) compararEtapa(); S.verPide = !S.verPide; S.verPrecio = false; guardar(); pintar(); aCasillas('q'); }, verprecio: () => { S.verPrecio = !S.verPrecio; S.verPide = false; guardar(); pintar(); aCasillas('p'); },
+  repellar: () => { const j = T(); meter(); aviso(t('quedo', t('pared'))); delete S.ed.repello; S.t.repello = { ...C.NUEVO.repello(), largo: j.largo, alto: j.alto, sinRepello: +j.vanos.reduce((a, v) => a + v.ancho * v.alto, 0).toFixed(2) }; A.tipo('repello'); scrollTo(0, 0); },
+  veces: (v, b) => { const i = S.lista.findIndex(q => q.id === v), x = S.lista[i]; if (esTramo(x) && x.t.piezas + +b.dataset.n > 0) { x.t.piezas += +b.dataset.n; if (S.ed.columna === x.id) S.t.columna.piezas = x.t.piezas; guardar(); quieroScroll(); return; } const n0 = x.n; x.n += +b.dataset.n; if (x.n > 0) seguir(x, x.t, n0); if (x.n < 1) { x.n = 1; const antes = S.lista; S.lista = S.lista.filter(q => q !== x && !(esBase(x) && q.t.para === x.id)); aviso(t('quitado'), t('deshacer'), () => { S.lista = antes; guardar(); if (vista === 'lista') pintar(); }); } guardar(); quieroScroll(); },
+  etapa: v => { if (S.verPide) { obra().et = v; compararEtapa(v); guardar(); pintar(); return; } obra().et = v; guardar(); quieroScroll(); const f = app.querySelector('.etapas'), b = f?.querySelector('[aria-pressed=true]'); if (b) f.scrollLeft = b.offsetLeft - (f.clientWidth - b.offsetWidth) / 2; },
+  sigue: v => { obra().et = v; S.verPide = false; guardar(); ir('lista'); const f = app.querySelector('.etapas'), b = f?.querySelector('[aria-pressed=true]'); if (b) f.scrollLeft = b.offsetLeft - (f.clientWidth - b.offsetWidth) / 2; },
+  contra: v => { obra().pideTodo = v === '1'; guardar(); quieroScroll(); },
+  yacompre: () => hojaPago(), enrecibo: (v, b) => { const si = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', si); b.closest('li').classList.toggle('fuera', !si); estimarRecibo(); },
+  pago: v => {
+    const et = etapaVista(), antes = structuredClone(compras()), r = v ? leer($('#c-pago').value, '') : null, xs = delRecibo(); if (!xs.length) { aviso(t('reciboN')); return; } if (v && !r) { const i = $('#c-pago'); i.scrollIntoView({ block: 'center' }); i.focus({ preventScroll: true }); decir(i, t('faltapago')); return; }
+    const listaP = xs.every(([id]) => S.precio[id]) ? +xs.reduce((a, [id, n]) => a + n * S.precio[id], 0).toFixed(2) : 0;
+    anotar('etapa', et, xs.map(([id, n]) => comoCompra(id, n, et, v ? undefined : 0)), r?.v); if (listaP && r?.v > 0) compras().at(-1).e = listaP;
+    addEventListener('popstate', () => { const pasa = hecha(et) || casi(et), k = siguiente(); obra().et = pasa && k ? k : et; guardar(); navigator.vibrate?.(12); pintar(); scrollTo(0, 0); aviso(!k ? t('etfin') : hecha(et) ? t('etlista', t('et_' + et), t('et_' + k)) : t('anotadof', porComprar(et).map(([id, n]) => `${conUnidad(id, n)} (${nom(id).toLowerCase()})`).join(', ')), t('deshacer'), () => { obra().compras = antes; obra().et = et; completas(); guardar(); if (vista === 'lista') pintar(); }); }, { once: true }); guardar(); cerrar();
+  },
+  miosi: () => { provisional = ''; for (const x of deEtapa().filter(usual)) { marcar(x.t, S.mio[x.t.que || 'columna'].vio); if (S.ed.columna === x.id) S.t.columna = structuredClone(x.t); } guardar(); quieroScroll(); },
+  parafam: v => { paraFam = v === '1'; guardar(); enviar(); },
+  borrar: v => { if (!v && (compras().length || obra().recibos?.length)) { abrir(`<p>${t('borrar2')}</p><button class="pri" data-a="borrar" data-v="1">${t('borrar')}</button>`, t('borrar1')); return; } const a = S.lista, e = S.ed, h = obra().hechas; S.lista = []; S.ed = {}; delete obra().hechas; guardarObra(); guardar(); if (v) cerrar(); pintar(); setTimeout(() => aviso(t('borrado'), t('deshacer'), () => { S.lista = a; S.ed = e; obra().hechas = h; guardar(); pintar(); }), 80); },
+};
+const RANGO = { a: [5, 200], b: [5, 200], varillas: [0, 40], cada: [0, 100], piezas: [1, 500], bajo: [0, 10], traslape: [0, 150], grueso: [0.5, 50] }, rango = k => (k === 'cada' && S.activo === 'techo' ? [20, 300] : RANGO[k]);
+const ENTEROS = ['bajo', 'piezas', 'varillas', 'puertas', 'ventanas'], limite = (o, k) => (S.activo === 'cuarto' ? LIMC[k] : LIM[k]);
+function fijar(o, k, x) { const l = limite(o, k); if (ENTEROS.includes(k)) x = Math.round(x); if (l) x = Math.min(l[1], Math.max(l[0], x)); else if (rango(k)) x = Math.min(rango(k)[1], Math.max(rango(k)[0], x)); o[k] = x; const i = document.querySelector(`${o === T() && !hoja.className ? '#app' : '#hoja'} input[data-k=${k}]`); if (i) i.value = ['largo', 'alto', 'ancho'].includes(k) ? x.toFixed(2) : num(x); if (o !== T()) { o.x = Math.min(o.x, Math.max(0, T().largo - o.ancho)); if (o.y > 0) o.y = Math.max(0.2, Math.min(1, +(2.1 - o.alto).toFixed(2))); } if (S.activo === 'cuarto' && o === T() && LIMC[k]) o.medida = true; if (o !== T()) pedir(); prog = 1; cambio(); }
+document.addEventListener('toggle', e => { if (e.target.matches?.('.otras details')) abierto = e.target.open; if (e.target.matches?.('.trabs')) verTrab = e.target.open; }, true);
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) A[b.dataset.a]?.(b.dataset.v, b); });
+// Se selecciona al instante: con un retraso, en un teléfono lento se borraba lo ya escrito
+let recien = null;
+document.addEventListener('focusin', e => { recien = null; if (e.target.matches?.('input[inputmode]')) { e.target.select(); recien = e.target; } });
+document.addEventListener('beforeinput', () => { recien = null; });
+document.addEventListener('mouseup', e => { if (recien === e.target) { e.preventDefault(); recien.select(); } recien = null; });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('input[inputmode]')) { const ls = e.target.dataset.p || e.target.dataset.q ? [...app.querySelectorAll(e.target.dataset.p ? '[data-p]' : '[data-q]')] : [...document.querySelectorAll('.tresm input')], sig = ls[ls.indexOf(e.target) + 1]; if (sig) sig.focus(); else { e.target.blur(); if (e.target.closest('.tresm')) cerrar(); } } if (e.key === 'Escape' && hoja.className) cerrar(); });
+document.addEventListener('input', e => {
+  const i = e.target; if (['c-compro', 'c-costo', 'c-total'].includes(i.id)) { cuadrarCompra(i); return; } if (i.dataset.t) { estimarRecibo(); return; } if (i.id === 'c-pago') { i.dataset.mio = 1; return; } if (i.dataset.lugar) { obra().lugar = i.value.trim(); guardar(); return; } if (i.dataset.esp) { const r = leer(i.value, ''); esp().caja = r && r.v >= 0.3 && r.v <= 10 ? r.v : ''; guardar(); if (vista === 'lista') quieroScroll(); return; } if (i.dataset.obra) { obra().nombre = i.value.trim(); guardar(); (app.querySelector('.nomobra, .enobra') || {}).firstChild.textContent = nombreObra(obra()); hoja.querySelector('.obras [aria-pressed=true] b').textContent = nombreObra(obra()); return; }
+  if (i.dataset.q) { const r = leer(i.value, ''); if (!viejo()) obra().pideDe = medidas(); if (r && r.v > 0) S.pide[i.dataset.q] = r.v; else delete S.pide[i.dataset.q]; guardar(); i.closest('.pre').querySelector('b').textContent = lineaPide(i.dataset.q, +i.dataset.n); const vb = app.querySelector(`[data-b="${i.dataset.q}"]`), v = app.querySelector('.veredicto:not([data-b])'), p = app.querySelector('.pregunta'); if (v) v.textContent = veredicto(); if (vb) vb.textContent = veredictoBlock(i.dataset.q, +i.dataset.n); if (p) p.hidden = !hayDiferencia(); return; }
+  if (i.dataset.p) { const r = leer(i.value, ''); if (r && r.v > 0) S.precio[i.dataset.p] = r.v; else delete S.precio[i.dataset.p]; guardar(); i.closest('.pre').querySelector('b').textContent = lineaPrecio(i.dataset.p, +i.dataset.n); const q = app.querySelector('.total'); if (q) q.innerHTML = sumar(); return; }
+  const k = i.dataset.k; if (!k) return; const r = leer(i.value, k); if (!r || !r.v) return; const o = i.dataset.n !== undefined ? T().vanos[i.dataset.n] : T(), l = limite(o, k); if (!o) return; decir(i, '');
+  o[k] = l ? Math.min(l[1], Math.max(S.activo === 'cuarto' ? l[0] : 0.05, r.v)) : ENTEROS.includes(k) ? Math.min(999, Math.round(r.v)) : Math.min(500, r.v); if (S.activo === 'techo') T().cada = Math.max(20, T().cada); if (S.activo === 'cuarto' && o === T() && LIMC[k]) o.medida = true; if (o !== T()) pedir(); prog = 1; cambio();
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset.j) { elegidas[e.target.dataset.j] = e.target.value; hojaJuntas(); return; }
+  const i = e.target; if (i.dataset.p || i.dataset.q) { const v = (i.dataset.p ? S.precio : S.pide)[i.dataset.p || i.dataset.q]; i.value = v || ''; if (i.dataset.q) { apuntarDicho(i.dataset.q); guardar(); } if (i.dataset.p) { guardar(); preguntarPrecio(i.dataset.p); const q = app.querySelector('.total'); if (q) q.innerHTML = sumar(); } return; }
+  if (i.dataset.lugar || i.closest('#hoja [data-hoja=pago]')) return; if (i.dataset.esp) { i.value = esp().caja || ''; return; }
+  if (i.dataset.c === 'mia') { marcar(T(), i.checked ? 'alb' : ''); cambio(false); recordar(); return; }
+  if (i.dataset.c === 'descuenta') { obra().descuenta = i.checked; guardar(); quieroScroll(); return; }
+  if (i.dataset.c) { T()[i.dataset.c] = i.checked; cambio(false); return; }
+  const k = i.dataset.k; if (!k) return; const r = leer(i.value, k), o = i.dataset.n !== undefined ? T().vanos[i.dataset.n] : T(), l = limite(o, k), cero = ['bajo', 'traslape', 'cada', 'varillas', 'sinRepello', 'puertas', 'ventanas'].includes(k) && S.activo !== 'techo', pide = r?.v;
+  if (!o) { cerrar(); return; } if (r && !r.v && l) r.v = 1e-9; fijar(o, k, r && (r.v || cero) ? l ? +Math.min(l[1], Math.max(l[0], r.v)).toFixed(2) : r.v : o[k] || 0); if (i.dataset.n !== undefined && !T().vanos[i.dataset.n]) { cerrar(); return; }
+  decir(i, r?.cm && o[k] === +r.v.toFixed(2) ? t('cm', num(o[k])) : l && pide > l[1] ? t('maximo', num(l[1])) : l && pide < l[0] && pide ? t('minimo', num(l[0])) : rango(k) && pide > rango(k)[1] ? t('tope', num(o[k])) : rango(k) && pide && pide < rango(k)[0] ? t('piso_', num(o[k])) : !r || (!r.v && !cero) ? t('sigueigual', num(o[k])) : '');
+});
+let anchoI = innerWidth;
+new ResizeObserver(() => { if (cuadro?.isConnected) { medir(); trazar(); } else if (vista === 'inicio' && innerWidth !== anchoI) { acomodar(); vezC++; etapa = 4; medirCuarto(); } anchoI = innerWidth; }).observe(document.body);
+cargar(IMG, () => { trazar(); trazarCuarto(); });
+if (!S.nueva) retomar(); history.scrollRestoration = 'manual'; history.replaceState({}, ''); pintar(); document.fonts?.ready.then(() => { olvidar(); trazar(); trazarCuarto(); acomodar(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor?.isNativePlatform?.()) navigator.serviceWorker.register('sw.js').catch(() => {});
+export { S, textos };

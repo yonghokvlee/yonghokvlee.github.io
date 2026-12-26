@@ -1,0 +1,47 @@
+appId: com.yonghokvlee.alhilo
+---
+- launchApp: {clearState: true}
+- extendedWaitUntil: {visible: "Hacer mi lista|Make my list|자재 목록 만들기", timeout: 60000}
+- tapOn: "Ajustes|Settings|설정"
+- tapOn: "Español"
+- waitForAnimationToEnd
+- back
+- extendedWaitUntil: {visible: "Hacer mi lista", timeout: 10000}
+- waitForAnimationToEnd
+- takeScreenshot: 1-cuarto
+- tapOn: "Largo: .*"
+- extendedWaitUntil: {visible: "¿Cuánto mide.*", timeout: 10000}
+- takeScreenshot: 1-medidas
+- tapOn: "Listo"
+- extendedWaitUntil: {visible: "Hacer mi lista", timeout: 10000}
+- tapOn: "Hacer mi lista"
+- extendedWaitUntil: {visible: "Enviar lista", timeout: 10000}
+- takeScreenshot: 2-lista
+- tapOn: "Enviar lista"
+- extendedWaitUntil: {visible: "Mandar", timeout: 10000}
+- waitForAnimationToEnd
+- takeScreenshot: 3-hoja
+- tapOn: "Mandar"
+- waitForAnimationToEnd
+- takeScreenshot: 4-compartir
+- back
+- extendedWaitUntil: {visible: "Mandar", timeout: 10000}
+- back
+- extendedWaitUntil: {visible: "Enviar lista", timeout: 10000}
+- back
+- extendedWaitUntil: {visible: "Otro trabajo", timeout: 10000}
+- tapOn: "Otro trabajo"
+- tapOn: "Hacer la mezcla"
+- extendedWaitUntil: {visible: "Sacos de cemento.*", timeout: 10000}
+- takeScreenshot: 5-mezcla
+- back
+- extendedWaitUntil: {visible: "Otro trabajo", timeout: 10000}
+- back
+- extendedWaitUntil: {notVisible: "Otro trabajo", timeout: 10000}
+- takeScreenshot: 5-afuera
+- stopApp
+- launchApp
+- extendedWaitUntil: {visible: "Otro trabajo", timeout: 60000}
+- tapOn: "Mi lista.*"
+- extendedWaitUntil: {visible: "Enviar lista", timeout: 10000}
+- takeScreenshot: 6-guardado
