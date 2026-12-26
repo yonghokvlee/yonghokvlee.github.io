@@ -1,7 +1,7 @@
 import "./antes.js";
 import V, { TRAGON, visita, hoy } from "./vecinos.js"; import { T as TT, VEC, PRENDAS, nombreVisita, diceVisita } from "./textos.js"; import * as Re from "./reglas.js"; import { crea, lugar, recientes } from "./duelo.js";
 import { cabeza, bocaDe, decora, TINTA, mezcla } from "./caras.js"; import { cosa, prepara, texto, rayos, lengua, tragon, lonchera, CACHE } from "./pinta.js"; import * as So from "./sonido.js"; import { S } from "./sonido.js"; import { hojaAjustes, hojaPrivacidad, hojaCreditos } from "./hojas.js";
-const $ = q => document.querySelector(q), cv = $("#c"), x = cv.getContext("2d"), M = Math, R = M.random, Q = new URLSearchParams(location.search), lim = (v, a, b) => M.max(a, M.min(b, v)), mez = (a, b, t) => a + (b - a) * t, el = a => a[R() * a.length | 0], f = (s, ...a) => a.reduce((s, v) => s.replace("{}", v), s);
+const $ = q => document.querySelector(q), cv = $("#c"), x = cv.getContext("2d", { alpha: false }), M = Math, R = M.random, Q = new URLSearchParams(location.search), lim = (v, a, b) => M.max(a, M.min(b, v)), mez = (a, b, t) => a + (b - a) * t, el = a => a[R() * a.length | 0], f = (s, ...a) => a.reduce((s, v) => s.replace("{}", v), s);
 // ---- guardado ----
 const NUEVO = { l: null, mudo: false, musica: true, vibra: true, piso: 0, d: {}, prenda: null, visitas: [], racha: 0, perd: {}, mano: 0, final: false };
 let G; const lee = () => { try { G = { ...NUEVO, ...JSON.parse(localStorage.almuerzo || "{}") }; } catch { G = { ...NUEVO }; } }, guarda = () => { try { localStorage.almuerzo = JSON.stringify(G); } catch {} }; lee();
