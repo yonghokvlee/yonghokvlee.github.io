@@ -19,12 +19,12 @@ export const clave = (x: Paso) => `${x.m}-${x.t}-${x.s}`;
 /** El orden en que conviene aprender, donde no es el de la guía: primero lo que hace falta para lo que sigue. */
 const ANTES: Record<string, number[]> = { 'qui-5': [1, 2, 0, 3, 4], 'qui-1': [2, 4, 0, 5, 3, 1], 'qui-3': [1, 0, 2, 3, 4, 5], 'fis-2': [0, 1, 3, 2], 'mat-1': [0, 2, 1, 3, 4], 'mat-2': [4, 0, 7, 5, 6, 3, 2, 1] };
 /** Temas que casi no sirven de base para otros: van al final de su unidad y, con poco tiempo, no entran. Quien tenía cuatro semanas empezaba por los números de Babilonia. */
-const AL_FINAL = new Set('mat-0-3 mat-0-2 mat-1-4 mat-2-1 mat-4-3 mat-4-2 mat-3-4 mat-7-5 mat-8-5 mat-10-0 mat-10-7 fis-1-4 fis-3-3 fis-8-2 qui-0-2 qui-0-3 qui-4-0 qui-5-5 qui-6-7 qui-7-4 qui-7-5 bio-0-1 bio-3-1 bio-3-5 bio-4-9 bio-6-6 bio-6-7 bio-8-2 bio-8-10 len-1-6 len-2-6 len-2-7 len-4-8 len-4-9 len-5-14'.split(' '));
+const AL_FINAL = new Set('mat-0-3 mat-0-2 mat-1-4 mat-2-1 mat-4-3 mat-4-2 mat-3-4 mat-6-4 mat-7-5 mat-8-5 mat-10-0 mat-10-7 fis-1-4 fis-3-3 fis-8-2 qui-0-2 qui-0-3 qui-4-0 qui-5-5 qui-6-7 qui-7-4 qui-7-5 bio-0-1 bio-3-1 bio-3-5 bio-4-9 bio-6-6 bio-6-7 bio-8-2 bio-8-10 len-1-6 len-2-6 len-2-7 len-4-8 len-4-9 len-5-14'.split(' '));
 /** Lo que hay que saber antes de cada tema. Si falló uno y no ha visto su base, primero va la base: a quien no entendía los moles le tocaban los números cuánticos antes que las partículas del átomo. `*` es el resto de la unidad. */
 const PRE: Record<string, string> = Object.fromEntries(`
-fis-5-* fis-5-0; fis-6-3 fis-6-1 fis-6-2; fis-7-* fis-7-0; fis-8-* fis-7-0; fis-2-2 fis-2-3; fis-2-3 fis-2-1; fis-3-0 fis-2-3; fis-3-1 fis-2-3; fis-3-2 fis-4-0; fis-4-0 fis-2-3; fis-1-1 fis-1-0; fis-1-2 fis-1-1; fis-1-3 fis-1-1; fis-1-4 fis-1-2 fis-1-3
-qui-3-2 qui-3-1; qui-3-3 qui-3-1; qui-3-4 qui-3-1; qui-4-* qui-4-2; qui-4-2 qui-3-4 qui-3-5; qui-6-0 qui-5-1; qui-4-0 qui-3-4; qui-5-2 qui-5-1; qui-5-0 qui-5-2; qui-5-3 qui-5-2; qui-5-4 qui-5-0; qui-6-1 qui-6-0; qui-6-3 qui-6-0; qui-7-1 qui-7-0; qui-7-2 qui-5-0 qui-7-1; qui-7-4 qui-7-3
-mat-0-1 mat-0-0; mat-2-7 mat-2-4; mat-4-0 mat-2-4; mat-5-0 mat-2-7; mat-7-2 mat-5-0; mat-1-1 mat-1-2; mat-1-2 mat-1-0; mat-1-3 mat-1-1; mat-1-4 mat-1-1; mat-4-1 mat-4-0; mat-4-2 mat-4-3; mat-5-1 mat-6-0; mat-5-2 mat-5-0; mat-5-5 mat-5-0; mat-6-0 mat-4-1; mat-6-1 mat-4-0; mat-6-2 mat-6-0; mat-7-1 mat-7-0; mat-7-2 mat-7-0; mat-7-3 mat-7-0; mat-7-4 mat-7-0; mat-9-3 mat-9-2; mat-3-0 mat-2-7; mat-9-4 mat-9-3; mat-10-4 mat-10-3; mat-10-6 mat-10-5
+fis-5-* fis-5-0; fis-6-0 fis-5-0 fis-1-2; fis-6-3 fis-6-1 fis-6-2; fis-7-* fis-7-0; fis-8-* fis-7-0; fis-2-2 fis-2-3; fis-2-3 fis-2-1; fis-3-0 fis-2-3; fis-3-1 fis-2-3; fis-3-2 fis-4-0; fis-4-0 fis-2-3; fis-1-1 fis-1-0; fis-1-2 fis-1-1; fis-1-3 fis-1-1; fis-1-4 fis-1-2 fis-1-3
+qui-3-2 qui-3-1; qui-3-3 qui-3-1; qui-3-4 qui-3-1; qui-4-* qui-4-2; qui-4-2 qui-3-4 qui-3-5; qui-6-0 qui-3-3 qui-5-1; qui-4-0 qui-3-4; qui-5-2 qui-5-1; qui-5-0 qui-5-2; qui-5-3 qui-5-2; qui-5-4 qui-5-0; qui-6-1 qui-6-0; qui-6-3 qui-6-0; qui-7-1 qui-7-0; qui-7-2 qui-5-0 qui-7-1; qui-7-4 qui-7-3
+mat-0-1 mat-0-0; mat-2-7 mat-2-4; mat-4-0 mat-2-4; mat-5-0 mat-2-4 mat-2-7; mat-7-2 mat-5-0; mat-1-1 mat-1-2; mat-1-2 mat-1-0; mat-1-3 mat-1-1; mat-1-4 mat-1-1; mat-4-1 mat-4-0; mat-4-2 mat-4-3; mat-5-1 mat-6-3; mat-6-3 mat-6-0; mat-6-4 mat-6-0; mat-5-2 mat-5-0; mat-5-5 mat-5-0; mat-6-0 mat-4-1; mat-6-1 mat-4-0; mat-6-2 mat-6-0; mat-7-1 mat-7-0; mat-7-2 mat-7-0; mat-7-3 mat-7-0; mat-7-4 mat-7-0; mat-9-3 mat-9-2; mat-3-0 mat-2-7; mat-9-4 mat-9-3; mat-10-4 mat-10-3; mat-10-6 mat-10-5
 bio-2-1 bio-2-0; bio-6-2 bio-6-1; bio-6-3 bio-6-1; bio-6-4 bio-6-1; bio-6-5 bio-6-0; bio-8-8 bio-8-5
 mat-0-4 mat-0-1; mat-7-5 mat-5-4; mat-8-5 mat-8-3; mat-10-7 mat-10-1; qui-5-5 qui-2-4; qui-6-8 qui-6-5; qui-7-5 qui-7-0; bio-4-10 bio-4-8`.trim().split(/[;\n]/).map((l) => { const [k, ...v] = l.trim().split(' '); return [k, v.join(' ')]; }));
 export const previos = (k: string): string[] => (PRE[k] ?? PRE[k.replace(/\d+$/, '*')] ?? '').split(' ').filter((x) => x && x !== k);
@@ -88,6 +88,8 @@ export function alcanza(mem: Memoria, mats: Materia[], hechos: Hechos, dias: num
   const faltan = mats.flatMap((m) => avance(mem, hechos, m).flat()).filter((v) => !v).length, caben = Math.min(faltan, (dias ?? Infinity) * 2);
   return { faltan, caben, prisa: caben < faltan };
 }
+/** Días que puede esperar una prueba: la primera vez y, después, entre un tema y otro. */
+const ESTRENO = 3, CADA = 7;
 /** `dias`: los que faltan para la prueba, o null. Si no alcanza para todo, en cada unidad se ve lo principal y se pasa a la otra. */
 export function siguientes(mem: Memoria, mats: Materia[], hoy: number, cuantos = 3, hechos: Hechos = {}, foco: Foco = { m: '', n: 0 }, dias: number | null = null): Sugerido[] {
   const corrido = alcanza(mem, mats, hechos, dias).prisa ? CON_PRISA : DE_CORRIDO, primero = Math.min(hoy, ...Object.values(hechos));
@@ -113,7 +115,9 @@ export function siguientes(mem: Memoria, mats: Materia[], hoy: number, cuantos =
   }
   const fija = foco.x && mats.includes(foco.x.m) && preguntas(clave(foco.x)).length ? foco.x : undefined;
   if (fija) { const base = baseDe(mem, fija, hechos), vistas = preguntas(clave(fija)).filter((id) => mem[id]); l.push({ ...(base ?? fija), mal: base ? 0 : vistas.filter((id) => mem[id].e).length, vio: base ? 0 : vistas.length, ...(base ? { antes: fija } : {}), v: 99 }); }
-  const va = (x: Sugerido & { v: number }) => (x.v === 99 ? 2 : +(foco.n > 0 && x.m === foco.m));
+  // Aun concentrada en una prueba, ninguna otra pasa muchos días sin tocarse: a los tres de empezar ya vio algo de todas, y después vuelve cada semana.
+  const sola = (m: Materia) => { const d = Object.keys(hechos).filter((k) => k.startsWith(m)).map((k) => hechos[k]); return d.length ? hoy - Math.max(...d) >= CADA : hoy - primero >= ESTRENO; };
+  const va = (x: Sugerido & { v: number }) => (x.v === 99 ? 3 : sola(x.m) ? 2 : +(foco.n > 0 && x.m === foco.m));
   l.sort((a, b) => va(b) - va(a) || b.v - a.v); for (let i = l.length - 1; i > 0; i--) if (l.slice(0, i).some((x) => clave(x) === clave(l[i]))) l.splice(i, 1);
   // La última sugerencia es de otra prueba: se insiste en la floja, pero las demás también piden 61.
   const sale = l.slice(0, cuantos), ajena = l.find((x) => x.m !== sale[0].m); if (ajena && cuantos > 1 && sale.every((x) => x.m === sale[0].m)) sale[sale.length - 1] = ajena;

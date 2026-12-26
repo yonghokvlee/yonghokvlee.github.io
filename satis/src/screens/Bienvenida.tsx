@@ -51,7 +51,7 @@ export function Bienvenida({ empezar, idioma, ponerIdioma, vista, verla }: { /**
   const cuanto = tr('{n} preguntas, unos {m} minutos', { n: CUANTAS, m: minutos(CUANTAS) });
   // Una prueba a la vez: con 12 preguntas repartidas entre cuatro no se encuentra nada.
   if (cual) return <Pantalla vista="cual" salir={() => setCual(false)} titulo=" " banda={<H style={{ color: C.nube, fontSize: 36, lineHeight: 40 }}>{tr('¿Cuál se te hace más difícil?')}</H>}>
-    <T style={{ marginTop: 6, marginBottom: 14 }}>{tr('Empezamos por esa. Las otras las podés ver cuando querás.')} {cuanto}. {tr('Si no sabés una, tocá «No sé».')}{idiomaActual() === 'es' ? '' : ` ${tr('Las preguntas siempre salen en español, como en la prueba.')}`}</T>
+    <T style={{ marginTop: 6, marginBottom: 14 }}>{tr('Empezamos por esa. Las otras las podés ver cuando querás.')} {cuanto}. {tr('Si no sabés una, tocá «No sé».')}{idiomaActual() === 'es' ? '' : ` ${tr('Las lecciones y las preguntas siempre salen en español, como la prueba.')}`}</T>
     <View style={{ borderTopWidth: 1, borderColor: C.linea }}>{m.map((x) => <Renglon key={x} id={`dificil-${x}`} texto={tr(MATERIAS[x].nombre)} tocar={() => empezar(c, m, x)} />)}<Renglon id="dificil-no-se" texto={tr('No sé, escogé vos')} tocar={() => empezar(c, m, m.includes('mat') ? 'mat' : m[0])} /></View>
   </Pantalla>;
   const una = m.length === 1;

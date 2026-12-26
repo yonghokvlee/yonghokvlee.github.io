@@ -18,19 +18,19 @@ len-5-1d6ve8j|n/r/r
 len-5-1xf4ldz|r/r/La grasa importa porque ahí se pegan los microbios, no porque dañe la piel
 len-5-10653nj|Dice que ni el agua limpia basta/n/n
 len-5-hbbcr3|No cuenta algo que le pasó a alguien/No hay ningún chiste/Aconseja jabón, pero no nombra ninguna marca
-len-5-13q2scb|Fue a media mañana/n/r
+len-5-13q2scb|El viento llegó a media mañana, no de noche/n/r
 len-5-n39gw6|Pide más carriles para buses, no quitar los carros/Lo usa para comparar, no es lo que defiende/n
 len-5-1qvxjn|Es un dato a favor del autor/Es la respuesta del autor/Es la tesis, lo que el autor defiende
 len-5-1mo42yk|Eso fue después, al ver el estante vacío/Eso fue antes: lo primero/Lo devolvió otra persona
 len-5-1vhzge6|n/n/n
 len-5-ho4vxa|n/n/r
-len-5-qyjvqc|n/Sí vuela: se deja caer para salir/n
+len-5-qyjvqc|n/El texto no dice eso: lo hace para no maltratar la cola/n
 len-5-1wvetu1|No pone dos cosas lado a lado/No cuenta qué fue primero, sino qué provoca qué/La tala no es un ejemplo de quetzal
 len-5-1hkmyas|n/n/n
 len-5-2i2h65|Del abuelo se habla: «mi abuelo»/Dice «mi abuelo», así que es de la familia/El abuelo miraba el cielo, pero no era su oficio
 len-5-1hnk0xb|d/El abuelo no leía y aun así sabía/n
 len-5-c4jjou|Las horas fueron las mismas/n/n
-len-5-wthf5q|Los dos grupos estudiaron las mismas horas/e/r
+len-5-wthf5q|Los dos grupos estudiaron las mismas horas/e/n
 len-5-1uhrr57|Eran dos grupos, no dos estudiantes/n/n
 len-5-1xfuku2|Eso es para quien no puede ir el jueves/Ese lunes solo atienden emergencias/La cita ya pasó sola al jueves
 len-5-2g1ltf|Las citas cambian solas; no hace falta que todos llamen/A esas las atienden el lunes/n
@@ -62,7 +62,7 @@ len-5-1lffk28|La sombra es la de su propio árbol/n/n
 len-5-1xihbl8|Eso lo hizo el hermano/n/n
 len-5-8sli3k|n/n/n
 len-5-93oo50|Todavía no ha empezado la jornada/Repasan antes de llegar a clases/Va llena y es la de las seis
-len-5-hjezfx|La luz del teléfono sale después/n/n
+len-5-hjezfx|Al contrario: va llena de gente/n/n
 len-5-tfygby|Al contrario: los defiende/n/Lo cuenta como otra forma de leer
 len-5-1hl9j1r|Ese dato es verdad, pero va en contra de su idea/n/n
 len-5-1vg796b|No niega: suaviza lo que propone/No le manda nada a nadie/No habla de cuándo
@@ -72,7 +72,7 @@ len-5-1yq1l44|La abuela es de quien se habla/n/Dice «me dijo un día»: sí par
 len-5-9j8zwb|Habla de multas, pero no cita ninguna ley/n/n
 len-5-4gjpwg|El color no cambia el resultado/La moneda no cambia el resultado/Un texto corto puede tener razón
 len-5-1xhs3l1|En el primer pueblo la basura volvió/n/r
-len-5-1qv1lfk|r/n/n
+len-5-1qv1lfk|El texto no dice eso: de noche casi se apaga, no vuela/n/n
 len-5-15ve805|La segunda no habla de una parte de la primera/Las dos oraciones dan datos/Ninguna pregunta nada
 len-5-6272h1|n/Dice claro que no pide eso/n
 len-5-1mhpqqo|n/Cuenta las veces que la maestra se calló/La hora que da es de ocho a doce
@@ -105,13 +105,13 @@ len-4-1kfgwhn|Es para sacar una consecuencia/Es para agregar/Es para cerrar
 len-4-s1d44t|Es para dar un caso/Es para empezar una lista/Es para oponer
 len-4-1829ks3|Es un tema: no afirma nada/Es una pregunta: no afirma nada/Es algo que pasó: nadie lo discute
 len-4-1d9q6rv|Sí sirve: alguien puede no estar de acuerdo/Sí sirve: alguien puede no estar de acuerdo/Sí sirve: hay que defenderla con pruebas
-len-4-srzy1d|Es una opinión y no da razón para abrir/Es cierto, pero no tiene que ver con el sábado/Repite la tesis con otras palabras
+len-4-srzy1d|Es una opinión y no da razón para abrir/Es un dato, pero no tiene que ver con abrir los sábados/Repite la tesis con otras palabras
 len-4-11lzgut|Es la razón que da/Es parte de la razón/Es parte de la razón
 len-4-181ibf2|Es el final, cuando se resuelve/Es quien cuenta/Es dónde y cuándo pasa
 len-4-awo0y3|Lo dice con palabras propias/Acorta las ideas/Solo guarda los datos del libro
 len-4-tith44|Escucha y pregunta/Expone su parte/Toma nota y resume
 len-5-15s6b38|Practicaron los que ganaron, pero no todo el que practica gana/Nada dice que perdiera/De los demás no se dijo nada
-mat-0-1iy5twn|Arriba van las veintenas/Así es en nuestros números, no en los mayas/En maya se lee de abajo hacia arriba
+mat-0-1iy5twn|Arriba van las veintenas/En maya los niveles van uno sobre otro, no de lado/Así es en nuestros números, no en los mayas
 mat-0-af3swr|La concha es cero/Eso pasa al juntar 20, no 5/Dos barras son 10
 mat-0-2b511r|En un nivel caben hasta 19: tres barras y cuatro puntos/Dos puntos arriba son 40/Los 20 no se pierden: pasan arriba
 mat-0-1yuj7wl|Eso es 42/Eso es 30/Eso no se escribe: un nivel llega hasta 19
@@ -122,7 +122,7 @@ mat-1-f4au9y|Es demasiado: basta con uno que no lo sea/Solo hay que negar «todo
 mat-1-1a4sytg|Eso no contradice que alguno faltara/Los dos pueden ser ciertos a la vez/Dice lo mismo, no lo niega
 mat-1-1jb979x|Es otra cosa, no el contrario/Puede no llover y estar nublado/-
 mat-1-1ehv4yf|Puede no ser lunes y tampoco martes/Habla de ayer/Habla de mañana
-mat-1-1u4e139|Si p fuera verdadera, q también tendría que serlo/Se dijo que q es falsa/Sí se puede: es la contrarrecíproca
+mat-1-1u4e139|Si p fuera verdadera, q también tendría que serlo/Se dijo que q es falsa/Sí se puede, por la contrapositiva: si q es falsa, p también
 mat-1-1yi1m56|Siempre es verdadera: es tautología/A veces es verdadera, como con el 6/Siempre es verdadera: es tautología
 mat-3-i35d0q|El segundo 10 % se quita de un número más grande/Baja más de lo que subió/-
 mat-7-188lqjs|Con x = 0 habría que dividir entre 0/Con negativos sí se puede: 1/(−2)/Es justo el único que no se puede
@@ -133,7 +133,7 @@ mat-8-1ijc6o|El radio va al cuadrado: 2 × 2 = 4/Eso pasa con el volumen de una 
 mat-8-1hq1p30|La arista va al cubo: 2 × 2 × 2 = 8/Eso le pasa al área de cada cara/6 son las caras, no lo que crece
 mat-8-1r4dqz4|π = área entre radio al cuadrado/Eso siempre da 1/2/Eso da 2π
 mat-9-1bhns6c|Para esa hace falta un ángulo con su lado opuesto/Solo sirve si el ángulo es de 90°/Da el área, y pide los tres lados
-mat-9-1hdjne1|Para esa hacen falta dos lados o los tres/Solo sirve en triángulos rectángulos/Es para ecuaciones de segundo grado
+mat-9-1hdjne1|Para esa hacen falta dos lados y el ángulo entre ellos, o los tres lados/Solo sirve en triángulos rectángulos/Es para ecuaciones de segundo grado
 mat-9-x002tr|Sí lo es: tres lados fijan el triángulo/Sí lo es: el ángulo está entre los dos lados/Sí lo es: el lado está entre los dos ángulos
 mat-9-1qn8ige|Los lados no miden igual/Los lados están todos al doble/Los tres lados son distintos
 mat-10-pfwy29|El rango es una resta: los dos extremos suben igual/La media sí sube/Es al revés
@@ -143,7 +143,7 @@ mat-10-nkwzzm|Primero y segundo no es lo mismo/1234 y 4321 son claves distintas/
 mat-10-17ptntx|Tus amigos se parecen a vos/Los otros grados quedan fuera/Quien llega temprano no representa a todos
 fis-1-1ihqkal|Un número da el producto punto/Es perpendicular, no paralelo/Solo da cero si son paralelos
 fis-1-g1dkhr|La fuerza es vector/La velocidad es vector/El peso es una fuerza: es vector
-fis-1-y6deb6|Toda su magnitud está en y/Eso pasa con x a 60°, no a 90°/-
+fis-1-y6deb6|Toda su magnitud está en y/Eso pasa si forma 60° con el eje x/-
 fis-1-mpmb8h|El máximo es cuando son perpendiculares/Eso es con vectores perpendiculares/-
 fis-2-hg9mok|Así aceleraría, no frenaría/-/Si fuera cero no cambiaría la velocidad
 fis-2-1yb0p2a|Así aceleraría, no frenaría/Si fuera cero no cambiaría la velocidad/Así daría la vuelta, no frenaría
@@ -204,7 +204,7 @@ qui-5-lusu1b|2 g de hidrógeno solo usan 16 g/El hidrógeno se acaba primero/Se 
 qui-6-1oldk43|Ferroso es con +2: FeCl₂/El clorato lleva oxígeno: ClO₃/Fe es hierro; fósforo es P
 qui-6-10hfzgw|Dióxido es con dos oxígenos: CO₂/-/-
 qui-6-1klddp1|El hidróxido lleva OH: Ca(OH)₂/El óxido lleva oxígeno: CaO/-
-qui-6-u13wwf|Cúprico es con +2: CuO/Está mal puesto y no es el sistema clásico/Cu es cobre; cobalto es Co
+qui-6-u13wwf|Cúprico es con +2: CuO/Ese nombre cuenta los átomos: es del sistema estequiométrico, no del clásico/Cu es cobre; cobalto es Co
 qui-6-1nppsfm|Estánnico es con +4: SnO₂/-/El hidróxido lleva OH
 qui-6-1s55bli|El hidróxido lleva OH: LiOH/-/El óxido lleva oxígeno: Li₂O
 qui-6-eeq79g|El carburo no lleva oxígeno: CaC₂/El óxido no lleva carbono: CaO/El bicarbonato lleva H: Ca(HCO₃)₂
@@ -250,8 +250,8 @@ bio-4-1woivd6|Eso es la hipermetropía/Por la pupila solo entra la luz/-
 bio-4-1u6pby8|Por ahí entra la luz/-/Es la capa transparente de adelante
 bio-4-i7r10s|Vibra con el sonido, pero no manda señales/Junta el sonido, por fuera/Es un huesito que pasa la vibración
 bio-5-1jdgje9|Los virus no son células: el antibiótico no les hace nada/A los virus no les hace nada/A los virus no les hace nada
-bio-5-18m1kej|El sida no es un virus/Es al revés, y no hay vacuna/Se puede tener el virus sin llegar a sida
-bio-5-195j6ue|El virus está en su cuerpo aunque no sienta nada/No va por el aire/No va por la piel
+bio-5-18m1kej|El sida no es un virus/El virus es el VIH, y todavía no hay vacuna/Se puede tener el virus sin llegar a sida
+bio-5-195j6ue|El virus está en su cuerpo aunque no sienta nada/No va por el aire/No se transmite por tocarse
 bio-5-11km1bo|Eso hace un antibiótico/-/-
 bio-6-1qop397|Eso es AA/Eso es aa/Haploide es tener un solo juego de cromosomas
 bio-6-hmrix4|Cada cadena vieja sirve de molde y se queda/Las viejas se separan/-
@@ -266,15 +266,81 @@ bio-7-1qqgnr0|Tenía: al romper el cuello sí se echó a perder/-/El aire entrab
 bio-7-49mgzc|Los pájaros las ven más y se las comen/Una polilla no puede cambiar de color porque quiera/-
 bio-7-1ar80jw|Eso es del cuerpo, no de conducta/Eso es del cuerpo, no de conducta/Eso es de cómo funciona el cuerpo
 bio-8-1m3914s|La comunidad tiene varias poblaciones/Va al revés, de mayor a menor/El ecosistema incluye a la comunidad
-bio-8-n80lg1|El 90 % es lo que se pierde/Una parte se gasta en vivir/-
+bio-8-n80lg1|El 90 % es lo que se pierde/La mayor parte se gasta en vivir o se pierde como calor/-
 bio-8-qqtump|La respiración lo devuelve al aire/La combustión lo devuelve al aire/La descomposición lo devuelve al aire
 bio-8-srq89i|Los árboles lo sacan del aire/La fotosíntesis lo saca del aire/-
 bio-8-18sgtrj|Es el segundo: cerca del 21 %/Es menos del 1 %/Cambia de un lugar a otro, pero es poco
 bio-8-bfgdej|Los hongos están vivos/El musgo está vivo/Las bacterias están vivas
-bio-8-jukzm|Eso es el tiempo/Eso es el clima/-
+bio-8-jukzm|Eso es el tiempo/El tiempo cambia en horas o en días/-
 bio-8-vt5pa7|Recicla basura que ya existe/Ayuda, pero la bolsa ya existe/Solo la esconde
-bio-8-1ygpl6l|Al revés: nadie se los come/-/-
-bio-8-192bhvq|Al revés: nadie se los come/-/-
+bio-8-1ygpl6l|Al revés: sin serpientes, menos animales se los comen/-/-
+bio-8-192bhvq|Al revés: sin el pez, menos animales se los comen/-/-
+len-4-tb94zx|-/Es la lista de temas con su número de página/-
+len-4-1mb8kbl|-/Es la lista de temas con su número de página/-
+mat-8-1tr6i9q|-/Sigue sin fin hacia los dos lados/-
+bio-2-1276gvg|Las dos la tienen/Las dos lo tienen: es lo que llena la célula/Las dos lo tienen
+mat-5-1ucq3l3|-/-/Tendría que cumplirse con cualquier x, y con x = 0 ya no se cumple
+mat-5-1mcclff|-/-/Tendría que cumplirse con cualquier x, y un valor absoluto nunca da negativo
+mat-2-6ocam4|-/-/También lo incluyen, pero hay un conjunto más pequeño
+len-5-7kf500|-/Es la palabra que anuncia la causa, no la causa/-
+len-3-1yavbjl|-/-/Sería el nombre: «Ana llegó»
+bio-3-4jm9bl|-/-/Es un reino, no un dominio
+mat-3-sj3h8r|Eso sale si más obreros tardaran más, y es al revés/-/-
+mat-7-7zecud|Eso es g(f(1)): primero va g/-/-
+fis-1-ko8csp|Sí es posible: cuando van hacia el mismo lado/Sí es posible: cuando van en contra/-
+mat-2-10ao5an|El 7 sí es natural/-/-
+mat-8-19b9crw|Con −4 bajaría, y la otra sube: no serían paralelas/-/-
+mat-7-1e68o87|Con 2 el denominador da 4, y sí se puede/-/-
+mat-7-lnay6u|-/Con −2 la recta bajaría/-
+qui-7-dhfs04|-/-/Es el producto: se forma, no se acaba
+qui-4-6vwztc|Es covalente polar: el cloro jala más/Es iónico: el sodio le da un electrón al cloro/Es covalente polar: el oxígeno jala más
+qui-2-v1vxnk|-/Tiene dos elementos: hidrógeno y oxígeno/Tiene dos elementos: nitrógeno e hidrógeno
+qui-5-hobkdd|Suma 18/Suma 17/-
+qui-5-1moktlw|Esa es otra sustancia: el agua/-/-
+qui-2-1g5rzf3|-/Es física: se mide sin cambiar la sustancia/-
+qui-2-e1sai5|Sí es física: se mide sin cambiar la sustancia/-/-
+qui-2-oi4ea6|Es intensiva: no depende de cuánto hay/-/-
+qui-2-15t4ano|Cada pedazo tiene la mitad/Cada pedazo tiene la mitad/-
+qui-2-165hbc5|Es extensivo: depende de cuánto hay/Es extensiva: depende de cuánto hay/Es extensivo: depende de cuánto hay
+qui-2-el0dep|Absorbe calor, no lo libera/Absorbe calor, no lo libera/Absorbe calor, no lo libera
+qui-3-1er8px5|Todos los átomos de un elemento tienen los mismos/Si son neutros, tienen los mismos/-
+fis-1-wilmkx|Es escalar: no tiene dirección/Es escalar: no tiene dirección/Es escalar: no tiene dirección
+fis-1-tw66sg|-/Es vector: tiene dirección/Es vector: tiene dirección
+fis-6-jkmnrc|Es el mismo: igual peso e igual altura/Es la misma carga/Es la misma: llegan a la misma altura
+fis-8-1n7k14|Una parte se vuelve calor y deformación/-/-
+bio-2-1bznbpu|Solo las tiene la eucariota/Solo lo tiene la eucariota/Solo lo tiene la eucariota
+bio-2-1l1om9n|Sus células tienen núcleo: son eucariotas/Sus células tienen núcleo: son eucariotas/-
+bio-2-gxb571|-/Ahí ocurre lo que sigue, como el ciclo de Krebs/-
+bio-1-xgdo1c|Lleva timina en lugar de uracilo/-/-
+bio-3-ztso1p|La especie se nombra con las dos palabras: Quercus robur/-/-
+bio-3-2jj8vi|Dentro de una familia hay varias especies/Dentro de una familia hay varios géneros/-
+bio-8-nclvd9|Está vivo: es un factor biótico/Está viva: es un factor biótico/-
+bio-5-ryqxje|Evita el embarazo, pero no las infecciones/-/Evita el embarazo, pero no las infecciones
+bio-5-1syrde3|-/Deja de actuar cuando se deja de tomar/-
+len-3-9fca9b|Es conjunción: une y opone ideas/Es conjunción: une y opone ideas/-
+bio-8-1nks82k|-/-/No son células: necesitan una para copiarse
+bio-2-tebzzp|No son células: necesitan una para copiarse/-/-
+len-5-t95w3c|Las fotos son de la inauguración, no de los años siguientes/r/n
+len-5-1gjp2gg|Dice que buscamos culpable cuando lo que falta es revisar/n/La lluvia es uno de los culpables que la gente busca, no lo que él defiende
+len-5-18d1kli|Venden la casa, pero el precio no se menciona/El carpintero solo aparece un momento/r
+len-5-mwp84k|Eso fue después: se lo pidió el maestro/Eso fue después: se lo pidió el maestro/Eso fue al principio, dos semanas antes
+len-5-1jupcqe|El texto dice que todas recibieron la misma agua/Crecieron con la reserva de la semilla, y por eso pesaban menos/El texto dice que la tierra era la misma
+len-5-erwe0c|La luz fue lo único que cambiaron/Unas quedaron verdes y otras pálidas/Las del armario pesaban menos
+len-5-4xzz8p|n/Torcida era una raya del marco viejo/El que está en el apartamento es el viejo
+len-5-f0ggoi|Dice lo contrario: las señales están a la vista durante años/El texto dice que casi nadie pregunta si se revisaron/Dice que no fallan de un día para otro
+len-5-1d34brf|Ya se sabía cuáles eran más altas; faltaba otra medida/El peso mostró lo contrario/n
+len-5-2gjjim|Toca las rayas despacio: lo recuerda muy bien/Si quisiera presumir, contaría la historia/Ella pidió el marco por las rayas: sabe bien qué es
+len-5-1w5vg26|Habla de «mi madre», así que no es ella/El comprador pensó que era una broma: se habla de él desde afuera/Se habla de él desde afuera
+len-5-u9ljop|El resultado ya lo dio: pesaban menos/El maestro tenía razón/Es una comparación, no dice que las plantas sientan
+len-5-fdioh|Dice «es cierto»: lo acepta/Sigue con el dinero: reparar cuesta menos/n
+len-5-g9002x|n/Habla de quién se luce, no del costo/Las fotos importan por quien sale en ellas, no por el puente
+len-5-1rd9p9z|Lo niega: «muchas no lo son»/n/Lo niega: «no lo sabían, ni hacía falta»
+len-5-e9hrfe|Esa era una de las explicaciones equivocadas/Esa era una de las explicaciones equivocadas/Al revés: enfermaban donde no se usaba cal
+len-5-1mu49|n/n/n
+len-5-9fbs7v|Sigue defendiendo la cal; solo aclara que no toda costumbre acierta/n/Dice que la receta sí funcionaba
+len-5-16qpxy9|n/La cal afloja la cáscara, pero no dice que la vitamina esté solo ahí/La cal la libera; ya estaba en el grano
+mat-6-wulr40|Multiplicá para revisar: da xy + 3x + 2y + 6/Multiplicá para revisar: da xy + x + 6y + 6/Multiplicá para revisar: da xy + 6x + 3y + 18
+mat-6-1ob6oir|El del medio va con signo contrario al primer paréntesis: + 2x/Eso es (x − 2) tres veces y da más términos/Da x³ + 8
 `;
 export const NOTAS: Map<string, string[]> = new Map(LINEAS.trim().split('\n').map((l) => {
   const [id, r] = l.split('|');

@@ -51,7 +51,7 @@ async function auditar(nombre) {
       if (s && s.clientHeight) { const v = s.getBoundingClientRect(); if (q.top < v.top - 1 || q.bottom > v.bottom + 1) continue; }
       let rota = false;
       for (const m of n.data.matchAll(/\S+/g)) { g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); if (new Set([...g.getClientRects()].map((x) => Math.round(x.top) + '|' + Math.round(x.left))).size > 1) rota = m[0]; }
-      out.textos.push({ t: n.data.slice(0, 40), x: q.x, y: q.y, w: q.width, h: q.height, color: c.color, px: parseFloat(c.fontSize), rota,
+      out.textos.push({ t: n.data.slice(0, 40), x: q.x, y: q.y, w: q.width, h: q.height, color: el.ownerSVGElement ? c.fill : c.color, px: parseFloat(c.fontSize), rota,
         corta: el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0, fuera: q.left < -0.5 || q.right > W + 0.5 });
     }
     return out;
@@ -63,7 +63,7 @@ async function auditar(nombre) {
   exige('D3', !r.ancho, `${nombre}: desborde horizontal`);
   for (const t of r.textos) exige('D3', !t.corta && !t.fuera && !t.rota, `${nombre}: "${t.t}" ${t.rota ? `parte "${t.rota}"` : t.corta ? 'cortado' : 'fuera'}`);
   // Contraste contra los píxeles reales del fondo, con el texto escondido.
-  const estilo = await p.addStyleTag({ content: '*{color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:transparent!important}' });
+  const estilo = await p.addStyleTag({ content: '*{color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:transparent!important}svg text,svg tspan{fill:transparent!important}' });
   const { data, info } = await sharp(await p.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   await estilo.evaluate((n) => n.remove());
   for (const t of r.textos) {

@@ -135,9 +135,11 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['El valor absoluto es la distancia al cero, por eso nunca es negativo. Si es igual a un número positivo hay dos casos: ese número y su negativo. Si es igual a 0, hay una solución; a un negativo, ninguna.', '|x − 1| = 4: x − 1 = 4 da 5, y x − 1 = −4 da −3.'],
     ],
     [
-      ['Factorizar es escribir una suma como multiplicación. Primero sacá el factor común. Después probá: diferencia de cuadrados, a² − b² = (a + b)(a − b), o, en x² + bx + c, dos números que sumen b y multiplicados den c.', 'x² + 7x + 12: 3 + 4 = 7 y 3 × 4 = 12. Queda (x + 3)(x + 4).'],
+      ['Factorizar es escribir una suma como multiplicación. Primero sacá el factor común: lo que divide a todos. Después mirá si queda una resta de dos cuadrados: a² − b² = (a + b)(a − b).', '6x² + 9x: el 3 y la x están en los dos. Queda 3x(2x + 3). Y x² − 49 = (x + 7)(x − 7).'],
       ['Entre un solo término, dividí cada parte y restá los exponentes. Entre x − a, el residuo es el valor del polinomio cuando x = a.', '(6x² + 9x) ÷ 3x = 2x + 3. x² + 3x + 1 entre x − 2: el residuo es 4 + 6 + 1 = 11.'],
       ['Factorizá arriba y abajo y cancelá los factores que se repiten. Solo se cancelan factores, nunca pedazos de una suma.', 'Aquí se cancela x + 4, que está arriba y abajo. x no puede ser −4, porque haría 0 el de abajo.'],
+      ['En x² + bx + c, buscá dos números que multiplicados den c y sumados den b. Esos van en los paréntesis. Si c es positivo, los dos llevan el signo de b.', 'x² + 7x + 12: 3 × 4 = 12 y 3 + 4 = 7. Queda (x + 3)(x + 4).'],
+      ['Con cuatro términos, agrupá de dos en dos y sacá factor común dos veces. Con dos cubos: a³ + b³ = (a + b)(a² − ab + b²) y a³ − b³ = (a − b)(a² + ab + b²).', 'mx + my + 3x + 3y = m(x + y) + 3(x + y) = (m + 3)(x + y).'],
     ],
     [
       ['En una función, a cada x le toca una sola y. En la gráfica, cualquier línea vertical la corta una vez como máximo.', 'f(x) = 2x + 1: f(3) = 2 × 3 + 1 = 7.'],
@@ -293,7 +295,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['Pasá gramos a moles, usá la proporción de los coeficientes y volvé a gramos.', '2H₂ + O₂ → 2H₂O: 4 g de H₂ son 2 mol, que dan 2 mol de agua: 2 × 18 = 36 g.'],
       ['Arrhenius: el ácido suelta H⁺ en agua y la base suelta OH⁻. Brønsted: el ácido dona un protón y la base lo recibe. pH menor que 7 es ácido.', 'En NH₃ + H₂O → NH₄⁺ + OH⁻, el NH₃ recibe el protón: es la base.'],
       ['Lewis no mira protones, sino pares de electrones: el ácido acepta un par y la base lo dona. Son ácidos muchos iones positivos, como H⁺, y los que no completan el octeto. Son bases los que tienen un par libre, como NH₃.', 'AlCl₃ + Cl⁻ → AlCl₄⁻: al aluminio le falta un par y el Cl⁻ se lo da. El ácido es AlCl₃.'],
-      ['Exotérmica suelta calor; endotérmica lo absorbe. Una reacción va más rápido con más temperatura, más concentración, los reactivos más molidos o un catalizador, que no se gasta.', 'Quemar gas es exotérmica. Cocer un huevo es endotérmica: hay que darle calor.'],
+      ['Exotérmica suelta calor; endotérmica lo absorbe. Una reacción va más rápido con más temperatura, más concentración, los reactivos más molidos o un catalizador, que no se gasta.', 'Quemar gas suelta calor: exotérmica. Cocer un huevo necesita calor: endotérmica.'],
     ],
   ],
   bio: [

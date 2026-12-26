@@ -1,6 +1,7 @@
 import { SEXTA } from './sexta.ts';
 import { SEPTIMA } from './septima.ts';
 import { NOVENA } from './novena.ts';
+import { DECIMA } from './decima.ts';
 import { OCTAVA } from './octava.ts';
 import type { Materia } from './tipos.ts';
 /** Subtemas de las guías del SUN 2025, en el orden de `temas`. La división en subtemas es nuestra. */
@@ -20,7 +21,7 @@ export const SUBTEMAS: Record<Materia, string[][]> = {
     ['Razones y proporciones', 'Porcentajes', 'Variación directa e inversa', 'Sistema métrico', 'Sistema inglés'],
     ['Polinomios', 'Productos notables', 'Binomio de Newton', 'Triángulo de Pascal'],
     ['Primer grado', 'Segundo grado', 'Inecuaciones', 'Intervalos', 'Despejar fórmulas', 'Problemas con ecuaciones', 'Valor absoluto'],
-    ['Casos de factorización', 'División de polinomios', 'Fracciones algebraicas'],
+    ['Factor común y cuadrados', 'División de polinomios', 'Fracciones algebraicas', 'Trinomios', 'Cubos y agrupación'],
     ['Qué es una función', 'Dominio y rango', 'Función lineal', 'Función cuadrática', 'Gráficas', 'Función inversa'],
     ['Rectas y elementos', 'Polígonos', 'Ángulos', 'Círculo y π', 'Sólidos', 'Ángulos en el círculo'],
     ['Semejanza', 'Congruencia', 'Pitágoras', 'Razones trigonométricas', 'Ley de senos y cosenos'],
@@ -73,7 +74,7 @@ const LLAVES: Record<string, string> = {
   'mat-3': 'c6 e1 e2|p55a0i 2t862y i35d0q c1 c2 c5 c7 c8 c9|drqjjp 9idluw sj3h8r c3 c4 d1|e3 e4 e5|e6',
   'mat-4': '1wuc32b 49zwwm 1bz8aj2 170zpnh rubvrn jzd482 1vsv0dr c1 c3 c5|1lfd94x 15f6i86 pmopwx c2 c4||wydcok',
   'mat-5': '1mkwd96 ka8hgl c1 c2 c5 c6 c7|1ucq3l3 nryxhb|721h78 v3tovo c3|109tq84 1i3z93f|7r2clr 1k42g7p|bttmbz c4 c8 d1|wzcwmo d0oah9',
-  'mat-6': '15jis47 wx109e 1jw4mbz 1hc1tj9 1iehe6m 150gg0z wpk9mg vc8te8 lawll5 1gsbgxc 1yq87yp c1 c2 c3 c4 c5|e1|yrnung w7gt94 e2',
+  'mat-6': '15jis47 1jw4mbz wpk9mg vc8te8 c2 c5|e1|yrnung w7gt94 e2|wx109e 1hc1tj9 1gsbgxc c1 c3 c4|1iehe6m 150gg0z lawll5 1yq87yp',
   'mat-7': '136oy47 7zecud c1 c3 c4|188lqjs 1pcb5g0 ggjr2x|1iv4klg 1rrcm1a 616k4j fv62yd c2 c5 c7 d1|as07fh 1908aqw c6|1bqqwcj 1dn8r08',
   'mat-8': '182wiis|15www4p mtwxqk c1 c2 c5 c7 c8 c9 d1|yepolo c77oue ls2gu7 c3|1r4dqz4 r7n855 adwcr3 1ijc6o|1hq1p30 c4 c6',
   'mat-9': 'c3 c6||1hymiv2 c1 c2 c7 d1|1l9uxeu 1b3z5r8 1nh158 dxs531 1xun06q lxg3f2 1o4euwk 2lyfjv c5|1bhns6c e1',
@@ -105,7 +106,7 @@ const LLAVES: Record<string, string> = {
   'bio-7': 'ockz65 12kyop3|vbifld yy0om2|x8g0h3 1s768ff|||lrsg8q 1wap9o2',
   'bio-8': 'bnrovs|nclvd9||||1oj11et l5q8n1 nc1v79|9iwco1 jg73ft||n80lg1 |eesxca|mv9ha3',
 };
-const NUEVAS = new Map<string, number>([...SEXTA, ...SEPTIMA, ...OCTAVA, ...NOVENA].flatMap(([m, t, s, fs]) => fs.map((f) => [`${m}-${t}-${f[1]}${f[2]}`, s] as const)));
+const NUEVAS = new Map<string, number>([...SEXTA, ...SEPTIMA, ...OCTAVA, ...NOVENA, ...DECIMA].flatMap(([m, t, s, fs]) => fs.map((f) => [`${m}-${t}-${f[1]}${f[2]}`, s] as const)));
 const VIEJAS = new Map<string, number>(Object.entries(LLAVES).flatMap(([k, v]) => v.split('|').flatMap((l, s) => l.split(' ').filter(Boolean).map((x) => [`${k}-${x}`, s] as const))));
 /** El subtema de una pregunta, o undefined si no es de la guía. */
 export const subtemaDe = (i: { id: string; m: Materia; t: number; fija?: { q: string; ok: string } }) => VIEJAS.get(i.id) ?? (i.fija && NUEVAS.get(`${i.m}-${i.t}-${i.fija.q}${i.fija.ok}`));

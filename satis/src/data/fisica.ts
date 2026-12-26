@@ -21,7 +21,7 @@ export const FISICA: Fila[][] = [
     [2, 'En el punto más alto de un tiro parabólico, la velocidad vertical es…', 'cero', 'máxima', 'igual a g', 'igual a la inicial', 'Ahí deja de subir y empieza a bajar.'],
     [2, '¿Con qué ángulo se logra el mayor alcance, sin aire y en terreno plano?', '45°', '30°', '60°', '90°', 'El alcance depende de sen 2θ, máximo en 45°.'],
     [2, 'En un movimiento circular uniforme, la aceleración apunta…', 'hacia el centro', 'hacia afuera', 'en la dirección del movimiento', 'a ningún lado', 'Es la aceleración centrípeta: cambia la dirección, no la rapidez.'],
-    [2, 'En una gráfica de velocidad contra tiempo, la pendiente es…', 'la aceleración', 'la distancia', 'la fuerza', 'la posición', 'El área bajo la curva es el desplazamiento.'],
+    [2, 'En una gráfica de velocidad contra tiempo, la pendiente es…', 'la aceleración', 'la distancia', 'la fuerza', 'la posición', 'La pendiente dice cuánto cambia la velocidad cada segundo, y eso es la aceleración. El desplazamiento es el área.'],
   ],
   [ // Caída libre
     [1, 'En un tubo sin aire soltás a la vez una pluma y una piedra. ¿Cuál llega primero?', 'Llegan al mismo tiempo', 'La piedra', 'La pluma', 'Depende de su tamaño', 'Sin aire, todo cae con la misma aceleración.'],

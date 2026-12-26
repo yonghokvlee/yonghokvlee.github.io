@@ -95,7 +95,7 @@ test('En una práctica no salen dos preguntas casi iguales si hay otras', () => 
   }));
 });
 test('El mes de la prueba no se olvida cuando llega', () => {
-  assert.equal(diasPara('2028-01', new Date(2028, 0, 5)), 0); assert.equal(diasPara('2028-01', new Date(2028, 1, 1)), null); assert.equal(diasPara('2028-01', new Date(2027, 11, 31)), 1);
+  assert.equal(diasPara('2028-01', new Date(2028, 0, 5)), 0); assert.equal(diasPara('2028-01', new Date(2028, 1, 1)), null); assert.equal(diasPara('2028-01', new Date(2027, 11, 31)), 1); assert.equal(diasPara('2028-01-20', new Date(2028, 0, 5)), 15); assert.equal(diasPara('2028-01-20', new Date(2028, 0, 21)), null); assert.equal(sanear({ prueba: '2028-01-20' }).prueba, '2028-01-20');
 });
 test('Un tema va bien al acertar tres distintas y no dejar ninguna fallada', () => {
   const ids = DE_SUBTEMA.len[0][0]; let m: Memoria = {}; assert.equal(estado(m, ids), 0); m = responder(m, ids[0], true, 0); assert.equal(estado(m, ids), 1); for (const id of ids) m = responder(m, id, true, 0); assert.equal(estado(m, ids), 2);
@@ -179,4 +179,11 @@ test('la cuenta que explica un resultado equivocado es cierta y nunca da la corr
   assert.equal(cuentaDe('Los catetos miden 8 y 15. ¿Cuánto mide la hipotenusa?', '17', '23'), 'Ese resultado sale de sumar 8 + 15.');
   assert.equal(cuentaDe('¿Cuánto es 2 y 2?', '3', '4'), '');
   for (const i of ITEMS) { const p = abrir(i.id, 9); assert.equal(porque(p, p.ok), ''); for (const o of p.no) assert.ok(porque(p, o).length < 110, `${i.id}: ${porque(p, o)}`); }
+});
+
+test('concentrarse en una prueba no deja a otra sin tocar', () => {
+  for (const mats of [['mat', 'fis', 'qui'], ['len', 'mat', 'bio', 'qui', 'fis']] as Materia[][]) for (const m of mats) {
+    const hechos: Hechos = {}, ultimo: Record<string, number> = {};
+    for (let d = 1; d <= 40; d++) { const [x] = siguientes({}, mats, d, 3, hechos, { m, n: 6 }); hechos[clave(x)] = d; ultimo[x.m] = d; if (d > 8) for (const y of mats) assert.ok(d - (ultimo[y] ?? 0) <= 12, `${mats} con ${m}: ${y} lleva ${d - (ultimo[y] ?? 0)} días sin salir`); }
+  }
 });

@@ -102,7 +102,7 @@ export const NOVENA: typeof SEXTA = [
   ['fis', 1, 2, [
     g('plano flecha:0,0,−3,4', 2, 'Cada cuadro mide 1. ¿Cuáles son las componentes de este vector?', '(−3, 4)', '(3, 4)', '(4, −3)', '(−3, −4)', 'Va 3 a la izquierda, negativo, y 4 hacia arriba.')]],
   ['fis', 1, 3, [
-    g('plano flecha:0,0,3,0|flecha:3,0,3,4', 2, 'Sumá los dos vectores del dibujo. ¿Cuánto mide la suma?', '5', '7', '1', '12', 'Va del inicio del primero a la punta del segundo: 3 y 4 dan 5.')]],
+    g('plano flecha:0,0,3,0|flecha:3,0,3,4', 2, 'Sumá los dos vectores del dibujo. ¿Cuánto mide la suma?', '5', '7', '1', '12', 'Forman un ángulo recto, así que no se suman 3 + 4: se usa Pitágoras. √(3² + 4²) = √25 = 5.')]],
   ['fis', 2, 1, [
     g('graf t (s)|x (m)|0,0 4,20', 2, '¿Cuál es la velocidad de este carro?', '5 m/s', '20 m/s', '80 m/s', '4 m/s', 'Avanza 20 m en 4 s: 20 ÷ 4.')]],
   ['fis', 2, 3, [
