@@ -1,5 +1,7 @@
 // Cada texto: [español, inglés, coreano]
 const X = {
+  piezaDe: ['pieza {a} de {b}', 'piece {a} of {b}', '조각 {a}/{b}'], alargar: ['alargue o acorte aquí', 'lengthen or shorten here', '여기서 길이 조절'], hojaDe: ['Hoja de {a} × {b} cm.', 'Sheet: {a} × {b} cm.', '종이 크기 {a} × {b}cm.'], costuraN: ['costura de {m} incluida', '{m} seam included', '시접 {m} 포함'], sinCosturaR: ['sin costura', 'no seam allowance', '시접 없음'],
+  pasosAparte: ['Los pasos para coser y cómo poner las piezas en la tela salen en el molde de una sola talla.', 'The sewing steps and the fabric layout come with the single-size pattern.', '봉제 순서와 원단 배치도는 한 사이즈만 인쇄할 때 나와요.'],
   qnino: ['un niño de {v}', 'a child {v} tall', '키 {v} 아이'], qmujer: ['mujer talla {v}', 'a women\'s size {v}', '여성 {v} 사이즈'], qhombre: ['hombre talla {v}', 'a men\'s size {v}', '남성 {v} 사이즈'],
   sinEspacio: ['El teléfono ya no tiene espacio y no se guardó. Borre un molde viejo o quítele la foto.', 'Your phone is out of space, so this was not saved. Delete an old pattern or its photo.', '저장 공간이 없어서 저장하지 못했어요. 오래된 옷본이나 사진을 지워 주세요.'],
   noCuadra: ['Con esta medida no se puede armar la prenda. Mida otra vez.', 'The garment can\'t be drawn with this measurement. Measure again.', '이 치수로는 옷본을 그릴 수 없어요. 다시 재 주세요.'],

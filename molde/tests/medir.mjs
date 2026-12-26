@@ -15,7 +15,8 @@ export function medirMolde(bytes, R, real) {
     const c = l.p.corte, pos = q => l.g ? [l.p.caja.y1 - q[1] + l.x, q[0] - l.p.caja.x0 + l.y] : [q[0] - l.p.caja.x0 + l.x, q[1] - l.p.caja.y0 + l.y];
     for (let i = 0; i < c.length; i += Math.max(1, Math.floor(c.length / 60))) for (const t of [0.3, 0.7]) {
       const a = c[i], b = c[(i + 1) % c.length], [x, y] = pos([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
-      const f = Math.min(R.F - 1, Math.floor(y / R.th)), k = Math.min(R.C - 1, Math.floor(x / R.tw)), n = R.hojas.findIndex(h => h[0] === f && h[1] === k); vistos++;
+      let f = Math.min(R.F - 1, Math.floor(y / R.th)), k = Math.min(R.C - 1, Math.floor(x / R.tw)); const en = (a, b) => R.hojas.findIndex(h => h[0] === a && h[1] === b); let n = en(f, k); vistos++;
+      if (n < 0 && x - k * R.tw < 10 && en(f, k - 1) >= 0) n = en(f, --k); else if (n < 0 && y - f * R.th < 10 && en(f - 1, k) >= 0) n = en(--f, k); // está en la franja para pegar de la hoja anterior
       if (n < 0) { const fx = x - k * R.tw, fy = y - f * R.th; if (Math.min(fx, fy, R.tw - fx, R.th - fy) > 1) faltan++; continue; } // al ras de la hoja: sale en la franja de la vecina
       // punto físico en el papel -> posición en la página del PDF antes de que la impresora encoja
       const X = MARGEN + (x - k * R.tw) / real[0], Y = MARGEN + (y - f * R.th) / real[1], im = pg[n], cx = Math.round(X / MM), cy = Math.round(Y / MM); let ok = false;

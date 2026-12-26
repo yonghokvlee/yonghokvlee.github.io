@@ -104,3 +104,15 @@ test('un corte que ya no cabe se dice y no rompe nada', () => {
 test('las bolsas de abajo de la bata caben en el delantero', () => {
   for (const [tipo, v, m0] of [['mujer', 'M', {}], ['hombre', 'XXL', {}], ['nino', 110, { pecho: 84, panza: 90, espalda: 34, cuello: 34, largo: 46, manga: 28 }], ['nino', 80, {}]]) { const r = crear('bata', { ...medidasIniciales('bata', tipo, v), ...m0 }, {}, { tipo, v }), F = r.piezas[0], b = F.marcas.find(k => k.baja), arriba = F.marcas.find(k => k.t === 'bolsa' && !k.baja); assert.equal(!!b, r.rects.some(q => q.id === 'bolsaBaja')); if (!b) continue; const c = caja(b.p), l = caja(F.costura); assert.ok(c.y1 < l.y1 - 25 && c.x1 < l.x1 && c.y0 > caja(arriba.p).y1, `${tipo} ${v}`); }
 });
+
+test('DXF: mismos puntos en todas las tallas, nombres cortos sin repetir y lo que el taller pregunta', () => {
+  let casan = 0, total = 0;
+  for (const g of ORDEN) for (const tipo of PRENDAS[g].tipos) {
+    const ts = (tipo === 'nino' ? [100, 120, 140] : ['S', 'M', 'L']).map(v => ({ talla: String(v), r: deTalla(g, tipo, v) })), s = new TextDecoder().decode(dxf(ts, x => x, g, ts[1].talla, '', true, '2026-12-26')).replace(/\r/g, '').replace(/^ +/gm, '');
+    const B = s.split('\nBLOCK\n').slice(1).map(b => ({ n: b.match(/\n2\n(.*)\n/)[1], pieza: b.match(/Piece Name: (.*)/)[1], talla: b.match(/Size: (.*)/)[1], v: (b.split('\nSEQEND')[0].match(/\nVERTEX\n/g) || []).length, tipos: b.split('\nPOINT\n8\n').slice(1).map(x => x[0]).filter(x => x === '2' || x === '3').join('') }));
+    assert.equal(new Set(B.map(b => b.n)).size, B.length, g); const D = new Set(B.map(b => b.pieza)); assert.equal(new Set(B.map(b => b.pieza + '/' + b.talla)).size, B.length, `${g} repite nombre`); assert.ok(B.every(b => b.n.length <= 31 && b.pieza.length <= 16));
+    for (const p of D) { const z = B.filter(b => b.pieza === p); if (z.length < 3) continue; total++; if (z.every(b => b.v === z[0].v && b.tipos === z[0].tipos)) casan++; else console.log('sin casar', g, tipo, p, z.map(b => b.v)); }
+    assert.ok(s.includes('SEAM 10 MM INCLUDED') && s.includes('Creation Date: 2026-12-26') && !s.includes('LINING_'));
+  }
+  assert.ok(casan / total > 0.93, `${casan} de ${total}`);
+});

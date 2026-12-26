@@ -1,7 +1,7 @@
 // Imprime de mentira: convierte el PDF en imagen, lo encoge como una impresora y mide sobre el papel.
 import test from 'node:test'; import assert from 'node:assert/strict'; 
 import { crear, medidasIniciales, enPapel, ORDEN, PRENDAS } from '../www/js/moldes.js'; 
-import { pdfMolde, pdfPrueba, pdfPliego, escalaDe, MARGEN, PAPEL, PRUEBA } from '../www/js/hojas.js';
+import { pdfMolde, pdfPrueba, pdfPliego, juntar, escalaDe, MARGEN, PAPEL, PRUEBA } from '../www/js/hojas.js';
 import { T } from '../www/js/i18n.js';
 import { paginas, medirMolde, MM } from './medir.mjs';
 const datos = { titulo: 'Prueba', sub: 'x', info: 'x', bloques: [] };
@@ -25,3 +25,11 @@ test('sin corregir, una impresora al 94 % sí arruina el molde', () => {
 test('el pliego trae una regla de 10 cm y cabe todo', () => { for (const g of ['camisa', 'pantalon', 'circular']) { const o = pdfPliego(crear(g, medidasIniciales(g, 'mujer', 'M'), {}, { tipo: 'mujer', v: 'M' }), T, datos, null); assert.ok(o && o.H < 2500, g); assert.equal(paginas(o.bytes).length, 1); } });
 
 test('los dos archivos salen para todas las prendas, con sus piezas chicas', () => { for (const g of ORDEN) for (const tipo of PRENDAS[g].tipos) { const v = tipo === 'nino' ? 110 : 'M', o = Object.fromEntries(Object.entries(PRENDAS[g].opciones).map(([k, a]) => [k, a.at(-1)])), r = crear(g, medidasIniciales(g, tipo, v, o), o, { tipo, v }); for (const todas of [false, true]) { const piezas = enPapel(r, todas); if (!piezas.length) continue; assert.ok(pdfMolde({ ...r, piezas }, 'carta', [1, 1], T, datos).bytes.length > 1000, g); let a = 900, p; while (!(p = pdfPliego({ ...r, piezas }, T, datos, null, a)) && a < 2000) a += 100; assert.ok(p, g); } } });
+
+test('en papel van todas las piezas, en una talla y en varias', () => {
+  for (const g of ORDEN) for (const tipo of PRENDAS[g].tipos) { const ts = (tipo === 'nino' ? [100, 120, 140] : ['S', 'M', 'L']).map(v => ({ talla: String(v), r: crear(g, medidasIniciales(g, tipo, v), {}, { tipo, v }) })), r = ts[0].r;
+    for (const todas of [false, true]) { const ids = enPapel(r, todas).map(p => p.id); for (const p of r.piezas) assert.ok(ids.includes(p.id), `${g} sin ${p.id}`); if (r.pal) assert.ok(ids.includes('guiaPaletones'), g); }
+    if (!r.piezas.length) continue; const plan = pdfMolde({ ...r, piezas: enPapel(r) }, 'carta', [1, 1], T, datos).plan; for (const p of r.piezas) assert.ok(plan.lugares.some(l => l.p.id === p.id), `${g} ${p.id} no salió`);
+    const J = juntar(ts.map(x => ({ ...x, r: { ...x.r, piezas: enPapel(x.r, true) } }))); for (const p of r.piezas) assert.equal(J.find(q => q.id === p.id).capas.length, 3, g + p.id); for (const id of ['pretina', 'guiaPaletones']) if (enPapel(r, true).some(p => p.id === id)) assert.equal(J.filter(q => q.id === id).length, 3, g + id);
+  }
+});

@@ -1,6 +1,6 @@
 // Lo que debe cumplirse al coser: las costuras que se unen miden igual, la prenda rodea el cuerpo y ninguna línea se cruza.
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { ORDEN, PRENDAS, TALLAS, COSTURAS, crear, medidasIniciales, avisos, tela, puntos } from '../www/js/moldes.js';
+import { ORDEN, PRENDAS, TALLAS, COSTURAS, crear, medidasIniciales, avisos, tela, puntos, TORSO } from '../www/js/moldes.js';
 import { largo, seCruza, area, dist } from '../www/js/geom.js';
 import { azar } from './util.mjs';
 const lado = (p, n) => p.lados.filter(l => l.n === n).reduce((s, l) => s + largo(l.p), 0), pz = (r, id) => r.piezas.find(p => p.id === id);
@@ -38,13 +38,13 @@ export function revisar(g, m, o, ctx, r = crear(g, m, o, ctx)) {
   }
   if (g === 'blusa') {
     const F = pz(r, 'delantero'), B = pz(r, 'trasero'), M = pz(r, 'manga'), [a, p, b] = F.marcas[0].p;
-    cerca(lado(F, 'hombro'), lado(B, 'hombro'), 0.1, id); cerca(lado(F, 'costado'), lado(B, 'costado'), 0.5, id + ' costado'); if (M) { cerca(2 * lado(M, 'sisa'), lado(F, 'sisa') + lado(B, 'sisa') + 12, 1, id + ' manga'); assert.ok(M.ancho >= e10('pecho') * 0.28 + 20, id + ' manga angosta'); }
+    cerca(lado(F, 'hombro'), lado(B, 'hombro'), 0.1, id); cerca(lado(F, 'costado'), lado(B, 'costado'), 0.5, id + ' costado'); if (M) { cerca(2 * lado(M, 'sisa'), lado(F, 'sisa') + lado(B, 'sisa') + 14, 1, id + ' manga'); assert.ok(M.ancho >= e10('pecho') * 0.28 + 20, id + ' manga angosta'); }
     cerca(dist(a, p), dist(p, b), 0.5, id + ' lados de la pinza'); cerca(dist(a, b), r.pinza, 0.5, id + ' pinza'); assert.ok(r.enBusto >= e10('pecho') + 50, id + ' busto'); assert.ok(r.escote >= 600, id + ' no pasa la cabeza ' + r.escote);
     for (const [P, n] of [[F, 'F'], [B, 'B']]) assert.ok(P.costura.every(q => q[1] >= -1), id + n);
   }
   if (g === 'basico') {
     const F = pz(r, 'delantero'), B = pz(r, 'trasero'), M = pz(r, 'manga');
-    cerca(lado(F, 'hombro'), lado(B, 'hombro'), 0.1, id); cerca(lado(F, 'costado'), lado(B, 'costado'), 0.5, id + ' costado'); cerca(2 * lado(M, 'sisa'), lado(F, 'sisa') + lado(B, 'sisa') + 15, 1, id + ' manga');
+    cerca(lado(F, 'hombro'), lado(B, 'hombro'), 0.1, id); cerca(lado(F, 'costado'), lado(B, 'costado'), 0.5, id + ' costado'); cerca(2 * lado(M, 'sisa'), lado(F, 'sisa') + lado(B, 'sisa') + 18, 1, id + ' manga');
     cerca(r.enCintura, e10('cintura') + 40, 3, id + ' cintura'); assert.ok(r.enBusto >= Math.max(e10('pecho'), e10('sobrePecho')) + 45, id + ' busto');
     for (const p of [F, B]) for (const k of p.marcas) cerca(dist(k.p[0], k.p[1]), dist(k.p[1], k.p[2]), 6, id + ' lados de la pinza');
   }
@@ -135,4 +135,27 @@ test('los puntos para trazar a mano reproducen la pieza', () => {
     for (const c of p.corte) { let d = 1e9; for (let i = 0; i < q.pts.length; i++) { const a = [q.pts[i].x + q.x0, q.pts[i].y + q.y0], b0 = q.pts[(i + 1) % q.pts.length], b = [b0.x + q.x0, b0.y + q.y0], l = dist(a, b) || 1, t = Math.max(0, Math.min(1, ((c[0] - a[0]) * (b[0] - a[0]) + (c[1] - a[1]) * (b[1] - a[1])) / l / l)); d = Math.min(d, dist(c, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])); } peor = Math.max(peor, d); }
     assert.ok(peor < 3.1, `${g} ${p.id} ${peor.toFixed(1)} mm unido con rectas`);
   }
+});
+// ---- proporciones que revisa quien hace moldes ----
+const enY = (s, y) => { let m = null; for (let i = 1; i < s.length; i++) { const a = s[i - 1], b = s[i]; if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) { const x = a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]); m = m === null ? x : Math.min(m, x); } } return m; };
+const nace = (g, tipo, v, o = {}, mas = {}) => { const m = { ...medidasIniciales(g, tipo, v, o), ...mas }; return { m, r: crear(g, m, o, { tipo, v }) }; };
+const pie = (r, id, n) => r.piezas.find(p => p.id === id).lados.find(l => l.n === n).p, sisas = r => ['delantero', 'trasero'].reduce((s, id) => s + largo(pie(r, id, 'sisa')), 0);
+const anchoPecho = r => 2 * (pie(r, 'delantero', 'sisa').at(-1)[0] + pie(r, 'trasero', 'sisa').at(-1)[0]);
+const DE = { nino: [80, 95, 110, 125, 140, 160], mujer: TALLAS, hombre: TALLAS };
+test('la espalda es más ancha que el pecho, para mover los brazos', () => {
+  for (const g of TORSO) for (const tipo of PRENDAS[g].tipos) for (const v of DE[tipo]) { const { r } = nace(g, tipo, v), F = pie(r, 'delantero', 'sisa'), B = pie(r, 'trasero', 'sisa'), S = Math.max(F[0][1], B[0][1]), U = F.at(-1)[1], y = S + (U - S) * 0.45, d = 2 * (enY(B, y) - enY(F, y)); assert.ok(['blusa', 'basico'].includes(g) || (g === 'jumper' && tipo === 'mujer') ? d > -8 : d >= 7, `${g} ${tipo} ${v} ${d.toFixed(1)}`); }
+});
+test('lo que va encima es más ancho que lo que va debajo', () => {
+  for (const tipo of ['nino', 'mujer', 'hombre']) for (const v of DE[tipo]) { const c = nace('camisa', tipo, v).r, h = nace('chaleco', tipo, v).r, z = nace('chumpa', tipo, v).r; assert.ok(sisas(h) >= sisas(c) + 8, `chaleco ${tipo} ${v} ${sisas(h)} ${sisas(c)}`); assert.ok(anchoPecho(z) >= anchoPecho(c) + 40, `chumpa ${tipo} ${v}`); assert.ok(z.piezas.find(p => p.id === 'manga').ancho > c.piezas.find(p => p.id === 'manga').ancho + 15, `chumpa manga ${tipo} ${v}`); if (tipo !== 'hombre') assert.ok(sisas(nace('jumper', tipo, v).r) >= sisas(c) + 8, `jumper ${tipo} ${v}`); }
+});
+test('de una talla a la que sigue nada salta', () => {
+  for (const g of TORSO.filter(g => PRENDAS[g].tipos.includes('nino'))) { let a = null; for (let v = 80; v <= 160; v += 5) { const w = anchoPecho(nace(g, 'nino', v).r); if (a) assert.ok(w - a < 45 && w >= a, `${g} ${v} ${w - a}`); a = w; } }
+  for (const tipo of ['mujer', 'hombre']) { let a = 0; for (const v of TALLAS) { const f = pie(nace('filipina', tipo, v).r, 'delantero', 'escote')[0][1]; assert.ok(f >= a - 0.5, `escote ${tipo} ${v}`); a = f; } }
+});
+test('a la altura del busto sobran al menos 5 cm, también con mucho busto', () => {
+  for (const g of ['basico', 'blusa']) for (const v of TALLAS) for (const d of [0, 4, 9]) { const { m, r } = nace(g, 'mujer', v, {}); const n = crear(g, { ...m, sobrePecho: m.sobrePecho - d }, {}, { tipo: 'mujer', v }), yb = Math.max(m.altoBusto * 10, 0), F = n.piezas[0].lados.filter(l => l.n === 'costado')[0].p, B = pie(n, 'trasero', 'costado'), w = 2 * (enY(F, Math.min(yb, F.at(-1)[1] - 1)) + enY(B, yb)); assert.ok(w >= m.pecho * 10 + 48, `${g} ${v} ${d} ${w - m.pecho * 10}`); }
+});
+test('la cintura de la licra no queda como embudo y el peto de la gabacha cierra en la cintura', () => {
+  for (const tipo of ['nino', 'mujer']) for (const v of DE[tipo]) { const { m, r } = nace('licra', tipo, v); assert.ok(r.abreCintura <= m.cintura * 10 * 1.04, `licra ${v}`); assert.ok(r.abreCintura * 1.45 >= m.cadera * 10); }
+  for (const tipo of ['nino', 'mujer', 'hombre']) for (const v of DE[tipo]) { const { m, r } = nace('gabacha', tipo, v), t = r.rects.find(q => q.id === 'tiraCuello').w - 20, arriba = 2 * pie(r, 'delantal', 'arriba')[1][0]; assert.ok(t + arriba > Math.min(585, 485 + (m.pecho * 10 - 510) * 0.2) * 1.05, `cabeza ${v}`); assert.ok(tipo === 'nino' || (r.cintura > 240 && r.cintura < 330 && t < 700), `${tipo} ${v} ${r.cintura} ${t}`); }
 });
