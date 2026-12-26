@@ -20,5 +20,3 @@ export const estados = (m: Memoria, mat: Materia): Estado[][] => DE_SUBTEMA[mat]
 /** Todos los subtemas de las pruebas de la persona, en una sola tira. Sirve para comparar antes y después. */
 export const tira = (m: Memoria, mats: Materia[]): string => mats.map((x) => estados(m, x).flat().join('')).join('');
 export const contar = (t: string) => ({ total: t.length, bien: [...t].filter((c) => c === '2').length, medias: [...t].filter((c) => c === '1').length });
-/** Subtemas que subieron de estado entre dos tiras del mismo largo. */
-export const subieron = (antes: string | undefined, ahora: string): number[] => (antes?.length === ahora.length ? [...ahora].flatMap((c, i) => (c > antes[i] ? [i] : [])) : []);

@@ -143,7 +143,7 @@ export const SEPTIMA: typeof SEXTA = [
     [2, '¿Qué modelo imaginó el átomo como una esfera sólida que no se divide?', 'El de Dalton', 'El de Thomson', 'El de Bohr', 'El de Rutherford', 'Fue antes de conocer los electrones.'],
     [3, '¿Cuál es el orden correcto en el tiempo?', 'Dalton, Thomson, Rutherford, Bohr', 'Thomson, Dalton, Bohr, Rutherford', 'Bohr, Dalton, Thomson, Rutherford', 'Dalton, Rutherford, Thomson, Bohr', 'Esfera, electrones, núcleo y niveles de energía.']]],
   ['qui', 3, 2, [
-    [3, 'El cloro 35 y el cloro 37 (Z = 17) se diferencian en…', '2 neutrones', '2 protones', '2 electrones', 'su símbolo', '18 neutrones contra 20.'],
+    [3, 'El cloro 35 y el cloro 37 (Z = 17) se diferencian en…', '2 neutrones', '2 protones', '2 electrones', 'su símbolo', '35 − 17 = 18 neutrones y 37 − 17 = 20. Los protones son 17 en los dos.'],
     [2, 'Dos isótopos del mismo elemento tienen igual…', 'número atómico', 'número de masa', 'cantidad de neutrones', 'masa exacta', 'El número atómico es la cantidad de protones.']]],
   ['qui', 3, 3, [
     [2, 'Un átomo gana dos electrones. ¿Qué carga queda?', '2−', '2+', '1−', '0', 'Cada electrón suma una carga negativa.'],
@@ -152,11 +152,11 @@ export const SEPTIMA: typeof SEXTA = [
     [3, '¿Cuántos electrones de valencia tiene 1s² 2s² 2p⁶ 3s² 3p⁴?', '6', '4', '16', '2', 'En el nivel 3 hay 2 + 4.'],
     [3, '¿Qué elemento tiene la configuración 1s² 2s² 2p³?', 'Nitrógeno (7)', 'Boro (5)', 'Oxígeno (8)', 'Litio (3)', '2 + 2 + 3 = 7 electrones.']]],
   ['qui', 4, 2, [
-    [2, '¿Cuántos electrones le faltan al oxígeno para el octeto?', '2', '6', '8', '1', 'Tiene 6 de valencia.'],
+    [2, '¿Cuántos electrones le faltan al oxígeno para el octeto?', '2', '6', '8', '1', 'Tiene 6 en su última capa y el octeto pide 8: 8 − 6 = 2.'],
     [2, '¿Qué hace el sodio para quedar con el octeto?', 'Pierde un electrón', 'Gana siete electrones', 'Gana un electrón', 'Pierde un protón', 'Tiene uno solo de valencia y debajo una capa llena.']]],
   ['qui', 4, 3, [
     [3, '¿Cuál es el más electronegativo de estos?', 'Oxígeno', 'Carbono', 'Sodio', 'Azufre', 'Es el que está más arriba y a la derecha.'],
-    [3, '¿Cuál enlace es covalente no polar?', 'N–N', 'H–F', 'H–O', 'C–O', 'Dos átomos iguales jalan igual.']]],
+    [3, '¿Cuál enlace es covalente no polar?', 'N–N', 'H–F', 'H–O', 'C–O', 'Dos átomos iguales jalan igual los electrones: ninguno queda más cargado.']]],
   ['qui', 4, 5, [
     [2, '¿Qué tipo de reacción es CH₄ + 2O₂ → CO₂ + 2H₂O?', 'Combustión', 'Síntesis', 'Descomposición', 'Doble sustitución', 'Un hidrocarburo con oxígeno da CO₂ y agua.'],
     [3, '¿Qué tipo de reacción es AgNO₃ + NaCl → AgCl + NaNO₃?', 'Doble sustitución', 'Síntesis', 'Combustión', 'Descomposición', 'La plata y el sodio intercambian pareja.']]],
@@ -179,8 +179,8 @@ export const SEPTIMA: typeof SEXTA = [
     [3, '¿Cuál es la fórmula del hidróxido de hierro (III)?', 'Fe(OH)₃', 'Fe₃OH', 'FeOH₃', 'Fe(OH)₂', 'Fe³⁺ necesita tres OH⁻, y van entre paréntesis.'],
     [2, '¿Qué ion tienen todos los hidróxidos?', 'OH⁻', 'H⁺', 'O²⁻', 'Na⁺', 'El grupo hidroxilo tiene carga −1.']]],
   ['qui', 7, 0, [
-    [2, 'En 3Fe + 4H₂O → Fe₃O₄ + 4H₂, ¿cuáles son los productos?', 'Fe₃O₄ y H₂', 'Fe y H₂O', 'Fe y H₂', 'H₂O y Fe₃O₄', 'Van a la derecha de la flecha.'],
-    [2, '¿Qué indica (ac) en una ecuación?', 'Que está disuelto en agua', 'Que es un ácido', 'Que es un gas', 'Que hay que calentar', 'Es la abreviatura de acuoso.']]],
+    [2, 'En 3Fe + 4H₂O → Fe₃O₄ + 4H₂, ¿cuáles son los productos?', 'Fe₃O₄ y H₂', 'Fe y H₂O', 'Fe y H₂', 'H₂O y Fe₃O₄', 'Los productos son lo que se forma: van a la derecha de la flecha.'],
+    [2, '¿Qué indica (ac) en una ecuación?', 'Que está disuelto en agua', 'Que es un ácido', 'Que es un gas', 'Que hay que calentar', '(ac) es acuoso: disuelto en agua. No tiene que ver con ácido.']]],
   ['qui', 7, 2, [
     [3, 'CH₄ + 2O₂ → CO₂ + 2H₂O. ¿Cuántos gramos de CO₂ salen de 32 g de CH₄? (CH₄ = 16, CO₂ = 44)', '88 g', '44 g', '32 g', '176 g', '32 ÷ 16 = 2 mol, y 2 × 44 = 88.'],
     [3, 'N₂ + 3H₂ → 2NH₃. Hay 1 mol de N₂ y 2 mol de H₂. ¿Cuál se acaba primero?', 'El H₂', 'El N₂', 'Los dos a la vez', 'El NH₃', 'Para 1 mol de N₂ harían falta 3 de H₂: es el reactivo limitante.']]],
@@ -225,7 +225,7 @@ export const SEPTIMA: typeof SEXTA = [
     [3, '¿Dónde ocurre el ciclo de Calvin?', 'En el estroma', 'En los tilacoides', 'En la mitocondria', 'En el núcleo', 'El ciclo de Calvin arma azúcares en el estroma, el líquido del cloroplasto. En los tilacoides ocurre la fase luminosa.']]],
   ['bio', 2, 7, [
     [3, 'Una célula con 8 cromosomas hace meiosis. ¿Cuántas células salen y con cuántos cromosomas?', '4 células con 4', '2 células con 8', '4 células con 8', '2 células con 4', 'La meiosis da cuatro, con la mitad.'],
-    [2, '¿En qué fase los cromosomas se alinean en el centro?', 'Metafase', 'Profase', 'Anafase', 'Telofase', 'En la anafase ya se separan.']]],
+    [2, '¿En qué fase los cromosomas se alinean en el centro?', 'Metafase', 'Profase', 'Anafase', 'Telofase', 'Meta- quiere decir «en medio»: ahí se forman en fila. En la anafase ya se separan.']]],
   ['bio', 3, 1, [
     [2, '¿Qué tejido vegetal reparte los azúcares?', 'El floema', 'El xilema', 'El epitelial', 'El óseo', 'El floema lleva lo que hacen las hojas, los azúcares, a toda la planta. El xilema sube agua.'],
     [2, '¿Qué tipo de tejido es la sangre?', 'Conectivo', 'Muscular', 'Nervioso', 'Epitelial', 'Une y lleva sustancias por todo el cuerpo.']]],
@@ -237,7 +237,7 @@ export const SEPTIMA: typeof SEXTA = [
     [3, '¿Cuál NO debería aparecer en la orina de una persona sana?', 'Glucosa', 'Urea', 'Agua', 'Sales', 'El riñón la regresa a la sangre; si aparece, puede ser señal de diabetes.']]],
   ['bio', 4, 5, [
     [2, '¿Qué músculo es involuntario y estriado?', 'El cardíaco', 'El bíceps', 'El del estómago', 'El del muslo', 'El corazón tiene estrías y late sin que lo mandés. El del estómago es liso y el bíceps es voluntario.'],
-    [2, 'Al estirar el brazo que tenías doblado, ¿qué músculo se contrae?', 'El tríceps', 'El bíceps', 'Los dos igual', 'El deltoides', 'Trabaja al revés que el bíceps.']]],
+    [2, 'Al estirar el brazo que tenías doblado, ¿qué músculo se contrae?', 'El tríceps', 'El bíceps', 'Los dos igual', 'El deltoides', 'El tríceps estira el brazo y el bíceps lo dobla: cuando uno se contrae, el otro se relaja.']]],
   ['bio', 4, 6, [
     [2, '¿Qué partes forman el sistema nervioso central?', 'El encéfalo y la médula espinal', 'Los nervios y los músculos', 'El encéfalo y los nervios', 'La médula ósea y el cerebro', 'Central es lo que está protegido por el cráneo y la columna. Los nervios son del periférico.'],
     [2, 'Una lesión en el bulbo raquídeo es muy grave porque controla…', 'la respiración y el latido', 'el equilibrio', 'la memoria', 'el habla', 'El bulbo manda lo que no puede parar: respirar y latir. El equilibrio es del cerebelo.']]],

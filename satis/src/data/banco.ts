@@ -31,5 +31,5 @@ export function abrir(id: string, semilla: number): Vista {
   let p = i.fija, v: Vista['v'];
   if (i.calc) { const h = i.calc.hacer(r); v = h.v; p = { id, m: i.m, t: i.t, d: i.d, q: h.q, ok: h.ok, no: h.no as [string, string, string], x: h.x }; }
   // Espacio duro en las operaciones: «13 − 6» no se parte entre dos renglones.
-  return { ...p!, v, x: p!.x.replace(/ ([−+×÷]) /g, '\u00a0$1\u00a0'), op: mezclar([p!.ok, ...p!.no], r) };
+  return { ...p!, v, x: p!.x.replace(/ ([−+×÷]) /g, '\u00a0$1\u00a0').replace(/(^|[\s«(])-(?=\p{L})/gu, '$1\u2011'), op: mezclar([p!.ok, ...p!.no], r) };
 }

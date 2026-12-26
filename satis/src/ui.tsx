@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BackHandler, Platform, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
@@ -32,18 +32,21 @@ export function Redondo({ d, onPress, nombre, testID, color }: { color?: string;
 }
 /** Curvas de nivel, como en el mapa de un sendero. */
 export const Curvas = () => <View pointerEvents="none" style={StyleSheet.absoluteFill}><Svg width="100%" height="100%" viewBox="0 0 360 240" preserveAspectRatio="xMaxYMin slice"><Path d={CURVAS} stroke="#1D535E" strokeWidth={1.1} fill="none" /></Svg></View>;
-export function Pantalla({ children, titulo, salir, pie, fondo = C.hoja, cabeza, vista, banda }: { /** Franja oscura de lado a lado, para el resultado. */ banda?: ReactNode; children: ReactNode; titulo?: string; salir?: () => void; pie?: ReactNode; fondo?: string; cabeza?: ReactNode; vista?: string }) {
-  const m = useSafeAreaInsets(), rollo = useRef<ScrollViewInstance>(null);
+/** Lo que el pie necesita saber de la pantalla: si ya se llegó abajo y cómo seguir bajando. */
+export type Rollo = { fin: boolean; bajar: () => void };
+export function Pantalla({ children, titulo, salir, pie, fondo = C.hoja, cabeza, vista, banda, tinte }: { /** Color del pie: verde o rojo cuando dice cómo le fue. */ tinte?: string; /** Franja oscura de lado a lado, para el resultado. */ banda?: ReactNode; children: ReactNode; titulo?: string; salir?: () => void; pie?: ReactNode | ((r: Rollo) => ReactNode); fondo?: string; cabeza?: ReactNode; vista?: string }) {
+  const m = useSafeAreaInsets(), rollo = useRef<ScrollViewInstance>(null), [fin, setFin] = useState<boolean | null>(null), med = useRef({ y: 0, ve: 0, todo: 0 }).current;
+  const mide = (x: Partial<typeof med>) => { Object.assign(med, x); if (med.ve && med.todo) setFin((f) => f || med.y + med.ve >= med.todo - 28); };
   // `vista`: 'fin' baja hasta las opciones cuando sale la explicación, que las tapaba en pantallas chicas o con letra grande; otro valor vuelve arriba.
   const acomodar = () => { if (vista === 'fin') rollo.current?.scrollToEnd({ animated: true }); };
   useEffect(() => { if (vista === 'fin') acomodar(); else if (vista) rollo.current?.scrollTo({ y: 0, animated: false }); }, [vista]);
   return <View style={{ flex: 1, backgroundColor: fondo }}>
-    <View style={{ paddingTop: m.top + 8, paddingHorizontal: 12, paddingBottom: 6, minHeight: banda ? m.top + 14 : 0, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: banda ? C.noche : undefined }}>
+    <View style={{ paddingTop: m.top + 8, paddingHorizontal: 12, paddingBottom: 6, minHeight: banda ? m.top + 14 : 0, marginBottom: banda ? -1 : 0, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: banda ? C.noche : undefined }}>
       {salir ? <Redondo d={cabeza ? I.x : I.atras} onPress={salir} nombre={tr(cabeza ? 'Salir' : 'Regresar')} testID="atras" color={banda ? C.nube : C.tinta} /> : null}
       <View style={{ flex: 1 }}>{cabeza ?? (titulo ? <T accessibilityRole="header" style={{ fontFamily: F.g, fontSize: 24, lineHeight: 29, color: banda ? C.nube : C.tinta }}>{titulo}</T> : null)}</View>
     </View>
-    <ScrollView ref={rollo} onLayout={acomodar} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: banda ? 0 : 8, paddingBottom: 24, alignItems: 'center' }}>{banda ? <View style={{ alignSelf: 'stretch', marginHorizontal: -20, paddingHorizontal: 20, paddingBottom: 22, marginBottom: 6, backgroundColor: C.noche, alignItems: 'center', overflow: 'hidden' }}><Curvas /><Entra style={e.ancho}>{banda}</Entra></View> : null}<Entra style={e.ancho} ms={banda ? 320 : 200}>{children}</Entra></ScrollView>
-    {pie ? <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: Math.max(m.bottom, 12) + 4, alignItems: 'center' }}><View style={[e.ancho, { gap: 8 }]}>{pie}</View></View> : null}
+    <ScrollView ref={rollo} scrollEventThrottle={48} onScroll={(x) => mide({ y: x.nativeEvent.contentOffset.y })} onContentSizeChange={(_, todo) => mide({ todo })} onLayout={(x) => { mide({ ve: x.nativeEvent.layout.height }); acomodar(); }} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: banda ? 0 : 8, paddingBottom: 24, alignItems: 'center' }}>{banda ? <View style={{ alignSelf: 'stretch', marginHorizontal: -20, paddingHorizontal: 20, paddingBottom: 22, marginBottom: 6, backgroundColor: C.noche, alignItems: 'center', overflow: 'hidden' }}><Curvas /><Entra style={e.ancho}>{banda}</Entra></View> : null}<Entra style={e.ancho} ms={banda ? 320 : 200}>{children}</Entra></ScrollView>
+    {pie ? <View style={{ backgroundColor: tinte, paddingHorizontal: 20, paddingTop: 12, paddingBottom: Math.max(m.bottom, 12) + 4, alignItems: 'center' }}><View style={[e.ancho, { gap: 8, opacity: typeof pie === 'function' && fin === null ? 0 : 1 }]}>{typeof pie === 'function' ? pie({ fin: !!fin, bajar: () => rollo.current?.scrollTo({ y: med.y + med.ve * 0.8, animated: true }) }) : pie}</View></View> : null}
   </View>;
 }
 export function Ficha({ texto, activa, onPress, testID }: { texto: string; activa: boolean; onPress: () => void; testID?: string }) {

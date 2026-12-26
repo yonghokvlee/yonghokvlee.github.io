@@ -1,7 +1,7 @@
 import type { Fila } from './tipos.ts';
 export const BIOLOGIA: Fila[][] = [
   [ // Conceptos básicos y método científico
-    [1, '¿Qué estudia la biología?', 'Los seres vivos', 'Las rocas', 'Los astros', 'Los metales', 'Bios significa vida.'],
+    [1, '¿Qué estudia la biología?', 'Los seres vivos', 'Las rocas', 'Los astros', 'Los metales', 'Bios significa vida y logos, estudio.'],
     [1, 'Una respuesta posible que todavía hay que poner a prueba es una…', 'hipótesis', 'ley', 'conclusión', 'observación', 'La hipótesis se comprueba o se rechaza con experimentos.'],
     [2, 'Regás unas plantas con agua y otras con té para comparar su altura. ¿Cuál es la variable dependiente?', 'La altura', 'El tipo de líquido', 'La maceta', 'La cantidad de sol', 'La dependiente es lo que medís; la independiente es lo que cambiás.'],
     [2, 'En un experimento, ¿para qué sirve el grupo control?', 'Para comparar', 'Para aumentar los datos', 'Para dar la conclusión', 'Para plantear el problema', 'El control no recibe el tratamiento y permite ver si hubo efecto.'],
@@ -79,7 +79,7 @@ export const BIOLOGIA: Fila[][] = [
     [2, '¿Qué cromosomas sexuales tiene normalmente una mujer?', 'XX', 'XY', 'YY', 'XO', 'El padre aporta X o Y; la madre siempre aporta X.'],
   ],
   [ // Evolución
-    [1, '¿Quién propuso la selección natural en «El origen de las especies»?', 'Charles Darwin', 'Gregor Mendel', 'Carlos Linneo', 'Aristóteles', 'La publicó en 1859.'],
+    [1, '¿Quién propuso la selección natural en «El origen de las especies»?', 'Charles Darwin', 'Gregor Mendel', 'Carlos Linneo', 'Aristóteles', 'Darwin la publicó en 1859. Mendel estudió la herencia y Linneo, la clasificación.'],
     [2, 'Según la selección natural, ¿quiénes dejan más descendencia?', 'Los mejor adaptados al ambiente', 'Los más grandes', 'Los más viejos', 'Los que más se esfuerzan', 'Lo que cuenta es la adaptación, no la fuerza.'],
     [2, 'La idea de que un órgano crece por usarlo y eso se hereda es de…', 'Lamarck', 'Darwin', 'Mendel', 'Oparin', 'Lamarck explicaba así el cuello de la jirafa. Hoy está descartada.'],
     [2, 'El ala del murciélago y el brazo humano tienen los mismos huesos. Son órganos…', 'homólogos', 'análogos', 'vestigiales', 'artificiales', 'Mismo origen y distinta función: indican un ancestro común.'],

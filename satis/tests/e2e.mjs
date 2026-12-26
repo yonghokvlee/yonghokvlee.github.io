@@ -106,6 +106,8 @@ const hacer = async (nombre, foto, falla = (n) => n === 2) => {
   }
   return n;
 };
+/** La primera vez, el botón de la lección baja hasta que se ve todo; después empieza la práctica. */
+const practicar = async () => { await p.waitForTimeout(150); for (let i = 0; i < 12 && await id('leer-mas').count(); i++) { await toque('leer-mas'); await p.waitForTimeout(350); } await p.waitForTimeout(550); await toque('practicar'); };
 await paso('bienvenida', async () => {
   await id('ver-como').waitFor(); await p.waitForTimeout(200); await revisar('01-bienvenida'); { const otro = idioma === 'ko' ? 'en' : 'ko', h = () => p.locator('[role=heading]').first().innerText(), a = await h(); await toque(`idioma-${otro}`); await p.waitForTimeout(60); exige('D5', (await h()) !== a, 'el idioma no cambia en la primera pantalla'); await toque(`idioma-${idioma}`); await p.waitForTimeout(60); exige('D5', (await h()) === a, 'el idioma no vuelve'); }
   await toque('ver-como'); await id('maya-7').waitFor(); await p.waitForTimeout(100); await revisar('01-juego'); await toque('maya-3'); exige('D5', await id('a-carrera').count() === 0, 'la portada deja pasar con una falla');
@@ -122,18 +124,18 @@ await paso('ubicacion', async () => {
 });
 await paso('tema', async () => {
   const nombre = await id('primer-tema').innerText(); await toque('siguiente-tema'); await id('idea').waitFor(); await revisar('07-leccion'); exige('H3', await p.getByText(nombre, { exact: true }).count() > 0, 'la lección no es del tema');
-  await toque('practicar'); await id('pregunta').waitFor(); const c = (await datos()).curso, a = await canche(), sabia = await contestar(); await p.waitForTimeout(60); if (sabia) exige('F1', await canche() > a + 8, 'Canche no avanza al acertar'); await toque('seguir');
+  await practicar(); await id('pregunta').waitFor(); const c = (await datos()).curso, a = await canche(), sabia = await contestar(); await p.waitForTimeout(60); if (sabia) exige('F1', await canche() > a + 8, 'Canche no avanza al acertar'); await toque('seguir');
   await hacer('08-tema', true, (k) => k === 0); exige('D5', c.propias > 0 && c.ids.length - c.propias <= 3, 'demasiados repasos');
   exige('H3', await id('como-quedo').count() === 1 && await id('falladas').count() === 1, 'el final no dice cómo quedó'); await revisar('09-fin'); await toque('listo'); await id('subida').waitFor(); await p.waitForTimeout(800); await revisar('10-inicio');
   exige('D5', (await datos()).racha.racha === 1, 'la racha subió dos veces el mismo día'); exige('H3', (await id('titular').innerText()) !== nombre, 'sugiere otra vez el mismo tema');
 });
 await paso('dias', async () => {
   await p.clock.setSystemTime(new Date('2027-02-13T08:00:00-06:00')); await p.reload(); await id('saludo').waitFor(); const x = await id('titular').innerText(); await revisar('11-otro-dia'); await toque('subida'); await id('idea').waitFor(); exige('H3', await p.getByText(x, { exact: true }).count() > 0, 'el botón abre otro tema');
-  await toque('practicar'); await id('pregunta').waitFor(); await hacer('dias'); const d = await datos(); exige('D5', d.racha.racha === 2 && d.racha.carpas === 0, `racha: ${JSON.stringify(d.racha)}`); await toque('listo'); await id('subida').waitFor();
+  await practicar(); await id('pregunta').waitFor(); await hacer('dias'); const d = await datos(); exige('D5', d.racha.racha === 2 && d.racha.carpas === 0, `racha: ${JSON.stringify(d.racha)}`); await toque('listo'); await id('subida').waitFor();
 });
 await paso('segunda prueba', async () => {
-  // Después de un día de aprender, el botón grande ofrece ubicar otra prueba; las demás quedan en la lista.
-  await p.waitForTimeout(800); exige('H3', await id('ubicar-qui').count() === 1 && await id('ubicar-len').count() === 0, 'no ofrece las otras pruebas'); await revisar('12-otra-prueba'); await toque('subida'); await id('pregunta').waitFor(); await hacer('segunda', false, (k) => k < 3); await revisar('13-segunda-fin');
+  // El botón grande sigue enseñando; ubicar las otras pruebas es una opción de cada fila.
+  await p.waitForTimeout(800); exige('H3', await id('ubicar-qui').count() === 1 && await id('ubicar-len').count() === 0, 'no ofrece las otras pruebas'); await revisar('12-otra-prueba'); await toque('ubicar-fis'); await id('pregunta').waitFor(); await hacer('segunda', false, (k) => k < 3); await revisar('13-segunda-fin');
   const d = await datos(); exige('D5', d.ubicadas.join() === 'len,fis', `ubicadas: ${d.ubicadas}`); await toque('otro-0'); await id('idea').waitFor(); await toque('atras'); await id('subida').waitFor();
 });
 await paso('simulacro', async () => {
@@ -145,7 +147,7 @@ await paso('simulacro', async () => {
   await id('nota').waitFor(); await revisar('19-nota'); exige('D5', (await id('nota').innerText()) === '75', `nota ${await id('nota').innerText()}`); await toque('listo'); await id('subida').waitFor(); exige('H3', (await id('nota-len').innerText()).includes('75'), 'la nota no llega al inicio'); await toque('nota-len'); exige('H3', await id('falladas').count() === 1, 'lo fallado en el simulacro no se puede volver a ver'); await revisar('19b-otra-vez'); await toque('atras'); await id('subida').waitFor();
 });
 await paso('otras', async () => {
-  await toque('materia-len'); await id('sub-len-2-0').waitFor(); await revisar('20-lista'); await toque('sub-len-2-0'); await id('practicar').waitFor(); await toque('atras'); await id('ajustes').waitFor(); await toque('ajustes'); await revisar('21-ajustes'); await toque('mes-2027-05'); await toque('mat-bio'); await toque('atras'); await id('subida').waitFor(); await revisar('22-inicio-prueba'); exige('D5', (await datos()).mats.length === 5, 'no guardó las pruebas');
+  await toque('materia-len'); await id('sub-len-2-0').waitFor(); await revisar('20-lista'); await toque('sub-len-2-0'); await id('idea').waitFor(); await toque('atras'); await id('ajustes').waitFor(); await toque('ajustes'); await revisar('21-ajustes'); await toque('mes-2027-05'); await toque('mat-bio'); await toque('atras'); await id('subida').waitFor(); await revisar('22-inicio-prueba'); exige('D5', (await datos()).mats.length === 5, 'no guardó las pruebas');
   // Después de varios días sin practicar, la racha se corta y saluda.
   const faltan = await p.evaluate(() => globalThis.sinTraducir ?? []); exige('D3', !faltan.length, `sin traducir: ${faltan}`);
   await p.clock.setSystemTime(new Date('2027-02-20T08:00:00-06:00')); await p.reload(); await id('subida').waitFor(); await p.waitForTimeout(100); exige('D5', /^0/.test((await id('racha').innerText()).trim()) && await id('saludo').count() === 1, 'volver después de días no saluda'); await revisar('23-inicio-vuelve');

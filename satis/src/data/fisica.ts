@@ -43,7 +43,7 @@ export const FISICA: Fila[][] = [
   [ // Trabajo y energía
     [1, '¿Qué unidad mide la energía en el Sistema Internacional?', 'El joule', 'El newton', 'El watt', 'El pascal', 'Un joule es un newton por un metro. El watt mide potencia y el newton, fuerza.'],
     [2, 'Caminás en terreno plano con una caja en brazos. El trabajo de la fuerza que la sostiene es…', 'cero', 'máximo', 'negativo', 'igual al peso', 'La fuerza es perpendicular al desplazamiento.'],
-    [2, 'Si la velocidad se duplica, la energía cinética…', 'se cuadruplica', 'se duplica', 'no cambia', 'se reduce a la mitad', 'Depende de v²: 2² = 4.'],
+    [2, 'Si la velocidad se duplica, la energía cinética…', 'se cuadruplica', 'se duplica', 'no cambia', 'se reduce a la mitad', 'La energía depende de v²: con el doble de velocidad, 2² = 4 veces más.'],
     [2, 'Sin fricción, una pelota cae. Su energía mecánica total…', 'se conserva', 'aumenta', 'disminuye', 'se vuelve cero', 'La potencial se convierte en cinética.'],
     [1, 'Un resorte comprimido guarda energía…', 'potencial elástica', 'cinética', 'potencial gravitacional', 'térmica', 'Al soltarlo se convierte en movimiento.'],
   ],

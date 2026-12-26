@@ -9,10 +9,10 @@ import { e, I, Icono, T } from './ui.tsx';
 export const LETRAS = ['A', 'B', 'C', 'D'];
 export { abrir };
 /** Una pregunta con cuatro óvalos, como la hoja de respuestas. `elegida` < 0: todavía no contesta. `muda`: no dice si acertó. */
-export function Hoja({ p, elegida, onElegir, muda, sello }: { p: Vista; elegida: number; onElegir: (i: number) => void; muda?: boolean; sello?: string }) {
+export function Hoja({ p, elegida, onElegir, muda, sello, soloTema }: { /** Arriba ya dice de qué prueba es. */ soloTema?: boolean; p: Vista; elegida: number; onElegir: (i: number) => void; muda?: boolean; sello?: string }) {
   const listo = elegida >= 0 && !muda, larga = p.q.length > 95;
   return <Entra lado ms={170}>
-    <T style={{ fontFamily: F.m, fontSize: 16, lineHeight: 21, color: C.gris }}>{sello ? `${sello} · ` : ''}{tr(MATERIAS[p.m].nombre)}{muda ? '' : `: ${tr(MATERIAS[p.m].temas[p.t])}`}</T>
+    <T style={{ fontFamily: F.m, fontSize: 16, lineHeight: 21, color: C.gris }}>{sello ? `${sello} · ` : ''}{soloTema ? tr(MATERIAS[p.m].temas[p.t]) : `${tr(MATERIAS[p.m].nombre)}${muda ? '' : `: ${tr(MATERIAS[p.m].temas[p.t])}`}`}</T>
     {p.l ? <View style={{ marginTop: 10, paddingVertical: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: C.linea }}><T style={{ fontSize: 18, lineHeight: 26 }}>{p.l}</T></View> : null}
     <T testID="pregunta" accessibilityRole="header" style={{ fontFamily: F.m, fontSize: larga || p.l ? 20 : 24, lineHeight: larga || p.l ? 27 : 31, marginTop: 8, marginBottom: 14 }}>{p.q}</T>
     <View style={{ borderTopWidth: 1, borderColor: C.linea, marginHorizontal: -20 }}>{p.op.map((o, i) => {

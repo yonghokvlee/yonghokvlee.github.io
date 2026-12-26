@@ -50,7 +50,7 @@ const LEN: [number, ...Fila][] = [
   [3, 3, '¿Cuál oración es correcta?', 'Estoy seguro de que vendrá', 'Estoy seguro en que vendrá', 'Pienso de que vendrá', 'Me dijo de que vendrá', 'Se está seguro de algo; se piensa algo.'],
   [3, 2, '¿Cuál oración es correcta?', 'La mayoría de los alumnos llegó', 'La mayoría de los alumnos llegaste', 'La mayoría de los alumnos llego', 'La mayoría de los alumnos llegás', 'Con «la mayoría de…» vale «llegó» y también «llegaron». Las otras formas son de «vos», «tú» y «yo».'],
   [3, 3, '«Salieron cantando de la escuela.» ¿Qué expresa el gerundio?', 'Una acción al mismo tiempo', 'Una acción futura', 'Una orden', 'Una acción ya terminada', 'El gerundio indica simultaneidad.'],
-  [3, 2, '¿Cuál oración es compuesta?', 'Llegué y me dormí', 'Mi hermana mayor canta', 'El perro negro corre rápido', 'Hoy hace mucho frío', 'Tiene dos verbos conjugados.'],
+  [3, 2, '¿Cuál oración es compuesta?', 'Llegué y me dormí', 'Mi hermana mayor canta', 'El perro negro corre rápido', 'Hoy hace mucho frío', 'Tiene dos verbos conjugados: llegué y dormí. Las otras tienen uno.'],
   [3, 3, '«El libro que leí es largo.» ¿Qué función cumple «que leí»?', 'Modifica a «libro», como un adjetivo', 'Es el sujeto', 'Es el objeto directo', 'Indica tiempo', 'Es una subordinada adjetiva: dice cuál libro.'],
   [3, 2, '«Quizás vaya.» ¿Qué clase de palabra es «quizás»?', 'Adverbio de duda', 'Adjetivo', 'Preposición', 'Pronombre', 'Modifica al verbo e indica duda.'],
   [4, 3, '¿Cuál orden forma un párrafo lógico? 1) Por eso, llevá sombrilla. 2) En mayo empieza la lluvia. 3) Suele caer por la tarde.', '2, 3, 1', '1, 2, 3', '3, 1, 2', '1, 3, 2', 'Primero el hecho, luego el detalle y al final la consecuencia.'],

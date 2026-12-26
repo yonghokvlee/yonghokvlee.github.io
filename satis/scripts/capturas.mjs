@@ -21,7 +21,7 @@ const escenas = [
   ['Siempre sabés qué sigue', async () => { const p = await abrir(datos); return p.screenshot(); }],
   ['Probate con un simulacro', async () => { const p = await abrir(datos); await t(p, 'nota-len'); await t(p, 'empezar-sim'); for (let i = 0; i < 20; i++) { await contestar(p, i % 5 > 0); await t(p, 'seguir'); } await p.getByTestId('nota').waitFor(); await p.waitForTimeout(400); return p.screenshot(); }],
 ];
-const letra = readFileSync('node_modules/@expo-google-fonts/barlow-condensed/700Bold/BarlowCondensed_700Bold.ttf').toString('base64');
+const letra = readFileSync('assets/letras/BarlowCondensed_700Bold.ttf').toString('base64');
 await Promise.all(escenas.map(async ([frase, f], i) => {
   const img = (await f()).toString('base64'), m = await nav.newPage({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3 });
   await m.setContent(`<style>@font-face{font-family:B;src:url(data:font/ttf;base64,${letra})}*{box-sizing:border-box}body{margin:0;height:640px;background:#0D3B45;display:flex;flex-direction:column;align-items:center;overflow:hidden}h1{font:400 42px/1.05 B;color:#fff;text-align:center;margin:0;padding:0 24px;height:112px;flex:none;display:flex;align-items:center;text-wrap:balance}.t{zoom:.7;flex:none;border:10px solid #06222A;border-radius:52px;overflow:hidden;width:400px;height:730px;padding-top:10px;background:#06222A}img{display:block;width:380px;border-radius:40px}</style><h1>${frase}</h1><div class=t><img src="data:image/png;base64,${img}"></div>`);

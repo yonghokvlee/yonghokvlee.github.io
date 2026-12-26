@@ -2,7 +2,7 @@ import type { Fila } from './tipos.ts';
 export const MATEMATICA: Fila[][] = [
   [ // Matemática maya
     [1, 'En la numeración maya, ¿cuánto vale una barra?', '5', '1', '10', '20', 'El punto vale 1, la barra 5 y la concha 0.'],
-    [1, '¿Cuál es la base del sistema de numeración maya?', '20', '10', '2', '60', 'Es un sistema vigesimal.'],
+    [1, '¿Cuál es la base del sistema de numeración maya?', '20', '10', '2', '60', 'Cuenta de 20 en 20, por eso se llama vigesimal.'],
     [2, '¿Cuántos días tiene el calendario Cholq’ij?', '260', '365', '360', '300', 'Combina 13 números con 20 nahuales: 13 × 20 = 260.'],
     [2, 'El calendario Haab tiene 18 meses de 20 días más…', '5 días', '10 días', '13 días', '20 días', '18 × 20 + 5 = 365. Esos cinco días son el Wayeb.'],
   ],
@@ -28,7 +28,7 @@ export const MATEMATICA: Fila[][] = [
   [ // Terminología algebraica
     [1, '¿Cuál es el grado del polinomio 4x³ − 2x + 7?', '3', '4', '2', '7', 'El grado es el mayor exponente.'],
     [2, '(x + y)² es igual a…', 'x² + 2xy + y²', 'x² + y²', 'x² − 2xy + y²', '2x + 2y', 'No olvidés el término del medio.'],
-    [2, '(a + b)(a − b) es igual a…', 'a² − b²', 'a² + b²', 'a² − 2ab + b²', '2a − 2b', 'Es una diferencia de cuadrados.'],
+    [2, '(a + b)(a − b) es igual a…', 'a² − b²', 'a² + b²', 'a² − 2ab + b²', '2a − 2b', 'Al multiplicar, +ab y −ab se cancelan y queda a² − b².'],
     [2, '¿Cuál fila del triángulo de Pascal da los coeficientes de (a + b)³?', '1, 3, 3, 1', '1, 2, 1', '1, 4, 6, 4, 1', '1, 3, 1', '(a + b)³ = a³ + 3a²b + 3ab² + b³.'],
   ],
   [ // Ecuaciones e inecuaciones

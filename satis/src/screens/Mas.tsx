@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { ITEMS } from '../data/banco.ts';
 import { DETALLES } from '../data/detalles.ts';
@@ -16,6 +16,7 @@ import { POR_TEMA } from '../logic/repaso.ts';
 import { C, F } from '../tema.ts';
 import { Barra, Boton, e, Ficha, H, I, Icono, Pantalla, T, useAtras } from '../ui.tsx';
 import { Escoger } from './Bienvenida.tsx';
+import { Meses } from './Inicio.tsx';
 
 export type Tema = { m: Materia; t: number; /** Un solo subtema. */ s?: number };
 export function Renglon({ id, nombre, v, color, dato, tocar }: { id: string; nombre: string; v: number; color: string; dato?: string; tocar: () => void }) {
@@ -23,22 +24,24 @@ export function Renglon({ id, nombre, v, color, dato, tocar }: { id: string; nom
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}><T style={{ flex: 1, fontSize: 17, lineHeight: 23 }}>{nombre}</T>{dato ? <T style={{ fontFamily: F.m, fontSize: 17 }}>{dato}</T> : null}<Icono d={I.sigue} color={C.gris} tam={16} /></View><Barra v={v} color={color} /></Pressable>;
 }
 /** Un subtema: la idea, un ejemplo y sus preguntas. Desde el simulacro se abre la unidad completa. */
-export function PantallaTema({ x: { m, t, s }, repasos, salir, practicar }: { x: Tema; /** Cuántas de otros días vienen al final. */ repasos: number; salir: () => void; practicar: () => void }) {
-  useAtras(salir);
-  return <Pantalla titulo={s === undefined ? tr(MATERIAS[m].nombre) : `${tr(MATERIAS[m].nombre)}: ${tr(MATERIAS[m].temas[t])}`} salir={salir} pie={<Boton testID="practicar" texto={tr('Practicar')} detalle={tr(repasos ? '{n} preguntas y {r} de repaso' : '{n} preguntas', { r: repasos, n: s === undefined ? POR_TEMA : Math.min(POR_TEMA, DE_SUBTEMA[m][t][s].length) })} onPress={practicar} />} banda={<H style={{ color: C.nube, fontSize: 36, lineHeight: 40, marginTop: 8 }}>{s === undefined ? tr(MATERIAS[m].temas[t]) : SUBTEMAS[m][t][s]}</H>}>
+const partes = (x: string) => x.split(/(?<=[.?!]»?) (?=[A-ZÁÉÍÓÚÑ«¿∧∨¬→√|])/);
+/** Una frase por renglón y, si empieza diciendo de qué habla, esa parte en negrita: un párrafo corrido no se podía repasar de un vistazo. */
+const Frases = ({ texto, id }: { texto: string; id?: string }) => <View testID={id} style={{ marginTop: 6, gap: 9 }}>{partes(texto).map((f, k) => { const c = /^([^:]{2,46}): (.+)$/s.exec(f); return <T key={k} style={{ fontSize: 20, lineHeight: 27 }}>{c ? <><T style={{ fontSize: 20, lineHeight: 27, fontFamily: F.m }}>{`${c[1]}: `}</T>{c[2]}</> : f}</T>; })}</View>;
+export function PantallaTema({ x: { m, t, s }, repasos, salir, practicar, leida }: { /** Ya la practicó: no hace falta llevarlo hasta abajo. */ leida: boolean; x: Tema; /** Cuántas de otros días vienen al final. */ repasos: number; salir: () => void; practicar: () => void }) {
+  // El botón cambia de «Seguir leyendo» a «Practicar» en el mismo lugar: un toque doble no debe empezar la práctica.
+  const toco = useRef(Date.now()); useAtras(salir);
+  return <Pantalla titulo={s === undefined ? tr(MATERIAS[m].nombre) : `${tr(MATERIAS[m].nombre)}: ${tr(MATERIAS[m].temas[t])}`} salir={salir} pie={({ fin, bajar }) => !fin && !leida ? <Boton testID="leer-mas" tono="claro" texto={tr('Seguir leyendo')} onPress={() => { toco.current = Date.now(); bajar(); }} /> : <Boton testID="practicar" texto={tr('Practicar')} detalle={tr(repasos ? '{n} preguntas y {r} de repaso' : '{n} preguntas', { r: repasos, n: s === undefined ? POR_TEMA : Math.min(POR_TEMA, DE_SUBTEMA[m][t][s].length) })} onPress={() => { if (Date.now() - toco.current > 500) practicar(); }} />} banda={<H style={{ color: C.nube, fontSize: 36, lineHeight: 40, marginTop: 8 }}>{s === undefined ? tr(MATERIAS[m].temas[t]) : SUBTEMAS[m][t][s]}</H>}>
     <H style={{ fontSize: 21, lineHeight: 27, marginTop: 6 }}>{tr('Lo básico')}</H>
     {s === undefined ? CLAVES[m][t].map((c) => <T key={c} style={{ paddingVertical: 12, borderBottomWidth: 1, borderColor: C.linea }}>{c}</T>)
-      : <><T testID="idea" style={{ fontSize: 20, lineHeight: 29, marginTop: 6 }}>{LECCIONES[m][t][s][0]}</T><Dibujo m={m} t={t} s={s} /><View style={{ marginTop: 18, paddingLeft: 14, borderLeftWidth: 3, borderColor: C.tinta }}><T style={{ fontFamily: F.m, fontSize: 17, lineHeight: 23, color: C.gris }}>{tr('Por ejemplo')}</T><T style={{ fontSize: 20, lineHeight: 29 }}>{LECCIONES[m][t][s][1]}</T></View>{DETALLES[m][`${t}.${s}`] ? <View testID="detalles" style={{ marginTop: 22 }}><H style={{ fontSize: 21, lineHeight: 27 }}>{tr('También entra')}</H>{DETALLES[m][`${t}.${s}`].map((d) => <T key={d} style={{ fontSize: 19, lineHeight: 27, paddingVertical: 11, borderBottomWidth: 1, borderColor: C.linea }}>{d}</T>)}</View> : null}</>}
+      : <><Frases id="idea" texto={LECCIONES[m][t][s][0]} /><Dibujo m={m} t={t} s={s} /><View style={{ marginTop: 18, paddingLeft: 14, borderLeftWidth: 3, borderColor: C.tinta }}><T style={{ fontFamily: F.m, fontSize: 17, lineHeight: 23, color: C.gris }}>{tr('Por ejemplo')}</T><Frases texto={LECCIONES[m][t][s][1]} /></View>{DETALLES[m][`${t}.${s}`] ? <View testID="detalles" style={{ marginTop: 22 }}><H style={{ fontSize: 21, lineHeight: 27 }}>{tr('También entra')}</H>{DETALLES[m][`${t}.${s}`].map((d) => <T key={d} style={{ fontSize: 19, lineHeight: 27, paddingVertical: 11, borderBottomWidth: 1, borderColor: C.linea }}>{d}</T>)}</View> : null}</>}
   </Pantalla>;
 }
-export function meses(hoy: Date): { k: string; t: Date }[] { return Array.from({ length: 12 }, (_, i) => { const t = new Date(hoy.getFullYear(), hoy.getMonth() + i, 1); return { k: `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`, t }; }); }
-const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 export function Ajustes({ datos, cambiar, idioma, salir, avisos }: { datos: Datos; cambiar: Cambiar; idioma: Idioma; salir: () => void; avisos: (v: boolean) => void }) {
   const [sel, setSel] = useState({ carrera: datos.carrera, mats: datos.mats }); useAtras(salir); const S = ({ children }: { children: string }) => <H style={{ fontSize: 21, lineHeight: 27, marginTop: 26, marginBottom: 10 }}>{children}</H>;
   return <Pantalla titulo={tr('Ajustes')} salir={salir}>
     <H style={{ fontSize: 21, lineHeight: 27, marginBottom: 10 }}>{tr('Idioma')}</H><View style={e.filas}>{(Object.keys(IDIOMAS) as Idioma[]).map((i) => <Ficha key={i} testID={`idioma-${i}`} texto={IDIOMAS[i]} activa={idioma === i} onPress={() => cambiar({ idioma: i })} />)}</View><T style={{ fontSize: 16, lineHeight: 22, color: C.gris, marginTop: 8 }}>{tr('Las preguntas siempre salen en español, como en la prueba.')}</T>
     <S>{tr('Tu carrera')}</S><Escoger carrera={sel.carrera} mats={sel.mats} onCambio={(carrera, mats) => { setSel({ carrera, mats }); if (mats.length) cambiar({ carrera, mats, curso: null }); }} />
-    <S>{tr('¿En qué mes es tu prueba?')}</S><View style={e.filas}><Ficha testID="mes-no" texto={tr('Todavía no sé')} activa={!datos.prueba} onPress={() => cambiar({ prueba: '' })} />{meses(new Date()).map(({ k, t }) => <Ficha key={k} testID={`mes-${k}`} texto={tr(MES[t.getMonth()])} activa={datos.prueba === k} onPress={() => cambiar({ prueba: k })} />)}</View>
+    <S>{tr('¿En qué mes es tu prueba?')}</S><Meses valor={datos.prueba} poner={(prueba) => cambiar({ prueba })} />
     {HAY_AVISOS ? <><S>{tr('Recordatorio diario, 7 p. m.')}</S><View style={e.filas}><Ficha testID="aviso-si" texto={tr('Sí')} activa={datos.avisos} onPress={() => avisos(true)} /><Ficha testID="aviso-no" texto={tr('No')} activa={!datos.avisos} onPress={() => avisos(false)} /></View></> : null}
     <S>{tr('Sonido')}</S><View style={e.filas}><Ficha testID="sonido-si" texto={tr('Sí')} activa={datos.sonido} onPress={() => cambiar({ sonido: true })} /><Ficha testID="sonido-no" texto={tr('No')} activa={!datos.sonido} onPress={() => cambiar({ sonido: false })} /></View>
     <S>{tr('Sobre Satis')}</S>

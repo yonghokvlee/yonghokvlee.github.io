@@ -89,7 +89,7 @@ const MAT: [number, ...Fila][] = [
   [7, 3, 'Si f(x) = 2x y g(x) = x + 3, ¿cuánto es f(g(1))?', '8', '5', '4', '6', 'g(1) = 4 y f(4) = 8.'],
   [8, 2, 'El radio de un círculo se duplica. ¿Qué pasa con su área?', 'Se multiplica por 4', 'Se duplica', 'Se multiplica por 8', 'No cambia', 'El área depende de r²: (2r)² = 4r².'],
   [8, 2, 'Dos rectas paralelas cortadas por otra forman ángulos alternos internos…', 'iguales', 'que suman 90°', 'que suman 360°', 'siempre rectos', 'Es una propiedad de las paralelas.'],
-  [9, 2, '¿Cuánto vale sen²x + cos²x?', '1', '0', '2', 'Depende de x', 'Es la identidad pitagórica.'],
+  [9, 2, '¿Cuánto vale sen²x + cos²x?', '1', '0', '2', 'Depende de x', 'Vale 1 para cualquier ángulo: es Pitágoras con hipotenusa 1.'],
   [9, 2, '¿Cuánto vale cos 60°?', '1/2', '√3/2', '1', '√2/2', 'Es igual al seno de 30°.'],
   [9, 2, '¿Cuántos radianes son 180°?', 'π', '2π', 'π/2', '180π', 'La vuelta completa, 360°, son 2π.'],
   [10, 3, 'Lanzás dos dados. ¿Qué probabilidad hay de que sumen 7?', '1/6', '1/12', '7/36', '1/36', 'Hay 6 parejas de 36 que suman 7.'],
