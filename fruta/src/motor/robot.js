@@ -159,7 +159,7 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
     const seña = m.frutas * 1000 + m.pedido * 50 + m.bloques.filter((b) => b.roto).length + (m.ultima ? 7 : 0) + m.doradas * 0.1 + (n0.renacen ? m.colg.filter((c) => c.tomado).length * 0.001 : 0);
     if (antes !== seña) { antes = seña; const av = m.frutas + m.pedido * 3 + m.bloques.filter((b) => b.roto).length * 3 + (nivel.objetivo === 'cima' ? -(m.cima?.p[0][1] ?? 0) / 300 : 0); if (av > tope0 + 0.5) { tope0 = av; tAvance = m.t; } visitas.clear(); dists = distancias(grafos, metasDe(m, grafos)); }
     let mejor = null;
-    const ops = cuelga ? TIROS : [...SALTOS, ...[0.08, 0.3, 0.8, 1.6].flatMap((t) => [{ camina: 1, t }, { camina: -1, t }])];
+    const ops = cuelga ? TIROS.filter(() => azar() < 0.6) : [...SALTOS, ...[0.08, 0.3, 0.8, 1.6].flatMap((t) => [{ camina: 1, t }, { camina: -1, t }])];
     for (const o of ops) {
       const c = copia(); let r;
       if (o.camina) { for (let i = 0; i < o.t / DT && c.j.estado !== 'colgado'; i++) paso(c, { x: o.camina, salto: false }); for (let i = 0; i < 200 && c.j.estado === 'aire'; i++) paso(c, { x: 0, salto: false }); r = c.j.estado === 'colgado' ? { colg: c.j.colg.i } : { sup: c.j.sup }; }

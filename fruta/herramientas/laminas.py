@@ -37,7 +37,8 @@ lamina('sombreros', de('sombreros'), 3)
 lamina('gente', de('tuca') + de('tortuga') + de('pepinos'), 3)
 for z in range(1, 9):
     c = 'arbol' if z == 1 else f'arbol{z}'
-    lamina(f'zona{z}', [r for r in de(c) if os.path.basename(r) not in REPITE], 2)
+    senas = [f"senas/{p['img']}" for p in json.load(open('arte/senas/senas.json'))['piezas'].values() if p['zona'] == z]
+    lamina(f'zona{z}', [r for r in de(c) if os.path.basename(r) not in REPITE] + senas, 2)
     for r in de(c):
         if os.path.basename(r) in REPITE: suelta(r, 2, True)
     for r in de(f'fondo{z}'): suelta(r, 1.5, True)

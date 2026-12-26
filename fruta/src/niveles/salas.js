@@ -87,8 +87,8 @@ export const SALAS = {
     r.frutas.push([elige(c.az, F), c.W / 2 + c.lado * 130, h + 240], [elige(c.az, F), c.W / 2 - c.lado * 40, h + 350], [elige(c.az, F), c.W / 2 - c.lado * 200, h + 470]); if (c.V.length) r.verduras.push([elige(c.az, c.V), c.W / 2 + c.lado * 40, h + 480]); r.doradas.push([c.W / 2, h + 130]); return cierra(c, r, h + 555, -c.lado); },
   // Repisas: bloques en zigzag, como subir por dentro de un ropero.
   repisas(c) { const r = vacia(); let h = c.h + 250, s = c.lado; const F = altos(c.F).filter((f) => f !== 'coco'), f2 = F.length ? F : ['banana'], cx = c.W / 2;
-    for (let i = 0; i < 3; i++) { r.bloques.push([cx + (s > 0 ? 90 : -390), h - 10, 300, 60]); r.frutas.push([elige(c.az, f2), cx + s * 10, h - 15 + (i ? 0 : 0)]); r.frutas.push([elige(c.az, f2), cx + s * 220, h + 225]); s = -s; h += 250; }
-    r.doradas.push([cx - s * 330, h - 170]); return cierra(c, r, h + 30, s > 0 ? 1 : -1); },
+    for (let i = 0; i < 3; i++) { r.bloques.push([cx + (s > 0 ? 90 : -390), h - 10, 300, 60]); r.frutas.push([elige(c.az, f2), cx + s * 10, h - 15 + (i ? 0 : 0)]); r.frutas.push([elige(c.az, f2), cx + s * (i < 2 ? 220 : 110), h + 225]); s = -s; h += 250; }
+    r.doradas.push([cx - s * 330, h - 170]); r.lado = s > 0 ? 1 : -1; r.piso = piso(c, r, h + 30, r.lado, c.W / 2 - 50); r.alto = h + 30 - c.h; return r; },
   // Viento que sube: flotar por la columna y agarrar a los lados.
   corriente(c) { const r = vacia(), x = X(c, 40), alto = 760; r.zonas.push({ tipo: 'viento', x: x - 120, h0: c.h + 40, h1: c.h + alto, w: 240, vy: -4300, tope: 560 }); const F = c.F; let s = c.lado;
     r.frutas.push(['banana', X(c, 250), c.h + 235]); for (let i = 0; i < 3; i++) { r.frutas.push([elige(c.az, altos(F)), x + s * -200, c.h + 330 + i * 170]); s = -s; if (c.V.length && i) r.verduras.push([elige(c.az, c.V), x + s * 20, c.h + 380 + i * 170, { mov: { ax: 70, per: 3.2 } }]); } r.doradas.push([x, c.h + alto + 110]); return cierra(c, r, c.h + alto + 20, -c.lado); },

@@ -1,0 +1,150 @@
+{
+ "unidad": "1 = 1 px del juego; imagenes a 2x",
+ "nota": "modo tronco: px,py = centro, delante del tronco. modo colgado: px,py = nudo de arriba de la cuerda, bajo una rama; puede mecerse girando desde ahi",
+ "piezas": {
+  "campanas_concha": {
+   "img": "campanas_concha.webp",
+   "w": 238,
+   "h": 191,
+   "px": 115,
+   "py": 6,
+   "zona": 1,
+   "modo": "colgado"
+  },
+  "hamaca_vela": {
+   "img": "hamaca_vela.webp",
+   "w": 288,
+   "h": 179,
+   "px": 141.5,
+   "py": 6,
+   "zona": 1,
+   "modo": "colgado"
+  },
+  "casa_molinillo": {
+   "img": "casa_molinillo.webp",
+   "w": 188.5,
+   "h": 320.5,
+   "px": 94,
+   "py": 188,
+   "zona": 2,
+   "modo": "tronco"
+  },
+  "cometa_atrapada": {
+   "img": "cometa_atrapada.webp",
+   "w": 191.5,
+   "h": 363,
+   "px": 105,
+   "py": 5.5,
+   "zona": 2,
+   "modo": "colgado"
+  },
+  "rueda_agua": {
+   "img": "rueda_agua.webp",
+   "w": 245,
+   "h": 250,
+   "px": 124.5,
+   "py": 120.5,
+   "zona": 3,
+   "modo": "tronco"
+  },
+  "nasa_campana": {
+   "img": "nasa_campana.webp",
+   "w": 193.5,
+   "h": 269.5,
+   "px": 96.5,
+   "py": 5.5,
+   "zona": 3,
+   "modo": "colgado"
+  },
+  "farol_luna": {
+   "img": "farol_luna.webp",
+   "w": 344,
+   "h": 348.5,
+   "px": 172,
+   "py": 6,
+   "zona": 4,
+   "modo": "colgado"
+  },
+  "mirador_telescopio": {
+   "img": "mirador_telescopio.webp",
+   "w": 218,
+   "h": 200,
+   "px": 109,
+   "py": 107.5,
+   "zona": 4,
+   "modo": "tronco"
+  },
+  "nido_nube": {
+   "img": "nido_nube.webp",
+   "w": 227,
+   "h": 155.5,
+   "px": 111.5,
+   "py": 61,
+   "zona": 5,
+   "modo": "tronco"
+  },
+  "collar_rocio": {
+   "img": "collar_rocio.webp",
+   "w": 252,
+   "h": 217.5,
+   "px": 123.5,
+   "py": 4.5,
+   "zona": 5,
+   "modo": "colgado"
+  },
+  "farolillos": {
+   "img": "farolillos.webp",
+   "w": 276,
+   "h": 240,
+   "px": 138,
+   "py": 5,
+   "zona": 6,
+   "modo": "colgado"
+  },
+  "puesto_balanza": {
+   "img": "puesto_balanza.webp",
+   "w": 246,
+   "h": 214,
+   "px": 123,
+   "py": 113,
+   "zona": 6,
+   "modo": "tronco"
+  },
+  "farol_lava": {
+   "img": "farol_lava.webp",
+   "w": 331,
+   "h": 347,
+   "px": 165.5,
+   "py": 4.5,
+   "zona": 7,
+   "modo": "colgado"
+  },
+  "reloj_vagoneta": {
+   "img": "reloj_vagoneta.webp",
+   "w": 230,
+   "h": 230,
+   "px": 115,
+   "py": 115,
+   "zona": 7,
+   "modo": "tronco"
+  },
+  "trono_raiz": {
+   "img": "trono_raiz.webp",
+   "w": 195,
+   "h": 280,
+   "px": 97,
+   "py": 151,
+   "zona": 8,
+   "modo": "tronco"
+  },
+  "vitral_frutas": {
+   "img": "vitral_frutas.webp",
+   "w": 257,
+   "h": 257,
+   "px": 128.5,
+   "py": 128.5,
+   "zona": 8,
+   "modo": "tronco"
+  }
+ }
+}

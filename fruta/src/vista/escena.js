@@ -10,6 +10,9 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const alea = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 export const JUGO = { banana: 0xffd23f, coco: 0xfff3e0, limon: 0xb6e34a, mango: 0xff8a3d, pina: 0xffd84d, maracuya: 0xc05bd0, sandia: 0xff4d5e, pitaya: 0xff4fa0, papaya: 0xff8b4a, guayaba: 0xff8fa0, carambola: 0xffe55c, guanabana: 0xf2ffe0, pepino: 0x6fbf4a, brocoli: 0x3f9a44 };
 
+// mediodía, amanecer, nublado, dorada, atardecer, casi noche · noche: luna, azul, feria, verde
+const HORAS = { dia: [0xffffff, 0xffd2c0, 0xd2dcee, 0xffe8a0, 0xe8a8d0, 0x9aa8e6], noche: [0xffffff, 0xa8c4ff, 0xffb8d8, 0xa8f0d8] };
+
 export class Escena {
   constructor(app, mundo, op = {}) {
     this.app = app; this.m = mundo; this.op = op; this.t = 0; this.z = op.fondo || 1; this.ar = arbolDe(this.z) + '/';
@@ -47,6 +50,9 @@ export class Escena {
     if (r === 1) { poner('cielo', 0.02, 0, this.fondo); poner('mar', 0.08, 0.4, this.fondo); poner('selva', 0.22, 0.34, this.fondo); }
     else { poner('cielo', 0.02, 0, this.fondo); poner('lejos', 0.09, 'abajo', this.fondo); poner('medio', 0.22, 'abajo', this.fondo); }
     poner(r === 1 ? 'cerca_abajo' : 'cerca', 1.35, 0, this.frente);
+    // Cada árbol tiene su hora del día: dos vecinos nunca comparten la misma luz.
+    const i = +(/a(\d+)/.exec(this.m.nivel.id)?.[1] || /x(\d+)/.exec(this.m.nivel.id)?.[1] || 1), H = HORAS[r === 4 || r === 6 ? 'noche' : 'dia']; this.hora = this.m.nivel.tipo === 'arbol' ? H[(i - 1) % H.length] : 0xffffff;
+    for (const c of this.capasF) if (c.n !== 'cerca' && c.n !== 'cerca_abajo') c.s.tint = this.hora;
   }
   armarArbol(az) {
     const m = this.m, n = m.nivel, A = { ...datos['arbol/arbol'].piezas, ...datos[this.ar + 'arbol'].piezas }; this.ramas = [];
@@ -58,7 +64,7 @@ export class Escena {
     this.lejanas = [];
     for (let y = n.tipo === 'arbol' ? -500 : -760; y > n.y0 - 200; y -= 210) for (let k = 0; k < (n.troncos.length ? 3 : 0); k++) {
       const tx = n.troncos[k % n.troncos.length][0], s = this.pieza('hojas' + (1 + Math.floor(az() * 6)), tx + (k % 2 ? 1 : -1) * (60 + az() * 330), y + az() * 160, 1.9 + az() * 1.3, this.cLejos, az() > 0.5);
-      s.texture = T[this.ar + 'lejos' + (1 + Math.floor(az() * 6))]; s.alpha = 0.8; s.rotation = az() * 6; this.lejanas.push(s);
+      s.texture = T[this.ar + 'lejos' + (1 + Math.floor(az() * 6))]; s.alpha = 0.8; s.tint = this.hora; s.rotation = az() * 6; this.lejanas.push(s);
     }
     for (const [tx, te] of n.troncos) {
       const y0 = ySuelo(tx), alto = n.troncoAlto || y0 - cima;
@@ -83,6 +89,7 @@ export class Escena {
       if (!s.quiebra) { hojas(punta[0], punta[1] + 8, 0.85); hojas(otro[0], otro[1] + 26, 0.8); }
       if (Math.abs(b[0] - a[0]) > 380 && !s.quiebra) hojas((a[0] + b[0]) / 2 + (az() - 0.5) * 120, (a[1] + b[1]) / 2 + 40, 0.6);
     }
+    if (n.tipo === 'arbol') this.armarSenas(m, tr);
     // Copa en la cima
     if (n.tipo === 'arbol') for (const [tx] of n.troncos) for (let i = 0; i < 12; i++) this.pieza('hojas' + (1 + (i % 6)), tx + (az() - 0.5) * 620, n.y0 - 120 - az() * 300, 1.5 + az() * 0.7, this.cHojas, az() > 0.5);
     // Suelo
@@ -108,6 +115,18 @@ export class Escena {
     if (n.resorte) { const x = n.resorte[0]; this.resorte = new Container(); this.resorte.position.set(x, ySuelo(x) + 4); this.cCosas.addChild(this.resorte); const h = this.pieza('arbusto', 0, 6, 1.05, this.resorte), f = this.pieza('flor', 0, -34, 1.5, this.resorte); this.rFlor = f; this.rAbre = 0; h.zIndex = 0; }
     if (n.cosas) for (const c of n.cosas) if (A[c.cosa]) this.pieza(c.cosa, c.x, c.y + 4, c.esc || 1, this.cCosas);
     this.flor = n.tipo === 'arbol' ? this.pieza('flor', n.troncos[0][0], n.y0 - 60, 0, this.cHojas) : null;
+  }
+  // Un objeto grande por árbol, en un hueco sin fruta ni verdura, para recordar cuál era.
+  armarSenas(m, tr) {
+    const n = m.nivel, P = Object.values(datos['senas/senas'].piezas).filter((p) => p.zona === n.region), i = +(/[ax](\d+)/.exec(n.id)?.[1] || 1); this.senas = [];
+    const libre = (x0, y0, x1, y1) => m.colg.every((c) => c.x < x0 - 45 || c.x > x1 + 45 || c.y < y0 - 50 || c.y > y1 + 50) && this.senas.every((q) => Math.abs(q.s.y - y0) > 900) && m.bloques.every((b) => b.x > x1 || b.x + b.w < x0 || b.y > y1 || b.y + b.h < y0);
+    const pon = (p) => {
+      const sitios = p.modo === 'tronco' ? n.troncos.flatMap(([x]) => Array.from({ length: 80 }, (_, k) => [x, -420 - k * 80])).filter((q) => q[1] > n.y0 + 100)
+        : m.sup.filter((s) => s.tipo === 'rama' && !s.quiebra && !s.alt && s.p.at(-1)[0] - s.p[0][0] > 200).flatMap((s) => [0.5, 0.3, 0.7].map((u) => { const x = s.p[0][0] + (s.p.at(-1)[0] - s.p[0][0]) * u; return [x, alturaEn(s, x) + 6]; }));
+      const bien = sitios.filter(([x, y]) => y < -330 && libre(x - p.px, y - p.py, x - p.px + p.w, y - p.py + p.h)).sort((a, b) => b[1] - a[1]); if (!bien.length) return false;
+      const [x, y] = bien[0], s = new Sprite(T['senas/' + p.img]); s.pivot.set(p.px, p.py); s.position.set(x, y); this.cTronco.addChild(s); this.senas.push({ s, cuelga: p.modo === 'colgado', f: x }); return true;
+    };
+    const a = P[(i - 1) % 2], b = P[i % 2]; if (!pon(a) || n.y0 < -2600) pon(b);
   }
   frutaSprite(nombre) {
     const p = datos['frutas/frutas'].items[nombre], s = new Sprite(T['frutas/' + p.img]); s.pivot.set(p.px, p.py); return s;
@@ -168,6 +187,7 @@ export class Escena {
       if (r.extra) { const e = r.extra, q = r.desde ? r.N - 1 : 0, xa = pts[q * 2], ya = pts[q * 2 + 1], pe = e.pts ||= new Float32Array(e.n * 2); for (let i = 0; i < e.n; i++) { const u = i / (e.n - 1); pe[i * 2] = lerp(xa, e.x0, u); pe[i * 2 + 1] = ya + 2 + (e.y0 - ya) * u * u; } if (e.x0 < xa) { for (let i = 0; i < e.n / 2; i++) { const k = e.n - 1 - i; for (const d of [0, 1]) { const v = pe[i * 2 + d]; pe[i * 2 + d] = pe[k * 2 + d]; pe[k * 2 + d] = v; } } } e.c.poner(pe, () => 2, () => 42); }
       const mx = s.base ? s.p[0][0] - s.base[0][0] : 0, my = s.base ? s.p[0][1] - s.base[0][1] : 0; for (const h of r.hojas) { h.h.rotation = Math.sin(t * 1.3 + h.f) * 0.03; h.h.x = h.x + mx; h.h.y = h.y + my + s.hundido * 0.8; }
     }
+    for (const q of this.senas || []) if (q.cuelga) q.s.rotation = Math.sin(t * 0.9 + q.f) * 0.05;
     this.dibujarColgantes(dt, t);
     for (const b of this.bloques) if (b.b.roto && b.c.visible) { b.c.visible = false; }
     this.dibujarSueltas();

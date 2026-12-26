@@ -19,7 +19,7 @@ export const PROPIAS = {
 };
 export function salasDe(z, i) {
   const [modo, base, , , , ex = {}] = RECETAS[z][i], P = PROPIAS[z], r = [...base];
-  const meta = ex.grande ? 13 + (z > 4 ? 2 : 0) : { normal: 6, marea: 8, carrera: 6, suelo: 6, bajada: 7, noche: 6, impostor: 6, vigia: 5, ritmo: 6, vivo: 5, cajas: 5, orden: 3, pedido: 3, vuelos: 2 }[modo] + (z > 3 && !['vuelos', 'pedido', 'orden'].includes(modo) ? 1 : 0);
+  const meta = ex.grande ? 13 + (z > 4 ? 2 : 0) : { normal: 6, marea: 8, carrera: 6, suelo: 6, bajada: 7, noche: 6, impostor: 6, vigia: 4, ritmo: 6, vivo: 5, cajas: 5, orden: 3, pedido: 3, vuelos: 2 }[modo] + (z > 3 && !['vuelos', 'pedido', 'orden'].includes(modo) ? 1 : 0);
   if (!ex.corto) for (let k = 0; r.length < meta; k++) { const q = modo === 'cajas' && k % 2 === 1 ? 'cajas' : P[(i * 3 + k * 2) % P.length]; if (q !== r.at(-1)) r.push(q); else r.push(P[(i * 3 + k * 2 + 1) % P.length]); }
   return r;
 }
@@ -85,7 +85,7 @@ export const RECETAS = {
     ['marea', ['escalones', 'puente', 'pozo', 'travesia', 'noria', 'escalones'], 'Sube la sombra', 'The Shadow Climbs', '올라오는 그림자', { v: 86, tipo: 'niebla' }],
     ['normal', ['zarzas', 'cortina', 'ascensores', 'patrulla', 'hongos'], 'El taller de la remolacha', 'Beet’s Workshop', '비트의 화실'],
     ['noche', ['espiral', 'noria', 'pozo', 'estanque', 'puente', 'pendulos', 'cocos', 'bifurca'], 'El fondo del cañón', 'Canyon Floor', '협곡의 밑바닥', { grande: 1 }],
-    ['vigia', ['impostores', 'pendulos', 'zarzas', 'espiral', 'pozo'], 'Ni un parpadeo', 'Not a Blink', '눈도 깜빡 말고', { per: 4.4, abre: 1.6, reto: 1 }],
+    ['vigia', ['escalones', 'impostores', 'repisas', 'espiral'], 'Ni un parpadeo', 'Not a Blink', '눈도 깜빡 말고', { per: 4.4, abre: 1.6, reto: 1 }],
   ],
   5: [
     ['normal', ['ascensores', 'escalones', 'ascensores'], 'Sube y baja', 'Up and Down', '오르락내리락'],
