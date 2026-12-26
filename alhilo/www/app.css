@@ -101,3 +101,6 @@ button.pregunta{display:flex;align-items:center;justify-content:center;gap:8px}b
 .mats.compara .chq{visibility:hidden;width:0;min-width:0;padding:0;border:0}.compras button u{font-size:14px;margin-top:2px}.obras.compras .valor{flex:none;width:auto;padding:0;text-align:right;min-height:48px;background:none;border:0}
 .cuentade{margin:16px 0 0;scroll-margin-top:72px}
 .sigue{padding-block:8px}
+.obras.compras.elige .chq{flex:none;width:44px}.elige li.fuera label,.elige li.fuera .caja{opacity:.4}
+.pre .antes{grid-column:1/-1;font-size:15px;color:var(--suave)}
+.elige [aria-checked=true]::before{background:var(--tinta);border-color:var(--tinta)}.elige [aria-checked=true] svg{opacity:1;color:#fff}.elige+.campo{margin-top:16px}.elige~.pri{margin-top:12px;position:sticky;bottom:0}
