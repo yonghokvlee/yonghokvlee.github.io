@@ -2,7 +2,7 @@ export type Idioma = 'es' | 'en' | 'ko';
 /** Los temas de la guía de estudio de la prueba teórica. El examen saca un número fijo de preguntas de cada uno. */
 export type Bloque = 'via' | 'vertical' | 'horizontal' | 'deberes' | 'transito' | 'seguridad' | 'riesgo' | 'vehiculo' | 'moto' | 'equipo' | 'revision' | 'carga' | 'pasajeros';
 /** Marca pintada en la calle que se enseña con la pregunta. */
-export type Raya = 'amarilla' | 'amarillaD' | 'blanca' | 'blancaD' | 'alto' | 'cebra';
+export type Raya = 'amarilla' | 'amarillaD' | 'doble' | 'dobleD' | 'mixta' | 'mixtaD' | 'chevron' | 'blanca' | 'blancaD' | 'alto' | 'cebra';
 export type Licencia = 'C' | 'M' | 'B' | 'A';
 /** [pregunta, opciones (la primera es la correcta), explicación] */
 export type Texto = [string, string[], string];

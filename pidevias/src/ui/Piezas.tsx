@@ -4,6 +4,7 @@ import type { Hoja, Pieza } from '../data/hojas.ts';
 import { TRAZO, type NombreIcono } from '../data/iconos.ts';
 import { senal } from '../data/senales.ts';
 import type { Idioma } from '../data/tipos.ts';
+import { TRUCOS } from '../data/trucos.ts';
 import { item } from '../motor.ts';
 import { C } from '../tema.ts';
 import { deTres } from '../textos.ts';
@@ -12,6 +13,8 @@ import { CruceVivo } from './Cruce.tsx';
 import { Raya } from './Raya.tsx';
 import { Otro, Senal, TIENE_DIBUJO } from './Senal.tsx';
 const NADA = () => {};
+/** La frase para que se pegue, si esa pregunta tiene una. */
+export const Truco = ({ id, i, st }: { id: string; i: Idioma; st?: object }) => (TRUCOS[id] ? <View style={[{ borderLeftWidth: 5, borderLeftColor: C.ambar, paddingLeft: 12, paddingVertical: 2 }, st]}><Tx t={16.5} p="m" style={{ lineHeight: 22 }}>{TRUCOS[id][i]}</Tx></View> : null);
 /** El dibujo que identifica una hoja. */
 export const Emblema = memo(function Emblema({ h, s }: { h: Pick<Hoja, 'icono'>; s: number }) {
   if (TIENE_DIBUJO(h.icono)) return <Senal id={h.icono} s={s} />;

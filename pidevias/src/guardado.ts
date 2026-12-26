@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Idioma, Licencia } from './data/tipos.ts';
 import type { Memoria, Racha } from './motor.ts';
-export type Estado = { idioma: Idioma; lic: Licencia; eligioLic: boolean; mem: Memoria; racha: Racha; cruzo?: boolean; /** examen de prueba a medias */ prueba?: { lic: Licencia; vez: number; ids: string[]; r: { d: string | number; ok: boolean }[] }; notas: { n: number; d: number }[]; examen: string | null; vence: string | null; sonido: boolean; avisos: boolean };
+export type Estado = { idioma: Idioma; lic: Licencia; eligioLic: boolean; mem: Memoria; racha: Racha; cruzo?: boolean; /** examen de prueba a medias */ prueba?: { aparte?: true; lic: Licencia; vez: number; ids: string[]; r: { d: string | number; ok: boolean }[] }; notas: { n: number; d: number }[]; examen: string | null; vence: string | null; sonido: boolean; avisos: boolean; /** hora del aviso diario */ hora?: Hora; /** ya se le preguntó si quiere avisos */ pidio?: boolean; /** tarjetas de memorizar: último día en que se recordó y en cuántos días distintos */ /** la meta de preguntas de hoy, que no se mueve durante el día */ dia?: { d: number; meta: number }; fichas?: Record<string, [number, number]>; /** el examen con preguntas nunca vistas, que se hace una vez por licencia */ aparte?: Partial<Record<Licencia, { n: number; antes: number | null; d: number }>> };
+export type Hora = 7 | 12 | 19;
 const LLAVE = 'pidevias:v1';
 export function idiomaDelTelefono(): Idioma { try { const l = Intl.DateTimeFormat().resolvedOptions().locale.slice(0, 2); return l === 'ko' || l === 'en' ? l : 'es'; } catch { return 'es'; } }
 export const nuevo = (): Estado => ({ idioma: idiomaDelTelefono(), lic: 'C', eligioLic: false, mem: {}, racha: { n: 0, ultimo: -9, mejor: 0 }, notas: [], examen: null, vence: null, sonido: true, avisos: false });

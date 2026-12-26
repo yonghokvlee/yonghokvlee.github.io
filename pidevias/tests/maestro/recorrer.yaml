@@ -19,8 +19,19 @@ appId: com.yonghokvlee.pidevias
     commands:
       - tapOn: { id: "pasar", optional: true }
 - extendedWaitUntil: { visible: { id: "contestar" }, timeout: 15000 }
+# Las tarjetas para memorizar: pregunta, respuesta y a contestar.
+- tapOn: { id: "memorizar" }
+- extendedWaitUntil: { visible: { id: "ver-respuesta" }, timeout: 15000 }
+- takeScreenshot: 2c-memorizar
+- repeat:
+    times: 30
+    while: { notVisible: { id: "fichas-fin" } }
+    commands:
+      - tapOn: { id: "ver-respuesta", optional: true }
+      - tapOn: { id: "si-sabia", optional: true }
+- takeScreenshot: 2d-memorizado
 - tapOn: { id: "contestar" }
-- extendedWaitUntil: { visible: { id: "salir" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "op-0" }, timeout: 15000 }
 - takeScreenshot: 2b-primera-pregunta
 - repeat:
     times: 60
@@ -34,6 +45,13 @@ appId: com.yonghokvlee.pidevias
 - assertVisible: { id: "fin" }
 - waitForAnimationToEnd: { timeout: 4000 }
 - takeScreenshot: 3-fin-de-hoja
+# Después del primer tema se ofrece el aviso, una sola vez.
+- extendedWaitUntil: { visible: { id: "invita-si" }, timeout: 15000 }
+- tapOn: { id: "invita-si" }
+- tapOn: { text: "Allow|Permitir", optional: true }
+- runFlow: { when: { visible: { id: "invita-no" } }, commands: [ { tapOn: { id: "invita-no" } } ] }
+- extendedWaitUntil: { visible: { id: "listo" }, timeout: 15000 }
+- takeScreenshot: 3b-con-aviso
 - tapOn: { id: "listo" }
 - extendedWaitUntil: { visible: { id: "puntos" }, timeout: 15000 }
 - waitForAnimationToEnd: { timeout: 5000 }

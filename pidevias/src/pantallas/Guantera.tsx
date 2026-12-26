@@ -9,6 +9,7 @@ import { diasPara, minutosPorDia } from '../plan.ts';
 import { C, F } from '../tema.ts';
 import { DIA, fuente, PASOS, PRECIOS, rato, TELEFONOS, tx } from '../textos.ts';
 import { Barra, Boton, Fila, Icono, Tx } from '../ui/Base.tsx';
+import { Calendario } from '../ui/Calendario.tsx';
 export type Parte = 'guantera' | 'multas' | 'choque' | 'fecha' | 'pasos' | 'milic';
 const plano = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const Q = (n: number) => `Q${n.toLocaleString('en-US')}`;
@@ -51,7 +52,8 @@ export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estad
     <View style={e.todo}><Barra t={t('fechaCorta')} alSalir={alSalir} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 30 }}>
         <Tx t={x === null || x < 0 ? 20 : 27} p="g" c={x === null || x < 0 ? C.tinta : C.verde} style={{ marginTop: 4 }}>{x === null || x < 0 ? t('fecha') : x === 0 ? t('examenHoy') : x === 1 ? t('examenManana') : t('examenEn', { n: x })}</Tx><Tx t={x === null || x < 0 ? 15.5 : 18} p={x === null || x < 0 ? 'n' : 'm'} c={x === null || x < 0 ? C.gris : C.tinta} style={{ marginTop: 4, marginBottom: 16 }}>{x === null || x < 0 ? t('fechaSub') : x === 0 ? t('planHoy') : x === 1 ? t('planManana', { n: primeras(est.lic).length, p: da(...primeras(est.lic)) }) : t('planDia', { n: rato(i, n!) })}</Tx>
-        <Fecha key={est.examen ?? '-'} id="fecha-examen" i={i} v={est.examen} alGuardar={(examen) => cambiar((y) => ({ ...y, examen }))} />
+        <Calendario v={est.examen} i={i} alElegir={(examen) => cambiar((y) => ({ ...y, examen }))} />
+        {est.examen && <Pressable testID="fecha-examen-borrar" accessibilityRole="button" onPress={() => cambiar((y) => ({ ...y, examen: null }))} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={16} p="m" c={C.rojo}>{t('borrarFecha')}</Tx></Pressable>}
       </ScrollView></View>
   );
   // Los pasos caben en una pantalla: se ve la lista y se abre el que interesa.

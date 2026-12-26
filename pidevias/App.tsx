@@ -7,11 +7,11 @@ import { useFonts } from 'expo-font';
 import Overpass_400Regular from './assets/letras/Overpass_400Regular.ttf';
 import Overpass_600SemiBold from './assets/letras/Overpass_600SemiBold.ttf';
 import Overpass_800ExtraBold from './assets/letras/Overpass_800ExtraBold.ttf';
-import { programar } from './src/avisos';
+import { alTocarAviso, programar } from './src/avisos';
 import type { Item } from './src/data/tipos.ts';
 import { guardar, leer, type Estado } from './src/guardado.ts';
-import { armarExamen, azar, numDia, siguientePaso, tanda, vistas, type HojaLista } from './src/motor.ts';
-import { diasPara } from './src/plan.ts';
+import { APARTE, armarExamen, azar, esFicha, FICHAS, hojasDe, item, numDia, paraMemorizar, revolver, siguientePaso, tanda, vistas, type HojaLista } from './src/motor.ts';
+import { diasPara, hechasHoy, metaHoy } from './src/plan.ts';
 import { activarSonido } from './src/sonido.ts';
 import { ANCHO, C } from './src/tema.ts';
 import { Ajustes, Fuentes } from './src/pantallas/Ajustes.tsx';
@@ -21,13 +21,21 @@ import { Examen } from './src/pantallas/Examen.tsx';
 import { Guantera, type Parte } from './src/pantallas/Guantera.tsx';
 import { Inicio, Mas, Temas, type Ir } from './src/pantallas/Inicio.tsx';
 import { Licencias } from './src/pantallas/Licencias.tsx';
+import { Memorizar } from './src/pantallas/Memorizar.tsx';
 import { Leer } from './src/pantallas/Leer.tsx';
 import { PideLicencia, Portada } from './src/pantallas/Portada.tsx';
 import { Privacidad } from './src/pantallas/Privacidad.tsx';
 import { Vuelta } from './src/pantallas/Vuelta.tsx';
 SplashScreen.preventAutoHideAsync().catch(() => {});
-type Donde = { p: 'inicio' | 'temas' | 'mas' | 'examen' | 'licencia' | 'ajustes' | 'privacidad' | 'licencias' | 'portada' } | { p: 'fuentes'; de: 'mas' | 'ajustes' } | { p: 'vuelta'; items: Item[]; hoja?: HojaLista; k: number } | { p: 'leer'; h: HojaLista; de: 'inicio' | 'temas' } | { p: 'guantera'; hoja: Parte; de: 'inicio' | 'mas' };
+type Donde = { p: 'inicio' | 'temas' | 'mas' | 'examen' | 'licencia' | 'ajustes' | 'privacidad' | 'licencias' | 'portada' } | { p: 'fuentes'; de: 'mas' | 'ajustes' } | { p: 'vuelta'; /** viene de las tarjetas */ tras?: true; items: Item[]; hoja?: HojaLista; k: number } | { p: 'memorizar'; items: Item[]; van: Item[]; hoja?: HojaLista; k: number } | { p: 'leer'; h: HojaLista; de: 'inicio' | 'temas' } | { p: 'guantera'; hoja: Parte; de: 'inicio' | 'mas' };
 
+/** Las tarjetas que tocan: lo flojo de lo ya visto. Si no hay, las del tema a medias; y si el tema no se ha leído, primero se lee. */
+function fichas(e: Estado, hoy: number, primera?: Item): Donde {
+  const ya = paraMemorizar(e.mem, e.lic, hoy, e.fichas).filter((x) => x.id !== primera?.id); if (primera) return { p: 'memorizar', items: [primera, ...ya].slice(0, FICHAS), van: [primera, ...ya].slice(0, FICHAS), k: Date.now() };
+  if (ya.length > 4) return { p: 'memorizar', items: ya, van: ya, k: Date.now() };
+  const h = hojasDe(e.lic).find((x) => x.preguntas.some((y) => !e.mem[y.id])); if (!h) { const x = revolver(hojasDe(e.lic).flatMap((y) => y.preguntas).filter(esFicha), azar(Date.now())).slice(0, FICHAS); return { p: 'memorizar', items: x, van: x, k: Date.now() }; }
+  const van = tanda(h.preguntas.filter((x) => !e.mem[x.id])), x = van.filter(esFicha); return x.length && vistas(e.mem, h) ? { p: 'memorizar', items: x, van, hoja: h, k: Date.now() } : { p: 'leer', h, de: 'inicio' };
+}
 function Adentro() {
   const v = useWindowDimensions(), m = useSafeAreaInsets(), w = Math.min(ANCHO, v.width), h = v.height - m.bottom;
   const [e, setE] = useState<Estado | null>(null), [d, setD] = useState<Donde>({ p: 'inicio' }), [prende, setPrende] = useState(true), [hoy, setHoy] = useState(() => numDia(new Date()));
@@ -40,7 +48,12 @@ function Adentro() {
   const inicio = useCallback(() => setD({ p: 'inicio' }), []), cambiar = useCallback((f: (x: Estado) => Estado) => setE((x) => (x ? f(x) : x)), []);
   // Los avisos se vuelven a programar cuando cambia algo que los mueve.
   const ultimo = e?.racha.ultimo;
-  useEffect(() => { if (e) programar(e, ultimo === hoy); }, [e?.avisos, e?.vence, e?.examen, e?.idioma, ultimo, hoy]);
+  useEffect(() => { if (e) programar(e, ultimo === hoy); }, [e?.avisos, e?.hora, e?.vence, e?.examen, e?.idioma, e?.lic, ultimo, hoy, d.p === 'inicio']);
+  // La meta se fija al empezar el día y solo cambia si se mueve la fecha del examen.
+  const fijo = useRef(''); useEffect(() => { if (!e) return; const k = `${hoy}${e.examen}${e.lic}`; if (e.dia?.d === hoy && (!fijo.current || fijo.current === k)) { fijo.current = k; return; } fijo.current = k; cambiar((x) => ({ ...x, dia: { d: hoy, meta: metaHoy(x, hoy) + (x.dia?.d === hoy ? hechasHoy(x, hoy) : 0) } })); }, [hoy, e?.examen, e?.lic, !!e]);
+  // Tocar un aviso abre las tarjetas con esa pregunta de primera.
+  const dato = useRef(e); dato.current = e; const lista = !!e;
+  useEffect(() => (lista ? alTocarAviso((id) => { const x = dato.current!, q = item(id); if (q) setD(fichas(x, numDia(new Date()), q)); }) : undefined), [lista]);
   const atras = useCallback(() => { if (d.p === 'guantera') { if (d.hoja === 'guantera' || d.hoja === 'fecha' || d.hoja === 'pasos') setD({ p: d.de }); else setD({ p: 'guantera', hoja: 'guantera', de: 'mas' }); } else if (d.p === 'leer' || d.p === 'fuentes') setD({ p: d.de }); else if (d.p === 'privacidad' || d.p === 'licencias' || d.p === 'portada') setD({ p: 'ajustes' }); else inicio(); }, [d, inicio]);
   useEffect(() => { const s = BackHandler.addEventListener('hardwareBackPress', () => { if (d.p === 'inicio') return false; atras(); return true; }); return () => s.remove(); }, [d, atras]);
   // En el navegador, el botón de atrás hace lo mismo que en el teléfono.
@@ -57,15 +70,16 @@ function Adentro() {
       <StatusBar style={lleno ? 'light' : 'dark'} />
       <View style={{ width: w, flex: 1, paddingTop: lleno ? 0 : m.top, paddingBottom: m.bottom }}>
         {d.p === 'inicio' && (nuevo ? <Portada e={e} w={w} h={h} arriba={m.top} alEmpezar={() => setD({ p: 'licencia' })} ajustes={() => setD({ p: 'ajustes' })} />
-          : <Inicio e={e} w={w} h={h} arriba={m.top} prende={prende} hoy={hoy} paso={paso} seguir={seguir} repasar={(items) => setD({ p: 'vuelta', items, k: Date.now() })} ir={ir} />)}
+          : <Inicio e={e} w={w} h={h} arriba={m.top} prende={prende} hoy={hoy} paso={paso} seguir={seguir} memorizar={() => setD(fichas(e, hoy))} ir={ir} />)}
         {d.p === 'temas' && <Temas e={e} hoy={hoy} paso={paso} abrir={(x) => setD({ p: 'leer', h: x, de: 'temas' })} ir={ir} alSalir={inicio} />}
         {d.p === 'mas' && <Mas e={e} hoy={hoy} ir={ir} alSalir={inicio} />}
         {d.p === 'fuentes' && <Fuentes i={e.idioma} alSalir={atras} />}
-        {d.p === 'leer' && <Leer key={d.h.id} e={e} h={d.h} w={w} alto={alto} alSalir={atras} contestar={(items) => setD({ p: 'vuelta', items, hoja: d.h, k: Date.now() })} />}
-        {d.p === 'vuelta' && <Vuelta key={d.k} e={e} items={d.items} hoja={d.hoja} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} paso={paso} seguir={seguir} />}
-        {d.p === 'examen' && <Examen e={e} armar={() => armarExamen(e.lic, azar(Date.now()))} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} repasar={(items) => setD({ p: 'vuelta', items, k: Date.now() })} />}
+        {d.p === 'leer' && <Leer key={d.h.id} e={e} h={d.h} w={w} alto={alto} alSalir={atras} contestar={(items) => setD({ p: 'vuelta', items, hoja: d.h, k: Date.now() })} memorizar={(items, van) => setD({ p: 'memorizar', items, van, hoja: d.h, k: Date.now() })} />}
+        {d.p === 'memorizar' && <Memorizar key={d.k} e={e} items={d.items} cuantas={d.van.length} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} contestar={() => setD({ p: 'vuelta', tras: true, items: revolver(d.van, azar(Date.now())), hoja: d.hoja, k: Date.now() })} />}
+        {d.p === 'vuelta' && <Vuelta key={d.k} tras={d.tras} e={e} items={d.items} hoja={d.hoja} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} paso={paso} seguir={seguir} />}
+        {d.p === 'examen' && <Examen e={e} armar={(aparte) => (aparte ? revolver(APARTE, azar(Date.now())) : armarExamen(e.lic, azar(Date.now())))} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} repasar={(items) => setD({ p: 'vuelta', items, k: Date.now() })} verTemas={() => setD({ p: 'temas' })} leer={(x) => setD({ p: 'leer', h: x, de: 'temas' })} />}
         {d.p === 'guantera' && <Guantera e={e} hoja={d.hoja} ir={(hoja) => setD({ p: 'guantera', hoja, de: 'mas' })} hoy={hoy} cambiar={cambiar} alSalir={atras} />}
-        {d.p === 'ajustes' && <Ajustes e={e} cambiar={cambiar} alSalir={inicio} verPrivacidad={() => setD({ p: 'privacidad' })} verPortada={() => setD({ p: 'portada' })} verLicencias={() => setD({ p: 'licencias' })} verFuentes={() => setD({ p: 'fuentes', de: 'ajustes' })} />}
+        {d.p === 'ajustes' && <Ajustes e={e} hoy={hoy} cambiar={cambiar} alSalir={inicio} verPrivacidad={() => setD({ p: 'privacidad' })} verPortada={() => setD({ p: 'portada' })} verLicencias={() => setD({ p: 'licencias' })} verFuentes={() => setD({ p: 'fuentes', de: 'ajustes' })} />}
         {d.p === 'portada' && <Portada e={e} w={w} h={h} arriba={m.top} alSalir={atras} alEmpezar={inicio} />}
         {d.p === 'licencia' && <PideLicencia e={e} w={w} h={h} arriba={m.top} prende={prende} alSalir={inicio} alEscoger={(lic) => { cambiar((x) => ({ ...x, lic, eligioLic: true })); inicio(); }} />}
         {d.p === 'licencias' && <Licencias idioma={e.idioma} alSalir={atras} />}

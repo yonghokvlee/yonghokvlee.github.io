@@ -4,8 +4,10 @@ import { P2 } from './data/preguntas2.ts';
 import { P3 } from './data/preguntas3.ts';
 import { P4 } from './data/preguntas4.ts';
 import { P5 } from './data/preguntas5.ts';
+import { P6 } from './data/preguntas6.ts';
 import { CALLES, CRUCES, VELOS } from './data/cruces.ts';
 import { SENALES } from './data/senales.ts';
+import { NUEVAS } from './data/nuevas.ts';
 import { HOJAS, type Hoja } from './data/hojas.ts';
 import type { Bloque, Item, Licencia } from './data/tipos.ts';
 
@@ -25,9 +27,11 @@ export const ITEMS: Item[] = [
   ...CRUCES.map((c): Item => ({ id: c.id, t: c.t, a: c.a, f: 'cruce', c })),
   ...VELOS.map((v): Item => ({ id: v.id, t: v.t, a: v.a, f: 'velo', v })),
   ...CALLES.map((k): Item => ({ id: k.id, t: k.t, a: k.a, f: 'calle', k })),
-  ...[...P1, ...P2, ...P3, ...P4, ...P5].map((p): Item => ({ id: p.id, t: p.t, a: p.a, lic: p.lic, f: 'texto', img: p.img, raya: p.raya, txt: { es: p.es, en: p.en, ko: p.ko } })),
+  ...[...P1, ...P2, ...P3, ...P4, ...P5, ...P6].map((p): Item => ({ id: p.id, t: p.t, a: p.a, lic: p.lic, f: 'texto', img: p.img, raya: p.raya, txt: { es: p.es, en: p.en, ko: p.ko } })),
 ];
-const POR_ID = new Map(ITEMS.map((i) => [i.id, i]));
+/** Las 20 que nunca se enseñan: no están en los temas ni en los repasos. */
+export const APARTE: Item[] = NUEVAS.map((p) => ({ id: p.id, t: p.t, a: p.a, f: 'texto', txt: { es: p.es, en: p.en, ko: p.ko } }));
+const POR_ID = new Map([...ITEMS, ...APARTE].map((i) => [i.id, i]));
 export const item = (id: string) => POR_ID.get(id)!;
 const POR_LIC = Object.fromEntries((['C', 'M', 'B', 'A'] as const).map((l) => [l, ITEMS.filter((i) => REPARTO[l][i.t] && (!i.lic || i.lic.includes(l)))])) as Record<Licencia, Item[]>;
 export const itemsDe = (lic: Licencia, t?: Bloque) => (t ? POR_LIC[lic].filter((i) => i.t === t) : POR_LIC[lic]);
@@ -86,14 +90,15 @@ export const hecha = (m: Memoria, h: HojaLista) => vistas(m, h) === h.preguntas.
 export const REPASO = 20, JUNTAS = 50;
 /** Lo que conviene repasar: lo fallado, lo acertado una sola vez y lo que ya se está olvidando. Lo que se vio hace más rato va primero. */
 export const porRepasar = (m: Memoria, lic: Licencia, hoy: number) => { const entra = new Set(itemsDe(lic).map((i) => i.id)); return Object.keys(m).filter((id) => entra.has(id) && (nivel(m, id, hoy) === 'casi' || (m[id].u < hoy && m[id].v <= hoy))).map(item); };
-/** Lo que ya se puede repasar para ganar el resto de sus puntos: lo recién contestado todavía no cuenta. */
-export const repasables = (m: Memoria, lic: Licencia, hoy: number) => { const fresca = new Set(Object.keys(m).slice(-RECIEN)); return porRepasar(m, lic, hoy).filter((i) => !fresca.has(i.id)); };
 /** Cuánto sube la nota al volver a ver una pregunta, según las veces que salió bien seguidas. Si es de otro día, vale como si se supiera menos. */
 const RINDE = [0.45, 0.25, 0.1, 0.04], rinde = (x: Marca, hoy: number) => RINDE[Math.max(0, Math.min(3, seguidas(x)) - (x.u < hoy ? 1 : 0))];
 export type Paso = { k: 'hoja'; h: HojaLista } | { k: 'repaso'; items: Item[] } | { k: 'examen' };
 /** Qué hacer ahora. Se avanza por hojas y cada tanto se mezcla lo de antes: así se queda. */
 export function siguientePaso(m: Memoria, lic: Licencia, hoy: number, r: Azar, faltan: number | null = null, probado = false): Paso {
   const falta = hojasDe(lic).find((h) => !hecha(m, h)), repaso = (x: Item[]): Paso => ({ k: 'repaso', items: separar(revolver(x.slice(0, REPASO), r)) });
+  // El día empieza con lo de ayer: recordarlo en días distintos es lo que más lo fija.
+  const deAyer = porRepasar(m, lic, hoy).filter((i) => m[i.id].u < hoy && (m[i.id].v <= hoy || !seguidas(m[i.id])));
+  if ((faltan === null || faltan > 1) && deAyer.length >= 5 && !Object.values(m).some((x) => x.u === hoy)) return repaso(deAyer);
   // Una hoja a medias se termina antes de repasar.
   if (falta && vistas(m, falta) > 0) return { k: 'hoja', h: falta };
   // Con todo visto y 75 puntos toca probarse, una vez al día.
@@ -127,6 +132,18 @@ export function minutosPara(m: Memoria, lic: Licencia, hoy: number, meta = META)
   const x = Object.values(m), bien = (x.filter((y) => y.p).length + 5) / (x.length + 10);
   return Math.ceil((s / 60) * (2.4 - 1.2 * bien));
 }
+
+/** Una pregunta sirve de tarjeta si se puede contestar sin ver las opciones. */
+export const esFicha = (i: Item) => i.f === 'senal' || i.f === 'velo' || (i.f === 'texto' && !/cuál(es)? de est[ao]s/i.test(i.txt.es[0]));
+/** Tarjetas por ronda y días distintos en que hay que recordar algo para que se quede: con tres se gana casi todo (Rawson y Dunlosky, 2018). */
+export const FICHAS = 10, DIAS_FICHA = 3;
+/** Lo que conviene memorizar ahora de lo ya visto: primero lo fallado y luego lo que está por olvidarse. */
+export function paraMemorizar(m: Memoria, lic: Licencia, hoy: number, fichas: Record<string, [number, number]> = {}): Item[] {
+  const riesgo = (x: Marca) => (seguidas(x) ? 0 : 2) + 1 - plan.get_retrievability(tarjeta(x.u > hoy ? { ...x, u: hoy } : x), fecha(hoy), false);
+  return itemsDe(lic).filter((i) => esFicha(i) && m[i.id] && fichas[i.id]?.[0] !== hoy && (!seguidas(m[i.id]) || (fichas[i.id]?.[1] ?? 0) < DIAS_FICHA || m[i.id].v <= hoy)).sort((a, b) => riesgo(m[b.id]) - riesgo(m[a.id])).slice(0, FICHAS);
+}
+/** Lo que se va a estar olvidando en un día dado, empezando por lo más flojo. */
+export const flojas = (m: Memoria, lic: Licencia, dia: number) => itemsDe(lic).filter((i) => m[i.id] && m[i.id].v <= dia).sort((a, b) => plan.get_retrievability(tarjeta(m[a.id]), fecha(dia), false) - plan.get_retrievability(tarjeta(m[b.id]), fecha(dia), false));
 
 export type Azar = () => number;
 export function azar(semilla: number): Azar {
