@@ -200,8 +200,28 @@ await Promise.all([
   }),
   caso('quien llega tarde se corre, quien llega sin cita se apunta sin nombre, y la llamada siguiente empieza en hoy', async () => {
     const p = await abre({ vacia: true }); await p.click('[data-a=paso]'); await p.click('[data-a=empezar]'); await p.click('.brocha'); assert.equal(await p.innerText('.hr >> nth=0 >> b'), '11:20'); await p.click('.hr >> nth=0'); await p.click('[data-a=sinNombre]'); await p.waitForTimeout(60);
-    let s = await p.lee(); assert.equal(s.cli[0].n, 'Sin cita'); assert.equal(s.cit[0].h, 680); await p.clock.runFor(120000); await p.click('.cita'); await p.click('[data-a=tarde] >> nth=1'); await p.waitForTimeout(60); s = await p.lee(); assert.equal(s.cit[0].h, 700);
+    let s = await p.lee(); assert.equal(s.cli[0].n, 'Sin nombre'); assert.equal(s.cit[0].h, 680); await p.clock.runFor(120000); await p.click('.cita'); await p.click('[data-a=tarde] >> nth=1'); await p.waitForTimeout(60); s = await p.lee(); assert.equal(s.cit[0].h, 700);
     await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Karla martes 3 pm'); await p.click('.accion .fuerte'); await p.waitForTimeout(60); await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Ana 4 pm'); await p.click('.accion .fuerte'); await p.waitForTimeout(60); assert.equal((await p.lee()).cit.at(-1).d, HOY);
+  }),
+  caso('anticipos: subirlo no cambia el día cerrado, cancelar lo deja a favor y la cita siguiente lo usa', async () => {
+    const p = await abre({ vacia: true }); await p.click('[data-a=paso]'); await p.click('[data-a=empezar]'); const g = async () => (await p.innerText('.grande')).trim(), cierra = async () => { await p.click('.cabeza [data-a=cerrar]'); await p.clock.runFor(400); };
+    const sube = async n => { await p.click('[data-a=editar]'); await p.fill('[data-m="c.ant"]', n); await p.click('.accion .fuerte'); await p.waitForTimeout(60); };
+    await p.click('footer [data-a=nueva]'); await p.fill('#nom', 'Boda lunes 3 pm'); await p.click('[data-a=srv] >> nth=0'); await p.fill('[data-m="c.q"]', '1,200'); await p.click('[data-a=mas]'); await p.fill('[data-m="c.ant"]', '100'); await p.click('.accion .fuerte'); await p.waitForTimeout(60);
+    let s = await p.lee(); assert.equal(s.cit[0].q, 1200); assert.deepEqual(s.cit[0].ab, [{ d: HOY, q: 100 }]);
+    const man = '2026-12-24'; await p.clock.setSystemTime(new Date(man + 'T10:00:00-06:00')); await p.clock.runFor(61000); await p.click('.cita'); await sube('150'); assert.deepEqual((await p.lee()).cit[0].ab, [{ d: HOY, q: 100 }, { d: man, q: 50 }]);
+    await p.click('.cita'); await p.click('[data-a=quitar]'); await p.waitForTimeout(60); assert.match(await p.innerText('#aviso'), /Q150/); s = await p.lee(); assert.equal(s.cit.length, 0); assert.equal(s.dep.length, 1);
+    await p.click('.nav [data-a=clientela]'); await p.click('.nom'); assert.match(await p.innerText('.favor'), /Q150/); await p.click('[data-a=darCita]'); await p.click('.hr:not(.oc)'); await p.click('.accion [data-a=guardar]'); await p.waitForTimeout(60); s = await p.lee(); assert.equal(s.cit[0].ant, 150); assert.equal(s.dep.length, 0);
+    await p.click('.cita'); await p.click('[data-a=quitar]'); await p.waitForTimeout(60); await p.click('.nav [data-a=clientela]'); await p.click('.nom'); await p.click('[data-a=devolvi]'); await p.waitForTimeout(60); assert.equal(await p.locator('.favor').count(), 0); await cierra();
+    await p.click('.nav [data-a=ajustes]'); await p.click('[data-v=numeros]'); assert.equal(await g(), 'Q0');
+  }),
+  caso('cada quien sin nombre es aparte, el precio escrito a mano manda y «Corte y barba» no suma «Corte»', async () => {
+    const p = await abre({ vacia: true }); await p.click('[data-a=paso]'); await p.click('[data-v=barberia]'); await p.click('[data-a=empezar]');
+    for (let i = 0; i < 2; i++) { await p.click('footer [data-a=nueva]'); await p.click('.hr:not(.oc)'); await p.click('[data-a=sinNombre]'); await p.waitForTimeout(60); }
+    let s = await p.lee(); assert.equal(s.cli.length, 2); assert.notEqual(s.cit[0].cli, s.cit[1].cli); await p.click('.nav [data-a=clientela]'); assert.equal(await p.locator('.lista .nom').count(), 0); await p.click('.nav [data-a=agenda]');
+    await p.click('.cita >> nth=0'); await p.click('[data-a=ficha]'); await p.fill('[data-m="p.n"]', 'Rosa'); await p.keyboard.press('Escape'); await p.waitForTimeout(60); s = await p.lee(); assert.deepEqual(s.cli.map(c => c.n).sort(), ['Rosa', 'Sin nombre']); assert.ok(!s.cli.find(c => c.n === 'Rosa').paso);
+    await p.click('footer [data-a=nueva]'); await p.click('.chip:has-text("Corte y barba")'); await p.fill('[data-m="c.q"]', '90'); await p.click('.chip:text-is("Corte")'); assert.equal(await p.locator('.chips .si[data-a=srv]').count(), 1); assert.equal(await p.inputValue('[data-m="c.q"]'), '90'); await p.fill('#nom', 'Carla mañana 3pm'); await p.click('.accion .fuerte'); await p.waitForTimeout(60); assert.equal((await p.lee()).cit.at(-1).q, 90);
+    // Lo escrito a medias en otras hojas tampoco se bota
+    await p.click('.nav [data-a=ajustes]'); await p.click('[data-v=servicios]'); await p.click('[data-a=srvEd] >> nth=0'); await p.fill('[data-m="q.q"]', '65'); await p.keyboard.press('Escape'); await p.click('#aviso [data-a=aviso]'); assert.equal(await p.inputValue('[data-m="q.q"]'), '65'); await p.click('.cabeza .ico >> nth=0'); assert.ok(await p.isVisible('#aviso'));
   }),
   caso('nada se pierde callado: nota al deslizar, texto pegado, otra copia desde el rescate y guardado que falla', async () => {
     const p = await abre(); await p.click('.nav [data-a=clientela]'); await p.click('.nom'); await p.click('[data-a=edPer]'); await p.fill('[data-m="p.nota"]', 'alergia al gel'); await p.keyboard.press('Escape'); await p.waitForTimeout(60); assert.ok((await p.lee()).cli.some(c => c.nota === 'alergia al gel'));

@@ -17,7 +17,7 @@ export const OFICIOS = {
 export const nuevo = () => ({
   v: 1,
   cfg: { lang: '', pais: 'GT', negocio: '', tono: 'usted', horas: [null, [540, 1080], [540, 1080], [540, 1080], [540, 1080], [540, 1080], [540, 1080]], antes: 30, noche: 1080, listo: false },
-  srv: [], cli: [], cit: [], eq: [], esp: [], sig: 1,
+  srv: [], cli: [], cit: [], eq: [], esp: [], dep: [], sig: 1,
 });
 
 export const id = s => 'x' + (s.sig++).toString(36);
@@ -43,7 +43,7 @@ export const normal = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g
 export function buscar(s, q) {
   const n = normal(q), num = (q || '').replace(/\D/g, '');
   const uso = new Map(); for (const c of s.cit) if (c.cli && (uso.get(c.cli) || '') < c.d) uso.set(c.cli, c.d);
-  return s.cli
+  return s.cli.filter(c => !c.paso)
     .map(c => { const m = normal(c.n); return [c, !n ? 1 : m.startsWith(n) ? 3 : m.includes(' ' + n) ? 2 : m.includes(n) || (num.length > 2 && c.tel.includes(num)) ? 1 : 0]; })
     .filter(x => x[1])
     .sort((a, b) => b[1] - a[1] || (uso.get(b[0].id) || '').localeCompare(uso.get(a[0].id) || '') || a[0].n.localeCompare(b[0].n))
@@ -99,11 +99,11 @@ export function tabla(s, c, t) {
   }).filter((q, i, a) => q.min || !(i && a[i - 1].con?.id === q.con.id)); // cada cita ocupa una sola casilla
 }
 
-/** Horas en que se puede empezar ese día: una hora suelta, o [desde, hasta] cuando hay un rato largo. */
+/** Horas en que se puede empezar ese día: horas sueltas, o [desde, hasta] cuando hay un rato largo. */
 export function ratos(s, d, dur, desde = 0) {
   const g = equipo(s), l = (g.length ? g.map(q => q.id) : ['']).flatMap(eq => libres(s, d, { desde, min: dur, eq })).map(([a, b]) => [sube(a, 15), b - dur]).filter(([a, z]) => z >= a).sort((a, b) => a[0] - b[0]), r = [];
   for (const [a, z] of l) { const u = r.at(-1); if (u && a <= u[1]) u[1] = Math.max(u[1], z); else r.push([a, z]); }
-  return r.map(([a, z]) => z - a < 60 ? a : [a, z]);
+  return r.flatMap(([a, z]) => z - a < 30 ? [a] : z - a < 60 ? [a, a + 30] : [[a, z]]);
 }
 
 /** Próximos días con lugar para ese servicio. */
@@ -216,14 +216,45 @@ export function serie(s, c, semanas, veces) {
 
 export const porAvisar = (s, d) => delDia(s, d).filter(c => c.cli);
 
-export const suma = l => Math.round(l.filter(vale).reduce((t, c) => t + (c.q || 0), 0) * 100) / 100;
+const r2 = n => Math.round(n * 100) / 100, cerrada = c => c.e === 'vino' || c.e === 'falto';
+export const suma = l => r2(l.filter(vale).reduce((t, c) => t + (c.q || 0), 0));
+
+/* Anticipos. Cada pago guarda el día en que se recibió: así corregir uno no cambia lo que ya se cerró otro día. */
+export const abonos = c => c.ab?.length ? c.ab : c.ant ? [{ d: c.antD || c.d, q: c.ant }] : [];
+const dado = c => abonos(c).reduce((t, a) => t + a.q, 0);
+/** Lo que queda por cobrar el día de la cita. */
+const falta = c => Math.max(0, (c.q || 0) - dado(c));
+/** Pone el anticipo de `c` en `total`. Lo que sube se recibió hoy (o el día de la cita, si ya se había cobrado); lo que baja se quita de lo último. */
+export function ponAnticipo(c, total, hoy) {
+  const l = abonos(c).map(a => ({ ...a })); let dif = r2(total - dado(c));
+  if (dif > 0) { const d = c.e === 'vino' && c.d < hoy ? c.d : hoy, a = l.find(a => a.d === d); if (a) a.q = r2(a.q + dif); else l.push({ d, q: dif }); }
+  while (dif < 0 && l.length) { const a = l.at(-1), k = Math.min(a.q, -dif); a.q = r2(a.q - k); dif = r2(dif + k); if (!a.q) l.pop(); }
+  delete c.antD; if (l.length) { c.ab = l; c.ant = r2(dado({ ab: l })); } else { delete c.ab; delete c.ant; } return c;
+}
+/** Todo el dinero que entró aparte de las citas cobradas: { d, q, c }. Lo de una cita cancelada sigue contando hasta que se devuelve. */
+const movs = s => [...s.cit.filter(c => c.cli), ...(s.dep || [])].flatMap(c => abonos(c).map(a => ({ ...a, c })));
+/** Anticipos de citas canceladas que esa persona todavía tiene a favor. */
+export const aFavor = (s, i) => r2((s.dep || []).filter(q => q.cli === i).reduce((t, q) => t + dado(q), 0));
+/** Al cancelar, el dinero no desaparece: queda a favor de la persona. Devuelve lo apartado, para poder deshacer. */
+export function apartaDep(s, l) { const r = l.filter(c => c.cli && dado(c) > 0).map(c => ({ id: id(s), cli: c.cli, de: c.d, ab: abonos(c).map(a => ({ ...a })) })); (s.dep ||= []).push(...r); return r; }
+/** Una cita nueva se queda con lo que la persona tenía a favor. */
+export function usaDep(s, c) { const l = (s.dep || []).filter(q => q.cli === c.cli && dado(q) > 0); if (!l.length || c.ant) return 0; c.ab = l.flatMap(q => q.ab); c.ant = r2(dado(c)); s.dep = s.dep.filter(q => !l.includes(q)); return c.ant; }
+export function devuelveDep(s, i, hoy) { for (const q of s.dep || []) if (q.cli === i && dado(q) > 0) q.ab.push({ d: hoy, q: -r2(dado(q)) }); }
+/** Lo escrito como dinero, con comas o puntos: «45.000», «1,500», «50.5». */
+export function plata(t) { const n = String(t ?? '').replace(/[^\d.,]/g, ''), m = /[.,](\d{1,2})$/.exec(n); return +((m ? n.slice(0, m.index) : n).replace(/\D/g, '') + (m ? '.' + m[1] : '')) || 0; }
+/** Borra a una persona y lo que viene. Lo ya cobrado se queda en las cuentas, sin su nombre. */
+export function borraCli(s, i, hoy, nombre) {
+  const v = s.cit.filter(c => c.cli === i && (c.e === 'vino' || c.d < hoy)), dep = (s.dep || []).filter(q => q.cli === i); s.cit = s.cit.filter(c => c.cli !== i || v.includes(c)); s.esp = (s.esp || []).filter(q => q.cli !== i); s.cli = s.cli.filter(c => c.id !== i);
+  if (v.length || dep.length) { const k = { ...ponCliente(s, nombre), paso: 1, no: true }; s.cli[s.cli.length - 1] = k; for (const c of v) { c.cli = k.id; c.nota = ''; } for (const q of dep) q.cli = k.id; }
+}
 /** Citas que salieron de escribirle a alguien o de la lista de espera. */
 export const ganadas = (s, m) => s.cit.filter(c => c.gan && c.d.startsWith(m) && vale(c));
 export function mes(s, m, hoy) {
-  const l = s.cit.filter(c => c.d.startsWith(m) && c.cli && pasada(c, hoy)), v = l.filter(vale), por = new Map(), eq = new Map();
+  // El total es la suma de los cierres de cada día: solo lo marcado como cobrado y los anticipos recibidos
+  const l = s.cit.filter(c => c.d.startsWith(m) && c.cli), v = l.filter(c => c.e === 'vino'), sinM = l.filter(c => pasada(c, hoy) && !cerrada(c)), van = l.filter(c => !pasada(c, hoy) && !cerrada(c)), resta = g => r2(g.reduce((t, c) => t + falta(c), 0)), ant = r2(movs(s).reduce((t, a) => t + (a.d.startsWith(m) ? a.q : 0), 0)), hecho = suma(v), total = r2(resta(v) + ant), por = new Map(), eq = new Map();
   for (const c of v) for (const [k, g] of [[c.srv.join('+'), por], [c.eq || '', eq]]) { const a = g.get(k) || [0, 0]; g.set(k, [a[0] + 1, a[1] + (c.q || 0)]); }
   const ord = g => [...g].map(([k, [n, q]]) => [k, n, q]).sort((a, b) => b[2] - a[2] || b[1] - a[1]);
-  return { sinM: v.filter(c => c.e !== 'vino').length, van: s.cit.filter(c => c.cli && c.d.startsWith(m) && !pasada(c, hoy)).length, citas: v.length, faltas: l.length - v.length, total: suma(l), sin: s.cit.filter(c => c.cli && c.d.startsWith(m) && c.e !== 'falto' && !c.q).length, falta: suma(s.cit.filter(c => c.d.startsWith(m) && !pasada(c, hoy))), por: ord(por), eq: ord(eq) };
+  return { sinM, qSinM: resta(sinM), van: van.length, citas: v.length, faltas: l.filter(c => c.e === 'falto').length, total, ant: r2(total - hecho), sin: l.filter(c => c.e !== 'falto' && !c.q).length, falta: resta(van), por: ord(por), eq: ord(eq) };
 }
 
 /* Cambios */
@@ -233,7 +264,7 @@ export function ponCliente(s, n, tel = '') {
 }
 export function guardaCita(s, c) {
   const i = c.id && s.cit.findIndex(x => x.id === c.id);
-  if (c.id && i >= 0) { const v = s.cit[i]; if (v.d !== c.d || v.h !== c.h) c.e = ''; s.cit[i] = c; } else {
+  if (c.id && i >= 0) { const v = s.cit[i]; if (v.d !== c.d || v.h !== c.h) { if (v.e !== 'vino' || c.d > v.d) c.e = ''; } s.cit[i] = c; } else {
     c.id = id(s);
     if (c.cli) { // si se le escribió hace poco o estaba esperando, ese espacio se llenó gracias a eso
       const k = cliente(s, c.cli), e = (s.esp || []).find(q => q.cli === c.cli && (!q.d || q.d === c.d));
@@ -280,9 +311,8 @@ export function abre(t) {
 
 /** El día en dinero. Solo se cuenta lo que se marcó como cobrado; un anticipo cuenta el día en que se recibió, no el de la cita. */
 export function cierre(s, d, t) {
-  const l = delDia(s, d).filter(c => c.cli), ya = c => c.d < t.d || c.d === t.d && c.h <= t.h, antes = c => c.ant && c.antD !== d ? c.ant : 0;
-  const vino = l.filter(c => c.e === 'vino'), ant = s.cit.filter(c => c.cli && c.ant && c.antD === d && !vino.includes(c)), r2 = n => Math.round(n * 100) / 100;
-  return { l, sin: l.filter(c => ya(c) && c.e !== 'vino' && c.e !== 'falto'), vino, citas: r2(vino.reduce((a, c) => a + Math.max(0, (c.q || 0) - antes(c)), 0)), ant: r2(ant.reduce((a, c) => a + c.ant, 0)), ya };
+  const l = delDia(s, d).filter(c => c.cli), ya = c => c.d < t.d || c.d === t.d && c.h <= t.h, vino = l.filter(c => c.e === 'vino'), mov = movs(s).filter(a => a.d === d), sin = l.filter(c => ya(c) && !cerrada(c));
+  const citas = r2(vino.reduce((a, c) => a + falta(c), 0)), ant = r2(mov.reduce((a, q) => a + q.q, 0)); return { l, sin, qSin: r2(sin.reduce((a, c) => a + falta(c), 0)), vino, mov, citas, ant, total: r2(citas + ant), ya };
 }
 /** Deshace citas recién puestas sin tocar nada más: ni lo que se hizo después ni a quien ya tiene otra cita. */
 export function quitaCitas(s, ids, nuevos = [], esp = []) {
@@ -305,10 +335,10 @@ export function rescata(t) {
   try { j = JSON.parse(`"${j}"`); } catch { j = j.replace(/\\(?:u([\da-f]{4})|(.)|$)/gi, (q, u, c) => u ? String.fromCharCode(parseInt(u, 16)) : { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f' }[c] || c || ''); }
   const b = nuevo(), s = { ...b }; let cfg = null;
   try { const o = JSON.parse(j); if ([o.srv, o.cli, o.cit, o.cfg?.horas].every(Array.isArray)) Object.assign(s, o, { cfg: { ...b.cfg, ...o.cfg } }); else throw 0; } catch {
-    const va = { srv: [], cli: [], cit: [], eq: [], esp: [] }, visto = new Set();
+    const va = { srv: [], cli: [], cit: [], eq: [], esp: [], dep: [] }, visto = new Set();
     for (let i = j.indexOf('{"'); i >= 0;) {
       let o; const q = trozo(j, i, 3e4); try { o = q && JSON.parse(q); } catch { /* este se perdió */ }
-      const k = !o ? '' : Array.isArray(o.horas) ? 'cfg' : /^\d{4}-\d\d-\d\d$/.test(o.d) && o.id && Number.isFinite(o.h) && o.dur > 0 && Array.isArray(o.srv) ? 'cit' : typeof o.n === 'string' && o.id ? (o.dur > 0 ? 'srv' : 'tel' in o ? 'cli' : 'eq') : o.cli && !o.id ? 'esp' : '';
+      const k = !o ? '' : Array.isArray(o.horas) ? 'cfg' : /^\d{4}-\d\d-\d\d$/.test(o.d) && o.id && Number.isFinite(o.h) && o.dur > 0 && Array.isArray(o.srv) ? 'cit' : typeof o.n === 'string' && o.id ? (o.dur > 0 ? 'srv' : 'tel' in o ? 'cli' : 'eq') : o.cli && Array.isArray(o.ab) ? 'dep' : o.cli && !o.id ? 'esp' : '';
       if (k === 'cfg') cfg = o; else if (k === 'esp') va.esp.push(o); else if (k && !visto.has(k + o.id)) { visto.add(k + o.id); va[k].push(o); }
       i = j.indexOf('{"', k ? i + q.length : i + 2);
     }

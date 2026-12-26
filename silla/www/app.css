@@ -375,3 +375,8 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
 .cierre strong { text-align: right; font-weight: 650; } .cierre strong small { display: block; font-weight: 400; color: var(--gris); font-size: 13px; } .cierre .nofue .nom b, .cierre .nofue strong { text-decoration: line-through; color: var(--gris); }
 .mk { width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--raya); border-radius: var(--r); flex: none; } .mk svg { width: 20px; } .mk.si { background: var(--tinta); border-color: var(--tinta); color: #fff; } .mk.no.si { background: var(--brasa); border-color: var(--brasa); }
 .libre span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cita em.pago { width: 24px; height: 24px; border-radius: 50%; background: var(--tinta); color: #fff; display: grid; place-items: center; } .cita em.pago svg { width: 15px; height: 15px; }
+.favor { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--raya); border-bottom: 1px solid var(--raya); }
+.oficios h2 small { font-weight: 400; font-size: 14px; margin-left: 6px; }
+#pega:not(:placeholder-shown) { height: 116px; }
+#pegadas .tacha { margin-top: 14px; }

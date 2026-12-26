@@ -18,3 +18,8 @@ test('dos archivos dañados: no se confunde con una agenda nueva, y lo dañado q
   caja.delete('silla-a'); caja.delete('silla-b'); A = await nace('d4'); assert.equal((await A.carga()).estado, 'danada');
 });
 test('si el guardado falla, avisa', async () => { const A = await nace('z'), { s } = await A.carga(); corta = 0.5; await assert.rejects(A.guarda(s)); corta = null; });
+test('si lo más nuevo se dañó, se abre lo anterior y lo dañado se aparta antes de que otro guardado lo pise', async () => {
+  caja.clear(); let A = await nace('n1'), { s } = await A.carga(); s.cfg.listo = true; for (const i of [1, 2]) { s.cli.push({ id: 'p' + i, n: 'Ana ' + i, tel: '', nota: '' }); s.cit.push({ id: 'c' + i, d: '2027-01-0' + i, h: 600, dur: 30, cli: 'p' + i, srv: [], e: '' }); await A.guarda(s); }
+  const k = JSON.parse(caja.get('silla-a')).cuando > JSON.parse(caja.get('silla-b')).cuando || !caja.get('silla-b').includes('Ana 2') ? 'silla-a' : 'silla-b'; caja.set(k, caja.get(k).slice(0, -20));
+  A = await nace('n2'); const r = await A.carga(); assert.equal(r.estado, 'recuperada'); assert.equal(r.s.cit.length, 1); for (let i = 0; i < 3; i++) await A.guarda(r.s); const l = await A.apartadas(); assert.equal(l.length, 1); assert.equal(l[0].s.cit.length, 2);
+});

@@ -13,7 +13,7 @@ export function ejemplo(hoy, l = 'es', of = 'unas') {
   const n = { es: ['Karla Méndez', 'Doña Marta', 'Andrea Solís', 'Paola', 'Gaby Morales', 'Lucía Paz', 'Sofi', 'Mónica Reyes', 'Ingrid', 'Rosario Tun', 'Jennifer', 'Vilma Cruz'], ko: ['김서연', '박지현', '최수민', '송가은', '이은지', '임소라', '정하나', '한유리', '강민아', '오민정', '신예린', '윤다혜'], en: ['Karla', 'Martha Hill', 'Andrea', 'Paola', 'Gabby Moore', 'Lucy', 'Sophie', 'Monica Reyes', 'Ingrid', 'Rosie', 'Jennifer', 'Vilma'] }[l];
   if (of !== 'unas') s.cfg.negocio = '';
   const cl = (of === 'barberia' ? [...ELLOS[l], ...MASEL[l]] : [...n, ...MAS[l]]).map((x, i) => C.ponCliente(s, x, '5555 ' + String(1000 + i * 37)));
-  const pon = (i, d, h, z, x = {}) => { const k = kk(z); C.guardaCita(s, { d: C.mas(hoy, d), h, dur: C.servicio(s, k).dur, cli: cl[i].id, srv: [k], q: PRECIO[k], e: '', nota: '', ...x, ...(otro && { nota: '' }) }); };
+  const pon = (i, d, h, z, x = {}) => { const k = kk(z); C.guardaCita(s, { d: C.mas(hoy, d), h, dur: C.servicio(s, k).dur, cli: cl[i].id, srv: [k], q: PRECIO[k], e: d < 0 ? 'vino' : '', nota: '', ...x, ...(otro && { nota: '' }) }); };
   [[0, -21, 600, 'gel'], [0, -42, 600, 'gel'], [0, -63, 600, 'gel'], [9, -22, 840, 'gel'], [10, -23, 900, 'retoque'], [11, -31, 660, 'pedi'], [4, -21, 540, 'mani'], [4, -7, 540, 'mani', { e: 'falto' }], [7, -30, 660, 'pedi']].forEach(a => pon(...a));
   pon(1, 0, 540, 'mani', { e: 'ok' }); pon(2, 0, 600, 'gel', { e: 'ok' }); pon(3, 0, 660, 'retoque', { e: 'aviso', nota: { es: 'Francesa, punta corta', ko: '프렌치, 짧게', en: 'French, short' }[l] });
   C.guardaCita(s, { d: hoy, h: 750, dur: 45, cli: '', srv: [], e: '', blk: 1, txt: { es: 'Almuerzo', ko: '점심', en: 'Lunch' }[l] });

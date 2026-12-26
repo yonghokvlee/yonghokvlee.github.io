@@ -108,7 +108,7 @@ test('la tabla de horas dice qué está libre, cuánto queda y quién ocupa', ()
   s.eq = [{ id: 'a', n: 'A' }, { id: 'b', n: 'B' }]; s.cit[0].eq = 'a'; assert.equal(C.tabla(s, { d: MIE, dur: 60 }, hoy).find(q => q.h === 660).min, 420); assert.ok(C.tabla(s, { d: MIE, dur: 60, eq: 'a' }, hoy).find(q => q.h === 660).con);
 });
 test('los ratos para mandar no callan ninguna hora en que se puede empezar', () => {
-  const s = base(); pon(s, 'Ana', MIE, 720, 60); pon(s, 'Bea', MIE, 960, 60); assert.deepEqual(C.ratos(s, MIE, 60), [[540, 660], [780, 900], 1020]); assert.deepEqual(C.ratos(s, MIE, 60, 850), [855, 1020]);
+  const s = base(); pon(s, 'Ana', MIE, 720, 60); pon(s, 'Bea', MIE, 960, 60); assert.deepEqual(C.ratos(s, MIE, 60), [[540, 660], [780, 900], 1020]); assert.deepEqual(C.ratos(s, MIE, 60, 850), [855, 885, 1020]);
 });
 test('una cita que pasa la medianoche ocupa el día siguiente', () => {
   const s = base(); s.cfg.horas = Array(7).fill([0, 1440]); pon(s, 'Ana', '2026-12-31', 1380, 120); assert.equal(C.choca(s, { d: '2027-01-01', h: 15, dur: 45 }).length, 1); assert.equal(C.libres(s, '2027-01-01')[0][0], 60);
@@ -119,3 +119,21 @@ test('esperar dos días distintos son dos esperas, y una cita solo quita la suya
   pon(s, 'Sofi', '2027-02-10', 600, 60, { hoy: MIE }); assert.equal(s.esp.length, 2); pon(s, 'Sofi', '2026-12-29', 600, 60, { hoy: MIE }); assert.deepEqual(s.esp.map(q => q.d), ['2026-12-28']);
 });
 test('al cambiar de día una cita de quien no llegó, vuelve a estar pendiente', () => { const s = base(), c = pon(s, 'K', MIE, 600, 60, { e: 'falto' }); C.guardaCita(s, { ...c, d: C.mas(MIE, 2) }); assert.equal(s.cit[0].e, ''); });
+
+test('el dinero de un día cerrado no cambia después', () => {
+  const s = base(), ayer = C.mas(MIE, -1), man = C.mas(MIE, 7), tot = d => C.cierre(s, d, { d: MIE, h: 1000 }).total, mes = () => C.mes(s, MIE.slice(0, 7), { d: MIE, h: 1000 }).total;
+  const boda = pon(s, 'Boda', man, 600, 60, { q: 600 }), a = pon(s, 'Ana', ayer, 600, 60, { q: 150, e: 'vino' }); C.ponAnticipo(boda, 100, ayer); assert.equal(tot(ayer), 250);
+  C.ponAnticipo(boda, 150, MIE); assert.deepEqual([tot(ayer), tot(MIE), boda.ant], [250, 50, 150]); assert.equal(mes(), 300); // la cuenta del mes es la suma de los cierres
+  C.ponAnticipo(a, 50, MIE); assert.deepEqual([tot(ayer), tot(MIE)], [250, 50]); // lo que faltó apuntar en una cita ya cobrada
+  C.ponAnticipo(boda, 120, MIE); assert.deepEqual([tot(ayer), tot(MIE)], [250, 20]);
+  C.apartaDep(s, [boda]); s.cit = s.cit.filter(c => c !== boda); assert.deepEqual([tot(ayer), tot(MIE), C.aFavor(s, boda.cli)], [250, 20, 120]);
+  const n = { d: man, h: 600, dur: 60, cli: boda.cli, srv: [], q: 600 }; assert.equal(C.usaDep(s, n), 120); C.guardaCita(s, n); assert.deepEqual([tot(ayer), tot(MIE), C.aFavor(s, boda.cli)], [250, 20, 0]);
+  n.e = 'vino'; assert.equal(C.cierre(s, man, { d: man, h: 1200 }).total, 480); n.e = 'falto'; assert.deepEqual([tot(ayer), tot(MIE)], [250, 20]);
+  C.apartaDep(s, [n]); s.cit = s.cit.filter(c => c !== n); C.devuelveDep(s, n.cli, MIE); assert.deepEqual([tot(ayer), tot(MIE), C.aFavor(s, n.cli)], [250, -100, 0]);
+  C.borraCli(s, a.cli, MIE, 'Sin nombre'); assert.equal(tot(ayer), 250); assert.ok(!s.cli.some(c => c.n === 'Ana')); assert.equal(C.buscar(s, '').some(c => c.paso), false);
+});
+test('un anticipo sin precio cuenta igual al marcar que vino, y corregir la hora no desmarca lo cobrado', () => {
+  const s = base(), c = pon(s, 'Ana', MIE, 600, 60, { q: 0 }), t = { d: MIE, h: 1000 }; C.ponAnticipo(c, 50, MIE); assert.equal(C.cierre(s, MIE, t).total, 50); c.e = 'vino'; assert.equal(C.cierre(s, MIE, t).total, 50);
+  C.guardaCita(s, { ...c, h: 570 }); assert.equal(s.cit[0].e, 'vino'); C.guardaCita(s, { ...s.cit[0], d: C.mas(MIE, 1) }); assert.equal(s.cit[0].e, '');
+});
+test('el dinero escrito con comas o puntos', () => { for (const [t, n] of [['45.000', 45000], ['1,500', 1500], ['1.500,50', 1500.5], ['50.5', 50.5], ['Q 75', 75], ['', 0], ['1,234,567', 1234567]]) assert.equal(C.plata(t), n, t); });

@@ -33,9 +33,14 @@ export async function carga() {
     if (l[1] && l[1].s.cit.length + l[1].s.cli.length <= l[0].s.cit.length + l[0].s.cli.length) l.pop(); // la anterior solo sirve si tiene más
     return { s: nuevo(), estado: 'danada', lang: hubo().l, leido: l, crudo: [a, b].filter(t => t?.trim()) };
   }
+  // Lo dañado se aparta también aquí: puede ser lo más nuevo, y el siguiente guardado va encima
+  for (const [k, t, o] of [['rota-a', a, A], ['rota-b', b, B]]) if (t?.trim() && !o) await escribe(k, t).catch(() => {});
   const usaA = A && (!B || (A.s.rev || 0) >= (B.s.rev || 0)); turno = usaA ? 'b' : 'a';
   const g = (usaA ? A : B).s, u = hubo(); return { s: g, estado: (u?.r && !g.cfg.demo ? (g.rev || 0) < u.r : (a && !A) || (b && !B)) ? 'recuperada' : 'bien' };
 }
+
+/** Lo que se apartó por dañado y todavía se puede leer, de lo más nuevo a lo más viejo. */
+export async function apartadas() { return (await Promise.all(['rota-a', 'rota-b'].map(lee))).map(t => t?.trim() && (abre(t) || rescata(t))).filter(o => o && o.s.cit.length + o.s.cli.length).sort((p, q) => q.cuando.localeCompare(p.cuando)); }
 
 let cola = Promise.resolve(), reloj = 0;
 export const estadoCopia = { dia: '', mal: false };

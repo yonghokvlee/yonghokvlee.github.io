@@ -36,3 +36,17 @@ test('un cuaderno escrito a la carrera: el día nunca se adivina', () => {
     ['월\n세시 최수민\n1월 4일\n열시 반 박지현\n다음주 화요일 2시 이영희', ['12-28 15 최수민', '01-04 10.5 박지현', '01-05 14 이영희'], 'ko'], ['Tuesday next week 4pm Cara\nJan 4\n10 Dee', ['01-05 16 Cara', '01-04 10 Dee'], 'en'],
   ]; for (const [t, q, l] of dias) assert.deepEqual(LU(t, l), q, t);
 });
+
+test('otras maneras de escribir el cuaderno: ninguna línea desaparece ni cae en otro día', () => {
+  const s = LIBRO(); s.srv.push({ id: 'c', n: 'Corte', dur: 45, col: 4, q: 0 }); s.eq = [{ id: 'y', n: 'Yo' }, { id: 'w', n: 'Wendy' }];
+  const V = txt => leeVarias(s, txt, '2026-12-30', { d: '2026-12-30', h: 795 }).map(c => c.falta || [c.d.slice(5), c.h / 60, c.n, c.eq && '@' + c.eq, c.q && 'Q' + c.q, c.ant && 'a' + c.ant, c.nota].filter(Boolean).join(' '));
+  for (const [t, q] of [
+    ['Lunes 4 - 9 Karla gel\nVie 8 - 3:30 Rosa', ['01-04 9 Karla', '01-08 15.5 Rosa']], ['*Lunes 4 de enero*\n9 Karla gel', ['01-04 9 Karla']], ['5-1-27\n10 Bety', ['01-05 10 Bety']], ['Lunes 4\n9 Ana\nMartez5\n10 Eva', ['01-04 9 Ana', '01-05 10 Eva']],
+    ['Lunes 5 de enero\n9 Karla', ['dia', 'dia']], ['Lunes pasado\n9 Karla', ['12-28 9 Karla']], ['Miercoles 6\n9 Ana\n7\n2 pm Rosa', ['01-06 9 Ana', 'dia', 'dia']], ['Lunes 21\n9 Ana', ['12-21 9 Ana']], ['Lunes 21 de diciembre\n9 Ana', ['12-21 9 Ana']],
+    ['[30/12/26 08:03] Lety: Viernes 8\n[30/12/26 08:04] Lety: 3 pm Karla gel', ['01-08 15 Karla']], ['[30/12/26 08:03] Lety: Para mañana\n[30/12/26 08:04] Lety: 3 pm Karla', ['12-31 15 Karla']], ['2027-01-06 15:00 Luz\n06-01-2027 5 pm Marta corte', ['01-06 15 Luz', '01-06 17 Marta']],
+    ['Lunes 4\n9 ~Karla gel~\n❌ 5 pm Paty\n1 pm X Luisa', ['tacha', 'tacha', 'tacha']], ['Lunes 11\n11 mañana Marta\n3 tarde Ana', ['01-11 11 Marta', '01-11 15 Ana']], ['Viernes 15\nMañana:\n10 Luz\nTarde:\n2 Ana', ['01-15 10 Luz', '01-15 14 Ana']], ['Hoy\n3 Ana\nMañana\n9 Eva', ['12-30 15 Ana', '12-31 9 Eva']],
+    ['Lunes 4\n4 1/2 Flor\n12 md Eva\n9 | Marta | corte', ['01-04 16.5 Flor', '01-04 12 Eva', '01-04 9 Marta']], ['WENDY:\n9 Marta', ['12-30 9 Marta @w']], ['Lunes 4\n2 pm Wendy: Rosa gel\nSilla 1\n3 - Karla\n3 Bea: gel', ['01-04 14 Rosa @w', 'nada', '01-04 15 Karla', '01-04 15 Bea']],
+    ['Lunes 4\n11 Domingo Pérez corte\n9 Julio corte\n4 pm Gelsy corte', ['01-04 11 Domingo Pérez', '01-04 9 Julio', '01-04 16 Gelsy']], ['Lunes 4\n9 Ana gel (trae diseño)\n10 Eva gel, confirmar\n11 Bea mechas', ['01-04 9 Ana Trae diseño', '01-04 10 Eva Confirmar', '01-04 11 Bea Mechas']],
+    ['Lunes 4\n9 Ana gel 85 quetzales\n10 Eva Q.60.00\n11 Bea gel abonó Q50\n2 Sol 150 pagado', ['01-04 9 Ana Q85', '01-04 10 Eva Q60', '01-04 11 Bea a50', '01-04 14 Sol Q150 Pagado']], ['Próxima semana\nLunes\n9 Ana', ['01-04 9 Ana']], ['martes 5 10 am Marta\n3 pm Ana', ['01-05 10 Marta', 'dia']],
+  ]) assert.deepEqual(V(t), q, t);
+});
