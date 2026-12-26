@@ -137,3 +137,8 @@ test("listas como las que de verdad circulan", () => {
 test("cada cuánto, dicho de muchas formas", () => {
   for (const [x, f] of [["Q300 biweekly", "q"], ["Q300 weekly", "s"], ["300 bi-weekly", "q"], ["Q300 every two weeks", "q"], ["Q300 monthly", "m"], ["300 cada quince días", "q"], ["300 por semana", "s"], ["300 al mes", "m"], ["300 mensuales", "m"], ["300 quincenales", "q"], ["Q300 격주", "q"], ["Q300 매주", "s"]]) { const r = read(`Office ${x}\n1. Ana\n2. Eva\n3. Leo`); eq([x, r.freq, r.amount, r.rows.length], [x, f, 300, 3]); }
 });
+test("saludos, formas de pago y números repetidos no son personas", () => {
+  const a = read("CUCHUBAL LAS CHULAS 💅\nBENDICIONES\n500 c/u quincenal\n🌷 15/dic Lety ✅✅\n🌷 31/dic Yoli\n🌷 15/ene Paty dio 200\n🌷 31/ene Mirna\nPuntualidad por favor chicas\nDepositar a doña Lety BI monetaria 123-004567-8"); eq([a.amount, a.start, names(a), a.rows[2].part], [500, "2026-12-15", ["Lety", "Yoli", "Paty", "Mirna"], 200]); assert.match(a.how, /Lety/);
+  const b = read("cuchubal d 300 quincenal\nLe toca el 31 a don Chepe\nYA PAGARON:\nMynor (depósito)\nKarla\nIngrid transferencia\nFALTAN:\ndon Chepe\nVilma debe 2 cuotas"); eq([b.name, b.amount, b.turn, names(b), b.marks, b.rows[4].late], ["Cuchubal", 300, 3, ["Mynor", "Karla", "Ingrid", "don Chepe", "Vilma"], 3, -2]);
+  eq(names(read("Cuchubal 250 quincenal\n1. Nancy x2\n2. Rosa\n3. Nancy\n4. Heidy\n5. Heidy 2do número\n6. Marielos 1/2 y Ana 1/2")), ["Nancy", "Rosa", "Nancy", "Heidy", "Heidy", "Marielos y Ana"]);
+});

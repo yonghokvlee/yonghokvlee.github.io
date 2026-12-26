@@ -8,7 +8,7 @@ const mon = s => MONTHS.findIndex(a => a.includes(s.slice(0, 3).toLowerCase()));
 const B = "(?<![\\p{L}\\d])"; // el \b de JavaScript no conoce las letras con tilde
 const re = (s, f = "iu") => new RegExp(s, f);
 const DATES = [
-  [re(`${B}(\\d{1,2})\\s*[°ºo]?\\s*(?:de\\s+|-\\s*)?${MES}(?:\\s*(?:de\\s+|del\\s+|,\\s*|-\\s*)?(20\\d\\d))?`), m => [+m[1], mon(m[2]), m[3]]],
+  [re(`${B}(\\d{1,2})\\s*[°ºo]?\\s*(?:de\\s+|[-/]\\s*)?${MES}(?:\\s*(?:de\\s+|del\\s+|,\\s*|-\\s*)?(20\\d\\d))?`), m => [+m[1], mon(m[2]), m[3]]],
   [re(`${B}${MES}\\s+(\\d{1,2})(?:st|nd|rd|th)?${"(?![\\d.])"}(?:,?\\s*(20\\d\\d))?`), m => [+m[2], mon(m[1]), m[3]]],
   [re(`${B}(\\d{1,2})[/-](\\d{1,2})(?:[/-](\\d{2,4}))?(?!\\d)`), m => [+m[1], m[2] - 1, m[3]]],
   [/(?:(20\d\d)년\s*)?(\d{1,2})월\s*(\d{1,2})일?/u, m => [+m[3], m[2] - 1, m[1]]],
@@ -21,12 +21,14 @@ const PHONE = /(\+\d[\d\s-]{8,}\d|(?<!\d)(?:502[\s-]?)?\d{4}[\s-]?\d{4}(?!\d))/;
 const AMOUNT = /(?<![\p{L}\d])Q\.?\s*(\d[\d,]*(?:\.\d{1,2})?)|(?<![\d/])(\d[\d,]*(?:\.\d{1,2})?)\s*(?:quetzales|q\b|gtq|케찰)/iu;
 /** Una cuota sin la Q: "500 c/u", "son 500 cada quincena", "cuota 500", "250 semanal", "250 x semana". */
 const BARE = /(?:(?:semanal|quincenal|mensual|(?:cada|por)\s+(?:semana|quincena|mes)|weekly|monthly|매주|격주|매달)(?!\p{L})\s*(?:de\s+)?(\d{2,}[\d,]*(?:\.\d{1,2})?)(?![\d/]|\s*(?:de\s|personas|n[uú]meros|people|명)))|(?<![\d/])(\d{2,}[\d,]*(?:\.\d{1,2})?)\s*(?=(?:(?:x|por|a la|al|cada|c?\/)\s*)?(?:semanal|semana(?!s)|quincenal|quincena(?!s)|quince(?!\p{L})|ocho d[ií]as|mensual|mes(?!\p{L}))|weekly|a week|per week|bi-?weekly|every two weeks|monthly|a month|per month|매주|격주|매달|매월)|(?<![\d/])(\d[\d,]*(?:\.\d{1,2})?)\s*(?:c\/u|cada|por persona|each|per person|씩)|(?:cuota|aporte|ponemos|son|amount|share)\s*(?:es|son|de|:)*\s*(?:de\s*)?(\d{2,}[\d,]*(?:\.\d{1,2})?)(?!\s*(?:personas|n[uú]meros|people|turnos))/iu;
-const PART = /(?:pag[oó]|puso|abon[oó]|di[oó]|paid)\s*(?:Q\.?\s*)?(\d[\d,]*(?:\.\d{1,2})?)|(?:Q\.?\s*)?(\d[\d,]*(?:\.\d{1,2})?)\s*냄/iu, GOT = /(?<!\p{L})(?:ya\s+)?(?:recibid[oa]|re[cs]i[bv]i[oó]?|re[cs]ibí|entregad[oa]|cobr[oó]|cobrad[oa]|received|got it|받음|받았음)(?!\p{L})/iu;
+const PART = /(?:pag[oó]|puso|abon[oó]|di[oó]|paid)\s*(?:Q\.?\s*)?(\d[\d,]*(?:\.\d{1,2})?)|(?:Q\.?\s*)?(\d[\d,]*(?:\.\d{1,2})?)\s*냄/iu, GOT = /(?<!\p{L})(?:ya\s+)?(?:recibid[oa]|re[cs]i[bv]i[oó]?|re[cs]ibí|entregad[oa]|cobr[oó]|cobrad[oa]|received|got it|일부만 받음|받음|받았음)(?!\p{L})/iu;
 const NUM = /^\s*(?:#|n[°ºo]\.?\s*)?(\d{1,2})\s*(?:\uFE0F?\u20E3|[.)°º-]|:)?\s*(?=[^\d\s/월])/iu;
 /** "4 y 7 Carmen": una persona con dos números. */
 const DOS = re(`^\\s*(\\d{1,2})\\s*(?:y|e|&|,|and|와|과)\\s*(\\d{1,2})\\s*[.):-]*\\s*(?=\\p{L})(?!${MES}|de\\s)`);
 const YO = /\(\s*(?:yo|me|나|저)\s*\)|(?<!\p{L})(?:yo merit[oa]|soy yo|mi turno|my turn)(?!\p{L})|(?<=\p{L}.*[\s,-])yo\s*$/iu;
 const COLA = /[\s,(-]+(?:lo\s+)?(?:de?l?\s+)?(?:la\s+)?(?:semana|quincena|mes|vez|cuota|turno)\s+(?:pasad[ao]|anterior)\)?\s*/iu;
+/** "Ingrid transferencia", "Mynor (depósito)": cómo pagó no es parte del nombre. */
+const via = l => { const x = l.replace(/[\s(,-]+(?:por\s+|en\s+|con\s+)?(?:transferencia|transf\.?|dep[oó]sito|efectivo|boleta(?:\s+\d+)?)\)?(?=\s*(?:$|[^\p{L}\d\s:]))/iu, " "); return x !== l && !/:/.test(l) && tidy(x.replace(NUM, "")).split(" ").length <= 4 ? x.trim() : l; };
 /** Notas que la gente deja junto al nombre. Van en minúscula: "Paga" con mayúscula puede ser un apellido. */
 const NOTA = /[\s,(–-]+(?:(?:me\s+|ya\s+)?(?:pagar?[aá]?|cambi[oóaá]|cambia|viene|trae|dice|dijo|avis[oó]|manda|queda|qued[oó]|entra|sale|est[aá]\s+(?:fuera|enferm[oa]|de viaje))|est[ae]\s+(?:semana|quincena|vez|mes)|la\s+(?:pasada|pr[oó]xima|otra)(?!\s+\p{Lu})|(?:para\s+)?(?:el|los)\s+(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|fin)|ma[nñ]ana|hoy|pendiente de)(?!\p{L}).*$/u;
 const AQUI = /👉|⬅|(?<!\p{L})(?:est[ae]\s+(?:semana|quincena|vez|mes)|le toca(?:\s+(?:hoy|ahora))?)(?!\p{L})/iu;
@@ -50,18 +52,19 @@ const tidy = s => s.replace(/[✅✔☑🗸👍❌✖⏳🚫❗⬅➡👉🎉�
 
 export function readList(text, now = new Date()) {
   const r = { name: "", amount: 0, freq: "", turn: null, rows: [], skipped: [], marks: 0, mismos: [], huecos: [], dudas: [], how: "" }; let dates = [], startDate = null;
-  const lines = text.split(/\n+/).map(l => l.replace(chatHead, "")).map(clean).filter(Boolean);
+  const lines = text.split(/\n+/).map(l => l.replace(chatHead, "")).map(clean).map(l => l.replace(/^(?:(?!\d|👉)[\p{Extended_Pictographic}\uFE0F\u200D]\s*)+(?=.*\p{L})/u, "")).map(via).filter(Boolean);
   let va = 0; const conNum = lines.map(l => { const k = +(l.match(NUM)?.[1] || 0), solo = k === va + 1 && va && !/\p{L}/u.test(takeDate(l)?.rest || "x"); if (!k || (startsWithDate(l) && !solo && !DOS.test(l))) return false; va = k; return true; }); // "5 Mar" después del 4 es Mar, no el 5 de marzo
   const nums = lines.filter((l, i) => conNum[i]).map(l => +l.match(NUM)[1]);
   for (const [i, l] of lines.entries()) { const k = +(l.match(NUM)?.[1] || 0); if (!conNum[i] && k && (k < Math.max(0, ...nums) || (conNum[i + 1] && +lines[i + 1].match(NUM)[1] === k - 1)) && !nums.includes(k) && !/\p{L}/u.test(takeDate(l)?.rest || "x") && nums.length > 2) { conNum[i] = true; nums.push(k); } } // en una lista de mayor a menor, "5 Mar" también es Mar
   const useNum = nums.length >= 2 && (nums.length * 2 >= lines.length || nums.every((n, i) => n === i + 1)); // una lista numerada manda: lo demás son avisos
+  const conDia = lines.filter((l, i) => !conNum[i] && takeDate(l)?.i < 3).length, soloDias = !useNum && conDia > 2 && conDia * 2 >= lines.length - 2; // si casi todos traen fecha, lo que no la trae es un saludo o un aviso
   let parte = 0; const llano = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\d ]/gu, "").replace(/\s+/g, " ").trim().toLowerCase();
   /** El renglón que ya está en la lista y al que se refiere una línea suelta: "Tía Chela 500 ✅". */
   const quien = l => { const x = llano(l) + " "; return r.rows.filter(y => llano(y.name) && x.startsWith(llano(y.name) + " ")).sort((a, b) => b.name.length - a.name.length)[0]; };
   const marca = (l, k) => { const s = tidy(l.replace(/^[-•·]\s*/, "").replace(NUM, "")); if (!s) return; let x = quien(s); if (!x) { const n = r.rows.length; addRow(s, l); x = r.rows[n]; if (!x) return; } if (k === 1 && !x.part) { if (!x.paid) r.marks++; x.paid = true; } if (k === 3) x.got = true; };
   for (const [i, raw] of lines.entries()) {
     const sec = raw.match(PARTE); if (sec) { parte = sec[1] ? 1 : sec[2] ? 2 : 3; sec[4].split(/\s*,\s*|\s+[ye]\s+(?=\p{Lu})/u).filter(Boolean).forEach(x => marca(x, parte)); continue; }
-    if (parte && !conNum[i] && !META.test(raw) && !AMOUNT.test(raw) && !CUENTA.test(raw)) { raw.split(/\s*,\s*|\s+[ye]\s+(?=\p{Lu})/u).forEach(x => marca(x, parte)); continue; }
+    if (parte && !conNum[i] && (!META.test(raw) || LATER.test(raw)) && !AMOUNT.test(raw) && !CUENTA.test(raw)) { raw.split(/\s*,\s*|\s+[ye]\s+(?=\p{Lu})/u).forEach(x => marca(x, parte)); continue; }
     if (parte && conNum[i] && !useNum) { marca(raw, parte); continue; }
     if (CUENTA.test(raw) && !conNum[i] && /\d{5,}/.test(raw)) { r.how ||= raw.slice(0, 120); continue; }
     const suelto = useNum && !conNum[i] && r.rows.length > 1 && quien(raw); if (suelto) { const n = r.rows.length; addRow(raw.replace(/^[-•·]\s*/, ""), raw, 0, suelto); r.rows.length = n; continue; }
@@ -69,19 +72,19 @@ export function readList(text, now = new Date()) {
     const dos = hasNum && raw.match(DOS); if (dos) { const n = r.rows.length; addRow(raw.replace(DOS, ""), raw, +dos[1]); if (r.rows.length > n) { const x = r.rows.at(-1); r.rows.push({ ...x, late: 0, short: 0, part: 0, num: +dos[2] }); r.mismos.push(x.name.toLowerCase()); if (x.paid) r.marks++; } continue; }
     const num = hasNum ? +raw.match(NUM)[1] : 0;
     let l = hasNum ? raw.replace(NUM, "") : raw.replace(/^[-•·]\s*/, "");
-    const meta = !hasNum && (useNum || META.test(l) || FREQ.some(([, x]) => x.test(l)));
+    const meta = !hasNum && (useNum || (soloDias && !(takeDate(l)?.i < 3) && !LATER.test(l) && !TICK.test(l)) || META.test(l) || FREQ.some(([, x]) => x.test(l)));
     if (meta) readMeta(l, i); else if (!useNum && l.includes(",") && l.replace(AMOUNT, "").includes(",") && !hasNum) l.split(/\s*,\s*|\s+[ye]\s+(?=\p{Lu})/u).forEach(x => addRow(x, raw)); else l.split(/\s*;\s*/).forEach(x => addRow(x, raw, num));
   }
   function readMeta(l, i) {
-    const toca = l.match(/(?:le toca a|toca a|turno de|sigue)\s*:?\s*(\p{Lu}[\p{L} ]{1,30}?)\s*(?=[.,:(!]|$)/iu); if (toca) r.toca ||= toca[1];
+    const toca = l.match(/(?:(?:le\s+)?toca(?:\s+el\s+\d+(?:\s+de\s+\p{L}+)?)?\s+a|turno de|sigue)\s*:?\s*(\p{Lu}[\p{L} ]{1,30}?)\s*(?=[.,:(!]|$)/iu); if (toca) r.toca ||= toca[1];
     let hit = !!toca, s = l;
-    const a = s.match(AMOUNT) || s.match(BARE); if (a) { if (!r.amount) r.amount = toNumber(a.slice(1).find(Boolean)); s = s.replace(a[0], " "); hit = true; }
+    const a = s.match(AMOUNT) || s.match(BARE) || (i < 2 && s.match(/(?:cuch\p{L}*|tanda).*?\sde?\s+(\d{2,}[\d,]*)(?!\d|\s*(?:de\s|personas|n[uú]meros|turnos))/iu)); if (a && /cuch|tanda/i.test(a[0]) && a[1]) a[0] = a[0].match(/de?\s+[\d,]+$/)?.[0] ?? a[0]; if (a) { if (!r.amount) r.amount = toNumber(a.slice(1).find(Boolean)); s = s.replace(a[0], " "); hit = true; }
     const f = FREQ.find(([, x]) => x.test(l)); if (f) { r.freq ||= f[0]; s = s.replace(/(?:(?:x|por|a la|al|cada|c?\/)\s*(?:semana|quincena|quince(?: d[ií]as)?|ocho d[ií]as|mes)(?!\p{L})|a week|per week|a month|per month)/iu, " ").replace(/(?:pago\s+)?(?:semanal(?:es)?|quincenal(?:es)?|mensual(?:es)?|weekly|biweekly|monthly|매주|격주|보름마다|매달)/iu, " ").replace(DIA, " "); hit = true; }
     const k = s.match(/turno\s+(\d{1,2})\s+de\s+\d{1,2}|turn\s+(\d{1,2})\s+of\s+\d{1,2}|\d{1,2}번 중 (\d{1,2})번째|(?:turno|turn)\s+([1-9]\d?)\s*$/iu); if (k) { r.turn = (k[1] || k[2] || k[3] || k[4]) - 1; s = s.replace(k[0], " "); hit = true; }
     const d = !k && takeDate(s); if (d) { if (/empie|empez|inici|start|begin|desde|시작/iu.test(s) || !startDate) startDate = d; s = d.rest; hit = true; }
     const list = s.match(/(?:participantes|integrantes|somos|members|명단)\s*:?\s*(.+)/iu);
     if (list && /,|\sy\s/.test(list[1])) return list[1].split(/\s*,\s*|\s+[ye]\s+/u).forEach(x => addRow(x, l));
-    const t = tidy(s.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, " ").replace(/[,.\s]+(?:empie[zc]|empe[zc]|inici)\p{L}*.*$/iu, " ").replace(/\d{1,2}\s+(?:personas|participantes|integrantes|people|members|명)(?!\p{L})|(?:cuota|aporte)s?(?:\s+de)?|cada (?:quien|uno)(?: pone)?|^\s*lista(?: del?)?(?=\s)|(?<!\p{L})(?:starts?|begins?|시작)(?!\p{L}).*$|\bde\s*$/giu, " ")); // lo que queda puede ser el nombre del cuchubal
+    const t = tidy(s.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, " ").replace(/[,.\s]+(?:empie[zc]|empe[zc]|inici)\p{L}*.*$/iu, " ").replace(/\d{1,2}\s+(?:personas|participantes|integrantes|people|members|명)(?!\p{L})|(?:cuota|aporte)s?(?:\s+de)?|cada (?:quien|uno)(?: pone)?|^\s*lista(?: del?)?(?=\s)|(?<!\p{L})(?:starts?|begins?|시작)(?!\p{L}).*$|\bde?\s*$/giu, " ")); // lo que queda puede ser el nombre del cuchubal
     if (!useNum && t.split(",").length > 2) return t.split(/\s*,\s*|\s+[ye]\s+(?=\p{Lu})/u).forEach(x => addRow(x, l));
     if (!r.name && (!k || k[4]) && (i === 0 || /cuch[uú]|tanda/iu.test(t)) && !/hola|buen[oa]s|empie|empez|somos|le toca|pagar/iu.test(t) && t.length > 2 && t.length <= 60) r.name = t[0].toUpperCase() + (t === t.toUpperCase() ? t.slice(1).toLowerCase() : t.slice(1)); else if (!hit && (!r.rows.length || /\d|[✅✔]/u.test(l))) r.skipped.push(l);
   }
@@ -91,7 +94,7 @@ export function readList(text, now = new Date()) {
     if ((m = s.match(/(?:dio|puso|pag[oó]|abon[oó]|paid|gave)\s+(?:la\s+)?(?:mitad|half)|(?:mitad|half)(?=\s*$)|절반(?:만)?\s*냄?/iu))) { row.part = -.5; s = s.replace(m[0], " "); }
     if ((m = s.match(PART))) { row.part = toNumber(m[1] || m[2]); s = s.replace(m[0], " ").replace(TICK, " "); }
     s = s.replace(/(?:por recibir|still to receive|받을 돈)\s*(?:Q\.?\s*)?[\d,.]*|le toc[oó](?!\p{L})/giu, " ");
-    if (!/re[cs]i[bv]i[oó]\s+\d/iu.test(s) && GOT.test(s)) { row.got = true; s = s.replace(GOT, " "); }
+    if (!/re[cs]i[bv]i[oó]\s+\d/iu.test(s) && GOT.test(s)) { row.got = true; s = s.replace(GOT, " ").replace(/(?<!\p{L})(?:una parte|part)\s*(?=\))/iu, ""); }
     if (CROSS.test(s)) s = s.replace(CROSS, " "); else if (TICK.test(s)) { row.paid = true; s = s.replace(TICK, " "); }
     s = s.replace(/^.*\(\s*(?:sigue|now|이후)\s+([^)]+)\)/iu, "$1");
     if (YO.test(s) && /\p{L}/u.test(tidy(s.replace(YO, " ")))) { row.yo = true; s = s.replace(YO, " "); }
@@ -101,21 +104,24 @@ export function readList(text, now = new Date()) {
     const nota = s.match(NOTA); if (nota && /\p{L}{2}/u.test(s.slice(0, nota.index))) { if (!AQUI.test(nota[0])) r.dudas.push(clean(raw)); s = s.slice(0, nota.index); }
     const p = s.match(PHONE); if (p) { row.phone = p[0].replace(/\D/g, ""); s = s.replace(p[0], " "); }
     const a = s.match(AMOUNT); if (a) { r.amount ||= toNumber(a[1] || a[2]); s = s.replace(a[0], " "); }
+    if (/\s(?:y|e)\s/i.test(s)) s = s.replace(/(?<=\p{L})\s+(?:1\/2|½)(?=\s|$)/gu, "");
     const d = takeDate(s); if (d) { row.date = d; s = d.rest; }
     const solo = s.match(/^(.*\p{L}.*?)[\s,:=-]+(\d{2,5}(?:\.\d{1,2})?)[\s\p{Extended_Pictographic}\uFE0F]*$/u); if (solo && !row.part) { row.solo = toNumber(solo[2]); s = solo[1]; }
     s = tidy(s.replace(/(?<!\p{L})(?:ya )?(?:recibe|recibi[oó]|le toca|receives|received|받을 차례)(?!\p{L})(?:\s+el)?|(?<!\p{L})el\s*$/giu, " "));
     if (!s && LATER.test(raw) && (NUM.test(raw) || row.date)) { s = "Pendiente"; row.late = row.short = 0; }
     const veces = s.match(/\s*\(?\s*(?:[x×]\s*([2-4])|([2-4]|dos|tres|two|three)\s+(?:n[uú]meros|turnos|numbers|turns))\s*\)?$/iu); if (veces) s = s.replace(veces[0], "");
-    const base = s.replace(/\s*\(?\s*(?:2|bis|segundo(?: n[uú]mero)?|2do\.?)\s*\)?$/iu, ""), twin = de || r.rows.find(x => x.name.toLowerCase() === base.toLowerCase()); if (twin) s = twin.name;
+    const base = s.replace(/\s*\(?\s*(?:2|bis|segundo(?: n[uú]mero)?|2do\.?(?: n[uú]mero)?|otro n[uú]mero)\s*\)?$/iu, ""), twin = de || r.rows.find(x => x.name.toLowerCase() === base.toLowerCase()); if (twin) s = twin.name;
     if (de) { if (row.paid && !de.paid) { de.paid = true; r.marks++; } return void Object.assign(de, { late: row.late || de.late, short: row.short || de.short, part: row.part || de.part, solo: row.solo || de.solo }); }
     if (twin && (row.late || row.short || row.part) && (note || !NUM.test(raw)) && !row.date) return void Object.assign(twin, { late: row.late || twin.late, short: row.short || twin.short, part: row.part || twin.part }); // una nota sobre alguien que ya está en la lista
     if (!/\p{L}/u.test(s)) return void (row.date && !startDate && (startDate = row.date));
     if (s.length > 40) s = s.replace(/\s*\(.*$/, ""); if (NUM.test(raw)) s = s.slice(0, 60).trim(); // con número, es una persona aunque el renglón sea largo
     if (!NUM.test(raw) && s.split(" ").filter(w => !/^(de|del|la|las|los|y)$/i.test(w)).length > 5 || s.length > 60) return void r.skipped.push(raw);
     if (row.paid && !row.part) r.marks++; if (row.part) row.paid = false; row.name = s; r.rows.push(row);
-    if (veces) for (let k = (r.mismos.push(s.toLowerCase()), CUANTAS(veces[1] || veces[2])); k > 1; k--) r.rows.push({ ...row, late: 0, short: 0, part: 0 });
+    if (veces) for (let k = (r.mismos.push(s.toLowerCase()), CUANTAS(veces[1] || veces[2])); k > 1; k--) r.rows.push({ ...row, late: 0, short: 0, part: 0, copia: 1 });
   }
 
+  // "Nancy x2" y además Nancy en dos renglones: son dos números, no tres.
+  r.rows = r.rows.filter(x => !x.copia || r.rows.filter(y => y.name.toLowerCase() === x.name.toLowerCase() && !y.copia).length < 2); r.marks = r.rows.filter(x => x.paid).length;
   // El número escrito manda sobre el orden de los renglones: en el chat la gente se agrega donde puede.
   const ns = r.rows.map(x => x.num); if (r.rows.length > 1 && ns.every(Boolean)) {
     const unicos = new Set(ns).size === ns.length; if (unicos && ns.some((n, i) => i && n < ns[i - 1])) { r.rows.sort((a, b) => a.num - b.num); r.orden = true; }
@@ -130,7 +136,7 @@ export function readList(text, now = new Date()) {
   if (r.turn === null && r.rows.filter(x => x.aqui).length === 1) r.turn = r.rows.findIndex(x => x.aqui);
   if (r.toca && r.turn === null) { const k = r.rows.findIndex(x => llano(x.name) === llano(r.toca) || llano(r.toca).startsWith(llano(x.name) + " ")); if (k >= 0) r.turn = k; }
   if (r.meses?.length > 1) r.freq ||= "m"; if (r.meses?.length === r.rows.length && r.rows.length > 1 && !r.rows.some(x => x.date)) { const y = now.getFullYear() + (r.meses[0] - now.getMonth() > 6 ? -1 : now.getMonth() - r.meses[0] > 6 ? 1 : 0); r.start = isoDate(new Date(y, r.meses[0] + 1, 0, 12)); }
-  for (const x of r.rows) { delete x.num; delete x.solo; delete x.aqui; delete x.mismo; }
+  for (const x of r.rows) { delete x.num; delete x.solo; delete x.aqui; delete x.mismo; delete x.copia; }
   // Los que ya traen fecha mandan sobre lo demás.
   const dated = r.rows.filter(x => x.date); if (dated.length === r.rows.length && dated.length > 1) dates = dated.map(x => x.date); else if (r.rows[0]?.date) startDate = r.rows[0].date;
   if (!dates.length && !startDate && r.freq === "s") { const m = text.match(DIA)?.[0].match(/\s(\p{L}{3})/u)?.[1].toLowerCase(), w = DIAS.findIndex(x => x.includes(m)); if (w >= 0) r.start = isoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + (w - now.getDay() + 7) % 7, 12)); }

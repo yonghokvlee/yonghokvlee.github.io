@@ -1,6 +1,6 @@
 // La hoja del cuchubal: una sola imagen con todo lo que el grupo pregunta. A quién le toca, cuándo recibe cada quien, quién puso y quién falta.
 import { debts, receiver, pot, money, finished, received, daysLeft, shorts, seats, tally, fee, overdue } from "./logic.js";
-import { pending, news, drawText, debtText, shortLines, day, nombre as rotulo, idos } from "./msg.js";
+import { pending, news, drawText, debtText, shortLines, day, nombre as rotulo, idos, pone } from "./msg.js";
 const C = { ink: "#221A1D", soft: "#6B5E62", line: "#E3DADD", grana: "#7A1730", pale: "#F7EEF0", off: "#E3DADD", ok: "#1E6B45", due: "#9A4A00" };
 const F = "'Alegreya Sans','Noto Sans KR','Noto Sans',system-ui,sans-serif", W = 1080, P = 64;
 
@@ -32,7 +32,7 @@ export function drawCard(cv, g, t, { names = true } = {}) {
   // La lista
   const gap = 40, cw = (W - 2 * P - gap * (cols - 1)) / cols, one = cols === 1, z = one ? 54 : cols === 2 ? 40 : 30, SW = 230, DX = SW + 20;
   for (let k = 0; k < cols; k++) if (one) { txt(t.colGets, P + cw - (some || soon ? DX : 0), HEAD + QUE + 56, 38, C.soft, 500, 240, "right"); if (some || soon) txt(t.cuota, P + cw, HEAD + QUE + 56, 38, C.soft, 500, SW, "right", 24); }
-  if (!end) txt(t.dueBy(money(fee(g)), day(g, g.round, t)), P, HEAD + 68, 50, C.ink, 800, W - 2 * P, "left", 36);
+  if (!end) txt(pone(g, t), P, HEAD + 68, 50, C.ink, 800, W - 2 * P, "left", 36);
   if (!one) txt(t.fechaCol, P, HEAD + QUE + 56, 36, C.soft);
   for (const s of seats(g)) {
     const { i, q, first, falta, parte, ok: puso } = s, quien = rotulo(s, t), X = P + Math.floor(i / rows) * (cw + gap), Y = TOP + (i % rows) * rh, b = Y + rh * .64;
@@ -43,11 +43,13 @@ export function drawCard(cv, g, t, { names = true } = {}) {
       const dx = some || soon ? DX : 0, nameMax = cw - dx - 185 - z * 1.4; nombre(quien, x, b, z, nameMax, i === g.round ? 800 : 500, !!(d || corto));
       if (d) txt(debtText(g, d, t), x, b + 28, 40, mora ? C.due : C.soft, mora ? 800 : 500, nameMax + 170, "left", 32); else if (corto) txt(t.porRecibir(money(corto.a)), x, b + 28, 40, C.ink, 500, nameMax, "left", 32);
       txt(day(g, i, t), X + cw - dx, b - (d ? 16 : 0), 46, i < g.round ? C.soft : C.ink, 500, 175, "right", 34);
-      if (puso) tick(c, X + cw - 50, b - 17, 46, C.ok); else if (dice) txt(parte ? t.missing(money(falta)) : t.solo, X + cw, b, 46, late ? C.due : C.soft, late ? 800 : 500, SW, "right", 34); else if (names && parte) txt(t.putP(money(parte)), X + cw, b, 44, C.soft, 500, SW, "right", 34);
+      if (puso) tick(c, X + cw - 50, b - 17, 46, C.ok); else if (dice) txt(parte || d ? t.missing(money(falta)) : t.solo, X + cw, b, 46, late ? C.due : C.soft, late ? 800 : 500, SW, "right", 34); else if (names && parte) txt(t.putP(money(parte)), X + cw, b, 44, C.soft, 500, SW, "right", 34);
     } else {
-      const st = d ? (mora ? t.debeC : t.missing)(money(d.a + (late ? falta : 0))) : dice ? (parte ? t.missing(money(falta)) : t.solo) : names && parte ? t.putP(money(parte)) : "", dt = day(g, i, t), z2 = z * .86;
-      txt(quien, x, b - 14, z, C.ink, i === g.round ? 800 : 500, cw - z * 1.4 - (puso ? 44 : 0), "left", z * .75); if (puso) tick(c, X + cw - 34, b - 20, 30, C.ok);
-      const dw = txt(dt, x, b + 21, z2, C.soft, 500, cw * .4, "left", z * .7); if (st) txt(st, X + cw, b + 21, z2, mora || late ? C.due : C.soft, mora || late ? 800 : 500, cw - z * 1.4 - dw - 14, "right", z * .65);
+      // Lo de antes y lo de este turno van en renglones aparte: juntos en una sola cantidad, cada quien entiende otra cosa.
+      const st = dice ? (parte || d ? t.missing(money(falta)) : t.solo) : names && parte ? t.putP(money(parte)) : "", dt = day(g, i, t), z2 = z * .86, viejo = d ? t.deAntes(money(d.a)) : ""; font(z2, 800); const vw = d ? Math.min(cw * .5, c.measureText(viejo).width) + 12 : 0;
+      txt(quien, x, b - 14, z, C.ink, i === g.round ? 800 : 500, cw - z * 1.4 - (puso && !d ? 44 : vw), "left", z * .75);
+      if (d) txt(viejo, X + cw, b - 14, z2, mora ? C.due : C.soft, mora ? 800 : 500, vw, "right", z * .6); if (puso) tick(c, X + cw - 34, b + (d ? 14 : -20), 30, C.ok);
+      const dw = txt(dt, x, b + 21, z2, C.soft, 500, cw * .4, "left", z * .6); if (st) txt(st, X + cw, b + 21, z2, late ? C.due : C.soft, late ? 800 : 500, cw - z * 1.4 - dw - 14, "right", z * .65);
     }
     c.fillStyle = C.line; c.fillRect(X, Y + rh - 2, cw, 2);
   }
