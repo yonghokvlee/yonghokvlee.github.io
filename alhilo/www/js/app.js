@@ -18,8 +18,8 @@ try {
 } catch { /* datos dañados: se empieza limpio */ }
 // Lo que alguien revisó vale para esas medidas: si cambian, el tramo vuelve a ser de ejemplo hasta preguntar otra vez
 const huella = o => { const b = S.lista.find(x => x.id === o.para), { a, b: b2, largo, piezas, varilla, varillas, estribo, cada, traslape, forma } = o; return [a, b2, largo, piezas / (b?.n || 1), varilla, varillas, estribo, cada, traslape, forma || 'recto', o.que === 'cimiento' ? b?.t.bajo : 0].join(); };
-const marcar = (o, v) => { if (v) { delete o.ej; o.vio = v; o.visto = huella(o); } else { o.ej = true; delete o.vio; delete o.visto; } };
-function caducar() { let n = 0; for (const x of S.lista) if (x.t.vio && x.t.visto !== huella(x.t)) { marcar(x.t); n++; if (S.ed.columna === x.id) { marcar(S.t.columna); const c = document.querySelector('[data-c=mia]'); if (c) c.checked = false; } } if (n) setTimeout(() => aviso(t('caduco')), 60); }
+const marcar = (o, v) => { if (v) { delete o.ej; o.vio = v; o.visto = huella(o); } else { o.ej = true; delete o.vio; delete o.visto; } delete o.vuelve; };
+function caducar() { let n = 0; for (const x of S.lista) if (x.t.vuelve?.visto === huella(x.t)) { marcar(x.t, x.t.vuelve.vio); if (S.ed.columna === x.id) marcar(S.t.columna, x.t.vio); } else if (x.t.vio && x.t.visto !== huella(x.t)) { const { vio, visto } = x.t; marcar(x.t); x.t.vuelve = { vio, visto }; n++; if (S.ed.columna === x.id) { marcar(S.t.columna); const c = document.querySelector('[data-c=mia]'); if (c) c.checked = false; } } if (n) setTimeout(() => aviso(t('caduco')), 60); }
 const guardar = () => { const x = enlazado(); if (x) { const antes = x.t; x.t = structuredClone(T()); seguir(x, antes); } caducar(); const ob = S.obras?.find(o => o.id === S.obra); if (ob) Object.assign(ob, { lista: S.lista, comprado: S.comprado, pide: S.pide }); try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch { /* sin espacio */ } };
 S.ed ??= {}; poner(S.lang); ponerPais(S.pais); C.ponerSaco(S.saco);
 
@@ -75,7 +75,9 @@ const FOTO = id => (esLam(id) ? 'lamina' : esBlock(id) && id.endsWith('m') ? 'me
 const foto = id => `<img src="${IMG(FOTO(id))}" alt="" width="56" height="56">`;
 
 // ---------- Inicio ----------
-const cima = () => `<header><b class="marca">Al Hilo</b>${S.obras.length > 1 ? `<button class="enobra" data-a="obras"><span>${esc(nombreObra(obra()))}</span>${icono('abajo')}</button>` : ''}<button class="ic lis" data-a="ir" data-v="lista" aria-label="${t('lista')}">${icono('lista')}${S.lista.length ? `<em>${S.lista.length}</em>` : ''}</button>${ajustesB()}</header>
+// Cimiento, columnas y soleras de un cuarto no cuentan como otro trabajo
+const cuantosTrabajos = () => S.lista.filter(x => !(esTramo(x) && S.lista.some(b => b.id === x.t.para))).length;
+const cima = () => `<header><b class="marca">Al Hilo</b>${S.obras.length > 1 ? `<button class="enobra" data-a="obras"><span>${esc(nombreObra(obra()))}</span>${icono('abajo')}</button>` : ''}<button class="ic lis" data-a="ir" data-v="lista" aria-label="${t('lista')}">${icono('lista')}${S.lista.length ? `<em>${cuantosTrabajos()}</em>` : ''}</button>${ajustesB()}</header>
   <div class="modos" role="group" aria-label="${t('que')}">${['cuarto', 'pared', 'otro'].map(m => `<button data-a="modo" data-v="${m}" aria-pressed="${m === S.modo}">${t('m_' + m)}</button>`).join('')}</div>`;
 function pintarInicio() {
   if (S.modo === 'otro') pintarOtro(); else { S.activo = S.modo; if (S.modo === 'cuarto') pintarCuarto(); else pintarCalcular(); }
@@ -130,10 +132,10 @@ const LIMC = { largo: [1, 30], ancho: [1, 20], alto: [1, 6] };
 const ponerC = (k, v) => { T().medida = true; T()[k] = +Math.min(LIMC[k][1], Math.max(LIMC[k][0], v)).toFixed(2); ps = null; };
 function mosaico() {
   const u = app.querySelector('.mosaico'); if (!u) return; const xs = conjunto(), m = todo(xs), me = deEjemplo(xs), ids = C.ORDEN.filter(i => m[i]), firma = ids.join();
-  const es = estado(), solo = (C.calcular({ ...T(), bajo: es ? 0 : T().bajo }).m.cemento || 0) * (enlazado()?.n || 1), lleno = es === 1 ? m.cemento : juntos(conjunto(true)).cemento;
+  const es = estado(), solo = (C.calcular({ ...T(), bajo: es ? 0 : T().bajo }).m.cemento || 0) * (enlazado()?.n || 1), lleno = es === 1 ? m.cemento : restar(juntos(conjunto(true)), conjunto(true)).cemento;
   for (const b of app.querySelectorAll('.entero button')) { const n = C.comprar('cemento', +b.dataset.v ? lleno : solo); b.setAttribute('aria-pressed', +b.dataset.v === es); b.lastChild.textContent = t('desacos', n, unidad('cemento', n)); }
   if (u.dataset.f !== firma) { u.dataset.f = firma; u.innerHTML = ids.map(id => `<li data-id="${id}">${foto(id)}<b></b><span>${nom(id)}</span></li>`).join(''); }
-  const e = enlazado(), con = e && [...new Set(S.lista.filter(x => x.t.para === e.id).map(x => t('q_' + (x.t.que || 'columna')).toLowerCase()))].join(', '), em = app.querySelector('.lis em'); app.querySelector('.jale').textContent = t(con ? 'solotodo' : e ? 'solo' : 'jale', con); if (em) em.textContent = S.lista.length;
+  const e = enlazado(), con = e && [...new Set(S.lista.filter(x => x.t.para === e.id).map(x => t('q_' + (x.t.que || 'columna')).toLowerCase()))].join(', '), em = app.querySelector('.lis em'); app.querySelector('.jale').textContent = t(con ? 'solotodo' : e ? 'solo' : 'jale', con); if (em) em.textContent = cuantosTrabajos();
   avisarFalta(); const p = K.puestos(T()), j = T(), c = $('#n-caben'), al = $('#n-alta'); if (c) c.textContent = p.puertas < j.puertas || p.ventanas < j.ventanas ? t('caben', p.puertas, p.ventanas) : '';
   if (al) al.textContent = j.techo ? t('alta', num(j.alto + K.subida(j))) + (techoLargo(j) ? ' ' + t('techolargo') : '') : '';
   for (const li of u.children) { const id = li.dataset.id; li.className = me[id] ? 'ej' : ''; const n = C.comprar(id, m[id]), b = li.querySelector('b'), h = `${cantidad(id, n)}<i> ${unidad(id, n)}</i>`; if (b.dataset.h !== h) { b.className = n > 999 ? 'mil' : ''; b.innerHTML = b.dataset.h = h; } }
@@ -317,7 +319,7 @@ function nombre(x, corto) {
   if (j.tipo === 'columna') { const q = j.que || 'columna', h = j.varilla ? `, ${t('conhierro', j.varillas, PULG[j.varilla])}` : '', e = j.estribo && j.cada ? `, ${t(q === 'cimiento' && j.forma !== 'cerrado' ? 'coneslabon' : 'conestribo', PULG[j.estribo], j.cada)}` : ''; return `${j.piezas > 1 ? t('varias_' + q, j.piezas) : t('q_' + q)} ${j.a} × ${j.b} cm, ${(j.que || 'columna') !== 'columna' && S.lista.some(b => b.id === j.para && b.t.tipo === 'cuarto') ? t('contorno', met(j.largo)) : met(j.largo) + ' m'}${corto === true ? '' : h + e}${corto !== true && j.traslape && j.varilla ? `, ${t('contraslape', j.traslape)}` : ''}${S.lista.filter(esBase).length > 1 && S.lista.some(b => b.id === j.para) ? ` (${corta(S.lista.find(b => b.id === j.para))})` : ''}`; }
   if (j.tipo === 'cuarto') { for (const k of ['piso', 'techo', 'repello', 'ceramica']) if (j[k]) v.push(t('p_' + k).toLowerCase()); if (j.bajo) v.push(t('conbajo', j.bajo)); const q = K.puestos(j); n('puerta', q.puertas); n('ventana', q.ventanas); return `${t('cuarto')} ${met(j.largo)} × ${met(j.ancho)} × ${met(j.alto)} m${v.length ? ': ' + v.join(', ') : ''}`; }
   for (const k of ['puerta', 'ventana']) n(k, (j.vanos || []).filter(o => (o.y > 0) === (k === 'ventana')).length);
-  if (j.tipo === 'pared' && j.bajo) v.push(t('conbajo', j.bajo)); if (j.grueso) v.push(t('degrueso', met(j.grueso))); if (j.varilla) v.push(t('hierrocada', PULG[j.varilla], j.cada)); if (j.mezcla && j.mezcla !== C.NUEVO[j.tipo]().mezcla) v.push(prop(j.mezcla));
+  if (j.tipo === 'pared' && j.block) v.push(t(j.block).toLowerCase()); if (j.tipo === 'pared' && j.bajo) v.push(t('conbajo', j.bajo)); if (j.grueso) v.push(t('degrueso', met(j.grueso))); if (j.varilla) v.push(t('hierrocada', PULG[j.varilla], j.cada)); if (j.mezcla && j.mezcla !== C.NUEVO[j.tipo]().mezcla) v.push(prop(j.mezcla));
   return `${t(j.tipo)} ${met(j.largo)} × ${met(j.alto ?? j.ancho)} m${v.length ? ': ' + v.join(', ') : ''}`;
 }
 const cuantos = x => (esTramo(x) ? x.t.piezas * x.n : x.n);
@@ -338,7 +340,19 @@ function hojaObras() {
 const signo = () => (S.pais === 'gt' ? 'Q' : '');
 // Todo junto, ya con los blocks de columnas y soleras descontados si la persona lo pidió
 const juntos = xs => C.juntar(xs.map(x => ({ ...x.t, veces: x.n }))), descuenta = (xs, o = obra()) => o.descuenta ?? xs.some(x => x.t.entero);
-const todo = (xs = S.lista, o = obra()) => { const m = juntos(xs); if (descuenta(xs, o)) for (const [id, q] of Object.entries(huecos(xs))) if (m[id]) m[id] -= Math.min(q, m[id] - 1); return m; };
+const todo = (xs = S.lista, o = obra()) => { const m = juntos(xs); return descuenta(xs, o) ? restar(m, xs) : m; };
+// Donde va una columna o solera no hay block ni sabieta
+function restar(m, xs) {
+  for (const [id, q] of Object.entries(huecos(xs))) if (m[id]) m[id] -= Math.min(q, m[id] - 1);
+  const s = sinSabieta(xs); for (const id of ['cemento', 'arena']) if (m[id]) m[id] = Math.max(0.01, m[id] - s[id]); return m;
+}
+function sinSabieta(xs = S.lista) {
+  const r = { cemento: 0, arena: 0 };
+  for (const b of xs.filter(esBase)) {
+    const q = huecoDe(b, xs); if (!q) continue; const { m, d } = C.calcular(b.t), w = C.calcular({ tipo: 'pared', largo: 4, alto: 2, block: b.t.block, mezcla: b.t.mezcla || 'm13', vanos: [] }).m, c = (d.cemento?.paredes ?? m.cemento) * Math.min(1, q / b.n / (m[b.t.block] || 1)) * b.n;
+    r.cemento += c; r.arena += c * w.arena / w.cemento;
+  } return r;
+}
 // Lo que la cuenta no trae: se dice en la pantalla, en la lista y en lo que se manda. Cada cuarto o pared se revisa por separado
 const PARTES = ['cimiento', 'columna', 'solera'], esBase = x => ['cuarto', 'pared'].includes(x.t.tipo), esTramo = x => x.t.tipo === 'columna';
 const corta = x => `${t(x.t.tipo === 'pared' ? 'm_pared' : x.t.tipo).toLowerCase()} ${met(x.t.largo)} × ${met(x.t.ancho ?? x.t.alto)}`;
@@ -358,7 +372,8 @@ function falta(xs = S.lista, corto = false) {
 }
 // Los blocks no se descuentan donde van columnas y soleras: se dice cuántos podrían sobrar
 // Lo que ocupan columnas y soleras se descuenta del block de su propio cuarto
-function huecos(xs = S.lista) { const r = {}; for (const b of xs.filter(esBase)) { const n = xs.filter(x => esTramo(x) && x.t.que !== 'cimiento' && x.t.para === b.id).reduce((a, x) => a + ((x.t.que || 'columna') === 'columna' ? x.t.a : x.t.b) / 100 * x.t.largo * x.t.piezas * x.n / 0.08, 0); r[b.t.block] = (r[b.t.block] || 0) + n; } for (const k in r) r[k] = Math.floor(r[k]); return r; }
+const huecoDe = (b, xs) => xs.filter(x => esTramo(x) && x.t.que !== 'cimiento' && x.t.para === b.id).reduce((a, x) => a + ((x.t.que || 'columna') === 'columna' ? x.t.a : x.t.b) / 100 * x.t.largo * x.t.piezas * x.n / 0.08, 0);
+function huecos(xs = S.lista) { const r = {}; for (const b of xs.filter(esBase)) r[b.t.block] = (r[b.t.block] || 0) + huecoDe(b, xs); for (const k in r) r[k] = Math.floor(r[k]); return r; }
 const sobranBlocks = (xs = S.lista) => Object.values(huecos(xs)).reduce((a, n) => a + n, 0);
 function masEstructura(xs) { const f = falta(xs), qs = xs.some(esBase) ? PARTES.filter(q => carece(xs, q).length) : []; return f ? `<div class="ojo"><p>${f} ${t('segunplano')}</p>${qs.length ? `<div class="mases">${qs.map(q => `<button data-a="estructura" data-v="${q}">${icono('mas')}${t('q_' + q)}</button>`).join('')}</div>` : ''}</div>` : ''; }
 // En las pantallas de cálculo solo cuenta lo que se está viendo y los tramos que se hicieron para eso
@@ -392,6 +407,7 @@ function aparteCemento() {
 }
 function desglose() {
   const o = {}, suma = (k, n) => { if (n) o[k] = (o[k] || 0) + n; }, u = S.lang === 'ko' ? '포' : ''; for (const x of S.lista) { const { m, d } = C.calcular(x.t); if (d.cemento) for (const [k, n] of Object.entries(d.cemento)) suma(t('g_' + k), n * x.n); else suma(t(esTramo(x) ? 'q_' + (x.t.que || 'columna') : x.t.tipo === 'pared' ? 'g_paredes' : x.t.tipo === 'piso' || x.t.tipo === 'repello' ? 'g_' + x.t.tipo : x.t.tipo).toLowerCase(), (m.cemento || 0) * x.n); }
+  const sp = descuenta(S.lista) ? sinSabieta().cemento : 0; if (o[t('g_paredes')]) o[t('g_paredes')] -= sp;
   return `<p class="desglose">${t('esta')} ${Object.entries(o).map(([k, n]) => `${k} ${num(n, 1)}${u}`).join(' · ')}</p><p class="veredicto" aria-live="polite">${veredicto()}</p>`;
 }
 // Qué quiere decir la diferencia: con qué trabajos cuadraría lo que le pidieron
@@ -407,11 +423,12 @@ function veredicto0(corto) {
   return t(p < suma(ex) ? 'v_entre' : 'v_mucho', los(ex), N(suma(ex))) + ej(ex);
 }
 const aCasillas = k => { const i = app.querySelector(`[data-${k}]`), m = app.querySelector(viejo() ? '.ejs + .ejs, .ejs' : '.marque'); scrollTo(0, i && m ? m.getBoundingClientRect().top + scrollY - (app.querySelector('header')?.offsetHeight || 64) - 8 : 0); i?.focus({ preventScroll: true }); };
+const basesDe = id => S.lista.filter(x => esBase(x) && x.t.block === id);
 const hils = k => t(k === 1 ? 'hil1' : 'hils', k);
 // Los blocks de más casi siempre son hiladas: las que van bajo el piso o una pared más alta
-function veredictoBlock(id, n) { const p = S.pide[id], bs = S.lista.filter(esBase); if (!p || viejo() || lineaPide(id, n) === t('parecido') || !bs.length) return ''; const h = bs.reduce((a, x) => a + hilada(x.t) * x.n, 0), k = Math.max(1, Math.round(Math.abs(p - n) / h)); return p > n ? t('b_mas', hils(k), h) + (bs.some(x => !x.t.bajo) ? ' ' + t('b_bajo') : '') : t('b_menos', hils(k), h) + (bs.some(x => x.t.bajo && Math.abs(n - p - hilada(x.t) * x.t.bajo * x.n) < hilada(x.t) * x.n) ? ' ' + t('b_sinbajo') : ''); }
+function veredictoBlock(id, n) { const p = S.pide[id], bs = basesDe(id); if (!p || viejo() || lineaPide(id, n) === t('parecido') || !bs.length) return ''; const h = bs.reduce((a, x) => a + hilada(x.t) * x.n, 0), k = Math.max(1, Math.round(Math.abs(p - n) / h)); return p > n ? t('b_mas', hils(k), h) + (bs.some(x => !x.t.bajo) ? ' ' + t('b_bajo') : '') : t('b_menos', hils(k), h) + (bs.some(x => x.t.bajo && Math.abs(n - p - hilada(x.t) * x.t.bajo * x.n) < hilada(x.t) * x.n) ? ' ' + t('b_sinbajo') : ''); }
 // Una pregunta ya escrita, en el idioma de quien hizo la cuenta
-const textoPregunta = () => en(() => { const m = todo(), ls = C.ORDEN.filter(id => m[id] && S.pide[id] && lineaPide(id, C.comprar(id, m[id])) !== t('parecido')).map(id => { const n = C.comprar(id, m[id]); return `${nom(id)}: ${t('usteddijo', cantidad(id, S.pide[id]), cantidad(id, n))}${esBlock(id) && S.lista.some(esBase) ? ` (${t(S.pide[id] > n ? 'p_hmas' : 'p_hmenos', hils(Math.max(1, Math.round(Math.abs(S.pide[id] - n) / S.lista.filter(esBase).reduce((a, x) => a + hilada(x.t) * x.n, 0)))))})` : ''}`; }), ex = aparteCemento().map(([k]) => k), dif = S.pide.cemento && lineaPide('cemento', C.comprar('cemento', m.cemento || 0)) !== t('parecido') ? S.pide.cemento - m.cemento : C.ORDEN.reduce((a, id) => a + (m[id] && S.pide[id] ? Math.sign(S.pide[id] - C.comprar(id, m[id])) : 0), 0); if (S.lista.some(x => esBase(x) && !x.t.bajo)) ex.push(t('f_bajo')); const partes = S.lista.filter(x => esTramo(x)), sinN = Object.keys(S.pide).length > 1 ? C.ORDEN.filter(id => /^v\d/.test(id) && m[id] && !S.pide[id]).map(nom) : []; return [t('p_hola', S.lista.filter(x => !esTramo(x)).map(nombre).join('; ')), '', ...ls, ...(veredicto(true) ? [veredicto(true)] : []), '', ...(porRevisar().length || new Set(C.ORDEN.filter(id => m[id] && S.pide[id]).map(id => Math.sign(S.pide[id] - C.comprar(id, m[id]))).filter(Boolean)).size > 1 ? [t('p_medidas')] : []), dif < 0 ? t('p_fuera') : ex.length ? t('p_incluye', ex.join(', ')) : t('p_resto'), ...(sinN.length ? [t('p_sinhierro', sinN.join(', '))] : []), ...(partes.length ? ['', t(porRevisar().length ? 'p_use' : 'p_use2'), ...partes.map(x => `• ${nombre(x)}${x.t.ej ? ` (${t('ejemplo1').toLowerCase()})` : ''}`)] : [])].join('\n'); });
+const textoPregunta = () => en(() => { const m = todo(), ls = C.ORDEN.filter(id => m[id] && S.pide[id] && lineaPide(id, C.comprar(id, m[id])) !== t('parecido')).map(id => { const n = C.comprar(id, m[id]); return `${nom(id)}: ${t('usteddijo', cantidad(id, S.pide[id]), cantidad(id, n))}${basesDe(id).length ? ` (${t(S.pide[id] > n ? 'p_hmas' : 'p_hmenos', hils(Math.max(1, Math.round(Math.abs(S.pide[id] - n) / basesDe(id).reduce((a, x) => a + hilada(x.t) * x.n, 0)))))})` : ''}`; }), ex = aparteCemento().map(([k]) => k), dif = S.pide.cemento && lineaPide('cemento', C.comprar('cemento', m.cemento || 0)) !== t('parecido') ? S.pide.cemento - m.cemento : C.ORDEN.reduce((a, id) => a + (m[id] && S.pide[id] ? Math.sign(S.pide[id] - C.comprar(id, m[id])) : 0), 0); if (S.lista.some(x => esBase(x) && !x.t.bajo)) ex.push(t('f_bajo')); const partes = S.lista.filter(x => esTramo(x)), sinN = Object.keys(S.pide).length > 1 ? C.ORDEN.filter(id => /^v\d/.test(id) && m[id] && !S.pide[id]).map(nom) : []; return [t('p_hola', S.lista.filter(x => !esTramo(x)).map(nombre).join('; ')), '', ...ls, ...(veredicto(true) ? [veredicto(true)] : []), '', ...(porRevisar().length || new Set(C.ORDEN.filter(id => m[id] && S.pide[id]).map(id => Math.sign(S.pide[id] - C.comprar(id, m[id]))).filter(Boolean)).size > 1 ? [t('p_medidas')] : []), dif < 0 ? t('p_fuera') : ex.length ? t('p_incluye', ex.join(', ')) : t('p_resto'), ...(sinN.length ? [t('p_sinhierro', sinN.join(', '))] : []), ...(partes.length ? ['', t(porRevisar().length ? 'p_use' : 'p_use2'), ...partes.map(x => `• ${nombre(x)}${x.t.ej ? ` (${t('ejemplo1').toLowerCase()})` : ''}`)] : [])].join('\n'); });
 // Cemento que sí está en esta cuenta y que el otro pudo dejar fuera
 function dentroCemento() {
   const o = [], c = xs => juntos(xs).cemento || 0, ts = q => S.lista.filter(x => esTramo(x) && q.includes(x.t.que || 'columna')), a = c(ts(['cimiento'])), b = c(ts(['columna', 'solera'])); if (a) o.push([t('q_cimiento').toLowerCase(), a]); if (b) o.push([['columna', 'solera'].filter(q => ts([q]).length).map(q => t(q === 'columna' ? 'f_columnas' : 'f_soleras')).join(', '), b]);
@@ -454,6 +471,7 @@ function partesEj(xs = S.lista.filter(deMuestra)) {
 const cajaEjemplo = () => (S.lista.some(deMuestra) ? `<div class="ojo ejs"><p>${t('ejcaja', partesEj())}</p><div class="mases"><button data-a="revisar">${t('revisar')}</button></div></div>` : deEstructura().length ? `<div class="ojo ejs"><p>${sello()}</p><button class="enl" data-a="revisar">${t('revisar')}</button></div>` : '');
 // Lo que la ferretería lee arriba: de ejemplo, o quién dijo que esas son
 const sello = () => [S.lista.some(deMuestra) ? t('s_ejemplo', partesEj()) : '', ...['alb', 'ing'].map(v => { const xs = S.lista.filter(x => x.t.vio === v); return xs.length ? t('s_vio_' + v, partesEj(xs)) : ''; })].filter(Boolean).join(' ');
+const tieneEjemplo = x => { const b = S.lista.find(q => q.id === x.t.para), q = x.t.que || 'columna'; if (!b) return true; const m = S.mio; S.mio = {}; const e = tramoPara(q, b); S.mio = m; return ['a', 'b', 'varilla', 'varillas', 'estribo', 'cada'].every(k => e[k] === x.t[k]); };
 const renglonTrabajo = x => (x.n > 1 ? `${x.n} × ` : '') + nombre(x, true) + (deMuestra(x) ? ` (${t('ejemplo1').toLowerCase()})` : '');
 const hierroDe = x => { const c = nombre(x, true), k = c.match(/ \([^()]*\)$/)?.[0].length || 0, l = nombre(x); return l.slice(c.length - k, l.length - k).replace(/^, /, ''); };
 const bajoDe = x => { if (x.t.que !== 'cimiento') return ''; const b = S.lista.find(q => q.id === x.t.para); return b?.t.bajo ? `, ${t('conbajo', b.t.bajo)}` : ''; };
@@ -463,7 +481,7 @@ function hojaRevisar() {
   abrir(`${ej.length ? `<p>${t('revisar1')}</p><button class="pri" data-a="consulta">${t('consulta')}</button>` : ''}<ul class="revs">${S.lista.filter(sinMedir).map(x => fila(x, t('demuestra'), `<button class="sec" data-a="esmia" data-v="${x.id}">${t('esmia')}</button>`)).join('')}${deEstructura().map(x => fila(x, hierroDe(x) + bajoDe(x), quien(x))).join('')}</ul><button class="sec" data-a="cerrar">${t('listo')}</button>`, t('revisar'));
 }
 const textoConsulta = () => en(() => [t('c_hola', S.lista.filter(b => porRevisar().some(x => x.t.para === b.id)).map(nombre).join('; ')), '', ...porRevisar().map(x => `• ${nombre(x)}${bajoDe(x)}`), '', t('c_fin')].join('\n'));
-const menos = id => (esBlock(id) && descuenta(S.lista) && sobranBlocks() > 4 ? ', ' + t('yamenos') : '');
+const menos = id => (esBlock(id) && descuenta(S.lista) && huecos()[id] > 4 ? ', ' + t('yamenos') : '');
 const vende = id => detalle(id) + menos(id) + (queEs(id) && !esp()[queEs(id)] ? ', ' + t('nose_' + queEs(id)) : '');
 const pesoHierro = () => { const q = C.quintales(Object.fromEntries(porComprar())); return q && S.pais === 'gt' ? t(num(q, 1) === '1' ? 'quintal1' : 'quintales', num(q, 1)) : ''; };
 // La pregunta se lee antes de copiarla; quien no usa español ve también lo que dice en su idioma
@@ -554,7 +572,7 @@ const A = {
     else if (e) { aviso(t('quitoestr'), t('deshacer'), () => { S.lista = antes; S.t.cuarto = t0; guardar(); if (vista === 'inicio') pintar(); }); }
     const i = $('#c-bajo'); if (i) i.value = j.bajo; ps = null; guardar(); mosaico(); encajar();
   },
-  revisar: hojaRevisar, esmia: v => { const x = S.lista.find(q => q.id === v); x.t.medida = true; if (S.ed.cuarto === v) S.t.cuarto.medida = true; guardar(); quieroScroll(); hojaRevisar(); }, quien: (v, b) => { const x = S.lista.find(q => q.id === b.dataset.k); marcar(x.t, v); if (S.ed.columna === x.id) S.t.columna = structuredClone(x.t); if (v) aprender(x.t); b.parentElement.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); guardar(); quieroScroll(); },
+  revisar: hojaRevisar, esmia: v => { const x = S.lista.find(q => q.id === v); x.t.medida = true; if (S.ed.cuarto === v) S.t.cuarto.medida = true; guardar(); quieroScroll(); hojaRevisar(); }, quien: (v, b) => { const x = S.lista.find(q => q.id === b.dataset.k); if (v && x.t.ej && !b.dataset.si && tieneEjemplo(x)) { b.closest('fieldset').innerHTML = `<legend>${t('talcual_' + v)}</legend><div class="mases"><button data-a="quien" data-si="1" data-k="${x.id}" data-v="${v}">${t('talcual_si')}</button><button data-a="cambiarla" data-v="${x.id}">${t('talcual_no')}</button></div>`; return; } if (b.dataset.si) setTimeout(hojaRevisar, 0); marcar(x.t, v); if (S.ed.columna === x.id) S.t.columna = structuredClone(x.t); if (v) aprender(x.t); b.parentElement.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); guardar(); quieroScroll(); },
   cambiarla: v => { addEventListener('popstate', () => { const x = S.lista.find(q => q.id === v); if (!esTramo(x)) { A.editar(v); return; } vuelta = vista === 'lista'; tocado = false; S.tramos = {}; S.base = x.t.para || ''; S.t.columna = structuredClone(x.t); S.ed.columna = v; irA('columna'); }, { once: true }); cerrar(); },
   consulta: () => hojaPregunta(textoConsulta), ferre: hojaFerre,
   esp: (v, b) => { esp()[b.dataset.k] = v; b.parentElement.querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); guardar(); quieroScroll(); },
