@@ -50,14 +50,16 @@ function Adentro() {
   const ultimo = e?.racha.ultimo;
   useEffect(() => { if (e) programar(e, ultimo === hoy); }, [e?.avisos, e?.hora, e?.vence, e?.examen, e?.idioma, e?.lic, ultimo, hoy, d.p === 'inicio']);
   // La meta se fija al empezar el día y solo cambia si se mueve la fecha del examen.
-  const fijo = useRef(''); useEffect(() => { if (!e) return; const k = `${hoy}${e.examen}${e.lic}`; if (e.dia?.d === hoy && (!fijo.current || fijo.current === k)) { fijo.current = k; return; } fijo.current = k; cambiar((x) => ({ ...x, dia: { d: hoy, meta: metaHoy(x, hoy) + (x.dia?.d === hoy ? hechasHoy(x, hoy) : 0) } })); }, [hoy, e?.examen, e?.lic, !!e]);
+  const fijo = useRef(''); useEffect(() => { if (!e) return; const k = `${hoy}${e.examen}${e.lic}`; if (e.dia?.d === hoy && (!fijo.current || fijo.current === k)) { fijo.current = k; return; } fijo.current = k; cambiar((x) => ({ ...x, dia: { d: hoy, meta: metaHoy(x, hoy) + (x.dia?.d === hoy ? Math.ceil(hechasHoy(x, hoy) / 10) * 10 : 0) } })); }, [hoy, e?.examen, e?.lic, !!e]);
   // Tocar un aviso abre las tarjetas con esa pregunta de primera.
   const dato = useRef(e); dato.current = e; const lista = !!e;
   useEffect(() => (lista ? alTocarAviso((id) => { const x = dato.current!, q = item(id); if (q) setD(fichas(x, numDia(new Date()), q)); }) : undefined), [lista]);
   const atras = useCallback(() => { if (d.p === 'guantera') { if (d.hoja === 'guantera' || d.hoja === 'fecha' || d.hoja === 'pasos') setD({ p: d.de }); else setD({ p: 'guantera', hoja: 'guantera', de: 'mas' }); } else if (d.p === 'leer' || d.p === 'fuentes') setD({ p: d.de }); else if (d.p === 'privacidad' || d.p === 'licencias' || d.p === 'portada') setD({ p: 'ajustes' }); else inicio(); }, [d, inicio]);
-  useEffect(() => { const s = BackHandler.addEventListener('hardwareBackPress', () => { if (d.p === 'inicio') return false; atras(); return true; }); return () => s.remove(); }, [d, atras]);
   // En el navegador, el botón de atrás hace lo mismo que en el teléfono.
   const vuelve = useRef(atras); vuelve.current = atras; const adentro = d.p !== 'inicio';
+  // Se registra una sola vez: si se registrara de nuevo en cada cambio, quedaría encima de las pantallas que atienden el botón ellas mismas (las tarjetas de un tema).
+  const dentro = useRef(adentro); dentro.current = adentro;
+  useEffect(() => { const s = BackHandler.addEventListener('hardwareBackPress', () => { if (!dentro.current) return false; vuelve.current(); return true; }); return () => s.remove(); }, []);
   useEffect(() => { if (Platform.OS !== 'web') return; const f = () => vuelve.current(); window.addEventListener('popstate', f); return () => window.removeEventListener('popstate', f); }, []);
   useEffect(() => { if (Platform.OS === 'web' && adentro) try { window.history.pushState(null, ''); } catch { /* marco sin historial */ } }, [adentro, d]);
   const paso = useMemo(() => (e ? siguientePaso(e.mem, e.lic, hoy, azar(Date.now()), diasPara(e.examen, hoy), e.notas.at(-1)?.d === hoy) : null), [e?.mem, e?.lic, e?.examen, e?.notas, hoy]);
@@ -69,7 +71,7 @@ function Adentro() {
     <AlInicio.Provider value={{ ir: inicio, nombre: tx(e.idioma, 'aInicio') }}><View style={{ flex: 1, backgroundColor: lleno ? C.verde : '#fff', alignItems: 'center' }}>
       <StatusBar style={lleno ? 'light' : 'dark'} />
       <View style={{ width: w, flex: 1, paddingTop: lleno ? 0 : m.top, paddingBottom: m.bottom }}>
-        {d.p === 'inicio' && (nuevo ? <Portada e={e} w={w} h={h} arriba={m.top} alEmpezar={() => setD({ p: 'licencia' })} ajustes={() => setD({ p: 'ajustes' })} />
+        {d.p === 'inicio' && (nuevo ? <Portada e={e} w={w} h={h} arriba={m.top} alEmpezar={() => setD({ p: 'licencia' })} alIdioma={(idioma) => cambiar((x) => ({ ...x, idioma }))} />
           : <Inicio e={e} w={w} h={h} arriba={m.top} prende={prende} hoy={hoy} paso={paso} seguir={seguir} memorizar={() => setD(fichas(e, hoy))} ir={ir} />)}
         {d.p === 'temas' && <Temas e={e} hoy={hoy} paso={paso} abrir={(x) => setD({ p: 'leer', h: x, de: 'temas' })} ir={ir} alSalir={inicio} />}
         {d.p === 'mas' && <Mas e={e} hoy={hoy} ir={ir} alSalir={inicio} />}

@@ -98,7 +98,7 @@ export function siguientePaso(m: Memoria, lic: Licencia, hoy: number, r: Azar, f
   const falta = hojasDe(lic).find((h) => !hecha(m, h)), repaso = (x: Item[]): Paso => ({ k: 'repaso', items: separar(revolver(x.slice(0, REPASO), r)) });
   // El día empieza con lo de ayer: recordarlo en días distintos es lo que más lo fija.
   const deAyer = porRepasar(m, lic, hoy).filter((i) => m[i.id].u < hoy && (m[i.id].v <= hoy || !seguidas(m[i.id])));
-  if ((faltan === null || faltan > 1) && deAyer.length >= 5 && !Object.values(m).some((x) => x.u === hoy)) return repaso(deAyer);
+  if ((faltan === null || faltan > 1) && deAyer.length >= 5 && Object.values(m).filter((x) => x.u === hoy).length < REPASO) return repaso(deAyer);
   // Una hoja a medias se termina antes de repasar.
   if (falta && vistas(m, falta) > 0) return { k: 'hoja', h: falta };
   // Con todo visto y 75 puntos toca probarse, una vez al día.
@@ -142,6 +142,8 @@ export function paraMemorizar(m: Memoria, lic: Licencia, hoy: number, fichas: Re
   const riesgo = (x: Marca) => (seguidas(x) ? 0 : 2) + 1 - plan.get_retrievability(tarjeta(x.u > hoy ? { ...x, u: hoy } : x), fecha(hoy), false);
   return itemsDe(lic).filter((i) => esFicha(i) && m[i.id] && fichas[i.id]?.[0] !== hoy && (!seguidas(m[i.id]) || (fichas[i.id]?.[1] ?? 0) < DIAS_FICHA || m[i.id].v <= hoy)).sort((a, b) => riesgo(m[b.id]) - riesgo(m[a.id])).slice(0, FICHAS);
 }
+/** Cuántas de las ya vistas conviene repasar hoy: baja a cero cuando se repasan. */
+export const pendientes = (m: Memoria, lic: Licencia, hoy: number, fichas: Record<string, [number, number]> = {}) => itemsDe(lic).filter((i) => m[i.id] && fichas[i.id]?.[0] !== hoy && (m[i.id].u < hoy ? m[i.id].v <= hoy : !seguidas(m[i.id]))).length;
 /** Lo que se va a estar olvidando en un día dado, empezando por lo más flojo. */
 export const flojas = (m: Memoria, lic: Licencia, dia: number) => itemsDe(lic).filter((i) => m[i.id] && m[i.id].v <= dia).sort((a, b) => plan.get_retrievability(tarjeta(m[a.id]), fecha(dia), false) - plan.get_retrievability(tarjeta(m[b.id]), fecha(dia), false));
 
@@ -171,3 +173,16 @@ export const sumarDia = (r: Racha, hoy: number): Racha => {
   return { n, ultimo: hoy, mejor: Math.max(r.mejor, n) };
 };
 export const rachaViva = (r: Racha, hoy: number) => (r.ultimo >= hoy - 1 ? r.n : 0);
+
+const raices = (s: string) => new Set((s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z]{4,}|\d+/g) ?? []).map((x) => x.slice(0, 5)));
+/** Un artículo en trozos cortos: incisos, viñetas y oraciones. */
+export const partir = (texto: string) => texto.split('\n').flatMap((l) => l.split(/ (?=• )|(?<=[a-záéíóú)]{2}[.;:]) (?=[A-ZÁÉÍÓÚ])/));
+/** Donde contar palabras señala mal, el trozo se escoge a mano. */
+const A_MANO: Record<string, string> = { g13: 'Un máximo de 12', p3: 'mayores de 16', p8: 'veinticinco por ciento', c2: 'triángulos reflectivos', c3: 'En vías de dos sentidos', c4: 'Dos triángulos', n1: 'Llanta de repuesto', m12: 'Ligeros, de hasta', m13: 'Autobuses', d8: 'cincuenta kilómetros por hora', u7: 'más de dos minutos', b1: 'En las curvas', z4: 'en el carril derecho', z5: 'Se prohíbe terminantemente rebasar', g1: 'El peatón tiene derecho' };
+/** El trozo de un artículo que contesta una pregunta: el que más palabras comparte con la respuesta. Si ninguno se parece bastante, −1 y no se resalta nada. */
+export function clave(partes: string[], respuesta: string, id = '') {
+  if (partes.length < 2) return -1;
+  if (A_MANO[id]) return partes.findIndex((x) => x.includes(A_MANO[id]));
+  const busca = [...raices(respuesta)], hay = partes.map(raices), peso = busca.map((r) => 1 / Math.max(1, hay.filter((x) => x.has(r)).length)), nota = hay.map((x) => busca.reduce((a, r, k) => a + (x.has(r) ? peso[k] : 0), 0)), orden = [...nota].sort((a, b) => b - a);
+  return orden[0] >= 1.5 && orden[0] >= 1.4 * orden[1] ? nota.indexOf(orden[0]) : -1;
+}

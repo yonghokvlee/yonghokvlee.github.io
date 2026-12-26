@@ -35,5 +35,8 @@ await Promise.all([
   toma('24-nuevas', { ...usado, notas: [{ n: 84, d: hoy }], prueba: { aparte: true, lic: 'C', vez: 1, ids: Array.from({ length: 20 }, (_, k) => `nueva-${k + 1}`), r: Array.from({ length: 19 }, (_, k) => ({ d: 0, ok: k % 3 !== 0 })) } }, async (t, p) => { await t('ir-examen').click(); await t('examen-ir').click(); await p.waitForTimeout(300); await t('op-0').click(); await p.clock.runFor(1500); await p.waitForTimeout(400); }),
   toma('25-antes-examen', { ...usado, notas: [{ n: 84, d: hoy }] }, async (t, p) => { await t('ir-examen').click(); await p.waitForTimeout(300); }),
   toma('26-ajustes', { ...usado, avisos: true }, async (t, p) => { await p.evaluate(() => { location.hash = '#avisos'; location.reload(); }); await t('ajustes').waitFor(); await t('ajustes').click(); await p.waitForTimeout(300); }),
+  toma('27-articulo', usado, async (t, p) => { await tema(t, 'hoja-parqueo'); await pasa(t); await t('contestar').click(); for (let k = 0; k < 9 && !(await t('articulo').count()); k++) { await t('op-1').click(); await p.waitForTimeout(500); if (await t('seguir').count()) break; await p.clock.runFor(1200); } await p.waitForTimeout(500); await t('articulo').click(); await p.waitForTimeout(700); }),
+  toma('28-listo-hoy', { ...usado, dia: { d: hoy, meta: 20 } }, async (t, p) => p.waitForTimeout(1200)),
+  toma('29-nuevas-luego', { ...usado, notas: [{ n: 84, d: hoy }], aparte: { C: { n: 80, antes: 84, d: hoy, f: [['nueva-1', 1], ['nueva-8', 1], ['nueva-12', 2], ['nueva-15', 1]] } } }, async (t, p) => { await t('ir-examen').click(); await t('ver-aparte').click(); await p.waitForTimeout(400); }),
 ]);
 await nav.close(); srv.cerrar();

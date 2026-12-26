@@ -28,7 +28,7 @@ export function Leer({ e, h, w, alto, alSalir, contestar, memorizar }: { e: Esta
   const uno = useMemo(() => h.p.flatMap((p, k) => Array.from({ length: pedazos(p) }, (_, j): Trozo => ({ p: k, a: j, b: j + 1 }))), [h]);
   const [altos, setAltos] = useState<Record<number, number>>({}), [caja, setCaja] = useState(0), [n, setN] = useState(0);
   const listo = caja > 0 && uno.every((_, k) => altos[k] !== undefined);
-  const tarjetas = useMemo(() => (listo ? repartir(uno, uno.map((_, k) => altos[k]), (p) => { const x = h.p[p]; return x.k === 'tabla' && !!x.t; }, caja - 26) : []), [listo, uno, altos, caja, h]);
+  const tarjetas = useMemo(() => (listo ? repartir(uno, uno.map((_, k) => altos[k]), (p) => { const x = h.p[p]; return x.k === 'tabla' && !!x.t; }, caja - 36) : []), [listo, uno, altos, caja, h]);
   const va = Math.min(n, Math.max(0, tarjetas.length - 1)), ultima = listo && va === tarjetas.length - 1, atras = () => (va ? setN(va - 1) : alSalir());
   // El botón de atrás del teléfono también regresa una tarjeta; en la primera, sale del tema.
   useEffect(() => { if (!va) return; const s = BackHandler.addEventListener('hardwareBackPress', () => { atras(); return true; }); return () => s.remove(); }, [va]);
@@ -37,7 +37,8 @@ export function Leer({ e, h, w, alto, alSalir, contestar, memorizar }: { e: Esta
       <Barra t={h.t[deTres(i)]} alSalir={atras} />
       <View testID="avance-tema" accessibilityLabel={`${va + 1}/${tarjetas.length}`} style={{ flexDirection: 'row', gap: 5, height: 5, marginHorizontal: 20 }}>{tarjetas.map((_, k) => <View key={k} style={{ flex: 1, borderRadius: 2.5, backgroundColor: k <= va ? C.verde : '#DDE4DF' }} />)}</View>
       {nuevo && <Tx t={15.5} p="m" c={C.gris} style={{ marginHorizontal: 20, marginTop: 10 }}>{tx(i, 'primeroLee')}</Tx>}
-      <View style={{ flex: 1 }} onLayout={(ev) => setCaja(ev.nativeEvent.layout.height)}>
+      {/* Vale el alto menor que se haya visto: el botón de la última tarjeta puede ser más alto, y si contara cada cambio el reparto iría y vendría sin parar. */}
+      <View style={{ flex: 1 }} onLayout={(ev) => { const y = ev.nativeEvent.layout.height; setCaja((c) => (c ? Math.min(c, y) : y)); }}>
         {listo && <ScrollView key={va} testID="tarjeta" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 6, gap: HUECO }}>{tarjetas[va].map((x) => <Parte key={`${x.p}-${x.a}`} p={h.p[x.p]} i={i} w={w - 40} de={x.a} a={x.b} />)}</ScrollView>}
         {/* Se mide una vez, sin que se vea, para saber qué cabe en cada tarjeta. */}
         {!listo && <View pointerEvents="none" aria-hidden style={{ position: 'absolute', left: 20, width: w - 40, opacity: 0, height: alto * 0.2, overflow: 'hidden' }}>{uno.map((x, k) => <View key={k} onLayout={(ev) => { const y = ev.nativeEvent.layout.height; setAltos((m) => ({ ...m, [k]: y })); }}><Parte p={h.p[x.p]} i={i} w={w - 40} de={x.a} a={x.b} /></View>)}</View>}

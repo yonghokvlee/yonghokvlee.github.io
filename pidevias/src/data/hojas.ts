@@ -41,14 +41,14 @@ export const HOJAS: Hoja[] = [
       ['cebra', ['Cebra: nadie se estaciona encima', 'Crosswalk: nobody parks on it', '횡단보도: 그 위에는 누구도 주차 못 해요']],
     ] },
     { k: 'colores', f: [
-      ['#C4161C', ['Orilla roja', 'Red curb', '빨간 가장자리'], ['No estacionar, las 24 horas', 'No parking, 24 hours a day', '24시간 주차 금지']],
+      ['#C4161C', ['Orilla roja', 'Red curb', '빨간 연석'], ['No estacionar, las 24 horas', 'No parking, 24 hours a day', '24시간 주차 금지']],
       ['#1B5FAA', ['Parqueo azul', 'Blue parking', '파란 주차 칸'], ['Discapacidad, embarazadas y tercera edad', 'People with disabilities, pregnant women, the elderly', '장애인, 임산부, 노인 자리']],
     ] },
     { k: 'truco', x: ['Continua no se cruza, cortada sí. Todo lo pintado en el pavimento son señales horizontales.', 'Solid: don’t cross. Broken: you can. Anything painted on the road is a “horizontal sign”.', '이어진 선은 넘지 않고, 끊긴 선은 넘어도 돼요. 길바닥에 칠한 것은 모두 “수평 표시”라고 해요.'] },
   ] },
   { id: 'alcohol', t: ['Alcohol, sueño y teléfono', 'Alcohol, sleep and phone', '술, 졸음, 휴대폰'], icono: 'bottle', items: 'f2 f1 f3 f4 f5 f6 f7 f12 f9 f8 b19 p10 f11 p9 d1', p: [
     { k: 'tabla', t: ['Los 3 riesgos principales', 'The 3 main risks', '3대 위험 요인'], f: [
-      ['1', ['Velocidad: la que más choques causa', 'Speed: causes the most crashes', '속도: 사고를 가장 많이 내요']], ['2', ['Alcohol', 'Alcohol', '술']], ['3', ['Distractores. Adentro del carro: comer. Afuera: una valla publicitaria. El sueño también: parás y descansás.', 'Distractions. Inside the car: eating. Outside: a billboard. Sleepiness too: stop and rest.', '주의 분산: 차 안은 음식, 차 밖은 광고판. 졸리면 세우고 쉬어요.']],
+      ['1', ['Velocidad: la que más choques causa', 'Speed: causes the most crashes', '속도: 사고 원인 1위']], ['2', ['Alcohol', 'Alcohol', '술']], ['3', ['Distractores. Adentro del carro: comer. Afuera: una valla publicitaria. El sueño también: parás y descansás.', 'Distractions. Inside the car: eating. Outside: a billboard. Sleepiness too: stop and rest.', '주의 분산: 차 안은 음식, 차 밖은 광고판. 졸리면 세우고 쉬어요.']],
     ] },
     { k: 'tabla', t: ['Lo que hace el alcohol', 'What alcohol does', '술을 마시면'], f: [
       [['Vista', 'Sight', '시력'], ['Borrosa y con menos campo', 'Blurry, with a narrower field', '흐려지고 시야가 좁아져요']], [['Reacción', 'Reaction', '반응'], ['Tardás más', 'You take longer', '느려져요']], [['Euforia', 'Euphoria', '들뜸'], ['Creés que hay menos peligro', 'You think there’s less danger', '위험을 작게 느껴요']],

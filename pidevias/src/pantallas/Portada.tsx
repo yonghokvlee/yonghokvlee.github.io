@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, ScrollView, View } from 'react-native';
-import type { Licencia } from '../data/tipos.ts';
+import type { Idioma, Licencia } from '../data/tipos.ts';
 import type { Estado } from '../guardado.ts';
 import { C, NATIVO } from '../tema.ts';
 import { nomLic, tx } from '../textos.ts';
@@ -24,11 +24,11 @@ function Apuntes({ w, h }: { w: number; h: number }) {
   );
 }
 /** Solo la primera vez: qué es la app. De aquí se pasa a escoger la licencia. */
-export function Portada({ e, w, h, arriba, alSalir, alEmpezar, ajustes }: Comun & { alEmpezar: () => void; ajustes?: () => void }) {
+export function Portada({ e, w, h, arriba, alSalir, alEmpezar, alIdioma }: Comun & { alEmpezar: () => void; alIdioma?: (i: Idioma) => void }) {
   const t = (k: Parameters<typeof tx>[1], v?: Record<string, number>) => tx(e.idioma, k, v);
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.verde }} contentContainerStyle={{ flexGrow: 1, paddingTop: arriba }} bounces={false} showsVerticalScrollIndicator={false}>
-      <View style={{ height: 52, flexDirection: 'row', alignItems: 'center', paddingLeft: alSalir ? 4 : 20, paddingRight: 4 }}>{alSalir && <Redondo id="volver" n={t('aInicio')} icono="home" alTocar={alSalir} />}<Tx t={16} p="m" c="#fff" style={{ flex: 1 }}>{t('queEs')}</Tx>{ajustes && <Redondo id="ajustes" n={t('ajustes')} icono="settings" alTocar={ajustes} />}</View>
+      <View style={{ height: 52, flexDirection: 'row', alignItems: 'center', paddingLeft: alSalir ? 4 : 20, paddingRight: 4 }}>{alSalir && <Redondo id="volver" n={t('aInicio')} icono="home" alTocar={alSalir} />}<Tx t={15.5} p="m" c="#fff" style={{ flex: 1, lineHeight: 19 }} numberOfLines={2}>{t('queEs')}</Tx>{alIdioma && <View accessibilityRole="radiogroup" style={{ flexDirection: 'row' }}>{([['es', 'ES', 'Español'], ['en', 'EN', 'English'], ['ko', '한국어', '한국어']] as const).map(([k, n, largo]) => <Pressable key={k} testID={`idioma-${k}`} accessibilityRole="radio" accessibilityLabel={largo} accessibilityState={{ checked: e.idioma === k }} onPress={() => alIdioma(k)} style={{ minWidth: 46, height: 48, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center' }}><Tx t={15.5} p="g" c={e.idioma === k ? C.ambar : '#fff'} maxFontSizeMultiplier={1.1}>{n}</Tx></Pressable>)}</View>}</View>
       <View style={{ flex: 1, justifyContent: 'center' }}><Apuntes w={w} h={Math.max(150, Math.min(310, h - arriba - 470))} /></View>
       <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 14 }}>
         <Tx testID="titular" t={h < 700 ? 31 : 36} p="g" c="#fff" style={{ letterSpacing: -0.6 }}>{t('titular')}</Tx>

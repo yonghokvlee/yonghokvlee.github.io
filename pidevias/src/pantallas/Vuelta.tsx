@@ -5,7 +5,8 @@ import type { Item, Licencia } from '../data/tipos.ts';
 import { anotar, hecha, META, puntos, sumarDia, type HojaLista, type Paso } from '../motor.ts';
 import { sonar } from '../sonido.ts';
 import { C, NATIVO } from '../tema.ts';
-import { deTres, fuente, tx } from '../textos.ts';
+import { deTres, tx } from '../textos.ts';
+import { Articulo } from '../ui/Articulo.tsx';
 import { MIO, Vehiculo } from '../ui/Autos.tsx';
 import { BotonCasa, Boton, Icono, Tx } from '../ui/Base.tsx';
 import { Marcador } from '../ui/Marcador.tsx';
@@ -37,7 +38,8 @@ export function Vuelta(p: Props) {
   const { e, items, w, h, prende, hoy, cambiar, alSalir } = p, i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v);
   const [cola, setCola] = useState(items), [n, setN] = useState(0), [dicho, setDicho] = useState<Dicho>(null), [bien, setBien] = useState(false), [malas, setMalas] = useState<boolean[]>([]), [fin, setFin] = useState(false);
   const antes = useRef(puntos(e.mem, e.lic, hoy)), fallos = useRef<string[]>([]), sube = useRef(new Animated.Value(0)).current;
-  const it = cola[n], vez = useMemo(() => e.mem[it.id]?.n ?? 0, [it.id, n]), lenta = it.f === 'cruce' || it.f === 'calle';
+  // Cada pregunta se queda con las palabras con que salió la primera vez en esta ronda. Tras las tarjetas, las señales se preguntan al revés: por el nombre.
+  const it = cola[n], palabras = useRef<Record<string, boolean>>({}), conOtras = (id: string) => (palabras.current[id] ??= !!p.tras || (e.mem[id]?.n ?? 0) > 1), vez = useMemo(() => (e.mem[it.id]?.n ?? 0) | (p.tras && it.f === 'senal' ? 1 : 0), [it.id, n]), lenta = it.f === 'cruce' || it.f === 'calle';
   const seguir = () => { if (n + 1 < cola.length) { setN(n + 1); setDicho(null); return; } cambiar((x) => ({ ...x, racha: sumarDia(x.racha, hoy) })); sonar('fin'); setFin(true); };
   const decir = (d: Dicho, ok: boolean) => {
     if (dicho !== null) return;
@@ -54,13 +56,13 @@ export function Vuelta(p: Props) {
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
       <Avance malas={malas} w={w} n={n + (dicho !== null ? 1 : 0)} de={cola.length} prende={prende} lic={e.lic} va={n + 1} alSalir={alSalir} />
       {cola.slice(0, n).some((x) => x.id === it.id) && <Tx t={15} p="m" c={C.gris} centro style={{ marginTop: 2 }}>{t('otraVez')}</Tx>}
-      <View style={{ flex: 1 }}><Pregunta key={`${it.id}-${n}`} it={it} vez={vez} idioma={i} w={w} h={h} prende={prende} dicho={dicho} corregida={junto} otra={(p.tras || vez > 1) && !fallos.current.includes(it.id)} alDecir={decir} /></View>
+      <View style={{ flex: 1 }}><Pregunta key={`${it.id}-${n}`} it={it} vez={vez} idioma={i} w={w} h={h} prende={prende} dicho={dicho} corregida={junto} otra={conOtras(it.id)} alDecir={decir} /></View>
       {dicho !== null && (mal || lenta) && <Animated.View style={[s.panel, !junto && s.encima, { backgroundColor: bien ? C.verde : '#fff', borderTopColor: bien ? C.verde : C.rojo, transform: [{ translateY: sube.interpolate({ inputRange: [0, 1], outputRange: [360, 0] }) }] }]}>
         <Tx t={23} p="g" c={bien ? '#fff' : C.rojo} style={{ marginBottom: 6 }}>{bien ? t('cabal') : t('casi')}</Tx>
         {dijo && <Tx t={15} c={C.gris} style={{ marginBottom: 5 }}>{t('elegiste', { n: dijo })}</Tx>}
         {(it.f === 'cruce' || (!bien && it.f !== 'calle')) && <View style={{ marginBottom: 4 }}><Respuesta it={it} i={i} t={19} c={bien ? '#fff' : C.verde} /></View>}
         {!bien && <Truco id={it.id} i={i} st={{ marginVertical: 5 }} />}<Tx t={16.5} c={bien ? '#EAF5EF' : C.tinta}>{porque(it, i)}</Tx>
-        <Tx t={13} c={bien ? '#B7D6C6' : C.gris} style={{ marginTop: 5, marginBottom: 13 }}>{`${fuente(i, it.a)}${!bien && cola.slice(n + 1).some((x) => x.id === it.id) ? `. ${t('vuelveLuego')}` : ''}`}</Tx>
+        <View style={{ marginBottom: 8 }}><Articulo it={it} i={i} c={bien ? '#CFE6DA' : C.gris} mas={!bien && cola.slice(n + 1).some((x) => x.id === it.id) ? `. ${t('vuelveLuego')}` : ''} /></View>
         <Boton id="seguir" t={t('seguir')} tono={bien ? 'claro' : 'verde'} alTocar={seguir} />
       </Animated.View>}
     </View>

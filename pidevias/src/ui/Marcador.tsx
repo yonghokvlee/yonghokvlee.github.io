@@ -9,7 +9,7 @@ import { MIO, Vehiculo } from './Autos.tsx';
 import { Tx } from './Base.tsx';
 /** La calle hacia los 75 puntos: el carro va por los que ya están ganados. */
 export function Marcador({ p, antes = p, lic, idioma, w, prende }: { p: number; antes?: number; lic: Licencia; idioma: Idioma; w: number; prende: boolean }) {
-  const mio = MIO[lic], paso = (x: number) => 4 + (Math.min(100, x) / 100) * (w - 54), x = useRef(new Animated.Value(paso(antes))).current, meta = paso(META) + 48, ancho = 84;
+  const mio = MIO[lic], linea = 4 + 0.75 * (w - 54) + 48, /* a los 75 el carro ya pasó completo la línea */ paso = (x: number) => (x < META ? 4 + (x / 100) * (w - 54) : linea + 3 + ((Math.min(100, x) - META) / (100 - META)) * (w - 53 - linea)), x = useRef(new Animated.Value(paso(antes))).current, meta = linea, ancho = 84;
   useEffect(() => { Animated.timing(x, { toValue: paso(p), duration: 1100, delay: 450, easing: Easing.inOut(Easing.cubic), useNativeDriver: NATIVO }).start(); }, [p, w]);
   return (
     <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(p) }} style={{ height: 74, width: w }}>

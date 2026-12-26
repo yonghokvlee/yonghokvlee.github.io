@@ -65,6 +65,7 @@ appId: com.yonghokvlee.pidevias
 # El botón de atrás del teléfono regresa una tarjeta; desde la primera, vuelve a la lista.
 - tapOn: { id: "pasar" }
 - back
+- waitForAnimationToEnd: { timeout: 3000 }
 - assertVisible: { id: "tarjeta" }
 - back
 - extendedWaitUntil: { visible: { id: "hoja-paso" }, timeout: 15000 }
