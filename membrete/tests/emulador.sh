@@ -7,6 +7,8 @@ adb install -r $APK; adb logcat -c || true
 ( cd pruebas && maestro test ../tests/flujo.yaml ) || falla
 # El PDF que se compartió, sacado del teléfono
 adb exec-out run-as $APP sh -c 'cat cache/hojas/*.pdf' > pruebas/telefono.pdf; pdftotext -layout pruebas/telefono.pdf - | tee pruebas/telefono.txt; grep -q "Q1,850.00" pruebas/telefono.txt; grep -q "No es factura" pruebas/telefono.txt; pdftoppm -r 80 -png pruebas/telefono.pdf pruebas/telefono
+# En el Android viejo basta con que abra, escriba, guarde y haga el PDF; la copia de Google ya se prueba en el nuevo
+if [ -n "$CORTO" ]; then adb shell dumpsys webviewupdate | grep -i current | tee pruebas/webview.txt; adb logcat -d | grep -E "FATAL EXCEPTION|Uncaught" && falla; exit 0; fi
 adb shell input keyevent BACK; adb shell input keyevent HOME; sleep 2
 guardado() { adb exec-out run-as $APP sh -c 'cat shared_prefs/*.xml' 2>/dev/null | grep -c 'Marta Estrada' || true; }
 [ "$(guardado)" -gt 0 ] || { echo "La app no guardó la cotización"; falla; }

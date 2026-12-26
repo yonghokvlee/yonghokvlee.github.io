@@ -41,7 +41,7 @@ main{max-width:560px;margin:auto;min-height:100dvh;display:flex;flex-direction:c
 .vacio{padding:26px 24px 22px}.vacio p{color:var(--gris);margin-top:6px;max-width:30ch}
 .recado{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 20px;font-size:15px;border-bottom:1px solid var(--raya)}.recado button{white-space:nowrap}
 /* hoja que se llena */
-.cab{display:flex;justify-content:space-between;gap:14px;border-bottom:2.5px solid var(--ink,#15171C);padding-bottom:14px;width:100%;align-items:flex-start}
+.cab>*+*{margin-left:14px}.cab{display:flex;justify-content:space-between;border-bottom:2.5px solid var(--ink,#15171C);padding-bottom:14px;width:100%;align-items:flex-start}
 .cab .nom{font-size:23px;line-height:1.12;color:var(--ink,#15171C);overflow-wrap:anywhere;min-width:0}.cab .num{text-align:right;font-size:14px;color:var(--gris);white-space:nowrap}.cab .num b{display:block;color:var(--tx)}
 .T1{font-family:mT1,hKS}.T2{font-family:mT2,hKR;letter-spacing:-.01em}.T3{font-family:mT3,hKS}.nom.T2,.nom.T3{font-size:27px}.neg .T2,.neg .T3{font-size:37px}.nom.gr{font-size:36px}.nom.gr.T2,.nom.gr.T3{font-size:43px}
 .campo{display:block;padding-top:16px;position:relative}.campo>span{display:block;font-size:14px;color:var(--gris)}
