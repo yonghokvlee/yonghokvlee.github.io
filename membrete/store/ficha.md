@@ -14,6 +14,7 @@ Escriba el trabajo y el precio, revise cómo queda y envíelo por WhatsApp. ¿Al
 - Anticipo, saldo, descuento, garantía e impuesto
 - Recibo hecho a partir de la cotización, con lo que falta por pagar
 - Lista de sus precios y total de lo que le deben
+- Trabajos ya armados para empezar, y precios por m², metro, hora, día o persona
 - Fotos del trabajo y firma del cliente
 - Documentos en español, inglés o coreano
 - Sin crear cuenta y sin límite de documentos
@@ -32,6 +33,7 @@ Enter the job and the price, check how it looks and send it on WhatsApp. Somethi
 - Deposit, balance, discount, warranty and tax
 - Receipts made from the quote, showing what’s still due
 - Your own price list, and the total you’re owed
+- Ready-made jobs to start from, and prices per m², meter, hour, day or person
 - Job photos and client signature
 - Documents in English, Spanish or Korean
 - No account and no document limit
@@ -50,6 +52,7 @@ Hoja Firmada는 견적서와 영수증을 PDF로 만드는 앱입니다. 목공,
 - 선금, 잔금, 할인, 보증 기간, 부가세 표시
 - 견적서에서 바로 만드는 영수증, 남은 금액까지 표시
 - 내 가격표와 아직 받을 돈 합계
+- 바로 고쳐 쓰는 업종별 예시, m²·미터·시간·일·명 단위 가격
 - 작업 사진과 고객 서명
 - 한국어, 스페인어, 영어 문서
 - 가입 없음, 문서 수 제한 없음
