@@ -212,11 +212,11 @@
       const de = async (d) => { await DIRECTO.refrescar(d); const desc = d ? descDe(d) : TABLA.nuevo(cajas, t("columnas")), mem = (d && await G.leer("mem." + d.id)) || {}; mem.dateOrder = mem.dateOrder || await G.leer("fechas"); return { d, desc, mem, m: TABLA.map(cajas, desc, mem) }; };
       let { d, desc, mem, m } = await de(op.muestra ? null : S.destino); if (!op.cajas && m.want && m.want.length) { cajas = cajas.concat(await pedir({ t: "releer", img: imagenDe(S.foto), quads: m.want })); if (!sigue()) return; m = TABLA.map(cajas, desc, mem); }
       const vale = () => m.rows.length && desc.columns.length && m.rows.some((r) => Object.values(r).some((x) => x.text)), tipo = ARCHIVO.tipo(cajas.map((c) => c.text), "es");
-      const pocas = () => (m.table ? m.header.filter((h) => h.col).length < Math.min(m.header.filter((h) => h.label).length, editables(desc).length) * .5 : false), rotulos = () => (m.table ? m.header.map((h) => h.label) : []);
+      const pocas = () => (!m.table && d && d.propio ? editables(desc).filter((c) => m.rows.some((f) => f[c.c]?.text)).length < editables(desc).length * .5 : m.table ? m.header.filter((h) => h.col).length < Math.min(m.header.filter((h) => h.label).length, editables(desc).length) * .5 : false), titulos = (x) => (x.m.table ? x.m.header.map((h) => h.label) : x.desc.nuevo ? x.desc.columns.map((c) => c.name) : []), rotulos = () => titulos({ m, desc });
       // 쓰던 엑셀과 종류가 다른 서류면 섞지 않는다. 더 맞는 엑셀이나 새 엑셀로 옮기고, 되돌리는 버튼을 보여 준다
       let cambio = "", mejor = null;
       if (d && (!vale() || pocas() || (d.propio && tipo && d.tipos && d.tipos.length && !d.tipos.includes(tipo)))) {
-        const antes = { d, desc, mem, m }, sirve = vale(), nuevo = await de(null), otro = ARCHIVO.mejor(S.destinos.filter((x) => !tipo || !x.tipos || !x.tipos.length || x.tipos.includes(tipo)), d, nuevo.m.table ? nuevo.m.header.map((h) => h.label) : [], descDe);
+        const antes = { d, desc, mem, m }, sirve = vale(), nuevo = await de(null), otro = ARCHIVO.mejor(S.destinos.filter((x) => !tipo || !x.tipos || !x.tipos.length || x.tipos.includes(tipo)), d, titulos(nuevo), descDe);
         ({ d, desc, mem, m } = otro ? await de(otro) : nuevo); if (!vale() && otro) ({ d, desc, mem, m } = nuevo); if (!vale()) ({ d, desc, mem, m } = antes); else { cambio = { id: antes.d.id, sirve }; elegirDestino(d); }
       } else if (!d && !op.muestra) mejor = ARCHIVO.mejor(S.destinos.filter((x) => !tipo || !x.tipos || !x.tipos.length || x.tipos.includes(tipo)), null, rotulos(), descDe);
       if (!vale()) { S.sobra = cajas; return nada(); } if (!sigue()) return;
@@ -387,7 +387,15 @@
   const conFormula = (r, h) => r.desc.columns.some((c) => c.type === "formula" && TABLA.labelScore(h.label, c, {}) >= .8);
   function sinLugar(r) {
     if (!r.destino || r.desc.nuevo) return []; if (r.lugares) return r.lugares; const L = r.m.header.filter((h) => !h.col && !conFormula(r, h) && /^(qty|price|amount|desc|color|size|po|style|hours|extra|name|weight|cartons|unit|tax)$/.test(TABLA.concept(h.label) || "")).map((h) => h.label);
-    if (!r.cols.some((c) => c.type === "date" || TABLA.concept(c.name) === "date") && r.cajas.some((c) => TABLA.findDate(c.text))) L.push(t("fechaDoc")); return (r.lugares = [...new Set(L)]);
+    if (!r.cols.some((c) => c.type === "date" || TABLA.concept(c.name) === "date") && r.cajas.some((c) => TABLA.findDate(c.text))) L.push(t("fechaDoc"));
+    // 제목 줄이 없는 영수증이나 "이름: 값" 서류도 자리가 없는 값을 말해 준다. 조용히 빠지면 안 된다
+    try {
+      const n = TABLA.nuevo(r.cajas, t("columnas")), m = TABLA.map(r.cajas, n, r.mem); for (const c of n.columns) {
+        const v = m.rows.map((f) => f[c.c]?.text || ""), k = TABLA.concept(c.name) || ""; if (!v.some(Boolean) || c.name.startsWith(t("columnas") + " ") || (r.m.table ? !/^(qty|price|amount|desc|hours|name)$/.test(k) : /^(party|date)$/.test(k)) || L.some((x) => TABLA.labelScore(x, c, {}) >= .7)) continue;
+        if (r.desc.columns.some((x) => TABLA.labelScore(c.name, x, {}) >= .7) || r.cols.some((x) => v.every((y, i) => !y || TABLA.tight(r.m.rows[i]?.[x.c]?.text || "") === TABLA.tight(y)))) continue; L.push(c.name);
+      }
+    } catch { /* 새 표로 읽지 못하면 위의 목록만 묻는다 */ }
+    return (r.lugares = [...new Set(L)]);
   }
   const preguntaLugar = (r) => (r.visto || r.mejor ? [] : sinLugar(r).filter((x) => !(r.mem.sin || []).includes(x)));
   // 빠진 열을 쓰던 엑셀의 표 오른쪽에 더한다. 실제 파일은 저장할 때 바뀐다
