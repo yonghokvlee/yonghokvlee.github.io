@@ -55,6 +55,7 @@ const yaAlmorzaron = () => S.hechos.some((h) => h.a && h.d === clave(ahora()));
 const inicio = () => sumar(ahora(), ahora().getHours() >= 15 || yaAlmorzaron() ? 1 : 0);
 const planeado = (d) => S.pedidos.some((p) => !p.plato && p.d === d);
 function laSemana() {
+  if (!Object.keys(S.plan).length) S.plan[clave(inicio())] = 'enchiladas'; // la primera vez, un plato que cualquiera aquí reconoce
   const r = semana({ desde: inicio(), plan: S.plan, quitados: S.quitados, gustan: S.gustan, recientes: recientes() });
   const ayer = clave(sumar(ahora(), -1));
   S.plan = { ...Object.fromEntries(Object.entries(S.plan).filter(([d]) => d >= ayer)), ...r }; guardar(); return r;

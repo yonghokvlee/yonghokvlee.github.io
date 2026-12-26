@@ -1,5 +1,5 @@
 import csv,glob,json
-from PIL import Image,ImageOps,ImageEnhance,ImageDraw
+from PIL import Image,ImageOps,ImageEnhance,ImageDraw,ImageFilter
 # id: foto, centro x, centro y, lado (fraccion del alto), brillo, color
 P='''caldo_res cd2d0e .55 .55 .9 1.15 1.05
 pollo_crema 786d86 .5 .5 1 1.05 .82
@@ -27,8 +27,8 @@ papas_huevo c0f462 .42 .5 .98 1.1 1.08
 huevos_ranch 58b35b .47 .55 .88 1.03 1.05
 huevos_arroz 02ba2f .5 .48 .9 1.05 1.05
 omelet 453ec1 .52 .5 1 1.05 1.08
-hilachas w_42855e .62 .5 1 1.08 1.05
-jocon w_07047e .48 .55 .9 1.12 1.1
+hilachas w_42855e .6 .5 1 1.04 1
+jocon w_07047e .47 .5 1 1.04 .95
 frijol_tostada b5625f .5 .5 .98 1.1 .95
 quesadillas 7e8a07 .5 .5 .95 1.05 1
 huevo_chorizo ff2e36 .5 .55 .9 1.03 1
@@ -53,7 +53,7 @@ for i,l in enumerate(P.split('\n')):
     p=f'/tmp/moc/{f}.jpg' if f[:2]=='w_' else glob.glob(f't/{f}*.jpg')[0];m=ImageOps.exif_transpose(Image.open(p)).convert('RGB');W,H=m.size;L=min(int(H*s),W)
     x0=max(0,min(W-L,int(W*x-L/2)));y0=max(0,min(H-L,int(H*y-L/2)));m=m.crop((x0,y0,x0+L,y0+L))
     if k=='huevos_frijol': m=plato_claro(m)
-    m=ImageOps.autocontrast(m,cutoff=.4,preserve_tone=True);m=ImageEnhance.Color(ImageEnhance.Brightness(m).enhance(b)).enhance(c)
+    m=m.filter(ImageFilter.MedianFilter(3)) if f[:2]=='w_' and k!='enchiladas' else ImageOps.autocontrast(m,cutoff=.4,preserve_tone=True);m=ImageEnhance.Color(ImageEnhance.Brightness(m).enhance(b)).enhance(c)
     m=m.resize((820,820),Image.LANCZOS);m.save(f'/home/user/yonghokvlee.github.io/hoyhay/www/fotos/{k}.jpg',quality=80,optimize=True,progressive=True)
     C[k]=COM[f] if f in COM else (r:=R[f]) and dict(autor=r[6],titulo=r[7],lic='CC BY 2.0',url=r[3],openimages=r[0]);S.paste(m.resize((256,256)),(i%7*260,i//7*280));d.text((i%7*260+4,i//7*280+258),k,fill='white',font_size=17)
 json.dump(C,open('creditos.json','w'),ensure_ascii=False,indent=1);S.save('p.png')
