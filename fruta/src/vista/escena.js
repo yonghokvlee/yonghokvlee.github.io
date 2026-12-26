@@ -72,12 +72,12 @@ export class Escena {
     const cima = n.y0 - 500;
     // Copas lejanas: hojas grandes teñidas, para que el árbol no flote en el cielo vacío
     this.lejanas = [];
-    for (let y = n.tipo === 'arbol' ? -500 : -760; y > n.y0 - 200; y -= 210) for (let k = 0; k < (n.troncos.length ? 3 : 0); k++) {
+    for (let y = n.tipo === 'arbol' ? -500 : -760; y > n.y0 - (n.jefe ? 800 : 200); y -= 210) for (let k = 0; k < (n.troncos.length ? 3 : 0); k++) {
       const tx = n.troncos[k % n.troncos.length][0], s = this.pieza('hojas' + (1 + Math.floor(az() * 6)), tx + (k % 2 ? 1 : -1) * (30 + az() * 190), y + az() * 160, 1.7 + az() * 0.8, this.cLejos, az() > 0.5);
       s.texture = T[this.ar + 'lejos' + (1 + Math.floor(az() * 6))]; s.tint = this.hora; s.rotation = az() * 6; this.lejanas.push(s);
     }
     for (const [tx, te] of n.troncos) {
-      const y0 = ySuelo(tx), alto = n.troncoAlto || y0 - cima;
+      const y0 = ySuelo(tx), alto = n.troncoAlto || y0 - cima + (n.jefe ? 700 : 0);
       const t = new TilingSprite({ texture: T[this.ar + 'tronco.webp'], width: 160, height: alto }); t.scale.set(te, 1); t.position.set(tx - 80 * te, y0 - alto + 6); t.tilePosition.y = alto % 512; this.cTronco.addChild(t);
       this.pieza('raices', tx, y0 + 10, te, this.cTronco);
     }
