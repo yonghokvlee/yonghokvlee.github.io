@@ -6,10 +6,13 @@ import { arboles, nivelDe, ponerBosque } from '../src/niveles/indice.js'; import
 const DIR = new URL('../src/niveles/bosque/', import.meta.url), bosque = {}; for (const f of fs.readdirSync(DIR)) Object.assign(bosque, JSON.parse(fs.readFileSync(new URL(f, DIR)))); ponerBosque(bosque);
 import { GENTE } from './personas.mjs';
 if (process.send) {
-  const { alcance, jugar } = await import('../src/motor/robot.js'); const { resultado } = await import('../src/motor/mundo.js');
+  const { alcance, jugar } = await import('../src/motor/robot.js'); const { resultado, crearMundo } = await import('../src/motor/mundo.js');
   process.on('message', ({ id, quienes }) => {
     const n = nivelDe(id), g = [alcance(n, 'coati', false), alcance(n, 'coati', true)], r = [];
-    for (const q of quienes) { const p = GENTE[q], v = jugar(n, { ...p, azar: azar(q * 91 + id.length * 7 + 3), tope: p.paciencia * 1.6, atasco: Math.max(60, p.paciencia * 0.45), grafos: g }), k = v.m; r.push({ q, t: Math.round(k.t), ok: !!k.terminado, hojas: k.terminado ? resultado(k).hojas.filter(Boolean).length : 0, puntos: k.terminado ? resultado(k).puntos : 0, vuelos: k.vuelos, faltan: k.total - k.frutas, puaj: k.puaj }); }
+    for (const q of quienes) { const p = GENTE[q], az = azar(q * 91 + id.length * 7 + 3); let k, t = 0, muere = 0;
+      // Sin corazones se empieza de nuevo, y desde la segunda vez con uno más, hasta que se acaba la paciencia.
+      do { const m = crearMundo(n, p.animal); if (m.cor) m.cor = m.corTope = Math.min(6, m.cor + Math.max(0, muere - 1)); k = jugar(n, { ...p, azar: az, tope: p.paciencia * 1.6 - t, atasco: Math.max(60, p.paciencia * 0.45), grafos: g, mundo: m }).m; t += k.t; if (k.cor === 0) muere++; } while (k.cor === 0 && t < p.paciencia);
+      r.push({ q, t: Math.round(t), muere, ok: !!k.terminado, hojas: k.terminado ? resultado(k).hojas.filter(Boolean).length : 0, puntos: k.terminado ? resultado(k).puntos : 0, vuelos: k.vuelos, faltan: k.total - k.frutas, puaj: k.puaj }); }
     process.send({ id, modo: n.modo || 'normal', r });
   });
 } else {
@@ -17,6 +20,6 @@ if (process.send) {
   const cola = ids.map((id, k) => ({ id, quienes: Array.from({ length: +cuantos }, (_, i) => (i * Math.floor(36 / cuantos) + k * 5) % 36).filter((q, i, a) => a.indexOf(q) === i) }));
   for (let k = 0, N = Math.min(cpus().length, cola.length); k < N; k++) {
     const h = fork(fileURLToPath(import.meta.url)), sigue = () => (cola.length ? h.send(cola.shift()) : h.kill());
-    h.on('message', (v) => { todo[v.id] = v; fs.writeFileSync(sal, JSON.stringify(todo)); const b = v.r.filter((x) => x.ok), t = b.map((x) => x.t).sort((x, y) => x - y); console.log(`${v.id.padEnd(6)} ${v.modo.padEnd(8)} terminan ${b.length}/${v.r.length} mediana ${t[t.length >> 1] ?? '-'}s (${t[0] ?? '-'}–${t.at(-1) ?? '-'}) hojas ${(b.reduce((s, x) => s + x.hojas, 0) / (b.length || 1)).toFixed(1)}`); sigue(); }); sigue();
+    h.on('message', (v) => { todo[v.id] = v; fs.writeFileSync(sal, JSON.stringify(todo)); const b = v.r.filter((x) => x.ok), t = b.map((x) => x.t).sort((x, y) => x - y); console.log(`${v.id.padEnd(6)} ${v.modo.padEnd(8)} terminan ${b.length}/${v.r.length} mediana ${t[t.length >> 1] ?? '-'}s (${t[0] ?? '-'}–${t.at(-1) ?? '-'}) hojas ${(b.reduce((s, x) => s + x.hojas, 0) / (b.length || 1)).toFixed(1)} otra vez ${(v.r.reduce((s, x) => s + x.muere, 0) / v.r.length).toFixed(1)}`); sigue(); }); sigue();
   }
 }

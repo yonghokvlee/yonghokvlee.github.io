@@ -62,6 +62,9 @@ export function alturaEn(s, x) {
   return y + (s.hundido || 0) * (s.flex ?? 0);
 }
 
+// Tres corazones por árbol; los dos primeros y las carreras tras los pepinos no tienen: ahí se aprende.
+export const vidas = (n) => (n.sinfin || !['arbol', 'jefe'].includes(n.tipo) || n.id === 'r1a1' || n.id === 'r1a2' ? 0 : n.modo === 'altura' || n.region === 8 && n.tipo === 'jefe' ? 5 : n.modo === 'suelo' ? 4 : 3);
+
 export function crearMundo(nivel, animal = 'coati') {
   const a = ANIMALES[animal] || {};
   const mundo = {
@@ -87,10 +90,11 @@ export function crearMundo(nivel, animal = 'coati') {
     combo: 0, comboMax: 0, tCombo: 0, puntos: 0, frutas: 0, doradas: 0, puaj: 0, zas: 0,
     cadenaZas: 0, impulso: 0, casi: 0, jugo: 0, frenesi: 0, serie: 0, vuelos: 0, pedido: 0, ultima: 0, falla: 0, turno: 0, orden: 0, luces: [], tiros: [],
     marea: nivel.marea ? { ...nivel.marea, y: nivel.marea.y0 ?? nivel.y1 + 260, t: -(nivel.marea.espera || 0) } : null,
-    jefe: nivel.jefe ? { ...nivel.jefe, vidas: nivel.jefe.vidas || 3, vidas0: nivel.jefe.vidas || 3, guardia: 1.5, y: nivel.jefe.y, t: 0, fase: 0, golpe: 0, tiro: 2.2, quien: 0 } : null,
+    jefe: nivel.jefe ? { ...nivel.jefe, vidas: nivel.jefe.vidas || 3, vidas0: nivel.jefe.vidas || 3, guardia: 1.5, y: nivel.jefe.y, t: 0, fase: 0, golpe: 0, tiro: 4.5, quien: 0 } : null,
     vigia: nivel.vigia ? { ...nivel.vigia, t: 0, mira: false, aviso: false } : null, nx: 1, ny: 1,
     seguidas: { pepino: 0, brocoli: 0, limon: 0 }, pisoSuelo: false, ultimaFruta: 0,
   };
+  const v = vidas(nivel); if (v) { mundo.cor = mundo.corTope = v; mundo.cuentaCor = 0; mundo.paga = 1e9; mundo.hab.oro = 1; }
   if (nivel.torre) mundo.torre = [];
   if (nivel.ladron) mundo.ladrones = Array.from({ length: nivel.ladron }, (_, i) => ({ i, est: 'fuera', t: 5 + i * 5, x: 0, y: 0, c: null, saco: [] }));
   if (nivel.sombra) { mundo.rastro = []; mundo.sombra = null; }
@@ -165,7 +169,7 @@ export function salida(m, entrada) {
 // Lleno, la siguiente fruta desata el frenesí: unos segundos en que todo sale volando solo y las verduras son trampolines.
 export function sumarJugo(m, v) {
   if (m.frenesi > 0 || m.nivel.pedido || m.nivel.viaje || m.nivel.tipo !== 'arbol' || m.terminado || m.ultima) return;
-  const antes = m.jugo; m.jugo = Math.min(1, m.jugo + v * (m.hab.jugo || 1) * (m.nivel.jugo || ({ normal: 1, altura: 1, bajada: 1, undefined: 1 }[m.nivel.modo] || 0.62))); if (antes < 1 && m.jugo >= 1) ev(m, 'jugoLleno', {});
+  const antes = m.jugo; m.jugo = Math.min(1, m.jugo + v * (m.hab.jugo || 1) * (m.hab.furia && m.cor === 1 ? 4 : 1) * (m.nivel.jugo || ({ normal: 1, altura: 1, bajada: 1, undefined: 1 }[m.nivel.modo] || 0.62))); if (antes < 1 && m.jugo >= 1) ev(m, 'jugoLleno', {});
 }
 // Las últimas tres no se buscan: el vaso se llena solo y el siguiente salto vuela hasta ellas, estén donde estén.
 const faltan = (m) => m.colg.filter((c) => c.clase === 'fruta' && !c.extra && !c.dorada && !c.tomado);
@@ -183,7 +187,7 @@ function ultimas(m) {
   const f = faltan(m); if (!f.length || f.length > 3) return;
   if (m.tRemate === undefined) ev(m, 'remate', { n: f.length }); m.tRemate = m.t + 11; m.jugo = 1; m.solo = true; ev(m, 'jugoLleno', {});
 }
-function desatar(m) { m.jugo = 0; m.solo = false; m.frenesi = F.frenesi * corto(m) * (m.hab.fiesta || 1); m.serie = 0; m.j.efecto = null; m.j.tEfecto = 0; ev(m, 'frenesi', { x: m.j.x, y: m.j.y - 60 }); }
+function desatar(m) { if (m.hab.bomba) for (const q of m.colg) if (q.clase === 'verdura' && !q.fuera && Math.hypot(q.x - m.j.x, q.y - m.j.y) < 1000) { q.fuera = 1e9; m.puntos += 300; ev(m, 'boing', { c: q, verdura: q.verdura, pts: 300, x: q.x, y: q.y }); if (m.cor !== undefined) m.cuentaCor++; } m.jugo = 0; m.solo = false; m.frenesi = F.frenesi * corto(m) * (m.hab.fiesta || 1); m.serie = 0; m.j.efecto = null; m.j.tEfecto = 0; ev(m, 'frenesi', { x: m.j.x, y: m.j.y - 60 }); }
 const corto = (m) => lim(m.total / 27, 0.62, 1); // en un árbol chico el frenesí no se come el árbol entero
 const alarga = (m, s) => { m.frenesi = Math.min(F.frenesiMax * corto(m) * (m.hab.fiesta || 1), m.frenesi + s * corto(m)); };
 
@@ -270,6 +274,10 @@ function cosechar(m, c, justo) {
   }
   if (!c.extra) { if (m.torre) m.torre.push(c); else m.frutas++; m.turno++; }
   if (c.orden) { m.orden = Math.max(m.orden, c.orden); }
+  if (m.hab.cadena && !m.enCadena && m.combo % 3 === 0) { // cada tercera fruta de la cadena se trae a sus vecinas
+    m.enCadena = true; const l = m.colg.filter((q) => q.clase === 'fruta' && !q.tomado && !q.fuera && !q.suelta && q !== m.j.colg && Math.hypot(q.x - c.x, q.y - c.y) < 620).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y)).slice(0, 1 + m.hab.cadena);
+    for (const q of l) { cosechar(m, q, false); ev(m, 'cadena', { x: c.x, y: c.y, x1: q.x, y1: q.y }); } m.enCadena = false;
+  }
   if (c.renace) c.vuelve = c.renace;
   if (m.nivel.ambiente.oscuro) m.luces.push({ x: c.x, y: c.y, t: 4 });
   if (m.nivel.pedido) {
@@ -327,16 +335,16 @@ function morderVerdura(m, c) {
     const q = tiroFrenesi(m, { x: m.ex }); j.vy = q ? q.vy : -1180; j.vx = q ? q.vx : (j.x < c.x ? -1 : 1) * 240; j.meta = q?.c; j.estado = 'aire'; j.sup = null; j.tAire = 9; j.flota = j.rayo = 0;
     ev(m, 'boing', { c, verdura: c.verdura, pts: 100 * Math.min(m.serie, 10), x: c.x, y: c.y }); return;
   }
-  c.fuera = 5; m.puaj++; duele(m);
+  c.fuera = 5; m.puaj++;
   m.seguidas.limon = 0;
   for (const k of Object.keys(m.seguidas)) if (k !== c.verdura) m.seguidas[k] = 0;
   m.seguidas[c.verdura] = (m.seguidas[c.verdura] || 0) + 1;
-  j.efecto = v.efecto; j.tEfecto = v.dura; j.invul = 0.9;
+  j.efecto = v.efecto; j.tEfecto = v.dura; j.invul = m.cor === undefined ? 0.9 : 1.5;
   j.vy = -640; j.vx = (j.x < c.x ? -1 : 1) * 180; j.estado = 'aire'; j.sup = null; j.flota = 0; j.rayo = 0; j.tAire = 9;
   if (v.efecto === 'fuego') { j.vx = j.mira * 700; j.vy = -500; }
   const seg = m.seguidas[c.verdura];
   // A la tercera seguida ya no duele: es a propósito y abre un secreto.
-  if (seg < 2) perderFrutas(m, pierde(m)); else { m.combo = 0; }
+  if (seg < 2) { duele(m); perderFrutas(m, pierde(m)); } else { m.combo = 0; }
   ev(m, 'puaj', { c, verdura: c.verdura, seguidas: seg, x: c.x, y: c.y });
   if (seg === 3) ev(m, 'secreto', { cual: c.verdura });
 }
@@ -354,7 +362,7 @@ function golpear(m, x, n = pierde(m)) {
   if (j.invul > 0 || j.viaje || m.frenesi > 0) return;
   duele(m);
   if (j.colg) soltarColgante(m);
-  j.invul = 1.3; j.estado = 'aire'; j.sup = null; j.vy = -620; j.vx = (j.x < x ? -1 : 1) * 330; j.tAire = 9; j.flota = 0; j.rayo = 0;
+  j.invul = m.cor === undefined ? 1.3 : 2.1; j.estado = 'aire'; j.sup = null; j.vy = -620; j.vx = (j.x < x ? -1 : 1) * 330; j.tAire = 9; j.flota = 0; j.rayo = 0;
   perderFrutas(m, n);
   ev(m, 'golpe', { x: j.x, y: j.y - 40 });
 }
@@ -374,6 +382,7 @@ function pisar(m, s, vy) {
     ev(m, 'hongo', { s, x: j.x, y: j.y });
     return;
   }
+  if (m.hab.rebote && vy > 560 && m.saltoAntes) { j.vy = -F.salto * m.hab.salto * 1.38; j.estado = 'aire'; j.tAire = 9; j.sup = null; j.flota = 0; if (m.hab.doble) j.doble = true; ev(m, 'hongo', { s, x: j.x, y: j.y }); return; }
   if (j.estado !== 'suelo') ev(m, 'aterriza', { s, x: j.x, y: j.y, vy });
   j.estado = 'suelo'; j.sup = s; j.vy = 0; j.tSuelo = 0; j.flota = 0; j.doble = false;
   if (s.flex) s.vh += vy * 0.35;
@@ -683,9 +692,9 @@ function moverFuga(m, dt) {
     if (f.atrapado) continue;
     const gap = f.x - j.x;
     f.susto = gap < 230 && gap > -40 && !f.cansado ? (f.susto || 0) + dt : Math.max(0, (f.susto || 0) - dt * 0.5);
-    if (f.susto > 1.3 + f.i * 0.12 + (m.nivel.region === 1 ? 0.7 : 0)) { f.cansado = 1.7; f.susto = 0; ev(m, 'cansancio', { f }); }
+    if (f.susto > 1.3 + f.i * 0.12 + (m.nivel.region === 1 ? -0.1 : 0)) { f.cansado = 1.9; f.susto = 0; ev(m, 'cansancio', { f }); }
     if (f.cansado > 0) f.cansado -= dt; else f.cansado = 0;
-    const meta = f.x >= fin - f.i * 70 ? 0 : gap < -40 ? 470 : f.cansado ? 200 : gap > (m.nivel.region === 1 ? 430 : 620) ? 210 : gap < 230 ? 460 : 335 + f.i * 14;
+    const meta = f.x >= fin - f.i * 70 ? 0 : gap < -40 ? 470 : f.cansado ? (m.nivel.region === 1 ? 130 : 200) : gap > (m.nivel.region === 1 ? 430 : 620) ? 210 : gap < 230 ? (m.nivel.region === 1 ? 420 : 460) : 335 + f.i * 14;
     f.v = hacia(f.v, meta, 900 * dt); f.x += f.v * dt;
     const piso = alturaEn(m.sup[0], f.x) ?? 0;
     f.brinco -= dt; if (!f.tren && !f.vagon && f.brinco < 0 && f.y >= piso - 1 && f.v > 100) { f.vy = -520; f.brinco = 1.4 + ((f.i * 7 + Math.floor(m.t)) % 5) * 0.35; }
@@ -832,10 +841,10 @@ function moverMarea(m, dt) {
   if (q.sigue && m.refugio && q.y > m.refugio[1] + q.sigue) q.y = Math.max(m.refugio[1] + q.sigue, q.y - 700 * dt); // las nubes suben con uno: una caída nunca llega hasta el suelo
   if (q.freno > 0) q.freno -= dt; else q.y = Math.max(q.tope ?? m.nivel.y0, q.y - v * dt);
   if (j.y > q.y + 14 && j.invul <= 0 && !j.viaje) {
-    if (j.colg) soltarColgante(m); j.estado = 'aire'; j.sup = null; j.vx = 0; j.tAire = 9; j.rayo = 0; j.flota = 0; j.invul = 0.9; q.y += q.v ? (m.cor === undefined ? 90 : 380) : 0; q.freno = m.cor === undefined ? 1.3 : 2.2;
+    if (j.colg) soltarColgante(m); j.estado = 'aire'; j.sup = null; j.vx = 0; j.tAire = 9; j.rayo = 0; j.flota = 0; j.invul = 0.9; q.y += q.v ? (m.cor === undefined ? 90 : 340) : 0; q.freno = m.cor === undefined ? 1.3 : 2.2;
     // Sale disparado hacia la rama seca más cercana: el susto cuesta tiempo, no el árbol.
     let mejor = null, d = 1e9; for (const s of m.sup) { if (s.tipo !== 'rama' || s.quiebra || s.meta) continue; const x = (s.p[0][0] + s.p.at(-1)[0]) / 2, y = alturaEn(s, x), e = Math.abs(x - j.x) * 0.5 + (q.y - y); if (y < q.y - 90 && e < d) { d = e; mejor = [x, y]; } }
-    if (!q.v && m.refugio) mejor = m.refugio; // niebla quieta: devuelve a la última rama pisada
+    if (m.refugio && (!q.v || m.refugio[1] < q.y - 60)) mejor = m.refugio; // vuelve a la última rama pisada: mojarse nunca adelanta
     if (mejor) j.viaje = { t: 0, d: 0.7 + d / 3000, x0: j.x, y0: j.y, x1: mejor[0], y1: mejor[1] - 12, yc: Math.min(j.y, mejor[1]) - 380 }; else j.vy = -1500;
     duele(m); perderFrutas(m, q.v ? pierde(m) : 1); m.quemadas = (m.quemadas || 0) + 1; ev(m, 'marea', { x: j.x, y: j.y });
   }
@@ -867,13 +876,14 @@ function moverJefe(m, dt) {
   if (q.ruta === 'salta') { q.oculto = q.t % 2.6 < 0.5 || q.t % 2.6 > 2.3; q.x = x; q.y = y; } else { q.x += (x - q.x) * Math.min(1, dt * 6); q.y += (y - q.y) * Math.min(1, dt * 6); }
   q.tiro -= dt;
   if (q.tiro <= 0 && !q.oculto && Math.abs(q.x - j.x) < 900 && Math.abs(q.y - j.y) < 900) {
-    q.tiro = (q.cada || 2.4) * (1 + m.afloja * 1.5) * (1 - u0 * 0.35) * (q.guardia > 0 ? 0.55 : 1); const d = Math.sign(j.x - q.x) || 1, n = 1 + Math.floor(u0 * 2.4);
-    for (let i = 0; i < n; i++) m.tiros.push({ x: q.x, y: q.y - q.alto * 0.6, vx: d * (130 + i * 190), vy: -420 - i * 90, g: q.lento ? 420 : 1100, max: q.lento ? 150 : 700, vida: 6, tipo: q.tira || 'brocoli' });
+    q.tiro = (q.cada || 2.4) * (1 + m.afloja * 1.5) * (1 - u0 * 0.35) * (q.guardia > 0 ? 0.55 : 1); const d = Math.sign(j.x - q.x) || 1, n = 1 + Math.floor(u0 * (q.con === 'coco' ? 1.5 : 2.4));
+    for (let i = 0; i < n; i++) m.tiros.push({ x: q.x, y: q.y - q.alto * 0.6, vx: q.lento ? lim((j.x - q.x) / 4.5, -330, 330) + (i ? (i % 2 ? 1 : -1) * 170 * Math.ceil(i / 2) : 0) : lim((j.x - q.x) / 0.95, -620, 620) + (i ? (i % 2 ? 1 : -1) * 150 * Math.ceil(i / 2) : 0), vy: -420 - i * 90, g: q.lento ? 420 : 1100, max: q.lento ? 150 : 700, vida: q.lento ? 9 : 6, tipo: q.tira || 'brocoli', sigue: q.lento });
     ev(m, 'jefeTira', {});
   }
   if (q.oculto) return;
   // Después de cada golpe se enfurece un rato: rebota a quien le caiga encima y tira más cosas.
-  if (q.golpe > 0 || q.guardia > 0) { if (Math.abs(j.x - q.x) < q.ancho * 0.5 && j.vy > 40 && j.y > q.y - q.alto - 16 && j.y < q.y - q.alto * 0.5 && j.estado === 'aire') { j.vy = -1050; j.vx = (j.x < q.x ? -1 : 1) * 520; j.tAire = 9; ev(m, 'jefeRebota', { x: j.x, y: j.y }); } return; }
+  const rebota = () => { if (Math.abs(j.x - q.x) < q.ancho * 0.5 && j.vy > 40 && j.y > q.y - q.alto - 16 && j.y < q.y - q.alto * 0.5 && j.estado === 'aire') { if (q.con === 'coco') { j.vy = -1640; j.vx *= 0.5; } else { j.vy = -1050; j.vx = (j.x < q.x ? -1 : 1) * 520; } j.tAire = 9; ev(m, 'jefeRebota', { x: j.x, y: j.y }); } };
+  if (q.golpe > 0 || q.guardia > 0) { rebota(); return; } if (q.con === 'coco') rebota();
   const dx = Math.abs(j.x - q.x), encima = j.y > q.y - q.alto - 20 && j.y < q.y - q.alto * 0.45;
   const dar = () => {
     q.vidas--; q.golpe = 1.2; q.guardia = q.con === 'coco' ? 1.8 : q.vidas0 > 5 ? 2.2 : 3; m.puntos += 1000; ev(m, 'jefeGolpe', { x: q.x, y: q.y - q.alto, vidas: q.vidas });
@@ -886,6 +896,7 @@ function moverJefe(m, dt) {
 function moverTiros(m, dt) {
   const j = m.j;
   for (const o of m.tiros) {
+    if (o.sigue) o.vx = hacia(o.vx, lim((j.x - o.x) * 2, -150, 150), 260 * dt); // los que flotan lo van buscando
     o.vida -= dt; o.vy = Math.min(o.vy + o.g * dt, o.max); o.x += o.vx * dt; o.y += o.vy * dt;
     if (j.invul <= 0 && !j.viaje && Math.hypot(o.x - j.x, o.y - (j.y - 45)) < 48) { o.vida = 0; golpear(m, o.x); ev(m, 'tiroDa', { x: o.x, y: o.y }); }
     if (o.y > m.nivel.y1 + 100) o.vida = 0;

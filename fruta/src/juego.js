@@ -12,7 +12,7 @@ import { son, nota, tocar, agachar, acelerar, compas, lazo, sinLazos } from './s
 import { G, guardar } from './guardar.js';
 import { L, nombreNivel } from './textos.js';
 import { mundoDe } from './sinfin.js';
-import { letrero, descanso, final, piso as nombrePiso } from './ui_sinfin.js';
+import { letrero, descanso, final, cuida, piso as nombrePiso } from './ui_sinfin.js';
 
 const OSCURO = 0x4a2618;
 
@@ -27,6 +27,7 @@ export class Juego {
     await Promise.all([cargarAnimal(G.animal || 'coati'), otro && cargarAnimal(otro), cargarZona(nivel.region, nivel)]);
     this.cerrar();
     const m = (this.m = mundo || hecha || crearMundo(nivel, G.animal || 'coati')); this.corrida = corrida;
+    if (m.cor && !corrida && !mundo) { const f = G.fallos?.[0] === id ? G.fallos[1] : 0; m.cor = m.corTope = Math.min(6, m.cor + Math.max(0, f - 1)); } // quien pierde dos veces el mismo árbol recibe un corazón más, y otro, sin decirlo
     if (nivel.tipo === 'mapa') { G.mapa = nivel.region; const x = G.mapaX[nivel.region]; if (!mundo && x) { m.j.x = x; m.j.y = -500; } m.total = 0; for (const c of m.colg) if (c.dorada && G.doradas[id + c.i]) { c.tomado = true; c.sinBrote = true; } }
     if (nivel.tipo === 'fuga') m.total = 0;
     this.vig = new Vigilante(m, (z, k) => this.secreto(z, k)); this.cuentaV = 0; this.golpeBeat = -1; sinLazos();
@@ -197,11 +198,13 @@ export class Juego {
       case 'propina': son('hoja', { v: 0.7 }); this.ui.cartel(L.x.propina, '', 1.6); this.ui.cuenta(); break;
       case 'pedidoSi': son('pedido_si', { v: 0.8 }); this.ui.pedido(m, 1); break;
       case 'pedidoNo': son('pedido_no', { v: 0.6 }); this.ui.pedido(m, -1); break;
-      case 'corazon': if (v.n > 0) { son('pedido_si', { v: 0.8 }); e.letrero('♥', v.x, v.y - 60, { tam: 60, color: 0xff6a7a, d: 1.1 }); } else { e.letrero('−♥', v.x, v.y - 70, { tam: 54, color: 0xff6a7a, d: 1 }); this.camaraLenta(0.35, 0.3); } break;
+      case 'corazon': if (v.n > 0) { son('pedido_si', { v: 0.8 }); e.letrero('♥', v.x, v.y - 60, { tam: 60, color: 0xff6a7a, d: 1.1 }); } else { e.letrero('−♥', v.x, v.y - 70, { tam: 54, color: 0xff6a7a, d: 1 }); this.camaraLenta(0.35, 0.3); if (!G.vistos.cor && !this.corrida && m.cor) { G.vistos.cor = 1; this.ui.nota(cuida()); } } break;
       case 'cascara': son('coco_rompe', { v: 0.8 }); e.estallido('punto', v.x, v.y, 16, 420, { color: 0xffe14d, g: 900, d: 0.7 }); break;
+      case 'cadena': e.cam.golpe = 0.5; for (let i = 1; i < 9; i++) e.chispa('estrella', v.x + (v.x1 - v.x) * i / 9, v.y + (v.y1 - v.y) * i / 9, { color: 0xffe14d, d: 0.35 + i * 0.03, e0: 1.1, e1: 0.2 }); break;
       case 'iman': son('agarre', { v: 0.3, tono: 7 }); break;
       case 'falla': if (this.corrida) { const c = this.corrida; son(`voz_${animal}_uy`, { v: 1 }); tocar(null); this.camaraLenta(0.25, 0.9); setTimeout(() => { if (this.m === m) final(this.ui, c, m); }, 1300); break; }
-        son(`voz_${animal}_uy`, { v: 0.9 }); this.ui.cartel(L.x.seAcabo[m.nivel.ladoB] || L.x.otraVez, '', 1.4); setTimeout(() => { if (this.m === m && !this.pausa) this.ui.telon(() => this.abrir(m.nivel.id)); }, 1100); break;
+        G.fallos = [m.nivel.id, (G.fallos?.[0] === m.nivel.id ? G.fallos[1] : 0) + 1]; guardar(); if (m.cor === 0) this.camaraLenta(0.3, 0.5);
+        son(`voz_${animal}_uy`, { v: 0.9 }); this.ui.cartel(L.x.seAcabo[m.nivel.ladoB] || L.x.otraVez, '', 1.4); setTimeout(() => { if (this.m === m && !this.pausa) this.ui.telon(() => this.abrir(m.nivel.id)); }, 700); break;
       case 'marea': son(m.marea.tipo === 'lava' ? 'jefe_golpe' : 'agua', { v: 0.8 }); son(`voz_${animal}_uy`, { v: 0.9 }); e.reaccionar('golpe', 0.9); e.cam.golpe = 1; e.estallido(m.marea.tipo === 'agua' ? 'gota' : 'humo', v.x, v.y, 18, 420, { color: { agua: 0xbfeaff, lava: 0xffb04a, niebla: 0xf4ffff }[m.marea.tipo], g: 700, d: 0.8, dir: -1.57, abre: 2.2 }); break;
       case 'nada': son('burbuja', { v: 0.6 }); e.estallido('zonas/burbuja.webp', v.x, v.y - 40, 4, 120, { d: 0.7, e0: 0.4, e1: 0.8, a: 0.8 }); break;
       case 'jefeListo': son('hoja', { v: 0.8 }); e.letrero(L.x.ahora, v.x, v.y - 60, { tam: 46, color: 0xb8ffb0, d: 1.1 }); break;

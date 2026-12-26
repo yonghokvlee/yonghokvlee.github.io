@@ -20,7 +20,7 @@ export const JEFES = {
   6: { ancho: 1400, alto: 1000, inicio: [160, 0], ritmo: 0.9524, ramas: pisos(1400, [[60, 360, 340], [1040, 1340, 340], [520, 880, 440]]), hongos: [[450, 0, { fuerza: 1250 }], [950, 0, { fuerza: 1250 }]], frutas: [['guayaba', 460, 640, R], ['guayaba', 940, 640, R], ['papaya', 700, 700, R], ['guayaba', 250, 580, R], ['guayaba', 1150, 580, R]],
     jefe: { x: 700, h: 0, ruta: 'brinca', rx: 500, ry: 330, esc: 1.9, alto: 185, ancho: 120, vidas: 6, tira: 'nota', cada: 1.9 } },
   8: { ancho: 1500, alto: 1300, inicio: [150, 0], ramas: pisos(1500, [[40, 340, 330], [1160, 1460, 330], [40, 330, 640], [1170, 1460, 640]]), frutas: [['banana', 420, 235, R], ['banana', 1080, 235, R], ['papaya', 380, 560, R], ['papaya', 1120, 560, R], ['coco', 600, 840, { renace: 2, extra: true }], ['coco', 750, 960, { renace: 2, extra: true }], ['coco', 900, 840, { renace: 2, extra: true }], ['guanabana', 330, 880, R], ['guanabana', 1170, 880, R]],
-    jefe: { x: 750, h: 0, ruta: 'fijo', con: 'coco', esc: 1.75, alto: 290, ancho: 420, vidas: 4, tira: 'repollo', cada: 3.6 } },
+    jefe: { x: 750, h: 0, ruta: 'fijo', con: 'coco', esc: 1.75, alto: 290, ancho: 420, vidas: 6, tira: 'repollo', cada: 3.4 } },
 };
 export const jefe = (z) => nivel({ id: `r${z}c`, region: z, tipo: 'jefe', objetivo: 'jefe', tiempo: 90, meta: z === 2 ? 9000 : 18000, musica: 'jefe', troncos: [[JEFES[z].ancho / 2, 1.2]], ...JEFES[z] });
 export const tren = () => nivel({

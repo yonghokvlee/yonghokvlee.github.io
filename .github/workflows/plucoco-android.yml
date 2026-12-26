@@ -3,7 +3,7 @@ name: plucoco-android
 on:
   push:
     branches: ["claude/project-thread-t8qusq"]
-    paths: ["fruta/android-extra/**", "fruta/tests/**", "fruta/capacitor.config.json", "fruta/package-lock.json", ".github/workflows/plucoco-android.yml"]
+    paths: ["fruta/src/**", "fruta/android-extra/**", "fruta/tests/**", "fruta/capacitor.config.json", "fruta/package-lock.json", ".github/workflows/plucoco-android.yml"]
   workflow_dispatch:
 permissions:
   contents: read

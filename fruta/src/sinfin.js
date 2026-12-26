@@ -6,7 +6,7 @@ import { nivelDe } from './niveles/indice.js';
 export const CORAZONES = 3, TOPE = 6, POR_CORAZON = 20, PISOS = 8; // pisos ya comprobados por región
 
 // Cada plato es uno de los que se sirven en la mesa. [árbol del plato, veces que se puede repetir, qué cambia]
-// Los ocho primeros están desde el principio; los demás se pueden hallar cuando ya se cocinaron.
+// Los INICIALES están desde el principio; los demás se pueden hallar cuando ya se cocinaron.
 export const PODERES = {
   corazon: ['r1a2', 9, () => {}],
   brinco: ['r1a4', 3, (h) => { h.salto *= 1.1; }],
@@ -23,9 +23,14 @@ export const PODERES = {
   hambre: ['r4a3', 2, (h) => { h.hambre = (h.hambre || 0) + 5; }],
   lleno: ['r5a1', 1, (h) => { h.lleno = 1; }],
   oro: ['r6a4', 1, (h) => { h.oro = 1; }],
+  cadena: ['r1a10', 3, (h) => { h.cadena = (h.cadena || 0) + 1; }],
+  rebote: ['r2a1', 1, (h) => { h.rebote = 1; }],
+  furia: ['r2a7', 1, (h) => { h.furia = 1; }],
+  bomba: ['r3a1', 1, (h) => { h.bomba = 1; }],
   cohete: ['r7a1', 2, (h) => { h.fuerza *= 1.08; }],
 };
-export const INICIALES = Object.keys(PODERES).slice(0, 8);
+export const INICIALES = ['corazon', 'brinco', 'calma', 'cascara', 'iman', 'doble', 'cadena', 'rebote', 'sombrilla', 'furia'];
+const PRIMEROS = ['doble', 'iman', 'cadena', 'rebote', 'sombrilla', 'fiesta', 'bomba']; // el primer plato siempre cambia cómo se juega
 
 // Cosas raras que pueden pasar en un piso. El quinto de cada cinco es un descanso: nada sube y todo se come.
 export const RAROS = ['noche', 'prisa', 'lluvia', 'ladron', 'pepinos'];
@@ -43,6 +48,7 @@ export function preparar(c) {
   c.id = id; c.raro = esDescanso(p) ? 'descanso' : p > 3 && dado(c) < 0.55 ? RAROS[Math.floor(dado(c) * RAROS.length)] : null; return c;
 }
 export function ofrecer(c, abiertos) {
+  if (!c.platos.length) abiertos = abiertos.filter((k) => PRIMEROS.includes(k));
   const cuenta = (k) => c.platos.filter((q) => q === k).length, l = abiertos.filter((k) => cuenta(k) < PODERES[k][1] && (k !== 'corazon' || c.cor < TOPE)), r = [];
   while (r.length < 3 && l.length) r.push(...l.splice(Math.floor(dado(c) * l.length), 1)); 
   for (const k of ['calma', 'corazon', 'vaso']) if (r.length < 3 && !r.includes(k)) r.push(k); // quien ya comió de todo repite lo que siempre sirve

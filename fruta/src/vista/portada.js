@@ -8,7 +8,7 @@ import { PLATOS, platoDe } from '../platos.js';
 import { ZONAS } from '../niveles/recetas.js';
 import { G } from '../guardar.js';
 import { son, nota } from '../sonido.js';
-import { L } from '../textos.js';
+import { L, nombreNivel } from '../textos.js';
 
 const S = Math.sin;
 class Base {
@@ -124,11 +124,13 @@ export class Mesa extends Base {
     this.pisos = m; g.addChild(m); for (const [y, w] of [[0, 222], [118, 226], [236, 230]]) { for (let i = 0, d = (w * 2) / 11; i < 11; i++) m.poly([-w + i * d, y + 9, -w + (i + 1) * d, y + 9, -w + (i + 0.5) * d, y + 30]).fill(C[i % 2]).stroke({ width: 3.5, color: 0x4a2618, join: 'round' }); m.roundRect(-w - 4, y - 5, w * 2 + 8, 17, 8).fill(0xfff4dc).stroke({ width: 5, color: 0x4a2618 }); }
     // Los platos
     this.platos = []; ids.forEach((id, i) => { const [o, f] = P[i], q = dat[`${o}_${f}`], [x, y] = LUGAR(i), ya = hechos(id), si = id === sigue; if (!ya && !si) { const v = new Graphics(); v.ellipse(x, y - 8, 27, 6).fill({ color: 0x4a2618, alpha: 0.16 }); g.addChild(v); return; }
-      const s = new Sprite(T['platos/' + q.img]); s.pivot.set(q.px, q.py); s.position.set(x, y - 3); s.k0 = Math.min(0.92, 104 / q.h, 86 / q.w); s.scale.set(s.k0); if (!ya) { s.tint = 0x3a1a10; s.alpha = 0.5; this.sombra = s; } g.addChild(s); const w = { s, x, y: y - 3, f: i * 1.7 }; this.platos.push(w); if (id === nuevo) { this.cae = w; s.visible = false; this.plato = L.x.plato(o, f); } });
+      const s = new Sprite(T['platos/' + q.img]); s.pivot.set(q.px, q.py); s.position.set(x, y - 3); s.k0 = Math.min(0.92, 104 / q.h, 86 / q.w); s.scale.set(s.k0); if (!ya) { s.tint = 0x3a1a10; s.alpha = 0.5; this.sombra = s; } g.addChild(s); const w = { s, x, y: y - 3, f: i * 1.7, nombre: `${L.x.plato(o, f)}\n${nombreNivel(id)}` }; this.platos.push(w); if (id === nuevo) { this.cae = w; s.visible = false; this.plato = L.x.plato(o, f); } });
     this.mar = new Marioneta(animal); ponerSombrero(this.mar, G.sombrero); this.mar.raiz.position.set(-120, 384); this.mar.raiz.scale.set(1.3); g.addChild(this.mar.raiz);
     this.txt = new Text({ text: '', style: { fontFamily: 'Titulo', fontSize: 36, fill: 0xffe14d, stroke: { color: 0x4a2618, width: 8, join: 'round' }, align: 'center', wordWrap: true, wordWrapWidth: 400, lineHeight: 38 }, resolution: 2 }); this.txt.anchor.set(0.5); this.raiz.addChild(this.txt); this.dice = new Text({ text: '', style: { fontFamily: 'Titulo', fontSize: 21, fill: 0xfff4dc, stroke: { color: 0x4a2618, width: 6, join: 'round' }, align: 'center', wordWrap: true, wordWrapWidth: 300 }, resolution: 2 }); this.dice.anchor.set(0.5, 1); this.raiz.addChild(this.dice); this.lleno = n === ids.length; this.ch = [];
     if (!nuevo) this.txt.text = this.lleno ? L.x.mesaLlena : L.regiones[z]; this.medir();
   }
+  // Tocar un plato dice qué es y de qué árbol salió.
+  toca(X, Y) { const u = this.vw / innerWidth, x = (X * u - this.g.x) / this.k, y = (Y * u - this.g.y) / this.k, p = this.platos.map((q) => [Math.hypot(q.x - x, q.y - 36 - y), q]).sort((a, b) => a[0] - b[0])[0]; if (!p || p[0] > 58 || this.t < 1 || (this.cae && this.t < 2)) return; const w = p[1]; this.txt.text = w.s === this.sombra ? '???' : w.nombre; this.tt = this.t; this.golpe = 0.6; son('boton', { v: 0.5 }); }
   medir() { super.medir(); const k = Math.min(1, this.vh / 860, this.vw / 480); this.k = k; this.g?.scale.set(k); this.cx = this.vw > this.vh ? this.vw * 0.33 : this.vw / 2; this.g?.position.set(this.cx, this.vh * 0.42); this.txt?.position.set(this.cx, this.vh * 0.13); for (const [s, , c] of this.capas || []) { if (c === 'cielo') { s.y = 0; const q = Math.max(1, this.vh / 1024); s.height = 1024 * q; s.tileScale.set(q); } else s.y = this.vh * 0.42 + 300 * k - s.height; } }
   confeti(x, y, n) { for (let i = 0; i < n; i++) { const s = new Sprite(T[i % 3 ? 'estrella' : 'hojita']); s.anchor.set(0.5); s.tint = [0xffe14d, 0xff8ac0, 0xffffff, 0x9be36a][i % 4]; s.position.set(x, y); this.g.addChild(s); const a = Math.random() * 6.3, v = 120 + Math.random() * 300; this.ch.push({ s, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 180, t: 0 }); } }
   cuadro(dt) {
