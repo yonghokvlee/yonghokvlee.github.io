@@ -1,0 +1,5 @@
+*.pfx
+*.p12
+*.jks
+*.keystore
+ANDROID_UPLOAD_KEY_BASE64*

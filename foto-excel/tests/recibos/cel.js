@@ -1,0 +1,4 @@
+// 표에 들어간 칸이 실제 정답 글자와 같은가. 표시 없이 틀린 칸을 센다
+const fs=require('fs'),T=require('../../app/tabla.js');let n=0,ok=0,sil=0,fl=0;const S=[];
+for(const D of process.argv.slice(2)){const O={};for(const f of fs.readdirSync(D))if(/^(p\d|ocr)\.json$/.test(f))Object.assign(O,JSON.parse(fs.readFileSync(D+'/'+f)));for(const id in O){const N=s=>s.toLowerCase().replace(/[^a-z0-9.]/g,''),G=N(fs.readFileSync(D+'/'+id+'.csv','utf8').trim().split(/\r?\n/).map(l=>l.split(',').slice(8).join(',')).join('')),d=T.nuevo(O[id],"Col"),m=d.columns.length?T.map(O[id],d,{}):{rows:[]};m.rows.forEach((r,i)=>{for(const c of d.columns){const x=r[c.c];if(!x||!x.text||(x.shared&&i))continue;n++;const h=G.includes(N(x.raw||x.text));if(h)ok++;else if((x.flags||[]).length)fl++;else{sil++;S.push(id+' '+c.name+': '+x.raw)}}})}}
+console.log('칸',n,'맞음',(100*ok/n).toFixed(1)+'%','표시됨',fl,'몰래',sil,(100*sil/n).toFixed(1)+'%');console.log(S.slice(0,40).join('\n'))
