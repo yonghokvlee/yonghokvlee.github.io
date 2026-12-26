@@ -52,7 +52,7 @@ async function foto(d) {
 // ---- pantallas
 // Tras cambiar de pantalla se ignoran los toques un instante: el segundo de un doble toque no debe elegir nada.
 let cambio = 0; $.addEventListener('click', e => { if (Date.now() - cambio < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
-const pinta = (h, c = 0) => { cambio = Date.now(); if (casa && SOLA && !tel.nativo && history.state !== 1) history.pushState(1, ''); casa = false; $.innerHTML = h; $.style.rotate = ''; $.style.setProperty('--c', COL[c]); document.documentElement.lang = L; document.title = X.marca; };
+const pinta = (h, c = 0) => { cambio = Date.now(); if (casa && SOLA && !tel.nativo && history.state !== 1) history.pushState(1, ''); casa = false; $.innerHTML = h; $.style.transform = ''; $.style.setProperty('--c', COL[c]); document.documentElement.lang = L; document.title = X.marca; };
 // Las fotos guardadas antes de los animales traían números más altos: se acomodan a los de ahora.
 const cabe = d => d.map((x, i) => x % PARTES[i].length), presos = () => (mem.lee('presos') || []).map(p => ({ ...p, d: cabe(p.d) })), quienSoy = () => mem.lee('yo') || '', color = d => d.g.length ? clase(d.t) : 0, repite = (e, c) => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
 // Cada día una maña distinta en la portada; tocarla empieza con esa.
@@ -162,7 +162,7 @@ async function caza(d, primero, curso) {
 }
 const escoge = (t, o, { d, c = 0, cara, propia, sub, gira }) => new Promise(r => {
   pinta(`${cara ? `<div class="cam"><div class="fig">${gente(d.d, cara)}</div><div class="pla" style="--p:${piel(d.d)}">${esc(d.n)}</div><button class="sal">${X.inicio}</button></div>` : `<div class="top"><span></span><button class="sal">${X.inicio}</button></div>`}<div class="esc ${cara ? 'baja' : ''}"><h2>${t}</h2><p class="sub">${sub}</p>${o.map(([i, x]) => `<button class="op" data-i="${i}">${esc(x)}</button>`).join('')}${propia ? `<form class="op prp"><label>${X.propia}<input maxlength="50" autocomplete="off" placeholder="${X.propiaPh}"></label><button class="bt" hidden>${X.seguir}</button></form>` : ''}</div>`, c);
-  if (gira) $.style.rotate = '180deg'; // quien ganó está sentado del otro lado
+  if (gira) $.style.transform = 'rotate(180deg)'; // quien ganó está sentado del otro lado
   q('.sal').onclick = inicio; $.querySelectorAll('button.op').forEach(b => b.onclick = () => { son.sello(); r(+b.dataset.i); });
   if (propia) { const i = q('.prp input'); i.oninput = () => { q('.prp .bt').hidden = !i.value.trim(); q('.prp').scrollIntoView({ block: 'end' }); }; q('.prp').onsubmit = e => { e.preventDefault(); if (!i.value.trim()) return; d.x = i.value.trim(); son.sello(); r(PROPIA); }; }
 });
