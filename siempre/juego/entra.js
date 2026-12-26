@@ -55,12 +55,12 @@ export function sube(g) {
   if (g.co) g.co.c = null;
 }
 // ---- colgadas de un lazo ----
-const ritmo = q => 1.75 + 0.13 * Math.min(6, q.n);
+const ritmo = q => 1.95 + 0.15 * Math.min(6, q.n);
 const punta = (g, q) => {
   const v = g.rara === 'viento' ? 1.25 : 1,
-    a = 0.62 * v * Math.sin(q.t),
+    a = 0.72 * v * Math.sin(q.t),
     l = LAZO - 210 * q.sube;
-  return { a, x: BX + Math.sin(a) * l, y: POSTE + Math.cos(a) * l, vx: Math.cos(a) * l * 0.62 * v * Math.cos(q.t) * ritmo(q) };
+  return { a, x: BX + Math.sin(a) * l, y: POSTE + Math.cos(a) * l, vx: Math.cos(a) * l * 0.72 * v * Math.cos(q.t) * ritmo(q) };
 };
 function soltar(g) {
   const q = g.cu;

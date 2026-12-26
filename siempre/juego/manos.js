@@ -310,6 +310,7 @@ function golpe(g, p) {
   }
   if (t && t.chico > 0.42) A.encoger(t, 1 - 0.1 * p);
   A.caigan(p);
+  if (p < 0.4 && A.sale()) A.corto(); // desde tan abajo casi no acomoda
   if (g.roto && q.n < 2) return;
   // cada golpe gasta el fondo de la bolsa
   q.gasta += 0.15 + 0.12 * p;

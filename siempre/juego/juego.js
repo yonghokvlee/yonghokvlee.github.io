@@ -69,6 +69,7 @@ const L = {
     gira: 'Tuérzala: haga círculos',
     suelta: 'Levántela y suéltela',
     tira: 'Tírelo a la bolsa',
+    alto: '¡Más alto!',
     toque: 'Toque para soltarlo',
     vierta: 'No suelte: vacíe el canasto',
     saque: {
@@ -108,7 +109,7 @@ const L = {
     nuevo: '¡Algo nuevo!',
     nam: '¡Ñam!',
     comio: '¡Se lo comió!',
-    aparte: '¡Que no se lo coma!',
+    aparte: 'Póngalos separados',
     cuac: '¡Cuac!',
     saca: 'Sacarlo',
     ay: '¡Ay!',
@@ -162,9 +163,10 @@ const L = {
     gira: 'Twist it: draw circles',
     suelta: 'Lift it, then let it drop',
     tira: 'Flick it into the bag',
+    alto: 'Higher!',
     toque: 'Tap to let go',
     vierta: 'Hold to pour the basket',
-    saque: { gato: n => (n > 1 ? `Pull out all ${n} cats` : 'One more cat'), gallina: n => (n > 1 ? `Pull out all ${n} hens` : 'One more hen') },
+    saque: { gato: n => (n > 1 ? `Pull out ${n} cats` : 'One more cat'), gallina: n => (n > 1 ? `Pull out ${n} hens` : 'One more hen') },
     colado: { gato: 'Cats in the bag!', gallina: 'Hens in the bag!' },
     fotos: 'Photos',
     vuelve: 'Keep going',
@@ -198,7 +200,7 @@ const L = {
     nuevo: 'New!',
     nam: 'Nom!',
     comio: 'Eaten!',
-    aparte: "Don't let it get eaten!",
+    aparte: 'Pack them far apart',
     cuac: 'Quack!',
     saca: 'Take it out',
     ay: 'Ouch!',
@@ -254,6 +256,7 @@ const L = {
     gira: '빙글빙글 돌려서 비틀어요',
     suelta: '들었다가 툭 놓으세요',
     tira: '봉지로 휙 던져요',
+    alto: '더 높이요!',
     toque: '톡 치면 떨어져요',
     vierta: '꾹 누르고 있으면 쏟아져요',
     saque: {
@@ -291,7 +294,7 @@ const L = {
     nuevo: '새 물건이에요!',
     nam: '냠!',
     comio: '먹어 버렸어요!',
-    aparte: '먹히지 않게 하세요!',
+    aparte: '서로 떨어뜨려 담으세요',
     cuac: '꽥!',
     saca: '도로 빼기',
     ay: '아야!',
@@ -862,7 +865,9 @@ function cupo() {
     decir(
       g.roto ? rota() : limpio() ? L.limpio : estropeado() > 2 ? L.relajo : L.cabe,
       g.roto ? '#fff' : '#ffd23f',
-      g.roto ? 34 : limpio() ? 40 : 54,
+      g.roto ? 34 : limpio() ? 40 : 46,
+      1.1,
+      576,
     );
   g.cuenta = [...g.w.cs];
   g.nEx = 0;
@@ -1620,6 +1625,7 @@ E.prestar({
   },
 });
 M.prestar({
+  corto: () => flota(L.alto, BX, g.boca - 70, 40),
   faltan,
   llegaOtra,
   encoger: (c, k) => encoger(c, k),
@@ -1807,23 +1813,11 @@ function simular(dt) {
       if (mano && !sale && g.lista > 0.25) mano.cierra = 1; // ya cabía: al apretar no se vuelve a salir
       w.tapa = mano?.cierra ? g.boca - 24 : 0;
       const antes = g.ata || 0;
-      g.ata = lim(antes + (sale ? -dt * 0.35 : mano ? dt : -dt * 0.1), 0, ATAR);
+      g.ata = lim(antes + (sale ? -dt * 0.12 : mano ? dt : 0), 0, ATAR); // lo ganado casi no se pierde
       g.lista = !sale && !mano ? (g.lista || 0) + dt : 0;
       if (!sale && ((antes / ATAR) * 5) | 0 && (((antes / ATAR) * 5) | 0) < (((g.ata / ATAR) * 5) | 0)) S.nota(4 + (((g.ata / ATAR) * 5) | 0) * 2);
-      if (g.ata >= ATAR || (g.roto && !sale && !mano && g.tRoto > 1.4)) cupo(); // ya perdido lo pedido, no hay que seguir amarrando
-    }
-  }
-  if (nivel && g.fase === 'mete' && !g.roto && !g.regreso && !m) {
-    const s = (g.gatos || []).find(s => s.ok && !s.colado && s.g > 2.6 && COME[s.c.k]?.includes(g.jefe));
-    if (s && w.cs.some(c => c.k === g.jefe)) {
-      g.regreso = 1; // tiene hambre: se mete otra vez, una sola vez
-      g.gatos.splice(g.gatos.indexOf(s), 1);
-      g.perdio--;
-      const c = nace(s.c);
-      c.ya = c.ap = c.mor = 0;
-      meter(w, c, sil(c.k).bol, BX + 6, Math.min(g.boca - 40, cima(w) - 50), 0);
-      c.golpe = 0;
-      (/gato/.test(c.k) ? S.miau : S.cloc)();
+      // una cosa más que cayó bien abajo no pide otro empujón
+      if (g.ata >= ATAR || (g.extra && !reto && g.lista > 0.7 && quieta) || (g.roto && !sale && !mano && g.tRoto > 1.4)) cupo(); // ya perdido lo pedido, no hay que seguir amarrando
     }
   }
   if (g.pausa > 0) g.pausa -= dt;
@@ -2474,8 +2468,8 @@ function cuadro(dt) {
     if (m) enMano(dt);
     const n = g.l.length;
     if (n) {
-      caja(W - 54, 700, 46, 32, 16, '#2a1c3a90');
-      txt('+' + n, W - 31, 717, 20, '#fff', { g: 0 });
+      caja(W - 54, 740, 46, 32, 16, '#2a1c3a90');
+      txt('+' + n, W - 31, 757, 20, '#fff', { g: 0 });
     }
   }
   if (g.cuenta?.length && (g.tCu -= dt) < 0) {
@@ -2505,7 +2499,7 @@ function cuadro(dt) {
       x.restore();
       if (!letra && g.cinta[0]) {
         const mas = reto ? 0 : llegan(valor([...g.w.cs, g.cinta[0]])) - llegan(vale());
-        txt(reto ? L.unos(g.cinta.length) : L.uno + (mas > 0 ? `  +${mas}` : ''), BX, 556 + 4 * Math.sin(T * 6), 32, '#fff');
+        txt(reto && g.cinta.length > 1 ? L.unos(g.cinta.length) : L.uno + (mas > 0 ? `  +${mas}` : ''), BX, 556 + 4 * Math.sin(T * 6), 32, '#fff');
       }
     }
   }
@@ -2734,28 +2728,34 @@ function antojo() {
   }
   x.restore();
 }
+// Estos dos, cada uno por su lado: el que come, la distancia y lo pedido.
 function lejos() {
-  const s = sil(g.come),
-    k = 40 / Math.max(s.w, s.h),
-    e = rebote(lim((g.t - 0.6) / 0.25, 0, 1));
+  const e = rebote(lim((g.t - 0.6) / 0.25, 0, 1)),
+    abre = 3 * Math.sin(T * 5);
   x.save();
-  x.translate(38, 196);
+  x.translate(74, 198);
   x.scale(e, e);
-  x.fillStyle = '#2a1c3a';
-  x.beginPath();
-  x.arc(0, 0, 29, 0, 7);
-  x.fill();
-  x.fillStyle = '#fff';
-  x.beginPath();
-  x.arc(0, 0, 25, 0, 7);
-  x.fill();
-  dib(C[g.come][0], 0, 0, s.w * k);
+  caja(-62, -25, 124, 50, 25, '#2a1c3a');
+  caja(-58, -21, 116, 42, 21, '#fff');
+  for (const [k, px] of [
+    [g.come, -37],
+    [g.jefe, 37],
+  ]) {
+    const s = sil(k);
+    dib(C[k][0], px + Math.sign(px) * abre * 0.5, 0, (s.w * 34) / Math.max(s.w, s.h));
+  }
+  x.lineWidth = 4.5;
+  x.lineCap = x.lineJoin = 'round';
   x.strokeStyle = '#ff4a3a';
-  x.lineWidth = 5;
   x.beginPath();
-  x.arc(0, 0, 25, 0, 7);
-  x.moveTo(-17, 18);
-  x.lineTo(17, -18);
+  const a = 12 + abre * 0.6;
+  x.moveTo(-a, 0);
+  x.lineTo(a, 0);
+  for (const s of [-1, 1]) {
+    x.moveTo(s * (a - 6), -6);
+    x.lineTo(s * a, 0);
+    x.lineTo(s * (a - 6), 6);
+  }
   x.stroke();
   x.restore();
 }
@@ -2788,7 +2788,7 @@ function enMesa(c, dt) {
   c.y += (BANDA - (c.salto > 0 ? 46 * Math.sin((c.salto / 0.35) * Math.PI) : 0) - c.y) * (c.salto > 0 ? 0.5 : f);
   c.r += (0 - c.r) * f;
   const s = sil(c.k),
-    e = c.extra && !reto ? Math.min(1.15 * c.s, 108 / s.h) * (1 + 0.05 * Math.sin(T * 7)) : c.s;
+    e = c.extra ? Math.min((reto ? 1 : 1.15) * c.s, 108 / s.h) * (1 + 0.05 * Math.sin(T * 7)) : c.s;
   x.fillStyle = '#0b3a3440';
   x.beginPath();
   x.ellipse(c.x, BANDA + (s.h * e) / 2, s.w * e * 0.45, 8, 0, 0, 7);
@@ -3063,8 +3063,10 @@ function guia() {
   if (modo !== 'juego') return;
   debil();
   if (!g.gi || !M.manda(g)) raya();
-  M.guia(g, T, { L, letra, baj });
-  E.guia(g, T, { L, letra, baj });
+  if (!portada) {
+    M.guia(g, T, { L, letra, baj });
+    E.guia(g, T, { L, letra, baj });
+  }
   const al = (g.asoma || portada) && !faltan() && g.fase === 'mete' && !M.manda(g);
   if (al && !mano) {
     const b = tope(1);
@@ -3106,7 +3108,8 @@ function guia() {
   if (sufre && !letra) txt(L.suave, BX, 640, 36, '#ff8a6b', { e: 1 + 0.05 * Math.sin(T * 30) });
   else if (mano && nivel < 4 && g.fase === 'mete' && g.ata > 0.12 && !g.asoma && !g.roto && !letra)
     txt(L.aguante, BX, 640, 36, '#ffd23f', { e: 1 + 0.03 * Math.sin(T * 20) });
-  const jalar = !g.viaje && !g.mm && g.fase === 'mete' && !lee('jalo') && !mano && !m && nivel > 0 && g.w.cs.length > 1;
+  const deInicio = portada && nivel; // en la portada solo va el título
+  const jalar = !deInicio && !g.viaje && !g.mm && g.fase === 'mete' && !lee('jalo') && !mano && !m && nivel > 0 && g.w.cs.length > 1;
   const pesa = g.w.cs.find(c => c.encima && !c.ya && !c.extra && c.ap > 0.08)?.encima;
   if (jalar && pesa && !g.w.cs.includes(pesa));
   else if (jalar && pesa) {
@@ -3114,7 +3117,7 @@ function guia() {
       t = (T * 0.7) % 1;
     punto(c.x, mez(c.y, c.y - 150, lim(t * 1.4, 0, 1)), 15);
     txt(L.jala, BX, 676, 26);
-  } else if (otra());
+  } else if (deInicio || otra());
   else if (al && g.rasga.length > 1 && !mano) txt(L.suave, BX, 640, 34, '#ff8a6b');
   else if (al && (nivel < 2 || g.pi || g.tAso > 3) && !mano && (portada || g.tAso > 0.7)) {
     txt(L.empuja, BX, 640, 36);
