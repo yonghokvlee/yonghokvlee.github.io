@@ -5,6 +5,7 @@ const L = s => s.split(" ");
 const NUEVAS = [["palo", "pa lo"], ["nave", "na ve"], ["capa", "ca pa"], ["cuna", "cu na"], ["jarra", "ja rra"], ["cometa", "co me ta"], ["manta", "man ta"]];
 const cp = e => [...e].map(c => c.codePointAt(0).toString(16)).join("-");
 export const COSAS = Object.fromEntries([...UNIDADES.flatMap(u => u.palabras.map(p => [p.t, { t: p.t, s: p.s, img: cp(p.e) }])), ...NUEVAS.map(([t, s]) => [t, { t, s: L(s), img: "v-" + t }])]);
+COSAS.caja.img = "v-caja"; // en las lecciones comparte dibujo con "paquete"; aquí es una caja de cartón
 // Una cosa puede servir de varias maneras: la cama es trampolín en el muro y abriga en el frío.
 export const PROPS = Object.entries({
   flota: "barco cubo canasta pelota balón palo cuna", vuela: "globo barrilete nube avión mariposa paloma águila dragón hada pájaro búho nave capa cometa ala", nada: "foca pato delfín ballena tortuga pez pingüino rana sirena",
