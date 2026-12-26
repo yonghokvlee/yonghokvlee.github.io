@@ -133,7 +133,7 @@ const escoge = (t, o, { d, c = 0, cara, propia, sub }) => new Promise(r => {
   if (propia) { const i = q('.prp input'); i.oninput = () => { q('.prp .bt').hidden = !i.value.trim(); q('.prp').scrollIntoView({ block: 'end' }); }; q('.prp').onsubmit = e => { e.preventDefault(); if (!i.value.trim()) return; d.x = i.value.trim(); son.sello(); r(PROPIA); }; }
 });
 const bonito = (d, mio) => d.b == null ? '' : `<p class="am"><small>${mio ? X.dije : X.dijo}</small>${X.amor[d.b]}</p>`;
-const tambien = (d, t) => d.y == null ? '' : `<p class="tb"><b>${esc(t)}:</b> ${esc(X.c[d.y][2])}</p>`;
+const tambien = (d, t) => d.y == null ? '' : `<p class="tb"><b>${esc(t)}:</b> ${esc(X.c[d.y][0])}</p>`;
 // Todo cabe en el enlace: no hay servidor. En la versión de prueba dentro de Claude no se pone, porque nadie más podría abrirlo.
 // a: lo que aceptó quien contesta; sin eso, el enlace es la acusación (o la confesión, si d.yo).
 const liga = (d, a) => SOLA ? (tel.nativo ? 'https://yonghokvlee.github.io/cartas/www/' : location.href.split(/[?#]/)[0]) + (d ? '#c=' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([L, d.n, d.d, d.g, d.t, d.p ?? null, d.b ?? null, d.x || '', d.yo ? '' : quienSoy(), d.y ?? null, d.yo ? 1 : 0, a || null])))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : '') : '';
