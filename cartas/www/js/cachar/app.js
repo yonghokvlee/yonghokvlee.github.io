@@ -52,7 +52,7 @@ async function foto(d) {
 // ---- pantallas
 // Tras cambiar de pantalla se ignoran los toques un instante: el segundo de un doble toque no debe elegir nada.
 let cambio = 0; $.addEventListener('click', e => { if (Date.now() - cambio < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
-const pinta = (h, c = 0) => { cambio = Date.now(); if (casa && SOLA && !tel.nativo && history.state !== 1) history.pushState(1, ''); casa = false; $.innerHTML = h; $.style.setProperty('--c', COL[c]); document.documentElement.lang = L; document.title = X.marca; };
+const pinta = (h, c = 0) => { cambio = Date.now(); if (casa && SOLA && !tel.nativo && history.state !== 1) history.pushState(1, ''); casa = false; $.innerHTML = h; $.style.rotate = ''; $.style.setProperty('--c', COL[c]); document.documentElement.lang = L; document.title = X.marca; };
 // Las fotos guardadas antes de los animales traían números más altos: se acomodan a los de ahora.
 const cabe = d => d.map((x, i) => x % PARTES[i].length), presos = () => (mem.lee('presos') || []).map(p => ({ ...p, d: cabe(p.d) })), quienSoy = () => mem.lee('yo') || '', color = d => d.g.length ? clase(d.t) : 0, repite = (e, c) => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
 // Cada día una maña distinta en la portada; tocarla empieza con esa.
@@ -94,12 +94,12 @@ function prepara(d, primero) {
   q('.va').onclick = () => { const a = i.value.trim(); if (!a) { i.placeholder = t.falta; i.focus(); return; } son.tic(); mem.pon('yo', a); duo({ ...d, a }, primero, frente); };
 }
 async function duo(d, primero, frente) {
-  const t = X.j, di = (s, m) => esc(f(s, { ...d, ...m })), lista = [...reparte(primero, 'vistas', d.m), ...reparte(null, 'vistas', d.m)].filter((x, i, l) => l.indexOf(x) === i).slice(0, juntos.cuantas), { pts: [i, j], g } = await juntos.juega(d, lista, { $, X, f, esc, gente, piel, COL, clase, son, inicio, frente, pinta, espera, repite, CARA: CAJA.cara });
+  const t = X.j, di = (s, m) => esc(f(s, { ...d, ...m })), lista = [...reparte(primero, 'vistas', d.m), ...reparte(null, 'vistas', d.m)].filter((x, i, l) => l.indexOf(x) === i).slice(0, juntos.cuantas), { pts: [i, j], g, h } = await juntos.juega(d, lista, { $, X, f, esc, gente, piel, COL, clase, son, inicio, frente, pinta, espera, repite, CARA: CAJA.cara });
   const [x, y] = i > j ? [d.a, d.n] : i < j ? [d.n, d.a] : [], marcador = `${esc(d.a)} ${i} : ${j} ${esc(d.n)}`;
   // Si hay empate no hay castigo: se queda para la próxima.
-  const p = x ? await escoge(di(t.gana, { x }), saca('penas', X.penas.length, 3).map(k => [k, X.penas[k]]), { d, c: g.length ? clase(g[0]) : 0, cara: x === d.n ? 'SmileLol' : 'ConcernedFear', sub: `${marcador}. ${di(t.ganaP, { y })}` }) : null;
-  const r = { n: d.n, d: d.d, g, t: g.length ? al(g) : 0, p, j: { a: d.a, i, j, x, y, ...(d.v && { v: 1 }) }, ...(d.m != null && { m: d.m }) };
-  if (g.length) mem.pon('presos', [r, ...presos()].slice(0, 30)); resultado(r, true);
+  const p = x ? await escoge(di(t.gana, { x }), saca('penas', X.penas.length, 3).map(k => [k, X.penas[k]]), { d, c: g.length ? clase(g[0]) : 0, cara: x === d.n ? 'SmileLol' : 'ConcernedFear', sub: `${marcador}. ${di(t.ganaP, { y })}`, gira: frente && (x === d.n) === !d.v }) : null;
+  const r = { n: d.n, d: d.d, g, t: g.length ? al(g) : 0, p, j: { a: d.a, i, j, x, y, h, ...(d.v && { v: 1 }) }, ...(d.m != null && { m: d.m }) };
+  mem.pon('presos', [r, ...presos()].slice(0, 30)); resultado(r, true);
 }
 // Escenario común: la persona arriba y una frase abajo con dos respuestas. "otro": quien contesta es la persona que cachó.
 // Un botón de respuesta: arriba lo que se contesta, abajo lo que pasa si se toca.
@@ -160,8 +160,9 @@ async function caza(d, primero, curso) {
   }
   mem.pon('album', album()); mem.pon('presos', [d, ...presos()].slice(0, 30)); resultado(d, true);
 }
-const escoge = (t, o, { d, c = 0, cara, propia, sub }) => new Promise(r => {
+const escoge = (t, o, { d, c = 0, cara, propia, sub, gira }) => new Promise(r => {
   pinta(`${cara ? `<div class="cam"><div class="fig">${gente(d.d, cara)}</div><div class="pla" style="--p:${piel(d.d)}">${esc(d.n)}</div><button class="sal">${X.inicio}</button></div>` : `<div class="top"><span></span><button class="sal">${X.inicio}</button></div>`}<div class="esc ${cara ? 'baja' : ''}"><h2>${t}</h2><p class="sub">${sub}</p>${o.map(([i, x]) => `<button class="op" data-i="${i}">${esc(x)}</button>`).join('')}${propia ? `<form class="op prp"><label>${X.propia}<input maxlength="50" autocomplete="off" placeholder="${X.propiaPh}"></label><button class="bt" hidden>${X.seguir}</button></form>` : ''}</div>`, c);
+  if (gira) $.style.rotate = '180deg'; // quien ganó está sentado del otro lado
   q('.sal').onclick = inicio; $.querySelectorAll('button.op').forEach(b => b.onclick = () => { son.sello(); r(+b.dataset.i); });
   if (propia) { const i = q('.prp input'); i.oninput = () => { q('.prp .bt').hidden = !i.value.trim(); q('.prp').scrollIntoView({ block: 'end' }); }; q('.prp').onsubmit = e => { e.preventDefault(); if (!i.value.trim()) return; d.x = i.value.trim(); son.sello(); r(PROPIA); }; }
 });
@@ -171,8 +172,8 @@ function tipo(d) {
   return { c, por, t: X.tipos[c][g.length > 6 ? 2 : g.length > 3 ? 1 : 0][d.t % 2] };
 }
 const ficha = d => {
-  const { c, por, t } = tipo(d), temas = d.m == null ? [0, 1, 2, 3] : [d.m], de = d.m == null ? 2 : POR;
-  return `<div class="ti" style="--m:${COL[c]}">${d.m == null ? `<small>${X.masDe}: ${X.temas[c]}</small>` : ''}<h2>${t[0]}</h2><p>${t[1]}</p></div><div class="bar">${temas.map(k => `<div style="--m:${COL[k]}"><b>${X.temas[k]}</b><i style="--n:${de}"><u style="width:${por[k] / de * 100}%"></u></i><small>${X.de(por[k], de)}</small></div>`).join('')}</div><dl>${d.t === PROPIA ? '' : `<dt>${X.truco}</dt><dd>${X.trucos[d.t]}</dd>`}<dt>${X.choque}</dt><dd>${X.choques[c]}</dd></dl><h3>${X.todas}</h3><ul class="cos">${d.g.map(i => i === PROPIA ? `<li><b>${esc(d.x)}</b></li>` : `<li><b>${esc(X.c[i][2])}</b>${esc(X.c[i][0])}</li>`).join('')}</ul>`;
+  const { c, por, t } = tipo(d), temas = (d.m == null ? [0, 1, 2, 3] : [d.m]).filter(k => !d.j || d.j.h[k]), de = k => d.j ? d.j.h[k] : d.m == null ? 2 : POR;
+  return `<div class="ti" style="--m:${COL[c]}">${d.m == null ? `<small>${X.masDe}: ${X.temas[c]}</small>` : ''}<h2>${t[0]}</h2><p>${t[1]}</p></div><div class="bar">${temas.map(k => `<div style="--m:${COL[k]}"><b>${X.temas[k]}</b><i style="--n:${de(k)}"><u style="width:${por[k] / de(k) * 100}%"></u></i><small>${X.de(por[k], de(k))}</small></div>`).join('')}</div><dl>${d.t === PROPIA ? '' : `<dt>${X.truco}</dt><dd>${X.trucos[d.t]}</dd>`}<dt>${X.choque}</dt><dd>${X.choques[c]}</dd></dl><h3>${X.todas}</h3><ul class="cos">${d.g.map(i => i === PROPIA ? `<li><b>${esc(d.x)}</b></li>` : `<li><b>${esc(X.c[i][2])}</b>${esc(X.c[i][0])}</li>`).join('')}</ul>`;
 };
 const bonito = (d, mio) => d.b == null ? '' : `<p class="am"><small>${mio ? X.dije : X.dijo}</small>${X.amor[d.b]}</p>`;
 const tambien = (d, t) => d.y == null ? '' : `<p class="tb"><b>${esc(t)}:</b> ${esc(X.c[d.y][0])}</p>`;
@@ -193,7 +194,7 @@ async function resultado(d, nuevo) {
   pinta(`<div class="res ${hay ? '' : 'solo'}"><div class="top"><span></span><button class="in">${X.inicio}</button></div><div class="afi"><img alt="${esc(d.n)}: ${esc(hay ? cosa(d, d.t)[2] : X.limpio)}" src="${img}"></div>${hay ? `<div class="txt">${d.yo ? `<small>${X.espalda}</small>` : ''}${d.j || d.yo ? '' : `<fieldset><legend>${esc(f(X.j.apuesta, d))}</legend>${[...Array(hay + 1).keys()].map(k => `<button data-k="${k}" aria-pressed="${apuestas()[llave(d)] === k}">${k}</button>`).join('')}</fieldset>`}<p>${esc(cosa(d, d.t)[4])}</p>${ficha(d)}${d.j || d.yo ? '' : `<p class="am pe"><small>${X.castigo}</small>${X.penas[d.p]}<button data-o="p">${X.j.otraPena}</button></p>${bonito(d, true).replace('</p>', `<button data-o="b">${X.j.otroAmor}</button></p>`)}`}${tambien(d, f(X.yoTambien, d))}${nuevos ? `<button class="bt cl alb">${X.nuevos(nuevos)}</button>` : ''}</div>` : ''}</div><div class="pie bl">${d.j ? `<button class="bt ot">${esc(f(X.j.otra, d.j))}</button>` : ''}<button class="bt ${d.j ? 'cl' : ''} ma">${esc(d.yo || d.j ? X.mandarYo : f(X.mandar, d))}</button>${d.j ? '' : d.yo || !hay ? `<button class="bt tx em">${X.empezar}</button>` : `<button class="bt tx ve">${esc(f(X.ver, d))}</button>`}</div>`, color(d));
   if (nuevo) { son.foto(); const x = document.createElement('div'); x.className = 'flash'; $.append(x); setTimeout(() => x.remove(), 600); }
   q('.in').onclick = inicio; const al2 = q('.alb'); if (al2) al2.onclick = () => { son.tic(); verAlbum(); }; const ve = q('.ve'); if (ve) ve.onclick = () => { son.tic(); recibe(d); }; const em = q('.em'); if (em) em.onclick = () => { son.tic(); arma(); };
-  const ot = q('.ot'); if (ot) ot.onclick = () => { son.tic(); arma({ n: d.j.a, ultimo: d.n, v: !d.j.v }); };
+  const ot = q('.ot'); if (ot) ot.onclick = () => { son.tic(); arma({ n: d.j.a, ultimo: d.n, v: !d.j.v, tema: d.m }); };
   $.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { son.tic(); mem.pon('apuestas', { ...apuestas(), [llave(d)]: +b.dataset.k }); $.querySelectorAll('[data-k]').forEach(o => o.setAttribute('aria-pressed', o === b)); });
   // Cambiar el castigo o el mensaje: se guarda y se vuelve a dibujar la foto en el mismo lugar.
   $.querySelectorAll('[data-o]').forEach(b => b.onclick = async () => { son.tic(); const l = presos(), k = l.findIndex(x => llave(x) === llave(d)), o = b.dataset.o, y = q('.res').scrollTop; d[o] = saca(o === 'p' ? 'penas' : 'amor', X[o === 'p' ? 'penas' : 'amor'].length, 1, [d[o]])[0]; if (k >= 0) { l[k] = d; mem.pon('presos', l); } await resultado(d, false); q('.res').scrollTop = y; });

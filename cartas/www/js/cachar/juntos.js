@@ -6,11 +6,11 @@ export const J = {
     pon: '폰을 둘 사이에 놓아', reglas: ['버릇이 하나씩 나오면 둘이 동시에 답해', '{N} 걸리면 {a} 1점, 몰랐던 걸 말해 주면 {n} 1점', '진 사람은 벌 받기'], soy: '내 이름', vos: '나', silla: ['마주 앉았어', '나란히 앉았어'], ya: '시작', falta: '네 이름도 적어 줘',
     listo: '골랐어!', espera: '{o}의 답을 기다리는 중', sig: '다음', fin: '결과 보기',
     quien: '둘 중 누가 더 이래?', yo: '나',
-    si: ['딱 걸렸네!', '딱 걸렸네!'], no: '이건 아니래, 다음!', doble: '마지막 문제, 2점!',
-    excusa: ['웃으면 안 돼!', '이랬다 치고 변명해 봐!'], excusaP: ['{n}의 변명을 듣고 웃으면 {n} 1점', '{A}를 웃기면 네가 1점'], rio: ['안 웃었어', '{a} 웃었어!'], risa: ['웃었네!', '웃겼다!'], serio: ['잘 참았어', '안 통했네'], otraEx: '이런 변명도 있어: “{x}”',
-    ciego: ['몰랐지?', '자백했네'], ciegoP: ['{N} 자기 진짜 이렇대. 언제 그랬는지 물어봐', '{A}한테 언제 그랬는지 말해 줘'],
+    si: ['딱 걸렸네!', '딱 걸렸네!'], no: '이건 아니래!', doble: '마지막 문제, 2점!',
+    excusa: ['웃으면 안 돼!', '이랬다 치고 변명해 봐!'], excusaP: ['{n}의 변명을 듣고 웃으면 {n} 1점', '{A}를 웃기면 네가 1점'], rio: ['안 웃었어', '{a} 웃었어!'], risa: ['웃었네!', '웃겼다!'], serio: ['잘 참았어', '안 웃네…'], otraEx: '이런 변명도 있어: “{x}”',
+    ciego: ['몰랐지?', '자백했네'], ciegoP: ['{N} 진짜 이렇대. 언제 그랬는지 물어봐', '{A}한테 언제 그랬는지 말해 줘'],
     niega: ['{N} 아니래!', '정말 아니야?'], niegaP: ['언제 그랬는지 {N}한테 말해 줘', '{a}의 증거를 듣고 다시 골라'], cede: ['아, 맞네', '그래도 아니야'],
-    aguanta: ['이번엔 봐준다', '끝까지 버텼네'], es: '이건 {x}!', esP: '둘이 똑같이 골랐어', cruz: '서로 상대방이래!', cruzP: '누가 맞는지 증거를 대 봐', santos: '둘 다 자기래!',
+    aguanta: ['증거 부족!', '끝까지 버텼네'], una: '우기기는 한 번만 공짜', otraVez: '또 우겼으니 {a} 점수', es: '이건 {x}!', esP: '둘이 똑같이 골랐어', cruz: '서로 상대방이래!', cruzP: '누가 맞는지 증거를 대 봐', santos: '둘 다 자기래!',
     gana: '{x} 승리!', ganaP: '{Y}한테 시킬 벌을 골라', empate: '비겼어!', nada: '벌은 다음 판에', pie: '{X}가 {Y}한테: "{p}"', otra: '바꿔서 하기: 이번엔 {a} 테스트', msj: '{a} {i} 대 {n} {j}! {r}',
     apuesta: '{N} 몇 개나 인정할까?', acerto: '몇 개 인정할지 딱 맞혔어!', fallo: (x, y) => `네 예상은 ${x}개, 실제로는 ${y}개`, otraPena: '벌 바꾸기', otroAmor: '말 바꾸기',
   },
@@ -19,11 +19,11 @@ export const J = {
     pon: 'Pongan el celular en medio', reglas: ['Sale una maña y contestan al mismo tiempo', 'Si {n} la acepta, punto para {a}. Si cuenta algo que no se sabía, punto para {n}', 'Quien pierde cumple un castigo'], soy: 'Tu nombre', vos: 'vos', silla: ['Frente a frente', 'Lado a lado'], ya: 'Empezar', falta: 'Falta tu nombre',
     listo: '¡Listo!', espera: 'Falta que conteste {o}', sig: 'La que sigue', fin: 'Ver quién ganó',
     quien: '¿Quién es más así?', yo: 'Yo',
-    si: ['¡Te caché!', '¡Te cacharon!'], no: 'Esa no. ¡La que sigue!', doble: '¡Última, vale 2 puntos!',
-    excusa: ['¡No te rías!', '¡Inventá una excusa!'], excusaP: ['Si te reís con la excusa, punto para {n}', 'Si {a} se ríe, punto para vos'], rio: ['No se rió', '¡{a} se rió!'], risa: ['¡Te reíste!', '¡Dio risa!'], serio: ['Aguantaste', 'No coló'], otraEx: 'También sirve: “{x}”',
+    si: ['¡Te caché!', '¡Te cacharon!'], no: '¡Esa no!', doble: '¡Última, vale 2 puntos!',
+    excusa: ['¡No te rías!', '¡Inventá una excusa!'], excusaP: ['Si te reís con la excusa, punto para {n}', 'Si {a} se ríe, punto para vos'], rio: ['No se rió', '¡{a} se rió!'], risa: ['¡Te reíste!', '¡Dio risa!'], serio: ['Aguantaste', 'No le dio risa'], otraEx: 'También sirve: “{x}”',
     ciego: ['¿A que no sabías?', 'Te delataste'], ciegoP: ['{n} dice que sí es así. Preguntale cuándo fue', 'Contale a {a} cuándo fue'],
     niega: ['¡{n} dice que no!', '¿En serio que no?'], niegaP: ['Contale a {n} cuándo le viste hacerlo', 'Oí lo que dice {a} y contestá otra vez'], cede: ['Ah, sí es cierto', 'Igual digo que no'],
-    aguanta: ['Se te escapó', '¡Te salvaste!'], es: '¡{x}, sin duda!', esP: 'Escogieron lo mismo', cruz: '¡Se echaron la culpa!', cruzP: '¿Quién tiene pruebas?', santos: '¡Cada quien dijo “yo”!',
+    aguanta: ['Se salvó', '¡Te salvaste!'], una: 'Negarlo sale gratis solo una vez', otraVez: 'Ya van dos negadas: punto para {a}', es: '¡{x}, sin duda!', esP: 'Dijeron lo mismo', cruz: '¡Se echaron la culpa!', cruzP: '¿Quién tiene pruebas?', santos: '¡Cada quien dijo “yo”!',
     gana: '¡Ganó {x}!', ganaP: 'Escogé el castigo de {y}', empate: '¡Empate!', nada: 'El castigo queda para la próxima', pie: '{x} a {y}: “{p}”', otra: 'Al revés: ahora le toca a {a}', msj: '{a} {i}, {n} {j}. {r}',
     apuesta: '¿Cuántas va a aceptar {n}?', acerto: '¡Le atinaste a cuántas iba a aceptar!', fallo: (x, y) => `Vos dijiste ${x} y aceptó ${y}`, otraPena: 'Cambiar castigo', otroAmor: 'Cambiar mensaje',
   },
@@ -32,11 +32,11 @@ export const J = {
     pon: 'Put the phone between you', reglas: ['A habit pops up and you both answer at once', '{n} gets caught: point for {a}. {n} confesses something new: point for {n}', 'Loser gets a penalty'], soy: 'Your name', vos: 'you', silla: ['Face to face', 'Side by side'], ya: 'Start', falta: 'Add your name too',
     listo: 'Locked in!', espera: 'Waiting for {o}', sig: 'Next', fin: 'See who won',
     quien: 'Which of you does this more?', yo: 'Me',
-    si: ['Caught!', 'Caught you!'], no: 'Not this one. Next!', doble: 'Last one, worth 2!',
+    si: ['Caught!', 'Caught you!'], no: 'Not this one!', doble: 'Last one, worth 2!',
     excusa: ['Don’t laugh!', 'Make up an excuse!'], excusaP: ['Laugh at the excuse and {n} gets a point', 'Make {a} laugh and you get a point'], rio: ['No laugh', '{a} laughed!'], risa: ['You laughed!', 'Nailed it!'], serio: ['Stone cold', 'Tough crowd'], otraEx: 'This works too: “{x}”',
     ciego: ['You had no idea!', 'You just told on yourself'], ciegoP: ['{n} really does this. Ask when it last happened', 'Tell {a} about the last time'],
     niega: ['{n} says no!', 'Are you sure?'], niegaP: ['Tell {n} exactly when it happened', 'Hear {a} out, then pick again'], cede: ['OK, that’s true', 'Still no'],
-    aguanta: ['{n} got away with it', 'You held out'], es: 'It’s {x}!', esP: 'You both picked the same person', cruz: 'You blamed each other!', cruzP: 'So who has proof?', santos: 'You both blamed yourselves!',
+    aguanta: ['{n} got away with it', 'You held out'], una: 'Denying is free only once', otraVez: 'Denied it twice: point for {a}', es: 'It’s {x}!', esP: 'You both picked the same person', cruz: 'You blamed each other!', cruzP: 'So who has proof?', santos: 'You both blamed yourselves!',
     gana: '{x} wins!', ganaP: 'Pick a penalty for {y}', empate: 'It’s a tie!', nada: 'Save the penalty for next time', pie: '{x} to {y}: “{p}”', otra: 'Swap: now test {a}', msj: '{a} {i}, {n} {j}. {r}',
     apuesta: 'How many will {n} own up to?', acerto: 'You guessed exactly how many!', fallo: (x, y) => `You said ${x}. They owned up to ${y}`, otraPena: 'Change penalty', otroAmor: 'Change message',
   },
@@ -48,16 +48,17 @@ const RONDAS = 'PQPEQP'; export const cuantas = RONDAS.length + 4; // cuatro de 
 // k: lo que presta app.js. Devuelve los puntos y las mañas que n aceptó, o no termina si salieron al inicio.
 // d.v: la persona del test está sentada abajo (al jugar al revés nadie se mueve de su lugar).
 export async function juega(d, lista, k) {
-  const { $, X, f, esc, gente, COL, clase, son, inicio, frente } = k, t = X.j, di = (s, mas) => esc(f(s, { ...d, ...mas })), pts = [0, 0], g = [], bolsa = [...lista];
+  const { $, X, f, esc, gente, COL, clase, son, inicio, frente } = k, t = X.j, di = (s, mas) => esc(f(s, { ...d, ...mas })), pts = [0, 0], g = [], h = [0, 0, 0, 0], bolsa = [...lista];
   const q = s => $.querySelector(s), lado = d.v ? ['.jar', '.jab'] : ['.jab', '.jar'], bola = d.v ? ['.p1', '.p0'] : ['.p0', '.p1'], nombre = [d.a, d.n];
   k.pinta(`<div class="ju ${frente ? 'fr' : ''}"><section class="mi jar"></section><div class="med"><b class="pj p1">0</b><i class="bic"></i><b class="pj p0">0</b></div><section class="mi jab"></section></div>`);
   const ju = q('.ju'), cara = (g, salta) => { q('.bic').innerHTML = gente(d.d, g, k.CARA); if (salta) k.repite(q('.bic'), salta); }, sigue = () => ju.isConnected ? 0 : new Promise(() => { });
   // Dos dedos a la vez no producen «click» en el teléfono: se usa el toque directo, y el click queda para el teclado.
-  const toca = (b, fn) => { b.onpointerdown = e => { e.preventDefault(); fn(); }; b.onclick = e => { if (!e.detail) fn(); }; };
+  // Un botón recién puesto no hace caso medio segundo: el toque de «siguiente» no debe contestar lo que viene.
+  const toca = (b, fn0) => { const desde = Date.now(), fn = () => { if (Date.now() - desde > 500) fn0(); }; b.onpointerdown = e => { e.preventDefault(); fn(); }; b.onclick = e => { if (!e.detail) fn(); }; };
   const pon = (i, h) => { const m = q(lado[i]); m.innerHTML = `<div class="cab"><b>${esc(nombre[i])}</b>${lado[i] === '.jar' ? '' : `<button class="sal">${X.inicio}</button>`}</div>${h}`; const s = m.querySelector('.sal'); if (s) s.onclick = inicio; };
   // Los dos botones se ven iguales y cambian de lado, para que el dedo no delate la respuesta.
   const botones = (i, textos, fn) => { const e = document.createElement('div'); e.className = 'dos'; (Math.random() < .5 ? [0, 1] : [1, 0]).forEach(j => { const b = document.createElement('button'); b.className = 'bt gr cl'; b.dataset.v = j; b.textContent = textos[j]; toca(b, () => fn(j)); e.append(b); }); q(lado[i]).append(e); };
-  let frase = ['', ''], vale = 1, ronda = '';
+  let negadas = 0, frase = ['', ''], vale = 1, ronda = '';
   const dice = (i, a, b = '', c = '', gana) => pon(i, `<div class="cen dst"><small>${esc(frase[i])}</small><h2>${a}${gana === i ? ` <em>+${vale}</em>` : ''}</h2>${b ? `<p>${b}</p>` : ''}${c ? `<q>${c}</q>` : ''}</div>`);
   const ambos = (a, b, c, gana) => [0, 1].forEach(j => dice(j, [a].flat()[j] ?? a, [b].flat()[j] ?? b, c && (j ? esc(c) : `${esc(d.n)}: ${esc(c)}`), gana));
   // Cada mitad contesta sin ver a la otra; con las dos respuestas, un redoble y se destapa.
@@ -83,20 +84,20 @@ export async function juega(d, lista, k) {
       gana = rio ? 1 : 0; ambos(rio ? t.risa : t.serio, di(t.otraEx, { x: x[1] }), '', gana); rio ? son.sello() : son.pasa(); cara(rio ? 'SmileLol' : 'Contempt', 'brinca');
     } else {
       cabeza(0, esc(x[0]), di(X.preg)); cabeza(1, esc(x[3]), X.pregYo); const [a, b] = await responden([[X.nohace[0], X.hace[0]], [X.noSoyYo[0], X.soyYo[0]]]); await sigue();
-      if (!a && !b) { // no pasa nada: se cambia de maña sin gastar la ronda
-        ambos(t.no); son.pasa(); cara('Cute', 'brinca'); await k.espera(1100); await sigue(); if (bolsa.length > RONDAS.length - r - 1) r--; continue;
-      }
-      if (a && b) { gana = 0; g.push(i); son.sello(); ambos(t.si, '', x[1], 0); cara('ConcernedFear', 'susto'); }
+      if (!a && !b) { // no pasa nada: mientras haya de repuesto, se cambia de maña sin gastar la ronda
+        ambos(t.no); son.pasa(); cara('Cute', 'brinca'); if (bolsa.length > RONDAS.length - r - 1) { await k.espera(1100); await sigue(); r--; continue; }
+      } else if (a && b) { gana = 0; g.push(i); son.sello(); ambos(t.si, '', x[1], 0); cara('ConcernedFear', 'susto'); }
       else if (b) { gana = 1; g.push(i); son.sello(); ambos(t.ciego, t.ciegoP.map(s => di(s)), '', 1); cara('SmileLol', 'susto'); }
-      else { // dice que no: quien acusa cuenta la prueba y la persona decide. Negarlo hasta el final no da puntos.
+      else { // dice que no: quien acusa cuenta la prueba y la persona decide. Negarlo hasta el final sale gratis una vez; después da punto a quien acusa.
         son.pasa(); cara('Angry', 'susto'); ambos(t.niega.map(s => di(s)), t.niegaP.map(s => di(s)));
         await k.espera(900); await sigue(); const cede = await elige(1, [t.cede[1], t.cede[0]]); await sigue();
-        if (cede) { gana = 0; g.push(i); son.sello(); ambos(t.si, '', x[1], 0); } else { son.pasa(); ambos(t.aguanta.map(s => di(s))); } cara(cede ? 'ConcernedFear' : 'Cheeky', 'brinca');
+        if (cede) { gana = 0; g.push(i); son.sello(); ambos(t.si, '', x[1], 0); } else { son.pasa(); if (negadas++) gana = 0; ambos(t.aguanta.map(s => di(s)), di(gana === 0 ? t.otraVez : t.una), '', gana); } cara(cede ? 'ConcernedFear' : 'Cheeky', 'brinca');
       }
     }
+    if (tipo !== 'E') h[clase(i)]++;
     if (gana != null) { pts[gana] += vale; ju.dataset.g = lado[gana] === '.jab' ? 0 : 1; const b = q(bola[gana]); b.textContent = pts[gana]; k.repite(b, 'brinca'); }
     await k.espera(900); await sigue();
     await new Promise(ok => [0, 1].forEach(j => { const b = document.createElement('button'); b.className = 'bt sig'; b.textContent = ultima ? t.fin : t.sig; q(lado[j]).append(b); toca(b, () => { son.tic(); ok(); }); })); await sigue();
   }
-  return { pts, g };
+  return { pts, g, h };
 }
