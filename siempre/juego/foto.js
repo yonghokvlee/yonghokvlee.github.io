@@ -75,6 +75,34 @@ function banderines(y) {
     x.fill();
   }
 }
+// Cada fiesta con su mantel y lo que cuelga encima.
+const MANTEL = [
+    ['#ff86a8', '#e8487c'],
+    ['#8fd8ec', '#2f9cc6'],
+    ['#fff0d2', '#e3a93c'],
+    ['#ffb067', '#e2702a'],
+    ['#8468dd', '#5a3fb0'],
+    ['#a5d97c', '#4f9b45'],
+  ],
+  CUELGA = ['pinata', 'r-barrilete', 'r-corazon', 'r-campana', 'd-farol', 'r-canasto'];
+function adornos() {
+  const n = CUELGA[f.i % CUELGA.length];
+  for (const s of [-1, 1]) {
+    const px = BX + s * 150,
+      r = 0.12 * Math.sin(f.t * 1.8 + s);
+    x.save();
+    x.translate(px, 136);
+    x.rotate(r);
+    x.strokeStyle = '#fff6e4';
+    x.lineWidth = 2.5;
+    x.beginPath();
+    x.moveTo(0, 0);
+    x.lineTo(0, 34);
+    x.stroke();
+    dib(n, 0, 28, 58, { ay: 0 });
+    x.restore();
+  }
+}
 // Lo que le pasó con la bolsa se le queda encima: manchas, leche en la cara, el gato en la cabeza.
 function percance(como, px, py, sa, e) {
   const { C } = f;
@@ -92,6 +120,7 @@ function escena(dt) {
     x.fillRect(-90, -120, 580, 1100);
   }
   banderines(128);
+  adornos();
   const tg = f.t - f.tCosas - 0.3;
   // dos filas atrás; la de en medio deja libre a quien hace la fiesta
   const at = f.mas.slice(0, 7),
@@ -127,7 +156,7 @@ function escena(dt) {
   x.fillRect(-10, 424, 440, 600);
   x.drawImage(I.mesa, -10, 416, 440, 378);
   // el mantel: la mesa vista desde arriba y el borde que cuelga
-  const [m1, m2] = F.noche ? ['#8468dd', '#5a3fb0'] : ['#ff86a8', '#e8487c'];
+  const [m1, m2] = MANTEL[f.i % MANTEL.length];
   x.fillStyle = m2;
   x.beginPath();
   x.moveTo(-40, 606);
@@ -200,11 +229,11 @@ const botones = () => {
   if (f.t < f.tFoto + 0.9) return l;
   const mala = f.r.findIndex(v => !v || v[0] !== ENTERO);
   if (f.hay) {
-    l.push({ y: f.hoy ? 714 : 726, que: 'sigue', s: f.vieja ? f.L.vuelve : f.L.sigue, c: '#ffd23f', o: '#c98a10' });
-    if (f.hoy) l.push({ y: 764, que: 'hoy', s: f.L.hoy, chico: 1 });
+    l.push({ y: f.hoy ? 694 : 710, que: 'sigue', s: f.vieja ? f.L.vuelve : f.L.sigue, c: '#ffd23f', o: '#c98a10' });
+    if (f.hoy) l.push({ y: 752, que: 'hoy', s: f.L.hoy, chico: 1 });
   } else {
-    l.push({ y: 716, que: mala, s: f.L.traer, j: f.F.b[mala].j, c: '#ffd23f', o: '#c98a10' });
-    l.push({ y: 764, que: 'sigue', s: f.vieja ? f.L.vuelve : f.L.sigue, chico: 1 }); // nadie se queda trabado
+    l.push({ y: 694, que: mala, s: f.L.traer, j: f.F.b[mala].j, c: '#ffd23f', o: '#c98a10' });
+    l.push({ y: 752, que: 'sigue', s: f.vieja ? f.L.vuelve : f.L.sigue, chico: 1 }); // nadie se queda trabado
   }
   return l;
 };
@@ -221,9 +250,9 @@ export function cuadro(dt) {
     x.fillStyle = '#2a1c3a';
     x.fillRect(-90, -120, 580, 1100);
     x.save();
-    x.translate(BX, 390);
+    x.translate(BX, 372);
     x.rotate(-0.035 * k);
-    x.scale(1 - 0.14 * k, 1 - 0.14 * k);
+    x.scale(1 - 0.16 * k, 1 - 0.16 * k);
     x.translate(-BX, -390);
     caja(-14, 60, W + 28, 672, 10, '#fffaf0');
     x.beginPath();
@@ -234,9 +263,9 @@ export function cuadro(dt) {
   x.restore();
   if (tf > 0) {
     x.save();
-    x.translate(BX, 390);
+    x.translate(BX, 372);
     x.rotate(-0.035 * k);
-    x.scale(1 - 0.14 * k, 1 - 0.14 * k);
+    x.scale(1 - 0.16 * k, 1 - 0.16 * k);
     x.translate(-BX, -390);
     txt(f.n === 8 ? f.L.perfecta : f.L.llegaron(f.n), BX, 679, 27, '#2a1c3a', { g: 0 });
     txt(f.L.gente(f.gente), BX, 711, 22, '#8a5fb0', { g: 0 });
@@ -253,6 +282,8 @@ export function cuadro(dt) {
     x.translate(BX, b.y);
     x.scale(e, e);
     if (b.chico) {
+      const an = Math.max(150, b.s.length * 13 + 40);
+      caja(-an / 2, -17, an, 36, 18, '#4a3560');
       txt(b.s, 0, 0, 23, '#fff');
       x.restore();
       continue;
@@ -274,11 +305,11 @@ export function toca(px, py) {
     f.cayo = Math.max(f.cayo, f.t > f.tCosas ? 8 : 0);
     return null;
   }
-  for (const b of botones()) if (Math.abs(px - BX) < 145 && Math.abs(py - b.y) < (b.chico ? 16 : f.hay && !f.hoy ? 44 : 32)) return b.que;
+  for (const b of botones()) if (Math.abs(px - BX) < 145 && Math.abs(py - b.y) < (b.chico ? 20 : 36)) return b.que;
   if (tf < 0.9) return null;
   // la foto está encogida y ladeada: se deshace el giro
-  const u = (px - BX) / 0.86,
-    v = (py - 390) / 0.86,
+  const u = (px - BX) / 0.84,
+    v = (py - 372) / 0.84,
     c = Math.cos(0.035),
     s = Math.sin(0.035),
     X = BX + u * c - v * s,

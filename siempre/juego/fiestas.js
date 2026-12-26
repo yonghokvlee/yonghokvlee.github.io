@@ -1,5 +1,6 @@
 // Las fiestas del barrio: ocho bolsas cada una. Lo que pidió cada vecino llega a la fiesta tal como quedó en la bolsa.
 // Cada bolsa: q quién la lleva, j lo que tiene que llegar entero, come quién se lo puede comer, rara cómo se porta la bolsa,
+// e cómo llegan las cosas (cuelga de un lazo, canasto, saca: hay unos colados adentro; si no, de la mesa),
 // m con qué se cierra (gira, salta, tira, pica; si no, empujando), l lista fija, f forma (índice de FORMA), nueva lo que se estrena.
 export const POR_FIESTA = 8,
   MINIMO = 6; // cuántas cosas enteras hacen falta para que haya fiesta
@@ -15,8 +16,8 @@ export const FIESTAS = [
       { q: 'lupita', j: 'corazon', m: 'gira', f: 3 },
       { q: 'kevin', j: 'balon', m: 'tira', l: ['pan', 'balon', 'leche', 'taxi', 'lata', 'cubeta', 'agua'], f: 2 },
       { q: 'gladis', j: 'huevos', m: 'salta', f: 4 },
-      { q: 'tono', j: 'guitarra', l: ['gato', 'guitarra', 'gato', 'gato', 'gato'], f: 0 },
-      { q: 'beto', j: 'pinata', m: 'gira', f: 6 },
+      { q: 'tono', j: 'guitarra', e: 'saca', colado: 'gato', l: ['pan', 'gato', 'guitarra', 'gato', 'balon', 'gato', 'lata', 'gato'], f: 0 },
+      { q: 'beto', j: 'pinata', e: 'cuelga', m: 'gira', f: 6 },
       { q: 'meches', j: 'pastel', f: 5, nueva: 'pastel' },
     ],
   },
@@ -33,10 +34,18 @@ export const FIESTAS = [
     b: [
       { q: 'profe', j: 'pato', m: 'pica', f: 0, nueva: 'pato' },
       { q: 'pili', j: 'tortuga', m: 'salta', f: 5 },
-      { q: 'nacho', j: 'paraguas', rara: 'viento', f: 3, nueva: 'paraguas' },
+      { q: 'nacho', j: 'paraguas', rara: 'viento', e: 'cuelga', f: 3, nueva: 'paraguas' },
       { q: 'iris', j: 'huevos', m: 'pica', l: ['pato', 'huevos', 'pato', 'pato', 'pato'], f: 0 },
-      { q: 'kevin', j: 'cereal', m: 'tira', f: 6 },
-      { q: 'chusita', j: 'barrilete', m: 'gira', f: 7, nueva: 'barrilete' },
+      { q: 'kevin', j: 'cereal', rara: 'mini', e: 'canasto', m: 'gira', f: 6 },
+      {
+        q: 'chusita',
+        j: 'barrilete',
+        e: 'saca',
+        colado: 'gato',
+        l: ['huevos', 'gato', 'barrilete', 'gato', 'pan', 'gato', 'gato', 'gato'],
+        f: 7,
+        nueva: 'barrilete',
+      },
       { q: 'tono', j: 'pecera', m: 'pica', f: 4, nueva: 'pecera' },
       { q: 'chente', j: 'sandiaG', l: ['tomate', 'huevos', 'sandiaG', 'pez', 'banano', 'pan'], f: 2 },
     ],
@@ -53,12 +62,19 @@ export const FIESTAS = [
     },
     b: [
       { q: 'rolo', j: 'pez', come: 'gato', f: 5 },
-      { q: 'mirna', j: 'maceta', rara: 'mini', m: 'salta', f: 1 },
+      { q: 'mirna', j: 'maceta', rara: 'mini', e: 'canasto', m: 'salta', f: 1 },
       { q: 'walter', j: 'mazorca', come: 'gallina', f: 5, nueva: 'gallina' },
       { q: 'dj', j: 'radio', m: 'tira', f: 4, nueva: 'radio' },
       { q: 'tere', j: 'leche', rara: 'hule', f: 6 },
-      { q: 'lic', j: 'taza', l: ['gallina', 'taza', 'gallina', 'gallina', 'gallina'], f: 0 },
-      { q: 'paco', j: 'gallina', m: 'gira', f: 7 },
+      {
+        q: 'lic',
+        j: 'taza',
+        e: 'saca',
+        colado: 'gallina',
+        l: ['balon', 'gallina', 'taza', 'gallina', 'pan', 'gallina', 'gallina', 'huevos', 'gallina'],
+        f: 0,
+      },
+      { q: 'paco', j: 'gallina', e: 'cuelga', m: 'gira', f: 7 },
       { q: 'abuelo', j: 'pastelG', l: ['balon', 'gato', 'pastelG', 'pan', 'banano'], f: 2 },
     ],
   },
@@ -75,10 +91,10 @@ export const FIESTAS = [
     b: [
       { q: 'pili', j: 'corazon', rara: 'lluvia', f: 4 },
       { q: 'chente', j: 'trompo', rara: 'hule', f: 7 },
-      { q: 'gladis', j: 'pastel', rara: 'mini', m: 'gira', f: 1 },
+      { q: 'gladis', j: 'pastel', rara: 'mini', e: 'canasto', m: 'gira', f: 1 },
       { q: 'nacho', j: 'escoba', rara: 'lluvia', f: 4, nueva: 'escoba' },
-      { q: 'iris', j: 'balon', rara: 'viento', f: 5 },
-      { q: 'walter', j: 'cohetes', m: 'salta', f: 7, nueva: 'cohetes' },
+      { q: 'iris', j: 'balon', rara: 'viento', e: 'cuelga', f: 5 },
+      { q: 'walter', j: 'cohetes', e: 'cuelga', m: 'salta', f: 7, nueva: 'cohetes' },
       { q: 'mirna', j: 'cereal', come: 'gallina', f: 5 },
       { q: 'rolo', j: 'gatoG', rara: 'lluvia', l: ['pez', 'guitarra', 'gatoG', 'ovillo', 'balon'], f: 0 },
     ],
@@ -101,7 +117,7 @@ export const FIESTAS = [
       { q: 'lic', j: 'pez', rara: 'calla', f: 5 },
       { q: 'meches', j: 'maceta', rara: 'calla', l: ['cohetes', 'maceta', 'cohetes', 'cohetes', 'sandia'], f: 0 },
       { q: 'tere', j: 'tortuga', m: 'pica', f: 6 },
-      { q: 'chejo', j: 'radio', rara: 'apaga', m: 'salta', f: 7 },
+      { q: 'chejo', j: 'radio', rara: 'apaga', e: 'saca', colado: 'gato', l: ['gato', 'radio', 'gato', 'pan', 'gato', 'balon', 'gato'], f: 7 },
       { q: 'abuelo', j: 'guitarraG', rara: 'calla', l: ['pan', 'balon', 'guitarraG', 'chorizo', 'tomate'], f: 2 },
     ],
   },
@@ -117,12 +133,12 @@ export const FIESTAS = [
     },
     b: [
       { q: 'profe', j: 'taza', rara: 'viaje', f: 0 },
-      { q: 'seno', j: 'pecera', rara: 'hule', f: 5 },
-      { q: 'dj', j: 'farol', rara: 'mini', m: 'salta', f: 1 },
+      { q: 'seno', j: 'pecera', rara: 'hule', e: 'cuelga', f: 5 },
+      { q: 'dj', j: 'farol', rara: 'mini', e: 'canasto', m: 'salta', f: 1 },
       { q: 'yoli', j: 'escoba', rara: 'viaje', f: 4 },
       { q: 'kevin', j: 'mazorca', m: 'tira', f: 6 },
       { q: 'gladis', j: 'pinata', rara: 'viaje', l: ['campana', 'pinata', 'campana', 'radio', 'campana', 'ovillo'], f: 0 },
-      { q: 'nacho', j: 'barrilete', rara: 'viento', m: 'gira', f: 7 },
+      { q: 'nacho', j: 'barrilete', rara: 'viento', e: 'cuelga', m: 'gira', f: 7 },
       { q: 'mirna', j: 'huevosG', rara: 'viaje', l: ['pan', 'balon', 'huevosG', 'gato', 'banano'], f: 2 },
     ],
   },
@@ -180,7 +196,17 @@ export function fiesta(i) {
       q: gente[k],
       j,
       f: (r() * 8) | 0,
-      ...(k % 4 === 2 ? { m: modos[k >> 2] } : k % 2 ? { rara: raras[(k / 2) | 0] } : PRESA[j] && r() < 0.8 ? { come: PRESA[j], f: 5 } : {}),
+      ...(k === 0
+        ? { e: 'cuelga' }
+        : k === 4
+          ? { rara: 'mini', e: 'canasto', m: 'salta' }
+          : k % 4 === 2
+            ? { m: modos[k >> 2] }
+            : k % 2
+              ? { rara: raras[(k / 2) | 0] }
+              : PRESA[j] && r() < 0.8
+                ? { come: PRESA[j], f: 5 }
+                : {}),
     })),
   });
 }
