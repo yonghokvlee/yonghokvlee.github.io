@@ -1,4 +1,4 @@
-package com.yonghokvlee.onda;
+package com.yonghokvlee.doceanimales;
 
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;

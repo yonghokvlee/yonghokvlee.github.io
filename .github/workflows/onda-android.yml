@@ -1,5 +1,5 @@
 name: onda-android
-# Compila Qué Onda Hoy para Android y la usa en un emulador: una vez como saldrá (sin anuncios) y otra con anuncios de prueba.
+# Compila Doce Animales para Android y la usa en un emulador: una vez como saldrá (sin anuncios) y otra con anuncios de prueba.
 on:
   push:
     branches: ["claude/project-thread-uvt6q6"]

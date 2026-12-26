@@ -1,10 +1,10 @@
 # 스토어 문구 (2026-12-23)
 
-언어마다 따로 썼습니다. 제목은 30자, 짧은 설명은 80자 안입니다. 앱 이름은 임시입니다. 예언, 건강, 돈을 약속하는 말은 쓰지 않습니다. "광고 없음"도 나중에 바뀔 수 있어 쓰지 않습니다. 개인정보처리방침 주소는 PR을 병합하면 열리는 https://yonghokvlee.github.io/onda/www/privacidad.html 입니다. **공개 이메일이 아직 비어 있어, 정하기 전에는 제출할 수 없습니다**(`www/privacidad.js`의 `CORREO`).
+언어마다 따로 썼습니다. 제목은 30자, 짧은 설명은 80자 안입니다. 앱 이름은 세 언어 모두 Doce Animales입니다(12월 25일에 Qué Onda Hoy에서 바꿈, 까닭은 `기준.md`). 예언, 건강, 돈을 약속하는 말은 쓰지 않습니다. "광고 없음"도 나중에 바뀔 수 있어 쓰지 않습니다. 개인정보처리방침 주소는 PR을 병합하면 열리는 https://yonghokvlee.github.io/onda/www/privacidad.html 입니다. **공개 이메일이 아직 비어 있어, 정하기 전에는 제출할 수 없습니다**(`www/privacidad.js`의 `CORREO`).
 
 ## Español (es-419, para Guatemala)
 
-Título: Qué Onda Hoy Horóscopo Coreano
+Título: Doce Animales: Horóscopo
 
 Descripción corta: Tu día, tu gente y tus sueños, como los leen en Corea. En un minuto.
 
@@ -29,11 +29,11 @@ Y ADEMÁS
 
 Tu fecha de nacimiento se queda en tu teléfono. No hay que crear cuenta.
 
-Qué Onda Hoy es por diversión. No adivina el futuro ni da consejos médicos, legales o de dinero.
+Doce Animales es por diversión. No adivina el futuro ni da consejos médicos, legales o de dinero.
 
 ## English (en-US)
 
-Title: Qué Onda Hoy: Korean Horoscope
+Title: Doce Animales: Korean Zodiac
 
 Short description: Your day, your people and your dreams, the Korean way. Takes a minute.
 
@@ -58,11 +58,11 @@ ALSO INSIDE
 
 Your birthday stays on your phone. No account needed.
 
-Qué Onda Hoy is just for fun. It doesn't predict the future or give medical, legal or financial advice.
+Doce Animales is just for fun. It doesn't predict the future or give medical, legal or financial advice.
 
 ## 한국어 (ko-KR)
 
-제목: Qué Onda Hoy: 오늘의 운세, 궁합
+제목: Doce Animales: 오늘의 운세, 궁합
 
 짧은 설명: 사주로 보는 오늘의 운세와 궁합, 꿈 해몽. 하루 1분이면 충분해요.
 

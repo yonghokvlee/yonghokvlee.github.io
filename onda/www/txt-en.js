@@ -4,7 +4,7 @@ ui: { mas_h: "Lucky color, number, time", tit_h: "Today's horoscope", guardar: "
   dos_h: "Which one of you?", dos_o: "Show me three more", contar: "Tell someone", msg_s: "I dreamed about this: {s}. In Korea they say: {c}\nWhat did you dream last night? {u}",
   anio_h: "Your {y}", anio_b: "Your best months", anio_c: "A month to take it slow", msg_a: "My {y}: {t}\nWhat's yours? {u}", widget: "Add the widget to my home screen", widget_no: "Press and hold your home screen, then look under Widgets.",
   t_suenos: "Dreams", su_h: "What did you dream?", su_ph: "A dog, falling…", su_q: "Something to think about", su_no: "We don't have that one yet. Was it anything like these?", su_mas: "See all dreams", su_f: "That's how they tell it in Korea. It's tradition, not a prediction.",
-  app: "Qué Onda Hoy", sub: "Your day in Korean astrology", hola: "Your Korean horoscope for today", hola2: "Enter your birthday and read it right away. Love matches and dreams, too.",
+  app: "Doce Animales", sub: "Your day in Korean astrology", hola: "Your Korean horoscope for today", hola2: "Enter your birthday and read it right away. Love matches and dreams, too.",
   nombre: "Your name", nombre_ph: "Or a nickname", nacio: "When's your birthday?", dia: "Day", mes: "Month", anio: "Year", hora: "Time of birth", hora_no: "Not sure", ver: "See my horoscope",
   juego: "Just for fun. We can't predict the future.", priv_v: "Privacy", priv: "Your birthday never leaves this phone.", falta: "Fill in the day, month and year.", malfecha: "That date doesn't exist. Double-check the day.",
   t_hoy: "Today", t_quien: "People", t_yo: "Me", amor: "Love", trabajo: "Work and school", animo: "Mood", haz: "Do", evita: "Don't",

@@ -38,7 +38,7 @@ grep -q 'android:allowBackup="false"' android/app/src/main/AndroidManifest.xml
 sed -i 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android"#& xmlns:tools="http://schemas.android.com/tools"#; s#</manifest>#    <uses-permission android:name="android.permission.VIBRATE"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove"/>\n</manifest>#' android/app/src/main/AndroidManifest.xml
 grep -q 'xmlns:tools' android/app/src/main/AndroidManifest.xml; grep -q 'SCHEDULE_EXACT_ALARM" tools:node="remove"' android/app/src/main/AndroidManifest.xml
 # Widget de la pantalla de inicio.
-cp android-extra/java/*.java android/app/src/main/java/com/yonghokvlee/onda/
+cp android-extra/java/*.java android/app/src/main/java/com/yonghokvlee/doceanimales/
 mkdir -p $R/layout $R/xml; cp android-extra/widget/widget_hoy.xml $R/layout/; cp android-extra/widget/widget_info.xml $R/xml/
 sed -i 's#</application>#    <receiver android:name=".HoyWidget" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/></receiver>\n    </application>#' android/app/src/main/AndroidManifest.xml
 grep -q HoyWidget android/app/src/main/AndroidManifest.xml

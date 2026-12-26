@@ -3,7 +3,7 @@
 export const CORREO = "", FECHA = "2026-12-23";
 export default {
 es: { t: "Política de privacidad", c: "Escribinos a:", falta: "(correo por definir)", s: [
-  ["En pocas palabras", "Qué Onda Hoy no tiene cuentas ni servidor propio. Lo que escribís se queda en tu teléfono y nosotros no lo recibimos. No vendemos datos, no hay anuncios y no usamos herramientas que midan lo que hacés."],
+  ["En pocas palabras", "Doce Animales no tiene cuentas ni servidor propio. Lo que escribís se queda en tu teléfono y nosotros no lo recibimos. No vendemos datos, no hay anuncios y no usamos herramientas que midan lo que hacés."],
   ["Qué se guarda en tu teléfono", "Tu fecha de nacimiento, y si querés, tu hora de nacimiento y tu nombre. El nombre, la fecha y el tipo de relación de las personas que agregués. También tu idioma, la zona horaria del teléfono, tus días seguidos, tu álbum, las palabras que ya sabés, tu carta del día y si querés avisos. Lo que marcás en Tu mano y Tu cara no se guarda, y la app no usa la cámara."],
   ["Para qué se usa", "Tu fecha sirve para calcular tu animal, tu lectura del día, tu año y con quién te llevás bien. El cálculo se hace dentro del teléfono. Lo que buscás en Sueños no se guarda."],
   ["Qué sale del teléfono", "Solo lo que vos compartís. Al tocar el botón de WhatsApp se abre un mensaje que podés leer antes de mandarlo. El enlace para comparar con alguien lleva tu nombre, si lo pusiste, y dos números sacados de tu fecha: el signo de tu día y el de tu año. No lleva la fecha, pero alguien que sepa hacer la cuenta podría reducirla a unos seis o siete días posibles de ese año. El ranking del grupo lleva los nombres que se ven en pantalla. WhatsApp maneja ese mensaje según sus propias reglas."],
@@ -14,7 +14,7 @@ es: { t: "Política de privacidad", c: "Escribinos a:", falta: "(correo por defi
   ["Menores de edad", "La app no está hecha para menores de 13 años."],
   ["Si algo cambia", "Si algún día agregamos anuncios o cambiamos cómo se manejan los datos, primero actualizamos esta página y su fecha."]] },
 en: { t: "Privacy policy", c: "Contact us at:", falta: "(email coming soon)", s: [
-  ["The short version", "Qué Onda Hoy has no accounts and no server of its own. What you type stays on your phone, and we never receive it. We don't sell data, show ads or use tools that track what you do."],
+  ["The short version", "Doce Animales has no accounts and no server of its own. What you type stays on your phone, and we never receive it. We don't sell data, show ads or use tools that track what you do."],
   ["What's stored on your phone", "Your birthday and, if you add them, your birth time and name. The name, birthday and relationship of anyone you add. Also your language, your phone's time zone, your streak, your collection, the words you've learned, your card of the day and whether you want reminders. What you pick in Your palm and Your face isn't saved, and the app never uses the camera."],
   ["What it's for", "Your birthday is used to work out your animal, your daily reading, your year and who you match with. All of that happens on your phone. What you search for in Dreams isn't saved."],
   ["What leaves your phone", "Only what you choose to share. The WhatsApp button opens a message you can read before you send it. The link for comparing with someone carries your name, if you added it, and two numbers worked out from your birthday: the sign of your day and the sign of your year. It doesn't include the date, but someone who knows the math could narrow it down to about six or seven possible days in that year. The group ranking carries the names you see on screen. WhatsApp handles that message under its own policies."],
@@ -25,7 +25,7 @@ en: { t: "Privacy policy", c: "Contact us at:", falta: "(email coming soon)", s:
   ["Children", "This app isn't meant for children under 13."],
   ["If anything changes", "If we ever add ads or change how data is handled, we'll update this page and its date first."]] },
 ko: { t: "개인정보처리방침", c: "문의:", falta: "(이메일 준비 중)", s: [
-  ["한눈에 보기", "Qué Onda Hoy는 회원 가입도, 자체 서버도 없어요. 입력한 내용은 폰에만 저장되고 저희에게 오지 않아요. 정보를 팔지 않고, 광고나 사용 기록을 추적하는 도구도 쓰지 않아요."],
+  ["한눈에 보기", "Doce Animales는 회원 가입도, 자체 서버도 없어요. 입력한 내용은 폰에만 저장되고 저희에게 오지 않아요. 정보를 팔지 않고, 광고나 사용 기록을 추적하는 도구도 쓰지 않아요."],
   ["폰에 저장되는 정보", "생년월일, 그리고 직접 넣은 경우 태어난 시간과 이름이 저장돼요. 궁합을 보려고 추가한 사람의 이름, 생년월일, 관계도 저장돼요. 언어, 폰의 시간대, 연속 기록, 모은 동물, 맞힌 단어, 오늘의 타로, 알림 설정도 함께 저장돼요. 손금과 관상에서 고른 것은 저장하지 않고, 카메라도 쓰지 않아요."],
   ["어디에 쓰나요", "생년월일로 내 동물, 오늘의 운세, 한 해 운세, 궁합을 계산해요. 계산은 모두 폰 안에서 이루어져요. 꿈 검색어는 저장하지 않아요."],
   ["폰 밖으로 나가는 정보", "직접 공유한 것만 나가요. WhatsApp 버튼을 누르면 메시지가 열리고, 보내기 전에 내용을 확인할 수 있어요. 궁합 링크에는 이름(넣은 경우)과 생년월일로 계산한 숫자 두 개, 곧 태어난 날과 해의 간지가 들어가요. 날짜 자체는 들어가지 않지만, 계산법을 아는 사람은 그해의 예닐곱 날짜로 좁힐 수 있어요. 모임 궁합을 보내면 화면에 보이는 이름이 함께 가요. 보낸 메시지는 WhatsApp의 정책에 따라 처리돼요."],

@@ -1,4 +1,4 @@
-package com.yonghokvlee.onda;
+package com.yonghokvlee.doceanimales;
 
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;

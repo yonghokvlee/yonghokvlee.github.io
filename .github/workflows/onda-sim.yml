@@ -1,5 +1,5 @@
 name: onda-sim
-# Más de dos horas de personas al azar usando Qué Onda Hoy en un navegador real. Arranca al cambiar onda/tests/larga.txt o a mano.
+# Más de dos horas de personas al azar usando Doce Animales en un navegador real. Arranca al cambiar onda/tests/larga.txt o a mano.
 on:
   push:
     branches: ["claude/project-thread-uvt6q6"]
