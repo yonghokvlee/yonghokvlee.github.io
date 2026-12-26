@@ -20,7 +20,7 @@ export const SEPTIMA: typeof SEXTA = [
     [2, '¿Cómo se escribe «ocho kilómetros» con símbolo?', '8 km', '8 kms', '8 Km.', '8 kms.', 'El símbolo no lleva punto ni plural.'],
     [2, '¿Cuál es una abreviatura y no un símbolo?', 'pág.', 'cm', 'kg', 'm', 'Las abreviaturas llevan punto; los símbolos, no.']]],
   ['len', 4, 5, [
-    [3, 'Tesis: «La biblioteca debe abrir los sábados». ¿Cuál es el mejor argumento?', 'El 70 % de los alumnos trabaja entre semana', 'La biblioteca es un lugar muy bonito', 'La biblioteca se fundó en 1950', 'Hay que abrirla los sábados', 'Es un dato que da una razón. La última solo repite la tesis.'],
+    [3, 'Tesis: «La biblioteca debe abrir los sábados». ¿Cuál es el mejor argumento?', 'El 70 % de los alumnos trabaja entre semana', 'La biblioteca es un lugar muy bonito', 'La biblioteca se fundó en 1950', 'Hay que abrirla los sábados', 'Es un dato que da una razón. «Hay que abrirla los sábados» solo repite la tesis.'],
     [2, '¿Cuál NO sirve como tesis?', 'Guatemala tiene 22 departamentos', 'El uniforme escolar debería ser opcional', 'Hay que limitar los plásticos de un solo uso', 'La tarea excesiva daña el aprendizaje', 'Es un dato que nadie discute.']]],
   ['len', 4, 8, [
     [2, 'Querés mostrar en qué se parecen y en qué cambian dos novelas. ¿Qué organizador conviene?', 'Un diagrama de Venn', 'Una línea de tiempo', 'Un índice', 'Una ficha bibliográfica', 'Lo común va en el cruce y lo distinto, afuera.'],
@@ -50,7 +50,7 @@ export const SEPTIMA: typeof SEXTA = [
     [3, '¿Cuántas onzas hay en 2 libras y media?', '40', '32', '36', '25', '2.5 × 16 = 40.']]],
   ['mat', 2, 7, [
     [2, '¿Cuánto es 5/6 − 1/4?', '7/12', '4/2', '1/6', '2/3', 'Con denominador común 12: 10/12 − 3/12 = 7/12.'],
-    [3, '¿Cuál es la fracción mayor?', '5/8', '1/2', '3/5', '7/12', 'En decimales: 0.625, 0.5, 0.6 y 0.583.']]],
+    [3, '¿Cuál es la fracción mayor?', '5/8', '1/2', '3/5', '7/12', '5/8 = 0.625, 3/5 = 0.6, 7/12 ≈ 0.583 y 1/2 = 0.5.']]],
   ['mat', 4, 3, [
     [3, '¿Qué fila sigue después de 1, 4, 6, 4, 1?', '1, 5, 10, 10, 5, 1', '1, 5, 9, 9, 5, 1', '1, 5, 10, 5, 1', '1, 6, 15, 15, 6, 1', 'Se suman vecinos: 1 + 4 = 5 y 4 + 6 = 10.'],
     [3, '¿Cuánto suman los números de la fila 1, 4, 6, 4, 1?', '16', '15', '8', '20', 'La fila n suma 2ⁿ: 2⁴ = 16.']]],

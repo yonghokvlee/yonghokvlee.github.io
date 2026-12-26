@@ -232,7 +232,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['Observación, pregunta, hipótesis, experimento, análisis y conclusión. La hipótesis se tiene que poder poner a prueba. Se cambia una sola cosa a la vez.', 'Dos plantas iguales, una con abono y otra sin abono: la que no lleva es el control.'],
     ],
     [
-      ['Primero paréntesis, luego potencias, después multiplicación y división, y al final suma y resta. Si empatan, de izquierda a derecha. Densidad = masa ÷ volumen.', '30 g en 10 mL: 3 g/mL.'],
+      ['Densidad = masa ÷ volumen: cuántos gramos hay en cada mililitro. Si a una solución le agregás agua, lo disuelto sigue siendo lo mismo y la concentración baja. En la cuenta van primero los paréntesis y las potencias.', '30 g en 10 mL: 3 g/mL. Con el doble de líquido, la mitad de concentración: del 20 % pasa al 10 %.'],
       ['No cuentan los ceros de la izquierda; los de en medio sí, y los del final, si hay punto decimal. Al multiplicar o dividir, el resultado lleva tantas cifras como el dato que menos tiene.', '0.0610 g tiene tres: 6, 1 y 0.'],
       ['Kilo es 1,000. Centi es una centésima, mili una milésima, micro una millonésima y nano una milmillonésima.', '5 mg = 0.005 g. 1 g = 1,000 mg.'],
       ['Un número de 1 a menos de 10 por una potencia de 10. Exponente negativo quiere decir número pequeño.', '0.00071 = 7.1 × 10⁻⁴.'],
@@ -286,7 +286,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['La cantidad de átomos de cada elemento debe ser igual en los dos lados. Solo se cambian los coeficientes. Dejá el oxígeno y el hidrógeno para el final.', 'N₂ + 3H₂ → 2NH₃: 2 N y 6 H de cada lado.'],
       ['Pasá gramos a moles, usá la proporción de los coeficientes y volvé a gramos.', '2H₂ + O₂ → 2H₂O: 4 g de H₂ son 2 mol, que dan 2 mol de agua: 2 × 18 = 36 g.'],
       ['Arrhenius: el ácido suelta H⁺ en agua y la base suelta OH⁻. Brønsted: el ácido dona un protón y la base lo recibe. pH menor que 7 es ácido.', 'En NH₃ + H₂O → NH₄⁺ + OH⁻, el NH₃ recibe el protón: es la base.'],
-      ['Lewis mira pares de electrones: el ácido los acepta y la base los dona.', 'BF₃ acepta el par que dona NH₃: BF₃ es el ácido.'],
+      ['Lewis no mira protones, sino pares de electrones: el ácido acepta un par y la base lo dona. Son ácidos los iones positivos, como H⁺, y los que no completan el octeto. Son bases los que tienen un par libre, como NH₃.', 'AlCl₃ + Cl⁻ → AlCl₄⁻: al aluminio le falta un par y el Cl⁻ se lo da. El ácido es AlCl₃.'],
     ],
   ],
   bio: [

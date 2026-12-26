@@ -364,7 +364,7 @@ len-5-14wqon9 Informativo
 len-3-d80sgj adelante
 mat-10-1by4zyn 1
 len-3-hndwvl enemigo
-mat-0-1qcpg5q 5_días
+mat-0-1xvx0fb 5_días
 fis-6-1svjuha se_cuadruplica
 fis-6-1ts8o4l se_conserva
 len-2-12r7cwq Aguda

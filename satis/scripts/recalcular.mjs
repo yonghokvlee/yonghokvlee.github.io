@@ -79,6 +79,9 @@ export const REGLAS = {
   'qui-1-e2': N((_, q) => evaluar(q.match(/es (.*)\?/)[1])),
   'qui-1-e3': N(([m, n]) => (m / 1000) * n),
   'qui-7-e1': N((_, q) => (Number(q.match(/de (\d+) moles/)[1]) * 2) / 3),
+  'qui-7-e3': (q) => { const [x, y] = q.match(/pH (\d+)/g).map((s) => Number(s.slice(3))); const n = (p) => (p < 7 ? 'ácid' : 'básic'); return (o) => (/^Los dos/.test(o) ? n(x) === n(y) && o.includes(n(x)) : o.startsWith(`El primero es ${n(x)}`) && o.endsWith(`${n(y)}o`)); },
+  // Ácido de Lewis: el ion positivo o el compuesto de boro; las bases del banco tienen par libre.
+  'qui-7-e4': (q) => { const [, x, y] = q.match(/entre (\S+) y (\S+),/), es = (f) => /⁺$|^B/.test(f); return (o) => (es(x) !== es(y)) && o === (es(x) ? x : y); },
   'qui-7-e2': N((_, q) => (Number(q.match(/de (\d+) g/)[1]) / 16) * 44),
   'mat-0-c1': N(([b, p]) => 5 * b + p), 'mat-0-c2': N(([a, b]) => 20 * a + b), 'mat-0-c3': (q) => { const v = nums(q)[0]; return (o) => parseInt(o, 2) === v; },
   'mat-0-c4': N(([a, b, c]) => 400 * a + 20 * b + c), 'mat-0-c5': N((_, q) => parseInt(q.match(/[01]{2,}/)[0], 2)),

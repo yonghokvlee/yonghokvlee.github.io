@@ -1,4 +1,4 @@
-import { ITEMS, POR_ID } from '../data/banco.ts';
+import { abrir, ITEMS, POR_ID } from '../data/banco.ts';
 import { MATERIAS } from '../data/materias.ts';
 import type { Materia } from '../data/tipos.ts';
 import { DE_SUBTEMA, estado, SUBTEMA, type Estado } from './alcance.ts';
@@ -38,8 +38,9 @@ const SEGUIDO = 0.5;
 const CORRIDO = 1000;
 /** Hasta cuántos temas de una unidad van de corrido. Ortografía trae 13: una semana entera de tildes aburría a cualquiera. */
 const DE_CORRIDO = 5;
-/** Si en dos temas de la unidad no falló nada a la primera, ya la sabe: no hace falta llevarlo por todos. */
-const yaSabe = (mem: Memoria, m: Materia, t: number, hechos: Hechos) => { const l = DE_SUBTEMA[m][t].filter((_, s) => hechos[clave({ m, t, s })] !== undefined); return l.length > 1 && l.flat().every((id) => mem[id]?.p !== 0); };
+/** Si en dos temas de la unidad acertó a la primera tres de cada cuatro, ya la sabe bastante: no hace falta llevarlo por todos. La ubicación se equivoca de unidad más o menos la mitad de las veces, y esta es la salida. */
+const YA_SABE = 0.75;
+const yaSabe = (mem: Memoria, m: Materia, t: number, hechos: Hechos) => { const l = DE_SUBTEMA[m][t].filter((_, s) => hechos[clave({ m, t, s })] !== undefined), v = l.flat().filter((id) => mem[id]?.p !== undefined); return l.length > 1 && v.filter((id) => mem[id].p).length >= YA_SABE * v.length; };
 /** Volver a un tema ya practicado que no salió bien pesa menos que abrir uno nuevo: si no, a quien le cuesta se le van dos meses en los mismos. */
 const OTRA_VEZ = 0.35;
 /** Una unidad donde no queda nada fallado pesa menos que una con un tema que sí falló: lo primero que la persona espera ver es eso. */
@@ -84,12 +85,14 @@ export function siguientes(mem: Memoria, mats: Materia[], hoy: number, cuantos =
   const pr = aLaPrimera(mem, mats), l: (Sugerido & { v: number })[] = [];
   for (const m of mats) {
     const { pesos } = MATERIAS[m], total = pesos.reduce((a, b) => a + b, 0), nivel = (pr[m].bien + 1.2) / (pr[m].n + 2), urge = 1 + 2 * Math.max(0, 0.8 - nivel), floja = flojas(mem, m), cero = enCero(mem, m), sabemos = pr[m].n ? 1 : 0.5; // De una prueba sin ninguna respuesta no se sabe nada: primero lo que ya se vio fallar.
+    // En orden, pero lo que ya salió bien al ubicarse va después de lo que falta: ofrecerlo antes parecía un error.
+    const orden = (y: { k: number; mal: number; vio: number }) => (y.k === 2 ? 2 : +(y.vio > 0 && !y.mal));
     DE_SUBTEMA[m].forEach((ss, t) => {
       const temas = ss.flatMap((ids, s) => {
         if (estado(mem, ids) === 2) return [];
         const vistas = ids.filter((id) => mem[id]), ultimo = hechos[clave({ m, t, s })], practicado = ultimo !== undefined, mal = vistas.filter((id) => mem[id].e).length;
         return [{ s, mal, vio: vistas.length, k: mal && !practicado ? 0 : practicado ? 2 : 1, descansa: practicado && hoy - ultimo < DESCANSO }];
-      }), fila = temas.filter((y) => !y.descansa).sort((a, b) => (cero || floja[t] >= FLOJA ? +(a.k === 2) - +(b.k === 2) : a.k - b.k) || turno(m, t, a.s) - turno(m, t, b.s)), x = fila[0], base = x?.mal || (x && (cero || floja[t] >= FLOJA)) ? baseDe(mem, { m, t, s: x.s }, hechos) : undefined;
+      }), fila = temas.filter((y) => !y.descansa).sort((a, b) => (cero || floja[t] >= FLOJA ? orden(a) - orden(b) : a.k - b.k) || turno(m, t, a.s) - turno(m, t, b.s)), x = fila[0], base = x?.mal || (x && (cero || floja[t] >= FLOJA)) ? baseDe(mem, { m, t, s: x.s }, hechos) : undefined;
       const sigue = enCurso === `${m}-${t}` && ss.filter((_, s) => hechos[clave({ m, t, s })] !== undefined).length < DE_CORRIDO && foco.m === m && foco.n > 0 && !yaSabe(mem, m, t, hechos), y = fila[1];
       if (x) l.push({ m, t, s: x.s, mal: x.mal, vio: x.vio, ...(base ? { ...base, mal: 0, vio: 0, ...(x.mal ? { antes: { m, t, s: x.s } } : {}) } : {}), v: (pesos[t] / total) * floja[t] * urge * sabemos * (x.k === 2 ? OTRA_VEZ : 1) * (x.mal ? 1 : SIN_FALLA) * (temas.length / ss.length) * (sigue && x.k !== 2 ? CORRIDO : SEGUIDO ** ss.filter((_, s) => hoy - (hechos[clave({ m, t, s })] ?? -99) < 4).length) });
       // Lo que viene después en la misma unidad, para que se vea el camino.
@@ -112,9 +115,11 @@ const SIN_REPETIR = 5, FALLADA = 2;
 const leido = (id: string, hechos: Hechos) => { const k = SUBTEMA.get(id); return !k || hechos[k] !== undefined; };
 const toca = (mem: Memoria, mats: Materia[], hoy: number, r: Azar, hechos: Hechos) => mezclar(Object.keys(mem).filter((id) => { const i = POR_ID.get(id); return i && mats.includes(i.m) && mem[id].v <= hoy && leido(id, hechos); }), r).sort((a, b) => (mem[b].e ?? 0) - (mem[a].e ?? 0) || (mem[a].e ? (mem[a].f ?? 0) - (mem[b].f ?? 0) : 0) || mem[a].c - mem[b].c);
 const otra = (id: string, m: Materia) => +!id.startsWith(m), visto = (f: Memoria[string]) => f.v - ESPERA[f.c];
+/** Las que salen con otros números cada vez. Los balanceos y los nombres de compuestos vienen de una tabla y son siempre iguales: contados como cálculo, volvía la misma ecuación cinco veces en una semana. */
+const CAMBIA = new Map<string, boolean>(), cambia = (id: string) => { let v = CAMBIA.get(id); if (v === undefined) { v = !!POR_ID.get(id)?.calc && new Set(Array.from({ length: 6 }, (_, k) => abrir(id, k * 13 + 1).q)).size > 1; CAMBIA.set(id, v); } return v; };
 /** Para repasar un tema se pregunta otra cosa del mismo tema: con la misma pregunta se aprende la respuesta y no el tema. Primero una que no ha visto; si no hay, la que hace más tiempo no sale; si todas son de hace poco, ninguna. */
 const hermana = (mem: Memoria, id: string, hoy: number): string | undefined => {
-  const i = POR_ID.get(id)!, k = SUBTEMA.get(id); if (!k || i.calc) return id;
+  const i = POR_ID.get(id)!, k = SUBTEMA.get(id); if (!k || cambia(id)) return id;
   const [m, t, s] = k.split('-'), c = DE_SUBTEMA[m as Materia][+t][+s].filter((x) => x !== id).sort((a, b) => +parecidas(POR_ID.get(a)!, i) - +parecidas(POR_ID.get(b)!, i));
   // Lo que falló vuelve tal cual a los dos días, porque eso se le promete a la persona. Antes de eso, otra del mismo tema.
   return (mem[id].e && visto(mem[id]) <= hoy - FALLADA ? id : undefined) ?? c.find((x) => !mem[x]) ?? [id, ...c].filter((x) => visto(mem[x]) <= hoy - SIN_REPETIR).sort((a, b) => visto(mem[a]) - visto(mem[b]))[0];

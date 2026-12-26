@@ -4,7 +4,7 @@ export const MATEMATICA: Fila[][] = [
     [1, 'En la numeración maya, ¿cuánto vale una barra?', '5', '1', '10', '20', 'El punto vale 1, la barra 5 y la concha 0.'],
     [1, '¿Cuál es la base del sistema de numeración maya?', '20', '10', '2', '60', 'Cuenta de 20 en 20, por eso se llama vigesimal.'],
     [2, '¿Cuántos días tiene el calendario Cholq’ij?', '260', '365', '360', '300', 'Combina 13 números con 20 nahuales: 13 × 20 = 260.'],
-    [2, 'El calendario Haab tiene 18 meses de 20 días más…', '5 días', '10 días', '13 días', '20 días', '18 × 20 + 5 = 365. Esos cinco días son el Wayeb.'],
+    [2, 'El calendario Haab’ tiene 18 meses de 20 días más…', '5 días', '10 días', '13 días', '20 días', '18 × 20 + 5 = 365. Esos cinco días son el Wayeb.'],
   ],
   [ // Lógica
     [1, '¿Cuál es una proposición?', '5 es mayor que 3', '¿Qué hora es?', '¡Cerrá la puerta!', 'Ojalá llueva', 'Una proposición es verdadera o falsa.'],
