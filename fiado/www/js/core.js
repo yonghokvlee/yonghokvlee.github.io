@@ -103,12 +103,13 @@ export function telefono(s) { let n = String(s || '').replace(/\D/g, ''); if (n.
 // Sin número, WhatsApp muestra la lista de contactos y la persona escoge
 export const enlace = (tel, txt) => `https://wa.me/${telefono(tel)}?text=${encodeURIComponent(txt)}`;
 // Cuaderno dañado: se rescata lo que sí se puede leer, en vez de no abrir.
+const buenosP = p => Object.fromEntries(Object.entries(p && typeof p === 'object' ? p : {}).filter(([, x]) => x && typeof x.n === 'string' && x.n && Number.isInteger(x.u) && x.u > 0 && Number.isFinite(x.t)));
 export function sanar(d) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.clientes) || !Array.isArray(d.movs)) return null;
   const clientes = d.clientes.filter(c => c && typeof c.id === 'string' && typeof c.nombre === 'string'), ids = new Set(clientes.map(c => c.id));
   const movs = d.movs.filter(m => m && ids.has(m.cid) && Number.isInteger(m.c) && m.c > 0 && ['fio', 'pago'].includes(m.tipo) && Number.isFinite(m.t));
   for (const m of movs) if (m.items && !(Array.isArray(m.items) && m.items.every(x => x && typeof x.n === 'string' && Number.isFinite(x.c)))) delete m.items;
-  const x = { ...nuevo(), ...d, clientes, movs }; for (const k of ['tienda', 'dueno']) if (typeof x[k] !== 'string') x[k] = ''; if (!['es', 'en', 'ko'].includes(x.idioma)) x.idioma = 'es';
+  const x = { ...nuevo(), ...d, clientes, movs, precios: buenosP(d.precios) }; for (const k of ['tienda', 'dueno']) if (typeof x[k] !== 'string') x[k] = ''; if (!['es', 'en', 'ko'].includes(x.idioma)) x.idioma = 'es';
   return { db: x, perdidos: d.clientes.length - clientes.length + d.movs.length - movs.length };
 }
 // De varias versiones guardadas, la primera que abre; las que no, se devuelven para no botarlas.
@@ -116,14 +117,9 @@ export function rescatar(textos) {
   for (const [i, s] of textos.entries()) { if (!s) continue; let r = null; try { r = sanar(JSON.parse(s)); } catch { } if (r && (i === 0 || r.db.clientes.length)) return { ...r, cual: i }; }
   return null;
 }
-// Lo que esta persona ha llevado más de una vez, con el último precio.
-export function costumbres(db, cid, n = 4) {
-  const F = {}; for (const m of db.movs.slice(-3000)) if (m.cid === cid && m.tipo === 'fio' && m.nota && !m.inicial && !m.anulado) for (const y of m.items || [{ n: m.nota, c: m.c }]) { const k = y.n.toLowerCase(), x = F[k] ??= { nota: y.n, v: 0 }; x.v++; Object.assign(x, { c: y.c, items: m.items && [y], t: m.t }); }
-  return Object.values(F).filter(x => x.v > 1 && x.c).sort((a, b) => b.v - a.v || b.t - a.t).slice(0, n);
-}
 export const ultimoFio = (db, cid) => movsDe(db, cid).filter(m => m.tipo === 'fio' && !m.inicial).at(-1);
 // Precio por unidad de la última vez que se fió ese producto
-export function precio(db, p) { for (let i = db.movs.length - 1; i >= 0; i--) { const m = db.movs[i]; if (m.anulado || !m.items) continue; const x = m.items.find(x => x.p === p && x.q > 0); if (x) return x.u || Math.round(x.c / x.q); } return 0; }
+export function precio(db, p) { const h = Object.hasOwn(db.precios || {}, p) && db.precios[p]; for (let i = db.movs.length - 1; i >= 0; i--) { const m = db.movs[i]; if (h && m.t < h.t) return h.u; if (m.anulado || !m.items) continue; const x = m.items.find(x => x.p === p && x.q > 0); if (x) return x.u || Math.round(x.c / x.q); } return h?.u || 0; }
 
 export function leerRespaldo(txt) {
   const d = JSON.parse(txt);
@@ -131,7 +127,7 @@ export function leerRespaldo(txt) {
   if (d.clientes.some(c => typeof c.id !== 'string' || typeof c.nombre !== 'string')) throw new Error('formato');
   const ids = new Set(d.clientes.map(c => c.id));
   if (d.movs.some(m => !ids.has(m.cid) || !Number.isInteger(m.c) || m.c <= 0 || !['fio', 'pago'].includes(m.tipo) || !Number.isFinite(m.t))) throw new Error('formato');
-  return { ...nuevo(), ...d };
+  return { ...nuevo(), ...d, precios: buenosP(d.precios) };
 }
 
 // Lo más bonito que pasó hoy, siempre cierto: quién quedó en cero, si entró más de lo que se fió, o que nada quedó sin apuntar.

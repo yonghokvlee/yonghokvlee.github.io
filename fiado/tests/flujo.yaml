@@ -18,3 +18,13 @@ appId: com.yonghokvlee.apuntemelo
 - extendedWaitUntil: {visible: ".*Beto.*", timeout: 60000}
 - takeScreenshot: 4-despues-de-cerrar
 - assertVisible: ".*Q15.*"
+# Sin hablar: se toca al cliente y lo que lleva, se ve el total y se deja sin apuntar
+- tapOn: ".*Beto.*"
+- extendedWaitUntil: {visible: "Toque lo que lleva", timeout: 10000}
+- waitForAnimationToEnd: {timeout: 4000}
+- tapOn: "(?s)Pan.{0,3}Q15.*"
+- extendedWaitUntil: {visible: "Apuntar Q15", timeout: 10000}
+- takeScreenshot: 4b-toques
+- tapOn: "Cancelar"
+- tapOn: "Cerrar"
+- assertVisible: ".*Beto.*"

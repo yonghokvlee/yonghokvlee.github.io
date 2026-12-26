@@ -1,4 +1,5 @@
 #!/bin/bash
+. tests/firme.sh
 # Instala el APK en el emulador, lo abre y cierra varias veces y lo usa con texto.
 set -e; export PATH="$PATH:$HOME/.maestro/bin"; mkdir -p pruebas; APP=com.yonghokvlee.apuntemelo
 diagnostico() {
@@ -7,8 +8,6 @@ diagnostico() {
   echo "== web"; grep -E "Capacitor|chromium" pruebas/log.txt | tail -25 | cut -c1-280
   echo "== pantalla"; maestro hierarchy | grep -oE '"(text|accessibilityText)" : "[^"]+"' | sort -u | head -25 || true
 }
-# El iniciador del emulador a veces no responde y su aviso tapa la app; los fallos de la app se buscan en el log
-adb shell settings put global hide_error_dialogs 1
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk; adb logcat -b all -c || true
 # Google Play Services se actualiza y reinicia solo después de arrancar el emulador, y Android cierra con él a toda app
 # conectada a su proveedor de fuentes (WebView lo usa). No es una falla de la app: se espera a que se calme y, si aun así
