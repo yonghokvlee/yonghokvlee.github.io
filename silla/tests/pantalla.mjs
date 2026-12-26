@@ -1,7 +1,8 @@
 // Lo que la simulación no cubre: arrastrar, copia ida y vuelta, deshacer, choques, segundo plano, letra grande y tamaños de botón.
 import { createRequire } from 'node:module'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { sirve } from './servidor.mjs'; import { ejemplo } from './ejemplo.mjs'; import { empaca } from '../www/js/core.js';
 let pw; try { pw = createRequire(import.meta.url)('playwright'); } catch { pw = createRequire('/opt/node22/lib/node_modules/')('playwright'); }
-const sv = await sirve(), b = await pw.chromium.launch(), HOY = '2026-12-23', ERR = []; let bien = 0;
+// RAIZ y CHROME: para probar la copia pasada por scripts/viejo.mjs en un Chrome 83.
+const sv = await sirve(process.env.RAIZ), b = await pw.chromium.launch({ executablePath: process.env.CHROME }), HOY = '2026-12-23', ERR = []; let bien = 0;
 async function abre({ l = 'es', w = 360, h = 720, equipo, vacia } = {}) {
   const cx = await b.newContext({ viewport: { width: w, height: h }, timezoneId: 'America/Guatemala', locale: 'es-GT', hasTouch: true }), p = await cx.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => ERR.push(e.message));
   await p.clock.install({ time: new Date(HOY + 'T11:20:00-06:00') }); const s = ejemplo(HOY, l); if (equipo) { s.eq = [{ id: 'a', n: 'Mirna' }, { id: 'b', n: 'Rosa' }]; s.cit.forEach((c, i) => { if (c.cli) c.eq = 'ab'[i % 2]; }); }

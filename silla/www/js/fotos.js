@@ -12,10 +12,12 @@ export async function de(cli) {
 }
 const olvida = cli => { for (const f of vistas.get(cli) || []) URL.revokeObjectURL(f.url); vistas.delete(cli); };
 
+// Chrome 83 (Android 11 sin actualizar) no conoce 'from-image' y falla: ahí la abre un <img>, que ya respeta el giro de la foto.
+const mapa = f => createImageBitmap(f, { imageOrientation: 'from-image' }).catch(async () => { const i = new Image(), u = URL.createObjectURL(f); try { i.src = u; await i.decode(); return i; } finally { URL.revokeObjectURL(u); } });
 /** Guarda la foto más liviana: 1280 px por lado bastan para ver un diseño. */
 export async function pon(cli, d, archivo) {
-  const m = await createImageBitmap(archivo, { imageOrientation: 'from-image' }), k = Math.min(1, LADO / Math.max(m.width, m.height)), c = document.createElement('canvas');
-  c.width = Math.round(m.width * k); c.height = Math.round(m.height * k); c.getContext('2d').drawImage(m, 0, 0, c.width, c.height); m.close();
+  const m = await mapa(archivo), k = Math.min(1, LADO / Math.max(m.width, m.height)), c = document.createElement('canvas');
+  c.width = Math.round(m.width * k); c.height = Math.round(m.height * k); c.getContext('2d').drawImage(m, 0, 0, c.width, c.height); m.close?.();
   const cual = await new Promise((ok, mal) => c.toBlob(b => b ? ok(b) : mal(new Error('foto')), 'image/jpeg', .82)), t = Date.now();
   await pide('readwrite', o => o.put({ id: `${t}-${Math.random().toString(36).slice(2, 7)}`, cli, d, t, cual })); olvida(cli);
 }

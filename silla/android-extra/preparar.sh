@@ -8,3 +8,5 @@ sed -i 's#<script type="module"#<script src="js/capacitor.js"></script>\n&#' dis
 npx cap add android
 cp android-extra/java/*.java android/app/src/main/java/com/yonghokvlee/sillallena/
 node android-extra/ajustar.mjs
+# Los teléfonos con Android 11 sin actualizar traen Chrome 83: la copia de Android se pasa a sintaxis que ellos entienden.
+node scripts/viejo.mjs android/app/src/main/assets/public
