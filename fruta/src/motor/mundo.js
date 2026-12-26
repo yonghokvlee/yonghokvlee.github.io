@@ -520,7 +520,7 @@ function moverJugador(m, e, dt) {
     j.aleteo = true; j.vy = -700; j.tMemoria = 9;
     // Con el aletazo el cuerpo busca la fruta más cercana hacia donde se empuja: calcula la velocidad que pasa por ella.
     let q = null, d = 420; for (const c of m.colg) if (c.clase === 'fruta' && !c.tomado && !c.fuera && !c.suelta && !(c.descanso > 0) && libre(m, c)) { const dx = c.x - j.x, dy = c.y - (j.y - F.manos), k = Math.hypot(dx, dy * 0.8); if (k < d && dy > -100 && !(e.x && Math.sign(e.x) !== Math.sign(dx) && Math.abs(dx) > 60)) { d = k; q = [dx, dy]; } }
-    if (q) { const g = F.g * (n.ambiente.g || 1), t = (700 + Math.sqrt(490000 + 2 * g * Math.max(-95, q[1]))) / g; j.vx = lim(q[0] / t, -620, 620); } else if (e.x) j.vx = hacia(j.vx, e.x * F.correr * 1.15, 380); ev(m, 'aleteo', { x: j.x, y: j.y });
+    if (q) { const g = F.g * (n.ambiente.g || 1), t = (700 + Math.sqrt(Math.max(0, 490000 + 2 * g * Math.max(-95, q[1])))) / g; j.vx = lim(q[0] / t, -620, 620); } else if (e.x) j.vx = hacia(j.vx, e.x * F.correr * 1.15, 380); ev(m, 'aleteo', { x: j.x, y: j.y });
   }
   if (j.estado !== 'aire') j.aleteo = false;
   if (j.saltando && dentro.length && dentro.some((z) => z.tipo === 'agua' && j.x > z.x && j.x < z.x + z.w && j.y - 40 > z.y && j.y - 40 < z.y + z.h)) j.saltando = false; // en el agua un toque es una brazada entera

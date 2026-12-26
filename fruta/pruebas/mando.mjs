@@ -2,6 +2,7 @@
 //   node pruebas/mando.mjs servir [puerto] [ancho] [alto] [idioma]     (deja abierto; antes: npx vite preview --port 4173)
 //   node pruebas/mando.mjs <puerto> "izq 0.4; salto; espera 1; der+salto 0.3; toca 180 520; ir r3a2; foto"
 //   "sube 7 5 8": lo mismo en el piso 7 del árbol sin fin
+//   "favores": abre la puerta del árbol sin fin con los encargos de las ocho verduras
 //   "mira r3a2 10 6": un jugador automático juega ese árbol; se ven 12 cuadros de los 6 segundos que siguen al segundo 10
 // Cada orden avanza el tiempo del juego; al final se guarda una tira de cuadros en /tmp/mando-<puerto>.png
 import http from 'node:http'; import fs from 'node:fs';
@@ -29,6 +30,10 @@ if (a !== 'servir') {
         const [que, x, y] = o.split(/\s+/);
         if (que === 'toca') { await pg.touchscreen.tap(+x, +y); await pg.waitForTimeout(900); await avanza(0.3); await foto(); continue; }
         if (que === 'ir') { await pg.evaluate(async (id) => { G.animal ||= 'coati'; for (let z = 1; z <= +id[1]; z++) for (const k of ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', ...(z < +id[1] ? ['c', 'v'] : [])]) G.niveles[`r${z}${k}`] ||= { hecho: true, mejores: [], hojas: [true, false, false] }; ui.limpiar(); juego.pila = []; await juego.abrir(id); }, x); await avanza(0.3); await foto(); continue; }
+        if (que === 'favores') { // la puerta del árbol sin fin, con las verduras ya conocidas
+          await pg.evaluate(async () => { G.animal ||= 'coati'; for (let z = 1; z <= 8; z++) for (const k of ['a1', 'a2', 'a3', 'a4', 'c', 'v']) G.niveles[`r${z}${k}`] ||= { hecho: true, mejores: [], hojas: [true, false, false] }; ui.limpiar(); juego.pila = []; await juego.abrir('r1m'); juego.m.j.x = 130; });
+          await avanza(1.5); await pg.evaluate(() => document.querySelector('.globo')?.click()); await pg.waitForTimeout(900); await avanza(0.5); await foto(); continue;
+        }
         if (que === 'sube') { // un robot juega ese piso con tres platos al azar
           const c = nueva([1, 2, 3, 4, 5, 6, 7, 8], +x * 77); for (let k = 1; k < +x; k++) { preparar(c); c.piso++; } for (const k of ['brinco', 'iman', 'doble'].slice(0, +x)) comer(c, k); preparar(c); const m = mundoDe(c, 'coati'), g = [alcance(m.nivel), alcance(m.nivel, 'coati', true)], q = jugar(m.nivel, { azar: azar(26), tope: 120, atasco: 60, grafos: g, mundo: m }).cinta.map((e) => [e.x, e.salto ? 1 : 0, e.rescate]), z = +o.split(/\s+/)[3] || 6;
           await pg.evaluate(async ([c, q]) => { G.animal ||= 'coati'; ui.hablo = false; ui.limpiar(); juego.pila = []; await juego.abrir(c.id, { corrida: c }); juego.cinta = q.map(([x, s, r]) => ({ x, salto: !!s, rescate: r })); }, [c, q]);
