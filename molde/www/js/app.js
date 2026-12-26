@@ -34,7 +34,7 @@ const lt = n => t('l_' + n);
 // ---- números ----
 const frac = v => { let e = Math.floor(v), o = Math.round((v - e) * 8); if (o === 8) { e++; o = 0; } const F = ['', '1/8', '1/4', '3/8', '1/2', '5/8', '3/4', '7/8'][o]; return (e || !F ? e : '') + (e && F ? '\u00a0' : '') + F; };
 const num = (cm, dec = 1) => G.un === 'in' ? frac(cm / 2.54) : String(Math.round(cm * 10 ** dec) / 10 ** dec);
-const med = cm => num(cm) + (G.un === 'in' ? ' in' : ' cm');
+const med = cm => num(cm) + (G.un === 'in' ? ' in' : idioma() === 'ko' ? 'cm' : ' cm');
 const mmT = v => med(v / 10);
 
 // ---- probador 3D: se carga aparte para que la portada salga de inmediato ----
@@ -66,7 +66,7 @@ const franjaCambio = () => { const g = guardado(); return (lleno ? `<p class="av
 // Lo que no se midió se completa con la talla que le toca a lo que sí se midió
 function completar() { if (!P.medidas.length) return; const z = segunMedidas(P.prenda, P.tipo, P.v, P.o, P.m, P.medidas); P.v = z.v; for (const k in z.m) if (!P.medidas.includes(k)) P.m[k] = z.m[k]; }
 function recalcular() {
-  T.bajo = /^(pantalon|falda|licra)/.test(P.prenda); P.r = encoger(armarMolde(P, G.costura), P.enc); P.av = avisos(P.prenda, P.m, P.r); { const r = P.r, a = G.ancho; Object.defineProperty(P, 'metros', { configurable: true, enumerable: false, get() { const v = tela(r, a); Object.defineProperty(P, 'metros', { configurable: true, enumerable: false, value: v }); return v; } }); } // acomodar la tela tarda: solo cuando se pide
+  T.bajo = /^(pantalon|falda|licra)/.test(P.prenda); T.falda = (l => l.includes('talle') && l.includes('largo'))(medidasDe(P.prenda, P.o, P.tipo)); /* en un vestido, "largo" es el de la falda */ P.r = encoger(armarMolde(P, G.costura), P.enc); P.av = avisos(P.prenda, P.m, P.r); { const r = P.r, a = G.ancho; Object.defineProperty(P, 'metros', { configurable: true, enumerable: false, get() { const v = tela(r, a); Object.defineProperty(P, 'metros', { configurable: true, enumerable: false, value: v }); return v; } }); } // acomodar la tela tarda: solo cuando se pide
   const { r } = P, pl = G.papel, s = papelEsc()?.s || [1, 1]; // acomodar las hojas tarda: se hace solo cuando alguien pregunta
   Object.defineProperty(P, 'plan', { configurable: true, enumerable: false, get() { const v = repartir(enPapel(r), pl, s); Object.defineProperty(P, 'plan', { configurable: true, enumerable: false, value: v }); return v; } });
   const g = P.id && G.moldes.find(x => x.id === P.id); // un molde guardado se actualiza solo
@@ -169,8 +169,8 @@ const prendasDe = () => (GRUPOS[grupo] || ORDEN).map(p => `<button data-a="prend
 const chips = (a, lista, sel, nom) => `<div class="chips">${lista.map(x => `<button data-a="${a}" data-v="${esc(x)}" aria-pressed="${x === sel}">${esc(nom(x))}</button>`).join('')}</div>`;
 const nHojas = n => n === 1 ? t('hoja1') : t('hojas', { n });
 const tituloDe = p => p.prenda === 'pantalon' ? t(p.o.corte === 'corto' ? 'o_corto' : 'o_largo') : t('p_' + p.prenda);
-const quienTxt = p => t('q' + p.tipo, { v: p.tipo === 'nino' ? (G.un === 'in' ? Math.round(p.v / 2.54) + ' in' : p.v + ' cm') : p.v });
-const cuerpoTxt = p => p.tipo === 'nino' ? med(p.v) : `${t(p.tipo)} ${p.v}`;
+const quienTxt = p => t('q' + p.tipo, { v: p.tipo === 'nino' ? (G.un === 'in' ? Math.round(p.v / 2.54) + ' in' : p.v + (idioma() === 'ko' ? 'cm' : ' cm')) : p.v });
+const cuerpoTxt = p => p.tipo === 'nino' ? med(p.v) : t('t' + p.tipo, { v: p.v });
 
 const telaDe = p => p.foto ? { foto: p.foto } : p.tela || { d: DEFECTO[p.prenda][0], c: DEFECTO[p.prenda][1] };
 const dibujo = p => vista(p.prenda, enteroDe(p), completas(p), p.o, telaDe(p));
@@ -238,7 +238,6 @@ function inicio() {
   const g = G.moldes, u = g[0], p = u || prendaHeroe();
   app.className = 'inicio';
   app.innerHTML = `<div class="heroe${u ? ' vuelve' : ''}"><header class="portada"><h1>Molde Cabal</h1><button class="ic" data-a="ajustes" aria-label="${t('ajustes')}">${ic('ajustes')}</button></header>
-  <nav class="idiomas" aria-label="${t('idioma')}">${IDIOMAS.map(x => `<button data-a="idiomaYa" data-v="${x}" lang="${x}" aria-pressed="${x === idioma()}">${NOMID[x]}</button>`).join('')}</nav>
   <p class="lema">${u ? `${esc(tituloDe(u))}${u.nombre ? `<small>${esc(u.nombre)}</small>` : ''}` : t('lema')}</p>${u ? '' : `<p class="lema2">${t('lema2')}</p>`}
   ${u ? `<div class="escena">${u.fotoFin ? `<img src="${u.fotoFin}" alt="">` : grande(u)}</div>` : `<button class="escena${tiene3D ? ' espera' : ''}" data-a="otraPrenda" aria-label="${t('verOtra')}">${grande(p)}</button><div class="fila"><span id="hn"></span><output id="vh"></output></div>`}</div>
   ${u ? '' : `<div id="hc">${cintaHeroe()}</div>`}
@@ -277,7 +276,7 @@ function refrescar() { recalcular(); const q = (s, h) => { const e = $(s); if (e
 function prenda() {
   const C = PRENDAS[P.prenda], per = personas().filter(x => C.tipos.includes(x.tipo));
   app.className = 'detalle';
-  app.innerHTML = cab(P.nombre ? `${tituloDe(P)} · ${P.nombre}` : tituloDe(P), `<button class="tx" data-a="guardar">${t('guardar')}</button>`) + `
+  app.innerHTML = cab(tituloDe(P), `<button class="tx" data-a="guardar">${P.id && P.nombre ? `${t('yaGuardado')} ✓` : t('guardar')}</button>`) + `
   ${per.length || C.tipos.length > 1 ? `<div class="quien" role="group" aria-label="${t('paraQuien')}">${per.map(x => `<button data-a="persona" data-v="${esc(x.nombre)}" aria-pressed="${x.nombre === P.nombre}">${esc(x.nombre)}</button>`).join('')}${C.tipos.length > 1 ? TIPOS.filter(x => C.tipos.includes(x)).map(x => `<button data-a="tipo" data-v="${x}" aria-pressed="${!P.nombre && x === P.tipo}">${t(x)}</button>`).join('') : ''}</div>` : ''}
   <div class="tablero"><div id="mesa"${tiene3D && !P.molde ? ' class="espera"' : ''}></div>${tiene3D && !P.molde ? `<button class="ic comparte" data-a="compartir" aria-label="${t('compartir')}">${ic('enviar')}</button>` : ''}<div class="lados" role="group">${['verPrenda', 'verMolde'].map((x, i) => `<button data-a="lado" data-v="${i}" aria-pressed="${!!P.molde === !!i}">${t(x)}</button>`).join('')}</div></div>
   ${tiraMedidas()}
@@ -288,7 +287,7 @@ function prenda() {
   ${!P.colores || P.foto || telaDe(P).d === 'mezclilla' ? '' : `<div class="colores" role="group" aria-label="${t('color')}">${[...COLORES, '#F6F4EE'].map((c, i) => `<button data-a="color" data-v="${i}" aria-label="${t('color')} ${i + 1}" aria-pressed="${telaDe(P).c === i}"><i style="background:${c}"></i></button>`).join('')}</div>`}
   <footer><button class="pri" data-a="aMedidas">${t('seguir')}</button></footer>`;
   const mm = $('#mesa'); mm.innerHTML = cuadro(); if (!P.molde) { vestir(mm, datos3D(P, P.r), { plan: P.volver ? disponer(P.r, altoMesa()) : null, gira: !P.tocada, listo: () => prob.medida(P.tocada ? P.mide : null) }); P.volver = false; }
-  montarTira();
+  montarTira(); requestAnimationFrame(() => achica());
 }
 // La cinta va debajo de la prenda: se desliza y la prenda cambia en el momento
 const claves = () => [P.tipo === 'nino' ? 'estatura' : 'talla', ...medidasDe(P.prenda, P.o, P.tipo)];
@@ -313,7 +312,7 @@ const enCampo = cm => G.un === 'in' ? Math.round(cm / 2.54 * 8) / 8 : Math.round
 function medidas() {
   const ks = medidasDe(P.prenda, P.o, P.tipo), mia = k => P.medidas.includes(k);
   app.className = 'detalle';
-  app.innerHTML = cab(t('medidas')) + `<div class="toma"><div id="fig"></div><p id="ay"></p></div><div class="meds">${P.tipo === 'nino' ? `<label class="med mia"><span>${t('estatura')}<small>${edadTxt(P.v)}</small></span><input id="est" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="${num(P.v)}"><i>${G.un}</i></label><p class="nm" id="nEst"></p>` : ''}${ks.map(k => `<label class="med" data-k="${k}"><span>${t(k)}<small></small></span><input data-med="${k}" inputmode="decimal" enterkeyhint="${k === ks.at(-1) ? 'done' : 'next'}" autocomplete="off" value="${num(P.m[k])}"><i>${G.un}</i></label><p class="nm" data-n="${k}"></p>`).join('')}</div><div id="avs"></div><p class="intro">${t(P.prenda === 'licra' ? 'deCuerpoLicra' : 'deCuerpo')}</p>
+  app.innerHTML = cab(t('medidas')) + `<div class="toma"><div id="fig"></div><p id="ay"></p>${G.un === 'in' ? `<div class="fracs" role="group" aria-label="${t('fracs')}">${['0', '1/8', '1/4', '3/8', '1/2', '5/8', '3/4', '7/8'].map(x => `<button type="button" data-f="${x}">${x}</button>`).join('')}</div>` : ''}</div><div class="meds">${P.tipo === 'nino' ? `<label class="med mia"><span>${t('estatura')}<small>${edadTxt(P.v)}</small></span><input id="est" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="${num(P.v)}"><i>${G.un}</i></label><p class="nm" id="nEst"></p>` : ''}${ks.map(k => `<label class="med" data-k="${k}"><span>${t(k)}<small></small></span><input data-med="${k}" inputmode="decimal" enterkeyhint="${k === ks.at(-1) ? 'done' : 'next'}" autocomplete="off" value="${num(P.m[k])}"><i>${G.un}</i></label><p class="nm" data-n="${k}"></p>`).join('')}</div><div id="avs"></div><p class="intro">${t(P.prenda === 'licra' ? 'deCuerpoLicra' : 'deCuerpo')}</p>
   <footer><button class="pri" data-a="sacar">${t('sacar')}</button></footer>`;
   const entro = {}, malas = new Set(), culpa = new Map(avisosMed().map(a => [a.x.replace(/[\d.,/\s]+/g, ''), null])), // de qué casilla salió cada aviso: la última que se tocó, no la que ya estaba bien
     fila = k => app.querySelector(`[data-k=${k}]`), nota = (k, h) => { app.querySelector(`[data-n=${k}]`).innerHTML = h; };
@@ -326,7 +325,7 @@ function medidas() {
   const poner = (k, v) => { const ya = P.m[k]; P.m[k] = v; const era = mia(k), m0 = { ...P.m, [k]: ya }, v0 = P.v; if (!era) P.medidas.push(k); completar(); try { recalcular(); } catch { P.m = m0; P.v = v0; if (!era) P.medidas = P.medidas.filter(z => z !== k); recalcular(); malas.add(k); return nota(k, `<span class="aviso">${t('noCuadra')}</span>`); } if (!P.id) guardarMolde(P.nombre); /* lo medido no se pierde aunque se cierre la app */ estado(k); };
   for (const i of app.querySelectorAll('[data-med]')) {
     const k = i.dataset.med, [a, b] = RANGO[k]; estado(k);
-    i.onfocus = () => { if (!malas.has(k)) entro[k] = [P.m[k], mia(k)]; enfoca(k); if (!malas.has(k)) i.value = enCampo(P.m[k]); i.select(); };
+    i.onfocus = () => { if (!malas.has(k)) entro[k] = [P.m[k], mia(k)]; enfoca(k); if (!malas.has(k)) i.value = G.un === 'in' ? num(P.m[k]) : enCampo(P.m[k]); i.select(); };
     i.onblur = () => { if (!malas.has(k)) i.value = num(P.m[k]); };
     i.oninput = () => {
       const x = leeNum(i.value), v = x * (G.un === 'in' ? 2.54 : 1), otro = G.un === 'in' ? x : x * 2.54, bien = v >= a && v <= b, tip = medidasIniciales(P.prenda, P.tipo, P.v, P.o)[k];
@@ -336,12 +335,14 @@ function medidas() {
     };
     i.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); if (malas.has(k)) return; poner(k, P.m[k]); const n = app.querySelector(`[data-med=${ks[ks.indexOf(k) + 1]}]`); n ? n.focus() : i.blur(); };
   }
+  // En pulgadas el teclado de números no trae la raya: el pedacito de pulgada se toca aquí
+  for (const b of app.querySelectorAll('[data-f]')) { b.onpointerdown = e => e.preventDefault(); b.onclick = () => { const i = document.activeElement?.matches?.('[data-med],#est') ? document.activeElement : app.querySelector(`[data-med=${P.mk || ks[0]}]`), e = Math.floor(leeNum(i.value) || 0); if (document.activeElement !== i) i.focus(); i.value = b.dataset.f === '0' ? e : `${e} ${b.dataset.f}`; i.oninput(); }; }
   const est = $('#est'); if (est) { // la estatura decide todo lo que no se haya medido
-    est.onfocus = () => { $('#nEst').innerHTML = ''; $('#fig').innerHTML = figura('estatura', P.tipo, P.prenda); $('#ay').innerHTML = `<b>${t('estatura')}</b> ${t('c_estatura')}`; est.value = enCampo(P.v); est.select(); };
+    est.onfoco = () => { $('#fig').innerHTML = figura('estatura', P.tipo, P.prenda); $('#ay').innerHTML = `<b>${t('estatura')}</b> ${t('c_estatura')}`; }; est.onfocus = () => { P.mk = ''; $('#nEst').innerHTML = ''; est.onfoco(); est.value = enCampo(P.v); est.select(); };
     est.oninput = () => { const x = leeNum(est.value), v = x * (G.un === 'in' ? 2.54 : 1), otro = G.un === 'in' ? x : x * 2.54, va = z => z >= 74.5 && z <= 165.5; $('#nEst').innerHTML = va(v) ? '' : va(otro) ? `<button class="lk" type="button" id="estOtra">${t(G.un === 'in' ? 'eranCm' : 'eranIn', { x, v: med(otro) })}</button>` : `<span class="aviso">${t('fueraRango', { a: med(75), b: med(165) })}</span>`; const o = $('#estOtra'); if (o) o.onclick = () => { est.value = enCampo(otro); est.oninput(); }; if (!va(v)) return; cambiarCuerpo('nino', Math.round(v)); if (!P.id) guardarMolde(P.nombre); P.tocada = true; est.closest('label').querySelector('small').textContent = edadTxt(P.v); for (const k of ks) estado(k); resto(); cierra(); };
     est.onblur = () => { est.value = num(P.v); /* si lo escrito no servía, el aviso se queda: el número volvió al de antes */ }; est.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); app.querySelector('[data-med]').focus(); } };
   }
-  enfoca(P.mk && ks.includes(P.mk) ? P.mk : ks[0]); cierra();
+  P.mk && ks.includes(P.mk) ? enfoca(P.mk) : est ? est.onfoco() : enfoca(ks[0]); cierra();
 }
 const quePedir = () => !P.r.piezas.length && !P.r.pal;
 function salida() {
@@ -349,51 +350,54 @@ function salida() {
   app.className = 'detalle';
   const op = (a, x, y, i) => `<button class="opcion" data-a="${a}">${ic(i)}<span><b>${t(x)}</b><small>${y}</small></span></button>`;
   const faltan = medidasDe(P.prenda, P.o, P.tipo).filter(k => !P.medidas.includes(k));
-  app.innerHTML = cab(tituloDe(P)) + `<h2>${t('comoSacar')}</h2><p class="ojea">${t('probar')}</p>${faltan.length ? `<p class="ojea">${t(P.medidas.length ? 'conTipicas' : 'todoTipico', { k: faltan.map(k => t(k).toLowerCase()).join(', '), v: quienTxt(P) })} <button class="lk" data-a="atras">${t('medirYa')}</button></p>` : ''}${franjaCambio()}${listaMano([...avisosMed().map(a => a.x), ...avisosMano()])}${!P.r.piezas.length ? `<p class="ojea">${t('soloRegla')}</p>` : ''}${P.plan.hojas.length > 14 ? `<p class="intro">${t('muchas', { n: P.plan.hojas.length })}</p>` : ''}
+  app.innerHTML = cab(tituloDe(P)) + `<h2>${t('comoSacar')}</h2><p class="ojea">${!faltan.length ? '' : t(!P.medidas.length ? 'conTalla' : faltan.length > 3 ? 'conSolo' : 'conTipicas', { k: (faltan.length > 3 ? P.medidas.filter(k => medidasDe(P.prenda, P.o, P.tipo).includes(k)) : faltan).map(k => t(k).toLowerCase()).join(', '), v: quienTxt(P) }) + ' '}${t('probarYa')}${faltan.length ? ` <button class="lk" data-a="atras">${t('medirYa')}</button>` : ''}</p>${franjaCambio()}${listaMano([...avisosMed().map(a => a.x), ...avisosMano()])}${!P.r.piezas.length ? `<p class="ojea">${t('soloRegla')}</p>` : ''}
   ${op('irImprimir', 'imprimir', `${t('imprimirSub')}. ${nHojas(P.plan.hojas.length)}`, 'impresora')}
   ${op('irTrazo', 'trazar', t('trazarSub'), 'lapiz')}
+  ${op('pasos', 'verPasos', t('paso', { a: (P.hechos || []).length, b: pasosDe().length }), 'aguja')}
+  <details class="mas"${P.masOp || P.fit && Object.keys(P.fit).length || P.enc ? ' open' : ''}><summary data-a="masOp">${t('masOp')}</summary>
   ${!P.r.piezas.length ? '' : op('pliego', 'pliego', t('pliegoSub', { w: anchoPliego() }), 'pliego') + op('irProyector', 'proyector', t('proyectorSub'), 'proyector')}
   ${op('irTallas', 'tallas', t('tallasSub'), 'capas')}
   ${op('arreglar', 'arreglar', P.fit && Object.keys(P.fit).length ? fitTxt() : t('arreglarSub'), 'ajustes')}
-  ${op('pasos', 'verPasos', t('paso', { a: (P.hechos || []).length, b: pasosDe().length }), 'aguja')}
-  <button class="lk ajuste" data-a="costura">${t('costura')}: ${costuraTxt(G.costura)}</button><button class="lk ajuste" data-a="anchoTela">${t('anchoTela')}: ${anchoTxt()}</button><button class="lk ajuste" data-a="encoge">${t('encoge')}: ${encTxt()}</button>${P.r.piezas.length ? `<button class="lk ajuste" data-a="editar">${t('corregirMano')}</button>` : ''}`;
+  <button class="lk ajuste" data-a="costura">${t('costura')}: ${costuraTxt(G.costura)}</button><button class="lk ajuste" data-a="anchoTela">${t('anchoTela')}: ${anchoTxt()}</button><button class="lk ajuste" data-a="encoge">${t('encoge')}: ${encTxt()}</button>${P.r.piezas.length ? `<button class="lk ajuste" data-a="editar">${t('corregirMano')}</button>` : ''}</details>`;
 }
 // Una cosa por pantalla: 1 hoja de prueba, 2 medirla, 3 imprimir el molde.
+const PAPELES = () => ['carta', 'a4', 'oficio'].filter(x => x !== 'oficio' || idioma() === 'es' || G.papel === x); // el oficio de 13 pulgadas solo se vende por acá
 function impresion() {
   const E = papelEsc(), un = G.un, W = PRUEBA[un].map(x => x / 10), paso = !P.medir ? 3 : P.paso === 2 ? 2 : 1; // la hoja de prueba es para quien la quiera
   if (!P.med) { P.med = [...W]; P.vio = [false, false]; }
   app.className = 'detalle';
   app.innerHTML = cab(t('imprimir')) + [``, `
-  <h3>${t('papel')}</h3>${chips('papel', ['carta', 'a4', 'oficio'], G.papel, x => t(x))}
+  <h3>${t('papel')}</h3>${chips('papel', PAPELES(), G.papel, x => t(x))}
   <h2>${t('paso1')}</h2><p>${t('paso1b')}</p><div class="dos"><button class="sec" data-a="impPrueba">${t('bImprimir')}</button><button class="sec" data-a="envPrueba">${t('bEnviar')}</button></div>
   <footer><button class="pri" data-a="aMedirPrueba">${t('yaImpresa')}</button></footer>`, `
   <h2>${t('paso2')}</h2><p>${t('paso2b')}</p>
   ${[0, 1].map(i => `<div class="fila"><h3>${t('linea' + (i + 1))}</h3><output id="l${i}"></output></div>${cinta('l' + i, P.med[i], ...(un === 'in' ? [Math.round(W[i] * 0.84 / 0.15875) * 0.15875, W[i] + 0.15875 * 12, 0.15875] : [Math.floor(W[i] * 0.84), Math.ceil(W[i] * 1.12), 0.1]))}<button class="sec conf" data-a="confLinea" data-v="${i}"></button>`).join('')}
   <p id="res2" class="ok"></p><footer><button class="pri" data-a="usarMedida">${t('seguir')}</button></footer>`, `
-  ${E ? `<p class="ok intro">${msgEsc(E.s)} ${t('mismaImpresora')}</p>` : `<p class="ojea">${t('alCien')}</p>`}<h3>${t('papel')}</h3>${chips('papel', ['carta', 'a4', 'oficio'], G.papel, x => t(x))}
+  ${E ? `<p class="ok intro">${msgEsc(E.s)} ${t('mismaImpresora')}</p>` : `<p class="ojea">${t('alCien')}</p>`}<h3>${t('papel')}</h3>${chips('papel', PAPELES(), G.papel, x => t(x))}
   ${(R => `<h2>${t(R.hojas.length === 1 ? 'hojaMas1' : 'hojaMas', { n: R.hojas.length, g: nGuia() })}</h2>${mapa(R)}`)(P.varias ? repartir(juntarP(porTallas(P.varias)), G.papel, E?.s || [1, 1]) : P.plan)}${P.varias ? `<p>${P.varias.map(rotulo).join(', ')}</p>` : ''}
   ${E ? `<button class="lk" data-a="medirOtra">${t('otraImpresora')}</button>` : `<button class="opcion" data-a="medirOtra">${ic('ajustes')}<span><b>${t('revisarImp')}</b><small>${t('revisarImpSub')}</small></span></button>`}
   <footer class="dos"><button class="pri" data-a="impMolde">${t('bImprimir')}</button><button class="pri b" data-a="envMolde">${t('bEnviar')}</button></footer>`][paso];
   if (paso === 2) { montarCintas(app); const f = P.fmed = () => { [0, 1].forEach(i => { $('#l' + i).textContent = med2(P.med[i]); const b = document.querySelectorAll('.conf')[i]; b.textContent = P.vio[i] ? '✓ ' + med2(P.med[i]) : t('siMide', { v: med2(P.med[i]) }); b.className = 'sec conf' + (P.vio[i] ? ' hecho' : ''); }); verEsc(); }; [0, 1].forEach(i => { alMover['l' + i] = x => { P.med[i] = x; P.vio[i] = true; f(); }; }); f(); }
 }
 const ANCHOS = [900, 1150, 1400, 1500, 1600, 1800], anchoTxt = (a = G.ancho) => G.un === 'in' ? ({ 900: 36, 1150: 45, 1400: 55, 1500: 60, 1600: 63, 1800: 72 }[a] || Math.round(a / 25.4)) + ' in' : (a / 1000).toFixed(2) + ' m'; // en pulgadas, como se vende la tela
-const med2 = cm => G.un === 'in' ? (() => { const n = Math.round(cm / 2.54 * 16), e = Math.floor(n / 16), r = n % 16; if (!r) return e + ' in'; let a = r, b = 16; while (a % 2 === 0) { a /= 2; b /= 2; } return `${e} ${a}/${b} in`; })() : cm.toFixed(1) + ' cm';
+const med2 = cm => G.un === 'in' ? (() => { const n = Math.round(cm / 2.54 * 16), e = Math.floor(n / 16), r = n % 16; if (!r) return e + ' in'; let a = r, b = 16; while (a % 2 === 0) { a /= 2; b /= 2; } return `${e} ${a}/${b} in`; })() : cm.toFixed(1) + (idioma() === 'ko' ? 'cm' : ' cm');
 const msgEsc = s => { const p = Math.round((s[0] + s[1]) * 500) / 10; return Math.abs(s[0] - 1) < 0.004 && Math.abs(s[1] - 1) < 0.004 ? t('cabal') : t('corrige', { p }); };
 function verEsc() { const s = escalaDe(...P.med, G.un), vio = P.vio.every(Boolean), bien = escalaValida(s), ok = vio && bien; $('#res2').textContent = !vio ? '' : bien ? msgEsc(s) : t('raro'); $('#res2').className = bien ? 'ok' : 'aviso'; $('footer .pri').disabled = !ok; }
 
-const extraTxt = e => e.t === 'forroIgual' ? t('e_forroIgual', { v: largoTela(), a: anchoTxt() }) : /^cierre/.test(e.t) && G.un === 'in' ? t('e_' + e.t, { v: Math.round(e.v / 25.4) + ' in' }) : e.t === 'botones' ? t('e_botones', { n: e.v }) : e.t === 'resorte' ? t('e_resorte', { v: largoTxt(e.v), a: anchoTxt() }) : t('e_' + e.t, { v: mmT(e.v) });
+const entretelaTxt = mm => G.un === 'in' ? (q => [Math.floor(q / 8) || '', ['', '1/8', '1/4', '3/8', '1/2', '5/8', '3/4', '7/8'][q % 8]].filter(Boolean).join(' ') + ' yd')(Math.ceil(mm / 914.4 * 8 - 0.1)) : `${mm / 10}${idioma() === 'ko' ? '' : ' '}cm`;
+const extraTxt = e => /^entretela/.test(e.t) ? t('e_' + e.t, { v: entretelaTxt(e.v), an: t('an90', { a: G.un === 'in' ? '36 in' : med(90) }) }) : e.t === 'forroIgual' ? t('e_forroIgual', { v: largoTela(), a: anchoTxt() }) : /^cierre/.test(e.t) && G.un === 'in' ? t('e_' + e.t, { v: Math.round(e.v / 25.4) + ' in' }) : e.t === 'botones' ? t('e_botones', { n: e.v }) : e.t === 'resorte' ? t('e_resorte', { v: largoTxt(e.v), a: anchoTxt() }) : t('e_' + e.t, { v: mmT(e.v) });
 const conR = r => !r.piezas.length ? r.rects : r.rects.filter(conRegla); // las que no salen dibujadas en las hojas
 const todoPapel = (r, todas) => ({ ...r, piezas: enPapel(r, todas) });
-const extras = () => P.r.extra.map(extraTxt);
+const extras = () => P.r.extra.filter(e => e.t !== 'abertura').map(extraTxt); // la abertura para caminar se dice en su paso, no entre los materiales
 const alDoblez = id => P.metros.franjas.some(f => f.L.some(i => i.id === id && i.dob && !i.p)) && !P.r.rects.find(q => q.id === id)?.panos && hiloRect(P.r.rects.find(q => q.id === id)) === 'alto';
-const rectTxt = q => `${T.pieza(q.id)}: ${mmT(q.w)} × ${mmT(q.h)}, ${t('cortarN', { n: q.copias })}${q.panos ? `. ${t('panos', { l: q.panos.map(x => mmT(x)).join(' + ') })}` : q.nota === 'bies' ? `. ${t('alSesgo')}` : deForro(q) ? ` ${t('deForro')}` : ''}${alDoblez(q.id) ? `. ${t('mitadDoblez', { m: mmT(q.w / 2) })}` : ''}${q.cruces ? `. ${t('marcasEn', { l: q.cruces.map((x, i) => `${mmT(x + P.r.mc)} (${t(q.letras[i])})`).join(', ') })}` : ''}`;
+const rectTxt = q => `${T.pieza(q.id)}: ${mmT(q.w)} × ${mmT(q.h)}, ${t('cortarN', { n: q.copias })}${q.panos ? `. ${t('panos', { l: q.panos.map(x => mmT(x)).join(' + ') })}` : q.nota === 'bies' ? `. ${t('alSesgo')}${P.metros.tiras > 1 ? '. ' + t('biesTiras', { n: P.metros.tiras }) : ''}` : deForro(q) ? ` ${t('deForro')}` : ''}${alDoblez(q.id) ? `. ${t('mitadDoblez', { m: mmT(q.w / 2) })}` : ''}${q.cruces ? `. ${t('marcasEn', { l: q.cruces.map((x, i) => `${mmT(x + P.r.mc)} (${t(q.letras[i])})`).join(', ') })}` : ''}`;
 const incluyeMas = () => { const de = f => [...new Set(P.r.piezas.filter(p => !p.sobre && f(p)).flatMap(p => p.lados.filter(l => l.n === 'ruedo' && l.espejo && l.m || l.n === 'ruedo' && l.m > P.r.mc).map(l => mmT(l.m))))].join(' / '), a = de(p => p.id !== 'manga'), b = de(p => p.id === 'manga'), atras = P.r.piezas.some(p => p.lados.some(l => l.n === 'cierre'));
   return [a && t('incluyeRuedo', { v: a }), b && t('incluyeMangas', { v: b }), atras && t(P.prenda === 'basico' ? 'incluyeAtrasB' : 'incluyeAtras', { v: mmT(20) })].filter(Boolean).map(x => ' ' + x).join(''); };
 const incluyeTxt = () => t(P.r.piezas.length ? 'incluye' : 'incluyeR', { m: costuraTxt(G.costura) }) + incluyeMas();
 const incluyeCorte = () => t('incluyeR', { m: costuraTxt(G.costura) }) + incluyeMas();
 // En yardas, como se pide en la tienda: al cuarto de arriba. En Corea se dice 마.
-const yardas = mm => { const q = Math.ceil(mm / 914.4 * 4 - 0.05), e = Math.floor(q / 4), c = ['', '1/4', '1/2', '3/4'][q % 4]; return [e || '', c].filter(Boolean).join(' ') + (idioma() === 'ko' && G.un !== 'in' ? '마' : ' yd'); };
-const largoTxt = mm => G.un === 'in' ? yardas(mm) : `${(mm / 1000).toFixed(2)} m (${yardas(mm)})`, largoTela = () => largoTxt(P.metros.largo);
+const yardas = mm => { const q = Math.ceil(mm / 914.4 * 4 - 0.05), e = Math.floor(q / 4), c = ['', '1/4', '1/2', '3/4'][q % 4]; return idioma() === 'ko' && G.un !== 'in' ? (q % 4 === 2 ? (e ? e + '마\u00a0반' : '반\u00a0마') : [e || '', c].filter(Boolean).join('\u00a0') + '마') : [e || '', c].filter(Boolean).join('\u00a0') + '\u00a0yd'; };
+const largoTxt = mm => G.un === 'in' ? yardas(mm) : `${(mm / 1000).toFixed(2)}\u00a0m (${yardas(mm)})`, largoTela = () => largoTxt(P.metros.largo);
 const noCabeTela = () => { const b = ANCHOS.find(a => a > G.ancho && tela(P.r, a).cabe); return b ? t('usaAncho', { a: anchoTxt(), b: anchoTxt(b) }) : t('telaAncha', { a: anchoTxt() }); };
 const telaTxt = () => P.metros.cabe ? t('telaLinea', { l: largoTela(), a: anchoTxt(), y: '' }) : noCabeTela();
 // Los pasos que tocan según lo escogido; `i` es su número de siempre, para no perder lo ya marcado
@@ -454,17 +458,18 @@ function secTraza() {
 function trazo() {
   app.className = 'detalle'; const pz = P.r.piezas.length ? secTraza() : '';
   const re = P.r.rects.length ? `<section><h2>${t('regla')}</h2>${pz ? '' : `<div id="mesa">${mesa(P.r)}</div>`}<ul>${P.r.rects.map(q => `<li>${esc(rectTxt(q))}</li>`).join('')}</ul>${palTxt(true).map(x => `<p>${x}</p>`).join('')}</section>` : '';
-  app.innerHTML = cab(tituloDe(P)) + `<p class="intro">${esc(datosPdf().sub)}</p><p class="ojea">${t('probar')}</p>` + pz + re + secTela() + secPasos() + (quePedir() ? `<button class="lk ajuste" data-a="irTallas">${t('tallas')}</button><button class="lk ajuste" data-a="arreglar">${t('arreglar')}</button><button class="lk ajuste" data-a="encoge">${t('encoge')}: ${encTxt()}</button>` : '');
+  app.innerHTML = cab(tituloDe(P)) + (quePedir() ? `<p class="ojea">${t('probarYa')}</p>` : '') + pz + re + secTela() + `<button class="sec" data-a="pasos">${t('verPasos')}</button>` + (quePedir() ? `<button class="lk ajuste" data-a="irTallas">${t('tallas')}</button><button class="lk ajuste" data-a="arreglar">${t('arreglar')}</button><button class="lk ajuste" data-a="encoge">${t('encoge')}: ${encTxt()}</button>` : '');
 }
+const leyTxt = x => T.pieza(x.id) + (x.nota ? ` (${t(x.nota)})` : '');
 // Cómo se acomodan las piezas en la tela doblada, a escala
 function tendido() {
-  const { W, H, lin, num, ley } = dibujoTela(P.metros), A = 34, C = { tela: 'fo', pieza: 'pz', doblez: 'fd', orilla: 'or' }, d = p => 'M' + p.map(q => q.map(n => n.toFixed(0)).join(' ')).join('L');
-  return `<svg class="tendido" viewBox="${-A} ${-A} ${W + 2 * A} ${(H + 2 * A).toFixed(0)}" role="img" aria-label="${t('antes')}">${lin.map(l => `<path class="${C[l.t]}" d="${d(l.p)}${l.t === 'tela' || l.t === 'pieza' ? 'Z' : ''}"/>`).join('')}${num.map(n => `<text x="${n.x.toFixed(0)}" y="${(n.y + n.f / 3).toFixed(0)}" font-size="${n.f.toFixed(0)}">${n.n}</text>`).join('')}</svg><p class="lista">${ley.map((x, i) => `<span><b>${i + 1}</b> ${esc(T.pieza(x))}</span>`).join('')}</p>`;
+  const { W, H, lin, num, ley, cotas } = dibujoTela(P.metros), A = 34, C = { tela: 'fo', pieza: 'pz', doblez: 'fd', orilla: 'or' }, d = p => 'M' + p.map(q => q.map(n => n.toFixed(0)).join(' ')).join('L');
+  return `<svg class="tendido" viewBox="${-A} ${-A} ${W + 2 * A} ${(H + 2 * A).toFixed(0)}" role="img" aria-label="${t('antes')}">${lin.map(l => `<path class="${C[l.t]}" d="${d(l.p)}${l.t === 'tela' || l.t === 'pieza' ? 'Z' : ''}"/>`).join('')}${cotas.map(c => `<text class="cota" x="${(c.x + 8).toFixed(0)}" y="${(c.y + 30).toFixed(0)}" font-size="24">${mmT(c.v)}</text>`).join('')}${num.map(n => `<text x="${(n.fuera || n.x).toFixed(0)}" y="${(n.y + n.f / 3).toFixed(0)}" font-size="${n.f.toFixed(0)}">${n.n}</text>`).join('')}</svg><p class="lista">${ley.map(x => `<span><b>${x.n}</b> ${esc(leyTxt(x))}</span>`).join('')}</p>`;
 }
 // Cómo se dobla la tela, según lo que de verdad lleva el dibujo
-const comoDoblar = () => { const { cabe, franjas, traves } = P.metros, dos = franjas.some(f => f.dos), una = franjas.some(f => !f.dos), dob = P.r.piezas.some(p => p.doblez) || franjas.some(f => f.L.some(i => i.dob)); if (!cabe) return []; return [t(P.enc ? 'antes1E' : 'antes1'), dob ? t('antesDob') : '', traves.length ? t('dobTraves', { l: traves.length && largoTxt(traves[0].l), n: traves[0].p.copias }) : '', franjas.length ? t(traves.length ? 'dobResto' : dos && una ? 'dobAmbos' : dos ? 'dobDos' : 'dobUno') : '', dos ? t('dobTopan', { l: [...new Set(franjas.filter(f => f.dos).map(f => mmT(f.c)))].join(' / ') }) : ''].filter(Boolean); };
+const comoDoblar = () => { const { cabe, franjas, traves } = P.metros, dos = franjas.some(f => f.dos), una = franjas.some(f => !f.dos), dob = P.r.piezas.some(p => p.doblez) || franjas.some(f => f.L.some(i => i.dob)); if (!cabe) return []; return [t(P.enc ? 'antes1E' : 'antes1') + ' ' + t(P.r.piezas.length ? 'antesHilo' : 'antesDib'), dob ? t('antesDob') : '', traves.length ? t('dobTraves', { l: traves.length && largoTxt(traves[0].l), n: traves[0].p.copias }) : '', franjas.length ? t(traves.length ? 'dobResto' : dos && una ? 'dobAmbos' : dos ? 'dobDos' : 'dobUno') : '', dos ? (L => L.length > 1 ? t('dobTopanV') : t('dobTopan', { l: L[0] }))([...new Set(franjas.filter(f => f.dos).map(f => mmT(f.c)))]) : '', P.metros.justo ? t('justo', { a: anchoTxt() }) : ''].filter(Boolean); };
 const secTela = () => `<section><h2>${t('antes')}</h2><p><b>${telaTxt()}</b></p>${P.metros.cabe ? tendido() : ''}<p>${comoDoblar().join(' ')}</p></section>`;
-const secPasos = () => `${P.r.extra.length ? `<section><h2>${t('materiales')}</h2><ul>${extras().map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}<section><h2>${t('pasos')}</h2><p>${incluyeTxt()}</p>${pasosDe().map(({ x, i }, n) => { const h = (P.hechos || []).includes(i); return `<button class="tarea" role="checkbox" aria-checked="${h}" data-a="hecho" data-v="${i}"><i>${h ? ic('visto') : n + 1}</i><span>${x}${h ? '' : dibujoPaso(P.prenda, i, P.r)}</span></button>`; }).join('')}</section>${secTerminada([{ r: P.r, m: P.m }])}<button class="pri" data-a="terminar">${t('terminada')}</button>`;
+const secPasos = () => `${P.r.extra.length ? `<section><h2>${t('materiales')}</h2><ul>${extras().map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}<section><h2>${t('pasos')}</h2><p>${incluyeTxt()}</p>${pasosDe().map(({ x, i }, n) => { const h = (P.hechos || []).includes(i); return `<button class="tarea" role="checkbox" aria-checked="${h}" data-a="hecho" data-v="${i}"><i>${h ? ic('visto') : n + 1}</i><span>${x}${dibujoPaso(P.prenda, i, P.r)}</span></button>`; }).join('')}</section>${secTerminada([{ r: P.r, m: P.m }])}<button class="pri" data-a="terminar">${t('terminada')}</button>`;
 // Tabla para revisar la prenda cosida: en una columna, o una por talla
 const filasT = ts => { const L = ts.map(x => terminadas(P.prenda, x.r, conPrueba({ ...P, m: x.m, fit: 'fit' in x ? x.fit : P.fit }))); return L[0].map((z, i) => [t(z.k), ...L.map(l => num(l[i].v / 10))]); };
 const secTerminada = ts => `<section><h2>${t('terminada2')}</h2><p>${t('terminadaNota')}</p><table>${ts.length > 1 ? `<thead><tr><td></td>${ts.map(x => `<th>${x.talla} <small>${G.un}</small></th>`).join('')}</tr></thead>` : ''}<tbody>${filasT(ts).map(([k, ...v]) => `<tr><td>${k}</td>${v.map(x => `<td>${x}${ts.length > 1 ? '' : ' ' + G.un}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`;
@@ -472,7 +477,7 @@ const secTerminada = ts => `<section><h2>${t('terminada2')}</h2><p>${t('terminad
 const conSigno = v => (v > 0 ? '+' : '−') + med(Math.abs(v)), fitTxt = () => Object.entries(P.fit || {}).map(([k, v]) => `${t(k).toLowerCase()} ${conSigno(v)}`).join(', ');
 const encTxt = () => P.enc ? t('encogeTxt', { l: P.enc[0], a: P.enc[1] }) : t('encogeNo');
 // La corrección no movió ninguna pieza: o cambia solo el elástico, o este molde ya traía ese ancho
-const soloExtra = () => { const de = armarMolde({ ...P, fit: null }, G.costura).extra.map(extraTxt), n = extras().filter(x => !de.includes(x)); return n.length ? t('arrSolo', { l: n.map(esc).join('. ') }) : t('arrIgual'); };
+const soloExtra = () => { const de = armarMolde({ ...P, fit: null }, G.costura).extra.filter(e => e.t !== 'abertura').map(extraTxt), n = extras().filter(x => !de.includes(x)); return n.length ? t('arrSolo', { l: n.map(esc).join('. ') }) : t('arrIgual'); };
 function arreglar() {
   const f = P.fit || {}, m = completas(P), z = conPrueba(P), piezas = cambiadas(armarMolde({ ...P, fit: null }, G.costura), armarMolde(P, G.costura)); app.className = 'detalle';
   app.innerHTML = cab(t('arreglar')) + `<p class="intro">${t('arreglarAy')}</p><div class="senales">${senales(P.prenda, P.o, P.tipo).map(([k, s]) => { const si = Math.sign(f[k] || 0) === s; return `<button class="senal" data-a="senal" data-v="${k}:${s}" aria-pressed="${si}">${t(`s_${k}_${s}`)}</button>${si ? `<div class="mueve"><span>${t('arrCambia', { k: t(k), a: med(m[k]), b: med(z[k]) })}</span><button data-a="senalMas" data-v="${k}:-1" aria-label="${t('menos')}">−</button><output>${med(Math.abs(f[k]))}</output><button data-a="senalMas" data-v="${k}:1" aria-label="${t('mas')}">+</button></div>` : ''}`; }).join('')}</div>
@@ -590,10 +595,12 @@ const claveMed = () => propio().slice(0, 3).map(k => Math.round(P.m[k] / (G.un =
 const infoMolde = () => { const c = claveMed(), T0 = (P.tipo === 'nino' ? `${t('estatura')} ` : '') + cuerpoTxt(P); return P.nombre ? P.nombre + (c ? ` · ${c}` : '') : c ? `${t('aMedida')} ${c}` : T0; };
 const sinQ = s => s.replace(/[⅛¼⅜½⅝¾⅞]/g, c => ' ' + { '⅛': '1/8', '¼': '1/4', '⅜': '3/8', '½': '1/2', '⅝': '5/8', '¾': '3/4', '⅞': '7/8' }[c]);
 const notasFit = (fit = true) => [...(fit && P.fit && Object.keys(P.fit).length ? [t('conPrueba', { l: fitTxt() })] : []), ...(P.enc ? [t('encogePdf', { e: encTxt() })] : [])];
+const telaPdf = () => { const E = dibujoTela(P.metros); return { ...E, ley: E.ley.map(x => ({ ...x, txt: leyTxt(x) })), cotas: E.cotas.map(c => ({ ...c, txt: sinQ(mmT(c.v)) })) }; };
 const datosPdf = todas => ({
+  mc: P.r.mc, costuraDe: m => m && Math.abs(m - P.r.mc) > 0.5 ? t('costuraN', { m: costuraTxt(m) }) : '', medida: v => sinQ(mmT(v)), izq: ['camisa', 'camisaVestir', 'bata'].includes(P.prenda),
   prenda: tituloDe(P), costura: G.costura ? t('costuraN', { m: costuraTxt(G.costura) }) : t('sinCosturaR'),
   titulo: tituloDe(P) + (P.nombre ? ` · ${P.nombre}` : ''), control: { tit: t('terminada2'), nota: t('terminadaNota'), cab: ['', `${t('debe')} (${G.un})`, t('salio')], filas: filasT([{ r: P.r, m: P.m }]).map(f => [...f.map(sinQ), '']) }, fecha: new Date().toLocaleDateString('sv'),
-  sub: medidasDe(P.prenda, P.o, P.tipo).map(k => `${t(k)} ${med(P.m[k]).replace(/[⅛¼⅜½⅝¾⅞]/g, c => ' ' + { '⅛': '1/8', '¼': '1/4', '⅜': '3/8', '½': '1/2', '⅝': '5/8', '¾': '3/4', '⅞': '7/8' }[c])}`).join(' · '), info: infoMolde().replace(/[⅛¼⅜½⅝¾⅞]/g, ''), nombre: P.nombre, tela: P.metros.cabe ? dibujoTela(P.metros) : null,
+  sub: t('cuerpoM') + ': ' + medidasDe(P.prenda, P.o, P.tipo).map(k => `${t(k)} ${med(P.m[k]).replace(/[⅛¼⅜½⅝¾⅞]/g, c => ' ' + { '⅛': '1/8', '¼': '1/4', '⅜': '3/8', '½': '1/2', '⅝': '5/8', '¾': '3/4', '⅞': '7/8' }[c])}`).join(' · '), info: infoMolde().replace(/[⅛¼⅜½⅝¾⅞]/g, ''), nombre: P.nombre, tela: P.metros.cabe ? telaPdf() : null,
   pie: [...avisosMano(), ...(P.aj && hay(P.aj) ? [t('conCambios')] : []), ...notasFit(), incluyeTxt(), telaTxt(), ...comoDoblar(), ...P.r.rects.map(rectTxt), ...(P.r.extra.length ? [`${t('materiales')}: ${extras().join('. ')}`] : []), ...pasosDe().map((z, i) => `${i + 1}. ${z.x}`), t('probar')].map(x => x.replace(/[⅛¼⅜½⅝¾⅞]/g, c => ' ' + { '⅛': '1/8', '¼': '1/4', '⅜': '3/8', '½': '1/2', '⅝': '5/8', '¾': '3/4', '⅞': '7/8' }[c]).replace(/×/g, 'x')),
   bloques: [[t('piezas'), [...avisosMed().map(a => a.x), ...avisosMano(), ...(P.aj && hay(P.aj) ? [t('conCambios')] : []), ...notasFit(), ...(propio().length ? [] : [t('todoTipico', { v: quienTxt(P) })]), incluyeTxt(), t('probar')]], ...((todas ? [] : conR(P.r)).length ? [[t('regla'), [...conR(P.r).map(rectTxt), ...palTxt()]]] : []), ...(P.r.extra.length ? [[t('materiales'), extras()]] : []), [t('antes'), [telaTxt(), ...comoDoblar()]], [t('pasos'), pasosDe().map(z => z.x)]].map(([a, b]) => [a, b.map(x => x.replace(/[⅛¼⅜½⅝¾⅞]/g, c => ' ' + { '⅛': '1/8', '¼': '1/4', '⅜': '3/8', '½': '1/2', '⅝': '5/8', '¾': '3/4', '⅞': '7/8' }[c]).replace(/×/g, 'x'))]),
 });
@@ -672,7 +679,7 @@ const ponerFit = f => { const a = P.fit; P.fit = Object.keys(f).length ? f : und
 const acc = {
   compartir: async () => { try { const b = await tarjeta(); await enviar(b, archivo(), '', 'jpg'); if (!enNativo()) decir(t('enDescargas')); } catch (e) { if (e?.name !== 'AbortError') { console.error(e); decir(t('noFoto')); } } },
   introSig: () => { intro++; pintar(); scrollTo(0, 0); history.pushState({ intro }, ''); },
-  grupo: v => { grupo = v; $('.prendas').innerHTML = prendasDe(); for (const b of document.querySelectorAll('[data-a=grupo]')) b.setAttribute('aria-pressed', b.dataset.v === v); },
+  grupo: v => { grupo = v; $('.prendas').innerHTML = prendasDe(); $('#queCoser').scrollIntoView({ block: 'start' }); for (const b of document.querySelectorAll('[data-a=grupo]')) b.setAttribute('aria-pressed', b.dataset.v === v); },
   introFin: () => { const n = intro; intro = -1; heroe.visto = true; G.visto = 1; guardarG(); if (n) { saltar++; history.go(-n); } pintar(); scrollTo(0, 0); },
   verIntro: () => { cerrarHoja(); intro = 0; pintar(); scrollTo(0, 0); },
   otraPrenda: () => { heroe.i = (heroe.i + 1) % HEROES.length; heroe.tocado = true; cambiaHeroe(); },
@@ -694,7 +701,7 @@ const acc = {
     decir(t('yaTalla', { v }), () => { Object.assign(P, a); recalcular(); const y = scrollY; pintar(); scrollTo(0, y); });
   },
   persona: n => { if (n === P.nombre) return; if (!P.nombre && P.id && P.medidas.length) setTimeout(() => decir(t('quedoGuardado', { n })), 50); const suyo = G.moldes.find(x => x.nombre === n && x.prenda === P.prenda); if (suyo) { P = { ...JSON.parse(JSON.stringify(suyo)), pant: 'prenda', abierto: JSON.stringify(suyo), firme: true }; P.medidas ??= []; P.m = completas(P); recalcular(); return prenda(); } const g = personas().find(x => x.nombre === n); otroMolde(); cambiarCuerpo(g.tipo, g.v); const mp = medidasPersona(n); for (const k in P.m) if (mp[k]) { P.m[k] = mp[k]; P.medidas.push(k); } P.nombre = n; completar(); recalcular(); prenda(); },
-  otraUnidad: z => { const [k, v] = z.split(':'), i = app.querySelector(`[data-med=${k}]`); i.value = enCampo(+v); i.oninput(); i.value = num(+v); }, paso: (v, b) => b.closest('.cinta').mover(+b.dataset.d), guardar: hojaGuardar, nomDe: v => { $('#nom').value = v; acc.guardarYa(); },
+  otraUnidad: z => { const [k, v] = z.split(':'), i = app.querySelector(`[data-med=${k}]`); i.value = enCampo(+v); i.oninput(); i.value = num(+v); }, paso: (v, b) => b.closest('.cinta').mover(+b.dataset.d), guardar: hojaGuardar, masOp: () => { P.masOp = !$('details.mas').open; }, nomDe: v => { $('#nom').value = v; acc.guardarYa(); },
   guardarYa: () => {
     const n = $('#nom').value.trim(), otra = n && n !== P.nombre && G.moldes.filter(x => x.nombre === n && x.id !== P.id), mp = otra?.length ? medidasPersona(n) : {}, dif = Object.keys(mp).filter(k => k in P.m && P.medidas.includes(k) && Math.abs(mp[k] - P.m[k]) > 1);
     if (dif.length) return abrirHoja(`<h2>${esc(t('yaHay', { n }))}</h2><p>${esc(t('yaHayB', { n, l: dif.slice(0, 3).map(k => `${t(k)} ${med(mp[k])}`).join(', '), m: dif.slice(0, 3).map(k => `${t(k)} ${med(P.m[k])}`).join(', ') }))}</p><input id="nom" type="hidden" value="${esc(n)}"><button class="pri" data-a="mismaPersona">${esc(t('esMisma', { n }))}</button><button class="sec" data-a="otraPersona">${esc(t('esOtra', { n: n + ' 2' }))}</button>`);
@@ -736,7 +743,7 @@ document.addEventListener('click', e => {
 addEventListener('popstate', atras);
 // Dos pestañas abiertas en la web: se toma lo que guardó la otra, sin perder el molde que está abierto aquí
 addEventListener('storage', e => { if (e.key !== CLAVE || !e.newValue) return; try { const L = JSON.parse(e.newValue).moldes, mio = guardado(); if (!Array.isArray(L)) return; G.moldes = mio && !L.some(x => x.id === mio.id) ? [mio, ...L] : L; if (!P && intro < 0) pintar(); } catch { /* la otra pestaña quedó a medias */ } });
-const hayMas = () => document.body.classList.toggle('mas', !!$('#app>footer') && document.documentElement.scrollHeight - scrollY - innerHeight > 110); // algo importante queda debajo del botón fijo
-addEventListener('scroll', hayMas, { passive: true }); new ResizeObserver(hayMas).observe(app);
+// Al bajar a escoger mangas, escote o tela, la prenda se queda arriba en chiquito: así se ve lo que cambia
+const achica = () => { const e = $('.tablero'); if (e && P?.pant === 'prenda') { if (!e.classList.contains('chico')) e.style.setProperty('--alto', e.offsetHeight + 'px'); e.classList.toggle('chico', e.getBoundingClientRect().bottom < Math.min(210, e.offsetHeight * 0.62)); } }; addEventListener('scroll', achica, { passive: true });
 pintar(); if (roto) setTimeout(() => abrirHoja(`<h2>${t('rotoT')}</h2><p>${t('rotoB')}</p><button class="pri" data-a="cerrar">${t('listo')}</button>`), 300);
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !globalThis.Capacitor) navigator.serviceWorker.register('sw.js').catch(() => {});

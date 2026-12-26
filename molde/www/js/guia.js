@@ -5,7 +5,7 @@ const PU = ['', HO, ES + ' r.cuelloTira', MA, RU + ' manga:ruedo'];
 const GUIA = {
   blusa: ['delantero:#pinza', HO, MA, CC + ' manga:lado', RU + ' manga:ruedo'], capucha: ['', 'canguro:boca', HO + ' manga:sisa', 'capucha:nuca,orilla', 'capucha:pie ' + ES, CC + ' manga:lado', 'r.puno r.bandaRuedo:arriba'],
   pantalonVestir: ['vistaBragueta: r.pretina r.vivo', 'delantero:#pinza trasero:#pinza', 'trasero:#bolsa r.vivo r.bolsaTrasera', 'delantero:bocaBolsa bolsaAdelante:bocaBolsa', 'vistaBolsa:orilla bolsaAtras:orilla bolsaAdelante:orilla', 'forroDelantero:costado,cintura,entrepierna', 'delantero:tiro vistaBragueta:tiro', 'delantero:#costuraJ r.tapaBragueta', 'delantero:costado,entrepierna trasero:costado,entrepierna', 'trasero:tiro', CI + ' r.pretina r.trabas', 'r.pretina', RU],
-  faldaPisos: ['r.piso1:lados r.piso2:lados r.piso3:lados', 'r.piso2:arriba r.piso3:arriba', 'r.piso1:abajo r.piso2 r.piso3', 'r.piso1:jareta', 'r.piso1:elastico', 'r.piso2:abajo r.piso3:abajo'],
+  faldaPisos: ['r.piso1:lados r.piso2:lados r.piso3:lados', 'r.piso2:arriba r.piso3:arriba', 'r.piso1:abajo r.piso2:arriba,abajo r.piso3:arriba', 'r.piso1:jareta', 'r.piso1:elastico', 'r.piso2:abajo r.piso3:abajo'],
   faldaElastico: ['r.panelFalda:lados', 'r.panelFalda:jareta', 'r.panelFalda:elastico', 'r.panelFalda:dobladillo'], gabacha: ['r.bolsa:arriba delantal:#bolsa', 'delantal:sisa', 'delantal:arriba,orilla,ruedo', 'r.tiraCuello r.tiraCintura'],
   pantalon: ['delantero:costado,entrepierna trasero:costado,entrepierna', 'delantero:tiro trasero:tiro', CI, RU], playera: PU, vestidoSuelto: PU,
   paletones: ['r.telaPaletones:abajo', 'r.telaPaletones', 'r.telaPaletones:lados', 'r.telaPaletones:arriba r.pretina:abajo'], camisa: ['bolsa:arriba delantero:#bolsa', 'delantero:vista', HO, 'cuello:orilla,punta', 'cuello:pie ' + ES, 'manga:#abertura,#pliegue r.tiraAbertura', MA, RU + ' manga:ruedo', 'manga:ruedo r.punoCamisa:arriba', 'delantero:#boton,vista r.punoCamisa'],
@@ -29,6 +29,10 @@ export function dibujoPaso(prenda, i, r) {
     const p = (r.entero || r).piezas.find(z => z.id === id); if (!p) return null; const D = p.doblez ? [1, -1] : [1], pol = (a, s, z = '') => 'M' + a.map(([X, Y]) => `${(X * s).toFixed(0)} ${Y.toFixed(0)}`).join('L') + z, b = caja(D.flatMap(s => p.costura.map(([X, Y]) => [X * s, Y])));
     return { w: b.w, h: b.h, x: b.x0, y: b.y0, f: D.map(s => pol(p.costura, s, 'Z')).join(''), c: (l || []).flatMap(n => n[0] === '#' ? p.marcas.filter(m => m.t === n.slice(1)).flatMap(m => (m.solo || m.t === 'bolsa' && !m.baja && id === 'delantero' ? [1] : D).map(s => pol(m.p, s, m.t === 'bolsa' ? 'Z' : m.t === 'boton' ? 'h1' : ''))) : p.lados.filter(z => z.n === n).flatMap(z => D.map(s => pol(z.p, s)))) };
   }).filter(Boolean);
+  if (prenda === 'faldaPisos' && L.length > 1) { // los pisos van uno debajo del otro, como en la falda
+    const W = Math.max(...L.map(l => l.w)), ult = L.length - 1; let y = 0; const s = L.map((l, k) => { const c = i === 2 && k === ult ? l.c.slice(0, 1) : l.c, g = `<g transform="translate(${((W - l.w) / 2).toFixed(0)} ${y.toFixed(0)})"><path class="gp" d="${l.f}"/>${c.length ? `<path class="gc" d="${c.join('')}"/>` : ''}</g>`; y += l.h + 46; return g; }).join('');
+    return `<svg class="guia" viewBox="-14 -14 ${(W + 28).toFixed(0)} ${(y - 18).toFixed(0)}" aria-hidden="true">${s}</svg>`;
+  }
   if (!L.length) return ''; const G = 70, H = Math.max(...L.map(l => l.h)); let x = 0, s = ''; for (const l of L) { s += `<g transform="translate(${(x - l.x).toFixed(0)} ${((H - l.h) / 2 - l.y).toFixed(0)})"><path class="gp" d="${l.f}"/>${l.d ? `<path class="gp raya" d="${l.d}"/>` : ''}${l.tira ? `<path class="gp raya" d="M0 35H${l.w}"/><path class="tira" d="${l.tira}"/>` : ''}${l.c.length ? `<path class="gc" d="${l.c.join('')}"/>` : ''}</g>`; x += l.w + G; }
   return `<svg class="guia" viewBox="-14 -14 ${(x - G + 28).toFixed(0)} ${(H + 28).toFixed(0)}" aria-hidden="true">${s}</svg>`;
 }

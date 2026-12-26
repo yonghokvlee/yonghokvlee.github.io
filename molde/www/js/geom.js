@@ -116,3 +116,7 @@ export function simplificar(p, tol) {
   for (let i = 1; i < p.length - 1; i++) { const d = dist(a, b) < 1e-6 ? dist(a, p[i]) : Math.abs((b[0] - a[0]) * (a[1] - p[i][1]) - (a[0] - p[i][0]) * (b[1] - a[1])) / l; if (d > m) { m = d; k = i; } }
   return m <= tol ? [a, b] : [...simplificar(p.slice(0, k + 1), tol).slice(0, -1), ...simplificar(p.slice(k), tol)];
 }
+// El piquete de una pinza va donde su línea de coser, alargada, llega al corte: así los dos casan al doblarla
+const alCorte = (P, z, q) => { const d = [q[0] - z[0], q[1] - z[1]]; let m = null; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], e = [b[0] - a[0], b[1] - a[1]], k = d[0] * e[1] - d[1] * e[0]; if (Math.abs(k) < 1e-9) continue; const t = ((a[0] - z[0]) * e[1] - (a[1] - z[1]) * e[0]) / k, u = ((a[0] - z[0]) * d[1] - (a[1] - z[1]) * d[0]) / k; if (t > 0.99 && u >= 0 && u <= 1 && (!m || t < m.t)) m = { t, q: [z[0] + d[0] * t, z[1] + d[1] * t] }; } return m && m.t < 1.6 ? m.q : null; };
+// las dos orillas de cada pinza llevan piquete en el corte
+export const bocas = p => p.marcas.filter(k => k.t === 'pinza').flatMap(k => [k.p[0], k.p[2]].map(q => alCorte(p.corte, k.p[1], q) || q));

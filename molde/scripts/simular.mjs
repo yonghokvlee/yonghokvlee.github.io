@@ -67,7 +67,7 @@ async function persona(b, P, R) {
     await tocar('[data-a=sacar]');
     await revisar(quiere + ' salida');
     if (P.taller && await g.locator('[data-a=irTallas]').count()) { // gente de taller: junta tallas y se lleva el DXF
-      await tocar('[data-a=irTallas]'); await revisar(quiere + ' tallas'); const d = g.waitForEvent('download'); await tocar('[data-a=varDxf]'); const s = fs.readFileSync(await (await d).path(), 'latin1'); if (!s.trimEnd().endsWith('EOF') || (s.match(/BLOCK\r\n/g) || []).length < 3) k.err.push('DXF incompleto'); await g.goBack(); await g.waitForTimeout(60); z.gusto = (z.gusto || 0) + 1;
+      if (!await g.locator('[data-a=irTallas]').first().isVisible()) await tocar('details.mas summary'); await tocar('[data-a=irTallas]'); await revisar(quiere + ' tallas'); const d = g.waitForEvent('download'); await tocar('[data-a=varDxf]'); const s = fs.readFileSync(await (await d).path(), 'latin1'); if (!s.trimEnd().endsWith('EOF') || (s.match(/BLOCK\r\n/g) || []).length < 3) k.err.push('DXF incompleto'); await g.goBack(); await g.waitForTimeout(60); z.gusto = (z.gusto || 0) + 1;
     }
     const est = await g.evaluate(() => { const G = JSON.parse(localStorage.getItem('moldecabal')); return G; });
     const conPiezas = await g.locator('[data-a=irImprimir]').count();

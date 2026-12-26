@@ -1,5 +1,5 @@
-import { orilla } from './geom.js';
-import { deForro, rectPieza } from './moldes.js';
+import { bocas, orilla } from './geom.js';
+import { deForro, entretelaDe, rectPieza } from './moldes.js';
 // DXF R12 con las capas de ASTM D6673 / AAMA: 1 corte, 2 y 3 esquinas y curvas, 14 costura, 7 hilo, 8 líneas internas, 4 piquetes (sobre la línea de corte), 13 perforaciones, 15 texto.
 // Cada pieza y talla va en su propio bloque, abierta (sin doblez), en milímetros y tamaño real, con y hacia arriba.
 const plano = s => String(s).normalize('NFD').replace(/[^\x20-\x7e]/g, '').trim();
@@ -10,13 +10,9 @@ export function abrir(pol0) {
   if (m < 0) return pol0;
   const g = [...pol.slice(m + 1), ...pol.slice(0, m + 1)]; return [...g, ...g.slice(1, -1).reverse().map(([x, y]) => [-x, y])];
 }
-// las dos orillas de cada pinza llevan piquete en el corte
-const bocas = p => p.marcas.filter(k => k.t === 'pinza').flatMap(k => [k.p[0], k.p[2]].map(q => alCorte(p.corte, k.p[1], q) || q));
 const centros = p => { const y = p.corte.filter(q => Math.abs(q[0]) < 0.05).map(q => q[1]); return y.length ? [[0, Math.min(...y)], [0, Math.max(...y)]] : []; }; // al abrir una pieza, el doblez queda marcado arriba y abajo
 // la perforación va 1 cm antes de la punta, para que el hoyo quede dentro de la pinza
 const dentro = ([a, z, b]) => { const m = [(a[0] + b[0]) / 2 - z[0], (a[1] + b[1]) / 2 - z[1]], l = Math.hypot(...m) || 1; return [z[0] + m[0] / l * 10, z[1] + m[1] / l * 10]; };
-// El piquete de una pinza va donde su línea de coser, alargada, llega al corte: así los dos casan al doblarla
-const alCorte = (P, z, q) => { const d = [q[0] - z[0], q[1] - z[1]]; let m = null; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], e = [b[0] - a[0], b[1] - a[1]], k = d[0] * e[1] - d[1] * e[0]; if (Math.abs(k) < 1e-9) continue; const t = ((a[0] - z[0]) * e[1] - (a[1] - z[1]) * e[0]) / k, u = ((a[0] - z[0]) * d[1] - (a[1] - z[1]) * d[0]) / k; if (t > 0.99 && u >= 0 && u <= 1 && (!m || t < m.t)) m = { t, q: [z[0] + d[0] * t, z[1] + d[1] * t] }; } return m && m.t < 1.6 ? m.q : null; };
 const f = n => n.toFixed(3);
 const poli = (p, capa, cerrada) => [0, 'POLYLINE', 8, capa, 66, 1, 70, cerrada ? 1 : 0, 10, '0.0', 20, '0.0', 30, '0.0', ...p.flatMap(q => [0, 'VERTEX', 8, capa, 10, f(q[0]), 20, f(-q[1]), 30, '0.0']), 0, 'SEQEND', 8, capa];
 const texto = (s, x, y, capa = 15, h = 8) => [0, 'TEXT', 8, capa, 10, f(x), 20, f(-y), 30, '0.0', 40, h, 1, plano(s)];
@@ -35,7 +31,6 @@ export function parejas(contornos) {
   }
   return { sale, esq };
 }
-const FUSION = /^(cuello|punoCamisa|pretina|vistaEscote|vistaEscoteAtras|vistaBragueta)$/; // piezas que además se cortan una vez en entretela
 export function dxf(tallas, nombre, estilo, base = tallas[0].talla, de = '', es = false, fecha = '', notas = []) { // de: la persona, para no confundir dos archivos
   if (!tallas.some(x => x.talla === base || x.talla === base + '*')) base = tallas[0].talla;
   const bloques = [], sitio = [], usados = new Set(); let y0 = 0;
@@ -53,7 +48,7 @@ export function dxf(tallas, nombre, estilo, base = tallas[0].talla, de = '', es 
       const xs = p.corte.map(q => q[0]), ys = p.corte.map(q => q[1]), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys), n = unico(corto(p), limpio(talla) + quien), [h] = p.hilo, corteDe = q => { const e = orilla(p.corte, q); return [e[0], e[1]]; };
       bloques.push([0, 'BLOCK', 8, 0, 2, n, 70, 0, 10, '0.0', 20, '0.0', 30, '0.0', 3, n, ...poli(p.corte, 1, true), ...p.corte.flatMap((q, i) => punto(q, (p.esq ? p.esq[i] : giro(p.corte, i) > 20) ? 2 : 3)), ...(r.mc ? poli(p.costura, 14, true) : []), ...[0, 'LINE', 8, 7, 10, f(p.hilo[0][0]), 20, f(-p.hilo[0][1]), 30, '0.0', 11, f(p.hilo[1][0]), 21, f(-p.hilo[1][1]), 31, '0.0'],
         ...p.marcas.flatMap(k => k.t === 'boton' ? punto(k.p[0], 13) : [...poli(k.p, 8, k.t === 'bolsa'), ...(k.t === 'pinza' ? punto(dentro(k.p), 13) : [])]), ...p.piq.map(corteDe).filter((q, i, a) => !a.slice(0, i).some(z => Math.hypot(z[0] - q[0], z[1] - q[1]) < 3)).flatMap(q => punto(q, 4)), ...p.marcas.filter(z => z.t === 'abertura').slice(0, 1).flatMap(z => texto(`SLIT ${Math.round(Math.abs(z.p[1][1] - z.p[0][1]))} MM`, z.p[0][0] + 4, z.p[0][1] + 12)),
-        ...[`Piece Name: ${corto(p)}`, `Description: ${nombre(p.id)}${p.forro ? forroTxt : ''}`, `Size: ${talla}`, `Quantity: ${p.par ? '1,1' : p.copias}`, `Material: ${p.forro || p.id === 'forroDelantero' ? 'LINING' : deForro(p) ? 'POCKETING' : p.elastica ? 'RIB' : 'SHELL'}`, ...(p.par ? ['Annotation: 1 LEFT + 1 RIGHT'] : []), `Annotation: ${r.mc ? `SEAM ${r.mc} MM INCLUDED` : 'NET, NO SEAM ALLOWANCE'}`, ...(FUSION.test(p.id) ? ['Annotation: + 1 FUSIBLE'] : [])].flatMap((s, i) => texto(s, h[0] + 6, h[1] + 12 + i * 12)), 0, 'ENDBLK', 8, 0]);
+        ...[`Piece Name: ${corto(p)}`, `Description: ${nombre(p.id)}${p.forro ? forroTxt : ''}`, `Size: ${talla}`, `Quantity: ${p.par ? '1,1' : p.copias}`, `Material: ${p.forro || p.id === 'forroDelantero' ? 'LINING' : deForro(p) ? 'POCKETING' : p.elastica ? 'RIB' : 'SHELL'}`, ...(p.par ? ['Annotation: 1 LEFT + 1 RIGHT'] : []), `Annotation: ${r.mc ? `SEAM ${r.mc} MM INCLUDED` : 'NET, NO SEAM ALLOWANCE'}`, ...(entretelaDe(p) ? [`Annotation: + ${entretelaDe(p)} FUSIBLE`] : [])].flatMap((s, i) => texto(s, h[0] + 6, h[1] + 12 + i * 12)), 0, 'ENDBLK', 8, 0]);
       sitio.push([0, 'INSERT', 8, 1, 2, n, 10, f(x0 - a), 20, f(y0 + c), 30, '0.0']); x0 += b - a + 30; alto = Math.max(alto, d - c);
     }
     y0 -= alto + 60;
