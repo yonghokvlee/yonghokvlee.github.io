@@ -55,7 +55,7 @@ function fecha(s, X, hoy) {
   if (I('B<deb(?:e|ía|ia)>B.+ de (?:ayer|antier)[\\s.]*$').test(s) && montos(partir(s)).length > 1) { X.mezcla = true; return s.replace(I('B<(?:y )?(?:me )?deb(?:e|ía|ia)>B(.+) de (?:ayer|antier)[\\s.]*$'), ', $1 de antes'); }
   const pon = (re, f) => { const r = I(re), m = r.exec(s); if (m) { X.hace = f(m); s = s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length); } return !!m; };
   pon('[\\s,]*B<(?:desde )?hace (\\d+|una?|dos|tres|cuatro|cinco|seis|ocho|quince) (d[ií]as?|semanas?|mes(?:es)?)>B', m => { const n = numero(partir(m[1]), 0)?.v || 1; return Math.round(n * (/^d/i.test(m[2]) ? 1 : /^s/i.test(m[2]) ? 7 : 30)); }) ||
-  pon('B<(?:antes de ayer|anteayer|antier|그저께)>B[\\s,]*', () => 2) || pon('B<(?:ayer|anoche|yesterday)>B[\\s,]*|어제\\s*', () => 1) || pon(`B<(?:del?|el) ${DOW}(?: pasado)?>B[\\s,]*`, m => ((hoy.getDay() - DIAS.indexOf(norm(m[1])) + 7) % 7) || 7);
+  pon('B<(?:antes de ayer|anteayer|antier|그저께)>B[\\s,]*', () => 2) || pon('B<(?:ayer|anoche|yesterday)>B[\\s,]*|어제\\s*', () => 1) || pon('(?<![가-힣])(?:지난\\s?(?:주\\s)?)?([일월화수목금토])요일(?:에)?(?=\\s)\\s*', m => ((hoy.getDay() - '일월화수목금토'.indexOf(m[1]) + 7) % 7) || 7) || pon(`B<(?:del?|el) ${DOW}(?: pasado)?>B[\\s,]*`, m => ((hoy.getDay() - DIAS.indexOf(norm(m[1])) + 7) % 7) || 7);
   return s.trim().replace(/^[\s,.]+/, '');
 }
 const NIEGA = [I('B<(?:no|ni|nunca|tampoco) (?:(?:me|le|nos|se|lo|la|ha|han|va|a|ya|quiere|quiso) )*(?:pag|abon|dio|dej[oó]|trajo|cancel|llev[oó])\\p{L}*'), I('B<(?:va a|van a|quiere|quieren|quer[ií]a|iba a|puede|podr[ií]a) (?:pagar|abonar|dejar|cancelar|venir)\\p{L}*'), I("B<(?:did ?n['’ ]?t|has ?n['’ ]?t|have ?n['’ ]?t|wo ?n['’ ]?t|never|not|will|wants to|going to) (?:pay|paid|give|gave|take|took)\\p{L}*"), /(?:^|\s)(?:안|못)\s?(?:갚|냈|냄|줬|가져)|갚는대|갚겠|갚을\s?거|갚는다고|안\s?갚/];
@@ -174,7 +174,12 @@ export function atender(texto, clientes, idioma = 'es', memoria = () => 0, hoy =
   if (I('B<no debe (?:ya |nada)|B<ya no (?:me )?debe>B').test(s) && !I('debe>B.+debe>B').test(s)) return { ...base, que: 'nada', ...quien(s) };
   s = alFrente(retracta(s), clientes);
   const P = personas(s, clientes, idioma, memoria);
-  let R = P.pares ? P.pares.flatMap(x => persona(x, crudo, clientes, idioma, memoria)).map(r => P.cada ? r : pide(r)) : P.L.flatMap(x => persona(x, crudo, clientes, idioma, memoria));
+  let R = P.pares ? P.pares.flatMap(x => persona(x, crudo, clientes, idioma, memoria)).map(r => P.cada ? r : pide(r)) : P.L.reduce((L, x) => {
+    const Y = persona(x, crudo, clientes, idioma, memoria), a = L.at(-1);
+    // "Marta pagó 50 y Rosa 30": las dos pagaron
+    if (a?.tipo === 'pago' && Y.length === 1 && Y[0].tipo === 'fio' && Y[0].centavos && !Y[0].concepto && !partir(x).some(t => FIO.has(t.k))) Y[0].tipo = 'pago';
+    return [...L, ...Y];
+  }, []);
   // "tres cocas", sin decir quién: el tres no es dinero
   if (R.length === 1 && !R[0].nombre && !R[0].cliente && !R[0].opciones.length && (numero(partir(s), 0) || PRODUCTO.has(partir(s)[0]?.k))) { const y = leer(`Zutana, ${s}`, [], idioma, memoria); if (y.nombre === 'Zutana') R = [{ ...y, nombre: '', dicho: '' }]; }
   if (R.length > 1) R = R.filter(r => r.centavos || r.todo || r.mismo || r.cliente || r.concepto);
@@ -185,7 +190,12 @@ export function atender(texto, clientes, idioma = 'es', memoria = () => 0, hoy =
   R.forEach((r, i) => { const a = R[i - 1], y = a?.items?.length === 1 && a.items[0], k = r.centavos / 100; if (r.tipo === 'pago' && y && !r.concepto && /devolvi[oó]/i.test(s) && Number.isInteger(k) && k > 0 && k <= y.q) { r.centavos = Math.round(y.c / y.q) * k; r.concepto = `${k} ${y.n.replace(/^\S+ (?=\S)/, '')}`; r.devol = true; } });
   // "coca 18, pagó 13, debe 5": ese 5 es lo que queda, no otro fiado
   if (R.length > 2 && R.at(-1).debe && R.at(-2).tipo === 'pago') { const u = R.pop(); R.at(-1).dijoQueda = u.centavos; }
+  if (X.suma) R.at(-1).duda = true;
+  if (X.pariente) for (const r of R) if (!r.cliente && / de /i.test(r.dicho || '')) { const c = clientes.find(c => norm(c.nombre) === norm(X.pariente)); r.nombre = r.dicho = X.pariente; r.opciones = []; if (c) r.cliente = c; }
   if (X.nota) for (const r of R) if (r.tipo === 'pago') { r.concepto = X.nota; r.duda = true; }
+  // "cervezas 24 y hielo 7, total 31": el total ya dicho no se suma otra vez
+  const tt = /^(.+?\d.*?\d.*?)[\s,]+(?:en )?total (?:de )?(\d+(?:\.\d+)?)$/i.exec(s);
+  if (tt && !X.tot) { const y = atender(tt[1], clientes, idioma, memoria, hoy); if (y.R?.length === 1 && y.R[0].centavos === Math.round(tt[2] * 100)) return { ...y, dicho: texto, R: y.R.map(r => ({ ...r, texto })) }; }
   X.solo = P.pares || P.L.length > 1 ? 2 : 1;
   return { ...base, que: 'apunte', R: R.map(r => cierra(r, s, X, clientes, texto)) };
 }

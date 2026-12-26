@@ -1,6 +1,6 @@
 // Antes de buscar el dinero se aparta lo que tiene números y no es dinero: fechas, medias libras, docenas, "3 por 5".
 // Después de leer, cada número de la frase tiene que aparecer en el vale; si uno sobra, se le pregunta a la persona.
-import { norm, partir, montos, numero, PRODUCTO, MEDIDA, PAGO } from './parse.js';
+import { norm, partir, montos, numero, conocida, PRODUCTO, MEDIDA, NOMBRES } from './parse.js';
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const MESES = 'enero|febrero|marzo|abril|mayo|junio|julio|agosto|sept?iembre|octubre|noviembre|diciembre', MONTHS = 'january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec';
 const NUM = 'un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|\\d+', LB = 'libras?|lbs?|kilos?|litros?|onzas?|pounds?';
@@ -26,8 +26,12 @@ export function fechas(s, X, hoy) {
 }
 const ENP = /^(?:beans?|rice|sugar|chicken|meat|beef|pork|cheese|potato(?:es)?|tomato(?:es)?|onions?|flour|coffee|salt|sodas?|bread|milk|eggs?|soap|beers?|chips|juices?|oil|water)$/i, medida = w => MEDIDA.has(norm(w)) && !/^medi[oa]$/i.test(w);
 export const cosa = w => PRODUCTO.has(norm(w)) || ENP.test(w);
+// "2 agaus", "1 javon": una letra cambiada o dos volteadas en una cosa de tienda, justo después de un número
+const casiIgual = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; const x = a.slice(i), y = b.slice(i); return x.slice(1) === y.slice(1) || x === y.slice(1) || x.slice(1) === y || x.length > 1 && x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2); };
+const letras = s => s.replace(G(`(?<=B<(?:${NUM}|medi[ao]) )\\p{L}{5,}`), w => { const k = norm(w); if (conocida(k) || cosa(k) || MEDIDA.has(k) || NOMBRES.has(k)) return w; const b = k.replace(/v/g, 'b').replace(/z/g, 's'), S = [...PRODUCTO].filter(p => p.replace(/v/g, 'b').replace(/z/g, 's') === b), L = S.length ? S : [...PRODUCTO].filter(p => casiIgual(k, p)); return L.length === 1 ? L[0] : w; });
 // Medias libras y precios por varios, escritos como los lee el resto
 export function medidas(s) {
+  s = letras(s.replace(/(\d)\s*x\s+(?=\p{L}{3})/giu, '$1 ').replace(G(`B<(${NUM}|media|medio|\\d+\\.\\d+) lbs?\\.?(?=\\s)`), (_, n) => `${n} libra${v(n) > 1 ? 's' : ''}`));
   s = s.replace(/(\d)?\s*([½¼¾])/g, (_, a, f) => `${+(a || 0) + { '½': .5, '¼': .25, '¾': .75 }[f]}`)
     .replace(/(?<![\d./])(\d{1,2}) (1\/2|1\/4|3\/4)(?![\d/])/g, (_, a, f) => String(+a + { '1/2': .5, '1/4': .25, '3/4': .75 }[f]))
     .replace(G(`B<(${NUM}) (${LB}) y (media|medio|un cuarto|cuarto)>B`), (_, a, l, m) => `${v(a) + (/^m/i.test(m) ? .5 : .25)} ${l}`).replace(G(`B<(${NUM}) (?:y (?:media|medio)|and a half) (${LB})>B`), (_, a, l) => `${v(a) + .5} ${l}`)
@@ -50,6 +54,15 @@ export function medidas(s) {
 // Pagar, devolver y llevar en la misma frase
 export function verbos(s, X) {
   const cant = `(?=(?:${NUM})\\s+\\p{L})`;
+  s = s.replace(/(^|\s)(mrs?|ms|dra?|sra?)\.\s*/gi, '$1$2 ').replace(/\b(on|to) (\p{L}+)['’]s (?:tab|account|bill)\b/giu, '$1 $2');
+  // "Mary's son": es otra persona, no es Mary
+  s = s.replace(/(^|\s)(\p{L}+)['’]s (son|daughter|mom|mother|dad|father|wife|husband|brother|sister)\b/iu, (x, a, n, p) => { X.pariente = `${n[0].toUpperCase() + n.slice(1)}'s ${p.toLowerCase()}`; return `${a}${/^(son|dad|father|husband|brother)$/i.test(p) ? 'el' : 'la'} ${{ son: 'hijo', daughter: 'hija', mom: 'mamá', mother: 'mamá', dad: 'papá', father: 'papá', wife: 'esposa', husband: 'esposo', brother: 'hermano', sister: 'hermana' }[p.toLowerCase()]} de ${n}`; });
+  // "Marta no, Rosa 2 leches"; "2 aguas, perdón 3"; "pagó 25 y 25"; "llevó 60, dejó la mitad"
+  s = s.replace(/^\p{L}+(?: \p{L}+)? no, (?=\p{L}{3,} \S)/iu, '').replace(G(`B<(?:${NUM}) (\\p{L}{3,})[\\s,]+(?:no[\\s,]+)?(?:perd[oó]n|digo|mejor|sorry|i mean)[\\s,]+(${NUM})[\\s.]*$`), '$2 $1');
+  s = s.replace(G('B<(pag[oó]|abon[oó]|dio|dej[oó]|paid) (\\d+(?:\\.\\d+)?) (?:y|and) (\\d+(?:\\.\\d+)?)[\\s.]*$'), (_, p, a, b) => { X.suma = true; return `${p} ${+(+a + +b).toFixed(2)}`; });
+  if ((s.match(/\d+(?:\.\d+)?/g) || []).length === 1) s = s.replace(G('B<((?:llev[oó]|debe|sac[oó]|compr[oó]) (\\d+(?:\\.\\d+)?))[\\s,]+(?:y |pero )?(dej[oó]|pag[oó]|dio|abon[oó]) (?:solo )?la mitad[\\s.]*$'), (_, a, n, p) => `${a} y ${p} ${n / 2}`);
+  s = s.replace(G('B<mand[oó] a (?:su|la|el) \\p{L}+ (?:por|a traer|a comprar)>B'), 'llevó').replace(G(`B<((?:y )?paga (?:el (?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)|ma[ñn]ana|a la quincena))[\\s,]+((?:${NUM}) \\p{L}.*)$`), '$2 $1');
+  s = s.replace(/[\s,]+(?:hoy|today)[\s.]*$/i, '').replace(G('(?<=\\p{L} \\p{L}+|\\d \\p{L}+)[\\s,]+(?:al )?fiad[oa]s?[\\s.]*$'), '');
   s = s.replace(/\bbrought back\b|\breturned\b/gi, 'devolvió').replace(/\b(?:put|puts) (\d+(?:\.\d+)?) down\b/gi, 'abonó $1').replace(/\b(?:put) down (?=\d+(?:\.\d+)?\s*$)/gi, 'abonó ');
   s = s.replace(G(`B<(?:regres[oó]|trajo de vuelta)>B(?= (?:${NUM})>B)`), 'devolvió').replace(G(`B<trajo ((?:${NUM}) (\\p{L}+))`), (x, r, n) => cosa(n) ? 'devolvió ' + r : x);
   s = s.replace(G(`B<sac[oó] ${cant}`), 'llevó ').replace(G(`B<y (?:le |les )?(?:di|dimos|vend[ií]|fi[eé]) ${cant}(?!\\S+ (?:quetzal|de vuelto|de cambio))`), 'y llevó ');

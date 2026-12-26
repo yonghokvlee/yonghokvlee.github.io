@@ -154,6 +154,9 @@ export function sueleTardar(db, cid) {
   for (const p of P) { let r = p.c; for (const f of F) { if (!r || f.t > p.t) break; const u = Math.min(f.q, r); f.q -= u; r -= u; if (!f.inicial) { q += u; d += u * Math.round((hoy0(new Date(p.t)) - hoy0(new Date(f.t))) / DIA); } } }
   return q ? Math.round(d / q) : null;
 }
+// Lo apuntado un día, y el día anterior o siguiente en que se apuntó algo
+export const delDia = (db, d) => db.movs.filter(m => !m.anulado && !m.inicial && hoy0(new Date(m.t)) === d).sort((a, b) => b.t - a.t);
+export const otroDia = (db, d, k) => { let x = 0; for (const m of db.movs) { if (m.anulado || m.inicial) continue; const y = hoy0(new Date(m.t)); if (k < 0 ? y < d && y > x : y > d && (!x || y < x)) x = y; } return x; };
 export const deHoy = (db, ahora = Date.now()) => db.movs.filter(m => !m.anulado && !m.inicial && m.t >= hoy0(new Date(ahora))).sort((a, b) => b.t - a.t);
 // Lo que le debían al terminar cada una de las últimas 8 semanas; la última es hoy.
 export function semanas(db, ahora = Date.now()) {

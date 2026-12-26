@@ -105,7 +105,7 @@ export function leer(texto, clientes, idioma = 'es', memoria = () => 0) {
   const ko = esCoreano(s); if (ko) return coreano(s, clientes, crudo, memoria);
   const en = idioma === 'en' && esIngles(s) ? deIngles(s) : s; const r = { ...entender(s, clientes, idioma), texto: crudo };
   // "doe cincuenta": puede ser "doce cincuenta" mal oído
-  if (r.centavos && !r.duda) { const X = partir(en), g = montos(X).find(g => g.c === r.centavos && g.ini > 1), w = g && X[g.ini - (X[g.ini - 1].k === 'con' ? 2 : 1)]; if (w && [25, 50, 75].includes(g.c / 100) && pal(w) && !conocida(w.k) && w.k.length < 7 && !(r.dicho || '').includes(w.o) && NUMERO.some(n => lev(n, w.k) < 3)) r.duda = true; }
+  if (r.centavos && !r.duda) { const X = partir(en), g = montos(X).find(g => g.c === r.centavos && g.ini > 1), w = g && X[g.ini - (X[g.ini - 1].k === 'con' ? 2 : 1)]; if (w && [25, 50, 75].includes(g.c / 100) && pal(w) && !['de', 'a', 'en', 'por', 'son', 'las', 'los'].includes(w.k) && !conocida(w.k) && w.k.length < 7 && !(r.dicho || '').includes(w.o) && NUMERO.some(n => lev(n, w.k) < 3)) r.duda = true; }
   // "devolvió 2 aguas", "pagó 2 aguas": el dos no es dinero
   if (r.tipo === 'pago' && !r.todo && !r.partido && (r.nombre || r.cliente) && r.concepto && r.centavos) {
     const X = partir(en), v = X.findIndex(t => PAGO.has(t.k)), f = v >= 0 && leer(`${r.dicho || r.nombre}, ${X.filter((t, i) => i !== v && !['me', 'le', 'las', 'los'].includes(t.k)).map(t => t.o).join(' ').replace(r.dicho || r.nombre, '')}`, clientes, 'es', memoria);

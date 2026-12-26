@@ -38,7 +38,20 @@ marta 2 aguas a 5 pagado|10 -10
 marta 2 aguas a 5 y don chepe lo mismo|10 10
 marta coca 18 pago 13 debe 5|18 -13
 marta 10 en efectivo|10
-3 panes marta|15`);
+3 panes marta|15
+marta 2 agaus|10
+don chepe 2x jabon|16
+marta mando a su hijo por 2 panes|10
+marta paga el viernes 2 aguas|10
+marta 2 aguas, perdon 3|15
+marta pago 25 y 25|-50
+marta pago 50 y don chepe 30|-50 -30
+marta debe 50 y don chepe 30|50 30
+marta llevo 60, dejo la mitad|60 -30
+marta no, don chepe 2 panes|10
+marta 2 aguas 10 y hielo 7 total 17|17
+marta 2 aguas hoy|10
+marta 2 aguas fiadas|10`);
 casos('en', `
 martha 2 sodas at 5 yesterday|10
 martha 2 sodas at 5 on monday|10
@@ -51,6 +64,7 @@ martha 6 eggs for 9|9
 martha paid 5 on the 24th|-5
 martha returned 1 soda|-5
 martha put 5 down|-5
+put 2 eggs on mary's tab|76
 martha 3 sodas at 5 each and eggs 38|53`);
 casos('ko', `
 마르타 콜라 2개 5씩 가져가고 5 냄|10 -5
@@ -63,3 +77,6 @@ test('una cosa de la que solo se sabe el valor sale sin precio', () => { const d
 test('Lupita puede ser Doña Lupe', () => { const C = [{ id: '1', nombre: 'Doña Lupe' }, { id: '2', nombre: 'Ana López' }]; assert.equal(porDiminutivo('Lupita', C).id, '1'); assert.equal(porDiminutivo('Doña Lupe', C), null); assert.equal(porDiminutivo('Anita', C), null); });
 test('una copia con líneas repetidas no cuenta doble', () => { const m = { id: 'a', cid: 'c0', tipo: 'fio', c: 500, t: 1 }, d = K.leerRespaldo(JSON.stringify({ ...K.nuevo(), clientes: [...N, N[0]], movs: [m, { ...m }] })); assert.equal(d.movs.length, 1); assert.equal(d.clientes.length, N.length); });
 test('devolver no es pagar rápido', () => { const h = Date.now(), F = (i, tipo, x) => ({ id: i, cid: 'c0', tipo, c: 500, t: h + +i, ...x }); assert.equal(K.sueleTardar({ movs: [F('1', 'fio'), F('2', 'fio'), F('3', 'pago', { devol: true }), F('4', 'pago', { devol: true })] }, 'c0'), null); });
+test('el pariente es otra persona', () => { for (const [x, n, l] of [["peter's mom bread 5", "Peter's mom", 'en'], ['vecina de enfrente 2 panes', 'Vecina de Enfrente', 'es'], ['mrs. smith bread 5', 'Mrs Smith', 'en']]) { const [r] = lee(x, l); assert.equal(r.cliente, null, x); assert.equal(r.nombre, n); } });
+test('el día de la semana en coreano', () => { const [r] = lee('마르타 금요일에 30 냈어', 'ko'); assert.deepEqual([r.tipo, r.centavos, r.hace, r.concepto], ['pago', 3000, 1, '']); });
+test('días con apuntes', () => { const D = 864e5, h = K.hoy0(), M = [h - 5 * D, h - 2 * D, h].map((t, i) => ({ id: '' + i, cid: 'a', tipo: 'fio', c: 100, t: t + 36e5 })), db = { movs: M }; assert.equal(K.otroDia(db, h, -1), K.hoy0(new Date(M[1].t))); assert.equal(K.otroDia(db, K.hoy0(new Date(M[1].t)), 1), h); assert.equal(K.otroDia(db, K.hoy0(new Date(M[0].t)), -1), 0); assert.equal(K.delDia(db, h).length, 1); });
