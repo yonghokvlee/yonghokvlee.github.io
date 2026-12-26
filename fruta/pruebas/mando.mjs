@@ -1,8 +1,9 @@
 // Mando a distancia: el juego queda en pausa entre órdenes, así alguien puede jugarlo mirando cuadros.
 //   node pruebas/mando.mjs servir [puerto] [ancho] [alto] [idioma]     (deja abierto; antes: npx vite preview --port 4173)
 //   node pruebas/mando.mjs <puerto> "izq 0.4; salto; espera 1; der+salto 0.3; toca 180 520; ir r3a2; foto"
+//   "mira r3a2 10 6": un jugador automático juega ese árbol; se ven 12 cuadros de los 6 segundos que siguen al segundo 10
 // Cada orden avanza el tiempo del juego; al final se guarda una tira de cuadros en /tmp/mando-<puerto>.png
-import http from 'node:http';
+import http from 'node:http'; import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const [, , a, b, c, d, e] = process.argv;
 if (a !== 'servir') {
@@ -16,6 +17,9 @@ if (a !== 'servir') {
   await pg.evaluate(() => { app.ticker.stop(); window.reloj = performance.now(); });
   // Avanza el juego a 60 cuadros por segundo sin depender de la velocidad de esta máquina
   const avanza = (s) => pg.evaluate(async (s) => { const n = Math.round(s * 60); for (let i = 0; i < n; i++) { reloj += 1000 / 60; const pinta = i === n - 1; if (!pinta) app.renderer.render = () => {}; else delete app.renderer.render; app.ticker.update(reloj); if (i % 6 === 5) await new Promise((r) => setTimeout(r, 0)); } }, s);
+  const { nivelDe, ponerBosque } = await import('../src/niveles/indice.js'), { jugar, alcance } = await import('../src/motor/robot.js'), { azar } = await import('../src/niveles/salas.js');
+  const dir = new URL('../src/niveles/bosque/', import.meta.url), bosque = {}, cintas = {}; for (const f of fs.readdirSync(dir)) Object.assign(bosque, JSON.parse(fs.readFileSync(new URL(f, dir)))); ponerBosque(bosque);
+  const cinta = async (id) => cintas[id] ||= (() => { const n = nivelDe(id); if (n.tipo === 'viaje') return Array.from({ length: 7200 }, (_, i) => [0, i % 75 < 14 ? 1 : 0]); return jugar(n, { azar: azar(26), tope: 200, atasco: 60, grafos: [alcance(n), alcance(n, 'coati', true)] }).cinta.map((e) => [e.x, e.salto ? 1 : 0, e.rescate]); })();
   const junta = await nav.newPage();
   http.createServer(async (q, r) => {
     let t = ''; for await (const x of q) t += x; const fotos = []; const foto = async () => fotos.push((await pg.screenshot({ type: 'jpeg', quality: 80 })).toString('base64'));
@@ -24,6 +28,10 @@ if (a !== 'servir') {
         const [que, x, y] = o.split(/\s+/);
         if (que === 'toca') { await pg.touchscreen.tap(+x, +y); await pg.waitForTimeout(900); await avanza(0.3); await foto(); continue; }
         if (que === 'ir') { await pg.evaluate(async (id) => { G.animal ||= 'coati'; for (let z = 1; z <= +id[1]; z++) for (const k of ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', ...(z < +id[1] ? ['c', 'v'] : [])]) G.niveles[`r${z}${k}`] ||= { hecho: true, mejores: [], hojas: [true, false, false] }; ui.limpiar(); juego.pila = []; await juego.abrir(id); }, x); await avanza(0.3); await foto(); continue; }
+        if (que === 'mira') {
+          const c = await cinta(x), z = +o.split(/\s+/)[3] || 6; await pg.evaluate(async ([id, c]) => { G.animal ||= 'coati'; ui.hablo = false; ui.limpiar(); juego.pila = []; await juego.abrir(id); juego.cinta = c.map(([x, s, q]) => ({ x, salto: !!s, rescate: q })); }, [x, c]);
+          fotos.length = 0; await avanza(+y || 0.1); for (let k = 0; k < 12; k++) { await foto(); await avanza(z / 12); } await pg.evaluate(() => { juego.cinta = null; }); continue;
+        }
         if (que === 'foto') { await foto(); continue; }
         const ks = que.split('+'), T = +(x || (que === 'salto' ? 0.15 : 0.5));
         await pg.evaluate((ks) => { control.teclas.clear(); if (ks.includes('izq')) control.teclas.add('ArrowLeft'); if (ks.includes('der')) control.teclas.add('ArrowRight'); if (ks.includes('salto')) control.teclas.add(' '); }, ks);

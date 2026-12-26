@@ -65,7 +65,7 @@ export class UI {
     this.jEl = $('.vaso', this.hudEl); this.vJ = -1; if (this.modo === 'pedido') this.pedido(m, 0);
   }
   // Una palabra enorme que cruza la pantalla.
-  grito(t) { this.hudEl.insertAdjacentHTML('beforeend', `<div class="grito">${t}</div>`); const e = this.hudEl.lastElementChild; setTimeout(() => e.remove(), 1100); }
+  grito(t) { this.hudEl.insertAdjacentHTML('beforeend', `<div class="grito"${t.length > 12 ? ' style="font-size:min(10.2vw,72px)"' : ''}>${t}</div>`); const e = this.hudEl.lastElementChild; setTimeout(() => e.remove(), 1100); }
   salta() { const c = $('.cuenta', this.hudEl); if (c) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); } }
   // Las hojas del marcador se llenan; la que se acaba de ganar llega volando desde la fruta.
   dorada(n, v) {
