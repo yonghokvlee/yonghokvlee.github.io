@@ -6,7 +6,7 @@ import { elegir, elegirDia, espera, evaluar, finde, km, otroDia, type Contexto }
 import { calendario } from '../src/calendario.ts';
 import { existsSync } from 'node:fs';
 import { CENTROS, lugares, porCentro, porVenir } from '../src/agenda.ts';
-import { agendaVieja, anunciosDe, entreDos, errores, flojo, hoyGuate, leerAgenda, notaDe, periodoEn, proxima, seguro, sinDatosDelDia, sinRevisar, sumar, type Evento } from '../src/logica.ts';
+import { agendaVieja, anunciosDe, entreDos, errores, flojo, hoyGuate, leerAgenda, notaDe, paso, periodoEn, proxima, proximaVez, seguro, sinDatosDelDia, sinRevisar, sumar, type Evento } from '../src/logica.ts';
 const agenda = JSON.parse(readFileSync(new URL('../datos/eventos.json', import.meta.url), 'utf8'));
 const evs: Evento[] = agenda.eventos, de = (id: string) => evs.find((e) => e.id === id)!;
 const ctx = (p: Partial<Contexto> = {}): Contexto => ({ edad: null, zona: null, siesta: null, gratis: false, lluvia: false, hoy: '2026-12-23', fecha: '2026-12-26', ahora: 600, ...p });
@@ -178,3 +178,10 @@ test('una duda de la fuente llega a la tarjeta, al mensaje y al calendario', () 
   for (const id of ['campos-roosevelt', 'erick-barrondo', 'paz-pescadito']) assert.ok(flojo(de(id), periodoEn(de(id), '2027-01-15')!), id);
 });
 test('desde cierta edad el niño paga como adulto', () => { assert.equal(entreDos(de('ciudad-nueva'), 5), 25); assert.equal(entreDos(de('ciudad-nueva'), 6), 30); });
+test('después del cierre pasa al siguiente día y nunca dice que sigue abierto', () => {
+  const z = de('zoo-aurora'), p = periodoEn(z, '2026-12-30')!; assert.ok(!paso(z, p, 15 * 60) && paso(z, p, 18 * 60 + 50)); assert.equal(proximaVez(z, '2026-12-30', 9 * 60), '2026-12-30'); assert.ok(proximaVez(z, '2026-12-30', 18 * 60 + 50)! > '2026-12-30');
+  assert.equal(proximaVez(de('iv-dulcero-1230'), '2026-12-30', 16 * 60 + 30), null);
+});
+test('en diciembre los lugares de siempre siguen en su lista y no entre los eventos', () => {
+  assert.ok(lugares(evs, nadie, '2027-12-13', 540).length > 30); assert.ok(!porVenir(evs, nadie, '2027-12-13', 540).some((x) => x.plan.evento.id === 'zoo-aurora')); assert.ok(porVenir(evs, nadie, '2026-12-26', 540).some((x) => x.plan.evento.id === 'ok-toyland'));
+});

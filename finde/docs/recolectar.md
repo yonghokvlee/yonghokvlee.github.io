@@ -53,6 +53,7 @@
 2. 새 행사를 넣습니다. `gancho`(가서 할 일 한 줄, 42자 이하)와 `foto`(분위기 사진 이름. arbol, arbolluz, bicicleta, bomberos, caballo, cabras, calleluces, carrito, casita, chocolate, cieloluces, circo, colgante, columpio, columpios, crayones, cuentos, esfera, galletas, lapices, llantas, locomotora, luces, monedas, musica, oso, parque, picnic, pinata, pintura, piscina, pistahielo, puente, resbaladero, rueda, sombras, tiburon, tobogan, tractor 가운데 하나)를 넣습니다. **그 장소나 활동이 실제로 보이는 사진이 없으면 `foto`를 넣지 않습니다.** 글자 카드로 나옵니다. 확인하지 않은 내용은 쓰지 않습니다.
    구매 영수증이 있어야 하는 행사는 `precio: null`과 `compra`(최소 금액)를 함께 씁니다. 새 쇼핑몰은 `src/agenda.ts`의 `CENTROS`에도 넣습니다.
    어른 값이 따로 있으면 `adulto`, 몇 살까지 무료인지 알면 `libreHasta`, 점심에 닫으면 그 기간에 `pausa: ["12:00", "14:00"]`, 근거가 약하거나 서로 다르면 `dudoso: true`, 공식 사이트에 전화번호가 있으면 `telefono: "+50222138989"`(과테말라 번호 8자리, 왓츠앱 전용 번호는 넣지 않음)를 씁니다.
+   그 밖의 칸: 기간의 `duda: true`(그 날짜에 여는지 출처가 확실하지 않음), `notaDuda`(메모를 그런 날짜에만 보임), `notaHasta`(메모가 끝나는 날), `previa`(예약 필요), `aparte`(따로 내는 것, 세 언어), `minimo`(가장 싼 값), `extranjero`(외국인 요금), `ninoHasta`(이 나이부터 어른 요금). **메모에 "먼저 확인하세요"라고 쓰면 `dudoso`나 `duda`도 꼭 넣습니다.** 그래야 카드와 WhatsApp에도 나옵니다.
    끝난 지 7일이 넘은 행사는 지웁니다. 다시 확인한 행사는 `verificado`를 오늘로 바꿉니다.
    늘 여는 곳(`fijo`)도 `verificado`가 오래된 순서로 매번 두 곳씩 다시 확인합니다. 35일이 지나면 앱에 "가기 전에 확인하세요"가 뜹니다.
 3. `npm run validar && npm test`를 통과해야 합니다.

@@ -52,7 +52,7 @@ export function evaluar(e: Evento, c: Contexto): Plan | null {
   if (e.peques) { n += 3; r.push('peques'); }
   if (c.siesta && p.de) r.push('siesta');
   if (c.edad !== null && e.ideal) n += c.edad >= e.ideal[0] && c.edad <= e.ideal[1] ? 1 : -4;
-  if (e.precio === 0) n += 1.5; else if (e.precio === null) n -= e.compra ? 0.5 : 2; else n -= Math.min(3, (entreDos(e, c.edad) ?? e.precio * 2) / 100); // sin precio publicado toca preguntar; lo caro no va de primero
+  if (e.precio === 0) n += 1.5; else if (e.precio === null) n -= e.compra ? 0.5 : 2; else n -= Math.min(3, (entreDos(e, c.edad) ?? e.precio * 2) / 40); // sin precio publicado toca preguntar; lo caro no va de primero
   n += p.de ? 1 : -3;
   if (e.publicado) n -= 4;
   if (e.instagram) n += 1.5; // lo que más piden: ver la publicación de un toque

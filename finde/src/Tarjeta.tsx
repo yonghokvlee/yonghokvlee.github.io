@@ -14,12 +14,13 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, i, t, guardado, alGuard
 }) {
   const { height } = useWindowDimensions(), { evento: e, periodo: p } = plan, grande = forma === 'grande', fila = forma === 'fila', sitio = e.lugar.split(',')[0];
   const dia = conDia && fecha !== hoy ? diaFila(fecha, hoy, inicial(fecha, i), i) : null, hora = p.de ? cuandoIr(p, e, { fecha, hoy, ahora }, t) : null, cuando = [dia, hora].filter(Boolean).join(' · ');
-  const firme = seguro(e, hoy, p), unico = (['soloHoy', 'ultimo', 'nuevo'] as const).find((r) => plan.razones.includes(r));
+  const firme = seguro(e, hoy, p), unico = (['soloHoy', 'ultimo'] as const).find((r) => plan.razones.includes(r));
   const aviso = [e.previa ? t.previa : null, flojo(e, p) ? t.confirma : numero && unico ? t.r[unico] : null].filter(Boolean).join(' · ');
   // Sin dato no se gasta un renglón en la lista; en los tres de hoy sí se dice que toca preguntar.
   const precio = e.precio !== null || e.compra || !e.fijo || numero ? cuesta(e, edad, t) : null;
   const foto = sinFoto ? null : fotoDe(e), imagen = sinFoto ? undefined : e.imagen, hay = !!(foto || imagen), boton = <Guardar id={e.id} titulo={e.titulo[i]} guardado={guardado} onPress={alGuardar} t={t} sobre={!fila} />;
-  const lejos = plan.lejos ? `≈${plan.lejos}\u00a0km` : null, papel = !fila && !hay;
+  const directo = !!(e.telefono || e.instagram), porDonde = e.telefono ? t.llamar : directo ? t.confirmar : t.original;
+  const lejos = plan.lejos ? `≈${plan.lejos}\u00a0km` : plan.lejos === 0 ? t.r.tuZona : null, papel = !fila && !hay;
   return <View testID={`${numero ? 'pick' : 'evento'}-${e.id}`} style={fila ? s.fila : { marginBottom: grande ? 16 : 20 }}>
     <Pressable testID={`abrir-${e.id}`} accessibilityRole="button" accessibilityHint={t.detalles} onPress={alAbrir} style={({ pressed }) => [fila && s.filaDentro, papel && s.papel, pressed && { opacity: 0.8 }]}>
       {hay && !fila && !grande ? <View style={{ aspectRatio: 1 / alto }}><Foto cual={foto} imagen={imagen} style={{ height: '100%' }} /></View> : hay ? <Foto cual={foto} imagen={imagen} style={fila ? s.mini : { height: Math.min(260, Math.max(96, height * 0.44 - 170)) }} /> : fila ? <View style={[s.mini, s.sello]}><T maxFontSizeMultiplier={1} numberOfLines={3} style={s.selloT}>{e.zona}</T></View> : null}
@@ -28,13 +29,14 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, i, t, guardado, alGuard
         {(grande || papel) && e.gancho ? <T testID={`gancho-${e.id}`} numberOfLines={3} style={papel && !grande ? s.dato : null}>{e.gancho[i]}</T> : null}
         {cuando ? <T testID={`cuando-${e.id}`} numberOfLines={2} style={[s.dato, s.fuerte, grande && { fontSize: 16, lineHeight: 22, color: C.verde, fontFamily: F.fuerte, marginTop: 2 }]}>{cuando}</T> : null}
         {precio || aviso ? <T style={[s.dato, s.fuerte]}>{[precio, aviso].filter(Boolean).join(' · ')}</T> : null}
-        <T testID={`lugar-${e.id}`} numberOfLines={3} style={s.dato}>{sitio}{grande ? `, ${e.zona}` : ''}{lejos ? ` · ${lejos}` : ''}</T>
+        <T testID={`lugar-${e.id}`} numberOfLines={3} style={s.dato}>{grande ? `${sitio}, ${e.zona}${lejos ? ` · ${lejos}` : ''}` : [lejos, sitio].filter(Boolean).join(' · ')}</T>
       </View>
     </Pressable>
     {fila ? boton : <View style={s.esquina}>{boton}</View>}
     {grande ? <View style={s.botones}>
-      {firme ? null : <Boton chico fuerte testID={`confirmar-${e.id}`} texto={e.telefono ? t.llamar : t.confirmar} etiqueta={`${e.telefono ? t.llamar : t.confirmar}: ${e.lugar}`} url={confirmar(e)} />}
-      <Boton chico testID={`ir-${e.id}`} fuerte={firme} borde={!firme} texto={t.mapa} etiqueta={`${t.mapa}, Google Maps: ${e.lugar}`} url={rutas(`${e.lugar}, ${e.zona}`).maps} />
+      {firme || !directo ? null : <Boton chico fuerte testID={`confirmar-${e.id}`} texto={porDonde} etiqueta={`${porDonde}: ${e.lugar}`} url={confirmar(e)} />}
+      <Boton chico testID={`ir-${e.id}`} fuerte={firme || !directo} borde={!firme && directo} texto={t.mapa} etiqueta={`${t.mapa}, Google Maps: ${e.lugar}`} url={rutas(`${e.lugar}, ${e.zona}`).maps} />
+      {!firme && !directo ? <Boton chico borde testID={`confirmar-${e.id}`} texto={porDonde} etiqueta={`${porDonde}: ${e.lugar}`} url={confirmar(e)} /> : null}
       {e.instagram && firme ? <Boton chico borde testID={`directo-${e.id}`} texto="Instagram" etiqueta={`${t.enInstagram}: ${e.lugar}`} url={e.instagram} /> : null}
     </View> : null}
   </View>;

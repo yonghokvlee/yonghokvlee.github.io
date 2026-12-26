@@ -23,11 +23,11 @@ const casos = {
   async 'la foto dice de dónde sale: del lugar, con permiso o de ambiente'() {
     const con = structuredClone(agenda), url = 'https://yonghokvlee.github.io/finde/fotos/prueba.webp', ev = (id) => con.eventos.find((e) => e.id === id);
     con.actualizado = '2026-12-31'; ev('iv-circo-1226').imagen = { url, credito: 'Centro de prueba', permiso: '2026-12-24' };
-    const { p, c, salio, errores } = await abrir({ remoto: con, escala: 2, prefs: { paso: 3, guardados: ['iv-circo-1226', 'museo-ninos-fin-2026', 'iv-marimba-1227'] } }); await p.getByTestId('guardados').click();
+    const { p, c, salio, errores } = await abrir({ remoto: con, escala: 2, prefs: { paso: 3, guardados: ['iv-circo-1226', 'museo-ninos-fin-2026', 'cayaland-galletas-1227'] } }); await p.getByTestId('guardados').click();
     const credito = async (id) => { await p.getByTestId(`abrir-${id}`).first().click(); await p.waitForTimeout(400); const x = await p.getByTestId('credito').innerText(); if (id.startsWith('museo')) { await p.screenshot({ path: 'pruebas/lugar.png' }); const [n] = await Promise.all([c.waitForEvent('page'), p.getByTestId('credito').click()]); await n.waitForLoadState(); } await p.getByTestId('cerrar-detalle').click(); return x; };
     assert.match(await credito('iv-circo-1226'), /Foto: Centro de prueba/); assert.ok(salio.includes(url));
     assert.match(await credito('museo-ninos-fin-2026'), /Foto del lugar.*CC BY-SA 4\.0/); assert.ok(salio.some((u) => u.startsWith('https://commons.wikimedia.org/wiki/File:')));
-    assert.match(await credito('iv-marimba-1227'), /ambiente/); assert.deepEqual(errores, []);
+    assert.match(await credito('cayaland-galletas-1227'), /ambiente/); assert.deepEqual(errores, []);
   },
   async 'sin configurar nada ya hay tres planes'() { const { p, errores } = await abrir({ escala: 2 }); assert.equal((await picks(p)).length, 3); assert.deepEqual(errores, []); await p.screenshot({ path: 'pruebas/inicio.png' }); },
   async 'Instagram y la publicación original abren a un toque'() {
@@ -101,7 +101,7 @@ const casos = {
   async 'una agenda dañada se ignora'() { const { p, errores } = await abrir({ remoto: { version: 9 } }); await p.waitForTimeout(300); assert.equal((await picks(p)).length, 3); assert.deepEqual(errores, []); },
   async 'con la agenda vieja lo dice y no recomienda eventos con fecha'() {
     const { p, errores } = await abrir({ fecha: '2027-01-20T09:00:00-06:00', escala: 2, remoto: { ...agenda, actualizado: '2027-01-02' }, prefs: { idioma: 'es', edad: 3, zona: 'Zona 10', paso: 3 } });
-    assert.match(await p.getByTestId('agenda-vieja').innerText(), /2 de enero/); assert.ok((await picks(p)).every((id) => agenda.eventos.find((e) => e.id === id).fijo)); assert.equal(await p.getByTestId('vienen').count(), 0); assert.equal(await p.getByTestId('finde').locator('[data-testid^="abrir-"]').count(), 2); await p.screenshot({ path: 'pruebas/vieja.png' });
+    await p.getByTestId('agenda-vieja').getByText(/2 de enero/).waitFor({ timeout: 5000 }); assert.ok((await picks(p)).every((id) => agenda.eventos.find((e) => e.id === id).fijo)); assert.equal(await p.getByTestId('vienen').count(), 0); assert.equal(await p.getByTestId('finde').locator('[data-testid^="abrir-"]').count(), 2); await p.screenshot({ path: 'pruebas/vieja.png' });
     await p.getByTestId('ver-eventos').click(); assert.equal(await p.getByTestId('evento-blippi-0221').count(), 0); await p.getByTestId('anunciados').click(); await p.getByTestId('evento-blippi-0221').waitFor(); assert.deepEqual(errores, []);
   },
   async 'si el dato es viejo no dice abierto: dice que suele abrir y el botón es confirmar'() {
@@ -118,6 +118,19 @@ const casos = {
   async 'la duda también va en el mensaje de WhatsApp'() {
     const { p, c, salio } = await abrir(); await p.getByTestId('ver-eventos').click(); await p.getByTestId('abrir-iv-reyes-0102').click(); const [n] = await Promise.all([c.waitForEvent('page'), p.getByTestId('compartir-iv-reyes-0102').click()]); await n.waitForLoadState();
     assert.match(new URL(salio.find((u) => u.startsWith('https://wa.me/'))).searchParams.get('text'), /2 de febrero/);
+  },
+  async 'en guardados lo que ya cerró pasa a su próximo día'() {
+    const { p } = await abrir({ fecha: '2026-12-30T21:10:00-06:00', prefs: { paso: 3, guardados: ['zoo-aurora', 'iv-dulcero-1230', 'fraijanes-hielo'] } }); await p.getByTestId('guardados').click(); await p.getByTestId('evento-zoo-aurora').waitFor();
+    const t = await p.getByTestId('listo').innerText(); assert.doesNotMatch(t, /Abierto|miércoles, 30/i); assert.match(await p.getByTestId('ido-iv-dulcero-1230').innerText(), /Ya terminó/); assert.match(await p.getByTestId('ido-fraijanes-hielo').innerText(), /No sabemos si sigue/);
+  },
+  async 'la hoja abierta se corrige cuando llega una agenda nueva'() {
+    const remoto = structuredClone(agenda), id = 'sophos-cuentos-0110', { p } = await abrir({ remoto, reloj: true }); await p.getByTestId('ver-eventos').click(); await p.getByTestId(`abrir-${id}`).click();
+    remoto.eventos.find((x) => x.id === id).cuando = [{ desde: '2027-01-09', hasta: '2027-01-09', de: '10:00' }]; await p.clock.runFor(10 * 60_000 + 500); await p.getByTestId(`detalle-${id}`).getByText(/9 de enero/).first().waitFor({ timeout: 5000 });
+    remoto.eventos = remoto.eventos.filter((x) => x.id !== id); await p.clock.runFor(10 * 60_000 + 500); await p.getByTestId(`detalle-${id}`).waitFor({ state: 'detached', timeout: 5000 });
+  },
+  async 'al agotar las ideas lo dice y deja empezar de nuevo'() {
+    const { p } = await abrir({ fecha: '2027-01-01T10:00:00-06:00', prefs: { idioma: 'es', edad: 3, zona: 'Zona 1', paso: 3 } }); for (let k = 0; k < 11 && await p.getByTestId('otra').count(); k++) await p.getByTestId('otra').click();
+    if (!(await picks(p)).length) { assert.match(await p.getByTestId('vacio').innerText(), /Ya te mostramos/); await p.getByTestId('de-nuevo').click(); } assert.ok((await picks(p)).length);
   },
   async 'inglés y coreano completos'() { for (const i of ['en', 'ko']) { const { p, errores } = await abrir({ escala: 2 }); await p.getByTestId('perfil').click(); await p.getByTestId(`idioma-${i}`).click(); await p.getByTestId('cerrar-ajustes').click(); await p.waitForTimeout(150); const t = await p.getByTestId('listo').innerText(); assert.ok(!/undefined|Gratis\b/.test(t)); assert.deepEqual(errores, []); await p.screenshot({ path: `pruebas/idioma-${i}.png` }); } },
 };

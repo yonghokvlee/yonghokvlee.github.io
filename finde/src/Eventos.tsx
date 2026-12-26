@@ -45,7 +45,7 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
     })}</View> : <>
       {vieja && lista.length ? <View><Boton testID="anunciados" texto={t.anunciados(lista.length)} onPress={() => setAntes(!antes)} />{antes ? <T style={s.chico}>{t.sinRevisarMas}</T> : null}</View> : null}
       {!vieja || antes ? <>
-      {dias.map((d) => <Fragment key={d}><T role="heading" style={s.dia}>{d === hoy ? `${t.hoy}, ` : ''}{d === hoy && i !== 'ko' ? nombreDia(d, i).toLowerCase() : nombreDia(d, i)}, {fechaCorta(d, i)}</T><Rejilla lista={cortos.filter((x) => x.fecha === d)} dibujar={(x, o) => tarjeta(x.plan, x.fecha, { ...o, sinFoto: sinFoto.has(x.plan.evento.id) })} /></Fragment>)}
+      {dias.map((d) => <Fragment key={d}><T role="heading" style={s.dia}>{d === hoy ? `${t.hoy}, ` : ''}{d === hoy && i === 'es' ? nombreDia(d, i).toLowerCase() : nombreDia(d, i)}, {fechaCorta(d, i)}</T><Rejilla lista={cortos.filter((x) => x.fecha === d)} dibujar={(x, o) => tarjeta(x.plan, x.fecha, { ...o, sinFoto: sinFoto.has(x.plan.evento.id) })} /></Fragment>)}
       {largos.length ? <T role="heading" style={s.dia}>{t.temporada}</T> : null}
       <Rejilla lista={largos} dibujar={(x, o) => tarjeta(x.plan, x.fecha, { ...o, conDia: true, sinFoto: sinFoto.has(x.plan.evento.id) })} />
       </> : null}

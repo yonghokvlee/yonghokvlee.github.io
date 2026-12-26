@@ -16,7 +16,7 @@ export type Evento = {
   gancho?: Texto;
   /** Nombre de una foto de fotos.ts. Tiene que mostrar el lugar o justo lo que se hace ahí; si no hay una así, se deja sin foto. */ foto?: string;
   /** Foto que el lugar u organizador nos dio con permiso escrito. Es una copia en nuestro sitio, nunca un enlace a la suya. */ imagen?: Imagen;
-  nota?: Texto; /** Último día en que la nota todavía sirve. */ notaHasta?: string; reserva?: string;
+  nota?: Texto; /** Último día en que la nota todavía sirve. */ notaHasta?: string; /** La nota solo explica los días con duda. */ notaDuda?: boolean; reserva?: string;
   /** Hay que apartar el lugar antes de ir. */ previa?: boolean;
   /** Lo que se cobra además de la entrada, en dos o tres palabras. */ aparte?: Texto;
   /** El precio es el más bajo: hay otros más altos. */ minimo?: boolean;
@@ -55,13 +55,22 @@ export function proxima(e: Evento, hoy: string): string | null {
   return null;
 }
 
+const enMin = (h: string) => +h.slice(0, 2) * 60 + +h.slice(3);
+/** Si hoy ya no se puede ir: cerró o la cita ya empezó. */
+export const paso = (e: Evento, p: Periodo, ahora: number) => (e.puntual && p.de ? ahora >= enMin(p.de) : !!p.a && ahora >= enMin(p.a));
+/** Próximo día en que todavía se alcanza a ir, contando la hora. */
+export function proximaVez(e: Evento, hoy: string, ahora: number): string | null {
+  const f = proxima(e, hoy);
+  return f === hoy && paso(e, periodoEn(e, f)!, ahora) ? proxima(e, sumar(hoy, 1)) : f;
+}
+
 /** Un evento con fecha se revisa cada semana; un lugar que abre todo el año, cada mes. */
 export const sinRevisar = (e: Evento, hoy: string) => diasEntre(e.verificado, hoy) > (e.fijo ? 35 : 7);
 /** Si la fuente es de este año, no se contradice y la revisamos hace poco. Sin eso no se dice «abierto»: se dice qué suele abrir y se pide confirmar. */
 export const seguro = (e: Evento, hoy: string, p?: Periodo) => !sinRevisar(e, hoy) && !e.publicado && !e.dudoso && !p?.duda;
 /** La fuente misma deja dudas: esto se dice con palabras en cada tarjeta. */
 export const flojo = (e: Evento, p: Periodo) => !!(e.dudoso || p.duda || (!e.fijo && !p.de));
-export const notaDe = (e: Evento, hoy: string) => (e.nota && !(e.notaHasta && hoy > e.notaHasta) ? e.nota : null);
+export const notaDe = (e: Evento, hoy: string, p?: Periodo) => (e.nota && !(e.notaHasta && hoy > e.notaHasta) && !(e.notaDuda && p && !p.duda) ? e.nota : null);
 /** Pasadas dos semanas sin una agenda nueva, los eventos con fecha ya no se recomiendan: pudieron cambiar o cancelarse. */
 export const agendaVieja = (a: Pick<Agenda, 'actualizado'>, hoy: string) => diasEntre(a.actualizado, hoy) > 14;
 /** Feriado en que casi ningún lugar nos dijo si abre. */
@@ -89,7 +98,7 @@ export function errores(e: any): string[] {
   if (e.telefono !== undefined && !/^\+502\d{8}$/.test(e.telefono)) m.push('teléfono inválido');
   if (e.aparte !== undefined && !textoOk(e.aparte)) m.push('aparte incompleto');
   if (e.notaHasta !== undefined && !fechaOk(e.notaHasta)) m.push('notaHasta inválida');
-  if ([e.previa, e.minimo].some((x) => x !== undefined && typeof x !== 'boolean')) m.push('previa o minimo inválido');
+  if ([e.previa, e.minimo, e.notaDuda].some((x) => x !== undefined && typeof x !== 'boolean')) m.push('previa o minimo inválido');
   if ([e.extranjero, e.ninoHasta].some((x) => x !== undefined && !(typeof x === 'number' && x >= 0))) m.push('extranjero o ninoHasta inválido');
   if (e.publicado !== undefined && !fechaOk(e.publicado)) m.push('publicado inválido');
   if (e.ideal !== undefined && !(Array.isArray(e.ideal) && e.ideal.length === 2 && e.ideal[0] <= e.ideal[1])) m.push('ideal inválido');

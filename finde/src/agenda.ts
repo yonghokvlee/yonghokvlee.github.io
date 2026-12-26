@@ -2,8 +2,9 @@ import { evaluar, km, type Contexto, type Perfil, type Plan } from './elegir.ts'
 import { diasEntre, proxima, sumar, type Evento } from './logica.ts';
 
 export type Agendado = { fecha: string; plan: Plan; /** Sigue abierto más de cuatro días: no hay que correr. */ largo: boolean };
-const CERCA = 60; // lo que cierra antes de dos meses es de temporada; lo demás es un lugar de siempre
+const DE_SIEMPRE = 120; // lo que está menos de cuatro meses es de temporada; lo demás es un lugar de siempre
 const fin = (e: Evento) => e.cuando.reduce((m, p) => (p.hasta > m ? p.hasta : m), '');
+const deSiempre = (e: Evento) => !!e.fijo && diasEntre(e.cuando.reduce((m, p) => (p.desde < m ? p.desde : m), '9999-12-31'), fin(e)) >= DE_SIEMPRE;
 
 /** Próxima fecha a la que todavía da tiempo de llegar. */
 export function siguiente(e: Evento, c: Contexto): Plan & { fecha: string } | null {
@@ -18,7 +19,7 @@ const contexto = (p: Perfil, hoy: string, ahora: number): Contexto => ({ edad: p
 /** Todos los eventos con fecha, del más próximo al más lejano. Los lugares que abren todo el año no entran. */
 export function porVenir(eventos: Evento[], p: Perfil, hoy: string, ahora: number): Agendado[] {
   const c = contexto(p, hoy, ahora);
-  return eventos.filter((e) => !e.fijo || diasEntre(hoy, fin(e)) < CERCA).flatMap((e) => {
+  return eventos.filter((e) => !deSiempre(e)).flatMap((e) => {
     const x = siguiente(e, c);
     return x ? [{ fecha: x.fecha, plan: x, largo: diasEntre(x.fecha, fin(e)) > 4 }] : [];
   }).sort((a, b) => a.fecha.localeCompare(b.fecha) || +b.plan.razones.includes('soloHoy') - +a.plan.razones.includes('soloHoy') || (a.plan.periodo.de ?? '99').localeCompare(b.plan.periodo.de ?? '99') || a.plan.evento.id.localeCompare(b.plan.evento.id));
@@ -27,7 +28,7 @@ export function porVenir(eventos: Evento[], p: Perfil, hoy: string, ahora: numbe
 /** Lugares que abren todo el año, del más cercano al más lejano. Así la lista nunca queda vacía entre un evento y otro. */
 export function lugares(eventos: Evento[], p: Perfil, hoy: string, ahora: number): (Plan & { fecha: string })[] {
   const c = contexto(p, hoy, ahora);
-  return eventos.filter((e) => e.fijo && diasEntre(hoy, fin(e)) >= CERCA).flatMap((e) => siguiente(e, c) ?? []).sort((a, b) => (a.lejos ?? 0) - (b.lejos ?? 0) || b.puntos - a.puntos || a.evento.id.localeCompare(b.evento.id));
+  return eventos.filter((e) => deSiempre(e)).flatMap((e) => siguiente(e, c) ?? []).sort((a, b) => (a.lejos ?? 0) - (b.lejos ?? 0) || b.puntos - a.puntos || a.evento.id.localeCompare(b.evento.id));
 }
 /** Centros comerciales. El Instagram es el que enlaza el sitio oficial de cada uno; sin ese enlace no se pone. */
 export const CENTROS: { nombre: string; zona: string; en: RegExp; instagram?: string }[] = [
