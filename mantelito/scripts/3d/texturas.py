@@ -23,17 +23,20 @@ def madera(n, cs, tablas=4, N=1024): # tablas cortadas de un tronco: anillos vis
         t = .22 + .34 * (1 - an) + .3 * (fib - .5) + .5 * (q - .5) + R.uniform(-.05, .05); c = rampa(np.clip(t, 0, 1), cs) * (1 - .32 * poro)[:, None]
         b = np.minimum(u[m], 1 - u[m]); c *= np.clip(.35 + b * 90, 0, 1)[:, None] ** .6; o[m] = c
     guarda(o, n)
-madera('nogal', ['#8A5733', '#6E4227', '#51301C', '#331C10']); madera('canto', ['#5A3420', '#40230F', '#2A160B'], 1, 512)
+madera('arce', ['#D9AE74', '#C99A5E', '#B78449', '#9A6A36']); madera('canto', ['#5A3420', '#40230F', '#2A160B'], 1, 512)
 def piedra(n, cs, esc=1.5, tor=1.4, veta=None, fv=.5): # se calcula sobre la esfera para que no haya costura
     H, W = 256, 512; v, u = np.mgrid[0:H, 0:W].astype('f4'); a = u / W * 2 * math.pi; b = v / (H - 1) * math.pi; x, y, z = np.sin(b) * np.cos(a) * esc + 9, np.cos(b) * esc * .6 + 9, np.sin(b) * np.sin(a) * esc + 9
     q = fbm(x, y, z); w = fbm(x + q * tor, y + 4, z - q * tor, 6); c = rampa(np.clip((w - .28) / .44, 0, 1), cs)
     if veta: k = np.clip(1 - np.abs(fbm(x * .9 + 3, y, z + q, 5) - .5) * 34, 0, 1)[..., None] * fv; c = c * (1 - k) + h(veta) * k
     guarda(c, n, 90)
-piedra('jade', ['#0B5A3E', '#1C8259', '#2E9E6C', '#66C596'], 1.6, 1.8, '#B9E8CB', .45)
-piedra('marfil', ['#E2D2B4', '#F2E8D3', '#FBF6EA'], 1.1, 1.0, '#C9B48E', .4)
-piedra('coral', ['#A32A1C', '#CC4028', '#E2603C'], 1.4, 1.5, '#F6C9A6', .5)
-piedra('miel', ['#B8650F', '#DE9322', '#F2BB4C'], 1.3, 1.6, '#FFE7A8', .5)
-piedra('lapis', ['#12296B', '#1E3F9A', '#2D5AC2'], 1.6, 1.8, '#E2C477', .55)
+def concha(n): # almeja: rayitas de crecimiento paralelas, casi blancas
+    H, W = 256, 512; v, u = np.mgrid[0:H, 0:W].astype('f4'); a = u / W * 2 * math.pi; b = v / (H - 1) * math.pi; x, y, z = np.sin(b) * np.cos(a), np.cos(b), np.sin(b) * np.sin(a)
+    q = fbm(x * 1.2 + 9, y + 9, z * 1.2 + 9, 3); l = .5 + .5 * np.sin((x * 1.0 + z * .25 + (q - .5) * .55) * 34); c = rampa(np.clip(.62 + .38 * (1 - l ** 5), 0, 1), ['#D8D0BF', '#EFE9DC', '#FAF6EC']); guarda(c, n, 90)
+concha('concha')
+piedra('pizarra', ['#1B1E22', '#23272C', '#2C3137'], 3.2, .5)
+piedra('rosa', ['#D9AFA2', '#E8C9BD', '#F3DDD3'], 1.2, 1.3, '#C98F80', .35)
+piedra('granito', ['#8E9290', '#B3B5B0', '#CFCFC8'], 9, .2, '#6F7473', .3)
+piedra('bruma', ['#9FB4BD', '#BACBD1', '#D6E1E3'], 1.2, 1.3, '#F3F7F6', .4)
 def losetas(n=256, K=4, C=('#DACDB4', '#5F7F7C', '#B27663', '#C9A76E')):
     random.seed(4); N = n * K; a = Image.new('RGB', (N, N), C[0]); d = ImageDraw.Draw(a); c = N / 2
     for x, y in ((0, 0), (N, 0), (0, N), (N, N)):
