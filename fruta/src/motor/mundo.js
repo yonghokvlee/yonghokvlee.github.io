@@ -193,7 +193,18 @@ function ultimas(m) {
   const f = faltan(m); if (!f.length || f.length > resto(m)) return;
   if (m.tRemate === undefined) ev(m, 'remate', { n: f.length }); m.tRemate = m.t + 11; m.jugo = 1; m.solo = true; ev(m, 'jugoLleno', {});
 }
-function desatar(m) { m.fiestas = (m.fiestas || 0) + 1; if (m.hab.bomba) for (const q of m.colg) if (q.clase === 'verdura' && !q.fuera && Math.hypot(q.x - m.j.x, q.y - m.j.y) < 1000) { q.fuera = 1e9; m.puntos += 300; ev(m, 'boing', { c: q, verdura: q.verdura, pts: 300, x: q.x, y: q.y }); if (m.cor !== undefined) m.cuentaCor++; } m.jugo = 0; m.solo = false; m.frenesi = F.frenesi * corto(m) * (m.hab.fiesta || 1); m.serie = 0; m.j.efecto = null; m.j.tEfecto = 0; ev(m, 'frenesi', { x: m.j.x, y: m.j.y - 60 }); }
+// Cada región exprime su propio jugo: 1 el clásico, 2 la marejada arrastra vecinas, 3 llueve fruta, 4 la verdura revienta en bananas,
+// 5 barre las verduras cercanas, 6 cada fruta llama a una igual, 7 cada fruta explota, 8 cada seis frutas regalan un corazón.
+const sabor = (m) => (conRemate(m.nivel) && !m.maxOrden && !m.nivel.sinfin && !m.nivel.racha ? m.nivel.region : 1);
+function barrer(m, x, y, r) { for (const q of m.colg) if (q.clase === 'verdura' && !(q.fuera > 0) && Math.hypot(q.x - x, q.y - y) < r) { q.fuera = 9; m.puntos += 150; ev(m, 'boing', { c: q, verdura: q.verdura, pts: 150, x: q.x, y: q.y }); } }
+function exprimir(m, c) { // lo que pasa con cada fruta durante la fiesta
+  const z = m.sabor; if (z === 7) { barrer(m, c.x, c.y, 300); ev(m, 'estalla', { x: c.x, y: c.y }); }
+  if (z === 8 && m.serie % 6 === 0 && m.cor !== undefined && !m.salva && m.cor < m.corTope) cura(m, c.x, c.y);
+  if ((z !== 2 || m.serie % 3) && z !== 6) return; if (m.enCadena) return;
+  const q = m.colg.filter((q) => q.clase === 'fruta' && !q.dorada && !q.extra && !q.tomado && !q.fuera && !q.suelta && q !== m.j.colg && (z === 2 || q.fruta === c.fruta) && Math.hypot(q.x - c.x, q.y - c.y) < (z === 2 ? 620 : 420)).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0];
+  if (q && (z === 2 || m.serie % 2 === 0)) { m.enCadena = true; cosechar(m, q, false); ev(m, 'cadena', { x: c.x, y: c.y, x1: q.x, y1: q.y }); m.enCadena = false; }
+}
+function desatar(m) { m.sabor = sabor(m); m.fiestas = (m.fiestas || 0) + 1; if (m.hab.bomba) for (const q of m.colg) if (q.clase === 'verdura' && !q.fuera && Math.hypot(q.x - m.j.x, q.y - m.j.y) < 1000) { q.fuera = 1e9; m.puntos += 300; ev(m, 'boing', { c: q, verdura: q.verdura, pts: 300, x: q.x, y: q.y }); if (m.cor !== undefined) m.cuentaCor++; } m.jugo = 0; m.solo = false; m.frenesi = F.frenesi * corto(m) * (m.hab.fiesta || 1); m.serie = 0; m.j.efecto = null; m.j.tEfecto = 0; ev(m, 'frenesi', { x: m.j.x, y: m.j.y - 60, z: m.sabor }); if (m.sabor === 5) barrer(m, m.j.x, m.j.y, 900); if (m.sabor === 3) { m.lluvia = m.frenesi; m.lluviaDe = 'mango'; } }
 const corto = (m) => lim(m.total / 27, 0.62, 1); // en un árbol chico el frenesí no se come el árbol entero
 const alarga = (m, s) => { m.frenesi = Math.min(F.frenesiMax * corto(m) * (m.hab.fiesta || 1), m.frenesi + s * corto(m)); };
 
@@ -288,6 +299,7 @@ function cosechar(m, c, justo) {
     m.enCadena = true; const l = m.colg.filter((q) => q.clase === 'fruta' && !q.tomado && !q.fuera && !q.suelta && q !== m.j.colg && q.y > c.y - 90 && Math.hypot(q.x - c.x, q.y - c.y) < 620).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y)).slice(0, 1 + m.hab.cadena);
     for (const q of l) { cosechar(m, q, false); ev(m, 'cadena', { x: c.x, y: c.y, x1: q.x, y1: q.y }); } m.enCadena = false;
   }
+  if (m.frenesi > 0 && !m.ultima && !c.dorada && m.sabor > 1) exprimir(m, c);
   if (c.renace) c.vuelve = c.renace;
   if (m.nivel.ambiente.oscuro) m.luces.push({ x: c.x, y: c.y, t: 4 });
   if (m.nivel.pedido) {
@@ -345,6 +357,7 @@ function morderVerdura(m, c) {
   const j = m.j, v = VERDURAS[c.verdura];
   if (m.frenesi > 0 || m.amigas > 0) { // ¡boing!
     if (!(m.frenesi > 0)) m.amigas--;
+    if (m.sabor === 4 && m.frenesi > 0) for (const s of [-1, 0, 1]) m.sueltas.push({ c: null, fruta: 'banana', x: c.x, y: c.y, vx: s * 230, vy: -760 - (s ? 0 : 160), vida: 4, espera: 0.25 });
     c.fuera = 5; m.serie++; m.combo++; m.tCombo = 0; m.puntos += 100 * Math.min(m.serie, 10); alarga(m, 0.2);
     const q = tiroFrenesi(m, { x: m.ex }); j.vy = q ? q.vy : -1180; j.vx = q ? q.vx : (j.x < c.x ? -1 : 1) * 240; j.meta = q?.c; j.estado = 'aire'; j.sup = null; j.tAire = 9; j.flota = j.rayo = 0;
     ev(m, 'boing', { c, verdura: c.verdura, pts: 100 * Math.min(m.serie, 10), x: c.x, y: c.y }); return;
