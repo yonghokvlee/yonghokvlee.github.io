@@ -1,7 +1,7 @@
 // Sonidos hechos al momento: tambor, martillo de juguete, aire y aviso. No hay archivos de audio.
 let C, mudo = false;
 export const silencio = v => { mudo = v; };
-const ctx = () => { if (mudo) return null; try { C ||= new (window.AudioContext || window.webkitAudioContext)(); C.resume(); return C; } catch { return null; } };
+export const ctx = () => { if (mudo) return null; try { C ||= new (window.AudioContext || window.webkitAudioContext)(); C.resume(); return C; } catch { return null; } };
 function tono(tipo, f0, f1, dur, vol, t = 0) { const c = ctx(); if (!c) return; const o = c.createOscillator(), g = c.createGain(), a = c.currentTime + t; o.type = tipo; o.frequency.setValueAtTime(f0, a); o.frequency.exponentialRampToValueAtTime(f1, a + dur); g.gain.setValueAtTime(vol, a); g.gain.exponentialRampToValueAtTime(.001, a + dur); o.connect(g).connect(c.destination); o.start(a); o.stop(a + dur + .02); }
 function ruido(f, dur, vol, t = 0) { const c = ctx(); if (!c) return; const n = c.sampleRate * dur | 0, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2; const s = c.createBufferSource(), q = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; q.type = "bandpass"; q.frequency.value = f; g.gain.value = vol; s.connect(q).connect(g).connect(c.destination); s.start(c.currentTime + t); }
 export const tambor = fuerte => { tono("sine", fuerte ? 170 : 130, 55, .2, fuerte ? .5 : .32); ruido(fuerte ? 1400 : 700, .04, .25); };
