@@ -15,7 +15,7 @@
       ["Anuncios y estadísticas", "Hoy la app no tiene anuncios ni mide lo que usted hace. Si eso cambia, actualizaremos esta página antes."],
       ["Cómo borrar sus datos", "Borre un documento, o todos, en \"Mis documentos\". Quite un Excel de la lista en \"Guardar en\", o borre los datos de la app o del navegador para eliminar todo. En la computadora, toque \"Desconectar\". Las copias de respaldo de su Excel quedan en su computadora y usted puede borrarlas."],
       ["Menores de edad", "La app es para uso de trabajo y no está dirigida a niños."],
-    ], "Contacto", "Pondremos aquí un correo antes de publicar la app."],
+    ], "Contacto", "Esta es una versión de prueba. Si tiene una duda, hable con la persona que le compartió el enlace."],
     en: ["Privacy", "Effective December 23, 2026", [
       ["The short version", "Hoja Lista reads your documents right on your phone. We don't have a server that receives your photos or what's in them. We don't ask for your name, phone number or contacts."],
       ["Photos and files", "The app only uses the photo you take or the files you choose. Photos and PDFs aren't sent anywhere."],
@@ -25,7 +25,7 @@
       ["Ads and analytics", "Right now the app has no ads and doesn't track what you do. If that changes, we'll update this page first."],
       ["Deleting your data", "Delete one document, or all of them, in \"My documents\". Remove an Excel file from the list under \"Save to\", or clear the app or browser data to delete everything. On your computer, click \"Disconnect\". Backup copies of your Excel file stay on your computer, and you can delete them yourself."],
       ["Children", "The app is meant for work and isn't directed at children."],
-    ], "Contact", "We'll add an email address here before the app is released."],
+    ], "Contact", "This is a trial version. If you have a question, ask the person who shared the link with you."],
     ko: ["개인정보처리방침", "2026년 12월 23일부터 적용", [
       ["간단히 말하면", "Hoja Lista는 휴대폰 안에서 서류를 읽어요. 사진이나 서류 내용을 받는 서버가 없고, 이름이나 전화번호, 연락처도 묻지 않아요."],
       ["사진과 파일", "직접 찍은 사진과 직접 고른 파일만 사용해요. 사진과 PDF는 어디에도 보내지 않아요."],
@@ -35,7 +35,7 @@
       ["광고와 통계", "지금은 광고가 없고 사용 기록도 수집하지 않아요. 바뀌게 되면 이 내용을 먼저 고칠게요."],
       ["데이터 삭제", "'내 서류'에서 서류를 한 장씩, 또는 모두 삭제할 수 있어요. '저장 위치'에서 엑셀을 목록에서 삭제하거나, 앱이나 브라우저의 데이터를 지우면 모두 삭제돼요. PC에서는 '연결 끊기'를 눌러 주세요. 엑셀의 보관용 사본은 PC에 남고 직접 지울 수 있어요."],
       ["어린이", "업무용 앱이며 어린이를 대상으로 하지 않아요."],
-    ], "문의", "앱을 출시하기 전에 이메일 주소를 넣을 예정이에요."],
+    ], "문의", "지금은 시험판이에요. 궁금한 점은 링크를 보내 준 분께 물어보세요."],
   };
   const api = { sinCuenta, P, CORREO, FECHA };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.PRIVACIDAD = api;

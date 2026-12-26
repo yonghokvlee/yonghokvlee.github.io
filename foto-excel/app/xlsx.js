@@ -316,17 +316,18 @@
     if (rows.length < 3) return [];
     const M = nums.map((c) => rows.map((r) => valueOf(book, r.cells.get(c.c)))), out = [];
     const test = (a, b, c, op) => {
-      let ok = 0, n = 0, varied = new Set();
+      let ok = 0, n = 0, varied = new Set(), razon = new Set();
       for (let i = 0; i < rows.length; i++) {
         const x = M[a][i], y = M[b][i], z = M[c][i];
         if (typeof x !== "number" || typeof y !== "number" || typeof z !== "number" || !x || !y || (op === "*" && (x === 1 || y === 1))) continue;
-        n++; const w = op === "*" ? x * y : x + y; varied.add(z);
+        n++; const w = op === "*" ? x * y : x + y; varied.add(z); razon.add((x / z).toFixed(3));
         if (Math.abs(w - z) <= Math.max(0.011, Math.abs(z) * 1e-4)) ok++;
       }
-      return n >= 3 && varied.size >= 3 && ok >= n * 0.9;
+      return n >= 3 && varied.size >= 3 && ok >= n * 0.9 && !(op === "+" && razon.size < 2); // 사이즈 비율이 늘 같은 재단표에서 S + XL = M은 우연이다
     };
+    const talla = nums.map((k) => /^(?:\d?X{0,4}[SML]|\d{1,2}T?|\d{1,2}\s?-\s?\d{1,2}|L\d{1,2})$/i.test(String(k.name).trim())); // 사이즈, 시간대, 라인 열은 다른 열의 합이 아니다
     for (let c = 0; c < nums.length; c++) for (let a = 0; a < nums.length; a++) for (let b = a + 1; b < nums.length; b++) {
-      if (a === c || b === c) continue;
+      if (a === c || b === c || talla[c]) continue;
       for (const op of ["*", "+"]) if (out.length < 6 && test(a, b, c, op)) out.push({ a: nums[a].c, b: nums[b].c, c: nums[c].c, op });
     }
     return out;

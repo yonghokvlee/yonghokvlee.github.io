@@ -51,7 +51,7 @@
         r.docs.length ? [el("h2", { textContent: t("docs") }), el("ul", { class: "docs" }, r.docs.slice(0, 30).map(item))] : null].flat();
     }
     const marcado = (s, q) => { const w = q.trim().split(/\s+/)[0], sin = (x) => x.normalize("NFC").replace(/[áéíóúüñÁÉÍÓÚÜÑ]/g, (c) => c.normalize("NFD")[0]).toLowerCase(), i = sin(s).indexOf(sin(w)); return i < 0 ? s : [s.slice(0, i), el("mark", { textContent: s.slice(i, i + w.length) }), s.slice(i + w.length)]; };
-    const sumaDe = (r) => r.sumas.length ? el("div", { class: "total" }, r.sumas.map((x) => el("strong", { textContent: plata(x.v, x.m) })), el("span", { class: "ayuda", textContent: t("sumaDocs", { n: r.docs.filter((d) => d.total !== null).length }) })) : null;
+    const sumaDe = (r) => r.sumas.length ? el("div", { class: "total" }, r.sumas.map((x) => el("strong", { textContent: plata(x.v, x.m) })), el("span", { class: "ayuda", textContent: t("sumaDocs", { n: r.cuantos }) })) : null;
     const todo = (L) => A.mes(L.map((x) => ({ ...x, fecha: "2000-01-01" })), "2000-01");
     function delMes(m) {
       const r = A.mes(S.docs, m), s = r.sumas[0], P = r.prov.filter((x) => s && x.moneda === s.m), top = P.slice(0, 5), otros = P.slice(5);
