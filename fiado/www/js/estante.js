@@ -3,7 +3,7 @@ import { raiz } from './vale.js';
 import { sinNum, may } from './papel.js';
 import { PRODUCTO, norm } from './parse.js';
 const MEDIOS = /^(media|medio|half)\b/i;
-export const solo = n => n.replace(/^(?:un|una|a|an)\s+/i, '');
+export const solo = n => n.replace(/^(?:un|una|a|an|1)\s+/i, '');
 // "chiles" es chile, "jabones" es jabón; lo que se conoce manda sobre la regla
 const singular = w => { const k = norm(w), a = w.slice(0, -1), b = w.slice(0, -2); if (!/^\p{L}{4,}$/u.test(w) || !/[aeiouáéíóú]s$/i.test(w) || /^(tres|arroz|seis|lunes|glass)$/i.test(w)) return w; if (!/es$/i.test(w)) return a; if (PRODUCTO.has(k.slice(0, -1))) return a; if (PRODUCTO.has(k.slice(0, -2))) return b; return /ces$/i.test(w) && !/(?:dul|on|en)ces$/i.test(w) ? w.slice(0, -3) + 'z' : /[aeiou][rlndj]es$/i.test(k) ? b : a; };
 export const uno = n => solo(n).replace(/^(\S+)/, w => singular(w).replace(/on$/i, v => /ones$/i.test(w) ? 'ón' : v));

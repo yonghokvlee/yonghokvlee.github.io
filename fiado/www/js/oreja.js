@@ -62,6 +62,7 @@ export function oirVoz(V, clientes, idioma = 'es', memoria = () => 0, hoy = new 
 }
 // "Detergente de tres" cuando siempre costó 13, o "3 cocas" leído como Q1 cada una: se enseña el precio de siempre junto al nuevo
 export function precioRaro(x, memoria) {
-  for (const r of x.R || []) { if (r.otro || r.tipo !== 'fio') continue; for (const [i, y] of (r.items || []).entries()) { const m = y.p && y.c && !y.m ? memoria(y.p) : 0, u = y.u || y.c / (y.q || 1); if (!m || u / m < 1.6 && u / m > .62) continue; const I = r.items.map((z, k) => { if (k !== i) return z; const { j, a, ...q } = z; return { ...q, c: Math.round(m * (z.q || 1)), ...(z.u || z.q > 1 ? { u: m } : {}) }; }); r.otro = { centavos: I.reduce((a, z) => a + z.c, 0), items: I, ant: y.n.replace(/^(?:un|una|\d+)\s+/i, ''), u: m }; break; } }
+  for (const r of x.R || []) if (r.tipo === 'fio') for (const y of r.items || []) { const m = y.p && y.c && !y.m ? memoria(y.p) : 0; if (m && Math.round(y.u || y.c / (y.q || 1)) !== m) y.antes = m; }
+  for (const r of x.R || []) { if (r.otro || r.tipo !== 'fio') continue; for (const [i, y] of (r.items || []).entries()) { const m = y.p && y.c && !y.m ? memoria(y.p) : 0, u = y.u || y.c / (y.q || 1); if (!m || u / m < 1.6 && u / m > .62) continue; const I = r.items.map((z, k) => { if (k !== i) return z; const { j, a, antes, ...q } = z; return { ...q, c: Math.round(m * (z.q || 1)), ...(z.u || z.q > 1 ? { u: m } : {}) }; }); r.otro = { centavos: I.reduce((a, z) => a + z.c, 0), items: I, ant: y.n.replace(/^(?:un|una|\d+)\s+/i, ''), u: m }; break; } }
   return x;
 }

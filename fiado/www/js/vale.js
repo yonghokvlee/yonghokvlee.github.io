@@ -8,22 +8,17 @@ const SEPARA = new Set([',', '.', ';', ':', '\n', 'y', 'mas']);
 const UNO = new Set(['un', 'una', 'uno']);
 // Nombre de producto sin plural, para reconocer "agua" en "dos aguas"
 export const raiz = s => norm(s).split(' ').filter(w => !['un', 'una', 'de', 'el', 'la', 'los', 'las'].includes(w)).map(w => w.length < 4 ? w : w.replace(/([aeiou])s$/, '$1').replace(/e$/, '').replace(/z$/, 'c')).join(' ');
-// "2 jabones 3 cocas 1 aceite": cada número va con lo que sigue. Solo si todos calzan (3 con plural), y un precio al final es por todo
+// "2 jabones 3 cocas 1 aceite", "3 coca", "2 aguas 1 pan de 5": un número antes de una cosa es siempre cuántas.
+// Se pone una coma donde empieza cada cosa; un número que no lleva cosa después es dinero y se queda con lo anterior.
+const NOCOSA = new Set(['a', 'de', 'por', 'cada', 'son', 'en', 'q', 'quetzal', 'quetzales', 'quetzalitos', 'varas', 'pesos', 'centavos', 'len', 'total', 'con', 'y', 'mas', 'la', 'el', 'los', 'las', 'para', 'vale', 'cuesta', 'menos', 'dias', 'veces']);
 export function separa(s) {
-  const T = partir(s), i0 = T.findIndex((t, i) => i && numero(T, i) && pal(T[numero(T, i).fin])); if (i0 < 0) return s;
-  const L = []; let i = i0;
-  while (i < T.length) {
-    if (SEPARA.has(T[i].k)) { i++; continue; }
-    const n = numero(T, i); if (!n || !Number.isInteger(n.v) || n.v < 1 || n.v > 30) return s;
-    if (!pal(T[n.fin])) { if (L.length > 1 && (!T[n.fin] || /^(q|quetzal|quetzales)$/.test(T[n.fin].k) && !T[n.fin + 1])) break; return s; }
-    const w = T[n.fin].k; if (n.v > 1 && !/s$/.test(w) && !['tortrix', 'lb'].includes(w)) return s;
-    let j = n.fin; while (j < T.length && pal(T[j]) && !SEPARA.has(T[j].k) && !numero(T, j)) { if (['a', 'por', 'cada', 'son', 'q', 'quetzales'].includes(T[j].k) || PAGO.has(T[j].k) || FIO.has(T[j].k)) return s; j++; }
-    if (T[j - 1].k === 'de') return s; L.push([i, j]); i = j;
-  }
-  if (L.length < 2) return s; const cola = T.slice(L.at(-1)[1]);
-  return [T.slice(0, i0).map(t => t.o).join(' '), ...L.map(([a, b]) => T.slice(a, b).filter(t => t.k !== 'y').map(t => t.o).join(' '))].join(', ') + (cola.length ? ' ' + cola.map(t => t.o).join(' ') : '');
+  const T = partir(s), verbo = t => PAGO.has(t.k) || FIO.has(t.k), cuenta = i => { if (/^(medi[oa]|half|docena|dozen)$/.test(T[i].k) && pal(T[i + 1]) && !(numero(T, i - 1) || T[i - 1]?.k === 'y') && !NOCOSA.has(T[i + 1].k === 'de' ? '' : T[i + 1].k)) return i + 1; const n = numero(T, i); return n && Number.isInteger(n.v) && n.v > 0 && n.v <= 100 && pal(T[n.fin]) && (!numero(T, n.fin) || /^una?$/.test(T[n.fin].k)) && !NOCOSA.has(T[n.fin].k) && !verbo(T[n.fin]) && T[i - 1]?.k !== 'q' ? n.fin : 0; };
+  const i0 = T.findIndex((t, i) => i && cuenta(i)); if (i0 < 0 || T.slice(0, i0).some((t, i) => numero(T, i) || i && PRODUCTO.has(t.k))) return s;
+  const C = [i0]; let i = cuenta(i0);
+  while (i < T.length && !PAGO.has(T[i].k)) { const f = cuenta(i); if (f && pal(T[i - 1]) && ['a', 'de', 'por', 'son', 'en', 'talla', 'etapa', 'numero', 'del'].includes(T[i - 1].k)) { i = f; continue; } if (f) { C.push(i); i = f; } else i = numero(T, i)?.fin || i + 1; }
+  if (C.length < 2) return s;
+  return T.map((t, i) => (C.includes(i) && !SEPARA.has(T[i - 1].k) ? ', ' : i && !/^[,.;:]$/.test(t.o) ? ' ' : '') + t.o).join('');
 }
-
 // Lee "3 Cocas de a 12 y una docena de huevos a 18". Devuelve [{n, q, u, c, a}] o null si algo no calza.
 // a: el precio se dijo con "a" y sin "cada uno"; casi siempre es por unidad, pero se confirma.
 export function cosas(T) {
@@ -37,7 +32,7 @@ export function cosas(T) {
       let j = g0.fin + 1; while (j < T.length && pal(T[j]) && !SEPARA.has(T[j].k) && !en(j)) words.push(T[j++].o);
       if (j < T.length && !SEPARA.has(T[j].k)) { if (g0.moneda) return null; words = []; } else { out.push({ n: words.join(' '), q: 1, c: g0.c }); i = j; continue; }
     }
-    if (['medio', 'media'].includes(T[i].k)) { q = .5; dicho = T[i].o; i++; }
+    if (['medio', 'media', 'half'].includes(T[i].k)) { q = .5; dicho = T[i].o; i++; }
     else if (UNO.has(T[i].k)) { q = 1; dicho = T[i].o; i++; }
     else if (g0) { if (g0.moneda || g0.c % 100) return null; q = g0.c / 100; dicho = T.slice(g0.ini, g0.fin).map(t => t.o).join(' '); i = g0.fin; if (T[i]?.k === 'de' && pal(T[i + 1])) i++; }
     if (q !== null && ['medio', 'media'].includes(T[i]?.k)) q *= .5;
@@ -54,12 +49,12 @@ export function cosas(T) {
     if (!words.length) return null;
     // "sopas 4 a 5": la cantidad va después
     if (q === null && en(i) && !en(i).moneda && T[en(i).fin]?.k === 'a' && en(en(i).fin + 1)) { q = en(i).c / 100; dicho = T[i].o; i = en(i).fin; }
-    let porUno = false, conA = false, suelto = false;
+    let porUno = false, conA = false, suelto = false, fin = false;
     if (T[i]?.k === 'de' && T[i + 1]?.k === 'a' && en(i + 2)) { porUno = true; i += 2; }
     else if (T[i]?.k === 'a' && en(i + 1)) { conA = true; i++; }
-    else if (['por', 'son', 'en', 'total', 'vale', 'valen', 'cuesta', 'cuestan'].includes(T[i]?.k) && en(i + 1)) i++;
-    else suelto = true;
-    const g = en(i), x = { n: words.join(' '), q: q ?? 1, dicho };
+    else if (['por', 'son', 'en', 'total', 'vale', 'valen', 'cuesta', 'cuestan'].includes(T[i]?.k) && en(i + 1)) { fin = /^(son|total)$/.test(T[i].k); i++; }
+    else suelto = T[i - 1]?.k !== 'de';
+    const g = en(i), x = { n: words.join(' '), q: q ?? 1, dicho }; if (g && (suelto || fin)) x.fin = true;
     if (g) {
       i = g.fin; if (T[i]?.k === 'cada') { porUno = true; i++; if (pal(T[i]) && !SEPARA.has(T[i].k)) i++; }
       const varias = x.q > 1 && Number.isInteger(x.q);
@@ -121,7 +116,7 @@ export function leer(texto, clientes, idioma = 'es', memoria = () => 0) {
   if (!con.length) {
     if (r.centavos && r.duda) return r;
     // "dos aguas" sin precio: el dos no es dinero. Se propone el precio de la última vez.
-    const cuenta = C.every(x => !x.dicho || x.q <= 1 || UNO.has(norm(x.dicho)) || (x.q <= 30 && /s$/.test(norm(x.n).split(' ')[0]))); if (!cuenta) return r;
+    const cuenta = C.every(x => !x.dicho || x.q <= 1 || UNO.has(norm(x.dicho)) || (x.q <= 30 && (/s$/.test(norm(x.n).split(' ')[0]) || x.q < 10 && (PRODUCTO.has(norm(x.n).split(' ')[0]) || MEDIDA.has(norm(x.n).split(' ')[0]) || memoria(raiz(x.n)))))); if (!cuenta) return r;
     for (const x of C) { const u = memoria(raiz(x.n)); if (u) { x.c = Math.round(u * x.q); if (x.q > 1) x.u = u; x.m = true; } }
     if (C.every(x => x.c)) return { ...r, centavos: C.reduce((a, x) => a + x.c, 0), concepto: texto2, items: pone(C), recordado: true, duda: false };
     if (C.length > 1) return { ...r, centavos: C.reduce((a, x) => a + (x.c || 0), 0), concepto: texto2, items: pone(C.map(x => x.c ? x : { ...x, c: 0 })), recordado: C.some(x => x.m), falta: true, duda: false };
@@ -131,7 +126,12 @@ export function leer(texto, clientes, idioma = 'es', memoria = () => 0) {
     // Falta el precio de una cosa: si ya se sabe, se completa; si no, manda lo que se dijo
     for (const x of sin) { const u = memoria(raiz(x.n)); if (u) { x.c = Math.round(u * x.q); if (x.q > 1) x.u = u; x.m = true; } }
     // "un pan y un café 15": un solo precio al final es por todo
-    if (con.some(x => !x.u) && con.length === 1 && con[0] === C.at(-1)) return r;
+    if (con.length === 1 && !con[0].u && con[0] === C.at(-1) && con[0].fin) {
+      const u = con[0], ya = sin.reduce((a, x) => a + (x.c || 0), 0), todas = sin.every(x => x.c);
+      if (!todas) return { ...r, centavos: u.c, concepto: texto2, duda: false };
+      // Las demás ya tienen precio: lo que sobra del total es de la última
+      if (u.c > ya) { delete u.j; return { ...r, centavos: u.c, concepto: texto2, items: pone([...sin, { ...u, c: u.c - ya }]), recordado: true, duda: false }; }
+    }
     // A una cosa no se le dijo precio y nunca se ha apuntado: se enseña vacía para que la persona lo ponga
     return { ...r, centavos: C.reduce((a, x) => a + (x.c || 0), 0), concepto: texto2, items: pone(C.map(x => x.c ? x : { ...x, c: 0 })), recordado: sin.some(x => x.m), falta: sin.some(x => !x.c), duda: false };
   }
@@ -144,20 +144,27 @@ export function leer(texto, clientes, idioma = 'es', memoria = () => 0) {
   return { ...r, centavos: suma, concepto: texto2, items: pone(C), duda: C.some(x => x.a), porA: C.some(x => x.a) };
 }
 
-const NAT = { 한: 1, 하나: 1, 두: 2, 둘: 2, 세: 3, 셋: 3, 네: 4, 넷: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10 };
+const NAT = { 열한: 11, 열하나: 11, 열두: 12, 열둘: 12, 열세: 13, 열네: 14, 열다섯: 15, 스무: 20, 스물: 20, 한: 1, 하나: 1, 두: 2, 둘: 2, 세: 3, 셋: 3, 네: 4, 넷: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10 };
 // "콜라 3개 12케찰씩 달걀 18케찰": 씩 es por unidad
+const CONTADO = /([가-힣]+)\s+(\d+|열한|열두|스무|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(개|병|봉지|캔|판|줄|팩|장|통|잔)/g;
 function coreano(s, clientes, crudo, memoria) {
-  const re = /([가-힣]+)\s+(\d+|한|하나|두|둘|세|셋|네|넷|다섯|여섯|일곱|여덟|아홉|열)\s*(개|병|봉지|캔|판|줄|팩|장|통|잔)?\s*(?:에\s*)?(\d+(?:\.\d+)?)\s*(?:케찰|께찰|q)?\s*씩/gi, C = [];
+  const re = /([가-힣]+)\s+(\d+|열한|열두|열세|열네|열다섯|스무|스물|한|하나|두|둘|세|셋|네|넷|다섯|여섯|일곱|여덟|아홉|열)\s*(개|병|봉지|캔|판|줄|팩|장|통|잔)?\s*(?:에\s*)?(\d+(?:\.\d+)?)\s*(?:케찰|께찰|q)?\s*씩/gi, C = [];
   const s2 = s.replace(re, (_, n, q, cu, u) => { const k = NAT[q] || +q, c = Math.round(parseFloat(u) * 100); C.push({ n: `${n} ${q}${cu ? (NAT[q] ? ' ' : '') + cu : ''}`, p: raiz(n), q: k, u: c, c: c * k }); return ` \u0000 `; });
   if (!C.length) {
     const r = { ...entender(s, clientes), texto: crudo };
-    if (r.cliente && r.tipo === 'fio' && !/케찰|께찰/.test(s) && /^([가-힣]+)\s+(\d+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(개|병|봉지|캔|판|줄|팩|장|통|잔)$/.test(r.concepto)) { if (/\d|[일이삼사오육칠팔구십백]{2}/.test(s.replace(r.concepto, '').replace(r.dicho || r.nombre, ''))) return r; const [, n, q] = r.concepto.match(/^([가-힣]+)\s+(\d+|[가-힣]+?)\s*(?:개|병|봉지|캔|판|줄|팩|장|통|잔)$/), u = memoria(raiz(n)), k = NAT[q] || +q; if (u && k) return { ...r, centavos: u * k, items: [{ n: r.concepto, p: raiz(n), q: k, u, c: u * k, m: true }], recordado: true, duda: false }; r.centavos = 0; }
+    // "콜라 3개 빵 2개": 값을 말하지 않은 물건이 둘 이상
+    const V = !/케찰|께찰|씩/.test(s) && r.tipo === 'fio' && (r.dicho || r.nombre) ? [...s.replace(r.dicho || r.nombre, ' ').matchAll(CONTADO)] : [];
+    if (V.length > 1) { const L = V.map(([t, n, q]) => { const k = NAT[q] || +q, u = memoria(raiz(n)); return { n: t, p: raiz(n), q: k, ...(u ? { u, m: true } : {}), c: u * k }; }); return { ...r, centavos: L.reduce((a, x) => a + x.c, 0), concepto: L.map(x => x.n).join(', '), items: L, recordado: L.some(x => x.m), falta: L.some(x => !x.c), duda: false }; }
+    if (r.cliente && r.tipo === 'fio' && !/케찰|께찰/.test(s) && /^([가-힣]+)\s+(\d+|열한|열두|열세|열네|열다섯|스무|스물|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(개|병|봉지|캔|판|줄|팩|장|통|잔)$/.test(r.concepto)) { if (/\d|[일이삼사오육칠팔구십백]{2}/.test(s.replace(r.concepto, '').replace(r.dicho || r.nombre, ''))) return r; const [, n, q] = r.concepto.match(/^([가-힣]+)\s+(\d+|[가-힣]+?)\s*(?:개|병|봉지|캔|판|줄|팩|장|통|잔)$/), u = memoria(raiz(n)), k = NAT[q] || +q; if (u && k) return { ...r, centavos: u * k, items: [{ n: r.concepto, p: raiz(n), q: k, u, c: u * k, m: true }], recordado: true, duda: false }; r.centavos = 0; }
     return r;
   }
   const resto = s2.replace(/\s*\u0000\s*(?:하고|이랑|랑|와|과|,)?\s*/g, ' ').trim(), m = /^(.*?)([가-힣][^\d]*?)\s*(\d+(?:\.\d+)?)\s*(?:케찰|께찰)?$/.exec(resto);
   const r = { ...entender(resto, clientes), texto: crudo }; if (r.tipo !== 'fio' || r.todo) return r;
-  if (r.centavos) C.push({ n: r.concepto || '외상', q: 1, c: r.centavos }); const L = C;
-  return { ...r, centavos: L.reduce((a, x) => a + x.c, 0), concepto: L.map(x => x.n).join(', '), items: L, duda: false };
+  // "콜라 3개 5케찰씩 빵 2개": 값을 안 말한 물건도 빠뜨리지 않는다
+  const sinP = (r.dicho || r.nombre) && !/케찰|께찰/.test(resto) ? [...resto.replace(r.dicho || r.nombre, ' ').matchAll(CONTADO)] : [];
+  for (const [t, n, q] of sinP) { const k = NAT[q] || +q, u = memoria(raiz(n)); C.push({ n: t, p: raiz(n), q: k, ...(u ? { u, m: true } : {}), c: u * k }); }
+  if (r.centavos && !sinP.length) C.push({ n: r.concepto || '외상', q: 1, c: r.centavos }); const L = C;
+  return { ...r, centavos: L.reduce((a, x) => a + x.c, 0), concepto: L.map(x => x.n).join(', '), items: L, falta: L.some(x => !x.c), duda: false };
 }
 
 const MES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], MESES = /^(.*?)(?:desde|de)\s+(?:el mes de\s+)?(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)(.*)$/i;

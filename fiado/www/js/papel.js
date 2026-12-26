@@ -1,7 +1,7 @@
 // El vale: lo mismo en la pantalla y en la foto que se manda.
 import { dinero } from './core.js';
 // "3 Cocas" y al lado "3 × Q12" dice el tres dos veces: si va la operación, el nombre va sin número
-export const sinNum = n => { const s = n.replace(/^(?:\d+(?:\.\d+)?|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte)\s+/i, '').replace(/\s+(?:\d+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(?:개|병|봉지|캔|판|줄|팩|장|통|잔)$/, ''); return s ? s[0].toUpperCase() + s.slice(1) : n; };
+export const sinNum = n => { const s = n.replace(/^(?:\d+(?:\.\d+)?|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|diecis[eé]is|diecisiete|dieciocho|diecinueve|veinte|veinti\p{L}+|(?:treinta|cuarenta|cincuenta)(?: y \p{L}+)?)\s+/iu, '').replace(/\s+(?:\d+|열한|열두|스무|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(?:개|병|봉지|캔|판|줄|팩|장|통|잔)$/, ''); return s ? s[0].toUpperCase() + s.slice(1) : n; };
 export const may = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 export const cosa = x => may(x.u ? sinNum(x.n) : x.n);
 const cuenta = x => x.u ? `${String(x.q).replace('.5', '½').replace(/^0½/, '½')} × ${dinero(x.u)}` : '';

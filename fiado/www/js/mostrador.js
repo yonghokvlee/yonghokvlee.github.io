@@ -1,11 +1,11 @@
 // Lo que de verdad se dice en un mostrador, antes de leerlo: se paga y se lleva en la misma frase, se corrige,
 // se dice "ayer", se cuenta quién no pagó. Aquí se separa cada cosa y se marca lo que no quedó claro.
 // Nada de esto apunta solo: la app siempre enseña el vale y la persona lo confirma.
-import { entender, norm, partir, montos, numero, PRODUCTO, PAGO, FIO, TITULO } from './parse.js';
+import { NOMBRES, entender, norm, partir, montos, numero, PRODUCTO, PAGO, FIO, TITULO } from './parse.js';
 import { leer, limpiar, raiz, separa } from './vale.js';
 import { esIngles, deIngles, esCoreano } from './idiomas.js';
 
-export const NOMBRES = new Set('ana maria marta martha rosa carmen juana lucia luz vilma sandra wendy heidy aura elsa gloria irma blanca mirna yesenia karla carla ingrid floridalma candelaria petrona telma dora zoila olga silvia brenda mayra lupe lupita guadalupe claudia patricia paty sonia norma nora lidia lesbia leticia lety miriam ericka erika evelyn jessica yesica karina karen katy monica veronica vero gabriela gaby andrea sofia isabel chabela elena estela esther ester delia delmy dina doris edith elvira emilia flor francisca concepcion concha chonita josefa julia laura lorena magda magdalena marina marleny mercedes meches nancy natalia ofelia pamela paola paula petronila raquel rebeca reina ruth sara susana teresa tere tomasa valeria virginia yolanda yoli jose juan carlos luis pedro mynor byron otto selvin nery julio mario victor edgar hugo rolando chepe beto neto paco kevin brandon brayan bryan elmer wilson erick erik fredy rigoberto tomas cristian danilo marvin miguel manuel jorge francisco antonio alberto roberto ricardo raul oscar pablo ramon rafael ruben samuel santiago sergio walter william wilmer josue jonathan henry gerson gustavo felipe fernando esteban ernesto enrique edwin eduardo diego david daniel cesar arturo armando angel andres alex alejandro abel tino toño tono quique lencho moncho nando memo peter john mary john mike susan linda james robert michael'.split(' '));
+export { NOMBRES };
 const CANT = 'dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce|\\d+';
 const DEC = 'treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa', UNID = 'uno|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve';
 const PAR = 'hij[oa]|espos[oa]|mam[aá]|pap[aá]|herman[oa]|nuera|yerno|niet[oa]|vecin[oa]|prim[oa]|sobrin[oa]|cu[ñn]ad[oa]|suegr[oa]|muchach[oa]|patoj[oa]';
@@ -18,18 +18,19 @@ const TIT = 'nia|ni[ñn]a|se[ñn]o|se[ñn]ora|se[ñn]or|do[ñn]a|don|profe|docto
 // "Karla 20 pan y 15 leche": un número con la cosa en singular es dinero, no cantidad
 function sinDe(s) {
   const m = /^(.*?\p{L}[\s,]+)((?:\d+(?:\.\d+)?\s+\p{L}+(?:\s*,\s*|\s+y\s+|\s+|$)){2,})$/iu.exec(s); if (!m) return s;
-  const L = [...m[2].matchAll(/(\d+(?:\.\d+)?)\s+(\p{L}+)/gu)]; if (!L.every(x => PRODUCTO.has(norm(x[2]))) || !L.some(x => +x[1] > 1 && !/s$/i.test(x[2]))) return s;
+  const L = [...m[2].matchAll(/(\d+(?:\.\d+)?)\s+(\p{L}+)/gu)]; if (!L.every(x => PRODUCTO.has(norm(x[2]))) || !L.some(x => +x[1] >= 10 && !/s$/i.test(x[2]))) return s;
   return m[1] + L.map(x => `${x[1]} de ${x[2]}`).join(' y ');
 }
 const orden = s => s.replace(/^(?:f[ií][ae]le|f[ií][ae]mele|ap[uú]nt[ae](?:le|me|mele)?|an[oó]t[ae](?:le|me|mele)?|p[oó]ng[ae](?:le|me)|p[oó]n(?:le|me|ele)|agr[eé]g[au]e?(?:le|me)|c[aá]rg[au]e?(?:le|me)|s[uú]m[ae](?:le|me)|[eé]ch[ae](?:le|me))(?:\s+(?:ah[ií]|por favor|porfa))*[\s,]+(?=\S)/i, '').replace(/^ah[ií][\s,]+(?=al?\s)/i, '').replace(/^al\s+(?=\p{L})/iu, 'el ').replace(/^a\s+(?=\p{L})/iu, '');
-export function pulir(s) {
+export const pulir = s => { const y = pulir1(s); return esCoreano(y) ? y : separa(y); };
+function pulir1(s) {
   // "tres aguas, quince las tres": quince es por todo
   s = s.replace(I(`[\\s,]+(?:a |por |son |en )?((?:q\\s?)?\\d+(?:\\.\\d+)?|(?:(?:${DEC})(?: y (?:${UNID}))?|\\p{L}+)(?: (?:quetzales|cincuenta|veinticinco|setenta y cinco))?) (?:por )?(?:l[oa]s|ambos) (${CANT})(?=[\\s,.]*$|\\s*,|\\s+y\\s|\\s+para\\s)`), (x, n) => numero(partir(n), 0) || /^q/i.test(n) ? ' ' + n : x);
   // "vino por cinco de tortillas", "mi primo Wicho"
   s = s.replace(I('B<(?:vino|pas[oó]) a (?:pagar|abonar|dejar|cancelar)(?:me|le)?>B'), 'pagó');
   s = s.replace(I('B<(?:vino|pas[oó]) (?:a )?(?:por|traer|llevar|comprar)>B'), 'llevó');
   { const m = I(`^((?:\\p{L}+[\\s,]+){0,3}?)mi (?:${PAR}|amig[oa]|cuate) (\\p{L}{3,})`).exec(s); if (m && !PRODUCTO.has(norm(m[2])) && !numero(partir(m[2]), 0) && !esPago(m[2]) && !esFio(m[2]) && !FIO.has(norm(m[2]))) s = m[1] + s.slice(m[0].length - m[2].length); }
-  s = separa(s); s = sinDe(s.replace(I(`B<(?:la|el) (?=(?:${TIT})\\s+(?!del?\\s)\\p{L}{3})`), '').replace(I('B<a un[oa](?=[\\s,.]*$|\\s*,|\\s+y\\s|\\s+quetzal)'), 'a 1'));
+  s = s.replace(/(^|\s)1\/2(?=\s)/g, '$1media'); s = sinDe(s.replace(I(`B<(?:la|el) (?=(?:${TIT})\\s+(?!del?\\s)\\p{L}{3})`), '').replace(I('B<a un[oa](?=[\\s,.]*$|\\s*,|\\s+y\\s|\\s+quetzal)'), 'a 1'));
   return s.replace(/\bc\/\s?u\b/gi, 'cada uno').replace(/(?<!\p{L})(?:al?\s+)?(?:(?:tel[eé]?fono|tel|n[uú]mero|cel)\.?\s+)?(?<!\d)(?:\d{4}[- ]\d{4}|\d{8,})(?!\d)/giu, ' ')
     .replace(/(^|\s)\.(\d)/g, '$10.$2').replace(/(\d)\s*\+\s*(?=\d)/g, '$1 y ').replace(/(?<![\d.])(\d{1,3})[ .](\d{3})(?![\d.])/g, '$1$2')
     .replace(I(`B<(${DEC}) (${UNID})(?=[\\s,.]*$|\\s+quetzal|\\s+varas|\\s+pesos)`), '$1 y $2').replace(I(`B<veinte (${UNID})(?=[\\s,.]*$|\\s+quetzal)`), (_, u) => 20 + ({ un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9 })[u.toLowerCase()] + '')
@@ -52,6 +53,7 @@ function fecha(s, X, hoy) {
   // "...y me debe tres de ayer": lo de hoy no fue ayer
   if (I('B<deb(?:e|ía|ia)>B.+ de (?:ayer|antier)[\\s.]*$').test(s) && montos(partir(s)).length > 1) { X.mezcla = true; return s.replace(I('B<(?:y )?(?:me )?deb(?:e|ía|ia)>B(.+) de (?:ayer|antier)[\\s.]*$'), ', $1 de antes'); }
   const pon = (re, f) => { const r = I(re), m = r.exec(s); if (m) { X.hace = f(m); s = s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length); } return !!m; };
+  pon('[\\s,]*B<(?:desde )?hace (\\d+|una?|dos|tres|cuatro|cinco|seis|ocho|quince) (d[ií]as?|semanas?|mes(?:es)?)>B', m => { const n = numero(partir(m[1]), 0)?.v || 1; return Math.round(n * (/^d/i.test(m[2]) ? 1 : /^s/i.test(m[2]) ? 7 : 30)); }) ||
   pon('B<(?:antes de ayer|anteayer|antier|그저께)>B[\\s,]*', () => 2) || pon('B<(?:ayer|anoche|yesterday)>B[\\s,]*|어제\\s*', () => 1) || pon(`B<el ${DOW}(?: pasado)?>B[\\s,]*`, m => ((hoy.getDay() - DIAS.indexOf(norm(m[1])) + 7) % 7) || 7);
   return s.trim().replace(/^[\s,.]+/, '');
 }
@@ -150,7 +152,7 @@ function personas(s, clientes, idioma, memoria) {
     if (!(r.cliente || r.nombre || r.opciones.length)) continue;
     // "Juan y Rosa pagaron 5": dos personas y una sola cantidad
     if (!r.centavos && !r.todo && !r.concepto && /^(y|e|and)$/.test(lim(W[j - 1])) && !C.length) { const resto = W.slice(j).join(' '), n2 = entender(resto, clientes, idioma), d = n2.dicho && resto.toLowerCase().startsWith(n2.dicho.toLowerCase()) ? n2.dicho : W[j], cola = resto.slice(d.length).replace(I('B<(?:cada un[oa]|cada quien)>B'), '').trim(); if (montos(partir(cola)).length) return { pares: [`${a} ${cola}`, `${d} ${cola}`], cada: I('B<cada (?:un[oa]|quien)>B').test(resto) }; }
-    if (!r.centavos && !r.todo && !r.mismo) continue; C.push(a); u = j; i = Math.max(i, j);
+    if (!r.centavos && !r.todo && !r.mismo && !(r.concepto && /\d|^(?:un|una|dos|tres|cuatro|cinco|seis)\s/i.test(r.concepto) && partir(r.concepto).some(t => PRODUCTO.has(t.k)))) continue; C.push(a); u = j; i = Math.max(i, j);
   }
   return { L: [...C, W.slice(u).join(' ')] };
 }
