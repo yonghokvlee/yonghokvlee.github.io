@@ -6,7 +6,7 @@ appId: com.yonghokvlee.moldecabal
 - tapOn: {text: "Español", retryTapIfNoChange: true} # el emulador a veces pierde el primer toque
 - extendedWaitUntil: {visible: "Saltar", timeout: 30000}
 - tapOn: {text: "Saltar", retryTapIfNoChange: true}
-- extendedWaitUntil: {visible: "Hacer esta prenda", timeout: 60000}
+- extendedWaitUntil: {visible: "¿Qué va a coser?.*", timeout: 60000}
 - tapOn: "Ajustes"
 - tapOn: "Centímetros"
 - tapOn: "Listo"
