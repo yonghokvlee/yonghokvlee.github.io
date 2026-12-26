@@ -4,11 +4,12 @@ import { crearMundo, paso, DT, resultado, F } from './motor/mundo.js';
 import { nivelDe } from './niveles/indice.js';
 import { abierta, hecho, siguiente, zonaAbierta } from './progreso.js';
 import { Vigilante, FIRMA, SOMBRERO, ESTELA } from './secretos.js';
-import { ponerSombrero, verduraViva } from './vista/extras.js';
+import { ponerSombrero, verduraViva, COLORES } from './vista/extras.js';
 import { Escena, JUGO } from './vista/escena.js';
 import { Vecino, Marioneta } from './vista/rig.js';
 import { T, datos, cargarAnimal, cargarZona } from './vista/cargar.js';
 import { son, nota, tocar, agachar, acelerar, compas, lazo, sinLazos } from './sonido.js';
+import { toque } from './toque.js';
 import { G, guardar } from './guardar.js';
 import { conFantasma, leer, dejar, apuntar } from './fantasma.js';
 import { L, nombreNivel } from './textos.js';
@@ -120,7 +121,7 @@ export class Juego {
     if (m.nivel.rival && dt && !m.terminado && m.t >= m.nivel.rival.t && !this.perdio) { this.perdio = 1; this.ui.cartel(L.x.perdiste, '', 1.8); son('pedido_no', { v: 0.6 }); }
     if (this.yo && dt && !m.terminado && m.cor !== 0 && m.t >= this.yo.t && !this.yoLlego) { this.yoLlego = 1; this.ui.cartel(L.x.yoLlego, '', 1.8); son('pedido_no', { v: 0.4 }); }
     this.moverGente(dt);
-    this.escena.dibujar(this.pausa ? dtReal * 0.0001 : Math.max(dt, this.congela > 0 ? 0.0005 : dt), ent);
+    this.escena.dibujar(this.escena.festeja ? dtReal : this.pausa ? dtReal * 0.0001 : Math.max(dt, this.congela > 0 ? 0.0005 : dt), ent);
     this.moverCara(dtReal);
     if (!this.pausa) this.ui.cuadro(this, dtReal, ent);
     if (this.m.nivel.tipo === 'mapa' && m.j.estado === 'suelo') G.mapaX[m.nivel.region] = Math.round(m.j.x);
@@ -155,8 +156,15 @@ export class Juego {
   }
   // ---- sucesos ----
   suceso(v) {
-    const e = this.escena, m = this.m, j = m.j, animal = m.animal;
+    const e = this.escena, m = this.m, j = m.j, animal = m.animal; toque(v.tipo, v);
     switch (v.tipo) {
+      case 'pinata': son('sombrero', { v: 0.9 }); son('voz_perezoso_yupi', { v: 0.35, tono: 9, espera: 0.25 }); this.ui.grito(L.x.pinata); if ((G.vistos.pinata = (G.vistos.pinata || 0) + 1) < 4) this.luego(1.1, () => m.pin?.golpes === 0 && this.ui.nota(L.x.pinataR)); break;
+      case 'pinataGolpe': son('coco_golpe', { v: 1, tono: v.n * 3 - 3 }); son('caer', { v: 0.6, tono: 6 }); nota(v.n * 2 + 2, 0.9); e.reaccionar('banana', 0.5); e.cam.golpe = 0.55 + v.n * 0.15; this.congela = 0.05 + v.n * 0.02; if (v.n < 3) e.letrero(`${v.n}`, v.x, v.y - 60, { tam: 70, color: 0xffe14d, d: 0.7 });
+        for (let i = 0; i < 9 + v.n * 5; i++) e.chispa('papelito', v.x, v.y, { color: COLORES[i % 5], vx: (Math.random() - 0.5) * 620, vy: -Math.random() * 460, g: 620, roce: 1.2, d: 1.1, e0: 1.2, e1: 0.8, giro: 10 }); break;
+      case 'pinataRota': son('coco_rompe', { v: 1 }); son('secreto', { v: 0.9, tono: 3 }); son(`voz_${animal}_yupi`, { v: 1, espera: 0.12 }); this.camaraLenta(0.35, 0.55); e.cam.golpe = 1; e.cam.tz = 0.9; this.luego(1.6, () => { if (!(m.frenesi > 0)) e.cam.tz = 1; }); e.letrero(L.x.pinataSi, v.x, v.y - 80, { tam: 60, color: 0xffe14d, d: 1.3 });
+        for (let i = 0; i < 46; i++) e.chispa(i % 3 ? 'papelito' : `pinata/papel${i % 9 / 3 + 1}.webp`, v.x, v.y, { color: i % 3 ? COLORES[i % 5] : 0xffffff, vx: (Math.random() - 0.5) * 1100, vy: -100 - Math.random() * 760, g: 560, roce: 1.4, d: 1.9, e0: 1.5, e1: 1, giro: 12 }); break;
+      case 'dulce': son('burbuja', { v: 0.7, tono: v.n }); nota(v.n, 0.7); e.estallido('estrella', v.x, v.y, 5, 260, { color: 0xffe14d, d: 0.4, roce: 2 }); break;
+      case 'dulcesTodos': son('victoria', { v: 0.5 }); e.reaccionar('fiesta', 1.3); e.letrero(L.x.dulcesT, v.x, v.y - 150, { tam: 44, color: 0xb8ffb0, d: 1.3 }); break;
       case 'salto': son('salto', { v: 0.6 }); e.estallido('humo', v.x, v.y, 5, 90, { color: 0xf6e7c8, d: 0.35, e0: 0.5, e1: 1, a: 0.7, dir: -1.57, abre: 3 }); break;
       case 'aleteo': son('viaje_salto', { v: 0.6, tono: 7 }); e.estallido('hojita', v.x, v.y - 10, 6, 220, { color: 0xffffff, d: 0.4, dir: 1.57, abre: 1.6 }); e.jug.pose.ey = 1.2; e.jug.pose.ex = 0.86; break;
       case 'doble': son('salto', { v: 0.7, tono: 5 }); e.estallido('estrella', v.x, v.y - 10, 7, 200, { color: 0xffe14d, d: 0.4 }); break;
@@ -237,6 +245,7 @@ export class Juego {
       case 'encarama': son('pasto', { v: 0.3 }); break;
       case 'viajeSalto': son('viaje_salto', { v: 0.6 }); e.estallido('humo', v.x, v.y, 5, 110, { color: 0xffffff, d: 0.35, e0: 0.5, e1: 1, a: 0.7 }); break;
       case 'toc': son('coco_golpe', { v: 0.9, tono: v.n * 3 }); break;
+      case 'pinataAdios': son('viento', { v: 0.3 }); break;
       case 'cansancio': son('sudor', { v: 0.6 }); break;
       case 'atrapa': son('zas', { v: 0.9 }); son('puaj', { v: 0.6, tono: 5 }); e.letrero(`${v.n}!`, v.x, v.y - 140, { tam: 80, color: 0xffe14d, d: 1 }); e.estallido('estrella', v.x, v.y - 50, 20, 520, { color: 0xffe14d, d: 0.8, roce: 1.5 }); e.cam.golpe = 1; this.camaraLenta(0.3, 0.5); break;
       case 'completo': this.completar(); break;
@@ -255,7 +264,7 @@ export class Juego {
     if (v.c.dorada) { son('hoja', { v: 0.8 }); e.estallido('estrella', v.x, v.y, 24, 480, { color: 0xffe14d, d: 0.9, roce: 1.4 }); if (m.nivel.tipo === 'mapa') { G.doradas[m.nivel.id + v.c.i] = 1; guardar(); } this.ui.dorada(m.doradas, v); if (m.nivel.tipo === 'mapa' && m.colg.every((c) => !c.dorada || c.tomado)) setTimeout(() => this.escena === e && this.vig.dar(5), 900); }
     const dur = { limon: 1.25, coco: 0.9, mango: 1.3 }[f] || 0.8; e.reaccionar(f, dur);
     if (m.frenesi > 0) { e.reaccionar('fiesta', 9); this.ui.salta(); return; }
-    if (f === 'limon') { son('acido', { v: 0.6, espera: 0.05 }); this.mostrarCara('limon', 0xd7ee4a, 1.15); e.letrero(L.comer.limon, j.x - j.mira * 120, j.y - 30, { tam: 42, color: 0xeaff6a, d: 0.9 }); }
+    if (f === 'limon') { son('acido', { v: 0.6, espera: 0.05 }); this.mostrarCara('limon', 0xd7ee4a, 1.15); const calla = m.t - (this.tAcido ?? -9) < 3; this.tAcido = m.t; if (!calla) e.letrero(L.comer.limon, j.x - j.mira * 120, j.y - 30, { tam: 42, color: 0xeaff6a, d: 0.9 }); }
     if (!G.probadas[f] && m.nivel.tipo === 'arbol') {
       // La primera vez que se prueba una fruta, el mundo se detiene a mirar la cara
       G.probadas[f] = 1; guardar(); this.camaraLenta(0.22, 1); e.cam.vel = 9; e.cam.tz = 1.55; setTimeout(() => { if (this.escena === e) { e.cam.tz = 1; e.cam.vel = 5; } }, 950);
@@ -287,6 +296,6 @@ export class Juego {
     const m = this.m, id = m.nivel.id;
     if (this.corrida) { this.pausa = true; return descanso(this.ui, this.corrida, m); }
     if (m.nivel.tipo === 'secreto') { const r = resultado(m), viejo = this.pila.pop(); this.ui.telon(async () => { if (viejo) { viejo.puntos += 2000; await this.abrir(viejo.nivel.id, { mundo: viejo }); } else await this.abrir(`r${m.nivel.region}m`); }); return r; }
-    this.pausa = true; const r = resultado(m); r.comidas = m.colg.filter((c) => c.clase === 'fruta' && c.tomado && !c.perdida).length; if (this.camino) { const f = dejar(id, m.animal, m.tFin, this.camino); if (f && this.yo) r.contraMi = Math.round((f.t - m.tFin) * 10) / 10; } if (m.nivel.rival) { r.gano = m.tFin <= m.nivel.rival.t; r.hojas[2] = r.gano; } if (m.nivel.tipo === 'viaje') r.hojas[2] = r.puntos >= m.nivel.meta; this.ui.resultado(id, r, m.animal);
+    this.pausa = true; if (innerHeight >= 700 && innerHeight > innerWidth) { const e = this.escena; e.festeja = { hoja: 0.6 }; e.cam.tz = 1.55; e.cam.vel = 4; e.reaccionar('fiesta', 1e9); e.textos.forEach((o) => { o.vida = o.d; }); } const r = resultado(m); r.comidas = m.colg.filter((c) => c.clase === 'fruta' && c.tomado && !c.perdida).length; if (this.camino) { const f = dejar(id, m.animal, m.tFin, this.camino); if (f && this.yo) r.contraMi = Math.round((f.t - m.tFin) * 10) / 10; } if (m.nivel.rival) { r.gano = m.tFin <= m.nivel.rival.t; r.hojas[2] = r.gano; } if (m.nivel.tipo === 'viaje') r.hojas[2] = r.puntos >= m.nivel.meta; this.ui.resultado(id, r, m.animal);
   }
 }

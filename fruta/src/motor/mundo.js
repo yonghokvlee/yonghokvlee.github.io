@@ -829,6 +829,7 @@ export function paso(m, e, dt = DT) {
   if (m.vigia) moverVigia(m, dt);
   if (m.panza !== undefined) moverPanza(m, dt);
   if (m.nube) moverNube(m, dt);
+  if (m.pin || (conPinata(m.nivel) && m.total > 15 && m.frutas >= m.total * 0.5)) moverPinata(m, dt);
   if (m.nivel.racha && !m.terminado && m.combo >= m.nivel.racha[m.collares]) { // un collar listo: el siguiente pide más
     m.collares++; m.puntos += 500 * m.collares; m.combo = m.comboAntes = 0; m.racha = 1; if (m.cor !== undefined && m.cor < m.corTope) cura(m, j.x, j.y - 60);
     ev(m, 'collar', { n: m.collares, de: m.nivel.racha.length, x: j.x, y: j.y - 90 }); if (m.collares >= m.nivel.racha.length) terminar(m);
@@ -949,6 +950,48 @@ function moverNube(m, dt) {
   for (const c of m.colg) if (c.clase === 'verdura' && !c.fuera && dentro(c.x + c.dx, 30) && Math.abs(c.y - j.y) < 700) { c.fuera = 9; n++; m.sustos = (m.sustos || 0) + 1; m.puntos += 150 * n; if (m.frenesi <= 0) sumarJugo(m, 0.15); for (const s of [-1, 1]) m.sueltas.push({ c: null, fruta: 'banana', x: c.x, y: c.y, vx: s * 150, vy: -520, vida: 6, espera: 0.4 }); /* del susto suelta dos bananas */ ev(m, 'verduraRayo', { x: c.x, y: c.y, pts: 150 * n }); }
   const da = dentro(j.x, 0); ev(m, 'rayo', { x: q.x, y: j.y, da, n });
   if (da && j.invul <= 0 && !j.viaje && !(m.frenesi > 0)) { golpear(m, q.x, 0); m.culpa = ['rayo']; }
+}
+
+// La piñata: a media cosecha de un árbol largo, Tuca llega volando con una piñata colgada y se queda un rato cerca.
+// Cada cabezazo rebota hacia arriba; al tercero se rompe y llueven dulces que se juntan al pasar.
+const CON_PINATA = ['normal', 'bajada', 'madura', 'ladron', 'vivo', 'suelo', 'noche', 'impostor', 'sombra', 'ritmo'];
+export const conPinata = (n) => n.tipo === 'arbol' && !n.sinfin && CON_PINATA.includes(n.modo) && !/^r1a[1-4]$/.test(n.id);
+export const CUERDA = 170;
+function moverPinata(m, dt) {
+  const j = m.j, n = m.nivel; let p = m.pin;
+  if (!p) {
+    if (m.terminado || m.fallo || m.ultima || m.salva || j.viaje || m.frenesi > 0) return;
+    p = m.pin = { est: 'viene', t: 0, x: j.x - (j.mira || 1) * 620, y: j.y - 760, ang: 0, va: 0, golpes: 0, frio: 0, forma: (n.region + +(n.id.match(/\d+$/)?.[0] || 0)) % 3, dulces: [], n: 0, dir: j.mira || 1 };
+    ev(m, 'pinata', { x: j.x, y: j.y });
+  }
+  if (p.est === 'fin') return;
+  p.t += dt; p.frio -= dt; const x0 = p.x;
+  if (p.est === 'viene' || p.est === 'esta') {
+    if (p.est === 'viene' && p.t > 1.5) p.est = 'esta';
+    if (j.estado !== 'aire' || p.est === 'viene') { p.mx = lim(j.x + (j.x > (n.x0 + n.x1) / 2 ? -110 : 110), n.x0 + 110, n.x1 - 110); p.my = j.y - 270 - CUERDA; }
+    const k = p.est === 'viene' ? 3.2 : 0.9; p.x += (p.mx - p.x) * Math.min(1, k * dt); p.y += (p.my - p.y) * Math.min(1, k * dt);
+    if (p.t > 17 || m.terminado || m.ultima) { p.est = 'seva'; p.t = 0; ev(m, 'pinataAdios', { x: p.x, y: p.y }); }
+  } else if (p.est === 'seva' || p.est === 'rota') { p.x += p.dir * 420 * dt; p.y -= 360 * dt; if (p.t > 2 && !p.dulces.length) p.est = 'fin'; }
+  p.va += (-26 * p.ang - 1.5 * p.va - (p.x - x0) / dt * 0.004) * dt; p.ang += p.va * dt;
+  const cx = (p.cx = p.x - Math.sin(p.ang) * CUERDA), cy = (p.cy = p.y + Math.cos(p.ang) * CUERDA);
+  if (p.est === 'esta' && p.frio <= 0 && j.estado === 'aire' && !j.viaje && !m.adios && !m.salva && Math.hypot(cx - j.x, cy - j.y + 55) < 98) {
+    const d = Math.abs(j.x - cx) > 6 ? Math.sign(j.x - cx) : -(j.mira || 1); p.golpes++; p.frio = 0.3; p.t = Math.min(p.t, 9); p.va += d * 5.5; p.tG = m.t;
+    if (!(m.frenesi > 0)) { j.vy = -880; j.vx = d * 130 + (Math.abs(m.ex) > 0.3 ? m.ex * 60 : 0); j.rayo = 0; j.flota = 0; j.aleteo = false; j.saltando = false; j.meta = null; }
+    m.tCombo = 0; m.puntos += 300 * p.golpes; if (!(m.frenesi > 0)) sumarJugo(m, 0.1); ev(m, 'pinataGolpe', { n: p.golpes, x: cx, y: cy });
+    if (p.golpes >= 3) {
+      p.est = 'rota'; p.t = 0; p.x1 = cx; if (m.cor !== undefined && m.cor < m.corTope) cura(m, cx, cy);
+      for (let i = 0; i < 12; i++) { const a = -Math.PI * (0.12 + 0.76 * (i / 11)); p.dulces.push({ i, x: cx, y: cy, vx: Math.cos(a) * (430 + (i % 3) * 130), vy: Math.sin(a) * 640 - 120, t: 0 }); }
+      ev(m, 'pinataRota', { x: cx, y: cy });
+    }
+  }
+  if (p.dulces.length) {
+    for (const q of p.dulces) {
+      q.t += dt; q.vy = Math.min(120, q.vy + 900 * dt); q.vx *= 1 - 1.6 * dt; const dx = j.x - q.x, dy = j.y - 55 - q.y, d = Math.hypot(dx, dy) || 1;
+      if (q.t > 0.8 && d < 165) { q.x += dx / d * 640 * dt; q.y += dy / d * 640 * dt; } q.x = lim(q.x + q.vx * dt, n.x0 + 30, n.x1 - 30); q.y += q.vy * dt;
+      if (q.t > 0.55 && d < 62) { q.fue = 1; p.n++; m.puntos += 100 * p.n; ev(m, 'dulce', { n: p.n, x: q.x, y: q.y }); if (p.n === 12) { m.puntos += 2000; ev(m, 'dulcesTodos', { x: j.x, y: j.y }); } } else if (q.t > 8) q.fue = 1;
+    }
+    p.dulces = p.dulces.filter((q) => !q.fue);
+  }
 }
 
 // Un jefe: sigue un recorrido, lanza cosas y pierde una vida con cada pisotón (o cocazo).

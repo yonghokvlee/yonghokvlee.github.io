@@ -30,7 +30,7 @@ for a in ['coati', 'capibara', 'rana', 'jaguar', 'armadillo', 'perezoso']:
     lamina(a, [r for r in de(a) if not r.endswith('cola.webp')], 4)
     if a + '/cola.webp' in todo: suelta(a + '/cola.webp', 4, False)
 lamina('frutas', de('frutas'), 2)
-lamina('cosas', [r for r in de('zonas') + de('bloques') + de('puertas') if os.path.basename(r) not in FRANJAS], 2)
+lamina('cosas', [r for r in de('zonas') + de('bloques') + de('puertas') + de('pinata') if os.path.basename(r) not in FRANJAS], 2)
 for r in de('zonas'):
     if os.path.basename(r) in FRANJAS: suelta(r, 2, True)
 lamina('sombreros', de('sombreros'), 3)

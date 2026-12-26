@@ -4,7 +4,7 @@ import sharp from 'sharp';
 
 const R = 'android/app/src/main/', M = R + 'AndroidManifest.xml', FONDO = '#35c0bd';
 let s = fs.readFileSync(M, 'utf8');
-s = s.replace('<activity', '<activity android:screenOrientation="userPortrait"')
+s = s.replace('<application', '<uses-permission android:name="android.permission.VIBRATE" />\n    <application').replace('<activity', '<activity android:screenOrientation="userPortrait"')
   .replace(/\s*<uses-permission android:name="android.permission.INTERNET" \/>/, ''); // todo viene adentro
 if (!s.includes('userPortrait') || s.includes('permission.INTERNET')) throw new Error('El manifiesto cambió: revisar ajustar.mjs');
 fs.writeFileSync(M, s);

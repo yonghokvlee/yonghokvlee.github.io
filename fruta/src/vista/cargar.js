@@ -75,6 +75,7 @@ function dibujitos() {
   hacer('estrella', 24, 24, (g) => { g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 5 : 11.5, a = (i * Math.PI) / 5 - Math.PI / 2; g.lineTo(12 + Math.cos(a) * r, 12 + Math.sin(a) * r); } g.fill(); });
   hacer('raya', 64, 8, (g) => { const d = g.createLinearGradient(0, 0, 64, 0); d.addColorStop(0, '#fff0'); d.addColorStop(1, '#fff'); g.fillStyle = d; g.beginPath(); g.moveTo(0, 4); g.lineTo(62, 0); g.lineTo(64, 4); g.lineTo(62, 8); g.fill(); });
   hacer('luz', 128, 128, (g) => { const d = g.createRadialGradient(64, 64, 0, 64, 64, 64); d.addColorStop(0, '#fff'); d.addColorStop(0.35, '#ffffff70'); d.addColorStop(1, '#fff0'); g.fillStyle = d; g.fillRect(0, 0, 128, 128); });
+  hacer('papelito', 16, 11, (g) => { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(1, 3); g.quadraticCurveTo(8, -1, 15, 2); g.lineTo(14, 9); g.quadraticCurveTo(7, 7, 2, 10); g.fill(); });
   // Brote que queda en la rama después de cortar la fruta
   hacer('brote', 40, 44, (g) => {
     g.lineWidth = 2.6; g.strokeStyle = '#4a2618'; g.lineJoin = 'round';

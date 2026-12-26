@@ -1,4 +1,5 @@
 // Menús y marcadores en HTML, encima del lienzo.
+import { toque } from './toque.js';
 import { turno } from './motor/mundo.js';
 import { L, cod, ponerIdioma, IDIOMAS, NOMBRE, nombreNivel } from './textos.js';
 import { G, guardar, borrar, anotar } from './guardar.js';
@@ -173,7 +174,7 @@ export class UI {
   secreto(...d) { (this.cola ||= []).push(d); if (!this.juego?.m || this.juego.m.terminado) this.sacaAviso(true); }
   sacaAviso(ya) {
     const m = this.juego?.m; if (!this.cola?.length || this.avisando || (!ya && (m.frenesi > 0 || this.tCartel > 0 || this.gTxt || this.hudEl.querySelector('.nota')))) return; const [nombre, nuevo, premio = '', sombrero] = this.cola.shift(), fin = m?.terminado; this.avisando = true;
-    this.av.innerHTML = `<div class="sec${fin ? ' abajo' : ' chico'}">${sombrero && nuevo ? `<img src="${img('sombreros/' + sombrero)}" alt="">` : ''}<div><small>${L.secreto}</small><div class="t">${nombre}</div>${premio ? `<small>${premio}</small>` : ''}</div></div>`;
+    this.av.innerHTML = `<div class="sec${fin && innerHeight >= 700 && innerHeight > innerWidth ? ' cima' : fin ? ' abajo' : ' chico'}">${sombrero && nuevo ? `<img src="${img('sombreros/' + sombrero)}" alt="">` : ''}<div><small>${L.secreto}</small><div class="t">${nombre}</div>${premio ? `<small>${premio}</small>` : ''}</div></div>`;
     const acaba = () => { this.av.innerHTML = ''; this.avisando = false; if (this.juego?.m?.terminado) this.sacaAviso(true); }; if (fin || !m) setTimeout(acaba, premio ? 2800 : 1900); else this.dura(this.av, premio ? 2.8 : 1.9, acaba);
   }
 
@@ -184,10 +185,10 @@ export class UI {
     const jg = this.juego; if (jg.fin || this.hablo) return; const mapa = jg.m.nivel.tipo === 'mapa', o = G.op;
     const aj = (k, t, on) => `<button class="ajuste" data-k="${k}" aria-pressed="${!!on}">${t}<i></i></button>`;
     this.hoja(L.pausa, `<button class="b" id="v">${L.volver}</button>${mapa ? `<div class="fila"><button class="b papel" id="a">${L.elegir}</button><button class="b papel" id="g">${L.x.sombreros}</button></div>` : `<div class="fila"><button class="b papel" id="r">${L.reiniciar}</button><button class="b papel" id="m">${L.mapa}</button></div>`}
-      <div class="ajustes">${aj('musica', L.musica, o.musica)}${aj('efectos', L.efectos, o.efectos)}${aj('guia', L.guiaLarga, o.guia)}</div><div class="lenguas">${Object.entries(IDIOMAS).map(([k, v]) => `<button data-i="${k}" aria-pressed="${k === cod}">${v.idioma}</button>`).join('')}</div>
+      <div class="ajustes">${aj('musica', L.musica, o.musica)}${aj('efectos', L.efectos, o.efectos)}${navigator.vibrate ? aj('vibra', L.x.vibra, o.vibra) : ''}${aj('guia', L.guiaLarga, o.guia)}</div><div class="lenguas">${Object.entries(IDIOMAS).map(([k, v]) => `<button data-i="${k}" aria-pressed="${k === cod}">${v.idioma}</button>`).join('')}</div>
       <div class="enlaces"><button id="c">${L.creditos}</button>${mapa ? `<button id="b" class="peligro">${L.borrar}</button>` : ''}</div>`, '');
     this.al('#v', () => this.vuelve()); this.al('#r', () => { if (jg.corrida) return SF.entrar(this, true); jg.pila = []; this.telon(() => jg.abrir(jg.m.nivel.id)); }); this.al('#m', () => { jg.pila = []; if (jg.corrida) SF.dejar(jg.corrida, jg.m); this.telon(() => jg.abrir(`r${jg.corrida ? G.mapa || 1 : jg.m.nivel.region}m`)); }); this.al('#a', () => this.telon(() => this.alElegir())); this.al('#g', () => this.gorros());
-    this.al('[data-k]', (b) => { const k = b.dataset.k; o[k] = o[k] ? 0 : 1; b.setAttribute('aria-pressed', !!o[k]); if (k !== 'guia') { volumen[k] = o[k]; ajustar(); } else jg.escena.op.guiaLarga = !!o[k]; guardar(); });
+    this.al('[data-k]', (b) => { const k = b.dataset.k; o[k] = o[k] ? 0 : 1; b.setAttribute('aria-pressed', !!o[k]); if (k === 'vibra') navigator.vibrate?.(o.vibra ? 40 : 0); else if (k !== 'guia') { volumen[k] = o[k]; ajustar(); } else jg.escena.op.guiaLarga = !!o[k]; guardar(); });
     this.al('[data-i]', (b) => { ponerIdioma(b.dataset.i); G.idioma = cod; guardar(); this.pausa(); });
     this.al('#c', () => this.creditos()); this.al('#b', () => { this.hoja(L.seguro, `<div class="fila"><button class="b papel" id="s">${L.si}</button><button class="b" id="n">${L.no}</button></div>`, ''); this.al('#n', () => this.pausa()); this.al('#s', () => { borrar(); location.reload(); }); });
   }
@@ -218,12 +219,13 @@ export class UI {
     const nuevo = !hecho(id), g = anotar(id, r, animal), n = nivelDe(id), z = n.region, va = n.tipo === 'viaje' && z <= 8, hoy = n.diario && marcarHoy(L.secretos), sig = va || n.diario || n.ladoB ? null : siguiente(id), hojaT = [n.tipo === 'arbol' || n.tipo === 'viaje' ? (n.objetivo && n.objetivo !== 'todas') || n.tipo === 'viaje' ? (n.viaje ? L.x.comidas(r.pide) : { cajas: L.x.rotas, pedido: L.x.servido, racha: L.x.collares }[n.objetivo] || L.x.llegaste) : L.hojas[0] : L.x.vencido, n.doradas || r.tieneDoradas || nivelDe(id).colgantes.some((c) => c.dorada) ? L.hojas[1] : L.x.limpio, n.rival ? L.x.ganaste : L.hojas[2](num(n.meta))];
     const titulo = n.rival ? (r.gano ? L.x.ganaste : L.x.perdiste) : n.tipo === 'arbol' && (!n.objetivo || n.objetivo === 'todas') ? L.hecho : { cima: L.x.llegaste, cajas: L.x.rotas, pedido: L.x.servido, racha: L.x.collares }[n.objetivo] || (va ? L.x.llegaste : L.x.vencido);
     tocar('victoria');
-    this.poner(`<div class="velo"><div class="papel-g res"><img class="gana" src="${cabezas[animal]}" alt=""><h2>${titulo}</h2><div class="hojas">${hojaT.map((t, i) => `<div class="${g.hojas[i] ? 'si' : 'no'}" style="--i:${i}"><img src="${img('arbol/hoja_premio')}" alt="">${t}</div>`).join('')}</div>
+    const baila = this.juego.escena?.festeja; this.poner(`<div class="velo${baila ? ' baila' : ''}"><div class="papel-g res"><img class="gana" src="${cabezas[animal]}" alt=""><h2>${titulo}</h2><div class="hojas">${hojaT.map((t, i) => `<div class="${g.hojas[i] ? 'si' : 'no'}" style="--i:${i}"><img src="${img('arbol/hoja_premio')}" alt="">${t}</div>`).join('')}</div>
       <div class="total">0</div>${g.record ? `<div class="record">${L.record}</div>` : ''}${r.contraMi !== undefined ? `<div class="contra${r.contraMi > 0 ? ' si' : ''}">${L.x.contraMi(Math.abs(r.contraMi), r.contraMi > 0)}</div>` : ''}<div><div class="desg"><span>${L.tiempo} · ${reloj(r.segundos)}</span><b>+${num(r.tiempo)}</b></div>${r.limpio ? `<div class="desg"><span>${L.limpio}</span><b>+${num(r.limpio)}</b></div>` : ''}</div>
       ${hoy?.length ? `<div class="rumor si"><b>${L.x.hoyPista}</b>${hoy[1][1]}</div>` : ''}<ol class="tabla"><h3>${L.mejor}</h3>${g.mejores.slice(0, hoy ? 1 : innerHeight < 700 ? 3 : 5).map((m, i) => `<li class="${i === g.puesto ? 'yo' : ''}"><i>${i + 1}</i><img src="${cabezas[m.a] || ''}" alt=""><span>${num(m.p)}</span>${reloj(m.s)}</li>`).join('')}</ol>
       <div class="fila"><button class="b papel" id="o">${L.otra}</button>${sig || va ? '' : `<button class="b" id="m">${L.mapa}</button>`}${sig || va ? `<button class="b" id="s">${L.sig}</button>` : ''}</div></div></div>`);
     const t = $('.total', this.capa); let k = 0; const f = () => { k = Math.min(1, k + 0.028); t.textContent = num(Math.round(r.puntos * (1 - (1 - k) ** 3))); if (k < 1 && t.isConnected) requestAnimationFrame(f); }; setTimeout(f, 300);
-    g.hojas.forEach((h, i) => { if (h) setTimeout(() => t.isConnected && nota(i * 2 + 2, 0.8), 250 + i * 220); });
+    g.hojas.forEach((h, i) => { if (h) setTimeout(() => { if (!t.isConnected) return; nota(i * 2 + 2, 0.8); toque('zas'); if (baila) { const e = this.juego.escena, o = this.juego.m.j; e.estallido('estrella', o.x + (i - 1) * 110, o.y - 130, 10, 420, { color: 0xffe14d, d: 0.8, e0: 1.2, roce: 1.5 }); } }, 300 + i * 320); });
+    if (baila) { const alto = innerHeight - $('.res', this.capa).offsetHeight; baila.sube = Math.max(0.12, 0.5 - (alto * 0.66) / innerHeight); this.hudEl.innerHTML = ''; }
     const jg = this.juego, mapa = async () => { const Z = z, de = n.ladoB || n.diario ? origenDe(id) : id, p = nivelDe(`r${Z}m`).puertas.find((q) => q.destino === de); if (p) G.mapaX[Z] = p.x + 110; guardar(); await jg.abrir(`r${Z}m`); this.alLlegar(jg, id, nuevo); };
     this.al('#o', () => this.telon(() => jg.abrir(id))); this.al('#m,#s', () => {
       if (id === 'r8c' && nuevo) return this.telon(() => this.alFinal()); if (!nuevo || !(platoDe(id) || id === `r${z}c`)) return this.telon(mapa);

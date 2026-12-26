@@ -208,3 +208,8 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 .contra { align-self: center; margin: 2px auto; padding: 4px 14px 6px; border-radius: 14px; background: #dfeaf0; font-weight: 700; text-align: center; } .contra.si { background: #ffe14d; }
 /* Los collares ya hechos */
 .collares { display: inline-flex; gap: 4px; margin-left: 7px; vertical-align: middle; } .collares i { width: 13px; height: 13px; border-radius: 50%; border: 3px solid var(--tinta); background: rgba(255, 244, 220, .45); } .collares i.si { background: #ffd83a; }
+
+/* Resultado con baile: la hoja sube desde abajo y el animal celebra arriba */
+.velo.baila { background: linear-gradient(transparent 30%, rgba(46, 22, 14, .55) 62%); align-items: end; } .velo.baila .res { margin-top: 0; animation: subeHoja .42s cubic-bezier(.2, 1.25, .4, 1) both; } .velo.baila .gana { display: none; } @keyframes subeHoja { from { transform: translateY(70%); opacity: 0; } }
+.sec.cima { position: fixed; top: calc(var(--st) + 14px); display: flex; align-items: center; gap: 14px; padding: 8px 22px 12px; } .sec.cima img { height: 48px; } .sec.cima .t { font-size: 25px; }
+.velo.baila .fila { flex-wrap: nowrap; } .velo.baila .fila .b { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; font-size: 22px; } .velo.baila .fila .b:last-child { flex-grow: 1.35; }

@@ -3,10 +3,11 @@ import { Container, Sprite, TilingSprite, NineSliceSprite, Graphics, AlphaFilter
 import { T, datos } from './cargar.js';
 import { Marioneta, Vecino } from './rig.js';
 import { animarJefe } from './jefes.js';
-import { alturaEn, fase, RAYO } from '../motor/mundo.js';
+import { alturaEn, fase, RAYO, CUERDA } from '../motor/mundo.js';
 import { donde } from '../fantasma.js';
 
 const lerp = (a, b, t) => a + (b - a) * t, S = Math.sin;
+export const COLORES = [0xff4f7a, 0xffc928, 0x36b6e8, 0x6fc94a, 0xb06be0];
 export const VECINO = { 1: 'cangrejo', 2: 'cabra', 3: 'nutria', 4: 'murcielago', 5: 'colibri', 6: 'tapir', 7: 'iguana', 8: 'buho' };
 export const JEFE = { 2: 'jefe2_brocoli', 3: 'jefe3_cebollas', 4: 'jefe4_remolacha', 5: 'jefe5_berenjena', 6: 'jefe6_chiles', 7: 'jefe7_tren', 8: 'jefe8_repollo' };
 const BANDA = [['bigote'], ['lazo', 'lagrimas'], ['chupete', 'flotador']], MUSICOS = [['guitarra', 'gafas'], ['tambor'], ['maraca_i', 'maraca_d']];
@@ -92,7 +93,20 @@ export class Extras {
     this.dibujarTiros();
     if (this.torre) this.dibujarTorre(dt, t); if (this.ladr) this.dibujarLadrones(dt, t); if (this.som) this.dibujarSombra(dt, t);
     if (this.pan) this.dibujarPanza(dt); if (this.ray) this.dibujarNube(dt);
+    if (m.pin && m.pin.est !== 'fin') this.dibujarPinata(dt); else if (this.pi) { this.pi.destroy({ children: true }); this.pi = null; }
     if (this.osc) this.dibujarNoche(t);
+  }
+  // Tuca, la cuerda y la piñata; después, los dulces que caen girando.
+  dibujarPinata(dt) {
+    const { m, e } = this, p = m.pin, t = this.t;
+    if (!this.pi) {
+      const c = (this.pi = new Container()), v = (c.tuca = new Vecino('tuca_vuelo')), g = (c.cuerda = new Graphics()), q = datos['pinata/pinata'][['estrella', 'burro', 'pez'][p.forma]], s = (c.s = new Sprite(T['pinata/' + q.img])); s.anchor.set(q.px / q.w, q.py / q.h); c.tam = 205 / Math.max(s.texture.width, s.texture.height); c.lado = p.dir; c.alza = q.py / q.h * 0.6; c.dulces = []; c.addChild(g, s, v.raiz); (this.osc ? e.cFrente : e.cJug).addChildAt(c, 0); v.raiz.scale.set(0.95 * p.dir, 0.95);
+    }
+    const c = this.pi, v = c.tuca, cansada = p.golpes ? S(t * 40) * Math.max(0, 0.5 - (m.t - p.tG)) * 14 : 0, tx = p.x + cansada, ty = p.y + S(t * 5) * 7; for (const k of ['ala_cerca', 'ala_lejos']) if (v.p[k]) v.p[k].rot = S(t * 24) * 0.7; v.raiz.position.set(tx, ty + 40); v.aplicar();
+    const viva = p.est !== 'rota', u = p.tG ? Math.min(1, (m.t - p.tG) / 0.35) : 1, k = 1 + S(u * Math.PI) * 0.28; c.s.visible = viva; c.cuerda.clear();
+    if (viva) { const X = p.cx, Y = p.cy - 70; c.s.position.set(X, Y); c.s.rotation = p.ang * 1.4; c.s.scale.set(c.tam * k * c.lado, c.tam * (2 - k)); c.cuerda.moveTo(tx, ty + 6).quadraticCurveTo((tx + X) / 2 + p.va * 3, (ty + Y) / 2, X, Y).stroke({ width: 9, color: 0x4a2618, cap: 'round' }).moveTo(tx, ty + 6).quadraticCurveTo((tx + X) / 2 + p.va * 3, (ty + Y) / 2, X, Y).stroke({ width: 4, color: 0xf2d9a0, cap: 'round' }); if (p.golpes && Math.random() < dt * 9 * p.golpes) e.chispa('papelito', X + (Math.random() - 0.5) * 90, Y + 60, { color: COLORES[Math.floor(Math.random() * 5)], g: 300, vx: (Math.random() - 0.5) * 120, d: 1, giro: 8, e1: 0.8 }); }
+    for (const q of p.dulces) { let s = c.dulces[q.i]; if (!s) { s = c.dulces[q.i] = new Sprite(T[`pinata/dulce${(q.i % 4) + 1}.webp`]); s.anchor.set(0.5); s.tam = 58 / Math.max(s.texture.width, s.texture.height); c.addChild(s); } s.position.set(q.x, q.y); s.rotation = S(t * 3 + q.i) * 0.6; const f = Math.min(1, q.t * 5) * (q.t > 6.5 ? 0.6 + 0.4 * S(q.t * 18) : 1); s.scale.set(s.tam * f); s.vivo = t; }
+    for (const s of c.dulces) if (s) s.visible = s.vivo === t;
   }
   ponerFantasma(f) { const q = (this.fan = new Marioneta(f.a)); this.fanD = f; q.raiz.alpha = 0.42; q.raiz.tint = 0xbfe8ff; this.e.cJug.addChildAt(q.raiz, 0); }
   moverFantasma(dt) {

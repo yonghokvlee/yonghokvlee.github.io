@@ -226,9 +226,9 @@ export class Escena {
     this.dibujarSueltas();
     if (this.resorte) { this.rAbre = lerp(this.rAbre, m.resorte ? 1 : 0, 1 - Math.exp(-5 * dt)); const u = m.tResorte ? t - (this.rT ||= t) : 9; if (!m.tResorte || m.tResorte !== this.rV) { this.rV = m.tResorte; this.rT = t; } const k = m.tResorte && u < 0.9 ? Math.sin(u * 22) * Math.exp(-u * 5) * 0.7 : Math.sin(t * 3) * 0.06; this.rFlor.scale.set(1.6 * this.rAbre * (1 - k * 0.5), 0.95 * this.rAbre * (1 + k)); this.rFlor.y = -36 - k * 22; }
     // Animal
-    const e = { estado: m.nivel.viaje ? 'suelo' : j.estado, vx: m.nivel.viaje ? 0 : j.vx, vy: j.vy, ex: entrada?.x || 0, quieto: j.quieto, resbala: j.efecto === 'resbala', melena: j.efecto === 'melena', reaccion: this.reaccion, tr: this.tr, dr: this.dr };
+    const e = { estado: m.nivel.viaje || this.festeja ? 'suelo' : j.estado, vx: m.nivel.viaje ? 0 : j.vx, vy: j.vy, ex: entrada?.x || 0, quieto: j.quieto, resbala: j.efecto === 'resbala', melena: j.efecto === 'melena', reaccion: this.reaccion, tr: this.tr, dr: this.dr };
     let suelta = 0;
-    if (j.estado === 'colgado') { e.justo = balanceo(m, j.colg).justo; this.giro = 0; this.vGiro = 0; }
+    if (this.festeja) { this.giro = this.vGiro = 0; this.confeti(dt); } else if (j.estado === 'colgado') { e.justo = balanceo(m, j.colg).justo; this.giro = 0; this.vGiro = 0; }
     else if (j.estado === 'aire' && this.vGiro) { this.giro += this.vGiro * dt; if (Math.abs(this.giro) >= Math.PI * 2) { this.giro = 0; this.vGiro = 0; } }
     else { this.giro = lerp(this.giro, 0, 1 - Math.exp(-20 * dt)); if (j.estado === 'suelo') { this.vGiro = 0; this.giro = 0; } }
     e.giro = this.giro * 1;
@@ -288,12 +288,14 @@ export class Escena {
       } else this.gesto(o, c, j, t);
     }
   }
+  // Al terminar el árbol: el animal baila en grande y llueve papel picado.
+  confeti(dt) { this.tConf = (this.tConf || 0) + dt; while (this.tConf > 0.05) { this.tConf -= 0.05; const w = this.vw / this.cam.z, h = this.vh / this.cam.z; this.chispa('papelito', this.cam.x + (Math.random() - 0.5) * w, this.cam.y - h * 0.52, { color: [0xff4f7a, 0xffc928, 0x36b6e8, 0x6fc94a, 0xb06be0][Math.floor(Math.random() * 5)], vx: (Math.random() - 0.5) * 90, vy: 150 + Math.random() * 130, d: 2.6, e0: 1.1, e1: 1, giro: (Math.random() - 0.5) * 9 }); } }
   // El frenesí: el cielo da vueltas de colores y el animal deja un rastro de jugo.
   fiesta(dt) {
-    const f = this.m.frenesi > 0, j = this.m.j; this.fA = lerp(this.fA || 0, f ? Math.min(1, this.m.frenesi * 1.5) : 0, 1 - Math.exp(-(f ? 12 : 6) * dt)); if (this.fA < 0.02) { if (this.rayos) this.rayos.visible = false; return; }
+    const f = this.m.frenesi > 0 || !!this.festeja, j = this.m.j; this.fA = lerp(this.fA || 0, this.festeja ? 0.85 : f ? Math.min(1, this.m.frenesi * 1.5) : 0, 1 - Math.exp(-(f ? 12 : 6) * dt)); if (this.fA < 0.02) { if (this.rayos) this.rayos.visible = false; return; }
     if (!this.rayos) { const g = this.rayos = new Graphics(), N = 14; for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, b = a + Math.PI / N; g.poly([0, 0, Math.cos(a) * 1500, Math.sin(a) * 1500, Math.cos(b) * 1500, Math.sin(b) * 1500]).fill([0xffe14d, 0xff8ac0, 0xff9a2e, 0xb6e34a][i % 4]); } this.fondo.addChild(g); }
     const [x, y] = this.aPantalla(j.x, j.y - 60), g = this.rayos; g.visible = true; g.alpha = this.fA * 0.34; g.rotation = this.t * 0.9; g.position.set(x / this.esc, y / this.esc);
-    if (f) { const C = [0xffe14d, 0xff8ac0, 0xffffff, 0xb6e34a, 0xff9a2e]; this.nCh = (this.nCh || 0) + 1; if (this.nCh % 2) this.chispa('estrella', j.x - j.vx * 0.06 + (Math.random() - 0.5) * 30, j.y - 40 - j.vy * 0.06, { color: C[Math.floor(Math.random() * 5)], vx: -j.vx * 0.12, vy: -j.vy * 0.12, d: 0.55, e0: 1.5, giro: 6 }); this.jug.cont.tint = 0xffffff; this.brillo.visible = true; this.brillo.position.set(j.x, j.y - 50); this.brillo.tint = 0xffffff; this.brillo.alpha = 0.95; this.brillo.scale.set(300 / this.brillo.texture.width); }
+    if (f && !this.festeja) { const C = [0xffe14d, 0xff8ac0, 0xffffff, 0xb6e34a, 0xff9a2e]; this.nCh = (this.nCh || 0) + 1; if (this.nCh % 2) this.chispa('estrella', j.x - j.vx * 0.06 + (Math.random() - 0.5) * 30, j.y - 40 - j.vy * 0.06, { color: C[Math.floor(Math.random() * 5)], vx: -j.vx * 0.12, vy: -j.vy * 0.12, d: 0.55, e0: 1.5, giro: 6 }); this.jug.cont.tint = 0xffffff; this.brillo.visible = true; this.brillo.position.set(j.x, j.y - 50); this.brillo.tint = 0xffffff; this.brillo.alpha = 0.95; this.brillo.scale.set(300 / this.brillo.texture.width); }
   }
   gesto(o, c, j, t) {
     o.g.visible = !c.fuera || c.fuera < 0.001;
@@ -331,11 +333,12 @@ export class Escena {
     // Al apuntar, la cámara se adelanta hacia donde se va a caer.
     const lz = this.luz2 ||= { x: 0, y: 0, z: 1 }, k3 = 1 - Math.exp(-3.5 * dt), q = this.mira, lx = q ? Math.max(-150, Math.min(150, (q[0] - j.x) * 0.38)) : 0, ly = q ? Math.max(-190, Math.min(120, (q[1] - j.y + 80) * 0.38)) : 0;
     lz.x = lerp(lz.x, lx, k3); lz.y = lerp(lz.y, ly, k3); mx += lz.x; my += lz.y;
+    if (this.festeja) { mx = j.x; my = j.y - 70 + vh * (this.festeja.sube ?? 0.27); }
     if (this.ver?.t > 0) { this.ver.t -= dt; mx = this.ver.o.x; my = this.ver.o.y - 120; } // presenta al jefe
     c.x = ya ? mx : lerp(c.x, mx, 1 - Math.exp(-4.2 * dt)); c.y = ya ? my : lerp(c.y, my, 1 - Math.exp(-(j.vy > 500 ? 9 : 5) * dt));
     const lim = (v, a, b) => (a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)));
     c.x = lim(c.x, n.x0 - 40 + vw / 2, n.x1 + 40 - vw / 2);
-    const bajo = (this.piso = lerp(this.piso ?? 0, alturaEn(m.sup[0], Math.max(n.x0, Math.min(n.x1, c.x))) ?? 0, ya ? 1 : 0.1)) + 205 - vh / 2; c.y = Math.min(bajo, Math.max(n.y0 - 260 + vh / 2, c.y));
+    const bajo = (this.piso = lerp(this.piso ?? 0, alturaEn(m.sup[0], Math.max(n.x0, Math.min(n.x1, c.x))) ?? 0, ya ? 1 : 0.1)) + 205 - vh / 2; if (!this.festeja) c.y = Math.min(bajo, Math.max(n.y0 - 260 + vh / 2, c.y));
     c.golpe = Math.max(0, c.golpe - dt * 3); const k = c.golpe * c.golpe * 14, sx = Math.sin(this.t * 71) * k, sy = Math.cos(this.t * 83) * k;
     const e = this.esc * c.z;
     this.sobre?.scale.set(e); this.sobre?.position.set(this.app.screen.width / 2 - (c.x + sx) * e, this.app.screen.height / 2 - (c.y + sy) * e);
