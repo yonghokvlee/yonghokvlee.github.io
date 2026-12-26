@@ -11,8 +11,14 @@ appId: com.yonghokvlee.pidevias
 - waitForAnimationToEnd: { timeout: 4000 }
 - takeScreenshot: 1b-inicio-nuevo
 - tapOn: { id: "arrancar" }
-- extendedWaitUntil: { visible: { id: "contestar" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "pasar" }, timeout: 15000 }
 - takeScreenshot: 2-hoja
+- repeat:
+    times: 8
+    while: { notVisible: { id: "contestar" } }
+    commands:
+      - tapOn: { id: "pasar", optional: true }
+- extendedWaitUntil: { visible: { id: "contestar" }, timeout: 15000 }
 - tapOn: { id: "contestar" }
 - extendedWaitUntil: { visible: { id: "salir" }, timeout: 15000 }
 - takeScreenshot: 2b-primera-pregunta
@@ -32,13 +38,23 @@ appId: com.yonghokvlee.pidevias
 - extendedWaitUntil: { visible: { id: "puntos" }, timeout: 15000 }
 - waitForAnimationToEnd: { timeout: 5000 }
 - takeScreenshot: 4-inicio
+- tapOn: { id: "ir-temas" }
 - scrollUntilVisible: { element: { id: "hoja-paso" }, direction: DOWN }
 - tapOn: { id: "hoja-paso" }
-- extendedWaitUntil: { visible: { id: "contestar" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "pasar" }, timeout: 15000 }
 - waitForAnimationToEnd: { timeout: 4000 }
 - takeScreenshot: 5-hoja-paso
+# El botón de atrás del teléfono regresa una tarjeta; desde la primera, vuelve a la lista.
+- tapOn: { id: "pasar" }
 - back
-- scrollUntilVisible: { element: { id: "ir-guantera" }, direction: DOWN }
+- assertVisible: { id: "tarjeta" }
+- back
+- extendedWaitUntil: { visible: { id: "hoja-paso" }, timeout: 15000 }
+- tapOn: { id: "a-inicio" }
+- extendedWaitUntil: { visible: { id: "ir-mas" }, timeout: 15000 }
+- takeScreenshot: 5b-inicio
+- tapOn: { id: "ir-mas" }
+- extendedWaitUntil: { visible: { id: "ir-guantera" }, timeout: 15000 }
 - tapOn: { id: "ir-guantera" }
 - tapOn: { id: "hoja-multas" }
 - tapOn: { id: "buscar" }

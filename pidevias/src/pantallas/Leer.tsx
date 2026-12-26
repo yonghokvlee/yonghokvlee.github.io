@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { BackHandler, Pressable, ScrollView, View } from 'react-native';
 import type { Estado } from '../guardado.ts';
 import type { Item } from '../data/tipos.ts';
 import { hecha, tanda, type HojaLista } from '../motor.ts';
@@ -31,6 +31,8 @@ export function Leer({ e, h, w, alto, alSalir, contestar }: { e: Estado; h: Hoja
   const listo = caja > 0 && uno.every((_, k) => altos[k] !== undefined);
   const tarjetas = useMemo(() => (listo ? repartir(uno, uno.map((_, k) => altos[k]), (p) => { const x = h.p[p]; return x.k === 'tabla' && !!x.t; }, caja - 26) : []), [listo, uno, altos, caja, h]);
   const va = Math.min(n, Math.max(0, tarjetas.length - 1)), ultima = listo && va === tarjetas.length - 1, atras = () => (lista ? setLista(false) : va ? setN(va - 1) : alSalir());
+  // El botón de atrás del teléfono también regresa una tarjeta; en la primera, sale del tema.
+  useEffect(() => { if (!lista && !va) return; const s = BackHandler.addEventListener('hardwareBackPress', () => { atras(); return true; }); return () => s.remove(); }, [lista, va]);
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
       <Barra t={h.t[deTres(i)]} alSalir={atras} />
