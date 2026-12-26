@@ -319,9 +319,10 @@ export class Escena {
     if (c && c.clase === 'fruta' && justo) { const r = 40 + Math.sin(this.t * 9) * 4; g.circle(c.x, c.y, r).stroke({ width: 9, color: 0x4a2618, alpha: 0.5 }).circle(c.x, c.y, r).stroke({ width: 5, color }); }
   }
   camara(dt, ya) {
-    const m = this.m, j = m.j, c = this.cam, n = m.nivel; c.z = lerp(c.z, c.tz, 1 - Math.exp(-(c.vel || 6) * dt));
+    const m = this.m, j = m.j, c = this.cam, n = m.nivel; let zJ = 1; const J = m.jefe && !m.terminado && m.jefe.vidas > 0 && !(this.ver?.t > 0) && !m.adios ? m.jefe : null; if (J) zJ = Math.max(0.7, Math.min(1, this.vw / (Math.abs(J.x - j.x) + 330))); c.z = lerp(c.z, c.tz * zJ, 1 - Math.exp(-(c.vel || 6) * dt));
     const vw = this.vw / c.z, vh = this.vh / c.z;
     let mx = j.x + j.mira * 50 + j.vx * 0.12, my = j.y - 90 - vh * 0.1 + Math.max(-40, Math.min(150, j.vy * 0.13));
+    if (J) mx += Math.max(-1, Math.min(1, (J.x - j.x) / 400)) * vw * 0.22; // el jefe siempre a la vista
     // Al apuntar, la cámara se adelanta hacia donde se va a caer.
     const lz = this.luz2 ||= { x: 0, y: 0, z: 1 }, k3 = 1 - Math.exp(-3.5 * dt), q = this.mira, lx = q ? Math.max(-150, Math.min(150, (q[0] - j.x) * 0.38)) : 0, ly = q ? Math.max(-190, Math.min(120, (q[1] - j.y + 80) * 0.38)) : 0;
     lz.x = lerp(lz.x, lx, k3); lz.y = lerp(lz.y, ly, k3); mx += lz.x; my += lz.y;
@@ -329,7 +330,7 @@ export class Escena {
     c.x = ya ? mx : lerp(c.x, mx, 1 - Math.exp(-4.2 * dt)); c.y = ya ? my : lerp(c.y, my, 1 - Math.exp(-(j.vy > 500 ? 9 : 5) * dt));
     const lim = (v, a, b) => (a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)));
     c.x = lim(c.x, n.x0 - 40 + vw / 2, n.x1 + 40 - vw / 2);
-    const bajo = (this.piso = lerp(this.piso ?? 0, alturaEn(m.sup[0], Math.max(n.x0, Math.min(n.x1, c.x))) ?? 0, ya ? 1 : 0.1)) + 205 - vh / 2; c.y = Math.max(n.y0 - 260 + vh / 2, Math.min(bajo, c.y));
+    const bajo = (this.piso = lerp(this.piso ?? 0, alturaEn(m.sup[0], Math.max(n.x0, Math.min(n.x1, c.x))) ?? 0, ya ? 1 : 0.1)) + 205 - vh / 2; c.y = Math.min(bajo, Math.max(n.y0 - 260 + vh / 2, c.y));
     c.golpe = Math.max(0, c.golpe - dt * 3); const k = c.golpe * c.golpe * 14, sx = Math.sin(this.t * 71) * k, sy = Math.cos(this.t * 83) * k;
     const e = this.esc * c.z;
     this.sobre?.scale.set(e); this.sobre?.position.set(this.app.screen.width / 2 - (c.x + sx) * e, this.app.screen.height / 2 - (c.y + sy) * e);

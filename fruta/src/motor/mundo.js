@@ -63,7 +63,7 @@ export function alturaEn(s, x) {
 }
 
 // Tres corazones por árbol; los dos primeros y las carreras tras los pepinos no tienen: ahí se aprende.
-export const vidas = (n) => (n.sinfin || !['arbol', 'jefe'].includes(n.tipo) || n.id === 'r1a1' || n.id === 'r1a2' ? 0 : n.modo === 'altura' || n.region === 8 && n.tipo === 'jefe' ? 5 : n.modo === 'suelo' ? 4 : 3);
+export const vidas = (n) => (n.sinfin || !['arbol', 'jefe'].includes(n.tipo) || n.id === 'r1a1' || n.id === 'r1a2' ? 0 : n.modo === 'altura' ? 6 : n.modo === 'bajada' || n.region === 8 && n.tipo === 'jefe' ? 5 : n.modo === 'suelo' ? 4 : 3);
 
 export function crearMundo(nivel, animal = 'coati') {
   const a = ANIMALES[animal] || {};
@@ -97,6 +97,7 @@ export function crearMundo(nivel, animal = 'coati') {
   const v = vidas(nivel); if (v) { mundo.cor = mundo.corTope = v; mundo.cuentaCor = 0; mundo.paga = 1e9; mundo.hab.oro = 1; }
   if (nivel.torre) mundo.torre = [];
   if (nivel.ladron) mundo.ladrones = Array.from({ length: nivel.ladron }, (_, i) => ({ i, est: 'fuera', t: 5 + i * 5, x: 0, y: 0, c: null, saco: [] }));
+  else if (v && nivel.tipo === 'arbol' && !nivel.sinfin && !nivel.marea && ['normal', 'suelo', 'ritmo', 'noche', 'madura', 'vivo'].includes(nivel.modo) && !(nivel.region === 1 && /a[1-4]$/.test(nivel.id))) mundo.ladrones = [{ i: 0, est: 'fuera', siesta: 1, t: 1e9, x: 0, y: 0, c: null, saco: [] }];
   if (nivel.sombra) { mundo.rastro = []; mundo.sombra = null; }
   mundo.maxOrden = Math.max(0, ...mundo.colg.map((c) => c.orden || 0));
   mundo.total = mundo.colg.filter((c) => c.clase === 'fruta' && !c.extra).length;
@@ -345,7 +346,7 @@ function morderVerdura(m, c) {
   if (v.efecto === 'fuego') { j.vx = j.mira * 700; j.vy = -500; }
   const seg = m.seguidas[c.verdura];
   // A la tercera seguida ya no duele: es a propósito y abre un secreto.
-  if (seg < 2) { duele(m); perderFrutas(m, pierde(m)); } else { m.combo = 0; }
+  if (seg < 2) { m.culpa = ['verdura', c.verdura]; duele(m); perderFrutas(m, pierde(m)); } else { m.combo = 0; }
   ev(m, 'puaj', { c, verdura: c.verdura, seguidas: seg, x: c.x, y: c.y });
   if (seg === 3) ev(m, 'secreto', { cual: c.verdura });
 }
@@ -360,7 +361,7 @@ function duele(m) {
   if (m.yaSalvo || !['arbol', 'jefe'].includes(m.nivel.tipo)) { m.fallo = true; ev(m, 'falla', {}); } else { m.yaSalvo = true; m.salva = { n: 0, t: 0 }; ev(m, 'ultimoSalto', { x: m.j.x, y: m.j.y }); }
 }
 function salvar(m, dt) {
-  const q = m.salva, j = m.j; if (!q.t) { if (j.colg) soltarColgante(m); j.viaje = null; j.estado = 'aire'; j.sup = null; j.vy = -1500; j.vx *= 0.4; j.tAire = 9; j.efecto = null; j.tEfecto = 0; j.flota = 0; for (let i = 0; i < 9; i++) m.sueltas.push({ c: null, fruta: ['banana', 'mango', 'coco'][i % 3], x: j.x + (i % 2 ? 1 : -1) * (40 + i * 30), y: j.y - 230 - i * 62, vx: 0, vy: -420, vida: 6, espera: 0, leve: true }); }
+  const q = m.salva, j = m.j; if (!q.t) { if (j.colg) soltarColgante(m); j.viaje = null; j.estado = 'aire'; j.sup = null; j.vy = -1500; j.vx *= 0.4; j.tAire = 9; j.efecto = null; j.tEfecto = 0; j.flota = 0; for (let i = 0; i < 9; i++) m.sueltas.push({ c: null, fruta: ['banana', 'mango', 'coco'][i % 3], x: j.x + (i % 2 ? 1 : -1) * (125 + i * 24), y: j.y - 210 - i * 58, vx: 0, vy: -420, vida: 6, espera: 0, leve: true }); }
   q.t += dt; j.invul = 0.4; if (j.vy > 380) j.vy = 380; if (m.terminado) { m.salva = null; m.cor = 1; return; }
   if (q.n >= 3) { m.salva = null; j.invul = 1.5; cura(m, j.x, j.y - 80); ev(m, 'salvado', { x: j.x, y: j.y - 80 }); } else if (q.t > 0.3 && (j.estado === 'suelo' || q.t > 12)) { m.salva = null; m.fallo = true; ev(m, 'falla', {}); }
 }
@@ -369,7 +370,7 @@ function cura(m, x, y) { m.curas = (m.curas || 0) + 1; m.cor = Math.min(m.corTop
 function golpear(m, x, n = pierde(m)) {
   const j = m.j;
   if (j.invul > 0 || j.viaje || m.frenesi > 0) return;
-  duele(m);
+  m.culpa = [m.jefe ? 'jefe' : m.sombra ? 'sombra' : 'golpe']; duele(m);
   if (j.colg) soltarColgante(m);
   j.invul = m.cor === undefined ? 1.3 : 2.1; j.estado = 'aire'; j.sup = null; j.vy = -620; j.vx = (j.x < x ? -1 : 1) * 330; j.tAire = 9; j.flota = 0; j.rayo = 0;
   perderFrutas(m, n);
@@ -612,6 +613,7 @@ function moverColgantes(m, dt) {
     if (j.estado === 'suelo' && !c.bajo && d > r * 0.8) continue;
     if (d < r && d < dm) { dm = d; mejor = c; }
   }
+  if (j.viaje && !j.viaje.tuca) return; // el agua que lo avienta no le regala fruta
   if (mejor) { enganchar(m, mejor); return; }
   // Imán suave: si una fruta queda casi al alcance, el cuerpo se arrima un poco.
   if (j.estado !== 'aire' || j.rayo > 0) return;
@@ -817,6 +819,8 @@ function entregar(m, dt) {
 function moverLadrones(m, dt) {
   const j = m.j, z = m.nivel.region; if (m.terminado || m.ultima) return;
   for (const l of m.ladrones) {
+    if (l.siesta && l.est === 'fuera') l.t = m.t - Math.max(m.ultimaFruta, m.tRobo || 0) > 9 && m.frutas > 1 ? 0 : 1e9; // en un árbol tranquilo solo viene cuando uno se duerme
+    if (l.siesta) m.tRobo = l.est === 'fuera' ? m.tRobo : m.t;
     l.t -= dt; const ocupadas = m.ladrones.filter((q) => q !== l && q.est !== 'fuera').map((q) => q.c);
     const elegir = () => {
       let q = null, d = 1e9; const libres = l.saco.length < 4; for (const c of m.colg) {
@@ -825,7 +829,7 @@ function moverLadrones(m, dt) {
       } return q;
     };
     if (l.est === 'fuera') { if (l.t > 0 || m.frutas < 2) continue; const c = elegir(); if (!c) { l.t = 1; continue; } l.x = c.x < m.nivel.ancho / 2 ? -80 : m.nivel.ancho + 80; l.y = c.y - 250; l.c = c; l.est = 'vuela'; l.x0 = l.x; l.y0 = l.y; l.d = l.t = 1.3; ev(m, 'ladronEntra', { x: c.x, y: c.y }); continue; }
-    if (l.est === 'cae') { l.vy += 1900 * dt; l.y += l.vy * dt; l.x += l.vx * dt; if (l.t <= 0) { l.est = 'fuera'; l.t = Math.max(4, 8 - z * 0.4); l.c = null; } continue; }
+    if (l.est === 'cae') { l.vy += 1900 * dt; l.y += l.vy * dt; l.x += l.vx * dt; if (l.t <= 0) { l.est = 'fuera'; l.t = l.siesta ? 1e9 : Math.max(4, 8 - z * 0.4); l.c = null; } continue; }
     if (l.est === 'vuela') { const u = Math.min(1, 1 - l.t / l.d); l.x = l.x0 + (l.c.x - l.x0) * u; l.y = l.y0 + (l.c.y - l.y0) * u - Math.sin(u * Math.PI) * 170; if (u >= 1) { l.est = 'cuelga'; l.t = l.d = Math.max(1.7, 3 - z * 0.14); } }
     else { l.x = l.c.x; l.y = l.c.y; if (l.t <= 0) {
       if (!l.c.tomado && !l.c.suelta && j.colg !== l.c && l.saco.length < 4) { l.c.tomado = l.c.robada = true; l.saco.push(l.c); ev(m, 'robo', { c: l.c, n: l.saco.length, x: l.x, y: l.y }); }
@@ -864,7 +868,7 @@ function moverMarea(m, dt) {
     let mejor = null, d = 1e9; for (const s of m.sup) { if (s.tipo !== 'rama' || s.quiebra || s.meta) continue; const x = (s.p[0][0] + s.p.at(-1)[0]) / 2, y = alturaEn(s, x), e = Math.abs(x - j.x) * 0.5 + (q.y - y); if (y < q.y - 90 && e < d) { d = e; mejor = [x, y]; } }
     if (m.refugio && (!q.v || m.refugio[1] < q.y - 60)) mejor = m.refugio; // vuelve a la última rama pisada: mojarse nunca adelanta
     if (mejor) j.viaje = { t: 0, d: 0.7 + d / 3000, x0: j.x, y0: j.y, x1: mejor[0], y1: mejor[1] - 12, yc: Math.min(j.y, mejor[1]) - 380 }; else j.vy = -1500;
-    duele(m); perderFrutas(m, q.v ? pierde(m) : 1); m.quemadas = (m.quemadas || 0) + 1; ev(m, 'marea', { x: j.x, y: j.y });
+    m.culpa = [q.tipo]; duele(m); perderFrutas(m, q.v ? pierde(m) : 1); m.quemadas = (m.quemadas || 0) + 1; ev(m, 'marea', { x: j.x, y: j.y });
   }
 }
 

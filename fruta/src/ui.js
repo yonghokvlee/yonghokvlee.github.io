@@ -13,7 +13,7 @@ import { CREDITOS, LICENCIAS } from './creditos.js';
 const IMG = import.meta.glob(['../arte/frutas/*.webp', '../arte/arbol/{hoja_premio,canasta}.webp', '../arte/{coati,capibara,rana,jaguar,armadillo,perezoso}/{cabeza,cara_feliz}.webp', '../arte/sombreros/*.webp', '../arte/bloques/fragil.webp'], { eager: true, query: '?url', import: 'default' });
 import TUCA from '../arte/tuca/cabeza.webp?url';
 const POSTAL = import.meta.glob('../arte/postales/*.webp', { eager: true, query: '?url', import: 'default' });
-const img = (r) => IMG[`../arte/${r}.webp`];
+export const img = (r) => IMG[`../arte/${r}.webp`];
 const $ = (s, p = document) => p.querySelector(s);
 const svg = (d, w = 2.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const PAUSA = svg('<path d="M7 5v14M17 5v14"/>', 5), LIBRO = svg('<path d="M4 5.500C7 4 10 4.500 12 6.500c2-2 5-2.500 8-1V19c-3-1.200-6-1-8 1-2-2-5-2.200-8-1zM12 6.500V20"/>'),

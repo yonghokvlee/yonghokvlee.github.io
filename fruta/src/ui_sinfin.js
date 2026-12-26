@@ -4,6 +4,7 @@ import { SINFIN } from './historia_sinfin.js';
 import { G, guardar } from './guardar.js';
 import { hecho, zonas } from './progreso.js';
 import { platoDe } from './platos.js';
+import { img } from './ui.js';
 import { iconoPlato } from './vista/cargar.js';
 import { son, tocar, nota } from './sonido.js';
 import { PODERES, INICIALES, empezar, preparar, ofrecer, comer, sumar } from './sinfin.js';
@@ -53,13 +54,16 @@ export async function final(ui, c, m) {
 }
 // Salir a mitad de un piso guarda la subida con los corazones que quedan.
 export function dejar(c, m) { c.cor = Math.max(1, m.cor); G.subida = c; guardar(); }
-export const etiqueta = () => { const b = G.sinfin?.mejores[0]?.p; return `<small>${S().nombre}${b ? ' · ' + S().piso(b) : ''}</small>${G.subida ? S().seguir : L.entrar}`; };
+export const etiqueta = () => { const b = G.sinfin?.mejores[0]?.p; return `<small>${S().nombre}${b ? ' · ' + S().tuRecord(b) : ''}</small>${G.subida ? S().seguir : L.entrar}`; };
 export const cuida = () => S().cuida; export const salvado = () => S().salvado; export const piso = (n) => `${S().listo(n)}`; export const aviso = () => S().aviso;
 // Un árbol o un jefe perdido: qué tan cerca se estuvo, y otra vez con un toque.
-export function perdida(ui, m, otra) {
+export async function perdida(ui, m, otra) {
   const jg = ui.juego, t = S(), n = m.nivel, id = n.id, jefe = n.objetivo === 'jefe', cima = n.objetivo === 'cima', av = jefe ? 1 - m.jefe.vidas / m.jefe.vidas0 : cima ? Math.max(0, Math.min(0.98, (n.inicio[1] - (m.cima?.p[0][1] ?? 0)) / Math.abs(n.y0 - n.inicio[1]))) : n.pedido ? m.pedido / n.pedido.length : m.total ? m.frutas / m.total : m.bloques.length ? m.bloques.filter((b) => b.fragil && b.roto).length / m.bloques.filter((b) => b.fragil).length : 0;
   const I = (G.intento ||= {}), antes = I[id] || 0, lejos = antes > 0 && av > antes + 0.02; I[id] = Math.max(antes, av); guardar(); const quedan = n.pedido ? n.pedido.length - m.pedido : m.total - m.frutas, dice = jefe ? (av > 0 ? t.faltaJefe(m.jefe.vidas) : '') : cima ? (av > 0.6 ? t.faltaArriba : '') : quedan > 0 && m.total && av > 0.35 ? t.faltaban(quedan) : '';
   const presta = m.cor === 0 && (G.fallos?.[1] || 0) >= 2 && m.corTope < 6; jg.pausa = true; ui.hudEl.innerHTML = '';
-  ui.poner(`<div class="velo"><div class="papel-g perdida"><h2>${lejos ? t.lejos : av > 0.35 ? t.casi : t.menos}</h2><div class="avance gr"><i><b style="width:${av * 100}%"></b><em style="left:${av * 100}%;background-image:url(${ui.cabeza(m.animal)})"></em></i></div>${dice ? `<p class="viene">${dice}</p>` : ''}${presta ? `<p class="viene presta">${COR}${t.presta}</p>` : ''}<button class="b" id="o">${t.otra}</button><button class="b papel" id="m">${t.mapa}</button></div></div>`);
+  // Qué lo tumbó, con cara, y el plato que sigue esperando arriba.
+  const q = m.cor === 0 && m.culpa, p = platoDe(id), pl = p && !hecho(id) ? await iconoPlato(n.region, `${p[0]}_${p[1]}`) : null; if (jg.m !== m) return;
+  const cul = q ? `<p class="culpa">${q[0] === 'verdura' ? `<img src="${img('frutas/' + q[1])}" alt="">` : ''}${t.culpa[q[0]] || ''}</p>` : '', premio = pl ? `<div class="premio"><img src="${pl}" alt=""><span><small>${t.espera}</small><b>${L.x.plato(...p)}</b></span></div>` : '';
+  ui.poner(`<div class="velo"><div class="papel-g perdida"><h2>${lejos ? t.lejos : av > 0.35 ? t.casi : t.menos}</h2>${cul}<div class="avance gr"><i><b style="width:${av * 100}%"></b><em style="left:${av * 100}%;background-image:url(${ui.cabeza(m.animal)})"></em></i></div>${dice ? `<p class="viene">${dice}</p>` : ''}${premio}${presta ? `<p class="viene presta">${COR}${t.presta}</p>` : ''}<button class="b" id="o">${t.otra}</button><button class="b papel" id="m">${t.mapa}</button></div></div>`);
   ui.al('#o', () => ui.telon(otra)); ui.al('#m', () => ui.telon(() => jg.abrir(`r${n.region}m`)));
 }
