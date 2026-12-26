@@ -3,7 +3,7 @@ import { POR_FIESTA, MINIMO } from './fiestas.js';
 export const ENTERO = 1,
   ROTO = 2,
   PERDIDO = 3;
-export const POR_INVITADO = 8,
+export const POR_INVITADO = 5,
   MAX_INVITADOS = 15;
 export const nuevo = () => ({ n: 0, r: {}, max: 0 });
 export const deFiesta = (a, i) => Array.from({ length: POR_FIESTA }, (_, k) => a.r[i * POR_FIESTA + k] || null);

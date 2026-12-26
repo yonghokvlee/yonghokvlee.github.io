@@ -50,13 +50,14 @@ const L = {
     lluvia: '¡Atrápelas!',
     calla: '¡Shhh!',
     viaje: '¡Agárrese!',
+    llegamos: '¡Llegamos!',
     desperto: '¡Se despertó!',
     bache: '¡BACHE!',
     jala: 'Sáquelo: jálelo para arriba',
     sigue: 'Otra fiesta',
     traer: 'Traer otra vez',
-    perfecta: '¡Todo llegó entero!',
-    llegaron: n => `Llegaron enteras ${n} de 8`,
+    perfecta: '¡Llegó todo lo que pidieron!',
+    llegaron: n => `Llegaron ${n} de 8 encargos`,
     sonrian: '¡Sonrían!',
     para: 'Lleve todo entero a la fiesta',
     viene: '¡Viene más gente!',
@@ -79,7 +80,7 @@ const L = {
     miau: '¡MIAU!',
     entero: '¡LLEGÓ ENTERITO!',
     limpio: '¡TODO ENTERO!',
-    hule: '¡Bolsa de hule!',
+    hule: 'Es de hule: ¡no la suelte!',
     agua: '¡Bolsa con agua!',
     apaga: '¡Se fue la luz!',
     viento: '¡Qué ventarrón!',
@@ -111,13 +112,14 @@ const L = {
     lluvia: 'Catch!',
     calla: 'Shhh!',
     viaje: 'Hold on!',
+    llegamos: 'We made it!',
     desperto: 'You woke them up!',
     bache: 'BUMP!',
     jala: 'Pull it up to take it out',
     sigue: 'Next party',
     traer: 'Bring another',
-    perfecta: 'Everything made it!',
-    llegaron: n => `${n} of 8 made it in one piece`,
+    perfecta: 'Every wish made it!',
+    llegaron: n => `${n} of 8 wishes made it`,
     sonrian: 'Smile!',
     para: 'Get it all to the party in one piece',
     viene: 'More guests!',
@@ -140,7 +142,7 @@ const L = {
     miau: 'MEOW!',
     entero: 'IT MADE IT!',
     limpio: 'NOTHING BROKE!',
-    hule: 'Bouncy bag!',
+    hule: "Rubber bag: don't let go!",
     agua: 'Bag full of water!',
     apaga: 'Power cut!',
     viento: 'So windy!',
@@ -171,14 +173,15 @@ const L = {
     ya: '지금!',
     lluvia: '받아요!',
     calla: '쉿!',
+    llegamos: '도착했어요!',
     viaje: '꽉 잡아요!',
     desperto: '깨 버렸어요!',
     bache: '덜컹!',
     jala: '위로 끌면 꺼낼 수 있어요',
     sigue: '다음 잔치로',
     traer: '다시 가져오기',
-    perfecta: '모두 무사히 왔어요!',
-    llegaron: n => `8개 중 ${n}개가 멀쩡해요`,
+    perfecta: '부탁한 물건이 다 왔어요!',
+    llegaron: n => `부탁 8개 중 ${n}개가 왔어요`,
     sonrian: '자, 웃어요!',
     para: '잔치에 멀쩡하게 가져가요',
     viene: '손님이 더 와요!',
@@ -201,7 +204,7 @@ const L = {
     miau: '야옹!',
     entero: '무사히 담았어요!',
     limpio: '하나도 안 깨졌어요!',
-    hule: '통통 튀는 봉지!',
+    hule: '고무 봉지예요. 놓지 마세요!',
     agua: '물이 든 봉지!',
     apaga: '정전이에요!',
     viento: '바람이 세요!',
@@ -439,8 +442,8 @@ const tope = libre => {
 };
 const sil = k => (SIL[k] ||= silueta(I[C[k][0]], C[k][1] * 1.8)),
   area = k => sil(k).bol.length;
-const decir = (s, c = '#fff', n = 50, d = 1.1) => {
-  letra = { s, c, n, d, t: 0 };
+const decir = (s, c = '#fff', n = 50, d = 1.1, y = 420) => {
+  letra = { s, c, n, d, t: 0, y };
 };
 // ---- clientes ----
 // Hay vecindades malas: si se tocan un rato, uno se come al otro.
@@ -576,7 +579,7 @@ function cliente() {
   const ini = nivel % POR_FIESTA === (nivel < POR_FIESTA ? 1 : 0) && !avance.r[nivel];
   S.pieza(((nivel / POR_FIESTA) | 0) % S.piezas);
   if (ini && !vioCartel[nivel]) g.cartel = vioCartel[nivel] = 0.01;
-  else if (g.rara && g.rara !== 'viaje') decir(L[g.rara], '#fff', 46, 1.3);
+  else if (g.rara && g.rara !== 'viaje') decir(L[g.rara], '#fff', 40, 1.5);
   S.toc();
 }
 const nace = c =>
@@ -690,7 +693,7 @@ const sano = c => !/R$/.test(c.k),
       l.map(c => ({ sana: sano(c), extra: c.extra })),
       g.roto || g.fuera || g.perdio || g.rasga.length,
     ),
-  vale = () => valor(g.w.cs); // cuánta alegría llega a la fiesta
+  vale = () => (g.roto ? 0 : valor(g.w.cs)); // cuánta alegría llega a la fiesta
 const rota = () => g.porque || L.roto;
 // Se perdió lo pedido: se ve de cerca y despacio, y se dice por qué.
 const perdido = (c, porque) => {
@@ -715,7 +718,7 @@ function cupo() {
   g.ata = 0;
   if (g.rara === 'viaje' && !g.viajo && !g.roto) {
     g.viajo = 1;
-    decir(L.viaje, '#ffd23f', 54, 1.2);
+    decir(L.viaje, '#ffd23f', 54, 1.2, 640);
     return V.viaje(g);
   }
   const vu = g.volvio,
@@ -734,7 +737,7 @@ function cupo() {
   }
   S.fiesta();
   temblar(12);
-  decir(g.roto ? rota() : limpio() ? L.limpio : estropeado() > 2 ? L.relajo : L.cabe, g.roto ? '#fff' : '#ffd23f', g.roto ? 34 : limpio() ? 46 : 58);
+  decir(g.roto ? rota() : limpio() ? L.limpio : estropeado() > 2 ? L.relajo : L.cabe, g.roto ? '#fff' : '#ffd23f', g.roto ? 34 : limpio() ? 40 : 54);
   g.cuenta = [...g.w.cs];
   g.nEx = 0;
   g.tCu = 0.35;
@@ -823,7 +826,7 @@ function cartel(dt) {
   if (s >= 1) {
     g.cartel = 0;
     g.t = Math.max(g.t, 0.5);
-    if (g.rara && g.rara !== 'viaje') decir(L[g.rara], '#fff', 46, 1.3);
+    if (g.rara && g.rara !== 'viaje') decir(L[g.rara], '#fff', 40, 1.5);
     return;
   }
   x.save();
@@ -1314,7 +1317,7 @@ const gotas = (l, dx = 0) => {
   }
 };
 // Lo que está debajo del peso también sufre; lo blandito lo protege.
-const PESADO = /^(sandia|taxi|moto|lata|radio|campana|cubeta|maceta)/;
+const PESADO = /^(sandia|taxi|moto|radio|campana)/;
 const RINDE = 1.05, // segundos de apretón que soporta lo pedido
   AGUANTA = 6.5,
   FRAGIL = { huevos: 13, huevo: 13, tomate: 13, leche: 16, agua: 16, taza: 18, sandia: 17, pastel: 11, pecera: 14 };
@@ -1444,9 +1447,9 @@ function simular(dt) {
         vx: w.lado * 0.6,
       });
   } else w.lado = 0;
-  V.simular(g, dt, { mano, echarDirecto, perder, desperto, suelta: () => ((mano = null), asentar()) });
+  V.simular(g, dt, { mano, echarDirecto, perder, desperto, llego: () => decir(L.llegamos, '#ffd23f', 48, 1.1, 640) });
   if (modo !== 'juego') return;
-  const aguanta = nivel === 0 ? 40 : g.extra ? 14 : nivel < 4 ? 25 : (nivel < 8 ? 20 : 17) + 2 * Math.min(3, fallos);
+  const aguanta = g.rara === 'hule' ? 40 : nivel === 0 ? 40 : g.extra ? 14 : nivel < 4 ? 25 : (nivel < 8 ? 20 : 17) + 2 * Math.min(3, fallos);
   if (!mano) g.base = w.estira; // lo que ya estira sin tocarla: siempre queda margen para un empujón suave
   g.tenso = lim(w.estira / Math.max(aguanta, (g.base || 0) + (g.extra ? 6 : 9)), 0, 1.4);
   if (g.fase === 'mete' || g.fase === 'cupo') {
@@ -1576,7 +1579,7 @@ function simular(dt) {
       if (c.ap > rx[0]) romper(c);
     }
   // lo pesado encima de lo pedido lo va venciendo: hay que quitárselo
-  if (!mano && nivel && g.fase === 'mete' && !g.roto)
+  if (!mano && nivel && g.fase === 'mete' && !g.roto && !g.viaje)
     for (const c of [...w.cs]) {
       if (c.k !== g.jefe || c.extra || c.ya) continue;
       const carga =
@@ -2001,13 +2004,16 @@ function cuadro(dt) {
     { ay: 1, sy: 1 + 0.012 * Math.sin(T * 4) },
   );
   enCabeza(entra, dt);
+  if (g.rueda > 0.02) V.camino(g, T);
   anchar(() => {
     x.save();
     x.beginPath();
     x.rect(-20, g.boca + 42, 440, 700);
     x.clip();
+    x.translate(0, (g.rueda || 0) * 460);
     mesa(g.boca + 42);
     x.restore();
+    if (g.rueda > 0.3) return;
     const s = x.createLinearGradient(0, g.boca + 42, 0, g.boca + 76);
     s.addColorStop(0, '#ffffff50');
     s.addColorStop(0.12, '#0b4a4250');
@@ -2172,8 +2178,8 @@ function cuadro(dt) {
     if (m) enMano(dt);
     const n = g.l.length;
     if (n) {
-      caja(W - 54, 700, 46, 32, 16, '#fff');
-      txt('+' + n, W - 31, 717, 20, '#2a1c3a', { g: 0 });
+      caja(W - 54, 700, 46, 32, 16, '#2a1c3a90');
+      txt('+' + n, W - 31, 717, 20, '#fff', { g: 0 });
     }
   }
   if (g.cuenta?.length && (g.tCu -= dt) < 0) {
@@ -2200,12 +2206,15 @@ function cuadro(dt) {
       boton(-120, -34, 240, 68, '#ffd23f', '#c98a10');
       conGente(L.amarrar, llegan(vale()), 0, 0, 30);
       x.restore();
-      if (!letra) txt(L.uno, BX, 563 + 4 * Math.sin(T * 6), 32, '#fff');
+      if (!letra && g.cinta[0]) {
+        const mas = llegan(valor([...g.w.cs, g.cinta[0]])) - llegan(vale());
+        txt(L.uno + (mas > 0 ? `  +${mas}` : ''), BX, 556 + 4 * Math.sin(T * 6), 32, '#fff');
+      }
     }
   }
   if (g.fase === 'nudo' && g.tf > 0.35 && !g.dicho) {
     g.dicho = 1;
-    decir(g.roto ? rota() : g.viene > 0 ? L.viene : g.limpio ? L.entero : L.cabe, g.roto ? '#fff' : '#ffd23f', 42, 1);
+    if (g.viene > 0 || g.limpio) decir(g.viene > 0 ? L.viene : L.entero, '#ffd23f', 40, 1);
     S.moneda();
     chispas(BX, g.boca, 24, { v: 560, sube: 380, d: 1.2 });
   }
@@ -2305,7 +2314,7 @@ function cuadro(dt) {
   if (letra) {
     const q = letra;
     q.t += dt;
-    txt(q.s, BX, 420, q.n, q.c, { e: rebote(lim(q.t / 0.2, 0, 1)), a: 1 - lim((q.t - q.d + 0.2) / 0.2, 0, 1) });
+    txt(q.s, BX, q.y, q.n, q.c, { e: rebote(lim(q.t / 0.2, 0, 1)), a: 1 - lim((q.t - q.d + 0.2) / 0.2, 0, 1) });
     if (q.t > q.d) letra = null;
   }
   if (modo === 'trueno' && g.tf > 1) {
@@ -2750,7 +2759,7 @@ function guia() {
       x.restore();
     }
   }
-  if (mano && g.fase === 'mete' && !letra && !g.viaje && faltan() && g.w.carga > 3) txt(L.faltan(faltan()), BX, 728, 30);
+  if (mano && g.fase === 'mete' && !letra && !g.viaje && faltan() && g.w.carga > 3) txt(L.faltan(faltan()), BX, 728 - baj, 30);
   if (!mano && !m && g.lista > (nivel < 4 ? 0.5 : 1.6) && !g.viaje && !letra && !otra()) {
     txt(L.apriete, BX, 640, 34, '#ffd23f', { e: 1 + 0.03 * Math.sin(T * 6) });
     const k = (T * 0.9) % 1;
@@ -2758,7 +2767,7 @@ function guia() {
   }
   if (mano && nivel < 4 && g.fase === 'mete' && g.ata > 0.12 && !g.asoma && !letra)
     txt(L.aguante, BX, 640, 36, '#ffd23f', { e: 1 + 0.03 * Math.sin(T * 20) });
-  const jalar = g.fase === 'mete' && !lee('jalo') && !mano && !m && nivel > 0 && g.w.cs.length > 1;
+  const jalar = !g.viaje && g.fase === 'mete' && !lee('jalo') && !mano && !m && nivel > 0 && g.w.cs.length > 1;
   const pesa = g.w.cs.find(c => c.encima && !c.ya && !c.extra && c.ap > 0.08)?.encima;
   if (jalar && pesa && !g.w.cs.includes(pesa));
   else if (jalar && pesa) {
@@ -2773,14 +2782,14 @@ function guia() {
       const t = (T * 0.8) % 1;
       punto(BX + 62, mez(210, 400, lim(t * 1.5, 0, 1)), 17);
     }
-  } else if ((g.come && g.tirado < 4 && !m) || g.t - (g.avisoH ?? -9) < 0.6) txt(L.aparte, BX, 728, 30);
-  else if (nivel === 1 && g.tirado > 0 && g.tirado < 4 && !m) txt(g.roto ? '' : L.cuida, BX, 728, 28);
+  } else if ((g.come && g.tirado < 4 && !m) || g.t - (g.avisoH ?? -9) < 0.6) txt(L.aparte, BX, 728 - baj, 30);
+  else if (nivel === 1 && g.tirado > 0 && g.tirado < 4 && !m) txt(g.roto ? '' : L.cuida, BX, 728 - baj, 28);
   else if (nivel === 1 && g.tirado < 1 && !m && g.t > 0.7) {
     const t = (T * 0.75) % 1,
       k = lim(t * 1.5, 0, 1),
       c = g.cinta[0];
     if (c && t < 0.85) punto(mez(c.nx, BX, k), mez(BANDA + 8, 230, k), 15);
-    txt(L.mete, BX, 728, 29);
+    txt(L.mete, BX, 728 - baj, 29);
   }
   if (otra() && !mano) {
     boton(W - 176, 698 - baj, 164, 54, '#fff', '#b9aec6');
@@ -2949,6 +2958,12 @@ dedo({
     }
     if (g) g.lleva = null;
     if (mano) {
+      if (g.rara === 'hule' && g.fase === 'mete' && (mano.dur || 0) > 0.12) {
+        // el hule regresa todo de un brinco
+        g.ata = 0;
+        S.resorte();
+        for (const c of g.w.cs) for (const p of c.ps) p.vy -= 420;
+      }
       if ((mano.dur || 0) > 0.12 && modo === 'juego') asentar(); // un toquecito no aplasta nada: hay que empujar de verdad
       mano = null;
     }

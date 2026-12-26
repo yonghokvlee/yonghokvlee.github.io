@@ -39,7 +39,7 @@ export function viaje(g) {
 const CICLO = 3.4,
   SUBE = 0.95,
   TAPA = 1.35;
-export function simular(g, dt, { mano, echarDirecto, perder, desperto, suelta }) {
+export function simular(g, dt, { mano, echarDirecto, perder, desperto, llego }) {
   const c = g.cielo;
   if (c && g.roto) c.l.length = 0; // ya se perdió lo pedido: no sigue lloviendo
   if (c) {
@@ -118,7 +118,6 @@ export function simular(g, dt, { mano, echarDirecto, perder, desperto, suelta })
     const k = Math.floor(v.t / CADA);
     if (v.t > 0 && k > v.n - 1 && v.n < CUANTOS && v.t > (v.n + 0.9) * CADA) {
       v.n++;
-      v.suelta = 0.28;
       v.salta = 0.35;
       temblar(11);
       S.derrumbe();
@@ -126,20 +125,23 @@ export function simular(g, dt, { mano, echarDirecto, perder, desperto, suelta })
       for (const c of g.w.cs) {
         const e = lim(1 - (c.y - g.boca) / 300, 0.25, 1);
         for (const p of c.ps) {
-          p.vy -= 760 * e;
+          p.vy -= 960 * e;
           p.vx += az(-70, 70);
         }
       }
     }
     if (v.salta > 0) v.salta -= dt;
-    if (v.suelta > 0 && (v.suelta -= dt) <= 0 && mano) suelta(); // el brinco quita la mano: hay que volver a detener
+    if (v.n > 1) g.calle = 'calle-lago'; // ya va por otro lado
     for (const c of [...g.w.cs])
       if (!mano && c.y < g.boca - 34 && !(v.n < 2 && c.k === g.jefe)) {
         g.w.cs.splice(g.w.cs.indexOf(c), 1);
         g.vuela1 = { c, x: c.x, y: c.y, vx: c.x < BX ? -380 : 380, vy: -420, r: 0 };
         perder(c, c.x, g.boca - 30);
       }
-    if (g.roto || (v.n >= CUANTOS && v.t > (CUANTOS + 0.5) * CADA)) g.viaje = null;
+    if (g.roto || (v.n >= CUANTOS && v.t > (CUANTOS + 0.5) * CADA)) {
+      g.viaje = null;
+      if (!g.roto) llego();
+    }
   }
 }
 export function fondo(g, T, dt, pinta) {
@@ -232,7 +234,7 @@ export function encima(g, T, { L }) {
   const v = g.viaje;
   if (v && v.n < CUANTOS && v.t > 0) {
     const f = v.t - (v.n + 0.9) * CADA; // segundos para el bache (negativo)
-    if (f > -0.55) txt(L.bache, BX, 575, 46, '#ffd23f', { e: rebote(lim((f + 0.55) / 0.2, 0, 1)) });
+    if (f > -0.55) txt(L.bache, BX, 640, 46, '#ffd23f', { e: rebote(lim((f + 0.55) / 0.2, 0, 1)) });
     for (let i = 0; i < CUANTOS; i++) {
       x.fillStyle = i < v.n ? '#4fd08a' : '#ffffff60';
       x.beginPath();
@@ -242,6 +244,46 @@ export function encima(g, T, { L }) {
   }
 }
 
+// La orilla del camino que va pasando, y el fondo de la palangana detrás de la bolsa.
+export function camino(g, T) {
+  const e = g.rueda,
+    h = g.boca + 60 + (1 - e) * 420,
+    pasa = (paso, vel) => g.via * vel - Math.floor((g.via * vel) / paso) * paso;
+  x.fillStyle = '#7fbf5a';
+  x.fillRect(-90, h, 580, 700);
+  x.fillStyle = '#5fa548';
+  for (let i = -1; i < 7; i++) {
+    const px = i * 104 - pasa(104, 0.9);
+    x.beginPath();
+    x.arc(px, h + 6, 34, Math.PI, 0);
+    x.arc(px + 44, h + 6, 24, Math.PI, 0);
+    x.fill();
+  }
+  for (let i = -1; i < 4; i++) {
+    // cerco de palos
+    const px = i * 190 - pasa(190, 1.5);
+    x.fillStyle = '#8a5a34';
+    for (const k of [0, 95]) {
+      x.beginPath();
+      x.roundRect(px + k, h + 18, 13, 74, 5);
+      x.fill();
+    }
+    x.fillStyle = '#b07a48';
+    x.fillRect(px - 45, h + 32, 192, 9);
+    x.fillRect(px - 45, h + 58, 192, 9);
+  }
+  const y = PISO - 74 + (1 - e) * 380 + Math.sin(T * 30) * 1.5;
+  x.fillStyle = '#8f1f1c';
+  x.beginPath();
+  x.roundRect(-30, y, W + 60, 140, 12);
+  x.fill();
+  x.fillStyle = '#c93a2c';
+  x.beginPath();
+  x.roundRect(-34, y - 8, W + 68, 20, 10);
+  x.fill();
+  x.fillStyle = '#7a1817';
+  for (let i = 0; i < 8; i++) x.fillRect(12 + i * 52, y + 18, 7, 100);
+}
 // La palangana del picop: sale por abajo mientras dura el camino.
 function carro(g, T) {
   const e = g.rueda,

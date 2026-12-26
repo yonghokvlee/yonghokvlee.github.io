@@ -186,7 +186,10 @@ const botones = () => {
   if (f.t < f.tFoto + 0.9) return l;
   const mala = f.r.findIndex(v => !v || v[0] !== ENTERO);
   if (f.hay) l.push({ y: 726, que: 'sigue', s: f.vieja ? f.L.vuelve : f.L.sigue, c: '#ffd23f', o: '#c98a10' });
-  else l.push({ y: 726, que: mala, s: f.L.traer, j: f.F.b[mala].j, c: '#ffd23f', o: '#c98a10' });
+  else {
+    l.push({ y: 716, que: mala, s: f.L.traer, j: f.F.b[mala].j, c: '#ffd23f', o: '#c98a10' });
+    l.push({ y: 764, que: 'sigue', s: f.vieja ? f.L.vuelve : f.L.sigue, chico: 1 }); // nadie se queda trabado
+  }
   return l;
 };
 export function cuadro(dt) {
@@ -232,6 +235,11 @@ export function cuadro(dt) {
     x.save();
     x.translate(BX, b.y);
     x.scale(e, e);
+    if (b.chico) {
+      txt(b.s, 0, 0, 23, '#fff');
+      x.restore();
+      continue;
+    }
     boton(-140, -34, 280, 68, b.c, b.o);
     if (b.j) {
       txt(b.s, -22, 0, 28, '#2a1c3a', { g: 0 });
@@ -249,7 +257,7 @@ export function toca(px, py) {
     f.cayo = Math.max(f.cayo, f.t > f.tCosas ? 8 : 0);
     return null;
   }
-  for (const b of botones()) if (Math.abs(px - BX) < 145 && Math.abs(py - b.y) < 44) return b.que;
+  for (const b of botones()) if (Math.abs(px - BX) < 145 && Math.abs(py - b.y) < (b.chico ? 16 : f.hay ? 44 : 32)) return b.que;
   if (tf < 0.9) return null;
   // la foto está encogida y ladeada: se deshace el giro
   const u = (px - BX) / 0.86,
