@@ -1,6 +1,7 @@
 // Controla la app instalada por el puerto de depuración del WebView (sin librerías).
 import { readFileSync } from "fs"; const parte = process.argv[2];
 const l = await (await fetch("http://localhost:9333/json")).json(), ws = new WebSocket(l.find(x => x.type === "page").webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; });
+ws.onclose = () => { console.log("✗ se cortó la conexión con la app en «" + parte + "»: se cerró la app o se apagó el emulador"); process.exit(1); }; // si no, el proceso acaba mudo a mitad de un await
 let id = 0, bad = false; const wait = ms => new Promise(r => setTimeout(r, ms));
 const mandar = (method, params) => new Promise(res => { const i = ++id, h = m => { const d = JSON.parse(m.data); if (d.id !== i) return; ws.removeEventListener("message", h); res(d); }; ws.addEventListener("message", h); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async x => { const d = await mandar("Runtime.evaluate", { expression: x, awaitPromise: true, returnByValue: true }); if (d.result?.exceptionDetails) throw new Error(JSON.stringify(d.result.exceptionDetails)); return d.result.result.value; };
