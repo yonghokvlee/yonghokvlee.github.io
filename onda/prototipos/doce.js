@@ -130,7 +130,8 @@ async function entrada() {
   } catch (e) { if (e !== FUERA) throw e; }
 }
 function secreto(i, mago) {
-  const s = siguiente(), t = T().t[i], tor = corren().length > 2 && !mago; vista(`${fondo(i)}${puntos()}<div class="esc corta" id="e">${cara(i, "golpe")}</div><div class="papel secreto"><small>${mago ? U().hacelo : U().secreto}</small><p>${mago ? t.hacelo : t.secreto}</p>${mago ? "" : PRUEBA[i]?.() ?? ""}</div><div class="ab"><div class="bts"><button class="go" ${s === undefined ? "data-casa" : `data-j="${s}"`}>${s === undefined ? U().todos : pon(U().sigue, { x: T().animales[s] })}</button>${tor ? `<button class="seg" data-torre>${D().torre}</button>` : `<button class="seg" data-reta="${i}">${U().mandar}</button>`}</div></div>`, i);
+  const s = siguiente(), t = T().t[i], tor = corren().length > 2 && !mago, prim = tor && (s === undefined || !G.corridas); // La carrera es lo que da ganas de volver: la primera vez, y cuando ya no quedan animales hoy, va de botón principal.
+  vista(`${fondo(i)}${puntos()}<div class="esc corta" id="e">${cara(i, "golpe")}</div><div class="papel secreto"><small>${mago ? U().hacelo : U().secreto}</small><p>${mago ? t.hacelo : t.secreto}</p>${mago ? "" : PRUEBA[i]?.() ?? ""}</div><div class="ab"><div class="bts">${prim ? `<button class="go" data-torre>${D().torre}</button>` : ""}<button class="${prim ? "seg" : "go"}" ${s === undefined ? "data-casa" : `data-j="${s}"`}>${s === undefined ? U().todos : pon(U().sigue, { x: T().animales[s] })}</button>${prim ? "" : tor ? `<button class="seg" data-torre>${D().torre}</button>` : `<button class="seg" data-reta="${i}">${U().mandar}</button>`}</div></div>`, i);
   for (let n = 0; n < 3; n++) chichon($(".cara"), n);
 }
 // Desde el segundo día, uno de los que más saben de la persona la vuelve a leer: buey, serpiente o rata.

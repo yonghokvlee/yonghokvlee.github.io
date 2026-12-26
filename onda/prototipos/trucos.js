@@ -10,7 +10,7 @@ async function tigre(E, t) {
   let cola = Promise.resolve(); e.addEventListener("click", ev => { const x = ev.target.closest(".esco"); if (x && !x.dataset.ya) { cola = cola.then(() => quita(x)).then(() => E.espera(700)).then(() => avisa?.()); cola.catch(() => {}); } else if (!juega && !x) { E.di(azar(t.nada)); Son.papel(); } });
   E.z.className = "z tela"; const v = revuelve(rango(2, 12)).slice(0, 3), f = ["flor", "luna", "pez", "hoja"];
   for (let k = 0; k < 3; k++) {
-    await cola; if (halla === 3) break; E.z.innerHTML = `<div class="mayor"><div class="naipes suyas"><span class="naipe"></span></div><div class="naipes mias">${"<button class=\"naipe\"></button>".repeat(3)}</div></div>`; if (!k || halla) E.di(t.a); E.pose("");
+    await cola; if (halla === 3) break; E.z.innerHTML = `<div class="mayor"><div class="naipes suyas"><span class="naipe"></span></div><div class="naipes mias">${"<button class=\"naipe\"></button>".repeat(3)}</div></div>`; E.di(k ? t.otra : t.a); E.pose("");
     const x = await E.toca(E.z.querySelector(".mias"), "button"); x.classList.add("ve"); x.innerHTML = carta([v[k], f[k], k]); E.z.querySelectorAll("button").forEach(b => (b.disabled = true)); await E.espera(700); E.pose("td"); E.gira(azar([-1, 1])); await E.espera(550); E.gira(0);
     const y = E.z.querySelector(".suyas .naipe"); y.classList.add("ve"); y.innerHTML = carta([v[k] + 1, f[k + 1], k + 1]); Son.papel(); E.pose("pillo rie"); E.di(t.gana[k]); const [l, a, g] = lugar[k]; $("#e .cara").insertAdjacentHTML("afterbegin", `<g class="esco" transform="translate(${l} ${a}) rotate(${g})"><g><path fill="#fff" d="M-22-30H22V30H-22Z"/><path fill="#C93227" d="M-18-26H18V26H-18Z"/><path fill="#F6C445" d="M0-13L9 0 0 13-9 0Z"/><path fill="#fff0" d="M-34-42H34V42H-34Z"/></g></g>`); await E.espera(2100);
   }
@@ -47,7 +47,7 @@ async function serpiente(E, t, G, X, S) {
     const q = G.duda = ((G.duda ?? -1) + 1) % n; E.z.innerHTML = `<div class="tres"><span class="sobre">${sobre("")}</span></div><div class="hoja"></div>`; const so = E.z.querySelector(".sobre"), hoja = E.z.querySelector(".hoja"); E.di(t.escribe[k % 4]); E.pose("pillo"); await E.espera(250); so.classList.add("llega"); Son.papel(); await E.espera(1200);
     E.pose(""); E.di(S.serpiente[q][0]); hoja.innerHTML = `<div class="frases cuatro2">${S.serpiente[q][1].map((x, i) => `<button data-f="${i}">${x[0]}</button>`).join("")}</div>`; const x = await E.toca(hoja, "button"), p = +x.dataset.f; x.classList.add("el"); hoja.querySelectorAll("button").forEach(b => (b.disabled = true)); dio.push(p); E.pose("td"); E.gira(azar([-1, 1]) * .8); const fija = k === 2 && !pescas; if (falla) E.di(fija ? t.guia : t.pista[0]);
     const lado = azar([0, 1, 2]); E.z.insertAdjacentHTML("beforeend", `<button class="cola" style="left:${[4, 38, 72][lado]}%" aria-label="?">${COLA}</button>`); const c = E.z.querySelector(".cola"); Son.papel(); let si = false; await Promise.race([E.toca(E.z, ".cola").then(() => { si = true; }), E.espera(fija ? 9e5 : E.lento ? 9000 : 2300 + falla * 900)]);
-    E.gira(0); if (si) { c.classList.add("zas"); E.di(t.cola[pescas++]); await E.golpe(); E.pose("asusta"); await E.espera(900); } else falla++; c.classList.add("baja3"); await E.espera(250);
+    E.gira(0); if (si) { c.classList.add("zas"); E.di(t.cola[pescas++]); await E.golpe(); E.pose("asusta"); await E.espera(900); } else falla++; c.classList.add("baja3"); await E.espera(650);
     E.z.className = "z"; E.di(si ? "" : t.ve[(falla - 1) % 3]); E.pose("pillo"); E.z.innerHTML = `<div class="papel dicho"><small>${S.cita(S.serpiente[q][1][p][0])}</small><p>${S.serpiente[q][1][p][1]}</p></div>`; if (!await E.botones([S.si, S.no], "dos")) G.yo = [{ i: 5, q, p }, ...G.yo.filter(y => y.i !== 5 || y.q !== q || y.p !== p)].slice(0, 60); E.z.className = "z tela baja2"; E.z.innerHTML = "";
   }
   E.z.className = "z"; E.di(t.fin); for (; pescas < 3; pescas++) await E.golpe(); E.pose("td"); await E.espera(1700); return "pillada";
@@ -67,7 +67,7 @@ async function buey(E, t, G, X) {
 }
 /* 0 rata: mientras la persona lee sobre sus mentiritas, le va quitando cosas de la pantalla. Hallarlas todas ya es ganarle. */
 async function rata(E, t, G, X, S) {
-  const u = G.mienten = G.mienten ?? [], lista = () => { let l = rango(0, 12).filter(n => !u.includes(n)); if (l.length < 4) { u.length = 0; l = rango(0, 12); } l = revuelve(l).slice(0, 4); return l; };
+  const u = G.mienten = G.mienten ?? [], ya = [], lista = () => { let l = rango(0, 12).filter(n => !u.includes(n)); const frescas = l.filter(n => !ya.includes(n)); if (frescas.length > 3) l = frescas; if (l.length < 4) { u.length = 0; l = rango(0, 12); } l = revuelve(l).slice(0, 4); ya.push(...l); return l; };
   const cosas = revuelve([".fondo circle", ".nubes", ".arriba b", ".arriba span"]).slice(0, 3).map(s => $(s)), rects = new Map(), roba = async x => { await E.espera(1300); rects.set(x, [...(x.matches("g") ? x.children : [x])].map(n => n.getBoundingClientRect())); E.gira(azar([-1, 1])); await E.espera(180); x.classList.add("robado"); await E.espera(420); E.gira(0); };
   E.pose("pillo");
   for (const [k, cosa] of cosas.entries()) {
