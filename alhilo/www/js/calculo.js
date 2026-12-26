@@ -120,6 +120,7 @@ export function calcular(t) {
   } else if (t.tipo === 'columna') {
     d.volumen = t.a * t.b / 1e4 * t.largo * t.piezas;
     mezclar(m, t.mezcla, d.volumen * extra('concreto'));
+    if (t.varilla && t.varillas && (t.que || 'columna') === 'columna') { const l = t.largo + (t.traslape || 0) / 100, k = Math.floor(VARILLA_M / l + 1e-6); if (k) d.sobra = { id: t.varilla, m: VARILLA_M - k * l, n: Math.floor(t.varillas * t.piezas / k) }; }
     if (t.varilla && t.varillas) barras(m, t.varilla, t.varillas * t.piezas, t.largo + ((t.que || 'columna') === 'columna' ? (t.traslape || 0) / 100 : 0), (t.que || 'columna') !== 'columna', t.traslape);
     if (t.estribo && t.cada) {
       d.estribos = (Math.floor(t.largo * 100 / t.cada + 1e-6) + 1) * t.piezas;
@@ -160,8 +161,13 @@ export const quintales = m => Object.keys(HIERRO).reduce((s, v) => s + comprar(v
 
 export const ORDEN = ['b14', 'b14m', 'b19', 'b19m', 'b9', 'b9m', 'cemento', 'arena', 'piedrin', 'v2', 'v3', 'v4', 'v5', 'v6', 'alambre', ...PIES.map(p => 'l' + p), 'costanera', 'tornillo', 'ceramica', 'pegamento'];
 export function juntar(trabajos) {
-  const s = {};
-  for (const t of trabajos) for (const [id, n] of Object.entries(calcular(t).m)) s[id] = (s[id] || 0) + n * (t.veces || 1);
+  const s = {}, sobra = {}, corta = {};
+  for (const t of trabajos) {
+    const { m, d } = calcular(t), v = t.veces || 1; for (const [id, n] of Object.entries(m)) s[id] = (s[id] || 0) + n * v;
+    if (d.sobra) (sobra[d.sobra.id] ??= []).push({ ...d.sobra, n: d.sobra.n * v }); if (t.que === 'cimiento' && d.estribos) (corta[t.estribo] ??= []).push({ n: d.estribos * v, m: d.estriboM });
+  }
+  // Los eslabones del cimiento salen de los pedazos que dejan las varillas de las columnas, como se hace en la obra
+  for (const id in corta) for (const e of corta[id]) for (const p of sobra[id] || []) { const c = Math.floor(p.m / e.m + 1e-6), u = Math.min(e.n, c * p.n); if (!u) continue; s[id] -= u / Math.floor(VARILLA_M / e.m); e.n -= u; p.n -= u / c; }
   return s;
 }
 

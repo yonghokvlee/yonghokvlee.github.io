@@ -1,7 +1,7 @@
 // Un cuarto completo a su medida: cuentas y dibujo isométrico. El paredón de atrás y el de la derecha suben con el techo.
 import { colocar, contar, calcular, BLOCKS, LAMINAS, MERMA } from './calculo.js';
 const ALERO = 0.3; export const PEND = 0.15;
-export const NUEVO_CUARTO = () => ({ tipo: 'cuarto', largo: 4, ancho: 3, alto: 2.4, block: 'b14', puertas: 1, ventanas: 1, bajo: 0, piso: true, techo: true, repello: false, ceramica: false });
+export const NUEVO_CUARTO = () => ({ tipo: 'cuarto', largo: 4, ancho: 3, alto: 2.4, block: 'b14', puertas: 1, ventanas: 1, bajo: 3, entero: true, piso: true, techo: true, repello: false, ceramica: false });
 export const subida = j => (j.techo ? j.ancho * PEND : 0);
 const grosor = j => BLOCKS[j.block].ancho;
 const PUERTA = { y: 0, ancho: 0.9, alto: 2.1 }, VENTANA = { y: 1, ancho: 1.2, alto: 1 };
@@ -13,6 +13,9 @@ export function vanos(j) {
   for (const l of 'abcd') { const hueco = (lados[l] - usa[l]) / (en[l].length + 1); let x = 0; for (const v of en[l]) { x += hueco; v.x = +x.toFixed(2); x += v.ancho; } }
   return en;
 }
+// Una columna en cada esquina y, entre ellas, a no más de 2 m (separación máxima de la norma NSE 4)
+const entre = l => Math.max(0, Math.ceil(l / 2 - 1e-6) - 1);
+export const columnas = j => 4 + 2 * entre(j.largo) + 2 * entre(j.ancho);
 export const puestos = j => { const v = Object.values(vanos(j)).flat(), p = v.filter(o => !o.y).length; return { puertas: p, ventanas: v.length - p }; };
 // Las cuatro paredes, cada una con su silueta: a = frente, b = derecha, c = atrás, d = izquierda
 export function paredes(j) {
@@ -82,6 +85,17 @@ export function dibujarCuarto(c, W, H, j, Q, etapa = 4, op = {}) {
     if (tapa) { poli(c, [P(0, G, 0.05), P(L * k, G, 0.05), P(L * k, G, at(0)), P(0, G, at(0))], '#C9C2B2'); poli(c, [P(G, G, 0.05), P(G, G + (A - G) * k, 0.05), P(G, G + (A - G) * k, at(G + (A - G) * k)), P(G, G, at(G))], '#D8D1C1'); if (j.piso) poli(c, [P(G, G, 0.02), P(L - G, G, 0.02), P(L - G, G + 0.02, 0.02), P(G, G + 0.02, 0.02)], '#A9A394'); }
     poli(c, [P(0, A), P(L * k, A), P(L * k, A, j.alto), P(0, A, j.alto)], '#EFE7D6'); poli(c, [P(L, A), P(L, A - A * k), P(L, A - A * k, at(A - A * k)), P(L, A, j.alto)], '#D3CAB7');
     if (tapa) for (const [x1, y1, x2, y2] of [[L - G, 0, L, A], [0, A - G, L, A]]) poli(c, [P(x1, y1, at(y1)), P(x2, y1, at(y1)), P(x2, y2, at(y2)), P(x1, y2, at(y2))], '#F6F0E3'); }
+  // Cimiento, columnas y soleras: con línea punteada mientras las medidas sean de ejemplo
+  if (op.est) {
+    const E = op.est, k = lim(etapa - 1), pieza = (p, q, f) => { const ej = q.ej; poli(c, p, ej ? 'rgba(243,243,239,.7)' : f); c.lineWidth = 1.2; c.strokeStyle = ej ? '#4C5254' : '#7F8581'; c.setLineDash(ej ? [4, 3] : []); c.stroke(); c.setLineDash([]); };
+    if (E.cimiento && etapa > 0) { const o1 = Math.max(0.08, (E.cimiento.a / 100 - G) / 2); pieza([P(-o1, A, 0), P(L, A, 0), P(L, -o1, 0), P(L + o1, -o1, 0), P(L + o1, A + o1, 0), P(-o1, A + o1, 0)], E.cimiento, '#A9ADA7'); }
+    if (!j.repello || etapa < 2.4) {
+      const an = (E.columna?.a || 15) / 100, libres = (lado, largo, vs) => { const n = Math.max(0, entre(lado)), o = [0, largo - an]; for (let i = 1; i <= n; i++) { let x = largo * i / (n + 1) - an / 2; const v = vs.find(v => x < v.x + v.ancho && x + an > v.x); if (v) x = x + an / 2 < v.x + v.ancho / 2 ? v.x - an : v.x + v.ancho; if (x > an && x < largo - 2 * an) o.push(x); } return o; };
+      if (E.columna && k > 0) { for (const x of libres(L, L, ps.v.a)) { const z = j.alto * k; pieza([P(x, A, 0), P(x + an, A, 0), P(x + an, A, z), P(x, A, z)], E.columna, '#B9BDB7'); }
+        for (const y of libres(A, A, ps.v.b.map(v => ({ ...v, x: v.x + G })))) pieza([P(L, y, 0), P(L, y + an, 0), P(L, y + an, at(y + an) * k), P(L, y, at(y) * k)], E.columna, '#9CA19B'); }
+      if (E.solera && k >= 1) { const h = E.solera.b / 100; pieza([P(0, A, j.alto - h), P(L, A, j.alto - h), P(L, A, j.alto), P(0, A, j.alto)], E.solera, '#C3C7C1'); pieza([P(L, 0, at(0) - h), P(L, A, j.alto - h), P(L, A, j.alto), P(L, 0, at(0))], E.solera, '#A5AAA4'); }
+    }
+  }
   // Puertas y ventanas
   const kv = lim(etapa - 1.75) * 4 >= 1; if (kv) for (const [lado, v] of [...ps.v.a.map(v => ['a', v]), ...ps.v.b.map(v => ['b', v])]) {
     const F = lado === 'a' ? (u, z, d = 0) => P(v.x + u, A - d, z) : (u, z, d = 0) => P(L - d, G + v.x + u, z), a = v.ancho, z1 = v.y, z2 = Math.min(j.alto, v.y + v.alto);

@@ -73,7 +73,7 @@ test('el saco de otro peso cambia los sacos, no el cemento', () => {
 
 test('el cuarto: blocks, piso y techo cuadran con la cuenta a mano', () => {
   for (const [largo, ancho, alto] of [[4, 3, 2.4], [6, 4, 2.6], [10, 8, 3], [2.4, 2.4, 2.2]]) {
-    const j = { ...C.NUEVO.cuarto(), largo, ancho, alto, techo: false }, { m } = C.calcular(j), area = 2 * (largo + ancho - 0.28) * alto - 0.9 * 2.1 - 1.2;
+    const j = { ...C.NUEVO.cuarto(), largo, ancho, alto, techo: false, bajo: 0 }, { m } = C.calcular(j), area = 2 * (largo + ancho - 0.28) * alto - 0.9 * 2.1 - 1.2;
     assert.ok(Math.abs(m.b14 - area * 12.5 * 1.05) < area * 12.5 * 0.05 + 12, `${largo}: ${m.b14} y a mano ${area * 13.125}`);
     cerca(m.piedrin, C.calcular({ ...C.NUEVO.piso(), largo: largo - 0.28, ancho: ancho - 0.28, grueso: 8, mezcla: 'c123' }).m.piedrin, 1e-9);
   }
@@ -107,7 +107,7 @@ test('cimiento: el eslabón recto mide el ancho menos el recubrimiento y el cerr
 });
 
 test('hiladas bajo el piso: suman el contorno completo, sin puertas', () => {
-  const j = C.NUEVO.cuarto(), a = C.calcular(j), b = C.calcular({ ...j, bajo: 3 });
+  const j = { ...C.NUEVO.cuarto(), bajo: 0 }, a = C.calcular(j), b = C.calcular({ ...j, bajo: 3 });
   cerca(b.m.b14 - a.m.b14, 2 * (4 + 3 - 0.28) / 0.4 * 3 * 1.05, 0.02 * a.m.b14); assert.ok(b.d.cemento.paredes > a.d.cemento.paredes); assert.equal(C.calcular({ ...j, bajo: 0 }).m.cemento, a.m.cemento);
   const p = C.NUEVO.pared(); cerca(C.calcular({ ...p, bajo: 2 }).m.b14 - C.calcular(p).m.b14, 2 * 10 * 1.05, 1e-6);
 });
@@ -115,4 +115,12 @@ test('traslape: solo cuenta en los empalmes de 6 m y al pie de la columna', () =
   const s = { ...C.NUEVO.columna(), que: 'solera', largo: 22, piezas: 1, varilla: 'v3', varillas: 4 };
   cerca(C.calcular({ ...s, traslape: 40 }).m.v3, 88 * 1.07 / 5.6, 1e-9); cerca(C.calcular(s).m.v3, 88 * 1.07 / 6, 1e-9); assert.equal(C.calcular({ ...s, largo: 5, traslape: 40 }).m.v3, C.calcular({ ...s, largo: 5 }).m.v3);
   const c = { ...C.NUEVO.columna(), largo: 2.85, piezas: 4, varilla: 'v4', varillas: 4 }; cerca(C.calcular(c).m.v4, 8, 1e-9); cerca(C.calcular({ ...c, traslape: 40 }).m.v4, 16, 1e-9);
+});
+test('columnas: una en cada esquina y nunca a más de 2 m entre ejes', async () => {
+  const K = await import('../www/js/cuarto.js'), n = (largo, ancho) => K.columnas({ largo, ancho });
+  assert.equal(n(2, 2), 4); assert.equal(n(4, 3), 8); assert.equal(n(6, 4), 10); assert.equal(n(4.1, 3), 10);
+});
+test('los eslabones del cimiento se cortan de lo que sobra de las columnas, sin quedar cortos', () => {
+  const col = { ...C.NUEVO.columna(), a: 15, b: 15, largo: 3.45, piezas: 8, varilla: 'v3', varillas: 4, traslape: 40 }, cim = { ...C.NUEVO.columna(), que: 'cimiento', a: 40, b: 20, largo: 14, piezas: 1, estribo: 'v3', cada: 20 };
+  cerca(C.juntar([col, cim]).v3, 32, 1e-9); assert.ok(C.juntar([{ ...col, piezas: 1 }, cim]).v3 > 4 + 71 / 17 - 25 / 17); cerca(C.juntar([cim]).v3, 71 / 17, 1e-9);
 });
