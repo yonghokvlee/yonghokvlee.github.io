@@ -14,7 +14,7 @@ import { alTerminar } from "./anuncios.js";
 
 const VOCES = false; // grabar la voz de la familia: hecho, pero guardado hasta que el juego guste (falta el permiso del micrófono en Android y la página de privacidad)
 const CLAVE = "maicito1", app = document.getElementById("app"), aviso = document.getElementById("aviso");
-const S = Object.assign({ album: {}, racha: 0, puntos: {}, canto: null }, leer()); if (typeof S.album !== "object" || !S.album) S.album = {};
+const S = Object.assign({ album: {}, puntos: {}, canto: null }, leer()); if (typeof S.album !== "object" || !S.album) S.album = {};
 function leer() { try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch { return {}; } }
 function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch {} }
 S.idioma ||= { ko: "ko", en: "en" }[(navigator.language || "es").slice(0, 2)] || "es";
@@ -237,7 +237,7 @@ const A = {
   grano: e => { const g = e.querySelector(".grano"); e.classList.toggle("con", !g); if (g) g.remove(); else { e.insertAdjacentHTML("beforeend", '<span class="grano"></span>'); V.efecto("maiz"); N.vibra(); } if (app.querySelectorAll(".grano").length === C.c.length) { V.efecto("gana"); lluvia(); avisar(T.ganaste); } }, limpiar: () => app.querySelectorAll(".grano").forEach(g => { g.parentNode.classList.remove("con"); g.remove(); }),
   musica: e => { S.musica = S.musica === false; e.setAttribute("aria-checked", S.musica); guardar(); },
   idioma: e => { idioma(e.dataset.v); guardar(); vista === "intro" ? intro() : inicio(); }, borrar: () => hoja(`<h2>${T.seguro}</h2><div class="fila"><button class="btn b2" data-a="siBorrar">${T.si}</button><button class="btn" data-a="cerrarHoja">${T.no}</button></div>`),
-  siBorrar: () => { Voz.borrarTodo(); for (let n = 1; n < 55; n++) V.olvidar(n); for (const k of Object.keys(S)) if (k !== "idioma") delete S[k]; Object.assign(S, { album: {}, racha: 0, puntos: {}, canto: null }); guardar(); quitarHoja(); inicio(); },
+  siBorrar: () => { Voz.borrarTodo(); for (let n = 1; n < 55; n++) V.olvidar(n); for (const k of Object.keys(S)) if (k !== "idioma") delete S[k]; Object.assign(S, { album: {}, puntos: {}, canto: null }); guardar(); quitarHoja(); inicio(); },
 };
 addEventListener("click", e => { if (performance.now() < firme && e.target.closest(".velo")) return; const b = e.target.closest("[data-a]"); if (b?.dataset.a) A[b.dataset.a]?.(b); else if (e.target.classList.contains("velo") && document.querySelector('.velo [data-a="cerrarHoja"]')) quitarHoja(); });
 addEventListener("submit", e => { e.preventDefault(); if (e.target.dataset.f === "punto") punto(e.target.elements.n.value); });

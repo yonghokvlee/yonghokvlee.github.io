@@ -1,5 +1,5 @@
 // Lotería de gestos: el teléfono en medio, un lado frente al otro. Uno ve su carta en secreto y la actúa; el primero que la toca de su lado se la lleva.
-import * as V from "./sonido.js"; import * as M from "./marimba.js"; import * as N from "./nativo.js"; import * as J from "./juego.js";
+import * as V from "./sonido.js"; import * as M from "./marimba.js"; import * as N from "./nativo.js";
 import { CARTAS } from "./cartas.js"; import { PAPEL } from "./papel.js"; import { TURNO, VENTAJA, APURO, nuevo, dos, toca, pasa } from "./gestos-reglas.js"; import { lluvia, escampa } from "./lluvia.js";
 
 let X, G = null, turno = 0, quedan = 0, reloj = null, listo = false, sale = 0;
@@ -26,14 +26,14 @@ let volteada = 0, espera = 0;
 export function ver() {
   parar(); escampa(); const T = X.T, par = dos(G), l = G.act; M.golpe("carta");
   const mio = G.de.some(d => d != null) ? `<div class="mio"><div class="tab">${G.ord[l].map(k => `<i class="fi${osc(G.car[k])}${G.de[k] != null ? " puesta e" + G.de[k] : par.includes(k) ? " cual" : ""}" style="--papel:${PAPEL[G.car[k]]}">${X.img(G.car[k])}${G.de[k] != null ? ficha(G.de[k]) : ""}</i>`).join("")}</div></div><small class="asi">${T.suCarton}</small>` : ""; // cuál le sirve a su línea
-  X.pintar(`${equis("salirGestos")}<div class="medio secreta tapada${mio ? " con" : ""} a${G.act}" data-a="voltear"><h2>${T.apartese}</h2><div class="par">${par.map(k => { const id = G.car[k]; return `<button class="carta${osc(id)}" data-a="actuar" data-v="${k}" style="--papel:${PAPEL[id]}"><div class="fig">${X.img(id, false)}</div><div class="nom">${solo(id)}</div></button>`; }).join("")}</div>${mio}<p>${T.sinTocar}</p></div><div class="pie"><button class="btn grande" data-a="voltear">${T.verMias}</button></div>`);
+  X.pintar(`<div class="fondo a${l}"></div>${equis("salirGestos")}<div class="medio secreta tapada${mio ? " con" : ""} a${G.act}" data-a="voltear"><div class="quien">${ficha(l)}<b>${T.equipos[l]}</b></div><h2>${T.apartese}</h2><div class="par">${par.map(k => { const id = G.car[k]; return `<button class="carta${osc(id)}" data-a="actuar" data-v="${k}" style="--papel:${PAPEL[id]}"><div class="fig">${X.img(id, false)}</div><div class="nom">${solo(id)}</div></button>`; }).join("")}</div>${mio}<p>${T.sinTocar}</p></div><div class="pie"><button class="btn grande" data-a="voltear">${T.verMias}</button></div>`);
 }
 export function voltear() { const e = $(".tapada"); if (!e) return; e.classList.remove("tapada"); delete e.dataset.a; $(".pie").style.visibility = "hidden"; e.querySelector("h2").textContent = X.T.escojaGes; volteada = performance.now(); M.golpe("carta"); }
 /** Ya escogió: deja el teléfono en medio y a la cuenta de tres corre el tiempo para los dos lados. */
 export async function actuar(k) {
   if (!G || G.k != null || performance.now() - volteada < 600) return; G.k = k; // el dedo que volteó no escoge
   const t = ++turno, T = X.T; await V.despertar(); if (t !== turno) return;
-  mesa(`<div class="pon"><b class="tres">3</b><span>${T.enLaMesa}</span></div>`); $(".mesa2").classList.add("quieta"); for (const l of [0, 1]) tapa(l, `${ficha(l)}<b>${T.equipos[l]}</b>${l === G.act ? `<small>${T.sinTocar}</small>` : ""}`, "lado");
+  mesa(`<div class="pon"><b class="tres">3</b><span>${T.enLaMesa}</span></div>`); $(".mesa2").classList.add("quieta"); for (const l of [0, 1]) tapa(l, `${ficha(l)}<b>${T.equipos[l]}</b>${l === G.act ? `<small>${T.sinTocar}</small>` : `<small>${T.robar}</small>`}`, "lado");
   for (const n of [3, 2, 1]) { const e = $(".tres"); e.textContent = n; e.animate([{ transform: "scale(1.6)" }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,1.7,.4,1)" }); M.nota(64 + (3 - n) * 4, 1); await dormir(900); if (t !== turno) return; }
   $(".mesa2").classList.remove("quieta"); tapa(G.act, ""); espera = VENTAJA; $(".medianera").innerHTML = `<div class="tiempo"><i></i><b>${TURNO}</b></div>${equis("salirGestos")}`; aguarda(); M.nota(79, 1.2); N.vibra(); listo = true; quedan = TURNO * 1000; if (X.S.musica !== false) M.empezar();
   let antes = performance.now(), ult = TURNO; clearInterval(reloj); reloj = setInterval(() => {
@@ -48,7 +48,7 @@ const avisa = (l, x, ms) => { const e = $(".tiempo"); if (!e) return; e.dataset.
 /** Ya hay resultado: la barra se queda callada. */
 const calla = () => { clearTimeout(quita); const e = $(".tiempo"); if (e) e.className = "tiempo"; };
 /** El lado que no actúa ve su cartón a media luz y no puede tocarlo hasta que se acabe la ventaja. */
-const aguarda = () => { const o = 1 - G.act, e = $(".tiempo"); tapa(o, espera ? "<i></i>" : "", "robo"); if (e && espera) { e.dataset.x = X.T.robenla; e.className = `tiempo falta a${o}`; } if (!espera && !G.fuera[G.act]) { M.nota(67, 1); N.vibra(); avisa(o, X.T.roben, 1600); } };
+const aguarda = () => { const o = 1 - G.act, e = $(".tiempo"); tapa(o, espera ? "<i></i>" : "", "robo"); if (e && espera) { e.dataset.x = X.T.robenla; e.className = `tiempo falta a${o}`; } if (!espera && !G.fuera[G.act]) { M.nota(67, 1); N.vibra(); avisa(o, X.T.roben, 2400); $(".tiempo").dataset.y = X.T.apurense; $(".tiempo").classList.add("dos"); const m = $(`.mitad.l${o}`); m.classList.add("abre"); setTimeout(() => m.classList.remove("abre"), 2400); } };
 /** Le toca actuar al otro lado: el botón queda viendo hacia ellos. */
 const siguiente = () => { pasa(G); const l = G.act; $(".medianera").innerHTML = equis("salirGestos"); tapa(l, `${ficha(l)}<b>${X.T.lesToca}</b><small>${X.T.otraPersona}</small><button class="btn" data-a="verGestos">${X.T.tomarlo}</button>`, "toca"); tapa(1 - l, ""); };
 const nadie = async (t, x) => { listo = false; calla(); clearInterval(reloj); M.parar(); V.efecto("pierde"); for (const l of [0, 1]) tapa(l, `<b>${x}</b>`, "fue"); await destapa(G.k, null, t); if (t === turno) siguiente(); };
@@ -71,8 +71,8 @@ export async function tocar(l, p) {
 }
 async function gana(l, r, t) {
   const T = X.T; G.fin = true; const suyas = r.linea ? r.linea.map(p => G.ord[l][p]) : [...G.de.keys()].filter(k => G.de[k] === l); for (const p of r.linea || []) { $(`.mitad.l${l} [data-p="${p}"]`).classList.add("lin"); M.nota(76 + r.linea.indexOf(p) * 4, 1.2); await dormir(190); if (t !== turno) return; }
-  S().gan[l]++; sale = 1 - l; for (const [k, d] of G.de.entries()) if (d != null) { const n = POR[G.car[k]].n; X.S.album[n] = (X.S.album[n] || 0) + 1; } J.anotarDia(X.S, J.dia()); X.guardar(); const g = document.createElement("div"); g.className = "gritar" + (l ? " alla" : ""); g.innerHTML = "<span>¡Lotería!</span>"; app.append(g); setTimeout(() => g.remove(), 1900); V.decir(["loteria"]); M.golpe("gana"); lluvia(); N.vibra(true);
-  await dormir(1500); if (t !== turno) return; for (const x of [0, 1]) tapa(x, `<div class="trio${suyas.length > 3 ? " cinco" : ""}">${suyas.map(k => `<i class="fi${osc(G.car[k])}" style="--papel:${PAPEL[G.car[k]]}">${X.img(G.car[k])}${ficha(l)}</i>`).join("")}</div><b>${x === l ? T.ganaEq : T.revancha}</b><small>${x === l ? "" : T.equipos[l] + ": "}${r.linea ? T.porLinea : T.porCinco}</small>${marcas(x)}`, x === l ? "si" : "");
+  S().gan[l]++; sale = 1 - l; for (const [k, d] of G.de.entries()) if (d != null) { const n = POR[G.car[k]].n; X.S.album[n] = (X.S.album[n] || 0) + 1; } X.guardar(); const g = document.createElement("div"); g.className = "gritar" + (l ? " alla" : ""); g.innerHTML = "<span>¡Lotería!</span>"; app.append(g); setTimeout(() => g.remove(), 1900); V.decir(["loteria"]); M.golpe("gana"); lluvia(); N.vibra(true);
+  await dormir(1500); if (t !== turno) return; for (const x of [0, 1]) tapa(x, `<div class="trio${suyas.length > 3 ? " cinco" : ""}">${suyas.map(k => `<i class="fi${osc(G.car[k])}" style="--papel:${PAPEL[G.car[k]]}">${X.img(G.car[k])}${ficha(l)}</i>`).join("")}</div><b>${x === l ? T.ganaEq : T.revancha}</b><small>${x === l ? "" : T.equipos[l] + ": "}${r.linea ? T.porLinea : T.porCinco}</small>${marcas(x)}`, x === l ? "si" : "revancha");
   $(".medianera").innerHTML = `<button class="btn b2" data-a="finGestos">${T.inicio}</button><button class="btn" data-a="otraGestos">${T.otraGes}</button>`;
 }
 // Dos manos a la vez: el clic solo cuenta el primer dedo, por eso se escucha cada dedo que baja.
