@@ -24,7 +24,8 @@ export const escribirCopia = (moldes, aj) => new TextEncoder().encode(JSON.strin
 // Junta la copia con lo que ya hay: lo que falta se agrega y, si un molde está en los dos lados, queda el más nuevo
 export function juntarCopia(texto, aqui) {
   let d; try { d = JSON.parse(texto); } catch { return null; } if (!objeto(d) || d.app !== 'Molde Cabal' || !Array.isArray(d.moldes)) return null;
-  const mapa = new Map(aqui.map(x => [x.id, x])); let n = 0;
-  for (const y of d.moldes.slice(0, 2000)) { const x = sano(y), ya = x && mapa.get(x.id); if (x && (!ya || (ya.mod || ya.fecha || 0) < (x.mod || x.fecha))) { mapa.set(x.id, x); n++; } }
+  const mapa = new Map(aqui.map(x => [x.id, x])), clave = x => JSON.stringify([x.v, (x.medidas || []).map(k => [k, x.m[k]]).sort(), x.o, x.aj || null, x.cortes || null, x.fit || null, x.enc || null]); let n = 0;
+  for (const y of d.moldes.slice(0, 2000)) { const x = sano(y), ya = x && mapa.get(x.id); if (x && (!ya || (ya.mod || ya.fecha || 0) < (x.mod || x.fecha))) { mapa.set(x.id, x); n++; }
+    else if (x && clave(x) !== clave(ya)) { const id = `${x.id.slice(0, 28)}-${(x.mod || x.fecha).toString(36)}`; if (!mapa.has(id)) { const f = new Date(x.mod || x.fecha).toISOString().slice(0, 10); mapa.set(id, { ...x, id, nombre: x.nombre ? `${x.nombre.slice(0, 27)} (${f})` : '' }); n++; } } } // si aquí ya se cambió, el de la copia vuelve aparte: no se pierde ninguno de los dos
   return { moldes: [...mapa.values()].sort((a, b) => (b.fecha || 0) - (a.fecha || 0)), n, total: d.moldes.length, aj: objeto(d.aj) ? d.aj : null };
 }

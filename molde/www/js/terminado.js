@@ -18,7 +18,7 @@ export function terminadas(prenda, r, m) {
   const id = p => b.piezas.find(x => x.id === p.id), baja = [...e.piezas].reverse().find(p => p.lados.some(l => l.n === 'ruedo') && /^falda|^trasero|^panel/.test(p.id)) || e.piezas.find(p => p.lados.some(l => l.n === 'ruedo'));
   const fondo = p => Math.max(...p.costura.map(q => q[1])), dl = baja && id(baja) && (!TORSO.includes(prenda) || /^falda/.test(baja.id)) ? fondo(baja) - fondo(id(baja)) : 0;
   const ancho = p => p.lados.some((l, i) => /costado|cintura|centro/i.test(l.n) && l.p.some((q, j) => Math.abs(q[0] - (id(p)?.lados[i].p[j] || q)[0]) > 1)), movio = e.piezas.some(ancho);
-  return S.filter(z => !(movio && (z.k === 'tCintura' && !e.rects.some(q => q.id === 'pretina') || z.k === 'tCadera'))).map(z => /^tLargo(Falda)?$/.test(z.k) ? { ...z, v: z.v + dl } : z);
+  return S.filter(z => !(movio && (z.k === 'tCintura' && !e.rects.some(q => q.id === 'pretina')))).map(z => /^tLargo(Falda)?$/.test(z.k) ? { ...z, v: z.v + dl } : z);
 }
 function filas(prenda, r, m) {
   const e = r.entero || r, P = id => e.piezas.find(p => p.id === id), R = id => e.rects.find(q => q.id === id), mc = e.mc ?? 10, F = P('delantero'), B = P('trasero'), M = P('manga'), S = [], pon = (k, v, a, d) => { if (v > 0) S.push({ k, v, ...(a ? { a } : {}), ...(d ? { d } : {}) }); }; // `a`: a qué altura se mide, cuando no es evidente
@@ -46,7 +46,7 @@ function filas(prenda, r, m) {
     pon('tEntre', lado(F, 'entrepierna')); pon('tBoca', lado(F, 'ruedo') + lado(B, 'ruedo')); pon('tCostado', lado(B, 'costado') + alto); return S;
   }
   // faldas
-  if (prenda === 'faldaRecta') { pon('tCadera', 2 * Math.max(...[F, B].map(p => Math.max(...p.costura.map(q => q[0])))) * 2); pon('tRuedo', 2 * (lado(F, 'ruedo') + lado(B, 'ruedo'))); }
+  if (prenda === 'faldaRecta') { { const y = F.piquetes.find(q => q[1] > 100)?.[1]; pon('tCadera', y ? 2 * (anchoEn(F, y) + anchoEn(B, y)) : 0); } pon('tRuedo', 2 * (lado(F, 'ruedo') + lado(B, 'ruedo'))); }
   if (prenda === 'circular') { const c = e.piezas[0]; pon('tCinturaSin', e.base); pon('tRuedo', lado(c, 'ruedo') * 2 * c.copias); }
   if (prenda === 'faldaElastico') { const q = R('panelFalda'); pon('tRuedo', (q.w - 2 * mc) * q.copias); }
   if (prenda === 'faldaPisos') { const q = e.rects.at(-1); pon('tRuedo', (q.w - 2 * mc) * q.copias); }

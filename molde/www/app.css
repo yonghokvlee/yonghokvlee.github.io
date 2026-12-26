@@ -145,3 +145,6 @@ details.tablas{margin-top:18px}
 .fracs button{white-space:nowrap;padding:0}.med i,.talla,td{white-space:nowrap}.cost{margin:10px 0 0}.cost .lk{min-height:44px}header:has(.unid) h1{font-size:20px;overflow-wrap:normal}.cost.junto{margin:-10px 0 0}
 @media(max-width:350px){.fracs{flex-wrap:wrap}.fracs button{flex:1 0 25%}.fracs button:nth-child(5){border-left:0}}
 #vh,.fila output{white-space:nowrap}
+.mueve{grid-template-columns:52px 1fr 52px;overflow-wrap:normal}.mueve span{grid-column:1/-1}.pri,.sec,.opcion b,h1{overflow-wrap:normal}
+@media(orientation:landscape) and (max-height:480px){#paso{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;align-items:start}#paso>.trz{grid-row:1/4}#paso>*{min-width:0}.tznav{position:static;margin:0;padding:8px 0;background:none}}
+header:has(.tx) h1{font-size:20px}body:has(.panel) #aviso{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
