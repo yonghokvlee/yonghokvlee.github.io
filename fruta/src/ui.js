@@ -61,12 +61,14 @@ export class UI {
     const placa = mapa ? `<div class="placa zona"><b>${L.regiones[n.region]}</b><span class="hj"><img src="${img('arbol/hoja_premio')}" alt="">${hojasDe(n.region)}/${hojasTotal(n.region)}</span></div>` : `<div class="placa">${cuenta}<div class="pts"><span></span>${n.rival || n.objetivo === 'jefe' || t === 'fuga' || !n.meta ? '' : `<i class="met"><b></b></i><img src="${img('arbol/hoja_premio')}" alt="">`}</div>${m.totalDoradas ? `<div class="dor">${`<img src="${img('frutas/banana')}" alt="">`.repeat(m.totalDoradas)}</div>` : ''}${n.vuelos || n.limite || n.caidas ? '<div class="vue"></div>' : ''}${barra}${t === 'arbol' && !n.pedido ? VASO : ''}</div>`;
     this.hudEl.innerHTML = `<div class="arriba">${placa}<div class="bots">${mapa && deHoy() ? `<button class="ico${hoyHecho() ? '' : ' nuevo'}" id="hoy" aria-label="${L.x.diaria}">${CALEN}</button>` : ''}${mapa ? `<button class="ico" id="via" aria-label="${L.x.islas}">${MAPA}</button><button class="ico" id="lib" aria-label="${L.libreta}">${LIBRO}</button>` : ''}<button class="ico" id="pau" aria-label="${L.pausa}">${PAUSA}</button></div></div><div class="combo"></div>`;
     this.dorada(m.doradas); this.al('#pau', () => this.pausa(), this.hudEl); this.al('#lib', () => this.libreta(), this.hudEl); this.al('#via', () => this.viajar(), this.hudEl); this.al('#hoy', () => this.diario(), this.hudEl);
-    this.nEl = $('.cuenta .n', this.hudEl); this.pEl = $('.pts span', this.hudEl); this.cEl = $('.combo', this.hudEl); this.bEl = $('.barra', this.hudEl); this.vEl = $('.vue', this.hudEl); this.vN = this.vP = this.vC = this.vV = -1; this.globo = null; this.gEl = null; this.fEl = null; this.sEl = null; this.gTxt = ''; this.tCartel = 0;
+    this.nEl = $('.cuenta .n', this.hudEl); this.pEl = $('.pts span', this.hudEl); this.cEl = $('.combo', this.hudEl); this.bEl = $('.barra', this.hudEl); this.vEl = $('.vue', this.hudEl); this.vN = this.vP = this.vC = this.vV = -1; this.globo = null; this.gEl = null; this.fEl = null; this.sEl = null; this.zEl = null; this.notaP = null; this.vivos = []; if (this.avisando) { this.av.innerHTML = ''; this.avisando = false; } this.cEl.classList.toggle('bajo', !!this.bEl); this.gTxt = ''; this.tCartel = 0;
     this.jEl = $('.vaso', this.hudEl); this.vJ = -1; if (this.modo === 'pedido') this.pedido(m, 0);
   }
   // Una palabra enorme que cruza la pantalla.
-  nota(t) { const e = document.createElement('div'); e.className = 'nota'; e.textContent = t; this.hudEl.querySelector('.nota')?.remove(); this.hudEl.append(e); setTimeout(() => e.remove(), 1900); }
-  grito(t) { this.hudEl.insertAdjacentHTML('beforeend', `<div class="grito"${t.length > 12 ? ' style="font-size:min(10.2vw,72px)"' : ''}>${t}</div>`); const e = this.hudEl.lastElementChild; setTimeout(() => e.remove(), 1100); }
+  // Los avisos viven en el tiempo del juego: en pausa también esperan.
+  dura(e, seg, fin) { (this.vivos ||= []).push({ e, t: seg, fin }); return e; }
+  nota(t) { if (this.juego?.m?.frenesi > 0 || this.tCartel > 0) { this.notaP = t; return; } this.hudEl.querySelector('.nota')?.remove(); this.hudEl.insertAdjacentHTML('beforeend', `<div class="nota">${t}</div>`); this.dura(this.hudEl.lastElementChild, 1.9); }
+  grito(t) { this.hudEl.querySelector('.nota')?.remove(); this.hudEl.insertAdjacentHTML('beforeend', `<div class="grito"${t.length > 12 ? ' style="font-size:min(10.2vw,72px)"' : ''}>${t}</div>`); this.dura(this.hudEl.lastElementChild, 0.75); }
   salta() { const c = $('.cuenta', this.hudEl); if (c) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); } }
   // Las hojas del marcador se llenan; la que se acaba de ganar llega volando desde la fruta.
   dorada(n, v) {
@@ -78,7 +80,7 @@ export class UI {
     c.innerHTML = P.slice(k, k + 4).map((f, i) => `<img src="${img('frutas/' + f)}" alt="${f}" class="${i ? '' : 'ya'}">`).join('') + `<small>${k}/${P.length}</small>`; if (s) { c.classList.remove('bien', 'mal'); void c.offsetWidth; c.classList.add(s > 0 ? 'bien' : 'mal'); }
   }
   // Letrero corto del principio: cómo se llama el árbol y qué tiene de raro.
-  cartel(t, d = '', seg = 2.6) { $('.cartel', this.hudEl)?.remove(); this.hudEl.insertAdjacentHTML('beforeend', `<div class="cartel" style="--d:${seg}s"><div class="t">${t}</div>${d ? `<p>${d}</p>` : ''}</div>`); const e = this.hudEl.lastElementChild; setTimeout(() => e.remove(), seg * 1000); this.tCartel = seg; this.eCartel = e; }
+  cartel(t, d = '', seg = 2.6) { if (this.avisando && !this.juego?.m?.terminado) { this.av.innerHTML = ''; this.avisando = false; this.vivos = (this.vivos || []).filter((o) => o.e !== this.av); } $('.cartel', this.hudEl)?.remove(); this.hudEl.insertAdjacentHTML('beforeend', `<div class="cartel" style="--d:${seg}s"><div class="t">${t}</div>${d ? `<p>${d}</p>` : ''}</div>`); const e = this.hudEl.lastElementChild; setTimeout(() => e.remove(), seg * 1000); this.tCartel = seg; this.eCartel = e; }
   regla(n) {
     if (n.ladoB) { const o = L.reglas[n.modo]; return this.cartel(`${nombreNivel(n.id)}`, `${L.x.ladoB}: ${L.x.ladoR[n.ladoB]}${typeof o === 'string' ? '. ' + o : ''}`, 2.8); }
     if (n.diario) { const o = L.reglas[n.modo]; return this.cartel(nombreNivel(n.id), (typeof o === 'function' ? o(n.vuelos) : o ? o + '. ' : '') + L.x.hoyR[n.diario], 2.8); }
@@ -92,7 +94,10 @@ export class UI {
     if (this.nEl) { const v = { fuga: () => m.fuga.filter((f) => f.atrapado).length, cajas: () => m.bloques.filter((b) => b.fragil && b.roto).length, frutas: () => m.frutas }[this.modo]?.() ?? m.colg.filter((c) => c.clase === 'fruta' && c.tomado && !c.perdida).length; if (v !== this.vN) this.nEl.textContent = this.vN = v; }
     if (this.pEl && m.puntos !== this.vP) { this.vP = m.puntos; this.pEl.textContent = m.puntos ? num(m.puntos) : ''; const k = this.hudEl.querySelector('.met b'); if (k) { const u = Math.min(1, m.puntos / n.meta); k.style.width = u * 100 + '%'; k.parentNode.parentNode.classList.toggle('lleno', u >= 1); } }
     if (this.jEl) { const q = m.frenesi > 0 ? m.frenesi / 4.4 : m.jugo, k = Math.round(Math.min(1, q) * 60); if (k !== this.vJ) { if (k > this.vJ && this.vJ >= 0 && !(m.frenesi > 0)) { this.jEl.classList.remove('sorbo'); void this.jEl.getBoundingClientRect(); this.jEl.classList.add('sorbo'); } this.vJ = k; this.jEl.style.setProperty('--j', k / 60); this.jEl.classList.toggle('lleno', m.jugo >= 1 || m.frenesi > 0); } }
-    if ((!!m.rescate && !jg.fin) !== !!this.sEl) { this.sEl?.remove(); this.sEl = null; if (m.rescate && !jg.fin) { this.hudEl.insertAdjacentHTML('beforeend', `<button class="b sube"><img src="${TUCA}" alt="">${m.rescate.fruta ? `<img src="${img('frutas/' + m.rescate.fruta)}" alt="">` : ''}${m.rescate.fruta ? L.x.llevame : L.x.sube}</button>`); this.sEl = this.hudEl.lastElementChild; this.sEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); jg.pideTuca = 1; }); } }
+    if (this.vivos?.length && dt) this.vivos = this.vivos.filter((o) => { if ((o.t -= dt) > 0) return true; if (o.fin) o.fin(); else o.e.remove(); return false; });
+    if (this.cola?.length) this.sacaAviso(); if (this.notaP && !(m.frenesi > 0) && !(this.tCartel > 0)) { if (m.ultima || m.terminado) this.notaP = null; else if ((this.tNota = (this.tNota || 0) + dt) > 0.8) { const q = this.notaP; this.notaP = null; this.tNota = 0; if (m.solo) this.nota(q); } }
+    { const hay = m.jugo >= 1 && !m.solo && !m.ultima && !jg.fin && !(m.frenesi > 0); if (hay !== !!this.zEl) { this.zEl?.remove(); this.zEl = null; if (hay) { this.hudEl.insertAdjacentHTML('beforeend', `<button class="zumo" aria-label="${L.x.frenesi}">${VASO.split('id="vaso"').join('id="vasoG"').split('#vaso').join('#vasoG').replace('class="vaso"', 'style="--j:1"')}</button>`); this.zEl = this.hudEl.lastElementChild; this.zEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); jg.pideJugo = 1; G.vistos.zumo = 1; }); } } }
+    if ((!!m.rescate && !m.rescate.sola && !m.ultima && !jg.fin) !== !!this.sEl) { const poner = !this.sEl; this.sEl?.remove(); this.sEl = null; if (poner) { this.hudEl.insertAdjacentHTML('beforeend', `<button class="b sube"><img src="${TUCA}" alt="">${m.rescate.fruta ? `<img src="${img('frutas/' + m.rescate.fruta)}" alt="">` : ''}${m.rescate.fruta ? L.x.llevame : L.x.sube}</button>`); this.sEl = this.hudEl.lastElementChild; this.sEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); jg.pideTuca = 1; }); } }
     if (this.vEl) { const v = Math.max(0, n.limite ? Math.ceil(n.limite - m.t) : n.caidas ? n.caidas - (m.caidas || 0) : n.vuelos - m.vuelos); if (v !== this.vV) { this.vV = v; this.vEl.textContent = n.limite ? reloj(v) : v; this.vEl.classList.toggle('poco', v < (n.limite ? 11 : n.caidas ? 1 : 4)); } }
     if (this.modo === 'jefe' && m.jefe.vidas !== this.vV) { this.vV = m.jefe.vidas; this.hudEl.querySelectorAll('.vidas i').forEach((i, k) => i.classList.toggle('no', k >= m.jefe.vidas)); }
     if (this.bEl) { const alto = Math.abs(n.y0 - n.inicio[1]) - 400, p = n.viaje ? j.x / (n.x1 - 500) : n.rival ? m.frutas / m.total : (n.inicio[1] - j.y) / alto; this.bEl.children[0].style.left = Math.max(0, Math.min(1, p)) * 100 + '%'; if (n.rival) this.bEl.children[1].style.left = Math.min(1, m.t / n.rival.t) * 100 + '%'; }
@@ -107,6 +112,7 @@ export class UI {
   guias(jg, dt, ent) {
     const m = jg.m, j = m.j, id = m.nivel.id, g = L.guia, V = G.vistos; jg.tGuia += dt;
     if (jg.fin || jg.cara?.cont.visible || this.tCartel > 0) return this.decir('');
+    if (this.zEl && !V.zumo) return this.decir(L.x.tocaVaso);
     if (id === 'r1a1' && !V.guia) {
       if (j.estado === 'colgado' && !j.colg.tomado) { if (m.frutas < 2) return this.decir(g.suelta, 'd'); if (m.frutas >= 6 && !V.inclina && j.tColg > 1.4) { return this.decir(g.inclina, 'i'); } return this.decir(''); }
       if (m.frutas >= 8) { V.guia = 1; guardar(); }
@@ -154,7 +160,13 @@ export class UI {
     const pon = () => { const e = this.poner(`<button class="dicho"><b>${nombre}</b><span></span></button>`); const s = $('span', e), t = l[i]; let k = 0; const id = setInterval(() => { k += 1; s.textContent = t.slice(0, k); if (k % 3 === 0) son('boton', { v: 0.16, tono: 7 + Math.random() * 5 }); if (k >= t.length) { clearInterval(id); jg.hablando = null; } }, cod === 'ko' ? 40 : 26);
       e.addEventListener('click', () => { if (k < t.length) { k = t.length; s.textContent = t; return; } clearInterval(id); if (++i < l.length) { jg.hablando = quien; pon(); } else fin(); }); }; pon();
   }
-  secreto(nombre, nuevo, premio = '', sombrero) { this.av.innerHTML = `<div class="sec${this.juego?.m?.terminado ? ' abajo' : ' chico'}">${sombrero && nuevo ? `<img src="${img('sombreros/' + sombrero)}" alt="">` : ''}<small>${L.secreto}</small><div class="t">${nombre}</div>${premio ? `<small>${premio}</small>` : ''}</div>`; clearTimeout(this.tA); this.tA = setTimeout(() => { this.av.innerHTML = ''; }, premio ? 3400 : 2400); }
+  // Esperan su turno: nunca dos juntos, ni en pleno frenesí, ni encima de la regla del árbol.
+  secreto(...d) { (this.cola ||= []).push(d); if (!this.juego?.m || this.juego.m.terminado) this.sacaAviso(true); }
+  sacaAviso(ya) {
+    const m = this.juego?.m; if (!this.cola?.length || this.avisando || (!ya && (m.frenesi > 0 || this.tCartel > 0 || this.gTxt || this.hudEl.querySelector('.nota')))) return; const [nombre, nuevo, premio = '', sombrero] = this.cola.shift(), fin = m?.terminado; this.avisando = true;
+    this.av.innerHTML = `<div class="sec${fin ? ' abajo' : ' chico'}">${sombrero && nuevo ? `<img src="${img('sombreros/' + sombrero)}" alt="">` : ''}<div><small>${L.secreto}</small><div class="t">${nombre}</div>${premio ? `<small>${premio}</small>` : ''}</div></div>`;
+    const acaba = () => { this.av.innerHTML = ''; this.avisando = false; if (this.juego?.m?.terminado) this.sacaAviso(true); }; if (fin || !m) setTimeout(acaba, premio ? 2800 : 1900); else this.dura(this.av, premio ? 2.8 : 1.9, acaba);
+  }
 
   // ---- menús ----
   vuelve() { this.limpiar(); this.juego.pausa = false; }

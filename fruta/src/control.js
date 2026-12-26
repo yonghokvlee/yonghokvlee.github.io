@@ -17,7 +17,7 @@ export class Control {
     });
     for (const t of ['pointerup', 'pointercancel', 'pointerleave']) zona.addEventListener(t, fin);
     zona.addEventListener('contextmenu', (e) => e.preventDefault());
-    addEventListener('keydown', (e) => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', ' ', 'a', 'd', 'w'].includes(e.key)) { this.teclas.add(e.key); if (e.key === ' ' && document.activeElement?.tagName === 'BUTTON') return; e.preventDefault(); } });
+    addEventListener('keydown', (e) => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', ' ', 'a', 'd', 'w', 'e'].includes(e.key)) { this.teclas.add(e.key); if (e.key === ' ' && document.activeElement?.tagName === 'BUTTON') return; e.preventDefault(); } });
     addEventListener('keyup', (e) => this.teclas.delete(e.key));
     addEventListener('blur', () => { this.teclas.clear(); this.pal = null; this.sal.clear(); this.x = 0; });
   }

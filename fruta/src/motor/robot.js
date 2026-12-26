@@ -138,6 +138,7 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
   let tFlota = 0; const yaMira = () => m.vigia && (m.vigia.t % m.vigia.per) > m.vigia.per - m.vigia.abre - 1.1;
   while (!m.terminado && m.t < tope && m.t - tAvance < atasco) {
     if (j.estado !== 'aire' && yaMira() && !j.viaje) { correr({ x: 0, salto: false }, DT * 4); continue; }
+    if (m.jugo >= 1 && !(m.frenesi > 0) && !m.ultima && j.estado !== 'aire' && !j.viaje && !yaMira() && azar() < 0.35) { correr({ x: 0, salto: false, rescate: 2 }, DT); continue; }
     if (m.rescate?.fruta && j.estado === 'suelo' && azar() < 0.3) { correr({ x: 0, salto: false, rescate: 1 }, DT); while (j.viaje && !m.terminado) correr({ x: 0, salto: false }, DT); continue; }
     if (m.rescate && !m.rescate.fruta && j.estado === 'suelo' && azar() < 0.2) { const y = m.rescate.y, f = metasDe(m, grafos).filter((k) => k[0] === 'c').map((k) => m.colg[+k.slice(1)]); if (!f.length || f.filter((c) => c.y < j.y - 420).length >= f.length * 0.5 || f.every((c) => c.y < y + 300)) { correr({ x: 0, salto: false, rescate: 1 }, DT); while (j.viaje && !m.terminado) correr({ x: 0, salto: false }, DT); continue; } }
     if (j.estado === 'suelo' && j.sup.tipo === 'suelo' && m.resorte && azar() > 0.1 && !(!nivel.objetivo && !m.maxOrden && m.colg.some((c) => c.clase === 'fruta' && !c.extra && !c.tomado && !c.dorada && c.y > j.y - 800) && azar() < 0.85)) {
