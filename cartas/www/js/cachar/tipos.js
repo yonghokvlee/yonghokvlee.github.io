@@ -4,7 +4,7 @@
 // Se lee en tercera persona y sirve también para quien se hace el test: es "lo que dicen de vos".
 export const TIPOS_X = {
   ko: {
-    temas: ['시간', '휴대폰', '밥과 돈', '감정'], elige: '주제 하나로 친구 테스트', mira: '눌러 봐', musica: '배경음악', masDe: '제일 많이 걸린 주제', temaEj: ['"거의 다 왔어"', '읽고 답 안 하기', '"한 입만"', '"나 화 안 났어"'], pasos: ['친구 이름 넣기', '질문 8개에 답하기', '웃긴 사진 보내기'],
+    temas: ['시간', '휴대폰', '밥과 돈', '감정'], elige: '주제 하나로 친구 테스트', mira: '눌러 봐', musica: '배경음악', masDe: '제일 많이 걸린 주제', temaEj: ['"거의 다 왔어"', '읽고 답 안 하기', '"한 입만"', '"나 화 안 났어"'], pasos: ['친구랑 닮은 동물 고르기', '친구 버릇에 답하기', '친구가 인정하는지 보기'],
     truco: '다루는 법', choque: '제일 안 맞는 사람', todas: '이번에 걸린 것', nuevos: n => `모은 별명 보기 (새로 ${n}개)`, album: '모은 별명', albumP: '테스트할 때마다 빈칸이 채워져.', probar: '이 주제로 테스트하기', de: (a, b) => `${b}개 중 ${a}개`,
     tipos: [
       [
@@ -97,7 +97,7 @@ export const TIPOS_X = {
     choques: ['10분 먼저 와서 기다리는 사람', '1분 안에 답이 없으면 전화하는 사람', '자기 접시에 선을 긋는 사람', '"그래서 결론이 뭐야?"라고 묻는 사람'],
   },
   es: {
-    temas: ['Tiempo', 'Celular', 'Comida y pisto', 'Drama'], elige: 'Test de un solo tema', mira: 'Tocala', musica: 'Música de fondo', masDe: 'Donde más le salió', temaEj: ['“Ya mero llego”', 'Te deja en visto', '“Una probadita”', '“No tengo nada”'], pasos: ['Poné su nombre', 'Respondé 8 preguntas', 'Mandale la foto'],
+    temas: ['Tiempo', 'Celular', 'Comida y pisto', 'Drama'], elige: 'Test de un solo tema', mira: 'Tocala', musica: 'Música de fondo', masDe: 'Donde más le salió', temaEj: ['“Ya mero llego”', 'Te deja en visto', '“Una probadita”', '“No tengo nada”'], pasos: ['Escogé su animal', 'Decí qué mañas tiene', 'Mirá si las acepta'],
     truco: 'Cómo llevar la fiesta en paz', choque: 'Con quien más choca', todas: 'Lo que le salió', nuevos: n => `Ver los apodos (${n} ${n === 1 ? 'nuevo' : 'nuevos'})`, album: 'Los apodos', albumP: 'Cada test que hacés va llenando los espacios.', probar: 'Hacer el test de este tema', de: (a, b) => `${a} de ${b}`,
     tipos: [
       [
@@ -190,7 +190,7 @@ export const TIPOS_X = {
     choques: ['La gente que llega diez minutos antes', 'La gente que llama si no contestás en un minuto', 'La gente que no comparte ni una papa', 'La gente que pregunta “¿y entonces qué pasó?” a medio cuento'],
   },
   en: {
-    temas: ['Time', 'Phone', 'Food & money', 'Drama'], elige: 'Test a friend on one topic', mira: 'Tap it', musica: 'Background music', masDe: 'Most of it came from', temaEj: ['“Almost there”', 'Left you on read', '“Just one bite”', '“I’m fine”'], pasos: ['Add their name', 'Answer 8 questions', 'Send the photo'],
+    temas: ['Time', 'Phone', 'Food & money', 'Drama'], elige: 'Test a friend on one topic', mira: 'Tap it', musica: 'Background music', masDe: 'Most of it came from', temaEj: ['“Almost there”', 'Left you on read', '“Just one bite”', '“I’m fine”'], pasos: ['Pick their animal', 'Say what they do', 'See if they admit it'],
     truco: 'How to handle them', choque: 'Worst match', todas: 'What showed up', nuevos: n => `See your nicknames (${n} new)`, album: 'Nicknames collected', albumP: 'Every test you do fills in more of these.', probar: 'Do this topic', de: (a, b) => `${a} of ${b}`,
     tipos: [
       [

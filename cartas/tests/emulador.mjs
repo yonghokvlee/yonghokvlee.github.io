@@ -6,7 +6,7 @@ const zz = ms => new Promise(r => setTimeout(r, ms)), toca = async s => { assert
 const S = async () => JSON.parse(await js('localStorage.cartas'));
 const a = async p => { await js(`location.href = ${JSON.stringify(p)}`).catch(() => { }); await zz(2500); }, espera = async (s, ms = 9000) => { for (let i = 0; i < ms / 200; i++) { if (await js(`!!document.querySelector(${JSON.stringify(s)})`)) return; await zz(200); } assert.fail('no apareció ' + s); };
 if (paso === 'cachar') {
-  await espera('.em'); await zz(600); await js("document.querySelector('.em').click()"); await zz(600); await js("(()=>{const i=document.querySelector('.pla input');i.value='Ana';i.dispatchEvent(new Event('input'))})()"); await toca('.ok');
+  await espera('.em'); await zz(600); await js("document.querySelector('.em').click()"); await zz(600); await js("(()=>{const i=document.querySelector('.pla input');i.value='Ana';i.dispatchEvent(new Event('input'))})()"); await toca('.ok:not(.ju2)');
   // ocho mañas y, en medio, lo que haga la persona; se contesta lo que haya en pantalla
   for (let i = 0; i < 160 && !await js("!!document.querySelector('.res img')"); i++) { await js("(()=>{const h=document.querySelector('.huye');if(h){h.onpointerdown?.();return}(document.querySelector('.esc button.op')||document.querySelector('.b1'))?.click()})()"); await zz(450); }
   assert.ok(await js("!!document.querySelector('.res img')"), 'no llegó a la foto'); await zz(700); await toca('.ma'); assert.ok(await js("!!document.querySelector('.fo')"), 'falta mandar con la foto'); assert.match(await js("document.querySelector('.hoja a').href"), /cartas%2Fwww%2F%23c%3D/);
