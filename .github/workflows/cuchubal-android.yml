@@ -3,7 +3,7 @@ name: cuchubal-android
 on:
   push:
     branches: ["claude/project-thread-osu8z7"]
-    paths: ["cuchubal/www/**", "cuchubal/android-extra/**", "cuchubal/package*.json", "cuchubal/capacitor.config.json", "cuchubal/tests/emulador.*", "cuchubal/tests/firme.sh", ".github/workflows/cuchubal-android.yml"]
+    paths: ["cuchubal/www/**", "cuchubal/android-extra/**", "cuchubal/scripts/**", "cuchubal/package*.json", "cuchubal/capacitor.config.json", "cuchubal/tests/emulador.*", "cuchubal/tests/firme.sh", ".github/workflows/cuchubal-android.yml"]
   workflow_dispatch:
 permissions:
   contents: read

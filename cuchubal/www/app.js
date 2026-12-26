@@ -3,7 +3,7 @@ import { readList, turnToday } from "./read.js";
 import { LANGS } from "./i18n.js";
 import { I } from "./icons.js";
 import { drawCard } from "./card.js";
-import { sheetText, caption, remindText, accountText, receiptText, neto, debtText, hechoText, pending, near, cerca, day, join } from "./msg.js";
+import { corta, limpia, sheetText, caption, remindText, accountText, receiptText, neto, debtText, hechoText, pending, near, cerca, day, join } from "./msg.js";
 import { atBreak, preload } from "./ads.js";
 import * as D from "./store.js";
 
@@ -22,7 +22,7 @@ const grp = () => S.groups.find(g => g.id === view.g), native = () => !!window.C
 const wday = (g, i) => day(g, i, t, { weekday: "short", day: "numeric", month: "short" });
 const rel = n => (n === 0 ? t.today : n === 1 ? t.tomorrow : n > 1 ? t.inn(n) : t.ago(-n));
 const plain = n => L.money(n).slice(1);
-const stamp = at => new Date(at).toLocaleDateString(t.loc, { day: "numeric", month: "short" });
+const stamp = at => corta(at, t);
 const btn = (a, label, cls = "") => `<button type="button" class="${cls}" data-a="${a}">${label}</button>`;
 const icon = (a, i, label) => `<button type="button" class="ic" data-a="${a}" aria-label="${esc(label)}">${I[i]}</button>`;
 const head = (title, back, right = "") => `<header>${back ? icon(back, "back", t.back) : ""}<h1>${esc(title)}</h1>${right}</header>`;
@@ -48,7 +48,7 @@ const segs = (n, p) => `<span class="segs" aria-hidden="true">${Array.from({ len
 const pages = {
   roto() {
     const n = S.groups.length, e = abrio.estado, quien = S.groups.map(g => g.name).join(", ");
-    return `${head(t.rotoH[e])}<main><p>${e === "anterior" ? t.rotoAntes(new Date(abrio.at).toLocaleString(t.loc, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }), abrio.at > 0) : e === "partes" ? t.rotoPartes(esc(quien), n) : t.rotoNada}</p><p class="hint">${t.rotoGuardado}</p><div class="foot">${btn("rotoya", n ? t.rotoVer : t.rotoPegar, "go")}${btn("restore", t.restore, "alt")}${btn("rotomanda", t.rotoManda, "link")}</div></main>`;
+    return `${head(t.rotoH[e])}<main><p>${e === "anterior" ? t.rotoAntes(limpia(new Date(abrio.at).toLocaleString(t.loc, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })), abrio.at > 0) : e === "partes" ? t.rotoPartes(esc(quien), n) : t.rotoNada}</p><p class="hint">${t.rotoGuardado}</p><div class="foot">${btn("rotoya", n ? t.rotoVer : t.rotoPegar, "go")}${btn("restore", t.restore, "alt")}${btn("rotomanda", t.rotoManda, "link")}</div></main>`;
   },
   home() {
     if (!S.groups.length) return `<section class="cover"><div class="top"><h1>${t.app}</h1>${langs()}</div><p class="lead">${t.lead}</p><button type="button" class="demo" data-a="demo" aria-label="${t.demoLabel}"></button><div class="acts">${btn("new", t.make, "go")}${btn("example", t.tryit, "link")}</div><p class="fine">${t.nomoney}</p><p class="fine">${btn("restore", t.restore)} ${btn("priv", t.priv)}</p></section>`;
@@ -75,10 +75,10 @@ const pages = {
   },
   group() {
     const g = grp(), tools = btn("turns", t.turns, "link") + icon("opts", "gear", t.opts), end = L.finished(g), old = L.debts(g);
-    if (end) return `${head(g.name, "home", tools)}<main><section class="now end"><div><h2>${t.end}</h2><p>${old.length ? t.oldTotal(L.money(old.reduce((s, d) => s + d.a, 0))) : t.allClear}</p></div></section>${avisos(g)}${old.length ? `<ul class="mem">${old.map(d => fila(g, d.p, d, true)).join("")}</ul>` : ""}${copia(g)}<div class="foot two">${btn("again", t.again, "alt")}${btn("send", t.send, "go")}</div></main>`;
+    if (end) return `${head(g.name, "home", tools)}<main class="conlista"><section class="now end"><div><h2>${t.end}</h2><p>${old.length ? t.oldTotal(L.money(old.reduce((s, d) => s + d.a, 0))) : t.allClear}</p></div></section>${avisos(g)}${old.length ? `<ul class="mem">${old.map(d => fila(g, d.p, d, true)).join("")}</ul>` : ""}${copia(g)}<div class="foot two">${btn("again", t.again, "alt")}${btn("send", t.send, "go")}</div></main>`;
     // Siempre en el orden de los turnos: nada cambia de lugar bajo el dedo.
     const { n, p, d: dobles } = L.tally(g), ps = L.seats(g).filter(s => s.first && L.due(g, s.q.id)).map(s => s.q), full = p === n, left = L.daysLeft(g), rest = old.filter(d => !ps.includes(d.p)), suma = L.received(g), mano = L.inHand(g);
-    return `${head(g.name, "home", tools)}<main><section class="now"><div><small>${t.gets}</small><h2>${esc(L.receiver(g).name)}</h2><p>${L.money(L.pot(g))}, ${wday(g, g.round)} <span class="${left < 0 ? "due" : ""}">${rel(left)}</span></p></div></section>${avisos(g)}
+    return `${head(g.name, "home", tools)}<main class="conlista"><section class="now"><div><small>${t.gets}</small><h2>${esc(L.receiver(g).name)}</h2><p>${L.money(L.pot(g))}, ${wday(g, g.round)} <span class="${left < 0 ? "due" : ""}">${rel(left)}</span></p></div></section>${avisos(g)}
     <div class="bar"><strong>${suma ? `${t.paidOf(p, n, dobles)}. ${t.gathered(L.money(suma), L.money(L.pot(g)))}` : t.tapwho(L.money(L.fee(g)))}</strong>${segs(n, p)}</div>
     <ul class="mem">${ps.map(x => fila(g, x, old.find(d => d.p === x))).join("")}${rest.map(d => fila(g, d.p, d, true)).join("")}</ul>${mano.a !== suma || mano.mio ? `<button type="button" class="mano" data-a="log">${mano.a !== suma ? `<span>${t.mano(L.money(mano.a))}</span>` : ""}${mano.mio ? `<span>${t.puso(L.money(mano.mio))}</span>` : ""}${I.go}</button>` : ""}${copia(g)}
     <div class="foot two">${btn("close", t.close, full ? "go" : "alt")}${btn("send", I.send + t.send, full ? "alt" : "go")}</div></main>`;

@@ -1,7 +1,9 @@
 // Los textos que salen por WhatsApp. Dicen siempre lo mismo que la pantalla: quién puso, quién falta y qué se debe.
 import { DAY, due, lack, put, debts, person, receiver, turnDate, pot, money, finished, daysLeft, owedTo, account, received, shorts, toHand, gave, covered, pendingList, seats, tally, gone, fee, overdue, avisado } from "./logic.js";
+/** Los teléfonos viejos escriben "31 dic." con punto, y al final de una oración quedarían dos. */
+export const limpia = s => s.replace(/(\p{L}{3})\.(?=[\s,]|$)/gu, "$1");
 /** Con año cuando falta o pasó casi un año: en un cuchubal largo, "31 dic" puede ser dos fechas. */
-export const day = (g, i, t, o) => { const d = turnDate(g, i); return d.toLocaleDateString(t.loc, { ...(o || { day: "numeric", month: "short" }), ...(Math.abs(d - Date.now()) > 330 * DAY ? { year: "numeric" } : {}) }).replace(/ de (?=20\d\d$)/, " "); };
+export const day = (g, i, t, o) => { const d = turnDate(g, i); return limpia(d.toLocaleDateString(t.loc, { ...(o || { day: "numeric", month: "short" }), ...(Math.abs(d - Date.now()) > 330 * DAY ? { year: "numeric" } : {}) })).replace(/ de (?=20\d\d$)/, " "); };
 export const join = (a, t) => (a.length > 1 ? a.slice(0, -1).join(", ") + t.and + a.at(-1) : a[0] || "");
 /** Ya es momento de decir quién falta: antes, una cuota sin poner no es noticia y ver el nombre de uno ahí ofende. */
 export const cerca = g => ({ s: 4, q: 7, m: 10 })[g.freq], near = g => !finished(g) && daysLeft(g) <= cerca(g);
@@ -9,7 +11,7 @@ export const cerca = g => ({ s: 4, q: 7, m: 10 })[g.freq], near = g => !finished
 export const pending = g => !finished(g) && (daysLeft(g) < 0 || (near(g) && received(g) > 0));
 /** "debe Q500 del 15 dic", con la fecha del turno que quedó sin pagar. */
 export const debtText = (g, d, t) => (d.rounds.some(x => overdue(g, x.r)) ? t.owesOn : t.lackOn)(money(d.a), d.rounds[0].r < (g.from || 0) ? "" : day(g, d.rounds[0].r, t), d.rounds.length > 1);
-const corta = (at, t) => new Date(at).toLocaleDateString(t.loc, { day: "numeric", month: "short" }), si = n => (n ? money(n) : "");
+export const corta = (at, t) => limpia(new Date(at).toLocaleDateString(t.loc, { day: "numeric", month: "short" })), si = n => (n ? money(n) : "");
 /** "se le descontó su cuota de Q250", o nada si no hubo descuento. */
 export const neto = (o, t) => (o.own || o.net ? `, ${t.netOf(si(o.own), si(o.net))}` : "");
 /** Lo que falta entregar, salvo lo que ya dice el aviso de una entrega de hoy. */
@@ -22,7 +24,7 @@ export function receiptText(g, r, t, more = 0) {
 /** La lista ya pasa al turno siguiente, así que aquí se dice si en este pusieron todos. */
 const completo = (g, r, t) => { const { n, p } = tally(g, r); return p === n ? t.receiptAll(n) : t.receiptFull; };
 /** Cuándo se sorteó, cuántas veces y si después hubo cambios. */
-export const drawText = (g, t) => (g.draw.moved ? t.drawnMoved : t.drawn)(new Date(g.draw.at).toLocaleString(t.loc, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }), g.draw.n).replace(/\.?$/, ".");
+export const drawText = (g, t) => (g.draw.moved ? t.drawnMoved : t.drawn)(limpia(new Date(g.draw.at).toLocaleString(t.loc, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })), g.draw.n).replace(/\.?$/, ".");
 /** Los avisos que el grupo todavía no ha visto. Quien pagó algo que debía de antes también sale: si no, la lista solo diría que le falta. */
 export const news = (g, names, t) => [...(g.changes || []).filter(c => (names || !c.p) && !(c.id && !lack(g, c.id, c.q))).map(c => c.s), ...(names ? atrasados(g, t) : [])];
 function atrasados(g, t) {

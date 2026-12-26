@@ -1,6 +1,6 @@
 // La hoja del cuchubal: una sola imagen con todo lo que el grupo pregunta. A quién le toca, cuándo recibe cada quien, quién puso y quién falta.
 import { debts, receiver, pot, money, finished, received, daysLeft, shorts, seats, tally, fee, overdue, avisado } from "./logic.js";
-import { pending, news, drawText, debtText, shortLines, day, nombre as rotulo, idos, pone } from "./msg.js";
+import { pending, news, drawText, debtText, shortLines, day, nombre as rotulo, corta, idos, pone } from "./msg.js";
 const C = { ink: "#221A1D", soft: "#6B5E62", line: "#E3DADD", grana: "#7A1730", pale: "#F7EEF0", off: "#E3DADD", ok: "#1E6B45", due: "#9A4A00" };
 const F = "'Alegreya Sans','Noto Sans KR','Noto Sans',system-ui,sans-serif", W = 1080, P = 64;
 
@@ -55,7 +55,7 @@ export function drawCard(cv, g, t, { names = true } = {}) {
   }
 
   let y = TOP + rows * rh + 62; for (const l of lines) { txt(l, P, y, 46); y += 58; }
-  txt(`${t.al(new Date().toLocaleDateString(t.loc, { day: "numeric", month: "short" }))}. ${t.made}`, W - P, H - 46, 34, C.soft, 500, 700, "right", 22); return cv;
+  txt(`${t.al(corta(Date.now(), t))}. ${t.made}`, W - P, H - 46, 34, C.soft, 500, 700, "right", 22); return cv;
 }
 /** Una parte por persona, llena la de quien ya puso. */
 function partes(c, x, y, w, h, n, p) { const gap = n > 1 ? Math.min(8, w / n * .3) : 0, a = (w - gap * (n - 1)) / n; for (let i = 0; i < n; i++) { c.fillStyle = i < p ? "#fff" : "#9E4A60"; c.fillRect(x + i * (a + gap), y, a, h); } }
