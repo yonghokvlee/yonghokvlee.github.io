@@ -86,8 +86,13 @@ export function lineaDeCorte(lados) {
         }
       }
     }
-    // esquina hacia adentro: recortar donde se cruzan
     let hecho = false;
+    // el doblez no lleva margen: lo que se pase de él se recorta justo ahí (punta de un escote en V muy hondo)
+    const cruzaX = (p, q, x) => (p[0] - x) * (q[0] - x) < 0 && [x, p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0])];
+    if (B.n === 'doblez' && !B.m) for (let u = a.length - 1; u > 0 && !hecho; u--) { const c = cruzaX(a[u - 1], a[u], esq[0]); if (c) { a.splice(u, a.length - u, c); b[0] = c; hecho = true; } }
+    if (A.n === 'doblez' && !A.m) for (let v = 1; v < b.length && !hecho; v++) { const c = cruzaX(b[v - 1], b[v], esq[0]); if (c) { b.splice(0, v, c); a[a.length - 1] = c; hecho = true; } }
+    if (hecho) continue;
+    // esquina hacia adentro: recortar donde se cruzan
     for (let u = a.length - 1; u > 0 && !hecho; u--) for (let v = 1; v < b.length; v++) {
       const c = cruceTramos(a[u - 1], a[u], b[v - 1], b[v]);
       if (c) { a.splice(u, a.length - u, c); b.splice(0, v, c); hecho = true; break; }

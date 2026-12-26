@@ -12,7 +12,7 @@ if [ $R -ne 0 ]; then
 fi
 adb shell run-as $A ls -l cache/moldes | tee pruebas/pdf.txt
 adb shell dumpsys package com.google.android.webview | grep -m1 versionName
-adb logcat -d | grep -E "FATAL|Capacitor|chromium" | cut -c1-300 | tail -40 | tee pruebas/registro.txt
+adb logcat -d | grep -E "FATAL|Capacitor|chromium|moldecabal.*(died|kill|ANR|crash|finish)|lowmemorykiller|Fatal signal|ANR in|Displayed|START u0" | cut -c1-300 | grep -v "Handling local request\|Registering plugin" | tail -60 | tee pruebas/registro.txt
 set +x
 # Las capturas van también al registro, en pequeño, para verlas sin descargar nada
 for f in $(find pruebas -name "*.png" | sort); do echo "IMG $(basename $f) $(convert $f -resize 330x -quality 55 jpg:- | base64 -w0)"; done

@@ -6,6 +6,7 @@ export async function imprimir(bytes, nombre, papel) {
   return enviar(bytes, nombre);
 }
 export const enNativo = () => !!nativo();
+export const cayoAntes = async () => { try { return !!(await nativo()?.cayo?.())?.si; } catch { return false; } };
 export const enviarDxf = (bytes, nombre) => enviar(bytes, nombre, '', 'dxf');
 export async function enviar(bytes, nombre, papel, tipo = 'pdf') {
   const n = nativo(); if (n) return n.enviar({ datos: b64(bytes), nombre, tipo });

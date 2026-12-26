@@ -133,3 +133,11 @@ details.mas summary{min-height:56px;display:flex;align-items:center;font-weight:
 .toma{flex-wrap:wrap}.toma #ay{flex:1;min-width:0}.fracs{display:flex;flex-basis:100%;margin:0 -8px -4px}.fracs button{flex:1;min-width:0;min-height:44px;font:600 17px C,sans-serif;border-left:1px solid var(--linea)}.fracs button:first-child{border:0}.fracs button:active{background:var(--cinta)}
 .telas{box-shadow:inset 0 1px var(--linea),inset 0 -1px var(--linea)}
 .tablero.chico{height:var(--alto)}.tablero.chico #mesa{position:fixed;z-index:1;top:0;left:50%;width:min(100%,560px);margin-left:calc(min(100%,560px)/-2);height:150px;min-height:0;background:var(--mesa);box-shadow:0 1px 0 var(--linea)}.tablero.chico .tresd,.tablero.chico #mesa>*{height:150px!important}.tablero.chico #mesa .nums{display:none}
+.tendido .fx{stroke:var(--tinta);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.med input{scroll-margin:180px 0 120px}.med.mia input:focus{border-color:var(--tinta)}.med input:focus{box-shadow:0 0 0 3px var(--cinta)}.med:not(.mia) input:focus{border-color:var(--tinta)}
+.meds~#avs~.intro,.toma~.intro{margin:12px 0 4px;font-size:16px}
+.tznav{position:sticky;bottom:0;z-index:1;margin:0 -16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#F2F4F100,var(--fondo) 22%)}
+.ancha{overflow-x:auto;margin:0 -16px;padding:0 16px}.ancha th+th,.ancha td+td{min-width:56px;padding-left:10px}.ancha tr>:first-child{position:sticky;left:0;background:var(--fondo);min-width:104px;max-width:160px;box-shadow:-16px 0 var(--fondo)}
+details.tablas{margin-top:18px}
+@media(max-height:660px){.inicio .lema2{display:none}.escena{height:158px}}
+.ancha th{padding-left:10px}

@@ -29,7 +29,7 @@ function filas(prenda, r, m) {
     pon('tCintura', e.cinturaTotal || e.enCintura); pon('tCadera', e.enCadera);
     const ru = p => Math.max(...(p.lados.find(l => l.n === 'ruedo')?.p || [[0]]).map(q => q[0]));
     if (F.lados.some(l => l.n === 'ruedo') && !banda) pon('tRuedo', 2 * (ru(F) + ru(B) - (e.tabla || 0)));
-    pon('tHombro', lado(F, 'hombro'));
+    pon('tHombro', e.arriba?.S ? Math.hypot(e.arriba.S[0] - e.arriba.N[0], e.arriba.S[1] - e.arriba.N[1]) : lado(F, 'hombro'));
     if (M) { pon('tManga', Math.max(...M.costura.map(q => q[1])) + (puno ? puno.h / 2 - mc : 0)); pon('tBrazo', M.ancho); }
     const bajo = Math.max(...B.costura.filter(q => q[0] < 1).map(q => q[1])), nuca = Math.min(...B.costura.filter(q => q[0] < 1).map(q => q[1]));
     pon('tLargo', bajo - nuca + (e.alCanesu || 0) + bajoBanda + (['vestido', 'vestidoRecto', 'jumper'].includes(prenda) ? m.largo * 10 : 0));

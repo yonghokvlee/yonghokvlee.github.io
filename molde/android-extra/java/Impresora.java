@@ -39,6 +39,20 @@ public class Impresora extends Plugin {
         return archivo;
     }
 
+    /** ¿La última vez la app se cerró por una falla de la gráfica? */
+    @PluginMethod
+    public void cayo(PluginCall call) {
+        boolean si = false;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.app.ActivityManager am = (android.app.ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
+                java.util.List<android.app.ApplicationExitInfo> l = am.getHistoricalProcessExitReasons(getContext().getPackageName(), 0, 1);
+                si = !l.isEmpty() && l.get(0).getReason() == android.app.ApplicationExitInfo.REASON_CRASH_NATIVE;
+            }
+        } catch (Exception e) { si = false; }
+        call.resolve(new com.getcapacitor.JSObject().put("si", si));
+    }
+
     @PluginMethod
     public void imprimir(PluginCall call) {
         try {
