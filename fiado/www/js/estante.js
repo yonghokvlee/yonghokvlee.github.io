@@ -8,7 +8,7 @@ export const solo = n => n.replace(/^(?:un|una|a|an|1)\s+/i, '');
 const singular = w => { const k = norm(w), a = w.slice(0, -1), b = w.slice(0, -2); if (!/^\p{L}{4,}$/u.test(w) || !/[aeiouáéíóú]s$/i.test(w) || /^(tres|arroz|seis|lunes|glass)$/i.test(w)) return w; if (!/es$/i.test(w)) return a; if (PRODUCTO.has(k.slice(0, -1))) return a; if (PRODUCTO.has(k.slice(0, -2))) return b; return /ces$/i.test(w) && !/(?:dul|on|en)ces$/i.test(w) ? w.slice(0, -3) + 'z' : /[aeiou][rlndj]es$/i.test(k) ? b : a; };
 export const uno = n => solo(n).replace(/^(\S+)/, w => singular(w).replace(/on$/i, v => /ones$/i.test(w) ? 'ón' : v));
 // La misma cosa se llama igual dicha en inglés o en español
-const EN = { bread: 'pan', soda: 'agua', sodas: 'aguas', milk: 'leche', eggs: 'huevos', carton: 'cartón', pound: 'libra', beans: 'frijol', sugar: 'azúcar', rice: 'arroz', oil: 'aceite', juice: 'jugo', juices: 'jugos', soap: 'jabón', cheese: 'queso', beer: 'cerveza', beers: 'cervezas', coffee: 'café', salt: 'sal', of: 'de' };
+const EN = { breads: 'panes', milks: 'leches', egg: 'huevo', soaps: 'jabones', cheeses: 'quesos', coffees: 'cafés', cartons: 'cartones', pounds: 'libras', bread: 'pan', soda: 'agua', sodas: 'aguas', milk: 'leche', eggs: 'huevos', carton: 'cartón', pound: 'libra', beans: 'frijol', sugar: 'azúcar', rice: 'arroz', oil: 'aceite', juice: 'jugo', juices: 'jugos', soap: 'jabón', cheese: 'queso', beer: 'cerveza', beers: 'cervezas', coffee: 'café', salt: 'sal', of: 'de' };
 export const llaveDe = n => raiz(solo(n).replace(/^\d+\s+(?=\p{L}{3})/u, '').replace(/[a-z]+/gi, w => Object.hasOwn(EN, w.toLowerCase()) ? EN[w.toLowerCase()] : w));
 const quita = { á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u' };
 // "cartón de huevos" x 2: "cartones de huevos"

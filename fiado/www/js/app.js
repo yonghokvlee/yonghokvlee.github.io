@@ -197,8 +197,8 @@ function entro(V, voz) {
   if (x.que !== 'apunte') { filtro = ''; return conClave(() => { pintar(); if (x.que === 'corrige') return arreglar(x); if (x.cliente) abrir({ v: 'cli', i: x.cliente.id, nota: t('noApunte', { q: x.dicho }) }); else decir(et('noApunte', { q: x.dicho }), [], 7000); }); }
   const R = x.R; if (cerrada && R.some(delicado)) return conClave(() => reparte(R)); reparte(R);
 }
-// Con la app cerrada solo se puede fiar; pagos, saldos y repetidos necesitan la clave
-const delicado = r => r.tipo === 'pago' || r.todo || r.mismo || r.debe;
+// Con la app cerrada se apunta lo que fía y lo que paga, sin enseñar saldos; "pagó todo", "lo mismo" y "debe" necesitan la clave
+const delicado = r => r.tipo === 'pago' && !r.centavos || r.todo || r.mismo || r.debe;
 function reparte(R) { if (R.length === 1) return confirmar(R[0]); if (R.every(r => (r.cliente || r.nombre) && (r.centavos || r.todo) && !r.opciones.length && !r.debe && !r.falta && !r.otro && !(r.duda && !r.items))) { R.forEach(completa); if (R.every(r => r.centavos)) return abrir({ v: 'varios', R }); } cola2 = R.slice(1); confirmar(R[0]); }
 // "Pagó todo", "la mitad", "todo menos 10", "lo mismo": la cantidad sale del cuaderno
 function completa(r) {
@@ -233,6 +233,11 @@ async function escuchar(pista) {
   const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return null;
   return new Promise(ok => { const r = rec = new R(); r.lang = VOZ[db.idioma]; r.maxAlternatives = 4; r.onresult = ev => ok([...ev.results[0]].map(a => a.transcript)); r.onerror = ev => ok(['no-speech', 'aborted'].includes(ev.error) ? [] : null); r.onend = () => ok([]); try { r.start(); } catch { ok(null); } });
 }
+// Al abrir se avisa de los pagos que alguien apuntó sin la clave, una sola vez
+function pagosSolos() {
+  const L = db.movs.filter(m => m.sinClave && m.tipo === 'pago' && !m.anulado && !m.visto); if (!L.length) return; for (const m of L) m.visto = true; guardar();
+  decir(et(L.length > 1 ? 'pagosS' : 'pagoS', { n: L.length > 1 ? L.length : cl(L[0].cid).nombre, q: K.dinero(L.reduce((a, m) => a + m.c, 0)) }), [[t('verlos'), () => L.length > 1 ? A.hoy() : abrir({ v: 'cli', i: L[0].cid })]], 12000);
+}
 async function hablar() {
   if (filtro.trim()) return enviar(); if (oyendo) { if (performance.now() - micT < 700) return; callar(); return pintar(); }
   micT = performance.now(); oyendo = true; const yo = ++turno; $('#aviso').innerHTML = ''; pintar(); let V = null; try { V = await escuchar(t(!cerrada && db.movs.length > 4 && db.movs.length % 3 === 0 ? 'ejemplo2' : 'ejemplo')); } catch { }
@@ -256,7 +261,6 @@ const apuntar = (c, tipo, centavos, nota, items) => apuntarV([{ c, tipo, centavo
 const cuandoFue = y => { const d = y?.dia ? new Date(y.dia) : new Date(K.hoy0() - (y?.hace || 0) * K.DIA), h = new Date(); return Math.min(Date.now(), new Date(d.getFullYear(), d.getMonth(), d.getDate(), h.getHours(), h.getMinutes(), h.getSeconds(), h.getMilliseconds()).getTime()); };
 // Apunta uno o varios a la vez; Deshacer los quita juntos.
 function apuntarV(L) {
-  if (cerrada && L.some(x => x.tipo === 'pago')) return conClave(() => apuntarV(L));
   const antes = JSON.stringify(db.clientes), M = []; let tras = false;
   for (const x of L) {
     const c = x.c && db.clientes.includes(x.c) ? x.c : exacto(x.nombre) || crear(x.nombre), m = { id: K.id(), cid: c.id, tipo: x.tipo, c: x.centavos, nota: (x.nota || '').slice(0, 120), t: x.extra?.hace || x.extra?.dia ? cuandoFue(x.extra) : Date.now(), no: Math.max(0, ...db.movs.slice(-50).map(m => m.no || 0), db.movs.length) + 1 };
@@ -264,10 +268,10 @@ function apuntarV(L) {
     if (x.items?.length) m.items = x.items.map(limpiaI);
     const y = x.extra || {}; if (y.vieja) { m.inicial = true; m.nota ||= 'Saldo del cuaderno'; } if (y.devol) m.devol = true; if (y.suelto) m.suelto = true; if (y.aprende) aprende(c, y.aprende); if (cerrada) m.sinClave = true;
     if (y.paga) c.paga = y.paga; if (y.promete) c.promesa = K.hoy0() + y.promete * K.DIA + 36e5;
-    if (x.tipo === 'pago') { if (c.aviso && Date.now() - c.aviso < 10 * K.DIA) m.tras = tras = true; c.avisos = 0; delete c.promesa; }
+    if (x.tipo === 'pago') { if (c.aviso && Date.now() - c.aviso < 10 * K.DIA) m.tras = tras = !cerrada; c.avisos = 0; delete c.promesa; }
     db.movs.push(m); M.push(m); if (x.tipo === 'pago' && K.saldo(db, c.id) === 0) saldado = { id: c.id, q: x.centavos };
   }
-  const cero = !!saldado; filtro = ''; guardar(); navigator.vibrate?.(cero ? [30, 60, 30] : 30); cerrarTodo(); pintar(); saldado = null;
+  if (cerrada) saldado = null; const cero = !!saldado; filtro = ''; guardar(); navigator.vibrate?.(cero ? [30, 60, 30] : 30); cerrarTodo(); pintar(); saldado = null;
   const tachado = $('.tach'); if (tachado) trazo(tachado, { type: 'strike-through', strokeWidth: 2.5, iterations: 1 });
   const quita = () => { const I = new Set(M.map(m => m.id)); db.movs = db.movs.filter(x => !I.has(x.id)); db.clientes = JSON.parse(antes); cola2 = []; guardar(); if (P) cerrarTodo(); pintar(); decir(et('deshecho')); };
   const uno = M.length === 1 && M[0];
@@ -349,11 +353,11 @@ function abrir(p) { if (oyendo) { callar(); pintar(); } const ya = !!P; cambio =
 function cerrarTodo() { if (!P) return; cambio = performance.now(); P = null; $('#capa').innerHTML = ''; $('#app').inert = false; if (history.state?.p) history.back(); }
 addEventListener('popstate', () => { if (P) { const p = P; if (vuelveA(p)) { P = null; return; } P = null; $('#capa').innerHTML = ''; $('#app').inert = false; pintar(); nada1(p); } });
 // Escogiendo de quién es, cerrar regresa al vale; y un vale cerrado sin apuntar se puede recuperar
-const vuelveA = p => { if (p.v === 'precio' || p.v === 'papel' && p.de) { setTimeout(() => abrir(p.de)); return true; } if (p.v !== 'quien' || !p.r) return false; setTimeout(() => confirmar(p.r)); return true; };
+const vuelveA = p => { if (p.paso) { setTimeout(() => abrir({ ...p, paso: false })); return true; } if (p.v === 'precio' || p.v === 'papel' && p.de) { setTimeout(() => abrir(p.de)); return true; } if (p.v !== 'quien' || !p.r) return false; setTimeout(() => confirmar(p.r)); return true; };
 // Se escribió un nombre nuevo y no se le apuntó nada: no queda en la lista
 const sobra = c => c.prueba && !c.tel && !db.movs.some(m => m.cid === c.id);
 function nada1(p) { if (filtro && ['conf', 'varios', 'cual', 'total'].includes(p.v)) { filtro = ''; pintar(); } if (p.v === 'cli' && !Object.keys(p.sel || {}).length && cl(p.i) && sobra(cl(p.i))) { db.clientes = db.clientes.filter(c => c.id !== p.i); guardar(); pintar(); } if (p.v === 'conf' && p.r.texto && !p.m && !p.padre || p.v === 'varios' || p.v === 'cual' && p.r.centavos || p.v === 'total' || p.v === 'cli' && !p.ed && p.sel && Object.keys(p.sel).length) decir(et('noQuedo'), [[t('volver'), () => { cola2 = p.cola || []; abrir(p); }]], 9000); else franja?.(); }
-function cierra1() { const p = P; if (p) p.cola = cola2; cola2 = []; if (!p) return; if (p.v === 'precio' || p.v === 'papel' && p.de) return abrir(p.de); if (p.padre) return abrir({ v: 'varios', R: p.padre.R }); if (p.v === 'quien' && p.r) return confirmar(p.r); cerrarTodo(); pintar(); nada1(p); }
+function cierra1() { const p = P; if (p) p.cola = cola2; cola2 = []; if (!p) return; if (p.paso) return abrir({ ...p, paso: false }); if (p.v === 'precio' || p.v === 'papel' && p.de) return abrir(p.de); if (p.padre) return abrir({ v: 'varios', R: p.padre.R }); if (p.v === 'quien' && p.r) return confirmar(p.r); cerrarTodo(); pintar(); nada1(p); }
 const alto = () => { const m = $('#mt'); if (m) { m.style.height = 'auto'; m.style.height = m.scrollHeight + 4 + 'px'; } };
 // "7,50" es siete cincuenta, no 750
 const lee = s => cent(s.replace(/[^\d.,]/g, ''));
@@ -446,6 +450,7 @@ const V = {
   },
   pasar() {
     const n = P.L.filter(vale).length;
+    if (P.paso) return cab(et('pagan')) + `<div class="ops">${['quincena', 'mes', 'semana', 'nose'].map(k => `<button data-a="paganT" data-i="${k}">${et(k)}</button>`).join('')}</div><p class="chico">${et('paganS')}</p>`;
     return cab(et('pasar')) + (P.foto ? `<img class="foto" src="${e(P.foto)}" alt="">` : `<p class="chico" style="margin:0">${et('pasarS')}</p>`)
       + (P.leyendo ? `<p><b>${et('leyendo')}</b></p>` : '') + (P.malo ? `<div class="aviso">${et('sinLeer')}</div>` : P.foto && !P.leyendo ? `<b>${et('revise')}</b>` : '')
       + `<div class="dos"><button class="bt" data-a="dictar">${IC.mic}${P.oye ? et('escucho') : et('dictar')}</button><button class="bt" data-a="fotoCuad">${IC.foto}${et('foto')}</button></div><p class="chico">${et('dictarS')}</p>`
@@ -568,6 +573,7 @@ const A = {
   esNuevo() { const n = (P.b || '').trim() || Tit1(P.r?.dicho || P.r?.nombre || ''); if (P.m) return n ? pasarA(P.m, exacto(n) || crear(n)) : $('#qb').focus(); abrir({ v: 'conf', r: { ...P.r, nombre: n, cliente: null, parecido: false, opciones: [], nueva: true }, cif: cifraDe(P.r.centavos), editar: true }); if (exacto(n)) $('#cn')?.focus(); },
   fecha: i => abrir({ v: 'fecha', m: i }), fechaSi(d) { ponFecha(P.m, K.hoy0() - d * K.DIA + 36e5); }, fechaOtra() { const v = $('#fx').value; if (!v) return; const [y, m, d] = v.split('-').map(Number); ponFecha(P.m, new Date(y, m - 1, d, 1).getTime()); },
   unirSi() { const viejo = P.viejo, o = cl(P.o), c = cl(P.i), ac = JSON.stringify(db.clientes), am = new Map(db.movs.map(m => [m.id, m.cid])); for (const m of db.movs) if (m.cid === c.id) m.cid = o.id; o.tel ||= c.tel; if (o.paga === 'nose') o.paga = c.paga; o.alias = [...new Set([...(o.alias || []), ...(c.alias || []), norm(P.viejo)])].filter(a => a !== norm(o.nombre)).slice(-5); db.clientes = db.clientes.filter(x => x !== c); guardar(); cerrarTodo(); pintar(); decir(et('unidas', { n: o.nombre }), [[t('deshacer'), () => { db.clientes = JSON.parse(ac); cl(c.id).nombre = viejo; for (const m of db.movs) if (am.has(m.id)) m.cid = am.get(m.id); guardar(); pintar(); }]], 15000); }, unirNo() { const n = P.n; abrir({ v: 'datos', i: P.i, nota: t('distinga', { n }) }); },
+  paganT(i) { P.pagan = i; A.agregar(); },
   pagaR(i) { leerCampos(); P.r.paga = P.r.paga === i ? undefined : i; igualP(); }, otroMes(k) { if (+k > 0) return; P.mes = +k; pliego(); $('.pliego').style.animation = 'none'; }, esEse(i) { const o = casi(P.L[i].n); if (o) { P.L[i].n = o.nombre; igualP(); } },
   nuevo: tipo => abrir({ v: 'num', i: P.i, tipo, cif: '', que: '' }), todo() { P.cif = cifraDe(K.saldo(db, P.i)); P.fresca = true; igualP(); },
   variosSi() { apuntarV(P.R.map(deR)); }, cadaUno(k) { P.junto = k === '0'; P.r.items = P.r.items.map((x, i) => { const v = x.j || x.a && x.u; if (!v || i !== P.el) return x; const { u, ...y } = x; return P.junto ? { ...y, j: v, c: v } : { ...y, j: v, u: v, c: v * x.q }; }); P.r.centavos = P.r.items.reduce((a, x) => a + x.c, 0); P.cif = cifraDe(P.r.centavos); pliego(); },
@@ -578,7 +584,7 @@ const A = {
     const x = pin; await new Promise(ok => setTimeout(ok, 90)); pin = '';
     if (P?.v === 'clave') { if (!P.uno) { P.uno = x; return pliego(); } if (P.uno !== x) { P.uno = ''; pliego(); return decir(et('claveNo')); } llave = await LL.nueva(x); guardarLlave(); cerrarTodo(); pintar(); return decir(et('claveOk')); }
     const r = await LL.probar(llave, x); guardarLlave(); if (!r.bien) { pintar(); navigator.vibrate?.(60); return decir(r.espera ? et('claveEsp', { n: r.espera }) : et('claveMal')); }
-    cerrada = false; const f = despues; despues = null; $('#aviso').innerHTML = ''; pintar(); if (r.cancelada) decir(et('olvideNo'), [], 9000); f?.();
+    cerrada = false; const f = despues; despues = null; $('#aviso').innerHTML = ''; pintar(); if (r.cancelada) decir(et('olvideNo'), [], 9000); else if (!f) pagosSolos(); f?.();
   },
   ajustes: () => abrir({ v: 'ajustes' }), pasar: () => abrir({ v: 'pasar', L: llenas([]) }), respaldo, fotoCuad,
   idioma(i) { db.idioma = i; guardar(); pintar(); if (P) pliego(); },
@@ -586,7 +592,7 @@ const A = {
   recordar: i => abrir({ v: 'msj', i, de: P?.v === 'cobrar' }), 
   elige(i) { const c = cl(i), a = norm(P.r.nombre), r = { ...P.r, cliente: c, nombre: c.nombre, opciones: [] }; if (a && a !== norm(c.nombre)) r.aprende = a; confirmar(r); },
   otro() { abrir({ v: 'conf', r: { ...P.r, nombre: Tit1(P.r.dicho || P.r.nombre), cliente: null, parecido: false, opciones: [], nueva: true }, cif: cifraDe(P.r.centavos), editar: !!exacto(P.r.dicho || P.r.nombre) }); },
-  editar() { P.editar = true; P.fresca = true; leerFalta(); pliego(); }, tipo(i) { leerCampos(); if (cerrada && i === 'pago') { const r = { ...P.r, tipo: i, centavos: cent(P.cif) }; return conClave(() => confirmar(r)); } P.r.tipo = i; pliego(); },
+  editar() { P.editar = true; P.fresca = true; leerFalta(); pliego(); }, tipo(i) { leerCampos(); P.r.tipo = i; pliego(); },
   tec(k) { let s = P.fresca ? '' : P.cif || ''; if (P.fresca && k === '<') s = ''; P.fresca = P.mal = false; if (k === '<') s = s.slice(0, -1); else if (k === '.') { if (!s.includes('.')) s = (s || '0') + '.'; } else if (!/\.\d\d$/.test(s) && s.replace('.', '').length < 7) s = s === '0' ? k : s + k; P.cif = s; leerCampos(); const y = $('.pliego').scrollTop; pliego(); $('.pliego').scrollTop = y; $('.pliego').style.animation = 'none'; },
   mov() { leerCampos(); const c = cl(P.i), m = cent(P.cif); if (!m) { P.mal = true; igualP(); return sacudir(); } apuntarV([{ c, tipo: P.tipo, centavos: m, nota: P.tipo === 'fio' ? P.que : '', extra: { suelto: P.tipo === 'fio' } }]); },
   apuntar() {
@@ -610,7 +616,7 @@ const A = {
   quitaL(i) { P.L.splice(+i, 1); P.L = llenas(P.L.filter(l => l.n || l.q)); pliego(); },
   esOtro(i) { P.L[i].no = true; igualP(); },
   yaIba(i) { P.L[i].inc = !P.L[i].inc; igualP(); },
-  agregar() { const du = P.L.findIndex(l => vale(l) && !l.no && !exacto(l.n) && casi(l.n)); if (du >= 0) { P.duda = true; igualP(); return document.querySelectorAll('.lin')[du].scrollIntoView({ block: 'center' }); } const L = []; for (const l of P.L.filter(vale)) { const y = L.find(x => norm(x.n) === norm(l.n)); if (y) y.q = cifraDe(cent(y.q) + cent(l.q)); else L.push({ ...l }); } if (!L.length) return; for (const l of L) { const ya = exacto(l.n), c = ya || crear(l.n), mas = ya ? sumaA(l, ya) : 0, aj = ya && !mas, d = cent(l.q) + mas - (ya ? K.saldo(db, c.id) : 0); if (d) db.movs.push({ id: K.id(), cid: c.id, tipo: d > 0 ? 'fio' : 'pago', c: Math.abs(d), nota: aj ? 'Ajuste de cuenta' : 'Saldo del cuaderno', inicial: true, ...(aj ? { ajuste: true } : {}), t: l.mes >= 0 && !aj ? desdeMes(l.mes) : Date.now() }); } guardar(); cerrarTodo(); pintar(); },
+  agregar() { const du = P.L.findIndex(l => vale(l) && !l.no && !exacto(l.n) && casi(l.n)); if (du >= 0) { P.duda = true; igualP(); return document.querySelectorAll('.lin')[du].scrollIntoView({ block: 'center' }); } const L = []; for (const l of P.L.filter(vale)) { const y = L.find(x => norm(x.n) === norm(l.n)); if (y) y.q = cifraDe(cent(y.q) + cent(l.q)); else L.push({ ...l }); } if (!L.length) return; if (!P.pagan && L.some(l => !exacto(l.n))) { P.paso = true; return pliego(); } for (const l of L) { const ya = exacto(l.n), c = ya || crear(l.n, P.pagan ? { paga: P.pagan } : {}), mas = ya ? sumaA(l, ya) : 0, aj = ya && !mas, d = cent(l.q) + mas - (ya ? K.saldo(db, c.id) : 0); if (d) db.movs.push({ id: K.id(), cid: c.id, tipo: d > 0 ? 'fio' : 'pago', c: Math.abs(d), nota: aj ? 'Ajuste de cuenta' : 'Saldo del cuaderno', inicial: true, ...(aj ? { ajuste: true } : {}), t: l.mes >= 0 && !aj ? desdeMes(l.mes) : Date.now() }); } guardar(); cerrarTodo(); pintar(); },
   verNube: () => abrir({ v: 'nube' }), async nubeSi() { await nube(true); cerrarTodo(); pintar(); decir(et('nubeOk')); }, nubeNo() { db.nubeNo = Date.now(); guardar(); cerrarTodo(); pintar(); },
   // El mismo texto que se publica en la web, en el idioma de la persona
   async privacidad() { const d = await fetch('privacidad.html').then(r => r.text()).then(x => new DOMParser().parseFromString(x, 'text/html').getElementById(db.idioma)).catch(() => null); d?.querySelector('h1')?.remove(); abrir({ v: 'privacidad', html: d?.innerHTML }); },

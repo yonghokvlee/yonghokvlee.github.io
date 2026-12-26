@@ -107,7 +107,7 @@ export function leer(texto, clientes, idioma = 'es', memoria = () => 0) {
   // "doe cincuenta": puede ser "doce cincuenta" mal oído
   if (r.centavos && !r.duda) { const X = partir(en), g = montos(X).find(g => g.c === r.centavos && g.ini > 1), w = g && X[g.ini - (X[g.ini - 1].k === 'con' ? 2 : 1)]; if (w && [25, 50, 75].includes(g.c / 100) && pal(w) && !['de', 'a', 'en', 'por', 'son', 'las', 'los'].includes(w.k) && !conocida(w.k) && w.k.length < 7 && !(r.dicho || '').includes(w.o) && NUMERO.some(n => lev(n, w.k) < 3)) r.duda = true; }
   // "devolvió 2 aguas", "pagó 2 aguas": el dos no es dinero
-  if (r.tipo === 'pago' && !r.todo && !r.partido && (r.nombre || r.cliente) && r.concepto && r.centavos) {
+  if (r.tipo === 'pago' && !r.todo && !r.partido && (r.nombre || r.cliente) && r.concepto && (r.centavos || /^(?:un|una|la|el|las|los|\d+) \S+$/i.test(r.concepto) && cosa(r.concepto.split(' ').at(-1)))) {
     const X = partir(en), v = X.findIndex(t => PAGO.has(t.k)), f = v >= 0 && leer(`${r.dicho || r.nombre}, ${X.filter((t, i) => i !== v && !['me', 'le', 'las', 'los'].includes(t.k)).map(t => t.o).join(' ').replace(r.dicho || r.nombre, '')}`, clientes, 'es', memoria);
     if (f && f.tipo === 'fio' && (f.items?.length || !f.centavos) && f.concepto && partir(f.concepto).some(t => cosa(t.k)) && !(f.items || []).some(x => x.valor)) return f.falta || !f.centavos ? { ...r, centavos: 0, concepto: f.concepto, duda: true } : { ...r, centavos: f.centavos, concepto: f.concepto, duda: !!f.duda && !f.porA };
   }
@@ -124,9 +124,11 @@ export function leer(texto, clientes, idioma = 'es', memoria = () => 0) {
   if (!con.length) {
     if (r.centavos && r.duda) return r;
     // "dos aguas" sin precio: el dos no es dinero. Se propone el precio de la última vez.
-    const cuenta = C.every(x => !x.dicho || x.q <= 1 || UNO.has(norm(x.dicho)) || (x.q <= 30 && (/s$/.test(norm(x.n).split(' ')[0]) || x.q < 10 && (PRODUCTO.has(norm(x.n).split(' ')[0]) || MEDIDA.has(norm(x.n).split(' ')[0]) || memoria(raiz(x.n)))))); if (!cuenta) return r;
+    const cuenta = C.every(x => !x.dicho || x.q <= 1 || UNO.has(norm(x.dicho)) || (x.q <= (memoria(raiz(x.n)) ? 300 : 30) && (/[sx]$/.test(norm(x.n).split(' ')[0]) || x.q < 10 && (PRODUCTO.has(norm(x.n).split(' ')[0]) || MEDIDA.has(norm(x.n).split(' ')[0]) || memoria(raiz(x.n)))))); if (!cuenta) return r;
     for (const x of C) { const u = memoria(raiz(x.n)); if (u) { x.c = Math.round(u * x.q); if (x.q > 1) x.u = u; x.m = true; } }
-    if (C.every(x => x.c)) return { ...r, centavos: C.reduce((a, x) => a + x.c, 0), concepto: texto2, items: pone(C), recordado: true, duda: false };
+    // "llevó huevos", sin decir cuántos: no se cobra uno solo sin avisar
+    const cuantos = C.some(x => x.m && !x.dicho && x.c < 300 && /s$/.test(norm(x.n)));
+    if (C.every(x => x.c)) return { ...r, centavos: C.reduce((a, x) => a + x.c, 0), concepto: texto2, items: pone(C), recordado: true, duda: cuantos };
     if (C.length > 1) return { ...r, centavos: C.reduce((a, x) => a + (x.c || 0), 0), concepto: texto2, items: pone(C.map(x => x.c ? x : { ...x, c: 0 })), recordado: C.some(x => x.m), falta: true, duda: false };
     if (C[0].q > 1) return { ...r, centavos: 0, concepto: texto2, items: pone([{ ...C[0], c: 0 }]), falta: true, duda: false };
     return { ...r, centavos: 0, concepto: texto2, duda: false };
@@ -159,17 +161,29 @@ export function leer(texto, clientes, idioma = 'es', memoria = () => 0) {
 }
 
 const NAT = { 열한: 11, 열하나: 11, 열두: 12, 열둘: 12, 열세: 13, 열네: 14, 열다섯: 15, 스무: 20, 스물: 20, 한: 1, 하나: 1, 두: 2, 둘: 2, 세: 3, 셋: 3, 네: 4, 넷: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10 };
+// "빵 다섯 개랑 우유 하나", "휴지 7케찰하고 빵 두 개": cosa, cuántas y a cómo, una tras otra. Si algo no calza, null.
+const CU = '박스|상자|갑|개|병|봉지|캔|판|줄|팩|장|통|잔|봉|근|파운드|킬로|리터|알', NK = '\\d+|' + Object.keys(NAT).sort((a, b) => b.length - a.length).join('|');
+function cosasKo(t, memoria) {
+  t = t.replace(/[\s,.]*(?:외상으로|외상이요|외상)?[\s,]*(?:가져갔\S*|가져가셨\S*|가져감|사갔\S*|샀\S*|달아\s?\S*|적어\s?\S*|추가\S*|외상)?\s*(?:줬\S*|드렸\S*|줘|줘요|주세요|놔|놔요|둬)?[\s.]*$/, '').replace(/^\s*앞으로\s+/, '').trim();
+  const re = new RegExp(`^([가-힣]+?)(?:을|를)?(?:\\s+(${NK})(?:\\s*(${CU}))?(?:이?요)?)?(?:\\s+(\\d+(?:\\.\\d+)?)\\s*(?:케찰|께찰)(?:어치)?)?(?:하고|이랑|랑|과|와)?(?:[\\s,]+|$)`), L = [];
+  while (t) { const m = re.exec(t); if (!m || !m[0]) return null; let [todo, n, q, cu, p] = m; if (!q && !p && !/(?:하고|이랑|랑|과|와|,)\s*$/.test(todo) && t.length > todo.length) return null; if (!q && !p) n = n.replace(/(?:하고|이랑|랑)$/, ''); if (n in NAT || !n || /^(?:한|두|세|네)$/.test(q) && !cu || /^(?:박스|상자)$/.test(cu) && !p && !/^\d/.test(t.slice(todo.length)) || new RegExp(`^(?:${CU})(?:에|당)?$`).test(n) && L.length) return null; t = t.slice(todo.length); if (q && /\d/.test(q) && !cu && !p) { p = q; q = ''; } const k = q ? NAT[q] || +q : 1, u = p ? 0 : memoria(raiz(n)); if (!k) return null; L.push({ n: q ? `${n} ${q}${cu ? (NAT[q] ? ' ' : '') + cu : ''}` : n, p: raiz(n), q: k, ...(u ? { m: true, ...(k > 1 ? { u } : {}) } : {}), c: p ? Math.round(p * 100) : u * k, dicho: !!q, precio: !!p }); }
+  return L.length ? L : null;
+}
 // "콜라 3개 12케찰씩 달걀 18케찰": 씩 es por unidad
-const CONTADO = /([가-힣]+)\s+(\d+|열한|열두|스무|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(개|병|봉지|캔|판|줄|팩|장|통|잔)/g;
+const CONTADO = /([가-힣]+)\s+(\d+|열한|열두|스무|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(개|병|봉지|캔|판|줄|팩|장|통|잔|갑)/g;
 function coreano(s, clientes, crudo, memoria) {
-  const re = /([가-힣]+)\s+(\d+|열한|열두|열세|열네|열다섯|스무|스물|한|하나|두|둘|세|셋|네|넷|다섯|여섯|일곱|여덟|아홉|열)\s*(개|병|봉지|캔|판|줄|팩|장|통|잔)?\s*(?:에\s*)?(\d+(?:\.\d+)?)\s*(?:케찰|께찰|q)?\s*씩/gi, C = [];
+  const re = /([가-힣]+)\s+(\d+|열한|열두|열세|열네|열다섯|스무|스물|한|하나|두|둘|세|셋|네|넷|다섯|여섯|일곱|여덟|아홉|열)\s*(개|병|봉지|캔|판|줄|팩|장|통|잔|갑)?\s*(?:에\s*)?(\d+(?:\.\d+)?)\s*(?:케찰|께찰|q)?\s*씩/gi, C = [];
   const s2 = s.replace(re, (_, n, q, cu, u) => { const k = NAT[q] || +q, c = Math.round(parseFloat(u) * 100); C.push({ n: `${n} ${q}${cu ? (NAT[q] ? ' ' : '') + cu : ''}`, p: raiz(n), q: k, u: c, c: c * k }); return ` \u0000 `; });
   if (!C.length) {
     const r = { ...entender(s, clientes), texto: crudo };
     // "콜라 3개 빵 2개": 값을 말하지 않은 물건이 둘 이상
+    if (r.tipo === 'fio' && !r.todo && !r.partido && !/씩|인데|중에|덜/.test(s)) {
+      const N = r.dicho || r.cliente?.nombre || r.nombre, i = N ? s.indexOf(N) : -1, K = i === 0 ? cosasKo(s.slice(N.length).replace(/^(?:님|씨)?(?:이|가|은|는|한테|에게|께)?(?=\s)/, '').trim(), memoria) : null;
+      if (K && K.some(x => x.dicho || x.m) && K.some(x => !x.precio) && (K.length > 1 || K[0].c)) return { ...r, centavos: K.reduce((a, x) => a + x.c, 0), concepto: K.map(x => x.n).join(', '), items: K.map(({ dicho, precio, ...x }) => x), recordado: K.some(x => x.m), falta: K.some(x => !x.c), duda: false };
+    }
     const V = !/케찰|께찰|씩/.test(s) && r.tipo === 'fio' && (r.dicho || r.nombre) ? [...s.replace(r.dicho || r.nombre, ' ').matchAll(CONTADO)] : [];
     if (V.length > 1) { const L = V.map(([t, n, q]) => { const k = NAT[q] || +q, u = memoria(raiz(n)); return { n: t, p: raiz(n), q: k, ...(u ? { u, m: true } : {}), c: u * k }; }); return { ...r, centavos: L.reduce((a, x) => a + x.c, 0), concepto: L.map(x => x.n).join(', '), items: L, recordado: L.some(x => x.m), falta: L.some(x => !x.c), duda: false }; }
-    if (r.cliente && r.tipo === 'fio' && !/케찰|께찰/.test(s) && /^([가-힣]+)\s+(\d+|열한|열두|열세|열네|열다섯|스무|스물|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(개|병|봉지|캔|판|줄|팩|장|통|잔)$/.test(r.concepto)) { if (/\d|[일이삼사오육칠팔구십백]{2}/.test(s.replace(r.concepto, '').replace(r.dicho || r.nombre, ''))) return r; const [, n, q] = r.concepto.match(/^([가-힣]+)\s+(\d+|[가-힣]+?)\s*(?:개|병|봉지|캔|판|줄|팩|장|통|잔)$/), u = memoria(raiz(n)), k = NAT[q] || +q; if (u && k) return { ...r, centavos: u * k, items: [{ n: r.concepto, p: raiz(n), q: k, u, c: u * k, m: true }], recordado: true, duda: false }; r.centavos = 0; }
+    if (r.cliente && r.tipo === 'fio' && !/케찰|께찰/.test(s) && /^([가-힣]+)\s+(\d+|열한|열두|열세|열네|열다섯|스무|스물|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(개|병|봉지|캔|판|줄|팩|장|통|잔|갑)$/.test(r.concepto)) { if (/\d|[일이삼사오육칠팔구십백]{2}/.test(s.replace(r.concepto, '').replace(r.dicho || r.nombre, ''))) return r; const [, n, q] = r.concepto.match(/^([가-힣]+)\s+(\d+|[가-힣]+?)\s*(?:개|병|봉지|캔|판|줄|팩|장|통|잔|갑)$/), u = memoria(raiz(n)), k = NAT[q] || +q; if (u && k) return { ...r, centavos: u * k, items: [{ n: r.concepto, p: raiz(n), q: k, u, c: u * k, m: true }], recordado: true, duda: false }; r.centavos = 0; }
     return r;
   }
   const resto = s2.replace(/\s*\u0000\s*(?:하고|이랑|랑|와|과|,)?\s*/g, ' ').trim(), m = /^(.*?)([가-힣][^\d]*?)\s*(\d+(?:\.\d+)?)\s*(?:케찰|께찰)?$/.exec(resto);
