@@ -51,9 +51,9 @@ export function dado(c) { c.s = (Math.imul(c.s, 1664525) + 1013904223) >>> 0; re
 // Decide el piso que viene: región (cambia cada dos pisos), cuál de los comprobados, espejo o no, y si trae sorpresa.
 export function preparar(c) {
   const p = c.piso, z = c.zonas[Math.floor((p - 1) / 2) % c.zonas.length], n = Math.min(PISOS, 1 + Math.floor((p - 1) * 0.7));
-  const l = []; for (let k = Math.max(1, n - 3); k <= Math.max(n, 3); k++) for (const e of 'tu') { const id = `${e}${z}n${k}`; if (!c.usados.includes(id.slice(1))) l.push(id); }
+  const l = []; for (let k = Math.max(1, n - 3); k <= Math.max(n, 3); k++) for (const e of 'tu') { const id = `${e}${z}n${k}`; if (!c.usados.includes(id.slice(1)) && nivelDe(id)) l.push(id); }
   if (p < 6) { const b = l.filter((k) => nivelDe(k).alto < 2500); if (b.length) l.splice(0, 99, ...b); } // los pisos largos esperan a que uno agarre ritmo
-  const id = l.length ? l[Math.floor(dado(c) * l.length)] : `t${z}n${n}`; c.usados.push(id.slice(1)); if (c.usados.length > 16) c.usados.shift();
+  const id = l.length ? l[Math.floor(dado(c) * l.length)] : `t${z}n1`; c.usados.push(id.slice(1)); if (c.usados.length > 16) c.usados.shift();
   const E = encargo(c), J = conJefe(c); if (E) { c.id = E.jefes ? `r${E.jefes[p - 1] || 2}c` : id; c.raro = E.jefes ? 'jefe' : E.raro || null; return c; }
   if (J?.length) { c.id = `r${J[Math.floor(p / 10 - 1) % J.length]}c`; c.raro = 'jefe'; return c; }
   c.id = id; c.raro = esDescanso(p) ? 'descanso' : p > 3 && dado(c) < 0.55 ? RAROS[Math.floor(dado(c) * RAROS.length)] : null; return c;

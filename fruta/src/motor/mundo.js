@@ -277,7 +277,7 @@ function cosechar(m, c, justo) {
   if (!c.extra) { if (m.torre) m.torre.push(c); else m.frutas++; m.turno++; }
   if (c.orden) { m.orden = Math.max(m.orden, c.orden); }
   if (m.hab.cadena && !m.enCadena && m.combo % 3 === 0) { // cada tercera fruta de la cadena se trae a sus vecinas
-    m.enCadena = true; const l = m.colg.filter((q) => q.clase === 'fruta' && !q.tomado && !q.fuera && !q.suelta && q !== m.j.colg && Math.hypot(q.x - c.x, q.y - c.y) < 620).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y)).slice(0, 1 + m.hab.cadena);
+    m.enCadena = true; const l = m.colg.filter((q) => q.clase === 'fruta' && !q.tomado && !q.fuera && !q.suelta && q !== m.j.colg && q.y > c.y - 90 && Math.hypot(q.x - c.x, q.y - c.y) < 620).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y)).slice(0, 1 + m.hab.cadena);
     for (const q of l) { cosechar(m, q, false); ev(m, 'cadena', { x: c.x, y: c.y, x1: q.x, y1: q.y }); } m.enCadena = false;
   }
   if (c.renace) c.vuelve = c.renace;
@@ -765,7 +765,8 @@ export function paso(m, e, dt = DT) {
   moverJugador(m, e, dt);
   moverColgantes(m, dt);
   moverSueltas(m, dt);
-  if (m.hab.iman && j.estado === 'aire') for (const c of m.colg) if (c.clase === 'fruta' && !c.tomado && !c.fuera && !c.suelta && Math.hypot(c.x - j.x, c.y - j.y + 60) < m.hab.iman && c !== j.meta) { cosechar(m, c, false); c.descanso = 0.6; ev(m, 'iman', { c, x: c.x, y: c.y }); }
+  // El imán y la cadena solo se llevan lo que ya quedó a la altura o abajo: la de arriba hace falta para seguir subiendo.
+  if (m.hab.iman && j.estado === 'aire') for (const c of m.colg) if (c.clase === 'fruta' && c.y > j.y - 130 && !c.tomado && !c.fuera && !c.suelta && Math.hypot(c.x - j.x, c.y - j.y + 60) < m.hab.iman && c !== j.meta) { cosechar(m, c, false); c.descanso = 0.6; ev(m, 'iman', { c, x: c.x, y: c.y }); }
   if (m.andantes.length) moverAndantes(m, dt);
   if (m.fuga.length) moverFuga(m, dt);
   if (m.lluvia > 0) {
