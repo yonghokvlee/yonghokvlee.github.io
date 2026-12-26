@@ -82,3 +82,4 @@ test("los tres idiomas tienen las mismas claves", () => { const k = o => Object.
 test("pagar varias cuotas con centavos no deja un pago de cero", () => {
   const g = mk(undefined, { amount: 333.33 }); eq(L.split(g, "p1", 999.99).map(x => [x.r, x.a]), [[0, 333.33], [1, 333.33], [2, 333.33]]);
 });
+test("título con el turno al final", () => { const r = readList("Cuchubal Oficina Q200 quincenal turno 3\n1. Ana\n2. Luis\n3. Eva\n4. Leo", now); eq([r.name, r.amount, r.freq, r.turn, r.rows.length], ["Cuchubal Oficina", 200, "q", 2, 4]); });

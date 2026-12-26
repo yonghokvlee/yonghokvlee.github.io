@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: node --test tests/logic.test.mjs
+      - run: node --test tests/logic.test.mjs tests/store.test.mjs
       - run: npm install --no-save --no-audit --no-fund playwright && google-chrome --version
       - run: node tests/sim.mjs 180 ${{ matrix.seed }} sim-${{ matrix.seed }}.json
       - if: always()

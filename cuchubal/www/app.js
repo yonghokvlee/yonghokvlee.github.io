@@ -5,16 +5,18 @@ import { I } from "./icons.js";
 import { drawCard } from "./card.js";
 import { sheetText, caption, remindText, accountText, receiptText, neto, debtText, pending, near, day, join } from "./msg.js";
 import { atBreak, preload } from "./ads.js";
+import * as D from "./store.js";
 
-const KEY = "cuchubal.v2", $ = document.getElementById("app");
-const load = () => { try { const s = JSON.parse(localStorage[KEY]); if (Array.isArray(s.groups)) return s; } catch {} return { groups: [], ads: {}, names: true, fmt: "img" }; };
-const S = load(); let alarmT;
+const $ = document.getElementById("app");
+const abrio = await D.carga(), S = { ads: {}, names: true, fmt: "img", ...(abrio.s || {}), groups: abrio.s?.groups || [] }; let alarmT;
 /** Si el teléfono no deja guardar (sin espacio o bloqueado), la app sigue abierta y lo dice. */
 let sinGuardar = false;
-const save = () => { try { localStorage[KEY] = JSON.stringify(S); sinGuardar = false; } catch { if (!sinGuardar) setTimeout(() => toast(t.nosave), 50); sinGuardar = true; } clearTimeout(alarmT); alarmT = setTimeout(alarms, 400); };
-S.lang ??= ({ ko: "ko", en: "en" })[(navigator.language || "").slice(0, 2)] || "es";
+const save = () => { try { D.guarda(S); sinGuardar = false; } catch { if (!sinGuardar) setTimeout(() => toast(t.nosave), 50); sinGuardar = true; } clearTimeout(alarmT); alarmT = setTimeout(alarms, 400); };
+S.lang = LANGS[S.lang] ? S.lang : ({ ko: "ko", en: "en" })[(navigator.language || "").slice(0, 2)] || "es";
 let t = LANGS[S.lang], view = { p: "home" }, draft = null, busy = false;
 
+/** Lo que sale al grupo va en el idioma del grupo, no en el de quien lleva la cuenta: español, o coreano si los nombres están en coreano. */
+const idioma = g => g.lang || (S.lang === "ko" && g.people.filter(p => /[가-힣]/.test(p.name)).length > g.people.length / 2 ? "ko" : "es"), tg = g => LANGS[idioma(g)];
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const grp = () => S.groups.find(g => g.id === view.g), native = () => !!window.Capacitor?.isNativePlatform?.(), plug = n => window.capacitorExports.registerPlugin(n);
 const wday = (g, i) => day(g, i, t, { weekday: "short", day: "numeric", month: "short" });
@@ -24,7 +26,7 @@ const stamp = at => new Date(at).toLocaleDateString(t.loc, { day: "numeric", mon
 const btn = (a, label, cls = "") => `<button type="button" class="${cls}" data-a="${a}">${label}</button>`;
 const icon = (a, i, label) => `<button type="button" class="ic" data-a="${a}" aria-label="${esc(label)}">${I[i]}</button>`;
 const head = (title, back, right = "") => `<header>${back ? icon(back, "back", t.back) : ""}<h1>${esc(title)}</h1>${right}</header>`;
-const langs = () => `<div class="langs" role="group" aria-label="${t.lang}">${[["es", "Español"], ["en", "English"], ["ko", "한국어"]].map(([k, n]) => `<button type="button" data-a="lang:${k}" aria-pressed="${S.lang === k}">${n}</button>`).join("")}</div>`;
+const idiomas = (a, now) => `<div class="langs" role="group">${[["es", "Español"], ["en", "English"], ["ko", "한국어"]].map(([k, n]) => `<button type="button" data-a="${a}:${k}" aria-pressed="${now === k}">${n}</button>`).join("")}</div>`, langs = () => idiomas("lang", S.lang);
 const seg = (a, opts, now) => `<div class="seg">${opts.map(([k, l]) => `<button type="button" data-a="${a}:${k}" aria-pressed="${now === k}">${l}</button>`).join("")}</div>`;
 /** Una parte por persona, llena la de quien ya puso. */
 const ring = (n, p) => {
@@ -44,6 +46,10 @@ function example() {
 const segs = (n, p) => `<span class="segs" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < p ? "on" : ""}"></i>`).join("")}</span>`;
 
 const pages = {
+  roto() {
+    const n = S.groups.length, e = abrio.estado, quien = S.groups.map(g => g.name).join(", ");
+    return `${head(t.rotoH[e])}<main><p>${e === "anterior" ? t.rotoAntes(new Date(abrio.at).toLocaleString(t.loc, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }), abrio.at > 0) : e === "partes" ? t.rotoPartes(esc(quien), n) : t.rotoNada}</p><p class="hint">${t.rotoGuardado}</p><div class="foot">${btn("rotoya", n ? t.rotoVer : t.rotoPegar, "go")}${btn("restore", t.restore, "alt")}${btn("rotomanda", t.rotoManda, "link")}</div></main>`;
+  },
   home() {
     if (!S.groups.length) return `<section class="cover"><div class="top"><h1>${t.app}</h1>${langs()}</div><p class="lead">${t.lead}</p><button type="button" class="demo" data-a="demo" aria-label="${t.demoLabel}"></button><div class="acts">${btn("new", t.make, "go")}${btn("example", t.tryit, "link")}</div><p class="fine">${t.nomoney}</p><p class="fine">${btn("restore", t.restore)} ${btn("priv", t.priv)}</p></section>`;
     return `${head(t.mine)}<main><ul class="groups">${S.groups.map(g => {
@@ -79,7 +85,7 @@ const pages = {
   },
   send() {
     const g = grp(), f = S.fmt;
-    return `${head(t.sendH, view.from || "group")}<main>${seg("fmt", [["img", t.asImg], ["txt", t.asTxt]], f)}${f === "img" ? `<canvas id="cv" role="img" aria-label="${t.asImg}"></canvas>` : `<div class="bubble">${fmt(sheetText(g, t, S.names))}</div>`}
+    return `${head(t.sendH, view.from || "group")}<main>${seg("fmt", [["img", t.asImg], ["txt", t.asTxt]], f)}${S.lang !== "es" || idioma(g) !== "es" ? `<div class="gl"><span>${t.glang}</span>${idiomas("glang", idioma(g))}</div>` : ""}${f === "img" ? `<canvas id="cv" role="img" aria-label="${t.asImg}"></canvas>` : `<div class="bubble">${fmt(sheetText(g, tg(g), S.names))}</div>`}
     <label>${t.how}<input data-c="how" maxlength="120" value="${esc(g.how || "")}" placeholder="${t.howPh}" autocomplete="off"></label>
     ${!L.debts(g).length && !(near(g) || L.received(g)) ? "" : `<label class="chk"><input type="checkbox" data-c="names" ${S.names ? "checked" : ""}><span>${t.names}</span></label>`}
     <div class="foot">${btn("share", I.send + t.openWa, "go")}</div></main>`;
@@ -122,10 +128,10 @@ function fila(g, p, old, onlyOld) {
 /** Avisos que piden hacer algo: dinero que llegó tarde y hay que entregar. La copia de seguridad va aparte, debajo de la lista. */
 function avisos(g) {
   const h = L.toHand(g).map(x => `<div class="note"><p>${esc(t.toHand(L.money(x.a), x.p.name))}<small>${t.logTurn(day(g, x.r, t))}</small></p>${btn("hand:" + x.r, t.handOk, "link")}</div>`).join("");
-  return (sinGuardar ? `<div class="note"><p>${t.nosave}</p></div>` : "") + h;
+  return (sinGuardar ? `<div class="note"><p>${t.nosave}</p></div>` : "") + (g.dudoso ? `<div class="note"><p>${t.dudoso}</p>${btn("revisado", t.dudosoOk, "link")}</div>` : "") + h;
 }
 function copia(g) {
-  const due = !g.ex && g.round - g.from > 0 && (S.backup || 0) < Math.max(...Object.values(g.out).map(o => o.at)) && S.noBackup !== g.id + g.round;
+  const desde = Math.max(S.backup || 0, g.at || 0), due = !g.ex && (Object.values(g.out).some(o => o.at > desde) || g.pays.filter(x => x.at > desde).length > 4) && S.noBackup !== g.id + g.round;
   return !sinGuardar && due ? `<div class="note"><p>${t.backupAsk}</p>${btn("backup", t.backup, "link")}${btn("nobackup", t.askno, "link soft")}</div>` : "";
 }
 const partes = (g, parts) => join(parts.map(x => `${x.r < g.from ? t.before : day(g, x.r, t)} (${L.money(x.a)})`), t);
@@ -141,7 +147,7 @@ function texto(d) {
   return `${d.name || mes(d)} ${d.amount ? L.money(d.amount) : ""} ${t.freq[d.freq]}\n` + d.rows.map((r, i) => `${i + 1}. ${r.name}${r.phone ? " " + r.phone : ""}${r.paid ? " ✅" : ""}${r.late ? ": " + (r.late > 0 || d.amount ? t.owesOn(L.money(r.late > 0 ? r.late : -r.late * d.amount * n(r)), "") : `debe ${-r.late}`) : ""}${r.part > 0 ? ": " + t.putP(L.money(r.part)) : r.short > 0 ? ": " + t.shortOf(L.money(r.short)) : ""} (${day(g, i, t)})`).join("\n");
 }
 /** Vuelve a pintar solo la imagen o el texto que se va a mandar. */
-const vista = g => { const cv = document.getElementById("cv"), b = document.querySelector(".bubble"); if (cv) drawCard(cv, g, t, { names: S.names }); if (b) b.innerHTML = fmt(sheetText(g, t, S.names)); };
+const vista = g => { const cv = document.getElementById("cv"), b = document.querySelector(".bubble"); if (cv) drawCard(cv, g, tg(g), { names: S.names }); if (b) b.innerHTML = fmt(sheetText(g, tg(g), S.names)); };
 /** Después de escribir en un campo, vuelve a pintar sin quitarle el toque al botón que se está presionando ni el teclado al campo siguiente. */
 const luego = () => { const v = view; setTimeout(() => { if (view === v && !document.querySelector("dialog") && !document.activeElement?.matches("input:not([type=checkbox]),textarea")) show(true); }, 300); };
 
@@ -172,7 +178,7 @@ function understand(text) {
 }
 function build(d) {
   const people = [], turns = d.rows.map(r => { let p = people.find(x => same(x, r)); if (!p) people.push(p = { id: "p" + people.length, name: r.name, phone: r.phone }); p.phone ||= r.phone; return p.id; }), k = d.k;
-  const g = { id: L.newId(), name: unico(d.name.trim() || mes(d)), ...asGroup(d), people, turns, round: k, from: k, old: {}, pays: [], out: {}, how: d.how || "", changes: [], rem: {}, ...(d.draw ? { draw: d.draw } : {}) };
+  const g = { id: L.newId(), at: Date.now(), name: unico(d.name.trim() || mes(d)), ...asGroup(d), people, turns, round: k, from: k, old: {}, pays: [], out: {}, how: d.how || "", changes: [], rem: {}, ...(d.draw ? { draw: d.draw } : {}) };
   if (g.freq !== "m") delete g.day;
   const now = Date.now(); for (const p of people) {
     const id = p.id, rs = d.rows.filter(x => same(x, p)), toca = g.amount * rs.length, poner = a => a > 0 && L.add(g, id, [{ r: k, a: Math.min(a, L.lack(g, id)) }], { at: now });
@@ -193,7 +199,7 @@ function demo() {
 
 function show(keep) {
   const y = scrollY; $.classList.remove("enter"); document.documentElement.lang = S.lang; document.title = t.app; $.innerHTML = pages[view.p]();
-  const cv = document.getElementById("cv"); if (cv) drawCard(cv, grp(), t, { names: S.names });
+  const cv = document.getElementById("cv"); if (cv) drawCard(cv, grp(), tg(grp()), { names: S.names });
   const dark = !!document.querySelector(".cover"); document.querySelector("meta[name=theme-color]").content = dark ? "#7A1730" : "#FFFFFF"; document.body.className = dark ? "dark" : "";
   if (native()) plug("SystemBars").setStyle?.({ style: dark ? "DARK" : "LIGHT" })?.catch(() => {});
   demo(); scrollTo(0, keep ? y : 0);
@@ -230,15 +236,16 @@ async function send(name, type, blob, text) {
 }
 const wa = (phone, text) => window.open(L.waLink(phone, text), "_blank", "noopener");
 /** Si el grupo ya vio un pago y se quita, el próximo mensaje lo dice. */
-function corregir(g, p, parts) { const l = parts.filter(x => x.pub); if (l.length) (g.changes ??= []).push({ p: 1, s: t.quitado(p.name, L.money(l.reduce((s, x) => s + x.a, 0)), l[0].r < g.from ? t.before : day(g, l[0].r, t)) }); }
+function corregir(g, p, parts) { const u = tg(g), l = parts.filter(x => x.pub); if (l.length) (g.changes ??= []).push({ p: 1, s: u.quitado(p.name, L.money(l.reduce((s, x) => s + x.a, 0)), l[0].r < g.from ? u.before : day(g, l[0].r, u)) }); }
 /** Deja para el próximo mensaje cómo quedó una entrega. Si el grupo aún no vio el aviso anterior de ese turno, este lo reemplaza. */
-function avisar(g, r, more = 0) { const antes = (g.changes ??= []).findIndex(c => c.r === r); if (antes >= 0) g.changes.splice(antes, 1); g.changes.push({ r, s: receiptText(g, r, t, antes < 0 ? more : 0) }); if (!(g.told ??= []).includes(r)) g.told.push(r); }
+function avisar(g, r, more = 0) { const antes = (g.changes ??= []).findIndex(c => c.r === r); if (antes >= 0) g.changes.splice(antes, 1); g.changes.push({ r, s: receiptText(g, r, tg(g), antes < 0 ? more : 0) }); if (!(g.told ??= []).includes(r)) g.told.push(r); }
+const listo = () => { if (abrio.rotos.length) try { D.sigue(S); } catch {} };
 /** Un solo aviso con el orden que quedó, por si hubo varios cambios o se regresó alguno. */
 function cambios(g) {
   const m = L.moved(g, g.ord); g.changes = (g.changes || []).filter(c => c.k !== "orden"); if (!m.length) return;
-  g.changes.push({ k: "orden", s: m.length === 2 ? swapNote(g, ...m) : t.orden(m.map(i => `${L.receiver(g, i).name} (${day(g, i, t)})`).join(", ")) });
+  g.changes.push({ k: "orden", s: m.length === 2 ? swapNote(g, ...m) : tg(g).orden(m.map(i => `${L.receiver(g, i).name} (${day(g, i, tg(g))})`).join(", ")) });
 }
-const swapNote = (g, i, j) => t.swapNote(L.receiver(g, i).name, day(g, i, t), L.receiver(g, j).name, day(g, j, t));
+const swapNote = (g, i, j) => tg(g).swapNote(L.receiver(g, i).name, day(g, i, tg(g)), L.receiver(g, j).name, day(g, j, tg(g)));
 
 const acts = {
   lang(k) { const w = document.getElementById("who"); if (w) draft.text = w.value; S.lang = k; t = LANGS[k]; save(); show(true); },
@@ -278,14 +285,15 @@ const acts = {
   ahead() { view.amt = grp().amount; show(true); },
   async unpay(k) { const g = grp(), x = L.payments(g, view.m).find(y => y.k === +k); if (await ask(t.offQ(L.money(x.a), stamp(x.at), L.person(g, view.m).name), t.undoPay, "danger")) change(g, () => { L.unpay(g, view.m, +k); corregir(g, L.person(g, view.m), x.parts); }, t.offed(L.money(x.a))); },
   hand(r) { const g = grp(), x = L.toHand(g).find(h => h.r === +r); change(g, () => { L.handOver(g, +r); avisar(g, +r, x.a); }, t.handed(L.money(x.a), x.p.name)); },
-  rem(id) { const g = grp(), p = L.person(g, id); wa(p.phone, remindText(g, id, t)); (g.rem ??= {})[id] = g.round + L.isoDate(new Date()); save(); setTimeout(() => show(true), 300); },
-  acct() { const g = grp(), p = L.person(g, view.m); wa(p.phone, accountText(g, p.id, t)); },
+  rem(id) { const g = grp(), p = L.person(g, id); wa(p.phone, remindText(g, id, tg(g))); (g.rem ??= {})[id] = g.round + L.isoDate(new Date()); save(); setTimeout(() => show(true), 300); },
+  acct() { const g = grp(), p = L.person(g, view.m); wa(p.phone, accountText(g, p.id, tg(g))); },
+  glang(k) { grp().lang = k; save(); show(true); },
   fmt(f) { S.fmt = f; save(); show(true); },
   /** toBlob espera a que el teléfono esté libre y a veces tardaba varios segundos; así la imagen sale de una vez. */
   async share() {
     const g = grp(); let r = "shared";
-    if (S.fmt === "txt") wa("", sheetText(g, t, S.names));
-    else try { const b64 = document.getElementById("cv").toDataURL("image/png").split(",")[1], blob = new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type: "image/png" }); r = await send("cuchubal.png", "image/png", blob, caption(g, t, S.names)); } catch { return toast(t.failed); }
+    if (S.fmt === "txt") wa("", sheetText(g, tg(g), S.names));
+    else try { const b64 = document.getElementById("cv").toDataURL("image/png").split(",")[1], blob = new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type: "image/png" }); r = await send("cuchubal.png", "image/png", blob, caption(g, tg(g), S.names)); } catch { return toast(t.failed); }
     if (r === "cancel") return; g.sent = 1; g.pays.forEach(p => { if (!p.off) p.pub = 1; }); g.changes = []; g.told = []; delete g.ord; save(); await atBreak(S.ads, save, t); go(view.from || "group"); if (r === "saved") toast(t.saved); else if (S.fmt === "img") toast(t.sent);
   },
   async close() {
@@ -303,10 +311,13 @@ const acts = {
   },
   async undo() { const g = grp(); if (await ask(t.undoQ(L.receiver(g, g.round - 1).name), t.undoYes)) { L.reopen(g); save(); go("group"); } },
   again() { const g = grp(); draft = { ...blank(), known: 1, how: g.how, name: g.name, amount: g.amount, freq: g.freq, self: g.selfPays }; understand(g.turns.map((id, i) => `${i + 1}. ${L.person(g, id).name} ${L.person(g, id).phone}`).join("\n")); Object.assign(draft, { name: g.name, first: L.isoDate(L.turnDate(g, g.turns.length)) }); go("check"); },
+  rotoya() { listo(); save(); if (S.groups.length === 1) { view.g = S.groups[0].id; return go("group"); } if (S.groups.length) return go("home"); acts.new(); },
+  async rotomanda() { try { await send("mi-cuchubal-roto.txt", "text/plain", new Blob([abrio.rotos.join("\n\n")], { type: "text/plain" })); } catch { toast(t.failed); } },
+  revisado() { delete grp().dudoso; save(); show(true); },
   async backup() { const blob = new Blob([JSON.stringify({ app: "cuchubal", v: 2, groups: S.groups.filter(g => !g.ex) })], { type: "application/json" }); try { if (await send("mi-cuchubal.json", "application/json", blob) !== "cancel") { S.backup = Date.now(); save(); show(true); toast(t.backupOk); } } catch { toast(t.failed); } },
   nobackup() { const g = grp(); S.noBackup = g.id + g.round; save(); show(true); },
-  restore() { const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json"; i.onchange = async () => { let gs = null; try { gs = L.cleanBackup(JSON.parse(await i.files[0].text())); } catch {} if (!gs) return toast(t.bad); S.groups.push(...gs); save(); go("home"); toast(t.restored); }; i.click(); },
-  async del() { if (!await ask(t.delq, t.delyes, "danger")) return; S.groups = S.groups.filter(g => g.id !== view.g); save(); go("home"); },
+  restore() { const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json"; i.onchange = async () => { let gs = null; try { gs = L.cleanBackup(JSON.parse(await i.files[0].text())); } catch {} if (!gs) return toast(t.bad); listo(); S.groups.push(...gs); save(); go("home"); toast(t.restored); }; i.click(); },
+  async del() { if (!await ask(t.delq, t.delyes, "danger")) return; S.groups = S.groups.filter(g => g.id !== view.g); save(); await D.olvida(S).catch(() => {}); go("home"); },
   async priv() { const d = new DOMParser().parseFromString(await (await fetch("privacidad.html")).text(), "text/html"), txt = {}; d.querySelectorAll("section").forEach(s => { s.querySelector("h1").remove(); txt[s.lang] = s.innerHTML; }); go("priv", { from: view.p, txt }); },
   async lic() { go("lic", { txt: await (await fetch("licencias.txt")).text() }); },
 };
@@ -346,7 +357,8 @@ addEventListener("popstate", () => {
   if (view.p !== "home") history.pushState({ p: "in" }, ""); show();
 });
 if (S.groups.length === 1) view = { p: "group", g: S.groups[0].id }; // con uno solo, directo a lo que importa
-save();
+if (["anterior", "partes", "perdida"].includes(abrio.estado)) view = { p: "roto" }; else save();
+addEventListener("storage", e => { if (D.ajeno(e) && !draft) location.reload(); }); // la misma cuenta abierta en dos pestañas
 await Promise.race([Promise.all(["500", "800"].map(w => document.fonts.load(`${w} 20px "Alegreya Sans"`))), new Promise(r => setTimeout(r, 1500))]).catch(() => {}); // la imagen se dibuja con la letra ya cargada
 show();
 try { if (!native()) navigator.serviceWorker?.register("sw.js").catch(() => {}); } catch {} // en un marco aislado no existe

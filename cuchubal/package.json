@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/logic.test.mjs",
+    "test": "node --test tests/logic.test.mjs tests/store.test.mjs",
     "sim": "node tests/sim.mjs"
   },
   "dependencies": {

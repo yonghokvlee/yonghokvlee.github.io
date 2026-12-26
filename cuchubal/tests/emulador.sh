@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Instala Mi Cuchubal en el emulador, sin internet, y lo usa a través del WebView.
 set -euo pipefail
+. tests/firme.sh
 mkdir -p pruebas; P=com.yonghokvlee.cuchubal
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS

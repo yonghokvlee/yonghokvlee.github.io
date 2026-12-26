@@ -54,13 +54,13 @@ export function readList(text, now = new Date()) {
     let hit = false, s = l;
     const a = s.match(AMOUNT) || s.match(BARE); if (a) { if (!r.amount) r.amount = toNumber(a[1] || a[2]); s = s.replace(a[0], " "); hit = true; }
     const f = FREQ.find(([, x]) => x.test(s)); if (f) { r.freq ||= f[0]; s = s.replace(/(?:pago\s+)?(?:semanal(?:es)?|quincenal(?:es)?|mensual(?:es)?|weekly|biweekly|monthly|매주|격주|보름마다|매달)/iu, " ").replace(DIA, " "); hit = true; }
-    const k = s.match(/turno\s+(\d{1,2})\s+de\s+\d{1,2}|turn\s+(\d{1,2})\s+of\s+\d{1,2}|\d{1,2}번 중 (\d{1,2})번째/iu); if (k) { r.turn = (k[1] || k[2] || k[3]) - 1; hit = true; }
+    const k = s.match(/turno\s+(\d{1,2})\s+de\s+\d{1,2}|turn\s+(\d{1,2})\s+of\s+\d{1,2}|\d{1,2}번 중 (\d{1,2})번째|(?:turno|turn)\s+([1-9]\d?)\s*$/iu); if (k) { r.turn = (k[1] || k[2] || k[3] || k[4]) - 1; s = s.replace(k[0], " "); hit = true; }
     const d = !k && takeDate(s); if (d) { if (/empie|empez|inici|start|begin|desde|시작/iu.test(s) || !startDate) startDate = d; s = d.rest; hit = true; }
     const list = s.match(/(?:participantes|integrantes|somos|members|명단)\s*:?\s*(.+)/iu);
     if (list && /,|\sy\s/.test(list[1])) return list[1].split(/\s*,\s*|\s+[ye]\s+/u).forEach(x => addRow(x, l));
     const t = tidy(s.replace(/[,.\s]+(?:empie[zc]|empe[zc]|inici)\p{L}*.*$/iu, " ").replace(/(?:cuota|aporte)s?(?:\s+de)?|cada (?:quien|uno)(?: pone)?|^\s*lista(?: del?)?(?=\s)|(?<!\p{L})(?:starts?|begins?|시작)(?!\p{L}).*$|\bde\s*$/giu, " ")); // lo que queda puede ser el nombre del cuchubal
     if (!useNum && t.split(",").length > 2) return t.split(/\s*,\s*|\s+[ye]\s+(?=\p{Lu})/u).forEach(x => addRow(x, l));
-    if (!r.name && !k && (i === 0 || /cuch[uú]|tanda/iu.test(t)) && !/hola|buen[oa]s|empie|empez|somos|le toca|pagar/iu.test(t) && t.length > 2 && t.length <= 60) r.name = t[0].toUpperCase() + (t === t.toUpperCase() ? t.slice(1).toLowerCase() : t.slice(1)); else if (!hit && !r.rows.length) r.skipped.push(l);
+    if (!r.name && (!k || k[4]) && (i === 0 || /cuch[uú]|tanda/iu.test(t)) && !/hola|buen[oa]s|empie|empez|somos|le toca|pagar/iu.test(t) && t.length > 2 && t.length <= 60) r.name = t[0].toUpperCase() + (t === t.toUpperCase() ? t.slice(1).toLowerCase() : t.slice(1)); else if (!hit && !r.rows.length) r.skipped.push(l);
   }
   function addRow(s, raw) {
     const row = { name: "", phone: "", paid: false, late: 0, short: 0, part: 0, got: false }, note = /^(?:ojo|nota|pd|p\.d\.|note|참고)\s*[:,.]?\s*/iu.test(s); s = s.replace(/^(?:ojo|nota|pd|p\.d\.|note|참고)\s*[:,.]?\s*/iu, "");
