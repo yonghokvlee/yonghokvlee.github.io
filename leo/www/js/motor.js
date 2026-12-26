@@ -19,10 +19,11 @@ const palabrasHasta = u => UNIDADES.slice(0, u + 1).flatMap(x => x.palabras);
 const silabasHasta = u => [...new Set(UNIDADES.slice(0, u + 1).flatMap(x => x.sil))];
 
 // Opciones que de verdad obligan a leer: primero las que se parecen a la respuesta.
-const CARINO = new Set(["amo", "mimo"]); // el abrazo y el corazón se confunden
+const CHOCAN = [["amo", "mimo"], ["mamá", "mimo", "bebé", "familia", "niña", "novia"], ["papá", "familia"], ["ola", "mar"], ["loma", "volcán", "montaña"], ["sopa", "olla"], ["pastel", "tarta"], ["taco", "taquito"], ["pelota", "balón"], ["casa", "escuela", "tienda", "hotel"], ["paquete", "caja"], ["burro", "mula"], ["risa", "payaso"], ["café", "taza", "té"], ["ratón", "rata"], ["dinero", "moneda"], ["auto", "taxi"]]; // dibujos que valen para las dos palabras: nunca juntos
+const choca = (a, b) => CHOCAN.some(l => l.includes(a) && l.includes(b));
 function parecidas(p, lista, n, r) {
   const pts = q => (q.t[0] === p.t[0] ? 3 : 0) + (q.s.length === p.s.length ? 2 : 0) + q.s.filter(s => p.s.includes(s)).length * 2 + r();
-  return mezcla(lista.filter(q => q.t !== p.t && q.e !== p.e && !(CARINO.has(p.t) && CARINO.has(q.t))), r).sort((a, b) => pts(b) - pts(a)).filter((q, i, l) => l.findIndex(x => x.e === q.e) === i).slice(0, n);
+  return mezcla(lista.filter(q => q.t !== p.t && q.e !== p.e && !choca(p.t, q.t)), r).sort((a, b) => pts(b) - pts(a)).filter((q, i, l) => l.findIndex(x => x.e === q.e) === i).slice(0, n);
 }
 function silParecidas(s, lista, n, r) {
   const pts = q => (q[0] === s[0] ? 2 : 0) + (q.slice(-1) === s.slice(-1) ? 1 : 0) + r();
@@ -129,7 +130,7 @@ export function anota(S, e, bien, hoy, ayuda) {
   if (e.tipo === "haz") { (S.esc ||= []).push(e.id.slice(2)); if (S.esc.length > 400) S.esc.shift(); if (!ayuda) for (const p of e.dib ? [e.q] : [e.q, e.d]) { const x = S.m["w:" + p.t]; if (x && (x.d <= hoy || !bien)) { x.f = bien ? Math.min(6, x.f + 1) : Math.max(0, x.f - 1); x.d = hoy + (bien ? REPASO_DIAS[x.f] : 1); } } return; }
   if (bien && ayuda) { (S.m[e.id] ||= { f: 0, d: 0 }).d = hoy + 1; return; } // con ayuda no sube ni baja: vuelve mañana
   const x = S.m[e.id] ||= { f: 0, d: hoy }; x.f = bien ? Math.min(6, x.f + 1) : Math.max(0, x.f - 2); x.d = hoy + (bien ? REPASO_DIAS[x.f] : 1);
-  const t = e.tipo === "lee" ? e.p.t : e.tipo === "frase" ? e.f.t : null; if (t && bien && (e.tipo === "frase" || x.f > 1) && !S.leidas.includes(t)) S.leidas.push(t); // una palabra cuenta como leída a la segunda vez
+  const t = e.tipo === "lee" ? e.p.t : e.tipo === "frase" ? e.f.t : null; if (t && bien && (e.tipo === "frase" || ((S.va ||= {})[t] = (S.va[t] || 0) + 1) > 1) && !S.leidas.includes(t)) S.leidas.push(t); // una palabra cuenta como leída a la segunda vez
 }
 const debiles = (S, u) => { const l = UNIDADES[u].sil; return l.filter(s => !(S.m["s:" + s]?.f >= 1)).length / l.length; };
 // Cierra la lección: avanza, o repite una vez si costó mucho. Nunca deja al niño atascado.
@@ -143,7 +144,7 @@ export function cierra(S, L, buenas, preguntas, hoy) {
 }
 // Prueba corta para quien ya conoce letras: una palabra por unidad, de fácil a difícil.
 export const SONDEO = ["m", "s", "t", "c", "b", "f", "g", "ll", "tr"];
-export const sondeo = i => { const u = IDX[SONDEO[i]], r = azar(i + 5), U = UNIDADES[u], p = [...U.palabras].sort((a, b) => b.s.length - a.s.length)[0]; return { u, ej: E.lee(p, palabrasHasta(u), r, 4) }; };
+export const sondeo = i => { const u = IDX[SONDEO[i]], r = azar(i + 5), U = UNIDADES[u], p = [...U.palabras].sort((a, b) => b.s.length - a.s.length)[0]; return { u, ej: E.lee(p, palabrasHasta(Math.max(u, 2)), r, 4) }; };
 export function ubica(S, aciertos) { // aciertos seguidos desde el principio
   S.u = aciertos ? aciertos >= SONDEO.length ? IDX.tr : IDX[SONDEO[aciertos - 1]] + 1 : 0; S.l = 0; return S;
 }

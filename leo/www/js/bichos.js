@@ -6,9 +6,10 @@ export const ANIMALES = {
 };
 const CAB = { pa: "pato", ga: "gato", sa: "sapo", mo: "mono", va: "vaca", fo: "foca", ra: "rana", lo: "loro" }, CUE = { to: "pato", po: "sapo", no: "mono", ca: "vaca", na: "rana", ro: "loro" };
 export const CABEZAS = Object.keys(CAB), CUERPOS = Object.keys(CUE);
+const OFENDE = new Set(["papo", "moro", "loca", "mopo", "paca", "mona"]); // estos nunca salen
 const NO = new Set(["papo", "moro", "loca", "mopo", "paca", "gano", "sano", "vano", "mona", "saca", "moca", "pana", "gana", "sana", "vana", "lona", "paro", "varo", "foro", "raro", "vato", "rapo", "rato", "loto"]); // no salen: ofenden o ya quieren decir otra cosa
 const COSAS = { moto: "moto", foto: "camara" }; // palabras de verdad que no son animales: el invitado trae la cosa
-export const existe = (c, d) => c + d in ANIMALES ? "animal" : c + d in COSAS ? "cosa" : "", sirve = (c, d) => !NO.has(c + d);
+export const existe = (c, d) => c + d in ANIMALES ? "animal" : c + d in COSAS ? "cosa" : "", sirve = (c, d) => !NO.has(c + d), cabe = (c, d) => !OFENDE.has(c + d);
 const img = (n, estilo) => `<img src="img/fiesta/${n}.webp" alt="" draggable="false" style="${estilo}">`, p = n => (n * 100).toFixed(2) + "%";
 // Gola de papel plisado: tapa la unión y hace de traje de fiesta.
 const GOLA = (() => { const n = 9, ps = []; for (let i = 0; i < n; i++) { const u = (i + .5) / n * 2 - 1, X = 60 + u * 50, Y = 20 + (1 - u * u) * 7, an = 8.2 - Math.abs(u) * 1.6, al = 17 - Math.abs(u) * 4; ps.push([Math.abs(u), `<g transform="rotate(${(-u * 24).toFixed(1)} ${X.toFixed(1)} ${Y.toFixed(1)})"><ellipse cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" rx="${an.toFixed(1)}" ry="${al.toFixed(1)}" fill="#F7F8F3" stroke="#22317A" stroke-width="3"/><path d="M${X.toFixed(1)} ${(Y - al * .45).toFixed(1)}v${(al * .95).toFixed(1)}" stroke="#F4B71E" stroke-width="3.4" stroke-linecap="round"/></g>`]); } return `<svg class="gola" viewBox="0 0 120 48">${ps.sort((a, b) => b[0] - a[0]).map(x => x[1]).join("")}</svg>`; })();
