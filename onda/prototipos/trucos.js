@@ -1,6 +1,6 @@
 // Doce trucos, uno por animal, cada uno con un principio distinto. Ninguno espía: la explicación que da el juego es la verdadera.
 // Cada truco devuelve "gana" si la persona le ganó al animal sin tener que explicar el truco.
-import { cara, patas } from "./cara.js"; import * as Son from "./sfx.js"; import { azar, revuelve, $, vib as vib2 } from "./escena.js"; import { carta, sobre } from "./figuras.js"; import { cham } from "./cham.js"; import { conejo, caballo, cabra, cerdo } from "./pillos.js"; import { COSAS } from "./txt-cosas.js";
+import { cara, patas } from "./cara.js"; import * as Son from "./sfx.js"; import { azar, revuelve, $, vib as vib2 } from "./escena.js"; import { carta, sobre } from "./figuras.js"; import { cham } from "./cham.js"; import { conejo, caballo, cabra, cerdo, gallo } from "./pillos.js"; import { COSAS } from "./txt-cosas.js";
 const rango = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
 
 /* 2 tigre: carta mayor. Voltea de último y saca la suya de la ropa; las esquinas se le asoman y ahí hay que tocarlo. */
@@ -86,10 +86,6 @@ async function dragon(E, t, G, X, S) {
   E.di(t.c); const r = await E.botones(t.notas, "cuatrob"); E.di(t.dice[r]); E.pose(r > 1 ? "pillo rie" : r ? "pillo" : "asusta"); await E.espera(1900); h.innerHTML = ""; caja.classList.remove("quieto2"); caja.classList.add("tienta"); E.di(t.no); E.pose("");
   let toco = false; (async () => { for (const x of [t.no2, t.no3]) { await E.espera(4200); if (toco) return; E.di(x); E.pose(x === t.no3 ? "pillo" : ""); } })().catch(() => {});
   const t0 = performance.now(), c = await E.toca(caja, "button"), s = (performance.now() - t0) / 1000; toco = true; caja.classList.remove("tienta"); E.di(t.ay); E.pose("asusta"); Son.burla(); await abre(c, 420); await E.golpe(); E.pose("asusta"); const d = caja.querySelector("button:not([disabled])"); caja.classList.add("tienta"); await E.toca(caja, "button"); caja.classList.remove("tienta"); await abre(d, 220); await E.golpe(); E.di(t.fin); E.pose("td"); await E.espera(1500); await E.golpe(); E.pose("td"); await E.espera(900); $("#e").classList.remove("media"); return { pillada: 1, w: s < 4 ? 0 : 1, s: s.toFixed(1) };
-}
-/* 9 gallo: el punto ciego del ojo. Se cumple a unos veinte centímetros. */
-async function gallo(E, t) {
-  E.di(t.a); await E.botones([t.ya]); $("#e").classList.add("nada"); E.z.innerHTML = `<div class="ciego"><b>+</b>${cara(9)}</div>`; E.di(t.b); let v = await E.botones([t.fue, t.sigue]); if (v) { E.di(t.ayuda); v = await E.botones([t.fue, t.sigue]); } $("#e").classList.remove("nada"); E.z.innerHTML = ""; E.pose(v ? "asusta" : "pillo rie"); Son.triunfo(!v); E.di(v ? t.nada : t.fin); await E.espera(v ? 2200 : 1700); if (v) return "fallo";
 }
 export const TRUCO = [rata, buey, tigre, conejo, dragon, serpiente, caballo, cabra, cham, gallo, perro, cerdo];
 

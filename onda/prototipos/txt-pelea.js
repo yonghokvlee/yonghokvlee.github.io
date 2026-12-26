@@ -45,7 +45,7 @@ export default {
     revancha: "Rematch!",
     luego: "Maybe later",
     ay: ["Ow!", "My head!", "That hurt!"],
-    torre: "Today's run",
+    torre: "Quick-fire run",
     tmarca: "Today: {h} · Best: {m}",
     tfin: "{n} cleared",
     trec: "New best!",

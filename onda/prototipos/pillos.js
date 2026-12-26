@@ -4,11 +4,11 @@ import * as Son from "./sfx.js"; import { azar, revuelve, $, vib } from "./escen
 const pon = (s, n) => s.replace("{n}", n), pista = (E, s) => { E.z.className = "z"; E.z.innerHTML = `<div class="papel guia2"><p>${s}</p></div>`; };
 /* 3 conejo: cambia cuatro cosas de la escena, una por una y tan despacio que casi nadie lo nota. */
 export async function conejo(E, t) {
-  const T = E.lento ? 18 : 8, a = E.a, c = $("#e .cara"), sol = $(".fondo circle"), y0 = +sol.getAttribute("cy");
+  const T = E.lento ? 18 : 8, a = E.a, c = $("#e .cara"), sol = $(".fondo circle"), y0 = +sol.getAttribute("cy"), ropa = [...c.querySelectorAll(".bus path")].filter(p => p.getAttribute("fill") === "#E8925F");
   // Cada cambio va de 0 a 1.
   const mezcla = (x, y, v) => `rgb(${x.map((n, i) => Math.round(n + (y[i] - n) * v)).join(",")})`, cambia = [
     v => a.style.setProperty("--bg", mezcla([229, 67, 122], [52, 98, 190], v)), v => c.querySelectorAll(".or").forEach(o => { o.style.transform = `scale(${1 + v * .5},${1 + v * .75})`; }),
-    v => { c.querySelector(".bus path").style.fill = mezcla([232, 146, 95], [31, 122, 92], v); }, v => { sol.setAttribute("cy", y0 + v * 20); sol.setAttribute("r", 60 + v * 95); }];
+    v => ropa.forEach(p => { p.style.fill = mezcla([232, 146, 95], [31, 122, 92], v); }), v => { sol.setAttribute("cy", y0 + v * 20); sol.setAttribute("r", 60 + v * 95); }];
   // Qué parte tocó: el conejo está encima, y el cielo y el sol quedan atrás.
   const donde = e => { if (e.target.closest(".or")) return 1; if (e.target.closest(".bus")) return 2; if (e.target.closest(".cab,.z,.ab,button")) return -1; const r = sol.getBoundingClientRect(); return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < r.width / 2 + 12 ? 3 : 0; };
   let oye = null, solos = 0; const toque = e => { const q = donde(e); oye?.(q); }; a.addEventListener("click", toque); E.di(t.a); await E.botones([t.dale]);
@@ -44,11 +44,11 @@ export async function caballo(E, t) {
 export async function cabra(E, t) {
   const color = ["#E8302A", "#1F7FC4", "#1B8A5A", "#F6B800"], zonas = revuelve(["barba", "hocico", "cuernos"]), comido = []; let falta = null, zona = null, halla = 0, solos = 0, ant = -1, cola = Promise.resolve(), avisa = null, juega = true;
   const tinta = v => $("#e").querySelectorAll(`.${zona} path:not(.so)`).forEach(p => { p.style.transition = "fill 1.2s"; p.style.fill = v; }), botes = () => { E.z.querySelectorAll(".botes button").forEach(b => b.classList.toggle("vacio", +b.dataset.c === falta)); };
-  const pesca = async () => { E.di(t.halla[halla++]); if (juega) solos++; tinta(""); falta = null; botes(); await E.golpe(); E.pose("asusta"); await E.espera(900); E.pose(""); avisa?.(); }; $("#e").addEventListener("click", e => { if (!e.target.closest(".cara")) return; if (falta !== null && e.target.closest(`.${zona}`)) { const f = falta; cola = cola.then(() => falta === f && pesca()); cola.catch(() => {}); } else { E.di(azar(t.nada)); Son.papel(); } });
+  const pesca = async () => { E.di(t.halla[halla++]); if (juega) solos++; tinta(""); falta = null; botes(); await E.golpe(); E.pose("asusta"); await E.espera(900); E.pose(""); avisa?.(); }; $("#e").addEventListener("click", e => { if (!e.target.closest(".cara")) return; const cerca = () => [...$("#e").querySelectorAll(`.${zona}`)].some(g => { const r = g.getBoundingClientRect(); return e.clientX > r.left - 16 && e.clientX < r.right + 16 && e.clientY > r.top - 16 && e.clientY < r.bottom + 16; }); if (falta !== null && (e.target.closest(`.${zona}`) || cerca())) { const f = falta; cola = cola.then(() => falta === f && pesca()); cola.catch(() => {}); } else { E.di(azar(t.nada)); Son.papel(); } });
   E.di(t.a); await E.botones([t.dale]); E.z.className = "z tela"; E.z.innerHTML = `<div class="tinta"></div><div class="botes">${color.map((c, i) => `<button data-c="${i}" style="background:${c}" aria-label="${t.colores[i]}"></button>`).join("")}</div>`;
   for (const z of zonas) {
     juega = true; E.di(halla ? t.sigue[halla - 1] : t.b);
-    for (let k = 0; k < 5; k++) {
+    const van = halla; for (let k = 0; k < 5 && halla === van; k++) {
       const c = azar([0, 1, 2, 3].filter(x => x !== ant && x !== falta)), w = azar([0, 1, 2, 3].filter(x => x !== c)); ant = c; E.z.querySelector(".tinta").innerHTML = `<b style="color:${color[c]}">${t.colores[w]}</b>`; const d = +(await E.toca(E.z.querySelector(".botes"), "button:not(.vacio)")).dataset.c; await cola; if (d !== c) { Son.burla(); E.di(azar(t.mal)); } else Son.nota(k % 4);
       if (k === 1) { zona = z; falta = azar([0, 1, 2, 3].filter(x => !comido.includes(x))); comido.push(falta); botes(); tinta(color[falta]); E.pose("mastica"); Son.papel(); } await E.espera(200);
     }
@@ -76,4 +76,30 @@ export async function cerdo(E, t) {
     E.ab.innerHTML = ""; E.z.querySelector(".guia2")?.remove(); E.di(t.halla[k]); await E.golpe(); E.pose("asusta"); $("#e .cara").style.setProperty("--ca", 0); while (hay < 10) { cae(); await E.espera(110); } await E.espera(1300);
   }
   E.z.className = "z"; E.z.innerHTML = ""; E.pose("td"); E.di(t.fin); await E.espera(1700); return { pillada: 1, w: solos > 1 ? 0 : 1 };
+}
+/* 9 gallo: dice que el sol sale porque él canta. Se le agarra callándolo, levantando la olla con la que tapa el sol y corriendo la noche de tela. */
+const OLLA = `<g class="ollasol"><path class="fuga" fill="#FFE08A" d="M286 436L262 446 290 440 280 462 306 442 318 466 330 442 356 462 346 440 374 446 350 436Z"/><path fill="#16181A" opacity=".25" d="M286 352H354L376 392 362 440H280L266 392Z" transform="translate(4 4)"/><path fill="#6E4329" d="M286 352H354L376 392 362 440H280L266 392Z"/><path fill="#8A5A3C" d="M286 352H310L296 392 306 440H280L266 392Z"/><path fill="#4A2A1C" d="M276 340H364V356H276ZM306 328H334V340H306Z"/></g>`;
+const GANCHO = `<g class="cp gancho" style="--z:1.75"><path fill="#16181A" opacity=".25" d="M-13-16H13L9 40H-9Z" transform="translate(3 4)"/><path fill="#E8302A" d="M-13-16H-1V40H-8ZM13-16H1V40H8Z"/><path fill="#F6C445" d="M-14 2H14V10H-14Z"/></g>`;
+export async function gallo(E, t) {
+  const a = E.a, f = $(".fondo"), sol = f.querySelector("circle"), pone = v => { sol.setAttribute("cy", 640 - 370 * v); f.style.filter = `brightness(${.42 + .58 * Math.min(1, v * 1.4)})`; a.style.setProperty("--bg", `rgb(${[[18, 47], [28, 125], [74, 201]].map(([x, y]) => Math.round(x + (y - x) * Math.min(1, v * 1.4))).join(",")})`); };
+  const mueve = async (de, hasta, ms) => { const t0 = performance.now(); let v = 0; while (v < 1) { v = Math.min(1, (performance.now() - t0) / ms); pone(de + (hasta - de) * (1 - (1 - v) ** 2)); await E.espera(30); } };
+  sol.setAttribute("cx", 320); sol.setAttribute("r", 50); pone(0); let ayudas = 0, oye = null; const toque = e => { if (!e.target.closest("button")) oye?.(e); }; a.addEventListener("click", toque);
+  const canta = async () => { E.pose("golpe"); E.di(t.canto); Son.canta(); vib([20, 30, 60]); await mueve(0, 1, 900); E.pose("pillo"); }, cae = async s => { E.di(s); E.pose("asusta"); await E.golpe(); E.pose("asusta"); await E.espera(1500); };
+  E.di(t.a); await E.botones([t.dale]); await canta(); E.di(t.ves[0]); await E.espera(1500);
+  // Primero: callarlo y ver qué pasa.
+  for (let k = 0, calla = false; !calla; k++) {
+    await mueve(1, 0, 700); E.pose("late"); E.di(k ? t.aire : t.otra); const con = k > 1; if (con) { ayudas++; pista(E, t.guia[0]); }
+    calla = await Promise.race([new Promise(ok => { oye = e => { if (e.target.closest("#e .cab")) ok(true); }; }), con ? new Promise(() => {}) : E.espera(E.lento ? 14000 : 3400).then(() => false)]); oye = null; await E.espera(0); E.z.innerHTML = "";
+    if (!calla) { await canta(); E.di(t.ves[1]); await E.espera(1400); }
+  }
+  $("#e .cab").insertAdjacentHTML("beforeend", GANCHO); Son.papel(); E.pose("td"); await E.espera(700); await mueve(0, 1, 1300); await cae(t.halla[0]); $(".gancho").remove();
+  // Después: el sol está debajo de una olla.
+  await mueve(1, 0, 700); f.insertAdjacentHTML("afterend", `<svg class="fondo" viewBox="0 0 390 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${OLLA}</svg>`); E.pose("pillo"); E.di(t.b); const olla = $(".ollasol"), cerca = (e, x) => { const r = x.getBoundingClientRect(); return e.clientX > r.left - 12 && e.clientX < r.right + 12 && e.clientY > r.top - 12 && e.clientY < r.bottom + 12; };
+  const busca = async (g, prueba) => { let hecho = false; const visto = new Promise(ok => { oye = e => { if (prueba(e)) { hecho = true; ok(); } else { Son.papel(); E.di(azar(t.nada)); } }; }); await Promise.race([visto, E.espera(E.lento ? 20000 : 6000)]); await E.espera(0); if (!hecho) { ayudas++; pista(E, g); await visto; await E.espera(0); } oye = null; E.z.innerHTML = ""; };
+  await busca(t.guia[1], e => cerca(e, olla)); olla.classList.add("vuela"); Son.aire(); sol.setAttribute("cx", 320); await mueve(.55, 1, 500); await cae(t.halla[1]); olla.parentNode.remove();
+  // Al final: la noche es una tela.
+  f.insertAdjacentHTML("afterend", `<div class="telon">${"<i></i>".repeat(7)}</div>`); const tela = $(".telon"); E.pose("pillo"); E.di(t.c); let x0 = null, dx = 0, listo; const jalon = new Promise(ok => { listo = ok; });
+  a.onpointerdown = e => { x0 = e.clientX; dx = 0; tela.style.transition = "none"; }; a.onpointermove = e => { if (x0 === null) return; dx = e.clientX - x0; tela.style.transform = `translateX(${dx}px)`; if (Math.abs(dx) > 100) { suelta(); } }; const suelta = () => { if (x0 === null) return; x0 = null; tela.style.transition = ""; if (Math.abs(dx) > 60) { a.onpointerdown = a.onpointermove = null; tela.style.transform = `translateX(${dx > 0 ? 110 : -110}%)`; listo(); } else { tela.style.transform = ""; tela.classList.remove("ondea"); void tela.offsetWidth; tela.classList.add("ondea"); Son.papel(); E.di(azar(t.nada)); } }; a.onpointerup = a.onpointercancel = suelta;
+  let corrida = false; jalon.then(() => { corrida = true; }); await Promise.race([jalon, E.espera(E.lento ? 20000 : 6000)]); await E.espera(0); if (!corrida) { ayudas++; pista(E, t.guia[2]); await jalon; await E.espera(0); }
+  a.onpointerup = a.onpointercancel = null; E.z.innerHTML = ""; Son.aire(); await E.espera(500); await cae(t.halla[2]); a.removeEventListener("click", toque); E.di(t.fin); E.pose("td"); await E.espera(1700); return { pillada: 1, w: ayudas ? 1 : 0 };
 }

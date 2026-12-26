@@ -11,3 +11,4 @@ export const burla = () => { tono("triangle", 330, 300, .11, .22); tono("triangl
 export const papel = () => ruido(3200, .1, .3);
 export const triunfo = g => (g ? [392, 494, 587, 784] : [392, 349, 294, 247]).forEach((f, i) => tono("triangle", f, f * .99, .26, .25, i * .12));
 export const nota = i => tono("triangle", [294, 392, 440, 587][i], [292, 390, 438, 584][i], .22, .3);
+export const canta = () => [[520, 620, .14, 0], [660, 700, .12, .17], [620, 930, .2, .32], [930, 560, .5, .54]].forEach(([a, b, d, t]) => tono("sawtooth", a, b, d, .07, t));
