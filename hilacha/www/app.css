@@ -156,6 +156,19 @@ a.op{color:inherit;text-decoration:none}
 .gana h1{text-shadow:none;font-size:32px}.gana p{margin-top:3px}.gana .manana{background:#e3f2fd}
 @media(max-height:620px){.gana{padding:4px 18px 6px}.gana h1{font-size:26px}.gana .manana{padding-right:8px}}
 
+/* Botones con dibujo y botones suaves: nada de texto subrayado. */
+.liso{min-height:46px;padding:4px 18px;border:0;border-radius:23px;background:rgba(255,255,255,.72);box-shadow:0 3px 0 rgba(122,79,192,.16);text-decoration:none;font-weight:700;font-size:16px}.liso:active{transform:translateY(2px);box-shadow:none}
+.losas{gap:12px;flex-wrap:nowrap;margin-top:4px}.losa{width:88px;height:86px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 2px 8px;border-radius:24px;background:linear-gradient(#fff,#ffeef3);box-shadow:inset 0 2px 0 #fff,0 4px 0 #f3b3c4,0 8px 14px rgba(75,40,95,.16)}.losa:active{transform:translateY(3px);box-shadow:0 1px 0 #f3b3c4}
+.losa img,.losa canvas{width:52px;height:52px;display:block}.losa span{font-weight:700;font-size:15px;line-height:1.1;white-space:nowrap}
+.lado .ico{border-radius:50%;background:#fff;box-shadow:0 3px 0 rgba(160,50,95,.32)}.lado .ico:disabled{opacity:1;color:rgba(75,47,92,.35);background:rgba(255,255,255,.55);box-shadow:none}.lado span{font-weight:700}
+.sw[aria-checked=true]{background:#8a5cc0!important}
+.hoja.tela .cuerpo{padding-top:22px}.hoja.tela.conMapa .cuerpo{padding-top:0}.tela .espejo{margin-top:-22px}.hoja .fila.aire{margin:14px 0 18px;gap:12px}
+.album{gap:12px}.album figure{padding:10px 6px 10px;border-radius:22px;background:rgba(255,250,240,.72)}.album .si{background:#fffaf0;box-shadow:0 4px 0 rgba(122,79,192,.16)}.album figcaption{margin-top:4px}.album.gente .lejos img{opacity:.75}.hoja.tela .cuerpo>h3{text-align:center;font-size:22px;margin-top:26px}
+.gana .pueblo{animation-delay:.7s}
+.hoja.tela{overflow-x:hidden}.regalo{position:relative;min-height:calc(100vh - 170px)}.regalo canvas,.regalo h3,.regalo p{position:relative}.rayos{position:absolute;left:50%;top:44%;width:640px;height:640px;margin:-320px 0 0 -320px;background:repeating-conic-gradient(rgba(255,255,255,.42) 0 12deg,rgba(255,255,255,0) 12deg 24deg);-webkit-mask-image:radial-gradient(circle 300px,#000 0 40%,transparent 100%);mask-image:radial-gradient(circle 300px,#000 0 40%,transparent 100%);animation:gira 60s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+@media(max-width:350px){.losas{gap:8px}.losa{width:70px;height:78px}.losa img,.losa canvas{width:46px;height:46px}.losa span{font-size:12px}}
+@media(max-height:620px){.losa{height:66px;padding-bottom:5px}.losa img,.losa canvas{width:38px;height:38px}}
+
 /* WebView viejo (antes de Chrome 84 y 88): sin gap en cajas flexibles ni aspect-ratio. */
 .sinhueco .fondo>*+*,.sinhueco .aviso>*+*{margin-top:10px}.sinhueco .fila>*,.sinhueco .pie>*,.sinhueco .elige>*{margin:4px}.sinhueco .op .sel>*+*,.sinhueco .agujas>*+*,.sinhueco .focos b>*+*{margin-left:4px}
 .sinhueco .eti>*+*,.sinhueco .cuero>*+*,.sinhueco .cajita>*+*,.sinhueco .visita>*+*,.sinhueco .manana>*+*,.sinhueco .aviso.habla span>*+*,.sinhueco .guia li>*+*{margin-left:10px}.sinhueco .num.loca>*+*{margin-left:18px}

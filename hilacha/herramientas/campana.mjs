@@ -1,21 +1,22 @@
 // Hace los niveles 21 a 300 y los de los vecinos con una curva escrita: el jalón grande crece y la dificultad sale del orden.
-// Uso: node herramientas/campana.mjs [desde] [hasta] [vecinos]   (reescribe www/js/niveles.js; los primeros 20 no se tocan)
+// Uso: node herramientas/campana.mjs [desde] [hasta] [vecinos]   (vecinos 0: esos no se tocan; reescribe www/js/niveles.js; los primeros 20 no se tocan)
 import { writeFileSync } from 'node:fs'; import { cpus } from 'node:os'; import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { ANCHO, PASO, curva, ARCO, GLOBO, preparar, estudiar, reposo, salidos, valores, camino } from '../www/js/nucleo.js';
 import { azar, trazo, cruces, armar, d2 } from './generador.js';
 
 const entre = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
 /** Cuándo llega cada regla: una cada quince niveles. */
-export const LLEGA = { globo: 20, carrete: 35, lazo: 50, arco: 65 };
+export const LLEGA = { globo: 20, carrete: 35, lazo: 50, arco: 65, tijera: 100, ovillo: 130 };
 /** La curva: cuántos hilos, de cuántos colores, qué jalón se pide y qué tan seguido sale con el método sencillo. */
 export function curvaDe(i) {
   const t = (i - 20) / 80, fase = i % 5, fiesta = fase === 4, nuevas = Object.entries(LLEGA).filter(([, k]) => i >= k).map(([k]) => k), estrena = nuevas.find((k) => LLEGA[k] === i);
-  const hilos = Math.round(entre(11, 14, t)) - (estrena ? 2 : 0), base = i < 35 ? 6 : i < 50 ? 7 : i < 65 ? 8 : i < 85 ? 9 : 10;
-  const m = Math.min(hilos - 2, base + (fiesta ? 1 : fase === 0 ? -1 : 0)), facil = estrena ? 0.95 : fiesta ? 0.85 : entre(0.62, 0.34, t) - (i > 100 ? 0.06 * Math.min(1, (i - 100) / 100) : 0) + [0.12, 0, -0.06, -0.12][fase];
+  const hilos = Math.round(entre(11, 14, t)) - (estrena ? 3 : 0), base = i < 35 ? 6 : i < 50 ? 7 : i < 65 ? 8 : i < 85 ? 9 : 10;
+  const m = Math.min(hilos - 2, base - (estrena ? 1 : 0) + (fiesta ? 1 : fase === 0 ? -1 : 0)), facil = estrena ? 0.95 : fiesta ? 0.85 : entre(0.62, 0.34, t) - (i > 100 ? 0.06 * Math.min(1, (i - 100) / 100) : 0) + [0.12, 0, -0.06, -0.12][fase];
   // Tras el estreno, la regla nueva sale cuatro veces seguidas; luego se alternan y desde el 81 van de dos en dos.
   const r = azar(i * 31 + 7), ult = nuevas.at(-1), reglas = new Set(estrena || i - LLEGA[ult] < 4 ? [ult] : fase === 1 && i < 80 ? [] : [nuevas[Math.floor(r() * nuevas.length)]]);
   if (i >= 80 && fase !== 0) reglas.add(nuevas[Math.floor(r() * nuevas.length)]);
-  return { hilos, forma: dibujoDe(i), colores: i < 50 ? 4 : i < 80 ? 4 + (i % 2) : 5, m, facil, reglas: [...reglas], alfileres: !estrena && (i % 10 === 7 || i % 10 === 1) ? 1 : 0, gato: !estrena && (i % 10 === 3 || i % 10 === 6), estrena };
+  if (reglas.has('ovillo') && reglas.has('lazo')) { reglas.delete('lazo'); reglas.add('tijera'); } // las dos mueven varios a la vez: juntas confunden
+  return { regalo: i >= 100 && fase > 0 && !estrena, hilos, forma: dibujoDe(i), colores: i < 50 ? 4 : i < 80 ? 4 + (i % 2) : 5, m, facil, reglas: [...reglas], alfileres: !estrena && (i % 10 === 7 || i % 10 === 1) ? 1 : 0, gato: !estrena && (i % 10 === 3 || i % 10 === 6), estrena };
 }
 /** Alguien con método: junta los que se traban y deja para el final el que más suelta. */
 export function metodo(n, est, r, m, veces = 24) {
@@ -92,6 +93,13 @@ export function mesa(r, n, forma = 'llena') {
   if (hs.some((_, i) => !xs.some((x) => x.a === i || x.b === i))) return null; // un hilo suelto no enreda nada
   return { hs, xs };
 }
+/** Adornos (globo, gato, tijeras, carrete, ovillo, moño, alfiler) que se dibujarían uno sobre otro. */
+export function encimados(nv, n = preparar(nv)) {
+  const p0 = reposo(n, []), en = (i, s) => n.hilos[i].pts[Math.min(n.hilos[i].pts.length - 1, Math.round(s / PASO))], c = [], fin = (i) => n.hilos[i].pts.at(-1);
+  for (const i of n.globos) { const p = en(i, p0[i]); c.push([Math.max(24, Math.min(ANCHO - 24, p[0])), p[1] - 31, 22]); } if (nv.g) c.push([...en(nv.g[0], nv.g[1]), 27]); if (nv.c) c.push([...fin(nv.c[0]), 18]); if (nv.e !== undefined) c.push([...fin(nv.e), 16]); if (nv.o !== undefined) c.push([...en(nv.o, 0), 17]);
+  for (const [a, b] of nv.l || []) { const p = en(a, 0), q = en(b, 0); c.push([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 18]); } for (const [i, s] of nv.p || []) c.push([...en(i, s), 14]);
+  let k = 0; for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) if (Math.hypot(c[i][0] - c[j][0], c[i][1] - c[j][1]) < (c[i][2] + c[j][2]) * 0.95) k++; return k;
+}
 const largoDe = (g, i) => (g.hs[i].pts.length - 1) * PASO;
 function sitioAlfiler(r, g, i) { const L = largoDe(g, i); for (let t = 0; t < 30; t++) { const s = Math.round(30 + r() * (L - 60)); if (g.xs.every((x) => (x.a !== i || Math.abs(x.sa - s) > 26) && (x.b !== i || Math.abs(x.sb - s) > 26))) return s; } return null; }
 /** Parejas cuyas puntas sueltas quedan cerca y sin nada en medio, para amarrarlas con un lazo. */
@@ -107,17 +115,21 @@ export function nudoGrande(sem, p, vueltas = 12) {
     const N = p.hilos, pide = new Set(p.reglas), esp = {}; let libres = [...Array(N).keys()]; const saca = (f = () => true) => { const l = libres.filter(f); if (!l.length) return null; const i = l[Math.floor(r() * l.length)]; libres = libres.filter((k) => k !== i); return i; };
     if (pide.has('lazo')) { const l = parejas(g); if (!l.length) continue; esp.l = [l[Math.floor(r() * l.length)]]; libres = libres.filter((k) => !esp.l[0].includes(k)); }
     const globos = pide.has('globo') ? Array.from({ length: p.estrena ? 2 : 1 + (r() < 0.5) }, () => saca((i) => g.hs[i].pts[0][1] > 62)) : [], arcos = pide.has('arco') ? [saca()] : []; if (pide.has('carrete')) esp.e = saca((i) => largoDe(g, i) > 90);
+    if (pide.has('tijera')) { const a = saca((i) => largoDe(g, i) > 90), b = saca((i) => largoDe(g, i) > 120); if (a === null || b === null) continue; esp.c = [a, b]; } if (pide.has('ovillo')) { const a = saca(); if (a === null) continue; esp.o = a; }
     const normales = [...Array(N).keys()].filter((i) => !globos.includes(i) && !arcos.includes(i)), col = Array(N).fill(0); normales.forEach((i, k) => { col[i] = k < p.colores ? k : Math.floor(r() * p.colores); }); for (const i of globos) col[i] = GLOBO; for (const i of arcos) col[i] = ARCO;
     const alt = g.hs.map(() => r()), sobre = g.xs.map((c) => alt[c.a] > alt[c.b]);
     let pines = null; if (p.alfileres) { const i = normales[Math.floor(r() * normales.length)], s = sitioAlfiler(r, g, i); if (s === null) continue; pines = [[i, s, (col[i] + 1) % p.colores]]; }
     let gato = null; if (p.gato) { const s = []; g.hs.forEach((h, i) => { if (globos.includes(i)) return; for (let q = 48; q < largoDe(g, i) - 44; q += 8) { const c = h.pts[q / PASO]; if (c[0] > 34 && c[0] < ANCHO - 34 && c[1] > 30 && g.hs.every((k, j) => k.pts.every((z, w) => (j === i ? Math.abs(w * PASO - q) < 60 || d2(z, c) > 38 ** 2 : d2(z, c) > 32 ** 2)))) s.push([i, q]); } }); if (!s.length) continue; const x = s[Math.floor(r() * s.length)]; gato = [...x, 2 + Math.floor(r() * 3)]; }
     const nota = (c, s) => {
-      const nv = { ...armar(g, c, s, 3), ...(esp.l ? { l: esp.l } : {}), ...(esp.e !== undefined ? { e: esp.e } : {}), ...(pines ? { p: pines } : {}), ...(gato ? { g: gato } : {}) }, n = preparar(nv), e = estudiar(n);
+      const nv = { ...armar(g, c, s, 3), ...(esp.l ? { l: esp.l } : {}), ...(esp.e !== undefined ? { e: esp.e } : {}), ...(esp.c ? { c: esp.c } : {}), ...(esp.o !== undefined ? { o: esp.o } : {}), ...(pines ? { p: pines } : {}), ...(gato ? { g: gato } : {}) }, n = preparar(nv), e = estudiar(n); if (n.ovillo && n.ovillo.van.length < 3) return { v: 99 };
       const p0 = reposo(n, []); if (!e.gana || salidos(n, p0) || globos.some((i) => p0[i] > n.hilos[i].largo * 0.75)) return { v: 99 };
       const q = metodo(n, e, azar(sem + 5), p.m, 16), sueltos = n.hilos.filter((h) => h.color !== GLOBO && valores(n, e, [])[h.id] > 0).length;
       let val = Math.max(0, p.m - q.tope) * 0.6 + (q.tope >= p.m ? Math.abs(q.p - p.facil) : 1) + (sueltos > N * 0.4 ? 0.3 : 0);
       // Que se lea: ningún color se adueña de la mesa y pocos cruces entre hilos del mismo color.
       const mas = Math.max(...n.colores.map((k) => c.filter((x) => x === k).length)), igual = g.xs.filter((x) => c[x.a] === c[x.b]).length / g.xs.length; val += Math.max(0, mas - Math.ceil(N / p.colores) - 1) * 0.25 + Math.max(0, igual - 0.24) * 1.5;
+      val += encimados(nv, n) * 0.4; if (val < 0.6 && q.tope >= p.m && (camino(n, e, [], p.m)?.length || 9) < 4) val += 0.4; // ganar en dos toques no sabe a nada
+      if (p.regalo && q.tope <= p.m) val += 0.14; // que se pueda juntar uno más, para el regalo
+      if (val < 0.5 && esp.c) { const { c: _, ...sin } = nv, m = preparar(sin), f = estudiar(m); if (f.gana && metodo(m, f, azar(sem + 9), p.m, 10).tope >= p.m) val += 0.12; if (reposo(n, [esp.c[0]])[esp.c[0]] >= n.hilos[esp.c[0]].largo) val += 0.3; } // y las tijeras se ganan
       if (val < 0.5 && esp.e !== undefined) { const { e: _, ...sin } = nv, m = preparar(sin), f = estudiar(m); if (f.gana && metodo(m, f, azar(sem + 9), p.m, 10).tope >= p.m) val += 0.12; } // el carrete de regalo tiene que hacer falta
       return { v: val, nv, ...q };
     };
@@ -133,14 +145,14 @@ export function nudoGrande(sem, p, vueltas = 12) {
   }
   if (!mejor) return null; const n = preparar(mejor.nv), e = estudiar(n);
   if (n.hilos.some((h, i) => reposo(n, n.hilos.map((q) => q.id))[i] < h.largo)) return null;
-  let m = p.m; while (m > 3 && !camino(n, e, [], m)) m--; return { ...mejor.nv, m, f: +metodo(n, e, azar(3), m, 60).p.toFixed(2), v: mejor.v };
+  let m = p.m; while (m > 3 && !camino(n, e, [], m)) m--; const b = m + (camino(n, e, [], m + 1) ? 1 : 0); return { ...mejor.nv, m, ...(b > m ? { b } : {}), f: +metodo(n, e, azar(3), m, 60).p.toFixed(2), v: mejor.v };
 }
 const vecinoDe = (i) => ({ hilos: 11, forma: dibujoDe(i + 4), colores: 4, m: 6, facil: [0.8, 0.7, 0.6, 0.55, 0.7, 0.5, 0.45][i % 7], reglas: [], alfileres: 0, gato: false });
 export function hacer(clase, i) { const p = clase === 'c' ? curvaDe(i) : vecinoDe(i); let mejor = null; for (let s = 0; s < 6; s++) { if (s === 3) { if (mejor && mejor.m >= p.m && mejor.v < 0.3) break; p.forma = [0, 1, 2, 3].map((k) => ['llena', 'ventana', 'espiga', 'telar', 'rombos'][(i * 2 + k) % 5]).find((f) => f !== dibujoDe(i) && f !== dibujoDe(i - 1) && f !== dibujoDe(i + 1)); } const o = nudoGrande((clase === 'c' ? 50000 : 900000) + i * 101 + s * 7919, p); if (o && (!mejor || o.v + (p.m - o.m) < mejor.v + (p.m - mejor.m))) mejor = o; if (mejor && mejor.v < 0.2 && mejor.m === p.m) break; } return mejor; }
 
 if (!isMainThread) { for (const [c, i] of workerData) parentPort.postMessage([c, i, hacer(c, i)]); }
 else if (process.argv[1].endsWith('campana.mjs')) {
-  const viejo = await import('../www/js/niveles.js'), [a = 20, b = 300, D = 122] = process.argv.slice(2).map(Number), t0 = Date.now(), H = cpus().length, sal = { c: [...viejo.CAMPANA], d: viejo.DIARIOS.slice(0, D) };
+  const viejo = await import('../www/js/niveles.js'), [a = 20, b = 300, D = 122] = process.argv.slice(2).map(Number), t0 = Date.now(), H = cpus().length, sal = { c: [...viejo.CAMPANA], d: D ? viejo.DIARIOS.slice(0, D) : viejo.DIARIOS };
   const tareas = [...Array(b - a).keys()].map((k) => ['c', a + k]).concat([...Array(D).keys()].map((k) => ['d', k])), malos = []; let van = 0;
   await Promise.all(Array.from({ length: H }, (_, k) => new Promise((si, no) => { const w = new Worker(new URL(import.meta.url), { workerData: tareas.filter((_, j) => j % H === k) }); w.on('message', ([c, i, nv]) => { if (++van % 20 === 0) console.error(van + '/' + tareas.length); if (!nv) malos.push(c + i); else { const p = c === 'c' ? curvaDe(i) : vecinoDe(i); if (nv.m < p.m || nv.v > 0.35) malos.push(`${c}${i}:${nv.m}/${p.m} ${nv.f}/${p.facil.toFixed(2)}`); delete nv.v; sal[c][i] = nv; } }); w.on('exit', si); w.on('error', no); })));
   console.log('flojos', malos.join(' '), `${((Date.now() - t0) / 1000).toFixed(0)}s`);

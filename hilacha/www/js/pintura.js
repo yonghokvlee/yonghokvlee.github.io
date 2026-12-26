@@ -103,6 +103,28 @@ export function lazo(g, p, q, e = 1) {
   g.translate((p[0] + q[0]) / 2, (p[1] + q[1]) / 2); g.rotate(giro); g.scale(e, e); g.lineWidth = 2; g.strokeStyle = '#b3306a'; g.fillStyle = '#ff8fb4';
   for (const l of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(l * 6, -15, l * 20, -14, l * 19, 0); g.bezierCurveTo(l * 20, 13, l * 6, 13, 0, 0); g.fill(); g.stroke(); } g.beginPath(); g.arc(0, 0, 5.5, 0, 7); g.fill(); g.stroke(); g.restore();
 }
+/** Tijeras de coser con ojos rosados; `a` es qué tan abiertas están (radianes). */
+export function tijeras(g, x, y, t, a = 0.4) {
+  g.save(); g.translate(x, y); g.rotate(-0.5); g.scale(t / 44, t / 44); g.lineCap = g.lineJoin = 'round';
+  for (const paso of [0, 1]) for (const l of [-1, 1]) {
+    g.save(); g.rotate(l * a / 2); if (!paso) { g.translate(1.5, 3.5); g.strokeStyle = g.fillStyle = 'rgba(75,40,95,.28)'; } else { g.strokeStyle = '#4b2f5c'; g.fillStyle = '#eef2f8'; }
+    g.lineWidth = 2; g.beginPath(); g.moveTo(-l * 3.4, 3); g.quadraticCurveTo(-l * 4, -14, l * 0.6, -25); g.quadraticCurveTo(l * 3.6, -12, l * 3, 3); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(l * 7.5, 14, 6.6, 8.6, l * -0.35, 0, 7); g.lineWidth = 7; g.stroke(); if (paso) { g.lineWidth = 3.8; g.strokeStyle = '#ff6f91'; g.stroke(); } g.restore();
+  }
+  g.fillStyle = '#ffc93c'; g.strokeStyle = '#4b2f5c'; g.lineWidth = 1.6; g.beginPath(); g.arc(0, 1, 3, 0, 7); g.fill(); g.stroke(); g.restore();
+}
+/** Donde van a cortar: una cinta blanca con rayitas rosadas que abraza el hilo en `p`. */
+export function corteAqui(g, p, pts, t = 0) {
+  let k = 0, m = 1e9; pts.forEach((q, i) => { const d = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2; if (d < m) { m = d; k = i; } }); const a = pts[Math.max(0, k - 2)], b = pts[Math.min(pts.length - 1, k + 2)];
+  g.save(); g.translate(p[0], p[1]); g.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); const e = 1 + 0.06 * Math.sin(t * 4); g.scale(e, e); g.fillStyle = 'rgba(75,40,95,.25)'; g.beginPath(); g.roundRect(-9, -10, 21, 25, 5); g.fill();
+  g.fillStyle = '#fff'; g.strokeStyle = '#4b2f5c'; g.lineWidth = 2; g.beginPath(); g.roundRect(-10.5, -12.5, 21, 25, 5); g.fill(); g.stroke(); g.strokeStyle = '#ff4f7b'; g.lineWidth = 3.2; g.setLineDash([4.2, 3.2]); g.beginPath(); g.moveTo(0, -11); g.lineTo(0, 12); g.stroke(); g.restore();
+}
+/** Bola de lana del color del hilo. */
+export function ovillo(g, x, y, r, t) {
+  g.save(); g.translate(x, y); g.fillStyle = 'rgba(75,40,95,.28)'; g.beginPath(); g.arc(2, 4, r, 0, 7); g.fill(); g.fillStyle = t.base; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.save(); g.clip(); g.lineCap = 'round';
+  for (const [giro, d] of [[-0.6, 0], [0.75, 0.5]]) { g.save(); g.rotate(giro); for (let i = -3; i <= 3; i++) { const q = (i + d) * r * 0.32; g.beginPath(); g.moveTo(-r, q); g.quadraticCurveTo(0, q - r * 0.42, r, q); g.strokeStyle = t.oscuro; g.lineWidth = r * 0.1; g.stroke(); g.beginPath(); g.moveTo(-r, q - r * 0.1); g.quadraticCurveTo(0, q - r * 0.52, r, q - r * 0.1); g.strokeStyle = t.claro; g.lineWidth = r * 0.09; g.stroke(); } g.restore(); }
+  g.restore(); g.strokeStyle = t.oscuro; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); g.restore();
+}
 /** Pinza de madera que muerde el hilo en `p`, atravesada a su dirección `a`. */
 export function pinza(g, p, a, e = 1) {
   g.save(); g.translate(p[0], p[1]); g.rotate(a); g.scale(e, e); g.lineJoin = 'round'; g.lineWidth = 1.6; g.strokeStyle = '#7a4a1e';
@@ -130,10 +152,14 @@ export function remache(g, x, y, r = 6) {
 }
 
 /** El hilo de encima en un cruce: sombra corta a los lados y el tramo repintado. */
-export function encima(g, pts, centro, medio, desde, t, w = GROSOR, brillo = 0) {
+/** `hueco`: en una capa transparente, borra el de abajo a los lados del de encima, como en los dibujos de nudos. */
+export function encima(g, pts, centro, medio, desde, t, w = GROSOR, brillo = 0, hueco = false) {
   const a = Math.max(desde, centro - medio), b = Math.min(pts.length - 1, centro + medio), k = medio * 0.62;
   if (b <= a) return;
-  if (centro - k > a) { camino(g, pts, centro - k, Math.min(b, centro + k)); g.lineCap = 'butt'; g.strokeStyle = 'rgba(75,40,95,.22)'; g.lineWidth = w * 1.62; g.stroke(); g.lineWidth = w * 1.34; g.stroke(); g.strokeStyle = t.oscuro; g.globalAlpha = 0.45; g.lineWidth = w * 1.1; g.stroke(); g.globalAlpha = 1; }
+  if (centro - k > a) {
+    const tira = (q, m, c, o) => { camino(g, pts, Math.max(a, centro - k * q), Math.min(b, centro + k * q)); g.strokeStyle = c; g.globalAlpha = o; g.lineWidth = w * m; g.stroke(); g.globalAlpha = 1; }; g.lineCap = 'butt'; g.lineJoin = 'round';
+    if (hueco) { g.globalCompositeOperation = 'destination-out'; tira(1.15, 1.52, '#000', 1); g.globalCompositeOperation = 'source-over'; g.save(); g.translate(1.5, 3); tira(1.3, 1.08, '#4b285f', 0.32); g.restore(); tira(1.3, 1.16, t.oscuro, 1); } else { tira(1, 1.62, '#4b285f', 0.22); tira(1, 1.34, '#4b285f', 0.22); tira(1, 1.1, t.oscuro, 0.45); }
+  }
   hebra(g, pts, a, b, t, w, { sombra: null, tope: 'butt', brillo });
 }
 

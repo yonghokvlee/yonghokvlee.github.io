@@ -44,6 +44,8 @@ export const suelta = (k) => { tocar(nota(k), { d: 0.7, v: 0.26 }); soplo(2600, 
 export const carga = (m) => { tocar(nota(m + 1), { d: 0.28, v: 0.15 }); tocar(nota(m + 3), { t: 0.08, d: 0.4, v: 0.13 }); };
 export const traba = () => { tocar(110, { d: 0.22, v: 0.34, tipo: 'sine', arm: 2.7 }); soplo(420, { d: 0.07, v: 0.3 }); };
 export const toque = () => soplo(1700, { d: 0.03, v: 0.18 });
+/** ¡Snip! Dos hojas que se cierran. */
+export const tijeretazo = () => { soplo(5200, { d: 0.05, v: 0.4, q: 3 }); soplo(2600, { t: 0.07, d: 0.06, v: 0.5, q: 4 }); tocar(nota(9), { t: 0.09, d: 0.3, v: 0.12 }); };
 export const nones = () => { tocar(98, { d: 0.14, v: 0.25, tipo: 'sine' }); tocar(92, { t: 0.09, d: 0.16, v: 0.22, tipo: 'sine' }); };
 export const maquina = (n = 9) => { for (let i = 0; i < n; i++) { const t = i * 0.052; soplo(950, { t, d: 0.03, v: 0.34, q: 2 }); soplo(3300, { t: t + 0.024, d: 0.018, v: 0.12 }); } };
 export const color = (k) => [0, 2, 4].forEach((j) => tocar(nota(k + j, 262), { t: 0.05 * j, d: 0.9, v: 0.2 }));

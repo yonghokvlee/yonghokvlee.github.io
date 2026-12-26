@@ -51,10 +51,12 @@ export function preparar(nivel) {
   const colores = [...new Set(hilos.map((h) => h.color))].filter((c) => c < ARCO).sort((a, b) => a - b), par = {};
   // l: [hilo, hilo] amarrados con un lazo. e: el hilo que trae un carrete de regalo en la punta.
   for (const [a, b] of nivel.l || []) { par[a] = b; par[b] = a; }
-  return { nivel, hilos, colores, carretes: nivel.k, gato: nivel.g || null, par, extra: nivel.e ?? null, globos: hilos.filter((h) => h.color === GLOBO).map((h) => h.id), memo: new Map(), vale: new Map() };
+  // c: [hilo con tijeras, hilo que corta al salir]. o: el hilo de ovillo, que jala a todos los de su color.
+  const ovillo = nivel.o === undefined ? null : { id: nivel.o, van: hilos.filter((h) => h.color === hilos[nivel.o].color).map((h) => h.id) };
+  return { nivel, hilos, colores, carretes: nivel.k, tijera: nivel.c || null, ovillo, gato: nivel.g || null, par, extra: nivel.e ?? null, globos: hilos.filter((h) => h.color === GLOBO).map((h) => h.id), memo: new Map(), vale: new Map() };
 }
-/** Todos los hilos que están en marcha si se jalaron estos: también su pareja del lazo y los de globo. */
-export const enMarcha = (n, jalados) => [...new Set([...jalados.flatMap((i) => (n.par[i] === undefined ? [i] : [i, n.par[i]])), ...n.globos])];
+/** Todos los hilos que están en marcha si se jalaron estos: también su pareja del lazo, los del ovillo y los de globo. */
+export const enMarcha = (n, jalados) => [...new Set([...jalados.flatMap((i) => (n.ovillo && i === n.ovillo.id ? n.ovillo.van : n.par[i] === undefined ? [i] : [i, n.par[i]])), ...n.globos])];
 /** Carretes que hay sobre la mesa: uno más cuando ya salió el hilo que lo traía. */
 export const carretesDe = (n, pos) => n.carretes + (n.extra !== null && pos[n.extra] >= n.hilos[n.extra].largo ? 1 : 0);
 
@@ -86,6 +88,7 @@ export function reposo(n, jalados) {
       const t = traba(n, h, pos), meta = t ? Math.max(pos[i], t.s - (t.gato !== undefined ? FRENO_GATO : FRENO)) : h.largo;
       if (meta > pos[i]) { pos[i] = meta; cambio = true; }
     }
+    if (n.tijera && pos[n.tijera[0]] >= n.hilos[n.tijera[0]].largo && pos[n.tijera[1]] < n.hilos[n.tijera[1]].largo) { pos[n.tijera[1]] = n.hilos[n.tijera[1]].largo; cambio = true; }
   }
   n.memo.set(clave, pos); return pos;
 }
@@ -97,7 +100,7 @@ export function ocupados(n, jalados, pos = reposo(n, jalados)) {
 
 export function puedeJalar(n, jalados, i) {
   if (enMarcha(n, jalados).includes(i)) return false;
-  const pos = reposo(n, jalados), oc = ocupados(n, jalados, pos);
+  const pos = reposo(n, jalados), oc = ocupados(n, jalados, pos); if (pos[i] >= n.hilos[i].largo) return false; // ya lo cortaron
   return cabe(n, oc, pos, i);
 }
 /** ¿Hay carrete para este hilo, y para su pareja si va amarrado? */
@@ -119,7 +122,7 @@ export function estudiar(n) {
   function ver(m) {
     if (memo.has(m)) return memo.get(m);
     const jal = C.flatMap((_, k) => (m >> k & 1 ? deColor[k] : [])).concat(arcos);
-    const pos = reposo(n, jal);
+    const pos = reposo(n, jal), ya = C.reduce((q, c, k) => (listo(n, pos, c) ? q | 1 << k : q), m); if (ya !== m) { const q = ver(ya); memo.set(m, q); return q; } // colores que salieron cortados
     const oc = C.filter((c, k) => m >> k & 1 && !listo(n, pos, c)).length;
     let r;
     if (m === lleno) r = { gana: oc === 0, azar: oc === 0 ? 1 : 0, sig: [] };
@@ -134,7 +137,7 @@ export function estudiar(n) {
     return r;
   }
   const r = ver(0);
-  return { ...r, ver, mascara: (jal) => { const v = enMarcha(n, jal); return cierra(C.reduce((m, c, k) => (v.some((i) => n.hilos[i].color === c) ? m | 1 << k : m), 0)); } };
+  return { ...r, ver, mascara: (jal) => { const v = enMarcha(n, jal); return cierra(C.reduce((m, c, k) => (v.some((i) => n.hilos[i].color === c) || (n.tijera && listo(n, reposo(n, jal), c)) ? m | 1 << k : m), 0)); } };
 }
 
 /** Siguiente hilo que conviene jalar, o null si desde aquí ya no se puede. */
@@ -143,11 +146,11 @@ export function pista(n, est, jalados) {
   const r = est.ver(est.mascara(jalados));
   if (!r.gana) return null;
   const libre = (h) => { const j = [...jalados, h.id]; return reposo(n, j)[h.id]; };
-  const van = enMarcha(n, jalados), pend = n.hilos.filter((h) => (oc.includes(h.color) || h.color === ARCO) && !van.includes(h.id) && cabe(n, oc, pos, h.id));
+  const van = enMarcha(n, jalados), pend = n.hilos.filter((h) => (oc.includes(h.color) || h.color === ARCO) && !van.includes(h.id) && pos[h.id] < h.largo && cabe(n, oc, pos, h.id));
   if (pend.length) return pend.sort((a, b) => libre(b) / b.largo - libre(a) / a.largo)[0].id;
   if (!r.sig.length) return null;
   const c = r.sig.map((k) => n.colores[k]);
-  return n.hilos.filter((h) => c.includes(h.color) && !van.includes(h.id) && cabe(n, oc, pos, h.id)).sort((a, b) => libre(b) / b.largo - libre(a) / a.largo)[0]?.id ?? null;
+  return n.hilos.filter((h) => c.includes(h.color) && !van.includes(h.id) && pos[h.id] < h.largo && cabe(n, oc, pos, h.id)).sort((a, b) => libre(b) / b.largo - libre(a) / a.largo)[0]?.id ?? null;
 }
 
 /** Cuántos hilos salen de un golpe con cada jalón, en el orden en que se hicieron. */
@@ -175,7 +178,7 @@ export function tope(n, est) {
 export function valores(n, est, jalados) {
   const v = {}, pos = reposo(n, jalados), a = salidos(n, pos), oc = ocupados(n, jalados, pos), van = enMarcha(n, jalados), clave = van.reduce((m, i) => m | 1 << i, 0), ya = n.vale.get(clave); if (ya) return { ...ya };
   for (const h of n.hilos) {
-    if (van.includes(h.id) || !cabe(n, oc, pos, h.id)) continue;
+    if (van.includes(h.id) || pos[h.id] >= h.largo || !cabe(n, oc, pos, h.id)) continue;
     const jal = [...jalados, h.id]; if (est.ver(est.mascara(jal)).gana) v[h.id] = salidos(n, reposo(n, jal)) - a;
   }
   n.vale.set(clave, v); return { ...v };

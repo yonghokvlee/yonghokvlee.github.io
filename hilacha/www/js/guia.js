@@ -1,5 +1,5 @@
 // El instructivo de Ajustes: seis dibujos con las mismas piezas del juego. Caja de 120 x 88.
-import { hebra, encima, boton, carrete, gata, alfiler, tono, lazo } from './pintura.js';
+import { hebra, encima, boton, carrete, gata, alfiler, tono, lazo, tijeras, corteAqui, ovillo } from './pintura.js';
 import { dibujo } from './lana.js';
 
 const W = 12, N = 40;
@@ -28,5 +28,7 @@ export const GUIA = [
   (g) => { pinta(g, hilo(12, 26, 92, 54), 3); g.save(); g.translate(94, 52); g.rotate(-0.2); carrete(g, 0, 0, 42, null, 0); g.restore(); },
   (g) => { pinta(g, hilo(34, 24, 110, 16, 3), 5); pinta(g, hilo(34, 66, 110, 72, 3), 0); lazo(g, [34, 24], [34, 66], 0.9); },
   (g) => { pinta(g, hilo(12, 30, 108, 58, 8), 9); },
+  (g) => { const b = hilo(12, 66, 110, 58, 4); pinta(g, b, 3); corteAqui(g, b[16], b); pinta(g, hilo(8, 18, 88, 28, 3), 5); tijeras(g, 92, 30, 42, 0.5); },
+  (g) => { pinta(g, hilo(26, 16, 110, 22, 3), 4); pinta(g, hilo(30, 44, 108, 46, 3), 4); pinta(g, hilo(14, 74, 112, 72, 3), 4); ovillo(g, 26, 44, 16, tono(4)); },
 ];
 export function dibujarGuia(hoja, dpr) { hoja.querySelectorAll('canvas[data-g]').forEach((c) => { c.width = 120 * dpr; c.height = 88 * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr); g.imageSmoothingQuality = 'high'; GUIA[c.dataset.g](g); }); }
