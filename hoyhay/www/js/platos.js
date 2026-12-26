@@ -32,7 +32,7 @@ export const PLATOS = {
       ['Cocé la remolacha 40 minutos y los huevos 10. Pelá todo.', 'Boil the beets for 40 minutes and the eggs for 10. Peel them.', '비트는 40분, 달걀은 10분 삶아 껍질을 벗겨요.'],
       ['Picá fino el repollo, la zanahoria y el ejote y hervilos 5 minutos. Mezclalos con la remolacha en cuadritos, vinagre y sal: ese es el curtido. De un día para otro sabe mejor.', 'Finely chop the cabbage, carrots and green beans and boil for 5 minutes. Toss with diced beet, vinegar and salt: that is the curtido. It tastes better the next day.', '양배추, 당근, 껍질콩을 잘게 썰어 5분 데쳐요. 깍둑 썬 비트, 식초, 소금과 버무리면 쿠르티도예요. 하루 두면 더 맛있어요.'],
       ['Freí la carne con media cebolla y un tomate picados, 10 minutos. Con los otros tomates hacé una salsa.', 'Fry the beef with half the onion and one tomato for 10 minutes. Make a sauce with the other tomatoes.', '다진 고기를 양파 반 개, 토마토 1개와 10분 볶아요. 남은 토마토로는 소스를 끓여요.'],
-      ['Armá: tostada, lechuga, carne, curtido, salsa, huevo en rodajas, cebolla y queso.', 'Build it: tostada, lettuce, beef, curtido, sauce, sliced egg, onion and cheese.', '토스타다 위에 상추, 고기, 쿠르티도, 소스, 달걀, 양파, 치즈 순으로 올려요.'],
+      ['Lavá y secá bien la lechuga. Armá: tostada, lechuga, carne, curtido, salsa, huevo en rodajas, cebolla y queso.', 'Wash and dry the lettuce well. Build it: tostada, lettuce, beef, curtido, sauce, sliced egg, onion and cheese.', '상추를 잘 씻어 물기를 빼요. 토스타다 위에 상추, 고기, 쿠르티도, 소스, 달걀, 양파, 치즈 순으로 올려요.'],
     ] },
   chiles_rellenos: { t: 60, c: 'a', g: 'molida', n: ['Chiles rellenos', 'Stuffed peppers', '고기 채운 피망 튀김 (칠레 레예노)'],
     i: [['chile', 6], ['molida', 1, 'lb'], ['papa', 1], ['zanahoria', 1], ['ejote', .25, 'lb'], ['harina', .25, 't'], ['huevo', 4], ['cebolla', 1], ['tomate', 5], ['tortilla', 8]],
@@ -278,7 +278,7 @@ export const PLATOS = {
     i: [['pollo', 2.5, 'lb'], ['miltomate', 1, 'lb'], ['culantro', 1, 'm'], ['cebollin', 1, 'm'], ['chile', 1], ['ajo', 2, 'd'], ['papa', 3], ['ejote', .5, 'lb'], ['guisquil', 1], ['tortilla', 14], ['arroz', 1.5, 't']],
     p: [
       ['Cocé el pollo con sal en litro y medio de agua, 25 minutos.', 'Simmer the chicken in 1.5 litres of salted water for 25 minutes.', '닭고기를 소금물 1.5리터에 25분 삶아요.'],
-      ['Herví el miltomate 5 minutos. Licualo con el culantro, el cebollín, el chile, el ajo y 2 tortillas remojadas en caldo.', 'Boil the tomatillos for 5 minutes. Blend with the cilantro, green onion, pepper, garlic and 2 tortillas soaked in broth.', '토마티요를 5분 삶아 고수, 쪽파, 피망, 마늘, 국물에 적신 토르티야 2장과 함께 갈아요.'],
+      ['Herví el miltomate 5 minutos. Cuando esté tibio, licualo con el culantro, el cebollín, el chile, el ajo y 2 tortillas remojadas en caldo.', 'Boil the tomatillos for 5 minutes. Once lukewarm, blend with the cilantro, green onion, pepper, garlic and 2 tortillas soaked in broth.', '토마티요를 5분 삶아 한 김 식힌 뒤 고수, 쪽파, 피망, 마늘, 국물에 적신 토르티야 2장과 함께 갈아요.'],
       ['Echá la salsa verde al pollo con la papa, el güisquil y el ejote. 20 minutos a fuego bajo. Mientras, hacé el arroz.', 'Add the green sauce to the chicken with the potatoes, chayote and green beans. 20 minutes on low. Meanwhile, cook the rice.', '초록 소스를 닭 냄비에 붓고 감자, 차요테, 껍질콩을 넣어 약한 불에 20분 끓여요. 그동안 밥을 지어요.'],
       ['Probá la sal y serví con arroz y tortillas.', 'Check the salt and serve with rice and tortillas.', '간을 보고 밥, 토르티야와 내요.'],
     ] },

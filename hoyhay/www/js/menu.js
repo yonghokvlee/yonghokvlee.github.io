@@ -20,9 +20,13 @@ export function hace(id, d, diario) {
 
 // Sus propias comidas, de la que más toca a la que menos. `diario` es { fecha: plato }, pasado y futuro.
 // `pasadas` es { plato: veces que lo vieron y no lo quisieron desde la última vez que lo comieron }.
+// Lo que dice que tiene: también vale un plato que lo lleva en el nombre (huevos con chorizo). `sin` = sin carne.
+const SIN = ['huevo', 'frijol', 'verdura', 'legumbre'], NOMBRE = { huevo: /huevo|omelet/i, frijol: /frijol/i };
+const vale = (id, g) => { const p = PLATOS[id]; return g === 'sin' ? SIN.includes(p.g) && !p.i.some(([x]) => x === 'chorizo') : p.g === g || PARECE[p.g] === g || !!NOMBRE[g]?.test(p.n[0]); };
+
 export function rotar({ fecha, comidas, diario, g = null, pasadas = {}, tarde = false }) {
   const d = clave(fecha), sem = fecha.getDay(), finde = sem === 0 || sem === 6, cerca = Object.entries(diario).filter(([x]) => x !== d);
-  return comidas.filter((id) => PLATOS[id] && (!g || PLATOS[id].g === g || PARECE[PLATOS[id].g] === g)).map((id) => {
+  return comidas.filter((id) => PLATOS[id] && (!g || vale(id, g))).map((id) => {
     const p = PLATOS[id];
     const veces = cerca.filter((x) => x[1] === id).map((x) => distancia(x[0], d));
     const lejos = Math.min(24, ...veces); // lo no anotado cuenta como "hace rato"

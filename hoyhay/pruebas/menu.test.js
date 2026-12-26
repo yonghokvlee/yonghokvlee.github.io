@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { PLATOS } from '../www/js/platos.js';
-import { CONOCIDAS, CON_FOTO, adivinar } from '../www/js/conocidas.js';
+import { CONOCIDAS, CON_FOTO, adivinar, entender } from '../www/js/conocidas.js';
 import { ING } from '../www/js/ingredientes.js';
 import { T } from '../www/js/textos.js';
 import { CREDITOS } from '../www/js/creditos.js';
@@ -89,4 +89,14 @@ test('las cantidades se pueden comprar', () => {
   assert.equal(cantidad('huevo', 1, undefined, 2), 1);
   assert.deepEqual(paraComprar({ id: 'ajo', q: 13, u: 'd' }), { q: 2, u: 'z', rinde: 20 });
   assert.equal(necesita([{ id: 'jocon' }, { id: 'pollo_frito', fuera: ['pollo'] }], 4).pollo.q, 2.5);
+});
+
+test('lo que escriben con cantidad se suma con lo demás; lo que no se entiende se deja igual', () => {
+  assert.deepEqual(entender('2 libras de pollo'), ['pollo', 2, 'lb']); assert.deepEqual(entender('3 tomates'), ['tomate', 3, undefined]);
+  assert.equal(entender('2 libras de tomate'), null); assert.equal(entender('loroco'), null); assert.equal(entender('2 bolsas de loroco'), null);
+});
+
+test('con huevos en casa sale su huevo con chorizo, y "sin carne" no trae carne', () => {
+  assert.deepEqual(rotar({ fecha: hoy, comidas: ['huevo_chorizo', 'pollo_frito'], diario: {}, g: 'huevo' }), ['huevo_chorizo']);
+  assert.ok(rotar({ fecha: hoy, comidas: CON_FOTO, diario: {}, g: 'sin' }).every((id) => !['pollo', 'pechuga', 'res', 'hueso', 'falda', 'bistec', 'molida', 'chorizo', 'mojarra'].some((x) => PLATOS[id].i.some((y) => y[0] === x))));
 });

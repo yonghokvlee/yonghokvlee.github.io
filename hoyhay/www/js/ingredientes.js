@@ -46,6 +46,8 @@ export const ING = {
   lechuga: ['lechuga', 'lechugas', 'lettuce', 'lettuces', '상추', 'm'],
   aguacate: ['aguacate', 'aguacates', 'avocado', 'avocados', '아보카도', 'm'],
   limon: ['limón', 'limones', 'lime', 'limes', '라임', 'm'],
+  pasa: ['chile pasa', 'chiles pasas', 'dried pasilla chile', 'dried pasilla chiles', '말린 파시야 고추', 'm'],
+  canela: ['raja de canela', 'rajas de canela', 'cinnamon stick', 'cinnamon sticks', '통계피', 't'],
   pepitoria: ['pepitoria', 'pepitoria', 'pumpkin seeds', 'pumpkin seeds', '호박씨', 'm'],
   ajonjoli: ['ajonjolí', 'ajonjolí', 'sesame seeds', 'sesame seeds', '참깨', 'm'],
   cerdo: ['chuleta de cerdo', 'chuletas de cerdo', 'pork chop', 'pork chops', '돼지갈비', 'c'],
@@ -66,3 +68,6 @@ export const DE_CAJON = ['cebolla', 'ajo'];
 
 // Lo que se ofrece en "¿Qué tenés en casa?", lo más común primero.
 export const CASA = ['huevo', 'pollo', 'frijol', 'tortilla', 'molida', 'papa', 'arroz', 'tomate', 'res', 'espagueti', 'queso', 'crema', 'zanahoria', 'guicoyito', 'guisquil', 'repollo', 'chile', 'ejote', 'chorizo', 'platano', 'lentejas', 'aguacate'];
+
+// Lo que aguanta guardado de una semana a otra.
+export const SECO = ['arroz', 'espagueti', 'fideo', 'chaomein', 'harina', 'pan', 'vinagre', 'soya', 'lentejas', 'pepitoria', 'ajonjoli', 'guaque', 'pasa', 'canela', 'atun'];

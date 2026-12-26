@@ -56,6 +56,7 @@ const assert = require('node:assert/strict');
     await hora(new Date(Date.parse('2027-01-10T16:00:00Z') + k * 864e5).toISOString()); await p.reload();
     if (await p.locator('[data-a=queda]').count()) await toca('[data-a=queda][data-v="1"]');
     assert.match(await h1(), /hoy/); await toca(`.opcion >> nth=${k === 1 ? 2 : 0}`); vistas.push(await h1());
+    if (k === 6) { await toca('nav [data-v=lista]'); await toca('.cosa'); await toca('nav [data-v=hoy]'); } // compran una sola cosa
   }
   console.log('ocho días:', vistas.join(' · ')); assert.ok(vistas.every((x, k) => x !== vistas[k + 1] && x !== vistas[k + 2]));
   assert.equal((await S()).comidas.length, 9, 'lo que probaron se quedó');
