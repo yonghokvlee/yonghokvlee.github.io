@@ -73,7 +73,7 @@ export function mundoDe(c, animal) {
   const E = encargo(c), duro = c.piso + (E?.duro || 0);
   n.marea = raro === 'descanso' || raro === 'jefe' || raro === 'panza' ? undefined : { ...base.marea, h0: -190, espera: Math.max(2, 5 - c.piso * 0.5), v: velocidad(duro) * (raro === 'prisa' ? 1.35 : 1) };
   if (raro === 'panza') { n.hambre = Math.max(4.8, 8 - c.piso * 0.18); n.colgantes = n.colgantes.map((q) => (q.clase === 'fruta' && !q.dorada ? { ...q, renace: 7 } : q)); } // nada sube: lo que apura es el hambre
-  if (raro === 'trueno') { n.tormenta = Math.max(4.4, 6.8 - c.piso * 0.12); n.ambiente.oscuro = 360; }
+  if (raro === 'trueno') { n.tormenta = Math.max(5, 6.8 - c.piso * 0.12); n.ambiente.oscuro = 360; }
   if (raro === 'noche') n.ambiente.oscuro = 340; if (raro === 'lluvia') n.ambiente.lluvia = 1; if (raro === 'ladron') n.ladron = 1;
   if (raro === 'descanso') { n.colgantes = n.colgantes.filter((q) => q.clase !== 'verdura'); n.andantes = []; }
   if (raro === 'pepinos') n.colgantes = n.colgantes.map((q, i) => (q.clase === 'verdura' || q.dorada || i % 5 ? q : { ...q, dorada: true, extra: true })); // algunos se volvieron dorados

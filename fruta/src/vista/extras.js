@@ -43,7 +43,7 @@ export class Extras {
     if (n.ambiente.oscuro) {
       this.osc = new Container(); this.osc.filters = [new AlphaFilter({ alpha: 1 })]; this.oscF = new Graphics(); this.osc.addChild(this.oscF); this.luces = []; e.raiz.addChild(this.osc); e.sobre = new Container(); e.raiz.addChild(e.sobre); e.sobre.addChild(e.cTexto); // los letreros no se oscurecen
     }
-    if (m.panza !== undefined) { this.pan = new Graphics(); (e.sobre || e.cFrente).addChild(this.pan); this.pv = 1; }
+    if (m.panza !== undefined || n.racha) { this.pan = new Graphics(); (e.sobre || e.cFrente).addChild(this.pan); this.pv = 1; }
     if (m.nube) { this.ray = new Graphics(); this.ray.blendMode = 'add'; this.nub = this.pintarNube(); e.sobre.addChildAt(this.ray, 0); e.sobre.addChild(this.nub); this.nub.visible = false; }
     if (n.rival) { const L = ['jaguar', 'rana', 'capibara', 'coati'], id = n.rival.quien || L.find((a) => a !== m.animal); this.rival = new Marioneta(id); this.rival.raiz.alpha = 0.82; e.cJug.addChildAt(this.rival.raiz, 0); this.rivalN = id; }
     if (m.vigia) { const v = (this.guardia = new Vecino(VECINO[n.region])); this.gC = new Container(); this.gLuz = new Graphics(); this.gC.addChild(this.gLuz, v.raiz); e.raiz.addChild(this.gC); }
@@ -104,12 +104,17 @@ export class Extras {
     this.rx = x; this.ry = y; const est = ['aire', 'suelo', 'colgado'][p[i * 3 + 2]], fin = k >= r.p.length / 3 - 1.1; if (Math.abs(vx) > 30) this.rd = Math.sign(vx);
     q.animar(dt, { estado: est, vx, vy, quieto: 0, reaccion: fin ? 'fiesta' : null, tr: this.t, dr: 1e9 }); q.raiz.position.set(x, y); q.raiz.scale.x = this.rd || 1;
   }
-  // La panza: un aro junto a la cabeza que se vacía; con hambre se pone rojo y tiembla.
+  // La panza, o lo que aguanta la cadena: un aro junto a la cabeza que se vacía; al final se pone rojo y tiembla.
   dibujarPanza(dt) {
-    const { m, e } = this, j = m.j, g = this.pan; g.visible = !m.terminado && !m.fallo; if (!g.visible) return; this.pv = lerp(this.pv, m.panza, 1 - Math.exp(-14 * dt));
-    const mal = m.panza < 0.32, u = Math.max(0.01, Math.min(1, this.pv)), a0 = -Math.PI / 2, k = mal ? 1.12 + S(this.t * 16) * 0.1 : 1, col = mal ? 0xff4a2a : u < 0.6 ? 0xffc928 : 0x7fd64a, [x, y] = e.aPantalla ? [j.x - j.mira * 62, j.y - 128] : [0, 0];
+    const { m, e } = this, j = m.j, g = this.pan, ca = m.panza === undefined, val = ca ? Math.max(0, m.racha ?? 1) : m.panza; g.visible = !m.terminado && !m.fallo && !(ca && !m.combo); if (!g.visible) return; this.pv = lerp(this.pv, val, 1 - Math.exp(-14 * dt));
+    const mal = val < (ca ? 0.45 : 0.32), u = Math.max(0.01, Math.min(1, this.pv)), a0 = -Math.PI / 2, k = mal ? 1.2 + S(this.t * 16) * 0.13 : 1, col = mal ? 0xff4a2a : u < 0.6 ? 0xffc928 : 0x7fd64a, [x, y] = e.aPantalla ? [j.x - j.mira * 74, j.y - 132] : [0, 0];
     this.gx = lerp(this.gx ?? x, x, 1 - Math.exp(-18 * dt)); g.position.set(this.gx + (mal ? S(this.t * 43) * 2.5 : 0), y); g.scale.set(k);
-    g.clear().circle(0, 0, 25).fill(0x4a2618).circle(0, 0, 20).fill(0xfff4dc).moveTo(0, 0).arc(0, 0, 20, a0, a0 + u * Math.PI * 2).lineTo(0, 0).fill(col).circle(0, 0, 10.5).fill(0xfff4dc);
+    g.clear().circle(0, 0, 34).fill(0x4a2618).circle(0, 0, 28.5).fill(0xfff4dc).moveTo(0, 0).arc(0, 0, 28.5, a0, a0 + u * Math.PI * 2).lineTo(0, 0).fill(col).circle(0, 0, 18).fill(0xfff4dc);
+    if (m.antojo !== this.anV) { this.anV = m.antojo; this.anS?.destroy(); this.anS = null; if (m.antojo) { const s = (this.anS = e.frutaSprite(m.antojo)); s.scale.set(0.36); s.pivot.y += 30; g.addChild(s); this.anT = this.t; } } // lo que se le antoja
+    if (this.anS) { const q = this.t - this.anT; this.anS.scale.set(0.36 * (q < 0.4 ? 1 + S((q / 0.4) * Math.PI) * 0.8 : 1)); return; }
+    if (ca) { // el collar: una cuenta por fruta enlazada, alrededor del aro
+      const N = m.nivel.racha[Math.min(m.collares, m.nivel.racha.length - 1)], C = [0xff5a4a, 0xffc928, 0x7fd64a, 0x5cc4c0, 0xff8ac0]; for (let i = 0; i < N; i++) { const a = a0 + (i / N) * Math.PI * 2, si = i < m.combo; g.circle(Math.cos(a) * 46, Math.sin(a) * 46, si ? 8 : 5).fill(si ? C[i % 5] : { color: 0xfff4dc, alpha: 0.55 }); if (si) g.stroke({ width: 3, color: 0x4a2618 }); }
+      for (let i = 0; i < 5; i++) { const a = 0.35 + i * 0.61; g.circle(Math.cos(a) * 10, Math.sin(a) * 9 - 3, 3.6).fill([0xff5a4a, 0xffc928, 0x7fd64a, 0x5cc4c0, 0xff8ac0][i]); } return; }
     g.moveTo(-4.500, -3).lineTo(-4.500, 6).moveTo(-7, -6).lineTo(-7, -3).lineTo(-2, -3).lineTo(-2, -6).moveTo(4.500, 6).lineTo(4.500, -6).stroke({ width: 2.4, color: 0x4a2618, cap: 'round', join: 'round' }); // tenedor y cuchillo
   }
   pintarNube() {
@@ -119,9 +124,13 @@ export class Extras {
   // La nube apunta con una columna de luz que se cierra; luego cae el rayo y se ve todo el árbol.
   dibujarNube(dt) {
     const { m, e } = this, q = m.nube, g = this.ray, y0 = e.cam.y - e.vh * 0.5, y1 = e.cam.y + e.vh * 0.6; g.clear(); this.nx = lerp(this.nx ?? m.j.x, q.marca || q.cae > 0 ? q.x : m.j.x, 1 - Math.exp(-(q.marca ? 16 : 1.6) * dt)); this.ny = lerp(this.ny ?? 0, q.marca || q.cae > 0.3 ? 1 : 0, 1 - Math.exp(-7 * dt));
-    this.nub.visible = this.ny > 0.02; this.nub.position.set(this.nx + (q.marca ? S(this.t * 38) * 3 : 0), y0 + e.vh * (0.02 + this.ny * 0.13)); const yn = this.nub.y + 40;
-    if (q.marca) { const u = Math.min(1, (q.t - (m.nivel.tormenta - RAYO.avisa)) / RAYO.avisa), w = RAYO.ancho, p = 0.16 + 0.1 * S(this.t * (14 + u * 22)); g.rect(q.x - w, yn, w * 2, y1 - yn).fill({ color: 0xffe14d, alpha: p }); for (const s of [-1, 1]) g.rect(q.x + s * w - 2.5, yn, 5, y1 - yn).fill({ color: 0xfff0a0, alpha: 0.75 }); const c = w * (1 - Math.max(0, u)); g.rect(q.x - c, yn, c * 2, y1 - yn).fill({ color: 0xffa02a, alpha: 0.16 }); }
-    if (q.cae > 0.55) { if (!this.zig) { this.zig = [[q.x, yn]]; for (let y = yn; y < y1; y += 70) this.zig.push([q.x + (Math.random() - 0.5) * 110, y + 50]); } const a = (q.cae - 0.55) / 0.45; for (const [w, c] of [[46, 0x8f7fff], [20, 0xffe98a], [8, 0xffffff]]) { g.moveTo(...this.zig[0]); for (const p of this.zig.slice(1)) g.lineTo(...p); g.stroke({ width: w * a, color: c, alpha: w > 40 ? 0.45 * a : a, join: 'round' }); } } else this.zig = null;
+    this.nub.visible = this.ny > 0.02; this.nub.position.set(this.nx + (q.marca ? S(this.t * 38) * 3 : 0), y0 + e.vh * (this.ny * 0.235 - 0.04)); const yn = this.nub.y + 40;
+    const X = q.x2 === undefined ? [q.x] : [q.x, q.x2];
+    if (q.marca) for (const qx of X) { const u = Math.min(1, (q.t - (m.nivel.tormenta - RAYO.avisa)) / RAYO.avisa), w = RAYO.ancho, p = 0.16 + 0.1 * S(this.t * (14 + u * 22)); g.rect(qx - w, yn, w * 2, y1 - yn).fill({ color: 0xffe14d, alpha: p * 0.55 }); for (const s of [-1, 1]) g.rect(qx + s * w - 2.5, yn, 5, y1 - yn).fill({ color: 0xfff0a0, alpha: 0.75 }); const c = w * (1 - Math.max(0, u)); g.rect(qx - c, yn, c * 2, y1 - yn).fill({ color: 0xffa02a, alpha: 0.12 }); }
+    if (q.cae > 0.55) { // el rayo, uno por columna
+      this.zig ||= X.map((x) => { const l = [[x, yn]]; for (let y = yn; y < y1; y += 70) l.push([x + (Math.random() - 0.5) * 110, y + 50]); return l; }); const a = (q.cae - 0.55) / 0.45;
+      for (const l of this.zig) for (const [w, c] of [[46, 0x8f7fff], [20, 0xffe98a], [8, 0xffffff]]) { g.moveTo(...l[0]); for (const p of l.slice(1)) g.lineTo(...p); g.stroke({ width: w * a, color: c, alpha: w > 40 ? 0.45 * a : a, join: 'round' }); }
+    } else this.zig = null;
   }
   // El guardia asoma arriba; cuando abre los ojos, todo se tiñe y hay que colgar quieto.
   moverGuardia(dt) {
@@ -176,9 +185,9 @@ export class Extras {
   }
   dibujarNoche(t) {
     const { e, m } = this, w = e.app.screen.width, h = e.app.screen.height, R = m.nivel.ambiente.oscuro * (m.j.luz > 0 ? 1.8 : 1) * (1 + S(t * 3) * 0.02); this.r = lerp(this.r || R, R, 0.08);
-    this.oscF.clear().rect(0, 0, w, h).fill({ color: 0x1a1140, alpha: 0.8 * (m.nube ? 1 - Math.min(1, m.nube.cae * 1.6) * 0.9 : 1) }); const puntos = [[m.j.x, m.j.y - 55, this.r, 1], ...m.luces.map((l) => [l.x, l.y, 230, Math.min(1, l.t)])]; let i = 0;
+    this.oscF.clear().rect(0, 0, w, h).fill({ color: 0x1a1140, alpha: m.nube ? 0.58 * (1 - Math.min(1, m.nube.cae * 1.6) * 0.9) : 0.8 }); const puntos = [[m.j.x, m.j.y - 55, this.r, 1], ...m.luces.map((l) => [l.x, l.y, 230, Math.min(1, l.t)])]; let i = 0;
     for (const c of m.colg) if (c.fruta === 'pitaya' && !c.tomado) puntos.push([c.x, c.y + 10, 110, 0.8]); for (const c of m.colg) if (c.dorada && !c.tomado) puntos.push([c.x, c.y + 10, 90, 0.7]);
-    const cerca = m.colg.filter((c) => c.clase === 'fruta' && !c.tomado && !c.dorada && c.fruta !== 'pitaya' && Math.hypot(c.x - m.j.x, c.y - m.j.y) < 760).sort((a, b) => Math.hypot(a.x - m.j.x, a.y - m.j.y) - Math.hypot(b.x - m.j.x, b.y - m.j.y)).slice(0, 4); for (const c of cerca) puntos.push([c.x, c.y + 12, 80, 0.5]); // las cuatro más cercanas se insinúan
+    const cerca = m.colg.filter((c) => c.clase === 'fruta' && !c.tomado && !c.dorada && c.fruta !== 'pitaya' && Math.hypot(c.x - m.j.x, c.y - m.j.y) < 760).sort((a, b) => Math.hypot(a.x - m.j.x, a.y - m.j.y) - Math.hypot(b.x - m.j.x, b.y - m.j.y)).slice(0, 4); if (m.nube) for (const c of m.colg) if (c.clase === 'verdura' && !c.fuera && Math.hypot(c.x - m.j.x, c.y - m.j.y) < 620) puntos.push([c.x, c.y + 12, 85, 0.6]); for (const c of cerca) puntos.push([c.x, c.y + 12, m.nube ? 105 : 80, m.nube ? 0.85 : 0.5]); // las cuatro más cercanas se insinúan
     if (m.jefe && !m.jefe.oculto) puntos.push([m.jefe.x, m.jefe.y - m.jefe.alto * 0.5, 190, 0.85]);
     for (const [x, y, r, a] of puntos) { const [px, py] = e.aPantalla(x, y); if (px < -200 || px > w + 200 || py < -200 || py > h + 200) continue; let s = this.luces[i]; if (!s) { s = this.luces[i] = new Sprite(T.luz); s.anchor.set(0.5); s.blendMode = 'erase'; this.osc.addChild(s); } s.visible = true; s.position.set(px, py); s.scale.set((r * 2.5 * e.esc) / 128); s.alpha = a; i++; }
     for (; i < this.luces.length; i++) this.luces[i].visible = false;

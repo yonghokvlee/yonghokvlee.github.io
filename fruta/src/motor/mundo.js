@@ -266,8 +266,10 @@ function terminar(m) { if (m.terminado) return; m.terminado = true; m.tFin = m.t
 function cosechar(m, c, justo) {
   const f = FRUTAS[c.fruta], punto = m.frenesi > 0 ? 'lista' : madurez(m, c);
   c.tomado = true; m.tropiezos = Math.max(0, (m.tropiezos || 0) - 0.5);
-  m.combo++; m.comboMax = Math.max(m.comboMax, m.combo); m.tCombo = 0; if (m.marea?.v && m.combo > 2) m.marea.y += Math.min(m.combo, 12) * 3;
-  m.ultimaFruta = m.t; if (m.panza !== undefined) m.panza = Math.min(1, m.panza + (c.dorada ? 1 : 0.55));
+  const igual = m.nivel.racha && m.nivel.giro && c.fruta === m.previa && !(m.frenesi > 0); m.previa = c.fruta; // con giro, dos frutas iguales seguidas no suman
+  if (igual) { m.racha = 1; ev(m, 'repetida', { x: c.x, y: c.y, fruta: c.fruta }); } else m.combo++;
+  m.comboMax = Math.max(m.comboMax, m.combo); m.tCombo = 0; if (m.marea?.v && m.combo > 2) m.marea.y += Math.min(m.combo, 12) * 3;
+  m.ultimaFruta = m.t; if (m.panza !== undefined) { const si = m.antojo && c.fruta === m.antojo; m.panza = Math.min(1, m.panza + (c.dorada || si ? 1 : m.antojo ? 0.3 : 0.55)); if (si) { m.puntos += 400; ev(m, 'antojo', { x: c.x, y: c.y }); } if (si || !m.antojo) m.antojo = null; }
   if (m.frenesi > 0) { m.serie++; alarga(m, m.serie < 6 ? 0.25 : 0.05); } else { m.cadenaZas = justo ? m.cadenaZas + 1 : 0; sumarJugo(m, c.dorada ? 0.2 : justo ? 0.17 : 0.04); }
   const pts = c.dorada ? 1000 : punto === 'pasada' ? 20 : f.puntos * Math.min(m.combo, 10) * (justo ? 2 : 1) * (punto === 'lista' ? 2 : 1);
   m.puntos += pts;
@@ -325,9 +327,13 @@ function perderFrutas(m, n) {
     c.suelta = true; if (!T) m.frutas--;
     m.sueltas.push({ c, fruta: c.fruta, x: j.x, y: j.y - 60, vx: (i - (n - 1) / 2) * 260 + 40, vy: -620 - i * 60, vida: 7, espera: 0.5 });
   }
+  if (m.nivel.racha) return cuentas(m, 4);
   if (m.combo > 1) ev(m, 'comboRoto', { combo: m.combo });
   m.combo = 0;
 }
+
+// En los árboles de collares un tropiezo suelta unas cuentas, no todas.
+function cuentas(m, n) { n = Math.min(n, m.combo); if (n) ev(m, 'cuentas', { n, x: m.j.x, y: m.j.y - 70 }); m.combo -= n; m.comboAntes = m.combo; m.racha = 1; }
 
 // Al principio un tropiezo cuesta una fruta; más adelante, dos.
 const pierde = (m) => m.ultima || m.cor !== undefined ? 0 : m.nivel.pierde ?? (m.nivel.region === 1 ? 1 : 2);
@@ -751,7 +757,8 @@ function moverRacha(m, dt) {
   const j = m.j; if (m.combo !== m.comboAntes) { if (m.combo > (m.comboAntes || 0)) m.racha = 1; m.comboAntes = m.combo; }
   if (!m.combo || m.frenesi > 0 || m.ultima || m.terminado) return;
   if (j.estado === 'suelo') m.racha -= dt / 1.3; else if (j.estado === 'colgado' && j.tColg > 0.9) m.racha -= dt / 3.2; if (m.racha > 0) return;
-  if (m.combo > 2) ev(m, 'comboFin', { combo: m.combo }); m.combo = m.nivel.racha ? Math.max(0, m.combo - 3) : m.combo > 3 ? Math.floor(m.combo / 2) : 0; m.comboAntes = m.combo; m.racha = 0.7;
+  if (m.nivel.racha) return cuentas(m, 3);
+  if (m.combo > 2) ev(m, 'comboFin', { combo: m.combo }); m.combo = m.combo > 3 ? Math.floor(m.combo / 2) : 0; m.comboAntes = m.combo; m.racha = 0.7;
 }
 
 // Dónde va el ciclo de algo que late, de 0 a 1.
@@ -918,9 +925,12 @@ function moverVigia(m, dt) {
 }
 
 // El hambre: la panza se vacía sola y cada fruta la llena un poco más de la mitad. Vacía, cuesta un corazón y vuelve a llenarse.
-// No corre mientras no se ha comido la primera fruta, ni durante un viaje, el frenesí o la caída del último salto.
+// Los primeros cuatro segundos no corre, ni durante un viaje, el frenesí o la caída del último salto.
 function moverPanza(m, dt) {
-  const j = m.j; if (m.terminado || m.fallo || m.salva || j.viaje || m.frenesi > 0 || !m.ultimaFruta) return;
+  const j = m.j; if (m.terminado || m.fallo || m.salva || j.viaje || m.frenesi > 0 || m.t < 4) return;
+  if (m.nivel.giro && !m.antojo && m.panza < 0.72) { // se le antoja una fruta que esté cerca, más arriba y que no sea la de recién
+    let d = 1e9; for (const c of m.colg) { const e = Math.abs(Math.hypot(c.x - j.x, c.y - j.y + 200) - 380) + (c.fruta === m.previa ? 900 : 0); if (c.clase === 'fruta' && !c.tomado && !c.dorada && c.y < j.y + 100 && Math.hypot(c.x - j.x, c.y - j.y) < 950 && e < d) { d = e; m.antojo = c.fruta; } }
+  }
   const antes = m.panza; m.panza -= dt / (m.nivel.hambre * (1 + (m.afloja || 0) * 0.4));
   if (antes > 0.32 && m.panza <= 0.32) ev(m, 'ruge', { x: j.x, y: j.y - 120 });
   if (m.panza <= 0) { m.panza = 1; m.culpa = ['hambre']; duele(m); m.combo = 0; ev(m, 'hambre', { x: j.x, y: j.y - 60 }); }
@@ -932,12 +942,13 @@ export const RAYO = { ancho: 95, avisa: 1.35 };
 function moverNube(m, dt) {
   const j = m.j, q = m.nube, per = m.nivel.tormenta; if (m.terminado || m.fallo || m.ultima) { q.marca = false; return; }
   q.t += dt; q.cae = Math.max(0, q.cae - dt);
-  if (!q.marca && q.t > per - RAYO.avisa * (1 + (m.afloja || 0) * 0.5)) { q.marca = true; q.x = j.x; ev(m, 'nubeMarca', { x: q.x, y: j.y }); }
+  if (!q.marca && q.t > per - RAYO.avisa * (1 + (m.afloja || 0) * 0.5)) { q.marca = true; q.x = j.x; q.x2 = m.nivel.giro ? q.x + (q.x + 330 * j.mira > m.nivel.x1 - 60 || q.x + 330 * j.mira < 60 ? -330 : 330) * j.mira : undefined; /* con giro caen dos: uno encima y otro por delante */ ev(m, 'nubeMarca', { x: q.x, y: j.y }); }
   if (q.t < per) return;
+  const dentro = (x, r) => [q.x, q.x2].some((k) => k !== undefined && Math.abs(x - k) < RAYO.ancho + r);
   q.t = 0; q.marca = false; q.cae = 1; let n = 0;
-  for (const c of m.colg) if (c.clase === 'verdura' && !c.fuera && Math.abs(c.x + c.dx - q.x) < RAYO.ancho + 30 && Math.abs(c.y - j.y) < 700) { c.fuera = 9; n++; m.puntos += 150 * n; ev(m, 'verduraRayo', { x: c.x, y: c.y, pts: 150 * n }); }
-  const da = Math.abs(j.x - q.x) < RAYO.ancho; ev(m, 'rayo', { x: q.x, y: j.y, da, n });
-  if (da && j.invul <= 0 && !j.viaje && !(m.frenesi > 0)) { golpear(m, q.x, 1); m.culpa = ['rayo']; }
+  for (const c of m.colg) if (c.clase === 'verdura' && !c.fuera && dentro(c.x + c.dx, 30) && Math.abs(c.y - j.y) < 700) { c.fuera = 9; n++; m.sustos = (m.sustos || 0) + 1; m.puntos += 150 * n; if (m.frenesi <= 0) sumarJugo(m, 0.15); for (const s of [-1, 1]) m.sueltas.push({ c: null, fruta: 'banana', x: c.x, y: c.y, vx: s * 150, vy: -520, vida: 6, espera: 0.4 }); /* del susto suelta dos bananas */ ev(m, 'verduraRayo', { x: c.x, y: c.y, pts: 150 * n }); }
+  const da = dentro(j.x, 0); ev(m, 'rayo', { x: q.x, y: j.y, da, n });
+  if (da && j.invul <= 0 && !j.viaje && !(m.frenesi > 0)) { golpear(m, q.x, 0); m.culpa = ['rayo']; }
 }
 
 // Un jefe: sigue un recorrido, lanza cosas y pierde una vida con cada pisotón (o cocazo).

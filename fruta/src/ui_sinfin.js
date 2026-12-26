@@ -8,7 +8,7 @@ import { img } from './ui.js';
 import { iconoPlato, caraVerdura } from './vista/cargar.js';
 import { son, tocar, nota } from './sonido.js';
 import { PODERES, INICIALES, empezar, preparar, ofrecer, comer, sumar, porEncargo } from './sinfin.js';
-import { VERDURAS, ENCARGOS, encargo, lleva } from './encargos.js';
+import { VERDURAS, ENCARGOS, TODOS_ENCARGOS, encargo, lleva } from './encargos.js';
 import { PEDIDOS } from './historia_encargos.js';
 
 const S = () => SINFIN[cod], P = () => PEDIDOS[cod];
@@ -39,8 +39,8 @@ const abierto = (v) => hecho(`r${VERDURAS.indexOf(v) + 1}c`), van = (v) => G.enc
 export async function puerta(ui) {
   const jg = ui.juego, mm = jg.m, F = Object.fromEntries(await Promise.all(VERDURAS.map(async (v) => [v, await caraVerdura(v)]))); if (jg.m !== mm) return;
   const t = P(), b = G.sinfin?.mejores[0]?.p; jg.pausa = true; ui.hudEl.innerHTML = ''; son('hoja', { v: 0.6 });
-  ui.poner(`<div class="velo"><div class="papel-g piden"><h2>${S().nombre}</h2>${b ? `<p class="viene">${S().tuRecord(b)}</p>` : ''}<button class="b" id="o">${G.subida ? t.sigue : t.libre}</button><h3>${t.titulo}</h3><div class="verdus">${VERDURAS.map((v) => `<button class="verdu${abierto(v) ? '' : ' no'}" data-v="${v}" aria-label="${v}"><img src="${F[v]}" alt=""><span>${[0, 1, 2].map((i) => `<i class="${van(v) > i ? 'si' : ''}"></i>`).join('')}</span></button>`).join('')}</div><button class="b papel" id="m">${L.mapa}</button></div></div>`);
-  ui.al('#o', () => entrar(ui)); ui.al('#m', () => ui.telon(() => jg.abrir(`r${G.mapa || 1}m`))); ui.al('.verdu', (e) => { const v = e.dataset.v; if (abierto(v)) pide(ui, v, Math.min(2, van(v))); else { son('pedido_no', { v: 0.5 }); ui.capa.querySelector('.piden h3').textContent = t.cerrado; } });
+  ui.poner(`<div class="velo"><div class="papel-g piden"><h2>${S().nombre}</h2>${b ? `<p class="viene">${S().tuRecord(b)}</p>` : ''}<button class="b" id="o">${G.subida ? t.sigue : t.libre}</button><h3>${t.titulo}</h3><div class="verdus">${VERDURAS.map((v) => `<button class="verdu${abierto(v) ? '' : ' no'}" data-v="${v}" aria-label="${v}"><img src="${F[v]}" alt=""><span>${ENCARGOS[v].map((_, i) => `<i class="${van(v) > i ? 'si' : ''}"></i>`).join('')}</span></button>`).join('')}</div><button class="b papel" id="m">${L.mapa}</button></div></div>`);
+  ui.al('#o', () => entrar(ui)); ui.al('#m', () => ui.telon(() => jg.abrir(`r${G.mapa || 1}m`))); ui.al('.verdu', (e) => { const v = e.dataset.v; if (abierto(v)) pide(ui, v, Math.min(ENCARGOS[v].length - 1, van(v))); else { son('pedido_no', { v: 0.5 }); ui.capa.querySelector('.piden h3').textContent = t.cerrado; } });
 }
 async function pide(ui, v, i) {
   const jg = ui.juego, t = P(), E = ENCARGOS[v][i], m = jg.m, ic = await Promise.all((E.platos || []).map(async (k) => [k, await iconoPlato(...ruta(k))])); const cara = await caraVerdura(v, 'boca_nervios'); if (jg.m !== m) return; son('hoja', { v: 0.7 });
@@ -53,7 +53,7 @@ async function cierra(ui, c, m, si) {
   const cara = await caraVerdura(c.enc[0], si ? 'boca_contenta' : 'boca_grita'); if (ui.juego.m !== m) return;
   const jg = ui.juego, t = P(), [v, i] = c.enc, E = encargo(c), k = lleva(c, m), nuevo = si && van(v) === i; if (nuevo) { (G.encargos ||= {})[v] = i + 1; const r = (G.sinfin ||= { mejores: [], n: 0 }); if (cerrados().length) r.suma = (r.suma || 0) + 3; guardar(); }
   const total = VERDURAS.reduce((s, q) => s + van(q), 0), av = Math.min(1, k / E.meta[1]); if (si) tocar('victoria'); jg.pausa = true; ui.hudEl.innerHTML = '';
-  ui.poner(`<div class="velo"><div class="papel-g perdida pide"><img class="cara${si ? ' feliz' : ''}" src="${cara}" alt=""><h2>${si ? (total === 24 && nuevo ? t.todos : t.cumplido) : av > 0.6 ? S().casi : S().menos}</h2>${si ? `<div class="verdu sola"><span>${[0, 1, 2].map((q) => `<i class="${van(v) > q ? 'si' : ''}"></i>`).join('')}</span></div>${nuevo && cerrados().length ? `<p class="viene">${t.plato}</p>` : ''}` : `${m.culpa ? culpable(m.culpa) : ''}<div class="avance gr"><i><b style="width:${av * 100}%"></b><em style="left:${av * 100}%;background-image:url(${ui.cabeza(m.animal)})"></em></i></div><p class="viene">${t.meta[E.meta[0]](E.meta[1])} · ${k}/${E.meta[1]}</p>`}<button class="b" id="o">${si ? t.otro : S().otra}</button><button class="b papel" id="m">${L.mapa}</button></div></div>`);
+  ui.poner(`<div class="velo"><div class="papel-g perdida pide"><img class="cara${si ? ' feliz' : ''}" src="${cara}" alt=""><h2>${si ? (total === TODOS_ENCARGOS && nuevo ? t.todos : t.cumplido) : av > 0.8 ? S().casi : S().menos}</h2>${si ? `<div class="verdu sola"><span>${ENCARGOS[v].map((_, q) => `<i class="${van(v) > q ? 'si' : ''}"></i>`).join('')}</span></div>${nuevo && cerrados().length ? `<p class="viene">${t.plato}</p>` : ''}` : `${m.culpa ? culpable(m.culpa) : ''}<div class="avance gr"><i><b style="width:${av * 100}%"></b><em style="left:${av * 100}%;background-image:url(${ui.cabeza(m.animal)})"></em></i></div><p class="viene">${t.meta[E.meta[0]](E.meta[1])} · ${k}/${E.meta[1]}</p>`}<button class="b" id="o">${si ? t.otro : S().otra}</button><button class="b papel" id="m">${L.mapa}</button></div></div>`);
   ui.al('#o', () => (si ? puerta(ui) : ir(ui, v, i))); ui.al('#m', () => ui.telon(() => jg.abrir(`r${G.mapa || 1}m`)));
 }
 export function entrar(ui, otra) {

@@ -33,6 +33,7 @@ export function hacer(z, i, semilla) {
   if (modo === 'hambre') { n.objetivo = 'cima'; extra(); n.hambre = ex.per; n.resorte = null; n.frutas.forEach((f) => { f[3] = { ...f[3], renace: 7 }; }); }
   if (modo === 'racha') { n.objetivo = 'racha'; extra(); n.racha = ex.n; n.frutas.forEach((f) => { f[3] = { ...f[3], renace: 4 }; }); }
   if (modo === 'tormenta') { n.tormenta = ex.per; n.ambiente.oscuro = 330 - z * 6; }
+  if (z > 4 && ['hambre', 'racha', 'tormenta'].includes(modo)) n.giro = 1; // desde la quinta región: antojos, sin repetir fruta, dos rayos
   if (modo === 'vuelos') { n.vuelos = 99; n.verduras = n.verduras.slice(0, 1); n.doradas = []; }
   if (ex.reto) n.reto = 1; if (ex.grande) { n.grande = 1; n.modo = 'altura'; n.objetivo = 'cima'; extra(); n.marea = { v: 0, espera: 0, tipo: 'niebla', h0: -900, sigue: 700 }; n.resorte = null; } // el árbol más alto se gana llegando arriba
   const fr = n.frutas.length; n.meta = Math.round((fr * 620 + 2000) * (1 + z * 0.04) / 500) * 500; n.musica = Z.musica || undefined; return n;

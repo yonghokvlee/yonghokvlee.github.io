@@ -108,11 +108,13 @@ function distancias(grafos, metas) {
 function metasDe(m, grafos) {
   const o = m.nivel.objetivo, col = (f) => m.colg.filter((c) => c.clase === 'fruta' && !c.tomado && f(c)).map((c) => 'c' + c.i);
   if (o === 'pedido') return col((c) => c.fruta === m.nivel.pedido[m.pedido]);
+  if (m.antojo && m.panza < 0.75) { const k = col((c) => c.fruta === m.antojo && Math.abs(c.y - m.j.y) < 700); if (k.length) return k; }
   if (o === 'cima') { const i = m.sup.findIndex((s) => s.meta), k = new Set(); for (const g of grafos) for (const q of g.keys()) if (q.startsWith(`s${i}:`)) k.add(q); return [...k]; }
   if (o === 'cajas') return col((c) => c.renace && m.bloques.some((b) => b.fragil && !b.roto && Math.abs(b.x + b.w / 2 - c.x) < 150 && b.y > c.y));
   if (m.maxOrden) { const q = turno(m); return col((c) => c === q); }
   if (m.torre?.length && (m.torre.length >= 7 || !col((c) => !c.extra).length)) { const S = new Set(m.sup.filter((s) => s.cesto).map((s) => s.i)), k = new Set(); for (const g of grafos) for (const q of g.keys()) if (q[0] === 's' && S.has(+q.slice(1, q.indexOf(':')))) k.add(q); return [...k]; }
   if (m.ladrones && !col((c) => !c.extra).length) { const k = m.ladrones.filter((l) => l.saco.length && l.c).map((l) => 'c' + l.c.i); if (k.length) return k; }
+  if (m.nivel.racha) { const k = m.nivel.giro ? col((c) => c.fruta !== m.previa) : []; return k.length ? k : col((c) => !c.dorada); }
   const f = col((c) => !c.extra); return f.length ? f : col((c) => c.dorada);
 }
 
