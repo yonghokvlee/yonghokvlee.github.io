@@ -97,7 +97,7 @@ export function crearMundo(nivel, animal = 'coati') {
   const v = vidas(nivel); if (v) { mundo.cor = mundo.corTope = v; mundo.cuentaCor = 0; mundo.paga = 1e9; mundo.hab.oro = 1; }
   if (nivel.torre) mundo.torre = [];
   if (nivel.ladron) mundo.ladrones = Array.from({ length: nivel.ladron }, (_, i) => ({ i, est: 'fuera', t: 5 + i * 5, x: 0, y: 0, c: null, saco: [] }));
-  else if (v && nivel.tipo === 'arbol' && !nivel.sinfin && !nivel.marea && ['normal', 'suelo', 'ritmo', 'noche', 'madura', 'vivo'].includes(nivel.modo) && !(nivel.region === 1 && /a[1-4]$/.test(nivel.id))) mundo.ladrones = [{ i: 0, est: 'fuera', siesta: 1, t: 1e9, x: 0, y: 0, c: null, saco: [] }];
+  else if (v && nivel.tipo === 'arbol' && !nivel.sinfin && !nivel.marea?.v && ['normal', 'suelo', 'ritmo', 'noche', 'madura', 'vivo'].includes(nivel.modo) && !(nivel.region === 1 && /a[1-4]$/.test(nivel.id))) mundo.ladrones = [{ i: 0, est: 'fuera', siesta: 1, t: 1e9, x: 0, y: 0, c: null, saco: [] }];
   if (nivel.sombra) { mundo.rastro = []; mundo.sombra = null; }
   mundo.maxOrden = Math.max(0, ...mundo.colg.map((c) => c.orden || 0));
   mundo.total = mundo.colg.filter((c) => c.clase === 'fruta' && !c.extra).length;
@@ -363,7 +363,7 @@ function duele(m) {
 function salvar(m, dt) {
   const q = m.salva, j = m.j; if (!q.t) { if (j.colg) soltarColgante(m); j.viaje = null; j.estado = 'aire'; j.sup = null; j.vy = -1500; j.vx *= 0.4; j.tAire = 9; j.efecto = null; j.tEfecto = 0; j.flota = 0; for (let i = 0; i < 9; i++) m.sueltas.push({ c: null, fruta: ['banana', 'mango', 'coco'][i % 3], x: j.x + (i % 2 ? 1 : -1) * (125 + i * 24), y: j.y - 210 - i * 58, vx: 0, vy: -420, vida: 6, espera: 0, leve: true }); }
   q.t += dt; j.invul = 0.4; if (j.vy > 380) j.vy = 380; if (m.terminado) { m.salva = null; m.cor = 1; return; }
-  if (q.n >= 3) { m.salva = null; j.invul = 1.5; cura(m, j.x, j.y - 80); ev(m, 'salvado', { x: j.x, y: j.y - 80 }); } else if (q.t > 0.3 && (j.estado === 'suelo' || q.t > 7)) { m.salva = null; m.fallo = true; ev(m, 'falla', {}); }
+  if (q.n >= 3) { m.salva = null; j.invul = 1.5; cura(m, j.x, j.y - 80); ev(m, 'salvado', { x: j.x, y: j.y - 80 }); } else if (q.t > 0.3 && (j.estado === 'suelo' || (q.t > 7 && j.estado === 'aire'))) { m.salva = null; m.fallo = true; ev(m, 'falla', {}); }
 }
 function cura(m, x, y) { m.curas = (m.curas || 0) + 1; m.cor = Math.min(m.corTope, m.cor + 1); ev(m, 'corazon', { n: 1, x, y }); }
 
@@ -517,7 +517,10 @@ function moverJugador(m, e, dt) {
     j.vy = -880; j.doble = false; j.tMemoria = 9; ev(m, 'doble', { x: j.x, y: j.y });
   } else if (m.toque && j.estado === 'aire' && !j.aleteo && j.vy > 60 && j.tMemoria < F.memoria) {
     // El aletazo: uno por vuelo y solo cayendo. Fallar una fruta deja de costar el viaje hasta el suelo.
-    j.aleteo = true; j.vy = -700; if (e.x) j.vx = hacia(j.vx, e.x * F.correr * 1.15, 380); j.tMemoria = 9; ev(m, 'aleteo', { x: j.x, y: j.y });
+    j.aleteo = true; j.vy = -700; j.tMemoria = 9;
+    // Con el aletazo el cuerpo busca la fruta más cercana hacia donde se empuja: calcula la velocidad que pasa por ella.
+    let q = null, d = 420; for (const c of m.colg) if (c.clase === 'fruta' && !c.tomado && !c.fuera && !c.suelta && !(c.descanso > 0) && libre(m, c)) { const dx = c.x - j.x, dy = c.y - (j.y - F.manos), k = Math.hypot(dx, dy * 0.8); if (k < d && dy > -100 && !(e.x && Math.sign(e.x) !== Math.sign(dx) && Math.abs(dx) > 60)) { d = k; q = [dx, dy]; } }
+    if (q) { const g = F.g * (n.ambiente.g || 1), t = (700 + Math.sqrt(490000 + 2 * g * Math.max(-95, q[1]))) / g; j.vx = lim(q[0] / t, -620, 620); } else if (e.x) j.vx = hacia(j.vx, e.x * F.correr * 1.15, 380); ev(m, 'aleteo', { x: j.x, y: j.y });
   }
   if (j.estado !== 'aire') j.aleteo = false;
   if (j.saltando && dentro.length && dentro.some((z) => z.tipo === 'agua' && j.x > z.x && j.x < z.x + z.w && j.y - 40 > z.y && j.y - 40 < z.y + z.h)) j.saltando = false; // en el agua un toque es una brazada entera
@@ -922,7 +925,7 @@ function moverJefe(m, dt) {
   };
   if (q.con !== 'coco' && dx < q.ancho * 0.55 && encima && j.estado === 'aire' && j.vy > 40) { j.vy = -1250; j.tAire = 9; j.invul = 0.5; dar(); return; }
   if (q.con !== 'pie') for (const o of m.cocos) if (!o.uso && Math.abs(o.x - q.x) < q.ancho * 0.6 && o.y > q.y - q.alto - 30 && o.y < q.y) { o.uso = true; o.vy = -500; dar(); return; }
-  if (dx < q.ancho * 0.42 && j.y - 40 < q.y && j.y > q.y - q.alto * 0.4 && j.estado !== 'colgado') golpear(m, q.x);
+  if (dx < q.ancho * 0.42 && j.y - 40 < q.y && j.y > q.y - q.alto * 0.4 && j.estado !== 'colgado' && (q.vidas < q.vidas0 || m.t > 9)) golpear(m, q.x); // hasta el primer golpe, chocar no duele: primero se mira y se prueba
 }
 function moverTiros(m, dt) {
   const j = m.j;
