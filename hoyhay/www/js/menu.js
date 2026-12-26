@@ -4,8 +4,10 @@ import { IGUAL, DE_CAJON } from './ingredientes.js';
 
 const FUERTE = new Set(['pollo', 'pechuga', 'res', 'hueso', 'bistec', 'molida', 'chorizo', 'mojarra', 'huevo', 'frijol', 'lentejas', 'espagueti', 'platano', 'guicoyito']);
 
+// Lo que casi siempre se consigue en la tienda de la esquina, a diferencia de la carne.
+const BARATO = new Set(['huevo', 'frijol']);
 // Los platos más de aquí salen un poco más seguido.
-const CHAPIN = new Set(['hilachas', 'jocon', 'enchiladas', 'caldo_res', 'pollo_crema', 'chiles_rellenos', 'carne_asada', 'chapin']);
+const CHAPIN = new Set(['hilachas', 'jocon', 'enchiladas', 'caldo_res', 'chiles_rellenos', 'carne_asada', 'chapin']);
 
 export const clave = (f) => `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`;
 export const sumar = (f, n) => new Date(f.getFullYear(), f.getMonth(), f.getDate() + n, 12);
@@ -33,7 +35,7 @@ export function ordenar({ fecha, comida, casa = [], quitados = [], gustan = [], 
       if (casa.length) {
         const u = usados(id, casa);
         if (!u.length) return [id, n - 100 - (recientes.includes(id) ? 9 : 0)]; // al final, para que "Otra idea" no se acabe
-        n = n * .4 + u.reduce((s, x) => s + (FUERTE.has(x) ? 3 : 1.2), 0) - (PLATOS[id].c.includes(comida) ? 0 : 1.5) - faltan(id, casa).reduce((s, x) => s + (FUERTE.has(x) ? 4 : .8), 0);
+        n = n * .4 + u.reduce((s, x) => s + (FUERTE.has(x) ? 3 : 1.2), 0) - (PLATOS[id].c.includes(comida) ? 0 : 1.5) - faltan(id, casa).reduce((s, x) => s + (BARATO.has(x) ? 2 : FUERTE.has(x) ? 4 : 1.1), 0);
       }
       if (recientes.includes(id)) n -= casa.length ? 9 : 5;
       else if (vistos.includes(id)) n -= Math.max(0, 9 - 1.4 * (vistos.length - 1 - vistos.lastIndexOf(id))) * (casa.length ? 1 : .5);

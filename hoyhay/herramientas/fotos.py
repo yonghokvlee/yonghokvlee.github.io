@@ -2,7 +2,7 @@ import csv,glob,json
 from PIL import Image,ImageOps,ImageEnhance,ImageDraw
 # id: foto, centro x, centro y, lado (fraccion del alto), brillo, color
 P='''caldo_res cd2d0e .55 .55 .9 1.15 1.05
-pollo_crema 786d86 .55 .5 1 1.08 1.05
+pollo_crema 786d86 .5 .5 1 1.05 .82
 arroz_pollo 159942 .5 .47 .86 1.12 1.05
 enchiladas w_344172 .5 .5 1 1 1
 chiles_rellenos 14cbb4 .45 .5 .98 1.05 .95

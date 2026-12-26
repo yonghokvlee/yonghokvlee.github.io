@@ -26,6 +26,7 @@ export const T = {
     aPasos: 'Ir a los pasos',
     hecho: 'Ya lo hicieron hoy.',
     trueque: 'Cambiar con otro día',
+    agua: 'Los pasos están escritos para 4 personas: ajustá el agua.',
   },
   en: {
     hoy: "Today it's", manana: "Tomorrow it's", comida: { d: 'Breakfast', a: 'Lunch', n: 'Dinner' },
@@ -53,6 +54,7 @@ export const T = {
     aPasos: 'Go to the steps',
     hecho: 'You already made it today.',
     trueque: 'Trade with another day',
+    agua: 'The steps are written for 4 people, so adjust the water.',
   },
   ko: {
     hoy: '오늘은', manana: '내일은', comida: { d: '아침', a: '점심', n: '저녁' },
@@ -80,5 +82,6 @@ export const T = {
     aPasos: '만드는 순서로 가기',
     hecho: '오늘 이미 해 먹었어요.',
     trueque: '다른 날과 바꾸기',
+    agua: '만드는 법의 물 양은 4인분 기준이에요. 인원에 맞게 조절해 주세요.',
   },
 };

@@ -14,7 +14,7 @@ const assert = require('node:assert/strict');
   await hora('2026-12-27T17:00:00Z'); await p.goto(process.argv[2]); // domingo, 11 de la mañana
   await toca('[data-v=huevo]'); await toca('[data-v=tortilla]');
   await toca('nav [data-v=semana]'); await toca('[data-a=listaSemana]');
-  assert.ok(await p.locator('[data-a=faltaba]').count(), 'debe decir qué dejó fuera');
+  assert.match(await fila('huevos'), /\d/, 'la semana pide todo, también lo que hoy hay en casa');
 
   // Comprar todo y pasar a 6 personas: tiene que pedir el resto.
   for (;;) { const x = p.locator('.cosa[aria-pressed=false]').first(); if (!(await x.count())) break; await toca(`.cosa[data-v="${await x.getAttribute('data-v')}"]`); }
