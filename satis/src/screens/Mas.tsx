@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { ITEMS } from '../data/banco.ts';
 import { DETALLES } from '../data/detalles.ts';
@@ -13,8 +13,8 @@ import { HAY_AVISOS } from '../avisos';
 import { SUBTEMAS } from '../data/alcance.ts';
 import { RESUELTOS, type Resuelto } from '../data/resueltos.ts';
 import { Entra } from '../movimiento.tsx';
-import { DE_SUBTEMA } from '../logic/alcance.ts';
-import { POR_TEMA } from '../logic/repaso.ts';
+import { partirCuenta } from '../logic/cuenta.ts';
+import { sonar } from '../sonido.ts';
 import { C, F } from '../tema.ts';
 import { junta } from '../texto.ts';
 import { Barra, Boton, e, Ficha, H, I, Icono, Pantalla, T, useAtras } from '../ui.tsx';
@@ -32,17 +32,17 @@ const partes = (x: string) => junta(x).split(/(?<=[.?!]»?) (?=[A-ZÁÉÍÓÚÑ�
 const Frases = ({ texto, id }: { texto: string; id?: string }) => <View testID={id} style={{ marginTop: 6, gap: 9 }}>{partes(texto).map((f, k) => { const c = /^([^:]{2,46}): (.+)$/s.exec(f); return <T key={k} style={{ fontSize: 20, lineHeight: 27 }}>{c ? <><T style={{ fontSize: 20, lineHeight: 27, fontFamily: F.m }}>{`${c[1]}: `}</T>{c[2]}</> : f}</T>; })}</View>;
 /** Qué quiere decir cada letra de la fórmula, antes de usarla. */
 const Letras = ({ l }: { l?: [string, string][] }) => l?.length ? <View testID="letras" style={{ marginTop: 16, borderTopWidth: 1, borderColor: C.linea }}>{l.map(([k, v]) => <View key={k} style={{ flexDirection: 'row', gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderColor: C.linea }}><T style={{ fontFamily: F.m, fontSize: 19, lineHeight: 26, minWidth: 34, maxWidth: 110 }}>{k}</T><T style={{ flex: 1, fontSize: 18, lineHeight: 26 }}>{junta(v)}</T></View>)}</View> : null;
-/** Un problema que se va resolviendo a toques: da tiempo de pensar el paso antes de verlo. */
+/** Un problema que se va resolviendo a toques: da tiempo de pensar el paso antes de verlo. La última cuenta la hace la persona: con solo ver pasos se pasaba a la práctica sin haber calculado nada. */
 function Resolver({ x }: { x: Resuelto }) {
-  const [n, setN] = useState(0);
+  const [n, setN] = useState(0), [puso, setPuso] = useState<string | null>(null), ult = x.pasos.length - 1, cuenta = useMemo(() => partirCuenta(x.pasos[ult].e), [x]), pide = n === ult && n > 0 && cuenta;
   return <View testID="resuelto" style={{ marginTop: 24 }}><H style={{ fontSize: 21, lineHeight: 27 }}>{tr('Resolvamos uno')}</H><T style={{ fontSize: 20, lineHeight: 28, marginTop: 6 }}>{junta(x.q)}</T>
-    {x.pasos.slice(0, n).map((p, k) => <Entra key={k}><View testID={`resuelto-${k}`} style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}><T style={{ fontFamily: F.g, fontSize: 22, lineHeight: 27, width: 18, color: C.gris }}>{String(k + 1)}</T><View style={{ flex: 1 }}><T style={{ fontFamily: F.m, fontSize: 20, lineHeight: 27 }}>{junta(p.e)}</T><T style={{ fontSize: 17, lineHeight: 24, color: C.gris }}>{junta(p.t)}</T></View></View></Entra>)}
-    {n < x.pasos.length ? <Boton testID="otro-paso" tono="claro" style={{ marginTop: 14 }} texto={tr(n ? 'Ver el paso que sigue' : 'Ver el primer paso')} onPress={() => setN(n + 1)} /> : null}</View>;
+    {x.pasos.slice(0, n).map((p, k) => <Entra key={k}><View testID={`resuelto-${k}`} style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}><T style={{ fontFamily: F.g, fontSize: 22, lineHeight: 27, width: 18, color: C.gris }}>{String(k + 1)}</T><View style={{ flex: 1 }}><T style={{ fontFamily: F.m, fontSize: 20, lineHeight: 27 }}>{junta(p.e)}</T><T testID={k === ult && puso ? 'resuelto-dice' : undefined} style={{ fontSize: 17, lineHeight: 24, color: C.gris }}>{k === ult && puso ? <T style={{ fontSize: 17, lineHeight: 24, fontFamily: F.m, color: puso === cuenta?.ok ? C.bien : C.mal }}>{puso === cuenta?.ok ? `${tr('¡Cabal!')} ` : `${tr('Pusiste: {x}', { x: puso })}. `}</T> : null}{junta(p.t)}</T></View></View></Entra>)}
+    {pide ? <Entra key="pide"><T testID="te-toca" style={{ fontFamily: F.m, fontSize: 20, lineHeight: 27, marginTop: 16 }}>{`${tr('Te toca')}: ${junta(pide.antes)} = ?`}</T><View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>{pide.op.map((o, k) => <Boton key={o} testID={`da-${k}`} tono="claro" style={{ flex: 1, paddingHorizontal: 4 }} texto={o} onPress={() => { sonar(o === pide.ok ? 'cabal' : 'paso'); setPuso(o); setN(n + 1); }} />)}</View></Entra> : n < x.pasos.length ? <Boton testID="otro-paso" tono="claro" style={{ marginTop: 14 }} texto={tr(n ? 'Ver el paso que sigue' : 'Ver el primer paso')} onPress={() => setN(n + 1)} /> : null}</View>;
 }
-export function PantallaTema({ x: { m, t, s }, repasos, salir, practicar, leida }: { /** Ya la practicó: no hace falta llevarlo hasta abajo. */ leida: boolean; x: Tema; /** Cuántas de otros días vienen al final. */ repasos: number; salir: () => void; practicar: () => void }) {
+export function PantallaTema({ x: { m, t, s }, cuantas: [n, repasos], salir, practicar, leida }: { /** Ya la practicó: no hace falta llevarlo hasta abajo. */ leida: boolean; x: Tema; /** Cuántas son del tema y cuántas, de otros días, vienen al final. */ cuantas: [number, number]; salir: () => void; practicar: () => void }) {
   // El botón cambia de «Seguir leyendo» a «Practicar» en el mismo lugar: un toque doble no debe empezar la práctica.
   const toco = useRef(Date.now()); useAtras(salir);
-  return <Pantalla titulo={s === undefined ? tr(MATERIAS[m].nombre) : `${tr(MATERIAS[m].nombre)}: ${tr(MATERIAS[m].temas[t])}`} salir={salir} pie={({ fin, bajar }) => !fin && !leida ? <Boton testID="leer-mas" tono="claro" texto={tr('Seguir leyendo')} onPress={() => { toco.current = Date.now(); bajar(); }} /> : <Boton testID="practicar" texto={tr('Practicar')} detalle={tr(repasos ? '{n} preguntas y {r} de repaso' : '{n} preguntas', { r: repasos, n: s === undefined ? POR_TEMA : Math.min(POR_TEMA, DE_SUBTEMA[m][t][s].length) })} onPress={() => { if (Date.now() - toco.current > 500) practicar(); }} />} banda={<H style={{ color: C.nube, fontSize: 36, lineHeight: 40, marginTop: 8 }}>{s === undefined ? tr(MATERIAS[m].temas[t]) : SUBTEMAS[m][t][s]}</H>}>
+  return <Pantalla titulo={s === undefined ? tr(MATERIAS[m].nombre) : `${tr(MATERIAS[m].nombre)}: ${tr(MATERIAS[m].temas[t])}`} salir={salir} pie={({ fin, bajar }) => !fin && !leida ? <Boton testID="leer-mas" tono="claro" texto={tr('Seguir leyendo')} onPress={() => { toco.current = Date.now(); bajar(); }} /> : <Boton testID="practicar" texto={tr('Practicar')} detalle={tr(repasos ? '{n} preguntas y {r} de repaso' : '{n} preguntas', { r: repasos, n })} onPress={() => { if (Date.now() - toco.current > 500) practicar(); }} />} banda={<H style={{ color: C.nube, fontSize: 36, lineHeight: 40, marginTop: 8 }}>{s === undefined ? tr(MATERIAS[m].temas[t]) : SUBTEMAS[m][t][s]}</H>}>
     <H style={{ fontSize: 21, lineHeight: 27, marginTop: 6 }}>{tr('Lo básico')}</H>
     {s === undefined ? CLAVES[m][t].map((c) => <T key={c} style={{ paddingVertical: 12, borderBottomWidth: 1, borderColor: C.linea }}>{c}</T>)
       : <><Frases id="idea" texto={LECCIONES[m][t][s][0]} /><Dibujo m={m} t={t} s={s} /><Letras l={RESUELTOS[`${m}-${t}-${s}`]?.letras} /><View style={{ marginTop: 18, paddingLeft: 14, borderLeftWidth: 3, borderColor: C.tinta }}><T style={{ fontFamily: F.m, fontSize: 17, lineHeight: 23, color: C.gris }}>{tr('Por ejemplo')}</T><Frases texto={LECCIONES[m][t][s][1]} /></View>{RESUELTOS[`${m}-${t}-${s}`] ? <Resolver x={RESUELTOS[`${m}-${t}-${s}`]} /> : null}{DETALLES[m][`${t}.${s}`] ? <View testID="detalles" style={{ marginTop: 22 }}><H style={{ fontSize: 21, lineHeight: 27 }}>{tr('También entra')}</H>{DETALLES[m][`${t}.${s}`].map((d) => <T key={d} style={{ fontSize: 19, lineHeight: 27, paddingVertical: 11, borderBottomWidth: 1, borderColor: C.linea }}>{junta(d)}</T>)}</View> : null}</>}

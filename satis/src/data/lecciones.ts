@@ -109,6 +109,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['Primero paréntesis, después potencias y raíces, luego multiplicación y división, y al final suma y resta. Si empatan, de izquierda a derecha.', '2 + 3 × 4² = 2 + 3 × 16 = 50.'],
       ['Primo: mayor que 1 y solo se divide exacto entre 1 y él mismo. Es divisible entre 3 si sus cifras suman un múltiplo de 3; entre 9, si suman uno de 9. MCD: el mayor que divide a los dos. MCM: el primer múltiplo que comparten.', '17 es primo. 252 se divide entre 9, porque 2 + 5 + 2 = 9. De 12 y 18, el MCD es 6 y el MCM es 36.'],
       ['Para simplificar una raíz, sacá el cuadrado perfecto. Para ubicarla, buscá los cuadrados vecinos. En un exponente fraccionario, el de abajo es la raíz y el de arriba, la potencia.', '√12 = √4 × √3 = 2√3. √20 está entre √16 = 4 y √25 = 5. 27^(2/3): raíz cúbica de 27 es 3, y 3² = 9.'],
+      ['Para sumar o restar, los números de abajo (denominadores) deben ser iguales: buscá un múltiplo de los dos. Para multiplicar, arriba por arriba y abajo por abajo. Para dividir, volteá la segunda y multiplicá. Al final, simplificá.', '1/2 + 1/3 = 3/6 + 2/6 = 5/6. 2/3 × 3/4 = 6/12 = 1/2. 1/2 ÷ 1/4 = 1/2 × 4/1 = 2.'],
     ],
     [
       ['Una razón compara dos cantidades dividiéndolas. Dos razones iguales forman una proporción, y al multiplicar en cruz dan lo mismo.', '2/3 = x/12: 3x = 24, así que x = 8.'],
@@ -124,7 +125,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['Los bordes son 1 y cada número de adentro es la suma de los dos que tiene arriba. La fila n da los coeficientes de (a + b)ⁿ.', 'Fila 2: 1, 2, 1. Sumando vecinos, la fila 3 empieza con 1, 3… porque 1 + 2 = 3.'],
     ],
     [
-      ['Lo que hacés de un lado lo hacés del otro. Si hay paréntesis, primero repartí. Juntá las x de un lado y los números del otro. Al final, dividí entre el número que acompaña a la x.', '5x + 1 = 2x + 13: queda 3x = 12, así que x = 4. Si x está dividida entre 3, multiplicá por 3.'],
+      ['Lo que hacés de un lado, hacelo del otro. Si hay paréntesis, repartí el número de afuera. Juntá las x de un lado y los números del otro. Al final, dividí entre el número que acompaña a la x.', '5x + 1 = 2x + 13: queda 3x = 12, así que x = 4. 4(x − 1) = 20: 4x − 4 = 20, 4x = 24 y x = 6. También sale dividiendo primero entre 4: x − 1 = 5.'],
       ['Para ax² + bx + c = 0: x = (−b ± √(b² − 4ac)) ÷ (2a). Si b² − 4ac es positivo hay dos soluciones reales; si es 0, una; si es negativo, ninguna.', 'x² − 5x + 6 = 0 es (x − 2)(x − 3) = 0: x = 2 o x = 3.'],
       ['Se resuelve como una ecuación, pero al multiplicar o dividir entre un negativo se voltea el signo.', '−5x < 20: x > −4.'],
       ['Corchete [ ] incluye el extremo y paréntesis ( ) no. El infinito siempre va con paréntesis.', 'x ≥ 2 es [2, ∞). −1 < x ≤ 4 es (−1, 4].'],
@@ -135,7 +136,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
     [
       ['Factorizar es escribir una suma como multiplicación. Primero sacá el factor común. Después probá: diferencia de cuadrados, a² − b² = (a + b)(a − b), o, en x² + bx + c, dos números que sumen b y multiplicados den c.', 'x² + 7x + 12: 3 + 4 = 7 y 3 × 4 = 12. Queda (x + 3)(x + 4).'],
       ['Entre un solo término, dividí cada parte y restá los exponentes. Entre x − a, el residuo es el valor del polinomio cuando x = a.', '(6x² + 9x) ÷ 3x = 2x + 3. x² + 3x + 1 entre x − 2: el residuo es 4 + 6 + 1 = 11.'],
-      ['Factorizá arriba y abajo y cancelá los factores que se repiten. Solo se cancelan factores, nunca pedazos de una suma.', '(x² − 9) ÷ (x + 3) = (x + 3)(x − 3) ÷ (x + 3) = x − 3, con x distinto de −3.'],
+      ['Factorizá arriba y abajo y cancelá los factores que se repiten. Solo se cancelan factores, nunca pedazos de una suma.', '(x² − 16) ÷ (x + 4) = (x + 4)(x − 4) ÷ (x + 4) = x − 4, con x distinto de −4.'],
     ],
     [
       ['En una función, a cada x le toca una sola y. En la gráfica, cualquier línea vertical la corta una vez como máximo.', 'f(x) = 2x + 1: f(3) = 2 × 3 + 1 = 7.'],

@@ -12,10 +12,10 @@ export type Sim = { ids: string[]; semilla: number; r: (number | null)[] };
 /** Un simulacro sin terminar: si entra una llamada o el teléfono cierra la app, se sigue con el tiempo que quedaba. */
 export type SimAbierto = { m: Materia; ids: string[]; semilla: number; r: (number | null)[]; i: number; tope: number; seg: number } | null;
 export type Datos = {
-  /** Cuándo se practicó cada tema. */ hechos: Hechos; mats: Materia[]; /** Pruebas que ya pasaron por sus primeras preguntas. */ ubicadas: Materia[]; carrera: string; mem: Memoria; racha: Racha; notas: { m: Materia; n: number; dia: number }[]; /** El último simulacro de cada prueba, para volver a ver lo que no salió. */ sims: Partial<Record<Materia, Sim>>; simu: SimAbierto;
+  /** Cuándo se practicó cada tema. */ hechos: Hechos; mats: Materia[]; /** Pruebas que ya pasaron por sus primeras preguntas. */ ubicadas: Materia[]; carrera: string; mem: Memoria; racha: Racha; notas: { m: Materia; n: number; dia: number }[]; /** El último simulacro de cada prueba, para volver a ver lo que no salió. */ sims: Partial<Record<Materia, Sim>>; simu: SimAbierto; /** La prueba en la que se está trabajando y cuántos temas faltan para volver a mezclar. */ foco: { m: Materia | ''; n: number };
   /** Ya vio la presentación. */ presentada: boolean; idioma: '' | 'es' | 'en' | 'ko'; sonido: boolean; avisos: boolean; preguntoAvisos: boolean; prueba: string; curso: EnCurso; ritmo: number; cortes: { dia: number; n: number; hora: number };
 };
-export const INICIAL: Datos = { hechos: {}, mats: [], ubicadas: [], carrera: '', mem: {}, racha: SIN_RACHA, notas: [], sims: {}, simu: null, presentada: false, idioma: '', sonido: true, avisos: false, preguntoAvisos: false, prueba: '', curso: null, ritmo: RITMO_INICIAL, cortes: { dia: 0, n: 0, hora: 0 } };
+export const INICIAL: Datos = { hechos: {}, mats: [], ubicadas: [], carrera: '', mem: {}, racha: SIN_RACHA, notas: [], sims: {}, simu: null, foco: { m: '', n: 0 }, presentada: false, idioma: '', sonido: true, avisos: false, preguntoAvisos: false, prueba: '', curso: null, ritmo: RITMO_INICIAL, cortes: { dia: 0, n: 0, hora: 0 } };
 const MATS = ['len', 'mat', 'fis', 'qui', 'bio'];
 /** Lo guardado con forma rara se descarta campo por campo: la app nunca se traba por eso. */
 export function sanear(x: unknown): Datos {
@@ -30,6 +30,7 @@ export function sanear(x: unknown): Datos {
   // Antes la ubicación mezclaba todas las pruebas y no se guardaba cuáles.
   if (o.ubicadas === undefined && Object.keys(r.mem).length) r.ubicadas = r.mats;
   if (r.curso?.diag && !MATS.includes(r.curso.diag)) r.curso = null;
+  if (!r.mats.includes(r.foco.m as Materia) || !(r.foco.n > 0)) r.foco = INICIAL.foco;
   r.racha = { ...SIN_RACHA, ...r.racha };
   r.mem = Object.fromEntries(Object.entries(r.mem).filter(([, f]) => f && [f.c, f.v, f.n].every((n) => Number.isFinite(n)) && f.c >= 0 && f.c <= 5));
   r.hechos = Object.fromEntries(Object.entries(r.hechos).filter(([, x]) => Number.isFinite(x)));

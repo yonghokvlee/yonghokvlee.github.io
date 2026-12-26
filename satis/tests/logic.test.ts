@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { sanear } from '../src/guardado.ts';
+import { partirCuenta } from '../src/logic/cuenta.ts';
 import { conSemilla } from '../src/logic/azar.ts';
 import { proximos } from '../src/logic/avisos.ts';
 import { anotarCorte, MAX_DIA, tocaCorte } from '../src/logic/cortes.ts';
-import { diasPara, marcarDia, MAX_CARPAS, numDia, SIN_RACHA, verRacha } from '../src/logic/dias.ts';
+import { diasPara, marcarDia, numDia, SIN_RACHA, verRacha } from '../src/logic/dias.ts';
 import { ITEMS, POR_ID } from '../src/data/banco.ts';
 import { CLAVES } from '../src/data/claves.ts';
 import { contar, DE_SUBTEMA, estado, SUBTEMA, tira } from '../src/logic/alcance.ts';
-import {CUANTAS, REPASOS, aLaPrimera, clave, descansar, otraDeUbicar, practica, repasos, siguientes, type Hechos, type Paso} from '../src/logic/camino.ts';
+import {CUANTAS, FOCO, primeroDe, REPASOS, aLaPrimera, clave, descansar, otraDeUbicar, practica, repasos, siguientes, type Hechos, type Paso} from '../src/logic/camino.ts';
 import { DETALLES } from '../src/data/detalles.ts';
 import { LECCIONES } from '../src/data/lecciones.ts';
 import { SUBTEMAS } from '../src/data/alcance.ts';
@@ -19,14 +20,10 @@ import { minutos, nuevoRitmo, RITMO_INICIAL } from '../src/logic/ritmo.ts';
 import type { Materia } from '../src/data/tipos.ts';
 
 const subir = (dias: number[]) => dias.reduce((r, d) => marcarDia(r, d), SIN_RACHA as ReturnType<typeof marcarDia> | typeof SIN_RACHA);
-test('B4 racha: carpas, cortes y cambio de día', () => {
+test('B4 racha: cortes y cambio de día', () => {
   assert.equal(subir([10, 11, 12]).racha, 3);
   assert.equal(subir([10, 10, 10]).racha, 1, 'dos veces el mismo día cuenta una');
-  const una = subir([10, 12]); assert.equal(una.racha, 2, 'un día perdido lo cubre la carpa'); assert.equal(una.carpas, 0);
-  assert.equal(subir([10, 13]).racha, 1, 'dos días perdidos con una carpa cortan');
-  assert.equal(subir([10, 12, 14]).racha, 1, 'sin carpas, un día corta');
-  const cinco = subir([1, 2, 3, 4, 5]); assert.equal(cinco.carpas, 2); assert.equal(subir(Array.from({ length: 20 }, (_, i) => i + 1)).carpas, MAX_CARPAS);
-  assert.equal(subir([1, 2, 3, 4, 5, 8]).racha, 6, 'dos carpas cubren dos días');
+  assert.equal(subir([10, 12, 14, 16]).racha, 4, 'faltar un día no corta'); assert.equal(subir([10, 13]).racha, 1, 'faltar dos seguidos sí');
   assert.equal(verRacha(subir([10, 11]), 12).viva, 2); assert.equal(verRacha(subir([10, 11]), 14).viva, 0); assert.equal(subir([1, 2, 3, 9]).mejor, 3);
   // Medianoche, fin de mes, fin de año y cambio de hora: siempre un día de diferencia.
   for (const [a, b] of [[new Date(2026, 11, 31, 23, 59), new Date(2027, 0, 1, 0, 1)], [new Date(2027, 1, 28, 12), new Date(2027, 2, 1, 1)], [new Date(2027, 2, 13, 23), new Date(2027, 2, 14, 23)]]) assert.equal(numDia(b) - numDia(a), 1);
@@ -60,7 +57,7 @@ const TODAS = Object.keys(MATERIAS) as Materia[];
 /** Todos los temas ya leídos, para probar los repasos. */
 const LEIDOS: Hechos = Object.fromEntries([...SUBTEMA.values()].map((k) => [k, 0]));
 test('Ritmo: dice los minutos según lo que tarda cada quien', () => {
-  assert.equal(minutos(16), 6); assert.equal(minutos(0), 2); assert.equal(minutos(8, NaN), 3); let r = RITMO_INICIAL; for (let i = 0; i < 12; i++) r = nuevoRitmo(r, 40 * 8, 8); assert.ok(Math.abs(r - 40) < 1); assert.equal(nuevoRitmo(20, 0, 8), 20);
+  assert.equal(minutos(16), 6); assert.equal(minutos(3), 1); assert.equal(minutos(8, NaN), 3); let r = RITMO_INICIAL; for (let i = 0; i < 12; i++) r = nuevoRitmo(r, 40 * 8, 8); assert.ok(Math.abs(r - 40) < 1); assert.equal(nuevoRitmo(20, 0, 8), 20);
 });
 test('Cada subtema trae su lección y sus preguntas', () => {
   for (const m of TODAS) SUBTEMAS[m].forEach((l, t) => { assert.equal(LECCIONES[m][t].length, l.length, `${m}-${t}`); l.forEach((n, s) => { assert.ok(LECCIONES[m][t][s].every((x) => x.length > 10 && x.length < 240), n); assert.ok(DE_SUBTEMA[m][t][s].length >= 3, `${n} trae ${DE_SUBTEMA[m][t][s].length}`); }); });
@@ -110,7 +107,7 @@ test('Practicando a diario se avanza: nunca sale dos veces el mismo tema el mism
 /** Cuatro días de alguien que lleva cuatro pruebas y ubicó una: qué temas le propone el botón y cuántas veces ve la misma pregunta. */
 const semana = (m: Materia, u: number, r: () => number, dias = 4) => {
   const sabe = (id: string) => r() < (POR_ID.get(id)!.m === m && POR_ID.get(id)!.t === u ? 0.3 : 0.7), mats: Materia[] = ['len', 'mat', 'fis', 'qui']; let [ids, mem] = ubicar(m, r, sabe); const temas: Paso[] = [], hechos: Hechos = {}, veces = new Map(ids.map((id) => [id, 1])), falladas = new Set(ids.filter((id) => !mem[id].p).map((id) => SUBTEMA.get(id)));
-  for (let d = 1; d <= dias; d++) { const [x] = siguientes(mem, mats, d, 3, hechos), p = practica(mem, x, mats, d, r, hechos); temas.push(x); hechos[clave(x)] = d; for (const id of p.ids) { veces.set(id, (veces.get(id) ?? 0) + 1); mem = descansar(responder(mem, id, sabe(id), d), p.por[id], d); } }
+  for (let d = 1; d <= dias; d++) { const [x] = siguientes(mem, mats, d, 3, hechos, d <= FOCO ? m : undefined), p = practica(mem, x, mats, d, r, hechos); temas.push(x); hechos[clave(x)] = d; for (const id of p.ids) { veces.set(id, (veces.get(id) ?? 0) + 1); mem = descansar(responder(mem, id, sabe(id), d), p.por[id], d); } }
   return { temas, falladas, veces };
 };
 test('Lo que se encontró flojo se sigue enseñando, sin saltar a otra prueba, y las preguntas no se repiten a cada rato', () => {
@@ -141,4 +138,17 @@ test('Las cuentas de los problemas resueltos salen', () => {
 test('El simulacro no trae las de entrada ni repite, y prefiere las que no ha visto', () => {
   { let m: Memoria = {}; const a = simulacro('len', conSemilla(1)); for (const id of a) m = responder(m, id, true, 0); assert.ok(simulacro('len', conSemilla(2), m).filter((id) => a.includes(id)).length <= 2); }
   for (const m of TODAS) for (let k = 0; k < 30; k++) { const l = simulacro(m, conSemilla(k)); assert.equal(new Set(l).size, 20); assert.ok(l.every((id) => !ITEMS.find((i) => i.id === id)!.facil)); }
+});
+test('La última cuenta la escoge la persona: tres opciones distintas y una sola buena', () => {
+  let n = 0; for (const [k, x] of Object.entries(RESUELTOS)) { const c = partirCuenta(x.pasos.at(-1)!.e); if (!c) continue; n++; assert.equal(new Set(c.op).size, 3, k); assert.ok(c.op.includes(c.ok), k); assert.equal(`${c.antes} = ${c.ok}`, x.pasos.at(-1)!.e, k); }
+  assert.ok(n >= 40); assert.equal(partirCuenta('CH₄'), undefined); assert.equal(partirCuenta('225π cm²'), undefined);
+});
+test('Quien escoge una unidad empieza por lo que falló en ella, y después de ubicarse se queda en esa prueba', () => {
+  const id = DE_SUBTEMA.mat[2][3][0], mem = responder({}, id, false, 1);
+  assert.deepEqual(primeroDe(mem, 'mat', 2, {}), { m: 'mat', t: 2, s: 3 }); assert.equal(primeroDe({}, 'mat', 2, {}).s, 4, 'sin fallas, el orden para aprender');
+  for (const f of ['len', 'mat', 'fis'] as Materia[]) assert.equal(siguientes(mem, ['len', 'mat', 'fis'], 1, 3, {}, f)[0].m, f);
+});
+test('No se vuelve a preguntar lo que se acertó hoy mismo, si quedan otras tres', () => {
+  const ids = DE_SUBTEMA.mat[2][7]; let mem: Memoria = {}; mem = responder(mem, ids[0], true, 5);
+  assert.ok(!practica(mem, { m: 'mat', t: 2, s: 7 }, ['mat'], 5, conSemilla(1), {}).ids.includes(ids[0]));
 });

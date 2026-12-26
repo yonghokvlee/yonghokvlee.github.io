@@ -636,7 +636,7 @@ len-5-g2ys80 Detrás_del_mercado_hay_una_noche_de_trabajo
 len-5-zg2ehg hipérbaton
 len-3-rzyimz breve
 len-5-1xihbl8 En_una_caja
-mat-4-w7gt94 x_−_3
+mat-6-w7gt94 x_−_3
 len-0-1ela4et Informativa_y_apelativa
 len-4-1y7vfrj Dos_puntos
 len-2-5cmo5a Zambullir
@@ -1194,3 +1194,8 @@ len-3-j7jnke Copretérito
 mat-5-bttmbz 2x_+_3
 mat-5-1mcclff Ninguna
 fis-5-1m62zdl 30_N
+mat-2-1ha2069 2/5
+mat-2-cbu9la 6
+mat-2-jgd5ck 7/12
+mat-2-qiis5z 36
+mat-2-4nu6le 5/8

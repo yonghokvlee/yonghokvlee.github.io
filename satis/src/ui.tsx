@@ -35,8 +35,9 @@ export const Curvas = () => <View pointerEvents="none" style={StyleSheet.absolut
 /** Lo que el pie necesita saber de la pantalla: si ya se llegó abajo y cómo seguir bajando. */
 export type Rollo = { fin: boolean; bajar: () => void };
 export function Pantalla({ children, titulo, salir, pie, fondo = C.hoja, cabeza, vista, banda, tinte }: { /** Color del pie: verde o rojo cuando dice cómo le fue. */ tinte?: string; /** Franja oscura de lado a lado, para el resultado. */ banda?: ReactNode; children: ReactNode; titulo?: string; salir?: () => void; pie?: ReactNode | ((r: Rollo) => ReactNode); fondo?: string; cabeza?: ReactNode; vista?: string }) {
-  const m = useSafeAreaInsets(), rollo = useRef<ScrollViewInstance>(null), [fin, setFin] = useState<boolean | null>(null), med = useRef({ y: 0, ve: 0, todo: 0 }).current;
-  const mide = (x: Partial<typeof med>) => { Object.assign(med, x); if (med.ve && med.todo) setFin((f) => f || med.y + med.ve >= med.todo - 28); };
+  const m = useSafeAreaInsets(), rollo = useRef<ScrollViewInstance>(null), [fin, setFin] = useState<boolean | null>(null), [sigue, setSigue] = useState(false), med = useRef({ y: 0, ve: 0, todo: 0, llego: false }).current;
+  // «Abajo» se queda solo si llegó bajando: si todo cabía y luego apareció un paso más, todavía falta leer.
+  const mide = (x: Partial<typeof med>) => { Object.assign(med, x); if (!med.ve || !med.todo) return; const abajo = med.y + med.ve >= med.todo - 28; if (abajo && x.y !== undefined) med.llego = true; setFin(med.llego || abajo); setSigue(!abajo); };
   // `vista`: 'fin' baja hasta las opciones cuando sale la explicación, que las tapaba en pantallas chicas o con letra grande; otro valor vuelve arriba.
   const acomodar = () => { if (vista === 'fin') rollo.current?.scrollToEnd({ animated: true }); };
   useEffect(() => { if (vista === 'fin') acomodar(); else if (vista) rollo.current?.scrollTo({ y: 0, animated: false }); }, [vista]);
@@ -46,7 +47,7 @@ export function Pantalla({ children, titulo, salir, pie, fondo = C.hoja, cabeza,
       <View style={{ flex: 1 }}>{cabeza ?? (titulo ? <T accessibilityRole="header" style={{ fontFamily: F.g, fontSize: 24, lineHeight: 29, color: banda ? C.nube : C.tinta }}>{titulo}</T> : null)}</View>
     </View>
     <ScrollView ref={rollo} scrollEventThrottle={48} onScroll={(x) => mide({ y: x.nativeEvent.contentOffset.y })} onContentSizeChange={(_, todo) => mide({ todo })} onLayout={(x) => { mide({ ve: x.nativeEvent.layout.height }); acomodar(); }} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: banda ? 0 : 8, paddingBottom: 24, alignItems: 'center' }}>{banda ? <View style={{ alignSelf: 'stretch', marginHorizontal: -20, paddingHorizontal: 20, paddingBottom: 22, marginBottom: 6, backgroundColor: C.noche, alignItems: 'center', overflow: 'hidden' }}><Curvas /><Entra style={e.ancho}>{banda}</Entra></View> : null}<Entra style={e.ancho} ms={banda ? 320 : 200}>{children}</Entra></ScrollView>
-    {pie ? <View style={{ backgroundColor: tinte, paddingHorizontal: 20, paddingTop: 12, paddingBottom: Math.max(m.bottom, 12) + 4, alignItems: 'center' }}><View style={[e.ancho, { gap: 8, opacity: typeof pie === 'function' && fin === null ? 0 : 1 }]}>{typeof pie === 'function' ? pie({ fin: !!fin, bajar: () => rollo.current?.scrollTo({ y: med.y + med.ve * 0.8, animated: true }) }) : pie}</View></View> : null}
+    {pie ? <View style={{ backgroundColor: tinte, borderTopWidth: 1, borderColor: sigue ? C.linea : 'transparent', paddingHorizontal: 20, paddingTop: 12, paddingBottom: Math.max(m.bottom, 12) + 4, alignItems: 'center' }}><View style={[e.ancho, { gap: 8, opacity: typeof pie === 'function' && fin === null ? 0 : 1 }]}>{typeof pie === 'function' ? pie({ fin: !!fin, bajar: () => rollo.current?.scrollTo({ y: med.y + med.ve * 0.8, animated: true }) }) : pie}</View></View> : null}
   </View>;
 }
 export function Ficha({ texto, activa, onPress, testID }: { texto: string; activa: boolean; onPress: () => void; testID?: string }) {

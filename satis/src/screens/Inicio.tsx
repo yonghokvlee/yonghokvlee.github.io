@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SUBTEMAS } from '../data/alcance.ts';
+import { RESUELTOS } from '../data/resueltos.ts';
 import { MATERIAS } from '../data/materias.ts';
 import type { Materia } from '../data/tipos.ts';
 import type { Datos } from '../guardado.ts';
 import { tr } from '../idioma.ts';
 import { contar, tira, type Estado } from '../logic/alcance.ts';
 import { conSemilla } from '../logic/azar.ts';
-import { avance, clave, CUANTAS, practica, siguientes, type Paso } from '../logic/camino.ts';
+import { avance, clave, CUANTAS, enfoque, practica, siguientes, type Paso } from '../logic/camino.ts';
 import { diasPara, verRacha } from '../logic/dias.ts';
 import { minutos } from '../logic/ritmo.ts';
 import { mover } from '../movimiento.tsx';
@@ -36,10 +37,10 @@ export type Lista = { abierta: Materia | null; y: number };
 export function Inicio({ datos, dia, ir, abrirTema, ubicar, simulacro, lista, ponerMes }: { ubicar: (m: Materia) => void; simulacro: (m: Materia) => void; datos: Datos; dia: number; ir: (x: Ir) => void; abrirTema: (x: Paso) => void; lista: Lista; ponerMes: (k: string) => void }) {
   const marco = useSafeAreaInsets(), r = verRacha(datos.racha, dia), [abierta, setAbierta] = useState<Materia | null>(lista.abierta), [mes, setMes] = useState(false), c = datos.curso, rollo = useRef<ScrollViewInstance>(null), vuelve = useRef(lista.abierta ? lista.y : 0);
   // El botón grande siempre enseña. Ubicar otra prueba es una opción junto a ella: ofrecerla aquí dejaba a medias lo que se acababa de encontrar.
-  const ubica = !!c?.diag, medias = !!c && (ubica || (c.dia === dia && c.i > 0)), [x, ...sigue] = siguientes(datos.mem, datos.mats, dia, 3, datos.hechos), faltaDiag = ubica ? CUANTAS - c.i : 0;
+  const ubica = !!c?.diag, medias = !!c && (ubica || (c.dia === dia && c.i > 0)), [x, ...sigue] = siguientes(datos.mem, datos.mats, dia, 3, datos.hechos, enfoque(datos.foco)), faltaDiag = ubica ? CUANTAS - c.i : 0;
   const van = contar(tira(datos.mem, datos.mats)), faltan = van.total - van.bien, dias = diasPara(datos.prueba, new Date());
   const [cuantas, deRepaso] = x ? (({ ids, propias }) => [propias, ids.length - propias])(practica(datos.mem, x, datos.mats, dia, conSemilla(1), datos.hechos)) : [0, 0], porque = (y: typeof x) => `${tr(MATERIAS[y.m].nombre)}. ${y.antes ? tr('Va antes de «{x}», que no te salió', { x: SUBTEMAS[y.antes.m][y.antes.t][y.antes.s] }) : y.mal ? tr(y.mal === 1 ? 'No te salió una pregunta' : 'No te salieron {a} preguntas', { a: y.mal }) : tr(datos.hechos[clave(y)] !== undefined ? 'Lo dejaste a medias' : 'Todavía no lo viste')}`;
-  const nota = (m: Materia) => { const l = datos.notas.filter((y) => y.m === m).slice(-3); return l.length ? Math.round(l.reduce((a, y) => a + y.n, 0) / l.length) : undefined; }, saludo = r.usadas ? tr('Faltaste un día, pero tenías uno guardado: tu racha sigue.') : datos.racha.hechos && !r.viva ? tr('Qué bueno verte de nuevo. La racha empieza otra vez hoy; lo que aprendiste sigue aquí.') : '';
+  const nota = (m: Materia) => { const l = datos.notas.filter((y) => y.m === m).slice(-3); return l.length ? Math.round(l.reduce((a, y) => a + y.n, 0) / l.length) : undefined; }, saludo = r.falto && r.viva ? tr('Ayer no practicaste, pero tu racha sigue: solo se corta si faltás dos días seguidos.') : datos.racha.hechos && !r.viva ? tr('Qué bueno verte de nuevo. La racha empieza otra vez hoy; lo que aprendiste sigue aquí.') : '';
   const [kicker, titulo, bajo] = ubica ? [`${tr('Para saber por dónde empezar')}: ${tr(MATERIAS[c.diag!].nombre)}`, tr(faltaDiag === 1 ? 'Te falta 1 pregunta' : 'Te faltan {n} preguntas', { n: faltaDiag }), ''] : medias && c ? [tr('Lo dejaste a medias'), c.tema ? SUBTEMAS[c.tema.m][c.tema.t][c.tema.s] : tr('Repaso'), tr('Vas en la {a} de {b}', { a: Math.min(c.i + 1, c.ids.length), b: c.ids.length })] : x ? [tr(r.hoyHecho ? 'Tu siguiente tema' : 'Tu tema de hoy'), SUBTEMAS[x.m][x.t][x.s], porque(x)] : [tr('Hoy ya no hay temas pendientes'), tr('Repaso'), tr('Lo que toca volver a ver')];
   const abrirLista = (m: Materia | null) => { lista.abierta = m; setAbierta(m); };
   return <ScrollView ref={rollo} scrollEventThrottle={64} onScroll={(z) => { if (!vuelve.current) lista.y = z.nativeEvent.contentOffset.y; }} onContentSizeChange={(_, todo) => { if (vuelve.current && todo > vuelve.current) { rollo.current?.scrollTo({ y: vuelve.current, animated: false }); vuelve.current = 0; } }} style={{ flex: 1, backgroundColor: C.hoja }} contentContainerStyle={{ paddingBottom: Math.max(marco.bottom, 12) + 16 }}>
@@ -52,7 +53,7 @@ export function Inicio({ datos, dia, ir, abrirTema, ubicar, simulacro, lista, po
       <T style={{ fontFamily: F.m, fontSize: 18, lineHeight: 24, marginTop: 6, color: SUAVE }}>{kicker}</T>
       <T testID="titular" accessibilityRole="header" style={{ fontFamily: F.g, fontSize: 40, lineHeight: 44, color: C.nube }}>{titulo}</T>
       {bajo ? <T style={{ fontSize: 18, lineHeight: 24, marginTop: 2, color: C.nube }}>{bajo}</T> : null}
-      <Boton testID="subida" style={{ marginTop: 16 }} texto={tr(medias ? 'Seguir donde ibas' : x ? 'Empezar' : 'Repasar')} detalle={medias || !x ? undefined : tr('Una idea y {n} preguntas, unos {m} minutos', { n: cuantas + deRepaso, m: minutos(cuantas + deRepaso, datos.ritmo) + 1 })} onPress={() => (medias || !x ? ir('subida') : abrirTema(x))} />
+      <Boton testID="subida" style={{ marginTop: 16 }} texto={tr(medias ? 'Seguir donde ibas' : x ? 'Empezar' : 'Repasar')} detalle={medias || !x ? undefined : tr('Una idea y {n} preguntas, unos {m} minutos', { n: cuantas + deRepaso, m: minutos(cuantas + deRepaso, datos.ritmo) + (RESUELTOS[clave(x!)] ? 2 : 1) })} onPress={() => (medias || !x ? ir('subida') : abrirTema(x))} />
     </View></View>
     <View style={{ paddingHorizontal: 20, alignItems: 'center' }}><View style={e.ancho}>
       {sigue.length && !ubica ? <View style={{ paddingTop: 18 }}><Titulo>{tr('Después')}</Titulo>{sigue.map((y, k) => <Fila key={clave(y)} id={`despues-${k}`} t={SUBTEMAS[y.m][y.t][y.s]} s={porque(y)} tocar={() => abrirTema(y)} />)}</View> : null}

@@ -69,7 +69,7 @@ const MAT: [number, ...Fila][] = [
   [3, 3, 'Un precio sube 10 % y luego baja 10 %. ¿Cómo queda?', 'Un poco menor que al inicio', 'Igual que al inicio', 'Un poco mayor que al inicio', 'A la mitad', 'De 100 sube a 110 y baja 11: queda en 99.'],
   [3, 3, 'Si 4 obreros tardan 6 días, ¿cuánto tardan 8 al mismo ritmo?', '3 días', '12 días', '4 días', '2 días', 'Es proporción inversa: 4 × 6 ÷ 8 = 3.'],
   [4, 3, '¿Cuánto es (x + 2)(x² − 2x + 4)?', 'x³ + 8', 'x³ − 8', 'x³ + 4x + 8', 'x³ + 2x² + 8', 'Es la suma de cubos: x³ + 2³.'],
-  [5, 3, 'Resolvé: −2x > 6.', 'x < −3', 'x > −3', 'x < 3', 'x > 3', 'Al dividir entre un negativo, el signo se voltea.'],
+  [5, 3, 'Resolvé: −2x > 6.', 'x < −3', 'x > −3', 'x < 3', 'x > 3', 'Dividís los dos lados entre −2, que es negativo: el > se voltea y queda x < −3.'],
   [5, 3, '¿Cuánto vale el discriminante de x² − 4x + 4 = 0?', '0', '8', '32', '−16', 'b² − 4ac = 16 − 16 = 0: una sola solución.'],
   [6, 3, 'Factorizá x³ + x² + x + 1.', '(x + 1)(x² + 1)', '(x + 1)³', '(x² + 1)²', 'x(x² + x + 1)', 'Se agrupa: x²(x + 1) + (x + 1).'],
   [7, 3, '¿Cuál es el dominio de f(x) = √(x − 2)?', 'x ≥ 2', 'x > 0', 'x ≤ 2', 'Todos los reales', 'Lo de adentro de la raíz no puede ser negativo.'],

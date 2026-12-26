@@ -37,7 +37,7 @@ async function auditar(nombre) {
     const W = innerWidth, out = { botones: [], textos: [], ancho: document.documentElement.scrollWidth > W };
     for (const b of document.querySelectorAll('[role=button],button,a,input')) {
       const q = b.getBoundingClientRect();
-      if (q.width) out.botones.push({ n: (b.getAttribute('aria-label') || b.textContent || '').trim(), w: q.width, h: q.height });
+      if (q.width && b.getAttribute('aria-disabled') !== 'true') out.botones.push({ n: (b.getAttribute('aria-label') || b.textContent || '').trim(), w: q.width, h: q.height });
     }
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (w.nextNode()) {
@@ -83,7 +83,7 @@ const toque = async (x) => { await id(x).click(); }, datos = () => p.evaluate(()
 const buenaDe = new Map(FIJAS.map((x) => [x.q + '|' + x.ok, x.ok]));
 // Contesta mirando las opciones: sabe la correcta de las fijas; en las de cálculo prueba la primera.
 const contestar = async (quiere = true) => {
-  const q = await id('pregunta').innerText(), ops = (await p.locator('[data-testid^=op-]').evaluateAll((x) => x.map((y) => y.getAttribute('aria-label')))).map((s) => s.slice(3));
+  const q = (await id('pregunta').innerText()).replace(/\u00a0/g, ' ').replace(/\u2011/g, '-').replace(/\u2060/g, ''), ops = (await p.locator('[data-testid^=op-]').evaluateAll((x) => x.map((y) => y.getAttribute('aria-label')))).map((s) => s.slice(3));
   let k = ops.findIndex((o) => buenaDe.has(`${q}|${o}`)); if (!quiere && k >= 0) k = (k + 1) % 4; await toque(`op-${Math.max(0, k)}`); return k >= 0;
 };
 // Al contestar, la correcta tiene que quedar a la vista sin que la persona mueva la pantalla.
@@ -131,7 +131,7 @@ await paso('tema', async () => {
 });
 await paso('dias', async () => {
   await p.clock.setSystemTime(new Date('2027-02-13T08:00:00-06:00')); await p.reload(); await id('saludo').waitFor(); const x = await id('titular').innerText(); await revisar('11-otro-dia'); await toque('subida'); await id('idea').waitFor(); exige('H3', await p.getByText(x, { exact: true }).count() > 0, 'el botón abre otro tema');
-  await practicar(); await id('pregunta').waitFor(); await hacer('dias'); const d = await datos(); exige('D5', d.racha.racha === 2 && d.racha.carpas === 0, `racha: ${JSON.stringify(d.racha)}`); await toque('listo'); await id('subida').waitFor();
+  await practicar(); await id('pregunta').waitFor(); await hacer('dias'); const d = await datos(); exige('D5', d.racha.racha === 2, `racha: ${JSON.stringify(d.racha)}`); await toque('listo'); await id('subida').waitFor();
 });
 await paso('segunda prueba', async () => {
   // El botón grande sigue enseñando; ubicar las otras pruebas es una opción de cada fila.
@@ -147,7 +147,7 @@ await paso('simulacro', async () => {
   await id('nota').waitFor(); await revisar('19-nota'); exige('D5', (await id('nota').innerText()) === '75', `nota ${await id('nota').innerText()}`); await toque('listo'); await id('subida').waitFor(); exige('H3', (await id('nota-len').innerText()).includes('75'), 'la nota no llega al inicio'); await toque('nota-len'); exige('H3', await id('falladas').count() === 1, 'lo fallado en el simulacro no se puede volver a ver'); await revisar('19b-otra-vez'); await toque('atras'); await id('subida').waitFor();
 });
 await paso('resuelto', async () => {
-  await toque('materia-fis'); await toque('sub-fis-2-3'); await id('letras').waitFor(); await revisar('24-letras'); while (await id('otro-paso').count()) { await toque('otro-paso'); await p.waitForTimeout(60); } exige('H3', await id('resuelto-3').count() === 1, 'faltan pasos del resuelto'); await revisar('24b-resuelto'); await toque('atras'); await toque('materia-fis');
+  await toque('materia-fis'); await toque('sub-fis-2-3'); await id('letras').waitFor(); await revisar('24-letras'); while (await id('otro-paso').count()) { await toque('otro-paso'); await p.waitForTimeout(60); } await id('te-toca').waitFor(); await revisar('24b-te-toca'); await toque('da-0'); await id('resuelto-dice').waitFor(); exige('H3', await id('resuelto-3').count() === 1, 'faltan pasos del resuelto'); await revisar('24b-resuelto'); await toque('atras'); await toque('materia-fis');
   await toque('nota-fis'); await toque('empezar-sim'); for (let i = 0; i < 20; i++) { await id('pregunta').waitFor(); if (i !== 4) await contestar(i % 3 === 0); await toque('seguir'); } await id('entregar-asi').waitFor(); await revisar('25-faltan'); await toque('contestar-faltan'); exige('H3', (await p.getByText('5/20').count()) === 1, 'no lleva a la que falta');
   await toque('seguir'); await toque('entregar-asi'); await id('vacias').waitFor(); await revisar('25b-nota-baja'); await toque('listo'); await id('subida').waitFor();
 });

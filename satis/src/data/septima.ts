@@ -46,6 +46,12 @@ export const SEPTIMA: typeof SEXTA = [
   ['mat', 3, 4, [
     [2, '¿Cuántos pies son 4 yardas?', '12', '48', '7', '16', '1 yarda son 3 pies.'],
     [3, '¿Cuántas onzas hay en 2 libras y media?', '40', '32', '36', '25', '2.5 × 16 = 40.']]],
+  ['mat', 2, 7, [
+    [1, '¿Cuánto es 2/3 × 3/5?', '2/5', '5/8', '6/8', '10/9', '2 × 3 = 6 arriba y 3 × 5 = 15 abajo: 6/15. Entre 3, queda 2/5.'],
+    [2, '¿Cuánto es 3/4 ÷ 1/8?', '6', '3/32', '3/8', '4/12', 'Se voltea la segunda y se multiplica: 3/4 × 8/1 = 24/4 = 6.'],
+    [2, '¿Cuánto es 5/6 − 1/4?', '7/12', '4/2', '1/6', '2/3', 'Con denominador común 12: 10/12 − 3/12 = 7/12.'],
+    [2, 'De 60 alumnos, dos quintos llegan en bus. ¿Cuántos no llegan en bus?', '36', '24', '12', '30', '60 ÷ 5 = 12 y 12 × 2 = 24 llegan en bus. Los demás son 60 − 24 = 36.'],
+    [3, '¿Cuál es la fracción mayor?', '5/8', '1/2', '3/5', '7/12', 'En decimales: 0.625, 0.5, 0.6 y 0.583.']]],
   ['mat', 4, 3, [
     [3, '¿Qué fila sigue después de 1, 4, 6, 4, 1?', '1, 5, 10, 10, 5, 1', '1, 5, 9, 9, 5, 1', '1, 5, 10, 5, 1', '1, 6, 15, 15, 6, 1', 'Se suman vecinos: 1 + 4 = 5 y 4 + 6 = 10.'],
     [3, '¿Cuánto suman los números de la fila 1, 4, 6, 4, 1?', '16', '15', '8', '20', 'La fila n suma 2ⁿ: 2⁴ = 16.']]],

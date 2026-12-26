@@ -79,7 +79,7 @@ const MAT: [number, ...Fila][] = [
   [2, 2, '¿Cuánto es √50 simplificado?', '5√2', '2√5', '25√2', '10√5', '50 = 25 × 2 y √25 = 5.'],
   [3, 2, 'De 40 estudiantes ganaron 30. ¿Qué porcentaje ganó?', '75 %', '70 %', '30 %', '25 %', '30 ÷ 40 = 0.75.'],
   [4, 2, '¿Cuál es el residuo de dividir x² + 1 entre x − 1?', '2', '0', '1', '−1', 'Se evalúa en x = 1: 1 + 1 = 2.'],
-  [4, 3, '(x² − 9)/(x + 3), con x ≠ −3, es igual a…', 'x − 3', 'x + 3', 'x² − 3', 'x − 9', 'x² − 9 = (x + 3)(x − 3).'],
+  [6, 3, '(x² − 9)/(x + 3), con x ≠ −3, es igual a…', 'x − 3', 'x + 3', 'x² − 3', 'x − 9', 'x² − 9 = (x + 3)(x − 3). Se cancela x + 3, que está arriba y abajo, y queda x − 3.'],
   [5, 3, '¿Cuántas soluciones reales tiene x² + 4 = 0?', 'Ninguna', 'Una', 'Dos', 'Infinitas', 'Ningún número real al cuadrado da −4.'],
   [5, 2, 'Si |x − 2| = 3, ¿cuáles son las soluciones?', '5 y −1', '5 y 1', '3 y −3', 'Solo 5', 'x − 2 puede ser 3 o −3.'],
   [6, 3, 'Factorizá x³ − 27.', '(x − 3)(x² + 3x + 9)', '(x − 3)³', '(x + 3)(x² − 3x + 9)', '(x − 9)(x² + 3)', 'Diferencia de cubos: a³ − b³ = (a − b)(a² + ab + b²).'],

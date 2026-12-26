@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 mkdirSync('store/play', { recursive: true });
 const srv = await servir('dist'), nav = await chromium.launch(), AHORA = new Date('2027-02-10T18:00:00-06:00'), dia = numDia(new Date(2027, 1, 10));
 const mats = ['len', 'mat', 'bio'], mem = Object.fromEntries(ITEMS.filter((i, k) => mats.includes(i.m) && k % 5 < 2).map((i, k) => [i.id, { c: 2 + (k % 3), v: dia + 1 + (k % 9), n: 3 }]));
-const datos = { mats, carrera: '', mem, racha: { racha: 12, mejor: 12, ultimo: dia - 1, carpas: 2, hechos: 14 }, notas: [{ m: 'len', n: 65, dia: dia - 2 }], idioma: 'es', preguntoAvisos: true, sonido: false };
+const datos = { mats, carrera: '', mem, racha: { racha: 12, mejor: 12, ultimo: dia - 1, hechos: 14 }, notas: [{ m: 'len', n: 65, dia: dia - 2 }], idioma: 'es', preguntoAvisos: true, sonido: false };
 const abrir = async (d) => { const c = await nav.newContext({ viewport: { width: 380, height: 700 }, deviceScaleFactor: 3, locale: 'es-GT', timezoneId: 'America/Guatemala' }); if (d) await c.addInitScript((x) => localStorage.setItem('satis:v1', JSON.stringify(x)), d); const p = await c.newPage(); await p.clock.install({ time: AHORA }); await p.goto(srv.url); await p.waitForTimeout(500); return p; };
 const t = (p, x) => p.getByTestId(x).click(), buena = new Map(FIJAS.map((x) => [`${x.q}|${x.ok}`, 1]));
 const contestar = async (p, bien = true) => { const q = await p.getByTestId('pregunta').innerText(), o = (await p.locator('[data-testid^=op-]').evaluateAll((x) => x.map((y) => y.getAttribute('aria-label')))).map((s) => s.slice(3)); const k = Math.max(0, o.findIndex((x) => buena.has(`${q}|${x}`))); await t(p, `op-${bien ? k : (k + 1) % 4}`); await p.waitForTimeout(80); };
