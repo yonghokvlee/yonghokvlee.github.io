@@ -90,3 +90,7 @@ blockquote{margin:0;padding:14px 16px;background:#fff;border:1px solid #C3C7C2;w
 .ejs>.mases{margin-top:6px}.ejs .mases button{min-height:46px}
 .compras li{display:flex;align-items:center;gap:10px;border-bottom:1px solid #C3C7C2;padding:6px 0}.compras p{flex:1}.obras.compras .ic{width:48px;min-height:48px;border:0;padding:0;display:grid;place-items:center}.papel .total{padding:0}
 button.pregunta{display:flex;align-items:center;justify-content:center;gap:8px}button.pregunta[hidden]{display:none}p.marque:empty{height:6px}.obras.compras li>button:first-child{flex:1;width:auto;min-height:48px;padding:0;border:0}.obras strong{color:var(--tinta)}
+.compras strong{white-space:nowrap}.compras li>label{flex:1;font-weight:700}.compras .caja{flex:0 0 132px;border:1.5px solid var(--tinta);border-radius:4px;background:#fff;padding:0 10px}.compras small{overflow-wrap:break-word}
+.cuentas{display:grid;gap:4px;margin:0}.cuentas div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.cuentas dd{margin:0;font:800 28px/1.1 var(--n)}.cuentas small{display:block;color:var(--suave)}.cuentas .q{border-top:1.5px solid var(--tinta);padding-top:6px;font-weight:700}
+.recibi .caja{border:1.5px solid var(--tinta);border-radius:4px;background:#fff;padding:0 12px;justify-content:flex-start}.recibi .caja input{text-align:left}.quit{display:flex;justify-content:space-between;align-items:center}
+.jale.ojo2{font-weight:700}

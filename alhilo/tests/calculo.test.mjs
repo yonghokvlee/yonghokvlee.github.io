@@ -1,6 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import * as C from '../www/js/calculo.js';
 import { repartir, comprado } from '../www/js/etapas.js';
+import * as L from '../www/js/libro.js';
 const cerca = (a, b, t) => assert.ok(Math.abs(a - b) <= t, `${a} no está cerca de ${b}`);
 const pared = o => C.calcular({ ...C.NUEVO.pared(), ...o });
 
@@ -148,4 +149,16 @@ test('lo comprado por partes llena cada etapa y lo que sobra sirve para la sigui
   assert.deepEqual(comprado([{ id: 'cemento', n: 20 }], pide), { base: { cemento: 14 }, paredes: { cemento: 6 }, piso: {} });
   assert.deepEqual(comprado([{ et: 'base', id: 'cemento', n: 18 }], pide), { base: { cemento: 14 }, paredes: { cemento: 4 }, piso: {} });
   assert.deepEqual(comprado([{ et: 'piso', id: 'cemento', n: 8 }, { id: 'cemento', n: 5 }, { et: 'base', id: '', n: 1, p: 90 }], pide), { base: { cemento: 5 }, paredes: {}, piso: { cemento: 8 } });
+});
+
+test('el libro: marcar y desmarcar no toca los recibos', () => {
+  const cs = [{ k: 'parte', et: 'base', xs: [{ id: 'v3', n: 40, p: 41 }] }, { k: 'etapa', et: 'base', pago: 5000, xs: [{ id: 'cemento', n: 14, kg: 42.5 }, { id: 'arena', n: 1 }] }];
+  const con = [...cs, { k: 'marca', et: '', xs: [{ id: 'v3', n: 16, et: 'base' }, { id: 'v3', n: 35, et: 'paredes' }] }];
+  assert.deepEqual(L.desmarcar(con, 'v3'), cs); assert.equal(L.desmarcar(cs, 'v3'), cs); assert.equal(L.desmarcar(cs, 'cemento'), cs);
+  L.ponerPrecio(cs, 'cemento', 90); L.ponerPrecio(cs, 'v3', 50); assert.equal(L.gasto(cs), 6640); assert.equal(cs.filter(L.sinValor).length, 0);
+  assert.equal(L.reunir(L.cosas(cs, 25)).cemento, 23.8); assert.equal(L.reunir(L.cosas(cs, 42.5)).cemento, 14);
+});
+test('el libro abre lo que se guardó con la forma de antes', () => {
+  assert.deepEqual(L.alDia({ comprado: { cemento: 5 } }), [{ f: undefined, k: 'parte', et: '', xs: [{ id: 'cemento', n: 5, et: '' }] }]);
+  assert.equal(L.gasto(L.alDia({ compras: [{ et: 'base', id: 'b14', n: 10, p: 5 }, { id: '', n: 1, p: 90 }] })), 50);
 });
