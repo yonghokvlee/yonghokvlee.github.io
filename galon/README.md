@@ -35,9 +35,11 @@ La referencia suele salir días después que el promedio de la capital. Mientras
 | Algo caro | hasta Q1.00 sobre ese mismo tope |
 | Está caro | más que eso |
 
-`veredicto()` es la única fuente de esos números: “No pagués más de” es el tope de Normal, y “Caro desde” empieza donde termina Algo caro.
+`veredicto()` es la única fuente de esos números: “No pagués más de” es el tope de Normal.
 
-Avisos: si la última semana se movió Q1 o más, o el dato tiene de 7 a 13 días, dice que es aproximado. Con 14 días o más no da veredicto.
+Avisos: si la última semana se movió Q1 o más, dice que es aproximado. Con un dato de 7 a 9 días habla en pasado (“La semana pasada, no más de”). Con 10 días o más (`VENCE`) no da límite ni veredicto: muestra el último valor con su fecha y, hasta los 21 días, nombra sin precio las que salían más baratas.
+
+“Tus gasolineras” ordena los precios que la persona anotó, cada uno contra lo usual del día en que lo vio. Fuera de la capital es la única lista con nombres, porque el Ministerio no los publica.
 
 `cambia` en `datos/precios.json` es el día en que una ley mueve todos los precios de golpe. Desde ese día y hasta el siguiente informe de la capital, la app no da veredicto. Hoy vale 2027-07-01, fin de la exención del impuesto (Decreto 31-2026). Si la prorrogan, basta cambiar la fecha ahí.
 

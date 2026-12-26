@@ -34,7 +34,7 @@ const s = StyleSheet.create({
   todo: { flexGrow: 1, paddingHorizontal: M, paddingBottom: 20 },
   campo: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 8 },
   unidad: { fontFamily: F.fuerte },
-  entrada: { minHeight: 44, width: 70, outlineWidth: 0, outlineColor: 'transparent', textAlign: 'right', fontFamily: F.fuerte, fontSize: 24, color: C.tinta, padding: 0 },
+  entrada: { minHeight: 44, width: 70, outlineStyle: 'solid', outlineWidth: 0, textAlign: 'right', fontFamily: F.fuerte, fontSize: 24, color: C.tinta, padding: 0 },
   caja: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: C.tinta, borderRadius: 3, paddingHorizontal: 10, backgroundColor: C.blanco },
   titulo: { fontFamily: F.fuerte, fontSize: 24, lineHeight: 30, marginTop: 22 },
   resultado: { backgroundColor: C.noche, borderRadius: 3, paddingHorizontal: 16, paddingVertical: 12, marginTop: 12 },

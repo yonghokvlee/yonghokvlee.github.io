@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { atiendenIgual, avisoDe, buscar, cabeceraCerca, convienen, dias, estaciones, frescura, km, leerDatos, noticia, porMes, porRumbo, precioDe, rango, raro, resumen, RUMBOS, semana, serie, suele, vecinos, veredicto, type Datos } from '../src/logica.ts';
+import { atiendenIgual, avisoDe, buscar, cabeceraCerca, convienen, dias, estaciones, frescura, km, leerDatos, mias, noticia, porMes, porRumbo, precioDe, rango, raro, resumen, RUMBOS, semana, serie, suele, veredicto, type Datos } from '../src/logica.ts';
 
 const real: Datos = JSON.parse(readFileSync(new URL('../datos/precios.json', import.meta.url), 'utf8'));
 const copia = (): any => structuredClone(real);
@@ -88,7 +88,7 @@ test('aviso: una vez por informe y solo si el precio se movió', () => {
 });
 test('resumen del mes', () => {
   const c = (f: string, precio: number, gal: number, justo: number) => ({ id: 1, f, comb: 0 as const, mun: 'Mixco', precio, gal, justo });
-  assert.deepEqual(resumen([c('2026-12-02', 30, 10, 29), c('2026-12-20', 28, 5, 29), c('2026-11-30', 40, 10, 29)], '2026-12-23'), { n: 2, total: 440, gal: 15, dif: 5 });
+  assert.deepEqual(resumen([c('2026-12-02', 30, 10, 29), c('2026-12-20', 28, 5, 29), c('2026-11-30', 40, 10, 29)], '2026-12-23'), { n: 2, total: 440, gal: 15, dif: 5, comparadas: 2 });
 });
 test('lo que suele pasar después de una semana movida', () => {
   const d = fijo(); assert.equal(suele(d, 0)!.va, 'baja'); assert.ok(suele(d, 0)!.de10 >= 6);
@@ -115,12 +115,24 @@ test('con la ubicación, el ahorro descuenta el viaje de ida y vuelta', () => {
   const a = convienen(estaciones(real, 0, 'a', Date.parse('2026-12-25T18:00:00Z')), 0, yo, 28.49, 12, 38, 3); assert.equal(a.vale, false); assert.ok(a.orden.every((x, i) => !i || a.orden[i - 1].km! <= x.km!)); // en autoservicio, por cercanía
   const sin = structuredClone(l[0]); sin[8] = null; assert.equal(convienen([sin, l[1]], 0, yo, 29.53, 12, 38, 3).orden[1].km, null);
 });
-test('rango y vecinos de un departamento', () => {
+test('rango de un departamento', () => {
   const r = rango(real, 'Izabal', 0, 'a')!; assert.ok(r.min < r.medio && r.medio < r.max);
   const d = copia(), f = Object.keys(d.departamentos).sort().at(-1)!; d.departamentos[f].Izabal.ra = 'x'; assert.equal(rango(d, 'Izabal', 0, 'a'), null); delete d.departamentos[f].Izabal.ra; assert.equal(rango(d, 'Izabal', 0, 'a'), null);
-  const v = vecinos(real, { dep: 'Izabal', mun: 'Livingston' }, 0); assert.ok(v.every((x) => x.dif < 0 && x.mun !== 'Livingston'));
 });
 test('gasto de los últimos seis meses, también al cruzar el año', () => {
   const c = (f: string) => ({ id: 1, f, comb: 0 as const, mun: 'Mixco', precio: 30, gal: 10, justo: 29 });
   assert.deepEqual(porMes([c('2026-12-02'), c('2027-01-20'), c('2027-01-21')], '2027-01-23').map((x) => [x.mes, x.total]), [[8, 0], [9, 0], [10, 0], [11, 0], [12, 300], [1, 600]]);
+});
+
+test('las gasolineras de la persona se ordenan contra lo usual de cada día', () => {
+  const x = (id: number, est: string | undefined, precio: number, justo: number, mas = {}) => ({ id, f: '2026-12-01', comb: 0 as const, mun: 'Escuintla', gal: 0, est, precio, justo, serv: 'a' as const, ...mas });
+  const l = mias([x(1, 'Shell, parque', 30, 29), x(2, 'Puma, costa', 31, 32), x(3, 'shell, Parque', 28, 28.5), x(4, undefined, 20, 28), x(5, 'Uno', 20, 28, { serv: 'c' }), x(6, 'Uno', 20, 28, { comb: 1 })], 0, 'a');
+  assert.deepEqual(l.map((y) => [y.est, y.dif]), [['Puma, costa', -1], ['shell, Parque', -0.5]]);
+  // Un precio visto sin echar no cuenta como gasto
+  assert.deepEqual([resumen([x(1, 'Uno', 30, 29)], '2026-12-02').n, resumen([x(1, 'Uno', 30, 29, { gal: 10 })], '2026-12-02').total], [0, 300]);
+});
+test('un informe vencido deja de dar límite', () => {
+  const u = Object.keys(real.capital).sort().at(-1)!, en = (n: number) => frescura({ ...real, cambia: undefined }, Date.parse(u + 'T18:00:00Z') + n * 864e5).estado;
+  assert.deepEqual([0, 6, 7, 9, 10, 20].map(en), ['nuevo', 'nuevo', 'espera', 'espera', 'viejo', 'viejo']);
+  assert.equal(estaciones(real, 0, 'a', Date.parse(real.baratas!.fecha + 'T18:00:00Z') + 10 * 864e5).length, 0);
 });

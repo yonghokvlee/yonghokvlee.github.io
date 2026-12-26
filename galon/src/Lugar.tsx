@@ -44,7 +44,7 @@ const s = StyleSheet.create({
   fuerte: { fontFamily: F.fuerte, fontSize: 20, lineHeight: 26 },
   paso: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: C.tinta, borderRadius: 3 },
   gal: { fontFamily: F.fuerte, fontSize: 24, lineHeight: 30, minWidth: 100, textAlign: 'center' },
-  buscar: { minHeight: 52, outlineWidth: 0, outlineColor: 'transparent', borderBottomWidth: 2, borderColor: C.tinta, paddingHorizontal: 0, fontSize: 20, fontFamily: F.medio, color: C.tinta, marginBottom: 4 },
+  buscar: { minHeight: 52, outlineStyle: 'solid', outlineWidth: 0, borderBottomWidth: 2, borderColor: C.tinta, paddingHorizontal: 0, fontSize: 20, fontFamily: F.medio, color: C.tinta, marginBottom: 4 },
   mun: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottomWidth: 1, borderColor: C.linea },
   dep: { fontSize: 16, lineHeight: 21, color: C.gris },
 });

@@ -75,13 +75,19 @@ export function semana(d: Datos, dep: string, c: Comb): Semana {
   return { precio: u.v, cambio: Math.abs(cambio) < 0.05 ? 0 : cambio, mes: Math.abs(mes) < 0.05 ? 0 : mes, fecha: u.f, est: u.est };
 }
 
-/** Una carga de combustible anotada por la persona. `justo` es la referencia de ese día, para saber si pagó de más. */
-export type Carga = { id: number; f: string; comb: Comb; mun: string; precio: number; gal: number; justo: number };
+/** Un precio anotado por la persona. `justo` es lo usual de ese día, para saber si era caro (0 si no había dato vigente); `gal` es 0 cuando solo vio el precio, sin echar. */
+export type Carga = { id: number; f: string; comb: Comb; mun: string; precio: number; gal: number; justo: number; est?: string; serv?: Servicio };
 export const pagado = (x: Carga) => r2(x.precio * x.gal);
 /** Lo gastado en el mes de `hoy` (AAAA-MM-DD) y cuánto fue contra la referencia. */
 export function resumen(l: Carga[], hoy: string) {
-  const m = l.filter((x) => x.f.slice(0, 7) === hoy.slice(0, 7));
-  return { n: m.length, total: r2(m.reduce((a, x) => a + pagado(x), 0)), gal: r2(m.reduce((a, x) => a + x.gal, 0)), dif: r2(m.reduce((a, x) => a + (x.precio - x.justo) * x.gal, 0)) };
+  const m = l.filter((x) => x.gal > 0 && x.f.slice(0, 7) === hoy.slice(0, 7));
+  return { n: m.length, total: r2(m.reduce((a, x) => a + pagado(x), 0)), gal: r2(m.reduce((a, x) => a + x.gal, 0)), dif: r2(m.reduce((a, x) => a + (x.justo ? (x.precio - x.justo) * x.gal : 0), 0)), comparadas: m.filter((x) => x.justo).length };
+}
+/** Las gasolineras que anotó la persona, de la más barata a la más cara contra lo usual del día en que vio cada precio. Así un precio de hace tres semanas se puede comparar con uno de ayer. */
+export function mias(l: Carga[], c: Comb, s: Servicio): { est: string; precio: number; f: string; dif: number }[] {
+  const r = new Map<string, { est: string; precio: number; f: string; dif: number }>();
+  for (const x of [...l].sort((a, b) => b.id - a.id)) if (x.est && x.justo && x.comb === c && (x.serv ?? s) === s && !r.has(sinTilde(x.est))) r.set(sinTilde(x.est), { est: x.est, precio: x.precio, f: x.f, dif: r2(x.precio - x.justo) });
+  return [...r.values()].sort((a, b) => a.dif - b.dif);
 }
 /** Fecha de hoy en Guatemala. */
 export const hoyEs = (ahora: number) => new Date(ahora - 6 * 36e5).toISOString().slice(0, 10);
@@ -107,11 +113,6 @@ export function veredicto(d: Datos, l: Lugar, c: Comb, s: Servicio, precio: numb
   const nivel: Nivel = precio <= justo + 0.1 ? 'bueno' : precio <= limite ? 'normal' : precio <= caro ? 'algo' : 'caro';
   return { nivel, justo, promedio, techo, limite, caro, dif: r2(precio - techo), estimado: ultima(d.capital) > d.referencia.fecha, fecha: ultima(d.capital) };
 }
-/** Si con el otro servicio la conclusión sería otra, la devuelve: el mismo precio puede ser caro si uno se sirve y normal si lo atienden. */
-export function conOtroServicio(d: Datos, l: Lugar, c: Comb, s: Servicio, precio: number): Nivel | null {
-  const n = veredicto(d, l, c, s === 'a' ? 'c' : 'a', precio).nivel;
-  return n !== veredicto(d, l, c, s, precio).nivel ? n : null;
-}
 /** ¿Se escribió mal? Más de 35 % lejos del precio esperado. */
 export const raro = (v: Veredicto, precio: number) => Math.abs(precio / v.justo - 1) > 0.35;
 
@@ -123,11 +124,12 @@ export function fecha(f: string, i: Idioma, conAno = false) {
 }
 /** Días entre la fecha del dato y hoy en Guatemala. */
 export const dias = (f: string, ahora: number) => Math.floor((ahora - 6 * 36e5 - Date.parse(f + 'T00:00:00Z')) / 864e5);
-/** El Ministerio publica los lunes por la tarde: con 7 días o más, el precio de la calle ya pudo cambiar. Con 14, el cambio semanal dejó de ser noticia. */
+/** El Ministerio publica los lunes por la tarde: con 7 días o más ya debería haber otro informe. Con el de una semana antes, el límite queda más de Q1 arriba en uno de cada cinco casos (historial 2025-2026) y diría que está bien un precio caro. Por eso desde `VENCE` días la app deja de opinar; los dos o tres de margen son lo que a veces se atrasa el informe. */
+export const VENCE = 10;
 export type Frescura = 'nuevo' | 'espera' | 'viejo';
 export function frescura(d: Datos, ahora: number): { estado: Frescura; dias: number; ley: boolean } {
   const u = ultima(d.capital), n = dias(u, ahora), ley = !!d.cambia && u < d.cambia && dias(d.cambia, ahora) >= 0;
-  return { estado: ley || n >= 14 ? 'viejo' : n < 7 ? 'nuevo' : 'espera', dias: n, ley };
+  return { estado: ley || n >= VENCE ? 'viejo' : n < 7 ? 'nuevo' : 'espera', dias: n, ley };
 }
 /** Si la última semana se movió Q1 o más, es el doble de probable que cambie otra vez antes del próximo informe (historial 2022-2026). */
 export function movida(d: Datos, c: Comb) {
@@ -159,9 +161,9 @@ export function avisoDe(d: Datos, p: Lugar & { comb: Comb; tanque: number }, avi
   return { fecha: w.fecha, titulo: t.avisoT(t.comb[p.comb], q(w.cambio), sube), cuerpo: t.avisoC(p.tanque, q(w.cambio * p.tanque), sube, p.dep, q(w.precio)) };
 }
 
-/** Las estaciones más baratas de la capital que venden ese combustible, de menor a mayor precio. Con lista de dos semanas o más no hay ninguna. */
-export function estaciones(d: Datos, c: Comb, s: Servicio, ahora: number): Estacion[] {
-  if (!d.baratas || dias(d.baratas.fecha, ahora) >= 14) return [];
+/** Las estaciones más baratas de la capital que venden ese combustible, de menor a mayor precio. Con una lista vencida no hay ninguna, salvo que se pida con otro `plazo` para nombrarlas sin precio. */
+export function estaciones(d: Datos, c: Comb, s: Servicio, ahora: number, plazo = VENCE): Estacion[] {
+  if (!d.baratas || dias(d.baratas.fecha, ahora) >= plazo) return [];
   return d.baratas[s].filter((e) => e[4 + c] !== null).sort((a, b) => precioDe(a, c) - precioDe(b, c));
 }
 export const precioDe = (e: Estacion, c: Comb) => e[4 + c] as number;
@@ -186,8 +188,6 @@ export function rango(d: Datos, dep: string, c: Comb, s: Servicio): { min: numbe
   const f = ultima(d.departamentos), x = d.departamentos[f][dep], v = (s === 'c' ? x.rc : x.ra)?.[c], medio = (s === 'c' ? x.c : x.a)?.[c], m = r2(movido(d, f, c));
   return Array.isArray(v) && v.length === 2 && v.every((n) => n > 10 && n < 80) && medio ? { min: r2(v[0] + m), medio: r2(medio + m), max: r2(v[1] + m), fecha: ultima(d.capital), estimado: f < ultima(d.capital) } : null;
 }
-/** Municipios del departamento con la referencia más baja, contra la del municipio de la persona. */
-export const vecinos = (d: Datos, l: Lugar, c: Comb) => { const ms = d.referencia.municipios[l.dep], mio = (ms.find((m) => m[0] === l.mun) ?? ms[0])[c + 1] as number; return ms.map((m) => ({ mun: m[0], dif: r2((m[c + 1] as number) - mio) })).filter((x) => x.dif <= -0.05).sort((a, b) => a.dif - b.dif); };
 
 /** Qué pasó la semana siguiente, desde 2022, cuando el promedio de la capital se movió Q0.30 o más: [subió, siguió igual, bajó], por combustible y según hubiera subido o bajado. Sale de tests/historial.json. */
 const DESPUES: Record<Comb, { sube: [number, number, number]; baja: [number, number, number] }> = { 0: { sube: [39, 15, 18], baja: [15, 9, 55] }, 1: { sube: [43, 14, 18], baja: [17, 8, 54] }, 2: { sube: [42, 16, 17], baja: [15, 9, 65] } };

@@ -67,12 +67,12 @@ const galDe = (monto: number, precio: number) => Math.round((monto / precio) * 1
 /** Las cargas anotadas, de la más nueva a la más vieja. Se quedan en el teléfono. */
 export function useCargas() {
   const [lista, setLista] = useState<Carga[]>([]);
-  useEffect(() => { json(K_CARGAS).then((x) => { if (Array.isArray(x)) setLista(x.filter((y) => y?.precio > 0 && y?.gal > 0 && typeof y?.f === 'string' && [0, 1, 2].includes(y?.comb))); }); }, []);
+  useEffect(() => { json(K_CARGAS).then((x) => { if (Array.isArray(x)) setLista(x.filter((y) => y?.precio > 0 && y?.gal >= 0 && typeof y?.f === 'string' && [0, 1, 2].includes(y?.comb))); }); }, []);
   const poner = (f: (l: Carga[]) => Carga[]) => setLista((l) => { const n = f(l).sort((a, b) => b.id - a.id).slice(0, 1000); AsyncStorage.setItem(K_CARGAS, JSON.stringify(n)).catch(() => {}); return n; });
   return {
     lista,
     /** Con `monto`, los galones salen de lo que pagó. */
-    anotar: ({ monto, ...x }: Omit<Carga, 'id' | 'f' | 'gal'> & ({ gal: number; monto?: never } | { monto: number; gal?: never })) => { const id = Date.now(); const gal = x.gal ?? galDe(monto!, x.precio); poner((l) => [{ ...x, gal, id, f: hoyEs(id) }, ...l]); },
+    anotar: ({ monto, ...x }: Omit<Carga, 'id' | 'f' | 'gal'> & ({ gal: number; monto?: never } | { monto: number; gal?: never })) => { const hoy = Date.now(), gal = x.gal ?? galDe(monto!, x.precio); poner((l) => [{ ...x, gal, id: Math.max(hoy, (l[0]?.id ?? 0) + 1), f: hoyEs(hoy) }, ...l]); },
     /** Corrige lo que se pagó; los galones salen de ahí. */
     corregir: (id: number, monto: number) => poner((l) => l.map((x) => (x.id === id && monto > 0 ? { ...x, gal: galDe(monto, x.precio) } : x))),
     quitar: (id: number) => poner((l) => l.filter((x) => x.id !== id)),
