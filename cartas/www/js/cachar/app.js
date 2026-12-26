@@ -2,8 +2,12 @@ import { gente as dibuja, TIPOS, piel } from './animales.js'; import * as musica
 import { T, POR } from './textos.js'; import { TIPOS_X } from './tipos.js'; import * as juntos from './juntos.js';
 for (const l in T) Object.assign(T[l], TIPOS_X[l], { j: juntos.J[l] });
 const $ = document.getElementById('app'), q = s => $.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const mem = { lee: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, pon: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
-let L = mem.lee('id') || mem.lee('cartas')?.idioma || ({ ko: 'ko', en: 'en' }[navigator.language.slice(0, 2)] || 'es'), X = T[L];
+// Si el teléfono no deja guardar (bloqueado o lleno), la partida sigue con lo que hay en memoria. Lo guardado que llegue dañado se ignora.
+const aparte = {}, LISTAS = ['presos', 'giros', 'penas', 'amor', 'salvas', 'vistas', 'vistasYo'], mem = {
+  lee: k => { let v = null; try { v = k in aparte ? aparte[k] : JSON.parse(localStorage.getItem(k)); } catch { } return LISTAS.includes(k) && !Array.isArray(v) || k === 'yo' && typeof v !== 'string' || k === 'curso' && !v?.d?.d || k === 'soplo' && !v?.d ? null : v; },
+  pon: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); delete aparte[k]; } catch { aparte[k] = v; } },
+};
+let L = mem.lee('id') || mem.lee('cartas')?.idioma || ({ ko: 'ko', en: 'en' }[navigator.language.slice(0, 2)] || 'es'); if (!T[L]) L = 'es'; let X = T[L];
 const COL = ['#CDEB45', '#8FC1FF', '#FFC02E', '#FF8064'], K = '#17150F', al = a => a[Math.floor(Math.random() * a.length)], baraja = a => a.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 const SOLA = window.self === window.top, PROPIA = 99, clase = i => i === PROPIA ? 3 : Math.floor(i / POR) % 4, cosa = (d, i) => i === PROPIA ? [d.x, X.propiaExc, d.x, `“${d.x}”`, f(X.propiaLee, d)] : X.c[i], espera = ms => new Promise(r => setTimeout(r, ms)), 
   // {n} es el nombre; {N}, el nombre como se dice en coreano antes de una partícula (지훈 → 지훈이); con apellido no cambia.
