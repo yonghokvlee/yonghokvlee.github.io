@@ -1,0 +1,62 @@
+name: membrete-android
+# Prueba Membrete (cotizaciones y recibos), arma el APK de prueba y lo usa en un emulador.
+on:
+  push:
+    branches: ["claude/project-thread-ut1xzq"]
+    paths: ["membrete/**", ".github/workflows/membrete-android.yml", "!membrete/docs/**", "!membrete/**.md"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: membrete-android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: membrete
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: membrete/package-lock.json }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm test
+      - run: npm run android
+      - run: cd android && { ./gradlew --no-daemon assembleDebug || { sleep 60; ./gradlew --no-daemon assembleDebug; }; }
+      - run: |
+          mkdir -p pruebas
+          A=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
+          "$A" dump badging android/app/build/outputs/apk/debug/app-debug.apk | grep -E "^(package|uses-permission|targetSdk|minSdk|application-label:)" | tee pruebas/paquete.txt
+          ls -la android/app/build/outputs/apk/debug/app-debug.apk
+          ! grep -E "INTERNET|LOCATION|CONTACTS|CAMERA|STORAGE|AD_ID" pruebas/paquete.txt
+      - uses: actions/upload-artifact@v6
+        with: { name: membrete-apk, path: membrete/android/app/build/outputs/apk/debug/app-debug.apk }
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: sudo apt-get install -y -qq poppler-utils && curl -fsSL https://get.maestro.mobile.dev | bash
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, working-directory: membrete, script: bash tests/emulador.sh }
+      - if: always()
+        uses: actions/upload-artifact@v6
+        with: { name: membrete-pruebas, path: membrete/pruebas }
+  # El mismo APK en Android 11 con su WebView de fábrica (Chrome 83), sin actualizaciones de Play
+  viejo:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with: { name: membrete-apk, path: membrete/android/app/build/outputs/apk/debug }
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: sudo apt-get install -y -qq poppler-utils && curl -fsSL https://get.maestro.mobile.dev | bash
+      # La hora de Guatemala va desde el encendido, como en un teléfono de verdad: el WebView viejo no se entera si cambia después
+      - uses: reactivecircus/android-emulator-runner@v2
+        env: { CORTO: 1 }
+        with: { api-level: 30, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -timezone America/Guatemala", working-directory: membrete, script: bash tests/emulador.sh }
+      - if: always()
+        uses: actions/upload-artifact@v6
+        with: { name: membrete-pruebas-viejo, path: membrete/pruebas }
