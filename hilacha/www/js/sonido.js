@@ -94,7 +94,7 @@ function componer() {
 const GRADOS = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
 /** Cumbia: bajo, güira y guitarra a contratiempo siempre; la melodía pasa de la marimba al acordeón y de regreso. */
 function pasoAlegre(T, c, k) {
-  tema ||= componer(); const p = compas % 16, bloque = compas >> 4, fiesta = compas < fiestaHasta, parte = fiesta ? 9 : [0, 1, 2, 0, 3, 1][(bloque >> 2) % 6], [gr, men] = tema.vuelta[bloque % 4], q = p % 8, base = 131 * k * 2 ** ((gr > 6 ? gr - 12 : gr) / 12), ter = men ? 3 : 4, hz = (s) => base * 2 ** (s / 12);
+  tema = tema || componer(); const p = compas % 16, bloque = compas >> 4, fiesta = compas < fiestaHasta, parte = fiesta ? 9 : [0, 1, 2, 0, 3, 1][(bloque >> 2) % 6], [gr, men] = tema.vuelta[bloque % 4], q = p % 8, base = 131 * k * 2 ** ((gr > 6 ? gr - 12 : gr) / 12), ter = men ? 3 : 4, hz = (s) => base * 2 ** (s / 12);
   const calla = parte === 3, sube = fiesta ? 1 : animo;
   // Bajo: raíz, tercera y quinta; al final de la vuelta camina hacia el siguiente acorde.
   if (q === 0) taner('bass', hz(-12), T, 0.62, c * 2.4); if (q === 4) taner('bass', hz(ter - 12), T, 0.5, c * 1.5); if (q === 6) taner('bass', hz(-5), T, 0.54, c * 1.5); if (sube > 0.6 && q === 7) taner('bass', hz(-3), T, 0.4, c * 0.8);
@@ -114,7 +114,7 @@ function pasoAlegre(T, c, k) {
 }
 /** Tranquila: guitarra en arpegio y una calimba que contesta. */
 function pasoCalma(T, c, k) {
-  tema ||= componer(); const p = compas % 16, bloque = compas >> 4, [gr, men] = tema.vuelta[bloque % 4], base = 131 * k * 2 ** ((gr > 6 ? gr - 12 : gr) / 12), ter = men ? 3 : 4;
+  tema = tema || componer(); const p = compas % 16, bloque = compas >> 4, [gr, men] = tema.vuelta[bloque % 4], base = 131 * k * 2 ** ((gr > 6 ? gr - 12 : gr) / 12), ter = men ? 3 : 4;
   if (p % 2 === 0) taner('guitar', base * 2 ** ([0, 7, 12, 12 + ter, 19, 12 + ter, 12, 7][p / 2] / 12), T, p ? 0.2 : 0.28, 1.1, -0.2);
   if (p === 0) taner('bass', base / 2, T, 0.34, 1); const n = tema.frases[bloque % 4][p]; if (n !== null && n !== undefined && p % 2 === 0 && (bloque >> 2) % 3 !== 2) taner('kalimba', 262 * k * 2 ** (GRADOS[n] / 12), T, 0.3, 1.4, 0.2);
 }

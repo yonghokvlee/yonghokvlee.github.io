@@ -1,3 +1,4 @@
+import './antes.js';
 import { ARCO, GLOBO, enMarcha, carretesDe, golpes, tope, valores, camino, ANCHO, ALTO, PASO, HOLGURA, FRENO, curva, preparar, reposo, ocupados, puedeJalar, salidos, FRENO_GATO, traba, listo, estudiar, pista } from './nucleo.js';
 import { CAMPANA, DIARIOS } from './niveles.js';
 import { TONOS, tono, GROSOR, mezclilla, hebra, encima, boton, alfiler, gata, carrete, pespunte, remache, encaje, motivos, lazo, pinza } from './pintura.js';
@@ -542,7 +543,7 @@ function pintarTitulo() {
   if (!titulo.capa) { const c = titulo.capa = { viva: titulo.nueva && titulo.u >= CUENTO.fin ? null : lamina(1), cruda: titulo.nueva ? lamina(0) : null }; for (const l of [c.viva, c.cruda]) if (l) conNombre(l); }
   const { viva, cruda } = titulo.capa, k = Math.max(0, Math.min(1, (titulo.u - CUENTO.quieta) / CUENTO.baja));
   const enredo = () => { g.save(); g.beginPath(); g.rect(0, 0, W, titulo.B); g.clip(); pintarExtra(k); g.restore(); };
-  if (cruda && k === 1) { if (!titulo.capa.enredada) { enCapa(cruda, enredo); titulo.capa.enredada = true; } tapa(cruda); } else if (!cruda || !k) { tapa(viva); if (!cruda && parpadea()) tapa(titulo.capa.cierra ||= conNombre(lamina(1, false))); }
+  if (cruda && k === 1) { if (!titulo.capa.enredada) { enCapa(cruda, enredo); titulo.capa.enredada = true; } tapa(cruda); } else if (!cruda || !k) { tapa(viva); if (!cruda && parpadea()) tapa(titulo.capa.cierra = titulo.capa.cierra || conNombre(lamina(1, false))); }
   else {
     // Lo de arriba ya es lana cruda; abajo queda color, con la orilla deshilachada.
     const y = titulo.B * (k * 1.06 - 0.02), p = W / 26, Y = Math.max(0, Math.min(tela.height, Math.round((y + 8) * dpr))), a = Math.max(0, Y - Math.round(16 * dpr)); g.setTransform(1, 0, 0, 1, 0, 0);
@@ -742,7 +743,7 @@ function abrirRegalo(acc, parche, despues, tit = t('regalo')) {
   };
   const nombre = () => { if (abierta) return; abierta = true; setTimeout(() => { $('#sig2', hoy).style.visibility = ''; }, window.hebra.mano ? 0 : acc ? 1300 : 700); S.regalo(); vibra([12, 40, 12, 40, 30]); $('#nre', hoy).textContent = acc ? T[lang].acc[acc.id] : T[lang].dib[parche]; $('#cua', hoy).textContent = acc ? t('estrena') : D.parches[parche] > 1 ? t('conOro') : t('van', { n: PARCHES.filter((d) => D.parches[d]).length, m: PARCHES.length }); };
   const FIN = acc ? 3 : 1.6, acabar = () => { u = FIN; nombre(); pinta(); };
-  const paso = (ms) => { if (hoja !== hoy || u >= FIN) return; t0 ||= ms; u = Math.min(FIN, (ms - t0) / 1000); if (u > 1) nombre(); pinta(); if (u >= 2.95 && acc && !hoy.miau) { hoy.miau = 1; S.miau(); } requestAnimationFrame(paso); };
+  const paso = (ms) => { if (hoja !== hoy || u >= FIN) return; t0 = t0 || ms; u = Math.min(FIN, (ms - t0) / 1000); if (u > 1) nombre(); pinta(); if (u >= 2.95 && acc && !hoy.miau) { hoy.miau = 1; S.miau(); } requestAnimationFrame(paso); };
   if (window.hebra.mano || quieto) acabar(); else { pinta(); requestAnimationFrame(paso); }
   c.onclick = () => { if (u < 1) { t0 -= (1 - u) * 1000; } else acabar(); }; $('#sig2', hoja).onclick = () => { if (u < 1) t0 -= (1 - u) * 1000; else if (u < FIN - 0.5) acabar(); else despues(); };
   $('#cer', hoja).onclick = () => { if (u < 1) { acabar(); return; } cerrarHoja(); if (J?.fin) pintarInicio(); };
@@ -838,7 +839,7 @@ function jugarDia() {
 
 /** Las hojas de la gata van sobre la misma mezclilla del juego. */
 let telaHoja = '';
-function deMezclilla() { telaHoja ||= `url(${mezclilla(256, CAPS[0].tela).toDataURL('image/jpeg', 0.85)})`; hoja.classList.add('tela'); hoja.style.backgroundImage = telaHoja; }
+function deMezclilla() { telaHoja = telaHoja || `url(${mezclilla(256, CAPS[0].tela).toDataURL('image/jpeg', 0.85)})`; hoja.classList.add('tela'); hoja.style.backgroundImage = telaHoja; }
 /** Un letrero corto encima de la hoja abierta. */
 function decir(s) { $('.dice', hoja)?.remove(); const d = document.createElement('div'); d.className = 'dice'; d.innerHTML = `<span>${s}</span>`; hoja.append(d); setTimeout(() => d.remove(), 1800); }
 function abrirHoja(tit, html) { const habia = !!hoja; cerrarHoja(); hoja = document.createElement('div'); hoja.className = habia ? 'hoja sigue' : 'hoja'; hoja.innerHTML = `<div class="barra"><button class="ico" id="cer" aria-label="${t('cerrar')}">${ico('cerrar')}</button><h2>${tit}</h2><span class="ico"></span></div><div class="cuerpo">${html}</div>`; capa.append(hoja); $('#cer', hoja).onclick = () => { cerrarHoja(); if (!J || J.fin) (J && J.fin && escena === 'juego' ? 0 : pintarInicio()); }; S.roce(0, 0); }
