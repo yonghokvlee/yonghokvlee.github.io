@@ -2,6 +2,15 @@
 // rata: doce mentiritas [lo que uno dice, lo que de verdad pasó]. serpiente: preguntas con cuatro respuestas [respuesta, remate].
 export default {
   es: {
+    dragon: {
+      lee: [["Te acordás de algo que dijiste hace años y todavía te da pena.", "Decís «estoy bien» cuando te da pereza explicar.", "Tenés algo guardado «por si acaso» y nunca lo has usado."], ["Hay alguien a quien le debés una respuesta desde hace días.", "Hay una foto tuya que no querés que nadie vea.", "Cuando algo te sale bien, pensás que fue suerte."]],
+      // Por nivel: [le queda a casi cualquiera, solo a algunos].
+      pares: [
+        [["A veces comés sin hambre", "Dormís con casco"], ["Has dicho «ya voy» sin haber salido", "Tu perro maneja un taxi"], ["Has buscado el celular con el celular en la mano", "Naciste en un barco pirata"], ["Te has reído sin entender el chiste", "Desayunás clavos"], ["Abrís la refri y la cerrás sin sacar nada", "Tenés siete abuelas"]],
+        [["Has hecho como que te acordabas de alguien", "Tocás el violín los domingos"], ["Te cae mal alguien que casi no conocés", "Tenés una hermana gemela"], ["Has cantado una canción sin saberte la letra", "Coleccionás estampillas"], ["Leíste un mensaje y se te olvidó contestar", "Has ganado una maratón"], ["Guardás un cable que ya no sabés de qué es", "Sabés manejar un tractor"]],
+        [["Te cuesta empezar, pero ya que empezás, seguís", "Te encanta madrugar"], ["Hay días en que no querés hablar con nadie", "Nunca llegás tarde"], ["La respuesta perfecta se te ocurre cuando ya es tarde", "No te gusta el chocolate"], ["A veces dudás si hiciste bien", "Te gusta hablar en público"], ["Sentís más de lo que dejás ver", "Nunca te enojás"]],
+      ],
+    },
     sigue: "A ver",
     rata: [["Ya voy llegando", "Y estabas buscando los zapatos."], ["No vi tu mensaje", "Lo leíste desde la barrita de arriba, para que no saliera «visto»."], ["Estoy bien", "Lo dijiste tan rápido que nadie te creyó."], ["El lunes empiezo", "Ya van como cuarenta lunes."], ["Solo uno más", "Ese fue el tercero. Y la bolsa ya está vacía."], ["Se me descargó el cel", "Tenías 34 por ciento y cero ganas de contestar."], ["Cinco minutos", "En tu idioma eso es media hora."], ["No, no me pasa nada", "Y cerraste la gaveta más duro de lo normal."], ["Sí, ya la vi", "No la has visto. Dijiste que sí para que no te la contaran."], ["Yo te aviso", "Esa persona sigue esperando el aviso."], ["Ya casi termino", "Ni habías abierto el archivo."], ["Yo no fui", "Fuiste vos. Y todavía ayudaste a buscar al culpable."]],
     serpiente: [
@@ -14,6 +23,14 @@ export default {
     ],
   },
   en: {
+    dragon: {
+      lee: [["Something you said years ago still makes you cringe.", "You say “I'm fine” when explaining feels like too much work.", "You're keeping something “just in case,” and you've never used it."], ["There's someone you've owed a reply for days.", "There's a photo of you that you hope nobody finds.", "When something goes well, you figure you just got lucky."]],
+      pares: [
+        [["You've eaten when you weren't hungry", "You sleep in a helmet"], ["You've said “on my way” from the couch", "Your dog drives a taxi"], ["You've looked for your phone while holding it", "You were born on a pirate ship"], ["You've laughed without getting the joke", "You eat nails for breakfast"], ["You open the fridge, look, and close it", "You have seven grandmothers"]],
+        [["You've pretended to remember someone", "You play the violin on Sundays"], ["There's someone you dislike and barely know", "You have a twin sister"], ["You've sung along without knowing the words", "You collect stamps"], ["You've read a text and forgotten to answer", "You've won a marathon"], ["You own a cable and have no idea what it's for", "You can drive a tractor"]],
+        [["Starting is hard, but once you start, you keep going", "You love getting up early"], ["Some days you'd rather not talk to anyone", "You're never late"], ["The perfect comeback always comes to you too late", "You don't like chocolate"], ["Sometimes you wonder if you did the right thing", "You enjoy speaking in public"], ["You feel more than you let on", "You never get angry"]],
+      ],
+    },
     sigue: "Okay",
     rata: [["I'm almost there", "You were still looking for your shoes."], ["I didn't see your text", "You read it from the lock screen so it wouldn't say “read.”"], ["I'm fine", "You said it so fast nobody believed you."], ["I'll start Monday", "That's about forty Mondays now."], ["Just one more", "That was your third. And the bag's empty."], ["My phone died", "You had 34 percent and zero interest in talking."], ["Five minutes", "In your language, that's half an hour."], ["No, nothing's wrong", "And then you closed that drawer a little too hard."], ["Yeah, I've seen it", "You haven't. You just didn't want it explained to you."], ["I'll let you know", "They're still waiting to be let known."], ["I'm nearly done", "You hadn't even opened the file."], ["It wasn't me", "It was you. And you helped look for who did it."]],
     serpiente: [
@@ -26,6 +43,14 @@ export default {
     ],
   },
   ko: {
+    dragon: {
+      lee: [["몇 년 전에 한 말이 갑자기 떠올라서 이불을 찬 적이 있어요.", "설명하기 귀찮을 때 그냥 괜찮다고 해요.", "언젠가 쓸 것 같아서 못 버린 물건이 있어요."], ["며칠째 답장을 미루고 있는 사람이 있어요.", "아무한테도 보여 주기 싫은 내 사진이 있어요.", "일이 잘되면 그냥 운이 좋았다고 생각해요."]],
+      pares: [
+        [["배도 안 고픈데 먹은 적 있다", "잘 때 헬멧을 쓴다"], ["집에서 “거의 다 왔어”라고 한 적 있다", "우리 집 개는 택시를 몬다"], ["폰을 손에 들고 폰을 찾은 적 있다", "해적선에서 태어났다"], ["농담을 못 알아듣고 그냥 웃은 적 있다", "아침으로 못을 먹는다"], ["냉장고를 열어 보고 그냥 닫는다", "할머니가 일곱 분이다"]],
+        [["누군지 모르면서 아는 척한 적 있다", "일요일마다 바이올린을 켠다"], ["잘 모르는데 괜히 싫은 사람이 있다", "쌍둥이다"], ["가사도 모르면서 따라 부른 적 있다", "우표를 모은다"], ["카톡을 읽고 답장을 깜빡한 적 있다", "마라톤에서 우승한 적 있다"], ["어디에 쓰는지 모르는 충전선이 있다", "트랙터를 몰 줄 안다"]],
+        [["시작이 힘들지, 시작하면 또 한다", "일찍 일어나는 게 좋다"], ["아무하고도 말하기 싫은 날이 있다", "약속에 늦은 적이 없다"], ["할 말이 꼭 나중에 떠오른다", "초콜릿을 싫어한다"], ["내가 잘한 건가 싶을 때가 있다", "사람들 앞에서 말하는 게 좋다"], ["겉으로 보이는 것보다 마음이 여리다", "절대 화를 안 낸다"]],
+      ],
+    },
     sigue: "헐",
     rata: [["거의 다 왔어", "그때 신발 찾고 있었죠?"], ["톡 온 줄 몰랐어", "알림창으로 다 읽었잖아요. 1 안 없어지게."], ["난 괜찮아", "너무 빨리 말해서 아무도 안 믿었어요."], ["월요일부터 할게", "그 월요일이 벌써 마흔 번쯤 지났는데요."], ["딱 하나만 더", "그게 세 개째였고, 봉지는 비었죠."], ["배터리가 나갔어", "34퍼센트 남아 있었죠. 답하기 귀찮았던 거고."], ["5분이면 돼", "그쪽 5분은 30분이더라고요."], ["아니, 아무 일 없어", "그러고는 서랍을 좀 세게 닫았죠."], ["아, 그거 봤어", "안 봤잖아요. 줄거리 듣기 싫어서 그랬죠?"], ["내가 연락할게", "그 사람은 아직도 기다려요."], ["거의 다 했어", "파일도 안 열어 봤으면서."], ["나 아닌데?", "맞잖아요. 범인 찾는 것까지 도와줬죠?"]],
     serpiente: [

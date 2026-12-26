@@ -2,6 +2,7 @@
 export default {
   es: {
     tmeta: "Aguantá {n} y {x} viene hoy mismo.", tcasi: "Te faltaron {n} para que viniera {x}.", tcasi1: "¡Te faltó uno para que viniera {x}!", tllega: "¡Lo lograste! Ya llegó {x}.", conoce: "Que pase {x}",
+    pasa: "Que pruebe otra persona", pasale: "Pasale el teléfono. Salen los mismos animales, en el mismo orden. Hay que pasar de {n}.", listo: "Ya lo tengo", duelo: ["Se queda con la marca quien la tenía.", "¡Marca nueva!", "¡Empate!"], marcas: "Antes {a} · Ahora {b}",
     cobro: ["Trato es trato…", "Adiviné. Ya sabés qué sigue.", "Vení, acercate un poquito…", "Esta va con cariño."],
     leo: "Yo sé en qué estás pensando.",
     siacierto: "Si acierto…",
@@ -31,6 +32,7 @@ export default {
   },
   en: {
     tmeta: "Clear {n} to meet {x} today.", tcasi: "{n} more and you'd have met {x}.", tcasi1: "One more and you'd have met {x}!", tllega: "You did it! Look who came: {x}.", conoce: "Meet {x}",
+    pasa: "Pass the phone", pasale: "Hand over the phone. Same animals, same order. The score to beat is {n}.", listo: "Got it", duelo: ["The old score stands.", "New high score!", "It's a tie!"], marcas: "Before: {a} · Now: {b}",
     cobro: ["A deal's a deal…", "I was right. You know what's next.", "Come a little closer…", "This one's with love."],
     leo: "I know what you're thinking.",
     siacierto: "If I'm right…",
@@ -60,6 +62,7 @@ export default {
   },
   ko: {
     tmeta: "{n}번 버티면 {x}, 오늘 바로 와요.", tcasi: "{n}번만 더 버텼으면 만났을 텐데: {x}", tcasi1: "딱 한 번 모자랐어요! 문 앞까지 왔었는데: {x}", tllega: "해냈어요! 새로 온 동물: {x}", conoce: "{x} 만나기",
+    pasa: "옆 사람도 시켜 보기", pasale: "폰을 넘겨 주세요. 같은 동물이 같은 순서로 나와요. {n}번보다 더 버티면 이겨요.", listo: "받았어", duelo: ["기록을 못 깼어요.", "기록이 바뀌었어요!", "비겼어요!"], marcas: "아까 {a} · 지금 {b}",
     cobro: ["약속은 약속이죠…", "맞혔으니까, 알죠?", "잠깐 가까이 와 봐요…", "살살 할게요."],
     leo: "지금 무슨 생각 하는지 맞혀 볼게요.",
     siacierto: "맞히면…",

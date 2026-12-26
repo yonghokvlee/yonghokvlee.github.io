@@ -4,7 +4,7 @@ const q = new URLSearchParams(location.search), idioma = navigator.language.slic
 const junta = o => typeof o === "string" ? o.replace(/(한|두|세|네|다섯|여섯|몇|다|안|못|또|더|알려|써|{n}|[0-9]) (?=[가-힣])/g, "$1\u00a0") : Array.isArray(o) ? o.map(junta) : Object.fromEntries(Object.entries(o).map(([k, v]) => [k, junta(v)])); for (const x of [TT, TD, TI, TR, TS]) x.ko = junta(x.ko);
 const T = () => TT[lang], U = () => T().ui, D = () => TD[lang], I = () => TI[lang], L = () => TR[lang], S = () => TS[lang], pon = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
 // El primer día hay seis animales; cada día que se abre la app llegan dos más.
-const ORDEN = [1, 6, 8, 5, 4, 0, 10, 2, 9, 3, 7, 11], ANTES = [3, 4, 7, 11], hoy = () => new Date().toLocaleDateString("sv");
+const ORDEN = [1, 6, 8, 5, 4, 0, 10, 2, 9, 3, 7, 11], ANTES = [0, 3, 7, 11], hoy = () => new Date().toLocaleDateString("sv");
 let G = { h: [], dichas: {}, gan: [], dias: [], vistos: [], torre: {}, yo: [], lleva: {} }; try { G = { ...G, ...JSON.parse(localStorage.getItem("doce")) }; } catch {}
 const guarda = () => { try { localStorage.setItem("doce", JSON.stringify(G)); } catch {} }; if (!G.dias.includes(hoy())) G.dias.push(hoy()); guarda();
 const abiertos = () => ORDEN.slice(0, q.has("todos") ? 12 : 4 + 2 * G.dias.length + (G.extra ?? 0)), siguiente = () => abiertos().find(i => !G.gan.includes(i));
@@ -78,9 +78,9 @@ const dichas = [], nueva = l => { const c = l.filter(x => !dichas.includes(x)), 
 const falta = () => ORDEN[abiertos().length], metaHoy = () => 6 + 3 * (G.llego?.dia === hoy() ? G.llego.n : 0);
 async function turno(E, i, n, ritmo = 1, h = []) {
   const ant = h.at(-1), dos = ant && !ant.bien && h.at(-2)?.bien !== false;
-  if (q.has("prueba")) window.__anim = i; E.pose(""); window.__sol = null; E.di(pon(L().pide[i], { n: "…" })); const r = await RETO[i](E, n, L(), TX[lang], ritmo, T().t);
+  if (q.has("prueba")) window.__anim = i; E.pose(""); window.__sol = null; E.di(pon(L().pide[i], { n: "…" })); const r = await RETO[i](E, n, L(), TX[lang], ritmo, T().t, S());
   if (r.bien) { await E.espera(120); await E.golpe(); const s = r.ms / 1000, l = L(); E.di(ant && !ant.bien ? nueva(l.ahorasi) : i !== 0 && i !== 9 && s < PAUSA[i] * .6 ? pon(nueva(l.veloz), { s: seg(s) }) : i !== 0 && s > PAUSA[i] * 1.5 ? pon(nueva(l.penso), { s: seg(s) }) : nueva(D().ay)); await E.espera(800); }
-  else { E.pose("pillo rie"); E.di(r.tarde ? L().tarde : dos ? nueva(L().dosmal) : nueva(L().no)); A.insertAdjacentHTML("beforeend", `<span class="estalla medio">${PUM}</span>`); A.classList.remove("sacude"); void A.offsetWidth; A.classList.add("sacude"); Son.pio(); vib([60, 30, 60]); await E.espera(E.lento ? 3000 : 1500); $(".estalla")?.remove(); }
+  else { E.pose("pillo rie"); E.di(r.dice ?? (r.tarde ? L().tarde : dos ? nueva(L().dosmal) : nueva(L().no))); A.insertAdjacentHTML("beforeend", `<span class="estalla medio">${PUM}</span>`); A.classList.remove("sacude"); void A.offsetWidth; A.classList.add("sacude"); Son.pio(); vib([60, 30, 60]); await E.espera(E.lento ? 3000 : 1500); $(".estalla")?.remove(); }
   return r;
 }
 async function pelea(i) {
@@ -101,17 +101,21 @@ async function victoria(E, i, y) {
 /* Los doce de hoy: todos los animales, en un orden que cambia cada día, hasta el tercer golpe. */
 const semilla = s => () => (s = Math.imul(s ^ s >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0, (s >>> 0) / 4294967296);
 const corren = () => ORDEN.filter(i => G.gan.includes(i)), filaHoy = (vez = 0) => { const az = semilla(+hoy().replaceAll("-", "") + vez * 977); return corren().map(i => [az(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]); };
-async function torre() {
-  A.dataset.i = "t"; const vez = G.torre.dia === hoy() ? G.torre.vez ?? 0 : 0, fila = filaHoy(vez); let n = 0, vidas = 3, h = [], ult = fila[0]; pulso.arranca(540);
+// Con rival, otra persona corre la misma fila en el mismo teléfono; esos aciertos no cuentan para el récord ni para la meta.
+let pista = [];
+async function torre(rival) {
+  A.dataset.i = "t"; const vez = G.torre.dia === hoy() ? G.torre.vez ?? 0 : 0, fila = rival ? pista : pista = filaHoy(vez); let n = 0, vidas = 3, h = [], ult = fila[0];
   try {
+    if (rival) { const E = escena(fila[0], puntos()); E.pose("pillo"); E.di(pon(D().pasale, { n: rival.n })); await E.botones([D().listo]); } pulso.arranca(540);
     for (let k = 0; vidas > 0; k++) {
       const i = ult = fila[k % fila.length], E = escena(i, `<div class="arriba"><button class="casa" data-casa aria-label="${U().todos}">${X}</button><span></span><b class="cuantos">${n}</b></div>`); if (q.has("prueba")) window.__E = E; marca(0, 0, vidas); await E.espera(350);
       if (k && k % 4 === 0) { E.di(L().mas); Son.triunfo(true); pulso.ritmo(Math.max(300, 540 - k * 14)); await E.espera(900); if (vidas < 3 && k % 8 === 0) { vidas++; marca(0, 0, vidas); E.di(L().vida); await E.espera(800); } }
       const r = await turno(E, i, Math.min(2, Math.floor(k / 4)), Math.max(.5, 1 - Math.max(0, k - 7) * .025)); h.push({ ...r, i }); r.bien ? n++ : vidas--; $(".cuantos").textContent = n; marca(0, 0, vidas); if (q.has("prueba")) window.__n = n;
     }
-    pulso.para(); const hy = hoy(), t = G.torre, rec = t.mejor && n > t.mejor; G.torre = { dia: hy, vez: vez + 1, hoy: Math.max(n, t.dia === hy ? t.hoy : 0), mejor: Math.max(n, t.mejor ?? 0) }; guarda(); const sig = falta(), meta = metaHoy(), llega = sig !== undefined && n >= meta; if (llega) { G.extra = (G.extra ?? 0) + 1; G.llego = { dia: hy, n: (G.llego?.dia === hy ? G.llego.n : 0) + 1 }; guarda(); } if (rec || llega) Son.triunfo(true);
+    pulso.para(); if (rival) { const v = n === rival.n ? 2 : +(n > rival.n), m = Math.max(n, rival.n); Son.triunfo(v === 1); return vista(`${fondo(ult)}${puntos()}<div class="esc corta" id="e">${cara(ult, "pillo")}</div><div class="papel secreto fin"><small>${D().duelo[v]}</small><strong>${pon(D().tfin, { n })}</strong><em>${pon(D().marcas, { a: rival.n, b: n })}</em></div><div class="ab"><div class="bts"><button class="go" data-rival="${m}">${D().revancha}</button><button class="seg" data-casa>${U().todos}</button></div></div>`, ult); }
+    const hy = hoy(), t = G.torre, rec = t.mejor && n > t.mejor; G.torre = { dia: hy, vez: vez + 1, hoy: Math.max(n, t.dia === hy ? t.hoy : 0), mejor: Math.max(n, t.mejor ?? 0) }; guarda(); const sig = falta(), meta = metaHoy(), llega = sig !== undefined && n >= meta; if (llega) { G.extra = (G.extra ?? 0) + 1; G.llego = { dia: hy, n: (G.llego?.dia === hy ? G.llego.n : 0) + 1 }; guarda(); } if (rec || llega) Son.triunfo(true);
     const i = llega ? sig : ult, bu = h.filter(x => x.bien && x.i !== 0 && x.i !== 9).sort((a, b) => a.ms / PAUSA[a.i] - b.ms / PAUSA[b.i])[0], ma = fila.map(i => [h.filter(x => x.i === i && !x.bien).length, i]).sort((a, b) => b[0] - a[0])[0], an = i => T().animales[i], hechos = [bu && pon(L().mejor, { x: an(bu.i), s: seg(bu.ms / 1000) }), ma[0] > 1 && pon(L().peor, { x: an(ma[1]), n: ma[0] })].filter(Boolean);
-    vista(`${fondo(i)}${puntos()}<div class="esc corta" id="e">${cara(i, "pillo")}</div><div class="papel secreto fin"><small>${rec ? D().trec : pon(D().saco, { x: T().animales[ult] })}</small><strong>${pon(D().tfin, { n })}</strong>${sig === undefined ? "" : `<p class="meta">${llega ? pon(D().tllega, { x: T().animales[sig] }) : pon(meta - n === 1 ? D().tcasi1 : D().tcasi, { n: meta - n, x: T().animales[sig] })}</p>`}${hechos.slice(0, 1).map(x => `<p>${x}</p>`).join("")}<em>${pon(D().tmarca, { h: G.torre.hoy, m: G.torre.mejor })}</em></div><div class="ab"><div class="bts">${llega ? `<button class="go" data-j="${sig}">${pon(D().conoce, { x: T().animales[sig] })}</button>` : `<button class="go" data-torre>${D().revancha}</button>`}<button class="seg" data-manda="${n}">${D().tmanda}</button></div></div>`, i);
+    vista(`${fondo(i)}${puntos()}<div class="esc corta" id="e">${cara(i, "pillo")}</div><div class="papel secreto fin"><small>${rec ? D().trec : pon(D().saco, { x: T().animales[ult] })}</small><strong>${pon(D().tfin, { n })}</strong>${sig === undefined ? "" : `<p class="meta">${llega ? pon(D().tllega, { x: T().animales[sig] }) : pon(meta - n === 1 ? D().tcasi1 : D().tcasi, { n: meta - n, x: T().animales[sig] })}</p>`}${hechos.slice(0, 1).map(x => `<p>${x}</p>`).join("")}<em>${pon(D().tmarca, { h: G.torre.hoy, m: G.torre.mejor })}</em></div><div class="ab"><div class="bts">${llega ? `<button class="go" data-j="${sig}">${pon(D().conoce, { x: T().animales[sig] })}</button>` : `<button class="go" data-torre>${D().revancha}</button>`}<button class="seg" data-rival="${n}">${D().pasa}</button><button class="tex" data-manda="${n}">${D().tmanda}</button></div></div>`, i);
   } catch (e) { pulso.para(); if (e !== FUERA) throw e; }
 }
 /* La primera vez: el buey hace la apuesta y enseña lo que cuesta perderla. */
@@ -137,7 +141,7 @@ function casa() {
 }
 A.addEventListener("click", async e => {
   const x = e.target.closest("button"); if (!x) return; const d = x.dataset;
-  if (d.l) { lang = d.l; document.documentElement.lang = lang; A.dataset.i === "" ? casa() : A.dataset.i === "r" ? retratoDe() : G.vistos.length ? juega(+A.dataset.i) : entrada(); } else if (d.j) juega(+d.j); else if (d.s) { secreto(+d.s, true); $(".ab .bts").innerHTML = `<button class="go" data-libre="${d.s}">${U().probar}</button><button class="seg" data-casa>${U().todos}</button>`; } else if ("foto" in d) mandaFoto(); else if ("cierra" in d) x.closest(".lamina").remove(); else if ("torre" in d) torre(); else if ("lee" in d) juega(lector(), "hoy"); else if ("yo" in d) retratoDe(); else if (d.libre) juega(+d.libre, true); else if ("casa" in d) casa();
+  if (d.l) { lang = d.l; document.documentElement.lang = lang; A.dataset.i === "" ? casa() : A.dataset.i === "r" ? retratoDe() : G.vistos.length ? juega(+A.dataset.i) : entrada(); } else if (d.j) juega(+d.j); else if (d.s) { secreto(+d.s, true); $(".ab .bts").innerHTML = `<button class="go" data-libre="${d.s}">${U().probar}</button><button class="seg" data-casa>${U().todos}</button>`; } else if ("foto" in d) mandaFoto(); else if ("cierra" in d) x.closest(".lamina").remove(); else if (d.rival) torre({ n: +d.rival }); else if ("torre" in d) torre(); else if ("lee" in d) juega(lector(), "hoy"); else if ("yo" in d) retratoDe(); else if (d.libre) juega(+d.libre, true); else if ("casa" in d) casa();
   else if (d.reta || d.manda || d.dicho) {
     const y = d.dicho && G.yo[d.dicho], s = y ? pon(I().manda, { x: dicho(y), a: T().animales[y.i] }) : d.manda ? pon(D().treta, { n: d.manda }) : T().t[d.reta].reta;
     if (navigator.share) try { return await navigator.share({ text: s }); } catch (e) { if (e.name === "AbortError") return; }
