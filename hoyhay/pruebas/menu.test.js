@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { PLATOS } from '../www/js/platos.js';
+import { CONOCIDAS, CON_FOTO, adivinar, entender } from '../www/js/conocidas.js';
+import { ING } from '../www/js/ingredientes.js';
+import { T } from '../www/js/textos.js';
+import { CREDITOS } from '../www/js/creditos.js';
+import { rotar, tres, semana, sumar, clave, hace, paraComprar, cantidad, necesita } from '../www/js/menu.js';
+
+const hoy = new Date(2026, 11, 28, 12);
+const casas = Array.from({ length: 30 }, (_, k) => { // treinta casas, de 4 a 18 comidas cada una
+  const todas = [...CON_FOTO, ...CONOCIDAS], l = [];
+  for (let n = 0; l.length < 4 + (k % 15); n++) { const x = todas[(k * 7 + n * 11 + n * n) % todas.length]; if (!l.includes(x)) l.push(x); if (n > 400) break; }
+  return l;
+});
+
+test('cada plato está completo en los tres idiomas', () => {
+  for (const [id, p] of Object.entries(PLATOS)) {
+    assert.equal(p.n.length, 3, id);
+    assert.ok(p.i.every(([x]) => ING[x]?.length === 6), id);
+    if (!p.i.length || p.dias) continue; // se compra hecho
+    assert.ok(p.p.length >= 3 && p.p.every((x) => x.length === 3 && x.every(Boolean)), id);
+    if (!CONOCIDAS.includes(id)) assert.ok(existsSync(new URL(`../www/fotos/${id}.jpg`, import.meta.url)) && CREDITOS[id]?.autor, id);
+  }
+});
+
+test('los tres idiomas tienen los mismos textos', () => {
+  const k = (o) => Object.keys(o).sort().join();
+  assert.equal(k(T.es), k(T.en)); assert.equal(k(T.es), k(T.ko));
+});
+
+test('ocho semanas en treinta casas: no se repite plato en tres días y salen todas sus comidas', () => {
+  casas.forEach((comidas, c) => {
+    const diario = {};
+    for (let k = 0; k < 56; k++) { const f = sumar(hoy, k); diario[clave(f)] = rotar({ fecha: f, comidas, diario })[0]; }
+    const l = Object.values(diario);
+    l.forEach((x, k) => assert.ok(!l.slice(k + 1, k + 3).includes(x), `casa ${c}, día ${k}: ${x}`));
+    const nunca = comidas.filter((x) => !l.includes(x) && PLATOS[x].g !== 'fuera');
+    assert.deepEqual(nunca, [], `casa ${c}`);
+  });
+});
+
+test('siempre hay tres opciones distintas, la primera es de la casa', () => {
+  for (const comidas of casas) {
+    const nuevas = CON_FOTO.filter((x) => !comidas.includes(x)), l = tres({ fecha: hoy, comidas, nuevas, diario: {} });
+    assert.equal(new Set(l).size, 3); assert.ok(comidas.includes(l[0]) && comidas.includes(l[1]) && nuevas.includes(l[2]));
+  }
+});
+
+test('si ayer hubo pollo, la primera opción no es pollo', () => {
+  const comidas = ['pollo_frito', 'jocon', 'caldo_res', 'espagueti', 'sopa_frijol'];
+  for (let k = 0; k < 7; k++) { const f = sumar(hoy, k); assert.notEqual(PLATOS[tres({ fecha: f, comidas, nuevas: [], diario: { [clave(sumar(f, -1))]: 'pollo_frito' } })[0]].g, 'pollo'); }
+});
+
+test('la semana respeta lo decidido y al decidirla no cambia', () => {
+  const comidas = casas[9], d = clave(sumar(hoy, 3)), a = semana({ desde: hoy, comidas, diario: { [d]: comidas[2] } });
+  assert.equal(a[d], comidas[2]);
+  assert.deepEqual(semana({ desde: hoy, comidas, diario: a }), a);
+});
+
+test('en una semana no hay plato repetido, aunque la casa tenga solo cuatro, y siempre va una para probar', () => {
+  for (const comidas of [casas[0], casas[4], casas[14]]) for (let k = 0; k < 7; k++) {
+    const nuevas = CON_FOTO.filter((x) => !comidas.includes(x)), l = Object.values(semana({ desde: sumar(hoy, k), comidas, nuevas, diario: {} }));
+    assert.equal(new Set(l).size, 7); assert.ok(l.some((x) => nuevas.includes(x)));
+  }
+});
+
+test('lo que no quisieron baja, y entre semana en la tarde no salen platos de más de una hora', () => {
+  const comidas = casas[14], [primera] = rotar({ fecha: hoy, comidas, diario: {} });
+  assert.notEqual(rotar({ fecha: hoy, comidas, diario: {}, pasadas: { [primera]: 2 } })[0], primera);
+  assert.ok(PLATOS[rotar({ fecha: hoy, comidas: ['caldo_res', 'hilachas', 'pepian', 'bistec'], diario: {}, tarde: true })[0]].t <= 60);
+});
+
+test('los días sin comer algo se cuentan hacia atrás, no con lo que viene', () => {
+  const diario = { '2026-12-20': 'jocon', '2026-12-30': 'jocon' };
+  assert.equal(hace('jocon', '2026-12-28', diario), 8); assert.equal(hace('pepian', '2026-12-28', diario), null);
+});
+
+test('los paches salen los jueves', () => {
+  assert.equal(rotar({ fecha: new Date(2026, 11, 31, 12), comidas: [...casas[8], 'paches'], diario: {} })[0], 'paches');
+});
+
+test('el nombre dice de qué es', () => {
+  assert.equal(adivinar('Pollo de mi suegra'), 'pollo'); assert.equal(adivinar('Lomo relleno'), 'cerdo'); assert.equal(adivinar('Lo del sábado'), 'otro');
+});
+
+test('las cantidades se pueden comprar', () => {
+  assert.equal(cantidad('huevo', 1, undefined, 2), 1);
+  assert.deepEqual(paraComprar({ id: 'ajo', q: 13, u: 'd' }), { q: 2, u: 'z', rinde: 20 });
+  assert.equal(necesita([{ id: 'jocon' }, { id: 'pollo_frito', fuera: ['pollo'] }], 4).pollo.q, 2.5);
+});
+
+test('lo que escriben con cantidad se suma con lo demás; lo que no se entiende se deja igual', () => {
+  assert.deepEqual(entender('2 libras de pollo'), ['pollo', 2, 'lb']); assert.deepEqual(entender('3 tomates'), ['tomate', 3, undefined]);
+  assert.equal(entender('2 libras de tomate'), null); assert.equal(entender('loroco'), null); assert.equal(entender('2 bolsas de loroco'), null);
+});
+
+test('con huevos en casa sale su huevo con chorizo, y "sin carne" no trae carne', () => {
+  assert.deepEqual(rotar({ fecha: hoy, comidas: ['huevo_chorizo', 'pollo_frito'], diario: {}, g: 'huevo' }), ['huevo_chorizo']);
+  assert.ok(rotar({ fecha: hoy, comidas: CON_FOTO, diario: {}, g: 'sin' }).every((id) => !['pollo', 'pechuga', 'res', 'hueso', 'falda', 'bistec', 'molida', 'chorizo', 'mojarra'].some((x) => PLATOS[id].i.some((y) => y[0] === x))));
+});

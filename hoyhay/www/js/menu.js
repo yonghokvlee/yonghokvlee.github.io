@@ -1,0 +1,105 @@
+// Decide qué se come. Sin pantalla: solo reglas, para poder probarlas solas.
+import { PLATOS } from './platos.js';
+import { IGUAL } from './ingredientes.js';
+
+export const clave = (f) => `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`;
+export const sumar = (f, n) => new Date(f.getFullYear(), f.getMonth(), f.getDate() + n, 12);
+const azar = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
+
+export const tiene = (casa, ing) => casa.includes(ing) || casa.includes(IGUAL[ing]);
+
+// De un día a otro cansa repetir pollo; res y molida también se parecen.
+export const PARECE = { molida: 'res', chorizo: 'cerdo', huevo: 'huevo', legumbre: 'frijol' };
+const distancia = (a, b) => Math.round(Math.abs(new Date(a + 'T12:00') - new Date(b + 'T12:00')) / 864e5);
+
+// Cuántos días hace (antes de esa fecha) que no se come. null = no está anotado.
+export function hace(id, d, diario) {
+  const l = Object.keys(diario).filter((x) => x < d && diario[x] === id).sort();
+  return l.length ? distancia(l.at(-1), d) : null;
+}
+
+// Sus propias comidas, de la que más toca a la que menos. `diario` es { fecha: plato }, pasado y futuro.
+// `pasadas` es { plato: veces que lo vieron y no lo quisieron desde la última vez que lo comieron }.
+// Lo que dice que tiene: también vale un plato que lo lleva en el nombre (huevos con chorizo). `sin` = sin carne.
+const SIN = ['huevo', 'frijol', 'verdura', 'legumbre'], NOMBRE = { huevo: /huevo|omelet/i, frijol: /frijol/i };
+const vale = (id, g) => { const p = PLATOS[id]; return g === 'sin' ? SIN.includes(p.g) && !p.i.some(([x]) => x === 'chorizo') : p.g === g || PARECE[p.g] === g || !!NOMBRE[g]?.test(p.n[0]); };
+
+export function rotar({ fecha, comidas, diario, g = null, pasadas = {}, tarde = false }) {
+  const d = clave(fecha), sem = fecha.getDay(), finde = sem === 0 || sem === 6, cerca = Object.entries(diario).filter(([x]) => x !== d);
+  return comidas.filter((id) => PLATOS[id] && (!g || vale(id, g))).map((id) => {
+    const p = PLATOS[id];
+    const veces = cerca.filter((x) => x[1] === id).map((x) => distancia(x[0], d));
+    const lejos = Math.min(24, ...veces); // lo no anotado cuenta como "hace rato"
+    let n = lejos / 6 + azar(d + id) * 1.3 - (lejos < 5 ? (5 - lejos) * 2 : 0);
+    for (const [x, otro] of cerca) {
+      const k = distancia(x, d), q = PLATOS[otro]?.g;
+      if (k > 2 || !q || q === 'otro') continue;
+      if (q === p.g) n -= k === 1 ? 3 : 1; else if ((PARECE[q] || q) === (PARECE[p.g] || p.g)) n -= k === 1 ? 1.5 : .4;
+    }
+    if (p.t > 60) n -= tarde ? 4 : finde ? 0 : 1;
+    n -= Math.min(4, (pasadas[id] || 0) * 1.3);
+    if (p.g === 'fuera') n -= finde ? .5 : 2.5;
+    if (p.dias) n += p.dias.includes(sem) ? (lejos >= 6 ? 5 : 0) : -4;
+    return [id, n];
+  }).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+}
+
+// Tres para escoger: la que más toca (o la del plan), otra de distinta cosa y una que no hacen en su casa.
+export function tres({ fecha, comidas, nuevas, diario, g, ya = [], plan = null, ...mas }) {
+  const d = clave(fecha), recien = (x) => Object.keys(diario).some((y) => y !== d && diario[y] === x && distancia(y, d) < 3);
+  const orden = (l) => { const r = rotar({ fecha, comidas: l, diario, g, ...mas }).filter((x) => !ya.includes(x)); return [...r.filter((x) => !recien(x)), ...(g ? r.filter(recien) : [])]; };
+  const suyas = orden(comidas), otras = orden(nuevas);
+  const uno = plan && !g && !ya.length ? plan : suyas[0];
+  const dos = suyas.find((x) => x !== uno && (g || PLATOS[x].g !== PLATOS[uno]?.g)) || suyas.find((x) => x !== uno);
+  const l = [uno, dos].filter(Boolean);
+  l.push(...otras.filter((x) => !l.includes(x) && (g || !l.some((y) => PLATOS[y].g === PLATOS[x].g))).slice(0, 3 - l.length));
+  if (l.length < 3) l.push(...[...suyas, ...otras].filter((x) => !l.includes(x)).slice(0, 3 - l.length));
+  return l;
+}
+
+// Siete días: lo decidido y lo ya propuesto se respetan. Los viernes, o si sus comidas no alcanzan, va una para probar.
+export function semana({ desde, comidas, nuevas = [], diario, plan = {}, ...mas }) {
+  const r = {}, dias = Array.from({ length: 7 }, (_, k) => sumar(desde, k)), todo = { ...diario };
+  for (const f of dias) { const d = clave(f); if (!PLATOS[todo[d]] && PLATOS[plan[d]]) todo[d] = plan[d]; }
+  for (const f of dias) {
+    const d = clave(f);
+    if (!PLATOS[todo[d]]) {
+      const usado = (x) => dias.some((y) => todo[clave(y)] === x), libres = comidas.filter((x) => !usado(x)), otras = nuevas.filter((x) => !usado(x));
+      const probar = otras.length && (!libres.length || (f.getDay() === 5 && !dias.some((y) => otras.includes(todo[clave(y)]))));
+      todo[d] = rotar({ fecha: f, comidas: probar ? otras : libres.length ? libres : comidas, diario: todo, ...mas, tarde: false })[0];
+    }
+    r[d] = todo[d];
+  }
+  return r;
+}
+
+const ENTERO = new Set(['huevo', 'chorizo', 'mojarra', 'tortilla', 'tostada', 'platano', 'atun', 'panfr', 'panham', 'pache', 'tamal']);
+export const cantidad = (id, q, medida, gente) => {
+  const x = q * gente / 4;
+  if (medida === 'lb' || medida === 't') return Math.max(.25, Math.round(x * 4) / 4);
+  if (medida || ENTERO.has(id)) return Math.max(1, Math.ceil(x - .01));
+  return Math.max(.5, Math.ceil(x * 2 - .01) / 2);
+};
+
+// Cómo se pide en la tienda lo que en la receta va en tazas, dientes o cucharadas.
+// `rinde` es cuánto alcanza eso, en la medida de la receta: media libra de arroz da para más de una taza.
+const POR_LIBRA = { arroz: 2.25, harina: 3.5, pan: 4, fideo: 4 };
+const POR_MITAD = new Set(['repollo', 'lechuga']);
+const sube = (x, paso) => Math.ceil(x / paso - .01) * paso;
+export function paraComprar({ id, q, u }) {
+  if (POR_LIBRA[id]) { const n = sube(q / POR_LIBRA[id], .5); return { q: n, u: 'lb', rinde: n * POR_LIBRA[id] }; }
+  if (u === 'd') { const n = sube(q, 10) / 10; return { q: n, u: 'z', rinde: n * 10 }; }
+  if (u === 'c') return { q: 0, u, rinde: 40 }; // una botella
+  const n = sube(q, u === 'lb' ? .25 : u === 't' || POR_MITAD.has(id) ? .5 : 1);
+  return { q: n, u, rinde: n };
+}
+
+// Lo que piden todos los platos juntos, sin redondear plato por plato.
+export function necesita(pedidos, gente) {
+  const m = {};
+  for (const { id, fuera = [] } of pedidos) for (const [x, q, u] of PLATOS[id].i) {
+    m[x] ||= { id: x, u, q: 0, casa: 0 };
+    m[x][fuera.includes(x) ? 'casa' : 'q'] += q * gente / 4;
+  }
+  return m;
+}
