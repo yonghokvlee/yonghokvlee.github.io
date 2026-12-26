@@ -124,7 +124,7 @@ function dibujarPieza(D, l, T, datos, cel, cual) {
   // Rótulo junto al hilo, siempre dentro de la pieza
   let an = Math.atan2(h1[1] - h0[1], h1[0] - h0[0]); if (Math.abs(an) > Math.PI / 2 + 0.01) an += Math.PI; if (p.centro) an = l.g ? Math.PI / 2 : 0;
   const len = Math.min(p.centro ? 110 : 1e9, Math.hypot(h1[0] - h0[0], h1[1] - h0[1]));
-  const lin = [T.pieza(p.id), `${T.t('cortarRot', { n: p.copias })}${p.yForro ? ` + ${p.copias} ${T.t('deForroF')}` : deForro(p) ? ' ' + T.t(p.id === 'forroDelantero' ? 'deForroF' : 'deForro') : ''}${p.doblez ? ' · ' + T.t('enDoblez') : p.copias === 1 ? ' · ' + T.t('unaCapa') : ''}${entretelaDe(p) ? ' ' + T.t('masEntretela', { n: entretelaDe(p) }) : p.id === 'punoCamisa' ? ' · ' + T.t('entMitad') : ''}`, p.id === 'bolsa' && datos.izq ? T.t('soloIzq') : '', p.id === 'vistaBragueta' ? T.t('sobreDerecho') : '', datos.entVista && p.lados.some(z => z.n === 'vista') ? T.t('entVista') : '', info, ].filter(Boolean), sobre = [datos.prenda, cual && T.t('piezaDe').replace('{a}', cual[0]).replace('{b}', cual[1])].filter(Boolean).join(' · '), cose = [p.id === 'guiaPaletones' ? '' : p.sinCoser ? T.t('vivoCose') : datos.costuraDe?.(p.m) || datos.costura, datos.fecha].filter(Boolean).join(' · ');
+  const lin = [T.pieza(p.id), `${T.t('cortarRot', { n: p.copias })}${p.yForro ? ` + ${p.copias} ${T.t('deForroF')}` : deForro(p) ? ' ' + T.t(p.id === 'forroDelantero' ? 'deForroF' : 'deForro') : ''}${p.doblez ? ' · ' + T.t('enDoblez') : p.copias === 1 ? ' · ' + T.t('unaCapa') : ''}${entretelaDe(p) ? ' ' + T.t('masEntretela', { n: entretelaDe(p) }) : p.id === 'punoCamisa' ? ' · ' + T.t('entMitad') : ''}`, p.id === 'bolsa' && datos.izq ? T.t('soloIzq') : '', p.id === 'vistaBragueta' ? T.t('sobreDerecho') : '', datos.entVista && p.lados.some(z => z.n === 'vista') ? T.t('entVista') : '', info, ].filter(Boolean), sobre = [datos.prenda, cual && T.t('piezaDe').replace('{a}', cual[0]).replace('{b}', cual[1])].filter(Boolean).join(' · '), cose = [p.id === 'guiaPaletones' ? '' : p.sinCoser ? T.t('vivoCose') : datos.costuraDe?.(p.m, p) || datos.costura, datos.fecha].filter(Boolean).join(' · ');
   const tira = Math.min(p.caja.w, p.caja.h) < 45 || p.id === 'guiaPaletones'; let datosR = 0; if (tira) { lin.splice(0, lin.length, p.id === 'guiaPaletones' ? `${lin[0]}. ${T.t('guiaNo')}` : lin.join(' · '), [sobre, cose].join(' · ')); } // en una tira angosta, dos renglones
   let tam = Math.min(tira ? 3.4 : 7, len / 6); for (const s of lin) tam = Math.min(tam, tam * Math.max(len, 60) * 0.94 / Math.max(D.d.ancho(s, tam, true), 1)); tam = Math.max(2.6, tam);
   if (!tira) { const van = [sobre, cose], entra = s => tam * 0.8 * Math.min(1, Math.max(len, 60) * 0.94 / Math.max(D.d.ancho(s, tam * 0.8, false), 1)); datosR = Math.max(2.6, Math.min(...van.map(entra))); lin.push(...van); datosR = [lin.length - van.length, datosR]; }
@@ -161,6 +161,7 @@ function dibujarPieza(D, l, T, datos, cel, cual) {
     for (const z of L > 380 ? [0.22, 0.78] : [0.5]) { const e = en(L * z, sg ? 7.5 + t * 0.8 : 7.5); D.texto(T.t('doblezTela'), e[0], e[1], t, { centro: true, ang: flip }); }
   }
 }
+const sinNombre = d => d.nombre && d.titulo.includes(d.nombre) && d.info.startsWith(d.nombre + ' · ') ? d.info.slice(d.nombre.length + 3) : d.info; // el título ya lleva el nombre
 const nuevaPagina = (doc, papel) => { const [W, H] = PAPEL[papel], D = doc.dibujo(); D.guardar().matriz(PT, 0, 0, -PT, 0, H * PT); return { W, H, D }; };
 const cerrar = (doc, g, formas) => { g.D.volver(); doc.pagina(g.W * PT, g.H * PT, g.D, formas); };
 
@@ -252,7 +253,7 @@ export function pdfMolde(r, papel, s, T, datos, letras) {
       D.linea([[ox, oy], [x1, oy], [x1, y1], [ox, y1]], { g: 0.25, gris: 0.5, cerrar: true });
       D.volver();
       D.texto(nombreHoja(c), MARGEN + 3, MARGEN + 11, 9, { negrita: true, gris: 0.5 });
-      D.texto(`${datos.titulo}${datos.info && datos.info !== datos.nombre ? ' · ' + datos.info : ''} · ${i + 1}/${n}`, MARGEN + 19, MARGEN + 5, 3, { gris: 0.5 });
+      D.texto(`${datos.titulo}${datos.info && datos.info !== datos.nombre ? ' · ' + sinNombre(datos) : ''} · ${i + 1}/${n}`, MARGEN + 19, MARGEN + 5, 3, { gris: 0.5 });
       cerrar(doc, g, [X]);
     });
   }
@@ -267,6 +268,6 @@ export function pdfPliego(r, T, datos, letras, ancho = 900) {
   const E = datos.tela, kt = E ? Math.min(230 / E.W, 230 / E.H) : 0, at = ancho - 60 - (E ? E.W * kt + 20 : 0), ren = [...partir(doc, datos.sub, 5, at), ...(datos.pie || []).flatMap(x => partir(doc, x, 5, at))], W = ancho, H = tam + 92 + Math.max(ren.length * 7.5, E ? E.H * kt + 12 + E.ley.length * 7 : 0), D = doc.dibujo(); D.guardar().matriz(PT, 0, 0, -PT, 20 * PT, (H - 52) * PT); ren.forEach((x, i) => D.texto(x, 0, tam + 14 + i * 7.5, 5));
   if (E) { dibujarTela(D, E, at + 20, tam + 10, kt); E.ley.forEach((z, i) => D.texto(`${z.n}  ${z.txt}`, at + 20, tam + 20 + E.H * kt + i * 7, 5)); }
   D.texto(`${T.t('al100')}  ${T.t('hojaDe').replace('{a}', Math.round(W / 10)).replace('{b}', Math.round(H / 10))}`, 0, -30, 7, { negrita: true }); D.linea([[-12, 0], [-12, 100]], { g: 0.6 }).linea([[-15, 0], [-9, 0]], { g: 0.6 }).linea([[-15, 100], [-9, 100]], { g: 0.6 }); D.texto('10 cm', -14, 50, 4, { centro: true, ang: -Math.PI / 2 });
-  l.forEach(o => dibujarPieza(D, o, T, datos, null, [r.piezas.indexOf(o.p) + 1, r.piezas.length + (datos.total || 0)])); D.linea([[0, -20], [100, -20]], { g: 0.6 }).linea([[0, -24], [0, -16]], { g: 0.6 }).linea([[100, -24], [100, -16]], { g: 0.6 }); D.texto(`${T.t('diez')}  ·  ${datos.titulo}${datos.info && datos.info !== datos.nombre ? ' · ' + datos.info : ''}`, 106, -18, 5); if (datos.tallas) leyenda(D, datos.tallas, 330, -8); D.volver();
+  l.forEach(o => dibujarPieza(D, o, T, datos, null, [r.piezas.indexOf(o.p) + 1, r.piezas.length + (datos.total || 0)])); D.linea([[0, -20], [100, -20]], { g: 0.6 }).linea([[0, -24], [0, -16]], { g: 0.6 }).linea([[100, -24], [100, -16]], { g: 0.6 }); D.texto(`${T.t('diez')}  ·  ${datos.titulo}${datos.info && datos.info !== datos.nombre ? ' · ' + sinNombre(datos) : ''}`, 106, -18, 5); if (datos.tallas) leyenda(D, datos.tallas, 330, -8); D.volver();
   doc.pagina(W * PT, H * PT, D); return { bytes: doc.salida(), W, H };
 }

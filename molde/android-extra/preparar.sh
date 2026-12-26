@@ -8,3 +8,5 @@ J=android/app/src/main/java/com/yonghokvlee/moldecabal
 cp android-extra/java/*.java "$J/"
 node android-extra/ajustar.mjs
 npx cap sync android
+# Los WebView de fábrica de Android 11 (Chrome 83) no entienden la sintaxis nueva: se traduce solo la copia de Android
+node scripts/viejo.mjs android/app/src/main/assets/public
