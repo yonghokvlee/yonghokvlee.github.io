@@ -37,17 +37,17 @@ export const cargarAnimal = (id) => Promise.all([lamina(id), ...sueltasDe(id)]);
 export const cargarInicio = () => Promise.all([lamina('inicio'), ...sueltasDe('inicio')]);
 export const cargarBase = () => una('base', async () => { await Promise.all([lamina('frutas'), lamina('gente'), lamina('cosas'), lamina('sombreros'), lamina('vecino1'), ...sueltasDe('zonas'), cargarFondo(1)]); dibujitos(); });
 // Lo propio de una zona: vecino, jefe y vehículos, solo cuando hacen falta.
-export const cargarZona = (z, n) => Promise.all([cargarFondo(z), lamina('vecino' + z), n?.jefe || (n?.fuga && z > 1) ? Promise.all([lamina('jefe' + z), lamina('gestos')]) : 0, n?.viaje || n?.ambiente.paraguas || n?.tipo === 'mapa' ? lamina('viajes') : 0]);
+export const cargarZona = (z, n) => Promise.all([cargarFondo(z), lamina('vecino' + z), n?.jefe || (n?.fuga && z > 1) ? Promise.all([lamina('jefe' + z), lamina('gestos')]) : 0, n?.viaje || n?.tipo === 'arbol' || n?.tipo === 'mapa' ? lamina('viajes') : 0]);
 export const cargarFinal = () => Promise.all([cargarFondo(8), ...[2, 3, 4, 5, 6, 7, 8].map((z) => lamina('vecino' + z)), ...['coati', 'capibara', 'rana', 'jaguar', 'armadillo', 'perezoso'].map(cargarAnimal)]);
 export const cargarFondo = (z) => una('fondo' + z, async () => { const c = arbolDe(z); await Promise.all([lamina('zona' + z), ...sueltasDe(c), ...sueltasDe('fondo' + z)]); palidas(c, z); });
 
 // Hojas del fondo lejano: la misma silueta, lavada con el color del aire.
-const AIRE = [0, '#74bfb2', '#8fc4e6', '#d8b06a', '#4a3f92', '#b4dccb', '#5b2f78', '#c45238', '#b8cf86'];
+const AIRE = [0, '#4a9a80', '#5a94a8', '#a87a3a', '#352c70', '#7fb09a', '#452460', '#96402f', '#86a552'];
 function palidas(c, z) {
   for (let i = 1; i < 7; i++) {
     const t = T[`${c}/hojas${i}.webp`], f = t.frame, r = t.source.resolution, l = lienzo(f.width, f.height), g = l.getContext('2d');
     g.drawImage(t.source.resource, f.x * r, f.y * r, f.width * r, f.height * r, 0, 0, f.width, f.height);
-    g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.86; g.fillStyle = AIRE[z]; g.fillRect(0, 0, f.width, f.height);
+    g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.7; g.fillStyle = AIRE[z]; g.fillRect(0, 0, f.width, f.height);
     T[`${c}/lejos${i}`] = texturaDe(l, 1);
   }
 }

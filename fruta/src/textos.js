@@ -17,7 +17,7 @@ const es = {
   entrar: 'Entrar', hablar: 'Hablar', libreta: 'Rumores', cerrado: (n) => `Primero: ${n}`,
   primero: 'La primera mordida',
   puaj: { pepino: ['«¡Botánicamente, yo también soy fruta!»', '«¡Oiga, eso dolió!»', '«¿Otra vez yo? …¿Le gusto?»'], brocoli: ['«¡Mi peinado!»', '«Soy un coco. Un coco con volumen.»'] },
-  comer: { banana: '¡Ñam!', coco: '¡Toc toc!', limon: '¡¡ÁCIDO!!', mango: 'Mmm…' }, zas: '¡ZAS!', combo: (n) => `x${n}`,
+  comer: { banana: '¡Ñam!', coco: '¡Toc toc!', limon: '¡¡ÁCIDO!!', mango: 'Mmm…' }, zas: '¡ZAS!', poc: '¡POC!', combo: (n) => `x${n}`,
   secreto: '¡Secreto!', atrapa: '¡Atrapalos!', atrapados: 'Atrapados', bienvenida: 'La canasta de la gran merienda',
 };
 const en = {
@@ -26,7 +26,7 @@ const en = {
   intro: ['The night before the Big Snack…', '“From now on, I’m a banana.”'],
   elegir: 'Who’s climbing?', listo: 'Let’s go!',
   animales: { coati: ['Nuno', 'Turns better in the air'], capibara: ['Bombo', 'Heavier, so he launches harder'], rana: ['Tilín', 'Grabs from farther away'], jaguar: ['Motas', 'Jumps a little higher'], armadillo: ['Bolita', 'Runs faster'], perezoso: ['Siestón', 'Hangs on much longer'] },
-  guia: { salta: 'Right thumb: tap to jump', mueve: 'Left thumb: slide to walk', suelta: 'When the dots turn yellow, let go!', inclina: 'Slide to aim', zas: 'Yellow means more power: ZAS!' },
+  guia: { salta: 'Right thumb: tap to jump', mueve: 'Left thumb: slide to walk', suelta: 'When the dots turn yellow, let go!', inclina: 'Slide to aim', zas: 'Yellow means more power: ZING!' },
   frutas: 'fruit', faltan: 'Still to pick', todas: 'Got them all!',
   hecho: 'Tree picked clean!', puntos: 'Points', tiempo: 'Speed', limpio: 'No veggies bitten', record: 'New record!', mejor: 'Your best', otra: 'Again', mapa: 'To the map', sig: 'Next',
   hojas: ['Every fruit', 'All 3 golden ones', (n) => `${n} points`],
@@ -34,7 +34,7 @@ const en = {
   entrar: 'Climb', hablar: 'Talk', libreta: 'Rumors', cerrado: (n) => `First: ${n}`,
   primero: 'First Bite',
   puaj: { pepino: ['“Botanically, I AM a fruit!”', '“Hey! That hurt!”', '“Me again? …Do you like me?”'], brocoli: ['“My hair!”', '“I’m a coconut. With volume.”'] },
-  comer: { banana: 'Yum!', coco: 'Bonk!', limon: 'SOUR!!', mango: 'Mmm…' }, zas: 'ZAS!', combo: (n) => `x${n}`,
+  comer: { banana: 'Yum!', coco: 'Bonk!', limon: 'SOUR!!', mango: 'Mmm…' }, zas: 'ZING!', poc: 'BONK!', combo: (n) => `x${n}`,
   secreto: 'Secret!', atrapa: 'Catch them!', atrapados: 'Caught', bienvenida: 'The Big Snack basket',
 };
 const ko = {
@@ -51,7 +51,7 @@ const ko = {
   entrar: '올라가기', hablar: '말 걸기', libreta: '소문', cerrado: (n) => `「${n}」부터 깨고 오세요`,
   primero: '첫입',
   puaj: { pepino: ['“식물학적으로는 나도 열매거든?!”', '“아야! 깨물었어!”', '“또 나야? …혹시 나 좋아해?”'], brocoli: ['“내 머리!”', '“코코넛이라니까. 숱 많은 코코넛.”'] },
-  comer: { banana: '냠!', coco: '통통!', limon: '으악 셔!!', mango: '으음~' }, zas: '휙!', combo: (n) => `x${n}`,
+  comer: { banana: '냠!', coco: '통통!', limon: '으악 셔!!', mango: '으음~' }, zas: '휙!', poc: '쾅!', combo: (n) => `x${n}`,
   secreto: '숨은 이야기!', atrapa: '잡아라!', atrapados: '잡은 오이', bienvenida: '큰 간식날 바구니',
 };
 // Une los textos cortos con el cuento de cada región.

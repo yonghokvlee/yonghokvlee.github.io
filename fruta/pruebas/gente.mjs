@@ -11,7 +11,7 @@ if (process.send) {
   const { alcance, jugar } = await import('../src/motor/robot.js'); const { resultado } = await import('../src/motor/mundo.js');
   process.on('message', ({ id, quienes }) => {
     const n = nivelDe(id), g = [alcance(n, 'coati', false), alcance(n, 'coati', true)], r = [];
-    for (const q of quienes) { const p = GENTE[q], v = jugar(n, { ...p, azar: azar(q * 91 + id.length * 7 + 3), tope: p.paciencia * 1.6, atasco: Math.max(60, p.paciencia * 0.45), grafos: g }), k = v.m; r.push({ q, t: Math.round(k.t), ok: !!k.terminado, hojas: k.terminado ? resultado(k).hojas.filter(Boolean).length : 0, faltan: k.total - k.frutas, puaj: k.puaj }); }
+    for (const q of quienes) { const p = GENTE[q], v = jugar(n, { ...p, azar: azar(q * 91 + id.length * 7 + 3), tope: p.paciencia * 1.6, atasco: Math.max(60, p.paciencia * 0.45), grafos: g }), k = v.m; r.push({ q, t: Math.round(k.t), ok: !!k.terminado, hojas: k.terminado ? resultado(k).hojas.filter(Boolean).length : 0, puntos: k.terminado ? resultado(k).puntos : 0, vuelos: k.vuelos, faltan: k.total - k.frutas, puaj: k.puaj }); }
     process.send({ id, modo: n.modo || 'normal', r });
   });
 } else {

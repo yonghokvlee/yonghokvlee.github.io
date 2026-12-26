@@ -61,7 +61,7 @@ function poner(nivel0, animal, nodo, tomadas) {
 
 // Mapa de alcance: con frutas sin cortar y con todo cortado (brotes).
 export function alcance(nivel, animal = 'coati', tomadas = false) {
-  nivel.mueve ??= nivel.colgantes.some((c) => c.mov); const m0 = crearMundo(nivel, animal);
+  nivel.mueve ??= nivel.colgantes.some((c) => c.mov) || nivel.superficies.some((s) => s.pulso) || nivel.zonas.some((z) => z.pulso); const m0 = crearMundo(nivel, animal);
   for (let i = 0; i < 240 && m0.j.estado !== 'suelo'; i++) paso(m0, { x: 0, salto: false });
   const clave = (n) => (n.colg !== undefined ? 'c' + n.colg : `${n.sup.p ? 's' : 'b'}${n.sup.i}:${Math.round(n.x / 120)}`);
   const aristas = new Map(), vistos = new Map(), cola = [{ sup: de(m0.j.sup), x: m0.j.x, y: m0.j.y }];
@@ -130,12 +130,13 @@ export function jugar(nivel, { animal = 'coati', azar = Math.random, error = 0.1
     v += (mm.frutas - m.frutas) * 50;
     return v;
   };
-  const correr = (e, t) => { for (let i = 0; i < t / DT && !m.terminado; i++) { cinta.push({ x: e.x, salto: !!e.salto }); paso(m, e); for (const x of m.eventos) if (['fruta', 'puaj', 'golpe', 'marea', 'secreto', 'completo'].includes(x.tipo)) historia.push([+x.t.toFixed(1), x.tipo]); limpia(m); } };
+  const correr = (e, t) => { for (let i = 0; i < t / DT && !m.terminado; i++) { cinta.push({ x: e.x, salto: !!e.salto, rescate: e.rescate }); paso(m, e); for (const x of m.eventos) if (['fruta', 'puaj', 'golpe', 'marea', 'secreto', 'completo'].includes(x.tipo)) historia.push([+x.t.toFixed(1), x.tipo]); limpia(m); } };
   let tAvance = 0, tope0 = -1, tOrilla = -9, orilla = 1;
   // Ante un guardia, una persona no se lanza si ya casi abre los ojos.
   const yaMira = () => m.vigia && (m.vigia.t % m.vigia.per) > m.vigia.per - m.vigia.abre - 1.1;
   while (!m.terminado && m.t < tope && m.t - tAvance < atasco) {
     if (j.estado !== 'aire' && yaMira() && !j.viaje) { correr({ x: 0, salto: false }, DT * 4); continue; }
+    if (m.rescate && j.estado === 'suelo' && azar() < 0.2) { const y = m.rescate.y, f = metasDe(m, grafos).filter((k) => k[0] === 'c').map((k) => m.colg[+k.slice(1)]); if (!f.length || f.filter((c) => c.y < j.y - 420).length >= f.length * 0.5 || f.every((c) => c.y < y + 300)) { correr({ x: 0, salto: false, rescate: 1 }, DT); while (j.viaje && !m.terminado) correr({ x: 0, salto: false }, DT); continue; } }
     if (j.estado === 'suelo' && j.sup.tipo === 'suelo' && m.resorte && azar() > 0.1 && !(!nivel.objetivo && !m.maxOrden && m.colg.some((c) => c.clase === 'fruta' && !c.extra && !c.tomado && !c.dorada && c.y > j.y - 800) && azar() < 0.85)) {
       // Quien se cae usa la flor para volver arriba
       for (let i = 0; i < 1500 && !j.viaje && j.estado === 'suelo'; i++) correr({ x: yaMira() ? 0 : Math.sign(nivel.resorte[0] - j.x), salto: false }, DT);

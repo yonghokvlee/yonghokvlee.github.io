@@ -14,13 +14,13 @@ export const ZONAS = {
 export const PROPIAS = {
   1: ['escalones', 'bifurca', 'travesia', 'pozo', 'cocos', 'pendulos', 'espiral'], 2: ['corriente', 'vendaval', 'escalones', 'puente', 'zarzas', 'bifurca', 'pendulos'],
   3: ['estanque', 'burbujas', 'travesia', 'bifurca', 'hongos', 'cocos', 'espiral'], 4: ['pozo', 'espiral', 'cocos', 'cortina', 'bifurca', 'pendulos', 'zarzas'],
-  5: ['ascensores', 'hongos', 'espiral', 'corriente', 'bifurca', 'travesia', 'cortina'], 6: ['repisas', 'pozo', 'bifurca', 'patrulla', 'noria', 'cocos', 'espiral'],
-  7: ['puente', 'corriente', 'zarzas', 'espiral', 'pozo', 'noria', 'cortina'], 8: ['ascensores', 'estanque', 'corriente', 'noria', 'repisas', 'espiral', 'burbujas', 'cortina', 'puente'],
+  5: ['ascensores', 'hongos', 'espiral', 'corriente', 'bifurca', 'travesia', 'cortina'], 6: ['repisas', 'pozo', 'cintas', 'patrulla', 'noria', 'cocos', 'bifurca', 'espiral'],
+  7: ['puente', 'geiser', 'zarzas', 'espiral', 'corriente', 'pozo', 'noria', 'cortina'], 8: ['ascensores', 'estanque', 'corriente', 'noria', 'repisas', 'espiral', 'burbujas', 'hojas', 'puente'],
 };
 export function salasDe(z, i) {
   const [modo, base, , , , ex = {}] = RECETAS[z][i], P = PROPIAS[z].filter((q) => !['orden', 'pedido'].includes(modo) || !['zarzas', 'puente'].includes(q)), r = [...base]; // donde hay que ir y volver, sin espinas ni ramas que se quiebran
   const meta = ex.grande ? (z > 4 ? 12 : 13) : { normal: 6, marea: 8, carrera: 6, suelo: 6, bajada: 7, noche: 6, impostor: 6, vigia: 4, ritmo: 6, vivo: 5, cajas: 5, orden: 3, pedido: 3, vuelos: 2 }[modo] + (z > 3 && !['vuelos', 'pedido', 'orden'].includes(modo) ? 1 : 0);
-  if (!ex.corto) for (let k = 0; r.length < meta; k++) { const q = modo === 'cajas' && k % 2 === 1 ? 'cajas' : P[(i * 3 + k * 2) % P.length]; if (q !== r.at(-1)) r.push(q); else r.push(P[(i * 3 + k * 2 + 1) % P.length]); }
+  if (!ex.corto) for (let k = 0; r.length < meta; k++) { const q = modo === 'cajas' && k % 2 === 1 ? 'cajas' : P[(i * 3 + k * 2) % P.length]; const libre = P.map((_, n) => P[(i * 3 + k * 2 + n) % P.length]).find((p) => !r.slice(-3).includes(p)); r.push(q === 'cajas' || !r.slice(-3).includes(q) ? q : libre || q); }
   return r;
 }
 export const RECETAS = {
@@ -75,7 +75,7 @@ export const RECETAS = {
     ['noche', ['escalones', 'pozo', 'travesia'], 'Buenas noches', 'Good Night', '잘 자요'],
     ['noche', ['pendulos', 'escalones', 'bifurca'], 'Luciérnagas', 'Fireflies', '반딧불'],
     ['impostor', ['impostores', 'escalones', 'impostores', 'cortina'], 'Todo pintado', 'All Painted', '전부 물감'],
-    ['vigia', ['escalones', 'pozo', 'pendulos'], 'El murciélago cuida', 'Bat on Watch', '박쥐가 봐요', { per: 5.4, abre: 1.5 }],
+    ['vigia', ['escalones', 'bifurca', 'escalones'], 'El murciélago cuida', 'Bat on Watch', '박쥐가 봐요', { per: 6.5, abre: 1.4, corto: 1 }],
     ['pedido', ['noria', 'escalones'], 'Pintura nueva', 'Fresh Paint', '물감 재료 구하기', { F: ['pitaya', 'pina', 'coco', 'banana'], n: 9 }],
     ['noche', ['repisas', 'cocos', 'estanque', 'zarzas'], 'La cueva', 'The Cave', '동굴 나무'],
     ['vuelos', ['espiral', 'escalones'], 'Silencio', 'Quietly Now', '살금살금'],
@@ -106,49 +106,49 @@ export const RECETAS = {
   6: [
     ['ritmo', ['escalones', 'pozo', 'escalones'], 'Al compás', 'On the Beat', '박자에 맞춰'],
     ['pedido', ['repisas', 'escalones', 'bifurca'], 'Puesto de jugos', 'Juice Stand', '주스 가게', { F: ['guayaba', 'papaya', 'coco', 'banana'], n: 11 }],
-    ['normal', ['repisas', 'impostores', 'repisas', 'patrulla'], 'Cajas y cajones', 'Crates and Crates', '상자 위 상자'],
+    ['normal', ['cintas', 'repisas', 'cintas', 'patrulla'], 'La banda sin fin', 'The Endless Belt', '멈추지 않는 컨베이어'],
     ['ritmo', ['pendulos', 'escalones', 'noria'], 'Marimba de ramas', 'Branch Marimba', '가지 마림바'],
     ['vigia', ['repisas', 'pozo', 'escalones', 'cortina'], 'El que cuida el puesto', 'Stall Keeper', '가게 지키는 사람', { per: 4.8, abre: 1.5 }],
-    ['carrera', ['repisas', 'cocos', 'travesia', 'espiral'], 'Entrega urgente', 'Rush Delivery', '급한 배달'],
+    ['carrera', ['cintas', 'cocos', 'travesia', 'repisas'], 'Entrega urgente', 'Rush Delivery', '급한 배달'],
     ['cajas', ['cajas', 'repisas', 'cajas', 'cocos'], 'Se rompe, se paga', 'You Break It, You Buy It', '깨면 사는 거예요'],
     ['vuelos', ['pozo', 'repisas'], 'Cuentas claras', 'Clean Sums', '셈은 정확하게'],
     ['noche', ['repisas', 'hongos', 'impostores', 'noria'], 'Se fue la luz', 'Blackout', '정전'],
     ['orden', ['repisas', 'escalones', 'pozo'], 'Con número en mano', 'Take a Number', '번호표를 뽑아요'],
     ['vivo', ['repisas', 'bifurca', 'escalones'], 'Los toldos se mueven', 'Moving Awnings', '움직이는 차양'],
     ['marea', ['repisas', 'escalones', 'cocos', 'pozo', 'cortina', 'travesia', 'escalones'], 'Chile hirviendo', 'Boiling Chili', '펄펄 끓는 고추 냄비', { v: 101, tipo: 'lava' }],
-    ['normal', ['repisas', 'patrulla', 'noria', 'impostores', 'cocos', 'repisas', 'zarzas', 'hongos', 'espiral'], 'El mercado de arriba', 'The Upper Market', '하늘 시장', { grande: 1 }],
+    ['normal', ['repisas', 'patrulla', 'noria', 'cintas', 'cocos', 'impostores', 'zarzas', 'hongos', 'cintas'], 'El mercado de arriba', 'The Upper Market', '하늘 시장', { grande: 1 }],
     ['ritmo', ['espiral', 'cortina', 'pendulos', 'pozo', 'noria'], 'Concierto difícil', 'Encore!', '앙코르!', { reto: 1 }],
   ],
   7: [
     ['marea', ['escalones', 'puente', 'pozo', 'escalones'], 'Ese ruido no es la panza', 'That Wasn’t My Tummy', '배에서 난 소리 아니에요', { v: 86, tipo: 'lava' }],
-    ['normal', ['corriente', 'puente', 'zarzas', 'corriente'], 'Aire caliente', 'Hot Air', '뜨거운 바람'],
+    ['normal', ['geiser', 'puente', 'geiser', 'zarzas'], 'Aire caliente', 'Hot Air', '뜨거운 바람'],
     ['suelo', ['puente', 'corriente', 'espiral', 'pendulos'], 'El piso es lava', 'The Floor Is Lava', '바닥은 용암', { tipo: 'lava' }],
-    ['carrera', ['puente', 'pozo', 'travesia', 'corriente'], 'Con casco, por favor', 'Helmets, Please', '안전모를 쓰세요'],
+    ['carrera', ['puente', 'geiser', 'travesia', 'pozo'], 'Con casco, por favor', 'Helmets, Please', '안전모를 쓰세요'],
     ['vivo', ['puente', 'escalones', 'pozo', 'bifurca'], 'Tiembla', 'Tremors', '흔들흔들'],
-    ['normal', ['impostores', 'puente', 'cortina', 'patrulla', 'zarzas'], 'Zanahorias al ataque', 'Carrot Attack', '당근의 습격'],
+    ['normal', ['impostores', 'geiser', 'cortina', 'patrulla', 'zarzas'], 'Zanahorias al ataque', 'Carrot Attack', '당근의 습격'],
     ['orden', ['pendulos', 'puente'], 'Estrellas fugaces', 'Shooting Stars', '별똥별'],
     ['cajas', ['cajas', 'corriente', 'cajas', 'cajas'], 'Demolición', 'Demolition', '와장창'],
     ['vuelos', ['cortina', 'espiral'], 'Sin gastar suela', 'Save Your Soles', '발바닥 아끼기'],
     ['ritmo', ['escalones', 'espiral', 'pozo'], 'Tambores de fuego', 'Fire Drums', '불의 북소리'],
     ['pedido', ['corriente', 'escalones', 'noria'], 'Lonche de la iguana', 'Iguana’s Lunch Break', '이구아나의 점심', { F: ['carambola', 'pina', 'guayaba', 'mango'], n: 12 }],
     ['marea', ['pozo', 'corriente', 'espiral', 'puente', 'noria', 'cortina', 'travesia', 'escalones'], '¡Erupción!', 'Eruption!', '터진다!', { v: 114, tipo: 'lava' }],
-    ['normal', ['corriente', 'puente', 'noria', 'zarzas', 'cortina', 'espiral', 'patrulla', 'pozo', 'corriente'], 'La boca del volcán', 'The Volcano’s Mouth', '화산의 입', { grande: 1 }],
+    ['normal', ['geiser', 'puente', 'noria', 'zarzas', 'corriente', 'espiral', 'patrulla', 'geiser', 'pozo'], 'La boca del volcán', 'The Volcano’s Mouth', '화산의 입', { grande: 1 }],
     ['marea', ['cortina', 'puente', 'pendulos', 'impostores', 'pozo', 'espiral'], 'Chamuscado', 'Singed', '꼬리 끝이 탔어요', { v: 153, tipo: 'lava', reto: 1 }],
   ],
   8: [
-    ['normal', ['hongos', 'ascensores', 'estanque', 'corriente'], 'Raíces', 'Roots', '뿌리'],
+    ['normal', ['hojas', 'hongos', 'estanque', 'hojas'], 'Raíces', 'Roots', '뿌리'],
     ['noche', ['burbujas', 'espiral', 'noria', 'pozo'], 'Adentro del árbol', 'Inside the Tree', '나무 속으로'],
     ['ritmo', ['ascensores', 'pendulos', 'escalones', 'noria'], 'El corazón del árbol', 'The Tree’s Heartbeat', '나무의 심장 소리'],
     ['pedido', ['estanque', 'ascensores', 'repisas'], 'La gran receta', 'The Big Recipe', '큰 간식 조리법', { F: ['guanabana', 'carambola', 'papaya', 'pitaya', 'sandia'], n: 14 }],
     ['vivo', ['noria', 'espiral', 'repisas', 'bifurca'], 'El árbol se estira', 'The Tree Stretches', '기지개 켜는 나무'],
     ['vigia', ['ascensores', 'corriente', 'espiral', 'pendulos'], 'La lechuza sabe', 'The Owl Knows', '부엉이는 다 알아요', { per: 4.4, abre: 1.6 }],
-    ['suelo', ['travesia', 'burbujas', 'ascensores', 'noria', 'corriente'], 'Alfombra de hojas', 'Carpet of Leaves', '나뭇잎 양탄자'],
+    ['suelo', ['hojas', 'burbujas', 'travesia', 'hojas', 'noria'], 'Alfombra de hojas', 'Carpet of Leaves', '나뭇잎 양탄자'],
     ['cajas', ['cajas', 'estanque', 'cajas', 'corriente', 'cajas'], 'Mudanza', 'Moving Day', '이삿날', { k: 'sandia' }],
     ['vuelos', ['noria', 'escalones'], 'Los justos', 'Just Enough', '딱 맞게'],
     ['orden', ['ascensores', 'espiral', 'corriente'], 'Las cuatro estaciones', 'Four Seasons', '사계절'],
     ['normal', ['impostores', 'cortina', 'impostores', 'patrulla', 'impostores'], 'Todos somos fruta', 'We’re All Fruit', '우리 모두 과일'],
     ['carrera', ['hongos', 'corriente', 'pozo', 'travesia', 'ascensores'], 'La última carrera', 'The Last Race', '마지막 경주'],
-    ['normal', ['burbujas', 'noria', 'corriente', 'repisas', 'estanque', 'zarzas', 'espiral', 'puente', 'ascensores', 'cortina', 'travesia'], 'Hasta la copa', 'To the Very Top', '꼭대기까지', { grande: 1 }],
-    ['marea', ['ascensores', 'cortina', 'espiral', 'impostores', 'corriente', 'pozo', 'noria', 'puente'], 'Se cierra la flor', 'The Flower Closes', '꽃이 닫히기 전에', { v: 135, tipo: 'niebla', reto: 1 }],
+    ['normal', ['hojas', 'noria', 'corriente', 'cintas', 'estanque', 'geiser', 'espiral', 'puente', 'ascensores', 'cortina', 'hojas'], 'Hasta la copa', 'To the Very Top', '꼭대기까지', { grande: 1 }],
+    ['marea', ['hojas', 'cortina', 'espiral', 'impostores', 'hojas', 'pozo', 'noria', 'puente'], 'Se cierra la flor', 'The Flower Closes', '꽃이 닫히기 전에', { v: 135, tipo: 'niebla', reto: 1 }],
   ],
 };

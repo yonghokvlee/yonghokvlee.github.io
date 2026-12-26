@@ -80,7 +80,7 @@ export function crearMundo(nivel, animal = 'coati') {
     colg: nivel.colgantes.map((c, i) => ({
       ...c, i, bx: c.x, by: c.y, dx: 0, dy: 0, vx: 0, vy: 0, tomado: false, descanso: 0, sudor: 0, fuera: 0,
     })),
-    zonas: nivel.zonas || [],
+    zonas: (nivel.zonas || []).map((z) => (z.pulso ? { ...z } : z)),
     andantes: (nivel.andantes || []).map((e, i) => ({ ...e, i, dir: e.dir || 1, aturdido: 0 })),
     sueltas: [], cocos: [], lluvia: 0, tLluvia: 0,
     fuga: (nivel.fuga || []).map((f, i) => ({ ...f, i, y: 0, vy: 0, v: 0, atrapado: false, brinco: 1 + i })),
@@ -130,7 +130,7 @@ export function balanceo(m, c) {
   return { sag, w, amp, justo: amp > 16 && e > amp * 0.7 && (m.j.tColg || 0) < F.finZas };
 }
 
-// Trayectoria aproximada al salir volando (para la ayuda de puntería y los puntos de guía).
+// Trayectoria aproximada al salir volando (para la ayuda de punteria y los puntos de guía).
 export function trayecto(m, x, y, vx, vy, flota, n, paso) {
   const out = [];
   for (let i = 0; i < n; i++) {
@@ -238,7 +238,7 @@ function salirVolando(m, entrada) {
   ev(m, 'vuelo', { c, brote: era, fuerza: Math.hypot(s.vx, s.vy), rayo: !!s.rayo });
   if (!era) {
     cosechar(m, c, s.justo);
-    if (f.cae) m.cocos.push({ x: c.x + c.dx, y: c.y + c.dy, vx: -s.vx * 0.25, vy: 120, giro: 0, vida: 6, fruta: c.fruta, golpes: 0 });
+    if (f.cae) m.cocos.push({ x: c.x + c.dx, y: c.y + c.dy, vx: punteria(m, c.x + c.dx, c.y + c.dy, -s.vx * 0.25), vy: 120, giro: 0, vida: 6, fruta: c.fruta, golpes: 0 });
   }
   if (verde(m, c) && !c.tomado) ev(m, 'verde', { c, x: c.x, y: c.y });
   soltarColgante(m);
@@ -268,7 +268,7 @@ function morderVerdura(m, c) {
   for (const k of Object.keys(m.seguidas)) if (k !== c.verdura) m.seguidas[k] = 0;
   m.seguidas[c.verdura] = (m.seguidas[c.verdura] || 0) + 1;
   j.efecto = v.efecto; j.tEfecto = v.dura; j.invul = 0.9;
-  j.vy = -640; j.vx = (j.x < c.x ? -1 : 1) * 180; j.estado = 'aire'; j.flota = 0; j.rayo = 0; j.tAire = 9;
+  j.vy = -640; j.vx = (j.x < c.x ? -1 : 1) * 180; j.estado = 'aire'; j.sup = null; j.flota = 0; j.rayo = 0; j.tAire = 9;
   if (v.efecto === 'fuego') { j.vx = j.mira * 700; j.vy = -500; }
   const seg = m.seguidas[c.verdura];
   // A la tercera seguida ya no duele: es a propósito y abre un secreto.
@@ -281,13 +281,17 @@ function golpear(m, x, n = pierde(m)) {
   const j = m.j;
   if (j.invul > 0 || j.viaje) return;
   if (j.colg) soltarColgante(m);
-  j.invul = 1.3; j.estado = 'aire'; j.vy = -620; j.vx = (j.x < x ? -1 : 1) * 330; j.tAire = 9; j.flota = 0; j.rayo = 0;
+  j.invul = 1.3; j.estado = 'aire'; j.sup = null; j.vy = -620; j.vx = (j.x < x ? -1 : 1) * 330; j.tAire = 9; j.flota = 0; j.rayo = 0;
   perderFrutas(m, n);
   ev(m, 'golpe', { x: j.x, y: j.y - 40 });
 }
 
 function pisar(m, s, vy) {
-  const j = m.j; if (s.tipo === 'rama' && !s.quiebra && !s.alt) m.refugio = [j.x, j.y];
+  const j = m.j, alto = m.refugio;
+  // Tras una caída larga, Tuca se ofrece a subir a quien quiera volver a la última rama. Nunca lo hace sola: a veces se baja a propósito.
+  if (alto && m.nivel.tipo === 'arbol' && m.nivel.modo !== 'bajada' && !m.terminado && s.tipo !== 'hongo' && j.y - alto[1] > 420) m.rescate ||= { x: alto[0], y: alto[1], t: 8 };
+  else if (m.rescate && j.y < m.rescate.y + 200) m.rescate = null;
+  if (s.tipo === 'rama' && !s.quiebra && !s.alt && !s.pulso && !m.rescate) m.refugio = [j.x, j.y];
   if (s.tipo === 'hongo') {
     j.vy = -(s.fuerza || 1350); j.estado = 'aire'; j.tAire = 9; j.flota = 0; s.vh = 900; s.pisada = m.t;
     ev(m, 'hongo', { s, x: j.x, y: j.y });
@@ -345,6 +349,11 @@ function moverJugador(m, e, dt) {
   const j = m.j, n = m.nivel, dentro = m.zonas;
   if (n.viaje) { if (m.terminado) { j.x += j.vx * dt; return; } moverCarro(m, e, dt); return; }
   if (j.viaje) { viajar(m, dt); return; }
+  if (m.rescate) {
+    const q = m.rescate; q.t -= dt;
+    if (e.rescate && j.estado !== 'colgado') { j.viaje = { t: 0, d: 0.9 + (j.y - q.y) / 1500, x0: j.x, y0: j.y, x1: q.x, y1: q.y - 12, yc: (j.y + q.y) / 2, tuca: 1 }; j.estado = 'aire'; j.sup = null; j.mira = Math.sign(q.x - j.x) || 1; m.rescate = null; m.rescates = (m.rescates || 0) + 1; ev(m, 'rescate', { x: j.x, y: j.y }); return; }
+    if (q.t <= 0) { m.rescate = null; m.refugio = j.sup?.tipo === 'rama' ? [j.x, j.y] : null; }
+  }
   if (m.resorte && j.estado === 'suelo' && j.sup.tipo === 'suelo' && Math.abs(j.x - n.resorte[0]) < 70) {
     const s = m.cima, f = m.altoFruta, ys = s ? s.p[0][1] : 1e9;
     // A la rama más alta que ya se pisó o, si se llegó más lejos, a la fruta más alta.
@@ -411,7 +420,7 @@ function moverJugador(m, e, dt) {
     j.plana = !!(n.ambiente.paraguas && e.salto && j.vy > 0 && j.rayo <= 0); if (j.plana) max = Math.min(max, 200);
     for (const z of dentro) {
       if (j.x < z.x || j.x > z.x + z.w || j.y - 40 < z.y || j.y - 40 > z.y + z.h) continue;
-      if (z.tipo === 'viento') { j.vx += (z.vx || 0) * dt; if (z.vy) { g += z.vy; max = 500; if (j.vy < -(z.tope || 620)) g = F.g * 0.4; } }
+      if (z.tipo === 'viento' && !z.apagado) { j.vx += (z.vx || 0) * dt; if (z.vy) { g += z.vy; max = 500; if (j.vy < -(z.tope || 620)) g = F.g * 0.4; } }
       if (z.tipo === 'agua') { g = 620; max = 210; j.vx *= 1 - 1.4 * dt; j.vy *= 1 - 1.6 * dt; if (j.tMemoria < F.memoria) { j.vy = j.y - 40 < z.y + 90 ? -1000 : -560; j.tMemoria = 9; ev(m, 'nada', { x: j.x, y: j.y }); } }
       if (z.tipo === 'burbuja') { g = -600; max = 200; if (j.vy < -330) j.vy = -330; }
     }
@@ -427,17 +436,17 @@ function moverJugador(m, e, dt) {
   if (j.estado === 'suelo') {
     const s = j.sup;
     if (s.p) {
-      const y = s.roto > 1 ? null : alturaEn(s, j.x);
+      const y = s.roto > 1 || s.cerrada ? null : alturaEn(s, j.x);
       // Un escalón más alto que la rodilla es pared
       if (y !== null && y < py - 26 && s.tipo === 'suelo') { j.x = px; j.vx = 0; }
       else if (y === null || y > py + 40) { j.estado = 'aire'; j.tAire = 0; j.sup = null; j.vy = 60; }
-      else j.y = y;
+      else { j.y = y; if (s.cinta) j.x += s.cinta * dt; }
     } else if (s.roto || j.x + F.ancho < s.x || j.x - F.ancho > s.x + s.w) { j.estado = 'aire'; j.tAire = 0; j.sup = null; j.vy = 60; }
     else j.y = s.y;
   }
   if (j.estado !== 'colgado') chocarBloques(m, px, py);
   for (const s of m.sup) {
-    if (s === j.sup || s.roto > 1) continue;
+    if (s === j.sup || s.roto > 1 || s.cerrada) continue;
     const y0 = alturaEn(s, px), y1 = alturaEn(s, j.x);
     if (y1 === null) continue;
     if (s.tipo === 'suelo' && j.y > y1 + 26 && (y0 === null || py <= y0 + 1)) { j.x = px; j.vx = 0; continue; }
@@ -498,6 +507,16 @@ function moverColgantes(m, dt) {
       j.vx += dx * 14 * dt; break;
     }
   }
+}
+
+// Si el coco iba a caer cerca de una caja, le atina: apuntar es soltarse más o menos encima.
+function punteria(m, x, y, vx) {
+  let mejor = vx, d = 210;
+  for (const b of m.bloques) {
+    if (!b.fragil || b.roto || b.y < y + 40 || b.y > y + 1100) continue;
+    const t = (Math.sqrt(14400 + 4600 * (b.y - y)) - 120) / 2300, cx = b.x + b.w / 2, e = Math.abs(x + vx * t - cx); if (e < d) { d = e; mejor = (cx - x) / t; }
+  }
+  return mejor;
 }
 
 function moverSueltas(m, dt) {
@@ -594,6 +613,9 @@ function moverRama(m, s, dt) {
   if (m.j.sup === s) { m.j.x += s.alt[0] * d; m.j.y += s.alt[1] * d; }
 }
 
+// Dónde va el ciclo de algo que late, de 0 a 1.
+export const fase = (m, p) => (m.t / p.per + (p.fase || 0)) % 1;
+
 export function paso(m, e, dt = DT) {
   const j = m.j;
   m.t += dt;
@@ -617,6 +639,7 @@ export function paso(m, e, dt = DT) {
 
   for (const s of m.sup) {
     if (s.alt) moverRama(m, s, dt);
+    if (s.pulso) { const c = fase(m, s.pulso) > s.pulso.abre; if (c !== !!s.cerrada) { s.cerrada = c; ev(m, c ? 'hojaCierra' : 'hojaAbre', { s }); } } // hoja gigante que se abre y se cierra
     if (s.flex || s.tipo === 'hongo') {
       const carga = j.sup === s ? 1500 * m.hab.peso : 0; if (!carga && !s.roto && Math.abs(s.hundido) < 0.01 && Math.abs(s.vh) < 0.1) { s.hundido = s.vh = 0; continue; }
       s.vh += (carga - 170 * s.hundido - 9 * s.vh) * dt; s.hundido += s.vh * dt;
@@ -628,6 +651,7 @@ export function paso(m, e, dt = DT) {
     }
   }
   for (const z of m.zonas) {
+    if (z.pulso) { const a = fase(m, z.pulso) > z.pulso.abre; if (a !== !!z.apagado) { z.apagado = a; if (!a) ev(m, 'geiser', { z }); } }
     if (z.tipo === 'espina' && j.invul <= 0 && Math.abs(j.x - z.x - z.w / 2) < z.w / 2 + 14 && j.y > z.y && j.y - 70 < z.y + z.h) golpear(m, z.x + z.w / 2, 1); // la espina cuesta una sola fruta
   }
 
@@ -677,7 +701,11 @@ function moverVigia(m, dt) {
   if (v.mira !== antes) ev(m, v.mira ? 'vigiaMira' : 'vigiaDuerme', {});
   if (v.mira && !antes) v.vuela = j.estado === 'aire'; else if (j.estado !== 'aire') v.vuela = false;
   const w = u - (v.per - v.abre), seMueve = j.estado === 'aire' ? !v.vuela : j.estado === 'suelo' && w > 0.4 && Math.abs(j.vx) > 60; // quien ya venía volando se salva
-  if (v.mira && w > 0.3 && seMueve && j.invul <= 0 && !j.viaje) { v.pillado = (v.pillado || 0) + 1; ev(m, 'pillado', {}); golpear(m, j.x + j.mira); }
+  if (v.mira && w > 0.3 && seMueve && j.invul <= 0 && !j.viaje) {
+    if (v.t < v.per) { if (!v.avisado) { v.avisado = 1; ev(m, 'pillado', { suave: 1 }); } return; } // la primera vez solo avisa
+    v.pillado = (v.pillado || 0) + 1; ev(m, 'pillado', {}); j.invul = 1.5; perderFrutas(m, 1); ev(m, 'golpe', { x: j.x, y: j.y - 40 });
+    if (j.estado === 'aire' && m.refugio && Math.abs(m.refugio[1] - j.y) < 900) j.viaje = { t: 0, d: 0.6, x0: j.x, y0: j.y, x1: m.refugio[0], y1: m.refugio[1] - 12, yc: Math.min(j.y, m.refugio[1]) - 160 }; else { j.estado = 'aire'; j.sup = null; j.vx = 0; j.vy = -420; j.tAire = 9; } // un susto en el sitio, no una caída
+  }
 }
 
 // Un jefe: sigue un recorrido, lanza cosas y pierde una vida con cada pisotón (o cocazo).
@@ -724,7 +752,7 @@ export function resultado(m) {
   const n = m.nivel;
   const tiempo = Math.max(0, Math.round((n.tiempo - m.tFin) * 20));
   const limpio = m.puaj === 0 ? 1000 : 0;
-  const puntos = m.puntos + tiempo + limpio, comidas = n.viaje ? m.colg.filter((c) => c.clase === 'fruta' && c.tomado).length : 0, pide = n.viaje ? Math.ceil(m.colg.filter((c) => c.clase === 'fruta' && !c.dorada).length * 0.6) : 0; // en los viajes la primera hoja se gana comiendo
+  const puntos = m.puntos + tiempo + limpio, comidas = n.viaje ? m.colg.filter((c) => c.clase === 'fruta' && c.tomado && !c.perdida).length : 0, pide = n.viaje ? Math.ceil(m.colg.filter((c) => c.clase === 'fruta' && !c.dorada).length * 0.6) : 0; // en los viajes la primera hoja se gana comiendo
   return { puntos, base: m.puntos, tiempo, limpio, comboMax: m.comboMax, zas: m.zas, segundos: m.tFin, puaj: m.puaj,
     doradas: m.doradas, casi: m.casi, pide, hojas: [comidas >= pide, m.totalDoradas ? m.doradas >= m.totalDoradas : m.puaj === 0, puntos >= n.meta] };
 }

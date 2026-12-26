@@ -101,6 +101,20 @@ export const SALAS = {
   burbujas(c) { const r = vacia(), x = X(c, 30), alto = 820; r.zonas.push({ tipo: 'burbuja', x: x - 170, h0: c.h + 20, h1: c.h + alto, w: 340 }); const F = altos(c.F); for (let i = 0; i < 4; i++) { r.frutas.push([elige(c.az, F), x + (i % 2 ? 1 : -1) * 120, c.h + 260 + i * 160]); if (c.V.length && i < 3) r.verduras.push([elige(c.az, c.V), x + (i % 2 ? -1 : 1) * 90, c.h + 350 + i * 160]); } r.doradas.push([x + c.lado * 330, c.h + 640]); return cierra(c, r, c.h + alto - 30, -c.lado); },
   // Espiral: una vuelta completa alrededor del tronco.
   espiral(c) { const r = vacia(), n = 6; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 1.7, t = elige(c.az, altos(c.F).filter((f) => f !== 'coco').concat('banana')); r.frutas.push([t, c.W / 2 + c.lado * Math.cos(a) * 185, c.h + 235 + i * 112]); } r.doradas.push([c.W / 2, c.h + 560]); if (c.V.length) r.verduras.push([elige(c.az, c.V), c.W / 2 + c.lado * 20, c.h + 420]); return cierra(c, r, c.h + 235 + n * 112 - 30, c.lado); },
+  // Cintas del mercado: dos pisos que se mueven solos, uno para cada lado, con la fruta colgada encima.
+  cintas(c) { const r = vacia(), v = 150 + c.d * 90, F = altos(c.F), h = c.h + 335; r.frutas.push(['banana', X(c, 270), c.h + 235]);
+    r.ramas.push([180, h, c.W - 180, h + 2, { cinta: c.lado * v, arco: 0 }]); for (const u of [200, -40, -290]) r.frutas.push([elige(c.az, F), X(c, u), h + 240]);
+    if (c.V.length) r.verduras.push([elige(c.az, c.V), X(c, 80), h + 190], [elige(c.az, c.V), X(c, -165), h + 190]); r.frutas.push(['banana', X(c, -210), h + 365]);
+    const h2 = h + 470; r.ramas.push([X(c, -150) - 260, h2, X(c, -150) + 260, h2 + 2, { cinta: -c.lado * v, arco: 0 }]); r.frutas.push([elige(c.az, F), X(c, -60), h2 + 240], [elige(c.az, F), X(c, 120), h2 + 350]); r.doradas.push([X(c, 390), h + 330]); return cierra(c, r, h2 + 430, c.lado); },
+  // Géiseres: el chorro sale y se apaga. Se espera al borde, se entra cuando sopla y se suelta uno arriba.
+  geiser(c) { const r = vacia(), F = altos(c.F), per = 3.4 - c.d * 0.6; let h = c.h, s = c.lado;
+    for (let i = 0; i < 2; i++) { const x = c.W / 2 + s * 150; r.zonas.push({ tipo: 'viento', geiser: 1, x: x - 95, h0: h + 6, h1: h + 560, w: 190, vy: -5600, tope: 720, pulso: { per, abre: 0.52, fase: i * 0.5 } }); r.frutas.push(['banana', x + s * 190, h + 235], [elige(c.az, F), x - s * 180, h + 400], [elige(c.az, F), x + s * 150, h + 520]); if (c.V.length) r.verduras.push([elige(c.az, c.V), x, h + 660]);
+      if (!i) { h += 610; r.ramas.push([c.W / 2 - s * 40 - 300, h, c.W / 2 - s * 40 + 300, h + 6]); s = -s; } }
+    r.doradas.push([X(c, 390), c.h + 640]); return cierra(c, r, h + 590, s); },
+  // Hojas gigantes que se abren y se cierran: hay que llegar cuando están abiertas.
+  hojas(c) { const r = vacia(), F = altos(c.F).filter((f) => f !== 'coco'), f2 = F.length ? F : ['banana'], per = 5 - c.d; let h = c.h, s = c.lado; r.frutas.push([elige(c.az, f2), X(c, 230), h + 235]);
+    for (let i = 0; i < 4; i++) { h += 285; const x = c.W / 2 + s * 90; r.ramas.push([x - 150, h, x + 150, h + 2, { arco: 0, pulso: { per, abre: 0.66, fase: (i % 2) * 0.5 } }]); s = -s; r.frutas.push([elige(c.az, f2), c.W / 2 + s * 60, h + 235]); }
+    if (c.V.length) r.verduras.push([elige(c.az, c.V), X(c, 330), c.h + 620], [elige(c.az, c.V), X(c, -330), c.h + 900]); r.doradas.push([X(c, -330), c.h + 560]); return cierra(c, r, h + 300, s); },
   // Cortina: una fila de verduras que sube y baja dejando huecos.
   cortina(c) { const r = vacia(), V = c.V.length ? c.V : ['pepino'], F = altos(c.F); r.frutas.push([elige(c.az, F), X(c, 260), c.h + 235], ['mango', X(c, 170), c.h + 360], ['mango', X(c, -230), c.h + 370], [elige(c.az, F), X(c, -200), c.h + 500], [elige(c.az, F), X(c, -80), c.h + 640]);
     for (let i = 0; i < 3; i++) r.verduras.push([V[i % V.length], X(c, 70 - i * 80), c.h + 540, { mov: { ay: 110, per: 3.4, fase: i * 0.33 } }]); r.doradas.push([X(c, -380), c.h + 420]); return cierra(c, r, c.h + 720, -c.lado); },

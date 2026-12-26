@@ -45,7 +45,7 @@ if (process.send) {
     if (!mejor) { process.send({ z, i, falla: nota }); return; }
     const { d, bien, s, firme } = mejor, med = bien[Math.floor(bien.length / 2)];
     d.tiempo = Math.round(bien[0].m.tFin * 1.5 + 20); d.meta = Math.ceil((Math.max(...bien.map((r) => resultado(r.m).puntos)) * 1.05) / 500) * 500;
-    if (d.modo === 'vuelos') d.vuelos = Math.ceil(Math.min(...bien.map((r) => r.m.vuelos)) * 1.15) + 1;
+    if (d.modo === 'vuelos') d.vuelos = Math.max(Math.ceil(Math.min(...bien.map((r) => r.m.vuelos)) * 1.25) + 2, d.frutas.length + Math.max(2, 7 - z));
     if (d.modo === 'carrera') { // el rival repite el recorrido de un robot, un poco más lento
       const n = nivel(d), m = crearMundo(n), P = [], fr = n.colgantes.filter((c) => c.clase === 'fruta' && !c.extra).length; let k = 0; for (const e of med.cinta) { paso(m, e); m.eventos.length = 0; if (k++ % 15 === 0) P.push(Math.round(m.j.x), Math.round(m.j.y), m.j.estado === 'colgado' ? 2 : m.j.estado === 'suelo' ? 1 : 0); if (m.terminado) break; } // Va más rápido que el mejor robot: ganarle cuesta, pero perder solo quita una hoja.
       const t = Math.round(Math.max(28, Math.min(bien[0].m.tFin * 0.95, fr * 3))); d.rival = { p: P, t, v: Math.max(1, m.tFin / t) };

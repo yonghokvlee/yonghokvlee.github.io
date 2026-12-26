@@ -56,7 +56,7 @@ export class Marioneta {
         ? { brazo_i: 2.3, brazo_d: -2.3, pierna_i: 0.5, pierna_d: -0.35, cuerpo: 0.05, cola: 0.7, curva: 0.05, oreja_i: 0.25, oreja_d: 0.25, ey: 1.06, ex: 0.96 }
         : { brazo_i: 1.9 + S(t * 22) * 0.35, brazo_d: -1.9 - S(t * 22) * 0.35, pierna_i: 0.35 + S(t * 14) * 0.2, pierna_d: -0.35 - S(t * 14) * 0.2, cola: -0.7, curva: -0.1, oreja_i: -0.45 * k, oreja_d: 0.4 * k, ey: 1.03, ex: 0.98 });
       cara = sube ? 'feliz' : e.vy > 800 ? 'guau' : 'normal'; vel = 20;
-      m.giro = e.giro || 0;
+      m.cuerpo += Math.min(0.22, Math.abs(e.vx || 0) * 0.0004); m.pierna_i += Math.min(0.4, Math.abs(e.vx || 0) * 0.0007); m.giro = e.giro || 0;
     } else if (e.estado === 'colgado') {
       arriba = true; const w = S(t * 5);
       Object.assign(m, { pierna_i: 0.25 + w * 0.3 - e.vx * 0.0012, pierna_d: -0.25 + w * 0.3 - e.vx * 0.0012, cuerpo: -e.vx * 0.0007, cabeza: w * 0.04 + (e.ex || 0) * 0.1, cola: 0.3 + w * 0.3, curva: 0.08 + w * 0.05, ey: 1 + Math.max(-0.06, Math.min(0.14, e.vy * 0.00028)), oreja_i: w * 0.12, oreja_d: w * 0.12 });
