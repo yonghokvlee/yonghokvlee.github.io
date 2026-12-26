@@ -8,6 +8,7 @@
   const poner = (...x) => { vista.replaceChildren(...x.flat().filter(Boolean)); window.scrollTo(0, 0); };
   const pieCon = (...x) => { pie.hidden = !x.length; pie.replaceChildren(el("div", { class: "ancho" }, ...x)); if (!x.length) pie.replaceChildren(); document.documentElement.style.setProperty("--pie", (x.length ? pie.offsetHeight : 0) + "px"); };
   let avisoT = 0; const aviso = (s, ms = 3500, boton) => { const a = $("aviso"); a.replaceChildren(s, ...(boton ? [el("button", { textContent: boton[0], onclick: () => { a.classList.remove("ver"); boton[1](); } })] : [])); a.classList.toggle("toca", !!boton); a.classList.add("ver"); clearTimeout(avisoT); avisoT = setTimeout(() => a.classList.remove("ver"), ms); };
+  const quitaAviso = () => $("aviso").classList.remove("ver");
   const motivo = (e) => { const k = "e_" + (e && e.code || ""); return TEXTOS.T.es[k] ? t(k) : t("e_otro", { e: String(e && e.message || e).slice(0, 120) }); };
   const atras = (f) => { const b = $("atras"); b.hidden = !f; b.setAttribute("aria-label", t("volver")); b.replaceChildren(icono("atras")); b.onclick = f; if (f && !tope && self === top) { tope = true; history.pushState({ fe: 1 }, ""); } };
   let tope = false; addEventListener("popstate", () => { if (!tope) return; tope = false; const b = $("atras"); if (!$("visor").hidden) { $("visor").hidden = true; tope = true; history.pushState({ fe: 1 }, ""); } else if (!b.hidden && b.onclick) b.onclick(); else history.back(); });
@@ -19,25 +20,25 @@
   for (const [k, v] of Object.entries(TEXTOS.NOMBRES)) $("idioma").append(el("option", { value: k, textContent: v }));
 
   // ---------- 글자 읽는 작업자 ----------
-  let obrero = null, turno = 0; const espera = new Map(); let alBajar = () => {}, alLeer = () => {}, alVer = () => {};
+  let obrero = null, turno = 0; const espera = new Map(); let alBajar = () => {}, alCoreano = () => {};
   function trabajador() {
     if (obrero) return obrero;
     obrero = new Worker("lector.js", { type: "module" });
     const caer = (msg) => { for (const p of espera.values()) p.no(new Error(msg)); espera.clear(); obrero && obrero.terminate(); obrero = null; };
     obrero.onerror = (e) => { e.preventDefault(); caer(e.message || "worker"); };
     obrero.onmessage = ({ data: m }) => {
-      if (m.t === "bajando") { alBajar(m.n / m.de); lector(m.n / m.de); } else if (m.t === "listo") { alBajar(1); lector(1); try { localStorage.setItem("fe.lector", "1"); } catch { /* 저장이 막힌 기기 */ } } else if (m.t === "leyendo") alLeer(m.p); else if (m.t === "cajas" || m.t === "leidas" || m.t === "giro") alVer(m); else if (m.t === "coreano") alLeer(-1);
+      if (m.t === "bajando") { alBajar(m.n / m.de); lector(m.n / m.de); } else if (m.t === "listo") { alBajar(1); lector(1); try { localStorage.setItem("fe.lector", "1"); } catch { /* 저장이 막힌 기기 */ } } else if (m.t === "leyendo" || m.t === "cajas" || m.t === "leidas" || m.t === "giro") espera.get(m.id)?.ver?.(m); else if (m.t === "coreano") alCoreano();
       else if (m.t === "leido") { espera.get(m.id)?.ok(m.cajas); espera.delete(m.id); }
       else if (m.t === "error") { if (m.id === undefined) return; espera.get(m.id)?.no(new Error(m.msg)); espera.delete(m.id); }
     };
     return obrero;
   }
   // 첫 화면에서 읽기 도구를 받는 중이면 얼마나 받았는지 보여 준다. 아직 안 받았으면 크기를 미리 알린다
-  let recibido = 0; const MB = 31;
-  function lector(p) { recibido = p; const e = $("lector"); if (!e) return; let antes = false; try { antes = !!localStorage.getItem("fe.lector"); } catch { /* 저장이 막힌 기기 */ } if (p >= 1 && !e.hidden && e.firstChild.textContent) e.classList.add("fin"); else e.hidden = p >= 1 || antes; if (e.classList.contains("fin")) return; e.firstChild.textContent = p ? t("preparando", { n: Math.min(99, Math.floor(p * 100)) }) : t("pesa", { n: MB }); e.lastChild.hidden = !p; e.lastChild.firstChild.style.width = p * 100 + "%"; }
+  let recibido = 0; const MB = 17; // 서버가 압축해서 보내는 실제 양. 푼 크기는 31MB
+  function lector(p) { recibido = p; const e = $("lector"); if (!e) return; let antes = false; try { antes = !!localStorage.getItem("fe.lector"); } catch { /* 저장이 막힌 기기 */ } if (p >= 1 && !e.hidden && e.firstChild.textContent) e.classList.add("fin"); else e.hidden = false; if (e.classList.contains("fin")) return; if (p >= 1 || antes) { e.firstChild.textContent = enPc() ? "" : t("variasF"); e.lastChild.hidden = true; e.hidden = enPc(); return; } e.firstChild.textContent = p ? t("preparando", { n: Math.min(99, Math.floor(p * 100)) }) : t("pesa", { n: MB }); e.lastChild.hidden = !p; e.lastChild.firstChild.style.width = p * 100 + "%"; }
   // 데이터 요금이 들지 않을 때(와이파이나 컴퓨터)만 첫 화면 뒤에 스스로 받는다
   const gratis = () => { const c = navigator.connection || {}; if (c.saveData) return false; return /^(wifi|ethernet)$/.test(c.type || "") || (c.type !== "cellular" && matchMedia("(pointer:fine)").matches); };
-  const pedir = (m) => new Promise((ok, no) => { m.id = ++turno; espera.set(m.id, { ok, no }); trabajador().postMessage(m); });
+  const pedir = (m, ver) => new Promise((ok, no) => { m.id = ++turno; espera.set(m.id, { ok, no, ver }); trabajador().postMessage(m); });
   const preparar = () => { try { trabajador().postMessage({ t: "preparar" }); } catch { /* 읽을 때 다시 알린다 */ } };
   const imagenDe = (c) => { const d = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, c.width, c.height); return { data: d.data, width: d.width, height: d.height }; };
 
@@ -81,7 +82,7 @@
     const zona = pc ? el("div", { class: "zona" }, donde, subir, el("p", { class: "ayuda", textContent: t("pegue") }), carga) : null;
     const seguro = el("p", { class: "seguro" }, icono("candado"), el("span", { textContent: t("seguro", { a: aparato() }) })), enlaces = el("nav", { class: "pri" }, !con && el("button", { id: "b-muestra", class: "plano", textContent: t("muestra"), onclick: muestra }), el("button", { id: "b-como", class: "plano", textContent: t("como"), onclick: () => intro() }), el("button", { id: "b-privacidad", class: "plano", textContent: PRIVACIDAD.P[S.lang][0], onclick: privacidad }));
     // 확인하다 만 서류와 아직 안 본 사진은 한 곳에서 이어서 한다
-    const n = S.cola.length + (S.borrador ? 1 : 0), medio = n ? el("div", { class: "nota" }, el("b", { textContent: S.borrador && n === 1 ? t("borrador") : t("enCola", { n }) }), el("div", { class: "fichas" }, el("button", { id: S.borrador ? "b-seguir" : "b-cola", class: "si", textContent: t("continuar"), onclick: () => (S.borrador ? retomar() : sigueCola(S.cola.shift())) }), el("button", { id: "b-tirar", textContent: t("descartar"), onclick: (e) => { const b = e.currentTarget; if (n > 1 && !b.dataset.si) { b.dataset.si = 1; b.textContent = t("vaciarSi", { n }); return; } soltar(); S.cola = []; guardarCola(); inicio(); } }))) : null;
+    const n = S.cola.length + (S.borrador ? 1 : 0), medio = n ? el("div", { class: "nota" }, el("b", { textContent: S.borrador && n === 1 ? t("borrador") : t("enCola", { n }) }), el("div", { class: "fichas" }, el("button", { id: S.borrador ? "b-seguir" : "b-cola", class: "si", textContent: t("continuar"), onclick: () => (S.borrador ? retomar() : sigueCola(S.cola.shift())) }), el("button", { id: "b-tirar", textContent: t("descartar"), onclick: (e) => { const b = e.currentTarget; if (n > 1 && !b.dataset.si) { b.dataset.si = 1; b.textContent = t("vaciarSi", { n }); return; } soltar(); S.cola = []; S.tanda = null; guardarCola(); inicio(); } }))) : null;
     const viejos = con ? S.hist.filter((h) => !h.doc) : S.hist, lista = viejos.length ? [el("h2", { textContent: t("recientes") }), el("ul", { class: "lista" }, viejos.slice(0, 5).map(filaHist))] : [];
     poner(con ? el("div", { class: "casa" }, el("div", { class: "ancho" }, B.resumen(), medio, zona, B.buscador()), B.archivo(), el("div", { class: "ancho" }, B.recientes(), lista, seguro, enlaces))
       : el("div", { class: "casa nueva" }, el("div", { class: "ancho" }, el("h1", { textContent: t("lema", { a: aparato() }) }), medio, zona), dibujo(), el("div", { class: "ancho" }, lista, enlaces)));
@@ -170,30 +171,46 @@
   async function muestra() { preparar(); try { const r = await fetch("ejemplo.jpg"); procesar(await r.blob(), { muestra: true }); } catch (e) { aviso(motivo(e)); } }
   async function recibir(files) {
     const f = []; for (const x of files) { if (!PDFS.es(x)) { f.push({ blob: x }); continue; } aviso(t("abriendoPdf"), 60000); try { let de = 0; f.push(...await PDFS.paginas(x, (n, m, todas) => { de = todas; if (m > 1) aviso(t("pdfPag", { n, m }), 60000); })); if (de > 100) aviso(t("pdfLargo", { n: 100, m: de }), 12000); else $("aviso").classList.remove("ver"); } catch (e) { console.error(e); aviso(t(e && e.name === "PasswordException" ? "pdfClave" : "pdfMalo")); } }
-    if (!f.length) return; if (S.r && S.repite === S.r) soltar(); else apartar(); S.repite = null; S.cola = f.slice(1).concat(S.leyendo || [], S.cola); S.leyendo = null; sigueCola(f[0]);
+    if (!f.length) return; if (S.perdida) { S.perdida = false; S.tanda && S.tanda.malas.pop(); } // 못 읽은 사진을 다시 찍은 것
+    if (S.leyendo || S.mas) { S.mas = false; if (S.leyendo || S.r) { S.cola.push(...f); guardarCola(); S.contar && S.contar(); if (S.r) { pintaTodo(S.r); adelantar(); } return aviso(t("agregada", { n: f.length })); } }
+    if (S.r && S.repite === S.r) soltar(); else apartar(); S.repite = null; S.cola = f.slice(1).concat(S.leyendo || [], S.cola); S.leyendo = null; sigueCola(f[0]);
   }
-  const sigueCola = (x) => { if (x.r) { S.borrador = { blob: x.blob, r: x.r }; G.poner("borrador", S.borrador); guardarCola(); return retomar(); } S.leyendo = x; guardarCola(); return procesar(x.blob, x); };
-  // 확인하는 동안 다음 장을 미리 읽어 둔다. 여러 장을 이어서 넣을 때 기다리지 않는다
-  function adelantar() {
-    const x = S.cola[0]; if (!x || x.r || x.cajas || x.pronto) return;
-    x.pronto = (async () => { const img = imagenDe(await lienzo(x.blob)); alLeer = () => {}; alVer = (m) => { if (m.t === "giro") x.giro = m.g; }; return pedir({ t: "leer", img }); })(); x.pronto.catch(() => { x.pronto = null; });
+  const sigueCola = (x) => { S.tanda = S.tanda || { docs: 0, filas: 0, malas: [], sitios: new Map(), sin: new Set() }; if (x.r) { S.borrador = { blob: x.blob, r: x.r }; G.poner("borrador", S.borrador); guardarCola(); return retomar(); } S.leyendo = x; guardarCola(); return procesar(x.blob, x); };
+  // 확인하는 동안 남은 사진을 차례로 미리 읽어 둔다. 여러 장을 이어서 넣을 때 기다리지 않는다
+  let adelante = false;
+  async function adelantar() {
+    if (adelante) return; adelante = true;
+    try {
+      for (let x; (x = S.cola.find((y) => !y.r && !y.cajas && !y.pronto && !y.fallo));) {
+        x.pronto = (async () => pedir({ t: "leer", img: imagenDe(await lienzo(x.blob)) }, (m) => { if (m.t === "giro") x.giro = m.g; x.ver && x.ver(m); }))();
+        try { await x.pronto; } catch { x.pronto = null; x.fallo = true; }
+      }
+    } finally { adelante = false; }
   }
+  // 여러 장을 이어서 넣는 동안의 셈. 장마다 결과 화면에 멈추지 않고 마지막에 한 번 보여 준다
+  const enTanda = () => S.tanda && (S.tanda.docs + S.tanda.malas.length + S.cola.length > 0);
+  const numero = () => S.tanda.docs + S.tanda.malas.length + 1, cuantos = () => numero() + S.cola.length;
   let corrida = 0;
   async function procesar(blob, op) {
     const yo = ++corrida, sigue = () => yo === corrida; S.donde = null; S.foto = null;
-    const salir = () => { corrida++; if (S.leyendo) { S.cola.unshift(S.leyendo); S.leyendo = null; } inicio(); }; atras(salir); pieCon(); let leidas = 0;
-    const caja = el("div", { class: "leer" }), barra = el("i"), que = el("h2", { textContent: t("leyendo") }), sub = el("p", { class: "ayuda", textContent: t("privado", { a: aparato() }) });
-    poner(caja, el("div", { class: "ancho" }, que, el("div", { class: "avance" }, barra), sub));
-    alBajar = (p) => { if (!sigue()) return; if (p < 1) { que.textContent = t("bajando"); barra.style.width = p * 100 + "%"; } else { que.textContent = t("leyendo"); barra.style.width = "4%"; } };
-    alLeer = (p) => { if (!sigue()) return; if (p < 0) que.textContent = t("coreano"); else { que.textContent = leidas && qs.length ? t("leyendoN", { n: leidas, m: qs.length }) : t("leyendo"); barra.style.width = 12 + p * 80 + "%"; } }; let qs = [];
+    const salir = () => { corrida++; S.contar = null; if (S.leyendo) { S.cola.unshift(S.leyendo); S.leyendo = null; } inicio(); }; atras(salir); let leidas = 0, bajo = false, desde = 0;
+    const caja = el("div", { class: "leer" }), barra = el("i"), cual = el("p", { class: "ayuda", id: "cual" }), que = el("h2", { textContent: t("leyendo") }), sub = el("p", { class: "ayuda", textContent: t("privado", { a: aparato() }) }), espero = el("div", { id: "espero" });
+    S.contar = () => { cual.textContent = !op.muestra && enTanda() && cuantos() > 1 ? t("docDe", { n: numero(), m: cuantos() }) : ""; cual.hidden = !cual.textContent; }; S.contar();
+    if (op.muestra) pieCon(); else pieCon(el("button", { id: "b-otramas", class: "seg", onclick: () => { S.mas = true; $(enPc() ? "galeria" : "camara").click(); } }, icono(enPc() ? "imagen" : "camara"), t(enPc() ? "subirMas" : "otraMas")));
+    poner(caja, el("div", { class: "ancho" }, cual, que, el("div", { class: "avance" }, barra), sub, espero));
+    // 처음 받는 동안: 남은 양과 시간, 그리고 다 되면 어떤 엑셀이 되는지
+    alBajar = (p) => { if (!sigue()) return; if (p >= 1) { que.textContent = t("leyendo"); barra.style.width = "4%"; sub.textContent = t("privado", { a: aparato() }); espero.replaceChildren(); caja.classList.remove("espera"); return; }
+      if (!bajo) { bajo = true; caja.classList.add("espera"); desde = performance.now() - 1; S.p0 = p; que.textContent = t("bajando"); const [, , filas] = FILAS[S.lang]; espero.replaceChildren(el("h3", { textContent: t("asiQueda") }), hojita(EJEMPLO[S.lang], filas.map((f) => f.map((v) => v.replace(/^Q /, ""))), 2)); }
+      barra.style.width = p * 100 + "%"; const seg = (performance.now() - desde) / 1000, falta = seg > 1.5 && p > S.p0 ? Math.ceil(seg / (p - S.p0) * (1 - p) / 5) * 5 : 0; sub.textContent = t("vaPor", { n: Math.round(p * MB), m: MB }) + (falta ? " " + (falta > 90 ? t("faltaMin", { n: Math.ceil(falta / 60) }) : t("faltaSeg", { n: falta })) : ""); };
+    alCoreano = () => { if (sigue()) que.textContent = t("coreano"); }; let qs = [];
     try {
       const c = await lienzo(blob); if (!sigue()) return; S.foto = c; let vis = mini(c), lz = vis.getContext("2d"), kv = vis.width / c.width, giro = 0; caja.append(vis);
       // 찾은 글자 줄을 표시하고, 읽은 줄은 불을 켠다
       const marca = (q, lleno) => { lz.beginPath(); q.forEach(([x, y], i) => (i ? lz.lineTo(x * kv, y * kv) : lz.moveTo(x * kv, y * kv))); lz.closePath(); if (lleno) { lz.fillStyle = "#1b3a9e33"; lz.fill(); } lz.strokeStyle = "#1b3a9e"; lz.lineWidth = lleno ? 1.5 : .75; lz.stroke(); };
-      if (!op.pronto) alVer = (m) => { if (!sigue()) return; if (m.t === "giro") { giro = m.g; S.foto = girar(c, giro); const v = mini(S.foto); vis.replaceWith(v); vis = v; lz = v.getContext("2d"); kv = v.width / S.foto.width; } else if (m.t === "cajas") { qs = m.q; qs.forEach((q) => marca(q)); } else { leidas += m.i.length; m.i.forEach((i) => qs[i] && marca(qs[i], true)); } };
-      const img = imagenDe(c), luz = brillo(img); let cajas = op.cajas || (op.pronto ? await op.pronto : await pedir({ t: "leer", img })); if (!sigue()) return; if (op.pronto && op.giro) { giro = op.giro; S.foto = girar(c, giro); } que.textContent = t("casi");
+      const ver = (m) => { if (!sigue()) return; if (m.t === "leyendo") { que.textContent = leidas && qs.length ? t("leyendoN", { n: leidas, m: qs.length }) : t("leyendo"); barra.style.width = 12 + m.p * 80 + "%"; } else if (m.t === "giro") { giro = m.g; S.foto = girar(c, giro); const v = mini(S.foto); vis.replaceWith(v); vis = v; lz = v.getContext("2d"); kv = v.width / S.foto.width; } else if (m.t === "cajas") { qs = m.q; qs.forEach((q) => marca(q)); } else { leidas += m.i.length; m.i.forEach((i) => qs[i] && marca(qs[i], true)); } }; op.ver = op.giro ? null : ver;
+      const img = imagenDe(c), luz = brillo(img); let cajas = op.cajas || (op.pronto ? await op.pronto : await pedir({ t: "leer", img }, ver)); if (!sigue()) return; if (op.pronto && op.giro && !giro) { giro = op.giro; S.foto = girar(c, giro); } que.textContent = t("casi");
       const de = async (d) => { await DIRECTO.refrescar(d); const desc = d ? descDe(d) : TABLA.nuevo(cajas, t("columnas")), mem = (d && await G.leer("mem." + d.id)) || {}; mem.dateOrder = mem.dateOrder || await G.leer("fechas"); return { d, desc, mem, m: TABLA.map(cajas, desc, mem) }; };
-      let { d, desc, mem, m } = await de(op.muestra ? null : S.destino); if (!op.cajas && m.want && m.want.length) { cajas = cajas.concat(await pedir({ t: "releer", quads: m.want })); if (!sigue()) return; m = TABLA.map(cajas, desc, mem); }
+      let { d, desc, mem, m } = await de(op.muestra ? null : S.destino); if (!op.cajas && m.want && m.want.length) { cajas = cajas.concat(await pedir({ t: "releer", img: imagenDe(S.foto), quads: m.want })); if (!sigue()) return; m = TABLA.map(cajas, desc, mem); }
       const vale = () => m.rows.length && desc.columns.length && m.rows.some((r) => Object.values(r).some((x) => x.text)), tipo = ARCHIVO.tipo(cajas.map((c) => c.text), "es");
       const pocas = () => (m.table ? m.header.filter((h) => h.col).length < Math.min(m.header.filter((h) => h.label).length, editables(desc).length) * .5 : false), rotulos = () => (m.table ? m.header.map((h) => h.label) : []);
       // 쓰던 엑셀과 종류가 다른 서류면 섞지 않는다. 더 맞는 엑셀이나 새 엑셀로 옮기고, 되돌리는 버튼을 보여 준다
@@ -207,13 +224,13 @@
       if (!op.muestra) blancos(m, desc.columns);
       S.r = nuevaRevision({ mejor: mejor ? mejor.id : "", cambio, otro: !!d && pocas(), m, desc, cajas, mem, destino: d, muestra: !!op.muestra, pega: op.cajas ? "" : luz < 55 ? "oscura" : med < 15 ? "lejos" : conf < .8 ? "borrosa" : "" });
       if (giro) blob = await new Promise((ok) => S.foto.toBlob(ok, "image/jpeg", .92)); if (!sigue()) return;
-      S.blob = blob; S.leyendo = null; await guardarBorrador(true); guardarCola(); revisar(); adelantar();
+      S.contar = null; S.blob = blob; S.leyendo = null; await guardarBorrador(true); guardarCola(); revisar(); adelantar();
     } catch (e) { if (sigue()) { console.error(e); const red = !navigator.onLine || /worker|download|fetch|network|import/i.test(String(e && e.message)); if (red) { if (S.leyendo) S.cola.unshift(S.leyendo); nada(t("sinRed"), t("sinRedT")); } else nada(/^image$/.test(e && e.message || "") ? t("noFoto") : motivo(e)); guardarCola(); } }
   }
   const girar = (c, g) => { const o = document.createElement("canvas"), v = g % 180; o.width = v ? c.height : c.width; o.height = v ? c.width : c.height; const x = o.getContext("2d", { willReadFrequently: true }); x.translate(o.width / 2, o.height / 2); x.rotate(g * Math.PI / 180); x.drawImage(c, -c.width / 2, -c.height / 2); return o; };
   const mini = (c) => { const k = Math.min(1, 900 / Math.max(c.width, c.height)), o = document.createElement("canvas"); o.width = c.width * k; o.height = c.height * k; o.getContext("2d").drawImage(c, 0, 0, o.width, o.height); return o; };
   const brillo = (g) => { let s = 0, n = 0; for (let i = 0; i < g.data.length; i += 4 * 997) { s += g.data[i] * .3 + g.data[i + 1] * .6 + g.data[i + 2] * .1; n++; } return s / n; };
-  function nada(detalle, titulo) { S.leyendo = null; S.donde = null; guardarCola(); atras(inicio); const x = S.cola[0]; poner(el("div", { class: "ancho" }, el("h2", { textContent: titulo || t("nada") }), el("p", { textContent: detalle || t("nadaSub") }), x ? el("button", { id: "b-salta", class: "gran", textContent: titulo ? t("reintentar") : t("siguienteN", { n: S.cola.length }), onclick: () => sigueCola(S.cola.shift()) }) : null, el("button", { class: x ? "seg" : "gran", textContent: t("otra"), onclick: () => $("camara").click() }), el("button", { class: "seg", textContent: t("elegir"), onclick: () => $("galeria").click() }))); }
+  function nada(detalle, titulo) { S.contar = null; if (S.leyendo && S.tanda && !titulo) { S.tanda.malas.push(S.leyendo.blob); S.perdida = true; } S.leyendo = null; S.donde = null; guardarCola(); atras(inicio); pieCon(); const x = S.cola[0]; poner(el("div", { class: "ancho" }, el("h2", { textContent: titulo || t("nada") }), el("p", { textContent: detalle || t("nadaSub") }), x ? el("button", { id: "b-salta", class: "gran", textContent: titulo ? t("reintentar") : t("siguienteN", { n: S.cola.length }), onclick: () => { S.perdida = false; sigueCola(S.cola.shift()); } }) : S.tanda && S.tanda.docs ? el("button", { id: "b-fin", class: "gran", textContent: t("verGuardado"), onclick: finTanda }) : null, el("button", { class: x || S.tanda && S.tanda.docs ? "seg" : "gran", textContent: t("otra"), onclick: () => $("camara").click() }), el("button", { class: "seg", textContent: t("elegir"), onclick: () => $("galeria").click() }))); }
 
   // ---------- 확인 ----------
   const editables = (desc) => desc.columns.filter((c) => c.type !== "formula" && !c.seq);
@@ -406,9 +423,9 @@
     const r = S.r; S.donde = revisar; atras(() => { clearTimeout(borradorT); Promise.resolve(guardarBorrador(true)).then(leerBorrador).then(inicio); });
     const vacias = r.cols.filter((c) => esVacia(r, c)), mejor = r.mejor && S.destinos.find((x) => x.id === r.mejor), L = preguntaLugar(r), puede = L.length && r.destino.tipo !== "pc" && r.destino.bytes && !r.desc.table;
     const nd = r.destino ? corto(r.destino.nombre) : corto(nombreNuevo(ARCHIVO.tipo(r.cajas.map((c) => c.text), S.lang))), chapa = el("p", { class: "chapa " + colorDe(nd) }, el("span", { textContent: nd }), !r.destino && !r.muestra ? el("small", { textContent: t("nuevaC") }) : null);
-    poner(ladoFoto(r), el("div", { class: "ancho amplio" }, el("div", { class: "cabeza" }, el("h2", { textContent: t("revisar") }), chapa),
+    poner(ladoFoto(r), el("div", { class: "ancho amplio" }, !r.muestra && S.tanda && cuantos() > 1 ? el("p", { class: "ayuda", id: "cual", textContent: t("docDe", { n: numero(), m: cuantos() }) }) : null, el("div", { class: "cabeza" }, el("h2", { textContent: t("revisar") }), chapa),
       r.pega ? el("div", { class: "nota" }, el("b", { textContent: t(r.pega) }), el("div", { class: "fichas" }, el("button", { textContent: t("otra"), onclick: () => otraFoto("camara") }), el("button", { class: "si", textContent: t("seguir"), onclick: () => { r.pega = ""; pintaTodo(r); } }))) : null,
-      r.cambio && !r.vistoCambio ? el("div", { class: "nota" }, el("b", { textContent: t(r.destino ? "seFueA" : "seFueNuevo", { f: r.destino ? r.destino.nombre : "", v: (S.destinos.concat(S.enlaces).find((x) => x.id === r.cambio.id) || {}).nombre || "" }) }), r.cambio.sirve ? el("div", { class: "fichas" }, el("button", { id: "b-volver", textContent: t("mejorAhi"), onclick: () => volverA(r) })) : null) : null,
+      r.cambio && !r.vistoCambio && !(S.destinos.find((x) => x.id === r.cambio.id) || {}).propio ? el("div", { class: "nota" }, el("b", { textContent: t(r.destino ? "seFueA" : "seFueNuevo", { f: r.destino ? r.destino.nombre : "", v: (S.destinos.concat(S.enlaces).find((x) => x.id === r.cambio.id) || {}).nombre || "" }) }), r.cambio.sirve ? el("div", { class: "fichas" }, el("button", { id: "b-volver", textContent: t("mejorAhi"), onclick: () => volverA(r) })) : null) : r.cambio && !r.vistoCambio && r.cambio.sirve ? el("p", { class: "tambien" }, el("span", { textContent: t("aparte", { v: corto((S.destinos.find((x) => x.id === r.cambio.id) || {}).nombre || "") }) + " " }), el("button", { id: "b-volver", class: "plano", textContent: t("mejorAhi"), onclick: () => volverA(r) })) : null,
       mejor ? el("div", { class: "nota" }, el("b", { textContent: t("otroMejor", { f: mejor.nombre }) }), el("div", { class: "fichas" }, el("button", { id: "b-mejor", textContent: t("otroAhi"), onclick: () => aOtro(r, mejor) }), el("button", { class: "si", textContent: t("esteNo"), onclick: () => { r.mejor = ""; r.otro = false; pintaTodo(r); } }))) : r.otro ? el("div", { class: "nota" }, el("b", { textContent: t("otroTipo", { f: nombreDestino(r.destino) }) }), el("div", { class: "fichas" }, el("button", { id: "b-otro", textContent: t("otroNuevo"), onclick: () => aNuevo(r) }), el("button", { class: "si", textContent: t("esteNo"), onclick: () => { r.otro = false; pintaTodo(r); } }))) : null,
       L.length ? el("div", { class: "nota", id: "lugar" }, el("b", { textContent: t("sobra", { l: L.join(", ") }) }), el("div", { class: "fichas" }, puede ? el("button", { id: "b-columnas", class: "si", textContent: t("ponerCols", { n: L.length }), onclick: () => ponerColumnas(r, L) }) : null, el("button", { id: "b-sin", class: puede ? "" : "si", textContent: t("sinEsos"), onclick: () => { r.visto = true; r.mem.sin = [...new Set((r.mem.sin || []).concat(L))]; pintaTodo(r); siguiente(r); } }))) : null,
       avisos(r), el("div", { class: "filas" }, tarjetaComun(r)), tambien(r), listaFilas(r), tablaFilas(r), el("div", { id: "fondo" }),
@@ -448,7 +465,11 @@
         if (d.handle) await DIRECTO.escribir(d, hacer); else d.bytes = hacer(d.bytes);
       }
       if (!r.muestra) { const k = ARCHIVO.tipo(r.cajas.map((c) => c.text), "es"); if (k && d.tipo !== "pc") d.tipos = [...new Set((d.tipos || []).concat(k))]; await guardarDestinos(); const links = r.m.header.filter((h) => h.label && r.mem.aliases && TABLA.tight(h.label) in r.mem.aliases).map((h) => ({ label: h.label, col: h.col })); await G.poner("mem." + d.id, TABLA.learn(r.mem, r.desc, r.original, filasDe(r).map((f) => Object.fromEntries(r.cols.map((c) => [c.c, f[c.c].text]))), r.desc.nuevo ? [] : links, r.mem.dateOrder)); S.hist.unshift({ at: Date.now(), nombre: d.nombre, hoja: d.hoja, a: res.start, b: res.end, n: filas.length, destino: d.id, trabajo: res.trabajo, doc: r.id }); S.hist = S.hist.slice(0, 20); G.poner("hist", S.hist); S.total = { filas: S.total.filas + filas.length, celdas: S.total.celdas + filas.length * r.cols.length }; G.poner("total", S.total); if (r.mem.dateOrder) G.poner("fechas", r.mem.dateOrder); ANUNCIOS.contar(); clearTimeout(borradorT); S.r = null; S.borrador = null; await G.quitar("borrador"); res.sin = sinLugar(r).filter((x) => !r.cols.some((c) => c.name === x)); try { const x = await B.archivar(r, d, res, ARCHIVO.tipo(r.cajas.map((c) => c.text), S.lang)); if (d.tipo !== "pc") res.doc = x; } catch (e) { console.error(e); } res.cambios = cambios; }
-      const vals = (c) => filasDe(r).map((f) => String(f[c.c].text)), llenas = r.cols.filter((c) => vals(c).some(Boolean)), propias = llenas.filter((c) => new Set(vals(c)).size > 1), ver = propias.length > 1 ? propias : llenas; if (ver === propias) res.comunes = llenas.filter((c) => !propias.includes(c) && !/^0*(?:\.0+)?$/.test(vals(c)[0])).map((c) => [c.name, c.type === "date" ? fecha(vals(c)[0]) : vals(c)[0]]); hecho(d, res, filas.length, filas.length * r.cols.length, [ver.map((c) => c.name), filasDe(r).slice(0, 6).map((f) => ver.map((c) => String(f[c.c].text))), ver.map((c) => LETRA(c.c - 1))]);
+      const vals = (c) => filasDe(r).map((f) => String(f[c.c].text)), llenas = r.cols.filter((c) => vals(c).some(Boolean)), propias = llenas.filter((c) => new Set(vals(c)).size > 1), ver = propias.length > 1 ? propias : llenas; if (ver === propias) res.comunes = llenas.filter((c) => !propias.includes(c) && !/^0*(?:\.0+)?$/.test(vals(c)[0])).map((c) => [c.name, c.type === "date" ? fecha(vals(c)[0]) : vals(c)[0]]);
+      const T = S.tanda; if (T && !r.muestra) { T.docs++; T.filas += filas.length; (res.sin || []).forEach((x) => T.sin.add(x)); const q = T.sitios.get(d.id) || { d, docs: 0, filas: 0 }; q.d = d; q.docs++; q.filas += filas.length; T.sitios.set(d.id, q); }
+      if (T && !r.muestra && S.cola.length) { aviso(t("guardadoEn", { n: filas.length, f: corto(d.nombre) })); return void sigueCola(S.cola.shift()); }
+      if (T && !r.muestra && T.docs > 1) return void finTanda(); if (!r.muestra) S.tanda = null;
+      hecho(d, res, filas.length, filas.length * r.cols.length, [ver.map((c) => c.name), filasDe(r).slice(0, 6).map((f) => ver.map((c) => String(f[c.c].text))), ver.map((c) => LETRA(c.c - 1))]);
     } catch (e) { console.error(e); aviso(motivo(e)); if (S.r === r) cuentaPie(r); } finally { guardando = false; abrir(); }
   }
   function nombreNuevo(tipo) { const d = new Date(), base = (tipo || t("archivoNuevo")) + " " + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); let n = base + ".xlsx", i = 2; while (S.destinos.some((x) => x.nombre === n)) n = base + " (" + i++ + ").xlsx"; return n; }
@@ -466,6 +487,17 @@
       if (dl) await dl.save({ filename: nombre, data: blob }); else if (!window.claude) { const a = el("a", { href: URL.createObjectURL(blob), download: nombre }); a.click(); } else return aviso(t("noDescargo"));
       if (!callado) aviso(t("descargado")); return true;
     } catch (e) { if (!/declin|cancel|denied/i.test(String(e && (e.code || e.message)))) aviso(motivo(e)); }
+  }
+  // 여러 장을 다 끝냈을 때: 엑셀마다 몇 장, 몇 행이 들어갔는지 한 번에 보여 준다
+  function finTanda() {
+    const T = S.tanda; S.tanda = null; S.perdida = false; if (!T) return inicio(); const L = [...T.sitios.values()], B = L.filter(({ d }) => !d.handle && d.tipo !== "pc"), malas = el("div", { class: "malas" }); quitaAviso();
+    T.malas.forEach(async (b) => { try { const c = await lienzo(b), k = 96 / c.height, m = el("canvas", { width: Math.round(c.width * k), height: 96 }); m.getContext("2d").drawImage(c, 0, 0, m.width, 96); malas.append(m); } catch { /* 그림으로 열리지 않는 파일 */ } });
+    const ver = () => {
+      S.donde = ver; atras(inicio); pieCon(el("div", { class: "botones" }, B.length ? el("button", { id: "b-bajar", class: "gran", onclick: async () => { for (const { d } of B) { descargar(d); await new Promise((k) => setTimeout(k, 600)); } } }, icono("bajar"), B.length > 1 ? t("bajarTodos", { n: B.length }) : t("bajarC")) : null, el("button", { id: "b-siguiente", class: B.length ? "seg" : "gran", textContent: t("terminar"), onclick: async () => { await ANUNCIOS.despuesDeGuardar(); inicio(); } })));
+      poner(el("div", { class: "ancho listo" }, el("h1", { textContent: t("listoTanda", { n: T.docs }) }), el("p", { id: "estado", textContent: t("listoTandaSub", { n: T.filas, m: L.length }) }),
+        T.malas.length ? el("p", { class: "nota", id: "malas", textContent: t("malas", { n: T.malas.length }) }) : null, T.malas.length ? malas : null, T.sin.size ? el("p", { class: "nota", id: "sin", textContent: t("quedoFuera", { l: [...T.sin].join(", ") }) }) : null,
+        el("ul", { class: "sitios" }, L.map(({ d, docs, filas }) => el("li", {}, el("div", { class: "chapa " + colorDe((d.tipos || [""])[0] || d.nombre) }, el("span", { textContent: corto(d.nombre) })), el("p", { textContent: t("nDocs", { n: docs }) + ", " + t("filas", { n: filas }) }), d.handle ? el("p", { class: "ayuda", textContent: t("directoOk", { f: d.nombre }) }) : d.tipo === "pc" ? el("p", { class: "ayuda", textContent: t("enviadoSub") }) : el("div", { class: "dos" }, L.length > 1 ? el("button", { class: "plano", "data-bajar": d.id, textContent: t("bajar"), onclick: () => descargar(d) }) : null, el("button", { class: "plano", textContent: t("enviar"), onclick: () => enviar(d) })))))));
+    }; ver();
   }
   function hecho(d, res, n, celdas, tabla) {
     S.donde = () => hecho(d, res, n, celdas, tabla); atras(inicio); pieCon(); if ($("aviso").classList.contains("toca")) $("aviso").classList.remove("ver"); const j = res.trabajo && S.trabajos.find((x) => x.id === res.trabajo);
@@ -504,6 +536,11 @@
     let ya = false; try { ya = !!localStorage.getItem("fe.lector"); } catch { /* 저장이 막힌 기기 */ } if (ya || gratis()) setTimeout(preparar, ya ? 300 : 1500);
   })();
   // 공개 주소로 연 경우에만: 한 번 연 뒤에는 인터넷 없이도 열린다
-  if (self === top && !window.claude && navigator.serviceWorker && /\.github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (self === top && !window.claude && navigator.serviceWorker && /\.github\.io$|^localhost$/.test(location.hostname)) {
+    // 처음 연 사람의 소개 첫 장에서, 아직 아무것도 누르기 전이면 한 번 조용히 다시 연다. 그래야 첫 사진부터 빨리 읽는다
+    let tocado = false; addEventListener("pointerdown", () => { tocado = true; }, { once: true, capture: true });
+    navigator.serviceWorker.addEventListener("controllerchange", () => { let ya = true; try { ya = !!sessionStorage.getItem("fe.vuelta"); sessionStorage.setItem("fe.vuelta", "1"); } catch { /* 저장이 막힌 기기 */ } if (!ya && !tocado && navigator.onLine && !self.crossOriginIsolated && !vioIntro() && !obrero && performance.now() < 4000) location.reload(); });
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
   window.FOTOEXCEL = { S, faltan, guardar, procesar, preparar }; // 시험용
 }
