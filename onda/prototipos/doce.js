@@ -2,9 +2,9 @@ import { cara, patas } from "./cara.js"; import * as Son from "./sfx.js"; import
 const q = new URLSearchParams(location.search), idioma = navigator.language.slice(0, 2); let lang = q.get("l") || (["ko", "en"].includes(idioma) ? idioma : "es");
 // En coreano, "두 번" o "준 거예요" no se parten entre dos líneas.
 const junta = o => typeof o === "string" ? o.replace(/(한|두|세|네|다섯|여섯|몇|다|안|못|또|더|알려|써|{n}|[0-9]) (?=[가-힣])/g, "$1\u00a0") : Array.isArray(o) ? o.map(junta) : Object.fromEntries(Object.entries(o).map(([k, v]) => [k, junta(v)])); for (const x of [TT, TD, TI, TR, TS]) x.ko = junta(x.ko);
-const T = () => TT[lang], U = () => T().ui, D = () => TD[lang], I = () => TI[lang], L = () => TR[lang], S = () => TS[lang], pon = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
+const T = () => TT[lang], U = () => T().ui, D = () => TD[lang], I = () => TI[lang], L = () => TR[lang], S = () => ({ ...TS[lang], si: T().t[1].si, no: T().t[1].no, cita: x => lang === "ko" ? `‘${x}’` : `“${x}”` }), pon = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "").replace(/([가-힣])이\/가/g, (_, c) => c + ((c.charCodeAt() - 44032) % 28 ? "이" : "가"));
 // El primer día hay seis animales; cada día que se abre la app llegan dos más.
-const ORDEN = [1, 6, 8, 5, 4, 0, 10, 2, 9, 3, 7, 11], ANTES = [0, 3, 7, 11], hoy = () => new Date().toLocaleDateString("sv");
+const ORDEN = [1, 8, 0, 5, 4, 2, 10, 9, 6, 3, 7, 11], ANTES = [3, 7, 11], hoy = () => new Date().toLocaleDateString("sv");
 let G = { h: [], dichas: {}, gan: [], dias: [], vistos: [], torre: {}, yo: [], lleva: {} }; try { G = { ...G, ...JSON.parse(localStorage.getItem("doce")) }; } catch {}
 const guarda = () => { try { localStorage.setItem("doce", JSON.stringify(G)); } catch {} }; if (!G.dias.includes(hoy())) G.dias.push(hoy()); guarda();
 const abiertos = () => ORDEN.slice(0, q.has("todos") ? 12 : 4 + 2 * G.dias.length + (G.extra ?? 0)), siguiente = () => abiertos().find(i => !G.gan.includes(i));
@@ -19,7 +19,8 @@ async function juega(i, libre = false) {
   try {
     const r = await TRUCO[i](E, t, G, TX[lang], S()); if (!G.vistos.includes(i)) G.vistos.push(i); guarda(); 
     if (r === "fallo") { if (libre !== "premio" && !G.gan.includes(i)) return pelea(i); return secreto(i); }
-    if ([0, 6, 10, 11].includes(i) && await E.botones([U().cabal, U().noera], "dos")) { E.pose("asusta"); E.di(U().cuenta); await E.espera(2300); G.vistos = G.vistos.filter(x => x !== i); return juega(i, libre); }
+    if (r === "pillada" && !libre && !G.gan.includes(i)) return await victoria(E, i);
+    if ([6, 10, 11].includes(i) && await E.botones([U().cabal, U().noera], "dos")) { E.pose("asusta"); E.di(U().cuenta); await E.espera(2300); G.vistos = G.vistos.filter(x => x !== i); return juega(i, libre); }
     for (const y of [r].flat()) if (y?.p >= 0) { await suelta(E, y); E.z.className = "z"; }
     if (r === "gana" && !libre && !G.gan.includes(i)) { E.di(U().gana); E.pose("asusta"); await E.espera(1300); E.pose("pillo"); E.di(D().picado); await E.botones([D().dale]); return await pelea(i); }
     $(".ab").className = "ab"; if (libre === "premio") { if (!G.gan.includes(i)) G.gan.push(i); guarda(); await E.espera(300); return secreto(i, false); } if (libre === "hoy") { G.leyo = hoy(); guarda(); return retratoDe(); } if (libre || G.gan.includes(i)) return await E.botones([U().otra, U().todos]) ? casa() : juega(i, libre);
@@ -70,7 +71,7 @@ async function cobra(E, i) {
   E.di(azar(D().cobro)); E.pose("pillo"); await E.espera(1000); mz.style.setProperty("--l", 0); mz.classList.add("cae"); Son.aire(); await E.espera(130); Son.pio(); vib([60, 30, 60]); E.pose("pillo rie"); yo.classList.add("dolor"); yo.querySelector("b").innerHTML = "<i></i>"; E.a.classList.add("sacude"); await E.espera(750); E.di(G.gan.length ? azar(D().otra) : D().reta);
 }
 // Ahora le toca a la persona: tres aciertos y el animal cuenta su secreto. Cada acierto es un mazazo; cada error, uno de vuelta.
-const seg = s => s.toFixed(1).replace(".", lang === "es" ? "," : ".");
+const seg = s => s.toFixed(1);
 const marca = (ok, meta, vidas) => { $(".cta")?.remove(); A.insertAdjacentHTML("beforeend", `<div class="cta"><div class="cz">${Array.from({ length: meta }, (_, k) => `<i class="${k < ok ? "on" : ""}"></i>`).join("")}</div><div class="vd">${Array.from({ length: 3 }, (_, k) => `<i class="${k < vidas ? "on" : ""}"></i>`).join("")}</div></div>`); };
 // Elige una frase que no haya salido hace poco.
 const dichas = [], nueva = l => { const c = l.filter(x => !dichas.includes(x)), x = azar(c.length ? c : l); dichas.push(x); if (dichas.length > 9) dichas.shift(); return x; };
@@ -79,7 +80,7 @@ const falta = () => ORDEN[abiertos().length], metaHoy = () => 6 + 3 * (G.llego?.
 async function turno(E, i, n, ritmo = 1, h = []) {
   const ant = h.at(-1), dos = ant && !ant.bien && h.at(-2)?.bien !== false;
   if (q.has("prueba")) window.__anim = i; E.pose(""); window.__sol = null; E.di(pon(L().pide[i], { n: "…" })); const r = await RETO[i](E, n, L(), TX[lang], ritmo, T().t, S());
-  if (r.bien) { await E.espera(120); await E.golpe(); const s = r.ms / 1000, l = L(); E.di(ant && !ant.bien ? nueva(l.ahorasi) : i !== 0 && i !== 9 && s < PAUSA[i] * .6 ? pon(nueva(l.veloz), { s: seg(s) }) : i !== 0 && s > PAUSA[i] * 1.5 ? pon(nueva(l.penso), { s: seg(s) }) : nueva(D().ay)); await E.espera(800); }
+  if (r.bien) { await E.espera(120); await E.golpe(); const s = r.ms / 1000, l = L(); E.di(ant && !ant.bien ? nueva(l.ahorasi) : i !== 0 && i !== 9 && i !== 5 && s < PAUSA[i] * .6 ? pon(nueva(l.veloz), { s: seg(s) }) : i !== 0 && i !== 5 && s > PAUSA[i] * 1.5 ? pon(nueva(l.penso), { s: seg(s) }) : nueva(D().ay)); await E.espera(800); }
   else { E.pose("pillo rie"); E.di(r.dice ?? (r.tarde ? L().tarde : dos ? nueva(L().dosmal) : nueva(L().no))); A.insertAdjacentHTML("beforeend", `<span class="estalla medio">${PUM}</span>`); A.classList.remove("sacude"); void A.offsetWidth; A.classList.add("sacude"); Son.pio(); vib([60, 30, 60]); await E.espera(E.lento ? 3000 : 1500); $(".estalla")?.remove(); }
   return r;
 }
@@ -96,7 +97,7 @@ async function pelea(i) {
 async function victoria(E, i, y) {
   const premio = ANTES.includes(i) && !G.vistos.includes(i); if (!premio && !G.gan.includes(i)) G.gan.push(i); guarda(); E.z.className = "z"; E.z.innerHTML = ""; E.di(""); E.a.insertAdjacentHTML("beforeend", `<div class="papeles">${Array.from({ length: 46 }, () => `<i style="left:${Math.random() * 100}%;background:${azar(["#E8302A", "#F6C445", "#fff", "#69B7F2", "#E5437A", "#1F9E8F"])}"></i>`).join("")}</div><b class="gano">${D().ganaste}</b>`);
   $(".papeles").childNodes.forEach(p => p.animate([{ transform: "none" }, { transform: `translate(${Math.random() * 120 - 60}px, 105vh) rotate(${Math.random() * 900}deg)` }], { duration: 1300 + Math.random() * 1300, delay: Math.random() * 500, fill: "forwards", easing: "cubic-bezier(.3,.1,.7,1)" }));
-  E.pose("golpe rie"); Son.triunfo(true); await E.espera(1500); $(".gano").remove(); $(".papeles").remove(); await suelta(E, y); E.di(premio ? D().cobro[0] : nueva(D().gane)); await E.espera(1000); if (premio) return juega(i, "premio"); secreto(i, false);
+  E.pose("golpe rie"); Son.triunfo(true); await E.espera(1500); $(".gano").remove(); $(".papeles").remove(); if (y) await suelta(E, y); E.di(premio ? D().cobro[0] : nueva(D().gane)); await E.espera(1000); if (premio) return juega(i, "premio"); secreto(i, false);
 }
 /* Los doce de hoy: todos los animales, en un orden que cambia cada día, hasta el tercer golpe. */
 const semilla = s => () => (s = Math.imul(s ^ s >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0, (s >>> 0) / 4294967296);
@@ -114,7 +115,7 @@ async function torre(rival) {
     }
     pulso.para(); if (rival) { const v = n === rival.n ? 2 : +(n > rival.n), m = Math.max(n, rival.n); Son.triunfo(v === 1); return vista(`${fondo(ult)}${puntos()}<div class="esc corta" id="e">${cara(ult, "pillo")}</div><div class="papel secreto fin"><small>${D().duelo[v]}</small><strong>${pon(D().tfin, { n })}</strong><em>${pon(D().marcas, { a: rival.n, b: n })}</em></div><div class="ab"><div class="bts"><button class="go" data-rival="${m}">${D().revancha}</button><button class="seg" data-casa>${U().todos}</button></div></div>`, ult); }
     const hy = hoy(), t = G.torre, rec = t.mejor && n > t.mejor; G.torre = { dia: hy, vez: vez + 1, hoy: Math.max(n, t.dia === hy ? t.hoy : 0), mejor: Math.max(n, t.mejor ?? 0) }; guarda(); const sig = falta(), meta = metaHoy(), llega = sig !== undefined && n >= meta; if (llega) { G.extra = (G.extra ?? 0) + 1; G.llego = { dia: hy, n: (G.llego?.dia === hy ? G.llego.n : 0) + 1 }; guarda(); } if (rec || llega) Son.triunfo(true);
-    const i = llega ? sig : ult, bu = h.filter(x => x.bien && x.i !== 0 && x.i !== 9).sort((a, b) => a.ms / PAUSA[a.i] - b.ms / PAUSA[b.i])[0], ma = fila.map(i => [h.filter(x => x.i === i && !x.bien).length, i]).sort((a, b) => b[0] - a[0])[0], an = i => T().animales[i], hechos = [bu && pon(L().mejor, { x: an(bu.i), s: seg(bu.ms / 1000) }), ma[0] > 1 && pon(L().peor, { x: an(ma[1]), n: ma[0] })].filter(Boolean);
+    const i = llega ? sig : ult, bu = h.filter(x => x.bien && ![0, 5, 9].includes(x.i)).sort((a, b) => a.ms / PAUSA[a.i] - b.ms / PAUSA[b.i])[0], ma = fila.map(i => [h.filter(x => x.i === i && !x.bien).length, i]).sort((a, b) => b[0] - a[0])[0], an = i => T().animales[i], hechos = [bu && pon(L().mejor, { x: an(bu.i), s: seg(bu.ms / 1000) }), ma[0] > 1 && pon(L().peor, { x: an(ma[1]), n: ma[0] })].filter(Boolean);
     vista(`${fondo(i)}${puntos()}<div class="esc corta" id="e">${cara(i, "pillo")}</div><div class="papel secreto fin"><small>${rec ? D().trec : pon(D().saco, { x: T().animales[ult] })}</small><strong>${pon(D().tfin, { n })}</strong>${sig === undefined ? "" : `<p class="meta">${llega ? pon(D().tllega, { x: T().animales[sig] }) : pon(meta - n === 1 ? D().tcasi1 : D().tcasi, { n: meta - n, x: T().animales[sig] })}</p>`}${hechos.slice(0, 1).map(x => `<p>${x}</p>`).join("")}<em>${pon(D().tmarca, { h: G.torre.hoy, m: G.torre.mejor })}</em></div><div class="ab"><div class="bts">${llega ? `<button class="go" data-j="${sig}">${pon(D().conoce, { x: T().animales[sig] })}</button>` : `<button class="go" data-torre>${D().revancha}</button>`}<button class="seg" data-rival="${n}">${D().pasa}</button><button class="tex" data-manda="${n}">${D().tmanda}</button></div></div>`, i);
   } catch (e) { pulso.para(); if (e !== FUERA) throw e; }
 }

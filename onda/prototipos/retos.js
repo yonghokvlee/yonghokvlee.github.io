@@ -1,6 +1,6 @@
 // Doce retos cortos, uno por animal: el mismo principio de su truco, pero ahora le toca a la persona. Cada uno pide algo distinto con la mano.
 // Reciben (E, n, L, X, r): n es la dificultad de 0 a 2 y r el ritmo (1 normal, menos es más rápido). Devuelven { bien, ms, tarde? }.
-import { cara, patas } from "./cara.js"; import * as Son from "./sfx.js"; import { azar, revuelve, vib, A } from "./escena.js"; import { fig, carta, NOMBRES, TINTA } from "./figuras.js"; import { COSAS } from "./txt-cosas.js"; import { flecha } from "./cham.js";
+import { cara, patas } from "./cara.js"; import * as Son from "./sfx.js"; import { azar, revuelve, vib, A, MAZO } from "./escena.js"; import { carta } from "./figuras.js"; import { COSAS } from "./txt-cosas.js"; import { flecha } from "./cham.js";
 const rango = (a, b) => Array.from({ length: b - a }, (_, i) => a + i), entre = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), prueba = new URLSearchParams(location.search).has("prueba");
 const sol = v => { if (prueba) window.__sol = v; }, mesa = (E, i, h, c = "") => { E.z.className = `z tela reto ${c}`; E.z.innerHTML = `${patas(i)}${h}`; };
 // Un turno con reloj: arma pone los dedos a trabajar y llama a fin cuando ya hay respuesta.
@@ -46,17 +46,19 @@ async function conejo(E, n, L, X, r) {
   sol(`.vaso[data-i="${q}"]`); let y; const R = await turno(E, 5 * r, fin => toca(E, ".vaso", w => { y = w; fin(w === b); })); y?.classList.add("sube1"); await E.espera(250); b.classList.add("sube1"); return R;
 }
 /* 4 dragón: de dos frases, cuál le queda a casi cualquiera. */
+const mazoP = [];
 async function dragon(E, n, L, X, r, T, S) {
-  const N = [2, 3, 3][n], l = revuelve(S.dragon.pares[n]).slice(0, N); let k = 0, x;
+  const N = [2, 3, 3][n], P = S.dragon.pares[n], l = rango(0, N).map(() => { if (!(mazoP[n] ??= []).length) mazoP[n] = revuelve(rango(0, P.length)); return P[mazoP[n].pop()]; }); let k = 0, x;
   mesa(E, 4, `<div class="puntos">${"<i></i>".repeat(N)}</div><div class="dosf"></div>`, "bajo"); const c = E.z.querySelector(".dosf"), otra = () => { c.innerHTML = revuelve([0, 1]).map(v => `<button data-v="${v}">${l[k][v]}</button>`).join(""); E.z.querySelectorAll(".puntos i").forEach((y, i) => y.classList.toggle("on", i < k)); sol('.dosf [data-v="0"]'); }; E.di(L.pide[4]); await pasa(E, n ? 700 : 1300); otra();
   const R = await turno(E, [11, 14, 14][n] * r, fin => toca(E, ".dosf button", y => { if (y.dataset.v !== "0") { x = y; return fin(false, { raro: n > 1 }); } if (++k === N) return fin(true); otra(); })); x?.classList.add("mala"); if (!R.bien) c.querySelector('[data-v="0"]').classList.add("esa"); return R;
 }
-/* 5 serpiente: va una atrás, como en su truco. Se toca el dibujo de antes, no el que se está viendo. */
+/* 5 serpiente: asoma por los hoyos y hay que darle con el mazo; los demás solo pasaban por ahí. */
 async function serpiente(E, n, L, X, r) {
-  const N = [3, 4, 5][n], c = revuelve(NOMBRES).slice(0, [3, 4, 4][n]), sec = [azar(c)]; while (sec.length <= N) sec.push(azar(c.filter(x => x !== sec.at(-1)))); let k = 0;
-  mesa(E, 5, `<div class="puntos">${"<i></i>".repeat(N)}</div><div class="viendo"></div><div class="cuatro n${c.length}">${c.map(x => `<button data-f="${x}">${fig(x, TINTA[c.indexOf(x)])}</button>`).join("")}</div>`); const v = E.z.querySelector(".viendo"), b = E.z.querySelector(".cuatro"), pone = i => { v.innerHTML = `<span>${fig(sec[i], TINTA[c.indexOf(sec[i])])}</span>`; Son.papel(); }; b.classList.add("quieto");
-  E.di(L.pide[5]); pone(0); await pasa(E, [1300, 1100, 900][n], r); if (E.lento) await E.espera(4000); b.classList.remove("quieto"); pone(1); E.di(L.mira2); sol(`.cuatro [data-f="${sec[0]}"]`);
-  const R = await turno(E, [8, 8, 8][n] * r, fin => toca(E, ".cuatro button", x => { if (x.dataset.f !== sec[k]) { b.querySelector(`[data-f="${sec[k]}"]`).classList.add("esa"); return fin(false); } E.z.querySelectorAll(".puntos i")[k++].classList.add("on"); if (k === N) return fin(true); pone(k + 1); sol(`.cuatro [data-f="${sec[k]}"]`); })); return R;
+  const N = [4, 5, 6][n]; let k = 0, suma = 0, sale = 0, sig = null; mesa(E, 5, `<div class="puntos">${"<i></i>".repeat(N)}</div><div class="hoyos">${rango(0, 6).map(i => `<button data-h="${i}"><i></i></button>`).join("")}</div>`, "bajo"); const h = [...E.z.querySelectorAll(".hoyos button")]; E.di(L.pide[5]); await pasa(E, n ? 900 : 1600);
+  const R = await turno(E, [8, 8.5, 9][n] * r, fin => {
+    toca(E, ".hoyos button", x => { const q = x.dataset.q; if (!q || x.classList.contains("dado")) return; x.classList.add("dado"); x.insertAdjacentHTML("beforeend", MAZO); Son.pio(); if (q !== "5") return fin(false, { raro: 1 }); suma += performance.now() - sale; E.z.querySelectorAll(".puntos i")[k++].classList.add("on"); if (k === N) return fin(true); sig?.(); });
+    (async () => { let u = -1; while (A.dataset.ya) { const i = azar(rango(0, 6).filter(x => x !== u)), q = n && Math.random() < [0, .3, .38][n] ? azar([3, 1, 8]) : 5, b = h[i]; u = i; b.dataset.q = q; b.querySelector("i").innerHTML = cara(q, q === 5 ? "pillo" : ""); b.classList.add("asoma"); sale = performance.now(); sol(q === 5 ? `[data-h="${i}"]` : null); if (q === 5 && A.dataset.ya) Son.tambor(false); await Promise.race([E.espera(E.lento ? 9000 : [1050, 850, 720][n] * r), new Promise(z => { sig = z; })]); if (b.classList.contains("dado")) await E.espera(240); if (!A.dataset.ya) return; b.classList.remove("asoma"); delete b.dataset.q; sol(null); await E.espera(170); b.classList.remove("dado"); b.querySelector(".mazo")?.remove(); await E.espera(entre(60, 260) * r); } })().catch(() => {});
+  }); return { ...R, ms: k ? suma / k : 9e3, ...(R.bien ? {} : { tarde: 0, dice: R.raro ? null : L.tarde }) };
 }
 /* 6 caballo: una carrera sobre piedras de dos colores. El que pisa mal se tropieza y el caballo no espera. */
 const ZAPATO = `<svg viewBox="0 0 80 50" aria-hidden="true"><path fill="#fff" d="M4 40L6 46H72L77 38 74 34H4Z"/><path fill="#E8302A" d="M6 6L24 4 32 16 52 22 72 28 76 36H4Z"/><path fill="#F6C445" d="M32 16L40 18 34 27 27 23ZM45 20L53 22 47 31 40 28Z"/></svg>`, META = `<svg viewBox="0 0 30 60" aria-hidden="true"><path fill="#16181A" d="M4 0H8V60H4Z"/><path fill="#fff" d="M8 2H30V24H8Z"/><path fill="#16181A" d="M8 2H15V9H8ZM22 2H30V9H22ZM15 9H22V16H15ZM8 16H15V24H8ZM22 16H30V24H22Z"/></svg>`;
@@ -112,4 +114,4 @@ async function cerdo(E, n, L, X, r) {
 }
 export const RETO = [rata, buey, tigre, conejo, dragon, serpiente, caballo, cabra, mono, gallo, perro, cerdo];
 // Desde cuántos segundos se considera que la persona lo pensó.
-export const PAUSA = [2, 4, 2.5, 1.3, 7, 4.5, 3.8, 5, .8, .55, 4, 1.8];
+export const PAUSA = [2, 4, 2.5, 1.3, 7, .55, 3.8, 5, .8, .55, 4, 1.8];

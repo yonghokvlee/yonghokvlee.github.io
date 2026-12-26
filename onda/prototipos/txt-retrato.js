@@ -12,10 +12,10 @@ export default {
     foto: "Send my portrait", titulo: "Me, according to twelve animals", guarda: "Press and hold the picture to save it.", cierra: "Done",
     nego: "You said: “not at all.”",
     si: ["Knew it!", "Mm-hm.", "It shows.", "And I was being nice."], no: ["Hmm. Ask your best friend.", "Everyone says that at first.", "You'll admit it tomorrow."],
-    retrato: "You, according to them", vacio: "When an animal gets you right, it goes here.", manda: "“{x}” {a} told me that. Is it you too?", toca: "Tap one to send it to someone.", van: "Truths so far: {n}", lee: "{x} wants to read you today",
+    retrato: "What they say about you", vacio: "When an animal gets you right, it goes here.", manda: "“{x}” {a} told me that. Is it you too?", toca: "Tap one to send it to someone.", van: "Truths so far: {n}", lee: "{x} wants to read you today",
   },
   ko: {
-    tipo: ["틀려도 당당한 사람", "생각보다 손이 빠른 사람", "두 번 생각하는 사람", "장난에 다 속는 사람", "아직도 고르는 중인 사람"], tipoes: "나는 이런 사람", tipocon: "{b}마리 중 {a}마리 앞에서 티가 났어요.",
+    tipo: ["틀려도 당당한 사람", "생각보다 손이 빠른 사람", "두 번 생각하는 사람", "장난에 다 속는 사람", "아직도 고르는 중인 사람"], tipoes: "나는 이런 사람", tipocon: "{b}마리 중 {a}마리가 그렇게 봤어요.",
     foto: "그림으로 보내기", titulo: "동물들이 본 나", guarda: "그림을 길게 누르면 저장할 수 있어요.", cierra: "닫기",
     nego: "“전혀 아닌데”라고 했죠.",
     si: ["그럴 줄 알았어요!", "역시.", "티 나요.", "이것도 봐준 거예요."], no: ["음, 제일 친한 친구한테 물어봐요.", "다들 처음엔 아니래요.", "내일은 인정할걸요?"],

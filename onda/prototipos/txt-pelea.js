@@ -2,7 +2,7 @@
 export default {
   es: {
     tmeta: "Aguantá {n} y {x} viene hoy mismo.", tcasi: "Te faltaron {n} para que viniera {x}.", tcasi1: "¡Te faltó uno para que viniera {x}!", tllega: "¡Lo lograste! Ya llegó {x}.", conoce: "Que pase {x}",
-    pasa: "Que pruebe otra persona", pasale: "Pasale el teléfono. Salen los mismos animales, en el mismo orden. Hay que pasar de {n}.", listo: "Ya lo tengo", duelo: ["Se queda con la marca quien la tenía.", "¡Marca nueva!", "¡Empate!"], marcas: "Antes {a} · Ahora {b}",
+    pasa: "Pasar el teléfono", pasale: "Pasale el teléfono. Salen los mismos animales, en el mismo orden. Hay que pasar de {n}.", listo: "Ya lo tengo", duelo: ["Se queda con la marca quien la tenía.", "¡Marca nueva!", "¡Empate!"], marcas: "Antes {a} · Ahora {b}",
     cobro: ["Trato es trato…", "Adiviné. Ya sabés qué sigue.", "Vení, acercate un poquito…", "Esta va con cariño."],
     leo: "Yo sé en qué estás pensando.",
     siacierto: "Si acierto…",
@@ -22,7 +22,7 @@ export default {
     tmanda: "Mandar mi resultado",
     treta: "Aguanté {n} retos seguidos con los animales de este juego. A ver vos.",
     ganaste: "¡Ganaste!",
-    saco: "Te sacó {x}.",
+    saco: "Te ganó {x}.",
     otra: ["¿Querés saber cómo lo hice?", "Te quedaste pensando, ¿verdad?", "Y eso que ni me esforcé.", "¿Y? ¿Cómo lo hice?"],
     perdiste: ["Casi, casi…", "Yo guardo mi secreto otro ratito."],
     toca: "Ahora me toca a mí",
@@ -37,7 +37,7 @@ export default {
     leo: "I know what you're thinking.",
     siacierto: "If I'm right…",
     toma1: "…you get one of these!",
-    aver: "Read my mind, then",
+    aver: "Go ahead, read my mind",
     reta: "How did I know? Beat me and I'll tell you.",
     pelear: "You'll pay for that!",
     verotra: "Show me again",
@@ -61,7 +61,7 @@ export default {
     tsub: "One challenge after another, with the animals you've beaten.",
   },
   ko: {
-    tmeta: "{n}번 버티면 {x}, 오늘 바로 와요.", tcasi: "{n}번만 더 버텼으면 만났을 텐데: {x}", tcasi1: "딱 한 번 모자랐어요! 문 앞까지 왔었는데: {x}", tllega: "해냈어요! 새로 온 동물: {x}", conoce: "{x} 만나기",
+    tmeta: "{n}번 버티면 {x}이/가 오늘 와요.", tcasi: "{n}번만 더 버텼으면 {x}이/가 왔을 텐데.", tcasi1: "딱 한 번만 더 버텼으면 {x}이/가 왔는데!", tllega: "해냈어요! {x}이/가 왔어요.", conoce: "{x} 만나기",
     pasa: "옆 사람도 시켜 보기", pasale: "폰을 넘겨 주세요. 같은 동물이 같은 순서로 나와요. {n}번보다 더 버티면 이겨요.", listo: "받았어", duelo: ["기록을 못 깼어요.", "기록이 바뀌었어요!", "비겼어요!"], marcas: "아까 {a} · 지금 {b}",
     cobro: ["약속은 약속이죠…", "맞혔으니까, 알죠?", "잠깐 가까이 와 봐요…", "살살 할게요."],
     leo: "지금 무슨 생각 하는지 맞혀 볼게요.",
