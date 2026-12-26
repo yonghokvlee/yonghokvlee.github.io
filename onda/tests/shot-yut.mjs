@@ -1,0 +1,8 @@
+// Capturas del yut: node tests/shot-yut.mjs <carpeta> [idioma] [ancho] [alto]
+import { chromium, servir, sembrar } from "./util.mjs";
+const [dir, lang = "es", w = 360, h = 740] = process.argv.slice(2), s = await servir(), B = await chromium.launch(), p = await (await B.newContext({ viewport: { width: +w, height: +h }, locale: lang, timezoneId: "America/Guatemala" })).newPage(); p.setDefaultTimeout(6000); p.on("pageerror", e => console.log("ERROR", e.message));
+const f = (n, full = false) => p.screenshot({ path: `${dir}/${lang}-y-${n}.png`, fullPage: full }), c = a => p.locator(`[data-a^="${a}"]:visible`).first().click();
+await p.goto(s.url); await sembrar(p, lang); await p.goto(s.url); await c("tab:mas"); await f("mas", true); await c("yut"); await f("lobby", true); await c("reta"); await f("inicio");
+await p.evaluate(() => { globalThis.ONDA_RAPIDO = 1; });
+let turnos = 0, elige = 0; while (await p.locator("#tab").count() && turnos++ < 900) { const m = p.locator("#metas button").first(); if (await m.count()) { if (elige++ === 6) { await p.waitForTimeout(250); await f("elige"); } await m.click({ timeout: 800, force: true }).catch(() => {}); } else await p.locator('[data-a="tira"]:enabled').click({ timeout: 120 }).catch(() => {}); }
+await p.waitForSelector(".finy"); await f("final", true); await p.evaluate(() => { const D = JSON.parse(localStorage["onda.v1"]); D.yut = { gan: [11, 10, 2] }; localStorage["onda.v1"] = JSON.stringify(D); }); await p.goto(s.url); await c("tab:mas"); await c("yut"); await f("lobby3", true); await c("bicho:2"); await f("bicho", true); console.log("jugadas", turnos, "decisiones", elige); await B.close(); s.close();

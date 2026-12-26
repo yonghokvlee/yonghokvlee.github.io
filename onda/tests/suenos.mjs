@@ -1,0 +1,13 @@
+// Comprueba los sueños: tres idiomas completos, sin sustos ni promesas, se encuentran como la gente los escribe y toda letra tiene fuente.
+import assert from "node:assert/strict"; import fs from "node:fs"; import { SUENOS, COMUNES, buscar } from "../www/suenos.js";
+const MIEDO = { es: /vas a morir|va a morir|enfermedad|desgracia|maldici|lotería|ganarás|garantiz|destino/i, en: /will die|illness|disease|curse|lottery|you will win|guarantee|destiny/i, ko: /질병|복권|로또|저주|반드시|흉몽|재앙/ };
+assert.equal(new Set(SUENOS.map(s => s.id)).size, SUENOS.length); assert.ok(COMUNES.every(id => SUENOS.some(s => s.id === id)));
+for (const s of SUENOS) for (const l of ["es", "en", "ko"]) {
+  const [n, , cor, preg] = s[l]; assert.ok(s[l].length === 4 && s[l].every(Boolean), s.id + l); assert.ok(/\?$/.test(preg), s.id + l + " sin pregunta"); assert.ok(!MIEDO[l].test(cor + preg), s.id + l + " asusta"); assert.ok([...cor].length <= (l === "ko" ? 90 : 170), `${s.id} ${l} largo ${[...cor].length}`); assert.equal(buscar(n, l)[0]?.id, s.id, `"${n}" no se encuentra: ${buscar(n, l)[0]?.id}`);
+}
+const FRASES = { es: { "soñé con un chucho": "perro", "se me cayó una muela": "dientes", "culebras": "serpiente", "mi abuelita": "abuelos", "me perseguía un hombre": "persiguen", "que me caía": "caer", "mi exnovio": "ex", "estaba embarazada": "bebe", "me casaba": "anillo", "popo": "popo", "se quemaba mi casa": "fuego", "llegué tarde al examen": "examen", "un cochito": "cerdo", "me moría": "morir", "iba en avión": "volar", "choqué el carro": "bus" }, en: { "my teeth fell out": "dientes", "I was falling": "caer", "someone chasing me": "persiguen", "my ex": "ex", "snakes": "serpiente", "my grandma": "abuelos" }, ko: { "이빨이 빠졌어요": "dientes", "돼지가 나왔어요": "cerdo", "뱀": "serpiente", "똥 밟는 꿈": "popo", "누가 쫓아와요": "persiguen", "강아지": "perro", "돌아가신 할머니": "abuelos" } };
+let mal = []; for (const l in FRASES) for (const [f, id] of Object.entries(FRASES[l])) { const r = buscar(f, l).slice(0, 2).map(s => s.id); if (!r.includes(id)) mal.push(`${l} "${f}" → ${r} (esperaba ${id})`); }
+assert.deepEqual(mal, []); assert.deepEqual(buscar("zzzz", "es"), []);
+// Las letras que faltan en la fuente se verían con otra. Solo los caracteres chinos y ✓ usan la del teléfono.
+const hay = new Set(fs.readFileSync(new URL("letras.txt", import.meta.url), "utf8")), W = new URL("../www/", import.meta.url), faltan = new Set(); for (const f of fs.readdirSync(W).filter(f => f.endsWith(".js"))) for (const c of fs.readFileSync(new URL(f, W), "utf8")) if (c > " " && !hay.has(c) && !/[\u4e00-\u9fff✓]/.test(c)) faltan.add(c);
+assert.deepEqual([...faltan], []); console.log("sueños: todo bien,", SUENOS.length);

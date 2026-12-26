@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>formas</title>
+<style>body{margin:0;font:700 20px sans-serif;background:#ddd;touch-action:none;user-select:none;overflow:hidden}#c{height:100vh;position:relative;max-width:420px;margin:auto;background:#eee}#m{position:absolute;top:24px;left:0;right:0;text-align:center;min-height:60px;font-size:26px}#n{position:absolute;top:92px;left:0;right:0;text-align:center}.o{position:absolute;border-radius:50%;background:#e95;transition:left .12s,top .12s,background .1s}.q{position:absolute;border-radius:12px;background:#467;transition:transform .15s;color:#fff;display:grid;place-items:center}.p{position:absolute;width:14px;height:14px;border-radius:50%;background:#000;transition:margin .1s}</style><div id="c"><div id="m"></div><div id="n"></div><div id="j"></div></div>
+<script type="module">
+// Tres juegos de 30 segundos hechos solo con círculos y cuadros, para elegir el corazón del juego antes de dibujar nada.
+import { adivina } from "./mente.js"; import * as Son from "./sfx.js";
+const j=document.getElementById("j"),m=s=>document.getElementById("m").textContent=s,n=s=>document.getElementById("n").textContent=s,W=ms=>new Promise(r=>setTimeout(r,ms)),q=new URLSearchParams(location.search).get("j")||"a",az=k=>Math.floor(Math.random()*k),L=()=>Math.random()<.5?-1:1; window.__h=[];
+const toque=(ms)=>new Promise(r=>{const f=e=>{fin();r(e)},fin=()=>{removeEventListener("pointerdown",f);clearTimeout(t)},t=setTimeout(()=>{fin();r(null)},ms);addEventListener("pointerdown",f)});
+async function a(){ // Pegar al lado al que mira, esquivar cuando pega él.
+  let mio=true,ch=0,v=3;j.innerHTML=`<div class="o" id="k" style="left:120px;top:200px;width:160px;height:160px"></div><div class="p" id="p1" style="left:165px;top:265px"></div><div class="p" id="p2" style="left:222px;top:265px"></div><div class="o" id="y" style="left:155px;top:560px;width:90px;height:90px;background:#58c"></div><div class="q" id="h" style="width:50px;height:50px;left:175px;top:660px">T</div>`;const g=i=>document.getElementById(i);
+  while(ch<5&&v>0){const d=L(),pas=ch<2?0:1,b=520-ch*35;g("k").style.left="120px";g("y").style.left="155px";["p1","p2"].forEach(x=>g(x).style.marginLeft=0);g("h").style.top=mio?"660px":"150px";m(mio?"때려요":"피해요");n(`혹 ${ch} · 목숨 ${v}`);await W(b);Son.tambor();if(pas)["p1","p2"].forEach(x=>g(x).style.marginLeft=-d*12+"px");await W(b);Son.tambor();["p1","p2"].forEach(x=>g(x).style.marginLeft=d*12+"px");window.__plan={d,mio};await W(b);Son.tambor(true);const e=await toque(900),s=e?(e.clientX<innerWidth/2?-1:1):0,ok=e&&(mio?s===d:s!==d);window.__plan=null;g("k").style.left=120+d*90+"px";if(s)g("y").style.left=155+s*90+"px";__h.push({s,ok});if(ok){Son.pio();if(mio)ch++;else mio=true}else{Son.burla();if(mio)mio=false;else v--}await W(650)}
+  n("");m(ch>=5?"이겼어요":"졌어요");
+}
+async function b(){ // Esconder la bellota: la bestia busca donde cree que uno la va a poner.
+  let mano=0,mejor=0,h=[];const X=[40,155,270];
+  for(let tur=0;tur<3;tur++){mano=0;for(;;){j.innerHTML=X.map((x,i)=>`<div class="q" data-i="${i}" style="left:${x}px;top:420px;width:90px;height:90px">?</div>`).join("")+`<div class="o" style="left:150px;top:200px;width:100px;height:100px"></div>`+(mano?`<div class="q" data-i="9" style="left:110px;top:580px;width:180px;height:60px;background:#393">${mano}개 챙기기</div>`:"");m("도토리를 숨겨요");n(`밤 ${tur+1}/3 · 챙긴 것 ${mejor}`);
+    // Apuesta de la bestia: lo más repetido después de lo último, con olvido.
+    const u=h.at(-1),pe=[1,1,1];h.forEach((x,i)=>{pe[x]+=.4*.9**(h.length-i);if(i&&h[i-1]===u)pe[x]+=1.4*.92**(h.length-i)});if(u!=null)pe[u]*=.6;const g=pe.indexOf(Math.max(...pe));window.__g=g;
+    let i;do{const e=await toque(1e9);i=e.target.dataset?.i}while(i==null);if(+i===9){mejor+=mano;Son.triunfo();break}h.push(+i);m("흠...");await W(600);j.querySelectorAll("[data-i]")[g].style.transform="translateY(-50px)";const c=g===+i;__h.push({ok:!c});c?Son.burla():Son.pio();m(c?"찾았다!":"어디 갔지?");mano=c?0:mano*2||1;await W(800);if(c)break}}
+  n("");m(`모두 ${mejor}개`);
+}
+async function c(){ // El ladrón: uno de los cuatro parpadea a destiempo.
+  let p=0,v=3,t0=performance.now();while(v>0&&p<20){const k=Math.min(9,4+Math.floor(p/2)),l=az(k),lado=Math.max(16,36-p*2);m("떡을 먹은 건 누구?");n(`${p}마리 · 목숨 ${v}`);j.innerHTML=Array.from({length:k},(_,i)=>`<div class="o" data-i="${i}" style="left:${30+i%3*125}px;top:${190+Math.floor(i/3)*140}px;width:96px;height:96px"></div>`).join("");window.__l=l;const o=[...j.children];let vivo=true;(async()=>{while(vivo){o.forEach((x,i)=>{if(i!==l)x.style.background="#c63"});await W(160);o.forEach((x,i)=>x.style.background=i===l?"#c63":"#e95");await W(160);o[l]&&(o[l].style.background="#e95");await W(500)}})();const e=await toque(5000-p*120),i=e?.target.dataset?.i;vivo=false;const ok=+i===l&&i!=null;__h.push({ok});ok?(p++,Son.pio()):(v--,Son.burla());o[l].style.background="#393";await W(450)}
+  n("");m(`${p}마리 잡음`);
+}
+for(;;){await({a,b,c})[q]();window.__fin=(window.__fin||0)+1;await W(500);j.innerHTML='<div class="q" style="left:110px;top:420px;width:180px;height:70px">다시</div>';while(!(await toque(1e9)).target.closest(".q"));}
+</script></html>
