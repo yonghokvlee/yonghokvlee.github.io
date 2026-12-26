@@ -7,6 +7,10 @@ adb install -r $APK; adb logcat -c || true
 ( cd pruebas && maestro test ../tests/flujo.yaml ) || falla
 # El PDF que se compartió, sacado del teléfono
 adb exec-out run-as $APP sh -c 'cat cache/hojas/*.pdf' > pruebas/telefono.pdf; pdftotext -layout pruebas/telefono.pdf - | tee pruebas/telefono.txt; grep -q "Q1,850.00" pruebas/telefono.txt; grep -q "No es factura" pruebas/telefono.txt; pdftoppm -r 80 -png pruebas/telefono.pdf pruebas/telefono
+# WhatsApp no se puede instalar aquí: un receptor de prueba ocupa su lugar y confirma que otra app abre el PDF completo
+adb shell input keyevent BACK; bash tests/receptor/hacer.sh; adb install -r pruebas/receptor.apk
+( cd pruebas && maestro test ../tests/flujo-whatsapp.yaml ) || falla
+adb exec-out run-as com.whatsapp cat files/recibido.pdf > pruebas/recibido.pdf; pdftotext -layout pruebas/recibido.pdf - | grep -q "Q1,850.00"; adb uninstall com.whatsapp
 # En el Android viejo basta con que abra, escriba, guarde y haga el PDF; la copia de Google ya se prueba en el nuevo
 if [ -n "$CORTO" ]; then adb shell dumpsys webviewupdate | grep -i current | tee pruebas/webview.txt; adb logcat -d | grep -E "FATAL EXCEPTION|Uncaught" && falla; exit 0; fi
 adb shell input keyevent BACK; adb shell input keyevent HOME; sleep 2

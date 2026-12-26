@@ -1,0 +1,16 @@
+appId: com.yonghokvlee.hojafirmada
+---
+# Con WhatsApp en el teléfono, el botón principal va directo allí y la otra app puede leer el PDF
+- launchApp
+- extendedWaitUntil: {visible: ".*Marta Estrada.*", timeout: 60000}
+- tapOn: ".*Marta Estrada.*"
+- extendedWaitUntil: {visible: "Toque lo que quiera cambiar.*", timeout: 20000}
+- tapOn: "Enviar"
+- extendedWaitUntil: {visible: "Enviar por WhatsApp", timeout: 10000}
+- takeScreenshot: 9-enviar
+- tapOn: "Enviar por WhatsApp"
+- extendedWaitUntil: {visible: ".*PDF completo.*Cotizaci[oó]n-1-Marta-Estrada.pdf.*", timeout: 20000}
+- takeScreenshot: 10-recibido
+- back
+- extendedWaitUntil: {visible: ".*quedó marcado como enviado.*", timeout: 10000}
+- takeScreenshot: 11-vuelta

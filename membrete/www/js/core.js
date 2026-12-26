@@ -26,7 +26,7 @@ export function leeMonto(x, tope = 1e12) {
   if (/[-−–]\s*(?:Q|L|C?\$|S\/|[₡₩])?\s*\d/i.test(String(x ?? ''))) return null; // un menos no se ignora: no es lo que la persona quiso
   let s = String(x ?? '').replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
   const u = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
-  if (u >= 0 && s.length - u - 1 !== 3) s = s.slice(0, u).replace(/[.,]/g, '') + '.' + s.slice(u + 1);
+  if (u >= 0 && (s.length - u - 1 !== 3 || /^0[.,]\d{3}$/.test(s))) s = s.slice(0, u).replace(/[.,]/g, '') + '.' + s.slice(u + 1);
   else s = s.replace(/[.,]/g, '');
   const n = Math.round(parseFloat(s) * 100);
   return Number.isFinite(n) && n <= tope ? n : null;

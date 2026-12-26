@@ -1,6 +1,6 @@
 // Lo que depende del teléfono: guardar y compartir. En la web usa lo equivalente del navegador.
 const C = window.Capacitor, nativo = !!C?.isNativePlatform?.(), P = n => C.Plugins[n] || C.registerPlugin(n);
-const N = nativo ? { pref: P('Preferences'), fs: P('Filesystem'), comp: P('Share') } : null;
+const N = nativo ? { pref: P('Preferences'), fs: P('Filesystem'), comp: P('Share'), wa: P('WhatsApp') } : null;
 export async function leer(k) { return nativo ? (await N.pref.get({ key: k })).value : localStorage.getItem(k); }
 export async function guardar(k, v) { if (nativo) await N.pref.set({ key: k, value: v }); else localStorage.setItem(k, v); }
 // Lo mismo en otro archivo: las copias del libro no pueden dañarse junto con él
@@ -11,11 +11,15 @@ export async function leerFoto(k) { if (!nativo) return localStorage.getItem('fo
 export async function guardarFoto(k, v) { if (nativo) await N.fs.writeFile({ path: `fotos/${k}.txt`, data: v, directory: 'DATA', encoding: 'utf8', recursive: true }); else localStorage.setItem('foto-' + k, v); }
 export async function borrarFoto(k) { if (!nativo) return localStorage.removeItem('foto-' + k); try { await N.fs.deleteFile({ path: `fotos/${k}.txt`, directory: 'DATA' }); } catch { } }
 const b64 = blob => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = mal; r.readAsDataURL(blob); });
+// Qué WhatsApp hay en el teléfono (normal, de negocios o ninguno)
+export async function whats() { if (!nativo) return []; try { return (await N.wa.cuales()).paquetes || []; } catch { return []; } }
+const volver = () => new Promise(o => { if (!document.hidden) return o(); const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); o(); } }; document.addEventListener('visibilitychange', f); });
 // Devuelve 'enviado', 'descargado', 'vista' o 'no' (la persona se arrepintió)
-export async function compartir(blob, nombre, texto) {
+export async function compartir(blob, nombre, texto, wa) {
   if (window.SOLO_VISTA) return 'vista'; // vista publicada: ahí el navegador no deja sacar archivos
   if (nativo) {
     const { uri } = await N.fs.writeFile({ path: 'hojas/' + nombre, data: await b64(blob), directory: 'CACHE', recursive: true });
+    if (wa) try { await N.wa.enviar({ paquete: wa, archivo: uri, texto }); await volver(); return 'enviado'; } catch (e) { console.warn(e); } // si no abrió, queda la lista de siempre
     try { await N.comp.share({ text: texto, files: [uri] }); return 'enviado'; } catch (e) { if (/cancel/i.test(e?.message || e)) return 'no'; throw e; }
   }
   const f = new File([blob], nombre, { type: blob.type });

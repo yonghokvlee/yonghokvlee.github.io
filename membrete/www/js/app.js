@@ -4,7 +4,7 @@ import { cuadra, TINTAS, acomodar, cargar, lienzo, pdf, tramoSvg, queToco, rotul
 import { ico } from './iconos.js';
 import SignaturePad from '../vendor/signature_pad.min.js';
 import { sana, abrirLibro } from './libro.js';
-import { leer, guardar, leerAparte, guardarAparte, compartir, mandaTexto, leerFoto, guardarFoto, borrarFoto } from './telefono.js';
+import { leer, guardar, leerAparte, guardarAparte, compartir, whats, mandaTexto, leerFoto, guardarFoto, borrarFoto } from './telefono.js';
 
 const $ = s => document.querySelector(s), app = $('#app'), capa = $('#capa');
 const h = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -117,16 +117,16 @@ const cambio = d => d.env && (d.tocado || d.envRev && d.envRev !== d.rev);
 // «Ya aceptó» vale para el total de ese momento: si el precio cambia, hay que volver a preguntarle
 const acepto = d => d.acepta || d.si && d.si === totales(d).total;
 // Lo que falta cobrar de una cotización: solo cuenta si el cliente ya dijo que sí o ya dio algo
-const porCobrar = d => { if (d.tipo !== 'cot' || !d.env) return 0; const r = recibido(E.docs, d); return r || acepto(d) ? Math.max(0, totales(d).total - r) : 0; };
+const porCobrar = d => { if (d.tipo !== 'cot' || !d.env) return 0; const r = recibido(E.docs, d); return r || acepto(d) ? Math.max(0, totales(d).total - r) : d.si || 0; }; // si cambió después de aceptar, sigue valiendo lo que el cliente aceptó
 // Un recibo se corrigió o se borró después: lo que tiene el cliente ya no dice la verdad, aunque la persona no haya abierto esta hoja
-const atrasada = d => { if (!d.env || cambio(d)) return false; if (d.tipo === 'cot') return recibido(E.docs, d) < (d.reciEnv || 0); const c = d.de && E.docs.find(x => x.id === d.de); return !!c && recibido(E.docs, c, d.num) !== (d.antes || 0); };
+const atrasada = d => { if (!d.env || cambio(d)) return false; if (d.tipo === 'cot') return d.reciDe ? Object.entries(d.reciDe).some(([k, m]) => { const x = E.docs.find(y => y.id === k); return !x || x.monto !== m || x.de !== d.id; }) : recibido(E.docs, d) < (d.reciEnv || 0); const c = d.de && E.docs.find(x => x.id === d.de); return !!c && recibido(E.docs, c, d.num) !== (d.antes || 0); };
 const vencio = d => { const v = d.c.val; if (!v?.n || !v.u) return false; const f = new Date((d.revF || d.fecha) + 'T12:00'); if (v.u === 'm') f.setMonth(f.getMonth() + v.n); else if (v.u === 'a') f.setFullYear(f.getFullYear() + v.n); else f.setDate(f.getDate() + v.n * (v.u === 's' ? 7 : 1)); return f < new Date(hoy() + 'T00:00'); };
 function estado(d) {
-  if (V.cob) return h(t.queda1($$(porCobrar(d), d.mon))) + (cambio(d) || atrasada(d) ? `, <span class="falta">${t.cambio}</span>` : ''); if (!d.env) return `<span class="falta">${t.borrador}</span>`; if (cambio(d) || atrasada(d)) return `<span class="falta">${t.cambio}</span>`; if (d.tipo === 'rec') return t.nuevoRec;
+  if (V.cob) return h(t.queda1($$(porCobrar(d), d.mon))) + (cambio(d) || atrasada(d) ? `, <span class="falta">${t.cambio}</span>` : ''); if (!d.env) return `<span class="falta">${t.borrador}</span>`; if (cambio(d) || atrasada(d)) return `<span class="falta">${t.cambio}</span>`; if (d.tipo === 'rec') return t.recEnv;
   const r = recibido(E.docs, d), T = totales(d).total; return !r ? (acepto(d) ? t.aceptada : vencio(d) ? `<span class="falta">${t.vencida}</span>` : t.enviada) : r > T ? `<span class="falta">${h(t.demas1($$(r - T, d.mon)))}</span>` : r === T ? t.pagada : h(t.queda1($$(T - r, d.mon)));
 }
 const cuanto = d => d.tipo === 'rec' ? d.monto || 0 : totales(d).total;
-const halla = (d, k) => !k || normal([d.cli.n, d.trabajo, d.concepto, d.num, $$(cuanto(d), d.mon), crudo(cuanto(d)), mesAnio(d.fecha, E.idioma), ...(d.lineas || []).map(l => l.d)].join(' ')).includes(k);
+const halla = (d, k) => !k || normal([d.cli.n, d.trabajo, d.concepto, `${HOJA[E.idioma][d.tipo]} ${d.num}`, $$(cuanto(d), d.mon), crudo(cuanto(d)), mesAnio(d.fecha, E.idioma), ...(d.lineas || []).map(l => l.d)].join(' ')).includes(k);
 // Una suma por moneda: nunca se mezclan ni se esconde una
 const porMoneda = (ds, f) => { const s = {}; for (const d of ds) { const c = f(d); if (c) s[d.mon] = (s[d.mon] || 0) + c; } return Object.keys(s).sort((a, b) => (b === E.mon) - (a === E.mon)).map(m => $$(s[m], m)).join(' + '); };
 // Con un nombre en el buscador, el total por cobrar es solo el de ese cliente
@@ -142,9 +142,12 @@ function inicio() {
   const m = hoy().slice(0, 7), rm = porMoneda(E.docs.filter(d => d.tipo === 'rec' && (d.env || d.hecho) && d.fecha.startsWith(m)), d => d.monto);
   const cob = E.docs.some(porCobrar), np = E.docs.length ? lista().length : 0;
   return `<div class="techo" ${tinta()}><div class="barra">${idiomas()}</div><button class="neg" data-a="membrete"><span class="${n.letra}">${h(n.nombre || t.letra0)}</span><small>${t.membrete}</small>${ico('ajuste')}</button></div>
-  <div class="papel lista">${E.res ? `<div class="rescate" role="alert"><b>${t.resT}</b><p>${h(t.resP(E.res.n, E.res.f))}</p><div class="lin">${E.res.k ? `<button class="azul" data-a="sacaroto">${t.resG}</button>` : ''}<button class="azul" data-a="resya">${t.resOk}</button></div></div>` : ''}${s >= 15 ? `<div class="recado"><span>${t.copiaAviso(s)}</span><button class="lisa" data-a="sacar">${t.sacar}</button></div>` : ''}${E.docs.length ? (cob || np ? `<div class="par">${cob ? `<button data-a="vercob" aria-pressed="${!!V.cob}"><small>${t.cobrar}</small><b>${debe()}</b></button>` : ''}${np ? `<button data-a="verprecios"><small>${t.precios}</small><b>${np}</b></button>` : ''}</div>` : '') + (rm ? `<p class="mes">${h(t.mesRec(mesAnio(hoy(), E.idioma), rm))}</p>` : '') + (E.docs.length > 7 ? `<input class="busca" id="busca" type="search" value="${h(q)}" placeholder="${t.buscar}" aria-label="${t.buscar}">` : '') + `<div id="filas">${filas()}</div>` : `<div class="vacio"><h1 style="font-size:20px">${t.vacio}</h1><p>${t.vacio2}</p></div><div class="ejemplo" id="ejemplo" aria-hidden="true"></div>`}</div>
+  <div class="papel lista">${E.res ? `<div class="rescate" role="alert"><b>${t.resT}</b><p>${h(t.resP(E.res.n, E.res.f))}</p><div class="lin">${E.res.k ? `<button class="azul" data-a="sacaroto">${t.resG}</button>` : ''}<button class="azul" data-a="resya">${t.resOk}</button></div></div>` : ''}${s >= 15 ? `<div class="recado"><span>${t.copiaAviso(s)}</span><button class="lisa" data-a="sacar">${t.sacar}</button></div>` : ''}${E.docs.length ? (cob || np ? `<div class="par">${cob ? `<button data-a="vercob" aria-pressed="${!!V.cob}"><small>${t.cobrar}</small><b>${debe()}</b></button>` : ''}${np ? `<button data-a="verprecios"><small>${t.precios}</small><b class="ve2">${np}${ico('ajuste')}</b></button>` : ''}</div>` : '') + (rm ? `<p class="mes">${h(t.mesRec(mesAnio(hoy(), E.idioma), rm))}</p>` : '') + (E.docs.length > 7 ? `<input class="busca" id="busca" type="search" value="${h(q)}" placeholder="${t.buscar}" aria-label="${t.buscar}">` : '') + `<div id="filas">${filas()}</div>` : `<div class="vacio"><h1 style="font-size:20px">${t.vacio}</h1><p>${t.vacio2}</p></div><div class="ejemplo" id="ejemplo" aria-hidden="true"></div>`}</div>
   ${pieNuevo()}`;
 }
+// Cada cliente recibe sus hojas en el idioma de la última que se le hizo
+const suIdioma = d => { const u = orden().find(x => x !== d && normal(x.cli.n) === normal(d.cli.n)); if (u && !d.env && !d.de && !d.lineas.length && !d.trabajo && d.idioma !== u.idioma) { d.idioma = u.idioma; salvar(); } };
+document.addEventListener('change', e => { if (e.target.id === 'cli' && doc()) suIdioma(doc()); });
 const siguiente = tipo => Math.max(E.sig[tipo], ...E.docs.filter(d => d.tipo === tipo).map(d => d.num + 1));
 // Las reglas del negocio (anticipo, vigencia, impuesto) de la última cotización enviada. No se ponen solas: se ofrecen
 const reglas = () => { const u = E.docs.filter(d => d.tipo === 'cot' && d.env).sort((a, b) => b.env - a.env)[0]; return Object.fromEntries(['ant', 'val', 'gar', 'imp'].filter(k => u?.c[k] && !u.c[k].m).map(k => [k, u.c[k]])); };
@@ -180,7 +183,7 @@ function editar() {
   <div class="reng">${d.lineas.map((l, i) => `<button class="r" data-a="renglon" data-i="${i}"><span>${h(l.d)}${(l.c ?? 1) !== 1 || l.u ? `<small>${conUnidad(cant(l.c), l.c, l.u, E.idioma)}${l.p == null ? '' : ` × ${$$(l.p, d.mon)}`}</small>` : ''}</span><span class="v">${l.p == null ? `<span class="${l.x && !l.ok ? 'azulito' : 'g'}">${l.x && !l.ok ? t.ponP : t.incluido}</span>` : $$(importe(l), d.mon)}</span></button>`).join('')}
   <button class="mas" data-a="renglon" data-i="-1">${ico('mas')}${t.agregar}${d.lineas.length ? '' : `<small>${t.agregarP}</small>`}</button></div>${modelos(d)}
   ${T.desc ? `<button class="r" data-a="cond" data-i="desc"><span>${t.descuento}${d.descp ? ` (${pct(d.descp, E.idioma)})` : ''}</span><span class="v">${$$(-T.desc, d.mon)}</span></button>` : ''}<button class="tot" data-a="dejar"><span>${t.total}</span><b>${$$(T.total, d.mon)}</b></button>
-  ${ks.some(k => d.c[k]) ? `<div class="cond">${ks.filter(k => d.c[k]).map(cs).join('')}</div>` : ''}${!d.env && d.lineas.length && Object.keys(reglas()).some(k => !d.c[k]) ? `<button class="mas mism" data-a="mismas">${ico('otra')}${t.mismas}<small>${h(Object.entries(reglas()).filter(([k]) => !d.c[k]).map(([k, v]) => `${t[k] || impuesto(d.mon, E.idioma)} ${k === 'ant' ? pct(v, E.idioma) : plazo(v, E.idioma)}`).join(', '))}</small></button>` : ''}${d.nota ? nota : ''}${d.fotos?.length ? `<div class="fotos">${d.fotos.map(k => `<button data-a="quitafoto" data-i="${k}" aria-label="${t.quitarL}"><img data-foto="${k}" src="${F[k]?.src || ''}" alt="${t.fotos}"></button>`).join('')}</div>` : ''}
+  ${ks.some(k => d.c[k]) ? `<div class="cond">${ks.filter(k => d.c[k]).map(cs).join('')}</div>` : ''}${!d.env && d.lineas.length && Object.keys(reglas()).some(k => !d.c[k]) ? `<button class="mas mism" data-a="mismas">${ico('otra')}${t.mismas}<small>${h(Object.entries(reglas()).filter(([k]) => !d.c[k]).map(([k, v]) => `${t[k] || impuesto(d.mon, E.idioma)} ${k === 'ant' ? pct(v, E.idioma) : plazo(v, E.idioma)}`).join(', '))}</small></button>` : ''}${d.nota ? nota : ''}${d.fotos?.length ? `<div class="fotos">${d.fotos.map(k => `<button data-a="quitafoto" data-i="${k}" aria-label="${t.quitarL}"><img data-foto="${k}" src="${F[k]?.src || ''}" alt="${t.fotos}"><i aria-hidden="true">×</i></button>`).join('')}</div>` : ''}
   <button class="mas plega" data-a="masc" aria-expanded="${!!mas}">${ico(mas ? 'atras' : 'mas')}${mas ? t.menosC : t.masC}<small>${mas ? '' : t.masCp}</small></button>${mas ? `${d.trabajo ? '' : trab}<div class="cond">${ks.filter(k => !d.c[k]).map(cs).join('')}${T.desc ? '' : `<button data-a="cond" data-i="desc"><span>${t.descuento}</span><span class="no">+</span></button>`}<button data-a="foto1"><span>${t.fotos}</span><span class="no">+</span></button>${fecho}</div>${d.nota ? '' : nota}` : ''}</div>
   <div class="pie" style="margin-top:20px"><button class="bot lleno" data-a="ver">${t.ver}</button></div>`;
 }
@@ -192,8 +195,8 @@ const valor = (d, k) => { const s = k === 'ant' ? (d.c.ant?.m ? $$(totales(d).to
 function editarRec(d) {
   const s = d.tot ? d.tot - (d.antes || 0) : 0, ant = d.ant && !d.antes ? d.ant : 0;
   return barra() + `<div class="papel" ${tinta()}>${cabeza(d)}${quien(d, t.recibi)}
-  <label class="campo"><span>${t.cantidad}</span><input id="monto" data-m="monto" inputmode="decimal" style="font-size:30px;min-height:58px" value="${casilla(d.monto)}" placeholder="${MONEDAS[d.mon].s.trim()} 0" autocomplete="off" maxlength="15"></label>
-  ${s > 0 ? `<div class="op">${[ant && ant < s ? [ant, t.elAnt] : 0, [s, d.antes ? t.elSaldo : t.todo]].filter(Boolean).map(([c, n]) => `<button data-a="monto" data-i="${c}">${n}: ${$$(c, d.mon)}</button>`).join('')}</div>` : ''}
+  <label class="campo"><span>${t.cantidad} (${MONEDAS[d.mon].s.trim()})</span><input id="monto" data-m="monto" inputmode="decimal" style="font-size:30px;min-height:58px" value="${casilla(d.monto)}" placeholder="0" autocomplete="off" maxlength="15"></label>
+  ${s > 0 ? `<div class="op">${[ant && ant < s ? [ant, t.elAnt] : 0, [s, d.antes ? t.elSaldo : t.todo]].filter(Boolean).map(([c, n]) => `<button data-a="monto" data-i="${c}" aria-pressed="${d.monto === c}">${n}: ${$$(c, d.mon)}</button>`).join('')}</div>` : ''}
   <div class="letras" id="letras">${d.monto ? h(letras(d.monto, d.mon, E.idioma)) : ''}</div><div class="aj" id="pasa">${pasa(d)}</div>
   <label class="campo"><span>${t.concepto}</span><textarea class="gr" id="concepto" data-d="concepto" rows="1" placeholder="${t.conceptoP}" autocapitalize="sentences" maxlength="160">${h(d.concepto || '')}</textarea></label>
   <div class="campo"><span>${t.forma}</span></div><div class="op">${Object.entries(HOJA[E.idioma].formas).map(([k, n]) => `<button data-a="forma" data-i="${k}" aria-pressed="${d.forma === k}">${n}</button>`).join('')}</div>
@@ -201,13 +204,15 @@ function editarRec(d) {
   <div class="pie" style="margin-top:20px"><button class="bot lleno" data-a="ver">${t.ver}</button></div>`;
 }
 const pasa = d => { const x = d.tot ? (d.monto || 0) + (d.antes || 0) - d.tot : 0; return x > 0 ? t.sepasa($$(x, d.mon)) : ''; };
-function tocar(d) { if (d.de) { const c = E.docs.find(x => x.id === d.de); if (c) d.antes = recibido(E.docs, c, d.num); } d.mod = Date.now(); d.ed = 1; if (d.env || d.acepta) d.tocado = 1; if (d.acepta) { d.acepta = null; aviso(t.sinFirma); } hechaClave = ''; salvar(); }
+// ¿Volvió a quedar como se mandó? Entonces no hay nada que avisar
+const igual = d => { const x = d.envRev === d.rev && d.hist?.find(y => y.rev === d.envRev), v = x && JSON.parse(x.h), f = o => JSON.stringify([o.cli, o.trabajo, o.lineas, Object.entries(o.c || {}).sort(), o.desc || 0, o.descp || 0, o.nota, o.fotos || [], o.fecha, o.monto, o.concepto, o.forma, o.idioma, o.antes || 0]); return !!v && !v.acepta && f(v) === f(d); };
+function tocar(d) { if (d.de) { const c = E.docs.find(x => x.id === d.de); if (c) d.antes = recibido(E.docs, c, d.num); } d.mod = Date.now(); d.ed = 1; if (d.env || d.acepta) d.tocado = igual(d) ? 0 : 1; if (d.acepta) { d.acepta = null; const u = d.hist?.at(-1); if (u) { d.si = u.total; d.siRev = u.rev; } aviso(t.sinFirma); } hechaClave = ''; salvar(); }
 
 // ---- Renglón
 let R = null;
 function renglon(i, pide = '', v = null) {
   const d = doc(), l = d.lineas[i]; R = { i, pide: !!pide, v: v && { p: v.p, u: v.u || '' }, d: l?.d || '', c: l?.c ?? 1, p: l?.p ?? v?.p ?? null, u: l?.u || v?.u || '' };
-  abrir(`<button class="nada" data-a="rnada">${i < 0 ? t.noAgrega : t.cancelar}</button>${pide && `<p class="pide" role="alert">${h(pide)}</p>`}<label class="campo" style="padding-top:0"><span>${t.desc}</span><textarea id="rd" rows="1" maxlength="300" autocapitalize="sentences" placeholder="${t.agregarP}">${h(R.d)}</textarea></label><div class="sug" id="sug"></div>
+  abrir(`${i < 0 && d.lineas.length ? `<span class="van">${h(t.van(d.lineas.length, $$(totales(d).total, d.mon)))}</span>` : ''}<button class="nada" data-a="rnada">${i < 0 ? t.noAgrega : t.cancelar}</button>${pide && `<p class="pide" role="alert">${h(pide)}</p>`}<label class="campo" style="padding-top:0"><span>${t.desc}</span><textarea id="rd" rows="1" maxlength="300" autocapitalize="sentences" placeholder="${t.agregarP}">${h(R.d)}</textarea></label><div class="sug" id="sug"></div>
   <div class="dos"><div class="campo cu"><span>${t.cant}</span><div><input id="rc" inputmode="decimal" value="${cant(R.c)}" maxlength="10" autocomplete="off" aria-label="${t.cant}"><select id="ru" aria-label="${t.uni}">${Object.entries(UNIDADES[E.idioma]).map(([k, n]) => `<option value="${k}"${R.u === k ? ' selected' : ''}>${n}</option>`).join('')}</select></div></div><label class="campo"><span id="etp">${R.c === 1 ? t.precio : t.precioU}</span><input id="rp" inputmode="decimal" value="${casilla(R.p)}" placeholder="${MONEDAS[d.mon].s.trim()}" maxlength="15" autocomplete="off" enterkeyhint="done"></label></div>
   <div class="imp"><span id="rn">${t.sinPrecio}</span><b id="ri"></b></div>
   <div class="bots">${i < 0 ? `<button class="bot" data-a="rotro">${t.otro}</button>` : `<button class="bot" data-a="rquita">${t.quitar}</button>`}<button class="bot lleno" data-a="rlisto">${t.listo}</button></div>`, meter);
@@ -215,7 +220,7 @@ function renglon(i, pide = '', v = null) {
 }
 function sugerir() {
   const d = doc(), v = $('#rd').value, m = memoria(E.docs, E.precios).renglones.sort((a, b) => b.v - a.v), of = (OFICIOS[E.neg.of] || OFICIOS.serv)[d.idioma].slice(1).filter(s => !m.some(x => normal(x.d) === normal(s))).map(s => ({ d: s, p: null }));
-  const s = R.i >= 0 && normal(v) === normal(R.d) ? [] : busca([...m, ...of].filter(x => !d.lineas.some(l => normal(l.d) === normal(x.d))), v, 'd').slice(0, 4);
+  const s = R.i >= 0 && normal(v) === normal(R.d) ? [] : busca([...m, ...of].filter(x => !d.lineas.some(l => normal(l.d) === normal(x.d))), v, 'd').slice(0, innerHeight < 520 ? 2 : 4); // con el teclado abierto, que no tapen la cantidad y el precio
   $('#sug').innerHTML = s.map(x => `<button data-a="pon" data-i="${h(x.d)}" data-p="${x.mon === d.mon && x.p != null ? x.p : ''}" data-u="${x.u || ''}">${h(x.d)}<small>${x.mon === d.mon && x.p != null ? $$(x.p, d.mon) + (x.u ? ` / ${UNIDADES[E.idioma][x.u] || ''}` : '') : ''}</small></button>`).join('');
 }
 // Lo que no se entiende se dice ahí mismo; nunca pasa callado como «incluido»
@@ -256,7 +261,7 @@ function cond(k) {
 function cambiar(z) {
   const d = doc(), fin = `<div class="bots"><button class="bot lleno" data-a="cierra">${t.listo}</button></div>`;
   if (z === 'neg') return ir({ p: 'membrete' }); if (z === 'tot') return A.dejar(); if (z === 'firma') return firmar(); if (/^r\d+$/.test(z)) return renglon(+z.slice(1)); if (['ant', 'ent', 'val', 'gar', 'imp', 'desc'].includes(z)) return cond(z);
-  const ops = z === 'monto' && d.tot ? [[d.tot - (d.antes || 0), d.antes ? t.elSaldo : t.todo]].map(([c, n]) => `<button data-a="monto" data-i="${c}">${n}: ${$$(c, d.mon)}</button>`).join('') : '';
+  const ops = z === 'monto' && d.tot ? [[d.tot - (d.antes || 0), d.antes ? t.elSaldo : t.todo]].map(([c, n]) => `<button data-a="monto" data-i="${c}" aria-pressed="${d.monto === c}">${n}: ${$$(c, d.mon)}</button>`).join('') : '';
   const x = {
     cli: () => quien(d, d.tipo === 'rec' ? t.recibi : t.para),
     trabajo: () => `<label class="campo"><span>${t.trabajo}</span><textarea class="gr" id="trabajo" data-d="trabajo" rows="1" autocapitalize="sentences" maxlength="120">${h(d.trabajo)}</textarea></label>`,
@@ -287,9 +292,11 @@ function vista() {
   const d = doc(), co = d.de && E.docs.find(x => x.id === d.de), an = co && recibido(E.docs, co, d.num);
   if (co && an !== (d.antes || 0)) { d.antes = an; conc(d); tocar(d); } // se corrigió o se borró un recibo anterior: este ya no dice la verdad
   version(d); const r = d.tipo === 'cot' ? recibido(E.docs, d) : 0, pend = d.tipo === 'cot' && r < totales(d).total;
-  const falta = !E.neg.nombre.trim() ? t.faltaNombre : !E.neg.tel.trim() ? t.faltaTel : '', ant = (d.hist || []).filter(x => x.rev !== d.rev);
-  return barra(`<span class="tip">${t.tocaCambia}</span>`) + `<div class="vista" id="vista"><div class="hueco"></div></div>
-  <div class="hechos">${sobra(d) ? `<p class="falta">${t.demas($$(sobra(d), d.mon))}</p>` : ''}${dudas(d)}${cambio(d) ? `<p class="falta">${t.cambioP}</p>` : d.acepta && atrasada(d) ? `<p class="falta">${t.reciFirma($$(d.reciEnv, d.mon), $$(r, d.mon))}</p>` : ''}${d.tipo === 'rec' && abiertas({ ...d, preg: 0 }).length ? `<button data-a="ligar">${ico('hoja')}${t.ligar}</button>` : ''}${falta ? `<button class="falta" data-a="membrete">${ico('ajuste')}<span>${falta}</span></button>` : ''}${d.env && pend && !r && !d.acepta && !cambio(d) ? `<button class="${acepto(d) ? '' : 's'}" data-a="acepto">${ico('listo')}${acepto(d) ? t.noAcepto : t.yaAcepto}</button>` : ''}${d.env && pend ? `<button class="s" data-a="cobrar">${ico('cobro')}${r ? t.otroRec : t.aceptoRec}</button>` : ''}${d.tipo === 'cot' && !d.acepta ? `<button data-a="firmacli">${ico('firma')}${t.firmaCli}</button>` : ''}<button data-a="duplicar">${ico('otra')}${t.duplicar}</button>${ant.map(x => `<button data-a="anterior" data-i="${x.rev}">${ico('hoja')}<span>${h(t.version(x.rev, $$(x.total, d.mon), fechaCorta(x.f, E.idioma)))}${d.siRev === x.rev || JSON.parse(x.h).acepta ? `, ${t.aceptada.toLowerCase()}` : ''}</span></button>`).join('')}
+  const falta = E.neg.nombre.trim() && !E.neg.tel.trim() ? t.faltaTel : '', ant = (d.hist || []).filter(x => x.rev !== d.rev);
+  // Cómo va y lo que sigue, arriba: con fotos, los botones de abajo quedan muy lejos
+  const recs = d.tipo === 'cot' ? E.docs.filter(x => x.de === d.id && (x.env || x.hecho)) : co ? [co] : [];
+  return barra(`<span class="tip">${t.tocaCambia}</span>`) + `<div class="est"><span>${estado(d)}</span>${d.env && pend ? `<button class="azul" data-a="cobrar">${r ? t.otroRec : t.aceptoRec}</button>` : ''}</div><div class="vista" id="vista"><div class="hueco"></div></div>
+  <div class="hechos">${E.neg.nombre.trim() ? '' : `<button class="falta" data-a="membrete">${ico('ajuste')}<span>${t.faltaNombre}</span></button>`}${sobra(d) ? `<p class="falta">${t.demas($$(sobra(d), d.mon))}</p>` : ''}${dudas(d)}${cambio(d) ? `<p class="falta">${t.cambioP}</p>` : d.acepta && atrasada(d) ? `<p class="falta">${t.reciFirma($$(d.reciEnv, d.mon), $$(r, d.mon))}</p>` : ''}${d.tipo === 'rec' && abiertas({ ...d, preg: 0 }).length ? `<button data-a="ligar">${ico('hoja')}${t.ligar}</button>` : ''}${falta ? `<button class="falta" data-a="membrete">${ico('ajuste')}<span>${falta}</span></button>` : ''}${d.env && pend && !r && !d.acepta && !cambio(d) ? `<button class="${acepto(d) ? '' : 's'}" data-a="acepto">${ico('listo')}${acepto(d) ? t.noAcepto : t.yaAcepto}</button>` : ''}${recs.map(x => `<button data-a="abre" data-i="${x.id}">${ico(x.tipo === 'rec' ? 'cobro' : 'hoja')}<span>${HOJA[E.idioma][x.tipo]} ${x.num}, ${$$(cuanto(x), x.mon)}, ${fechaCorta(x.fecha, E.idioma)}</span></button>`).join('')}${d.tipo === 'cot' && !d.acepta ? `<button data-a="firmacli">${ico('firma')}${t.firmaCli}</button>` : ''}<button data-a="duplicar">${ico('otra')}${t.duplicar}</button>${ant.map(x => `<button data-a="anterior" data-i="${x.rev}">${ico('hoja')}<span>${h(t.version(x.rev, $$(x.total, d.mon), fechaCorta(x.f, E.idioma)))}${d.siRev === x.rev || JSON.parse(x.h).acepta ? `, ${t.aceptada.toLowerCase()}` : ''}</span></button>`).join('')}
   <div class="idi"><span>${t.idiomaHoja}</span><div class="op">${Object.keys(UI).map(l => `<button data-a="hojai" data-i="${l}" aria-pressed="${d.idioma === l}">${t.lenguas[l]}</button>`).join('')}</div></div><button class="rojo" data-a="borrar">${ico('borrar')}${t.borrar}</button></div>
   <div class="pie"><button class="bot" data-a="editar">${ico('cambiar')}${t.editar}</button><button class="bot lleno" data-a="mandar">${ico('enviar')}${t.mandar}</button></div>`;
 }
@@ -301,7 +308,7 @@ const dudas = d => { if (d.tipo === 'rec') return E.neg.firma || d.env ? '' : `<
 async function vieja(rev) { const d = doc(), x = d.hist.find(y => y.rev === +rev), v = JSON.parse(x.h), n = v.neg ? { ...v.neg, logo: v.neg.conLogo ? E.neg.logo : undefined, firma: v.neg.conFirma ? E.neg.firma : undefined } : E.neg; await cargar(x.h + n.nombre + (v.idioma === 'ko' ? '가' : '')); return { d, x, v, n, a: acomodar({ ...v, fotosV: await cargarFotos(v) }, n) }; }
 async function anterior(rev) { const d = doc(), x = d.hist.find(y => y.rev === +rev); abrir(`<h2>${h(t.version(x.rev, $$(x.total, d.mon), fechaCorta(x.f, E.idioma)))}</h2><div class="vista" style="padding:14px 0 0"></div><div class="bots"><button class="bot" data-a="reenvia" data-i="${x.rev}">${t.reenvia}</button><button class="bot lleno" data-a="cierra">${t.listo}</button></div>`); const { a } = await vieja(rev), cs = []; for (let i = 0; i < a.pags.length; i++) cs.push(await lienzo(a, i, 900)); $('#capa .vista')?.replaceChildren(...cs); }
 function archiva(d) { const { hist, ...x } = d, { logo, firma, ...n } = E.neg; x.neg = { ...n, conLogo: !!logo, conFirma: !!firma }; d.hist = [...(hist || []).filter(y => y.rev !== d.rev), { rev: d.rev, f: hoy(), total: d.tipo === 'rec' ? d.monto : totales(d).total, h: JSON.stringify(x) }].slice(-8); }
-function enviada(d) { archiva(d); d.env ||= Date.now(); d.envRev = d.rev; d.reciEnv = d.reci || 0; d.tocado = 0; E.sig[d.tipo] = Math.max(E.sig[d.tipo], d.num + 1); }
+function enviada(d) { archiva(d); d.env ||= Date.now(); d.envRev = d.rev; d.reciEnv = d.reci || 0; if (d.tipo === 'cot') d.reciDe = Object.fromEntries(E.docs.filter(x => x.de === d.id && (x.env || x.hecho)).map(x => [x.id, x.monto])); d.sinc = Date.now(); d.tocado = 0; E.sig[d.tipo] = Math.max(E.sig[d.tipo], d.num + 1); }
 const leerUna = async k => { try { const v = JSON.parse(await leerFoto(k)); return v?.src ? v : null; } catch { return null; } };
 async function cargarFotos(d) { for (const k of d?.fotos || []) if (!F[k]) { const v = await leerUna(k); if (v) F[k] = v; } return (d?.fotos || []).map(k => F[k]).filter(Boolean); }
 function preparar(d) {
@@ -318,17 +325,18 @@ async function mostrar() {
 }
 const archivo = d => [HOJA[d.idioma][d.tipo], d.num, d.rev > 1 && 'v' + d.rev, d.cli.n].filter(Boolean).join(' ').normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60);
 let ocupado = false;
-async function mandar(como) {
-  const d = doc(); if (ocupado) return; ocupado = true; const b = $(`#capa [data-a=${como}]`), s = b?.innerHTML; if (b) { b.disabled = true; b.textContent = t.preparando; }
+let WA = []; const verWA = async () => { WA = await whats(); }; verWA(); document.addEventListener('visibilitychange', () => { if (!document.hidden) verWA(); });
+async function mandar(como, wa) {
+  const d = doc(); if (ocupado) return; ocupado = true; const b = $(wa ? `#capa [data-i="${wa}"]` : `#capa [data-a=${como}]`), s = b?.innerHTML; if (b) { b.disabled = true; b.textContent = t.preparando; }
   try {
     const p = await preparar(d), T = $$(d.tipo === 'rec' ? d.monto : totales(d).total, d.mon), L = HOJA[d.idioma]; let blob, ext = 'pdf', r;
     if (como === 'texto') r = await mandaTexto(enTexto(d));
     else {
       if (como === 'foto') { const cs = []; for (let i = 0; i < p.a.pags.length; i++) cs.push(await lienzo(p.a, i, 1200)); const c = document.createElement('canvas'); c.width = cs[0].width; c.height = cs.reduce((a, x) => a + x.height, 0); let y = 0; for (const x of cs) { c.getContext('2d').drawImage(x, 0, y); y += x.height; } blob = await new Promise(o => c.toBlob(o, 'image/png')); ext = 'png'; }
       else blob = new Blob([await (p.pdf ||= pdf(p.a, d, E.neg))], { type: 'application/pdf' });
-      r = await compartir(blob, `${archivo(d)}.${ext}`, d.tipo === 'rec' ? L.msjRec(d.cli.n, '', T) : L.msjCot(d.cli.n, d.trabajo, T, d.c.ent && `${rotulo(d.c.ent, E.neg, L)}: ${plazo(d.c.ent, d.idioma)}`));
+      r = await compartir(blob, `${archivo(d)}.${ext}`, d.tipo === 'rec' ? L.msjRec(d.cli.n, '', T) : L.msjCot(d.cli.n, d.trabajo, T, d.c.ent && `${rotulo(d.c.ent, E.neg, L)}: ${plazo(d.c.ent, d.idioma)}`), wa);
     }
-    if (r !== 'no') { enviada(d); await ya(); if (capa.innerHTML) cierra(); if (V.p === 'hoja' && V.id === d.id) { navigator.vibrate?.(18); pintar(true); $('#vista').classList.add('sale'); } aviso({ descargado: como === 'texto' ? t.descargado : t.bajado, vista: t.soloVista, copiado: t.copiado }[r] || t.yaPuesta); }
+    if (r !== 'no') { const { env, envRev, hist, reciEnv, reciDe, tocado } = d, antes = { env, envRev, hist, reciEnv, reciDe, tocado }; enviada(d); await ya(); if (capa.innerHTML) cierra(); if (V.p === 'hoja' && V.id === d.id) { navigator.vibrate?.(18); pintar(true); $('#vista').classList.add('sale'); } aviso({ descargado: como === 'texto' ? t.descargado : t.bajado, vista: t.soloVista, copiado: t.copiado }[r] || t.yaPuesta, r === 'enviado' ? () => { Object.assign(d, antes, { sinc: Date.now() }); ya(); pintar(true); } : undefined); } // volver de WhatsApp sin mandar no es haber enviado: se puede deshacer
   } catch (e) { console.warn(e); hechaClave = ''; aviso(e.message === 'cuadra' ? t.noCuadra : t.noPdf); } finally { ocupado = false; if (b?.isConnected) { b.disabled = false; b.innerHTML = s; } }
 }
 // La misma hoja escrita como mensaje, para quien prefiere leerla en el chat. Los asteriscos son las negritas de WhatsApp
@@ -347,7 +355,7 @@ function membrete() {
   <div class="campo"><span>${t.tinta}</span></div><div class="tinta">${Object.entries(TINTAS).map(([k, v]) => `<button data-a="tinta" data-i="${k}" aria-pressed="${n.tinta === k}" aria-label="${t.tintas[k]}"><i style="background:${v}"></i></button>`).join('')}</div>
   <div class="campo"><span>${t.logo}</span></div><div class="lin">${n.logo ? `<img src="${n.logo.src}" alt="${t.logo}">` : ''}<button class="azul" data-a="logo">${n.logo ? t.cambiar : t.poner}</button>${n.logo ? `<button class="azul" data-a="sinlogo">${t.quitarL}</button>` : ''}</div>
   <div class="campo"><span>${t.firma}</span></div><div class="lin">${n.firma ? dibujo(n.firma) : ''}<button class="azul" data-a="firmar">${n.firma ? t.cambiar : t.firmar}</button>${n.firma ? `<button class="azul" data-a="sinfirma">${t.quitarL}</button>` : ''}</div>
-  <div class="campo"><span>${t.bien2}</span></div><div class="oficios">${Object.entries(OFICIOS).map(([k, v]) => `<button data-a="oficio" data-i="${k}" aria-pressed="${n.of === k}">${v[E.idioma][0]}</button>`).join('')}</div>
+  <details class="ofs"><summary><span>${t.bien2}</span><b>${n.of ? OFICIOS[n.of][E.idioma][0] : t.poner}</b></summary><div class="oficios">${Object.entries(OFICIOS).map(([k, v]) => `<button data-a="oficio" data-i="${k}" aria-pressed="${n.of === k}">${v[E.idioma][0]}</button>`).join('')}</div></details>
   <div class="sec"><h2>${t.copia}</h2><p>${t.copiaP}</p><div class="lin"><button class="azul" data-a="sacar">${t.sacar}</button><button class="azul" data-a="traer">${t.traer}</button></div></div>
   <div class="sec"><span class="s">${t.moneda}</span><div class="op">${Object.keys(MONEDAS).map(m => `<button data-a="moneda" data-i="${m}" aria-pressed="${E.mon === m}">${MONEDAS[m].s.trim()} ${m}</button>`).join('')}</div>
   <div class="dos"><label class="campo"><span>${t.proxC}</span><input data-s="cot" inputmode="numeric" value="${siguiente('cot')}" maxlength="7"></label><label class="campo"><span>${t.proxR}</span><input data-s="rec" inputmode="numeric" value="${siguiente('rec')}" maxlength="7"></label></div>
@@ -365,11 +373,11 @@ function firmar(cli) {
 function guardaFirma() {
   const svg = lapiz.toSVG(), n = v => v.map(Number), tr = [...svg.matchAll(/ d="M ([-\d.]+),([-\d.]+) C ([-\d.]+),([-\d.]+) ([-\d.]+),([-\d.]+) ([-\d.]+),([-\d.]+)" stroke-width="([\d.]+)"/g)].map(m => n(m.slice(1, 10)));
   for (const m of svg.matchAll(/<circle r="([\d.]+)" cx="([-\d.]+)" cy="([-\d.]+)"/g)) { const [z, x, y] = n(m.slice(1, 4)); tr.push([x, y, x, y, x, y, x + .1, y, z * 2]); }
-  if (tr.length < 4) return cierra(); const X = tr.flatMap(a => [a[0], a[6]]), Y = tr.flatMap(a => [a[1], a[7]]), x = Math.min(...X), y = Math.min(...Y), r = v => Math.round(v * 100) / 100;
+  if (tr.length < 4) return aviso(t.faltaFirma); const X = tr.flatMap(a => [a[0], a[6]]), Y = tr.flatMap(a => [a[1], a[7]]), x = Math.min(...X), y = Math.min(...Y), r = v => Math.round(v * 100) / 100;
   const f = { w: r(Math.max(...X) - x) || 1, h: r(Math.max(...Y) - y) || 1, tr: tr.map(a => a.map((v, i) => r(i === 8 ? v : i % 2 ? v - y : v - x))) };
-  if (paraCli) { const d = doc(); d.acepta = { ...f, f: hoy() }; hechaClave = ''; d.mod = Date.now(); enviada(d); /* lo firmó viéndolo: ya es un trato, aunque el PDF se mande después */ } else E.neg.firma = f; ya(); cierra();
+  if (paraCli) { const d = doc(); d.acepta = { ...f, f: hoy() }; hechaClave = ''; d.mod = Date.now(); enviada(d); /* lo firmó viéndolo: ya es un trato, aunque el PDF se mande después */ } else E.neg.firma = f; ya(); cierra(); if (paraCli) { scrollTo(0, 0); aviso(t.firmada); }
 }
-const elegir = (tipo, fn) => { const i = document.createElement('input'); i.type = 'file'; i.accept = tipo; i.id = 'archivo'; i.hidden = true; $('#archivo')?.remove(); document.body.append(i); i.onchange = () => { if (i.files[0]) fn(i.files[0]); i.remove(); }; i.click(); };
+const elegir = (tipo, fn, varios) => { const i = document.createElement('input'); i.type = 'file'; i.accept = tipo; i.id = 'archivo'; i.hidden = true; i.multiple = !!varios; $('#archivo')?.remove(); document.body.append(i); i.onchange = async () => { const fs = [...i.files]; i.remove(); for (const f of fs) await fn(f); }; i.click(); };
 async function ponLogo(f) {
   try {
     const b = await createImageBitmap(f), k = Math.min(1, 700 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.max(1, b.width * k); c.height = Math.max(1, b.height * k); const g = c.getContext('2d'); g.drawImage(b, 0, 0, c.width, c.height);
@@ -381,9 +389,9 @@ async function ponLogo(f) {
   } catch { aviso(t.noPdf); }
 }
 async function ponFoto(f) {
-  const d = doc(); if ((d.fotos?.length || 0) >= 6) return;
+  const d = doc(); if ((d.fotos?.length || 0) >= 6) return aviso(t.maxFotos);
   try { const b = await createImageBitmap(f), k = Math.min(1, 1100 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(b, 0, 0, c.width, c.height);
-    const id = 'f' + Date.now().toString(36), v = { src: c.toDataURL('image/jpeg', .74), w: c.width, h: c.height }; await guardarFoto(id, JSON.stringify(v)); F[id] = v; (d.fotos ||= []).push(id); tocar(d); pintar(true);
+    const id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), v = { src: c.toDataURL('image/jpeg', .74), w: c.width, h: c.height }; await guardarFoto(id, JSON.stringify(v)); F[id] = v; (d.fotos ||= []).push(id); tocar(d); pintar(true);
   } catch (e) { console.warn(e); aviso(t.noGuardo); }
 }
 const fotosDe = d => [...new Set([...(d.fotos || []), ...(d.hist || []).flatMap(x => JSON.parse(x.h).fotos || [])])]; // también las de versiones ya mandadas
@@ -405,12 +413,12 @@ const A = {
   atras: () => historia(() => history.back()), cierra,
   idioma: i => { E.idioma = i; E.hojaIdioma = ''; if (E.neg.of) { const o = OFICIOS[E.neg.of]; if (Object.values(o).some(v => v[0] === E.neg.giro)) E.neg.giro = o[i][0]; } salvar(); pintar(true); },
   letra: i => { E.neg.letra = i; salvar(); pintar(true); }, tinta: i => { E.neg.tinta = i; salvar(); pintar(true); }, moneda: i => { E.mon = i; salvar(); pintar(true); },
-  oficio: i => { E.neg.of = i; E.neg.giro = i === 'serv' ? '' : OFICIOS[i][E.idioma][0]; salvar(); pintar(true); },
+  oficio: i => { E.neg.of = i; if (!E.neg.giro.trim() || Object.values(OFICIOS).some(o => Object.values(o).some(v => v[0] === E.neg.giro))) E.neg.giro = i === 'serv' ? '' : OFICIOS[i][E.idioma][0]; salvar(); pintar(true); },
   poner: () => { ir({ p: 'bienvenida' }); $('#nombre').focus(); }, masc: () => { V.masc = !V.masc; pintar(true); },
-  vercob: () => { V.cob = !V.cob; pintar(true); }, verprecios: () => ir({ p: 'precios' }), precio, pquita: () => { E.precios[normal(viejo)] = { x: Date.now() }; alCerrar = null; salvar(); cierra(); }, acepto: () => { const d = doc(); d.si = acepto(d) ? 0 : totales(d).total; d.siRev = d.si ? d.rev : 0; salvar(); pintar(true); if (d.si) aviso(t.aceptoP); }, anterior,
+  vercob: () => { V.cob = !V.cob; pintar(true); }, verprecios: () => ir({ p: 'precios' }), precio, pquita: () => { E.precios[normal(viejo)] = { x: Date.now() }; alCerrar = null; salvar(); cierra(); }, acepto: () => { const d = doc(); d.si = acepto(d) ? 0 : totales(d).total; d.siRev = d.si ? d.rev : 0; d.sinc = Date.now(); salvar(); pintar(true); if (d.si) aviso(t.aceptoP); }, anterior,
   membrete: () => ir({ p: 'membrete' }), mas: () => { V.mas = 1; pintar(true); },
-  nuevo: i => { listaY = 0; const uno = !E.listo; E.listo = 1; E.neg.of ||= Object.keys(DE_QUE).find(k => DE_QUE[k].test(normal(E.neg.nombre))) || ''; ir({ p: 'editar', id: crear(i).id }, uno); if (uno) ya(); $('#cli').focus(); }, abre: i => { const d = E.docs.find(x => x.id === i); listaY = scrollY; ir({ p: d.env ? 'hoja' : 'editar', id: i }); },
-  cliente: i => { const d = doc(), u = orden().find(x => x !== d && normal(x.cli.n) === normal(i)); d.cli.n = i; if (u && !d.env && !d.de && !d.lineas.length && !d.trabajo) d.idioma = u.idioma; tocar(d); $('#cli').value = i; $('#sugcli').innerHTML = ''; },
+  nuevo: i => { listaY = 0; const uno = !E.listo; E.listo = 1; E.neg.of ||= Object.keys(DE_QUE).find(k => DE_QUE[k].test(normal(E.neg.nombre))) || ''; ir({ p: 'editar', id: crear(i).id }, uno); if (uno) ya(); $('#cli').focus(); }, abre: i => { const d = E.docs.find(x => x.id === i); if (V.p === 'inicio') listaY = scrollY; ir({ p: d.env || d.hecho || d.listo && d.lineas.length ? 'hoja' : 'editar', id: i }); },
+  cliente: i => { const d = doc(); d.cli.n = i; suIdioma(d); tocar(d); $('#cli').value = i; $('#sugcli').innerHTML = ''; },
   renglon: i => { cadena = false; renglon(+i); }, cond, editar: () => ir({ p: 'editar', id: V.id }, 1),
   pon: (i, b) => { $('#rd').value = i; if (b.dataset.p) $('#rp').value = casilla(+b.dataset.p); $('#ru').value = R.u = b.dataset.u; R.v = b.dataset.p ? { p: +b.dataset.p, u: R.u } : null; crecer(); $('#sug').innerHTML = ''; sumar(); const c = $(R.u ? '#rc' : '#rp'); c.focus(); c.select(); },
   // Solo «Listo» contesta la pregunta. Si cambió algo, lo nuevo también se revisa
@@ -422,21 +430,21 @@ const A = {
   dejar: () => { const d = doc(), T = totales(d); if (!T.sub) return; abrir(`<h2>${t.dejar}</h2><label class="campo"><input id="cx" data-k="dejar" inputmode="decimal" value="${casilla(T.total)}" aria-label="${t.dejar}" autocomplete="off" maxlength="15"></label><p class="gris" id="dj" style="margin-top:10px">${t.dejarP($$(T.sub, d.mon))}</p><div class="bots"><button class="bot lleno" data-a="cierra">${t.listo}</button></div>`); $('#cx').focus(); $('#cx').select(); },
   descp: i => { const d = doc(); d.descp = +i; d.desc = 0; tocar(d); cierra(); },
   monto: i => { const d = doc(); d.monto = +i; conc(d); tocar(d); capa.innerHTML ? cierra() : pintar(true); }, forma: i => { const d = doc(); d.forma = d.forma === i ? null : i; tocar(d); capa.innerHTML ? cierra() : pintar(true); },
-  ver: () => { cadena = false; const d = doc(); if (d.tipo === 'cot' && !d.lineas.length) return renglon(-1, t.faltaReng); if (d.tipo === 'rec' && !d.monto) { $('#monto').focus(); return $('#pasa').textContent = t.faltaMonto; } cadena = revisa(d); if (cadena) return; if (d.tipo === 'rec' && elegirCot(d)) return; if (d.tipo === 'rec') { d.hecho = 1; d.ed = 1; } version(d); ya(); ir({ p: 'hoja', id: d.id }, 1); },
+  ver: () => { cadena = false; const d = doc(); if (d.tipo === 'cot' && !d.lineas.length) return renglon(-1, t.faltaReng); if (d.tipo === 'rec' && !d.monto) { $('#monto').focus(); return $('#pasa').textContent = t.faltaMonto; } cadena = revisa(d); if (cadena) return; if (d.tipo === 'rec' && elegirCot(d)) return; if (d.tipo === 'rec') { d.hecho = 1; d.ed = 1; } else d.listo = 1; version(d); ya(); ir({ p: 'hoja', id: d.id }, 1); },
   // El idioma de la hoja se queda para las siguientes si nunca mandó una en el idioma de la app, o si lo eligió en dos seguidas; con cada cliente se recuerda el suyo
   hojai: i => { const d = doc(), a = E.hojaPrev; d.idioma = i; if (i === E.idioma) E.hojaIdioma = ''; else if (a?.i === i && a.d !== d.id || !E.docs.some(x => x !== d && x.env && x.idioma === E.idioma)) E.hojaIdioma = i; E.hojaPrev = { i, d: d.id }; hechaClave = ''; salvar(); pintar(true); },
-  mandar: () => revisa(doc()) || abrir(`<h2>${t.mandarT}</h2><p class="gris">${t.mandarP}</p><div class="bots col"><button class="bot lleno" data-a="enviar">${ico('enviar')}${t.enviar}</button><button class="bot" data-a="foto">${ico('foto')}${t.comoFoto}</button><button class="bot" data-a="texto">${ico('chat')}${t.comoTexto}</button></div>`),
-  enviar: () => mandar('enviar'), foto: () => mandar('foto'), texto: () => mandar('texto'),
+  mandar: () => revisa(doc()) || abrir(`<h2>${t.mandarT}</h2><p class="gris">${t.mandarP}</p>${E.neg.nombre.trim() ? '' : `<div class="cuales"><button data-a="membrete"><b>${t.faltaNombre}</b></button></div>`}<div class="bots col">${WA.map((p, i) => `<button class="bot${i ? '' : ' lleno'}" data-a="wa" data-i="${p}">${ico('chat')}${p.endsWith('w4b') ? t.porWAB : t.porWA}</button>`).join('')}<button class="bot${WA.length ? '' : ' lleno'}" data-a="enviar">${ico('enviar')}${WA.length ? t.otraApp : t.enviar}</button><button class="bot" data-a="foto">${ico('foto')}${t.comoFoto}</button><button class="bot" data-a="texto">${ico('chat')}${t.comoTexto}</button></div>`),
+  enviar: () => mandar('enviar'), wa: i => mandar('enviar', i), foto: () => mandar('foto'), texto: () => mandar('texto'),
   ligar: () => { doc().preg = 0; elegirCot(doc()); },
-  liga: i => { const d = doc(), c = E.docs.find(x => x.id === i); d.preg = 1; if (c) { cita(c); const T = totales(c); Object.assign(d, { refV: c.rev, de: c.id, tot: T.total, antes: recibido(E.docs, c, d.num), ant: T.anticipo, base: deQue(c), ref: c.num }); conc(d); tocar(d); } salvar(); cierra(); A.ver(); },
+  liga: i => { const d = doc(), c = E.docs.find(x => x.id === i); d.preg = 1; if (c) { const rv = cita(c); if (!d.env) d.idioma = c.idioma; const T = totales(c); Object.assign(d, { refV: rv, de: c.id, tot: T.total, antes: recibido(E.docs, c, d.num), ant: T.anticipo, base: deQue(c), ref: c.num }); conc(d); tocar(d); } salvar(); cierra(); A.ver(); },
   mismas: () => { const d = doc(); d.c = { ...structuredClone(reglas()), ...d.c }; tocar(d); pintar(true); },
-  cobrar: () => { const c = doc(); cita(c); const T = totales(c), antes = recibido(E.docs, c); const r = crear('rec', { refV: c.rev, de: c.id, cli: { ...c.cli }, idioma: c.idioma, mon: c.mon, tot: T.total, antes, ant: T.anticipo, base: deQue(c), ref: c.num }); r.monto = !antes && r.ant ? r.ant : r.tot - antes; conc(r); ir({ p: 'editar', id: r.id }); },
-  duplicar: () => { const o = doc(), { id, num, fecha, mod, env, rev, tocado, ed, suyo, acepta, fotos, si, siRev, hist, envRev, reciEnv, hecho, reci, reciF, revF, cita, preg, ...x } = structuredClone(o); const d = crear(o.tipo, { ...x, ...(o.tipo === 'rec' ? { de: undefined, tot: undefined, antes: undefined, ant: undefined, ref: undefined, refV: undefined } : { cli: { n: '' } }) }); ir({ p: 'editar', id: d.id }, 1); },
+  cobrar: () => { const c = doc(), rv = cita(c), T = totales(c), antes = recibido(E.docs, c); const r = crear('rec', { refV: rv, de: c.id, cli: { ...c.cli }, idioma: c.idioma, mon: c.mon, tot: T.total, antes, ant: T.anticipo, base: deQue(c), ref: c.num }); r.monto = !antes && r.ant ? r.ant : r.tot - antes; conc(r); ir({ p: 'editar', id: r.id }); },
+  duplicar: () => { const o = doc(), { id, num, fecha, mod, env, rev, tocado, ed, suyo, acepta, fotos, si, siRev, hist, envRev, reciEnv, reciDe, sinc, listo, hecho, reci, reciF, revF, cita, preg, ...x } = structuredClone(o); const d = crear(o.tipo, { ...x, ...(o.tipo === 'rec' ? { de: undefined, tot: undefined, antes: undefined, ant: undefined, ref: undefined, refV: undefined } : { cli: { n: '' } }) }); ir({ p: 'editar', id: d.id }, 1); },
   borrar: () => abrir(`<h2>${t.borrarSeg}</h2><div class="bots"><button class="bot" data-a="cierra">${t.cancelar}</button><button class="bot lleno" data-a="borraya">${t.si}</button></div>`),
   borraya: () => { const d = doc(); E.docs = E.docs.filter(x => x !== d); ya(); cerrarCapa(); 
      ir({ p: 'inicio' }, 1); aviso(t.borrada, () => { E.docs.push(d); ya(); pintar(); }); },
   logo: () => elegir('image/*', ponLogo), sinlogo: () => { delete E.neg.logo; ya(); pintar(true); }, firmar: () => firmar(), firmacli: () => firmar(true), sinfirma: () => { delete E.neg.firma; ya(); pintar(true); }, limpia: () => firmar(paraCli), fguarda: guardaFirma,
-  foto1: () => (doc().fotos?.length || 0) >= 6 ? aviso(t.maxFotos) : elegir('image/*', ponFoto), quitafoto: i => { const d = doc(); d.fotos = d.fotos.filter(k => k !== i); tocar(d); pintar(true); if (!fotosDe(d).includes(i)) borrarFoto(i); aviso(t.sinFoto, () => { guardarFoto(i, JSON.stringify(F[i])); d.fotos.push(i); tocar(d); pintar(true); }); },
+  foto1: () => (doc().fotos?.length || 0) >= 6 ? aviso(t.maxFotos) : elegir('image/*', ponFoto, true), quitafoto: i => { const d = doc(); d.fotos = d.fotos.filter(k => k !== i); tocar(d); pintar(true); if (!fotosDe(d).includes(i)) borrarFoto(i); aviso(t.sinFoto, () => { guardarFoto(i, JSON.stringify(F[i])); d.fotos.push(i); tocar(d); pintar(true); }); },
   sacar, traer: () => elegir('.json,application/json,text/plain,application/octet-stream', traer),
 };
 // Un recibo suelto de un cliente que tiene algo por pagar: se pregunta una vez de cuál es, para que la cuenta baje
@@ -444,7 +452,8 @@ const mismo = (a, b) => { a = normal(a); b = normal(b); return a === b || Math.m
 const abiertas = d => d.de || d.preg || !d.cli.n.trim() ? [] : E.docs.filter(c => c.tipo === 'cot' && c.env && c.mon === d.mon && mismo(c.cli.n, d.cli.n) && totales(c).total > recibido(E.docs, c)).slice(-4);
 function elegirCot(d) { const ab = abiertas(d); if (!ab.length) return false; abrir(`<h2>${t.deCual}</h2><div class="cuales">${ab.map(c => `<button data-a="liga" data-i="${c.id}"><span>${h(deQue(c))}</span><small>${h(c.cli.n)}, ${t.nuevaCot} ${c.num}, ${h(t.queda1($$(totales(c).total - recibido(E.docs, c), c.mon)))}</small></button>`).join('')}<button data-a="liga" data-i=""><span>${t.aparte}</span></button></div>`); return true; }
 // El recibo nombra esta versión: se guarda, y la siguiente lleva otro número
-const cita = c => { if (cambio(c)) { c.cita = c.rev; archiva(c); } };
+// Si el total no cambió, nombra la que el cliente sí tiene
+const cita = c => { if (!cambio(c)) return c.rev; const u = c.hist?.find(x => x.rev === c.envRev); if (u && u.total === totales(c).total) return u.rev; c.cita = c.rev; archiva(c); return c.rev; };
 const deQue = c => { const x = c.lineas.map(l => l.d).join(', '); return c.trabajo || (x.length <= 70 ? x : '') || HOJA[c.idioma].ref(c.num); };
 // El concepto se escribe solo mientras la persona no lo cambie
 function conc(d) { if (!d.base || d.suyo) return; const L = HOJA[d.idioma], s = d.tot - (d.antes || 0); d.concepto = (d.monto >= s ? (d.antes ? L.concSal : L.concTot) : !d.antes && d.monto === d.ant ? L.concAnt : L.concAbo)(d.base); }
@@ -476,7 +485,7 @@ let entro = null; document.addEventListener('focusin', e => { entro = e.target; 
 addEventListener('storage', e => {
   if (e.key !== 'membrete' || !e.newValue || cerrado) return; let x, y; try { x = JSON.parse(e.newValue).docs.filter(sana); y = JSON.parse(e.oldValue || '{}').docs || []; } catch { return; }
   const n = new Map(x.map(d => [d.id, d])), a = new Map(y.map(d => [d.id, d])), act = capa.innerHTML || V.p === 'editar' ? V.id : ''; let c = 0, suya = 0;
-  for (const [i, d] of E.docs.entries()) { const o = n.get(d.id); if (o && o.mod > d.mod) { E.docs[i] = o; c = 1; if (d.id === act) suya = 1; } }
+  for (const [i, d] of E.docs.entries()) { const o = n.get(d.id); if (o && (o.mod > d.mod || o.mod === d.mod && (o.sinc || 0) > (d.sinc || 0))) { E.docs[i] = o; c = 1; if (d.id === act) suya = 1; } }
   E.docs = E.docs.filter(d => n.has(d.id) || !a.has(d.id) || a.get(d.id).mod < d.mod || d.id === act || !(c = 1)); for (const d of x) if (!E.docs.some(o => o.id === d.id)) { E.docs.push(d); c = 1; }
   const m = doc(); if (m && !m.env && x.some(o => o.id !== m.id && o.tipo === m.tipo && o.num === m.num)) { m.num = siguiente(m.tipo); hechaClave = ''; salvar(); } if (!c) return;
   hechaClave = ''; if (suya && capa.innerHTML) { alCerrar = null; R = null; cierra(); } else if (suya || !capa.innerHTML && V.p !== 'editar') pintar(true);
