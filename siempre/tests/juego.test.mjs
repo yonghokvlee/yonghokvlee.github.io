@@ -68,9 +68,9 @@ test('la bolsa de hoy es la misma todo el día y cambia al otro', () => {
   for (let d = 20800; d < 20900; d++) {
     const b = bolsaDe(d);
     assert.deepEqual(b, bolsaDe(d));
-    assert.equal(new Set(b.l).size, b.l.length);
-    assert.ok(b.l.length > 25);
-    assert.notDeepEqual(b.l, bolsaDe(d + 1).l);
+    assert.ok(b.l.length >= 40);
+    for (const k of ['es', 'en', 'ko']) assert.ok(b.tema.t[k]);
+    assert.notEqual(b.tema, bolsaDe(d + 1).tema);
     assert.notEqual(b.q, bolsaDe(d + 1).q);
   }
   assert.equal(dia(new Date(2026, 11, 26, 0, 5)), dia(new Date(2026, 11, 26, 23, 55)));

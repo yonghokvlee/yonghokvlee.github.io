@@ -5,9 +5,15 @@ export const BOLSAS = 3, // bolsas por día
   DIAS = 7;
 export const dia = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5);
 const azar = s => () => (((s = Math.imul(s ^ (s >>> 15), 2246822519) + 1640531527) ^ (s >>> 13)) >>> 0) / 4294967296;
-export const COSAS = [
-  'sandia', 'leche', 'pan', 'lata', 'tomate', 'pez', 'banano', 'huevos', 'cereal', 'chorizo', 'maceta', 'balon', 'gato', 'pinata', 'ovillo',
-  'tortuga', 'guitarra', 'taxi', 'cubeta', 'moto', 'mazorca', 'taza', 'trompo', 'pato', 'gallina', 'radio', 'pecera', 'escoba', 'pastel', 'farol',
+// Cada día de la semana trae lo suyo.
+export const TEMAS = [
+  { t: { es: 'Puros gatos', en: 'Nothing but cats', ko: '고양이만 와요' }, l: ['gato', 'gato', 'gatoG', 'gato', 'gato', 'ovillo'] },
+  { t: { es: 'Todo chiquito', en: 'Everything tiny', ko: '다 조그매요' }, rara: 'mini', l: ['taxi', 'sandia', 'guitarra', 'moto', 'pinata', 'balon', 'radio', 'gato', 'pan', 'maceta', 'tortuga', 'pastel'] },
+  { t: { es: 'Pura comida', en: 'All food', ko: '먹을 것만 와요' }, l: ['sandia', 'huevos', 'pastel', 'leche', 'tomate', 'banano', 'pan', 'mazorca', 'chorizo', 'cereal', 'pez'] },
+  { t: { es: 'Pura bulla', en: 'Loud things only', ko: '시끄러운 것만 와요' }, l: ['radio', 'guitarra', 'campana', 'cohetes', 'moto', 'gallina', 'taxi', 'pato'] },
+  { t: { es: 'Todo gigante', en: 'Everything giant', ko: '다 커다래요' }, l: ['sandiaG', 'gatoG', 'pastelG', 'guitarraG', 'huevosG', 'lecheG'] },
+  { t: { es: 'Puros animales', en: 'All animals', ko: '동물만 와요' }, l: ['gallina', 'pato', 'tortuga', 'gato', 'pez', 'pecera'] },
+  { t: { es: 'Juguetes', en: 'Toy box', ko: '장난감만 와요' }, l: ['balon', 'trompo', 'taxi', 'ovillo', 'pinata', 'corazon', 'barrilete', 'moto', 'pato', 'cubeta'] },
 ]; // prettier-ignore
 const MODOS = ['gira', '', 'pica', 'salta', 'tira'];
 // Lo que toca ese día: tres bolsas, cada una con su vecino y su manera de cerrarse. La primera cosa es la que se anuncia desde la víspera.
@@ -17,10 +23,20 @@ export function bolsaDe(d, i = 0) {
     mezcla = l => l.map(v => [r(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]), // prettier-ignore
     gente = [...new Set(FIESTAS.flatMap(f => f.b.map(b => b.q)))],
     q = gente[(u * 5) % gente.length],
-    grande = ['sandiaG', 'gatoG', 'lecheG', 'pastelG', 'guitarraG', 'huevosG'][(u * 5) % 6],
-    l = mezcla(COSAS.filter(k => k !== grande.slice(0, -1)));
-  l.unshift(grande);
-  return { q, m: MODOS[(d * 3 + i) % 5], f: [0, 5, 3, 7, 1][u % 5], l, j: null, calle: FIESTAS[d % FIESTAS.length].calle };
+    tema = TEMAS[d % 7],
+    l = [];
+  while (l.length < 40) l.push(...mezcla(tema.l)); // se vale repetir: doce gatos en una bolsa
+  if (tema.l[0] === 'gato' && i === 0) l.unshift('gatoG');
+  return {
+    q,
+    tema,
+    rara: tema.rara,
+    m: tema.rara ? ['gira', '', 'salta', 'tira'][u % 4] : MODOS[u % 5],
+    f: [0, 5, 3, 7, 1][u % 5],
+    l,
+    j: null,
+    calle: FIESTAS[d % FIESTAS.length].calle,
+  };
 }
 // ---- lo guardado: { día: [total, bolsas usadas, [[cuántas, cómo quedó], ...]] } ----
 export const leer = () => {

@@ -120,7 +120,7 @@ function vuelo(g, dt) {
     if (o.c.extra || (suya ? q.pedida-- > 0 : q.otra-- > 0)) {
       o.c.x = o.x;
       o.c.y = g.boca;
-      o.c.lugar = o.c.extra ? 1 : ([0, 1, 2].find(z => !g.cinta.some(c => c.lugar === z)) ?? 1);
+      o.c.lugar = o.c.extra ? o.c.lugar : ([0, 1, 2].find(z => !g.cinta.some(c => c.lugar === z)) ?? 1);
       g.cinta.push(o.c);
     } else A.perder(o.c, o.x, g.boca);
   }

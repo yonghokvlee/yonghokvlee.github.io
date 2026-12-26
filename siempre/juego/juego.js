@@ -90,6 +90,7 @@ const L = {
     empuja: '¡Empuje con la mano!',
     cabe: '¡SÍ CUPO!',
     uno: '¿Y ESTO?',
+    unos: n => `¿Y ESTOS ${n}?`,
     tronó: '¡TRONÓ!',
     otra: 'Otra bolsa',
     amarrar: 'Amarrar',
@@ -173,6 +174,7 @@ const L = {
     empuja: 'Push it down!',
     cabe: 'IT FITS!',
     uno: 'THIS TOO?',
+    unos: n => `THESE ${n} TOO?`,
     tronó: 'IT BURST!',
     otra: 'New bag',
     amarrar: 'Tie it',
@@ -218,7 +220,7 @@ const L = {
     hoyCorto: '오늘',
     cuantas: '몇 개까지 들어갈까요?',
     jugar: '담아 보기',
-    manana: '내일은 이거!',
+    manana: '내일은',
     fiestas: '잔치로 돌아가기',
     caben: n => `${n}개나 담았어요`,
     aplaste: '오늘은 막 눌러도 돼요',
@@ -256,6 +258,7 @@ const L = {
     empuja: '손으로 꾹 눌러요!',
     cabe: '다 들어갔다!',
     uno: '이것도 넣어요?',
+    unos: n => `${n}개 더 넣어요?`,
     tronó: '터졌다!',
     otra: '새 봉지',
     amarrar: '묶기',
@@ -849,8 +852,11 @@ function ofrecer() {
     const k = reto.l[g.total + g.dados?.length || g.total];
     g.dados ||= [];
     if (!k) return void (g.solo = 1);
-    g.dados.push(k);
-    g.cinta = [Object.assign(cosa(k, 1), { extra: 1, espera: 0.35 })];
+    const n = /G$/.test(reto.tema.l[0]) ? 1 + (g.dados.length > 2) : g.dados.length < 2 ? 2 : 3; // de dos en dos, y luego de tres en tres
+    g.cinta = reto.l.slice(g.total + g.dados.length, g.total + g.dados.length + n).map((k, i) => {
+      g.dados.push(k);
+      return Object.assign(cosa(k, n === 1 ? 1 : n < 3 && i ? 2 : i), { extra: 1, espera: 0.35 + i * 0.12 });
+    });
     return;
   }
   const tiene = [...g.w.cs.map(c => c.k), g.jefe, ...(g.dados ||= [])],
@@ -1614,7 +1620,7 @@ function simular(dt) {
     paso(w, h, BX);
   }
   if (g.rara === 'viento' && g.fase === 'mete') {
-    w.lado = 1050 * Math.sin(g.t * 1.5) * lim(g.t - 1, 0, 1);
+    w.lado = 1700 * Math.sin(g.t * 1.5) * lim(g.t - 1, 0, 1);
     if (Math.random() < 0.5)
       chispas(w.lado > 0 ? -20 : W + 20, az(60, 520), 1, {
         v: 60,
@@ -1648,7 +1654,7 @@ function simular(dt) {
           : nivel < 4
             ? 25
             : (nivel < 8 ? 20 : 17) + 2 * Math.min(3, fallos);
-  if (!mano) g.base = w.estira; // lo que ya estira sin tocarla: siempre queda margen para un empujón suave
+  if (!mano && !g.gi?.dedo) g.base = Math.min(w.estira, reto ? 24 : 99); // lo que ya estira sin tocarla: siempre queda margen para un empujón suave
   g.tenso = lim(w.estira / Math.max(aguanta, (g.base || 0) + (reto ? Math.max(0.5, 8 - w.cs.length * 0.55) : g.extra ? 6 : 9)), 0, 1.4);
   if (g.fase === 'mete' || g.fase === 'cupo') {
     if (g.tenso > 0.62 && (g.cruj = (g.cruj || 0) - dt) < 0) {
@@ -1751,7 +1757,7 @@ function simular(dt) {
         li = jefe ? AGUANTA : FRAGIL[c.k];
       if (!li || c.ya || c.pre < li) continue;
       const a0 = c.ap || 0;
-      c.ap = a0 + dt * Math.min(jefe ? 0.95 : 2.4, 0.25 + (c.pre - li) / (jefe ? 12 : 7));
+      c.ap = a0 + (mano?.cierra ? 0.5 : 1) * dt * Math.min(jefe ? 0.95 : 2.4, 0.25 + (c.pre - li) / (jefe ? 12 : 7));
       if (((a0 / 0.16) | 0) < ((c.ap / 0.16) | 0)) {
         S.crujir();
         c.tiembla = 0.22;
@@ -2400,7 +2406,7 @@ function cuadro(dt) {
     const c = g.cuenta.shift();
     g.tCu = 0.07;
     if (!g.roto && g.w.cs.includes(c)) {
-      if (sano(c)) {
+      if (reto || sano(c)) {
         chispas(c.x, c.y, 7, { v: 170, d: 0.5 });
         S.nota?.(g.w.cs.length - g.cuenta.length);
       } else flota('✕', c.x, c.y + 20, 46, '#ff5a3a');
@@ -2423,7 +2429,7 @@ function cuadro(dt) {
       x.restore();
       if (!letra && g.cinta[0]) {
         const mas = reto ? 0 : llegan(valor([...g.w.cs, g.cinta[0]])) - llegan(vale());
-        txt(L.uno + (mas > 0 ? `  +${mas}` : ''), BX, 556 + 4 * Math.sin(T * 6), 32, '#fff');
+        txt(reto ? L.unos(g.cinta.length) : L.uno + (mas > 0 ? `  +${mas}` : ''), BX, 556 + 4 * Math.sin(T * 6), 32, '#fff');
       }
     }
   }
@@ -2696,13 +2702,13 @@ function enMesa(c, dt) {
     return;
   }
   const f = 1 - Math.exp(-11 * dt);
-  c.nx = c.extra ? BX : 72 + c.lugar * 123;
+  c.nx = c.extra && !reto ? BX : 72 + c.lugar * 123;
   c.x += (c.nx - c.x) * f;
   if (c.salto > 0) c.salto -= dt;
   c.y += (BANDA - (c.salto > 0 ? 46 * Math.sin((c.salto / 0.35) * Math.PI) : 0) - c.y) * (c.salto > 0 ? 0.5 : f);
   c.r += (0 - c.r) * f;
   const s = sil(c.k),
-    e = c.extra ? Math.min(1.15 * c.s, 108 / s.h) * (1 + 0.05 * Math.sin(T * 7)) : c.s;
+    e = c.extra && !reto ? Math.min(1.15 * c.s, 108 / s.h) * (1 + 0.05 * Math.sin(T * 7)) : c.s;
   x.fillStyle = '#0b3a3440';
   x.beginPath();
   x.ellipse(c.x, BANDA + (s.h * e) / 2, s.w * e * 0.45, 8, 0, 0, 7);
@@ -3012,7 +3018,10 @@ function guia() {
     const k = (T * 0.9) % 1;
     punto(BX, mez(g.boca - 20, g.boca + 50, lim(k * 1.6, 0, 1)), 17);
   }
-  const sufre = mano && g.fase === 'mete' && !g.roto && (g.w.cs.find(c => c.k === g.jefe && !c.extra)?.ap || 0) > RINDE * 0.5;
+  const sufre =
+    mano &&
+    g.fase === 'mete' &&
+    (g.tenso > 0.8 || g.gracia > 0 || (!g.roto && (g.w.cs.find(c => c.k === g.jefe && !c.extra)?.ap || 0) > RINDE * 0.5));
   if (sufre && !letra) txt(L.suave, BX, 640, 36, '#ff8a6b', { e: 1 + 0.05 * Math.sin(T * 30) });
   else if (mano && nivel < 4 && g.fase === 'mete' && g.ata > 0.12 && !g.asoma && !g.roto && !letra)
     txt(L.aguante, BX, 640, 36, '#ffd23f', { e: 1 + 0.03 * Math.sin(T * 20) });
@@ -3025,7 +3034,8 @@ function guia() {
     punto(c.x, mez(c.y, c.y - 150, lim(t * 1.4, 0, 1)), 15);
     txt(L.jala, BX, 676, 26);
   } else if (otra());
-  else if (al && nivel < 2 && !mano && (portada || g.tAso > 0.7)) {
+  else if (al && g.rasga.length > 1 && !mano) txt(L.suave, BX, 640, 34, '#ff8a6b');
+  else if (al && (nivel < 2 || g.pi) && !mano && (portada || g.tAso > 0.7)) {
     txt(L.empuja, BX, 640, 36);
     if (nivel === 0) {
       const t = (T * 0.8) % 1;

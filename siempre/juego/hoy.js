@@ -58,7 +58,8 @@ export function cuadro(dt, T) {
   dib(b.calle, BX - 40, 260, 900);
   x.fillStyle = '#2a1c3ab8';
   x.fillRect(-90, -120, 580, 1100);
-  txt(L.hoy, BX, 48, 38, '#ffd23f', { e: e(0) });
+  txt(L.hoy, BX, 32, 26, '#fff');
+  txt(b.tema.t[h.IDI], BX, 62, 32, '#ffd23f', { e: e(0) });
   // la semana
   caja(14, 82, W - 28, 100, 20, '#2a1c3a');
   for (let i = 0; i < DIAS; i++) {
@@ -111,11 +112,14 @@ export function cuadro(dt, T) {
   } else {
     // mañana: quién viene y con qué
     if (res?.trono) txt(L.mitad(res.n), BX, 446, 24, '#ff8a6b');
-    caja(30, 614, W - 60, 92, 24, '#fff6e4');
-    dib(`g-${h.man.q}-feliz`, 84, 706, 100, { ay: 1 });
-    const s = sil(h.man.l[0]);
-    dib(C[h.man.l[0]][0], 310, 660, (s.w * 70) / Math.max(s.w, s.h), { r: Math.sin(T * 3) * 0.08 });
-    txt(L.manana, 198, 660, 24, '#2a1c3a', { g: 0 });
+    caja(30, 560, W - 60, 146, 24, '#fff6e4');
+    txt(L.manana, 214, 592, 22, '#8a5fb0', { g: 0 });
+    txt(h.man.tema.t[h.IDI], 222, 684, 27, '#2a1c3a', { g: 0 });
+    h.man.tema.l.slice(0, 3).forEach((k, i) => {
+      const s = sil(k);
+      dib(C[k][0], 152 + i * 74, 636, (s.w * 64) / Math.max(s.w, s.h), { r: Math.sin(T * 3 + i) * 0.08 });
+    });
+    dib(`g-${h.man.q}-feliz`, 78, 706, 104, { ay: 1 });
   }
   txt(L.fiestas, BX, 752, 23, '#fff');
 }

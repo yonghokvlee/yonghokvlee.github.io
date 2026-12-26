@@ -32,13 +32,13 @@ export const FIESTAS = [
     },
     b: [
       { q: 'profe', j: 'pato', m: 'pica', f: 0, nueva: 'pato' },
-      { q: 'pili', j: 'tortuga', rara: 'agua', f: 5 },
+      { q: 'pili', j: 'tortuga', m: 'salta', f: 5 },
       { q: 'nacho', j: 'paraguas', rara: 'viento', f: 3, nueva: 'paraguas' },
-      { q: 'iris', j: 'huevos', rara: 'agua', m: 'gira', l: ['pato', 'huevos', 'pato', 'pato', 'pato'], f: 0 },
+      { q: 'iris', j: 'huevos', m: 'pica', l: ['pato', 'huevos', 'pato', 'pato', 'pato'], f: 0 },
       { q: 'kevin', j: 'cereal', m: 'tira', f: 6 },
-      { q: 'chusita', j: 'barrilete', m: 'salta', f: 7, nueva: 'barrilete' },
+      { q: 'chusita', j: 'barrilete', m: 'gira', f: 7, nueva: 'barrilete' },
       { q: 'tono', j: 'pecera', m: 'pica', f: 4, nueva: 'pecera' },
-      { q: 'chente', j: 'sandiaG', rara: 'agua', l: ['tomate', 'huevos', 'sandiaG', 'pez', 'banano', 'pan'], f: 2 },
+      { q: 'chente', j: 'sandiaG', l: ['tomate', 'huevos', 'sandiaG', 'pez', 'banano', 'pan'], f: 2 },
     ],
   },
   {
@@ -169,7 +169,7 @@ export function fiesta(i) {
     gente = mezcla(FIESTAS.flatMap(f => f.b.map(b => b.q)).filter((q, k, l) => l.indexOf(q) === k)),
     cosas = mezcla(DE_MAS),
     modos = mezcla(['gira', 'salta', 'tira', 'pica']),
-    raras = mezcla(['agua', 'lluvia', 'calla', 'viaje', 'mini', 'viento', 'hule', 'apaga']);
+    raras = mezcla(['lluvia', 'calla', 'viaje', 'mini', 'viento', 'hule', 'apaga']);
   return (FIESTAS[i] = {
     id: 'mas' + i,
     q: gente[8],
