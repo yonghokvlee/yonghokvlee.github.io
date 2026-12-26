@@ -37,7 +37,7 @@ export const HOJAS: Hoja[] = [
     ] },
     { k: 'truco', x: ['Continua no se cruza. Cortada sí.', 'Solid: don’t cross. Broken: you can.', '이어진 선은 넘지 않고, 끊긴 선은 넘어도 돼요.'] },
   ] },
-  { id: 'alcohol', t: ['Alcohol, sueño y teléfono', 'Alcohol, sleep and phone', '술, 졸음, 휴대폰'], icono: 'bottle', items: 'f2 f1 f3 f4 f5 f6 f7 f12 f9 f8 b19 p10 f11', p: [
+  { id: 'alcohol', t: ['Alcohol, sueño y teléfono', 'Alcohol, sleep and phone', '술, 졸음, 휴대폰'], icono: 'bottle', items: 'f2 f1 f3 f4 f5 f6 f7 f12 f9 f8 b19 p10 f11 p9 d1', p: [
     { k: 'tabla', t: ['Los 3 riesgos principales', 'The 3 main risks', '3대 위험 요인'], f: [
       ['1', ['Velocidad: la que más choques causa', 'Speed: causes the most crashes', '속도: 사고를 가장 많이 내요']], ['2', ['Alcohol', 'Alcohol', '술']], ['3', ['Distractores. Adentro del carro: comer. Afuera: una valla publicitaria. El sueño también cuenta.', 'Distractions. Inside the car: eating. Outside: a billboard. Sleepiness counts too.', '주의 분산: 차 안은 음식, 차 밖은 광고판. 졸음도 포함돼요.']],
     ] },
@@ -46,6 +46,9 @@ export const HOJAS: Hoja[] = [
     ] },
     { k: 'tabla', t: ['Manejar ebrio, aunque no choqués', 'Driving drunk, even with no crash', '음주 운전 (사고가 없어도)'], f: [
       [['1 a 2', '1 to 2', '1~2'], ['Años sin licencia', 'Years of suspension', '년 면허 정지']], ['Q5,000', ['Multa mínima. Llega a Q25,000.', 'Minimum fine. Goes up to Q25,000.', '최소 벌금. 최고 Q25,000']], [['Todo', 'All', '전부'], ['Consignan licencia, tarjeta, vehículo y hasta al conductor', 'They take the license, registration card, vehicle and even the driver', '면허, 등록증, 차를 압수하고 운전자까지 데려가요']],
+    ] },
+    { k: 'tabla', t: ['Lo que distrae las manos y el oído', 'What keeps your hands and ears busy', '손과 귀를 빼앗는 것'], f: [
+      [['Teléfono', 'Phone', '휴대폰'], ['En la mano, nunca. Solo con manos libres.', 'Never in your hand. Hands-free only.', '손에 들면 안 돼요. 핸즈프리만 돼요']], [['Audífonos', 'Earphones', '이어폰'], ['Prohibidos, aunque sea bajito', 'Forbidden, even at low volume', '소리가 작아도 금지']],
     ] },
   ] },
   { id: 'velocidad', t: ['Velocidad y distancia', 'Speed and distance', '속도와 거리'], icono: 'velMax', items: 'k1 k2 k3 k4 k5 k6 k7 k8 k9 k10 v2 v3 v4 v1 v7 f10 d8 v5 v6 u11', p: [
@@ -75,7 +78,7 @@ export const HOJAS: Hoja[] = [
     ] },
     { k: 'truco', x: ['El que se mueve, espera: virar, cambiar de carril o salir del parqueo. El pidevías avisa, no da la vía.', 'Whoever makes a move waits: turning, changing lanes, leaving a parking spot. The turn signal informs; it doesn’t give you priority.', '움직임을 바꾸는 쪽이 기다려요. 회전, 차로 변경, 주차 자리에서 나올 때 모두요. 깜빡이는 알림일 뿐 우선권이 아니에요.'] },
   ] },
-  { id: 'averia', t: ['Equipo, averías y choques', 'Equipment, breakdowns, crashes', '장비, 고장, 사고'], icono: 'triangle', items: 'n1 c4 n2 n3 n4 n5 d6 c11 d4 d5 d1 d2 c1 c2 c3 e9 d3 c16 e10 b8', p: [
+  { id: 'averia', t: ['Equipo, averías y choques', 'Equipment, breakdowns, crashes', '장비, 고장, 사고'], icono: 'triangle', items: 'n1 c4 n2 n3 n4 n5 d6 c11 d4 d5 d2 c1 c2 c3 e9 d3 c16 e10 b8', p: [
     { k: 'tabla', t: ['Lo que el carro lleva por ley', 'What the car must carry', '차에 꼭 있어야 하는 것'], f: [
       ['4', ['Pidevías, uno en cada esquina', 'Turn signals, one per corner', '방향지시등, 모서리마다 하나']], ['2', ['Luces de freno atrás', 'Brake lights at the back', '뒤쪽 브레이크등']], ['2', ['Triángulos reflectivos', 'Reflective triangles', '반사 삼각대']], ['2', ['Placas: adelante y atrás. La de atrás, iluminada.', 'Plates: front and back. The back one lit.', '번호판: 앞과 뒤. 뒤쪽은 조명 필수']], ['1', ['Llanta de repuesto con su herramienta', 'Spare tire with its tools', '예비 타이어와 공구']], ['+', ['Retrovisores: interior y exterior', 'Mirrors: inside and outside', '거울: 실내와 실외']],
     ] },
@@ -139,7 +142,7 @@ export const HOJAS: Hoja[] = [
     ] },
     { k: 'truco', x: ['¿Quién responde por los pasajeros, el cinturón y la carga? Siempre el conductor.', 'Who answers for passengers, seat belts and cargo? Always the driver.', '승객, 안전벨트, 짐은 누구 책임일까요? 언제나 운전자예요.'] },
   ] },
-  { id: 'papeles', t: ['Licencias, multas y autoridades', 'Licenses, fines, authorities', '면허, 범칙금, 기관'], icono: 'id', items: 'p1 t19 b17 p2 t18 p3 p4 p5 p12 b18 p6 p7 p8 p9 p13 p14 p11 t14 t16 t17 t15', p: [
+  { id: 'papeles', t: ['Licencias, multas y autoridades', 'Licenses, fines, authorities', '면허, 범칙금, 기관'], icono: 'id', items: 'p1 t19 b17 p2 t18 p3 p4 p5 p12 b18 p6 p7 p8 p13 p14 p11 t14 t16 t17 t15', p: [
     { k: 'tabla', t: ['Qué maneja cada licencia', 'What each license covers', '면허별로 몰 수 있는 차'], f: [
       ['A', ['Cabezales y todo lo demás, menos motos y maquinaria', 'Tractor-trailers and the rest, except motorcycles and machinery', '트레일러까지. 오토바이와 특수 기계는 제외']], ['B', ['Cobrando, menos cabezales', 'For pay, except tractor-trailers', '영업용 가능. 트레일러는 제외']], ['C', ['Hasta 3.5 toneladas, sin cobrar', 'Up to 3.5 metric tons, not for pay', '3.5톤까지, 영업용은 안 돼요']], ['M', ['Motos', 'Motorcycles', '오토바이']], ['E', ['Maquinaria agrícola e industrial', 'Farm and industrial machinery', '농업·산업용 기계']],
     ] },

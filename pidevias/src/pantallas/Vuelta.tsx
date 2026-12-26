@@ -27,7 +27,7 @@ function Avance({ w, n, de, prende, lic, gana, alSalir }: { /** puntos ganados e
         <View style={{ flexDirection: 'row', paddingHorizontal: 9, gap: de > 16 ? 4 : 7 }}>{Array.from({ length: de }, (_, i) => <View key={i} style={{ flex: 1, height: 3, backgroundColor: i < n ? C.ambar : 'rgba(255,255,255,.6)' }} />)}</View>
         <Animated.View style={{ position: 'absolute', left: 2, width: 42, height: 30, alignItems: 'center', justifyContent: 'center', transform: [{ translateX: x }, { rotate: '90deg' }] }}><Vehiculo k={mio.k} color={mio.color} escala={mio.k === 'bus' ? 0.48 : 0.72} prende={prende} /></Animated.View>
       </View>
-      <Animated.View testID="gana" style={{ flex: 1, alignItems: 'center', transform: [{ scale: salta.interpolate({ inputRange: [0, 1], outputRange: [1, 1.35] }) }] }}><Tx t={20} p="g" c={gana ? C.verde : '#94A09A'} maxFontSizeMultiplier={1.1} style={{ paddingTop: 3 }}>{`+${gana}`}</Tx></Animated.View>
+      <Animated.View testID="gana" style={{ flex: 1, alignItems: 'center', transform: [{ scale: salta.interpolate({ inputRange: [0, 1], outputRange: [1, 1.35] }) }] }}><Tx t={20} p="g" c={gana > 0 ? C.verde : '#94A09A'} maxFontSizeMultiplier={1.1} style={{ paddingTop: 3 }}>{gana < 0 ? `−${-gana}` : `+${gana}`}</Tx></Animated.View>
     </View>
   );
 }
@@ -49,12 +49,12 @@ export function Vuelta(p: Props) {
   };
   useEffect(() => { if (dicho === null || !bien || lenta || fin) return; const id = setTimeout(seguir, 750); return () => clearTimeout(id); }, [dicho, bien, n]);
   if (fin) return <Fin {...p} fallos={fallos.current} antes={antes.current} />;
-  const gana = Math.max(0, dec(puntos(e.mem, e.lic, hoy) - antes.current));
+  const gana = dec(puntos(e.mem, e.lic, hoy) - antes.current);
   const mal = dicho !== null && !bien, junto = mal && (it.f === 'texto' || it.f === 'senal'), dijo = mal ? elegida(it, dicho, i) : null;
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
       <Avance w={w} n={n + (dicho !== null ? 1 : 0)} de={cola.length} prende={prende} lic={e.lic} gana={gana} alSalir={alSalir} />
-      <View style={{ flex: 1 }}><Pregunta key={`${it.id}-${n}`} it={it} vez={vez} idioma={i} w={w} h={h} prende={prende} dicho={dicho} corregida={junto} alDecir={decir} /></View>
+      <View style={{ flex: 1 }}><Pregunta key={`${it.id}-${n}`} it={it} vez={vez} idioma={i} w={w} h={h} prende={prende} dicho={dicho} corregida={junto} otra={vez > 1 && !fallos.current.includes(it.id)} alDecir={decir} /></View>
       {dicho !== null && (mal || lenta) && <Animated.View style={[s.panel, !junto && s.encima, { backgroundColor: bien ? C.verde : '#fff', borderTopColor: bien ? C.verde : C.rojo, transform: [{ translateY: sube.interpolate({ inputRange: [0, 1], outputRange: [360, 0] }) }] }]}>
         <Tx t={23} p="g" c={bien ? '#fff' : C.rojo} style={{ marginBottom: 6 }}>{bien ? t('cabal') : t('casi')}</Tx>
         {dijo && <Tx t={15} c={C.gris} style={{ marginBottom: 5 }}>{t('elegiste', { n: dijo })}</Tx>}
@@ -81,7 +81,7 @@ function Fin({ e, items, hoja, w, h, prende, hoy, cambiar, alSalir, paso, seguir
           <Tx testID="fin" t={21} p="m" c="#fff">{cruzo ? t('cruzaste') : hoja ? `${t('hojaLista', { n: hoja.n })}. ${hoja.t[deTres(i)]}` : t('repasoListo')}</Tx>
           <Tx t={mas > 0 ? (w < 380 ? 54 : 72) : 40} p="g" c={C.ambar} style={{ letterSpacing: -2, marginTop: 2 }}>{mas > 0 ? t(mas === 1 ? 'masPunto' : 'masPuntos', { n: mas }) : fallos.length ? t('buenasDe', { a: items.length - fallos.length, b: items.length }) : t('igualPuntos')}</Tx>
           <Tx t={18} p="m" c="#fff" style={{ marginTop: 4 }}>{`${va} ${t('dePuntos')}\n${rumbo(e, hoy)}`}</Tx>
-          {!hoja && fallos.length > 0 && <Tx t={15.5} c="#CFE6DA" style={{ marginTop: 6 }}>{t('porQueNo')}</Tx>}
+          {!hoja && fallos.length > 0 && <Tx t={15.5} c="#CFE6DA" style={{ marginTop: 6 }}>{mas < 0 ? t('bajaron', { n: -mas }) : t('porQueNo')}</Tx>}
           {hoja && tiene < vale && <Tx t={15.5} c="#CFE6DA" style={{ marginTop: 6 }}>{t('restoHoja', { b: dec(vale - tiene) })}</Tx>}
           <View style={{ height: 22 }} /><Marcador p={ahora} antes={antes} lic={e.lic} idioma={i} w={w - 40} prende={prende} />
         </Animated.View>

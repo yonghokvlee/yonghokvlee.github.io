@@ -45,7 +45,7 @@ export const SENALES: Senal[] = [
   s('silla', 'info', ['Área para personas con discapacidad', 'Reservada para quien la necesita.'], ['Accessible area', 'Reserved for those who need it.'], ['장애인 구역', '필요한 사람을 위해 비워 둬요.'], ['primeros', 'parada']),
   s('telefono', 'info', ['Teléfono', 'Hay un teléfono público.'], ['Telephone', 'Public telephone.'], ['전화', '공중전화가 있어요.'], ['mecanico', 'aeropuerto']),
   s('primeros', 'info', ['Puesto de primeros auxilios', 'Atención para heridos leves.'], ['First aid post', 'Care for minor injuries.'], ['응급 처치소', '가벼운 부상을 치료하는 곳이에요.'], ['hospital', 'silla']),
-  s('hospital', 'info', ['Hospital', 'Evitá hacer ruido.'], ['Hospital', 'Avoid making noise.'], ['병원', '시끄럽게 하지 않아요.'], ['primeros', 'telefono']),
+  s('hospital', 'info', ['Hospital', 'Cerca de un hospital no se hace ruido: tampoco bocina.'], ['Hospital', 'Keep quiet near a hospital: no honking either.'], ['병원', '병원 근처에서는 조용히 지나가요. 경적도 울리지 않아요.'], ['primeros', 'telefono']),
   s('aeropuerto', 'info', ['Aeropuerto', 'Por aquí se llega al aeropuerto.'], ['Airport', 'This way to the airport.'], ['공항', '공항으로 가는 길이에요.'], ['parada', 'turicentro']),
   s('turicentro', 'info', ['Turicentro', 'Lugar para nadar y descansar.'], ['Water park', 'A place to swim and rest.'], ['물놀이 휴양지', '수영하고 쉴 수 있는 곳이에요.'], ['restaurante', 'aeropuerto']),
 ];

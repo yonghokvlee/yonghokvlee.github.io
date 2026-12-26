@@ -43,7 +43,7 @@ function Prueba({ e, w, h, prende, hoy, cambiar, alSalir, repasar }: Fijos) {
   if (fin) { const pasa = nota >= meta; return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
       <ScrollView showsVerticalScrollIndicator={false}>
-        <View style={{ backgroundColor: pasa ? C.verde : C.asfalto, padding: 8 }}><View style={{ borderWidth: 2.5, borderColor: '#fff', borderRadius: 10, paddingHorizontal: 22, paddingTop: 22, paddingBottom: 16, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}><View style={{ flexShrink: 1, paddingBottom: 14 }}><Tx t={30} p="g" c="#fff">{t(pasa ? 'aprobado' : 'reprobado')}</Tx><Tx t={16} p="m" c="#fff">{t('pasa', { n: meta })}</Tx></View><Tx testID="nota-examen" t={96} p="g" c="#fff" style={{ lineHeight: 104, letterSpacing: -3 }}>{nota}</Tx></View></View>
+        <View style={{ backgroundColor: pasa ? C.verde : C.asfalto, padding: 8 }}><View style={{ borderWidth: 2.5, borderColor: '#fff', borderRadius: 10, paddingHorizontal: 22, paddingTop: 22, paddingBottom: 16, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}><View style={{ flexShrink: 1, paddingBottom: 14 }}><Tx t={30} p="g" c="#fff">{t(pasa ? 'aprobado' : 'reprobado')}</Tx><Tx t={16} p="m" c="#fff">{`${t('buenasDe', { a: items.length - fallos.length, b: items.length })}. ${t('pasa', { n: meta })}`}</Tx></View><Tx testID="nota-examen" t={96} p="g" c="#fff" style={{ lineHeight: 104, letterSpacing: -3 }}>{nota}</Tx></View></View>
         <View style={{ padding: 20 }}>
           <Tx t={14.5} c={C.gris}>{t('notaExamen')}</Tx>
           {fallos.length > 0 && <Tx t={20} p="g" style={{ marginTop: 20 }}>{t('fallaste')}</Tx>}

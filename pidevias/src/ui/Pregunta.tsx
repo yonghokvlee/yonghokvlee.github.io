@@ -21,7 +21,7 @@ const tresSenales = (id: string, otras: string[], r: () => number) => { const c 
 const Dos = ({ es, otro, t = 21, p = 'g', c }: { es: string; otro?: string; t?: number; p?: 'n' | 'm' | 'g'; c?: string }) => <View style={{ flexShrink: 1 }}><Tx t={t} p={p} c={c}>{es}</Tx>{otro && <Tx t={Math.min(15.5, t - 1.5)} c={c ?? C.gris}>{otro}</Tx>}</View>;
 
 /** Una pregunta. En la vuelta se corrige al contestar; en el examen se marca y se sigue. */
-export function Pregunta({ it, vez, idioma, w, h, prende, dicho, examen, corregida, alDecir }: { /** ya se falló y la corrección ocupa lo de abajo: solo queda la pregunta */ corregida?: boolean; it: Item; vez: number; idioma: Idioma; w: number; h: number; prende: boolean; dicho: Dicho; examen?: boolean; alDecir: (d: Dicho, bien: boolean) => void }) {
+export function Pregunta({ it, vez, idioma, w, h, prende, dicho, examen, corregida, otra, alDecir }: { /** preguntar con otras palabras */ otra?: boolean; /** ya se falló y la corrección ocupa lo de abajo: solo queda la pregunta */ corregida?: boolean; it: Item; vez: number; idioma: Idioma; w: number; h: number; prende: boolean; dicho: Dicho; examen?: boolean; alDecir: (d: Dicho, bien: boolean) => void }) {
   const r = useMemo(() => azar(semillaDe(it.id) + vez * 977), [it.id, vez]), listo = dicho !== null && !examen, ex = idioma === 'es' ? undefined : idioma;
   const [aguja, setAguja] = useState(0);
   const ops = useMemo(() => (it.f === 'texto' || (it.f === 'senal' && MANDA[it.senal]) ? revolver([0, 1, 2], r) : it.f === 'senal' ? tresSenales(it.senal, it.otras, r) : []), [it, r]);
@@ -53,7 +53,7 @@ export function Pregunta({ it, vez, idioma, w, h, prende, dicho, examen, corregi
       {!listo && <View style={{ flex: 1 }} />}<Velocimetro ancho={an} valor={aguja || (typeof dicho === 'number' ? dicho : 0)} correcto={listo ? it.v.r : null} alMover={(v) => { if (!listo) setAguja(v); }} />
       <View style={{ flex: 1 }} />{!listo && <View style={{ width: '100%', paddingHorizontal: 20, paddingBottom: 14, opacity: aguja ? 1 : 0.45 }} pointerEvents={aguja ? 'auto' : 'none'}><Boton id="poner" t={aguja ? `${aguja} km/h. ${tx(idioma, 'ponerAhi')}` : tx(idioma, 'moverAguja')} alTocar={() => alDecir(aguja, aguja === it.v.r)} /></View>}
     </View>); }
-  const img = it.f === 'texto' ? it.img : null, raya = it.f === 'texto' ? it.raya : null, s = it.f === 'senal' ? senal(it.senal) : null, manda = s ? MANDA[s.id] : undefined, escoge = !!s && !manda && vez % 2 === 1 && !corregida, placa = Math.max(58, Math.min(96, (h - 330) / 3)), dibujo = !!img || !!raya, dice = it.f !== 'texto' ? '' : (examen || (vez > 1 && vez % 2 === 0)) && OTRAS[it.id] || it.txt.es[0], larga = dice.length > 90, bajo = h < 620 || !!corregida;
+  const img = it.f === 'texto' ? it.img : null, raya = it.f === 'texto' ? it.raya : null, s = it.f === 'senal' ? senal(it.senal) : null, manda = s ? MANDA[s.id] : undefined, escoge = !!s && !manda && vez % 2 === 1 && !corregida, placa = Math.max(58, Math.min(96, (h - 330) / 3)), dibujo = !!img || !!raya, dice = it.f !== 'texto' ? '' : (examen || otra) && OTRAS[it.id] || it.txt.es[0], larga = dice.length > 90, bajo = h < 620 || !!corregida;
   // La pregunta es un rótulo de carretera que llena lo de arriba; las opciones quedan abajo, a la altura del pulgar.
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: 14 }} showsVerticalScrollIndicator={false} bounces={false}>
