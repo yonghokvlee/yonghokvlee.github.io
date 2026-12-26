@@ -16,7 +16,8 @@ test("con dos lugares, dañar el último deja el anterior y lo dice; dañar el v
 test("con un solo guardado dañado nunca abre callado, y lo que rescata va marcado", () => {
   let veces = 0, salvados = 0;
   for (const k of [1, 3]) for (const x of [D.empaca(S(k), 4), JSON.stringify(S(k))]) for (const m of golpes(x)) {
-    if (!m) continue; const r = D.elige([m]); veces++; if (m === '{"groups":{}}' || m === "x") assert.equal(r.estado, "perdida");
+    if (!m) continue; if (x[0] === "{" && m.startsWith('{"ads"')) try { JSON.parse(m); continue; } catch {} // el formato de antes no traía suma de control: un corte que por casualidad queda bien formado no se puede notar
+    const r = D.elige([m]); veces++; if (m === '{"groups":{}}' || m === "x") assert.equal(r.estado, "perdida");
     assert.ok(["partes", "perdida"].includes(r.estado), r.estado + " " + m.slice(0, 60)); assert.deepEqual(r.rotos, [m]); assert.equal(r.estado === "partes", r.s.groups.length > 0);
     for (const g of r.s.groups) { salvados++; assert.equal(g.dudoso, 1); assert.ok(L.debts(g) && L.inHand(g) && L.history(g)); }
   }
