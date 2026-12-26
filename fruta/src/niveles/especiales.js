@@ -79,7 +79,7 @@ export function mapa(z) {
     // Entre puerta y puerta siempre hay algo que trepar
     const t = i % 4, a = x + 330; const fr = (f, X, H) => frutas.push([f, X, H, { extra: true, libre: true }]);
     if (t === 0) { fr(F[i % F.length], a + 40, h + 250); fr(F[(i + 1) % F.length], a - 40, h + 380); fr('banana', a + 60, h + 500); ramas.push([a - 260, h + 600, a - 20, h + 606]); if (i % 8 === 0) doradas.push([a - 180, h + 830]); }
-    if (t === 1) { hongos.push([a + 40, h1 - 6, { fuerza: 1250 }]); fr('mango', a + 60, h + 560); ramas.push([a + 120, h + 640, a + 360, h + 646]); if (i % 8 === 1) doradas.push([a + 300, h + 880]); }
+    if (t === 1) { hongos.push([a + 40, h1 + 52, { fuerza: 1250 }]); fr('mango', a + 50, h + 400); fr(F[(i + 2) % F.length], a + 70, h + 540); ramas.push([a + 120, h + 640, a + 360, h + 646]); if (i % 8 === 1) doradas.push([a + 300, h + 860]); }
     if (t === 2) { for (let k = 0; k < 3; k++) fr(F[(i + k) % F.length], a - 60 + k * 90, h + 240 + k * 120); if (z === 2 || z === 7) zonas.push({ tipo: 'viento', x: a + 170, h0: h, h1: h + 760, w: 190, vy: -4300, tope: 560 }); if (i % 8 === 2) doradas.push([a + 230, h + 700]); }
     if (t === 3) { fr('coco', a, h + 245); fr('banana', a - 60, h + 560); ramas.push([a - 330, h + 660, a - 90, h + 666], [a + 60, h + 700, a + 280, h + 706]); if (i % 8 === 3) doradas.push([a + 170, h + 950]); }
     x += 760;

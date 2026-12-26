@@ -67,7 +67,7 @@ export const SALAS = {
   // Impostores: racimos donde casi todo miente.
   impostores(c) { const r = vacia(); let h = c.h + 235, x = X(c, 180); const V = c.V.length ? c.V : ['pepino'], n = 3 + Math.round(c.d);
     for (let i = 0; i < n; i++) { const t = PAR[V[i % V.length]] && altos([PAR[V[i % V.length]]]).length ? PAR[V[i % V.length]] : 'banana', v = V[i % V.length]; r.frutas.push([t, x, h]); const s = i % 2 ? 1 : -1; r.verduras.push([v, x + s * 125, h + 30]); if (c.d > 0.4) r.verduras.push([v, x - s * 230, h + 60]); x += -c.lado * en(c.az, 60, 110) * (i % 2 ? -0.4 : 1); h += PASO[t](1, c.az)[1] + 25; }
-    r.doradas.push([X(c, -300), h - 120]); return cierra(c, r, h - 40, -c.lado); },
+    r.doradas.push([X(c, -300), h - 120]); return cierra(c, r, h - 105, -c.lado); },
   // Puente viejo: ramas que se quiebran una tras otra.
   puente(c) { const r = vacia(); let x = X(c, 60), h = c.h + 200; const F = altos(c.F).filter((f) => f !== 'coco'), f2 = F.length ? F : ['banana']; r.frutas.push([elige(c.az, f2), X(c, 230), c.h + 235]);
     for (let i = 0; i < 3; i++) { r.ramas.push([x - 95, h, x + 95, h + 4, { quiebra: true }]); r.frutas.push([elige(c.az, f2), x - c.lado * 60, h + 235]); x -= c.lado * 230; h += 95; if (Math.abs(x - c.W / 2) > c.W / 2 - 160) x += c.lado * 380; }
