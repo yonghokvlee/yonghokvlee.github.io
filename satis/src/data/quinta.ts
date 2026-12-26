@@ -42,8 +42,7 @@ const ANALOGIAS: R5[] = [['Pez es a cardumen como abeja es a…', 'enjambre', 'm
 const LEN: [number, ...Fila][] = [
   [2, 2, '¿Por qué «baúl» lleva tilde?', 'Por el hiato de vocal abierta y cerrada tónica', 'Por ser esdrújula', 'Por ser grave terminada en l', 'Por ser monosílaba', 'La ú tónica se separa de la a: ba-úl.'],
   [2, 3, '¿Cuál oración usa bien «aun» o «aún»?', 'Aún no ha llegado', 'Aun no ha llegado', 'Aún así, vino igual', 'Aún cuando llueva, iré', 'Con el sentido de «todavía» lleva tilde.'],
-  [2, 2, '¿Cuál oración está bien puntuada?', 'Pedro, vení a comer.', 'Pedro vení, a comer.', 'Pedro vení a, comer.', 'Pedro; vení a comer.', 'El nombre de quien se llama va separado con coma.'],
-  [2, 2, '¿Cuál oración usa bien la coma?', 'Compré pan, leche y café.', 'Compré, pan leche y café.', 'Compré pan leche, y café.', 'Compré pan, leche, y, café.', 'La coma separa los elementos y no va antes de la «y» final.'],
+  [2, 2, '¿Cuál oración está bien puntuada?', 'Pedro, vení a comer.', 'Pedro vení, a comer.', 'Pedro vení a, comer.', 'Pedro; vení a comer.', 'El nombre de la persona a la que le hablás va separado con coma.'],
   [2, 3, '¿Cuál oración necesita tilde en «si»?', 'Dijo que si, con una sonrisa', 'Avisá si llueve', 'No sé si irá', 'Si estudiás, ganás', 'El sí de afirmación lleva tilde.'],
   [2, 2, '¿Cuál oración usa bien «haber» o «a ver»?', 'Vamos a ver qué pasa', 'Vamos haber qué pasa', 'Debe a ver una salida', 'Tiene que a ver paz', '«A ver» es del verbo ver; «haber», existir.'],
   [3, 3, '¿Cuál oración es correcta?', 'Había muchas personas', 'Habían muchas personas', 'Hubieron muchas personas', 'Habíamos muchas personas', 'Haber, cuando indica existencia, va siempre en singular.'],

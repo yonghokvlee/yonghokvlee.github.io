@@ -8,9 +8,9 @@ contar() {
   set +e; echo "== pantalla"; adb shell uiautomator dump /sdcard/v.xml >/dev/null; adb exec-out cat /sdcard/v.xml | grep -oE '(text|resource-id|content-desc|package)="[^"]+"' | uniq | head -60
   echo "== cierres"; adb logcat -d -b crash | tail -60; echo "== arranque"; adb logcat -d -s ActivityManager:W ActivityTaskManager:I | grep -i "satis\|anr" | tail -20; echo "== app"; adb logcat -d -s ReactNativeJS:V ReactNative:W AndroidRuntime:E unknown:E ExpoModulesCore:W | tail -60
 }
-trap 'e=$?; [ $e = 0 ] || contar; exit $e' EXIT
-# Un cartel del sistema («Pixel Launcher isn't responding») tapaba la app: se esconden esos carteles, y al final se revisa que la nuestra no se haya trabado.
-adb shell settings put global hide_error_dialogs 1
+# Reintentos si el emulador se desconecta, sin carteles del sistema, hora de Guatemala y aviso si una pantalla sale vacía.
+. tests/firme.sh
+trap 'e=$?; [ $e = 0 ] || contar; set +e; (exit $e); firme_fin' EXIT
 adb install android/app/build/outputs/apk/release/app-release.apk
 maestro test tests/maestro/subir.yaml --test-output-dir pruebas
 adb shell dumpsys alarm > pruebas/alarmas.txt; grep -q com.yonghokvlee.satis pruebas/alarmas.txt

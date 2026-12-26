@@ -39,7 +39,9 @@ export type Rollo = { fin: boolean; bajar: () => void };
 export function Pantalla({ children, titulo, salir, pie, fondo = C.hoja, cabeza, vista, banda, tinte }: { /** Color del pie: verde o rojo cuando dice cómo le fue. */ tinte?: string; /** Franja oscura de lado a lado, para el resultado. */ banda?: ReactNode; children: ReactNode; titulo?: string; salir?: () => void; pie?: ReactNode | ((r: Rollo) => ReactNode); fondo?: string; cabeza?: ReactNode; vista?: string }) {
   const m = useSafeAreaInsets(), rollo = useRef<ScrollViewInstance>(null), [fin, setFin] = useState<boolean | null>(null), [sigue, setSigue] = useState(false), med = useRef({ y: 0, ve: 0, todo: 0, llego: false }).current;
   // «Abajo» se queda solo si llegó bajando: si todo cabía y luego apareció un paso más, todavía falta leer.
-  const mide = (x: Partial<typeof med>) => { Object.assign(med, x); if (!med.ve || !med.todo) return; const abajo = med.y + med.ve >= med.todo - 28; if (abajo && x.y !== undefined) med.llego = true; setFin(med.llego || abajo); setSigue(!abajo); };
+  const mide = (x: Partial<typeof med>) => { Object.assign(med, x); if (!med.ve || !med.todo) return; const abajo = med.y + med.ve >= med.todo - 28; if (abajo && x.y !== undefined) med.llego = true;
+    // Solo un contenido que crece quita el «ya leyó todo». El pie de «Practicar» es más alto que el de «Seguir leyendo»: si su propia altura contara, en cuatro lecciones los dos botones se turnaban sin parar.
+    setFin((f) => med.llego || abajo || (!!f && x.todo === undefined)); setSigue(!abajo); };
   // `vista`: 'fin' baja hasta las opciones cuando sale la explicación, que las tapaba en pantallas chicas o con letra grande; otro valor vuelve arriba.
   const acomodar = () => { if (vista === 'fin') rollo.current?.scrollToEnd({ animated: true }); };
   useEffect(() => { if (vista === 'fin') acomodar(); else if (vista) rollo.current?.scrollTo({ y: 0, animated: false }); }, [vista]);

@@ -750,7 +750,6 @@ mat-8-1hq1p30 Se_multiplica_por_8
 len-3-1etg6k9 prescribió
 len-3-1zj276 que_dice_la_verdad
 len-3-1sz5u4x terco
-len-2-x7mjsl Compré_pan,_leche_y_café.
 len-3-z1uzkm breve_y_preciso
 len-3-fguesv que_sabe_mucho
 len-5-1vg796b Presentar_la_idea_como_posible
@@ -1163,3 +1162,5 @@ mat-5-1mcclff Ninguna
 fis-5-1m62zdl 30_N
 mat-2-jgd5ck 7/12
 mat-2-4nu6le 5/8
+len-2-j848w7 Traé_tres_cosas:_lápiz,_borrador_y_regla.
+len-2-1hax6q2 Punto_y_coma

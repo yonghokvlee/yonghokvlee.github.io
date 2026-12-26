@@ -4,6 +4,9 @@ export const SEPTIMA: typeof SEXTA = [
   ['len', 0, 2, [
     [3, 'Todos los peces viven en el agua. La ballena vive en el agua. Entonces, la ballena es un pez. ¿Qué falla?', 'La conclusión no sale de las premisas', 'La primera premisa habla de peces', 'Le falta una tercera premisa', 'Las dos premisas son opiniones', 'Que todos los peces vivan en el agua no dice que todo lo que vive ahí sea pez.'],
     [2, 'Ningún reptil tiene plumas. La iguana es un reptil. ¿Qué se concluye solo con esas dos afirmaciones?', 'La iguana no tiene plumas', 'La iguana no es un ave', 'Algún reptil tiene plumas', 'Las aves no son reptiles', 'Lo que vale para todos los reptiles vale para la iguana.']]],
+  ['len', 2, 1, [
+    [2, '¿Cuál oración usa bien los dos puntos?', 'Traé tres cosas: lápiz, borrador y regla.', 'Traé: tres cosas lápiz, borrador y regla.', 'Traé tres: cosas, lápiz, borrador y regla.', 'Traé tres cosas lápiz: borrador y regla.', 'Los dos puntos van justo antes de la lista que anuncian.'],
+    [3, '¿Qué signo falta en los dos espacios? «Vinieron Ana, la doctora ___ Luis, el chofer ___ y Eva, la maestra».', 'Punto y coma', 'Dos puntos', 'Punto', 'Signo de interrogación', 'Cada parte ya trae una coma: el punto y coma las separa sin confundirlas.']]],
   ['len', 0, 5, [
     [2, '«Según el INE, tres de cada diez hogares cocinan con leña.» ¿En qué parte del discurso va ese dato?', 'En el desarrollo', 'En el saludo', 'En la despedida', 'En el título', 'Las pruebas y los datos van en el desarrollo.'],
     [2, 'Un orador empieza con una pregunta al público. ¿Qué busca?', 'Ganar la atención', 'Resumir sus pruebas', 'Cerrar el tema', 'Citar sus fuentes', 'Es un recurso típico de la introducción.']]],
@@ -186,7 +189,7 @@ export const SEPTIMA: typeof SEXTA = [
     [2, '¿Qué rama explica por qué los hijos se parecen a sus padres?', 'La genética', 'La ecología', 'La citología', 'La botánica', 'Es la ciencia de la herencia.']]],
   ['bio', 1, 0, [
     [2, '¿Cuál es un órgano?', 'El estómago', 'La sangre', 'La neurona', 'La glucosa', 'La sangre es tejido, la neurona es célula y la glucosa, molécula.'],
-    [3, '¿Qué está justo entre la molécula y la célula?', 'El organelo', 'El tejido', 'El átomo', 'El órgano', 'La mitocondria, por ejemplo, está hecha de moléculas y vive en la célula.']]],
+    [3, '¿Qué está justo entre la molécula y la célula?', 'El organelo', 'El tejido', 'El átomo', 'El órgano', 'La mitocondria, por ejemplo, está hecha de moléculas y es parte de la célula.']]],
   ['bio', 1, 1, [
     [2, 'Romper glucosa para sacar energía es una reacción…', 'catabólica', 'anabólica', 'de síntesis', 'fotosintética', 'El catabolismo rompe y libera energía.'],
     [3, '¿Qué le pasa a una enzima después de la reacción?', 'Queda igual y se vuelve a usar', 'Se gasta por completo', 'Se convierte en ATP', 'Se vuelve el producto', 'Acelera la reacción sin consumirse.']]],

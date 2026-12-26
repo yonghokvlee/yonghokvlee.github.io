@@ -36,6 +36,8 @@ export const avance = (mem: Memoria, hechos: Hechos, m: Materia): Estado[][] => 
 const SEGUIDO = 0.5;
 /** Mientras se está en la prueba recién ubicada, la unidad empezada se sigue hasta terminarla. Saltar de unidad cada día se sentía como dar vueltas y dejaba huecos en todas. */
 const CORRIDO = 1000;
+/** Hasta cuántos temas de una unidad van de corrido. Ortografía trae 13: una semana entera de tildes aburría a cualquiera. */
+const DE_CORRIDO = 5;
 /** Si en dos temas de la unidad no falló nada a la primera, ya la sabe: no hace falta llevarlo por todos. */
 const yaSabe = (mem: Memoria, m: Materia, t: number, hechos: Hechos) => { const l = DE_SUBTEMA[m][t].filter((_, s) => hechos[clave({ m, t, s })] !== undefined); return l.length > 1 && l.flat().every((id) => mem[id]?.p !== 0); };
 /** Volver a un tema ya practicado que no salió bien pesa menos que abrir uno nuevo: si no, a quien le cuesta se le van dos meses en los mismos. */
@@ -88,7 +90,7 @@ export function siguientes(mem: Memoria, mats: Materia[], hoy: number, cuantos =
         const vistas = ids.filter((id) => mem[id]), ultimo = hechos[clave({ m, t, s })], practicado = ultimo !== undefined, mal = vistas.filter((id) => mem[id].e).length;
         return [{ s, mal, vio: vistas.length, k: mal && !practicado ? 0 : practicado ? 2 : 1, descansa: practicado && hoy - ultimo < DESCANSO }];
       }), fila = temas.filter((y) => !y.descansa).sort((a, b) => (cero || floja[t] >= FLOJA ? +(a.k === 2) - +(b.k === 2) : a.k - b.k) || turno(m, t, a.s) - turno(m, t, b.s)), x = fila[0], base = x?.mal || (x && (cero || floja[t] >= FLOJA)) ? baseDe(mem, { m, t, s: x.s }, hechos) : undefined;
-      const sigue = enCurso === `${m}-${t}` && foco.m === m && foco.n > 0 && !yaSabe(mem, m, t, hechos), y = fila[1];
+      const sigue = enCurso === `${m}-${t}` && ss.filter((_, s) => hechos[clave({ m, t, s })] !== undefined).length < DE_CORRIDO && foco.m === m && foco.n > 0 && !yaSabe(mem, m, t, hechos), y = fila[1];
       if (x) l.push({ m, t, s: x.s, mal: x.mal, vio: x.vio, ...(base ? { ...base, mal: 0, vio: 0, ...(x.mal ? { antes: { m, t, s: x.s } } : {}) } : {}), v: (pesos[t] / total) * floja[t] * urge * sabemos * (x.k === 2 ? OTRA_VEZ : 1) * (x.mal ? 1 : SIN_FALLA) * (temas.length / ss.length) * (sigue && x.k !== 2 ? CORRIDO : SEGUIDO ** ss.filter((_, s) => hoy - (hechos[clave({ m, t, s })] ?? -99) < 4).length) });
       // Lo que viene después en la misma unidad, para que se vea el camino.
       if (sigue && y && y.k !== 2) l.push({ m, t, s: y.s, mal: y.mal, vio: y.vio, v: 1 });

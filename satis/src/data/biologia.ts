@@ -1,7 +1,7 @@
 import type { Fila } from './tipos.ts';
 export const BIOLOGIA: Fila[][] = [
   [ // Conceptos básicos y método científico
-    [1, '¿Qué estudia la biología?', 'Los seres vivos', 'Las rocas', 'Los astros', 'Los metales', 'Bios significa vida y logos, estudio.'],
+    [1, '¿Qué estudia la biología?', 'Los seres vivos', 'Las rocas y el suelo', 'La energía y las fuerzas', 'Las sustancias y sus reacciones', 'Bios significa vida y logos, estudio.'],
     [1, 'Una respuesta posible que todavía hay que poner a prueba es una…', 'hipótesis', 'ley', 'conclusión', 'observación', 'La hipótesis se comprueba o se rechaza con experimentos.'],
     [2, 'Regás unas plantas con agua y otras con té para comparar su altura. ¿Cuál es la variable dependiente?', 'La altura', 'El tipo de líquido', 'La maceta', 'La cantidad de sol', 'La dependiente es lo que medís; la independiente es lo que cambiás.'],
     [2, 'En un experimento, ¿para qué sirve el grupo control?', 'Para comparar', 'Para aumentar los datos', 'Para dar la conclusión', 'Para plantear el problema', 'El control no recibe el tratamiento y permite ver si hubo efecto.'],
