@@ -37,6 +37,6 @@ export function simulacro(mat: Materia, r: Azar, m: Memoria = {}, cuantas = 20):
   const { pesos } = MATERIAS[mat], total = pesos.reduce((a, b) => a + b, 0), cupo = pesos.map((p) => Math.floor((p / total) * cuantas));
   const falta = pesos.map((p, t) => ({ t, r: (p / total) * cuantas - cupo[t] })).sort((a, b) => b.r - a.r);
   for (let i = 0; cupo.reduce((a, b) => a + b, 0) < cuantas; i++) cupo[falta[i].t]++;
-  return cupo.flatMap((n, t) => mezclar(ITEMS.filter((i) => i.m === mat && i.t === t && !i.facil), r).map((i) => ({ i, k: r() + (i.d === 1 ? 1.5 : 0) + (m[i.id] && !i.calc ? 1 : 0) })).sort((a, b) => a.k - b.k).slice(0, n).map(({ i }) => i.id));
+  return cupo.flatMap((n, t) => mezclar(ITEMS.filter((i) => i.m === mat && i.t === t && !i.facil), r).map((i) => ({ i, k: r() + (i.d === 1 ? 1.5 : 0) + (m[i.id] && !i.calc ? 3 : 0) })).sort((a, b) => a.k - b.k).slice(0, n).map(({ i }) => i.id));
 }
 export const existe = (id: string) => POR_ID.has(id);

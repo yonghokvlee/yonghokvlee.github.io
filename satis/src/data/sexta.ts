@@ -97,7 +97,6 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
     [1, '¿Cuál es una aplicación de la química en la salud?', 'Fabricar medicinas', 'Medir la estatura', 'Contar pacientes', 'Construir camillas', 'Los medicamentos son sustancias diseñadas y producidas con química.'],
     [2, '¿Para qué se agrega cloro al agua potable?', 'Para matar microbios', 'Para darle color', 'Para quitarle el calcio', 'Para enfriarla', 'El cloro destruye bacterias y otros microbios.'],
     [2, '¿Para qué usan cal muchos agricultores?', 'Para bajar la acidez del suelo', 'Para subir la acidez del suelo', 'Para enfriar la tierra', 'Para atraer la lluvia', 'La cal es básica y neutraliza parte del ácido.']]],
-  ['qui', 1, 1, [[2, '¿Cuántas cifras significativas tiene 0.00520?', '3', '2', '5', '6', 'Los ceros de la izquierda no cuentan. El último cero sí.']]],
   ['qui', 1, 2, [
     [1, '¿Cuánto representa el prefijo kilo?', '1,000 veces la unidad', '100 veces la unidad', 'Una milésima', 'Un millón de veces la unidad', 'Un kilogramo son 1,000 gramos.'],
     [2, '¿Qué prefijo significa una millonésima parte (10⁻⁶)?', 'micro', 'mili', 'nano', 'mega', 'Micro es 10⁻⁶, una parte de un millón. Mili es 10⁻³ y nano, 10⁻⁹.'],
@@ -145,7 +144,6 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
     [2, '¿Cómo se llama CaH₂?', 'Hidruro de calcio', 'Hidróxido de calcio', 'Óxido de calcio', 'Ácido cálcico', 'Calcio con hidrógeno, sin oxígeno, es un hidruro.'],
     [3, '¿Qué número de oxidación tiene el hidrógeno en los hidruros metálicos?', '−1', '+1', '0', '−2', 'Con los metales gana un electrón. Con los no metales suele ser +1.']]],
   ['qui', 7, 0, [[1, 'En una ecuación química, ¿qué significa la flecha?', 'Se transforma en', 'Es menor que', 'Se suma con', 'Es igual en color a', 'Los reactivos se transforman en productos.']]],
-  ['qui', 7, 2, [[2, 'Según N₂ + 3H₂ → 2NH₃, ¿cuántos moles de NH₃ salen de 6 moles de H₂ con N₂ de sobra?', '4', '2', '6', '9', 'Cada 3 de H₂ dan 2 de NH₃, así que 6 dan 4.']]],
   ['qui', 7, 4, [
     [2, 'Según Lewis, un ácido es una especie que…', 'acepta un par de electrones', 'dona un par de electrones', 'libera OH⁻', 'dona neutrones', 'El ácido de Lewis tiene espacio y recibe el par de electrones. La base es la que lo dona.'],
     [3, 'En la reacción BF₃ + NH₃, ¿cuál es el ácido de Lewis?', 'BF₃', 'NH₃', 'Los dos', 'Ninguno', 'Al boro le falta un par de electrones y el nitrógeno se lo da.'],
@@ -161,9 +159,7 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
     [2, 'La tabla de verdad de una contingencia termina con…', 'valores V y F', 'solo V', 'solo F', 'ningún valor', 'Si fuera solo V sería tautología. Si fuera solo F, contradicción.']]],
   ['mat', 2, 3, [
     [1, 'En un diagrama de Venn, la zona donde se cruzan dos círculos es la…', 'intersección', 'unión', 'diferencia', 'negación', 'Ahí están los elementos que pertenecen a los dos.'],
-    [2, 'De 30 estudiantes, 18 juegan fútbol, 12 baloncesto y 5 los dos. ¿Cuántos juegan al menos uno?', '25', '30', '35', '20', 'Los 5 se contaron dos veces: 18 + 12 − 5 = 25.'],
-    [3, 'De 40 personas, 25 toman café, 20 toman té y 8 no toman nada. ¿Cuántas toman los dos?', '13', '5', '8', '17', 'Toman algo 40 − 8 = 32. Entonces 25 + 20 − 32 = 13.']]],
-  ['mat', 3, 3, [[2, '¿Cuántos mililitros hay en 0.75 litros?', '750', '75', '7.5', '7,500', 'Un litro son 1,000 mL: 0.75 × 1,000 = 750.']]],
+    ]],
   ['mat', 3, 4, [[2, '¿Cuántas pulgadas hay en 3 pies?', '36', '30', '12', '33', 'Un pie tiene 12 pulgadas: 3 × 12 = 36.']]],
   ['mat', 4, 2, [
     [1, '¿Cuántos términos tiene el desarrollo de (a + b)⁵?', '6', '5', '10', '7', 'Siempre es uno más que el exponente.'],
@@ -173,14 +169,13 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
   ['mat', 6, 1, [
     [1, '(8x³ − 4x²) ÷ 4x es igual a…', '2x² − x', '2x² − 4x', '2x³ − x²', '4x² − x', 'Se divide cada término: 8x³ ÷ 4x y 4x² ÷ 4x.'],
     [2, '(x² + 7x + 12) ÷ (x + 3) es igual a…', 'x + 4', 'x + 3', 'x − 4', 'x + 9', 'Porque (x + 3)(x + 4) = x² + 7x + 12.'],
-    [3, '¿Cuál es el residuo de dividir x³ − 2x + 5 entre x − 2?', '9', '5', '1', '−9', 'Por el teorema del residuo, se evalúa en 2: 8 − 4 + 5 = 9.']]],
+    ]],
   ['mat', 7, 4, [[2, '¿Qué prueba usás para saber si una gráfica es de una función?', 'La recta vertical', 'La recta horizontal', 'La regla de tres', 'El teorema de Pitágoras', 'Si una vertical corta la gráfica dos veces, no es función.']]],
   ['mat', 8, 0, [[1, 'Dos rectas que se cortan formando ángulos de 90° son…', 'perpendiculares', 'paralelas', 'curvas', 'coincidentes', 'Perpendiculares quiere decir que forman ángulos rectos. Las paralelas nunca se cortan.']]],
   ['mat', 9, 1, [
     [1, 'Dos triángulos congruentes tienen…', 'la misma forma y el mismo tamaño', 'solo la misma forma', 'solo un ángulo igual', 'distinta área', 'Si solo comparten la forma, son semejantes.'],
     [2, '¿Cuál NO es un criterio de congruencia de triángulos?', 'Ángulo, ángulo, ángulo', 'Lado, lado, lado', 'Lado, ángulo, lado', 'Ángulo, lado, ángulo', 'Con tres ángulos iguales pueden tener distinto tamaño.'],
     [3, 'ABC y DEF son congruentes, en ese orden. Si AB = 7 y el ángulo C = 50°, entonces…', 'DE = 7 y F = 50°', 'EF = 7 y D = 50°', 'DF = 7 y E = 50°', 'DE = 7 y D = 50°', 'A va con D, B con E y C con F.']]],
-  ['mat', 9, 4, [[3, 'En un triángulo, a = 10, el ángulo A = 30° y el ángulo B = 90°. ¿Cuánto mide b?', '20', '5', '10', '30', 'Ley de senos: b = 10 · sen 90° / sen 30° = 10 / 0.5.']]],
   ['mat', 10, 0, [[2, '¿Cuál es una variable cualitativa?', 'El color favorito', 'La edad', 'El peso', 'La cantidad de hermanos', 'Describe una cualidad y no se mide con números.']]],
   ['mat', 10, 2, [[2, '¿Qué gráfica conviene para mostrar cómo cambia la temperatura durante el día?', 'De líneas', 'Circular', 'Un pictograma', 'Un diagrama de Venn', 'La línea muestra cómo sube y baja con el tiempo.']]],
   ['mat', 10, 3, [
@@ -192,18 +187,15 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
   ['fis', 0, 2, [[2, '¿Cuánto es (6 × 10⁸) ÷ (2 × 10³)?', '3 × 10⁵', '3 × 10¹¹', '4 × 10⁵', '3 × 10²', 'Se divide 6 entre 2 y se restan los exponentes: 8 − 3 = 5.']]],
   ['fis', 1, 1, [
     [1, 'En el dibujo de un vector, el largo de la flecha representa…', 'la magnitud', 'el color', 'el tiempo', 'la unidad', 'Más larga la flecha, más grande la magnitud. La punta muestra hacia dónde va.'],
-    [2, 'Con escala de 1 cm = 5 N, ¿cuánto mide la flecha de una fuerza de 20 N?', '4 cm', '20 cm', '5 cm', '100 cm', 'Se divide la fuerza entre la escala: 20 ÷ 5 = 4.'],
     [3, 'En el método del polígono, el segundo vector se dibuja…', 'desde la punta del primero', 'desde el origen siempre', 'encima del primero', 'en sentido contrario', 'La resultante va del inicio del primero a la punta del último.']]],
-  ['fis', 2, 0, [[2, 'Caminás 6 m al norte y 8 m al este. ¿Cuánto mide tu desplazamiento?', '10 m', '14 m', '2 m', '48 m', 'Es la línea recta: √(36 + 64) = 10. La distancia sí es 14 m.']]],
   ['fis', 2, 2, [
     [1, '¿Qué muestra el velocímetro de un carro?', 'La rapidez en ese instante', 'La rapidez promedio del viaje', 'La distancia total', 'La aceleración', 'Cambia en cada momento.'],
     [2, 'En una gráfica de posición contra tiempo, la velocidad instantánea es…', 'la pendiente en ese punto', 'el área bajo la curva', 'la altura del punto', 'el largo de la curva', 'Se usa la recta tangente en ese punto.'],
-    [3, 'Un carro parte del reposo y acelera a 3 m/s². ¿Qué velocidad lleva justo a los 4 s?', '12 m/s', '6 m/s', '7 m/s', '24 m/s', 'v = a·t = 3 × 4. La velocidad media sería 6 m/s.']]],
+    ]],
   ['fis', 3, 0, [[2, 'En una gráfica de velocidad contra tiempo, una línea horizontal arriba del cero significa…', 'velocidad constante', 'carro detenido', 'aceleración creciente', 'caída libre', 'La velocidad no cambia, así que la aceleración es cero.']]],
   ['fis', 3, 3, [
     [1, 'Vas sentado en un bus que avanza. Respecto al bus, tu velocidad es…', 'cero', 'la misma del bus', 'el doble', 'negativa', 'Para alguien parado en la calle sí te movés.'],
-    [2, 'Dos carros van uno hacia el otro a 40 km/h y 50 km/h. ¿Con qué rapidez se acercan?', '90 km/h', '10 km/h', '45 km/h', '50 km/h', 'Como van uno hacia el otro, se suman.'],
-    [3, 'Una lancha cruza un río a 4 m/s y la corriente la empuja de lado a 3 m/s. ¿Qué rapidez ve alguien en la orilla?', '5 m/s', '7 m/s', '1 m/s', '12 m/s', 'Son perpendiculares: √(16 + 9) = 5.']]],
+    ]],
   ['fis', 5, 4, [
     [1, 'Vas dentro de un carro apagado y empujás el tablero. Para el sistema carro y persona, esa fuerza es…', 'interna', 'externa', 'de fricción', 'gravitacional', 'Es entre partes del mismo sistema, por eso no hace avanzar el carro.'],
     [2, 'El sistema es un carro con su pasajero. ¿Cuál es una fuerza externa?', 'La fricción del suelo con las llantas', 'El motor sobre el eje', 'El pasajero sobre el asiento', 'El timón sobre su barra', 'El suelo no es parte del sistema.'],
@@ -212,7 +204,6 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
     [1, 'Un diagrama de cuerpo libre muestra…', 'las fuerzas que actúan sobre un cuerpo', 'las fuerzas que el cuerpo ejerce', 'el camino recorrido', 'solo el peso', 'Se dibuja el cuerpo solo, con una flecha por fuerza.'],
     [2, 'Un libro está quieto en una mesa horizontal. ¿Qué fuerzas lleva su diagrama?', 'Peso y normal', 'Solo peso', 'Peso y fricción', 'Normal y tensión', 'El peso hacia abajo y la normal de la mesa hacia arriba.'],
     [3, 'Una caja está quieta en una rampa. ¿Hacia dónde apunta la fricción en su diagrama?', 'Hacia arriba de la rampa', 'Hacia abajo de la rampa', 'Vertical hacia abajo', 'Perpendicular a la rampa', 'Evita que la caja se deslice hacia abajo.']]],
-  ['fis', 7, 2, [[3, 'Una patinadora de 50 kg empuja a otra de 25 kg. Estaban quietas. Si la primera sale a 1 m/s, la segunda sale a…', '2 m/s', '1 m/s', '0.5 m/s', '4 m/s', 'El total sigue siendo cero: 50 × 1 = 25 × 2.']]],
   ['fis', 8, 2, [
     [2, 'En una gráfica de velocidad contra tiempo, un choque se ve como…', 'un cambio brusco de velocidad', 'una línea horizontal sin cambios', 'un círculo', 'una línea siempre en cero', 'El choque dura muy poco y la velocidad cambia de golpe.'],
     [2, 'Dos carritos chocan. Después, sus líneas en la gráfica de velocidad son una sola. El choque fue…', 'perfectamente inelástico', 'elástico', 'imposible', 'sin contacto', 'Si llevan la misma velocidad, quedaron pegados.'],
@@ -253,7 +244,6 @@ export const SEXTA: [Materia, number, number, Fila[]][] = [
   ['mat', 6, 2, [
     [2, 'Simplificá (x² − 25) ÷ (x − 5).', 'x + 5', 'x − 5', 'x² − 5', 'x + 25', 'x² − 25 = (x + 5)(x − 5), y se cancela x − 5.'],
     [2, 'Simplificá (6x²) ÷ (3x).', '2x', '2x²', '3x', '18x³', '6 ÷ 3 = 2 y x² ÷ x = x.'],
-    [3, '¿Para qué valor de x no existe (x + 1) ÷ (x − 7)?', '7', '−7', '1', '−1', 'Con x = 7 el denominador es 0, y no se divide entre 0.'],
     [3, '¿Cuánto es 1/x + 2/x?', '3/x', '3/(2x)', '3/x²', '2/x²', 'Con el mismo denominador se suman solo los numeradores.']]],
   ['bio', 3, 3, [
     [2, '¿Qué plantas tienen flor y fruto?', 'Las angiospermas', 'Las gimnospermas', 'Los helechos', 'Los musgos', 'El fruto protege la semilla, como en el mango.'],

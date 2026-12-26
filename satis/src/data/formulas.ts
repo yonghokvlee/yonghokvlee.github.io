@@ -16,6 +16,7 @@ mat-10-4 | probabilidad = {casos que sirven}/{casos posibles}
 mat-10-5 | nPr = {n!}/{(n − r)!}
 mat-10-6 | nCr = {n!}/{r! (n − r)!}
 fis-2-1 | v = {d}/{t}
+fis-2-2 | v = at
 fis-2-3 | a = {v − v₀}/{t} | d = v₀t + {1}/{2} at² | v² = v₀² + 2ad
 fis-3-1 | a = {v²}/{r}
 fis-4-0 | v = gt | h = {1}/{2} gt²

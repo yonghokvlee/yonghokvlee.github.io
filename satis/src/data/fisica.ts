@@ -1,8 +1,6 @@
 import type { Fila } from './tipos.ts';
 export const FISICA: Fila[][] = [
   [ // Medición
-    [1, '¿Cuántas cifras significativas tiene 0.0450?', '3', '5', '4', '2', 'Los ceros de la izquierda no cuentan; el cero final después del punto sí.'],
-    [2, '¿Cuántas cifras significativas tiene 1.007?', '4', '2', '3', '1', 'Los ceros entre dígitos sí cuentan.'],
     [1, '¿Cuál es la unidad de tiempo del Sistema Internacional?', 'El segundo', 'La hora', 'El minuto', 'El metro', 'Las unidades base más usadas son metro, kilogramo y segundo.'],
   ],
   [ // Escalares y vectores

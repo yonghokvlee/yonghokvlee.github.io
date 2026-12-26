@@ -23,7 +23,6 @@ export const MATEMATICA: Fila[][] = [
   ],
   [ // Razones y proporciones
     [2, 'Con más trabajadores, la obra se termina en menos días. ¿Qué tipo de variación es?', 'Inversa', 'Directa', 'Constante', 'Nula', 'Si una sube, la otra baja en la misma proporción.'],
-    [1, '¿Cuántos centímetros hay en 2.5 metros?', '250', '25', '2,500', '0.25', '1 m = 100 cm.'],
   ],
   [ // Terminología algebraica
     [1, '¿Cuál es el grado del polinomio 4x³ − 2x + 7?', '3', '4', '2', '7', 'El grado es el mayor exponente.'],

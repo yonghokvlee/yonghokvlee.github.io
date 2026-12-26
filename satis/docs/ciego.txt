@@ -20,7 +20,6 @@ len-5-ho4vxa En_troncos_viejos
 len-2-1xqvgis Garaje
 qui-0-bvcwkb La_materia_y_sus_cambios
 len-2-s8djt4 Buzón
-mat-3-f7w117 25.4_cm
 len-3-262rd2 antes
 len-3-cey3bt hablador
 bio-1-1dsqji7 El_ATP
@@ -190,7 +189,6 @@ len-4-1ifw7f1 En_la_bibliografía
 mat-4-1wuc32b 3
 mat-1-tb4upy p_y_q_valen_lo_mismo
 fis-3-op2s4w la_aceleración
-fis-0-1qutnc3 4
 mat-6-1jw4mbz 3x
 qui-2-1wdpvcc Agua_con_sal_disuelta
 bio-0-i9hon3 Los_seres_vivos
@@ -264,7 +262,6 @@ len-3-1ptmmhd amor_o_afición
 mat-6-yrnung x_+_2
 bio-3-1hm9lbw El_estambre
 len-2-19es3ur Grave
-mat-3-osun8i 250
 len-3-1kcx6pe un_regalo
 len-2-1gjybqv Él
 fis-4-15bti5l 12_m/s
@@ -337,7 +334,6 @@ mat-8-yepolo obtuso
 bio-8-nc1v79 Los_descomponedores
 len-3-jrqc2z Hubo_muchos_temblores
 mat-1-1kzkcc0 ¬p_∨_¬q
-mat-3-9nf8ye 50_m
 fis-5-ktk6ua actúan_sobre_cuerpos_distintos
 mat-4-1bz8aj2 x⁶
 len-2-x4pd40 Sobresdrújula
@@ -472,7 +468,6 @@ mat-4-rubvrn 6x²_−_12x
 len-2-ni2n13 has
 qui-7-17y8gpf sal_y_agua
 fis-5-bqnct4 cero
-fis-0-53utfp 3
 mat-2-pghy9 738
 len-5-1jh1yde inductivo
 len-4-14x4zoa La_introducción
@@ -676,7 +671,6 @@ len-5-1hl9j1r Las_visitas_subieron
 len-5-12e1k4p escuela
 len-5-8ow5ji canción
 len-5-13kfah1 Cómo_viajan_las_palabras_con_las_cosas
-mat-2-1yl71sa 4
 len-3-1bk0xbx situación
 len-3-2ghn1o que_se_entiende_sin_decirlo
 len-2-9fol4l Aún_no_ha_llegado
@@ -727,7 +721,6 @@ len-2-16d11sr Vamos_a_ver_qué_pasa
 len-5-z618bh Una_metáfora
 len-5-19l2wvg Cada_52_años
 len-3-19ji0ju Modifica_a_«libro»,_como_un_adjetivo
-fis-1-if99h9 5
 len-4-ggbiix 2,_3,_1
 len-5-1xhs3l1 Facilitar_lo_correcto_puede_servir_más_que_castigar
 len-3-x9jh8h desembocar
@@ -809,9 +802,6 @@ mat-1-7lbju2 contingencia
 mat-1-b44l7i p_∧_q
 mat-1-nn674n valores_V_y_F
 mat-2-1dclnka intersección
-mat-2-iwuj2a 25
-mat-2-9722yh 13
-mat-3-1g8v92k 750
 mat-3-fzp92r 36
 mat-4-gvyee7 6
 mat-4-uip2ed x³_+_3x²_+_3x_+_1
@@ -819,13 +809,11 @@ mat-4-5hs6b5 24
 mat-4-pypnkv 1,_4,_6,_4,_1
 mat-6-1l2k4lb 2x²_−_x
 mat-6-1mketeo x_+_4
-mat-6-1rfl6v4 9
 mat-7-lfnk64 La_recta_vertical
 mat-8-135uwqw perpendiculares
 mat-9-12pzsci la_misma_forma_y_el_mismo_tamaño
 mat-9-x002tr Ángulo,_ángulo,_ángulo
 mat-9-1kgxaf DE_=_7_y_F_=_50°
-mat-9-17e7fj0 20
 mat-10-yyis47 El_color_favorito
 mat-10-f1fjk9 De_líneas
 mat-10-1ot6krd {cara,_escudo}
@@ -834,23 +822,17 @@ mat-10-qom9yb 12
 fis-0-z8fea1 3.7
 fis-0-1kzvqht 3_×_10⁵
 fis-1-1sr05s7 la_magnitud
-fis-1-lubtcq 4_cm
 fis-1-1n6kksq desde_la_punta_del_primero
-fis-2-dre981 10_m
 fis-2-1pt3eu6 La_rapidez_en_ese_instante
 fis-2-11gk6ba la_pendiente_en_ese_punto
-fis-2-1lj64dk 12_m/s
 fis-3-1ptrdzr velocidad_constante
 fis-3-68ticg cero
-fis-3-12dwzop 90_km/h
-fis-3-1hwgdp9 5_m/s
 fis-5-ga1fmv interna
 fis-5-165sxxi La_fricción_del_suelo_con_las_llantas
 fis-5-130cekl interna
 fis-5-1qfylz2 las_fuerzas_que_actúan_sobre_un_cuerpo
 fis-5-1itecd Peso_y_normal
 fis-5-4cve78 Hacia_arriba_de_la_rampa
-fis-7-hexpu7 2_m/s
 fis-8-179wfir un_cambio_brusco_de_velocidad
 fis-8-1ut61bg perfectamente_inelástico
 fis-8-n9z01n el_impulso
@@ -858,7 +840,6 @@ qui-0-49syg5 Por_qué_se_oxida_un_clavo
 qui-0-1i6n9ia Fabricar_medicinas
 qui-0-qtpe26 Para_matar_microbios
 qui-0-1m2n7cm Para_bajar_la_acidez_del_suelo
-qui-1-qlu1e9 3
 qui-1-1byv8y8 1,000_veces_la_unidad
 qui-1-1j2nvzl micro
 qui-1-gxb1r0 1,000
@@ -897,7 +878,6 @@ qui-6-1mtlf0l un_metal
 qui-6-1klddp1 Hidruro_de_calcio
 qui-6-1yd0tuu −1
 qui-7-dhuanm Se_transforma_en
-qui-7-ay1ry9 4
 qui-7-1155xrb acepta_un_par_de_electrones
 qui-7-1rnk6j0 BF₃
 qui-7-pmduwm dona_un_par_de_electrones
@@ -980,7 +960,6 @@ len-2-1smme9b kg
 len-3-ia29pl estéril
 mat-6-16wh2wn x_+_5
 mat-6-jiwiay 2x
-mat-6-ncclbl 7
 mat-6-12izpcp 3/x
 bio-3-131zo0x Las_angiospermas
 bio-3-irqa8c No_tienen_vasos_que_suban_el_agua
@@ -1006,7 +985,6 @@ len-1-ng06t3 Un_mensaje_escrito_en_un_papel
 bio-8-sdd3kn Comensalismo
 bio-1-17bjmwg Perdieron_su_forma
 bio-3-qwwzwr Conectivo
-fis-6-1kf34hk 1_J
 qui-3-1pokv8u El_de_Dalton
 mat-5-x99rdb 5
 len-2-1rers9 El_martes_estudio_inglés
@@ -1052,7 +1030,6 @@ bio-8-r2z223 un_ecosistema
 qui-4-1txgrze 2
 bio-1-1yn8595 En_el_hígado_y_los_músculos
 bio-1-xgdo1c ARN
-fis-1-1o92iqe 1
 bio-8-bfgdej Luz,_viento_y_sal
 bio-4-m0wzxx El_encéfalo_y_la_médula_espinal
 fis-7-e26gll cero
@@ -1092,7 +1069,6 @@ qui-3-buj49i número_atómico
 bio-4-vdf5f Por_el_esófago
 qui-2-1sthor2 Química
 fis-1-g1dkhr Masa,_tiempo_y_energía
-mat-10-19gwnga 24
 qui-5-rjy9ya N₂O₅
 bio-7-4xqi61 Formar_aminoácidos
 qui-1-1k43rl9 4.8_g/mL
@@ -1100,10 +1076,8 @@ bio-5-celfn Pasiva_y_natural
 qui-4-crpfv7 Doble_sustitución
 qui-5-yj363d 74_g/mol
 qui-7-dhfs04 El_H₂
-qui-1-zejc8w 2_g
 len-0-1gqk674 Ganar_la_atención
 bio-7-10isbn8 Un_antepasado_común_cercano
-qui-7-1ch8grn 88_g
 bio-1-h60dhu catabólica
 mat-10-kof1hk 20_%
 bio-0-4lumsy Cómo_se_forma_un_volcán
@@ -1115,11 +1089,9 @@ mat-8-jxfm9l Dos
 bio-4-gl0u26 El_tríceps
 qui-3-1iiyi9s Dalton,_Thomson,_Rutherford,_Bohr
 qui-2-1xe24j Filtrando
-fis-7-182ivxg 2_m/s
 mat-9-ry6omr 9
 bio-5-1v2voda Deja_células_de_memoria
 mat-3-seei9s 21
-mat-3-z03gp4 25
 qui-2-1c6nj77 una_mezcla_homogénea
 mat-10-nkwzzm Escoger_tres_sabores_para_un_helado
 qui-6-1eqfsuu FeCl₂
@@ -1127,10 +1099,8 @@ len-2-1jdl6bt Nació_en_Diciembre
 qui-6-1unnowl SO₃
 fis-0-1ir8ssy 1
 qui-1-zgvhez 12.50_g
-mat-10-1cedu4n 35
 len-0-99g29 La_conclusión_no_sale_de_las_premisas
 bio-2-cqnfin Entra_agua_y_se_hincha
-mat-3-1ws8hku 1,650_g
 mat-3-i7dg0u 12
 bio-2-1w4d74h Pasivo
 bio-2-gxb571 En_el_citoplasma
@@ -1143,7 +1113,6 @@ len-5-13lsb7b Marcó_las_respuestas
 bio-1-qh0u39 La_celulosa
 bio-1-70ytz4 Queda_igual_y_se_vuelve_a_usar
 fis-6-15plh57 2_m/s
-qui-1-vxsi8q 3,050
 bio-4-1abu48q la_respiración_y_el_latido
 mat-4-s7bjnx 1,_5,_10,_10,_5,_1
 mat-2-1y1hx0k 5i
@@ -1176,9 +1145,7 @@ bio-0-17rten4 cómo_se_comportan_los_seres_vivos
 len-0-yiytwu La_iguana_no_tiene_plumas
 mat-0-1mlka0e 52
 mat-9-9uikvc sus_ángulos
-fis-1-a9zkxr 10
 fis-1-mpmb8h 0
-fis-3-1djg7fm 36_m
 bio-2-1rarkuy heredan_también_el_ADN_del_virus
 bio-5-1arvtox De_madre_a_hijo_en_el_embarazo
 bio-6-1154mgw U-U-C
@@ -1194,8 +1161,5 @@ len-3-j7jnke Copretérito
 mat-5-bttmbz 2x_+_3
 mat-5-1mcclff Ninguna
 fis-5-1m62zdl 30_N
-mat-2-1ha2069 2/5
-mat-2-cbu9la 6
 mat-2-jgd5ck 7/12
-mat-2-qiis5z 36
 mat-2-4nu6le 5/8

@@ -38,19 +38,15 @@ export const SEPTIMA: typeof SEXTA = [
     [3, '¿Cuánto es (1 + 2i)(1 − 2i)?', '5', '−3', '1 − 4i', '5i', '1 − (2i)² = 1 − (−4) = 5.'],
     [2, '¿Cuánto es √−25?', '5i', '−5', '5', '−5i²', '√−25 = √25 × √−1 = 5i.']]],
   ['mat', 3, 0, [
-    [2, 'Si 5/8 = x/40, ¿cuánto vale x?', '25', '20', '64', '37', '8x = 200, así que x = 25.'],
     [3, 'En una clase hay 3 mujeres por cada 2 hombres. Si son 35 personas, ¿cuántas mujeres hay?', '21', '14', '15', '7', '35 ÷ 5 = 7 por parte, y 3 × 7 = 21.']]],
   ['mat', 3, 3, [
     [3, '¿Cuántos cm² hay en 3 m²?', '30,000', '300', '3,000', '30', '1 m² = 100 cm × 100 cm = 10,000 cm².'],
-    [2, 'De una bolsa de 2 kg usás 350 g. ¿Cuánto queda?', '1,650 g', '1,750 g', '650 g', '1,550 g', '2,000 − 350 = 1,650.']]],
+    ]],
   ['mat', 3, 4, [
     [2, '¿Cuántos pies son 4 yardas?', '12', '48', '7', '16', '1 yarda son 3 pies.'],
     [3, '¿Cuántas onzas hay en 2 libras y media?', '40', '32', '36', '25', '2.5 × 16 = 40.']]],
   ['mat', 2, 7, [
-    [1, '¿Cuánto es 2/3 × 3/5?', '2/5', '5/8', '6/8', '10/9', '2 × 3 = 6 arriba y 3 × 5 = 15 abajo: 6/15. Entre 3, queda 2/5.'],
-    [2, '¿Cuánto es 3/4 ÷ 1/8?', '6', '3/32', '3/8', '4/12', 'Se voltea la segunda y se multiplica: 3/4 × 8/1 = 24/4 = 6.'],
     [2, '¿Cuánto es 5/6 − 1/4?', '7/12', '4/2', '1/6', '2/3', 'Con denominador común 12: 10/12 − 3/12 = 7/12.'],
-    [2, 'De 60 alumnos, dos quintos llegan en bus. ¿Cuántos no llegan en bus?', '36', '24', '12', '30', '60 ÷ 5 = 12 y 12 × 2 = 24 llegan en bus. Los demás son 60 − 24 = 36.'],
     [3, '¿Cuál es la fracción mayor?', '5/8', '1/2', '3/5', '7/12', 'En decimales: 0.625, 0.5, 0.6 y 0.583.']]],
   ['mat', 4, 3, [
     [3, '¿Qué fila sigue después de 1, 4, 6, 4, 1?', '1, 5, 10, 10, 5, 1', '1, 5, 9, 9, 5, 1', '1, 5, 10, 5, 1', '1, 6, 15, 15, 6, 1', 'Se suman vecinos: 1 + 4 = 5 y 4 + 6 = 10.'],
@@ -81,9 +77,8 @@ export const SEPTIMA: typeof SEXTA = [
     [2, '¿Qué gráfica conviene para agrupar estaturas en intervalos?', 'Un histograma', 'Una circular', 'Un pictograma', 'Una de líneas', 'El histograma agrupa datos continuos.']]],
   ['mat', 10, 5, [
     [2, '¿Cuánto es 5!?', '120', '25', '20', '15', '5 × 4 × 3 × 2 × 1 = 120.'],
-    [3, '¿Cuántos números de tres cifras distintas se forman con 1, 2, 3 y 4?', '24', '64', '12', '4', '4 × 3 × 2 = 24.']]],
+    ]],
   ['mat', 10, 6, [
-    [3, 'De 7 personas se escoge un comité de 3. ¿Cuántos comités hay?', '35', '210', '21', '42', '(7 × 6 × 5) ÷ 6 = 35.'],
     [2, '¿En cuál caso NO importa el orden?', 'Escoger tres sabores para un helado', 'Repartir primer y segundo lugar', 'Escoger una clave de cuatro números', 'Sentar a cinco personas en fila', 'Los mismos sabores dan el mismo helado.']]],
   ['fis', 0, 0, [
     [2, '¿Cuántas cifras significativas tiene 0.0008?', '1', '4', '5', '3', 'Los ceros de la izquierda no cuentan.'],
@@ -98,22 +93,17 @@ export const SEPTIMA: typeof SEXTA = [
     [2, '¿Cuál dato describe un vector?', '15 m/s hacia el sur', '15 kg', '15 °C', '15 minutos', 'Trae magnitud, unidad y dirección.'],
     [2, '¿Cuál lista trae solo escalares?', 'Masa, tiempo y energía', 'Masa, fuerza y tiempo', 'Velocidad, masa y energía', 'Peso, tiempo y distancia', 'La fuerza, la velocidad y el peso son vectores.']]],
   ['fis', 1, 2, [
-    [3, 'Un vector tiene componentes x = 6, y = 8. ¿Cuál es su magnitud?', '10', '14', '2', '48', '√(36 + 64) = √100 = 10.'],
     [2, 'Un vector apunta justo hacia arriba. ¿Cuánto vale su componente x?', '0', 'Lo mismo que su magnitud', 'La mitad de su magnitud', '1', 'cos 90° = 0.']]],
   ['fis', 1, 4, [
-    [3, '¿Cuánto es (3, −1) · (2, 5)?', '1', '11', '6', '−5', '3 × 2 + (−1) × 5 = 1.'],
     [2, 'La magnitud del producto cruz de dos vectores paralelos vale…', '0', 'el máximo posible', 'el producto de sus magnitudes', '1', 'Es A·B·sen θ, y sen 0° = 0.']]],
   ['fis', 3, 0, [
-    [3, 'En una gráfica de velocidad contra tiempo, la línea es una recta que baja de 12 m/s a 0 en 6 s. ¿Qué distancia avanzó?', '36 m', '72 m', '2 m', '18 m', 'El área es un triángulo: 6 × 12 ÷ 2 = 36.'],
     [3, 'En una gráfica de posición contra tiempo, la línea baja recta. El objeto…', 'regresa a velocidad constante', 'frena hasta detenerse', 'está quieto', 'acelera hacia adelante', 'Pendiente constante y negativa: velocidad constante hacia atrás.']]],
   ['fis', 6, 2, [
-    [3, 'Un resorte con k = 200 N/m se comprime 0.1 m. ¿Cuánta energía guarda?', '1 J', '20 J', '10 J', '2 J', '½ × 200 × 0.01 = 1.'],
     [2, 'Subís una caja al doble de altura. Su energía potencial…', 'se duplica', 'se cuadruplica', 'no cambia', 'baja a la mitad', 'U = mgh: va directa con la altura.']]],
   ['fis', 6, 3, [
     [3, 'Un péndulo se suelta desde 0.2 m de altura. ¿Qué rapidez lleva abajo? (g = 10 m/s², sin fricción)', '2 m/s', '4 m/s', '0.2 m/s', '20 m/s', 'v² = 2 × 10 × 0.2 = 4, así que v = 2.'],
     [2, 'Una pelota rebota y sube menos que antes. ¿Qué pasó con la energía que falta?', 'Se volvió calor y sonido', 'Desapareció', 'Se volvió masa', 'La absorbió la gravedad', 'La energía no se pierde: cambia de forma.']]],
   ['fis', 7, 2, [
-    [3, 'Un cañón de 500 kg dispara una bala de 5 kg a 200 m/s. ¿Con qué rapidez retrocede?', '2 m/s', '20 m/s', '200 m/s', '0.5 m/s', '5 × 200 = 1,000, y 1,000 ÷ 500 = 2.'],
     [2, 'Antes de una explosión el objeto estaba quieto. Después, la cantidad de movimiento total de los pedazos es…', 'cero', 'la de los pedazos más grandes', 'la mayor posible', 'negativa', 'No actuó una fuerza externa, así que se conserva.']]],
   ['qui', 0, 0, [
     [2, '¿Cuál pregunta es de química?', '¿Por qué el pan cambia al hornearse?', '¿A qué velocidad cae una piedra?', '¿Cuántas especies de aves hay en Petén?', '¿Por qué hay eclipses?', 'Al hornear se forman sustancias nuevas.'],
@@ -125,14 +115,13 @@ export const SEPTIMA: typeof SEXTA = [
     [3, '¿Cuánto es 6.0 g ÷ 1.25 mL con las cifras correctas?', '4.8 g/mL', '4.80 g/mL', '5 g/mL', '4.800 g/mL', '6.0 tiene dos cifras.'],
     [2, '¿Cuál medida es más precisa?', '12.50 g', '12.5 g', '13 g', '10 g', 'Llega hasta la centésima de gramo.']]],
   ['qui', 1, 3, [
-    [2, '¿Qué número es 3.05 × 10³?', '3,050', '305', '30,500', '0.00305', 'El punto se corre tres lugares a la derecha.'],
     [3, '¿Cuánto es (9 × 10⁶) ÷ (3 × 10²)?', '3 × 10⁴', '3 × 10³', '6 × 10⁴', '3 × 10⁸', 'Los exponentes se restan: 6 − 2 = 4.']]],
   ['qui', 1, 4, [
     [2, '¿Qué instrumento mide el volumen de un líquido?', 'La probeta', 'La balanza', 'El termómetro', 'El cronómetro', 'La probeta es un tubo con marcas en mililitros. La balanza mide masa.'],
     [2, '¿Cuál es la unidad de cantidad de sustancia en el SI?', 'El mol', 'El gramo', 'El litro', 'El kelvin', 'El mol cuenta partículas: 6.022 × 10²³ de ellas. El gramo mide masa y el litro, volumen.']]],
   ['qui', 1, 5, [
     [3, '¿Cuántos m/s son 90 km/h?', '25', '324', '9', '15', '90,000 m ÷ 3,600 s = 25.'],
-    [3, 'Un remedio trae 250 mg por tableta. ¿Cuántos gramos hay en 8 tabletas?', '2 g', '20 g', '0.2 g', '2,000 g', '8 × 250 = 2,000 mg = 2 g.']]],
+    ]],
   ['qui', 2, 0, [
     [2, '«El sodio reacciona con el agua.» ¿Qué propiedad es?', 'Química', 'Física', 'Extensiva', 'Mecánica', 'Solo se nota cuando el sodio se transforma.'],
     [2, '¿Cuál NO es una propiedad física?', 'La capacidad de oxidarse', 'La densidad', 'El color', 'La dureza', 'Oxidarse cambia la sustancia.']]],
@@ -188,7 +177,6 @@ export const SEPTIMA: typeof SEXTA = [
     [2, 'En 3Fe + 4H₂O → Fe₃O₄ + 4H₂, ¿cuáles son los productos?', 'Fe₃O₄ y H₂', 'Fe y H₂O', 'Fe y H₂', 'H₂O y Fe₃O₄', 'Los productos son lo que se forma: van a la derecha de la flecha.'],
     [2, '¿Qué indica (ac) en una ecuación?', 'Que está disuelto en agua', 'Que es un ácido', 'Que es un gas', 'Que hay que calentar', '(ac) es acuoso: disuelto en agua. No tiene que ver con ácido.']]],
   ['qui', 7, 2, [
-    [3, 'CH₄ + 2O₂ → CO₂ + 2H₂O. ¿Cuántos gramos de CO₂ salen de 32 g de CH₄? (CH₄ = 16, CO₂ = 44)', '88 g', '44 g', '32 g', '176 g', '32 ÷ 16 = 2 mol, y 2 × 44 = 88.'],
     [3, 'N₂ + 3H₂ → 2NH₃. Hay 1 mol de N₂ y 2 mol de H₂. ¿Cuál se acaba primero?', 'El H₂', 'El N₂', 'Los dos a la vez', 'El NH₃', 'Para 1 mol de N₂ harían falta 3 de H₂: es el reactivo limitante.']]],
   ['bio', 0, 0, [
     [2, '¿Cuál tema NO es de biología?', 'Cómo se forma un volcán', 'Cómo crece un hongo', 'Cómo se defiende una planta', 'Cómo duerme un murciélago', 'Los volcanes son tema de la geología.'],

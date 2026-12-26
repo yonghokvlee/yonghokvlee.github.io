@@ -126,7 +126,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
     ],
     [
       ['Lo que hacés de un lado, hacelo del otro. Si hay paréntesis, repartí el número de afuera. Juntá las x de un lado y los números del otro. Al final, dividí entre el número que acompaña a la x.', '5x + 1 = 2x + 13: queda 3x = 12, así que x = 4. 4(x − 1) = 20: 4x − 4 = 20, 4x = 24 y x = 6. También sale dividiendo primero entre 4: x − 1 = 5.'],
-      ['Si no se puede factorizar ax² + bx + c = 0, se usa la fórmula. Lo de adentro de la raíz avisa: si b² − 4ac es positivo hay dos soluciones reales; si es 0, una; si es negativo, ninguna.', 'x² − 5x + 6 = 0 es (x − 2)(x − 3) = 0: x = 2 o x = 3.'],
+      ['Cualquier ecuación ax² + bx + c = 0 sale con la fórmula; si se puede factorizar, es más rápido. Lo de adentro de la raíz avisa: si b² − 4ac es positivo hay dos soluciones reales; si es 0, una; si es negativo, ninguna.', 'x² − 5x + 6 = 0 es (x − 2)(x − 3) = 0: x = 2 o x = 3.'],
       ['Se resuelve como una ecuación, pero al multiplicar o dividir entre un negativo se voltea el signo.', '−5x < 20: x > −4.'],
       ['Corchete [ ] incluye el extremo y paréntesis ( ) no. El infinito siempre va con paréntesis.', 'x ≥ 2 es [2, ∞). −1 < x ≤ 4 es (−1, 4].'],
       ['Despejar es dejar sola una letra. Deshacé las operaciones una por una, de afuera hacia adentro.', 'P = 2a + 2b: P − 2b = 2a, así que a = (P − 2b) ÷ 2.'],
@@ -136,7 +136,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
     [
       ['Factorizar es escribir una suma como multiplicación. Primero sacá el factor común. Después probá: diferencia de cuadrados, a² − b² = (a + b)(a − b), o, en x² + bx + c, dos números que sumen b y multiplicados den c.', 'x² + 7x + 12: 3 + 4 = 7 y 3 × 4 = 12. Queda (x + 3)(x + 4).'],
       ['Entre un solo término, dividí cada parte y restá los exponentes. Entre x − a, el residuo es el valor del polinomio cuando x = a.', '(6x² + 9x) ÷ 3x = 2x + 3. x² + 3x + 1 entre x − 2: el residuo es 4 + 6 + 1 = 11.'],
-      ['Factorizá arriba y abajo y cancelá los factores que se repiten. Solo se cancelan factores, nunca pedazos de una suma.', 'Aquí se cancela x + 4, que está arriba y abajo. Vale para toda x menos −4, que haría 0 el de abajo.'],
+      ['Factorizá arriba y abajo y cancelá los factores que se repiten. Solo se cancelan factores, nunca pedazos de una suma.', 'Aquí se cancela x + 4, que está arriba y abajo. x no puede ser −4, porque haría 0 el de abajo.'],
     ],
     [
       ['En una función, a cada x le toca una sola y. En la gráfica, cualquier línea vertical la corta una vez como máximo.', 'f(x) = 2x + 1: f(3) = 2 × 3 + 1 = 7.'],
@@ -157,14 +157,14 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['Congruentes son iguales en forma y tamaño. Basta con LLL (tres lados), LAL (dos lados y el ángulo entre ellos) o ALA (dos ángulos y el lado entre ellos).', 'AAA no basta: solo prueba que son semejantes.'],
       ['En un triángulo rectángulo, a² + b² = c². La c es la hipotenusa, el lado más largo, frente al ángulo recto.', 'Catetos 6 y 8: 36 + 64 = 100, así que c = 10.'],
       ['Seno: opuesto entre hipotenusa. Coseno: adyacente entre hipotenusa. Tangente: opuesto entre adyacente.', 'En el triángulo 8, 15, 17, el ángulo frente al 8 tiene seno 8/17, coseno 15/17 y tangente 8/15.'],
-      ['Senos: a ÷ sen A = b ÷ sen B. Sirve con un lado y su ángulo opuesto. Cosenos: c² = a² + b² − 2ab cos C. Sirve con dos lados y el ángulo entre ellos, o con tres lados.', 'Si el ángulo C mide 90°, cos C = 0 y queda Pitágoras.'],
+      ['Senos: a ÷ sen A = b ÷ sen B. Sirve con un lado, su ángulo opuesto y otro dato. Cosenos: c² = a² + b² − 2ab cos C. Sirve con dos lados y el ángulo entre ellos, o con tres lados.', 'Si el ángulo C mide 90°, cos C = 0 y queda Pitágoras.'],
     ],
     [
       ['Población es todo el grupo; muestra, la parte que se estudia. Cualitativa: se dice con palabras. Cuantitativa: se dice con números.', 'Color de ojos: cualitativa. Hermanos: cuantitativa discreta. Estatura: cuantitativa continua.'],
       ['Media: suma entre cantidad. Mediana: la del centro, ya ordenados; si hay dos en el centro, se promedian. Moda: la que más se repite.', '2, 3, 3, 8: la media es 4, la mediana 3 y la moda 3.'],
       ['La de barras compara categorías, la circular muestra partes de un todo, el histograma agrupa números en intervalos y la de líneas muestra cambios en el tiempo.', 'Medio círculo es 50 %, o sea 180°.'],
       ['El espacio muestral son todos los resultados posibles. Si hay varias etapas, se multiplican.', 'Una letra de cinco y un dado: 5 × 6 = 30 resultados.'],
-      ['Si todos los casos son igual de probables: los que te sirven entre los posibles. Va de 0 a 1. Si son independientes y querés los dos, multiplicá. Lo contrario es 1 menos la probabilidad.', 'Dos seis seguidos con un dado: 1/6 × 1/6 = 1/36.'],
+      ['Si todos los casos son igual de probables: los que te sirven entre los posibles. Va de 0 a 1. Si son independientes y querés los dos, multiplicá. Lo contrario es 1 menos la probabilidad.', 'Sacar 6 y otra vez 6 con un dado: 1/6 × 1/6 = 1/36.'],
       ['Si el orden importa, es permutación: nPr = n! ÷ (n − r)!. Pensá cuántas opciones quedan en cada lugar y multiplicá.', 'Primer y segundo lugar entre 5: 5 × 4 = 20.'],
       ['Si el orden no importa, es combinación: se divide la permutación entre r!.', 'Escoger 3 de 6: (6 × 5 × 4) ÷ (3 × 2 × 1) = 20 grupos.'],
     ],
@@ -200,7 +200,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
     ],
     [
       ['Primera (inercia): sin fuerza neta, nada cambia su movimiento. Segunda: a más fuerza, más aceleración; a más masa, menos (F = ma). Tercera: cuando un cuerpo empuja a otro, el otro lo empuja igual y en contra.', 'Jalás rápido el mantel y los platos se quedan en su lugar: inercia.'],
-      ['La fuerza neta es la suma de todas, y F = m · a. Si querés la aceleración, dividí la fuerza entre la masa.', '20 N empujan 5 kg y 5 N frenan: (20 − 5) ÷ 5 = 3 m/s².'],
+      ['La fuerza neta es la suma de todas; las que van en contra se restan. F = m · a. Si querés la aceleración, dividí la fuerza entre la masa.', '20 N empujan 5 kg y 5 N frenan: (20 − 5) ÷ 5 = 3 m/s².'],
       ['Masa es la cantidad de materia, en kg, y es igual en todas partes. Peso es la fuerza de la gravedad: P = m · g, en newtons.', '60 kg pesan unos 600 N aquí. En la Luna siguen siendo 60 kg, pero pesan la sexta parte.'],
       ['Hay equilibrio cuando las fuerzas suman cero. El cuerpo está quieto o va en línea recta a velocidad constante.', 'Dos personas jalan una cuerda con 50 N cada una, en contra: suma cero, y la cuerda que estaba quieta sigue quieta.'],
       ['Internas son las que se hacen las partes de un sistema entre sí, y se cancelan. Solo una fuerza externa cambia el movimiento del sistema completo.', 'Jalarte el pelo no te levanta: es interna. Que otro te cargue, sí: es externa.'],
@@ -220,7 +220,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
     ],
     [
       ['En el elástico se conservan la cantidad de movimiento y la energía cinética. Los cuerpos se separan sin quedar deformados.', 'Dos bolas iguales chocan de frente, una quieta: la que venía se para y la otra sale con su velocidad.'],
-      ['En el inelástico se conserva la cantidad de movimiento, pero parte de la energía cinética se va en calor y deformación. Si quedan pegados, los dos llevan la misma velocidad: lo que traían entre la masa de los dos.', '2 kg a 6 m/s pega con 1 kg quieto: 12 ÷ 3 = 4 m/s.'],
+      ['En el inelástico se conserva la cantidad de movimiento, pero parte de la energía cinética se va en calor y deformación. Si quedan pegados, los dos llevan la misma velocidad: la suma de sus m × v, entre la masa de los dos.', '2 kg a 6 m/s pega con 1 kg quieto: 12 ÷ 3 = 4 m/s.'],
       ['En fuerza y tiempo, el área es el impulso. En velocidad y tiempo, el choque es el cambio brusco; si después las dos líneas van juntas, quedaron pegados.', 'Un triángulo de 100 N y 0.2 s: ½ × 0.2 × 100 = 10 N·s.'],
     ],
   ],
@@ -232,7 +232,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['Observación, pregunta, hipótesis, experimento, análisis y conclusión. La hipótesis se tiene que poder poner a prueba. Se cambia una sola cosa a la vez.', 'Dos plantas iguales, una con abono y otra sin abono: la que no lleva es el control.'],
     ],
     [
-      ['Primero paréntesis, luego potencias, después multiplicación y división de izquierda a derecha, y al final suma y resta. Densidad = masa ÷ volumen.', '30 g en 10 mL: 3 g/mL.'],
+      ['Primero paréntesis, luego potencias, después multiplicación y división, y al final suma y resta. Si empatan, de izquierda a derecha. Densidad = masa ÷ volumen.', '30 g en 10 mL: 3 g/mL.'],
       ['No cuentan los ceros de la izquierda; los de en medio sí, y los del final, si hay punto decimal. Al multiplicar o dividir, el resultado lleva tantas cifras como el dato que menos tiene.', '0.0610 g tiene tres: 6, 1 y 0.'],
       ['Kilo es 1,000. Centi es una centésima, mili una milésima, micro una millonésima y nano una milmillonésima.', '5 mg = 0.005 g. 1 g = 1,000 mg.'],
       ['Un número de 1 a menos de 10 por una potencia de 10. Exponente negativo quiere decir número pequeño.', '0.00071 = 7.1 × 10⁻⁴.'],
@@ -259,7 +259,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
     [
       ['n es el nivel, l la forma del orbital (0 = s, 1 = p, 2 = d, 3 = f), mₗ la orientación y mₛ el espín o giro (+½ o −½). l va de 0 a n − 1.', 'Un electrón en 3p: n = 3 y l = 1.'],
       ['Cada punto es un electrón de valencia y cada línea es un par compartido. Primero contá todos los de valencia.', 'NH₃: 5 + 1 + 1 + 1 = 8 electrones. Tres enlaces y un par libre en el nitrógeno.'],
-      ['Los átomos se unen para llegar a 8 electrones en su última capa. El hidrógeno se queda con 2.', 'El cloro tiene 7: le falta uno y por eso forma Cl⁻.'],
+      ['Los átomos se unen para llegar a 8 electrones en su última capa. Al hidrógeno le bastan 2.', 'El cloro tiene 7: le falta uno y por eso forma Cl⁻.'],
       ['Es qué tanto jala un átomo los electrones del enlace. Crece hacia arriba y a la derecha. El más fuerte es el flúor y le sigue el oxígeno.', 'En H–Cl, el cloro jala más.'],
       ['Iónico: un metal le da electrones a un no metal. Covalente: dos no metales los comparten; es polar si uno jala más. Metálico: electrones libres entre metales.', 'NaCl es iónico, O₂ es covalente no polar y H₂O es covalente polar.'],
       ['Síntesis: A + B → AB. Descomposición: AB → A + B. Sustitución: uno toma el lugar de otro. Doble sustitución: intercambian pareja. Combustión: con O₂, suelta calor; un hidrocarburo da CO₂ y agua.', 'Zn + 2HCl → ZnCl₂ + H₂ es sustitución: el zinc toma el lugar del hidrógeno.'],
@@ -273,7 +273,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
     ],
     [
       ['Un elemento sin combinar, como Fe u O₂, vale 0. El oxígeno casi siempre −2 y el hidrógeno +1. En un compuesto neutro todo suma 0.', 'HNO₃: +1 + N + 3(−2) = 0, así que N = +5.'],
-      ['La terminación dice la valencia: -oso para la menor e -ico para la mayor. Con más de dos se agregan hipo- y per-.', 'FeO: óxido ferroso (+2). Fe₂O₃: óxido férrico (+3).'],
+      ['La terminación dice el número de oxidación (la valencia): -oso para el menor e -ico para el mayor. Con más de dos se agregan hipo- y per-.', 'FeO: óxido ferroso (+2). Fe₂O₃: óxido férrico (+3).'],
       ['Los prefijos cuentan átomos: mono, di, tri, tetra, penta.', 'P₂O₃: trióxido de difósforo. SO₃: trióxido de azufre.'],
       ['El número romano es la carga del metal, no cuántos átomos hay. Se usa cuando el metal tiene más de una.', 'CuO: óxido de cobre (II). Cu₂O: óxido de cobre (I).'],
       ['Óxido: un elemento con oxígeno. Con metal es básico; con no metal casi siempre es ácido y se llama anhídrido. Óxido básico más agua da hidróxido.', 'CaO + H₂O → Ca(OH)₂. SO₃ + H₂O → H₂SO₄.'],
