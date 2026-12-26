@@ -1,0 +1,52 @@
+import { useState, type ReactNode } from 'react';
+import { FlatList, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Boton, Icono, Opciones, Renglon, T } from './base';
+import { buscar, type Datos, type Idioma, type Lugar as Sitio } from './logica';
+import { FUENTE, AUTOS, TANQUE, URL_PRIVACIDAD, type Prefs } from './datos';
+import { C, F, M } from './tema';
+import type { Textos } from './textos';
+
+export const IDIOMAS: { k: Idioma; id: string; texto: string }[] = [{ k: 'es', id: 'idioma-es', texto: 'Español' }, { k: 'en', id: 'idioma-en', texto: 'English' }, { k: 'ko', id: 'idioma-ko', texto: '한국어' }];
+/** Los municipios donde carga más gente, para no hacer buscar a la mayoría. */
+export const COMUNES: Sitio[] = [['Guatemala', 'Guatemala'], ['Guatemala', 'Mixco'], ['Guatemala', 'Villa Nueva'], ['Quetzaltenango', 'Quetzaltenango'], ['Escuintla', 'Escuintla'], ['Sacatepéquez', 'Antigua Guatemala'], ['Chimaltenango', 'Chimaltenango'], ['Huehuetenango', 'Huehuetenango'], ['Alta Verapaz', 'Cobán']].map(([dep, mun]) => ({ dep, mun }));
+const Hoja = ({ id, titulo, t, cerrar, children }: { id: string; titulo: string; t: Textos; cerrar: () => void; children: ReactNode }) => <Modal animationType="slide" onRequestClose={cerrar}>
+  <SafeAreaView testID={id} style={s.todo}><T accessibilityRole="header" style={s.titulo}>{titulo}</T>{children}<View style={{ flexDirection: 'row', paddingVertical: 12 }}><Boton testID="cerrar" fuerte texto={t.cerrar} onPress={cerrar} /></View></SafeAreaView>
+</Modal>;
+/** Se busca por municipio, departamento o apodo, con o sin tildes. Al tocar uno, se elige y se cierra. */
+export function Lugar({ d, p, t, cambiar, cerrar }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cerrar: () => void }) {
+  const [b, setB] = useState(''), comun = (x: Sitio) => COMUNES.some((y) => y.dep === x.dep && y.mun === x.mun), lista = b.trim() ? buscar(d, b) : [...COMUNES, ...buscar(d, '').filter((x) => !comun(x))];
+  return <Hoja id="lugar" titulo={t.dondeT} t={t} cerrar={cerrar}>
+    <TextInput testID="buscar" value={b} onChangeText={setB} placeholder={t.buscar} accessibilityLabel={t.buscar} placeholderTextColor={C.gris} autoCorrect={false} style={s.buscar} />
+    <FlatList data={lista} keyExtractor={(x) => `${x.dep}/${x.mun}`} keyboardShouldPersistTaps="handled" style={{ flex: 1 }} ListEmptyComponent={<T style={{ paddingVertical: 14 }}>{t.nada}</T>} ListHeaderComponent={b.trim() ? undefined : <T style={s.grupo}>{t.comunes}</T>} ListFooterComponent={<View style={{ height: 24 }} />}
+      renderItem={({ item, index }) => { const si = item.dep === p.dep && item.mun === p.mun; return <>{!b.trim() && index === COMUNES.length && <T style={s.grupo}>{t.todosLosMun}</T>}<Pressable testID={`mun-${item.dep}-${item.mun}`} accessibilityRole="button" accessibilityState={{ selected: si }} onPress={() => { cambiar({ ...item, elegido: true, area: '' }); cerrar(); }} style={s.mun}><T style={[{ flexShrink: 1 }, si && { fontFamily: F.fuerte }]}>{item.mun}</T>{item.dep !== item.mun && <T style={s.dep}>{item.dep}</T>}</Pressable></>; }} />
+  </Hoja>;
+}
+/** Tanque, idioma, privacidad y créditos. */
+export function Ajustes({ p, t, cambiar, cerrar }: { p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cerrar: () => void }) {
+  const [creditos, setCreditos] = useState(false), mover = (n: number) => cambiar({ tanque: Math.min(TANQUE.max, Math.max(TANQUE.min, p.tanque + n)) });
+  return <Hoja id="ajustes-hoja" titulo={t.ajustesT} t={t} cerrar={cerrar}><ScrollView style={{ flex: 1 }}>
+    <View style={s.bloque}><T style={s.fuerte}>{t.tam}</T>
+      <Opciones activa={p.tanque} elegir={(tanque) => cambiar({ tanque })} lista={AUTOS.map(([k, gal]) => ({ k: gal, id: `auto-${k}`, texto: t.autos[k] }))} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
+        <Pressable testID="menos" accessibilityRole="button" accessibilityLabel={`${t.tam} -1`} onPress={() => mover(-1)} style={s.paso}><Icono de="menos" /></Pressable>
+        <T testID="galones" style={s.gal}>{t.tanqueDe(p.tanque)}</T>
+        <Pressable testID="mas" accessibilityRole="button" accessibilityLabel={`${t.tam} +1`} onPress={() => mover(1)} style={s.paso}><Icono de="mas" /></Pressable>
+      </View></View>
+    <View style={s.bloque}><T style={s.fuerte}>{t.idiomaT}</T><Opciones lista={IDIOMAS} activa={p.idioma} elegir={(idioma) => cambiar({ idioma })} /></View>
+    <View style={s.bloque}><T style={s.fuerte}>{t.deDonde}</T><T testID="de-donde">{t.fuente}</T></View>
+    <View><Renglon testID="ajustes-fuente" url={FUENTE} texto={t.verFuente} /><Renglon testID="privacidad" url={URL_PRIVACIDAD} texto={t.privacidad} /><Renglon testID="ver-creditos" onPress={() => setCreditos(!creditos)} texto={t.licencias} />{creditos && <T testID="creditos" style={[s.dep, { paddingVertical: 12 }]}>{t.creditos}</T>}</View>
+  </ScrollView></Hoja>;
+}
+const s = StyleSheet.create({
+  todo: { flex: 1, backgroundColor: C.papel, paddingHorizontal: M, paddingTop: 6, width: '100%', maxWidth: 520, alignSelf: 'center' },
+  titulo: { fontFamily: F.fuerte, fontSize: 28, lineHeight: 34, marginTop: 10, marginBottom: 4 },
+  bloque: { paddingVertical: 14, borderBottomWidth: 1, borderColor: C.linea },
+  fuerte: { fontFamily: F.fuerte, fontSize: 20, lineHeight: 26 },
+  paso: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: C.tinta, borderRadius: 3 },
+  gal: { fontFamily: F.fuerte, fontSize: 24, lineHeight: 30, minWidth: 100, textAlign: 'center' },
+  buscar: { minHeight: 52, outlineStyle: 'solid', outlineWidth: 0, borderBottomWidth: 2, borderColor: C.tinta, paddingHorizontal: 0, fontSize: 20, fontFamily: F.medio, color: C.tinta, marginBottom: 4 },
+  mun: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottomWidth: 1, borderColor: C.linea },
+  grupo: { fontFamily: F.fuerte, fontSize: 17, lineHeight: 22, color: C.gris, paddingTop: 16, paddingBottom: 4 },
+  dep: { fontSize: 16, lineHeight: 21, color: C.gris },
+});
