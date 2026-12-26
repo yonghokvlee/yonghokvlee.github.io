@@ -169,7 +169,7 @@ const LOC = { es: 'es-GT', en: 'en-US', ko: 'ko-KR' };
 export const dia = (d, o = 'short') => d.toLocaleDateString(LOC[cod], { weekday: o });
 export const diaPl = n => { const x = dia(new Date(2026, 1, 1 + n), 'long'); return cod === 'es' && !x.endsWith('s') ? x + 's' : x; };
 export const fechaT = d => d.toLocaleDateString(LOC[cod], { weekday: 'long', day: 'numeric', month: 'long' });
-export const fechaC = d => d.toLocaleDateString(LOC[cod], { day: 'numeric', month: 'short' });
+export const fechaC = d => d.toLocaleDateString(LOC[cod], { day: 'numeric', month: 'short' }).replace(/\.$/, ''); // los teléfonos viejos escriben «dic.»
 export const mesT = d => d.toLocaleDateString(LOC[cod], { month: 'long' });
 export const horaT = d => d.toLocaleTimeString(LOC[cod], { hour: 'numeric', minute: '2-digit' });
 export const _D = D;
