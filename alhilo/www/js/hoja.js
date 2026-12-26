@@ -10,7 +10,7 @@ export async function imagen({ titulo, obra, trabajos, fecha, filas, notas, gran
   const fotos = await Promise.all(filas.map(f => foto(f.img))), k = document.createElement('canvas'), c = k.getContext('2d');
   c.font = `400 34px ${T}`; if (obra) trabajos = [obra, ...trabajos]; const tr = trabajos.flatMap(t => renglones(c, t, W - 2 * M)), nt = notas.flatMap(n => renglones(c, n, W - 2 * M)), se = [sello || []].flat().flatMap((s, i) => renglones(c, s, W - 2 * M - 56).map((x, k) => [x, k ? 0 : i ? 16 : 0])), hd = dibujo ? altoDibujo : 0; c.font = `800 62px ${N}`; const gr = grande ? renglones(c, grande, W - 2 * M) : [], hg = gr.length ? gr.length * 68 + 30 : 0;
   // El detalle baja de renglón antes de llegar al número
-  for (const f of filas) { c.font = `400 34px ${T}`; f.au = f.u ? c.measureText(f.u).width + 14 : 0; f.ln = /\d/.test(f.n) ? `800 84px ${N}` : `700 34px ${T}`; c.font = f.ln; const an = c.measureText(f.n).width; c.font = `400 31px ${T}`; f.rd = f.det ? renglones(c, f.det, W - 2 * M - 124 - f.au - an - 28) : []; f.alto = 128 + Math.max(0, f.rd.length - 1) * 38; }
+  for (const f of filas) { if (f.parte) { f.alto = 92; continue; } c.font = `400 34px ${T}`; f.au = f.u ? c.measureText(f.u).width + 14 : 0; f.ln = /\d/.test(f.n) ? `800 84px ${N}` : `700 34px ${T}`; c.font = f.ln; const an = c.measureText(f.n).width; c.font = `400 31px ${T}`; f.rd = f.det ? renglones(c, f.det, W - 2 * M - 124 - f.au - an - 28) : []; f.alto = 128 + Math.max(0, f.rd.length - 1) * 38; }
   const ys = M + 108 + hg, hs = se.length ? se.length * 44 + se.reduce((a, s) => a + s[1], 0) + 60 : 0, y1 = M + 96 + hg + hs + tr.length * 46 + 26; k.width = W; k.height = y1 + hd + filas.reduce((a, f) => a + f.alto, 0) + nt.length * 44 + 150;
   c.fillStyle = '#fff'; c.fillRect(0, 0, W, k.height); c.textBaseline = 'alphabetic';
   letra(c, titulo, M, M + 62, `800 78px ${N}`); letra(c, fecha, W - M, M + 56, `400 32px ${T}`, SUAVE, 'right'); c.fillStyle = HILO; c.fillRect(M, M + 82, W - 2 * M, 6);
@@ -20,7 +20,8 @@ export async function imagen({ titulo, obra, trabajos, fecha, filas, notas, gran
   if (dibujo) { c.fillStyle = '#F3F3EF'; c.fillRect(0, y1, W, hd); const d = await dibujo(W, hd); c.drawImage(d, 0, y1); }
   let y = y1 + hd;
   filas.forEach((f, i) => {
-    if (i || !hd) { c.fillStyle = '#D5D8D3'; c.fillRect(M, y, W - 2 * M, 2); }
+    if (f.parte) { c.fillStyle = TINTA; c.fillRect(M, y + 86, W - 2 * M, 4); letra(c, f.parte, M, y + 70, `800 48px ${N}`); y += f.alto; return; }
+    if (i ? !filas[i - 1].parte : !hd) { c.fillStyle = '#D5D8D3'; c.fillRect(M, y, W - 2 * M, 2); }
     if (fotos[i]) c.drawImage(fotos[i], M - 8, y + 10, 108, 108);
     letra(c, f.nom, M + 124, y + (f.det ? 58 : 76), `700 40px ${T}`); f.rd.forEach((r, q) => letra(c, r, M + 124, y + 100 + q * 38, `400 31px ${T}`, SUAVE));
     letra(c, f.u, W - M, y + 86, `400 34px ${T}`, SUAVE, 'right'); letra(c, f.n, W - M - f.au, y + (/^8/.test(f.ln) ? 88 : 76), f.ln, TINTA, 'right'); y += f.alto;
