@@ -6,6 +6,7 @@ const esp = a => a.map(([x, y]) => [-x, y]);
 const tira = a => [...esp(a).reverse(), ...a]; // de un hombro al otro pasando por el centro
 const de = (p, n) => p.lados.find(l => l.n === n).p;
 let serie = 0;
+export const botonesPolo = r => r.rects.find(q => q.id === 'tapeta').cruces; // desde el escote para abajo
 export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {}) {
   r = vestida(r); const id = 't' + (++serie), F = [], S = [], C = [], pts = []; // rellenos, líneas de costura, contornos sueltos
   const cuerpo = (a, g = 0, dx = 0, dy = 0) => { F.push({ d: pol(a), g, dx, dy }); };
@@ -53,10 +54,10 @@ export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {
       S.push(lin([[-wf * 0.97, yb + l * 0.96 - 28], [-wf * 0.35, yb + l - 30], [wf * 0.35, yb + l - 30], [wf * 0.97, yb + l * 0.96 - 28]]));
     } else if (!['capucha', 'chumpa', 'basico'].includes(prenda)) S.push(lin(doble([...bajo].map(([x, y]) => [x, y - 24]))));
     const cue = de(f, 'escote').filter(q => q[0] >= 0), nw = cue[cue.length - 1][0], fd = cue[0][1];
-    if (['camisa', 'bata', 'camisaVestir'].includes(prenda)) {
+    if (['camisa', 'bata', 'camisaVestir', 'polo'].includes(prenda)) {
       const h = fd + 18, atras = [[-nw, 0], [-nw * 0.6, -20], [nw * 0.6, -20], [nw, 0], [nw * 0.55, 14], [-nw * 0.55, 14]]; F.push({ d: pol(atras), g: 0, som: 1 }); pts.push([0, -24]);
       for (const s of [1, -1]) F.push({ d: pol([[0, fd], [s * nw * 0.55, fd * 0.62], [s * nw, 0], [s * (nw * 0.62), -20], [s * (nw + 34), 22], [s * (nw * 0.72 + 14), h + 12]]), g: s * 28 });
-      C.push(lin([[15, fd + 6], [15, yb]])); for (const k of f.marcas.filter(k => k.t === 'boton')) C.push(`M${k.p[0][0] - 5} ${k.p[0][1]}a5 5 0 1 0 10 0a5 5 0 1 0-10 0`);
+      C.push(r.abreFrente ? lin([[15, fd + 6], [15, fd + r.abreFrente], [-15, fd + r.abreFrente], [-15, fd + 6]]) : lin([[15, fd + 6], [15, yb]])); if (r.abreFrente) for (const x of botonesPolo(r)) C.push(`M-5 ${fd + x}a5 5 0 1 0 10 0a5 5 0 1 0-10 0`); for (const k of f.marcas.filter(k => k.t === 'boton')) C.push(`M${k.p[0][0] - 5} ${k.p[0][1]}a5 5 0 1 0 10 0a5 5 0 1 0-10 0`);
       const b = f.marcas.find(k => k.t === 'bolsa'); if (b) F.push({ d: pol(b.p), g: 0 });
       if (r.arriba) for (const s of [1, -1]) C.push(lin([r.arriba.a, r.arriba.b].map(([x, y]) => [x * s, y])));
       if (prenda === 'bata') { const z = r.rects.find(x => x.id === 'bolsaBaja'), w = z.w - 20, y = P('delantero').caja.y0 + 0; void y; for (const s of [1, -1]) { const x0 = s * (cos[0][0] * 0.55) - w / 2, y0 = cos[0][1] + (yb - cos[0][1]) * 0.42; F.push({ d: pol([[x0, y0], [x0 + w, y0], [x0 + w, y0 + w * 1.1], [x0, y0 + w * 1.1]]), g: 0 }); } }

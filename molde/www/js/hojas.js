@@ -226,7 +226,7 @@ export function pdfMolde(r, papel, s, T, datos, letras) {
     if (!(n && datos.tela)) cerrar(doc, control ? tabla(g, control, A, otra, doc, g.y + 4) : g, []);
     if (n && datos.tela) {
       const q = otra(g), E = datos.tela, [an, ps] = datos.bloques.slice(sep), y = MARGEN + 14;
-      const k = Math.min(A * 0.52 / E.W, (ps[1].length > 11 ? 66 : 92) / E.H), ancho = E.W * k; dibujarTela(q.D, E, MARGEN + 2, y, k, T); const xt = MARGEN + ancho + 9; let yy = y + 4;
+      const k = Math.min(A * 0.52 / E.W, (ps[1].length > 9 ? 66 : 92) / E.H), ancho = E.W * k; dibujarTela(q.D, E, MARGEN + 2, y, k, T); const xt = MARGEN + ancho + 9; let yy = y + 4;
       q.D.texto(an[0], xt, yy, 5, { negrita: true }); yy += 7; for (const x of an[1]) { for (const l of partir(doc, x, 3.8, MARGEN + A - xt)) { q.D.texto(l, xt, yy, 3.8); yy += 5.1; } yy += 1.6; }
       const ley = [...E.ley, ...E.otras].map(x => `${x.n}\u00a0${x.txt.replace(/ /g, '\u00a0')}`); // muchas piezas: van seguidas, para que los pasos quepan en la misma hoja
       (ley.length > 7 ? partir(doc, ley.join('   '), 3.8, MARGEN + A - xt) : ley).forEach(x => { q.D.texto(x.replace(/\u00a0/g, ' '), xt, yy, 3.8); yy += 5.1; });

@@ -43,7 +43,7 @@ async function persona(b, P, R) {
     if (R() < 0.7) { const te = g.locator('[data-a=tela]'); await tocar(te.nth(Math.floor(R() * await te.count()))); z.gusto++; const co = g.locator('[data-a=color]'); if (R() < 0.5 && await co.count()) { await tocar(co.nth(Math.floor(R() * await co.count()))); z.gusto++; } } await revisar(quiere);
     // cuerpo real y medidas tomadas con error de cinta
     const real = medidasIniciales(quiere, P.tipo, P.v, await g.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-a^="op:"][aria-pressed=true]')].map(b => [b.dataset.a.slice(3), b.dataset.v])))); for (const q in real) real[q] *= P.des[q] || (q === 'panza' && P.des.cadera) || 1;
-    const lista = medidasDe(quiere, await g.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-a^="op:"][aria-pressed=true]')].map(b => [b.dataset.a.slice(3), b.dataset.v]))));
+    const lista = medidasDe(quiere, await g.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-a^="op:"][aria-pressed=true]')].map(b => [b.dataset.a.slice(3), b.dataset.v]))), P.tipo);
     if (primera) { await tocar('[data-a=guardar]'); await g.fill('#nom', P.id === 'ko' ? '하준' : 'Sofía'); k.seg += 5; await tocar('[data-a=guardarYa]'); await g.waitForTimeout(60); }
     if (P.taller && await g.locator('[data-a=lado]').count()) { // cambia una línea y empareja la costura que se une con ella
       await tocar('[data-a=lado][data-v="1"]');
@@ -59,9 +59,10 @@ async function persona(b, P, R) {
     const faltan = primera ? lista.slice(0, Math.round(lista.length * P.mide)) : P.mide ? await g.evaluate(() => [...document.querySelectorAll('.med:not(.mia) [data-med]')].map(b => b.dataset.med)) : [];
     for (const q of faltan) {
       const v = Math.round((real[q] + (R() - 0.5) * 1.6) * 2) / 2, i = g.locator(`[data-med=${q}]`);
-      if (P.un !== 'in' && P.id === 'es' && R() < 0.1 && v < 100) { // leyó el lado de las pulgadas
+      const enIn = await g.locator('[data-a=unMed][data-v=in][aria-pressed=true]').count() > 0; // al aclarar que eran pulgadas, la app ya cambió de lado de la cinta
+      if (!enIn && P.id === 'es' && R() < 0.1 && v < 100) { // leyó el lado de las pulgadas
         await i.fill(String(Math.round(v / 2.54 * 8) / 8)); const o = g.locator('[data-a=otraUnidad]'); if (await o.count()) await tocar(o.first()); else k.pulg = (k.pulg || 0) + 1;
-      } else await i.fill(String(P.un === 'in' ? Math.round(v / 2.54 * 8) / 8 : v)); k.seg += toque * 2; await i.press('Enter');
+      } else await i.fill(String(enIn ? Math.round(v / 2.54 * 8) / 8 : v)); k.seg += toque * 2; await i.press('Enter');
     }
     if (primera) await revisar('medidas llenas');
     await tocar('[data-a=sacar]');
@@ -75,7 +76,7 @@ async function persona(b, P, R) {
       await tocar('[data-a=irImprimir]'); if (est.papel !== P.papel) await tocar(`[data-a=papel][data-v=${P.papel}]`); await revisar('impresión');
       if (await g.locator('[data-a=medirOtra].opcion').count()) await tocar('[data-a=medirOtra]'); // la línea de 10 cm no le midió bien
       if (await g.locator('[data-a=impPrueba]').count()) {
-        const d = g.waitForEvent('download'); await tocar('[data-a=impPrueba]'); await d; await tocar('[data-a=aMedirPrueba]'); await revisar('medir prueba'); const un = P.un === 'in' ? 'in' : 'cm';
+        const d = g.waitForEvent('download'); await tocar('[data-a=impPrueba]'); await d; await tocar('[data-a=aMedirPrueba]'); await revisar('medir prueba'); const un = await g.evaluate(() => JSON.parse(localStorage.getItem('moldecabal')).un);
         for (const i of [0, 1]) { // lee la cinta con ±0.5 mm
           const mm = PRUEBA[un][i] * P.imp[i] + (R() - 0.5), n = await g.evaluate(([i, cm]) => { const c = document.querySelector(`.cinta[data-cinta=l${i}]`), e = c.querySelector('.ventana'), p = +c.dataset.paso; const v = Math.round((cm - c.dataset.min) / p); e.scrollLeft = v * 14; return Math.abs((+c.dataset.min + v * p) - c.dataset.val) / p; }, [i, mm / 10]); k.seg += 3 + n * 0.25; k.toques += 2; await g.waitForTimeout(160);
           const cf = g.locator(`[data-a=confLinea][data-v="${i}"]`); if (await cf.count() && !(await cf.getAttribute('class')).includes('hecho')) await tocar(cf);
@@ -118,7 +119,7 @@ async function persona(b, P, R) {
 const b = await chromium.launch({ args: ['--disable-3d-apis'] }) /* sin 3D: aquí se prueba el camino, y el probador dibujado por la CPU lo haría lentísimo */, fin = Date.now() + min * 60000; let vuelta = 0, todos = [];
 do {
   const R0 = semilla * 1000 + vuelta, cola = [...PERS.entries()], res = [];
-  await Promise.all([0, 1, 2].map(async () => { while (cola.length) { const [i, P] = cola.shift(); try { if (process.env.SOLO && !P.n.startsWith(process.env.SOLO)) continue; res.push(await persona(b, P, azar(R0 * 97 + i))); } catch (e) { res.push({ n: P.n, err: ['CAÍDA ' + e.message.split('\n')[0]], prendas: [], total: 0, aha: 0, termina: 0, confia: 0, atractivo: 0, gusto: 0, acabado: 0 }); } } }));
+  await Promise.all([0, 1, 2].map(async () => { while (cola.length) { const [i, P] = cola.shift(); try { if (process.env.SOLO && !P.n.startsWith(process.env.SOLO)) continue; res.push(await persona(b, P, azar(R0 * 97 + i))); } catch (e) { res.push({ n: P.n, err: ['CAÍDA ' + e.message.split('\n').slice(0, 3).join(' ') + (e.stack.match(/simular\.mjs:\d+/) || '')], prendas: [], total: 0, aha: 0, termina: 0, confia: 0, atractivo: 0, gusto: 0, acabado: 0 }); } } }));
   const z = res.flatMap(k => k.prendas), im = z.filter(x => x.errMM !== undefined), qq = z.filter(x => 'queda' in x), er = new Map(); for (const k of res) for (const e of k.err) er.set(e, [...(er.get(e) || []), k.n]);
   const L = { hora: new Date().toISOString(), semilla: R0, total: +med(res, k => k.total).toFixed(1), atractivo: +med(res, k => k.atractivo).toFixed(1), aha: +med(res, k => k.aha).toFixed(1), termina: +med(res, k => k.termina).toFixed(1), confia: +med(res, k => k.confia).toFixed(1), gusto: +med(res, k => k.gusto).toFixed(1), acabado: +med(res, k => k.acabado).toFixed(1), segAha: +med(res.filter(k => k.prendas[0] && !k.prendas[0].falta), k => k.prendas[0].aha).toFixed(0), segFin: +med(res.filter(k => k.prendas[0]?.seg), k => k.prendas[0].seg).toFixed(0), errMM: +med(im, x => x.errMM).toFixed(2), peorMM: +Math.max(0, ...im.map(x => x.errMM)).toFixed(2), sinCorregirMM: +med(im, x => x.sinCorr).toFixed(1), quedan: `${qq.filter(x => x.queda).length}/${qq.length}`, hojas: +med(im, x => x.hojas).toFixed(1), faltan: z.filter(x => x.falta).map(x => x.quiere).reduce((a, x) => ({ ...a, [x]: (a[x] || 0) + 1 }), {}), errores: er.size, caidas: res.filter(k => k.err.some(e => e.startsWith('CAÍDA'))).length };
   if (process.env.SOLO) console.log(res.map(k => k.err)); console.log(JSON.stringify(L)); if (salida) fs.appendFileSync(salida, JSON.stringify({ ...L, detalle: [...er].map(([e, n]) => e + ' ← ' + n.length) }) + '\n');

@@ -28,10 +28,11 @@ export function revisar(g, m, o, ctx, r = crear(g, m, o, ctx)) {
     assert.ok(r.cinturaTotal >= e10('cintura') + 25 || r.cinturaTotal >= e10('pecho') + 55, id + ' cintura ' + r.cinturaTotal); assert.ok(r.rects[0].w - 2 * r.mc > r.cinturaTotal * 0.75, id); cerca(2 * (r.rects[1].w - 20 - r.mc), r.rects[0].w - 2 * r.mc, 0.1, id + ' paños');
   }
   if (g === 'vestidoSuelto') { const F = pz(r, 'delantero'), B = pz(r, 'trasero'), M = pz(r, 'manga'); cerca(lado(F, 'costado'), lado(B, 'costado'), 0.1, id); cerca(2 * lado(M, 'sisa'), lado(F, 'sisa') + lado(B, 'sisa'), 1, id); assert.ok(r.enCadera >= e10('cadera') + 55, id + ' cadera ' + r.enCadera); }
-  if (g === 'playera' || g === 'camisa' || g === 'bata') {
+  if (g === 'polo') { const F = pz(r, 'delantero'), q = r.rects.find(x => x.id === 'tapeta'), a = F.marcas.find(k => k.t === 'tapeta').p, yR = Math.min(...F.lados.find(l => l.n === 'ruedo').p.map(z => z[1])); cerca(q.w - r.mc - 15, r.abreFrente, 0.5, id + ' tapeta'); assert.ok(a[1][1] < yR - 80, id + ' la abertura llega muy abajo'); assert.ok(r.escote + 2 * r.abreFrente > Math.min(585, 485 + (e10('pecho') - 510) * 0.2) + 10, id + ' no pasa la cabeza'); assert.ok(q.cruces.every(x => x > 5 && x < r.abreFrente - 10), id + ' botones'); }
+  if (g === 'playera' || g === 'camisa' || g === 'bata' || g === 'polo') {
     const F = pz(r, 'delantero'), B = pz(r, 'trasero'), M = pz(r, 'manga');
     cerca(lado(F, 'hombro'), lado(B, 'hombro'), 0.1, id + ' hombro'); cerca(lado(F, 'costado'), lado(B, 'costado'), 0.1, id + ' costado');
-    cerca(2 * lado(M, 'sisa'), lado(F, 'sisa') + lado(B, 'sisa') + (g === 'playera' ? 0 : 10), 1, id + ' manga en sisa');
+    cerca(2 * lado(M, 'sisa'), lado(F, 'sisa') + lado(B, 'sisa') + (g === 'playera' || g === 'polo' ? 0 : 10), 1, id + ' manga en sisa');
     const q = Math.max(...F.costura.map(a => a[0])); assert.ok(4 * q >= e10('pecho') + 14, id + ' pecho');
     assert.ok(M.ancho >= e10('pecho') * 0.28 + 20, id + ' manga angosta ' + M.ancho);
     if (g !== 'playera') { cerca(r.cuelloPieza, r.escote, 1, id + ' cuello en escote'); assert.ok(r.escote >= e10('cuello') + 10 && r.escote <= e10('cuello') + 35, id + ' escote ' + r.escote + ' ' + m.cuello); }

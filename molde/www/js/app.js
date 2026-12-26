@@ -168,7 +168,7 @@ function montarCintas(raiz) {
 // ---- pantallas ----
 const cab = (tit, der = '') => `<header><button class="ic" data-a="atras" aria-label="${t('atras')}">${ic('atras')}</button><h1>${esc(tit)}</h1>${der}</header>`;
 // La lista de prendas por grupo; un uniforme puede estar en dos
-const GRUPOS = { todo: null, arriba: ['camisa', 'camisaVestir', 'playera', 'blusa', 'capucha', 'chumpa', 'chaleco', 'basico'], faldas: ['paletones', 'faldaPisos', 'faldaElastico', 'circular', 'faldaRecta'], vestidos: ['vestidoRecto', 'vestido', 'vestidoSuelto', 'jumper'], pantalones: ['pantalonVestir', 'pantalon', 'licra'], uniformes: ['paletones', 'camisa', 'jumper', 'pantalonVestir', 'filipina', 'bata', 'gabacha'] };
+const GRUPOS = { todo: null, arriba: ['camisa', 'camisaVestir', 'polo', 'playera', 'blusa', 'capucha', 'chumpa', 'chaleco', 'basico'], faldas: ['paletones', 'faldaPisos', 'faldaElastico', 'circular', 'faldaRecta'], vestidos: ['vestidoRecto', 'vestido', 'vestidoSuelto', 'jumper'], pantalones: ['pantalonVestir', 'pantalon', 'licra'], uniformes: ['paletones', 'polo', 'camisa', 'jumper', 'pantalonVestir', 'filipina', 'bata', 'gabacha'] };
 let grupo = 'todo';
 const prendasDe = () => (GRUPOS[grupo] || ORDEN).map(p => `<button data-a="prenda" data-v="${p}"><img src="${fotoDe(p)}" alt="" loading="lazy" width="320" height="340"><b>${t('p_' + p)}</b><small>${t('nivel' + PRENDAS[p].nivel)}</small></button>`).join('');
 const chips = (a, lista, sel, nom) => `<div class="chips">${lista.map(x => `<button data-a="${a}" data-v="${esc(x)}" aria-pressed="${x === sel}">${esc(nom(x))}</button>`).join('')}</div>`;
