@@ -18,7 +18,7 @@ for (const [m, r, n] of C) for (const l of ['[26/12, 14:55] Ana Paz: ', '26/12/2
   ve(q === r && (n === null ? o.duda : !r || r === '-' || (t === n && !o.duda)), l + m, '=>', JSON.stringify(o));
 }
 const lee = t => Leer.leer(t).map(x => [x.n, x.r, x.a + x.k].join(' ')).join(' | ');
-const R = (n, r, a, ts, g) => 'https://x/#r=' + Enlace.respuesta({ ev: 'abcd12', g: g || 'gg', r, n, a, k: 0, t: [], ts: 1.9e12 + ts * 6e4 });
+const R = (n, r, a, ts, g) => 'https://x/#r=' + Enlace.respuesta({ ev: 'abcd12', g: g || 'gg', r, n, a, k: 0, t: [], ts: Date.now() + ts * 6e4 });
 const E = (t, b) => ve(lee(t) === b, t, '=>', lee(t), ' debía ', b);
 E('Ana: Sí vamos, somos 4\nTía Rosa: No puedo, qué lástima', 'Ana si 4 | Tía Rosa no 0');
 E('[26/12, 1:00] Ana: Sí vamos, somos 4\n[26/12, 1:01] Ana: 👍', 'Ana si 4');

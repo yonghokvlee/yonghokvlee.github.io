@@ -42,7 +42,7 @@
     } catch (_) { return null; }
   }
   function respuesta(r) {
-    return cierra(['1', r.ev, r.g, RES.indexOf(r.r) + Math.max(0, Math.round((r.ts || Date.now()) / 6e4 - 3e7)).toString(36), limpio(r.n, 60), r.a, r.k, (r.t || []).map(function (x) { return limpio(x, 40); }).join(SUB), limpio(r.nota, 140)].join(SEP).replace(/\u001f+$/, ''));
+    return cierra(['1', r.ev, r.g, RES.indexOf(r.r) + Math.max(0, Math.round((r.ts || Date.now()) / 6e4 - 2.9e7)).toString(36), limpio(r.n, 60), r.a, r.k, (r.t || []).map(function (x) { return limpio(x, 40); }).join(SUB), limpio(r.nota, 140)].join(SEP).replace(/\u001f+$/, ''));
   }
   function num(x, m) { x = parseInt(x, 10); return x > 0 ? Math.min(m, x) : 0; }
   function leerRespuesta(t) {

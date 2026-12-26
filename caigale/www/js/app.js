@@ -14,7 +14,7 @@
     cumple: ['numero', 'dino', 'futbol', 'picado', 'serpentina', 'disco', 'foto', 'mantel'], xv: ['rosas', 'foto', 'disco', 'picado'], bautizo: ['agua', 'rosas', 'foto', 'picado'], comunion: ['trigo', 'agua', 'rosas', 'foto'],
     baby: ['tendedero', 'agua', 'picado', 'foto'], boda: ['rosas', 'foto', 'picado', 'serpentina'], comida: ['mantel', 'picado', 'serpentina'], otra: ['serpentina', 'picado', 'disco', 'mantel', 'futbol', 'foto']
   };
-  var PAISES = [['502', 'Guatemala', 8, 8], ['1', 'USA / Canadá', 10, 10], ['52', 'México', 10, 10], ['503', 'El Salvador', 8, 8], ['504', 'Honduras', 8, 8], ['505', 'Nicaragua', 8, 8], ['506', 'Costa Rica', 8, 8], ['507', 'Panamá', 7, 8], ['57', 'Colombia', 10, 10], ['34', 'España', 9, 9], ['82', '대한민국', 9, 11], ['', '+', 8, 15]];
+  var PAISES = [['502', 'Guatemala', 8, 8, 'GT'], ['1', 'USA / Canadá', 10, 10, 'US'], ['52', 'México', 10, 10, 'MX'], ['503', 'El Salvador', 8, 8, 'SV'], ['504', 'Honduras', 8, 8, 'HN'], ['505', 'Nicaragua', 8, 8, 'NI'], ['506', 'Costa Rica', 8, 8, 'CR'], ['507', 'Panamá', 7, 8, 'PA'], ['57', 'Colombia', 10, 10, 'CO'], ['34', 'España', 9, 9, 'ES'], ['82', '대한민국', 9, 11, 'KR'], ['', '+', 8, 15]];
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function myong() { return IDIOMA === 'ko' ? '<i>명</i>' : ''; }
@@ -164,7 +164,7 @@
   V.mandar = function () {
     var f = D.una(ruta.id), d = D.todo(), p = f.tel ? paisDe(f.tel) : [d.pais, d.tel];
     return barra(t('mandar')) + '<main class="mandar"><div class="mensaje"><div>' + lien('m', f) + '</div><p>' + esc(textoMsg(f)).replace(/\n+/g, '<br>') + ' <span>' + corto(enlaceDe(f)) + '</span></p></div>' +
-      '<fieldset class="campo" id="c-tel"><legend>' + t('a_donde') + '</legend><div class="tel"><select id="pais" aria-label="' + t('pais') + '">' + PAISES.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === p[0] ? ' selected' : '') + '>' + (x[0] ? '+' + x[0] + ' ' + x[1] : '+ …') + '</option>'; }).join('') + '</select><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" aria-label="WhatsApp" placeholder="5555 1234" value="' + esc(p[1]) + '"></div><p class="mal" id="m-tel" hidden></p><p class="nota">' + t('tel_nota') + '</p></fieldset>' +
+      '<fieldset class="campo" id="c-tel"><legend>' + t('a_donde') + '</legend><div class="tel"><select id="pais" aria-label="' + t('pais') + '">' + PAISES.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === p[0] ? ' selected' : '') + '>' + (x[0] ? '+' + x[0] + ' ' + x[4] : '+ …') + '</option>'; }).join('') + '</select><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" aria-label="WhatsApp" placeholder="5555 1234" value="' + esc(p[1]) + '"></div><p class="mal" id="m-tel" hidden></p><p class="nota">' + t('tel_nota') + '</p></fieldset>' +
       '<div class="otros"><button class="chico" data-a="ver-inv">' + icono('ojo') + t('ver_inv') + '</button><button class="chico" data-a="bajar">' + icono('bajar') + t('bajar') + '</button><button class="chico" data-a="copia-msg">' + icono('copiar') + t('copiar_t') + '</button></div></main>' +
       '<div class="abajo"><button class="grande" data-a="mandar-wa">' + icono('enviar') + t('por_wa') + '</button></div>';
   };
@@ -336,7 +336,7 @@
   function nueva(tipo) { b = { id: E.id(6), tipo: tipo, dis: TIPO_DIS[tipo], v: { boda: 1 }[tipo] || 0, idioma: IDIOMA, nombre: '', edad: '', dia: '', hora: '', lugar: '', mapa: '', nota: '', antes: '', frase: '', pide: false, cosas: [], tel: '', inv: [], fy: .3 }; }
   function borra() { if (b && (b.nombre || b.lugar || b.dia)) D.borrador({ b: b }); }
   function guardaB() {
-    D.borrador(null);
+    clearTimeout(esp); D.borrador(null);
     var f = D.una(b.id), n = {}; Object.keys(b).forEach(function (k) { if (k[0] !== '_') n[k] = b[k]; });
     if (f) { n.inv = f.inv; Object.assign(f, n); } else { n.creada = Date.now(); D.todo().fiestas.push(n); } guarda(); return D.una(b.id);
   }
@@ -348,7 +348,7 @@
   var A = {
     vuelve: vuelve, casa: inicio, cierra: cierra,
     idioma: function (e) { IDIOMA = e.dataset.v; D.todo().idioma = IDIOMA; guarda(); pinta(); },
-    priv: function () { hoja(t('priv'), '<p>' + t('priv_t') + '</p><p class="nota">' + t('creditos') + '</p>'); },
+    priv: function () { hoja(t('priv'), '<p>' + t('priv_t') + '</p><details class="nota"><summary>' + t('licencias') + '</summary>' + t('creditos') + '</details>'); },
     nueva: function () { ir('tipos'); }, tipo: function (e) { nueva(e.dataset.v); ir('crear'); },
     dis: function (e) { b.dis = e.dataset.v; refresca(); }, col: function (e) { b.v = +e.dataset.v; refresca(); },
     fy: function (e) { b.fy = Math.max(0, Math.min(1, (b.fy == null ? .3 : b.fy) - e.dataset.v * .15)); refresca(); },
@@ -398,7 +398,7 @@
     /* Si cambió el día, la hora o el lugar, quienes ya dijeron que sí tienen que volver a confirmar. */
     var ed = b._ed, v = ed && D.una(b.id), clave = function (x) { return [x.dia, x.hora, x.lugar].join('|'); }, cam = v && v.mandada && clave(v) !== clave(b);
     if (cam) { b.cambio = true; v.inv.forEach(function (p) { if (p.r === 'si' || p.r === 'tal') p.viejo = true; }); }
-    var f = guardaB(); if (ed) { aFiesta(f.id); if (cam) { ruta.reenviar = 1; pinta(); } } else { pila = [{ p: 'inicio' }, { p: 'fiesta', id: f.id }]; ruta = { p: 'mandar', id: f.id }; pinta(); } }
+    var f = guardaB(); if (ed) { aFiesta(f.id); if (cam) { ruta.reenviar = 1; pinta(); } } else { pila = [{ p: 'inicio' }, { p: 'fiesta', id: f.id }]; ruta = { p: 'mandar', id: f.id }; b = null; pinta(); } }
   function repinta() { var y = scrollY; pinta(); scrollTo(0, y); }
   function manG() { var y = scrollY, a = document.activeElement, k = a && a.dataset ? [a.dataset.a, a.dataset.v, a.dataset.d] : 0; var c = $('.lam canvas'), hecho = invitado.hecho; ui.innerHTML = V.invitado(); if (c) { $('.lam').innerHTML = ''; $('.lam').appendChild(c); } scrollTo(0, y); enfoca(ui, k); if (hecho) { var h = $('.hecho'); if (h) h.scrollIntoView({ block: 'nearest' }); } }
   function enfoca(r, k) { if (!k || !k[0]) return; var x = $$('[data-a="' + k[0] + '"]', r).filter(function (e) { return e.dataset.v === k[1] && e.dataset.d === k[2]; })[0]; if (x) x.focus({ preventScroll: true }); }
