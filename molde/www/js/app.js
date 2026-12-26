@@ -1,7 +1,7 @@
 import { ORDEN, PRENDAS, TIPOS, TALLAS, crear, medidasIniciales, avisos, chocan, tela, dibujoTela, puntos, deForro, hiloRect, RANGO, COSTURAS, conRegla, enPapel } from './moldes.js';
 import { caja, lineaDeCoser } from './geom.js';
 import { repartir, pdfMolde, pdfPrueba, pdfPliego, juntar, escalaDe, escalaValida, mapa, PRUEBA } from './hojas.js';
-import { aplicar, asas, cabe, cerca, descuadres, emparejar, enLado, hay, libre, medida, mitades, partir, TOPE } from './ajuste.js';
+import { cambioContorno, aplicar, asas, cabe, cerca, descuadres, emparejar, enLado, hay, libre, medida, mitades, partir, TOPE } from './ajuste.js';
 import { dxf } from './dxf.js';
 import { CORREO, CONTACTO, FECHA, PRIVACIDAD } from './privacidad.js';
 import { t, T, X, pasos, poner, unidades, idioma, IDIOMAS } from './i18n.js';
@@ -251,7 +251,8 @@ function resumen() {
 }
 // Lo que cambió a mano y no calza: se dice en todas las pantallas, no solo al corregir
 const avisosMano = (r = P.r, talla = '') => { const e = r.entero || r, s = talla ? `${t('tallaX', { v: talla })}: ` : '', sin = (r.sinCorte || []).map(id => s + t('sinCorte', { p: T.pieza(id) })); if (!e.base0) return sin;
-  return [...sin, ...Object.entries(e.parte || {}).map(([id, k]) => s + t(k ? 'cambioParte' : 'cambioNo', { p: T.pieza(id), k: Math.round(k * 100) })), ...descuadres(e.base0, P.aj).filter(u => Math.abs(u.mm) > 4).map(u => s + t('descuadre', { k: lt(u.t), v: mmT(Math.abs(u.mm)) }))]; };
+  const q = cambioContorno(e.base0, e);
+  return [...sin, ...(q < -20 ? [s + t('quitoAncho', { v: mmT(-q) })] : []), ...Object.entries(e.parte || {}).map(([id, k]) => s + t(k ? 'cambioParte' : 'cambioNo', { p: T.pieza(id), k: Math.round(k * 100) })), ...descuadres(e.base0, P.aj).filter(u => Math.abs(u.mm) > 4).map(u => s + t('descuadre', { k: lt(u.t), v: mmT(Math.abs(u.mm)) }))]; };
 const listaMano = l => l.map(x => `<p class="aviso">${esc(x)}</p>`).join('');
 // Movió la estatura o la talla, pero lo medido manda: hay que decirlo, o cortaría una prenda del tamaño de antes
 const avisoTalla = () => { if (!P.movio || !P.medidas.length) return ''; const b = medidasIniciales(P.prenda, P.tipo, P.v, P.o), l = P.medidas.filter(k => k in b && Math.abs(P.m[k] - b[k]) > 1); return l.length ? `<div class="cambio"><p>${esc(t('noCrece', { k: t(P.tipo === 'nino' ? 'estatura' : 'tallaC').toLowerCase(), l: l.slice(0, 3).map(k => `${t(k).toLowerCase()} ${med(P.m[k])}`).join(', ') + (l.length > 3 ? '…' : '') }))}</p><button class="lk" data-a="usarTipicas">${esc(t('usarTipicas', { v: quienTxt(P) }))}</button></div>` : ''; };
@@ -283,6 +284,7 @@ function tiraMedidas() {
 }
 const cintaDe = k => { if (k === 'talla') return `<div class="tallas">${TALLAS.map(x => `<button data-a="talla" data-v="${x}" aria-pressed="${x === P.v && !P.medidas.length}">${x}</button>`).join('')}</div>`; if (k === 'estatura') return G.un === 'in' ? cinta('v', Math.round(P.v / 2.54) * 2.54, 30 * 2.54, 65 * 2.54, 2.54) : cinta('v', P.v, 75, 165, 1); const [a, b] = RANGO[k], pa = G.un === 'in' ? 0.3175 : 0.5; return cinta('x', P.m[k], G.un === 'in' ? Math.ceil(a / 2.54) * 2.54 : a, b, pa); };
 function montarTira() {
+  const act = document.querySelector('.tomas [aria-pressed=true]'), ti = act?.parentElement; if (ti) ti.scrollLeft = act.offsetLeft - ti.offsetLeft - (ti.clientWidth - act.offsetWidth) / 2; // la medida que se está moviendo queda a la vista
   montarCintas($('#cintaV')); const ya = () => { P.tocada = true; for (const b of document.querySelectorAll('.tomas button')) b.querySelector('b').textContent = valorDe(b.dataset.v); refrescar(); if (en3D()) { prob.solo(false); prob.medida(P.mide === 'estatura' ? null : P.mide); } };
   alMover.v = v => { cambiarCuerpo('nino', v); ya(); };
   alMover.x = v => { P.m[P.mide] = v; if (!P.medidas.includes(P.mide)) P.medidas.push(P.mide); ya(); };
@@ -368,13 +370,13 @@ const largoTxt = mm => G.un === 'in' ? yardas(mm) : `${(mm / 1000).toFixed(2)} m
 const noCabeTela = () => { const b = ANCHOS.find(a => a > G.ancho && tela(P.r, a).cabe); return b ? t('usaAncho', { a: anchoTxt(), b: anchoTxt(b) }) : t('telaAncha', { a: anchoTxt() }); };
 const telaTxt = () => P.metros.cabe ? t('telaLinea', { l: largoTela(), a: anchoTxt(), y: '' }) : noCabeTela();
 // Los pasos que tocan según lo escogido; `i` es su número de siempre, para no perder lo ya marcado
-const trabasDe = () => { const q = P.r.rects.find(x => x.id === 'trabas'), n = P.tipo === 'nino' ? 5 : 7; return q ? [n, q.w / n] : [0, 0]; };
-const pasosDe = () => pasos(P.prenda).map((x, i) => ({ x: (y => y[P.o.mangas === 'sin' ? 1 : 0] ?? y[0])(x.split('||')).replace('{abre}', mmT(P.r.abre || 0)).replace('{nt}', trabasDe()[0]).replace('{lt}', mmT(trabasDe()[1])), i })).filter(({ i }) => !(P.prenda === 'pantalonVestir' && i === 5 && P.o.forro === 'sinForro'));
+const trabasDe = () => { const q = P.r.rects.find(x => x.id === 'trabas'), n = 5; return q ? [n, (q.w - 15) / n] : [0, 0]; };
+const pasosDe = () => pasos(P.prenda).map((x, i) => ({ x: (y => y[P.o.mangas === 'sin' || (P.prenda === 'camisa' && P.o.mangas === 'larga') ? 1 : 0] ?? y[0])(x.split('||')).replace('{abre}', mmT(P.r.abre || 0)).replace('{mc}', mmT(P.r.mc || 10)).replace('{nt}', trabasDe()[0]).replace('{lt}', mmT(trabasDe()[1])), i })).filter(({ i }) => !(P.prenda === 'pantalonVestir' && i === 1 && !(P.r.entero || P.r).piezas.some(p => p.marcas.some(m => m.t === 'pinza'))) && !(P.prenda === 'pantalonVestir' && i === 5 && P.o.forro === 'sinForro') && !(P.prenda === 'camisa' && P.o.mangas !== 'larga' && (i === 5 || i === 8)));
 const palTxt = mano => { const p = P.r.pal; return p ? [t('palU'), mano ? t('palM', { p: mmT(p.paso), a: mmT(p.vis), n: p.n }) : t('palG', { n: p.n }), t('palT', { n: p.n, m: mmT(P.r.mc), a: mmT(p.vis), b: mmT(p.fondo * 2) }), t('palC', { c: mmT(p.visC) })] : []; };
 // Lo que va marcado dentro de una pieza, con el nombre que usan los pasos
 function marcasDe(p) {
   const de = (t, f = m => m.p) => p.marcas.filter(m => m.t === t).map(f), r = [];
-  for (const q of de('pinza')) r.push({ k: 'pinza', q }); for (const m of p.marcas.filter(m => m.t === 'bolsa')) r.push({ k: m.baja ? 'bolsaBaja' : 'bolsa', q: m.p }); for (const q of de('boca')) r.push({ k: 'boca', q });
+  for (const q of de('pinza')) r.push({ k: 'pinza', q }); for (const m of p.marcas.filter(m => m.t === 'bolsa')) r.push({ k: m.baja ? 'bolsaBaja' : 'bolsa', q: m.p }); for (const q of de('boca')) r.push({ k: 'boca', q }); for (const q of de('abertura')) r.push({ k: 'abertura', q }); if (de('pliegue').length) r.push({ k: 'pliegue', q: de('pliegue').map(z => z[1]) });
   for (const q of de('costuraJ')) r.push({ k: 'costuraJ', q: [0, 0.35, 0.6, 0.8, 1].map(z => q[Math.round(z * (q.length - 1))]) }); for (const q of de('raya')) r.push({ k: 'raya', q }); if (p.lados.some(l => l.n === 'vista')) r.push({ k: 'doblaAqui', q: [...p.lados.find(l => l.n === 'vista').p].reverse() });
   const b = de('boton', m => m.p[0]); if (b.length) r.push({ k: 'boton', q: b }); if (p.piquetes.length) r.push({ k: 'piquete', q: p.piquetes, n: p.letras?.length && p.letras.every(z => z.t.startsWith('pz')) ? p.letras.map(z => z.t) : p.id === 'manga' ? ['p_hombro', 'p_sisa'] : p.lados.some(l => l.n === 'sisa') && p.piquetes.length === 2 && P.prenda !== 'gabacha' ? ['p_sisa', 'p_costado'] : P.prenda === 'faldaRecta' && p.id === 'trasero' ? ['p_costado', 'p_cierre', 'p_abertura'] : [] }); return r;
 }
@@ -384,14 +386,14 @@ function trazo() {
   const pz = P.r.piezas.map(p => {
     const q = puntos(p), k = 1000 / Math.max(q.w, 600), vb = `-14 -26 ${q.w + 40} ${q.h + 44}`, f = Math.max(q.w, 260, q.h * 0.62) / 17;
     const dx = z => [z[0] - q.x0, z[1] - q.y0], mar = marcasDe(p), ABC = 'ABCDEFGHJKLMNPRSTUVWXYZ', let_ = i => ABC[i % ABC.length] + (i >= ABC.length ? Math.floor(i / ABC.length) : ''); // sin I, O ni Q: se confunden con 1 y 0
-    let n = 0; const filas = mar.map(m => ({ ...m, q: m.q.map(z => ({ l: let_(n++), z: dx(z) })) })), marcas = filas.flatMap(m => m.q), todas = [...q.pts.map(a => [a.x, a.y]), ...marcas.map(m => m.z)];
+    let n = 0; const filas = mar.map(m => ({ ...m, q: m.q.map(z => ({ l: let_(n++), z: dx(z), b: m.k === 'boton' })) })), marcas = filas.flatMap(m => m.q), todas = [...q.pts.map(a => [a.x, a.y]), ...marcas.map(m => m.z)];
     // cada número busca un lugar libre cerca de su punto; si queda lejos, una rayita los une
     const puestos = [], donde = (x, y) => { const g0 = Math.atan2(q.h / 2 - y, q.w / 2 - x); let m = null; for (const r of [1.1, 1.6, 2.2, 3, 3.9]) for (let k = 0; k < 16; k++) { const d = Math.ceil(k / 2) * (k % 2 ? 1 : -1) * Math.PI / 8, z = [x + Math.cos(g0 + d) * f * r, y + Math.sin(g0 + d) * f * r], l = Math.min(...puestos.map(w => Math.max(Math.abs(w[0] - z[0]) / 1.25, Math.abs(w[1] - z[1]))), ...todas.map(w => Math.max(Math.abs(w[0] - z[0]) / 0.95, Math.abs(w[1] - z[1]) / 0.8)), z[0] < f * 0.4 || z[0] > q.w - f * 0.4 || z[1] < 0 || z[1] > q.h ? 0 : 1e9); if (!m || l > m.l) m = { l, z, r }; if (l > f * 0.98) { puestos.push(z); return m = { l, z, r }; } } puestos.push(m.z); return m; };
     const rotulo = (x, y, s, c, cl) => { const { z: [X, Y], r } = donde(x, y); return `<path class="gu${r > 1.3 ? '' : ' cerca'}" d="M${x} ${y}L${X} ${Y}"/>${c}<text${cl} x="${X}" y="${Y + f * 0.33}" font-size="${f * 0.92}">${s}</text>`; };
     const svg = `<svg class="mesa" viewBox="${vb}"><defs><pattern id="d" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" class="cuad"/></pattern></defs><rect width="${q.w}" height="${q.h}" fill="url(#d)" class="cuad"/><polygon class="pz" points="${p.corte.map(a => `${a[0] - q.x0},${a[1] - q.y0}`).join(' ')}"/>${lineaDeCoser(p).map(c => `<poly${c.cerrada ? 'gon' : 'line'} class="cs${c.dobla ? ' dobla' : ''}" points="${c.p.map(a => `${a[0] - q.x0},${a[1] - q.y0}`).join(' ')}"/>`).join('')}${q.pts.map((a, i) => rotulo(a.x, a.y, i + 1, `<circle class="pt" cx="${a.x}" cy="${a.y}" r="${f * 0.22}"/>`, '')).join('')}</svg>`;
-    void k; const dibM = marcas.map(({ l, z }) => rotulo(z[0], z[1], l, `<path class="mc" d="M${z[0] - f * 0.3} ${z[1]}h${f * 0.6}M${z[0]} ${z[1] - f * 0.3}v${f * 0.6}"/>`, ' class="mt"')).join('');
+    void k; const dibM = marcas.map(({ l, z, b }) => rotulo(z[0], z[1], l, `${b ? `<circle class="bt" cx="${z[0]}" cy="${z[1]}" r="${f * 0.3}"/>` : ''}<path class="mc" d="M${z[0] - f * 0.3} ${z[1]}h${f * 0.6}M${z[0]} ${z[1] - f * 0.3}v${f * 0.6}"/>`, ' class="mt"')).join('');
     const lineas = p.marcas.filter(m => m.t !== 'boton').map(m => `<poly${m.t === 'bolsa' ? 'gon' : 'line'} class="mk" points="${m.p.map(dx).join(' ')}"/>`).join(''), [h0, h1] = p.hilo.map(dx), dob = p.doblez && p.lados.find(l => l.n === 'doblez')?.p.map(dx), dy = dob && (dob[0][1] + dob[1][1]) / 2;
-    const extra = `${lineas}<path class="hi" d="M${h0}L${h1}"/>${[[h0, h1], [h1, h0]].map(([a, b]) => { const g = Math.atan2(b[1] - a[1], b[0] - a[0]); return `<path class="hi" d="M${[0.45, -0.45].map(k => [a[0] + Math.cos(g + k) * f * 0.6, a[1] + Math.sin(g + k) * f * 0.6].join(' ')).join(`L${a.join(' ')}L`)}"/>`; }).join('')}${dob ? `<path class="db" d="M${dob[0]}L${dob[1]}"/><text class="mt" font-size="${f * 0.85}" transform="translate(${dob[0][0] + f * 0.95} ${dy}) rotate(-90)">${t('doblezTela')}</text>` : ''}${dibM}`;
+    const extra = `${lineas}<path class="hi" d="M${h0}L${h1}"/>${[[h0, h1], [h1, h0]].map(([a, b]) => { const g = Math.atan2(b[1] - a[1], b[0] - a[0]); return `<path class="hi" d="M${[0.45, -0.45].map(k => [a[0] + Math.cos(g + k) * f * 0.6, a[1] + Math.sin(g + k) * f * 0.6].join(' ')).join(`L${a.join(' ')}L`)}"/>`; }).join('')}${dob ? `<path class="db" d="M${dob[0]}L${dob[1]}"/>${Math.abs(dob[0][1] - dob[1][1]) > f * 9 ? `<text class="mt" font-size="${f * 0.85}" transform="translate(${dob[0][0] + f * 0.95} ${dy}) rotate(-90)">${t('doblezTela')}</text>` : ''}` : ''}${dibM}`;
     return `<section class="hoja"><h2>${T.pieza(p.id)} <small>${t('cortarN', { n: p.copias })}${deForro(p) ? ' ' + t(p.id === 'forroDelantero' ? 'deForroF' : 'deForro') : ''}${p.doblez ? ' ' + t('enDoblez') : ''}</small></h2><div class="fijo">${svg.replace('</svg>', extra + '</svg>')}<button class="ic lupa" data-a="lupa" aria-label="${t('verGrande')}">${ic('lupa')}</button></div><p>${t('mAyuda1', { w: mmT(q.w), h: mmT(q.h) })}</p>${p.id === 'panelCircular' ? `<p>${t('mCordel', { a: mmT(P.r.radio - P.r.mc), b: mmT(P.r.radio + Math.max(P.m.largo * 10 - 30, 60) + 15) })}</p>` : ''}
     <table><thead><tr><th>${t('punto')}</th><th>→ ${t('derecha')}</th><th>↓ ${t('abajo')}</th></tr></thead><tbody>${q.pts.map((a, i) => `<tr><td>${i + 1}${a.esquina ? '' : ` <small>${t('curvaT')}</small>`}</td><td><i>→</i>${u(a.x)}</td><td><i>↓</i>${u(a.y)}</td></tr>`).join('')}</tbody>${filas.map(m => `<tbody><tr><th colspan="3">${t('k_' + m.k)}</th></tr>${m.q.map(({ l, z }, i) => `<tr><td>${l}${m.n?.[i] ? ` <small>${t(m.n[i])}</small>` : ''}</td><td><i>→</i>${u(z[0])}</td><td><i>↓</i>${u(z[1])}</td></tr>`).join('')}</tbody>`).join('')}</table></section>`;
   }).join('');
@@ -457,7 +459,7 @@ function editar() {
     s.setPointerCapture(e.pointerId); d = { x: e.clientX, y: e.clientY, k, z: valor(), aj: P.aj }; trazarEd();
   };
   s.onpointermove = e => { if (d) ponerAsa([d.z[0] + (e.clientX - d.x) * d.k, d.z[1] + (e.clientY - d.y) * d.k]); };
-  s.onpointerup = s.onpointercancel = () => { if (!d) return; if (JSON.stringify(d.aj) !== JSON.stringify(P.aj)) E.antes.push({ aj: d.aj, cortes: P.cortes }); d = null; recalcular(); asegura(); trazarEd(); };
+  s.onpointerup = s.onpointercancel = () => { if (!d) return; if (JSON.stringify(d.aj) !== JSON.stringify(P.aj)) E.antes.push({ aj: d.aj, cortes: P.cortes }); d = null; recalcular(); asegura(); trazarEd(); $('#edinfo .desc')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
 }
 const valor = () => P.aj?.[E.id]?.[E.asa] || [0, 0];
 const base0 = () => todo().base0 || todo();
@@ -484,7 +486,7 @@ function trazarEd() {
   if (E.modo) { $('#edinfo').innerHTML = `<p class="intro">${t(E.modo === 'punto' ? 'edPuntoAy' : E.uno ? 'edCorteAy2' : 'edCorteAy')}</p>`; return; }
   const mide = n => `${lt(n)} ${mmT(medida(p, n))}`, dif = n => { const d = medida(p, n) - medida(o, n); return Math.abs(d) < 0.5 ? '' : ` (${d > 0 ? '+' : '−'}${mmT(Math.abs(d))})`; };
   const v = E.asa ? valor() : null, fila = (k, x) => `<div class="mueve"><span>${t(k)}</span><button data-a="edMover" data-v="${x}:-1" aria-label="${t(k)} −">−</button><output>${v[x] < 0 ? '−' : ''}${mmT(Math.abs(v[x]))}</output><button data-a="edMover" data-v="${x}:1" aria-label="${t(k)} +">+</button></div>`;
-  $('#edinfo').innerHTML = descuadres(base0(), P.aj).map(u => `<div class="desc"><p class="aviso">${t('descuadre', { k: lt(u.t), v: mmT(Math.abs(u.mm)) })}</p><button class="sec" data-a="edEmparejar" data-v="${u.t}">${t('emparejar')}</button></div>`).join('')
+  const an = todo().base0 ? cambioContorno(todo().base0, todo()) : 0; $('#edinfo').innerHTML = (an < -20 ? `<p class="aviso">${t('quitoAncho', { v: mmT(-an) })}</p>` : '') + descuadres(base0(), P.aj).map(u => `<div class="desc"><p class="aviso">${t('descuadre', { k: lt(u.t), v: mmT(Math.abs(u.mm)) })}</p><button class="sec" data-a="edEmparejar" data-v="${u.t}">${t('emparejar')}</button></div>`).join('')
     + (a ? `<p class="edm">${[...new Set(a.lados.map(i => p.lados[i].n))].filter(n => n !== 'doblez').map(n => mide(n) + dif(n)).join('<br>')}</p>${a.fijoX ? '' : fila('ladoLado', 0)}${fila('arribaAbajo', 1)}${a.id[0] === 'p' ? `<button class="lk" data-a="edQuitar">${t('edQuitar')}</button>` : ''}` : `<p class="intro">${t('editarAyuda')}</p>`)
     + (cz ? `<button class="lk" data-a="edUnir">${t('edUnir')}</button>` : '')
     + (hay(P.aj) ? `<button class="lk" data-a="edOriginal">${t('original')}</button>` : '');

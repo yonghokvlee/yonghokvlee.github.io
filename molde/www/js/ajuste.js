@@ -138,3 +138,14 @@ export function partir(r, cortes) {
   const sinCorte = [], piezas = r.piezas.flatMap(p => { const c = cortes.find(x => x.id === p.id), d = c && p.lados[c.a[0]] && p.lados[c.b[0]] && mitades(p, c, r.mc ?? 10); if (d) algo = true; else if (c) sinCorte.push(p.id); return d || [p]; });
   return algo ? { ...r, piezas, entero: r, sinCorte } : { ...r, sinCorte };
 }
+
+// Cuánto cambió el contorno de la prenda por mover líneas a mano, en el lugar donde más perdió (mm; negativo = más angosta)
+export function cambioContorno(base, r) {
+  const pares = ['delantero', 'trasero'].map(id => [base, r].map(x => x.piezas.find(p => p.id === id))).filter(([a, b]) => a && b), ancho = (p, y) => {
+    const c = p.costura, xs = []; for (let i = 0; i < c.length; i++) { const [a, b] = [c[i], c[(i + 1) % c.length]]; if ((a[1] <= y) !== (b[1] <= y)) xs.push(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])); } return xs.length ? Math.max(...xs) - Math.min(...xs) : null;
+  };
+  let menor = 0; for (let k = 1; k < 24; k++) {
+    let s = 0; for (const [a, b] of pares) { const ys = a.lados.filter(l => l.n === 'costado').flatMap(l => l.p.map(q => q[1])), en = a.lados.find(l => l.n === 'entrepierna'); if (!ys.length) continue; const y0 = Math.min(...ys), y1 = en ? Math.min(...en.p.map(q => q[1])) : Math.max(...ys), y = y0 + (y1 - y0) * k / 24, A = ancho(a, y), B = ancho(b, y); if (A !== null && B !== null) s += 2 * (B - A); }
+    menor = Math.min(menor, s);
+  } return menor;
+}

@@ -65,7 +65,7 @@ export const TRAZOS = [null, [9, 3], [2.2, 2.2], [10, 2.5, 2, 2.5], [5, 5]];
 export function juntar(tallas) {
   return tallas[0].r.piezas.map(({ id }) => {
     const capas = tallas.map(({ talla, r }) => ({ ...r.piezas.find(p => p.id === id), talla })), base = capas[0], mayor = capas.reduce((a, b) => b.caja.w * b.caja.h > a.caja.w * a.caja.h ? b : a);
-    return { ...base, corte: mayor.corte, caja: caja(capas.flatMap(c => c.corte)), capas };
+    return { ...base, corte: mayor.corte, letras: mayor.letras?.filter(z => z.v), vista: mayor.lados.find(z => z.n === 'vista')?.p, caja: caja(capas.flatMap(c => c.corte)), capas };
   });
 }
 export function leyenda(D, tallas, x, y) { tallas.forEach((s, i) => { D.linea([[x + i * 42, y], [x + i * 42 + 20, y]], { g: 0.8, tr: TRAZOS[i] }); D.texto(s, x + i * 42 + 22, y + 1.6, 4.5, { negrita: true }); }); }
@@ -78,17 +78,18 @@ function dibujarPieza(D, l, T, info, cel) {
   });
   else { D.linea(M(p.corte), { g: 0.9, cerrar: true }); for (const c of lineaDeCoser(p)) D.linea(M(c.p), c.dobla ? { g: 0.4, tr: [0.8, 1.8] } : { g: 0.35, tr: [4, 2.5], gris: 0.35, cerrar: c.cerrada }); }
   for (const k of p.capas ? p.capas.flatMap((c, i) => c.marcas.filter(k => !i || k.t !== 'raya').map(k => ({ ...k, i }))) : p.marcas) {
-    if (k.t === 'boton' && p.capas) { const a = mv([k.p[0][0] - 8 * k.i, k.p[0][1]]), b = mv([k.p[0][0] - 8 * k.i - 6, k.p[0][1]]); D.linea([a, b], { g: 0.6, tr: TRAZOS[k.i] ? [1.5, 1] : null }); const c = mv([k.p[0][0] - 8 * k.i - 3, k.p[0][1] - 2]); D.texto(p.capas[k.i].talla, c[0], c[1], 2.6, { centro: true, negrita: true }); }
+    if (k.t === 'boton' && p.capas) { const a = mv([k.p[0][0] + 5, k.p[0][1]]), b = mv([k.p[0][0] - 5, k.p[0][1]]); D.linea([a, b], { g: 0.6, tr: TRAZOS[k.i] ? [1.5, 1] : null }); const c = mv([k.p[0][0] - 9, k.p[0][1] + 1]); D.texto(p.capas[k.i].talla, c[0], c[1], 2.6, { centro: true, negrita: true }); }
     else if (k.t === 'boton') { const [q] = M(k.p); D.circulo(q[0], q[1], 3).linea([[q[0] - 3, q[1]], [q[0] + 3, q[1]]], { g: 0.3 }).linea([[q[0], q[1] - 3], [q[0], q[1] + 3]], { g: 0.3 }); }
     else if (k.t === 'flecha') { const [a, b] = M(k.p); D.linea([a, b], { g: 0.7 }); fle(a, b); }
     else D.linea(M(k.p), { g: k.t === 'doble' ? 0.9 : 0.4, tr: k.t === 'doble' ? null : k.i !== undefined ? TRAZOS[k.i] : k.t === 'pinza' ? null : [0.8, 1.8], cerrar: k.t === 'bolsa' });
   }
+  if (p.vista) D.linea(M(p.vista), { g: 0.4, tr: [0.8, 1.8] }); // por aquí se dobla el frente
   // piquete: rayita en la línea de corte, frente a su cruz en la de coser
   for (const c of p.capas || [p]) for (const q of c.piquetes) {
     const [x, y] = mv(q); if (!p.capas) D.linea([[x - 3, y], [x + 3, y]], { g: 0.5 }).linea([[x, y - 3], [x, y + 3]], { g: 0.5 });
     const e = orilla(c.corte, q), d = Math.hypot(e[0] - q[0], e[1] - q[1]); if (d < 45) { const n = d > 1 ? [(q[0] - e[0]) / d, (q[1] - e[1]) / d] : e[2]; D.linea(M([e.slice(0, 2), [e[0] + n[0] * 6, e[1] + n[1] * 6]]), { g: 1 }); }
   }
-  for (const { q, t, v } of p.capas ? [] : p.letras || []) { const [x, y] = mv(v ? [q[0] + 5, q[1]] : [q[0], q[1] + 9]), s = T.t(t); D.texto(s, x, y, 3.6, { centro: true, ang: (l.g ? Math.PI / 2 : 0) + (v ? Math.PI / 2 : 0) }); }
+  for (const { q, t, v } of p.letras || []) { const [x, y] = mv(v ? [q[0] + 5, q[1]] : [q[0], q[1] + 9]), s = T.t(t); D.texto(s, x, y, 3.6, { centro: true, ang: !l.g === !v ? 0 : Math.PI / 2 }); }
   const [h0, h1] = M(p.hilo); D.linea([h0, h1], { g: 0.5 }); fle(h0, h1); fle(h1, h0);
   // Rótulo junto al hilo, siempre dentro de la pieza
   let an = Math.atan2(h1[1] - h0[1], h1[0] - h0[0]); if (Math.abs(an) > Math.PI / 2 + 0.01) an += Math.PI; if (p.centro) an = l.g ? Math.PI / 2 : 0;

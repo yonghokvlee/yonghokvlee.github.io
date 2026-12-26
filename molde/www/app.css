@@ -118,3 +118,5 @@ table thead td{border:0}
 .cs.dobla{stroke:var(--tinta);stroke-dasharray:1 3}.gu{stroke:var(--tinta);stroke-opacity:.4;stroke-width:1;vector-effect:non-scaling-stroke}td i{display:inline-block;width:22px;font-style:normal;font-weight:400;color:var(--suave)}
 .grande svg{width:max(100%,860px)}.grande text:not([transform]){transform-box:fill-box;transform-origin:center;transform:scale(.7)}.grande circle{transform-box:fill-box;transform-origin:center;transform:scale(.7)}.lema small{display:block;font-size:18px;font-weight:600;line-height:1.3;color:#fff}
 .gu.cerca{display:none}.grande .gu.cerca{display:block}
+
+.desc{scroll-margin-bottom:104px}
