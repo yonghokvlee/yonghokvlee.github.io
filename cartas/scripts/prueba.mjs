@@ -2,7 +2,7 @@
 // Uso: node scripts/prueba.mjs carpeta-de-salida
 import fs from 'fs'; const sal = process.argv[2], www = new URL('../www/', import.meta.url).pathname;
 fs.rmSync(sal, { recursive: true, force: true }); fs.mkdirSync(sal + '/js', { recursive: true });
-for (const f of ['index.html', 'cachar.css', 'js/telefono.js', 'js/cachar', 'fonts']) fs.cpSync(www + f, `${sal}/${f}`, { recursive: true });
+for (const f of ['index.html', 'cachar.css', 'js/telefono.js', 'js/privado.js', 'js/cachar', 'fonts']) fs.cpSync(www + f, `${sal}/${f}`, { recursive: true });
 for (const f of ['albert-sans', 'sansita']) fs.renameSync(`${sal}/fonts/LICENSE-${f}`, `${sal}/fonts/LICENSE-${f}.txt`);
 let s = fs.readFileSync(sal + '/index.html', 'utf8');
 for (const [a, b] of [[/<meta http-equiv="Content-Security.*?>\n/, ''], [/<meta (property|name)="(og:[^"]*|description)".*?>\n?/g, ''], ['<link rel="manifest" href="manifest.webmanifest">', ''], ['<link rel="icon" href="icono.svg">', ''], ['<script src="js/capacitor.js"></script>', ''], [/<title>.*?<\/title>/, `<title>딱 걸렸네 · ¡Te caché!</title>

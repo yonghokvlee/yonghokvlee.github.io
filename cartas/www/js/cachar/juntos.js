@@ -2,6 +2,7 @@
 // Abajo juega quien conoce (a); arriba, la persona del test (n). La mitad de arriba va de cabeza si están frente a frente.
 export const J = {
   ko: {
+    veces: ['전혀', '가끔', '맨날', '숨 쉬듯이'], vecesP: ['{N} 얼마나 자주 이럴까?', '너는 얼마나 자주 이래?'], atina: '정확히 맞혔어', vecesNo: ['네 생각은 “{v}”이었어', '{a}의 생각은 “{v}”이었어'],
     aqui: ['지금 옆에 있어', '폰 하나로 같이 하기'], lejos: ['멀리 있어', '답하고 사진 보내기'],
     pon: '폰을 둘 사이에 놓아', reglas: ['버릇이 하나씩 나오면 둘이 동시에 답해', '{N} 걸리면 {a} 1점, 몰랐던 걸 말해 주면 {n} 1점', '진 사람은 벌 받기'], soy: '내 이름', vos: '나', silla: ['마주 앉았어', '나란히 앉았어'], ya: '시작', falta: '네 이름도 적어 줘',
     listo: '골랐어!', espera: '{o}의 답을 기다리는 중', sig: '다음', fin: '결과 보기',
@@ -15,6 +16,7 @@ export const J = {
     apuesta: '{N} 몇 개나 인정할까?', acerto: '몇 개 인정할지 딱 맞혔어!', fallo: (x, y) => `네 예상은 ${x}개, 실제로는 ${y}개`, otraPena: '벌 바꾸기', otroAmor: '말 바꾸기',
   },
   es: {
+    veces: ['Nunca', 'A veces', 'A cada rato', 'Hasta en sueños'], vecesP: ['¿Qué tan seguido lo hace {n}?', '¿Qué tan seguido lo hacés vos?'], atina: '¡Le atinaste!', vecesNo: ['Vos dijiste “{v}”', '{a} dijo “{v}”'],
     aqui: ['Está aquí conmigo', 'Jugar con un solo celular'], lejos: ['Está lejos', 'Contesto y le mando la foto'],
     pon: 'Pongan el celular en medio', reglas: ['Sale una maña y contestan al mismo tiempo', 'Si {n} la acepta, punto para {a}. Si cuenta algo que no se sabía, punto para {n}', 'Quien pierde cumple un castigo'], soy: 'Tu nombre', vos: 'vos', silla: ['Frente a frente', 'Lado a lado'], ya: 'Empezar', falta: 'Falta tu nombre',
     listo: '¡Listo!', espera: 'Falta que conteste {o}', sig: 'La que sigue', fin: 'Ver quién ganó',
@@ -28,6 +30,7 @@ export const J = {
     apuesta: '¿Cuántas va a aceptar {n}?', acerto: '¡Le atinaste a cuántas iba a aceptar!', fallo: (x, y) => `Vos dijiste ${x} y aceptó ${y}`, otraPena: 'Cambiar castigo', otroAmor: 'Cambiar mensaje',
   },
   en: {
+    veces: ['Never', 'Sometimes', 'Constantly', 'Even asleep'], vecesP: ['How often does {n} do this?', 'How often do you do this?'], atina: 'Spot on', vecesNo: ['You said “{v}”', '{a} said “{v}”'],
     aqui: ['They’re right here', 'Play on one phone'], lejos: ['They’re far away', 'Answer and send a photo'],
     pon: 'Put the phone between you', reglas: ['A habit pops up and you both answer at once', '{n} gets caught: point for {a}. {n} confesses something new: point for {n}', 'Loser gets a penalty'], soy: 'Your name', vos: 'you', silla: ['Face to face', 'Side by side'], ya: 'Start', falta: 'Add your name too',
     listo: 'Locked in!', espera: 'Waiting for {o}', sig: 'Next', fin: 'See who won',
@@ -42,22 +45,26 @@ export const J = {
   },
 };
 
-// Las rondas: P pregunta normal, Q quién de las dos lo hace más, E excusa sin risa. La última vale doble.
-const RONDAS = 'PQPEQP'; export const cuantas = RONDAS.length + 4; // cuatro de repuesto: si las dos dicen que no, se cambia de maña
+// Las rondas: P pregunta normal, Q quién de las dos lo hace más, E excusa sin risa, N qué tan seguido. Lo de en medio cambia en cada partida y la última vale doble.
+const mezcla = () => { for (; ;) { const o = [...'QEN', 'PQ'[Math.floor(Math.random() * 2)]].map(c => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]).join(''); if (!/QQ/.test(o)) return `P${o}P`; } };
+// Mañas de una sola vez: no se puede preguntar qué tan seguido.
+const UNA_VEZ = [13, 17, 19, 24, 36];
+export const cuantas = 10; // cuatro de repuesto: si las dos dicen que no, se cambia de maña
 
 // k: lo que presta app.js. Devuelve los puntos y las mañas que n aceptó, o no termina si salieron al inicio.
 // d.v: la persona del test está sentada abajo (al jugar al revés nadie se mueve de su lugar).
 export async function juega(d, lista, k) {
-  const { $, X, f, esc, gente, COL, clase, son, inicio, frente } = k, t = X.j, di = (s, mas) => esc(f(s, { ...d, ...mas })), pts = [0, 0], g = [], h = [0, 0, 0, 0], bolsa = [...lista];
+  const RONDAS = mezcla();
+  const { $, X, f, esc, gente, COL, clase, son, seguro, frente } = k, t = X.j, di = (s, mas) => esc(f(s, { ...d, ...mas })), pts = [0, 0], g = [], h = [0, 0, 0, 0], bolsa = [...lista];
   const q = s => $.querySelector(s), lado = d.v ? ['.jar', '.jab'] : ['.jab', '.jar'], bola = d.v ? ['.p1', '.p0'] : ['.p0', '.p1'], nombre = [d.a, d.n];
   k.pinta(`<div class="ju ${frente ? 'fr' : ''}"><section class="mi jar"></section><div class="med"><b class="pj p1">0</b><i class="bic"></i><b class="pj p0">0</b></div><section class="mi jab"></section></div>`);
   const ju = q('.ju'), cara = (g, salta) => { q('.bic').innerHTML = gente(d.d, g, k.CARA); if (salta) k.repite(q('.bic'), salta); }, sigue = () => ju.isConnected ? 0 : new Promise(() => { });
   // Dos dedos a la vez no producen «click» en el teléfono: se usa el toque directo, y el click queda para el teclado.
   // Un botón recién puesto no hace caso medio segundo: el toque de «siguiente» no debe contestar lo que viene.
   const toca = (b, fn0) => { const desde = Date.now(), fn = () => { if (Date.now() - desde > 500) fn0(); }; b.onpointerdown = e => { e.preventDefault(); fn(); }; b.onclick = e => { if (!e.detail) fn(); }; };
-  const pon = (i, h) => { const m = q(lado[i]); m.innerHTML = `<div class="cab"><b>${esc(nombre[i])}</b>${lado[i] === '.jar' ? '' : `<button class="sal">${X.inicio}</button>`}</div>${h}`; const s = m.querySelector('.sal'); if (s) s.onclick = inicio; };
+  const pon = (i, h) => { const m = q(lado[i]); m.innerHTML = `<div class="cab"><b>${esc(nombre[i])}</b>${lado[i] === '.jar' ? '' : `<button class="sal seguro">${X.inicio}</button>`}</div>${h}`; const s = m.querySelector('.sal'); if (s) seguro(s); };
   // Los dos botones se ven iguales y cambian de lado, para que el dedo no delate la respuesta.
-  const botones = (i, textos, fn) => { const e = document.createElement('div'); e.className = 'dos'; (Math.random() < .5 ? [0, 1] : [1, 0]).forEach(j => { const b = document.createElement('button'); b.className = 'bt gr cl'; b.dataset.v = j; b.textContent = textos[j]; toca(b, () => fn(j)); e.append(b); }); q(lado[i]).append(e); };
+  const botones = (i, textos, fn) => { const e = document.createElement('div'); e.className = `dos ${textos.length > 2 ? 'cuatro' : ''}`; (textos.length > 2 ? [0, 1, 2, 3] : Math.random() < .5 ? [0, 1] : [1, 0]).forEach(j => { const b = document.createElement('button'); b.className = 'bt gr cl'; b.dataset.v = j; b.textContent = textos[j]; toca(b, () => fn(j)); e.append(b); }); q(lado[i]).append(e); };
   let negadas = 0, frase = ['', ''], vale = 1, ronda = '';
   const dice = (i, a, b = '', c = '', gana) => pon(i, `<div class="cen dst"><small>${esc(frase[i])}</small><h2>${a}${gana === i ? ` <em>+${vale}</em>` : ''}</h2>${b ? `<p>${b}</p>` : ''}${c ? `<q>${c}</q>` : ''}</div>`);
   const ambos = (a, b, c, gana) => [0, 1].forEach(j => dice(j, [a].flat()[j] ?? a, [b].flat()[j] ?? b, c && (j ? esc(c) : `${esc(d.n)}: ${esc(c)}`), gana));
@@ -72,12 +79,15 @@ export async function juega(d, lista, k) {
   const elige = (i, textos) => new Promise(ok => botones(i, textos, ok));
   const cabeza = (j, h, p) => pon(j, `<div class="cen"><small>${ronda}</small><h2>${h}</h2><p class="preg">${p}</p></div>`);
   for (let r = 0; r < RONDAS.length && bolsa.length; r++) {
-    const i = bolsa.shift(), x = X.c[i], tipo = RONDAS[r], ultima = r === RONDAS.length - 1; let gana = null;
+    const tipo = RONDAS[r], [i] = bolsa.splice(tipo === 'N' ? Math.max(0, bolsa.findIndex(z => !UNA_VEZ.includes(z))) : 0, 1), x = X.c[i], ultima = r === RONDAS.length - 1; let gana = null;
     vale = ultima ? 2 : 1; ronda = ultima ? t.doble : `${r + 1}/${RONDAS.length}`; $.style.setProperty('--c', COL[clase(i)]); cara('Suspicious', 'brinca'); ju.dataset.g = ''; frase = [x[0], x[tipo === 'Q' ? 0 : 3]];
     if (tipo === 'Q') {
       [0, 1].forEach(j => cabeza(j, esc(x[0]), t.quien)); const [a, b] = await responden([0, 1].map(j => [nombre[1 - j], t.yo])); await sigue(); // 1 = yo
       if (a !== b) { const es = a ? 0 : 1; gana = 1 - es; if (es) g.push(i); ambos(di(t.es, { x: nombre[es] }), es ? '' : t.esP, es ? x[1] : '', gana); son.sello(); cara(es ? 'ConcernedFear' : 'SmileBig', 'susto'); }
       else { ambos(a ? t.santos : t.cruz, t.cruzP); son.pasa(); cara('SmileLol', 'brinca'); }
+    } else if (tipo === 'N') { // la persona dice cuántas veces y la otra le adivina
+      cabeza(0, esc(x[0]), di(t.vecesP[0])); cabeza(1, esc(x[3]), t.vecesP[1]); const [a, b] = await responden([t.veces, t.veces]); await sigue();
+      gana = a === b ? 0 : 1; if (b) g.push(i); ambos(t.veces[b], a === b ? t.atina : t.vecesNo.map(s => f(s, { ...d, v: t.veces[a] })).map(esc), '', gana); a === b ? son.sello() : son.pasa(); cara(b > 1 ? 'SmileLol' : 'Cheeky', 'susto');
     } else if (tipo === 'E') { // n inventa una excusa en voz alta; a no se debe reír
       [0, 1].forEach(j => cabeza(j, t.excusa[j], di(t.excusaP[j]))); [0, 1].forEach(j => q(lado[j]).querySelector('small').textContent = frase[j]); cara('Cheeky', 'brinca');
       await k.espera(2500); await sigue(); const rio = await elige(1, t.rio.map(s => f(s, d))); await sigue();

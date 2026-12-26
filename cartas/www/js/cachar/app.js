@@ -1,10 +1,10 @@
 import { gente as dibuja, TIPOS, piel } from './animales.js'; import * as musica from './musica.js'; import { ROPAS } from './cara.js'; import * as tel from '../telefono.js';
-import { T, POR } from './textos.js'; import { TIPOS_X } from './tipos.js'; import * as juntos from './juntos.js';
-for (const l in T) Object.assign(T[l], TIPOS_X[l], { j: juntos.J[l] });
+import { T, POR } from './textos.js'; import { TIPOS_X } from './tipos.js'; import * as juntos from './juntos.js'; import { grupo, G } from './grupo.js'; import { privado, CORREO } from '../privado.js';
+for (const l in T) Object.assign(T[l], TIPOS_X[l], { j: juntos.J[l], g: G[l] });
 const $ = document.getElementById('app'), q = s => $.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // Si el teléfono no deja guardar (bloqueado o lleno), la partida sigue con lo que hay en memoria. Lo guardado que llegue dañado se ignora.
-const aparte = {}, LISTAS = ['presos', 'giros', 'penas', 'amor', 'salvas', 'vistas', 'vistasYo'], mem = {
-  lee: k => { let v = null; try { v = k in aparte ? aparte[k] : JSON.parse(localStorage.getItem(k)); } catch { } return LISTAS.includes(k) && !Array.isArray(v) || k === 'yo' && typeof v !== 'string' || k === 'curso' && !v?.d?.d || k === 'soplo' && !v?.d ? null : v; },
+const aparte = {}, LISTAS = ['presos', 'giros', 'penas', 'amor', 'salvas', 'vistas', 'vistasYo', 'grupo', 'penasG', 'mimo'], mem = {
+  lee: k => { let v = null; try { v = k in aparte ? aparte[k] : JSON.parse(localStorage.getItem(k)); } catch { } return LISTAS.includes(k) && !Array.isArray(v) || k === 'yo' && typeof v !== 'string' || k === 'curso' && !v?.d?.d || k === 'soplo' && !v?.d || k === 'fiesta' && !(Array.isArray(v?.g) && v.reyes) || k === 'grupo' && !v.every(p => p?.d?.length === 4) ? null : v; },
   pon: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); delete aparte[k]; } catch { aparte[k] = v; } },
 };
 let L = mem.lee('id') || mem.lee('cartas')?.idioma || ({ ko: 'ko', en: 'en' }[navigator.language.slice(0, 2)] || 'es'); if (!T[L]) L = 'es'; let X = T[L];
@@ -54,6 +54,11 @@ async function foto(d) {
 }
 
 // ---- pantallas
+// El cartel con el nombre: uno largo lleva letra más chica para que las manos no lo tapen.
+const placa = d => `<div class="pla" style="--p:${piel(d.d)}"><span style="font-size:${Math.min(1, 7 / [...d.n].reduce((s, c) => s + (c > '\u1100' ? 1.5 : 1), 0)).toFixed(2)}em">${esc(d.n)}</span></div>`;
+// Salir a media partida pide un segundo toque; si no llega, el botón vuelve a ser el de antes.
+const seguro = b => { b.onclick = () => { if (b.dataset.s) return inicio(); b.dataset.s = 1; b.textContent = X.g.salir; setTimeout(() => { delete b.dataset.s; b.textContent = X.inicio; }, 2600); }; };
+const pregunta = () => { const b = q('.seguro'); if (!b || b.dataset.s) return false; b.click(); return true; };
 // Tras cambiar de pantalla se ignoran los toques un instante: el segundo de un doble toque no debe elegir nada.
 let cambio = 0; $.addEventListener('click', e => { if (Date.now() - cambio < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
 const pinta = (h, c = 0) => { cambio = Date.now(); if (casa && SOLA && !tel.nativo && history.state !== 1) history.pushState(1, ''); casa = false; $.innerHTML = h; $.style.transform = ''; $.style.setProperty('--c', COL[c]); document.documentElement.lang = L; document.title = X.marca; };
@@ -65,11 +70,20 @@ let casa = false;
 async function inicio() {
   if (location.hash) history.replaceState(history.state, '', location.pathname);
   const ya = presos(), soplo = mem.lee('soplo'), hoy = soplo ? soplo.i : deHoy(), curso = mem.lee('curso'), alb = album();
-  pinta(`<div class="top"><span class="idi">${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([k, n]) => `<button data-l="${k}" aria-pressed="${k === L}">${n}</button>`).join('')}</span><button class="mus" aria-label="${X.musica}" aria-pressed="${suena()}">${NOTA(suena())}</button></div><div class="casa"><div class="por"><h1>${X.marca}</h1><p>${X.lema}</p></div><div class="ej"><button class="mues hoy" aria-label="${esc(X.hoyEs + ': ' + X.c[hoy][0])}"><span>${X.mira}</span></button><ol>${X.pasos.map(t => `<li>${t}</li>`).join('')}</ol></div>${curso ? `<button class="bt cu2">${esc(f(X.sigueCon, curso.d))}</button>` : ''}<button class="bt em ${curso ? 'cl' : ''}">${dosLineas([X.empezar, X.empezarSub])}</button><h2>${X.elige}</h2><div class="temas">${X.temas.map((t, c) => `<button data-c="${c}" style="--m:${COL[c]}"><i>${gente(...CARTEL[c], CAJA.cara)}</i><b>${t}</b><small>${X.temaEj[c]}</small></button>`).join('')}</div>${ya.length ? `<h2>${X.lista}</h2><div class="fila">${ya.map((d, i) => `<button class="mini" data-p="${i}" style="--m:${COL[color(d)]}"><i>${gente(d.d, rostro(d), CAJA.cara)}</i>${esc(d.n)}</button>`).join('')}</div>` : ''}<button class="bt cl yo">${dosLineas([X.yo, X.yoSub])}</button>${ya.length ? `<button class="bt cl alb">${dosLineas([X.album, X.de(Object.keys(alb).length, X.c.length)])}</button>` : ''}${SOLA ? `<a class="bt tx mas" href="tests.html">${X.mas}</a>` : ''}</div>`); casa = true;
+  pinta(`<div class="top"><span class="idi">${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([k, n]) => `<button data-l="${k}" aria-pressed="${k === L}">${n}</button>`).join('')}</span><button class="mus" aria-label="${X.musica}" aria-pressed="${suena()}">${NOTA(suena())}</button></div><div class="casa"><div class="por"><h1>${X.marca}</h1><p>${X.lema}</p></div><div class="ej"><button class="mues hoy" aria-label="${esc(X.hoyEs + ': ' + X.c[hoy][0])}"><span>${X.mira}</span></button><ol>${X.pasos.map(t => `<li>${t}</li>`).join('')}</ol></div>${curso ? `<button class="bt cu2">${esc(f(X.sigueCon, curso.d))}</button>` : ''}<button class="bt em ${curso ? 'cl' : ''}">${dosLineas([X.empezar, X.empezarSub])}</button><button class="bt cl gr3"><span class="trio">${[[8, 0, 5, 1], [10, 4, 3, 0], [2, 1, 1, 5]].map(d => gente(d, 'Smile', CAJA.cara)).join('')}</span>${dosLineas(X.g.boton)}</button><h2>${X.elige}</h2><div class="temas">${X.temas.map((t, c) => `<button data-c="${c}" style="--m:${COL[c]}"><i>${gente(...CARTEL[c], CAJA.cara)}</i><b>${t}</b><small>${X.temaEj[c]}</small></button>`).join('')}</div>${ya.length ? `<h2>${X.lista}</h2><div class="fila">${ya.map((d, i) => `<button class="mini" data-p="${i}" style="--m:${COL[color(d)]}"><i>${gente(d.d, rostro(d), CAJA.cara)}</i>${esc(d.n)}</button>`).join('')}</div>` : ''}<button class="bt cl yo">${dosLineas([X.yo, X.yoSub])}</button>${ya.length ? `<button class="bt cl alb">${dosLineas([X.album, X.de(Object.keys(alb).length, X.c.length)])}</button>` : ''}<button class="bt tx priv">${X.privado}</button></div>`); casa = true;
   q('.mus').onclick = e => { const si = !suena(), b = e.currentTarget; mem.pon('musica', si ? 1 : 0); musica.pon(si); b.innerHTML = NOTA(si); b.setAttribute('aria-pressed', si); };
+  q('.gr3').onclick = () => { son.tic(); enGrupo(); }; q('.priv').onclick = () => { son.tic(); privacidad(); };
   $.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { L = b.dataset.l; X = T[L]; mem.pon('id', L); son.tic(); inicio(); });
   $.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { son.tic(); resultado(ya[+b.dataset.p], false); }); q('.em').onclick = () => { son.tic(); arma(); }; if (ya.length) q('.alb').onclick = () => { son.tic(); verAlbum(); }; $.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { son.tic(); arma({ tema: +b.dataset.c }); }); q('.hoy').onclick = () => { son.tic(); if (soplo) mem.pon('soplo', null); arma({ primero: hoy, n: soplo?.n, dibujo: soplo?.d }); }; if (curso) q('.cu2').onclick = () => { son.tic(); curso.d.g = []; curso.d.d = cabe(curso.d.d); caza(curso.d, null, curso); }; q('.yo').onclick = () => { son.tic(); arma({ yo: 1, n: quienSoy() }); };
   const m = q('.mues'), c = await foto({ n: soplo?.n || X.quienEs, d: soplo ? cabe(soplo.d) : [hoy * 7 % TIPOS.length, 0, hoy * 3 % ROPAS.length, hoy % 6], g: [hoy], t: hoy, p: 0, dia: soplo ? X.soploEs : X.hoyEs }); m.prepend(c);
+}
+const flash = () => { son.foto(); const x = document.createElement('div'); x.className = 'flash'; $.append(x); setTimeout(() => x.remove(), 600); };
+const enGrupo = () => grupo({ $, X: () => X, mem, f, esc, gente, piel, COL, clase, son, al, baraja, espera, repite, placa, seguro, TIPOS, ROPAS, CAJA, pinta, inicio, imagen, saca, escoge, manda, flash, reparte: () => reparte(null, 'vistas'), fuente: () => L === 'ko' ? [400, 'Han'] : [700, 'Sansita'] });
+// Aquí no hay recordatorio, y el contacto sale cuando exista la dirección pública.
+function privacidad() {
+  const l = privado[L].filter((_, i) => i !== 5 && (i !== 8 || CORREO));
+  pinta(`<div class="top"><h2>${X.privado}</h2><button class="in">${X.inicio}</button></div><div class="casa leer">${l.map(([t, p]) => `<h3>${t}</h3><p>${p}</p>`).join('')}<button class="bt cl bor">${X.borrar[0]}</button></div>`); $.style.setProperty('--c', '#fff'); q('.in').onclick = inicio;
+  q('.bor').onclick = e => { const b = e.currentTarget; son.tic(); if (!b.dataset.s) { b.dataset.s = 1; b.textContent = X.borrar[1]; return; } try { localStorage.clear(); } catch { } for (const k in aparte) delete aparte[k]; mem.pon('id', L); inicio(); };
 }
 // Los apodos que ya salieron: { número de la maña: nombre de quien la tenía }.
 const album = () => mem.lee('album') || Object.fromEntries(presos().flatMap(d => d.g.filter(i => i !== PROPIA).map(i => [i, d.n]))), lleva = (alb, c) => [Object.keys(alb).filter(i => clase(+i) === c).length, X.c.length / 4];
@@ -98,7 +112,7 @@ function prepara(d, primero) {
   q('.va').onclick = () => { const a = i.value.trim(); if (!a) { i.placeholder = t.falta; i.focus(); return; } son.tic(); mem.pon('yo', a); duo({ ...d, a }, primero, frente); };
 }
 async function duo(d, primero, frente) {
-  const t = X.j, di = (s, m) => esc(f(s, { ...d, ...m })), lista = [...reparte(primero, 'vistas', d.m), ...reparte(null, 'vistas', d.m)].filter((x, i, l) => l.indexOf(x) === i).slice(0, juntos.cuantas), { pts: [i, j], g, h } = await juntos.juega(d, lista, { $, X, f, esc, gente, piel, COL, clase, son, inicio, frente, pinta, espera, repite, CARA: CAJA.cara });
+  const t = X.j, di = (s, m) => esc(f(s, { ...d, ...m })), lista = [...reparte(primero, 'vistas', d.m), ...reparte(null, 'vistas', d.m)].filter((x, i, l) => l.indexOf(x) === i).slice(0, juntos.cuantas), { pts: [i, j], g, h } = await juntos.juega(d, lista, { $, X, f, esc, gente, piel, COL, clase, son, seguro, frente, pinta, espera, repite, CARA: CAJA.cara });
   const [x, y] = i > j ? [d.a, d.n] : i < j ? [d.n, d.a] : [], marcador = `${esc(d.a)} ${i} : ${j} ${esc(d.n)}`;
   // Si hay empate no hay castigo: se queda para la próxima.
   const p = x ? await escoge(di(t.gana, { x }), saca('penas', X.penas.length, 3).map(k => [k, X.penas[k]]), { d, c: g.length ? clase(g[0]) : 0, cara: x === d.n ? 'SmileLol' : 'ConcernedFear', sub: `${marcador}. ${di(t.ganaP, { y })}`, gira: frente && (x === d.n) === !d.v }) : null;
@@ -109,7 +123,7 @@ async function duo(d, primero, frente) {
 // Un botón de respuesta: arriba lo que se contesta, abajo lo que pasa si se toca.
 const dosLineas = ([t, s], d) => `<b>${esc(f(t, d))}</b>${s ? `<small>${esc(f(s, d))}</small>` : ''}`;
 async function escenas(d, lista, { si, no, preg, cara, alSi, alNo, feliz, sello, otro, giro, curso, guarda, salir = inicio }) {
-  pinta(`<div class="cam"><div class="fig"></div><div class="pla" style="--p:${piel(d.d)}">${esc(d.n)}</div><div class="paso" role="progressbar" aria-valuemax="${lista.length}">${lista.map(() => '<i></i>').join('')}</div><button class="sal ${otro ? 'iz' : ''}">${X.inicio}</button></div><div class="caso"></div><div class="pie bl"><div class="dos"><button class="bt gr cl b0">${dosLineas(no, d)}</button><button class="bt gr si b1">${dosLineas(si, d)}</button></div></div>`);
+  pinta(`<div class="cam"><div class="fig"></div>${placa(d)}<div class="paso" role="progressbar" aria-valuemax="${lista.length}">${lista.map(() => '<i></i>').join('')}</div><button class="sal ${otro ? 'iz' : ''}">${X.inicio}</button></div><div class="caso"></div><div class="pie bl"><div class="dos"><button class="bt gr cl b0">${dosLineas(no, d)}</button><button class="bt gr si b1">${dosLineas(si, d)}</button></div></div>`);
   q('.sal').onclick = salir; if (salir !== inicio) q('.sal').textContent = X.volver; const cam = q('.cam'), fig = q('.fig'), pasos = $.querySelectorAll('.paso i'), dichos = curso?.dichos || [], desde0 = curso?.k || 0;
   for (let j = 0; j < desde0; j++) pasos[j].className = dichos.includes(lista[j]) ? 'si' : 'no';
   const sigue = () => cam.isConnected ? 0 : new Promise(() => { }); // si se fue al inicio, la partida se queda ahí
@@ -164,8 +178,8 @@ async function caza(d, primero, curso) {
   }
   mem.pon('album', album()); mem.pon('presos', [d, ...presos()].slice(0, 30)); resultado(d, true);
 }
-const escoge = (t, o, { d, c = 0, cara, propia, sub, gira }) => new Promise(r => {
-  pinta(`${cara ? `<div class="cam"><div class="fig">${gente(d.d, cara)}</div><div class="pla" style="--p:${piel(d.d)}">${esc(d.n)}</div><button class="sal">${X.inicio}</button></div>` : `<div class="top"><span></span><button class="sal">${X.inicio}</button></div>`}<div class="esc ${cara ? 'baja' : ''}"><h2>${t}</h2><p class="sub">${sub}</p>${o.map(([i, x]) => `<button class="op" data-i="${i}">${esc(x)}</button>`).join('')}${propia ? `<form class="op prp"><label>${X.propia}<input maxlength="50" autocomplete="off" placeholder="${X.propiaPh}"></label><button class="bt" hidden>${X.seguir}</button></form>` : ''}</div>`, c);
+const escoge = (t, o, { d, c = 0, cara, propia, sub, gira, arriba }) => new Promise(r => {
+  pinta(`${cara && !arriba ? `<div class="cam"><div class="fig">${gente(d.d, cara)}</div>${placa(d)}<button class="sal">${X.inicio}</button></div>` : `<div class="top"><span></span><button class="sal">${X.inicio}</button></div>${arriba || ''}`}<div class="esc ${cara ? 'baja' : ''}"><h2>${t}</h2><p class="sub">${sub}</p>${o.map(([i, x]) => `<button class="op" data-i="${i}">${esc(x)}</button>`).join('')}${propia ? `<form class="op prp"><label>${X.propia}<input maxlength="50" autocomplete="off" placeholder="${X.propiaPh}"></label><button class="bt" hidden>${X.seguir}</button></form>` : ''}</div>`, c);
   if (gira) $.style.transform = 'rotate(180deg)'; // quien ganó está sentado del otro lado
   q('.sal').onclick = inicio; $.querySelectorAll('button.op').forEach(b => b.onclick = () => { son.sello(); r(+b.dataset.i); });
   if (propia) { const i = q('.prp input'); i.oninput = () => { q('.prp .bt').hidden = !i.value.trim(); q('.prp').scrollIntoView({ block: 'end' }); }; q('.prp').onsubmit = e => { e.preventDefault(); if (!i.value.trim()) return; d.x = i.value.trim(); son.sello(); r(PROPIA); }; }
@@ -196,7 +210,7 @@ async function resultado(d, nuevo) {
   let nuevos = 0; if (nuevo) { mem.pon('curso', null); const alb = album(); for (const i of d.g) if (i !== PROPIA && !alb[i]) { alb[i] = d.n; nuevos++; } mem.pon('album', alb); }
   const c = await foto(d), hay = d.g.length, img = c.toDataURL('image/jpeg', .9);
   pinta(`<div class="res ${hay ? '' : 'solo'}"><div class="top"><span></span><button class="in">${X.inicio}</button></div><div class="afi"><img alt="${esc(d.n)}: ${esc(hay ? cosa(d, d.t)[2] : X.limpio)}" src="${img}"></div>${hay ? `<div class="txt">${d.yo ? `<small>${X.espalda}</small>` : ''}${d.j || d.yo ? '' : `<fieldset><legend>${esc(f(X.j.apuesta, d))}</legend>${[...Array(hay + 1).keys()].map(k => `<button data-k="${k}" aria-pressed="${apuestas()[llave(d)] === k}">${k}</button>`).join('')}</fieldset>`}<p>${esc(cosa(d, d.t)[4])}</p>${ficha(d)}${d.j || d.yo ? '' : `<p class="am pe"><small>${X.castigo}</small>${X.penas[d.p]}<button data-o="p">${X.j.otraPena}</button></p>${bonito(d, true).replace('</p>', `<button data-o="b">${X.j.otroAmor}</button></p>`)}`}${tambien(d, f(X.yoTambien, d))}${nuevos ? `<button class="bt cl alb">${X.nuevos(nuevos)}</button>` : ''}</div>` : ''}</div><div class="pie bl">${d.j ? `<button class="bt ot">${esc(f(X.j.otra, d.j))}</button>` : ''}<button class="bt ${d.j ? 'cl' : ''} ma">${esc(d.yo || d.j ? X.mandarYo : f(X.mandar, d))}</button>${d.j ? '' : d.yo || !hay ? `<button class="bt tx em">${X.empezar}</button>` : `<button class="bt tx ve">${esc(f(X.ver, d))}</button>`}</div>`, color(d));
-  if (nuevo) { son.foto(); const x = document.createElement('div'); x.className = 'flash'; $.append(x); setTimeout(() => x.remove(), 600); }
+  if (nuevo) flash();
   q('.in').onclick = inicio; const al2 = q('.alb'); if (al2) al2.onclick = () => { son.tic(); verAlbum(); }; const ve = q('.ve'); if (ve) ve.onclick = () => { son.tic(); recibe(d); }; const em = q('.em'); if (em) em.onclick = () => { son.tic(); arma(); };
   const ot = q('.ot'); if (ot) ot.onclick = () => { son.tic(); arma({ n: d.j.a, ultimo: d.n, v: !d.j.v, tema: d.m }); };
   $.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { son.tic(); mem.pon('apuestas', { ...apuestas(), [llave(d)]: +b.dataset.k }); $.querySelectorAll('[data-k]').forEach(o => o.setAttribute('aria-pressed', o === b)); });
@@ -216,16 +230,16 @@ async function recibe(d, de) {
   const quien = de ?? quienSoy(), s = quien || X.anon, vuelve = () => { q('.in').onclick = () => { son.tic(); de != null ? inicio() : resultado(d, false); }; }, arr = `<div class="top"><span></span><button class="in">${de != null ? X.inicio : X.volver}</button></div>`, c = await foto(d);
   pinta(`${arr}<div class="por lle"><h1>${esc(f(X.llega, { s })).replace('\n', '<br>')}</h1></div><div class="mues"><img alt="" src="${c.toDataURL('image/jpeg', .9)}"></div><p class="lp">${esc(f(X.llegaP, d))}</p><div class="pie"><button class="bt ab">${X.defender}</button></div>`, color(d)); vuelve(); son.foto(); await new Promise(r => q('.ab').onclick = r);
   const a = baraja([0, 1, 2, 3]); let k = 0; const dichas = await escenas(d, [...d.g.filter(i => i !== d.t), d.t], { si: X.admito, no: X.noAdmito, preg: f(X.pregLe, { s }), cara: 3, alSi: () => X.alAceptar[a[k++ % 4]], alNo: () => X.alNegar[a[k++ % 4]], feliz: v => v, otro: s, ...(de == null && { salir: () => resultado(d, false) }) }), n = dichas.length, m = d.g.length;
-  pinta(`${arr}<div class="cam"><div class="fig">${gente(d.d, n ? 'Cheeky' : 'Angry')}</div><div class="pla" style="--p:${piel(d.d)}">${esc(d.n)}</div></div><div class="caso fin"><h2>${X.fin(n, m)}</h2><p>${X.finT[n === m ? 0 : n ? 1 : 2]}</p>${bonito(d)}${tambien(d, f(X.tambien, { s }))}</div><div class="pie bl"><button class="bt vg">${esc(quien ? f(X.venganza, { s }) : X.toca)}</button><button class="bt tx re">${X.responder}</button></div>`, color(d)); vuelve(); son.sello();
+  pinta(`${arr}<div class="cam"><div class="fig">${gente(d.d, n ? 'Cheeky' : 'Angry')}</div>${placa(d)}</div><div class="caso fin"><h2>${X.fin(n, m)}</h2><p>${X.finT[n === m ? 0 : n ? 1 : 2]}</p>${bonito(d)}${tambien(d, f(X.tambien, { s }))}</div><div class="pie bl"><button class="bt vg">${esc(quien ? f(X.venganza, { s }) : X.toca)}</button><button class="bt tx re">${X.responder}</button></div>`, color(d)); vuelve(); son.sello();
   q('.vg').onclick = () => { son.tic(); arma({ n: quien }); }; q('.re').onclick = () => { son.tic(); manda(() => X.resp(n, m), null, false, d, dichas); };
 }
 // Los enlaces de los tests de antes llegaban a esta misma dirección.
 if (new URLSearchParams(location.search).has('v')) location.replace('tests.html' + location.search);
-tel.atras(() => { const v = q('.velo'); if (v) v.remove(); else casa ? tel.cerrar() : inicio(); });
+tel.atras(() => { const v = q('.velo'); if (v) v.remove(); else casa ? tel.cerrar() : pregunta() || inicio(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:' && SOLA && !tel.nativo) navigator.serviceWorker.register('sw.js').catch(() => { });
 // Quien mandó la foto abre la respuesta: qué aceptó y qué no, una por una.
 function respuesta(d, a) {
-  pinta(`<div class="res"><div class="top"><span></span><button class="in">${X.inicio}</button></div><div class="por lle"><h1>${esc(f(X.llegaR, d)).replace('\n', '<br>')}</h1></div><div class="cam rs"><div class="fig">${gente(d.d, a.length ? 'Cheeky' : 'Angry')}</div><div class="pla" style="--p:${piel(d.d)}">${esc(d.n)}</div></div>${apuestas()[llave(d)] == null ? '' : `<p class="lp">${apuestas()[llave(d)] === a.length ? X.j.acerto : X.j.fallo(apuestas()[llave(d)], a.length)}</p>`}<ul class="lis">${d.g.map(i => `<li class="${a.includes(i) ? 'si' : ''}"><span>${esc(cosa(d, i)[0])}</span><b>${a.includes(i) ? X.acepta : X.niega}</b></li>`).join('')}</ul></div><div class="pie bl"><button class="bt em">${X.empezar}</button><button class="bt tx yo">${X.yo}</button></div>`, color(d)); son.sello();
+  pinta(`<div class="res"><div class="top"><span></span><button class="in">${X.inicio}</button></div><div class="por lle"><h1>${esc(f(X.llegaR, d)).replace('\n', '<br>')}</h1></div><div class="cam rs"><div class="fig">${gente(d.d, a.length ? 'Cheeky' : 'Angry')}</div>${placa(d)}</div>${apuestas()[llave(d)] == null ? '' : `<p class="lp">${apuestas()[llave(d)] === a.length ? X.j.acerto : X.j.fallo(apuestas()[llave(d)], a.length)}</p>`}<ul class="lis">${d.g.map(i => `<li class="${a.includes(i) ? 'si' : ''}"><span>${esc(cosa(d, i)[0])}</span><b>${a.includes(i) ? X.acepta : X.niega}</b></li>`).join('')}</ul></div><div class="pie bl"><button class="bt em">${X.empezar}</button><button class="bt tx yo">${X.yo}</button></div>`, color(d)); son.sello();
   q('.in').onclick = inicio; q('.em').onclick = () => { son.tic(); arma(); }; q('.yo').onclick = () => { son.tic(); arma({ yo: 1, n: quienSoy() }); };
 }
 async function confesion(d) {
@@ -233,7 +247,7 @@ async function confesion(d) {
   q('.in').onclick = inicio; q('.yo').onclick = () => { son.tic(); arma({ yo: 1, n: quienSoy() }); }; q('.ca').onclick = () => { son.tic(); arma({ n: d.n, dibujo: d.d }); };
 }
 // El botón atrás del navegador regresa al inicio en vez de sacar de la página.
-if (SOLA && !tel.nativo) addEventListener('popstate', () => { const v = q('.velo'); if (v) { v.remove(); history.pushState(1, ''); } else inicio(); });
+if (SOLA && !tel.nativo) addEventListener('popstate', () => { const v = q('.velo'); if (v) { v.remove(); history.pushState(1, ''); } else if (pregunta()) history.pushState(1, ''); else inicio(); });
 addEventListener('hashchange', () => { if (location.hash.startsWith('#c=')) location.reload(); });
 const llego = location.hash.startsWith('#c=') && abre();
 if (llego) { if (!mem.lee('id')) { L = llego.l; X = T[L]; } llego.a ? respuesta(llego.d, llego.a) : llego.d.yo ? confesion(llego.d) : recibe(llego.d, llego.de); } else inicio();
