@@ -122,7 +122,7 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 
 /* Tercera vuelta: nada tapa la fruta */
 .cartel { top: auto; bottom: calc(var(--sb) + 2.5vh); }
-.placa { transition: opacity .2s; } .placa.tenue { opacity: .5; }
+.placa { transition: opacity .2s; } .placa.tenue { opacity: .32; }
 .pts small { font-size: .62em; opacity: .8; margin-left: 3px; color: var(--crema); -webkit-text-stroke: 0; }
 .placa:not(.zona) { min-width: 0; width: max-content; max-width: calc(100vw - 92px); } .arriba .bots { flex: none; } .cuenta small { flex: none; }
 .islas { overflow-y: auto; max-height: calc(100vh - 190px); } .fila .b { white-space: nowrap; }

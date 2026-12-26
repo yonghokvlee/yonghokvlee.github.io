@@ -75,7 +75,7 @@ export class Extras {
       o.sale -= dt; if (o.sale > 0) continue;
       if (z.geiser) { // chorro que sale y se apaga; antes de salir, burbujea
         const k = fase(m, z.pulso), falta = (1 - k) * z.pulso.per; o.sale = 0.03; const x = z.x + 20 + az() * (z.w - 40), y = z.y + z.h;
-        if (!z.apagado) { for (let i = 0; i < 2; i++) e.chispa('humo', z.x + 30 + az() * (z.w - 60), y - az() * z.h * 0.75, { color: [0xffffff, 0xffd9a0, 0xffa45c][Math.floor(az() * 3)], vy: -900, vx: (az() - 0.5) * 70, d: 0.38, e0: 1.5 + az(), e1: 2.6, a: 0.8 }); e.chispa('gota', x, y - 20, { color: 0xff8a3d, vy: -900 - az() * 300, vx: (az() - 0.5) * 200, g: 900, d: 0.8, e0: 1 }); }
+        if (!z.apagado) { for (let i = 0; i < 2; i++) e.chispa('humo', z.x + 30 + az() * (z.w - 60), y - az() * z.h * 0.75, { color: [0xffffff, 0xffd9a0, 0xffa45c][Math.floor(az() * 3)], vy: -900, vx: (az() - 0.5) * 70, d: 0.38, e0: 1.5 + az(), e1: 2.6, a: 0.5 }); e.chispa('gota', x, y - 20, { color: 0xff8a3d, vy: -900 - az() * 300, vx: (az() - 0.5) * 200, g: 900, d: 0.8, e0: 1 }); }
         else if (falta < 0.9 && az() < 0.6) e.chispa('punto', x, y, { color: 0xffb04a, vy: -120 - az() * 160, g: 500, d: 0.5, e0: 0.9 });
         continue; }
       if (z.tipo === 'viento') { o.sale = 0.1; const arriba = !!z.vy, w = arriba ? z.w : Math.min(z.w, e.vw), y0 = Math.max(z.y, e.cam.y - e.vh * 0.6), y1 = Math.min(z.y + z.h, e.cam.y + e.vh * 0.6); if (y1 > y0) e.chispa('zonas/viento.webp', arriba ? z.x + az() * w : e.cam.x + (az() - 0.5) * e.vw, y0 + az() * (y1 - y0), { vx: arriba ? 0 : (z.vx || 0) * 1.7, vy: arriba ? -620 : 0, rot: arriba ? -1.57 : z.vx < 0 ? Math.PI : 0, d: 0.7, e0: 0.7, e1: 1.1, a: 0.75 }); }

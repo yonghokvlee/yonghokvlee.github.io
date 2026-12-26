@@ -190,7 +190,7 @@ export class Escena {
   letrero(txt, x, y, { tam = 34, color = 0xffffff, d = 0.8, borde = 0x4a2618, ancho = 0 } = {}) {
     const t = new Text({ text: txt, style: { fontFamily: this.op.letra || 'Titulo', fontSize: tam, fill: color, stroke: { color: borde, width: tam * 0.2, join: 'round' }, align: 'center', wordWrap: !!ancho, wordWrapWidth: ancho || 100, lineHeight: tam * 1.05 }, resolution: 2 });
     const mitad = this.vw / Math.max(this.cam.z, this.cam.tz) / 2 - t.width * 0.56 - 12; if (mitad < 0) t.scale.set((this.vw / Math.max(this.cam.z, this.cam.tz) - 40) / (t.width * 1.12)); x = mitad > 0 ? Math.max(this.cam.x - mitad, Math.min(this.cam.x + mitad, x)) : this.cam.x;
-    for (let i = 0; i < 4 && this.textos.some((q) => q.vida < 0.5 && Math.abs(q.t.x - x) < (q.t.width + t.width) / 2 && Math.abs(q.t.y - y) < (q.t.height + t.height) * 0.42); i++) y -= tam * 0.9; // dos letreros no se enciman
+    for (let i = 0; i < 6 && this.textos.some((q) => q.vida < q.d * 0.8 && Math.abs(q.t.x - x) < (q.t.width + t.width) / 2 && Math.abs(q.t.y - y) < (q.t.height + t.height) * 0.42); i++) y -= tam * 0.9; // dos letreros no se enciman
     const s0 = t.scale.x; t.anchor.set(0.5); t.position.set(x, y); this.cTexto.addChild(t); this.textos.push({ t, s0, vida: 0, d, y, rot: (Math.random() - 0.5) * 0.2 });
   }
   reaccionar(r, d) { this.reaccion = r; this.tr = 0; this.dr = d; }
@@ -255,7 +255,10 @@ export class Escena {
     for (let i = this.textos.length - 1; i >= 0; i--) {
       const o = this.textos[i]; o.vida += dt; const u = o.vida / o.d;
       if (u >= 1) { o.t.destroy(); this.textos.splice(i, 1); continue; }
-      const k = u < 0.18 ? 0.4 + (u / 0.18) * 0.85 : u < 0.3 ? 1.25 - ((u - 0.18) / 0.12) * 0.25 : 1; o.t.scale.set(k * o.s0); o.t.rotation = o.rot * (1 - u); o.t.y = o.y - u * 46; { const lado = this.vw / this.cam.z / 2 - o.t.width / 2 - 14; if (lado > 0) o.t.x = Math.max(this.cam.x - lado, Math.min(this.cam.x + lado, o.t.x)); } // la cámara se mueve: que no se corte o.t.alpha = Math.min(1, (1 - u) * 4);
+      const k = u < 0.18 ? 0.4 + (u / 0.18) * 0.85 : u < 0.3 ? 1.25 - ((u - 0.18) / 0.12) * 0.25 : 1; o.t.scale.set(k * o.s0); o.t.rotation = o.rot * (1 - u); o.t.y = o.y - u * 46; { // ni detrás del marcador ni encima del vaso de jugo
+        const e = this.esc * this.cam.z, H = this.app.screen.height, W = this.app.screen.width, m2 = o.t.height / 2; o.t.y = Math.max(o.t.y, this.cam.y + (128 - H / 2) / e + m2);
+        if (m.jugo >= 1 && !(m.frenesi > 0) && !m.ultima) { const X = W / 2 + (o.t.x + o.t.width / 2 - this.cam.x) * e, a = this.cam.y + (H * 0.29 - 110) / e; if (X > W - 112 && o.t.y + m2 > a && o.t.y < a + 110 / e) o.t.y = a - m2; }
+      } { const lado = this.vw / this.cam.z / 2 - o.t.width / 2 - 14; if (lado > 0) o.t.x = Math.max(this.cam.x - lado, Math.min(this.cam.x + lado, o.t.x)); } // la cámara se mueve: que no se corte o.t.alpha = Math.min(1, (1 - u) * 4);
     }
     this.ex.dibujar(dt);
     if (this.flor && this.florece) { this.florece += dt; const u = Math.min(1, this.florece / 0.7), k = 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2); this.flor.scale.set(k * 5); this.flor.rotation = Math.sin(t) * 0.08; }
