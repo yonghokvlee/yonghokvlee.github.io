@@ -5,9 +5,11 @@ set -euo pipefail
 mkdir -p pruebas; P=com.yonghokvlee.maicito
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 if grep -q "permission.INTERNET" pruebas/paquete.txt; then echo "la app pide internet"; exit 1; fi
-adb shell svc wifi disable; adb shell svc data disable; sleep 3
+# Recién encendido, el emulador tarda en soltar la red: se insiste hasta un minuto y, si no se corta, falla.
+con_red() { adb shell ping -c 1 -W 3 8.8.8.8 >/dev/null 2>&1; }
+for _ in $(seq 12); do adb shell svc wifi disable; adb shell svc data disable; sleep 3; con_red || break; sleep 2; done
 # navigator.onLine siempre dice que sí en una app sin permiso de red; se pregunta al teléfono.
-if adb shell ping -c 1 -W 3 8.8.8.8 >/dev/null 2>&1; then echo "el emulador sigue con internet"; exit 1; fi
+if con_red; then echo "el emulador sigue con internet"; exit 1; fi
 conectar() { adb shell am start -n $P/.MainActivity; sleep "$1"; adb forward --remove-all; adb forward tcp:9333 localabstract:webview_devtools_remote_"$(adb shell pidof $P | tr -d '\r')"; }
 conectar 12
 node tests/emulador.mjs canta | tee pruebas/canta.txt
