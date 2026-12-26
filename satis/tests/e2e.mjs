@@ -146,6 +146,11 @@ await paso('simulacro', async () => {
   for (let i = 3; i < 20; i++) { await contestar(i % 4 !== 0 && i !== 3); if (i === 4) await revisar('18-simulacro'); await toque('seguir'); await p.waitForTimeout(15); }
   await id('nota').waitFor(); await revisar('19-nota'); exige('D5', (await id('nota').innerText()) === '75', `nota ${await id('nota').innerText()}`); await toque('listo'); await id('subida').waitFor(); exige('H3', (await id('nota-len').innerText()).includes('75'), 'la nota no llega al inicio'); await toque('nota-len'); exige('H3', await id('falladas').count() === 1, 'lo fallado en el simulacro no se puede volver a ver'); await revisar('19b-otra-vez'); await toque('atras'); await id('subida').waitFor();
 });
+await paso('resuelto', async () => {
+  await toque('materia-fis'); await toque('sub-fis-2-3'); await id('letras').waitFor(); await revisar('24-letras'); while (await id('otro-paso').count()) { await toque('otro-paso'); await p.waitForTimeout(60); } exige('H3', await id('resuelto-3').count() === 1, 'faltan pasos del resuelto'); await revisar('24b-resuelto'); await toque('atras'); await toque('materia-fis');
+  await toque('nota-fis'); await toque('empezar-sim'); for (let i = 0; i < 20; i++) { await id('pregunta').waitFor(); if (i !== 4) await contestar(i % 3 === 0); await toque('seguir'); } await id('entregar-asi').waitFor(); await revisar('25-faltan'); await toque('contestar-faltan'); exige('H3', (await p.getByText('5/20').count()) === 1, 'no lleva a la que falta');
+  for (let i = 4; i < 20; i++) await toque('seguir'); await toque('entregar-asi'); await id('vacias').waitFor(); await revisar('25b-nota-baja'); await toque('listo'); await id('subida').waitFor();
+});
 await paso('otras', async () => {
   await toque('materia-len'); await id('sub-len-2-0').waitFor(); await revisar('20-lista'); await toque('sub-len-2-0'); await id('idea').waitFor(); await toque('atras'); await id('ajustes').waitFor(); await toque('ajustes'); await revisar('21-ajustes'); await toque('mes-2027-05'); await toque('mat-bio'); await toque('atras'); await id('subida').waitFor(); await revisar('22-inicio-prueba'); exige('D5', (await datos()).mats.length === 5, 'no guardó las pruebas');
   // Después de varios días sin practicar, la racha se corta y saluda.

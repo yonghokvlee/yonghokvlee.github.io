@@ -198,7 +198,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['Sin aire, todo cae igual, sin importar la masa. Lo que hace la diferencia es el aire, que frena más a lo que tiene mucha superficie y poca masa.', 'En la Luna, un martillo y una pluma caen juntos.'],
     ],
     [
-      ['Primera (inercia): sin fuerza neta, nada cambia su movimiento. Segunda: F = ma. Tercera: cuando un cuerpo empuja a otro, el otro lo empuja igual y en contra.', 'Jalás rápido el mantel y los platos se quedan en su lugar: inercia.'],
+      ['Primera (inercia): sin fuerza neta, nada cambia su movimiento. Segunda: a más fuerza, más aceleración; a más masa, menos (F = ma). Tercera: cuando un cuerpo empuja a otro, el otro lo empuja igual y en contra.', 'Jalás rápido el mantel y los platos se quedan en su lugar: inercia.'],
       ['La fuerza neta es la suma de todas, y F = m · a. Si querés la aceleración, dividí la fuerza entre la masa.', '20 N empujan 5 kg y 5 N frenan: (20 − 5) ÷ 5 = 3 m/s².'],
       ['Masa es la cantidad de materia, en kg, y es igual en todas partes. Peso es la fuerza de la gravedad: P = m · g, en newtons.', '60 kg pesan unos 600 N aquí. En la Luna siguen siendo 60 kg, pero pesan la sexta parte.'],
       ['Hay equilibrio cuando las fuerzas suman cero. El cuerpo está quieto o va en línea recta a velocidad constante.', 'Dos personas jalan una cuerda con 50 N cada una, en contra: suma cero y nadie se mueve.'],
@@ -208,12 +208,12 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
     ],
     [
       ['Trabajo = fuerza × distancia × cos θ, en joules. Si la fuerza es perpendicular al movimiento, no hace trabajo. Potencia = trabajo ÷ tiempo.', 'Empujar con 10 N por 3 m: 30 J. Cargar una caja caminando parejo: 0 J sobre ella.'],
-      ['K = ½mv². Si la velocidad se duplica, la energía se multiplica por cuatro.', '2 kg a 3 m/s: ½ × 2 × 9 = 9 J.'],
+      ['Es la energía de lo que se mueve: K = ½mv². Si la velocidad se duplica, la energía se multiplica por cuatro.', '2 kg a 3 m/s: ½ × 2 × 9 = 9 J.'],
       ['Por la altura: U = mgh. Por un resorte: U = ½kx²; k es qué tan duro es y x, cuánto se estira o se comprime, en metros.', '2 kg a 5 m de alto, con g = 10: 2 × 10 × 5 = 100 J.'],
       ['Sin fricción, cinética más potencial no cambia: lo que se pierde de una se gana en la otra. Al calcular la rapidez de caída, la masa se cancela.', 'Cae de 5 m con g = 10: v² = 2 × 10 × 5 = 100, así que v = 10 m/s.'],
     ],
     [
-      ['p = m · v, en kg·m/s. Es un vector: tiene la dirección de la velocidad.', '3 kg a 4 m/s: 12 kg·m/s.'],
+      ['Dice qué tan difícil es parar algo que ya se mueve: p = m · v, en kg·m/s. Es un vector: tiene la dirección de la velocidad.', '3 kg a 4 m/s: 12 kg·m/s.'],
       ['Impulso = fuerza × tiempo, y es igual al cambio de cantidad de movimiento. Con más tiempo, hace falta menos fuerza.', 'Al atrapar una pelota llevás la mano hacia atrás: el golpe dura más y duele menos.'],
       ['Si no hay fuerza externa, la cantidad de movimiento total es la misma antes y después.', 'Dos patinadores quietos se empujan: el más liviano sale más rápido.'],
     ],

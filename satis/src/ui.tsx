@@ -54,8 +54,8 @@ export function Ficha({ texto, activa, onPress, testID }: { texto: string; activ
     <T style={{ fontFamily: F.m, fontSize: 17, lineHeight: 22, color: activa ? C.nube : C.tinta }}>{texto}</T>
   </Pressable>;
 }
-export function Barra({ v, color = C.maiz, alto = 8 }: { v: number; color?: string; alto?: number }) {
-  return <View style={{ height: alto, borderRadius: alto, backgroundColor: C.linea, overflow: 'hidden' }}><View style={{ height: alto, borderRadius: alto, width: `${Math.max(v > 0 ? 3 : 0, Math.min(100, v * 100))}%`, backgroundColor: color }} /></View>;
+export function Barra({ v, casi = 0, color = C.maiz, alto = 8 }: { v: number; /** Lo visto que todavía no se practicó bien: el mismo color, más claro. */ casi?: number; color?: string; alto?: number }) {
+  return <View style={{ height: alto, borderRadius: alto, backgroundColor: C.linea, overflow: 'hidden' }}>{casi > v ? <View style={{ position: 'absolute', height: alto, borderRadius: alto, opacity: 0.4, width: `${Math.max(3, Math.min(100, casi * 100))}%`, backgroundColor: color }} /> : null}<View style={{ height: alto, borderRadius: alto, width: `${Math.max(v > 0 ? 3 : 0, Math.min(100, v * 100))}%`, backgroundColor: color }} /></View>;
 }
 export function useAtras(fn: () => void) {
   const ref = useRef(fn); ref.current = fn;

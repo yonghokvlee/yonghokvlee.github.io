@@ -135,7 +135,7 @@ export const DETALLES: Record<Materia, Record<string, string[]>> = {
     '5.5': ['El peso es la Tierra jalando el libro; su reacción es el libro jalando la Tierra.'],
     '5.6': ['En una rampa, si la caja está quieta sola o va bajando, la fricción apunta hacia arriba de la rampa. Si la subís empujando, apunta hacia abajo.'],
     '6.0': ['Energía y trabajo se miden en joules; potencia, en watts.', 'El mismo trabajo en menos tiempo es más potencia.'],
-    '6.1': ['Cinética es la energía de lo que se mueve. Con el triple de velocidad, 9 veces más.'],
+    '6.1': ['Con el triple de velocidad, 9 veces más.'],
     '6.2': ['Lo comprimido o estirado guarda energía potencial elástica.'],
     '6.3': ['Al caer desde h: v = √(2gh).', 'La suma de las dos se llama energía mecánica.', 'Con fricción o al rebotar, parte de la energía mecánica se vuelve calor y sonido. La energía total no se pierde.'],
     '7.0': ['Mientras más p tiene algo, más cuesta detenerlo. Con la misma p, el que tiene menos masa va más rápido.'],
