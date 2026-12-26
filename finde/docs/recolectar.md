@@ -77,3 +77,4 @@
 | 2026-12-24 | 라 아우로라 동물원이 12월 25일과 1월 1일에 쉰다고 적었지만 두 날 모두 엶 | [CRN](https://crnnoticias.com/zoologico-la-aurora-horarios-navidad-ano-nuevo-2027/)과 [AGN](https://agn.gt/zoologico-la-aurora-anuncia-horarios-especiales-para-las-fiestas-de-fin-de-ano-en-guatemala) 기사로 고침. 공휴일에 쉰다고 추측하지 말고 확인할 것 |
 | 2026-12-25 | 92개 가운데 84개를 다시 확인하니 16개가 출처와 어긋나거나 근거가 약했음(역사박물관 일요일 점심 휴관, Epic Zone 시작일, 어른 입장료 누락, 스포츠 공원 시간, 개 주인용 수업 등) | 틀린 것은 고치고, 확인이 안 된 것은 `dudoso`로 표시, 개 주인용 수업은 뺌 |
 | 2026-12-26 | Air Square는 월~목 12시에 연다고 적었지만 공식 사이트는 11시. 이실 박물관 어른 입장료 Q45가 빠짐. 고고학박물관과 역사박물관은 출처끼리 시간이 다름 | 앞의 둘은 고치고, 박물관 두 곳은 `dudoso` |
+| 2026-12-26 | 나랑호 몰의 Sweet Factory를 디저트 만들기라고 적었지만 공식 페이지는 디저트 모양 슬라임 만들기 | 이름과 설명을 고침 |

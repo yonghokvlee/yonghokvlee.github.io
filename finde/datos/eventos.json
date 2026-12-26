@@ -105,7 +105,7 @@
         "url": "https://cayala.com/actividades/cayaland-fines-de-semana-diciembre",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-24",
+      "verificado": "2026-12-26",
       "puntual": true,
       "peques": true,
       "techo": null,
@@ -3592,7 +3592,7 @@
         "url": "https://naranjomall.com.gt/publico/eventos/toy-land",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-24",
+      "verificado": "2026-12-26",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -3717,9 +3717,9 @@
       "id": "nm-sweet",
       "categoria": "taller",
       "titulo": {
-        "es": "Postres en Sweet Factory",
-        "en": "Desserts at Sweet Factory",
-        "ko": "스위트 팩토리 디저트"
+        "es": "Slime en Sweet Factory",
+        "en": "Slime at Sweet Factory",
+        "ko": "스위트 팩토리 슬라임"
       },
       "lugar": "Naranjo Mall, nivel 1",
       "zona": "Mixco",
@@ -3755,12 +3755,12 @@
         "ko": "운영 시간과 종료일이 안 나와 있어요. 인스타로 물어보세요."
       },
       "gancho": {
-        "es": "Armen su propio postre",
-        "en": "Make your own dessert",
-        "ko": "나만의 디저트 만들기"
+        "es": "Slime que parece tu postre favorito",
+        "en": "Slime that looks like your favorite treat",
+        "ko": "좋아하는 디저트를 닮은 슬라임"
       },
       "dudoso": true,
-      "icono": "postre"
+      "icono": "arte"
     },
     {
       "id": "po-station",
@@ -3789,7 +3789,7 @@
         "url": "https://portales.com.gt/publico/eventos/central-station-navidad-2026",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-24",
+      "verificado": "2026-12-26",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -3839,7 +3839,7 @@
         "url": "https://portales.com.gt/publico/eventos/olis-shop-navidad-2026",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-24",
+      "verificado": "2026-12-26",
       "peques": true,
       "techo": null,
       "ideal": [
@@ -4899,7 +4899,7 @@
         "url": "https://www.guatemala.com/guias/pasatiempos/actividades-gratuitas-en-la-ciudad-de-guatemala/",
         "tipo": "prensa"
       },
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-26",
       "peques": true,
       "techo": false,
       "ideal": [
@@ -5871,7 +5871,7 @@
       }
     },
     {
-      "verificado": "2026-12-23",
+      "verificado": "2026-12-26",
       "peques": true,
       "id": "la-cerra",
       "categoria": "aire",
@@ -6681,7 +6681,7 @@
         "url": "https://www.sophosenlinea.com/event/cuentacuentos-el-maestro-que-traia-cuentos-las-historias-de-luis-de-lion/",
         "tipo": "oficial"
       },
-      "verificado": "2026-12-25",
+      "verificado": "2026-12-26",
       "foto": "cuentos",
       "icono": "libro"
     },
