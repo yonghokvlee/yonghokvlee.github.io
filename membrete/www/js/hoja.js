@@ -1,7 +1,7 @@
 // Dibuja la hoja. acomodar() decide dónde va cada cosa y devuelve páginas con trazos simples;
 // lienzo() las pinta en pantalla y pdf() las escribe en el archivo. Por eso lo que se ve es lo que llega.
 import { plata, cant, importe, totales, letras, leeMonto, normal } from './core.js';
-import { HOJA, plazo, impuesto, fecha, pct } from './textos.js';
+import { HOJA, conUnidad, plazo, impuesto, fecha, pct } from './textos.js';
 import { COBERTURA } from './cobertura.js';
 export const TINTAS = { negro: '#15171C', azul: '#1B3C8C', verde: '#1D5740', vino: '#7B1E33', cobre: '#8F4A1E' };
 const GRIS = '#5E646C', RAYA = '#C9CDD2', TX = '#15171C';
@@ -79,12 +79,12 @@ export function acomodar(d, neg) {
   function cotizacion() {
     par(L.para, d.cli.n, 17, 'cli'); par(L.trabajo, d.trabajo, 14, 'trabajo'); zn = '';
     const T = totales(d); y += 20; ln(M, y, X, 1, TX);
-    const filas = d.lineas.map(l => { const v = l.p == null ? L.incluido : $(importe(l)), w = X - M - medir(v, 'S', 13) - 20, c = l.c ?? 1, t = partir(l.d, 'R', 13.5, w), b = c === 1 ? '' : l.p == null ? `${L.cant} ${cant(c)}` : `${cant(c)} × ${$(l.p)}`; return { l, v, t, b, h: Math.max(1, t.length) * 17.5 + (b ? 16 : 0) + 15 }; });
+    const filas = d.lineas.map(l => { const v = l.p == null ? L.incluido : $(importe(l)), w = X - M - medir(v, 'S', 13) - 20, c = l.c ?? 1, t = partir(l.d, 'R', 13.5, w), q = conUnidad(cant(c), c, l.u, d.idioma), b = c === 1 && !l.u ? '' : l.p == null ? l.u ? q : `${L.cant} ${q}` : `${q} × ${$(l.p)}`; return { l, v, t, b, h: Math.max(1, t.length) * 17.5 + (b ? 16 : 0) + 15 }; });
     const fin = cierre(true), n = filas.length;
     filas.forEach((f, i) => {
       // Los dos últimos renglones se van con el total: nunca un total solo en una hoja
       const pide = i < n - 2 ? f.h : filas.slice(i).reduce((a, g) => a + g.h, 0) + fin; if (y + pide > (i < n - 2 ? tope : tope + 150) && y > 60) nueva();
-      zn = 'r' + i; const q = y + 21; f.t.forEach((s, k) => tx(M, q + k * 17.5, s, 'R', 13.5)); if (f.b) tx(M, q + Math.max(1, f.t.length) * 17.5 - 1.5, f.b, 'R', 11.5, GRIS);
+      zn = 'r' + i; const q = y + 21; f.t.forEach((s, k) => tx(M, q + k * 17.5, s, 'R', 13.5)); if (f.b) tx(M, q + Math.max(1, f.t.length) * 17.5 - 1.5, f.b, 'R', 12.5, GRIS);
       tx(X, q, f.v, f.l.p == null ? 'R' : 'S', 13, f.l.p == null ? GRIS : TX, 'r'); y += f.h; if (i < n - 1) ln(M, y, X);
     });
     cierre(false); zn = 'fotos';
@@ -93,7 +93,7 @@ export function acomodar(d, neg) {
     if (gs.length) { if (y + gs.reduce((a, g) => a + g[1] + 10, 32) > estira) nueva(); y += 24; tx(M, y, L.fotos, 'R', 11, GRIS); y += 8; }
     for (const [g, hh] of gs) { if (y + hh > estira) { nueva(); y += 12; } let xf = M; for (const f of g) { const w = f.w / f.h * hh; p.push({ t: 'i', x: xf, y, w, h: hh, src: f.src }); xf += w + 10; } y += hh + 10; }
     function cierre(solo) {
-      const c = d.c || {}, cs = [[L.ent, plazo(c.ent, d.idioma), 'ent'], [L.val, plazo(c.val, d.idioma), 'val'], [L.gar, plazo(c.gar, d.idioma), 'gar'], [impuesto(d.mon, d.idioma), plazo(c.imp, d.idioma), 'imp']].filter(a => a[1]);
+      const c = d.c || {}, cs = [[c.ent?.f ? L.entF : L.ent, plazo(c.ent, d.idioma), 'ent'], [L.val, plazo(c.val, d.idioma), 'val'], [L.gar, plazo(c.gar, d.idioma), 'gar'], [impuesto(d.mon, d.idioma), plazo(c.imp, d.idioma), 'imp']].filter(a => a[1]);
       const nt = d.nota?.trim() ? partir(d.nota.trim(), 'R', 12.5, X - M) : [], cu = neg.cuenta?.trim() ? partir(neg.cuenta.trim(), 'S', 12.5, X - M) : [], qa = `${L.acepta} ${d.cli.n}`.trim() + (d.acepta?.f ? `, ${fecha(d.acepta.f, d.idioma)}` : ''), hf = neg.firma || d.acepta ? 82 + 13 * Math.max(neg.firma ? partir(neg.nombre, 'R', 10.5, 160).length : 1, d.acepta ? partir(qa, 'R', 10.5, 164).length : 1) : 0, falta = Math.max(0, T.total - (d.reci || 0)), ant = !d.reci && c.ant && T.total && T.anticipo < T.total, sig = !d.acepta && neg.tel ? partir(L.acuerdo(telef(neg.tel).replace(/\s+/g, '\u00a0')), 'S', 13, X - M) : [];
       const panel = 62 + (T.desc ? 44 : 0) + (ant ? 48 : 0) + (d.reci ? falta ? 48 : 28 : 0);
       if (solo) return panel + 8;
@@ -120,7 +120,7 @@ export function acomodar(d, neg) {
     par(L.recibi, d.cli.n, 17, 'cli'); zn = 'monto'; y += 18;
     const le = partir(letras(d.monto || 0, d.mon, d.idioma), 'R', 12.5, X - M), panel = 66 + le.length * 16.5, st = $(d.monto || 0), s = d.tot ? d.tot - (d.antes || 0) - d.monto : 1;
     re(0, y, W, panel, CLARO); ln(0, y, W, 1.5, color); const y0 = y; y += 44; tx(M, y, st, 'TN', cabe(st, 'TN', 38, X - M), color); y += 5; le.forEach(r => { y += 16.5; tx(M, y, r, 'R', 12.5); }); y = y0 + panel;
-    dato(L.concepto, d.concepto, 'concepto'); dato(L.forma, d.forma ? L.formas[d.forma] : '', 'forma');
+    dato(L.concepto, d.concepto, 'concepto'); if (d.ref && !String(d.concepto).includes(L.ref(d.ref))) dato(L.cot, `${L.no} ${d.ref}`, 'ref'); dato(L.forma, d.forma ? L.formas[d.forma] : '', 'forma');
     if (d.tot) { zn = 'monto'; for (const [a, b] of [[L.tot, $(d.tot)], ...(d.antes ? [[L.antes, $(d.antes)]] : []), [L.este, st], ...(s > 0 ? [[L.saldo, $(s)]] : [])]) { const u = a === L.saldo; tx(M, y + 19, a, u ? 'S' : 'R', 12, u ? TX : GRIS); tx(X, y + 19, b, u ? 'S' : 'R', 12.5, TX, 'r'); y += 28; ln(M, y, X); } }
     zn = 'neg'; const yf = Math.max(y + 16, AL - PIE - 94); if (neg.firma) firma(neg.firma, neg.nombre, M, yf, 160); else { ln(M, yf + 53, M + 160, 0.75, TX); partir(neg.nombre || L.firma, 'R', 10.5, 160).forEach((s, i) => tx(M, yf + 67 + i * 13, s, 'R', 10.5, GRIS)); }
     if (s <= 0) { const w = Math.max(medir(L.sello, 'T3', 30), medir(fecha(d.fecha, d.idioma), 'R', 8)) + 30; p.push({ t: 's', x: X - w / 2 - 4, y: yf + 36, w, s: L.sello, f: fecha(d.fecha, d.idioma) }); }
