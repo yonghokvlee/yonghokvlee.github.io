@@ -1,0 +1,28 @@
+// Lo que la rata y la serpiente saben de la persona. Escrito aparte en cada idioma.
+// rata: doce mentiritas [lo que uno dice, lo que de verdad pasó]. serpiente: preguntas con cuatro respuestas [respuesta, remate].
+export default {
+  es: {
+    rata: [["Ya voy llegando", "Y estabas buscando los zapatos."], ["No vi tu mensaje", "Lo leíste desde la barrita de arriba, para que no saliera «visto»."], ["Estoy bien", "Lo dijiste tan rápido que nadie te creyó."], ["El lunes empiezo", "Ya van como cuarenta lunes."], ["Solo uno más", "Ese fue el tercero. Y la bolsa ya está vacía."], ["Se me descargó el cel", "Tenías 34 por ciento y cero ganas de contestar."], ["Cinco minutos", "En tu idioma eso es media hora."], ["No, no me pasa nada", "Y cerraste la gaveta más duro de lo normal."], ["Sí, ya la vi", "No la has visto. Dijiste que sí para que no te la contaran."], ["Yo te aviso", "Esa persona sigue esperando el aviso."], ["Ya casi termino", "Ni habías abierto el archivo."], ["Yo no fui", "Fuiste vos. Y todavía ayudaste a buscar al culpable."]],
+    serpiente: [
+      ["Se va la luz. ¿Qué hacés primero?", [["Ver si a los vecinos también se les fue", "Si ellos tampoco tienen, ya te quedás en paz."], ["Buscar una candela", "La candela apareció. Los fósforos, no."], ["Ver cuánta batería me queda", "Doce por ciento. Y la gastaste avisando que se fue la luz."], ["Darle al switch de todos modos", "Y cada vez que pasás le volvés a dar."]]],
+      ["Te encontrás un billete en el pantalón. ¿En qué se va?", [["Comida a domicilio", "Con el envío terminaste poniendo más."], ["Lo voy a ahorrar", "Sí. Hasta el viernes."], ["Algo en oferta", "No lo necesitabas. Pero estaba en oferta."], ["Pagar lo que debo", "Te dolió más pagarlo que deberlo."]]],
+      ["No te podés dormir. ¿Qué hacés?", [["Ver el teléfono un ratito", "Eran las once. Ya son las dos."], ["Repasar un pleito viejo", "Esta vez sí ganaste la discusión. Tres años tarde."], ["Contar cuántas horas me quedan", "Si te dormís ya, cuatro y media. Bueno, ya cuatro y cuarto."], ["Ir a ver qué hay en la refri", "Lo mismo que hace diez minutos."]]],
+    ],
+  },
+  en: {
+    rata: [["I'm almost there", "You were still looking for your shoes."], ["I didn't see your text", "You read it from the lock screen so it wouldn't say “read.”"], ["I'm fine", "You said it so fast nobody believed you."], ["I'll start Monday", "That's about forty Mondays now."], ["Just one more", "That was your third. And the bag's empty."], ["My phone died", "You had 34 percent and zero interest in talking."], ["Five minutes", "In your language, that's half an hour."], ["No, nothing's wrong", "And then you closed that drawer a little too hard."], ["Yeah, I've seen it", "You haven't. You just didn't want it explained to you."], ["I'll let you know", "They're still waiting to be let known."], ["I'm nearly done", "You hadn't even opened the file."], ["It wasn't me", "It was you. And you helped look for who did it."]],
+    serpiente: [
+      ["The power goes out. What do you do first?", [["Check if the neighbors lost it too", "If they're in the dark as well, you feel better."], ["Look for a candle", "You found the candle. Not the matches."], ["See how much battery I have", "Twelve percent. And you spent it telling people the power's out."], ["Flip the light switch anyway", "And you'll do it again every time you walk by."]]],
+      ["You find cash in an old pair of jeans. Where does it go?", [["Takeout", "With the delivery fee, you ended up paying extra."], ["I'm saving it", "Sure. Until Friday."], ["Something on sale", "You didn't need it. But it was on sale."], ["Paying someone back", "Paying it hurt more than owing it."]]],
+      ["You can't sleep. What do you do?", [["Look at my phone for a sec", "It was eleven. Now it's two."], ["Replay an old argument", "You won this time. Three years late."], ["Count how many hours are left", "If you fall asleep now, four and a half. Okay, four and a quarter."], ["See what's in the fridge", "Same thing as ten minutes ago."]]],
+    ],
+  },
+  ko: {
+    rata: [["거의 다 왔어", "그때 신발 찾고 있었죠?"], ["톡 온 줄 몰랐어", "알림창으로 다 읽었잖아요. 1 안 없어지게."], ["난 괜찮아", "너무 빨리 말해서 아무도 안 믿었어요."], ["월요일부터 할게", "그 월요일이 벌써 마흔 번쯤 지났는데요."], ["딱 하나만 더", "그게 세 개째였고, 봉지는 비었죠."], ["배터리가 나갔어", "34퍼센트 남아 있었죠. 답하기 귀찮았던 거고."], ["5분이면 돼", "그쪽 5분은 30분이더라고요."], ["아니, 아무 일 없어", "그러고는 서랍을 좀 세게 닫았죠."], ["아, 그거 봤어", "안 봤잖아요. 줄거리 듣기 싫어서 그랬죠?"], ["내가 연락할게", "그 사람은 아직도 기다려요."], ["거의 다 했어", "파일도 안 열어 봤으면서."], ["나 아닌데?", "맞잖아요. 범인 찾는 것까지 도와줬죠?"]],
+    serpiente: [
+      ["집에 전기가 나갔어요. 뭐부터 해요?", [["앞집도 나갔나 내다본다", "앞집도 깜깜하면 마음이 편해지죠?"], ["초를 찾는다", "초는 찾았는데 라이터가 없죠."], ["폰 배터리부터 본다", "12퍼센트. 그걸로 “우리 집 정전됐어”부터 보내요."], ["그래도 불을 켜 본다", "지나갈 때마다 또 눌러 볼걸요?"]]],
+      ["안 입던 바지에서 현금이 나왔어요. 어디에 써요?", [["배달 시킨다", "배달비 붙어서 돈이 더 나갔죠?"], ["저금한다", "네. 금요일까지는요."], ["세일하는 걸 산다", "필요는 없었는데 세일이었죠."], ["빌린 돈을 갚는다", "빚질 때보다 갚을 때 더 아깝죠?"]]],
+      ["잠이 안 와요. 뭐 해요?", [["잠깐만 폰을 본다", "그때가 열한 시였고 지금 두 시예요."], ["옛날에 싸운 일을 떠올린다", "이번엔 말싸움에서 이겼네요. 3년 늦게."], ["몇 시간 잘 수 있나 센다", "지금 자면 네 시간 반. 아니, 이제 네 시간 십오 분."], ["냉장고를 열어 본다", "10분 전에 있던 게 그대로 있죠?"]]],
+    ],
+  },
+};

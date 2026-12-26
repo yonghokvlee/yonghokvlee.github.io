@@ -33,7 +33,7 @@ async function buey(E, n, L, X, r) {
 }
 /* 2 tigre: todas las cartas se voltean y vuelven; una ya no es la misma. */
 async function tigre(E, n, L, X, r) {
-  const N = [3, 4, 6][n], F = ["flor", "luna", "pez", "hoja"], C = revuelve(rango(1, 13)), l = rango(0, N).map(i => [C[i], F[i % 4], (i + 1) % 4]), q = entre(0, N - 1), nueva = [C[N], azar(F.filter(f => f !== l[q][1])), azar([0, 1, 2, 3].filter(c => c !== l[q][2]))];
+  const N = [3, 4, 6][n], F = ["flor", "luna", "pez", "hoja"], C = revuelve(rango(1, 13)), l = rango(0, N).map(i => [C[i], azar(F), entre(0, 3)]), q = entre(0, N - 1), nueva = [C[N], azar(F.filter(f => f !== l[q][1])), azar([0, 1, 2, 3].filter(c => c !== l[q][2]))];
   mesa(E, 2, `<div class="cartas k${N}">${l.map((x, i) => `<span class="vol" data-i="${i}"><i></i>${carta(x)}</span>`).join("")}</div>`); E.di(L.mira); await pasa(E, [2300, 2800, 3800][n], r); if (E.lento) await E.espera(6000); const c = E.z.querySelector(".cartas"); c.classList.add("tapa2"); Son.papel(); E.pose("pillo"); await pasa(E, 750); const v = c.children[q]; v.querySelector(".nai").outerHTML = carta(nueva); await E.espera(60); c.classList.remove("tapa2"); Son.papel(); E.di(L.pide[2]); sol(`.vol[data-i="${q}"]`);
   const R = await turno(E, [6, 6, 7][n] * r, fin => toca(E, ".vol", y => fin(+y.dataset.i === q))); v.classList.add("esa"); return R;
 }

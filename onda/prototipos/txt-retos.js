@@ -3,9 +3,9 @@
 // d[animal] = [si falló, si fue rápida y sin fallar, si fue sin fallar pero despacio]. {s} son segundos de verdad. El buey usa txt-cosas.js.
 export default {
   es: {
-    veloz: ["¡{s} segundos! ¿Cómo?", "¡Ni parpadeaste!"], penso: ["{s} segundos… pero sí.", "Lo pensaste, ¿eh?"], ahorasi: ["Ah, ahora sí.", "Mirá, aprendiste."], dosmal: ["Dos seguidas. Respirá.", "¿Otra vez?"], lastima: "Ya, me diste lástima. Te cuento.", primero_: "Primero ganame. Después te adivino algo.", mejor: "Con quien mejor te fue: {x}. Contestaste en {s} segundos.", peor: "Quien más te costó: {x}. Fallaste {n}.",
+    veloz: ["¡{s} segundos! ¿Cómo?", "¡Ni parpadeaste!"], penso: ["{s} segundos, pero le atinaste.", "Lo pensaste, ¿eh?"], ahorasi: ["Ah, ahora sí.", "Mirá, aprendiste."], dosmal: ["Dos seguidas. Respirá.", "¿Otra vez?"], primero_: "Primero ganame. Después te hago un truco.", mejor: "Con quien mejor te fue: {x}. Contestaste en {s} segundos.", peor: "Quien más te costó: {x}. Fallaste {n}.",
     tarde: "¡Se acabó el tiempo!", mas: "¡Más rápido!", vida: "¡Una vida más!", frio: "Frío…", tibio: "Tibio…", caliente: "¡Caliente!", ahi: "¡Ahí, ahí, ahí!", pasaste: "Te pasaste.", primero: "Está en esta…", luego: "…y ahora en esta. ¿Cuál es?", mira: "Mirá bien…", cuenta: "Contá…", sale: "¡Salen!", pon: "Poné el dedo aquí", no: ["¡Tomá!", "¡Te di!", "¡Pum!"],
-    pide: ["¡Paralo en el queso!", "¿En qué palabra pienso?", "¿Cuál carta cambié?", "¡No perdás la zanahoria!", "¡Sumá {n}!", "¿Qué se tragó la amarilla?", "Seguime. ¿Dónde quedo?", "¡Tocá el color, no la palabra!", "¡Copiame! Tocame la cara.", "Soltá cuando diga ¡quiquiriquí!", "Frotá la tierra. Soltá en lo rojo.", "¿Cuántas monedas quedaron?"],
+    pide: ["¡Paralo en el queso!", "¿En qué palabra pienso?", "¿Cuál carta cambié?", "¡No perdás la zanahoria!", "¡Sumá {n}!", "¿Qué se tragó la amarilla?", "Seguime. ¿Dónde quedo?", "¡Tocá el color, no la palabra!", "¡Copiame! Tocá donde se prende.", "Soltá cuando diga ¡quiquiriquí!", "Frotá la tierra. Soltá en lo rojo.", "¿Cuántas monedas quedaron?"],
     falso: ["¡Quince!", "¡Quizás!", "¡Quieto!", "¡Quién sabe!"], canta: "¡Quiquiriquí!",
     lento: "Se te acabó el tiempo pensando. Así se te va también la hora de almuerzo.",
     d: [
@@ -23,9 +23,9 @@ export default {
     ],
   },
   en: {
-    veloz: ["{s} seconds! How?", "You didn't even blink!"], penso: ["{s} seconds… but yes.", "Took your time, huh?"], ahorasi: ["Ah, there it is.", "Look who's learning."], dosmal: ["Two in a row. Breathe.", "Again?"], lastima: "Okay, now I feel bad. I'll tell you.", primero_: "Beat me first. Then I'll read you.", mejor: "Your best: {x}. You answered in {s} seconds.", peor: "Your toughest: {x}. You missed {n}.",
+    veloz: ["{s} seconds! How?", "You didn't even blink!"], penso: ["{s} seconds, but you got it.", "Took your time, huh?"], ahorasi: ["Ah, there it is.", "Look who's learning."], dosmal: ["Two in a row. Breathe.", "Again?"], primero_: "Beat me first. Then I'll show you a trick.", mejor: "Your best: {x}. You answered in {s} seconds.", peor: "Your toughest: {x}. You missed {n}.",
     tarde: "Time's up!", mas: "Faster!", vida: "Extra life!", frio: "Cold…", tibio: "Warm…", caliente: "Hot!", ahi: "There, there, there!", pasaste: "Too much.", primero: "It's in this one…", luego: "…and now it's in this one. Which word?", mira: "Watch closely…", cuenta: "Keep count…", sale: "Some are leaving!", pon: "Hold your finger here", no: ["Take that!", "Gotcha!", "Bonk!"],
-    pide: ["Stop it on the cheese!", "What word am I thinking of?", "Which card did I change?", "Don't lose the carrot!", "Make {n}!", "What did the yellow one swallow?", "Follow me. Where do I end up?", "Tap the color, not the word!", "Copy me! Tap my face.", "Let go when I say cock-a-doodle-doo!", "Rub the dirt. Let go on red.", "How many coins are left?"],
+    pide: ["Stop it on the cheese!", "What word am I thinking of?", "Which card did I change?", "Don't lose the carrot!", "Make {n}!", "What did the yellow one swallow?", "Follow me. Where do I end up?", "Tap the color, not the word!", "Copy me! Tap where it lights up.", "Let go when I say cock-a-doodle-doo!", "Rub the dirt. Let go on red.", "How many coins are left?"],
     falso: ["Cookie!", "Cuckoo!", "Cooked!", "Couldn't say!"], canta: "Cock-a-doodle-doo!",
     lento: "You ran out of time thinking. That's how your lunch breaks go, too.",
     d: [
@@ -43,9 +43,9 @@ export default {
     ],
   },
   ko: {
-    veloz: ["{s}초! 어떻게 했어요?", "눈도 깜빡 안 했네!"], penso: ["{s}초 걸렸지만, 맞았어요.", "고민 좀 했네요?"], ahorasi: ["아, 이제 되네요.", "배우는 게 빠르네요."], dosmal: ["연속 두 번. 숨 한번 쉬어요.", "또요?"], lastima: "에이, 안쓰러워서 알려 줄게요.", primero_: "먼저 나를 이겨 봐요. 그다음에 맞혀 줄게요.", mejor: "제일 잘한 상대는 {x}. {s}초 만에 맞혔어요.", peor: "제일 어려웠던 상대는 {x}. {n}번 놓쳤어요.",
+    veloz: ["{s}초! 어떻게 했어요?", "눈도 깜빡 안 했네!"], penso: ["{s}초나 걸렸네요. 그래도 정답!", "고민 좀 했네요?"], ahorasi: ["아, 이제 되네요.", "배우는 게 빠르네요."], dosmal: ["두 번 연속 틀렸네요. 숨 좀 돌려요.", "또요?"], primero_: "먼저 나를 이겨 봐요. 그럼 마술 하나 보여 줄게요.", mejor: "{x} 놀이를 제일 잘했어요. {s}초 만에 맞혔네요.", peor: "{x} 놀이가 제일 어려웠네요. {n}번 놓쳤어요.",
     tarde: "시간 끝!", mas: "더 빨리!", vida: "목숨 하나 더!", frio: "차가워요…", tibio: "미지근해요…", caliente: "뜨거워요!", ahi: "거기, 거기, 거기!", pasaste: "넘었어요.", primero: "여기 있어요…", luego: "이번엔 여기 있어요. 뭘까요?", mira: "잘 봐요…", cuenta: "세어 봐요…", sale: "나갑니다!", pon: "여기를 꾹 누르고 있어요", no: ["땡!", "틀렸어요!", "받아라!"],
-    pide: ["치즈에서 멈춰요!", "내가 생각한 단어는?", "어느 카드가 바뀌었게요?", "당근을 놓치지 마요!", "{n} 만들기!", "노란 뱀이 삼킨 건?", "따라와요. 나 어디 있게요?", "글자 말고 색을 눌러요!", "따라 해 봐요! 내 얼굴을 눌러요.", "'꼬끼오' 하면 손을 떼요!", "땅을 문질러요. 빨개지면 손을 떼요.", "엽전이 몇 개 남았게요?"],
+    pide: ["치즈에서 멈춰요!", "내가 생각한 단어는?", "어느 카드가 바뀌었게요?", "당근을 놓치지 마요!", "{n} 만들기!", "노란 뱀이 삼킨 건?", "따라와요. 나 어디 있게요?", "글자 말고 색을 눌러요!", "불 들어온 순서대로 눌러요!", "'꼬끼오' 하면 손을 떼요!", "땅을 문질러요. 빨개지면 손을 떼요.", "엽전이 몇 개 남았게요?"],
     falso: ["꼬마!", "꼬치!", "꼬리!", "꼬불꼬불!"], canta: "꼬끼오!",
     lento: "고민하다 시간이 다 갔네요. 점심시간도 메뉴 고르다 다 가죠?",
     d: [

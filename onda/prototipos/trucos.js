@@ -28,20 +28,20 @@ async function caballo(E, t) {
   const apagados = new Set(), pinta = () => { E.z.innerHTML = `<div class="patio">${rango(0, 9).map(i => `<span class="${i % 2 ? "az" : "ro"}${apagados.has(i) ? " ap" : ""}"><i></i></span>`).join("")}</div>`; }, plan = ruta(); pinta(); E.ab.classList.add("fija"); E.a.classList.add("quieta");
   E.di(t.a); await E.botones([t.ya]);
   for (const [k, [n, quita]] of plan.entries()) {
-    E.di(t.pasos.replace("{n}", n)); E.pose("duerme"); await E.botones([t.listo]); E.di(t.piensa); E.pose("pillo"); E.gira(azar([-1, 1])); await E.espera(900); E.gira(0);
+    E.di((k ? t.mas : t.pasos).replace("{n}", n)); E.pose("duerme"); await E.botones([t.listo]); E.di(t.piensa); E.pose("pillo"); E.gira(azar([-1, 1])); await E.espera(900); E.gira(0);
     for (const q of quita) { apagados.add(q); pinta(); Son.aire(); await E.espera(420); } if (k < plan.length - 1) { E.di(azar(t.no)); await E.espera(1200); }
   }
   await E.redoble(); E.z.querySelector(".patio span:not(.ap)").classList.add("aqui"); E.pose("pillo rie"); Son.triunfo(true); E.di(t.fin); await E.espera(1500);
 }
 /* 5 serpiente: el sobre ya tiene el dibujo. Según lo que toque la persona, lo tocado se queda o se va. */
-async function serpiente(E, t) {
-  const l = revuelve(NOMBRES).slice(0, 4), meta = azar(l), c = Object.fromEntries(l.map((n, i) => [n, TINTA[i]])); let quedan = [...l];
-  E.z.classList.add("tela"); E.z.innerHTML = `${sobre(`<span class="dentro">${fig(meta, c[meta])}</span>`)}<div class="cuatro">${l.map(n => `<button data-f="${n}">${fig(n, c[n])}</button>`).join("")}</div>`; const caja = E.z.querySelector(".cuatro"), b = n => caja.querySelector(`[data-f=${n}]`), va = n => { b(n).classList.add("fuera"); b(n).disabled = true; };
-  E.di(t.a); await E.espera(2300); E.di(t.b); const dos = [];
-  while (dos.length < 2) { const x = await E.toca(caja, "button:not(.el)"); x.classList.add("el"); dos.push(x.dataset.f); }
+async function serpiente(E, t, G, X, S) {
+  const q = G.duda = ((G.duda ?? -1) + 1) % S.serpiente.length, [pregunta, res] = S.serpiente[q], l = [0, 1, 2, 3], meta = azar(l); let quedan = [...l];
+  E.z.classList.add("tela"); E.z.innerHTML = `${sobre(`<span class="dentro frase">${res[meta][0]}</span>`)}<div class="frases cuatro2">${l.map(n => `<button data-f="${n}">${res[n][0]}</button>`).join("")}</div>`; const caja = E.z.querySelector(".cuatro2"), b = n => caja.querySelector(`[data-f="${n}"]`), va = n => { b(n).classList.remove("el"); b(n).classList.add("fuera"); b(n).disabled = true; };
+  E.di(t.a); await E.espera(2300); E.di(`${pregunta} ${t.b}`); const dos = [];
+  while (dos.length < 2) { const x = await E.toca(caja, "button:not(.el)"); x.classList.add("el"); dos.push(+x.dataset.f); }
   await E.espera(350); const queda = dos.includes(meta); E.di(queda ? t.quedan : t.fuera2); quedan = quedan.filter(n => dos.includes(n) === queda); l.filter(n => !quedan.includes(n)).forEach(va); caja.querySelectorAll(".el").forEach(x => x.classList.remove("el")); await E.espera(1500);
-  E.di(t.c); const x = (await E.toca(caja, "button")).dataset.f; b(x).classList.add("el"); await E.espera(350); E.di(x === meta ? t.esa : t.fuera1); va(quedan.find(n => n !== meta)); b(meta).disabled = true; await E.espera(1600);
-  memo.serpiente = [queda, x === meta]; E.di(t.d); await E.botones([t.abrir]); await E.redoble(); E.z.querySelector(".sobre").classList.add("abre"); E.pose("pillo rie"); Son.triunfo(true); E.di(t.fin); await E.espera(1700);
+  E.di(t.c); const x = +(await E.toca(caja, "button")).dataset.f; b(x).classList.add("el"); await E.espera(350); E.di(x === meta ? t.esa : t.fuera1); va(quedan.find(n => n !== meta)); b(meta).disabled = true; await E.espera(1600);
+  memo.serpiente = [queda, x === meta]; E.di(t.d); await E.botones([t.abrir]); await E.redoble(); E.z.querySelector(".sobre").classList.add("abre"); E.pose("pillo rie"); Son.triunfo(true); E.di(t.fin); await E.espera(1700); return { i: 5, q, p: meta };
 }
 /* 1 buey: dieciocho palabras en tres faroles; cada respuesta deja 6, 2 y 1. */
 async function buey(E, t, G, X) {
@@ -57,20 +57,20 @@ async function buey(E, t, G, X) {
   const r = await E.botones([t.si, t.no], "dos"); if (!r) { const y = { i: 1, k, v: [1, 5, 4][(v - 1) % 3] }; G.yo = [y, ...G.yo.filter(z => z.k !== k || z.v !== y.v)]; } E.pose(r ? "asusta" : "pillo rie"); if (v % 3 === 1) { E.z.innerHTML = `<div class="papel"><p>${r ? no : si}</p></div>`; await E.espera(2600); } $(".gran")?.remove();
 }
 /* 0 rata: del cuarto toque en adelante va del doce para atrás. Quien cuenta hasta dieciséis cae en el suyo. */
-async function rata(E, t) {
-  E.z.innerHTML = `<div class="reloj12">${rango(1, 13).map(n => `<span data-h="${n}" style="--a:${n * 30}deg">${cara(n % 12)}<b>${n}</b></span>`).join("")}</div>`;
+async function rata(E, t, G, X, S) {
+  E.z.className = "z tela"; E.z.innerHTML = `<div class="frases">${rango(1, 13).map(n => `<span data-h="${n}"><b>${n}</b>${S.rata[n - 1][0]}</span>`).join("")}</div>`;
   E.di(t.a); await E.botones([t.ya]); E.di(t.b); await E.botones([t.dale]); E.di(t.c); let alto = false, k = 0, u = 0; E.ab.innerHTML = `<div class="bts"><button class="go" data-alto>${t.alto}</button></div>`; E.toca(E.ab, "[data-alto]").then(() => { alto = true; }).catch(() => {});
   await E.espera(900);
   while (!alto && k < 15) { k++; const n = k < 4 ? azar(rango(1, 13).filter(x => x !== u)) : 16 - k; u = n; E.z.querySelector(".tac")?.classList.remove("tac"); E.z.querySelector(`[data-h="${n}"]`).classList.add("tac"); Son.tambor(k % 2); for (let i = 0; i < 9 && !alto; i++) await E.espera(E.lento ? 60 : 105); }
-  for (let i = 0; !alto && i < 25; i++) await E.espera(100); E.ab.innerHTML = ""; if (k < 4) { E.pose("pillo"); E.di(t.antes); await E.espera(2400); return rata(E, t); }
-  E.di(t.d); await E.redoble(); E.z.querySelector(".tac").classList.add("aqui"); E.pose("pillo rie"); Son.triunfo(true); E.di(t.fin); await E.espera(1600);
+  for (let i = 0; !alto && i < 25; i++) await E.espera(100); E.ab.innerHTML = ""; if (k < 4) { E.pose("pillo"); E.di(t.antes); await E.espera(2400); return rata(E, t, G, X, S); }
+  E.di(t.d); await E.redoble(); const x = E.z.querySelector(".tac"); x.classList.add("aqui"); E.pose("pillo rie"); Son.triunfo(true); E.di(t.fin); await E.espera(1600); return { i: 0, p: x.dataset.h - 1 };
 }
 /* 3 conejo: el cielo cambia de color tan despacio que casi nadie lo nota. */
 async function conejo(E, t) {
-  E.di(t.a); await E.botones([t.dale]); const s = E.lento ? 9 : 14; E.a.style.transition = `background ${s}s linear`; E.a.style.setProperty("--bg", "#2F7DC9"); E.a.style.setProperty("--ce", "#1C4F86");
+  E.di(t.a); await E.botones([t.dale]); const s = E.lento ? 9 : 17; E.a.style.transition = `background ${s}s linear`; E.a.style.setProperty("--bg", "#7A45B8"); E.a.style.setProperty("--ce", "#4F2A80");
   for (const [i, x] of t.habla.entries()) { E.di(x); E.pose(["td", "asusta", "ti", "pillo"][i]); E.gira([0, -1, 1, 0][i]); await E.espera(s * 1000 / t.habla.length); }
   E.gira(0); E.di(t.b); const l = revuelve(rango(0, 4)), r = l[await E.botones(l.map(i => t.que[i]), "cuatrob")];
-  if (r === 0) { E.pose("asusta"); E.di(t.visto); await E.espera(1500); return "gana"; } E.pose("pillo rie"); Son.burla(); E.di(t.fin); E.a.style.transition = "none"; for (let i = 0; i < 5; i++) { E.a.style.setProperty("--bg", i % 2 ? "#2F7DC9" : "#E5437A"); await E.espera(420); }
+  if (r === 0) { E.pose("asusta"); E.di(t.visto); await E.espera(1500); return "gana"; } E.pose("pillo rie"); Son.burla(); E.di(t.fin); E.a.style.transition = "none"; for (let i = 0; i < 5; i++) { E.a.style.setProperty("--bg", i % 2 ? "#7A45B8" : "#E5437A"); await E.espera(420); }
 }
 /* 11 cerdo: todo número menos sus dos cifras es múltiplo de nueve, y esos llevan el mismo dibujo. */
 async function cerdo(E, t) {
