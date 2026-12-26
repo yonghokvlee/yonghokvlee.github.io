@@ -1,0 +1,23 @@
+{
+ "figura": "sandia",
+ "unidad": "1 = 1 px del juego; imagenes a 2x",
+ "partes": {
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 83.5,
+   "h": 83,
+   "px": 41.5,
+   "py": 40.5,
+   "x": 0,
+   "y": -40,
+   "rot": 0,
+   "padre": null,
+   "z": 2
+  }
+ },
+ "asiento": {
+  "nota": "pies del animal desde el eje de cuerpo; el animal va con z 5",
+  "x": 0,
+  "y": -38
+ }
+}

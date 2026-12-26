@@ -1,0 +1,136 @@
+{
+ "unidad": "1 = 1 px del juego; imagenes a 2x",
+ "nota": "px,py: punto de apoyo desde la esquina superior izquierda. La rama va DETRAS del tronco.",
+ "piezas": {
+  "tronco": {
+   "img": "tronco.webp",
+   "w": 160,
+   "h": 512,
+   "px": 80,
+   "py": 0,
+   "repite": "y"
+  },
+  "pasto": {
+   "img": "pasto.webp",
+   "w": 512,
+   "h": 80,
+   "px": 0,
+   "py": 26,
+   "repite": "x",
+   "nota": "py = linea que se pisa"
+  },
+  "tierra": {
+   "img": "tierra.webp",
+   "w": 256,
+   "h": 256,
+   "px": 0,
+   "py": 0,
+   "repite": "xy"
+  },
+  "rama": {
+   "img": "rama.webp",
+   "w": 510.5,
+   "h": 43.5,
+   "px": 2.5,
+   "py": 21
+  },
+  "hojas1": {
+   "img": "hojas1.webp",
+   "w": 112.5,
+   "h": 92.5,
+   "px": 58.5,
+   "py": 49.5
+  },
+  "hojas2": {
+   "img": "hojas2.webp",
+   "w": 129,
+   "h": 103,
+   "px": 66,
+   "py": 49
+  },
+  "hojas3": {
+   "img": "hojas3.webp",
+   "w": 149.5,
+   "h": 114.5,
+   "px": 74.5,
+   "py": 57.5
+  },
+  "hojas4": {
+   "img": "hojas4.webp",
+   "w": 126.5,
+   "h": 116.5,
+   "px": 64.5,
+   "py": 57
+  },
+  "hojas5": {
+   "img": "hojas5.webp",
+   "w": 168,
+   "h": 95.5,
+   "px": 90.5,
+   "py": 48.5
+  },
+  "hojas6": {
+   "img": "hojas6.webp",
+   "w": 183,
+   "h": 120.5,
+   "px": 90,
+   "py": 63
+  },
+  "flor": {
+   "img": "flor.webp",
+   "w": 55,
+   "h": 53,
+   "px": 27.5,
+   "py": 26
+  },
+  "raices": {
+   "img": "raices.webp",
+   "w": 227.5,
+   "h": 92.5,
+   "px": 112,
+   "py": 83.5
+  },
+  "arbusto": {
+   "img": "arbusto.webp",
+   "w": 82,
+   "h": 59.5,
+   "px": 40,
+   "py": 52
+  },
+  "piedra": {
+   "img": "piedra.webp",
+   "w": 57,
+   "h": 31.5,
+   "px": 27.5,
+   "py": 27.5
+  },
+  "hongo": {
+   "img": "hongo.webp",
+   "w": 38,
+   "h": 35,
+   "px": 19,
+   "py": 32
+  },
+  "letrero": {
+   "img": "letrero.webp",
+   "w": 66.5,
+   "h": 68,
+   "px": 29.5,
+   "py": 62.5
+  },
+  "canasta": {
+   "img": "canasta.webp",
+   "w": 64,
+   "h": 64,
+   "px": 30.5,
+   "py": 59.5
+  },
+  "hoja_premio": {
+   "img": "hoja_premio.webp",
+   "w": 46.5,
+   "h": 33,
+   "px": 19.5,
+   "py": 17
+  }
+ }
+}

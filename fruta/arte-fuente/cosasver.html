@@ -1,0 +1,11 @@
+<!doctype html><body style="margin:0"><script type="module">
+// Piezas de zonas y bloques, leidas de los archivos entregados.
+const J=async f=>(await fetch('salida/'+f)).json(),I=s=>new Promise((r,x)=>{const i=new Image;i.onload=()=>r(i);i.onerror=x;i.src='salida/'+s});
+const cv=document.createElement('canvas');cv.width=1900;cv.height=1100;document.body.append(cv);const g=cv.getContext('2d');g.fillStyle='#7fc8c0';g.fillRect(0,0,1900,1100);g.scale(2,2);
+const Z=(await J('zonas/zonas.json')).piezas,B=(await J('bloques/bloques.json')).piezas;for(const p of Object.values(Z))p.i=await I('zonas/'+p.img);for(const p of Object.values(B))p.i=await I('bloques/'+p.img);
+const P=(p,x,y)=>g.drawImage(p.i,x-p.px,y-p.py,p.w,p.h);
+['agua','lava','niebla'].forEach((n,i)=>{const y=40+i*125;g.save();g.beginPath();g.rect(0,y-30,600,122);g.clip();if(n=='niebla'){g.fillStyle='#4a6a5a';g.fillRect(0,y-30,600,122)}for(let x=-300;x<600;x+=512)P(Z[n],x,y);g.fillStyle=Z[n].color_bajo;g.fillRect(0,y-Z[n].py+96,600,40);g.restore()});
+P(Z.burbuja,100,80);P(Z.viento,760,60);for(let i=0;i<3;i++){P(Z.espina,620+i*110+i*10,150);P(Z.cuerda,920,10+i*64)}
+const nueve=(p,x,y,w,h)=>{const b=24,s=2,X=[0,b,128-b,128],Yd=[y,y+b,y+h-b,y+h],Xd=[x,x+b,x+w-b,x+w];for(let i=0;i<3;i++)for(let j=0;j<3;j++)g.drawImage(p.i,X[i]*s,X[j]*s,(X[i+1]-X[i])*s,(X[j+1]-X[j])*s,Xd[i],Yd[j],Xd[i+1]-Xd[i],Yd[j+1]-Yd[j])};
+nueve(B.bloque,620,180,128,128);nueve(B.fragil,770,180,128,128);nueve(B.bloque,620,320,260,60);nueve(B.fragil,620,395,60,140);P(B.tocon,100,540);P(B.tocon_abierto,300,540);P(B.diana,480,540);
+document.title='ok'</script>

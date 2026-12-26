@@ -1,0 +1,131 @@
+{
+ "figura": "tuca_vuelo",
+ "unidad": "1 = 1 px del juego; imagenes a 2x",
+ "partes": {
+  "ala_lejos": {
+   "img": "ala_lejos.webp",
+   "w": 64,
+   "h": 73,
+   "px": 49.5,
+   "py": 67,
+   "x": -1.5,
+   "y": -7.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "cola": {
+   "img": "cola.webp",
+   "w": 52.5,
+   "h": 23.5,
+   "px": 39.5,
+   "py": 11,
+   "x": -37.5,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1.5
+  },
+  "patas": {
+   "img": "patas.webp",
+   "w": 32,
+   "h": 19,
+   "px": 22.5,
+   "py": 7,
+   "x": -17.5,
+   "y": 12.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1.6
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 98,
+   "h": 44,
+   "px": 45.5,
+   "py": 21.5,
+   "x": 0,
+   "y": -42.5,
+   "rot": 0,
+   "padre": null,
+   "z": 2
+  },
+  "silla": {
+   "img": "silla.webp",
+   "w": 39.5,
+   "h": 37.5,
+   "px": 19,
+   "py": 5,
+   "x": -15,
+   "y": -15,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 3
+  },
+  "ala_cerca": {
+   "img": "ala_cerca.webp",
+   "w": 64,
+   "h": 73,
+   "px": 49.5,
+   "py": 67,
+   "x": -1.5,
+   "y": -7.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 4
+  },
+  "cabeza": {
+   "img": "cabeza.webp",
+   "w": 49.5,
+   "h": 49.5,
+   "px": 25.5,
+   "py": 44,
+   "x": 44.5,
+   "y": 6,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 10
+  },
+  "pico_inferior": {
+   "img": "pico_inferior.webp",
+   "w": 45.5,
+   "h": 14.5,
+   "px": 5.5,
+   "py": 6.5,
+   "x": 17.5,
+   "y": -15.5,
+   "rot": 0,
+   "padre": "cabeza",
+   "z": 11
+  },
+  "pico": {
+   "img": "pico.webp",
+   "w": 52.5,
+   "h": 31.5,
+   "px": 5.5,
+   "py": 19,
+   "x": 17.5,
+   "y": -20,
+   "rot": 0,
+   "padre": "cabeza",
+   "z": 11.5
+  },
+  "sombrero": {
+   "img": "sombrero.webp",
+   "w": 61.5,
+   "h": 27,
+   "px": 30.5,
+   "py": 19.5,
+   "x": -2,
+   "y": -35,
+   "rot": 0,
+   "padre": "cabeza",
+   "z": 13
+  }
+ },
+ "asiento": {
+  "nota": "pies del animal desde el eje de cuerpo; el animal va con z 5",
+  "x": -15,
+  "y": -15.5
+ }
+}

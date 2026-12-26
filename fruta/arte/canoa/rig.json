@@ -1,0 +1,44 @@
+{
+ "figura": "canoa",
+ "unidad": "1 = 1 px del juego; imagenes a 2x",
+ "partes": {
+  "fondo": {
+   "img": "fondo.webp",
+   "w": 147.5,
+   "h": 24,
+   "px": 74,
+   "py": 21.5,
+   "x": 0,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 3
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 156,
+   "h": 50,
+   "px": 78,
+   "py": 36,
+   "x": 0,
+   "y": -10,
+   "rot": 0,
+   "padre": null,
+   "z": 6
+  }
+ },
+ "asiento": {
+  "nota": "pies del animal desde el eje de cuerpo; el animal va con z 5",
+  "x": 0,
+  "y": -1.5
+ },
+ "extra": {
+  "salpicon": {
+   "img": "salpicon.webp",
+   "w": 62.5,
+   "h": 34,
+   "px": 31,
+   "py": 27
+  }
+ }
+}

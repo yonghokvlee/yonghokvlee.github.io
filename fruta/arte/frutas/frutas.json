@@ -1,0 +1,539 @@
+{
+ "unidad": "1 = 1 px del juego; imagenes a 2x",
+ "nota": "px,py: rabito (punto de colgar) desde la esquina superior izquierda",
+ "items": {
+  "banana": {
+   "img": "banana.webp",
+   "w": 40.5,
+   "h": 58.5,
+   "px": 20.5,
+   "py": 5.5
+  },
+  "coco": {
+   "img": "coco.webp",
+   "w": 61,
+   "h": 65.5,
+   "px": 30,
+   "py": 4.5
+  },
+  "limon": {
+   "img": "limon.webp",
+   "w": 48,
+   "h": 56,
+   "px": 24,
+   "py": 8.5
+  },
+  "mango": {
+   "img": "mango.webp",
+   "w": 48,
+   "h": 60.5,
+   "px": 22.5,
+   "py": 9
+  },
+  "pepino_disfraz": {
+   "img": "pepino_disfraz.webp",
+   "w": 29.5,
+   "h": 60,
+   "px": 14.5,
+   "py": 5,
+   "rostro": {
+    "ojos": [
+     [
+      -3.75,
+      18.5
+     ],
+     [
+      4.25,
+      18.5
+     ]
+    ],
+    "boca": [
+     0.5,
+     26
+    ],
+    "escala": 0.82
+   }
+  },
+  "pepino": {
+   "img": "pepino.webp",
+   "w": 29.5,
+   "h": 60,
+   "px": 14.5,
+   "py": 5,
+   "rostro": {
+    "ojos": [
+     [
+      -3.75,
+      20.5
+     ],
+     [
+      4.25,
+      20.5
+     ]
+    ],
+    "boca": [
+     0.5,
+     28.5
+    ],
+    "escala": 0.82
+   }
+  },
+  "brocoli_disfraz": {
+   "img": "brocoli_disfraz.webp",
+   "w": 60.5,
+   "h": 69.5,
+   "px": 30,
+   "py": 8.5,
+   "rostro": {
+    "ojos": [
+     [
+      -6.5,
+      33
+     ],
+     [
+      6.5,
+      33
+     ]
+    ],
+    "boca": [
+     0,
+     42.5
+    ],
+    "escala": 1.1
+   }
+  },
+  "brocoli": {
+   "img": "brocoli.webp",
+   "w": 62.5,
+   "h": 68.5,
+   "px": 31,
+   "py": 10.5,
+   "rostro": {
+    "ojos": [
+     [
+      -4.75,
+      33.5
+     ],
+     [
+      4.75,
+      33.5
+     ]
+    ],
+    "boca": [
+     0,
+     42
+    ],
+    "escala": 0.85
+   }
+  },
+  "pina": {
+   "img": "pina.webp",
+   "w": 47.5,
+   "h": 72.5,
+   "px": 23.5,
+   "py": 12
+  },
+  "maracuya": {
+   "img": "maracuya.webp",
+   "w": 47,
+   "h": 57,
+   "px": 23,
+   "py": 8.5
+  },
+  "sandia": {
+   "img": "sandia.webp",
+   "w": 67.5,
+   "h": 68,
+   "px": 33.5,
+   "py": 5.5
+  },
+  "pitaya": {
+   "img": "pitaya.webp",
+   "w": 69,
+   "h": 64.5,
+   "px": 34,
+   "py": 9.5
+  },
+  "papaya": {
+   "img": "papaya.webp",
+   "w": 45.5,
+   "h": 64,
+   "px": 22.5,
+   "py": 5
+  },
+  "guayaba": {
+   "img": "guayaba.webp",
+   "w": 49.5,
+   "h": 58,
+   "px": 24.5,
+   "py": 8
+  },
+  "carambola": {
+   "img": "carambola.webp",
+   "w": 56,
+   "h": 57.5,
+   "px": 28,
+   "py": 5
+  },
+  "guanabana": {
+   "img": "guanabana.webp",
+   "w": 52.5,
+   "h": 69.5,
+   "px": 25.5,
+   "py": 8.5
+  },
+  "cebolla_disfraz": {
+   "img": "cebolla_disfraz.webp",
+   "w": 53,
+   "h": 56.5,
+   "px": 26.5,
+   "py": 5.5,
+   "rostro": {
+    "ojos": [
+     [
+      -6,
+      23
+     ],
+     [
+      6,
+      23
+     ]
+    ],
+    "boca": [
+     0,
+     32
+    ],
+    "escala": 1.1
+   }
+  },
+  "cebolla": {
+   "img": "cebolla.webp",
+   "w": 53,
+   "h": 64,
+   "px": 26.5,
+   "py": 11,
+   "rostro": {
+    "ojos": [
+     [
+      -6,
+      26
+     ],
+     [
+      6,
+      26
+     ]
+    ],
+    "boca": [
+     0,
+     35.5
+    ],
+    "escala": 1.1
+   }
+  },
+  "remolacha_disfraz": {
+   "img": "remolacha_disfraz.webp",
+   "w": 56,
+   "h": 63,
+   "px": 27.5,
+   "py": 6.5,
+   "rostro": {
+    "ojos": [
+     [
+      -6,
+      19.5
+     ],
+     [
+      6,
+      19.5
+     ]
+    ],
+    "boca": [
+     0,
+     28
+    ],
+    "escala": 0.95
+   }
+  },
+  "remolacha": {
+   "img": "remolacha.webp",
+   "w": 52,
+   "h": 76.5,
+   "px": 26,
+   "py": 20,
+   "rostro": {
+    "ojos": [
+     [
+      -6,
+      23
+     ],
+     [
+      6,
+      23
+     ]
+    ],
+    "boca": [
+     0,
+     32
+    ],
+    "escala": 1.05
+   }
+  },
+  "berenjena_disfraz": {
+   "img": "berenjena_disfraz.webp",
+   "w": 41.5,
+   "h": 61,
+   "px": 20.5,
+   "py": 5.5,
+   "rostro": {
+    "ojos": [
+     [
+      -5.25,
+      28
+     ],
+     [
+      5.25,
+      28
+     ]
+    ],
+    "boca": [
+     0,
+     37
+    ],
+    "escala": 0.95
+   }
+  },
+  "berenjena": {
+   "img": "berenjena.webp",
+   "w": 41.5,
+   "h": 60.5,
+   "px": 20.5,
+   "py": 5,
+   "rostro": {
+    "ojos": [
+     [
+      -5.5,
+      30.5
+     ],
+     [
+      5.5,
+      30.5
+     ]
+    ],
+    "boca": [
+     0,
+     39.5
+    ],
+    "escala": 1
+   }
+  },
+  "chile_disfraz": {
+   "img": "chile_disfraz.webp",
+   "w": 35,
+   "h": 62.5,
+   "px": 16,
+   "py": 5.5,
+   "rostro": {
+    "ojos": [
+     [
+      -3.75,
+      17
+     ],
+     [
+      4.25,
+      17
+     ]
+    ],
+    "boca": [
+     0.25,
+     24.5
+    ],
+    "escala": 0.8
+   }
+  },
+  "chile": {
+   "img": "chile.webp",
+   "w": 30.5,
+   "h": 62,
+   "px": 14.5,
+   "py": 5,
+   "rostro": {
+    "ojos": [
+     [
+      -4.25,
+      20.5
+     ],
+     [
+      4.25,
+      20.5
+     ]
+    ],
+    "boca": [
+     0,
+     28.5
+    ],
+    "escala": 0.85
+   }
+  },
+  "zanahoria_disfraz": {
+   "img": "zanahoria_disfraz.webp",
+   "w": 38.5,
+   "h": 66.5,
+   "px": 19,
+   "py": 9,
+   "rostro": {
+    "ojos": [
+     [
+      -4.5,
+      18
+     ],
+     [
+      4.5,
+      18
+     ]
+    ],
+    "boca": [
+     0,
+     26
+    ],
+    "escala": 0.85
+   }
+  },
+  "zanahoria": {
+   "img": "zanahoria.webp",
+   "w": 38.5,
+   "h": 73,
+   "px": 19,
+   "py": 15.5,
+   "rostro": {
+    "ojos": [
+     [
+      -4.75,
+      19
+     ],
+     [
+      4.75,
+      19
+     ]
+    ],
+    "boca": [
+     0,
+     27.5
+    ],
+    "escala": 0.9
+   }
+  },
+  "repollo_disfraz": {
+   "img": "repollo_disfraz.webp",
+   "w": 67,
+   "h": 63,
+   "px": 33,
+   "py": 6,
+   "rostro": {
+    "ojos": [
+     [
+      -6.5,
+      23
+     ],
+     [
+      6.5,
+      23
+     ]
+    ],
+    "boca": [
+     0,
+     32.5
+    ],
+    "escala": 1.15
+   }
+  },
+  "repollo": {
+   "img": "repollo.webp",
+   "w": 67,
+   "h": 62.5,
+   "px": 33,
+   "py": 5.5,
+   "rostro": {
+    "ojos": [
+     [
+      -6.75,
+      27
+     ],
+     [
+      6.75,
+      27
+     ]
+    ],
+    "boca": [
+     0,
+     37
+    ],
+    "escala": 1.2
+   }
+  }
+ },
+ "gestos": {
+  "ojo": {
+   "img": "ojo.webp",
+   "w": 11,
+   "h": 12.5,
+   "px": 5.5,
+   "py": 6
+  },
+  "pupila": {
+   "img": "pupila.webp",
+   "w": 5,
+   "h": 6,
+   "px": 2.5,
+   "py": 3
+  },
+  "ceja": {
+   "img": "ceja.webp",
+   "w": 10.5,
+   "h": 5,
+   "px": 5.5,
+   "py": 2.5
+  },
+  "boca_disimula": {
+   "img": "boca_disimula.webp",
+   "w": 9,
+   "h": 6.5,
+   "px": 4.5,
+   "py": 3
+  },
+  "boca_nervios": {
+   "img": "boca_nervios.webp",
+   "w": 16,
+   "h": 8,
+   "px": 8,
+   "py": 3.5
+  },
+  "boca_grita": {
+   "img": "boca_grita.webp",
+   "w": 14.5,
+   "h": 11.5,
+   "px": 7,
+   "py": 4
+  },
+  "boca_contenta": {
+   "img": "boca_contenta.webp",
+   "w": 14,
+   "h": 9,
+   "px": 7,
+   "py": 3
+  },
+  "sudor": {
+   "img": "sudor.webp",
+   "w": 7,
+   "h": 10,
+   "px": 3.5,
+   "py": 5
+  },
+  "permanente": {
+   "img": "permanente.webp",
+   "w": 87.5,
+   "h": 67.5,
+   "px": 43.5,
+   "py": 39.5
+  }
+ }
+}

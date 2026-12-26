@@ -1,0 +1,54 @@
+import './antes.js'; // primero: lo que le falta a los teléfonos viejos
+import 'pixi.js/unsafe-eval'; // sin eval: algunas páginas y aplicaciones lo prohíben
+import { Application } from 'pixi.js';
+import { Capacitor } from '@capacitor/core';
+import { App as Aparato } from '@capacitor/app';
+import { cargarBase, datos } from './vista/cargar.js';
+import { Portada, Intro, Elegir, Final, Mesa } from './vista/portada.js';
+import { Control } from './control.js';
+import { Juego } from './juego.js';
+import { UI, prepararCabezas } from './ui.js';
+import { abrir, G, guardar } from './guardar.js';
+import { hecho } from './progreso.js';
+import { L, ponerIdioma, idiomaInicial, NOMBRE } from './textos.js';
+import { despertar, tocar, volumen, callar } from './sonido.js';
+
+document.title = NOMBRE;
+if (+(navigator.userAgent.match(/Chrome\/(\d+)/)?.[1] || 999) < 123) document.documentElement.classList.add('sin-orden');
+if (!CSS.supports('aspect-ratio: 1')) document.documentElement.classList.add('sin-hueco');
+abrir(); ponerIdioma(G.idioma || idiomaInicial()); volumen.musica = G.op.musica; volumen.efectos = G.op.efectos;
+// Todo dentro de una función: los WebView viejos no aceptan `await` suelto en el archivo.
+(async () => {
+const app = new Application();
+await app.init({ resizeTo: window, antialias: true, resolution: Math.min(2, devicePixelRatio || 1), autoDensity: true, background: 0x2f9fb4, preference: 'webgl', powerPreference: 'high-performance' });
+document.querySelector('#lienzo').append(app.canvas);
+// En un teléfono lento se dibuja con menos puntos antes que perder fluidez: si dos segundos seguidos van a menos de 40 cuadros, baja un escalón.
+let lentos = 0, vistos = 0; const nitidez = (r) => { app.renderer.resolution = r; app.resize(); };
+app.ticker.add((t) => { if (document.hidden || t.elapsedMS > 900) { lentos = vistos = 0; return; } vistos += t.elapsedMS; if (t.elapsedMS > 25) lentos += t.elapsedMS;
+  if (vistos > 2000) { const r = app.renderer.resolution; if (lentos > vistos * 0.75 && r > 1) nitidez(Math.max(1, r - 0.35)); lentos = vistos = 0; } });
+const control = new Control(document.querySelector('#toque')), ui = new UI(control), juego = new Juego(app, control, ui);
+let escena = null; const cambiar = (e) => { escena?.destruir(); escena = e; };
+addEventListener('pointerdown', despertar); addEventListener('keydown', despertar);
+document.addEventListener('visibilitychange', () => { callar(document.hidden); if (document.hidden) { guardar(); if (juego.escena && !juego.pausa && !juego.fin) ui.pausa(); } });
+await Promise.all([cargarBase(), prepararCabezas(datos), document.fonts.load('20px Titulo', 'aA¡'), document.fonts.load('700 20px Texto', 'aA')]);
+if (document.fonts) document.fonts.load('20px Titulo', '가').catch(() => {});
+
+const elegir = async () => { juego.cerrar(); const e = await Elegir.abrir(app, G.animal || 'coati'); cambiar(e); ui.hudEl.innerHTML = ''; tocar('portada');
+  ui.elegir(G.animal || 'coati', (a) => e.cambiar(a), (a) => { const nuevo = !G.niveles.r1a1?.hecho; G.animal = a; guardar(); ui.telon(async () => { cambiar(null); await juego.abrir(nuevo ? 'r1a1' : `r${G.mapa || 1}m`); }); }); };
+ui.alElegir = elegir;
+ui.alFinal = async () => { juego.cerrar(); ui.hudEl.innerHTML = ''; ui.limpiar(); tocar('portada'); cambiar(await Final.abrir(app, G.animal, () => { ui.poner(`<div class="portada"><i></i><div class="pie"><button class="b" id="j">${L.seguir}</button></div></div>`); ui.al('#j', () => ui.telon(async () => { cambiar(null); await juego.abrir('r8m'); })); })); };
+// La mesa de la región: `sale` recibe true si se sigue directo al próximo árbol.
+ui.verMesa = async (op, sale) => { const quien = G.animal || 'coati'; juego.cerrar(); ui.hudEl.innerHTML = ''; ui.limpiar(); tocar('mapa1'); cambiar(await Mesa.abrir(app, { ...op, animal: quien, hechos: hecho, jefe: hecho(`r${op.z}c`) })); const mesa = escena, toca = (e) => { if (!e.target.closest?.('button')) mesa.toca(e.clientX, e.clientY); }; addEventListener('pointerdown', toca); ui.pieMesa(op, (directo) => ui.telon(async () => { removeEventListener('pointerdown', toca); cambiar(null); await sale(directo); })); };
+ui.alJugar = () => {
+  if (G.animal) return ui.telon(async () => { cambiar(null); await juego.abrir(G.niveles.r1a1?.hecho ? `r${G.mapa || 1}m` : 'r1a1'); });
+  ui.telon(async () => { let ido = false; const sigue = () => { if (ido) return; ido = true; ui.telon(elegir); }; const e = await Intro.abrir(app, sigue); cambiar(e); ui.poner('<button style="position:absolute;inset:0;width:100%" aria-label="Seguir"></button>').addEventListener('click', () => { if (e.t > 0.6) sigue(); }); });
+};
+// Botón de atrás del teléfono: cierra lo que esté abierto o pone pausa; desde la portada, sale.
+if (Capacitor.isNativePlatform()) Aparato.addListener('backButton', () => {
+  if (ui.hablo) return; if (juego.escena && !juego.pausa) return ui.pausa();
+  const v = ui.capa.querySelector('#v'); if (juego.escena && v) return v.click(); if (juego.escena) return; Aparato.exitApp();
+});
+cambiar(await Portada.abrir(app, G.animal || 'coati')); ui.portada(); tocar('portada');
+if (import.meta.env.DEV || location.hash === '#prueba') Object.assign(window, { app, juego, ui, G, control });
+document.body.dataset.listo = '1';
+})();

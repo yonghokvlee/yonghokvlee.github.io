@@ -1,0 +1,10 @@
+<!doctype html><body style="margin:0;background:#222"><script type="module">
+// Las siete zonas montadas, con dos repeticiones para vigilar la union.
+const I=s=>new Promise((r,x)=>{const i=new Image;i.onload=()=>r(i);i.onerror=x;i.src='salida/'+s});
+const cv=document.createElement('canvas');cv.width=2400;cv.height=1690;document.body.append(cv);const g=cv.getContext('2d');
+for(let i=0;i<7;i++){const z=i+2,x=i%4*600,y=(i/4|0)*845;await new Promise(r=>setTimeout(r));g.save();g.beginPath();g.rect(x,y,596,841);g.clip();g.translate(x,y);
+ const f=async(n,Y,dx)=>{const im=await I(`fondo${z}/${n}.webp`);for(let X=-dx;X<600;X+=1024)g.drawImage(im,X,Y,1024,im.height/1.5)};
+ const alto=async n=>(await I(`fondo${z}/${n}.webp`)).height/1.5;
+ await f('cielo',-90,700);const hl=await alto('lejos');await f('lejos',z==7?60-147:z==5||z==8?845-hl:220,z==7?420:z==8?130:760);await f('medio',845-await alto('medio')+20,700);if(z==5||z==8)await f('techo',-20,700);const A=(await(await fetch(`salida/arbol${z}/arbol.json`)).json()).piezas;const D=async(n,x,y,s=1,r=0)=>{const p=A[n];g.save();g.translate(x,y);g.rotate(r);g.scale(s,s);g.drawImage(await I(`arbol${z}/${p.img}`),-p.px,-p.py,p.w,p.h);g.restore()};
+ await D('rama',90,330,.8,-.05);for(const Y of[-330,182])await D('tronco',60,Y);await D('raices',60,732);await D('hojas3',70,120);await D('hojas2',470,300);await D('hojas1',160,330);for(let X=0;X<600;X+=256)await D('tierra',X,772);for(let X=0;X<600;X+=512)await D('pasto',X,730);await D('arbusto',420,734);g.restore()}
+document.title='ok'</script>

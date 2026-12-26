@@ -1,0 +1,140 @@
+{
+ "figura": "cangrejo",
+ "unidad": "1 = 1 px del juego; imagenes a 3x",
+ "partes": {
+  "pata_1": {
+   "img": "pata_1.webp",
+   "w": 16,
+   "h": 21.67,
+   "px": 13,
+   "py": 5.67,
+   "x": -15.5,
+   "y": -1.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 0
+  },
+  "pata_3": {
+   "img": "pata_3.webp",
+   "w": 16,
+   "h": 21,
+   "px": 2.33,
+   "py": 5.33,
+   "x": 15.5,
+   "y": -1.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 0
+  },
+  "pata_2": {
+   "img": "pata_2.webp",
+   "w": 19.33,
+   "h": 22,
+   "px": 16.5,
+   "py": 6,
+   "x": -22,
+   "y": -1.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 0.1
+  },
+  "pata_4": {
+   "img": "pata_4.webp",
+   "w": 19,
+   "h": 21,
+   "px": 2.17,
+   "py": 5.33,
+   "x": 22,
+   "y": -1.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 0.1
+  },
+  "brazo_i": {
+   "img": "brazo_i.webp",
+   "w": 34,
+   "h": 47,
+   "px": 30,
+   "py": 39.67,
+   "x": -31.5,
+   "y": -16.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "brazo_d": {
+   "img": "brazo_d.webp",
+   "w": 34,
+   "h": 47,
+   "px": 3.67,
+   "py": 39.67,
+   "x": 31.5,
+   "y": -16.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "sombrilla": {
+   "img": "sombrilla.webp",
+   "w": 52.67,
+   "h": 49.67,
+   "px": 26.5,
+   "py": 49.5,
+   "x": 0,
+   "y": -36,
+   "rot": -0.12,
+   "padre": "cuerpo",
+   "z": 3
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 81.33,
+   "h": 67.67,
+   "px": 40.5,
+   "py": 61.17,
+   "x": 0,
+   "y": -11.5,
+   "rot": 0,
+   "padre": null,
+   "z": 4
+  }
+ },
+ "cara_en": "cuerpo",
+ "caras": {
+  "normal": {
+   "img": "cara_normal.webp",
+   "w": 63,
+   "h": 46,
+   "px": 31.5,
+   "py": 57.17
+  },
+  "parpadeo": {
+   "img": "cara_parpadeo.webp",
+   "w": 63,
+   "h": 38,
+   "px": 31.5,
+   "py": 49.17
+  },
+  "feliz": {
+   "img": "cara_feliz.webp",
+   "w": 64.33,
+   "h": 51,
+   "px": 32.17,
+   "py": 55.5
+  },
+  "guau": {
+   "img": "cara_guau.webp",
+   "w": 63,
+   "h": 58,
+   "px": 31.5,
+   "py": 64.5
+  },
+  "dormido": {
+   "img": "cara_dormido.webp",
+   "w": 63,
+   "h": 37,
+   "px": 31.5,
+   "py": 48.17
+  }
+ }
+}

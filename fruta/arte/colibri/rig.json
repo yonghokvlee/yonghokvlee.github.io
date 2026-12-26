@@ -1,0 +1,164 @@
+{
+ "figura": "colibri",
+ "unidad": "1 = 1 px del juego; imagenes a 3x",
+ "partes": {
+  "cola": {
+   "img": "cola.webp",
+   "w": 40.67,
+   "h": 30.33,
+   "px": 31.83,
+   "py": 5.67,
+   "x": -11,
+   "y": -11,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 0
+  },
+  "ala_d": {
+   "img": "ala_d.webp",
+   "w": 39.67,
+   "h": 32,
+   "px": 33.33,
+   "py": 25.5,
+   "x": 7.5,
+   "y": -32.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "pie_i": {
+   "img": "pie_i.webp",
+   "w": 12.33,
+   "h": 14,
+   "px": 4.5,
+   "py": 4.17,
+   "x": -3,
+   "y": 1.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "pie_d": {
+   "img": "pie_d.webp",
+   "w": 12.33,
+   "h": 14,
+   "px": 4.33,
+   "py": 4.17,
+   "x": 4.5,
+   "y": 1.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 35.67,
+   "h": 45,
+   "px": 17.17,
+   "py": 39,
+   "x": 0,
+   "y": -10,
+   "rot": 0,
+   "padre": null,
+   "z": 4
+  },
+  "morral": {
+   "img": "morral.webp",
+   "w": 35.67,
+   "h": 36.33,
+   "px": 20,
+   "py": 14,
+   "x": -2.5,
+   "y": -20,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 5
+  },
+  "ala_i": {
+   "img": "ala_i.webp",
+   "w": 40,
+   "h": 32,
+   "px": 33.67,
+   "py": 25.5,
+   "x": -7.5,
+   "y": -32.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 6
+  },
+  "pico": {
+   "img": "pico.webp",
+   "w": 51.67,
+   "h": 13,
+   "px": 5.5,
+   "py": 5.67,
+   "x": 23,
+   "y": -16.5,
+   "rot": 0,
+   "padre": "cabeza",
+   "z": 6.5
+  },
+  "cabeza": {
+   "img": "cabeza.webp",
+   "w": 57,
+   "h": 62.67,
+   "px": 28.17,
+   "py": 55.5,
+   "x": 1,
+   "y": -31.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 7
+  },
+  "gorra": {
+   "img": "gorra.webp",
+   "w": 55,
+   "h": 25.33,
+   "px": 21.17,
+   "py": 15.5,
+   "x": -1,
+   "y": -37,
+   "rot": 0,
+   "padre": "cabeza",
+   "z": 8
+  }
+ },
+ "cara_en": "cabeza",
+ "caras": {
+  "normal": {
+   "img": "cara_normal.webp",
+   "w": 50,
+   "h": 29.33,
+   "px": 22.5,
+   "py": 31.5
+  },
+  "parpadeo": {
+   "img": "cara_parpadeo.webp",
+   "w": 50,
+   "h": 21.33,
+   "px": 22.5,
+   "py": 23.5
+  },
+  "feliz": {
+   "img": "cara_feliz.webp",
+   "w": 51.33,
+   "h": 36.67,
+   "px": 23.17,
+   "py": 30.17
+  },
+  "guau": {
+   "img": "cara_guau.webp",
+   "w": 50,
+   "h": 43.67,
+   "px": 22.5,
+   "py": 38.83
+  },
+  "dormido": {
+   "img": "cara_dormido.webp",
+   "w": 54,
+   "h": 21.33,
+   "px": 22.5,
+   "py": 22.5
+  }
+ }
+}

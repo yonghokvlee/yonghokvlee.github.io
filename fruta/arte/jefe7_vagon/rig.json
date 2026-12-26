@@ -1,0 +1,54 @@
+{
+ "figura": "jefe7_vagon",
+ "unidad": "1 = 1 px del juego; imagenes a 2x",
+ "partes": {
+  "carga": {
+   "img": "carga.webp",
+   "w": 79.5,
+   "h": 34,
+   "px": 38,
+   "py": 23,
+   "x": 0,
+   "y": -27.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 131.5,
+   "h": 47.5,
+   "px": 65.5,
+   "py": 37.5,
+   "x": 0,
+   "y": -20,
+   "rot": 0,
+   "padre": null,
+   "z": 2
+  },
+  "rueda_1": {
+   "img": "rueda_1.webp",
+   "w": 29.5,
+   "h": 29.5,
+   "px": 14.5,
+   "py": 14,
+   "x": -24,
+   "y": 7.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 5
+  },
+  "rueda_2": {
+   "img": "rueda_2.webp",
+   "w": 29.5,
+   "h": 29.5,
+   "px": 14.5,
+   "py": 14,
+   "x": 24,
+   "y": 7.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 5
+  }
+ }
+}

@@ -1,0 +1,10 @@
+<!doctype html><body style="margin:0"><script type="module">
+// Frutas al tamano de un telefono de 320 px sobre tronco, cielo y fondo de cada zona. ?halo=1 dibuja el halo claro.
+const I=s=>new Promise((r,x)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src='salida/'+s});const J=async f=>(await fetch('salida/'+f)).json();
+const E=.516*2,Fr=(await J('frutas/frutas.json')).items;const cv=document.createElement('canvas');cv.width=1700;cv.height=8*150;document.body.append(cv);const g=cv.getContext('2d');
+const N=Object.keys(Fr);for(const n of N)Fr[n].i=await I('frutas/'+Fr[n].img);
+for(let z=1;z<=8;z++){const y=(z-1)*150;g.save();g.beginPath();g.rect(0,y,1700,148);g.clip();g.translate(0,y);const c=await I(`fondo${z}/cielo.webp`),m=await I(`fondo${z}/${z==1?'selva':'medio'}.webp`),t=await I(`arbol${z==1?'':z}/tronco.webp`);
+ for(let x=0;x<1700;x+=1024*E)g.drawImage(c,x,-250,1024*E,c.height/1.5*E);for(let x=0;x<1700;x+=1024*E)g.drawImage(m,x,-m.height/1.5*E*.55+90,1024*E,m.height/1.5*E);
+ g.save();g.translate(0,75);g.rotate(-Math.PI/2);for(let k=0;k<4;k++)g.drawImage(t,0-20,k*512*E,160*E*.55,512*E);g.restore();
+ N.forEach((n,i)=>{for(const Y of [12,82]){const f=Fr[n];g.drawImage(f.i,30+i*83-f.px*E,Y+0-f.py*E+4,f.w*E,f.h*E)}});g.restore()}
+document.title='ok'</script>

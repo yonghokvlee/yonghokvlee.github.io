@@ -1,0 +1,63 @@
+{
+ "unidad": "1 = 1 px del juego; imagenes a 2x",
+ "nota": "franjas: py = altura media de la superficie; color_bajo = color para seguir rellenando debajo",
+ "piezas": {
+  "agua": {
+   "img": "agua.webp",
+   "w": 512,
+   "h": 96,
+   "px": 0,
+   "py": 18,
+   "repite": "x",
+   "color_bajo": "rgba(38,150,190,.78)"
+  },
+  "lava": {
+   "img": "lava.webp",
+   "w": 512,
+   "h": 96,
+   "px": 0,
+   "py": 19,
+   "repite": "x",
+   "color_bajo": "#d8321e"
+  },
+  "niebla": {
+   "img": "niebla.webp",
+   "w": 512,
+   "h": 96,
+   "px": 0,
+   "py": 20,
+   "repite": "x",
+   "color_bajo": "rgba(226,240,240,.8)"
+  },
+  "espina": {
+   "img": "espina.webp",
+   "w": 120,
+   "h": 50,
+   "px": 0,
+   "py": 50,
+   "repite": "x"
+  },
+  "cuerda": {
+   "img": "cuerda.webp",
+   "w": 16,
+   "h": 64,
+   "px": 8,
+   "py": 0,
+   "repite": "y"
+  },
+  "burbuja": {
+   "img": "burbuja.webp",
+   "w": 30.5,
+   "h": 30.5,
+   "px": 15,
+   "py": 15
+  },
+  "viento": {
+   "img": "viento.webp",
+   "w": 140.5,
+   "h": 45,
+   "px": 76,
+   "py": 30
+  }
+ }
+}

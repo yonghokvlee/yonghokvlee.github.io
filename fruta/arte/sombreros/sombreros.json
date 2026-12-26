@@ -1,0 +1,172 @@
+{
+ "unidad": "1 = 1 px del juego; imagenes a 3x",
+ "nota": "px,py = centro de la base. En cada animal: lugar desde el eje de cabeza, giro y escala; z 9 dentro de cabeza",
+ "piezas": {
+  "cascara_banana": {
+   "img": "cascara_banana.webp",
+   "w": 60.67,
+   "h": 41.67,
+   "px": 29.83,
+   "py": 30.33,
+   "zona": 1
+  },
+  "concha": {
+   "img": "concha.webp",
+   "w": 52,
+   "h": 37.67,
+   "px": 25.83,
+   "py": 31,
+   "zona": 1
+  },
+  "gafas_vuelo": {
+   "img": "gafas_vuelo.webp",
+   "w": 63,
+   "h": 20.33,
+   "px": 31.5,
+   "py": 11.33,
+   "zona": 2
+  },
+  "molinillo": {
+   "img": "molinillo.webp",
+   "w": 49,
+   "h": 45,
+   "px": 24.5,
+   "py": 38,
+   "zona": 2
+  },
+  "gafas_agua": {
+   "img": "gafas_agua.webp",
+   "w": 64,
+   "h": 50.33,
+   "px": 31.5,
+   "py": 39.67,
+   "zona": 3
+  },
+  "barquito": {
+   "img": "barquito.webp",
+   "w": 60.33,
+   "h": 41.33,
+   "px": 29.83,
+   "py": 32.67,
+   "zona": 3
+  },
+  "luciernagas": {
+   "img": "luciernagas.webp",
+   "w": 45.33,
+   "h": 43.67,
+   "px": 22.5,
+   "py": 34.67,
+   "zona": 4
+  },
+  "luna": {
+   "img": "luna.webp",
+   "w": 54,
+   "h": 46,
+   "px": 27.17,
+   "py": 39,
+   "zona": 4
+  },
+  "nube": {
+   "img": "nube.webp",
+   "w": 56,
+   "h": 41,
+   "px": 28.17,
+   "py": 30,
+   "zona": 5
+  },
+  "nido": {
+   "img": "nido.webp",
+   "w": 62.33,
+   "h": 32.33,
+   "px": 30.83,
+   "py": 25,
+   "zona": 5
+  },
+  "toldo": {
+   "img": "toldo.webp",
+   "w": 60.67,
+   "h": 35,
+   "px": 29.83,
+   "py": 29.67,
+   "zona": 6
+  },
+  "foquitos": {
+   "img": "foquitos.webp",
+   "w": 69,
+   "h": 30,
+   "px": 34.5,
+   "py": 24,
+   "zona": 6
+  },
+  "volcan": {
+   "img": "volcan.webp",
+   "w": 55.67,
+   "h": 55,
+   "px": 27.83,
+   "py": 48,
+   "zona": 7
+  },
+  "corona_pina": {
+   "img": "corona_pina.webp",
+   "w": 49.33,
+   "h": 40,
+   "px": 24.5,
+   "py": 33,
+   "zona": 7
+  },
+  "corona_flores": {
+   "img": "corona_flores.webp",
+   "w": 68.33,
+   "h": 28.67,
+   "px": 34.17,
+   "py": 16.67,
+   "zona": 8
+  },
+  "canastita": {
+   "img": "canastita.webp",
+   "w": 50.33,
+   "h": 45,
+   "px": 25.17,
+   "py": 37.67,
+   "zona": 8
+  }
+ },
+ "cabezas": {
+  "coati": {
+   "x": 1,
+   "y": -50.5,
+   "rot": 0.02,
+   "escala": 0.9
+  },
+  "capibara": {
+   "x": -4,
+   "y": -51,
+   "rot": -0.02,
+   "escala": 0.92
+  },
+  "rana": {
+   "x": -15.5,
+   "y": -54.5,
+   "rot": -0.16,
+   "escala": 0.6
+  },
+  "jaguar": {
+   "x": 0,
+   "y": -49,
+   "rot": 0,
+   "escala": 0.95
+  },
+  "armadillo": {
+   "x": -1,
+   "y": -50.5,
+   "rot": 0.02,
+   "escala": 0.86
+  },
+  "perezoso": {
+   "x": 0,
+   "y": -49.5,
+   "rot": 0,
+   "escala": 0.95
+  }
+ }
+}

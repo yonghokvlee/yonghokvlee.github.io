@@ -1,0 +1,80 @@
+{
+ "figura": "cohete",
+ "unidad": "1 = 1 px del juego; imagenes a 2x",
+ "partes": {
+  "fuego": {
+   "img": "fuego.webp",
+   "w": 51.5,
+   "h": 41.5,
+   "px": 56,
+   "py": 20.5,
+   "x": -53.5,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 0
+  },
+  "hojas": {
+   "img": "hojas.webp",
+   "w": 42.5,
+   "h": 39.5,
+   "px": 29.5,
+   "py": 19,
+   "x": -45,
+   "y": 0,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 1
+  },
+  "cuerpo": {
+   "img": "cuerpo.webp",
+   "w": 107.5,
+   "h": 56,
+   "px": 49.5,
+   "py": 27,
+   "x": 0,
+   "y": -37.5,
+   "rot": 0,
+   "padre": null,
+   "z": 3
+  },
+  "silla": {
+   "img": "silla.webp",
+   "w": 39.5,
+   "h": 40,
+   "px": 19.5,
+   "py": 4,
+   "x": 0,
+   "y": -22.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 4
+  },
+  "manija": {
+   "img": "manija.webp",
+   "w": 11.5,
+   "h": 30.5,
+   "px": 6,
+   "py": 27,
+   "x": 23,
+   "y": -20.5,
+   "rot": 0,
+   "padre": "cuerpo",
+   "z": 6
+  }
+ },
+ "asiento": {
+  "nota": "pies del animal desde el eje de cuerpo; el animal va con z 5",
+  "x": 1.5,
+  "y": -15.5
+ },
+ "extra": {
+  "vapor": {
+   "img": "vapor.webp",
+   "w": 38,
+   "h": 27.5,
+   "px": 19,
+   "py": 16.5
+  }
+ }
+}
