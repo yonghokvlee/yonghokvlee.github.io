@@ -45,11 +45,13 @@ export async function actuar(k) {
 const tapa = (l, html, cl = "") => { const e = $(`.mitad.l${l} .tapa`); e.className = "tapa " + cl; e.innerHTML = html; e.hidden = !html; };
 /** Un aviso en la barra del tiempo, de cara al lado l: así nunca tapa una carta. */
 const avisa = (l, x, ms) => { const e = $(".tiempo"); if (!e) return; e.dataset.x = x; e.className = `tiempo avisa a${l}`; clearTimeout(quita); quita = setTimeout(() => { e.className = "tiempo"; }, ms); }; let quita = 0;
+/** Ya hay resultado: la barra se queda callada. */
+const calla = () => { clearTimeout(quita); const e = $(".tiempo"); if (e) e.className = "tiempo"; };
 /** El lado que no actúa ve su cartón a media luz y no puede tocarlo hasta que se acabe la ventaja. */
 const aguarda = () => { const o = 1 - G.act, e = $(".tiempo"); tapa(o, espera ? "<i></i>" : "", "robo"); if (e && espera) { e.dataset.x = X.T.robenla; e.className = `tiempo falta a${o}`; } if (!espera && !G.fuera[G.act]) { M.nota(67, 1); N.vibra(); avisa(o, X.T.roben, 1600); } };
 /** Le toca actuar al otro lado: el botón queda viendo hacia ellos. */
 const siguiente = () => { pasa(G); const l = G.act; $(".medianera").innerHTML = equis("salirGestos"); tapa(l, `${ficha(l)}<b>${X.T.lesToca}</b><small>${X.T.otraPersona}</small><button class="btn" data-a="verGestos">${X.T.tomarlo}</button>`, "toca"); tapa(1 - l, ""); };
-const nadie = async (t, x) => { listo = false; clearInterval(reloj); M.parar(); V.efecto("pierde"); for (const l of [0, 1]) tapa(l, `<b>${x}</b>`, "fue"); await destapa(G.k, null, t); if (t === turno) siguiente(); };
+const nadie = async (t, x) => { listo = false; calla(); clearInterval(reloj); M.parar(); V.efecto("pierde"); for (const l of [0, 1]) tapa(l, `<b>${x}</b>`, "fue"); await destapa(G.k, null, t); if (t === turno) siguiente(); };
 /** La carta que era cae en medio, grande, para los dos lados; después vuela a la casilla de quien la ganó. */
 async function destapa(k, l, t) {
   const id = G.car[k], c = document.createElement("div"); c.className = "gran"; c.innerHTML = `<div class="carta${osc(id)}" style="--papel:${PAPEL[id]}"><div class="fig">${X.img(id, false)}</div><div class="nom">${solo(id)}</div></div>`; $(".mesa2").append(c); if (l === 1) c.classList.add("alla"); M.golpe("carta"); const voz = V.decir(["n" + POR[id].n]);
@@ -64,7 +66,7 @@ export async function tocar(l, p) {
     V.efecto("no"); N.vibra(false); e.classList.add("mal"); tapa(l, `<b>${T.noEra}</b><small>${T.quedaViendo}</small>`, "no"); quedan = Math.min(quedan, APURO * 1000); if (espera) { espera = 0; aguarda(); } if (!r.nadie) { avisa(1 - l, T.soloUstedes(APURO), 2600); }
     if (r.nadie) { listo = false; clearInterval(reloj); await dormir(700); if (t === turno) nadie(t, T.deNadie); } return;
   }
-  listo = false; clearInterval(reloj); M.parar(); M.nota(76, 1.2); M.nota(81, 1.2); N.vibra(true); e.classList.add("bien"); tapa(l, `${ficha(l)}<b>${T.esa}</b>`, "si fue"); tapa(1 - l, `<b>${T.ganaron}</b>`, "fue");
+  listo = false; calla(); clearInterval(reloj); M.parar(); M.nota(76, 1.2); M.nota(81, 1.2); N.vibra(true); e.classList.add("bien"); tapa(l, `${ficha(l)}<b>${T.esa}</b>`, "si fue"); tapa(1 - l, `<b>${T.ganaron}</b>`, "fue");
   await destapa(r.k, l, t); if (t !== turno) return; tapa(0, ""); tapa(1, ""); if (r.gana) return gana(l, r, t); siguiente();
 }
 async function gana(l, r, t) {
