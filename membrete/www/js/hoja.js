@@ -69,7 +69,7 @@ export function acomodar(d, neg) {
     zn = 'neg'; if (!datos.length && nl.length === 1) q = B / 2 + z * .34; nl.forEach((s, i) => tx(M, q + i * z * 1.06, s, neg.letra, z, '#ffffff'));
     let yy = (datos.length ? base : 0) + 7; for (const s of datos) { yy += 16; tx(M, yy, s, 'R', 12, SOBRE); }
     if (lg) { const w = lg.w * k, alto = lg.h * k; re(X - w - 14, B / 2 - alto / 2 - 7, w + 14, alto + 14, '#ffffff'); p.push({ t: 'i', x: X - w - 7, y: B / 2 - alto / 2, w, h: alto, src: lg.src }); }
-    zn = 'fecha'; y = B + 27; tx(M, y, numero, 'S', 12.5); tx(X, y, fecha(d.fecha, d.idioma), 'R', 11.5, GRIS, 'r');
+    zn = 'fecha'; y = B + 27; tx(M, y, numero, 'S', 12.5); tx(X, y, fecha(d.revF || d.fecha, d.idioma), 'R', 11.5, GRIS, 'r');
   }
   const nueva = () => { p.H = Math.max(ALMAX, Math.ceil(y + PIE + 6)); p = []; pags.push(p); zn = 'neg'; tx(M, 34, una(neg.nombre || '', X - M - medir(numero, 'S', 11.5) - 20, 11.5), 'R', 11.5, GRIS); zn = 'fecha'; tx(X, 34, numero, 'S', 11.5, TX, 'r'); zn = ''; ln(M, 46, X, 1.5, color); y = 46; };
   const tope = ALMAX - PIE, estira = 1300 - PIE; // la última hoja puede alargarse: mejor eso que otra hoja casi vacía
@@ -103,7 +103,7 @@ export function acomodar(d, neg) {
       if (T.desc) { zn = 'desc'; for (const [a, b] of [[L.sub, $(T.sub)], [d.descp ? `${L.descu} (${pct(d.descp, d.idioma)})` : L.descu, $(-T.desc)]]) { y += 20; tx(M, y, a, 'R', 12.5, GRIS); tx(X, y, b, 'R', 13, TX, 'r'); } y += 4; }
       zn = 'tot'; y += 38; const st = $(T.total); tx(M, y, L.total, 'S', 15); tx(X, y, st, 'TN', cabe(st, 'TN', 34, X - M - medir(L.total, 'S', 15) - 18), color, 'r');
       if (ant) { zn = 'ant'; y += 26; tx(M, y, c.ant.m ? L.ant : `${L.ant} (${pct(c.ant, d.idioma)})`, 'R', 12.5); tx(X, y, $(T.anticipo), 'S', 13.5, TX, 'r'); if (resta) { y += 20; tx(M, y, L.resto, 'R', 12.5, GRIS); tx(X, y, $(resta), 'R', 13, GRIS, 'r'); } }
-      if (d.reci) { zn = 'reci'; y += 26; tx(M, y, L.antes, 'R', 12.5, GRIS); tx(X, y, $(d.reci), 'R', 13, GRIS, 'r'); if (falta) { y += 20; tx(M, y, falta > 0 ? L.saldo : L.favor, 'S', 12.5); tx(X, y, $(Math.abs(falta)), 'S', 13.5, TX, 'r'); } }
+      if (d.reci) { zn = 'reci'; y += 26; tx(M, y, d.reciF ? L.reciAl(fecha(d.reciF, d.idioma)) : L.antes, 'R', 12.5, GRIS); tx(X, y, $(d.reci), 'R', 13, GRIS, 'r'); if (falta) { y += 20; tx(M, y, falta > 0 ? L.saldo : L.favor, 'S', 12.5); tx(X, y, $(Math.abs(falta)), 'S', 13.5, TX, 'r'); } }
       y = y0 + panel;
       // Condiciones, nota, cuenta y firma van siempre juntas
       if (y + cs.reduce((a, k) => a + partir(k[1], 'S', 12.5, X - M - 128).length * 16.5 + 12, 0) + nt.length * 17 + cu.length * 17 + hf + sig.length * 17 + 60 > estira) nueva();

@@ -7,7 +7,7 @@ const plazoSano = (k, v) => k === 'ant' ? typeof v === 'number' && v > 0 && v <=
 // Lo secundario que no se entienda se quita, para que la hoja abra. Devuelve si quitó algo que sale en la hoja
 function alisar(d) {
   let toco = false; for (const k of Object.keys(d.c)) if (d.c[k] != null && !plazoSano(k, d.c[k])) { delete d.c[k]; toco = true; }
-  if (d.hist) d.hist = Array.isArray(d.hist) ? d.hist.filter(x => { try { return sana(JSON.parse(x.h)); } catch { return false; } }) : [];
+  if (d.hist) { const n = d.hist.length; d.hist = Array.isArray(d.hist) ? d.hist.filter(x => { try { return sana(JSON.parse(x.h)); } catch { return false; } }) : []; if (d.hist.length !== n) toco = true; }
   if (d.fotos && !(Array.isArray(d.fotos) && d.fotos.every(k => typeof k === 'string'))) delete d.fotos;
   if (d.acepta && !Array.isArray(d.acepta.tr)) d.acepta = null;
   return toco;
