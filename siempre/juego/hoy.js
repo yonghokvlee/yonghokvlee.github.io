@@ -1,13 +1,13 @@
 // La bolsa de hoy: una sola lista por día, igual para todos. Se vale aplastar; cuenta cuántas cosas caben antes de amarrar.
 import { S, W, x, I, lim, rebote, dib, txt, caja, boton, chispas, borde } from './lienzo.js';
-import { BOLSAS, DIAS, dia, bolsaDe, quedan } from './diario.js';
+import { BOLSAS, DIAS, dia, bolsaDe, quedan, mejor, linda } from './diario.js';
 export * from './diario.js';
 const BX = W / 2;
 let h = null;
 export const actual = () => h;
 export function abrir(a, { C, L, sil, IDI, res = null }) {
   const d = dia();
-  h = { a, d, C, L, sil, IDI, res, t: 0, b: bolsaDe(d), man: bolsaDe(d + 1) };
+  h = { a, d, C, L, sil, IDI, res, t: 0, b: bolsaDe(d, Math.min(BOLSAS - 1, BOLSAS - quedan(a, d))), man: bolsaDe(d + 1) };
 }
 const nombre = d =>
   new Intl.DateTimeFormat({ es: 'es-GT', en: 'en', ko: 'ko' }[h.IDI], { weekday: 'narrow', timeZone: 'UTC' }).format(new Date(d * 864e5));
@@ -64,45 +64,53 @@ export function cuadro(dt, T) {
   for (let i = 0; i < DIAS; i++) {
     const k = d - DIAS + 1 + i,
       v = a[k],
+      li = linda(v),
       px = 45 + i * 50;
-    bolsita(px, 133, 37, v, k === d ? '#ffd23f' : v?.[0] ? '#7fdcf0' : '#6b5a80');
+    bolsita(px, 133, 37, [0, 0, li?.[1]], k === d ? '#ffd23f' : v?.[0] ? '#7fdcf0' : '#6b5a80');
     txt(nombre(k), px, 95, 13, k === d ? '#ffd23f' : '#cbbfe0', { g: 0 });
     if (v?.[0]) txt('' + v[0], px, 167, 20, '#fff');
   }
-  if (res) {
-    // cómo le fue en la última
-    dib(`g-${b.q}-${res.n ? 'feliz' : 'boca'}`, BX, res.n ? 396 - Math.abs(Math.sin(T * 6)) * 10 : 540, res.n ? 190 : 270, { ay: 1 });
-    if (!res.n) caja(30, 526, W - 60, 72, 24, '#fff6e4');
-    if (res.n) bolsita(BX, 462, 210 * e(0.1), [res.n, 0, res.dib], '#1b86b8');
-    if (res.n) txt('' + res.n, BX + 118, 380, 78 * e(0.4), '#ffd23f');
-    txt(res.n ? (res.rec ? L.rec : L.caben(res.n)) : L.trono0, BX, res.n ? 592 : 562, 30, res.n ? '#fff' : '#2a1c3a', {
-      e: e(0.5),
-      g: res.n ? 6 : 0,
-    });
-    if (res.rec && !h.f && h.t > 0.5) {
-      h.f = 1;
+  // las tres de hoy
+  const usadas = BOLSAS - q;
+  for (let i = 0; i < BOLSAS; i++) {
+    const v = hoy?.[2]?.[i],
+      px = 75 + i * 120,
+      ult = res && i === usadas - 1,
+      k = ult ? e(0.15) : 1;
+    if (i >= usadas) dib(`g-${bolsaDe(d, i).q}-normal`, px, 262, 74, { ay: 1 });
+    bolsita(px, 290, 92 * k, [0, 0, v?.[1]], i === usadas ? '#ffd23f' : i < usadas ? '#1b86b8' : '#8d7ba6');
+    if (i >= usadas) txt(`${i + 1}`, px, 290, 34, i === usadas ? '#ffd23f' : '#cbbfe0', { g: 0 });
+    if (v) txt(`${v[0]}`, px + 34, 330, 40 * (ult ? e(0.45) : 1), v[1] ? '#fff' : '#ff8a6b');
+  }
+  const tot = hoy?.[0] || 0,
+    re = mejor(a, d);
+  const lema = [usadas && L.total3(tot), res?.rec && re ? L.rec : re && L.mejor(re)].filter(Boolean).join('  ·  ');
+  if (lema) txt(lema, BX, 374, 23, '#ffd23f', { e: res ? e(0.6) : 1 });
+  if (res && !h.f && h.t > 0.5) {
+    h.f = 1;
+    S.moneda();
+    if (res.rec && re) {
       S.fiesta();
-      chispas(BX, 420, 70, { v: 620, d: 1.4 });
+      chispas(BX, 380, 70, { v: 620, d: 1.4 });
     }
-  } else {
-    dib(`g-${b.q}-normal`, BX, 452, 236 * e(0.1), { ay: 1, sy: 1 + 0.012 * Math.sin(T * 4) });
-    caja(30, 440, W - 60, 128, 24, '#fff6e4');
-    b.l.slice(0, 4).forEach((k, i) => {
-      const s = sil(k);
-      dib(C[k][0], 78 + i * 78, 484, ((s.w * 62) / Math.max(s.w, s.h)) * e(0.25 + i * 0.07), { r: Math.sin(T * 3 + i) * 0.06 });
-    });
-    txt(L.cuantas, BX, 540, 22, '#2a1c3a', { g: 0 });
   }
   if (q) {
+    dib(`g-${b.q}-${res?.trono ? 'boca' : usadas ? 'feliz' : 'normal'}`, BX, 530, 116 * e(0.1), { ay: 1, sy: 1 + 0.012 * Math.sin(T * 4) });
+    caja(30, 502, W - 60, 112, 24, '#fff6e4');
+    b.l.slice(0, 4).forEach((k, i) => {
+      const s = sil(k);
+      dib(C[k][0], 78 + i * 78, 542, ((s.w * 58) / Math.max(s.w, s.h)) * e(0.25 + i * 0.07), { r: Math.sin(T * 3 + i) * 0.06 });
+    });
+    txt(res?.trono ? L.mitad(res.n) : L.cuantas, BX, 593, 21, '#2a1c3a', { g: 0 });
     x.save();
-    x.translate(BX, 664);
+    x.translate(BX, 676);
     x.scale(e(0.4), e(0.4));
     boton(-140, -38, 280, 76, '#ffd23f', '#c98a10');
-    txt(hoy?.[1] ? L.otra : L.jugar, 0, 0, 33, '#2a1c3a', { g: 0 });
+    txt(L.jugar, 0, 0, 33, '#2a1c3a', { g: 0 });
     x.restore();
-    for (let i = 0; i < BOLSAS; i++) bolsita(BX + (i - 1) * 34, 722, 22, null, i < q ? '#ffd23f' : '#6b5a80');
   } else {
     // mañana: quién viene y con qué
+    if (res?.trono) txt(L.mitad(res.n), BX, 446, 24, '#ff8a6b');
     caja(30, 614, W - 60, 92, 24, '#fff6e4');
     dib(`g-${h.man.q}-feliz`, 84, 706, 100, { ay: 1 });
     const s = sil(h.man.l[0]);
@@ -114,7 +122,7 @@ export function cuadro(dt, T) {
 export const toca = (px, py) => {
   if (h.t < 0.5) return null;
   if (py > 732) return 'sale';
-  if (quedan(h.a, h.d) && Math.abs(py - 664) < 46 && Math.abs(px - BX) < 145) return 'juega';
+  if (quedan(h.a, h.d) && Math.abs(py - 676) < 46 && Math.abs(px - BX) < 145) return 'juega';
   return null;
 };
 // El botón de la portada: quien viene hoy, asomado.
@@ -130,6 +138,6 @@ export function botonPortada(a, L, T, { C, sil }) {
   dib(C[b.l[0]][0], 32, -40, (s.w * 40) / Math.max(s.w, s.h));
   caja(-56, -20, 112, 42, 14, '#b9aec6');
   caja(-56, -24, 112, 42, 14, q ? '#ffd23f' : '#fff');
-  txt(q ? L.hoyCorto : `${a[d]?.[0] || 0}`, 0, -3, 21, '#2a1c3a', { g: 0 });
+  txt(q ? L.hoyCorto : `${a[d]?.[0] || 0} ✓`, 0, -3, 21, '#2a1c3a', { g: 0 });
   x.restore();
 }

@@ -11,11 +11,12 @@ export const prestar = a => {
 export const nueva = g => {
   g.gi = g.mm === 'gira' ? { a: 0, gira: 0 } : null;
   g.sa = g.mm === 'salta' ? { h: 0, v: 0, gasta: 0, n: 0 } : null;
+  g.pi = g.mm === 'pica' ? { hoyos: [], seca: 0, baja: 0 } : null;
   g.ti = g.mm === 'tira' ? { vuela: [], otra: 2, pedida: 1, t: 0 } : null;
 };
 export const volando = g => (g.ti ? g.ti.vuela.length : 0);
 const lista = g => g.fase === 'mete' && !A.faltan() && !g.cinta.length && !g.viaje;
-export const manda = g => (g.gi || g.sa) && lista(g); // aquí no se empuja con la mano
+export const manda = g => (g.gi || g.sa || (g.pi && !g.pi.seca)) && lista(g); // aquí no se empuja con la mano
 // Una cosa más: se destuerce el cuello.
 export function abre(g) {
   if (g.gi) g.gi.a = g.gi.pide = 0;
@@ -26,6 +27,7 @@ export function abre(g) {
 export function baja(g, px, py) {
   if (!manda(g)) return false;
   g.toco = 1;
+  if (g.pi) return (picar(g, px, py), true);
   if (g.gi) {
     g.gi.dedo = { px, py, an: null };
     g.gi.abajo = 1;
@@ -149,7 +151,7 @@ function torcer(g, dt) {
   q.fuerza = lim(q.vel / puede, 0, 1.6);
   if (q.fuerza > 1) {
     A.sufre(dt * (q.fuerza - 0.6) * 1.3);
-    q.mal = (q.mal || 0) + dt * (q.fuerza - 0.7) * 2.4;
+    q.mal = (q.mal || 0) + dt * (q.fuerza - 0.7) * 1.5;
     if (q.mal > 1) {
       q.mal = q.pide = q.vel = 0;
       q.dedo = null;
@@ -180,6 +182,89 @@ function torcer(g, dt) {
   if (q.a >= 1) {
     q.dedo = null;
     A.cupo();
+  }
+}
+// ---- picar la bolsa con agua ----
+const HOYOS = 5;
+function picar(g, px, py) {
+  const q = g.pi,
+    an = g.w.ancho - 6;
+  if (py < g.boca - 20 || py > PISO + 30 || Math.abs(px - BX) > an + 40) return;
+  px = lim(px, BX - an, BX + an);
+  py = lim(py, g.boca + 10, PISO - 16);
+  if (py < g.w.agua + 6) return S.toc(); // ahí ya no hay agua
+  q.hoyos.push({ x: px, y: py, t: 0 });
+  S.pito?.();
+  S.chorro();
+  temblar(5);
+  navigator.vibrate?.(15);
+  chispas(px, py, 14, { v: 260, c: ['#8fdcff', '#ffffff'], gota: 1 });
+  A.pincha(px, py);
+  if (q.hoyos.length > HOYOS) {
+    q.hoyos.length = 2;
+    A.rasgar();
+  }
+}
+function vaciar(g, dt) {
+  const q = g.pi;
+  if (!q || q.seca || g.fase !== 'mete') return;
+  let v = 0;
+  for (const h of q.hoyos) {
+    h.t += dt;
+    h.sale = lim(((h.y > PISO - 120 ? PISO - 16 : h.y) - g.w.agua) / 150, 0, 1); // un hoyo de abajo la vacía toda
+    if (h.sale > 0) v += 14 + 62 * h.sale;
+  }
+  q.corre = v;
+  const fin = PISO - 56;
+  if (g.w.agua < fin && v) {
+    g.w.agua += Math.min(150, v) * dt;
+    q.baja += Math.min(150, v) * dt;
+    if ((q.gl = (q.gl || 0) - dt) < 0) {
+      q.gl = 0.22;
+      S.soplo?.();
+    }
+  } else if (g.w.agua >= fin) q.baja += 70 * dt; // ya vacía, el plástico se pega
+  while (q.baja > 20) {
+    q.baja -= 20;
+    A.todos(0.985, A.sale() ? 0.94 : 1);
+  }
+  if (g.w.agua >= fin && lista(g)) {
+    q.fin = A.sale() ? 0 : (q.fin || 0) + dt;
+    if (q.fin > 0.35) {
+      q.seca = 1;
+      g.w.agua = PISO + 40;
+      A.cupo();
+    }
+  }
+}
+export function chorros(g, T) {
+  if (!g.pi) return;
+  x.lineCap = 'round';
+  for (const h of g.pi.hoyos) {
+    x.fillStyle = '#0d4a6e';
+    x.beginPath();
+    x.arc(h.x, h.y, 5.5, 0, 7);
+    x.fill();
+    if (!(h.sale > 0) || g.pi.seca) continue;
+    const s = h.x < BX ? -1 : 1,
+      largo = 26 + 70 * h.sale,
+      dx = s * largo * (0.35 + Math.abs(h.x - BX) / 150),
+      y1 = Math.max(h.y + 60, PISO + 34);
+    for (const [an, co] of [
+      [11, '#5fc3f0'],
+      [5, '#d9f6ff'],
+    ]) {
+      x.lineWidth = an * (0.55 + 0.45 * h.sale);
+      x.strokeStyle = co;
+      x.beginPath();
+      x.moveTo(h.x, h.y);
+      x.quadraticCurveTo(h.x + dx * 0.8, h.y - 6 + 3 * Math.sin(T * 30 + h.x), h.x + dx + 2 * Math.sin(T * 24), y1);
+      x.stroke();
+    }
+    x.fillStyle = '#bfeaffb0';
+    x.beginPath();
+    x.ellipse(h.x + dx, y1 + 2, 20 + 4 * Math.sin(T * 18), 6, 0, 0, 7);
+    x.fill();
   }
 }
 // ---- levantar y soltar ----
@@ -236,6 +321,7 @@ function golpe(g, p) {
 export function simular(g, dt) {
   torcer(g, dt);
   soltar(g, dt);
+  vaciar(g, dt);
   vuelo(g, dt);
 }
 // ---- dibujo ----
@@ -337,6 +423,16 @@ export function guia(g, T, { L, letra, baj }) {
     return;
   }
   if (!manda(g)) return;
+  if (g.pi) {
+    const q = g.pi;
+    if (!q.corre) {
+      const t = (T * 1.1) % 1,
+        k = t < 0.5 ? 0 : 1;
+      if (!q.hoyos.length) punto(BX - g.w.ancho * 0.6, PISO - 40 - (k ? 0 : 16), k ? 14 : 18);
+      txt(q.hoyos.length ? L.masabajo : L.pica, BX, 640, 30, '#ffd23f');
+    }
+    return;
+  }
   if (g.gi) {
     const q = g.gi,
       cy = 646;
@@ -369,7 +465,7 @@ export function guia(g, T, { L, letra, baj }) {
       punto(Math.cos(a) * 46, Math.sin(a) * 46, 16);
     }
     x.restore();
-    if (q.fuerza > 1) txt(L.lento, BX, 566, 32, '#ff8a6b', { e: 1 + 0.05 * Math.sin(T * 30) });
+    if (q.fuerza > 0.85) txt(L.lento, BX, 566, 32, '#ff8a6b', { e: 1 + 0.05 * Math.sin(T * 30) });
     else if (q.a < 0.3 && !(q.dedo && q.a > 0.12)) txt(L.gira, BX, 566, 30, '#ffd23f');
     return;
   }

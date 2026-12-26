@@ -76,15 +76,21 @@ test('la bolsa de hoy es la misma todo el día y cambia al otro', () => {
   assert.equal(dia(new Date(2026, 11, 26, 0, 5)), dia(new Date(2026, 11, 26, 23, 55)));
   assert.equal(dia(new Date(2026, 11, 27, 0, 5)), dia(new Date(2026, 11, 26, 23, 55)) + 1);
 });
-test('tres bolsas por día y se guarda la mejor', () => {
-  const a = {};
+test('tres bolsas distintas por día y se suman', () => {
+  for (let d = 20800; d < 20830; d++) assert.equal(new Set([0, 1, 2].map(i => bolsaDe(d, i).m)).size, 3);
+  const a = { 4: [20, 3, []] };
   assert.equal(quedan(a, 5), BOLSAS);
-  for (let i = 0; i < BOLSAS; i++) usar(a, 5);
+  for (const [n, rec] of [
+    [9, false],
+    [0, false],
+    [14, true],
+  ]) {
+    usar(a, 5);
+    assert.equal(anotaHoy(a, 5, n, ['x']), rec);
+  }
   assert.equal(quedan(a, 5), 0);
   assert.equal(quedan(a, 6), BOLSAS);
-  assert.ok(anotaHoy(a, 5, 9, ['x']));
-  assert.ok(!anotaHoy(a, 5, 7, ['y']));
-  assert.deepEqual(a[5], [9, 3, ['x']]);
+  assert.equal(a[5][0], 23);
 });
 test('ninguna fiesta repite la misma manera tres bolsas seguidas', () => {
   for (let i = 0; i < 12; i++) {

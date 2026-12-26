@@ -1,6 +1,6 @@
 // Las fiestas del barrio: ocho bolsas cada una. Lo que pidió cada vecino llega a la fiesta tal como quedó en la bolsa.
 // Cada bolsa: q quién la lleva, j lo que tiene que llegar entero, come quién se lo puede comer, rara cómo se porta la bolsa,
-// m con qué se cierra (gira, salta, tira; si no, empujando), l lista fija, f forma (índice de FORMA), nueva lo que se estrena.
+// m con qué se cierra (gira, salta, tira, pica; si no, empujando), l lista fija, f forma (índice de FORMA), nueva lo que se estrena.
 export const POR_FIESTA = 8,
   MINIMO = 6; // cuántas cosas enteras hacen falta para que haya fiesta
 export const FIESTAS = [
@@ -13,7 +13,7 @@ export const FIESTAS = [
       { q: 'nina', j: 'sandia', f: 0 },
       { q: 'chejo', j: 'leche', f: 1 },
       { q: 'lupita', j: 'corazon', m: 'gira', f: 3 },
-      { q: 'kevin', j: 'balon', m: 'tira', l: ['pan', 'balon', 'lecheG', 'taxi', 'lata'], f: 2 },
+      { q: 'kevin', j: 'balon', m: 'tira', l: ['pan', 'balon', 'leche', 'taxi', 'lata', 'cubeta', 'agua'], f: 2 },
       { q: 'gladis', j: 'huevos', m: 'salta', f: 4 },
       { q: 'tono', j: 'guitarra', l: ['gato', 'guitarra', 'gato', 'gato', 'gato'], f: 0 },
       { q: 'beto', j: 'pinata', m: 'gira', f: 6 },
@@ -26,18 +26,18 @@ export const FIESTAS = [
     calle: 'calle-lago',
     t: { es: 'Paseo al lago', en: 'A day at the lake', ko: '호수로 소풍 가요' },
     d: {
-      es: 'En el agua, lo liviano flota. Deténgalo abajo hasta que la bolsa se amarre.',
-      en: 'Light things float up. Hold them down until the bag ties shut.',
-      ko: '가벼운 건 물에 떠요. 봉지가 묶일 때까지 눌러 주세요.',
+      es: 'Son bolsas con agua: lo liviano sube y flota.',
+      en: 'Bags full of water! Light things float to the top.',
+      ko: '물이 든 봉지예요. 가벼운 건 둥둥 떠요.',
     },
     b: [
-      { q: 'profe', j: 'pato', rara: 'agua', f: 0, nueva: 'pato' },
+      { q: 'profe', j: 'pato', m: 'pica', f: 0, nueva: 'pato' },
       { q: 'pili', j: 'tortuga', rara: 'agua', f: 5 },
       { q: 'nacho', j: 'paraguas', rara: 'viento', f: 3, nueva: 'paraguas' },
       { q: 'iris', j: 'huevos', rara: 'agua', m: 'gira', l: ['pato', 'huevos', 'pato', 'pato', 'pato'], f: 0 },
       { q: 'kevin', j: 'cereal', m: 'tira', f: 6 },
-      { q: 'chusita', j: 'barrilete', rara: 'viento', f: 7, nueva: 'barrilete' },
-      { q: 'tono', j: 'pecera', m: 'salta', f: 4, nueva: 'pecera' },
+      { q: 'chusita', j: 'barrilete', m: 'salta', f: 7, nueva: 'barrilete' },
+      { q: 'tono', j: 'pecera', m: 'pica', f: 4, nueva: 'pecera' },
       { q: 'chente', j: 'sandiaG', rara: 'agua', l: ['tomate', 'huevos', 'sandiaG', 'pez', 'banano', 'pan'], f: 2 },
     ],
   },
@@ -100,7 +100,7 @@ export const FIESTAS = [
       { q: 'chusita', j: 'campana', rara: 'apaga', f: 3, nueva: 'campana' },
       { q: 'lic', j: 'pez', rara: 'calla', f: 5 },
       { q: 'meches', j: 'maceta', rara: 'calla', l: ['cohetes', 'maceta', 'cohetes', 'cohetes', 'sandia'], f: 0 },
-      { q: 'tere', j: 'tortuga', rara: 'agua', m: 'gira', f: 6 },
+      { q: 'tere', j: 'tortuga', m: 'pica', f: 6 },
       { q: 'chejo', j: 'radio', rara: 'apaga', m: 'salta', f: 7 },
       { q: 'abuelo', j: 'guitarraG', rara: 'calla', l: ['pan', 'balon', 'guitarraG', 'chorizo', 'tomate'], f: 2 },
     ],
@@ -168,7 +168,7 @@ export function fiesta(i) {
     base = FIESTAS[i % FIESTAS.length],
     gente = mezcla(FIESTAS.flatMap(f => f.b.map(b => b.q)).filter((q, k, l) => l.indexOf(q) === k)),
     cosas = mezcla(DE_MAS),
-    modos = mezcla(['gira', 'salta', 'tira']),
+    modos = mezcla(['gira', 'salta', 'tira', 'pica']),
     raras = mezcla(['agua', 'lluvia', 'calla', 'viaje', 'mini', 'viento', 'hule', 'apaga']);
   return (FIESTAS[i] = {
     id: 'mas' + i,
