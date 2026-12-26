@@ -1,0 +1,8 @@
+// Juega cada piso con un robot y con nadie: todo duelo termina, se puede ganar y quedarse quieto pierde. No mide diversión.
+import * as R from "../www/reglas.js"; import { crea } from "../www/duelo.js"; import V, { visita } from "../www/vecinos.js";
+let mal = 0; const ok = (c, m) => { console.log(c ? "✓" : "✗", m); mal += !c; };
+const juega = (v, nivel, robot, ayuda = 0) => { const d = crea(v, { nivel, ayuda, primera: nivel === 1 }); d.empieza(); let s = 0, e = 0; for (; s < 240 && d.fase === "juega"; s += 1 / 60) { d.paso(1 / 60); if (!robot || (e -= 1 / 60) > 0) continue; if (d.jalon) { d.jala(); e = .16; continue; } if (d.mira.f || d.cambio > 0) continue; const b = d.cosas.find(c => c.bomba && !c.cogida && c.v > .3), c = b || d.cosas.find(c => !c.cogida && !c.popo && c.v > .1 && c.v < .9 && d.buena(c)); if (c) { d.toca(c); e = c.hielo === 0 && c.cogida !== "yo" ? .3 : .75; } } return [d.fase, s, d.nJalon]; };
+R.idioma("es"); const todos = [...V.map((v, i) => [v, i + 1]), ...[...Array(30).keys()].map(i => [visita(20815 + i), 9])]; let atorado = 0, sinGanar = [], jal = 0, quieto = [];
+for (const [v, n] of todos) { let g = 0; for (let i = 0; i < 6; i++) { const [f, , j] = juega(v, n, true); atorado += f === "juega"; g += f === "gana"; jal += j; } if (g < 3) sinGanar.push(v.id + n); if (n > 1) { const [f] = juega(v, n, false); if (f !== "pierde") quieto.push(v.id + n); } }
+ok(!atorado, "ningún duelo se queda trabado"); ok(!sinGanar.length, "se puede ganar en todos los pisos " + sinGanar); ok(!quieto.length, "quedarse quieto siempre pierde " + quieto); ok(jal > 20, `jalones: ${jal}`);
+if (mal) { console.log("FALLÓ", mal); process.exit(1); }

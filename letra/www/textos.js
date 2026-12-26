@@ -1,68 +1,159 @@
-import { RC } from "./textos-recreo.js";
-// Cada idioma está escrito aparte, como se habla, no traducido frase por frase. El español va de vos; region.js lo pasa a tú donde toca.
-const es = {
-  app: "¿Con qué letra?", hoy: "Hoy", jugar: "Jugar", seguir: "Seguir", listo: "Listo", letrasHoy: "Las letras de hoy", lema: j => `Jugá ${j} contra la seño. Sale una letra y escribís una palabra en cada línea.`,
-  un: { animal: "Un animal", fruta: "Una fruta o verdura", comida: "Una comida", ropa: "Una prenda", cocina: "Algo de la cocina", oficio: "Un oficio", deporte: "Un deporte", planta: "Una planta", cuerpo: "Una parte del cuerpo", color: "Un color", cosa: "Una cosa", lugar: "Un lugar" }, retoYa: (c, l) => `¿${c} con ${l}?`,
-  intro: [["Sale una letra", "Todos los días hay tres."], ["Escribí una palabra en cada línea", "Todas empiezan con esa letra. Si no se te ocurre, tocá el signo de pregunta."], ["Ganale a la seño", "Ella escribe al mismo tiempo que vos. Quien hace más puntos gana."]], saltar: "Saltar", siguiente: "Siguiente", empezar: "Empezar",
-  semana: "El abecedario de la semana", racha: n => n === 1 ? "1 día seguido" : `${n} días seguidos`, rachaPerdon: "Ayer no jugaste, pero tu racha sigue.",
-  relampago: "Relámpago", relDesc: "Un minuto", relDe: (c, l) => `${c} con ${l}`, cuaderno: "Mi cuaderno", cuaDesc: (a, b) => `${a} de ${b}`, otraLetra: "Otra letra",
-  con: l => `Con ${l}`, basta: "¡Basta!", ayuda: "No se me ocurre", conAyuda: "Con ayuda",
-  casi: w => `Se escribe ${w}`, letra: (w, l) => `${w} empieza con ${l}`, letraNo: l => `No empieza con ${l}`, vacia: "Podías poner", corta: "Muy corta", alfa: "Escribila en coreano",
-  duda: c => `No la encuentro en ${c}. ¿La contamos?`, dudaEn: (en, c) => `La tengo en ${en}, no en ${c}. ¿La contamos?`, dudaRara: "Eso no parece palabra", si: "Sí, vale", no: "No", contada: "Contada. Ya me la aprendí", chapina: "¡Palabra chapina!",
-  llena: "¡Todas bien!", pts: "puntos", sig: l => `Seguir con ${l}`, verTotal: "Ver cómo me fue",
-  finDia: "Así te fue", nuevas: n => n === 1 ? "Llenaste 1 casilla de tu cuaderno" : `Llenaste ${n} casillas de tu cuaderno`, manana: ls => `Mañana salen ${ls}`, retar: "Retar a alguien por WhatsApp",
-  retoTxt: (p, ls) => `Hice ${p} puntos con ${ls}. ¿Me ganás?`, tuNombre: "¿Con qué nombre lo mandás?", reto: n => `${n} te retó`, retoDesc: ls => `Te tocan las mismas letras: ${ls}. Al final ven las palabras de los dos.`, tu: "Vos", ganaste: "¡Ganaste!", perdiste: n => `Ganó ${n}`, empate: "Empate",
-  relSube: "Escribí una palabra y dale Enter", relRec: n => `Tu récord: ${n}`, relNuevo: "¡Nuevo récord!", repetida: "Esa ya la pusiste", otra: "Jugar otra", salir: "Salir", tambien: "También podías poner", noEsta: "Esa no la conozco",
-  cuaAyuda: "Cada palabra que vale llena una casilla. Tocá una letra para ver qué te falta.", palabrasN: n => n === 1 ? "1 palabra" : `${n} palabras`, chapinasN: n => n === 1 ? "1 chapina" : `${n} chapinas`, practicar: l => `Completar la ${l}`, faltan: n => n === 1 ? "Falta 1" : `Faltan ${n}`, completa: "¡Completa!",
-  recuperar: ls => `Jugar las que faltaron: ${ls}`, sello: "Completaste el abecedario de la semana", sellos: n => n === 1 ? "1 abecedario completo" : `${n} abecedarios completos`, casiRec: n => n === 1 ? "Te faltó 1 para tu récord" : `Te faltaron ${n} para tu récord`,
-  seno: "La seño", senoBasta: "La seño dijo ¡Basta!", igual: "Igual que la seño", ganoSeno: "Le ganaste a la seño", perdioSeno: "Hoy ganó la seño", empateSeno: "Empataste con la seño", semSeno: (v, s) => `Esta semana: vos ${v}, la seño ${s}`, mejor: n => `Tu mejor puntaje: ${n}`, mejorYa: "¡Tu mejor puntaje!",
-  ajustes: "Ajustes", sonido: "Sonidos", ritmo: "Dificultad", facil: "Fácil", normal: "Clásico", rapido: "Rápido", calma: "Sin reloj", modo: { facil: "3 palabras en 90 segundos", normal: "5 palabras en 90 segundos", rapido: "5 palabras en 45 segundos", calma: "3 palabras, sin límite de tiempo" }, subir: "¿Muy fácil? Probá con 5 palabras",
-  idioma: "Idioma", palEn: "Jugar con palabras en", avisar: "Recordarme a las 6 de la tarde", avisoOn: "Te avisamos a las 6 si ese día no jugaste.", avisoWeb: "Los recordatorios solo funcionan en la app instalada.", avisoNo: "Activá las notificaciones en los ajustes del teléfono.", avisoT: "Ya salieron las letras de hoy", avisoB: ls => `Hoy tocan ${ls}.`,
-  mias: "Palabras que agregaste", quitar: "Quitar", borrar: "Borrar todo mi progreso", seguro: "Tocá otra vez para borrar", privado: "Tu progreso se guarda en este teléfono.", creditos: "De dónde salen las palabras", priv: "Política de privacidad",
-  cats: { nombre: "Nombre", apellido: "Apellido", animal: "Animal", lugar: "País o ciudad", comida: "Comida", fruta: "Fruta o verdura", cosa: "Cosa", ropa: "Ropa", oficio: "Oficio", cuerpo: "Parte del cuerpo", color: "Color", deporte: "Deporte o juego", verbo: "Verbo", adjetivo: "Adjetivo", planta: "Planta o flor", cocina: "Cosa de cocina" },
-  pl: { nombre: "nombres", apellido: "apellidos", animal: "animales", lugar: "países y ciudades", comida: "comidas", fruta: "frutas y verduras", cosa: "cosas", ropa: "ropa", oficio: "oficios", cuerpo: "partes del cuerpo", color: "colores", deporte: "deportes y juegos", verbo: "verbos", adjetivo: "adjetivos", planta: "plantas", cocina: "cosas de cocina" },
+// Textos en tres idiomas. Cada uno está escrito aparte, no traducido palabra por palabra.
+// vecinos: [nombre, qué contesta al abrir la puerta, a quién le echa la culpa al perder]
+export const T = {
+  es: {
+    titulo: "¿Quién se comió mi almuerzo?", grito: ["¿QUIÉN SE COMIÓ", "MI ALMUERZO?"], sub: "24 vecinos. Todos lo niegan. Ganales a comer y van a hablar.", preguntar: "Tocar el timbre",
+    pregunta: "¿Vos te comiste mi almuerzo?", comer: "¡A comer!", piso: "Piso {}", subir: "Subir al piso {}", otra: "Revancha", edificio: "Edificio", listo: "Listo", cerrar: "Cerrar", leer: "Leer la licencia", azotea: "Azotea",
+    como: "Comé más rápido que tu vecino. Tocá solo lo que diga el letrero.", tocá: "Tocá", ya: "¡YA!", popo: "¡Popó no!", asi: "¡Hacia arriba!", lento: "Se comió todo antes que vos.", ding: "¡Ding, dong!", jala: "¡JALÁ!", jala2: "Tocá rápido, donde sea", jalaSi: "¡Es mío!", jalaNo: "Se lo llevó", o: "o",
+    letra: "que empiece con", dos: "que empiece con", menos: "que NO empiece con", cat: "solo quiere", catL: "con", grande: "solo lo", sigG: "GRANDE", nombre: "adiviná qué es", fin: "que termine con", tuyo: "¡DEVOLVELA!",
+    sig: { animal: "UN ANIMAL", comida: "COMIDA", ropa: "ROPA O ZAPATOS", vuela: "ALGO QUE VUELE", rueda: "ALGO CON RUEDAS", rojo: "ALGO ROJO", amarillo: "ALGO AMARILLO", verde: "ALGO VERDE" }, corto: { animal: "ANIMAL", comida: "COMIDA", ropa: "ROPA", vuela: "VUELA", rueda: "RUEDAS", rojo: "ROJO", amarillo: "AMARILLO", verde: "VERDE" },
+    trucos: { rulos: "Tenés tres dientes. Si los perdés todos, te traga.", tiro: "Nuevo: lo que no sirve, tiráselo a la boca. Deslizalo hacia arriba.", bomba: "Te va a tirar cosas. Tocalas para devolvérselas.", gas: "Se tira pedos. Tocá la nube y se va.", mira: "Cuando te mira feo, no toqués nada.", sombra: "Aquí se va la luz. Esperá el relámpago.", lluvia: "Todo cae del techo.", hielo: "Congela la comida. Un toque la descongela, otro te la comés.", remolino: "Todo da vueltas.", cambia: "Cambia de antojo a cada rato.", caja: "Esconde la comida en regalos.", iman: "La comida se le va sola a la boca.", memoria: "Borra el letrero. Acordate, o tocá el signo de pregunta.", cuates: "Son dos bocas contra una.", trillizas: "¡Tres bocas!", grande: "Solo quiere lo más grande.", menos: "Pide lo que NO quiere. Y a veces hay que jalar: tocá rápido." },
+    robo: "¡Robado!", punto: "¡En la boca!", esquiva: "Lo esquivó", chile: "¡QUÉ PICANTE!", chile2: "Todo, menos el popó", shh: "¡QUIETO!", pillo: "¡Te vi!", mal: ["¡Chish!", "¡Guácala!", "¡Uy, no!", "¡Qué asco!"], basta: "¡BASTA!",
+    gana: ["¡Te lo tragaste!", "¡Buen provecho!", "¡Panza llena!"], pierde: ["Te tragaron", "Hoy sos la cena", "Para adentro"], casi: "Te faltaban {} mordidas.", casi1: "Te faltaba una mordida.",
+    burla: ["¡Qué lento, vos!", "Mmm. Sabés a pollo.", "¿Eso era todo?", "Gracias por la cena.", "Volvé cuando tengás hambre."],
+    fallo: { mira: "Tocaste algo mientras te miraba", letra: "{} no empieza con {}", dos: "{} no empieza con {} ni con {}", menos: "{} empieza con {}", cat: "{} no era lo que pedía", grande: "Esa cosa era chiquita", nombre: "Era {}, no {}", fin: "{} no termina con {}" },
+    prenda: "Te quedaste con {}.", ropero: "Ropero", nada: "Nada", visita: "Visita de hoy", faltan: "{} visitas más y te llevás otra prenda.", faltan1: "Una visita más y te llevás otra prenda.", visitaSub: "Hoy toca tu timbre alguien nuevo.", mañana: "Mañana llega", vuelve: "Ya le ganaste hoy. Mañana llega otro.", racha: "{} días seguidos", racha1: "Primer día", fotos: "Fotos de visitas", sinFotos: "Aquí se guarda la foto de cada visita que te tragás.",
+    ajustes: "Ajustes", idioma: "Idioma", sonido: "Sonido", musica: "Música", vibra: "Vibración", privacidad: "Política de privacidad", creditos: "Créditos y licencias", borrar: "Borrar todo", borrarSeguro: "¿Borrar pisos, ropero y fotos? No se puede deshacer.", siBorrar: "Sí, borrar", no: "No", si: "Sí", apagado: "No",
+    fin1: "La cámara no miente.", fin2: "Fuiste vos. Dormido. A las 3 de la mañana.", fin3: "Te tocan 72 dientes. Llevás {}.", finBoton: "Pedir perdón", dientes: "{} de 72 dientes", pausa: "Pausa", seguir: "Seguir", salir: "Salir al edificio", abre: "Abre cuando le ganés al piso 3"
+  },
+  en: {
+    titulo: "Who Ate My Lunch?", grito: ["WHO ATE", "MY LUNCH?"], sub: "24 neighbors. They all deny it. Out-eat them and they'll talk.", preguntar: "Ring the doorbell",
+    pregunta: "Did you eat my lunch?", comer: "Let's eat!", piso: "Floor {}", subir: "Up to floor {}", otra: "Rematch", edificio: "Building", listo: "Done", cerrar: "Close", leer: "Read the license", azotea: "Roof",
+    como: "Eat faster than your neighbor. Tap only what the sign says.", tocá: "Tap", ya: "GO!", popo: "Not the poop!", asi: "Swipe it up!", lento: "Your neighbor ate it all first.", ding: "Ding-dong!", jala: "PULL!", jala2: "Tap fast, anywhere", jalaSi: "Mine!", jalaNo: "Lost it", o: "or",
+    letra: "starts with", dos: "starts with", menos: "does NOT start with", cat: "must be", catL: "starting with", grande: "only the", sigG: "BIG ONES", nombre: "guess the word", fin: "ends with", tuyo: "HIT IT BACK!",
+    sig: { animal: "AN ANIMAL", comida: "FOOD", ropa: "CLOTHES OR SHOES", vuela: "SOMETHING THAT FLIES", rueda: "SOMETHING ON WHEELS", rojo: "SOMETHING RED", amarillo: "SOMETHING YELLOW", verde: "SOMETHING GREEN" }, corto: { animal: "ANIMAL", comida: "FOOD", ropa: "CLOTHES", vuela: "FLIES", rueda: "WHEELS", rojo: "RED", amarillo: "YELLOW", verde: "GREEN" },
+    trucos: { rulos: "You have three teeth. Lose them all and you get eaten.", tiro: "New: throw the wrong stuff into that mouth. Swipe it up.", bomba: "Things will get thrown at you. Tap them to hit them back.", gas: "This one's gassy. Tap a cloud to clear it.", mira: "When you get the stare, hands off.", sombra: "Lights out. Wait for the flash.", lluvia: "Everything drops from the ceiling.", hielo: "The food's frozen. One tap thaws it, one more eats it.", remolino: "Everything spins.", cambia: "Changes the order every few seconds.", caja: "Hides the food in gift boxes.", iman: "Food flies right into that mouth.", memoria: "The sign disappears. Remember it, or tap the question mark.", cuates: "Two mouths against one.", trillizas: "Three mouths!", grande: "Only wants the big stuff.", menos: "Tells you what NOT to eat. And when tongues get stuck, tap fast!" },
+    robo: "Snatched!", punto: "Right in the mouth!", esquiva: "Dodged", chile: "SO SPICY!", chile2: "Anything but the poop", shh: "FREEZE!", pillo: "Saw that!", mal: ["Yuck!", "Eww!", "Blegh!", "Nope!"], basta: "GULP!",
+    gana: ["Down the hatch!", "Belly full!", "That hit the spot!"], pierde: ["You got eaten", "You were dinner", "Gulp. Gone."], casi: "You were {} bites away.", casi1: "You were one bite away.",
+    burla: ["Too slow!", "Mmm. Tastes like chicken.", "That's all you've got?", "Thanks for dinner.", "Come back when you're hungry."],
+    fallo: { mira: "You moved during the stare", letra: "{} doesn't start with {}", dos: "{} doesn't start with {} or {}", menos: "{} starts with {}", cat: "{} wasn't on the menu", grande: "That one was tiny", nombre: "It was {}, not {}", fin: "{} doesn't end with {}" },
+    prenda: "You kept {}.", ropero: "Closet", nada: "Nothing", visita: "Today's visitor", faltan: "{} more visitors until your next prize.", faltan1: "One more visitor until your next prize.", visitaSub: "Somebody new rings your doorbell every day.", mañana: "Coming tomorrow", vuelve: "Already beaten today. Someone else comes tomorrow.", racha: "{} days in a row", racha1: "Day one", fotos: "Visitor photos", sinFotos: "Every visitor you swallow leaves a photo here.",
+    ajustes: "Settings", idioma: "Language", sonido: "Sound", musica: "Music", vibra: "Vibration", privacidad: "Privacy policy", creditos: "Credits and licenses", borrar: "Erase everything", borrarSeguro: "Erase floors, closet and photos? This can't be undone.", siBorrar: "Yes, erase", no: "No", si: "On", apagado: "Off",
+    fin1: "The camera doesn't lie.", fin2: "It was you. Asleep. At 3 in the morning.", fin3: "There are 72 teeth to win. You have {}.", finBoton: "Say sorry", dientes: "{} of 72 teeth", pausa: "Paused", seguir: "Keep going", salir: "Back to the building", abre: "Opens after floor 3"
+  },
+  ko: {
+    titulo: "내 도시락 누가 먹었어?", grito: ["내 도시락", "누가 먹었어?!"], sub: "이웃 스물네 명이 다 시치미를 떼요. 먹기 대결로 이기면 입을 열 거예요.", preguntar: "초인종 누르기",
+    pregunta: "네가 내 도시락 먹었지?", comer: "먹기 대결!", piso: "{}층", subir: "{}층으로", otra: "다시 붙기", edificio: "아파트", listo: "확인", cerrar: "닫기", leer: "라이선스 전문 보기", azotea: "옥상",
+    como: "이웃보다 빨리 먹으세요. 가운데 적힌 것만 누르면 돼요.", tocá: "누르기", ya: "시작!", popo: "똥은 안 돼!", asi: "위로 휙!", lento: "이웃이 먼저 다 먹어 버렸어요.", ding: "딩동!", jala: "당겨!", jala2: "아무 데나 마구 누르세요", jalaSi: "내 거야!", jalaNo: "뺏겼다", o: "·",
+    letra: "{}으로 시작하는 것", dos: "둘 중 하나로 시작하는 것", menos: "{}으로 시작하면 안 돼요", cat: "이것만 먹기", catL: "으로 시작하는", grande: "이번엔", sigG: "큰 것만", nombre: "초성만 보고 맞히기", fin: "이름이 딱", tuyo: "받아쳐!",
+    sig: { animal: "동물", comida: "음식", ropa: "옷이나 신발", vuela: "나는 것", rueda: "바퀴 달린 것", rojo: "빨간 것", amarillo: "노란 것", verde: "초록색" }, corto: { animal: "동물", comida: "음식", ropa: "옷·신발", vuela: "나는 것", rueda: "바퀴", rojo: "빨강", amarillo: "노랑", verde: "초록" },
+    trucos: { rulos: "내 이는 세 개. 다 빠지면 잡아먹혀요.", tiro: "새 기술: 틀린 건 이웃 입에 던지세요. 위로 휙 밀면 돼요.", bomba: "이웃이 물건을 던져요. 눌러서 받아치세요.", gas: "방귀쟁이예요. 구름을 누르면 걷혀요.", mira: "째려볼 때는 아무것도 누르지 마세요.", sombra: "불이 자꾸 꺼져요. 번쩍할 때 잘 보세요.", lluvia: "전부 천장에서 떨어져요.", hielo: "뭐든 얼려요. 한 번 누르면 녹고, 또 누르면 먹어요.", remolino: "전부 빙글빙글 돌아요.", cambia: "먹고 싶은 게 자꾸 바뀌어요.", caja: "음식을 선물 상자에 숨겨요.", iman: "음식이 저절로 입에 빨려 들어가요.", memoria: "글자를 지워 버려요. 외우거나 물음표를 누르세요.", cuates: "입이 둘이에요.", trillizas: "입이 셋이나 돼요!", grande: "큰 것만 좋아해요.", menos: "먹으면 안 되는 것만 알려 줘요. 혀가 걸리면 마구 눌러 당기세요!" },
+    robo: "가로채기!", punto: "입에 쏙!", esquiva: "피했다", chile: "앗, 매워!", chile2: "똥만 빼고 다 먹어!", shh: "멈춰!", pillo: "딱 봤어!", mal: ["우웩!", "퉤퉤!", "으악!", "이게 뭐야!"], basta: "꿀꺽!",
+    gana: ["한입에 꿀꺽!", "잘 먹었습니다!", "배부르다!"], pierde: ["먹혀 버렸어요", "내가 저녁밥이 됐네", "꿀꺽 당했어요"], casi: "{} 입만 더 먹었으면 이겼어요.", casi1: "딱 한 입 모자랐어요.",
+    burla: ["느려 터졌네!", "음, 닭고기 맛이야.", "겨우 그거야?", "저녁 잘 먹었다!", "배고플 때 다시 와."],
+    fallo: { mira: "째려볼 때 움직였어요", letra: "{}: {}으로 시작하지 않아요", dos: "{}: {}도 {}도 아니에요", menos: "{}: {}으로 시작해요", cat: "{}: 그 종류가 아니에요", grande: "그건 작은 거였어요", nombre: "정답은 {}, 누른 건 {}", fin: "{}: {}가 아니에요" },
+    prenda: "{} 챙겼어요.", ropero: "옷장", nada: "없음", visita: "오늘의 손님", faltan: "손님 {}명만 더 이기면 새 장식이 생겨요.", faltan1: "한 명만 더 이기면 새 장식이 생겨요.", visitaSub: "날마다 새로운 손님이 초인종을 눌러요.", mañana: "내일의 손님", vuelve: "오늘 손님은 이겼어요. 내일 새 손님이 와요.", racha: "{}일 연속", racha1: "1일째", fotos: "손님 사진첩", sinFotos: "꿀꺽한 손님 사진이 여기에 모여요.",
+    ajustes: "설정", idioma: "언어", sonido: "소리", musica: "음악", vibra: "진동", privacidad: "개인정보처리방침", creditos: "만든 재료와 라이선스", borrar: "모두 지우기", borrarSeguro: "층, 옷장, 사진을 모두 지울까요? 되돌릴 수 없어요.", siBorrar: "네, 지울게요", no: "아니요", si: "켬", apagado: "끔",
+    fin1: "카메라는 거짓말을 안 해요.", fin2: "범인은 나였어요. 새벽 세 시에, 자면서.", fin3: "모을 수 있는 이빨은 72개. 지금 {}개예요.", finBoton: "사과하러 가기", dientes: "이빨 {}/72", pausa: "잠깐 멈춤", seguir: "계속하기", salir: "아파트로 나가기", abre: "3층을 이기면 열려요"
+  }
 };
-const en = { app: "What letter?",
-  hoy: "Today", jugar: "Play", seguir: "Keep going", listo: "Done", letrasHoy: "Today's letters", lema: () => "You get a letter. Write one word on each line and beat the teacher.",
-  un: { animal: "An animal", fruta: "A fruit or veggie", comida: "A food", ropa: "Something you wear", cocina: "A kitchen thing", oficio: "A job", deporte: "A sport or game", planta: "A plant", cuerpo: "A body part", color: "A color", cosa: "A thing", lugar: "A place" }, retoYa: (c, l) => `${c} starting with ${l}?`,
-  intro: [["You get a letter", "There are three every day."], ["Write one word on each line", "They all start with that letter. Stuck? Tap the question mark."], ["Beat the teacher", "The teacher writes while you do. Most points wins."]], saltar: "Skip", siguiente: "Next", empezar: "Start playing",
-  semana: "This week's alphabet", racha: n => n === 1 ? "1-day streak" : `${n}-day streak`, rachaPerdon: "You missed yesterday, but your streak is safe.",
-  relampago: "Lightning round", relDesc: "One minute", relDe: (c, l) => `${c} starting with ${l}`, cuaderno: "My notebook", cuaDesc: (a, b) => `${a} of ${b}`, otraLetra: "Another letter",
-  con: l => `Letter ${l}`, basta: "Stop!", ayuda: "I'm stuck", conAyuda: "With help", casi: w => `It's spelled ${w}`, letra: (w, l) => `${w} starts with ${l}`, letraNo: l => `Doesn't start with ${l}`, vacia: "You could've said", corta: "Too short", alfa: "Write it in Korean",
-  duda: c => `I don't have that one under ${c}. Count it?`, dudaEn: (en, c) => `I have that under ${en}, not ${c}. Count it?`, dudaRara: "That doesn't look like a word", si: "Yes, count it", no: "No", contada: "Counted. I'll remember that one", chapina: "A word from Guatemala!",
-  llena: "All correct!", pts: "points", sig: l => `Next letter: ${l}`, verTotal: "See how I did", finDia: "How you did", nuevas: n => n === 1 ? "You filled 1 square in your notebook" : `You filled ${n} squares in your notebook`, manana: ls => `Tomorrow: ${ls}`, retar: "Challenge a friend on WhatsApp",
-  retoTxt: (p, ls) => `I got ${p} points with ${ls}. Think you can beat me?`, tuNombre: "What name should they see?", reto: n => `${n} challenged you`, retoDesc: ls => `You get the same letters: ${ls}. At the end you'll see both sets of words.`, tu: "You", ganaste: "You won!", perdiste: n => `${n} won`, empate: "It's a tie",
-  relSube: "Type a word and hit Enter", relRec: n => `Your best: ${n}`, relNuevo: "New record!", repetida: "You already used that one", otra: "Play another", salir: "Quit", tambien: "You could've also said", noEsta: "I don't know that one",
-  cuaAyuda: "Every word that counts fills a square. Tap a letter to see what's missing.", palabrasN: n => n === 1 ? "1 word" : `${n} words`, chapinasN: n => `${n} from Guatemala`, practicar: l => `Finish the letter ${l}`, faltan: n => `${n} to go`, completa: "Complete!",
-  recuperar: ls => `Play the ones you missed: ${ls}`, sello: "You finished this week's alphabet", sellos: n => n === 1 ? "1 full alphabet" : `${n} full alphabets`, casiRec: n => `${n} away from your record`,
-  seno: "Teacher", senoBasta: "The teacher said Stop!", igual: "Same as the teacher", ganoSeno: "You beat the teacher", perdioSeno: "The teacher won today", empateSeno: "You tied with the teacher", semSeno: (v, s) => `This week: you ${v}, teacher ${s}`, mejor: n => `Your best score: ${n}`, mejorYa: "Your best score yet!",
-  ajustes: "Settings", sonido: "Sounds", ritmo: "Difficulty", facil: "Easy", normal: "Classic", rapido: "Fast", calma: "Untimed", modo: { facil: "3 words in 90 seconds", normal: "5 words in 90 seconds", rapido: "5 words in 45 seconds", calma: "3 words, take all the time you need" }, subir: "Too easy? Try 5 words",
-  idioma: "Language", palEn: "Play with words in", avisar: "Remind me at 6 PM", avisoOn: "We'll remind you at 6 if you haven't played that day.", avisoWeb: "Reminders only work in the installed app.", avisoNo: "Turn on notifications in your phone's settings.", avisoT: "Today's letters are out", avisoB: ls => `Today you get ${ls}.`,
-  mias: "Words you added", quitar: "Remove", borrar: "Erase all my progress", seguro: "Tap again to erase", privado: "Your progress is saved on this phone.", creditos: "Where the words come from", priv: "Privacy policy",
-  cats: { nombre: "First name", apellido: "Last name", animal: "Animal", lugar: "Country or city", comida: "Food", fruta: "Fruit or veggie", cosa: "Thing", ropa: "Clothing", oficio: "Job", cuerpo: "Body part", color: "Color", deporte: "Sport or game", verbo: "Verb", adjetivo: "Adjective", planta: "Plant or flower", cocina: "Kitchen thing" },
-  pl: { nombre: "first names", apellido: "last names", animal: "animals", lugar: "countries and cities", comida: "foods", fruta: "fruits and veggies", cosa: "things", ropa: "clothes", oficio: "jobs", cuerpo: "body parts", color: "colors", deporte: "sports and games", verbo: "verbs", adjetivo: "adjectives", planta: "plants", cocina: "kitchen things" },
+export const VEC = {
+  es: {
+    pelusa: ["Don Pelusa", "¿Yo? Si ni me levanto de esta silla.", "Yo no fui. Doña Rulos anda repitiendo postre."],
+    rulos: ["Doña Rulos", "¡Ay, no! Yo solo sé quién fue.", "Está bien, no sé. Pero Bebo tenía migas."],
+    bebo: ["Bebo", "Bebo solo come cosas GRANDES.", "Bebo no fue. Fue el señor que huele."],
+    tufo: ["Tufo", "Si hubiera sido yo, ya lo habrías olido.", "¿Y Silencia? Muy calladita, ¿no?"],
+    silencia: ["Señorita Silencia", "Shhh. Aquí se come en silencio.", "Oí masticar en el seis. Con chispas."],
+    chispa: ["Chispa", "¿Almuerzo? No lo vi. Es que se fue la luz.", "Los del siete comen por dos. Literal."],
+    cuates: ["Los Cuates", "Fue él. ¡No, fue él!", "Ninguno. Pero Goteras dejó un charco en tu puerta."],
+    goteras: ["Don Goteras", "Ese charco es de la tubería, le juro.", "Buscá en lo frío. El del nueve congela todo."],
+    yeti: ["Fresco", "Tengo 40 almuerzos en el congelador. Ninguno tuyo.", "La del diez dijo que no fue. O sea que sí."],
+    contreras: ["Doña Contreras", "Sí. Digo, no. Todo lo contrario.", "No le preguntés al del once. Digo, preguntale."],
+    mareo: ["Mareo", "¿Cuál de los tres que veo me pregunta?", "Vi un gorro blanco. O tres."],
+    chef: ["Chef Bigotes", "¿Comerme ESO? ¡Por favor! Yo tengo paladar.", "Desapareció, ¿verdad? Pensá quién desaparece cosas."],
+    mago: ["El Gran Zas", "Nada por aquí, nada por allá.", "Era truco. La del catorce sí registra todo."],
+    lata: ["Lata-3000", "ALMUERZO: DATO NO ENCONTRADO.", "SOSPECHOSO: PISO 15. PROBABILIDAD: 15 %."],
+    eco: ["Eco", "¿Almuerzo? ¿Muerzo? ¿Erzo?", "Yo solo repito. ¡Fue el ninja! ¡El ninja!"],
+    ninja: ["Nadie", "Aquí no vive nadie.", "Si yo lo robo, ni te enterás. Seguí el olor a gasolina."],
+    gasolino: ["Gasolino", "Yo solo tomo súper sin plomo.", "Arriba hay fiesta. Y en toda fiesta hay hambre."],
+    bum: ["DJ Bum", "¿QUÉ? ¡NO TE OIGO!", "¡AH, ALMUERZO! ¡LA PALETA SE LLEVÓ ALGO!"],
+    paleta: ["Paleta", "Yo soy el postre, amor.", "Preguntale a Leona. Rugía de hambre."],
+    leona: ["Leona", "Yo cazo. No robo loncheras.", "Las trillizas se ríen de algo. Averigualo."],
+    trillizas: ["Las Trillizas", "Fue Ana. Fue Eva. ¡Fue Isa!", "Mentira. Pero el Conde sale de noche."],
+    conde: ["El Conde", "Yo no almuerzo. Yo ceno.", "Yo vi la sombra a las 3. El dueño tiene cámara."],
+    candado: ["Don Candado", "¿Ver el video? Primero, la renta.", "Tomá la llave de la azotea. No te va a gustar."],
+    sonambulo: ["???", "Zzz... almuerzo... zzz...", "Zzz... qué rico estaba..."]
+  },
+  en: {
+    pelusa: ["Mr. Lint", "Me? I haven't left this chair since March.", "Wasn't me. Mrs. Curlers had seconds, though."],
+    rulos: ["Mrs. Curlers", "Oh honey, no. But I know who did.", "Fine, I don't. But Bubba had crumbs on him."],
+    bebo: ["Bubba", "Bubba only eats BIG things.", "Not Bubba. Ask the smelly man."],
+    tufo: ["Stinky Lou", "If it was me, you'd have smelled it.", "What about Miss Hush? Awfully quiet."],
+    silencia: ["Miss Hush", "Shhh. We eat in silence here.", "I heard chewing on six. And sparks."],
+    chispa: ["Sparky", "Lunch? Didn't see it. The power was out.", "The guys on seven eat for two. Literally."],
+    cuates: ["The Buddies", "He did it. No, HE did it!", "Neither of us. But Drip left a puddle at your door."],
+    goteras: ["Mr. Drip", "That puddle is the plumbing. I swear.", "Try somewhere cold. Nine freezes everything."],
+    yeti: ["Frosty Pete", "I've got 40 lunches in the freezer. None are yours.", "Ten said it wasn't her. So it was her."],
+    contreras: ["Ms. Contrary", "Yes. I mean no. The opposite.", "Don't ask eleven. I mean, do."],
+    mareo: ["Dizzy", "Which one of you three is asking?", "I saw a white hat. Or three."],
+    chef: ["Chef Whiskers", "Eat THAT? Please. I have standards.", "It vanished, right? Think. Who makes things vanish?"],
+    mago: ["The Great Zap", "Nothing up this sleeve. Nothing up that one.", "Just a trick. Fourteen logs everything."],
+    lata: ["Tin-3000", "LUNCH: FILE NOT FOUND.", "SUSPECT: FLOOR 15. PROBABILITY: 15%."],
+    eco: ["Echo", "Lunch? Unch? Nch?", "I just repeat things. It was the ninja! The ninja!"],
+    ninja: ["Nobody", "Nobody lives here.", "If I'd stolen it, you'd never know. Follow the gas smell."],
+    gasolino: ["Diesel", "I only drink premium unleaded.", "There's a party upstairs. Parties get hungry."],
+    bum: ["DJ Boom", "WHAT? CAN'T HEAR YOU!", "OH, LUNCH! POPSICLE TOOK SOMETHING!"],
+    paleta: ["Popsicle", "Darling, I'm dessert.", "Ask Leona. She was growling."],
+    leona: ["Leona", "I hunt. I don't steal lunchboxes.", "The triplets keep giggling. Find out why."],
+    trillizas: ["The Triplets", "It was Ann. It was Eve. It was Izzy!", "Kidding. But the Count goes out at night."],
+    conde: ["The Count", "I don't do lunch. I do dinner.", "I saw a shadow at 3 a.m. The landlord has a camera."],
+    candado: ["Mr. Padlock", "See the tape? Pay your rent first.", "Here's the roof key. You won't like it."],
+    sonambulo: ["???", "Zzz... lunch... zzz...", "Zzz... so tasty..."]
+  },
+  ko: {
+    pelusa: ["경비 털보 씨", "나? 난 이 의자에서 일어난 적도 없어.", "난 아니야. 뽀글 아줌마가 후식을 두 번 먹던데."],
+    rulos: ["뽀글 아줌마", "어머, 난 아니지! 누군지는 알지만.", "사실 몰라. 근데 아가 입에 부스러기가 있더라."],
+    bebo: ["왕아가", "아가는 큰 것만 먹어.", "아가 아니야. 냄새나는 아저씨야."],
+    tufo: ["방귀 아저씨", "내가 먹었으면 벌써 냄새가 났지.", "쉿 선생은 어때? 너무 조용하잖아."],
+    silencia: ["쉿 선생", "쉿. 여기선 조용히 먹어요.", "6층에서 쩝쩝 소리가 났어요. 불꽃도 튀고."],
+    chispa: ["번쩍이", "도시락? 못 봤어. 정전이었거든.", "7층은 늘 2인분을 먹어. 진짜로."],
+    cuates: ["단짝이들", "쟤가 먹었어. 아냐, 쟤야!", "우린 아냐. 근데 물방울 씨가 너희 집 앞에 물을 흘렸어."],
+    goteras: ["물방울 씨", "그 물은 수도관에서 샌 거라니까요.", "차가운 데를 찾아봐요. 9층은 뭐든 얼리거든."],
+    yeti: ["꽁꽁이", "냉동실에 도시락이 마흔 개야. 네 건 없어.", "10층이 자긴 아니래. 그럼 맞는 거지."],
+    contreras: ["반대로 여사", "맞아. 아니, 아니야. 반대야.", "11층엔 묻지 마. 아니, 물어봐."],
+    mareo: ["어질이", "셋 중에 누가 묻는 거야?", "하얀 모자를 봤어. 세 개였나?"],
+    chef: ["콧수염 셰프", "내가 그런 걸? 나 입맛 까다로운 사람이야.", "감쪽같이 사라졌다고? 사라지게 하는 놈을 찾아."],
+    mago: ["뿅 마술사", "여기에도 없고, 저기에도 없습니다.", "속임수였어요. 14층은 뭐든 기록해 두죠."],
+    lata: ["깡통 3000", "도시락: 자료를 찾을 수 없음.", "용의자: 15층. 확률: 15%."],
+    eco: ["메아리", "도시락? 시락? 락?", "난 따라 할 뿐이야. 닌자다! 닌자다!"],
+    ninja: ["아무도", "여긴 아무도 안 산다.", "내가 훔쳤으면 넌 몰랐겠지. 기름 냄새를 따라가."],
+    gasolino: ["부릉이", "난 고급 휘발유만 마셔.", "위층은 잔치 중이야. 잔치엔 배고픈 놈이 많지."],
+    bum: ["디제이 쿵쿵", "뭐라고? 안 들려!", "아, 도시락! 하드 양이 뭘 들고 가던데!"],
+    paleta: ["하드 양", "자기야, 난 후식이야.", "암사자한테 물어봐. 배에서 천둥소리가 나던데."],
+    leona: ["암사자 언니", "난 사냥을 해. 도시락은 안 훔쳐.", "세쌍둥이가 키득거려. 이유를 캐 봐."],
+    trillizas: ["세쌍둥이", "하나가 그랬어. 두나가. 아냐, 세나가!", "뻥이야. 근데 백작이 밤마다 나가."],
+    conde: ["백작", "난 점심은 안 먹네. 저녁만 먹지.", "새벽 세 시에 그림자를 봤네. 집주인한테 카메라가 있어."],
+    candado: ["집주인 자물쇠 씨", "영상을 보자고? 월세부터 내.", "자, 옥상 열쇠. 마음에 안 들걸."],
+    sonambulo: ["???", "쿨쿨... 도시락... 쿨쿨...", "쿨쿨... 맛있었어..."]
+  }
 };
-const ro = l => l + (l === "ㄹ" ? "로" : "으로");
-const ko = { app: "무슨 글자?",
-  hoy: "오늘", jugar: "시작하기", seguir: "이어서 하기", listo: "완료", letrasHoy: "오늘의 글자", lema: () => "글자가 하나 나오면 줄마다 단어를 하나씩 쓰세요. 선생님보다 점수가 높으면 이겨요.",
-  un: { animal: "동물은", fruta: "과일이나 채소는", comida: "음식은", ropa: "옷은", cocina: "부엌 물건은", oficio: "직업은", deporte: "운동이나 놀이는", planta: "꽃이나 나무는", cuerpo: "몸의 부위는", color: "색깔은", cosa: "물건은", lugar: "나라나 도시는" }, retoYa: (c, l) => `${ro(l)} 시작하는 ${c}?`,
-  intro: [["글자가 하나 나와요", "매일 세 개씩 나와요."], ["줄마다 단어를 하나씩 써요", "모두 그 글자로 시작해야 해요. 생각이 안 나면 물음표를 누르세요."], ["선생님을 이겨 보세요", "선생님도 같은 시간에 써요. 점수가 높은 쪽이 이겨요."]], saltar: "건너뛰기", siguiente: "다음", empezar: "시작하기",
-  semana: "이번 주에 끝낸 글자", racha: n => `${n}일 연속`, rachaPerdon: "어제는 쉬었지만 연속 기록은 그대로예요.",
-  relampago: "스피드 게임", relDesc: "1분", relDe: (c, l) => `${ro(l)} 시작하는 ${c}`, cuaderno: "내 공책", cuaDesc: (a, b) => `${b}칸 중 ${a}칸`, otraLetra: "다른 글자 하기",
-  con: l => `글자 ${l}`, basta: "그만!", ayuda: "생각이 안 나요", conAyuda: "도움 받음", casi: w => `맞는 표기: ${w}`, letra: (w, l) => `${w}: ${ro(l)} 시작하는 말이에요`, letraNo: l => `${ro(l)} 시작하지 않아요`, vacia: "이런 답이 있어요", corta: "너무 짧아요", alfa: "한글로 써 주세요",
-  duda: c => `${c} 목록에 없는 말이에요. 맞는 걸로 할까요?`, dudaEn: (en, c) => `${c}보다는 ${en} 쪽 말이에요. 맞는 걸로 할까요?`, dudaRara: "단어가 아닌 것 같아요", si: "네, 맞아요", no: "아니요", contada: "맞는 걸로 하고 기억해 둘게요", chapina: "과테말라 말이에요!",
-  llena: "다 맞혔어요!", pts: "점", sig: l => `다음 글자 ${l}`, verTotal: "결과 보기", finDia: "내 결과", nuevas: n => `공책을 ${n}칸 채웠어요`, manana: ls => `내일 나올 글자: ${ls}`, retar: "친구에게 도전하기",
-  retoTxt: (p, ls) => `${ls} 단어 게임에서 ${p}점 나왔어요. 저 이길 수 있어요?`, tuNombre: "친구에게 보일 이름", reto: n => `${n}님이 도전했어요`, retoDesc: ls => `똑같은 글자로 해요: ${ls}. 끝나면 두 사람이 쓴 단어를 나란히 볼 수 있어요.`, tu: "나", ganaste: "이겼어요!", perdiste: n => `${n}님이 이겼어요`, empate: "비겼어요",
-  relSube: "단어를 쓰고 엔터를 누르세요", relRec: n => `최고 기록 ${n}개`, relNuevo: "최고 기록이에요!", repetida: "이미 쓴 단어예요", otra: "한 판 더", salir: "그만하기", tambien: "이런 단어도 있어요", noEsta: "모르는 단어예요",
-  cuaAyuda: "맞힌 단어가 공책 칸을 채워요. 글자를 누르면 남은 칸이 보여요.", palabrasN: n => `단어 ${n}개`, chapinasN: n => `과테말라 말 ${n}개`, practicar: l => `${l} 칸 채우기`, faltan: n => `${n}칸 남았어요`, completa: "다 채웠어요!",
-  recuperar: ls => `못 한 글자 하기: ${ls}`, sello: "이번 주 글자를 모두 했어요", sellos: n => `일주일 글자 완성 ${n}번`, casiRec: n => `최고 기록까지 ${n}개 모자랐어요`,
-  seno: "선생님", senoBasta: "선생님: 그만!", igual: "선생님도 같은 단어", ganoSeno: "선생님을 이겼어요", perdioSeno: "오늘은 선생님이 이겼어요", empateSeno: "선생님과 비겼어요", semSeno: (v, s) => `이번 주: 나 ${v}승, 선생님 ${s}승`, mejor: n => `내 최고 점수 ${n}점`, mejorYa: "내 최고 점수예요!",
-  ajustes: "설정", sonido: "소리", ritmo: "난이도", facil: "쉬움", normal: "보통", rapido: "빠르게", calma: "무제한", modo: { facil: "90초 안에 단어 3개", normal: "90초 안에 단어 5개", rapido: "45초 안에 단어 5개", calma: "시간 제한 없이 단어 3개" }, subir: "너무 쉬우면 단어 5개로 해 보세요",
-  idioma: "언어", palEn: "어느 나라 말로 할까요", avisar: "저녁 6시에 알림 받기", avisoOn: "그날 게임을 안 했으면 저녁 6시에 알려 드려요.", avisoWeb: "알림은 앱을 설치해야 받을 수 있어요.", avisoNo: "휴대폰 설정에서 알림을 켜 주세요.", avisoT: "오늘의 글자가 나왔어요", avisoB: ls => `오늘의 글자: ${ls}`,
-  mias: "내가 추가한 단어", quitar: "빼기", borrar: "내 기록 모두 지우기", seguro: "한 번 더 누르면 지워져요", privado: "기록은 이 휴대폰에 저장돼요.", creditos: "단어 출처", priv: "개인정보처리방침",
-  cats: { nombre: "이름", apellido: "성씨", animal: "동물", lugar: "나라·도시", comida: "음식", fruta: "과일·채소", cosa: "물건", ropa: "옷", oficio: "직업", cuerpo: "몸의 부위", color: "색깔", deporte: "운동·놀이", verbo: "동사", adjetivo: "형용사", planta: "꽃·나무", cocina: "부엌 물건" },
+// Lo que Tragón se queda de cada vecino: clave de dibujo y nombre
+export const PRENDAS = [
+  ["pelusa", "gorra", "#ffb52e", "su gorra", "the cap", "모자를"], ["rulos", "rulos", "#6fd3ff", "sus rulos", "the curlers", "헤어롤을"], ["silencia", "chongo", "#e6e0f7", "su chongo", "the hair bun", "올림머리 가발을"], ["chispa", "foco", "#ffe34d", "su foco", "the light bulb", "전구를"], ["goteras", "bigote", "#0b5f86", "su bigote", "the mustache", "콧수염을"], ["contreras", "mono", "#ffd84d", "su moño", "the bow", "리본을"], ["mareo", "antenas", "#7a4df0", "sus antenas", "the antennae", "더듬이를"], ["chef", "chef", "#fff", "su gorro de chef", "the chef's hat", "요리사 모자를"], ["mago", "copa", "#ff5fa8", "su sombrero", "the top hat", "마술사 모자를"], ["eco", "cresta", "#ff5a4e", "su cresta", "the mohawk", "볏을"], ["gasolino", "casco", "#e23b3b", "su casco", "the hard hat", "안전모를"], ["bum", "bola", "#38e0d0", "su bola disco", "the disco ball", "미러볼을"], ["leona", "melena", "#c8551b", "su melena", "the mane", "갈기를"], ["conde", "copete", "#2b1740", "su copete", "the hairdo", "올백 머리를"], ["candado", "corona", "#ffc933", "su corona", "the crown", "왕관을"], ["sonambulo", "gorro", "#4f7bf0", "su gorro de dormir", "the nightcap", "잠자는 모자를"],
+  // con visitas ganadas: 1, 3, 5, 7
+  [1, "gato", "#0b8f6a", "unas orejas de gato", "a pair of cat ears", "고양이 귀를"], [3, "audifonos", "#ff5fa8", "unos audífonos", "a pair of headphones", "헤드폰을"], [5, "diablo", "#e5322d", "unos cuernitos rojos", "little red horns", "빨간 뿔을"], [7, "aletas", "#38e0d0", "unas aletas", "a pair of fins", "지느러미를"]
+];
+const NOM = {
+  es: [["Don", "Doña", "Tío", "Licenciado", "Comadre", "Primo", "Doctora", "Coronel"], ["Moco", "Pelambre", "Chirmol", "Tembleque", "Cachete", "Gruñón", "Bostezo", "Pantufla", "Remolacha", "Eructo", "Sobaco", "Chicharrón", "Berrinche", "Cosquilla", "Trompudo", "Verruga", "Pellizco", "Panzón", "Hipo", "Ronquido"]],
+  en: [["Mister", "Madam", "Uncle", "Judge", "Cousin", "Captain", "Doctor", "Aunt"], ["Booger", "Fuzzball", "Wobble", "Cheeks", "Grumbles", "Yawn", "Slipper", "Beetroot", "Burp", "Armpit", "Crackle", "Tantrum", "Tickle", "Snout", "Wart", "Pinch", "Paunch", "Hiccup", "Snore", "Noodle"]],
+  ko: [["배고픈", "졸린", "수상한", "심술난", "수줍은", "떠돌이", "잘난 척쟁이", "엉뚱한"], ["코딱지", "털뭉치", "덜덜이", "볼따구", "투덜이", "하품이", "슬리퍼", "순무", "트림이", "겨땀이", "바삭이", "떼쟁이", "간질이", "주둥이", "사마귀", "꼬집이", "배불뚝이", "딸꾹이", "코골이", "국수"]]
 };
-ko.pl = ko.cats;
-for (const [i, o] of Object.entries({ es, en, ko })) Object.assign(o, RC[i]);
-export const TX = { es, en, ko };
-export const CREDITOS = "Multilingual Central Repository 3.0 (CC BY 3.0, adimen.ehu.eus) · WordNet 3.0 © 2006 Princeton University · GeoNames (CC BY 4.0, geonames.org) · i18n-iso-countries (MIT) · Faker (MIT) · mecab-ko-dic (Apache 2.0) · Unicode CLDR · Cabin Sketch, Kalam, Gaegu, Atkinson Hyperlegible (OFL) · Rough Notation, Iconoir (MIT) · Kenney (CC0). Las listas fueron seleccionadas y modificadas.";
+const VIS = {
+  es: ["Dicen que aquí se come bien.", "¿Almuerzo? No sé nada. Pero tengo hambre.", "Vengo de otro edificio. Allá ya no queda comida.", "Me perdí. ¿Hay algo de comer?", "Solo venía por una taza de azúcar.", "Oí que comés rápido. A ver."],
+  en: ["I heard the food's good here.", "Lunch? No idea. But I'm starving.", "I'm from the next building. We ran out of food.", "I'm lost. Got anything to eat?", "I just came to borrow some sugar.", "They say you eat fast. Prove it."],
+  ko: ["여기 음식이 맛있다며?", "도시락? 난 몰라. 근데 배고파.", "옆 동에서 왔어. 거긴 먹을 게 떨어졌거든.", "길을 잃었어. 먹을 것 좀 있어?", "설탕 한 컵만 빌리러 왔는데.", "빨리 먹는다며? 어디 보자."]
+};
+export const diceVisita = (L, dia) => VIS[L][dia % 6];
+export const nombreVisita = (L, [a, b]) => NOM[L][0][a] + " " + NOM[L][1][b];
+const s = x => [...x].filter(c => c.codePointAt(0) !== 0xfe0f).map(c => c.codePointAt(0).toString(16));
+// [sí, dudoso]: lo dudoso nunca sale en ese antojo
+export const CATS = {
+  rojo: [s("✂🍎🍓🍒🍅🍜🦀🌹👠🧣🎒🪥☎🎈👄🧲"), s("👢🍉🍄🍕🍿🍫🍣🐔🐞🐙🚗🚑🚒🚲🏍🚀🚂🏠🏰🌈🎩✏📚⏰🎁🎸🥁🪁🤖🤡🌶👅🍑🦊")],
+  amarillo: [s("☀🍋🍌🧀🌙⭐🔑🔒💡🔔"), s("👑🥭🧄🌮🍦🐶🐱🦒🕯🧽🎁🎺👶🌽🍄🍞🍔🍕🍿🍰🍯🦊🦁🐸🦉🐝🦜🦥🐿🐉🚕🚌🚲⛵🏠⛺🌻🌈🔥🧦👢⏰🧹🥁🧸🪁🏹🥔🧅🍪🐪🦘🍍🦆")],
+  verde: [s("🍐🥝🥑🥒🐢🐍🐊🦎🦖🐉🐸⛺🌵🌴👕👽"), s("🍋🍉🍇🍓🍒🍑🍍🍅🥕🌽🍔🌮🦆🚜🏠🌻🌹🌈📚🪁🍎🍊🥭🌷🪺")],
+  animal: [s("🐶🐱🐭🐰🦊🐻🐼🦁🐯🐮🐷🐸🐵🐔🐧🦆🦉🦇🐺🐴🐝🦋🐌🐞🐜🕷🐢🐍🐙🦀🦈🐬🐳🐊🐘🦒🐪🦘🐐🐑🦙🦜🦩🦥🦔🐿🦎"), s("🍗🍣🥚🦄🐉🦖🧸🦴🪺👽🪶💀🌭🍯🤡👶👻")],
+  comida: [s("🍎🍐🍊🍋🍌🍉🍇🍓🍒🥭🍍🥥🥝🍅🥑🥕🌽🥔🧅🧄🍄🥒🍞🧀🥚🍗🍔🍕🌮🌭🍿🍦🍩🍪🍫🍰🍯🍜🍣🍙"), s("🎃🥛☕🐔🐷🦀🐙🦆🐮🐰🐑🐐🦈🪺🧊🌵🦴🌶🐸🐌🐜🐟👶🌻")],
+  ropa: [s("👕👖👗🧦👟👠👢🧢🎩🧤🧣"), s("👑👓👜🎒💍☂")],
+  vuela: [s("✈🚀🚁🦋🐝🦉🦇🦜🪁🎈🐉"), s("🐞🦆🐔🐧🦩🦄👽👻🌙⭐☁🪶☀🏹🌈⚡🐜⚽🏀🔥🦖🪺🐿")],
+  rueda: [s("🚗🚕🚌🚑🚒🚜🚲🏍🚂"), s("✈🚁🚀🎒🪑🪣🍕🍩⛵🛏")]
+};

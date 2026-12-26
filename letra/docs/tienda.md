@@ -1,51 +1,50 @@
 # Textos para Play Store
-No prometer que no habrá anuncios: podrían llegar más adelante. El nombre es provisional.
+No prometer que no habrá anuncios: podrían llegar más adelante. Todo lo que dice aquí está en el juego; si se quita algo, cambiar el texto.
 
 ## Español
-**Nombre (30):** ¿Con qué letra? Basta y stop
-**Descripción corta (80):** Sale una letra y escribís una palabra en cada línea. ¿Le ganás a la seño?
+**Nombre (30):** ¿Quién se comió mi almuerzo?
+**Descripción corta (80):** Tu almuerzo desapareció. Retá a 24 vecinos a comer y descubrí quién fue.
 
-¿Te acordás de jugar basta en el cuaderno? Es ese mismo juego, para jugar cuando querás y sin esperar a nadie.
+Abriste la lonchera y no había nada. Alguien en el edificio se lo comió, y todos dicen que no fueron.
 
-Sale una letra. Escribís un animal, una fruta, un nombre. La seño escribe al mismo tiempo que vos, y al final ven quién hizo más puntos.
+Subí piso por piso y retá a cada vecino a comer. El letrero dice qué se vale: algo que empiece con P, algo rojo, un animal que empiece con C. Tocalo antes que él. Lo que no sirve, tiráselo a la boca.
 
-• Tres letras por día. Se juega en unos cinco minutos.
-• ¿No se te ocurre nada? Tocá el signo de pregunta y escogé entre tres palabras.
-• Si no conoce tu palabra, te pregunta si vale en lugar de ponértela mala.
-• Conoce palabras de Guatemala: tecolote, güicoy, chumpa.
-• Retá a alguien por WhatsApp con las mismas letras.
-• Fácil, clásico, rápido o sin reloj.
-• Funciona sin internet y no hay que crear una cuenta.
+• 24 vecinos, cada uno con su maña: Tufo tira nubes de gas, la Señorita Silencia no te deja moverte, el Gran Zas esconde la comida en regalos.
+• Una visita nueva cada día, y la sombra de quién llega mañana.
+• Ganales y quedate con su gorra, sus rulos o su bola disco.
+• Duelos de medio minuto. Funciona sin internet y sin crear una cuenta.
 • En español, inglés y coreano.
 
+¿Y quién fue? Eso se sabe en la azotea.
+
 ## English
-**Name (30):** What letter? Categories game
-**Short description (80):** Get a letter, write a word on each line. Can you beat the teacher?
+**Name (30):** Who Ate My Lunch?
+**Short description (80):** Your lunch is gone. Out-eat 24 neighbors and find out who did it.
 
-Remember playing categories on a sheet of paper? This is that game, ready whenever you are, with nobody to wait for.
+You opened your lunch box and it was empty. Somebody in the building ate it, and everybody says it wasn't them.
 
-You get a letter. You write an animal, a food, a name. The teacher writes at the same time, and then you see who scored more.
+Go up floor by floor and challenge each neighbor to an eating contest. The sign says what counts: something that starts with P, something red, an animal starting with C. Grab it first. Throw the wrong stuff into their mouth.
 
-• Three letters a day, about five minutes.
-• Stuck? Tap the question mark and pick from three words.
-• If the game doesn't know your word, it asks you instead of marking it wrong.
-• Challenge a friend with the same letters.
-• Easy, classic, fast or untimed.
-• Works offline. No account needed.
+• 24 neighbors, each with a trick. One is gassy, one makes you freeze, one hides the food in gift boxes.
+• A new visitor every day, and a shadow of who's coming tomorrow.
+• Win and keep their cap, their curlers or their disco ball.
+• Matches last about half a minute. Works offline, no account needed.
 • In English, Spanish and Korean.
 
+So who did it? You'll find out on the roof.
+
 ## 한국어
-**이름 (30):** 무슨 글자? 첫 글자 단어 게임
-**짧은 설명 (80):** 글자가 하나 나오면 동물, 음식, 이름을 하나씩! 선생님보다 많이 쓸 수 있을까요?
+**이름 (30):** 내 도시락 누가 먹었어?
+**짧은 설명 (80):** 도시락이 사라졌다! 이웃 스물네 명과 먹기 대결을 해서 범인을 찾으세요.
 
-'ㄱ'으로 시작하는 동물은? 과일은? 떠오르는 대로 쓰면 되는 단어 게임이에요.
+도시락을 열었는데 텅 비어 있어요. 이 아파트에 사는 누군가가 먹었는데, 다들 자기는 아니래요.
 
-글자가 하나 나오면 줄마다 단어를 하나씩 써요. 선생님도 같은 시간에 쓰고, 끝나면 누구 점수가 높은지 봐요.
+한 층씩 올라가며 이웃과 먹기 대결을 하세요. 간판에 적힌 것만 먹을 수 있어요. 'ㅂ'으로 시작하는 것, 빨간 것, 이름이 세 글자인 것. 이웃보다 먼저 누르고, 틀린 물건은 이웃 입에 던져 버리세요.
 
-• 하루에 글자 세 개, 5분이면 끝나요.
-• 생각이 안 나면 물음표를 누르고 셋 중에서 고르세요.
-• 모르는 단어는 틀렸다고 하지 않고 맞는지 물어봐요.
-• 같은 글자로 친구에게 도전할 수 있어요.
-• 쉬움, 보통, 빠르게, 무제한 중에서 골라요.
-• 인터넷이 없어도 되고 가입도 필요 없어요.
+• 이웃 스물네 명이 저마다 다른 수를 써요. 방귀를 뀌거나, 째려보거나, 음식을 선물 상자에 숨겨요.
+• 날마다 새 손님이 찾아오고, 내일 올 손님은 그림자로 미리 보여 줘요.
+• 이기면 모자, 헤어롤, 미러볼을 챙겨서 쓸 수 있어요.
+• 한 판에 30초쯤. 인터넷이 없어도 되고 가입도 필요 없어요.
 • 한국어, 스페인어, 영어로 할 수 있어요.
+
+범인은 옥상에서 밝혀져요.

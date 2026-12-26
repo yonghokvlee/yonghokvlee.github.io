@@ -1,7 +1,13 @@
 {
-  "appId": "com.yonghokvlee.letra",
-  "appName": "¿Con qué letra?",
+  "appId": "com.yonghokvlee.almuerzo",
+  "appName": "¿Y mi almuerzo?",
   "webDir": "dist",
-  "android": { "allowMixedContent": false },
-  "plugins": { "SystemBars": { "style": "DARK" }, "LocalNotifications": { "iconColor": "#2B3236" } }
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
 }

@@ -42,3 +42,7 @@ h1, h2, h3, .g { font: 400 30px/1.08 Alfa, Jua; text-wrap: balance; }
 .reja { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; } .reja button, .reja figure { border-radius: 18px; overflow: hidden; background: #ffbf3f; padding: 0; position: relative; font-size: 14px; line-height: 1.15; } .reja canvas { position: static; display: block; width: 100%; height: auto; aspect-ratio: 1; } .reja .falta { background: #4b3a63; color: #fff; } .reja figcaption { padding: 4px 5px 8px; text-align: center; } .reja [aria-pressed=true] { outline: 4px solid var(--t); outline-offset: -4px; }
 @media (max-height: 620px) { h1, h2 { font-size: 25px; } .globo { font-size: 17px; padding: 9px 16px 10px; } .g { min-height: 54px; font-size: 20px; } .nota { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+#hoja > div > .g:last-child, #hoja > div > .g[data-a=cierra]:only-of-type { position: sticky; bottom: 0; box-shadow: 0 5px 0 #0003, 0 0 0 10px #fffdf2, 0 30px 0 10px #fffdf2; }
+#hoja .tx { display: block; padding: 10px 0; min-height: 44px; font: inherit; text-decoration: underline; background: none; color: inherit; text-align: left; }
+#hoja pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 400 13px/1.45 Atk, sans-serif; margin-bottom: 14px; }

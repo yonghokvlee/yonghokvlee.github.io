@@ -24,7 +24,7 @@
 🍞|pan|bread,loaf|식빵,빵
 🧀|queso|cheese|치즈
 🥚|huevo|egg|달걀,계란
-🍗|pollo,pierna,muslo,carne|chicken,drumstick,leg|닭다리,치킨,고기
+🍗|pollo,pierna,muslo,carne|chicken,drumstick,leg,turkey|닭다리,치킨,고기
 🍔|hamburguesa|burger,hamburger,cheeseburger|햄버거,버거
 🍕|pizza|pizza,slice|피자
 🌮|taco|taco|타코
@@ -86,7 +86,7 @@
 🦜|loro,perico,guacamaya,cotorra,papagayo,ave,pájaro|parrot,bird|앵무새,새
 🦩|flamenco,flamingo,ave,pájaro|flamingo,bird|홍학,플라밍고,새
 🦥|perezoso|sloth|나무늘보
-🦔|erizo,puercoespín|hedgehog|고슴도치
+🦔|erizo,puercoespín|hedgehog,porcupine|고슴도치
 🐿️|ardilla|squirrel,chipmunk|다람쥐,청설모
 🦎|lagartija,iguana,cutete,lagarto,reptil|lizard,gecko,reptile|도마뱀,이구아나,파충류
 🦖|dinosaurio,tiranosaurio|dinosaur,t-rex|공룡,티라노사우루스

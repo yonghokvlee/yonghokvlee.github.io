@@ -1,11 +1,12 @@
 // Un duelo: qué vuela, quién come y quién va ganando. No dibuja nada; avisa con `ev`.
 import { antojo, clase, COSAS } from "./reglas.js";
 const M = Math, R = M.random, el = a => a[R() * a.length | 0], lim = (v, a, b) => M.max(a, M.min(b, v)), mez = (a, b, t) => a + (b - a) * t;
+const RICOS = () => COSAS.filter(o => ["1f354", "1f355", "1f369", "1f370", "1f349", "1f33d", "1f36a", "1f9c0", "1f32e"].includes(o.k)); // premios del jalón
 export const recientes = [], vistas = [];
 /** v: vecino · ayuda 0..1 frena al vecino tras perder · mano 0..1 lo apura si se viene ganando fácil · ev(nombre, dato) */
 export const crea = (v, { nivel = 1, ayuda = 0, mano = 0, primera = false, enseña = false, ev = () => {} } = {}) => {
-  const d = { v, t: 0, fase: "juega", p: 0, dientes: 3, cosas: [], lenguas: [], orden: null, viejo: null, nAnt: 0, com: 0, racha: 0, sig: 9, chile: 0, comidas: 0, total: 0, robos: 0, sale: 0, cambio: 0, tOrden: 0, nubes: [], tiros: [], tb: 5, gracia: 0, nMal: 0, sinLetrero: 0, mira: { f: 0, t: 5 }, riv: { t: primera || enseña ? 99 : 2.2, obj: null, prep: 0, asco: 0, turno: 0, ja: 0 }, ultimo: [], fallo: null, primera, pausa: 0, quieto: 0 };
-  const dif = lim((nivel - 1) / 7, 0, 1), ritmo = v.ritmo * mez(1.3, .6, dif ** .7) * (1 + ayuda * .7) * (1 - mano * .34), con = q => v.truco === q || (q === "lluvia" && v.llueve) || (q === "iman" && v.iman);
+  const d = { v, t: 0, fase: "juega", p: 0, dientes: 3, cosas: [], lenguas: [], orden: null, viejo: null, nAnt: 0, com: 0, racha: 0, sig: 9, chile: 0, comidas: 0, total: 0, robos: 0, sale: 0, cambio: 0, tOrden: 0, nubes: [], tiros: [], tb: 5, gracia: 0, nMal: 0, jalon: null, nJalon: 0, tJalon: 8 + R() * 5, sinLetrero: 0, mira: { f: 0, t: 5 }, riv: { t: primera || enseña ? 99 : 2.2, obj: null, prep: 0, asco: 0, turno: 0, ja: 0 }, ultimo: [], fallo: null, primera, pausa: 0, quieto: 0 };
+  const dif = lim((nivel - 1) / 7, 0, 1), ritmo = v.ritmo * mez(1.3, .6, dif ** .7) * (1 + ayuda * .7) * (1 - mano * .46), con = q => v.truco === q || (q === "lluvia" && v.llueve) || (q === "iman" && v.iman);
   const buena = c => d.chile > 0 || (d.gracia > 0 && !c.bomba) || c.chile || (d.orden.tipo === "grande" ? c.gr : clase(d.orden, c.o) === 1);
   const nueva = () => { d.nAnt++; const g = antojo(d.nAnt === 1 && v.pide.length > 1 ? [v.pide[0]] : v.pide.length > 2 && d.tipoA ? v.pide.filter(p => p !== d.tipoA) : v.pide, recientes, v.id === "pelusa" || primera); recientes.push(g.id); if (g.tipo === "letra" || g.tipo === "menos") recientes.push(g.l); while (recientes.length > 14) recientes.shift(); d.orden = g; d.tipoA = g.tipo; d.com = 0; d.tOrden = 0; d.meta = con("cambia") ? 2 : g.tipo === "nombre" ? 1 : 4; d.sinLetrero = 0; d.ultimo = []; d.riv.obj = null; if (!d.primera) d.riv.t = M.max(d.riv.t, 1.15); ev("orden", g); };
   const cambia = () => { d.viejo = d.orden; d.cambio = .42; d.cosas = d.cosas.filter(c => c.cogida || c.bomba); ev("cambia"); };
@@ -21,7 +22,7 @@ export const crea = (v, { nivel = 1, ayuda = 0, mano = 0, primera = false, ense�
   const nCab = v.cara.cabezas || 1;
   const come = l => {
     const c = l.c;
-    if (l.de === "el") { if (buena(c)) { empuja(-mez(.75, 1.05, dif) / v.m); d.riv.ja = .7; ev("suya", c); if (d.orden.tipo !== "grande") d.total++; } else { d.riv.asco = 1; empuja(.5 / v.m); ev("ascoSuyo", c); } return; }
+    if (l.de === "el") { if (buena(c)) { empuja(-mez(.75, 1.05, dif) * (1 + mano * .35 - ayuda * .2) / v.m); d.riv.ja = .7; ev("suya", c); if (d.orden.tipo !== "grande") d.total++; } else { d.riv.asco = 1; empuja(.5 / v.m); ev("ascoSuyo", c); } return; }
     if (c.chile) { d.chile = 3.2; d.racha = 0; d.nChile = 1; d.nubes.forEach(n => n.sopla = .01); d.cosas = []; d.riv.obj = null; ev("chile"); return; }
     if (c.popo && d.chile > 0) { d.chile = .001; empuja(-.8 / v.m); d.pausa = .3; ev("popo", c); return; }
     if (buena(c)) { d.comidas++; d.com++; d.racha++; empuja((d.chile > 0 ? .3 : 1 + (l.robo ? .3 : 0)) / v.m * (1 - mano * .36) * (d.p > .55 ? .8 : 1)); if (l.robo) d.robos++; ev("mia", { c, robo: l.robo }); if (d.primera && d.comidas >= 2 && d.riv.t > 50) d.riv.t = .6; }
@@ -35,10 +36,11 @@ export const crea = (v, { nivel = 1, ayuda = 0, mano = 0, primera = false, ense�
   d.toca = (c, desde) => { // el dedo cayó sobre c
     if (d.fase !== "juega" || c.cogida === "yo") return false;
     if (d.mira.f === 2) { d.mira.f = 3; d.mira.t = .8; empuja(-.8 / v.m); d.dientes--; d.fallo = { mira: 1, t: d.t }; d.racha = 0; d.pausa = .3; ev("pillo"); return true; }
-    if (d.enseña) { ev("asi", c); return false; } if (c.bomba) return d.tira(c); if (c.hielo) { c.hielo = 0; c.mio = d.t + 1.9; c.dur *= 1.5; ev("rompe", c); return true; } if (c.caja && c.v < .34) { c.caja = false; ev("abre", c); return true; }
+    if (d.enseña) { ev("asi", c); return false; } if (c.bomba) return d.tira(c); if (c.hielo) { c.hielo = 0; c.mio = d.t + 2.2; c.quieta = 1.5; ev("rompe", c); return true; } if (c.caja && c.v < .34) { c.caja = false; ev("abre", c); return true; }
     const robo = d.riv.obj === c; if (robo) { d.riv.obj = null; d.riv.t = ritmo * (.4 + R() * .3); d.riv.asco = 0; d.riv.chasco = .6; }
     coge(c, "yo"); d.lenguas.at(-1).robo = robo && buena(c); return true; };
   d.tira = c => { if (d.fase !== "juega" || c.cogida || c.chile) return false; if (d.mira.f === 2) return d.toca(c); if (d.riv.obj === c) d.riv.obj = null; c.cogida = "tiro"; d.tiros.push({ c, v: 0, punto: !!d.riv.obj || d.lenguas.some(l => l.de === "el") }); ev("tira", c); return true; };
+  d.jala = () => { const j = d.jalon; if (!j || j.t < .35) return false; j.v += .095; ev("jala"); return true; };
   d.recuerda = () => { d.sinLetrero = 0; };
   d.paso = dt => {
     d.t += dt; if (d.fase !== "juega") { d.fin += dt; return; }
@@ -46,7 +48,9 @@ export const crea = (v, { nivel = 1, ayuda = 0, mano = 0, primera = false, ense�
     const r = d.riv; for (const k of ["asco", "ja", "chasco"]) r[k] = M.max(0, (r[k] || 0) - dt); d.sinLetrero += dt; d.gracia = M.max(0, d.gracia - dt); d.tOrden += dt;
     for (const l of d.lenguas) { l.v += dt / (l.de === "yo" ? .19 : .24); if (l.v >= 1) come(l); } d.lenguas = d.lenguas.filter(l => l.v < 1);
     for (const q of d.tiros) if ((q.v += dt / .3) >= 1) pega(q); d.tiros = d.tiros.filter(q => q.v < 1); if (d.p >= 1) return acaba(true); if (d.p <= -1 || d.dientes <= 0) return acaba(false);
-    if (d.cambio > 0) { if ((d.cambio -= dt) <= 0) { d.viejo = null; nueva(); saca(R() < .5); const a = saca(); a.v = -.06; d.sale = .5; } return; }
+    if (d.jalon) { const j = d.jalon; j.t += dt; if (j.t > .7) j.v -= dt * mez(.2, .42, dif) * (1 + mano * .5) * (1 - ayuda * .4) * (1 + M.max(0, j.t - 4) * .3); if (j.v >= 1 || j.v <= -1) { const g = j.v > 0; d.jalon = null; empuja((g ? 3.4 : -2.4) / v.m); d.sale = .3; r.t = 1.3; ev(g ? "jalonSi" : "jalonNo", j.o); } return; }
+    if (v.jala && d.t > d.tJalon && d.nJalon < (v.jefe ? 2 : 1) && d.cambio <= 0 && d.chile <= 0 && d.mira.f === 0 && r.asco <= 0 && !r.obj && !d.lenguas.length && !d.tiros.length && !d.cosas.some(c => c.bomba)) { d.nJalon++; d.tJalon = d.t + 14; d.cosas = []; d.jalon = { o: el(RICOS()), v: 0, t: 0 }; ev("jalon", d.jalon.o); return; }
+    if (d.cambio > 0) { if ((d.cambio -= dt) <= 0) { d.viejo = null; nueva(); const n = d.orden.tipo === "nombre"; saca(n ? false : R() < .5); const a = saca(n ? false : undefined); a.v = -.06; d.sale = n ? .9 : .5; } return; }
     if (d.chile > 0 && (d.chile -= dt) <= 0) { d.cosas = d.cosas.filter(c => c.cogida); d.gracia = .7; d.sale = .35; ev("finChile"); }
     if (con("mira") && d.chile <= 0) { const m = d.mira; m.t -= dt; if (m.t <= 0) { if (m.f === 0) { m.f = 1; m.t = .95; r.obj = null; ev("avisa"); } else if (m.f === 1) { m.f = 2; m.t = v.id === "ninja" ? 1.3 : 1.7; ev("mira"); } else { if (m.f === 2) empuja(.6 / v.m); m.f = 0; m.t = 4 + R() * 3; ev("yaNo"); } } }
     if (v.tira && d.chile <= 0 && d.mira.f === 0 && r.asco <= 0 && d.cambio <= 0 && (d.tb -= dt) <= 0) { d.tb = 5 + R() * 3; const o = el(d.orden.no); d.cosas.push({ o, k: o.k, bomba: true, v: 0, dur: mez(2, 1.5, dif), g: 0, vg: 5, tam: 1.05, nace: d.t, fase: R() * 7, mx: .5, izq: R() < .5, ox: 0, oy: 0 }); ev("bomba"); }
@@ -57,7 +61,7 @@ export const crea = (v, { nivel = 1, ayuda = 0, mano = 0, primera = false, ense�
       if (r.obj) { r.prep -= dt; if (r.obj.cogida || r.obj.v > .93) { r.obj = null; r.t = .4; } else if (r.prep <= 0) { if (r.obj.hielo) { r.obj.hielo = 0; r.prep = .5; ev("rompe", r.obj); } else { coge(r.obj, "el"); r.obj = null; r.turno = (r.turno + 1) % nCab; r.t = ritmo * (.75 + R() * .5) * (d.p < -.6 ? 1.4 : d.p > .6 ? .55 : d.p > .25 ? .72 : 1); } } }
       else if ((r.t -= dt) <= 0) { const vis = d.cosas.filter(c => !c.cogida && !c.chile && !c.bomba && !(c.mio > d.t) && !(c.caja && c.v < .34) && c.v > .16 && c.v < .66), bien = vis.filter(buena), yerra = R() < .24; const c = el(yerra ? vis.filter(c => !buena(c)) : bien); if (c) { r.obj = c; r.prep = r.prep0 = mez(.72, .5, lim(d.nivel / 24, 0, 1)) + ayuda * .25 - mano * .12; ev("apunta", c); } else r.t = .15; } }
     if (con("iman") && d.chile <= 0 && r.asco <= 0) for (const c of d.cosas) if (!c.cogida && !c.chile && c.v > .97 && buena(c)) { coge(c, "el"); }
-    for (const c of d.cosas) if (!c.cogida) { if (d.enseña && c.v > .5) continue; c.v += dt / c.dur * (d.mira.f === 2 ? .2 : 1); c.g += c.vg * dt; if (c.caja && c.v > .34) { c.caja = false; ev("abre", c); } }
+    for (const c of d.cosas) if (!c.cogida) { if (d.enseña && c.v > .5) continue; if (c.quieta > 0) { c.quieta -= dt; continue; } c.v += dt / c.dur * (d.mira.f === 2 ? .2 : 1); c.g += c.vg * dt; if (c.caja && c.v > .34) { c.caja = false; ev("abre", c); } }
     for (const c of d.cosas) if (c.bomba && !c.cogida && c.v >= 1) muerde(c); d.cosas = d.cosas.filter(c => !c.cogida && c.v < 1);
     if (d.chile <= 0 && !d.lenguas.length && !d.tiros.length && (d.com >= d.meta || d.tOrden > (con("cambia") ? 7 : 12)) && !r.obj) cambia();
   };
