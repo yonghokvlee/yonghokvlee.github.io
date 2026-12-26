@@ -12,6 +12,8 @@ export const existe = (c, d) => c + d in ANIMALES ? "animal" : c + d in COSAS ? 
 const img = (n, estilo) => `<img src="img/fiesta/${n}.webp" alt="" draggable="false" style="${estilo}">`, p = n => (n * 100).toFixed(2) + "%";
 // Gola de papel plisado: tapa la unión y hace de traje de fiesta.
 const GOLA = (() => { const n = 9, ps = []; for (let i = 0; i < n; i++) { const u = (i + .5) / n * 2 - 1, X = 60 + u * 50, Y = 20 + (1 - u * u) * 7, an = 8.2 - Math.abs(u) * 1.6, al = 17 - Math.abs(u) * 4; ps.push([Math.abs(u), `<g transform="rotate(${(-u * 24).toFixed(1)} ${X.toFixed(1)} ${Y.toFixed(1)})"><ellipse cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" rx="${an.toFixed(1)}" ry="${al.toFixed(1)}" fill="#F7F8F3" stroke="#22317A" stroke-width="3"/><path d="M${X.toFixed(1)} ${(Y - al * .45).toFixed(1)}v${(al * .95).toFixed(1)}" stroke="#F4B71E" stroke-width="3.4" stroke-linecap="round"/></g>`]); } return `<svg class="gola" viewBox="0 0 120 48">${ps.sort((a, b) => b[0] - a[0]).map(x => x[1]).join("")}</svg>`; })();
+// Otras posturas de los ocho animales, dibujadas aparte: duerme, salta, baila.
+export const pose = (n, k) => `<span class="bicho pose p-${k}">${img(n + "-" + k, "")}</span>`;
 export function bicho(c, d) {
   if (c + d in ANIMALES) { const A = ANIMALES[c + d], an = Math.max(A.a[0], A.a[1]) + .05, al = an * .4 * 640 / 896; return `<span class="bicho entero">${img(c + d, "")}<span class="cuello" style="left:${p(A.x - an / 2)};width:${p(an)};top:${p(A.b - al * .36)}">${GOLA}</span></span>`; } // todos con gola: que nadie se delate por el traje
   const h = CAB[c], b = CUE[d], H = ANIMALES[h], B = ANIMALES[b], e = H.e, an = Math.max(H.a[0] * e, B.a[1]) + .07, al = an * .4 * 640 / 896;

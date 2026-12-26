@@ -1,0 +1,7 @@
+// Lo que piden los invitados. Son palabras de las lecciones, de las más fáciles a las más largas: lo leído aquí también cuenta allá.
+import { UNIDADES } from "./datos.js";
+const ORDEN = "sopa mapa pera luna pelota tomate sol pan maleta nota rosa casa cama taco limón elote copa sal corona melón camisa pastel queso dado casco moneda bota nube paquete banano sandía barco vaso libro huevo llave globo piña zapato mango canasta reloj helado café bandera guitarra sombrero tren candado barrilete".split(" ");
+const P = Object.fromEntries(UNIDADES.flatMap(u => u.palabras.map(p => [p.t, p])));
+export const REGALOS = ORDEN.map(w => P[w]).filter(Boolean).map(p => ({ t: p.t, s: p.s, img: `img/${[...p.e].map(c => c.codePointAt(0).toString(16)).join("-")}.webp` }));
+export const esRegalo = Object.fromEntries(REGALOS.map(r => [r.t, r]));
+export const cosa = r => `<img class="cosa-r" src="${r.img}" alt="" draggable="false">`;

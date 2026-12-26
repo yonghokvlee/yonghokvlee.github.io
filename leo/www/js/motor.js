@@ -129,7 +129,7 @@ export function anota(S, e, bien, hoy, ayuda) {
   if (e.tipo === "haz") { (S.esc ||= []).push(e.id.slice(2)); if (S.esc.length > 400) S.esc.shift(); if (!ayuda) for (const p of e.dib ? [e.q] : [e.q, e.d]) { const x = S.m["w:" + p.t]; if (x && (x.d <= hoy || !bien)) { x.f = bien ? Math.min(6, x.f + 1) : Math.max(0, x.f - 1); x.d = hoy + (bien ? REPASO_DIAS[x.f] : 1); } } return; }
   if (bien && ayuda) { (S.m[e.id] ||= { f: 0, d: 0 }).d = hoy + 1; return; } // con ayuda no sube ni baja: vuelve mañana
   const x = S.m[e.id] ||= { f: 0, d: hoy }; x.f = bien ? Math.min(6, x.f + 1) : Math.max(0, x.f - 2); x.d = hoy + (bien ? REPASO_DIAS[x.f] : 1);
-  const t = e.tipo === "lee" ? e.p.t : e.tipo === "frase" ? e.f.t : null; if (t && bien && !S.leidas.includes(t)) S.leidas.push(t);
+  const t = e.tipo === "lee" ? e.p.t : e.tipo === "frase" ? e.f.t : null; if (t && bien && (e.tipo === "frase" || x.f > 1) && !S.leidas.includes(t)) S.leidas.push(t); // una palabra cuenta como leída a la segunda vez
 }
 const debiles = (S, u) => { const l = UNIDADES[u].sil; return l.filter(s => !(S.m["s:" + s]?.f >= 1)).length / l.length; };
 // Cierra la lección: avanza, o repite una vez si costó mucho. Nunca deja al niño atascado.

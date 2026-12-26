@@ -7,7 +7,8 @@ F=np.array([[253,249,240],[28,38,98],[246,196,72],[222,142,24]],float) # como sa
 x=np.asarray(im).astype(float); d=((x[:,:,None]-F)**2).sum(-1); w=np.exp(-d/(2*30**2)); w/=w.sum(-1,keepdims=True)+1e-9; y=(w@P)
 if '--fondo' in a: o=Image.fromarray(y.astype('uint8'))
 else:
-    papel=np.abs(x-F[0]).max(-1)<34; l,n=nd.label(papel); b=set(np.unique(np.r_[l[0],l[-1],l[:,0],l[:,-1]]))-{0}; fuera=np.isin(l,list(b))
+    papel=np.abs(x-F[0]).max(-1)<34; c=int(a[a.index('--cierra')+1]) if '--cierra' in a else 0 # cierra las rayas abiertas para que el blanco de adentro no se borre
+    nucleo=nd.binary_erosion(papel,iterations=c,border_value=1) if c else papel; l,n=nd.label(nucleo); b=set(np.unique(np.r_[l[0],l[-1],l[:,0],l[:,-1]]))-{0}; fuera=np.isin(l,list(b)); fuera=nd.binary_dilation(fuera,iterations=c+1,mask=papel) if c else fuera
     dentro=~fuera; q,m=nd.label(dentro); t=nd.sum(dentro,q,range(1,m+1)); g=np.isin(q,1+np.flatnonzero(t>.02*t.max())) # sin manchitas sueltas
     dil=nd.binary_dilation(g,iterations=5) # filete de papel alrededor, como calcomanía recortada
     A=nd.gaussian_filter(dil.astype(float),.8); y[~g]=P[0]; o=Image.fromarray(np.dstack([y,A*255]).astype('uint8'),'RGBA')
