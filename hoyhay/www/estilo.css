@@ -52,7 +52,7 @@ html[lang=ko] .boton{font-size:17px}
 .grupo{display:flex;gap:22px;padding:2px 18px 0}
 .grupo button{color:var(--hoja);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
 .ficha.rapido{display:flex;align-items:center;gap:6px;margin-left:auto;color:var(--tinta);height:38px}
-.tenia{margin:26px 0 8px}.lista .fichas{padding:0}.ficha svg{width:19px;height:19px}
+.tenia{margin:14px 0 8px}.lista .fichas{padding:0}.ficha svg{width:19px;height:19px}
 
 /* pestañas */
 nav{display:flex;border-top:1px solid var(--raya);padding-bottom:var(--abajo);background:#fff}

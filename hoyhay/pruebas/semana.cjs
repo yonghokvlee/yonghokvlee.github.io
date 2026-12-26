@@ -29,6 +29,18 @@ const assert = require('node:assert/strict');
   await toca('[data-a=otra]'); await toca('[data-a=elegir]'); await toca('[data-a=atras]');
   assert.equal((await S()).plan['2026-12-28'], plan, 'ver no es elegir');
 
+  // Con todo comprado, cambiar dos días entre sí no pide nada nuevo.
+  await toca('nav [data-v=lista]');
+  for (;;) { const x = p.locator('.cosa[aria-pressed=false]').first(); if (!(await x.count())) break; await toca(`.cosa[data-v="${await x.getAttribute('data-v')}"]`); }
+  await toca('nav [data-v=semana]'); await toca('[data-a=cambiar] >> nth=1'); await toca('[data-a=trocar] >> nth=2'); await toca('nav [data-v=lista]');
+  assert.equal(await p.locator('.cosa[aria-pressed=false]').count(), 0, 'trocar días no hace comprar otra vez');
+
+  // Cocinar y decir "no" no cambia lo de hoy ni agrega compras.
+  await toca('nav [data-v=hoy]'); const deHoy = await p.locator('h1').innerText();
+  await toca('[data-a=elegir]'); await toca('[data-a=listo]'); await toca('[data-a=gusto][data-v="0"]');
+  assert.equal((await S()).plan['2026-12-28'], plan); await toca('nav [data-v=lista]');
+  assert.equal(await p.locator('.cosa[aria-pressed=false]').count(), 0, `rechazar ${deHoy} no agrega compras`);
+
   // Atrás desde la lista vuelve a Hoy; recargar en la lista se queda en la lista.
   await toca('nav [data-v=lista]'); await p.reload(); assert.ok(await p.locator('.lista').count());
   await p.goBack(); await p.waitForTimeout(100); assert.ok(await p.locator('.casa').count(), 'atrás vuelve a Hoy');

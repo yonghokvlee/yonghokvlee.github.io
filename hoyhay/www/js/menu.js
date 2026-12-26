@@ -47,7 +47,7 @@ export function semana({ desde, plan = {}, quitados = [], gustan = [], recientes
   const r = {}; let ayer = null; const ya = [...recientes];
   for (let k = 0; k < 7; k++) {
     const f = sumar(desde, k), d = clave(f);
-    r[d] = plan[d] && PLATOS[plan[d]] && !quitados.includes(plan[d]) ? plan[d] : ordenar({ fecha: f, comida: 'a', quitados, gustan, recientes: [...ya, ...Object.values(plan)], ayer })[0];
+    r[d] = PLATOS[plan[d]] ? plan[d] : ordenar({ fecha: f, comida: 'a', quitados, gustan, recientes: [...ya, ...Object.values(plan)], ayer })[0];
     ayer = r[d]; ya.push(r[d]);
   }
   return r;
@@ -61,11 +61,25 @@ export const cantidad = (id, q, medida, gente) => {
   return Math.max(.5, Math.ceil(x * 2 - .01) / 2);
 };
 
-// Cómo se pide en la tienda lo que en la receta va en tazas o dientes.
+// Cómo se pide en la tienda lo que en la receta va en tazas, dientes o cucharadas.
+// `rinde` es cuánto alcanza eso, en la medida de la receta: media libra de arroz da para más de una taza.
 const POR_LIBRA = { arroz: 2.25, harina: 3.5, pan: 4, fideo: 4 };
+const POR_MITAD = new Set(['repollo', 'lechuga']);
+const sube = (x, paso) => Math.ceil(x / paso - .01) * paso;
 export function paraComprar({ id, q, u }) {
-  if (POR_LIBRA[id]) return { q: Math.ceil(q / POR_LIBRA[id] * 2) / 2, u: 'lb' };
-  if (u === 'd') return { q: Math.ceil(q / 10), u: 'z' };
-  if (u === 'c') return { q: 0 };
-  return { q: u ? q : Math.ceil(q), u };
+  if (POR_LIBRA[id]) { const n = sube(q / POR_LIBRA[id], .5); return { q: n, u: 'lb', rinde: n * POR_LIBRA[id] }; }
+  if (u === 'd') { const n = sube(q, 10) / 10; return { q: n, u: 'z', rinde: n * 10 }; }
+  if (u === 'c') return { q: 0, u, rinde: 40 }; // una botella
+  const n = sube(q, u === 'lb' ? .25 : u === 't' || POR_MITAD.has(id) ? .5 : 1);
+  return { q: n, u, rinde: n };
+}
+
+// Lo que piden todos los platos juntos, sin redondear plato por plato.
+export function necesita(pedidos, gente) {
+  const m = {};
+  for (const { id, fuera = [] } of pedidos) for (const [x, q, u] of PLATOS[id].i) {
+    m[x] ||= { id: x, u, q: 0, casa: 0 };
+    m[x][fuera.includes(x) ? 'casa' : 'q'] += q * gente / 4;
+  }
+  return m;
 }

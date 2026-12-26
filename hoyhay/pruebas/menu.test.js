@@ -5,7 +5,7 @@ import { PLATOS } from '../www/js/platos.js';
 import { ING, CASA } from '../www/js/ingredientes.js';
 import { T } from '../www/js/textos.js';
 import { CREDITOS } from '../www/js/creditos.js';
-import { ordenar, semana, sumar, clave, faltan, usados, paraComprar, cantidad } from '../www/js/menu.js';
+import { ordenar, semana, sumar, clave, faltan, usados, paraComprar, cantidad, necesita } from '../www/js/menu.js';
 
 const hoy = new Date(2026, 11, 28, 12);
 
@@ -66,6 +66,17 @@ test('las cantidades se pueden comprar', () => {
 });
 
 test('la lista habla como en la tienda', () => {
-  assert.deepEqual(paraComprar({ id: 'arroz', q: 4, u: 't' }), { q: 2, u: 'lb' });
-  assert.deepEqual(paraComprar({ id: 'ajo', q: 11, u: 'd' }), { q: 2, u: 'z' });
+  assert.deepEqual(paraComprar({ id: 'arroz', q: 4, u: 't' }), { q: 2, u: 'lb', rinde: 4.5 });
+  assert.deepEqual(paraComprar({ id: 'ajo', q: 11, u: 'd' }), { q: 2, u: 'z', rinde: 20 });
+});
+
+test('cada ingrediente se mide siempre igual, para poder sumarlo', () => {
+  const u = {};
+  for (const p of Object.values(PLATOS)) for (const [x, , m] of p.i) { u[x] ??= String(m); assert.equal(u[x], String(m), x); }
+});
+
+test('la suma se redondea al final, no plato por plato', () => {
+  const n = necesita([{ id: 'enchiladas' }, { id: 'chao_mein' }], 4);
+  assert.equal(n.repollo.q, .5);
+  assert.equal(necesita([{ id: 'enchiladas', fuera: ['repollo'] }], 4).repollo.q, 0);
 });
