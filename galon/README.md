@@ -41,6 +41,10 @@ Avisos: si la última semana se movió Q1 o más, dice que es aproximado. Con un
 
 “Tus gasolineras” ordena los precios que la persona anotó, cada uno contra lo usual del día en que lo vio. Fuera de la capital es la única lista con nombres, porque el Ministerio no los publica.
 
+Para guardar un precio basta tocar la marca debajo de la respuesta; el lugar y lo que se echó son opcionales. Cada precio se compara solo dentro del departamento donde se anotó.
+
+“¿Vas a otro departamento?” (`vecinos()`) compara el promedio con los departamentos de al lado. Solo muestra diferencias de Q0.30 o más por galón y con un informe de 16 días o menos: en 2026 esas diferencias siguieron del mismo lado unas 3 de cada 4 veces. El límite tampoco pasa del precio más caro que reportó el Ministerio en el departamento, salvo por el redondeo de Q0.10.
+
 `cambia` en `datos/precios.json` es el día en que una ley mueve todos los precios de golpe. Desde ese día y hasta el siguiente informe de la capital, la app no da veredicto. Hoy vale 2027-07-01, fin de la exención del impuesto (Decreto 31-2026). Si la prorrogan, basta cambiar la fecha ahí.
 
 ## Ubicación

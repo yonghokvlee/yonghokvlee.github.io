@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import type { Seccion } from './Barra';
-import { Boton, T } from './base';
+import { Boton, Icono, T } from './base';
 import type { Cargas, Prefs } from './datos';
-import { fecha, hoyEs, nombreMes, pagado, porMes, q, resumen, type Carga } from './logica';
+import { contra, fecha, hoyEs, nombreMes, pagado, porMes, q, resumen, type Carga } from './logica';
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
 
@@ -27,7 +27,7 @@ export function MisCargas({ p, t, cargas, ir }: { p: Prefs; t: Textos; cargas: C
     </View>)}</View></View>}
     <View style={s.cuerpo}>{deshacer}<T accessibilityRole="header" style={[s.titulo, { paddingTop: 16 }]}>{t.tusPrecios}</T><T style={s.gris}>{t.tocaCarga}</T>{lista.map((x, i) => <View key={x.id} style={s.carga}>
       <Pressable testID={`carga-${i}`} accessibilityRole="button" accessibilityState={{ expanded: abierta === x.id }} aria-expanded={abierta === x.id} onPress={() => { setAbierta(abierta === x.id ? 0 : x.id); setMonto(x.gal ? pagado(x).toFixed(2) : ''); }} style={s.fila}>
-        <View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{x.est ?? x.mun}</T><T style={s.gris}>{fecha(x.f, p.idioma)}, {t.comb[x.comb]} {q(x.precio)}{x.serv ? `, ${(x.serv === 'c' ? t.completo : t.auto).toLowerCase()}` : ''}{x.gal ? `, ${Math.round(x.gal * 100) / 100} ${t.gal}` : ''}</T></View>{x.gal ? <T style={s.pagado}>{plata(pagado(x))}</T> : <View style={{ alignItems: 'flex-end' }}>{x.justo > 0 && <T style={{ fontFamily: F.fuerte, color: x.precio > x.justo + 0.2 ? C.alto : x.precio < x.justo - 0.05 ? C.bajo : C.tinta }}>{x.precio > x.justo + 0.2 ? t.miaMas(q((x.precio - x.justo) * p.tanque)) : x.precio < x.justo - 0.05 ? t.miaMenos(q((x.precio - x.justo) * p.tanque)) : t.miaIgual}</T>}<T style={s.gris}>{t.visto}</T></View>}
+        <View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte }}>{x.est ?? x.mun}</T><T style={s.gris}>{fecha(x.f, p.idioma)}, {t.comb[x.comb]} {q(x.precio)}{x.serv ? `, ${(x.serv === 'c' ? t.completo : t.auto).toLowerCase()}` : ''}{x.gal ? `, ${Math.round(x.gal * 100) / 100} ${t.gal}` : ''}</T></View>{x.gal ? <T style={s.pagado}>{plata(pagado(x))}</T> : <View style={{ alignItems: 'flex-end' }}>{x.justo > 0 && <T style={{ fontFamily: F.fuerte, color: contra(x.precio - x.justo) > 0 ? C.alto : contra(x.precio - x.justo) ? C.bajo : C.tinta }}>{contra(x.precio - x.justo) > 0 ? t.miaMas(q((x.precio - x.justo) * p.tanque)) : contra(x.precio - x.justo) ? t.miaMenos(q((x.precio - x.justo) * p.tanque)) : t.miaIgual}</T>}<T style={s.gris}>{t.visto}</T></View>}<Icono de="abajo" tam={18} color={C.gris} />
       </Pressable>
       {abierta === x.id && <View style={[s.fila, s.abierta]}>
         <T>{t.pague}</T>

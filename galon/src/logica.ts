@@ -83,10 +83,15 @@ export function resumen(l: Carga[], hoy: string) {
   const m = l.filter((x) => x.gal > 0 && x.f.slice(0, 7) === hoy.slice(0, 7));
   return { n: m.length, total: r2(m.reduce((a, x) => a + pagado(x), 0)), gal: r2(m.reduce((a, x) => a + x.gal, 0)), dif: r2(m.reduce((a, x) => a + (x.justo ? (x.precio - x.justo) * x.gal : 0), 0)), comparadas: m.filter((x) => x.justo).length };
 }
-/** Las gasolineras que anotó la persona, de la más barata a la más cara contra lo usual del día en que vio cada precio. Así un precio de hace tres semanas se puede comparar con uno de ayer. */
-export function mias(l: Carga[], c: Comb, s: Servicio): { est: string; precio: number; f: string; dif: number }[] {
+/** Contra lo usual: más barato, igual o más caro. El mismo criterio en todas las pantallas. */
+export const contra = (dif: number) => (dif < -0.05 ? -1 : dif > 0.2 ? 1 : 0);
+/** Primero lo que ubica: municipio si no es la capital, zona, y después la calle. */
+export const direccion = (e: Estacion) => { const z = /,?\s*Zona (\d+)/i.exec(e[2]); return [e[3] === 'Guatemala' ? '' : e[3], z ? `zona ${z[1]}` : '', (z ? e[2].replace(z[0], '') : e[2]).replace(/^[\s,]+|[\s,]+$/g, '').replace(/\s*,\s*,/g, ',')].filter(Boolean).join(', ').replace(/^z/, 'Z'); };
+/** Las gasolineras que anotó la persona en este departamento, de la más barata a la más cara contra lo usual del día en que vio cada precio. Así un precio de hace tres semanas se puede comparar con uno de ayer. */
+export function mias(d: Datos, dep: string, l: Carga[], c: Comb, s: Servicio): { est: string; precio: number; f: string; dif: number }[] {
   const r = new Map<string, { est: string; precio: number; f: string; dif: number }>();
-  for (const x of [...l].sort((a, b) => b.id - a.id)) if (x.est && x.justo && x.comb === c && (x.serv ?? s) === s && !r.has(sinTilde(x.est))) r.set(sinTilde(x.est), { est: x.est, precio: x.precio, f: x.f, dif: r2(x.precio - x.justo) });
+  const aqui = new Set(d.referencia.municipios[dep]?.map((m) => m[0]));
+  for (const x of [...l].sort((a, b) => b.id - a.id)) if (x.est && aqui.has(x.mun) && x.justo && x.comb === c && (x.serv ?? s) === s && !r.has(sinTilde(x.est))) r.set(sinTilde(x.est), { est: x.est, precio: x.precio, f: x.f, dif: r2(x.precio - x.justo) });
   return [...r.values()].sort((a, b) => a.dif - b.dif);
 }
 /** Fecha de hoy en Guatemala. */
@@ -197,7 +202,7 @@ const SE_NOTA_VECINO = 0.3, VECINO_VENCE = 16;
 /** Para quien va a salir del departamento: en cuáles vecinos el promedio es más bajo (`dif` negativa) o más alto que aquí, de la mayor ventaja a la menor. */
 export function vecinos(d: Datos, dep: string, c: Comb, s: Servicio, ahora: number): { fecha: string; lista: { dep: string; dif: number; precio: number; enLista?: boolean }[] } {
   const f = ultima(d.departamentos), mov = movido(d, f, c), de = (x: string) => (s === 'c' ? d.departamentos[f][x]?.c : d.departamentos[f][x]?.a)?.[c], aqui = de(dep);
-  return { fecha: f, lista: aqui && dias(f, ahora) <= VECINO_VENCE ? VECINOS[dep].flatMap((x) => {
+  return { fecha: ultima(d.capital), lista: aqui && dias(f, ahora) <= VECINO_VENCE ? VECINOS[dep].flatMap((x) => {
     const v = de(x), dif = v ? r2(v - aqui) : 0, mejor = x === 'Guatemala' ? estaciones(d, c, s, ahora)[0] : undefined, enLista = mejor ? r2(precioDe(mejor, c) - (aqui + mov)) : 0;
     // En la capital hay nombres: vale más el precio de la lista que el promedio
     if (mejor && enLista <= -SE_NOTA_VECINO) return [{ dep: x, dif: enLista, precio: precioDe(mejor, c), enLista: true }];

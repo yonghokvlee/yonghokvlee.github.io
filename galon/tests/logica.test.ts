@@ -126,8 +126,10 @@ test('gasto de los últimos seis meses, también al cruzar el año', () => {
 
 test('las gasolineras de la persona se ordenan contra lo usual de cada día', () => {
   const x = (id: number, est: string | undefined, precio: number, justo: number, mas = {}) => ({ id, f: '2026-12-01', comb: 0 as const, mun: 'Escuintla', gal: 0, est, precio, justo, serv: 'a' as const, ...mas });
-  const l = mias([x(1, 'Shell, parque', 30, 29), x(2, 'Puma, costa', 31, 32), x(3, 'shell, Parque', 28, 28.5), x(4, undefined, 20, 28), x(5, 'Uno', 20, 28, { serv: 'c' }), x(6, 'Uno', 20, 28, { comb: 1 })], 0, 'a');
+  const l = mias(real, 'Escuintla', [x(1, 'Shell, parque', 30, 29), x(2, 'Puma, costa', 31, 32), x(3, 'shell, Parque', 28, 28.5), x(4, undefined, 20, 28), x(5, 'Uno', 20, 28, { serv: 'c' }), x(6, 'Uno', 20, 28, { comb: 1 })], 0, 'a');
   assert.deepEqual(l.map((y) => [y.est, y.dif]), [['Puma, costa', -1], ['shell, Parque', -0.5]]);
+  // Lo anotado en otro departamento no aparece aquí
+  assert.equal(mias(real, 'Sololá', [x(1, 'Shell', 30, 29)], 0, 'a').length, 0);
   // Un precio visto sin echar no cuenta como gasto
   assert.deepEqual([resumen([x(1, 'Uno', 30, 29)], '2026-12-02').n, resumen([x(1, 'Uno', 30, 29, { gal: 10 })], '2026-12-02').total], [0, 300]);
 });
@@ -139,7 +141,7 @@ test('un informe vencido deja de dar límite', () => {
 
 test('vecinos: solo diferencias que se notan, con el informe reciente y en los dos sentidos', () => {
   const dia = (f: string) => Date.parse(`${f}T12:00:00-06:00`), v = vecinos(real, 'San Marcos', 0, 'a', dia('2026-12-23'));
-  assert.equal(v.fecha, '2026-12-14'); assert.equal(v.lista[0].dep, 'Retalhuleu'); assert.ok(v.lista.every((x) => Math.abs(x.dif) >= 0.3));
+  assert.equal(v.fecha, Object.keys(real.capital).sort().at(-1)); assert.equal(v.lista[0].dep, 'Retalhuleu'); assert.ok(v.lista.every((x) => Math.abs(x.dif) >= 0.3));
   assert.equal(vecinos(real, 'Retalhuleu', 0, 'a', dia('2026-12-23')).lista.at(-1)!.dif, -v.lista[0].dif);
   assert.equal(vecinos(real, 'San Marcos', 0, 'a', dia('2026-12-31')).lista.length, 0);
 });
