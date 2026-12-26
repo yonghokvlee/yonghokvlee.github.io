@@ -25,10 +25,11 @@ export async function cham(E, t, G) {
     if (d === null) { E.pose("pillo rie"); Son.burla(); E.di(t.tarde); await E.espera(1100); continue; }
     pone(d * 95); Son.aire(); E.gira(d); await E.espera(170); si++; await E.golpe(); E.di(t.ay[robo]);
     pinta(); await E.espera(950); await cola;
-    // El robo se ve, si uno mira el marcador: el punto se apaga de un lado y se prende, amarillo, del otro.
-    E.gira(azar([-1, 1])); E.pose("pillo"); si--; robo++; pinta(); Son.papel(); E.di(t.disimula[robo - 1]); await E.espera(1500); await cola; E.gira(0);
+    // El robo se ve: el punto cruza el marcador mientras él mira para otro lado.
+    E.gira(azar([-1, 1])); E.pose("pillo"); const de = [...E.z.querySelectorAll(".marca .a.on")].pop()?.getBoundingClientRect() ?? E.z.querySelector(".marca .a").getBoundingClientRect(); si--; robo++; pinta(); const va = E.z.querySelector(".robo i"), r = va.getBoundingClientRect(), c = E.a.getBoundingClientRect(), v = document.createElement("i"); v.className = "vuela"; v.style.left = `${de.left - c.left}px`; v.style.top = `${de.top - c.top}px`; va.style.visibility = "hidden"; E.a.append(v); Son.aire();
+    await v.animate([{ transform: "none" }, { transform: `translate(${(r.left - de.left) / 2}px, -34px) scale(1.5)` }, { transform: `translate(${r.left - de.left}px, ${r.top - de.top}px)` }], { duration: 520, easing: "ease-in-out" }).finished; v.remove(); va.style.visibility = ""; Son.papel(); E.di(t.disimula[robo - 1]); await E.espera(1500); await cola; E.gira(0);
   }
   E.a.onpointerdown = E.a.onpointermove = E.a.onpointerup = E.a.onpointercancel = null; E.gira(0); E.z.querySelector(".mano").remove(); juega = false;
-  if (quedan()) { E.pose("pillo rie"); Son.burla(); E.di(t.gana); await E.espera(1900); E.pose("pillo"); E.di(t.revisa); E.z.className = "z mesa revisa"; E.z.insertAdjacentHTML("beforeend", `<div class="papel guia2"><p>${t.guia}</p></div>`); await new Promise(ok => { avisa = () => !quedan() && ok(); }); await E.espera(0); }
+  if (quedan()) { E.pose("pillo rie"); Son.burla(); E.di(t.gana); await E.espera(1900); E.pose("pillo"); E.di(t.revisa); E.z.className = "z mesa revisa"; if (!antes) E.z.insertAdjacentHTML("beforeend", `<div class="papel guia2"><p>${t.guia}</p></div>`); await new Promise(ok => { avisa = () => !quedan() && ok(); }); await E.espera(0); }
   E.z.querySelector(".guia2")?.remove(); E.di(t.fin); E.pose("td"); await E.espera(1500); E.z.className = "z"; E.z.innerHTML = ""; return { pillada: 1, w: antes ? 0 : 1 };
 }

@@ -6,4 +6,4 @@ fs.writeFileSync(out, `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Doce Animales</title>
 <meta name="claude:search" content="Versión de prueba de un juego para teléfono en español, inglés y coreano. Doce animales del calendario coreano adivinan lo que la persona pensó, cada uno con un truco distinto, y la persona descubre cómo lo hicieron.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2748A0"><style>:root{color-scheme:light}${css}</style></head>
-<body><div id="a"></div><script>${js}</script></body></html>`);
+<body><div id="a"></div><script>window.DEMO = true;${js}</script></body></html>`);

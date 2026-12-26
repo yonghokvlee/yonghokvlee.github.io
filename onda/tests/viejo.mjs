@@ -19,5 +19,10 @@ let mal; try {
   await js("bd.value=17;bm.value=5;by.value=1998"); for (const a of ["entrar", "tab:quien", "tab:suenos", "tab:mas", "yut", "tab:yo"]) { await toca(a); await D(1500); await cambia(a.replace(":", "-")); }
   await pide("Page.navigate", { url: url + "prototipos/doce.html?prueba&todos&l=es" }); await D(3000); assert.ok(await js("!!window.__juega"), "el juego no abrió: " + errores[0]); await cambia("juego");
   for (let i = 0; i < 12; i++) { await js(`void __juega(${i})`); await D(3500); await cambia("animal-" + i); }
+  for (const casos of [0, 1, 2, 3]) { // La noche y las cuatro mañanas.
+    const pon = extra => js(`localStorage.setItem("doce", JSON.stringify(${JSON.stringify({ gan: [1, 0, 2, 8, 4, 5], vistos: [1], dias: ["2020-01-01"], yo: [], casos, puesto: { i: 0, c: 2 }, ...extra })}))`);
+    await pon({ noche: { dia: "2020-01-01", g: 4, l: 0, sos: casos ? [2, 0, 5, 8] : [2, 0, 5], su: 2 } }); await pide("Page.navigate", { url: url + "prototipos/doce.html?prueba&l=es&c=" + casos }); await D(7000); await cambia("falta-" + casos); await js(`document.querySelector(".ab .go").click()`); await D(1800); await cambia("caso-" + casos); await js(`document.querySelector('.linea [data-g="0"]').click()`); await D(12500); await cambia("ropero-" + casos); await js(`document.querySelector(".ropero button").click()`); await D(1500); await cambia("puesto-" + casos);
+  }
+  await js("void __noche.noche()"); await D(800); await cambia("guardias"); await js(`document.querySelector(".guardias button").click()`); await D(4600); await cambia("ojos"); await D(3000); await cambia("de-quien");
 } catch (e) { mal = e; } finally { nav.kill(); srv.close(); }
 if (mal || errores.length) { console.error(mal?.message, errores.slice(0, 5)); process.exit(1); } console.log("TODO BIEN en el navegador viejo"); process.exit(0);
