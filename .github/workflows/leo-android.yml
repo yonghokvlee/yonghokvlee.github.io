@@ -3,7 +3,7 @@ name: leo-android
 on:
   push:
     branches: ["claude/project-thread-rjam54"]
-    paths: ["leo/www/**", "leo/android-extra/**", "leo/package*.json", "leo/capacitor.config.json", "leo/tests/emulador.*", "leo/tests/firme.sh", "leo/scripts/**", ".github/workflows/leo-android.yml"]
+    paths: ["leo/www/**", "leo/android-extra/**", "leo/package*.json", "leo/capacitor.config.json", "leo/tests/emulador.*", "leo/tests/recorrido.mjs", "leo/tests/viaje.mjs", "leo/tests/firme.sh", "leo/scripts/**", ".github/workflows/leo-android.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,6 +11,16 @@ concurrency:
   group: leo-android-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  viaje:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: leo } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm i --prefix /tmp/pw playwright@1.63.0 && ln -s /tmp/pw/node_modules node_modules && /tmp/pw/node_modules/.bin/playwright install --with-deps chromium
+      - run: node tests/contenido.mjs && node tests/recorrido.mjs && node tests/viaje.mjs
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 45

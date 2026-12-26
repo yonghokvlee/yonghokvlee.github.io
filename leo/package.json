@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/contenido.mjs && node tests/motor.mjs",
+    "test": "node tests/contenido.mjs && node tests/motor.mjs && node tests/recorrido.mjs && node tests/viaje.mjs",
     "sim": "node tests/sim.mjs",
     "ui": "node tests/pantalla.mjs"
   },
