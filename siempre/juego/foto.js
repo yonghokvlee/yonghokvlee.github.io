@@ -15,7 +15,9 @@ export function vienen(i, n) {
   return l;
 }
 let f = null;
-export const lugar = k => ({ x: k < 4 ? 66 + k * 86 : 48 + (k % 4) * 98, y: k < 4 ? 450 : 552 }); // dónde va cada cosa en la mesa
+const TX = [-6, 5, -4, 8, 6, -7, 5, -6],
+  TY = [4, -9, 6, -5, -4, 10, -8, 7];
+export const lugar = k => ({ x: (k < 4 ? 66 + k * 86 : 48 + (k % 4) * 98) + TX[k], y: (k < 4 ? 452 : 552) + TY[k] }); // dónde va cada cosa en la mesa
 export function abrir(i, a, { C, sil, L, IDI }) {
   const F = fiesta(i),
     r = deFiesta(a, i),
@@ -39,6 +41,9 @@ export function abrir(i, a, { C, sil, L, IDI }) {
     llego: 0,
     foto: 0,
   };
+  // los que llegaron con algo dañado se ponen en las orillas, donde se les ve la cara
+  const sitios = [0, 7, 1, 6, 2, 5, 3, 4];
+  [...r.keys()].sort((p, q) => (r[p]?.[0] === ENTERO) - (r[q]?.[0] === ENTERO) || p - q).forEach((k, n) => ((f.sitio ||= [])[k] = sitios[n]));
   f.tCosas = 0.7 + 8 * 0.34;
   f.tFoto = f.tCosas + 0.5 + f.mas.length * 0.07 + 0.9;
 }
@@ -82,11 +87,23 @@ function escena(dt) {
     me = f.mas.slice(7);
   at.forEach((q, k) => persona(q, 'feliz', BX + (k - (at.length - 1) / 2) * 53, 326, 118, tg - k * 0.07, k));
   me.forEach((q, k) => persona(q, 'feliz', k % 2 ? W - 40 - (k >> 1) * 42 : 40 + (k >> 1) * 42, 374, 120, tg - 0.5 - k * 0.07, k));
-  f.lleva.forEach((q, k) => {
-    const v = r[k];
-    if (v && q !== F.q)
-      persona(q, v[0] === ENTERO ? 'feliz' : 'apuro', k < 4 ? 36 + k * 36 : W - 36 - (7 - k) * 36, 420, 130, f.t - 0.7 - k * 0.34, k);
-  });
+  for (const s of [3, 4, 2, 5, 1, 6, 0, 7]) {
+    const k = f.sitio.indexOf(s),
+      q = f.lleva[k],
+      v = r[k],
+      px = s < 4 ? 36 + s * 40 : W - 36 - (7 - s) * 40,
+      py = 420 + (s % 7 ? 0 : 6),
+      t = f.t - 0.7 - k * 0.34,
+      como = v?.[3] || {};
+    if (!v || q === F.q || t <= 0) continue;
+    persona(q, v[0] === ENTERO ? 'feliz' : como.m > 2 ? 'boca' : 'apuro', px, py, 130, t, k);
+    const sa = f.foto ? 0 : Math.abs(Math.sin(f.t * 6 + k)) * 5,
+      e = rebote(lim(t / 0.3, 0, 1));
+    if (como.m > 1)
+      for (let i = 0; i < como.m; i++) dib(`f-m${['e0301c', 'ffffff', 'ffb21e'][i]}${i}`, px - 24 + i * 23, py - 28 - (i % 2) * 34 - sa, 30 * e);
+    // se vino con el gato en la cabeza
+    (como.h || []).forEach((h, i) => dib(C[h][0], px, py - 142 - i * 34 - sa + (1 - e) * 90, 62, { ay: 1, r: 0.06 * Math.sin(f.t * 3 + i) }));
+  }
   persona(F.q, f.t < f.tCosas ? 'normal' : f.hay ? 'feliz' : 'apuro', BX, 440, 176, f.t, 0);
   x.save();
   x.translate(BX, 0);

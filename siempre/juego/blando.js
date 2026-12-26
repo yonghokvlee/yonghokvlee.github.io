@@ -179,6 +179,7 @@ export function paso(m, h, cx) {
         }
       }
       if (p.y < m.boca - 105 && p.c.peso < 0) p.y = m.boca - 105;
+      if (m.tapa && p.y < m.tapa) p.y += (m.tapa - p.y) * 0.3; // ya amarrada: nada se sale
       if (p.y > PISO - R) {
         p.y = PISO - R;
         p.x += (p.ox - p.x) * 0.3;

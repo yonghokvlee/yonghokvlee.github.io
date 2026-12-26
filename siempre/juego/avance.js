@@ -12,10 +12,12 @@ export const puntos = (a, i) => deFiesta(a, i).reduce((s, v) => s + (v ? v[1] : 
 export const invitados = p => Math.min(MAX_INVITADOS, (p / POR_INVITADO) | 0);
 export const hayFiesta = (a, i) => enteras(a, i) >= MINIMO;
 // Se queda con lo mejor: una cosa que ya llegó entera no se pierde por repetir la bolsa.
-export function anotar(a, n, estado, p, forma = null) {
+export function anotar(a, n, estado, p, forma = null, como = null) {
   const v = a.r[n],
     peor = v && v[0] === ENTERO && estado !== ENTERO;
   a.r[n] = [peor ? ENTERO : estado, Math.max(v ? v[1] : 0, p), peor ? v[2] : forma];
+  const c = peor ? v[3] : como; // con quién encima y qué tan rota llegó la bolsa
+  if (c) a.r[n].push(c);
   return a;
 }
 // Cuánto vale una bolsa: 1 por cosa entera; cada "¿y esto?" vale 2, 3, 4…; si nada se dañó, el doble.

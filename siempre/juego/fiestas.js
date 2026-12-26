@@ -26,9 +26,9 @@ export const FIESTAS = [
     calle: 'calle-lago',
     t: { es: 'Paseo al lago', en: 'A day at the lake', ko: '호수로 소풍 가요' },
     d: {
-      es: 'En el agua, lo liviano sale flotando. Póngale algo pesado encima.',
-      en: 'Light things float out. Put something heavy on top.',
-      ko: '가벼운 건 물에 떠요. 무거운 걸 위에 올려요.',
+      es: 'En el agua, lo liviano flota. Deténgalo abajo hasta que la bolsa se amarre.',
+      en: 'Light things float up. Hold them down until the bag ties shut.',
+      ko: '가벼운 건 물에 떠요. 봉지가 묶일 때까지 눌러 주세요.',
     },
     b: [
       { q: 'profe', j: 'pato', rara: 'agua', f: 0, nueva: 'pato' },

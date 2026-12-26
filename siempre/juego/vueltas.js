@@ -14,7 +14,7 @@ export function renglones(s, px, py, t, an) {
 }
 // ---- atrapar ----
 export function lluvia(g, l) {
-  g.cielo = { l: l.splice(0), cae: [], t: -1.1, x: BX };
+  g.cielo = { l: l.splice(0), cae: [], t: -1.1, lado: Math.random() < 0.5 ? -1 : 1, otra: 5, pedida: 1 };
   g.dx = g.meta = 0;
 }
 export const enElCielo = g => (g.cielo ? g.cielo.l.length + g.cielo.cae.length : 0);
@@ -51,9 +51,9 @@ export function simular(g, dt, { mano, echarDirecto, perder, desperto, suelta })
     c.t += dt;
     if (c.t > 0 && c.l.length) {
       const k = c.l.shift(),
-        r = 166;
-      c.x = lim(c.x + az(70, 150) * (Math.random() < 0.5 ? -1 : 1), BX - r, BX + r);
-      c.cae.push({ k, x: c.x, y: -50, v: 0, t: 0, giro: az(-2, 2) });
+        r = Math.min(166, alcance(g) + g.w.ancho * 0.8);
+      if (Math.random() < 0.82) c.lado *= -1; // de un lado al otro: hay que mover la bolsa
+      c.cae.push({ k, x: BX + c.lado * az(r * 0.6, r), y: -50, v: 0, t: 0, giro: az(-2, 2) });
       c.t = -Math.max(0.95, 1.35 - g.n * 0.01);
       S.silbo?.();
     }
@@ -73,7 +73,12 @@ export function simular(g, dt, { mano, echarDirecto, perder, desperto, suelta })
       }
       if (o.no && o.y > PISO + 50) {
         c.cae.splice(c.cae.indexOf(o), 1);
-        perder(o, o.x, PISO + 50);
+        const suya = o.k === g.jefe;
+        if (suya ? c.pedida-- > 0 : c.otra-- > 0) {
+          c.l.push(o.k); // la vuelven a tirar
+          S.aplastar();
+          chispas(o.x, PISO + 50, 14, { v: 260 });
+        } else perder(o, o.x, PISO + 50);
       }
     }
     if (!enElCielo(g)) g.meta = 0;
@@ -192,11 +197,12 @@ export function encima(g, T, { C, sil, brillo, L }) {
     }
     // quien duerme y cuánto falta para que despierte
     const col = b > 0.6 ? '#ff5a3a' : q?.bum > 0 ? '#4fd08a' : '#ffd23f';
-    caja(BX - 66, 52, 192, 34, 17, '#2a1c3a');
-    caja(BX - 6, 61, 120, 16, 8, '#6b5a80');
-    if (b > 0.03) caja(BX - 6, 61, 120 * Math.max(0.14, Math.min(1, b)), 16, 8, col);
-    txt(b > 0.6 ? '!' : 'Zzz', BX - 34, 69, 22, b > 0.6 ? '#ff8a6b' : '#cfe0ff', { g: 0, r: Math.sin(T * 2) * 0.08 });
-    if (q?.bum > 0) txt(L.ya, BX, 584, 44, '#4fd08a', { e: 1 + 0.06 * Math.sin(T * 16) });
+    const y = 48 - (g.baj || 0);
+    caja(W - 136, y, 124, 30, 15, '#2a1c3a');
+    caja(W - 92, y + 8, 72, 14, 7, '#6b5a80');
+    if (b > 0.03) caja(W - 92, y + 8, 72 * Math.max(0.18, Math.min(1, b)), 14, 7, col);
+    txt(b > 0.6 ? '!' : 'Zzz', W - 114, y + 15, 18, b > 0.6 ? '#ff8a6b' : '#cfe0ff', { g: 0, r: Math.sin(T * 2) * 0.08 });
+    if (q?.bum > 0 && g.asoma && !g.letrero) txt(L.ya, BX, 584, 44, '#4fd08a', { e: 1 + 0.06 * Math.sin(T * 16) });
   }
   if (g.rueda > 0.02) carro(g, T);
   const v = g.viaje;
