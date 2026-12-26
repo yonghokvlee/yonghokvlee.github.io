@@ -88,6 +88,6 @@ export { mezcla, oscuro, claro };
 /** Una prenda sobre Tragón de cuerpo grande: (bx, top) es el centro de la coronilla. */
 export const decora = (x, n, cue, bx, top, s, t, atras) => {
   const v = { an: 300, al: 230 }, k = { c: "#0b8f6a", o: "#077053", l: "#2bb58b", cue, big: cue }, f = (atras ? detras : encima)[n]; x.save();
-  if (n === "bigote") { if (!atras) { x.translate(bx, top + 78 * s); x.scale(s, s); cara.bigote(x, v, k, null, 0); } } else if (n === "melena") { if (atras) { x.translate(bx, top + 130 * s); x.scale(s * 1.12, s * 1.12); detras.melena(x, v, k); } } else if (f) { x.translate(bx, top + ({ rulos: 118, chongo: 82, copete: 72, casco: 74, gorra: 66, bola: 98 }[n] || 88) * s); x.scale(s, s); f(x, v, k, { t }); }
+  if (n === "bigote") { if (!atras) { x.translate(bx, top + 78 * s); x.scale(s, s); cara.bigote(x, v, k, null, 0); } } else if (n === "melena") { if (atras) { x.translate(bx, top + 130 * s); x.scale(s * 1.12, s * 1.12); detras.melena(x, v, k); } } else if (f) { x.translate(bx, top + ({ rulos: 92, chongo: 74, copete: 62, casco: 66, gorra: 56, bola: 92, mono: 64, gato: 104, audifonos: 118, diablo: 96, aletas: 110 }[n] || 88) * s); x.scale(s, s); f(x, v, k, { t }); }
   x.restore();
 };

@@ -5,6 +5,8 @@ export const inicial = w => { const c = w.charCodeAt(0) - 0xac00; return c >= 0 
 /** La palabra sin vocales (o las iniciales de cada sílaba en coreano): C _ M _ L L _ */
 export const esqueleto = w => [...w.toUpperCase()].map(c => { const q = c.charCodeAt(0) - 0xac00; return q >= 0 && q < 11172 ? CHO[q / 588 | 0] : /[AEIOU]/.test(c.normalize("NFD")[0]) ? "_" : c; }).join("");
 const final = w => { const c = w.charCodeAt(0) - 0xac00; return c >= 0 && c < 11172 ? [...w.replace(/ /g, "")].length + "글자" : w.at(-1).normalize("NFD")[0].toUpperCase(); }, FINES = { es: ["A", "O", "A", "O", "N", "S"], en: ["E", "T", "N", "R"], ko: ["1글자", "2글자", "3글자"] };
+// Iniciales o palabras con huecos que se leen como groserías: no salen.
+const FEAS = new Set(["ㅅㅂ", "ㅂㅅ", "ㅂㅈ", "ㅈㅈ", "ㅈㄹ", "ㅅㄲ", "ㅁㅊ", "ㄷㅊ", "ㅈㄴ", "ㄴㅈ", "ㅆㅂ", "ㅈㅅ", "ㅊㄴ", "ㅈㄱ", "SH_RT", "D_CK", "P_T_", "C_C_", "SK_NK"]);
 // Letras que suenan parecido: nunca se usan como trampa.
 const PARES = { es: ["CSZ", "BV", "GJ", "CKQ", "IY", "GH", "LY"], en: ["CK", "CS", "GJ"], ko: ["ㄱㄲㅋ", "ㄷㄸㅌ", "ㅂㅃㅍ", "ㅅㅆ", "ㅈㅉㅊ"] };
 export const FACIL = { es: "PCMTL", en: "BCPST", ko: "ㅂㅅㄱㄷㅎ" };
@@ -32,8 +34,8 @@ export const idioma = l => {
 export const antojo = (tipos, usadas = [], facil = false, r = Math.random) => {
   const el = a => a[r() * a.length | 0];
   for (let k = 0; k < 200; k++) {
-    const tipo = el(tipos), libres = LETRAS.filter(l => k > 60 || !usadas.includes(l)), f = facil ? libres.filter(l => FACIL[L].includes(l)) : libres, l = el(f.length ? f : LETRAS), g = { tipo: tipo === "color" ? "cat" : tipo, l, l2: el(LETRAS), f: el(FINES[L]), cat: el(tipo === "catL" ? ["animal", "comida"] : Object.keys(CATS).filter(c => (tipo === "color") === ["rojo", "amarillo", "verde"].includes(c))), o: el(COSAS.filter(o => L === "ko" ? o.n[0].length > 1 && o.n[0].length < 6 : /^\p{L}{4,9}$/u.test(o.n[0]))) };
-    if (tipo === "dos" && g.l === g.l2) continue; if (["cat", "color"].includes(tipo) && k < 60 && usadas.includes(g.cat)) continue;
+    const tipo = el(tipos), libres = LETRAS.filter(l => k > 60 || !usadas.includes(l)), f = facil ? libres.filter(l => FACIL[L].includes(l)) : libres, l = el(f.length ? f : LETRAS), g = { tipo: tipo === "color" ? "cat" : tipo, l, l2: el(LETRAS), f: el(FINES[L]), cat: el(tipo === "catL" ? ["animal", "comida"] : Object.keys(CATS).filter(c => (tipo === "color") === ["rojo", "amarillo", "verde"].includes(c))), o: el(COSAS.filter(o => L === "ko" ? o.n[0].length > 1 && o.n[0].length < 6 && !FEAS.has(esqueleto(o.n[0])) : /^\p{L}{5,9}$/u.test(o.n[0]) && !FEAS.has(esqueleto(o.n[0])))) };
+    if (tipo === "dos" && (g.l === g.l2 || FEAS.has(g.l + g.l2))) continue; if (["cat", "color"].includes(tipo) && k < 60 && usadas.includes(g.cat)) continue;
     g.id = { cat: g.cat, color: g.cat, fin: "f" + g.f, catL: g.cat + g.l, nombre: g.o.k, grande: "grande", dos: g.l + g.l2 }[tipo] || g.l; if (k < 60 && usadas.includes(g.id)) continue;
     if (tipo === "grande") return { ...g, si: COSAS, no: COSAS };
     const si = COSAS.filter(o => clase(g, o) === 1), no = COSAS.filter(o => clase(g, o) === 0); if (tipo !== "nombre" && (si.length < (tipo === "catL" ? 4 : 5) || no.length < 5)) continue;

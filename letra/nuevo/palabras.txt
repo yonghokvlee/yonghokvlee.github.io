@@ -7,7 +7,6 @@
 🍇|uvas|grapes|포도
 🍓|fresa|strawberry|딸기
 🍒|cerezas|cherries|체리
-🍑|durazno,melocotón|peach|복숭아
 🥭|mango|mango|망고
 🍍|piña|pineapple|파인애플
 🥥|coco|coconut|코코넛,야자
@@ -112,7 +111,7 @@
 🌋|volcán|volcano|화산
 🌵|cactus,nopal|cactus|선인장
 🌻|girasol,flor|sunflower,flower|해바라기,꽃
-🌹|rosa,flor|rose,flower|장미,꽃
+🌹|rosa,flor,tulipán|rose,flower,tulip|장미,꽃,튤립
 🌴|palmera,palma,árbol,cocotero|palm tree,tree|야자수,나무
 🌈|arcoíris|rainbow|무지개
 ☀️|sol|sun|해,태양
@@ -180,7 +179,6 @@
 💀|calavera,cráneo|skull|해골,두개골
 👽|extraterrestre,marciano,alien,alienígena|alien|외계인
 🤡|payaso|clown|광대,삐에로,피에로
-👶|bebé,nene,niño,nena,niña|baby|아기,애기
 👁️|ojo|eye|눈
 🦷|diente,muela|tooth|이빨,치아,이
 👄|boca,labios|mouth,lips|입,입술
