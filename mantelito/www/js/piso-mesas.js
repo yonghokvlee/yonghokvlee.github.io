@@ -24,7 +24,7 @@ export const vecinoDe = n => (n % TOTAL) / 3 | 0;
 export const DONES = ['rayo', 'pesada', 'ancla'], donesDe = n => (n > 0) + (n > 5) + (n > 8);
 export const piedras = (M, dones = 0, suyo = '') => [...M.yo.map((p, i) => nueva(p[0], p[1], 0, p[2], i < dones ? DONES[i] : '')), ...M.el.map((p, i) => nueva(p[0], p[1], 1, p[2], i === 1 ? suyo : ''))];
 // La visita del día: una mesa ya ganada, volteada y con las mismas piedras de cada lado
-export function mesaDelDia(d, ganadas) { const M = mesa((d * 5 + 2) % Math.max(1, Math.min(ganadas, TOTAL))); M.el.length = Math.min(M.el.length, M.yo.length); for (const l of [M.el, M.yo]) for (const p of l) p[0] = -p[0]; M.luz = d % 4; M.suelo = d % 3; return M; }
+export function mesaDelDia(d, ganadas) { const M = mesa(1 + (d * 5 + 2) % Math.max(1, Math.min(ganadas, TOTAL) - 1)); M.el.length = Math.min(M.el.length, M.yo.length); for (const l of [M.el, M.yo]) for (const p of l) p[0] = -p[0]; M.luz = d % 4; M.suelo = d % 3; return M; }
 export function mesa(n) {
   const b = BASE[n % TOTAL], v = n / TOTAL | 0, a = azar(n + 1), M = { ...b, el: b.el.map(p => [...p]), yo: b.yo.map(p => [...p]), tazas: (b.tazas || []).map(t => ({ ...t })), tino: b.tino * .82 ** v, tope: b.tope ?? (n < 9 ? 1 : 2), luz: n % 4, suelo: (n / 3 | 0) % 3 };
   if (v % 2) for (const l of [M.el, M.yo]) for (const p of l) { p[0] = -p[0]; if (v > 1) p[1] *= .92; }
