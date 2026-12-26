@@ -679,7 +679,7 @@ let avisoT = 0, hoja = null;
 /** Nudo i: los primeros vienen hechos; después el teléfono los inventa, ya comprobados. */
 /** Después del último nivel siguen los de la segunda mitad vistos en espejo: de lado, de cabeza y las dos cosas. */
 const girar = (nv, x, y) => ({ ...nv, t: nv.t.map(([c, p]) => [c, p.map((v, i) => (i % 2 ? (y ? ALTO - v : v) : x ? ANCHO - v : v))]) }), espejo = (nv) => girar(nv, true, false);
-const nudoDe = (i) => { const N = CAMPANA.length; if (i < N) return CAMPANA[i]; const k = i - N, v = (Math.floor(k / 200) % 3) + 1; return girar(CAMPANA[100 + ((k * 37) % 200)], v & 1, v & 2); };
+const nudoDe = (i) => { const N = CAMPANA.length; if (i < N) return CAMPANA[i]; const k = i - N, v = (Math.floor(k / 120) % 3) + 1; return girar(CAMPANA[80 + ((k * 37) % 120)], v & 1, v & 2); };
 const coloresDe = (i) => { const k = Math.max(...nudoDe(i).t.map((q) => q[0]).filter((c) => c < ARCO)) + 1; return Array.from({ length: k }, (_, q) => paletaDe(i)[q]); };
 
 /** Si los letreros cambian de alto (llegó la letra, otro idioma), la postal se acomoda. */

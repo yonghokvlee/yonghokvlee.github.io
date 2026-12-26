@@ -3,7 +3,7 @@ import { carretesDe, preparar, estudiar, reposo, ocupados, puedeJalar, pista, cu
 import { CAMPANA, DIARIOS } from '../www/js/niveles.js'; import { TONOS } from '../www/js/pintura.js'; import { T } from '../www/js/i18n.js';
 const TODOS = [...CAMPANA.map((n, i) => ['campaña ' + (i + 1), n]), ...DIARIOS.map((n, i) => ['día ' + i, n])];
 
-test('hay contenido para empezar', () => { assert.ok(CAMPANA.length >= 300); assert.equal(DIARIOS.length, 122); });
+test('hay contenido para empezar', () => { assert.ok(CAMPANA.length >= 200); assert.equal(DIARIOS.length, 122); });
 test('todos los nudos se terminan siguiendo las reglas, sin ninguna ayuda', () => {
   for (const [q, nv] of TODOS) {
     const n = preparar(nv), e = estudiar(n), jal = []; assert.ok(e.gana, q);
@@ -17,12 +17,12 @@ test('colores y textos completos', () => { for (const [q, nv] of TODOS) assert.o
 test('la meta que se muestra siempre se puede lograr: tope da un golpe posible y golpes lo cuenta', async () => {
   const { golpes, tope, preparar: pr, estudiar: es } = await import('../www/js/nucleo.js'); const { CAMPANA: C } = await import('../www/js/niveles.js');
   assert.equal(tope(pr(C[0]), es(pr(C[0]))), 5); assert.deepEqual(golpes(pr(C[0]), [0, 1, 2, 3, 4]), [0, 0, 0, 0, 5]);
-  for (let i = 0; i < 300; i++) { const n = pr(C[i]); assert.ok(tope(n, es(n)) >= 2, `nivel ${i + 1}`); }
+  for (let i = 0; i < 200; i++) { const n = pr(C[i]); assert.ok(tope(n, es(n)) >= 2, `nivel ${i + 1}`); }
 });
 
 test('el camino de la pista llega al golpe prometido y el número de la punta dice la verdad', async () => {
   const { golpes, tope, valores, camino, preparar: pr, estudiar: es } = await import('../www/js/nucleo.js'); const { CAMPANA: C } = await import('../www/js/niveles.js');
-  for (let i = 3; i < 300; i += 9) {
+  for (let i = 3; i < 200; i += 9) {
     const n = pr(C[i]), e = es(n), m = Math.min(5, tope(n, e)), via = camino(n, e, [], m); assert.ok(via, `nivel ${i + 1}`);
     assert.ok(golpes(n, via).at(-1) >= m); assert.equal(valores(n, e, via.slice(0, -1))[via.at(-1)], golpes(n, via).at(-1));
     assert.ok(e.ver(e.mascara(via)).gana, 'después del golpe grande todavía se termina');

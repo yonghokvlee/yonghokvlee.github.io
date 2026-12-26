@@ -15,3 +15,6 @@ sed -i 's/#FFFFFF/#A9DDF8/I' $R/values/ic_launcher_background.xml
 sed -i 's#<activity#<activity android:screenOrientation="portrait"#' $A
 sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" tools:node="remove" /><uses-permission android:name="android.permission.VIBRATE" />#; s#<manifest #<manifest xmlns:tools="http://schemas.android.com/tools" #' $A
 grep -q VIBRATE $A
+# La versión que se ve en Play sale de package.json; el versionCode lo pone el flujo android-play.
+V=$(node -p "require('./package.json').version"); sed -i "s/versionName \"1.0\"/versionName \"$V\"/" android/app/build.gradle
+grep -q "versionName \"$V\"" android/app/build.gradle
