@@ -6,7 +6,7 @@ import { elegir, elegirDia, espera, evaluar, finde, km, otroDia, type Contexto }
 import { calendario } from '../src/calendario.ts';
 import { existsSync } from 'node:fs';
 import { CENTROS, lugares, porCentro, porVenir } from '../src/agenda.ts';
-import { agendaVieja, anunciosDe, entreDos, errores, flojo, hoyGuate, leerAgenda, notaDe, paso, periodoEn, proxima, proximaVez, seguro, sinDatosDelDia, sinRevisar, sumar, type Evento } from '../src/logica.ts';
+import { agendaVieja, anunciosDe, desdeEdad, entreDos, errores, flojo, hoyGuate, leerAgenda, notaDe, paso, periodoEn, proxima, proximaVez, seguro, sinDatosDelDia, sinRevisar, sumar, type Evento } from '../src/logica.ts';
 const agenda = JSON.parse(readFileSync(new URL('../datos/eventos.json', import.meta.url), 'utf8'));
 const evs: Evento[] = agenda.eventos, de = (id: string) => evs.find((e) => e.id === id)!;
 const ctx = (p: Partial<Contexto> = {}): Contexto => ({ edad: null, zona: null, siesta: null, gratis: false, lluvia: false, hoy: '2026-12-23', fecha: '2026-12-26', ahora: 600, ...p });
@@ -184,4 +184,12 @@ test('después del cierre pasa al siguiente día y nunca dice que sigue abierto'
 });
 test('en diciembre los lugares de siempre siguen en su lista y no entre los eventos', () => {
   assert.ok(lugares(evs, nadie, '2027-12-13', 540).length > 30); assert.ok(!porVenir(evs, nadie, '2027-12-13', 540).some((x) => x.plan.evento.id === 'zoo-aurora')); assert.ok(porVenir(evs, nadie, '2026-12-26', 540).some((x) => x.plan.evento.id === 'ok-toyland'));
+});
+test('primero sale lo que ya es para su edad, y no se manda a un lugar que está por cerrar', () => {
+  for (const [zona, edad] of [['Zona 11', 2], ['Mixco', 3], ['Zona 7', 2]] as const) {
+    const vistos: Record<string, string[]> = {}; let grandes = 0;
+    for (let k = 0; k < 30; k++) { const f = sumar('2026-12-26', k), v = elegir(evs, ctx({ edad, zona, hoy: f, fecha: f, ahora: 540, vistos })); vistos[f] = v.map((x) => x.evento.id); if (desdeEdad(v[0].evento) > edad) grandes++; }
+    assert.ok(grandes <= 3, `${zona} ${edad} ${grandes}`);
+  }
+  for (const zona of ['Zona 11', 'Antigua Guatemala']) for (const x of elegir(evs, ctx({ edad: 2, zona, hoy: '2027-01-07', fecha: '2027-01-07', ahora: 960 }))) if (!x.evento.puntual && x.periodo.a) assert.ok(+x.periodo.a.slice(0, 2) * 60 + +x.periodo.a.slice(3) - 960 >= 60 + 2 * (x.lejos ?? 0), x.evento.id);
 });

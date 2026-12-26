@@ -1,6 +1,6 @@
 import React from 'react';
 import { Linking, Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View, type TextProps, type ViewStyle } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { Dibujo } from './Dibujo';
 import { C, F } from './tema';
 import type { Textos } from './textos';
 const abrir = (u: string) => { Linking.openURL(u).catch(() => {}); };
@@ -33,7 +33,7 @@ export function Boton({ texto, onPress, url, fuerte, borde, chico, renglon, test
 /** El marcador para guardar: solo, o sobre una foto. */
 export function Guardar({ id, titulo, guardado, onPress, t, sobre, hoja }: { id: string; titulo: string; guardado: boolean; onPress: () => void; t: Textos; sobre?: boolean; hoja?: boolean }) {
   return <Pressable testID={`${hoja ? 'hoja-' : ''}guardar-${id}`} accessibilityRole="button" accessibilityLabel={`${guardado ? t.quitar : t.guardar}: ${titulo}`} aria-pressed={guardado} onPress={onPress} style={({ pressed }) => [s.icono, pressed && { opacity: 0.5 }]}>
-    <View style={sobre ? s.disco : null}><Svg width={sobre ? 18 : 22} height={sobre ? 18 : 22} viewBox="0 0 24 24"><Path d="M6 4 h12 v16 l-6 -4.5 L6 20 Z" stroke={C.verde} strokeWidth={1.8} fill={guardado ? C.verde : 'none'} strokeLinejoin="round" /></Svg></View>
+    <View style={sobre ? s.disco : null}><Dibujo cual={guardado ? 'guardadosLleno' : 'guardados'} lado={sobre ? 20 : 24} /></View>
   </Pressable>;
 }
 /** Hoja sobre la pantalla: abajo en el teléfono y va al centro en una tableta. El fondo cubre todo. */

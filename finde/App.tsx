@@ -4,20 +4,22 @@ import { StatusBar } from 'expo-status-bar';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { AppState, BackHandler, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ajustes, textoEdad } from './src/Ajustes';
+import { Ajustes } from './src/Ajustes';
 import { Boton, Ficha, T } from './src/base';
 import { copia, useAgenda, usePrefs, type Copia } from './src/datos';
 import { Portada } from './src/Portada';
+import { textoEdad } from './src/Edades';
 import { Detalle } from './src/Detalle';
 import { Rejilla } from './src/Rejilla';
 import { Eventos, Vieja } from './src/Eventos';
 import { porVenir } from './src/agenda';
 import { elegirDia, finde, MEMORIA, otroDia, type Contexto, type Plan } from './src/elegir';
-import { agendaVieja, anunciosDe, diaSemana, hoyGuate, periodoEn, proximaVez, sinDatosDelDia, sumar, type Evento } from './src/logica';
+import { agendaVieja, anunciosDe, diaSemana, hoyGuate, periodoEn, proximaVez, sinDatosDelDia, sumar, type Evento, desdeEdad } from './src/logica';
+import { Dibujo } from './src/Dibujo';
 import { Espacio } from './src/Patrocinio';
 import { inicial, Tarjeta, type Opciones } from './src/Tarjeta';
-import { C, F, repetidas } from './src/tema';
-import { fechaCorta, nombreDia, TEXTOS } from './src/textos';
+import { C, F, repetidas, tieneFoto } from './src/tema';
+import { fechaCorta, fechaLarga, nombreDia, TEXTOS } from './src/textos';
 
 const minutoGuate = () => { const d = new Date(Date.now() - 6 * 3_600_000); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
 /** Fecha y hora de Guatemala, al día aunque la app quede abierta de noche. */
@@ -73,8 +75,8 @@ function Inicio() {
   /** Si la fuente nunca dijo cuándo termina, tampoco decimos que terminó. */
   const pie = (id: string, fin: string) => { const e = agenda.eventos.find((x) => x.id === id); return e && (e.dudoso || e.fijo) ? t.sinSaber : fin && fin <= hoy ? t.termino : t.seFue; };
   const tarjeta = (plan: Plan, f: string, o: Opciones = {}) => <Tarjeta key={plan.evento.id} {...o} {...guarda(plan.evento.id)} plan={plan} fecha={f} hoy={hoy} ahora={ahora} edad={prefs.edad} i={i} t={t} alAbrir={() => { setDetalle({ plan, fecha: f }); if (cambio(plan.evento)) cambiar({ copias: { ...prefs.copias, [plan.evento.id]: copia(plan.evento) } }); }} />;
-  const perfil = [prefs.edad !== null && textoEdad(prefs.edad, t), prefs.zona?.replace('Zona ', 'Z').replace('Carretera a', 'Carr.'), ].filter(Boolean).join(' · ');
-  const agendados = porVenir(agenda.eventos, prefs, hoy, ahora), pronto = agendados.filter((x) => !vieja && !x.largo && x.fecha > fecha && !tres.some((y) => y.evento.id === x.plan.evento.id)).slice(0, 3), delFinde = pronto.length < 3 ? sabados.filter((x) => !tres.some((y) => y.evento.id === x.plan.evento.id)) : [], sinFoto = repetidas([...tres.map((x) => x.evento), ...delFinde.map((x) => x.plan.evento), ...pronto.map((x) => x.plan.evento)]);
+  const perfil = [prefs.edad !== null && textoEdad(prefs.edad, t), prefs.zona && (CORTAS[prefs.zona] ?? prefs.zona.replace('Zona ', 'Z'))].filter(Boolean).join(' · ');
+  const agendados = porVenir(agenda.eventos, prefs, hoy, ahora), pronto = agendados.filter((x) => !vieja && !x.largo && x.fecha > fecha && !(prefs.edad !== null && prefs.edad < desdeEdad(x.plan.evento)) && !tres.some((y) => y.evento.id === x.plan.evento.id)).slice(0, 3), delFinde = pronto.length < 3 ? sabados.filter((x) => !tres.some((y) => y.evento.id === x.plan.evento.id)) : [], sinFoto = repetidas([...tres.map((x) => x.evento), ...delFinde.map((x) => x.plan.evento), ...pronto.map((x) => x.plan.evento)]);
   const [primero, ...resto] = tres;
   // Si llega una agenda nueva con la hoja abierta, la hoja muestra lo nuevo; si el plan ya no está, se cierra.
   const actual = detalle && agenda.eventos.find((e) => e.id === detalle.plan.evento.id), dia = actual && detalle ? (periodoEn(actual, detalle.fecha) ? detalle.fecha : proximaVez(actual, hoy, ahora)) : null, abierto = detalle && actual && dia ? { plan: { ...detalle.plan, evento: actual, periodo: periodoEn(actual, dia)! }, fecha: dia } : null;
@@ -84,17 +86,17 @@ function Inicio() {
   const cuando = fecha === hoy ? null : fecha === sumar(hoy, 1) ? t.manana : nombreDia(fecha, i);
   return <View style={{ flex: 1, backgroundColor: C.blanco }} testID="listo">
     <StatusBar style="dark" />
-    <View testID="cabeza" style={[s.cabeza, { paddingTop: m.top }]}><View style={[s.ancho, s.fila, { flexWrap: 'wrap', maxWidth: amplio.maxWidth - 32 }]}>
+    <View testID="cabeza" style={[s.cabeza, { paddingTop: m.top }]}><View style={[s.ancho, s.fila, { maxWidth: amplio.maxWidth - 32 }]}>
       <T role="heading" numberOfLines={1} maxFontSizeMultiplier={1} style={s.marca}>Finde Peque</T>
-      <Pressable testID="perfil" accessibilityRole="button" accessibilityLabel={`${t.personalizar}: ${perfil || t.tuPeque}`} onPress={() => setAjustes(true)} style={({ pressed }) => [s.perfil, pressed && { opacity: 0.6 }]}><T numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontFamily: F.medio, fontSize: 15 }}>{perfil || t.tuPeque}</T><T maxFontSizeMultiplier={1.2} style={{ color: C.gris, fontSize: 15 }}>▾</T></Pressable>
+      <Pressable testID="perfil" accessibilityRole="button" accessibilityLabel={`${t.personalizar}: ${perfil || t.tuPeque}`} onPress={() => setAjustes(true)} style={({ pressed }) => [s.perfil, pressed && { opacity: 0.6 }]}><T numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontFamily: F.medio, fontSize: 15, flexShrink: 1 }}>{perfil || t.tuPeque}</T><T maxFontSizeMultiplier={1.2} style={{ color: C.gris, fontSize: 15 }}>▾</T></Pressable>
     </View></View>
     <ScrollView key={vista} contentContainerStyle={{ paddingBottom: 28, alignItems: 'center' }}><View style={[s.ancho, amplio, { paddingHorizontal: 16 }]}>
       {vista === 'guardados' ? <View>
         <T role="heading" style={s.titulo}>{t.guardados}</T>
-        {[...new Set(guard.map((x) => x.f))].map((d) => <View key={d}><T role="heading" style={s.fecha}>{nombreDia(d, i)}, {fechaCorta(d, i)}</T><Rejilla lista={guard.filter((x) => x.f === d)} dibujar={({ e, f }, o) => <Fragment key={e.id}>{cambio(e) ? <T testID={`cambio-${e.id}`} style={{ fontFamily: F.medio, marginTop: 8 }}>{t.cambio}</T> : null}{tarjeta({ evento: e, periodo: periodoEn(e, f)!, razones: [], puntos: 0 }, f, o)}</Fragment>} /></View>)}
+        {[...new Set(guard.map((x) => x.f))].map((d) => <View key={d}><T role="heading" style={s.fecha}>{fechaLarga(d, i)}</T><Rejilla lista={guard.filter((x) => x.f === d)} conFoto={(x) => tieneFoto(x.e)} dibujar={({ e, f }, o) => <Fragment key={e.id}>{cambio(e) ? <T testID={`cambio-${e.id}`} style={{ fontFamily: F.medio, marginTop: 8 }}>{t.cambio}</T> : null}{tarjeta({ evento: e, periodo: periodoEn(e, f)!, razones: [], puntos: 0 }, f, o)}</Fragment>} /></View>)}
         {idos.map(({ id, c }) => { const fin = c?.cuando.reduce((m, p) => (p.hasta > m ? p.hasta : m), '') ?? ''; return <View key={id} testID={`ido-${id}`} style={s.ido}><View style={{ flex: 1 }}><T style={{ fontFamily: F.fuerte, fontSize: 16 }}>{c?.titulo[i] ?? '—'}</T>{fin ? <T style={{ fontSize: 14, color: C.gris }}>{`${c!.lugar.split(',')[0]} · ${fechaCorta(fin, i, hoy)}`}</T> : null}<T style={{ marginTop: 2 }}>{pie(id, fin)}</T></View><Boton chico borde testID={`quitar-${id}`} texto={t.quitarlo} etiqueta={`${t.quitarlo}: ${c?.titulo[i] ?? ''}`} onPress={guarda(id).alGuardar} /></View>; })}
         {!guard.length && !idos.length ? <View style={s.vacio}>
-          <T style={{ lineHeight: 25, marginVertical: 14 }}>{t.vacioG}</T>
+          <T style={{ lineHeight: 25, marginBottom: 16 }}>{t.vacioG}</T>
           <View style={{ flexDirection: 'row' }}><Boton testID="a-planes" fuerte texto={t.verPlanes} onPress={() => setVista('hoy')} /></View>
         </View> : null}
       </View> : vista === 'eventos' ? <Eventos eventos={agenda.eventos} lista={agendados} vieja={vieja ? agenda.actualizado : null} hoy={hoy} ahora={ahora} prefs={prefs} cambiar={cambiar} tarjeta={tarjeta} i={i} t={t} /> : <View>
@@ -114,7 +116,7 @@ function Inicio() {
           <Ficha testID="gratis" texto={t.gratis} activa={prefs.gratis} onPress={() => cambiar({ gratis: !prefs.gratis })} />
           <Ficha testID="lluvia" texto={t.llueve} activa={lluvia} onPress={() => setLluvia(!lluvia)} />
         </View>
-        <Rejilla fija lista={resto} dibujar={(x, o) => tarjeta(x, fecha, { ...o, alto: 0.7, numero: 2, sinFoto: sinFoto.has(x.evento.id) })} />
+        <Rejilla fija lista={resto} conFoto={(x) => tieneFoto(x.evento)} dibujar={(x, o) => tarjeta(x, fecha, { ...o, alto: 0.7, numero: 2, sinFoto: sinFoto.has(x.evento.id) })} />
         {otro ? <View style={{ flexDirection: 'row', marginTop: 12 }}><Boton testID="otro-dia" fuerte texto={t.mejor(nombreDia(otro, i), fechaCorta(otro, i))} onPress={() => setElegida(otro)} /></View> : null}
         {tres.length < 3 && prefs.gratis && !pagados ? <Boton testID="sin-gratis" texto={t.sinGratis} onPress={() => cambiar({ gratis: false })} /> : null}
         {tres.length ? <Espacio p={ad} i={i} t={t} lugar="tres" /> : null}
@@ -129,13 +131,14 @@ function Inicio() {
       </View>}
     </View></ScrollView>
     <View testID="barra" style={[s.barra, { paddingBottom: m.bottom }]}><View style={[s.ancho, { flexDirection: 'row' }]}>
-      {([['hoy', t.hoy], ['eventos', t.eventos], ['guardados', t.guardados]] as [Vista, string][]).map(([v, n]) => <Pressable key={v} testID={v === 'guardados' ? v : `ver-${v}`} accessibilityRole="tab" accessibilityState={{ selected: v === vista }} aria-selected={v === vista} onPress={() => setVista(v)} style={[s.pestana, v === vista && { borderTopColor: C.verde }]}><T numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontSize: 15, fontFamily: v === vista ? F.fuerte : F.texto, color: v === vista ? C.verde : C.gris }}>{n}</T></Pressable>)}
+      {([['hoy', t.hoy], ['eventos', t.eventos], ['guardados', t.guardados]] as [Vista, string][]).map(([v, n]) => <Pressable key={v} testID={v === 'guardados' ? v : `ver-${v}`} accessibilityRole="tab" accessibilityState={{ selected: v === vista }} aria-selected={v === vista} onPress={() => setVista(v)} style={s.pestana}><Dibujo cual={v === vista ? `${v}Lleno` : v} lado={24} color={v === vista ? C.verde : C.gris} /><T numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontSize: 13, lineHeight: 17, fontFamily: v === vista ? F.fuerte : F.texto, color: v === vista ? C.verde : C.gris }}>{n}</T></Pressable>)}
     </View></View>
     {abierto ? <Detalle {...abierto} edad={prefs.edad} {...guarda(abierto.plan.evento.id)} apartado={(prefs.fuera[abierto.plan.evento.id] ?? '') >= sumar(hoy, 8)} alApartar={(n) => aparta(abierto.plan.evento.id, n)} hoy={hoy} i={i} t={t} cerrar={() => setDetalle(null)} /> : null}
     <Ajustes visible={ajustes} cerrar={() => setAjustes(false)} prefs={prefs} cambiar={cambiar} t={t} />
   </View>;
 }
-
+/** Los nombres largos no caben junto al de la app. */
+const CORTAS: Record<string, string> = { 'Carretera a El Salvador': 'Carr. Salvador', 'Antigua Guatemala': 'Antigua', 'San Lucas Sacatepéquez': 'San Lucas', 'San Miguel Petapa': 'Petapa' };
 export default function App() {
   const [listas] = useFonts({
     [F.texto]: require('@expo-google-fonts/instrument-sans/400Regular/InstrumentSans_400Regular.ttf'),
@@ -163,6 +166,6 @@ const s = StyleSheet.create({
   ido: { flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: C.linea, paddingVertical: 14, marginTop: 8 },
   vacio: { backgroundColor: C.hoja, borderRadius: 12, padding: 20 },
   barra: { alignItems: 'center', borderTopWidth: 1, borderTopColor: C.linea, backgroundColor: C.blanco },
-  pestana: { flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', borderTopWidth: 2, borderTopColor: 'transparent', marginTop: -1 },
+  pestana: { flex: 1, minHeight: 58, alignItems: 'center', justifyContent: 'center', gap: 2 },
   aviso: { fontSize: 14, lineHeight: 19, color: C.gris, marginTop: 24 },
 });

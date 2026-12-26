@@ -5,10 +5,10 @@ import { calendario } from './calendario';
 import { CONTACTO } from './config';
 import type { Plan } from './elegir';
 import { Foto } from './Foto';
-import { flojo, notaDe, sinRevisar, type Evento, type Idioma } from './logica';
+import { flojo, notaDe, sinRevisar, type Evento, type Idioma, notaVieja } from './logica';
 import { DEL_LUGAR } from './lugares';
 import { C, F, fotoDe } from './tema';
-import { fechaCorta, horario, mesAnio, nombreDia, precioDe, type Textos } from './textos';
+import { fechaCorta, fechaLarga, horario, mesAnio, precioDe, type Textos } from './textos';
 
 /** Dice siempre de dónde sale la foto y si muestra el lugar o solo el ambiente. */
 function Credito({ e, t }: { e: Evento; t: Textos }) {
@@ -22,11 +22,11 @@ function Credito({ e, t }: { e: Evento; t: Textos }) {
 /** Todo sobre un plan en una hoja: cuándo, dónde, cuánto y cada enlace una sola vez. */
 export function Detalle({ plan, fecha, hoy, edad, i, t, guardado, alGuardar, apartado, alApartar, cerrar }: { plan: Plan; fecha: string; hoy: string; edad: number | null; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; /** Ya se pidió no sugerirlo. */ apartado: boolean; /** Días sin sugerirlo; 0 lo devuelve. */ alApartar: (dias: number) => void; cerrar: () => void }) {
   const m = useSafeAreaInsets(), { evento: e, periodo: p } = plan, sitio = `${e.lugar}, ${e.zona}`, r = rutas(sitio), hora = horario(p, e, t, hoy), precio = [precioDe(e, t, edad), e.aparte ? t.aparte(e.aparte[i]) : '', e.extranjero && i !== 'es' ? t.extranjero(e.extranjero) : ''].filter(Boolean).join(' · ');
-  const ultimo = e.cuando.reduce((a, x) => (x.hasta > a ? x.hasta : a), ''), sigue = !e.fijo && ultimo > fecha ? `${t.hasta} ${fechaCorta(ultimo, i)}` : null;
+  const ultimo = e.cuando.reduce((a, x) => (x.hasta > a ? x.hasta : a), ''), sigue = !e.fijo && !e.dudoso && ultimo > fecha ? `${t.hasta} ${fechaCorta(ultimo, i)}` : null;
   // Lo mismo que se advierte en la pantalla viaja con el mensaje y con el recordatorio.
-  const nota = notaDe(e, hoy, p), viejo = [e.publicado ? t.deEl(mesAnio(e.publicado, i)) : '', sinRevisar(e, hoy) ? t.viejo(fechaCorta(e.verificado, i, hoy)) : ''].filter(Boolean), dudas = viejo.length ? viejo.join(' ') : flojo(e, p) ? `${t.confirma}.` : '', alerta = dudas && nota ? `${dudas} ${nota[i]}` : dudas;
-  const mensaje = `${e.titulo[i]}\n${nombreDia(fecha, i)}, ${fechaCorta(fecha, i)}\n${hora}\n${sitio}\n${r.maps}\n${[precio, e.previa ? t.previa : ''].filter(Boolean).join(' · ')}\n${alerta ? `${alerta}\n` : ''}${e.fuente.url}\n${t.visto}`;
-  const datos: [string, string][] = [[t.cuando, [`${nombreDia(fecha, i)}, ${fechaCorta(fecha, i)}`, hora, sigue].filter(Boolean).join('\n')], [t.donde, `${sitio}${plan.lejos ? ` · ≈${plan.lejos} km` : ''}`], [t.precio, precio], [t.edad, e.edad ? `${e.edad[0]}–${e.edad[1]} ${t.anios}` : e.ideal ? `${t.edadNo}. ${t.creemos(...e.ideal)}.` : t.edadNo], [t.fuente, `${e.fuente.nombre} · ${t.revisado} ${fechaCorta(e.verificado, i, hoy)}`]];
+  const nota = notaDe(e, hoy, p), viejo = [notaVieja(e, hoy) ? t.deEl(mesAnio(e.publicado!, i)) : '', sinRevisar(e, hoy) ? t.viejo(fechaCorta(e.verificado, i, hoy)) : ''].filter(Boolean), dudas = viejo.length ? viejo.join(' ') : flojo(e, p) ? `${t.confirma}.` : '', alerta = dudas && nota ? `${dudas} ${nota[i]}` : dudas;
+  const mensaje = `${e.titulo[i]}\n${fechaLarga(fecha, i)}\n${hora}\n${sitio}\n${r.maps}\n${[precio, e.previa ? t.previa : ''].filter(Boolean).join(' · ')}\n${alerta ? `${alerta}\n` : ''}${e.fuente.url}\n${t.visto}`;
+  const datos: [string, string][] = [[t.cuando, [`${fechaLarga(fecha, i)}`, hora, sigue].filter(Boolean).join('\n')], [t.donde, `${sitio}${plan.lejos ? ` · ≈${plan.lejos} km ${t.recta}` : ''}`], [t.precio, precio], [t.edad, e.edad ? `${e.edad[0]}–${e.edad[1]} ${t.anios}` : e.ideal ? t.creemos(...e.ideal) : t.edadNo], [t.fuente, `${e.fuente.nombre} · ${t.revisado} ${fechaCorta(e.verificado, i, hoy)}`]];
   const foto = fotoDe(e), hay = !!(foto || e.imagen);
   return <Hoja visible cerrar={cerrar} etiqueta={t.cerrar} testID={`detalle-${e.id}`}>
       <View style={s.barra}><T numberOfLines={1} style={{ flex: 1, color: C.gris }}>{e.lugar.split(',')[0]}</T>
@@ -52,7 +52,7 @@ export function Detalle({ plan, fecha, hoy, edad, i, t, guardado, alGuardar, apa
             {CONTACTO ? <Boton renglon texto={t.reportar} url={CONTACTO} /> : null}
           </View>
           {apartado ? <View testID="apartado" style={{ marginTop: 14 }}><T>{t.apartado}</T><Boton testID={`devolver-${e.id}`} texto={t.deVuelta} onPress={() => alApartar(0)} /></View>
-            : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}><Ficha testID={`fuimos-${e.id}`} texto={t.fuimos} activa={false} onPress={() => alApartar(60)} /><Ficha testID={`nova-${e.id}`} texto={t.noVa} activa={false} onPress={() => alApartar(365)} /></View>}
+            : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>{e.cuando.some((x) => x.desde <= hoy) ? <Ficha testID={`fuimos-${e.id}`} texto={t.fuimos} activa={false} onPress={() => alApartar(60)} /> : null}<Ficha testID={`nova-${e.id}`} texto={t.noVa} activa={false} onPress={() => alApartar(365)} /></View>}
           <View style={{ marginTop: 16 }}><Credito e={e} t={t} /></View>
         </View>
       </ScrollView>

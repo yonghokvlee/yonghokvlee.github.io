@@ -2,6 +2,9 @@ export type Idioma = 'es' | 'en' | 'ko';
 export type Texto = Record<Idioma, string>;
 export const CATEGORIAS = ['taller', 'navidad', 'museo', 'luces', 'aire', 'bazar', 'parque'] as const;
 export type Categoria = (typeof CATEGORIAS)[number];
+/** Dibujos para los planes sin foto. */
+export const ICONOS = ['juegos', 'arte', 'museo', 'navidad', 'luces', 'bazar', 'aire', 'libro', 'globo', 'musica', 'circo', 'deporte', 'bloques', 'nieve', 'telefono', 'regalo', 'postre', 'animales', 'carro'] as const;
+export type Icono = (typeof ICONOS)[number];
 export type Periodo = { desde: string; hasta: string; de?: string; a?: string; /** 0 = domingo; sin lista = todos los días. */ dias?: number[]; /** Fechas en que cierra o no se sabe. */ salvo?: string[]; /** Cierra al mediodía: desde y hasta. */ pausa?: [string, string]; /** La fuente no asegura que abra en estas fechas. */ duda?: boolean };
 export type Evento = {
   id: string; categoria: Categoria; titulo: Texto; lugar: string; zona: string; cuando: Periodo[];
@@ -14,7 +17,7 @@ export type Evento = {
   edad: [number, number] | null;
   /** Qué van a hacer ahí, en una línea corta. */
   gancho?: Texto;
-  /** Nombre de una foto de fotos.ts. Tiene que mostrar el lugar o justo lo que se hace ahí; si no hay una así, se deja sin foto. */ foto?: string;
+  /** Nombre de una foto de fotos.ts. Tiene que mostrar el lugar o justo lo que se hace ahí; si no hay una así, se deja sin foto. */ foto?: string; /** Dibujo cuando no hay foto y el de la categoría no va. */ icono?: Icono;
   /** Foto que el lugar u organizador nos dio con permiso escrito. Es una copia en nuestro sitio, nunca un enlace a la suya. */ imagen?: Imagen;
   nota?: Texto; /** Último día en que la nota todavía sirve. */ notaHasta?: string; /** La nota solo explica los días con duda. */ notaDuda?: boolean; reserva?: string;
   /** Hay que apartar el lugar antes de ir. */ previa?: boolean;
@@ -66,8 +69,12 @@ export function proximaVez(e: Evento, hoy: string, ahora: number): string | null
 
 /** Un evento con fecha se revisa cada semana; un lugar que abre todo el año, cada mes. */
 export const sinRevisar = (e: Evento, hoy: string) => diasEntre(e.verificado, hoy) > (e.fijo ? 35 : 7);
+/** De cuándo es la nota, si ya tiene más de dos meses. */
+export const notaVieja = (e: Evento, hoy: string) => (e.publicado && diasEntre(e.publicado, hoy) > 60 ? e.publicado : null);
 /** Si la fuente es de este año, no se contradice y la revisamos hace poco. Sin eso no se dice «abierto»: se dice qué suele abrir y se pide confirmar. */
 export const seguro = (e: Evento, hoy: string, p?: Periodo) => !sinRevisar(e, hoy) && !e.publicado && !e.dudoso && !p?.duda;
+/** Desde qué edad va bien: la que pide el lugar o, si no dice, la que nos parece. */
+export const desdeEdad = (e: Evento) => Math.max(e.edad?.[0] ?? 0, e.ideal?.[0] ?? 0);
 /** La fuente misma deja dudas: esto se dice con palabras en cada tarjeta. */
 export const flojo = (e: Evento, p: Periodo) => !!(e.dudoso || p.duda || (!e.fijo && !p.de));
 export const notaDe = (e: Evento, hoy: string, p?: Periodo) => (e.nota && !(e.notaHasta && hoy > e.notaHasta) && !(e.notaDuda && p && !p.duda) ? e.nota : null);
@@ -88,6 +95,7 @@ export function errores(e: any): string[] {
   if (!e || typeof e !== 'object') return ['no es un objeto'];
   if (typeof e.id !== 'string' || !e.id) m.push('falta id');
   if (!CATEGORIAS.includes(e.categoria)) m.push('categoría desconocida');
+  if (e.icono !== undefined && !ICONOS.includes(e.icono)) m.push('icono desconocido');
   if (!textoOk(e.titulo)) m.push('falta título en es, en o ko');
   if (e.nota !== undefined && !textoOk(e.nota)) m.push('nota incompleta');
   if (e.gancho !== undefined && !(textoOk(e.gancho) && Object.values(e.gancho).every((x) => (x as string).length <= 42))) m.push('gancho incompleto o de más de 42 letras');

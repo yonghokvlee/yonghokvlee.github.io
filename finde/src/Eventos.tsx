@@ -7,8 +7,8 @@ import type { Plan } from './elegir';
 import type { Evento, Idioma } from './logica';
 import { Rejilla } from './Rejilla';
 import type { Opciones } from './Tarjeta';
-import { C, F, repetidas } from './tema';
-import { fechaCorta, nombreDia, type Textos } from './textos';
+import { C, F, repetidas, tieneFoto } from './tema';
+import { fechaCorta, fechaLarga, type Textos } from './textos';
 
 const TANDA = 10; // en teléfonos lentos, cincuenta fotos de golpe se traban
 /** Todo lo que hay: los eventos por fecha y después los lugares de siempre, o por centro comercial. */
@@ -18,6 +18,7 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
   const [centros, setCentros] = useState(false), [abierto, setAbierto] = useState(''), [hasta, setHasta] = useState(TANDA), [antes, setAntes] = useState(false);
   const cortos = lista.filter((x) => !x.largo), largos = lista.filter((x) => x.largo), dias = [...new Set(cortos.map((x) => x.fecha))];
   const siempre = lugares(eventos, prefs, hoy, ahora), sinFoto = repetidas([...cortos, ...largos].map((x) => x.plan.evento).concat(siempre.map((x) => x.evento)));
+  const conFoto = (x: Agendado) => tieneFoto(x.plan.evento) && !sinFoto.has(x.plan.evento.id);
   return <View testID="eventos">
     <T role="heading" style={s.titulo}>{t.eventos}</T>
     <View style={s.fila}>
@@ -39,15 +40,15 @@ export function Eventos({ eventos, lista, vieja, hoy, ahora, prefs, cambiar, tar
             <Boton borde testID={`mapa-centro-${x.nombre}`} chico texto="Google Maps" etiqueta={`${t.mapa}, Google Maps: ${x.nombre}`} url={r.maps} />
             <Boton borde testID={`waze-centro-${x.nombre}`} chico texto="Waze" etiqueta={`${t.mapa}, Waze: ${x.nombre}`} url={r.waze} />
           </View>
-          <Rejilla lista={x.planes} dibujar={(p, o) => tarjeta(p, p.fecha, { ...o, conDia: true, sinFoto: rep.has(p.evento.id) })} />
+          <Rejilla lista={x.planes} conFoto={(p) => tieneFoto(p.evento) && !rep.has(p.evento.id)} dibujar={(p, o) => tarjeta(p, p.fecha, { ...o, conDia: true, sinFoto: rep.has(p.evento.id) })} />
         </View> : null}
       </View>;
     })}</View> : <>
       {vieja && lista.length ? <View><Boton testID="anunciados" texto={t.anunciados(lista.length)} onPress={() => setAntes(!antes)} />{antes ? <T style={s.chico}>{t.sinRevisarMas}</T> : null}</View> : null}
       {!vieja || antes ? <>
-      {dias.map((d) => <Fragment key={d}><T role="heading" style={s.dia}>{d === hoy ? `${t.hoy}, ` : ''}{d === hoy && i === 'es' ? nombreDia(d, i).toLowerCase() : nombreDia(d, i)}, {fechaCorta(d, i)}</T><Rejilla lista={cortos.filter((x) => x.fecha === d)} dibujar={(x, o) => tarjeta(x.plan, x.fecha, { ...o, sinFoto: sinFoto.has(x.plan.evento.id) })} /></Fragment>)}
+      {dias.map((d) => <Fragment key={d}><T role="heading" style={s.dia}>{d === hoy ? `${t.hoy}, ` : ''}{d === hoy && i === 'es' ? fechaLarga(d, i).toLowerCase() : fechaLarga(d, i)}</T><Rejilla lista={cortos.filter((x) => x.fecha === d)} conFoto={conFoto} dibujar={(x, o) => tarjeta(x.plan, x.fecha, { ...o, sinFoto: sinFoto.has(x.plan.evento.id) })} /></Fragment>)}
       {largos.length ? <T role="heading" style={s.dia}>{t.temporada}</T> : null}
-      <Rejilla lista={largos} dibujar={(x, o) => tarjeta(x.plan, x.fecha, { ...o, conDia: true, sinFoto: sinFoto.has(x.plan.evento.id) })} />
+      <Rejilla lista={largos} conFoto={conFoto} dibujar={(x, o) => tarjeta(x.plan, x.fecha, { ...o, conDia: true, sinFoto: sinFoto.has(x.plan.evento.id) })} />
       </> : null}
       {!lista.length && !vieja ? <T testID="sin-eventos" style={{ marginTop: 16 }}>{t.sinEventos}</T> : null}
       {siempre.length ? <View testID="siempre"><T role="heading" style={s.dia}>{t.siempre}</T>

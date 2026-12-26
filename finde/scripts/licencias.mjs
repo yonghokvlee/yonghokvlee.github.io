@@ -22,6 +22,7 @@ for (const n of [...nombres].sort()) {
   if (!ls.length) { if (p.license !== 'MIT') { sin.push(`${n} (${p.license})`); continue; } const a = p.author?.name ?? p.author ?? p.repository?.url ?? n; suma(`MIT License\n\nCopyright (c) ${String(a).replace(/\s*<[^>]*>/, '')}\n\n${MIT}`, `${n} ${p.version}`); }
 }
 suma(readFileSync('node_modules/react-native/LICENSE', 'utf8'), 'Hermes, Yoga, Fresco (Android)');
+suma(`MIT License\n\nCopyright (c) 2023 Phosphor Icons\n\n${MIT}`, 'Phosphor Icons 2.1.1');
 suma(apache, 'AndroidX, Kotlin, OkHttp, Okio (Android)');
 if (sin.length) { console.error('SIN LICENCIA:', sin.join(', ')); process.exitCode = 1; }
 const orden = (g) => (g.de.some((x) => /Instrument/.test(x)) ? 0 : 1), todo = [...grupos.values()].sort((a, b) => orden(a) - orden(b) || a.de[0].localeCompare(b.de[0]));

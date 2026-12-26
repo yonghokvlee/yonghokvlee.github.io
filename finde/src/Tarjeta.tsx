@@ -1,8 +1,9 @@
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Boton, Guardar, rutas, T } from './base';
 import type { Plan } from './elegir';
+import { Dibujo, iconoDe } from './Dibujo';
 import { Foto } from './Foto';
-import { diaSemana, flojo, seguro, type Evento, type Idioma } from './logica';
+import { desdeEdad, diasEntre, diaSemana, flojo, seguro, type Evento, type Idioma } from './logica';
 import { C, F, fotoDe } from './tema';
 import { cuandoIr, cuesta, diaFila, type Textos } from './textos';
 
@@ -13,23 +14,23 @@ export function Tarjeta({ plan, fecha, hoy, ahora, edad, i, t, guardado, alGuard
   plan: Plan; fecha: string; hoy: string; ahora: number; edad: number | null; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; alAbrir: () => void;
 }) {
   const { height } = useWindowDimensions(), { evento: e, periodo: p } = plan, grande = forma === 'grande', fila = forma === 'fila', sitio = e.lugar.split(',')[0];
-  const dia = conDia && fecha !== hoy ? diaFila(fecha, hoy, inicial(fecha, i), i) : null, hora = p.de ? cuandoIr(p, e, { fecha, hoy, ahora }, t) : null, cuando = [dia, hora].filter(Boolean).join(' · ');
+  const dia = conDia && fecha !== hoy ? diaFila(fecha, hoy, inicial(fecha, i), i) : null, hora = p.de ? cuandoIr(p, e, { fecha, hoy, ahora }, t) : null, cuando = [dia, hora].filter(Boolean).join(' · ').replace(/(\d\d:\d\d) (a|to) (?=\d)/g, '$1\u00a0$2\u00a0');
   const firme = seguro(e, hoy, p), unico = (['soloHoy', 'ultimo'] as const).find((r) => plan.razones.includes(r));
-  const aviso = [e.previa ? t.previa : null, flojo(e, p) ? t.confirma : numero && unico ? t.r[unico] : null].filter(Boolean).join(' · ');
+  const aviso = [edad !== null && edad < desdeEdad(e) ? t.desdeEdad(desdeEdad(e)) : null, e.previa ? t.previa : null, flojo(e, p) || (e.publicado && diasEntre(e.publicado, hoy) > 365) ? t.confirma : numero && unico ? t.r[unico] : null].filter(Boolean).join(fila ? ' · ' : '\n');
   // Sin dato no se gasta un renglón en la lista; en los tres de hoy sí se dice que toca preguntar.
   const precio = e.precio !== null || e.compra || !e.fijo || numero ? cuesta(e, edad, t) : null;
   const foto = sinFoto ? null : fotoDe(e), imagen = sinFoto ? undefined : e.imagen, hay = !!(foto || imagen), boton = <Guardar id={e.id} titulo={e.titulo[i]} guardado={guardado} onPress={alGuardar} t={t} sobre={!fila} />;
   const directo = !!(e.telefono || e.instagram), porDonde = e.telefono ? t.llamar : directo ? t.confirmar : t.original;
-  const lejos = plan.lejos ? `≈${plan.lejos}\u00a0km` : plan.lejos === 0 ? t.r.tuZona : null, papel = !fila && !hay;
+  const lejos = plan.lejos && plan.lejos < 12 ? `≈${plan.lejos}\u00a0km` : plan.lejos === 0 ? t.r.tuZona : null;
   return <View testID={`${numero ? 'pick' : 'evento'}-${e.id}`} style={fila ? s.fila : { marginBottom: grande ? 16 : 20 }}>
-    <Pressable testID={`abrir-${e.id}`} accessibilityRole="button" accessibilityHint={t.detalles} onPress={alAbrir} style={({ pressed }) => [fila && s.filaDentro, papel && s.papel, pressed && { opacity: 0.8 }]}>
-      {hay && !fila && !grande ? <View style={{ aspectRatio: 1 / alto }}><Foto cual={foto} imagen={imagen} style={{ height: '100%' }} /></View> : hay ? <Foto cual={foto} imagen={imagen} style={fila ? s.mini : { height: Math.min(260, Math.max(96, height * 0.44 - 170)) }} /> : fila ? <View style={[s.mini, s.sello]}><T maxFontSizeMultiplier={1} numberOfLines={3} style={s.selloT}>{e.zona}</T></View> : null}
-      <View style={fila ? { flex: 1 } : { marginTop: hay ? 8 : 0 }}>
-        <T numberOfLines={4} style={[s.titulo, papel && s.tituloPapel, grande && s.tituloGrande]}>{e.titulo[i]}</T>
-        {(grande || papel) && e.gancho ? <T testID={`gancho-${e.id}`} numberOfLines={3} style={papel && !grande ? s.dato : null}>{e.gancho[i]}</T> : null}
+    <Pressable testID={`abrir-${e.id}`} accessibilityRole="button" accessibilityHint={t.detalles} onPress={alAbrir} style={({ pressed }) => [fila && s.filaDentro, pressed && { opacity: 0.8 }]}>
+      {!fila && !grande ? <View style={{ aspectRatio: 1 / alto }}>{hay ? <Foto cual={foto} imagen={imagen} style={{ height: '100%' }} /> : <View style={s.sello}><Dibujo cual={iconoDe(e)} lado={56} /></View>}</View> : hay ? <Foto cual={foto} imagen={imagen} style={fila ? s.mini : { height: Math.min(260, Math.max(96, height * 0.44 - 170)) }} /> : fila ? <View style={s.mini}><View style={s.sello}><Dibujo cual={iconoDe(e)} lado={34} /></View></View> : <View style={{ height: 120 }}><View style={s.sello}><Dibujo cual={iconoDe(e)} lado={56} /></View></View>}
+      <View style={fila ? { flex: 1 } : { marginTop: 8 }}>
+        <T numberOfLines={4} style={[s.titulo, grande && s.tituloGrande]}>{e.titulo[i]}</T>
+        {grande && e.gancho ? <T testID={`gancho-${e.id}`} numberOfLines={3}>{e.gancho[i]}</T> : null}
         {cuando ? <T testID={`cuando-${e.id}`} numberOfLines={2} style={[s.dato, s.fuerte, grande && { fontSize: 16, lineHeight: 22, color: C.verde, fontFamily: F.fuerte, marginTop: 2 }]}>{cuando}</T> : null}
-        {precio || aviso ? <T style={[s.dato, s.fuerte]}>{[precio, aviso].filter(Boolean).join(' · ')}</T> : null}
-        <T testID={`lugar-${e.id}`} numberOfLines={3} style={s.dato}>{grande ? `${sitio}, ${e.zona}${lejos ? ` · ${lejos}` : ''}` : [lejos, sitio].filter(Boolean).join(' · ')}</T>
+        {precio || aviso ? <T style={[s.dato, s.fuerte]}>{[precio, aviso].filter(Boolean).join(fila ? ' · ' : '\n')}</T> : null}
+        <T testID={`lugar-${e.id}`} numberOfLines={3} style={s.dato}>{grande ? `${sitio}, ${e.zona}${lejos ? ` · ${lejos}` : ''}` : [lejos ?? e.zona, sitio].filter(Boolean).join(' · ')}</T>
       </View>
     </Pressable>
     {fila ? boton : <View style={s.esquina}>{boton}</View>}
@@ -48,11 +49,8 @@ const s = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: C.linea, paddingVertical: 10 },
   filaDentro: { flexDirection: 'row', flex: 1, gap: 14, alignItems: 'center' },
   mini: { width: 76, height: 76, borderRadius: 10 },
-  sello: { backgroundColor: C.hoja, alignItems: 'center', justifyContent: 'center' },
-  selloT: { fontFamily: F.medio, fontSize: 13, lineHeight: 17, color: C.verde, textAlign: 'center', paddingHorizontal: 4 },
-  papel: { backgroundColor: C.hoja, borderRadius: 12, padding: 14, paddingTop: 44 },
+  sello: { flex: 1, borderRadius: 10, backgroundColor: C.hoja, alignItems: 'center', justifyContent: 'center' },
   titulo: { fontFamily: F.fuerte, fontSize: 16, lineHeight: 21, letterSpacing: -0.1 },
-  tituloPapel: { fontSize: 19, lineHeight: 24, letterSpacing: -0.3, color: C.verde, marginBottom: 4 },
   tituloGrande: { fontSize: 23, lineHeight: 28, letterSpacing: -0.4 },
   dato: { fontSize: 14, lineHeight: 20, color: C.gris },
   fuerte: { fontFamily: F.medio, color: C.tinta },

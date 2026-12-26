@@ -22,7 +22,7 @@ export function porVenir(eventos: Evento[], p: Perfil, hoy: string, ahora: numbe
   return eventos.filter((e) => !deSiempre(e)).flatMap((e) => {
     const x = siguiente(e, c);
     return x ? [{ fecha: x.fecha, plan: x, largo: diasEntre(x.fecha, fin(e)) > 4 }] : [];
-  }).sort((a, b) => a.fecha.localeCompare(b.fecha) || +b.plan.razones.includes('soloHoy') - +a.plan.razones.includes('soloHoy') || (a.plan.periodo.de ?? '99').localeCompare(b.plan.periodo.de ?? '99') || a.plan.evento.id.localeCompare(b.plan.evento.id));
+  }).sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.plan.periodo.de ?? '99').localeCompare(b.plan.periodo.de ?? '99') || a.plan.evento.id.localeCompare(b.plan.evento.id));
 }
 
 /** Lugares que abren todo el año, del más cercano al más lejano. Así la lista nunca queda vacía entre un evento y otro. */

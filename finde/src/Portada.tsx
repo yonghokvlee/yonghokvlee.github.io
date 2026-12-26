@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { EDADES, textoEdad } from './Ajustes';
 import { Boton, Ficha, T } from './base';
+import { Edades } from './Edades';
 import type { Prefs } from './datos';
 import { ZONAS } from './elegir';
 import { Foto } from './Foto';
@@ -29,7 +29,7 @@ export function Portada({ prefs, cambiar, t }: { prefs: Prefs; cambiar: (p: Part
       <T role="heading" testID="lema" style={[s.titulo, mini && { fontSize: 25, lineHeight: 30 }]}>{t.lema}</T>
       <T style={{ fontSize: 15, lineHeight: 21, color: C.verde, marginTop: 4 }}>{t.introQue}</T>
       <T style={[s.rotulo, mini && { marginTop: 8 }]}>{t.edadCorta}</T>
-      <View style={s.edades}>{EDADES.map((n) => { const si = prefs.edad === n; return <Pressable key={n} testID={`p-edad-${n}`} accessibilityRole="button" accessibilityLabel={textoEdad(n, t)} accessibilityState={{ selected: si }} aria-pressed={si} onPress={() => cambiar({ edad: si ? null : n })} style={[s.edad, width < 350 && { marginHorizontal: -3 }]}><View style={[s.disco, width < 350 && s.discoMini, si && { backgroundColor: C.verde }]}><T maxFontSizeMultiplier={1.2} style={{ fontFamily: F.medio, fontSize: 17, color: si ? C.blanco : C.tinta }}>{n}</T></View></Pressable>; })}</View>
+      <Edades edad={prefs.edad} alElegir={(edad) => cambiar({ edad })} id="p-edad" t={t} />
       <Pressable testID="elegir-zona" accessibilityRole="button" aria-expanded={zonas} onPress={() => setZonas(!zonas)} style={s.zona}><T style={{ fontSize: 15, color: C.verde }}>{t.zonaCorta}</T><T numberOfLines={1} style={{ fontFamily: F.fuerte, flexShrink: 1 }}>{prefs.zona ?? t.elegir}  {zonas ? '−' : '+'}</T></Pressable>
       <Boton testID="empezar" fuerte texto={t.empezar} onPress={() => cambiar({ paso: 3 })} />
     </View>
@@ -45,9 +45,5 @@ const s = StyleSheet.create({
   panelAncho: { width: 460, paddingHorizontal: 44 },
   titulo: { fontFamily: F.fuerte, fontSize: 30, lineHeight: 36, letterSpacing: -0.8, color: C.verde },
   rotulo: { fontSize: 15, color: C.verde, marginTop: 14, marginBottom: 6 },
-  edades: { flexDirection: 'row', justifyContent: 'space-between', maxWidth: 380, marginHorizontal: -1 },
-  edad: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  disco: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.blanco, alignItems: 'center', justifyContent: 'center' },
-  discoMini: { width: 35, height: 35 },
   zona: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48, gap: 16, marginVertical: 4 },
 });
