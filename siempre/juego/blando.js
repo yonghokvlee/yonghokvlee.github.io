@@ -50,6 +50,11 @@ export const ladoPared = (m, s, y) => {
   const BOCA = m.boca,
     ANCHO = m.ancho,
     PH = m.ph;
+  if (y < BOCA && m.cuello != null) {
+    // el cuello torcido va cerrando la bolsa como un embudo
+    const t = Math.max(0, Math.min(1, (y - m.cuello) / (BOCA - m.cuello)));
+    return 7 + (ANCHO + m.pared[s][0] - 7) * Math.sin((t * Math.PI) / 2);
+  }
   if (y < BOCA) return ANCHO + m.pared[s][0] + (BOCA - y) * 0.3;
   const t = Math.min(N - 0.001, (y - BOCA) / PH),
     i = t | 0;
@@ -179,6 +184,10 @@ export function paso(m, h, cx) {
         }
       }
       if (p.y < m.boca - 105 && p.c.peso < 0) p.y = m.boca - 105;
+      if (m.cuello != null && p.y < m.cuello + 16) {
+        p.c.pr += (m.cuello + 16 - p.y) * 0.5;
+        p.y += (m.cuello + 16 - p.y) * 0.4;
+      }
       if (m.tapa && p.y < m.tapa) p.y += (m.tapa - p.y) * 0.3; // ya amarrada: nada se sale
       if (p.y > PISO - R) {
         p.y = PISO - R;
@@ -190,7 +199,7 @@ export function paso(m, h, cx) {
           f = (p.x - cx) * g - l;
         if (f > 0) {
           p.x -= g * f;
-          if (p.y > m.boca) {
+          if (p.y > m.boca || m.cuello != null) {
             const k = Math.min(N, Math.max(0, Math.round((p.y - m.boca) / m.ph)));
             m.pe[s][k] += f;
           }

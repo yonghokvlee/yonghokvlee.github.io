@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as AV from '../juego/avance.js';
+import { bolsaDe, quedan, usar, anotar as anotaHoy, dia, BOLSAS } from '../juego/diario.js';
 import { FIESTAS, POR_FIESTA, MINIMO, NUEVAS, fiesta } from '../juego/fiestas.js';
 const { ENTERO, ROTO } = AV;
 
@@ -61,5 +62,34 @@ test('un avance dañado no traba el juego', () => {
   for (const s of ['', '{', 'null', '{"n":-1}', '{"n":2}']) {
     globalThis.localStorage = { getItem: () => s };
     assert.equal(AV.leer().n, 0);
+  }
+});
+test('la bolsa de hoy es la misma todo el día y cambia al otro', () => {
+  for (let d = 20800; d < 20900; d++) {
+    const b = bolsaDe(d);
+    assert.deepEqual(b, bolsaDe(d));
+    assert.equal(new Set(b.l).size, b.l.length);
+    assert.ok(b.l.length > 25);
+    assert.notDeepEqual(b.l, bolsaDe(d + 1).l);
+    assert.notEqual(b.q, bolsaDe(d + 1).q);
+  }
+  assert.equal(dia(new Date(2026, 11, 26, 0, 5)), dia(new Date(2026, 11, 26, 23, 55)));
+  assert.equal(dia(new Date(2026, 11, 27, 0, 5)), dia(new Date(2026, 11, 26, 23, 55)) + 1);
+});
+test('tres bolsas por día y se guarda la mejor', () => {
+  const a = {};
+  assert.equal(quedan(a, 5), BOLSAS);
+  for (let i = 0; i < BOLSAS; i++) usar(a, 5);
+  assert.equal(quedan(a, 5), 0);
+  assert.equal(quedan(a, 6), BOLSAS);
+  assert.ok(anotaHoy(a, 5, 9, ['x']));
+  assert.ok(!anotaHoy(a, 5, 7, ['y']));
+  assert.deepEqual(a[5], [9, 3, ['x']]);
+});
+test('ninguna fiesta repite la misma manera tres bolsas seguidas', () => {
+  for (let i = 0; i < 12; i++) {
+    const l = fiesta(i).b.map(b => b.m || b.rara || (b.come ? 'come' : 'empuja'));
+    l.forEach((v, k) => assert.ok(!(v === l[k + 1] && v === l[k + 2]), fiesta(i).id + ' ' + l));
+    assert.ok(new Set(l).size >= 3, fiesta(i).id);
   }
 });

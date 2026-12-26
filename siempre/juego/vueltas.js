@@ -30,8 +30,8 @@ export function mueveDedo(g, px) {
   return true;
 }
 // ---- baches ----
-const CADA = 1.55,
-  CUANTOS = 4;
+const BACHES = [1.3, 2.5, 4.4, 5.3], // sin compás fijo
+  CUANTOS = BACHES.length;
 export function viaje(g) {
   g.viaje = { t: -1.3, n: 0 };
 }
@@ -39,7 +39,7 @@ export function viaje(g) {
 const CICLO = 2.9,
   SUBE = 0.95,
   TAPA = 1.35;
-export function simular(g, dt, { mano, echarDirecto, perder, desperto, llego }) {
+export function simular(g, dt, { mano, echarDirecto, perder, desperto, llego, soltarMano }) {
   const c = g.cielo;
   if (c && g.roto) c.l.length = 0; // ya se perdió lo pedido: no sigue lloviendo
   if (c) {
@@ -115,30 +115,31 @@ export function simular(g, dt, { mano, echarDirecto, perder, desperto, llego }) 
   const v = g.viaje;
   if (v) {
     v.t += dt;
-    const k = Math.floor(v.t / CADA);
-    if (v.t > 0 && k > v.n - 1 && v.n < CUANTOS && v.t > (v.n + 0.9) * CADA) {
+    if (v.n < CUANTOS && v.t > BACHES[v.n]) {
       v.n++;
+      v.bien = !!mano && g.w.carga > 2;
+      soltarMano(); // el brinco le quita la mano: hay que volver a detener
       v.salta = 0.35;
       temblar(11);
       S.derrumbe();
       navigator.vibrate?.(30);
       for (const c of g.w.cs) {
-        const e = lim(1 - (c.y - g.boca) / 300, 0.25, 1);
+        const e = lim(1 - (c.y - g.boca) / 300, 0.25, 1) * (v.bien ? 0.3 : 1);
         for (const p of c.ps) {
           p.vy -= 960 * e;
           p.vx += az(-70, 70);
         }
       }
     }
-    if (v.salta > 0) v.salta -= dt;
+    if (v.salta > -1) v.salta -= dt;
     if (v.n > 1) g.calle = 'calle-lago'; // ya va por otro lado
     for (const c of [...g.w.cs])
-      if (!mano && c.y < g.boca - 34 && !(v.n < 2 && c.k === g.jefe)) {
+      if (!mano && !(v.bien && v.salta > -0.3) && c.y < g.boca - 34 && !(v.n < 2 && c.k === g.jefe)) {
         g.w.cs.splice(g.w.cs.indexOf(c), 1);
         g.vuela1 = { c, x: c.x, y: c.y, vx: c.x < BX ? -380 : 380, vy: -420, r: 0 };
         perder(c, c.x, g.boca - 30);
       }
-    if (g.roto || (v.n >= CUANTOS && v.t > (CUANTOS + 0.5) * CADA)) {
+    if (g.roto || (v.n >= CUANTOS && v.t > BACHES.at(-1) + 0.9)) {
       g.viaje = null;
       if (!g.roto) llego();
     }
@@ -233,7 +234,7 @@ export function encima(g, T, { L }) {
   if (g.rueda > 0.02) carro(g, T);
   const v = g.viaje;
   if (v && v.n < CUANTOS && v.t > 0) {
-    const f = v.t - (v.n + 0.9) * CADA; // segundos para el bache (negativo)
+    const f = v.t - BACHES[v.n]; // segundos para el bache (negativo)
     if (f > -0.55) txt(L.bache, BX, 640, 46, '#ffd23f', { e: rebote(lim((f + 0.55) / 0.2, 0, 1)) });
     for (let i = 0; i < CUANTOS; i++) {
       x.fillStyle = i < v.n ? '#4fd08a' : '#ffffff60';
@@ -295,7 +296,7 @@ function carro(g, T) {
   x.fillStyle = '#ffe9a8';
   for (let i = -1; i < 6; i++) x.fillRect(i * 110 - ((g.via * 1.3) % 110), y + 142, 58, 8);
   if (v && v.n < CUANTOS && v.t > 0) {
-    const px = BX - (v.t - (v.n + 0.9) * CADA) * 330;
+    const px = BX - (v.t - BACHES[v.n]) * 330;
     x.fillStyle = '#8a5a34';
     x.strokeStyle = '#2a1c3a';
     x.lineWidth = 5;

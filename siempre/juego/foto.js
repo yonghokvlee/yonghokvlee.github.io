@@ -18,7 +18,7 @@ let f = null;
 const TX = [-6, 5, -4, 8, 6, -7, 5, -6],
   TY = [4, -9, 6, -5, -4, 10, -8, 7];
 export const lugar = k => ({ x: (k < 4 ? 66 + k * 86 : 52 + (k % 4) * 95) + TX[k], y: (k < 4 ? 452 : 552) + TY[k] }); // dónde va cada cosa en la mesa
-export function abrir(i, a, { C, sil, L, IDI }) {
+export function abrir(i, a, { C, sil, L, IDI, hoy }) {
   const F = fiesta(i),
     r = deFiesta(a, i),
     lleva = F.b.map(b => b.q),
@@ -38,6 +38,7 @@ export function abrir(i, a, { C, sil, L, IDI }) {
     sil,
     L,
     IDI,
+    hoy,
     cayo: 0,
     llego: 0,
     foto: 0,
@@ -198,8 +199,10 @@ const botones = () => {
   const l = [];
   if (f.t < f.tFoto + 0.9) return l;
   const mala = f.r.findIndex(v => !v || v[0] !== ENTERO);
-  if (f.hay) l.push({ y: 726, que: 'sigue', s: f.vieja ? f.L.vuelve : f.L.sigue, c: '#ffd23f', o: '#c98a10' });
-  else {
+  if (f.hay) {
+    l.push({ y: f.hoy ? 714 : 726, que: 'sigue', s: f.vieja ? f.L.vuelve : f.L.sigue, c: '#ffd23f', o: '#c98a10' });
+    if (f.hoy) l.push({ y: 764, que: 'hoy', s: f.L.hoy, chico: 1 });
+  } else {
     l.push({ y: 716, que: mala, s: f.L.traer, j: f.F.b[mala].j, c: '#ffd23f', o: '#c98a10' });
     l.push({ y: 764, que: 'sigue', s: f.vieja ? f.L.vuelve : f.L.sigue, chico: 1 }); // nadie se queda trabado
   }
@@ -271,7 +274,7 @@ export function toca(px, py) {
     f.cayo = Math.max(f.cayo, f.t > f.tCosas ? 8 : 0);
     return null;
   }
-  for (const b of botones()) if (Math.abs(px - BX) < 145 && Math.abs(py - b.y) < (b.chico ? 16 : f.hay ? 44 : 32)) return b.que;
+  for (const b of botones()) if (Math.abs(px - BX) < 145 && Math.abs(py - b.y) < (b.chico ? 16 : f.hay && !f.hoy ? 44 : 32)) return b.que;
   if (tf < 0.9) return null;
   // la foto está encogida y ladeada: se deshace el giro
   const u = (px - BX) / 0.86,

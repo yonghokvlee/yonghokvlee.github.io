@@ -29,6 +29,8 @@ import * as AV from './avance.js';
 import * as FOTO from './foto.js';
 import * as ALBUM from './album.js';
 import * as V from './vueltas.js';
+import * as M from './manos.js';
+import * as HOY from './hoy.js';
 import { mundo, meter, paso, cima, silueta, ladoPared, R, PISO } from './blando.js';
 const IDI = /^ko/.test(navigator.language) ? 'ko' : /^en/.test(navigator.language) ? 'en' : 'es';
 const L = {
@@ -44,6 +46,19 @@ const L = {
     ultima: '¡Una más y truena!',
     relajo: '¡Qué relajo!',
     aguante: '¡Aguante ahí!',
+    hoy: 'La bolsa de hoy',
+    hoyCorto: 'La de hoy',
+    cuantas: '¿Cuántas cosas le caben?',
+    jugar: '¡A llenarla!',
+    manana: 'Mañana',
+    trono0: '¡Tronó! No cuenta',
+    fiestas: 'Volver a las fiestas',
+    caben: n => `Le cupieron ${n} cosas`,
+    aplaste: 'Hoy se vale aplastar',
+    lento: '¡Más despacio!',
+    gira: 'Tuérzala: haga círculos',
+    suelta: 'Levántela y suéltela',
+    tira: 'Tírelo a la bolsa',
     fotos: 'Las fotos',
     vuelve: 'Seguir',
     ya: '¡Ahora!',
@@ -108,6 +123,19 @@ const L = {
     ultima: 'One more and it bursts!',
     relajo: 'WHAT A MESS!',
     aguante: 'Hold it there!',
+    hoy: "Today's bag",
+    hoyCorto: 'Today',
+    cuantas: 'How many things can you fit?',
+    jugar: 'Fill it up!',
+    manana: 'Tomorrow',
+    trono0: "It burst! Doesn't count",
+    fiestas: 'Back to the parties',
+    caben: n => `You fit ${n} things`,
+    aplaste: 'Squash all you want today',
+    lento: 'Easy, slow down!',
+    gira: 'Twist it: draw circles',
+    suelta: 'Lift it, then let it drop',
+    tira: 'Flick it into the bag',
     fotos: 'Photos',
     vuelve: 'Keep going',
     ya: 'Now!',
@@ -174,6 +202,19 @@ const L = {
     ultima: '한 번 더 찢어지면 터져요!',
     relajo: '엉망이에요!',
     aguante: '그대로 버텨요!',
+    hoy: '오늘의 봉지',
+    hoyCorto: '오늘',
+    cuantas: '몇 개까지 들어갈까요?',
+    jugar: '담아 보기',
+    manana: '내일은 이거!',
+    trono0: '터져서 못 세요!',
+    fiestas: '잔치로 돌아가기',
+    caben: n => `${n}개나 담았어요`,
+    aplaste: '오늘은 막 눌러도 돼요',
+    lento: '천천히요!',
+    gira: '빙글빙글 돌려서 비틀어요',
+    suelta: '들었다가 툭 놓으세요',
+    tira: '봉지로 휙 던져요',
     fotos: '잔치 사진',
     vuelve: '이어서 하기',
     ya: '지금!',
@@ -378,6 +419,7 @@ let estreno = null,
   nivel = avance.n,
   modo = 'juego',
   portada = true,
+  reto = null, // la bolsa de hoy, si se está jugando
   T = 0,
   g = null,
   va = null,
@@ -512,14 +554,15 @@ function arma(n, tope, jefe, come) {
   return Object.assign(me.l, { jefe, come });
 }
 function cliente() {
-  const B = bolsa(nivel),
+  const B = reto || bolsa(nivel),
     es = (estreno = B.nueva && B.nueva !== B.j ? B.nueva : null),
     [an, bo] = FORMA[B.f],
-    l = pedido(nivel, (an * 2 * (PISO - bo)) / 372);
+    l = reto ? Object.assign(B.l.slice(0, 4), { jefe: null }) : pedido(nivel, (an * 2 * (PISO - bo)) / 372);
   g = {
     q: B.q,
-    calle: fiesta((nivel / POR_FIESTA) | 0).calle,
-    noche0: fiesta((nivel / POR_FIESTA) | 0).noche,
+    hoy: !!reto,
+    calle: reto ? reto.calle : fiesta((nivel / POR_FIESTA) | 0).calle,
+    noche0: !reto && fiesta((nivel / POR_FIESTA) | 0).noche,
     l,
     boca: bo,
     col: COLOR[nivel % COLOR.length],
@@ -558,6 +601,8 @@ function cliente() {
     g.tirado = 6;
   }
   g.rara = B.rara;
+  g.mm = B.m;
+  M.nueva(g);
   if (g.rara === 'agua') {
     g.w.agua = bo + 34;
     g.col = ['#1577a8', '#9fe4ff', '#1b86b8'];
@@ -582,9 +627,10 @@ function cliente() {
       }
     for (let i = 0; i < 3; i++) llegaOtra();
   }
-  const ini = nivel % POR_FIESTA === (nivel < POR_FIESTA ? 1 : 0) && !avance.r[nivel];
+  const ini = !reto && nivel % POR_FIESTA === (nivel < POR_FIESTA ? 1 : 0) && !avance.r[nivel];
   S.pieza(((nivel / POR_FIESTA) | 0) % S.piezas);
   if (ini && !vioCartel[nivel]) g.cartel = vioCartel[nivel] = 0.01;
+  else if (reto) decir(L.aplaste, '#ffd23f', 34, 1.7);
   else if (g.rara && g.rara !== 'viaje') decir(L[g.rara], '#fff', 40, 1.5);
   S.toc();
 }
@@ -620,7 +666,7 @@ const cosa = (k, lugar) => ({
 });
 function echar(c, px, py) {
   const vuelve = c.vuelve; // ya había estado en la bolsa
-  if (!vuelve || g.cinta.includes(c)) g.cinta.splice(g.cinta.indexOf(c), 1);
+  if (g.cinta.includes(c)) g.cinta.splice(g.cinta.indexOf(c), 1);
   const s = sil(c.k),
     lx = g.w.ancho - 4,
     ex = Math.min(lx - 6, s.w / 2);
@@ -643,6 +689,7 @@ function echar(c, px, py) {
   if (c.extra) {
     g.fase = 'mete';
     g.ata = g.w.tapa = 0;
+    M.abre(g);
     g.extra++;
   }
 }
@@ -690,7 +737,7 @@ function asentar() {
       c.q = c.q0.map(([a, b]) => [(c.S[0] * a + c.S[1] * b) * c.chico, (c.S[2] * a + c.S[3] * b) * c.chico]);
     }
 }
-const faltan = () => V.enElCielo(g) + g.cinta.filter(c => !c.extra).length + g.l.length + (m && !m.c.extra ? 1 : 0);
+const faltan = () => M.volando(g) + V.enElCielo(g) + g.cinta.filter(c => !c.extra).length + g.l.length + (m && !m.c.extra ? 1 : 0);
 // Los animales se quejan, pero no se dañan.
 const sano = c =>
     !/R$/.test(c.k) && !(c.ya && (FRAGIL[c.k] || /^(radio|farol|maceta|guitarra|pinata|cereal|mazorca|corazon|paraguas|barrilete)/.test(c.k))),
@@ -735,6 +782,7 @@ function cupo() {
   g.volvio = 0;
   mano = null;
   g.w.tapa = g.boca + 4;
+  g.w.cuello = null;
   g.pagado = 1;
   g.fase = 'cupo';
   g.tf = 0;
@@ -771,6 +819,14 @@ function conGente(s, n, px, py, t) {
   x.fill();
 }
 function ofrecer() {
+  if (reto) {
+    const k = reto.l[g.total + g.dados?.length || g.total];
+    g.dados ||= [];
+    if (!k) return void (g.solo = 1);
+    g.dados.push(k);
+    g.cinta = [Object.assign(cosa(k, 1), { extra: 1, espera: 0.35 })];
+    return;
+  }
   const tiene = [...g.w.cs.map(c => c.k), g.jefe, ...(g.dados ||= [])],
     o1 = EXTRA.filter(k => !tiene.includes(k) && !cerrada(k)),
     o2 = o1.filter(k => !dadas.includes(k)),
@@ -795,14 +851,21 @@ const quedo = () => {
 function amarrar() {
   if (g.fase !== 'cupo') return;
   mano = null;
-  g.gana = vale();
-  g.limpio = limpio();
+  g.gana = reto ? 0 : vale();
+  g.limpio = !reto && limpio();
   g.fase = 'nudo';
   g.tf = 0;
   g.cinta = [];
   S.echar();
   letra = null;
   fallos = 0;
+  if (reto) {
+    const n = g.w.cs.length,
+      dibu = g.w.cs.map(c => [c.k, ...[c.x - BX, c.y - (g.boca + PISO) / 2].map(Math.round), ...c.M.map(v => Math.round(v * c.chico * 100) / 100)]);
+    g.res = { n, dib: dibu, rec: HOY.anotar(diario, reto.d, n, dibu) };
+    HOY.guardar(diario);
+    return;
+  }
   apuntar(!g.roto ? AV.ENTERO : g.w.cs.some(c => c.k === g.jefe + 'R' || (c.k === g.jefe && !c.extra)) ? AV.ROTO : AV.PERDIDO, g.gana, quedo());
 }
 // Guarda cómo quedó esta bolsa y qué sigue: otra bolsa o la foto.
@@ -851,17 +914,24 @@ function cartel(dt) {
       q = sil(b.j),
       v = avance.r[i * POR_FIESTA + k],
       px = 72 + (k % 4) * 82,
-      py = k < 4 ? 426 : 508;
+      py = k < 4 ? 418 : 494;
     if (e <= 0) return;
     dib(C[b.j][0], px, py, ((q.w * 66) / Math.max(q.w, q.h)) * e, { r: Math.sin(T * 3 + k) * 0.05 });
     if (v) txt('✓', px + 26, py + 22, 32, '#4fd08a');
   });
-  V.renglones(F.d?.[IDI] || L.para, BX, 562, 20, 320);
+  V.renglones(F.d?.[IDI] || L.para, BX, 574, 19, 330);
   x.restore();
 }
 const vioCartel = {};
+const diario = HOY.leer();
+const aHoy = (res = null) => {
+  reto = null;
+  HOY.abrir(diario, { C, L, sil, IDI, res });
+  modo = 'hoy';
+  mano = m = letra = va = null;
+};
 const alaFoto = i => {
-  FOTO.abrir(i, avance, { C, sil, L, IDI });
+  FOTO.abrir(i, avance, { C, sil, L, IDI, hoy: HOY.quedan(diario) > 0 });
   modo = 'foto';
   mano = m = letra = null;
 };
@@ -1417,6 +1487,65 @@ function desperto() {
   temblar(12);
   decir(L.desperto, '#ffd23f', 46, 1.6);
 }
+function rasgar() {
+  const s = ladoDebil();
+  g.rasga.push({ s, y: g.boca + 50 + g.rasga.length * 60, t: 0 });
+  S.echar();
+  temblar(9);
+  navigator.vibrate?.(35);
+  chispas(BX + (s ? 1 : -1) * 130, 310 + g.rasga.length * 40, 14, { v: 300, c: ['#eafcff', '#ffffff'] });
+  if (g.rasga.length >= 3) {
+    trueno();
+    return true;
+  }
+  if (g.rasga.length === 2) decir(L.ultima, '#ff8a6b', 32, 1.5);
+  else decir(L.rasgo, '#fff', 40, 0.9);
+}
+M.prestar({
+  faltan,
+  llegaOtra,
+  encoger: (c, k) => encoger(c, k),
+  cupo,
+  perder,
+  rasgar,
+  m: () => m,
+  mano: () => mano,
+  cima: () => cima(g.w),
+  tope: () => tope().c,
+  sale: () => tope().y < g.boca - 38,
+  // entra a la bolsa lo que se tiró
+  dentro(c, px) {
+    c.vuelve = { chico: g.rara === 'mini' ? 0.58 : 1, ya: 0 };
+    echar(c, px, 100);
+    if (c.extra) {
+      g.fase = 'mete';
+      g.ata = g.w.tapa = 0;
+      M.abre(g);
+      g.extra++;
+    }
+  },
+  // torcida a la fuerza: aprieta lo pedido
+  sufre(n) {
+    const c = g.w.cs.find(c => c.k === g.jefe && !c.extra && !c.ya);
+    if (!c) return;
+    c.ap = (c.ap || 0) + n;
+    c.tiembla = 0.1;
+    if (c.ap > RINDE) romper(c);
+  },
+  // el golpe de la bolsa contra la mesa
+  caigan(p) {
+    for (const c of [...g.w.cs]) {
+      if (c.ya || !PASA[c.k]) continue;
+      const jefe = c.k === g.jefe && !c.extra;
+      if (!jefe && !FRAGIL[c.k] && p < 0.7) continue;
+      const mas = jefe ? M.dano(p) : Math.max(0, p - 0.45) * 0.7;
+      if (!mas) continue;
+      c.ap = (c.ap || 0) + mas;
+      c.tiembla = 0.35;
+      if (c.ap > (jefe ? RINDE : PASA[c.k][0] + 0.15)) romper(c);
+    }
+  },
+});
 function simular(dt) {
   const w = g.w;
   resto = Math.min(0.05, resto + dt);
@@ -1455,11 +1584,29 @@ function simular(dt) {
         vx: w.lado * 0.6,
       });
   } else w.lado = 0;
-  V.simular(g, dt, { mano, echarDirecto, perder, desperto, llego: () => decir(L.llegamos, '#ffd23f', 48, 1.1, 640) });
+  M.simular(g, dt);
+  V.simular(g, dt, {
+    mano,
+    soltarMano: () => (mano = null),
+    echarDirecto,
+    perder,
+    desperto,
+    llego: () => decir(L.llegamos, '#ffd23f', 48, 1.1, 640),
+  });
   if (modo !== 'juego') return;
-  const aguanta = g.rara === 'hule' ? 40 : nivel === 0 ? 40 : g.extra ? 14 : nivel < 4 ? 25 : (nivel < 8 ? 20 : 17) + 2 * Math.min(3, fallos);
+  const aguanta = reto
+    ? 17
+    : g.rara === 'hule'
+      ? 40
+      : nivel === 0
+        ? 40
+        : g.extra
+          ? 14
+          : nivel < 4
+            ? 25
+            : (nivel < 8 ? 20 : 17) + 2 * Math.min(3, fallos);
   if (!mano) g.base = w.estira; // lo que ya estira sin tocarla: siempre queda margen para un empujón suave
-  g.tenso = lim(w.estira / Math.max(aguanta, (g.base || 0) + (g.extra ? 6 : 9)), 0, 1.4);
+  g.tenso = lim(w.estira / Math.max(aguanta, (g.base || 0) + (reto ? Math.max(0.5, 8 - w.cs.length * 0.55) : g.extra ? 6 : 9)), 0, 1.4);
   if (g.fase === 'mete' || g.fase === 'cupo') {
     if (g.tenso > 0.62 && (g.cruj = (g.cruj || 0) - dt) < 0) {
       g.cruj = 0.3 - g.tenso * 0.14;
@@ -1485,16 +1632,9 @@ function simular(dt) {
     if (g.aviso > 0.4) {
       g.aviso = 0;
       g.gracia = 1;
-      const s = ladoDebil();
-      g.rasga.push({ s, y: g.boca + 50 + g.rasga.length * 60, t: 0 });
-      S.echar();
-      temblar(9);
-      navigator.vibrate?.(35);
-      chispas(BX + (s ? 1 : -1) * 130, 310 + g.rasga.length * 40, 14, { v: 300, c: ['#eafcff', '#ffffff'] });
-      if (g.rasga.length >= 3) return trueno();
-      if (g.rasga.length === 2) decir(L.ultima, '#ff8a6b', 32, 1.5);
-      else decir(L.rasgo, '#fff', 40, 0.9);
+      if (rasgar()) return;
       if (mano?.dur > 0.12) asentar();
+      if (g.gi) g.gi.pide = 0;
       mano = null; // el susto le quita la mano: nunca truena en el mismo empujón
     }
   }
@@ -1514,12 +1654,13 @@ function simular(dt) {
         g.solo = 0;
         g.volvio = 1;
       }
-    } else {
+    } else if (!M.manda(g)) {
       g.tAso = sale && (quieta || g.tAso > 0.7) ? (g.tAso || 0) + dt : 0;
       g.tAso = sale && !mano ? Math.max(g.tAso, (g.tSal2 = (g.tSal2 || 0) + dt) > 0.6 ? 0.71 : 0) : (g.tSal2 = 0);
       if (
         !sale &&
         nivel &&
+        !reto &&
         !g.toco &&
         !g.extra &&
         !mano &&
@@ -1589,7 +1730,7 @@ function simular(dt) {
       if (c.ap > rx[0]) romper(c);
     }
   // lo pesado encima de lo pedido lo va venciendo: hay que quitárselo
-  if (!mano && nivel && g.fase === 'mete' && !g.roto && !g.viaje)
+  if (!mano && nivel && !g.mm && g.fase === 'mete' && !g.roto && !g.viaje)
     for (const c of [...w.cs]) {
       if (c.k !== g.jefe || c.extra || c.ya) continue;
       const carga =
@@ -1668,7 +1809,13 @@ function pinta(c, e = 1, a = 1) {
 function contorno(w, dx, nudo = 0) {
   const BOCA = w.boca;
   const p = [],
-    n = 14;
+    n = 14,
+    cu = w.cuello;
+  if (cu != null && !nudo)
+    for (let i = 0; i < 7; i++) {
+      const y = mez(cu, BOCA - 26, i / 7);
+      p.push([-ladoPared(w, 0, y) - 4, y]);
+    }
   for (let i = 0; i <= n; i++) {
     const y = mez(BOCA - 26, PISO + 2, i / n);
     p.push([-ladoPared(w, 0, y) - 4, y]);
@@ -1753,7 +1900,8 @@ function atras(b, dx, nudo) {
   q.addColorStop(0.4, c2);
   q.addColorStop(0.6, c2);
   q.addColorStop(1, c1);
-  if (!nudo) {
+  if (!nudo && b.w.cuello != null) M.cola(b, c1, c2, b.col[2]);
+  else if (!nudo) {
     // las asas se van juntando mientras se amarra
     const j = 0.72 * (b.ju = (b.ju || 0) + ((b.w.tapa ? 1 : (b.ata || 0) / ATAR) - (b.ju || 0)) * 0.3),
       m = (A[0][0] + B[0][0]) / 2;
@@ -1807,6 +1955,7 @@ function bolsaFrente(b, dx, nudo) {
     x.quadraticCurveTo(cx + ax + k - Math.sign(ax) * -5, ay + l / 2, cx + ax, ay + l);
     x.stroke();
   }
+  M.pliegues(b, b.w.ancho, c3);
   for (let i = 0; i < 7; i++) {
     const s = i % 2 ? 1 : -1,
       y = BOCA + 32 + i * 28 * al,
@@ -1833,7 +1982,7 @@ function bolsaFrente(b, dx, nudo) {
   x.lineWidth = 1.6;
   x.strokeStyle = '#e6fbff';
   x.stroke();
-  if (!nudo) {
+  if (!nudo && b.w.cuello == null) {
     x.lineWidth = 9;
     x.strokeStyle = '#ffffffb8';
     x.beginPath();
@@ -1934,6 +2083,10 @@ function cuadro(dt) {
   T += dt;
   if (window.ICONO) return icono();
   if (modo === 'album') return ALBUM.cuadro(dt);
+  if (modo === 'hoy') {
+    HOY.cuadro(dt, T);
+    return efectos(dt);
+  }
   if (modo === 'foto') {
     FOTO.cuadro(dt);
     efectos(dt);
@@ -2058,9 +2211,14 @@ function cuadro(dt) {
         ? -Math.abs(Math.sin(g.tf * 9)) * 26 * Math.max(0, 1 - g.tf)
         : g.fase === 'cupo' && g.tf < 0.7
           ? -Math.abs(Math.sin(g.tf * 9)) * 14
-          : 0;
+          : -(g.sa?.h || 0);
     x.save();
     x.translate(0, by);
+    if (g.sa?.eco) {
+      x.translate(BX, PISO);
+      x.scale(1 + 0.1 * g.sa.eco, 1 - 0.12 * g.sa.eco);
+      x.translate(-BX, -PISO);
+    }
     bolsaAtras(g, entra, nudo);
     if (g.rara === 'agua') {
       x.save();
@@ -2092,7 +2250,7 @@ function cuadro(dt) {
     {
       const [A, B] = contorno(g.w, entra, nudo);
       camino(A, B);
-      if (!nudo) x.rect(-200, -400, 800, 400 + g.boca - 22);
+      if (!nudo && g.w.cuello == null) x.rect(-200, -400, 800, 400 + g.boca - 22);
       x.clip();
     }
     if (nudo) {
@@ -2177,13 +2335,14 @@ function cuadro(dt) {
       if (g.fase === 'mete' && c.mor > 0.05 && c.k === g.jefe && !c.extra)
         reloj(c, undefined, g.w.cs.find(e => COME[e.k]?.includes(c.k))?.k || 'gato');
       else if (c.k === g.jefe && !c.extra && !c.ya && !g.roto && nivel && g.fase !== 'nudo') {
-        c.veo = lim((c.veo || 0) + (mano || c.ap > 0.05 ? dt * 8 : -dt * 2), 0, 1);
-        if (c.veo > 0) reloj(c, lim((c.ap || 0) / RINDE, 0, 1), null, c.veo, c.encima?.k);
+        const viene = g.sa?.dedo ? M.dano(g.sa.h / 150) : 0; // lo que le va a doler si se suelta aquí
+        c.veo = lim((c.veo || 0) + (mano || g.gi?.dedo || g.sa?.dedo || c.ap > 0.05 ? dt * 8 : -dt * 2), 0, 1);
+        if (c.veo > 0) reloj(c, lim(((c.ap || 0) + viene) / RINDE, 0, 1), null, c.veo, c.encima?.k);
       }
     }
     x.restore();
   }
-  if (modo === 'juego') {
+  if (modo === 'juego' && !(portada && conHoy())) {
     for (const c of [...g.cinta]) if (c !== m?.c) enMesa(c, dt);
     if (m) enMano(dt);
     const n = g.l.length;
@@ -2214,10 +2373,11 @@ function cuadro(dt) {
       x.translate(BX, 728);
       x.scale(s, s);
       boton(-120, -34, 240, 68, '#ffd23f', '#c98a10');
-      conGente(L.amarrar, llegan(vale()), 0, 0, 30);
+      if (reto) txt(`${L.amarrar} · ${g.w.cs.length}`, 0, 0, 30, '#2a1c3a', { g: 0 });
+      else conGente(L.amarrar, llegan(vale()), 0, 0, 30);
       x.restore();
       if (!letra && g.cinta[0]) {
-        const mas = llegan(valor([...g.w.cs, g.cinta[0]])) - llegan(vale());
+        const mas = reto ? 0 : llegan(valor([...g.w.cs, g.cinta[0]])) - llegan(vale());
         txt(L.uno + (mas > 0 ? `  +${mas}` : ''), BX, 556 + 4 * Math.sin(T * 6), 32, '#fff');
       }
     }
@@ -2271,6 +2431,7 @@ function cuadro(dt) {
   if (g.fase === 'nudo' && g.tf > (g.regalo ? 2.9 : 1.1)) {
     va = { b: g, t: 0 };
     mano = null;
+    if (reto) return (x.restore(), aHoy(g.res));
     if (g.foto) return (x.restore(), alaFoto((g.n / POR_FIESTA) | 0));
     nivel = avance.n;
     cliente();
@@ -2312,6 +2473,7 @@ function cuadro(dt) {
   g.letrero = !!letra;
   g.baj = baj;
   V.encima(g, T, { C, sil, brillo, L });
+  M.encima(g, T, { C, sil, brillo, L });
   efectos(dt * lento);
   x.restore();
   hud();
@@ -2320,7 +2482,7 @@ function cuadro(dt) {
   V.cielo(g, { C, sil, brillo });
   guia();
   x.restore();
-  if (g.cartel) cartel(dt);
+  if (g.cartel && !portada) cartel(dt);
   if (letra) {
     const q = letra;
     q.t += dt;
@@ -2334,7 +2496,7 @@ function cuadro(dt) {
     x.scale(k, k);
     boton(-130, -40, 260, 80, '#ffd23f', '#c98a10');
     txt(nivel < 2 ? L.otra : L.vuelve, 0, 0, 36, '#2a1c3a', { g: 0 });
-    if (nivel > 1) {
+    if (nivel > 1 && !reto) {
       boton(-90, 50, 180, 50, '#fff', '#b9aec6');
       txt(L.otra, 0, 75, 23, '#2a1c3a', { g: 0 });
     }
@@ -2634,6 +2796,11 @@ function hud() {
     antojo();
     if (g.come && !g.roto) lejos();
   }
+  if (g.hoy) {
+    caja(BX - 46, 10, 92, 46, 20, '#2a1c3a');
+    vF += (g.w.cs.length - vF) * 0.2;
+    return txt('' + g.w.cs.length, BX, 34, 34, '#ffd23f', { g: 0, e: 1 + 0.3 * lim(Math.abs(g.w.cs.length - vF), 0, 1) });
+  }
   const i = (g.n / POR_FIESTA) | 0;
   // las ocho bolsas de la fiesta
   caja(12, 14, 170, 28, 14, '#2a1c3a');
@@ -2660,8 +2827,9 @@ function hud() {
 // La raya: todo tiene que quedar debajo. Lo que se pasa, parpadea.
 // Donde ya no aguanta, el plástico se pone blanco y se abre una rajita.
 function debil() {
+  if (g.mm && g.debil == null) g.debil = 1;
   if (g.debil == null || g.fase === 'nudo') return;
-  const k = lim(((g.tenso || 0) - 0.7) / 0.3, 0, 1);
+  const k = Math.max(lim(((g.tenso || 0) - 0.7) / 0.3, 0, 1), lim(g.gi?.mal || 0, 0, 1), g.sa ? lim((g.sa.gasta - 0.3) / 0.6, 0, 1) : 0);
   g.kd = (g.kd || 0) + (k - (g.kd || 0)) * 0.2;
   if (g.kd < 0.04) return;
   const s = g.debil ? 1 : -1,
@@ -2700,6 +2868,7 @@ function raya() {
   const y = g.boca - 38,
     a = g.w.ancho + 14;
   x.save();
+  x.translate(g.dx || 0, 0);
   x.lineCap = 'round';
   x.setLineDash([2, 15]);
   x.globalAlpha = espera ? 0.5 : 1;
@@ -2737,8 +2906,9 @@ function raya() {
 function guia() {
   if (modo !== 'juego') return;
   debil();
-  raya();
-  const al = (g.asoma || portada) && !faltan() && g.fase === 'mete';
+  if (!g.gi || !M.manda(g)) raya();
+  M.guia(g, T, { L, letra, baj });
+  const al = (g.asoma || portada) && !faltan() && g.fase === 'mete' && !M.manda(g);
   if (al && !mano) {
     const b = tope(1);
     if (b && (portada || (nivel < 3 && g.tAso > 0.7) || g.tAso > 5)) {
@@ -2767,14 +2937,14 @@ function guia() {
     }
   }
   if (mano && g.fase === 'mete' && !letra && !g.viaje && faltan() && g.w.carga > 3) txt(L.faltan(faltan()), BX, 728 - baj, 30);
-  if (!mano && !m && g.lista > (nivel < 4 ? 0.5 : 1.6) && !g.viaje && !letra && !otra()) {
+  if (!mano && !m && !M.manda(g) && g.lista > (nivel < 4 ? 0.5 : 1.6) && !g.viaje && !letra && !otra()) {
     txt(L.apriete, BX, 640, 34, '#ffd23f', { e: 1 + 0.03 * Math.sin(T * 6) });
     const k = (T * 0.9) % 1;
     punto(BX, mez(g.boca - 20, g.boca + 50, lim(k * 1.6, 0, 1)), 17);
   }
   if (mano && nivel < 4 && g.fase === 'mete' && g.ata > 0.12 && !g.asoma && !g.roto && !letra)
     txt(L.aguante, BX, 640, 36, '#ffd23f', { e: 1 + 0.03 * Math.sin(T * 20) });
-  const jalar = !g.viaje && g.fase === 'mete' && !lee('jalo') && !mano && !m && nivel > 0 && g.w.cs.length > 1;
+  const jalar = !g.viaje && !g.mm && g.fase === 'mete' && !lee('jalo') && !mano && !m && nivel > 0 && g.w.cs.length > 1;
   const pesa = g.w.cs.find(c => c.encima && !c.ya && !c.extra && c.ap > 0.08)?.encima;
   if (jalar && pesa && !g.w.cs.includes(pesa));
   else if (jalar && pesa) {
@@ -2823,11 +2993,13 @@ function guia() {
     x.save();
     x.translate(0, -baj);
     ALBUM.boton(avance, T);
+    if (conHoy()) HOY.botonPortada(diario, L, T, { C, sil });
     x.restore();
   }
 }
+const conHoy = () => ALBUM.cuantas(avance) > 0; // después de la primera fiesta
 const otra = () => modo === 'juego' && g.roto && g.fase === 'mete' && !g.extra && g.tRoto > 0.8 && !g.viaje;
-const sacable = () => modo === 'juego' && g.fase === 'mete' && g.asoma && g.tAso > 1.5 && g.extra > 0 && g.w.cs.some(c => c.extra);
+const sacable = () => !reto && modo === 'juego' && g.fase === 'mete' && g.asoma && g.tAso > 1.5 && g.extra > 0 && g.w.cs.some(c => c.extra);
 const quitar = () => g.w.cs.find(c => c.extra && !c.ya && c.k === g.dados.at(-1)) || g.w.cs.find(c => c.extra);
 function sacar(c = quitar()) {
   if (g.w.cs.includes(c)) g.w.cs.splice(g.w.cs.indexOf(c), 1);
@@ -2856,6 +3028,23 @@ dedo({
   baja(px, py) {
     if (!g) return;
     if (modo === 'album') return ALBUM.baja(px, py);
+    if (modo === 'hoy') {
+      const q = HOY.toca(px, py);
+      if (!q) return;
+      S.toc();
+      if (q === 'juega') {
+        reto = { ...HOY.bolsaDe(HOY.dia()), d: HOY.dia() };
+        HOY.usar(diario, reto.d);
+        HOY.guardar(diario);
+      } else nivel = avance.n;
+      return cliente();
+    }
+    if (portada && conHoy() && px > W - 124 && py > 668) {
+      S.toc();
+      aHoy();
+      quitarPortada();
+      return;
+    }
     if (portada && ALBUM.cuantas(avance) && Math.hypot(px - 50, py - 736) < 44) {
       S.toc();
       ALBUM.abrir(avance, IDI, L);
@@ -2869,23 +3058,27 @@ dedo({
       if (q === null) return;
       S.toc();
       const vieja = (i + 1) * POR_FIESTA <= avance.max; // una foto del álbum: se sigue donde iba
-      nivel = q !== 'sigue' ? i * POR_FIESTA + q : vieja ? avance.n : (i + 1) * POR_FIESTA;
-      if (q === 'sigue') {
+      nivel = q !== 'sigue' && q !== 'hoy' ? i * POR_FIESTA + q : vieja ? avance.n : (i + 1) * POR_FIESTA;
+      if (q === 'sigue' || q === 'hoy') {
         avance.n = nivel;
         avance.max = Math.max(avance.max, nivel);
         AV.guardar(avance);
       }
+      if (q === 'hoy') return aHoy();
       va = null;
       return cliente();
     }
     py -= baj;
+    const estaba = portada;
     if (portada) quitarPortada();
     if (g.cartel) {
+      if (estaba) return;
       if (g.cartel > 0.9) g.cartel = Math.max(g.cartel, 4.5);
       return;
     }
     if (modo === 'trueno') {
       if (g.tf < 1.05) return;
+      if (reto) return aHoy({ n: 0 });
       if (nivel < 2 || py > 708) return cliente();
       apuntar(AV.ROTO, 0, null); // se sigue sin esa cosa: en la foto se nota
       if (g.foto) return alaFoto((g.n / POR_FIESTA) | 0);
@@ -2897,9 +3090,11 @@ dedo({
       return;
     }
     if (V.bajaDedo(g, px)) return;
+    const boton1 = (sacable() || otra()) && py > 690 - baj;
+    if (!boton1 && M.baja(g, px, py)) return;
     const c = g.cinta.find(q => !(q.espera > 0) && Math.abs(px - q.x) < 60 && Math.abs(py - q.y) < 66);
     if (c) {
-      m = { c, px, py, ix: px, iy: py };
+      m = { c, px, py, ix: px, iy: py, ras: [[performance.now(), px, py]] };
       S.caer(2);
       return;
     }
@@ -2919,7 +3114,7 @@ dedo({
         px = lim(px, BX - lx, BX + lx);
       }
       g.toco = 1;
-      const den = py < 570 && nivel ? enBolsa(px, py + dAlto) : null;
+      const den = py < 570 && nivel && !reto ? enBolsa(px, py + dAlto) : null;
       mano = {
         den,
         y0: py,
@@ -2940,8 +3135,13 @@ dedo({
     if (m) {
       m.px = px;
       m.py = py;
+      if (m.ras) {
+        m.ras.push([performance.now(), px, py]);
+        if (g.ti) m.py = Math.max(py, 560); // de lejos: se tira, no se lleva
+      }
     }
     if (V.mueveDedo(g, px)) return;
+    if (M.mueve(g, px, py)) return;
     if (mano?.den && g.fase === 'mete') {
       const sube = mano.y0 - py;
       if (sube > 26) return agarrar(mano.den, px, py);
@@ -2963,7 +3163,10 @@ dedo({
       }
       return alaFoto(q);
     }
-    if (g) g.lleva = null;
+    if (g) {
+      g.lleva = null;
+      M.sube(g);
+    }
     if (mano) {
       if (g.rara === 'hule' && g.fase === 'mete' && (mano.dur || 0) > 0.12) {
         // el hule regresa todo de un brinco
@@ -2975,8 +3178,18 @@ dedo({
       mano = null;
     }
     if (!m) return;
-    const { c, ix, iy, px, py } = m;
+    const { c, ix, iy, px, py, ras } = m;
     m = null;
+    if (g.ti && ras) {
+      const ah = performance.now(),
+        a = ras.find(q => ah - q[0] < 130) || ras.at(-1),
+        b = ras.at(-1);
+      if (!M.tirar(g, c, b[1] - a[1], b[2] - a[2], (b[0] - a[0]) / 1000)) {
+        S.toc();
+        c.salto = 0.35; // hay que tirarla con ganas
+      } else g.tiro = (g.tiro || 0) + 1;
+      return;
+    }
     const toque = Math.hypot(px - ix, py - iy) < 12;
     if (toque || (py < 560 && Math.abs(c.x - BX) < g.w.ancho + 46)) echar(c, toque ? BX + az(-40, 40) : c.x, toque ? 150 : c.y);
     else if (c.vuelve && !g.cinta.includes(c)) dejar(c);
@@ -3003,6 +3216,11 @@ window.__p = {
   },
   get f() {
     return FOTO.actual();
+  },
+  verHoy: r => aHoy(r),
+  diario,
+  get reto() {
+    return reto;
   },
   get modo() {
     return modo;
