@@ -22,7 +22,7 @@ async function sesion(p) {
   const r = { nombre: p.nombre, aha: null, total: 0, toques: 0, fallos: [], errores: 0 }, falla = m => r.fallos.push(m);
   const ctx = await nav.newContext({ viewport: { width: p.w, height: p.w < 340 ? 568 : 760 }, locale: { es: 'es-GT', en: 'en-US', ko: 'ko-KR' }[p.lang], hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
   await ctx.addInitScript(() => { window.__env = []; navigator.share = async d => { window.__env.push(d); }; navigator.canShare = d => !!d.files; });
-  const g = await ctx.newPage(); g.setDefaultTimeout(4000); g.on('pageerror', e => falla('error JS: ' + e.message));
+  const g = await ctx.newPage(); g.setDefaultTimeout(4000); g.on('pageerror', e => falla('error JS: ' + e.stack));
   const lento = p.edad > 54 ? 1.6 : p.edad > 40 ? 1.2 : 1; let seg = 2.5 * lento;
   const tocar = async s => { const l = typeof s === 'string' ? g.locator(s).first() : s; if (azar() < p.torpe) { r.errores++; seg += 1.6 * lento; } await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(); if (!b || b.width < 32 || b.height < 40) falla(`botón chico ${s} ${b && Math.round(b.width) + 'x' + Math.round(b.height)}`); await l.click(); r.toques++; seg += 1.15 * lento; };
   const valor = k => g.locator(`#c-${k}`).inputValue().then(Number);
