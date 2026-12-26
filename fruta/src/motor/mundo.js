@@ -1009,6 +1009,8 @@ const RUTAS = {
 };
 function moverJefe(m, dt) {
   const q = m.jefe, j = m.j; const u0 = 1 - q.vidas / q.vidas0; if (q.guardia > 0) { q.guardia -= dt; if (q.guardia <= 0 && q.vidas > 0 && q.vidas < q.vidas0) ev(m, 'jefeListo', { x: q.x, y: q.y - q.alto }); } q.t += dt * (1 + u0 * 0.45 + (q.guardia > 0 ? 0.35 : 0)); if (q.golpe > 0) q.golpe -= dt;
+  // La que salta se marea en cada tercer puesto: se queda más rato quieta y no tira.
+  if (q.ruta === 'salta') { const f = q.t % 2.6, k = Math.floor(q.t / 2.6), mareo = k % 3 === 2 && f > 0.5 && f < 2.3; if (mareo) { q.t -= dt * 0.5; q.tiro = Math.max(q.tiro, 0.4); if (!q.mareo && !(q.guardia > 0)) ev(m, 'jefeListo', { x: q.x, y: q.y - q.alto }); } q.mareo = mareo; }
   const [x, y] = RUTAS[q.ruta || 'flota'](q, q.t); q.vx = (x - q.x) / dt || 0;
   if (q.ruta === 'salta') { q.oculto = q.t % 2.6 < 0.5 || q.t % 2.6 > 2.3; q.x = x; q.y = y; } else { q.x += (x - q.x) * Math.min(1, dt * 6); q.y += (y - q.y) * Math.min(1, dt * 6); }
   q.tiro -= dt;

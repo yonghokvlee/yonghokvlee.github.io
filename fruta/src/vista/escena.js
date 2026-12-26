@@ -296,7 +296,7 @@ export class Escena {
   fiesta(dt) {
     const f = this.m.frenesi > 0 || !!this.festeja, j = this.m.j; this.fA = lerp(this.fA || 0, this.festeja ? 0.85 : f ? Math.min(1, this.m.frenesi * 1.5) : 0, 1 - Math.exp(-(f ? 12 : 6) * dt)); if (this.fA < 0.02) { if (this.rayos) this.rayos.visible = false; return; }
     if (!this.rayos) { const g = this.rayos = new Graphics(), N = 14; for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, b = a + Math.PI / N; g.poly([0, 0, Math.cos(a) * 1500, Math.sin(a) * 1500, Math.cos(b) * 1500, Math.sin(b) * 1500]).fill(RAYOS[(this.m.nivel.region || 1) - 1][i % 4]); } this.fondo.addChild(g); }
-    const [x, y] = this.aPantalla(j.x, j.y - 60), g = this.rayos; g.visible = true; g.alpha = this.fA * 0.34; g.rotation = this.t * 0.9; g.position.set(x / this.esc, y / this.esc);
+    const [x, y] = this.aPantalla(j.x, j.y - 60), g = this.rayos; g.visible = true; g.alpha = this.fA * 0.25; g.rotation = this.t * 0.9; g.position.set(x / this.esc, y / this.esc);
     if (f && !this.festeja) { const C = [0xffe14d, 0xff8ac0, 0xffffff, 0xb6e34a, 0xff9a2e]; this.nCh = (this.nCh || 0) + 1; if (this.nCh % 2) this.chispa('estrella', j.x - j.vx * 0.06 + (Math.random() - 0.5) * 30, j.y - 40 - j.vy * 0.06, { color: C[Math.floor(Math.random() * 5)], vx: -j.vx * 0.12, vy: -j.vy * 0.12, d: 0.55, e0: 1.5, giro: 6 }); this.jug.cont.tint = 0xffffff; this.brillo.visible = true; this.brillo.position.set(j.x, j.y - 50); this.brillo.tint = 0xffffff; this.brillo.alpha = 0.95; this.brillo.scale.set(300 / this.brillo.texture.width); }
   }
   gesto(o, c, j, t) {

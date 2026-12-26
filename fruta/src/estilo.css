@@ -43,7 +43,7 @@ h1, h2, .t { font-family: Titulo, sans-serif; font-weight: 400; margin: 0; }
 
 /* Resultado */
 .hojas { display: flex; justify-content: center; gap: 6px; } .hojas div { width: 33%; text-align: center; font-size: 14px; line-height: 1.15; } .hojas img { width: 74px; display: block; margin: 0 auto 3px; }
-.hojas .no img { filter: brightness(0) opacity(.2); } .hojas .si img { animation: hoja .5s cubic-bezier(.2, 1.8, .4, 1) both; animation-delay: calc(var(--i) * .22s + .25s); } @keyframes hoja { from { transform: scale(0) rotate(-120deg); } }
+.hojas .no img { filter: brightness(0) opacity(.2); } .hojas .si img { animation: hoja .5s cubic-bezier(.2, 1.8, .4, 1) both; animation-delay: calc(var(--i) * .22s + .25s); } @keyframes hoja { from { transform: scale(.8); filter: brightness(0) opacity(.2); } 30% { transform: scale(.3) rotate(-90deg); filter: none; } }
 .total { font-family: Titulo; font-size: 50px; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; } .record { text-align: center; font-family: Titulo; color: #e2432f; font-size: 21px; }
 .desg { display: flex; justify-content: space-between; font-size: 16px; } .desg b { font-variant-numeric: tabular-nums; }
 .tabla { margin: 0; padding: 0; list-style: none; background: #f7e2b8; border-radius: 18px; padding: 8px 12px; } .tabla h3 { margin: 0 0 3px; font-size: 15px; font-weight: 700; opacity: .75; }

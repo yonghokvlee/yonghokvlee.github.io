@@ -35,7 +35,7 @@ export class Extras {
       if (z.tipo === 'rio') { e.cSuelo.visible = false; e.cSuelo.y = 0; e.cCosas.visible = false; for (const c of [...e.cTronco.children]) c.visible = false; const h = new Graphics(); [0x2391ba, 0x1e83ae, 0x19749f, 0x15668f, 0x115880].forEach((col, i) => { const y = z.y + 60 + i * 95, P = [z.x, y + 900]; for (let x = z.x; x <= z.x + z.w; x += 60) P.push(x, y + (i ? S(x * 0.006 + i * 1.7) * 13 : 0)); P.push(z.x + z.w, y + 900); h.poly(P).fill({ color: col }); }); e.cFrente.addChild(h); o.s = cola('agua', z.x, z.w, z.y + 6, e.cFrente); o.rio = 1; }
       if (z.tipo === 'burbuja') { o.fondo = degrada(z.w, z.h + 60, [[0, 'rgba(214,248,255,0)'], [0.18, 'rgba(214,248,255,.42)'], [0.85, 'rgba(190,240,255,.5)'], [1, 'rgba(190,240,255,0)']], 0.3); o.fondo.position.set(z.x, z.y - 30); e.cRamitas.addChildAt(o.fondo, 0); }
       if (z.geiser) { const b = new Graphics().ellipse(z.x + z.w / 2, z.y + z.h + 6, z.w * 0.46, 15).fill(0x4a2618).ellipse(z.x + z.w / 2, z.y + z.h + 5, z.w * 0.36, 9).fill(0xff7a3d); e.cCosas.addChild(b); }
-      if (z.tipo === 'espina') cola('espina', z.x, z.w, z.y + z.h + 4, e.cCosas);
+      if (z.tipo === 'espina') { e.cCosas.addChild(new Graphics().roundRect(z.x - 9, z.y + z.h - 31, z.w + 18, 37, 17).fill({ color: 0xffe9c2, alpha: 0.9 })); cola('espina', z.x, z.w, z.y + z.h + 4, e.cCosas); } // un filo claro detrás: que la zarza no se pierda contra el tronco
     }
     if (m.marea) {
       const q = m.marea.tipo === 'niebla' ? 'niebla' : m.marea.tipo === 'lava' ? 'lava' : 'agua', w = n.ancho + 1400; this.mar = new Container(); e.cFrente.addChild(this.mar);
@@ -159,8 +159,8 @@ export class Extras {
     vs.forEach((v, i) => {
       const juntos = vs.length > 1, mio = !juntos || i === Math.min(2, Math.floor((q.vidas0 - vivo) / 2)); v.raiz.visible = !(juntos && i < Math.floor((q.vidas0 - vivo) / 2)) && !(q.vidas <= 0 && q.golpe <= 0.2);
       const x = mio ? q.x : q.cx + (i - 1) * 300, y = mio ? q.y : (alturaEn(m.sup[0], q.cx + (i - 1) * 300) ?? q.cy);
-      v.raiz.position.set(x, y); v.raiz.scale.set(esc * (m.j.x < x || z === 2 || z === 8 ? 1 : -1), esc);
-      v.raiz.alpha = q.oculto ? 0.12 : 1; v.raiz.tint = mio && q.guardia > 0 && q.golpe <= 0 ? (S(t * 18) > 0 ? 0xff9a80 : 0xffd0b8) : 0xffffff; if (mio && q.guardia > 0 && q.golpe <= 0 && Math.random() < dt * 8) e.chispa('humo', x + (Math.random() - 0.5) * 80, y - q.alto, { color: 0xffffff, vy: -170, d: 0.5, e0: 0.5, e1: 1, a: 0.8 }); v.t += dt;
+      v.raiz.position.set(x, y); { const k = esc * (mio ? 1 : 0.72); v.raiz.scale.set(k * (m.j.x < x || z === 2 || z === 8 ? 1 : -1), k); }
+      v.raiz.alpha = q.oculto ? 0.12 : 1; v.raiz.tint = mio && q.guardia > 0 && q.golpe <= 0 ? (S(t * 18) > 0 ? 0xff9a80 : 0xffd0b8) : mio ? 0xffffff : 0x8f7f9c; if (mio && q.mareo && Math.random() < dt * 9) e.chispa('estrella', x + S(t * 6) * 70, y - q.alto - 10 + Math.cos(t * 6) * 14, { color: 0xffe14d, vy: -30, d: 0.5, e0: 0.9, giro: 5 }); if (mio && q.guardia > 0 && q.golpe <= 0 && Math.random() < dt * 8) e.chispa('humo', x + (Math.random() - 0.5) * 80, y - q.alto, { color: 0xffffff, vy: -170, d: 0.5, e0: 0.5, e1: 1, a: 0.8 }); v.t += dt;
       const f = m.j.x < x || z === 2 || z === 8 ? 1 : -1, r = m.nivel.ritmo, pulso = r ? Math.max(0, 1 - ((m.t + (m.fase || 0)) % r) / 0.3) : 0;
       animarJefe(v, q, { dt, t, i, z, mio, f, hacia: Math.sign(m.j.x - x) || 1, pulso, abierto: Math.floor((q.vidas0 - vivo) / 2) });
       if (z === 2) { if (v.p.parche) v.p.parche.s.visible = vivo < 4; if (v.p.parche_2) v.p.parche_2.s.visible = vivo < 2; }
