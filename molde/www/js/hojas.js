@@ -104,7 +104,7 @@ function dibujarPieza(D, l, T, datos, cel, cual) {
   // Rótulo junto al hilo, siempre dentro de la pieza
   let an = Math.atan2(h1[1] - h0[1], h1[0] - h0[0]); if (Math.abs(an) > Math.PI / 2 + 0.01) an += Math.PI; if (p.centro) an = l.g ? Math.PI / 2 : 0;
   const len = Math.hypot(h1[0] - h0[0], h1[1] - h0[1]);
-  const lin = [T.pieza(p.id), `${T.t('cortar')} ${p.copias}${p.yForro ? ` + ${p.copias} ${T.t('deForroF')}` : deForro(p) ? ' ' + T.t(p.id === 'forroDelantero' ? 'deForroF' : 'deForro') : ''}${p.doblez ? ' · ' + T.t('enDoblez') : ''}`, info, [datos.prenda, cual && T.t('piezaDe').replace('{a}', cual[0]).replace('{b}', cual[1]), datos.costura].filter(Boolean).join(' · ')].filter(Boolean);
+  const lin = [T.pieza(p.id), `${T.t('cortar')} ${p.copias}${p.yForro ? ` + ${p.copias} ${T.t('deForroF')}` : deForro(p) ? ' ' + T.t(p.id === 'forroDelantero' ? 'deForroF' : 'deForro') : ''}${p.doblez ? ' · ' + T.t('enDoblez') : ''}`, info, [datos.prenda, cual && T.t('piezaDe').replace('{a}', cual[0]).replace('{b}', cual[1]), datos.costura, datos.fecha].filter(Boolean).join(' · ')].filter(Boolean);
   const tira = Math.min(p.caja.w, p.caja.h) < 45 || p.id === 'guiaPaletones'; if (tira) lin.splice(0, lin.length, lin.slice(0, info ? 3 : 2).join(' · ')); // en una tira angosta, todo en un renglón
   let tam = Math.min(tira ? 3.4 : 7, len / 6); const larga = !tira && lin.length > 2 && lin.at(-1).includes(' · ') ? lin.length - 1 : -1; for (const [i, s] of lin.entries()) if (i !== larga) tam = Math.min(tam, tam * Math.max(len, 60) * 0.94 / Math.max(D.d.ancho(s, tam, true), 1)); tam = Math.max(2.6, tam);
   const chica = larga < 0 ? 1 : Math.min(1, Math.max(len, 60) * 0.94 / Math.max(D.d.ancho(lin[larga], tam * 0.8, false), 1)), alt = i => i ? tam * 0.8 * (i === larga ? Math.max(chica, 2 / (tam * 0.8)) : 1) : tam; // el renglón de datos se achica solo
@@ -149,12 +149,21 @@ export function partir(doc, s, t, ancho) { const r = []; let a = ''; for (const 
 
 // La letra se achica hasta donde todavía se lee en la mesa (3.6 mm); si aun así no cabe, sigue en otra hoja
 function escribir(doc, g, bloques, y, A, numerados, otra) {
-  let { D } = g; const alto = z => bloques.reduce((h, [, ls]) => h + z * 2.7 + ls.reduce((q, x) => q + partir(doc, x, z, A - 5).length * z * 1.4, 0), 0), z = [4.6, 4.3, 4, 3.8, 3.6].find(z => y + alto(z) <= g.H - MARGEN) || 3.9, cabe = h => { if (y + h > g.H - MARGEN) { g = otra(g); D = g.D; y = MARGEN + 18; } };
+  let { D } = g; const alto = z => bloques.reduce((h, [, ls]) => h + z * 2.7 + ls.reduce((q, x) => q + partir(doc, x, z, A - 5).length * z * 1.4, 0), 0), z = [4.6, 4.3, 4, 3.8, 3.6, 3.45, 3.3].find(z => y + alto(z) <= g.H - MARGEN) || 3.9, cabe = h => { if (y + h > g.H - MARGEN) { g = otra(g); D = g.D; y = MARGEN + 18; } };
   for (const [tit, ls] of bloques) {
     cabe(z * 5); D.texto(tit, MARGEN, y, z * 1.25, { negrita: true }); y += z * 1.7;
     for (const x of ls) { cabe((partir(doc, x, z, A - 5).length - 1) * z * 1.4 + 2); if (!numerados) D.texto('-', MARGEN, y, z); for (const l of partir(doc, x, z, A - 5)) { D.texto(l, MARGEN + (numerados ? 0 : 4), y, z); y += z * 1.4; } if (numerados) y += z * 0.35; } y += z;
   }
-  return g;
+  g.y = y; return g;
+}
+// Medidas de la prenda cosida: una fila por medida; con una sola talla queda una columna en blanco para anotar lo que salió
+function tabla(g, c, A, otra, doc, y, x0 = MARGEN) {
+  const z = 4, h = 6.8, n = c.cab.length - 1, w0 = Math.max(A - n * (n < 3 ? (A < 150 ? 32 : 40) : A < 160 ? 30 : 32), A * 0.36), w = (A - w0) / n, nota = partir(doc, c.nota, 3.8, A), alto = 9 + nota.length * 5.2 + h * (c.filas.length + 1);
+  if (y + alto > g.H - MARGEN) { if (!otra) return null; g = otra(g); y = MARGEN + 18; } const { D } = g;
+  D.texto(c.tit, x0, y, z * 1.25, { negrita: true }); y += 6.5; for (const l of nota) { D.texto(l, x0, y, 3.8); y += 5.2; }
+  const y0 = y - 1; [c.cab, ...c.filas].forEach((f, i) => { y += h; f.forEach((x, j) => x && D.texto(x, j ? x0 + w0 + (j - 0.5) * w : x0 + 1.5, y - 3.2, z, { negrita: !i, centro: j > 0 })); D.linea([[x0, y - 1], [x0 + A, y - 1]], { g: i ? 0.2 : 0.5 }); });
+  for (let j = 0; j <= n; j++) D.linea([[x0 + w0 + j * w, y0], [x0 + w0 + j * w, y - 1]], { g: 0.2 });
+  g.y = y; return g;
 }
 // Las piezas sobre la tela doblada, a escala; el doblez va con línea gruesa y la orilla con rayitas
 function dibujarTela(D, E, x, y, k) {
@@ -166,7 +175,7 @@ function dibujarTela(D, E, x, y, k) {
 export function pdfMolde(r, papel, s, T, datos, letras) {
   const doc = new PDF({ letras }), R = repartir(r.piezas, papel, s), n = R.hojas.length; let guia = 0;
   { // Portada: mapa, medidas y piezas que se cortan con regla
-    let nG = 1; const otra = x => { cerrar(doc, x, []); const q = nuevaPagina(doc, papel); q.D.texto(`${datos.titulo} · ${++nG}`, MARGEN, MARGEN + 8, 6, { negrita: true }); return q; };
+    let nG = 1, control = datos.control; const otra = x => { cerrar(doc, x, []); const q = nuevaPagina(doc, papel); q.D.texto(`${datos.titulo} · ${++nG}`, MARGEN, MARGEN + 8, 6, { negrita: true }); return q; };
     let g = nuevaPagina(doc, papel); const D = g.D; let y = MARGEN + 9; const A = g.W - 2 * MARGEN;
     D.texto(datos.titulo, MARGEN, y, 9, { negrita: true }); y += 8;
     for (const l of partir(doc, datos.sub, 4.2, A)) { D.texto(l, MARGEN, y, 4.2); y += 6; }
@@ -177,20 +186,21 @@ export function pdfMolde(r, papel, s, T, datos, letras) {
       for (const c of R.hojas) { const X = x0 + (c[1] + 0.5) * R.tw * k, Y = y + (c[0] + 0.5) * R.th * k, t = Math.min(6, R.tw * k * 0.3), a = t * 0.85, b = t * 0.62; D.linea([[X - a, Y - b], [X + a, Y - b], [X + a, Y + b], [X - a, Y + b]], { g: 0, relleno: 1 }); D.texto(nombreHoja(c), X, Y + t * 0.35, t, { negrita: true, centro: true }); }
       let yy = y + 4; const xt = x0 + R.C * R.tw * k + 8;
       for (const t of R.hojas.length > 1 ? [T.t('pegar1'), T.t('pegar2'), T.t('pegar3')] : []) { for (const l of partir(doc, t, 4, MARGEN + A - xt)) { D.texto(l, xt, yy, 4); yy += 5.6; } yy += 2; }
+      const xl = MARGEN + A - xt; if (control && (xl > (control.cab.length < 4 ? 105 : 24 + 30 * control.cab.length)) && tabla(g, control, xl, null, doc, yy + 4, xt)) { yy = g.y; control = null; } // junto al mapa casi siempre sobra lugar
       // comprobación de 10 cm ya corregida
       yy += 4; const c10 = 100 / s[0]; const xc = MARGEN + A - c10; y = Math.max(tope + R.F * R.th * k, yy) + 12;
       D.linea([[MARGEN, y], [MARGEN + c10, y]], { g: 0.6 }).linea([[MARGEN, y - 4], [MARGEN, y + 4]], { g: 0.6 }).linea([[MARGEN + c10, y - 4], [MARGEN + c10, y + 4]], { g: 0.6 }); D.texto(T.t('diez'), MARGEN + c10 + 4, y + 1.5, 4); y += 9; D.texto(T.t('al100'), MARGEN, y, 4.4, { negrita: true }); y += 9;
       if (datos.tallas) { leyenda(D, datos.tallas, MARGEN, y, A); y += 12; }
     } else y += 5;
     // Primera hoja: medidas, armado y piezas de regla. Segunda: cómo va en la tela y los pasos, con letra que se lee en la mesa.
-    const sep = n && datos.tela ? datos.bloques.length - 2 : datos.bloques.length; g = escribir(doc, g, datos.bloques.slice(0, sep), y, A, false, otra);
-    if (!(n && datos.tela)) cerrar(doc, g, []);
+    const sep = n && datos.tela ? datos.bloques.length - 2 : datos.bloques.length; g = escribir(doc, g, datos.bloques.slice(0, sep), y, A, false, otra); if (control && n && datos.tela && tabla(g, control, A, null, doc, g.y + 4)) control = null; // si cabe, en la primera hoja
+    if (!(n && datos.tela)) cerrar(doc, control ? tabla(g, control, A, otra, doc, g.y + 4) : g, []);
     if (n && datos.tela) {
       const q = otra(g), E = datos.tela, [an, ps] = datos.bloques.slice(sep), y = MARGEN + 14;
       const k = Math.min(A * 0.52 / E.W, 92 / E.H), ancho = E.W * k; dibujarTela(q.D, E, MARGEN + 2, y, k, T); const xt = MARGEN + ancho + 9; let yy = y + 4;
       q.D.texto(an[0], xt, yy, 5, { negrita: true }); yy += 7; for (const x of an[1]) { for (const l of partir(doc, x, 3.8, MARGEN + A - xt)) { q.D.texto(l, xt, yy, 3.8); yy += 5.1; } yy += 1.6; }
       E.ley.forEach((id, i) => { q.D.texto(`${i + 1}  ${T.pieza(id)}`, xt, yy, 3.8); yy += 5.1; });
-      cerrar(doc, escribir(doc, q, [[ps[0], ps[1].map((x, i) => `${i + 1}. ${x}`)]], Math.max(y + E.H * k, yy) + 9, A, true, otra), []);
+      const u = escribir(doc, q, [[ps[0], ps[1].map((x, i) => `${i + 1}. ${x}`)]], Math.max(y + E.H * k, yy) + 9, A, true, otra); cerrar(doc, control ? tabla(u, control, A, otra, doc, u.y + 4) : u, []);
     }
     guia = nG;
   }
