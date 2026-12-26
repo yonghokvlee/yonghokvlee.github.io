@@ -9,7 +9,7 @@ Máximos de Google Play: título 30, descripción corta 80, larga 4000.
 
 Tome la cinta, ponga las medidas y Molde Cabal le dibuja el molde a la medida, en tamaño real.
 
-• 14 prendas: falda de paletones, camisa escolar, pantalón de vestir, blusa con pinzas, sudadero con capucha, vestido de niña, gabacha y más. Para niños, mujeres y hombres, según la prenda.
+• 20 prendas: falda de paletones, jumper escolar, camisa, pantalón de vestir, licra, blusa con pinzas, chumpa con zíper, chaleco, filipina, vestido de niña, gabacha y más. Para niños, mujeres y hombres, según la prenda.
 • Imprima en hojas carta, A4 u oficio y péguelas. Antes de imprimir, una hoja de prueba le ayuda a corregir la impresora si achica o agranda.
 • ¿No tiene impresora? Trácelo a mano con regla, punto por punto.
 • Vea cómo queda con la foto de su propia tela.
@@ -29,7 +29,7 @@ Los moldes se calculan con sus medidas. Haga siempre una prueba en tela barata a
 
 Outgrown uniform? A dress in mind but no pattern? Grab a tape measure, enter a few numbers, and Molde Cabal drafts the pattern to fit.
 
-• 14 garments, including a pleated school skirt, school shirt, dress pants, darted blouse, hoodie, girl's dress and apron. Sizes for kids, women and men, depending on the garment.
+• 20 garments, including a pleated school skirt, school jumper, shirt, dress pants, leggings, darted blouse, zip-up jacket, waistcoat, scrub top, girl's dress and apron. Sizes for kids, women and men, depending on the garment.
 • Print on Letter, A4 or Oficio paper and tape it together. A test sheet corrects for printers that shrink or stretch.
 • No printer? Draw it by hand with a ruler, point by point.
 • Preview the garment in a photo of your own fabric.
@@ -49,7 +49,7 @@ Patterns are calculated from your measurements. Always sew a test version in che
 
 아이 교복이 작아졌나요? 원피스를 만들고 싶은데 맞는 옷본이 없나요? 줄자로 몇 군데만 재서 넣으면 그 치수에 맞는 옷본을 그려 드려요.
 
-• 교복 주름치마, 교복 셔츠, 정장 바지, 다트 블라우스, 후드 티, 여아 원피스, 앞치마 등 14가지. 옷에 따라 아이, 여성, 남성용으로 만들 수 있어요.
+• 교복 주름치마와 점퍼스커트, 셔츠, 정장 바지, 레깅스, 다트 블라우스, 집업 점퍼, 조끼, 의료복 상의, 여아 원피스, 앞치마 등 20가지. 옷에 따라 아이, 여성, 남성용으로 만들 수 있어요.
 • 레터, A4, 오피시오 용지에 뽑아 이어 붙이세요. 시험지 한 장이면 프린터 때문에 달라진 크기도 바로잡아요.
 • 프린터가 없으면 자로 재서 손으로 그릴 수 있어요.
 • 내 원단 사진으로 완성된 모습을 미리 볼 수 있어요.

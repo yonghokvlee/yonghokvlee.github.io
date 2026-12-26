@@ -12,6 +12,9 @@ const GUIA = {
   basico: ['delantero:#pinza trasero:#pinza', HO, CC, 'manga:lado delantero:sisa trasero:sisa', 'trasero:cierre', ''],
   filipina: ['r.bolsa:arriba r.bolsaBaja:arriba delantero:#bolsa', HO + ' vistaEscote:hombro vistaEscoteAtras:hombro', 'delantero:escote vistaEscote:escote', MA, CC + ' manga:lado', RU + ' manga:ruedo'],
   jumper: ['delantero:#pinza trasero:#pinza', 'delantero:hombro,escote trasero:hombro,escote r.biesEscote', 'delantero:sisa,costado trasero:sisa,costado', 'r.telaPaletones:abajo', 'r.telaPaletones', CI + ' r.telaPaletones:arriba', 'trasero:cierre r.telaPaletones:lados'],
+  chumpa: ['', 'canguro:boca,centro delantero:#bolsa', HO + ' manga:sisa', ES + ' r.cuelloAlto:abajo capucha:nuca,pie', CC + ' manga:lado', 'r.puno r.bandaRuedo:arriba ' + RU, 'delantero:frente'],
+  chaleco: ['delantero:', HO, 'delantero:centro,escote,sisa,ruedo trasero:escote,sisa', '', CC, 'trasero:ruedo', 'delantero:#boton'],
+  licra: ['', 'delantero:costado,entrepierna trasero:costado,entrepierna', 'delantero:tiro trasero:tiro', CI, RU],
   circular: ['panelCircular:costado', 'panelCircular:cintura r.pretinaElastico', 'r.pretinaElastico', 'panelCircular:ruedo'], faldaRecta: ['delantero:#pinza trasero:#pinza', 'trasero:cierre', CC, CI + ' r.pretina', RU],
 };
 // Las piezas del paso, una junto a otra y a la misma escala, con la costura en rojo

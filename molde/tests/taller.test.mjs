@@ -28,8 +28,8 @@ test('DXF: medidas exactas, piezas abiertas y pares completos', () => {
   for (const g of ORDEN) {
     const tipo = PRENDAS[g].tipos[0], r = deTalla(g, tipo, tipo === 'nino' ? 110 : 'M'), s = new TextDecoder().decode(dxf([{ talla: '110', r }], x => x, g)), L = s.trimEnd().split('\r\n'); assert.equal(L.length % 2, 0); assert.equal(L.at(-1), 'EOF'); assert.ok(/^[\x20-\x7e\r\n]*$/.test(s));
     const pol = []; let cur = null; for (let i = 0; i < L.length; i += 2) { const c = +L[i], v = L[i + 1]; if (c === 0) { if (v === 'POLYLINE') pol.push(cur = { p: [] }); else if (v === 'SEQEND') cur = null; else if (v === 'VERTEX') cur.p.push([]); } else if (cur && c === 8 && !cur.p.length) cur.capa = v; else if (cur?.p.length && (c === 10 || c === 20)) cur.p.at(-1).push(+v); }
-    const corte = pol.filter(x => x.capa === '1'); assert.equal(corte.length, r.piezas.length + r.rects.reduce((n, q) => n + (q.panos?.length || 1), 0)); if (g === 'paletones') assert.ok(corte.every(x => caja(x.p).w <= 1500), 'los paños caben en la tela');
-    r.piezas.forEach((p, i) => { const b = caja(corte[i].p); assert.ok(Math.abs(b.h - p.caja.h) < 0.01 && Math.abs(b.w - (p.doblez ? 2 * p.caja.x1 : p.caja.w)) < 0.1, `${g} ${p.id} ${b.w} ${p.caja.w}`); if (p.doblez) assert.ok(Math.abs(Math.abs(area(abrir(p.corte))) - 2 * Math.abs(area(p.corte))) < 5, g + p.id); });
+    const corte = pol.filter(x => x.capa === '1'); const van = r.piezas.flatMap(p => p.yForro ? [p, p] : [p]); assert.equal((s.match(/Material: LINING/g) || []).length, van.length - r.piezas.length + r.piezas.filter(p => p.id === 'forroDelantero').length); assert.equal(corte.length, van.length + r.rects.reduce((n, q) => n + (q.panos?.length || 1), 0)); if (g === 'paletones') assert.ok(corte.every(x => caja(x.p).w <= 1500), 'los paños caben en la tela');
+    van.forEach((p, i) => { const b = caja(corte[i].p); assert.ok(Math.abs(b.h - p.caja.h) < 0.01 && Math.abs(b.w - (p.doblez ? 2 * p.caja.x1 : p.caja.w)) < 0.1, `${g} ${p.id} ${b.w} ${p.caja.w}`); if (p.doblez) assert.ok(Math.abs(Math.abs(area(abrir(p.corte))) - 2 * Math.abs(area(p.corte))) < 5, g + p.id); });
   }
 });
 

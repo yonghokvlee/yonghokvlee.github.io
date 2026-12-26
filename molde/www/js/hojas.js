@@ -94,7 +94,7 @@ function dibujarPieza(D, l, T, info, cel) {
   // Rótulo junto al hilo, siempre dentro de la pieza
   let an = Math.atan2(h1[1] - h0[1], h1[0] - h0[0]); if (Math.abs(an) > Math.PI / 2 + 0.01) an += Math.PI; if (p.centro) an = l.g ? Math.PI / 2 : 0;
   const len = Math.hypot(h1[0] - h0[0], h1[1] - h0[1]);
-  const lin = [T.pieza(p.id), `${T.t('cortar')} ${p.copias}${deForro(p) ? ' ' + T.t(p.id === 'forroDelantero' ? 'deForroF' : 'deForro') : ''}${p.doblez ? ' · ' + T.t('enDoblez') : ''}`, info].filter(Boolean);
+  const lin = [T.pieza(p.id), `${T.t('cortar')} ${p.copias}${p.yForro ? ` + ${p.copias} ${T.t('deForroF')}` : deForro(p) ? ' ' + T.t(p.id === 'forroDelantero' ? 'deForroF' : 'deForro') : ''}${p.doblez ? ' · ' + T.t('enDoblez') : ''}`, info].filter(Boolean);
   const tira = Math.min(p.caja.w, p.caja.h) < 45; if (tira) lin.splice(0, lin.length, lin.slice(0, 2).join(' · ')); // en una tira angosta, todo en un renglón
   let tam = Math.min(tira ? 3.4 : 7, len / 6); for (const s of lin) tam = Math.min(tam, tam * Math.max(len, 60) * 0.94 / Math.max(D.d.ancho(s, tam, true), 1)); tam = Math.max(2.6, tam);
   let fuera = [0, 0];

@@ -13,7 +13,7 @@ const D = {
   espiga: () => [28, c => `<rect width="28" height="28" fill="${c}"/><path d="${[-14, 0, 14, 28].map(y => `M0 ${y}l14 14l14-14`).join('')}" fill="none" stroke="${B}" stroke-opacity=".85" stroke-width="3"/><path d="M0 0v28M14 0v28" stroke="${c}" stroke-width="2.500"/>`],
 };
 export const TELAS = Object.keys(D);
-export const DEFECTO = { faldaElastico: ['flores', 1], gabacha: ['cuadritos', 2], pantalon: ['mezclilla', 0], vestido: ['lunares', 1], paletones: ['escoces', 2], camisa: ['lisa', 6], vestidoSuelto: ['espiga', 0], playera: ['rayas', 0], circular: ['espiga', 1], faldaRecta: ['lisa', 1], bata: ['lisa', 6], blusa: ['flores', 3], capucha: ['lisa', 3], pantalonVestir: ['lisa', 5], basico: ['lisa', 6], filipina: ['lisa', 0], jumper: ['escoces', 0] };
+export const DEFECTO = { faldaElastico: ['flores', 1], gabacha: ['cuadritos', 2], pantalon: ['mezclilla', 0], vestido: ['lunares', 1], paletones: ['escoces', 2], camisa: ['lisa', 6], vestidoSuelto: ['espiga', 0], playera: ['rayas', 0], circular: ['espiga', 1], faldaRecta: ['lisa', 1], bata: ['lisa', 6], blusa: ['flores', 3], capucha: ['lisa', 3], pantalonVestir: ['lisa', 5], basico: ['lisa', 6], filipina: ['lisa', 0], jumper: ['escoces', 0], licra: ['lisa', 4], chumpa: ['lisa', 2], chaleco: ['lisa', 5] };
 export const colorDe = i => i === 6 ? '#F6F4EE' : COLORES[i] || COLORES[0];
 // Patrón SVG. `k`: cuántas unidades del dibujo mide un milímetro.
 export function patron(id, tela, k = 1) {

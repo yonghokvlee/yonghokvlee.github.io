@@ -63,6 +63,20 @@ export function revisar(g, m, o, ctx, r = crear(g, m, o, ctx)) {
     cerca(lado(F, 'costado'), lado(B, 'costado'), 0.1, id); cerca(2 * lado(M, 'sisa'), lado(F, 'sisa') + lado(B, 'sisa'), 1, id + ' manga'); cerca(lado(C, 'pie'), lado(F, 'escote') + lado(B, 'escote'), 1, id + ' capucha en escote');
     assert.ok(r.escote * 1.25 >= Math.min(585, 485 + (e10('pecho') - 510) * 0.2) - 1, id + ' no pasa la cabeza'); assert.ok(2 * lado(C, 'orilla') > 520 && 2 * lado(C, 'orilla') < 760, id + ' abertura ' + 2 * lado(C, 'orilla'));
   }
+  if (g === 'chumpa') {
+    const F = pz(r, 'delantero'), B = pz(r, 'trasero'), M = pz(r, 'manga'), K = pz(r, 'canguro'), C = pz(r, 'capucha'), q = n => r.rects.find(x => x.id === n), esc = lado(F, 'escote') + lado(B, 'escote');
+    cerca(lado(F, 'costado'), lado(B, 'costado'), 0.1, id); cerca(2 * lado(M, 'sisa'), lado(F, 'sisa') + lado(B, 'sisa'), 1, id + ' manga'); if (C) cerca(lado(C, 'pie'), esc, 1, id + ' capucha en escote'); else assert.ok((q('cuelloAlto').w - 2 * r.mc) / (2 * esc) > 0.9 && (q('cuelloAlto').w - 2 * r.mc) / (2 * esc) < 0.98, id + ' cuello');
+    assert.ok(!F.doblez && F.copias === 2 && !K.doblez && K.copias === 2, id + ' abierta adelante'); const f = lado(F, 'frente') + q('bandaRuedo').h / 2 - r.mc + (C ? 0 : q('cuelloAlto').h / 2 - r.mc), z = r.extra.find(e => e.t === 'cierreSep').v; assert.ok(z >= f - 9 && z < f + 50, `${id} zíper ${z} en ${f}`);
+    assert.ok(4 * F.lados.find(l => l.n === 'costado').p.at(-1)[0] >= e10('panza') + 60, id + ' no cierra'); assert.ok(F.marcas[0].p.every(p => p[0] >= 24), id + ' bolsa sobre el zíper');
+  }
+  if (g === 'chaleco') {
+    const F = pz(r, 'delantero'), B = pz(r, 'trasero'), b = F.marcas.map(k => k.p[0][1]), ce = F.lados.find(l => l.n === 'centro').p.map(q => q[1]); cerca(lado(F, 'costado'), lado(B, 'costado'), 0.1, id); cerca(lado(F, 'hombro'), lado(B, 'hombro'), 0.1, id); assert.ok(lado(F, 'hombro') > 25, id + ' hombro');
+    assert.ok(r.piezas.every(p => p.yForro), id + ' forro'); assert.ok(Math.min(...b) > Math.min(...ce) + 5 && Math.max(...b) < Math.max(...ce) - 10, id + ' botones'); assert.ok(b.length >= 3 && b[1] - b[0] < 130, id + ' botones separados ' + (b[1] - b[0])); assert.ok(4 * F.lados.find(l => l.n === 'costado').p[0][0] >= e10('pecho') + 80, id + ' pecho');
+  }
+  if (g === 'licra') {
+    const F = pz(r, 'delantero'), B = pz(r, 'trasero'); cerca(lado(F, 'costado'), lado(B, 'costado'), 0.5, id + ' costado'); cerca(lado(F, 'entrepierna'), lado(B, 'entrepierna'), 1, id + ' entrepierna');
+    assert.ok(r.abreCintura * 1.45 >= e10('cadera'), `${id} no pasa por la cadera ${r.abreCintura}`); const T = lado(F, 'tiro') + lado(B, 'tiro'); assert.ok(T * 1.1 >= 2 * e10('tiro') + 0.2 * e10('cadera'), `${id} tiro corto ${T.toFixed(0)}`); assert.ok(r.muslo > r.tobillo && r.muslo < e10('cadera') * 0.62, id + ' muslo ' + r.muslo);
+  }
   if (g === 'pantalonVestir') {
     const F = pz(r, 'delantero'), B = pz(r, 'trasero'), V = pz(r, 'vistaBolsa'), A = pz(r, 'bolsaAtras'), D = pz(r, 'bolsaAdelante'), J = pz(r, 'vistaBragueta'); cerca(lado(F, 'costado') + r.largoSup, lado(B, 'costado'), 0.5, id + ' costado'); cerca(lado(F, 'entrepierna'), lado(B, 'entrepierna'), 1, id + ' entrepierna');
     cerca(lado(F, 'bocaBolsa'), lado(D, 'bocaBolsa'), 0.1, id + ' boca'); cerca(lado(A, 'costado') - lado(D, 'costado'), r.largoSup, 1, id + ' bolsa en costado'); assert.ok(V && J && lado(J, 'tiro') >= r.linea.zip, id + ' bragueta');
@@ -84,7 +98,7 @@ export function revisar(g, m, o, ctx, r = crear(g, m, o, ctx)) {
 const angulo = (p, a, b) => { const A = p.lados.find(l => l.n === a).p, B = p.lados.find(l => l.n === b).p, fin = A.at(-1), u = [A.at(-2)[0] - fin[0], A.at(-2)[1] - fin[1]], v = [B[1][0] - B[0][0], B[1][1] - B[0][1]]; return Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)) * 180 / Math.PI; };
 const UNE = { escote: ['escote', 'hombro'], hombro: ['hombro', 'sisa'], axila: ['sisa', 'costado'], ruedo: ['costado', 'ruedo'], tiro: ['tiro', 'entrepierna'], cintura: ['cintura', 'costado'] };
 test('las esquinas que se unen siguen sin pico y los piquetes casan', () => {
-  const uniones = { playera: ['escote', 'hombro', 'axila', 'ruedo'], camisa: ['escote', 'hombro', 'axila', 'ruedo'], bata: ['escote', 'hombro', 'axila', 'ruedo'], capucha: ['escote', 'hombro', 'axila', 'ruedo'], blusa: ['escote', 'hombro'], basico: ['escote', 'hombro'], filipina: ['hombro', 'axila', 'ruedo'], jumper: ['hombro'], vestido: ['escote', 'hombro'], pantalon: ['tiro'], pantalonVestir: ['tiro'], faldaRecta: ['cintura'] };
+  const uniones = { playera: ['escote', 'hombro', 'axila', 'ruedo'], camisa: ['escote', 'hombro', 'axila', 'ruedo'], bata: ['escote', 'hombro', 'axila', 'ruedo'], capucha: ['escote', 'hombro', 'axila', 'ruedo'], blusa: ['escote', 'hombro'], basico: ['escote', 'hombro'], filipina: ['hombro', 'axila', 'ruedo'], jumper: ['hombro'], chumpa: ['escote', 'hombro', 'axila', 'ruedo'], chaleco: ['hombro', 'axila'], licra: ['tiro'], vestido: ['escote', 'hombro'], pantalon: ['tiro'], pantalonVestir: ['tiro'], faldaRecta: ['cintura'] };
   for (const g in uniones) for (const tipo of PRENDAS[g].tipos) for (const v of tipo === 'nino' ? [85, 110, 140] : ['S', 'M', 'XXL']) for (const mas of [0, 14]) {
     const m = medidasIniciales(g, tipo, v); if (m.panza) m.panza += mas; const r = crear(g, m, {}, { tipo, v }), F = pz(r, 'delantero'), B = pz(r, 'trasero');
     for (const u of uniones[g]) { const x = angulo(F, ...UNE[u]) + angulo(B, ...UNE[u]); assert.ok(Math.abs(x - 180) <= 15, `${g} ${tipo} ${v} ${u}: ${x.toFixed(0)}°`); }
@@ -95,7 +109,7 @@ test('las esquinas que se unen siguen sin pico y los piquetes casan', () => {
 });
 test('cadera ancha, cintura chica y panza caben sin torcer la prenda', () => {
   for (const [c, h] of [[74, 98], [70, 104], [70, 112], [66, 118], [100, 100], [122, 110]]) for (const g of ['pantalonVestir', 'faldaRecta']) { const m = { ...medidasIniciales(g, 'mujer', 'L'), cintura: c, cadera: h }, r = crear(g, m, {}, { tipo: 'mujer', v: 'L' }); revisar(g, m, {}, { tipo: 'mujer', v: 'L' }, r); if (g === 'pantalonVestir') { const T = r.piezas[0].lados.find(l => l.n === 'tiro').p, a = Math.atan2(T[1][0] - T[0][0], T[1][1] - T[0][1]) * 180 / Math.PI; assert.ok(a <= 7, `centro de adelante a ${a.toFixed(0)}° con ${c}/${h}`); } }
-  for (const g of ['camisa', 'bata', 'playera', 'capucha']) for (const [p, b] of [[90, 120], [104, 125], [100, 90]]) { const m = { ...medidasIniciales(g, 'mujer', 'L'), pecho: p, panza: b }, r = crear(g, m, {}, { tipo: 'mujer', v: 'L' }); revisar(g, m, {}, { tipo: 'mujer', v: 'L' }, r); assert.ok(4 * pz(r, 'delantero').lados.find(l => l.n === 'ruedo').p[0][0] >= b * 10 + 39, g + ' no cierra abajo'); }
+  for (const g of ['camisa', 'bata', 'playera', 'capucha', 'chumpa', 'chaleco']) for (const [p, b] of [[90, 120], [104, 125], [100, 90]]) { const m = { ...medidasIniciales(g, 'mujer', 'L'), pecho: p, panza: b }, r = crear(g, m, {}, { tipo: 'mujer', v: 'L' }); revisar(g, m, {}, { tipo: 'mujer', v: 'L' }, r); assert.ok(4 * pz(r, 'delantero').lados.find(l => l.n === 'ruedo').p[0][0] >= b * 10 + 39, g + ' no cierra abajo'); }
 });
 test('todas las tallas y estilos de partida', () => {
   let n = 0;

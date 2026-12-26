@@ -44,5 +44,9 @@ export default [
   p('Ingrid, enfermera que cose', 33, 'es', ['filipina', 'pantalon'], 'mujer', 'L', { panza: 1.05 }, [0.96, 0.96], 0.6, 260),
   p('Lucía, estudiante de corte y confección', 21, 'es', ['basico', 'faldaRecta'], 'mujer', 'M', { cintura: 0.96 }, null, 1, 360, { taller: true }),
   p('Aury, hace uniformes de colegio', 49, 'es', ['jumper', 'camisa'], 'nino', 134, { cintura: 1.1 }, [0.97, 0.97], 1, 360),
+  p('Yesenia, vende licras en el mercado', 35, 'es', ['licra', 'playera'], 'mujer', 'XL', { cadera: 1.08 }, [0.96, 0.96], 0.6, 260),
+  p('Rolando, hace chumpas para una promoción', 46, 'es', ['chumpa', 'capucha'], 'hombre', 'L', { panza: 1.1 }, null, 1, 380, { taller: true }),
+  p('Gladys, traje de paje para la boda', 52, 'es', ['chaleco', 'pantalonVestir'], 'nino', 112, {}, [0.97, 0.97], 0.8, 380),
+  p('Meg, sews activewear', 33, 'en', ['licra', 'chumpa'], 'mujer', 'M', { cintura: 0.95 }, [0.98, 0.98], 0.7, 300, { un: 'in' }),
   p('수진, 옷 만들기 취미', 36, 'ko', ['blusa', 'capucha'], 'mujer', 'M', { pecho: 1.04 }, [0.98, 0.98], 1, 360, { papel: 'a4', taller: true }),
 ];

@@ -3,6 +3,7 @@ import { patron } from './telas.js'; import { caja, curva } from './geom.js'; im
 const pol = a => 'M' + a.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L') + 'Z';
 const lin = a => 'M' + a.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L');
 const esp = a => a.map(([x, y]) => [-x, y]);
+const tira = a => [...esp(a).reverse(), ...a]; // de un hombro al otro pasando por el centro
 const de = (p, n) => p.lados.find(l => l.n === n).p;
 let serie = 0;
 export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {}) {
@@ -15,7 +16,7 @@ export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {
   // borde derecho de una pieza sobre el doblez, de arriba a abajo
   const borde = (p, ns) => ns.flatMap(n => de(p, n));
   if (TORSO.includes(prenda)) {
-    const f = P('delantero'), mg = P('manga'), esc = de(f, 'escote').filter(q => q[0] >= 0), sisa = de(f, 'sisa'), z = prenda === 'blusa' || prenda === 'basico' ? P('trasero') : f, cos = de(z, 'costado'), bajo = z.lados.find(l => l.n === 'ruedo' || l.n === 'cintura').p.filter(q => q[0] >= 0);
+    const f = P('delantero'), mg = P('manga'), esc = de(f, 'escote').filter(q => q[0] >= 0), sisa = de(f, 'sisa'), z = prenda === 'blusa' || prenda === 'basico' ? P('trasero') : f, cos = de(z, 'costado'), bajo = z.lados.find(l => l.n === 'ruedo' || l.n === 'cintura').p.map(q => [Math.max(0, q[0]), q[1]]);
     if (mg) {
       const cab = de(mg, 'sisa'), T = cab[cab.length - 1], Sh = sisa[0], U = sisa[sisa.length - 1], [wb, lar] = de(mg, 'ruedo')[0], largaM = lar > T[1] * 2.6;
       // la manga cae desde la punta del hombro: el doblez queda afuera y la costura, detrás del cuerpo
@@ -27,13 +28,14 @@ export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {
     const med = [...esc, ...sisa, ...cos, ...bajo]; const cu = doble(med); F.push({ d: pol(cu), g: 0 }); pts.push(...cu);
     const yb = bajo[bajo.length - 1][1];
     if (prenda === 'blusa') { const [a, p] = f.marcas[0].p; for (const s of [1, -1]) C.push(lin([[s * (a[0] - 6), a[1]], [s * p[0], p[1]]])); }
-    if (prenda === 'capucha') {
-      const w = cos[1][0], h = r.rects[0].h / 2 - 8, k = P('canguro').lados.map(l => l.p[0]), y0 = yb - P('canguro').costura.reduce((s, q) => Math.max(s, q[1]), 0), bo = doble([k[0], k[1], k[2], k[3], [0, k[3][1]]].map(([x, y]) => [x, y + y0]));
-      F.push({ d: pol(bo), g: 0 }, { d: pol([[-w, yb], [w, yb], [w * 0.93, yb + h], [-w * 0.93, yb + h]]), g: 0, som: 1 }); pts.push([0, yb + h]);
+    if (prenda === 'capucha' || prenda === 'chumpa') { const zip = prenda === 'chumpa';
+      const w = cos[1][0], h = r.rects[0].h / 2 - 8, k = P('canguro').lados.map(l => l.p[0]), y0 = yb - P('canguro').costura.reduce((s, q) => Math.max(s, q[1]), 0), med = [k[0], k[1], k[2], k[3], [zip ? k[0][0] : 0, k[3][1]]].map(([x, y]) => [x, y + y0]), bo = zip ? [med, esp(med)] : [doble(med)];
+      F.push(...bo.map(a => ({ d: pol(a), g: 0 })), { d: pol([[-w, yb], [w, yb], [w * 0.93, yb + h], [-w * 0.93, yb + h]]), g: 0, som: 1 }); pts.push([0, yb + h]);
       for (let i = -9; i <= 9; i++) C.push(lin([[w * i / 9.8, yb + 5], [w * i / 10.4, yb + h - 5]]));
-      const n = esc[esc.length - 1][0], fd = esc[0][1], H = P('capucha').caja.h * 0.86, g = curva([n + 6, 6], [n + 62, -H * 0.42], [n * 0.9 + 30, -H * 0.93], [0, -H]), d = curva([n * 0.2, fd + 2], [n + 22, -H * 0.18], [n * 0.95, -H * 0.8], [0, -H * 0.84]);
+      if (P('capucha')) { const n = esc[esc.length - 1][0], fd = esc[0][1], H = P('capucha').caja.h * 0.86, g = curva([n + 6, 6], [n + 62, -H * 0.42], [n * 0.9 + 30, -H * 0.93], [0, -H]), d = curva([n * 0.2, fd + 2], [n + 22, -H * 0.18], [n * 0.95, -H * 0.8], [0, -H * 0.84]);
       F.push({ d: pol([[0, fd + 4], [n * 0.6, fd * 0.7], ...g, ...esp(g).reverse(), [-n * 0.6, fd * 0.7]]), g: 0 }, { d: pol([...d, ...esp(d).reverse()]), g: 0, som: 3 }); pts.push([0, -H]);
-      for (const s of [1, -1]) C.push(lin([[s * n * 0.42, fd - 6], [s * n * 0.5, fd + 58], [s * n * 0.46, fd + 96]]));
+      if (!zip) for (const s of [1, -1]) C.push(lin([[s * n * 0.42, fd - 6], [s * n * 0.5, fd + 58], [s * n * 0.46, fd + 96]])); } else { const a = r.rects.find(q => q.id === 'cuelloAlto').h / 2 - 8, n = esc.at(-1)[0], t = esc.map(([x, y], i) => [x * 0.93, y - a * (0.95 + 0.25 * i / (esc.length - 1))]); F.push({ d: pol([...tira(esc), ...tira(t).reverse()]), g: 0, som: 1 }, { d: pol([...tira(t), [0, t.at(-1)[1] - 6]]), g: 0, som: 3 }); pts.push([0, -a * 1.2]); for (let i = -4; i <= 4; i++) if (i) { const x = n * i / 4.6, q = esc.reduce((u, v) => Math.abs(v[0] - Math.abs(x)) < Math.abs(u[0] - Math.abs(x)) ? v : u); C.push(lin([[x, q[1] - 5], [x * 0.94, q[1] - a + 4]])); } }
+      if (zip) { const y0 = esc[0][1] - (P('capucha') ? 0 : r.rects.find(q => q.id === 'cuelloAlto').h / 2 - 12); C.push(lin([[-5, y0], [-5, yb + h]]), lin([[5, y0], [5, yb + h]]), lin([[0, y0], [0, yb + h]]), lin([[-4, y0 + 8], [4, y0 + 8], [3, y0 + 34], [-3, y0 + 34], [-4, y0 + 8]])); S.push(lin([[12, esc[0][1] + 4], [12, yb]]), lin([[-12, esc[0][1] + 4], [-12, yb]])); }
     }
     if (prenda === 'basico' || prenda === 'jumper') for (const { p: [a, q, b] } of f.marcas.filter(k => k.t === 'pinza')) for (const s of [1, -1]) C.push(lin([[s * (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 > yb ? yb : (a[1] + b[1]) / 2], [s * q[0], q[1]]]));
     if (prenda === 'jumper') {
@@ -45,7 +47,7 @@ export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {
       const fa = doble([[0, yb - 1], [wc, yb - 4], [wf, yb + l * 0.96], [wf * 0.7, yb + l * 0.985], [wf * 0.35, yb + l], [0, yb + l]]); F.push({ d: pol(fa), g: 0 }); pts.push(...fa);
       for (const k of [-0.75, -0.45, -0.15, 0.15, 0.45, 0.75]) C.push(lin([[wc * k, yb + 3], [wc * k * 1.15, yb + l * (0.28 + 0.12 * Math.abs(k))]]));
       S.push(lin([[-wf * 0.97, yb + l * 0.96 - 28], [-wf * 0.35, yb + l - 30], [wf * 0.35, yb + l - 30], [wf * 0.97, yb + l * 0.96 - 28]]));
-    } else if (prenda !== 'capucha' && prenda !== 'basico') S.push(lin(doble([...bajo].map(([x, y]) => [x, y - 24]))));
+    } else if (!['capucha', 'chumpa', 'basico'].includes(prenda)) S.push(lin(doble([...bajo].map(([x, y]) => [x, y - 24]))));
     const cue = de(f, 'escote').filter(q => q[0] >= 0), nw = cue[cue.length - 1][0], fd = cue[0][1];
     if (prenda === 'camisa' || prenda === 'bata') {
       const h = fd + 18, atras = [[-nw, 0], [-nw * 0.6, -20], [nw * 0.6, -20], [nw, 0], [nw * 0.55, 14], [-nw * 0.55, 14]]; F.push({ d: pol(atras), g: 0, som: 1 }); pts.push([0, -24]);
@@ -53,10 +55,13 @@ export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {
       C.push(lin([[15, fd + 6], [15, yb]])); for (const k of f.marcas.filter(k => k.t === 'boton')) C.push(`M${k.p[0][0] - 5} ${k.p[0][1]}a5 5 0 1 0 10 0a5 5 0 1 0-10 0`);
       const b = f.marcas.find(k => k.t === 'bolsa'); if (b) F.push({ d: pol(b.p), g: 0 });
       if (prenda === 'bata') { const z = r.rects.find(x => x.id === 'bolsaBaja'), w = z.w - 20, y = P('delantero').caja.y0 + 0; void y; for (const s of [1, -1]) { const x0 = s * (cos[0][0] * 0.55) - w / 2, y0 = cos[0][1] + (yb - cos[0][1]) * 0.42; F.push({ d: pol([[x0, y0], [x0 + w, y0], [x0 + w, y0 + w * 1.1], [x0, y0 + w * 1.1]]), g: 0 }); } }
+    } else if (prenda === 'chaleco') {
+      const at = de(P('trasero'), 'escote').filter(q => q[0] >= 0); F.push({ d: pol([...tira(at), ...tira(esc).reverse()]), g: 0, som: 3 }); C.push(lin(tira(at)), lin([[15, esc[0][1] + 14], [15, yb + 4]])); S.push(lin(tira(esc.map(([x, y]) => [x + 5, y + 8]))));
+      for (const k of f.marcas.filter(k => k.t === 'boton')) C.push(`M-5 ${k.p[0][1]}a5 5 0 1 0 10 0a5 5 0 1 0-10 0`);
     } else if (prenda === 'filipina') {
       const at = de(P('trasero'), 'escote').filter(q => q[0] >= 0); F.push({ d: pol([...doble(at), ...doble(at.map(([x, y]) => [x * 1.08, y + 46])).reverse()]), g: 0, som: 3 }, { d: pol(doble([...esc, ...at.map(([x, y]) => [x, y]).reverse()])), g: 0, som: 3 });
-      S.push(lin(doble(esc.map(([x, y]) => [x + 5, y + 11])))); for (const k of f.marcas.filter(k => k.t === 'bolsa')) for (const s of k.solo ? [1] : [1, -1]) { F.push({ d: pol(k.p.map(([x, y]) => [x * s, y])), g: 0 }); S.push(lin([[k.p[0][0] * s, k.p[0][1] + 24], [k.p[1][0] * s, k.p[0][1] + 24]])); }
-    } else if (prenda !== 'capucha') { // tira del cuello
+      S.push(lin(tira(esc.map(([x, y]) => [x + 5, y + 11])))); for (const k of f.marcas.filter(k => k.t === 'bolsa')) for (const s of k.solo ? [1] : [1, -1]) { F.push({ d: pol(k.p.map(([x, y]) => [x * s, y])), g: 0 }); S.push(lin([[k.p[0][0] * s, k.p[0][1] + 24], [k.p[1][0] * s, k.p[0][1] + 24]])); }
+    } else if (prenda !== 'capucha' && prenda !== 'chumpa') { // tira del cuello
       const a = esc.map(([x, y]) => [x, y + 0]), t = 20, dentro = esc.map(([x, y], i) => { const k = i / (esc.length - 1); return [Math.max(0, x - t * k), y - t * (1 - k)]; }); const an = [...doble(a).slice(0), ...[]]; void an;
       F.push({ d: pol([...esp(a).reverse(), ...a, ...[...dentro].reverse(), ...esp(dentro)]), g: 0, som: 1 });
     }
@@ -66,7 +71,7 @@ export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {
     F.push({ d: pol([[-w, -34], [w, -34], [w, 0], [-w, 0]]), g: 0, som: 1 }); pts.push([0, -34]);
     for (const k of [-0.62, 0.62]) F.push({ d: pol([[w * k - 7, -38], [w * k + 7, -38], [w * k + 7, 5], [w * k - 7, 5]]), g: 0 });
     C.push(lin([[0, -34], [0, 0]]), 'M6 -17a5 5 0 1 0 10 0a5 5 0 1 0-10 0'); S.push(lin([[30, 2], [30, yp * 0.42], [24, yp * 0.54], [2, yp * 0.62]]));
-  } else if (prenda === 'pantalon') {
+  } else if (prenda === 'pantalon' || prenda === 'licra') {
     const f = P('delantero'), q = Math.max(...de(f, 'cintura').map(p => p[0])), yp = de(f, 'tiro').slice(-1)[0][1], c = f.costura.map(([x, y]) => [Math.max(q + 4 - x, y > yp ? 2 + (y - yp) * 0.03 : 0), y]); // el tiro queda al centro
     for (const s of [1, -1]) { const a = c.map(([x, y]) => [s * x, y]); F.push({ d: pol(a), g: 0 }); pts.push(...a); }
     const w = q + 4; C.push(lin([[-w, 34], [w, 34]])); for (let i = -7; i <= 7; i++) C.push(lin([[w * i / 7.6, 5], [w * i / 7.7, 30]])); const y = Math.max(...c.map(a => a[1])) - 24, hx = c.filter(a => a[1] > y).map(a => a[0]); S.push(lin([[Math.min(...hx), y], [Math.max(...hx), y]]), lin([[-Math.min(...hx), y], [-Math.max(...hx), y]]));
