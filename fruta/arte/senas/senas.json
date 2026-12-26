@@ -20,6 +20,33 @@
    "zona": 1,
    "modo": "colgado"
   },
+  "salvavidas": {
+   "img": "salvavidas.webp",
+   "w": 221,
+   "h": 221,
+   "px": 110.5,
+   "py": 110.5,
+   "zona": 1,
+   "modo": "tronco"
+  },
+  "remos_cruzados": {
+   "img": "remos_cruzados.webp",
+   "w": 184.5,
+   "h": 201.5,
+   "px": 92,
+   "py": 99.5,
+   "zona": 1,
+   "modo": "tronco"
+  },
+  "barco_botella": {
+   "img": "barco_botella.webp",
+   "w": 249.5,
+   "h": 159,
+   "px": 109.5,
+   "py": 5.5,
+   "zona": 1,
+   "modo": "colgado"
+  },
   "casa_molinillo": {
    "img": "casa_molinillo.webp",
    "w": 188.5,
@@ -34,6 +61,33 @@
    "w": 191.5,
    "h": 363,
    "px": 105,
+   "py": 5.5,
+   "zona": 2,
+   "modo": "colgado"
+  },
+  "veleta_pez": {
+   "img": "veleta_pez.webp",
+   "w": 234.5,
+   "h": 192.5,
+   "px": 115.5,
+   "py": 101,
+   "zona": 2,
+   "modo": "tronco"
+  },
+  "tendedero": {
+   "img": "tendedero.webp",
+   "w": 266,
+   "h": 148.5,
+   "px": 130.5,
+   "py": 5,
+   "zona": 2,
+   "modo": "colgado"
+  },
+  "cubo_flores": {
+   "img": "cubo_flores.webp",
+   "w": 133.5,
+   "h": 240,
+   "px": 88.5,
    "py": 5.5,
    "zona": 2,
    "modo": "colgado"
@@ -56,6 +110,33 @@
    "zona": 3,
    "modo": "colgado"
   },
+  "regadera": {
+   "img": "regadera.webp",
+   "w": 231,
+   "h": 188,
+   "px": 105.5,
+   "py": 5.5,
+   "zona": 3,
+   "modo": "colgado"
+  },
+  "botas_lluvia": {
+   "img": "botas_lluvia.webp",
+   "w": 216.5,
+   "h": 182,
+   "px": 89.5,
+   "py": 5,
+   "zona": 3,
+   "modo": "colgado"
+  },
+  "pecera": {
+   "img": "pecera.webp",
+   "w": 209.5,
+   "h": 177,
+   "px": 105,
+   "py": 69.5,
+   "zona": 3,
+   "modo": "tronco"
+  },
   "farol_luna": {
    "img": "farol_luna.webp",
    "w": 344,
@@ -71,6 +152,33 @@
    "h": 200,
    "px": 109,
    "py": 107.5,
+   "zona": 4,
+   "modo": "tronco"
+  },
+  "frasco_luciernagas": {
+   "img": "frasco_luciernagas.webp",
+   "w": 248,
+   "h": 273.5,
+   "px": 124,
+   "py": 5.5,
+   "zona": 4,
+   "modo": "colgado"
+  },
+  "movil_planetas": {
+   "img": "movil_planetas.webp",
+   "w": 230.5,
+   "h": 196.5,
+   "px": 114,
+   "py": 5,
+   "zona": 4,
+   "modo": "colgado"
+  },
+  "ventana_noche": {
+   "img": "ventana_noche.webp",
+   "w": 236,
+   "h": 236,
+   "px": 118,
+   "py": 118,
    "zona": 4,
    "modo": "tronco"
   },
@@ -92,6 +200,33 @@
    "zona": 5,
    "modo": "colgado"
   },
+  "hongos_repisa": {
+   "img": "hongos_repisa.webp",
+   "w": 230.5,
+   "h": 212,
+   "px": 113.5,
+   "py": 103.5,
+   "zona": 5,
+   "modo": "tronco"
+  },
+  "columpio_flores": {
+   "img": "columpio_flores.webp",
+   "w": 195.5,
+   "h": 196.5,
+   "px": 98,
+   "py": 3.5,
+   "zona": 5,
+   "modo": "colgado"
+  },
+  "bellota_farol": {
+   "img": "bellota_farol.webp",
+   "w": 224,
+   "h": 267.5,
+   "px": 112,
+   "py": 5.5,
+   "zona": 5,
+   "modo": "colgado"
+  },
   "farolillos": {
    "img": "farolillos.webp",
    "w": 276,
@@ -109,6 +244,33 @@
    "py": 113,
    "zona": 6,
    "modo": "tronco"
+  },
+  "letrero_helado": {
+   "img": "letrero_helado.webp",
+   "w": 225,
+   "h": 234,
+   "px": 112.5,
+   "py": 5,
+   "zona": 6,
+   "modo": "colgado"
+  },
+  "gramofono": {
+   "img": "gramofono.webp",
+   "w": 204,
+   "h": 239,
+   "px": 94.5,
+   "py": 124.5,
+   "zona": 6,
+   "modo": "tronco"
+  },
+  "olla_sopa": {
+   "img": "olla_sopa.webp",
+   "w": 189,
+   "h": 198.5,
+   "px": 94.5,
+   "py": 5.5,
+   "zona": 6,
+   "modo": "colgado"
   },
   "farol_lava": {
    "img": "farol_lava.webp",
@@ -128,6 +290,33 @@
    "zona": 7,
    "modo": "tronco"
   },
+  "casco_minero": {
+   "img": "casco_minero.webp",
+   "w": 214.5,
+   "h": 201.5,
+   "px": 104.5,
+   "py": 126.5,
+   "zona": 7,
+   "modo": "tronco"
+  },
+  "tetera_vapor": {
+   "img": "tetera_vapor.webp",
+   "w": 194,
+   "h": 205.5,
+   "px": 122.5,
+   "py": 3.5,
+   "zona": 7,
+   "modo": "colgado"
+  },
+  "cristales_fuego": {
+   "img": "cristales_fuego.webp",
+   "w": 246,
+   "h": 246,
+   "px": 123,
+   "py": 133,
+   "zona": 7,
+   "modo": "tronco"
+  },
   "trono_raiz": {
    "img": "trono_raiz.webp",
    "w": 195,
@@ -143,6 +332,33 @@
    "h": 257,
    "px": 128.5,
    "py": 128.5,
+   "zona": 8,
+   "modo": "tronco"
+  },
+  "corazon_tallado": {
+   "img": "corazon_tallado.webp",
+   "w": 244,
+   "h": 226,
+   "px": 121.5,
+   "py": 113,
+   "zona": 8,
+   "modo": "tronco"
+  },
+  "flor_campana": {
+   "img": "flor_campana.webp",
+   "w": 207,
+   "h": 258,
+   "px": 103.5,
+   "py": 4.5,
+   "zona": 8,
+   "modo": "colgado"
+  },
+  "libro_arbol": {
+   "img": "libro_arbol.webp",
+   "w": 227,
+   "h": 194.5,
+   "px": 112.5,
+   "py": 70,
    "zona": 8,
    "modo": "tronco"
   }

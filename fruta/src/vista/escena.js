@@ -128,7 +128,7 @@ export class Escena {
       const bien = sitios.filter(([x, y]) => y < -330 && libre(x - p.px, y - p.py, x - p.px + p.w, y - p.py + p.h) && (holgado || sinRama(x - p.px, y - p.py + (p.modo === 'tronco' ? -20 : 30), x - p.px + p.w, y - p.py + p.h + 10))).sort((a, b) => b[1] - a[1]); if (!bien.length) return false;
       const [x, y] = bien[(i * 3) % Math.min(bien.length, 9)], s = new Sprite(T['senas/' + p.img]); s.pivot.set(p.px, p.py); s.position.set(x, y); this.cTronco.addChild(s); this.senas.push({ s, cuelga: p.modo === 'colgado', f: x }); return true;
     };
-    for (let k = 0; k < P.length * 2; k++) if (pon(P[(i - 1 + k) % P.length], k >= P.length)) break;
+    for (let k = 0; k < P.length * 2; k++) { const p = P[(i - 1 + k) % P.length]; if (pon(p, k >= P.length) || (p.modo === 'colgado' && pon(p, true))) break; }
   }
   frutaSprite(nombre) {
     const p = datos['frutas/frutas'].items[nombre], s = new Sprite(T['frutas/' + p.img]); s.pivot.set(p.px, p.py); return s;

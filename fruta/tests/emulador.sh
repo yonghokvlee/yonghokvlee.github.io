@@ -30,9 +30,8 @@ for y in range(h):
             e = p + u - q; A, B, C = abs(e - p), abs(e - u), abs(e - q); x[k] = x[k] + (p if A <= B and A <= C else u if B <= C else q) & 255
     a = x
     if y > h // 2 and y % 6 == 0:
-        for k in range(0, w, 6):
-            R, G, B = x[k * n], x[k * n + 1], x[k * n + 2]
-            if R > 235 and 125 < G < 175 and B < 80: X += k; Y += y; c += 1
+        F = [k for k in range(0, w, 6) if x[k * n] > 235 and 125 < x[k * n + 1] < 175 and x[k * n + 2] < 80]
+        if len(F) * 6 > w * 0.24: X += sum(F); Y += y * len(F); c += len(F)  # solo filas anchas: el coatí también es naranja
 print(X // c, Y // c) if c > 40 else print(0, 0)
 P
 # Espera a que aparezca un botón naranja y lo toca (el emulador es mucho más lento que un teléfono).

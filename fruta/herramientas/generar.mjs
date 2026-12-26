@@ -38,7 +38,7 @@ if (process.send) {
       const d = hacer(z, i, s), n = nivel(d), v = alcance(n), w = alcance(n, 'coati', true), falta = n.colgantes.filter((c, k) => c.clase === 'fruta' && !v.has('c' + k) && !w.has('c' + k));
       if (falta.some((c) => !c.dorada)) { nota += ` ${s}:lejos`; continue; }
       if (falta.length) { d.doradas = d.doradas.filter((q) => !falta.some((c) => c.x === n.colgantes.find((k) => k.dorada && Math.abs(k.x - q[0]) < 1 && Math.abs(-k.y - q[1]) < 1)?.x && c.y === -q[1])); if (d.doradas.length < 2) { nota += ` ${s}:doradas`; continue; } }
-      const tope = d.grande ? 700 : d.modo === 'vigia' ? 560 : 420, rs = []; for (const k of [1, 2, 3]) { if (k === 3 && !rs.some((r) => r.m.terminado)) break; rs.push(jugar(n, { azar: azar(s * 77 + k), tope, atasco: ['orden', 'vigia'].includes(d.modo) ? 130 : 75, grafos: [v, w], error: 0.1 })); } const bien = rs.filter((r) => r.m.terminado).sort((a, b) => a.m.tFin - b.m.tFin);
+      const tope = d.grande ? 700 : d.modo === 'vigia' ? 560 : 420, rs = []; for (const k of [1, 2, 3]) { if (k === 3 && !rs.some((r) => r.m.terminado)) break; rs.push(jugar(n, { azar: azar(s * 77 + k), tope, atasco: ['orden', 'vigia'].includes(d.modo) || d.grande ? 130 : 75, grafos: [v, w], error: 0.1 })); } const bien = rs.filter((r) => r.m.terminado).sort((a, b) => a.m.tFin - b.m.tFin);
       if (bien.length < 2) { nota += ` ${s}:robot(${rs.map((r) => (r.m.terminado ? r.m.tFin | 0 : `${r.m.frutas}/${r.m.total}`)).join(',')})`; if (bien.length && !mejor) mejor = { d, bien, s }; continue; }
       mejor = { d, bien, s, firme: 1 }; break;
     }
