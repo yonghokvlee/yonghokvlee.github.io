@@ -1,0 +1,21 @@
+# GitHub Pages: la app Maicito no se publica en la web, porque desde aquí se abriría también en países donde no saldrá.
+# De esa carpeta solo queda visible la página de privacidad, que la tienda exige: /maicito/www/privacidad.html
+exclude:
+  - node_modules
+  - maicito/README.md
+  - maicito/package.json
+  - maicito/package-lock.json
+  - maicito/capacitor.config.json
+  - maicito/android-extra
+  - maicito/docs
+  - maicito/herramientas
+  - maicito/tests
+  - maicito/www/index.html
+  - maicito/www/*.js
+  - maicito/www/*.css
+  - maicito/www/*.svg
+  - maicito/www/cartas
+  - maicito/www/letras
+  - maicito/www/musica
+  - maicito/www/terceros
+  - maicito/www/voz

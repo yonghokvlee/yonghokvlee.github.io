@@ -1,0 +1,245 @@
+Ronda 1: 36 personas, 10 min de reloj, 39 min de uso | promedio 25.4, mínimo 0
+sonido 11.1/20, fácil 8.2/10, ajá 10.0/10, atractivo 4.6/10, tiempo 3.3/10, volver 5.1/10, divertido 10.9/20, acabado 8.0/10
+cartas 1721, no oídas 45 | feria: 164 s por persona, sin ganar nada 1 de 14
+
+  0  Tía Lety, rifa sin dinero (canta, es) - s {"sonido":20,"facil":10,"aja":10,"atractivo":0,"tiempo":0,"volver":4.7,"divertido":8,"acabado":10}
+     pocos cambios de escena
+     la partida no terminó con ganador
+     sin marcador
+     NaN s por carta
+     la partida duró NaN min
+     ERROR locator.click: Timeout 6000ms exceeded.
+  0  Parroquia San José (canta, es) - s {"sonido":20,"facil":6.7,"aja":10,"atractivo":0,"tiempo":0,"volver":4.7,"divertido":8,"acabado":4}
+     botón chico idioma 36×58
+     pocos cambios de escena
+     la partida no terminó con ganador
+     sin marcador
+     NaN s por carta
+     la partida duró NaN min
+     detalles en pantalla
+     ERROR locator.click: Timeout 6000ms exceeded.
+  0  Bob, retired (canta, en) - s {"sonido":20,"facil":10,"aja":10,"atractivo":0,"tiempo":0,"volver":4.7,"divertido":8,"acabado":10}
+     pocos cambios de escena
+     la partida no terminó con ganador
+     sin marcador
+     NaN s por carta
+     la partida duró NaN min
+     ERROR locator.click: Timeout 6000ms exceeded.
+  0  Hogar de abuelos (canta, es) - s {"sonido":12,"facil":3.3,"aja":10,"atractivo":0,"tiempo":0,"volver":4.7,"divertido":8,"acabado":4}
+     1 de 19 cartas no se oyeron
+     la primera carta tardó 3.2 s
+     botón chico idioma 36×58
+     pocos cambios de escena
+     la partida no terminó con ganador
+     sin marcador
+     NaN s por carta
+     la partida duró NaN min
+     detalles en pantalla
+     ERROR locator.click: Timeout 6000ms exceeded.
+  0  Seño Mirna, maestra (canta, es) - s {"sonido":20,"facil":10,"aja":10,"atractivo":0,"tiempo":0,"volver":4.7,"divertido":8,"acabado":10}
+     pocos cambios de escena
+     la partida no terminó con ganador
+     sin marcador
+     NaN s por carta
+     la partida duró NaN min
+     ERROR locator.click: Timeout 6000ms exceeded.
+  0  Emily (canta, en) - s {"sonido":20,"facil":10,"aja":10,"atractivo":0,"tiempo":0,"volver":4.7,"divertido":0,"acabado":10}
+     pocos cambios de escena
+     la partida no terminó con ganador
+     sin marcador
+     casi nadie quedó a una: sin emoción
+     NaN s por carta
+     la partida duró NaN min
+     ERROR locator.click: Timeout 6000ms exceeded.
+  0  Karla, tía fiestera (canta, es) - s {"sonido":20,"facil":10,"aja":10,"atractivo":0,"tiempo":0,"volver":4.7,"divertido":8,"acabado":10}
+     pocos cambios de escena
+     la partida no terminó con ganador
+     sin marcador
+     NaN s por carta
+     la partida duró NaN min
+     ERROR locator.click: Timeout 6000ms exceeded.
+  0  Sra. Kim (canta, ko) - s {"sonido":20,"facil":10,"aja":10,"atractivo":0,"tiempo":0,"volver":4.7,"divertido":8,"acabado":10}
+     pocos cambios de escena
+     la partida no terminó con ganador
+     sin marcador
+     NaN s por carta
+     la partida duró NaN min
+     ERROR locator.click: Timeout 6000ms exceeded.
+  0  Mayra, comité escolar (canta, es) - s {"sonido":20,"facil":10,"aja":10,"atractivo":0,"tiempo":0,"volver":4.7,"divertido":0,"acabado":10}
+     pocos cambios de escena
+     la partida no terminó con ganador
+     sin marcador
+     casi nadie quedó a una: sin emoción
+     NaN s por carta
+     la partida duró NaN min
+     ERROR Cannot close a closed AudioContext.
+  0  Wendy (canta, es) - s {"sonido":12,"facil":6.7,"aja":10,"atractivo":0,"tiempo":0,"volver":4.7,"divertido":8,"acabado":4}
+     1 de 46 cartas no se oyeron
+     botón chico idioma 36×58
+     pocos cambios de escena
+     la partida no terminó con ganador
+     sin marcador
+     NaN s por carta
+     la partida duró NaN min
+     detalles en pantalla
+     ERROR locator.click: Timeout 6000ms exceeded.
+  0  Gerente Park (canta, ko) - s {"sonido":12,"facil":10,"aja":10,"atractivo":0,"tiempo":0,"volver":4.7,"divertido":8,"acabado":10}
+     1 de 48 cartas no se oyeron
+     pocos cambios de escena
+     la partida no terminó con ganador
+     sin marcador
+     NaN s por carta
+     la partida duró NaN min
+     ERROR locator.click: Timeout 6000ms exceeded.
+  0  Don Beto, tienda (canta, es) - s {"sonido":20,"facil":6.7,"aja":10,"atractivo":0,"tiempo":0,"volver":4.7,"divertido":8,"acabado":4}
+     botón chico idioma 36×58
+     pocos cambios de escena
+     la partida no terminó con ganador
+     sin marcador
+     NaN s por carta
+     la partida duró NaN min
+     detalles en pantalla
+     ERROR locator.click: Timeout 6000ms exceeded.
+  0  Padre Julio (canta, es) - s {"sonido":20,"facil":10,"aja":10,"atractivo":0,"tiempo":0,"volver":4.7,"divertido":8,"acabado":10}
+     pocos cambios de escena
+     la partida no terminó con ganador
+     sin marcador
+     NaN s por carta
+     la partida duró NaN min
+     ERROR locator.click: Timeout 6000ms exceeded.
+  0  Familia Hernández (canta, es) - s {"sonido":12,"facil":10,"aja":10,"atractivo":0,"tiempo":0,"volver":4.7,"divertido":8,"acabado":10}
+     1 de 51 cartas no se oyeron
+     pocos cambios de escena
+     la partida no terminó con ganador
+     sin marcador
+     NaN s por carta
+     la partida duró NaN min
+     ERROR Cannot close a closed AudioContext.
+  0  Grace, suegra gringa (canta, en) - s {"sonido":20,"facil":10,"aja":10,"atractivo":0,"tiempo":0,"volver":4.7,"divertido":8,"acabado":10}
+     pocos cambios de escena
+     la partida no terminó con ganador
+     sin marcador
+     NaN s por carta
+     la partida duró NaN min
+     ERROR locator.click: Timeout 6000ms exceeded.
+  0  Lucía, ve poco (canta, es) - s {"sonido":20,"facil":3.3,"aja":10,"atractivo":0,"tiempo":0,"volver":4.7,"divertido":8,"acabado":4}
+     la primera carta tardó 3.3 s
+     botón chico idioma 36×58
+     pocos cambios de escena
+     la partida no terminó con ganador
+     sin marcador
+     NaN s por carta
+     la partida duró NaN min
+     detalles en pantalla
+     ERROR locator.click: Timeout 6000ms exceeded.
+  0  Doña Chonita (canta, es) - s {"sonido":12,"facil":3.3,"aja":10,"atractivo":0,"tiempo":0,"volver":4.7,"divertido":8,"acabado":4}
+     1 de 49 cartas no se oyeron
+     la primera carta tardó 3.1 s
+     botón chico idioma 36×58
+     pocos cambios de escena
+     la partida no terminó con ganador
+     sin marcador
+     NaN s por carta
+     la partida duró NaN min
+     detalles en pantalla
+     ERROR locator.click: Timeout 6000ms exceeded.
+  0  Abuelo Chepe (canta, es) - s {"sonido":20,"facil":3.3,"aja":10,"atractivo":0,"tiempo":0,"volver":4.7,"divertido":8,"acabado":4}
+     la primera carta tardó 3.6 s
+     botón chico idioma 36×58
+     pocos cambios de escena
+     la partida no terminó con ganador
+     sin marcador
+     NaN s por carta
+     la partida duró NaN min
+     detalles en pantalla
+     ERROR locator.click: Timeout 6000ms exceeded.
+  0  Michael (feria, en) - s {"sonido":0,"facil":10,"aja":10,"atractivo":10,"tiempo":0,"volver":0,"divertido":15,"acabado":10}
+     no hubo voz
+     se quedó undefined s
+     faltan razones para volver
+     15 s sin nada que hacer (aguanta 12)
+     ERROR page.evaluate: Target page, context or browser has been closed
+  0  Paola, dudosa (feria, es) - s {"sonido":0,"facil":10,"aja":10,"atractivo":10,"tiempo":0,"volver":0,"divertido":15,"acabado":10}
+     no hubo voz
+     se quedó undefined s
+     faltan razones para volver
+     10 s sin nada que hacer (aguanta 6)
+     ERROR page.evaluate: Target page, context or browser has been closed
+  0  Doña Elvira (feria, es) - s {"sonido":0,"facil":6.7,"aja":10,"atractivo":6.7,"tiempo":0,"volver":0,"divertido":15,"acabado":4}
+     no hubo voz
+     botón chico idioma 36×58
+     nunca «de volada»
+     se quedó undefined s
+     faltan razones para volver
+     17 s sin nada que hacer (aguanta 12)
+     detalles en pantalla
+     ERROR page.evaluate: Target page, context or browser has been closed
+  0  Jihoon (feria, ko) - s {"sonido":0,"facil":10,"aja":10,"atractivo":10,"tiempo":0,"volver":0,"divertido":15,"acabado":10}
+     no hubo voz
+     se quedó undefined s
+     faltan razones para volver
+     17 s sin nada que hacer (aguanta 12)
+     ERROR page.evaluate: Target page, context or browser has been closed
+  0  Marvin, taxista (feria, es) - s {"sonido":0,"facil":10,"aja":10,"atractivo":10,"tiempo":0,"volver":0,"divertido":15,"acabado":10}
+     no hubo voz
+     se quedó undefined s
+     faltan razones para volver
+     12 s sin nada que hacer (aguanta 12)
+     ERROR Cannot close a closed AudioContext.
+  0  Don Tono, guardián (feria, es) - s {"sonido":0,"facil":6.7,"aja":10,"atractivo":0,"tiempo":0,"volver":0,"divertido":8,"acabado":10}
+     no hubo voz
+     undefined toques
+     nunca quedó a una
+     no ganó ninguna mano
+     nunca «de volada»
+     se quedó undefined s
+     faltan razones para volver
+     quien va ganando cambió solo 1 veces
+     ganó undefined de 3: frustrante
+     solo oyó 3 ocurrencias de los vecinos
+     ERROR page.evaluate: Target page, context or browser has been closed
+ 63  Diego (feria, es) 285 s {"sonido":0,"facil":6.7,"aja":10,"atractivo":10,"tiempo":10,"volver":7.3,"divertido":15,"acabado":4}
+     5 de 133 cartas no se oyeron
+     botón chico idioma 36×58
+     faltan razones para volver
+     16 s sin nada que hacer (aguanta 12)
+     detalles en pantalla
+ 63  Ingrid, maquila (feria, es) 318 s {"sonido":0,"facil":6.7,"aja":10,"atractivo":10,"tiempo":10,"volver":7.3,"divertido":15,"acabado":4}
+     4 de 124 cartas no se oyeron
+     botón chico idioma 36×58
+     faltan razones para volver
+     30 s sin nada que hacer (aguanta 12)
+     detalles en pantalla
+ 72  Andrea, universitaria (feria, es) 274 s {"sonido":0,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":7.3,"divertido":15,"acabado":10}
+     7 de 127 cartas no se oyeron
+     faltan razones para volver
+     16 s sin nada que hacer (aguanta 12)
+ 72  Brandon (feria, es) 237 s {"sonido":0,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":7.3,"divertido":15,"acabado":10}
+     3 de 111 cartas no se oyeron
+     faltan razones para volver
+     12 s sin nada que hacer (aguanta 6)
+ 72  Rosa, en el bus (feria, es) 324 s {"sonido":0,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":7.3,"divertido":15,"acabado":10}
+     4 de 133 cartas no se oyeron
+     faltan razones para volver
+     16 s sin nada que hacer (aguanta 12)
+ 72  Ashley (feria, en) 276 s {"sonido":0,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":7.3,"divertido":15,"acabado":10}
+     8 de 126 cartas no se oyeron
+     faltan razones para volver
+     16 s sin nada que hacer (aguanta 12)
+ 72  Minji (feria, ko) 271 s {"sonido":0,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":7.3,"divertido":15,"acabado":10}
+     6 de 126 cartas no se oyeron
+     faltan razones para volver
+     15 s sin nada que hacer (aguanta 12)
+ 77  Sofía (feria, es) 305 s {"sonido":0,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":7.3,"divertido":20,"acabado":10}
+     3 de 133 cartas no se oyeron
+     faltan razones para volver
+ 81  Prof. Óscar (carton, es) 25 s {"sonido":20,"facil":3.3,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":14,"acabado":4}
+     5 toques
+     botón chico idioma 36×58
+     detalles en pantalla
+ 81  Marta y sus nietos (carton, es) 30 s {"sonido":20,"facil":3.3,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":14,"acabado":4}
+     5 toques
+     botón chico idioma 36×58
+     detalles en pantalla
+ 94  Glenda, sin cartones (carton, es) 11 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":14,"acabado":10}
+ 94  Heidy (carton, es) 9 s {"sonido":20,"facil":10,"aja":10,"atractivo":10,"tiempo":10,"volver":10,"divertido":14,"acabado":10}
