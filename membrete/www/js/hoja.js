@@ -44,7 +44,7 @@ function grabado(nombre, cx, cy, R) {
 }
 
 // La hoja mide lo que un teléfono: 400 puntos de ancho y el alto que pida el contenido. Se lee en WhatsApp sin acercar, y al imprimirla se agranda.
-const AN = 400, AL = 518, ALMAX = 900;
+const AN = 400, AL = 518, ALCOT = 360, ALMAX = 900;
 // 55551234 → 5555 1234, como se dicta en Guatemala
 const telef = s => String(s || '').trim().replace(/^(\d{4})(\d{4})$/, '$1 $2');
 export function acomodar(d, neg) {
@@ -126,7 +126,7 @@ export function acomodar(d, neg) {
     if (s <= 0) { const w = Math.max(medir(L.sello, 'T3', 30), medir(fecha(d.fecha, d.idioma), 'R', 8)) + 30; p.push({ t: 's', x: X - w / 2 - 4, y: yf + 36, w, s: L.sello, f: fecha(d.fecha, d.idioma) }); }
     y = yf + 62 + 13 * partir(neg.nombre || L.firma, 'R', 10.5, 160).length;
   }
-  p.H = Math.ceil(Math.max(AL, y + PIE + 6));
+  p.H = Math.ceil(Math.max(rec ? AL : ALCOT, y + PIE + 6));
   zn = null; pags.forEach((q, i) => { p = q; const b = p.H - 20; ln(M, b - 15, X); tx(M, b, rec ? L.pieRec : L.pieCot, 'R', cabe(rec ? L.pieRec : L.pieCot, 'R', 9.5, X - M - (pags.length > 1 ? 70 : 0)), GRIS); if (pags.length > 1) tx(X, b, L.pag(i + 1, pags.length), 'R', 9.5, GRIS, 'r'); });
   return { W, H: pags[0].H, pags };
 }
