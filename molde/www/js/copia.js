@@ -15,13 +15,16 @@ export function sano(x) {
   if (foto(x.foto)) r.foto = x.foto; if (foto(x.fotoFin)) r.fotoFin = x.fotoFin; if (enteros(x.hechos)) r.hechos = enteros(x.hechos); if (num(x.hecha)) r.hecha = x.hecha;
   if (objeto(x.aj) && Object.values(x.aj).every(q => objeto(q) && Object.values(q).every(punto))) r.aj = Object.fromEntries(Object.entries(x.aj).filter(([k]) => /^\w{1,40}$/.test(k)));
   if (Array.isArray(x.cortes) && x.cortes.every(c => /^\w{1,40}$/.test(c?.id) && punto(c.a) && punto(c.b))) r.cortes = x.cortes.map(({ id, a, b }) => ({ id, a, b }));
+  if (num(x.mod)) r.mod = Math.min(x.mod, Date.now());
+  if (objeto(x.fit)) { const f = Object.fromEntries(Object.entries(x.fit).filter(([k, z]) => k in m && num(z) && z && Math.abs(z) <= 20)); if (Object.keys(f).length) r.fit = f; }
+  if (punto(x.enc) && x.enc.every(z => z >= 0 && z <= 15) && x.enc.some(Boolean)) r.enc = [...x.enc];
   return r;
 }
-export const escribirCopia = moldes => new TextEncoder().encode(JSON.stringify({ app: 'Molde Cabal', copia: 1, fecha: new Date().toISOString().slice(0, 10), moldes: moldes.map(({ antes: _, tz: _z, ...x }) => x) }));
+export const escribirCopia = (moldes, aj) => new TextEncoder().encode(JSON.stringify({ app: 'Molde Cabal', copia: 1, fecha: new Date().toISOString().slice(0, 10), aj, moldes: moldes.map(({ antes: _, tz: _z, ...x }) => x) }));
 // Junta la copia con lo que ya hay: lo que falta se agrega y, si un molde está en los dos lados, queda el más nuevo
 export function juntarCopia(texto, aqui) {
   let d; try { d = JSON.parse(texto); } catch { return null; } if (!objeto(d) || d.app !== 'Molde Cabal' || !Array.isArray(d.moldes)) return null;
   const mapa = new Map(aqui.map(x => [x.id, x])); let n = 0;
-  for (const y of d.moldes.slice(0, 2000)) { const x = sano(y), ya = x && mapa.get(x.id); if (x && (!ya || (ya.fecha || 0) < x.fecha)) { mapa.set(x.id, x); n++; } }
-  return { moldes: [...mapa.values()].sort((a, b) => (b.fecha || 0) - (a.fecha || 0)), n, total: d.moldes.length };
+  for (const y of d.moldes.slice(0, 2000)) { const x = sano(y), ya = x && mapa.get(x.id); if (x && (!ya || (ya.mod || ya.fecha || 0) < (x.mod || x.fecha))) { mapa.set(x.id, x); n++; } }
+  return { moldes: [...mapa.values()].sort((a, b) => (b.fecha || 0) - (a.fecha || 0)), n, total: d.moldes.length, aj: objeto(d.aj) ? d.aj : null };
 }

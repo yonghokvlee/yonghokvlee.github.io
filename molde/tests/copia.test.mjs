@@ -13,3 +13,8 @@ test('un archivo ajeno o dañado no entra', () => {
   const s = sano(uno('playera', 1, { foto: 'https://x.y/z.png', tela: { d: '<b>', c: 1 }, m: { pecho: 9999, panza: 'x' }, medidas: ['pecho', 'zz'], aj: { delantero: { e1: [1] } }, extra: 1 }));
   assert.equal(s.foto, undefined); assert.equal(s.tela, undefined); assert.equal(s.aj, undefined); assert.equal(s.extra, undefined); assert.deepEqual(s.medidas, []); assert.ok(crear(s.prenda, s.m, s.o, s).piezas.length);
 });
+test('lo corregido al probar, el encogimiento y los cambios de líneas también viajan', () => {
+  const x = uno('blusa', 1, { fit: { pecho: 2.5 }, enc: [5, 4], mod: 5000 }), t = leer(escribirCopia([x], { costura: 15, ancho: 1400 })), r = juntarCopia(t, []);
+  assert.deepEqual({ ...r.moldes[0] }, x); assert.deepEqual(r.aj, { costura: 15, ancho: 1400 }); assert.equal(juntarCopia(t, [x]).n, 0); assert.equal(juntarCopia(t, [{ ...x, mod: 4000 }]).n, 1);
+  const m = sano({ ...x, fit: { pecho: 99, zz: 1 }, enc: [50, 1] }); assert.equal(m.fit, undefined); assert.equal(m.enc, undefined);
+});

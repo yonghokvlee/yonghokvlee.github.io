@@ -13,6 +13,14 @@ const neto = q => (q.cruces.at(-1) - (q.tramos?.ini || 0)) * q.copias; // pretin
 
 // Medidas de la prenda ya cosida y planchada, en mm. `r` es el molde sin encogimiento.
 export function terminadas(prenda, r, m) {
+  const e = r.entero || r, S = filas(prenda, e, m), b = e.base0; if (!b) return S;
+  // Con líneas cambiadas a mano: el largo se vuelve a medir en el molde, y lo que ya no se puede asegurar no se escribe
+  const id = p => b.piezas.find(x => x.id === p.id), baja = [...e.piezas].reverse().find(p => p.lados.some(l => l.n === 'ruedo') && /^falda|^trasero|^panel/.test(p.id)) || e.piezas.find(p => p.lados.some(l => l.n === 'ruedo'));
+  const fondo = p => Math.max(...p.costura.map(q => q[1])), dl = baja && id(baja) && (!TORSO.includes(prenda) || /^falda/.test(baja.id)) ? fondo(baja) - fondo(id(baja)) : 0;
+  const ancho = p => p.lados.some((l, i) => /costado|cintura|centro/i.test(l.n) && l.p.some((q, j) => Math.abs(q[0] - (id(p)?.lados[i].p[j] || q)[0]) > 1)), movio = e.piezas.some(ancho);
+  return S.filter(z => !(movio && (z.k === 'tCintura' && !e.rects.some(q => q.id === 'pretina') || z.k === 'tCadera'))).map(z => /^tLargo(Falda)?$/.test(z.k) ? { ...z, v: z.v + dl } : z);
+}
+function filas(prenda, r, m) {
   const e = r.entero || r, P = id => e.piezas.find(p => p.id === id), R = id => e.rects.find(q => q.id === id), mc = e.mc ?? 10, F = P('delantero'), B = P('trasero'), M = P('manga'), S = [], pon = (k, v) => { if (v > 0) S.push({ k, v }); };
   const pre = R('pretina'), banda = R('bandaRuedo'), puno = R('puno') || R('punoCamisa'), bajoBanda = banda ? banda.h / 2 - mc : 0;
   if (TORSO.includes(prenda)) {

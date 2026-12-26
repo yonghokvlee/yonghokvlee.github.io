@@ -36,7 +36,7 @@ export function parejas(contornos) {
   return { sale, esq };
 }
 const FUSION = /^(cuello|punoCamisa|pretina|vistaEscote|vistaEscoteAtras|vistaBragueta)$/; // piezas que además se cortan una vez en entretela
-export function dxf(tallas, nombre, estilo, base = tallas[0].talla, de = '', es = false, fecha = '') { // de: la persona, para no confundir dos archivos
+export function dxf(tallas, nombre, estilo, base = tallas[0].talla, de = '', es = false, fecha = '', notas = []) { // de: la persona, para no confundir dos archivos
   if (!tallas.some(x => x.talla === base || x.talla === base + '*')) base = tallas[0].talla;
   const bloques = [], sitio = [], usados = new Set(); let y0 = 0;
   const limpio = s => '_' + plano(s).replace(/[^A-Za-z0-9]+/g, '_').replace(/_+$/, '').toUpperCase(), quien = de ? limpio(de).slice(0, 9) : '', sufijo = Math.max(...tallas.map(x => limpio(x.talla).length)) + quien.length;
@@ -60,6 +60,6 @@ export function dxf(tallas, nombre, estilo, base = tallas[0].talla, de = '', es 
   }
   const capas = [['0', 7], ['1', 7], ['2', 7], ['3', 7], ['4', 3], ['7', 5], ['8', 6], ['13', 2], ['14', 1], ['15', 8]];
   const g = [0, 'SECTION', 2, 'HEADER', 9, '$ACADVER', 1, 'AC1009', 0, 'ENDSEC', 0, 'SECTION', 2, 'TABLES', 0, 'TABLE', 2, 'LTYPE', 70, 1, 0, 'LTYPE', 2, 'CONTINUOUS', 70, 0, 3, 'Solid line', 72, 65, 73, 0, 40, '0.0', 0, 'ENDTAB', 0, 'TABLE', 2, 'LAYER', 70, capas.length, ...capas.flatMap(([n, c]) => [0, 'LAYER', 2, n, 70, 0, 62, c, 6, 'CONTINUOUS']), 0, 'ENDTAB', 0, 'ENDSEC', 0, 'SECTION', 2, 'BLOCKS', ...bloques.flat(), 0, 'ENDSEC', 0, 'SECTION', 2, 'ENTITIES', ...sitio.flat(),
-    ...['ASTM/D6673', 'Units: METRIC', `Style Name: ${estilo}${de ? ' ' + de : ''}`, `Sample Size: ${base}`, 'Author: Molde Cabal', ...(fecha ? [`Creation Date: ${fecha}`] : [])].flatMap((s, i) => texto(s, 0, -30 - i * 14, 1, 10)), 0, 'ENDSEC', 0, 'EOF'];
+    ...['ASTM/D6673', 'Units: METRIC', `Style Name: ${estilo}${de ? ' ' + de : ''}`, `Sample Size: ${base}`, 'Author: Molde Cabal', ...(fecha ? [`Creation Date: ${fecha}`] : []), ...notas.map(x => `Annotation: ${x}`)].flatMap((s, i) => texto(s, 0, -30 - i * 14, 1, 10)), 0, 'ENDSEC', 0, 'EOF'];
   const L = []; for (let i = 0; i < g.length; i += 2) L.push(String(g[i]).padStart(3), String(g[i + 1])); return new TextEncoder().encode(L.join('\r\n') + '\r\n');
 }
