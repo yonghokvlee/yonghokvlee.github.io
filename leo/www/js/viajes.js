@@ -42,4 +42,4 @@ export const maneras = e => arma(e).filter(w => resuelve(e.tipo, w));
 // Palabras de verdad que no tienen dibujo: salen escritas en un letrero.
 export const LETRERO = new Set(L("aula beso cabo callo caso casta cava coma cono cura fuera gira giro laca lana lava lema llavero loba loto maja mala mantel mero metano mola morro mucama musa nabo nata pala palomar paro paso pata pecas pelo pepita peña picas pita piñata rabo raro roma romano rota roto saca sola solapa solo sono sotano soya tapa tara tarro tomo uso velo vena veto yate"));
 // A dónde se puede ir después: la palabra que se lee y el fondo donde termina el viaje.
-export const DESTINOS = [["mar", "playa"], ["río", "lago"], ["isla", "playa"], ["sol", "desierto"], ["árbol", "bosque"], ["elote", "milpa"], ["fiesta", "feria"], ["tienda", "mercado"], ["montaña", "nieve"], ["escuela", "calle"]].map(([t, f]) => ({ t, f }));
+export const DESTINOS = [["mar", "playa"], ["río", "lago"], ["isla", "playa"], ["sol", "desierto"], ["árbol", "bosque"], ["elote", "milpa"], ["fiesta", "feria"], ["tienda", "mercado"], ["montaña", "nieve"], ["farol", "calle"]].map(([t, f]) => ({ t, f }));
