@@ -96,3 +96,5 @@ button.pregunta{display:flex;align-items:center;justify-content:center;gap:8px}b
 .jale.ojo2{font-weight:700}
 .eligeobra select{font:inherit;font-weight:700;min-height:48px;max-width:58%;padding:0 10px;border:1.5px solid var(--tinta);border-radius:4px;background:#fff;color:var(--tinta)}
 .cuentas dd{white-space:nowrap}
+.sigue small{display:block;font-weight:400;color:var(--suave)}.sigue.deotras{border-top:1px solid var(--raya,#d5d8d3)}
+.papel .pregunta{width:100%;margin:0}
