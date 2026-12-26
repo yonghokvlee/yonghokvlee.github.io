@@ -54,7 +54,7 @@ function Prueba({ e, w, h, prende, hoy, cambiar, alSalir, repasar, verTemas, lee
         <View style={{ padding: 20 }}>
           <PorTema items={items} resp={resp} i={i} /><Tx t={14.5} c={C.gris} style={{ marginTop: 14 }}>{t('notaExamen')}</Tx>
           {fallos.length > 0 && <Tx t={20} p="g" style={{ marginTop: 20 }}>{t('fallaste')}</Tx>}
-          {fallos.map((x) => <View key={x.id} style={{ paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: C.linea }}>{x.f === 'senal' ? <View style={{ marginBottom: 6 }}><Senal id={x.senal} s={62} /></View> : <Tx t={15} c={C.gris}>{enunciado(x, i)}</Tx>}<Respuesta it={x} i={i} /><Tx t={15}>{porque(x, i)}</Tx><Articulo it={x} i={i} /></View>)}
+          {fallos.map((x) => { const d = elegida(x, resp[items.indexOf(x)].d, i); return <View key={x.id} style={{ paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: C.linea }}>{x.f === 'senal' ? <View style={{ marginBottom: 6 }}><Senal id={x.senal} s={62} /></View> : <Tx t={15} c={C.gris}>{enunciado(x, i, true)}</Tx>}{d && <Tx t={15} c={C.rojo}>{t('elegiste', { n: d })}</Tx>}<Respuesta it={x} i={i} /><Tx t={15}>{porque(x, i)}</Tx><Articulo it={x} i={i} /></View>; })}
         </View>
       </ScrollView>
       <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 6, borderTopWidth: 1, borderTopColor: C.linea }}>{fallos.length > 0 && <Boton id="repasar" t={t('repasar')} alTocar={() => repasar(fallos.slice(0, 20))} />}<Pressable testID="listo" onPress={alSalir} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={17} p="m" c={C.verde} centro>{t('aInicio')}</Tx></Pressable></View>
@@ -77,7 +77,7 @@ function Nuevas({ i, v, lic, leer, verTemas, alSalir }: { i: Idioma; v: { n: num
     <View style={{ flex: 1, backgroundColor: '#fff' }}><Barra t={t('aparteCorto')} alSalir={alSalir} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 6, paddingBottom: 20 }}>
         <Tx testID="nota-examen" t={27} p="g" c={mal || justo ? C.tinta : C.verde} style={{ marginBottom: 12 }}>{t(mal ? 'reprobado' : justo ? 'justo' : 'aparteListo')}</Tx>
-        <Dos i={i} a={v.antes} n={v.n} /><Tx t={17.5} p="m" style={{ marginTop: 14 }}>{t(mal ? 'aparteMal' : justo ? 'aparteJusto' : 'aparteBien')}</Tx>
+        <Dos i={i} a={v.antes} n={v.n} /><Tx t={17.5} p="m" style={{ marginTop: 14 }}>{t(mal ? (v.antes !== null && v.antes < META ? 'aparteFalta' : 'aparteMal') : justo ? 'aparteJusto' : 'aparteBien')}</Tx>
         {(mal || justo) && <View>{temas.slice(0, 4).map((h) => <Fila key={h.id} id={`leer-${h.id}`} t={h.t[deTres(i)]} alTocar={() => leer(h)} />)}</View>}
         <Tx t={14.5} c={C.gris} style={{ marginTop: 12 }}>{t('aparteOjo')}</Tx>
         {v.f.length > 0 && <Tx t={20} p="g" style={{ marginTop: 20 }}>{t('fallaste')}</Tx>}

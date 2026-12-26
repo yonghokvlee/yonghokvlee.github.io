@@ -18,7 +18,7 @@ import { Senal } from '../ui/Senal.tsx';
 import { rotuloDe, rumbo } from './Inicio.tsx';
 
 /** El avance es una calle: el carro va por donde vas y, al lado, el número de pregunta. */
-function Avance({ w, n, va, de, malas, prende, lic, alSalir }: { /** cuáles salieron mal, en orden */ malas: boolean[]; /** la pregunta que se ve */ va: number; lic: Licencia; w: number; n: number; de: number; prende: boolean; alSalir: () => void }) {
+function Avance({ w, n, va, de, son, malas, prende, lic, alSalir }: { /** cuáles salieron mal, en orden */ malas: boolean[]; /** la pregunta que se ve, sin contar las que vuelven */ va: number; /** cuántas distintas son: no crece al fallar */ son: number; lic: Licencia; w: number; n: number; de: number; prende: boolean; alSalir: () => void }) {
   const largo = w - 58 - 78, x = useRef(new Animated.Value(0)).current, mio = MIO[lic], paso = (largo - 46) / de;
   useEffect(() => { Animated.timing(x, { toValue: n * paso, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVO }).start(); }, [n, paso, x]);
   return (
@@ -28,7 +28,7 @@ function Avance({ w, n, va, de, malas, prende, lic, alSalir }: { /** cuáles sal
         <View style={{ flexDirection: 'row', paddingHorizontal: 9, gap: de > 16 ? 4 : 7 }}>{Array.from({ length: de }, (_, i) => <View key={i} style={{ flex: 1, height: 3, backgroundColor: i < n ? (malas[i] ? '#FF6B5E' : C.ambar) : 'rgba(255,255,255,.6)' }} />)}</View>
         <Animated.View style={{ position: 'absolute', left: 2, width: 42, height: 30, alignItems: 'center', justifyContent: 'center', transform: [{ translateX: x }, { rotate: '90deg' }] }}><Vehiculo k={mio.k} color={mio.color} escala={mio.k === 'bus' ? 0.48 : 0.72} prende={prende} /></Animated.View>
       </View>
-      <View style={{ flex: 1, alignItems: 'center' }}><Tx testID="cuenta" t={18} p="g" c={C.verde} maxFontSizeMultiplier={1.1} style={{ paddingTop: 3 }}>{`${va}/${de}`}</Tx></View>
+      <View style={{ flex: 1, alignItems: 'center' }}><Tx testID="cuenta" t={18} p="g" c={C.verde} maxFontSizeMultiplier={1.1} style={{ paddingTop: 3 }}>{`${va}/${son}`}</Tx></View>
     </View>
   );
 }
@@ -54,7 +54,7 @@ export function Vuelta(p: Props) {
   const mal = dicho !== null && !bien, junto = mal && (it.f === 'texto' || it.f === 'senal'), dijo = mal ? elegida(it, dicho, i) : null;
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
-      <Avance malas={malas} w={w} n={n + (dicho !== null ? 1 : 0)} de={cola.length} prende={prende} lic={e.lic} va={n + 1} alSalir={alSalir} />
+      <Avance malas={malas} w={w} n={n + (dicho !== null ? 1 : 0)} de={cola.length} prende={prende} lic={e.lic} va={new Set(cola.slice(0, n + 1).map((x) => x.id)).size} son={items.length} alSalir={alSalir} />
       {cola.slice(0, n).some((x) => x.id === it.id) && <Tx t={15} p="m" c={C.gris} centro style={{ marginTop: 2 }}>{t('otraVez')}</Tx>}
       <View style={{ flex: 1 }}><Pregunta key={`${it.id}-${n}`} it={it} vez={vez} idioma={i} w={w} h={h} prende={prende} dicho={dicho} corregida={junto} otra={conOtras(it.id)} alDecir={decir} /></View>
       {dicho !== null && (mal || lenta) && <Animated.View style={[s.panel, !junto && s.encima, { backgroundColor: bien ? C.verde : '#fff', borderTopColor: bien ? C.verde : C.rojo, transform: [{ translateY: sube.interpolate({ inputRange: [0, 1], outputRange: [360, 0] }) }] }]}>
@@ -70,7 +70,7 @@ export function Vuelta(p: Props) {
 }
 /** El final: cuántos puntos se ganaron, a dónde llegó el carro y un solo botón para lo que sigue. */
 function Fin({ e, items, hoja, w, h, prende, hoy, cambiar, alSalir, paso, seguir, fallos, antes }: Props & { fallos: string[]; antes: number }) {
-  const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), ahora = puntos(e.mem, e.lic, hoy), va = Math.floor(ahora), mas = va - Math.floor(antes), [ve, setVe] = useState(false), rollo = useRef<ComponentRef<typeof ScrollView>>(null), alto = useRef(0), [titulo, sub] = rotuloDe(paso, e, t);
+  const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), ahora = puntos(e.mem, e.lic, hoy), va = Math.floor(ahora), mas = va - Math.floor(antes), [ve, setVe] = useState(false), rollo = useRef<ComponentRef<typeof ScrollView>>(null), [titulo, sub] = rotuloDe(paso, e, t);
   const falta = !!hoja && hecha(e.mem, hoja) && puntos(e.mem, e.lic, hoy, hoja.preguntas) < hoja.vale - 0.1;
   // Se celebra una sola vez, al cruzar la línea.
   const [cruzo] = useState(!e.cruzo && ahora >= META), entra = useRef(new Animated.Value(0)).current;
@@ -79,7 +79,7 @@ function Fin({ e, items, hoja, w, h, prende, hoy, cambiar, alSalir, paso, seguir
   return (
     <View style={{ flex: 1, backgroundColor: C.verde }}>
       <ScrollView ref={rollo} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 16 }}>
-        <Animated.View style={{ flexGrow: 1, justifyContent: 'center', transform: [{ scale: entra.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }] }}>
+        {!ve && <Animated.View style={{ flexGrow: 1, justifyContent: 'center', transform: [{ scale: entra.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }] }}>
           {hoja && h > 660 && !invita && <View style={{ marginBottom: 16, alignSelf: 'flex-start', borderRadius: 14, padding: 9, backgroundColor: '#fff' }}><Emblema h={hoja} s={76} /></View>}
           <Tx testID="fin" t={21} p="m" c="#fff">{cruzo ? t('cruzaste') : hoja ? `${hecha(e.mem, hoja) ? t('hojaLista', { n: hoja.n }) : t('hojaMitad', { n: hoja.n })}. ${hoja.t[deTres(i)]}` : t('repasoListo')}</Tx>
           <Tx t={mas > 0 ? (w < 380 ? 54 : 72) : 40} p="g" c={C.ambar} style={{ letterSpacing: -2, marginTop: 2 }}>{mas > 0 ? t(mas === 1 ? 'masPunto' : 'masPuntos', { n: mas }) : fallos.length ? t('buenasDe', { a: items.length - fallos.length, b: items.length }) : t('igualPuntos')}</Tx>
@@ -87,8 +87,8 @@ function Fin({ e, items, hoja, w, h, prende, hoy, cambiar, alSalir, paso, seguir
           {!hoja && fallos.length > 0 && <Tx t={15.5} c="#CFE6DA" style={{ marginTop: 6 }}>{mas < 0 ? t('bajaron', { n: -mas }) : t('porQueNo')}</Tx>}
           {falta && !invita && <Tx t={15.5} c="#CFE6DA" style={{ marginTop: 6 }}>{t('restoHoja')}</Tx>}
           <View style={{ height: 22 }} />{!invita && <Marcador p={ahora} antes={antes} lic={e.lic} idioma={i} w={w - 40} prende={prende} />}
-        </Animated.View>
-        {fallos.length > 0 && !invita && <Pressable testID="ver-fallos" onLayout={(ev) => { alto.current = ev.nativeEvent.layout.y; }} accessibilityRole="button" accessibilityState={{ expanded: ve }} onPress={() => { setVe(!ve); if (!ve) setTimeout(() => rollo.current?.scrollTo({ y: alto.current, animated: true }), 60); }} style={{ minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18 }}><Tx t={16.5} p="m" c="#fff">{fallos.length > 1 ? t('fallasteN', { n: fallos.length }) : t('fallasteUna')}</Tx><View style={{ transform: [{ rotate: ve ? '90deg' : '0deg' }] }}><Icono n="chevron-right" s={19} c="#fff" /></View></Pressable>}
+        </Animated.View>}
+        {fallos.length > 0 && !invita && <Pressable testID="ver-fallos" accessibilityRole="button" accessibilityState={{ expanded: ve }} onPress={() => { setVe(!ve); rollo.current?.scrollTo({ y: 0, animated: false }); }} style={{ minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: ve ? 0 : 18 }}><Tx t={16.5} p="m" c="#fff">{fallos.length > 1 ? t('fallasteN', { n: fallos.length }) : t('fallasteUna')}</Tx><View style={{ transform: [{ rotate: ve ? '90deg' : '0deg' }] }}><Icono n="chevron-right" s={19} c="#fff" /></View></Pressable>}
         {ve && <View style={{ backgroundColor: '#fff', borderRadius: 10, paddingHorizontal: 16, paddingTop: 12 }}><Tx t={14.5} c={C.gris}>{t('vuelveA')}</Tx>{fallos.map((id) => { const x = items.find((y) => y.id === id)!; return <View key={id} style={s.leccion}>{x.f === 'senal' ? <View style={{ marginBottom: 6 }}><Senal id={x.senal} s={62} /></View> : <Tx t={15} c={C.gris}>{enunciado(x, i)}</Tx>}<Respuesta it={x} i={i} t={16.5} /><Tx t={15}>{porque(x, i)}</Tx></View>; })}</View>}
       </ScrollView>
       {invita ? <Invita e={e} hoy={hoy} cambiar={cambiar} /> : <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 4 }}><View testID={puso && e.avisos ? 'aviso-puesto' : undefined} style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 7 }}>{puso && e.avisos && <Icono n="bell" s={18} c={C.ambar} />}<Tx t={15} p="m" c={puso && e.avisos ? '#fff' : '#CFE6DA'}>{puso && e.avisos ? t('avisoPuesto', { h: t(`hora${e.hora ?? 19}`) }) : t('sigue')}</Tx></View><Boton grande tono="claro" id="otra" t={titulo} sub={sub} icono="arrow-right" alTocar={seguir} /><Pressable testID="listo" accessibilityRole="button" onPress={alSalir} style={{ minHeight: 50, justifyContent: 'center' }}><Tx t={16.5} p="m" c="#fff" centro>{t('aInicio')}</Tx></Pressable></View>}

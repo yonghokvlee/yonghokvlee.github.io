@@ -39,7 +39,7 @@ type Base = { e: Estado; hoy: number; paso: Paso };
 /** El inicio cabe en una pantalla: una sola cosa que hacer, los puntos y cuatro puertas a lo demás. */
 export function Inicio({ e, w, h, arriba, prende, hoy, paso, seguir, ir, memorizar }: Base & { memorizar: () => void; w: number; h: number; arriba: number; prende: boolean; seguir: () => void; ir: (a: Ir) => void }) {
   const i = e.idioma, t: T = (k, v) => tx(i, k, v), d = diasPara(e.examen, hoy), p = Math.floor(puntos(e.mem, e.lic, hoy)), hojas = hojasDe(e.lic), listas = hojas.filter((x) => hecha(e.mem, x)).length, fichas = pendientes(e.mem, e.lic, hoy, e.fichas);
-  const van = hechasHoy(e, hoy), cumplio = !!e.dia && van >= e.dia.meta, manana = cumplio ? Math.min(REPASO, flojas(e.mem, e.lic, hoy + 1).length) : 0, primera = !Object.keys(e.mem).length, toca = paso.k === 'hoja' ? paso.h : null, [boton] = rotuloDe(paso, e, t), lado = h > 760 ? 84 : 60;
+  const van = hechasHoy(e, hoy), flojo = e.notas.at(-1)?.d === hoy && e.notas.at(-1)!.n < META, cumplio = !!e.dia && van >= e.dia.meta && !flojo, manana = cumplio ? Math.min(REPASO, flojas(e.mem, e.lic, hoy + 1).length) : 0, primera = !Object.keys(e.mem).length, toca = paso.k === 'hoja' ? paso.h : null, [boton] = rotuloDe(paso, e, t), lado = h > 760 ? 84 : 60;
   const titulo = toca ? toca.t[deTres(i)] : paso.k === 'repaso' ? t('repasoFila') : t('examen'), quedan = toca ? toca.preguntas.filter((x) => !e.mem[x.id]).length : 0;
   const meta = toca ? (quedan < toca.preguntas.length ? t(quedan === 1 ? 'temaQueda' : 'temaQuedan', { n: quedan }) : t('temaMeta', { n: toca.n, de: hojas.length, m: minutosHoja(toca) })) : paso.k === 'repaso' ? t('repasoSub') : t('examenSub');
   return (
@@ -53,13 +53,13 @@ export function Inicio({ e, w, h, arriba, prende, hoy, paso, seguir, ir, memoriz
             <View style={{ flex: 1 }}><Tx t={w < 380 ? 25 : 28} p="g" c="#fff" style={{ lineHeight: w < 380 ? 29 : 32, letterSpacing: -0.4 }}>{titulo}</Tx><Tx t={15.5} p="m" c="#CFE6DA" style={{ marginTop: 2 }}>{meta}</Tx></View>
           </View>
           <Boton grande tono="claro" id="arrancar" t={boton} icono="arrow-right" alTocar={seguir} />
-          {!primera && e.dia && <View testID="meta-hoy" style={{ marginTop: h > 660 ? 14 : 9 }}><View style={{ height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,.25)', overflow: 'hidden' }}><View style={{ height: 7, borderRadius: 4, width: `${Math.min(100, (100 * van) / e.dia.meta)}%`, backgroundColor: C.ambar }} /></View><Tx t={15} p="m" c="#fff" style={{ marginTop: 6 }}>{!cumplio ? t('hoyMeta', { n: van, de: e.dia.meta }) : manana ? t('mananaN', { n: manana }) : t('mananaNada')}</Tx></View>}
+          {!primera && e.dia && <View testID="meta-hoy" style={{ marginTop: h > 660 ? 14 : 9 }}><View style={{ height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,.25)', overflow: 'hidden' }}><View style={{ height: 7, borderRadius: 4, width: `${Math.min(100, (100 * van) / e.dia.meta)}%`, backgroundColor: C.ambar }} /></View><Tx t={15} p="m" c="#fff" style={{ marginTop: 6 }}>{flojo && van >= e.dia.meta ? t('hoyFlojo', { n: e.notas.at(-1)!.n }) : !cumplio ? t('hoyMeta', { n: van, de: e.dia.meta }) : manana ? t('mananaN', { n: manana }) : t('mananaNada')}</Tx></View>}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7, marginTop: 6, marginBottom: -20 }}><Tx testID="puntos" t={primera ? 24 : 36} p="g" c="#fff" style={{ letterSpacing: -1 }}>{p}</Tx><Tx t={16} p="m" c="#fff">{t('dePuntos')}</Tx></View>
         <Marcador p={p} lic={e.lic} idioma={i} w={w - 40} prende={prende} />
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16 }}>
-        <Losa id="ir-memorizar" icono="cards" t={t('memorizar')} sub={fichas ? t('porRepasarN', { n: fichas }) : undefined} alTocar={memorizar} />
+        <Losa id="ir-memorizar" icono="cards" t={t('memorizar')} sub={fichas >= 10 ? t('porRepasarN', { n: fichas }) : undefined} alTocar={memorizar} />
         <Losa id="ir-temas" icono="road" t={t('temas')} sub={`${listas}/${hojas.length}`} alTocar={() => ir('temas')} />
         <Losa id="ir-examen" icono="clipboard-check" t={t('examen')} sub={e.prueba?.lic === e.lic ? `${e.prueba.r.length}/${e.prueba.ids.length}` : e.notas.length ? `${e.notas.at(-1)!.n}/100` : undefined} alTocar={() => ir('examen')} />
         <Losa id="ir-mas" icono="dots" t={t('mas')} alTocar={() => ir('mas')} />

@@ -2,7 +2,7 @@ import type { Bloque, Escrita, Licencia, Texto } from './tipos.ts';
 const p = (id: string, t: Bloque, a: string, es: Texto, en: Texto, ko: Texto, lic?: Licencia[]): Escrita => ({ id, t, a, es, en, ko, ...(lic && { lic }) });
 export const P3: Escrita[] = [
   p('r15', 'seguridad', 'R144', ['Vas detrás de un bus y no ves qué viene. ¿Lo rebasás?', ['No, primero tengo que ver que está libre', 'Sí, si acelero bastante', 'Sí, si el bus va despacio'], 'Se llama rebasar a ciegas y está prohibido.'],
-    ['You’re behind a bus and can’t see what is coming. Do you pass?', ['No, first I must see that it’s clear', 'Yes, if I speed up enough', 'Yes, if the bus is slow'], 'It’s called passing blind, and it’s not allowed.'],
+    ['You’re behind a bus and can’t see what is coming. Do you overtake?', ['No, first I must see that it’s clear', 'Yes, if I speed up enough', 'Yes, if the bus is slow'], 'It’s called passing blind, and it’s not allowed.'],
     ['버스 뒤라서 맞은편이 안 보여요. 추월할까요?', ['안 된다, 비어 있는지 먼저 봐야 한다', '속도를 많이 내면 된다', '버스가 느리면 된다'], '앞을 못 보고 하는 추월은 금지예요.']),
   p('r16', 'seguridad', 'R145', ['Querés rebasar, pero el de adelante ya puso pidevías a la izquierda. ¿Quién va primero?', ['Él, porque avisó antes', 'Yo, porque voy más rápido', 'El que acelere primero'], 'También mirá por el espejo que el de atrás no te esté rebasando a vos.'],
     ['You want to pass, but the car ahead is already signaling left. Who goes first?', ['That car, it signaled first', 'Me, I’m faster', 'Whoever speeds up first'], 'Also check in the mirror that nobody behind is passing you.'],

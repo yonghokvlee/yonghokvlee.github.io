@@ -126,7 +126,7 @@ export const OTRAS: Record<string, string> = {
   y5: 'Las señales preventivas sirven…',
   y6: 'Las señales informativas sirven…',
   y7: 'Los rótulos de trabajos en la carretera se reconocen por su…',
-  y8: 'El rojo del rótulo de ALTO se usa…',
+  y8: 'El color rojo del rótulo de ALTO, ¿por qué se usa?',
   y9: 'Ubicación correcta de una señal preventiva:',
   y10: 'Una condición de toda señal vertical es…',
   h1: 'Función de la raya amarilla al centro de la carretera: divide…',

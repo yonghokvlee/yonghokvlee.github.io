@@ -19,7 +19,7 @@ const CAMINO = 'curvaCerrada curva curvas curvasPron ye te cruce lateral lateral
 const PELIGRO = 'tren trenBarrera resbaloso pendiente derrumbes peatones escuela ninos ganado alturaProx anchoProx';
 const GUIAN = 'hospital primeros gasolinera mecanico restaurante telefono parada aeropuerto turicentro silla destino kilometro';
 export const HOJAS: Hoja[] = [
-  { id: 'mandan', t: ['Señales que mandan', 'Signs that give orders', '지시하는 표지판'], icono: 'alto', items: `${S(MANDAN)} y3 y4 y8 y10`, p: [
+  { id: 'mandan', t: ['Señales que mandan', 'Signs that give orders', '지시·규제 표지판'], icono: 'alto', items: `${S(MANDAN)} y3 y4 y8 y10`, p: [
     { k: 'senales', ids: MANDAN.split(' ') },
     { k: 'truco', x: ['Casi todas las que mandan son un rectángulo blanco de pie. ALTO va en rojo porque no hacerle caso puede causar un accidente grave.', 'Most signs that give orders are upright white rectangles. The stop sign is red because ignoring it can cause a serious crash.', '지시하는 표지판은 대부분 세로로 긴 흰 네모예요. ALTO가 빨간 것은 어기면 큰 사고가 날 수 있기 때문이에요.'] },
   ] },
@@ -27,12 +27,12 @@ export const HOJAS: Hoja[] = [
     { k: 'truco', x: ['Círculo rojo con raya: prohibido lo que está dibujado. Las flechas de UNA VÍA y DOBLE VÍA son negras y no prohíben: te dicen hacia dónde se circula.', 'Red circle with a slash: whatever’s drawn is forbidden. The UNA VÍA (one way) and DOBLE VÍA (two way) signs are black and don’t forbid: they show which way traffic goes.', '빨간 동그라미에 사선이면 그려진 것이 금지예요. 검은 UNA VÍA(일방통행)와 DOBLE VÍA(양방향)는 금지가 아니라 차가 가는 방향을 알려 줘요.'] },
     { k: 'senales', ids: GIROS.split(' ') },
   ] },
-  { id: 'pintura', t: ['Lo pintado en la calle', 'What’s painted on the road', '길바닥의 선'], icono: 'raya', items: 'h1 h2 h3 h4 h12 h13 h14 h15 h5 h6 h16 h8 h9 h10 h11 e5 h7', p: [
+  { id: 'pintura', t: ['Lo pintado en la calle', 'What’s painted on the road', '노면 표시'], icono: 'raya', items: 'h1 h2 h3 h4 h12 h13 h14 h15 h5 h6 h16 h8 h9 h10 h11 e5 h7', p: [
     { k: 'rayas', f: [
       ['amarilla', ['Amarilla continua: vienen de frente y no se rebasa', 'Solid yellow: oncoming traffic, no passing', '노란 실선: 맞은편에서 차가 와요. 추월 금지']],
       ['amarillaD', ['Amarilla cortada: rebasás si el otro carril está libre', 'Broken yellow: pass if the other lane is clear', '노란 점선: 맞은편이 비면 추월할 수 있어요']],
       ['doble', ['Doble continua: no rebasa nadie', 'Double solid: nobody passes', '실선 두 줄: 양쪽 다 추월 금지']],
-      ['mixtaD', ['Continua y cortada: mandá la de tu lado. Aquí sí rebasás.', 'Solid and broken: go by the one on your side. Here you may pass.', '실선과 점선: 내 쪽 선을 따라요. 여기서는 추월할 수 있어요']],
+      ['mixtaD', ['Continua y cortada: manda la de tu lado. Aquí sí rebasás.', 'Solid and broken: go by the one on your side. Here you may pass.', '실선과 점선: 내 쪽 선을 따라요. 여기서는 추월할 수 있어요']],
       ['dobleD', ['Doble cortada: carril reversible', 'Double broken: reversible lane', '점선 두 줄: 가변 차로']],
       ['chevron', ['Puntas de flecha: guardá distancia', 'Arrowheads: keep your distance', '화살촉 무늬: 앞차와 거리를 둬요']],
       ['blanca', ['Blanca continua: van con vos, no cambiés de carril', 'Solid white: same direction, stay in your lane', '흰 실선: 같은 방향. 차로를 바꾸면 안 돼요']],

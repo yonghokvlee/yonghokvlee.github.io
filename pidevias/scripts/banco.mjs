@@ -14,6 +14,8 @@ import { TELEFONOS } from '../src/textos.ts';
 import { bloquesDe, ITEMS, itemsDe, PREGUNTAS_EXAMEN, REPARTO } from '../src/motor.ts';
 import { NUEVAS } from '../src/data/nuevas.ts';
 import { TRUCOS } from '../src/data/trucos.ts';
+import { ARTICULOS } from '../src/data/articulos.ts';
+import { A_MANO, partir, item as buscar } from '../src/motor.ts';
 import { HOJAS } from '../src/data/hojas.ts';
 const malo = [], L = ['es', 'en', 'ko'], P = [...P1, ...P2, ...P3, ...P4, ...P5, ...P6], dibujos = readFileSync('src/ui/Senal.tsx', 'utf8'), ids = ITEMS.map((i) => i.id);
 const no = (c, m) => { if (c) malo.push(m); };
@@ -30,6 +32,8 @@ for (const s of SENALES) { no(!new RegExp(`\\b${s.id}: \\(\\) =>`).test(dibujos)
 for (const p of P) no(!OTRAS[p.id] || OTRAS[p.id] === p.es[0], `${p.id}: falta la pregunta con otras palabras`); for (const [k, x] of Object.entries(OTRAS)) no(!P.some((p) => p.id === k) || x.length > 130, `otras: ${k}`);
 for (const [k, x] of Object.entries(MANDA)) for (const l of L) no(!SENALES.some((s) => s.id === k) || x[l].length !== 3 || new Set(x[l]).size !== 3, `manda ${k} ${l}`);
 for (const p of NUEVAS) { no(ids.includes(p.id), `${p.id}: está en el banco`); for (const x of ['C', 'M', 'B', 'A']) no(!REPARTO[x][p.t], `${p.id}: ${p.t} no le toca a ${x}`); no(!/^[RLMG]\d+$/.test(p.a), `${p.id}: fuente`); for (const l of L) no(p[l][1].length !== 3 || new Set(p[l][1]).size !== 3 || !p[l][2] || p[l][0].length > 130, `${p.id} ${l}`); }
+// Cada trozo escogido a mano tiene que estar en el artículo que cita su pregunta.
+for (const [k, x] of Object.entries(A_MANO)) no(!partir(ARTICULOS[buscar(k)?.a] ?? '').some((y) => y.includes(x)), `artículo sin el trozo: ${k} ${x}`);
 for (const [k, x] of Object.entries(TRUCOS)) for (const l of L) no(!ids.includes(k) || !x[l], `truco ${k} ${l}`);
 for (const m of MULTAS) { const nivel = { 100: 'R180', 200: 'R181', 300: 'R182', 400: 'R183', 500: 'R184' }[m.q]; no(nivel && nivel !== m.a, `multa ${m.es}: Q${m.q} no es ${m.a}`); }
 no(new Set(TELEFONOS.map((t) => t[1])).size !== TELEFONOS.length, 'teléfonos repetidos');

@@ -4,7 +4,7 @@ import { pedirAvisos } from '../avisos';
 import { MULTAS } from '../data/multas.ts';
 import { conBarras, leerFecha, mostrarFecha } from '../fechas.ts';
 import type { Estado } from '../guardado.ts';
-import { da, primeras } from '../motor.ts';
+import { da, primeras, puntos } from '../motor.ts';
 import { diasPara, minutosPorDia } from '../plan.ts';
 import { C, F } from '../tema.ts';
 import { DIA, fuente, PASOS, PRECIOS, rato, TELEFONOS, tx } from '../textos.ts';
@@ -51,7 +51,7 @@ export function Guantera({ e: est, hoja, ir, hoy, cambiar, alSalir }: { e: Estad
   if (hoja === 'fecha') return (
     <View style={e.todo}><Barra t={t('fechaCorta')} alSalir={alSalir} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 30 }}>
-        <Tx t={24} p="g" c={x === null || x < 0 ? C.tinta : C.verde} style={{ marginTop: 4 }}>{x === null || x < 0 ? t('fecha') : x === 0 ? t('examenHoy') : x === 1 ? t('examenManana') : t('examenEn', { n: x })}</Tx><Tx t={x === null || x < 0 ? 15.5 : 18} p={x === null || x < 0 ? 'n' : 'm'} c={x === null || x < 0 ? C.gris : C.tinta} style={{ marginTop: 4, marginBottom: 10, minHeight: 46 }}>{x === null || x < 0 ? t('fechaSub') : x === 0 ? t('planHoy') : x === 1 ? t('planManana', { n: primeras(est.lic).length, p: da(...primeras(est.lic)) }) : t('planDia', { n: rato(i, n!) })}</Tx>
+        <Tx t={24} p="g" c={x === null || x < 0 ? C.tinta : C.verde} style={{ marginTop: 4 }}>{x === null || x < 0 ? t('fecha') : x === 0 ? t('examenHoy') : x === 1 ? t('examenManana') : t('examenEn', { n: x })}</Tx><Tx t={x === null || x < 0 ? 15.5 : 18} p={x === null || x < 0 ? 'n' : 'm'} c={x === null || x < 0 ? C.gris : C.tinta} style={{ marginTop: 4, marginBottom: 10, minHeight: 46 }}>{x === null || x < 0 ? t('fechaSub') : x === 0 ? t('planHoy') : x === 1 && puntos(est.mem, est.lic, hoy) >= da(...primeras(est.lic)) ? t('planHoy') : x === 1 ? t('planManana', { n: primeras(est.lic).length, p: da(...primeras(est.lic)) }) : t('planDia', { n: rato(i, n!) })}</Tx>
         <Calendario v={est.examen} i={i} alElegir={(examen) => cambiar((y) => ({ ...y, examen }))} />
         {est.examen && <Pressable testID="fecha-examen-borrar" accessibilityRole="button" onPress={() => cambiar((y) => ({ ...y, examen: null }))} style={{ minHeight: 48, justifyContent: 'center' }}><Tx t={16} p="m" c={C.rojo}>{t('borrarFecha')}</Tx></Pressable>}
       </ScrollView></View>

@@ -75,7 +75,7 @@ export const elegida = (it: Item, d: Dicho, i: Idioma): string | null => (it.f =
 export const porque = (it: Item, i: Idioma): string => it.f === 'texto' ? it.txt[i][2] : it.f === 'senal' ? senal(it.senal).h[i] : it.f === 'cruce' ? it.c[i][1] : it.f === 'velo' ? it.v[i][1] : it.k[i][1];
 /** La respuesta correcta en pocas palabras. */
 export const correcta = (it: Item, i: Idioma): string => it.f === 'texto' ? it.txt[i][1][0] : it.f === 'senal' ? (MANDA[it.senal]?.[i][0] ?? senal(it.senal).n[i]) : it.f === 'cruce' ? (it.c.orden.length > 1 ? tx(i, 'orden', { n: it.c.orden.join(', ') }) : it.c.orden[0]) : it.f === 'velo' ? `${it.v.r} km/h` : 'ABC'[it.k.lugares.indexOf('libre')];
-export const enunciado = (it: Item, i: Idioma): string => it.f === 'texto' ? it.txt[i][0] : it.f === 'senal' ? senal(it.senal).n[i] : it.f === 'cruce' ? it.c[i][0] : it.f === 'velo' ? it.v[i][0] : it.k[i][0];
+export const enunciado = (it: Item, i: Idioma, otra = false): string => it.f === 'texto' ? (otra && i === 'es' && OTRAS[it.id]) || it.txt[i][0] : it.f === 'senal' ? senal(it.senal).n[i] : it.f === 'cruce' ? it.c[i][0] : it.f === 'velo' ? it.v[i][0] : it.k[i][0];
 const e = StyleSheet.create({
   pre: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 14 },
   rotulo: { flexGrow: 1, margin: 8, marginBottom: 0, backgroundColor: C.verde, borderRadius: 14, padding: 5 }, filo: { flexGrow: 1, borderWidth: 2, borderColor: 'rgba(255,255,255,.92)', borderRadius: 10, paddingHorizontal: 18, justifyContent: 'center' }, dibujo: { alignItems: 'center', alignSelf: 'center', backgroundColor: '#EEF2EF', borderRadius: 10, paddingHorizontal: 22, paddingVertical: 10, marginBottom: 16 },
