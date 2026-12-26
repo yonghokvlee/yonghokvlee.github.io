@@ -1,0 +1,55 @@
+appId: com.yonghokvlee.moldecabal
+---
+- launchApp: {clearState: true}
+- extendedWaitUntil: {visible: "Saltar|Skip", timeout: 60000}
+- takeScreenshot: 0-intro
+- tapOn: {text: "Español", retryTapIfNoChange: true} # el emulador a veces pierde el primer toque
+- extendedWaitUntil: {visible: "Saltar", timeout: 30000}
+- tapOn: {text: "Saltar", retryTapIfNoChange: true}
+- extendedWaitUntil: {visible: "¿Qué va a coser?.*", timeout: 60000}
+- tapOn: "Ajustes"
+- tapOn: "Centímetros"
+- tapOn: "Listo"
+- takeScreenshot: 1-inicio
+- scrollUntilVisible: {element: "Camisa escolar.*", direction: DOWN}
+- tapOn: "Camisa escolar.*"
+- extendedWaitUntil: {visible: "Poner medidas", timeout: 60000}
+- takeScreenshot: 2-camisa
+- tapOn: "Guardar"
+- tapOn: "Nombre de la persona"
+- inputText: "Sofia"
+- pressKey: Enter
+- extendedWaitUntil: {visible: ".*Sofia.*", timeout: 10000}
+- waitForAnimationToEnd
+- tapOn: "Poner medidas"
+- waitForAnimationToEnd
+- takeScreenshot: 2b-medida
+- tapOn: {text: "Pecho.*"}
+- eraseText: 6
+- inputText: "72"
+- hideKeyboard
+- extendedWaitUntil: {visible: "Sacar el molde", timeout: 10000}
+- tapOn: "Sacar el molde"
+- tapOn: "Imprimir en hojas.*"
+- extendedWaitUntil: {visible: ".*hojas del molde.*", timeout: 10000}
+- takeScreenshot: 3-hojas
+- tapOn: ".*La línea no midió eso.*"
+- extendedWaitUntil: {visible: "1. Imprima una hoja.*", timeout: 10000}
+- tapOn: {text: "Imprimir", index: 0}
+- extendedWaitUntil: {visible: ".*(Save as PDF|Select a printer|Paper size|Copies).*", timeout: 30000}
+- takeScreenshot: 3-dialogo-impresion
+- back
+- extendedWaitUntil: {visible: "1. Imprima una hoja.*", timeout: 15000}
+- tapOn: "Ya la tengo impresa"
+- tapOn: "Sí, mide 15.0 cm"
+- tapOn: "Sí, mide 20.0 cm"
+- extendedWaitUntil: {visible: ".*Cabal.*", timeout: 10000}
+- takeScreenshot: 4-medida
+- tapOn: "Seguir"
+- tapOn: "Enviar"
+- waitForAnimationToEnd
+- takeScreenshot: 5-enviar
+- stopApp
+- launchApp
+- extendedWaitUntil: {visible: ".*Sofia.*", timeout: 60000}
+- takeScreenshot: 6-guardado
