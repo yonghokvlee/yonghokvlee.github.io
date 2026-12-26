@@ -1,7 +1,7 @@
 // Lo que pasa después de cortar: cuánto tiene que medir la prenda cosida, qué se corrige al probarla
 // y cuánto se agranda el molde si la tela encoge.
 import { largo, caja } from './geom.js';
-import { hiloRect, PRENDAS, TORSO } from './moldes.js';
+import { hiloRect, medidasDe, TORSO } from './moldes.js';
 
 const lado = (p, n) => p.lados.filter(l => l.n === n).reduce((s, l) => s + largo(l.p), 0);
 function anchoEn(p, y) { // de orilla a orilla de la línea de coser, a la altura y
@@ -18,13 +18,13 @@ export function terminadas(prenda, r, m) {
   if (TORSO.includes(prenda)) {
     const axila = p => Math.max(...p.lados.find(l => l.n === 'sisa').p.map(q => q[0]));
     pon('tPecho', Math.max(2 * (axila(F) + axila(B) - (e.tabla || 0)), e.enBusto || 0));
-    pon('tCintura', e.cinturaTotal || e.enCintura);
+    pon('tCintura', e.cinturaTotal || e.enCintura); pon('tCadera', e.enCadera);
     const ru = p => Math.max(...(p.lados.find(l => l.n === 'ruedo')?.p || [[0]]).map(q => q[0]));
     if (F.lados.some(l => l.n === 'ruedo') && !banda) pon('tRuedo', 2 * (ru(F) + ru(B) - (e.tabla || 0)));
     pon('tHombro', lado(F, 'hombro'));
     if (M) { pon('tManga', Math.max(...M.costura.map(q => q[1])) + (puno ? puno.h / 2 - mc : 0)); pon('tBrazo', M.ancho); }
     const bajo = Math.max(...B.costura.filter(q => q[0] < 1).map(q => q[1])), nuca = Math.min(...B.costura.filter(q => q[0] < 1).map(q => q[1]));
-    pon('tLargo', bajo - nuca + (e.alCanesu || 0) + bajoBanda + (['vestido', 'jumper'].includes(prenda) ? m.largo * 10 : 0));
+    pon('tLargo', bajo - nuca + (e.alCanesu || 0) + bajoBanda + (['vestido', 'vestidoRecto', 'jumper'].includes(prenda) ? m.largo * 10 : 0));
     return S;
   }
   if (prenda === 'gabacha') { const p = e.piezas[0], y = p.costura.map(q => q[1]); pon('tPeto', 2 * p.lados.find(l => l.n === 'arriba').p.at(-1)[0]); pon('tAncho', 2 * Math.max(...p.costura.map(q => q[0]))); pon('tLargoTotal', Math.max(...y) - Math.min(...y)); return S; }
@@ -41,13 +41,14 @@ export function terminadas(prenda, r, m) {
   if (prenda === 'faldaRecta') { pon('tCadera', 2 * Math.max(...[F, B].map(p => Math.max(...p.costura.map(q => q[0])))) * 2); pon('tRuedo', 2 * (lado(F, 'ruedo') + lado(B, 'ruedo'))); }
   if (prenda === 'circular') { const c = e.piezas[0]; pon('tCinturaSin', e.base); pon('tRuedo', lado(c, 'ruedo') * 2 * c.copias); }
   if (prenda === 'faldaElastico') { const q = R('panelFalda'); pon('tRuedo', (q.w - 2 * mc) * q.copias); }
+  if (prenda === 'faldaPisos') { const q = e.rects.at(-1); pon('tRuedo', (q.w - 2 * mc) * q.copias); }
   if (e.pal) pon('tRuedo', e.pal.n * e.pal.vis);
   pon('tLargoFalda', m.largo * 10); return S;
 }
 
 // Lo que se siente al probar la tela barata y qué medida del molde lo corrige: [medida, señal, cuánto se propone en cm]
 const SENALES = [['pecho', 1, 2], ['pecho', -1, 2], ['espalda', -1, 1], ['espalda', 1, 1], ['cuello', 1, 1], ['cuello', -1, 1], ['altoBusto', 1, 1], ['altoBusto', -1, 1], ['panza', 1, 2], ['cintura', 1, 2], ['cintura', -1, 2], ['cadera', 1, 2], ['cadera', -1, 2], ['tiro', 1, 1], ['tiro', -1, 1], ['talle', 1, 1], ['talle', -1, 1], ['manga', 1, 1], ['manga', -1, 1], ['largo', 1, 2], ['largo', -1, 2]];
-export const senales = prenda => SENALES.filter(([k]) => PRENDAS[prenda].medidas.includes(k));
+export const senales = (prenda, o) => { const M = medidasDe(prenda, o); return SENALES.filter(([k]) => M.includes(k)); };
 
 // Qué piezas cambiaron y hay que volver a cortar
 export function cambiadas(a, b) {

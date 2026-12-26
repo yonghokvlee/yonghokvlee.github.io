@@ -16,7 +16,7 @@ export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {
   // borde derecho de una pieza sobre el doblez, de arriba a abajo
   const borde = (p, ns) => ns.flatMap(n => de(p, n));
   if (TORSO.includes(prenda)) {
-    const f = P('delantero'), mg = P('manga'), esc = de(f, 'escote').filter(q => q[0] >= 0), sisa = de(f, 'sisa'), z = prenda === 'blusa' || prenda === 'basico' ? P('trasero') : f, cos = de(z, 'costado'), bajo = z.lados.find(l => l.n === 'ruedo' || l.n === 'cintura').p.map(q => [Math.max(0, q[0]), q[1]]);
+    const f = P('delantero'), mg = P('manga'), esc = de(f, 'escote').filter(q => q[0] >= 0), sisa = de(f, 'sisa'), z = ['blusa', 'basico', 'vestidoRecto'].includes(prenda) ? P('trasero') : f, cos = de(z, 'costado'), bajo = z.lados.find(l => l.n === 'ruedo' || l.n === 'cintura').p.map(q => [Math.max(0, q[0]), q[1]]);
     if (mg) {
       const cab = de(mg, 'sisa'), T = cab[cab.length - 1], Sh = sisa[0], U = sisa[sisa.length - 1], [wb, lar] = de(mg, 'ruedo')[0], largaM = lar > T[1] * 2.6;
       // la manga cae desde la punta del hombro: el doblez queda afuera y la costura, detrás del cuerpo
@@ -37,11 +37,15 @@ export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {
       if (!zip) for (const s of [1, -1]) C.push(lin([[s * n * 0.42, fd - 6], [s * n * 0.5, fd + 58], [s * n * 0.46, fd + 96]])); } else { const a = r.rects.find(q => q.id === 'cuelloAlto').h / 2 - 8, n = esc.at(-1)[0], t = esc.map(([x, y], i) => [x * 0.93, y - a * (0.95 + 0.25 * i / (esc.length - 1))]); F.push({ d: pol([...tira(esc), ...tira(t).reverse()]), g: 0, som: 1 }, { d: pol([...tira(t), [0, t.at(-1)[1] - 6]]), g: 0, som: 3 }); pts.push([0, -a * 1.2]); for (let i = -4; i <= 4; i++) if (i) { const x = n * i / 4.6, q = esc.reduce((u, v) => Math.abs(v[0] - Math.abs(x)) < Math.abs(u[0] - Math.abs(x)) ? v : u); C.push(lin([[x, q[1] - 5], [x * 0.94, q[1] - a + 4]])); } }
       if (zip) { const y0 = esc[0][1] - (P('capucha') ? 0 : r.rects.find(q => q.id === 'cuelloAlto').h / 2 - 12); C.push(lin([[-5, y0], [-5, yb + h]]), lin([[5, y0], [5, yb + h]]), lin([[0, y0], [0, yb + h]]), lin([[-4, y0 + 8], [4, y0 + 8], [3, y0 + 34], [-3, y0 + 34], [-4, y0 + 8]])); S.push(lin([[12, esc[0][1] + 4], [12, yb]]), lin([[-12, esc[0][1] + 4], [-12, yb]])); }
     }
-    if (prenda === 'basico' || prenda === 'jumper') for (const { p: [a, q, b] } of f.marcas.filter(k => k.t === 'pinza')) for (const s of [1, -1]) C.push(lin([[s * (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 > yb ? yb : (a[1] + b[1]) / 2], [s * q[0], q[1]]]));
+    if (['basico', 'jumper', 'vestidoRecto'].includes(prenda)) for (const { p: [a, q, b] } of f.marcas.filter(k => k.t === 'pinza')) for (const s of [1, -1]) C.push(lin([[s * Math.min((a[0] + b[0]) / 2, cos[0][0] - 4), (a[1] + b[1]) / 2 > yb ? yb : (a[1] + b[1]) / 2], [s * q[0], q[1]]]));
     if (prenda === 'jumper') {
       const n = Math.round(r.pal.n / 2), wc = cos.at(-1)[0], wf = Math.max(wc * 1.25, wc + M.largo * 0.16), l = M.largo, y = k => yb - 4 * Math.abs(k), y2 = k => yb + l * (1 - 0.035 * k * k), fa = doble([[0, yb], [wc, yb - 4], ...[1, 0.75, 0.5, 0.25, 0].map(k => [wf * k, y2(k)])]); F.push({ d: pol(fa), g: 0 }); pts.push(...fa);
       for (let i = 0; i < n; i++) { const k = i / n * 2 - 1, k2 = (i + 0.62) / n * 2 - 1; if (i) C.push(lin([[wc * k, y(k)], [wf * k, y2(k)]])); F.push({ d: pol([[wc * k, y(k)], [wf * k, y2(k)], [wf * k2, y2(k2)]]), sombra: 1 }); }
       C.push(lin([[-wc, yb - 4], [0, yb], [wc, yb - 4]]));
+    } else if (prenda === 'vestidoRecto') {
+      const q = P('faldaTrasera'), cc = de(q, 'costado'), x0 = cc[0][0], y0 = cc[0][1], wc = cos.at(-1)[0] - 6, k = Math.max(1, (cc.at(-1)[0] + de(P('faldaDelantera'), 'costado').at(-1)[0]) / 2 / wc), xq = cc.at(-1)[0], lado = cc.map(([x, y]) => [wc + (x - x0) / Math.max(1, xq - x0) * wc * (k - 1) * 0.92, yb - 5 + y - y0]), fin = lado.at(-1);
+      const fa = doble([[0, yb], ...lado, [0, fin[1] + 3]]); F.push({ d: pol(fa), g: 0 }); pts.push(...fa); S.push(lin([[-fin[0] + 3, fin[1] - 30], [fin[0] - 3, fin[1] - 30]])); C.push(lin([[-wc, yb - 5], [0, yb], [wc, yb - 5]]));
+      for (const { p: [a, z, b] } of P('faldaDelantera').marcas.filter(k => k.t === 'pinza')) for (const s of [1, -1]) C.push(lin([[s * (a[0] + b[0]) / 2, yb], [s * z[0], yb + z[1]]]));
     } else if (prenda === 'vestido') {
       const q = r.rects.find(x => x.id === 'panelFalda'), wc = cos[1][0], wf = Math.min(q.w * 0.42, wc * 1.95), l = M.largo;
       const fa = doble([[0, yb - 1], [wc, yb - 4], [wf, yb + l * 0.96], [wf * 0.7, yb + l * 0.985], [wf * 0.35, yb + l], [0, yb + l]]); F.push({ d: pol(fa), g: 0 }); pts.push(...fa);
@@ -82,6 +86,14 @@ export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {
     F.push({ d: pol(full), g: 0 }); pts.push(...full, [0, -t * 1.7], [w + 60, by], [-w - 60, by]);
     for (const s of [1, -1]) F.push({ d: `M${s * w} ${by + 2}q${s * 34} 6 ${s * 58} 70l${s * -16} 4q${s * -12}-46 ${s * -42}-52Z`, g: 0 });
     const k = p.marcas[0].p, bo = k[1][0], y0 = k[0][1], y1 = k[2][1]; F.push({ d: pol([[-bo, y0], [bo, y0], [bo, y1], [-bo, y1]]), g: 0 }); S.push(lin([[-bo, y0 + 14], [bo, y0 + 14]]), lin([[0, y0 + 14], [0, y1]]), lin([[-w + 8, b.y1 - 26], [w - 8, b.y1 - 26]]));
+  } else if (prenda === 'faldaPisos') {
+    const w0 = (M.cintura + 10) / 4, h = 35; let y = h, w = w0; pts.push([0, 0]);
+    r.alturas.forEach((al, i) => { // cada piso sale fruncido de la costura del de arriba
+      const w1 = Math.max(w + al * 0.3, i ? 0 : (M.cadera + 60) / 4), n = 5 + i * 3, bajo = Array.from({ length: 49 }, (_, j) => { const k = 1 - j / 24; return [w1 * k, y + al * (1 - 0.03 * k * k) + 3 * Math.sin(k * Math.PI * n)]; }), a = [[-w, y - 1], [w, y - 1], ...bajo];
+      F.push({ d: pol(a), g: 0 }); pts.push(...a); for (let j = 1 - n; j < n; j++) { const b = Math.abs(j), k = Math.sign(j) * (b - 0.3 * (b % 2)) / n; C.push(lin([[w * k, y + 3], [w * k + (w1 - w) * k * 0.4, y + al * (0.2 + 0.12 * (b * 7 % 3))]])); }
+      if (i === r.alturas.length - 1) S.push(lin(bajo.map(([x, z]) => [x * 0.99, z - 26]))); y += al * 0.985; w = w1 * 0.985;
+    });
+    F.push({ d: pol([[-w0, 0], [w0, 0], [w0, h], [-w0, h]]), g: 0, som: 1 }); for (let i = -8; i <= 8; i++) C.push(lin([[w0 * i / 8.6, 5], [w0 * i / 8.6, h - 5]]));
   } else {
     // faldas
     const cin = (M.cintura + 10) / 2, l = M.largo, cad = (M.cadera + 40) / 2; let ruedo, med = 35;

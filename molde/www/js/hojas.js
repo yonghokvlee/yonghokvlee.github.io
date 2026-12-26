@@ -78,6 +78,7 @@ function dondeAlargar(p) {
   const en = y => { const xs = [], P = p.costura; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; if ((a[1] > y) !== (b[1] > y)) xs.push(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])); } return [[Math.min(...xs), y], [Math.max(...xs), y]]; };
   return (piel ? [0.28, 0.72, 0.8, 0.2] : [0.5, 0.62, 0.72, 0.38, 0.8]).map(k => en(y0 + (y1 - y0) * k));
 }
+const dentroDe = (q, P) => { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > q[1]) !== (P[j][1] > q[1]) && q[0] < (P[j][0] - P[i][0]) * (q[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) d = !d; return d; };
 function dibujarPieza(D, l, T, datos, cel, cual) {
   const info = l.p.capas ? '' : l.p.talla || datos.info, mv = mover(l), p = l.p, M = a => a.map(mv);
   const fle = (a, b) => { const an = Math.atan2(b[1] - a[1], b[0] - a[0]); for (const k of [2.7, -2.7]) D.linea([b, [b[0] + 5 * Math.cos(an + k), b[1] + 5 * Math.sin(an + k)]], { g: 0.5 }); };
@@ -103,14 +104,14 @@ function dibujarPieza(D, l, T, datos, cel, cual) {
   const [h0, h1] = M(p.hilo); D.linea([h0, h1], { g: 0.5 }); fle(h0, h1); fle(h1, h0);
   // Rótulo junto al hilo, siempre dentro de la pieza
   let an = Math.atan2(h1[1] - h0[1], h1[0] - h0[0]); if (Math.abs(an) > Math.PI / 2 + 0.01) an += Math.PI; if (p.centro) an = l.g ? Math.PI / 2 : 0;
-  const len = Math.hypot(h1[0] - h0[0], h1[1] - h0[1]);
+  const len = Math.min(p.centro ? 110 : 1e9, Math.hypot(h1[0] - h0[0], h1[1] - h0[1]));
   const lin = [T.pieza(p.id), `${T.t('cortar')} ${p.copias}${p.yForro ? ` + ${p.copias} ${T.t('deForroF')}` : deForro(p) ? ' ' + T.t(p.id === 'forroDelantero' ? 'deForroF' : 'deForro') : ''}${p.doblez ? ' · ' + T.t('enDoblez') : ''}`, info, [datos.prenda, cual && T.t('piezaDe').replace('{a}', cual[0]).replace('{b}', cual[1]), datos.costura, datos.fecha].filter(Boolean).join(' · ')].filter(Boolean);
   const tira = Math.min(p.caja.w, p.caja.h) < 45 || p.id === 'guiaPaletones'; if (tira) lin.splice(0, lin.length, lin.slice(0, info ? 3 : 2).join(' · ')); // en una tira angosta, todo en un renglón
   let tam = Math.min(tira ? 3.4 : 7, len / 6); const larga = !tira && lin.length > 2 && lin.at(-1).includes(' · ') ? lin.length - 1 : -1; for (const [i, s] of lin.entries()) if (i !== larga) tam = Math.min(tam, tam * Math.max(len, 60) * 0.94 / Math.max(D.d.ancho(s, tam, true), 1)); tam = Math.max(2.6, tam);
   const chica = larga < 0 ? 1 : Math.min(1, Math.max(len, 60) * 0.94 / Math.max(D.d.ancho(lin[larga], tam * 0.8, false), 1)), alt = i => i ? tam * 0.8 * (i === larga ? Math.max(chica, 2 / (tam * 0.8)) : 1) : tam; // el renglón de datos se achica solo
   let fuera = [0, 0];
   { // el rótulo no debe pisar la línea de coser: en piezas angostas o inclinadas se corre a un lado y, si no basta, se achica
-    const P = M(p.costura), u = [Math.cos(an), Math.sin(an)], v = [-u[1], u[0]], c = p.centro ? mv(p.centro) : [(h0[0] + h1[0]) / 2, (h0[1] + h1[1]) / 2], dentro = q => { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > q[1]) !== (P[j][1] > q[1]) && q[0] < (P[j][0] - P[i][0]) * (q[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) d = !d; return d; };
+    const P = M(p.costura), u = [Math.cos(an), Math.sin(an)], v = [-u[1], u[0]], c = p.centro ? mv(p.centro) : [(h0[0] + h1[0]) / 2, (h0[1] + h1[1]) / 2], dentro = q => dentroDe(q, P);
     const cabe = () => lin.every((s, i) => { const g = D.d.ancho(s, alt(i), !i) / 2, k = i ? tam * (0.55 + i * 0.95) : -tam * 0.45; return [-g, 0, g].every(a => [k - tam * 0.7, k].every(b => dentro([c[0] + fuera[0] + u[0] * a + v[0] * b, c[1] + fuera[1] + u[1] * a + v[1] * b]))); });
     const halla = () => [0, 3.2, -3.2, 4.5, -4.5, 6, -6, 8, -8].some(k => [0, 12, -12, 24, -24, 40, -40, 60, -60].some(d => { fuera = [u[0] * d + v[0] * k * tam, u[1] * d + v[1] * k * tam]; return cabe(); }));
     while (!halla() && tam > 2.6) tam *= 0.92;
@@ -118,8 +119,10 @@ function dibujarPieza(D, l, T, datos, cel, cual) {
   }
   // el rótulo se corre a lo largo del hilo para caer completo en una sola hoja
   const n = [-Math.sin(an), Math.cos(an)], lg = Math.max(...lin.map((s, i) => D.d.ancho(s, alt(i), !i))) / 2 + 2, en = k => [h0[0] + (h1[0] - h0[0]) * k, h0[1] + (h1[1] - h0[1]) * k], junto = q => { const e = [-lg, lg].flatMap(a => [-tam * 1.5, tam * 3].map(b => [q[0] + Math.cos(an) * a + n[0] * b, q[1] + Math.sin(an) * a + n[1] * b])); return [0, 1].every(j => { const v = e.map(z => Math.floor(z[j] / cel[j])); return v.every(x => x === v[0]); }); };
-  let m = p.centro ? mv(p.centro) : en(0.5); if (cel && p.centro) { const c = m, C = M(p.costura), cl = caja(C); for (const d of [0, 15, -15, 30, -30, 45, -45, 60, -60]) { const q = [c[0] + Math.cos(an) * d, c[1] + Math.sin(an) * d]; if (junto([q[0] + fuera[0], q[1] + fuera[1]]) && [0, 1].every(j => Math.abs(Math.cos(an - j * Math.PI / 2)) < 0.5 || (q[j] - lg > [cl.x0, cl.y0][j] + 6 && q[j] + lg < [cl.x1, cl.y1][j] - 6))) { m = q; break; } } }
+  let m = p.centro ? mv(p.centro) : en(0.5); if (cel && p.centro) { const c = m, C = M(p.costura), cl = caja(C); for (const d of [0, 15, -15, 30, -30, 45, -45, 60, -60]) { const q = [c[0] + Math.cos(an) * d, c[1] + Math.sin(an) * d]; if (junto([q[0] + fuera[0], q[1] + fuera[1]]) && [0, 1].every(j => Math.abs(Math.cos(an - j * Math.PI / 2)) < 0.5 || (q[j] - lg > [cl.x0, cl.y0][j] + 3 && q[j] + lg < [cl.x1, cl.y1][j] - 3))) { m = q; break; } } }
   if (cel && !p.centro) for (const d of [0, 0.06, -0.06, 0.12, -0.12, 0.18, -0.18, 0.24, -0.24, 0.3, -0.3]) if (junto(en(0.5 + d))) { m = en(0.5 + d); break; }
+  if (cel && !p.centro && !junto(m)) { const P = M(p.costura), sale = q => [-lg - 3, 0, lg + 3].some(a => [-tam * 1.6, tam * 4].some(b => !dentroDe([q[0] + Math.cos(an) * a + n[0] * b, q[1] + Math.sin(an) * a + n[1] * b], P))); // o a un lado del hilo
+    busca: for (const k of [25, -25, 45, -45, 65, -65, 85, -85]) for (const d of [0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3]) { const e = en(0.5 + d), q = [e[0] + n[0] * k, e[1] + n[1] * k]; if (junto(q) && !sale(q)) { m = q; break busca; } } }
   m = [m[0] + fuera[0], m[1] + fuera[1]]; lin.forEach((s, i) => { const k = i === 0 ? -tam * 0.45 : tam * (0.55 + i * 0.95); D.texto(s, m[0] + n[0] * k, m[1] + n[1] * k, alt(i), { negrita: !i, centro: true, ang: an }); });
   if (!tira && !p.centro) { // el renglón de alargar no cruza el rótulo
     const y0 = l.g ? m[0] : m[1], hechos = [], pants = p.lados.some(z => z.n === 'entrepierna'), alto = lg + 7;

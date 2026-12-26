@@ -1,4 +1,4 @@
-import { ORDEN, DEL_CUELLO, PRENDAS, TIPOS, TALLAS, crear, medidasIniciales, segunMedidas, avisos, chocan, tela, dibujoTela, puntos, deForro, hiloRect, RANGO, COSTURAS, conRegla, enPapel } from './moldes.js';
+import { medidasDe, ORDEN, DEL_CUELLO, PRENDAS, TIPOS, TALLAS, crear, medidasIniciales, segunMedidas, avisos, chocan, tela, dibujoTela, puntos, deForro, hiloRect, RANGO, COSTURAS, conRegla, enPapel } from './moldes.js';
 import { caja, lineaDeCoser } from './geom.js';
 import { repartir, pdfMolde, pdfPrueba, pdfPliego, juntar, escalaDe, escalaValida, mapa, PRUEBA } from './hojas.js';
 import { cambioContorno, aplicar, asas, cabe, cerca, descuadres, emparejar, enLado, hay, libre, medida, mitades, partir, TOPE } from './ajuste.js';
@@ -287,7 +287,7 @@ function prenda() {
   montarTira();
 }
 // La cinta va debajo de la prenda: se desliza y la prenda cambia en el momento
-const claves = () => [P.tipo === 'nino' ? 'estatura' : 'talla', ...PRENDAS[P.prenda].medidas];
+const claves = () => [P.tipo === 'nino' ? 'estatura' : 'talla', ...medidasDe(P.prenda, P.o)];
 const valorDe = k => k === 'estatura' ? estTxt(P.v) : k === 'talla' ? (P.medidas.length ? t('aMedida') : P.v) : med(P.m[k]);
 function tiraMedidas() {
   if (!claves().includes(P.mide)) P.mide = claves()[0];
@@ -307,7 +307,7 @@ const leeNum = s => { const F = { '⅛': '1/8', '¼': '1/4', '⅜': '3/8', '½':
 // Las medidas se escriben todas en una pantalla, en el orden en que se toman. El dibujo de arriba sigue a la casilla.
 const enCampo = cm => G.un === 'in' ? Math.round(cm / 2.54 * 8) / 8 : Math.round(cm * 10) / 10;
 function medidas() {
-  const ks = PRENDAS[P.prenda].medidas, mia = k => P.medidas.includes(k);
+  const ks = medidasDe(P.prenda, P.o), mia = k => P.medidas.includes(k);
   app.className = 'detalle';
   app.innerHTML = cab(t('medidas')) + `<div class="toma"><div id="fig"></div><p id="ay"></p></div><div class="meds">${P.tipo === 'nino' ? `<label class="med mia"><span>${t('estatura')}<small>${edadTxt(P.v)}</small></span><input id="est" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="${num(P.v)}"><i>${G.un}</i></label><p class="nm" id="nEst"></p>` : ''}${ks.map(k => `<label class="med" data-k="${k}"><span>${t(k)}<small></small></span><input data-med="${k}" inputmode="decimal" enterkeyhint="${k === ks.at(-1) ? 'done' : 'next'}" autocomplete="off" value="${num(P.m[k])}"><i>${G.un}</i></label><p class="nm" data-n="${k}"></p>`).join('')}</div><div id="avs"></div><p class="intro">${t(P.prenda === 'licra' ? 'deCuerpoLicra' : 'deCuerpo')}</p>
   <footer><button class="pri" data-a="sacar">${t('sacar')}</button></footer>`;
@@ -344,7 +344,7 @@ function salida() {
   if (quePedir()) return trazo();
   app.className = 'detalle';
   const op = (a, x, y, i) => `<button class="opcion" data-a="${a}">${ic(i)}<span><b>${t(x)}</b><small>${y}</small></span></button>`;
-  const faltan = PRENDAS[P.prenda].medidas.filter(k => !P.medidas.includes(k));
+  const faltan = medidasDe(P.prenda, P.o).filter(k => !P.medidas.includes(k));
   app.innerHTML = cab(tituloDe(P)) + `<h2>${t('comoSacar')}</h2><p class="ojea">${t('probar')}</p>${faltan.length ? `<p class="ojea">${t(P.medidas.length ? 'conTipicas' : 'todoTipico', { k: faltan.map(k => t(k).toLowerCase()).join(', '), v: quienTxt(P) })} <button class="lk" data-a="atras">${t('medirYa')}</button></p>` : ''}${franjaCambio()}${listaMano([...avisosMed().map(a => a.x), ...avisosMano()])}${!P.r.piezas.length ? `<p class="ojea">${t('soloRegla')}</p>` : ''}${P.plan.hojas.length > 14 ? `<p class="intro">${t('muchas', { n: P.plan.hojas.length })}</p>` : ''}
   ${op('irImprimir', 'imprimir', `${t('imprimirSub')}. ${nHojas(P.plan.hojas.length)}`, 'impresora')}
   ${op('irTrazo', 'trazar', t('trazarSub'), 'lapiz')}
@@ -394,7 +394,7 @@ const noCabeTela = () => { const b = ANCHOS.find(a => a > G.ancho && tela(P.r, a
 const telaTxt = () => P.metros.cabe ? t('telaLinea', { l: largoTela(), a: anchoTxt(), y: '' }) : noCabeTela();
 // Los pasos que tocan según lo escogido; `i` es su número de siempre, para no perder lo ya marcado
 const trabasDe = () => { const q = P.r.rects.find(x => x.id === 'trabas'), n = 5; return q ? [n, (q.w - 15) / n] : [0, 0]; };
-const pasosDe = () => pasos(P.prenda).map((x, i) => ({ x: (y => y[P.o.mangas === 'sin' || (['camisa', 'camisaVestir'].includes(P.prenda) && P.o.mangas === 'larga') || P.o.cuello === 'capucha' || (P.prenda === 'pantalonVestir' && P.tipo === 'nino') || (P.prenda === 'jumper' && P.tipo === 'mujer') ? 1 : 0] ?? y[0])(x.split('||')).replace('{abre}', mmT(P.r.abre || 0)).replaceAll('{mc}', mmT(P.r.mc || 10)).replaceAll('{m3}', mmT((P.r.mc || 10) + 20)).replace('{nt}', trabasDe()[0]).replace('{lt}', mmT(trabasDe()[1])), i })).filter(({ i }) => !(['pantalonVestir', 'jumper'].includes(P.prenda) && i === (P.prenda === 'jumper' ? 0 : 1) && !(P.r.entero || P.r).piezas.some(p => p.marcas.some(m => m.t === 'pinza'))) && !(P.prenda === 'pantalonVestir' && i === 5 && P.o.forro === 'sinForro') && !(P.prenda === 'camisa' && P.o.mangas !== 'larga' && (i === 5 || i === 8)) && !(P.prenda === 'camisaVestir' && ((P.o.mangas !== 'larga' && (i === 8 || i === 11)) || (P.o.espalda === 'lisa' && i === 2))));
+const pasosDe = () => pasos(P.prenda).map((x, i) => ({ x: (y => y[P.o.mangas === 'sin' || (['camisa', 'camisaVestir'].includes(P.prenda) && P.o.mangas === 'larga') || P.o.cuello === 'capucha' || (P.prenda === 'pantalonVestir' && P.tipo === 'nino') || (P.prenda === 'jumper' && P.tipo === 'mujer') ? 1 : 0] ?? y[0])(x.split('||')).replace('{abre}', mmT(P.r.abre || 0)).replaceAll('{mc}', mmT(P.r.mc || 10)).replaceAll('{m3}', mmT((P.r.mc || 10) + 20)).replace('{nt}', trabasDe()[0]).replace('{lt}', mmT(trabasDe()[1])), i })).filter(({ i }) => !(['pantalonVestir', 'jumper'].includes(P.prenda) && i === (P.prenda === 'jumper' ? 0 : 1) && !(P.r.entero || P.r).piezas.some(p => p.marcas.some(m => m.t === 'pinza'))) && !(P.prenda === 'vestidoRecto' && P.o.mangas === 'sin' && i === 6) && !(P.prenda === 'pantalonVestir' && i === 5 && P.o.forro === 'sinForro') && !(P.prenda === 'camisa' && P.o.mangas !== 'larga' && (i === 5 || i === 8)) && !(P.prenda === 'camisaVestir' && ((P.o.mangas !== 'larga' && (i === 8 || i === 11)) || (P.o.espalda === 'lisa' && i === 2))));
 const palTxt = mano => { const p = P.r.pal; return p ? [t('palU'), mano ? t('palM', { p: mmT(p.paso), a: mmT(p.vis), n: p.n }) : t('palG', { n: p.n }), t('palT', { n: p.n, m: mmT(p.orilla), a: mmT(p.vis), b: mmT(p.fondo * 2) }), t('palC', { c: mmT(p.visC) })] : []; };
 // Lo que va marcado dentro de una pieza, con el nombre que usan los pasos
 function marcasDe(p) {
@@ -460,7 +460,7 @@ const conSigno = v => (v > 0 ? '+' : '−') + med(Math.abs(v)), fitTxt = () => O
 const encTxt = () => P.enc ? t('encogeTxt', { l: P.enc[0], a: P.enc[1] }) : t('encogeNo');
 function arreglar() {
   const f = P.fit || {}, m = completas(P), z = conPrueba(P), piezas = cambiadas(armarMolde({ ...P, fit: null }, G.costura), armarMolde(P, G.costura)); app.className = 'detalle';
-  app.innerHTML = cab(t('arreglar')) + `<p class="intro">${t('arreglarAy')}</p><div class="senales">${senales(P.prenda).map(([k, s]) => { const si = Math.sign(f[k] || 0) === s; return `<button class="senal" data-a="senal" data-v="${k}:${s}" aria-pressed="${si}">${t(`s_${k}_${s}`)}</button>${si ? `<div class="mueve"><span>${t('arrCambia', { k: t(k), a: med(m[k]), b: med(z[k]) })}</span><button data-a="senalMas" data-v="${k}:-1" aria-label="${t('menos')}">−</button><output>${med(Math.abs(f[k]))}</output><button data-a="senalMas" data-v="${k}:1" aria-label="${t('mas')}">+</button></div>` : ''}`; }).join('')}</div>
+  app.innerHTML = cab(t('arreglar')) + `<p class="intro">${t('arreglarAy')}</p><div class="senales">${senales(P.prenda, P.o).map(([k, s]) => { const si = Math.sign(f[k] || 0) === s; return `<button class="senal" data-a="senal" data-v="${k}:${s}" aria-pressed="${si}">${t(`s_${k}_${s}`)}</button>${si ? `<div class="mueve"><span>${t('arrCambia', { k: t(k), a: med(m[k]), b: med(z[k]) })}</span><button data-a="senalMas" data-v="${k}:-1" aria-label="${t('menos')}">−</button><output>${med(Math.abs(f[k]))}</output><button data-a="senalMas" data-v="${k}:1" aria-label="${t('mas')}">+</button></div>` : ''}`; }).join('')}</div>
   <p class="${piezas.length ? 'ojea' : ''}" aria-live="polite">${piezas.length ? t('arrCortar', { l: piezas.map(T.pieza).join(', ').toLowerCase() }) : t('arrNada')}</p>${listaMano(avisosMano())}
   <footer><button class="pri" data-a="atras">${t(piezas.length ? 'nuevoMolde' : 'listo')}</button></footer>`;
 }
@@ -488,7 +488,7 @@ function pantTallas() {
   app.className = 'detalle';
   app.innerHTML = cab(t('tallas')) + `<h2>${t('cualesTallas')}</h2><div class="chips">${li.map(x => `<button data-a="talla1" data-v="${x}" aria-pressed="${P.sel.includes(x)}">${rotulo(x)}</button>`).join('')}</div>${propio().length ? chips('grad', ['normal', 'mia'], P.grad === 'mia' ? 'mia' : 'normal', x => t(x === 'mia' ? 'tallasP' : 'tallasT')) + `<p>${desdeMia() ? notaMia() : t('tallasNT')}</p>` : ''}
   ${con ? `<div id="mesa" class="nidos">${nido(ts)}</div><p class="ley">${ts.map((x, i) => `<span><svg viewBox="0 0 34 8" aria-hidden="true"><path class="nido n${i}" d="M0 4h34"/></svg>${x.talla}</span>`).join('')}</p>${listaMano(avisosTallas(ts))}` : ''}
-  <section><h2>${t('medCuerpo')}</h2><table><thead><tr><td></td>${ts.map(x => `<th>${x.talla} <small>${G.un}</small></th>`).join('')}</tr></thead><tbody>${PRENDAS[P.prenda].medidas.map(k => `<tr><td>${t(k)}</td>${ts.map(x => `<td>${num(x.m[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></section>
+  <section><h2>${t('medCuerpo')}</h2><table><thead><tr><td></td>${ts.map(x => `<th>${x.talla} <small>${G.un}</small></th>`).join('')}</tr></thead><tbody>${medidasDe(P.prenda, P.o).map(k => `<tr><td>${t(k)}</td>${ts.map(x => `<td>${num(x.m[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></section>
   ${secTerminada(ts)}
   ${P.r.rects.length ? `<section><h2>${t('rectas')}</h2><table><thead><tr><td></td>${ts.map(x => `<th>${x.talla} <small>${G.un}</small></th>`).join('')}</tr></thead><tbody>${P.r.rects.map((q, i) => `<tr><td>${T.pieza(q.id)}</td>${ts.map(x => `<td>${num(x.r.rects[i].w / 10)}<br><small>× ${num(x.r.rects[i].h / 10)}</small></td>`).join('')}</tr>`).join('')}</tbody></table></section>` : ''}
   ${con ? `<button class="opcion" data-a="varHojas">${ic('impresora')}<span><b>${t('imprimir')}</b><small>${t('soloCorte')}</small></span></button><button class="opcion" data-a="varPliego">${ic('pliego')}<span><b>${t('pliego')}</b><small>${t('pliegoSub', { w: anchoPliego() })}</small></span></button>` : ''}
@@ -568,7 +568,7 @@ function proyector() {
 function proyRegla() { const C = G.proy, u = G.un === 'in' ? 25.4 : 10, l = (G.un === 'in' ? 101.6 : 100) * C.k, ap = innerWidth > innerHeight * 1.15, x0 = (ap ? innerWidth - 300 : innerWidth) / 2 - l / 2, y0 = Math.max(12, innerHeight * (ap ? 0.5 : innerHeight < 700 ? 0.3 : 0.42) - l / 2); document.querySelectorAll('.cua path').forEach((e, i) => e.setAttribute('d', `M${x0 + i * u * C.k} ${y0}v${l}M${x0} ${y0 + i * u * C.k}h${l}`)); }
 addEventListener('resize', () => { if (P?.pant !== 'proyector' || !app.className.startsWith('proy')) return; const g = innerWidth > innerHeight; if (P.proy.ap !== undefined && P.proy.ap !== g && !P.proy.regla) { P.proy.regla = true; decir(t('proyGiro')); } P.proy.ap = g; proyector(); });
 
-const propio = () => { return PRENDAS[P.prenda].medidas.filter(k => P.medidas.includes(k)); };
+const propio = () => { return medidasDe(P.prenda, P.o).filter(k => P.medidas.includes(k)); };
 const claveMed = () => propio().slice(0, 3).map(k => Math.round(P.m[k] / (G.un === 'in' ? 2.54 : 1))).join('/'); // para no confundir el molde de una persona con una talla
 const infoMolde = () => { const c = claveMed(), T0 = (P.tipo === 'nino' ? `${t('estatura')} ` : '') + cuerpoTxt(P); return P.nombre ? P.nombre + (c ? ` · ${c}` : '') : c ? `${t('aMedida')} ${c}` : T0; };
 const sinQ = s => s.replace(/[⅛¼⅜½⅝¾⅞]/g, c => ' ' + { '⅛': '1/8', '¼': '1/4', '⅜': '3/8', '½': '1/2', '⅝': '5/8', '¾': '3/4', '⅞': '7/8' }[c]);
@@ -576,7 +576,7 @@ const notasFit = () => [...(P.fit && Object.keys(P.fit).length ? [t('conPrueba',
 const datosPdf = todas => ({
   prenda: tituloDe(P), costura: G.costura ? t('costuraN', { m: costuraTxt(G.costura) }) : t('sinCosturaR'),
   titulo: tituloDe(P) + (P.nombre ? ` · ${P.nombre}` : ''), control: { tit: t('terminada2'), nota: t('terminadaNota'), cab: ['', `${t('debe')} (${G.un})`, t('salio')], filas: filasT([{ r: P.r, m: P.m }]).map(f => [...f.map(sinQ), '']) }, fecha: new Date().toLocaleDateString('sv'),
-  sub: PRENDAS[P.prenda].medidas.map(k => `${t(k)} ${med(P.m[k]).replace(/[⅛¼⅜½⅝¾⅞]/g, c => ' ' + { '⅛': '1/8', '¼': '1/4', '⅜': '3/8', '½': '1/2', '⅝': '5/8', '¾': '3/4', '⅞': '7/8' }[c])}`).join(' · '), info: infoMolde().replace(/[⅛¼⅜½⅝¾⅞]/g, ''), nombre: P.nombre, tela: P.metros.cabe ? dibujoTela(P.metros) : null,
+  sub: medidasDe(P.prenda, P.o).map(k => `${t(k)} ${med(P.m[k]).replace(/[⅛¼⅜½⅝¾⅞]/g, c => ' ' + { '⅛': '1/8', '¼': '1/4', '⅜': '3/8', '½': '1/2', '⅝': '5/8', '¾': '3/4', '⅞': '7/8' }[c])}`).join(' · '), info: infoMolde().replace(/[⅛¼⅜½⅝¾⅞]/g, ''), nombre: P.nombre, tela: P.metros.cabe ? dibujoTela(P.metros) : null,
   pie: [...avisosMano(), ...(P.aj && hay(P.aj) ? [t('conCambios')] : []), ...notasFit(), incluyeTxt(), telaTxt(), ...comoDoblar(), ...P.r.rects.map(rectTxt), ...(P.r.extra.length ? [`${t('materiales')}: ${extras().join('. ')}`] : []), ...pasosDe().map((z, i) => `${i + 1}. ${z.x}`), t('probar')].map(x => x.replace(/[⅛¼⅜½⅝¾⅞]/g, c => ' ' + { '⅛': '1/8', '¼': '1/4', '⅜': '3/8', '½': '1/2', '⅝': '5/8', '¾': '3/4', '⅞': '7/8' }[c]).replace(/×/g, 'x')),
   bloques: [[t('piezas'), [...avisosMed().map(a => a.x), ...avisosMano(), ...(P.aj && hay(P.aj) ? [t('conCambios')] : []), ...notasFit(), ...(propio().length ? [] : [t('todoTipico', { v: quienTxt(P) })]), incluyeTxt(), t('probar')]], ...((todas ? [] : conR(P.r)).length ? [[t('regla'), [...conR(P.r).map(rectTxt), ...palTxt()]]] : []), ...(P.r.extra.length ? [[t('materiales'), extras()]] : []), [t('antes'), [telaTxt(), ...comoDoblar()]], [t('pasos'), pasosDe().map(z => z.x)]].map(([a, b]) => [a, b.map(x => x.replace(/[⅛¼⅜½⅝¾⅞]/g, c => ' ' + { '⅛': '1/8', '¼': '1/4', '⅜': '3/8', '½': '1/2', '⅝': '5/8', '¾': '3/4', '⅞': '7/8' }[c]).replace(/×/g, 'x'))]),
 });
