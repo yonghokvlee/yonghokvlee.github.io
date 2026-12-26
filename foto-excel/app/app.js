@@ -5,7 +5,7 @@
   const el = (tag, p, ...h) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(p || {})) if (v !== undefined && v !== null && v !== false) { if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (k === "class") e.className = v; else if (k in e && k !== "list") e[k] = v; else e.setAttribute(k, v); } e.append(...h.flat().filter((x) => x !== null && x !== undefined && x !== false)); return e; };
   const S = { leyendo: null, docs: [], sinFotos: false, lang: "es", destinos: [], destino: null, cola: [], r: null, hist: [], total: { filas: 0, celdas: 0 }, enlaces: [], trabajos: [], error: "" };
   let t = TEXTOS.de("es");
-  const poner = (...x) => { vista.replaceChildren(...x.flat().filter(Boolean)); window.scrollTo(0, 0); };
+  const poner = (...x) => { vista.replaceChildren(...x.flat().filter(Boolean)); vista.classList.toggle("con-lado", !!vista.querySelector(":scope > .lado")); for (const p of vista.querySelectorAll(".portada")) p.classList.toggle("sola", !p.querySelector(".figura")); window.scrollTo(0, 0); };
   const pieCon = (...x) => { pie.hidden = !x.length; pie.replaceChildren(el("div", { class: "ancho" }, ...x)); if (!x.length) pie.replaceChildren(); document.documentElement.style.setProperty("--pie", (x.length ? pie.offsetHeight : 0) + "px"); };
   let avisoT = 0; const aviso = (s, ms = 3500, boton) => { const a = $("aviso"); a.replaceChildren(s, ...(boton ? [el("button", { textContent: boton[0], onclick: () => { a.classList.remove("ver"); boton[1](); } })] : [])); a.classList.remove("arriba"); a.classList.toggle("toca", !!boton); a.classList.add("ver"); clearTimeout(avisoT); avisoT = setTimeout(() => a.classList.remove("ver"), ms); };
   const quitaAviso = () => $("aviso").classList.remove("ver");
@@ -74,6 +74,8 @@
   const rayar = (e, op) => { e._raya = { type: "highlight", color: getComputedStyle(document.documentElement).getPropertyValue("--marca-r").trim() || "#ffe45c", animate: !quieto(), animationDuration: 420, iterations: 1, multiline: true, padding: [1, 3], ...op }; (document.fonts?.ready || Promise.resolve()).then(() => requestAnimationFrame(() => ojo.observe(e))); return e; };
   function icono(n) { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("class", "ico"); p.setAttribute("d", ICONOS[n]); s.append(p); return s; }
   const enPc = () => matchMedia("(pointer:fine)").matches, aparato = () => t(enPc() ? "compu" : "tele");
+  // 읽기 도구가 돌지 않는 옛 브라우저에서는 사진을 찍게 한 뒤에 실패하지 않고 먼저 알린다
+  const puedeLeer = (() => { try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])) && !!new WebAssembly.Memory({ initial: 1, maximum: 1, shared: true }); } catch { return false; } })();
   function inicio() {
     S.donde = inicio; S.repite = null; atras(null); const con = S.docs.length > 0, pc = enPc();
     const foto = el("button", { id: "b-foto", class: pc ? "seg" : "gran", onclick: () => { preparar(); $("camara").click(); } }, icono("camara"), t("fotoC")), subir = el("button", { id: "b-galeria", class: pc ? "gran" : "seg", title: t("elegir"), "aria-label": t("elegir"), onclick: () => { preparar(); $("galeria").click(); } }, icono("imagen"), el("span", { textContent: t(pc ? "elegir" : "subir") }));
@@ -82,7 +84,7 @@
     const zona = pc ? el("div", { class: "zona" }, donde, subir, el("p", { class: "ayuda", textContent: t("pegue") }), carga) : null;
     const seguro = el("p", { class: "seguro" }, icono("candado"), el("span", { textContent: t("seguro", { a: aparato() }) })), enlaces = el("nav", { class: "pri" }, !con && el("button", { id: "b-muestra", class: "plano", textContent: t("muestra"), onclick: muestra }), el("button", { id: "b-como", class: "plano", textContent: t("como"), onclick: () => intro() }), el("button", { id: "b-privacidad", class: "plano", textContent: PRIVACIDAD.P[S.lang][0], onclick: privacidad }));
     // 확인하다 만 서류와 아직 안 본 사진은 한 곳에서 이어서 한다
-    const n = S.cola.length + (S.borrador ? 1 : 0), medio = n ? el("div", { class: "nota" }, el("b", { textContent: S.borrador && n === 1 ? t("borrador") : t("enCola", { n }) }), el("div", { class: "fichas" }, el("button", { id: S.borrador ? "b-seguir" : "b-cola", class: "si", textContent: t("continuar"), onclick: () => (S.borrador ? retomar() : sigueCola(S.cola.shift())) }), el("button", { id: "b-tirar", textContent: t("descartar"), onclick: (e) => { const b = e.currentTarget; if (n > 1 && !b.dataset.si) { b.dataset.si = 1; b.textContent = t("vaciarSi", { n }); return; } soltar(); S.cola = []; S.tanda = null; guardarCola(); inicio(); } }))) : null;
+    const n = S.cola.length + (S.borrador ? 1 : 0), medio = !puedeLeer ? el("div", { class: "nota", id: "nav-viejo" }, el("b", { textContent: t("navViejo") })) : n ? el("div", { class: "nota" }, el("b", { textContent: S.borrador && n === 1 ? t("borrador") : t("enCola", { n }) }), el("div", { class: "fichas" }, el("button", { id: S.borrador ? "b-seguir" : "b-cola", class: "si", textContent: t("continuar"), onclick: () => (S.borrador ? retomar() : sigueCola(S.cola.shift())) }), el("button", { id: "b-tirar", textContent: t("descartar"), onclick: (e) => { const b = e.currentTarget; if (n > 1 && !b.dataset.si) { b.dataset.si = 1; b.textContent = t("vaciarSi", { n }); return; } soltar(); S.cola = []; S.tanda = null; guardarCola(); inicio(); } }))) : null;
     const viejos = con ? S.hist.filter((h) => !h.doc) : S.hist, lista = viejos.length ? [el("h2", { textContent: t("recientes") }), el("ul", { class: "lista" }, viejos.slice(0, 5).map(filaHist))] : [];
     poner(con ? el("div", { class: "casa" }, el("div", { class: "ancho" }, B.resumen(), medio, zona, B.buscador()), B.archivo(), el("div", { class: "ancho" }, B.recientes(), lista, seguro, enlaces))
       : el("div", { class: "casa nueva" }, el("div", { class: "ancho" }, el("h1", { textContent: t("lema", { a: aparato() }) }), medio, zona), dibujo(), el("div", { class: "ancho" }, lista, enlaces)));
@@ -240,7 +242,7 @@
     r.original = x.m.rows.map((f) => Object.fromEntries(Object.entries(f).map(([c, v]) => [c, { raw: v.raw, text: v.text }])));
     for (const f of x.m.rows) for (const c of r.cols) comoEnFoto(f[c.c], c);
     // 같은 열에서 "1,202"와 "2773"이 섞이지 않게 천 단위 쉼표를 맞춘다
-    for (const c of r.cols) if (c.type === "number") { const v = x.m.rows.map((f) => f[c.c]).filter((y) => y && y.text); if (v.some((y) => /\d,\d{3}/.test(y.text))) for (const y of v) if (/^-?\d{4,}(\.\d+)?$/.test(y.text)) y.text = y.text.replace(/\B(?=(\d{3})+(?!\d))(?<!\.\d*)/g, ","); }
+    for (const c of r.cols) if (c.type === "number") { const v = x.m.rows.map((f) => f[c.c]).filter((y) => y && y.text); if (v.some((y) => /\d,\d{3}/.test(y.text))) for (const y of v) if (/^-?\d{4,}(\.\d+)?$/.test(y.text)) y.text = y.text.replace(/\d+/, (e) => e.replace(/\B(?=(\d{3})+(?!\d))/g, ",")); }
     return r;
   }
   // 숫자는 사진에 적힌 모양("53,822.80") 그대로 보여 줘야 눈으로 비교하기 쉽다. 값은 같다
@@ -262,7 +264,7 @@
   const filaVacia = (r, i) => { const cs = colsFila(r); return cs.length > 0 && !cs.some((c) => filasDe(r)[i][c.c].text); }; // 한 장짜리 양식처럼 모든 값이 위에 있으면 줄은 비어 있어도 된다
   const filasMal = (r) => filasDe(r).map((_, i) => i).filter((i) => dudasFila(r, i).length || filaVacia(r, i));
   // 저장하기 전에 풀어야 할 것의 수: 의심되는 칸이 남은 줄, 모든 줄에 같은 값, 안 맞는 합계, 겹친 서류, 엑셀에 없는 열
-  const faltan = (r) => filasMal(r).length + (dudasComun(r).length ? 1 : 0) + (sumasMal(r).length && !r.sumaVista ? 1 : 0) + ((duplicado(r) || yaGuardado(r)) && !r.dupVista ? 1 : 0) + (preguntaLugar(r).length ? 1 : 0) + (r.m.porCaja && r.mem.porCaja === undefined ? 1 : 0);
+  const faltan = (r) => filasMal(r).length + (dudasComun(r).length ? 1 : 0) + (sumasMal(r).length && !r.sumaVista ? 1 : 0) + ((duplicado(r) || yaGuardado(r)) && !r.dupVista ? 1 : 0) + (preguntaLugar(r).length ? 1 : 0) + (r.m.faltaCol && !r.fueraVista ? 1 : 0) + (r.m.porCaja && r.mem.porCaja === undefined ? 1 : 0);
 
   // 칸 둘레만 사진에서 오려 똑바로 보여 준다
   function recorte(qs, alto = 36, foto = S.foto) {
@@ -310,7 +312,7 @@
     if (/^(hours|extra)$/.test(TABLA.concept(c.name) || "")) for (const f of filas) if (f[c.c].flags.includes("unusual")) f[c.c].seguro = false; guardarBorrador();
   }
   // 같은 물건을 지난번에 얼마에 샀는지. 참고로만 보여 주고 확인을 더 시키지 않는다
-  const monedaDe = (r) => (r.mon ??= ARCHIVO.moneda(r.cajas.map((c) => c.text)));
+  const monedaDe = (r) => (r.mon = r.mon ?? ARCHIVO.moneda(r.cajas.map((c) => c.text)));
   function precioAntes(r, f) { if (r.muestra || !S.docs.length) return null; const de = (k) => { const c = r.cols.find((x) => TABLA.concept(x.name) === k); return c && f[c.c]?.text || ""; }, fe = r.cols.find((x) => x.type === "date"), hoy = fe && f[fe.c]?.text; return ARCHIVO.antes(S.docs, de("desc"), ARCHIVO.numero(de("price")), /^\d{4}-/.test(hoy || "") ? hoy : "", monedaDe(r), ["style", "code", "size"].map((k) => TABLA.tight(de(k))).join("|")); }
   const textoAntes = (a) => t("antesP", { v: B.plata(a.p, a.d.moneda), f: [a.d.prov, fecha(a.dia)].filter(Boolean).join(", "), c: t(a.cambio > 0 ? "subioC" : "bajoC", { n: Math.abs(a.cambio) }) });
   function celda(r, c, filas, repinta, campo) {
@@ -357,7 +359,7 @@
   const ira = (e, b) => e && e.scrollIntoView({ block: b, behavior: quieto() ? "auto" : "smooth" });
   // 다음에 볼 곳: 물어볼 것, 의심되는 줄, 마지막으로 표 전체
   function siguiente(r, i = -1) {
-    const L = filasMal(r), k = L.find((x) => x > i) ?? L[0], nota = $("lugar") || $("avisos")?.querySelector(".nota:has(.fichas)"); if (dudasComun(r).length) return ira($("comun"), "center"); if (nota && i < 0) return ira(nota, "center"); if (k !== undefined) return ira($("fila-" + k), "center"); if (nota) return ira(nota, "center"); ira($("tabla"), "start");
+    const L = filasMal(r), k = L.find((x) => x > i) ?? L[0], nota = $("lugar") || [...($("avisos")?.querySelectorAll(".nota") || [])].find((x) => x.querySelector(".fichas")); if (dudasComun(r).length) return ira($("comun"), "center"); if (nota && i < 0) return ira(nota, "center"); if (k !== undefined) return ira($("fila-" + k), "center"); if (nota) return ira(nota, "center"); ira($("tabla"), "start");
   }
   function quitarFila(r, i) { if (Date.now() - (r.quito || 0) < 600) return; r.quito = Date.now(); r.abierta = null; const [f] = r.m.rows.splice(i, 1), [o] = r.original.splice(i, 1); r.quitadas.push([i, f, o]); r.sumaVista = false; revisa(r); guardarBorrador(); pintaTodo(r); aviso(t("filaFuera", { n: i + 1 }), 7000, [t("deshacer"), () => S.r === r && $("tabla") && deshacer(r)]); }
   function deshacer(r) { const x = r.quitadas.pop(); if (!x) return; const [i, f, o] = x; r.m.rows.splice(i, 0, f); r.original.splice(i, 0, o); revisa(r); guardarBorrador(); pintaTodo(r); }
@@ -369,6 +371,8 @@
   const pintaComun = (r) => $("comun")?.replaceWith(tarjetaComun(r));
   function avisos(r) {
     const caja = el("div", { id: "avisos", class: "filas" }), nom = (c) => r.cols.find((k) => k.c === c)?.name || "";
+    // 합계가 맞아도 열이 빠질 수 있다. 표 안에 있는데 옮기지 못한 글자는 사진 조각으로 보여 준다
+    const F = r.muestra ? [] : r.m.fuera || []; if (F.length) { const vistos = F.filter((x, i) => F.findIndex((y) => y.text === x.text) === i).slice(0, 6); caja.append(el("div", { class: "nota", id: "fuera" }, el("b", { textContent: r.m.titulos?.length ? t("faltanCols", { l: r.m.titulos.join(", ") }) : t("fuera", { n: F.length }) }), r.m.titulos?.length || !S.foto ? null : el("div", { class: "trozos" }, vistos.map((x) => { const c = recorte([x.q], 26); c.setAttribute("role", "img"); c.setAttribute("aria-label", x.text); return c; })), r.m.faltaCol && !r.fueraVista ? el("div", { class: "fichas" }, r.m.cuadro ? el("button", { id: "b-cuadro", class: "si", textContent: t("traerCols"), onclick: () => { r.mem = { ...r.mem, cuadro: true }; if (r.desc.nuevo) r.desc = TABLA.nuevo(r.cajas, t("columnaN"), r.mem); rehacer(r); } }) : null, el("button", { id: "b-fuera", class: r.m.cuadro ? "" : "si", textContent: t("fueraNo"), onclick: () => { r.fueraVista = true; pintaAvisos(r); cuentaPie(r); } })) : null)); }
     const n1 = r.m.failed ? 0 : filasDe(r).filter((f) => Object.values(f).some((x) => x.ok)).length; if (n1 > 1 && !(r.m.sums || []).some((s) => s.ok && s.doc)) caja.append(el("p", { class: "cuadra" }, icono("si"), t("cuentasOk", { n: n1 })));
     const bien = (r.m.sums || []).filter((s) => s.ok && s.doc); if (bien.length > 2) caja.append(el("p", { class: "cuadra" }, icono("si"), t("sumasOk", { n: bien.length })));
     for (const s of r.m.sums || []) if (s.ok) s.doc && bien.length < 3 && caja.append(el("p", { class: "cuadra" }, icono("si"), t(s.sub ? "sumaSub" : "sumaOk", { c: nom(s.c), t: s.sub ? num(s.sub) : "", v: s.doc.toLocaleString(S.lang === "es" ? "es-GT" : S.lang, { minimumFractionDigits: Number.isInteger(s.doc) ? 0 : 2, maximumFractionDigits: 2 }) }))); else if (s.sum !== null) caja.append(el("div", { class: "nota" }, el("b", { textContent: t(s.doc === null ? "sumaNo" : "sumaMal", { c: nom(s.c), s: num(s.sum), v: num(s.doc) }) }), r.sumaVista ? null : el("div", { class: "fichas" }, el("button", { class: "si", textContent: t("sumaVi"), onclick: () => { r.sumaVista = true; pintaAvisos(r); cuentaPie(r); } }))));
@@ -420,7 +424,7 @@
   async function volverA(r) { const d = S.destinos.concat(S.enlaces).find((x) => x.id === r.cambio.id), k = ARCHIVO.tipo(r.cajas.map((c) => c.text), "es"); if (!d) return; if (k && d.tipos) d.tipos = [...new Set(d.tipos.concat(k))]; guardarDestinos(); await aOtro(r, d); }
   // 새 엑셀: 표 위에 적힌 다른 항목(담당자, 교대)도 열로 넣을 수 있게 한다
   function tambien(r) {
-    if (r.destino || r.muestra || !r.desc.nuevo) return null; const L = (r.mas ??= TABLA.rotulos(r.cajas, r.desc)); if (!L.length) return null;
+    if (r.destino || r.muestra || !r.desc.nuevo) return null; const L = (r.mas = r.mas ?? TABLA.rotulos(r.cajas, r.desc)); if (!L.length) return null;
     return el("p", { class: "tambien" }, el("span", { textContent: t("tambien", { l: L.join(", ") }) + " " }), el("button", { id: "b-mas", class: "plano", textContent: t("agregarMas"), onclick: () => { const c0 = Math.max(...r.desc.columns.map((c) => c.c)); r.desc.columns.push(...L.map((name, i) => ({ c: c0 + 1 + i, name, type: r.m.pie?.some((x) => TABLA.tight(x.nombre) === TABLA.tight(name)) ? "number" : "text" }))); rehacer(r); } }));
   }
   function rehacer(r) { const m = TABLA.map(r.cajas, r.desc, r.mem); if (!m.rows.length) return; if (S.foto && !r.muestra) blancos(m, r.desc.columns); const n = nuevaRevision({ m, desc: r.desc, cajas: r.cajas, mem: r.mem, destino: r.destino, muestra: r.muestra, pega: r.pega }); if (r.m.rows.length === m.rows.length) r.m.rows.forEach((f, i) => { for (const c of n.cols) { const x = f[c.c]; if (x && (x.tocado || x.seguro) && n.m.rows[i][c.c]) n.m.rows[i][c.c] = x; } }); revisa(n); S.r = n; guardarBorrador(); revisar(); }

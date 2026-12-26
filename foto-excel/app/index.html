@@ -18,6 +18,7 @@
 <input id="camara" type="file" accept="image/*" capture="environment" class="oculto" tabindex="-1" aria-hidden="true">
 <input id="galeria" type="file" accept="image/*,application/pdf" multiple class="oculto" tabindex="-1" aria-hidden="true">
 <input id="archivo" type="file" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="oculto" tabindex="-1" aria-hidden="true">
+<script>Element.prototype.replaceChildren||(Element.prototype.replaceChildren=function(){while(this.lastChild)this.removeChild(this.lastChild);this.append.apply(this,arguments)})</script>
 <script src="fflate.js"></script>
 <script src="xlsx.js"></script>
 <script src="tabla.js"></script>
@@ -32,5 +33,6 @@
 <script src="archivo.js"></script>
 <script src="biblioteca.js"></script>
 <script src="app.js"></script>
+<script>window.FOTOEXCEL||(document.getElementById("vista").innerHTML='<div class="ancho"><h1>Actualice su navegador</h1><p>Hoja Lista necesita una versión más nueva de Chrome, Edge o Safari.</p><p>Please update your browser.</p><p>브라우저를 업데이트해 주세요.</p></div>')</script>
 </body>
 </html>
