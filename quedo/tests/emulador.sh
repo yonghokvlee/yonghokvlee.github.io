@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # Instala el APK en el emulador y lo usa de verdad, sin internet.
 set -euo pipefail
+. tests/firme.sh
 mkdir -p pruebas; P=com.yonghokvlee.mequedo
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-# El launcher del emulador a veces se traba y su aviso tapa la app y se queda con el botón atrás. Un ANR de la app se busca abajo
-adb shell settings put global hide_error_dialogs 1; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null || true
 adb shell svc wifi disable; adb shell svc data disable; adb logcat -c
 foto() { adb exec-out screencap -p > "pruebas/$1.png"; }
 abrir() { adb shell am start -n $P/.MainActivity; sleep "$1"; PID=$(adb shell pidof $P | tr -d '\r'); adb forward tcp:9333 localabstract:webview_devtools_remote_$PID; }
