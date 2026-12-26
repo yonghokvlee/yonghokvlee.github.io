@@ -144,7 +144,7 @@ export class UI {
     const pon = () => { const e = this.poner(`<button class="dicho"><b>${nombre}</b><span></span></button>`); const s = $('span', e), t = l[i]; let k = 0; const id = setInterval(() => { k += 1; s.textContent = t.slice(0, k); if (k % 3 === 0) son('boton', { v: 0.16, tono: 7 + Math.random() * 5 }); if (k >= t.length) { clearInterval(id); jg.hablando = null; } }, cod === 'ko' ? 40 : 26);
       e.addEventListener('click', () => { if (k < t.length) { k = t.length; s.textContent = t; return; } clearInterval(id); if (++i < l.length) { jg.hablando = quien; pon(); } else fin(); }); }; pon();
   }
-  secreto(nombre, nuevo, premio = '', sombrero) { this.av.innerHTML = `<div class="sec">${sombrero && nuevo ? `<img src="${img('sombreros/' + sombrero)}" alt="">` : ''}<small>${L.secreto}</small><div class="t">${nombre}</div>${premio ? `<small>${premio}</small>` : ''}</div>`; clearTimeout(this.tA); this.tA = setTimeout(() => { this.av.innerHTML = ''; }, premio ? 3400 : 2400); }
+  secreto(nombre, nuevo, premio = '', sombrero) { this.av.innerHTML = `<div class="sec${this.juego?.m?.terminado ? ' abajo' : ''}">${sombrero && nuevo ? `<img src="${img('sombreros/' + sombrero)}" alt="">` : ''}<small>${L.secreto}</small><div class="t">${nombre}</div>${premio ? `<small>${premio}</small>` : ''}</div>`; clearTimeout(this.tA); this.tA = setTimeout(() => { this.av.innerHTML = ''; }, premio ? 3400 : 2400); }
 
   // ---- menús ----
   vuelve() { this.limpiar(); this.juego.pausa = false; }

@@ -1,4 +1,4 @@
-// node pruebas/gente.mjs [prefijo] [personas por árbol] [salida.json]
+// node pruebas/gente.mjs [prefijo o lista con comas] [personas por árbol] [salida.json]
 // 36 personas inventadas juegan los árboles: distinta puntería, reflejos, paciencia y animal. Sirve para hallar dónde se atora la gente
 // y estimar cuánto dura el juego. NO mide si es divertido: eso solo lo dice una persona de verdad.
 import { fork } from 'node:child_process'; import fs from 'node:fs'; import { cpus } from 'node:os'; import { fileURLToPath } from 'node:url';
@@ -15,7 +15,7 @@ if (process.send) {
     process.send({ id, modo: n.modo || 'normal', r });
   });
 } else {
-  const [, , pre = '', cuantos = 12, sal = '/tmp/gente.json'] = process.argv, ids = [1, 2, 3, 4, 5, 6, 7, 8].flatMap(arboles).filter((i) => i.startsWith(pre) && nivelDe(i)), todo = {};
+  const [, , pre = '', cuantos = 12, sal = '/tmp/gente.json'] = process.argv, ids = [1, 2, 3, 4, 5, 6, 7, 8].flatMap(arboles).filter((i) => (pre.includes(',') ? pre.split(',').includes(i) : i.startsWith(pre)) && nivelDe(i)), todo = {};
   const cola = ids.map((id, k) => ({ id, quienes: Array.from({ length: +cuantos }, (_, i) => (i * Math.floor(36 / cuantos) + k * 5) % 36).filter((q, i, a) => a.indexOf(q) === i) }));
   for (let k = 0, N = Math.min(cpus().length, cola.length); k < N; k++) {
     const h = fork(fileURLToPath(import.meta.url)), sigue = () => (cola.length ? h.send(cola.shift()) : h.kill());
