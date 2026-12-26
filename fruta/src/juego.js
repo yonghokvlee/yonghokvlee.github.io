@@ -18,12 +18,12 @@ export class Juego {
     app.renderer.on('resize', () => { this.escena?.medir(); this.vineta?.(); });
   }
   async abrir(id, { mundo = null } = {}) {
-    const nivel = porId[id]; await Promise.all([cargarAnimal(G.animal || 'coati'), cargarFondo(1)]);
+    const nivel = porId[id]; await Promise.all([cargarAnimal(G.animal || 'coati'), cargarFondo(nivel.region)]);
     this.cerrar();
     const m = (this.m = mundo || crearMundo(nivel, G.animal || 'coati'));
     if (nivel.tipo === 'mapa') { if (!mundo && G.mapaX) { m.j.x = G.mapaX; m.j.y = -400; } m.total = 0; for (const c of m.colg) if (c.dorada && G.doradas[id + c.i]) { c.tomado = true; c.sinBrote = true; } }
     if (nivel.tipo === 'fuga') m.total = 0;
-    this.escena = new Escena(this.app, m, { fondo: 1, guiaLarga: G.op.guia || id === 'r1a1', letra: 'Titulo' });
+    this.escena = new Escena(this.app, m, { fondo: nivel.region, guiaLarga: G.op.guia || id === 'r1a1', letra: 'Titulo' });
     if (this.escena.colg) this.escena.colg.forEach((o) => { if (nivel.tipo === 'mapa' && o.c.sinBrote) o.g.alpha = 0; });
     this.gente(); this.ambiente(); this.cuadroCara();
     this.nivel = nivel; this.pausa = false; this.resto = 0; this.fin = 0; this.pasoGuia = 0; this.tGuia = 0;

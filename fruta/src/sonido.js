@@ -1,7 +1,7 @@
 // Música y efectos con Web Audio. Los efectos cambian un poco de tono para no cansar.
 import datos from '../sonido/sonido.json';
 
-const U = import.meta.glob('../sonido/**/*.mp3', { eager: true, query: '?url', import: 'default' });
+const U = import.meta.glob('../sonido/{musica,efectos}/**/*.mp3', { eager: true, query: '?url', import: 'default' });
 const url = (a) => U['../sonido/' + a];
 let ctx, busM, busE, musica = null, quiere = null, efectos = {}, cargados = {};
 export const volumen = { musica: 1, efectos: 1 };

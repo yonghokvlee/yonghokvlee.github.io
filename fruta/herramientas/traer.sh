@@ -10,3 +10,4 @@ mkdir -p arte sonido arte-fuente
 cp -r "$O"arte/fuente/. arte-fuente/
 cp "$O"권리.md docs/derechos.md 2>/dev/null || true
 du -sh arte sonido arte-fuente
+python3 herramientas/laminas.py

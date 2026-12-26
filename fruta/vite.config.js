@@ -1,2 +1,10 @@
 import { defineConfig } from 'vite';
-export default defineConfig({ base: './', build: { target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 1500 }, server: { host: true } });
+// Nombres fijos para imágenes y sonidos: al publicar de nuevo solo cambian index.html y juego.js.
+export default defineConfig({
+  base: './', server: { host: true },
+  build: {
+    target: 'es2022', chunkSizeWarningLimit: 2500,
+    assetsInlineLimit: (ruta) => ruta.includes('/arte/'),
+    rolldownOptions: { output: { codeSplitting: false, entryFileNames: 'juego.js', assetFileNames: (a) => (/\.(mp3)$/.test(a.names[0]) ? 's/' : /\.webp$/.test(a.names[0]) ? 'i/' : '') + '[name][extname]' } },
+  },
+});

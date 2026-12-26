@@ -1,6 +1,6 @@
 // Dibuja un mundo del motor: árbol, frutas, animal, chispas y cámara.
 import { Container, Sprite, TilingSprite, Graphics, Text } from 'pixi.js';
-import { T, datos } from './cargar.js';
+import { T, datos, arbolDe } from './cargar.js';
 import { Cinta, relleno } from './malla.js';
 import { Marioneta } from './rig.js';
 import { alturaEn, balanceo, salida, trayecto, F, FRUTAS } from '../motor/mundo.js';
@@ -11,7 +11,7 @@ export const JUGO = { banana: 0xffd23f, coco: 0xfff3e0, limon: 0xb6e34a, mango: 
 
 export class Escena {
   constructor(app, mundo, op = {}) {
-    this.app = app; this.m = mundo; this.op = op; this.t = 0;
+    this.app = app; this.m = mundo; this.op = op; this.t = 0; this.z = op.fondo || 1; this.ar = arbolDe(this.z) + '/';
     const n = mundo.nivel, az = this.az = alea(n.id.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0);
     this.raiz = new Container(); app.stage.addChild(this.raiz);
     this.fondo = new Container(); this.mundo = new Container(); this.frente = new Container();
@@ -42,24 +42,24 @@ export class Escena {
       const t = T[b + n + '.webp'], s = new TilingSprite({ texture: t, width: 1000, height: t.height }); cont.addChild(s);
       this.capasF.push({ n, s, factor, y, alto: t.height });
     };
-    poner('cielo', 0.02, 0, this.fondo); poner('mar', 0.08, 0.40, this.fondo); poner('selva', 0.22, 0.34, this.fondo);
-    this.cercaA = new Container(); this.cercaB = new Container(); this.frente.addChild(this.cercaA, this.cercaB);
-    poner('cerca_abajo', 1.35, 0, this.frente);
+    if (r === 1) { poner('cielo', 0.02, 0, this.fondo); poner('mar', 0.08, 0.4, this.fondo); poner('selva', 0.22, 0.34, this.fondo); }
+    else { poner('cielo', 0.02, 0, this.fondo); poner('lejos', 0.09, 'abajo', this.fondo); poner('medio', 0.22, 'abajo', this.fondo); }
+    poner(r === 1 ? 'cerca_abajo' : 'cerca', 1.35, 0, this.frente);
   }
   armarArbol(az) {
-    const m = this.m, n = m.nivel, A = datos['arbol/arbol'].piezas; this.ramas = [];
-    this.pieza = (nombre, x, y, esc, cont, espejo) => { const p = A[nombre], s = new Sprite(T['arbol/' + p.img]); s.pivot.set(p.px, p.py); s.position.set(x, y); s.scale.set(esc * (espejo ? -1 : 1), esc); cont.addChild(s); return s; };
+    const m = this.m, n = m.nivel, A = { ...datos['arbol/arbol'].piezas, ...datos[this.ar + 'arbol'].piezas }; this.ramas = [];
+    this.pieza = (nombre, x, y, esc, cont, espejo) => { const p = A[nombre], s = new Sprite(T[this.ar + p.img] || T['arbol/' + p.img]); s.pivot.set(p.px, p.py); s.position.set(x, y); s.scale.set(esc * (espejo ? -1 : 1), esc); cont.addChild(s); return s; };
     const suelo = m.sup[0], ySuelo = (x) => alturaEn(suelo, Math.max(n.x0, Math.min(n.x1, x))) ?? 0;
     const cima = n.y0 - 500;
     // Copas lejanas: hojas grandes teñidas, para que el árbol no flote en el cielo vacío
     this.lejanas = [];
     for (let y = n.tipo === 'arbol' ? -500 : -760; y > n.y0 - 200; y -= 210) for (let k = 0; k < Math.max(2, n.ancho / 420); k++) {
       const s = this.pieza('hojas' + (1 + Math.floor(az() * 6)), az() * (n.ancho + 500) - 250, y + az() * 160, 1.9 + az() * 1.3, this.cLejos, az() > 0.5);
-      s.texture = T['arbol/lejos' + (1 + Math.floor(az() * 6))]; s.alpha = 0.8; s.rotation = az() * 6; this.lejanas.push(s);
+      s.texture = T[this.ar + 'lejos' + (1 + Math.floor(az() * 6))]; s.alpha = 0.8; s.rotation = az() * 6; this.lejanas.push(s);
     }
     for (const [tx, te] of n.troncos) {
       const y0 = ySuelo(tx), alto = n.troncoAlto || y0 - cima;
-      const t = new TilingSprite({ texture: T['arbol/tronco.webp'], width: 160, height: alto }); t.scale.set(te, 1); t.position.set(tx - 80 * te, y0 - alto + 6); t.tilePosition.y = alto % 512; this.cTronco.addChild(t);
+      const t = new TilingSprite({ texture: T[this.ar + 'tronco.webp'], width: 160, height: alto }); t.scale.set(te, 1); t.position.set(tx - 80 * te, y0 - alto + 6); t.tilePosition.y = alto % 512; this.cTronco.addChild(t);
       this.pieza('raices', tx, y0 + 10, te, this.cTronco);
     }
     const tr = (x) => n.troncos.reduce((a, b) => (Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a), n.troncos[0] || [n.ancho / 2, 1]);
@@ -68,13 +68,13 @@ export class Escena {
     for (const s of m.sup) {
       if (s.tipo === 'hongo') { const sp = this.pieza('hongo', (s.p[0][0] + s.p[1][0]) / 2, s.p[0][1] + 95, 3.1, this.cCosas); this.ramas.push({ s, hongo: sp }); continue; }
       if (s.tipo !== 'rama') continue;
-      const N = 13, c = new Cinta(T['arbol/rama.webp'], N, {}); const g = new Container(); g.addChild(c.malla); this.cRamas.addChild(g);
+      const N = 13, c = new Cinta(T[this.ar + 'rama.webp'], N, {}); const g = new Container(); g.addChild(c.malla); this.cRamas.addChild(g);
       const [a, b] = [s.p[0], s.p[s.p.length - 1]], t = tr((a[0] + b[0]) / 2), desde = t[0] < (a[0] + b[0]) / 2 ? 0 : 1;
       if (s.quiebra) c.malla.tint = 0xc9a27a;
       const r = { s, c, N, desde, g, hojas: [], cont: g, conecta: s.quiebra ? null : t }; this.ramas.push(r);
       // La raíz de la rama llega hasta el tronco aunque no se pueda pisar esa parte
       const lejos = desde ? b[0] - (t[0] - 60) : t[0] + 60 - a[0];
-      if (!s.quiebra && lejos < -10) { const nn = 8, cc = new Cinta(T['arbol/rama.webp'], nn, {}); this.cRamas.addChildAt(cc.malla, 0); r.extra = { c: cc, n: nn, x0: t[0], y0: (desde ? b[1] : a[1]) + Math.min(170, -lejos * 0.4) }; }
+      if (!s.quiebra && lejos < -10) { const nn = 8, cc = new Cinta(T[this.ar + 'rama.webp'], nn, {}); this.cRamas.addChildAt(cc.malla, 0); r.extra = { c: cc, n: nn, x0: t[0], y0: (desde ? b[1] : a[1]) + Math.min(170, -lejos * 0.4) }; }
       const punta = desde ? a : b, otro = desde ? b : a;
       const hojas = (x, y, e) => { const h = this.pieza('hojas' + (1 + Math.floor(az() * 6)), x, y, e, this.cHojas, az() > 0.5); r.hojas.push({ h, x, y, f: az() * 9 }); };
       if (!s.quiebra) { hojas(punta[0], punta[1] + 8, 0.85); hojas(otro[0], otro[1] + 26, 0.8); }
@@ -84,8 +84,8 @@ export class Escena {
     if (n.tipo === 'arbol') for (const [tx] of n.troncos) for (let i = 0; i < 12; i++) this.pieza('hojas' + (1 + (i % 6)), tx + (az() - 0.5) * 620, n.y0 - 120 - az() * 300, 1.5 + az() * 0.7, this.cHojas, az() > 0.5);
     // Suelo
     const linea = []; for (let x = n.x0 - 700; x <= n.x1 + 700; x += 32) linea.push([x, ySuelo(x)]);
-    this.cSuelo.addChild(relleno(T['arbol/tierra.webp'], linea, 900, 256));
-    const p = new Cinta(T['arbol/pasto.webp'], linea.length, { largoTex: 512 }); p.poner(linea.flat(), () => 26, () => 54, true); this.cSuelo.addChild(p.malla);
+    this.cSuelo.addChild(relleno(T[this.ar + 'tierra.webp'], linea, 900, 256));
+    const p = new Cinta(T[this.ar + 'pasto.webp'], linea.length, { largoTex: 512 }); p.poner(linea.flat(), () => 26, () => 54, true); this.cSuelo.addChild(p.malla);
     for (let x = n.x0 - 300; x < n.x1 + 300; x += 150 + az() * 260) {
       if (m.sup.some((q) => q.tipo === 'hongo' && Math.abs((q.p[0][0] + q.p[1][0]) / 2 - x) < 130) || n.puertas.some((q) => Math.abs(q.x - x) < 130)) continue;
       const k = az() < 0.5 ? 'arbusto' : az() < 0.6 ? 'piedra' : 'hongo';
@@ -108,7 +108,7 @@ export class Escena {
   armarColgantes(az) {
     this.colg = this.m.colg.map((c) => {
       const t = this.troncoDe(c.x), dir = c.x < t[0] ? -1 : 1, dist = Math.abs(c.x - t[0]);
-      const N = 12, r = new Cinta(T['arbol/rama.webp'], N, {}); r.malla.zIndex = 0; this.cRamitas.addChild(r.malla);
+      const N = 12, r = new Cinta(T[this.ar + 'rama.webp'], N, {}); r.malla.zIndex = 0; this.cRamitas.addChild(r.malla);
       const g = new Container(); this.cFrutas.addChild(g);
       const o = { c, r, N, dir, dist, g, x0: t[0], y0: c.y + Math.min(150, 30 + dist * 0.28), pts: new Float32Array(N * 2), f: az() * 9, sal: 1, ap: 0 };
       if (dist < 90) { o.x0 = t[0] - dir * 30; o.y0 = c.y + 60; }
@@ -257,8 +257,8 @@ export class Escena {
     for (const f of this.capasF) {
       f.s.tilePosition.x = -c.x * f.factor;
       if (f.n === 'cielo') f.s.y = Math.min(0, (this.vh - f.s.height) * Math.max(0, 1 + c.y / 2600));
-      else if (f.n === 'cerca_abajo') { f.s.scale.set(this.esc); f.s.width = this.vw * this.esc + 4; f.s.y = this.app.screen.height / 2 + (300 - 30 - c.y * 1.25 - this.vh * 0.02) * this.esc; f.s.visible = f.s.y < this.app.screen.height; }
-      else f.s.y = this.vh * f.y + (-c.y - 200) * f.factor * 1.1;
+      else if (f.factor > 1) { f.s.scale.set(this.esc); f.s.width = this.vw * this.esc + 4; f.s.y = this.app.screen.height / 2 + (300 - 30 - c.y * 1.25 - this.vh * 0.02) * this.esc; f.s.visible = f.s.y < this.app.screen.height; }
+      else f.s.y = (f.y === 'abajo' ? this.vh * 0.93 - f.alto : this.vh * f.y) + (-c.y - 200) * f.factor * 1.1;
     }
   }
   // De coordenadas del mundo a la pantalla (para botones y flechas)

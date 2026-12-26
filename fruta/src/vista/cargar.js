@@ -1,12 +1,11 @@
 // Carga de imágenes: todo se junta en pocas láminas para que el teléfono dibuje rápido.
 import { Texture, Rectangle, CanvasSource } from 'pixi.js';
 
-const URLS = import.meta.glob('../../arte/**/*.webp', { eager: true, query: '?url', import: 'default' });
-const DATOS = import.meta.glob('../../arte/**/*.json', { eager: true, import: 'default' });
-const ruta = (k) => k.replace('../../arte/', '');
-const url = Object.fromEntries(Object.entries(URLS).map(([k, v]) => [ruta(k), v]));
-export const datos = Object.fromEntries(Object.entries(DATOS).map(([k, v]) => [ruta(k).replace('.json', ''), v]));
-export const hay = (r) => !!url[r];
+import L from '../../laminas/laminas.json';
+
+const URLS = import.meta.glob('../../laminas/*.webp', { eager: true, query: '?url', import: 'default' });
+const url = (n) => URLS['../../laminas/' + n];
+export const datos = L.datos;
 
 const imagen = (src) => new Promise((ok, mal) => {
   const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error('imagen ' + src.slice(0, 60))); i.src = src;
@@ -20,62 +19,34 @@ export function texturaDe(lienzo, res, repite) {
 
 function lienzo(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 
-// Acomoda las imágenes en estantes dentro de una lámina.
-async function lamina(lista, res, tex) {
-  const im = await Promise.all(lista.map(async (r) => [r, await imagen(url[r])]));
-  im.sort((a, b) => b[1].height - a[1].height);
-  const ANCHO = 2048; let x = 2, y = 2, fila = 0; const pos = [];
-  for (const [r, i] of im) {
-    if (x + i.width + 4 > ANCHO) { x = 2; y += fila + 4; fila = 0; }
-    pos.push([r, i, x, y]); x += i.width + 4; fila = Math.max(fila, i.height);
-  }
-  const c = lienzo(ANCHO, Math.min(4096, y + fila + 4)), g = c.getContext('2d');
-  for (const [, i, px, py] of pos) g.drawImage(i, px, py);
-  const base = texturaDe(c, res);
-  for (const [r, i, px, py] of pos) tex[r] = new Texture({ source: base.source, frame: new Rectangle(px / res, py / res, i.width / res, i.height / res) });
-}
-
-async function suelta(r, res, tex, repite) {
-  const i = await imagen(url[r]); const c = lienzo(i.width, i.height); c.getContext('2d').drawImage(i, 0, 0);
-  tex[r] = texturaDe(c, res, repite);
-}
-
 export const T = {};
-const listos = new Set();
+const pedidos = new Map();
+// Cada lámina se carga una sola vez, aunque la pidan varias escenas a la vez.
+const una = (n, f) => { if (!pedidos.has(n)) pedidos.set(n, f().catch((e) => { pedidos.delete(n); throw e; })); return pedidos.get(n); };
 
-export async function cargarAnimal(id) {
-  if (listos.has(id)) return; listos.add(id);
-  const l = Object.keys(url).filter((r) => r.startsWith(id + '/') && !r.endsWith('cola.webp'));
-  await Promise.all([lamina(l, 4, T), url[id + '/cola.webp'] ? suelta(id + '/cola.webp', 4, T) : null]);
-}
+function copia(i) { const c = lienzo(i.width, i.height); c.getContext('2d').drawImage(i, 0, 0); return c; }
+const lamina = (n) => una(n, async () => {
+  const h = L.hojas[n], base = texturaDe(copia(await imagen(url(n + '.webp'))), h.res), r = h.res;
+  for (const [k, [x, y, w, a]] of Object.entries(h.cuadros)) T[k] = new Texture({ source: base.source, frame: new Rectangle(x / r, y / r, w / r, a / r) });
+});
+const suelta = (k) => una(k, async () => { const s = L.sueltas[k]; T[k] = texturaDe(copia(await imagen(url(s.img))), s.res, s.repite); });
+const sueltasDe = (c) => Object.keys(L.sueltas).filter((k) => k.startsWith(c + '/')).map(suelta);
 
-export async function cargarBase() {
-  const sueltas = ['arbol/tronco.webp', 'arbol/pasto.webp', 'arbol/tierra.webp', 'arbol/rama.webp'];
-  const l = Object.keys(url).filter((r) => /^(arbol|frutas|cosas)\//.test(r) && !sueltas.includes(r));
-  const g = Object.keys(url).filter((r) => /^(tuca|tortuga|pepinos)\//.test(r));
-  await Promise.all([lamina(l, 2, T), lamina(g, 3, T), ...sueltas.map((r) => suelta(r, 2, T, true))]);
-  palidas('arbol'); dibujitos();
-}
+export const arbolDe = (z) => (z > 1 ? 'arbol' + z : 'arbol');
+export const cargarAnimal = (id) => Promise.all([lamina(id), ...sueltasDe(id)]);
+export const cargarInicio = () => Promise.all([lamina('inicio'), ...sueltasDe('inicio')]);
+export const cargarBase = () => una('base', async () => { await Promise.all([lamina('frutas'), lamina('gente'), cargarFondo(1)]); dibujitos(); });
+export const cargarFondo = (z) => una('fondo' + z, async () => { const c = arbolDe(z); await Promise.all([lamina('zona' + z), ...sueltasDe(c), ...sueltasDe('fondo' + z)]); palidas(c, z); });
 
 // Hojas del fondo lejano: la misma silueta, lavada con el color del aire.
-const AIRE = { arbol: '#74bfb2' };
-function palidas(c) {
+const AIRE = [0, '#74bfb2', '#8fc4e6', '#d8b06a', '#4a3f92', '#b4dccb', '#5b2f78', '#c45238', '#b8cf86'];
+function palidas(c, z) {
   for (let i = 1; i < 7; i++) {
     const t = T[`${c}/hojas${i}.webp`], f = t.frame, r = t.source.resolution, l = lienzo(f.width, f.height), g = l.getContext('2d');
     g.drawImage(t.source.resource, f.x * r, f.y * r, f.width * r, f.height * r, 0, 0, f.width, f.height);
-    g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.86; g.fillStyle = AIRE[c]; g.fillRect(0, 0, f.width, f.height);
+    g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.86; g.fillStyle = AIRE[z]; g.fillRect(0, 0, f.width, f.height);
     T[`${c}/lejos${i}`] = texturaDe(l, 1);
   }
-}
-
-export async function cargarFondo(n) {
-  if (listos.has('f' + n)) return; listos.add('f' + n);
-  await Promise.all(Object.keys(url).filter((r) => r.startsWith(`fondo${n}/`)).map((r) => suelta(r, 1.5, T, true)));
-}
-
-export async function cargarInicio() {
-  if (listos.has('inicio')) return; listos.add('inicio');
-  await Promise.all([lamina(Object.keys(url).filter((r) => r.startsWith('inicio/') && !r.endsWith('cuarto.webp')), 2, T), suelta('inicio/cuarto.webp', 1.5, T)]);
 }
 
 // Formas pequeñas para chispas, polvo y gotas.
