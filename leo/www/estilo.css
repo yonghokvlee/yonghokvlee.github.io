@@ -159,3 +159,11 @@ summary { min-height: 48px; line-height: 48px; text-decoration: underline; text-
 @media (min-height: 740px) { .ofertas { grid-template-columns: 1fr 1fr; } .oferta { aspect-ratio: auto; height: 13.5dvh; } }
 @media (max-height: 680px) { .fin .pie { gap: 6px; } .fin .gran { min-height: 50px; } .fin .fiesta .inv { height: 120px; } }
 @media (max-height: 680px) { .festejo .viene { display: none; } .festejo .mando { gap: 7px; padding-block: 8px 12px; } .festejo .gran { min-height: 48px; } .bandeja button { min-height: 46px; font-size: 21px; padding: 4px 3px 9px; } }
+.dicho { pointer-events: none; } .globo-c.larga { font-size: clamp(24px, 8.4cqw, 44px); }
+/* Los revueltos no tienen dibujo dormido: se acuestan de lado y roncan. */
+.festejo .h-duerme .bicho:not(.pose) { transform-origin: 50% 78%; animation: acuesta 2.2s infinite alternate ease-in-out !important; scale: .74; } @keyframes acuesta { from { transform: rotate(-88deg) scale(1); } to { transform: rotate(-88deg) scale(1.05, 1.02); } }
+.festejo .h-salta .bicho:not(.pose) { animation: brinco-g .7s infinite cubic-bezier(.3, 0, .6, 1); } @keyframes brinco-g { 0%, 100% { transform: scale(1.06, .92); } 50% { transform: translateY(-24%) scale(.96, 1.05); } }
+.festejo .h-baila .bicho:not(.pose) { animation: baila-g .9s infinite ease-in-out; } @keyframes baila-g { 0%, 100% { transform: rotate(-11deg); } 50% { transform: rotate(11deg) translateY(-4%); } }
+.festejo .h-duerme::before { content: "z z"; position: absolute; top: 24%; right: 0; z-index: 5; font: 400 clamp(14px, 5cqw, 22px)/1 Leer, sans-serif; background: var(--papel); border: 2px solid var(--anil); padding: 0 6px 4px; animation: respira 1.6s infinite alternate; }
+.pista-f::after { content: ""; position: absolute; inset: 0; background: var(--anil); opacity: 0; transition: opacity .9s; pointer-events: none; } .pista-f.noche::after { opacity: .55; } .noche .fila-i { z-index: 1; }
+.festejo:has(.dicho:not([hidden])) .viene { display: none; }
