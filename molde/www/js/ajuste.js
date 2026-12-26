@@ -1,7 +1,7 @@
 // Cambios a mano sobre las líneas de coser. Se guardan como desplazamientos en mm, así sobreviven a un cambio de talla.
 // Asas: 'eN' es la esquina donde empieza el lado N; 'cN', el centro del lado N (para curvarlo);
 // 'pN@u', un punto que la persona agregó en el lado N, a la fracción `u` de su largo.
-import { largo, enLargo, dist, contorno, lineaDeCorte, caja, seCruza, resolver } from './geom.js';
+import { area, largo, enLargo, dist, contorno, lineaDeCorte, caja, seCruza, resolver } from './geom.js';
 export const TOPE = 150;
 const esDoblez = l => l.n === 'doblez';
 const mitad = p => { const L = largo(p); let s = 0; for (let i = 1; i < p.length; i++) { const d = dist(p[i - 1], p[i]); if (s + d >= L / 2) { const k = (L / 2 - s) / (d || 1); return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k]; } s += d; } return p[p.length - 1]; };
@@ -131,7 +131,7 @@ export function mitades(p, c, mc) {
     const cen = lados.slice(0, -1).flatMap(l => l.p).reduce((s, q) => s + (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]), 0);
     return { ...p, id: `${p.id}-${k + 1}`, de: p.id, signo: Math.sign(cen), linea: [a, b], lados, costura, corte, caja: caja(corte), letras: p.letras?.filter(z => toca(z.q)), doblez: dob, copias: p.doblez && !dob ? p.copias * 2 : p.copias, hilo: [[x, g.y0 + g.h * 0.25], [x, g.y1 - g.h * 0.2]], marcas: p.marcas.flatMap(z => recortada(z, costura)), piquetes: [...p.piquetes.filter(toca), m] };
   });
-  return r.every(q => q && buena(q) && Math.abs(q.caja.w * q.caja.h) > 900) ? r : null;
+  return r.every(q => q && buena(q) && Math.abs(q.caja.w * q.caja.h) > 900) && Math.abs(r.reduce((s, q) => s + Math.abs(area(q.costura)), 0) - Math.abs(area(p.costura))) < 3 /* la línea no sale de la pieza */ ? r : null;
 }
 export function partir(r, cortes) {
   if (!cortes?.length) return r; let algo = false;

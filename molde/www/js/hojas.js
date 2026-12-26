@@ -153,7 +153,7 @@ function dibujarPieza(D, l, T, datos, cel, cual) {
     for (const s of dondeAlargar(p)) { const [a, b] = M(s), c = l.g ? a[0] : a[1]; if (hechos.length >= (pants ? 2 : 1) || Math.abs(c - y0) < alto || hechos.some(h => Math.abs(h - c) < 60)) continue; hechos.push(c); for (const d of [0, 2.5]) D.linea(M(s.map(q => [q[0], q[1] + d])), { g: 0.25, gris: 0.3 }); const e = mv([(s[0][0] + s[1][0]) / 2, s[0][1] - 1.6]); D.texto(T.t('alargar'), e[0], e[1], Math.min(3.2, (s[1][0] - s[0][0]) / 14), { centro: true, ang: l.g ? Math.PI / 2 : 0 }); }
   }
   if (p.doblez) {
-    const d = p.lados.find(k => k.n === 'doblez').p, a = mv(d[0]), b = mv(d[d.length - 1]), A = Math.atan2(b[1] - a[1], b[0] - a[0]), c = caja(M(p.corte)), cen = [(c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2];
+    const d0 = p.lados.find(k => k.n === 'doblez').p, ab = p.marcas.find(k => k.t === 'corteTapeta'), y1 = ab && Math.max(...ab.p.map(q => q[1])) + 20, d = ab ? (d0[0][1] < d0.at(-1)[1] ? [[0, y1], d0.at(-1)] : [d0[0], [0, y1]]) : d0 /* la abertura del frente queda libre */, a = mv(d[0]), b = mv(d[d.length - 1]), A = Math.atan2(b[1] - a[1], b[0] - a[0]), c = caja(M(p.corte)), cen = [(c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2];
     const mm = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let N = [-Math.sin(A), Math.cos(A)]; if ((cen[0] - mm[0]) * N[0] + (cen[1] - mm[1]) * N[1] < 0) N = [-N[0], -N[1]];
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [Math.cos(A), Math.sin(A)], en = (t, k) => [a[0] + u[0] * t + N[0] * k, a[1] + u[1] * t + N[1] * k], q = Math.min(18, L * 0.15);
     D.linea([en(q, 0.5), en(q, 6), en(L - q, 6), en(L - q, 0.5)], { g: 0.5 }); fle(en(q, 6), en(q, 0.5)); fle(en(L - q, 6), en(L - q, 0.5));
@@ -177,7 +177,7 @@ export function partir(doc, s, t, ancho) { if (s.includes('\n')) return s.split(
 
 // La letra se achica hasta donde todavía se lee en la mesa (3.6 mm); si aun así no cabe, sigue en otra hoja
 function escribir(doc, g, bloques, y, A, numerados, otra) {
-  let { D } = g; const alto = z => bloques.reduce((h, [, ls]) => h + z * 2.7 + ls.reduce((q, x) => q + partir(doc, x, z, A - 5).length * z * 1.4, 0), 0), z = [4.6, 4.3, 4, 3.8, 3.6, 3.45, 3.3, 3.15, 3.05].find(z => y + alto(z) <= g.H - MARGEN) || 3.9, cabe = h => { if (y + h > g.H - MARGEN) { g = otra(g); D = g.D; y = MARGEN + 18; } };
+  let { D } = g; const alto = z => bloques.reduce((h, [, ls]) => h + z * 2.7 + ls.reduce((q, x) => q + partir(doc, x, z, A - 5).length * z * 1.4 + (numerados ? z * 0.35 : 0), 0), 0), z = [4.6, 4.3, 4, 3.8, 3.6, 3.45, 3.3, 3.15, 3.05, 2.95, 2.85].find(z => y + alto(z) <= g.H - MARGEN) || 3.9, cabe = h => { if (y + h > g.H - MARGEN) { g = otra(g); D = g.D; y = MARGEN + 18; } };
   for (const [tit, ls] of bloques) {
     cabe(z * 5); D.texto(tit, MARGEN, y, z * 1.25, { negrita: true }); y += z * 1.7;
     for (const x of ls) { cabe((partir(doc, x, z, A - 5).length - 1) * z * 1.4 + 2); if (!numerados) D.texto('-', MARGEN, y, z); for (const l of partir(doc, x, z, A - 5)) { D.texto(l, MARGEN + (numerados ? 0 : 4), y, z); y += z * 1.4; } if (numerados) y += z * 0.35; } y += z;

@@ -21,7 +21,7 @@ export function terminadas(prenda, r, m) {
   return S.filter(z => !(movio && (z.k === 'tCintura' && !e.rects.some(q => q.id === 'pretina') || z.k === 'tCadera'))).map(z => /^tLargo(Falda)?$/.test(z.k) ? { ...z, v: z.v + dl } : z);
 }
 function filas(prenda, r, m) {
-  const e = r.entero || r, P = id => e.piezas.find(p => p.id === id), R = id => e.rects.find(q => q.id === id), mc = e.mc ?? 10, F = P('delantero'), B = P('trasero'), M = P('manga'), S = [], pon = (k, v, a) => { if (v > 0) S.push({ k, v, ...(a ? { a } : {}) }); }; // `a`: a qué altura se mide, cuando no es evidente
+  const e = r.entero || r, P = id => e.piezas.find(p => p.id === id), R = id => e.rects.find(q => q.id === id), mc = e.mc ?? 10, F = P('delantero'), B = P('trasero'), M = P('manga'), S = [], pon = (k, v, a, d) => { if (v > 0) S.push({ k, v, ...(a ? { a } : {}), ...(d ? { d } : {}) }); }; // `a`: a qué altura se mide, cuando no es evidente
   const pre = R('pretina'), banda = R('bandaRuedo'), puno = R('puno') || R('punoCamisa'), bajoBanda = banda ? banda.h / 2 - mc : 0;
   if (TORSO.includes(prenda)) {
     const axila = p => Math.max(...p.lados.find(l => l.n === 'sisa').p.map(q => q[0]));
@@ -40,7 +40,7 @@ function filas(prenda, r, m) {
   if (['pantalon', 'licra', 'pantalonVestir'].includes(prenda)) {
     const cruz = p => p.lados.find(l => l.n === 'entrepierna').p[0][1], alto = pre ? (pre.h - 2 * mc) / 2 : 0;
     if (!pre) pon('tCinturaSin', 2 * (lado(F, 'cintura') + lado(B, 'cintura')));
-    { const y0 = p => p.lados.find(l => l.n === 'cintura').p.reduce((a, q) => q[0] < a[0] ? q : a)[1], y = p => prenda === 'pantalonVestir' ? Math.min(...p.piquetes.filter(q => q[0] < p.caja.x0 + p.caja.w / 2 && q[1] > cruz(p) * 0.5).map(q => q[1])) : cruz(p) * 0.72; pon('tCadera', 2 * (anchoEn(F, y(F)) + anchoEn(B, y(B))), y(B) - y0(B)); }
+    { const y0 = p => p.lados.find(l => l.n === 'cintura').p.reduce((a, q) => q[0] < a[0] ? q : a)[1], y = p => prenda === 'pantalonVestir' ? Math.min(...p.piquetes.filter(q => q[0] < p.caja.x0 + p.caja.w / 2 && q[1] > cruz(p) * 0.5).map(q => q[1])) : cruz(p) * 0.72; pon('tCadera', 2 * (anchoEn(F, y(F)) + anchoEn(B, y(B))), y(B) - y0(B) + alto, pre && 'aBajoP'); }
     pon('tMuslo', anchoEn(F, cruz(F) + 1) + anchoEn(B, cruz(B) + 1));
     pon(pre ? 'tTiroFs' : 'tTiroF', lado(F, 'tiro')); pon(pre ? 'tTiroBs' : 'tTiroB', lado(B, 'tiro'));
     pon('tEntre', lado(F, 'entrepierna')); pon('tBoca', lado(F, 'ruedo') + lado(B, 'ruedo')); pon('tCostado', lado(B, 'costado') + alto); return S;
