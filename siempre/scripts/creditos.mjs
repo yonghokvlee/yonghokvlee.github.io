@@ -2,7 +2,8 @@
 import fs from 'node:fs';
 const T = {
   es: {
-    b: 'Créditos y privacidad', s: 'Sonido',
+    b: 'Créditos y privacidad',
+    s: 'Sonido',
     c: 'Créditos',
     h: 'Los dibujos, la música y los sonidos se hicieron para este juego.',
     l: 'Letras',
@@ -11,7 +12,8 @@ const T = {
     x: 'Cerrar',
   },
   en: {
-    b: 'Credits and privacy', s: 'Sound',
+    b: 'Credits and privacy',
+    s: 'Sound',
     c: 'Credits',
     h: 'The art, music, and sounds were made for this game.',
     l: 'Fonts',
@@ -20,7 +22,8 @@ const T = {
     x: 'Close',
   },
   ko: {
-    b: '만든 이야기와 개인정보', s: '소리',
+    b: '만든 이야기와 개인정보',
+    s: '소리',
     c: '만든 이야기',
     h: '그림, 음악, 소리는 이 게임을 위해 새로 만들었어요.',
     l: '글꼴',

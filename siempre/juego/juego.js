@@ -27,11 +27,14 @@ import {
 import { bolsa, fiesta, NUEVAS, POR_FIESTA } from './fiestas.js';
 import * as AV from './avance.js';
 import * as FOTO from './foto.js';
+import * as ALBUM from './album.js';
 import * as V from './vueltas.js';
 import { mundo, meter, paso, cima, silueta, ladoPared, R, PISO } from './blando.js';
 const IDI = /^ko/.test(navigator.language) ? 'ko' : /^en/.test(navigator.language) ? 'en' : 'es';
 const L = {
   es: {
+    fotos: 'Las fotos',
+    vuelve: 'Seguir',
     ya: '¡Ahora!',
     lluvia: '¡Atrápelas!',
     calla: '¡Shhh!',
@@ -80,6 +83,8 @@ const L = {
     rec: '¡RÉCORD!',
   },
   en: {
+    fotos: 'Photos',
+    vuelve: 'Keep going',
     ya: 'Now!',
     lluvia: 'Catch!',
     calla: 'Shhh!',
@@ -128,6 +133,8 @@ const L = {
     rec: 'NEW RECORD!',
   },
   ko: {
+    fotos: '잔치 사진',
+    vuelve: '이어서 하기',
     ya: '지금!',
     lluvia: '받아요!',
     calla: '쉿!',
@@ -324,6 +331,7 @@ const lee = k => {
 const BX = W / 2,
   BANDA = 636;
 const avance = AV.leer();
+AV.retomar(avance);
 let estreno = null,
   nivel = avance.n,
   modo = 'juego',
@@ -386,7 +394,8 @@ const tope = libre => {
     q = null;
   for (const c of g.w.cs) {
     if (libre && c.k === g.jefe && !c.extra) continue;
-    const [a, b] = alto(c);
+    const [a0, b] = alto(c),
+      a = Math.max(a0, Math.min(...c.ps.map(p => p.y)) - R - 14); // una puntita no cuenta
     if (a < y) {
       y = a;
       X = b;
@@ -534,7 +543,7 @@ function cliente() {
   const ini = nivel % POR_FIESTA === (nivel < POR_FIESTA ? 1 : 0) && !avance.r[nivel];
   S.pieza(((nivel / POR_FIESTA) | 0) % S.piezas);
   if (ini && !vioCartel[nivel]) g.cartel = vioCartel[nivel] = 0.01;
-  else if (g.rara) decir(L[g.rara], '#fff', 46, 1.3);
+  else if (g.rara && g.rara !== 'viaje') decir(L[g.rara], '#fff', 46, 1.3);
   S.toc();
 }
 const nace = c =>
@@ -543,9 +552,9 @@ const nace = c =>
     duro: 0.9 - C[c.k][2] * 0.45,
     max: C[c.k][3],
     flota: /^(pato|balon|corazon|pan|barrilete|paraguas|pastel|cereal|mazorca|palomitas|barrilete|ovillo)/.test(c.k)
-      ? -0.42
+      ? -0.34
       : /^(sandia|lata|taxi|moto|cubeta|radio|campana|maceta|taza|farol)/.test(c.k)
-        ? 0.6
+        ? 2
         : 0.16,
     chico: 1,
     tope: /gato/.test(c.k) ? 0.45 : 0.55,
@@ -629,8 +638,8 @@ const enBolsa = (px, py) => {
 function asentar() {
   if (g.w.cs.length < 3) return;
   g.emp = (g.emp || 0) + 1;
-  const f = g.emp < 2 ? 0.985 : g.emp < 5 ? 0.965 : 0.94;
-  const e = g.emp > 3 && tope(1).c;
+  const f = g.rara === 'agua' && g.emp < 8 ? 0.985 : g.emp < 2 ? 0.985 : g.emp < 5 ? 0.965 : 0.94;
+  const e = g.emp > (g.rara === 'agua' ? 6 : 3) && tope(1).c;
   if (e && e.chico > 0.45) encoger(e, 0.86);
   for (const c of g.w.cs)
     if (c.chico > (g.emp > 4 ? 0.55 : /mini/.test(g.rara) ? 0.45 : 0.7)) {
@@ -640,18 +649,19 @@ function asentar() {
 }
 const faltan = () => V.enElCielo(g) + g.cinta.filter(c => !c.extra).length + g.l.length + (m && !m.c.extra ? 1 : 0);
 const sano = c => !/R$/.test(c.k),
-  limpio = () => !g.roto && !g.perdio && g.w.cs.every(sano),
+  limpio = () => !g.roto && !g.perdio && !g.rasga.length && g.w.cs.every(sano),
   extras = () => g.w.cs.filter(c => c.extra).length,
   valor = l =>
     AV.valor(
       l.map(c => ({ sana: sano(c), extra: c.extra })),
-      g.roto || g.perdio,
+      g.roto || g.perdio || g.rasga.length,
     ),
   vale = () => valor(g.w.cs); // cuánta alegría llega a la fiesta
 const rota = () => (g.comido ? L.comio : HUYE[g.jefe] || VUELA[g.jefe] ? L.fuga : L.roto);
 function cupo() {
   if (g.rara === 'viaje' && !g.viajo && !g.roto) {
     g.viajo = 1;
+    decir(L.viaje, '#ffd23f', 54, 1.2);
     return V.viaje(g);
   }
   const vu = g.volvio,
@@ -738,7 +748,7 @@ function cartel(dt) {
   if (s >= 1) {
     g.cartel = 0;
     g.t = Math.max(g.t, 0.5);
-    if (g.rara) decir(L[g.rara], '#fff', 46, 1.3);
+    if (g.rara && g.rara !== 'viaje') decir(L[g.rara], '#fff', 46, 1.3);
     return;
   }
   x.save();
@@ -1226,6 +1236,7 @@ const gotas = (l, dx = 0) => {
   }
 };
 // Lo que está debajo del peso también sufre; lo blandito lo protege.
+const PESADO = /^(sandia|taxi|moto|lata|radio|campana|cubeta|maceta)/;
 const AGUANTA = 6.5,
   FRAGIL = { huevos: 13, huevo: 13, tomate: 13, leche: 16, agua: 16, taza: 18, sandia: 17, pastel: 11, pecera: 14 };
 function romper(c) {
@@ -1359,9 +1370,11 @@ function simular(dt) {
         vx: w.lado * 0.6,
       });
   } else w.lado = 0;
-  V.simular(g, dt, { mano, echarDirecto, perder, desperto });
+  V.simular(g, dt, { mano, echarDirecto, perder, desperto, suelta: () => ((mano = null), asentar()) });
   if (modo !== 'juego') return;
-  g.tenso = lim(w.estira / (nivel === 0 ? 40 : g.extra ? 14 : nivel < 4 ? 25 : (nivel < 8 ? 20 : 17) + 2 * Math.min(3, fallos)), 0, 1.4);
+  const aguanta = nivel === 0 ? 40 : g.extra ? 14 : nivel < 4 ? 25 : (nivel < 8 ? 20 : 17) + 2 * Math.min(3, fallos);
+  if (!mano) g.base = w.estira; // lo que ya estira sin tocarla: siempre queda margen para un empujón suave
+  g.tenso = lim(w.estira / Math.max(aguanta, (g.base || 0) + (g.extra ? 6 : 9)), 0, 1.4);
   if (g.fase === 'mete' || g.fase === 'cupo') {
     if (g.tenso > 0.62 && (g.cruj = (g.cruj || 0) - dt) < 0) {
       g.cruj = 0.3 - g.tenso * 0.14;
@@ -1373,7 +1386,7 @@ function simular(dt) {
     g.aviso = g.tenso > 1 && g.gracia < 0 && g.culpa > 0 ? g.aviso + dt : Math.max(0, g.aviso - dt * 2);
     if (g.aviso > 0.24) {
       g.aviso = 0;
-      g.gracia = 0.6;
+      g.gracia = 1;
       const s =
         mano?.dentro && Math.abs(mano.x - BX) > 14 ? +(mano.x > BX) : w.pared[0].reduce((a, b) => a + b) > w.pared[1].reduce((a, b) => a + b) ? 0 : 1;
       g.rasga.push({ s, y: g.boca + 50 + g.rasga.length * 60, t: 0 });
@@ -1383,6 +1396,8 @@ function simular(dt) {
       chispas(BX + (s ? 1 : -1) * 130, 310 + g.rasga.length * 40, 14, { v: 300, c: ['#eafcff', '#ffffff'] });
       if (g.rasga.length >= 3) return trueno();
       decir(L.ay, '#fff', 40, 0.6);
+      if (mano?.dur > 0.12) asentar();
+      mano = null; // el susto le quita la mano: nunca truena en el mismo empujón
     }
   }
   if (!portada && !m && !g.viaje && (g.fase === 'cupo' || (g.fase === 'mete' && !faltan() && !g.cinta.length))) {
@@ -1434,7 +1449,7 @@ function simular(dt) {
         li = jefe ? AGUANTA : FRAGIL[c.k];
       if (!li || c.ya || c.pre < li) continue;
       const a0 = c.ap || 0;
-      c.ap = a0 + dt * Math.min(jefe ? 1.05 : 2.4, 0.25 + (c.pre - li) / (jefe ? 12 : 7));
+      c.ap = a0 + dt * Math.min(jefe ? 1.4 : 2.4, 0.25 + (c.pre - li) / (jefe ? 12 : 7));
       if (((a0 / 0.16) | 0) < ((c.ap / 0.16) | 0)) {
         S.crujir();
         c.tiembla = 0.22;
@@ -1455,7 +1470,23 @@ function simular(dt) {
       }
       if (c.ap > rx[0]) romper(c);
     }
-  if (!mano) for (const c of w.cs) if (c.k === g.jefe && !c.ya && c.ap > 0) c.ap = Math.max(0, c.ap - dt * 0.12);
+  // lo pesado encima de lo pedido lo va venciendo: hay que quitárselo
+  if (!mano && nivel && g.fase === 'mete' && !g.roto)
+    for (const c of [...w.cs]) {
+      if (c.k !== g.jefe || c.extra || c.ya) continue;
+      const carga =
+        !PESADO.test(c.k) &&
+        g.rara !== 'mini' &&
+        w.cs.find(o => PESADO.test(o.k) && o.y < c.y - 24 && c.ps.some(p => o.ps.some(q => Math.hypot(p.x - q.x, p.y - q.y) < 2 * R + 3)));
+      if (carga) {
+        c.ap = (c.ap || 0) + dt * 0.1;
+        c.encima = carga;
+        if (c.ap > 0.6) romper(c);
+      } else {
+        c.encima = null;
+        if (c.ap > 0) c.ap = Math.max(0, c.ap - dt * 0.12);
+      }
+    }
   for (const v of w.cs) if (v.mor > 0 && !w.cs.some(e => COME[e.k]?.includes(v.k))) v.mor = Math.max(0, v.mor - dt * 2);
   if (nivel && g.fase === 'mete' && !mano)
     for (const e of [...w.cs])
@@ -1783,6 +1814,8 @@ const anchar = f => {
   };
 function cuadro(dt) {
   T += dt;
+  if (window.ICONO) return icono();
+  if (modo === 'album') return ALBUM.cuadro(dt);
   if (modo === 'foto') {
     FOTO.cuadro(dt);
     efectos(dt);
@@ -1955,6 +1988,19 @@ function cuadro(dt) {
         brillo(c.x, c.y, sil(c.k).w * 0.62, pe);
       }
       pinta(c);
+      if (
+        g.asoma &&
+        !mano &&
+        g.fase === 'mete' &&
+        Math.sin(T * 9) > 0 &&
+        Math.min(...c.ps.map(p => p.y)) - R < g.boca - 24 &&
+        alto(c)[0] < g.boca - 38
+      ) {
+        x.save();
+        x.globalCompositeOperation = 'lighter';
+        pinta(c, 1, 0.45);
+        x.restore();
+      }
     }
     x.restore();
     if (g.rara === 'agua') {
@@ -2147,6 +2193,20 @@ function cuadro(dt) {
     txt(L.otra, 0, 0, 38, '#2a1c3a', { g: 0 });
     x.restore();
   }
+}
+// Solo para dibujar el icono de la app (scripts/icono.mjs).
+function icono() {
+  const q = x.createRadialGradient(BX, 380, 40, BX, 380, 330);
+  q.addColorStop(0, '#ffe88a');
+  q.addColorStop(1, '#ffb52e');
+  x.fillStyle = window.ICONO === 'solo' ? '#ffc23c' : q;
+  x.fillRect(-90, -120, 580, 1100);
+  if (window.ICONO === 'fondo') return;
+  bolsaAtras(g, 0, 0);
+  dib('b-sandia', 128, 452, 168);
+  dib('r-balon', 262, 462, 150);
+  dib('gato', 200, 272, 300, { r: 0.06 });
+  bolsaFrente(g, 0, 0);
 }
 function vuelan(dt) {
   for (const v of g.vuela) {
@@ -2435,8 +2495,30 @@ function hud() {
   x.fill();
   txt('' + (1 + n + AV.enteras(avance, i)), W - 101, 29, 18, '#fff', { g: 0 });
 }
+// La raya: todo tiene que quedar debajo. Lo que se pasa, parpadea.
+function raya() {
+  if (portada || g.fase !== 'mete' || faltan() || g.cinta.length || g.viaje || g.w.cs.length < 2) return;
+  const y = g.boca - 38,
+    a = g.w.ancho + 14;
+  x.save();
+  x.lineCap = 'round';
+  x.setLineDash([2, 15]);
+  for (const [an, co] of [
+    [10, '#2a1c3a'],
+    [5, g.asoma ? '#ffd23f' : '#4fd08a'],
+  ]) {
+    x.lineWidth = an;
+    x.strokeStyle = co;
+    x.beginPath();
+    x.moveTo(BX - a, y);
+    x.lineTo(BX + a, y);
+    x.stroke();
+  }
+  x.restore();
+}
 function guia() {
   if (modo !== 'juego') return;
+  raya();
   const al = (g.asoma || portada) && !faltan() && g.fase === 'mete';
   if (al && !mano) {
     const b = tope(1);
@@ -2465,9 +2547,11 @@ function guia() {
       x.restore();
     }
   }
-  const jalar = g.fase === 'mete' && !lee('jalo') && !mano && !m && nivel > 2 && nivel < 16 && g.w.cs.length > 2;
-  if (jalar && T % 9 > 3) {
-    const c = g.w.cs.find(c => c.y < g.boca + 130) || g.w.cs.at(-1),
+  const jalar = g.fase === 'mete' && !lee('jalo') && !mano && !m && nivel > 0 && g.w.cs.length > 1;
+  const pesa = g.w.cs.find(c => c.encima && !c.ya && !c.extra && c.ap > 0.08)?.encima;
+  if (jalar && pesa && !g.w.cs.includes(pesa));
+  else if (jalar && pesa) {
+    const c = pesa,
       t = (T * 0.7) % 1;
     punto(c.x, mez(c.y, c.y - 150, lim(t * 1.4, 0, 1)), 15);
     txt(L.jala, BX, 676, 26);
@@ -2478,7 +2562,7 @@ function guia() {
       const t = (T * 0.8) % 1;
       punto(BX + 62, mez(210, 400, lim(t * 1.5, 0, 1)), 17);
     }
-  } else if (g.come && nivel < 9 && g.tirado < 4 && !m) txt(L.aparte, BX, 728, 30);
+  } else if (g.come && g.tirado < 4 && !m) txt(L.aparte, BX, 728, 30);
   else if (nivel === 1 && g.tirado > 0 && g.tirado < 4 && !m) txt(g.roto ? '' : L.cuida, BX, 728, 28);
   else if (nivel === 1 && g.tirado < 1 && !m && g.t > 0.7) {
     const t = (T * 0.75) % 1,
@@ -2498,9 +2582,13 @@ function guia() {
   if (portada) {
     txt(L.t1, BX, 44 - baj, 46);
     txt(L.t2, BX, 98 - baj, 58, '#ffd23f');
+    x.save();
+    x.translate(0, -baj);
+    ALBUM.boton(avance, T);
+    x.restore();
   }
 }
-const otra = () => modo === 'juego' && g.roto && g.fase === 'mete' && !g.extra && g.tRoto > 0.8;
+const otra = () => modo === 'juego' && g.roto && g.fase === 'mete' && !g.extra && g.tRoto > 0.8 && !g.viaje;
 const sacable = () => modo === 'juego' && g.fase === 'mete' && g.asoma && g.tAso > 1.5 && g.extra > 0 && g.w.cs.some(c => c.extra);
 const quitar = () => g.w.cs.find(c => c.extra && !c.ya && c.k === g.dados.at(-1)) || g.w.cs.find(c => c.extra);
 function sacar(c = quitar()) {
@@ -2522,17 +2610,29 @@ const punto = (px, py, r) => {
   x.fill();
   x.stroke();
 };
+const quitarPortada = () => {
+  portada = false;
+  dispatchEvent(new Event('empieza'));
+};
 dedo({
   baja(px, py) {
     if (!g) return;
+    if (modo === 'album') return ALBUM.baja(px, py);
+    if (portada && ALBUM.cuantas(avance) && Math.hypot(px - 50, py - 736) < 44) {
+      S.toc();
+      ALBUM.abrir(avance, IDI, L);
+      modo = 'album';
+      quitarPortada();
+      return;
+    }
     if (modo === 'foto') {
       const i = FOTO.actual().i,
         q = FOTO.toca(px, py);
       if (q === null) return;
       S.toc();
-      nivel = q === 'sigue' ? (i + 1) * POR_FIESTA : i * POR_FIESTA + q;
+      const vieja = (i + 1) * POR_FIESTA <= avance.max; // una foto del álbum: se sigue donde iba
+      nivel = q !== 'sigue' ? i * POR_FIESTA + q : vieja ? avance.n : (i + 1) * POR_FIESTA;
       if (q === 'sigue') {
-        const nueva = NUEVAS.find(v => v[1] === nivel && nivel > avance.max);
         avance.n = nivel;
         avance.max = Math.max(avance.max, nivel);
         AV.guardar(avance);
@@ -2541,10 +2641,7 @@ dedo({
       return cliente();
     }
     py -= baj;
-    if (portada) {
-      portada = false;
-      dispatchEvent(new Event('empieza'));
-    }
+    if (portada) quitarPortada();
     if (g.cartel) {
       if (g.cartel > 0.9) g.cartel = Math.max(g.cartel, 4.5);
       return;
@@ -2593,6 +2690,7 @@ dedo({
   },
   mueve(px, py) {
     if (!g) return;
+    if (modo === 'album') return ALBUM.mueve(px, py);
     py -= baj;
     if (m) {
       m.px = px;
@@ -2610,6 +2708,16 @@ dedo({
     }
   },
   sube() {
+    if (modo === 'album') {
+      const q = ALBUM.sube();
+      if (q === null) return;
+      S.toc();
+      if (q === 'sale') {
+        nivel = avance.n;
+        return cliente();
+      }
+      return alaFoto(q);
+    }
     if (g) g.lleva = null;
     if (mano) {
       if ((mano.dur || 0) > 0.12 && modo === 'juego') asentar(); // un toquecito no aplasta nada: hay que empujar de verdad

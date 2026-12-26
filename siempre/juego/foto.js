@@ -30,6 +30,7 @@ export function abrir(i, a, { C, sil, L, IDI }) {
     t: 0,
     n: enteras(a, i),
     hay: hayFiesta(a, i),
+    vieja: (i + 1) * 8 <= a.max,
     C,
     sil,
     L,
@@ -165,7 +166,7 @@ const botones = () => {
   const l = [];
   if (f.t < f.tFoto + 0.9) return l;
   const mala = f.r.findIndex(v => !v || v[0] !== ENTERO);
-  if (f.hay) l.push({ y: 726, que: 'sigue', s: f.L.sigue, c: '#ffd23f', o: '#c98a10' });
+  if (f.hay) l.push({ y: 726, que: 'sigue', s: f.vieja ? f.L.vuelve : f.L.sigue, c: '#ffd23f', o: '#c98a10' });
   else l.push({ y: 726, que: mala, s: f.L.traer, j: f.F.b[mala].j, c: '#ffd23f', o: '#c98a10' });
   return l;
 };

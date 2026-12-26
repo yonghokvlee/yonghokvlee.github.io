@@ -217,7 +217,7 @@ export const QUIEN = [
   'rolo',
   'seno',
   'paco',
-  'clau',
+  'chusita',
   'tere',
   'lic',
   'profe',

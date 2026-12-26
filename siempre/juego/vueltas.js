@@ -33,14 +33,15 @@ export function mueveDedo(g, px) {
 const CADA = 1.55,
   CUANTOS = 4;
 export function viaje(g) {
-  g.viaje = { t: -0.7, n: 0 };
+  g.viaje = { t: -1.3, n: 0 };
 }
 // ---- cohetes que tapan la bulla ----
 const CICLO = 3.4,
   SUBE = 0.95,
   TAPA = 1.35;
-export function simular(g, dt, { mano, echarDirecto, perder, desperto }) {
+export function simular(g, dt, { mano, echarDirecto, perder, desperto, suelta }) {
   const c = g.cielo;
+  if (c && g.roto) c.l.length = 0; // ya se perdió lo pedido: no sigue lloviendo
   if (c) {
     const va = g.dx;
     g.dx += (g.meta - g.dx) * (1 - Math.exp(-16 * dt));
@@ -50,7 +51,7 @@ export function simular(g, dt, { mano, echarDirecto, perder, desperto }) {
     c.t += dt;
     if (c.t > 0 && c.l.length) {
       const k = c.l.shift(),
-        r = alcance(g) + 22;
+        r = 166;
       c.x = lim(c.x + az(70, 150) * (Math.random() < 0.5 ? -1 : 1), BX - r, BX + r);
       c.cae.push({ k, x: c.x, y: -50, v: 0, t: 0, giro: az(-2, 2) });
       c.t = -Math.max(0.95, 1.35 - g.n * 0.01);
@@ -107,7 +108,7 @@ export function simular(g, dt, { mano, echarDirecto, perder, desperto }) {
       ][(Math.random() * 3) | 0];
     }
     const empuja = mano && g.w.carga > 8;
-    g.bulla = lim((g.bulla || 0) + (empuja && q.bum <= 0 ? dt * (0.55 + g.w.carga / 260) : -dt * 0.3), 0, 1.02);
+    g.bulla = lim((g.bulla || 0) + (empuja && q.bum <= 0 ? dt * (0.95 + g.w.carga / 200) : -dt * 0.12), 0, 1.02);
     if (g.bulla >= 1) return desperto();
   }
   const v = g.viaje;
@@ -116,6 +117,7 @@ export function simular(g, dt, { mano, echarDirecto, perder, desperto }) {
     const k = Math.floor(v.t / CADA);
     if (v.t > 0 && k > v.n - 1 && v.n < CUANTOS && v.t > (v.n + 0.9) * CADA) {
       v.n++;
+      v.suelta = 0.28;
       v.salta = 0.35;
       temblar(11);
       S.derrumbe();
@@ -129,13 +131,14 @@ export function simular(g, dt, { mano, echarDirecto, perder, desperto }) {
       }
     }
     if (v.salta > 0) v.salta -= dt;
+    if (v.suelta > 0 && (v.suelta -= dt) <= 0 && mano) suelta(); // el brinco quita la mano: hay que volver a detener
     for (const c of [...g.w.cs])
-      if (!mano && c.y < g.boca - 34) {
+      if (!mano && c.y < g.boca - 34 && !(v.n < 2 && c.k === g.jefe)) {
         g.w.cs.splice(g.w.cs.indexOf(c), 1);
         g.vuela1 = { c, x: c.x, y: c.y, vx: c.x < BX ? -380 : 380, vy: -420, r: 0 };
         perder(c, c.x, g.boca - 30);
       }
-    if (v.n >= CUANTOS && v.t > (CUANTOS + 0.6) * CADA) g.viaje = null;
+    if (g.roto || (v.n >= CUANTOS && v.t > (CUANTOS + 0.5) * CADA)) g.viaje = null;
   }
 }
 export function fondo(g, T, dt, pinta) {
@@ -189,11 +192,11 @@ export function encima(g, T, { C, sil, brillo, L }) {
     }
     // quien duerme y cuánto falta para que despierte
     const col = b > 0.6 ? '#ff5a3a' : q?.bum > 0 ? '#4fd08a' : '#ffd23f';
-    caja(BX - 96, 636, 192, 34, 17, '#2a1c3a');
-    caja(BX - 36, 645, 120, 16, 8, '#6b5a80');
-    if (b > 0.03) caja(BX - 36, 645, 120 * Math.max(0.14, Math.min(1, b)), 16, 8, col);
-    txt(b > 0.6 ? '!' : 'Zzz', BX - 64, 653, 22, b > 0.6 ? '#ff8a6b' : '#cfe0ff', { g: 0, r: Math.sin(T * 2) * 0.08 });
-    if (q?.bum > 0) txt(L.ya, BX, 700, 34, '#4fd08a', { e: 1 + 0.06 * Math.sin(T * 16) });
+    caja(BX - 66, 52, 192, 34, 17, '#2a1c3a');
+    caja(BX - 6, 61, 120, 16, 8, '#6b5a80');
+    if (b > 0.03) caja(BX - 6, 61, 120 * Math.max(0.14, Math.min(1, b)), 16, 8, col);
+    txt(b > 0.6 ? '!' : 'Zzz', BX - 34, 69, 22, b > 0.6 ? '#ff8a6b' : '#cfe0ff', { g: 0, r: Math.sin(T * 2) * 0.08 });
+    if (q?.bum > 0) txt(L.ya, BX, 584, 44, '#4fd08a', { e: 1 + 0.06 * Math.sin(T * 16) });
   }
   if (g.rueda > 0.02) carro(g, T);
   const v = g.viaje;

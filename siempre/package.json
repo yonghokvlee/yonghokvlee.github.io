@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "arte": "node scripts/arte.mjs",
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/armar.mjs",
+    "icono": "node scripts/icono.mjs",
     "test": "node --test tests/*.test.mjs",
     "android": "bash android-extra/preparar.sh"
   },
@@ -14,21 +15,13 @@
     "@fontsource/asap-condensed": "^5.3.1",
     "@fontsource/chicle": "^5.3.1",
     "@fontsource/do-hyeon": "^5.3.1",
-    "@fontsource/londrina-solid": "^5.3.1",
     "@fontsource/poetsen-one": "^5.3.1",
-    "@fontsource/ranchers": "^5.3.1",
-    "@fontsource/shrikhand": "^5.3.1",
-    "@fontsource/yeon-sung": "^5.3.1",
     "esbuild": "^0.28.2",
-    "planck": "^1.4.2",
     "sharp": "^0.35.6",
     "three": "^0.188.0"
   },
   "dependencies": {
     "@capacitor/android": "8.7.2",
-    "@capacitor/core": "8.7.2",
-    "@capacitor/filesystem": "8.1.7",
-    "@capacitor/local-notifications": "8.3.2",
-    "@capacitor/share": "8.0.4"
+    "@capacitor/core": "8.7.2"
   }
 }

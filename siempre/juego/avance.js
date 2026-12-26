@@ -39,3 +39,12 @@ export const guardar = a => {
     localStorage.setItem(K, JSON.stringify(a));
   } catch {}
 };
+
+// Si se cerró el juego en la foto: sigue la otra fiesta, o la primera cosa que falta.
+export function retomar(a) {
+  if (!a.r[a.n]) return a;
+  const i = (a.n / POR_FIESTA) | 0;
+  if (hayFiesta(a, i)) a.n = (i + 1) * POR_FIESTA;
+  a.max = Math.max(a.max, a.n);
+  return a;
+}

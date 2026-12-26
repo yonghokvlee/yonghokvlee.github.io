@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as AV from '../juego/avance.js';
+import { FIESTAS, POR_FIESTA, MINIMO, NUEVAS, fiesta } from '../juego/fiestas.js';
+const { ENTERO, ROTO } = AV;
+
+test('cada fiesta tiene ocho bolsas y sus textos en los tres idiomas', () => {
+  for (const f of FIESTAS) {
+    assert.equal(f.b.length, POR_FIESTA);
+    for (const k of ['es', 'en', 'ko']) {
+      assert.ok(f.t[k], f.id);
+      if (f.d) assert.ok(f.d[k], f.id);
+    }
+    for (const b of f.b) if (b.l) assert.ok(b.l.includes(b.j), `${f.id}: ${b.j} no está en su lista`);
+  }
+});
+test('hay dibujo para cada vecino', () => {
+  for (const f of FIESTAS)
+    for (const q of [f.q, ...f.b.map(b => b.q)])
+      for (const c of ['normal', 'feliz', 'apuro']) assert.ok(fs.existsSync(`www/arte/g-${q}-${c}.webp`), q + c);
+});
+test('ninguna cosa nueva se pide antes de estrenarse', () => {
+  const n = Object.fromEntries(NUEVAS);
+  FIESTAS.forEach((f, i) =>
+    f.b.forEach((b, j) => [b.j, ...(b.l || [])].forEach(k => assert.ok(!(k in n) || n[k] <= i * POR_FIESTA + j, `${k} en ${f.id}`))),
+  );
+});
+test('las fiestas siguen después de las escritas y siempre salen iguales', () => {
+  for (let i = 0; i < 60; i++) {
+    assert.equal(fiesta(i).b.length, POR_FIESTA);
+    assert.deepEqual(fiesta(i), fiesta(i));
+  }
+});
+test('repetir una bolsa nunca empeora lo que ya llegó entero', () => {
+  const a = AV.anotar(AV.nuevo(), 0, ENTERO, 9, 'm');
+  AV.anotar(a, 0, ROTO, 2, 'x');
+  assert.deepEqual(a.r[0], [ENTERO, 9, 'm']);
+  AV.anotar(a, 1, ROTO, 2);
+  AV.anotar(a, 1, ENTERO, 1);
+  assert.equal(a.r[1][0], ENTERO);
+});
+test('hace falta el mínimo de cosas enteras para seguir', () => {
+  const a = AV.nuevo();
+  for (let k = 0; k < POR_FIESTA; k++) AV.anotar(a, k, k < MINIMO - 1 ? ENTERO : ROTO, 3);
+  a.n = POR_FIESTA - 1;
+  assert.ok(!AV.hayFiesta(a, 0));
+  assert.equal(AV.retomar(a).n, POR_FIESTA - 1);
+  AV.anotar(a, MINIMO - 1, ENTERO, 3);
+  assert.ok(AV.hayFiesta(a, 0));
+  assert.equal(AV.retomar(a).n, POR_FIESTA);
+});
+test('romper algo quita el doble', () => {
+  const c = [{ sana: true }, { sana: true }];
+  assert.equal(AV.valor(c, false), 4);
+  assert.equal(AV.valor(c, true), 2);
+  assert.ok(AV.valor([...c, { sana: true, extra: true }], false) > 4);
+});
+test('un avance dañado no traba el juego', () => {
+  for (const s of ['', '{', 'null', '{"n":-1}', '{"n":2}']) {
+    globalThis.localStorage = { getItem: () => s };
+    assert.equal(AV.leer().n, 0);
+  }
+});
