@@ -3,7 +3,7 @@ const baja = (e) => { e.preventDefault(); audio(); const qx = ((e.clientX ?? inn
   if (z.est === 'portada') { if (verAlbum) { verAlbum = false; return; } if (best && qx < 82 && qy < 80) { verAlbum = true; suena('cabal', 1.2, 0.5); return; } if (qx > 325 && qy < 66) { G.mudo = G.mudo ? 0 : 1; guarda(); if (ac) G.mudo ? ac.suspend() : ac.resume(); return; } if (abiertos() > 1 && Math.abs(qy - alto + 142) < 26) { const n = abiertos(); z.bus = G.bus = (z.bus + (qx < 196 ? n - 1 : 1)) % n; guarda(); z.golpe = 1; suena('cabal', 1.2, 0.5); return; } nueva('juega'); suena('bocina', 1.1, 0.6); return; }
   if (z.est === 'fin') { if (casa) nueva('portada'); else if (z.fin > (z.gano > 0 ? 1.7 : 1.1)) { nueva('juega'); suena('bocina', 1.1, 0.6); } return; }
   if (z.pausa) { if (casa) { suelta(); nueva('portada'); } else if (Math.abs(qy - alto * 0.45 - 34) < 60) z.pausa = 0; return; }
-  if (qx < 60 && qy > 60 && qy < 112) { pausa(); return; }
+  if (qx < 60 && qy > 70 && qy < 122) { pausa(); return; }
   dedos.add(e.pointerId ?? 'tecla'); if (!dedo) zum(320, 760, 0.14, 0.1); dedo = true; };
 const sube = (e) => { audio(); dedos.delete(e.pointerId ?? 'tecla'); if (z.est !== 'portada' && !dedos.size) { if (dedo && z.r > 0.2) zum(700, 260, 0.1, 0.08); dedo = false; } };
 addEventListener('pointerdown', baja, { passive: false }); addEventListener('pointerup', sube); addEventListener('pointercancel', sube); addEventListener('contextmenu', (e) => e.preventDefault()); addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat) baja(e); }); addEventListener('keyup', (e) => { if (e.code === 'Space') sube(e); });
@@ -13,3 +13,5 @@ let lentos = 0, vistos = 0; const cuida = (ms) => { if (ms > 200) return; vistos
 let antes = performance.now(); const cuadro = (n) => { cuida(n - antes); let dt = Math.min(0.05, (n - antes) / 1000); antes = n; while (dt > 0) { paso(Math.min(dt, 0.0167)); dt -= 0.0167; } pinta(); musica(); requestAnimationFrame(cuadro); }; requestAnimationFrame(cuadro);
 window.__nueva = () => nueva("juega"); window.__G = () => G; window.__z = () => z; window.__paso1 = (dt) => paso(dt); window.__pinta = pinta; window.__paso = (dt) => { for (let q = dt; q > 0; q -= 0.0167) paso(Math.min(q, 0.0167)); pinta(); }; window.__dedo = (v) => { dedo = v; };
 window.__R = R3;
+// Jugador de prueba: se estira por lo que cabe y suelta antes de lo que no.
+window.__robot = (dem = 0.1, antes = 0) => { const cy = CY(), pel = z.cosas.some((o) => OBST.includes(o.k) && !cabeYa(o.k) && !o.dio && o.y < cy + 58 && cy - o.y < (z.vel + (o.v || 0)) * (0.24 + dem + antes) + 40), hay = z.cosas.some((o) => (RICO.includes(o.k) || o.k === 'hito' || COME[o.k] && cabeYa(o.k)) && !o.dio && o.y < cy + 30 && cy - o.y < z.vel * (0.33 + dem)); return !pel && hay; };
