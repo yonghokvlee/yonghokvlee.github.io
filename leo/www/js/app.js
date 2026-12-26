@@ -10,7 +10,8 @@ let D = leer(); function leer() { try { const d = JSON.parse(localStorage[CL]); 
 const guarda = () => { try { localStorage[CL] = JSON.stringify(D); } catch { /* memoria llena */ } };
 const S = () => D.ninos[D.quien]?.s, t = k => T[D.idioma][k];
 let J = null, P = { v: "inicio" }, L = null;
-const ir = (v, x = {}) => { calla(); calladita(); J?.para(); J = null; P = { v, ...x }; pinta(); scrollTo(0, 0); };
+let cambio = 0; document.addEventListener("click", e => { if (e.isTrusted && Date.now() - cambio < 450) { e.stopPropagation(); e.preventDefault(); } }, true); // el segundo toque de un doble toque no cae en la pantalla nueva
+const ir = (v, x = {}) => { calla(); calladita(); J?.para(); J = null; P = { v, ...x }; cambio = Date.now(); pinta(); scrollTo(0, 0); };
 
 const V = {
   inicio: () => "", fiesta: () => "", album: () => "", // las pinta fiesta.js
@@ -70,7 +71,7 @@ const fotos = e => e.op.map((o, i) => `<button class="foto ${L.malas.has(o) ? "n
 function pinta() { document.documentElement.lang = D.idioma; app.innerHTML = V[P.v](); if (P.v === "inicio") portada(app, { idioma: D.idioma, idiomas: IDIOMAS, elige: A.idioma, empezar: () => ir("fiesta"), letras: () => ir("casa"), album: S().vinieron?.length ? () => ir("album") : null }); if (P.v === "album") album(app, { idioma: D.idioma, vinieron: S().vinieron, leidas: S().leidas, traidas: S().traidas, atras: () => ir("inicio") });
   if (P.v === "fiesta") { const s = S(); J = fiesta(app, { idioma: D.idioma, vuelta: s.medio?.vuelta ?? s.fiesta ?? 0, sigue: s.medio, antes: s.leidas, conocidos: s.vinieron, aciertos: s.aciertos ||= {}, decorado: s.decorado ||= {}, traidas: s.traidas || [], guarda, llego: (n, como) => { const k = esRegalo[n] ? "traidas" : "vinieron"; s[k] = [...new Set([...(s[k] || []), n])]; if (como === "leyo") { if (!s.leidas.includes(n)) s.leidas.push(n); s.costo = (s.costo || []).filter(x => x !== n); } if (como === "ayuda" && !s.leidas.includes(n)) s.costo = [...new Set([...(s.costo || []), n])]; if (como === "acerto") s.costo = (s.costo || []).filter(x => x !== n); if (como && !s.dias.includes(hoy())) s.dias.push(hoy()); guarda(); }, salir: m => { s.medio = m; guarda(); ir("inicio"); }, fin: v => { s.fiesta = v; s.medio = null; guarda(); }, otra: () => ir("fiesta") }); }
   if (P.v === "leccion" && L.ej[L.i].tipo === "traza") { const e = L.ej[L.i], x = L; app.querySelector(".trazo").addEventListener("trazo", () => ruido("pop")); app.querySelector(".trazo").addEventListener("fallo", () => { tono(false); di(f(VOZ.traza)); }); montar(app.querySelector(".trazo"), e.r, async () => { tono(true); avisos.vibra(); await di(1000); if (L === x && L.ej[L.i] === e) siguiente(); }); } }
-function empieza(pos) { L = { ...(pos?.solo ? { u: 0, l: 0, libre: true, solo: true, ej: [pos.solo] } : M.leccion(S(), hoy(), pos)), i: 0, buenas: 0, preg: 0, nuevas: [], ini: Date.now() }; const m = !pos && S().lecc; if (m && m.u === L.u && m.l === L.l && m.d === hoy()) Object.assign(L, m); prepara(); P = { v: "leccion", de: P.i }; pinta(); scrollTo(0, 0); presenta(true); }
+function empieza(pos) { L = { ...(pos?.solo ? { u: 0, l: 0, libre: true, solo: true, ej: [pos.solo] } : M.leccion(S(), hoy(), pos)), i: 0, buenas: 0, preg: 0, nuevas: [], costaron: [], ini: Date.now() }; const m = !pos && S().lecc; if (m && m.u === L.u && m.l === L.l && m.d === hoy()) Object.assign(L, { costaron: [] }, m); prepara(); P = { v: "leccion", de: P.i }; pinta(); scrollTo(0, 0); presenta(true); }
 function prepara() { Object.assign(L, { pag: 0, puso: new Set(), malas: new Set(), usadas: new Set(), puestas: [], oidas: new Set(), fallo: false, ayuda: false, cerrado: false }); }
 function presenta(primera) {
   const e = L.ej[L.i], k = L.ej[L.i - 1]?.tipo === e.tipo ? [] : null; // la consigna solo se dice cuando cambia
@@ -86,7 +87,7 @@ let bravo = 0;
 async function acierta(e) {
   if (L.cerrado) return; L.cerrado = true; const bien = !L.fallo, s = S(), lec = L;
   if (!e.otra) { L.preg++; if (bien) L.buenas++; M.anota(s, e, bien, hoy(), L.ayuda); if (!bien && L.ej.length < 36) L.ej.splice(Math.min(L.ej.length, L.i + 5), 0, { ...e, otra: true, op: [...e.op].reverse() }); } // lo que costó vuelve unos ejercicios después
-  if (e.tipo === "lee" && bien && !L.ayuda && !L.nuevas.some(x => x.t === e.p.t)) L.nuevas.push(e.p);
+  if (e.tipo === "lee" && bien && !L.ayuda && !e.otra && !L.costaron.includes(e.p.t) && !L.nuevas.some(x => x.t === e.p.t)) L.nuevas.push(e.p); if (e.p && (!bien || L.ayuda)) { L.costaron.push(e.p.t); L.nuevas = L.nuevas.filter(x => x.t !== e.p.t); } // lo que costó una vez hoy no se celebra como leído a la primera
   guarda(); tono(true); avisos.vibra(); app.querySelector(".zona").classList.add("bien"); if (e.op.includes(e.r)) app.querySelectorAll(".fotos .foto")[e.op.indexOf(e.r)]?.classList.add("salta");
   const dice = e.tipo === "oye" ? ["s:" + e.r] : e.p ? ["w:" + e.p.t] : [f(e.f.t)], primeraVez = e.tipo === "lee" && bien && !L.ayuda && s.leidas.length === 1;
   const premio = primeraVez ? [f(VOZ.tu)] : bien && ++bravo % 4 === 0 ? [f([VOZ.bien1, VOZ.bien2, VOZ.bien3][bravo / 4 % 3])] : [];
@@ -107,7 +108,7 @@ const A = {
   idioma: k => { D.idioma = k; guarda(); pinta(); }, casa: () => ir("casa"), licencias: async () => { ir("licencias"); const x = await fetch("licencias.txt").then(r => r.text()).catch(() => ""), n = app.querySelector("pre"); if (n) n.textContent = x; }, libro: () => ir("libro"), adulto: () => ir(P.v === "casa" ? "candado" : "adulto"), abre: n => +n === P.n ? ir("adulto") : (tono(false), ir("candado")),
   inicio: () => ir("inicio"), leer: () => empieza(), ver: i => { ir("letra", { i: +i }); di(f(PRESENTA[UNIDADES[i].id])); }, letra: i => empieza({ u: +i, l: 0 }), escribe: l => empieza({ solo: { tipo: "traza", id: "t:" + l, r: l } }), cuento: u => empieza({ solo: { tipo: "cuento", id: "q:" + u, u } }), otra: () => empieza(L?.libre ? { u: L.u, l: (L.l + 1) % M.lecciones(L.u) } : undefined),
   sondeo: () => sondear(0),
-  cerrar: () => { if (L.sondeo == null && !L.libre && !L.solo && L.i) S().lecc = { ej: L.ej, i: L.i, u: L.u, l: L.l, buenas: L.buenas, preg: L.preg, nuevas: L.nuevas, d: hoy() }; /* al volver sigue donde quedó */ L = null; guarda(); ir("casa"); },
+  cerrar: () => { if (L.sondeo == null && !L.libre && !L.solo && L.i) S().lecc = { ej: L.ej, i: L.i, u: L.u, l: L.l, buenas: L.buenas, preg: L.preg, nuevas: L.nuevas, costaron: L.costaron || [], d: hoy() }; /* al volver sigue donde quedó */ L = null; guarda(); ir("casa"); },
   suena: () => di(...L.ej[L.i].sil.slice(0, 5).flatMap(s => ["s:" + s, 60])),
   sil: s => { const e = L.ej[L.i]; if (e.tipo === "conoce") { L.oidas.add(s); pinta(); } else if (!L.cerrado) L.ayuda = true; if (!L.cerrado) di("s:" + s); },
   ayudaf: () => { if (L.cerrado) return; L.ayuda = true; const e = L.ej[L.i]; e.tipo === "haz" ? di("w:" + e.q.t, 80, "w:" + e.d.t) : di(f(e.f ? e.f.t : CUENTOS[e.u][L.pag].t)); },

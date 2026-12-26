@@ -12,7 +12,7 @@ console.log("  WebView:", await ev("navigator.userAgent.match(/Chrome\\/\\S+/)[0
 const clic = async (q, ms = 350) => { if (!await ev(`(()=>{const e=document.querySelector(${JSON.stringify(q)});e?.click();return !!e})()`)) throw new Error("no está " + q); await espera(ms); };
 await clic(".cubierta .gran", 900); foto("fiesta"); for (let n = 0, z; n < 20 && (z = await ev("document.querySelector('.festejo')?null:LEO.J.estado")); n++) { // una fiesta entera, con la voz y los tiempos de verdad
   if (["lee", "nombra", "lista", "frase", "regalo", "regalo2"].includes(z.tipo) && z.honor) { await espera(600); for (let i = 0; i < 60 && await ev(`!document.querySelector('.festejo')&&LEO.J.estado.hallados===${z.hallados}?1:0`); i++) { await ev("LEO.J.estado.fase==='libre'&&LEO.J.estado.va>=0&&document.querySelector(`[data-i=\"${LEO.J.estado.va}\"]`)?.click()"); await espera(500); } for (let i = 0; i < 80 && !await ev("!!document.querySelector('.festejo')||LEO.J.estado.fase==='libre'"); i++) await espera(250); continue; }
-  if (z.tipo === "libre") { await clic("[data-s=c]", 400); await clic(".vano"); for (let i = 0; i < 80 && !await ev("!!document.querySelector('.festejo')||LEO.J.estado.fase==='libre'"); i++) await espera(250); await espera(300); continue; }
+  if (z.tipo === "libre") { await clic("[data-s=c]", 300); await clic("[data-s=d]", 400); await clic(".vano"); for (let i = 0; i < 80 && !await ev("!!document.querySelector('.festejo')||LEO.J.estado.fase==='libre'"); i++) await espera(250); await espera(300); continue; }
   const m = z.honor || { c: z.vivos.length ? "pa" : z.g.c, d: z.vivos.length ? "to" : z.g.d }; for (const k of ["c", "d", "c", "d"]) for (let i = 0; i < 12 && await ev(`LEO.J.estado.g.${k}`) !== m[k]; i++) await clic(`[data-s=${k}]`, 120); await clic(".vano"); for (let i = 0; i < 80 && !await ev("!!document.querySelector('.festejo')||LEO.J.estado.fase==='libre'"); i++) await espera(250); await espera(300); }
 ok(await ev("!!document.querySelector('.festejo')"), "la fiesta llega al final"); foto("festejo"); await clic(".sale-f"); await clic("[data-v=letras]"); await toca("leer");
 ok(await ev("new Promise(r=>{const a=new Audio('voz/w-mam_e1.mp3');a.onended=()=>r(true);a.onerror=()=>r(false);a.play().catch(()=>r(false));setTimeout(()=>r(false),6000)})"), "la voz suena sin internet");
@@ -32,6 +32,6 @@ for (let n = 0; n < 60; n++) {
 }
 ok(await ev("LEO.P.v") === "fin", "lección completa: " + [...vistos].join(", ")); foto("fin");
 await toca("aviso:18"); await espera(1500); const pend = await ev("(globalThis.capacitorExports||Capacitor).registerPlugin('LocalNotifications').getPending().then(r=>r.notifications.length)").catch(e => e.message); ok(pend >= 6, "avisos programados: " + pend);
-await toca("casa"); foto("casa"); await toca("libro"); adb("input keyevent 4"); await espera(900); ok(await ev("LEO.P.v") === "casa", "el botón atrás vuelve a la casa");
+await toca("casa"); foto("casa"); await toca("libro"); await espera(700); adb("input keyevent 4"); for (let i = 0; i < 24 && await ev("LEO.P.v") !== "casa"; i++) await espera(250); ok(await ev("LEO.P.v") === "casa", "el botón atrás vuelve a la casa");
 ok(await ev("JSON.parse(localStorage['leo.v1']).ninos[0].s.leidas.length>0"), "avance guardado");
 console.log(mal ? "FALLÓ" : "TODO BIEN"); process.exit();

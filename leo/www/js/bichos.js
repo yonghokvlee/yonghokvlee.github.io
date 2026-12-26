@@ -23,3 +23,5 @@ export function bicho(c, d) {
 // Solo la cabeza o solo el cuerpo, para armar con dibujos en vez de sílabas.
 export function mitad(k, sil) { const n = k === "c" ? CAB[sil] : CUE[sil], A = ANIMALES[n], y0 = k === "c" ? .04 : A.b, y1 = k === "c" ? A.h : .96, an = k === "c" ? .62 : .8;
   return `<svg class="mitad" viewBox="${((A.x - an / 2) * 640).toFixed(0)} ${(y0 * 896).toFixed(0)} ${(an * 640).toFixed(0)} ${((y1 - y0) * 896).toFixed(0)}"><image href="img/fiesta/${n}.webp" width="640" height="896"/></svg>`; }
+// Dónde cae el centro de la cabeza, para ponerle un sombrero.
+export const cuello = x => p((ANIMALES[x.c + x.d] || ANIMALES[CUE[x.d]]).x);
