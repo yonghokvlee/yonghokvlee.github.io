@@ -37,6 +37,8 @@
 
 웹 검색으로 새 장소도 찾습니다("actividades para niños" + 몰 이름 + 이번 달). 좋은 곳을 찾으면 이 표에 더합니다.
 
+보류 중인 실마리(2026-12-26): Pradera Concepción의 [Cookie Land](https://www.praderaconcepcion.com/tienda/cookie-land/)와 [Expreso Mágico](https://www.praderaconcepcion.com/tienda/expreso-magico/)(각각 Q35, 매일 10~20시). 무엇을 하는 곳인지 페이지에 설명이 없어 넣지 않았습니다. 설명이 생기면 넣습니다.
+
 ## 규칙
 
 - 공식 페이지나 신문 기사에서 직접 읽은 사실만 넣습니다. 날짜, 시간, 가격이 없으면 `null`로 두거나 `nota`에 없다고 씁니다. 추측해서 채우지 않습니다.
