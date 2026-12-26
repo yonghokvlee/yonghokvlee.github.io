@@ -6,8 +6,13 @@ import type { Aqui } from './logica';
 export async function dondeEstoy(): Promise<Aqui | null> {
   try {
     if (!(await Location.requestForegroundPermissionsAsync()).granted) return null;
-    const x = (await Location.getLastKnownPositionAsync({ maxAge: 10 * 6e4 }).catch(() => null))
-      ?? (await Promise.race([Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }), new Promise<null>((r) => setTimeout(() => r(null), 12e3))]));
+    // Recién encendida la ubicación, el teléfono puede contestar «no sé»: se vuelve a preguntar hasta que pasen 15 segundos
+    const fin = Date.now() + 15e3, guardada = () => Location.getLastKnownPositionAsync({ maxAge: 10 * 6e4 }).catch(() => null);
+    let x = await guardada();
+    while (!x && Date.now() < fin) {
+      x = await Promise.race([Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }).catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), fin - Date.now()))]);
+      if (!x) { await new Promise((r) => setTimeout(r, 1000)); x = await guardada(); }
+    }
     return x && { lon: x.coords.longitude, lat: x.coords.latitude };
   } catch { return null; }
 }

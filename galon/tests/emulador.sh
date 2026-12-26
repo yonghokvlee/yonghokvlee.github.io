@@ -25,9 +25,9 @@ P4=$(grep -o '<node[^>]*resource-id="limite"[^>]*' pruebas/inicio.xml | grep -o 
 adb shell cmd location set-location-enabled true || true
 tocar cerca inicio; sleep 2; ver ubicacion
 grep -q 'permission_allow_foreground_only_button' pruebas/ubicacion.xml
-( for _ in $(seq 25); do adb emu geo fix -90.51 14.61 >/dev/null 2>&1; sleep 1; done ) &
+( for _ in $(seq 30); do adb emu geo fix -90.51 14.61 >/dev/null 2>&1; sleep 1; done ) &
 tocar 'com.android.permissioncontroller:id/permission_allow_foreground_only_button' ubicacion
-sleep 14; ver cerca; wait
+for _ in 1 2 3 4; do sleep 5; ver cerca; grep -q 'resource-id="mejor"' pruebas/cerca.xml && break; done; wait
 grep -q 'resource-id="mejor"' pruebas/cerca.xml || { adb shell dumpsys location | head -60; exit 1; }
 tocar ir-revisar cerca; ver teclado
 for t in $(echo "$P4" | grep -o .); do tocar "t-$t" teclado; done

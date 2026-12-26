@@ -46,7 +46,9 @@ jobs:
           "$A" dump badging "$APK" | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p" | grep -v DYNAMIC_RECEIVER | sort > /tmp/pide
           printf 'android.permission.%s\n' ACCESS_COARSE_LOCATION ACCESS_NETWORK_STATE FOREGROUND_SERVICE INTERNET POST_NOTIFICATIONS RECEIVE_BOOT_COMPLETED WAKE_LOCK | sort > /tmp/espera
           diff /tmp/espera /tmp/pide
-          "$A" dump xmltree --file AndroidManifest.xml "$APK" | grep -iE "foregroundServiceType|AD_ID|debuggable|allowBackup" || true
+          "$A" dump xmltree --file AndroidManifest.xml "$APK" > /tmp/manifiesto
+          # Sin ubicación de fondo, sin identificador de publicidad, sin depuración
+          ! grep -E "LocationTaskService|LocationForegroundService|AD_ID|debuggable.*=true" /tmp/manifiesto
       - name: El paquete para Play también compila (la firma la pone android-play)
         run: cd android && ./gradlew --no-daemon bundleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 && ls -la app/build/outputs/bundle/release
       - name: Permitir KVM

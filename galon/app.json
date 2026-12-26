@@ -52,6 +52,7 @@
     },
     "plugins": [
       "expo-font",
+      "./plugins/sin-ubicacion-de-fondo",
       [
         "expo-notifications",
         {
