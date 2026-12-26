@@ -31,7 +31,7 @@ export function abrir(i, a, { C, sil, L, IDI }) {
     mas,
     t: 0,
     n: enteras(a, i),
-    gente: invitados(a, i),
+    gente: invitados(a, i) + new Set([F.q, ...lleva]).size,
     hay: hayFiesta(a, i),
     vieja: (i + 1) * 8 <= a.max,
     C,
@@ -74,6 +74,15 @@ function banderines(y) {
     x.fill();
   }
 }
+// Lo que le pasó con la bolsa se le queda encima: manchas, leche en la cara, el gato en la cabeza.
+function percance(como, px, py, sa, e) {
+  const { C } = f;
+  if (como.m > 1)
+    for (let i = 0; i < como.m; i++) dib(`f-m${['e0301c', 'ffffff', 'ffb21e'][i]}${i}`, px - 24 + i * 23, py - 28 - (i % 2) * 34 - sa, 30 * e);
+  if (como.s) for (let i = 0; i < 2; i++) dib(`f-mffffff${i}`, px - 14 + i * 26, py - 96 + i * 16 - sa, 26 * e);
+  // se vino con el gato en la cabeza
+  (como.h || []).forEach((h, i) => dib(C[h][0], px, py - 142 - i * 28 - sa + (1 - e) * 90, 50, { ay: 1, r: 0.06 * Math.sin(f.t * 3 + i) }));
+}
 function escena(dt) {
   const { F, r, C, sil } = f;
   dib(F.calle, BX - 40, 260, 900);
@@ -101,13 +110,14 @@ function escena(dt) {
     persona(q, v[0] === ENTERO ? 'feliz' : como.m > 2 ? 'boca' : 'apuro', px, py, 130, t, k);
     const sa = f.foto ? 0 : Math.abs(Math.sin(f.t * 6 + k)) * 5,
       e = rebote(lim(t / 0.3, 0, 1));
-    if (como.m > 1)
-      for (let i = 0; i < como.m; i++) dib(`f-m${['e0301c', 'ffffff', 'ffb21e'][i]}${i}`, px - 24 + i * 23, py - 28 - (i % 2) * 34 - sa, 30 * e);
-    if (como.s) for (let i = 0; i < 2; i++) dib(`f-mffffff${i}`, px - 14 + i * 26, py - 96 + i * 16 - sa, 26 * e);
-    // se vino con el gato en la cabeza
-    (como.h || []).forEach((h, i) => dib(C[h][0], px, py - 142 - i * 28 - sa + (1 - e) * 90, 50, { ay: 1, r: 0.06 * Math.sin(f.t * 3 + i) }));
+    percance(como, px, py, sa, e);
   }
   persona(F.q, f.t < f.tCosas ? 'normal' : f.hay ? 'feliz' : 'apuro', BX, 442, 158, f.t, 0);
+  {
+    const k = f.lleva.indexOf(F.q),
+      t = f.t - 0.7 - k * 0.34;
+    if (k >= 0 && r[k]?.[3] && t > 0) percance(r[k][3], BX, 436, f.foto ? 0 : Math.abs(Math.sin(f.t * 6)) * 5, rebote(lim(t / 0.3, 0, 1)));
+  }
   x.save();
   x.translate(BX, 0);
   x.scale(1 + borde.x / BX, 1);

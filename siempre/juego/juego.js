@@ -34,7 +34,7 @@ const IDI = /^ko/.test(navigator.language) ? 'ko' : /^en/.test(navigator.languag
 const L = {
   es: {
     falto: '¡No la atrapó!',
-    apriete: 'Apriete para amarrar',
+    apriete: 'Apriete suavecito para amarrar',
     faltan: n => (n === 1 ? 'Falta 1 cosa' : `Faltan ${n} cosas`),
     esto: '¡Ah, y esto!',
     fuerte: '¡Se le fue la mano!',
@@ -58,7 +58,8 @@ const L = {
     traer: 'Traer otra vez',
     perfecta: '¡Llegó todo lo que pidieron!',
     llegaron: n => `Llegaron ${n} de 8 encargos`,
-    gente: n => (n === 1 ? 'Vino 1 invitado' : `Vinieron ${n} invitados`),
+    gente: n => `${n} personas en la fiesta`,
+    rasgo: '¡Se rasgó!',
     sonrian: '¡Sonrían!',
     para: 'Lleve todo entero a la fiesta',
     viene: '¡Viene más gente!',
@@ -97,7 +98,7 @@ const L = {
   },
   en: {
     falto: 'You missed it!',
-    apriete: 'Press down to tie it',
+    apriete: 'Press gently to tie it',
     faltan: n => (n === 1 ? '1 more to add' : `${n} more to add`),
     esto: 'Oh, and this!',
     fuerte: 'Too hard!',
@@ -121,7 +122,8 @@ const L = {
     traer: 'Bring another',
     perfecta: 'Every wish made it!',
     llegaron: n => `${n} of 8 wishes made it`,
-    gente: n => (n === 1 ? '1 guest came' : `${n} guests came`),
+    gente: n => `${n} people at the party`,
+    rasgo: 'It ripped!',
     sonrian: 'Smile!',
     para: 'Get it all to the party in one piece',
     viene: 'More guests!',
@@ -159,9 +161,10 @@ const L = {
     rec: 'NEW RECORD!',
   },
   ko: {
-    gente: n => `손님 ${n}명이 왔어요`,
+    rasgo: '찢어졌어요!',
+    gente: n => `${n}명이 모였어요`,
     falto: '놓쳤어요!',
-    apriete: '꾹 눌러서 묶으세요',
+    apriete: '살살 눌러서 묶으세요',
     faltan: n => `아직 ${n}개 남았어요`,
     esto: '아, 이것도요!',
     fuerte: '너무 세게 눌렀어요!',
@@ -1490,7 +1493,7 @@ function simular(dt) {
       chispas(BX + (s ? 1 : -1) * 130, 310 + g.rasga.length * 40, 14, { v: 300, c: ['#eafcff', '#ffffff'] });
       if (g.rasga.length >= 3) return trueno();
       if (g.rasga.length === 2) decir(L.ultima, '#ff8a6b', 32, 1.5);
-      else decir(L.ay, '#fff', 40, 0.6);
+      else decir(L.rasgo, '#fff', 40, 0.9);
       if (mano?.dur > 0.12) asentar();
       mano = null; // el susto le quita la mano: nunca truena en el mismo empujón
     }
@@ -2769,7 +2772,7 @@ function guia() {
     const k = (T * 0.9) % 1;
     punto(BX, mez(g.boca - 20, g.boca + 50, lim(k * 1.6, 0, 1)), 17);
   }
-  if (mano && nivel < 4 && g.fase === 'mete' && g.ata > 0.12 && !g.asoma && !letra)
+  if (mano && nivel < 4 && g.fase === 'mete' && g.ata > 0.12 && !g.asoma && !g.roto && !letra)
     txt(L.aguante, BX, 640, 36, '#ffd23f', { e: 1 + 0.03 * Math.sin(T * 20) });
   const jalar = !g.viaje && g.fase === 'mete' && !lee('jalo') && !mano && !m && nivel > 0 && g.w.cs.length > 1;
   const pesa = g.w.cs.find(c => c.encima && !c.ya && !c.extra && c.ap > 0.08)?.encima;

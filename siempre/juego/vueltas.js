@@ -36,7 +36,7 @@ export function viaje(g) {
   g.viaje = { t: -1.3, n: 0 };
 }
 // ---- cohetes que tapan la bulla ----
-const CICLO = 3.4,
+const CICLO = 2.9,
   SUBE = 0.95,
   TAPA = 1.35;
 export function simular(g, dt, { mano, echarDirecto, perder, desperto, llego }) {
@@ -108,8 +108,8 @@ export function simular(g, dt, { mano, echarDirecto, perder, desperto, llego }) 
         ['#ff4f8b', '#ffffff', '#ffd23f'],
       ][(Math.random() * 3) | 0];
     }
-    const empuja = mano && g.w.carga > 8;
-    g.bulla = lim((g.bulla || 0) + (empuja && q.bum <= 0 ? dt * (0.95 + g.w.carga / 200) : -dt * 0.12), 0, 1.02);
+    const empuja = mano && g.w.carga > 3;
+    g.bulla = lim((g.bulla || 0) + (empuja && q.bum <= 0 ? dt * (1.15 + g.w.carga / 200) : -dt * 0.12), 0, 1.02);
     if (g.bulla >= 1) return desperto();
   }
   const v = g.viaje;
