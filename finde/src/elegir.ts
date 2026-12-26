@@ -1,0 +1,114 @@
+import { entreDos, periodoEn, proxima, sumar, type Evento, type Periodo, diaSemana, seguro } from './logica.ts';
+
+/** Centro aproximado de cada zona. Solo sirve para decir cerca, medio o lejos; no es una ubicación exacta. */
+export const ZONAS: Record<string, [number, number]> = {
+  'Zona 1': [14.640, -90.513], 'Zona 2': [14.655, -90.513], 'Zona 4': [14.622, -90.516], 'Zona 5': [14.625, -90.498], 'Zona 6': [14.661, -90.492],
+  'Zona 7': [14.637, -90.547], 'Zona 8': [14.620, -90.529], 'Zona 9': [14.605, -90.518], 'Zona 10': [14.598, -90.507], 'Zona 11': [14.613, -90.550],
+  'Zona 12': [14.583, -90.545], 'Zona 13': [14.588, -90.526], 'Zona 14': [14.580, -90.512], 'Zona 15': [14.604, -90.489], 'Zona 16': [14.610, -90.478],
+  'Zona 17': [14.637, -90.455], 'Zona 18': [14.668, -90.455], 'Zona 21': [14.553, -90.547],
+  Mixco: [14.633, -90.606], 'Villa Nueva': [14.527, -90.588], Amatitlán: [14.490, -90.619], 'San Miguel Petapa': [14.503, -90.555], 'San Lucas Sacatepéquez': [14.610, -90.657], 'Carretera a El Salvador': [14.545, -90.455], Fraijanes: [14.465, -90.441], 'Antigua Guatemala': [14.557, -90.733], 'Ciudad Vieja': [14.523, -90.765],
+};
+export function km(a: string, b: string): number | null {
+  const x = ZONAS[a], y = ZONAS[b];
+  return x && y ? Math.hypot((x[0] - y[0]) * 110.6, (x[1] - y[1]) * 107.7) : null;
+}
+export type Perfil = { edad: number | null; zona: string | null; siesta: string | null; gratis: boolean };
+export type Contexto = Perfil & { fecha: string; hoy: string; /** Minutos desde medianoche. */ ahora: number; lluvia: boolean; /** El primero que ya se les propuso para un día que viene: se respeta cuando llega. */ prometidos?: Record<string, string>; /** Qué salió entre los tres cada día. */ vistos?: Record<string, string[]>; /** Lo que la familia apartó, y hasta qué día. */ fuera?: Record<string, string> };
+export type Razon = 'tuZona' | 'cerca' | 'techo' | 'siesta' | 'ultimo' | 'soloHoy' | 'peques' | 'nuevo';
+export type Plan = { evento: Evento; periodo: Periodo; razones: Razon[]; puntos: number; /** Kilómetros aproximados entre el centro de las dos zonas. */ lejos?: number };
+
+export const minutos = (h: string) => +h.slice(0, 2) * 60 + +h.slice(3);
+const RATO = 60; // lo mínimo que vale la pena quedarse
+const YA = 120; // lo que abre dentro de este rato todavía es un plan para salir ahora
+const siestaDe = (s: string | null) => s?.split('-').map((h) => +h * 60) as [number, number] | undefined;
+
+/** Si todavía da tiempo de ir, fuera de la siesta. */
+export function alcanza(e: Evento, p: Periodo, c: Contexto): boolean {
+  const desde = c.fecha === c.hoy ? c.ahora : 0, s = siestaDe(c.siesta) ?? (p.pausa?.map(minutos) as [number, number] | undefined);
+  if (!p.de) return true;
+  const ini = minutos(p.de);
+  if (e.puntual) return ini >= desde && !(s && ini >= s[0] && ini < s[1]);
+  const a = Math.max(ini, desde), b = p.a ? minutos(p.a) : 21 * 60;
+  if (!s) return b - a >= RATO;
+  return Math.min(b, s[0]) - a >= RATO || b - Math.max(a, s[1]) >= RATO;
+}
+/** Minutos que faltan para que abra o empiece; 0 si ya se puede ir. */
+export function espera(p: Periodo, c: Pick<Contexto, 'fecha' | 'hoy' | 'ahora'>): number {
+  if (c.fecha !== c.hoy || !p.de) return 0;
+  const [x, y] = p.pausa?.map(minutos) ?? [0, 0];
+  return Math.max(0, minutos(p.de) - c.ahora, c.ahora >= x && c.ahora < y ? y - c.ahora : 0);
+}
+export function evaluar(e: Evento, c: Contexto): Plan | null {
+  const p = periodoEn(e, c.fecha);
+  if (!p || (c.gratis && (e.precio !== 0 || e.adulto)) || (c.edad !== null && e.edad && (c.edad < e.edad[0] || c.edad > e.edad[1])) || !alcanza(e, p, c)) return null;
+  const r: Razon[] = [], d = c.zona ? km(c.zona, e.zona) : null;
+  let n = 0;
+  const ultima = !e.fijo && !proxima(e, sumar(c.fecha, 1));
+  if (ultima && e.cuando.length === 1 && p.desde === p.hasta) { n += 8; r.push('soloHoy'); } else if (ultima) { n += 4; r.push('ultimo'); } else if (!e.fijo) n += 2; // un evento con fecha se va; el parque de siempre sigue ahí mañana
+  if (d !== null) {
+    if (d === 0) { n += 3; r.push('tuZona'); } else if (d < 4) { n += 3; r.push('cerca'); } else n += d < 9 ? 1 : -1 - Math.max(0, d - 12) / 4;
+  }
+  if (c.lluvia) { n += e.techo ? 3 : e.techo === false ? -8 : -1; if (e.techo) r.push('techo'); }
+  if (e.peques) { n += 3; r.push('peques'); }
+  if (c.siesta && p.de) r.push('siesta');
+  if (c.edad !== null && e.ideal) n += c.edad < e.ideal[0] ? -5 * (e.ideal[0] - c.edad) : c.edad > e.ideal[1] ? -4 : 1; // primero lo que ya es para su edad
+  if (e.precio === 0) n += 1.5; else if (e.precio === null) n -= e.compra ? 0.5 : 2; else n -= Math.min(3, (entreDos(e, c.edad) ?? e.precio * 2) / 40); // sin precio publicado toca preguntar; lo caro no va de primero
+  n += p.de ? 1 : -3;
+  if (e.publicado) n -= 4;
+  if (e.instagram) n += 1.5; // lo que más piden: ver la publicación de un toque
+  return { evento: e, periodo: p, razones: r, puntos: n, ...(d === null ? {} : { lejos: Math.round(d) }) };
+}
+/** Minutos entre que se abre la app y cierra el lugar. Una cita o lo que no dice a qué hora cierra no cuenta. */
+const queda = ({ evento: e, periodo: p }: Plan, c: Contexto) => (c.fecha !== c.hoy || e.puntual || !p.a ? Infinity : minutos(p.a) - c.ahora);
+/** Solo recomendamos lo que tiene hora publicada, no le queda muy grande al peque y, si llueve, no está al aire libre. Lo demás va en la lista de abajo. */
+const recomendable = (x: Plan, c: Contexto) => !!x.periodo.de && !(queda(x, c) < RATO + 2 * (x.lejos ?? 0)) && !(c.lluvia && x.evento.techo === false) && !(c.edad !== null && c.edad < Math.max(x.evento.desdeAntes ?? 0, (x.evento.ideal?.[0] ?? 0) - 2));
+/** Cuántos días se recuerda lo que ya salió: lo que nunca ha salido es nuevo para la familia. */
+export const MEMORIA = 120;
+/** Un lugar de siempre descansa unas tres semanas después de salir; un evento de varios días, una semana. El mismo día no cuenta: los tres no cambian al reabrir. */
+function repetido({ evento: e, razones }: Plan, c: Contexto): number {
+  if (razones.includes('soloHoy')) return 0;
+  const n = Array.from({ length: 28 }, (_, k) => k + 1).find((k) => c.vistos?.[sumar(c.fecha, -k)]?.includes(e.id));
+  return !n ? 0 : e.fijo ? 20 - n / 2 : Math.max(2, 9 - n);
+}
+const visto = (id: string, c: Contexto) => Object.entries(c.vistos ?? {}).some(([d, x]) => d < c.fecha && x.includes(id));
+/** Un empujón de 0 a 2 que cambia cada día, para que no salgan siempre los mismos entre lugares parecidos. */
+const turno = (id: string, fecha: string) => ([...`${id}${fecha}`].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261) >>> 7) % 201 / 100;
+const lugar = (e: Evento) => e.lugar.split(',')[0];
+const MANANA = 8 * 60 + 30; // para otro día se supone que salen por la mañana
+/** El primero tiene que resolver la salida solo: se puede ir ya, queda a mano, dice cuánto cuesta y tiene datos de este año. */
+const dudas = ({ evento: e, periodo: p, lejos }: Plan, c: Contexto) => (espera(p, c.fecha === c.hoy ? c : { fecha: c.fecha, hoy: c.fecha, ahora: MANANA }) > YA ? 40 : 0) + Math.max(0, (lejos ?? 0) - 4) * 1.4 + (e.precio === null ? 11 : 0) + (seguro(e, c.hoy, p) ? 0 : 6) + (e.publicado ? 6 : 0) + (e.previa && c.fecha === c.hoy ? 12 : 0) + (c.edad !== null && c.edad < (e.ideal?.[0] ?? 0) ? 5 : 0) + (e.foto || e.imagen ? 0 : 3) + (queda({ evento: e, periodo: p } as Plan, c) < 120 ? 10 : 0);
+/** Tres planes distintos entre sí: no repite lugar y prefiere variar el tipo. Los lugares nuevos se reparten de uno en uno para que alcancen semanas. */
+export function elegir(eventos: Evento[], c: Contexto, cuantos = 3): Plan[] {
+  const quedan = eventos.filter((e) => !(c.fuera?.[e.id] && c.fuera[e.id] >= c.fecha)).map((e) => evaluar(e, c)).filter((x): x is Plan => !!x && recomendable(x, c)), van: Plan[] = [];
+  const conHistoria = Object.keys(c.vistos ?? {}).some((d) => d < c.fecha), nuevo = (x: Plan) => conHistoria && !visto(x.evento.id, c);
+  while (van.length < cuantos && quedan.length) {
+    const ya = van.some(nuevo), ultimo = van.length === cuantos - 1;
+    // Lo que ya se les mostró hoy se queda mientras todavía sirva.
+    const nota = (x: Plan) => x.puntos + (c.vistos?.[c.fecha]?.includes(x.evento.id) ? 6 : 0) + (!van.length && c.prometidos?.[c.fecha] === x.evento.id ? 15 : 0) + turno(x.evento.id, c.fecha) - repetido(x, c) - (van.length ? 0 : dudas(x, c)) - (van.some((v) => lugar(v.evento) === lugar(x.evento)) ? 5 : 0) - 4 * van.filter((v) => v.evento.categoria === x.evento.categoria).length
+      + (nuevo(x) ? (ya && x.evento.fijo ? -6 : ultimo && !ya ? 12 : 0) : 0);
+    quedan.sort((a, b) => nota(b) - nota(a) || a.evento.id.localeCompare(b.evento.id));
+    const x = quedan.shift()!;
+    van.push(nuevo(x) ? { ...x, razones: [...x.razones, 'nuevo'] } : x);
+  }
+  return van;
+}
+/** Los tres de un día que todavía no llega: cuenta lo que saldría antes, para que al ver la semana no se repita siempre lo mismo. */
+export function elegirDia(eventos: Evento[], c: Contexto, desde: string): Plan[] {
+  const vistos = { ...c.vistos };
+  for (let f = desde; f < c.fecha; f = sumar(f, 1)) vistos[f] ??= elegir(eventos, { ...c, fecha: f, lluvia: false, vistos }).map((x) => x.evento.id);
+  return elegir(eventos, { ...c, vistos });
+}
+/** Un plan distinto para el sábado y otro para el domingo de esta semana. El sábado queda solo el domingo, y el domingo ninguno. */
+export function finde(eventos: Evento[], c: Contexto, desde: string): { fecha: string; plan: Plan }[] {
+  const falta = (7 - diaSemana(desde)) % 7, dias = [falta - 1, falta].filter((k) => k > 0).map((k) => sumar(desde, k)), van: { fecha: string; plan: Plan }[] = [];
+  for (const fecha of dias) {
+    const [plan] = elegirDia(eventos.filter((e) => !van.some((v) => v.plan.evento.id === e.id)), { ...c, fecha, lluvia: false }, desde);
+    if (plan) van.push({ fecha, plan });
+  }
+  return van;
+}
+/** Próximo día, dentro de una semana, con tres planes. */
+export function otroDia(eventos: Evento[], c: Contexto): string | null {
+  for (let i = 1; i <= 7; i++) { const fecha = sumar(c.fecha, i); if (elegir(eventos, { ...c, fecha, lluvia: false }).length === 3) return fecha; }
+  return null;
+}

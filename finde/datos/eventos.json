@@ -1,0 +1,7167 @@
+{
+  "version": 1,
+  "actualizado": "2026-12-26",
+  "eventos": [
+    {
+      "id": "pla-chocolateria-1226",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Taller de chocolate",
+        "en": "Chocolate workshop",
+        "ko": "초콜릿 만들기"
+      },
+      "lugar": "Parque Las Américas, Plaza Faroles",
+      "zona": "Zona 14",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-26",
+          "de": "15:30"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Parque Las Américas",
+        "url": "https://parquelasamericas.com.gt/agenda",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "puntual": true,
+      "peques": true,
+      "techo": null,
+      "instagram": "https://www.instagram.com/parquelasamericas/",
+      "ideal": [
+        4,
+        10
+      ],
+      "gancho": {
+        "es": "Hagan chocolates juntos",
+        "en": "Make chocolates together",
+        "ko": "함께 초콜릿 만들기"
+      },
+      "foto": "chocolate"
+    },
+    {
+      "id": "pla-santa-1226",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Fotos con Santa",
+        "en": "Photos with Santa",
+        "ko": "산타와 사진"
+      },
+      "lugar": "Parque Las Américas, Plaza Principal",
+      "zona": "Zona 14",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-27",
+          "de": "16:00",
+          "a": "17:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Parque Las Américas",
+        "url": "https://parquelasamericas.com.gt/agenda",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": null,
+      "instagram": "https://www.instagram.com/parquelasamericas/",
+      "ideal": [
+        0,
+        7
+      ],
+      "gancho": {
+        "es": "La foto con Santa de este año",
+        "en": "This year's Santa photo",
+        "ko": "올해의 산타 사진 남기기"
+      }
+    },
+    {
+      "id": "cayaland-galletas-1227",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Taller de galletas",
+        "en": "Cookie workshop",
+        "ko": "쿠키 만들기"
+      },
+      "lugar": "Ciudad Cayalá, Cayaland",
+      "zona": "Zona 16",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-27",
+          "de": "16:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Ciudad Cayalá",
+        "url": "https://cayala.com/actividades/cayaland-fines-de-semana-diciembre",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-24",
+      "puntual": true,
+      "peques": true,
+      "techo": null,
+      "instagram": "https://www.instagram.com/ciudadcayala/",
+      "ideal": [
+        3,
+        9
+      ],
+      "gancho": {
+        "es": "Hagan galletas y pruébenlas",
+        "en": "Bake cookies and taste them",
+        "ko": "쿠키 만들고 맛보기"
+      },
+      "foto": "galletas",
+      "icono": "postre"
+    },
+    {
+      "id": "museo-ninos-fin-2026",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Museo de los Niños",
+        "en": "Children's Museum",
+        "ko": "어린이 박물관"
+      },
+      "lugar": "Museo de los Niños, 5a. calle 10-00",
+      "zona": "Zona 13",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-23",
+          "de": "08:30",
+          "a": "16:30"
+        },
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-27",
+          "de": "09:00",
+          "a": "17:00"
+        },
+        {
+          "desde": "2026-12-29",
+          "hasta": "2026-12-30",
+          "de": "08:30",
+          "a": "16:30"
+        },
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-01-03",
+          "de": "09:00",
+          "a": "17:00"
+        },
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "08:30",
+          "a": "16:30",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            6
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 50,
+      "edad": null,
+      "fuente": {
+        "nombre": "Museo de los Niños",
+        "url": "https://museodelosninos.gt/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "nota": {
+        "es": "Q50 de 2 a 12 años y adultos. Q40 adultos mayores.",
+        "en": "Q50 ages 2 to 12 and adults. Q40 seniors.",
+        "ko": "2~12세와 어른 Q50, 노인 Q40."
+      },
+      "peques": true,
+      "techo": true,
+      "instagram": "https://www.instagram.com/museodelosninos.gt/",
+      "ideal": [
+        2,
+        10
+      ],
+      "gancho": {
+        "es": "Aprender tocando y jugando",
+        "en": "Learn by touching and playing",
+        "ko": "만지고 놀며 배우기"
+      },
+      "foto": "lugar-ninos",
+      "fijo": true,
+      "adulto": 50,
+      "libreHasta": 2,
+      "telefono": "+50222138989"
+    },
+    {
+      "id": "miraflores-nahual-1227",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Descubrí tu nahual",
+        "en": "Discover your nahual",
+        "ko": "내 나우알 찾기"
+      },
+      "lugar": "Museo Miraflores, 7a. calle 21-55",
+      "zona": "Zona 11",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-27",
+          "de": "16:00"
+        }
+      ],
+      "precio": 25,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/museos-que-puede-visitar-durante-el-descanso-de-fin-de-ano/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "nota": {
+        "es": "Entrada al museo: Q25 niños, Q35 adultos. La nota no aclara si el taller se paga aparte.",
+        "en": "Museum entry: Q25 children, Q35 adults. The article does not say if the workshop costs extra.",
+        "ko": "박물관 입장료는 아이 Q25, 어른 Q35. 워크숍 비용이 따로 있는지는 기사에 없어요."
+      },
+      "puntual": true,
+      "peques": false,
+      "techo": true,
+      "instagram": "https://www.instagram.com/museomiraflores/",
+      "ideal": [
+        6,
+        10
+      ],
+      "gancho": {
+        "es": "¿Qué nahual le toca a tu peque?",
+        "en": "What’s your kid’s nahual?",
+        "ko": "우리 아이의 나우알은 무엇일까?"
+      },
+      "foto": "lugar-jaguar"
+    },
+    {
+      "id": "historia-nacimiento-2026",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Nacimiento navideño",
+        "en": "Nativity scene",
+        "ko": "성탄 구유 전시"
+      },
+      "lugar": "Museo de Historia, 9a. calle 9-70",
+      "zona": "Zona 1",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-23",
+          "de": "09:00",
+          "a": "17:00"
+        },
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-26",
+          "de": "10:00",
+          "a": "16:00"
+        },
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-27",
+          "de": "10:00",
+          "a": "16:00",
+          "pausa": [
+            "13:00",
+            "14:00"
+          ]
+        },
+        {
+          "desde": "2026-12-29",
+          "hasta": "2026-12-29",
+          "de": "09:00",
+          "a": "17:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/museos-que-puede-visitar-durante-el-descanso-de-fin-de-ano/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "nota": {
+        "es": "El domingo cierra de 13:00 a 14:00.",
+        "en": "Closed 13:00 to 14:00 on Sunday.",
+        "ko": "일요일은 13~14시에 문을 닫아요."
+      },
+      "peques": false,
+      "techo": true,
+      "ideal": [
+        4,
+        10
+      ],
+      "gancho": {
+        "es": "Busquen al niño en el nacimiento",
+        "en": "Spot the baby in the nativity",
+        "ko": "구유 속 아기 예수 찾기"
+      }
+    },
+    {
+      "id": "zoo-noches-luna-2027",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Noches de Luna",
+        "en": "Night at the zoo",
+        "ko": "동물원 야간 개장"
+      },
+      "lugar": "Zoológico La Aurora",
+      "zona": "Zona 13",
+      "cuando": [
+        {
+          "desde": "2027-01-01",
+          "hasta": "2027-01-01",
+          "de": "18:00",
+          "a": "22:00"
+        }
+      ],
+      "precio": 75,
+      "edad": null,
+      "fuente": {
+        "nombre": "Zoológico La Aurora",
+        "url": "https://www.aurorazoo.org.gt/tienda",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "nota": {
+        "es": "Llevá ropa abrigada y una linterna cubierta con celofán rojo.",
+        "en": "Bring warm clothes and a flashlight covered with red cellophane.",
+        "ko": "따뜻한 옷과 빨간 셀로판을 씌운 손전등을 챙기세요."
+      },
+      "reserva": "https://www.aurorazoo.org.gt",
+      "peques": true,
+      "techo": false,
+      "instagram": "https://www.instagram.com/zoolaaurora/",
+      "ideal": [
+        3,
+        10
+      ],
+      "gancho": {
+        "es": "El zoológico, pero de noche",
+        "en": "The zoo, but at night",
+        "ko": "밤에 만나는 동물원"
+      },
+      "foto": "lugar-casa-te",
+      "adulto": 75
+    },
+    {
+      "id": "arbol-gallo-2026",
+      "categoria": "luces",
+      "titulo": {
+        "es": "Árbol Gallo",
+        "en": "Gallo Christmas tree",
+        "ko": "Gallo 대형 트리"
+      },
+      "lugar": "Plaza del Obelisco",
+      "zona": "Zona 10",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-06"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/festival-arbol-gallo-2026-fechas-horarios-y-lugares-donde-se-inauguraran-los-arboles-navidenos-en-guatemala/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": false,
+      "ideal": [
+        0,
+        10
+      ],
+      "gancho": {
+        "es": "El árbol gigante de la ciudad",
+        "en": "The city's giant Christmas tree",
+        "ko": "거대한 크리스마스트리 보러 가기"
+      },
+      "foto": "arbolluz"
+    },
+    {
+      "id": "eegsa-berlin-2026",
+      "categoria": "luces",
+      "titulo": {
+        "es": "Luces en Plaza Berlín",
+        "en": "Plaza Berlín lights",
+        "ko": "베를린 광장 조명"
+      },
+      "lugar": "Plaza Berlín",
+      "zona": "Zona 13",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-10",
+          "de": "17:30",
+          "a": "22:30"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/economia/vida-empresarial/la-plaza-berlin-se-transforma-en-un-recorrido-por-las-tradiciones-navidenas/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-26",
+      "peques": false,
+      "techo": false,
+      "instagram": "https://www.instagram.com/eegsagt/",
+      "ideal": [
+        0,
+        10
+      ],
+      "gancho": {
+        "es": "Paseo entre miles de luces",
+        "en": "A walk among the lights",
+        "ko": "반짝이는 불빛 속 산책"
+      },
+      "nota": {
+        "es": "Gratis, según la agenda de Guatemala.com.",
+        "en": "Free, according to the Guatemala.com listings.",
+        "ko": "Guatemala.com 행사 안내에 무료라고 나와요."
+      },
+      "foto": "luces"
+    },
+    {
+      "id": "cayala-bazar-2026",
+      "categoria": "bazar",
+      "titulo": {
+        "es": "Bazar navideño",
+        "en": "Christmas market",
+        "ko": "크리스마스 바자"
+      },
+      "lugar": "Ciudad Cayalá, Plaza Bandera",
+      "zona": "Zona 16",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-03"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Ciudad Cayalá",
+        "url": "https://cayala.com/actividades/bazar-navideno-de-emprendedores",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": false,
+      "techo": null,
+      "instagram": "https://www.instagram.com/ciudadcayala/",
+      "gancho": {
+        "es": "Regalitos y vueltas en la plaza",
+        "en": "Little gifts around the plaza",
+        "ko": "광장에서 작은 선물 구경"
+      },
+      "ideal": [
+        0,
+        10
+      ]
+    },
+    {
+      "id": "condado-school-0117",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Taller School Style",
+        "en": "School Style workshop",
+        "ko": "스쿨 스타일 만들기"
+      },
+      "lugar": "Condado Concepción, Plaza 2",
+      "zona": "Carretera a El Salvador",
+      "cuando": [
+        {
+          "desde": "2027-01-17",
+          "hasta": "2027-01-17",
+          "de": "15:00"
+        }
+      ],
+      "precio": 25,
+      "edad": null,
+      "fuente": {
+        "nombre": "Condado Concepción",
+        "url": "https://www.condadoconcepcion.com/entretenimiento",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "puntual": true,
+      "peques": true,
+      "techo": null,
+      "instagram": "https://www.instagram.com/condadoconcepcion/",
+      "gancho": {
+        "es": "Listos para volver a clases",
+        "en": "Get ready for back to school",
+        "ko": "새 학기를 준비하는 만들기"
+      },
+      "foto": "lapices",
+      "ideal": [
+        4,
+        10
+      ]
+    },
+    {
+      "id": "lomas-pamplona",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Juegos y senderos",
+        "en": "Playground and trails",
+        "ko": "놀이터와 산책길"
+      },
+      "lugar": "Lomas de Pamplona, parque ecológico",
+      "zona": "Zona 13",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "06:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-25",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Municipalidad de Guatemala",
+        "url": "https://muniguatealfrente.com/parques-ecologicos-que-transforman/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": false,
+      "nota": {
+        "es": "Llevá tu DPI vigente para entrar.",
+        "en": "Bring your ID (DPI) to get in.",
+        "ko": "들어가려면 신분증(DPI)이 있어야 해요."
+      },
+      "fijo": true,
+      "ideal": [
+        2,
+        9
+      ],
+      "gancho": {
+        "es": "Juegos entre los árboles",
+        "en": "Playground among the trees",
+        "ko": "나무 사이 놀이터"
+      },
+      "foto": "arbol",
+      "publicado": "2025-06-19"
+    },
+    {
+      "id": "zoo-aurora",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Animales del zoológico",
+        "en": "Zoo animals",
+        "ko": "동물원"
+      },
+      "lugar": "Zoológico La Aurora",
+      "zona": "Zona 13",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "16:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-31",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 30,
+      "edad": null,
+      "fuente": {
+        "nombre": "Zoológico La Aurora",
+        "url": "https://www.aurorazoo.org.gt",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": false,
+      "nota": {
+        "es": "Q60 adultos y Q30 niños (diciembre 2026). En la Granjita, de 11 a 13 se cepillan cabras por Q5 más.",
+        "en": "Q60 adults, Q30 children (December 2026). At the petting farm you can brush goats from 11 to 1 for Q5 more.",
+        "ko": "어른 Q60, 아이 Q30이에요(2026년 12월). 꼬마 농장에서는 11시~13시에 Q5를 더 내면 염소를 빗질할 수 있어요."
+      },
+      "instagram": "https://www.instagram.com/zoolaaurora/",
+      "fijo": true,
+      "ideal": [
+        1,
+        10
+      ],
+      "gancho": {
+        "es": "¿Qué animal quieren ver primero?",
+        "en": "Which animal do you want to see first?",
+        "ko": "어떤 동물부터 보러 갈까?"
+      },
+      "foto": "lugar-zoo",
+      "adulto": 60,
+      "telefono": "+50224630463",
+      "icono": "animales"
+    },
+    {
+      "id": "miraflores-museo",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Historia maya",
+        "en": "Maya history",
+        "ko": "마야 역사 박물관"
+      },
+      "lugar": "Museo Miraflores, 7a. calle 21-55",
+      "zona": "Zona 11",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "19:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        }
+      ],
+      "precio": 25,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/museos-que-puede-visitar-durante-el-descanso-de-fin-de-ano/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": true,
+      "nota": {
+        "es": "Q25 niños, Q35 adultos.",
+        "en": "Q25 children, Q35 adults.",
+        "ko": "아이 Q25, 어른 Q35."
+      },
+      "instagram": "https://www.instagram.com/museomiraflores/",
+      "fijo": true,
+      "ideal": [
+        6,
+        10
+      ],
+      "gancho": {
+        "es": "Vasijas y figuras de los mayas",
+        "en": "Maya pots and figures",
+        "ko": "마야의 그릇과 조각 구경"
+      },
+      "foto": "lugar-miraflores",
+      "adulto": 35
+    },
+    {
+      "id": "munae",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Piezas mayas",
+        "en": "Maya artifacts",
+        "ko": "고고학 박물관"
+      },
+      "lugar": "Museo de Arqueología, finca La Aurora",
+      "zona": "Zona 13",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-29",
+          "de": "09:00",
+          "a": "16:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "16:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/museos-que-puede-visitar-durante-el-descanso-de-fin-de-ano/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": true,
+      "fijo": true,
+      "ideal": [
+        7,
+        10
+      ],
+      "gancho": {
+        "es": "Piezas mayas originales",
+        "en": "Real Maya artifacts",
+        "ko": "진짜 마야 유물 보기"
+      },
+      "foto": "lugar-arqueologia",
+      "dudoso": true,
+      "nota": {
+        "es": "Las fuentes no coinciden: Prensa Libre dice de martes a domingo y el sitio del Ministerio, de lunes a viernes. Confirmá, sobre todo el fin de semana.",
+        "en": "Sources disagree: Prensa Libre says Tuesday to Sunday, the Ministry’s site says Monday to Friday. Check first, especially on weekends.",
+        "ko": "출처가 서로 달라요. 프렌사 리브레는 화~일요일, 문화체육부 사이트는 월~금요일이라고 해요. 특히 주말에는 먼저 확인하세요."
+      }
+    },
+    {
+      "id": "historia-museo",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Museo de Historia",
+        "en": "History Museum",
+        "ko": "역사박물관"
+      },
+      "lugar": "Museo de Historia, 9a. calle 9-70",
+      "zona": "Zona 1",
+      "cuando": [
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "16:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "16:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "pausa": [
+            "13:00",
+            "14:00"
+          ]
+        },
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/museos-que-puede-visitar-durante-el-descanso-de-fin-de-ano/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": true,
+      "fijo": true,
+      "ideal": [
+        4,
+        10
+      ],
+      "gancho": {
+        "es": "Cómo era Guatemala antes",
+        "en": "How Guatemala used to be",
+        "ko": "옛 과테말라 살펴보기"
+      },
+      "nota": {
+        "es": "El domingo cierra de 13:00 a 14:00. Otra guía da un horario distinto: confirmá antes de ir.",
+        "en": "Closed 13:00 to 14:00 on Sunday. Another guide lists different hours, so check first.",
+        "ko": "일요일은 13~14시에 문을 닫아요. 다른 안내서에는 시간이 다르게 나와 있으니 먼저 확인하세요."
+      },
+      "dudoso": true
+    },
+    {
+      "id": "sexta-luces",
+      "categoria": "luces",
+      "titulo": {
+        "es": "Luces en la Sexta",
+        "en": "Lights on La Sexta",
+        "ko": "6번가 크리스마스 조명"
+      },
+      "lugar": "Paseo de la Sexta, 6a. avenida y 8a. calle",
+      "zona": "Zona 1",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-06",
+          "de": "18:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Municipalidad de Guatemala",
+        "url": "https://gis.muniguate.com/navidad/actividades/ilumina-tu-ciudad/b1201938-4a8e-405d-b9bb-99a97ae8351d/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": false,
+      "instagram": "https://www.instagram.com/muniguate/",
+      "ideal": [
+        0,
+        10
+      ],
+      "gancho": {
+        "es": "Luces y caminata por la Sexta",
+        "en": "Christmas lights and a stroll on La Sexta",
+        "ko": "불 켜진 거리를 함께 산책"
+      },
+      "foto": "lugar-sexta"
+    },
+    {
+      "id": "mixco-hielo",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Pista de hielo",
+        "en": "Ice rink",
+        "ko": "아이스링크"
+      },
+      "lugar": "Parque Central de Mixco",
+      "zona": "Mixco",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-05",
+          "de": "08:00",
+          "a": "22:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        },
+        {
+          "desde": "2026-12-24",
+          "hasta": "2026-12-24"
+        },
+        {
+          "desde": "2026-12-25",
+          "hasta": "2026-12-25"
+        },
+        {
+          "desde": "2026-12-31",
+          "hasta": "2026-12-31"
+        },
+        {
+          "desde": "2027-01-01",
+          "hasta": "2027-01-01"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/eventos/eventos-familiares/pista-hielo-mixco-2026",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": null,
+      "nota": {
+        "es": "En años anteriores pedían 4 años cumplidos. Preguntá antes de ir con más pequeños.",
+        "en": "In past years the minimum age was 4. Ask before going with younger kids.",
+        "ko": "예전에는 4세부터 탈 수 있었어요. 더 어리면 가기 전에 물어보세요."
+      },
+      "desdeAntes": 4,
+      "ideal": [
+        5,
+        10
+      ],
+      "gancho": {
+        "es": "Patinar sobre hielo en el parque",
+        "en": "Ice skating in the park",
+        "ko": "공원에서 스케이트 타기"
+      },
+      "foto": "pistahielo",
+      "icono": "nieve"
+    },
+    {
+      "id": "eco-cayala",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Puentes colgantes",
+        "en": "Hanging bridges",
+        "ko": "출렁다리와 숲길"
+      },
+      "lugar": "Parque Ecológico, Diagonal 29 02-00, Cayalá",
+      "zona": "Zona 16",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 15,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/salud-y-familia/vacaciones-de-medio-ano-en-guatemala-2025-destinos-turisticos-y-actividades-para-disfrutar-sin-salir-de-la-capital/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": false,
+      "publicado": "2025-05-26",
+      "nota": {
+        "es": "Q15 niños, Q20 adultos según la nota de 2025.",
+        "en": "Q15 children, Q20 adults per the 2025 article.",
+        "ko": "2025년 기사 기준 아이 Q15, 어른 Q20."
+      },
+      "fijo": true,
+      "ideal": [
+        3,
+        10
+      ],
+      "gancho": {
+        "es": "Crucen un puente colgante",
+        "en": "Cross a hanging bridge",
+        "ko": "흔들다리 건너기"
+      },
+      "adulto": 20,
+      "foto": "colgante"
+    },
+    {
+      "id": "erick-barrondo",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque Erick Barrondo",
+        "en": "Erick Barrondo park",
+        "ko": "에릭 바론도 공원"
+      },
+      "lugar": "Parque Erick Barrondo, 28a. avenida 14-02",
+      "zona": "Zona 7",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "duda": true
+        },
+        {
+          "desde": "2026-12-24",
+          "hasta": "2026-12-24",
+          "de": "05:00",
+          "a": "12:00"
+        },
+        {
+          "desde": "2026-12-25",
+          "hasta": "2026-12-25",
+          "de": "09:00",
+          "a": "17:00"
+        },
+        {
+          "desde": "2026-12-31",
+          "hasta": "2026-12-31",
+          "de": "05:00",
+          "a": "12:00"
+        },
+        {
+          "desde": "2027-01-01",
+          "hasta": "2027-01-01",
+          "de": "09:00",
+          "a": "17:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Ministerio de Cultura y Deportes",
+        "url": "https://noticias.mcd.gob.gt/2026/12/22/centros-y-parques-deportivos-tendran-horarios-especiales-durante-las-fiestas-de-fin-de-ano/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "gancho": {
+        "es": "Espacio para correr y pedalear",
+        "en": "Room to run and ride",
+        "ko": "뛰고 자전거 타는 넓은 공간"
+      },
+      "nota": {
+        "es": "En diciembre de 2026 el Ministerio de Cultura publicó sus horarios de fin de año. No encontramos el horario de cada día: confirmá si van temprano o tarde.",
+        "en": "The Ministry of Culture posted holiday hours in December 2026. We couldn’t find the everyday hours, so check first if you’re going early or late.",
+        "ko": "2026년 12월에 문화체육부가 발표한 연말 시간을 참고했어요. 평소 시간표는 찾지 못했으니, 이른 아침이나 저녁에 간다면 먼저 확인하세요."
+      },
+      "notaDuda": true,
+      "icono": "deporte"
+    },
+    {
+      "precio": null,
+      "edad": null,
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": true,
+      "id": "skyzone-majadas",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Trampolines",
+        "en": "Trampolines",
+        "ko": "트램펄린"
+      },
+      "lugar": "Sky Zone, Las Majadas",
+      "zona": "Zona 11",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-15",
+          "de": "12:00",
+          "a": "19:00",
+          "dias": [
+            2,
+            3,
+            4
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "duda": true
+        },
+        {
+          "desde": "2027-01-16",
+          "hasta": "2027-12-31",
+          "de": "12:00",
+          "a": "19:00",
+          "dias": [
+            2,
+            3,
+            4
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-15",
+          "de": "12:00",
+          "a": "21:00",
+          "dias": [
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "duda": true
+        },
+        {
+          "desde": "2027-01-16",
+          "hasta": "2027-12-31",
+          "de": "12:00",
+          "a": "21:00",
+          "dias": [
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-15",
+          "de": "10:00",
+          "a": "21:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "duda": true
+        },
+        {
+          "desde": "2027-01-16",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "21:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-15",
+          "de": "10:00",
+          "a": "19:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "duda": true
+        },
+        {
+          "desde": "2027-01-16",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "19:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "fuente": {
+        "nombre": "Sky Zone Guatemala",
+        "url": "https://skyzone.gt/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/skyzonegt/",
+      "nota": {
+        "es": "En 2022 aceptaban niños desde 3 años. En vacaciones cambian los horarios: revisá su Instagram.",
+        "en": "In 2022 they took kids from age 3. Holiday hours may change, so check their Instagram.",
+        "ko": "2022년에는 3세부터 받았어요. 방학에는 시간이 바뀔 수 있으니 인스타그램에서 확인하세요."
+      },
+      "desdeAntes": 3,
+      "fijo": true,
+      "ideal": [
+        5,
+        10
+      ],
+      "gancho": {
+        "es": "Saltar hasta cansarse",
+        "en": "Jump until you drop",
+        "ko": "지칠 때까지 점프"
+      },
+      "telefono": "+50223268118",
+      "icono": "bloques"
+    },
+    {
+      "precio": null,
+      "edad": null,
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": true,
+      "id": "skyzone-cayala",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Trampolines",
+        "en": "Trampolines",
+        "ko": "트램펄린"
+      },
+      "lugar": "Sky Zone, Cardales de Cayalá",
+      "zona": "Zona 16",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-15",
+          "de": "12:00",
+          "a": "19:00",
+          "dias": [
+            2,
+            3,
+            4
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "duda": true
+        },
+        {
+          "desde": "2027-01-16",
+          "hasta": "2027-12-31",
+          "de": "12:00",
+          "a": "19:00",
+          "dias": [
+            2,
+            3,
+            4
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-15",
+          "de": "12:00",
+          "a": "21:00",
+          "dias": [
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "duda": true
+        },
+        {
+          "desde": "2027-01-16",
+          "hasta": "2027-12-31",
+          "de": "12:00",
+          "a": "21:00",
+          "dias": [
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-15",
+          "de": "10:00",
+          "a": "21:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "duda": true
+        },
+        {
+          "desde": "2027-01-16",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "21:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-15",
+          "de": "10:00",
+          "a": "19:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "duda": true
+        },
+        {
+          "desde": "2027-01-16",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "19:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "fuente": {
+        "nombre": "Sky Zone Guatemala",
+        "url": "https://skyzone.gt/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/skyzonegt/",
+      "nota": {
+        "es": "En 2022 aceptaban niños desde 3 años. En vacaciones cambian los horarios: revisá su Instagram.",
+        "en": "In 2022 they took kids from age 3. Holiday hours may change, so check their Instagram.",
+        "ko": "2022년에는 3세부터 받았어요. 방학에는 시간이 바뀔 수 있으니 인스타그램에서 확인하세요."
+      },
+      "desdeAntes": 3,
+      "fijo": true,
+      "ideal": [
+        5,
+        10
+      ],
+      "gancho": {
+        "es": "Saltar hasta cansarse",
+        "en": "Jump until you drop",
+        "ko": "지칠 때까지 점프"
+      },
+      "icono": "bloques"
+    },
+    {
+      "precio": null,
+      "edad": null,
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": true,
+      "id": "skyzone-tiffany",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Trampolines",
+        "en": "Trampolines",
+        "ko": "트램펄린"
+      },
+      "lugar": "Sky Zone, Galerías Tiffany",
+      "zona": "Zona 14",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-15",
+          "de": "12:00",
+          "a": "19:00",
+          "dias": [
+            2,
+            3,
+            4
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "duda": true
+        },
+        {
+          "desde": "2027-01-16",
+          "hasta": "2027-12-31",
+          "de": "12:00",
+          "a": "19:00",
+          "dias": [
+            2,
+            3,
+            4
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-15",
+          "de": "12:00",
+          "a": "21:00",
+          "dias": [
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "duda": true
+        },
+        {
+          "desde": "2027-01-16",
+          "hasta": "2027-12-31",
+          "de": "12:00",
+          "a": "21:00",
+          "dias": [
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-15",
+          "de": "10:00",
+          "a": "21:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "duda": true
+        },
+        {
+          "desde": "2027-01-16",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "21:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-15",
+          "de": "10:00",
+          "a": "19:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "duda": true
+        },
+        {
+          "desde": "2027-01-16",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "19:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "fuente": {
+        "nombre": "Sky Zone Guatemala",
+        "url": "https://skyzone.gt/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/skyzonegt/",
+      "nota": {
+        "es": "En 2022 aceptaban niños desde 3 años. En vacaciones cambian los horarios: revisá su Instagram.",
+        "en": "In 2022 they took kids from age 3. Holiday hours may change, so check their Instagram.",
+        "ko": "2022년에는 3세부터 받았어요. 방학에는 시간이 바뀔 수 있으니 인스타그램에서 확인하세요."
+      },
+      "desdeAntes": 3,
+      "fijo": true,
+      "ideal": [
+        5,
+        10
+      ],
+      "gancho": {
+        "es": "Saltar hasta cansarse",
+        "en": "Jump until you drop",
+        "ko": "지칠 때까지 점프"
+      },
+      "icono": "bloques"
+    },
+    {
+      "precio": 1,
+      "edad": null,
+      "verificado": "2026-12-26",
+      "peques": false,
+      "techo": true,
+      "id": "ferrocarril",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Trenes de verdad",
+        "en": "Real trains",
+        "ko": "진짜 기차 구경"
+      },
+      "lugar": "Museo del Ferrocarril, 9a. avenida A 18-03",
+      "zona": "Zona 1",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "16:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "16:00",
+          "dias": [
+            0,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura y Deportes",
+        "url": "https://www.sicultura.gob.gt/directory-directorio_c/listing/museo-del-ferrocarril/",
+        "tipo": "oficial"
+      },
+      "nota": {
+        "es": "Q1 niños, Q2 adultos. El paseo en locomotora se paga aparte: en marzo de 2026 costaba Q75.",
+        "en": "Q1 kids, Q2 adults. The train ride is extra: it was Q75 in March 2026.",
+        "ko": "어린이 Q1, 어른 Q2. 기관차 타기는 따로 내요. 2026년 3월에는 Q75였어요."
+      },
+      "fijo": true,
+      "ideal": [
+        3,
+        9
+      ],
+      "gancho": {
+        "es": "Locomotoras antiguas de cerca",
+        "en": "Old locomotives up close",
+        "ko": "옛 기관차를 가까이에서"
+      },
+      "foto": "lugar-tren",
+      "adulto": 2,
+      "aparte": {
+        "es": "paseo en locomotora",
+        "en": "train ride",
+        "ko": "기관차 타기"
+      }
+    },
+    {
+      "id": "kanajuyu",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Picnic junto al laguito",
+        "en": "Picnic by the pond",
+        "ko": "연못 옆 소풍"
+      },
+      "lugar": "Parque Kanajuyú, 17 calle y 4a. avenida",
+      "zona": "Zona 16",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 5,
+      "edad": null,
+      "peques": false,
+      "techo": false,
+      "verificado": "2026-12-26",
+      "publicado": "2026-08-27",
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/pasatiempos/6-parques-ecologicos-en-la-ciudad-de-guatemala",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "Q10 adultos y Q5 niños según Guatemala.com (agosto 2026). Publinews decía en julio que era gratis.",
+        "en": "Q10 adults and Q5 children, says Guatemala.com (August 2026). Publinews said in July it was free.",
+        "ko": "Guatemala.com(2026년 8월)에 따르면 어른 Q10, 아이 Q5예요. 7월 Publinews 기사에는 무료라고 나와요."
+      },
+      "fijo": true,
+      "ideal": [
+        0,
+        6
+      ],
+      "gancho": {
+        "es": "Manta, refacción y laguito",
+        "en": "Blanket, snacks and a pond",
+        "ko": "돗자리, 간식, 작은 호수"
+      },
+      "foto": "picnic",
+      "adulto": 10
+    },
+    {
+      "edad": null,
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": true,
+      "id": "biblio-nacional",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Sala infantil de lectura",
+        "en": "Children's reading room",
+        "ko": "국립도서관 어린이실"
+      },
+      "lugar": "Biblioteca Nacional, 5a. avenida 7-26",
+      "zona": "Zona 1",
+      "precio": 0,
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-03",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2026-12-30",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "duda": true
+        },
+        {
+          "desde": "2027-01-04",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2026-12-30",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "fuente": {
+        "nombre": "Biblioteca Nacional",
+        "url": "https://biblionacionalgt.blogspot.com/p/visita.html",
+        "tipo": "oficial"
+      },
+      "nota": {
+        "es": "Abre de lunes a viernes. A fin de año llamá antes: 2232-2443.",
+        "en": "Open Monday to Friday. Call ahead over the holidays: 2232-2443.",
+        "ko": "월~금에 열어요. 연말에는 미리 전화하세요: 2232-2443."
+      },
+      "fijo": true,
+      "ideal": [
+        2,
+        9
+      ],
+      "gancho": {
+        "es": "Elijan un cuento y léanlo juntos",
+        "en": "Pick a story and read together",
+        "ko": "동화책 골라 함께 읽기"
+      },
+      "foto": "lugar-biblioteca",
+      "telefono": "+50222322443",
+      "notaHasta": "2027-01-04",
+      "icono": "libro"
+    },
+    {
+      "edad": null,
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": true,
+      "id": "cce-biblioteca",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Biblioteca para peques",
+        "en": "Kids' library",
+        "ko": "어린이 도서 공간"
+      },
+      "lugar": "Centro Cultural de España, 6a. avenida 11-02, segundo nivel",
+      "zona": "Zona 1",
+      "precio": 0,
+      "cuando": [
+        {
+          "desde": "2027-01-12",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "19:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2027-01-12",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "18:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "fuente": {
+        "nombre": "Centro Cultural de España",
+        "url": "https://cceguatemala.org/archivos/servicios/biblioteca",
+        "tipo": "oficial"
+      },
+      "nota": {
+        "es": "Tiene un área para niños. Reabre el 12 de enero.",
+        "en": "It has a children's area. Reopens January 12.",
+        "ko": "어린이 공간이 있어요. 1월 12일에 다시 열어요."
+      },
+      "instagram": "https://www.instagram.com/cceguatemala/",
+      "fijo": true,
+      "ideal": [
+        2,
+        8
+      ],
+      "gancho": {
+        "es": "Cuentos en un rincón tranquilo",
+        "en": "Stories in a quiet corner",
+        "ko": "조용한 자리에서 동화 읽기"
+      },
+      "foto": "cuentos",
+      "telefono": "+50223772200",
+      "notaHasta": "2027-01-11",
+      "icono": "libro"
+    },
+    {
+      "edad": null,
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": true,
+      "id": "air-square",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Juegos en Air Square",
+        "en": "Indoor play at Air Square",
+        "ko": "에어스퀘어 실내 놀이"
+      },
+      "lugar": "Oakland Place, cuarto nivel",
+      "zona": "Zona 10",
+      "precio": 129,
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "11:00",
+          "a": "20:00",
+          "dias": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "21:00",
+          "dias": [
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "fuente": {
+        "nombre": "Air Square",
+        "url": "https://airsquare.com.gt/",
+        "tipo": "oficial"
+      },
+      "instagram": "https://www.instagram.com/airsquaregt/",
+      "nota": {
+        "es": "Q129 por una hora de saltos. El sitio no dice la edad mínima.",
+        "en": "Q129 for one hour of jumping. The site does not give a minimum age.",
+        "ko": "점프 1시간에 Q129. 최소 나이는 공식 사이트에 없어요."
+      },
+      "fijo": true,
+      "ideal": [
+        5,
+        10
+      ],
+      "gancho": {
+        "es": "Una hora de puros saltos",
+        "en": "A full hour of jumping",
+        "ko": "한 시간 내내 점프"
+      },
+      "telefono": "+50250189970",
+      "icono": "bloques"
+    },
+    {
+      "id": "pradera-trencito",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Paseo en trencito",
+        "en": "Little train ride",
+        "ko": "꼬마 기차 타기"
+      },
+      "lugar": "Pradera Concepción, segundo nivel",
+      "zona": "Carretera a El Salvador",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "19:00",
+          "dias": [
+            2,
+            3,
+            4,
+            0
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "dias": [
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 20,
+      "edad": null,
+      "nota": {
+        "es": "Q20 por persona; paga todo el que se sube. En días de fiesta puede cambiar.",
+        "en": "Q20 for everyone who rides. Holiday hours may differ.",
+        "ko": "타는 사람마다 Q20. 공휴일에는 달라질 수 있어요."
+      },
+      "fuente": {
+        "nombre": "Pradera Concepción",
+        "url": "https://www.praderaconcepcion.com/entretenimiento/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": true,
+      "instagram": "https://www.instagram.com/pradera_concepcion/",
+      "fijo": true,
+      "ideal": [
+        1,
+        6
+      ],
+      "gancho": {
+        "es": "Una vuelta en trencito",
+        "en": "A little train ride",
+        "ko": "꼬마 기차 한 바퀴"
+      },
+      "foto": "locomotora",
+      "adulto": 20
+    },
+    {
+      "id": "feria-libro-55",
+      "categoria": "bazar",
+      "titulo": {
+        "es": "Feria del libro",
+        "en": "Book fair",
+        "ko": "책 축제"
+      },
+      "lugar": "Sexta avenida, entre 13 y 15 calle",
+      "zona": "Zona 1",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-27",
+          "de": "09:00",
+          "a": "19:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "nota": {
+        "es": "Termina el 27 de diciembre. La nota no dice el horario del 24 y 25.",
+        "en": "Ends December 27. The article gives no hours for the 24th and 25th.",
+        "ko": "12월 27일까지예요. 24일과 25일 시간은 기사에 없어요."
+      },
+      "fuente": {
+        "nombre": "La Hora",
+        "url": "https://lahora.gt/lh-bienestar/ccano/2026/12/14/feria-municipal-del-libro-2026-actividades-rifas-musica-y-homenajes/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": null,
+      "instagram": "https://www.instagram.com/muniguate/",
+      "ideal": [
+        4,
+        10
+      ],
+      "gancho": {
+        "es": "Que tu peque elija su libro",
+        "en": "Let your kid pick a book",
+        "ko": "아이가 직접 고르는 책"
+      },
+      "foto": "cuentos",
+      "icono": "libro"
+    },
+    {
+      "id": "magic-forest",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Juegos en Magic Forest",
+        "en": "Magic Forest play area",
+        "ko": "매직 포레스트 놀이터"
+      },
+      "lugar": "Parque Las Américas, cuarto nivel",
+      "zona": "Zona 14",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "19:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "nota": {
+        "es": "Entrada gratis según una guía de noviembre de 2025. Confirmá al 2375-9906.",
+        "en": "Free entry per a November 2025 guide. Call 2375-9906 to check.",
+        "ko": "2025년 11월 안내 기준 무료예요. 2375-9906으로 확인하세요."
+      },
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/pasatiempos/lugares-recreativos-para-ninos-en-guatemala",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "fijo": true,
+      "publicado": "2025-11-26",
+      "instagram": "https://www.instagram.com/parquelasamericas/",
+      "ideal": [
+        1,
+        7
+      ],
+      "gancho": {
+        "es": "Un rato de juego en el centro comercial",
+        "en": "Playtime at the mall",
+        "ko": "쇼핑몰에서 노는 시간"
+      },
+      "foto": "tobogan",
+      "icono": "bloques"
+    },
+    {
+      "id": "mapa-relieve",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Guatemala en miniatura",
+        "en": "Guatemala in miniature",
+        "ko": "과테말라 대형 지도"
+      },
+      "lugar": "Mapa en Relieve",
+      "zona": "Zona 2",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "16:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        }
+      ],
+      "precio": 5,
+      "edad": null,
+      "nota": {
+        "es": "Q5 para guatemaltecos, Q25 para extranjeros. Menores de 6 años entran gratis.",
+        "en": "Q5 for Guatemalans, Q25 for foreigners. Free under age 6.",
+        "ko": "과테말라인 Q5, 외국인 Q25. 6세 미만은 무료예요."
+      },
+      "fuente": {
+        "nombre": "Publinews",
+        "url": "https://www.publinews.gt/turismo/2026/09/25/el-mapa-en-relieve-de-la-zona-2-precios-horarios-y-que-hacer-en-el-lugar/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        5,
+        10
+      ],
+      "gancho": {
+        "es": "Vean los volcanes en miniatura",
+        "en": "See tiny volcanoes",
+        "ko": "작은 화산 구경"
+      },
+      "foto": "lugar-relieve",
+      "adulto": 5,
+      "libreHasta": 6,
+      "extranjero": 25
+    },
+    {
+      "id": "museo-ixchel",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Trajes y colores mayas",
+        "en": "Maya dress and colors",
+        "ko": "마야 전통 옷 박물관"
+      },
+      "lugar": "Museo Ixchel",
+      "zona": "Zona 10",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31",
+            "2027-03-24"
+          ],
+          "dias": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "13:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31",
+            "2027-03-24"
+          ],
+          "dias": [
+            6
+          ]
+        }
+      ],
+      "precio": 15,
+      "edad": null,
+      "nota": {
+        "es": "Q15 por niño y Q45 por adulto. También cierra el Miércoles Santo.",
+        "en": "Q15 per child, Q45 per adult. Also closed on Holy Wednesday.",
+        "ko": "어린이 Q15, 어른 Q45. 성주간 수요일에도 쉬어요."
+      },
+      "fuente": {
+        "nombre": "Museo Ixchel",
+        "url": "https://ixchelm.squarespace.com/vistanos-1",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": false,
+      "techo": true,
+      "fijo": true,
+      "instagram": "https://www.instagram.com/museo.ixchel/",
+      "ideal": [
+        7,
+        10
+      ],
+      "gancho": {
+        "es": "Busquen su color en los huipiles",
+        "en": "Find your color in the huipiles",
+        "ko": "전통 옷에서 좋아하는 색 찾기"
+      },
+      "foto": "lugar-ixchel",
+      "telefono": "+50223618081",
+      "adulto": 45
+    },
+    {
+      "id": "sky-city",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Juegos en Sky City",
+        "en": "Sky City play area",
+        "ko": "스카이시티 놀이터"
+      },
+      "lugar": "Plaza Diez, cuarto nivel",
+      "zona": "Zona 10",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "13:00",
+          "a": "18:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "18:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "dias": [
+            0,
+            6
+          ]
+        }
+      ],
+      "precio": 55,
+      "edad": null,
+      "nota": {
+        "es": "En noviembre de 2025: Q55 por niño y Q15 por adulto.",
+        "en": "In November 2025: Q55 per child, Q15 per adult.",
+        "ko": "2025년 11월 기준 아이 Q55, 어른 Q15."
+      },
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/pasatiempos/sky-city-guatemala-un-lugar-recreativo-para-ninos-en-la-capital/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "fijo": true,
+      "publicado": "2025-11-25",
+      "ideal": [
+        2,
+        8
+      ],
+      "gancho": {
+        "es": "Juegos para gastar energía",
+        "en": "Burn off some energy",
+        "ko": "신나게 뛰며 에너지 쏟기"
+      },
+      "adulto": 15,
+      "foto": "tobogan",
+      "icono": "bloques"
+    },
+    {
+      "id": "pasos-pedales",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Bici y patines en la calle",
+        "en": "Car-free street for bikes",
+        "ko": "차 없는 거리 자전거"
+      },
+      "lugar": "Pasos y Pedales, avenida Las Américas",
+      "zona": "Zona 14",
+      "cuando": [
+        {
+          "desde": "2027-01-10",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "14:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "nota": {
+        "es": "Todos los domingos según la Municipalidad en mayo de 2025. A veces lo suspenden: confirmá antes de ir.",
+        "en": "Every Sunday, per the city in May 2025. It’s sometimes called off, so check before you go.",
+        "ko": "2025년 5월 시청 안내 기준 매주 일요일이에요. 쉬는 날도 있으니 가기 전에 확인하세요."
+      },
+      "fuente": {
+        "nombre": "Municipalidad de Guatemala",
+        "url": "https://muniguatealfrente.com/pasos-y-pedales-domingos/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": false,
+      "fijo": true,
+      "publicado": "2025-05-16",
+      "instagram": "https://www.instagram.com/muniguate/",
+      "ideal": [
+        2,
+        10
+      ],
+      "gancho": {
+        "es": "Pedalear en una calle sin carros",
+        "en": "Ride on a street with no cars",
+        "ko": "차 없는 길에서 자전거 타기"
+      },
+      "foto": "lugar-americas",
+      "dudoso": true
+    },
+    {
+      "id": "iv-barro-1223",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Pintá un nacimiento de barro",
+        "en": "Paint a clay nativity",
+        "ko": "점토 성탄 인형 칠하기"
+      },
+      "lugar": "Interplaza Villalobos, plaza de eventos",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-23"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        4,
+        10
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "nota": {
+        "es": "Con factura de Q50 o más. El sitio no dice la hora.",
+        "en": "With a receipt of Q50 or more. The site gives no time.",
+        "ko": "Q50 이상 산 영수증이 필요해요. 시간은 사이트에 없어요."
+      },
+      "gancho": {
+        "es": "Pinten una figura de barro",
+        "en": "Paint a clay figure",
+        "ko": "점토 인형에 색칠하기"
+      },
+      "compra": 50
+    },
+    {
+      "id": "iv-duendes",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Los duendes de Santa",
+        "en": "Santa’s elves",
+        "ko": "산타의 요정들"
+      },
+      "lugar": "Interplaza Villalobos, plaza de eventos",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2026-12-25",
+          "hasta": "2026-12-27",
+          "de": "14:00",
+          "a": "19:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        1,
+        8
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "nota": {
+        "es": "El 25 puede cambiar: confirmá antes de ir.",
+        "en": "Christmas Day may change: confirm first.",
+        "ko": "25일은 바뀔 수 있으니 확인하세요."
+      },
+      "gancho": {
+        "es": "Conozcan a los duendes",
+        "en": "Meet the elves",
+        "ko": "요정들과 만나기"
+      }
+    },
+    {
+      "id": "iv-santa",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Foto con Santa",
+        "en": "Photo with Santa",
+        "ko": "산타와 사진 찍기"
+      },
+      "lugar": "Interplaza Villalobos, plaza de eventos",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-27",
+          "de": "16:00",
+          "a": "18:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        0,
+        8
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "gancho": {
+        "es": "La foto con Santa de este año",
+        "en": "This year's Santa photo",
+        "ko": "올해의 산타 사진 남기기"
+      }
+    },
+    {
+      "id": "iv-rincon-juego",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Rincón del juego",
+        "en": "Play corner",
+        "ko": "놀이 코너"
+      },
+      "lugar": "Interplaza Villalobos, rincón del juego",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-27",
+          "de": "11:00",
+          "a": "19:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        1,
+        8
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "gancho": {
+        "es": "Un rincón para jugar sin prisa",
+        "en": "A corner to play at your pace",
+        "ko": "느긋하게 노는 공간"
+      },
+      "icono": "bloques"
+    },
+    {
+      "id": "iv-esfera",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Hacé tu esfera navideña",
+        "en": "Make a Christmas ornament",
+        "ko": "크리스마스 장식 만들기"
+      },
+      "lugar": "Interplaza Villalobos, rincón del arte",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-27",
+          "de": "11:00",
+          "a": "19:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        3,
+        10
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "nota": {
+        "es": "Necesitás una factura de compra de Q50 o más.",
+        "en": "You need a purchase receipt of Q50 or more.",
+        "ko": "Q50 이상 구매 영수증이 필요해요."
+      },
+      "gancho": {
+        "es": "Una esfera para el arbolito",
+        "en": "An ornament made by your kid",
+        "ko": "아이가 만든 트리 장식"
+      },
+      "foto": "esfera",
+      "compra": 50
+    },
+    {
+      "id": "iv-circo-1226",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Show de circo navideño",
+        "en": "Christmas circus show",
+        "ko": "크리스마스 서커스"
+      },
+      "lugar": "Interplaza Villalobos, plaza de eventos",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-26",
+          "de": "16:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        2,
+        10
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "puntual": true,
+      "gancho": {
+        "es": "Circo en vivo, sin pagar entrada",
+        "en": "Live circus, no ticket",
+        "ko": "입장료 없는 서커스"
+      },
+      "foto": "circo",
+      "icono": "circo"
+    },
+    {
+      "id": "iv-marimba-1227",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Tarde de marimba",
+        "en": "Marimba afternoon",
+        "ko": "마림바 공연"
+      },
+      "lugar": "Interplaza Villalobos",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-27",
+          "de": "15:00",
+          "a": "17:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": false,
+      "techo": null,
+      "ideal": [
+        0,
+        10
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "gancho": {
+        "es": "Marimba en vivo para bailar juntos",
+        "en": "Live marimba to dance to",
+        "ko": "라이브 마림바에 맞춰 춤추기"
+      },
+      "puntual": true,
+      "icono": "musica"
+    },
+    {
+      "id": "iv-pinatas-1227",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Decoración de piñatas",
+        "en": "Decorate a piñata",
+        "ko": "피냐타 꾸미기"
+      },
+      "lugar": "Interplaza Villalobos, rincón del arte",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-27",
+          "de": "16:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        3,
+        10
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "puntual": true,
+      "nota": {
+        "es": "Necesitás una factura de compra de Q50 o más.",
+        "en": "You need a purchase receipt of Q50 or more.",
+        "ko": "Q50 이상 구매 영수증이 필요해요."
+      },
+      "gancho": {
+        "es": "Decoren su propia piñata",
+        "en": "Decorate your own piñata",
+        "ko": "나만의 피냐타 꾸미기"
+      },
+      "foto": "pinata",
+      "compra": 50
+    },
+    {
+      "id": "iv-dulcero-1230",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Taller dulcero",
+        "en": "Candy box workshop",
+        "ko": "사탕 상자 만들기"
+      },
+      "lugar": "Interplaza Villalobos, plaza de eventos",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2026-12-30",
+          "hasta": "2026-12-30",
+          "de": "16:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        4,
+        10
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "puntual": true,
+      "nota": {
+        "es": "Con factura de Q50 o más. Hay cupo limitado.",
+        "en": "With a receipt of Q50 or more. Limited spots.",
+        "ko": "Q50 이상 산 영수증이 필요해요. 자리가 한정돼 있어요."
+      },
+      "gancho": {
+        "es": "Hagan un dulcero",
+        "en": "Make a candy holder",
+        "ko": "사탕 담는 통 만들기"
+      },
+      "compra": 50,
+      "icono": "postre"
+    },
+    {
+      "id": "iv-slime-0102",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Slime con brillos",
+        "en": "Glitter slime",
+        "ko": "반짝이 슬라임 만들기"
+      },
+      "lugar": "Interplaza Villalobos, rincón del arte",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-01-02",
+          "de": "16:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        4,
+        10
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "puntual": true,
+      "nota": {
+        "es": "Con factura de Q50 o más. Hay cupo limitado.",
+        "en": "With a receipt of Q50 or more. Limited spots.",
+        "ko": "Q50 이상 산 영수증이 필요해요. 자리가 한정돼 있어요."
+      },
+      "gancho": {
+        "es": "Slime con mucho brillo",
+        "en": "Slime with lots of glitter",
+        "ko": "반짝이 가득 슬라임"
+      },
+      "compra": 50,
+      "icono": "arte"
+    },
+    {
+      "id": "iv-reyes-0102",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Show de Reyes Magos",
+        "en": "Three Kings show",
+        "ko": "동방박사 공연"
+      },
+      "lugar": "Interplaza Villalobos, plaza de eventos",
+      "zona": "Villa Nueva",
+      "cuando": [
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-01-02",
+          "de": "16:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Interplaza Villalobos",
+        "url": "https://interplazavillalobos.com.gt/actividades/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        2,
+        10
+      ],
+      "instagram": "https://www.instagram.com/interplazavillalobos/",
+      "puntual": true,
+      "nota": {
+        "es": "El encabezado dice sábado 2 de enero; el texto dice «2 de febrero», que no cae sábado. Confirmá la fecha.",
+        "en": "The heading says Saturday, January 2, but the text says “February 2”, which isn’t a Saturday. Check the date.",
+        "ko": "제목에는 1월 2일 토요일, 본문에는 2월 2일로 나와요. 2월 2일은 토요일이 아니에요. 가기 전에 확인하세요."
+      },
+      "gancho": {
+        "es": "Conozcan a los Reyes Magos",
+        "en": "Meet the Three Kings",
+        "ko": "동방박사 만나기"
+      },
+      "dudoso": true
+    },
+    {
+      "id": "nm-toyland",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Piscina de pelotas Toy Land",
+        "en": "Toy Land ball pit",
+        "ko": "토이랜드 볼풀"
+      },
+      "lugar": "Naranjo Mall, nivel 1",
+      "zona": "Mixco",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25"
+          ]
+        }
+      ],
+      "precio": 30,
+      "edad": null,
+      "fuente": {
+        "nombre": "Naranjo Mall",
+        "url": "https://naranjomall.com.gt/publico/eventos/toy-land",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-24",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        1,
+        7
+      ],
+      "instagram": "https://www.instagram.com/naranjomallgt/",
+      "fijo": true,
+      "nota": {
+        "es": "No publican el horario ni el último día. Preguntales por Instagram.",
+        "en": "Hours and last day aren’t listed. Ask them on Instagram.",
+        "ko": "운영 시간과 종료일이 안 나와 있어요. 인스타로 물어보세요."
+      },
+      "gancho": {
+        "es": "Un chapuzón entre pelotas",
+        "en": "Jump into the ball pit",
+        "ko": "공 속으로 풍덩"
+      },
+      "foto": "piscina",
+      "dudoso": true,
+      "icono": "bloques"
+    },
+    {
+      "id": "nm-dream",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Llamada de Santa",
+        "en": "A call from Santa",
+        "ko": "산타의 전화"
+      },
+      "lugar": "Naranjo Mall, nivel 1",
+      "zona": "Mixco",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25"
+          ]
+        }
+      ],
+      "precio": 20,
+      "edad": null,
+      "fuente": {
+        "nombre": "Naranjo Mall",
+        "url": "https://naranjomall.com.gt/publico/eventos/dream-factory-llamada-del-polo-norte",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        3,
+        8
+      ],
+      "instagram": "https://www.instagram.com/naranjomallgt/",
+      "fijo": true,
+      "nota": {
+        "es": "No publican el horario ni el último día. Preguntales por Instagram.",
+        "en": "Hours and last day aren’t listed. Ask them on Instagram.",
+        "ko": "운영 시간과 종료일이 안 나와 있어요. 인스타로 물어보세요."
+      },
+      "gancho": {
+        "es": "Santa llama a tu peque",
+        "en": "Santa calls your kid",
+        "ko": "산타가 아이에게 전화해요"
+      },
+      "dudoso": true,
+      "icono": "telefono"
+    },
+    {
+      "id": "nm-magic",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Armá tu peluche",
+        "en": "Build a stuffed toy",
+        "ko": "인형 만들기"
+      },
+      "lugar": "Naranjo Mall, nivel 1",
+      "zona": "Mixco",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Naranjo Mall",
+        "url": "https://naranjomall.com.gt/publico/eventos/magic-factory",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        3,
+        10
+      ],
+      "instagram": "https://www.instagram.com/naranjomallgt/",
+      "fijo": true,
+      "nota": {
+        "es": "No publican el horario ni el último día. Preguntales por Instagram.",
+        "en": "Hours and last day aren’t listed. Ask them on Instagram.",
+        "ko": "운영 시간과 종료일이 안 나와 있어요. 인스타로 물어보세요."
+      },
+      "gancho": {
+        "es": "Llévense un peluche hecho por ustedes",
+        "en": "Take home a toy you made",
+        "ko": "직접 만든 인형 가져가기"
+      },
+      "dudoso": true,
+      "icono": "regalo"
+    },
+    {
+      "id": "nm-sweet",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Postres en Sweet Factory",
+        "en": "Desserts at Sweet Factory",
+        "ko": "스위트 팩토리 디저트"
+      },
+      "lugar": "Naranjo Mall, nivel 1",
+      "zona": "Mixco",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25"
+          ]
+        }
+      ],
+      "precio": 90,
+      "edad": null,
+      "fuente": {
+        "nombre": "Naranjo Mall",
+        "url": "https://naranjomall.com.gt/publico/eventos/sweet-factory-tu-postre-favorito-esta-listo",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        4,
+        10
+      ],
+      "instagram": "https://www.instagram.com/naranjomallgt/",
+      "fijo": true,
+      "nota": {
+        "es": "No publican el horario ni el último día. Preguntales por Instagram.",
+        "en": "Hours and last day aren’t listed. Ask them on Instagram.",
+        "ko": "운영 시간과 종료일이 안 나와 있어요. 인스타로 물어보세요."
+      },
+      "gancho": {
+        "es": "Armen su propio postre",
+        "en": "Make your own dessert",
+        "ko": "나만의 디저트 만들기"
+      },
+      "dudoso": true,
+      "icono": "postre"
+    },
+    {
+      "id": "po-station",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Piscina de pelotas Central Station",
+        "en": "Central Station ball pit",
+        "ko": "센트럴 스테이션 볼풀"
+      },
+      "lugar": "Portales, nivel 3",
+      "zona": "Zona 17",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Portales",
+        "url": "https://portales.com.gt/publico/eventos/central-station-navidad-2026",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-24",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        1,
+        6
+      ],
+      "instagram": "https://www.instagram.com/portalesgt/",
+      "fijo": true,
+      "nota": {
+        "es": "No publican el horario ni el último día. Preguntales por Instagram.",
+        "en": "Hours and last day aren’t listed. Ask them on Instagram.",
+        "ko": "운영 시간과 종료일이 안 나와 있어요. 인스타로 물어보세요."
+      },
+      "gancho": {
+        "es": "Un chapuzón entre pelotas",
+        "en": "Jump into the ball pit",
+        "ko": "공 속으로 풍덩"
+      },
+      "foto": "piscina",
+      "dudoso": true,
+      "icono": "bloques"
+    },
+    {
+      "id": "po-olis",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Armá tu peluche en Oli’s",
+        "en": "Build a stuffed toy at Oli’s",
+        "ko": "올리스 인형 만들기"
+      },
+      "lugar": "Portales, nivel 2",
+      "zona": "Zona 17",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Portales",
+        "url": "https://portales.com.gt/publico/eventos/olis-shop-navidad-2026",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-24",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        3,
+        10
+      ],
+      "instagram": "https://www.instagram.com/portalesgt/",
+      "fijo": true,
+      "nota": {
+        "es": "No publican el horario ni el último día. Preguntales por Instagram.",
+        "en": "Hours and last day aren’t listed. Ask them on Instagram.",
+        "ko": "운영 시간과 종료일이 안 나와 있어요. 인스타로 물어보세요."
+      },
+      "gancho": {
+        "es": "Un peluche hecho por ustedes",
+        "en": "A toy made by you",
+        "ko": "직접 만드는 인형"
+      },
+      "foto": "oso",
+      "dudoso": true,
+      "icono": "regalo"
+    },
+    {
+      "id": "miraflores-sharks",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Exposición de tiburones",
+        "en": "Shark exhibition",
+        "ko": "상어 전시"
+      },
+      "lugar": "Museo Miraflores, 7a. calle 21-55",
+      "zona": "Zona 11",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-30",
+          "de": "09:00",
+          "a": "18:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25"
+          ]
+        }
+      ],
+      "precio": 100,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/sharks-museo-miraflores-presenta-una-exposicion-sobre-la-fascinante-historia-evolutiva-de-los-tiburones/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-26",
+      "peques": false,
+      "techo": true,
+      "ideal": [
+        4,
+        10
+      ],
+      "instagram": "https://www.instagram.com/museomiraflores/",
+      "nota": {
+        "es": "Q100 por persona. De 0 a 3 años entran gratis.",
+        "en": "Q100 per person. Ages 0 to 3 are free.",
+        "ko": "1인 Q100, 0~3세 무료."
+      },
+      "gancho": {
+        "es": "Tiburones de hace millones de años",
+        "en": "Sharks from millions of years ago",
+        "ko": "수백만 년 전의 상어"
+      },
+      "foto": "tiburon",
+      "adulto": 100,
+      "libreHasta": 4
+    },
+    {
+      "id": "tikal-villancicos-1224",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Villancicos navideños",
+        "en": "Christmas carols",
+        "ko": "크리스마스 캐럴"
+      },
+      "lugar": "Tikal Futura, primer nivel",
+      "zona": "Zona 11",
+      "cuando": [
+        {
+          "desde": "2026-12-24",
+          "hasta": "2026-12-24",
+          "de": "14:00"
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Tikal Futura",
+        "url": "https://tikalfutura.com/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-24",
+      "peques": false,
+      "techo": true,
+      "ideal": [
+        0,
+        10
+      ],
+      "instagram": "https://www.instagram.com/cctikalfutura/",
+      "puntual": true,
+      "gancho": {
+        "es": "Canten juntos en Nochebuena",
+        "en": "Sing together on Christmas Eve",
+        "ko": "크리스마스이브에 함께 노래"
+      },
+      "foto": "musica",
+      "icono": "musica"
+    },
+    {
+      "id": "ok-toyland",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Piscina de pelotas Toyland",
+        "en": "Toyland ball pit",
+        "ko": "토이랜드 볼풀"
+      },
+      "lugar": "Oakland Place, nivel 2",
+      "zona": "Zona 10",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31"
+          ]
+        }
+      ],
+      "precio": 25,
+      "edad": null,
+      "fuente": {
+        "nombre": "Oakland Place",
+        "url": "https://oaklandplace.com.gt/publico/blog/178",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": true,
+      "ideal": [
+        1,
+        7
+      ],
+      "fijo": true,
+      "instagram": "https://www.instagram.com/oaklandplace.gt/",
+      "nota": {
+        "es": "No dicen hasta qué día estará. Confirmá antes de ir.",
+        "en": "The last day isn’t listed. Check before you go.",
+        "ko": "종료일이 안 나와 있으니 확인하고 가세요."
+      },
+      "gancho": {
+        "es": "Un chapuzón entre pelotas",
+        "en": "Jump into the ball pit",
+        "ko": "공 속으로 풍덩"
+      },
+      "foto": "piscina",
+      "dudoso": true,
+      "icono": "bloques"
+    },
+    {
+      "id": "ok-jengibre",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Casita de jengibre",
+        "en": "Gingerbread house",
+        "ko": "진저브레드 하우스 만들기"
+      },
+      "lugar": "Oakland Place, nivel 2",
+      "zona": "Zona 10",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31"
+          ]
+        }
+      ],
+      "precio": 55,
+      "edad": null,
+      "fuente": {
+        "nombre": "Oakland Place",
+        "url": "https://oaklandplace.com.gt/publico/blog/178",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": true,
+      "ideal": [
+        4,
+        10
+      ],
+      "fijo": true,
+      "instagram": "https://www.instagram.com/oaklandplace.gt/",
+      "nota": {
+        "es": "No dicen hasta qué día estará. Confirmá antes de ir.",
+        "en": "The last day isn’t listed. Check before you go.",
+        "ko": "종료일이 안 나와 있으니 확인하고 가세요."
+      },
+      "gancho": {
+        "es": "Decoren una casita dulce",
+        "en": "Decorate a sweet little house",
+        "ko": "달콤한 과자 집 꾸미기"
+      },
+      "foto": "casita",
+      "dudoso": true,
+      "icono": "postre"
+    },
+    {
+      "id": "ok-slime",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Slime Bakery",
+        "en": "Slime Bakery",
+        "ko": "슬라임 만들기"
+      },
+      "lugar": "Oakland Place, nivel 1",
+      "zona": "Zona 10",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31"
+          ]
+        }
+      ],
+      "precio": 75,
+      "edad": null,
+      "fuente": {
+        "nombre": "Oakland Place",
+        "url": "https://oaklandplace.com.gt/publico/blog/178",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": true,
+      "ideal": [
+        4,
+        10
+      ],
+      "fijo": true,
+      "instagram": "https://www.instagram.com/oaklandplace.gt/",
+      "nota": {
+        "es": "No dicen hasta qué día estará. Confirmá antes de ir.",
+        "en": "The last day isn’t listed. Check before you go.",
+        "ko": "종료일이 안 나와 있으니 확인하고 가세요."
+      },
+      "gancho": {
+        "es": "Preparen slime con sus manos",
+        "en": "Mix slime with your hands",
+        "ko": "손으로 슬라임 만들기"
+      },
+      "dudoso": true
+    },
+    {
+      "id": "ok-osito",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Armá tu osito",
+        "en": "Build a teddy bear",
+        "ko": "곰인형 만들기"
+      },
+      "lugar": "Oakland Place, nivel 1",
+      "zona": "Zona 10",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31"
+          ]
+        }
+      ],
+      "precio": 350,
+      "edad": null,
+      "fuente": {
+        "nombre": "Oakland Place",
+        "url": "https://oaklandplace.com.gt/publico/blog/178",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": true,
+      "ideal": [
+        3,
+        10
+      ],
+      "fijo": true,
+      "instagram": "https://www.instagram.com/oaklandplace.gt/",
+      "nota": {
+        "es": "No dicen hasta qué día estará. Confirmá antes de ir.",
+        "en": "The last day isn’t listed. Check before you go.",
+        "ko": "종료일이 안 나와 있으니 확인하고 가세요."
+      },
+      "gancho": {
+        "es": "Un osito hecho por ustedes",
+        "en": "A teddy bear made by you",
+        "ko": "직접 만드는 곰인형"
+      },
+      "foto": "oso",
+      "dudoso": true,
+      "icono": "regalo"
+    },
+    {
+      "id": "cuentos-0108",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Cuentacuentos con Delmy Felipe",
+        "en": "Storytime with Delmy Felipe",
+        "ko": "델미 펠리페의 동화 시간"
+      },
+      "lugar": "De Museo de Pradera Concepción, nivel 2",
+      "zona": "Carretera a El Salvador",
+      "cuando": [
+        {
+          "desde": "2027-01-08",
+          "hasta": "2027-01-08",
+          "de": "16:00",
+          "a": "17:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "De Museo",
+        "url": "https://demuseo.com/event/presentacion-de-cuentacuentos-cuentos-y-aventuras-de-la-escuela-con-delmy-felipe/",
+        "tipo": "organizador"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": true,
+      "ideal": [
+        3,
+        9
+      ],
+      "puntual": true,
+      "instagram": "https://www.instagram.com/demuseogram/",
+      "gancho": {
+        "es": "Cuentos contados en voz alta",
+        "en": "Stories told out loud",
+        "ko": "소리 내어 들려주는 이야기"
+      },
+      "foto": "cuentos",
+      "icono": "libro"
+    },
+    {
+      "id": "cuentos-0122",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Cuentacuentos con Delmy Felipe",
+        "en": "Storytime with Delmy Felipe",
+        "ko": "델미 펠리페의 동화 시간"
+      },
+      "lugar": "De Museo de Parque Las Américas, nivel 2",
+      "zona": "Zona 14",
+      "cuando": [
+        {
+          "desde": "2027-01-22",
+          "hasta": "2027-01-22",
+          "de": "15:30",
+          "a": "16:30"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "De Museo",
+        "url": "https://demuseo.com/event/presentacion-de-cuentacuentos-cuentos-y-aventuras-de-la-escuela-con-delmy-felipe-2/",
+        "tipo": "organizador"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": true,
+      "ideal": [
+        3,
+        9
+      ],
+      "puntual": true,
+      "instagram": "https://www.instagram.com/demuseogram/",
+      "gancho": {
+        "es": "Cuentos contados en voz alta",
+        "en": "Stories told out loud",
+        "ko": "소리 내어 들려주는 이야기"
+      },
+      "foto": "cuentos",
+      "icono": "libro"
+    },
+    {
+      "id": "epic-zone",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Epic Zone, juegos y saltos",
+        "en": "Epic Zone play park",
+        "ko": "에픽존 놀이공간"
+      },
+      "lugar": "Pradera Concepción",
+      "zona": "Carretera a El Salvador",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2027-12-31",
+          "de": "12:00",
+          "a": "20:00",
+          "dias": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-26",
+          "hasta": "2027-12-31",
+          "de": "12:00",
+          "a": "21:00",
+          "dias": [
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-26",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "21:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-26",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "fuente": {
+        "nombre": "Pradera Concepción",
+        "url": "https://www.praderaconcepcion.com/entretenimiento/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fijo": true,
+      "instagram": "https://www.instagram.com/pradera_concepcion/",
+      "nota": {
+        "es": "Piden calcetines especiales. El sitio da este horario hasta el 15 de enero; una nota de octubre da el mismo para el resto del año.",
+        "en": "Special socks required. The site lists these hours until January 15; an October article gives the same ones for the rest of the year.",
+        "ko": "전용 양말을 신어야 해요. 공식 사이트에는 1월 15일까지의 시간으로 나와 있고, 10월 기사에 나온 평소 시간도 같아요."
+      },
+      "gancho": {
+        "es": "Saltar, trepar y correr",
+        "en": "Jump, climb and run",
+        "ko": "뛰고 오르고 달리기"
+      },
+      "foto": "tobogan",
+      "icono": "bloques"
+    },
+    {
+      "id": "palacio-nacional",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Palacio Nacional",
+        "en": "National Palace",
+        "ko": "국립문화궁전"
+      },
+      "lugar": "Palacio Nacional de la Cultura, 6a. calle y 6a. avenida",
+      "zona": "Zona 1",
+      "cuando": [
+        {
+          "desde": "2027-01-04",
+          "hasta": "2027-12-31",
+          "de": "09:30",
+          "a": "16:00",
+          "dias": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "nota": {
+        "es": "Con guía a las 9:30, 10, 11, 12, 14, 15 y 16 h. Gratis con DPI; extranjeros, Q40.",
+        "en": "Guided at 9:30, 10, 11, 12, 2, 3 and 4. Free with DPI; foreigners Q40.",
+        "ko": "9:30, 10, 11, 12, 14, 15, 16시에 안내와 함께 봐요. DPI가 있으면 무료, 외국인은 Q40."
+      },
+      "fuente": {
+        "nombre": "Ministerio de Cultura y Deportes",
+        "url": "https://culturaguate.gob.gt/palacio-nacional-de-la-cultura/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": false,
+      "techo": true,
+      "ideal": [
+        6,
+        10
+      ],
+      "fijo": true,
+      "gancho": {
+        "es": "Por dentro del palacio verde",
+        "en": "Inside the green palace",
+        "ko": "초록 궁전 안으로"
+      },
+      "extranjero": 40
+    },
+    {
+      "id": "navi-kart-2026",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Go-karts eléctricos para niños",
+        "en": "Electric go-karts for kids",
+        "ko": "어린이 전기 고카트"
+      },
+      "lugar": "La Pradera, parqueo exterior",
+      "zona": "Zona 10",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-14",
+          "de": "10:00",
+          "a": "19:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        }
+      ],
+      "precio": 65,
+      "edad": [
+        4,
+        12
+      ],
+      "nota": {
+        "es": "Q65 por 15 minutos. El casco es obligatorio.",
+        "en": "Q65 for 15 minutes. Helmet required.",
+        "ko": "15분에 Q65, 헬멧 필수."
+      },
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/eventos/eventos-familiares/navi-kart-2026-experiencia-racing-ninos-guatemala",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": false,
+      "ideal": [
+        4,
+        10
+      ],
+      "gancho": {
+        "es": "Su primera vuelta de carreras",
+        "en": "Their first race lap",
+        "ko": "생애 첫 경주 한 바퀴"
+      },
+      "icono": "carro"
+    },
+    {
+      "id": "muni-colon",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Biblioteca Cristóbal Colón",
+        "en": "Cristóbal Colón library",
+        "ko": "크리스토발 콜론 도서관"
+      },
+      "gancho": {
+        "es": "Cuentos adentro, parque afuera",
+        "en": "Stories inside, a park outside",
+        "ko": "책 읽고 바로 앞 공원에서 놀기"
+      },
+      "lugar": "Biblioteca Cristóbal Colón, parque Colón",
+      "zona": "Zona 1",
+      "cuando": [
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "17:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "13:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Agencia Universitaria de Noticias",
+        "url": "https://agenciauniversitariadenoticias.com.gt/nacionales/bibliotecas-municipales-atraen-con-variedad-de-dinamicas/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": true,
+      "ideal": [
+        3,
+        10
+      ],
+      "fijo": true,
+      "nota": {
+        "es": "Es municipal y gratis. También dan cursos, pero piden papelería para inscribirse.",
+        "en": "Free, run by the city. They also offer classes, but you’ll need paperwork to sign up.",
+        "ko": "시에서 운영하는 무료 도서관이에요. 강좌를 들으려면 서류가 필요해요."
+      },
+      "icono": "libro"
+    },
+    {
+      "id": "muni-navidad",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Biblioteca Simón Bergaño",
+        "en": "Simón Bergaño library",
+        "ko": "시몬 베르가뇨 도서관"
+      },
+      "gancho": {
+        "es": "Lean un cuento y salgan al parque",
+        "en": "Read a story, then hit the park",
+        "ko": "동화 한 권 읽고 공원으로"
+      },
+      "lugar": "Biblioteca Simón Bergaño, parque Navidad",
+      "zona": "Zona 5",
+      "cuando": [
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "17:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "13:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Agencia Universitaria de Noticias",
+        "url": "https://agenciauniversitariadenoticias.com.gt/nacionales/bibliotecas-municipales-atraen-con-variedad-de-dinamicas/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": true,
+      "ideal": [
+        3,
+        10
+      ],
+      "fijo": true,
+      "nota": {
+        "es": "Es municipal y gratis. También dan cursos, pero piden papelería para inscribirse.",
+        "en": "Free, run by the city. They also offer classes, but you’ll need paperwork to sign up.",
+        "ko": "시에서 운영하는 무료 도서관이에요. 강좌를 들으려면 서류가 필요해요."
+      },
+      "icono": "libro"
+    },
+    {
+      "id": "muni-juana-arco",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Biblioteca Generación del 40",
+        "en": "Generación del 40 library",
+        "ko": "헤네라시온 델 40 도서관"
+      },
+      "gancho": {
+        "es": "Busquen un cuento de animales",
+        "en": "Look for an animal story",
+        "ko": "동물 이야기책 찾아보기"
+      },
+      "lugar": "Biblioteca Generación del 40, colonia Juana de Arco",
+      "zona": "Zona 18",
+      "cuando": [
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "17:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "13:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Agencia Universitaria de Noticias",
+        "url": "https://agenciauniversitariadenoticias.com.gt/nacionales/bibliotecas-municipales-atraen-con-variedad-de-dinamicas/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": false,
+      "techo": true,
+      "ideal": [
+        3,
+        10
+      ],
+      "fijo": true,
+      "nota": {
+        "es": "Es municipal y gratis. También dan cursos, pero piden papelería para inscribirse.",
+        "en": "Free, run by the city. They also offer classes, but you’ll need paperwork to sign up.",
+        "ko": "시에서 운영하는 무료 도서관이에요. 강좌를 들으려면 서류가 필요해요."
+      },
+      "icono": "libro"
+    },
+    {
+      "id": "hipodromo-norte",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Hipódromo del Norte",
+        "en": "Hipódromo del Norte park",
+        "ko": "이포드로모 델 노르테 공원"
+      },
+      "gancho": {
+        "es": "El tobogán gigante los espera",
+        "en": "A giant slide is waiting",
+        "ko": "거대한 미끄럼틀 타기"
+      },
+      "lugar": "Hipódromo del Norte, avenida Simeón Cañas",
+      "zona": "Zona 2",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Publinews",
+        "url": "https://www.publinews.gt/turismo/2026/07/24/cinco-parques-ecologicos-para-visitar-este-fin-de-semana-en-guatemala/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": false,
+      "ideal": [
+        3,
+        10
+      ],
+      "fijo": true,
+      "publicado": "2026-07-24",
+      "nota": {
+        "es": "Entrar es gratis; algunos juegos se pagan aparte.",
+        "en": "Entry is free; some rides cost extra.",
+        "ko": "입장은 무료, 일부 놀이기구는 유료예요."
+      },
+      "foto": "resbaladero"
+    },
+    {
+      "id": "cerrito-carmen",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Cerrito del Carmen",
+        "en": "Cerrito del Carmen park",
+        "ko": "세리토 델 카르멘 공원"
+      },
+      "gancho": {
+        "es": "Juegos y picnic en la colina",
+        "en": "Playground and picnic on a hill",
+        "ko": "언덕 위 놀이터와 소풍"
+      },
+      "lugar": "Cerrito del Carmen, 1a. calle",
+      "zona": "Zona 1",
+      "cuando": [
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "20:00",
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/pasatiempos/actividades-gratuitas-en-la-ciudad-de-guatemala/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": false,
+      "ideal": [
+        2,
+        10
+      ],
+      "fijo": true,
+      "publicado": "2024-09-20",
+      "foto": "columpios"
+    },
+    {
+      "id": "paz-pescadito",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque de la Paz",
+        "en": "Parque de la Paz",
+        "ko": "평화 공원"
+      },
+      "gancho": {
+        "es": "Área de juegos y mucho espacio",
+        "en": "Playground and plenty of room",
+        "ko": "놀이터와 넓은 공간"
+      },
+      "lugar": "Parque Carlos «El Pescadito» Ruiz, Bellos Horizontes",
+      "zona": "Zona 21",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "duda": true
+        },
+        {
+          "desde": "2026-12-24",
+          "hasta": "2026-12-24",
+          "de": "05:00",
+          "a": "12:00"
+        },
+        {
+          "desde": "2026-12-25",
+          "hasta": "2026-12-25",
+          "de": "09:00",
+          "a": "17:00"
+        },
+        {
+          "desde": "2026-12-31",
+          "hasta": "2026-12-31",
+          "de": "05:00",
+          "a": "12:00"
+        },
+        {
+          "desde": "2027-01-01",
+          "hasta": "2027-01-01",
+          "de": "09:00",
+          "a": "17:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Ministerio de Cultura y Deportes",
+        "url": "https://noticias.mcd.gob.gt/2026/12/22/centros-y-parques-deportivos-tendran-horarios-especiales-durante-las-fiestas-de-fin-de-ano/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-23",
+      "peques": true,
+      "techo": false,
+      "ideal": [
+        2,
+        10
+      ],
+      "fijo": true,
+      "foto": "bomberos",
+      "nota": {
+        "es": "En diciembre de 2026 el Ministerio de Cultura publicó sus horarios de fin de año. No encontramos el horario de cada día: confirmá si van temprano o tarde.",
+        "en": "The Ministry of Culture posted holiday hours in December 2026. We couldn’t find the everyday hours, so check first if you’re going early or late.",
+        "ko": "2026년 12월에 문화체육부가 발표한 연말 시간을 참고했어요. 평소 시간표는 찾지 못했으니, 이른 아침이나 저녁에 간다면 먼저 확인하세요."
+      },
+      "notaDuda": true
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "irtra-petapa",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Mundo Petapa, del IRTRA",
+        "en": "Mundo Petapa theme park",
+        "ko": "문도 페타파 놀이공원"
+      },
+      "gancho": {
+        "es": "Juegos mecánicos y un día entero",
+        "en": "Rides, enough for a whole day",
+        "ko": "놀이기구 타며 하루 보내기"
+      },
+      "lugar": "Mundo Petapa, avenida Petapa y 42 calle",
+      "zona": "Zona 12",
+      "cuando": [
+        {
+          "desde": "2026-12-25",
+          "hasta": "2026-12-25",
+          "de": "09:00",
+          "a": "17:00",
+          "duda": true
+        },
+        {
+          "desde": "2027-01-01",
+          "hasta": "2027-01-01",
+          "de": "09:00",
+          "a": "17:00",
+          "duda": true
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-02",
+          "de": "09:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-27",
+            "2026-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-27",
+          "hasta": "2026-12-27",
+          "de": "09:00",
+          "a": "18:00"
+        },
+        {
+          "desde": "2027-01-03",
+          "hasta": "2027-01-03",
+          "de": "09:00",
+          "a": "18:00"
+        },
+        {
+          "desde": "2027-01-07",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "dias": [
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2027-01-10",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "18:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 50,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "La Hora",
+        "url": "https://lahora.gt/nacionales/hgodinez/2026/11/11/estos-seran-los-dias-de-atencion-de-los-parques-del-irtra-durante-noviembre-y-diciembre/",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "Q100 es el adulto sin carné del IRTRA. Niños de 1 m a 1.40 m, Q50; de menos de 1 m, gratis. Los juegos se pagan aparte. Dejan de recibir una hora antes de cerrar. Guatemala.com dice que abre el 25 de diciembre y el 1 de enero; confirmá el horario de esos días.",
+        "en": "Q100 is for an adult without an IRTRA card. Children from 1 m to 1.40 m, Q50; under 1 m, free. Rides cost extra. Last entry is one hour before closing. Guatemala.com says it opens on December 25 and January 1; confirm the hours for those days.",
+        "ko": "Q100은 IRTRA 카드가 없는 어른 요금이에요. 키 1m~1.4m 아이는 Q50, 1m 미만은 무료예요. 놀이기구는 따로 내요. 닫기 한 시간 전까지 들어가야 해요. Guatemala.com에 따르면 12월 25일과 1월 1일에도 열어요. 그날 시간은 확인하세요."
+      },
+      "foto": "rueda",
+      "adulto": 100,
+      "aparte": {
+        "es": "juegos",
+        "en": "rides",
+        "ko": "놀이기구"
+      }
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "vistares-construccion",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Ciudad en Construcción",
+        "en": "Construction-site play area",
+        "ko": "공사장 놀이터"
+      },
+      "gancho": {
+        "es": "Piscina de pelotas y resbaladeros",
+        "en": "Ball pit and slides",
+        "ko": "볼풀과 미끄럼틀"
+      },
+      "lugar": "Pradera en Vistares, avenida Petapa 36-01",
+      "zona": "Zona 12",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 20,
+      "edad": null,
+      "techo": null,
+      "fijo": true,
+      "ideal": [
+        1,
+        7
+      ],
+      "instagram": "https://www.instagram.com/praderavistares/",
+      "publicado": "2026-02-04",
+      "fuente": {
+        "nombre": "News in America",
+        "url": "https://newsinamerica.com/pdcc/noticias/gerenciales/2026/llega-ciudad-en-construccion-la-nueva-amenidad-de-pradera-vistares/",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "Q20 por persona, todos los días, según una nota de febrero de 2026. No dice las edades.",
+        "en": "Q20 per person, every day, according to a February 2026 article. It does not give ages.",
+        "ko": "2026년 2월 기사 기준으로 매일 열고 한 명에 Q20이에요. 나이 제한은 나와 있지 않아요."
+      },
+      "adulto": 20,
+      "icono": "bloques"
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "museo-deporte",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Museo del Deporte",
+        "en": "Sports museum",
+        "ko": "스포츠 박물관"
+      },
+      "gancho": {
+        "es": "Medallas y equipo de campeones",
+        "en": "Medals and gear from champions",
+        "ko": "챔피언의 메달과 장비 구경"
+      },
+      "lugar": "Museo del Deporte, Ruta 2, vía 5 1-29",
+      "zona": "Zona 4",
+      "cuando": [
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "16:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2027-01-09",
+          "hasta": "2027-12-31",
+          "de": "10:30",
+          "a": "17:30",
+          "dias": [
+            0,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": true,
+      "fijo": true,
+      "ideal": [
+        4,
+        10
+      ],
+      "desdeAntes": 3,
+      "fuente": {
+        "nombre": "AGN",
+        "url": "https://agn.gt/museo-del-deporte-de-guatemala-cumple-cuatro-anos-preservando-la-historia-de-sus-atletas",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "No encontramos el horario de fin de año, por eso aparece desde el 5 de enero.",
+        "en": "We found no year-end hours, so it shows from January 5.",
+        "ko": "연말 운영 시간을 찾지 못해서 1월 5일부터 보여 줘요."
+      },
+      "icono": "deporte"
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "spazio-luces",
+      "categoria": "luces",
+      "titulo": {
+        "es": "Luces en Vista Hermosa",
+        "en": "Lights in Vista Hermosa",
+        "ko": "비스타 에르모사 조명"
+      },
+      "gancho": {
+        "es": "Un bulevar con los árboles encendidos",
+        "en": "A boulevard of lit-up trees",
+        "ko": "나무마다 불 켜진 가로수길"
+      },
+      "lugar": "Spazio, bulevar Rafael Landívar",
+      "zona": "Zona 15",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-01-10"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "ideal": [
+        0,
+        10
+      ],
+      "fuente": {
+        "nombre": "News in America",
+        "url": "https://newsinamerica.com/pdcc/noticias/gerenciales/2026/spazio-lleva-la-iluminacion-navidena-al-bulevar-rafael-landivar-con-mas-de-90000-luces-en-los-arboles/",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "La nota no dice a qué hora las encienden. Se ven también desde el carro.",
+        "en": "The article does not say when they are switched on. You can also see them from the car.",
+        "ko": "기사에 켜는 시간은 나와 있지 않아요. 차 안에서도 볼 수 있어요."
+      },
+      "foto": "cieloluces"
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "cayaland-finde",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Cayaland, solo para niños",
+        "en": "Cayaland, just for kids",
+        "ko": "어린이 공간 카야랜드"
+      },
+      "gancho": {
+        "es": "Carrusel, pista y carritos de pedales",
+        "en": "Carousel, obstacle course, pedal cars",
+        "ko": "회전목마와 페달 자동차"
+      },
+      "lugar": "Ciudad Cayalá, Cayaland",
+      "zona": "Zona 16",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "18:00",
+          "dias": [
+            0,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-28",
+          "hasta": "2027-12-31",
+          "de": "12:00",
+          "a": "18:00",
+          "dias": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": [
+        3,
+        15
+      ],
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        3,
+        8
+      ],
+      "publicado": "2022-09-02",
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/noticias/entretenimiento/cayaland-nuevo-espacio-aire-libre-exclusivo-ninos-ciudad-cayala",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "Entrar es gratis, pero cada juego se paga aparte. El horario es de una nota de 2022.",
+        "en": "Entry is free, but each ride costs extra. The hours come from a 2022 article.",
+        "ko": "입장은 무료지만 놀이마다 돈을 따로 내요. 시간은 2022년 기사 기준이에요."
+      },
+      "instagram": "https://www.instagram.com/ciudadcayala/",
+      "dudoso": true,
+      "icono": "bloques"
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "pradera-circus",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Jolly Circus Play",
+        "en": "Jolly Circus Play",
+        "ko": "졸리 서커스 놀이터"
+      },
+      "gancho": {
+        "es": "Un rato de juegos entre circo y Navidad",
+        "en": "Playtime with a Christmas circus twist",
+        "ko": "크리스마스 서커스 놀이터"
+      },
+      "lugar": "Galerías La Pradera, segundo nivel",
+      "zona": "Zona 10",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2026-12-30",
+          "de": "12:00",
+          "a": "19:00",
+          "dias": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25"
+          ]
+        },
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-27",
+          "de": "10:00",
+          "a": "19:00"
+        }
+      ],
+      "precio": 30,
+      "edad": null,
+      "techo": true,
+      "ideal": [
+        2,
+        8
+      ],
+      "instagram": "https://www.instagram.com/lapradera_gt/",
+      "fuente": {
+        "nombre": "Galerías La Pradera",
+        "url": "https://lapradera.com.gt",
+        "tipo": "oficial"
+      },
+      "nota": {
+        "es": "El sitio no dice la edad ni hasta qué día estará.",
+        "en": "The site does not give ages or an end date.",
+        "ko": "공식 사이트에 나이와 끝나는 날은 나와 있지 않아요."
+      },
+      "dudoso": true,
+      "icono": "circo"
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "naciones-unidas",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque Naciones Unidas",
+        "en": "Naciones Unidas park",
+        "ko": "나시오네스 우니다스 공원"
+      },
+      "gancho": {
+        "es": "Juegos, bosque y churrasco",
+        "en": "Playground, forest and a barbecue",
+        "ko": "숲속 놀이터와 바비큐"
+      },
+      "lugar": "Parque Nacional Naciones Unidas",
+      "zona": "Amatitlán",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "08:30",
+          "a": "16:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-31",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 20,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        1,
+        10
+      ],
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/noticias-turisticas/lugares-que-estaran-abiertos-en-navidad-y-ano-nuevo-2026-en-guatemala/",
+        "tipo": "prensa"
+      },
+      "nota": {
+        "es": "Q20 por persona y Q20 por carro. Abre en los asuetos de fin de año, según Guatemala.com.",
+        "en": "Q20 per person and Q20 per car. Open on the year-end holidays, according to Guatemala.com.",
+        "ko": "한 명 Q20, 차 한 대 Q20이에요. Guatemala.com에 따르면 연말 휴일에도 열어요."
+      },
+      "foto": "arbol",
+      "adulto": 20
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "campos-roosevelt",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Campos del Roosevelt",
+        "en": "Campos del Roosevelt park",
+        "ko": "루스벨트 공원 놀이터"
+      },
+      "gancho": {
+        "es": "Área de juegos para los chiquitos",
+        "en": "A playground for little ones",
+        "ko": "꼬마들을 위한 놀이터"
+      },
+      "lugar": "Campos del Roosevelt, entre 6a. y 9a. avenidas",
+      "zona": "Zona 11",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ],
+          "duda": true
+        },
+        {
+          "desde": "2026-12-24",
+          "hasta": "2026-12-24",
+          "de": "05:00",
+          "a": "12:00"
+        },
+        {
+          "desde": "2026-12-25",
+          "hasta": "2026-12-25",
+          "de": "09:00",
+          "a": "17:00"
+        },
+        {
+          "desde": "2026-12-31",
+          "hasta": "2026-12-31",
+          "de": "05:00",
+          "a": "12:00"
+        },
+        {
+          "desde": "2027-01-01",
+          "hasta": "2027-01-01",
+          "de": "09:00",
+          "a": "17:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        8
+      ],
+      "fuente": {
+        "nombre": "Ministerio de Cultura y Deportes",
+        "url": "https://noticias.mcd.gob.gt/2026/12/22/centros-y-parques-deportivos-tendran-horarios-especiales-durante-las-fiestas-de-fin-de-ano/",
+        "tipo": "oficial"
+      },
+      "foto": "columpio",
+      "nota": {
+        "es": "En diciembre de 2026 el Ministerio de Cultura publicó sus horarios de fin de año. No encontramos el horario de cada día: confirmá si van temprano o tarde.",
+        "en": "The Ministry of Culture posted holiday hours in December 2026. We couldn’t find the everyday hours, so check first if you’re going early or late.",
+        "ko": "2026년 12월에 문화체육부가 발표한 연말 시간을 참고했어요. 평소 시간표는 찾지 못했으니, 이른 아침이나 저녁에 간다면 먼저 확인하세요."
+      },
+      "notaDuda": true
+    },
+    {
+      "verificado": "2026-12-26",
+      "peques": true,
+      "id": "la-asuncion",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque La Asunción",
+        "en": "La Asunción park",
+        "ko": "라 아순시온 공원"
+      },
+      "gancho": {
+        "es": "Juegos y sombra bajo el puente",
+        "en": "A playground and shade under the bridge",
+        "ko": "다리 아래 그늘진 놀이터"
+      },
+      "lugar": "Parque Ecológico La Asunción, diagonal 14",
+      "zona": "Zona 5",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "06:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "Publinews",
+        "url": "https://www.publinews.gt/turismo/2026/07/24/cinco-parques-ecologicos-para-visitar-este-fin-de-semana-en-guatemala/",
+        "tipo": "prensa"
+      },
+      "foto": "parque",
+      "publicado": "2026-07-24",
+      "nota": {
+        "es": "Llevá tu DPI vigente para entrar.",
+        "en": "Bring your ID (DPI) to get in.",
+        "ko": "들어가려면 신분증(DPI)이 있어야 해요."
+      }
+    },
+    {
+      "verificado": "2026-12-26",
+      "peques": true,
+      "id": "ciudad-nueva",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque de Ciudad Nueva",
+        "en": "Ciudad Nueva park",
+        "ko": "시우다드 누에바 공원"
+      },
+      "gancho": {
+        "es": "Juegos infantiles y senderos",
+        "en": "A playground and trails",
+        "ko": "놀이터와 숲길"
+      },
+      "lugar": "Parque Ecológico Ciudad Nueva, final avenida Independencia",
+      "zona": "Zona 2",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "16:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 10,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        3,
+        10
+      ],
+      "fuente": {
+        "nombre": "Publinews",
+        "url": "https://www.publinews.gt/turismo/2026/07/24/cinco-parques-ecologicos-para-visitar-este-fin-de-semana-en-guatemala/",
+        "tipo": "prensa"
+      },
+      "foto": "sombras",
+      "publicado": "2026-07-24",
+      "nota": {
+        "es": "Q15 adultos y Q10 niños menores de 6.",
+        "en": "Q15 adults and Q10 for children under 6.",
+        "ko": "어른 Q15, 6세 미만 아이 Q10이에요."
+      },
+      "adulto": 15,
+      "ninoHasta": 6
+    },
+    {
+      "verificado": "2026-12-26",
+      "peques": true,
+      "id": "jocotenango-llantas",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Juegos hechos con llantas",
+        "en": "Play area made of tires",
+        "ko": "타이어로 만든 놀이터"
+      },
+      "gancho": {
+        "es": "Trepar y saltar entre llantas",
+        "en": "Climb and jump on old tires",
+        "ko": "타이어 위로 오르고 뛰기"
+      },
+      "lugar": "Parque Jocotenango, 6a. avenida entre 3a. y 4a. calles",
+      "zona": "Zona 2",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        3,
+        10
+      ],
+      "fuente": {
+        "nombre": "Publinews",
+        "url": "https://www.publinews.gt/turismo/2026/07/24/cinco-parques-ecologicos-para-visitar-este-fin-de-semana-en-guatemala/",
+        "tipo": "prensa"
+      },
+      "foto": "llantas",
+      "publicado": "2026-07-24",
+      "nota": {
+        "es": "El horario viene de una nota de 2017. La de 2026 solo dice que abre de día.",
+        "en": "The hours come from a 2017 article. The 2026 one only says it opens in the daytime.",
+        "ko": "시간은 2017년 기사에서 봤어요. 2026년 기사에는 낮에 연다고만 나와요."
+      }
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "la-cerra",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Parque La Cerra",
+        "en": "La Cerra park",
+        "ko": "라 세라 공원"
+      },
+      "gancho": {
+        "es": "Mirador, bosque y aire fresco",
+        "en": "A lookout, forest and fresh air",
+        "ko": "전망대와 숲 산책"
+      },
+      "lugar": "Parque Ecológico La Cerra",
+      "zona": "San Miguel Petapa",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        4,
+        10
+      ],
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/pasatiempos/atracciones-parque-la-cerra-san-miguel-petapa",
+        "tipo": "prensa"
+      },
+      "foto": "puente",
+      "publicado": "2026-08-25",
+      "nota": {
+        "es": "Entrar es gratis. Parqueo Q15; las atracciones se pagan aparte.",
+        "en": "Entry is free. Parking is Q15; rides cost extra.",
+        "ko": "입장은 무료예요. 주차 Q15, 놀이 시설은 따로 내요."
+      }
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "salaya",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Eco Parque Salayá",
+        "en": "Salayá eco park",
+        "ko": "살라야 생태공원"
+      },
+      "gancho": {
+        "es": "Resbaladeros, columpios y murales",
+        "en": "Slides, swings and murals",
+        "ko": "미끄럼틀, 그네, 벽화"
+      },
+      "lugar": "Eco Parque Salayá, 6a. avenida y 24 calle, zona 6 de Mixco",
+      "zona": "Mixco",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "16:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        9
+      ],
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/pasatiempos/eco-parque-salaya-en-mixco-un-espacio-natural-gratuito-para-disfrutar-de-la-naturaleza-en-guatemala/",
+        "tipo": "prensa"
+      },
+      "foto": "resbaladero",
+      "publicado": "2025-06-05"
+    },
+    {
+      "verificado": "2026-12-26",
+      "peques": true,
+      "id": "kidz-playhouse",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Kidz Playhouse",
+        "en": "Kidz Playhouse",
+        "ko": "키즈 플레이하우스"
+      },
+      "gancho": {
+        "es": "Juego libre bajo techo",
+        "en": "Indoor open play",
+        "ko": "실내에서 마음껏 놀기"
+      },
+      "lugar": "Kidz Playhouse, Spazio, 15 avenida",
+      "zona": "Zona 15",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "18:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "techo": true,
+      "fijo": true,
+      "ideal": [
+        1,
+        8
+      ],
+      "fuente": {
+        "nombre": "Kidz Playhouse",
+        "url": "https://kidzplayhousegt.com/",
+        "tipo": "oficial"
+      },
+      "nota": {
+        "es": "No publican el precio ni el horario de los asuetos. Preguntales por Instagram.",
+        "en": "Price and holiday hours aren’t listed. Ask them on Instagram.",
+        "ko": "가격과 휴일 시간이 안 나와 있어요. 인스타로 물어보세요."
+      },
+      "instagram": "https://www.instagram.com/kidzplayhouse.gt/",
+      "foto": "tobogan",
+      "icono": "bloques"
+    },
+    {
+      "verificado": "2026-12-26",
+      "peques": true,
+      "id": "loops-toddler",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Carritos y juegos en Loops",
+        "en": "Toddler rides at Loops",
+        "ko": "루프스 꼬마 놀이존"
+      },
+      "gancho": {
+        "es": "Un área solo para los más chiquitos",
+        "en": "An area just for the little ones",
+        "ko": "꼬마들만 노는 공간"
+      },
+      "lugar": "Loops, km 17.5 carretera a San José Pinula",
+      "zona": "Carretera a El Salvador",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "12:00",
+          "a": "20:00",
+          "dias": [
+            3,
+            4
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "12:00",
+          "a": "22:00",
+          "dias": [
+            5
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "22:00",
+          "dias": [
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        },
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "10:00",
+          "a": "20:00",
+          "dias": [
+            0
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 80,
+      "edad": null,
+      "techo": null,
+      "fijo": true,
+      "ideal": [
+        2,
+        7
+      ],
+      "fuente": {
+        "nombre": "Loops",
+        "url": "https://www.loops.com.gt/",
+        "tipo": "oficial"
+      },
+      "nota": {
+        "es": "Q80 es el brazalete del playground; un viaje suelto cuesta Q39.",
+        "en": "Q80 is the playground wristband; a single ride is Q39.",
+        "ko": "Q80은 놀이터 팔찌 값이에요. 한 번 타기는 Q39예요."
+      },
+      "instagram": "https://www.instagram.com/loops.gt/",
+      "foto": "carrito",
+      "telefono": "+50266373339",
+      "icono": "carro"
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "losandar",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Finca Losandar",
+        "en": "Losandar farm",
+        "ko": "로산다르 농장"
+      },
+      "gancho": {
+        "es": "Conozcan de cerca a los animales",
+        "en": "Meet the animals up close",
+        "ko": "동물을 가까이에서 만나기"
+      },
+      "lugar": "Finca Losandar, 4a. avenida, zona 4 Choacorral",
+      "zona": "San Lucas Sacatepéquez",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "17:00",
+          "dias": [
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 35,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/pasatiempos/finca-losandar-un-refugio-y-granja-educativa-en-san-lucas-sacatepequez/",
+        "tipo": "prensa"
+      },
+      "foto": "tractor",
+      "publicado": "2025-05-21",
+      "nota": {
+        "es": "Incluye el recorrido guiado. El dato es de 2025: confirmá antes de salir.",
+        "en": "Includes the guided tour. This is from 2025, so confirm before you go.",
+        "ko": "안내 투어가 포함돼요. 2025년 정보라 가기 전에 확인하세요."
+      }
+    },
+    {
+      "verificado": "2026-12-23",
+      "peques": true,
+      "id": "los-fernandos",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Granja Los Fernandos",
+        "en": "Los Fernandos farm",
+        "ko": "로스 페르난도스 농장"
+      },
+      "gancho": {
+        "es": "Acariciar y dar de comer",
+        "en": "Pet and feed the animals",
+        "ko": "동물 쓰다듬고 먹이 주기"
+      },
+      "lugar": "Granja Los Fernandos, 3a. avenida, cantón Reforma",
+      "zona": "San Lucas Sacatepéquez",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "15:00",
+          "dias": [
+            0,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 15,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/pasatiempos/granja-los-fernandos-un-santuario-de-animales-de-granja-en-san-lucas/",
+        "tipo": "prensa"
+      },
+      "foto": "caballo",
+      "publicado": "2025-08-22",
+      "nota": {
+        "es": "Teléfono 5691-1365. El dato es de 2025: llamá antes de salir.",
+        "en": "Phone 5691-1365. This is from 2025, so call before you go.",
+        "ko": "전화 5691-1365. 2025년 정보라 가기 전에 전화해 보세요."
+      },
+      "icono": "animales"
+    },
+    {
+      "id": "numismatico",
+      "categoria": "museo",
+      "titulo": {
+        "es": "Museo de las monedas",
+        "en": "Coin museum",
+        "ko": "동전 박물관"
+      },
+      "lugar": "Museo Numismático, Banco de Guatemala, 7a. avenida 22-01",
+      "zona": "Zona 1",
+      "cuando": [
+        {
+          "desde": "2027-01-04",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "16:00",
+          "dias": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Banco de Guatemala",
+        "url": "https://banguat.gob.gt/page/museo-numismatico-de-guatemala",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "peques": false,
+      "techo": true,
+      "ideal": [
+        6,
+        10
+      ],
+      "fijo": true,
+      "gancho": {
+        "es": "Monedas y billetes de antes",
+        "en": "Coins and notes from long ago",
+        "ko": "옛날 동전과 지폐 구경하기"
+      },
+      "instagram": "https://www.instagram.com/banguat/",
+      "foto": "monedas",
+      "telefono": "+50224296000"
+    },
+    {
+      "verificado": "2026-12-26",
+      "peques": true,
+      "id": "pinares-norte",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Pinares del Norte",
+        "en": "Pinares del Norte park",
+        "ko": "피나레스 델 노르테 공원"
+      },
+      "gancho": {
+        "es": "Caminar bajo los pinos",
+        "en": "Walk under the pines",
+        "ko": "소나무 아래 걷기"
+      },
+      "lugar": "Parque Ecológico Pinares del Norte, 6a. calle 64-68",
+      "zona": "Zona 18",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "06:00",
+          "a": "18:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "Municipalidad de Guatemala",
+        "url": "https://muniguatealfrente.com/parques-ecologicos-que-transforman/",
+        "tipo": "oficial"
+      },
+      "foto": "puente",
+      "publicado": "2025-06-19",
+      "nota": {
+        "es": "Llevá tu DPI vigente para entrar.",
+        "en": "Bring your ID (DPI) to get in.",
+        "ko": "들어가려면 신분증(DPI)이 있어야 해요."
+      }
+    },
+    {
+      "verificado": "2026-12-26",
+      "peques": true,
+      "id": "sakerty",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Parque Sakerty",
+        "en": "Sakerty park",
+        "ko": "사케르티 공원"
+      },
+      "gancho": {
+        "es": "Juegos de madera y lazos",
+        "en": "Wooden games and ropes",
+        "ko": "나무 놀이터와 밧줄"
+      },
+      "lugar": "Parque Ecológico Sakerty II, 35 calle C",
+      "zona": "Zona 7",
+      "cuando": [
+        {
+          "desde": "2026-12-23",
+          "hasta": "2027-12-31",
+          "de": "06:00",
+          "a": "18:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "fuente": {
+        "nombre": "Municipalidad de Guatemala",
+        "url": "https://muniguatealfrente.com/parques-ecologicos-que-transforman/",
+        "tipo": "oficial"
+      },
+      "foto": "picnic",
+      "publicado": "2025-06-19"
+    },
+    {
+      "id": "fraijanes-hielo",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Pista de hielo en Fraijanes",
+        "en": "Ice rink in Fraijanes",
+        "ko": "프라이하네스 아이스링크"
+      },
+      "lugar": "Parque Central de Fraijanes",
+      "zona": "Fraijanes",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2026-12-30",
+          "de": "13:00",
+          "a": "21:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/eventos/eventos-familiares/pista-de-hielo-en-fraijanes-2026",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": null,
+      "ideal": [
+        5,
+        10
+      ],
+      "nota": {
+        "es": "No publican el último día ni la edad mínima. Confirmá antes de ir.",
+        "en": "They don’t give the last day or a minimum age. Check before you go.",
+        "ko": "끝나는 날과 최소 나이가 안 나와 있어요. 가기 전에 확인하세요."
+      },
+      "gancho": {
+        "es": "Patinar sobre hielo en el parque",
+        "en": "Ice skating in the park",
+        "ko": "공원에서 스케이트 타기"
+      },
+      "foto": "pistahielo",
+      "dudoso": true,
+      "icono": "nieve"
+    },
+    {
+      "id": "antigua-nacimiento-2026",
+      "categoria": "museo",
+      "titulo": {
+        "es": "El Nacimiento, en Antigua",
+        "en": "Nativity exhibit in Antigua",
+        "ko": "안티구아 성탄 구유 전시"
+      },
+      "lugar": "Casa de la Moneda, 5a. avenida sur",
+      "zona": "Antigua Guatemala",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2027-01-10",
+          "de": "09:00",
+          "a": "21:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2026-12-31",
+            "2027-01-01"
+          ]
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Prensa Libre",
+        "url": "https://www.prensalibre.com/vida/escenario/el-nacimiento-2026-los-reyes-magos-protagonizan-la-exposicion-gratuita-con-actividades-interactivas-para-toda-la-familia/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-24",
+      "peques": false,
+      "techo": true,
+      "ideal": [
+        3,
+        10
+      ],
+      "nota": {
+        "es": "Hay un área para armar un nacimiento, cantar y oler aromas de Navidad.",
+        "en": "There’s an area to help build a nativity, sing, and smell the scents of Christmas.",
+        "ko": "구유를 함께 만들고, 노래하고, 크리스마스 향기를 맡아 보는 곳이 있어요."
+      },
+      "gancho": {
+        "es": "Armen un nacimiento y canten",
+        "en": "Build a nativity and sing",
+        "ko": "구유 만들고 노래하기"
+      }
+    },
+    {
+      "id": "sophos-cuentos-0110",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Cuentacuentos en Sophos",
+        "en": "Storytime at Sophos",
+        "ko": "소포스 서점 동화 시간"
+      },
+      "lugar": "Sophos, Plaza Fontabella",
+      "zona": "Zona 10",
+      "cuando": [
+        {
+          "desde": "2027-01-10",
+          "hasta": "2027-01-10",
+          "de": "15:00",
+          "a": "16:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "peques": true,
+      "techo": true,
+      "puntual": true,
+      "ideal": [
+        3,
+        9
+      ],
+      "gancho": {
+        "es": "Cuentos de Luis de Lión, en voz alta",
+        "en": "Luis de Lión’s stories, read aloud",
+        "ko": "루이스 데 리온의 이야기 듣기"
+      },
+      "nota": {
+        "es": "La librería lo anuncia en su categoría para niños; no dice desde qué edad.",
+        "en": "The bookstore lists it under kids’ events but gives no minimum age.",
+        "ko": "서점 행사 안내의 어린이 분류에 있어요. 몇 살부터인지는 나와 있지 않아요."
+      },
+      "fuente": {
+        "nombre": "Sophos",
+        "url": "https://www.sophosenlinea.com/event/cuentacuentos-el-maestro-que-traia-cuentos-las-historias-de-luis-de-lion/",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-25",
+      "foto": "cuentos",
+      "icono": "libro"
+    },
+    {
+      "id": "zoo-granjita",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Tour de la Granjita",
+        "en": "Petting farm tour",
+        "ko": "꼬마 농장 체험"
+      },
+      "lugar": "Zoológico La Aurora, la Granjita",
+      "zona": "Zona 13",
+      "cuando": [
+        {
+          "desde": "2027-01-05",
+          "hasta": "2027-12-31",
+          "de": "14:00",
+          "dias": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "edad": null,
+      "peques": true,
+      "techo": false,
+      "puntual": true,
+      "fijo": true,
+      "ideal": [
+        2,
+        9
+      ],
+      "gancho": {
+        "es": "Den de comer a cabritas y conejos",
+        "en": "Feed little goats and rabbits",
+        "ko": "염소와 토끼에게 먹이 주기"
+      },
+      "nota": {
+        "es": "Dura unos 45 minutos, en grupos de 2 a 6 personas. Los menores de 2 años no pagan. Hay que pedir el lugar antes: preguntá el precio y si la entrada va aparte.",
+        "en": "About 45 minutes, groups of 2 to 6. Free under age 2. You need to book ahead; ask for the price and whether admission is extra.",
+        "ko": "45분쯤 걸리고 2~6명씩 들어가요. 2세 미만은 무료예요. 미리 신청해야 하니, 가격과 입장료가 따로인지 물어보세요."
+      },
+      "instagram": "https://www.instagram.com/zoolaaurora/",
+      "fuente": {
+        "nombre": "Zoológico La Aurora",
+        "url": "https://www.aurorazoo.org.gt/tienda",
+        "tipo": "oficial"
+      },
+      "verificado": "2026-12-26",
+      "foto": "cabras",
+      "previa": true,
+      "icono": "animales"
+    },
+    {
+      "id": "finca-azotea",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Finca La Azotea",
+        "en": "La Azotea farm",
+        "ko": "라 아소테아 농장"
+      },
+      "lugar": "Finca La Azotea, Jocotenango",
+      "zona": "Antigua Guatemala",
+      "cuando": [
+        {
+          "desde": "2027-01-02",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "18:00",
+          "salvo": [
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 10,
+      "adulto": 20,
+      "edad": null,
+      "peques": false,
+      "techo": false,
+      "fijo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "gancho": {
+        "es": "Caminar entre cafetales",
+        "en": "Walk among the coffee plants",
+        "ko": "커피나무 사이 걷기"
+      },
+      "nota": {
+        "es": "Q10 niños y Q20 adultos por entrar (octubre 2026). El recorrido guiado del café se paga aparte: Q70 y Q100.",
+        "en": "Q10 children, Q20 adults to get in (October 2026). The guided coffee tour is extra: Q70 and Q100.",
+        "ko": "입장료는 아이 Q10, 어른 Q20이에요(2026년 10월). 커피 안내 투어는 따로 아이 Q70, 어른 Q100이에요."
+      },
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/antigua/antigua-guatemala-with-kids/",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-25"
+    },
+    {
+      "id": "ciudad-vieja-globos",
+      "categoria": "navidad",
+      "titulo": {
+        "es": "Navidad Gigante",
+        "en": "Giant Christmas balloons",
+        "ko": "거대한 크리스마스 풍선"
+      },
+      "gancho": {
+        "es": "Fotos con globos enormes",
+        "en": "Photos with huge balloons",
+        "ko": "커다란 풍선과 사진 찍기"
+      },
+      "lugar": "Parque Central de Ciudad Vieja, Sacatepéquez",
+      "zona": "Ciudad Vieja",
+      "cuando": [
+        {
+          "desde": "2026-12-25",
+          "hasta": "2026-12-27",
+          "de": "14:00",
+          "a": "22:00"
+        }
+      ],
+      "precio": 0,
+      "edad": null,
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/eventos/eventos-familiares/villa-navidena-en-ciudad-vieja-diciembre-2026",
+        "tipo": "prensa"
+      },
+      "verificado": "2026-12-26",
+      "peques": true,
+      "techo": false,
+      "ideal": [
+        1,
+        10
+      ],
+      "nota": {
+        "es": "Es en Ciudad Vieja, cerca de Antigua, no en la capital.",
+        "en": "This is in Ciudad Vieja, near Antigua, not in the capital.",
+        "ko": "수도가 아니라 안티구아 근처 시우다드 비에하에서 열려요."
+      },
+      "icono": "globo"
+    },
+    {
+      "id": "blippi-0221",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Show Ser como Blippi",
+        "en": "Be Like Blippi live show",
+        "ko": "블리피 공연"
+      },
+      "gancho": {
+        "es": "Un show en vivo en el teatro",
+        "en": "A live show at the theater",
+        "ko": "극장에서 보는 공연"
+      },
+      "lugar": "Teatro Lux, 6a. avenida y 11 calle, Paseo de la Sexta",
+      "zona": "Zona 1",
+      "cuando": [
+        {
+          "desde": "2027-02-21",
+          "hasta": "2027-02-21",
+          "de": "12:00"
+        }
+      ],
+      "precio": 400,
+      "edad": null,
+      "fuente": {
+        "nombre": "Social Tickets",
+        "url": "https://eventos.socialtickets.org/event/ser-como-blippi-tour-3q9gbb",
+        "tipo": "organizador"
+      },
+      "verificado": "2026-12-25",
+      "peques": true,
+      "techo": true,
+      "ideal": [
+        2,
+        7
+      ],
+      "puntual": true,
+      "dudoso": true,
+      "nota": {
+        "es": "Entradas desde Q400. No dicen si los peques pagan. Una nota menciona otra función a las 15:00. Confirmá antes de comprar.",
+        "en": "Tickets from Q400. They don’t say whether little ones pay. One article mentions a second show at 3 p.m. Check before you buy.",
+        "ko": "표는 Q400부터예요. 어린아이도 표가 필요한지는 안 나와 있어요. 오후 3시 공연이 있다는 기사도 있으니 사기 전에 확인하세요."
+      },
+      "minimo": true,
+      "icono": "musica"
+    },
+    {
+      "verificado": "2026-12-26",
+      "peques": false,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "id": "kaminaljuyu",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Parque Kaminaljuyú",
+        "en": "Kaminaljuyú park",
+        "ko": "카미날후유 공원"
+      },
+      "gancho": {
+        "es": "Ruinas mayas dentro de la ciudad",
+        "en": "Maya ruins right in the city",
+        "ko": "도시 안의 마야 유적"
+      },
+      "lugar": "Parque Kaminaljuyú, 11 calle 25-50",
+      "zona": "Zona 7",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2027-12-31",
+          "de": "08:00",
+          "a": "16:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 5,
+      "adulto": 5,
+      "extranjero": 50,
+      "ideal": [
+        4,
+        12
+      ],
+      "nota": {
+        "es": "Q5 para guatemaltecos. No publican otra tarifa para niños.",
+        "en": "Q5 for Guatemalans, Q50 for foreigners. No separate price for children is published.",
+        "ko": "과테말라 사람은 Q5, 외국인은 Q50이에요. 아이 요금은 따로 안내가 없어요."
+      },
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/es/actividades/kaminaljuyu/",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-12-23"
+    },
+    {
+      "verificado": "2026-12-26",
+      "peques": false,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "id": "cerro-cruz",
+      "categoria": "aire",
+      "titulo": {
+        "es": "Cerro de la Cruz",
+        "en": "Cerro de la Cruz",
+        "ko": "세로 데 라 크루스"
+      },
+      "gancho": {
+        "es": "La vista de toda Antigua",
+        "en": "A view over all of Antigua",
+        "ko": "안티구아가 한눈에"
+      },
+      "lugar": "Cerro de la Cruz",
+      "zona": "Antigua Guatemala",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2027-12-31",
+          "de": "07:00",
+          "a": "18:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 0,
+      "ideal": [
+        2,
+        12
+      ],
+      "nota": {
+        "es": "A pie son más de 300 gradas. En carro se llega hasta arriba; el parqueo cuesta de Q10 a Q15.",
+        "en": "It’s over 300 steps on foot. You can also drive to the top; parking is Q10 to Q15.",
+        "ko": "걸어가면 계단이 300개가 넘어요. 차로 꼭대기까지 갈 수 있고 주차비는 Q10~15예요."
+      },
+      "fuente": {
+        "nombre": "Living in Guatemala",
+        "url": "https://livinginguatemala.com/es/senderismo/cerro-de-la-cruz/",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-12-20"
+    },
+    {
+      "verificado": "2026-12-26",
+      "peques": false,
+      "edad": null,
+      "techo": false,
+      "fijo": true,
+      "id": "esquilandia",
+      "categoria": "parque",
+      "titulo": {
+        "es": "Juegos de Esquilandia",
+        "en": "Esquilandia rides",
+        "ko": "에스킬란디아 놀이기구"
+      },
+      "gancho": {
+        "es": "Resbaladeros gigantes y El Gusanito",
+        "en": "Giant slides and a little worm ride",
+        "ko": "큰 미끄럼틀과 애벌레 열차"
+      },
+      "lugar": "Esquilandia, a la par del Parque Minerva",
+      "zona": "Zona 2",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2027-12-31",
+          "de": "09:00",
+          "a": "17:00",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": 10,
+      "minimo": true,
+      "ideal": [
+        2,
+        10
+      ],
+      "icono": "globo",
+      "nota": {
+        "es": "Cada juego se paga aparte, desde Q10. Está detrás del Mapa en Relieve.",
+        "en": "You pay per ride, from Q10. It’s behind the Mapa en Relieve.",
+        "ko": "놀이기구마다 따로 내고 Q10부터예요. 마파 엔 렐리에베 뒤에 있어요."
+      },
+      "fuente": {
+        "nombre": "Guatemala.com",
+        "url": "https://www.guatemala.com/guias/pasatiempos/lugares-turisticos-baratos-ciudad-de-guatemala/",
+        "tipo": "prensa"
+      },
+      "publicado": "2026-01-06"
+    },
+    {
+      "verificado": "2026-12-26",
+      "peques": false,
+      "edad": null,
+      "techo": true,
+      "fijo": true,
+      "id": "chocomuseo-mini",
+      "categoria": "taller",
+      "titulo": {
+        "es": "Mini taller de chocolate",
+        "en": "Mini chocolate workshop",
+        "ko": "짧은 초콜릿 만들기"
+      },
+      "gancho": {
+        "es": "Cada quien hace sus chocolates",
+        "en": "Everyone makes their own chocolates",
+        "ko": "내 초콜릿을 직접 만들기"
+      },
+      "lugar": "ChocoMuseo, frente al Parque Central",
+      "zona": "Antigua Guatemala",
+      "cuando": [
+        {
+          "desde": "2026-12-26",
+          "hasta": "2027-12-31",
+          "de": "17:00",
+          "a": "17:45",
+          "salvo": [
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-03-25",
+            "2027-03-26",
+            "2027-03-27",
+            "2027-05-01",
+            "2027-06-30",
+            "2027-08-15",
+            "2027-09-15",
+            "2027-10-20",
+            "2027-11-01",
+            "2027-12-24",
+            "2027-12-25",
+            "2027-12-31"
+          ]
+        }
+      ],
+      "precio": null,
+      "ideal": [
+        4,
+        12
+      ],
+      "puntual": true,
+      "foto": "chocolate",
+      "telefono": "+50278329092",
+      "nota": {
+        "es": "US$20 por persona, según su página. Dura 45 minutos y los chocolates se recogen una hora después.",
+        "en": "US$20 per person, according to their site. It lasts 45 minutes and the chocolates are ready an hour later.",
+        "ko": "홈페이지 기준 한 사람에 US$20예요. 45분 걸리고 초콜릿은 한 시간 뒤에 받아요."
+      },
+      "fuente": {
+        "nombre": "ChocoMuseo",
+        "url": "https://chocomuseo.com/guatemala/antigua/mini-ws/",
+        "tipo": "oficial"
+      },
+      "icono": "postre"
+    }
+  ]
+}

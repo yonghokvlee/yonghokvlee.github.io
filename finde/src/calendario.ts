@@ -1,0 +1,9 @@
+import { sumar, type Evento, type Idioma, type Periodo } from './logica.ts';
+/** Enlace a Google Calendar con el plan ya escrito: el recordatorio lo pone el teléfono, sin pedir permisos ni cuenta en la app. */
+export function calendario(e: Evento, p: Periodo, fecha: string, i: Idioma, aviso = ''): string {
+  const d = (f: string) => f.replaceAll('-', ''), h = (x: string) => `${d(fecha)}T${x.replace(':', '')}00`;
+  // Lo que está abierto todo el día se anota como día entero; solo los planes con cita llevan hora.
+  const fechas = e.puntual && p.de ? `${h(p.de)}/${h(p.a ?? `${String(Math.min(23, +p.de.slice(0, 2) + 1)).padStart(2, '0')}:${p.de.slice(3)}`)}` : `${d(fecha)}/${d(sumar(fecha, 1))}`;
+  const q = { action: 'TEMPLATE', text: e.titulo[i], dates: fechas, ctz: 'America/Guatemala', location: `${e.lugar}, ${e.zona}, Guatemala`, details: [!e.puntual && p.de ? `${p.de}${p.a ? `–${p.a}` : ''}` : '', aviso, e.fuente.url].filter(Boolean).join('\n\n') };
+  return `https://calendar.google.com/calendar/render?${Object.entries(q).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')}`;
+}

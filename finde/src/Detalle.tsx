@@ -1,0 +1,69 @@
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Boton, Ficha, Guardar, Hoja, rutas, T } from './base';
+import { calendario } from './calendario';
+import { CONTACTO } from './config';
+import type { Plan } from './elegir';
+import { Foto } from './Foto';
+import { flojo, notaDe, sinRevisar, type Evento, type Idioma, notaVieja } from './logica';
+import { DEL_LUGAR } from './lugares';
+import { C, F, fotoDe } from './tema';
+import { fechaCorta, fechaLarga, horario, mesAnio, precioDe, type Textos } from './textos';
+
+/** Dice siempre de dónde sale la foto y si muestra el lugar o solo el ambiente. */
+function Credito({ e, t }: { e: Evento; t: Textos }) {
+  const f = fotoDe(e), real = f && DEL_LUGAR[f];
+  if (!f && !e.imagen) return null;
+  if (e.imagen) return <T testID="credito" style={s.chico}>{t.fotoDe(e.imagen.credito)}</T>;
+  if (!real) return <T testID="credito" style={s.chico}>{t.ambiente}</T>;
+  const texto = `${t.delLugar(real.anio)} ${t.fotoDe(real.autor)}, ${real.licencia === 'dominio público' ? t.dominio : real.licencia}`;
+  return <Pressable testID="credito" accessibilityRole="link" accessibilityLabel={texto} onPress={() => Linking.openURL(real.url).catch(() => {})} style={{ minHeight: 44, justifyContent: 'center', marginVertical: -6 }}><T style={[s.chico, { textDecorationLine: 'underline' }]}>{texto}</T></Pressable>;
+}
+/** Todo sobre un plan en una hoja: cuándo, dónde, cuánto y cada enlace una sola vez. */
+export function Detalle({ plan, fecha, hoy, edad, i, t, guardado, alGuardar, apartado, alApartar, cerrar }: { plan: Plan; fecha: string; hoy: string; edad: number | null; i: Idioma; t: Textos; guardado: boolean; alGuardar: () => void; /** Ya se pidió no sugerirlo. */ apartado: boolean; /** Días sin sugerirlo; 0 lo devuelve. */ alApartar: (dias: number) => void; cerrar: () => void }) {
+  const m = useSafeAreaInsets(), { evento: e, periodo: p } = plan, sitio = `${e.lugar}, ${e.zona}`, r = rutas(sitio), hora = horario(p, e, t, hoy), precio = [precioDe(e, t, edad), e.aparte ? t.aparte(e.aparte[i]) : '', e.extranjero && i !== 'es' ? t.extranjero(e.extranjero) : ''].filter(Boolean).join(' · ');
+  const ultimo = e.cuando.reduce((a, x) => (x.hasta > a ? x.hasta : a), ''), sigue = !e.fijo && !e.dudoso && ultimo > fecha ? `${t.hasta} ${fechaCorta(ultimo, i)}` : null;
+  // Lo mismo que se advierte en la pantalla viaja con el mensaje y con el recordatorio.
+  const nota = notaDe(e, hoy, p), viejo = [notaVieja(e, hoy) ? t.deEl(mesAnio(e.publicado!, i)) : '', sinRevisar(e, hoy) ? t.viejo(fechaCorta(e.verificado, i, hoy)) : ''].filter(Boolean), dudas = viejo.length ? viejo.join(' ') : flojo(e, p) ? `${t.confirma}.` : '', alerta = dudas && nota ? `${dudas} ${nota[i]}` : dudas;
+  const mensaje = `${e.titulo[i]}\n${fechaLarga(fecha, i)}\n${hora}\n${sitio}\n${r.maps}\n${[precio, e.previa ? t.previa : ''].filter(Boolean).join(' · ')}\n${alerta ? `${alerta}\n` : ''}${e.fuente.url}\n${t.visto}`;
+  const datos: [string, string][] = [[t.cuando, [`${fechaLarga(fecha, i)}`, hora, sigue].filter(Boolean).join('\n')], [t.donde, `${sitio}${plan.lejos ? ` · ≈${plan.lejos} km ${t.recta}` : ''}`], [t.precio, precio], [t.edad, e.edad ? `${e.edad[0]}–${e.edad[1]} ${t.anios}` : e.ideal ? t.creemos(...e.ideal) : t.edadNo], [t.fuente, `${e.fuente.nombre} · ${t.revisado} ${fechaCorta(e.verificado, i, hoy)}`]];
+  const foto = fotoDe(e), hay = !!(foto || e.imagen);
+  return <Hoja visible cerrar={cerrar} etiqueta={t.cerrar} testID={`detalle-${e.id}`}>
+      <View style={s.barra}><T numberOfLines={1} style={{ flex: 1, color: C.gris }}>{e.lugar.split(',')[0]}</T>
+        <Guardar hoja id={e.id} titulo={e.titulo[i]} guardado={guardado} onPress={alGuardar} t={t} />
+        <Pressable testID="cerrar-detalle" accessibilityRole="button" accessibilityLabel={t.cerrar} onPress={cerrar} style={s.cerrar}><T maxFontSizeMultiplier={1} style={{ fontSize: 26, lineHeight: 30 }}>×</T></Pressable>
+      </View>
+      <ScrollView contentContainerStyle={{ paddingBottom: m.bottom + 16 }}>
+        <Foto cual={foto} imagen={e.imagen} style={{ height: 190, borderRadius: 0 }} />
+        <View style={{ padding: 20, paddingTop: hay ? 16 : 4 }}>
+          <T role="heading" style={s.titulo}>{e.titulo[i]}</T>{e.gancho ? <T>{e.gancho[i]}</T> : null}
+          {dudas ? <T testID={`viejo-${e.id}`} style={{ fontFamily: F.medio, marginTop: 8 }}>{dudas}</T> : null}{e.previa ? <T style={{ fontFamily: F.medio, marginTop: 4 }}>{t.previa}</T> : null}
+          <View style={{ marginVertical: 12 }}>{datos.map(([k, v]) => <View key={k} style={s.dato}><T style={s.clave}>{k}</T><T style={{ flex: 1 }}>{v}</T></View>)}</View>
+          {nota ? <T style={{ marginBottom: 14 }}>{nota[i]}</T> : null}
+          <T style={{ color: C.gris }}>{t.mapa}</T>
+          <View style={s.dos}><View style={{ flex: 1 }}><Boton fuerte chico testID={`mapa-${e.id}`} texto="Google Maps" etiqueta={`${t.mapa}, Google Maps: ${sitio}`} url={r.maps} /></View><View style={{ flex: 1 }}><Boton fuerte chico testID={`waze-${e.id}`} texto="Waze" etiqueta={`${t.mapa}, Waze: ${sitio}`} url={r.waze} /></View></View>
+          <View style={{ marginTop: 8 }}>
+            {e.telefono ? <Boton renglon testID={`llamar-${e.id}`} texto={`${t.llamar} ${e.telefono.slice(4, 8)}-${e.telefono.slice(8)}`} etiqueta={`${t.llamar}: ${e.lugar}`} url={`tel:${e.telefono}`} /> : null}
+            {e.instagram ? <Boton renglon testID={`insta-${e.id}`} texto={t.enInstagram} etiqueta={`Instagram: ${e.lugar}`} url={e.instagram} /> : null}
+            <Boton renglon testID={`fuente-${e.id}`} texto={t.original} etiqueta={`${t.original}: ${e.fuente.nombre}`} url={e.fuente.url} />
+            <Boton renglon testID={`compartir-${e.id}`} texto={t.compartir} etiqueta={`${t.compartir}: ${e.titulo[i]}`} url={`https://wa.me/?text=${encodeURIComponent(mensaje)}`} />
+            <Boton renglon testID={`calendario-${e.id}`} texto={t.calendario} url={calendario(e, p, fecha, i, [alerta, e.previa ? t.previa : '', e.puntual && p.de && !p.a ? t.finEstimado : ''].filter(Boolean).join('\n'))} />
+            {e.reserva ? <Boton renglon texto={t.reservar} url={e.reserva} /> : null}
+            {CONTACTO ? <Boton renglon texto={t.reportar} url={CONTACTO} /> : null}
+          </View>
+          {apartado ? <View testID="apartado" style={{ marginTop: 14 }}><T>{t.apartado}</T><Boton testID={`devolver-${e.id}`} texto={t.deVuelta} onPress={() => alApartar(0)} /></View>
+            : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>{e.cuando.some((x) => x.desde <= hoy) ? <Ficha testID={`fuimos-${e.id}`} texto={t.fuimos} activa={false} onPress={() => alApartar(60)} /> : null}<Ficha testID={`nova-${e.id}`} texto={t.noVa} activa={false} onPress={() => alApartar(365)} /></View>}
+          <View style={{ marginTop: 16 }}><Credito e={e} t={t} /></View>
+        </View>
+      </ScrollView>
+  </Hoja>;
+}
+const s = StyleSheet.create({
+  titulo: { fontFamily: F.fuerte, fontSize: 24, lineHeight: 30, letterSpacing: -0.5 },
+  chico: { fontSize: 14, lineHeight: 19, color: C.gris },
+  dato: { flexDirection: 'row', gap: 12, paddingVertical: 8, borderTopWidth: 1, borderTopColor: C.linea },
+  clave: { width: 74, color: C.gris },
+  dos: { flexDirection: 'row', gap: 10, marginTop: 6 },
+  barra: { flexDirection: 'row', alignItems: 'center', minHeight: 52, paddingLeft: 20, paddingRight: 8 },
+  cerrar: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+});
