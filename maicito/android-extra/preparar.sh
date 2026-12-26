@@ -6,6 +6,8 @@ rm -rf dist android; cp -r www dist
 cp node_modules/@capacitor/core/dist/capacitor.js dist/capacitor.js
 sed -i 's#<script type="module" src="app.js">#<script src="capacitor.js"></script><script type="module" src="app.js">#' dist/index.html
 npx cap add android
+# Los teléfonos que no actualizan su WebView (Android 11 de fábrica, Chrome 83) no entienden la sintaxis de hoy: se traduce solo la copia de Android.
+node scripts/viejo.mjs android/app/src/main/assets/public
 R=android/app/src/main/res; A=android/app/src/main/AndroidManifest.xml
 for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do cp android-extra/res/ic-$d.png $R/mipmap-$d/ic_launcher.png; cp android-extra/res/ic-$d.png $R/mipmap-$d/ic_launcher_round.png; cp android-extra/res/fg-$d.png $R/mipmap-$d/ic_launcher_foreground.png; done
 sed -i 's/#FFFFFF/#B92F23/I' $R/values/ic_launcher_background.xml
