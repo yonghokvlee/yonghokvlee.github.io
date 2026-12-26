@@ -57,6 +57,10 @@ const ESCENA = {
   feria: { alto: 58, cielo: '#BE9EF1', lejos: '#F38CCE', cerca: '#FFB9DF', cosas: [['helado', 14, 125, 25], ['manzana', 39, 124, 23], ['tiro', 64, 123, 26], ['algodon', 89, 120, 25], ['carrusel', 24, 95, 36], ['carpa', 67, 94, 38], ['globo', 92, 78, 17], ['rueda', 32, 63, 44], ['banderines', 74, 62, 32], ['luces', 72, 38, 30], ['estrella', 50, 26, 13]] },
   cielo: { alto: 140, cielo: '#677CDC', lejos: '#677CDC', cerca: '#8D9CEF', cosas: [['cohete', 19, 125, 31], ['nube', 52, 123, 27], ['aerostatico', 83, 119, 33], ['estrella', 43, 102, 15], ['planeta', 18, 90, 26], ['nube', 59, 86, 24], ['estrella', 87, 78, 15], ['aerostatico', 45, 72, 26], ['cometa', 76, 60, 25], ['estrella', 18, 58, 15], ['nube', 54, 42, 24], ['luna', 26, 40, 30]] },
 };
+/** Florecitas y matas del piso: [dibujo, x, y, tamaño] en partes de la franja de adelante. Solo donde crecen. */
+const CRECE = { azotea: ['mata', 'florecita'], mercado: ['margarita', 'mata'], parque: ['margarita', 'mata', 'florecita', 'trebol'], bosque: ['trebol', 'mata', 'margarita'], feria: ['margarita', 'florecita'], aldea: ['margarita', 'mata', 'florecita', 'trebol'] };
+const BROTES = [[0.03, 0.2, 1], [0.3, 0.12, 0.8], [0.36, 0.62, 0.9], [0.62, 0.3, 0.75], [0.69, 0.72, 1], [0.97, 0.1, 0.9], [0.5, 0.05, 0.7], [0.03, 0.86, 0.8], [0.97, 0.8, 0.75]];
+function florecer(g, lugar, x0, y0, w, h, t, av) { const q = CRECE[lugar]; if (q) BROTES.forEach(([x, y, k], i) => tejido(g, q[i % q.length], x0 + x * w, y0 + y * h, t * k, av)); }
 export const DIBUJOS = [...new Set([...CAPS.flatMap((c) => c.dib), ...Object.values(ESCENA).flatMap((e) => e.cosas.map((q) => q[0]))])];
 /** Las cosas de un lugar con sus niveles: [ini, fin). */
 export function cosasDe(c) { const l = ESCENA[c.id].cosas, K = l.length; return l.map(([id, x, y, t], k) => ({ id, x, y, t, k, ini: c.ini + Math.ceil((k * c.n) / K), fin: c.ini + Math.ceil(((k + 1) * c.n) / K) })); }
@@ -88,6 +92,7 @@ export function pintarLugar(g, c, W, H, niv, crudo = niv < c.ini) {
     capa(p.lejos, () => { g.moveTo(0, e.alto * v); g.bezierCurveTo(W * 0.25, (e.alto - 9) * v, W * 0.4, (e.alto + 5) * v, W * 0.62, (e.alto - 1) * v); g.bezierCurveTo(W * 0.8, (e.alto - 7) * v, W * 0.9, (e.alto - 2) * v, W, (e.alto + 1) * v); g.lineTo(W, H); g.lineTo(0, H); });
     capa(p.cerca, () => { const y = e.alto + 26; g.moveTo(0, (y + 3) * v); g.bezierCurveTo(W * 0.3, (y + 9) * v, W * 0.55, (y - 9) * v, W, (y + 2) * v); g.lineTo(W, H); g.lineTo(0, H); });
   }
+  florecer(g, c.id, 0, (e.alto + 34) * v, W, H - (e.alto + 34) * v, 9 * m, crudo ? 0 : 1);
   // El camino: hilo hasta donde se llegó, puntadas de ahí en adelante.
   const pts = senda(c).map(([x, y, i]) => [x * u, y * v, i]), corte = pts.findIndex((q) => q[2] > niv), fin = corte < 0 ? pts.length - 1 : Math.max(0, corte - 1);
   g.lineCap = 'round'; g.setLineDash([7, 10]); for (const [w, s] of [[4.5, 'rgba(30,24,40,.16)'], [3, crudo ? '#C6B590' : 'rgba(255,252,240,.62)']]) { g.lineWidth = w; g.strokeStyle = s; g.beginPath(); for (let k = fin; k < pts.length; k++) g[k === fin ? 'moveTo' : 'lineTo'](pts[k][0], pts[k][1]); g.stroke(); } g.setLineDash([]);
@@ -113,18 +118,19 @@ const ALDEA = [['sol', 0.87, 0.74, 0.2], ['nube', 0.13, 0.8, 0.19], ['volcan', 0
 export const DE_PORTADA = [...new Set(ALDEA.map((q) => q[0]))];
 /** Lo que va en la postal y con cuánto color: en `niv` niveles, o la aldea entera si `av` viene dado. */
 export function postalDe(niv, av = null, vecino = false) {
-  if (av !== null) return { fondo: av ? PUEBLO : CRUDO, cosas: ALDEA.map(([id, x, y, t]) => ({ id, x, y, t, av })) };
+  if (av !== null) return { lugar: 'aldea', av, fondo: av ? PUEBLO : CRUDO, cosas: ALDEA.map(([id, x, y, t]) => ({ id, x, y, t, av })) };
   const c = capDe(niv), L = cosasDe(c), k = L.findIndex((q) => niv < q.fin), orden = [L[k], ...L.slice(0, k).reverse(), ...L.slice(k + 1)], libres = SITIOS.filter((_, i) => i !== 1 || !vecino), aire = AIRE.slice(), cosas = [];
   for (const q of orden) { const s = (EN_CIELO.has(q.id) ? aire : libres).shift(); if (s) cosas.push({ id: q.id, x: s[0], y: s[1], t: s[2], av: color(q, niv), actual: q === L[k] }); }
-  return { fondo: ESCENA[c.id], cosas: cosas.sort((a, b) => b.y - a.y) };
+  return { lugar: c.id, av: 1, fondo: ESCENA[c.id], cosas: cosas.sort((a, b) => b.y - a.y) };
 }
 /** Pinta la postal de W x B; el horizonte queda a 0.5 de la altura h que hay sobre el piso. */
-export function pintarPostal(g, W, B, h, { fondo: p, cosas }) {
+export function pintarPostal(g, W, B, h, { lugar, av: vivo, fondo: p, cosas }) {
   const hz = B - h * 0.5, m = Math.min(W, h * 1.05);
   lamina(g, W, B, p.cielo, () => g.rect(0, 0, W, B));
   const suelo = () => {
     lamina(g, W, B, p.lejos, () => { g.moveTo(0, hz); g.bezierCurveTo(W * 0.3, hz - h * 0.05, W * 0.6, hz + h * 0.05, W, hz - h * 0.02); g.lineTo(W, B); g.lineTo(0, B); });
     lamina(g, W, B, p.cerca, () => { g.moveTo(0, B - h * 0.24); g.bezierCurveTo(W * 0.35, B - h * 0.32, W * 0.7, B - h * 0.2, W, B - h * 0.28); g.lineTo(W, B); g.lineTo(0, B); });
+    florecer(g, lugar, 0, B - h * 0.23, W, h * 0.21, m * 0.085, vivo);
   };
   let hecho = false; for (const q of cosas) {
     if (!hecho && q.y < 0.5) { suelo(); hecho = true; } const t = q.t * m, x = q.x * W, y = B - q.y * h;

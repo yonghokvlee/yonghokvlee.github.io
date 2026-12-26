@@ -29,7 +29,7 @@ export function doradoDe(n, i, est = estudiar(n)) {
 export const LLENO = 3;
 /** Un parche por capítulo. */
 export const PARCHES = CAPS.map((c) => c.dib.at(-1));
-const PARES = [[0, 1], [5, 2], [1, 0], [4, 2], [7, 1], [3, 2], [6, 5], [2, 0], [0, 2], [5, 1], [4, 7], [3, 1], [6, 2], [7, 4], [1, 3], [2, 5]];
+const PARES = [[7, 1], [5, 2], [1, 0], [4, 2], [6, 1], [3, 2], [6, 5], [2, 0], [5, 0], [5, 1], [4, 7], [3, 1], [6, 2], [7, 4], [1, 3], [2, 5]];
 /** El accesorio número n: nunca repite forma y color antes de 128 regalos. */
 export const regaloNum = (n) => { const k = n % ACCESORIOS.length; return { id: ACCESORIOS[k].id, c: PARES[(k + Math.floor(n / ACCESORIOS.length) * 3) % PARES.length] }; };
 export function pintarParche(g, id, x, y, t, cuantos = 1) {

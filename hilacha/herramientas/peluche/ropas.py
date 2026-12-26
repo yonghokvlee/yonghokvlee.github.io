@@ -1,4 +1,4 @@
-"""Fotos de la gata y de su ropa. Uso: python3 ropas.py <salida> feliz|triste|dormida|despierta|madera|<prenda>...
+"""Fotos de la gata y de su ropa. Uso: python3 ropas.py <salida> feliz|triste|parpadea|dormida|despierta|madera|<prenda>...
 De cada prenda salen cuatro: sola y puesta (p-), con su luz y con el mapa de colores que pide la app."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from motor import *; import gata, ropa; from hacer import caja
@@ -15,7 +15,7 @@ def carrete():
 if __name__ == '__main__':
     sal = sys.argv[1]
     for n in sys.argv[2:]:
-        if n in ('feliz', 'triste', 'duerme'): limpia(); MODO[0] = None; HUECO[0] = False; gata.cuerpo(); gata.cabeza(); gata.cara(n); foto(f'{sal}/g-{n}.png', 800, CENTRO, CUADRO, 40); continue
+        if n in ('feliz', 'triste', 'parpadea'): limpia(); MODO[0] = None; HUECO[0] = False; gata.cuerpo(); gata.cabeza(); gata.cara(n); foto(f'{sal}/g-{n}.png', 800, CENTRO, CUADRO, 40); continue
         if n == 'madera': limpia(); MODO[0] = None; HUECO[0] = False; carrete(); foto(f'{sal}/g-madera.png', (460, 644), (0, 0, 0), 3.5, 40, inclina=4); continue
         if n in ('dormida', 'despierta'): limpia(); MODO[0] = None; HUECO[0] = False; gata.acostada('duerme' if n == 'dormida' else 'feliz'); foto(f'{sal}/g-{n}.png', (440, 360), (0.12, 0, 0.72), 3.3, 40, inclina=14); continue
         for solo in (True, False):

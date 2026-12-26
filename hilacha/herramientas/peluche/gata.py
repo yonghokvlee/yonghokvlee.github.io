@@ -25,16 +25,17 @@ def cabeza(col=None):
         torno([(0.01, 0.62), (0.09, 0.57), (0.2, 0.4), (0.33, 0.14), (0.41, -0.12)], c(k), sy=0.5, T=T, pos=p)
         cojin([(-0.23, 0.02), (-0.15, 0.27), (0, 0.45), (0.15, 0.27), (0.23, 0.02)], 0.1, c(ROSA), T=T @ rot(-14, 0, 0), pos=p + T @ np.array((0, -0.2, 0)), st=0.075)
 def cara(animo='feliz'):
+    # Ojos bajos y separados, nariz y boca chicas: cara de bebé.
     y = -0.93; tinta = '#3a2a28'
-    if animo == 'duerme':
-        for l in (-1, 1): hebra([(l * 0.42 + a, y + abs(a) * 0.1 + 0.02, CZ - 0.06 + a * a * 5 - 0.05) for a in np.linspace(-0.16, 0.16, 7)], 0.032, tinta)
+    if animo in ('duerme', 'parpadea'):
+        for l in (-1, 1): hebra([(l * 0.49 + a, y + 0.03 + (l * a + 0.16) * 0.14, CZ - 0.18 + a * a * 5) for a in np.linspace(-0.16, 0.16, 7)], 0.032, tinta)
     else:
-        for l in (-1, 1): ojo(l * 0.44, y + 0.1, CZ - 0.04, 0.165)
-    for l in (-1, 1): bola(0.17, 0.05, 0.1, '#ff9a9a', st=0.07, pos=(l * 0.7, y + 0.23, CZ - 0.3), T=rot(0, 0, l * 32))
-    bola(0.085, 0.06, 0.06, '#f0757f', st=0.05, pos=(0, y - 0.02, CZ - 0.17))
+        for l in (-1, 1): ojo(l * 0.5, y + 0.12, CZ - 0.12, 0.17)
+    for l in (-1, 1): bola(0.17, 0.05, 0.1, '#ff9a9a', st=0.07, pos=(l * 0.77, y + 0.29, CZ - 0.37), T=rot(0, 0, l * 32))
+    bola(0.075, 0.055, 0.052, '#f0757f', st=0.05, pos=(0, y - 0.02, CZ - 0.2))
     s = 1 if animo != 'triste' else -1; b = CZ - 0.31 if s > 0 else CZ - 0.38
     if s > 0:
-        for l in (-1, 1): hebra([(0, y - 0.01, CZ - 0.22), (l * 0.03, y - 0.01, b), (l * 0.11, y + 0.01, b - 0.02), (l * 0.17, y + 0.03, b + 0.025)], 0.019, tinta)
+        for l in (-1, 1): hebra([(0, y - 0.01, CZ - 0.25), (l * 0.025, y - 0.01, b), (l * 0.085, y + 0.01, b - 0.02), (l * 0.135, y + 0.03, b + 0.02)], 0.019, tinta)
     else:
         hebra([(-0.12, y + 0.01, b), (-0.06, y, b + 0.06), (0.06, y, b + 0.06), (0.12, y + 0.01, b)], 0.024, tinta)
         for l in (-1, 1): hebra([(l * 0.3, y + 0.06, CZ + 0.3), (l * 0.56, y + 0.14, CZ + 0.2)], 0.03, tinta)

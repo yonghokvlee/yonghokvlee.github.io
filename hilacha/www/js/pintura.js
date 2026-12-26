@@ -89,6 +89,19 @@ export function pespunte(g, x0, y0, x1, y1, w = 2.4) {
   g.strokeStyle = 'rgba(75,40,95,.5)'; g.lineWidth = w; g.beginPath(); g.moveTo(x0 + 0.5, y0 + 1.6); g.lineTo(x1 + 0.5, y1 + 1.6); g.stroke();
   g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore();
 }
+/** Orilla de encaje: ondas blancas con su ojal, que asoman `alto` por encima de `y` (o por debajo si es negativo). */
+export function encaje(g, x0, x1, y, alto = 11) {
+  const n = Math.max(1, Math.round((x1 - x0) / 23)), p = (x1 - x0) / n, r = p / 2, s = Math.sign(alto), a = Math.abs(alto), onda = (d) => { g.beginPath(); for (let i = 0; i < n; i++) { const c = x0 + p * (i + 0.5); g.moveTo(c - r, y + d); g.ellipse(c, y + d, r + 0.6, a, 0, Math.PI, 2 * Math.PI, s < 0); g.closePath(); } g.fill(); };
+  g.save(); g.fillStyle = 'rgba(75,40,95,.16)'; onda(s > 0 ? -2 : 3); g.fillStyle = '#fffaf2'; onda(0);
+  g.fillStyle = '#ffc2d2'; g.beginPath(); for (let i = 0; i < n; i++) { const c = x0 + p * (i + 0.5); g.moveTo(c + 2.4, y - s * a * 0.45); g.arc(c, y - s * a * 0.45, 2.4, 0, 7); } g.fill(); g.restore();
+}
+/** Motivos sueltos en el mismo tono de la tela: ovillo, corazón, huella y botón. */
+const MOTIVOS = ['M12 3a9 9 0 1 0 .01 0zM5 8c5-1 10 2 13 9M9 4c4 2 8 6 9 11M4 13c3 0 7 2 9 7', 'M12 20C4 14 3 10 4.500 7.200 6.500 4 10.500 4.500 12 8 13.500 4.500 17.500 4 19.500 7.200 21 10 20 14 12 20z', 'M12 12c3 0 5.500 3 5.500 5.200S15 20 12 19.200 6.500 19.500 6.500 17.200 9 12 12 12zM5.500 10.500a1.700 2.100 0 1 0 .01 0zM9.500 5.500a1.700 2.100 0 1 0 .01 0zM14.500 5.500a1.700 2.100 0 1 0 .01 0zM18.500 10.500a1.700 2.100 0 1 0 .01 0z', 'M12 4a8 8 0 1 0 .01 0zM9.500 9a1.100 1.100 0 1 0 .01 0zM14.500 9a1.100 1.100 0 1 0 .01 0zM9.500 13.500a1.100 1.100 0 1 0 .01 0zM14.500 13.500a1.100 1.100 0 1 0 .01 0z'];
+export function motivos(g, W, H, col = 'rgba(255,255,255,.42)', paso = 78) {
+  g.save(); g.strokeStyle = col; g.lineWidth = 1.7; g.lineJoin = g.lineCap = 'round'; const L = MOTIVOS.map((d) => new Path2D(d));
+  for (let j = 0, y = paso * 0.4; y < H + paso; j++, y += paso * 0.72) for (let i = 0, x = j % 2 ? 0 : paso / 2; x < W + paso; i++, x += paso) { g.save(); g.translate(x, y); g.rotate(((i * 5 + j * 3) % 7 - 3) * 0.13); g.scale(1.15, 1.15); g.translate(-12, -12); g.stroke(L[(i + j * 2) % 4]); g.restore(); }
+  g.restore();
+}
 export function remache(g, x, y, r = 6) {
   const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.4, r * 0.1, x, y, r); gr.addColorStop(0, '#F9CFA4'); gr.addColorStop(0.55, '#C47B45'); gr.addColorStop(1, '#6E3A18');
   g.fillStyle = 'rgba(75,40,95,.5)'; g.beginPath(); g.arc(x + 0.8, y + 1.8, r + 0.6, 0, 7); g.fill();

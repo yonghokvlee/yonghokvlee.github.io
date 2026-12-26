@@ -1,6 +1,6 @@
 import { golpes, tope, valores, camino, ANCHO, ALTO, PASO, HOLGURA, FRENO, curva, preparar, reposo, ocupados, puedeJalar, salidos, FRENO_GATO, traba, listo, estudiar, pista } from './nucleo.js';
 import { CAMPANA, DIARIOS } from './niveles.js';
-import { TONOS, tono, GROSOR, mezclilla, hebra, encima, boton, alfiler, gata, carrete, pespunte, remache } from './pintura.js';
+import { TONOS, tono, GROSOR, mezclilla, hebra, encima, boton, alfiler, gata, carrete, pespunte, remache, encaje, motivos } from './pintura.js';
 import { pintarPrenda, enLasAgujas, piezaDe } from './prendas.js';
 import { cargar, cargarMapa } from './lana.js';
 import { CAPS, capDe, capNum, prendaDe, recuerdoDe, DIBUJOS, cosasDe, cosaDe, postalDe, pintarPostal, DE_PORTADA, color, recorte, recorteCrudo, tejido, pintarLugar, nudoDe as pieDe } from './mundo.js';
@@ -20,6 +20,8 @@ const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const CLAVE = 'hebra1';
 const VACIO = { niv: 0, limpios: {}, dias: {}, sonido: true, musica: true, vibra: true, sinfin: null, cuantos: {}, pend: null, locaMax: 0, loca: false, lang: null, vistos: {}, curso: null, puesta: {}, estilo: 'alegre', regalo: 0, parches: {}, accs: [], diarias: [], mapaNiv: 0, finCap: null, seguidos: 0, seguidosMax: 0 };
 let D; try { D = { ...VACIO, ...JSON.parse(localStorage.getItem(CLAVE) || '{}') }; } catch { D = { ...VACIO }; }
+// El primer moño cambió de rojo a morado: también el de quien ya lo tenía.
+for (const p of [...D.accs, D.puesta.mono, D.pend]) if (p?.id === 'mono' && p.c?.[0] === 0) p.c = [7, 1];
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(D)); } catch { /* sin espacio */ } };
 const idiomaTel = () => { const l = (navigator.language || 'es').slice(0, 2); return T[l] ? l : 'es'; };
 if (typeof D.pend === 'string') D.pend = null;
@@ -58,6 +60,7 @@ function medir() {
   esc = Math.min((W - 6) / (x1 - x0), libre / (y1 - y0), 1.6); ox = W / 2 - ((x0 + x1) / 2) * esc; cy = arriba + libre / 2; oy = cy - ((y0 + y1) / 2) * esc;
   const lugar = J && J.idx !== null ? capDe(J.idx) : null, tile = mezclilla(256, (lugar || CAPS[0]).tela); fondo = document.createElement('canvas'); fondo.width = tela.width; fondo.height = tela.height;
   const f = fondo.getContext('2d'); f.fillStyle = f.createPattern(tile, 'repeat'); f.scale(dpr / 2, dpr / 2); f.fillRect(0, 0, W * 2, H * 2); f.setTransform(dpr, 0, 0, dpr, 0, 0);
+  motivos(f, W, H, J ? 'rgba(255,255,255,.24)' : undefined);
   const luz = f.createRadialGradient(W * 0.4, H * 0.42, 0, W * 0.4, H * 0.42, Math.max(W, H) * 0.75); luz.addColorStop(0, 'rgba(255,255,255,.45)'); luz.addColorStop(0.5, 'rgba(255,255,255,.1)'); luz.addColorStop(1, 'rgba(255,255,255,0)');
   f.fillStyle = luz; f.fillRect(0, 0, W, H); const baja = f.createLinearGradient(0, H * 0.35, 0, H); baja.addColorStop(0, 'rgba(255,214,230,0)'); baja.addColorStop(1, 'rgba(255,214,230,.3)'); f.fillStyle = baja; f.fillRect(0, 0, W, H);
   sucio = true;
@@ -378,7 +381,7 @@ function puntaSuelta(h, s, b) {
 }
 function pintarMuelle() {
   // Bolsa del pantalón: pespunte doble, remaches y los carretes disponibles.
-  g.fillStyle = '#ff9fbc'; g.fillRect(0, yMuelle, W, hMuelle); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, yMuelle, W, 4);
+  encaje(g, 0, W, yMuelle, 10); g.fillStyle = '#ff9fbc'; g.fillRect(0, yMuelle, W, hMuelle); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, yMuelle, W, 4);
   pespunte(g, 6, yMuelle + 9, W - 6, yMuelle + 9); pespunte(g, 6, yMuelle + 15, W - 6, yMuelle + 15);
 }
 /** Los carretes van al final: así el hilo entra por detrás. */
@@ -405,7 +408,7 @@ function escenario(g, cx, piso, alto, i, va = 1) {
   g.fillStyle = 'rgba(75,40,95,0.11)'; g.beginPath(); g.ellipse(cx, piso - 2, Math.min(alto * 0.62, cx - 6), alto * 0.05, 0, 0, 7); g.fill();
   tejido(g, o.id, cx + x, piso - t * 0.47, t, q.k ? 1 : 0); tejido(g, q.id, cx - x, piso - t * 0.47, t, de + (a - de) * va);
 }
-const finY = () => sa + (H < 620 ? 98 : 122), altoFin = () => Math.min(W * 1.2, H - finY() - (H < 620 ? 226 : 244) - (J?.dia != null ? (H < 620 ? 34 : 62) : 0)), tamFin = () => Math.min(W * 0.74, altoFin() * 0.84);
+const finY = () => sa + (H < 620 ? 98 : 122), altoFin = () => Math.min(W * 1.2, H - finY() - (H < 620 ? 226 : 244) - (J?.dia != null ? (H < 620 ? 34 : 88) : 0)), tamFin = () => Math.min(W * 0.74, altoFin() * 0.84);
 const ESTRENO = 1.9;
 /** El lugar que se tiñe, entre dos franjas de mezclilla. `va`: cuánto del color nuevo ya subió. */
 let panel = null;
@@ -414,7 +417,7 @@ function lugarFinal(u, va) {
   if (!panel || panel.J !== J || panel.f !== fondo) { const l = document.createElement('canvas'); l.width = tela.width; l.height = Math.ceil(h * dpr); const k = l.getContext('2d'), p = postalDe(i, null, J.dia !== null); k.scale(dpr, dpr); pintarPostal(k, W, h, h, p); panel = { J, f: fondo, l, q: J.idx === null ? null : p.cosas.find((c) => c.actual) }; }
   g.save(); g.globalAlpha = Math.min(1, u * 2.2); g.drawImage(panel.l, 0, y0, W, h); const q = panel.q, m = Math.min(W, h * 1.05);
   if (q && va > 0) { const n = cosaDe(i), de = color(n, i), a = color(n, i + 1), t = q.t * m, s = quieto ? 1 : 1 + Math.sin(va * Math.PI) * 0.1; tejido(g, q.id, q.x * W, B - q.y * h - t * 0.47 * s, t * s, de + (a - de) * va); }
-  g.fillStyle = '#ff9fbc'; g.fillRect(0, B, W, 17); g.fillRect(0, y0 - 5, W, 5); pespunte(g, 6, B + 9, W - 6, B + 9); g.restore();
+  encaje(g, 0, W, B + 17, -11); encaje(g, 0, W, y0 - 5, 10); g.fillStyle = '#ff9fbc'; g.fillRect(0, B, W, 17); g.fillRect(0, y0 - 5, W, 5); pespunte(g, 6, B + 9, W - 6, B + 9); g.restore();
 }
 /** El vecino del día, ya con todo su color, brinca de contento. */
 function vecinoFinal(u, alto) {
@@ -425,9 +428,9 @@ function vecinoFinal(u, alto) {
 }
 function gataFinal(u) {
   const alto = altoFin(), px = Math.ceil(alto * dpr);
-  if (!gataC || gataC.J !== J || gataC.px !== px) { const l = document.createElement('canvas'); l.width = Math.ceil(px * 0.94); l.height = Math.ceil(px * 1.16); gataVestida(l.getContext('2d'), l.width / 2, l.height * 0.988, px * 0.88, D.puesta, tono); gataC = { J, px, l }; }
+  if (!gataC || gataC.J !== J || gataC.px !== px) { const [l, p] = [true, false].map((ojos) => { const l = document.createElement('canvas'); l.width = Math.ceil(px * 0.94); l.height = Math.ceil(px * 1.16); gataVestida(l.getContext('2d'), l.width / 2, l.height * 0.988, px * 0.88, D.puesta, tono, { ojos }); return l; }); gataC = { J, px, l, p }; }
   const e = 1 - (1 - u) ** 3, salto = quieto ? 0 : Math.sin(u * Math.PI) * alto * 0.07, w = gataC.l.width / dpr, h = gataC.l.height / dpr;
-  g.save(); g.globalAlpha = Math.min(1, u * 2.2); { const w = Math.max(0, Math.min(1, ((J.meneo || 0) - ESTRENO - 0.7) / 0.9)); lugarFinal(u, J.idx === null ? 0 : quieto ? 1 : w); if (w >= 1 && !J.tenido && J.idx !== null) { J.tenido = 1; S.color(3); } } g.translate(W / 2, finY() + alto + 6 - salto); g.scale(1 + (1 - e) * 0.12, 0.88 + e * 0.12); g.drawImage(gataC.l, -w / 2, -h, w, h); g.restore();
+  g.save(); g.globalAlpha = Math.min(1, u * 2.2); { const w = Math.max(0, Math.min(1, ((J.meneo || 0) - ESTRENO - 0.7) / 0.9)); lugarFinal(u, J.idx === null ? 0 : quieto ? 1 : w); if (w >= 1 && !J.tenido && J.idx !== null) { J.tenido = 1; S.color(3); } } g.translate(W / 2, finY() + alto + 6 - salto); g.scale(1 + (1 - e) * 0.12, 0.88 + e * 0.12); g.drawImage(parpadea() ? gataC.p : gataC.l, -w / 2, -h, w, h); g.restore();
 }
 /** Cada buen jalón tiñe una franja entera: lo andado entre lo que falta para la meta. */
 function tinteVecino() {
@@ -478,11 +481,11 @@ function pintarExtra(u = 1) {
 }
 /** La portada tiene dos láminas del tamaño de la pantalla: la aldea con color y en lana cruda. El nombre va encima. */
 const ESTRENA = { camisa: { id: 'camisa', c: [5, 1, 0] }, bufanda: { id: 'bufanda', c: [0, 1, 0] } };
-function lamina(que) {
+function lamina(que, ojos = true) {
   const l = document.createElement('canvas'), G = g; l.width = tela.width; l.height = tela.height; g = l.getContext('2d'); g.drawImage(fondo, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const { B, h } = titulo, alto = Math.min(h * 0.74, W * 0.86), piso = B - h * 0.05;
   g.save(); g.beginPath(); g.rect(0, 0, W, B); g.clip(); pintarPostal(g, W, B, h, titulo.nueva ? postalDe(0, que) : postalDe(D.niv, null, visitas() > 0));
-  gataVestida(g, W / 2, piso, alto, titulo.nueva ? (que ? ESTRENA : {}) : D.puesta, tono, { feliz: !titulo.nueva || !!que });
+  gataVestida(g, W / 2, piso, alto, titulo.nueva ? (que ? ESTRENA : {}) : D.puesta, tono, { ojos, feliz: !titulo.nueva || !!que });
   const ult = !titulo.nueva && visitas() ? vecino(visitas() - 1) : null; if (ult) { const t = alto * 0.5, x = W * 0.83; g.fillStyle = 'rgba(75,40,95,0.13)'; g.beginPath(); g.ellipse(x, B - 5, t * 0.36, t * 0.06, 0, 0, 7); g.fill(); tejido(g, ult, x, B - 4 - t * 0.46, t, 1); }
   g.restore();
   // Abajo, la bolsa de mezclilla del juego con los letreros.
@@ -491,7 +494,9 @@ function lamina(que) {
 }
 /** Dibuja en otra lámina con las mismas funciones de la pantalla. */
 function enCapa(l, f) { const G = g; g = l.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); f(); g = G; }
-function borde() { g.fillStyle = '#ff9fbc'; g.fillRect(0, titulo.B, W, 20); pespunte(g, 6, titulo.B + 10, W - 6, titulo.B + 10); }
+/** De vez en cuando la gata cierra los ojos: un parpadeo cada cuatro segundos y, a veces, dos. */
+const parpadea = () => { if (quieto) return false; const s = reloj % 8.4; return (s > 3 && s < 3.14) || (s > 7.2 && s < 7.33) || (s > 7.5 && s < 7.62); };
+function borde() { encaje(g, 0, W, titulo.B + 20, -12); g.fillStyle = '#ff9fbc'; g.fillRect(0, titulo.B, W, 20); pespunte(g, 6, titulo.B + 10, W - 6, titulo.B + 10); }
 function nombre(tn, w) {
   const { e, x0, y0 } = titulo, n = titulo.pts.length - 1; g.save(); g.translate(x0, y0); g.scale(e, e); hebra(g, titulo.pts, titulo.s, n, tn, w, { sombra: [4, 9] });
   for (const i of [...titulo.xs].sort((a, b) => b - a)) encima(g, titulo.pts, i, 5, titulo.s, tn, w); boton(g, ...PUNTO_I, 15, 5); g.restore();
@@ -501,11 +506,12 @@ const CUENTO = { quieta: 1.6, baja: 1.7, fin: 3.4 };
 function pintarTitulo() {
   const w = GROSOR_T * 1.15, tn = tono(1), n = titulo.pts.length - 1, tapa = (l) => { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(l, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0); };
   if (titulo.f !== fondo) { titulo.f = fondo; titulo.capa = null; titulo.e = Math.min((W - 84) / ANCHO_T, (H < 620 ? 0.44 : 0.62), 0.9); titulo.x0 = (W - ANCHO_T * titulo.e) / 2 - 4; titulo.y0 = sa + (H < 620 ? 50 : 60); if (!titulo.jala) titulo.B = Math.min($('.fondo')?.getBoundingClientRect().top - 34 || H, H * 0.82); titulo.h = titulo.B - titulo.y0 - 190 * titulo.e + 6; armarExtra(); }
+  const conNombre = (l) => { if (!titulo.jala) enCapa(l, () => nombre(tn, w)); return l; };
   // El nombre va cosido a las láminas; al jalarlo se hacen de nuevo sin él.
-  if (!titulo.capa) { const c = titulo.capa = { viva: titulo.nueva && titulo.u >= CUENTO.fin ? null : lamina(1), cruda: titulo.nueva ? lamina(0) : null }; if (!titulo.jala) for (const l of [c.viva, c.cruda]) if (l) enCapa(l, () => nombre(tn, w)); }
+  if (!titulo.capa) { const c = titulo.capa = { viva: titulo.nueva && titulo.u >= CUENTO.fin ? null : lamina(1), cruda: titulo.nueva ? lamina(0) : null }; for (const l of [c.viva, c.cruda]) if (l) conNombre(l); }
   const { viva, cruda } = titulo.capa, k = Math.max(0, Math.min(1, (titulo.u - CUENTO.quieta) / CUENTO.baja));
   const enredo = () => { g.save(); g.beginPath(); g.rect(0, 0, W, titulo.B); g.clip(); pintarExtra(k); g.restore(); };
-  if (cruda && k === 1) { if (!titulo.capa.enredada) { enCapa(cruda, enredo); titulo.capa.enredada = true; } tapa(cruda); } else if (!cruda || !k) tapa(viva);
+  if (cruda && k === 1) { if (!titulo.capa.enredada) { enCapa(cruda, enredo); titulo.capa.enredada = true; } tapa(cruda); } else if (!cruda || !k) { tapa(viva); if (!cruda && parpadea()) tapa(titulo.capa.cierra ||= conNombre(lamina(1, false))); }
   else {
     // Lo de arriba ya es lana cruda; abajo queda color, con la orilla deshilachada.
     const y = titulo.B * (k * 1.06 - 0.02), p = W / 26, Y = Math.max(0, Math.min(tela.height, Math.round((y + 8) * dpr))), a = Math.max(0, Y - Math.round(16 * dpr)); g.setTransform(1, 0, 0, 1, 0, 0);
@@ -662,7 +668,7 @@ function ganar() {
   const regalo = nuevoN && (acaba || D.pend); D.curso = null; if (!dia) D.puesta = poner(D.puesta, { id: J.prenda.id, c: J.n.colores.map(C) }); J.estrena = true; guardar();
   const lista = !dia && J.idx + 1 === cosaDe(J.idx).fin, det = dia || lista || !(J.oroOk || sobra) ? '' : J.oroOk ? t('oroOk') : t('sobra', { n: J.mejorCadena });
   const quien = dia && vecino(), sigue = dia && vecino(visitas()), loca = !dia && J.idx % 10 === 4 && J.idx > 9; if (loca) { D.loca = true; guardar(); }
-  capa.innerHTML = `<div class="gana" style="top:${finY() + altoFin() + 20}px"><h1>${dia ? vec(quien) : T[lang].pr[J.prenda.id]}</h1><p class="${dia ? '' : 'pueblo'}">${dia ? `“${vec(quien, 2)}”` : J.idx === 0 ? [t('ropa1')] : [det, avance(J.idx)].filter(Boolean).join(' · ')}</p>${dia ? manana(sigue) : ''}</div>
+  capa.innerHTML = `<div class="gana" style="top:${finY() + altoFin() + (H < 620 ? 6 : 4)}px"><h1>${dia ? vec(quien) : T[lang].pr[J.prenda.id]}</h1><p class="${dia ? '' : 'pueblo'}">${dia ? `“${vec(quien, 2)}”` : J.idx === 0 ? [t('ropa1')] : [det, avance(J.idx)].filter(Boolean).join(' · ')}</p>${dia ? manana(sigue) : ''}</div>
   <div class="cual">${dia ? t('hoy') : t('nudo', { n: J.idx + 1 })}${nuevoN && D.niv > 1 ? `<div class="cajita"><canvas id="caj"></canvas>${Array.from({ length: LLENO }, (_, i) => `<i class="${D.pend || i < D.regalo ? 'si' : ''}"></i>`).join('')}</div>` : ''}</div>
   <div class="fondo tarda"><button class="eti" id="sig" disabled>${D.pend && regalo ? t('abrirRegalo') : acaba ? t('verRecuerdo') : dia ? t('seguir') : t('siguiente')}</button><div class="fila" ${dia || D.niv < 5 ? 'hidden' : ''}>${!dia && D.niv >= VISITA && !hechoHoy() ? `<button class="eti chica visita" id="vis" disabled><img alt="" src="${imagen('c-' + vecino())}"><span>${t('prende')}<small>${vec(vecino())}</small></span></button>` : `<button class="eti chica" id="ves" disabled>${t('vestir')}</button>`}${loca ? `<button class="liso" id="lok" disabled>${t('loca').split(':')[0]}</button>` : D.niv < VISITA ? '' : `<button class="liso" id="com" disabled>${t('compartir')}</button>`}</div></div>`;
   J.tapado = true; const k = $('#caj'); if (k) { k.width = k.height = 44 * dpr; const q = k.getContext('2d'); q.scale(dpr, dpr); pintarCaja(q, 22, 20, 46); }
@@ -827,7 +833,7 @@ function abrirVestidor() {
 }
 /** Reiniciar pide confirmar en una ventana aparte: no se puede deshacer. Los ajustes se quedan como están. */
 function confirmarReinicio() {
-  const v = document.createElement('div'); v.className = 'velo'; v.innerHTML = `<div class="pregunta" role="alertdialog" aria-modal="true" aria-labelledby="pr1" aria-describedby="pr2"><h3 id="pr1">${t('seguro')}</h3><p id="pr2">${t('pierdes')}</p><button class="eti" id="no">${t('dejar')}</button><button class="reinicia" id="si">${t('siBorrar')}</button></div>`;
+  const v = document.createElement('div'); v.className = 'velo'; v.innerHTML = `<div class="pregunta" role="alertdialog" aria-modal="true" aria-labelledby="pr1" aria-describedby="pr2"><i class="ramo">${['margarita', 'florecita', 'margarita'].map((q) => `<img alt="" src="${imagen('d-' + q)}">`).join('')}</i><h3 id="pr1">${t('seguro')}</h3><p id="pr2">${t('pierdes')}</p><button class="eti" id="no">${t('dejar')}</button><button class="reinicia" id="si">${t('siBorrar')}</button></div>`;
   hoja.append(v); $('#no', v).focus({ preventScroll: true }); $('#no', v).onclick = () => v.remove(); v.onclick = (e) => { if (e.target === v) v.remove(); };
   $('#si', v).onclick = () => { const { sonido, musica, estilo, vibra } = D; D = { ...VACIO, limpios: {}, dias: {}, vistos: {}, puesta: {}, parches: {}, accs: [], diarias: [], sonido, musica, estilo, vibra, lang }; J = null; guardar(); cerrarHoja(); pintarInicio(); };
 }

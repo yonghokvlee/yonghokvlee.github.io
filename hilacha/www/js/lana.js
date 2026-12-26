@@ -1,12 +1,12 @@
 // Imágenes tejidas de www/img: se cargan una vez al abrir y se tiñen aquí.
 const PRENDA = ['camisa', 'pantalon', 'vestido', 'gorra', 'calcetin', 'chaqueta', 'miton', 'bufanda', 'delantal', 'mochila', 'tenis', 'falda', 'mono', 'lentes', 'corona', 'alas', 'flor', 'capa', 'collar', 'bolsa'];
-const NOMBRES = ['feliz', 'triste', 'dormida', 'despierta', 'madera', 'hilo', 'caja', 'tapa', ...PRENDA.flatMap((p) => [p + '-luz', p + '-mapa', `p-${p}-luz`, `p-${p}-mapa`])];
+const NOMBRES = ['feliz', 'triste', 'parpadea', 'dormida', 'despierta', 'madera', 'hilo', 'caja', 'tapa', ...PRENDA.flatMap((p) => [p + '-luz', p + '-mapa', `p-${p}-luz`, `p-${p}-mapa`])];
 const I = {};
 /** window.IMAGENES existe en la versión de un solo archivo. */
 const traer = (l) => Promise.all(l.map(async (n) => { const i = new Image(); i.src = window.IMAGENES?.[n] || `img/${n}.webp`; I[n] = i; await i.decode(); }));
 export const cargar = () => traer(NOMBRES);
 /** Los dibujos del mapa llegan después, sin hacer esperar a la portada. */
-export const cargarMapa = (l) => traer(['suelo', ...l.flatMap((n) => ['d-' + n, 'c-' + n])]);
+export const cargarMapa = (l) => traer(['suelo', ...['florecita', 'margarita', 'trebol', 'mata', ...l].flatMap((n) => ['d-' + n, 'c-' + n])]);
 export const dibujo = (n) => I[n];
 
 /** Pixeles de una imagen al lado pedido. Los mapas no se suavizan: sus números no se pueden mezclar. */

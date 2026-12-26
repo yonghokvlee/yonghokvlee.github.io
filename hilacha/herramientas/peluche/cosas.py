@@ -224,4 +224,15 @@ def cometa():
 def luna():
     v = np.radians(np.linspace(-62, 242, 40)); w = np.radians(np.linspace(222, -42, 30)); cojin([(np.cos(a + np.pi / 2), np.sin(a + np.pi / 2)) for a in np.radians(np.linspace(-25, 205, 40))] + [(0.4 + 0.72 * np.cos(a), 0.72 * np.sin(a)) for a in np.radians(np.linspace(262, 98, 30))], 0.32, '#ffe08a', pos=(0, 0, 1)); carita(-0.52, -0.33, 1.08, 0.75)
     cojin(estrella5(0.2), 0.09, W, pos=(0.5, -0.05, 1.1), st=0.07)
-COSAS = {k: v for k, v in list(globals().items()) if callable(v) and getattr(v, '__module__', '') == __name__ and k not in ('carita', 'caja', 'palo', 'cono', 'hoja', 'flor', 'estrella5', 'franjas', 'gajos', 'redonda', 'tejado', 'puerta', 'ventana', 'rueda_')}
+def flor_suelo(col, medio):
+    T = rot(-38, 0, 0)
+    for k in range(5): a = np.radians(k * 72 + 90); bola(0.34, 0.17, 0.34, col, pos=T @ np.array((0.4 * np.cos(a), 0, 0.4 * np.sin(a))), T=T)
+    bola(0.24, 0.17, 0.24, medio, pos=T @ np.array((0, -0.14, 0)), T=T)
+def florecita(): flor_suelo('#ff9fbe', '#fff0a8')
+def margarita(): flor_suelo('#fffaf0', '#ffc93c')
+def trebol():
+    for k in range(3): a = np.radians(k * 120 + 90); bola(0.36, 0.15, 0.34, '#6cc46a', pos=(0.36 * np.cos(a), 0, 0.36 * np.sin(a) + 0.5), T=rot(-20, 0, 0))
+    hebra([(0, 0.05, 0.4), (0.04, 0, 0), (0.12, 0, -0.35)], 0.07, '#4fa355')
+def mata():
+    for a, h in ((-34, 0.6), (-12, 0.85), (12, 0.8), (34, 0.55)): bola(0.15, 0.12, h * 0.6, '#5fbd62', pos=(a * 0.012, 0, h * 0.5), T=rot(0, a * 0.8, 0))
+COSAS = {k: v for k, v in list(globals().items()) if callable(v) and getattr(v, '__module__', '') == __name__ and k not in ('carita', 'caja', 'palo', 'cono', 'hoja', 'flor', 'estrella5', 'franjas', 'gajos', 'redonda', 'tejado', 'puerta', 'ventana', 'rueda_', 'flor_suelo')}

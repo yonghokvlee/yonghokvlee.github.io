@@ -92,8 +92,8 @@ def mono(solo):
     for l in (-1, 1): bola(0.3, 0.17, 0.25, (lambda x, y, z: np.where((np.floor(x / PUNTO) % 4 == 0) & (np.floor(z / FI) % 4 == 0), 1, 0), None), T=rot(-6, l * 14 - 10, 0), pos=(0.42 + l * 0.29, -0.44, 2.86 + l * 0.05))
     bola(0.12, 0.13, 0.14, 1, pos=(0.42, -0.58, 2.86))
 def lentes(solo):
-    for l in (-1, 1): anillo(0.27, 0.27, 0.045, 0, pos=(l * 0.44, -1.0, CZ - 0.04), T=rot(90, 0, l * 10), st=0.075)
-    hebra([(-0.18, -1.05, CZ), (0, -1.1, CZ + 0.05), (0.18, -1.05, CZ)], 0.04, 1)
+    for l in (-1, 1): anillo(0.27, 0.27, 0.045, 0, pos=(l * 0.5, -0.99, CZ - 0.12), T=rot(90, 0, l * 10), st=0.075)
+    hebra([(-0.24, -1.05, CZ - 0.08), (0, -1.1, CZ - 0.03), (0.24, -1.05, CZ - 0.08)], 0.04, 1)
 def corona(solo):
     T = rot(-4, 6, 0); p = np.array((0, -0.05, CZ + 0.82)); torno([(0.5, 0.2), (0.49, 0.1), (0.5, 0)], 0, pos=p, T=T); anillo(0.5, 0.5, 0.08, 1, pos=p, T=T)
     for k in range(7): a = np.radians(k * 360 / 7); q = np.array((0.5 * np.sin(a), -0.5 * np.cos(a), 0.16)); torno([(0.02, 0.32), (0.09, 0.18), (0.2, 0), (0.2, -0.06)], 0, sy=0.45, pos=p + T @ q, T=T @ rot(0, 0, k * 360 / 7)); bola(0.085, 0.085, 0.085, 1, st=0.06, pos=p + T @ (q + np.array((0, 0, 0.34))))

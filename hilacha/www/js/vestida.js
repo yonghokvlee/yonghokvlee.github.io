@@ -14,9 +14,9 @@ export function quitar(puesta, id) { const q = { ...puesta }; delete q[id]; retu
 // De atrás hacia adelante. Las tres primeras van detrás del cuerpo.
 const DETRAS = ['capa', 'alas', 'mochila'], DELANTE = ['calcetin', 'pantalon', 'falda', 'vestido', 'camisa', 'chaqueta', 'delantal', 'tenis', 'miton', 'bolsa', 'collar', 'bufanda', 'lentes', 'gorra', 'corona', 'mono', 'flor'];
 /** Pinta a la gata con los pies en x,y y en un alto h, con lugar para el gorro. Cada prenda es una foto del mismo encuadre. */
-export function gataVestida(g, x, y, h, puesta, tono, { feliz = true, sombra = true } = {}) {
+export function gataVestida(g, x, y, h, puesta, tono, { feliz = true, sombra = true, ojos = true } = {}) {
   const l = h * 1.143, X = x - l * 0.5, Y = y - l * 0.918, m = g.getTransform(), px = l * Math.hypot(m.a, m.b), va = (ids) => { for (const id of ids) if (puesta[id]) g.drawImage(encima(id, puesta[id].c, tono, px), X, Y, l, l); };
   g.save(); g.imageSmoothingQuality = 'high';
   if (sombra) { g.fillStyle = 'rgba(40,24,60,.2)'; g.beginPath(); g.ellipse(x + l * 0.02, y - l * 0.012, l * 0.25, l * 0.03, 0, 0, 7); g.fill(); }
-  va(DETRAS); g.drawImage(dibujo(feliz ? 'feliz' : 'triste'), X, Y, l, l); va(DELANTE); g.restore();
+  va(DETRAS); g.drawImage(dibujo(!ojos ? 'parpadea' : feliz ? 'feliz' : 'triste'), X, Y, l, l); va(DELANTE); g.restore();
 }
