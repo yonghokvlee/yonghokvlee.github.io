@@ -93,6 +93,8 @@ const mezclar = (o, mezcla, m3) => {
   sumar(o, 'cemento', z.sacos * m3 * SACO_KG / saco); sumar(o, 'arena', z.arena * m3); sumar(o, 'piedrin', (z.piedrin || 0) * m3);
 };
 
+// Junta de 1 cm y lo que se cae o entra en los huecos; con el margen del block son unos 12 litros por m² de pared de 14
+const SABIETA = 0.0115;
 export function calcular(t) {
   if (t.tipo === 'cuarto') return calcularCuarto(t);
   const m = {}, d = {}, extra = k => 1 + (t.merma ?? MERMA[k]) / 100;
@@ -105,10 +107,10 @@ export function calcular(t) {
     if (t.medios && c.medios) {
       sumar(m, t.block, (c.enteros + c.deCortes) * extra('block')); sumar(m, t.block + 'm', c.medios * extra('block'));
     } else sumar(m, t.block, (c.enteros + c.deCortes + c.medios / 2) * extra('block'));
-    // Sabieta a todo el ancho del block, en la cama y en una cabeza. Los blocks huecos gastan menos: ese margen cubre lo que se cae.
-    d.sabieta = d.area / (MODULO.largo * MODULO.alto) * b.ancho * 0.01 * (MODULO.largo + 0.19);
+    // Sabieta a todo el ancho del block, en la cama y en una cabeza
+    d.sabieta = d.area / (MODULO.largo * MODULO.alto) * b.ancho * SABIETA * (MODULO.largo + 0.19);
     // Hiladas entre el cimiento y el piso: van completas, sin puertas
-    const bajo = (t.bajo || 0) * t.largo / MODULO.largo; sumar(m, t.block, bajo * extra('block')); d.sabieta += bajo * b.ancho * 0.01 * (MODULO.largo + 0.19);
+    const bajo = (t.bajo || 0) * t.largo / MODULO.largo; sumar(m, t.block, bajo * extra('block')); d.sabieta += bajo * b.ancho * SABIETA * (MODULO.largo + 0.19);
     mezclar(m, t.mezcla, d.sabieta * extra('block'));
   } else if (t.tipo === 'piso') {
     d.area = t.largo * t.ancho; d.volumen = d.area * t.grueso / 100;

@@ -25,7 +25,7 @@ test('comprar medios no cambia el total equivalente', () => {
   const a = pared({}).m, b = pared({ medios: true }).m;
   cerca(a.b14, b.b14 + b.b14m / 2, 1e-9);
 });
-test('sabieta: 14 cm da unos 10 litros por m²', () => cerca(pared({}).d.sabieta / 9.6, 0.0103, 0.0002));
+test('sabieta: 14 cm da unos 12 litros por m²', () => cerca(pared({}).d.sabieta * 1.05 / 9.6, 0.0124, 0.0002));
 test('1 m³ de concreto 1:2:2 = 9.8 sacos, 0.55 y 0.55', () => {
   const { m } = C.calcular({ tipo: 'piso', largo: 5, ancho: 2, grueso: 10, mezcla: 'c122', merma: 0 });
   cerca(m.cemento, 9.8, 1e-9); cerca(m.arena, 0.55, 1e-9); cerca(m.piedrin, 0.55, 1e-9);
