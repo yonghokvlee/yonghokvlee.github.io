@@ -1,0 +1,17 @@
+{
+  "name": "almuerzo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/reglas.mjs && node tests/duelo.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}

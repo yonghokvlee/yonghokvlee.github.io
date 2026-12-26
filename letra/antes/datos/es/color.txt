@@ -1,0 +1,200 @@
+aceituna
+aguamarina
+albaricoque
+almendra
+amarillo
+amarillo mostaza
+amarillo pastel
+amatista
+anaranjado
+añil
+arena
+avellana
+azabache
+azafrán
+azul
+azul cielo
+azul claro
+azul eléctrico
+azul marino
+azul oscuro
+azul rey
+azul turquesa
+ámbar
+beige
+beis
+berenjena
+bermejo
+bermellón
+blanco
+blanco hueso
+blanco marfil
+bordó
+borgoña
+bronce
+burdeos
+café
+café claro
+café oscuro
+canela
+caoba
+caqui
+carmesí
+carmín
+castaño
+cárdeno
+celeste
+celeste pastel
+cereza
+champán
+chocolate
+cian
+ciclamen
+ciruela
+cobalto
+cobre
+coral
+corinto
+crema
+damasco
+dorado
+dorado mate
+durazno
+encarnado
+escarlata
+esmeralda
+ébano
+fosforescente
+frambuesa
+fresa
+fucsia
+grafito
+grana
+granate
+gris
+gris claro
+gris oscuro
+gris perla
+gris plomo
+gualda
+guayaba
+guinda
+hueso
+humo
+índigo
+jade
+jaspe
+kaki
+lacre
+ladrillo
+lapislázuli
+latón
+lavanda
+leonado
+lila
+lila claro
+lila pastel
+lima
+limón
+lino
+magenta
+malva
+mandarina
+marfil
+marrón
+melocotón
+menta
+miel
+mora
+morado
+morado claro
+morado oscuro
+morado pastel
+mostaza
+musgo
+naranja
+naranja claro
+naranja oscuro
+naranja pastel
+nácar
+negro
+negro azabache
+negro mate
+ocre
+oliva
+oro
+oro rosa
+oro viejo
+orquídea
+palo de rosa
+palo rosa
+pardo
+perla
+pistacho
+plata
+plateado
+platino
+plomo
+púrpura
+quemado
+rojizo
+rojo
+rojo carmesí
+rojo escarlata
+rojo oscuro
+rojo quemado
+rojo sangre
+rojo vino
+rosa
+rosa chicle
+rosa fucsia
+rosa mexicano
+rosa palo
+rosa pastel
+rosa viejo
+rosado
+rosado chicle
+rosado fosforescente
+rosado pastel
+rubí
+salmón
+sandía
+sepia
+siena
+terracota
+tinto
+tomate
+turquesa
+turqui
+ultramar
+ultramarino
+ultravioleta
+uva
+vainilla
+verde
+verde agua
+verde azulado
+verde bandera
+verde botella
+verde claro
+verde esmeralda
+verde fosforescente
+verde jade
+verde lima
+verde limón
+verde manzana
+verde menta
+verde militar
+verde musgo
+verde olivo
+verde oscuro
+verde pastel
+verde pistacho
+verde turquesa
+vino
+vino tinto
+violeta
+violeta claro
+violeta oscuro
+zafiro
+zanahoria

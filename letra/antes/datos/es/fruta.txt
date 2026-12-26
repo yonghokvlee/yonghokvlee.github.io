@@ -1,0 +1,378 @@
+acedera
+aceituna
+acelga
+acerola
+achiote
+aguacate
+ají
+ajo
+albahaca
+albaricoque
+alcachofa
+alcaparra
+alfalfa
+almendra
+alverja
+anís
+anona
+apio
+arándano
+arándanos
+arveja
+arvejas
+avellana
+ayote
+banana
+banano
+batata
+berenjena
+berro
+berza
+betarraga
+bledo
+bok choy
+boniato
+breva
+brevas
+brócoli
+bróculi
+cacahuate
+cacao
+caimito
+calabacín
+calabaza
+camote
+camote morado
+canistel
+caña
+caña de azúcar
+caqui
+carambola
+carambolo
+cardo
+castaña
+cebolla
+cebollín
+cereza
+champiñón
+chaya
+chayote
+chico zapote
+chicoria
+chicozapote
+chilacayote
+chile
+chile guaque
+chile habanero
+chile jalapeño
+chile pimiento
+chiltepe
+chipilín
+chirimoya
+chícharo
+choclo
+chufa
+cilantro
+ciruela
+clementina
+coco
+col
+col de bruselas
+col morada
+coliflor
+colinabo
+culantro
+cushín
+cuxín
+daikon
+damasco
+dátil
+dátiles
+diente de león
+durazno
+ejote
+ejotes
+elote
+endivia
+eneldo
+epazote
+escalonia
+escarola
+espárrago
+espárragos
+espinaca
+feijoa
+flor de calabaza
+flor de izote
+frambuesa
+frambuesas
+fresa
+fresas
+frijol
+frijol blanco
+frijol negro
+frijoles
+fruta de la pasión
+fruta de pan
+fruta del dragón
+frutilla
+gandul
+garbanzo
+granada
+granadilla
+grosella
+guanaba
+guanábana
+guandú
+guapinol
+guayaba
+guayabo
+guinda
+guineo
+guineo majunche
+guineo morado
+guisante
+güicoy
+güicoyito
+güisquil
+haba
+habanero
+habas
+habichuela
+habichuelas
+hierba mora
+hierbabuena
+higo
+higos
+hinojo
+hongo
+hongos
+icaco
+icaco morado
+ichintal
+iguaxte
+inga
+injerto
+izote
+jackfruit
+jalapeño
+jamaica
+jengibre
+jitomate
+jícama
+jobo
+jocote
+jocote de corona
+jocote marañón
+jocote tronador
+judía
+kale
+kiwi
+kumquat
+laurel
+lechuga
+lechuga romana
+lenteja
+lichi
+lima
+limoncillo
+limón
+limón criollo
+limón mandarina
+limón persa
+lombarda
+loroco
+lulo
+lúcuma
+macal
+macuy
+maíz
+malanga
+mamey
+mamón
+mandarina
+mandioca
+mango
+mango ataulfo
+mango de coche
+mango pashte
+mango tommy
+maní
+manía
+manzana
+manzana roja
+manzana verde
+manzanilla
+maracuyá
+marañón
+matasano
+mazorca
+melocotón
+melón
+melón chino
+membrillo
+membrillos
+menta
+miltomate
+mora
+mora azul
+mora silvestre
+moras
+moringa
+morro
+mostaza
+nabiza
+nabo
+nabos
+nance
+nances
+naranja
+naranja agria
+naranja valencia
+naranja washington
+naranjilla
+nectarina
+níspero
+nísperos
+nopal
+nori
+nueces
+nuez
+nuez moscada
+ñame
+oca
+ocra
+ojoche
+ojushte
+okra
+oliva
+olivas
+orejón
+orégano
+ortiga
+pacaya
+pacayas
+palmito
+palta
+papa
+papa roja
+papaya
+parra
+pasa
+pasas
+patata
+paterna
+pejibaye
+pepinillo
+pepino
+pepitoria
+pera
+perejil
+persimón
+perulero
+piloy
+pimienta
+pimiento
+pimiento morrón
+pimiento rojo
+pimiento verde
+piña
+piña criolla
+pistacho
+pitahaya
+pitaya
+pitaya roja
+plátano
+pomarrosa
+pomelo
+poro
+porro
+puerro
+puntas de güisquil
+quelite
+quenepa
+quequeshque
+quilete
+quiletes
+quimbombó
+quinoa
+quinoto
+quinotos
+quinua
+rabanito
+rambután
+rábano
+rábanos
+remolacha
+repollito
+repollito de bruselas
+repollo
+repollo morado
+repollos
+romanesco
+romero
+ruibarbo
+rúcula
+salvia
+samat
+sandía
+sandías
+sapuyulo
+sauco
+saúco
+sábila
+seta
+setas
+sincuya
+soja
+soya
+sunza
+tamarillo
+tamarindo
+tangerina
+tomate
+tomate cherry
+tomate de árbol
+tomate de cocina
+tomate manzano
+tomate riñón
+tomates
+tomatillo
+tomillo
+topinambur
+toronja
+trigo
+trufa
+tuna
+tunas
+uchuva
+ulluco
+umbú
+uva
+uva de mar
+uva morada
+uva roja
+uva verde
+uvas
+uvilla
+uvita
+vainica
+vainilla
+vainita
+vainitas
+verdolaga
+verdolagas
+wasabi
+xoconostle
+yaca
+yerbabuena
+yuca
+zanahoria
+zanahorias
+zapallito
+zapallo
+zapote
+zapotes
+zapotillo
+zarzamora
+zucchini

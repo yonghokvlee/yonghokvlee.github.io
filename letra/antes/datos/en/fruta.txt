@@ -1,0 +1,137 @@
+acorn squash
+apple
+apricot
+artichoke
+arugula
+asparagus
+avocado
+banana
+basil
+bean
+beet
+bell pepper
+blackberry
+blueberry
+broccoli
+brussels sprouts
+cabbage
+cantaloupe
+carrot
+cauliflower
+celery
+cherry
+chickpea
+cilantro
+clementine
+coconut
+collard greens
+corn
+cranberry
+cucumber
+daikon
+date
+dill
+dragon fruit
+durian
+edamame
+eggplant
+elderberry
+endive
+fava bean
+fennel
+fig
+garlic
+ginger
+gooseberry
+grape
+grapefruit
+green bean
+green onion
+guava
+habanero
+heirloom tomato
+honeydew
+horseradish
+huckleberry
+iceberg lettuce
+jackfruit
+jalapeno
+jicama
+juniper berry
+kale
+key lime
+kidney bean
+kiwi
+kohlrabi
+kumquat
+leek
+lemon
+lettuce
+lima bean
+lime
+lychee
+mandarin
+mango
+melon
+mint
+mulberry
+mushroom
+mustard greens
+napa cabbage
+navel orange
+nectarine
+nopal
+okra
+olive
+onion
+orange
+oregano
+papaya
+parsley
+parsnip
+passion fruit
+pea
+peach
+pear
+pepper
+persimmon
+pineapple
+plantain
+plum
+pomegranate
+potato
+pumpkin
+quince
+radicchio
+radish
+raisin
+raspberry
+red cabbage
+rhubarb
+romaine
+rutabaga
+scallion
+shallot
+spinach
+squash
+starfruit
+strawberry
+string bean
+sweet potato
+swiss chard
+tamarind
+tangerine
+taro
+tomatillo
+tomato
+turnip
+valencia orange
+vanilla bean
+wasabi
+water chestnut
+watercress
+watermelon
+white onion
+winter squash
+yam
+zucchini
