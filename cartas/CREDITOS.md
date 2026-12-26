@@ -10,3 +10,5 @@
 | Capacitor | Ionic | MIT | github.com/ionic-team/capacitor | envoltura para Android |
 
 Las licencias completas están junto a cada archivo. Los textos de los tests, los resultados y las preguntas son propios.
+
+Los animales de la pantalla principal (`www/js/cachar/animales.js` y `cara.js`) son dibujo propio, hecho para esta app.
