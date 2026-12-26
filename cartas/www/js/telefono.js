@@ -1,8 +1,10 @@
 // Lo que depende del teléfono: compartir, recordatorio, botón atrás y copia de respaldo.
 const K = window.Capacitor, Q = K?.Plugins || {};
 export const nativo = !!K?.isNativePlatform?.();
+// Al pasar de una página a otra, Capacitor contesta la primera llamada a la página anterior y esa respuesta se pierde. Se gasta una aquí.
+if (nativo) Q.App?.getInfo?.().catch(() => { });
 export const guardar = S => { if (nativo) Q.Preferences?.set({ key: 'cartas', value: JSON.stringify(S) }).catch(() => { }); };
-export async function leer() { if (!nativo) return null; try { return JSON.parse((await Q.Preferences.get({ key: 'cartas' })).value || 'null'); } catch { return null; } }
+export async function leer() { if (!nativo) return null; try { return JSON.parse((await Promise.race([Q.Preferences.get({ key: 'cartas' }), new Promise(r => setTimeout(r, 1500, {}))])).value || 'null'); } catch { return null; } }
 export const whatsapp = t => { const u = 'https://wa.me/?text=' + encodeURIComponent(t); window.open(u, '_blank'); };
 export async function compartirImagen(url, texto) {
   if (nativo) { const { uri } = await Q.Filesystem.writeFile({ path: 'te-cache.png', data: url.split(',')[1], directory: 'CACHE' }); return Q.Share.share({ text: texto, files: [uri] }); }
