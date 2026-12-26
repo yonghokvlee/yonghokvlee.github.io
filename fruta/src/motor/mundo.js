@@ -188,7 +188,7 @@ function ultimas(m) {
   const f = faltan(m); if (!f.length || f.length > 3) return;
   if (m.tRemate === undefined) ev(m, 'remate', { n: f.length }); m.tRemate = m.t + 11; m.jugo = 1; m.solo = true; ev(m, 'jugoLleno', {});
 }
-function desatar(m) { if (m.hab.bomba) for (const q of m.colg) if (q.clase === 'verdura' && !q.fuera && Math.hypot(q.x - m.j.x, q.y - m.j.y) < 1000) { q.fuera = 1e9; m.puntos += 300; ev(m, 'boing', { c: q, verdura: q.verdura, pts: 300, x: q.x, y: q.y }); if (m.cor !== undefined) m.cuentaCor++; } m.jugo = 0; m.solo = false; m.frenesi = F.frenesi * corto(m) * (m.hab.fiesta || 1); m.serie = 0; m.j.efecto = null; m.j.tEfecto = 0; ev(m, 'frenesi', { x: m.j.x, y: m.j.y - 60 }); }
+function desatar(m) { m.fiestas = (m.fiestas || 0) + 1; if (m.hab.bomba) for (const q of m.colg) if (q.clase === 'verdura' && !q.fuera && Math.hypot(q.x - m.j.x, q.y - m.j.y) < 1000) { q.fuera = 1e9; m.puntos += 300; ev(m, 'boing', { c: q, verdura: q.verdura, pts: 300, x: q.x, y: q.y }); if (m.cor !== undefined) m.cuentaCor++; } m.jugo = 0; m.solo = false; m.frenesi = F.frenesi * corto(m) * (m.hab.fiesta || 1); m.serie = 0; m.j.efecto = null; m.j.tEfecto = 0; ev(m, 'frenesi', { x: m.j.x, y: m.j.y - 60 }); }
 const corto = (m) => lim(m.total / 27, 0.62, 1); // en un árbol chico el frenesí no se come el árbol entero
 const alarga = (m, s) => { m.frenesi = Math.min(F.frenesiMax * corto(m) * (m.hab.fiesta || 1), m.frenesi + s * corto(m)); };
 
@@ -346,7 +346,7 @@ function morderVerdura(m, c) {
   if (v.efecto === 'fuego') { j.vx = j.mira * 700; j.vy = -500; }
   const seg = m.seguidas[c.verdura];
   // A la tercera seguida ya no duele: es a propósito y abre un secreto.
-  if (seg < 2) { m.culpa = ['verdura', c.verdura]; duele(m); perderFrutas(m, pierde(m)); } else { m.combo = 0; }
+  if (seg < 2) { m.culpa = ['verdura', c.verdura]; if (m.nivel.limpio) { m.cor = 1; m.yaSalvo = true; } duele(m); perderFrutas(m, pierde(m)); } else { m.combo = 0; }
   ev(m, 'puaj', { c, verdura: c.verdura, seguidas: seg, x: c.x, y: c.y });
   if (seg === 3) ev(m, 'secreto', { cual: c.verdura });
 }

@@ -45,6 +45,12 @@ export async function iconoPlato(z, k) {
   if (iconos.has(k)) return iconos.get(k); await lamina('platos' + z); const t = T['platos/' + datos['platos/platos'].piezas[k].img], f = t.frame, r = t.source.resolution, c = lienzo(Math.round(f.width * r), Math.round(f.height * r));
   c.getContext('2d').drawImage(t.source.resource, f.x * r, f.y * r, f.width * r, f.height * r, 0, 0, c.width, c.height); const u = c.toDataURL(); iconos.set(k, u); return u;
 }
+// La verdura con su cara puesta, también para los menús: ojos, pupilas y boca van en piezas aparte.
+export async function caraVerdura(k, boca = 'boca_contenta') {
+  const id = k + boca; if (iconos.has(id)) return iconos.get(id); await cargarBase(); const I = datos['frutas/frutas'], p = I.items[k], ro = p.rostro, G = I.gestos, r = T['frutas/' + p.img].source.resolution, c = lienzo(Math.round(p.w * r), Math.round(p.h * r)), g = c.getContext('2d'); g.scale(r, r);
+  const pon = (img, x, y, e) => { const t = T['frutas/' + img], f = t.frame, q = t.source.resolution; g.drawImage(t.source.resource, f.x * q, f.y * q, f.width * q, f.height * q, x, y, f.width * e, f.height * e); }, gesto = (n, [x, y]) => { const q = G[n], e = ro.escala * 1.15; pon(q.img, x + p.px - q.px * e, y + p.py - q.py * e, e); };
+  pon(p.img, 0, 0, 1); if (ro) { ro.ojos.forEach((o) => gesto('ojo', o)); ro.ojos.forEach((o) => gesto('pupila', o)); gesto(G[boca] ? boca : 'boca_disimula', ro.boca); } const u = c.toDataURL(); iconos.set(id, u); return u;
+}
 export const cargarFinal = () => Promise.all([cargarFondo(8), ...[2, 3, 4, 5, 6, 7, 8].map((z) => lamina('vecino' + z)), ...['coati', 'capibara', 'rana', 'jaguar', 'armadillo', 'perezoso'].map(cargarAnimal)]);
 export const cargarFondo = (z) => una('fondo' + z, async () => { const c = arbolDe(z); await Promise.all([lamina('zona' + z), ...sueltasDe(c), ...sueltasDe('fondo' + z)]); palidas(c, z); });
 

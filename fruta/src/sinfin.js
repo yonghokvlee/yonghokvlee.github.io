@@ -2,6 +2,7 @@
 // Aquí solo están las reglas y los números; la pantalla vive en ui.js y la física en motor/mundo.js.
 import { crearMundo } from './motor/mundo.js';
 import { nivelDe } from './niveles/indice.js';
+import { encargo, lleva } from './encargos.js';
 
 export const CORAZONES = 3, TOPE = 6, POR_CORAZON = 20, PISOS = 8; // pisos ya comprobados por región
 
@@ -34,7 +35,9 @@ const PRIMEROS = ['doble', 'iman', 'cadena', 'rebote', 'sombrilla', 'fiesta', 'b
 
 // Cosas raras que pueden pasar en un piso. El quinto de cada cinco es un descanso: nada sube y todo se come.
 export const RAROS = ['noche', 'prisa', 'lluvia', 'ladron', 'pepinos'];
+// Cada diez pisos no se descansa: espera un jefe ya conocido.
 export const esDescanso = (p) => p % 5 === 0;
+const JEFES = [2, 3, 4, 5, 6], conJefe = (c) => c.piso % 10 === 0 && !c.enc && JEFES.filter((z) => c.zonas.includes(z + 1));
 export const velocidad = (p) => Math.min(300, 18 + p * 4.5 + Math.max(0, p - 7) * 10);
 
 export const nueva = (zonas, semilla) => ({ piso: 1, cor: CORAZONES, tope: CORAZONES, platos: [], frutas: 0, puntos: 0, zonas, s: semilla >>> 0, usados: [] });
@@ -51,6 +54,8 @@ export function preparar(c) {
   const l = []; for (let k = Math.max(1, n - 3); k <= Math.max(n, 3); k++) for (const e of 'tu') { const id = `${e}${z}n${k}`; if (!c.usados.includes(id.slice(1))) l.push(id); }
   if (p < 6) { const b = l.filter((k) => nivelDe(k).alto < 2500); if (b.length) l.splice(0, 99, ...b); } // los pisos largos esperan a que uno agarre ritmo
   const id = l.length ? l[Math.floor(dado(c) * l.length)] : `t${z}n${n}`; c.usados.push(id.slice(1)); if (c.usados.length > 16) c.usados.shift();
+  const E = encargo(c), J = conJefe(c); if (E) { c.id = E.jefes ? `r${E.jefes[p - 1] || 2}c` : id; c.raro = E.jefes ? 'jefe' : E.raro || null; return c; }
+  if (J?.length) { c.id = `r${J[Math.floor(p / 10 - 1) % J.length]}c`; c.raro = 'jefe'; return c; }
   c.id = id; c.raro = esDescanso(p) ? 'descanso' : p > 3 && dado(c) < 0.55 ? RAROS[Math.floor(dado(c) * RAROS.length)] : null; return c;
 }
 export function ofrecer(c, abiertos) {
@@ -64,10 +69,12 @@ export function comer(c, k) { c.platos.push(k); if (k === 'corazon') { c.tope = 
 
 export function mundoDe(c, animal) {
   const base = nivelDe(c.id), n = { ...base, sinfin: c.piso, ambiente: { ...base.ambiente } }, raro = c.raro;
-  n.marea = raro === 'descanso' ? undefined : { ...base.marea, espera: Math.max(2.5, 10 - c.piso * 1.5), v: velocidad(c.piso) * (raro === 'prisa' ? 1.35 : 1) };
+  const E = encargo(c), duro = c.piso + (E?.duro || 0);
+  n.marea = raro === 'descanso' || raro === 'jefe' ? undefined : { ...base.marea, espera: Math.max(2.5, 10 - c.piso * 1.5), v: velocidad(duro) * (raro === 'prisa' ? 1.35 : 1) };
   if (raro === 'noche') n.ambiente.oscuro = 340; if (raro === 'lluvia') n.ambiente.lluvia = 1; if (raro === 'ladron') n.ladron = 1;
   if (raro === 'descanso') { n.colgantes = n.colgantes.filter((q) => q.clase !== 'verdura'); n.andantes = []; }
   if (raro === 'pepinos') n.colgantes = n.colgantes.map((q, i) => (q.clase === 'verdura' || q.dorada || i % 5 ? q : { ...q, dorada: true, extra: true })); // algunos se volvieron dorados
+  if (E) { if (E.luna) n.ambiente.g = E.luna; if (E.sombra) n.sombra = E.sombra; if (E.oscuro) n.ambiente.oscuro = 340; if (E.ladron) n.ladron = E.ladron; if (E.limpio) n.limpio = 1; }
   const m = crearMundo(n, animal); for (const k of c.platos) PODERES[k][2](m.hab);
   m.yaSalvo = !!c.salvo; if (m.hab.sombrilla) n.ambiente.paraguas = 1; m.cor = c.cor; m.corTope = c.tope; m.cuentaCor = c.frutas % paga(c); m.paga = paga(c); m.cascaras = m.hab.cascara || 0; m.amigas = m.hab.amiga || 0; if (m.hab.lleno || raro === 'descanso') m.jugo = 1;
   return m;
@@ -75,4 +82,8 @@ export function mundoDe(c, animal) {
 export const paga = (c) => POR_CORAZON + Math.max(0, c.piso - 8) * 2 - 5 * c.platos.filter((k) => k === 'hambre').length;
 // Al terminar un piso (o la partida) se guarda lo ganado en la partida.
 // Un piso sin un solo golpe devuelve un corazón: jugar con cuidado también es una manera de llegar lejos.
-export function sumar(c, m) { c.salvo = m.yaSalvo; c.sano = !!m.terminado && m.cor < m.corTope && (c.raro === 'descanso' || !m.golpes); c.cor = m.cor + (c.sano ? 1 : 0); c.tope = m.corTope; c.puntos += m.puntos; c.frutas += m.comidas || 0; return c; }
+export function sumar(c, m) { if (c.enc && !['sube', 'jefes'].includes(encargo(c).meta[0])) c.lleva = lleva(c, m); c.salvo = m.yaSalvo; c.sano = !!m.terminado && m.cor < m.corTope && (c.raro === 'descanso' || !m.golpes); c.cor = m.cor + (c.sano ? 1 : 0); c.tope = m.corTope; c.puntos += m.puntos; c.frutas += m.comidas || 0; return c; }
+// Una subida por encargo: sin elegir platos, con las reglas de quien lo pide.
+export function porEncargo(quien, i, zonas, semilla) {
+  const c = nueva(zonas, semilla); c.enc = [quien, i]; const E = encargo(c); c.cor = c.tope = E.cor || CORAZONES; for (const k of E.platos || []) c.platos.push(k); return preparar(c);
+}
