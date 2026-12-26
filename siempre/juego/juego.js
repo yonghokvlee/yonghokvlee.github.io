@@ -545,7 +545,7 @@ const decir = (s, c = '#fff', n = 50, d = 1.1, y = 420) => {
 };
 // ---- clientes ----
 // Hay vecindades malas: si se tocan un rato, uno se come al otro.
-const hambre = () => (nivel < 9 ? 3 : 2.6) + 2 * Math.min(3, fallos);
+const hambre = () => (g.cinta.length ? 7 : 4.2) + 2 * Math.min(3, fallos);
 const COME = { gato: ['pez', 'leche', 'chorizo'], gatoG: ['pez', 'leche', 'chorizo'], gallina: ['mazorca', 'cereal', 'pan', 'palomitas'] };
 let fallos = 0,
   ultimas = [],
@@ -893,6 +893,7 @@ function conGente(s, n, px, py, t) {
   x.fill();
 }
 function ofrecer() {
+  if (g.mm === 'gira' && !reto) return void (g.solo = 1); // ya torcida no se vuelve a abrir
   if (reto) {
     const k = reto.l[g.total + g.dados?.length || g.total];
     g.dados ||= [];
@@ -2830,9 +2831,14 @@ function enCabeza(entra, dt) {
   }
   for (const [n, s] of (g.gatos || []).entries()) {
     s.t += dt;
-    const k = lim(s.t / 0.42, 0, 1),
-      dx = BX + entra + 6 + (n % 2 ? 7 : 0) * n + (n ? Math.sin(T * 2.4) * n * 3 : 0),
-      dy = hy - 230 - n * Math.min(62, Math.max(18, (hy - 330 + baj) / Math.max(1, g.gatos.length - 1)));
+    const lado = s.colado && n > 0, // los demás colados esperan a los lados de la bolsa
+      k = lim(s.t / 0.42, 0, 1),
+      dx = lado
+        ? n % 2
+          ? 34 + (n >> 1) * 64
+          : W - 34 - ((n >> 1) - 1) * 64
+        : BX + entra + 6 + (n % 2 ? 7 : 0) * n + (n ? Math.sin(T * 2.4) * n * 3 : 0),
+      dy = lado ? 210 : hy - 230 - n * Math.min(62, Math.max(18, (hy - 330 + baj) / Math.max(1, g.gatos.length - 1)));
     if (k >= 1 && !s.ok) {
       s.ok = 1;
       s.g = 0;
@@ -2842,7 +2848,7 @@ function enCabeza(entra, dt) {
     }
     if (s.ok) s.g += dt;
     const b = s.ok ? Math.exp(-7 * s.g) * Math.cos(s.g * 26) * 0.2 : 0;
-    dib(s.i, mez(s.x, dx, k), mez(s.y, dy, k) - Math.sin(k * Math.PI) * 130 + 52, 118 * s.k, {
+    dib(s.i, mez(s.x, dx, k), mez(s.y, dy, k) - Math.sin(k * Math.PI) * 130 + 52, (lado ? 84 : 118) * s.k, {
       ay: 1,
       r: s.ok ? 0.05 * Math.sin(T * 3) : (1 - k) * 5,
       sx: 1 + b,
@@ -3068,8 +3074,8 @@ function guia() {
     E.guia(g, T, { L, letra, baj });
   }
   const al = (g.asoma || portada) && !faltan() && g.fase === 'mete' && !M.manda(g);
-  if (al && !mano) {
-    const b = tope(1);
+  if (al && (!mano || mano.dur > 1.4)) {
+    const b = tope(1); // si lleva rato empujando y algo sigue afuera, le dice qué
     if (b && (portada || (nivel < 3 && g.tAso > 0.7) || g.tAso > 1.6)) {
       const y = b.y - 34 + 9 * Math.sin(T * 9);
       x.save();
@@ -3096,7 +3102,7 @@ function guia() {
     }
   }
   if (mano && g.fase === 'mete' && !letra && !g.viaje && faltan() && g.w.carga > 3) txt(L.faltan(faltan()), BX, 728 - baj, 30);
-  if (!mano && !m && !g.ti && !M.manda(g) && g.lista > (nivel < 4 ? 0.5 : 1.6) && !g.viaje && !letra && !otra()) {
+  if (g.fase === 'mete' && !mano && !m && !g.ti && !M.manda(g) && g.lista > (nivel < 4 ? 0.5 : 1.6) && !g.viaje && !letra && !otra()) {
     txt(L.apriete, BX, 640, 34, '#ffd23f', { e: 1 + 0.03 * Math.sin(T * 6) });
     const k = (T * 0.9) % 1;
     punto(BX, mez(g.boca - 20, g.boca + 50, lim(k * 1.6, 0, 1)), 17);
@@ -3104,7 +3110,7 @@ function guia() {
   const sufre =
     mano &&
     g.fase === 'mete' &&
-    (g.tenso > 0.8 || g.gracia > 0 || (!g.roto && (g.w.cs.find(c => c.k === g.jefe && !c.extra)?.ap || 0) > RINDE * 0.5));
+    (g.tenso > 0.66 || g.gracia > 0 || (!g.roto && (g.w.cs.find(c => c.k === g.jefe && !c.extra)?.ap || 0) > RINDE * 0.5));
   if (sufre && !letra) txt(L.suave, BX, 640, 36, '#ff8a6b', { e: 1 + 0.05 * Math.sin(T * 30) });
   else if (mano && nivel < 4 && g.fase === 'mete' && g.ata > 0.12 && !g.asoma && !g.roto && !letra)
     txt(L.aguante, BX, 640, 36, '#ffd23f', { e: 1 + 0.03 * Math.sin(T * 20) });

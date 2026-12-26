@@ -250,9 +250,9 @@ export function cuadro(dt) {
     x.fillStyle = '#2a1c3a';
     x.fillRect(-90, -120, 580, 1100);
     x.save();
-    x.translate(BX, 372);
+    x.translate(BX, 366);
     x.rotate(-0.035 * k);
-    x.scale(1 - 0.16 * k, 1 - 0.16 * k);
+    x.scale(1 - 0.18 * k, 1 - 0.18 * k);
     x.translate(-BX, -390);
     caja(-14, 60, W + 28, 672, 10, '#fffaf0');
     x.beginPath();
@@ -263,9 +263,9 @@ export function cuadro(dt) {
   x.restore();
   if (tf > 0) {
     x.save();
-    x.translate(BX, 372);
+    x.translate(BX, 366);
     x.rotate(-0.035 * k);
-    x.scale(1 - 0.16 * k, 1 - 0.16 * k);
+    x.scale(1 - 0.18 * k, 1 - 0.18 * k);
     x.translate(-BX, -390);
     txt(f.n === 8 ? f.L.perfecta : f.L.llegaron(f.n), BX, 679, 27, '#2a1c3a', { g: 0 });
     txt(f.L.gente(f.gente), BX, 711, 22, '#8a5fb0', { g: 0 });
@@ -308,8 +308,8 @@ export function toca(px, py) {
   for (const b of botones()) if (Math.abs(px - BX) < 145 && Math.abs(py - b.y) < (b.chico ? 20 : 36)) return b.que;
   if (tf < 0.9) return null;
   // la foto está encogida y ladeada: se deshace el giro
-  const u = (px - BX) / 0.84,
-    v = (py - 372) / 0.84,
+  const u = (px - BX) / 0.82,
+    v = (py - 366) / 0.82,
     c = Math.cos(0.035),
     s = Math.sin(0.035),
     X = BX + u * c - v * s,
