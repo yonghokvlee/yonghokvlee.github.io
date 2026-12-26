@@ -27,7 +27,8 @@ export const crea = (v, { nivel = 1, ayuda = 0, mano = 0, primera = false, ense√
     if (c.popo && d.chile > 0) { d.chile = .001; empuja(-.8 / v.m); d.pausa = .3; d.tJalon = M.max(d.tJalon, d.t + 2); ev("popo", c); return; }
     if (buena(c)) { d.comidas++; d.com++; d.racha++; empuja((d.chile > 0 ? .3 : 1 + (l.robo ? .3 : 0)) / v.m * (1 - mano * .36) * (d.p > .55 ? .8 : 1)); if (l.robo) d.robos++; ev("mia", { c, robo: l.robo }); if (d.primera && d.comidas >= 2 && d.riv.t > 50) d.riv.t = .6; }
     else muerde(c); };
-  const muerde = c => { if (d.perdon > 0) d.perdon--; else d.dientes--; d.nMal++; d.racha = 0; empuja(-1.3 / v.m); d.fallo = { c, g: d.orden, t: d.t }; d.pausa = .45; ev("mal", c); };
+  const muerde = c => { const salva = c.bomba && d.dientes === 1; if (d.perdon > 0) d.perdon--; else if (!salva) d.dientes--; d.nMal++; d.racha = 0; empuja((salva ? -2.2 : -1.3) / v.m); // el √∫ltimo diente solo se pierde por comer mal
+     d.fallo = { c, g: d.orden, t: d.t }; d.pausa = .45; ev("mal", c); };
   const pega = q => { const c = q.c; // lo que aventaste llega a la boca del vecino
     if (r0().asco > 0) return ev("esquiva", c); if (!c.bomba && buena(c)) { empuja(-.6 / v.m); d.riv.ja = .7; return ev("suya", c); }
     const punto = c.bomba || !!q.punto; d.riv.asco = punto ? 1.7 : 1.15; d.riv.obj = null; d.riv.t = M.max(d.riv.t, .5); d.nTiros++; if (ense√±a && d.riv.t > 50) { d.riv.t = 1.4; d.ense√±a = false; d.sale = 0; d.tOrden = 0; } empuja((punto ? 1.35 : .8) / v.m); ev("pum", { c, punto }); }, r0 = () => d.riv; d.nTiros = 0;
@@ -40,7 +41,7 @@ export const crea = (v, { nivel = 1, ayuda = 0, mano = 0, primera = false, ense√
     const robo = d.riv.obj === c; if (robo) { d.riv.obj = null; d.riv.t = ritmo * (.4 + R() * .3); d.riv.asco = 0; d.riv.chasco = .6; }
     d.nToques = 1; coge(c, "yo"); d.lenguas.at(-1).robo = robo && buena(c); return true; };
   d.tira = c => { if (d.fase !== "juega" || c.cogida || c.chile) return false; if (d.mira.f === 2) return d.toca(c); if (d.riv.obj === c) d.riv.obj = null; c.cogida = "tiro"; d.tiros.push({ c, v: 0, punto: !!d.riv.obj || d.lenguas.some(l => l.de === "el") }); ev("tira", c); return true; };
-  d.jala = () => { const j = d.jalon; if (!j || j.t < .35) return false; j.v += .115; ev("jala"); return true; };
+  d.jala = () => { const j = d.jalon; if (!j || j.t < .35) return false; j.v += .15; ev("jala"); return true; };
   d.recuerda = () => { d.sinLetrero = 0; };
   d.paso = dt => {
     d.t += dt; if (d.fase !== "juega") { d.fin += dt; return; }
@@ -49,12 +50,12 @@ export const crea = (v, { nivel = 1, ayuda = 0, mano = 0, primera = false, ense√
     const r = d.riv; for (const k of ["asco", "ja", "chasco"]) r[k] = M.max(0, (r[k] || 0) - dt); d.sinLetrero += dt; d.gracia = M.max(0, d.gracia - dt); d.tOrden += dt;
     for (const l of d.lenguas) { l.v += dt / (l.de === "yo" ? .19 : .24); if (l.v >= 1) come(l); } d.lenguas = d.lenguas.filter(l => l.v < 1);
     for (const q of d.tiros) if ((q.v += dt / .3) >= 1) pega(q); d.tiros = d.tiros.filter(q => q.v < 1); if (d.p >= 1) return acaba(true); if (d.p <= -1 || d.dientes <= 0) return acaba(false);
-    if (d.jalon) { const j = d.jalon; j.t += dt; if (j.t > .7) j.v -= dt * mez(.18, .3, dif) * (1 + mano * .4) * (1 - ayuda * .4) * (1 + M.max(0, j.t - 4) * .3); if (j.v >= 1 || j.v <= -1) { const g = j.v > 0; d.jalon = null; empuja((g ? 3.4 : -2.4) / v.m); d.sale = .3; r.t = 1.3; ev(g ? "jalonSi" : "jalonNo", j.o); } return; }
+    if (d.jalon) { const j = d.jalon; j.t += dt; if (j.t > .7) j.v -= dt * mez(.18, .3, dif) * (1 + mano * .4) * (1 - ayuda * .4); if (j.v >= 1 || j.v <= -1) { const g = j.v > 0; d.jalon = null; empuja((g ? 3.4 : -2.4) / v.m); d.sale = .3; r.t = 1.3; ev(g ? "jalonSi" : "jalonNo", j.o); } return; }
     if (v.jala && d.t > d.tJalon && d.nJalon < (v.jefe ? 2 : 1) && d.cambio <= 0 && d.chile <= 0 && d.mira.f === 0 && r.asco <= 0 && !r.obj && !d.lenguas.length && !d.tiros.length && !d.cosas.some(c => c.bomba)) { d.nJalon++; d.tJalon = d.t + 14; d.cosas = []; d.jalon = { o: el(RICOS()), v: 0, t: 0 }; ev("jalon", d.jalon.o); return; }
-    if (d.cambio > 0) { if ((d.cambio -= dt) <= 0) { d.viejo = null; nueva(); const n = d.orden.tipo === "nombre"; saca(n ? false : R() < .5); const a = saca(n ? R() < .35 : undefined); a.v = -.06; d.sale = n ? .7 : .5; } return; }
+    if (d.cambio > 0) { if ((d.cambio -= dt) <= 0) { d.viejo = null; nueva(); const n = d.orden.tipo === "nombre"; saca(n ? false : R() < .5); const a = saca(n ? R() < .35 : undefined); a.v = -.7 / a.dur; d.sale = n ? 1.1 : .9; } return; }
     if (d.chile > 0 && (d.chile -= dt) <= 0) { d.cosas = d.cosas.filter(c => c.cogida); d.gracia = .7; d.sale = .35; ev("finChile"); }
     if (con("mira") && d.chile <= 0) { const m = d.mira; m.t -= dt; if (m.t <= 0) { if (m.f === 0) { m.f = 1; m.t = .95; r.obj = null; ev("avisa"); } else if (m.f === 1) { m.f = 2; m.t = v.id === "ninja" ? 1.3 : 1.7; ev("mira"); } else { if (m.f === 2 && d.nToques) empuja(.3 / v.m); d.nToques = 0; m.f = 0; m.t = 4 + R() * 3; ev("yaNo"); } } }
-    if (v.tira && d.chile <= 0 && d.mira.f === 0 && r.asco <= 0 && d.cambio <= 0 && (d.tb -= dt) <= 0) { d.tb = 5 + R() * 3; const o = el(d.orden.no); d.cosas.push({ o, k: o.k, bomba: true, v: 0, dur: mez(2, 1.5, dif), g: 0, vg: 5, tam: 1.05, nace: d.t, fase: R() * 7, mx: .5, izq: R() < .5, ox: 0, oy: 0 }); ev("bomba"); }
+    if (v.tira && d.chile <= 0 && d.mira.f === 0 && r.asco <= 0 && d.tOrden > 1.1 && (d.tb -= dt) <= 0) { d.tb = 5 + R() * 3; const o = el(d.orden.no); d.cosas.push({ o, k: o.k, bomba: true, v: 0, dur: mez(2, 1.5, dif), g: 0, vg: 5, tam: 1.05, nace: d.t, fase: R() * 7, mx: .5, izq: R() < .5, ox: 0, oy: 0 }); ev("bomba"); }
     if (con("gas")) { if (d.nubes.length < 3 && R() < dt * .8) d.nubes.push({ x: R() < .5 ? -.2 : 1.2, y: .1 + R() * .8, vx: .1 + R() * .08, r: .8 + R() * .5, v: 0, f: R() * 7 }); for (const n of d.nubes) { n.dir ??= n.x < 0 ? 1 : -1; n.x += n.dir * n.vx * dt; n.v = M.min(1, n.v + dt * 2); if (n.sopla) n.sopla += dt * 3; } d.nubes = d.nubes.filter(n => n.x > -.4 && n.x < 1.4 && !(n.sopla > 1)); }
     d.sale -= dt; const max = d.chile > 0 ? 9 : 4 + (nCab > 1), tope = d.cosas.filter(c => !c.cogida && !c.bomba).length;
     if (d.sale <= 0 && tope < max) { if (nivel > 3 && !d.nChile && d.racha >= d.sig && d.chile <= 0 && !d.cosas.some(c => c.chile)) { d.sig = d.racha + 5; lanza(null, true, true); ev("hayChile"); } else saca(); d.sale = d.chile > 0 ? .16 : mez(.72, .5, lim(d.nivel / 24, 0, 1)); }
@@ -64,9 +65,9 @@ export const crea = (v, { nivel = 1, ayuda = 0, mano = 0, primera = false, ense√
     if (con("iman") && d.chile <= 0 && r.asco <= 0) for (const c of d.cosas) if (!c.cogida && !c.chile && c.v > .97 && buena(c)) { coge(c, "el"); }
     for (const c of d.cosas) if (!c.cogida) { if (d.ense√±a && c.v > .5) continue; if (c.quieta > 0) { c.quieta -= dt; continue; } c.v += dt / c.dur * (d.mira.f === 2 ? .2 : 1); c.g += c.vg * dt; if (c.caja && c.v > .34) { c.caja = false; c.abierta = d.t; ev("abre", c); } }
     for (const c of d.cosas) if (c.bomba && !c.cogida && c.v >= 1) muerde(c); d.cosas = d.cosas.filter(c => !c.cogida && c.v < 1);
-    if (d.chile <= 0 && !d.lenguas.length && !d.tiros.length && (d.com >= d.meta || d.tOrden > (con("cambia") ? 7 : 12)) && !r.obj) cambia();
+    if (d.chile <= 0 && !d.lenguas.length && !d.tiros.length && (d.com >= d.meta || d.tOrden > (con("cambia") ? 7 : 12)) && !r.obj && !d.cosas.some(c => c.bomba)) cambia();
   };
-  d.buena = buena; d.con = con; d.empieza = () => { nueva(); const a = primera ? lanza(el(d.orden.si.filter(o => o.l[0] === d.orden.l && o.n.length === 1 && o.k !== "1f4a9")), true) : saca(true); a.v = primera ? .28 : .1; if (primera) a.dur = 9; const b = saca(false); b.v = primera ? .02 : -.05; if (primera) b.dur = 9; if (ense√±a) { d.cosas = []; const c = saca(false); c.v = .3; c.dur = 14; c.mx = .5; d.sale = 99; d.tOrden = -99; } d.sale = primera ? 1.5 : .6; };
+  d.buena = buena; d.con = con; d.empieza = () => { nueva(); const a = primera ? lanza(el(d.orden.si.filter(o => o.l[0] === d.orden.l && o.n.length === 1 && o.k !== "1f4a9")), true) : saca(true); a.v = primera ? .28 : -.6 / a.dur; if (primera) a.dur = 9; const b = saca(false); b.v = primera ? .02 : -1 / b.dur; if (primera) b.dur = 9; if (ense√±a) { d.cosas = []; const c = saca(false); c.v = .3; c.dur = 14; c.mx = .5; d.sale = 99; d.tOrden = -99; } d.sale = primera ? 1.5 : 1.3; };
   return d;
 };
 /** Lugar de una cosa dentro de la franja de juego: x 0..1, y 0 (arriba) .. 1 (abajo) */
