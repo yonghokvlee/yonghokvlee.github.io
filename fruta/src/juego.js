@@ -10,6 +10,7 @@ import { Vecino, Marioneta } from './vista/rig.js';
 import { T, datos, cargarAnimal, cargarZona } from './vista/cargar.js';
 import { son, nota, tocar, agachar, acelerar, compas, lazo, sinLazos } from './sonido.js';
 import { G, guardar } from './guardar.js';
+import { conFantasma, leer, dejar, apuntar } from './fantasma.js';
 import { L, nombreNivel } from './textos.js';
 import { mundoDe } from './sinfin.js';
 import { letrero, descanso, final, cuida, perdida, salvado as nombreSalvado, piso as nombrePiso } from './ui_sinfin.js';
@@ -24,19 +25,20 @@ export class Juego {
   }
   async abrir(id, { mundo = null, corrida = null } = {}) {
     if (corrida) mundo = null; const hecha = corrida && mundoDe(corrida, G.animal || 'coati'), nivel = hecha ? hecha.nivel : nivelDe(id), otro = nivel.rival && (['jaguar', 'rana', 'capibara', 'coati'].find((a) => a !== (G.animal || 'coati')));
-    await Promise.all([cargarAnimal(G.animal || 'coati'), otro && cargarAnimal(otro), cargarZona(nivel.region, nivel)]);
+    const yo = !corrida && conFantasma(nivel) && hecho(id) ? leer(id) : null;
+    await Promise.all([cargarAnimal(G.animal || 'coati'), otro && cargarAnimal(otro), yo && cargarAnimal(yo.a), cargarZona(nivel.region, nivel)]);
     this.cerrar();
     const m = (this.m = mundo || hecha || crearMundo(nivel, G.animal || 'coati')); this.corrida = corrida;
     if (m.cor && !corrida && !mundo) { const f = G.fallos?.[0] === id ? G.fallos[1] : 0; m.cor = m.corTope = Math.min(6, m.cor + Math.max(0, f - 1)); } // quien pierde dos veces el mismo árbol recibe un corazón más, y otro, sin decirlo
     if (nivel.tipo === 'mapa') { G.mapa = nivel.region; const x = G.mapaX[nivel.region]; if (!mundo && x) { m.j.x = x; m.j.y = -500; } m.total = 0; for (const c of m.colg) if (c.dorada && G.doradas[id + c.i]) { c.tomado = true; c.sinBrote = true; } }
     if (nivel.tipo === 'fuga') m.total = 0;
     this.vig = new Vigilante(m, (z, k) => this.secreto(z, k)); this.cuentaV = 0; this.golpeBeat = -1; sinLazos();
-    this.escena = new Escena(this.app, m, { fondo: nivel.region, guiaLarga: G.op.guia, letra: 'Titulo' });
+    this.escena = new Escena(this.app, m, { fondo: nivel.region, guiaLarga: G.op.guia, letra: 'Titulo' }); this.camino = !mundo && !corrida && conFantasma(nivel) ? [] : null; this.yo = mundo ? null : yo; if (this.yo) this.escena.ex.ponerFantasma(this.yo); this.yoLlego = 0;
     if (this.escena.colg) this.escena.colg.forEach((o) => { if (nivel.tipo === 'mapa' && o.c.sinBrote) o.g.alpha = 0; });
     this.gente(); this.ambiente(); this.cuadroCara(); this.vestir();
     this.perdio = 0; this.nivel = nivel; this.pausa = false; this.resto = 0; this.fin = 0; this.pasoGuia = 0; this.tGuia = 0;
     tocar(nivel.musica || (this.alternar++ % 2 ? 'arbol2' : 'arbol1'));
-    this.ui.hud(this); if (nivel.tipo !== 'mapa' && nivel.tipo !== 'secreto' && !mundo && id !== 'r1a1') corrida ? letrero(this.ui, corrida) : this.ui.regla(nivel);
+    this.ui.hud(this); if (nivel.tipo !== 'mapa' && nivel.tipo !== 'secreto' && !mundo && id !== 'r1a1') corrida ? letrero(this.ui, corrida) : this.yo && (G.vistos.yo || 0) < 2 ? (G.vistos.yo = (G.vistos.yo || 0) + 1, this.ui.cartel(nombreNivel(id), L.x.contraVos, 3.2)) : this.ui.regla(nivel);
     if (m.fuga.length && !mundo) this.escena.ver = { o: m.fuga[0], t: 1.7 };
     if (m.jefe && !mundo) this.escena.ver = { o: m.jefe, t: 1.9 };
     this.escena.cam.z = nivel.tipo === 'arbol' && !mundo ? 0.72 : 1; this.escena.cam.vel = 1.8;
@@ -107,7 +109,7 @@ export class Juego {
     const ent = this.control.leer(); if (this.fin) { ent.x = 0; ent.salto = false; } if (this.pideTuca) ent.rescate = 1; else if (this.pideJugo || this.control.teclas.has('e')) ent.rescate = 2;
     if (dt) {
       this.resto += dt;
-      while (this.resto >= DT) { this.resto -= DT; if (!m.rescate) this.pideTuca = 0; if (m.jugo < 1) this.pideJugo = 0; paso(m, this.cinta ? this.cinta.shift() || { x: 0, salto: false } : ent); for (const v of m.eventos) { this.vig.suceso(v); this.suceso(v); } m.eventos.length = 0; if (!this.escena || this.m !== m) return; }
+      while (this.resto >= DT) { this.resto -= DT; if (!m.rescate) this.pideTuca = 0; if (m.jugo < 1) this.pideJugo = 0; paso(m, this.cinta ? this.cinta.shift() || { x: 0, salto: false } : ent); if (this.camino && !m.terminado) apuntar(this.camino, m); for (const v of m.eventos) { this.vig.suceso(v); this.suceso(v); } m.eventos.length = 0; if (!this.escena || this.m !== m) return; }
       this.vig.cuadro(dt); this.sonar(dt); if (m.nivel.tipo !== 'mapa') G.seg += dt;
     }
     if (this.cita && dt) { this.cita.t -= dtReal; if (this.cita.t <= 0) { const c = this.cita; this.cita = null; if (c.m === m) { c.f(); if (!this.escena) return; } } }
@@ -116,6 +118,7 @@ export class Juego {
     else if (m.j.viaje && dt) { this.escena.giro += dt * 13 * m.j.mira; this.escena.chispa('estrella', m.j.x + (Math.random() - 0.5) * 40, m.j.y - 40, { color: [0xffa0c0, 0xffe14d, 0xffffff][Math.floor(Math.random() * 3)], d: 0.6, e0: 1.1, vy: 60 }); }
     if (m.nivel.ambiente.lluvia && dt && m.t > 3 && (m.t + 8) % 12 < dt && !m.terminado) { m.lluvia = 3; m.lluviaDe = FIRMA[m.nivel.region]; }
     if (m.nivel.rival && dt && !m.terminado && m.t >= m.nivel.rival.t && !this.perdio) { this.perdio = 1; this.ui.cartel(L.x.perdiste, '', 1.8); son('pedido_no', { v: 0.6 }); }
+    if (this.yo && dt && !m.terminado && m.cor !== 0 && m.t >= this.yo.t && !this.yoLlego) { this.yoLlego = 1; this.ui.cartel(L.x.yoLlego, '', 1.8); son('pedido_no', { v: 0.4 }); }
     this.moverGente(dt);
     this.escena.dibujar(this.pausa ? dtReal * 0.0001 : Math.max(dt, this.congela > 0 ? 0.0005 : dt), ent);
     this.moverCara(dtReal);
@@ -275,6 +278,6 @@ export class Juego {
     const m = this.m, id = m.nivel.id;
     if (this.corrida) { this.pausa = true; return descanso(this.ui, this.corrida, m); }
     if (m.nivel.tipo === 'secreto') { const r = resultado(m), viejo = this.pila.pop(); this.ui.telon(async () => { if (viejo) { viejo.puntos += 2000; await this.abrir(viejo.nivel.id, { mundo: viejo }); } else await this.abrir(`r${m.nivel.region}m`); }); return r; }
-    this.pausa = true; const r = resultado(m); r.comidas = m.colg.filter((c) => c.clase === 'fruta' && c.tomado && !c.perdida).length; if (m.nivel.rival) { r.gano = m.tFin <= m.nivel.rival.t; r.hojas[2] = r.gano; } if (m.nivel.tipo === 'viaje') r.hojas[2] = r.puntos >= m.nivel.meta; this.ui.resultado(id, r, m.animal);
+    this.pausa = true; const r = resultado(m); r.comidas = m.colg.filter((c) => c.clase === 'fruta' && c.tomado && !c.perdida).length; if (this.camino) { const f = dejar(id, m.animal, m.tFin, this.camino); if (f && this.yo) r.contraMi = Math.round((f.t - m.tFin) * 10) / 10; } if (m.nivel.rival) { r.gano = m.tFin <= m.nivel.rival.t; r.hojas[2] = r.gano; } if (m.nivel.tipo === 'viaje') r.hojas[2] = r.puntos >= m.nivel.meta; this.ui.resultado(id, r, m.animal);
   }
 }

@@ -1,10 +1,11 @@
 // Avance guardado en el teléfono. Nada sale del aparato.
+import { olvidar } from './fantasma.js';
 const CLAVE = 'fruta1';
 const vacio = () => ({ v: 1, idioma: null, animal: null, niveles: {}, secretos: {}, probadas: {}, mapa: 1, mapaX: {}, doradas: {}, op: { musica: 1, efectos: 1, guia: 0 }, vistos: {}, sombrero: null, sombreros: {}, estela: 0, estelas: {}, seg: 0, hoy: {}, sinfin: { mejores: [], n: 0 }, subida: null });
 export let G = vacio();
 export function abrir() { try { const d = JSON.parse(localStorage.getItem(CLAVE)); if (d && d.v === 1) G = { ...vacio(), ...d, op: { ...vacio().op, ...d.op } }; if (typeof G.mapaX !== 'object' || !G.mapaX) G.mapaX = {}; } catch { /* primera vez */ } return G; }
 export function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(G)); } catch { /* modo privado */ } }
-export function borrar() { const i = G.idioma, o = G.op; G = { ...vacio(), idioma: i, op: o }; guardar(); }
+export function borrar() { const i = G.idioma, o = G.op; G = { ...vacio(), idioma: i, op: o }; olvidar(); guardar(); }
 // Guarda los cinco mejores puntajes de cada árbol, con el animal que los hizo.
 export function anotar(id, r, animal) {
   const n = (G.niveles[id] ||= { mejores: [], hojas: [false, false, false] });

@@ -4,6 +4,7 @@ import { T, datos } from './cargar.js';
 import { Marioneta, Vecino } from './rig.js';
 import { animarJefe } from './jefes.js';
 import { alturaEn, fase } from '../motor/mundo.js';
+import { donde } from '../fantasma.js';
 
 const lerp = (a, b, t) => a + (b - a) * t, S = Math.sin;
 export const VECINO = { 1: 'cangrejo', 2: 'cabra', 3: 'nutria', 4: 'murcielago', 5: 'colibri', 6: 'tapir', 7: 'iguana', 8: 'buho' };
@@ -80,7 +81,7 @@ export class Extras {
       if (z.tipo === 'agua') { o.sale = 0.35; e.chispa('zonas/burbuja.webp', z.x + az() * z.w, z.y + z.h * (0.4 + az() * 0.6), { vy: -90, d: 1.1, e0: 0.25, e1: 0.5, a: 0.7 }); }
     }
     if (this.mar) { const q = m.marea; this.mar.y = q.y + S(t * 2) * 5; this.marS.tilePosition.x = t * (this.marQ === 'niebla' ? 22 : 45); if (this.marQ === 'lava' && az() < dt * 14) e.chispa('punto', e.cam.x + (az() - 0.5) * e.vw, q.y + 6, { color: 0xffc04a, vy: -240 - az() * 220, g: 500, d: 0.9, e0: 0.9 }); }
-    if (this.rival) this.moverRival(dt);
+    if (this.rival) this.moverRival(dt); if (this.fan) this.moverFantasma(dt);
     if (this.guardia) this.moverGuardia(dt);
     if (this.jefe) this.moverJefe(dt, t);
     if (this.par) { const v = this.par; v.raiz.visible = !!j.plana; if (j.plana) { v.raiz.position.set(j.x, j.y - 40 + (v.r.asiento ? 0 : 0)); v.raiz.rotation = -j.vx * 0.0004; v.aplicar(); } }
@@ -89,6 +90,11 @@ export class Extras {
     this.dibujarTiros();
     if (this.torre) this.dibujarTorre(dt, t); if (this.ladr) this.dibujarLadrones(dt, t); if (this.som) this.dibujarSombra(dt, t);
     if (this.osc) this.dibujarNoche(t);
+  }
+  ponerFantasma(f) { const q = (this.fan = new Marioneta(f.a)); this.fanD = f; q.raiz.alpha = 0.42; q.raiz.tint = 0xbfe8ff; this.e.cJug.addChildAt(q.raiz, 0); }
+  moverFantasma(dt) {
+    const q = this.fan, p = donde(this.fanD, this.m.t), vx = (p.x - (this.fx ?? p.x)) / (dt || 1), vy = (p.y - (this.fy ?? p.y)) / (dt || 1); this.fx = p.x; this.fy = p.y; if (Math.abs(vx) > 30) this.fd = Math.sign(vx);
+    q.animar(dt, { estado: p.estado, vx, vy, quieto: 0, reaccion: p.fin ? 'fiesta' : null, tr: this.t, dr: 1e9 }); q.raiz.position.set(p.x, p.y); q.raiz.scale.x = this.fd || 1; q.raiz.alpha = Math.min(0.42, Math.hypot(p.x - this.m.j.x, p.y - this.m.j.y) / 260); // encima de uno mismo no estorba
   }
   moverRival(dt) {
     const { m } = this, r = m.nivel.rival, k = Math.min(r.p.length / 3 - 1.001, (m.t * (r.v || 1) * 120) / 15), i = Math.floor(k), u = k - i, p = r.p, x = lerp(p[i * 3], p[i * 3 + 3] ?? p[i * 3], u), y = lerp(p[i * 3 + 1], p[i * 3 + 4] ?? p[i * 3 + 1], u), q = this.rival, vx = (x - (this.rx ?? x)) / (dt || 1), vy = (y - (this.ry ?? y)) / (dt || 1);
