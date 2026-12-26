@@ -8,9 +8,9 @@ function cuerda(f, t) {
 }
 export function celebra(oro) {
   try { navigator.vibrate?.(oro ? [30, 60, 30, 60, 60] : [25, 70, 40]); } catch {}
-  try { C ||= new (globalThis.AudioContext || globalThis.webkitAudioContext)(); C.resume(); (oro ? [196, 220, 293.7, 329.6, 440] : [196, 293.7, 392]).forEach((f, i) => cuerda(f, i * .13)); } catch {}
+  try { C = C || new (globalThis.AudioContext || globalThis.webkitAudioContext)(); C.resume(); (oro ? [196, 220, 293.7, 329.6, 440] : [196, 293.7, 392]).forEach((f, i) => cuerda(f, i * .13)); } catch {}
 }
-const abre = () => { C ||= new (globalThis.AudioContext || globalThis.webkitAudioContext)(); C.resume(); return C; };
+const abre = () => { C = C || new (globalThis.AudioContext || globalThis.webkitAudioContext)(); C.resume(); return C; };
 // Cuatro palitos de madera que caen uno tras otro.
 export function palos() {
   try { abre(); for (const t of [.34, .4, .47, .56]) { const n = C.sampleRate * .05, b = C.createBuffer(1, n, C.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (n * .14)); const s = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(); s.buffer = b; f.type = "bandpass"; f.frequency.value = 900 + Math.random() * 700; f.Q.value = 5; g.gain.value = .9; s.connect(f).connect(g).connect(C.destination); s.start(C.currentTime + t); } } catch {}

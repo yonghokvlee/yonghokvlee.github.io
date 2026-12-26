@@ -27,7 +27,7 @@ const banda = n => n < 3 ? 0 : n < 4 ? 1 : 2;
 // Cuántos días de esta banda hubo antes: así cada frase espera su turno y no vuelve pronto.
 const cuenta = {};
 function turno(yo, j, i) {
-  const k = semilla(yo) + "." + i, c = cuenta[k] ||= [[0, 0, 0]];
+  const k = semilla(yo) + "." + i, c = cuenta[k] = cuenta[k] || [[0, 0, 0]];
   for (let n = c.length; n <= Math.max(0, j - EPOCA); n++) { const x = [...c[n - 1]]; x[banda(nivel(yo, EPOCA + n - 1, i))]++; c.push(x); }
   return c[Math.max(0, j - EPOCA)][banda(nivel(yo, j, i))];
 }

@@ -1,3 +1,4 @@
+import "./antes.js";
 import * as S from "./saju.js"; import * as L from "./lectura.js"; import * as Ads from "./ads.js"; import { animal, bolsa, franja, FIGURAS } from "./animales.js"; import { ic } from "./iconos.js"; import { SUENOS, COMUNES, buscar } from "./suenos.js";
 import PAL from "./palabras.js"; import BOL from "./bolsitas.js"; import es from "./txt-es.js"; import en from "./txt-en.js"; import ko from "./txt-ko.js"; import { vosea, tutear } from "./tu.js"; import PRIV, { CORREO, FECHA } from "./privacidad.js";
 import MAS from "./txt-mas.js"; import YUT from "./txt-yut.js"; import crearYut from "./vistas-yut.js"; import { suerte } from "./mas.js"; import crear from "./vistas-mas.js"; import { celebra } from "./sonido.js";
@@ -6,7 +7,7 @@ const TX = { es, en, ko }, CLAVE = "onda.v1", WEB = "https://yonghokvlee.github.
 const TIPOS = ["pareja", "crush", "amistad", "familia", "chamba"];
 
 let D; try { D = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch { D = {}; }
-D.gente ||= []; D.hecho ||= {}; D.album ||= {}; D.sabe ||= []; D.racha ||= { n: 0, ult: 0, com: 1 };
+D.gente = D.gente || []; D.hecho = D.hecho || {}; D.album = D.album || {}; D.sabe = D.sabe || []; D.racha = D.racha || { n: 0, ult: 0, com: 1 };
 if (!TX[D.lang]) D.lang = (navigator.language || "es").slice(0, 2) in TX ? navigator.language.slice(0, 2) : "es";
 const save = () => { try { localStorage.setItem(CLAVE, JSON.stringify(D)); } catch {} };
 const T = () => TX[D.lang], t = (k, v = {}) => (T().ui[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
@@ -215,7 +216,7 @@ const A = {
   lang(l) { D.lang = l; save(); programar(); widget(); draw(1); },
   entrar() {
     const f = leerFecha("b"), nom = document.getElementById("nom")?.value.trim(); if (nom !== undefined) D.nom = nom; if (f.e) { aviso = f.e; const v = ["d", "m", "y"].map(k => document.getElementById("b" + k).value); draw(1); ["d", "m", "y"].forEach((k, i) => document.getElementById("b" + k).value = v[i]); return; }
-    const h = document.getElementById("bh")?.value; D.b = { ...f, h: h ? +h : null }; D.soy = 1; D.zona = zona(); D.primero ||= hoy();
+    const h = document.getElementById("bh")?.value; D.b = { ...f, h: h ? +h : null }; D.soy = 1; D.zona = zona(); D.primero = D.primero || hoy();
     if (ui.v === "invita") { const q = { id: Date.now(), n: invitado.n || "?", t: "amistad", p: invitado.p }; D.gente.push(q); save(); return go("comp", { id: q.id }); }
     save(); programar(); widget(); go("hoy");
   },
@@ -225,7 +226,7 @@ const A = {
   tipo(k) { ui.n = document.getElementById("qn").value; ui.yo = document.getElementById("nom")?.value; const g = x => +document.getElementById("q" + x).value || ""; ui.b = { d: g("d"), m: g("m"), y: g("y") }; ui.t = k; draw(1); },
   guardar() {
     const f = leerFecha("q"), n = document.getElementById("qn").value.trim(); if (f.e) { A.tipo(ui.t || "pareja"); aviso = f.e; return draw(1); }
-    const q = { id: Date.now(), n: n || t(ui.t || "pareja"), t: ui.t || "pareja", b: { ...f, h: null } }; D.nom ||= document.getElementById("nom")?.value.trim(); D.gente.push(q); save(); go("comp", { id: q.id });
+    const q = { id: Date.now(), n: n || t(ui.t || "pareja"), t: ui.t || "pareja", b: { ...f, h: null } }; D.nom = D.nom || document.getElementById("nom")?.value.trim(); D.gente.push(q); save(); go("comp", { id: q.id });
   },
   sueno(id) { go("sueno", { id, mas: ui.mas }); }, smas() { ui.mas = 1; draw(1); }, async cerrars() { const { mas } = ui; await pausa(); go("suenos", { mas }); },
   otras() { ui.w = (ui.w || 0) + 1; draw(1); },

@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Instala la app en el emulador y la usa a través del WebView. $1 = "" (primer lanzamiento, sin internet) o "anuncio".
 set -euo pipefail
+. tests/firme.sh
 mkdir -p pruebas; P=com.yonghokvlee.doceanimales; M="${1:-}"
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-adb shell pm grant $P android.permission.POST_NOTIFICATIONS
+# El permiso de avisos existe desde Android 13.
+if [ "$(adb shell getprop ro.build.version.sdk | tr -d "\r")" -ge 33 ]; then adb shell pm grant $P android.permission.POST_NOTIFICATIONS; fi
 if [ -z "$M" ]; then adb shell svc wifi disable; adb shell svc data disable; else sleep 10; fi
 adb shell am start -n $P/.MainActivity; sleep 12
 PID=$(adb shell pidof $P | tr -d '\r'); adb forward tcp:9333 localabstract:webview_devtools_remote_$PID

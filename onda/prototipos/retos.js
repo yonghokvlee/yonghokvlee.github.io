@@ -48,7 +48,7 @@ async function conejo(E, n, L, X, r) {
 /* 4 dragón: de dos frases, cuál le queda a casi cualquiera. */
 const mazoP = [];
 async function dragon(E, n, L, X, r, T, S) {
-  const N = [2, 3, 3][n], P = S.dragon.pares[n], l = rango(0, N).map(() => { if (!(mazoP[n] ??= []).length) mazoP[n] = revuelve(rango(0, P.length)); return P[mazoP[n].pop()]; }); let k = 0, x;
+  const N = [2, 3, 3][n], P = S.dragon.pares[n], l = rango(0, N).map(() => { if (!(mazoP[n] = mazoP[n] ?? []).length) mazoP[n] = revuelve(rango(0, P.length)); return P[mazoP[n].pop()]; }); let k = 0, x;
   mesa(E, 4, `<div class="puntos">${"<i></i>".repeat(N)}</div><div class="dosf"></div>`, "bajo"); const c = E.z.querySelector(".dosf"), otra = () => { c.innerHTML = revuelve([0, 1]).map(v => `<button data-v="${v}">${l[k][v]}</button>`).join(""); E.z.querySelectorAll(".puntos i").forEach((y, i) => y.classList.toggle("on", i < k)); sol('.dosf [data-v="0"]'); }; E.di(L.pide[4]); await pasa(E, n ? 700 : 1300); otra();
   const R = await turno(E, [11, 14, 14][n] * r, fin => toca(E, ".dosf button", y => { if (y.dataset.v !== "0") { x = y; return fin(false, { raro: n > 1 }); } if (++k === N) return fin(true); otra(); })); x?.classList.add("mala"); if (!R.bien) c.querySelector('[data-v="0"]').classList.add("esa"); return R;
 }

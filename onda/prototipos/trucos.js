@@ -67,7 +67,7 @@ async function buey(E, t, G, X) {
 }
 /* 0 rata: mientras la persona lee sobre sus mentiritas, le va quitando cosas de la pantalla. Hallarlas todas ya es ganarle. */
 async function rata(E, t, G, X, S) {
-  const u = G.mienten ??= [], lista = () => { let l = rango(0, 12).filter(n => !u.includes(n)); if (l.length < 4) { u.length = 0; l = rango(0, 12); } l = revuelve(l).slice(0, 4); return l; };
+  const u = G.mienten = G.mienten ?? [], lista = () => { let l = rango(0, 12).filter(n => !u.includes(n)); if (l.length < 4) { u.length = 0; l = rango(0, 12); } l = revuelve(l).slice(0, 4); return l; };
   const cosas = revuelve([".fondo circle", ".nubes", ".arriba b", ".arriba span"]).slice(0, 3).map(s => $(s)), rects = new Map(), roba = async x => { await E.espera(1300); rects.set(x, [...(x.matches("g") ? x.children : [x])].map(n => n.getBoundingClientRect())); E.gira(azar([-1, 1])); await E.espera(180); x.classList.add("robado"); await E.espera(420); E.gira(0); };
   E.pose("pillo");
   for (const [k, cosa] of cosas.entries()) {

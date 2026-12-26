@@ -15,7 +15,7 @@ export const anotar = (S, hoy, ahora = Date.now()) => { S.ad = { j: hoy, n: (S.a
 
 let inicio = null; const listo = { e: false, p: false };
 const opt = id => ({ adId: id, isTesting: PRUEBA, npa: true }); // npa: anuncios no personalizados
-async function arrancar(A) { inicio ||= A.initialize({ initializeForTesting: PRUEBA, maxAdContentRating: "ParentalGuidance" }); try { await inicio; } catch (e) { inicio = null; throw e; } }
+async function arrancar(A) { inicio = inicio || A.initialize({ initializeForTesting: PRUEBA, maxAdContentRating: "ParentalGuidance" }); try { await inicio; } catch (e) { inicio = null; throw e; } }
 export async function preparar(A) { if (!A || listo.e || !navigator.onLine) return; try { await arrancar(A); await A.prepareInterstitial(opt(ENTERO)); listo.e = true; } catch {} }
 export async function mostrar(A) { if (!A || !listo.e) return false; listo.e = false; try { await A.showInterstitial(); return true; } catch { return false; } }
 export async function prepararPremio(A) { if (!A || listo.p || !navigator.onLine) return; try { await arrancar(A); await A.prepareRewardVideoAd(opt(PREMIO)); listo.p = true; } catch {} }

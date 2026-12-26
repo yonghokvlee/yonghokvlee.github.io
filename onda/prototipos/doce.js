@@ -1,3 +1,4 @@
+import "../www/antes.js";
 import { cara, patas } from "./cara.js"; import * as Son from "./sfx.js"; import { A, $, azar, revuelve, FUERA, COL, vista, escena, fondo, chichon, vib } from "./escena.js"; import { TRUCO, PRUEBA } from "./trucos.js"; import { YO, mazoDe, PUM } from "./mazo.js"; import { RETO, PAUSA } from "./retos.js"; import { pulso } from "./pulso.js"; import TD from "./txt-pelea.js"; import TI from "./txt-retrato.js"; import TR from "./txt-retos.js"; import TS from "./txt-sabe.js"; import TT from "./txt-doce.js"; import TX from "./txt-cosas.js";
 const q = new URLSearchParams(location.search), idioma = navigator.language.slice(0, 2); let lang = q.get("l") || (["ko", "en"].includes(idioma) ? idioma : "es");
 // En coreano, "두 번" o "준 거예요" no se parten entre dos líneas.
@@ -105,7 +106,7 @@ const corren = () => ORDEN.filter(i => G.gan.includes(i)), filaHoy = (vez = 0, v
 // Con rival, otra persona corre la misma fila en el mismo teléfono; esos aciertos no cuentan para el récord ni para la meta.
 let pista = 0;
 async function torre(rival) {
-  A.dataset.i = "t"; const vez = G.torre.dia === hoy() ? G.torre.vez ?? 0 : 0, cual = rival ? pista : pista = vez, vueltas = [], turnoDe = k => { const n = corren().length, v = Math.floor(k / n); return (vueltas[v] ??= filaHoy(cual, v))[k % n]; }, fila = corren(); let n = 0, vidas = 3, h = [], ult = turnoDe(0);
+  A.dataset.i = "t"; const vez = G.torre.dia === hoy() ? G.torre.vez ?? 0 : 0, cual = rival ? pista : pista = vez, vueltas = [], turnoDe = k => { const n = corren().length, v = Math.floor(k / n); return (vueltas[v] = vueltas[v] ?? filaHoy(cual, v))[k % n]; }, fila = corren(); let n = 0, vidas = 3, h = [], ult = turnoDe(0);
   try {
     if (rival) { const E = escena(ult, puntos()); E.pose("pillo"); E.di(pon(D().pasale, { n: rival.n })); await E.botones([D().listo]); } pulso.arranca(540);
     for (let k = 0; vidas > 0; k++) {

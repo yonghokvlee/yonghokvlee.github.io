@@ -6,7 +6,7 @@ export default x => {
   const pon = (s, v) => s.replace(/\{(\w+)\}/g, (_, y) => v[y] ?? "");
   // En español lleva artículo: "el buey", "la rata".
   const nom = k => x.D.lang === "es" ? (/^(0|5|7)$/.test(k) ? "la " : "el ") + T().animales[k].toLowerCase() : x.D.lang === "en" ? T().animales[k].toLowerCase() : T().animales[k];
-  const May = s => s.replace(/^./, c => c.toUpperCase()), jr = () => x.D.yut ||= { gan: [] };
+  const May = s => s.replace(/^./, c => c.toUpperCase()), jr = () => x.D.yut = x.D.yut || { gan: [] };
   // Del cerdo, que en el cuento llegó de último, a la rata, que ganó la carrera. Cada rival ve un poco más que el anterior.
   const sig = () => [11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0].find(k => !jr().gan.includes(k)), rival = () => jr().riv ?? sig() ?? S.pilarDia(hoy()) % 12;
   const equis = v => `<button data-a="tab:${v}" class="eq" aria-label="${t("volver")}">${ic("x")}</button>`, fila = (a, d, h, p = "") => b(a, `${d}<span class="g"><b>${h}</b>${p ? `<small>${p}</small>` : ""}</span>${ic("sigue")}`, "per");
