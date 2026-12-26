@@ -38,8 +38,20 @@ for y in range(h):
         if len(F) * 6 > w * 0.24: X += sum(F); Y += y * len(F); c += len(F)  # solo filas anchas: el coatí también es naranja
 print(X // c, Y // c) if c > 40 else print(0, 0)
 P
+# Sin botón, el registro tiene que decir por qué: qué ventana está delante, si algo dejó de responder, qué dijo la página y cómo se veía.
+sin_boton() {
+  adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp|Application Not Responding|Application Error" | sort -u || true
+  adb logcat -d -b events | grep -E "am_anr|am_crash|am_proc_died|am_kill" | tail -15 | cut -c1-240 || true
+  adb logcat -d | grep -iE "chromium|capacitor|context.?lost|Fatal signal|lowmemorykiller" | tail -30 | cut -c1-240 || true
+  adb shell uptime || true; echo "FOTO $1 (1/6)"; python3 /tmp/mini.py "pruebas-android/$1.png" | base64 -w 200; echo "FIN FOTO"
+}
+sed 's/^    if y > .*/    if y % 6 == 0: filas.append(b"\\0" + bytes(v for k in range(0, w, 6) for v in x[k * n:k * n + 3]))/; /^        F = /d; /^        if len/d; /^print/d; s/^r = /filas = []; r = /' /tmp/naranja.py > /tmp/mini.py
+cat >> /tmp/mini.py <<'P'
+t = lambda k, q: struct.pack('>I', len(q)) + k + q + struct.pack('>I', zlib.crc32(k + q))
+sys.stdout.buffer.write(b'\x89PNG\r\n\x1a\n' + t(b'IHDR', struct.pack('>IIBBBBB', len(range(0, w, 6)), len(filas), 8, 2, 0, 0, 0)) + t(b'IDAT', zlib.compress(b''.join(filas), 9)) + t(b'IEND', b''))
+P
 # Espera a que aparezca un botón naranja y lo toca (el emulador es mucho más lento que un teléfono).
-naranja() { for q in $(seq 12); do foto "$1" >/dev/null; B=$(python3 /tmp/naranja.py "pruebas-android/$1.png"); [ "$B" != "0 0" ] && break; sleep 4; done; echo "$1: botón $B"; [ "$B" != "0 0" ]; adb shell input tap $B; }
+naranja() { for q in $(seq 12); do foto "$1" >/dev/null; B=$(python3 /tmp/naranja.py "pruebas-android/$1.png"); [ "$B" != "0 0" ] && break; sleep 4; done; echo "$1: botón $B"; [ "$B" != "0 0" ] || { sin_boton "$1"; exit 1; }; adb shell input tap $B; }
 # La cortina entre escenas es de un solo color: se espera a que termine de abrirse (hasta 30 s más) antes de juzgar la foto.
 naranja portada; sleep 14; for q in $(seq 10); do foto intro; [ "$(stat -c %s pruebas-android/intro.png)" -gt 100000 ] && break; sleep 3; done; toca 50 50; sleep 6; naranja elegir; sleep 25; foto arbol
 # Mano derecha: saltar y soltar, unas cuantas veces.
