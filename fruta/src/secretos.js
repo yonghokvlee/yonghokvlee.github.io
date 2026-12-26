@@ -20,7 +20,7 @@ export class Vigilante {
       case 'agarre': c.caeDe = null; c.hongos = 0; c.primera = true; break;
       case 'fruta':
         if (v.fruta === FIRMA[z]) { c.igual = c.cual === v.fruta ? c.igual + 1 : 1; if (c.igual === 3) this.dar(2); } else c.igual = 0;
-        c.cual = v.fruta; c.zas = v.justo ? c.zas + 1 : 0; if (z === 6 && c.zas === 5) this.dar(3); if (z === 8 && v.combo >= 30) this.dar(3); break;
+        c.cual = v.fruta; c.zas = v.justo ? c.zas + 1 : 0; if (z === 6 && c.zas === 5) this.dar(3); if (z === 8 && v.combo >= 15) this.dar(3); break;
       case 'aterriza':
         if (v.s.tipo === 'suelo') { if (c.primera) c.pies = false; const alto = z === 5 ? 1500 : 1300; if ((z === 1 || z === 5) && c.caeDe !== null && m.j.y - c.caeDe > alto) this.dar(4); }
         c.caeDe = null; c.hongos = 0; break;

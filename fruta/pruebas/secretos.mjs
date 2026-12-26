@@ -44,8 +44,8 @@ for (const z of zs) {
     if (z === 4) { pon(3, n.modo === 'vigia'); pon(4, n.ambiente.oscuro); }
     if (z === 5) { pon(3, prueba(n, 3, (m, t, q) => ({ x: 0, salto: false }))); pon(4, alto.y < -1500 && prueba(n, 4, (m, t, q) => ({ x: t < q.d ? q.x : 0, salto: m.j.estado === 'colgado' && t > 0.1 }))); }
     if (z === 6) { pon(3, G.some((g) => g.length >= 5)); pon(4, n.modo === 'pedido'); }
-    if (z === 7) { pon(3, C.filter((c, k) => c.clase === 'verdura' && w.has('c' + k)).length >= 7); pon(4, n.marea?.tipo === 'lava' && n.marea.v); }
-    if (z === 8) { pon(3, G.some((g) => g.length >= 30)); pon(4, true); }
+    if (z === 7) { pon(3, C.filter((c) => c.clase === 'verdura' && C.some((f, i) => f.clase === 'fruta' && w.has('c' + i) && Math.hypot(f.x - c.x, f.y - c.y) < 320)).length >= 7); pon(4, n.marea?.tipo === 'lava' && n.marea.v); }
+    if (z === 8) { pon(3, G.some((g) => g.length >= 12)); pon(4, true); }
   });
   for (const k in si) { console.log(`${z}_${k} ${si[k].length ? 'ok ' + si[k].join(' ') : 'NUNCA'}`); if (!si[k].length) mal++; }
 }

@@ -142,7 +142,7 @@ export const RECETAS = {
     ['pedido', ['estanque', 'ascensores', 'repisas'], 'La gran receta', 'The Big Recipe', '큰 간식 조리법', { F: ['guanabana', 'carambola', 'papaya', 'pitaya', 'sandia'], n: 14 }],
     ['vivo', ['noria', 'espiral', 'repisas', 'bifurca'], 'El árbol se estira', 'The Tree Stretches', '기지개 켜는 나무'],
     ['vigia', ['ascensores', 'corriente', 'espiral', 'pendulos'], 'La lechuza sabe', 'The Owl Knows', '부엉이는 다 알아요', { per: 4.4, abre: 1.6 }],
-    ['suelo', ['hojas', 'burbujas', 'travesia', 'hojas', 'noria'], 'Alfombra de hojas', 'Carpet of Leaves', '나뭇잎 양탄자'],
+    ['suelo', ['hojas', 'burbujas', 'travesia', 'hojas', 'noria'], 'Alfombra de hojas', 'Carpet of Leaves', '나뭇잎 양탄자', { solo: 'guanabana' }],
     ['cajas', ['cajas', 'estanque', 'cajas', 'corriente', 'cajas'], 'Mudanza', 'Moving Day', '이삿날', { k: 'sandia' }],
     ['vuelos', ['noria', 'escalones'], 'Los justos', 'Just Enough', '딱 맞게'],
     ['orden', ['ascensores', 'espiral', 'corriente'], 'Las cuatro estaciones', 'Four Seasons', '사계절'],

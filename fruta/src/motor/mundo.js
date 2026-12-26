@@ -97,7 +97,10 @@ export function crearMundo(nivel, animal = 'coati') {
   return mundo;
 }
 
-const ev = (m, tipo, d) => m.eventos.push({ tipo, t: m.t, ...d });
+// Tropiezos seguidos sin avanzar. A partir del cuarto el bosque afloja un poco, sin decirlo: la rama aguanta más,
+// la verdura se mece menos, la mano alcanza más lejos y la zarza empuja hacia adelante. Cada fruta nueva lo va quitando.
+const TROPIEZO = { golpe: 1, cansada: 1, puaj: 1, rescate: 2 };
+const ev = (m, tipo, d) => { m.eventos.push({ tipo, t: m.t, ...d }); if (TROPIEZO[tipo]) m.tropiezos = Math.min(12, (m.tropiezos || 0) + TROPIEZO[tipo]); };
 
 export function manos(j) { return [j.x, j.y - F.manos]; }
 
@@ -203,7 +206,7 @@ function terminar(m) { if (m.terminado) return; m.terminado = true; m.tFin = m.t
 
 function cosechar(m, c, justo) {
   const f = FRUTAS[c.fruta];
-  c.tomado = true;
+  c.tomado = true; m.tropiezos = Math.max(0, (m.tropiezos || 0) - 0.5);
   m.combo++; m.comboMax = Math.max(m.comboMax, m.combo); m.tCombo = 0;
   m.ultimaFruta = m.t;
   m.cadenaZas = justo ? m.cadenaZas + 1 : 0;
@@ -372,7 +375,7 @@ function moverJugador(m, e, dt) {
     j.x = c.x + c.dx; j.y = c.y + c.dy + F.manos; j.vx = c.vx; j.vy = c.vy;
     if (Math.abs(e.x) > 0.3) j.mira = Math.sign(e.x);
     if (j.tMemoria < F.memoria && j.tColg > 0.03) { j.tMemoria = 9; salirVolando(m, e); return; }
-    const max = (m.nivel.ritmo ? 4 : f.prisa || F.colgarMax) * m.hab.colgar;
+    const max = (m.nivel.ritmo ? 4 : f.prisa || F.colgarMax) * m.hab.colgar * (1 + m.afloja * 0.9);
     if (m.vigia && (m.vigia.mira || m.vigia.aviso)) j.tColg = Math.min(j.tColg, max - 0.9); // la rama aguanta mientras el guardia mira
     if (j.tColg > max) {
       // La rama se cansa: la fruta se suelta igual, pero con un brinco corto.
@@ -468,7 +471,8 @@ function moverColgantes(m, dt) {
     if (c.alt) { const q = m.turno % 2; c.alto = hacia(c.alto || 0, q, dt * 2.6); const u = c.alto * c.alto * (3 - 2 * c.alto); c.x = c.bx + c.alt[0] * u; c.y = c.by + c.alt[1] * u; }
     if (c.mov) {
       const a = (m.t / c.mov.per + (c.mov.fase || 0)) * Math.PI * 2;
-      c.x = c.bx + Math.sin(a) * (c.mov.ax || 0); c.y = c.by + (c.mov.giro ? Math.cos(a) : Math.sin(a)) * (c.mov.ay || 0);
+      const q = c.clase === 'fruta' ? 1 : 1 - m.afloja * 0.55;
+      c.x = c.bx + Math.sin(a) * (c.mov.ax || 0) * q; c.y = c.by + (c.mov.giro ? Math.cos(a) : Math.sin(a)) * (c.mov.ay || 0) * q;
     }
     if (j.colg !== c && (c.dx || c.dy || c.vx || c.vy)) {
       c.vx += (-120 * c.dx - 5 * c.vx) * dt; c.vy += (-120 * c.dy - 5 * c.vy) * dt;
@@ -477,7 +481,7 @@ function moverColgantes(m, dt) {
     }
   }
   if (j.estado === 'colgado' || j.viaje) return;
-  const [hx, hy] = manos(j), r = F.radio * m.hab.radio;
+  const [hx, hy] = manos(j), r = F.radio * m.hab.radio * (1 + m.afloja * 0.3);
   let mejor = null, dm = 1e9;
   for (const c of m.colg) {
     if (Math.abs(c.y - hy) > 460) { if (c.sudor) c.sudor = 0; if (c.cerca === 1) c.cerca = 0; continue; }
@@ -618,7 +622,7 @@ export const fase = (m, p) => (m.t / p.per + (p.fase || 0)) % 1;
 
 export function paso(m, e, dt = DT) {
   const j = m.j;
-  m.t += dt;
+  m.t += dt; m.afloja = hacia(m.afloja || 0, Math.min(1, Math.max(0, (m.tropiezos || 0) - 3) / 4), 0.5 * dt);
   j.tMemoria += dt;
   if (e.salto && !m.saltoAntes) j.tMemoria = 0;
   m.saltoAntes = e.salto; m.ex = Math.abs(e.x) > 0.3 ? e.x : 0;
@@ -652,7 +656,7 @@ export function paso(m, e, dt = DT) {
   }
   for (const z of m.zonas) {
     if (z.pulso) { const a = fase(m, z.pulso) > z.pulso.abre; if (a !== !!z.apagado) { z.apagado = a; if (!a) ev(m, 'geiser', { z }); } }
-    if (z.tipo === 'espina' && j.invul <= 0 && Math.abs(j.x - z.x - z.w / 2) < z.w / 2 + 14 && j.y > z.y && j.y - 70 < z.y + z.h) golpear(m, z.x + z.w / 2, 1); // la espina cuesta una sola fruta
+    if (z.tipo === 'espina' && j.invul <= 0 && Math.abs(j.x - z.x - z.w / 2) < z.w / 2 + 14 && j.y > z.y && j.y - 70 < z.y + z.h) { golpear(m, z.x + z.w / 2, 1); if (m.afloja > 0.2) { j.vx = (j.mira || 1) * 430; j.vy = -900; } } // la espina cuesta una sola fruta
   }
 
   if (j.estado === 'suelo') {

@@ -84,7 +84,7 @@ export const SALAS = {
     const F = altos(c.F); for (const u of [0.2, 0.5, 0.8]) r.frutas.push([elige(c.az, F), a + (b - a) * u, h + 240]); r.frutas.push(['banana', X(c, -250), h + 375]); r.doradas.push([c.W / 2, h + 420]); return cierra(c, r, h + 455, -c.lado); },
   // Zarzas: el piso pincha en medio; hay que cruzar por arriba.
   zarzas(c) { const r = vacia(), h = c.h + 340; r.frutas.push(['banana', X(c, 260), c.h + 235]); r.ramas.push([180, h, c.W - 180, h + 6]); r.zonas.push({ tipo: 'espina', x: c.W / 2 - 120, h0: h, h1: h + 44, w: 240 }); const F = altos(c.F);
-    r.frutas.push([elige(c.az, F), c.W / 2 + c.lado * 130, h + 240], [elige(c.az, F), c.W / 2 - c.lado * 40, h + 350], [elige(c.az, F), c.W / 2 - c.lado * 200, h + 470]); if (c.V.length) r.verduras.push([elige(c.az, c.V), c.W / 2 + c.lado * 40, h + 480]); r.doradas.push([c.W / 2, h + 130]); return cierra(c, r, h + 555, -c.lado); },
+    r.frutas.push([elige(c.az, F), c.W / 2 + c.lado * 195, h + 240], [elige(c.az, F), c.W / 2 + c.lado * 30, h + 350], [elige(c.az, F), c.W / 2 - c.lado * 200, h + 470]); if (c.V.length) r.verduras.push([elige(c.az, c.V), c.W / 2 + c.lado * 40, h + 480]); r.doradas.push([c.W / 2, h + 250]); return cierra(c, r, h + 555, -c.lado); },
   // Repisas: bloques en zigzag, como subir por dentro de un ropero.
   repisas(c) { const r = vacia(); let h = c.h + 250, s = c.lado; const F = altos(c.F).filter((f) => f !== 'coco'), f2 = F.length ? F : ['banana'], cx = c.W / 2;
     for (let i = 0; i < 3; i++) { r.bloques.push([cx + (s > 0 ? 90 : -390), h - 10, 300, 60]); r.frutas.push([elige(c.az, f2), cx + s * 10, h - 15 + (i ? 0 : 0)]); r.frutas.push([elige(c.az, f2), cx + s * (i < 2 ? 220 : 110), h + 225]); s = -s; h += 250; }
