@@ -1,6 +1,6 @@
 import { type ComponentRef, Fragment, type ReactNode, useRef } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import type { Estado } from '../guardado.ts';
+import { ultimaNota, type Estado } from '../guardado.ts';
 import type { NombreIcono } from '../data/iconos.ts';
 import { SENALES } from '../data/senales.ts';
 import { da, hecha, hojasDe, META, minutosHoja, minutosPara, nivel, flojas, pendientes, primeras, puntos, REPASO, type HojaLista, type Paso } from '../motor.ts';
@@ -40,7 +40,7 @@ type Base = { e: Estado; hoy: number; paso: Paso };
 /** El inicio cabe en una pantalla: una sola cosa que hacer, los puntos y cuatro puertas a lo demás. */
 export function Inicio({ e, w, h, arriba, prende, hoy, paso, seguir, ir, memorizar }: Base & { memorizar: () => void; w: number; h: number; arriba: number; prende: boolean; seguir: () => void; ir: (a: Ir) => void }) {
   const i = e.idioma, t: T = (k, v) => tx(i, k, v), d = diasPara(e.examen, hoy), p = Math.floor(puntos(e.mem, e.lic, hoy)), hojas = hojasDe(e.lic), listas = hojas.filter((x) => hecha(e.mem, x)).length, fichas = pendientes(e.mem, e.lic, hoy, e.fichas);
-  const van = hechasHoy(e, hoy), flojo = e.notas.at(-1)?.d === hoy && e.notas.at(-1)!.n < META, cumplio = !!e.dia && van >= e.dia.meta && !flojo, manana = cumplio ? Math.min(REPASO, flojas(e.mem, e.lic, hoy + 1).length) : 0, primera = !Object.keys(e.mem).length, toca = paso.k === 'hoja' ? paso.h : null, [boton] = rotuloDe(paso, e, t), lado = h > 760 ? 84 : 60;
+  const van = hechasHoy(e, hoy), nota = ultimaNota(e), flojo = nota?.d === hoy && nota.n < META, cumplio = !!e.dia && van >= e.dia.meta && !flojo, manana = cumplio ? Math.min(REPASO, flojas(e.mem, e.lic, hoy + 1).length) : 0, primera = !Object.keys(e.mem).length, toca = paso.k === 'hoja' ? paso.h : null, [boton] = rotuloDe(paso, e, t), lado = h > 760 ? 84 : 60;
   const titulo = toca ? toca.t[deTres(i)] : paso.k === 'repaso' ? t('repasoFila') : t('examen'), quedan = toca ? toca.preguntas.filter((x) => !e.mem[x.id]).length : 0;
   const meta = toca ? (quedan < toca.preguntas.length ? t(quedan === 1 ? 'temaQueda' : 'temaQuedan', { n: quedan }) : t('temaMeta', { n: toca.n, de: hojas.length, m: minutosHoja(toca) })) : paso.k === 'repaso' ? t('repasoSub') : t('examenSub');
   return (
@@ -63,7 +63,7 @@ export function Inicio({ e, w, h, arriba, prende, hoy, paso, seguir, ir, memoriz
         <Losa chica={w < 350} id="ir-memorizar" icono="cards" t={t('memorizar')} sub={fichas >= 10 ? t('porRepasarN', { n: fichas }) : undefined} alTocar={memorizar} />
         <Losa chica={w < 350} id="ir-senales" icono="alert-triangle" t={t('senales')} sub={t('senalesN', { n: SENALES.length })} alTocar={() => ir('senales')} />
         <Losa chica={w < 350} id="ir-temas" icono="road" t={t('temas')} sub={`${listas}/${hojas.length}`} alTocar={() => ir('temas')} />
-        <Losa chica={w < 350} id="ir-examen" icono="clipboard-check" t={t('examen')} sub={e.prueba?.lic === e.lic ? `${e.prueba.r.length}/${e.prueba.ids.length}` : e.notas.length ? `${e.notas.at(-1)!.n}/100` : undefined} alTocar={() => ir('examen')} />
+        <Losa chica={w < 350} id="ir-examen" icono="clipboard-check" t={t('examen')} sub={e.prueba?.lic === e.lic ? `${e.prueba.r.length}/${e.prueba.ids.length}` : nota ? `${nota.n}/100` : undefined} alTocar={() => ir('examen')} />
       </View>
     </ScrollView>
   );

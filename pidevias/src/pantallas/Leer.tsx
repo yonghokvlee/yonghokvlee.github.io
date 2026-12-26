@@ -24,10 +24,10 @@ function repartir(uno: Trozo[], altos: number[], conTitulo: (p: number) => boole
   return sale;
 }
 /** Un tema en tarjetas: cada una cabe en la pantalla y se pasa con un botón. Al final se contestan sus preguntas. */
-export function Leer({ e, h, w, alto, alSalir, contestar, memorizar }: { e: Estado; h: HojaLista; w: number; /** alto de la pantalla */ alto: number; alSalir: () => void; contestar: (items: Item[]) => void; memorizar: (fichas: Item[], van: Item[]) => void }) {
+export function Leer({ fin, e, h, w, alto, alSalir, contestar, memorizar }: { fin?: boolean; e: Estado; h: HojaLista; w: number; /** alto de la pantalla */ alto: number; alSalir: () => void; contestar: (items: Item[]) => void; memorizar: (fichas: Item[], van: Item[]) => void }) {
   const i = e.idioma, faltan = h.preguntas.filter((x) => !e.mem[x.id]), van = tanda(faltan.length ? faltan : h.preguntas), fichas = van.filter(esFicha), ya = hecha(e.mem, h), nuevo = !Object.keys(e.mem).length;
   const uno = useMemo(() => h.p.flatMap((p, k) => Array.from({ length: pedazos(p) }, (_, j): Trozo => ({ p: k, a: j, b: j + 1 }))), [h]);
-  const [altos, setAltos] = useState<Record<number, number>>({}), [caja, setCaja] = useState(0), [n, setN] = useState(0);
+  const [altos, setAltos] = useState<Record<number, number>>({}), [caja, setCaja] = useState(0), [n, setN] = useState(fin ? 99 : 0);
   const listo = caja > 0 && uno.every((_, k) => altos[k] !== undefined);
   const tarjetas = useMemo(() => (listo ? repartir(uno, uno.map((_, k) => altos[k]), (p) => { const x = h.p[p]; return x.k === 'tabla' && !!x.t; }, caja - 36) : []), [listo, uno, altos, caja, h]);
   const va = Math.min(n, Math.max(0, tarjetas.length - 1)), ultima = listo && va === tarjetas.length - 1, atras = () => (va ? setN(va - 1) : alSalir());

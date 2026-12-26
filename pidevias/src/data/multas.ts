@@ -40,5 +40,5 @@ export const MULTAS: Multa[] = [
   m(1000, 'R185', 'Insultar o agredir al agente', 'Insulting or assaulting the officer', '단속 경찰 모욕·폭행', 'policia pmt'),
   m(25000, 'R185', 'No dar paso a un vehículo de emergencia', 'Not yielding to an emergency vehicle', '긴급 차량에 양보하지 않음', 'ambulancia bomberos'),
   m(25000, 'R185', 'Carreras en la calle', 'Street racing', '도로 경주'),
-  m(5000, 'L40', 'Manejar bajo efectos de alcohol', 'Driving under the influence of alcohol', '음주 운전', 'bolo tomado licor cerveza', 25000),
+  m(5000, 'L40', 'Manejar bajo efectos de alcohol', 'Driving under the influence of alcohol', '음주 운전', 'bolo tomado borracho ebrio trago licor cerveza drunk 술', 25000),
 ];

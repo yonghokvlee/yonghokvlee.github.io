@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useAtras } from '../atras.ts';
-import type { Estado } from '../guardado.ts';
+import { ultimaNota, type Estado } from '../guardado.ts';
 import type { Idioma, Item, Licencia } from '../data/tipos.ts';
 import { EXPLICA } from '../data/nuevas.ts';
 import { anotar, hojasDe, item, META, puntos, sumarDia, type HojaLista } from '../motor.ts';
@@ -17,7 +17,7 @@ type Fijos = { e: Estado; w: number; h: number; prende: boolean; hoy: number; ca
 export function Examen({ armar, ...r }: Fijos & { armar: (aparte: boolean) => Item[] }) {
   const [va, setVa] = useState(false), [seguro, setSeguro] = useState(false), [ve, setVe] = useState<'' | 'aparte' | 'ultimo'>(''), i = r.e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), lic = r.e.lic, medias = r.e.prueba?.lic === lic ? r.e.prueba : undefined;
   const nueva = (aparte = false) => { r.cambiar((x) => ({ ...x, prueba: { lic, ...(aparte && { aparte }), vez: x.notas.length + 1, ids: armar(aparte).map((y) => y.id), r: [] } })); setVa(true); };
-  const hizo = r.e.aparte?.[lic], abre = puntos(r.e.mem, lic, r.hoy) >= META || r.e.notas.some((x) => x.n >= META);
+  const hizo = r.e.aparte?.[lic], abre = puntos(r.e.mem, lic, r.hoy) >= META || r.e.notas.some((x) => x.n >= META && (!x.lic || x.lic === lic));
   const u = r.e.ultimo?.lic === lic && r.e.ultimo.ids.every((x) => item(x)) ? r.e.ultimo : undefined; useAtras(!!ve, () => setVe(''));
   if (va) return <Prueba {...r} />;
   if (ve === 'ultimo' && u) return <Resultado i={i} items={u.ids.map(item)} resp={u.r} alSalir={r.alSalir} repasar={r.repasar} />;
@@ -36,7 +36,7 @@ export function Examen({ armar, ...r }: Fijos & { armar: (aparte: boolean) => It
 /** Sale en español, como el examen real; la traducción se pide con un botón. Se marca y pasa sola a la siguiente; se puede volver atrás. Cada respuesta queda guardada, así que salir no pierde nada. */
 function Prueba({ e, w, h, prende, hoy, cambiar, alSalir, repasar, verTemas, leer }: Fijos) {
   const i = e.idioma, t = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => tx(i, k, v), [p] = useState(e.prueba!), [items] = useState(() => p.ids.map(item).filter(Boolean));
-  const [resp, setResp] = useState(p.r), [n, setN] = useState(Math.min(p.r.length, items.length - 1)), [fin, setFin] = useState(false), [trad, setTrad] = useState(false), [antes] = useState(e.notas.at(-1)?.n ?? null), espera = useRef<ReturnType<typeof setTimeout> | null>(null), ya = resp[n];
+  const [resp, setResp] = useState(p.r), [n, setN] = useState(Math.min(p.r.length, items.length - 1)), [fin, setFin] = useState(false), [trad, setTrad] = useState(false), [antes] = useState(ultimaNota(e)?.n ?? null), espera = useRef<ReturnType<typeof setTimeout> | null>(null), ya = resp[n];
   const nota = Math.round((100 * resp.filter((r) => r.ok).length) / items.length);
   useEffect(() => () => { if (espera.current) clearTimeout(espera.current); }, []);
   const decir = (d: Dicho, ok: boolean) => {
@@ -45,8 +45,8 @@ function Prueba({ e, w, h, prende, hoy, cambiar, alSalir, repasar, verTemas, lee
       espera.current = null; if (n + 1 < items.length) return setN(n + 1);
       const final = Math.round((100 * y.filter((r) => r.ok).length) / items.length);
       // Las nuevas no entran a la memoria: así no salen en los repasos y siguen siendo nuevas.
-      if (p.aparte) cambiar((x) => ({ ...x, prueba: undefined, aparte: { ...x.aparte, [p.lic]: { n: final, antes: x.notas.at(-1)?.n ?? null, d: hoy, f: items.flatMap((it, k): [string, number][] => (y[k].ok ? [] : [[it.id, Number(y[k].d)]])) } } }));
-      else cambiar((x) => ({ ...x, prueba: undefined, ultimo: { lic: p.lic, ids: items.map((z) => z.id), r: y }, mem: items.reduce((m, it, k) => anotar(m, it.id, y[k].ok, hoy), x.mem), notas: [...x.notas, { n: final, d: hoy }].slice(-20), racha: sumarDia(x.racha, hoy) }));
+      if (p.aparte) cambiar((x) => ({ ...x, prueba: undefined, aparte: { ...x.aparte, [p.lic]: { n: final, antes: ultimaNota(x)?.n ?? null, d: hoy, f: items.flatMap((it, k): [string, number][] => (y[k].ok ? [] : [[it.id, Number(y[k].d)]])) } } }));
+      else cambiar((x) => ({ ...x, prueba: undefined, ultimo: { lic: p.lic, ids: items.map((z) => z.id), r: y }, mem: items.reduce((m, it, k) => anotar(m, it.id, y[k].ok, hoy), x.mem), notas: [...x.notas, { n: final, d: hoy, lic: p.lic }].slice(-20), racha: sumarDia(x.racha, hoy) }));
       sonar('fin'); setFin(true);
     }, 380);
   };
