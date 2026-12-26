@@ -134,3 +134,6 @@ test("listas como las que de verdad circulan", () => {
   const c = read("Cuchu 100 c/semana\nle toca a Rolo\nPagaron:\nRolo\nMichelle, Paty\nFaltan:\nLucky\nEl Chino\nYa recibieron: Juanka"); eq([c.amount, c.freq, c.turn, names(c), c.marks], [100, "s", 0, ["Rolo", "Michelle", "Paty", "Lucky", "El Chino", "Juanka"], 3]);
   eq(names(read("1. María la Güera\n2. Julio Paga\n3. Mar Solís\n4. Abril Toj\n5. Marta de los Ángeles")), ["María la Güera", "Julio Paga", "Mar Solís", "Abril Toj", "Marta de los Ángeles"]);
 });
+test("cada cuánto, dicho de muchas formas", () => {
+  for (const [x, f] of [["Q300 biweekly", "q"], ["Q300 weekly", "s"], ["300 bi-weekly", "q"], ["Q300 every two weeks", "q"], ["Q300 monthly", "m"], ["300 cada quince días", "q"], ["300 por semana", "s"], ["300 al mes", "m"], ["300 mensuales", "m"], ["300 quincenales", "q"], ["Q300 격주", "q"], ["Q300 매주", "s"]]) { const r = read(`Office ${x}\n1. Ana\n2. Eva\n3. Leo`); eq([x, r.freq, r.amount, r.rows.length], [x, f, 300, 3]); }
+});
