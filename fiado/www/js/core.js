@@ -104,13 +104,15 @@ export function telefono(s) { let n = String(s || '').replace(/\D/g, ''); if (n.
 export const enlace = (tel, txt) => `https://wa.me/${telefono(tel)}?text=${encodeURIComponent(txt)}`;
 // Cuaderno dañado: se rescata lo que sí se puede leer, en vez de no abrir.
 const buenosP = p => Object.fromEntries(Object.entries(p && typeof p === 'object' ? p : {}).filter(([, x]) => x && typeof x.n === 'string' && x.n && Number.isInteger(x.u) && x.u > 0 && Number.isFinite(x.t)));
+// La misma línea dos veces (un archivo unido a mano) contaría doble
+const unicos = L => { const v = new Set(); return L.filter(x => !(x?.id && v.has(x.id)) && (v.add(x?.id), true)); };
 const ent = n => Number.isInteger(n) && n > 0;
 // Un precio dañado en una cosa no puede dañar lo que se apunte después
 function sanaItems(M) { for (const m of M) if (m.items) { if (!Array.isArray(m.items) || !m.items.length || !m.items.every(x => x && typeof x.n === 'string' && ent(x.c))) { delete m.items; continue; } for (const x of m.items) { if (!ent(x.u)) delete x.u; if (!(Number.isFinite(x.q) && x.q > 0)) x.q = 1; if (typeof x.p !== 'string') delete x.p; } } return M; }
 export function sanar(d) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.clientes) || !Array.isArray(d.movs)) return null;
-  const clientes = d.clientes.filter(c => c && typeof c.id === 'string' && typeof c.nombre === 'string'), ids = new Set(clientes.map(c => c.id));
-  const movs = d.movs.filter(m => m && ids.has(m.cid) && Number.isInteger(m.c) && m.c > 0 && ['fio', 'pago'].includes(m.tipo) && Number.isFinite(m.t));
+  const clientes = unicos(d.clientes.filter(c => c && typeof c.id === 'string' && typeof c.nombre === 'string')), ids = new Set(clientes.map(c => c.id));
+  const movs = unicos(d.movs).filter(m => m && ids.has(m.cid) && Number.isInteger(m.c) && m.c > 0 && ['fio', 'pago'].includes(m.tipo) && Number.isFinite(m.t));
   sanaItems(movs);
   const x = { ...nuevo(), ...d, clientes, movs, precios: buenosP(d.precios) }; for (const k of ['tienda', 'dueno']) if (typeof x[k] !== 'string') x[k] = ''; if (!['es', 'en', 'ko'].includes(x.idioma)) x.idioma = 'es';
   return { db: x, perdidos: d.clientes.length - clientes.length + d.movs.length - movs.length };
@@ -130,7 +132,7 @@ export function leerRespaldo(txt) {
   if (d.clientes.some(c => typeof c.id !== 'string' || typeof c.nombre !== 'string')) throw new Error('formato');
   const ids = new Set(d.clientes.map(c => c.id));
   if (d.movs.some(m => !ids.has(m.cid) || !Number.isInteger(m.c) || m.c <= 0 || !['fio', 'pago'].includes(m.tipo) || !Number.isFinite(m.t))) throw new Error('formato');
-  sanaItems(d.movs); return { ...nuevo(), ...d, precios: buenosP(d.precios) };
+  d.clientes = unicos(d.clientes); d.movs = unicos(d.movs); sanaItems(d.movs); return { ...nuevo(), ...d, precios: buenosP(d.precios) };
 }
 
 // Lo más bonito que pasó hoy, siempre cierto: quién quedó en cero, si entró más de lo que se fió, o que nada quedó sin apuntar.
@@ -147,7 +149,7 @@ export function frase(db, ahora = Date.now()) {
 
 // En cuántos días suele pagar: cada pago cubre primero lo más viejo. Con menos de dos pagos todavía no se sabe.
 export function sueleTardar(db, cid) {
-  const M = movsDe(db, cid), F = M.filter(m => m.tipo === 'fio').map(m => ({ ...m, q: m.c })), P = M.filter(m => m.tipo === 'pago'); if (P.length < 2) return null;
+  const M = movsDe(db, cid), F = M.filter(m => m.tipo === 'fio').map(m => ({ ...m, q: m.c })), P = M.filter(m => m.tipo === 'pago' && !m.devol && !m.ajuste); if (P.length < 2) return null;
   let q = 0, d = 0;
   for (const p of P) { let r = p.c; for (const f of F) { if (!r || f.t > p.t) break; const u = Math.min(f.q, r); f.q -= u; r -= u; if (!f.inicial) { q += u; d += u * Math.round((hoy0(new Date(p.t)) - hoy0(new Date(f.t))) / DIA); } } }
   return q ? Math.round(d / q) : null;

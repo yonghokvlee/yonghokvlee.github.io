@@ -23,7 +23,7 @@ export function linea(x, k, idioma) {
 }
 const INICIO = { es: ['agua', 'pan', 'leche', 'cartón de huevos', 'libra de frijol', 'libra de azúcar', 'tortillas', 'recarga'], en: ['soda', 'bread', 'milk', 'carton of eggs', 'pound of beans', 'pound of sugar', 'tortillas', 'phone credit'], ko: ['음료수', '빵', '우유', '달걀 한 판', '콩 1파운드', '설탕 1파운드', '토르티야', '휴대폰 충전'] };
 export function surtido(db, cid, n = 8) {
-  const F = new Map(), pon = (nom, u, q, m, p) => {
+  const F = new Map(), V = new Map(), pon = (nom, u, q, m, p) => {
     const medio = MEDIOS.test(nom), k = medio ? 'm ' + raiz(nom) : llaveDe(p || nom); if (!k || !u || nom.length > 40) return;
     const x = F.get(k) || { k, v: 0, mio: 0 }; x.v += m.cid === cid ? 12 : 1; if (m.cid === cid) x.mio++;
     if (!x.n || q === 1 || !x.firme) { x.n = q === 1 || medio ? solo(nom) : uno(sinNum(nom)); x.n = x.n[0].toLowerCase() + x.n.slice(1); x.firme ||= q === 1; }
@@ -31,11 +31,12 @@ export function surtido(db, cid, n = 8) {
   };
   for (const m of db.movs.slice(-2000)) {
     if (m.anulado || m.inicial || m.tipo !== 'fio') continue;
-    if (m.items) for (const x of m.items) x.q > 0 && Number.isInteger(x.q) ? pon(x.n, x.u || Math.round(x.c / x.q), x.q, m, x.p) : pon(x.n, x.c, 1, m);
+    if (m.items) for (const x of m.items) if (x.valor) { const k = llaveDe(x.n), y = F.get(k); if (y) { y.v += m.cid === cid ? 12 : 1; if (m.cid === cid) y.mio++; } else V.set(k, { k, p: k, n: uno(x.n), u: 0, v: .4, mio: 0, t: m.t }); } else x.q > 0 && Number.isInteger(x.q) ? pon(x.n, x.u || Math.round(x.c / x.q), x.q, m, x.p) : pon(x.n, x.c, 1, m);
     // Un monto con una sola cosa anotada; si se puso con "Solo el monto" no se sabe cuántas eran
     else if (m.nota && !m.suelto && !/[\d,]|\s(y|and)\s/.test(m.nota) && sinNum(m.nota).toLowerCase() === solo(m.nota).toLowerCase()) pon(m.nota, m.c, 1, m);
   }
   for (const [k, x] of Object.entries(db.precios || {})) { const y = F.get(k); if (y) { if (x.t > y.t) y.u = x.u; } else F.set(k, { k, p: k, n: x.n, u: x.u, v: .5, mio: 0, t: x.t }); }
+  for (const [k, x] of V) if (!F.has(k)) F.set(k, x); // "15 de frijol": se sabe que lo vende, no a cómo
   const L = [...F.values()].sort((a, b) => b.v - a.v || b.t - a.t).slice(0, n);
   if (L.length < 6) for (const s of INICIO[db.idioma] || INICIO.es) { const k = llaveDe(s); if (L.length < 6 && !F.has(k)) L.push({ k, p: k, n: s, u: 0, v: 0, mio: 0 }); }
   return L;

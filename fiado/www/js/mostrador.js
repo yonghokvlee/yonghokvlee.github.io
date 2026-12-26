@@ -4,6 +4,7 @@
 import { NOMBRES, entender, norm, partir, montos, numero, PRODUCTO, PAGO, FIO, TITULO } from './parse.js';
 import { leer, limpiar, raiz, separa } from './vale.js';
 import { esIngles, deIngles, esCoreano } from './idiomas.js';
+import { fechas, medidas, verbos, sobra } from './medida.js';
 
 export { NOMBRES };
 const CANT = 'dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce|\\d+';
@@ -54,7 +55,7 @@ function fecha(s, X, hoy) {
   if (I('B<deb(?:e|ía|ia)>B.+ de (?:ayer|antier)[\\s.]*$').test(s) && montos(partir(s)).length > 1) { X.mezcla = true; return s.replace(I('B<(?:y )?(?:me )?deb(?:e|ía|ia)>B(.+) de (?:ayer|antier)[\\s.]*$'), ', $1 de antes'); }
   const pon = (re, f) => { const r = I(re), m = r.exec(s); if (m) { X.hace = f(m); s = s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length); } return !!m; };
   pon('[\\s,]*B<(?:desde )?hace (\\d+|una?|dos|tres|cuatro|cinco|seis|ocho|quince) (d[ií]as?|semanas?|mes(?:es)?)>B', m => { const n = numero(partir(m[1]), 0)?.v || 1; return Math.round(n * (/^d/i.test(m[2]) ? 1 : /^s/i.test(m[2]) ? 7 : 30)); }) ||
-  pon('B<(?:antes de ayer|anteayer|antier|그저께)>B[\\s,]*', () => 2) || pon('B<(?:ayer|anoche|yesterday)>B[\\s,]*|어제\\s*', () => 1) || pon(`B<el ${DOW}(?: pasado)?>B[\\s,]*`, m => ((hoy.getDay() - DIAS.indexOf(norm(m[1])) + 7) % 7) || 7);
+  pon('B<(?:antes de ayer|anteayer|antier|그저께)>B[\\s,]*', () => 2) || pon('B<(?:ayer|anoche|yesterday)>B[\\s,]*|어제\\s*', () => 1) || pon(`B<(?:del?|el) ${DOW}(?: pasado)?>B[\\s,]*`, m => ((hoy.getDay() - DIAS.indexOf(norm(m[1])) + 7) % 7) || 7);
   return s.trim().replace(/^[\s,.]+/, '');
 }
 const NIEGA = [I('B<(?:no|ni|nunca|tampoco) (?:(?:me|le|nos|se|lo|la|ha|han|va|a|ya|quiere|quiso) )*(?:pag|abon|dio|dej[oó]|trajo|cancel|llev[oó])\\p{L}*'), I('B<(?:va a|van a|quiere|quieren|quer[ií]a|iba a|puede|podr[ií]a) (?:pagar|abonar|dejar|cancelar|venir)\\p{L}*'), I("B<(?:did ?n['’ ]?t|has ?n['’ ]?t|have ?n['’ ]?t|wo ?n['’ ]?t|never|not|will|wants to|going to) (?:pay|paid|give|gave|take|took)\\p{L}*"), /(?:^|\s)(?:안|못)\s?(?:갚|냈|냄|줬|가져)|갚는대|갚겠|갚을\s?거|갚는다고|안\s?갚/];
@@ -134,6 +135,8 @@ function retracta(s) {
 // "3 leches a 10 para Don Otto": el nombre al final pasa adelante
 function alFrente(s, clientes) {
   const T = partir(s); if (!(numero(T, 0) || PRODUCTO.has(T[0]?.k) || /^(un|una|unos|unas|media|medio)$/.test(T[0]?.k || ''))) return s;
+  // "3 panes Lupe"
+  { const k = ' ' + norm(s), q = c => { const L = [norm(c.nombre), norm(c.nombre).split(' ').filter((w, i) => i || !TITULO.has(w)).join(' ')]; return L.find(n => n.length > 2 && k.endsWith(' ' + n)); }, H = clientes.map(c => [c, q(c)]).filter(x => x[1]).sort((a, b) => b[1].length - a[1].length); if (H.length) { const W = s.split(/\s+/), n = H[0][1].split(' ').length; if (W.length > n && !/^(?:para|a|de|del)$/i.test(W[W.length - n - 1])) return `${W.slice(-n).join(' ')}, ${W.slice(0, -n).join(' ')}`; } }
   const m = I('^(.+?)[\\s,]+(?:para|a|de)\\s+(?:la cuenta de )?(\\S+(?:\\s+\\S+){0,4})$').exec(s); if (!m) return s;
   const W = s.split(/\s+/);
   for (let i = 1; i < W.length; i++) { if (!/^(para|a|de)$/i.test(W[i - 1])) continue; const cola = W.slice(i).join(' '), r = entender(cola, clientes); if (!r.centavos && !r.concepto && (r.cliente || TITULO.has(norm(W[i])) || NOMBRES.has(norm(W[i])))) return `${cola}, ${W.slice(0, i - 1).join(' ')}`; }
@@ -159,10 +162,10 @@ function personas(s, clientes, idioma, memoria) {
 
 const pide = r => ({ ...r, duda: true });
 export function atender(texto, clientes, idioma = 'es', memoria = () => 0, hoy = new Date()) {
-  const X = {}; let s = pulir(limpiar0(texto)); const base = { dicho: texto };
+  const X = {}; let s = limpiar0(texto); if (!esCoreano(s)) s = verbos(medidas(fechas(s, X, hoy)), X); s = pulir1(s); const base = { dicho: texto };
   if (esCoreano(s)) return coreano(s, texto, clientes, memoria, X, hoy);
-  const crudo = s; if (idioma === 'en' && esIngles(s)) s = pulir(deIngles(s));
-  s = promesa(s, X, hoy); s = fecha(s, X, hoy); s = recorta(limpiar(s)) || s; s = orden(s);
+  const crudo = s, en = idioma === 'en' && esIngles(s); if (!en) s = separa(s); else s = pulir(verbos(medidas(deIngles(s)), X));
+  s = promesa(s, X, hoy); if (X.hace === undefined) s = fecha(s, X, hoy); s = recorta(limpiar(s)) || s; s = orden(s);
   s = s.replace(I(`,\\s*(?:la|el|es)\\s+(?:${PAR}|se[ñn]ora)(?: del?(?: la| el)? [^,\\d]+?)?\\s*,`), ', ');
   s = s.replace(I('[\\s,]+(?:y |pero )?(?:todav[ií]a )?no (?:me )?(?:pag[oó]|dio|dej[oó])(?: nada)?$'), x => montos(partir(s)).length ? '' : x);
   const quien = z => { const r = entender(z.replace(CORRIGE, ' ').replace(I('B<(?:ay|uy|no|eso|esa|ese|lo|la cuenta|perd[oó]n|a|de|eran?|es|fue|son|sorry|that|it was)>B(?=\\s)'), ' ').replace(/\s+/g, ' ').trim(), clientes, idioma); const c = r.cliente || buscado(z, clientes); return { cliente: c, nombre: c?.nombre || '', opciones: c ? [] : r.opciones }; };
@@ -175,6 +178,14 @@ export function atender(texto, clientes, idioma = 'es', memoria = () => 0, hoy =
   // "tres cocas", sin decir quién: el tres no es dinero
   if (R.length === 1 && !R[0].nombre && !R[0].cliente && !R[0].opciones.length && (numero(partir(s), 0) || PRODUCTO.has(partir(s)[0]?.k))) { const y = leer(`Zutana, ${s}`, [], idioma, memoria); if (y.nombre === 'Zutana') R = [{ ...y, nombre: '', dicho: '' }]; }
   if (R.length > 1) R = R.filter(r => r.centavos || r.todo || r.mismo || r.cliente || r.concepto);
+  // "...y don Chepe lo mismo": lo mismo que se acaba de decir
+  R.forEach((r, i) => { const a = R[i - 1]; if (i && r.mismo && a.centavos && a.tipo === 'fio') { delete r.mismo; Object.assign(r, { centavos: a.centavos, concepto: a.concepto, items: a.items }); } });
+  if (X.saldado) R = R.flatMap(r => r.tipo === 'fio' && r.centavos && r.concepto ? [r, { ...r, tipo: 'pago', concepto: '', items: undefined, falta: false }] : [r]);
+  // "2 aguas a 5, devolvió 1": devuelve una de esas
+  R.forEach((r, i) => { const a = R[i - 1], y = a?.items?.length === 1 && a.items[0], k = r.centavos / 100; if (r.tipo === 'pago' && y && !r.concepto && /devolvi[oó]/i.test(s) && Number.isInteger(k) && k > 0 && k <= y.q) { r.centavos = Math.round(y.c / y.q) * k; r.concepto = `${k} ${y.n.replace(/^\S+ (?=\S)/, '')}`; r.devol = true; } });
+  // "coca 18, pagó 13, debe 5": ese 5 es lo que queda, no otro fiado
+  if (R.length > 2 && R.at(-1).debe && R.at(-2).tipo === 'pago') { const u = R.pop(); R.at(-1).dijoQueda = u.centavos; }
+  if (X.nota) for (const r of R) if (r.tipo === 'pago') { r.concepto = X.nota; r.duda = true; }
   X.solo = P.pares || P.L.length > 1 ? 2 : 1;
   return { ...base, que: 'apunte', R: R.map(r => cierra(r, s, X, clientes, texto)) };
 }
@@ -196,6 +207,10 @@ function cierra(r, s, X, clientes, texto) {
   const n = r.dicho && norm(s).startsWith(norm(r.dicho)) ? partir(s).slice(norm(r.dicho).split(' ').length) : null;
   if (n && montos(n).length > 1 && !solo && !r.varias && /^[\d\s.,y]*$/.test(r.concepto) && r.tipo === 'fio' && !r.debe && n.every(t => t.num || !pal(t) || t.k === 'y' || numero([t], 0))) { r.centavos = montos(n).reduce((a, g) => a + g.c, 0); r.duda = true; r.concepto = ''; delete r.items; }
   if (/\d\s*-\s*\d|\dx\d/i.test(texto)) r.duda = true;
+  if (!X.nota && !r.todo && !r.mismo && !solo && !r.varias && !X.saldado && !r.falta && r.centavos && !(r.items && r.duda) && sobra(s, r)) { r.duda = true; r.sobra = true; }
+  if (/\b(?:vueltos?|cambio)\b/i.test(s) && !X.nota) r.duda = true;
+  // Los envases no son dinero
+  if (/\b(?:envases?|cascos?)\b/i.test(texto) && !r.items) { r.centavos = 0; r.duda = true; }
   if (r.centavos > 1e8) { r.centavos = 0; delete r.items; r.duda = true; } else if (r.centavos > 2e6) r.duda = true;
   return r;
 }
@@ -208,6 +223,11 @@ function coreano(s, texto, clientes, memoria, X, hoy) {
   const a = s.replace(/^(\S+)\s+(?:아주머니|아줌마|아저씨|할머니|할아버지|사장님)(?=\s)/, (t, n) => clientes.some(c => norm(c.nombre).startsWith(norm(t))) ? t : n), uno = x => leer(x, clientes, 'ko', memoria);
   const m = /^(\S+(?:\s+\S+)?)\s+(\d+(?:\.\d+)?)\s*(?:케찰)?(?:을|를)?\s*(?:갚고|내고|주고|갚았고|냈고)[\s,]+(.+)$/.exec(a);
   let L = m && /\d|[일이삼사오육칠팔구십]/.test(m[3]) ? [uno(`${m[1]} ${m[2]}케찰 갚음`), uno(`${m[1]} ${m[3].replace(/\s*(가져감|가져갔어요?|가져갔음|외상)$/, '')}`)] : null;
+  // "콜라 2개 5씩 가져가고 5 냄": se lo llevó y pagó
+  const lp = !L && /^(.+?)\s*(?:을|를)?\s*(?:가져가고|가져갔고|외상하고|사고|사가고)[\s,]+(\d+(?:\.\d+)?)\s*(?:케찰)?(?:을|를|만)?\s*(?:냄|냈|갚|줌|줬)\S*$/.exec(a);
+  if (lp) { const f = uno(lp[1]); if ((f.cliente || f.nombre) && f.tipo === 'fio') L = [f, uno(`${f.dicho || f.nombre} ${lp[2]}케찰 갚음`)]; }
+  // "콜라 2개 5씩 반품": lo devolvió
+  if (!L && /(?:반품|돌려\s?줌|돌려\s?줬\S*|환불)\s*$/.test(a)) { const f = uno(a.replace(/\s*(?:반품|돌려\s?줌|돌려\s?줬\S*|환불)\s*$/, '')); L = [{ ...f, tipo: 'pago', devol: true, items: undefined, duda: !f.centavos || !f.items }]; }
   if (!L) { const W = a.split(/\s+/), cortes = []; let u = 0; for (let i = 2; i < W.length; i++) { const c = clientes.some(c => W.slice(i, i + norm(c.nombre).split(' ').length).map(w => norm(w).replace(/(이|가|은|는)$/, '')).join(' ') === norm(c.nombre)); if (!c) continue; const x = W.slice(u, i).join(' ').replace(/[\s,]*(?:이고|하고|그리고)$/, ''), r = uno(x); if ((r.cliente || r.nombre) && (r.centavos || r.todo)) { cortes.push(x); u = i; } } L = [...cortes, W.slice(u).join(' ')].map(uno); }
   return { ...base, que: 'apunte', R: L.map(r => { const y = cierra({ ...r, varias: L.length > 1 }, a, X, clientes, texto); if (/\d/.test(y.concepto || '') && !y.items) y.duda = true; return y; }) };
 }
