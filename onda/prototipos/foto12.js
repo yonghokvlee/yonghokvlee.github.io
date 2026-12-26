@@ -3,8 +3,8 @@ import { cara, PUESTO } from "./cara.js"; import * as Son from "./sfx.js"; impor
 // Atrás los altos, adelante los bajitos. Cada lugar va en por cientos del marco.
 const FILAS = [[6, 4, 1, 5], [2, 7, 8, 11], [3, 9, 10, 0]], LUGAR = FILAS.flatMap((f, r) => f.map((i, c) => ({ i, x: c * 23 + [-1, 1, -1][r], y: [3, 31, 60][r] })));
 const may = s => s[0].toUpperCase() + s.slice(1);
-export function laFoto({ G, guarda, T, lang, pon, arriba, casa, cabeza, comparte, viste }) {
-  const t = () => TF[lang()], grupo = (l, cls = "") => `<div class="grupo ${cls}">${LUGAR.map(({ i, x, y }) => `<button data-g="${i}" style="left:${x}%;top:${y}%" aria-label="${T().animales[i]}">${i === l ? MAZO : ""}${cara(i)}</button>`).join("")}${l === undefined ? MAZO : ""}</div>`;
+export function laFoto({ G, guarda, T, lang, pon, arriba, casa, cabeza, comparte, viste, lista }) {
+  const t = () => TF[lang()], grupo = (l, cls = "") => `<div class="grupo ${cls}">${LUGAR.map(({ i, x, y }) => `<button data-${cls === "hogar" ? "s" : "g"}="${i}" style="left:${x}%;top:${y}%" aria-label="${T().animales[i]}">${i === l ? MAZO : ""}${cara(i)}</button>`).join("")}${l === undefined ? MAZO : ""}</div>`;
   async function final() {
     A.dataset.i = "f"; const E = escena(4, arriba()), prueba = new URLSearchParams(location.search).has("prueba");
     try {
@@ -18,12 +18,13 @@ export function laFoto({ G, guarda, T, lang, pon, arriba, casa, cabeza, comparte
       }
       // En la foto buena, el martillo ya no está enfrente: lo tiene alguien de las filas de atrás.
       const l = azar([...FILAS[0], ...FILAS[1]]); E.ab.innerHTML = ""; $("#e").innerHTML = grupo(l, "quieta2"); Son.triunfo(true); E.di(t().bien); await E.espera(1700); E.di(t().mira); let halla = false; E.espera(E.lento ? 20000 : 7000).then(() => { if (!halla) { E.di(t().guia); $(".grupo").classList.remove("quieta2"); $(`.grupo [data-g="${l}"]`).classList.add("guino"); } }).catch(() => {});
-      for (;;) { const b = await E.toca($(".grupo"), "button"); if (+b.dataset.g === l) { halla = true; $(".grupo").classList.remove("quieta2"); b.className = ""; b.querySelector(".cara").setAttribute("class", "cara asusta"); chichon(b.querySelector(".cara"), 0); Son.pio(); vib([30, 20, 60]); break; } E.di(azar(t().nada)); }
+      let en = null; $(".grupo").addEventListener("click", e => { const r = $(`.grupo [data-g="${l}"] .mazo`).getBoundingClientRect(); en = e.clientX > r.left - 8 && e.clientX < r.right + 8 && e.clientY > r.top - 8 && e.clientY < r.bottom + 8; }, true); // Vale tocar a quien lo tiene o el martillo mismo, aunque otro lo tape.
+      for (;;) { let b = await E.toca($(".grupo"), "button"); if (en) b = $(`.grupo [data-g="${l}"]`); if (+b.dataset.g === l) { halla = true; $(".grupo").classList.remove("quieta2"); b.className = ""; b.querySelector(".cara").setAttribute("class", "cara asusta"); chichon(b.querySelector(".cara"), 0); Son.pio(); vib([30, 20, 60]); break; } E.di(azar(t().nada)); }
       E.di(t().halla); await E.espera(1700); G.foto = { l, dia: new Date().toLocaleDateString("sv") }; guarda(); Son.triunfo(true); album();
     } catch (e) { A.dataset.pausa = ""; if (e !== FUERA) throw e; }
   }
   // La foto ya tomada, para verla o mandarla.
-  function album() { A.dataset.i = "f"; vista(`${arriba()}<div class="esc marco">${grupo(G.foto.l, "quieta2")}</div><div class="papel secreto fin retrato"><strong>${t().fin}</strong><p>${t().cuenta}</p></div><div class="ab"><div class="bts"><button class="go" data-casa>${t().sigue}</button><button class="seg" data-mandafoto>${t().manda}</button></div></div>`, 4); A.querySelectorAll(".grupo button").forEach(b => { b.disabled = true; }); }
+  function album() { A.dataset.i = "f"; vista(`${arriba()}<div class="esc marco">${grupo(G.foto.l, "quieta2")}</div><div class="papel secreto fin retrato"><strong>${t().fin}</strong><p>${t().cuenta}</p></div><div class="ab"><div class="bts"><button class="go" ${lista() ? "data-noche" : "data-casa"}>${t().sigue}</button><button class="seg" data-mandafoto>${t().manda}</button></div></div>`, 4); A.querySelectorAll(".grupo button").forEach(b => { b.disabled = true; }); }
   // La misma foto como imagen, sin ningún dato de la persona.
   async function manda() {
     const W = 1080, H = 1230, c = document.createElement("canvas"), x = c.getContext("2d"), L = 960, X0 = 60, Y0 = 60, alto = 940; c.width = W; c.height = H; x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.save(); x.beginPath(); x.rect(X0, Y0, L, alto); x.clip();
@@ -34,8 +35,8 @@ export function laFoto({ G, guarda, T, lang, pon, arriba, casa, cabeza, comparte
   // Los atrapados: cada quien con lo que le pusieron. Tocar uno repite su confesión.
   function presos(orden, porque) {
     A.dataset.i = "r"; const P = G.presos ?? {}, n = Object.keys(P).length; for (const k in PUESTO) delete PUESTO[k]; for (const k in P) PUESTO[k] = P[k];
-    vista(`${arriba()}<h1>${t().presos}: ${pon(t().van, { n })}</h1><p class="sub">${n === 12 ? t().todos : t().sub}</p><div class="doce">${orden.map(i => `<button ${i in P ? `data-preso="${i}"` : "disabled"} class="${i in P ? "" : "no"}" style="background:${i in P ? COL[i][0] : "#ffffff14"}">${cara(i, i in P ? "asusta" : "")}<em>${i in P ? T().animales[i].replace(/^(el|la|the) /, "") : t().libre}</em></button>`).join("")}</div><button class="go" data-casa>${T().ui.todos}</button>`, 2, "lista"); viste();
+    vista(`${arriba()}<h1>${t().presos}: ${pon(t().van, { n })}</h1><p class="sub">${n === 12 ? t().todos : t().sub}</p><div class="doce">${orden.map(i => `<button ${i in P ? `data-preso="${i}"` : "disabled"} class="${i in P ? "" : "no"}" style="background:${i in P ? COL[i][0] : "#ffffff14"}">${cara(i, i in P ? "asusta" : "")}${G.dorados?.includes(i) ? `<u></u>` : ""}<em>${i in P ? T().animales[i].replace(/^(el|la|the) /, "") : t().libre}</em></button>`).join("")}</div><button class="go" data-casa>${T().ui.todos}</button>`, 2, "lista"); viste();
     A.querySelectorAll("[data-preso]").forEach(b => b.addEventListener("click", () => { $(".aviso")?.remove(); A.insertAdjacentHTML("beforeend", `<div class="aviso"><p></p></div>`); const v = $(".aviso"); v.firstChild.textContent = porque()[b.dataset.preso]; setTimeout(() => v.remove(), 3500); }));
   }
-  return { final, album, manda, presos, t };
+  return { grupo, final, album, manda, presos, t };
 }
