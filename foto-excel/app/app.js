@@ -218,7 +218,7 @@
       let cambio = "", mejor = null;
       if (d && (!vale() || pocas() || (d.propio && tipo && d.tipos && d.tipos.length && !d.tipos.includes(tipo)))) {
         const antes = { d, desc, mem, m }, sirve = vale(), cerca = cabe(), nuevo = await de(null), otro = ARCHIVO.mejor(S.destinos.filter((x) => !tipo || !x.tipos || !x.tipos.length || x.tipos.includes(tipo)), d, titulos(nuevo), descDe);
-        ({ d, desc, mem, m } = otro ? await de(otro) : nuevo); if (!vale() && otro) ({ d, desc, mem, m } = nuevo); if (!vale()) ({ d, desc, mem, m } = antes); else { cambio = { id: antes.d.id, sirve: sirve && (!antes.d.propio || cerca >= .5) }; elegirDestino(d); }
+        ({ d, desc, mem, m } = otro ? await de(otro) : nuevo); if (!vale() && otro) ({ d, desc, mem, m } = nuevo); if (!vale()) ({ d, desc, mem, m } = antes); else { cambio = { id: antes.d.id, sirve: sirve && (!antes.d.propio || (cerca >= .5 && !(S.tanda && S.tanda.docs))) }; elegirDestino(d); }
       } else if (!d && !op.muestra) mejor = ARCHIVO.mejor(S.destinos.filter((x) => !tipo || !x.tipos || !x.tipos.length || x.tipos.includes(tipo)), null, rotulos(), descDe);
       if (!vale()) { S.sobra = cajas; return nada(); } if (!sigue()) return;
       const hs = cajas.map((b) => Math.hypot(b.q[3][0] - b.q[0][0], b.q[3][1] - b.q[0][1])).sort((a, b) => a - b), med = hs[hs.length >> 1], conf = cajas.reduce((s, b) => s + b.conf, 0) / cajas.length;
@@ -350,7 +350,9 @@
   const listaFilas = (r) => el("div", { class: "filas", id: "lista" }, filasDe(r).map((f, i) => (enTarjeta(r, i) ? tarjetaFila(r, i) : null)).filter(Boolean));
   function pintaFilas(r) { const x = $("tabla").querySelector(".rejilla")?.scrollLeft || 0; $("lista").replaceWith(listaFilas(r)); $("tabla").replaceWith(tablaFilas(r)); const q = $("tabla").querySelector(".rejilla"); if (q) q.scrollLeft = x; sombra(); }
   // 오른쪽에 열이 더 있으면 가장자리에 그림자를 드리운다
-  const sombra = () => { const q = $("tabla")?.querySelector(".rejilla"); if (!q) return; const f = () => $("tabla")?.classList.toggle("mas", q.scrollWidth - q.clientWidth - q.scrollLeft > 6); q.onscroll = f; f(); };
+  const sombra = () => { const q = $("tabla")?.querySelector(".rejilla"); if (!q) return; const f = () => { const mas = q.scrollWidth - q.clientWidth - q.scrollLeft > 6; $("tabla")?.classList.toggle("mas", mas); if (S.r && !S.r.mirada && q.clientWidth && S.r.lado !== !mas && !(S.r.lado && mas && q.scrollLeft)) { S.r.lado = !mas; vio(S.r); } }; q.onscroll = f; f(); };
+  // 끝까지 내려 보았고 오른쪽 열까지 보았으면 비교한 것이다
+  const vio = (r) => { r.mirada = !!r.abajo && r.lado !== false; if ($("b-guardar")) cuentaPie(r); };
   const recien = (e) => { e && e.classList.add("recien"); try { navigator.vibrate && navigator.vibrate(12); } catch { /* 진동이 없는 기기 */ } };
   const ira = (e, b) => e && e.scrollIntoView({ block: b, behavior: quieto() ? "auto" : "smooth" });
   // 다음에 볼 곳: 물어볼 것, 의심되는 줄, 마지막으로 표 전체
@@ -376,19 +378,20 @@
   }
   const pintaAvisos = (r) => $("avisos")?.replaceWith(avisos(r));
   // 표 끝까지 한 번은 눈에 들어와야 저장 버튼이 된다
-  const fondo = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting && S.r && $("fondo") === e.target) { fondo.disconnect(); S.r.mirada = true; cuentaPie(S.r); } }, { rootMargin: "0px 0px -70px" });
+  const fondo = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting && S.r && $("fondo") === e.target) { fondo.disconnect(); S.r.abajo = true; vio(S.r); } }, { rootMargin: "0px 0px -70px" });
   // 끝으로 건너뛰지 않고 한 화면씩 내려간다. 모든 줄이 눈앞을 지나가야 한다
   const bajaUno = () => scrollBy({ top: Math.max(160, innerHeight - 56 - $("pie").offsetHeight - 110), behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+  const alLado = () => { const q = $("tabla")?.querySelector(".rejilla"); if (!q) return; ira($("tabla"), $("tabla").offsetHeight < innerHeight * .6 ? "center" : "start"); q.scrollBy({ left: Math.max(120, q.clientWidth * .7), behavior: quieto() ? "auto" : "smooth" }); };
   function cuentaPie(r) {
     const n = faltan(r), k = filasDe(r).length; let b = $("b-guardar"); if (!b) { b = el("button", { id: "b-guardar", class: "gran" }); pieCon(b); }
     const antes = b.dataset.paso; // 다른 말이 적혀 있던 자리가 저장 버튼으로 바뀌는 순간에 누른 것은 저장이 아니다
-    b.onclick = () => (faltan(r) ? siguiente(r) : !r.mirada ? bajaUno() : guardar(r)); b.dataset.paso = n ? "duda" : r.mirada ? "listo" : "mirar"; if (b.dataset.paso !== "listo") r.pausa = 0; else if (antes && antes !== "listo") { r.pausa = Date.now() + 700; setTimeout(() => { if (S.r === r && $("b-guardar")) cuentaPie(r); }, 720); } b.disabled = !k || Date.now() < (r.pausa || 0); b.textContent = n ? t("quedan", { n }) : t(r.mirada ? "guardarN" : "compararN", { n: k });
+    b.onclick = () => (faltan(r) ? siguiente(r) : !r.mirada ? (r.abajo ? alLado() : bajaUno()) : guardar(r)); b.dataset.paso = n ? "duda" : r.mirada ? "listo" : "mirar"; if (b.dataset.paso !== "listo") r.pausa = 0; else if (antes && antes !== "listo") { r.pausa = Date.now() + 700; setTimeout(() => { if (S.r === r && $("b-guardar")) cuentaPie(r); }, 720); } b.disabled = !k || Date.now() < (r.pausa || 0); b.textContent = n ? t("quedan", { n }) : t(r.mirada ? "guardarN" : r.abajo ? "verLado" : "compararN", { n: k });
   }
   // 서류에는 있는데 쓰던 엑셀에는 자리가 없는 값. 답을 들어야 저장한다. 한 번 "없이 계속"을 고르면 그 엑셀에서는 다시 묻지 않는다
   // 엑셀이 수식으로 계산하는 열("Total" = 수량 x 단가)은 빠진 열이 아니다
   const conFormula = (r, h) => r.desc.columns.some((c) => c.type === "formula" && TABLA.labelScore(h.label, c, {}) >= .8);
   function sinLugar(r) {
-    if (!r.destino || r.desc.nuevo) return []; if (r.lugares) return r.lugares; const L = r.m.header.filter((h) => !h.col && !conFormula(r, h) && h.label && TABLA.concept(h.label) !== "seq" && (h.sample || []).length && /\p{L}{2}|\d/u.test(h.label)).map((h) => h.label);
+    if (!r.destino || r.desc.nuevo) return []; if (r.lugares) return r.lugares; const L = r.m.header.filter((h) => !h.col && !conFormula(r, h) && h.label && TABLA.concept(h.label) !== "seq" && (h.sample || []).length && /\p{L}/u.test(h.label)).map((h) => h.label);
     if (!r.cols.some((c) => c.type === "date" || TABLA.concept(c.name) === "date") && r.cajas.some((c) => TABLA.findDate(c.text))) L.push(t("fechaDoc"));
     // 제목 줄이 없는 영수증이나 "이름: 값" 서류도 자리가 없는 값을 말해 준다. 조용히 빠지면 안 된다
     try {
@@ -418,9 +421,9 @@
   // 새 엑셀: 표 위에 적힌 다른 항목(담당자, 교대)도 열로 넣을 수 있게 한다
   function tambien(r) {
     if (r.destino || r.muestra || !r.desc.nuevo) return null; const L = (r.mas ??= TABLA.rotulos(r.cajas, r.desc)); if (!L.length) return null;
-    return el("p", { class: "tambien" }, el("span", { textContent: t("tambien", { l: L.join(", ") }) + " " }), el("button", { id: "b-mas", class: "plano", textContent: t("agregarMas"), onclick: () => { const c0 = Math.max(...r.desc.columns.map((c) => c.c)); r.desc.columns.push(...L.map((name, i) => ({ c: c0 + 1 + i, name, type: "text" }))); rehacer(r); } }));
+    return el("p", { class: "tambien" }, el("span", { textContent: t("tambien", { l: L.join(", ") }) + " " }), el("button", { id: "b-mas", class: "plano", textContent: t("agregarMas"), onclick: () => { const c0 = Math.max(...r.desc.columns.map((c) => c.c)); r.desc.columns.push(...L.map((name, i) => ({ c: c0 + 1 + i, name, type: r.m.pie?.some((x) => TABLA.tight(x.nombre) === TABLA.tight(name)) ? "number" : "text" }))); rehacer(r); } }));
   }
-  function rehacer(r) { const m = TABLA.map(r.cajas, r.desc, r.mem); if (!m.rows.length) return; const n = nuevaRevision({ m, desc: r.desc, cajas: r.cajas, mem: r.mem, destino: r.destino, muestra: r.muestra, pega: r.pega }); if (r.m.rows.length === m.rows.length) r.m.rows.forEach((f, i) => { for (const c of n.cols) { const x = f[c.c]; if (x && (x.tocado || x.seguro) && n.m.rows[i][c.c]) n.m.rows[i][c.c] = x; } }); revisa(n); S.r = n; guardarBorrador(); revisar(); }
+  function rehacer(r) { const m = TABLA.map(r.cajas, r.desc, r.mem); if (!m.rows.length) return; if (S.foto && !r.muestra) blancos(m, r.desc.columns); const n = nuevaRevision({ m, desc: r.desc, cajas: r.cajas, mem: r.mem, destino: r.destino, muestra: r.muestra, pega: r.pega }); if (r.m.rows.length === m.rows.length) r.m.rows.forEach((f, i) => { for (const c of n.cols) { const x = f[c.c]; if (x && (x.tocado || x.seguro) && n.m.rows[i][c.c]) n.m.rows[i][c.c] = x; } }); revisa(n); S.r = n; guardarBorrador(); revisar(); }
   // PC: 사진을 왼쪽에 붙여 두고, 표의 줄에 마우스를 올리면 사진의 그 자리를 표시한다
   function ladoFoto(r) {
     if (!S.foto || innerWidth < 1000) return null; const c = mini(S.foto), ns = "http://www.w3.org/2000/svg", luz = document.createElementNS(ns, "svg"), poli = document.createElementNS(ns, "polygon"); luz.setAttribute("viewBox", `0 0 ${S.foto.width} ${S.foto.height}`); luz.append(poli);
@@ -428,7 +431,7 @@
     return el("aside", { class: "lado" }, el("button", { "aria-label": t("verFoto"), onclick: () => verFoto() }, el("div", { class: "hoja-foto" }, c, luz)));
   }
   vista.addEventListener("pointerover", (e) => { const f = e.target.closest?.("[id^=fila-]"); if (f && S.marcar && $("lista") && S.r && S.r.abierta === null) S.marcar(+f.id.slice(5)); });
-  function pintaTodo(r) { const y = scrollY; revisar(); scrollTo(0, y); }
+  function pintaTodo(r) { const y = scrollY, a = $("mapa")?.open; revisar(); if (a && $("mapa")) $("mapa").open = true; scrollTo(0, y); }
   function revisar() {
     const r = S.r; S.donde = revisar; atras(() => { clearTimeout(borradorT); Promise.resolve(guardarBorrador(true)).then(leerBorrador).then(inicio); });
     const vacias = r.cols.filter((c) => esVacia(r, c)), mejor = r.mejor && S.destinos.find((x) => x.id === r.mejor), L = preguntaLugar(r), puede = L.length && r.destino.tipo !== "pc" && r.destino.bytes && !r.desc.table;
