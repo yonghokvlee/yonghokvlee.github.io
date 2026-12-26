@@ -22,7 +22,7 @@ export function mezclilla(lado = 256, { base, pana } = { base: [31, 52, 88] }) {
   for (let y = 0; y < lado; y++) for (let x = 0; x < lado; x++) {
     const k = (x + y * 2) & 7, sarga = pana ? Math.sin((x & 15) / 16 * Math.PI) * 24 - 15 : k < 3 ? 13 : k === 3 ? 4 : -5;
     const v = sarga + (pana ? 0 : col[x]) + fil[y] + (az() - 0.5) * 12, i = (y * lado + x) * 4;
-    d[i] = base[0] + v * 0.9; d[i + 1] = base[1] + v; d[i + 2] = base[2] + v * 1.1; d[i + 3] = 255;
+    d[i] = base[0] + v * 0.6; d[i + 1] = base[1] + v * 0.6; d[i + 2] = base[2] + v * 0.6; d[i + 3] = 255;
   }
   g.putImageData(im, 0, 0); return c;
 }
@@ -34,13 +34,12 @@ function camino(g, pts, a, b) {
   g.moveTo(...en(a)); for (let i = Math.floor(a) + 1; i < b; i++) g.lineTo(pts[i][0], pts[i][1]); g.lineTo(...en(b));
 }
 
-function torcido(g, pts, a, b, w) {
-  g.beginPath();
-  const m = w / 2 - 1.1, k = w * 0.2;
-  for (let i = Math.max(1, Math.ceil(a)); i < Math.min(pts.length - 1, b); i++) {
-    const tx = pts[i + 1][0] - pts[i - 1][0], ty = pts[i + 1][1] - pts[i - 1][1], l = Math.sqrt(tx * tx + ty * ty) || 1, ux = tx / l, uy = ty / l;
-    g.moveTo(pts[i][0] - uy * m - ux * k, pts[i][1] + ux * m - uy * k);
-    g.quadraticCurveTo(pts[i][0] + ux * 1.2, pts[i][1] + uy * 1.2, pts[i][0] + uy * m + ux * k, pts[i][1] - ux * m + uy * k);
+/** Puntos en V a lo largo del cordón, como los de los peluches. */
+function puntos(g, pts, a, b, w) {
+  const m = w * 0.33, k = w * 0.19, j = pts.length >> 1, s = Math.max(1, Math.round((w * 0.44) / (Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]) || 1)));
+  g.beginPath(); for (let i = Math.max(1, Math.ceil(a / s) * s); i < Math.min(pts.length - 1, b); i += s) {
+    const tx = pts[i + 1][0] - pts[i - 1][0], ty = pts[i + 1][1] - pts[i - 1][1], l = Math.sqrt(tx * tx + ty * ty) || 1, ux = tx / l, uy = ty / l, [x, y] = pts[i];
+    for (const d of [1, -1]) { g.moveTo(x - uy * m * d - ux * k, y + ux * m * d - uy * k); g.lineTo(x - uy * w * 0.13 * d + ux * k, y + ux * w * 0.13 * d + uy * k); }
   }
 }
 
@@ -48,12 +47,10 @@ function torcido(g, pts, a, b, w) {
 export function hebra(g, pts, a, b, t, w = GROSOR, { sombra = [1.5, 3], tope = 'round', brillo = 0, alfa = 0.4 } = {}) {
   if (b - a < 0.05) return;
   g.lineJoin = 'round'; g.lineCap = tope;
-  if (sombra) { g.save(); g.translate(...sombra); camino(g, pts, a, b); g.strokeStyle = `rgba(5,11,26,${alfa})`; g.lineWidth = w + 1; g.stroke(); g.restore(); }
+  if (sombra) { g.save(); g.translate(...sombra); camino(g, pts, a, b); g.strokeStyle = `rgba(75,40,95,${alfa * 0.8})`; g.lineWidth = w + 1; g.stroke(); g.restore(); }
   camino(g, pts, a, b);
-  g.strokeStyle = t.oscuro; g.lineWidth = w; g.stroke();
-  g.strokeStyle = t.base; g.lineWidth = w - 2.2; g.stroke();
-  g.save(); g.translate(-w * 0.1, -w * 0.15); g.strokeStyle = t.claro; g.globalAlpha = 0.55; g.lineWidth = w * 0.26; g.stroke(); g.restore();
-  torcido(g, pts, a, b, w); g.lineCap = 'round'; g.strokeStyle = t.oscuro; g.globalAlpha = 0.5; g.lineWidth = w * 0.1; g.stroke(); g.globalAlpha = 1;
+  g.strokeStyle = t.oscuro; g.lineWidth = w; g.stroke(); g.strokeStyle = t.base; g.globalAlpha = 0.45; g.lineWidth = w - 2; g.stroke(); g.globalAlpha = 1;
+  puntos(g, pts, a, b, w); g.lineCap = 'round'; g.strokeStyle = t.base; g.lineWidth = w * 0.31; g.stroke(); g.save(); g.translate(-w * 0.035, -w * 0.055); g.strokeStyle = t.claro; g.globalAlpha = 0.6; g.lineWidth = w * 0.13; g.stroke(); g.restore();
   if (brillo > 0) { camino(g, pts, a, b); g.globalAlpha = brillo; g.strokeStyle = '#fff'; g.lineWidth = w + 1; g.stroke(); g.globalAlpha = 1; }
 }
 
@@ -61,7 +58,7 @@ const HOYOS = [[[-1, -1], [1, -1], [1, 1], [-1, 1]], [[-1, 0], [1, 0]], [[0, -1.
 /** Botón: cada color tiene su propio patrón de hoyos, para no depender solo del color. */
 export function boton(g, x, y, r, c) {
   const t = tono(c);
-  g.fillStyle = 'rgba(5,11,26,.45)'; g.beginPath(); g.arc(x + 1.5, y + 3, r, 0, 7); g.fill();
+  g.fillStyle = 'rgba(75,40,95,.45)'; g.beginPath(); g.arc(x + 1.5, y + 3, r, 0, 7); g.fill();
   g.fillStyle = t.oscuro; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
   g.fillStyle = t.base; g.beginPath(); g.arc(x, y - 0.8, r - 0.8, 0, 7); g.fill();
   g.strokeStyle = t.claro; g.globalAlpha = 0.8; g.lineWidth = r * 0.1; g.beginPath(); g.arc(x, y - 0.8, r * 0.72, 0, 7); g.stroke(); g.globalAlpha = 1;
@@ -70,7 +67,7 @@ export function boton(g, x, y, r, c) {
 
 export function alfiler(g, x, y, c, r = 8.5) {
   const t = tono(c); g.lineCap = 'round';
-  g.strokeStyle = 'rgba(5,11,26,.4)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x - 12, y + 16); g.lineTo(x + 14, y - 12); g.stroke();
+  g.strokeStyle = 'rgba(75,40,95,.4)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x - 12, y + 16); g.lineTo(x + 14, y - 12); g.stroke();
   g.strokeStyle = '#E4E9F0'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 13, y + 13); g.lineTo(x + 13, y - 15); g.stroke();
   g.lineWidth = 3; g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(x - 13, y + 13); g.lineTo(x - 8, y + 7.5); g.stroke();
   boton(g, x + 14, y - 16, r + 1.5, c);
@@ -79,7 +76,7 @@ export function alfiler(g, x, y, c, r = 8.5) {
 /** Carrete de madera visto de frente. lleno 0..1, giro en radianes. */
 export function carrete(g, x, y, h, c, lleno, giro = 0) {
   const u = h / 100, d = dibujo('madera');
-  g.fillStyle = 'rgba(5,11,26,.4)'; g.beginPath(); g.ellipse(x + 2 * u, y + 52 * u, 38 * u, 7 * u, 0, 0, 7); g.fill();
+  g.fillStyle = 'rgba(75,40,95,.4)'; g.beginPath(); g.ellipse(x + 2 * u, y + 52 * u, 38 * u, 7 * u, 0, 0, 7); g.fill();
   g.drawImage(d, x - 40 * u, y - 56 * u, 80 * u, 112 * u);
   if (c === null || lleno <= 0) return;
   // El hilo engorda al llenarse; correr la imagen una vuelta (6 unidades) hace que gire.
@@ -89,12 +86,12 @@ export function carrete(g, x, y, h, c, lleno, giro = 0) {
 
 export function pespunte(g, x0, y0, x1, y1, w = 2.4) {
   g.save(); g.lineCap = 'round'; g.setLineDash([8, 6]);
-  g.strokeStyle = 'rgba(5,11,26,.5)'; g.lineWidth = w; g.beginPath(); g.moveTo(x0 + 0.5, y0 + 1.6); g.lineTo(x1 + 0.5, y1 + 1.6); g.stroke();
-  g.strokeStyle = '#E8933A'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore();
+  g.strokeStyle = 'rgba(75,40,95,.5)'; g.lineWidth = w; g.beginPath(); g.moveTo(x0 + 0.5, y0 + 1.6); g.lineTo(x1 + 0.5, y1 + 1.6); g.stroke();
+  g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore();
 }
 export function remache(g, x, y, r = 6) {
   const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.4, r * 0.1, x, y, r); gr.addColorStop(0, '#F9CFA4'); gr.addColorStop(0.55, '#C47B45'); gr.addColorStop(1, '#6E3A18');
-  g.fillStyle = 'rgba(5,11,26,.5)'; g.beginPath(); g.arc(x + 0.8, y + 1.8, r + 0.6, 0, 7); g.fill();
+  g.fillStyle = 'rgba(75,40,95,.5)'; g.beginPath(); g.arc(x + 0.8, y + 1.8, r + 0.6, 0, 7); g.fill();
   g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
   g.fillStyle = 'rgba(60,28,8,.6)'; g.beginPath(); g.arc(x, y, r * 0.28, 0, 7); g.fill();
 }
@@ -103,13 +100,13 @@ export function remache(g, x, y, r = 6) {
 export function encima(g, pts, centro, medio, desde, t, w = GROSOR, brillo = 0) {
   const a = Math.max(desde, centro - medio), b = Math.min(pts.length - 1, centro + medio), k = medio * 0.62;
   if (b <= a) return;
-  if (centro - k > a) { camino(g, pts, centro - k, Math.min(b, centro + k)); g.lineCap = 'butt'; g.strokeStyle = 'rgba(5,11,26,.22)'; g.lineWidth = w * 1.62; g.stroke(); g.lineWidth = w * 1.34; g.stroke(); g.strokeStyle = t.oscuro; g.globalAlpha = 0.9; g.lineWidth = w * 1.2; g.stroke(); g.globalAlpha = 1; }
+  if (centro - k > a) { camino(g, pts, centro - k, Math.min(b, centro + k)); g.lineCap = 'butt'; g.strokeStyle = 'rgba(75,40,95,.22)'; g.lineWidth = w * 1.62; g.stroke(); g.lineWidth = w * 1.34; g.stroke(); g.strokeStyle = t.oscuro; g.globalAlpha = 0.45; g.lineWidth = w * 1.1; g.stroke(); g.globalAlpha = 1; }
   hebra(g, pts, a, b, t, w, { sombra: null, tope: 'butt', brillo });
 }
 
 /** Dedal, la gata del taller, dormida (sueno 1) o despierta (sueno 0). Centro x,y; mide unas 60 unidades. */
 export function gata(g, x, y, { e = 1, t = 0, sueno = 1, mira = 1 } = {}) {
   const r = 1 + Math.sin(t * 1.9) * 0.022 * sueno, k = 0.88 * e;
-  g.save(); g.translate(x, y); g.fillStyle = 'rgba(5,11,26,.36)'; g.beginPath(); g.ellipse(3 * e, 6 * e, 32 * e, 24 * e, 0, 0, 7); g.fill();
-  g.scale(k * r * mira, k * r); g.drawImage(dibujo(sueno ? 'dormida' : 'despierta'), -47, -37, 88, 72); g.restore();
+  g.save(); g.translate(x, y); g.fillStyle = 'rgba(75,40,95,.36)'; g.beginPath(); g.ellipse(3 * e, 6 * e, 32 * e, 24 * e, 0, 0, 7); g.fill();
+  g.scale(k * r * mira, k * r); g.drawImage(dibujo(sueno ? 'dormida' : 'despierta'), -46, -39, 92, 75); g.restore();
 }

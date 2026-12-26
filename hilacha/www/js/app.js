@@ -57,8 +57,8 @@ function medir() {
   esc = Math.min((W - 6) / (x1 - x0), libre / (y1 - y0), 1.6); ox = W / 2 - ((x0 + x1) / 2) * esc; cy = arriba + libre / 2; oy = cy - ((y0 + y1) / 2) * esc;
   const lugar = J && J.idx !== null ? capDe(J.idx) : null, tile = mezclilla(256, (lugar || CAPS[0]).tela); fondo = document.createElement('canvas'); fondo.width = tela.width; fondo.height = tela.height;
   const f = fondo.getContext('2d'); f.fillStyle = f.createPattern(tile, 'repeat'); f.scale(dpr / 2, dpr / 2); f.fillRect(0, 0, W * 2, H * 2); f.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const luz = f.createRadialGradient(W * 0.4, H * 0.42, 0, W * 0.4, H * 0.42, Math.max(W, H) * 0.75); luz.addColorStop(0, 'rgba(150,185,235,.20)'); luz.addColorStop(0.5, 'rgba(80,120,180,.04)'); luz.addColorStop(1, 'rgba(6,12,28,.42)');
-  f.fillStyle = luz; f.fillRect(0, 0, W, H);
+  const luz = f.createRadialGradient(W * 0.4, H * 0.42, 0, W * 0.4, H * 0.42, Math.max(W, H) * 0.75); luz.addColorStop(0, 'rgba(255,255,255,.45)'); luz.addColorStop(0.5, 'rgba(255,255,255,.1)'); luz.addColorStop(1, 'rgba(255,255,255,0)');
+  f.fillStyle = luz; f.fillRect(0, 0, W, H); const baja = f.createLinearGradient(0, H * 0.35, 0, H); baja.addColorStop(0, 'rgba(255,214,230,0)'); baja.addColorStop(1, 'rgba(255,214,230,.3)'); f.fillStyle = baja; f.fillRect(0, 0, W, H);
   sucio = true;
 }
 /** Donde empieza la mesa: debajo de la prenda y del renglón de la meta. */
@@ -236,10 +236,10 @@ const conNumeros = () => J.idx !== null ? J.idx > 0 && J.idx < 10 : J.dia >= 100
 /** La meta en palabras y con un botón por hilo: se van llenando con los que ya esperan. */
 function pintarMeta() {
   if (!J.meta || J.fin || J.idx === 0 || $('.aviso')) return; const u = J.logroT ?? 1; if (u < 1) { J.logroT = Math.min(1, u + 0.03); sucio = true; }
-  const px = W < 350 ? 17 : 20, r = 6.5, paso = 18, van = J.logro || J.golpeT < 2 ? J.meta : J.maxVale > 1 ? Math.min(J.meta, J.maxVale) : 0, txt = t('meta', { n: J.meta }); g.font = `700 ${px}px Zilla, Hahm, serif`;
+  const px = W < 350 ? 17 : 20, r = 6.5, paso = 18, van = J.logro || J.golpeT < 2 ? J.meta : J.maxVale > 1 ? Math.min(J.meta, J.maxVale) : 0, txt = t('meta', { n: J.meta }); g.font = `700 ${px}px Bola`;
   const a = g.measureText(txt).width, w = a + 14 + J.meta * paso, x = -w / 2; g.save(); g.translate(W / 2, mesaY() - 17); const e = 1 + (u < 1 ? Math.sin(u * Math.PI) * 0.25 : 0); g.scale(e, e);
-  g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = J.logro ? '#FFC93C' : '#F3EEDF'; g.fillText(txt, x, 1);
-  for (let k = 0; k < J.meta; k++) { const X = x + a + 14 + paso * (k + 0.5); g.beginPath(); g.arc(X, 0, r, 0, 7); if (k < van) { g.fillStyle = '#FFC93C'; g.fill(); } g.lineWidth = 1.6; g.setLineDash(k < van ? [] : [3, 2.4]); g.strokeStyle = k < van ? '#A8540A' : 'rgba(243,238,223,.75)'; g.stroke(); }
+  g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = J.logro ? '#C2366B' : '#4b2f5c'; g.fillText(txt, x, 1);
+  for (let k = 0; k < J.meta; k++) { const X = x + a + 14 + paso * (k + 0.5); g.beginPath(); g.arc(X, 0, r, 0, 7); if (k < van) { g.fillStyle = '#FFC93C'; g.fill(); } g.lineWidth = 1.6; g.setLineDash(k < van ? [] : [3, 2.4]); g.strokeStyle = k < van ? '#A8540A' : 'rgba(75,47,92,.5)'; g.stroke(); }
   g.setLineDash([]); g.textBaseline = 'alphabetic'; g.restore();
 }
 /** Pelusas de hilo que saltan: al salir un hilo y, en grande, al terminar la prenda. */
@@ -253,7 +253,7 @@ function pintarCombo() {
   const { n, t: u, c } = J.combo, e = Math.min(1, u / 0.16), esca = 0.5 + 0.5 * e + Math.sin(e * Math.PI) * 0.35, px = Math.min(150, 58 + n * 13), k = tono(c === 2 ? 1 : c), y = cy;
   g.save(); g.globalAlpha = Math.min(1, (1 - u) * 3); g.translate(W / 2, y); g.rotate(-0.07); g.scale(esca, esca);
   if (n > 2) { g.strokeStyle = '#FFE27A'; g.lineCap = 'round'; g.lineWidth = 6; for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6, q = px * (0.85 + u * 0.7); g.beginPath(); g.moveTo(Math.cos(a) * q, Math.sin(a) * q); g.lineTo(Math.cos(a) * (q + 18), Math.sin(a) * (q + 18)); g.stroke(); } }
-  g.font = `700 ${px}px Zilla`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#101a30'; g.lineWidth = 16; g.strokeText('×' + n, 0, 4); g.strokeStyle = k.oscuro; g.lineWidth = 7; g.strokeText('×' + n, 0, 0); g.fillStyle = '#FFF6DC'; g.fillText('×' + n, 0, 0); g.restore();
+  g.font = `700 ${px}px Bola`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#4b2f5c'; g.lineWidth = 16; g.strokeText('×' + n, 0, 4); g.strokeStyle = k.oscuro; g.lineWidth = 7; g.strokeText('×' + n, 0, 0); g.fillStyle = '#FFF6DC'; g.fillText('×' + n, 0, 0); g.restore();
 }
 function destapar() { J.tapado = false; for (const b of capa.querySelectorAll('.tarda button')) b.disabled = false; $('.tarda')?.classList.remove('tarda'); }
 function atascado() {
@@ -301,7 +301,7 @@ const enCosa = (h) => { const v = J.tiron[h.id]; if (v !== undefined) return Mat
 const brilloDe = (h) => Math.max(0, J.sugerido === h.id ? 0.25 + 0.25 * Math.sin(reloj * 6) : (J.brillo[h.id] || 0) * 0.75);
 function cajaDe(h, a, b, m = 24) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const n = h.pts.length - 1; for (let i = Math.max(0, Math.floor(a / PASO)); i <= Math.min(n, Math.ceil(b / PASO)); i++) { const [x, y] = h.pts[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return [x0 - m, y0 - m, x1 + m, y1 + m]; }
 /** Donde se cruzan dos hilos del mismo color, una orilla oscura dice cuál va encima. */
-function bordear(c, pts, i, desde, t) { const a = Math.max(Math.ceil(desde), Math.round(i) - 4), b = Math.min(pts.length - 1, Math.round(i) + 4); if (b - a < 2) return; c.save(); c.beginPath(); for (let k = a; k <= b; k++) c.lineTo(pts[k][0], pts[k][1]); c.lineCap = 'butt'; c.lineJoin = 'round'; c.strokeStyle = t.oscuro; c.lineWidth = GROSOR + 4; c.stroke(); c.strokeStyle = 'rgba(5,11,26,.35)'; c.stroke(); c.restore(); }
+function bordear(c, pts, i, desde, t) { const a = Math.max(Math.ceil(desde), Math.round(i) - 4), b = Math.min(pts.length - 1, Math.round(i) + 4); if (b - a < 2) return; c.save(); c.beginPath(); for (let k = a; k <= b; k++) c.lineTo(pts[k][0], pts[k][1]); c.lineCap = 'butt'; c.lineJoin = 'round'; c.strokeStyle = t.oscuro; c.lineWidth = GROSOR + 4; c.stroke(); c.strokeStyle = 'rgba(75,40,95,0.19)'; c.stroke(); c.restore(); }
 function pintarZona(c, z) {
   const { n } = J, dentro = (p, m = 0) => !z || (p[0] > z[0] - m && p[0] < z[2] + m && p[1] > z[1] - m && p[1] < z[3] + m);
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
@@ -309,7 +309,7 @@ function pintarZona(c, z) {
   else c.clearRect(0, 0, capaT.width, capaT.height);
   c.setTransform(dpr * esc, 0, 0, dpr * esc, ox * dpr, oy * dpr);
   const tramos = (h) => { const a = J.vis[h.id] / PASO, N = h.pts.length - 1; if (!z) return [[a, N]]; const t = []; let ini = null; for (let i = Math.floor(a); i <= N; i++) { const d = dentro(h.pts[i], 26); if (d && ini === null) ini = Math.max(a, i); if (!d && ini !== null) { t.push([ini, i]); ini = null; } } if (ini !== null) t.push([ini, N]); return t; };
-  for (const h of n.hilos) if (J.vis[h.id] < h.largo && dentro(h.pts.at(-1), 30)) { const f = h.pts.at(-1); c.fillStyle = 'rgba(5,11,26,.28)'; c.beginPath(); c.arc(f[0], f[1] + 2, 13, 0, 7); c.fill(); }
+  for (const h of n.hilos) if (J.vis[h.id] < h.largo && dentro(h.pts.at(-1), 30)) { const f = h.pts.at(-1); c.fillStyle = 'rgba(75,40,95,0.15)'; c.beginPath(); c.arc(f[0], f[1] + 2, 13, 0, 7); c.fill(); }
   for (const h of n.hilos) if (J.vis[h.id] < h.largo) { const e = enCosa(h); c.save(); if (e) c.translate(e, e * 0.4); for (const [a, b] of tramos(h)) hebra(c, h.pts, a, b, tono(CH(h)), GROSOR, { brillo: brilloDe(h) }); c.restore(); }
   for (const [a, sa, b, sb] of n.nivel.x) if (J.vis[a] <= sa + 12 && J.vis[b] < sb + 12 && dentro(punto(n.hilos[a], sa), 30)) { if (n.hilos[a].color === n.hilos[b].color) bordear(c, n.hilos[a].pts, sa / PASO, J.vis[a] / PASO, tono(CH(n.hilos[a]))); encima(c, n.hilos[a].pts, sa / PASO, 4, J.vis[a] / PASO, tono(CH(n.hilos[a])), GROSOR, brilloDe(n.hilos[a])); }
   for (const h of n.hilos) if (J.vis[h.id] < h.largo && dentro(h.pts.at(-1), 30)) { const f = h.pts.at(-1); boton(c, f[0], f[1], 11.5, CH(h)); }
@@ -331,7 +331,7 @@ function repararCapa() {
 /** Signos de interrogación sobre los colores escondidos y estrellas que corren por el hilo dorado. */
 function pintarSorpresas() {
   if (J.entrada !== null) return; const { n } = J; g.textAlign = 'center'; g.textBaseline = 'middle';
-  for (const k in J.oculto) { const h = n.hilos[k], p = punto(h, (J.vis[k] + h.largo) / 2); g.fillStyle = 'rgba(5,11,26,.45)'; g.beginPath(); g.arc(p[0] + 1, p[1] + 3, 14, 0, 7); g.fill(); g.fillStyle = '#4C586D'; g.beginPath(); g.arc(p[0], p[1], 13.5, 0, 7); g.fill(); g.strokeStyle = '#F3EEE2'; g.lineWidth = 1.6; g.setLineDash([3, 2.4]); g.beginPath(); g.arc(p[0], p[1], 10.5, 0, 7); g.stroke(); g.setLineDash([]); g.fillStyle = '#fff'; g.font = '700 18px Zilla'; g.fillText('?', p[0], p[1] + 1); }
+  for (const k in J.oculto) { const h = n.hilos[k], p = punto(h, (J.vis[k] + h.largo) / 2); g.fillStyle = 'rgba(75,40,95,0.25)'; g.beginPath(); g.arc(p[0] + 1, p[1] + 3, 14, 0, 7); g.fill(); g.fillStyle = '#4C586D'; g.beginPath(); g.arc(p[0], p[1], 13.5, 0, 7); g.fill(); g.strokeStyle = '#F3EEE2'; g.lineWidth = 1.6; g.setLineDash([3, 2.4]); g.beginPath(); g.arc(p[0], p[1], 10.5, 0, 7); g.stroke(); g.setLineDash([]); g.fillStyle = '#fff'; g.font = '700 18px Bola'; g.fillText('?', p[0], p[1] + 1); }
   g.textBaseline = 'alphabetic';
   const o = J.oro; if (o === null || J.oroRoto || J.vis[o] >= n.hilos[o].largo) return;
   const h = n.hilos[o]; for (let s = h.largo - 26, k = 0; s > J.vis[o] + 12; s -= 44, k++) { const p = punto(h, s), r = 7.5 + (quieto ? 0 : Math.sin(reloj * 4 + k * 1.3) * 2); g.beginPath(); for (let q = 0; q < 8; q++) { const a = (q * Math.PI) / 4, R = q % 2 ? r * 0.38 : r; g[q ? 'lineTo' : 'moveTo'](p[0] + Math.sin(a) * R, p[1] - Math.cos(a) * R); } g.closePath(); g.strokeStyle = '#5a3a00'; g.lineWidth = 2.6; g.lineJoin = 'round'; g.stroke(); g.fillStyle = '#FFE27A'; g.fill(); }
@@ -342,30 +342,30 @@ function pintarNudo() {
   for (const h of n.hilos) if (J.vis[h.id] < h.largo && !J.corre[h.id]) puntaSuelta(h, J.vis[h.id], brilloDe(h));
   if (J.gata && J.gata.ida < 3) {
     const [i, s, N] = n.gato, G = J.gata, p = punto(n.hilos[i], s), q = Math.max(0, G.ida - 0.45);
-    if (!G.ida) { gata(g, p[0], p[1], { e: 0.92, t: reloj }); const f = Math.max(1, N - salidos(n, J.vis)); g.fillStyle = '#13213b'; g.beginPath(); g.arc(p[0] + 25, p[1] - 19, 12, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#fff'; g.font = '700 16px Zilla'; g.textAlign = 'center'; g.fillText(f, p[0] + 25, p[1] - 13.5); }
+    if (!G.ida) { gata(g, p[0], p[1], { e: 0.92, t: reloj }); const f = Math.max(1, N - salidos(n, J.vis)); g.fillStyle = '#4b2f5c'; g.beginPath(); g.arc(p[0] + 25, p[1] - 19, 12, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#fff'; g.font = '700 16px Bola'; g.textAlign = 'center'; g.fillText(f, p[0] + 25, p[1] - 13.5); }
     else { const d = p[0] > ANCHO / 2 ? 1 : -1; gata(g, p[0] + d * q * 330, p[1] - Math.abs(Math.sin(q * 9)) * 34, { e: 0.92, t: reloj, sueno: 0, mira: -d }); }
   }
   pintarSorpresas();
-  if (J.sugerido !== null && J.plan) [...J.sit].reverse().forEach((p, r) => { const k = J.plan.length - r; g.fillStyle = 'rgba(5,11,26,.45)'; g.beginPath(); g.arc(p[0] + 1, p[1] + 3, 15, 0, 7); g.fill(); g.fillStyle = k === 1 ? '#fff' : '#c9d2e0'; g.beginPath(); g.arc(p[0], p[1], 14, 0, 7); g.fill(); g.fillStyle = '#13213b'; g.font = '700 19px Zilla'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(k, p[0], p[1] + 1); g.textBaseline = 'alphabetic'; });
+  if (J.sugerido !== null && J.plan) [...J.sit].reverse().forEach((p, r) => { const k = J.plan.length - r; g.fillStyle = 'rgba(75,40,95,0.25)'; g.beginPath(); g.arc(p[0] + 1, p[1] + 3, 15, 0, 7); g.fill(); g.fillStyle = k === 1 ? '#fff' : '#c9d2e0'; g.beginPath(); g.arc(p[0], p[1], 14, 0, 7); g.fill(); g.fillStyle = '#4b2f5c'; g.font = '700 19px Bola'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(k, p[0], p[1] + 1); g.textBaseline = 'alphabetic'; });
   if (!J.fin && J.entrada === null && conNumeros()) for (const k in J.vale) if (J.vale[k] > 1 && !(J.sugerido !== null && J.plan?.includes(+k)) && !(J.guia === +k && !guion())) {
     // Etiqueta de la punta: crece con cada hilo que queda esperando.
     const h = n.hilos[k], a = punto(h, J.vis[k]), b = punto(h, Math.min(h.largo, J.vis[k] + 10)), d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, v = J.vale[k], lista = v >= J.meta, u = J.sube[k] ?? 1, e = (1 + (u < 0.45 ? Math.sin((u / 0.45) * Math.PI) * 0.5 : 0)) * (lista && !quieto ? 1 + Math.sin(reloj * 7) * 0.06 : 1), R = 17 + Math.min(v, 7) * 1.7;
     const tapaY = (yMuelle - oy) / esc - R - 5, techo = (mesaY() - 2 - oy) / esc + R; let y = a[1] + ((a[1] - b[1]) / d) * (R + 9), x = Math.max(R, Math.min(ANCHO - R, a[0] + ((a[0] - b[0]) / d) * (R + 9))); if (y > tapaY || y < techo) { y = y > tapaY ? tapaY : techo; if (Math.hypot(x - a[0], y - a[1]) < R + 8) x = a[0] + (R + 10) * (a[0] > ANCHO / 2 ? -1 : 1); } g.save(); g.translate(x, y); g.scale(e, e);
-    g.fillStyle = 'rgba(5,11,26,.45)'; g.beginPath(); g.arc(1.5, 4, R, 0, 7); g.fill(); g.fillStyle = lista ? '#FFC93C' : '#F3EEDF'; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.strokeStyle = lista ? '#A8540A' : '#E08A2C'; g.lineWidth = 1.8; g.setLineDash([4, 3]); g.beginPath(); g.arc(0, 0, R - 3.5, 0, 7); g.stroke(); g.setLineDash([]);
-    g.fillStyle = '#13213b'; g.font = `700 ${R * 1.05}px Zilla`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('×' + v, -0.5, 1.5); g.textBaseline = 'alphabetic'; g.restore();
+    g.fillStyle = 'rgba(75,40,95,0.25)'; g.beginPath(); g.arc(1.5, 4, R, 0, 7); g.fill(); g.fillStyle = lista ? '#FFC93C' : '#F3EEDF'; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.strokeStyle = lista ? '#A8540A' : '#E08A2C'; g.lineWidth = 1.8; g.setLineDash([4, 3]); g.beginPath(); g.arc(0, 0, R - 3.5, 0, 7); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#4b2f5c'; g.font = `700 ${R * 1.05}px Bola`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('×' + v, -0.5, 1.5); g.textBaseline = 'alphabetic'; g.restore();
   }
   for (const c of J.chispas) { g.strokeStyle = tono(c.c).claro; g.lineCap = 'round'; g.globalAlpha = 1 - c.t; g.lineWidth = 3; for (let k = 0; k < 7; k++) { const a = k * 0.9 + 0.3, r0 = 10 + c.t * 20, r1 = r0 + 9 * (1 - c.t); g.beginPath(); g.moveTo(c.x + Math.cos(a) * r0, c.y + Math.sin(a) * r0); g.lineTo(c.x + Math.cos(a) * r1, c.y + Math.sin(a) * r1); g.stroke(); } g.globalAlpha = 1; }
   g.restore();
   for (const i of J.jal) { const h = n.hilos[i], m = J.marcas[i]; if (J.vis[i] >= h.largo) continue; const k = J.ranuras.indexOf(h.color); if (k < 0) continue; if (J.corre[i] || (m && m.t < 0.28)) hebraAlAire(aTela(punto(h, J.vis[i])), [xRanura(k), yCarrete() - hCarrete() * 0.05], tono(C(h.color)), GROSOR * esc * 1.06, reloj, !!m); }
   for (const o of J.ondas || []) { g.globalAlpha = 0.5 * (1 - o.t); g.strokeStyle = '#F3EEDF'; g.lineWidth = 2; g.setLineDash([4, 4]); g.beginPath(); g.arc(o.x, o.y, 8 + o.t * 20, 0, 7); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
   if (J.entrada !== null) return;
-  for (const c of J.textos) { const [x, y] = aTela([c.x, c.y]); g.globalAlpha = Math.min(1, (1 - c.t) * 2); g.font = `700 ${34 + 8 * Math.min(1, c.t * 6)}px Zilla`; g.textAlign = 'center'; g.lineWidth = 7; g.strokeStyle = '#13213b'; g.lineJoin = 'round'; g.strokeText(c.s, x, y - 20 - c.t * 34); g.fillStyle = '#fff'; g.fillText(c.s, x, y - 20 - c.t * 34); g.globalAlpha = 1; }
+  for (const c of J.textos) { const [x, y] = aTela([c.x, c.y]); g.globalAlpha = Math.min(1, (1 - c.t) * 2); g.font = `700 ${34 + 8 * Math.min(1, c.t * 6)}px Bola`; g.textAlign = 'center'; g.lineWidth = 7; g.strokeStyle = '#4b2f5c'; g.lineJoin = 'round'; g.strokeText(c.s, x, y - 20 - c.t * 34); g.fillStyle = '#fff'; g.fillText(c.s, x, y - 20 - c.t * 34); g.globalAlpha = 1; }
 }
 function pintarEspera() { for (const i of J.jal) { const h = J.n.hilos[i], m = J.marcas[i]; if (J.vis[i] >= h.largo || !m || J.corre[i] || m.t < 0.28) continue; const k = J.ranuras.indexOf(h.color); if (k >= 0) hebraEnEspera(aTela(punto(h, J.vis[i])), [xRanura(k), yCarrete() - hCarrete() * 0.05], tono(C(h.color))); } }
 /** Hilo que quedó trabado: sigue tirante hasta su carrete y tiembla, listo para salir. */
 function hebraEnEspera(P, Q, tn) {
   const dx = Q[0] - P[0], dy = Q[1] - P[1], L = Math.hypot(dx, dy) || 1, f = 1 + Math.max(0, (J.maxVale || 1) - 1) * 0.3, a = quieto ? 0 : Math.sin(reloj * 38 + P[0]) * f; g.lineCap = 'round';
-  for (const [w, c, y, d] of [[6, 'rgba(4,10,24,.25)', 5], [6, tn.oscuro, 0], [4.6, tn.base, 0], [3.4, tn.claro, -0.3, [1.6, 3.6]]]) { g.strokeStyle = c; g.lineWidth = w * Math.min(1.2, esc); if (d) { g.setLineDash(d); g.lineCap = 'butt'; } g.beginPath(); g.moveTo(P[0], P[1] + y); g.quadraticCurveTo((P[0] + Q[0]) / 2 - (dy / L) * a, (P[1] + Q[1]) / 2 + (dx / L) * a + y, Q[0], Q[1]); g.stroke(); } g.setLineDash([]);
+  for (const [w, c, y, d] of [[6, 'rgba(75,40,95,0.14)', 5], [6, tn.oscuro, 0], [4.6, tn.base, 0], [3.4, tn.claro, -0.3, [1.6, 3.6]]]) { g.strokeStyle = c; g.lineWidth = w * Math.min(1.2, esc); if (d) { g.setLineDash(d); g.lineCap = 'butt'; } g.beginPath(); g.moveTo(P[0], P[1] + y); g.quadraticCurveTo((P[0] + Q[0]) / 2 - (dy / L) * a, (P[1] + Q[1]) / 2 + (dx / L) * a + y, Q[0], Q[1]); g.stroke(); } g.setLineDash([]);
 }
 function puntaSuelta(h, s, b) {
   // La punta se levanta de la tela con una vuelta corta y las fibras abiertas.
@@ -377,7 +377,7 @@ function puntaSuelta(h, s, b) {
 }
 function pintarMuelle() {
   // Bolsa del pantalón: pespunte doble, remaches y los carretes disponibles.
-  g.fillStyle = 'rgba(6,13,30,.38)'; g.fillRect(0, yMuelle, W, hMuelle); g.fillStyle = 'rgba(6,13,30,.5)'; g.fillRect(0, yMuelle, W, 3);
+  g.fillStyle = '#ff9fbc'; g.fillRect(0, yMuelle, W, hMuelle); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, yMuelle, W, 4);
   pespunte(g, 6, yMuelle + 9, W - 6, yMuelle + 9); pespunte(g, 6, yMuelle + 15, W - 6, yMuelle + 15);
 }
 /** Los carretes van al final: así el hilo entra por detrás. */
@@ -401,10 +401,10 @@ let gataC = null;
 /** Detrás de la gata: la cosa del mapa que se está tiñendo (con su color subiendo) y la que sigue o la anterior. */
 function escenario(g, cx, piso, alto, i, va = 1) {
   const q = cosaDe(i), L = cosasDe(capDe(i)), o = L[q.k ? q.k - 1 : 1], t = alto * 0.42, x = Math.min(alto * 0.42, cx - t * 0.5), de = color(q, i), a = color(q, i + 1);
-  g.fillStyle = 'rgba(8,16,36,.2)'; g.beginPath(); g.ellipse(cx, piso - 2, Math.min(alto * 0.62, cx - 6), alto * 0.05, 0, 0, 7); g.fill();
+  g.fillStyle = 'rgba(75,40,95,0.11)'; g.beginPath(); g.ellipse(cx, piso - 2, Math.min(alto * 0.62, cx - 6), alto * 0.05, 0, 0, 7); g.fill();
   tejido(g, o.id, cx + x, piso - t * 0.47, t, q.k ? 1 : 0); tejido(g, q.id, cx - x, piso - t * 0.47, t, de + (a - de) * va);
 }
-const finY = () => sa + (H < 620 ? 98 : 122), altoFin = () => Math.min(W * 1.1, H - finY() - (H < 620 ? 232 : 268) - (J?.dia != null ? (H < 620 ? 34 : 62) : 0)), tamFin = () => Math.min(W * 0.74, altoFin() * 0.84);
+const finY = () => sa + (H < 620 ? 98 : 122), altoFin = () => Math.min(W * 1.2, H - finY() - (H < 620 ? 226 : 244) - (J?.dia != null ? (H < 620 ? 34 : 62) : 0)), tamFin = () => Math.min(W * 0.74, altoFin() * 0.84);
 const ESTRENO = 1.9;
 /** El lugar que se tiñe, entre dos franjas de mezclilla. `va`: cuánto del color nuevo ya subió. */
 let panel = null;
@@ -413,18 +413,18 @@ function lugarFinal(u, va) {
   if (!panel || panel.J !== J || panel.f !== fondo) { const l = document.createElement('canvas'); l.width = tela.width; l.height = Math.ceil(h * dpr); const k = l.getContext('2d'), p = postalDe(i, null, J.dia !== null); k.scale(dpr, dpr); pintarPostal(k, W, h, h, p); panel = { J, f: fondo, l, q: J.idx === null ? null : p.cosas.find((c) => c.actual) }; }
   g.save(); g.globalAlpha = Math.min(1, u * 2.2); g.drawImage(panel.l, 0, y0, W, h); const q = panel.q, m = Math.min(W, h * 1.05);
   if (q && va > 0) { const n = cosaDe(i), de = color(n, i), a = color(n, i + 1), t = q.t * m, s = quieto ? 1 : 1 + Math.sin(va * Math.PI) * 0.1; tejido(g, q.id, q.x * W, B - q.y * h - t * 0.47 * s, t * s, de + (a - de) * va); }
-  g.fillStyle = 'rgba(6,13,30,.45)'; g.fillRect(0, B, W, 3); g.fillRect(0, y0 - 3, W, 3); pespunte(g, 6, B + 9, W - 6, B + 9); g.restore();
+  g.fillStyle = '#ff9fbc'; g.fillRect(0, B, W, 17); g.fillRect(0, y0 - 5, W, 5); pespunte(g, 6, B + 9, W - 6, B + 9); g.restore();
 }
 /** El vecino del día, ya con todo su color, brinca de contento. */
 function vecinoFinal(u, alto) {
   const id = vecino(), piso = finY() + alto, s = Math.max(0, (J.meneo || 0) - 0.5), brinco = s && !quieto ? Math.abs(Math.sin(Math.min(Math.PI * 3, s * 6))) * alto * 0.05 : 0, t = alto * 0.86;
-  lugarFinal(u, 0); g.save(); g.globalAlpha = Math.min(1, u * 2.2); g.fillStyle = 'rgba(8,16,36,.24)'; g.beginPath(); g.ellipse(W / 2, piso - 4, alto * 0.42, alto * 0.05, 0, 0, 7); g.fill();
+  lugarFinal(u, 0); g.save(); g.globalAlpha = Math.min(1, u * 2.2); g.fillStyle = 'rgba(75,40,95,0.13)'; g.beginPath(); g.ellipse(W / 2, piso - 4, alto * 0.42, alto * 0.05, 0, 0, 7); g.fill();
   tejido(g, id, W / 2, piso - t * 0.47 - brinco, t, 1); if (s && !J.tenido) { J.tenido = 1; S.dorado(); vibra([12, 30, 20]); }
   g.restore();
 }
 function gataFinal(u) {
   const alto = altoFin(), px = Math.ceil(alto * dpr);
-  if (!gataC || gataC.J !== J || gataC.px !== px) { const l = document.createElement('canvas'); l.width = Math.ceil(px * 0.94); l.height = Math.ceil(px * 1.16); gataVestida(l.getContext('2d'), l.width / 2, l.height * 0.988, px, D.puesta, tono); gataC = { J, px, l }; }
+  if (!gataC || gataC.J !== J || gataC.px !== px) { const l = document.createElement('canvas'); l.width = Math.ceil(px * 0.94); l.height = Math.ceil(px * 1.16); gataVestida(l.getContext('2d'), l.width / 2, l.height * 0.988, px * 0.88, D.puesta, tono); gataC = { J, px, l }; }
   const e = 1 - (1 - u) ** 3, salto = quieto ? 0 : Math.sin(u * Math.PI) * alto * 0.07, w = gataC.l.width / dpr, h = gataC.l.height / dpr;
   g.save(); g.globalAlpha = Math.min(1, u * 2.2); { const w = Math.max(0, Math.min(1, ((J.meneo || 0) - ESTRENO - 0.7) / 0.9)); lugarFinal(u, J.idx === null ? 0 : quieto ? 1 : w); if (w >= 1 && !J.tenido && J.idx !== null) { J.tenido = 1; S.color(3); } } g.translate(W / 2, finY() + alto + 6 - salto); g.scale(1 + (1 - e) * 0.12, 0.88 + e * 0.12); g.drawImage(gataC.l, -w / 2, -h, w, h); g.restore();
 }
@@ -482,7 +482,7 @@ function lamina(que) {
   const { B, h } = titulo, alto = Math.min(h * 0.74, W * 0.86), piso = B - h * 0.05;
   g.save(); g.beginPath(); g.rect(0, 0, W, B); g.clip(); pintarPostal(g, W, B, h, titulo.nueva ? postalDe(0, que) : postalDe(D.niv, null, visitas() > 0));
   gataVestida(g, W / 2, piso, alto, titulo.nueva ? (que ? ESTRENA : {}) : D.puesta, tono, { feliz: !titulo.nueva || !!que });
-  const ult = !titulo.nueva && visitas() ? vecino(visitas() - 1) : null; if (ult) { const t = alto * 0.5, x = W * 0.83; g.fillStyle = 'rgba(8,16,36,.24)'; g.beginPath(); g.ellipse(x, B - 5, t * 0.36, t * 0.06, 0, 0, 7); g.fill(); tejido(g, ult, x, B - 4 - t * 0.46, t, 1); }
+  const ult = !titulo.nueva && visitas() ? vecino(visitas() - 1) : null; if (ult) { const t = alto * 0.5, x = W * 0.83; g.fillStyle = 'rgba(75,40,95,0.13)'; g.beginPath(); g.ellipse(x, B - 5, t * 0.36, t * 0.06, 0, 0, 7); g.fill(); tejido(g, ult, x, B - 4 - t * 0.46, t, 1); }
   g.restore();
   // Abajo, la bolsa de mezclilla del juego con los letreros.
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(fondo, 0, B * dpr, l.width, l.height - B * dpr, 0, B * dpr, l.width, l.height - B * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -490,7 +490,7 @@ function lamina(que) {
 }
 /** Dibuja en otra lámina con las mismas funciones de la pantalla. */
 function enCapa(l, f) { const G = g; g = l.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); f(); g = G; }
-function borde() { g.fillStyle = 'rgba(6,13,30,.45)'; g.fillRect(0, titulo.B, W, 3); pespunte(g, 6, titulo.B + 10, W - 6, titulo.B + 10); }
+function borde() { g.fillStyle = '#ff9fbc'; g.fillRect(0, titulo.B, W, 20); pespunte(g, 6, titulo.B + 10, W - 6, titulo.B + 10); }
 function nombre(tn, w) {
   const { e, x0, y0 } = titulo, n = titulo.pts.length - 1; g.save(); g.translate(x0, y0); g.scale(e, e); hebra(g, titulo.pts, titulo.s, n, tn, w, { sombra: [4, 9] });
   for (const i of [...titulo.xs].sort((a, b) => b - a)) encima(g, titulo.pts, i, 5, titulo.s, tn, w); boton(g, ...PUNTO_I, 15, 5); g.restore();
@@ -499,7 +499,7 @@ function nombre(tn, w) {
 const CUENTO = { quieta: 1.6, baja: 1.7, fin: 3.4 };
 function pintarTitulo() {
   const w = GROSOR_T * 1.15, tn = tono(1), n = titulo.pts.length - 1, tapa = (l) => { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(l, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0); };
-  if (titulo.f !== fondo) { titulo.f = fondo; titulo.capa = null; titulo.e = Math.min((W - 84) / ANCHO_T, (H < 620 ? 0.44 : 0.62), 0.9); titulo.x0 = (W - ANCHO_T * titulo.e) / 2 - 4; titulo.y0 = sa + (H < 620 ? 50 : 60); if (!titulo.jala) titulo.B = Math.min($('.fondo')?.getBoundingClientRect().top - 24 || H, H * 0.82); titulo.h = titulo.B - titulo.y0 - 190 * titulo.e + 6; armarExtra(); }
+  if (titulo.f !== fondo) { titulo.f = fondo; titulo.capa = null; titulo.e = Math.min((W - 84) / ANCHO_T, (H < 620 ? 0.44 : 0.62), 0.9); titulo.x0 = (W - ANCHO_T * titulo.e) / 2 - 4; titulo.y0 = sa + (H < 620 ? 50 : 60); if (!titulo.jala) titulo.B = Math.min($('.fondo')?.getBoundingClientRect().top - 34 || H, H * 0.82); titulo.h = titulo.B - titulo.y0 - 190 * titulo.e + 6; armarExtra(); }
   // El nombre va cosido a las láminas; al jalarlo se hacen de nuevo sin él.
   if (!titulo.capa) { const c = titulo.capa = { viva: titulo.nueva && titulo.u >= CUENTO.fin ? null : lamina(1), cruda: titulo.nueva ? lamina(0) : null }; if (!titulo.jala) for (const l of [c.viva, c.cruda]) if (l) enCapa(l, () => nombre(tn, w)); }
   const { viva, cruda } = titulo.capa, k = Math.max(0, Math.min(1, (titulo.u - CUENTO.quieta) / CUENTO.baja));
@@ -555,7 +555,7 @@ function dedo(x, y) {
   const k = (reloj * 0.8) % 1, baja = quieto ? 1 : k < 0.35 ? k / 0.35 : k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45;
   if (k > 0.35 || quieto) { g.globalAlpha = quieto ? 0.8 : 1 - (k - 0.35) / 0.65; g.strokeStyle = '#fff'; g.lineWidth = 3.5; g.beginPath(); g.arc(x, y, 12 + (quieto ? 8 : (k - 0.35) * 46), 0, 7); g.stroke(); g.globalAlpha = 1; }
   const e = 2.5; g.save(); g.translate(x - 9.5 * e + (1 - baja) * 12, y - 3 * e + (1 - baja) * 20); g.scale(e, e); g.lineJoin = 'round';
-  g.fillStyle = '#fff'; g.fill(DEDO); g.strokeStyle = '#13213b'; g.lineWidth = 1; g.stroke(DEDO); g.beginPath(); g.moveTo(11, 9.5); g.lineTo(11, 13); g.moveTo(14, 10.5); g.lineTo(14, 13); g.moveTo(17, 11.5); g.lineTo(17, 13); g.stroke(); g.restore();
+  g.fillStyle = '#fff'; g.fill(DEDO); g.strokeStyle = '#4b2f5c'; g.lineWidth = 1; g.stroke(DEDO); g.beginPath(); g.moveTo(11, 9.5); g.lineTo(11, 13); g.moveTo(14, 10.5); g.lineTo(14, 13); g.moveTo(17, 11.5); g.lineTo(17, 13); g.stroke(); g.restore();
 }
 /** El primer nudo se enseña solo: la mano toca los que esperan y al final el que los sujeta. En los dos que siguen, solo aparece si alguien se queda quieto. */
 let paso = null;
@@ -619,7 +619,7 @@ function pintarInicio() {
   on('#hoy', jugarDia); on('#loc', rondaLoca); on('#ves', abrirVestidor); on('#map', () => abrirMapa()); S.ambiente(D.estilo, ambienteDe(D.niv)); sucio = true;
 }
 
-const AGUJA = '<svg viewBox="0 0 12 30"><path d="M6 1C8 1 8.600 3 8.400 7L6.500 28.500Q6 30 5.500 28.500L3.600 7C3.400 3 4 1 6 1z" fill="currentColor"/><path d="M6 3.500v4" stroke="#13213b" stroke-width="1.500" stroke-linecap="round"/></svg>';
+const AGUJA = '<svg viewBox="0 0 12 30"><path d="M6 1C8 1 8.600 3 8.400 7L6.500 28.500Q6 30 5.500 28.500L3.600 7C3.400 3 4 1 6 1z" fill="currentColor"/><path d="M6 3.500v4" stroke="#4b2f5c" stroke-width="1.500" stroke-linecap="round"/></svg>';
 function pintarHud() {
   const hayAviso = $('.aviso')?.outerHTML || '';
   const y = yCarrete();
@@ -738,7 +738,7 @@ function abrirMapa(llega = null) {
   $('.mapa', hj).addEventListener('click', (e) => { if (!e.target.closest('.cosa')) $('.elige', hj)?.remove(); });
   const f = $('.focos', hj); if (f) f.onclick = () => { if (hechoHoy()) { S.color(2); decir(t('manana', { v: minus(vec(vecino(visitas()))) })); } else { cerrarHoja(); jugarDia(); } };
   // Dedal espera junto a lo que toca teñir.
-  const ged = $('#ged', hj), al = Math.round(21 * m), gw = Math.round(al * 0.94); ged.width = gw * dpr; ged.height = (al + 8) * dpr; ged.style.cssText = `width:${gw}px;height:${al + 8}px`; { const k = ged.getContext('2d'); k.scale(dpr, dpr); gataVestida(k, gw / 2, al + 4, al, D.puesta, tono, { feliz: llega !== null }); }
+  const ged = $('#ged', hj), al = Math.round(26 * m), gw = Math.round(al * 0.94); ged.width = gw * dpr; ged.height = (al + 8) * dpr; ged.style.cssText = `width:${gw}px;height:${al + 8}px`; { const k = ged.getContext('2d'); k.scale(dpr, dpr); gataVestida(k, gw / 2, al + 4, al, D.puesta, tono); }
   const lugar = (i) => { const c = capDe(i), q = cosaDe(i), [x, y] = pieDe(q); return [x * u + (q.x < 50 ? 10 : -10 - gw), lugarEl(c.k).offsetTop + y * v - al + 6]; };
   const B = lugar(D.niv), Z = llega !== null ? lugar(D.niv - 1) : B, poner1 = (p) => { ged.style.left = p[0] + 'px'; ged.style.top = p[1] + 'px'; }, ver = (k) => lugarEl(k).offsetTop;
   poner1(Z); hj.scrollTop = ver(llega ?? kA); const crudo = $('.crudo', hj); crudo.style.clipPath = recorteCrudo(0); if (llega === null) crudo.remove();
@@ -768,11 +768,11 @@ function abrirParches() {
 function postal() {
   const c = document.createElement('canvas'), A = 1080, B = 1350; c.width = A; c.height = B; const k = c.getContext('2d');
   k.fillStyle = k.createPattern(mezclilla(256, (J && J.idx !== null ? capDe(J.idx) : CAPS[0]).tela), 'repeat'); k.save(); k.scale(1.5, 1.5); k.fillRect(0, 0, A, B); k.restore();
-  const luz = k.createRadialGradient(A / 2, 560, 0, A / 2, 560, 900); luz.addColorStop(0, 'rgba(170,200,240,.28)'); luz.addColorStop(1, 'rgba(6,12,28,.45)'); k.fillStyle = luz; k.fillRect(0, 0, A, B);
+  const luz = k.createRadialGradient(A / 2, 560, 0, A / 2, 560, 900); luz.addColorStop(0, 'rgba(255,255,255,.45)'); luz.addColorStop(1, 'rgba(75,40,95,0.25)'); k.fillStyle = luz; k.fillRect(0, 0, A, B);
   for (const y of [40, 56]) { pespunte(k, 40, y, A - 40, y, 5); pespunte(k, 40, B - y, A - 40, B - y, 5); }
   gataVestida(k, A / 2, 838, 730, D.puesta, tono);
-  k.textAlign = 'center'; k.fillStyle = '#f3eee2'; k.font = '700 84px Zilla, Hahm, serif'; k.fillText(J && Object.keys(D.puesta).length ? T[lang].pr[J.prenda.id] : 'Dedal', A / 2, 935);
-  k.fillStyle = '#FFC93C'; k.font = '700 62px Zilla, Hahm, serif'; k.fillText(!J ? t('nudo', { n: D.niv + 1 }) : J.idx !== null ? `${t('nudo', { n: J.idx + 1 })}${J.limpio && J.idx ? ' · ' + t('limpio') : ''}` : t('hoy'), A / 2, 1012);
+  k.textAlign = 'center'; k.fillStyle = '#4b2f5c'; k.font = '700 84px Bola'; k.fillText(J && Object.keys(D.puesta).length ? T[lang].pr[J.prenda.id] : 'Dedal', A / 2, 935);
+  k.fillStyle = '#C2366B'; k.font = '700 62px Bola'; k.fillText(!J ? t('nudo', { n: D.niv + 1 }) : J.idx !== null ? `${t('nudo', { n: J.idx + 1 })}${J.limpio && J.idx ? ' · ' + t('limpio') : ''}` : t('hoy'), A / 2, 1012);
   const pts = titulo.pts, n = pts.length - 1; k.save(); k.translate(A / 2 - ANCHO_T * 0.45, 1062); k.scale(0.9, 0.9); hebra(k, pts, 0, n, tono(1), GROSOR_T, { sombra: [3, 7] }); for (const i of [...titulo.xs].sort((a, b) => b - a)) encima(k, pts, i, 5, 0, tono(1), GROSOR_T); boton(k, ...PUNTO_I, 15, 0); k.restore();
   return c;
 }
@@ -816,7 +816,7 @@ function abrirVestidor() {
   deMezclilla(); const esp = $('#esp', hoja), alto = Math.round(Math.min(380, H * 0.44)), ancho = Math.min(W, Math.round(alto * 1.15));
   const igual = (q) => { const p = D.puesta[q.id]; return !!p && p.c.join() === q.c.join(); };
   const pintar = () => {
-    esp.width = ancho * dpr; esp.height = alto * dpr; esp.style.cssText = `width:${ancho}px;height:${alto}px`; const k = esp.getContext('2d'); k.scale(dpr, dpr); escenario(k, ancho / 2, alto - 6, alto * 0.86, Math.max(0, D.niv - 1)); gataVestida(k, ancho / 2, alto - 5, alto * 0.86, D.puesta, tono, { feliz: Object.keys(D.puesta).length > 2 });
+    esp.width = ancho * dpr; esp.height = alto * dpr; esp.style.cssText = `width:${ancho}px;height:${alto}px`; const k = esp.getContext('2d'); k.scale(dpr, dpr); escenario(k, ancho / 2, alto - 6, alto * 0.86, Math.max(0, D.niv - 1)); gataVestida(k, ancho / 2, alto - 5, alto * 0.86, D.puesta, tono);
     for (const b of hoja.querySelectorAll('[data-n]')) b.setAttribute('aria-pressed', igual(cosas[+b.dataset.n]));
   };
   const cambiar = (q) => { D.puesta = q; guardar(); S.despertar(); S.color(1); vibra(8); pintar(); if (!quieto) esp.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-10px)' }, { transform: 'translateY(0)' }], 260); if (titulo) titulo.capa = null; gataC = null; };
