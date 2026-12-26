@@ -15,7 +15,7 @@ marcas.forEach((m, j) => { const k = m[1] + (m[2] ?? ''), c = texto.slice(m.inde
 const limpio = (c = '') => c.split(/\s(?:CAP[IÍ]TULO|T[IÍ]TULO [IVX]|SECCI[OÓ]N [IVX])/)[0]
   .replace(/\s?\d{0,2} ?(?:Reformad|Adicionad)[oa] por (?:el )?Artículo[^.]*?Número ?[\d-]+\.?/g, '') // notas al pie metidas en el texto
   .replace(/^ART[IÍ]CULO\.? ?\d+(?: \w+)?\.? ?/, '').replace(/^[^a-záéíóúñ]*?(?:[.:]\s?)(?=[A-ZÁÉÍÓÚ¿][a-záéíóú]|[A-Z] )/, '')
-  .replace(/^Retroceso\. /, '').replace(/\n(?=y\. )/g, ' ').replace(/["”]?\s?\d{0,2}["”]?\s*$/, '').trim();
+  .replace(/^Retroceso\. /, '').replace(/^MULTAS DE MAYOR CUANTIA:\d* /, '').replace('completainmovilización', 'completa inmovilización').replace(/\n(?=y\. )/g, ' ').replace(/["”]?\s?\d{0,2}["”]?\s*$/, '').trim();
 const sale = Object.fromEntries([...usados].sort((a, b) => a.slice(1) - b.slice(1)).map((a) => { const n = a.slice(1); return [a, n === '48' ? `${limpio(partes[48])}\n${limpio(partes['48TER'])}` : limpio(partes[n])]; }).filter(([a, t]) => !['R7', 'R23'].includes(a) && t.length > 20));
 writeFileSync(new URL('../src/data/articulos.ts', import.meta.url), `// Hecho por scripts/articulos.mjs: texto del Reglamento de Tránsito, Acuerdo Gubernativo 273-98 y sus reformas. No se edita a mano.\nexport const ARTICULOS: Record<string, string> = ${JSON.stringify(sale, null, 1)};\n`);
 console.log(Object.keys(sale).length, 'artículos; sin texto:', [...usados].filter((a) => !sale[a]).join(' '));

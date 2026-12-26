@@ -5,7 +5,7 @@ import type { Item, Licencia } from '../data/tipos.ts';
 import { anotar, hecha, META, puntos, sumarDia, type HojaLista, type Paso } from '../motor.ts';
 import { sonar } from '../sonido.ts';
 import { C, NATIVO } from '../tema.ts';
-import { deTres, tx } from '../textos.ts';
+import { tx } from '../textos.ts';
 import { Articulo } from '../ui/Articulo.tsx';
 import { MIO, Vehiculo } from '../ui/Autos.tsx';
 import { BotonCasa, Boton, Icono, Tx } from '../ui/Base.tsx';
@@ -81,10 +81,10 @@ function Fin({ e, items, hoja, w, h, prende, hoy, cambiar, alSalir, paso, seguir
       <ScrollView ref={rollo} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 16 }}>
         {!ve && <Animated.View style={{ flexGrow: 1, justifyContent: 'center', transform: [{ scale: entra.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }] }}>
           {hoja && h > 660 && !invita && <View style={{ marginBottom: 16, alignSelf: 'flex-start', borderRadius: 14, padding: 9, backgroundColor: '#fff' }}><Emblema h={hoja} s={76} /></View>}
-          <Tx testID="fin" t={21} p="m" c="#fff">{cruzo ? t('cruzaste') : hoja ? `${hecha(e.mem, hoja) ? t('hojaLista', { n: hoja.n }) : t('hojaMitad', { n: hoja.n })}. ${hoja.t[deTres(i)]}` : t('repasoListo')}</Tx>
-          <Tx t={mas > 0 ? (w < 380 ? 54 : 72) : 40} p="g" c={C.ambar} style={{ letterSpacing: -2, marginTop: 2 }}>{mas > 0 ? t(mas === 1 ? 'masPunto' : 'masPuntos', { n: mas }) : fallos.length ? t('buenasDe', { a: items.length - fallos.length, b: items.length }) : t('igualPuntos')}</Tx>
+          <Tx testID="fin" t={21} p="m" c="#fff">{cruzo ? t('cruzaste') : hoja ? `${hecha(e.mem, hoja) ? t('hojaLista', { n: hoja.n }) : t('hojaMitad', { n: hoja.n })}` : t('repasoListo')}</Tx>
+          <Tx t={mas > 0 ? (w < 380 ? 54 : 72) : 40} p="g" c={C.ambar} style={{ letterSpacing: -2, marginTop: 2 }}>{mas > 0 ? t(mas === 1 ? 'masPunto' : 'masPuntos', { n: mas }) : fallos.length === items.length ? t('vuelveManana') : fallos.length ? t('buenasDe', { a: items.length - fallos.length, b: items.length }) : t('igualPuntos')}</Tx>
           <Tx t={18} p="m" c="#fff" style={{ marginTop: 4 }}>{`${t('dePuntosVas', { n: va })}\n${rumbo(e, hoy).replace('\n', ' ')}`}</Tx>
-          {!hoja && fallos.length > 0 && <Tx t={15.5} c="#CFE6DA" style={{ marginTop: 6 }}>{mas < 0 ? t('bajaron', { n: -mas }) : t('porQueNo')}</Tx>}
+          {(!hoja || fallos.length === items.length) && fallos.length > 0 && <Tx t={15.5} c="#CFE6DA" style={{ marginTop: 6 }}>{mas < 0 ? t('bajaron', { n: -mas }) : t('porQueNo')}</Tx>}
           {falta && !invita && <Tx t={15.5} c="#CFE6DA" style={{ marginTop: 6 }}>{t('restoHoja')}</Tx>}
           <View style={{ height: 22 }} />{!invita && <Marcador p={ahora} antes={antes} lic={e.lic} idioma={i} w={w - 40} prende={prende} />}
         </Animated.View>}

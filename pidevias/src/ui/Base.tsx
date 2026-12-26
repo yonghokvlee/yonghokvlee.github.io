@@ -13,12 +13,12 @@ export const Tx = ({ t = 17, p = 'n', c = C.tinta, centro, style, children, ...r
 export const Icono = ({ n, s = 24, c = C.tinta, g = 2 }: { n: NombreIcono; s?: number; c?: string; g?: number }) => (
   <Svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={g} strokeLinecap="round" strokeLinejoin="round">{TRAZO[n].map((d, i) => <Path key={i} d={d} />)}</Svg>
 );
-/** El botón es un rótulo de carretera: verde con su filo blanco por dentro. */
+/** Botón liso: el filo blanco se guarda para las preguntas, que son los rótulos de carretera. */
 export function Boton({ t, sub, alTocar, icono, tono = 'verde', id, grande }: { t: string; sub?: string; alTocar: () => void; icono?: NombreIcono; tono?: 'verde' | 'claro' | 'rojo'; id?: string; grande?: boolean }) {
   const claro = tono === 'claro', tinta = claro ? C.verde : '#fff';
   return (
     <Pressable testID={id} accessibilityRole="button" accessibilityLabel={t} onPress={alTocar} style={({ pressed }) => [e.boton, { backgroundColor: claro ? '#fff' : tono === 'rojo' ? C.rojo : C.verde, transform: [{ scale: pressed ? 0.975 : 1 }] }]}>
-      <View style={[e.filo, { borderColor: claro ? C.verde : 'rgba(255,255,255,.92)', minHeight: grande ? 62 : 50, justifyContent: icono ? 'space-between' : 'center' }]}>
+      <View style={[e.filo, { minHeight: grande ? 64 : 54, justifyContent: icono ? 'space-between' : 'center' }]}>
         <View style={{ flexShrink: 1 }}><Tx t={grande ? 23 : 18} p="g" c={tinta} centro={!icono} style={{ lineHeight: grande ? 28 : 23, paddingTop: 2 }}>{t}</Tx>{sub && <Tx t={14} p="m" c={tinta} style={{ opacity: 0.88 }}>{sub}</Tx>}</View>
         {icono && <Icono n={icono} s={grande ? 30 : 24} c={tinta} g={2.6} />}
       </View>
@@ -46,8 +46,8 @@ export function Elige<T extends string>({ v, ops, alElegir, id }: { v: T | null;
   return <View style={e.elige}>{ops.map(([k, n]) => { const si = k === v; return <Pressable key={k} testID={`${id}-${k}`} accessibilityRole="radio" accessibilityState={{ checked: si }} onPress={() => alElegir(k)} style={[e.op, si && { backgroundColor: C.verde, borderColor: C.verde }]}><Tx t={15.5} p="m" c={si ? '#fff' : C.tinta} centro>{n}</Tx></Pressable>; })}</View>;
 }
 const e = StyleSheet.create({
-  boton: { borderRadius: 11, padding: 4 },
-  filo: { borderWidth: 2, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  boton: { borderRadius: 12 },
+  filo: { paddingHorizontal: 20, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 14 },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 62, paddingVertical: 11 },
   raya: { borderBottomWidth: 1, borderBottomColor: C.linea },
   barra: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, height: 56 },

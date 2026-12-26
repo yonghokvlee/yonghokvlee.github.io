@@ -38,5 +38,9 @@ await Promise.all([
   toma('27-articulo', usado, async (t, p) => { await tema(t, 'hoja-parqueo'); await pasa(t); await t('contestar').click(); for (let k = 0; k < 9 && !(await t('articulo').count()); k++) { await t('op-1').click(); await p.waitForTimeout(500); if (await t('seguir').count()) break; await p.clock.runFor(1200); } await p.waitForTimeout(500); await t('articulo').click(); await p.waitForTimeout(700); }),
   toma('28-listo-hoy', { ...usado, dia: { d: hoy, meta: 20 } }, async (t, p) => p.waitForTimeout(1200)),
   toma('29-nuevas-luego', { ...usado, notas: [{ n: 84, d: hoy }], aparte: { C: { n: 80, antes: 84, d: hoy, f: [['nueva-1', 1], ['nueva-8', 1], ['nueva-12', 2], ['nueva-15', 1]] } } }, async (t, p) => { await t('ir-examen').click(); await t('ver-aparte').click(); await p.waitForTimeout(400); }),
+  toma('30-senales', usado, async (t, p) => { await t('ir-senales').click(); await p.waitForTimeout(400); }),
+  toma('31-senal-grande', usado, async (t, p) => { await t('ir-senales').click(); await t('senal-alto').or(p.locator('[data-testid^=senal-]').first()).first().click(); await p.waitForTimeout(600); }),
+  toma('32-multas', usado, async (t, p) => { await t('ir-mas').click(); await t('ir-guantera').click(); await t('hoja-multas').click(); await p.waitForTimeout(400); }),
+  toma('33-carretera', usado, async (t, p) => { await tema(t, 'hoja-carretera'); await p.waitForTimeout(400); }),
 ]);
 await nav.close(); srv.cerrar();

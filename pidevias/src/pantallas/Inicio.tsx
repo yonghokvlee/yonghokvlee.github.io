@@ -2,6 +2,7 @@ import { type ComponentRef, Fragment, type ReactNode, useRef } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import type { Estado } from '../guardado.ts';
 import type { NombreIcono } from '../data/iconos.ts';
+import { SENALES } from '../data/senales.ts';
 import { da, hecha, hojasDe, META, minutosHoja, minutosPara, nivel, flojas, pendientes, primeras, puntos, REPASO, type HojaLista, type Paso } from '../motor.ts';
 import { diasPara, hechasHoy } from '../plan.ts';
 import { C } from '../tema.ts';
@@ -9,7 +10,7 @@ import { deTres, rato, tx } from '../textos.ts';
 import { Barra, Boton, Fila, Icono, Tx } from '../ui/Base.tsx';
 import { Marcador } from '../ui/Marcador.tsx';
 import { Emblema } from '../ui/Piezas.tsx';
-export type Ir = 'examen' | 'guantera' | 'ajustes' | 'temas' | 'mas' | 'fecha' | 'pasos' | 'fuentes';
+export type Ir = 'examen' | 'guantera' | 'ajustes' | 'temas' | 'senales' | 'mas' | 'fecha' | 'pasos' | 'fuentes';
 type T = (k: Parameters<typeof tx>[1], v?: Record<string, string | number>) => string;
 /** El botón de lo que sigue: siempre dice qué hacer y, debajo, con qué. Lo usan el inicio y el final de cada ronda. */
 export function rotuloDe(p: Paso, e: Estado, t: T): [string, string] {
@@ -30,9 +31,9 @@ const Tramo = ({ k, children }: { k?: 'primero' | 'ultimo'; children?: ReactNode
   </View>
 );
 const Placa = ({ t, claro }: { t: string; claro?: boolean }) => <View style={{ alignSelf: 'flex-start', borderRadius: 5, backgroundColor: claro ? C.ambar : C.verde, paddingHorizontal: 9, paddingTop: 4, paddingBottom: 2 }}><Tx t={14.5} p="g" c={claro ? C.tinta : '#fff'} style={{ lineHeight: 19 }}>{t}</Tx></View>;
-const Losa = ({ id, icono, t, sub, alTocar }: { id: string; icono: NombreIcono; t: string; sub?: string; alTocar: () => void }) => (
-  <Pressable testID={id} accessibilityRole="button" onPress={alTocar} style={({ pressed }) => ({ width: '48.5%', minHeight: 64, borderRadius: 11, backgroundColor: C.fondo, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 8, opacity: pressed ? 0.6 : 1 })}>
-    <Icono n={icono} s={25} c={C.verde} /><View style={{ flex: 1 }}><Tx t={15.5} p="m" style={{ lineHeight: 19 }}>{t}</Tx>{sub && <Tx t={14} c={C.gris} style={{ lineHeight: 18 }}>{sub}</Tx>}</View>
+const Losa = ({ id, icono, t, sub, alTocar, chica }: { chica: boolean; id: string; icono: NombreIcono; t: string; sub?: string; alTocar: () => void }) => (
+  <Pressable testID={id} accessibilityRole="button" onPress={alTocar} style={({ pressed }) => ({ width: '48.5%', minHeight: 64, borderRadius: 11, backgroundColor: C.fondo, flexDirection: 'row', alignItems: 'center', gap: chica ? 7 : 10, paddingHorizontal: chica ? 9 : 12, paddingVertical: 8, opacity: pressed ? 0.6 : 1 })}>
+    <Icono n={icono} s={chica ? 20 : 25} c={C.verde} /><View style={{ flex: 1 }}><Tx t={15.5} p="m" style={{ lineHeight: 19 }}>{t}</Tx>{sub && <Tx t={14} c={C.gris} style={{ lineHeight: 18 }}>{sub}</Tx>}</View>
   </Pressable>
 );
 type Base = { e: Estado; hoy: number; paso: Paso };
@@ -45,7 +46,7 @@ export function Inicio({ e, w, h, arriba, prende, hoy, paso, seguir, ir, memoriz
   return (
     <ScrollView style={{ backgroundColor: C.verde }} contentContainerStyle={{ flexGrow: 1, backgroundColor: '#fff' }} showsVerticalScrollIndicator={false} bounces={false}>
       <View style={{ flexGrow: 1, backgroundColor: C.verde, paddingTop: arriba + 6, paddingBottom: 18, paddingHorizontal: 20 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}><Pressable testID="ir-dia" accessibilityRole="button" onPress={() => ir('fecha')} style={{ flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icono n="calendar" s={22} c="#fff" /><Tx t={16} p="m" c="#fff" style={{ flexShrink: 1, paddingTop: 2 }} numberOfLines={1}>{d === null || d < 0 ? t('fecha') : d === 0 ? t('examenHoy') : d === 1 ? t('examenManana') : t('examenEn', { n: d })}</Tx></Pressable><Pressable testID="ajustes" accessibilityRole="button" accessibilityLabel={t('ajustes')} onPress={() => ir('ajustes')} style={{ width: 48, height: 48, marginRight: -11, alignItems: 'center', justifyContent: 'center' }}><Icono n="settings" s={25} c="#fff" /></Pressable></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}><Pressable testID="ir-dia" accessibilityRole="button" onPress={() => ir('fecha')} style={{ flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icono n="calendar" s={22} c="#fff" /><Tx t={16} p="m" c="#fff" style={{ flexShrink: 1, paddingTop: 2 }} numberOfLines={1}>{d === null || d < 0 ? t('fecha') : d === 0 ? t('examenHoy') : d === 1 ? t('examenManana') : t('examenEn', { n: d })}</Tx></Pressable><Pressable testID="ir-mas" accessibilityRole="button" accessibilityLabel={t('mas')} onPress={() => ir('mas')} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><Icono n="dots" s={26} c="#fff" g={3} /></Pressable><Pressable testID="ajustes" accessibilityRole="button" accessibilityLabel={t('ajustes')} onPress={() => ir('ajustes')} style={{ width: 48, height: 48, marginRight: -11, alignItems: 'center', justifyContent: 'center' }}><Icono n="settings" s={25} c="#fff" /></Pressable></View>
         <View style={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 8 }}>
           {(h > 660 || primera) && <Placa claro t={t(primera ? 'empezaAqui' : cumplio ? 'hoyListo' : 'seguiAqui')} />}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: h > 660 ? 12 : 4, marginBottom: h > 660 ? 16 : 10 }}>
@@ -53,16 +54,16 @@ export function Inicio({ e, w, h, arriba, prende, hoy, paso, seguir, ir, memoriz
             <View style={{ flex: 1 }}><Tx t={w < 380 ? 25 : 28} p="g" c="#fff" style={{ lineHeight: w < 380 ? 29 : 32, letterSpacing: -0.4 }}>{titulo}</Tx><Tx t={15.5} p="m" c="#CFE6DA" style={{ marginTop: 2 }}>{meta}</Tx></View>
           </View>
           <Boton grande tono="claro" id="arrancar" t={boton} icono="arrow-right" alTocar={seguir} />
-          {!primera && e.dia && <View testID="meta-hoy" style={{ marginTop: h > 660 ? 14 : 9 }}><View style={{ height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,.25)', overflow: 'hidden' }}><View style={{ height: 7, borderRadius: 4, width: `${Math.min(100, (100 * van) / e.dia.meta)}%`, backgroundColor: C.ambar }} /></View><Tx t={15} p="m" c="#fff" style={{ marginTop: 6 }}>{flojo && van >= e.dia.meta ? t('hoyFlojo', { n: e.notas.at(-1)!.n }) : !cumplio ? t('hoyMeta', { n: van, de: e.dia.meta }) : manana ? t('mananaN', { n: manana }) : t('mananaNada')}</Tx></View>}
+          {!primera && e.dia && <View testID="meta-hoy" style={{ marginTop: h > 660 ? 14 : 9 }}><View style={{ display: flojo ? 'none' : 'flex', height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,.25)', overflow: 'hidden' }}><View style={{ height: 7, borderRadius: 4, width: `${Math.min(100, (100 * van) / e.dia.meta)}%`, backgroundColor: C.ambar }} /></View><Tx t={15} p="m" c="#fff" style={{ marginTop: 6 }}>{flojo && van >= e.dia.meta ? t('hoyFlojo', { n: e.notas.at(-1)!.n }) : !cumplio ? t('hoyMeta', { n: van, de: e.dia.meta }) : manana ? t('mananaN', { n: manana }) : t('mananaNada')}</Tx></View>}
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7, marginTop: 6, marginBottom: -20 }}><Tx testID="puntos" t={primera ? 24 : 36} p="g" c="#fff" style={{ letterSpacing: -1 }}>{p}</Tx><Tx t={16} p="m" c="#fff">{t('dePuntos')}</Tx></View>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7, marginTop: 6, marginBottom: -20 }}><Tx testID="puntos" t={primera ? 24 : w < 350 ? 30 : 36} p="g" c="#fff" style={{ letterSpacing: -1 }}>{p}</Tx><Tx t={w < 350 ? 14.5 : 16} p="m" c="#fff">{t('dePuntos')}</Tx></View>
         <Marcador p={p} lic={e.lic} idioma={i} w={w - 40} prende={prende} />
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16 }}>
-        <Losa id="ir-memorizar" icono="cards" t={t('memorizar')} sub={fichas >= 10 ? t('porRepasarN', { n: fichas }) : undefined} alTocar={memorizar} />
-        <Losa id="ir-temas" icono="road" t={t('temas')} sub={`${listas}/${hojas.length}`} alTocar={() => ir('temas')} />
-        <Losa id="ir-examen" icono="clipboard-check" t={t('examen')} sub={e.prueba?.lic === e.lic ? `${e.prueba.r.length}/${e.prueba.ids.length}` : e.notas.length ? `${e.notas.at(-1)!.n}/100` : undefined} alTocar={() => ir('examen')} />
-        <Losa id="ir-mas" icono="dots" t={t('mas')} alTocar={() => ir('mas')} />
+        <Losa chica={w < 350} id="ir-memorizar" icono="cards" t={t('memorizar')} sub={fichas >= 10 ? t('porRepasarN', { n: fichas }) : undefined} alTocar={memorizar} />
+        <Losa chica={w < 350} id="ir-senales" icono="alert-triangle" t={t('senales')} sub={t('senalesN', { n: SENALES.length })} alTocar={() => ir('senales')} />
+        <Losa chica={w < 350} id="ir-temas" icono="road" t={t('temas')} sub={`${listas}/${hojas.length}`} alTocar={() => ir('temas')} />
+        <Losa chica={w < 350} id="ir-examen" icono="clipboard-check" t={t('examen')} sub={e.prueba?.lic === e.lic ? `${e.prueba.r.length}/${e.prueba.ids.length}` : e.notas.length ? `${e.notas.at(-1)!.n}/100` : undefined} alTocar={() => ir('examen')} />
       </View>
     </ScrollView>
   );
@@ -71,7 +72,8 @@ export function Inicio({ e, w, h, arriba, prende, hoy, paso, seguir, ir, memoriz
 export function Temas({ e, hoy, paso, abrir, ir, alSalir, vengo }: Base & { /** el tema del que se regresa: la lista se abre ahí */ vengo?: string; abrir: (h: HojaLista) => void; ir: (a: Ir) => void; alSalir: () => void }) {
   const i = e.idioma, t: T = (k, v) => tx(i, k, v), hojas = hojasDe(e.lic), corto = primeras(e.lic), toca = paso.k === 'hoja' ? paso.h : null, rollo = useRef<ComponentRef<typeof ScrollView>>(null), fue = useRef(false);
   return (
-    <View style={{ flex: 1, backgroundColor: '#fff' }}><Barra t={t('todoEn')} alSalir={alSalir} />
+    <View style={{ flex: 1, backgroundColor: '#fff' }}><Barra t={t('temas')} alSalir={alSalir} />
+      {Object.keys(e.mem).length > 0 && <View style={{ flexDirection: 'row', gap: 16, paddingHorizontal: 20, paddingBottom: 8 }}>{([[C.verde, 'barraSabe'], [C.ambar, 'barraCasi']] as const).map(([c, k]) => <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 16, height: 6, borderRadius: 3, backgroundColor: c }} /><Tx t={14} c={C.gris}>{t(k)}</Tx></View>)}</View>}
       <ScrollView ref={rollo} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 26 }}>
         {hojas.map((h) => { const n = h.preguntas.length, bien = h.preguntas.filter((x) => nivel(e.mem, x.id, hoy) === 'sabida').length, casi = h.preguntas.filter((x) => e.mem[x.id]).length - bien, ya = bien + casi === n, aqui = toca?.id === h.id; return (<Fragment key={h.id}>
           <Pressable testID={`hoja-${h.id}`} accessibilityRole="button" onPress={() => abrir(h)} onLayout={(vengo ?? toca?.id) === h.id ? (ev) => { if (!fue.current) { fue.current = true; rollo.current?.scrollTo({ y: Math.max(0, ev.nativeEvent.layout.y - 130), animated: false }); } } : undefined} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, opacity: pressed ? 0.55 : 1 })}>

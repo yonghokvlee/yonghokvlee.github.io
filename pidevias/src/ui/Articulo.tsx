@@ -2,6 +2,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { ARTICULOS } from '../data/articulos.ts';
 import type { Idioma, Item } from '../data/tipos.ts';
+import { useAtras } from '../atras.ts';
 import { clave, partir } from '../motor.ts';
 import { C } from '../tema.ts';
 import { fuente, tx } from '../textos.ts';
@@ -10,6 +11,7 @@ import { correcta, porque } from './Pregunta.tsx';
 /** De dónde sale la respuesta. Al tocarlo se lee el artículo tal como está en el Reglamento, con la parte que contesta la pregunta resaltada. */
 export function Articulo({ it, i, c = C.gris, mas = '' }: { it: Item; i: Idioma; c?: string; mas?: string }) {
   const [ve, setVe] = useState(false), rollo = useRef<ComponentRef<typeof ScrollView>>(null), texto = ARTICULOS[it.a], nombre = fuente(i, it.a);
+  useAtras(ve, () => setVe(false));
   if (!texto) return <Tx t={13.5} c={c} style={{ marginTop: 5 }}>{nombre + mas}</Tx>;
   const partes = partir(texto), una = clave(partes, `${correcta(it, 'es')} ${porque(it, 'es')}`, it.id);
   return (<>

@@ -7,6 +7,7 @@ import { useFonts } from 'expo-font';
 import Overpass_400Regular from './assets/letras/Overpass_400Regular.ttf';
 import Overpass_600SemiBold from './assets/letras/Overpass_600SemiBold.ttf';
 import Overpass_800ExtraBold from './assets/letras/Overpass_800ExtraBold.ttf';
+import { cerrarEncima } from './src/atras.ts';
 import { alTocarAviso, programar } from './src/avisos';
 import type { Item } from './src/data/tipos.ts';
 import { guardar, leer, type Estado } from './src/guardado.ts';
@@ -25,9 +26,10 @@ import { Memorizar } from './src/pantallas/Memorizar.tsx';
 import { Leer } from './src/pantallas/Leer.tsx';
 import { PideLicencia, Portada } from './src/pantallas/Portada.tsx';
 import { Privacidad } from './src/pantallas/Privacidad.tsx';
+import { Senales } from './src/pantallas/Senales.tsx';
 import { Vuelta } from './src/pantallas/Vuelta.tsx';
 SplashScreen.preventAutoHideAsync().catch(() => {});
-type Donde = { p: 'temas'; vengo?: string } | { p: 'inicio' | 'mas' | 'examen' | 'licencia' | 'ajustes' | 'privacidad' | 'licencias' | 'portada' } | { p: 'fuentes'; de: 'mas' | 'ajustes' } | { p: 'vuelta'; /** viene de las tarjetas */ tras?: true; items: Item[]; hoja?: HojaLista; k: number } | { p: 'memorizar'; items: Item[]; van: Item[]; hoja?: HojaLista; k: number } | { p: 'leer'; h: HojaLista; de: 'inicio' | 'temas' } | { p: 'guantera'; hoja: Parte; de: 'inicio' | 'mas' };
+type Donde = { p: 'temas'; vengo?: string } | { p: 'inicio' | 'mas' | 'senales' | 'examen' | 'licencia' | 'ajustes' | 'privacidad' | 'licencias' | 'portada' } | { p: 'fuentes'; de: 'mas' | 'ajustes' } | { p: 'vuelta'; /** viene de las tarjetas */ tras?: true; items: Item[]; hoja?: HojaLista; k: number } | { p: 'memorizar'; items: Item[]; van: Item[]; hoja?: HojaLista; k: number } | { p: 'leer'; h: HojaLista; de: 'inicio' | 'temas' } | { p: 'guantera'; hoja: Parte; de: 'inicio' | 'mas' };
 
 /** Las tarjetas que tocan: lo flojo de lo ya visto. Si no hay, las del tema a medias; y si el tema no se ha leído, primero se lee. */
 function fichas(e: Estado, hoy: number, primera?: Item): Donde {
@@ -60,7 +62,7 @@ function Adentro() {
   // Se registra una sola vez: si se registrara de nuevo en cada cambio, quedaría encima de las pantallas que atienden el botón ellas mismas (las tarjetas de un tema).
   const dentro = useRef(adentro); dentro.current = adentro;
   useEffect(() => { const s = BackHandler.addEventListener('hardwareBackPress', () => { if (!dentro.current) return false; vuelve.current(); return true; }); return () => s.remove(); }, []);
-  useEffect(() => { if (Platform.OS !== 'web') return; const f = () => vuelve.current(); window.addEventListener('popstate', f); return () => window.removeEventListener('popstate', f); }, []);
+  useEffect(() => { if (Platform.OS !== 'web') return; const f = () => { if (cerrarEncima()) { try { window.history.pushState(null, ''); } catch { /* marco sin historial */ } } else vuelve.current(); }; window.addEventListener('popstate', f); return () => window.removeEventListener('popstate', f); }, []);
   useEffect(() => { if (Platform.OS === 'web' && adentro) try { window.history.pushState(null, ''); } catch { /* marco sin historial */ } }, [adentro, d]);
   const paso = useMemo(() => (e ? siguientePaso(e.mem, e.lic, hoy, azar(Date.now()), diasPara(e.examen, hoy), e.notas.at(-1)?.d === hoy) : null), [e?.mem, e?.lic, e?.examen, e?.notas, hoy]);
   if (!e || !letras || !paso) return <View style={{ flex: 1, backgroundColor: C.verde }} />;
@@ -75,6 +77,7 @@ function Adentro() {
           : <Inicio e={e} w={w} h={h} arriba={m.top} prende={prende} hoy={hoy} paso={paso} seguir={seguir} memorizar={() => setD(fichas(e, hoy))} ir={ir} />)}
         {d.p === 'temas' && <Temas vengo={d.vengo} e={e} hoy={hoy} paso={paso} abrir={(x) => setD({ p: 'leer', h: x, de: 'temas' })} ir={ir} alSalir={inicio} />}
         {d.p === 'mas' && <Mas e={e} hoy={hoy} ir={ir} alSalir={inicio} />}
+        {d.p === 'senales' && <Senales e={e} w={w} hoy={hoy} alSalir={inicio} practicar={(items) => setD({ p: 'vuelta', items, k: Date.now() })} />}
         {d.p === 'fuentes' && <Fuentes i={e.idioma} alSalir={atras} />}
         {d.p === 'leer' && <Leer key={d.h.id} e={e} h={d.h} w={w} alto={alto} alSalir={atras} contestar={(items) => setD({ p: 'vuelta', items, hoja: d.h, k: Date.now() })} memorizar={(items, van) => setD({ p: 'memorizar', items, van, hoja: d.h, k: Date.now() })} />}
         {d.p === 'memorizar' && <Memorizar key={d.k} e={e} items={d.items} cuantas={d.van.length} w={w} h={alto} prende={prende} hoy={hoy} cambiar={cambiar} alSalir={inicio} contestar={() => setD({ p: 'vuelta', tras: true, items: revolver(d.van, azar(Date.now())), hoja: d.hoja, k: Date.now() })} />}
