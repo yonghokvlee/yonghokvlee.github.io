@@ -23,9 +23,9 @@ h1, h2, h3, .g { font: 400 30px/1.08 Alfa, Jua; text-wrap: balance; }
 .fila > * + * { margin-left: 10px; } /* gap en flex no existe antes de Chrome 84 */
 .fila .g { flex: 1; }
 .esp { flex: 1; }
-.globo { position: relative; background: #fffdf2; border-radius: 22px; padding: 13px 20px 14px; max-width: 17em; font-size: 19px; text-wrap: balance; animation: cae .3s cubic-bezier(.2, 1.7, .4, 1) backwards; }
+.globo { position: relative; box-shadow: 0 5px 0 #0003; background: #fffdf2; border-radius: 22px; padding: 13px 20px 14px; max-width: 17em; font-size: 19px; text-wrap: balance; animation: cae .3s cubic-bezier(.2, 1.7, .4, 1) backwards; }
 .globo.ab::after, .globo.ar::before { content: ""; position: absolute; left: 50%; margin-left: -11px; border: 11px solid transparent; }
-.globo.ab::after { top: 100%; border-top: 15px solid #fffdf2; border-bottom: 0; } .globo.ar::before { bottom: 100%; border-bottom: 15px solid #fffdf2; border-top: 0; }
+.globo.ab::after { top: calc(100% - 1px); border-top: 15px solid #fffdf2; border-bottom: 0; } .globo.ar::before { bottom: 100%; border-bottom: 15px solid #fffdf2; border-top: 0; }
 .placa { background: var(--t); color: #fff; border-radius: 12px; padding: 5px 14px 6px; font: 400 16px Alfa, Jua; }
 .nota { font-size: 18px; max-width: 19em; text-wrap: balance; }
 .nota.osc { background: #2a1330c4; border-radius: 16px; padding: 8px 16px 9px; }
