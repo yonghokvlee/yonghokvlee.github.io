@@ -415,7 +415,7 @@
     const nuevo = TABLA.nuevo(r.cajas, t("columnaN")), c0 = XL.libre(XL.open(r.destino.bytes), r.destino.hoja, r.desc.headerRow) + r.desc.columns.filter((c) => c.nueva).length, de = (n) => (n === t("fechaDoc") ? "date" : nuevo.columns.find((c) => TABLA.tight(c.name) === TABLA.tight(n))?.type || "auto"); r.desc.columns.push(...L.map((name, i) => ({ c: c0 + i, name, type: de(name), nueva: true }))); rehacer(r);
   }
   function mapa(r) {
-    const filas = r.m.header.filter((h) => h.label || h.sample.length), sobra = r.desc.nuevo ? [] : filas.filter((h) => !h.col && !conFormula(r, h)).map((h) => h.label || h.sample[0]);
+    const filas = r.m.header.filter((h) => h.label || h.sample.length), sobra = r.desc.nuevo ? [] : filas.filter((h) => !h.col && !conFormula(r, h) && !(TABLA.concept(h.label) === "seq" && r.desc.columns.some((c) => c.seq))).map((h) => h.label || h.sample[0]);
     const cambiar = (h, v) => { const mem = r.mem; mem.aliases = mem.aliases || {}; const k = TABLA.tight(h.label), col = r.cols.find((c) => c.c === +v); for (const a of Object.keys(mem.aliases)) if (col && mem.aliases[a] === col.name) delete mem.aliases[a]; mem.aliases[k] = col ? col.name : null; for (const o of filas) if (o !== h && col && o.col === col.c) mem.aliases[TABLA.tight(o.label)] = null; rehacer(r); };
     return el("details", { id: "mapa" }, el("summary", { textContent: t("mapa") + (sobra.length ? ". " + t("sobra", { l: sobra.join(", ") }) : "") }), el("div", { class: "filas" }, r.desc.nuevo
       ? r.cols.map((c) => el("div", { class: "mapa" }, el("span", { class: "ayuda", textContent: filasDe(r)[0]?.[c.c]?.text || "" }), el("input", { "aria-label": t("nombreCol"), value: c.name, onchange: (e) => { c.name = e.target.value.trim() || c.name; pintaTodo(r); } }), el("button", { class: "plano ayuda", textContent: t("quitarCol"), onclick: () => { if (r.cols.length < 2) return; r.desc.columns = r.desc.columns.filter((x) => x !== c); r.cols = editables(r.desc); pintaTodo(r); } })))
@@ -530,7 +530,7 @@
 
   // ---------- 저장한 서류 ----------
   // 쓰던 엑셀에 상호나 번호 열이 없어도 나중에 찾을 수 있게 서류에서 따로 읽어 둔다
-  function otros(r) { const o = {}; try { const de = TABLA.nuevo(r.cajas, t("columnaN")), m = TABLA.map(r.cajas, de, r.mem || {}); for (const c of de.columns) { const k = c.type === "date" ? "date" : TABLA.concept(c.name); if (/^(party|docno|date)$/.test(k || "") && !o[k]) o[k] = m.rows.map((f) => f[c.c]?.text).find(Boolean) || ""; } } catch { /* 없어도 저장은 된다 */ } return o; }
+  function otros(r) { const o = {}; try { const de = TABLA.nuevo(r.cajas, t("columnaN")), m = TABLA.map(r.cajas, de, r.mem || {}); for (const c of de.columns) { const k = c.type === "date" ? "date" : TABLA.concept(c.name); if (/^(party|docno|date)$/.test(k || "") && !o[k]) o[k] = m.rows.map((f) => f[c.c]?.text).find(Boolean) || ""; } const p = !o.date && TABLA.periodo(r.cajas), d = p && TABLA.findDate(p.inicio, r.mem?.dateOrder || "dmy"); if (d) o.date = d.iso; } catch { /* 없어도 저장은 된다 */ } return o; }
   const B = BIBLIOTECA.crear({ carpeta, colorDe, corto, elegirDestino, S, $, el, t: (...a) => t(...a), poner, pieCon, atras, icono, num, fecha, aviso, hojita, inicio, descargar, enviar, estadoTrabajo, verFoto, lienzo, recorte, motivo, guardarDestinos, otros, bajarBytes: (bytes, nombre) => descargar({ bytes, nombre, propio: true }) });
 
   // ---------- 시작 ----------
