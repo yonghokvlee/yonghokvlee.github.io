@@ -63,7 +63,7 @@ const porId = id => CARTAS.find(c => c.id === id);
 const lenguas = () => `<div class="idiomas" role="group" aria-label="${T.idioma}">${IDIOMAS.map(([l, n]) => `<button data-a="idioma" data-v="${l}" aria-pressed="${S.idioma === l}">${n}</button>`).join("")}</div>`;
 function intro() {
   vista = "intro"; quitarHoja();
-  pintar(`<div class="marca sola"><b>Maicito</b>${lenguas()}</div><div class="medio"><div class="abuela" aria-hidden="true">${img("_actua1", false)}${img("_actua2", false)}</div><h2>${T.introTit}</h2><p>${T.introSub}</p></div><div class="pie"><button class="btn grande" data-a="gestos">${T.probar}</button><button class="liga" data-a="saltar">${T.saltar}</button></div>`);
+  pintar(`<div class="marca sola"><b>Maicito</b>${lenguas()}</div><div class="medio"><div class="abuela" aria-hidden="true">${img("_actua1", false)}${img("_actua2", false)}</div><h2>${T.introTit}</h2><p>${T.gestosSub}</p></div><div class="pie"><button class="btn grande" data-a="gestos">${T.probar}</button><button class="liga" data-a="saltar">${T.saltar}</button></div>`);
 }
 const PRUEBA = { carton: ["pera", "rana", "arpa", "sol", "sirena", "luna", "rosa", "gallo", "tambor"], sale: ["sol", "corona", "sirena", "luna"] }; // la corona no está en el cartón: también hay que aprender a esperar
 let P = null;
@@ -124,7 +124,7 @@ function hoja(html, espera = 0) { quitarHoja(); firme = performance.now() + espe
 const quitarHoja = () => document.querySelector(".velo")?.remove();
 function revisar() {
   K.pausar(); const salio = new Set(K.cantadas), lot = esLoteria(), b75 = K.juego === "b75";
-  const celdas = lot ? CARTAS.map(c => `<button data-a="marca" class="${salio.has(c.n) ? "" : "no"}" ${papel(c.id)} aria-label="${c.nombre}">${img(c.id)}<span${osc(c.id) && salio.has(c.n) ? ' style="color:var(--hueso)"' : ""}>${corto(c)}</span></button>`)
+  const celdas = lot ? [...K.cantadas].reverse().map(n => POR_N[n]).map(c => `<button data-a="marca" ${papel(c.id)} aria-label="${c.nombre}">${img(c.id)}<span${osc(c.id) ? ' style="color:var(--hueso)"' : ""}>${corto(c)}</span></button>`)
     : Array.from({ length: K.total }, (_, i) => b75 ? (i % 5) * 15 + Math.floor(i / 5) + 1 : i + 1).map(n => `<button data-a="marca" class="${salio.has(n) ? "" : "no"}">${n}</button>`); // el de 75 va por columnas B I N G O
   hoja(`<h2>${T.revisar}</h2><p>${lot ? T.revisarSub : T.tocar}</p><div class="rev${lot ? "" : " nums " + K.juego}">${celdas.join("")}</div><div class="fila">${K.estado === "fin" ? "" : `<button class="btn b2" data-a="falsa">${T.falsa}</button>`}<button class="btn" data-a="gano">${T.gano}</button></div>`);
 }

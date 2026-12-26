@@ -80,12 +80,13 @@ const F = {
 // Láminas de cómo se juega: la abuela hace de gallo (dos posturas, para que aletee), su lado adivina y una mano toca la carta.
 const manga = d => ln(d, K, 18) + ln(d, R, 12.6), puno = (x, y) => c(x, y, 6, S, 2.4);
 const abuela = (brazos, lineas) => p("M22 101Q22 74 38 68H62Q78 74 78 101Z", R) + p("M35 101V80Q50 86 65 80V101Z", C, 2.2) + brazos + cuello() + c(50, 13, 10, H) + e(50, 40, 22, 23, H) + cara(50, 44, S, "M-4 9Q0 6 4 9") + p("M34 40Q36 24 50 24Q64 24 66 40Q58 32 50 32Q42 32 34 40Z", H) + c(43.5, 43, 6, "none", 2) + c(56.5, 43, 6, "none", 2) + ln("M49.5 43H50.5", K, 2) + o(38, 51, 2.6, P) + o(62, 51, 2.6, P) + lineas;
-const cabeza = (x, y, pelo, ropa, t = S) => g(`translate(${x} ${y})`, p("M-24 60V34Q-22 22 -8 20H8Q22 22 24 34V60Z", ropa), r(-6, 12, 12, 12, t), e(0, 0, 15, 17, t), pelo, o(-5, -2), o(6, -2), p("M-6 5Q1 3 8 5Q7 14 1 14Q-5 14 -6 5Z", R, 1.8));
+const mano = (t, puño) => p("M52 101V84L41 73Q37 68 41 65Q45 62 50 66L57 72V42Q57 36 62.5 36Q68 36 68 42V60Q69 57 74 58Q78 59 78 64Q80 61 84 63Q88 65 88 70V84Q88 92 84 101Z", t) + ln("M68 60V70M78 64V72", K, 2) + (puño ? r(47, 88, 42, 20, puño) : "");
+const mini = (x, y, f, id) => r(x, y, 27, 27, f, 3, 2.2) + (id ? g(`translate(${x + 3} ${y + 2.5}) scale(.215)`, F[id][1]) : "");
 Object.assign(F, {
   _actua1: [PAPEL.arena, abuela(manga("M31 76L9 56L25 62") + manga("M69 76L91 56L75 62") + puno(27, 65) + puno(73, 65), ln("M4 40Q8 34 14 32M96 40Q92 34 86 32", B, 2.6))],
   _actua2: [PAPEL.arena, abuela(manga("M31 76L10 91L27 84") + manga("M69 76L90 91L73 84") + puno(29, 82) + puno(71, 82), ln("M3 74Q3 80 5 84M97 74Q97 80 95 84", B, 2.6))],
-  _adivina: [PAPEL.cielo, cabeza(29, 60, p("M-16 -4Q-16 -20 0 -20Q16 -20 16 -4Q8 -11 0 -10Q-8 -11 -16 -4Z", N) + p("M-15 2Q-22 10 -17 22Q-12 14 -12 7ZM15 2Q22 10 17 22Q12 14 12 7Z", N), G) + cabeza(73, 64, p("M-15 -5Q-13 -19 1 -19Q14 -19 15 -5L24 -4Q24 -8 14 -9Q0 -13 -15 -5Z", B), Y) + p("M22 3H78Q84 3 84 9V29Q84 35 78 35H60L52 43L49 35H22Q16 35 16 29V9Q16 3 22 3Z", W) + g("translate(33 3) scale(.34)", F.gallo[1])],
-  _toca: [PAPEL.maiz, g("rotate(-5 46 40)", r(14, 1, 62, 74, PAPEL.salvia, 4), g("translate(17 6) scale(.56)", F.gallo[1])) + g("translate(0 4)", p("M52 101V84L41 73Q37 68 41 65Q45 62 50 66L57 72V42Q57 36 62.5 36Q68 36 68 42V60Q69 57 74 58Q78 59 78 64Q80 61 84 63Q88 65 88 70V84Q88 92 84 101Z", S), ln("M68 60V70M78 64V72", K, 2)) + ln("M84 38L91 33M86 48H94", R, 3.4)],
+  _toca: [PAPEL.maiz, r(1, 1, 98, 98, K, 5) + ["sol", "rana", "corona", "campana", "gallo", "pescado", "bota", "luna", "rosa"].map((id, i) => mini(5.5 + (i % 3) * 31, 5.5 + (i / 3 | 0) * 31, F[id][0], id)).join("") + g("translate(-6 13) scale(.93)", mano(S, R)) + ln("M34 38L29 34M34 62L29 66M66 38L71 34", R, 3.4)],
+  _roban: [PAPEL.salvia, g("rotate(7 50 50)", r(28, 20, 44, 58, W, 4), g("translate(31 28) scale(.38)", F.gallo[1])) + g("translate(107 73) rotate(180) scale(.88)", mano("#8F5C3A", M)) + g("translate(-14 40) scale(.72)", mano(S, R)) + ln("M14 46L8 42M12 56H5M84 56L91 60", R, 3.4)],
 });
 export const FONDO = Object.fromEntries(Object.entries(F).map(([k, v]) => [k, v[0]]));
 /** Dos planchas: la de color va sin contorno negro; la completa sirve para sacar la plancha negra. */
