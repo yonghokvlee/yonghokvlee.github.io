@@ -17,6 +17,10 @@ if (paso === 'apuntar') {
 else if (paso === 'danar') { await js("(async()=>{const P=Capacitor.Plugins.Preferences,x=localStorage.mequedo.slice(0,150);localStorage.mequedo=x;await P.set({key:'mequedo',value:x})})()"); }
 else if (paso === 'salvado') { // con el registro cortado a la mitad, vuelve el de antes, lo dice y aparta lo dañado
   assert.equal(await js("!!document.querySelector('.danado [data-a=verdias]')"), true, 'no dijo que se dañó'); const s = await S(); assert.equal(s.dias.length, 1); assert.equal(s.dias[0].ent, 380); assert.equal((await nat()).dias.length, 1); assert.equal((await js("Capacitor.Plugins.Preferences.get({key:'mequedo.roto'}).then(r=>r.value)")).length, 150); await toca('verdias'); await toca('tab', 'hoy'); }
+else if (paso === 'letra') { // con la letra del teléfono al 200 %, la app llega a 130 % y ningún renglón se encima ni se sale
+  const alto = await js("(()=>{const x=document.createElement('div');x.style.cssText='position:absolute;font-size:100px;line-height:1';x.textContent='A';document.body.append(x);const h=x.offsetHeight;x.remove();return h})()"); console.log('letra', alto); assert.ok(alto >= 125 && alto <= 135, 'letra ' + alto);
+  const bien = async d => assert.equal(await js("(()=>{const r=[...document.querySelectorAll('.bandas>div,.franja,.pri')].filter(x=>x.scrollHeight>x.clientHeight+2||x.scrollWidth>x.clientWidth+2).map(x=>x.innerText.slice(0,30));if(document.documentElement.scrollWidth>innerWidth)r.push('ancho');return r.join('|')})()"), '', d);
+  await bien('inicio'); await toca('apuntar'); await toca('rato', 'gas'); await bien('gasolina'); await toca('inicio'); await toca('tab', 'semana'); await bien('semana'); await toca('dia'); await bien('día'); await toca('inicio'); }
 else { const n = (await S()).dias.length; assert.ok(n);
   await toca('ajustes'); await toca('todo'); await toca('siborrar'); await zz(800); assert.equal((await nat()).dias.length, 0, 'borrar todo no llegó al teléfono');
   await js("document.querySelector('#aviso button').click()"); await zz(800); assert.equal((await nat()).dias.length, n); await toca('ajustes'); await toca('hoja'); }

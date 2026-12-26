@@ -225,7 +225,7 @@ const P = {
 const cap = x => x[0].toUpperCase() + x.slice(1);
 function pintar() {
   if (V.p === 'hoy' && !S.dias.length) V = S.visto ? { ...flujoDe(hoy()), primero: true } : { p: 'intro', i: 0 }; // sin nada apuntado, la app abre en la primera pregunta
-  const y = V.y || 0; app.innerHTML = P[V.p](); const s = app.querySelector('.pag'); if (s) s.scrollTop = y;
+  const y = V.y || 0; app.innerHTML = P[V.p](); const s = app.querySelector('.pag'); if (s) s.scrollTop = y; app.querySelector('.bandas .act')?.scrollIntoView({ block: 'nearest' }); // con letra grande, el horario abierto queda a la vista
   const c = V.p === 'hoy' || V.p === 'res' || V.p === 'dia' || V.p === 'postal' || V.p === 'intro' ? getComputedStyle($('.vista')).getPropertyValue('--cielo').trim() : '#FFFFFF'; $('meta[name=theme-color]')?.setAttribute('content', c);
 }
 
