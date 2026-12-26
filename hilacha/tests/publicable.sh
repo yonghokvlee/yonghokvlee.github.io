@@ -2,7 +2,7 @@
 # La app que se va a subir (release, reducida por R8) en Android 16: abre, responde al toque y no se cae.
 # Sin depuración no se puede mirar por dentro, así que se comparan las fotos.
 set -euo pipefail
-mkdir -p pruebas; P=com.yonghokvlee.hilacha
+mkdir -p pruebas; P=app.patiolila.hilacha
 adb install -r pruebas/publicable.apk
 adb shell settings put global hide_error_dialogs 1
 adb shell svc wifi disable; adb shell svc data disable

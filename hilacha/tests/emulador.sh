@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Instala Hilacha en el emulador, sin internet, y juega con toques de verdad.
 set -euo pipefail
-mkdir -p pruebas; P=com.yonghokvlee.hilacha
+mkdir -p pruebas; P=app.patiolila.hilacha
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 if grep -q "permission.INTERNET" pruebas/paquete.txt; then echo "la app pide internet"; exit 1; fi
 # El aviso de "no responde" del lanzador del emulador puede tapar la app y comerse los toques.
