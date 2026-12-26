@@ -21,7 +21,7 @@ export function Intro({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; cam
       {i === 0 ? <>
         <View style={s.cabeza}><Opciones oscuro lista={IDIOMAS} activa={p.idioma} elegir={(idioma) => cambiar({ idioma })} /></View>
         <Rotulo t={t} d={d} p={p} bajo={bajo} />
-        <T accessibilityRole="header" style={s.titulo}>{titulo}</T><T style={s.texto}>{texto}</T>
+        <T accessibilityRole="header" style={[s.titulo, bajo && { fontSize: 30, lineHeight: 34 }]}>{titulo}</T><T style={[s.texto, bajo && { marginBottom: 4, marginTop: 2 }]}>{texto}</T>
       </> : <>
         <T accessibilityRole="header" style={[s.titulo, bajo ? { marginTop: 8, fontSize: 28, lineHeight: 33 } : { marginTop: 20, marginBottom: 6 }]}>{titulo}</T>
         <Pregunta rotulo={t.donde}><Opciones oscuro activa={aqui < 0 ? 9 : aqui} elegir={(k) => (k === 9 ? setLugar(true) : cambiar(sitios[k]))} lista={[...sitios.map((x, k) => ({ k, id: `sitio-${k}`, texto: x.mun === 'Quetzaltenango' ? 'Xela' : x.mun === 'Guatemala' ? t.capital : x.mun })), { k: 9, id: 'sitio-otro', texto: aqui < 0 ? p.mun : t.otroMun }]} /></Pregunta>
@@ -39,14 +39,15 @@ export function Intro({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; cam
 }
 const Pregunta = ({ rotulo, children }: { rotulo: string; children: React.ReactNode }) => <View style={[s.pregunta, useWindowDimensions().height < 660 && { paddingTop: 2, paddingBottom: 6 }]}><T style={{ color: C.tenue, fontSize: 17, lineHeight: 21 }}>{rotulo}</T>{children}</View>;
 /** El rótulo de la calle con los límites de esta semana en la capital. */
-const Rotulo = ({ t, d, p, bajo }: { t: Textos; d: Datos; p: Prefs; bajo: boolean }) => <View style={s.dibujo}>
-  <View style={s.rotulo}>{([0, 1, 2] as Comb[]).map((c) => <View key={c} style={[s.renglon, bajo && { paddingVertical: 5 }, bajo && { paddingVertical: 4 }, c > 0 && { borderTopWidth: 2 }]}>
-    <T maxFontSizeMultiplier={1} style={s.comb}>{t.comb[c]}</T><Cifra valor={veredicto(d, { dep: 'Guatemala', mun: 'Guatemala' }, c, 'a', 30).limite} />
+const Rotulo = ({ t, d, p, bajo }: { t: Textos; d: Datos; p: Prefs; bajo: boolean }) => <View style={[s.dibujo, bajo && { paddingVertical: 4 }]}>
+  <View style={s.rotulo}>{([0, 1, 2] as Comb[]).map((c) => <View key={c} style={[s.renglon, bajo && { paddingVertical: 4 }, c > 0 && { borderTopWidth: 2 }]}>
+    <T maxFontSizeMultiplier={1} style={s.comb}>{t.comb[c]}</T><Cifra bajo={bajo} valor={veredicto(d, { dep: 'Guatemala', mun: 'Guatemala' }, c, 'a', 30).limite} />
   </View>)}</View>
-  <View style={{ flexDirection: 'row', gap: 120 }}><View style={[s.poste, bajo && { height: 16 }]} /><View style={[s.poste, bajo && { height: 16 }]} /></View>
+  <View style={{ flexDirection: 'row', gap: 120 }}><View style={[s.poste, bajo && { height: 8 }]} /><View style={[s.poste, bajo && { height: 8 }]} /></View>
   <T style={s.ejemplo}>{(frescura(d, Date.now()).estado === 'viejo' ? (f: string) => `${t.capital}, ${f}` : t.hoyEn)(fecha(veredicto(d, { dep: 'Guatemala', mun: 'Guatemala' }, 0, 'a', 30).fecha, p.idioma))}</T>
+  <T testID="intro-fuente" style={[s.ejemplo, { marginTop: 2 }]}>{t.fuente}</T>
 </View>;
-const Cifra = ({ valor }: { valor: number }) => <View style={s.vidrio}><T accessibilityLabel={q(valor)} maxFontSizeMultiplier={1} style={s.cifra}>{useCorrido(valor).toFixed(2).padStart(5, '0')}</T></View>;
+const Cifra = ({ valor, bajo }: { valor: number; bajo: boolean }) => <View style={[s.vidrio, bajo && { paddingVertical: 2 }]}><T accessibilityLabel={q(valor)} maxFontSizeMultiplier={1} style={s.cifra}>{useCorrido(valor).toFixed(2).padStart(5, '0')}</T></View>;
 const s = StyleSheet.create({
   todo: { flexGrow: 1, width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: M },
   pie: { paddingTop: 10, width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: M },

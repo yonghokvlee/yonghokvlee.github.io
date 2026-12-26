@@ -14,18 +14,17 @@ import { Precios } from './src/Precios';
 import { Intro } from './src/Intro';
 import { Consulta } from './src/Consulta';
 import { Hoy } from './src/Hoy';
-import { useCargas, useDatos, usePrefs } from './src/datos';
+import { FUENTE, useCargas, useDatos, usePrefs } from './src/datos';
 import { preguntarMovimiento } from './src/movimiento';
 import { Ajustes, Lugar } from './src/Lugar';
 import { C, F, M } from './src/tema';
 import { TEXTOS } from './src/textos';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
-const FUENTE = 'https://mem.gob.gt/que-hacemos/hidrocarburos/comercializacion-downstream/precios-combustible-nacionales/';
 
 export default function App() {
   const [letra, error] = useFonts({ [F.medio]: BarlowCondensed_500Medium, [F.fuerte]: BarlowCondensed_700Bold, [F.bomba]: require('./assets/letra/DSEG7Classic-Bold.ttf') });
-  const { datos: d, leidos } = useDatos(), { prefs: p, cambiar } = usePrefs(), [hoja, setHoja] = useState<'' | 'lugar' | 'ajustes'>(''), [mira, setMira] = useState(false), [sec, setSec] = useState<Seccion>('hoy'), cargas = useCargas();
+  const { datos: d, leidos, sinRed, bajar } = useDatos(), { prefs: p, cambiar } = usePrefs(), [hoja, setHoja] = useState<'' | 'lugar' | 'ajustes'>(''), [mira, setMira] = useState(false), [sec, setSec] = useState<Seccion>('hoy'), cargas = useCargas();
   const rollo = useRef<ScrollViewInstance>(null);
   useEffect(() => { preguntarMovimiento().then(() => setMira(true)); }, []);
   const listo = (letra || !!error) && !!p && mira && leidos;
@@ -43,7 +42,7 @@ export default function App() {
         </Pressable>
         <Pressable testID="abrir-ajustes" accessibilityRole="button" onPress={() => setHoja('ajustes')} style={s.idioma}><T style={s.idiomaT}>{t.ajustesT}</T></Pressable>
       </View>
-      {sec === 'hoy' ? <Hoy d={d} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} />
+      {sec === 'hoy' ? <Hoy d={d} sinRed={sinRed} bajar={bajar} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} />
         : sec === 'revisar' ? <Consulta d={d} p={p} t={t} cambiar={cambiar} cargas={cargas} ir={ir} />
         : sec === 'precios' ? <Precios d={d} p={p} t={t} cambiar={cambiar} />
         : sec === 'calcular' ? <Calcular d={d} p={p} t={t} cambiar={cambiar} />

@@ -7,6 +7,8 @@ import { hoyEs, leerDatos, type Carga, type Comb, type Datos, type Idioma, type 
 /** Se publica con el sitio: los precios cambian sin subir otra versión a Play. */
 const URL_DATOS = 'https://yonghokvlee.github.io/galon/datos/precios.json';
 export const URL_PRIVACIDAD = 'https://yonghokvlee.github.io/galon/tienda/privacidad.html';
+/** La página del Ministerio de donde salen los precios. */
+export const FUENTE = 'https://mem.gob.gt/que-hacemos/hidrocarburos/comercializacion-downstream/precios-combustible-nacionales/';
 const K_DATOS = 'galon:datos', K_PREFS = 'galon:prefs', K_CARGAS = 'galon:cargas';
 export type Prefs = Lugar & { idioma: Idioma; comb: Comb; servicio: Servicio; tanque: number; elegido: boolean; visto: boolean; rinde: number; avisos: boolean; area: string };
 const INICIAL: Prefs = { idioma: 'es', dep: 'Guatemala', mun: 'Guatemala', comb: 0, servicio: 'a', tanque: 12, elegido: false, visto: false, rinde: 0, avisos: false, area: '' };
@@ -29,17 +31,17 @@ export async function bajarDatos(): Promise<Datos | null> {
   } catch { return null; }
 }
 export const leerPrefs = () => json(K_PREFS) as Promise<Prefs | null>;
-/** Muestra de una vez la copia guardada, o la incluida si no hay, y descarga lo último al abrir o volver a la app. `leidos` avisa que la copia ya se leyó, para no enseñar primero un precio viejo. */
-export function useDatos(): { datos: Datos; leidos: boolean } {
-  const [datos, setDatos] = useState(base), [leidos, setLeidos] = useState(false);
+/** Muestra de una vez la copia guardada, o la incluida si no hay, y descarga lo último al abrir o volver a la app. `leidos` avisa que la copia ya se leyó, para no enseñar primero un precio viejo; `sinRed`, que la última descarga falló. */
+export function useDatos(): { datos: Datos; leidos: boolean; sinRed: boolean; bajar: () => Promise<void> } {
+  const [datos, setDatos] = useState(base), [leidos, setLeidos] = useState(false), [sinRed, setSinRed] = useState(false);
   const usar = useCallback((d: Datos | null) => { if (d) setDatos((x) => (d.actualizado > x.actualizado ? d : x)); }, []);
+  const bajar = useCallback(async () => { const x = await bajarDatos(); setSinRed(!x); usar(x); }, [usar]);
   useEffect(() => {
-    const bajar = async () => usar(await bajarDatos());
     json(K_DATOS).then((x) => { usar(leerDatos(x)); setLeidos(true); }).then(bajar);
     const s = AppState.addEventListener('change', (e) => { if (e === 'active') bajar(); });
     return () => s.remove();
-  }, [usar]);
-  return { datos, leidos };
+  }, [usar, bajar]);
+  return { datos, leidos, sinRed, bajar };
 }
 export function usePrefs() {
   const [prefs, setPrefs] = useState<Prefs | null>(null);

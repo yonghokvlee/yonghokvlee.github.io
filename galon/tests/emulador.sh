@@ -42,4 +42,5 @@ if grep -q permission_allow_button pruebas/permiso.xml; then tocar 'com.android.
 ver avisos; grep -q 'resource-id="ajustes"' pruebas/avisos.xml && exit 1
 adb shell dumpsys jobscheduler | grep -q "$P" && echo "revisión en segundo plano programada"
 adb logcat -d | grep -E "FATAL EXCEPTION|ANR in $P" && exit 1
+adb logcat -d | grep -i "FirebaseApp" | tail -3 || true
 echo "responde al precio"

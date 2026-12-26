@@ -44,7 +44,7 @@ export function Consulta({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs;
       <Opciones<Comb> oscuro activa={p.comb} elegir={(comb) => { cambiar({ comb }); setNota(null); }} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `comb-${c}`, texto: t.comb[c] }))} />
       <Opciones<Servicio> oscuro activa={p.servicio} elegir={(servicio) => { cambiar({ servicio }); setNota(null); }} lista={[{ k: 'a', id: 'serv-a', texto: t.auto }, { k: 'c', id: 'serv-c', texto: t.completo }]} />
       {!listo && <T accessibilityRole="header" style={s.pregunta}>{t.marca}</T>}
-      <View style={s.renglon}><Bomba bajo={chico} id="visor" texto={visto} lee={`Q${visto}`} /><T style={s.rotulo}>{listo ? `${t.tuyo}, ${(p.servicio === 'a' ? t.auto : t.completo).toLowerCase()}` : fr.estado === 'viejo' ? '' : t.hasta(q(v.limite))}</T></View>
+      <View style={s.renglon}><Bomba bajo={chico} id="visor" texto={visto} lee={`Q${visto}`} /><T style={s.rotulo}>{listo ? `${t.tuyo}, ${(p.servicio === 'a' ? t.auto : t.completo).toLowerCase()}` : fr.estado === 'viejo' ? t.ultimoOficial(fecha(v.fecha, p.idioma)) : t.hasta(q(v.limite))}</T></View>
     </View>
     {!listo ? <View style={s.teclado}>{TECLAS.map((f, i) => <View key={i} style={[s.filaT, i > 0 && { borderTopWidth: 1 }]}>{f.map((k, j) =>
       <Pressable key={k} testID={`t-${k === '<' ? 'borrar' : k}`} accessibilityRole="button" accessibilityLabel={k === '<' ? t.borrar : k === 'ok' ? t.ok : k} onPress={() => tecla(k)} style={({ pressed }) => [s.tecla, chico && { minHeight: 45 }, j > 0 && { borderLeftWidth: 1 }, ((k === 'ok' && n.length > 1) || pressed) && { backgroundColor: C.ambar }]}>

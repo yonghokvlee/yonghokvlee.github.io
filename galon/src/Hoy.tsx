@@ -20,8 +20,8 @@ const RECUERDO = 21;
 const LEJOS = 40;
 const enMapa = (e: Estacion) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`gasolinera ${e[0] === 'Independiente' ? '' : e[0]} ${e[1]}, ${e[2]}, ${e[3]}, Guatemala`.replace(/ +/g, ' '))}`;
 /** Lo que se quiere saber antes de salir: hasta cuánto pagar, cuánto se ahorra y dónde. */
-export function Hoy({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cargas: Cargas; ir: (x: Seccion) => void }) {
-  const [aCapital, setACapital] = useState(false), ventana = useWindowDimensions(), an = Math.min(520, ventana.width), ahora = Date.now();
+export function Hoy({ d, sinRed, bajar, p, t, cambiar, cargas, ir }: { d: Datos; sinRed: boolean; bajar: () => Promise<void>; p: Prefs; t: Textos; cambiar: (x: Partial<Prefs>) => void; cargas: Cargas; ir: (x: Seccion) => void }) {
+  const [aCapital, setACapital] = useState(false), [bajando, setBajando] = useState(false), ventana = useWindowDimensions(), an = Math.min(520, ventana.width), ahora = Date.now();
   const enCapital = p.dep === 'Guatemala' || aCapital, l = aCapital ? { dep: 'Guatemala', mun: 'Guatemala' } : p, v = veredicto(d, l, p.comb, p.servicio, 30), fr = frescura(d, ahora), viejo = fr.estado === 'viejo';
   const w = semana(d, l.dep, p.comb), m = noticia(w, p.tanque), lista = enCapital && !viejo ? estaciones(d, p.comb, p.servicio, ahora) : [], ahorro = lista.length ? (v.techo - precioDe(lista[0], p.comb)) * p.tanque : 0;
   const eran = enCapital && viejo && !fr.ley ? estaciones(d, p.comb, p.servicio, ahora, RECUERDO) : [];
@@ -32,7 +32,8 @@ export function Hoy({ d, p, t, cambiar, cargas, ir }: { d: Datos; p: Prefs; t: T
     <View style={s.tablero}>
       <Opciones<Comb> oscuro activa={p.comb} elegir={(comb) => cambiar({ comb })} lista={([0, 1, 2] as Comb[]).map((c) => ({ k: c, id: `comb-${c}`, texto: t.comb[c] }))} />
       <Opciones<Servicio> oscuro activa={p.servicio} elegir={(servicio) => cambiar({ servicio })} lista={[{ k: 'a', id: 'serv-a', texto: t.auto }, { k: 'c', id: 'serv-c', texto: t.completo }]} />
-      {viejo ? <View testID="sin-datos" style={{ paddingVertical: 14, gap: 4 }}><T accessibilityRole="header" style={s.titular}>{t.sinLimite}</T><T style={s.claro}>{fr.ley ? t.ley : t.viejoAviso(fecha(v.fecha, p.idioma), fr.dias)}</T>{!fr.ley && <T testID="ultimo" style={[s.claro, { fontFamily: F.fuerte }]}>{t.ultimo(q(v.techo))}</T>}</View> : <>
+      {viejo ? <View testID="sin-datos" style={{ paddingVertical: 14, gap: 4 }}><T accessibilityRole="header" style={s.titular}>{t.sinLimite}</T><T style={s.claro}>{fr.ley ? t.ley : t.viejoAviso(fecha(v.fecha, p.idioma), fr.dias)}</T>{!fr.ley && <T testID="ultimo" style={[s.claro, { fontFamily: F.fuerte }]}>{t.ultimo(q(v.techo))}</T>}
+        {sinRed && <><T testID="sin-red" style={[s.claro, { marginTop: 6 }]}>{t.sinRed}</T><Pressable testID="reintentar" accessibilityRole="button" disabled={bajando} onPress={async () => { setBajando(true); await bajar(); setBajando(false); }} style={({ pressed }) => [s.cerca, { marginHorizontal: 0, marginTop: 8 }, (pressed || bajando) && { opacity: 0.8 }]}><T style={s.cercaT}>{bajando ? t.bajando : t.reintentar}</T></Pressable></>}</View> : <>
         <T accessibilityRole="header" style={[s.titular, { marginTop: bajo ? 4 : 8 }]}>{fr.estado === 'espera' ? t.limitePasado : aCapital ? t.limiteCapital : t.limite}</T>
         <View style={s.renglon}>
           <Bomba id="limite" texto={corrido} lee={q(v.limite)} bajo={bajo} />

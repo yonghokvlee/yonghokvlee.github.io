@@ -3,7 +3,7 @@ import { FlatList, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } f
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Boton, Icono, Opciones, Renglon, T } from './base';
 import { buscar, type Datos, type Idioma, type Lugar as Sitio } from './logica';
-import { AUTOS, TANQUE, URL_PRIVACIDAD, type Prefs } from './datos';
+import { FUENTE, AUTOS, TANQUE, URL_PRIVACIDAD, type Prefs } from './datos';
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
 
@@ -34,7 +34,8 @@ export function Ajustes({ p, t, cambiar, cerrar }: { p: Prefs; t: Textos; cambia
         <Pressable testID="mas" accessibilityRole="button" accessibilityLabel={`${t.tam} +1`} onPress={() => mover(1)} style={s.paso}><Icono de="mas" /></Pressable>
       </View></View>
     <View style={s.bloque}><T style={s.fuerte}>{t.idiomaT}</T><Opciones lista={IDIOMAS} activa={p.idioma} elegir={(idioma) => cambiar({ idioma })} /></View>
-    <View><Renglon testID="privacidad" url={URL_PRIVACIDAD} texto={t.privacidad} /><Renglon testID="ver-creditos" onPress={() => setCreditos(!creditos)} texto={t.licencias} />{creditos && <T testID="creditos" style={[s.dep, { paddingVertical: 12 }]}>{t.creditos}</T>}</View>
+    <View style={s.bloque}><T style={s.fuerte}>{t.deDonde}</T><T testID="de-donde">{t.fuente}</T></View>
+    <View><Renglon testID="ajustes-fuente" url={FUENTE} texto={t.verFuente} /><Renglon testID="privacidad" url={URL_PRIVACIDAD} texto={t.privacidad} /><Renglon testID="ver-creditos" onPress={() => setCreditos(!creditos)} texto={t.licencias} />{creditos && <T testID="creditos" style={[s.dep, { paddingVertical: 12 }]}>{t.creditos}</T>}</View>
   </ScrollView></Hoja>;
 }
 const s = StyleSheet.create({

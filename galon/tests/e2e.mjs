@@ -24,6 +24,10 @@ for (const roto of [null, '<html>', '{"version":1}']) { a = await abrir(roto); a
 // La que atiende no siempre es la más cercana, y hay que decirlo
 a = await abrir(null); await a.c.grantPermissions(['geolocation']); await a.c.setGeolocation({ latitude: 14.6, longitude: -90.56 }); await a.tocar('cerca'); assert.match(await a.texto('mejor'), /La más cercana: Puma/); assert.match(await a.texto('alla-atienden'), /Texaco, Petapa, a 2\.4 km/); await a.c.close();
 a = await abrir(null); await a.c.grantPermissions(['geolocation']); await a.c.setGeolocation({ latitude: 14.58, longitude: -90.59 }); await a.tocar('cerca'); assert.match(await a.texto('mejor'), /^Andá a /); assert.match(await a.texto('mas-cerca'), /0\.8 km, pero en autoservicio: /); await a.c.close();
+// Sin conexión y con el dato vencido lo dice y deja probar de nuevo; al volver la red sale el límite. Si hay red y el Ministerio no publicó, no le echa la culpa a internet
+{ const mes = structuredClone(base); mes.actualizado = '2099-01-01T00:00-06:00'; mes.capital['2027-01-25'] = [30.49, 27.5, 34];
+a = await abrir(null, '2027-01-26T12:00:00-06:00'); assert.match(await a.texto('sin-red'), /internet/); await a.c.unrouteAll(); await a.c.route((u) => u.hostname !== '127.0.0.1', (r) => r.fulfill({ body: JSON.stringify(mes), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } })); await a.tocar('reintentar'); await a.id('limite').waitFor(); assert.equal(await a.id('sin-red').count(), 0); await a.c.close();
+a = await abrir(JSON.stringify(base), '2027-01-26T12:00:00-06:00'); await a.id('sin-datos').waitFor(); assert.equal(await a.id('sin-red').count(), 0); await a.c.close(); }
 a = await abrir(null, '2027-02-01T12:00:00-06:00'); assert.match(await a.texto('sin-datos'), /pasaron \d+ días/); for (const k of ['limite', 'mapa', 'baratas', 'rango', 'eran']) assert.equal(await a.id(k).count(), 0); await a.marcar('2850'); await a.id('sin-datos').waitFor(); await a.c.close();
 // El límite del inicio es el mismo que usa la respuesta
 a = await abrir(null); const limite = (await a.texto('limite')).replace(/\D/g, '');
