@@ -52,6 +52,10 @@ for ruta in ['barlow/400Regular/Barlow_400Regular', 'barlow/600SemiBold/Barlow_6
         for t, *l in pts: getattr(p, {'m': 'moveTo', 'l': 'lineTo', 'q': 'qCurveTo'}[t])(*[(r(x), q(y)) for x, y in l])
         p.closePath(); nuevos[cod] = (p.glyph(), round(R + 2 * m))
     arco(0x2229, False); arco(0x222A, True)
+    # θ: el cero con su raya. El teléfono la ponía con serifas en medio de las fórmulas.
+    x0, y0, x1, y1 = caja(gs, 'zero'); d = DecomposingRecordingPen(gs); gs['zero'].draw(d); p = TTGlyphPen(None); d.replay(p); cy = (y0 + y1) / 2; b = g * .5
+    for k, q in enumerate([(x0 + g, cy - b), (x0 + g, cy + b), (x1 - g, cy + b), (x1 - g, cy - b)]): (p.lineTo if k else p.moveTo)((r(q[0]), r(q[1])))
+    p.closePath(); nuevos[0x3B8] = (p.glyph(), round(gs['zero'].width))
     orden_g = f.getGlyphOrder()
     for cod, (gl, an) in nuevos.items():
         nombre = f'uni{cod:04X}'
