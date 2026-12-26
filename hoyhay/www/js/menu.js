@@ -9,7 +9,7 @@ const azar = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c
 export const tiene = (casa, ing) => casa.includes(ing) || casa.includes(IGUAL[ing]);
 
 // De un día a otro cansa repetir pollo; res y molida también se parecen.
-const PARECE = { molida: 'res', chorizo: 'cerdo', huevo: 'huevo', legumbre: 'frijol' };
+export const PARECE = { molida: 'res', chorizo: 'cerdo', huevo: 'huevo', legumbre: 'frijol' };
 const distancia = (a, b) => Math.round(Math.abs(new Date(a + 'T12:00') - new Date(b + 'T12:00')) / 864e5);
 
 // Cuántos días hace (antes de esa fecha) que no se come. null = no está anotado.
@@ -19,7 +19,8 @@ export function hace(id, d, diario) {
 }
 
 // Sus propias comidas, de la que más toca a la que menos. `diario` es { fecha: plato }, pasado y futuro.
-export function rotar({ fecha, comidas, diario, g = null }) {
+// `pasadas` es { plato: veces que lo vieron y no lo quisieron desde la última vez que lo comieron }.
+export function rotar({ fecha, comidas, diario, g = null, pasadas = {}, tarde = false }) {
   const d = clave(fecha), sem = fecha.getDay(), finde = sem === 0 || sem === 6, cerca = Object.entries(diario).filter(([x]) => x !== d);
   return comidas.filter((id) => PLATOS[id] && (!g || PLATOS[id].g === g || PARECE[PLATOS[id].g] === g)).map((id) => {
     const p = PLATOS[id];
@@ -31,27 +32,40 @@ export function rotar({ fecha, comidas, diario, g = null }) {
       if (k > 2 || !q || q === 'otro') continue;
       if (q === p.g) n -= k === 1 ? 3 : 1; else if ((PARECE[q] || q) === (PARECE[p.g] || p.g)) n -= k === 1 ? 1.5 : .4;
     }
-    if (p.t > 60 && !finde) n -= 1;
+    if (p.t > 60) n -= tarde ? 4 : finde ? 0 : 1;
+    n -= Math.min(4, (pasadas[id] || 0) * 1.3);
     if (p.g === 'fuera') n -= finde ? .5 : 2.5;
     if (p.dias) n += p.dias.includes(sem) ? (lejos >= 6 ? 5 : 0) : -4;
     return [id, n];
   }).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
 }
 
-// Tres para escoger: la que más toca, otra de distinta cosa y una que no hacen en su casa.
-export function tres({ fecha, comidas, nuevas, diario, g, ya = [] }) {
-  const suyas = rotar({ fecha, comidas, diario, g }), quedan = suyas.filter((x) => !ya.includes(x)), otras = rotar({ fecha, comidas: nuevas, diario, g }).filter((x) => !ya.includes(x));
-  const uno = quedan[0], dos = quedan.find((x) => x !== uno && (g || PLATOS[x].g !== PLATOS[uno].g)) || quedan[1];
+// Tres para escoger: la que más toca (o la del plan), otra de distinta cosa y una que no hacen en su casa.
+export function tres({ fecha, comidas, nuevas, diario, g, ya = [], plan = null, ...mas }) {
+  const d = clave(fecha), recien = (x) => Object.keys(diario).some((y) => y !== d && diario[y] === x && distancia(y, d) < 3);
+  const orden = (l) => { const r = rotar({ fecha, comidas: l, diario, g, ...mas }).filter((x) => !ya.includes(x)); return [...r.filter((x) => !recien(x)), ...(g ? r.filter(recien) : [])]; };
+  const suyas = orden(comidas), otras = orden(nuevas);
+  const uno = plan && !g && !ya.length ? plan : suyas[0];
+  const dos = suyas.find((x) => x !== uno && (g || PLATOS[x].g !== PLATOS[uno]?.g)) || suyas.find((x) => x !== uno);
   const l = [uno, dos].filter(Boolean);
-  l.push(...otras.filter((x) => g || !l.some((y) => PLATOS[y].g === PLATOS[x].g)).slice(0, 3 - l.length));
-  if (l.length < 3) l.push(...[...quedan, ...otras].filter((x) => !l.includes(x)).slice(0, 3 - l.length));
+  l.push(...otras.filter((x) => !l.includes(x) && (g || !l.some((y) => PLATOS[y].g === PLATOS[x].g))).slice(0, 3 - l.length));
+  if (l.length < 3) l.push(...[...suyas, ...otras].filter((x) => !l.includes(x)).slice(0, 3 - l.length));
   return l;
 }
 
-// Siete días: lo que ya decidieron se respeta y lo demás se propone.
-export function semana({ desde, comidas, diario }) {
-  const r = {}, todo = { ...diario };
-  for (let k = 0; k < 7; k++) { const f = sumar(desde, k), d = clave(f); r[d] = PLATOS[todo[d]] ? todo[d] : rotar({ fecha: f, comidas, diario: todo })[0]; todo[d] = r[d]; }
+// Siete días: lo decidido y lo ya propuesto se respetan. Los viernes, o si sus comidas no alcanzan, va una para probar.
+export function semana({ desde, comidas, nuevas = [], diario, plan = {}, ...mas }) {
+  const r = {}, dias = Array.from({ length: 7 }, (_, k) => sumar(desde, k)), todo = { ...diario };
+  for (const f of dias) { const d = clave(f); if (!PLATOS[todo[d]] && PLATOS[plan[d]]) todo[d] = plan[d]; }
+  for (const f of dias) {
+    const d = clave(f);
+    if (!PLATOS[todo[d]]) {
+      const usado = (x) => dias.some((y) => todo[clave(y)] === x), libres = comidas.filter((x) => !usado(x)), otras = nuevas.filter((x) => !usado(x));
+      const probar = otras.length && (!libres.length || (f.getDay() === 5 && !dias.some((y) => otras.includes(todo[clave(y)]))));
+      todo[d] = rotar({ fecha: f, comidas: probar ? otras : libres.length ? libres : comidas, diario: todo, ...mas, tarde: false })[0];
+    }
+    r[d] = todo[d];
+  }
   return r;
 }
 

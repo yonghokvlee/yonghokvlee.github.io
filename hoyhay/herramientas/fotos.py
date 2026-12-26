@@ -35,7 +35,14 @@ huevo_chorizo ff2e36 .5 .55 .9 1.03 1
 crema_tomate 404248 .5 .4 .78 1.12 1
 platanos d05545 .5 .5 .9 1.05 1.05
 tacos 582f6a .5 .5 .96 1.05 1
-guicoyitos 45f63b .32 .48 .92 1.1 1.05'''
+guicoyitos 45f63b .32 .48 .92 1.1 1.05
+hamburguesas 474366 .5 .5 1 1.05 1
+pizza 13bf0f .45 .5 .96 1.03 1.02
+chuletas e4deec .42 .55 .85 1.05 1
+pescado 63797d .5 .5 .98 1.08 1.05
+tortas_carne 5168e4 .38 .52 .9 1.08 1.02
+tamales 207c8e .5 .5 .95 1.08 .85
+pollo_guisado eb39e3 .5 .55 .95 1.02 1'''
 R={r[0][:6]:r for r in csv.reader(open('hits.csv')) if len(r)>7}
 COM={'w_344172':dict(autor='Luisfi',titulo='Enchilada guatemalteca',lic='CC BY-SA 4.0',url='https://commons.wikimedia.org/wiki/File:Enchilada-guatemalteca.jpg'),
 'w_42855e':dict(autor='Joshua Heller',titulo='Hilacha',lic='CC BY 2.0',url='https://commons.wikimedia.org/wiki/File:Hilacha.jpg'),
@@ -47,7 +54,7 @@ def plato_claro(m):
     a=np.asarray(m).astype('int16');r,g,b=a[...,0],a[...,1],a[...,2]
     k=np.clip(((r-b)-45)/50.,0,1)*np.clip((r-110)/40.,0,1);k=np.asarray(Image.fromarray((k*255).astype('uint8')).resize(m.size)).astype('float32')[...,None]/255
     l=r[...,None]*np.array([.93,.90,.82],'float32');return Image.fromarray((a*(1-k)+l*k).clip(0,255).astype('uint8'))
-C={};S=Image.new('RGB',(7*260,6*280));d=ImageDraw.Draw(S)
+C={};S=Image.new('RGB',(7*260,7*280));d=ImageDraw.Draw(S)
 for i,l in enumerate(P.split('\n')):
     k,f,x,y,s,b,c=l.split();x,y,s,b,c=map(float,(x,y,s,b,c))
     p=f'/tmp/moc/{f}.jpg' if f[:2]=='w_' else glob.glob(f't/{f}*.jpg')[0];m=ImageOps.exif_transpose(Image.open(p)).convert('RGB');W,H=m.size;L=min(int(H*s),W)

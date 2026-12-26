@@ -20,9 +20,9 @@ const assert = require('node:assert/strict');
   assert.equal(await p.locator('.opcion').count(), 3);
   const una = (await S()).comidas.length; assert.equal(una, 8);
 
-  // Decidir hoy y pasarlo a la lista.
+  // Decidir hoy: lo que falta ya está en la lista.
   await toca('.opciones .opcion'); const plato = (await S()).diario['2026-12-28']; assert.ok(plato);
-  await toca('[data-a=alaLista]'); await toca('nav [data-v=lista]'); assert.ok(await p.locator('.cosa').count()); await comprarTodo();
+  await toca('nav [data-v=lista]'); assert.ok(await p.locator('.cosa').count()); await comprarTodo();
   // La semana entera, sin perder lo de hoy, y con más personas falta comprar más.
   await toca('nav [data-v=semana]'); await toca('[data-a=listaSemana]'); assert.equal((await S()).diario['2026-12-28'], plato);
   assert.equal(new Set(Object.values((await S()).diario)).size >= 6, true); await comprarTodo();
@@ -47,6 +47,9 @@ const assert = require('node:assert/strict');
   // De noche se piensa en mañana.
   await hora('2026-12-30T02:30:00Z'); await p.reload(); await toca('nav [data-v=hoy]'); assert.match(await p.locator('.hoyhay').innerText(), /Mañana/);
 
+  // Lo que no compraron y ya pasó se avisa.
+  await hora('2027-01-10T16:00:00Z'); await p.reload(); await toca('nav [data-v=lista]'); await toca('nav [data-v=hoy]');
+
   // Sin plan: ocho días escogiendo la nueva o la suya.
   await hora('2027-01-10T16:00:00Z'); await p.reload(); const vistas = [];
   for (let k = 0; k < 8; k++) {
@@ -56,5 +59,6 @@ const assert = require('node:assert/strict');
   }
   console.log('ocho días:', vistas.join(' · ')); assert.ok(vistas.every((x, k) => x !== vistas[k + 1] && x !== vistas[k + 2]));
   assert.equal((await S()).comidas.length, 9, 'lo que probaron se quedó');
+  await toca('nav [data-v=lista]'); assert.ok(await p.locator('.aviso').count(), 'avisa de lo que se quitó'); await toca('[data-a=regresa] >> nth=0');
   assert.deepEqual(fallas, []); console.log('bien'); await b.close();
 })().catch((e) => { console.log(e.stack.slice(0, 900)); process.exit(1); });

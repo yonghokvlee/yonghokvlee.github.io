@@ -19,9 +19,9 @@ test('cada plato está completo en los tres idiomas', () => {
   for (const [id, p] of Object.entries(PLATOS)) {
     assert.equal(p.n.length, 3, id);
     assert.ok(p.i.every(([x]) => ING[x]?.length === 6), id);
-    if (CONOCIDAS.includes(id)) continue;
+    if (!p.i.length || p.dias) continue; // se compra hecho
     assert.ok(p.p.length >= 3 && p.p.every((x) => x.length === 3 && x.every(Boolean)), id);
-    assert.ok(existsSync(new URL(`../www/fotos/${id}.jpg`, import.meta.url)) && CREDITOS[id]?.autor, id);
+    if (!CONOCIDAS.includes(id)) assert.ok(existsSync(new URL(`../www/fotos/${id}.jpg`, import.meta.url)) && CREDITOS[id]?.autor, id);
   }
 });
 
@@ -57,6 +57,19 @@ test('la semana respeta lo decidido y al decidirla no cambia', () => {
   const comidas = casas[9], d = clave(sumar(hoy, 3)), a = semana({ desde: hoy, comidas, diario: { [d]: comidas[2] } });
   assert.equal(a[d], comidas[2]);
   assert.deepEqual(semana({ desde: hoy, comidas, diario: a }), a);
+});
+
+test('en una semana no hay plato repetido, aunque la casa tenga solo cuatro, y siempre va una para probar', () => {
+  for (const comidas of [casas[0], casas[4], casas[14]]) for (let k = 0; k < 7; k++) {
+    const nuevas = CON_FOTO.filter((x) => !comidas.includes(x)), l = Object.values(semana({ desde: sumar(hoy, k), comidas, nuevas, diario: {} }));
+    assert.equal(new Set(l).size, 7); assert.ok(l.some((x) => nuevas.includes(x)));
+  }
+});
+
+test('lo que no quisieron baja, y entre semana en la tarde no salen platos de más de una hora', () => {
+  const comidas = casas[14], [primera] = rotar({ fecha: hoy, comidas, diario: {} });
+  assert.notEqual(rotar({ fecha: hoy, comidas, diario: {}, pasadas: { [primera]: 2 } })[0], primera);
+  assert.ok(PLATOS[rotar({ fecha: hoy, comidas: ['caldo_res', 'hilachas', 'pepian', 'bistec'], diario: {}, tarde: true })[0]].t <= 60);
 });
 
 test('los días sin comer algo se cuentan hacia atrás, no con lo que viene', () => {

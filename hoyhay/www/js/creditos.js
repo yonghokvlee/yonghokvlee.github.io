@@ -174,5 +174,40 @@ export const CREDITOS = {
   "autor": "jules",
   "lic": "CC BY 2.0",
   "url": "https://www.flickr.com/photos/stone-soup/10585682206"
+ },
+ "hamburguesas": {
+  "autor": "L.A. Foodie",
+  "lic": "CC BY 2.0",
+  "url": "https://www.flickr.com/photos/lafoodie/20634172576"
+ },
+ "pizza": {
+  "autor": "jeffreyw",
+  "lic": "CC BY 2.0",
+  "url": "https://www.flickr.com/photos/jeffreyww/4759139050"
+ },
+ "chuletas": {
+  "autor": "kae71463",
+  "lic": "CC BY 2.0",
+  "url": "https://www.flickr.com/photos/75231152@N00/6190607882"
+ },
+ "pescado": {
+  "autor": "shelnew19",
+  "lic": "CC BY 2.0",
+  "url": "https://www.flickr.com/photos/shelnew19/5269005320"
+ },
+ "tortas_carne": {
+  "autor": "jules",
+  "lic": "CC BY 2.0",
+  "url": "https://www.flickr.com/photos/stone-soup/7264753106"
+ },
+ "tamales": {
+  "autor": "El Gran Dee",
+  "lic": "CC BY 2.0",
+  "url": "https://www.flickr.com/photos/elgrandee/3419372929"
+ },
+ "pollo_guisado": {
+  "autor": "Timothy Vollmer",
+  "lic": "CC BY 2.0",
+  "url": "https://www.flickr.com/photos/sixteenmilesofstring/2119749304"
  }
 };

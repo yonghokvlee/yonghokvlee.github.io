@@ -199,3 +199,6 @@ html[lang=ko] .vista>.foto .sinfoto b{font-size:36px;line-height:1.15}
 .dice+.botones{margin-top:auto}
 .platos.tresc .sinfoto b{hyphens:auto}
 @media (max-width:350px){.cabeza h1{font-size:25px}html[lang=ko] .cabeza h1{font-size:22px}.opciones .opcion{min-height:92px}.opciones .opcion>:first-child{width:40%}.opciones .opcion strong{font-size:20px}html[lang=ko] .opciones .opcion strong{font-size:16px}.opciones{min-height:285px}.platos.tresc .sinfoto{padding:6px}.platos.tresc .sinfoto b{font-size:14px}}
+.cuantos{margin:4px 0 22px}.cuantos b{font-size:21px;min-width:120px}
+.aviso{display:block;width:100%;text-align:left;background:var(--claro);border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:700}
+.aviso button{color:var(--hoja);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:8px 18px 0 0;min-height:40px}
