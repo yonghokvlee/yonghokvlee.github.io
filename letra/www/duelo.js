@@ -31,7 +31,7 @@ export const crea = (v, { nivel = 1, ayuda = 0, mano = 0, primera = false, ense�
      d.fallo = { c, g: d.orden, t: d.t }; d.pausa = .45; ev("mal", c); };
   const pega = q => { const c = q.c; // lo que aventaste llega a la boca del vecino
     if (r0().asco > 0) return ev("esquiva", c); if (!c.bomba && buena(c)) { empuja(-.6 / v.m); d.riv.ja = .7; return ev("suya", c); }
-    const punto = c.bomba || !!q.punto; d.riv.asco = punto ? 1.7 : 1.15; d.riv.obj = null; d.riv.t = M.max(d.riv.t, .5); d.nTiros++; if (enseña && d.riv.t > 50) { d.riv.t = 1.4; d.enseña = false; d.sale = 0; d.tOrden = 0; } empuja((punto ? 1.35 : .8) / v.m); ev("pum", { c, punto }); }, r0 = () => d.riv; d.nTiros = 0;
+    const punto = c.bomba || !!q.punto; d.riv.asco = punto ? 1.7 : 1.15; d.riv.obj = null; d.riv.t = M.max(d.riv.t, .5); d.nTiros++; if (enseña && d.riv.t > 50) { d.riv.t = 1.4; d.enseña = false; d.sale = 1; d.tOrden = 0; } empuja((punto ? 1.35 : .8) / v.m); ev("pum", { c, punto }); }, r0 = () => d.riv; d.nTiros = 0;
   const acaba = gana => { d.fase = gana ? "gana" : "pierde"; d.fin = 0; d.cosas = []; d.lenguas = []; d.tiros = []; d.chile = 0; d.riv.obj = null; ev(d.fase); };
   d.nivel = nivel; d.enseña = enseña; d.perdon = primera || ayuda > 0 ? 1 : 0; // un error gratis al empezar y después de perder
   d.toca = (c, desde) => { // el dedo cayó sobre c
@@ -45,7 +45,7 @@ export const crea = (v, { nivel = 1, ayuda = 0, mano = 0, primera = false, ense�
   d.recuerda = () => { d.sinLetrero = 0; };
   d.paso = dt => {
     d.t += dt; if (d.fase !== "juega") { d.fin += dt; return; }
-    if (d.enseña && d.t > 14) { d.enseña = false; d.sale = d.tOrden = 0; d.riv.t = 1.4; } // si no le sale, que igual juegue
+    if (d.enseña && d.t > 14) { d.enseña = false; d.cosas = []; d.sale = 1; d.tOrden = 0; d.riv.t = 1.4; } // si no le sale, que igual juegue
     if (d.pausa > 0) { d.pausa -= dt; dt *= .2; }
     const r = d.riv; for (const k of ["asco", "ja", "chasco"]) r[k] = M.max(0, (r[k] || 0) - dt); d.sinLetrero += dt; d.gracia = M.max(0, d.gracia - dt); d.tOrden += dt;
     for (const l of d.lenguas) { l.v += dt / (l.de === "yo" ? .19 : .24); if (l.v >= 1) come(l); } d.lenguas = d.lenguas.filter(l => l.v < 1);

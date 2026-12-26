@@ -7,7 +7,7 @@ let G; const lee = () => { try { G = { ...NUEVO, ...JSON.parse(localStorage.almu
 const n0 = (navigator.language || "es").slice(0, 2); let L, T; const idioma = l => { L = l; T = TT[l]; document.documentElement.lang = l; document.title = T.titulo; Re.idioma(l); recientes.length = 0; }; idioma(Q.get("l") || G.l || (["es", "en", "ko"].includes(n0) ? n0 : "es"));
 const vec = v => v.id === "visita" ? [nombreVisita(L, v.nombre)] : VEC[L][v.id], late = p => { if (G.vibra) navigator.vibrate?.(p); };
 // ---- medidas ----
-let W, H, D, u, sT = 0, sB = 0; const mide = () => { W = innerWidth; H = innerHeight; D = M.min(devicePixelRatio || 1, 2); cv.width = W * D; cv.height = H * D; const o = $("#orilla").getBoundingClientRect(); sT = o.height; sB = o.width; u = M.min(W, (H - sT - sB) * .6) / 390; }; addEventListener("resize", mide); mide();
+let nit = 2, W, H, D, u, sT = 0, sB = 0; const mide = () => { W = innerWidth; H = innerHeight; D = M.min(devicePixelRatio || 1, nit); cv.width = W * D; cv.height = H * D; const o = $("#orilla").getBoundingClientRect(); sT = o.height; sB = o.width; u = M.min(W, (H - sT - sB) * .6) / 390; }; addEventListener("resize", mide); mide();
 // ---- estado de pantalla ----
 let pant = "portada", t = 0, tp = 0, d = null, ves = null, nivel = 0, temblor = 0, lento = 1, cartel = null, panza = null, part = [], sueltos = [], cam = 0, camQ = 0, camV = 0, pausado = false, res = null;
 const yo = { o: .3, oq: .3, asco: 0, feliz: 0, mira: [0, 0], brinco: 0, mast: 0, parpT: 2, p: 0 }, ri = { o: .1, oq: .1, mast: 0, mira: [0, 0], parpT: 3, p: 0, ko: 0 };
@@ -184,4 +184,5 @@ So.calla(G.mudo); So.ponMusica(G.musica);
 await Promise.all([document.fonts.load("20px Alfa", "A"), document.fonts.load("20px Jua", "가A"), document.fonts.load("700 20px Atk", "A")]).catch(() => {}); mide(); for (const k of ["1f336", "1f381"]) prepara(k);
 G.piso || G.perd[1] ? edificio(camDe(sig())) : portada(); const calienta = () => { const o = Re.COSAS.find(o => !CACHE[o.k]); if (o) { prepara(o.k); setTimeout(calienta, 14); } }; setTimeout(calienta, 400);
 window.__J = { paso, dibuja, toca, d: () => d, pant: () => pant, G: () => G, puerta: n => puerta(V[n - 1], n), pelea, visita: () => puerta(deHoy(), 0), geo, camara, edificio };
-let u0 = performance.now(); if (!Q.has("m")) { const c = a => { const dt = M.min(.05, (a - u0) / 1000); u0 = a; paso(dt); dibuja(); requestAnimationFrame(c); }; requestAnimationFrame(c); } else { paso(.01); dibuja(); }
+let u0 = performance.now(), lentos = 0; if (!Q.has("m")) { const c = a => { const dt = M.min(.05, (a - u0) / 1000); u0 = a; if (nit > 1.1 && tp > 1 && (lentos = M.max(0, lentos + (dt > .028 ? 1 : -1))) > 40) { lentos = 0; nit = nit > 1.5 ? 1.4 : 1; mide(); } // teléfono lento: menos nitidez, más fluidez
+    paso(dt); dibuja(); requestAnimationFrame(c); }; requestAnimationFrame(c); } else { paso(.01); dibuja(); }
