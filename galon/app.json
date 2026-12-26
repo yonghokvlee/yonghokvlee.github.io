@@ -12,7 +12,7 @@
       "web"
     ],
     "android": {
-      "package": "com.yonghokvlee.galonjusto",
+      "package": "app.patiolila.gasolina",
       "versionCode": 1,
       "allowBackup": false,
       "adaptiveIcon": {

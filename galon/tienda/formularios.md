@@ -6,7 +6,7 @@
 | 항목 | 넣을 값 |
 |---|---|
 | 앱 이름, 짧은 설명, 자세한 설명 | [`ficha.json`](ficha.json) (스페인어 기본, 영어, 한국어) |
-| 패키지 이름 | `com.yonghokvlee.galonjusto`. **처음 올린 뒤에는 바꿀 수 없고 주소에 공개됩니다** |
+| 패키지 이름 | `app.patiolila.gasolina`. **처음 올린 뒤에는 바꿀 수 없고 주소에 공개됩니다** |
 | 유형, 가격 | 앱, 무료 |
 | 카테고리 | 자동차(Auto & Vehicles) |
 | 개인정보처리방침 | https://yonghokvlee.github.io/galon/tienda/privacidad.html (PR 8을 병합해야 열립니다) |

@@ -2,7 +2,7 @@
 # Instala el APK en un emulador y comprueba que abre, que se puede marcar un precio y que responde.
 set -eu
 mkdir -p pruebas
-P=com.yonghokvlee.galonjusto
+P=app.patiolila.gasolina
 ver() { for _ in 1 2 3; do adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1 && adb pull /sdcard/v.xml "pruebas/$1.xml" >/dev/null 2>&1 || { sleep 2; continue; }; grep -q 'android:id/aerr_wait' "pruebas/$1.xml" && ! grep -q 'Galón Justo' "pruebas/$1.xml" || break; esperar_sistema "$1"; done; adb exec-out screencap -p > "pruebas/$1.png"; }
 # Toca «Wait» en el aviso de otra app del sistema
 esperar_sistema() { local b; b=$(grep -o 'resource-id="android:id/aerr_wait"[^>]*bounds="[^"]*"' "pruebas/$1.xml" | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | tr '][,' '   '); set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 3; }
