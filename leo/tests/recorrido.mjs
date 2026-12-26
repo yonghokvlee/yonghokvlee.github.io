@@ -9,18 +9,23 @@ await Promise.all([[390, 844], [360, 640], [320, 568], [390, 844]].map(async ([w
     await p.goto(w.url); await abre();
     for (let v = 0; v < 3; v++) {
       const largo = await p.locator(".camino i").count(); ok(largo === (v ? 5 : 4), `niño ${n}: viaje ${v} de ${largo}`);
-      let veces = 0, dobles = 0, salio = false; const est = () => p.evaluate(() => document.querySelector(".verbos") ? null : LEO.J.estado), libre = () => p.waitForFunction(() => document.querySelector(".verbos") || (LEO.J && !LEO.J.estado.ocupado));
+      const tipos = []; let veces = 0, salio = false; const est = () => p.evaluate(() => document.querySelector(".verbos") ? null : LEO.J.estado), libre = () => p.waitForFunction(() => document.querySelector(".verbos") || (LEO.J && !LEO.J.estado.ocupado));
       const pon = async l => { for (const s of l) await p.click(`.silabas [data-s="${s}"]`); await p.click(".pal .ya:not(.no)"); };
       for (let e; await libre(), (e = await est()) && veces < 20; veces++) {
-        lugares++; if (e.segundo) dobles++; const sil = await p.locator(".silabas button").allTextContents(), igual = x => x && x.i === e.i && x.segundo === e.segundo;
+        lugares++; if (tipos.length === e.i) tipos.push(e.tipo); const sil = await p.locator(".silabas button").allTextContents(), igual = x => x && x.i === e.i;
         if ((veces + n + v) % 2) { const mal = sil.slice(0, 2).join("") === e.salida.join("") ? sil.slice(1, 3) : sil.slice(0, 2); await pon(mal); await libre(); if (!igual(await est())) continue; }
         if (n === 3 && e.i === 2 && !salio) { salio = true; await p.click(".sale-v"); await abre(); await libre(); } // salir y volver
         if (n === 0 && v) { await pon((await est()).salida); await p.waitForTimeout(40); await p.click(".mundo", { position: { x: 200, y: 60 } }); } // tocar el mundo apura la escena
         else await pon((await est()).salida);
       }
-      ok(veces < 20, `niño ${n}: el viaje ${v} no termina`); ok(v ? dobles === 1 : !dobles, `niño ${n}: viaje ${v} con ${dobles} estorbos dobles`);
+      ok(veces < 20, `niño ${n}: el viaje ${v} no termina`); ok(new Set(tipos).size === tipos.length, `niño ${n}: estorbos repetidos en el viaje ${v}: ${tipos}`);
       await p.click(".verbos button"); await p.click(".sigue-v"); if (await p.locator(".quienes button").count()) await p.click(".quienes button"); await p.click(".rumbos button"); if (v < 2) { await p.waitForSelector(".silabas button"); await p.waitForTimeout(500); }
     }
+    // Del cuaderno: tocar una sombra lleva a un lugar donde esa palabra sí se puede armar.
+    const todas = await p.evaluate(async () => { const V = await import("/js/viajes.js"); return V.ESCENAS.map(e => [e.id, V.maneras(e)]); });
+    for (let k = 0; k < 4; k++) { await p.waitForTimeout(500); await p.click(".sale-v"); await p.waitForTimeout(500); await p.click("[data-v=album]"); await p.waitForTimeout(500); const S = p.locator(".sombra[data-pide]"), s = S.nth((n * 4 + k) * 3 % await S.count()), w = await s.getAttribute("data-pide"); await s.click(); await p.waitForFunction(() => LEO.J && !LEO.J.estado.ocupado); const id = await p.evaluate(() => LEO.J.estado.id); ok(todas.find(x => x[0] === id)[1].includes(w), `niño ${n}: la sombra de ${w} llevó a ${id}`); }
+    // Quien prueba y prueba sin acertar recibe la primera sílaba ya puesta.
+    if (n < 2) { let puesta = 0; for (let k = 0; k < 13 && !puesta; k++) { const no = await p.evaluate(async () => { const V = await import("/js/viajes.js"), e = V.ESCENAS.find(x => x.id === LEO.J.estado.id), h = document.querySelectorAll(".hueco span").length; if (h) return null; return e.s.flatMap(a => e.s.filter(b => b !== a).map(b => [a, b])).find(x => !V.arma(e).includes(x.join("")) && !V.LETRERO.has(x.join(""))); }); if (!no) { puesta = 1; break; } await p.evaluate(l => { for (const s of l) document.querySelector(`.silabas [data-s="${s}"]`).click(); document.querySelector(".pal .ya").click(); }, no); await p.waitForTimeout(40); await p.waitForFunction(() => !LEO.J.estado.ocupado); } ok(puesta, `niño ${n}: trece intentos sin ayuda`); }
   } catch (e) { ok(false, `niño ${n} (${width}): se quedó trabado: ${String(e.message).slice(0, 260)}`); await p.screenshot({ path: `/tmp/trabado-${n}.png` }).catch(() => {}); }
 }));
 console.log(lugares, "lugares recorridos por 4 niños;", malas ? malas + " fallas" : "sin errores"); await b.close(); process.exit(malas ? 1 : 0);
