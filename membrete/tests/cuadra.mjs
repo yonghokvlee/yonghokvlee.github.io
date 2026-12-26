@@ -9,7 +9,8 @@ const b = await chromium.launch(), p = await abrir(b), r = await p.evaluate(asyn
     if (cuadra(a, d)) buenas++; else ej.push(JSON.stringify([m, lineas, d.desc]));
     // Se quita un renglón, se cambia un precio o se cambia el total impreso
     const con = lineas.filter(l => l.p != null && Math.round(l.p * l.c) > 100); if (!con.length) continue; const l = con[az(con.length)]; let a2 = structuredClone(a), d2 = structuredClone(d); const q = 'r' + lineas.indexOf(l);
-    if (i % 3 === 0) a2.pags = a2.pags.map(g => g.filter(o => o.q !== q)); else if (i % 3 === 1) d2.lineas[lineas.indexOf(l)].p += 200; else a2.pags.flat().find(o => o.f === 'TN').s += '7';
+    if (i % 3 === 0) a2.pags = a2.pags.map(g => g.filter(o => o.q !== q)); else if (i % 3 === 1) d2.lineas[lineas.indexOf(l)].p += Math.ceil(200 / Math.min(1, l.c)); // que de verdad cambie el importe
+    else a2.pags.flat().find(o => o.f === 'TN').s += '7';
     malas++; if (cuadra(a2, d2)) { pasaron++; ej.push('pasó: ' + i % 3 + JSON.stringify([m, l])); }
     const rec = { ...d, tipo: 'rec', monto: totales(d).total, lineas: [], concepto: 'Obra', forma: 'tr' }, ar = acomodar(rec, neg); if (!cuadra(ar, rec)) ej.push('recibo ' + m + rec.monto); if (cuadra(ar, { ...rec, monto: rec.monto + 100 })) ej.push('recibo alterado');
   }

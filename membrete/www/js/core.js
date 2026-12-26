@@ -23,6 +23,7 @@ export const crudo = c => c == null ? '' : c % 100 ? (c / 100).toFixed(2) : Stri
 export const casilla = c => crudo(c).replace(/^\d+/, n => miles(n, ','));
 // "1,500.50", "1.500,50", "Q 1500", "1.500" → centavos. null si no se entiende.
 export function leeMonto(x, tope = 1e12) {
+  if (/[-−–]\s*(?:Q|L|C?\$|S\/|[₡₩])?\s*\d/i.test(String(x ?? ''))) return null; // un menos no se ignora: no es lo que la persona quiso
   let s = String(x ?? '').replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
   const u = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
   if (u >= 0 && s.length - u - 1 !== 3) s = s.slice(0, u).replace(/[.,]/g, '') + '.' + s.slice(u + 1);
@@ -33,7 +34,7 @@ export function leeMonto(x, tope = 1e12) {
 // Cantidad: el punto siempre es decimal; la coma con tres cifras detrás son miles
 export function leeCant(x) {
   let s = String(x ?? '').replace(/[½¼¾⅓⅔⅛]/g, c => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8' }[c]}`).trim(); const f = s.match(/^(?:(\d+)(?:\s+|[-+]))?(\d+)\s*\/\s*(\d+)$/); if (f && +f[3]) return (+f[1] || 0) + f[2] / f[3] || null; // 1/3 se guarda entero, no como 0.333
-  s = s.replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
+  if (/\/|[-−–]\s*\d/.test(s)) return null; s = s.replace(/[^\d.,]/g, ''); if (!/\d/.test(s)) return null;
   s = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
   const n = Math.round(parseFloat(s) * 1000) / 1000; return Number.isFinite(n) && n < 1e7 ? n : null;
 }
@@ -96,9 +97,9 @@ export function memoria(docs, fijos = {}) {
   const reng = new Map(), cli = new Map();
   for (const d of [...docs].sort((a, b) => b.fecha?.localeCompare(a.fecha) || b.num - a.num || b.mod - a.mod)) {
     if (d.cli?.n) { const k = normal(d.cli.n), v = cli.get(k); if (!v) cli.set(k, { n: d.cli.n }); }
-    for (const l of d.lineas || []) if (l.d) { const k = normal(l.d), v = reng.get(k); if (fijos[k]?.x > d.mod) continue; if (v) { v.v++; if (v.p == null && l.p != null) { v.p = l.p; v.mon = d.mon; } } else reng.set(k, { d: l.d, p: l.p, mon: d.mon, v: 1 }); }
+    for (const l of d.lineas || []) if (l.d) { const k = normal(l.d), v = reng.get(k); if (fijos[k]?.x > d.mod) continue; if (v) { v.v++; if (v.p == null && l.p != null) { v.p = l.p; v.mon = d.mon; v.u = l.u; } } else reng.set(k, { d: l.d, p: l.p, mon: d.mon, u: l.u, v: 1 }); }
   }
-  for (const [k, f] of Object.entries(fijos)) if (f.d) reng.set(k, { ...f, v: (reng.get(k)?.v || 0) + 1 });
+  for (const [k, f] of Object.entries(fijos)) if (f.d) reng.set(k, { ...f, u: reng.get(k)?.u, v: (reng.get(k)?.v || 0) + 1 });
   return { renglones: [...reng.values()], clientes: [...cli.values()] };
 }
 export const busca = (lista, q, campo) => { q = normal(q); if (!q) return lista; const a = [], b = []; for (const x of lista) { const s = normal(x[campo]); if (s === q) continue; if (s.startsWith(q)) a.push(x); else if (s.includes(' ' + q)) b.push(x); } return [...a, ...b]; };

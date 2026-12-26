@@ -2,13 +2,15 @@
 import { MONEDAS } from './core.js';
 import { HOJA } from './textos.js';
 
-export const sana = d => !!(d && typeof d.id === 'string' && /^\w+$/.test(d.id) && ['cot', 'rec'].includes(d.tipo) && Number.isInteger(d.num) && /^\d{4}-\d\d-\d\d$/.test(d.fecha) && d.cli && typeof d.cli.n === 'string' && Array.isArray(d.lineas) && d.lineas.every(l => l && typeof l.d === 'string' && (l.p == null || Number.isInteger(l.p) && l.p >= 0) && (l.c == null || l.c > 0)) && (d.monto == null || Number.isInteger(d.monto)) && (d.desc == null || d.desc >= 0) && d.c && typeof d.c === 'object' && HOJA[d.idioma] && MONEDAS[d.mon]);
-// Lo secundario que no se entienda se quita, para que la hoja abra
+export const sana = d => !!(d && typeof d.id === 'string' && /^\w+$/.test(d.id) && ['cot', 'rec'].includes(d.tipo) && Number.isInteger(d.num) && /^\d{4}-\d\d-\d\d$/.test(d.fecha) && d.cli && typeof d.cli.n === 'string' && Array.isArray(d.lineas) && d.lineas.every(l => l && typeof l.d === 'string' && (l.p == null || Number.isInteger(l.p) && l.p >= 0) && (l.c === undefined || typeof l.c === 'number' && l.c > 0)) && (Number.isInteger(d.monto) || d.monto == null && !(d.tipo === 'rec' && (d.env || d.hecho))) && (d.desc == null || typeof d.desc === 'number' && d.desc >= 0) && d.c && typeof d.c === 'object' && HOJA[d.idioma] && MONEDAS[d.mon]);
+const plazoSano = (k, v) => k === 'ant' ? typeof v === 'number' && v > 0 && v <= 100 || Number.isInteger(v?.m) && v.m > 0 : v && (typeof v.t === 'string' || typeof v.f === 'string' && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v.f) || Number.isInteger(v.n) && 'dsmai'.includes(v.u) && v.u);
+// Lo secundario que no se entienda se quita, para que la hoja abra. Devuelve si quitó algo que sale en la hoja
 function alisar(d) {
+  let toco = false; for (const k of Object.keys(d.c)) if (d.c[k] != null && !plazoSano(k, d.c[k])) { delete d.c[k]; toco = true; }
   if (d.hist) d.hist = Array.isArray(d.hist) ? d.hist.filter(x => { try { return sana(JSON.parse(x.h)); } catch { return false; } }) : [];
   if (d.fotos && !(Array.isArray(d.fotos) && d.fotos.every(k => typeof k === 'string'))) delete d.fotos;
   if (d.acepta && !Array.isArray(d.acepta.tr)) d.acepta = null;
-  return d;
+  return toco;
 }
 // Dónde termina el objeto que empieza en i, sin confundirse con las llaves que van dentro de un texto; -1 si está cortado
 function hasta(s, i) {
@@ -29,7 +31,7 @@ function pescar(s) {
 function leerlo(s) {
   if (!s) return null; let x = null, entero = true; try { x = JSON.parse(s); } catch { entero = false; }
   if (!entero) x = pescar(s); if (!x || typeof x !== 'object' || !Array.isArray(x.docs)) { if (!entero) return null; x = { ...(x && typeof x === 'object' ? x : {}), docs: [] }; entero = false; }
-  const docs = x.docs.filter(sana), malas = x.docs.length - docs.length; docs.forEach(alisar);
+  const vistos = new Map(); let malas = 0; for (const d of x.docs) if (!sana(d)) malas++; else { if (alisar(d)) malas++; const o = vistos.get(d.id); if (o) malas++; if (!o || o.mod < d.mod) vistos.set(d.id, d); } const docs = [...vistos.values()];
   const neg = x.neg && typeof x.neg === 'object' && typeof x.neg.nombre === 'string' ? x.neg : null;
   return { x, docs, neg, entero, bien: entero && !malas && !!neg };
 }

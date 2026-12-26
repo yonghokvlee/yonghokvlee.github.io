@@ -115,4 +115,5 @@ main{max-width:560px;margin:auto;min-height:100dvh;display:flex;flex-direction:c
 .rescate{padding:16px 20px 6px;border-bottom:1px solid var(--raya)}.rescate p{margin-top:4px}
 .modelos{padding-top:14px}.modelos p{color:var(--gris);font-size:15px}.modelos button{display:block;width:100%;padding:10px 0;border-bottom:1px solid var(--raya);color:var(--pluma);font-family:mS,hKS,sans-serif}.modelos small{display:block;font:14px/1.35 mR,hKR,sans-serif;color:var(--gris)}.azulito{color:var(--pluma)}
 .dudas p{padding:14px 0 2px;color:var(--gris)}.dudas button{justify-content:space-between;color:var(--pluma)}.dudas .ico{width:18px;height:18px}
-.uni{padding-top:10px}.uni>span{color:var(--gris);font-size:14px}
+.cu>div{display:flex;align-items:stretch;border-bottom:1px solid var(--raya)}.cu>div:focus-within{border-color:var(--pluma);box-shadow:0 1px 0 var(--pluma)}.cu input{border:0;min-width:0;flex:1}.campo.cu input:focus{box-shadow:none}.cu select{color:var(--pluma);min-height:48px;max-width:5.6em;font-size:16px}
+button.tot{width:100%}
