@@ -8,7 +8,7 @@ export async function cham(E, t, G) {
   let si = 0, no = 0; const h = [];
   E.ab.innerHTML = ""; E.z.className = "z mesa"; E.z.innerHTML = `${puntos()}<div class="mano">${patas(8)}${flecha("i")}${MANO}${flecha("d")}</div>`; const m = E.z.querySelector(".m");
   let responde = null, x0 = null; const pone = x => m.style.setProperty("--x", x), suelta = d => { if (responde) { const f = responde; responde = null; f(d); } };
-  E.a.onpointerdown = e => { if (responde && m.isConnected && !e.target.closest("button")) x0 = e.clientX; };
+  E.a.onpointerdown = e => { const fl = e.target.closest(".fl"); if (fl && responde) return suelta(fl.classList.contains("d") ? 1 : -1); if (responde && m.isConnected && !e.target.closest("button")) x0 = e.clientX; };
   E.a.onpointermove = e => { if (x0 === null) return; const x = Math.max(-95, Math.min(95, e.clientX - x0)); pone(x); if (Math.abs(x) > 50) { x0 = null; suelta(x > 0 ? 1 : -1); } };
   E.a.onpointerup = E.a.onpointercancel = () => { if (x0 !== null) { x0 = null; pone(0); } };
   E.di(t.regla); await E.espera(2600);

@@ -1,5 +1,0 @@
-<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>duelo</title><link rel="stylesheet" href="cara.css"><link rel="stylesheet" href="doce.css"><body><div id="a"></div><script type="module">
-import { escena, A } from "./escena.js"; import { duelo } from "./duelo.js"; const q=new URLSearchParams(location.search), i=+(q.get("n")??2);
-const t={izq:"왼쪽",der:"오른쪽",voz:["참","참","참!"],pega:"숙이는 쪽을 맞혀요",esquiva:"이번엔 피해요!",justo:"딱!",ay:["아야!","내 머리!","아프잖아!"],libra:["느려!","거기 없지!"],tarde:"너무 늦어!",antes:"아직이야!",esquivo:["어라?","피했네?"],toma:["받아라!","맞았지!"],pista:["눈을 봐요","두 번째 눈길을 봐요","귀를 봐요"]};
-const G={h:[]}; for(;;){ const E=escena(i,'<div class="arriba"></div>'); window.__E=E; window.__r=await duelo(E,i,t,G); E.di(window.__r.gana?"이겼다":"졌다"); await E.botones(["다시"]); }
-</script></body></html>
