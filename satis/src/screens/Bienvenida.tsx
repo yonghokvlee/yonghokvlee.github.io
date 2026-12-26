@@ -3,7 +3,7 @@ import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CARRERAS, MATERIAS, ORDEN } from '../data/materias.ts';
 import type { Materia } from '../data/tipos.ts';
-import { IDIOMAS, tr, type Idioma } from '../idioma.ts';
+import { IDIOMAS, idiomaActual, tr, type Idioma } from '../idioma.ts';
 import { CUANTAS } from '../logic/camino.ts';
 import { minutos } from '../logic/ritmo.ts';
 import { andar } from '../movimiento.tsx';
@@ -21,7 +21,7 @@ export function Escoger({ carrera, mats, onCambio, otra, setOtra }: { /** «Mi c
       <T style={{ flex: 1, fontFamily: F.m, fontSize: 18, lineHeight: 23 }}>{tr(n)}</T><Icono d={carrera === n ? I.si : I.sigue} color={C.gris} tam={18} /></Pressable>)}</View>}
     {pruebas ? <><T style={{ marginTop: otra ? 0 : 18, marginBottom: 8 }}>{tr(otra ? 'Escogé las que te piden. Si no sabés cuáles son, marcá Lenguaje y Matemática para empezar: después las podés cambiar.' : 'Tus pruebas:')}</T>
       <View style={e.filas}>{ORDEN.map((m) => <Ficha key={m} testID={`mat-${m}`} texto={tr(MATERIAS[m].nombre)} activa={mats.includes(m)} onPress={() => onCambio(carrera, mats.includes(m) ? mats.filter((x) => x !== m) : ORDEN.filter((x) => x === m || mats.includes(x)))} />)}</View>
-      <T style={{ fontSize: 16, lineHeight: 22, color: C.gris, marginTop: 12 }}>{carrera ? `${tr('Son las que pide tu carrera. Si te piden otra, tocala.')} ` : ''}{carrera === 'Medicina' ? `${tr('Medicina no pide Biología en las básicas: entra en su prueba específica.')} ` : ''}{tr('Datos del ciclo 2027, Campus Central. Confirmalos en sun.usac.edu.gt.')}</T></> : null}
+      <T style={{ fontSize: 16, lineHeight: 22, color: C.gris, marginTop: 12 }}>{carrera ? `${tr('Son las que pide tu carrera. Si te piden otra, tocala.')} ` : ''}{carrera === 'Ingeniería' ? `${tr('Matemática no va en las básicas de Ingeniería, sino en su prueba específica. Si la querés practicar, tocala.')} ` : ''}{carrera === 'Medicina' ? `${tr('Medicina no pide Biología en las básicas: entra en su prueba específica.')} ` : ''}{tr('Datos del ciclo 2027, Campus Central. Confirmalos en sun.usac.edu.gt.')}</T></> : null}
     <Boton testID="otra-carrera" tono="texto" style={{ marginTop: 10 }} texto={tr(otra ? 'Ver las carreras' : carrera ? 'Cambiar de carrera' : 'Mi carrera no está aquí')} onPress={() => { if (carrera) onCambio('', []); else setOtra(!otra); }} />
   </View>;
 }
@@ -40,7 +40,7 @@ function Portada({ idioma, ponerIdioma, vista, seguir, saltar }: { idioma: Idiom
     <View style={{ backgroundColor: C.pino, marginTop: -1, paddingHorizontal: 20, paddingTop: 2, paddingBottom: Math.max(m.bottom, 8), alignItems: 'center' }}><View style={[e.ancho, { gap: 14 }]}>
       {vista ? <><View style={{ flexDirection: 'row', alignItems: 'center', gap: 20, minHeight: 56 }}><Siete /><T testID="pregunta-maya" accessibilityRole="header" style={{ flex: 1, fontFamily: F.m, fontSize: 21, lineHeight: 27, color: C.nube }}>{tr(bien ? '¡Cabal! La barra vale 5 y cada punto, 1.' : r >= 0 ? 'La barra vale 5 y cada punto, 1. Probá otra vez.' : 'Probá: ¿qué número maya es?')}</T></View>
       {bien ? <Boton testID="a-carrera" texto={tr('Escoger mi carrera')} onPress={seguir} /> : <View style={{ flexDirection: 'row', gap: 10 }}>{[3, 7, 11].map((n) => <Boton key={n} testID={`maya-${n}`} style={{ flex: 1, opacity: r === n ? 0.45 : 1 }} texto={String(n)} onPress={() => elegir(n)} />)}</View>}</> : <><T style={{ fontFamily: F.m, fontSize: 21, lineHeight: 27, minHeight: 56, color: C.nube }}>{tr('Un tema al día, explicado y con preguntas. Gratis y sin internet.')}</T><Boton testID="ver-como" texto={tr('Empezar')} onPress={seguir} /></>}
-      <Pressable testID="saltar" accessibilityRole="button" disabled={bien} onPress={saltar} style={{ minHeight: 44, marginTop: -8, alignItems: 'center', justifyContent: 'center', opacity: bien ? 0 : 1 }}><T style={{ fontSize: 17, lineHeight: 22, color: '#DCE8E6' }}>{tr('Saltar')}</T></Pressable>
+      <Pressable testID="saltar" accessibilityRole="button" disabled={bien} onPress={saltar} style={{ minHeight: 44, marginTop: -8, alignItems: 'center', justifyContent: 'center', opacity: bien ? 0 : 1 }}><T style={{ fontSize: 17, lineHeight: 22, color: '#DCE8E6' }}>{tr('Ir directo a escoger carrera')}</T></Pressable>
     </View></View>
   </ScrollView></View>;
 }
@@ -51,7 +51,7 @@ export function Bienvenida({ empezar, idioma, ponerIdioma, vista, verla }: { /**
   const cuanto = tr('{n} preguntas, unos {m} minutos', { n: CUANTAS, m: minutos(CUANTAS) });
   // Una prueba a la vez: con 12 preguntas repartidas entre cuatro no se encuentra nada.
   if (cual) return <Pantalla vista="cual" salir={() => setCual(false)} titulo=" " banda={<H style={{ color: C.nube, fontSize: 36, lineHeight: 40 }}>{tr('¿Cuál se te hace más difícil?')}</H>}>
-    <T style={{ marginTop: 6, marginBottom: 14 }}>{tr('Empezamos por esa. Las otras las podés ver cuando querás.')} {cuanto}. {tr('Si no sabés una, tocá «No sé».')}</T>
+    <T style={{ marginTop: 6, marginBottom: 14 }}>{tr('Empezamos por esa. Las otras las podés ver cuando querás.')} {cuanto}. {tr('Si no sabés una, tocá «No sé».')}{idiomaActual() === 'es' ? '' : ` ${tr('Las preguntas siempre salen en español, como en la prueba.')}`}</T>
     <View style={{ borderTopWidth: 1, borderColor: C.linea }}>{m.map((x) => <Renglon key={x} id={`dificil-${x}`} texto={tr(MATERIAS[x].nombre)} tocar={() => empezar(c, m, x)} />)}<Renglon id="dificil-no-se" texto={tr('No sé, escogé vos')} tocar={() => empezar(c, m, m.includes('mat') ? 'mat' : m[0])} /></View>
   </Pantalla>;
   const una = m.length === 1;

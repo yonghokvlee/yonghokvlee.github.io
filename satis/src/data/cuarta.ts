@@ -14,7 +14,7 @@ const LECTURAS: [string, [1 | 2 | 3, string, string, string, string, string, str
   ['Don Chepe arreglaba relojes en un cuarto sin reloj. Cuando le preguntaban la hora, miraba por la ventana. «Los relojes ajenos mienten todos distinto», decía, y volvía a su lupa.', [
     [2, '¿Qué contradicción llama la atención en el texto?', 'Repara relojes, pero no usa ninguno', 'Tiene lupa, pero no ve', 'Tiene ventana, pero está cerrada', 'Trabaja, pero no cobra', 'Es lo curioso del personaje desde la primera oración.'],
     [3, '¿Por qué dice que los relojes ajenos mienten?', 'Llegan a sus manos descompuestos', 'Sus dueños son mentirosos', 'Son relojes de juguete', 'Él los atrasa a propósito', 'Le llevan relojes que fallan, cada uno a su manera.'],
-    [2, '¿Cómo sabe la hora don Chepe?', 'Por la luz de afuera', 'Por la radio', 'Por su lupa', 'Por el celular', 'Se deduce de que mira por la ventana.']]],
+    [2, '¿Cómo sabe la hora don Chepe?', 'Por la luz de afuera', 'Por la radio', 'Por su lupa', 'Por el celular', 'El texto no lo dice, pero cuenta que mira por la ventana: se guía por la luz.']]],
   ['Para sembrar güisquil: 1. Escogé un güisquil maduro que ya tenga brote. 2. Poné tierra suelta en un lugar con sol. 3. Enterralo inclinado, con el brote hacia afuera. 4. Echale agua cada dos días. La guía necesita de dónde agarrarse, así que poné un lazo o una cerca.', [
     [1, '¿Qué tipo de texto es?', 'Instructivo', 'Narrativo', 'Argumentativo', 'Lírico', 'Da pasos en orden para hacer algo.'],
     [2, '¿Qué pasaría si no se pone lazo ni cerca?', 'La guía no tendría dónde subir', 'El brote saldría hacia abajo', 'No haría falta regarlo', 'La tierra se secaría', 'El texto dice que necesita de dónde agarrarse.'],

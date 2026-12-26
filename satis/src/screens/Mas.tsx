@@ -16,6 +16,7 @@ import { Entra } from '../movimiento.tsx';
 import { DE_SUBTEMA } from '../logic/alcance.ts';
 import { POR_TEMA } from '../logic/repaso.ts';
 import { C, F } from '../tema.ts';
+import { junta } from '../texto.ts';
 import { Barra, Boton, e, Ficha, H, I, Icono, Pantalla, T, useAtras } from '../ui.tsx';
 import { Escoger } from './Bienvenida.tsx';
 import { Meses } from './Inicio.tsx';
@@ -26,18 +27,16 @@ export function Renglon({ id, nombre, v, color, dato, tocar }: { id: string; nom
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}><T style={{ flex: 1, fontSize: 17, lineHeight: 23 }}>{nombre}</T>{dato ? <T style={{ fontFamily: F.m, fontSize: 17 }}>{dato}</T> : null}<Icono d={I.sigue} color={C.gris} tam={16} /></View><Barra v={v} color={color} /></Pressable>;
 }
 /** Un subtema: la idea, un ejemplo y sus preguntas. Desde el simulacro se abre la unidad completa. */
-/** Una cuenta no se parte antes de × ni de ÷: quedaba una letra sola en el otro renglón. */
-const junta = (x: string) => x.replace(/ ([×÷]) /g, '\u00a0$1\u00a0');
 const partes = (x: string) => junta(x).split(/(?<=[.?!]»?) (?=[A-ZÁÉÍÓÚÑ«¿∧∨¬→√|])/);
 /** Una frase por renglón y, si empieza diciendo de qué habla, esa parte en negrita: un párrafo corrido no se podía repasar de un vistazo. */
 const Frases = ({ texto, id }: { texto: string; id?: string }) => <View testID={id} style={{ marginTop: 6, gap: 9 }}>{partes(texto).map((f, k) => { const c = /^([^:]{2,46}): (.+)$/s.exec(f); return <T key={k} style={{ fontSize: 20, lineHeight: 27 }}>{c ? <><T style={{ fontSize: 20, lineHeight: 27, fontFamily: F.m }}>{`${c[1]}: `}</T>{c[2]}</> : f}</T>; })}</View>;
 /** Qué quiere decir cada letra de la fórmula, antes de usarla. */
-const Letras = ({ l }: { l?: [string, string][] }) => l?.length ? <View testID="letras" style={{ marginTop: 16, borderTopWidth: 1, borderColor: C.linea }}>{l.map(([k, v]) => <View key={k} style={{ flexDirection: 'row', gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderColor: C.linea }}><T style={{ fontFamily: F.m, fontSize: 19, lineHeight: 26, minWidth: 34, maxWidth: 110 }}>{k}</T><T style={{ flex: 1, fontSize: 18, lineHeight: 26 }}>{v}</T></View>)}</View> : null;
+const Letras = ({ l }: { l?: [string, string][] }) => l?.length ? <View testID="letras" style={{ marginTop: 16, borderTopWidth: 1, borderColor: C.linea }}>{l.map(([k, v]) => <View key={k} style={{ flexDirection: 'row', gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderColor: C.linea }}><T style={{ fontFamily: F.m, fontSize: 19, lineHeight: 26, minWidth: 34, maxWidth: 110 }}>{k}</T><T style={{ flex: 1, fontSize: 18, lineHeight: 26 }}>{junta(v)}</T></View>)}</View> : null;
 /** Un problema que se va resolviendo a toques: da tiempo de pensar el paso antes de verlo. */
 function Resolver({ x }: { x: Resuelto }) {
   const [n, setN] = useState(0);
-  return <View testID="resuelto" style={{ marginTop: 24 }}><H style={{ fontSize: 21, lineHeight: 27 }}>{tr('Resolvamos uno')}</H><T style={{ fontSize: 20, lineHeight: 28, marginTop: 6 }}>{x.q}</T>
-    {x.pasos.slice(0, n).map((p, k) => <Entra key={k}><View testID={`resuelto-${k}`} style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}><T style={{ fontFamily: F.g, fontSize: 22, lineHeight: 27, width: 18, color: C.gris }}>{String(k + 1)}</T><View style={{ flex: 1 }}><T style={{ fontFamily: F.m, fontSize: 20, lineHeight: 27 }}>{junta(p.e)}</T><T style={{ fontSize: 17, lineHeight: 24, color: C.gris }}>{p.t}</T></View></View></Entra>)}
+  return <View testID="resuelto" style={{ marginTop: 24 }}><H style={{ fontSize: 21, lineHeight: 27 }}>{tr('Resolvamos uno')}</H><T style={{ fontSize: 20, lineHeight: 28, marginTop: 6 }}>{junta(x.q)}</T>
+    {x.pasos.slice(0, n).map((p, k) => <Entra key={k}><View testID={`resuelto-${k}`} style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}><T style={{ fontFamily: F.g, fontSize: 22, lineHeight: 27, width: 18, color: C.gris }}>{String(k + 1)}</T><View style={{ flex: 1 }}><T style={{ fontFamily: F.m, fontSize: 20, lineHeight: 27 }}>{junta(p.e)}</T><T style={{ fontSize: 17, lineHeight: 24, color: C.gris }}>{junta(p.t)}</T></View></View></Entra>)}
     {n < x.pasos.length ? <Boton testID="otro-paso" tono="claro" style={{ marginTop: 14 }} texto={tr(n ? 'Ver el paso que sigue' : 'Ver el primer paso')} onPress={() => setN(n + 1)} /> : null}</View>;
 }
 export function PantallaTema({ x: { m, t, s }, repasos, salir, practicar, leida }: { /** Ya la practicó: no hace falta llevarlo hasta abajo. */ leida: boolean; x: Tema; /** Cuántas de otros días vienen al final. */ repasos: number; salir: () => void; practicar: () => void }) {

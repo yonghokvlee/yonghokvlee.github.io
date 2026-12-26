@@ -264,7 +264,7 @@ export const LECCIONES: Record<Materia, Leccion[][]> = {
       ['Síntesis: A + B → AB. Descomposición: AB → A + B. Sustitución: uno toma el lugar de otro. Doble sustitución: intercambian pareja. Combustión: con O₂, suelta calor; un hidrocarburo da CO₂ y agua.', 'Zn + 2HCl → ZnCl₂ + H₂ es sustitución: el zinc toma el lugar del hidrógeno.'],
     ],
     [
-      ['Un mol son 6.022 × 10²³ partículas de lo que sea. Moles = gramos ÷ masa molar.', '2 mol de átomos: 2 × 6.022 × 10²³ = 1.2044 × 10²⁴.'],
+      ['Un mol son 6.022 × 10²³ partículas de lo que sea. Masa molar: lo que pesa un mol, en gramos. Moles = gramos ÷ masa molar.', '2 mol de átomos: 2 × 6.022 × 10²³ = 1.2044 × 10²⁴.'],
       ['El número pequeño cuenta el átomo que tiene antes. Si hay paréntesis, multiplica todo lo de adentro.', 'Ca(OH)₂: 1 Ca, 2 O y 2 H. Son 5 átomos.'],
       ['Sumá las masas de todos los átomos de la fórmula. Sale en g/mol.', 'CO₂: 12 + 2 × 16 = 44 g/mol.'],
       ['Masa del elemento en la fórmula ÷ masa molar × 100.', 'Hidrógeno en el agua: 2 ÷ 18 × 100 ≈ 11.1 %.'],

@@ -89,7 +89,7 @@ const FIS: [number, ...Fila][] = [
   [1, 2, '¿Qué ángulo entre dos vectores da la suma más grande?', '0°', '90°', '180°', '45°', 'Con la misma dirección y sentido, se suman completos.'],
   [2, 3, 'En una gráfica de velocidad contra tiempo, el área bajo la línea es…', 'el desplazamiento', 'la aceleración', 'la fuerza', 'la rapidez', 'Velocidad × tiempo da desplazamiento.'],
   [2, 3, 'Un carro va hacia adelante y frena. Su aceleración es…', 'contraria a su velocidad', 'igual a su velocidad', 'cero', 'perpendicular a su velocidad', 'Por eso la rapidez disminuye.'],
-  [2, 3, 'Vas a 40 km/h de ida y regresás por el mismo camino a 60 km/h. ¿Cuál es tu rapidez media?', '48 km/h', '50 km/h', '100 km/h', '20 km/h', 'Con 120 km de ida y 120 de vuelta: 240 km en 5 h.'],
+  [2, 3, 'Vas a 40 km/h de ida y regresás por el mismo camino a 60 km/h. ¿Cuál es tu rapidez media?', '48 km/h', '50 km/h', '100 km/h', '20 km/h', 'Inventá una distancia fácil: 120 km de ida (3 h) y 120 de vuelta (2 h). Son 240 km en 5 h: 48 km/h.'],
   [2, 2, 'En una gráfica de posición contra tiempo, una línea horizontal significa que el objeto…', 'está quieto', 'acelera', 'va a velocidad constante', 'regresa', 'La posición no cambia.'],
   [3, 3, 'En el punto más alto de un tiro parabólico, la velocidad es…', 'solo horizontal', 'cero', 'solo vertical', 'máxima', 'La parte vertical es cero, pero la horizontal sigue.'],
   [4, 3, 'Soltás un objeto. Si cae durante el doble de tiempo, ¿qué distancia recorre?', '4 veces la distancia', '2 veces la distancia', 'La misma distancia', '8 veces la distancia', 'La distancia depende del tiempo al cuadrado.'],

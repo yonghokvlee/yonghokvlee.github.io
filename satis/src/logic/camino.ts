@@ -18,15 +18,22 @@ export type Hechos = Record<string, number>;
 export const clave = (x: Paso) => `${x.m}-${x.t}-${x.s}`;
 /** El orden en que conviene aprender, donde no es el de la guía: primero lo que hace falta para lo que sigue. */
 const ANTES: Record<string, number[]> = { 'qui-5': [1, 2, 0, 3, 4], 'qui-1': [2, 4, 0, 5, 3, 1], 'qui-3': [1, 0, 2, 3, 4, 5], 'mat-1': [0, 2, 1, 3, 4], 'mat-2': [4, 0, 5, 6, 3, 2, 1] };
-/** El tema que va antes que los demás de su unidad: sin él, los otros usan palabras que nadie explicó. */
-const BASE: Record<string, number> = { 'fis-5': 0, 'fis-7': 0, 'mat-1': 0, 'qui-5': 1 };
+/** Lo que hay que saber antes de cada tema. Si falló uno y no ha visto su base, primero va la base: a quien no entendía los moles le tocaban los números cuánticos antes que las partículas del átomo. `*` es el resto de la unidad. */
+const PRE: Record<string, string> = Object.fromEntries(`
+fis-5-* fis-5-0; fis-6-3 fis-6-1 fis-6-2; fis-7-* fis-7-0; fis-8-* fis-7-0; fis-2-2 fis-2-1; fis-2-3 fis-2-1; fis-3-0 fis-2-1; fis-3-1 fis-2-3; fis-3-2 fis-4-0; fis-4-0 fis-2-3; fis-1-2 fis-1-0; fis-1-3 fis-1-0; fis-1-4 fis-1-2
+qui-3-2 qui-3-1; qui-3-3 qui-3-1; qui-3-4 qui-3-1; qui-4-* qui-4-2; qui-4-2 qui-3-4; qui-4-0 qui-3-4; qui-5-2 qui-5-1; qui-5-0 qui-5-2; qui-5-3 qui-5-2; qui-5-4 qui-5-0; qui-6-1 qui-6-0; qui-6-3 qui-6-0; qui-7-1 qui-7-0; qui-7-2 qui-5-0 qui-7-1; qui-7-4 qui-7-3
+mat-0-1 mat-0-0; mat-1-1 mat-1-2; mat-1-2 mat-1-0; mat-1-3 mat-1-1; mat-1-4 mat-1-1; mat-4-1 mat-4-0; mat-4-2 mat-4-3; mat-5-1 mat-6-0; mat-5-2 mat-5-0; mat-5-5 mat-5-0; mat-6-0 mat-4-1; mat-6-1 mat-4-0; mat-6-2 mat-6-0; mat-7-1 mat-7-0; mat-7-2 mat-7-0; mat-7-3 mat-7-0; mat-7-4 mat-7-0; mat-9-3 mat-9-2; mat-9-4 mat-9-3; mat-10-4 mat-10-3; mat-10-6 mat-10-5
+bio-2-1 bio-2-0; bio-6-2 bio-6-1; bio-6-3 bio-6-1; bio-6-4 bio-6-1; bio-6-5 bio-6-0; bio-8-8 bio-8-5`.trim().split(/[;\n]/).map((l) => { const [k, ...v] = l.trim().split(' '); return [k, v.join(' ')]; }));
+export const previos = (k: string): string[] => (PRE[k] ?? PRE[k.replace(/\d+$/, '*')] ?? '').split(' ').filter((x) => x && x !== k);
 const turno = (m: Materia, t: number, s: number) => { const i = ANTES[`${m}-${t}`]?.indexOf(s) ?? -1; return i < 0 ? s : i; };
 /** Días que descansa un tema practicado antes de volver a salir como sugerencia. Sin esto, a quien le cuesta le tocaban siempre los mismos. */
-const DESCANSO = 4;
+const DESCANSO = 6;
 /** Los cuadros que ve la persona: una pregunta suelta de ubicar o de un simulacro no cuenta como haber visto el tema. */
 export const avance = (mem: Memoria, hechos: Hechos, m: Materia): Estado[][] => estados(mem, m).map((l, t) => l.map((v, s) => (v === 1 && hechos[clave({ m, t, s })] === undefined ? 0 : v)));
 /** Cuánto baja una unidad por cada tema suyo de estos días. Las 12 preguntas señalan bien a la primera la mitad de las veces: así, si no era esa, al otro día se prueba con la siguiente. */
 const SEGUIDO = 0.5;
+/** Volver a un tema ya practicado que no salió bien pesa menos que abrir uno nuevo: si no, a quien le cuesta se le van dos meses en los mismos. */
+const OTRA_VEZ = 0.35;
 /** Qué tan seguido acierta, por dificultad, quien sabe una unidad y quien no (contando las que se atinan). Son supuestos, no medidas: con respuestas de personas habría que ajustarlos. */
 const SABE = [0, 0.9, 0.78, 0.62], NO_SABE = [0, 0.5, 0.35, 0.27], SOSPECHA = 0.25;
 /** Qué tan probable es que cada unidad esté floja, según lo contestado la primera vez. Una sola falla pesa poco; dos en la misma unidad, mucho. */
@@ -41,36 +48,40 @@ export function siguientes(mem: Memoria, mats: Materia[], hoy: number, cuantos =
   const pr = aLaPrimera(mem, mats), l: (Sugerido & { v: number })[] = [];
   for (const m of mats) {
     const { pesos } = MATERIAS[m], total = pesos.reduce((a, b) => a + b, 0), nivel = (pr[m].bien + 1.2) / (pr[m].n + 2), urge = 1 + 2 * Math.max(0, 0.8 - nivel), floja = flojas(mem, m), sabemos = pr[m].n ? 1 : 0.5; // De una prueba sin ninguna respuesta no se sabe nada: primero lo que ya se vio fallar.
+    /** La base más honda que todavía no sabe: ni la leyó ni la contestó bien. */
+    const primero = (x: Paso): Paso | undefined => { let falta: Paso | undefined, ks = previos(clave(x)); for (let i = 0; i < 6; i++) { const k = ks.find((y) => { const [, t, s] = y.split('-'), ids = DE_SUBTEMA[m][+t][+s]; return hechos[y] === undefined && !ids.some((id) => mem[id] && !mem[id].e); }); if (!k) break; const [, t, s] = k.split('-'); falta = { m, t: +t, s: +s }; ks = previos(k); } return falta; };
     DE_SUBTEMA[m].forEach((ss, t) => {
       const temas = ss.flatMap((ids, s) => {
         if (estado(mem, ids) === 2) return [];
         const vistas = ids.filter((id) => mem[id]), ultimo = hechos[clave({ m, t, s })], practicado = ultimo !== undefined, mal = vistas.filter((id) => mem[id].e).length;
         return [{ s, mal, vio: vistas.length, k: mal && !practicado ? 0 : practicado ? 2 : 1, descansa: practicado && hoy - ultimo < DESCANSO }];
-      }), x = temas.filter((y) => !y.descansa).sort((a, b) => a.k - b.k || turno(m, t, a.s) - turno(m, t, b.s))[0], base = temas.find((y) => y.s === BASE[`${m}-${t}`] && y.k < 2 && !y.mal);
-      if (x) l.push({ m, t, s: x.s, mal: x.mal, vio: x.vio, ...(base && x.mal ? { s: base.s, mal: 0, vio: base.vio, antes: { m, t, s: x.s } } : {}), v: (pesos[t] / total) * floja[t] * urge * sabemos * (temas.length / ss.length) * SEGUIDO ** ss.filter((_, s) => hoy - (hechos[clave({ m, t, s })] ?? -99) < DESCANSO).length });
+      }), x = temas.filter((y) => !y.descansa).sort((a, b) => a.k - b.k || turno(m, t, a.s) - turno(m, t, b.s))[0], base = x?.mal ? primero({ m, t, s: x.s }) : undefined;
+      if (x) l.push({ m, t, s: x.s, mal: x.mal, vio: x.vio, ...(base ? { ...base, mal: 0, vio: 0, antes: { m, t, s: x.s } } : {}), v: (pesos[t] / total) * floja[t] * urge * sabemos * (x.k === 2 ? OTRA_VEZ : 1) * (temas.length / ss.length) * SEGUIDO ** ss.filter((_, s) => hoy - (hechos[clave({ m, t, s })] ?? -99) < 4).length });
     });
   }
-  l.sort((a, b) => b.v - a.v);
+  l.sort((a, b) => b.v - a.v); for (let i = l.length - 1; i > 0; i--) if (l.slice(0, i).some((x) => clave(x) === clave(l[i]))) l.splice(i, 1);
   // La última sugerencia es de otra prueba: se insiste en la floja, pero las demás también piden 61.
   const sale = l.slice(0, cuantos), ajena = l.find((x) => x.m !== sale[0].m); if (ajena && cuantos > 1 && sale.every((x) => x.m === sale[0].m)) sale[sale.length - 1] = ajena;
   return sale.map(({ v: _, ...x }) => x);
 }
 /** Hasta cuántos repasos acompañan a un tema. Con más, lo que se escogió quedaba enterrado. */
 export const REPASOS = 3;
+/** Días que pasan antes de que un repaso repita una pregunta. */
+const SIN_REPETIR = 5;
 /** Solo de temas que ya leyó: preguntar en un repaso algo que nunca se explicó desanima. Lo que falló en la ubicación o en un simulacro vuelve como tema. */
 const leido = (id: string, hechos: Hechos) => { const k = SUBTEMA.get(id); return !k || hechos[k] !== undefined; };
 const toca = (mem: Memoria, mats: Materia[], hoy: number, r: Azar, hechos: Hechos) => mezclar(Object.keys(mem).filter((id) => { const i = POR_ID.get(id); return i && mats.includes(i.m) && mem[id].v <= hoy && leido(id, hechos); }), r).sort((a, b) => mem[a].c - mem[b].c);
 const otra = (id: string, m: Materia) => +!id.startsWith(m), visto = (f: Memoria[string]) => f.v - ESPERA[f.c];
-/** Para repasar un tema se pregunta otra cosa del mismo tema: con la misma pregunta se aprende la respuesta y no el tema. Primero una que no ha visto; si ya las vio todas, la que hace más tiempo no sale. */
-const hermana = (mem: Memoria, id: string): string => {
+/** Para repasar un tema se pregunta otra cosa del mismo tema: con la misma pregunta se aprende la respuesta y no el tema. Primero una que no ha visto; si no hay, la que hace más tiempo no sale; si todas son de hace poco, ninguna. */
+const hermana = (mem: Memoria, id: string, hoy: number): string | undefined => {
   const i = POR_ID.get(id)!, k = SUBTEMA.get(id); if (!k || i.calc) return id;
   const [m, t, s] = k.split('-'), c = DE_SUBTEMA[m as Materia][+t][+s].filter((x) => x !== id).sort((a, b) => +parecidas(POR_ID.get(a)!, i) - +parecidas(POR_ID.get(b)!, i));
-  return c.find((x) => !mem[x]) ?? c.filter((x) => visto(mem[x]) < visto(mem[id]) - 1).sort((a, b) => visto(mem[a]) - visto(mem[b]))[0] ?? id;
+  return c.find((x) => !mem[x]) ?? [id, ...c].filter((x) => visto(mem[x]) <= hoy - SIN_REPETIR).sort((a, b) => visto(mem[a]) - visto(mem[b]))[0];
 };
 /** Los repasos: de cada tema uno solo, y cambiado por otra pregunta suya. `por` dice cuál le tocaba, para que esa también descanse. */
-function cambiados(mem: Memoria, ids: string[], cuantos: number, menos: string[] = []): { ids: string[]; por: Record<string, string> } {
+function cambiados(mem: Memoria, ids: string[], cuantos: number, hoy: number, menos: string[] = []): { ids: string[]; por: Record<string, string> } {
   const sale: string[] = [], por: Record<string, string> = {}, temas = new Set<string | undefined>();
-  for (const id of ids) { const k = SUBTEMA.get(id); if (sale.length >= cuantos || (k && temas.has(k))) continue; const x = hermana(mem, id); if (menos.includes(x) || sale.includes(x)) continue; temas.add(k); sale.push(x); if (x !== id) por[x] = id; }
+  for (const id of ids) { const k = SUBTEMA.get(id); if (sale.length >= cuantos || (k && temas.has(k))) continue; const x = hermana(mem, id, hoy); if (!x || menos.includes(x) || sale.includes(x)) continue; temas.add(k); sale.push(x); if (x !== id) por[x] = id; }
   return { ids: sale, por };
 }
 /** La que se cambió por otra vuelve en una semana, sin contar como acertada. */
@@ -78,12 +89,12 @@ export const descansar = (mem: Memoria, id: string | undefined, hoy: number): Me
 /** La práctica: primero todo lo del tema que dice el botón y al final unos repasos de otros días, primero los de la misma prueba. */
 export function practica(mem: Memoria, x: Paso, mats: Materia[], hoy: number, r: Azar, hechos: Hechos): { ids: string[]; propias: number; por: Record<string, string> } {
   const suyas = deTema(mem, x.m, x.t, hoy, r, DE_SUBTEMA[x.m][x.t][x.s]);
-  const rep = cambiados(mem, toca(mem, mats, hoy, r, hechos).filter((id) => SUBTEMA.get(id) !== clave(x)).sort((a, b) => otra(a, x.m) - otra(b, x.m)), REPASOS, suyas);
+  const rep = cambiados(mem, toca(mem, mats, hoy, r, hechos).filter((id) => SUBTEMA.get(id) !== clave(x)).sort((a, b) => otra(a, x.m) - otra(b, x.m)), REPASOS, hoy, suyas);
   return { ids: [...suyas, ...rep.ids], propias: suyas.length, por: rep.por };
 }
 /** Solo repasos, para cuando ya no queda tema por empezar. Si nada toca hoy, lo que toca más pronto. */
 export function repasos(mem: Memoria, mats: Materia[], hoy: number, r: Azar, hechos: Hechos, cuantos = 8): { ids: string[]; por: Record<string, string> } {
-  const l = toca(mem, mats, hoy, r, hechos); return cambiados(mem, [...l, ...Object.keys(mem).filter((id) => POR_ID.has(id) && mats.includes(id.slice(0, 3) as Materia) && !l.includes(id)).sort((a, b) => +leido(b, hechos) - +leido(a, hechos) || mem[a].v - mem[b].v)], cuantos);
+  const l = toca(mem, mats, hoy, r, hechos); return cambiados(mem, [...l, ...Object.keys(mem).filter((id) => POR_ID.has(id) && mats.includes(id.slice(0, 3) as Materia) && !l.includes(id)).sort((a, b) => +leido(b, hechos) - +leido(a, hechos) || mem[a].v - mem[b].v)], cuantos, hoy);
 }
 
 /** Cuántas preguntas trae la ubicación de una prueba. */
