@@ -20,6 +20,36 @@
   });
   [Element, Document, DocumentFragment].forEach(function (C) { pon(C.prototype, 'replaceChildren', function () { while (this.firstChild) this.removeChild(this.firstChild); this.append.apply(this, arguments); }); });
   pon(window, 'WeakRef', function (o) { this.deref = function () { return o; }; }); pon(window, 'FinalizationRegistry', function () { this.register = this.unregister = function () {}; }); // three.js los pide (Chrome 84)
+  // element.animate(): antes de Chrome 84 falla si el primer cuadro y el último no traen las mismas propiedades, y no existen `finished` ni getAnimations. translate/rotate/scale sueltos (104) se pasan a transform.
+  if (window.Animation && Element.prototype.animate && !('finished' in Animation.prototype)) {
+    var anima = Element.prototype.animate, vivas = [], NO = { offset: 1, easing: 1, composite: 1 }, suelto = !CSS.supports('translate', '0'), GIRO = ['translate', 'rotate', 'scale'];
+    var guion = function (p) { return p === 'cssFloat' ? 'float' : p.indexOf('--') === 0 ? p : p.replace(/[A-Z]/g, function (x) { return '-' + x.toLowerCase(); }); };
+    var lista = function (k) { // {opacity: [0, 1]} se escribe como lista de cuadros
+      if (Array.isArray(k) || typeof k[Symbol.iterator] === 'function') return Array.from(k, function (c) { return Object.assign({}, c); });
+      var m = {}; Object.keys(k).forEach(function (p) { if (NO[p]) return; var v = Array.isArray(k[p]) ? k[p] : [k[p]]; v.forEach(function (x, i) { var o = v.length === 1 ? 1 : i / (v.length - 1); if (Array.isArray(k.offset) && k.offset[i] != null) o = k.offset[i]; (m[o] = m[o] || { offset: o })[p] = x; }); });
+      var l = Object.keys(m).map(Number).sort(function (a, b) { return a - b; }).map(function (o) { return m[o]; }), e = k.easing; if (e) l.forEach(function (c, i) { c.easing = Array.isArray(e) ? e[i % e.length] : e; }); return l;
+    };
+    var une = function (c) { // translate, rotate y scale de un cuadro van juntos en transform
+      var t = GIRO.filter(function (p) { return c[p] != null && c[p] !== 'none'; }).map(function (p) { return p + '(' + String(c[p]).trim().replace(/\s+(?![^(]*\))/g, ', ') + ')'; }).join(' '), hay = GIRO.some(function (p) { return p in c; });
+      if (hay) { c.transform = [t, c.transform && c.transform !== 'none' ? c.transform : ''].filter(Boolean).join(' ') || 'none'; GIRO.forEach(function (p) { delete c[p]; }); }
+    };
+    Element.prototype.animate = function (k, o) {
+      var l = k ? lista(k) : []; if (suelto) l.forEach(une);
+      if (l.length) {
+        var pone = {}, s = getComputedStyle(this); l.forEach(function (c) { Object.keys(c).forEach(function (p) { if (!NO[p]) pone[p] = 1; }); });
+        if (l.length === 1 && !(l[0].offset === 0)) l.unshift({ offset: 0 }); if (l[0].offset > 0) l.unshift({ offset: 0 }); var u = l[l.length - 1]; if (l.length === 1 || u.offset != null && u.offset < 1) l.push({ offset: 1 });
+        [l[0], l[l.length - 1]].forEach(function (c) { Object.keys(pone).forEach(function (p) { if (c[p] == null) c[p] = s.getPropertyValue(guion(p)); }); });
+      }
+      var a = anima.call(this, l.length ? l : k, o); vivas = vivas.filter(function (x) { return x[1].playState !== 'finished' && x[1].playState !== 'idle'; }); vivas.push([this, a, l]); return a;
+    };
+    Object.defineProperty(Animation.prototype, 'finished', { configurable: true, get: function () {
+      var a = this; if (a.__fin && !(a.__fin.hecho && a.playState === 'running')) return a.__fin.p;
+      var f = { hecho: false }; f.p = new Promise(function (si, no) { if (a.playState === 'finished') { f.hecho = true; return si(a); } a.addEventListener('finish', function () { f.hecho = true; si(a); }); a.addEventListener('cancel', function () { f.hecho = true; no(new DOMException('The user aborted a request.', 'AbortError')); }); }); a.__fin = f; return f.p;
+    } });
+    pon(Element.prototype, 'getAnimations', function (o) { var e = this; return vivas.filter(function (x) { return (x[0] === e || o && o.subtree && e.contains(x[0])) && x[1].playState !== 'finished' && x[1].playState !== 'idle'; }).map(function (x) { return x[1]; }); });
+    pon(Document.prototype, 'getAnimations', function () { return this.documentElement.getAnimations({ subtree: true }); });
+    pon(Animation.prototype, 'commitStyles', function () { var a = this, x = vivas.find(function (v) { return v[1] === a; }); if (!x) return; var s = getComputedStyle(x[0]); x[2].forEach(function (c) { Object.keys(c).forEach(function (p) { if (!NO[p]) x[0].style.setProperty(guion(p), s.getPropertyValue(guion(p))); }); }); });
+  }
   if (window.crypto) pon(crypto, 'randomUUID', function () { var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; var h = Array.from(b, function (x) { return (x + 256).toString(16).slice(1); }).join(''); return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-'); });
   [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D, window.Path2D].forEach(function (C) {
     if (C) pon(C.prototype, 'roundRect', function (x, y, w, h, r) {
