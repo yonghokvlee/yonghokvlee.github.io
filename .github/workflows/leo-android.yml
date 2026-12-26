@@ -3,7 +3,7 @@ name: leo-android
 on:
   push:
     branches: ["claude/project-thread-rjam54"]
-    paths: ["leo/www/**", "leo/android-extra/**", "leo/package*.json", "leo/capacitor.config.json", "leo/tests/emulador.*", ".github/workflows/leo-android.yml"]
+    paths: ["leo/www/**", "leo/android-extra/**", "leo/package*.json", "leo/capacitor.config.json", "leo/tests/emulador.*", "leo/tests/firme.sh", "leo/scripts/**", ".github/workflows/leo-android.yml"]
   workflow_dispatch:
 permissions:
   contents: read

@@ -95,12 +95,12 @@ async function acierta(e) {
   if (L.cerrado) return; L.cerrado = true; const bien = !L.fallo, s = S(), lec = L;
   if (!e.otra) { L.preg++; if (bien) L.buenas++; M.anota(s, e, bien, hoy(), L.ayuda); if (!bien && L.ej.length < 36) L.ej.splice(Math.min(L.ej.length, L.i + 5), 0, { ...e, otra: true, op: [...e.op].reverse() }); } // lo que costó vuelve unos ejercicios después
   if (e.tipo === "lee" && bien && !L.ayuda && !e.otra && !L.costaron.includes(e.p.t) && !L.nuevas.some(x => x.t === e.p.t)) L.nuevas.push(e.p); if (e.p && (!bien || L.ayuda)) { L.costaron.push(e.p.t); L.nuevas = L.nuevas.filter(x => x.t !== e.p.t); } // lo que costó una vez hoy no se celebra como leído a la primera
-  guarda(); tono(true); avisos.vibra(); app.querySelector(".zona").classList.add("bien"); if (e.op.includes(e.r)) app.querySelectorAll(".fotos .foto")[e.op.indexOf(e.r)]?.classList.add("salta");
+  guarda(); tono(true); avisos.vibra(); app.querySelector(".zona").classList.add("bien"); app.querySelector(".lec")?.classList.add("va-bien"); if (e.op.includes(e.r)) app.querySelectorAll(".fotos .foto")[e.op.indexOf(e.r)]?.classList.add("salta");
   const dice = e.tipo === "oye" ? ["s:" + e.r] : e.p ? ["w:" + e.p.t] : [f(e.f.t)], primeraVez = e.tipo === "lee" && bien && !L.ayuda && s.leidas.length === 1;
   const premio = primeraVez ? [f(VOZ.tu)] : bien && ++bravo % 4 === 0 ? [f([VOZ.bien1, VOZ.bien2, VOZ.bien3][bravo / 4 % 3])] : [];
   await di(80, ...dice, ...premio, 250); if (L !== lec || P.v !== "leccion") return; siguiente();
 }
-function falla(e, dicho) { L.fallo = true; tono(false); pinta(); app.querySelector(".zona").classList.add("mal"); di(150, ...dicho); }
+function falla(e, dicho) { L.fallo = true; tono(false); pinta(); app.querySelector(".zona").classList.add("mal"); app.querySelector(".lec")?.classList.add("va-mal"); di(150, ...dicho); }
 function siguiente() {
   M.ritmo(S(), L, L.ej, L.i);
   if (++L.i < L.ej.length) { prepara(); pinta(); presenta(); return; }

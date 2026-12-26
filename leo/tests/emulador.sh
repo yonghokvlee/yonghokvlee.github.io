@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Instala la app en el emulador, sin internet, y la usa de verdad a través del WebView.
 set -euo pipefail
+. tests/firme.sh
 mkdir -p pruebas; P=com.yonghokvlee.primerrenglon
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
