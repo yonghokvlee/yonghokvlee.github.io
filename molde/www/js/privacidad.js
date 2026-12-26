@@ -1,6 +1,6 @@
 // Política de privacidad: la app y privacidad.html (scripts/privacidad.mjs) salen de este mismo texto.
 export const CORREO = ''; // correo público: lo define el dueño antes de publicar en Play
-export const FECHA = ['Vigente desde el 23 de diciembre de 2026', 'Effective December 23, 2026', '2026년 12월 23일부터 적용'];
+export const FECHA = ['Vigente desde el 26 de diciembre de 2026', 'Effective December 26, 2026', '2026년 12월 26일부터 적용'];
 export const PRIVACIDAD = [
   ['Lo principal', 'In short', '요약',
     'Molde Cabal no recopila datos. No pide cuenta, no tiene anuncios ni analítica, y ni siquiera pide permiso para usar internet.',
@@ -19,9 +19,9 @@ export const PRIVACIDAD = [
     'The PDF or DXF file includes the measurements and, if you saved one, the name. It leaves your phone only when you tap Print or Share, and goes to the printer or app you choose. That printer or app has its own privacy rules.',
     'PDF나 DXF 파일에는 치수가 들어가고, 이름을 저장했다면 이름도 들어가요. 인쇄나 보내기를 눌렀을 때만 직접 고른 프린터나 앱으로 나가요. 그 뒤에는 그 프린터나 앱의 개인정보 규칙을 따라요.'],
   ['Cómo borrar todo', 'Deleting your data', '지우는 방법',
-    'Puede borrar cada molde desde Guardar. Para borrar todo, desinstale la app o borre sus datos en los ajustes de Android. La app no hace copia en la nube. Los archivos temporales de más de un día se borran la próxima vez que haga uno.',
-    'You can delete any pattern from Save. To remove everything, uninstall the app or clear its data in Android settings. The app does not back up to the cloud. Temporary files older than one day are deleted the next time you make one.',
-    '옷본은 저장 화면에서 하나씩 지울 수 있어요. 모두 지우려면 앱을 삭제하거나 안드로이드 설정에서 앱 데이터를 지우세요. 클라우드 백업은 하지 않아요. 하루가 지난 임시 파일은 다음 파일을 만들 때 지워져요.'],
+    'Puede borrar cada molde desde Guardar. Para borrar todo, desinstale la app o borre sus datos en los ajustes de Android. La app no hace copia en la nube. Si usted hace una copia en Ajustes, ese archivo lleva todos sus moldes, medidas, nombres y fotos, y queda donde usted lo guarde. Los archivos temporales de más de un día se borran la próxima vez que haga uno.',
+    'You can delete any pattern from Save. To remove everything, uninstall the app or clear its data in Android settings. The app does not back up to the cloud. If you save a copy from Settings, that file holds all your patterns, measurements, names and photos, and stays wherever you put it. Temporary files older than one day are deleted the next time you make one.',
+    '옷본은 저장 화면에서 하나씩 지울 수 있어요. 모두 지우려면 앱을 삭제하거나 안드로이드 설정에서 앱 데이터를 지우세요. 클라우드 백업은 하지 않아요. 설정에서 파일로 보관하면 그 파일에 옷본, 치수, 이름, 사진이 모두 들어가고, 저장한 곳에 그대로 남아요. 하루가 지난 임시 파일은 다음 파일을 만들 때 지워져요.'],
   ['Si algo cambia', 'If this changes', '내용이 바뀌면',
     'Si una versión nueva maneja los datos de otra manera, actualizaremos este texto y la fecha antes de publicarla.',
     'If a new version handles data differently, we will update this text and its date before releasing it.',

@@ -26,7 +26,7 @@ import java.io.OutputStream;
 /** Manda el PDF del molde al servicio de impresión de Android o a otra app. */
 @CapacitorPlugin(name = "Impresora")
 public class Impresora extends Plugin {
-    private static String tipo(PluginCall call) { String t = call.getString("tipo", "pdf"); return "dxf".equals(t) || "jpg".equals(t) ? t : "pdf"; }
+    private static String tipo(PluginCall call) { String t = call.getString("tipo", "pdf"); return "dxf".equals(t) || "jpg".equals(t) || "json".equals(t) ? t : "pdf"; }
 
     private File escribir(PluginCall call) throws Exception {
         String nombre = call.getString("nombre", "molde").replaceAll("[\\\\/:*?\"<>|]", "-");
