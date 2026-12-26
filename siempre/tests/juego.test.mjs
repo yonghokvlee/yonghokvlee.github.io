@@ -50,11 +50,12 @@ test('hace falta el mínimo de cosas enteras para seguir', () => {
   assert.ok(AV.hayFiesta(a, 0));
   assert.equal(AV.retomar(a).n, POR_FIESTA);
 });
-test('romper algo quita el doble', () => {
+test('romper algo quita un invitado y cada extra trae uno', () => {
   const c = [{ sana: true }, { sana: true }];
-  assert.equal(AV.valor(c, false), 4);
-  assert.equal(AV.valor(c, true), 2);
-  assert.ok(AV.valor([...c, { sana: true, extra: true }], false) > 4);
+  assert.equal(AV.valor(c, false), 2);
+  assert.equal(AV.valor(c, true), 1);
+  assert.equal(AV.valor([...c, { sana: true, extra: true }], false), 3);
+  assert.equal(AV.valor([...c, { sana: false, extra: true }], false), 1);
 });
 test('un avance dañado no traba el juego', () => {
   for (const s of ['', '{', 'null', '{"n":-1}', '{"n":2}']) {

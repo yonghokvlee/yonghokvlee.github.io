@@ -1,7 +1,7 @@
 // La fiesta: llega todo lo que se empacó, tal como quedó, y el barrio se toma la foto.
 import { S, W, x, I, lim, mez, rebote, dib, txt, caja, boton, temblar, chispas, QUIEN, borde } from './lienzo.js';
 import { fiesta } from './fiestas.js';
-import { deFiesta, enteras, puntos, invitados, hayFiesta, ENTERO, PERDIDO } from './avance.js';
+import { deFiesta, enteras, invitados, hayFiesta, EN_FOTO, ENTERO, PERDIDO } from './avance.js';
 const BX = W / 2;
 // Los vecinos que se van sumando, siempre en el mismo orden para cada fiesta.
 export function vienen(i, n) {
@@ -22,7 +22,7 @@ export function abrir(i, a, { C, sil, L, IDI }) {
   const F = fiesta(i),
     r = deFiesta(a, i),
     lleva = F.b.map(b => b.q),
-    mas = vienen(i, invitados(puntos(a, i)));
+    mas = vienen(i, Math.min(EN_FOTO, invitados(a, i)));
   f = {
     i,
     F,
@@ -31,6 +31,7 @@ export function abrir(i, a, { C, sil, L, IDI }) {
     mas,
     t: 0,
     n: enteras(a, i),
+    gente: invitados(a, i),
     hay: hayFiesta(a, i),
     vieja: (i + 1) * 8 <= a.max,
     C,
@@ -104,7 +105,7 @@ function escena(dt) {
       for (let i = 0; i < como.m; i++) dib(`f-m${['e0301c', 'ffffff', 'ffb21e'][i]}${i}`, px - 24 + i * 23, py - 28 - (i % 2) * 34 - sa, 30 * e);
     if (como.s) for (let i = 0; i < 2; i++) dib(`f-mffffff${i}`, px - 14 + i * 26, py - 96 + i * 16 - sa, 26 * e);
     // se vino con el gato en la cabeza
-    (como.h || []).forEach((h, i) => dib(C[h][0], px, py - 142 - i * 34 - sa + (1 - e) * 90, 62, { ay: 1, r: 0.06 * Math.sin(f.t * 3 + i) }));
+    (como.h || []).forEach((h, i) => dib(C[h][0], px, py - 142 - i * 28 - sa + (1 - e) * 90, 50, { ay: 1, r: 0.06 * Math.sin(f.t * 3 + i) }));
   }
   persona(F.q, f.t < f.tCosas ? 'normal' : f.hay ? 'feliz' : 'apuro', BX, 442, 158, f.t, 0);
   x.save();
@@ -150,7 +151,7 @@ function escena(dt) {
       j = F.b[k].j,
       K = v && v[0] !== ENTERO && C[j + 'R'] ? j + 'R' : j,
       s = sil(K),
-      an = (s.w * (k < 4 ? 88 : 104)) / Math.max(s.w, s.h),
+      an = (s.w * (k < 4 ? 86 : 94)) / Math.max(s.w, s.h),
       mal = v && v[0] !== ENTERO;
     if (t < 0) return;
     const e = lim(t / 0.24, 0, 1),
@@ -169,7 +170,9 @@ function escena(dt) {
     }
     x.fillStyle = '#5a163440';
     x.beginPath();
-    x.ellipse(p.x, p.y + ((an * s.h) / s.w) * 0.4, an * 0.4, 9, 0, 0, 7);
+    const M = v?.[2] || [1, 0, 0, 1],
+      bajo = ((Math.abs(M[2]) * s.w + Math.abs(M[3]) * s.h) * an) / s.w / 2;
+    x.ellipse(p.x, p.y + Math.min(40, bajo * 0.92), an * 0.4, 9, 0, 0, 7);
     x.fill();
     if (!v || v[0] === PERDIDO) {
       x.globalAlpha = 0.45;
@@ -222,7 +225,8 @@ export function cuadro(dt) {
     x.rotate(-0.035 * k);
     x.scale(1 - 0.14 * k, 1 - 0.14 * k);
     x.translate(-BX, -390);
-    txt(f.n === 8 ? f.L.perfecta : f.L.llegaron(f.n), BX, 690, 30, '#2a1c3a', { g: 0 });
+    txt(f.n === 8 ? f.L.perfecta : f.L.llegaron(f.n), BX, 679, 27, '#2a1c3a', { g: 0 });
+    txt(f.L.gente(f.gente), BX, 711, 22, '#8a5fb0', { g: 0 });
     x.restore();
     if (tf < 0.5) {
       x.fillStyle = `rgba(255,255,255,${1 - tf / 0.5})`;

@@ -3,13 +3,12 @@ import { POR_FIESTA, MINIMO } from './fiestas.js';
 export const ENTERO = 1,
   ROTO = 2,
   PERDIDO = 3;
-export const POR_INVITADO = 5,
-  MAX_INVITADOS = 15;
+export const EN_FOTO = 15; // cuántos invitados caben en la foto
 export const nuevo = () => ({ n: 0, r: {}, max: 0 });
 export const deFiesta = (a, i) => Array.from({ length: POR_FIESTA }, (_, k) => a.r[i * POR_FIESTA + k] || null);
 export const enteras = (a, i) => deFiesta(a, i).filter(v => v && v[0] === ENTERO).length;
 export const puntos = (a, i) => deFiesta(a, i).reduce((s, v) => s + (v ? v[1] : 0), 0);
-export const invitados = p => Math.min(MAX_INVITADOS, (p / POR_INVITADO) | 0);
+export const invitados = (a, i) => puntos(a, i);
 export const hayFiesta = (a, i) => enteras(a, i) >= MINIMO;
 // Se queda con lo mejor: una cosa que ya llegó entera no se pierde por repetir la bolsa.
 export function anotar(a, n, estado, p, forma = null, como = null) {
@@ -20,13 +19,8 @@ export function anotar(a, n, estado, p, forma = null, como = null) {
   if (c) a.r[n].push(c);
   return a;
 }
-// Cuánto vale una bolsa: 1 por cosa entera; cada "¿y esto?" vale 2, 3, 4…; si nada se dañó, el doble.
-export function valor(cosas, seDano) {
-  let v = 0,
-    e = 0;
-  for (const c of cosas) if (c.sana) v += c.extra ? 1 + ++e : 1;
-  return !seDano && cosas.every(c => c.sana) ? v * 2 : v;
-}
+// Cuántos invitados trae una bolsa: 1 porque lo pedido llegó entero, 1 si nada se dañó y 1 por cada «¿y esto?».
+export const valor = (cosas, seDano) => 1 + (!seDano && cosas.every(c => c.sana) ? 1 : 0) + cosas.filter(c => c.extra && c.sana).length;
 export const siguienteRota = (a, i) => deFiesta(a, i).findIndex(v => !v || v[0] !== ENTERO);
 const K = 'cabe.avance';
 export const leer = () => {

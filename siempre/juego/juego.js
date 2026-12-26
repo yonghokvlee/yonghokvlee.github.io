@@ -58,6 +58,7 @@ const L = {
     traer: 'Traer otra vez',
     perfecta: '¡Llegó todo lo que pidieron!',
     llegaron: n => `Llegaron ${n} de 8 encargos`,
+    gente: n => (n === 1 ? 'Vino 1 invitado' : `Vinieron ${n} invitados`),
     sonrian: '¡Sonrían!',
     para: 'Lleve todo entero a la fiesta',
     viene: '¡Viene más gente!',
@@ -120,6 +121,7 @@ const L = {
     traer: 'Bring another',
     perfecta: 'Every wish made it!',
     llegaron: n => `${n} of 8 wishes made it`,
+    gente: n => (n === 1 ? '1 guest came' : `${n} guests came`),
     sonrian: 'Smile!',
     para: 'Get it all to the party in one piece',
     viene: 'More guests!',
@@ -157,6 +159,7 @@ const L = {
     rec: 'NEW RECORD!',
   },
   ko: {
+    gente: n => `손님 ${n}명이 왔어요`,
     falto: '놓쳤어요!',
     apriete: '꾹 눌러서 묶으세요',
     faltan: n => `아직 ${n}개 남았어요`,
@@ -685,7 +688,9 @@ function asentar() {
     }
 }
 const faltan = () => V.enElCielo(g) + g.cinta.filter(c => !c.extra).length + g.l.length + (m && !m.c.extra ? 1 : 0);
-const sano = c => !/R$/.test(c.k),
+// Los animales se quejan, pero no se dañan.
+const sano = c =>
+    !/R$/.test(c.k) && !(c.ya && (FRAGIL[c.k] || /^(radio|farol|maceta|guitarra|pinata|cereal|mazorca|corazon|paraguas|barrilete)/.test(c.k))),
   limpio = () => !g.roto && !g.fuera && !g.perdio && !g.rasga.length && g.w.cs.every(sano),
   extras = () => g.w.cs.filter(c => c.extra).length,
   valor = l =>
@@ -697,6 +702,7 @@ const sano = c => !/R$/.test(c.k),
 const rota = () => g.porque || L.roto;
 // Se perdió lo pedido: se ve de cerca y despacio, y se dice por qué.
 const perdido = (c, porque) => {
+  if (g.roto) return;
   g.roto = 1;
   g.tRoto = 0;
   g.porque = porque;
@@ -747,8 +753,7 @@ function cupo() {
 }
 // Cuántos invitados más llegan a la fiesta con esta bolsa.
 const llegan = v => {
-  const p = AV.puntos(avance, (nivel / POR_FIESTA) | 0) - (avance.r[nivel]?.[1] || 0);
-  return Math.max(0, AV.invitados(p + Math.max(v, avance.r[nivel]?.[1] || 0)) - AV.invitados(p + (avance.r[nivel]?.[1] || 0)));
+  return Math.max(0, v - (avance.r[nivel]?.[1] || 0));
 };
 function conGente(s, n, px, py, t) {
   if (!n) return txt(s, px, py, t, '#2a1c3a', { g: 0 });
@@ -801,13 +806,13 @@ function amarrar() {
 function apuntar(estado, gana, forma) {
   const i = (nivel / POR_FIESTA) | 0,
     ya = avance.r[nivel],
-    antes = AV.invitados(AV.puntos(avance, i));
+    antes = AV.invitados(avance, i);
   AV.anotar(avance, nivel, estado, gana, forma, {
     h: (g.gatos || []).slice(0, 2).map(s => s.c.k),
     m: g.trono ? 3 : g.rasga.length,
     s: g.sucio || 0,
   });
-  g.viene = AV.invitados(AV.puntos(avance, i)) - antes;
+  g.viene = AV.invitados(avance, i) - antes;
   g.foto = ya || nivel % POR_FIESTA === POR_FIESTA - 1; // la última bolsa, o una repetida, terminan en la foto
   if (!g.foto) avance.n = nivel + 1;
   else avance.n = Math.max(avance.n, nivel);
@@ -1530,6 +1535,8 @@ function simular(dt) {
         return;
       }
       // con todo abajo, la bolsa se va amarrando (también con la mano adentro)
+      if (mano && !sale && g.lista > 0.25) mano.cierra = 1; // ya cabía: al apretar no se vuelve a salir
+      w.tapa = mano?.cierra ? g.boca - 24 : 0;
       const antes = g.ata || 0;
       g.ata = lim(antes + (sale ? -dt * 0.35 : mano ? dt : -dt * 0.1), 0, ATAR);
       g.lista = !sale && !mano ? (g.lista || 0) + dt : 0;
@@ -2219,7 +2226,7 @@ function cuadro(dt) {
     chispas(BX, g.boca, 24, { v: 560, sube: 380, d: 1.2 });
   }
   if (g.fase === 'nudo' && g.viene > 0)
-    FOTO.vienen((g.n / POR_FIESTA) | 0, AV.invitados(AV.puntos(avance, (g.n / POR_FIESTA) | 0)))
+    FOTO.vienen((g.n / POR_FIESTA) | 0, AV.invitados(avance, (g.n / POR_FIESTA) | 0))
       .slice(-g.viene)
       .slice(0, 4)
       .forEach((q, k) => {
@@ -2636,19 +2643,16 @@ function hud() {
     x.fill();
   });
   // cuánta gente viene ya a la fiesta
-  const p = AV.puntos(avance, i),
-    n = AV.invitados(p),
-    f = n >= AV.MAX_INVITADOS ? 1 : (p % AV.POR_INVITADO) / AV.POR_INVITADO;
-  vF += (n + f - vF) * 0.08;
-  caja(W - 136, 14, 124, 28, 14, '#2a1c3a');
-  caja(W - 90, 21, 70, 14, 7, '#6b5a80');
-  caja(W - 90, 21, 70 * Math.max(0.16, vF >= AV.MAX_INVITADOS ? 1 : vF % 1), 14, 7, '#ffd23f');
-  x.fillStyle = '#fff';
+  const n = AV.invitados(avance, i);
+  vF += (n - vF) * 0.1;
+  const s = 1 + 0.35 * lim(Math.abs(n - vF), 0, 1);
+  caja(W - 84, 12, 72, 32, 16, '#2a1c3a');
+  x.fillStyle = '#ffd23f';
   x.beginPath();
-  x.arc(W - 121, 23, 4.5, 0, 7);
-  x.arc(W - 121, 37, 8, Math.PI, 0);
+  x.arc(W - 64, 22, 5, 0, 7);
+  x.arc(W - 64, 37, 8.5, Math.PI, 0);
   x.fill();
-  txt('' + (1 + n + AV.enteras(avance, i)), W - 101, 29, 18, '#fff', { g: 0 });
+  txt('' + n, W - 36, 29, 21, '#fff', { g: 0, e: s });
 }
 // La raya: todo tiene que quedar debajo. Lo que se pasa, parpadea.
 // Donde ya no aguanta, el plástico se pone blanco y se abre una rajita.
@@ -2962,7 +2966,7 @@ dedo({
         // el hule regresa todo de un brinco
         g.ata = 0;
         S.resorte();
-        for (const c of g.w.cs) for (const p of c.ps) p.vy -= 420;
+        for (const c of g.w.cs) for (const p of c.ps) p.vy -= 880;
       }
       if ((mano.dur || 0) > 0.12 && modo === 'juego') asentar(); // un toquecito no aplasta nada: hay que empujar de verdad
       mano = null;
