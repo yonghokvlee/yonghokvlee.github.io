@@ -12,12 +12,12 @@
     const cols = r.cols.map((c) => ({ n: c.name, t: c.type, k: clase(c), c: c.c })), filas = r.m.rows.map((f) => r.cols.map((c) => String(f[c.c]?.text ?? ""))), propia = (f, c) => f[c.c]?.qs?.length && !f[c.c].shared && !f[c.c].comun;
     const sitios = r.m.rows.map((f) => { const p = r.cols.filter((c) => propia(f, c)).flatMap((c) => f[c.c].qs.flat()); if (!p.length) return null; const qs = r.cols.filter((c) => propia(f, c)).flatMap((c) => f[c.c].qs), izq = qs.reduce((a, q) => (q[0][0] < a[0][0] ? q : a)), der = qs.reduce((a, q) => (q[1][0] > a[1][0] ? q : a)); return [izq[0], der[1], der[2], izq[3]].map((v) => v.map((n) => Math.round(n * escala))); });
     const ia = cols.findIndex((c) => c.k === "amount"), x = { id: r.id, at: Date.now(), nombre: d.nombre, hoja: d.hoja, destino: d.id, a: res.start, b: res.end, trabajo: res.trabajo, cols, filas, sitios, celdas: r.m.rows.map((f) => r.cols.map((c) => (propia(f, c) ? [f[c.c].qs[0][0], f[c.c].qs[0][1], f[c.c].qs[0][2], f[c.c].qs[0][3]].flat().map((n) => Math.round(n * escala)) : null))), otros: otros || {}, moneda: ia < 0 ? "" : moneda((r.cajas || []).map((c) => c.text)) };
-    x.comun = ia >= 0 && filas.length > 1 && r.m.rows.every((f) => f[r.cols[ia].c]?.shared || f[r.cols[ia].c]?.comun); return resumen(x);
+    x.comun = ia >= 0 && filas.length > 1 && r.m.rows.every((f) => f[r.cols[ia].c]?.shared || f[r.cols[ia].c]?.comun); if (r.m.gran) { resumen(x); if (x.total !== null && (r.m.sums || []).some((s) => s.sub)) { x.base = x.total; x.gran = r.m.gran; } } return resumen(x);
   }
   // 서류의 상호, 번호, 날짜, 합계를 줄에서 다시 뽑는다. 엑셀에 그 열이 없으면 서류에서 읽은 것(otros)을 찾기용으로만 쓴다
   function resumen(x) {
     const dela = (k) => { const i = x.cols.findIndex((c) => c.k === k); return (i < 0 ? "" : (x.filas.find((f) => f[i]) || [])[i]) || x.otros?.[k] || ""; }, ia = x.cols.findIndex((c) => c.k === "amount"), v = ia < 0 ? [] : x.filas.map((f) => numero(f[ia])).filter((n) => n !== null);
-    x.total = !v.length ? null : x.comun ? v[0] : Math.round(v.reduce((a, b) => a + b, 0) * 100) / 100; x.prov = dela("party"); x.docno = dela("docno"); x.fecha = /^\d{4}-\d\d-\d\d$/.test(dela("date")) ? dela("date") : ""; return x;
+    x.total = !v.length ? null : x.comun ? v[0] : Math.round(v.reduce((a, b) => a + b, 0) * 100) / 100; if (x.gran && x.base === x.total) x.total = x.gran; /* 할인이나 운임까지 더한 청구 금액 */ x.prov = dela("party"); x.docno = dela("docno"); x.fecha = /^\d{4}-\d\d-\d\d$/.test(dela("date")) ? dela("date") : ""; return x;
   }
   const iso = (at) => { const d = new Date(at); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const dia = (d) => d.fecha || iso(d.at);
@@ -67,13 +67,17 @@
   }
 
   // 새 엑셀의 이름: 서류 종류로 짓는다. 모르면 거래처
-  const TIPOS = [[/packing\s*list|패킹/i, ["Packing list", "Packing list", "패킹리스트"]], [/planilla|horas|hours|근무|잔업/i, ["Horas", "Hours", "근무 시간"]], [/inventario|inventory|existencia|재고/i, ["Inventario", "Inventory", "재고"]], [/factura|invoice|세금계산서/i, ["Facturas", "Invoices", "세금계산서"]], [/거래명세/i, ["Facturas", "Invoices", "거래명세서"]], [/purchase\s*order|orden de compra|발주/i, ["Órdenes", "Purchase orders", "발주서"]], [/recibo|ticket|receipt|영수증/i, ["Recibos", "Receipts", "영수증"]], [/env[ií]o|remisi[oó]n|delivery/i, ["Envíos", "Deliveries", "납품서"]]];
-  const tipo = (textos, l) => { const s = textos.join("\n"), x = TIPOS.map(([re, n]) => [s.search(re), n]).filter((v) => v[0] >= 0).sort((a, b) => a[0] - b[0])[0]; return x ? x[1][{ es: 0, en: 1, ko: 2 }[l] ?? 0] : ""; };
+  const TIPOS = [[/packing\s*list|lista de empaque|패킹/i, ["Packing list", "Packing list", "패킹리스트"]], [/planilla|horas|hours|근무|잔업/i, ["Horas", "Hours", "근무 시간"]], [/inventario|inventory|existencia|재고/i, ["Inventario", "Inventory", "재고"]], [/factura|invoice|세금계산서/i, ["Facturas", "Invoices", "세금계산서"]], [/거래명세/i, ["Facturas", "Invoices", "거래명세서"]], [/purchase\s*order|orden de compra|발주/i, ["Órdenes", "Purchase orders", "발주서"]], [/recibo|ticket|receipt|영수증/i, ["Recibos", "Receipts", "영수증"]], [/env[ií]o|remisi[oó]n|delivery/i, ["Envíos", "Deliveries", "납품서"]]];
+  // 흔한 종류가 아니면 서류 맨 위에 적힌 제목을 그대로 이름으로 쓴다("REPORTE DE CORTE" → "Reporte de corte")
+  const TITULO = /^(?:reporte|recepci[oó]n|relaci[oó]n|detalle|programa|despacho|salida|entrada|acta|tarjeta|k[aá]rdex|boleta|comprobante|pase|vale|nota|control|hoja|auditor[ií]a|registro|listado|informe|solicitud|constancia|estado de|cotizaci[oó]n|presupuesto|bit[aá]cora|requisici[oó]n|liquidaci[oó]n|resumen|formulario|ficha|gu[ií]a|report|daily|weekly|statement|quotation|quote|summary|audit|inspection|shipping|delivery|cutting|production|voucher|cheque|p[oó]liza)\b/i;
+  const EN_TITULO = /(?<=\s)(?:REPORTE|TARJETA|BOLETA|COMPROBANTE|PASE|VALE|CONTROL|HOJA|REGISTRO|LISTADO|INFORME|SOLICITUD|CONSTANCIA|ESTADO) DE\b/;
+  const titulo = (textos) => { const x = textos.slice(0, 10).map((v) => { const k = v.search(EN_TITULO); return (k > 0 ? v.slice(k) : v).trim(); }).map((v) => v.split(/\s[-–—|]\s|\s+(?:del?\s+)?\d|\s*[(:#]|\s+n[oº°]\.?\s/i)[0].trim()).find((v) => TITULO.test(v) && v.length > 4 && v.length < 40 && !/\d{2}|\bn[oº°]\.?$|^(?:hoja|cheque)$/i.test(v)); return x ? x[0].toUpperCase() + x.slice(1).toLowerCase() : ""; };
+  const tipo = (textos, l) => { const de = (s) => TIPOS.map(([re, n]) => [s.search(re), n]).filter((v) => v[0] >= 0).sort((a, b) => a[0] - b[0])[0], h = titulo(textos), x = de(h) || (h ? null : de(textos.join("\n"))); return x ? x[1][{ es: 0, en: 1, ko: 2 }[l] ?? 0] : h; };
   const meses = (docs) => [...new Set(docs.map((d) => dia(d).slice(0, 7)))].sort().reverse();
   function mes(docs, m) {
     const L = docs.filter((d) => dia(d).slice(0, 7) === m), sumas = {}, prov = {};
     const M = [...new Set(L.filter((d) => d.total !== null && d.moneda).map((d) => d.moneda))], de = (d) => d.moneda || (M.length === 1 ? M[0] : ""); // 화폐 표시가 없는 서류는 그 달의 화폐가 하나뿐이면 그 화폐로 센다
-    for (const d of L) if (d.total !== null) { const m = de(d); sumas[m] = (sumas[m] || 0) + d.total; const k = m + "|" + (tight(d.prov) || ""); (prov[k] = prov[k] || { n: d.prov, moneda: m, v: 0, c: 0 }).v += d.total; prov[k].c++; }
+    for (const d of L) if (d.total !== null && !/^(?:horas|hours|근무|packing|패킹|inventar|inventory|재고|reporte|planilla|estado|voucher|cheque|[oó]rdenes|purchase|발주)/i.test(d.tipo || "")) { const m = de(d); sumas[m] = (sumas[m] || 0) + d.total; const k = m + "|" + (tight(d.prov) || ""); (prov[k] = prov[k] || { n: d.prov, moneda: m, v: 0, c: 0 }).v += d.total; prov[k].c++; }
     return { docs: L, filas: L.reduce((a, d) => a + d.filas.length, 0), sumas: Object.entries(sumas).map(([m, v]) => ({ m, v: Math.round(v * 100) / 100 })).sort((a, b) => b.v - a.v), prov: Object.values(prov).sort((a, b) => b.v - a.v) };
   }
   const tsv = (d) => [d.cols.map((c) => c.n), ...d.filas].map((f) => f.map((v) => String(v).replace(/[\t\n]/g, " ")).join("\t")).join("\n");

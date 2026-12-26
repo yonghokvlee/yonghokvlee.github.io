@@ -16,7 +16,7 @@ const sesion = async (bytes) => { const s = await ort.InferenceSession.create(by
 
 // 코어와 메모리가 넉넉한 기기에서만 두 번째 작업자를 쓴다. 안 되면 혼자 한다
 function compa(wasm, modelo) {
-  const c = { listo: false }; if ((navigator.hardwareConcurrency || 1) < 4 || (navigator.deviceMemory || 4) < 4 || typeof Worker === "undefined") return c;
+  const c = { listo: false }; if (self.crossOriginIsolated || (navigator.hardwareConcurrency || 1) < 4 || (navigator.deviceMemory || 4) < 4 || typeof Worker === "undefined") return c; // 여러 코어를 함께 쓸 수 있으면 둘째 작업자는 필요 없다
   try {
     const w = new Worker(new URL("./lector.js", import.meta.url), { type: "module", name: "ayudante" }), esp = new Map(); let n = 0;
     w.onerror = (e) => { e.preventDefault(); c.listo = false; for (const p of esp.values()) p.no(new Error("ayudante")); esp.clear(); };
