@@ -144,3 +144,5 @@ h1,.boca,.go,.seg,.arriba,.papel small,.fa,.nai b,.dato,.toca,.gran,.pum{font-fa
 .montones b{background:#16181A;border-radius:14px;padding:12px 14px 8px;font-size:34px;-webkit-text-stroke:0}
 .soy{background:#F6C445;color:#16181A;border-radius:18px;padding:12px 16px;margin:4px 0 10px}.soy small{font:400 14px D,K;opacity:.7}.soy strong{display:block;font:400 25px/1.1 D,K;margin:2px 0 4px}.soy p{font-size:15px}.nombre small{display:block;font-size:19px;-webkit-text-stroke:6px var(--ce);paint-order:stroke fill;margin-top:4px}
 #a:has(.cta) .boca{margin-top:26px}@media(max-height:680px){#a:has(.cta) .boca{margin-top:22px}}
+#a:has(.nombre small).intro .boca{margin-top:88px}@media(max-height:680px){#a:has(.nombre small).intro .boca{margin-top:68px}.nombre small{font-size:16px}}
+.lados .fl.fl{animation:none}
