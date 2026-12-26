@@ -36,7 +36,7 @@ for (const z of zs) {
     const n = nivelDe(id); if (!n || i % cada !== +desde) return; const w = alcance(n, 'coati', true), C = n.colgantes;
     // La verdura no se cuelga: basta con que algún vuelo desde una fruta cercana la muerda.
     if (!si[0].length && C.some((c) => c.verdura === CASA[z] && C.some((f, i) => f.clase === 'fruta' && w.has('c' + i) && Math.hypot(f.x - c.x, f.y - c.y) < 420 && MANDOS.some((q) => muerde(n, i, q, CASA[z]))))) si[0].push(id);
-    const G = grupos(n, w); if (G.some((g) => g.filter((k) => C[+k.slice(1)].fruta === FIRMA[z]).length >= 3)) si[2].push(id);
+    const G = grupos(n, w); const fresca = z === 8 ? grupos(n, alcance(n, 'coati', false)) : []; /* la guanábana flota: sin cortar llega más lejos */ if ([...G, ...fresca].some((g) => g.filter((k) => C[+k.slice(1)].fruta === FIRMA[z]).length >= 3)) si[2].push(id);
     const alto = C.filter((c) => c.clase === 'fruta').sort((a, b) => a.y - b.y)[0], pon = (k, v) => v && si[k].push(id);
     if (z === 1) { pon(3, id !== 'r1a1'); pon(4, alto.y < -1300 && prueba(n, 4, (m, t, q) => ({ x: t < q.d ? q.x : 0, salto: m.j.estado === 'colgado' && t > 0.1 }))); }
     if (z === 2) { if (n.ambiente.paraguas) pon(3, prueba(n, 3, (m, t, q) => ({ x: Math.sin(t * 2) * q.x, salto: t > 0.1 && t < 0.2 || m.j.vy > 0 }))); if (n.zonas.some((q) => q.tipo === 'viento')) pon(4, prueba(n, 4, (m, t, q) => { const o = n.zonas.find((v) => v.tipo === 'viento' && Math.abs(m.j.x - v.x - v.w / 2) < v.w); return { x: o ? Math.max(-1, Math.min(1, (o.x + o.w / 2 - m.j.x) / 50)) : q.x, salto: t > 0.1 && t < 0.2 }; })); }

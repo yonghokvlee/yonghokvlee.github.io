@@ -43,7 +43,7 @@ export const SALAS = {
     r.bloques.push([cx - 250, h - 90, 60, h - h0 - 40], [cx + 190, h - 90, 60, h - h0 - 40]); r.doradas.push([cx, h + 60]); return cierra(c, r, h - 40, -c.lado); },
   // Travesía: de lado a lado del árbol, casi sin subir.
   travesia(c) { const r = vacia(), F = c.solo ? [c.solo] : lados(c.F); let x = c.lado > 0 ? c.W - 260 : 260, h = c.h + 235; r.frutas.push([elige(c.az, F), x, h]); let i = 0;
-    while (Math.abs(x - (c.lado > 0 ? 0 : c.W)) > 560 && i++ < 4) { const t = r.frutas.at(-1)[0], [, dh] = PASO[t](1, c.az), dx = t === 'guanabana' ? 480 : 415; x -= c.lado * dx; h += t === 'limon' ? 130 : Math.max(-10, Math.min(30, dh)); r.frutas.push([elige(c.az, F), x, h]); if (c.V.length && c.az() < 0.5) r.verduras.push([elige(c.az, c.V), x + c.lado * 205, h + (t === 'limon' ? 60 : 185)]); }
+    while (Math.abs(x - (c.lado > 0 ? 0 : c.W)) > 560 && i++ < 4) { const t = r.frutas.at(-1)[0], [, dh] = PASO[t](1, c.az), dx = t === 'guanabana' && !c.solo ? 480 : 415; x -= c.lado * dx; h += t === 'limon' ? 130 : Math.max(-10, Math.min(30, dh)); r.frutas.push([elige(c.az, F), x, h]); if (c.V.length && c.az() < 0.5) r.verduras.push([elige(c.az, c.V), x + c.lado * 205, h + (t === 'limon' ? 60 : 185)]); }
     const ult = r.frutas.at(-1); ult[0] = c.solo || 'banana'; r.frutas.push(['banana', ult[1] - c.lado * 60, h + 160]); r.doradas.push([c.W / 2, h + 290]); return cierra(c, r, h + 235, -c.lado); },
   // Cajas: hay que soltar los cocos encima. El coco cae hacia el lado contrario al vuelo.
   cajas(c) { const r = vacia(), k = c.k || 'coco', h = c.h + 250; const xs = [X(c, 250), X(c, 0), X(c, -270)], F = altos(c.F).filter((f) => f !== k && f !== 'coco'), f = F.length ? elige(c.az, F) : 'banana';
