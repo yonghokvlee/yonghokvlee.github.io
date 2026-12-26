@@ -5,6 +5,7 @@ import { pintarPrenda, enLasAgujas, piezaDe } from './prendas.js';
 import { cargar, cargarMapa } from './lana.js';
 import { CAPS, capDe, capNum, prendaDe, recuerdoDe, DIBUJOS, cosasDe, cosaDe, postalDe, pintarPostal, DE_PORTADA, color, recorte, recorteCrudo, tejido, pintarLugar, nudoDe as pieDe } from './mundo.js';
 import { ocultosDe, doradoDe, tapado, LLENO, PARCHES, regaloNum, pintarParche, pintarCaja, VECINOS } from './sorpresas.js';
+import { GUIA, dibujarGuia } from './guia.js';
 import { gataVestida, poner, quitar } from './vestida.js';
 import { nudoSinFin } from './sinfin.js';
 import { ICONOS } from './iconos.js';
@@ -824,17 +825,24 @@ function abrirVestidor() {
   for (const b of hoja.querySelectorAll('[data-n]')) { ve.observe(b); b.onclick = () => { const q = cosas[+b.dataset.n]; cambiar(igual(q) ? quitar(D.puesta, q.id) : poner(D.puesta, q)); }; }
   $('#nada', hoja).onclick = () => cambiar({}); $('#com2', hoja).onclick = compartir; pintar();
 }
+/** Reiniciar pide confirmar en una ventana aparte: no se puede deshacer. Los ajustes se quedan como están. */
+function confirmarReinicio() {
+  const v = document.createElement('div'); v.className = 'velo'; v.innerHTML = `<div class="pregunta" role="alertdialog" aria-modal="true" aria-labelledby="pr1" aria-describedby="pr2"><h3 id="pr1">${t('seguro')}</h3><p id="pr2">${t('pierdes')}</p><button class="eti" id="no">${t('dejar')}</button><button class="reinicia" id="si">${t('siBorrar')}</button></div>`;
+  hoja.append(v); $('#no', v).focus({ preventScroll: true }); $('#no', v).onclick = () => v.remove(); v.onclick = (e) => { if (e.target === v) v.remove(); };
+  $('#si', v).onclick = () => { const { sonido, musica, estilo, vibra } = D; D = { ...VACIO, limpios: {}, dias: {}, vistos: {}, puesta: {}, parches: {}, accs: [], diarias: [], sonido, musica, estilo, vibra, lang }; J = null; guardar(); cerrarHoja(); pintarInicio(); };
+}
 function abrirAjustes() {
   const sino = (k) => `<span class="sel"><button data-k="${k}" class="sw" role="switch" aria-checked="${!!D[k]}" aria-label="${t(k)}"></button></span>`;
-  abrirHoja(t('ajustes'), `<div class="op"><b>${t('sonido')}</b>${sino('sonido')}</div><div class="op"><b>${t('musica')}</b><span class="sel">${['alegre', 'calma', 'no'].map((m) => `<button data-m="${m}" aria-pressed="${(D.musica ? D.estilo : 'no') === m}">${m === 'no' ? t('sinMus') : t(m)}</button>`).join('')}</span></div><div class="op"><b>${t('vibra')}</b>${sino('vibra')}</div><div class="op"><b>${t('idioma')}</b><span class="sel">${Object.keys(T).map((l) => `<button data-l="${l}" aria-pressed="${l === lang}">${T[l].lang}</button>`).join('')}</span></div><h3 style="margin-top:26px">${t('como')}</h3><ol class="reglas"><li>${t('r1')}</li><li>${t('r2')}</li><li>${t('r3')}</li><li>${t('r4')}</li></ol><button class="op peligro" id="borra">${t('borrar')}</button>${window.OBRERO ? '' : `<a class="op" href="privacidad.html#${lang}">${t('privacidad')}</a><a class="op" href="licencias.html">${t('licencias')}</a>`}<p class="nota">${t('creditos')}</p>`);
+  abrirHoja(t('ajustes'), `<div class="op"><b>${t('sonido')}</b>${sino('sonido')}</div><div class="op"><b>${t('musica')}</b><span class="sel">${['alegre', 'calma', 'no'].map((m) => `<button data-m="${m}" aria-pressed="${(D.musica ? D.estilo : 'no') === m}">${m === 'no' ? t('sinMus') : t(m)}</button>`).join('')}</span></div><div class="op"><b>${t('vibra')}</b>${sino('vibra')}</div><div class="op"><b>${t('idioma')}</b><span class="sel">${Object.keys(T).map((l) => `<button data-l="${l}" aria-pressed="${l === lang}">${T[l].lang}</button>`).join('')}</span></div><div class="op"><b>${t('borrar')}</b><button class="reinicia" id="borra">${t('reinicia')}</button></div><h3 style="margin-top:26px">${t('como')}</h3><p class="meta1">${t('mapa1')}</p><ol class="guia">${GUIA.map((_, i) => `<li><canvas data-g="${i}" aria-hidden="true"></canvas><span>${t('r' + (i + 1))}</span></li>`).join('')}</ol><p class="ayuda">${t('r7')}</p>${window.OBRERO ? '' : `<a class="op" href="privacidad.html#${lang}">${t('privacidad')}</a><a class="op" href="licencias.html">${t('licencias')}</a>`}<p class="nota">${t('creditos')}</p>`);
+  dibujarGuia(hoja, Math.min(3, devicePixelRatio || 1));
   hoja.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { D[b.dataset.k] = !D[b.dataset.k]; guardar(); S.sonar(D.sonido); abrirAjustes(); }; });
   hoja.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => { const m = b.dataset.m; D.musica = m !== 'no'; if (D.musica) D.estilo = m; guardar(); S.despertar(); S.musica(D.musica); S.ambiente(D.estilo); abrirAjustes(); }; });
   hoja.querySelectorAll('[data-l]').forEach((b) => { b.onclick = () => { lang = D.lang = b.dataset.l; document.documentElement.lang = lang; guardar(); abrirAjustes(); }; });
-  let s = 0; $('#borra', hoja).onclick = (e) => { if (!s++) { e.currentTarget.textContent = t('seguro'); return; } D = { ...VACIO, limpios: {}, dias: {}, vistos: {}, puesta: {}, parches: {}, accs: [], diarias: [], lang }; guardar(); cerrarHoja(); pintarInicio(); };
+  $('#borra', hoja).onclick = confirmarReinicio;
 }
 
 /** Botón Atrás de Android: cierra la hoja, luego vuelve al inicio, luego sale. */
-function atras() { if (hoja) { $('#cer', hoja)?.click(); return true; } if (escena === 'juego') { salir(); return true; } return false; }
+function atras() { const v = $('.velo', hoja || document); if (v) { v.remove(); return true; } if (hoja) { $('#cer', hoja)?.click(); return true; } if (escena === 'juego') { salir(); return true; } return false; }
 if (CAP) { const A = CAP.registerPlugin('App'); A.addListener('backButton', () => { if (!atras()) A.exitApp(); }); }
 
 addEventListener('resize', () => { medir(); if (titulo) titulo.f = null; if (escena === 'juego' && !J.fin) pintarHud(); });

@@ -48,7 +48,6 @@ a.op{color:inherit;text-decoration:none}
 .nota{margin-top:22px;font-size:15px;color:#6b5236}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 .hoja h3{font-size:18px}
-.reglas{padding-left:22px;margin:6px 0 20px}.reglas li{margin:6px 0}
 .hoja .fila{margin:10px 0 20px}
 .num.loca{position:absolute;left:0;right:0;text-align:center;pointer-events:none;font-size:30px;display:flex;justify-content:center;align-items:center;gap:18px}.tiempo{background:var(--naranja);color:var(--tinta);min-width:58px;border-radius:18px;padding:0 8px}
 .espejo{position:sticky;top:52px;z-index:1;display:flex;justify-content:center;background:#fff3e2;border-bottom:2px dashed #ffc4d2;padding-bottom:4px}
@@ -85,7 +84,6 @@ a.op{color:inherit;text-decoration:none}
 .tela .espejo{margin:0 -20px}.tela .espejo::before{content:none}
 .hoja.tela{animation:none}
 .op .sel .sw{position:relative;width:58px;min-height:34px;height:34px;border-radius:17px;background:#b7a688;transition:background .15s}.sw::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(75,40,95,0.22);transition:transform .15s}.sw[aria-checked=true]{background:#2f8f5b!important}.sw[aria-checked=true]::after{transform:translateX(24px)}
-.peligro{color:#a3271c}
 @media(max-height:620px){.gana p{white-space:nowrap}.cajita{margin-top:0}}
 .regalo{margin:0 -20px}.regalo canvas{margin:0 auto}.regalo h3,.regalo p{padding:0 20px}
 .derecha{display:flex;align-items:center}.agujas{display:flex;gap:3px}.agujas i{display:block;width:13px;height:30px;color:#8a5cc0;transform-origin:50% 90%}.agujas svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 1px rgba(75,40,95,0.28))}.agujas .rota{opacity:.28;clip-path:polygon(0 0,100% 0,100% 46%,0 60%)}
@@ -137,3 +135,8 @@ a.op{color:inherit;text-decoration:none}
 .portada .ico{background:rgba(255,255,255,.88);color:var(--tinta);box-shadow:0 3px 8px rgba(75,40,95,.2)}
 .gana p{font-size:19px}html[lang=ko] .gana p{font-size:20px;-webkit-text-stroke:.35px}
 @media(max-height:620px){.gana p,html[lang=ko] .gana p{font-size:15px}}
+.guia{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}.guia li{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:8px 14px 8px 8px;font-size:16px;line-height:1.35}.guia canvas{flex:none;width:120px;height:88px;border-radius:12px;background:#b5dcfb}.guia span{text-wrap:pretty}
+.meta1{margin-top:4px}.ayuda{margin:14px 0 22px;color:#a81f55}
+@media(max-width:350px){.guia li{gap:10px;font-size:15px}.guia canvas{width:98px;height:72px}}
+.reinicia{min-height:44px;padding:8px 20px;border-radius:22px;font-weight:700;background:#ffe3e6;color:#a3271c}
+.velo{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:20px;background:rgba(75,47,92,.55)}.pregunta{width:100%;max-width:340px;background:#fffaf0;border-radius:26px;padding:24px 20px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 14px 34px rgba(75,40,95,.35)}.pregunta h3{font-size:22px;line-height:1.2}.pregunta p{text-wrap:balance}
