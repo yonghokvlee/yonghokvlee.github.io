@@ -208,7 +208,7 @@ export function ratos(S, f) {
 const finde = w => w === 0 || w >= 5, grupo = (S, w) => { const T = conRatos(S), L = T.filter(d => finde(aFecha(d.f).getDay()) === finde(w)); return { T, L, P: FR.map(k => medir(L, k)) }; };
 export const PROBADO = 3; // veces que hay que haber trabajado un rato para calcular algo con él
 // Lo que se espera de cada rato: lo de ese mismo día si ya lo probó bastante; si no, lo de los días parecidos. null si casi no lo ha trabajado
-export function espera(S) { const G = [grupo(S, 1), grupo(S, 5)]; return mapa(S).map((W, w) => W.map((c, y) => { const p = G[finde(w) ? 1 : 0].P[y]; return c.n >= PROBADO ? c.hora : p.n >= PROBADO ? p.hora : null; })); }
+export function espera(S) { const G = [grupo(S, 1), grupo(S, 5)]; const T = porRato(S); return mapa(S).map((W, w) => W.map((c, y) => { const p = G[finde(w) ? 1 : 0].P[y]; return c.n >= PROBADO ? c.hora : p.n >= PROBADO ? p.hora : c.n && T[y].n >= PROBADO ? T[y].hora : null; })); }
 // ¿Es diferencia o suerte? Como se mira todos los días, tarde o temprano la suerte parece una diferencia: por eso el listón es alto.
 // Medido con scripts/suerte.mjs. 1: de verdad deja más; 0: ya hay bastante y van parejos; -1: todavía no se sabe
 export const VECES = 6;
