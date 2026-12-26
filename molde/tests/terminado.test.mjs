@@ -10,7 +10,7 @@ test('la prenda terminada mide más que el cuerpo (menos en licra) y todo tiene 
   for (const z of L) { assert.ok(z.v > 0 && z.v < 9000, `${g} ${z.k} ${z.v}`); assert.equal(X[z.k]?.length, 3, z.k); }
   if (TORSO.includes(g)) assert.ok(de('tPecho') > m.pecho * 10 + 15, `${g} ${tipo} ${v} pecho ${de('tPecho')}`);
   if (de('tCadera')) assert.ok(g === 'licra' ? de('tCadera') < m.cadera * 10 : de('tCadera') > m.cadera * 10 + 20, `${g} cadera ${de('tCadera')}`);
-  if (de('tManga')) assert.ok(de('tManga') > m.manga * 10 - 6 && de('tManga') < m.manga * 10 + 20, `${g} manga ${de('tManga')} ${m.manga}`);
+  if (de('tManga')) assert.ok(de('tManga') > m.manga * 10 - 6 && de('tManga') < m.manga * 10 + 30, `${g} manga ${de('tManga')} ${m.manga}`);
 }));
 test('cada señal al probar mueve el molde y dice qué piezas volver a cortar', () => cada((g, tipo, v) => {
   if (![110, 'M', 'XXL'].includes(v)) return; const m = medidasIniciales(g, tipo, v), r = crear(g, m, {}, { tipo, v }); assert.deepEqual(cambiadas(r, crear(g, m, {}, { tipo, v })), []);

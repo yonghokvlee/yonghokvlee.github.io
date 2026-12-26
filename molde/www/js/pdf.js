@@ -32,9 +32,10 @@ export class Dibujo {
 }
 export class PDF {
   // letras(texto, negrita) -> {w,h,bits,razon,alto,baja}: solo hace falta con texto fuera de Latin-1
-  constructor({ letras = null, titulo = '' } = {}) { this.letras = letras; this.titulo = titulo; this.obj = [null, null, null, '<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>']; this.pag = []; this.im = new Map(); }
+  constructor({ letras = null, titulo = '' } = {}) { this.letras = letras; this.titulo = titulo; this.obj = [null, null, null, '<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>']; this.pag = []; this.im = new Map(); this.med = new Map(); }
   nuevo(s) { this.obj.push(s); return this.obj.length; }
-  ancho(s, t, neg) { return latino(s) ? anchoTexto(s, t) * (neg ? 1.06 : 1) : this.imagen(s, neg).razon * t; }
+  ancho(s, t, neg) { return latino(s) ? anchoTexto(s, t) * (neg ? 1.06 : 1) : this.razon(s, neg) * t; }
+  razon(s, neg) { const k = (neg ? 'b' : 'n') + s; if (this.im.has(k) || !this.letras?.mide) return this.imagen(s, neg).razon; let r = this.med.get(k); if (r === undefined) this.med.set(k, r = this.letras.mide(s, neg)); return r; } // medir no dibuja: al partir renglones se mide cada pedazo
   imagen(s, neg) {
     const k = (neg ? 'b' : 'n') + s; if (this.im.has(k)) return this.im.get(k);
     const m = this.letras ? this.letras(s, neg) : { w: 8, h: 1, bits: new Uint8Array(1), razon: s.length, alto: 1, baja: 0.2 };

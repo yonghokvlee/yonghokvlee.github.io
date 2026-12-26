@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -x; A=com.yonghokvlee.moldecabal; mkdir -p pruebas
+. tests/firme.sh
 export PATH="$PATH:$HOME/.maestro/bin"
 # Los avisos de "la aplicación no responde" del propio emulador tapan la pantalla
 adb shell settings put global hide_error_dialogs 1; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; sleep 20

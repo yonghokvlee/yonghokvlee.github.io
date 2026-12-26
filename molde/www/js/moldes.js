@@ -295,6 +295,37 @@ export const PRENDAS = {
       return { piezas: [del, tra, con ? Mg.pieza : Mg, cue, bol], rects: con ? Mg.rects : [], extra: [{ t: 'botones', v: n + (con ? 2 : 0) }, { t: con ? 'entretelaPuno' : 'entretelaCuello', v: 0 }], escote: 2 * N, cuelloPieza: 2 * largo(pie(w)), espaldaAncha: m.espalda / 2 > c.q - 12 };
     },
   },
+  // Camisa de vestir: la de arriba, con canesú doble, cuello con pie, tabla atrás y ruedo redondeado
+  camisaVestir: {
+    adulto: 'hombre', nivel: 3, tipos: ['hombre', 'mujer'], medidas: ['pecho', 'panza', 'espalda', 'cuello', 'largo', 'manga'], largoDe: 'torso', opciones: { mangas: ['larga', 'corta'], espalda: ['tabla', 'lisa'] }, mangaDe: 'larga',
+    crear(m, o, ctx) {
+      const r = PRENDAS.camisa.crear(m, { ...o, mangas: o.mangas || 'larga' }, ctx), [D, E] = r.piezas, de = (p, n) => p.lados.find(l => l.n === n).p, X = 15, bajaH = 30, redondo = 45;
+      const esc = de(D, 'escote'), escE = de(E, 'escote'), sF = de(D, 'sisa'), sE = de(E, 'sisa'), [N, S] = de(D, 'hombro'), dl = dist(N, S), u = [(S[0] - N[0]) / dl, (S[1] - N[1]) / dl], n = [-u[1], u[0]], hondo = q => (q[0] - N[0]) * n[0] + (q[1] - N[1]) * n[1];
+      // parte una línea donde `f` pasa por cero: [antes, después]
+      const corta = (p, f) => { for (let i = 1; i < p.length; i++) { const a = f(p[i - 1]), b = f(p[i]); if ((a <= 0) !== (b <= 0)) { const k = a / (a - b), q = [0, 1].map(j => p[i - 1][j] + (p[i][j] - p[i - 1][j]) * k); return [[...p.slice(0, i), q], [q, ...p.slice(i)]]; } } return [p, []]; };
+      // adelante, la costura baja 3 cm del hombro; esa tira pasa al canesú, volteada sobre la línea del hombro
+      const [cuF, cuT] = corta(esc, q => bajaH - hondo(q)), [siT, siF] = corta(sF, q => hondo(q) - bajaH), voltea = q => { const h = hondo(q); return [q[0] - 2 * h * n[0], q[1] - 2 * h * n[1]]; }, a = cuF.at(-1), b = siF[0];
+      const yk = S[1] + r.piezas[1].lados.find(l => l.n === 'sisa').p.at(-1)[1] * 0.2, [saE, sbE] = corta(sE, q => q[1] - yk), c = sbE[0], pl = o.espalda === 'lisa' ? 0 : 30, mas = p => p.map(q => [q[0] + pl, q[1]]);
+      const bajo = (p, y0, x0) => { const cs = de(p, 'costado'), y = cs.at(-1)[1] - redondo, [arr] = corta(cs, q => q[1] - y), z = arr.at(-1); return [arr, curva(z, [z[0] * 0.82, y + 4], [z[0] * 0.66, y0], [x0 + (z[0] - x0) * 0.3, y0], 24)]; };
+      const l = de(E, 'ruedo')[0][1], lc = de(D, 'ruedo').at(-1)[1], [cF, rF] = bajo(D, lc, -X), [cE, rE] = bajo(E, l, 0), q = de(E, 'costado')[0][0];
+      const del = pieza('delantero', [L(cuF, MC, 'escote'), L(recta(a, b), MC, 'hombro'), L(siF, MC, 'sisa'), L(cF, MC, 'costado'), L([...rF, [-X, lc]], 15, 'ruedo'), L(recta([-X, lc], [-X, esc[0][1]]), 40, 'vista', true)], { copias: 2, hilo: D.hilo, piquetes: [enSisa(sF), aMitad(cF)] });
+      const cen = de(D, 'escote')[0][1], y0 = cen + 62, y1 = lc - Math.max(110, lc * 0.17), hueco = (y1 - y0) / Math.max(1, Math.round((y1 - y0) / 88)); // el primer botón va en el pie del cuello; el segundo, 6 cm abajo
+      let nf = 0; for (let y = y0; y <= y1 + 1; y += hueco) { del.marcas.push({ t: 'boton', p: [[0, y]] }); nf++; }
+      del.marcas.push({ t: 'centro', p: [[0, cen], [0, lc]] }, ...D.marcas.filter(k => k.t === 'bolsa')); del.letras = D.letras;
+      const tra = pieza('trasero', [L(recta([0, yk], [c[0] + pl, yk]), MC, 'canesu'), L(mas(sbE), MC, 'sisa'), L(mas(cE), MC, 'costado'), L([...mas(rE), ...(pl ? [[0, l]] : [])], 15, 'ruedo'), L(recta([0, l], [0, yk]), 0, 'doblez')], { copias: 1, doblez: true, hilo: [[q * 0.5 + pl, yk + 120], [q * 0.5 + pl, l - 70]], piquetes: [enSisa(mas(sE)), aMitad(mas(cE))] });
+      if (pl) for (const x of [pl / 2, pl * 1.5]) tra.marcas.push({ t: 'tabla', p: [[x, yk], [x, yk + 60]] });
+      const tiraC = cuT.map(voltea).reverse(), tiraS = siT.map(voltea).reverse(); // del hombro hacia adelante, y de la costura de adelante hacia el hombro
+      const can = pieza('canesu', [L([...escE, ...tiraC.slice(1)], MC, 'escote'), L(recta(voltea(a), voltea(b)), MC, 'hombro'), L([...tiraS, ...saE.slice(1)], MC, 'sisa'), L(recta(c, [0, yk]), MC, 'canesu'), L(recta([0, yk], [0, escE[0][1]]), 0, 'doblez')], { copias: 2, doblez: true, hilo: [[c[0] * 0.3, escE[0][1] + 14], [c[0] * 0.3, yk - 8]], piquetes: [S] });
+      // pie del cuello: llega hasta la orilla del frente; el cuello, solo hasta el centro
+      const largoP = largo(esc) + largo(escE), H = 32, sb = 12, base = w => curva([0, H], [w * 0.45, H], [w * 0.8, H - sb * 0.45], [w, H - sb]), w = resolver(x => largo(base(x)) - largoP, largoP * 0.8, largoP * 1.1), ar = curva([0, 0], [w * 0.45, 0], [w * 0.8, -4], [w - X - 2, -7]), e = ar.at(-1);
+      const pie = pieza('pieCuello', [L(inverso(base(w)), MC, 'pie'), L(recta([0, H], [0, 0]), 0, 'doblez'), L(ar, MC, 'union'), L(curva(e, [w - 6, e[1] - 1], [w + 1, e[1] + 6], [w, H - sb], 14), MC, 'punta')], { copias: 2, doblez: true, hilo: [[w * 0.2, 3], [w * 0.2, H - 3]], centro: [w * 0.66, 7], piquetes: [enLargo(base(w), largo(escE) + largo(cuT))] });
+      pie.marcas.push({ t: 'boton', p: [[w - X, 8]] });
+      const Hc = 50, bc = x => curva([0, Hc], [x * 0.4, Hc], [x * 0.75, Hc + 5], [x, Hc + 9]), wc = resolver(x => largo(bc(x)) - largo(ar), largo(ar) * 0.8, largo(ar) * 1.1);
+      const cue = pieza('cuello', [L(inverso(bc(wc)), MC, 'pie'), L(recta([0, Hc], [0, 0]), 0, 'doblez'), L(curva([0, 0], [wc * 0.5, 0], [wc * 0.8, -1], [wc + 20, -6]), MC, 'orilla'), L(recta([wc + 20, -6], [wc, Hc + 9]), MC, 'punta')], { copias: 2, doblez: true, hilo: [[wc * 0.2, 5], [wc * 0.2, Hc - 5]], centro: [wc * 0.62, 25] });
+      const larga = r.rects.length > 0; can.letras = [{ q: S, t: 'pzCima' }]; pie.letras = [{ q: [pie.piquetes[0][0] - 16, pie.piquetes[0][1] - 13], t: 'pzCanesu' }]; if (pl) tra.letras = [{ q: [pl, yk + 78], t: 'juntaRayas' }];
+      return { ...r, piezas: [del, tra, can, r.piezas.find(p => p.id === 'manga'), cue, pie, r.piezas.find(p => p.id === 'bolsa')], extra: [{ t: 'botones', v: nf + 1 + (larga ? 2 : 0) }, { t: larga ? 'entretelaVestir' : 'entretelaCuello', v: 0 }], cuelloPieza: 2 * largo(ar), cuelloPie: 2 * largo(base(w)), escote: 2 * largoP, tabla: pl, alCanesu: yk - escE[0][1], arriba: { cuT, siT, escE, saE, N, S, a, b, yk, c } };
+    },
+  },
   bata: {
     adulto: 'mujer', nivel: 3, tipos: ['mujer', 'hombre', 'nino'], medidas: ['pecho', 'panza', 'espalda', 'cuello', 'largo', 'manga'], largoDe: 'torso', largoK: 1.5, opciones: { mangas: ['larga', 'corta'] },
     crear(m, o, ctx) {
@@ -526,16 +557,16 @@ export const PRENDAS = {
     },
   },
 };
-export const ORDEN = ['paletones', 'camisa', 'jumper', 'pantalonVestir', 'filipina', 'faldaElastico', 'gabacha', 'pantalon', 'vestido', 'capucha', 'chumpa', 'blusa', 'licra', 'vestidoSuelto', 'playera', 'chaleco', 'circular', 'faldaRecta', 'bata', 'basico'];
+export const ORDEN = ['paletones', 'camisa', 'camisaVestir', 'jumper', 'pantalonVestir', 'filipina', 'faldaElastico', 'gabacha', 'pantalon', 'vestido', 'capucha', 'chumpa', 'blusa', 'licra', 'vestidoSuelto', 'playera', 'chaleco', 'circular', 'faldaRecta', 'bata', 'basico'];
 // Prendas que cubren el torso, y de ellas las que se miden del cuello para abajo
-export const TORSO = ['playera', 'vestidoSuelto', 'camisa', 'bata', 'vestido', 'blusa', 'capucha', 'basico', 'filipina', 'jumper', 'chumpa', 'chaleco'];
+export const TORSO = ['camisaVestir', 'playera', 'vestidoSuelto', 'camisa', 'bata', 'vestido', 'blusa', 'capucha', 'basico', 'filipina', 'jumper', 'chumpa', 'chaleco'];
 export const DEL_CUELLO = TORSO.filter(x => !['vestido', 'jumper', 'basico'].includes(x));
 
 export function medidasIniciales(prenda, tipo, v, op = {}) {
   const P = PRENDAS[prenda], c = cuerpo(tipo, v), r = {};
   for (const k of P.medidas) {
     if (k === 'largo') r.largo = ['pantalon', 'licra'].includes(prenda) && op.corte === 'corto' ? Math.round((c.tiro + (c.pierna - c.tiro) * (tipo === 'nino' ? 0.3 : 0.33))) : Math.round(c[P.largoDe] * (P.largoK || 1));
-    else if (k === 'manga') r.manga = op.mangas === 'larga' || P.mangaLarga ? c.brazo : Math.round((c.brazo * 0.3 + (tipo === 'nino' ? 2 : 4)) * 2) / 2;
+    else if (k === 'manga') r.manga = (op.mangas || P.mangaDe) === 'larga' || P.mangaLarga ? c.brazo : Math.round((c.brazo * 0.3 + (tipo === 'nino' ? 2 : 4)) * 2) / 2;
     else r[k] = c[k];
   }
   return r;
@@ -570,6 +601,14 @@ export function avisos(prenda, m, r) {
   return a;
 }
 export function crear(prenda, m, o = {}, ctx = { tipo: 'nino', v: 110 }, costura = 10) { MC = costura; return { ...PRENDAS[prenda].crear(mm(m), o, ctx), mc: costura }; }
+
+// La camisa de vestir ya cosida: el canesú se reparte entre adelante y atrás, para dibujarla entera
+export function vestida(r) {
+  const k = r.arriba; if (!k) return r; const P = id => r.piezas.find(p => p.id === id), D = P('delantero'), T = P('trasero'), de = (p, n) => p.lados.find(l => l.n === n).p, pl = r.tabla || 0, sin = p => p.map(([x, y]) => [Math.max(0, x - pl), y]);
+  const F = pieza('delantero', [L([...de(D, 'escote'), ...k.cuT.slice(1)], MC, 'escote'), L(recta(k.N, k.S), MC, 'hombro'), L([...k.siT, ...de(D, 'sisa').slice(1)], MC, 'sisa'), ...D.lados.filter(l => ['costado', 'ruedo', 'vista'].includes(l.n))], { marcas: D.marcas });
+  const ru = sin(de(T, 'ruedo')), B = pieza('trasero', [L(k.escE, MC, 'escote'), L(recta(k.N, k.S), MC, 'hombro'), L([...k.saE, ...sin(de(T, 'sisa')).slice(1)], MC, 'sisa'), L(sin(de(T, 'costado')), MC, 'costado'), L(ru, 15, 'ruedo'), L(recta(ru.at(-1), k.escE[0]), 0, 'doblez')], {});
+  return { ...r, piezas: [F, B, ...r.piezas.filter(p => p !== D && p !== T)] };
+}
 
 // Hacia dónde corre el hilo en las piezas rectas: las tiras a lo largo, los resortes atravesados (así estiran) y el bies a 45°
 const TIRAS = ['pretina', 'tiraAbertura', 'punoCamisa', 'tiraCuello', 'tiraCintura', 'trabas', 'vivo'];

@@ -17,14 +17,14 @@ export function terminadas(prenda, r, m) {
   const pre = R('pretina'), banda = R('bandaRuedo'), puno = R('puno') || R('punoCamisa'), bajoBanda = banda ? banda.h / 2 - mc : 0;
   if (TORSO.includes(prenda)) {
     const axila = p => Math.max(...p.lados.find(l => l.n === 'sisa').p.map(q => q[0]));
-    pon('tPecho', Math.max(2 * (axila(F) + axila(B)), e.enBusto || 0));
+    pon('tPecho', Math.max(2 * (axila(F) + axila(B) - (e.tabla || 0)), e.enBusto || 0));
     pon('tCintura', e.cinturaTotal || e.enCintura);
     const ru = p => Math.max(...(p.lados.find(l => l.n === 'ruedo')?.p || [[0]]).map(q => q[0]));
-    if (F.lados.some(l => l.n === 'ruedo') && !banda) pon('tRuedo', 2 * (ru(F) + ru(B)));
+    if (F.lados.some(l => l.n === 'ruedo') && !banda) pon('tRuedo', 2 * (ru(F) + ru(B) - (e.tabla || 0)));
     pon('tHombro', lado(F, 'hombro'));
     if (M) { pon('tManga', Math.max(...M.costura.map(q => q[1])) + (puno ? puno.h / 2 - mc : 0)); pon('tBrazo', M.ancho); }
     const bajo = Math.max(...B.costura.filter(q => q[0] < 1).map(q => q[1])), nuca = Math.min(...B.costura.filter(q => q[0] < 1).map(q => q[1]));
-    pon('tLargo', bajo - nuca + bajoBanda + (['vestido', 'jumper'].includes(prenda) ? m.largo * 10 : 0));
+    pon('tLargo', bajo - nuca + (e.alCanesu || 0) + bajoBanda + (['vestido', 'jumper'].includes(prenda) ? m.largo * 10 : 0));
     return S;
   }
   if (prenda === 'gabacha') { const p = e.piezas[0], y = p.costura.map(q => q[1]); pon('tPeto', 2 * p.lados.find(l => l.n === 'arriba').p.at(-1)[0]); pon('tAncho', 2 * Math.max(...p.costura.map(q => q[0]))); pon('tLargoTotal', Math.max(...y) - Math.min(...y)); return S; }

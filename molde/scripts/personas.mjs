@@ -3,6 +3,7 @@
 const p = (n, edad, id, quiere, tipo, v, des, imp, mide, pac, x = {}) => ({ n, edad, id, quiere, tipo, v, des, imp, mide, pac, papel: 'carta', ...x });
 export default [
   p('Marta, costurera de barrio', 58, 'es', ['paletones', 'camisa'], 'nino', 128, { cintura: 1.08 }, null, 1, 420),
+  p('Mateo, camisas a la medida', 36, 'es', ['camisaVestir', 'pantalonVestir'], 'hombre', 'L', { pecho: 1.04, panza: 1.1 }, [0.97, 0.97], 1, 420),
   p('Lucía, mamá primeriza', 27, 'es', ['faldaElastico', 'vestido'], 'nino', 92, {}, [0.94, 0.94], 0.3, 200),
   p('Doña Tere, abuela', 71, 'es', ['gabacha', 'faldaElastico'], 'nino', 104, {}, null, 0.6, 360),
   p('Kevin, padre soltero', 34, 'es', ['pantalon', 'camisa'], 'nino', 118, { cadera: 0.94 }, [0.97, 0.97], 0, 180),

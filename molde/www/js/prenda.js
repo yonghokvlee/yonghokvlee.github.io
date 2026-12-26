@@ -1,5 +1,5 @@
 // La prenda terminada, dibujada con las mismas piezas del molde y en la misma escala que la tela.
-import { patron } from './telas.js'; import { caja, curva } from './geom.js'; import { TORSO } from './moldes.js';
+import { patron } from './telas.js'; import { caja, curva } from './geom.js'; import { TORSO, vestida } from './moldes.js';
 const pol = a => 'M' + a.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L') + 'Z';
 const lin = a => 'M' + a.map(q => q.map(v => v.toFixed(1)).join(' ')).join('L');
 const esp = a => a.map(([x, y]) => [-x, y]);
@@ -7,7 +7,7 @@ const tira = a => [...esp(a).reverse(), ...a]; // de un hombro al otro pasando p
 const de = (p, n) => p.lados.find(l => l.n === n).p;
 let serie = 0;
 export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {}) {
-  const id = 't' + (++serie), F = [], S = [], C = [], pts = []; // rellenos, líneas de costura, contornos sueltos
+  r = vestida(r); const id = 't' + (++serie), F = [], S = [], C = [], pts = []; // rellenos, líneas de costura, contornos sueltos
   const cuerpo = (a, g = 0, dx = 0, dy = 0) => { F.push({ d: pol(a), g, dx, dy }); };
   const M = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v * 10]));
   const P = id => r.piezas.find(p => p.id === id);
@@ -49,11 +49,12 @@ export function vista(prenda, r, m, o, tela, { marco = null, fondo = false } = {
       S.push(lin([[-wf * 0.97, yb + l * 0.96 - 28], [-wf * 0.35, yb + l - 30], [wf * 0.35, yb + l - 30], [wf * 0.97, yb + l * 0.96 - 28]]));
     } else if (!['capucha', 'chumpa', 'basico'].includes(prenda)) S.push(lin(doble([...bajo].map(([x, y]) => [x, y - 24]))));
     const cue = de(f, 'escote').filter(q => q[0] >= 0), nw = cue[cue.length - 1][0], fd = cue[0][1];
-    if (prenda === 'camisa' || prenda === 'bata') {
+    if (['camisa', 'bata', 'camisaVestir'].includes(prenda)) {
       const h = fd + 18, atras = [[-nw, 0], [-nw * 0.6, -20], [nw * 0.6, -20], [nw, 0], [nw * 0.55, 14], [-nw * 0.55, 14]]; F.push({ d: pol(atras), g: 0, som: 1 }); pts.push([0, -24]);
       for (const s of [1, -1]) F.push({ d: pol([[0, fd], [s * nw * 0.55, fd * 0.62], [s * nw, 0], [s * (nw * 0.62), -20], [s * (nw + 34), 22], [s * (nw * 0.72 + 14), h + 12]]), g: s * 28 });
       C.push(lin([[15, fd + 6], [15, yb]])); for (const k of f.marcas.filter(k => k.t === 'boton')) C.push(`M${k.p[0][0] - 5} ${k.p[0][1]}a5 5 0 1 0 10 0a5 5 0 1 0-10 0`);
       const b = f.marcas.find(k => k.t === 'bolsa'); if (b) F.push({ d: pol(b.p), g: 0 });
+      if (r.arriba) for (const s of [1, -1]) C.push(lin([r.arriba.a, r.arriba.b].map(([x, y]) => [x * s, y])));
       if (prenda === 'bata') { const z = r.rects.find(x => x.id === 'bolsaBaja'), w = z.w - 20, y = P('delantero').caja.y0 + 0; void y; for (const s of [1, -1]) { const x0 = s * (cos[0][0] * 0.55) - w / 2, y0 = cos[0][1] + (yb - cos[0][1]) * 0.42; F.push({ d: pol([[x0, y0], [x0 + w, y0], [x0 + w, y0 + w * 1.1], [x0, y0 + w * 1.1]]), g: 0 }); } }
     } else if (prenda === 'chaleco') {
       const at = de(P('trasero'), 'escote').filter(q => q[0] >= 0); F.push({ d: pol([...tira(at), ...tira(esc).reverse()]), g: 0, som: 3 }); C.push(lin(tira(at)), lin([[15, esc[0][1] + 14], [15, yb + 4]])); S.push(lin(tira(esc.map(([x, y]) => [x + 5, y + 8]))));

@@ -118,7 +118,8 @@ function dibujarPieza(D, l, T, datos, cel, cual) {
   }
   // el rótulo se corre a lo largo del hilo para caer completo en una sola hoja
   const n = [-Math.sin(an), Math.cos(an)], lg = Math.max(...lin.map((s, i) => D.d.ancho(s, alt(i), !i))) / 2 + 2, en = k => [h0[0] + (h1[0] - h0[0]) * k, h0[1] + (h1[1] - h0[1]) * k], junto = q => { const e = [-lg, lg].flatMap(a => [-tam * 1.5, tam * 3].map(b => [q[0] + Math.cos(an) * a + n[0] * b, q[1] + Math.sin(an) * a + n[1] * b])); return [0, 1].every(j => { const v = e.map(z => Math.floor(z[j] / cel[j])); return v.every(x => x === v[0]); }); };
-  let m = p.centro ? mv(p.centro) : en(0.5); if (cel && !p.centro) for (const d of [0, 0.06, -0.06, 0.12, -0.12, 0.18, -0.18, 0.24, -0.24, 0.3, -0.3]) if (junto(en(0.5 + d))) { m = en(0.5 + d); break; }
+  let m = p.centro ? mv(p.centro) : en(0.5); if (cel && p.centro) { const c = m, C = M(p.costura), cl = caja(C); for (const d of [0, 15, -15, 30, -30, 45, -45, 60, -60]) { const q = [c[0] + Math.cos(an) * d, c[1] + Math.sin(an) * d]; if (junto([q[0] + fuera[0], q[1] + fuera[1]]) && [0, 1].every(j => Math.abs(Math.cos(an - j * Math.PI / 2)) < 0.5 || (q[j] - lg > [cl.x0, cl.y0][j] + 6 && q[j] + lg < [cl.x1, cl.y1][j] - 6))) { m = q; break; } } }
+  if (cel && !p.centro) for (const d of [0, 0.06, -0.06, 0.12, -0.12, 0.18, -0.18, 0.24, -0.24, 0.3, -0.3]) if (junto(en(0.5 + d))) { m = en(0.5 + d); break; }
   m = [m[0] + fuera[0], m[1] + fuera[1]]; lin.forEach((s, i) => { const k = i === 0 ? -tam * 0.45 : tam * (0.55 + i * 0.95); D.texto(s, m[0] + n[0] * k, m[1] + n[1] * k, alt(i), { negrita: !i, centro: true, ang: an }); });
   if (!tira && !p.centro) { // el renglón de alargar no cruza el rótulo
     const y0 = l.g ? m[0] : m[1], hechos = [], pants = p.lados.some(z => z.n === 'entrepierna'), alto = lg + 7;
@@ -161,7 +162,7 @@ function tabla(g, c, A, otra, doc, y, x0 = MARGEN) {
   const z = 4, h = 6.8, n = c.cab.length - 1, w0 = Math.max(A - n * (n < 3 ? (A < 150 ? 32 : 40) : A < 160 ? 30 : 32), A * 0.36), w = (A - w0) / n, nota = partir(doc, c.nota, 3.8, A), alto = 9 + nota.length * 5.2 + h * (c.filas.length + 1);
   if (y + alto > g.H - MARGEN) { if (!otra) return null; g = otra(g); y = MARGEN + 18; } const { D } = g;
   D.texto(c.tit, x0, y, z * 1.25, { negrita: true }); y += 6.5; for (const l of nota) { D.texto(l, x0, y, 3.8); y += 5.2; }
-  const y0 = y - 1; [c.cab, ...c.filas].forEach((f, i) => { y += h; f.forEach((x, j) => x && D.texto(x, j ? x0 + w0 + (j - 0.5) * w : x0 + 1.5, y - 3.2, z, { negrita: !i, centro: j > 0 })); D.linea([[x0, y - 1], [x0 + A, y - 1]], { g: i ? 0.2 : 0.5 }); });
+  const y0 = y - 1; [c.cab, ...c.filas].forEach((f, i) => { y += h; f.forEach((x, j) => x && D.texto(x, j ? x0 + w0 + (j - 0.5) * w : x0 + 1.5, y - 3.2, z * Math.min(1, ((j ? w : w0) - 2.5) / Math.max(1, doc.ancho(x, z, !i))), { negrita: !i, centro: j > 0 })); D.linea([[x0, y - 1], [x0 + A, y - 1]], { g: i ? 0.2 : 0.5 }); });
   for (let j = 0; j <= n; j++) D.linea([[x0 + w0 + j * w, y0], [x0 + w0 + j * w, y - 1]], { g: 0.2 });
   g.y = y; return g;
 }
