@@ -380,3 +380,21 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
 .oficios h2 small { font-weight: 400; font-size: 14px; margin-left: 6px; }
 #pega:not(:placeholder-shown) { height: 116px; }
 #pegadas .tacha { margin-top: 14px; }
+
+.mesnav { display: flex; align-items: center; justify-content: space-between; margin: 0 -10px 6px; } .mesnav b { font-weight: 600; }
+.muestrario { margin-top: 30px; } .accion .b small { display: block; font-weight: 400; font-size: 13px; }
+#pegadas .renglon { padding: 6px 0 10px; } #pegadas .renglon small { margin-top: -2px; } #pegadas .renglon span { white-space: normal; overflow: visible; } .renglon time { font-variant-numeric: normal; }
+.pie small { display: block; line-height: 1.25; }
+/* En una computadora: menú a la izquierda, la semana en siete columnas y las hojas como ventanas al centro */
+@media (min-width: 900px) {
+  #app:has(> .nav) { max-width: 1120px; padding-left: 184px; }
+  #app > .nav { position: absolute; inset: 0 auto 0 0; width: 184px; height: auto; display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; padding: 88px 12px 12px; border-top: 0; border-right: 1px solid var(--raya); }
+  #app > .nav button { flex: none; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; height: 48px; min-height: 48px; padding: 0 14px; margin: 0; border-radius: var(--r); font-size: 15px; } #app > .nav button span { font-size: 15px; }
+  #app > .nav .si { background: var(--suave); } #app > .nav .mas { order: -1; margin-bottom: 12px; background: var(--brasa2, #F2643F); }
+  #hoja .papel { inset: 0; margin: auto; height: fit-content; max-height: min(88%, 780px); width: 520px; max-width: 520px; border-radius: 18px; }
+  .rueda.sem { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 1fr auto; } .rueda.sem article { flex-direction: column; border-bottom: 0; border-right: 1px solid var(--raya); padding: 10px 8px; } .rueda.sem article > div { width: 100%; flex: none; } .rueda.sem .pie { grid-column: 1 / -1; }
+  .rueda.sem .renglon { display: grid; grid-template-columns: 11px 1fr; gap: 0 7px; padding: 7px 0; text-align: left; } .rueda.sem .renglon time { grid-column: 2; grid-row: 1; width: auto; text-align: left; font-size: 13px; } .rueda.sem .renglon .una { grid-row: 1 / 3; align-self: center; } .rueda.sem .renglon b { grid-column: 2; } .rueda.sem .renglon span { display: none; }
+}
+@media (min-width: 900px) { #app:has(> .nav) { position: relative; } #hoja .papel { overflow: hidden; } }
+#pegadas .renglon small { padding-left: 83px; }
+@media (min-width: 900px) { #app > .nav .mas.aqui { outline: 3px solid var(--tinta); outline-offset: 3px; animation: none; } }

@@ -50,3 +50,16 @@ test('otras maneras de escribir el cuaderno: ninguna línea desaparece ni cae en
     ['Lunes 4\n9 Ana gel 85 quetzales\n10 Eva Q.60.00\n11 Bea gel abonó Q50\n2 Sol 150 pagado', ['01-04 9 Ana Q85', '01-04 10 Eva Q60', '01-04 11 Bea a50', '01-04 14 Sol Q150 Pagado']], ['Próxima semana\nLunes\n9 Ana', ['01-04 9 Ana']], ['martes 5 10 am Marta\n3 pm Ana', ['01-05 10 Marta', 'dia']],
   ]) assert.deepEqual(V(t), q, t);
 });
+
+test('canceladas, anticipos, quién atiende y letras de los días', () => {
+  const s = LIBRO(); s.srv = [['gel', 'Gel'], ['corte', 'Corte'], ['pedi', 'Pedicure']].map(([k, n]) => ({ id: k, k, n, dur: 45, col: 4, q: 0 })); s.eq = [{ id: 'y', n: 'Yo' }, { id: 'k', n: 'Karina' }];
+  const V = (txt, l = 'es') => { s.cfg.lang = l; return leeVarias(s, txt, '2026-12-30', { d: '2026-12-30', h: 795 }).map(c => c.falta || [c.d.slice(5), c.h / 60, c.n, c.srv.join('+'), c.eq && '@' + c.eq, c.q && 'Q' + c.q, c.ant && 'a' + c.ant, c.nota].filter(Boolean).join(' ')); };
+  for (const [t, q, l] of [
+    ['Lunes 4\n9 Karla gel (Karina)\n10 Marta (yo)\n11 Eva corte c/ Karina\n12 Sol - Karina\n2 Ana gel conmigo\n3 Karina gel', ['01-04 9 Karla gel @k', '01-04 10 Marta @y', '01-04 11 Eva corte @k', '01-04 12 Sol @k', '01-04 14 Ana gel @y', '01-04 15 Karina gel']],
+    ['Martes 5 - Karina\n9 Paola\nLunes 4\n9 Ana', ['01-05 9 Paola @k', '01-04 9 Ana']], ['L 4\n9 Karla\nM 5\n9 Eva\nV 15\n10 Ana\nL 5\n9 Sol', ['01-04 9 Karla', '01-05 9 Eva', '01-15 10 Ana', 'dia', 'dia']], ['Lunes 4 y Martes 5\n9 Ana', ['dia', 'dia']], ['semana del 4 al 9 de enero\njue\n9 Ana', ['01-07 9 Ana']],
+    ['Lunes 4\n2:00 Silvia (cancelada)\n1:00 Lidia NO VINO\n3 Paola (movida al martes)\n3:00 pm cerrado\n12 Almuerzo\n10 -----\n11 Bea', ['tacha', 'tacha', 'nada', 'tacha', 'tacha', 'tacha', '01-04 11 Bea']],
+    ['Lunes 4\n9 Ana gel Q350 pagó 100 resta 250\n10 Eva ya pagó Q60\n11 Sol 150q\n4 pm - Mirna: gel; dejó Q50', ['01-04 9 Ana gel Q350 a100', '01-04 10 Eva a60', '01-04 11 Sol Q150', '01-04 16 Mirna gel a50']], ['Lunes 4\n9 Vero quitar gel\n10 Dany barba\n11 Wendy esmaltado permanente', ['01-04 9 Vero Quitar gel', '01-04 10 Dany Barba', '01-04 11 Wendy gel']],
+    ['Tomorrow\n11 Wednesday Addams\nnoon Mia cut\n230p Ann\n10a-12p Bea\nquarter to 6 Cat w/ Karina\nFri the 8th\n11 Lucy gel 555 123 4567', ['12-31 11 Wednesday Addams', '12-31 12 Mia corte', '12-31 14.5 Ann', '12-31 10 Bea', '12-31 17.75 Cat @k', '01-08 11 Lucy gel'], 'en'],
+    ['1월 6일 수\n10시 김지현 젤 (취소)\n14:00 이수진 선불 200\n2027. 1. 8.\n9시 김하나\n담주 화\n3시 송가은', ['tacha', '01-06 14 이수진 a200', '01-08 9 김하나', '01-05 15 송가은'], 'ko'],
+  ]) assert.deepEqual(V(t, l), q, t);
+});

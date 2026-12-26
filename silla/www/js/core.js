@@ -223,7 +223,7 @@ export const suma = l => r2(l.filter(vale).reduce((t, c) => t + (c.q || 0), 0));
 export const abonos = c => c.ab?.length ? c.ab : c.ant ? [{ d: c.antD || c.d, q: c.ant }] : [];
 const dado = c => abonos(c).reduce((t, a) => t + a.q, 0);
 /** Lo que queda por cobrar el día de la cita. */
-const falta = c => Math.max(0, (c.q || 0) - dado(c));
+export const falta = c => Math.max(0, (c.q || 0) - dado(c));
 /** Pone el anticipo de `c` en `total`. Lo que sube se recibió hoy (o el día de la cita, si ya se había cobrado); lo que baja se quita de lo último. */
 export function ponAnticipo(c, total, hoy) {
   const l = abonos(c).map(a => ({ ...a })); let dif = r2(total - dado(c));
@@ -311,8 +311,8 @@ export function abre(t) {
 
 /** El día en dinero. Solo se cuenta lo que se marcó como cobrado; un anticipo cuenta el día en que se recibió, no el de la cita. */
 export function cierre(s, d, t) {
-  const l = delDia(s, d).filter(c => c.cli), ya = c => c.d < t.d || c.d === t.d && c.h <= t.h, vino = l.filter(c => c.e === 'vino'), mov = movs(s).filter(a => a.d === d), sin = l.filter(c => ya(c) && !cerrada(c));
-  const citas = r2(vino.reduce((a, c) => a + falta(c), 0)), ant = r2(mov.reduce((a, q) => a + q.q, 0)); return { l, sin, qSin: r2(sin.reduce((a, c) => a + falta(c), 0)), vino, mov, citas, ant, total: r2(citas + ant), ya };
+  const l = delDia(s, d).filter(c => c.cli), ya = c => c.d < t.d || c.d === t.d && c.h <= t.h, vino = l.filter(c => c.e === 'vino'), mov = movs(s).filter(a => a.d === d), sin = l.filter(c => pasada(c, t) && !cerrada(c)), van = l.filter(c => !pasada(c, t) && !cerrada(c)), debe = g => r2(g.reduce((a, c) => a + falta(c), 0));
+  const citas = r2(vino.reduce((a, c) => a + falta(c), 0)), ant = r2(mov.reduce((a, q) => a + q.q, 0)); return { l, sin, qSin: debe(sin), qVan: debe(van), vino, mov, citas, ant, total: r2(citas + ant), ya };
 }
 /** Deshace citas recién puestas sin tocar nada más: ni lo que se hizo después ni a quien ya tiene otra cita. */
 export function quitaCitas(s, ids, nuevos = [], esp = []) {
