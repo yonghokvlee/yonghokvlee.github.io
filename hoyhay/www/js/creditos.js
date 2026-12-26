@@ -1,9 +1,9 @@
 // Generado por herramientas/preparar.py
 export const CREDITOS = {
  "caldo_res": {
-  "autor": "Krista",
+  "autor": "@N3T1O",
   "lic": "CC BY 2.0",
-  "url": "https://www.flickr.com/photos/scaredykat/241143955"
+  "url": "https://www.flickr.com/photos/netogonzalez/14617731720"
  },
  "pollo_crema": {
   "autor": "Sebastian Bassi",
@@ -16,9 +16,9 @@ export const CREDITOS = {
   "url": "https://www.flickr.com/photos/brownpau/6006841567"
  },
  "enchiladas": {
-  "autor": "Gaby Av",
-  "lic": "CC BY 2.0",
-  "url": "https://www.flickr.com/photos/photogaby/4503741511"
+  "autor": "Luisfi",
+  "lic": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Enchilada-guatemalteca.jpg"
  },
  "chiles_rellenos": {
   "autor": "Luna sin estrellas",
@@ -26,9 +26,9 @@ export const CREDITOS = {
   "url": "https://www.flickr.com/photos/lunasinestrellas/14274470800"
  },
  "carne_asada": {
-  "autor": "Jeff Kramer",
+  "autor": "Javier Leiva",
   "lic": "CC BY 2.0",
-  "url": "https://www.flickr.com/photos/jeffk/750494911"
+  "url": "https://www.flickr.com/photos/catorze/5608231527"
  },
  "chao_mein": {
   "autor": "Roland Tanglao",
@@ -110,10 +110,10 @@ export const CREDITOS = {
   "lic": "CC BY 2.0",
   "url": "https://www.flickr.com/photos/arndog/8327780207"
  },
- "huevos_frijol": {
-  "autor": "Marcus Irven",
+ "papas_huevo": {
+  "autor": "Iwan Gabovitch",
   "lic": "CC BY 2.0",
-  "url": "https://www.flickr.com/photos/mirven/5346259110"
+  "url": "https://www.flickr.com/photos/qubodup/18511537684"
  },
  "huevos_ranch": {
   "autor": "dailylifeofmojo",
@@ -126,9 +126,19 @@ export const CREDITOS = {
   "url": "https://www.flickr.com/photos/d2clon/9321968360"
  },
  "omelet": {
-  "autor": "Kurt Nordstrom",
+  "autor": "dailyfood",
   "lic": "CC BY 2.0",
-  "url": "https://www.flickr.com/photos/afroswede/892573"
+  "url": "https://www.flickr.com/photos/dailyfood/2704156529"
+ },
+ "hilachas": {
+  "autor": "Joshua Heller",
+  "lic": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Hilacha.jpg"
+ },
+ "jocon": {
+  "autor": "Andreamichell11",
+  "lic": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Jocon.jpg"
  },
  "frijol_tostada": {
   "autor": "Sento",
@@ -141,9 +151,9 @@ export const CREDITOS = {
   "url": "https://www.flickr.com/photos/jeffreyww/19819008038"
  },
  "huevo_chorizo": {
-  "autor": "Radrice",
+  "autor": "jeffreyw",
   "lic": "CC BY 2.0",
-  "url": "https://www.flickr.com/photos/radamr/2781546097"
+  "url": "https://www.flickr.com/photos/jeffreyww/4990506592"
  },
  "crema_tomate": {
   "autor": "vmiramontes",

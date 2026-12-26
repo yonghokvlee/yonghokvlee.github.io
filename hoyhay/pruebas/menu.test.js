@@ -5,7 +5,7 @@ import { PLATOS } from '../www/js/platos.js';
 import { ING, CASA } from '../www/js/ingredientes.js';
 import { T } from '../www/js/textos.js';
 import { CREDITOS } from '../www/js/creditos.js';
-import { ordenar, semana, sumar, clave, faltan, usados, paraComprar } from '../www/js/menu.js';
+import { ordenar, semana, sumar, clave, faltan, usados, paraComprar, cantidad } from '../www/js/menu.js';
 
 const hoy = new Date(2026, 11, 28, 12);
 
@@ -50,6 +50,19 @@ test('el plan ya elegido no cambia al abrir otra vez', () => {
   const a = semana({ desde: hoy });
   assert.deepEqual(semana({ desde: hoy, plan: a }), a);
   assert.equal(Object.keys(a)[0], clave(hoy));
+});
+
+test('con lo mismo en casa, tres días seguidos dan tres ideas distintas', () => {
+  for (const c of 'dan') {
+    const vistos = [];
+    for (let k = 0; k < 3; k++) vistos.push(ordenar({ fecha: sumar(hoy, k), comida: c, casa: ['huevo', 'frijol', 'tortilla'], vistos: [...vistos] })[0]);
+    assert.equal(new Set(vistos).size, 3, c + vistos);
+  }
+});
+
+test('las cantidades se pueden comprar', () => {
+  assert.equal(cantidad('huevo', 6, undefined, 1), 2);
+  assert.equal(cantidad('pollo', 2, 'lb', 6), 3);
 });
 
 test('la lista habla como en la tienda', () => {

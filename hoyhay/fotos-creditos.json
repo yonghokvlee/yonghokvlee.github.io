@@ -1,10 +1,10 @@
 {
  "caldo_res": {
-  "autor": "Krista",
-  "titulo": "caldo de res",
+  "autor": "@N3T1O",
+  "titulo": "XXL Caldo de Res + Chelita = Almuerzo de Campeones #puroutz",
   "lic": "CC BY 2.0",
-  "url": "https://www.flickr.com/photos/scaredykat/241143955",
-  "openimages": "dd54c2f6ae06f8d7"
+  "url": "https://www.flickr.com/photos/netogonzalez/14617731720",
+  "openimages": "cd2d0e2afb37ee87"
  },
  "pollo_crema": {
   "autor": "Sebastian Bassi",
@@ -21,11 +21,10 @@
   "openimages": "15994246a57f471f"
  },
  "enchiladas": {
-  "autor": "Gaby Av",
-  "titulo": "Enchiladas Guatemaltecas.",
-  "lic": "CC BY 2.0",
-  "url": "https://www.flickr.com/photos/photogaby/4503741511",
-  "openimages": "115a51962171dd47"
+  "autor": "Luisfi",
+  "titulo": "Enchilada guatemalteca",
+  "lic": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Enchilada-guatemalteca.jpg"
  },
  "chiles_rellenos": {
   "autor": "Luna sin estrellas",
@@ -35,11 +34,11 @@
   "openimages": "14cbb4103ef2ee4e"
  },
  "carne_asada": {
-  "autor": "Jeff Kramer",
-  "titulo": "Carne Asada",
+  "autor": "Javier Leiva",
+  "titulo": "Barceló Guatemala City | Típico mixto",
   "lic": "CC BY 2.0",
-  "url": "https://www.flickr.com/photos/jeffk/750494911",
-  "openimages": "ba7a325ce89fa3ca"
+  "url": "https://www.flickr.com/photos/catorze/5608231527",
+  "openimages": "683d24a669d004f7"
  },
  "chao_mein": {
   "autor": "Roland Tanglao",
@@ -153,19 +152,12 @@
   "url": "https://www.flickr.com/photos/arndog/8327780207",
   "openimages": "9bcdd452f91a60d4"
  },
- "ceviche": {
-  "autor": "y6y6y6",
-  "titulo": "Shrimp Ceviche",
+ "papas_huevo": {
+  "autor": "Iwan Gabovitch",
+  "titulo": "Scrambled Eggs With Potatoes",
   "lic": "CC BY 2.0",
-  "url": "https://www.flickr.com/photos/y6y6y6/5247673974",
-  "openimages": "26f08b0edaa6a576"
- },
- "huevos_frijol": {
-  "autor": "Marcus Irven",
-  "titulo": "Scrambled Eggs, Black Beans, Salsa",
-  "lic": "CC BY 2.0",
-  "url": "https://www.flickr.com/photos/mirven/5346259110",
-  "openimages": "c8346f9cf6f2b796"
+  "url": "https://www.flickr.com/photos/qubodup/18511537684",
+  "openimages": "c0f46284210339d9"
  },
  "huevos_ranch": {
   "autor": "dailylifeofmojo",
@@ -182,11 +174,23 @@
   "openimages": "02ba2f70218094ca"
  },
  "omelet": {
-  "autor": "Kurt Nordstrom",
-  "titulo": "Omelette.  Mmmmmm...",
+  "autor": "dailyfood",
+  "titulo": "omelette",
   "lic": "CC BY 2.0",
-  "url": "https://www.flickr.com/photos/afroswede/892573",
-  "openimages": "c23ebbd183c82559"
+  "url": "https://www.flickr.com/photos/dailyfood/2704156529",
+  "openimages": "453ec146fb0ade35"
+ },
+ "hilachas": {
+  "autor": "Joshua Heller",
+  "titulo": "Hilacha",
+  "lic": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Hilacha.jpg"
+ },
+ "jocon": {
+  "autor": "Andreamichell11",
+  "titulo": "Jocon",
+  "lic": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Jocon.jpg"
  },
  "frijol_tostada": {
   "autor": "Sento",
@@ -203,11 +207,11 @@
   "openimages": "7e8a07b6d329686c"
  },
  "huevo_chorizo": {
-  "autor": "Radrice",
-  "titulo": "Papa huevo, chorizo huevo, frijol huevo",
+  "autor": "jeffreyw",
+  "titulo": "Mmm... chorizo omelet",
   "lic": "CC BY 2.0",
-  "url": "https://www.flickr.com/photos/radamr/2781546097",
-  "openimages": "097e02e2c42f8adc"
+  "url": "https://www.flickr.com/photos/jeffreyww/4990506592",
+  "openimages": "ff2e365b2c163602"
  },
  "crema_tomate": {
   "autor": "vmiramontes",
@@ -215,13 +219,6 @@
   "lic": "CC BY 2.0",
   "url": "https://www.flickr.com/photos/vmiramontes/3584763228",
   "openimages": "404248ee188901f8"
- },
- "chilaquiles": {
-  "autor": "Joe Hall",
-  "titulo": "Chilaquiles con huevos",
-  "lic": "CC BY 2.0",
-  "url": "https://www.flickr.com/photos/joebeone/363977317",
-  "openimages": "0fa489bd7037fa7e"
  },
  "platanos": {
   "autor": "Shreveport-Bossier Convention and Tourist Bureau",
