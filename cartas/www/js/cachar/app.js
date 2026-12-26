@@ -5,8 +5,8 @@ const mem = { lee: k => { try { return JSON.parse(localStorage.getItem(k)); } ca
 let L = mem.lee('id') || mem.lee('cartas')?.idioma || ({ ko: 'ko', en: 'en' }[navigator.language.slice(0, 2)] || 'es'), X = T[L];
 const COL = ['#CDEB45', '#8FC1FF', '#FFC02E', '#FF8064'], K = '#17150F', al = a => a[Math.floor(Math.random() * a.length)], baraja = a => a.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 const SOLA = window.self === window.top, PROPIA = 99, clase = i => i === PROPIA ? 3 : Math.floor(i / POR) % 4, cosa = (d, i) => i === PROPIA ? [d.x, X.propiaExc, d.x, `“${d.x}”`, f(X.propiaLee, d)] : X.c[i], espera = ms => new Promise(r => setTimeout(r, ms)), 
-  // {n} es el nombre; {N}, el nombre como se dice en coreano antes de una partícula (지훈 → 지훈이).
-  conI = n => { const c = n.charCodeAt(n.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? n + '이' : n; }, f = (s, d) => s.replace(/\{(\w)\}/g, (_, k) => d[k] ?? conI(d[k.toLowerCase()]));
+  // {n} es el nombre; {N}, el nombre como se dice en coreano antes de una partícula (지훈 → 지훈이); con apellido no cambia.
+  conI = n => { const c = n.charCodeAt(n.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 && n.length < 3 ? n + '이' : n; }, f = (s, d) => s.replace(/\{(\w)\}/g, (_, k) => d[k] ?? conI(d[k.toLowerCase()]));
 
 // ---- sonido: todo sintetizado, sin archivos
 let ac; const nota = (a, b, d, v, tipo = 'sine') => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = tipo; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(); o.stop(t + d); } catch { } };
@@ -55,6 +55,7 @@ const presos = () => mem.lee('presos') || [], quienSoy = () => mem.lee('yo') || 
 const deHoy = () => { const h = new Date(); return Math.floor(Date.UTC(h.getFullYear(), h.getMonth(), h.getDate()) / 864e5) * 29 % X.c.length; };
 let casa = false;
 async function inicio() {
+  if (location.hash) history.replaceState(history.state, '', location.pathname);
   const ya = presos(), soplo = mem.lee('soplo'), hoy = soplo ? soplo.i : deHoy(), curso = mem.lee('curso');
   pinta(`<div class="top"><span class="idi">${[['es', 'Español'], ['en', 'English'], ['ko', '한국어']].map(([k, n]) => `<button data-l="${k}" aria-pressed="${k === L}">${n}</button>`).join('')}</span></div><div class="por"><h1>${X.marca}</h1><p>${X.lema}</p></div><button class="mues hoy" aria-label="${esc(X.hoyEs + ': ' + X.c[hoy][0])}"></button>${ya.length ? `<div class="pres"><b>${X.lista}</b><div class="fila">${ya.map((d, i) => `<button class="mini" data-p="${i}" style="--m:${COL[color(d)]}"><i>${gente(d.d, rostro(d), CAJA.cara)}</i>${esc(d.n)}</button>`).join('')}</div></div>` : ''}<div class="pie">${curso ? `<button class="bt cu2">${esc(f(X.sigueCon, curso.d))}</button>` : ''}<button class="bt em ${curso ? 'cl' : ''}">${X.empezar}</button><div class="${SOLA ? 'par' : ''}"><button class="bt cl yo">${X.yo}</button>${SOLA ? `<a class="bt tx mas" href="tests.html">${X.mas}</a>` : ''}</div></div>`); casa = true;
   $.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { L = b.dataset.l; X = T[L]; mem.pon('id', L); son.tic(); inicio(); });
@@ -70,9 +71,9 @@ function arma({ yo = 0, n: previo = '', primero, dibujo } = {}) {
   q('.ok').onclick = () => { const n = inp.value.trim(); if (!n) { inp.focus(); inp.placeholder = X.falta; q('.pla').classList.add('mal'); repite(q('.pla'), 'susto'); return; } son.tic(); if (yo) mem.pon('yo', n); caza({ n, d, g: [], ...(yo && { yo }) }, primero); };
 }
 // Escenario común: la persona arriba y una frase abajo con dos respuestas. "otro": quien contesta es la persona que cachó.
-async function escenas(d, lista, { si, no, rot, cara, alSi, alNo, feliz, sello, otro, giro, curso, guarda }) {
+async function escenas(d, lista, { si, no, rot, cara, alSi, alNo, feliz, sello, otro, giro, curso, guarda, salir = inicio }) {
   pinta(`<div class="cam"><div class="fig"></div><div class="pla">${esc(d.n)}</div><div class="paso" role="progressbar" aria-valuemax="${lista.length}">${lista.map(() => '<i></i>').join('')}</div><button class="sal ${otro ? 'iz' : ''}">${X.inicio}</button></div><div class="caso"></div><div class="pie bl"><div class="dos"><button class="bt gr cl b0">${no}</button><button class="bt gr si b1">${si}</button></div></div>`);
-  q('.sal').onclick = inicio; const cam = q('.cam'), fig = q('.fig'), pasos = $.querySelectorAll('.paso i'), dichos = curso?.dichos || [], desde0 = curso?.k || 0;
+  q('.sal').onclick = salir; if (salir !== inicio) q('.sal').textContent = X.volver; const cam = q('.cam'), fig = q('.fig'), pasos = $.querySelectorAll('.paso i'), dichos = curso?.dichos || [], desde0 = curso?.k || 0;
   for (let j = 0; j < desde0; j++) pasos[j].className = dichos.includes(lista[j]) ? 'si' : 'no';
   const sigue = () => cam.isConnected ? 0 : new Promise(() => { }); // si se fue al inicio, la partida se queda ahí
   for (const [k, i] of lista.entries()) {
@@ -105,10 +106,10 @@ const GIROS = {
   async contra(o) { const i = o.dichos.at(-1); if (await plantea(o, X.giro.contra, 'Driven', X.c[i][0])) o.d.y = i; },
   async fuga(o) {
     const { d, cam, fig, sigue } = o;
-    const [t, pista, ay] = X.giro.fuga, dos = q('.dos'), pla = q('.cam .pla'); cam.classList.add('giro'); dos.style.visibility = pla.style.visibility = 'hidden'; q('.caso').innerHTML = `<h2>${esc(f(t, d))}</h2><small>${pista} <span class="van"><i></i><i></i></span></small>`; son.pasa(); fig.innerHTML = gente(d.d, 'Cheeky'); fig.classList.add('huye');
+    const [t, pista, ay, burla] = X.giro.fuga, d0 = o.dichos.length, dos = q('.dos'), pla = q('.cam .pla'); cam.classList.add('giro'); dos.style.visibility = pla.style.visibility = 'hidden'; q('.caso').innerHTML = `<h2>${esc(f(t, d))}</h2><small>${pista} <span class="van"><i></i><i></i></span></small>`; son.pasa(); fig.innerHTML = gente(d.d, 'Cheeky'); fig.classList.add('huye');
     let n = 0, x = 50; const mueve = () => { x = x < 50 ? 62 + Math.random() * 18 : 20 + Math.random() * 18; fig.style.left = x + '%'; fig.style.bottom = -4 - Math.random() * 26 + '%'; }; mueve(); const vaiven = setInterval(mueve, 900);
     const gano = await new Promise(r => { const fin = g => { clearTimeout(tope); r(g); }, tope = setTimeout(() => fin(false), 6000); fig.onpointerdown = () => { son.tic(); q('.van i:not(.si)').className = 'si'; if (++n >= 2) fin(true); else { fig.innerHTML = gente(d.d, al(SUSTO)); mueve(); } }; });
-    clearInterval(vaiven); fig.onpointerdown = null; await sigue(); fig.classList.remove('huye'); fig.style.left = fig.style.bottom = ''; pla.style.visibility = ''; if (gano) son.sello(); else suelta(o); fig.innerHTML = gente(d.d, gano ? 'ConcernedFear' : 'SmileLol'); await globo(cam, gano ? ay : X.escapo); await sigue(); dos.style.visibility = ''; cam.classList.remove('giro');
+    clearInterval(vaiven); fig.onpointerdown = null; await sigue(); fig.classList.remove('huye'); fig.style.left = fig.style.bottom = ''; pla.style.visibility = ''; if (gano) son.sello(); else suelta(o); const nada = !gano && !d0; fig.innerHTML = gente(d.d, gano ? 'ConcernedFear' : 'SmileLol'); await globo(cam, gano ? ay : nada ? burla : X.escapo); await sigue(); dos.style.visibility = ''; cam.classList.remove('giro');
   },
 };
 // Saca n de una lista sin repetir hasta que hayan salido todas.
@@ -117,12 +118,13 @@ function saca(clave, total, n, menos = []) { let v = (mem.lee(clave) || []).filt
 function reparte(primero, clave) { let v = mem.lee(clave) || []; const o = baraja([0, 1, 2, 3].flatMap(c => { const de = v => baraja([...X.c.keys()].filter(i => clase(i) === c && !v.includes(i))); let l = de(v).slice(0, 2); if (l.length < 2) { v = v.filter(i => clase(i) !== c); l = de(v).slice(0, 2); } return l; })); if (primero != null) { const j = o.indexOf(primero); o.splice(j < 0 ? o.findIndex(i => clase(i) === clase(primero)) : j, 1); o.unshift(primero); } mem.pon(clave, [...new Set([...v, ...o])]); return o; }
 async function caza(d, primero, curso) {
   const yo = d.yo, sal = saca('salvas', X.salva.length, POR).map(i => X.salva[i]), lista = curso?.lista || reparte(primero, yo ? 'vistasYo' : 'vistas'), giro = curso ? curso.giro : yo ? null : siguienteGiro(d), guarda = (k, dichos) => mem.pon('curso', { d, lista, giro, k, dichos }); if (!curso) guarda(0, []);
-  d.g = await escenas(d, lista, { giro, curso, guarda, si: yo ? X.acepto : X.si, no: yo ? X.noYo : X.no, cara: yo ? 3 : 0, alSi: i => X.c[i][1], alNo: k => sal[k], feliz: v => !v, sello: yo ? X.sello : X.si });
+  d.g = await escenas(d, lista, { giro, curso, guarda, si: yo ? X.acepto : X.si, no: yo ? X.noYo : X.no, cara: yo ? 3 : 0, alSi: i => X.c[i][1], alNo: k => yo ? X.niegoYo[k % 4] : sal[k], feliz: v => !v, sello: yo ? X.sello : X.si });
   if (!d.g.length) { d.t = 0; return resultado(d, true); }
   d.t = await escoge(yo ? X.peorYo : X.peor, d.g.map(i => [i, X.c[i][yo ? 3 : 0]]), { d, propia: 1 }); if (d.t === PROPIA) d.g.push(PROPIA);
   if (!yo) {
-    const c = clase(d.t), suya = al([[5, 9], [1, 12], [6, 8], [7, 15]][c]), de = (l, k, n, menos) => saca(k, l.length, n, menos).map(i => [i, l[i]]);
-    d.p = await escoge(X.pena, baraja([[suya, X.penas[suya]], ...de(X.penas, 'penas', 2, [suya])]), { d, c, cara: 'ConcernedFear' });
+    const c = clase(d.t), usadas = mem.lee('penas') || [], suya = [[5, 9], [1, 12], [6, 8], [7, 15]][c].find(i => !usadas.includes(i)), de = (l, k, n, menos) => saca(k, l.length, n, menos).map(i => [i, l[i]]);
+    d.p = await escoge(X.pena, de(X.penas, 'penas', suya == null ? 3 : 2, [suya]).concat(suya == null ? [] : [[suya, X.penas[suya]]]), { d, c, cara: 'ConcernedFear' });
+    if (suya != null) mem.pon('penas', [...mem.lee('penas'), suya]);
     d.b = await escoge(X.bueno, de(X.amor, 'amor', 3), { d, c, cara: 'Cute' });
   }
   mem.pon('presos', [d, ...presos()].slice(0, 30)); resultado(d, true);
@@ -163,7 +165,7 @@ function manda(texto, img, firma, d, a) {
 async function recibe(d, de) {
   const quien = de ?? quienSoy(), s = quien || X.anon, vuelve = () => { q('.in').onclick = () => { son.tic(); de != null ? inicio() : resultado(d, false); }; }, arr = `<div class="top"><span></span><button class="in">${de != null ? X.inicio : X.volver}</button></div>`, c = await foto(d);
   pinta(`${arr}<div class="por lle"><h1>${esc(f(X.llega, { s })).replace('\n', '<br>')}</h1></div><div class="mues"><img alt="" src="${c.toDataURL('image/jpeg', .9)}"></div><p class="lp">${esc(f(X.llegaP, d))}</p><div class="pie"><button class="bt ab">${X.defender}</button></div>`, color(d)); vuelve(); son.foto(); await new Promise(r => q('.ab').onclick = r);
-  const a = baraja([0, 1, 2, 3]); let k = 0; const dichas = await escenas(d, [...d.g.filter(i => i !== d.t), d.t], { si: X.acepto, no: X.niego, rot: X.cargo, cara: 3, alSi: () => X.alAceptar[a[k++ % 4]], alNo: () => X.alNegar[a[k++ % 4]], feliz: v => v, otro: s }), n = dichas.length, m = d.g.length;
+  const a = baraja([0, 1, 2, 3]); let k = 0; const dichas = await escenas(d, [...d.g.filter(i => i !== d.t), d.t], { si: X.acepto, no: X.niego, rot: X.cargo, cara: 3, alSi: () => X.alAceptar[a[k++ % 4]], alNo: () => X.alNegar[a[k++ % 4]], feliz: v => v, otro: s, ...(de == null && { salir: () => resultado(d, false) }) }), n = dichas.length, m = d.g.length;
   pinta(`${arr}<div class="cam"><div class="fig">${gente(d.d, n ? 'Cheeky' : 'Angry')}</div><div class="pla">${esc(d.n)}</div></div><div class="caso fin"><h2>${X.fin(n, m)}</h2><p>${X.finT[n === m ? 0 : n ? 1 : 2]}</p>${bonito(d)}${tambien(d, f(X.tambien, { s }))}</div><div class="pie bl"><button class="bt vg">${esc(quien ? f(X.venganza, { s }) : X.toca)}</button><button class="bt tx re">${X.responder}</button></div>`, color(d)); vuelve(); son.sello();
   q('.vg').onclick = () => { son.tic(); arma({ n: quien }); }; q('.re').onclick = () => { son.tic(); manda(() => X.resp(n, m), null, false, d, dichas); };
 }
@@ -182,5 +184,6 @@ async function confesion(d) {
 }
 // El botón atrás del navegador regresa al inicio en vez de sacar de la página.
 if (SOLA && !tel.nativo) addEventListener('popstate', () => { const v = q('.velo'); if (v) { v.remove(); history.pushState(1, ''); } else inicio(); });
+addEventListener('hashchange', () => { if (location.hash.startsWith('#c=')) location.reload(); });
 const llego = location.hash.startsWith('#c=') && abre();
-if (llego) { history.replaceState(null, '', location.pathname); if (!mem.lee('id')) { L = llego.l; X = T[L]; } llego.a ? respuesta(llego.d, llego.a) : llego.d.yo ? confesion(llego.d) : recibe(llego.d, llego.de); } else inicio();
+if (llego) { if (!mem.lee('id')) { L = llego.l; X = T[L]; } llego.a ? respuesta(llego.d, llego.a) : llego.d.yo ? confesion(llego.d) : recibe(llego.d, llego.de); } else inicio();
