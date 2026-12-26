@@ -5,12 +5,12 @@ const q = new URLSearchParams(location.search), idioma = navigator.language.slic
 const junta = o => typeof o === "string" ? o.replace(/(한|두|세|네|다섯|여섯|몇|다|안|못|또|더|알려|써|{n}|[0-9]) (?=[가-힣])/g, "$1\u00a0") : Array.isArray(o) ? o.map(junta) : Object.fromEntries(Object.entries(o).map(([k, v]) => [k, junta(v)])); for (const x of [TT, TD, TI, TR, TS, TN]) x.ko = junta(x.ko);
 const T = () => TT[lang], U = () => T().ui, D = () => TD[lang], I = () => TI[lang], L = () => TR[lang], S = () => ({ ...TS[lang], si: T().t[1].si, no: T().t[1].no, cita: x => /[“«‘]/.test(x) ? x : lang === "ko" ? `‘${x}’` : `“${x}”` }), pon = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "").replace(/([가-힣])이\/가/g, (_, c) => c + ((c.charCodeAt() - 44032) % 28 ? "이" : "가"));
 // El primer día hay seis animales; cada día que se abre la app llegan dos más.
-const ORDEN = [1, 0, 2, 8, 4, 5, 10, 9, 6, 3, 7, 11], ANTES = [3, 7, 11], salto = () => { try { return window.DEMO ? +localStorage.getItem("doce-dia") : 0; } catch { return 0; } }, hoy = () => new Date(Date.now() + 864e5 * (q.get("dia") ?? salto())).toLocaleDateString("sv");
+const ORDEN = [1, 0, 2, 8, 4, 5, 10, 9, 6, 3, 7, 11], ANTES = [], salto = () => { try { return window.DEMO ? +localStorage.getItem("doce-dia") : 0; } catch { return 0; } }, hoy = () => new Date(Date.now() + 864e5 * (q.get("dia") ?? salto())).toLocaleDateString("sv");
 let G = { h: [], dichas: {}, gan: [], dias: [], vistos: [], torre: {}, yo: [], lleva: {} }; try { G = { ...G, ...JSON.parse(localStorage.getItem("doce")) }; } catch {}
 const guarda = () => { try { localStorage.setItem("doce", JSON.stringify(G)); } catch {} }; G.yo = G.yo.filter(x => !x.h); if (!G.dias.includes(hoy())) G.dias.push(hoy()); guarda();
 const abiertos = () => ORDEN.slice(0, q.has("todos") ? 12 : 4 + 2 * G.dias.length + (G.extra ?? 0)), siguiente = () => abiertos().find(i => !G.gan.includes(i));
 const X = `<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M4 8H16V20H4ZM22 8H34V20H22ZM4 26H16V38H4ZM22 26H34V38H22Z" transform="translate(1 -3)"/></svg>`, puntos = () => `<div class="arriba"><button class="casa" data-casa aria-label="${U().todos}">${X}</button><span>${T().animales[A.dataset.i]?.replace(/^(el|la|the) /, "") ?? ""}</span><b>${G.gan.length}/12</b></div>`;
-const lenguas = () => `<div class="len">${[["es", "Español"], ["en", "English"], ["ko", "한국어"]].map(([l, n]) => `<button data-l="${l}" class="${l === lang ? "on" : ""}">${n}</button>`).join("")}</div>`;
+const lenguas = () => `<div class="len"><button class="son" data-son aria-label="${U().sonido}" aria-pressed="${!G.mudo}"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M5 15H12L21 7V33L12 25H5Z"/><path fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" d="${G.mudo ? "M27 15L36 25M36 15L27 25" : "M26 14Q30 20 26 26M31 10Q38 20 31 30"}"/></svg></button>${[["es", "Español"], ["en", "English"], ["ko", "한국어"]].map(([l, n]) => `<button data-l="${l}" class="${l === lang ? "on" : ""}">${n}</button>`).join("")}</div>`;
 
 // Unos animales adivinan primero y pelean después; los de ANTES piden pelea de entrada y el truco es el premio.
 /* Un truco: el animal engaña, la persona decide si ya sabe cómo o si lo quiere ver otra vez. */
@@ -21,7 +21,6 @@ async function juega(i, libre = false) {
     const r = await TRUCO[i](E, t, G, TX[lang], S()); if (!G.vistos.includes(i)) G.vistos.push(i); guarda(); 
     if (r === "fallo") { if (libre !== "premio" && !G.gan.includes(i)) return pelea(i); return secreto(i); }
     if ((r === "pillada" || r?.pillada) && !libre && !G.gan.includes(i)) return await victoria(E, i, r.pillada && { i, w: r.w, s: r.s });
-    if ([6, 11].includes(i) && await E.botones([U().cabal, U().noera], "dos")) { E.pose("asusta"); E.di(U().cuenta); await E.espera(2300); G.vistos = G.vistos.filter(x => x !== i); return juega(i, libre); }
     for (const y of [r].flat()) if (y?.p >= 0) { await suelta(E, y); E.z.className = "z"; }
     if (r === "gana" && !libre && !G.gan.includes(i)) { E.di(U().gana); E.pose("asusta"); await E.espera(1300); E.pose("pillo"); E.di(D().picado); await E.botones([D().dale]); return await pelea(i); }
     $(".ab").className = "ab"; if (libre === "premio") { if (!G.gan.includes(i)) G.gan.push(i); guarda(); await E.espera(300); return secreto(i, false); } if (libre === "hoy") { G.leyo = hoy(); guarda(); return retratoDe(); } if (libre || G.gan.includes(i)) return await E.botones([U().otra, U().todos]) ? casa() : juega(i, libre);
@@ -147,7 +146,7 @@ function casa() {
 }
 A.addEventListener("click", async e => {
   const x = e.target.closest("button"); if (!x) return; const d = x.dataset;
-  if (d.l) { lang = d.l; document.documentElement.lang = lang; A.dataset.i === "" ? casa() : A.dataset.i === "n" ? casa() : A.dataset.i === "r" ? retratoDe() : G.vistos.length ? juega(+A.dataset.i) : entrada(); } else if (d.j) juega(+d.j); else if (d.s) { secreto(+d.s, true); $(".ab .bts").innerHTML = `<button class="go" data-libre="${d.s}">${U().probar}</button><button class="seg" data-casa>${U().todos}</button>`; } else if ("foto" in d) mandaFoto(); else if ("noche" in d) N.noche(); else if ("cierra" in d) x.closest(".lamina").remove(); else if (d.rival) torre({ n: +d.rival }); else if ("torre" in d) torre(); else if ("lee" in d) juega(lector(), "hoy"); else if ("yo" in d) retratoDe(); else if (d.libre) juega(+d.libre, true); else if ("casa" in d) casa();
+  if (d.l) { lang = d.l; document.documentElement.lang = lang; A.dataset.i === "" ? casa() : A.dataset.i === "n" ? casa() : A.dataset.i === "r" ? retratoDe() : G.vistos.length ? juega(+A.dataset.i) : entrada(); } else if (d.j) juega(+d.j); else if (d.s) { secreto(+d.s, true); $(".ab .bts").innerHTML = `<button class="go" data-libre="${d.s}">${U().probar}</button><button class="seg" data-casa>${U().todos}</button>`; } else if ("foto" in d) mandaFoto(); else if ("noche" in d) N.noche(); else if ("son" in d) { G.mudo = !G.mudo; guarda(); Son.silencio(G.mudo); if (!G.mudo) Son.papel(); x.outerHTML = lenguas().match(/<button class="son".*?<\/button>/s)[0]; } else if ("cierra" in d) x.closest(".lamina").remove(); else if (d.rival) torre({ n: +d.rival }); else if ("torre" in d) torre(); else if ("lee" in d) juega(lector(), "hoy"); else if ("yo" in d) retratoDe(); else if (d.libre) juega(+d.libre, true); else if ("casa" in d) casa();
   else if (d.reta || d.manda || d.dicho) {
     const y = d.dicho && G.yo[d.dicho], s = y ? pon(I().manda, { x: dicho(y), a: T().animales[y.i] }) : d.manda ? pon(D().treta, { n: d.manda }) : T().t[d.reta].reta;
     if (navigator.share) try { return await navigator.share({ text: s }); } catch (e) { if (e.name === "AbortError") return; }
@@ -155,7 +154,7 @@ A.addEventListener("click", async e => {
     let ok = true; try { await navigator.clipboard.writeText(s); } catch { ok = false; } $(".aviso")?.remove(); A.insertAdjacentHTML("beforeend", `<div class="aviso">${ok ? `<b>${U().copiado}</b>` : ""}<p></p></div>`); $(".aviso p").textContent = s; const v = $(".aviso"); setTimeout(() => v.remove(), 4500);
   }
 });
-document.documentElement.lang = lang; G.vistos.length ? N.toca() ? N.manana() : casa() : entrada();
+Son.silencio(!!G.mudo); document.documentElement.lang = lang; G.vistos.length ? N.toca() ? N.manana() : casa() : entrada();
 // Si la app quedó abierta desde ayer, al volver a verla también amanece.
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !G.dias.includes(hoy()) && G.vistos.length) location.reload(); });
 if (q.has("prueba")) Object.assign(window, { __juega: juega, __G: G, __casa: casa, __secreto: secreto, __pelea: pelea, __torre: torre, __noche: N });
