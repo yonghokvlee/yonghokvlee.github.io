@@ -187,3 +187,5 @@ input[type=date]{width:100%;min-height:56px;border:1.5px solid #8B9399;border-ra
 @media(max-height:600px){.dias7 i{height:calc(var(--h)*52px)}}
 .duda{gap:12px;display:flex;flex-direction:column}.duda h1{margin-bottom:8px}.opcion{display:block;width:100%;text-align:left;padding:14px 16px;background:#fff;color:var(--tinta);border-radius:4px;min-height:72px}.opcion b{display:block;font-size:18px;font-weight:650}.opcion small{display:block;color:var(--gris);font-size:15px;margin-top:2px}
 .horasm{display:grid!important;grid-template-columns:repeat(4,1fr);gap:10px}.horasm button{min-height:60px;background:#fff;color:var(--tinta);border-radius:4px;font:700 28px/1 Alta,var(--k)}
+.vuelta{margin:18px 0 8px}.vuelta .op button{font-size:16px}
+@media(max-height:600px){.condet .gran{font-size:72px}.condet .cielo{padding-bottom:6px}}
