@@ -22,7 +22,7 @@ export function placa(m) { return `${corazones(m.cor, m.corTope)}<div class="cue
 // Cuánta fruta falta para el próximo corazón
 export function cuadro(ui, m) {
   const sv = m.salva ? Math.min(3, m.salva.n) : -1; if (sv !== ui.vSv) { ui.vSv = sv; let e = ui.hudEl.querySelector('.salva'); if (sv < 0) e?.remove(); else { if (!e) { ui.hudEl.querySelectorAll('.nota,.cartel,.grito').forEach((q) => q.remove()); ui.hudEl.insertAdjacentHTML('beforeend', `<div class="salva"><b>${S().ultimo}</b><p>${S().ultimoP}</p><div><i></i><i></i><i></i></div></div>`); e = ui.hudEl.lastElementChild; } e.querySelectorAll('i').forEach((q, i) => q.classList.toggle('si', i < sv)); } }
-  if (m.cor === ui.vCor && m.cuentaCor === ui.vCC) return; const menos = m.cor < ui.vCor; ui.hudEl.querySelectorAll('.cors i').forEach((e, i) => { const no = i >= m.cor; if (no !== e.classList.contains('no')) { e.classList.toggle('no', no); e.classList.add(menos ? 'pierde' : 'gana'); } });
+  if (m.cor === ui.vCor && m.cuentaCor === ui.vCC) return; const menos = m.cor < ui.vCor; ui.hudEl.querySelectorAll('.cors i').forEach((e, i) => { const no = i >= m.cor; if (no !== e.classList.contains('no')) { e.classList.toggle('no', no); e.classList.remove('pierde', 'sana'); void e.offsetWidth; e.classList.add(menos ? 'pierde' : 'sana'); } });
   const b = m.nivel.sinfin && ui.hudEl.querySelector('.met b'); if (b) b.style.width = (m.cor >= m.corTope ? 1 : m.cuentaCor / m.paga) * 100 + '%'; ui.vCor = m.cor; ui.vCC = m.cuentaCor;
 }
 export const letrero = (ui, c) => ui.cartel(S().piso(c.piso), c.raro ? S().raro[c.raro] : c.piso === 1 ? S().regla : '', c.piso === 1 ? 3 : c.raro ? 2.2 : 1.2);
@@ -40,13 +40,14 @@ async function elegir(ui, c, titulo) {
 }
 export function descanso(ui, c, m) { sumar(c, m); const p = c.piso; c.piso++; preparar(c); return elegir(ui, c, S().listo(p)); }
 const ruta = (k) => { const [o, f] = platoDe(PODERES[k][0]); return [+PODERES[k][0][1], `${o}_${f}`]; };
+const culpable = (q) => `<p class="culpa">${q[0] === 'verdura' ? `<img src="${img('frutas/' + q[1])}" alt="">` : ''}${S().culpa[q[0]] || ''}</p>`;
 export async function final(ui, c, m) {
   const jg = ui.juego, t = S(), r = (G.sinfin ||= { mejores: [], n: 0 }), antes = r.mejores[0]?.p || 0; sumar(c, m); G.subida = null;
   const yo = { p: c.piso, f: c.frutas, a: m.animal }; r.n++; r.mejores.push(yo); r.mejores.sort((a, b) => b.p - a.p || b.f - a.f); r.mejores = r.mejores.slice(0, 5);
   // Cada piso subido cuenta para el próximo plato, se pierda como se pierda.
   let q = cerrados(), gana = null; const pc = q.length ? cuesta() : 0; if (q.length) { r.suma = (r.suma || 0) + c.piso - (c.desde || 1); if (r.suma >= pc) { r.suma -= pc; gana = q[0]; (r.platos ||= []).push(gana); q = cerrados(); } } guardar(); const paso = q.length ? [r.suma, cuesta()] : null;
   const ic = await Promise.all([...new Set([...c.platos, ...(gana ? [gana] : [])])].map(async (k) => [k, await iconoPlato(...ruta(k))])), I = Object.fromEntries(ic); if (jg.m !== m) return; const rec = c.piso > antes && antes > 0; if (rec) tocar('victoria');
-  jg.pausa = true; ui.hudEl.innerHTML = ''; ui.poner(`<div class="velo"><div class="papel-g"><h2>${rec ? t.record : t.fin}</h2><div class="total">${t.piso(c.piso)}</div>${!rec && antes > c.piso ? `<p class="viene">${t.falta(antes - c.piso)}</p>` : ''}${c.platos.length ? `<div class="comiste" aria-label="${t.comiste}">${c.platos.map((k) => `<img src="${I[k]}" alt="${t.p[k]}">`).join('')}</div>` : ''}
+  jg.pausa = true; ui.hudEl.innerHTML = ''; ui.poner(`<div class="velo"><div class="papel-g"><h2>${rec ? t.record : t.fin}</h2><div class="total">${t.piso(c.piso)}</div>${m.culpa ? culpable(m.culpa) : ''}${!rec && antes > c.piso ? `<p class="viene">${t.falta(antes - c.piso)}</p>` : ''}${c.platos.length ? `<div class="comiste" aria-label="${t.comiste}">${c.platos.map((k) => `<img src="${I[k]}" alt="${t.p[k]}">`).join('')}</div>` : ''}
     ${gana ? `<div class="plato gana2"><img src="${I[gana]}" alt=""><span><b>${t.nuevoPlato}</b><small>${t.p[gana]}</small></span></div>` : paso ? `<div class="avance"><i><b style="width:${Math.min(100, paso[0] / paso[1] * 100)}%"></b></i><p class="viene">${t.faltaPlato(Math.max(1, paso[1] - paso[0]))}</p></div>` : ''}
     <ol class="tabla"><h3>${t.mejor}</h3>${r.mejores.slice(0, innerHeight < 700 ? 3 : 5).map((q, i) => `<li class="${q === yo ? 'yo' : ''}"><i>${i + 1}</i><img src="${ui.cabeza(q.a)}" alt=""><span>${t.piso(q.p)}</span>${t.frutas(q.f)}</li>`).join('')}</ol>
     <div class="fila"><button class="b" id="o">${t.otra}</button><button class="b papel" id="m">${L.mapa}</button></div></div></div>`);
@@ -63,7 +64,7 @@ export async function perdida(ui, m, otra) {
   const presta = m.cor === 0 && (G.fallos?.[1] || 0) >= 2 && m.corTope < 6; jg.pausa = true; ui.hudEl.innerHTML = '';
   // Qué lo tumbó, con cara, y el plato que sigue esperando arriba.
   const q = m.cor === 0 && m.culpa, p = platoDe(id), pl = p && !hecho(id) ? await iconoPlato(n.region, `${p[0]}_${p[1]}`) : null; if (jg.m !== m) return;
-  const cul = q ? `<p class="culpa">${q[0] === 'verdura' ? `<img src="${img('frutas/' + q[1])}" alt="">` : ''}${t.culpa[q[0]] || ''}</p>` : '', premio = pl ? `<div class="premio"><img src="${pl}" alt=""><span><small>${t.espera}</small><b>${L.x.plato(...p)}</b></span></div>` : '';
+  const cul = q ? culpable(q) : '', premio = pl ? `<div class="premio"><img src="${pl}" alt=""><span><small>${t.espera}</small><b>${L.x.plato(...p)}</b></span></div>` : '';
   ui.poner(`<div class="velo"><div class="papel-g perdida"><h2>${lejos ? t.lejos : av > 0.35 ? t.casi : t.menos}</h2>${cul}<div class="avance gr"><i><b style="width:${av * 100}%"></b><em style="left:${av * 100}%;background-image:url(${ui.cabeza(m.animal)})"></em></i></div>${dice ? `<p class="viene">${dice}</p>` : ''}${premio}${presta ? `<p class="viene presta">${COR}${t.presta}</p>` : ''}<button class="b" id="o">${t.otra}</button><button class="b papel" id="m">${t.mapa}</button></div></div>`);
   ui.al('#o', () => ui.telon(otra)); ui.al('#m', () => ui.telon(() => jg.abrir(`r${n.region}m`)));
 }

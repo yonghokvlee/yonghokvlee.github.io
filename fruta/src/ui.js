@@ -105,7 +105,8 @@ export class UI {
     if (this.modo === 'jefe' && m.jefe.vidas !== this.vV) { this.vV = m.jefe.vidas; this.hudEl.querySelectorAll('.vidas i').forEach((i, k) => i.classList.toggle('no', k >= m.jefe.vidas)); }
     if (this.bEl) { const alto = Math.abs(n.y0 - n.inicio[1]) - 400, p = n.viaje ? j.x / (n.x1 - 500) : n.rival ? m.frutas / m.total : (n.inicio[1] - j.y) / alto; this.bEl.children[0].style.left = Math.max(0, Math.min(1, p)) * 100 + '%'; if (n.rival) this.bEl.children[1].style.left = Math.min(1, m.t / n.rival.t) * 100 + '%'; }
     if ((this.nC = (this.nC || 0) + 1) % 30 === 1) { const v = this.jEl || this.hudEl.querySelector('.placa'), r = v?.getBoundingClientRect(); if (r) { this.cEl.style.top = (this.jEl ? r.top + 8 : r.bottom + 6) + 'px'; } }
-    if (m.combo !== this.vC) { this.vC = m.combo; const c = this.cEl; if (m.combo > 1) { c.textContent = 'x' + m.combo; c.style.opacity = 1; c.animate([{ transform: 'scale(1.5) rotate(-6deg)' }, { transform: 'scale(1)' }], { duration: 200 }); } else c.style.opacity = 0; }
+    if (m.combo > 1 && this.rEl && this.vR !== Math.round(m.racha * 40)) { this.vR = Math.round(m.racha * 40); this.rEl.style.width = Math.max(0, m.racha) * 100 + '%'; this.cEl.classList.toggle('apura', m.racha < 0.45); }
+    if (m.combo !== this.vC) { this.vC = m.combo; const c = this.cEl; if (m.combo > 1) { c.innerHTML = `x${m.combo}<i><b></b></i>`; this.rEl = c.querySelector('b'); c.style.opacity = 1; c.animate([{ transform: 'scale(1.5) rotate(-6deg)' }, { transform: 'scale(1)' }], { duration: 200 }); } else c.style.opacity = 0; }
     this.guias(jg, dt, ent); this.flecha(jg); if (n.tipo === 'mapa') this.puertas(jg);
   }
   decir(txt, manos = '') {

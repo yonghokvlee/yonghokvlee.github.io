@@ -363,7 +363,7 @@ function duele(m) {
 function salvar(m, dt) {
   const q = m.salva, j = m.j; if (!q.t) { if (j.colg) soltarColgante(m); j.viaje = null; j.estado = 'aire'; j.sup = null; j.vy = -1500; j.vx *= 0.4; j.tAire = 9; j.efecto = null; j.tEfecto = 0; j.flota = 0; for (let i = 0; i < 9; i++) m.sueltas.push({ c: null, fruta: ['banana', 'mango', 'coco'][i % 3], x: j.x + (i % 2 ? 1 : -1) * (125 + i * 24), y: j.y - 210 - i * 58, vx: 0, vy: -420, vida: 6, espera: 0, leve: true }); }
   q.t += dt; j.invul = 0.4; if (j.vy > 380) j.vy = 380; if (m.terminado) { m.salva = null; m.cor = 1; return; }
-  if (q.n >= 3) { m.salva = null; j.invul = 1.5; cura(m, j.x, j.y - 80); ev(m, 'salvado', { x: j.x, y: j.y - 80 }); } else if (q.t > 0.3 && (j.estado === 'suelo' || q.t > 12)) { m.salva = null; m.fallo = true; ev(m, 'falla', {}); }
+  if (q.n >= 3) { m.salva = null; j.invul = 1.5; cura(m, j.x, j.y - 80); ev(m, 'salvado', { x: j.x, y: j.y - 80 }); } else if (q.t > 0.3 && (j.estado === 'suelo' || q.t > 7)) { m.salva = null; m.fallo = true; ev(m, 'falla', {}); }
 }
 function cura(m, x, y) { m.curas = (m.curas || 0) + 1; m.cor = Math.min(m.corTope, m.cor + 1); ev(m, 'corazon', { n: 1, x, y }); }
 
@@ -603,7 +603,7 @@ function moverColgantes(m, dt) {
       if (d < (m.frenesi > 0 ? 58 : 30) && j.invul <= 0) { morderVerdura(m, c); return; }
       // Pasar rozando una verdura da puntos: el camino corto es el atrevido.
       if (d < 74 && j.estado === 'aire' && j.invul <= 0) c.cerca = 1;
-      else if (c.cerca === 1 && d > 90) { c.cerca = 2; m.casi++; sumarJugo(m, 0.12); m.combo++; m.tCombo = 0; m.puntos += 150; ev(m, 'casi', { c, x: c.x, y: c.y }); }
+      else if (c.cerca === 1 && d > 90) { c.cerca = 2; if (c.casiEn === m.ultimaFruta) continue; c.casiEn = m.ultimaFruta; m.casi++; sumarJugo(m, 0.12); m.combo++; m.tCombo = 0; m.puntos += 150; ev(m, 'casi', { c, x: c.x, y: c.y }); } // una vez por verdura hasta la próxima fruta
       continue;
     }
     // El brote que deja una fruta empuja igual que ella (así nunca se corta el camino), pero solo se agarra al caer.
@@ -651,7 +651,7 @@ function moverSueltas(m, dt) {
   for (const o of m.sueltas) {
     o.vida -= dt; o.espera -= dt; o.vy = o.leve ? Math.min(230, o.vy + 700 * dt) : o.vy + 2000 * dt; o.x += o.vx * dt; o.y += o.vy * dt;
     if (piso(o, dt)) { o.vy = -Math.abs(o.vy) * 0.5; if (o.vy > -90) o.vy = 0; o.vx *= 0.85; }
-    if (o.espera <= 0 && Math.abs(o.x - j.x) < (o.leve ? 70 : 46) && Math.abs(o.y - 20 - (j.y - 40)) < 66) {
+    if (o.espera <= 0 && !(o.leve && j.estado !== 'aire') && Math.abs(o.x - j.x) < (o.leve ? 70 : 46) && Math.abs(o.y - 20 - (j.y - 40)) < 66) {
       o.vida = -1; o.listo = true; if (o.c) { o.c.suelta = false; if (m.torre) m.torre.push(o.c); else m.frutas++; } else { m.puntos += 60; if (m.salva && ++m.salva.n <= 3) ev(m, 'salva', { n: m.salva.n, x: o.x, y: o.y }); } ev(m, 'recoge', { fruta: o.fruta, x: o.x, y: o.y });
     } else if (o.vida <= 0) {
       o.listo = true;
@@ -730,6 +730,14 @@ function moverRama(m, s, dt) {
   if (m.j.sup === s) { m.j.x += s.alt[0] * d; m.j.y += s.alt[1] * d; }
 }
 
+// La racha se gasta parado o colgado, nunca en el aire: cada fruta la llena y, si se acaba, el multiplicador baja a la mitad.
+function moverRacha(m, dt) {
+  const j = m.j; if (m.combo !== m.comboAntes) { if (m.combo > (m.comboAntes || 0)) m.racha = 1; m.comboAntes = m.combo; }
+  if (!m.combo || m.frenesi > 0 || m.ultima || m.terminado) return;
+  if (j.estado === 'suelo') m.racha -= dt / 1.3; else if (j.estado === 'colgado' && j.tColg > 0.9) m.racha -= dt / 3.2; if (m.racha > 0) return;
+  if (m.combo > 2) ev(m, 'comboFin', { combo: m.combo }); m.combo = m.combo > 3 ? Math.floor(m.combo / 2) : 0; m.comboAntes = m.combo; m.racha = 0.7;
+}
+
 // Dónde va el ciclo de algo que late, de 0 a 1.
 export const fase = (m, p) => (m.t / p.per + (p.fase || 0)) % 1;
 
@@ -750,6 +758,7 @@ export function paso(m, e, dt = DT) {
     if (!m.adios) { m.adios = 1; if (j.colg) soltarColgante(m); j.viaje = null; j.estado = 'aire'; j.sup = null; j.vy = -1050; j.vx = 0; j.invul = 0; } j.vy += F.g * 0.8 * dt; j.y += j.vy * dt; return;
   }
   if (m.salva) salvar(m, dt);
+  moverRacha(m, dt);
   moverJugador(m, e, dt);
   moverColgantes(m, dt);
   moverSueltas(m, dt);
@@ -782,7 +791,7 @@ export function paso(m, e, dt = DT) {
   if (j.estado === 'suelo') {
     j.tSuelo += dt;
     // Tocar una rama un instante no rompe la cadena.
-    if (m.combo && j.tSuelo > 0.55) { if (m.combo > 2) ev(m, 'comboFin', { combo: m.combo }); m.combo = 0; m.cadenaZas = 0; m.seguidas.limon = 0; }
+    if (j.tSuelo > 0.55) { m.cadenaZas = 0; m.seguidas.limon = 0; }
     j.quieto = Math.abs(j.vx) < 5 && !e.salto ? j.quieto + dt : 0;
   } else j.quieto = 0;
 
@@ -819,7 +828,7 @@ function entregar(m, dt) {
 function moverLadrones(m, dt) {
   const j = m.j, z = m.nivel.region; if (m.terminado || m.ultima) return;
   for (const l of m.ladrones) {
-    if (l.siesta && l.est === 'fuera') l.t = m.t - Math.max(m.ultimaFruta, m.tRobo || 0) > 9 && m.frutas > 1 ? 0 : 1e9; // en un árbol tranquilo solo viene cuando uno se duerme
+    if (l.siesta && l.est === 'fuera') l.t = m.t - Math.max(m.ultimaFruta, m.tRobo || 0) > 9 ? 0 : 1e9; // en un árbol tranquilo solo viene cuando uno se duerme
     if (l.siesta) m.tRobo = l.est === 'fuera' ? m.tRobo : m.t;
     l.t -= dt; const ocupadas = m.ladrones.filter((q) => q !== l && q.est !== 'fuera').map((q) => q.c);
     const elegir = () => {
@@ -828,7 +837,7 @@ function moverLadrones(m, dt) {
         const e = Math.hypot(c.x - (l.c ? l.x : j.x), c.y - (l.c ? l.y : j.y)) + (Math.hypot(c.x - j.x, c.y - j.y) < 230 ? 900 : 0) + Math.abs(c.y - j.y) * 0.4; if (e < d) { d = e; q = c; }
       } return q;
     };
-    if (l.est === 'fuera') { if (l.t > 0 || m.frutas < 2) continue; const c = elegir(); if (!c) { l.t = 1; continue; } l.x = c.x < m.nivel.ancho / 2 ? -80 : m.nivel.ancho + 80; l.y = c.y - 250; l.c = c; l.est = 'vuela'; l.x0 = l.x; l.y0 = l.y; l.d = l.t = 1.3; ev(m, 'ladronEntra', { x: c.x, y: c.y }); continue; }
+    if (l.est === 'fuera') { if (l.t > 0 || (m.frutas < 2 && !l.siesta)) continue; const c = elegir(); if (!c) { l.t = 1; continue; } l.x = c.x < m.nivel.ancho / 2 ? -80 : m.nivel.ancho + 80; l.y = c.y - 250; l.c = c; l.est = 'vuela'; l.x0 = l.x; l.y0 = l.y; l.d = l.t = 1.3; ev(m, 'ladronEntra', { x: c.x, y: c.y }); continue; }
     if (l.est === 'cae') { l.vy += 1900 * dt; l.y += l.vy * dt; l.x += l.vx * dt; if (l.t <= 0) { l.est = 'fuera'; l.t = l.siesta ? 1e9 : Math.max(4, 8 - z * 0.4); l.c = null; } continue; }
     if (l.est === 'vuela') { const u = Math.min(1, 1 - l.t / l.d); l.x = l.x0 + (l.c.x - l.x0) * u; l.y = l.y0 + (l.c.y - l.y0) * u - Math.sin(u * Math.PI) * 170; if (u >= 1) { l.est = 'cuelga'; l.t = l.d = Math.max(1.7, 3 - z * 0.14); } }
     else { l.x = l.c.x; l.y = l.c.y; if (l.t <= 0) {
@@ -893,7 +902,7 @@ const RUTAS = {
   fijo: (q) => [q.cx, q.cy],
 };
 function moverJefe(m, dt) {
-  const q = m.jefe, j = m.j; const u0 = 1 - q.vidas / q.vidas0; if (q.guardia > 0) { q.guardia -= dt; if (q.guardia <= 0 && q.vidas > 0) ev(m, 'jefeListo', { x: q.x, y: q.y - q.alto }); } q.t += dt * (1 + u0 * 0.45 + (q.guardia > 0 ? 0.35 : 0)); if (q.golpe > 0) q.golpe -= dt;
+  const q = m.jefe, j = m.j; const u0 = 1 - q.vidas / q.vidas0; if (q.guardia > 0) { q.guardia -= dt; if (q.guardia <= 0 && q.vidas > 0 && q.vidas < q.vidas0) ev(m, 'jefeListo', { x: q.x, y: q.y - q.alto }); } q.t += dt * (1 + u0 * 0.45 + (q.guardia > 0 ? 0.35 : 0)); if (q.golpe > 0) q.golpe -= dt;
   const [x, y] = RUTAS[q.ruta || 'flota'](q, q.t); q.vx = (x - q.x) / dt || 0;
   if (q.ruta === 'salta') { q.oculto = q.t % 2.6 < 0.5 || q.t % 2.6 > 2.3; q.x = x; q.y = y; } else { q.x += (x - q.x) * Math.min(1, dt * 6); q.y += (y - q.y) * Math.min(1, dt * 6); }
   q.tiro -= dt;
