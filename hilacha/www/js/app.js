@@ -455,10 +455,12 @@ function pintarPrendaArriba() {
 /* ---------- Inicio: el nombre es un hilo ---------- */
 const LETRAS = [572, 149, 562, 185, 550, 200, 537, 183, 533, 154, 533, 124, 530, 166, 514, 198, 494, 190, 486, 156, 498, 124, 518, 113, 532, 122, 506, 113, 488, 127, 474, 151, 460, 180, 446, 199, 434, 185, 434, 151, 428, 122, 414, 122, 400, 151, 394, 200, 394, 115, 398, 37, 410, 0, 422, 12, 416, 58, 396, 115, 368, 180, 352, 198, 332, 195, 320, 166, 328, 132, 350, 116, 364, 129, 350, 115, 330, 122, 314, 151, 302, 180, 286, 200, 273, 183, 269, 154, 269, 124, 266, 166, 250, 198, 230, 190, 222, 156, 234, 124, 254, 113, 268, 122, 242, 113, 224, 127, 210, 151, 194, 180, 178, 199, 166, 173, 163, 102, 166, 32, 176, -1, 186, 15, 182, 61, 164, 127, 142, 178, 128, 199, 116, 188, 112, 159, 112, 119, 104, 149, 90, 180, 76, 199, 64, 185, 64, 151, 58, 122, 44, 122, 30, 151, 24, 200, 24, 115, 28, 37, 40, 0, 52, 12, 46, 58, 26, 115, 0, 173], GROSOR_T = 21, ANCHO_T = 572, PUNTO_I = [114, 86];
 let titulo = null;
+/** La historia se cuenta hasta que se gana el primer nivel, y una vez a quien ya jugaba antes de que existiera. */
+const porContar = () => (D.niv === 0 && !D.curso) || !D.vistos.cuento;
 function armarTitulo() {
   const pts = curva(LETRAS), xs = [];
   for (let i = 0; i < pts.length - 1; i++) for (let j = i + 5; j < pts.length - 1; j++) { const [ax, ay] = pts[i], [bx, by] = pts[j]; if ((ax - bx) ** 2 + (ay - by) ** 2 > 64) continue; const ux = pts[i + 1][0] - ax, uy = pts[i + 1][1] - ay, vx = pts[j + 1][0] - bx, vy = pts[j + 1][1] - by, den = ux * vy - uy * vx; if (!den) continue; const a = ((bx - ax) * vy - (by - ay) * vx) / den, b = ((bx - ax) * uy - (by - ay) * ux) / den; if (a >= 0 && a < 1 && b >= 0 && b < 1 && Math.abs(den) > 3) xs.push(i + a); }
-  titulo = { pts, xs, s: 0, u: quieto ? 9 : 0, nueva: D.niv === 0 && !D.curso, jala: false, arr: null, extra: null };
+  titulo = { pts, xs, s: 0, u: quieto ? 9 : 0, nueva: porContar(), jala: false, arr: null, extra: null };
 }
 /** El enredo que se llevó los colores: hilos que cruzan el frente de la aldea. */
 function armarExtra() {
@@ -521,7 +523,7 @@ function colgante(e, x0, y0, w, tn) {
   const a = pts[24], b = pts[22], r = Math.atan2(a[1] - b[1], a[0] - b[0]); g.strokeStyle = tn.claro; g.lineCap = 'round'; g.lineWidth = 2.6; for (const k of [-0.6, -0.25, 0.1, 0.45]) { g.beginPath(); g.moveTo(a[0] + Math.cos(r + k) * 6, a[1] + Math.sin(r + k) * 6); g.lineTo(a[0] + Math.cos(r + k * 1.2) * 19, a[1] + Math.sin(r + k * 1.2) * 19); g.stroke(); }
   titulo.punta = a;
 }
-function jalarTitulo() { if (titulo.jala) return; S.despertar(); titulo.jala = true; titulo.u = 9; titulo.f = null; titulo.v = 90; vibra(15); S.toque(); capa.innerHTML = ''; sucio = true; }
+function jalarTitulo() { if (titulo.jala) return; S.despertar(); titulo.jala = true; D.vistos.cuento = 1; guardar(); titulo.u = 9; titulo.f = null; titulo.v = 90; vibra(15); S.toque(); capa.innerHTML = ''; sucio = true; }
 
 /* ---------- Reloj ---------- */
 let reloj = 0;
@@ -608,7 +610,7 @@ const coloresDe = (i) => { const k = CAMPANA[i] ? Math.max(...CAMPANA[i].t.map((
 const mide = new ResizeObserver(() => { if (titulo && escena === 'inicio') { titulo.f = null; sucio = true; } });
 function pintarInicio() {
   escena = 'inicio'; J = null; capa.classList.remove('ya', 'primero'); armarTitulo(); medir();
-  const nuevoJ = D.niv === 0 && !D.curso, hecho = hechoHoy();
+  const nuevoJ = porContar(), hecho = hechoHoy();
   capa.innerHTML = `<div class="barra portada"><button class="ico" id="idi" aria-label="${t('idioma')}" style="width:auto;padding:0 12px;font-weight:700">${lang.toUpperCase()}</button><button class="ico" id="aj" aria-label="${t('ajustes')}">${ico('ajustes')}</button></div>
   <div class="fondo">${nuevoJ ? `<h1 class="erase">${t('erase')}</h1><div class="cuento"><h1>${t('intro')}</h1><p>${t('tira')}</p><button class="eti" id="ti">${t('empezar')}</button></div>` : `<div class="fila">${D.niv < VISITA ? '' : hecho ? manana(vecino(visitas())) : `<button class="eti chica visita" id="hoy"><img alt="" src="${imagen('c-' + vecino())}"><span>${t('hoy')}<small>${vec(vecino())}: “${vec(vecino(), 1)}”</small></span></button>`}</div><div class="fila">${D.loca ? `<button class="liso" id="loc">${t('loca').split(':')[0]}</button>` : ''}${D.niv ? `<button class="liso" id="ves">${t('vestir')}</button>` : ''}<button class="liso" id="map">${t('mapa')}</button></div>`}</div>`;
   if (!nuevoJ) { $('.fondo').insertAdjacentHTML('afterbegin', `<button class="eti" id="ti">${t('seguir')} · ${t('nudo', { n: D.niv + 1 })}</button>`); }
@@ -841,4 +843,4 @@ window.hebra = { mapa: abrirMapa, parches: abrirParches, vestir: () => abrirVest
 document.documentElement.lang = lang;
 document.fonts?.ready.then(() => { sucio = true; });
 const mapaListo = new Promise((si) => { setTimeout(() => cargarMapa([...new Set([vecino(), vecino(Math.max(0, visitas() - 1)), ...DIBUJOS])]).then(() => { if (titulo) titulo.capa = null; sucio = true; si(); }, si), 0); });
-Promise.all([cargar(), cargarMapa(D.niv || D.curso ? postalDe(D.niv).cosas.map((q) => q.id).concat(visitas() ? vecino(visitas() - 1) : []) : DE_PORTADA)]).then(() => { pintarInicio(); window.hebra.lista = true; requestAnimationFrame(cuadro); });
+Promise.all([cargar(), cargarMapa(!porContar() ? postalDe(D.niv).cosas.map((q) => q.id).concat(visitas() ? vecino(visitas() - 1) : []) : DE_PORTADA)]).then(() => { pintarInicio(); window.hebra.lista = true; requestAnimationFrame(cuadro); });
