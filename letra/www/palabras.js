@@ -172,7 +172,7 @@ export default [
 ["1f514",["campana"],["bell"],["종","방울","벨"]],
 ["26bd",["pelota","balón"],["ball","soccer ball","football"],["축구공","공"]],
 ["1f3c0",["pelota","balón"],["basketball","ball"],["농구공","공"]],
-["1f3b2",["dado"],["die","dice"],["주사위"]],
+["1f3b2",["dado"],["dice","die"],["주사위"]],
 ["1f9f8",["oso","peluche","muñeco","juguete"],["teddy bear","bear"],["곰인형","인형","테디베어","곰"]],
 ["1fa81",["barrilete","cometa","papalote","volantín"],["kite"],["연"]],
 ["1f916",["robot"],["robot"],["로봇"]],

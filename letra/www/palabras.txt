@@ -171,7 +171,7 @@
 🔔|campana|bell|종,방울,벨
 ⚽|pelota,balón|ball,soccer ball,football|축구공,공
 🏀|pelota,balón|basketball,ball|농구공,공
-🎲|dado|die,dice|주사위
+🎲|dado|dice,die|주사위
 🧸|oso,peluche,muñeco,juguete|teddy bear,bear|곰인형,인형,테디베어,곰
 🪁|barrilete,cometa,papalote,volantín|kite|연
 🤖|robot|robot|로봇

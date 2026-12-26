@@ -36,8 +36,8 @@ const uno = (x, v, r, piel, t, mano, lado) => {
   const X = M.min(c + 22, 126), Y = y0 + 44 + sube; brazo([h * .95, y0 + 46], [c + 26, y0 + 122], [X, Y + 24]); if (mano) cosa(x, mano, X + 4, Y - 26, 88, .12 + M.sin(t * 2.2) * .07); pinta(som, () => x.arc(X, Y + 20, 23, 0, TAU)); pinta(piel, () => x.arc(X, Y + 18, 18, 0, TAU));
 };
 /** Se dibuja antes que la cabeza, con el origen en el centro de la cara. */
-export const cuerpo = (x, v, t) => {
+export const cuerpo = (x, v, t, sinMano) => {
   const r = ropaDe(v), k = v.cara, s = k.cabezas || 1;
-  for (let i = 0; i < s; i++) { x.save(); if (s > 1) { x.translate((i - (s - 1) / 2) * 236 / s, 0); x.scale(1.24 / s, 1.24 / s); } uno(x, k, r, k.cs?.[i] || k.c, t + i, i === s - 1 ? r[3] : null); x.restore(); }
+  for (let i = 0; i < s; i++) { x.save(); if (s > 1) { x.translate((i - (s - 1) / 2) * 236 / s, 0); x.scale(1.24 / s, 1.24 / s); } uno(x, k, r, k.cs?.[i] || k.c, t + i, i === s - 1 && !sinMano ? r[3] : null); x.restore(); }
 };
 export const telaDe = v => { const r = ropaDe(v); return ["bufanda", "panel"].includes(r[0]) ? null : r[0] === "overol" ? r[2] : r[1]; };
