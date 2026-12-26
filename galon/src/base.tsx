@@ -22,12 +22,18 @@ const TRAZOS = { abajo: 'M6 9L12 15L18 9', derecha: 'M9 6L15 12L9 18',
 export const Icono = ({ de, color = C.tinta, tam = 24 }: { de: keyof typeof TRAZOS; color?: string; tam?: number }) => <Svg width={tam} height={tam} viewBox="0 0 24 24"><Path d={TRAZOS[de]} stroke={color} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>;
 export const Flecha = ({ sube, color }: { sube: boolean; color: string }) => <Svg width={20} height={18} viewBox="0 0 20 18"><Path d={sube ? 'M10 1 L19 17 H1 Z' : 'M10 17 L1 1 H19 Z'} fill={color} /></Svg>;
 
-/** Una fila de opciones en texto; la elegida va subrayada. */
-export function Opciones<K extends string | number>({ lista, activa, elegir, oscuro, margen = 0 }: { lista: { k: K; id: string; texto: string }[]; activa: K; elegir: (k: K) => void; oscuro?: boolean; margen?: number }) {
-  return <View style={[s.fila, { paddingHorizontal: margen }]}>{lista.map(({ k, id, texto }) => { const si = k === activa; return <Pressable key={k} testID={id} accessibilityRole="button" accessibilityState={{ selected: si }} aria-pressed={si} onPress={() => elegir(k)} style={s.opcion}>
-    <View style={[s.raya, si && { borderColor: C.ambar }]}><T style={[s.opcionT, { color: oscuro ? (si ? C.blanco : C.tenue) : si ? C.tinta : C.gris }, si && { fontFamily: F.fuerte }]}>{texto}</T></View>
+/** Un selector de una fila: hasta tres opciones van pegadas en una sola barra; con más, cada una es su propia casilla. La elegida va rellena. */
+export function Opciones<K extends string | number>({ lista, activa, elegir, oscuro }: { lista: { k: K; id: string; texto: string }[]; activa: K; elegir: (k: K) => void; oscuro?: boolean }) {
+  const junto = lista.length < 4, borde = oscuro ? '#4A5F58' : C.tinta;
+  return <View style={junto ? [s.barra, { borderColor: borde }] : s.sueltas}>{lista.map(({ k, id, texto }, i) => { const si = k === activa, color = oscuro ? (si ? C.tinta : C.blanco) : si ? C.blanco : C.tinta; return <Pressable key={k} testID={id} accessibilityRole="button" accessibilityState={{ selected: si }} aria-pressed={si} onPress={() => elegir(k)} style={[s.opcion, junto ? i > 0 && { borderLeftWidth: 1, borderColor: borde } : [s.suelta, { borderColor: borde }], si && { backgroundColor: oscuro ? C.papel : C.noche }]}>
+    <T numberOfLines={1} maxFontSizeMultiplier={1.15} style={[s.opcionT, { color }, si && { fontFamily: F.fuerte }]}>{texto}</T>
   </Pressable>; })}</View>;
 }
+/** Renglón que lleva a otra parte. */
+export const Renglon = ({ texto, onPress, testID, url }: { texto: string; testID: string } & ({ url: string; onPress?: never } | { onPress: () => void; url?: never })) => {
+  const dentro = <><T style={{ flex: 1 }}>{texto}</T><Icono de="derecha" tam={20} color={C.gris} /></>;
+  return url ? <Enlace url={url} testID={testID} style={s.renglon}>{dentro}</Enlace> : <Pressable testID={testID} accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.renglon, pressed && { opacity: 0.6 }]}>{dentro}</Pressable>;
+};
 /** Abre una página fuera de la app. En la web es un enlace de verdad, para que el navegador no lo bloquee. */
 export const Enlace = ({ url, testID, style, children }: { url: string; testID: string; style?: StyleProp<ViewStyle>; children: ReactNode }) => <Pressable testID={testID} accessibilityRole="link" style={style} {...(Platform.OS === 'web' ? { href: url, hrefAttrs: { target: '_blank', rel: 'noopener' } } : { onPress: () => { Linking.openURL(url).catch(() => {}); } })}>{children}</Pressable>;
 /** Un precio con los segmentos apagados detrás, como en la bomba. */
@@ -46,10 +52,12 @@ const s = StyleSheet.create({
   bajo: { lineHeight: 58 },
   fantasma: { position: 'absolute', right: 0, color: '#22312D' },
   t: { fontFamily: F.medio, fontSize: 18, lineHeight: 24, color: C.tinta },
-  fila: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24 },
-  opcion: { minHeight: 44, minWidth: 44, justifyContent: 'center' },
-  raya: { borderBottomWidth: 3, borderColor: 'transparent', paddingTop: 3 },
-  opcionT: { fontSize: 19, lineHeight: 24 },
+  barra: { flexDirection: 'row', borderWidth: 1, borderRadius: 3, overflow: 'hidden', marginTop: 8, marginBottom: 2 },
+  sueltas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
+  opcion: { flexGrow: 1, minHeight: 44, paddingHorizontal: 6, justifyContent: 'center', alignItems: 'center' },
+  suelta: { flexGrow: 0, minHeight: 44, paddingHorizontal: 14, borderWidth: 1, borderRadius: 3 },
+  opcionT: { fontSize: 18, lineHeight: 23 },
+  renglon: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderColor: C.linea },
   boton: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minHeight: 52, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 3, justifyContent: 'center', alignItems: 'center' },
   botonT: { fontFamily: F.fuerte, fontSize: 19, lineHeight: 24, textAlign: 'center' },
 });

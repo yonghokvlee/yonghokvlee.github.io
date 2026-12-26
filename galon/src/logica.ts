@@ -100,7 +100,7 @@ export function noticia(w: Semana, tanque: number): { de: 'semana' | 'mes' | 'na
 }
 
 export type Nivel = 'bueno' | 'normal' | 'algo' | 'caro';
-/** `techo` es lo que se cobra en la zona: lo mayor entre la referencia y el promedio. `limite` es hasta dónde sigue siendo normal; pasado `caro`, está caro. `dif` va contra el techo. */
+/** `techo` es lo que se cobra en la zona: lo mayor entre la referencia y el promedio. `limite` es hasta dónde sigue siendo normal, y no se aleja del precio más alto que halló el informe en el departamento; pasado `caro`, está caro. `dif` va contra el techo. */
 export type Veredicto = { nivel: Nivel; justo: number; promedio: number; techo: number; limite: number; caro: number; dif: number; estimado: boolean; fecha: string };
 /** Compara un precio con la referencia oficial del municipio y con el promedio que se cobra en el departamento. */
 export function veredicto(d: Datos, l: Lugar, c: Comb, s: Servicio, precio: number): Veredicto {
@@ -109,7 +109,7 @@ export function veredicto(d: Datos, l: Lugar, c: Comb, s: Servicio, precio: numb
   const justo = r2((m[c + 1] as number) + mov + (s === 'c' ? EXTRA_COMPLETO : 0));
   const f = ultima(d.departamentos), x = d.departamentos[f][l.dep];
   const promedio = r2((s === 'c' ? x.c?.[c] ?? x.a[c] + EXTRA_COMPLETO : x.a[c]) + movido(d, f, c));
-  const techo = Math.max(justo, promedio), limite = r2(techo + 0.2), caro = r2(techo + 1);
+  const techo = Math.max(justo, promedio), tope = (s === 'c' ? x.rc : x.ra)?.[c]?.[1], limite = tope ? Math.min(r2(techo + 0.2), Math.max(r2(techo + 0.1), r2(tope + movido(d, f, c)))) : r2(techo + 0.2), caro = r2(techo + 1);
   const nivel: Nivel = precio <= justo + 0.1 ? 'bueno' : precio <= limite ? 'normal' : precio <= caro ? 'algo' : 'caro';
   return { nivel, justo, promedio, techo, limite, caro, dif: r2(precio - techo), estimado: ultima(d.capital) > d.referencia.fecha, fecha: ultima(d.capital) };
 }
@@ -118,9 +118,10 @@ export const raro = (v: Veredicto, precio: number) => Math.abs(precio / v.justo 
 
 export const q = (n: number) => `Q${Math.abs(n).toFixed(2)}`;
 const MES = { es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
+/** Los espacios son duros: una fecha no se parte en dos renglones. */
 export function fecha(f: string, i: Idioma, conAno = false) {
   const [a, m, d] = f.split('-').map(Number);
-  return i === 'ko' ? `${conAno ? `${a}년 ` : ''}${m}월 ${d}일` : i === 'en' ? `${MES.en[m - 1]} ${d}${conAno ? `, ${a}` : ''}` : `${d} ${MES.es[m - 1]}${conAno ? ` ${a}` : ''}`;
+  return (i === 'ko' ? `${conAno ? `${a}년 ` : ''}${m}월 ${d}일` : i === 'en' ? `${MES.en[m - 1]} ${d}${conAno ? `, ${a}` : ''}` : `${d} ${MES.es[m - 1]}${conAno ? ` ${a}` : ''}`).replace(/ /g, '\u00a0');
 }
 /** Días entre la fecha del dato y hoy en Guatemala. */
 export const dias = (f: string, ahora: number) => Math.floor((ahora - 6 * 36e5 - Date.parse(f + 'T00:00:00Z')) / 864e5);
@@ -187,6 +188,21 @@ export function convienen(l: Estacion[], c: Comb, yo: Aqui, usual: number, tanqu
 export function rango(d: Datos, dep: string, c: Comb, s: Servicio): { min: number; medio: number; max: number; fecha: string; estimado: boolean } | null {
   const f = ultima(d.departamentos), x = d.departamentos[f][dep], v = (s === 'c' ? x.rc : x.ra)?.[c], medio = (s === 'c' ? x.c : x.a)?.[c], m = r2(movido(d, f, c));
   return Array.isArray(v) && v.length === 2 && v.every((n) => n > 10 && n < 80) && medio ? { min: r2(v[0] + m), medio: r2(medio + m), max: r2(v[1] + m), fecha: ultima(d.capital), estimado: f < ultima(d.capital) } : null;
+}
+
+/** Departamentos con los que se comparte límite. */
+const VECINOS: Record<string, string[]> = { 'Alta Verapaz': ['Baja Verapaz', 'Quiché', 'Petén', 'Izabal'], 'Baja Verapaz': ['Alta Verapaz', 'El Progreso', 'Guatemala'], Chimaltenango: ['Guatemala', 'Sacatepéquez', 'Sololá', 'Quiché', 'Escuintla'], Chiquimula: ['Zacapa', 'Jalapa', 'Jutiapa'], 'El Progreso': ['Guatemala', 'Zacapa', 'Baja Verapaz', 'Jalapa'], Escuintla: ['Guatemala', 'Santa Rosa', 'Suchitepéquez', 'Sacatepéquez'], Guatemala: ['Sacatepéquez', 'Chimaltenango', 'Escuintla', 'Santa Rosa', 'El Progreso', 'Baja Verapaz', 'Jalapa'], Huehuetenango: ['Quetzaltenango', 'Totonicapán', 'San Marcos', 'Quiché'], Izabal: ['Zacapa', 'Petén', 'Alta Verapaz'], Jalapa: ['El Progreso', 'Jutiapa', 'Chiquimula', 'Santa Rosa', 'Guatemala'], Jutiapa: ['Santa Rosa', 'Jalapa', 'Chiquimula'], Petén: ['Izabal', 'Alta Verapaz'], Quetzaltenango: ['Totonicapán', 'San Marcos', 'Retalhuleu', 'Sololá', 'Huehuetenango'], Quiché: ['Totonicapán', 'Chimaltenango', 'Alta Verapaz', 'Huehuetenango', 'Sololá'], Retalhuleu: ['Quetzaltenango', 'Suchitepéquez', 'San Marcos'], Sacatepéquez: ['Guatemala', 'Chimaltenango', 'Escuintla'], 'San Marcos': ['Quetzaltenango', 'Huehuetenango', 'Retalhuleu'], 'Santa Rosa': ['Guatemala', 'Jutiapa', 'Escuintla', 'Jalapa'], Sololá: ['Totonicapán', 'Quetzaltenango', 'Chimaltenango', 'Suchitepéquez', 'Quiché'], Suchitepéquez: ['Retalhuleu', 'Escuintla', 'Sololá', 'Quetzaltenango'], Totonicapán: ['Quetzaltenango', 'Quiché', 'Sololá', 'Huehuetenango'], Zacapa: ['Chiquimula', 'El Progreso', 'Izabal'] };
+/** Desde cuánto por galón vale la diferencia entre dos departamentos, y hasta qué edad del informe. En los informes de 2026, una diferencia de Q0.30 o más seguía del mismo lado 3 de cada 4 veces en los 16 días siguientes; después baja. */
+const SE_NOTA_VECINO = 0.3, VECINO_VENCE = 16;
+/** Para quien va a salir del departamento: en cuáles vecinos el promedio es más bajo (`dif` negativa) o más alto que aquí, de la mayor ventaja a la menor. */
+export function vecinos(d: Datos, dep: string, c: Comb, s: Servicio, ahora: number): { fecha: string; lista: { dep: string; dif: number; precio: number; enLista?: boolean }[] } {
+  const f = ultima(d.departamentos), mov = movido(d, f, c), de = (x: string) => (s === 'c' ? d.departamentos[f][x]?.c : d.departamentos[f][x]?.a)?.[c], aqui = de(dep);
+  return { fecha: f, lista: aqui && dias(f, ahora) <= VECINO_VENCE ? VECINOS[dep].flatMap((x) => {
+    const v = de(x), dif = v ? r2(v - aqui) : 0, mejor = x === 'Guatemala' ? estaciones(d, c, s, ahora)[0] : undefined, enLista = mejor ? r2(precioDe(mejor, c) - (aqui + mov)) : 0;
+    // En la capital hay nombres: vale más el precio de la lista que el promedio
+    if (mejor && enLista <= -SE_NOTA_VECINO) return [{ dep: x, dif: enLista, precio: precioDe(mejor, c), enLista: true }];
+    return Math.abs(dif) >= SE_NOTA_VECINO ? [{ dep: x, dif, precio: r2(v! + mov) }] : [];
+  }).sort((a, b) => a.dif - b.dif) : [] };
 }
 
 /** Qué pasó la semana siguiente, desde 2022, cuando el promedio de la capital se movió Q0.30 o más: [subió, siguió igual, bajó], por combustible y según hubiera subido o bajado. Sale de tests/historial.json. */

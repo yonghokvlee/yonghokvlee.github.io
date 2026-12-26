@@ -25,10 +25,10 @@ export function Calcular({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; 
     {!p.rinde && <T style={s.gris}>{t.rindeNota}</T>}
     <T accessibilityRole="header" style={s.titulo}>{t.alcanza}</T>
     <Campo id="calc-dinero" rotulo={t.dinero} antes="Q" valor={dinero} poner={setDinero} />
-    <View accessibilityLiveRegion="polite" style={s.resultado}>{gal && r ? <><T testID="calc-km" style={s.grande}>{t.resKm(Math.round(gal * r).toLocaleString('en-US'))}</T><T testID="calc-galones" style={s.claro}>{t.resGal(gal.toFixed(2))}</T></> : <T style={s.claro}>{t.falta}</T>}</View>
+    {gal && r ? <View accessibilityLiveRegion="polite" style={s.resultado}><T style={s.claro}>{t.alcanzaPara}</T><T testID="calc-km" style={s.grande}>{t.resKm(Math.round(gal * r).toLocaleString('en-US'))}</T><T testID="calc-galones" style={s.claro}>{t.resGal(gal.toFixed(2))}</T></View> : <T style={s.falta}>{t.falta}</T>}
     <T accessibilityRole="header" style={s.titulo}>{t.viaje}</T>
     <Campo id="calc-viaje" rotulo={t.km} despues="km" valor={km} poner={setKm} />
-    <View accessibilityLiveRegion="polite" style={s.resultado}>{viaje && precio ? <><T testID="calc-costo" style={s.grande}>{q(viaje * precio)}</T><T style={s.claro}>{t.resViaje(viaje.toFixed(2))}</T></> : <T style={s.claro}>{t.falta}</T>}</View>
+    {viaje && precio ? <View accessibilityLiveRegion="polite" style={s.resultado}><T testID="calc-costo" style={s.grande}>{q(viaje * precio)}</T><T style={s.claro}>{t.resViaje(viaje.toFixed(2))}</T></View> : <T style={s.falta}>{t.falta}</T>}
   </View>;
 }
 const s = StyleSheet.create({
@@ -41,5 +41,6 @@ const s = StyleSheet.create({
   resultado: { backgroundColor: C.noche, borderRadius: 3, paddingHorizontal: 16, paddingVertical: 12, marginTop: 12 },
   grande: { fontFamily: F.fuerte, fontSize: 34, lineHeight: 40, color: C.ambar },
   claro: { color: C.blanco },
-  gris: { fontSize: 16, lineHeight: 21, color: C.gris, marginTop: 8 },
+  gris: { fontSize: 16, lineHeight: 21, color: C.gris, marginTop: -2, marginBottom: 6 },
+  falta: { fontSize: 16, lineHeight: 21, color: C.alto },
 });

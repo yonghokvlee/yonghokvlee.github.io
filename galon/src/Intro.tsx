@@ -55,7 +55,7 @@ const s = StyleSheet.create({
   ejemplo: { fontSize: 16, lineHeight: 21, color: C.tenue, marginTop: 8, textAlign: 'center' },
   titulo: { fontFamily: F.fuerte, fontSize: 34, lineHeight: 39, color: C.blanco },
   texto: { fontSize: 20, lineHeight: 26, color: C.blanco, marginTop: 6, marginBottom: 18 },
-  pregunta: { borderTopWidth: 1, borderColor: '#33443F', paddingTop: 9, paddingBottom: 3 },
+  pregunta: { paddingTop: 10, paddingBottom: 12 },
   boton: { minHeight: 56, borderRadius: 3, backgroundColor: C.ambar, justifyContent: 'center', alignItems: 'center' },
   botonT: { fontFamily: F.fuerte, fontSize: 21, lineHeight: 26 },
   saltar: { minHeight: 48, justifyContent: 'center', alignItems: 'center', marginBottom: 4 },

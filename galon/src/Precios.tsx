@@ -8,10 +8,10 @@ import { fecha, frescura, q, serie, suele, veredicto, type Comb, type Datos } fr
 import { C, F, M } from './tema';
 import type { Textos } from './textos';
 
-const AL = 190, ARRIBA = 14, ABAJO = 26;
+const ARRIBA = 14, ABAJO = 26;
 /** El promedio de cada semana. El dedo, o las flechas del lector de pantalla, pasan de una semana a otra. */
 function Grafica({ d, p, t }: { d: Datos; p: Prefs; t: Textos }) {
-  const [largo, setLargo] = useState(1), [sel, setSel] = useState<number | null>(null), an = Math.min(520, useWindowDimensions().width) - M * 2, der = an - 34;
+  const AL = Math.max(190, Math.min(330, useWindowDimensions().height - 490)), [largo, setLargo] = useState(1), [sel, setSel] = useState<number | null>(null), an = Math.min(520, useWindowDimensions().width) - M * 2, der = an - 34;
   const todo = serie(d, p.dep, p.comb), fin = Date.parse(todo.at(-1)!.f), l = todo.filter((x) => fin - Date.parse(x.f) <= (largo ? 366 : 92) * 864e5);
   useEffect(() => setSel(null), [largo, p.comb, p.dep]);
   const vs = l.map((x) => x.v), min = Math.min(...vs), max = Math.max(...vs), piso = Math.floor(min), techo = Math.max(piso + 2, Math.ceil(max)), t0 = Date.parse(l[0].f);
@@ -60,7 +60,7 @@ export function Precios({ d, p, t, cambiar }: { d: Datos; p: Prefs; t: Textos; c
   </View>;
 }
 const s = StyleSheet.create({
-  pantalla: { backgroundColor: C.noche, paddingHorizontal: M, paddingBottom: 16 },
+  pantalla: { flexGrow: 1, backgroundColor: C.noche, paddingHorizontal: M, paddingBottom: 16 },
   renglon: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   moneda: { fontFamily: F.fuerte, fontSize: 32, lineHeight: 60, color: C.ambar, letterSpacing: 4 },
   numero: { fontFamily: F.bomba, fontSize: 40, lineHeight: 60, letterSpacing: 0, color: C.ambar },

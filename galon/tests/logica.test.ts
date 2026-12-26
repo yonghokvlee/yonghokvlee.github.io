@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { atiendenIgual, avisoDe, buscar, cabeceraCerca, convienen, dias, estaciones, frescura, km, leerDatos, mias, noticia, porMes, porRumbo, precioDe, rango, raro, resumen, RUMBOS, semana, serie, suele, veredicto, type Datos } from '../src/logica.ts';
+import { atiendenIgual, avisoDe, buscar, cabeceraCerca, convienen, dias, estaciones, frescura, km, leerDatos, mias, noticia, porMes, porRumbo, precioDe, rango, raro, resumen, RUMBOS, semana, serie, suele, vecinos, veredicto, type Datos } from '../src/logica.ts';
 
 const real: Datos = JSON.parse(readFileSync(new URL('../datos/precios.json', import.meta.url), 'utf8'));
 const copia = (): any => structuredClone(real);
@@ -135,4 +135,11 @@ test('un informe vencido deja de dar límite', () => {
   const u = Object.keys(real.capital).sort().at(-1)!, en = (n: number) => frescura({ ...real, cambia: undefined }, Date.parse(u + 'T18:00:00Z') + n * 864e5).estado;
   assert.deepEqual([0, 6, 7, 9, 10, 20].map(en), ['nuevo', 'nuevo', 'espera', 'espera', 'viejo', 'viejo']);
   assert.equal(estaciones(real, 0, 'a', Date.parse(real.baratas!.fecha + 'T18:00:00Z') + 10 * 864e5).length, 0);
+});
+
+test('vecinos: solo diferencias que se notan, con el informe reciente y en los dos sentidos', () => {
+  const dia = (f: string) => Date.parse(`${f}T12:00:00-06:00`), v = vecinos(real, 'San Marcos', 0, 'a', dia('2026-12-23'));
+  assert.equal(v.fecha, '2026-12-14'); assert.equal(v.lista[0].dep, 'Retalhuleu'); assert.ok(v.lista.every((x) => Math.abs(x.dif) >= 0.3));
+  assert.equal(vecinos(real, 'Retalhuleu', 0, 'a', dia('2026-12-23')).lista.at(-1)!.dif, -v.lista[0].dif);
+  assert.equal(vecinos(real, 'San Marcos', 0, 'a', dia('2026-12-31')).lista.length, 0);
 });

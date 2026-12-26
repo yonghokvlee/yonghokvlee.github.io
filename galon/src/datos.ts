@@ -50,7 +50,7 @@ export function usePrefs() {
         idioma: ['es', 'en', 'ko'].includes(x?.idioma) ? x.idioma : delTelefono(),
         dep: hay ? x.dep : INICIAL.dep, mun: hay ? x.mun : INICIAL.mun,
         comb: [0, 1, 2].includes(x?.comb) ? x.comb : INICIAL.comb,
-        elegido: x?.elegido === true, rinde: x?.rinde > 0 && x?.rinde <= 400 ? x.rinde : 0, avisos: x?.avisos === true, visto: x?.visto === true || x?.elegido === true, area: typeof x?.area === 'string' ? x.area : '',
+        elegido: x?.elegido === true, rinde: x?.rinde > 0 && x?.rinde <= 400 ? x.rinde : 0, avisos: x?.avisos === true, visto: x?.visto === true || (x?.visto === undefined && x?.elegido === true), area: typeof x?.area === 'string' ? x.area : '',
         servicio: x?.servicio === 'c' ? 'c' : 'a',
         tanque: x?.tanque >= TANQUE.min && x?.tanque <= TANQUE.max ? x.tanque : INICIAL.tanque,
       });
@@ -63,7 +63,8 @@ export function usePrefs() {
   });
   return { prefs, cambiar };
 }
-const galDe = (monto: number, precio: number) => Math.round((monto / precio) * 1e4) / 1e4;
+/** Galones que alcanzan con ese dinero. */
+export const galDe = (monto: number, precio: number) => Math.round((monto / precio) * 1e4) / 1e4;
 /** Las cargas anotadas, de la más nueva a la más vieja. Se quedan en el teléfono. */
 export function useCargas() {
   const [lista, setLista] = useState<Carga[]>([]);
@@ -72,7 +73,8 @@ export function useCargas() {
   return {
     lista,
     /** Con `monto`, los galones salen de lo que pagó. */
-    anotar: ({ monto, ...x }: Omit<Carga, 'id' | 'f' | 'gal'> & ({ gal: number; monto?: never } | { monto: number; gal?: never })) => { const hoy = Date.now(), gal = x.gal ?? galDe(monto!, x.precio); poner((l) => [{ ...x, gal, id: Math.max(hoy, (l[0]?.id ?? 0) + 1), f: hoyEs(hoy) }, ...l]); },
+    anotar: ({ monto, ...x }: Omit<Carga, 'id' | 'f' | 'gal'> & ({ gal: number; monto?: never } | { monto: number; gal?: never })) => { const hoy = Date.now(), gal = x.gal ?? galDe(monto!, x.precio), id = Math.max(hoy, (lista[0]?.id ?? 0) + 1); poner((l) => [{ ...x, gal, id, f: hoyEs(hoy) }, ...l]); return id; },
+    completar: (id: number, x: Partial<Pick<Carga, 'est' | 'gal'>>) => poner((l) => l.map((y) => (y.id === id ? { ...y, ...x } : y))),
     /** Corrige lo que se pagó; los galones salen de ahí. */
     corregir: (id: number, monto: number) => poner((l) => l.map((x) => (x.id === id && monto > 0 ? { ...x, gal: galDe(monto, x.precio) } : x))),
     quitar: (id: number) => poner((l) => l.filter((x) => x.id !== id)),

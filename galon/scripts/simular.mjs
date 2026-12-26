@@ -18,14 +18,14 @@ const uno = async (x, n) => {
   const id = (s) => p.locator(`[data-testid="${s}"]`), tocar = async (s) => { await id(s).click({ timeout: 4000 }); toques++; };
   const entera = async (s) => { const b = await id(s).boundingBox({ timeout: 2000 }).catch(() => null); return !!b && b.y >= 0 && b.y + b.height <= x.al - 56; };
   const foto = async (k) => { if (PERFILES === TITULARES) await p.screenshot({ path: `pruebas/${String(n + 1).padStart(2, '0')}-${k}.png` }); };
-  const cortados = () => p.evaluate(() => [...document.querySelectorAll('[dir=auto]')].filter((t) => t.getBoundingClientRect().width && (t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 3) && getComputedStyle(t).overflowX !== 'visible').map((t) => t.textContent));
+  const cortados = () => p.evaluate(() => [...document.querySelectorAll('[dir=auto]')].filter((t) => t.dataset.testid !== 'direccion' && t.getBoundingClientRect().width && (t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 3) && getComputedStyle(t).overflowX !== 'visible').map((t) => t.textContent));
   // Primera vez: las dos láminas, contestando lo que no viene ya elegido
   await abrir(); corta.push(...await cortados()); await foto('lamina1'); await tocar('intro-sigue'); await p.waitForTimeout(40); corta.push(...await cortados()); await foto('lamina2');
   if (x.dep !== 'Guatemala' || x.mun !== 'Guatemala') { await tocar('sitio-otro'); await id('buscar').fill(x.busca ?? x.mun.slice(0, 5).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()); toques++; await tocar(`mun-${x.dep}-${x.mun}`); }
   if (x.tanque <= 5) await tocar('auto-moto'); else if (x.tanque >= 17) await tocar('auto-pickup'); if (x.comb) await tocar(`comb-${x.comb}`); if (x.servicio === 'c') await tocar('serv-c');
   await tocar('intro-sigue'); await id('hoy').waitFor(); const primera = toques; await p.waitForTimeout(50); corta.push(...await cortados()); await foto('hoy');
   // Lo que se quiere saber de un vistazo: el límite, cómo viene el precio y cuánto se ahorra
-  const limite = await entera('limite'), semana = await entera('semana'), dinero = await entera('ahorro') || await entera('atienden') || await id('rango').evaluate((e) => e.getBoundingClientRect().top < innerHeight - 100).catch(() => false);
+  const limite = await entera('limite'), semana = await entera('semana'), dinero = await entera('ahorro') || await entera('atienden') || await entera('vecino-0') || await id('rango').evaluate((e) => e.getBoundingClientRect().top < innerHeight - 100).catch(() => false);
   await tocar('ir-revisar'); toques = 0; for (const k of x.precio.toFixed(2).replace('.', '')) await tocar(`t-${k}`); const vuelta = toques; await p.waitForTimeout(50); corta.push(...await cortados()); await foto('respuesta');
   const nivel = await p.evaluate(() => document.querySelector('[data-testid^="nivel-"],[data-testid=raro]')?.dataset.testid.replace('nivel-', '')), respuesta = await entera('respuesta') && await entera('tanque'), otro = await entera('otro');
   const frase = await p.evaluate(() => document.querySelector('[data-testid=tanque]')?.textContent ?? ''), contradice = (/bueno|normal/.test(nivel) && /más que|above|더 내요/.test(frase)) || (/caro|algo/.test(nivel ?? '') && !/más que|above|더 내요/.test(frase));

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { FlatList, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Boton, Enlace, Icono, Opciones, T } from './base';
+import { Boton, Icono, Opciones, Renglon, T } from './base';
 import { buscar, type Datos, type Idioma, type Lugar as Sitio } from './logica';
 import { AUTOS, TANQUE, URL_PRIVACIDAD, type Prefs } from './datos';
 import { C, F, M } from './tema';
@@ -18,8 +18,8 @@ export function Lugar({ d, p, t, cambiar, cerrar }: { d: Datos; p: Prefs; t: Tex
   const [b, setB] = useState(''), comun = (x: Sitio) => COMUNES.some((y) => y.dep === x.dep && y.mun === x.mun), lista = b.trim() ? buscar(d, b) : [...COMUNES, ...buscar(d, '').filter((x) => !comun(x))];
   return <Hoja id="lugar" titulo={t.dondeT} t={t} cerrar={cerrar}>
     <TextInput testID="buscar" value={b} onChangeText={setB} placeholder={t.buscar} accessibilityLabel={t.buscar} placeholderTextColor={C.gris} autoCorrect={false} style={s.buscar} />
-    <FlatList data={lista} keyExtractor={(x) => `${x.dep}/${x.mun}`} keyboardShouldPersistTaps="handled" style={{ flex: 1 }} ListEmptyComponent={<T style={{ paddingVertical: 14 }}>{t.nada}</T>} ListHeaderComponent={b.trim() ? undefined : <T style={[s.dep, { paddingTop: 10 }]}>{t.comunes}</T>}
-      renderItem={({ item }) => { const si = item.dep === p.dep && item.mun === p.mun; return <Pressable testID={`mun-${item.dep}-${item.mun}`} accessibilityRole="button" accessibilityState={{ selected: si }} onPress={() => { cambiar({ ...item, elegido: true, area: '' }); cerrar(); }} style={s.mun}><T style={[{ flexShrink: 1 }, si && { fontFamily: F.fuerte }]}>{item.mun}</T><T style={s.dep}>{item.dep}</T></Pressable>; }} />
+    <FlatList data={lista} keyExtractor={(x) => `${x.dep}/${x.mun}`} keyboardShouldPersistTaps="handled" style={{ flex: 1 }} ListEmptyComponent={<T style={{ paddingVertical: 14 }}>{t.nada}</T>} ListHeaderComponent={b.trim() ? undefined : <T style={s.grupo}>{t.comunes}</T>} ListFooterComponent={<View style={{ height: 24 }} />}
+      renderItem={({ item, index }) => { const si = item.dep === p.dep && item.mun === p.mun; return <>{!b.trim() && index === COMUNES.length && <T style={s.grupo}>{t.todosLosMun}</T>}<Pressable testID={`mun-${item.dep}-${item.mun}`} accessibilityRole="button" accessibilityState={{ selected: si }} onPress={() => { cambiar({ ...item, elegido: true, area: '' }); cerrar(); }} style={s.mun}><T style={[{ flexShrink: 1 }, si && { fontFamily: F.fuerte }]}>{item.mun}</T>{item.dep !== item.mun && <T style={s.dep}>{item.dep}</T>}</Pressable></>; }} />
   </Hoja>;
 }
 /** Tanque, idioma, privacidad y créditos. */
@@ -34,7 +34,7 @@ export function Ajustes({ p, t, cambiar, cerrar }: { p: Prefs; t: Textos; cambia
         <Pressable testID="mas" accessibilityRole="button" accessibilityLabel={`${t.tam} +1`} onPress={() => mover(1)} style={s.paso}><Icono de="mas" /></Pressable>
       </View></View>
     <View style={s.bloque}><T style={s.fuerte}>{t.idiomaT}</T><Opciones lista={IDIOMAS} activa={p.idioma} elegir={(idioma) => cambiar({ idioma })} /></View>
-    <View style={[s.bloque, { borderBottomWidth: 0 }]}><Enlace testID="privacidad" url={URL_PRIVACIDAD} style={{ minHeight: 44, justifyContent: 'center' }}><T style={{ textDecorationLine: 'underline' }}>{t.privacidad}</T></Enlace><Pressable testID="ver-creditos" accessibilityRole="button" accessibilityState={{ expanded: creditos }} aria-expanded={creditos} onPress={() => setCreditos(!creditos)} style={{ minHeight: 44, justifyContent: 'center' }}><T style={{ textDecorationLine: 'underline' }}>{t.licencias}</T></Pressable>{creditos && <T testID="creditos" style={s.dep}>{t.creditos}</T>}</View>
+    <View><Renglon testID="privacidad" url={URL_PRIVACIDAD} texto={t.privacidad} /><Renglon testID="ver-creditos" onPress={() => setCreditos(!creditos)} texto={t.licencias} />{creditos && <T testID="creditos" style={[s.dep, { paddingVertical: 12 }]}>{t.creditos}</T>}</View>
   </ScrollView></Hoja>;
 }
 const s = StyleSheet.create({
@@ -46,5 +46,6 @@ const s = StyleSheet.create({
   gal: { fontFamily: F.fuerte, fontSize: 24, lineHeight: 30, minWidth: 100, textAlign: 'center' },
   buscar: { minHeight: 52, outlineStyle: 'solid', outlineWidth: 0, borderBottomWidth: 2, borderColor: C.tinta, paddingHorizontal: 0, fontSize: 20, fontFamily: F.medio, color: C.tinta, marginBottom: 4 },
   mun: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottomWidth: 1, borderColor: C.linea },
+  grupo: { fontFamily: F.fuerte, fontSize: 17, lineHeight: 22, color: C.gris, paddingTop: 16, paddingBottom: 4 },
   dep: { fontSize: 16, lineHeight: 21, color: C.gris },
 });
