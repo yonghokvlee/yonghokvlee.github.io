@@ -94,12 +94,23 @@ export function mesa(r, n, forma = 'llena') {
   if (hs.some((_, i) => !xs.some((x) => x.a === i || x.b === i))) return null; // un hilo suelto no enreda nada
   return { hs, xs };
 }
-/** Adornos (globo, gato, tijeras, carrete, ovillo, moño, alfiler) que se dibujarían uno sobre otro. */
-export function encimados(nv, n = preparar(nv)) {
+/** Adornos de un nivel como círculos: [x, y, radio, hilos dueños]. */
+function adornos(nv, n) {
   const p0 = reposo(n, []), en = (i, s) => n.hilos[i].pts[Math.min(n.hilos[i].pts.length - 1, Math.round(s / PASO))], c = [], fin = (i) => n.hilos[i].pts.at(-1);
-  for (const i of n.globos) { const p = en(i, p0[i]); c.push([Math.max(24, Math.min(ANCHO - 24, p[0])), p[1] - 31, 22]); } if (nv.g) c.push([...en(nv.g[0], nv.g[1]), 27]); if (nv.c) c.push([...fin(nv.c[0]), 18]); if (nv.e !== undefined) c.push([...fin(nv.e), 16]); if (nv.o !== undefined) c.push([...en(nv.o, 0), 17]);
-  for (const [a, b] of nv.l || []) { const p = en(a, 0), q = en(b, 0); c.push([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 18]); } for (const [i, s] of nv.p || []) c.push([...en(i, s), 14]);
-  let k = 0; for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) if (Math.hypot(c[i][0] - c[j][0], c[i][1] - c[j][1]) < (c[i][2] + c[j][2]) * 0.95) k++; return k;
+  for (const i of n.globos) { const p = en(i, p0[i]); c.push([Math.max(24, Math.min(ANCHO - 24, p[0])), p[1] - 31, 22, i]); } if (nv.g) c.push([...en(nv.g[0], nv.g[1]), 27, nv.g[0]]); if (nv.c) c.push([...fin(nv.c[0]), 18, nv.c[0]]); if (nv.e !== undefined) c.push([...fin(nv.e), 16, nv.e]); if (nv.o !== undefined) c.push([...en(nv.o, 0), 17, nv.o]);
+  for (const [a, b] of nv.l || []) { const p = en(a, 0), q = en(b, 0); c.push([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 18, a, b]); } for (const [i, s] of nv.p || []) c.push([...en(i, s), 14, i]);
+  return c;
+}
+/** Adornos que se dibujarían uno sobre otro. */
+export function encimados(nv, n = preparar(nv)) {
+  const c = adornos(nv, n); let k = 0; for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) if (Math.hypot(c[i][0] - c[j][0], c[i][1] - c[j][1]) < (c[i][2] + c[j][2]) * 0.95) k++; return k;
+}
+/** Cruces y puntas de otros hilos que un adorno deja sin ver, y globos que se meten en el letrero de arriba. */
+export function tapados(nv, n = preparar(nv)) {
+  let k = 0; for (const [x, y, r, ...de] of adornos(nv, n)) {
+    if (y - r < 2) k++; for (const [a, s] of nv.x) { const q = n.hilos[a].pts[Math.round(s / PASO)]; if (Math.hypot(q[0] - x, q[1] - y) < r + 5) k++; }
+    for (const h of n.hilos) if (!de.includes(h.id)) for (const q of [h.pts[0], h.pts.at(-1)]) if (Math.hypot(q[0] - x, q[1] - y) < r + 6) k++;
+  } return k;
 }
 const largoDe = (g, i) => (g.hs[i].pts.length - 1) * PASO;
 function sitioAlfiler(r, g, i) { const L = largoDe(g, i); for (let t = 0; t < 30; t++) { const s = Math.round(30 + r() * (L - 60)); if (g.xs.every((x) => (x.a !== i || Math.abs(x.sa - s) > 26) && (x.b !== i || Math.abs(x.sb - s) > 26))) return s; } return null; }
@@ -127,8 +138,8 @@ export function nudoGrande(sem, p, vueltas = 12) {
       const q = metodo(n, e, azar(sem + 5), p.m, 16), sueltos = n.hilos.filter((h) => h.color !== GLOBO && valores(n, e, [])[h.id] > 0).length;
       let val = Math.max(0, p.m - q.tope) * 0.6 + (q.tope >= p.m ? Math.abs(q.p - p.facil) : 1) + (sueltos > N * 0.4 ? 0.3 : 0);
       // Que se lea: ningún color se adueña de la mesa y pocos cruces entre hilos del mismo color.
-      const mas = Math.max(...n.colores.map((k) => c.filter((x) => x === k).length)), igual = g.xs.filter((x) => c[x.a] === c[x.b]).length / g.xs.length; val += Math.max(0, mas - Math.ceil(N / p.colores) - 1) * 0.25 + Math.max(0, igual - 0.14) * 2.5;
-      val += encimados(nv, n) * 0.4; if (val < 0.6 && q.tope >= p.m && (camino(n, e, [], p.m)?.length || 9) < 4) val += 0.4; // ganar en dos toques no sabe a nada
+      const mas = Math.max(...n.colores.map((k) => c.filter((x) => x === k).length)), igual = g.xs.filter((x) => c[x.a] === c[x.b]).length / g.xs.length; val += Math.max(0, mas - Math.ceil(N / p.colores) - 1) * 0.25 + Math.max(0, igual - 0.07) * 3;
+      val += encimados(nv, n) * 0.4 + tapados(nv, n) * 0.12; if (val < 0.6 && q.tope >= p.m && (camino(n, e, [], p.m)?.length || 9) < 4) val += 0.4; // ganar en dos toques no sabe a nada
       if (p.regalo && q.tope <= p.m) val += 0.14; // que se pueda juntar uno más, para el regalo
       if (val < 0.5 && esp.c) { const { c: _, ...sin } = nv, m = preparar(sin), f = estudiar(m); if (f.gana && metodo(m, f, azar(sem + 9), p.m, 10).tope >= p.m) val += 0.12; if (reposo(n, [esp.c[0]])[esp.c[0]] >= n.hilos[esp.c[0]].largo) val += 0.3; } // y las tijeras se ganan
       if (val < 0.5 && esp.e !== undefined) { const { e: _, ...sin } = nv, m = preparar(sin), f = estudiar(m); if (f.gana && metodo(m, f, azar(sem + 9), p.m, 10).tope >= p.m) val += 0.12; } // el carrete de regalo tiene que hacer falta

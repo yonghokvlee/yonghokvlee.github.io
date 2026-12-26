@@ -56,7 +56,7 @@ function medir() {
   hMuelle = Math.max(104, Math.min(140, H * 0.155)) + sb; yMuelle = H - hMuelle;
   const arriba = mesaY(), libre = yMuelle - arriba - 8;
   // El enredo se acerca hasta llenar la mesa, aunque tenga pocos hilos.
-  let x0 = 0, y0 = 0, x1 = ANCHO, y1 = ALTO; if (J) { x0 = y0 = 1e9; x1 = y1 = -1e9; for (const h of J.n.hilos) for (const [x, y] of h.pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } x0 -= 20; x1 += 20; y0 -= 22; y1 += 20; }
+  let x0 = 0, y0 = 0, x1 = ANCHO, y1 = ALTO; if (J) { x0 = y0 = 1e9; x1 = y1 = -1e9; for (const h of J.n.hilos) for (const [x, y] of h.pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } x0 -= 20; x1 += 20; y0 -= 22; y1 += 20; const p0 = J.n.globos.length ? reposo(J.n, []) : 0; for (const i of J.n.globos) y0 = Math.min(y0, punto(J.n.hilos[i], p0[i])[1] - 58); }
   esc = Math.min((W - 6) / (x1 - x0), libre / (y1 - y0), 1.6); ox = W / 2 - ((x0 + x1) / 2) * esc; cy = arriba + libre / 2; oy = cy - ((y0 + y1) / 2) * esc;
   const lugar = J && J.idx !== null ? capDe(J.idx) : null, tile = mezclilla(256, (lugar || CAPS[0]).tela); fondo = document.createElement('canvas'); fondo.width = tela.width; fondo.height = tela.height;
   const f = fondo.getContext('2d'); f.fillStyle = f.createPattern(tile, 'repeat'); f.scale(dpr / 2, dpr / 2); f.fillRect(0, 0, W * 2, H * 2); f.setTransform(dpr, 0, 0, dpr, 0, 0);

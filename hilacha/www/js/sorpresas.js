@@ -10,9 +10,11 @@ const azar = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 /** Hilos que empiezan sin enseñar su color. Solo los que tienen algo encima: así siempre se pueden destapar. */
 export function ocultosDe(n, i) {
   if (i < 17 || i % 5 !== 2) return [];
-  const az = azar(i * 7919 + 11), ab = [...new Set(n.nivel.x.filter((x) => x[0] !== x[2]).map((x) => x[2]))].filter((k) => n.hilos[k].color < 9 && n.par[k] === undefined && k !== n.extra), tantos = i < 60 ? 1 : i < 140 ? 2 : 3;
+  const az = azar(i * 7919 + 11), ab = [...new Set(n.nivel.x.filter((x) => x[0] !== x[2]).map((x) => x[2]))].filter((k) => n.hilos[k].color < 9 && n.par[k] === undefined && k !== n.extra), tantos = i < 60 ? 1 : 2;
   for (let k = ab.length - 1; k > 0; k--) { const j = Math.floor(az() * (k + 1)); [ab[k], ab[j]] = [ab[j], ab[k]]; }
-  return ab.slice(0, tantos);
+  const van = []; // dos grises que se cruzan no se distinguen
+  for (const k of ab) if (van.length < tantos && !n.nivel.x.some((x) => (x[0] === k && van.includes(x[2])) || (x[2] === k && van.includes(x[0])))) van.push(k);
+  return van;
 }
 export const tapado = (n, i, vis) => n.nivel.x.some(([a, sa, b, sb]) => b === i && a !== i && vis[a] < sa && vis[b] < sb);
 /** Hilo dorado: uno con algo encima que, en una solución comprobada, sale entero sin detenerse. */
