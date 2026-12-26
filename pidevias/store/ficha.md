@@ -4,13 +4,13 @@ Falta: correo público de contacto (lo tiene que escoger el dueño). La polític
 
 ## Español (Guatemala)
 **Título (30):** Pidevías: examen de licencia
-**Descripción corta (80):** Los temas del examen teórico de Guatemala en hojas cortas, con preguntas.
+**Descripción corta (80):** Los temas del examen teórico de Guatemala en resúmenes cortos, con preguntas.
 
 **Descripción**
-¿Vas a sacar tu licencia? Aquí están todos los temas de la guía de estudio del examen teórico de Guatemala, resumidos en hojas con dibujos y tablas. Leés una hoja, contestás sus preguntas y ves cuántos puntos llevás de los 75.
+¿Vas a sacar tu licencia? Aquí están todos los temas de la guía de estudio del examen teórico de Guatemala, resumidos con dibujos y tablas. Leés un tema corto, contestás sus preguntas y ves cuántos puntos llevás de los 75.
 
-• 19 hojas y 291 preguntas para carro. También para moto (275), licencia B (304) y licencia A (317)
-• Primero las hojas que más puntos dan, y la app te dice qué sigue
+• 19 temas y 291 preguntas para carro. También para moto (275), licencia B (304) y licencia A (317)
+• Primero los temas que más puntos dan, y la app te dice qué sigue
 • Los pasos para sacar tu licencia, con costos y papeles
 • Examen de prueba de 50 preguntas con el mismo reparto por temas
 • Lo que fallás vuelve hasta que te lo sabés

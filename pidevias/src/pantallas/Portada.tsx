@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, ScrollView, View } from 'react-native';
 import type { Licencia } from '../data/tipos.ts';
 import type { Estado } from '../guardado.ts';
-import { hojasDe } from '../motor.ts';
 import { C, NATIVO } from '../tema.ts';
 import { nomLic, tx } from '../textos.ts';
 import { MIO, Vehiculo } from '../ui/Autos.tsx';
@@ -20,7 +19,7 @@ function Apuntes({ w, h }: { w: number; h: number }) {
     <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: w, height: h, overflow: 'hidden' }}>
       {hoja(0, -an * 0.16, 26, '-7deg', <View style={{ gap: 9 }}>{(['amarilla', 'blancaD', 'cebra'] as const).map((k) => <Raya key={k} k={k} w={an - 26} h={Math.max(44, (al - 48) / 3)} />)}</View>)}
       {hoja(1, w - an * 0.84, 22, '6deg', <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>{['ganado', 'alto', 'curvas', 'ceda', 'derrumbes', 'hospital'].map((k) => <Senal key={k} id={k} s={(an - 38) / 2} />)}</View>)}
-      {hoja(2, (w - an) / 2, 6, '-1.5deg', <View>{[['30', 'Zona escolar'], ['40', 'Vía local'], ['60', al < 170 ? 'Arteria' : 'Arteria principal'], ['80', 'Vía rápida'], ['100', 'Autopista']].map(([v, x], k) => <View key={v} style={{ flexDirection: 'row', alignItems: 'center', height: (al - 26) / 5, borderTopWidth: k ? 1 : 0, borderTopColor: C.linea, gap: 9 }}><Tx t={an * 0.155} p="g" c={C.verde} maxFontSizeMultiplier={1} style={{ width: an * 0.29, letterSpacing: -1 }}>{v}</Tx><Tx t={an * 0.075} p="m" maxFontSizeMultiplier={1} style={{ flex: 1, lineHeight: an * 0.095 }}>{x}</Tx></View>)}</View>)}
+      {hoja(2, (w - an) / 2, 6, '-1.5deg', <View>{[['30', 'Zona escolar'], ['40', 'Vía local'], ['60', al < 170 ? 'Arteria' : 'Arteria principal'], ['80', 'Vía rápida'], ['100', 'Autopista']].map(([v, x], k) => <View key={v} style={{ flexDirection: 'row', alignItems: 'center', height: (al - 26) / 5, borderTopWidth: k ? 1 : 0, borderTopColor: C.linea, gap: 9 }}><Tx t={Math.min(an * 0.155, (al - 26) / 5 * 0.8)} p="g" c={C.verde} maxFontSizeMultiplier={1} style={{ width: an * 0.29, letterSpacing: -1 }}>{v}</Tx><Tx t={an * 0.075} p="m" maxFontSizeMultiplier={1} style={{ flex: 1, lineHeight: an * 0.095 }}>{x}</Tx></View>)}</View>)}
     </View>
   );
 }
@@ -30,11 +29,10 @@ export function Portada({ e, w, h, arriba, alSalir, alEmpezar, ajustes }: Comun 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.verde }} contentContainerStyle={{ flexGrow: 1, paddingTop: arriba }} bounces={false} showsVerticalScrollIndicator={false}>
       <View style={{ height: 52, flexDirection: 'row', alignItems: 'center', paddingLeft: alSalir ? 4 : 20, paddingRight: 4 }}>{alSalir && <Redondo id="volver" n={t('aInicio')} icono="home" alTocar={alSalir} />}<Tx t={16} p="m" c="#fff" style={{ flex: 1 }}>{t('queEs')}</Tx>{ajustes && <Redondo id="ajustes" n={t('ajustes')} icono="settings" alTocar={ajustes} />}</View>
-      <Apuntes w={w} h={Math.max(170, Math.min(320, h - arriba - 420))} />
-      <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 14 }}>
-        <View style={{ flex: 1 }} />
-        <Tx testID="titular" t={37} p="g" c="#fff" style={{ letterSpacing: -0.7 }}>{t('titular', { n: hojasDe(e.lic).length })}</Tx>
-        <Tx t={17.5} c="#DCEBE3" style={{ marginTop: 10, marginBottom: 20 }}>{t('titularSub')}</Tx>
+      <View style={{ flex: 1, justifyContent: 'center' }}><Apuntes w={w} h={Math.max(150, Math.min(310, h - arriba - 470))} /></View>
+      <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 14 }}>
+        <Tx testID="titular" t={h < 700 ? 31 : 36} p="g" c="#fff" style={{ letterSpacing: -0.6 }}>{t('titular')}</Tx>
+        <View style={{ marginTop: 14, marginBottom: 20, gap: 10 }}>{(['paso1', 'paso2', 'paso3'] as const).map((k, n) => <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: n === 2 ? C.ambar : '#fff', alignItems: 'center', justifyContent: 'center' }}><Tx t={17} p="g" maxFontSizeMultiplier={1} style={{ lineHeight: 21, paddingTop: 3 }}>{n + 1}</Tx></View><Tx t={17} p="m" c="#fff" style={{ flex: 1 }}>{t(k)}</Tx></View>)}</View>
         <Boton grande tono="claro" id="empezar" t={t('empezar')} icono="arrow-right" alTocar={alEmpezar} />
         <Tx t={15} p="m" c="#fff" centro style={{ marginTop: 13 }}>{t('gratis')}</Tx>
         <Tx t={14} c="#B7D6C6" centro style={{ marginTop: 3 }}>{t('noOficial')}</Tx>

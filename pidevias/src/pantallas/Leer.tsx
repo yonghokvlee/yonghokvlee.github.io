@@ -15,6 +15,7 @@ export function Leer({ e, h, w, alSalir, contestar }: { e: Estado; h: HojaLista;
       <Barra t={tx(i, 'hojaN', { n: h.n, de: hojasDe(e.lic).length })} alSalir={alSalir} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 26 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, paddingTop: 2, paddingBottom: 18 }}><Emblema h={h} s={64} /><Tx testID="hoja-titulo" t={27} p="g" style={{ flex: 1, lineHeight: 31, letterSpacing: -0.4 }}>{h.t[deTres(i)]}</Tx></View>
+        {!Object.keys(e.mem).length && <View style={{ marginHorizontal: 20, marginBottom: 20, borderLeftWidth: 5, borderLeftColor: C.ambar, paddingLeft: 12 }}><Tx t={16.5} p="m">{tx(i, 'primeroLee')}</Tx></View>}
         <View style={{ paddingHorizontal: 20, gap: 24 }}>{h.p.map((p, k) => <Parte key={k} p={p} i={i} w={w - 40} />)}</View>
         <View style={{ backgroundColor: C.fondo, marginTop: 28, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 8 }}>
           <Tx t={20} p="g">{tx(i, 'loQuePreguntan')}</Tx><Tx t={15} c={C.gris} style={{ marginBottom: 6 }}>{tx(i, 'loQuePreguntanSub')}</Tx>
