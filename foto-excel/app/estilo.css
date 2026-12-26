@@ -122,7 +122,7 @@ details{border-top:1px solid var(--linea)}summary{min-height:48px;display:flex;a
 .rejilla tbody tr{cursor:pointer}.rejilla tbody td{padding:6px 9px 5px;border-bottom:1px solid var(--linea);vertical-align:bottom;white-space:nowrap}.rejilla tbody tr:last-child>*{border-bottom:0}.rejilla tbody th{border-bottom:1px solid var(--linea)}
 .rejilla td canvas,.tira canvas{display:block;height:25px;max-width:230px;object-fit:contain;object-position:left}.rejilla td.n canvas{margin-left:auto;object-position:right}.rejilla td span,.tira span span{display:block;font-size:16px;line-height:1.35;font-weight:500;color:var(--azul)}.hueco{display:block;height:20px}
 .rejilla .vista td canvas{opacity:.55}.rejilla tfoot>tr>*{border-top:1px solid var(--linea);background:var(--margen)}.rejilla tfoot td{padding:8px 9px;font-weight:600;font-size:15px}.rejilla tfoot th{font-weight:500;color:var(--suave)}
-.rejilla .aviso td{white-space:normal;padding-top:0}.rejilla .aviso .antes{display:inline;font-size:14px;font-weight:400;color:var(--tinta);position:sticky;left:54px}#tabla{display:grid;gap:8px}#tabla:empty,#lista:empty{display:none}
+.rejilla .fija{position:sticky;left:44px;z-index:1;background:var(--fondo)}.rejilla thead .fija,.rejilla tfoot .fija,.rejilla tbody tr:hover>.fija{background:var(--margen)}.rejilla .fija::after{content:"";position:absolute;top:0;right:0;bottom:0;border-right:1px solid var(--linea)}.rejilla .aviso td{white-space:normal;padding-top:0}.rejilla .aviso .antes{display:inline;font-size:14px;font-weight:400;color:var(--tinta);position:sticky;left:54px}#tabla{display:grid;gap:8px}#tabla:empty,#lista:empty{display:none}
 .tira{display:flex;gap:16px;overflow-x:auto;width:100%;text-align:left;padding:2px 0 12px;scrollbar-width:none}.tira>span{flex:none}
 @media(min-width:900px){.rejilla{margin:0}.rejilla td canvas,.tira canvas{height:28px;max-width:320px}}
 /* 서류철 */
@@ -170,7 +170,7 @@ details{border-top:1px solid var(--linea)}summary{min-height:48px;display:flex;a
 #fondo{height:1px}
 .listo h1{overflow-wrap:anywhere}.listo .chapa{justify-self:start;margin:0 0 -8px}
 .zona{display:grid;gap:12px}
-@media(max-width:699px){.ancho.amplio{padding-top:16px;gap:14px}.ancho.amplio h2{font-size:20px}.rejilla tbody td,.rejilla thead th{padding-inline:7px}.rejilla td canvas{height:22px;max-width:170px}.rejilla td span{font-size:15px}.rejilla tr>th:first-child{width:34px;min-width:34px}.rejilla tbody th button{width:34px}.rejilla td{max-width:190px}.rejilla td span{overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:699px){.ancho.amplio{padding-top:16px;gap:14px}.ancho.amplio h2{font-size:20px}.rejilla tbody td,.rejilla thead th{padding-inline:7px}.rejilla td canvas{height:22px;max-width:170px}.rejilla td span{font-size:15px}.rejilla tr>th:first-child{width:34px;min-width:34px}.rejilla tbody th button{width:34px}.rejilla td{max-width:190px}.rejilla td span{overflow:hidden;text-overflow:ellipsis}.rejilla .fija{left:34px}.rejilla td.fija{max-width:124px}.rejilla td.fija canvas{max-width:110px}.rejilla td.fija span{white-space:normal;line-height:1.2}}
 @media(min-width:900px){#tabla.mas .marco::after{right:0}}
 @media(min-width:1000px){
   .zona{border:1.5px dashed var(--m32);border-radius:16px;padding:20px 22px;gap:14px;background:var(--margen)}.zona .destino{justify-content:flex-start;background:none}.zona .gran{margin:0}.sobre .zona{border-color:var(--azul);background:var(--m8)}
@@ -179,7 +179,7 @@ details{border-top:1px solid var(--linea)}summary{min-height:48px;display:flex;a
 .larga .valor{margin-bottom:-8px}
 @media(max-width:699px) and (max-height:700px){.casa h1{font-size:31px}.muestra .frente{min-height:46px;margin-top:20px;padding-bottom:16px}.casa.nueva .ancho{padding-block:16px}}
 @media(max-width:480px){#pie .botones .seg{font-size:15px}#pie .botones .gran{padding-inline:12px}}
-@media(min-width:900px){.rejilla tbody td,.rejilla thead th{padding-inline:14px}}
+@media(min-width:900px){.rejilla tbody td,.rejilla thead th,.rejilla tfoot td{padding-inline:14px}}
 .zona .ayuda{text-align:left!important}.zona #lector{margin:0;min-height:0}
 @media(min-width:1000px){.casa h1+.zona,.casa .mesa+.zona{margin-top:14px}}
 @media(max-width:480px){.cabeza .chapa small{display:none}#pie .botones .gran{gap:7px}#pie .botones .seg{padding:0 12px}}
