@@ -269,6 +269,8 @@ const T = {
   recibode: ['Recibo: {0}', 'Receipt: {0}', '영수증: {0}'],
   reciboN: ['Marque por lo menos un material', 'Tick at least one item', '자재를 하나 이상 고르세요'],
   totalde: ['Total pagado, solo {0}', 'Total paid, {0} only', '낸 돈({0}만)'],
+  faltapago: ['Escriba cuánto pagó. Si fue gratis, ponga 0. Si no lo sabe, use el botón de abajo.', 'Enter what you paid. If it was free, type 0. If you don’t know, use the link below.', '낸 돈을 적어 주세요. 공짜였다면 0, 모르면 아래 버튼을 누르세요.'],
+  v_con: ['Con {0} serían {1} sacos.', 'With {0} it would be {1} bags.', '{0}까지 넣으면 {1}포예요.'],
   etcomprada: ['Ya está comprado', 'Bought', '다 샀음'],
   faltacosas: ['Faltan {0} materiales', '{0} materials to go', '{0}가지 남음'],
   faltacosa1: ['Falta 1 material', '1 material to go', '1가지 남음'],

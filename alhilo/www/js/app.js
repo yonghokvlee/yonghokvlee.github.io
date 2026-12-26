@@ -431,10 +431,10 @@ function veredicto0(corto) {
   if (viejo()) return '';
   const p = S.pide.cemento, n = cementoLista(), ex = aparteCemento(); if (!p || !n || (corto && (!ex.length || p <= n))) return '';
   const N = k => C.comprar('cemento', k), suma = q => q.reduce((a, [, c]) => a + c, n), los = q => { const k = q.flatMap(x => x[0].split(', ')); return k.length > 1 ? k.slice(0, -1).join(', ') + t('y') + k.at(-1) : k[0]; }, ej = q => (q.some(x => x[2]) ? ' ' + t('v_ejemplo') : '');
-  const lejos = q => Math.abs(p - N(suma(q))), cerca = q => lejos(q) <= Math.max(1, N(suma(q)) * 0.07); if (cerca([])) { if (corto) return ''; const f = PARTES.filter(q => carece(S.lista, q).length).map(q => t({ cimiento: 'f_cimiento', columna: 'f_columnas', solera: 'f_soleras' }[q])); return f.length ? t('v_igualfalta', f.join(', ')) : t('v_igual'); }
+  const sobra = q => { const d = p - N(suma(q)); return d > Math.max(1, N(suma(q)) * 0.03) ? ' ' + t('b_quedan', conUnidad('cemento', d)) : ''; }, lejos = q => Math.abs(p - N(suma(q))), cerca = q => lejos(q) <= Math.max(1, N(suma(q)) * 0.07); if (cerca([])) { if (corto) return ''; const f = PARTES.filter(q => carece(S.lista, q).length).map(q => t({ cimiento: 'f_cimiento', columna: 'f_columnas', solera: 'f_soleras' }[q])); return f.length ? t('v_igualfalta', f.join(', ')) : t('v_igual'); }
   const grupos = [...Array(2 ** ex.length).keys()].slice(1).map(b => ex.filter((_, i) => b >> i & 1)), g = grupos.filter(cerca).sort((a, b) => a.length - b.length || lejos(a) - lejos(b))[0];
-  if (corto) return g || p > n ? t('p_con', los(g || ex), N(suma(g || ex))) : '';
-  if (g) return t('v_cuadra', los(g), N(suma(g))) + ej(g); if (p < n) { const de = dentroCemento(), r = q => n - q.reduce((a, [, c]) => a + c, 0), h = [...Array(2 ** de.length).keys()].slice(1).map(b => de.filter((_, i) => b >> i & 1)).filter(q => r(q) > 0.5 && Math.abs(p - N(r(q))) <= Math.max(1, N(r(q)) * 0.07)).sort((a, b) => a.length - b.length || Math.abs(p - r(a)) - Math.abs(p - r(b)))[0]; return h ? t('v_fuera', los(h), N(r(h))) : t('v_poco'); } if (!ex.length) return t('v_mas');
+  if (corto) return g || p > n ? t('p_con', los(g || ex), N(suma(g || ex))) + (sobra(g || ex) ? ' ' + t('p_quedan', conUnidad('cemento', p - N(suma(g || ex)))) : '') : '';
+  if (g) return t(sobra(g) ? 'v_con' : 'v_cuadra', los(g), N(suma(g))) + sobra(g) + ej(g); if (p < n) { const de = dentroCemento(), r = q => n - q.reduce((a, [, c]) => a + c, 0), h = [...Array(2 ** de.length).keys()].slice(1).map(b => de.filter((_, i) => b >> i & 1)).filter(q => r(q) > 0.5 && Math.abs(p - N(r(q))) <= Math.max(1, N(r(q)) * 0.07)).sort((a, b) => a.length - b.length || Math.abs(p - r(a)) - Math.abs(p - r(b)))[0]; return h ? t('v_fuera', los(h), N(r(h))) : t('v_poco'); } if (!ex.length) return t('v_mas');
   return t(p < suma(ex) ? 'v_entre' : 'v_mucho', los(ex), N(suma(ex))) + ej(ex);
 }
 const aCasillas = k => { const i = app.querySelector(`[data-${k}]`), m = app.querySelector(viejo() ? '.ejs + .ejs, .ejs' : '.marque'); scrollTo(0, i && m ? m.getBoundingClientRect().top + scrollY - (app.querySelector('header')?.offsetHeight || 64) - 8 : 0); i?.focus({ preventScroll: true }); };
@@ -499,7 +499,7 @@ const siguiente = () => nombresEtapas().find(k => !hecha(k) && !casi(k)) || nomb
 const hoy = () => new Date().toLocaleDateString('sv'), comoCompra = (id, n, et, p = S.precio[id]) => ({ id, n, et, ...(p ? { p } : {}), ...(id === 'cemento' ? { kg: S.saco } : {}) });
 // Qué etapas quedaron completas: si después cambia el tamaño, se avisa que a esas les falta algo
 const completas = () => { obra().hechas = nombresEtapas().filter(hecha); };
-const anotar = (k, et, xs, pago) => { compras().push({ f: hoy(), k, et, xs, ...(pago ? { pago } : {}) }); completas(); };
+const anotar = (k, et, xs, pago) => { compras().push({ f: hoy(), k, et, xs, ...(pago === undefined ? {} : { pago }) }); completas(); };
 const gastado = () => gasto(compras()), sinPrecio = () => compras().filter(sinValor).length;
 const recibido = () => (obra().recibos || []).reduce((a, r) => a + r.q, 0);
 const cortas = () => (hayEtapas() ? (obra().hechas || []).filter(k => etapas()[k] && !hecha(k)) : []);
@@ -791,7 +791,7 @@ function compararEtapa(et = etapaVista()) {
 }
 // Lo que le dijeron cada día, para ver si la cuenta cambió
 function apuntarDicho(id) { const o = obra(), et = o.pideEt || '', f = hoy(), n = S.pide[id]; o.dichos = (o.dichos || []).filter(d => !(d.f === f && d.et === et && d.id === id)); if (n) o.dichos.push({ f, et, id, n }); }
-const dichoAntes = id => { const d = (obra().dichos || []).findLast(q => q.id === id && q.et === (obra().pideEt || '') && q.f < hoy()); return d && d.n !== S.pide[id] ? d : null; };
+const dichoAntes = id => { const d = (obra().dichos || []).findLast(q => q.id === id && q.et === (obra().pideEt || '') && q.f < hoy() && q.n !== S.pide[id]); return d || null; };
 let borrada = null;
 const A = {
   ir: v => { if (v === 'inicio') sinAgregar(); ir(v); }, obras: hojaObras, obra: v => { cambiarObra(v); if (!S.lista.length) { cerrar(); pintar(); return; } const b = S.lista.find(esBase); if (b) S.modo = S.activo = b.t.tipo; guardar(); addEventListener('popstate', () => setTimeout(() => (vista === 'lista' ? pintar() : ir('lista')), 0), { once: true }); cerrar(); }, nuevaobra: () => { nuevaObra(); cerrar(); setTimeout(() => (vista === 'inicio' ? pintar() : ir('inicio')), 0); }, copiaobra: () => { copiaObra(); cerrar(); pintar(); }, quitaobra: () => { quitarObra(); cerrar(); pintar(); }, ajustes: hojaAjustes, cerrar, como: hojaComo, priv: () => { hoja.innerHTML = ''; abrir(`<p>${t('priv1')}</p><p>${t('priv2')}</p>`, t('privacidad')); }, enviar: v => { paraFam = v === '1'; hoja.innerHTML = ''; enviar(); }, mandar, copiar: () => copiar(), preguntar: () => hojaPregunta(textoPregunta), copiapreg: () => copiar(pregunta, 'copiada'), envio: v => { S[paraFam ? 'envioFam' : 'envio'] = v; guardar(); enviar(); },
@@ -839,15 +839,15 @@ const A = {
   // Si ya está comprado y no se sabe cuánto costó, al tocarlo se completa esa compra en vez de anotar otra
   compra: v => { const i = resta()[v] ? -1 : compras().findLastIndex(c => sinValor(c) && c.xs.some(x => x.id === v && x.p === undefined)); if (i < 0) hojaCompra(v); else A.corregir(i); }, corregir: v => { const c = compras()[v]; hoja.innerHTML = ''; if (c.xs.length > 1) hojaRecibo(+v); else hojaCompra(c.xs[0].id, +v); }, compras: () => hojaCompras(),
   anotar: (v, b) => {
-    const i = $('#c-compro'), n = leer(i.value, ''), p = leer($('#c-costo').value, ''), c = compras()[b.dataset.n], q0 = resta()[v] || 0, pago = $('#c-total').dataset.manda ? leer($('#c-total').value, '')?.v || 0 : 0; if (!n || !n.v) { i.focus(); return; }
+    const i = $('#c-compro'), n = leer(i.value, ''), p = leer($('#c-costo').value, ''), c = compras()[b.dataset.n], q0 = resta()[v] || 0, pago = $('#c-total').dataset.manda ? leer($('#c-total').value, '')?.v : undefined; if (!n || !n.v) { i.focus(); return; }
     if (!c && q0 && n.v > q0 * 2 && i.dataset.si !== String(n.v)) { i.dataset.si = String(n.v); decir(i, t('segurocompro', conUnidad(v, q0))); b.textContent = t('sicompre', conUnidad(v, n.v)); return; }
     const pa = S.precio[v], ip = $('#c-costo'); if (p && p.v > 0 && pa && (p.v > pa * 1.6 || p.v < pa * 0.6) && ip.dataset.si !== String(p.v)) { ip.dataset.si = String(p.v); decir(ip, t('seguroprecio', dinero(pa))); b.textContent = t('siprecio', dinero(p.v)); return; }
     const antes = structuredClone(compras());
-    if (c) { const x = c.xs[0]; x.n = +n.v.toFixed(2); if (p && p.v > 0) x.p = p.v; else delete x.p; if (pago) c.pago = pago; else delete c.pago; if (x.p && (!S.precio[v] || compras().findLast(k => k.xs.some(z => z.id === v)) === c)) S.precio[v] = x.p; completas(); } else { if (p && p.v > 0) S.precio[v] = p.v; anotar('parte', etapaVista(), [comoCompra(v, +n.v.toFixed(2), etapaVista(), p && p.v > 0 ? p.v : null)], pago); }
+    if (c) { const x = c.xs[0]; x.n = +n.v.toFixed(2); if (p && p.v > 0) x.p = p.v; else delete x.p; if (pago !== undefined) c.pago = pago; else delete c.pago; if (x.p && (!S.precio[v] || compras().findLast(k => k.xs.some(z => z.id === v)) === c)) S.precio[v] = x.p; completas(); } else { if (p && p.v > 0) S.precio[v] = p.v; anotar('parte', etapaVista(), [comoCompra(v, +n.v.toFixed(2), etapaVista(), p && p.v > 0 ? p.v : null)], pago); }
     guardar(); const q = resta()[v]; quieroScroll(); cerrar();
     setTimeout(() => { if (!preguntarPrecio(v)) aviso(t(q ? (c ? 'corregidaf' : 'anotadof') : c ? 'corregida' : 'anotado', q && conUnidad(v, q)), t('deshacer'), () => { obra().compras = antes; if (pa) S.precio[v] = pa; else delete S.precio[v]; completas(); guardar(); if (vista === 'lista') quieroScroll(); }); }, 90);
   },
-  recibo: v => { const c = compras()[v], p = leer($('#c-pago').value, ''); if (p?.v > 0) c.pago = p.v; else delete c.pago; hoja.querySelectorAll('[data-r]').forEach(i => { const n = leer(i.value, ''); if (n) c.xs[i.dataset.r].n = +n.v.toFixed(2); }); c.xs = c.xs.filter(x => x.n); if (!c.xs.length) compras().splice(+v, 1); completas(); guardar(); quieroScroll(); hoja.innerHTML = ''; hojaCompras(); },
+  recibo: v => { const c = compras()[v], p = leer($('#c-pago').value, ''); if (p) c.pago = p.v; else delete c.pago; hoja.querySelectorAll('[data-r]').forEach(i => { const n = leer(i.value, ''); if (n) c.xs[i.dataset.r].n = +n.v.toFixed(2); }); c.xs = c.xs.filter(x => x.n); if (!c.xs.length) compras().splice(+v, 1); completas(); guardar(); quieroScroll(); hoja.innerHTML = ''; hojaCompras(); },
   nocompra: v => { [borrada] = compras().splice(+v, 1); completas(); guardar(); quieroScroll(); hoja.innerHTML = ''; hojaCompras(true); },
   devolver: () => { if (borrada) compras().push(borrada); borrada = null; completas(); guardar(); quieroScroll(); hoja.innerHTML = ''; hojaCompras(); },
   recibi: () => { const q = leer($('#c-recibi').value, ''); if (!q || !q.v) { $('#c-recibi').focus(); return; } (obra().recibos ??= []).push({ f: hoy(), q: q.v }); guardar(); quieroScroll(); hoja.innerHTML = ''; hojaCompras(); }, norecibi: v => { obra().recibos.splice(+v, 1); guardar(); hoja.innerHTML = ''; hojaCompras(); },
@@ -860,9 +860,9 @@ pidesirve: () => { obra().pideDe = medidas(); guardar(); quieroScroll(); }, pide
   contra: v => { obra().pideTodo = v === '1'; guardar(); quieroScroll(); },
   yacompre: () => hojaPago(), enrecibo: (v, b) => { const si = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', si); b.closest('li').classList.toggle('fuera', !si); estimarRecibo(); },
   pago: v => {
-    const et = etapaVista(), antes = structuredClone(compras()), r = v ? leer($('#c-pago').value, '') : null, xs = delRecibo(); if (!xs.length) { aviso(t('reciboN')); return; }
+    const et = etapaVista(), antes = structuredClone(compras()), r = v ? leer($('#c-pago').value, '') : null, xs = delRecibo(); if (!xs.length) { aviso(t('reciboN')); return; } if (v && !r) { const i = $('#c-pago'); i.scrollIntoView({ block: 'center' }); i.focus({ preventScroll: true }); decir(i, t('faltapago')); return; }
     const listaP = xs.every(([id]) => S.precio[id]) ? +xs.reduce((a, [id, n]) => a + n * S.precio[id], 0).toFixed(2) : 0;
-    anotar('etapa', et, xs.map(([id, n]) => comoCompra(id, n, et, v ? undefined : 0)), r?.v > 0 ? r.v : 0); if (listaP && r?.v > 0) compras().at(-1).e = listaP;
+    anotar('etapa', et, xs.map(([id, n]) => comoCompra(id, n, et, v ? undefined : 0)), r?.v); if (listaP && r?.v > 0) compras().at(-1).e = listaP;
     addEventListener('popstate', () => { const pasa = hecha(et) || casi(et), k = siguiente(); obra().et = pasa && k ? k : et; guardar(); navigator.vibrate?.(12); pintar(); scrollTo(0, 0); aviso(!k ? t('etfin') : hecha(et) ? t('etlista', t('et_' + et), t('et_' + k)) : t('anotadof', porComprar(et).map(([id, n]) => `${conUnidad(id, n)} (${nom(id).toLowerCase()})`).join(', ')), t('deshacer'), () => { obra().compras = antes; obra().et = et; completas(); guardar(); if (vista === 'lista') pintar(); }); }, { once: true }); guardar(); cerrar();
   },
   miosi: () => { provisional = ''; for (const x of deEtapa().filter(usual)) { marcar(x.t, S.mio[x.t.que || 'columna'].vio); if (S.ed.columna === x.id) S.t.columna = structuredClone(x.t); } guardar(); quieroScroll(); },
