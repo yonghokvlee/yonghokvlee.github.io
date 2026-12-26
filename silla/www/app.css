@@ -410,7 +410,7 @@ dd { display: flex; align-items: baseline; } dd small { min-width: 28px; text-al
   .rueda.sem.rej { display: flex; flex-direction: column; } .rej > * { flex: none; }
   .rej .cabs { position: sticky; top: 0; z-index: 7; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding-left: 62px; background: #fff; border-bottom: 1px solid var(--raya); } .rej .fecha { width: auto; padding: 8px 0; grid-auto-flow: column; justify-content: center; align-items: baseline; gap: 7px; min-height: 48px; } .rej .fecha.es-hoy b { color: var(--brasa); }
   .rej .dia { overflow: hidden; --l: 62px; } .rej .cols { position: absolute; inset: 0 0 0 62px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); } .cold { position: relative; border-left: 1px solid var(--raya); --l: -2px; } .cold.cerrado { background: rgb(27 24 26 / .035); }
-  .cold > .hueca { position: absolute; left: 0; right: 0; } .cold .comida { left: 0; right: 0; width: auto; pointer-events: none; } .cold .ahora { left: 0; z-index: 3; }
+  .cold > .hueca { position: absolute; left: 0; right: 0; } .cold .comida { left: 0; right: 0; width: auto; pointer-events: none; } .cold .ahora { left: 0; z-index: 0; }
   .rej .pie { margin-top: auto; }
 }
 .portada .oficios + .b, .portada > .b { margin-top: 12px; }
