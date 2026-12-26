@@ -1,5 +1,5 @@
 import test, { mock } from "node:test"; import assert from "node:assert/strict";
-import * as L from "../www/logic.js"; import { readList, turnToday } from "../www/read.js"; import { sheetText, remindText, accountText, receiptText } from "../www/msg.js"; import { LANGS } from "../www/i18n.js";
+import * as L from "../www/logic.js"; import { readList, turnToday } from "../www/read.js"; import { sheetText, remindText, accountText, receiptText, caption } from "../www/msg.js"; import { LANGS } from "../www/i18n.js";
 const eq = assert.deepEqual, now = new Date(2026, 11, 25, 12), es = LANGS.es;
 mock.timers.enable({ apis: ["Date"], now });
 const mk = (names = ["Ana", "Luis", "Marta", "Beto"], x = {}) => { const people = [...new Set(names)].map((name, i) => ({ id: "p" + i, name, phone: "" })); return { id: "g", name: "Oficina", amount: 100, freq: "q", start: "2026-11-30", selfPays: true, people, turns: names.map(n => people.find(p => p.name === n).id), round: 0, from: 0, old: {}, pays: [], out: {}, how: "", changes: [], rem: {}, ...x }; };
@@ -65,7 +65,7 @@ test("el mensaje que manda la app se puede volver a pegar, en los tres idiomas",
 });
 test("los mensajes dicen lo que falta y de quién es", () => {
   const g = mk(undefined, { how: "en efectivo" }); L.toggle(g, "p1"); L.close(g, 100); const m = remindText(g, "p3", es); assert.match(m, /Q200/); assert.match(m, /30 nov: Q100, para Ana/); assert.match(m, /en efectivo/);
-  assert.match(sheetText(g, es), /4\. Beto: debe Q100 del 30 nov, falta Q100 \(recibe 15 ene\)/); assert.doesNotMatch(sheetText(g, es, false), /Beto.*Q100/); assert.match(sheetText(g, es, false), /Q200 pendientes/); assert.match(accountText(g, "p3", es), /30 nov: Falta Q100/); assert.match(sheetText(g, es), /A Ana le faltan Q200/); assert.match(accountText(g, "p0", es), /Recibió Q100 .*se le descontó su cuota de Q100.*Le faltan Q200/);
+  assert.match(sheetText(g, es), /4\. Beto: debe Q100 del 30 nov, falta Q100 \(recibe 15 ene\)/); assert.doesNotMatch(sheetText(g, es, false), /Beto.*Q100/); assert.match(sheetText(g, es, false), /Q200 pendientes/); assert.match(accountText(g, "p3", es), /30 nov: No tengo anotado ningún pago\. Falta Q100/); assert.match(sheetText(g, es), /A Ana le faltan Q200/); assert.match(accountText(g, "p0", es), /Recibió Q100 .*se le descontó su cuota de Q100.*Le faltan Q200/);
 });
 test("lee cuotas contadas, números dobles, día de la semana y pendientes", () => {
   const r = read("Tanda semanal Q200 los sábados\n1. Ana x2 ✅\n2. Beto debe 2 cuotas\n3. Karla pendiente\n4. Nery entregado"); eq([r.name, r.start, r.freq, r.rows.map(x => [x.name, x.late, x.short, x.got])], ["Tanda", "2026-12-26", "s", [["Ana", 0, 0, false], ["Ana", 0, 0, false], ["Beto", -2, 0, false], ["Karla", 0, -1, false], ["Nery", 0, 0, true]]]);
@@ -141,4 +141,27 @@ test("saludos, formas de pago y números repetidos no son personas", () => {
   const a = read("CUCHUBAL LAS CHULAS 💅\nBENDICIONES\n500 c/u quincenal\n🌷 15/dic Lety ✅✅\n🌷 31/dic Yoli\n🌷 15/ene Paty dio 200\n🌷 31/ene Mirna\nPuntualidad por favor chicas\nDepositar a doña Lety BI monetaria 123-004567-8"); eq([a.amount, a.start, names(a), a.rows[2].part], [500, "2026-12-15", ["Lety", "Yoli", "Paty", "Mirna"], 200]); assert.match(a.how, /Lety/);
   const b = read("cuchubal d 300 quincenal\nLe toca el 31 a don Chepe\nYA PAGARON:\nMynor (depósito)\nKarla\nIngrid transferencia\nFALTAN:\ndon Chepe\nVilma debe 2 cuotas"); eq([b.name, b.amount, b.turn, names(b), b.marks, b.rows[4].late], ["Cuchubal", 300, 3, ["Mynor", "Karla", "Ingrid", "don Chepe", "Vilma"], 3, -2]);
   eq(names(read("Cuchubal 250 quincenal\n1. Nancy x2\n2. Rosa\n3. Nancy\n4. Heidy\n5. Heidy 2do número\n6. Marielos 1/2 y Ana 1/2")), ["Nancy", "Rosa", "Nancy", "Heidy", "Heidy", "Marielos y Ana"]);
+});
+
+test("quien dice que ya pagó no cuenta como pagado, y se nota en todo lo que sale", () => {
+  const r = readList("Cuchubal X Q300 quincenal\n1 Doris ✅\n2 Lety 👉 le toca este 31\n3 mi hermana Chayo dice q ya deposito, falta ver en el banco 👀\n4. Lety (otra vez)\nVAMOS POR EL TURNO 2 🙌", new Date(2026, 11, 26, 12));
+  assert.equal(r.turn, 1); assert.deepEqual(r.skipped, []); assert.deepEqual(r.rows.map(x => [x.name, x.paid, x.part, x.dice || 0]), [["Doris", true, 0, 0], ["Lety", false, 0, 0], ["mi hermana Chayo", false, 0, 1], ["Lety", false, 0, 0]]);
+  assert.equal(readList("Cuchubal Q200 todos los viernes\nAna\nBeto").name, "Cuchubal");
+  for (const l of ["es", "en", "ko"]) {
+    const t = LANGS[l], g = { id: "g", name: "Oficina", amount: 100, freq: "q", start: L.isoDate(new Date(Date.now() - 20 * 864e5)), selfPays: true, people: ["Ana", "Beto", "Caro"].map((name, i) => ({ id: "p" + i, name, phone: "" })), turns: ["p0", "p1", "p2"], round: 0, from: 0, old: {}, pays: [], out: {}, how: "", changes: [], rem: {} };
+    L.toggle(g, "p0"); L.toggle(g, "p2"); L.close(g, 200); L.toggle(g, "p0"); g.dice = { p1: 1 };
+    const s = sheetText(g, t), q = readList(s).rows; assert.ok(s.includes(t.porConf), s); assert.deepEqual(q.map(x => x.name), ["Ana", "Beto", "Caro"], s); assert.equal(q[1].dice, 1, s); assert.equal(q[1].late, 100, s); assert.equal(q[1].paid, false);
+    assert.ok(caption(g, t, true).includes(t.confL("Beto Q200")) || caption(g, t, true).includes(t.confL("Beto Q100")), caption(g, t, true)); assert.ok(accountText(g, "p1", t).includes(t.acctConf));
+    L.pay(g, "p1", 100); assert.ok(!L.avisado(g, "p1"));
+  }
+});
+test("una corrección no acusa a quien después sí pagó", () => {
+  const t = LANGS.es, g = { id: "g", name: "O", amount: 100, freq: "q", start: L.isoDate(new Date()), selfPays: true, people: ["Ana", "Beto"].map((name, i) => ({ id: "p" + i, name, phone: "" })), turns: ["p0", "p1"], round: 0, from: 0, old: {}, pays: [], out: {}, how: "", changes: [{ p: 1, id: "p1", q: 0, s: t.quitado("Beto", "Q100", "31 dic") }], rem: {} };
+  assert.match(sheetText(g, t), /por error/); L.toggle(g, "p1"); assert.doesNotMatch(sheetText(g, t), /por error/);
+});
+test("lo devuelto a quien se fue y lo que llegó de antes se cierran con un toque", () => {
+  const g = { id: "g", name: "O", amount: 100, freq: "q", start: L.isoDate(new Date()), selfPays: true, people: ["Ana", "Beto"].map((name, i) => ({ id: "p" + i, name, phone: "" })), turns: ["p0", "p1"], round: 1, from: 1, old: { 0: { p1: 100 } }, pays: [], out: {}, how: "", changes: [], rem: {} };
+  L.pay(g, "p1", 100); assert.equal(L.inHand(g).a, 100); g.dioAntes = 100; assert.equal(L.inHand(g).a, 0);
+  L.replace(g, "p1", "Nelson", 100, true); assert.equal(L.prestado(g).length, 1); assert.match(accountText(g, "p1", LANGS.es), /Se le devolvieron Q100/);
+  const h = L.cleanBackup({ app: "cuchubal", v: 2, groups: [g] })[0]; assert.equal(L.prestado(h).length, 1); assert.equal(h.dioAntes, 100); g.hechos.at(-1).ok = 1; assert.equal(L.prestado(g).length, 0);
 });
