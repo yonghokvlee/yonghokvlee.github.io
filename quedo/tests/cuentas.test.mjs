@@ -1,0 +1,32 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import * as C from '../www/js/cuentas.js';
+const S0 = () => C.nuevo('es', 'GTQ'), dia = (S, f, x = {}, o) => C.apuntar(S, { f, ent: 300, ech: 0, dura: 1, min: 480, km: 100, otro: 0, fin: 18, ...x }, { ahora: C.aFecha(f).getTime(), ...o });
+test('suma varias apps', () => { assert.equal(C.sumar('85+60.5+25'), 170.5); assert.equal(C.sumar('85+'), 85); assert.equal(C.sumar(''), 0); });
+test('la gasolina se reparte solo entre días de trabajo y no se pierde ni se duplica', () => {
+  const S = S0(); dia(S, '2026-12-01', { ech: 90, dura: 3 }); dia(S, '2026-12-02'); dia(S, '2026-12-05');
+  assert.deepEqual(C.gasolina(S), [30, 30, 30]); dia(S, '2026-12-06'); assert.deepEqual(C.gasolina(S), [30, 30, 30, 0], 'un día nuevo no cambia los de antes');
+});
+test('neto = entró menos todo lo gastado', () => { const S = S0(); S.fijo = 780; dia(S, '2026-12-01', { ech: 40, otro: 25 }); const d = C.todos(S)[0]; assert.ok(Math.abs(d.neto - (300 - 40 - 25 - 30 - C.porKm(S) * 100)) <= .5); assert.equal(d.neto, Math.round(d.neto)); });
+test('cambiar precios no mueve los días cerrados', () => { const S = S0(); dia(S, '2026-12-01'); const a = C.todos(S)[0].neto; S.piezas[0].costo = 900; S.fijo = 999; dia(S, '2026-12-02'); assert.equal(C.todos(S)[0].neto, a); assert.ok(C.todos(S)[1].neto < a); });
+test('sumar otra salida junta; corregir reemplaza', () => { const S = S0(); dia(S, '2026-12-01'); dia(S, '2026-12-01', { ent: 80, min: 120, km: 20 }, { sumar: true }); assert.equal(S.dias.length, 1); assert.equal(S.dias[0].ent, 380); assert.equal(S.dias[0].km, 120); dia(S, '2026-12-01', { ent: 50 }); assert.equal(S.dias[0].ent, 50); });
+test('días fuera de orden quedan ordenados', () => { const S = S0(); dia(S, '2026-12-03'); dia(S, '2026-12-01'); assert.deepEqual(S.dias.map(d => d.f), ['2026-12-01', '2026-12-03']); });
+test('la pieza avanza, avisa y vuelve a cero', () => { const S = S0(); let f = '2026-11-01'; for (let i = 0; i < 25; i++) { dia(S, f); f = C.mas(f, 1); } const p = S.piezas[0]; assert.equal(C.pieza(S, p).dias, 0); assert.equal(Math.round(C.pieza(S, p).apartado), 90); C.cambiar(S, 'aceite', 95, f, C.aFecha(f).getTime()); assert.equal(C.pieza(S, p).km, 0); assert.equal(S.cambios[0].costo, 95); });
+test('la semana va de lunes a domingo, también en año nuevo', () => { assert.equal(C.lunes('2027-01-03'), '2026-12-28'); assert.equal(C.lunes('2026-12-28'), '2026-12-28'); });
+test('la cuota se reparte según los días que de verdad trabaja', () => { const S = S0(); assert.equal(C.diasPorMes(S, '2026-12-01'), 26); let f = '2026-11-02'; for (let i = 0; i < 28; i++) { if (i % 7 < 3) dia(S, f); f = C.mas(f, 1); } const n = C.diasPorMes(S, C.mas(f, -1)); assert.ok(n > 11 && n < 15, n); });
+test('una copia dañada no entra y una buena vuelve igual', () => {
+  const S = S0(); dia(S, '2026-12-01', { ech: 50 }); assert.deepEqual(C.leerCopia(JSON.stringify(S)), S);
+  for (const m of ['{}', 'x', '{"v":1,"dias":[{}],"piezas":[],"moneda":"GTQ"}', JSON.stringify({ ...S, piezas: [{ id: '<b>', costo: 1, cada: 1, km0: 0, desde: 0 }] }), JSON.stringify({ ...S, moneda: 'ZZZ' })]) assert.throws(() => C.leerCopia(m));
+});
+test('mejor día solo con historia suficiente', () => { const S = S0(); dia(S, '2026-12-01'); assert.equal(C.mejorDia(S), null); let f = '2026-11-02'; for (let i = 0; i < 29; i++) { const w = C.aFecha(f).getDay(); dia(S, f, { ent: w === 5 ? 500 : 300 }); f = C.mas(f, 1); } assert.equal(C.mejorDia(S).mejor.dia, 5); });
+test('la comparación con la semana pasada corta en el mismo día', () => { const S = S0(); for (const [f, e] of [['2026-12-14', 200], ['2026-12-15', 200], ['2026-12-18', 900], ['2026-12-21', 250], ['2026-12-22', 250]]) dia(S, f, { ent: e }); assert.equal(Math.round(C.contraPasada(S, '2026-12-21', '2026-12-22')), 100); assert.equal(C.contraPasada(S, '2026-12-14', '2026-12-22'), null); });
+test('el Excel lleva encabezado y una fila por día en los tres idiomas', async () => {
+  globalThis.document ??= { documentElement: {} }; const { poner, t } = await import('../www/js/i18n.js'), S = S0(); dia(S, '2026-12-01', { ech: 40 }); dia(S, '2026-12-02');
+  for (const i of ['es', 'en', 'ko']) { poner(i); const L = C.csv(S, t('cab')).replace('\ufeff', '').split('\r\n').map(l => l.split(',')); assert.equal(L.length, 3); assert.ok(L.every(l => l.length === 9), i); assert.equal(L[1][0], '2026-12-01'); assert.equal(L[1][1], '300'); }
+});
+test('lo que se ganó en dos horarios juntos suma al día, pero no se compara', () => {
+  const F = C.repartir({ d: { e: 200, min: 180 }, n: { e: 290, min: 180 } }, 'n', ['t']); assert.equal(F.d.e + F.t.e + F.n.e, 490); assert.ok(F.t.x && F.n.x && !F.d.x);
+  const S = S0(); C.apuntar(S, { f: '2026-12-01', fr: F, ech: 0, km: 90 }); assert.equal(S.dias[0].ent, 490); assert.equal(S.dias[0].min, 540); const P = C.porRato(S); assert.deepEqual(P.map(p => p.n), [0, 1, 0, 0]); assert.ok(C.ratos(S, '2026-12-01').every(p => p.k === 'd' || p.hora === undefined));
+  C.consejo(S, '2026-12-02'); C.novedadRato(S, '2026-12-01'); C.contraSiempre(S, '2026-12-01'); assert.equal(C.rescatar([JSON.stringify(S)]).S.dias[0].fr.n.x, 1);
+});
+test('lo pagado en la bomba = lo gastado más lo que sigue en el tanque', () => { const S = S0(); for (let i = 0; i < 10; i++) dia(S, C.mas('2026-12-01', i), { ech: i % 3 ? 0 : 60, dura: 4 }); const b = C.bomba(S, '2026-12', '2026-12-99'), g = C.gasolina(S).reduce((a, x) => a + x, 0); assert.equal(b.echo, 240); assert.ok(Math.abs(b.echo - b.queda - g) < 1e-9); });
+test('si regresa vacío, el pedido debe pagar los km de vuelta', () => { const S = S0(); for (let i = 0; i < 4; i++) dia(S, C.mas('2026-12-01', i), { ech: 40 }); const a = C.minimo(S), n = a(5), k = a.base; S.vacio = true; const v = C.minimo(S)(5); assert.equal(v.min, n.min + 15); assert.ok(Math.abs(v.q - n.q - (k.hora / 4 + k.km * 5)) <= 1); });
