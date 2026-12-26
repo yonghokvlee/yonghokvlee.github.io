@@ -18,6 +18,10 @@ const BASE = [
 // Del otro lado se sientan más piedras. Después de la doce, las mesas vuelven volteadas y con más gente.
 const azar = n => { let s = n * 7919 + 13; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 export const TOTAL = BASE.length;
+// Cada vecino presta tres mesas seguidas
+export const vecinoDe = n => (n % TOTAL) / 3 | 0;
+// La visita del día: una mesa ya ganada, volteada y con las mismas piedras de cada lado
+export function mesaDelDia(d, ganadas) { const M = mesa((d * 5 + 2) % Math.max(1, Math.min(ganadas, TOTAL))); M.el.length = Math.min(M.el.length, M.yo.length); for (const l of [M.el, M.yo]) for (const p of l) p[0] = -p[0]; M.luz = d % 4; M.suelo = d % 3; return M; }
 export function mesa(n) {
   const b = BASE[n % TOTAL], v = n / TOTAL | 0, a = azar(n + 1), M = { ...b, el: b.el.map(p => [...p]), yo: b.yo.map(p => [...p]), tazas: (b.tazas || []).map(t => ({ ...t })), tino: b.tino * .82 ** v, tope: b.tope ?? (n < 9 ? 1 : 2), luz: n % 4, suelo: (n / 3 | 0) % 3 };
   if (v % 2) for (const l of [M.el, M.yo]) for (const p of l) { p[0] = -p[0]; if (v > 1) p[1] *= .92; }

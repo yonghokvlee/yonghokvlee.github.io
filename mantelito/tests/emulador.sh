@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Instala el APK en el emulador, sin internet, y juega de verdad a través del WebView.
+. tests/firme.sh
 set -euo pipefail
 mkdir -p pruebas; P=com.yonghokvlee.mantelito
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
