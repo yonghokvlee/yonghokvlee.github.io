@@ -7,13 +7,13 @@ const cp = e => [...e].map(c => c.codePointAt(0).toString(16)).join("-");
 export const COSAS = Object.fromEntries([...UNIDADES.flatMap(u => u.palabras.map(p => [p.t, { t: p.t, s: p.s, img: cp(p.e) }])), ...NUEVAS.map(([t, s]) => [t, { t, s: L(s), img: "v-" + t }])]);
 // Una cosa puede servir de varias maneras: la cama es trampolín en el muro y abriga en el frío.
 export const PROPS = Object.entries({
-  flota: "barco cubo canasta pelota balón palo cuna", vuela: "globo barrilete nube avión mariposa paloma águila dragón hada pájaro búho nave capa cometa", nada: "foca pato delfín ballena tortuga pez pingüino rana sirena",
+  flota: "barco cubo canasta pelota balón palo cuna", vuela: "globo barrilete nube avión mariposa paloma águila dragón hada pájaro búho nave capa cometa ala", nada: "foca pato delfín ballena tortuga pez pingüino rana sirena",
   salta: "cama sofá", rompe: "toro moto tren camión dinosaurio elefante gorila martillo auto", monta: "mula burro caballo vaca camello jirafa elefante canguro dinosaurio cebra",
-  luz: "luna sol vela foco farol estrella fuego rayo cometa", abre: "llave", ruido: "gallo nota piano guitarra flauta trompeta violín saxofón teléfono reloj loro perro león robot",
+  luz: "luna sol vela foco farol estrella fuego rayo cometa nave", abre: "llave", ruido: "gallo nota piano guitarra flauta trompeta violín saxofón teléfono reloj loro perro león robot mano",
   come: "sopa pera tomate pepino elote pan melón pastel tarta taco queso ensalada pescado pez banano sandía miel naranja uva piña mango helado huevo manzana cereza arroz cebolla tortilla chocolate fresa coco limón zanahoria hongo ajo kiwi chile ayote poporopo castaña",
-  fresco: "helado agua sandía limón melón coco soda uva piña mango nube sombrero gorra ducha árbol kiwi jarra", tapa: "sombrero gorra casco casa hoja canasta abrigo hotel tienda mochila capa manta", calor: "fuego abrigo camisa café sopa chocolate cama sol té ropa pantalón vela casa manta blusa",
+  fresco: "helado agua sandía limón melón coco soda uva piña mango nube sombrero gorra ducha árbol kiwi jarra", tapa: "sombrero gorra casco casa hoja canasta abrigo hotel tienda mochila capa manta caja", calor: "fuego abrigo camisa café sopa chocolate cama sol té ropa pantalón vela casa manta blusa",
   flor: "flor rosa miel girasol clavel planta ramo", alegra: "globo payaso pelota helado paquete yoyo muñeco pastel barrilete perro chocolate guitarra balón mamá papá amigos bebé conejo mono loro robot flor queso sopa",
-  va: "moto tren taxi tuctuc camión auto bicicleta caballo burro mula avión camello nave cebra"
+  va: "moto tren taxi tuctuc camión auto bicicleta caballo burro mula avión camello nave cebra ala"
 }).reduce((m, [k, l]) => (L(l).forEach(w => (m[w] ||= []).push(k)), m), {});
 export const VIVO = new Set(L("mula burro caballo vaca camello cebra toro foca pato delfín pingüino rana paloma búho loro perro león gallo mono rata cabra conejo canguro gato mamá papá payaso robot dragón hada sirena pirata rey"));
 export const SE_PONE = new Set(L("sombrero gorra casco"));

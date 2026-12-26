@@ -9,14 +9,17 @@ await Promise.all([[390, 844], [360, 640], [320, 568], [390, 844]].map(async ([w
     await p.goto(w.url); await abre();
     for (let v = 0; v < 3; v++) {
       const largo = await p.locator(".camino i").count(); ok(largo === (v ? 5 : 4), `niño ${n}: viaje ${v} de ${largo}`);
-      for (let i = 0; i < largo; i++) {
-        const libre = () => p.waitForFunction(i => LEO.J && !LEO.J.estado.ocupado && LEO.J.estado.i === i, i); await libre(); lugares++;
-        const pon = async l => { for (const s of l) await p.click(`.silabas [data-s="${s}"]`); await p.click(".pal .ya:not(.no)"); }, sil = await p.locator(".silabas button").allTextContents();
-        if ((i + n + v) % 2) { const sal = (await p.evaluate(() => LEO.J.estado.salida)).join(""), mal = sil.slice(0, 2).join("") === sal ? sil.slice(1, 3) : sil.slice(0, 2); await pon(mal); await p.waitForFunction(i => document.querySelector(".verbos") || !LEO.J.estado.ocupado, i); await p.waitForTimeout(60); if (await p.evaluate(() => LEO.J.estado.i) !== i) continue; }
-        if (n === 3 && i === 2) { await p.click(".sale-v"); await abre(); await libre(); } // salir y volver
-        await pon(await p.evaluate(() => LEO.J.estado.salida));
+      let veces = 0, dobles = 0, salio = false; const est = () => p.evaluate(() => document.querySelector(".verbos") ? null : LEO.J.estado), libre = () => p.waitForFunction(() => document.querySelector(".verbos") || (LEO.J && !LEO.J.estado.ocupado));
+      const pon = async l => { for (const s of l) await p.click(`.silabas [data-s="${s}"]`); await p.click(".pal .ya:not(.no)"); };
+      for (let e; await libre(), (e = await est()) && veces < 20; veces++) {
+        lugares++; if (e.segundo) dobles++; const sil = await p.locator(".silabas button").allTextContents(), igual = x => x && x.i === e.i && x.segundo === e.segundo;
+        if ((veces + n + v) % 2) { const mal = sil.slice(0, 2).join("") === e.salida.join("") ? sil.slice(1, 3) : sil.slice(0, 2); await pon(mal); await libre(); if (!igual(await est())) continue; }
+        if (n === 3 && e.i === 2 && !salio) { salio = true; await p.click(".sale-v"); await abre(); await libre(); } // salir y volver
+        if (n === 0 && v) { await pon((await est()).salida); await p.waitForTimeout(40); await p.click(".mundo", { position: { x: 200, y: 60 } }); } // tocar el mundo apura la escena
+        else await pon((await est()).salida);
       }
-      await p.click(".verbos button"); await p.click(".sigue-v"); await p.click(".rumbos button"); if (v < 2) { await p.waitForSelector(".silabas button"); await p.waitForTimeout(500); }
+      ok(veces < 20, `niño ${n}: el viaje ${v} no termina`); ok(v ? dobles === 1 : !dobles, `niño ${n}: viaje ${v} con ${dobles} estorbos dobles`);
+      await p.click(".verbos button"); await p.click(".sigue-v"); if (await p.locator(".quienes button").count()) await p.click(".quienes button"); await p.click(".rumbos button"); if (v < 2) { await p.waitForSelector(".silabas button"); await p.waitForTimeout(500); }
     }
   } catch (e) { ok(false, `niño ${n} (${width}): se quedó trabado: ${String(e.message).slice(0, 260)}`); await p.screenshot({ path: `/tmp/trabado-${n}.png` }).catch(() => {}); }
 }));
