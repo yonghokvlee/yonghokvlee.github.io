@@ -24,18 +24,19 @@ export function paredes(j) {
   return { a: colocar(j.largo, j.alto, v.a), b: corte(colocar(A, j.alto + s, v.b)), c: colocar(j.largo, j.alto + f, v.c), d: corte(colocar(A, j.alto + s, v.d)), v };
 }
 export function calcularCuarto(j) {
-  const ps = paredes(j), todas = [...ps.a, ...ps.b, ...ps.c, ...ps.d], c = contar(todas), m = {}, cemento = {}, suma = (o, de) => { if (de) cemento[de] = o.cemento; for (const [k, n] of Object.entries(o)) m[k] = (m[k] || 0) + n; };
+  const ps = paredes(j), todas = [...ps.a, ...ps.b, ...ps.c, ...ps.d], c = contar(todas), m = {}, cemento = {}, etapas = {};
+  const suma = (o, etapa, de) => { if (de) cemento[de] = o.cemento; const e = (etapas[etapa] ??= {}); for (const [k, n] of Object.entries(o)) { m[k] = (m[k] || 0) + n; e[k] = (e[k] || 0) + n; } };
   const area = todas.reduce((s, p) => s + p.w * p.h, 0), G = grosor(j), li = j.largo - 2 * G, ai = j.ancho - 2 * G;
   // El cemento y la arena de la sabieta salen de la misma cuenta que una pared con esa área
   const w = calcular({ tipo: 'pared', largo: 10, alto: 2, block: j.block, mezcla: 'm13', vanos: [] }).m;
-  suma({ [j.block]: (c.enteros + c.deCortes + c.medios / 2) * (1 + MERMA.block / 100), cemento: w.cemento * area / 20, arena: w.arena * area / 20 }, 'paredes');
+  suma({ [j.block]: (c.enteros + c.deCortes + c.medios / 2) * (1 + MERMA.block / 100), cemento: w.cemento * area / 20, arena: w.arena * area / 20 }, 'paredes', 'paredes');
   // Hiladas entre el cimiento y el piso, completas en todo el contorno
-  if (j.bajo) { const b = calcular({ tipo: 'pared', largo: 2 * (j.largo + ai), alto: 0.2 * j.bajo, block: j.block, mezcla: 'm13', vanos: [] }).m; suma(b); cemento.paredes += b.cemento; }
-  if (j.piso) suma(calcular({ tipo: 'piso', largo: li, ancho: ai, grueso: 8, mezcla: 'c123', varilla: '', cada: 0 }).m, 'piso');
-  if (j.repello) suma(calcular({ tipo: 'repello', largo: area, alto: 1, caras: 2, grueso: 1.5, mezcla: 'm14' }).m, 'repello');
-  if (j.ceramica) suma(calcular({ tipo: 'ceramica', largo: li, ancho: ai, pieza: 45 }).m);
-  if (j.techo) suma(calcular({ tipo: 'techo', largo: j.largo + 2 * ALERO, ancho: Math.hypot(j.ancho + 2 * ALERO, (j.ancho + 2 * ALERO) * PEND), lamina: 'ond', cada: 100 }).m);
-  return { m, d: { area, cemento } };
+  if (j.bajo) { const b = calcular({ tipo: 'pared', largo: 2 * (j.largo + ai), alto: 0.2 * j.bajo, block: j.block, mezcla: 'm13', vanos: [] }).m; suma(b, 'base'); cemento.paredes += b.cemento; }
+  if (j.piso) suma(calcular({ tipo: 'piso', largo: li, ancho: ai, grueso: 8, mezcla: 'c123', varilla: '', cada: 0 }).m, 'piso', 'piso');
+  if (j.repello) suma(calcular({ tipo: 'repello', largo: area, alto: 1, caras: 2, grueso: 1.5, mezcla: 'm14' }).m, 'repello', 'repello');
+  if (j.ceramica) suma(calcular({ tipo: 'ceramica', largo: li, ancho: ai, pieza: 45 }).m, 'ceramica');
+  if (j.techo) suma(calcular({ tipo: 'techo', largo: j.largo + 2 * ALERO, ancho: Math.hypot(j.ancho + 2 * ALERO, (j.ancho + 2 * ALERO) * PEND), lamina: 'ond', cada: 100 }).m, 'techo');
+  return { m, d: { area, cemento, etapas } };
 }
 
 export function encuadreCuarto(j, W, H) {
@@ -88,6 +89,14 @@ export function dibujarCuarto(c, W, H, j, Q, etapa = 4, op = {}) {
   // Cimiento, columnas y soleras: con línea punteada mientras las medidas sean de ejemplo
   if (op.est) {
     const E = op.est, k = lim(etapa - 1), pieza = (p, q, f) => { const ej = q.ej; poli(c, p, ej ? 'rgba(243,243,239,.7)' : f); c.lineWidth = 1.2; c.strokeStyle = ej ? '#4C5254' : '#7F8581'; c.setLineDash(ej ? [4, 3] : []); c.stroke(); c.setLineDash([]); };
+    // Antes de levantar las paredes se ve el cimiento completo, con el hierro de las columnas ya parado
+    if (op.base) {
+      const w = (E.cimiento?.a || 40) / 200, m = G / 2, vuelta = q => [P(m - q, m - q, 0), P(L - m + q, m - q, 0), P(L - m + q, A - m + q, 0), P(m - q, A - m + q, 0)]; c.beginPath(); for (const pz of [vuelta(w), vuelta(-w).reverse()]) { pz.forEach((q, i) => (i ? c.lineTo(...q) : c.moveTo(...q))); c.closePath(); }
+      const ej = E.cimiento?.ej; c.fillStyle = ej ? 'rgba(243,243,239,.75)' : '#A9ADA7'; c.fill(); c.lineWidth = 1.2; c.strokeStyle = '#4C5254'; c.setLineDash(ej ? [4, 3] : []); c.stroke(); c.setLineDash([]);
+      if (E.columna) { const na = entre(L) + 1, nb = entre(A) + 1, en = []; for (let i = 0; i <= na; i++) for (const y of [m, A - m]) en.push([m + (L - G) * i / na, y]); for (let i = 1; i < nb; i++) for (const x of [m, L - m]) en.push([x, m + (A - G) * i / nb]);
+        c.strokeStyle = '#7A4A32'; c.lineWidth = Math.max(1, e * 0.022); for (const [x, y] of en) { for (const [a, b] of [[-0.05, -0.05], [0.05, -0.05], [-0.05, 0.05], [0.05, 0.05]]) { c.beginPath(); c.moveTo(...P(x + a, y + b, 0)); c.lineTo(...P(x + a, y + b, at(y))); c.stroke(); } for (let z = 0.3; z < at(y); z += 0.3) { c.beginPath(); [[-0.05, -0.05], [0.05, -0.05], [0.05, 0.05], [-0.05, 0.05], [-0.05, -0.05]].forEach(([a, b], i) => (i ? c.lineTo(...P(x + a, y + b, z)) : c.moveTo(...P(x + a, y + b, z)))); c.stroke(); } } }
+      return;
+    }
     if (E.cimiento && etapa > 0) { const o1 = Math.max(0.08, (E.cimiento.a / 100 - G) / 2); pieza([P(-o1, A, 0), P(L, A, 0), P(L, -o1, 0), P(L + o1, -o1, 0), P(L + o1, A + o1, 0), P(-o1, A + o1, 0)], E.cimiento, '#A9ADA7'); }
     if (!j.repello || etapa < 2.4) {
       const an = (E.columna?.a || 15) / 100, libres = (lado, largo, vs) => { const n = Math.max(0, entre(lado)), o = [0, largo - an]; for (let i = 1; i <= n; i++) { let x = largo * i / (n + 1) - an / 2; const v = vs.find(v => x < v.x + v.ancho && x + an > v.x); if (v) x = x + an / 2 < v.x + v.ancho / 2 ? v.x - an : v.x + v.ancho; if (x > an && x < largo - 2 * an) o.push(x); } return o; };

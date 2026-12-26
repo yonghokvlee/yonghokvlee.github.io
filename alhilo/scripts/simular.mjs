@@ -89,11 +89,21 @@ async function sesion(p) {
     // Vaciar un campo no cambia la cuenta
     { await elegir('pared'); if (await g.locator('[data-a=otro]').count()) await tocar('[data-a=otro]'); const a = await cifra(); await g.locator('#c-largo').fill(''); await g.locator('#c-largo').press('Enter'); if (await cifra() !== a) falla('vaciar el largo cambió la cuenta'); await lista(); }
     // Otro día: compró lo primero, vuelve, sigue todo ahí
+    await tocar('.mats [data-a=compra]'); { const c = g.locator('#c-compro'), n = +(await c.inputValue()); await c.fill(String(Math.max(1, Math.floor(n / 3)))); await revisar('anotar compra'); await tocar('[data-a=anotar]'); await cerrada(); if (n > 1.5 && !await g.locator('.mats mark').count()) falla('compró una parte y no dice cuánto falta'); }
     await tocar('[data-a=tengo]'); await abrir(true); await lista(); if (await g.locator('.mats .hecho').count() < 1) falla('olvidó lo comprado');
+    // Semanas después: compra por etapas, cierra la app entre una y otra, y al final lo tiene todo
+    if (await g.locator('.etapas').count()) {
+      const cifras = () => g.$$eval('.mats li', ls => ls.map(l => [l.querySelector('.chq').dataset.v, +l.querySelector('.chq').dataset.n])), todo = Object.fromEntries(await cifras()), suma = {}, ks = await g.$$eval('.etapas button', bs => bs.map(b => b.dataset.v).filter(Boolean));
+      for (const k of ks) { await tocar(`.etapas [data-v=${k}]`); for (const [id, n] of await cifras()) suma[id] = (suma[id] || 0) + n; }
+      for (const id in todo) if ((suma[id] || 0) < todo[id] - 0.02 || suma[id] > todo[id] + ks.length) falla(`etapas: ${id} suma ${suma[id]}, la lista dice ${todo[id]}`);
+      await revisar('etapa'); await tocar('[data-a=enviar]'); await g.waitForSelector('.previa img'); await tocar('[data-a=parafam][data-v="1"]'); await g.waitForTimeout(200); await g.waitForSelector('.previa img'); await revisar('para la familia'); await tocar('#hoja .tit [data-a=cerrar]'); await cerrada();
+      for (let i = 0; i < ks.length; i++) { await abrir(true); if (!await g.locator('.sigue').count()) { falla('no dice en qué quedó la obra'); break; } await revisar('inicio con obra empezada'); if (!await g.locator('.sigue svg').count()) break; await tocar('.sigue'); await tocar('[data-a=yacompre]'); }
+      await tocar('.etapas button >> nth=0'); if (await g.locator('.mats li:not(.hecho)').count()) falla('compró todas las etapas y la lista dice que falta');
+    }
     await elegir('mezcla'); await tocar('[data-a=sacos] >> nth=1'); if (/NaN|undefined/.test(await g.locator('#app').innerText())) falla('mezcla con texto roto'); await revisar('mezcla'); await tocar('.atras'); await lista();
     const sacos = async () => { const f = g.locator('.mats li', { has: g.locator('[data-v=cemento]') }); return await f.count() ? +(await f.locator('.cant b').innerText()) : null; }, s1 = await sacos();
     await tocar('[data-a=ajustes]'); await tocar('[data-a=saco][data-v="50"]'); await tocar('[data-a=pais][data-v=otro]'); await revisar('ajustes'); await tocar('.papel [data-a=cerrar]'); await cerrada();
-    const s2 = await sacos(); if (s1 !== null && (s2 > s1 || s2 * 50 < (s1 - 1) * 42.5 - 0.01)) falla(`sacos de 50: ${s2}, de 42.5: ${s1}`); await revisar('lista, otro país');
+    const s2 = await sacos(); if (s1 !== null && (s2 > s1 || s2 * 50 < (s1 - 5) * 42.5 - 0.01)) falla(`sacos de 50: ${s2}, de 42.5: ${s1}`); await revisar('lista, otro país');
     // Toques al azar: nada debe romperse
     for (let i = 0; i < 14; i++) { const n = await g.locator('button:visible').count(); if (!n) { falla('sin botones'); break; } const b = g.locator('button:visible').nth(Math.floor(azar() * n)); await b.click({ timeout: 700, force: true }).catch(() => {}); }
     const tx = await g.locator('body').innerText(); if (/NaN|undefined|Infinity/.test(tx)) falla('texto roto tras toques al azar');

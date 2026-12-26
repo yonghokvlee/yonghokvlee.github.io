@@ -1,5 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import * as C from '../www/js/calculo.js';
+import { repartir, comprado } from '../www/js/etapas.js';
 const cerca = (a, b, t) => assert.ok(Math.abs(a - b) <= t, `${a} no está cerca de ${b}`);
 const pared = o => C.calcular({ ...C.NUEVO.pared(), ...o });
 
@@ -123,4 +124,28 @@ test('columnas: una en cada esquina y nunca a más de 2 m entre ejes', async () 
 test('los eslabones del cimiento se cortan de lo que sobra de las columnas, sin quedar cortos', () => {
   const col = { ...C.NUEVO.columna(), a: 15, b: 15, largo: 3.45, piezas: 8, varilla: 'v3', varillas: 4, traslape: 40 }, cim = { ...C.NUEVO.columna(), que: 'cimiento', a: 40, b: 20, largo: 14, piezas: 1, estribo: 'v3', cada: 20 };
   cerca(C.juntar([col, cim]).v3, 32, 1e-9); assert.ok(C.juntar([{ ...col, piezas: 1 }, cim]).v3 > 4 + 71 / 17 - 25 / 17); cerca(C.juntar([cim]).v3, 71 / 17, 1e-9);
+});
+
+test('las etapas suman lo mismo que la lista completa', () => {
+  let z = 7; const azar = (a, b) => { z = (z * 16807) % 2147483647; return a + (b - a) * z / 2147483647; };
+  for (let i = 0; i < 300; i++) {
+    const xs = [{ ...C.NUEVO.cuarto(), largo: azar(2, 9), ancho: azar(2, 7), alto: azar(2, 3.2), bajo: Math.floor(azar(0, 5)), techo: azar(0, 1) > 0.3, piso: azar(0, 1) > 0.3, repello: azar(0, 1) > 0.5, ceramica: azar(0, 1) > 0.5, veces: 1 + Math.floor(azar(0, 3)) }];
+    for (const que of ['cimiento', 'columna', 'solera']) if (azar(0, 1) > 0.3) xs.push({ ...C.NUEVO.columna(), que, largo: azar(2, 20), piezas: 1 + Math.floor(azar(0, 9)), varilla: 'v3', varillas: 4, estribo: que === 'cimiento' ? 'v3' : 'v2', cada: 20, traslape: 40, forma: 'recto' });
+    const m = C.juntar(xs); for (const [id, q] of [['b14', azar(0, 60)], ['cemento', azar(0, 2)], ['arena', azar(0, 0.4)]]) m[id] = Math.max(0.01, m[id] - q);
+    const pide = repartir(xs, m);
+    for (const id of C.ORDEN) { const de = Object.values(pide).map(e => e[id] || 0); assert.ok(de.every(n => n >= 0)); const s = de.reduce((a, n) => a + n, 0), n = m[id] ? C.comprar(id, m[id]) : 0; assert.ok(s >= n - 0.02 && s <= n + (['cemento', 'arena', 'piedrin'].includes(id) ? de.length : 0.02), `${i} ${id}`); }
+  }
+});
+test('el hierro de las columnas se compra con el cimiento', () => {
+  const col = { ...C.NUEVO.columna(), varilla: 'v3', varillas: 4, estribo: 'v2', cada: 15 }, cim = { ...C.NUEVO.columna(), que: 'cimiento', varilla: '', estribo: '' };
+  const con = [C.NUEVO.cuarto(), col, cim], sin = [{ ...C.NUEVO.cuarto(), bajo: 0 }, col];
+  assert.ok(repartir(con, C.juntar(con)).base.v3 > 0); assert.ok(!repartir(sin, C.juntar(sin)).base?.v3);
+});
+
+test('lo comprado por partes llena cada etapa y nunca se pierde', () => {
+  const pide = { base: { cemento: 14, b14: 107 }, paredes: { cemento: 18, b14: 309 }, piso: { cemento: 8 } }, todo = { cemento: 39, b14: 416 };
+  assert.deepEqual(comprado([{ et: 'base', id: 'cemento', n: 10 }], pide, todo).base, { cemento: 10 });
+  assert.deepEqual(comprado([{ id: 'cemento', n: 20 }], pide, todo), { base: { cemento: 14 }, paredes: { cemento: 6 }, piso: {} });
+  assert.deepEqual(comprado([{ id: 'cemento', n: 39 }], pide, todo).piso, { cemento: 8 });
+  assert.deepEqual(comprado([{ et: 'piso', id: 'cemento', n: 8 }, { id: 'cemento', n: 5 }], pide, todo), { base: { cemento: 5 }, paredes: {}, piso: { cemento: 8 } });
 });
